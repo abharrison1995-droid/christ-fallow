@@ -32,6 +32,19 @@ func _run() -> void:
 	await process_frame
 	seed(17394)
 	_state.start_new_campaign("Enoch", "Farm Probe", GameData.Lineage.CRAG_BORN)
+	if "--crop-jobs" in OS.get_cmdline_user_args():
+		var scale := 1.1 if "--large-ui" in OS.get_cmdline_user_args() else 0.9
+		root.get_node("Preferences").set_value("ui_scale", scale)
+		await process_frame
+		await _verify_crop_jobs()
+		_state.end_campaign()
+		root.remove_child(main)
+		main.queue_free()
+		await process_frame
+		if _failures == 0:
+			print("CROP JOB VERIFICATION PASSED")
+		quit(0 if _failures == 0 else 1)
+		return
 	var origin := Vector3(82, 0, 72)
 	var stock: Dictionary = _state.factions[0]["resources"]
 	for resource in ["food", "wood", "stone"]:
@@ -96,6 +109,168 @@ func _sow_and_tend(field: Node, worker: Node) -> void:
 	field._physics_process(Farming.CROP_GROW_TIME)
 	_check(is_equal_approx(float(field.crop_progress), growth), "Crop timers freeze while the campaign is paused")
 	_state.set_manual_pause(false)
+
+
+func _verify_crop_jobs() -> void:
+	var origin := Vector3(82, 0, 72)
+	var faction: Node = _state.faction_controllers[0]
+	var camp: Node = faction.spawn_building("CAMPFIRE", origin - Vector3(14, 0, 0))
+	_state.factions[0]["is_founded"] = true
+	_state.factions[0]["camp_position"] = camp.global_position
+	var first: Node = faction.spawn_building("CROP_FIELD", origin)
+	var second: Node = faction.spawn_building("CROP_FIELD", origin + Vector3(15, 0, 0))
+	var workers: Array[Node] = []
+	var starts := [Vector3(-1, 0, 0), Vector3(-2, 0, 4), Vector3(-2, 0, -4)]
+	for i in range(starts.size()):
+		var worker: Node = faction.spawn_colonist(origin + starts[i], GameData.Lineage.CRAG_BORN,
+			GameData.Gender.FEMALE, GameData.Role.FORAGER, false, false, false, ["Ava", "Ena", "Mora"][i])
+		_state.assign_player_role(worker, GameData.Role.FARMER)
+		worker.set_physics_process(false)
+		workers.append(worker)
+		worker._day_work_routine(0.05)
+	var ava: Node = workers[0]
+	var ena: Node = workers[1]
+	var mora: Node = workers[2]
+	if not _check(first.get_crop_worker() == ava and second.get_crop_worker() == ena and mora._crop_field == null
+		and mora._crop_wait == Farming.CropWait.CLAIMED, "Three Farmers take two separate claims and one uses the fallback"):
+		return
+	var progress: float = first.crop_work
+	first.work_crop(mora, Farming.CROP_WORK_TIMES[Farming.CropStage.EMPTY])
+	_check(is_equal_approx(first.crop_work, progress), "Crop work advances only for the Farmer who holds the claim")
+	_state.set_manual_pause(true)
+	first._physics_process(Farming.CROP_RESERVATION_TIME + 1.0)
+	_check(first.get_crop_worker() == ava, "Pause freezes a crop claim")
+	_state.set_manual_pause(false)
+
+	var drawer: Control = await _open_colony_section("Fields & Herds")
+	_check("Ava · Sowing" in drawer._farm_label.text and "Ena · Going to sow" in drawer._farm_label.text,
+		"Fields & Herds shows both reserved jobs and their current actions")
+	await _capture_crop_jobs("crop-fields")
+	drawer = await _open_colony_section("Workforce")
+	var workforce: String = drawer._workforce_jobs_label.text
+	_check("Sowing · Crop Field 1" in workforce and "Going to sow · Crop Field 2" in workforce
+		and "Nearby field jobs claimed" in workforce, "Workforce explains active jobs and field waits")
+	await _capture_crop_jobs("crop-workforce", drawer._workforce_jobs_label)
+
+	ava.set_physics_process(true)
+	ena.set_physics_process(true)
+	for step in range(225):
+		await physics_frame
+		if first.crop_stage == Farming.CropStage.GROWING and second.crop_work > 0.0:
+			break
+	ava.set_physics_process(false)
+	ena.set_physics_process(false)
+	if not _check(first.crop_stage == Farming.CropStage.GROWING and first.get_crop_worker() == null
+		and second.crop_work > 0.0 and second.get_crop_worker() == ena,
+		"Ava finishes sowing and Ena reaches the farther field with an active claim"):
+		return
+	_check(_state.assign_player_role(ena, GameData.Role.FORAGER) and second.get_crop_worker() == null
+		and ena._crop_field == null, "Changing Ena's role releases her claim immediately")
+	mora._day_work_routine(0.05)
+	_check(second.get_crop_worker() == mora, "Mora takes the field released by Ena")
+	second.take_damage(second.max_hp * 2.0, 5)
+	_check(second.is_destroyed and second.get_crop_worker() == null and mora._crop_field == null,
+		"Rubble releases its Farmer immediately")
+
+	first._physics_process(Farming.CROP_GROW_TIME)
+	_teleport(ava, origin - Vector3(7, 0, 0))
+	var wall := StaticBody3D.new()
+	var obstacle := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 2.0, 12.0)
+	obstacle.shape = box
+	wall.add_child(obstacle)
+	_state.world_node.add_child(wall)
+	wall.global_position = origin + Vector3(-4, 1, 0)
+	ava.set_physics_process(true)
+	var hit_wall := false
+	for step in range(210):
+		await physics_frame
+		for index in range(ava.get_slide_collision_count()):
+			hit_wall = hit_wall or ava.get_slide_collision(index).get_collider() == wall
+		if ava._crop_retry_remaining > 0.0:
+			break
+	ava.set_physics_process(false)
+	ava._day_work_routine(0.05)
+	wall.queue_free()
+	if not _check(hit_wall and ava._crop_blocked_field == first and ava._crop_wait == Farming.CropWait.BLOCKED
+		and first.get_crop_worker() == null, "A physical obstruction expires the claim and starts a retry delay"):
+		return
+	drawer = await _open_colony_section("Fields & Herds")
+	_check("Approach blocked" in drawer._farm_label.text, "Fields & Herds flags the blocked field")
+	drawer = await _open_colony_section("Workforce")
+	_check("Crop Field 1 approach blocked" in drawer._workforce_jobs_label.text, "Workforce shows why Ava fell back from crop work")
+	await _capture_crop_jobs("crop-blocked", drawer._workforce_jobs_label)
+
+	_teleport(mora, origin + Vector3(1, 0, 0))
+	mora._day_work_routine(0.05)
+	_check(first.get_crop_worker() == mora, "Mora reassigns to the ripe field from a clear approach")
+	mora._day_work_routine(Farming.CROP_WORK_TIMES[Farming.CropStage.RIPE])
+	var load_amount: float = mora._carry_amount
+	var carrier_id: int = mora.unit_id
+	_check(first.get_crop_worker() == null and mora._carry_type == "food" and load_amount == 18.0,
+		"Harvest frees the field and puts Food in transit")
+	drawer.update_live_values()
+	_check("Hauling" in drawer._workforce_jobs_label.text and "Food" in drawer._workforce_jobs_label.text,
+		"Workforce displays the Food being hauled")
+	_state.assign_player_role(ena, GameData.Role.FARMER)
+	_teleport(ena, origin + Vector3(2.5, 0, 0))
+	ena._day_work_routine(0.25)
+	_check(first.get_crop_worker() == ena, "Another Farmer can start sowing while Mora hauls")
+	await _verify_crop_jobs_reload(carrier_id, load_amount, first.crop_work)
+
+
+func _verify_crop_jobs_reload(carrier_id: int, amount: float, work: float) -> void:
+	var path := "user://crop-jobs-%d.json" % Time.get_ticks_usec()
+	if not _check(_state.save_game(path) and _state.load_game(path), "Save and reload with a field claim and Food in transit"):
+		return
+	DirAccess.remove_absolute(path)
+	var fields: Array = _state.get_faction_buildings(0, "CROP_FIELD", true)
+	_check(fields.size() == 1 and fields[0].get_crop_worker() == null and is_equal_approx(fields[0].crop_work, work),
+		"Reload restores crop progress with a vacant claim")
+	var carrier: Node
+	for unit in _state.get_faction_units(0):
+		if unit.unit_id == carrier_id:
+			carrier = unit
+			break
+	if not _check(carrier != null and carrier._carry_type == "food" and is_equal_approx(carrier._carry_amount, amount),
+		"Reload restores the Farmer's Food cargo"):
+		return
+	var stock: Dictionary = _state.factions[0]["resources"]
+	var prior_food: float = stock["food"]
+	var camp: Vector3 = _state.factions[0]["camp_position"]
+	_teleport(carrier, camp + Vector3(2, 0, 0))
+	carrier._day_work_routine(0.0)
+	carrier._day_work_routine(0.0)
+	_check(is_equal_approx(float(stock["food"]), prior_food + amount) and carrier._carry_amount == 0.0,
+		"Food in transit is credited once after reload")
+	await process_frame
+
+
+func _open_colony_section(section: String) -> Control:
+	var hud: Node = _state.hud_controller
+	if hud._active_tab != "COLONY":
+		_key(KEY_C, true)
+		_key(KEY_C, false)
+	await process_frame
+	var drawer: Control = hud._drawer_views["COLONY"]
+	for button in drawer.find_children("*", "Button", true, false):
+		if button.get_meta("drawer_focus", "") == "section:" + section:
+			button.pressed.emit()
+			break
+	await process_frame
+	return drawer
+
+
+func _capture_crop_jobs(name: String, focus: Control = null) -> void:
+	if _out_dir.is_empty():
+		return
+	if focus != null:
+		var drawer: Control = _state.hud_controller._drawer_views["COLONY"]
+		drawer.scroll_host.ensure_control_visible(focus)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	_check(root.get_texture().get_image().save_png(_out_dir.path_join(name + ".png")) == OK, "Capture " + name)
 
 
 func _verify_taming_and_breeding(pen: Node) -> void:

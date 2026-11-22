@@ -5,10 +5,38 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const WorkerAI = preload("res://scripts/entities/unit_ai_routines.gd")
+
+const CROP_ACTIONS := ["Sowing", "Tending", "Harvesting"]
+const CROP_APPROACHES := ["Going to sow", "Going to tend", "Going to harvest"]
+const CROP_READY := ["Ready to sow", "Ready to tend", "Ready to harvest"]
+const CROP_WAITS := {
+	Farming.CropWait.NO_FIELD: "No completed Crop Fields",
+	Farming.CropWait.OUT_OF_RANGE: "Crop Fields out of range",
+	Farming.CropWait.GROWING: "Waiting for crops to grow",
+	Farming.CropWait.CLAIMED: "Nearby field jobs claimed",
+	Farming.CropWait.BLOCKED: "Field approach blocked",
+}
+const WORK_ACTIVITIES := {
+	WorkerAI.WorkActivity.BUILD: "Building",
+	WorkerAI.WorkActivity.CRAFT: "Crafting",
+	WorkerAI.WorkActivity.HUNT: "Hunting",
+	WorkerAI.WorkActivity.RESCUE: "Rescuing a wounded ally",
+	WorkerAI.WorkActivity.PRAY: "Praying",
+	WorkerAI.WorkActivity.TRAIN: "Training at Barracks",
+	WorkerAI.WorkActivity.NO_GATHER_TARGET: "Idle · No gathering target nearby",
+	WorkerAI.WorkActivity.NO_BARRACKS: "Idle · No completed Barracks",
+	WorkerAI.WorkActivity.THREAT: "Responding to danger",
+}
+const GATHER_ACTIVITIES := {
+	"BERRY_BUSH": "Foraging berries", "TREE": "Gathering Wood",
+	"FLINT": "Gathering Flint", "STONE": "Gathering Stone",
+}
 
 var _section := "Roster"
 var _queue_label: Label
 var _farm_label: Label
+var _workforce_jobs_label: Label
 var _roster_state: Array[Array] = []
 var _craft_state: Array = []
 var _hire_state: Array = []
@@ -63,6 +91,7 @@ func build_content() -> void:
 	_arena_fighter_rows.clear()
 	_queue_label = null
 	_farm_label = null
+	_workforce_jobs_label = null
 	_arena_status_lbl = null
 	_arena_live_lbl = null
 	_arena_start_btn = null
@@ -128,10 +157,22 @@ func _populate_farms() -> void:
 func _update_farm_status() -> void:
 	var lines := PackedStringArray()
 	var fields := GameState.get_faction_buildings(0, "CROP_FIELD", true)
+	var blocked_fields := {}
+	for unit in GameState.get_faction_units(0):
+		if unit._crop_retry_remaining > 0.0 and is_instance_valid(unit._crop_blocked_field):
+			blocked_fields[unit._crop_blocked_field] = true
 	for i in range(fields.size()):
 		var field: Node = fields[i]
 		var status: String = ["Fallow", "Growing · %d%%" % roundi(field.crop_progress / Farming.CROP_GROW_TIME * 100.0), "Ripe"][field.crop_stage]
-		lines.append("Crop Field %d  ·  %s" % [i + 1, status])
+		var worker: Node = field.get_crop_worker()
+		var job := ""
+		if worker != null:
+			job = "  ·  %s · %s" % [worker.unit_name, _crop_action(field, worker)]
+		elif blocked_fields.has(field):
+			job = "  ·  Approach blocked"
+		elif field.crop_needs_work():
+			job = "  ·  %s" % CROP_READY[field.crop_stage]
+		lines.append("Crop Field %d  ·  %s%s" % [i + 1, status, job])
 	var pens := GameState.get_faction_buildings(0, "ANIMAL_PEN", true)
 	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(0, {}))
 	for i in range(pens.size()):
@@ -142,6 +183,52 @@ func _update_farm_status() -> void:
 				trained += 1
 		lines.append("Animal Pen %d  ·  %d/%d animals  ·  %d trained mounts" % [i + 1, herd.size(), pen_cap, trained])
 	_farm_label.text = "\n".join(lines) if not lines.is_empty() else "Build a Crop Field or Animal Pen in [B] Build."
+
+
+func _crop_action(field: Node, worker: Node) -> String:
+	var actions := CROP_ACTIONS if worker._is_working_this_frame else CROP_APPROACHES
+	return actions[field.crop_stage]
+
+
+func _update_workforce_jobs(units: Array) -> void:
+	var fields := GameState.get_faction_buildings(0, "CROP_FIELD", true)
+	var lines := PackedStringArray()
+	for unit in units:
+		if unit.is_leader or unit.is_child or unit.role == GameData.Role.WARRIOR:
+			continue
+		lines.append("%s · %s" % [unit.unit_name, _worker_job(unit, fields)])
+	_workforce_jobs_label.text = "\n".join(lines) if not lines.is_empty() else "No adult workers assigned."
+
+
+func _worker_job(unit: Node, fields: Array) -> String:
+	if unit.is_arena_combatant:
+		return "In an Arena bout"
+	if unit.is_out_of_commission():
+		return "Recovering"
+	if unit._is_warhorn_militia():
+		return "Serving in the militia"
+	if unit._work_activity == WorkerAI.WorkActivity.THREAT:
+		return WORK_ACTIVITIES[WorkerAI.WorkActivity.THREAT]
+	match GameState.current_phase:
+		GameData.SchedulePhase.DUSK_HEARTH:
+			return "Dusk meal"
+		GameData.SchedulePhase.NIGHT_SLEEP:
+			return "Night rest"
+	if unit._carry_amount > 0.0:
+		return "Hauling %s %s" % [str(snappedf(float(unit._carry_amount), 0.01)), String(unit._carry_type).capitalize()]
+	var field: Node = unit._crop_field
+	var field_index := fields.find(field) if is_instance_valid(field) else -1
+	if field_index >= 0 and field.get_crop_worker() == unit:
+		return "%s · Crop Field %d" % [_crop_action(field, unit), field_index + 1]
+	var activity: String = WORK_ACTIVITIES.get(unit._work_activity, "Idle")
+	if unit._work_activity == WorkerAI.WorkActivity.GATHER and is_instance_valid(unit._target_node):
+		activity = GATHER_ACTIVITIES.get(unit._target_node.get_meta("node_type", ""), "Gathering")
+	var wait: String = CROP_WAITS.get(unit._crop_wait, "")
+	if unit._crop_wait == Farming.CropWait.BLOCKED and is_instance_valid(unit._crop_blocked_field):
+		var blocked_index := fields.find(unit._crop_blocked_field)
+		if blocked_index >= 0:
+			wait = "Crop Field %d approach blocked" % (blocked_index + 1)
+	return activity if wait.is_empty() else "%s · %s" % [activity, wait]
 
 
 func _harvest_livestock() -> void:
@@ -531,6 +618,15 @@ func _populate_colony_alloc_card(units: Array) -> void:
 			)
 			tag(b, "allocate:%d:%d:%d" % [r_val, wc_val, delta_v])
 			cell.add_child(b)
+
+	var jobs_panel := _card(self)
+	var jobs := VBoxContainer.new()
+	jobs_panel.add_child(jobs)
+	jobs.add_child(Look.label("Current jobs", &"SectionTitle", 16))
+	_workforce_jobs_label = Look.label("")
+	_workforce_jobs_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	jobs.add_child(_workforce_jobs_label)
+	_update_workforce_jobs(units)
 
 
 func _populate_colony_roster(units: Array) -> void:
@@ -1088,6 +1184,8 @@ func _has_open_popup() -> bool:
 func update_live_values() -> void:
 	if is_instance_valid(_farm_label):
 		_update_farm_status()
+	if is_instance_valid(_workforce_jobs_label):
+		_update_workforce_jobs(GameState.get_faction_units(0))
 	if not _has_open_popup():
 		var guide_target: Dictionary = AwakeningGuide.get_objective_target(GameState)
 		var next_role_target: int = int(guide_target.get("highlight_colony_role", -1)) if bool(guide_target.get("active", false)) else -1

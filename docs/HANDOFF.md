@@ -174,12 +174,12 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 
 Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
 
-Warband Rally is complete. The next gameplay slice is Colony Job Visibility & Crop Reservations (`10A-2`).
+Warband Rally and Colony Job Visibility & Crop Reservations are complete. The next gameplay slice is Large-Battle Command-Zoom Readability (`10A-3`).
 
 | Track | Slice | Summary | Primary Spec |
 | :--- | :--- | :--- | :--- |
 | **10A** | `10A-1` | **Completed.** **Rally Squad** on the World Map assigns Hold destinations and a temporary regroup window. Live traversal, truce, replacement, and save/load checks passed. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Rally verifier](../scripts/tools/verify_warband_rally.gd) |
-| **10A** | `10A-2` | **Colony Job Visibility & Crop Reservations:** Surface active Field/Herds job telemetry and transient Farmer field claims (modeled on Shaman rescue leases). | [ROADMAP](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [FUTURE](FUTURE.md#10a-2-colony-job-visibility--crop-reservations) |
+| **10A** | `10A-2` | **Completed.** Fields & Herds shows assignments and blocked approaches. Workforce shows current jobs, waits, and cargo. Farmers take expiring claims, and Food in transit survives reload. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Crop job verifier](../scripts/tools/verify_farming_taming.gd) |
 | **10A** | `10A-3` | **Large-Battle Command-Zoom Readability:** Distinct ranged release cue and readable heavy-impact visual/audio readability at command zoom. | [ROADMAP](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [FUTURE](FUTURE.md#10a-3-large-battle-command-zoom-readability) |
 | **10A** | `10A-4` | **River Fish Weir Promotion:** Promote `river_fish_weir.glb` to a 4-stage bank structure with legal bank placement, unblocked fords, worker job, and hauling. | [ROADMAP](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [WILDCARD](../tools/assets/examples/WILDCARD.md) |
 | **10A** | `10A-5` | **Optional World Map Fog of War:** Toggleable/campaign-tracked exploration shroud over the `760×760 m` World Map revealing camps, caves, and landmarks as units scout. | [ROADMAP](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [FUTURE](FUTURE.md#10a-5-optional-world-map-fog-of-war) |

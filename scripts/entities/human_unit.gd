@@ -4,6 +4,7 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
 const FOOT_CAPSULE_CENTER := Vector3(0.0, 0.85, 0.0)
 
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -15,6 +16,7 @@ var faction_id: int = 0:
 	set(value):
 		if value == faction_id:
 			return
+		_clear_crop_job()
 		var old_fid: int = faction_id
 		faction_id = value
 		if _index_registered:
@@ -22,7 +24,12 @@ var faction_id: int = 0:
 var original_faction_id: int = 0
 var gender: int = GameData.Gender.MALE
 var lineage: int = GameData.Lineage.CRAG_BORN
-var role: int = GameData.Role.FORAGER
+var role: int = GameData.Role.FORAGER:
+	set(value):
+		if value != role:
+			_clear_crop_job()
+			_work_activity = UnitAIRoutines.WorkActivity.IDLE
+		role = value
 var warrior_class: int = GameData.WarriorClass.SPEARMAN
 
 var is_leader: bool = false:
@@ -149,6 +156,11 @@ var _buff_speed_mult: float = 1.0
 var _buff_armor_bonus: float = 0.0
 
 var _target_node: Node = null
+var _work_activity: int = UnitAIRoutines.WorkActivity.IDLE
+var _crop_field: Node
+var _crop_blocked_field: Node
+var _crop_retry_remaining := 0.0
+var _crop_wait: int = Farming.CropWait.NONE
 var _carry_type: String = ""
 var _carry_amount: float = 0.0
 var _dusk_eaten_today: int = -1
@@ -270,7 +282,17 @@ func _unregister_from_index() -> void:
 
 
 func _exit_tree() -> void:
+	_clear_crop_job()
 	_unregister_from_index()
+
+
+func _clear_crop_job() -> void:
+	if is_instance_valid(_crop_field):
+		_crop_field.release_crop_reservation(self)
+	_crop_field = null
+	_crop_blocked_field = null
+	_crop_retry_remaining = 0.0
+	_crop_wait = Farming.CropWait.NONE
 
 
 func _pick_random_name() -> String:
@@ -1359,6 +1381,11 @@ func _physics_process(delta: float) -> void:
 			_set_hand_mounts_visible(true)
 	_kiting_this_frame = false
 	_is_working_this_frame = false
+	_work_activity = UnitAIRoutines.WorkActivity.IDLE
+	if _crop_retry_remaining > 0.0:
+		_crop_retry_remaining = maxf(0.0, _crop_retry_remaining - delta)
+		if _crop_retry_remaining == 0.0:
+			_crop_blocked_field = null
 	if _buff_timer > 0.0:
 		_buff_timer -= delta
 		if _buff_timer <= 0.0:
@@ -1601,6 +1628,9 @@ func _process_tribal_ai(delta: float) -> void:
 		return
 
 	if UnitAIRoutines.respond_to_civilian_threat(self, enemy):
+		if role == GameData.Role.FARMER:
+			_clear_crop_job()
+		_work_activity = UnitAIRoutines.WorkActivity.THREAT
 		return
 
 	# Daily schedule phases for civilians
@@ -1869,6 +1899,8 @@ func _find_nearest_enemy_building(radius: float) -> Node:
 
 
 func restore_snapshot(snapshot: Dictionary) -> void:
+	_clear_crop_job()
+	_work_activity = UnitAIRoutines.WorkActivity.IDLE
 	setup(snapshot)
 	_dusk_eaten_today = int(snapshot.get("dusk_eaten_today", -1))
 	_night_morale_today = int(snapshot.get("night_morale_today", -1))

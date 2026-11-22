@@ -5,6 +5,9 @@ extends RefCounted
 const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
+
+enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT }
 
 
 static func _units_near(point: Vector3, radius: float) -> Array:
@@ -71,6 +74,7 @@ static func run_night_routine(u, _delta: float) -> void:
 
 static func run_day_work_routine(u, delta: float) -> void:
 	var camp: Vector3 = u._get_home_camp_pos()
+	u._work_activity = WorkActivity.IDLE
 
 	if u._carry_amount > 0.0:
 		var drop_pos: Vector3 = get_nearest_dropoff_pos(u)
@@ -121,33 +125,59 @@ static func _nearest_building(origin: Vector3, buildings: Array) -> Node3D:
 
 
 static func _try_crop_work(u, delta: float) -> bool:
-	var field: Node = null
-	var nearest := Layout.SCAN_RANGE_BLUEPRINT
-	for building in GameState.get_faction_buildings(u.faction_id, "CROP_FIELD", true):
-		var d: float = u.global_position.distance_to(building.global_position)
-		if d < nearest and building.crop_needs_work():
-			field = building
-			nearest = d
-	if field == null:
-		return false
-	if nearest > 2.7:
-		u._steer_toward(field.global_position, u.move_speed)
+	var field: Node = u._crop_field
+	if not is_instance_valid(field) or not field.try_reserve_crop(u):
+		if is_instance_valid(field):
+			field.release_crop_reservation(u)
+		u._crop_field = null
+		field = _find_unreserved_crop_field(u)
+		if field == null or not field.try_reserve_crop(u):
+			return false
+		u._nav_revision = -1
+	u._crop_wait = Farming.CropWait.NONE
+	var point: Vector3 = field.global_position
+	if u.global_position.distance_to(point) > Farming.CROP_WORK_RADIUS:
+		u._steer_toward(point, u.move_speed, true)
 	else:
 		u.velocity.x = 0.0
 		u.velocity.z = 0.0
 		u._is_working_this_frame = true
-		u._face_point(field.global_position)
-		var harvest: float = field.work_crop(delta)
+		u._face_point(point)
+		var harvest: float = field.work_crop(u, delta)
 		if harvest > 0.0:
 			u._carry_type = "food"
 			u._carry_amount = harvest
 	return true
 
 
+static func _find_unreserved_crop_field(u) -> Node:
+	var field: Node = null
+	var origin: Vector3 = u.global_position
+	var range_squared := Layout.SCAN_RANGE_BLUEPRINT * Layout.SCAN_RANGE_BLUEPRINT
+	var nearest := range_squared
+	var wait: int = Farming.CropWait.NO_FIELD
+	for building in GameState.get_faction_buildings(u.faction_id, "CROP_FIELD", true):
+		var distance: float = origin.distance_squared_to(building.global_position)
+		if distance >= range_squared:
+			wait = maxi(wait, Farming.CropWait.OUT_OF_RANGE)
+		elif not building.crop_needs_work():
+			wait = maxi(wait, Farming.CropWait.GROWING)
+		elif u._crop_retry_remaining > 0.0 and building == u._crop_blocked_field:
+			wait = Farming.CropWait.BLOCKED
+		elif building.get_crop_worker() != null:
+			wait = maxi(wait, Farming.CropWait.CLAIMED)
+		elif distance < nearest:
+			nearest = distance
+			field = building
+	u._crop_wait = wait
+	return field
+
+
 static func _try_builder_crafter_work(u, delta: float) -> bool:
 	var faction_dict: Dictionary = GameState.factions.get(u.faction_id, {})
 	var bp: Node = find_nearest_blueprint(u)
 	if bp != null:
+		u._work_activity = WorkActivity.BUILD
 		u._active_craft_item = ""
 		var bp_pos: Vector3 = (bp as Node3D).global_position
 		if u.global_position.distance_to(bp_pos) > 3.2:
@@ -166,6 +196,7 @@ static func _try_builder_crafter_work(u, delta: float) -> bool:
 		var pit := _nearest_building((u as Node3D).global_position, pits)
 		if pit == null:
 			return false
+		u._work_activity = WorkActivity.CRAFT
 		var pit_pos: Vector3 = pit.global_position
 		if u.global_position.distance_to(pit_pos) > 3.0:
 			u._steer_toward(pit_pos, u.move_speed)
@@ -203,6 +234,7 @@ static func _run_shaman_work(u, camp: Vector3, delta: float) -> void:
 	if not shacks.is_empty():
 		var wounded: Node = find_wounded_ally(u)
 		if wounded != null:
+			u._work_activity = WorkActivity.RESCUE
 			wounded.claim_rescue(u, 1.5)
 			var w_pos: Vector3 = (wounded as Node3D).global_position
 			if u.global_position.distance_to(w_pos) > 2.6:
@@ -217,6 +249,7 @@ static func _run_shaman_work(u, camp: Vector3, delta: float) -> void:
 	var totems: Array = GameState.get_faction_buildings(u.faction_id, "SACRED_TOTEM", true)
 	var nearest_totem := _nearest_building((u as Node3D).global_position, totems)
 	var pray_pos: Vector3 = nearest_totem.global_position if nearest_totem != null else camp
+	u._work_activity = WorkActivity.PRAY
 	if u.global_position.distance_to(pray_pos) > 3.5:
 		u._steer_toward(pray_pos, u.move_speed)
 		return
@@ -238,6 +271,7 @@ static func _try_hunter_work(u) -> bool:
 	var prey: Node = find_nearest_prey(u, 48.0)
 	if prey == null:
 		return false
+	u._work_activity = WorkActivity.HUNT
 	var prey_pos: Vector3 = (prey as Node3D).global_position
 	if u.global_position.distance_to(prey_pos) > 11.0:
 		u._steer_toward(prey_pos, u.move_speed)
@@ -282,9 +316,11 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 			u._target_node = find_nearest_resource_node(desired_node_types, camp, Layout.SCAN_RANGE_GATHER)
 
 	if u._target_node == null:
+		u._work_activity = WorkActivity.NO_GATHER_TARGET
 		u._patrol_around(camp, 7.5, delta)
 		return
 
+	u._work_activity = WorkActivity.GATHER
 	var n_pos: Vector3 = (u._target_node as Node3D).global_position
 	if u.global_position.distance_to(n_pos) > 2.6:
 		u._steer_toward(n_pos, u.move_speed)
@@ -319,8 +355,10 @@ static func run_train_at_barracks(u, delta: float) -> void:
 	var barracks: Array = GameState.get_faction_buildings(u.faction_id, "BARRACKS", true)
 	var nearest_b := _nearest_building((u as Node3D).global_position, barracks)
 	if nearest_b == null:
+		u._work_activity = WorkActivity.NO_BARRACKS
 		u._patrol_around(u._get_home_camp_pos(), 7.0, delta)
 		return
+	u._work_activity = WorkActivity.TRAIN
 	var b_pos: Vector3 = nearest_b.global_position
 	if u.global_position.distance_to(b_pos) > 3.4:
 		u._steer_toward(b_pos, u.move_speed)

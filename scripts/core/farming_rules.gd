@@ -2,12 +2,17 @@ extends RefCounted
 ## Shared limits for farm work, livestock, and their save fields.
 
 enum CropStage { EMPTY, GROWING, RIPE }
+enum CropWait { NONE, NO_FIELD, OUT_OF_RANGE, GROWING, CLAIMED, BLOCKED }
 
 const WALKABLE_BUILDINGS := ["CROP_FIELD", "ANIMAL_PEN"]
 const CROP_GROW_TIME := 48.0
 const CROP_TEND_FRACTION := 0.35
 const CROP_TEND_BOOST := 7.0
 const CROP_WORK_TIMES := [2.0, 1.5, 2.5]
+const CROP_WORK_RADIUS := 2.7
+const CROP_RESERVATION_TIME := 2.0
+const CROP_APPROACH_PROGRESS := 0.4
+const CROP_RETRY_DELAY := 5.0
 const PEN_CAPACITY := 6
 const PEN_INTERVAL := 18.0
 const PEN_RADIUS := 4.0

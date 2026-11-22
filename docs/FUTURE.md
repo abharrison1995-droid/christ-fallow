@@ -92,7 +92,7 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 
 ## Phase 10A: Gameplay & World-Map Follow-ups
 
-> **In progress.** Warband Rally is implemented. Colony Job Visibility & Crop Reservations is next in [Slice 10A](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups). See [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials) for performance trials and [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) for asset promotions and release packaging.
+> **In progress.** Warband Rally and Colony Job Visibility & Crop Reservations are implemented. Large-Battle Command-Zoom Readability is next in [Slice 10A](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups). See [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials) for performance trials and [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) for asset promotions and release packaging.
 
 ### 10A-1: Warband Rally Marker
 - Select a squad with `1`–`6`, open the World Map, choose **Rally Squad**, and click walkable ground. The [command system](../scripts/systems/combat_command_system.gd) shows one marker and plays a warhorn cue.
@@ -100,9 +100,9 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 - The [rally verifier](../scripts/tools/verify_warband_rally.gd) checks the map controls, ford and rotated gate traversal, truces, replacement orders, pause, expiry and reload.
 
 ### 10A-2: Colony Job Visibility & Crop Reservations
-- **Goal:** Let players see why a worker is idle and prevent Farmers from crowding onto the same Crop Field.
-- **Scope & files:** Surface active field/worker job telemetry in [colony_drawer.gd](../scripts/ui/drawers/colony_drawer.gd) (`Fields & Herds` / `Workforce`) and add expiring Farmer field leases (modeled on Shaman rescue claims) in [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd), [building_entity.gd](../scripts/entities/building_entity.gd), and [farming_rules.gd](../scripts/core/farming_rules.gd).
-- **Acceptance:** Three Farmers spread across two reachable fields without crowding, reassign cleanly when a field is destroyed or a role changes, release expired/interrupted claims, and preserve Food in transit across save/load.
+- In **Colony → Fields & Herds**, each Crop Field shows its stage, job, and assigned Farmer or blocked approach. **Workforce → Current jobs** shows worker activities, waiting reasons, and loads in transit. [Colony drawer](../scripts/ui/drawers/colony_drawer.gd)
+- A Crop Field holds one Farmer claim at a time. Movement toward work and time spent working renew the two-second lease. A stalled worker tries another field or forages, then retries the blocked field after five seconds. [Farmer routines](../scripts/entities/unit_ai_routines.gd) · [Field leases](../scripts/entities/building_entity.gd)
+- Crop progress and hauled Food survive reload. Reservations and retry timers start fresh. [Crop job verifier](../scripts/tools/verify_farming_taming.gd)
 
 ### 10A-3: Large-Battle Command-Zoom Readability
 - **Goal:** Keep ranged shots and heavy melee impacts distinguishable from command zoom during multi-faction fights.

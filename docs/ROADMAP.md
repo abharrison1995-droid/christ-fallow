@@ -362,7 +362,7 @@ try {
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **In progress.** Warband Rally is complete and Colony Job Visibility & Crop Reservations is next in gameplay. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
+> **In progress.** Warband Rally and Colony Job Visibility & Crop Reservations are complete. Large-Battle Command-Zoom Readability is next in gameplay. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -371,10 +371,11 @@ try {
    - Warriors follow ford- and gate-aware routes for up to 45 seconds of unpaused regrouping. Arrival or a replacement order releases the affected warriors from regrouping. Reload restores the Hold positions and resets the marker and regroup window.
    - [`verify_warband_rally.gd`](../scripts/tools/verify_warband_rally.gd) passed live ford and rotated gate traversal, truce protection, `F1` and HUD order replacement, pause, expiry and reload. Navigation, Expanded Valley, Audio and Campaign UI at both interface scales passed with Godot 4.3 Forward+ Vulkan at `1280×720` on AMD Radeon graphics. [Verification commands](#verification-gate-commands-windows-powershell)
 
-2. **`10A-2` — Colony Job Visibility & Crop Reservations** ([FUTURE](FUTURE.md#10a-2-colony-job-visibility--crop-reservations)):
-   - **Scope**: Display active worker/crop job telemetry in `ColonyDrawer` → `Fields & Herds` / `Workforce` (including idle reasons and blocked-approach feedback) and add short-lived, expiring crop-field reservations for Farmers modeled on the Shaman rescue lease pattern (`being_rescued`), releasing claims cleanly on role change, field destruction, or expiry.
-   - **Owned files**: `scripts/entities/unit_ai_routines.gd`, `scripts/entities/building_entity.gd`, `scripts/core/farming_rules.gd`, `scripts/ui/drawers/colony_drawer.gd`, `scripts/tools/verify_farming_taming.gd`.
-   - **Acceptance & Gate**: Verify three Farmers distribute across two reachable `CROP_FIELD`s without crowding, cleanly reassign when one field is destroyed or a Farmer's role changes, and persist Food in transit across save/load; run `verify_farming_taming.gd`, `verify_campaign_save.gd`, and `verify_campaign_ui.gd -- --large-ui`.
+2. **`10A-2` — Colony Job Visibility & Crop Reservations (Completed 22 Nov 2026)** ([Player flow](FUTURE.md#10a-2-colony-job-visibility--crop-reservations)):
+   - Farmers claim one completed field at a time, with one Farmer per field. Movement or crop work renews the short claim. Finishing work, role changes, destruction, and expiry release it. A blocked Farmer falls back to other work and retries after a short delay.
+   - Colony → Fields & Herds shows crop jobs and field assignments. Colony → Workforce shows each worker's current job, wait, or load in transit.
+   - The [crop job verifier](../scripts/tools/verify_farming_taming.gd) passed distribution across two fields, reassignment after role change and destruction, physical obstruction and timer expiry, and a reload that preserved both crop progress and Food in transit. The focused test passed at both interface scales. The full Farming and Taming and large Campaign UI suites passed at `1280×720` on Forward+ Vulkan. [Verification commands](#verification-gate-commands-windows-powershell)
+   - Campaign Save passed all 209 assertions. The Radeon Vulkan run logged buffer allocation errors on the starting revision and on this slice. The Direct3D 12 run logged a renderer shutdown error after the assertions passed.
 
 3. **`10A-3` — Large-Battle Command-Zoom Readability** ([FUTURE](FUTURE.md#10a-3-large-battle-command-zoom-readability)):
    - **Scope**: Improve combat readability at command zoom by adding a distinct ranged bow/javelin release audio-visual cue and a readable heavy-impact effect (e.g., Club Brute / Cleaver strike) while respecting `SoundManager` concurrent cue throttling and Reduced Motion preferences.
@@ -488,8 +489,10 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_expanded_valley.gd
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_diplomacy_leaders.gd
 
-# 4. Farming, taming, husbandry and mounted saves
+# 4. Farming, crop jobs, taming, husbandry and mounted saves
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_farming_taming.gd -- "--out-dir=$qa/captures"
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_farming_taming.gd -- --crop-jobs "--out-dir=$qa/crop-jobs"
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_farming_taming.gd -- --crop-jobs --large-ui "--out-dir=$qa/crop-jobs-large"
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_farming_taming.gd -- "--out-dir=$qa/captures" --skinned-tribesman-trial
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_farming_taming.gd -- "--out-dir=$qa/captures" --procedural-roster
 

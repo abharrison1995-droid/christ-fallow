@@ -13,6 +13,7 @@ var faction_id: int = 0:
 	set(value):
 		if value == faction_id:
 			return
+		_clear_crop_reservation()
 		var old_fid: int = faction_id
 		faction_id = value
 		if _index_registered:
@@ -28,6 +29,9 @@ var crop_stage: int = Farming.CropStage.EMPTY
 var crop_progress := 0.0
 var crop_work := 0.0
 var crop_tended := false
+var _crop_worker: Node
+var _crop_reservation_left := 0.0
+var _crop_approach_position := Vector2.ZERO
 var _pen_clock := 0.0
 
 var _visual_root: Node3D = null
@@ -187,6 +191,7 @@ func _disable_collision() -> void:
 
 
 func _exit_tree() -> void:
+	_clear_crop_reservation()
 	if _obstacle_registered:
 		_obstacle_registered = false
 		GameState.valley_nav.unregister_building_obstacle(self)
@@ -518,6 +523,7 @@ func _destroy(attacker_faction: int) -> void:
 	if is_destroyed:
 		return
 	is_destroyed = true
+	_clear_crop_reservation()
 	hp = 0.0
 	damage_stage = 3
 	_sync_nav_obstacle()
@@ -593,8 +599,10 @@ func _physics_process(delta: float) -> void:
 		if regen > 0.0:
 			hp = minf(max_hp, hp + regen * delta)
 			sync_visual_from_state()
-	if building_type == "CROP_FIELD" and crop_stage == Farming.CropStage.GROWING:
-		_grow_crop(delta)
+	if building_type == "CROP_FIELD":
+		_tick_crop_reservation(delta)
+		if crop_stage == Farming.CropStage.GROWING:
+			_grow_crop(delta)
 	elif building_type == "ANIMAL_PEN":
 		_pen_clock += delta
 		if _pen_clock >= Farming.PEN_INTERVAL:
@@ -673,9 +681,72 @@ func crop_needs_work() -> bool:
 	return crop_stage != Farming.CropStage.GROWING or (not crop_tended and crop_progress >= Farming.CROP_GROW_TIME * Farming.CROP_TEND_FRACTION)
 
 
-func work_crop(delta: float) -> float:
-	if not crop_needs_work() or not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
+func get_crop_worker() -> Node:
+	if _crop_reservation_left > 0.0 and crop_needs_work() and _can_reserve_crop(_crop_worker):
+		return _crop_worker
+	return null
+
+
+func try_reserve_crop(worker: Node) -> bool:
+	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or not crop_needs_work() or not _can_reserve_crop(worker):
+		return false
+	if is_instance_valid(worker._crop_field) and worker._crop_field != self:
+		return false
+	var owner := get_crop_worker()
+	if owner != null and owner != worker:
+		return false
+	var pos: Vector3 = worker.global_position
+	var approach := Vector2(pos.x, pos.z)
+	if owner == null:
+		_clear_crop_reservation()
+		_crop_worker = worker
+		worker._crop_field = self
+	if owner == null or approach.distance_squared_to(_crop_approach_position) >= Farming.CROP_APPROACH_PROGRESS * Farming.CROP_APPROACH_PROGRESS:
+		_crop_approach_position = approach
+		_crop_reservation_left = Farming.CROP_RESERVATION_TIME
+	return true
+
+
+func release_crop_reservation(worker: Node) -> void:
+	if worker == _crop_worker:
+		_clear_crop_reservation()
+
+
+func _can_reserve_crop(worker: Node) -> bool:
+	return GameState.current_phase == GameData.SchedulePhase.DAY_WORK and is_instance_valid(worker) \
+		and worker.is_inside_tree() and not worker.is_queued_for_deletion() and worker.faction_id == faction_id \
+		and worker.role == GameData.Role.FARMER and worker._carry_amount <= 0.0 \
+		and not (worker.is_dead or worker.is_wounded or worker.is_child or worker.is_leader or worker.is_caveman \
+			or worker.is_arena_combatant or worker.is_out_of_commission() or worker._is_warhorn_militia())
+
+
+func _tick_crop_reservation(delta: float) -> void:
+	if _crop_reservation_left <= 0.0:
+		return
+	if get_crop_worker() == null:
+		_clear_crop_reservation()
+		return
+	_crop_reservation_left -= delta
+	if _crop_reservation_left <= 0.0:
+		_clear_crop_reservation(true)
+
+
+func _clear_crop_reservation(blocked: bool = false) -> void:
+	var worker := _crop_worker
+	_crop_worker = null
+	_crop_reservation_left = 0.0
+	if is_instance_valid(worker) and worker._crop_field == self:
+		worker._crop_field = null
+		if blocked:
+			worker._crop_blocked_field = self
+			worker._crop_retry_remaining = Farming.CROP_RETRY_DELAY
+			worker._crop_wait = Farming.CropWait.BLOCKED
+
+
+func work_crop(worker: Node, delta: float) -> float:
+	if worker == null or get_crop_worker() != worker or not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return 0.0
+	_crop_reservation_left = Farming.CROP_RESERVATION_TIME
 	crop_work += maxf(0.0, delta)
 	if crop_work < Farming.CROP_WORK_TIMES[crop_stage]:
 		return 0.0
@@ -693,6 +764,7 @@ func work_crop(delta: float) -> float:
 			crop_progress = 0.0
 			crop_tended = false
 			GameState.award_xp(faction_id, 12.0, "Harvested crop")
+	_clear_crop_reservation()
 	_sync_crop_visual()
 	return harvested
 
@@ -903,6 +975,7 @@ func recalculate_max_hp(preserve_ratio: bool = true) -> void:
 
 
 func restore_snapshot(snapshot: Dictionary) -> void:
+	_clear_crop_reservation()
 	setup(snapshot["building_type"], int(snapshot["faction_id"]), snapshot["pos"], float(snapshot["rot_y"]), snapshot["is_constructed"])
 	build_progress = clampf(float(snapshot["build_progress"]), 0.0, build_time)
 	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)
