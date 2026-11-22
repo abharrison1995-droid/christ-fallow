@@ -1715,12 +1715,12 @@ func _nav_waypoint(target_pos: Vector3) -> Vector3:
 	return target_pos
 
 
-func _steer_toward(target_pos: Vector3, spd: float) -> void:
+func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) -> void:
 	var goal := target_pos
 	var raw := target_pos - global_position
 	raw.y = 0.0
 	var gate_clear: bool = GameState.valley_nav.has_gate_clearance(global_position, target_pos)
-	if raw.length_squared() > NAV_DIRECT_RANGE * NAV_DIRECT_RANGE or not gate_clear:
+	if follow_route or raw.length_squared() > NAV_DIRECT_RANGE * NAV_DIRECT_RANGE or not gate_clear:
 		goal = _nav_waypoint(target_pos)
 	var diff := goal - global_position
 	diff.y = 0.0

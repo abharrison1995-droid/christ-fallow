@@ -37,6 +37,7 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 | Emergency Civilian Warhorn | `H` |
 | Tribal Command / Pause / Quick Save / Quick Load | `Tab` / `P` or `Esc` / `F9` / `F10` |
 | World Map | `M` or click Valley Radar. Right-drag to pan, scroll to zoom, and left-click to set a waypoint. |
+| Rally a warband squad | Select with `1`–`6`, open the World Map, choose **Rally Squad**, and click walkable ground. |
 | Negotiate with a rival leader | Approach their nameplate and press `E`. |
 | Open Blood-Pit Arena | Approach a constructed Blood-Pit Arena and press `E` (or open `C` → Arena). |
 | Tame, mount, or dismount | Build an Animal Pen, then press `E` near a wild Deer, Tusked Boar, or Woolly Mammoth to offer Food. Press `E` near a trained adult to mount, then `E` again to dismount. |

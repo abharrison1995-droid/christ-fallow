@@ -1,12 +1,14 @@
 extends Control
 
 signal close_requested
+signal rally_requested(destination: Vector3)
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const TERRAIN := Color("293a30")
 const WATER := Color("527f84")
 const MAX_ZOOM := 4.0
+const MAP_CONTROLS := "Drag with right mouse to pan   ·   Scroll to zoom   ·   Click to place a waypoint"
 
 var waypoint: Variant = null
 var _zoom := 1.0
@@ -16,8 +18,10 @@ var _redraw_timer := 0.0
 var _map_area: Control
 var _surface: Control
 var _clear_button: Button
+var _rally_button: Button
 var _close_button: Button
 var _zoom_label: Label
+var _controls: Label
 
 
 func _ready() -> void:
@@ -54,6 +58,11 @@ func _ready() -> void:
 	toolbar.add_child(Look.button("Reset view", _reset_view))
 	_clear_button = Look.button("Clear waypoint", _clear_waypoint)
 	toolbar.add_child(_clear_button)
+	_rally_button = Button.new()
+	_rally_button.text = "Rally Squad"
+	_rally_button.toggle_mode = true
+	_rally_button.toggled.connect(_on_rally_toggled)
+	toolbar.add_child(_rally_button)
 	_close_button = Look.button("Close  [Esc]", func(): close_requested.emit())
 	toolbar.add_child(_close_button)
 
@@ -73,9 +82,9 @@ func _ready() -> void:
 	_map_area.add_child(_surface)
 	_surface.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_surface.draw.connect(_draw_map)
-	var controls := Look.label("Drag with right mouse to pan   ·   Scroll to zoom   ·   Click to place a waypoint", &"", 15)
-	controls.modulate = Look.MUTED
-	layout.add_child(controls)
+	_controls = Look.label(MAP_CONTROLS, &"", 15)
+	_controls.modulate = Look.MUTED
+	layout.add_child(_controls)
 	clear_campaign()
 
 
@@ -88,6 +97,7 @@ func open() -> void:
 
 func close() -> void:
 	_dragging = false
+	_rally_button.button_pressed = false
 	hide()
 
 
@@ -148,6 +158,16 @@ func _clear_waypoint() -> void:
 	_surface.queue_redraw()
 
 
+func _on_rally_toggled(enabled: bool) -> void:
+	_controls.text = "Click walkable ground to rally the selected squad." if enabled else MAP_CONTROLS
+	_controls.modulate = Look.MUTED
+
+
+func show_rally_error(message: String) -> void:
+	_controls.text = message
+	_controls.modulate = Look.DANGER
+
+
 func _on_map_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		match event.button_index:
@@ -160,7 +180,9 @@ func _on_map_input(event: InputEvent) -> void:
 				if event.pressed:
 					var point := map_to_world(event.position)
 					var half := GameState.valley_layout.ground_size * 0.5
-					if absf(point.x) <= half.x and absf(point.z) <= half.y:
+					if _rally_button.button_pressed:
+						rally_requested.emit(point)
+					elif absf(point.x) <= half.x and absf(point.z) <= half.y:
 						waypoint = point
 						_clear_button.disabled = false
 						_surface.queue_redraw()
@@ -209,6 +231,11 @@ func _draw_map() -> void:
 		_marker(leader.global_position, "You", Color.WHITE, 5.0, Vector2(9, 17))
 	if waypoint is Vector3:
 		_marker(waypoint, "Waypoint", Look.ICE, 7.0, Vector2(-9, 18))
+	var commands := GameState.combat_command_system
+	if is_instance_valid(commands):
+		var rally: Variant = commands.get_rally_position()
+		if rally is Vector3:
+			_marker(rally, "Rally", commands.RALLY_COLOR, 8.0)
 	var font := get_theme_default_font()
 	_surface.draw_string(font, Vector2(_map_area.size.x - 34.0, 31.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Look.GOLD)
 	var meters := 50 if _zoom >= 2.5 else 100

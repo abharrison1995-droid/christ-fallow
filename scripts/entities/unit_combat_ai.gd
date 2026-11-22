@@ -8,6 +8,9 @@ const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 
+const RALLY_ARRIVAL_RADIUS := 1.0
+const RALLY_BLOCKED_SLOT_RANGE := 5.0
+
 
 static func _play_sfx_3d(cue: String, pos: Vector3, pitch_jitter: float = 0.08, volume_db: float = -2.0) -> void:
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
@@ -176,6 +179,19 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 				u_body.velocity.z = 0.0
 		GameData.SquadOrder.HOLD:
 			var hold_pos: Vector3 = u.hold_position
+			var commands := GameState.combat_command_system
+			if is_instance_valid(commands) and commands.is_reforming(u):
+				var remaining := hold_pos - u_pos
+				remaining.y = 0.0
+				if remaining.length_squared() > RALLY_ARRIVAL_RADIUS * RALLY_ARRIVAL_RADIUS:
+					if _rally_position_is_blocked(u_body, remaining, fid):
+						# Keep a nearby standing position when a squadmate is in the way.
+						hold_pos = Vector3(u_pos.x, 0.0, u_pos.z)
+						u.hold_position = hold_pos
+					else:
+						u._steer_toward(hold_pos, eff_speed, true)
+						return
+				commands.finish_reform(u)
 			if enemy != null and can_shoot_or_reach(u, enemy):
 				engage_target(u, enemy)
 			elif u_pos.distance_to(hold_pos) > 2.5:
@@ -281,6 +297,23 @@ static func process_ai_warrior(u: Node, delta: float, enemy: Node) -> void:
 static func cast_rival_leader_blessing(u: Node) -> void:
 	u._leader_blessing_cd = 18.0
 	BlessingEffects.trigger_leader_blessing(u, int(u.faction_id), false)
+
+
+static func _rally_position_is_blocked(unit: CharacterBody3D, offset: Vector3, faction_id: int) -> bool:
+	if offset.length_squared() > RALLY_BLOCKED_SLOT_RANGE * RALLY_BLOCKED_SLOT_RANGE:
+		return false
+	var direction := offset.normalized()
+	for i in range(unit.get_slide_collision_count()):
+		var contact := unit.get_slide_collision(i)
+		var other := contact.get_collider() as CharacterBody3D
+		if is_instance_valid(other) and other.get("faction_id") == faction_id and contact.get_normal().dot(direction) < -0.5:
+			var nav = GameState.valley_nav
+			var start := unit.global_position
+			var goal := start + offset
+			var start_cell: Vector2i = nav.world_to_cell(start)
+			return not nav.is_cell_blocked(start_cell) and nav.has_line_of_sight(start_cell, nav.world_to_cell(goal)) \
+				and nav.has_gate_clearance(start, goal)
+	return false
 
 
 static func can_shoot_or_reach(u: Node, enemy: Node) -> bool:

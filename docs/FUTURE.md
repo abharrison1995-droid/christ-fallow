@@ -92,12 +92,12 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 
 ## Phase 10A: Gameplay & World-Map Follow-ups
 
-> **Status: Queued (`main` after Phase 9)** — Concrete execution specs for [Slice 10A](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups). See [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials) for performance optimization trials and [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) for Dinosaur/Wildcard/Arena GLB promotions and release packaging.
+> **In progress.** Warband Rally is implemented. Colony Job Visibility & Crop Reservations is next in [Slice 10A](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups). See [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials) for performance trials and [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) for asset promotions and release packaging.
 
 ### 10A-1: Warband Rally Marker
-- **Goal:** Let a scattered squad regroup at a visible destination across river fords, terrain obstacles, and `STANDING_STONE_GATE`.
-- **Scope & files:** Build on squad orders (`1..6`, `F1..F6`), hold offsets, `ValleyNavigation`, and `SoundManager` in [combat_command_system.gd](../scripts/systems/combat_command_system.gd), [unit_combat_ai.gd](../scripts/entities/unit_combat_ai.gd), [human_unit.gd](../scripts/entities/human_unit.gd), and [hud_controller.gd](../scripts/ui/hud_controller.gd).
-- **Acceptance:** Selected squad places one visible rally marker with a brief confirmation cue and a bounded reform window; a scattered squad rallies across a ford, accepts a mid-route replacement order, respects active truces, and fits cleanly through `STANDING_STONE_GATE`.
+- Select a squad with `1`–`6`, open the World Map, choose **Rally Squad**, and click walkable ground. The [command system](../scripts/systems/combat_command_system.gd) shows one marker and plays a warhorn cue.
+- Warriors route to Hold positions near the marker for up to 45 seconds of unpaused play. They can settle in nearby clear space if another warrior blocks a spot. A replacement order ends regrouping for its recipients. Saving during a rally preserves Hold positions and reload clears the temporary marker.
+- The [rally verifier](../scripts/tools/verify_warband_rally.gd) checks the map controls, ford and rotated gate traversal, truces, replacement orders, pause, expiry and reload.
 
 ### 10A-2: Colony Job Visibility & Crop Reservations
 - **Goal:** Let players see why a worker is idle and prevent Farmers from crowding onto the same Crop Field.

@@ -2,13 +2,40 @@ extends Node
 
 signal selection_changed(selected_class: int, last_order: int, fire_at_will: bool, warhorn: bool)
 
+const RALLY_COLOR := Color("86e2cb")
+const RALLY_WINDOW := 45.0
+const RALLY_SLOT_SPACING := 1.8
+const RALLY_SLOT_RINGS := 6
+
 var selected_warrior_class: int = -1 # -1 = All Warriors
 var last_issued_order: int = GameData.SquadOrder.FOLLOW
 var global_fire_at_will: bool = true
+var _rally_marker: Node3D
+var _reforming_units: Dictionary = {}
+var _rally_remaining := 0.0
 
 
 func _ready() -> void:
 	GameState.combat_command_system = self
+	set_physics_process(false)
+
+
+func _physics_process(delta: float) -> void:
+	if not GameState.game_active or GameState.campaign_finished:
+		_clear_rally()
+		return
+	if GameState.is_paused:
+		return
+	_rally_remaining -= delta
+	if _rally_remaining <= 0.0:
+		_clear_rally()
+		return
+	for id in _reforming_units.keys():
+		var unit := instance_from_id(id) as Node
+		if not _can_reform(unit) or unit.squad_order != GameData.SquadOrder.HOLD:
+			_reforming_units.erase(id)
+	if _reforming_units.is_empty():
+		_clear_rally()
 
 
 func _play_ui_sfx(cue: String, pitch_jitter: float = 0.04) -> void:
@@ -26,6 +53,7 @@ func serialize() -> Dictionary:
 
 
 func restore_from_save(saved: Dictionary) -> void:
+	_clear_rally()
 	selected_warrior_class = int(saved.get("selected_warrior_class", -1))
 	last_issued_order = int(saved.get("last_issued_order", GameData.SquadOrder.FOLLOW))
 	global_fire_at_will = bool(saved.get("global_fire_at_will", true))
@@ -49,9 +77,8 @@ func issue_player_order(order: int) -> void:
 	issue_order(order, origin)
 
 
-func issue_order(order: int, leader_pos: Vector3) -> void:
-	last_issued_order = order
-	var count := 0
+func _selected_squad() -> Array[Node]:
+	var squad: Array[Node] = []
 	for u in GameState.get_faction_units(0, true):
 		if u.is_leader or u.is_child or u.is_arena_combatant or u.is_out_of_commission():
 			continue
@@ -60,14 +87,148 @@ func issue_order(order: int, leader_pos: Vector3) -> void:
 		var eff_cls: int = GameData.WarriorClass.SPEARMAN if (u.get("role") != GameData.Role.WARRIOR and GameState.warhorn_active) else int(u.get("warrior_class"))
 		if selected_warrior_class >= 0 and eff_cls != selected_warrior_class:
 			continue
+		squad.append(u)
+	return squad
+
+
+func issue_order(order: int, leader_pos: Vector3) -> void:
+	last_issued_order = order
+	var squad := _selected_squad()
+	for u in squad:
+		finish_reform(u)
 		u.squad_order = order
 		if order == GameData.SquadOrder.HOLD:
 			u.hold_position = leader_pos + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0))
-		count += 1
 
 	var order_name: String = GameData.SQUAD_ORDER_NAMES.get(order, "Order")
-	GameState.push_log("Order [%s] issued to %d warriors." % [order_name, count], "info")
+	GameState.push_log("Order [%s] issued to %d warriors." % [order_name, squad.size()], "info")
 	selection_changed.emit(selected_warrior_class, last_issued_order, global_fire_at_will, GameState.warhorn_active)
+
+
+## Returns an empty string on success or a reason to show on the World Map.
+func issue_rally(point: Vector3) -> String:
+	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or not GameState.valley_nav.is_ready():
+		return "Rally is available during active play."
+	var destination := Vector3(point.x, 0.0, point.z)
+	if not destination.is_finite() or not _is_rally_ground(destination):
+		return "Choose walkable ground within the valley."
+	var squad := _selected_squad().filter(_can_reform)
+	if squad.is_empty():
+		return "The selected squad has no available warriors."
+	var slots := _rally_slots(destination, squad.size())
+	if slots.size() < squad.size():
+		return "Choose more open ground for this squad."
+
+	_clear_rally()
+	last_issued_order = GameData.SquadOrder.HOLD
+	for unit in squad:
+		var closest := 0
+		var best_distance := INF
+		var unit_pos: Vector3 = unit.global_position
+		for i in range(slots.size()):
+			var distance := unit_pos.distance_squared_to(slots[i])
+			if distance < best_distance:
+				best_distance = distance
+				closest = i
+		unit.squad_order = GameData.SquadOrder.HOLD
+		unit.hold_position = slots.pop_at(closest)
+		unit._nav_revision = -1
+		_reforming_units[unit.get_instance_id()] = true
+
+	if _rally_marker == null:
+		_build_rally_marker()
+	_rally_marker.global_position = destination
+	_rally_marker.show()
+	_rally_remaining = RALLY_WINDOW
+	set_physics_process(true)
+	_play_ui_sfx("warhorn", 0.03)
+	GameState.push_log("Rally ordered for %d warriors." % squad.size(), "info")
+	selection_changed.emit(selected_warrior_class, last_issued_order, global_fire_at_will, GameState.warhorn_active)
+	return ""
+
+
+func get_rally_position() -> Variant:
+	return _rally_marker.global_position if _rally_remaining > 0.0 else null
+
+
+func is_reforming(unit: Node) -> bool:
+	return _reforming_units.has(unit.get_instance_id())
+
+
+func finish_reform(unit: Node) -> void:
+	if _reforming_units.erase(unit.get_instance_id()) and _reforming_units.is_empty():
+		_clear_rally()
+
+
+func _clear_rally() -> void:
+	_reforming_units.clear()
+	_rally_remaining = 0.0
+	if _rally_marker != null:
+		_rally_marker.hide()
+	set_physics_process(false)
+
+
+func _can_reform(unit: Node) -> bool:
+	return is_instance_valid(unit) and not unit.is_queued_for_deletion() and unit.faction_id == 0 \
+		and not (unit.is_dead or unit.is_wounded or unit.is_leader or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission()) \
+		and (unit.role == GameData.Role.WARRIOR or unit._is_warhorn_militia())
+
+
+func _is_rally_ground(point: Vector3) -> bool:
+	var limit := GameState.valley_layout.unit_half_extent
+	var nav = GameState.valley_nav
+	return absf(point.x) <= limit and absf(point.z) <= limit \
+		and not nav.is_cell_blocked(nav.world_to_cell(point)) and nav.has_gate_clearance(point, point)
+
+
+func _rally_slots(center: Vector3, count: int) -> Array[Vector3]:
+	var slots: Array[Vector3] = [center]
+	if count == 1:
+		return slots
+	var nav = GameState.valley_nav
+	var center_cell: Vector2i = nav.world_to_cell(center)
+	for ring in range(1, RALLY_SLOT_RINGS + 1):
+		for z in range(-ring, ring + 1):
+			for x in range(-ring, ring + 1):
+				if maxi(absi(x), absi(z)) != ring:
+					continue
+				var slot := center + Vector3(x, 0, z) * RALLY_SLOT_SPACING
+				if _is_rally_ground(slot) and nav.has_line_of_sight(center_cell, nav.world_to_cell(slot)) and nav.has_gate_clearance(center, slot):
+					slots.append(slot)
+					if slots.size() == count:
+						return slots
+	return slots
+
+
+func _build_rally_marker() -> void:
+	_rally_marker = Node3D.new()
+	_rally_marker.name = "WarbandRallyMarker"
+	add_child(_rally_marker)
+
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 1.3
+	ring_mesh.outer_radius = 1.5
+	ring_mesh.rings = 24
+	ring_mesh.ring_segments = 6
+	var material := StandardMaterial3D.new()
+	material.albedo_color = RALLY_COLOR
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var ring := MeshInstance3D.new()
+	ring.mesh = ring_mesh
+	ring.material_override = material
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position.y = 0.14
+	_rally_marker.add_child(ring)
+
+	var label := Label3D.new()
+	label.text = "Rally"
+	label.modulate = RALLY_COLOR
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 40
+	label.pixel_size = 0.018
+	label.outline_size = 8
+	label.position.y = 2.6
+	_rally_marker.add_child(label)
 
 
 func toggle_fire_at_will() -> void:

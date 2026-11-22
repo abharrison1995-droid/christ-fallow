@@ -95,6 +95,7 @@ func _ready() -> void:
 	_world_map = WorldMap.new()
 	add_child(_world_map)
 	_world_map.close_requested.connect(_close_world_map_with_sfx)
+	_world_map.rally_requested.connect(_rally_squad_on_map)
 	_overlays.cover_requested.connect(func():
 		_dismiss_open_popup()
 		close_drawer()
@@ -273,6 +274,17 @@ func toggle_world_map() -> void:
 
 func get_world_waypoint() -> Variant:
 	return _world_map.waypoint if is_instance_valid(_world_map) else null
+
+
+func _rally_squad_on_map(destination: Vector3) -> void:
+	var commands := GameState.combat_command_system
+	if not is_instance_valid(commands):
+		return
+	var feedback: String = commands.issue_rally(destination)
+	if feedback.is_empty():
+		_world_map.close()
+	else:
+		_world_map.show_rally_error(feedback)
 
 
 func open_leader_negotiation(faction_id: int) -> void:

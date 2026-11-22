@@ -362,14 +362,14 @@ try {
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **Status: Queued (`main` after Phase 9)** — Each slice is scoped with concrete owned files, acceptance criteria, and Forward+ verification gates so a fresh session on any device can execute it independently. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
+> **In progress.** Warband Rally is complete and Colony Job Visibility & Crop Reservations is next in gameplay. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
-1. **`10A-1` — Warband Rally Marker** ([FUTURE](FUTURE.md#10a-1-warband-rally-marker)):
-   - **Scope**: Allow the selected player squad (`1..6`) to set a visible 3D rally marker and bounded reform window on top of existing hold/squad orders and ford-aware `ValleyNavigation`, emitting a brief order-confirmation cue via `SoundManager`. Keep the first release focused on a single selected squad so formation shifts stay readable at gates and river fords.
-   - **Owned files**: `scripts/systems/combat_command_system.gd`, `scripts/entities/unit_combat_ai.gd`, `scripts/entities/human_unit.gd`, `scripts/ui/hud_controller.gd`, `scripts/core/sound_manager.gd`, plus a focused verification probe or addition to `verify_expanded_valley.gd` / `verify_phase1_nav.gd`.
-   - **Acceptance & Gate**: Verify a scattered squad rallies across a ford, accepts a mid-route replacement order, respects truces during approach, and traverses `STANDING_STONE_GATE` without stalling; run `verify_phase1_nav.gd`, `verify_expanded_valley.gd`, `verify_audio_system.gd`, and `verify_campaign_ui.gd -- --large-ui` (`EXIT_CODE=0`, 0 errors).
+1. **`10A-1` — Warband Rally Marker (Completed 22 Nov 2026)** ([Player flow](FUTURE.md#10a-1-warband-rally-marker)):
+   - Select a squad with `1`–`6`, open the World Map with `M` or Valley Radar, and click **Rally Squad** before choosing walkable ground. The command assigns Hold positions near a single 3D marker with a warhorn confirmation cue.
+   - Warriors follow ford- and gate-aware routes for up to 45 seconds of unpaused regrouping. Arrival or a replacement order releases the affected warriors from regrouping. Reload restores the Hold positions and resets the marker and regroup window.
+   - [`verify_warband_rally.gd`](../scripts/tools/verify_warband_rally.gd) passed live ford and rotated gate traversal, truce protection, `F1` and HUD order replacement, pause, expiry and reload. Navigation, Expanded Valley, Audio and Campaign UI at both interface scales passed with Godot 4.3 Forward+ Vulkan at `1280×720` on AMD Radeon graphics. [Verification commands](#verification-gate-commands-windows-powershell)
 
 2. **`10A-2` — Colony Job Visibility & Crop Reservations** ([FUTURE](FUTURE.md#10a-2-colony-job-visibility--crop-reservations)):
    - **Scope**: Display active worker/crop job telemetry in `ColonyDrawer` → `Fields & Herds` / `Workforce` (including idle reasons and blocked-approach feedback) and add short-lived, expiring crop-field reservations for Farmers modeled on the Shaman rescue lease pattern (`being_rescued`), releasing claims cleanly on role change, field destruction, or expiry.
@@ -480,8 +480,9 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 & $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_campaign_ui.gd -- "--out-dir=$qa/captures" --large-ui
 & $godot --path $project --resolution 1920x810 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_campaign_ui.gd -- "--out-dir=$qa/captures" --large-ui
 
-# 3. Phase 1 spatial index, navigation and benchmark gates
+# 3. Spatial index, navigation, Rally and benchmark gates
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_phase1_nav.gd
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 2300 -s res://scripts/tools/verify_warband_rally.gd -- "--out-dir=$qa/captures"
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/benchmark_simulation.gd
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/benchmark_simulation.gd -- --expanded-valley
 & $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_expanded_valley.gd
