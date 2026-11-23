@@ -14,6 +14,7 @@
 ## Planning files
 
 - [Engineering handoff](docs/HANDOFF.md) records the current checkpoint, verified suites, cross-device setup, and the next trial.
+- [Overhaul interview handoff](docs/HANDOFF.md#next-design-session) is the starting point for the next design session with the player. [Feature inventory and overhaul brief](docs/CURRENT_FEATURES.md#overhaul-discovery)
 - [Master roadmap and bug-fix plan](docs/ROADMAP.md) tracks stabilization, simulation and navigation, the opening tutorial and asset rollout, valley expansion and mapping, tribal diplomacy, farming and mounts, tribal progression, [first-person POV](docs/ROADMAP.md#first-person-pov-stabilization), and the formalized [Phase 10 execution queue (Slices 10A–10C)](docs/ROADMAP.md#phase-10-next-execution-queue-slices-10a10c). It also contains the regression commands for future slices.
 - [Codebase refactor](docs/REFACTOR.md) records the completed 20 November 2026 and 22 November 2026 architecture extraction passes and verification baseline (spatial indexing was delivered in [Phase 1](docs/ROADMAP.md#phase-1-simulation-performance--navigation-foundation)).
 - The [performance review](docs/PERFORMANCE.md#phase-10b-starting-control) records the latest fixed-step control and earlier benchmarks. The [performance handover](docs/PERFORMANCE_HANDOVER.md) has the trial order and matched benchmark protocol.

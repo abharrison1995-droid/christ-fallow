@@ -6,11 +6,23 @@ Read the resume section first, then use the engineering guide and roadmap for ru
 
 ## Resume development
 
+**Next design session.** Start the Map UI `/grillme` interview with the project owner. The agreed direction and the four-topic order are ready in the brief. [Interview handoff](#next-design-session) · [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery)
+
 Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. The 10B-1 Guard Base candidate was rolled back and the 10B-2 pose cadence trial was retained. The 10B-3 directional shadow comparison kept stock and 10B-4 gather allocation was retained. A 10B-2 follow-up keeps active animation blends at full cadence so the first pose after camera return matches full-rate playback. [10B-1 decision](PERFORMANCE.md#10b-1-lateral-guard-base-approach) · [10B-2 decision](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE.md#camera-return-blend-correction) · [10B-3 decision](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) · [10B-4 decision](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
 
 1. Review `git status --short --branch` and confirm that `git merge-base --is-ancestor b31218a HEAD` and `git merge-base --is-ancestor b0f5c66 HEAD` both exit `0`. Preserve any edits. GitHub `main` was recorded at `7cc148e` on 23 November 2026. Transfer the local commits before using a clone that lacks either checkpoint. [New-device setup](#new-device-setup-powershell--bash)
 2. Confirm the checkout includes **10C-1** dinosaur encounters, **10C-2** wildcard landmarks, and **10C-3** Blood-Pit Arena. [Dinosaur encounters](ROADMAP.md#10c-1-dinosaur-encounters) · [Wildcard landmarks](ROADMAP.md#10c-2-wildcard-landmarks) · [Arena model and navigation](ROADMAP.md#10c-3-blood-pit-arena)
 3. **10C-4 RC2** is built from `507f335` with a Godot 4.3 template built with LTO disabled. The native skeleton probe and the packaged save, quick load, Return to Title, and Continue checks passed cleanly. Run the five outstanding 1600×900 Vulkan checks at default graphics settings on a suitable renderer and driver. On this AMD host, those five already passed with the optional MSAA override. [RC2 package, override, and commands](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+
+## Next design session
+
+Read the [overhaul brief](CURRENT_FEATURES.md#overhaul-discovery), then open `/grillme` for **Map UI only**. The first decision is what players should be able to see and do at a glance when they open the World Map, and which of those signals belong on Valley Radar. Use the current map's waypoint, rally, and fog behaviour as concrete examples. The Map UI, World and Environment, Progression and Settlement, and Combat interviews are all pending.
+
+Suggested opening question. “When you first open the World Map, which decision should be easiest to make immediately?” Use route planning, locating known settlements and landmarks, and issuing a warband rally as concrete options.
+
+The local skill catalog and common skill directories checked on 23 November 2026 did not expose `/grillme`. Check the new session's available skills and look for either `grillme` or `grill-me`. If it is still unavailable, ask the owner for their intended skill location or whether to begin the interview in chat.
+
+After each interview, write the confirmed decisions, reasons, and open points in the brief before advancing to the next topic. Formalise the implementation plan after all four interviews. Windows RC2 is still awaiting the five default-settings Vulkan checks described above. [Current release gate](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
 ## Continuing on Another Device & Plan Map
 
@@ -45,6 +57,7 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 | [README.md](../README.md) | Player-facing overview, controls, implemented systems, fresh-checkout setup, and project guide links. |
 | [docs/HANDOFF.md](#resume-development) | Current development checkpoint, verified baseline, cross-device setup, and next task. |
 | [docs/ROADMAP.md](ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
+| [docs/CURRENT_FEATURES.md](CURRENT_FEATURES.md) | Current feature inventory, overhaul discovery, combat controls comparison, and levelling baseline. |
 | [docs/FUTURE.md](FUTURE.md) | Gameplay design specs for completed Phases 2–9 and Phase 10A (`10A-1` through `10A-5`). |
 | [docs/PERFORMANCE.md](PERFORMANCE.md) | Forward+ rendered and fixed-step frame-time telemetry, bottleneck attribution, and rolled-back/screened experiments. |
 | [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) | Ordered Phase 10B performance experiments, benchmark protocol, and pass/rollback criteria. |
