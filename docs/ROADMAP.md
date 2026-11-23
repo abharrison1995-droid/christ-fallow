@@ -5,7 +5,7 @@
 ## Current progress snapshot (23 November 2026)
 
 ### Shipped & verified
-- **Current checkpoint.** Phases 0–9, Refactor Pass 2, Phase 10A, the Phase 10B trials, and 10C-1 and 10C-2 are complete on local `main`. 10C-3 is next. [Resume development](HANDOFF.md#resume-development)
+- **Current checkpoint.** Phases 0–9, Refactor Pass 2, Phase 10A, the Phase 10B trials, and Phase 10C asset promotions are complete on local `main`. The 10C-4 Windows release export is next. [Resume development](HANDOFF.md#resume-development)
 - **Core Stone Age campaign loop**. Title and Awakening, six playable lineages, a 210 s Peace Buffer, the five-step Awakening Guide, Tribal Levels 1–12 and 12 perks (`K`), gathering, hunting, crafting, three gear tiers, religion, work schedules, training, Tribal Warhorn, diplomacy, conquest, and succession. The campaign writes `v4` JSON saves and accepts versions 1–4.
 - **Refactored runtime boundaries**: `CampaignSession` lifecycle ownership, `GameState` campaign rules, `DiplomacyConquestRules`, `CampaignSave`/`CampaignStorage`, `AwakeningGuide`, `PerkSystem`, `UnitStats`, `UnitAIRoutines`, `UnitCombatAI`, `BlessingEffects`, `WorldLayout`, `HUDPanels`, `FeatureDrawer` views, `UnitInspector`, `CampaignOverlays`, and `Preferences`.
 - **Phase 0 stabilization (`Slices 0A`–`0E`, Completed 20 Nov 2026)**: Fixed conquest/wounded/pause lifecycle leaks (`0A`), wildlife defense/economy/Warhorn/tech-tier/bounds/combat parity (`0B`), save/load state isolation, cooldown/buff/timer persistence, live `KRAG_UL` HP scaling, and synchronous leader succession (`0C`), HUD focus/layout/diplomacy/radar/control polish (`0D`), and `DUAL_SHEATH`/GLB blueprint hologram/PSX material/trial rig alignment (`0E`). 
@@ -19,10 +19,10 @@
 - **Phase 10A.** Rally Squad, Colony jobs and crop claims, command-zoom combat cues, River Fish Weir, and optional map fog are live. The current handoff records focused checks and renderer diagnostics by host and case. [Phase 10A](#slice-10a--gameplay--world-map-follow-ups) · [Verified baseline](HANDOFF.md#2-verified-baseline)
 
 ### Production and staged 3D assets
-- **Buildings**. Fifteen buildings use imported four-stage models, including the River Fish Weir. The Blood-Pit Arena uses procedural stages. Blueprints and placement ghosts use tinted intact stages. Standing-Stone Gate has separate pier collision and verified traversal. [Asset catalog](../tools/assets/CATALOG.md#live-assets-by-type)
+- **Buildings**. Sixteen buildings use imported four-stage models, including the River Fish Weir and Blood-Pit Arena. Blueprints and placement ghosts use tinted intact stages. Standing-Stone Gate has separate pier collision and verified traversal. [Asset catalog](../tools/assets/CATALOG.md#live-assets-by-type)
 - **Characters & gear**. All seven lineages have six skinned bodies. Fourteen shared kits cover warriors, adult workforce, leaders, and nomads. Farmers reuse the Forager kit. `--procedural-roster` switches the roster to procedural models. `--skinned-tribesman-trial` enables the base skinned rig for the player leader. [Asset catalog](../tools/assets/CATALOG.md#skinned-lineage-bodies-and-gear)
 - **Environment & wildlife**. Six scenery props and ten wildlife species use imported models. The expanded valley has Antler Beacons, a one-use Obsidian Cache, and Embercrest. Sandjaw appears in Tier V of the Blood-Pit Arena. [Asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
-- **Staged integration.** Three wildcard concepts remain available for future work. Phase 10C continues with the Arena building model and Windows export. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Phase 10C](#slice-10c--staged-3d-assets--release-packaging)
+- **Release packaging.** Phase 10C continues with the Windows release export. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Phase 10C](#slice-10c--staged-3d-assets--release-packaging)
 
 ### Key architectural & hygiene bottlenecks
 - **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m, for explicit path-follow requests, or when a gate obstructs the direct line. The Guard Base trial reproduced stalls against friendly units and kept the existing steering after timing gains failed to repeat. [Valley navigation](../scripts/core/valley_navigation.gd) · [Guard Base trial](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
@@ -332,7 +332,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. 10B-3 kept stock and 10B-4 was retained. 10C-1 shipped two dinosaur encounters and 10C-2 added two landmark models. Continue with 10C-3. [Resume development](HANDOFF.md#resume-development)
+> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. 10B-3 kept stock and 10B-4 was retained. The first three 10C slices shipped dinosaur encounters, wildcard landmarks, and the imported Arena. Continue with 10C-4. [Resume development](HANDOFF.md#resume-development)
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -390,12 +390,9 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 2. **`10C-2` — Wildcard landmarks (completed).** Antler Beacons and Obsidian Cache in the expanded valley. [Decision and verification](#10c-2-wildcard-landmarks)
 
-3. **`10C-3` — Blender-exported four-stage `arena_pit_stages.glb` for `ARENA_PIT` (next).**
-   - **Scope**: Replace the procedural fallback meshes on `ARENA_PIT` (`WorldMeshBuilder` / `BuildingEntity`) with a Blender 4.5 LTS exported `assets/models/buildings/arena_pit_stages.glb` conforming to the 4-stage building contract (`Stage_Intact`, `Stage_Damaged`, `Stage_Critical`, `Stage_Rubble`, `Collider-convcolonly`, `FactionTrim`, and preserved walkable floor + pulsing brazier mounts).
-   - **Owned files**: `tools/assets/` building generator script, `assets/models/buildings/arena_pit_stages.glb` (+ `.import`), `scripts/core/world_mesh_builder.gd`, `scripts/entities/building_entity.gd`, `tools/assets/CATALOG.md`.
-   - **Acceptance & Gate**: Run `--headless --editor --path . --import`, `verify_glb_assets.gd --require-gameplay-rig`, `verify_arena_trials.gd` (checking walkable pit floor, braziers, and 4 stages), and `verify_campaign_save.gd`.
+3. **`10C-3` — Blood-Pit Arena model (completed).** Four imported stages with walkable entrances, faction bindings, and brazier mounts. [Decision and verification](#10c-3-blood-pit-arena)
 
-4. **`10C-4` — Windows release export**
+4. **`10C-4` — Windows release export (next).**
    - **Scope.** Prepare a Windows preset and export with Godot 4.3 once the Phase 10 targets stabilize. Store `ChristFallow.exe` and any companion files as release artifacts outside the source tree. Record the source revision, engine version, artifact location, and test results in the roadmap and handoff.
    - **Owned files.** `export_presets.cfg` if needed, `AGENTS.md`, `README.md`, `docs/HANDOFF.md`, and `docs/ROADMAP.md`.
    - **Acceptance.** Rerun the eleven-case Forward+ audit and regressions for the retained Phase 10 features on the release candidate. Require passing markers, exit `0`, and clean engine logs. Smoke-test Title → New Game → Save → Continue using the exported executable and isolated campaign data. [Audit matrix](#first-person-and-phases-79-audit)
@@ -415,6 +412,14 @@ Promoted the original Antler Beacon and Obsidian Cache GLBs. On the expanded val
 The optional `v4` field `obsidian_cache_claimed` keeps the cache collected after F10 or Continue. Earlier expanded saves without the field show an available cache. Classic layouts retain their original terrain and resource routes. Mossback Ibex, Shell Courier Kit, and Mammoth-Bone Sled remain staged for their dedicated animal rig, diplomatic attachment, and towing work. [Campaign validation](../scripts/core/campaign_save.gd) · [Staged models](../tools/assets/examples/WILDCARD.md)
 
 The Godot 4.3 source and staged imports completed cleanly. Forward+ Vulkan verified all six staged models at 1600×900 and passed the 29 live landmark checks at 1280×720, with in-game captures of both the marked ford and the cache prompt. Valley Assets, Expanded Valley, Phase 1 Navigation, Warband Rally, and River Fish Weir (35 checks) passed with clean logs. The full Campaign Save suite passed 210 checks with exit `0` on Direct3D 12 and reproduced the previously recorded PSO-cache warning and allocator teardown error on this AMD host. [PowerShell commands](#verification-gate-commands-windows-powershell) · [Staged verifier setup](../tools/assets/examples/WILDCARD.md#regenerate-and-verify)
+
+#### 10C-3 Blood-Pit Arena
+
+Promoted `arena_pit_stages.glb` for all `ARENA_PIT` instances, including existing saves. The 10.5 m ring has a packed sand floor, two opposite entrances, faction-colored bindings, missing rails and scorched inlay through damage, and a low rubble silhouette. The GLB's shallow `Collider-convcolonly` disk records the footprint. The gameplay loader strips it and uses the terrain for foot contact and open movement. The three standing stages each supply four brazier mounts to the existing flicker and bout pulse. Critical damage leaves embers, and rubble extinguishes the braziers. [Asset and generator](../tools/assets/README.md#blood-pit-arena) · [Building stage loader](../scripts/core/world_mesh_builder.gd)
+
+The new Arena reload assertions reproduced a pre-existing discrepancy. After warm and cold loads, the physical floor was open and the rebuilt navigation grid blocked its centre. Physics and the navigation rebuild now share `GameData.WALKABLE_BUILDINGS`, allowing the damaged ring to remain open on reload alongside Crop Fields and Animal Pens. [Arena verifier](../scripts/tools/verify_arena_trials.gd) · [Navigation](../scripts/core/valley_navigation.gd)
+
+Two Blender 4.5.16 exports matched byte for byte and Godot 4.3 imported the result cleanly. The strict GLB verifier passed in Forward+ Vulkan at 1600×900 and wrote `arena_pit.png` showing all four stages. The 136 Arena Trials checks, Phase 1 Navigation, and Crop Jobs passed at 1280×720 with clean logs. The full Campaign Save suite passed 210 checks and exited `0` on Direct3D 12. It reproduced the AMD host's known pipeline-cache warning and allocator teardown error. The clean-log requirement carries into the Windows release gate. [Export and review](../tools/assets/README.md#blood-pit-arena) · [PowerShell commands](#verification-gate-commands-windows-powershell)
 
 ---
 
@@ -565,5 +570,13 @@ Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1100
 Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 1600
 Invoke-FallowCheck verify_valley_assets.gd -Resolution 1280x720 -QuitAfter 1100 -Capture
 Invoke-FallowCheck verify_river_fish_weir.gd -Resolution 1280x720 -QuitAfter 2350 -Capture
+Invoke-FallowCheck verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1100 -Driver d3d12
+
+# 12. Phase 10C-3 Blood-Pit Arena (generate in a staged project first)
+& $godot --headless --editor --path . --import
+Invoke-FallowCheck verify_glb_assets.gd -Resolution 1600x900 -QuitAfter 950 -Capture -GameArgs @('--require-gameplay-rig')
+Invoke-FallowCheck verify_arena_trials.gd -Resolution 1280x720 -QuitAfter 1800
+Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1100
+Invoke-FallowCheck verify_farming_taming.gd -Resolution 1280x720 -QuitAfter 1900 -GameArgs @('--crop-jobs')
 Invoke-FallowCheck verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1100 -Driver d3d12
 ```

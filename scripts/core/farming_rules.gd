@@ -4,7 +4,6 @@ extends RefCounted
 enum CropStage { EMPTY, GROWING, RIPE }
 enum CropWait { NONE, NO_FIELD, OUT_OF_RANGE, GROWING, CLAIMED, BLOCKED }
 
-const WALKABLE_BUILDINGS := ["CROP_FIELD", "ANIMAL_PEN"]
 const CROP_GROW_TIME := 48.0
 const CROP_TEND_FRACTION := 0.35
 const CROP_TEND_BOOST := 7.0

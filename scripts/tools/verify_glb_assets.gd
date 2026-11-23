@@ -42,9 +42,10 @@ func _run() -> void:
 	_setup_stage()
 	await _verify_building("SLEEPING_HUT", 5.4)
 	await _verify_building("PALISADE_WALL", 4.6)
+	await _verify_building("ARENA_PIT", 13.0)
 	_verify_blueprint()
 	await _verify_character()
-	_check(_completed_renders == 3, "All three asset views must reach the renderer")
+	_check(_completed_renders == 4, "All four asset views must reach the renderer")
 	if _errors == 0:
 		print("ASSET VERIFICATION PASSED (%s rig contract)" % ("gameplay" if _require_gameplay_rig else "prototype"))
 		quit(0)
@@ -66,6 +67,8 @@ func _verify_building(building_type: String, spacing: float) -> void:
 		var stage_meshes := _meshes(source.get_node(stage_name))
 		_check(stage_meshes.any(func(mesh: MeshInstance3D) -> bool: return mesh.mesh != null and mesh.mesh.get_surface_count() > 0),
 			"%s is missing geometry in %s" % [path, stage_name])
+	if building_type == "ARENA_PIT":
+		_verify_arena_geometry(source)
 	source.free()
 
 	var data: Node = root.get_node("GameData")
@@ -94,12 +97,45 @@ func _verify_building(building_type: String, spacing: float) -> void:
 			_check(wall_shape != null and wall_shape.size.is_equal_approx(Vector3(3.2, 2.2, 0.5)), "Palisade footprint must match the authored box")
 			await process_frame
 			_check(collider.disabled == (stage_idx == 3), "Only rubble should have collision disabled")
-		_label(WorldMeshBuilder.BUILDING_STAGE_NAMES[stage_idx].trim_prefix("Stage_"), pos + Vector3(0, 0.12, 2.8), 0.016)
+		elif building_type == "ARENA_PIT":
+			var collider: CollisionShape3D = building.get("_col_shape")
+			_check(collider.disabled and visual.find_children("*", "CollisionShape3D", true, false).is_empty(),
+				"Stage %d keeps the arena open and strips the authored collider at runtime" % stage_idx)
+			var active := visual.get_node(WorldMeshBuilder.BUILDING_STAGE_NAMES[stage_idx])
+			_check(active.find_children("ArenaBrazierFlame*", "MeshInstance3D", false, false).size() == (4 if stage_idx < 3 else 0)
+				and active.find_children("ArenaBrazierLight*", "OmniLight3D", false, false).size() == (4 if stage_idx < 2 else 0),
+				"Stage %d has the expected live flames and lights" % stage_idx)
+		var label_at := Vector3(0, 0.55, 6.7) if building_type == "ARENA_PIT" else Vector3(0, 0.12, 2.8)
+		var label_size := 0.029 if building_type == "ARENA_PIT" else 0.016
+		_label(WorldMeshBuilder.BUILDING_STAGE_NAMES[stage_idx].trim_prefix("Stage_"), pos + label_at, label_size)
 	await _capture("%s.png" % slug, Vector3(2.4, 9, 18), Vector3(0, 1.1, 0), spacing * 4.25)
 	_clear()
 	if building_type == "PALISADE_WALL":
 		await _verify_wall_passage()
 		_clear()
+
+
+func _verify_arena_geometry(source: Node3D) -> void:
+	var colliders := source.find_children("*", "CollisionShape3D", true, false)
+	if _check(colliders.size() == 1 and source.get_node_or_null("Collider") is StaticBody3D,
+			"Arena GLB imports the authored Collider-convcolonly footprint"):
+		var authored := (colliders[0] as CollisionShape3D).shape as ConvexPolygonShape3D
+		if _check(authored != null and not authored.points.is_empty(), "Arena authored footprint is a convex floor disk"):
+			var bounds := AABB(authored.points[0], Vector3.ZERO)
+			for point in authored.points:
+				bounds = bounds.expand(point)
+			_check(absf(bounds.size.x - 10.5) < 0.02 and absf(bounds.size.z - 10.5) < 0.02
+				and bounds.position.y >= -0.04 and bounds.end.y <= 0.06,
+				"Authored arena floor is 10.5 m wide and flush with the terrain")
+	for stage_idx in range(WorldMeshBuilder.BUILDING_STAGE_NAMES.size()):
+		var stage := source.get_node(WorldMeshBuilder.BUILDING_STAGE_NAMES[stage_idx])
+		var mounts := stage.find_children("ArenaBrazierMount*", "Node3D", false, false)
+		_check(mounts.size() == (4 if stage_idx < 3 else 0), "Arena GLB stage %d has the expected brazier mounts" % stage_idx)
+		for index in range(mounts.size()):
+			var mount := stage.get_node_or_null("ArenaBrazierMount%d_%d" % [index, stage_idx]) as Node3D
+			_check(mount != null and is_equal_approx(absf(mount.position.x), 4.3)
+				and is_equal_approx(absf(mount.position.z), 4.3) and mount.position.y > 0.7,
+				"Stage %d brazier %d is anchored above its corner bowl" % [stage_idx, index])
 
 
 func _verify_blueprint() -> void:

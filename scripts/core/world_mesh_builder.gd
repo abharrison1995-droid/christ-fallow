@@ -60,6 +60,8 @@ static func build_building_mesh(mf: Node, building_type: String, faction_color: 
 				_apply_material_recursive(root, _make_blueprint_material(mf))
 			else:
 				_apply_glb_materials_and_tint(mf, stage_node, faction_color)
+				if building_type == "ARENA_PIT":
+					_add_imported_arena_braziers(mf, stage_node, stage_idx)
 			return root
 		glb_inst.free()
 
@@ -81,6 +83,9 @@ static func build_building_stages(mf: Node, building_type: String, faction_color
 			_apply_material_recursive(glb_inst, _make_blueprint_material(mf))
 		else:
 			_apply_glb_materials_and_tint(mf, glb_inst, faction_color)
+			if building_type == "ARENA_PIT":
+				for i in range(3):
+					_add_imported_arena_braziers(mf, glb_inst.get_node(BUILDING_STAGE_NAMES[i]) as Node3D, i)
 		return glb_inst
 
 	var root := Node3D.new()
@@ -114,6 +119,31 @@ static func build_building_stages(mf: Node, building_type: String, faction_color
 		_apply_material_recursive(root, _make_blueprint_material(mf))
 
 	return root
+
+
+static func _add_imported_arena_braziers(mf: Node, stage_node: Node3D, stage_idx: int) -> void:
+	if stage_idx >= 3:
+		return
+	for i in range(4):
+		var mount := stage_node.get_node_or_null("ArenaBrazierMount%d_%d" % [i, stage_idx]) as Node3D
+		if mount != null:
+			_add_arena_brazier_effect(mf, stage_node, mount.position, stage_idx, i, true)
+
+
+static func _add_arena_brazier_effect(mf: Node, parent: Node3D, flame_pos: Vector3, stage: int, index: int, add_light: bool) -> void:
+	var energy: float = [2.6, 1.8, 0.7][stage]
+	var ember_mat: StandardMaterial3D = mf.make_mat(Color(1.0, 0.42, 0.10), 0.35, Color(1.0, 0.36, 0.06), energy)
+	var flame := PrismMesh.new()
+	flame.size = [Vector3(0.46, 0.62, 0.46), Vector3(0.38, 0.48, 0.38), Vector3(0.26, 0.22, 0.26)][stage]
+	mf.add_mesh(parent, flame, flame_pos, ember_mat, Vector3.ZERO, "ArenaBrazierFlame%d" % index)
+	if add_light and stage < 2:
+		var light := OmniLight3D.new()
+		light.name = "ArenaBrazierLight%d" % index
+		light.light_color = Color(1.0, 0.45, 0.14)
+		light.light_energy = 1.4 if stage == 0 else 0.9
+		light.omni_range = 10.0
+		light.position = flame_pos + Vector3.UP * 0.34
+		parent.add_child(light)
 
 
 static func has_building_stages(model: Node3D) -> bool:
@@ -939,8 +969,6 @@ static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String,
 							var rail_rot := Vector3(0.0, yaw_deg, -5.0 if stage == 1 else (10.0 if stage == 2 else 0.0))
 							mf.add_mesh(root, rail_m, Vector3(mid.x, rail_y, mid.z), char_mat if stage == 2 else rope_mat, rail_rot)
 
-				var ember_energy := 2.6 if stage == 0 else (1.8 if stage == 1 else 0.7)
-				var ember_mat: StandardMaterial3D = mf.make_mat(Color(1.0, 0.42, 0.10), 0.35, Color(1.0, 0.36, 0.06), ember_energy)
 				for b_idx in range(brazier_corners.size()):
 					var c_pos: Vector3 = brazier_corners[b_idx]
 					var ped := CylinderMesh.new()
@@ -953,17 +981,7 @@ static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String,
 					basin.bottom_radius = 0.32
 					basin.height = 0.24
 					mf.add_mesh(root, basin, c_pos + Vector3(0.0, ped.height + 0.08, 0.0), stone_mat)
-					var flame := PrismMesh.new()
-					flame.size = Vector3(0.46, 0.62, 0.46) if stage == 0 else (Vector3(0.38, 0.48, 0.38) if stage == 1 else Vector3(0.26, 0.22, 0.26))
-					mf.add_mesh(root, flame, c_pos + Vector3(0.0, ped.height + 0.34, 0.0), ember_mat, Vector3.ZERO, "ArenaBrazierFlame%d" % b_idx)
-					if not is_blueprint and stage < 2:
-						var bl := OmniLight3D.new()
-						bl.name = "ArenaBrazierLight%d" % b_idx
-						bl.light_color = Color(1.0, 0.45, 0.14)
-						bl.light_energy = 1.4 if stage == 0 else 0.9
-						bl.omni_range = 10.0
-						bl.position = c_pos + Vector3(0.0, ped.height + 0.68, 0.0)
-						root.add_child(bl)
+					_add_arena_brazier_effect(mf, root, c_pos + Vector3(0.0, ped.height + 0.34, 0.0), stage, b_idx, not is_blueprint)
 
 
 

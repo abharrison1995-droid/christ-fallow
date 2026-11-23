@@ -2,7 +2,7 @@
 
 The goal is recognizable silhouettes at normal gameplay zoom, reusable rigs and kits, and consistent rules for how units and structures take damage. [The catalog](CATALOG.md) maps the current assets and sources. The [development notes](../../docs/FUTURE.md) cover the expanded valley, World Map, and farm structures.
 
-**Updated 23 November 2026.** The River Fish Weir is the fifteenth imported building. Phase 10C promoted two dinosaur rigs and two wildcard landmarks. Imported Arena stages are next. [Asset integration queue](../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+**Updated 23 November 2026.** The Blood-Pit Arena is the sixteenth imported building. Phase 10C also promoted two dinosaur rigs and two wildcard landmarks. The Windows release export is next. [Asset integration queue](../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 ## Asset rollout
 
@@ -11,7 +11,7 @@ The goal is recognizable silhouettes at normal gameplay zoom, reusable rigs and 
 | 1. Inventory and organize | Complete | The catalog and example generator use the grouped paths. The six samples imported with valid stages, colliders, and clips. |
 | 2. Establish the body and gear contract | Promoted (20 Nov 2026) | Two Crag-Born adult silhouettes and a child share the 17-bone rig and modular Spearman and Forager kits with full skeletal clips (`Idle`, `Walk`, `GuardIdle`, `GuardWalk`, `Work`, `Attack`, `Hit`, `Death`, `Wounded`) and shader hit-flash. Supported Crag-Born Foragers and adult Spearmen run on the skinned rig by default with zero procedural fallback swap (`--procedural-roster` opts out). |
 | 3. Build out the lineages and roles | Seven lineages and fourteen kits in production | All seven lineages have six bodies. Forward+ checks cover body scale, gear, actions, capture, enlightenment, and save/load. |
-| 4. Refresh buildings and world props | Fifteen imported buildings in production | Four-stage models include Standing-Stone Gate and River Fish Weir. Crop Field and Animal Pen have walkable footprints. The Blood-Pit Arena uses procedural stages. |
+| 4. Refresh buildings and world props | Sixteen imported buildings in production | Four-stage models include Standing-Stone Gate, River Fish Weir, and Blood-Pit Arena. Crop Field, Animal Pen, and the Arena have walkable interiors. |
 | 5. Refresh wildlife and trial the enemies | Eight wildlife rigs and one enemy in production | All eight wildlife species use imported rigs, including Mammoth and Cave Bear. Flintmask Scout joins nomadic packs. |
 
 ## Production batches
@@ -38,6 +38,7 @@ Batch 4 completed all **42 lineage body GLBs**, up from nine before the rollout.
 | 14 | Megafauna · Verified | Promoted Woolly Mammoth and Giant Cave Bear. Verified territorial behavior, projectile contact, animated area attacks, rewards, and persistence in both layouts. [Batch review](README.md#wildlife-lineup) |
 | 15 | Wildcard model round · Three models in production | Exported six original GLBs and verified two PSX comparison sheets. Slice 10A-4 promoted the River Fish Weir. Slice 10C-2 added the Antler Beacon and Obsidian Cache. [Models and gameplay uses](examples/WILDCARD.md) |
 | 16 | Dinosaur lineup · Two models in production | Eighteen skinned GLBs across six types with looping idle and walk and a signature action per type. Slice 10C-1 promoted Embercrest Velociraptor and Sandjaw Tyrannosaurus. [Lineup and verifier](examples/DINOSAURS.md) |
+| 17 | Blood-Pit Arena · Verified | Phase 10C-3 added four imported stages with a walkable floor, faction bindings, mounted flames and lighting, and damage-state reload. [Arena export](README.md#blood-pit-arena) |
 
 For Batches 1–4, use the shared 17-bone skeleton, compatible rest transforms, nine clips, and `FactionTrim`. Select the child body from age and gender and use a stable choice based on the saved unit ID for adults. Check that reload and role changes keep the same body, that growing up picks the expected adult body, and that older saves still load. Exercise the normal roster and `--procedural-roster`. Capture each lineup at a shared camera distance with the PSX filter enabled. [Generator](generate_crag_born.py) · [Runtime selection](../../scripts/entities/human_unit.gd) · [Lineage verifier](../../scripts/tools/verify_skinned_lineages.gd)
 
@@ -45,7 +46,7 @@ For every batch, stage the exports with Blender 4.5 LTS, import them into Godot 
 
 ### Building batches
 
-Batches 10–12 added nine models and 36 damage stages, bringing production coverage to fourteen buildings including the Batch 8 gate. The River Fish Weir later brought the total to fifteen. Export one `<building_id>_stages.glb` per type with four root stages, `FactionTrim` where appropriate, and the authored footprint reference. Preserve existing placement and navigation dimensions. [Building contract](README.md#building-contract) · [Building data](../../scripts/core/game_data.gd) · [Asset loader](../../scripts/core/world_mesh_builder.gd)
+Batches 10–12 added nine models and 36 damage stages, bringing production coverage to fourteen buildings including the Batch 8 gate. The River Fish Weir and Blood-Pit Arena brought the total to sixteen. Export one `<building_id>_stages.glb` per type with four root stages, `FactionTrim` where appropriate, and the authored footprint reference. Preserve existing placement and navigation dimensions. [Building contract](README.md#building-contract) · [Building data](../../scripts/core/game_data.gd) · [Asset loader](../../scripts/core/world_mesh_builder.gd)
 
 | Batch | Asset and visual direction | Gameplay check |
 | --- | --- | --- |

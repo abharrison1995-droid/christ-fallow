@@ -5,7 +5,6 @@ extends RefCounted
 const CELL_SIZE := 4.0
 const FOOTPRINT_MARGIN := 0.0
 const WorldLayout = preload("res://scripts/core/world_layout.gd")
-const Farming = preload("res://scripts/core/farming_rules.gd")
 const Gate = preload("res://scripts/core/standing_stone_gate.gd")
 
 var _grid: AStarGrid2D = null
@@ -139,7 +138,7 @@ func is_cell_blocked(c: Vector2i) -> bool:
 
 # ---------- buildings ----------
 func register_building_obstacle(building: Node3D, building_type: String, footprint_radius: float) -> void:
-	if _grid == null or building == null or not is_instance_valid(building) or building_type in Farming.WALKABLE_BUILDINGS:
+	if _grid == null or not is_instance_valid(building) or building_type in GameData.WALKABLE_BUILDINGS:
 		return
 	var id: int = building.get_instance_id()
 	if building_type == Gate.TYPE:

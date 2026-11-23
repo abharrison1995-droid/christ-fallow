@@ -16,7 +16,7 @@ Run from PowerShell in the project root with the Godot console executable availa
 .\tools\assets\build_assets.ps1 -RequireGameplayRig
 ```
 
-Set `BLENDER_EXE` for a specific Blender executable. Set `GODOT_EXE` or pass `-GodotExe` to override the local Godot 4.3 console path. Verification needs a Forward+ display. The command prints its staging directory and writes the import log, verification log, and three review PNGs there.
+Set `BLENDER_EXE` for a specific Blender executable. Set `GODOT_EXE` or pass `-GodotExe` to override the local Godot 4.3 console path. Verification needs a Forward+ display. The command prints its staging directory and writes the import log, verification log, and four review PNGs there.
 
 The low-level generators accept an explicit output directory. Run them through `run_blender.ps1` for a nonzero exit code on a Python error.
 
@@ -46,6 +46,7 @@ foreach ($entry in 'project.godot', 'icon.svg', 'icon.svg.import', 'assets', 'sc
 - Use `FactionTrim` for surfaces that take the owning faction's color. Use Godot local `+Z` as the front of the Sleeping Hut so it matches the placement preview.
 - Preserve special node names expected by `building_entity.gd`: `CampfireLight` (`OmniLight3D`) and `FlameMesh` (`MeshInstance3D`) on `CAMPFIRE` stages, and `ShamanLight` (`OmniLight3D`) on `SHAMAN_SHACK` stages, so critical dimming, flicker, and destruction shutoff work identically to procedural fallback.
 - The exported `Collider-convcolonly` documents the authored footprint. The building entity supplies the active collider, including the palisade's `3.2 × 2.2 × 0.5` m box. Rubble disables collision.
+- Under each of the Arena's three standing stages, include `ArenaBrazierMount<corner>_<stage>` nodes for corners `0`–`3` and stage indices `0`–`2`. Mounts position the flame meshes and lights supplied by the game. The Arena's floor disk documents its footprint, and the terrain supports actors through the ring and its entrances.
 - Construction uses the intact hologram and feedback through the build bar. Completed buildings switch at 66% and 33% HP.
 
 ## Character contract
@@ -266,3 +267,16 @@ Invoke-FallowCheck verify_valley_assets.gd -Source $staged -Resolution 1280x720 
 ```
 
 The command exports `buildings/river_fish_weir_stages.glb` under the supplied model directory. Two Blender 4.5.16 exports matched byte for byte. The weir verifier saves `weir-blueprint.png` and `weir-fishing.png`. The valley asset verifier shows all four silhouettes in the last row of `valley-buildings.png`. [Verification commands](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell)
+
+## Blood-Pit Arena
+
+The Arena uses a 10.5 m rammed-sand floor with entrances on local `+Z` and `−Z`, faction-colored hide bindings, and four corner braziers. Damage bends posts, removes rails, and scorches the central inlay. The critical stage keeps smouldering embers. Rubble shows fallen wood and cold stone. [Production model](../../assets/models/buildings/arena_pit_stages.glb) · [10C-3 result](../../docs/ROADMAP.md#10c-3-blood-pit-arena)
+
+```powershell
+.\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_arena_pit.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
+& $godot --headless --editor --path $staged --import
+Invoke-FallowCheck verify_glb_assets.gd -Source $staged -Resolution 1600x900 -QuitAfter 950 -Capture -GameArgs @('--require-gameplay-rig')
+Invoke-FallowCheck verify_arena_trials.gd -Source $staged -Resolution 1280x720 -QuitAfter 1800
+```
+
+Two Blender 4.5.16 exports matched byte for byte. Review `arena_pit.png` for all four stages. The Arena verifier places the rotated model via the Build drawer, starts a bout via the Arena drawer, and checks the entrance, brazier pulse, and damaged ring after warm and cold loads. [Generator](generate_arena_pit.py) · [Arena verifier](../../scripts/tools/verify_arena_trials.gd)

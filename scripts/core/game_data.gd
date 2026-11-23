@@ -926,6 +926,8 @@ const CRAFT_RECIPES := {
 	},
 }
 
+const WALKABLE_BUILDINGS := ["ARENA_PIT", "CROP_FIELD", "ANIMAL_PEN"]
+
 const BUILDINGS := {
 	"CAMPFIRE": {
 		"name": "Tribal Campfire",

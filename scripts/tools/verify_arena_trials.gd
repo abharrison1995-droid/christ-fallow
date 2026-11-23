@@ -5,6 +5,7 @@ extends SceneTree
 const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const ARENA_MODEL := "res://assets/models/buildings/arena_pit_stages.glb"
 
 var _state: Node
 var _main: Node
@@ -191,6 +192,7 @@ func _run() -> void:
 
 	key_press(KEY_B)
 	await frames(2)
+	var arena_pos := Vector3(14.0, 0.0, 52.0)
 	arena_build_btn = _find_tagged_button(build_drawer, "ARENA_PIT")
 	place_btn = _find_tagged_button(build_drawer, "place")
 	if check(arena_build_btn != null, "BuildDrawer still lists ARENA_PIT after unlock"):
@@ -201,31 +203,46 @@ func _run() -> void:
 			place_btn.pressed.emit()
 			await frames(2)
 			check(pc.is_build_mode and pc.blueprint_type == "ARENA_PIT", "Clicking Place enters ARENA_PIT build mode")
-			pc.exit_build_mode()
-			await frames(1)
+			var ghost: Node3D = pc._blueprint_ghost
+			if check(is_instance_valid(ghost) and ghost.get_node_or_null("Stage_Intact/ArenaBrazierMount0_0") != null
+					and ghost.find_children("*", "Light3D", true, false).is_empty(), "Arena placement ghost uses unlit imported geometry"):
+				key_press(KEY_T)
+				ghost.global_position = arena_pos
+				click_at(root.get_visible_rect().size * 0.5)
+				await frames(1)
 
 	# Place & complete ARENA_PIT and inspect 4 stages + walkable interior
-	var arena_pos := Vector3(14.0, 0.0, 52.0)
-	var arena_bld: Node = fc0.spawn_building("ARENA_PIT", arena_pos, 0.0, false)
-	check(arena_bld != null and not arena_bld.is_constructed, "Spawned unconstructed ARENA_PIT blueprint")
+	var placed := _state.get_faction_buildings(0, "ARENA_PIT") as Array
+	if not check(placed.size() == 1 and not placed[0].is_constructed and is_equal_approx(placed[0].rotation.y, PI * 0.25),
+			"T and LMB place the rotated ARENA_PIT blueprint"):
+		_unmount()
+		quit(1)
+		return
+	var arena_bld: Node = placed[0]
 	check(not bool(_state.get_arena_status().get("has_arena", false)), "Blueprint ARENA_PIT does not activate Arena bouts yet")
 	if arena_bld != null:
 		var vr: Node = arena_bld.get("_visual_root")
-		check(vr != null and vr.get_node_or_null("Stage_Intact") != null and vr.get_node_or_null("Stage_Damaged") != null \
-			and vr.get_node_or_null("Stage_Critical") != null and vr.get_node_or_null("Stage_Rubble") != null,
-			"ARENA_PIT builds all 4 visual damage stages")
+		check(vr.scene_file_path == ARENA_MODEL and vr.get_node("Stage_Intact").visible
+			and vr.find_children("ArenaBrazierFlame*", "MeshInstance3D", true, false).is_empty(),
+			"ARENA_PIT blueprint shows the imported intact stage without flames")
 		arena_bld.advance_construction(9999.0)
 		await frames(2)
 		check(arena_bld.is_constructed, "ARENA_PIT construction completes")
 		var vr_built: Node = arena_bld.get("_visual_root")
 		var intact_stage: Node = vr_built.get_node_or_null("Stage_Intact") if vr_built != null else null
-		check(intact_stage != null and intact_stage.get_node_or_null("ArenaBrazierFlame0") != null \
-			and intact_stage.get_node_or_null("ArenaBrazierLight0") != null,
-			"ARENA_PIT Intact stage includes pulsing braziers and lights")
+		check(vr_built.scene_file_path == ARENA_MODEL and intact_stage != null
+			and intact_stage.find_children("ArenaBrazierFlame*", "MeshInstance3D", false, false).size() == 4
+			and intact_stage.find_children("ArenaBrazierLight*", "OmniLight3D", false, false).size() == 4,
+			"The imported Arena mounts four live braziers and lights")
 		var col_shape: CollisionShape3D = arena_bld.get("_col_shape")
 		check(arena_bld._is_walkable_interior() and (col_shape == null or col_shape.disabled),
 			"ARENA_PIT keeps fighting interior walkable with non-blocking collider")
 		check(not bool(arena_bld.get("_obstacle_registered")), "ARENA_PIT does not register solid nav obstacle over pit floor")
+		await physics_frame
+		var entry: Vector3 = arena_bld.global_basis.z * 6.2
+		var walk_start := Transform3D(Basis.IDENTITY, arena_pos + entry + Vector3.UP * 0.10)
+		check(not leader.test_move(walk_start, -entry * 2.0, null, 0.001),
+			"A leader capsule can cross the rotated ring between both entrances")
 	check(bool(_state.get_arena_status().get("has_arena", false)), "Constructed ARENA_PIT enables Arena status")
 
 	# ------------------------------------------------------------------
@@ -288,6 +305,11 @@ func _run() -> void:
 
 	# Verify Watchtower isolation & mid-bout save isolation
 	await frames(10)
+	var flame := arena_bld._get_active_stage_node().get_node_or_null("ArenaBrazierFlame0") as MeshInstance3D
+	var brazier := arena_bld._get_active_stage_node().get_node_or_null("ArenaBrazierLight0") as OmniLight3D
+	check(flame != null and flame.scale.y > 1.2 and flame.material_override.emission_energy_multiplier > 3.2
+		and brazier != null and brazier.light_energy > 2.5,
+		"Starting a bout brightens the mounted Arena flames and lights")
 	check(tower._find_nearest_hostile(20.0) == null, "External Watchtower ignores arena beasts and combatants")
 	var mid_save_path := "user://arena_mid_%d.json" % Time.get_ticks_usec()
 	check(_state.save_game(mid_save_path), "Mid-bout save_game() succeeds")
@@ -633,11 +655,13 @@ func _run() -> void:
 
 	# Save / Load persistence (in-session + cold reload)
 	w2.arena_recovery_remaining = 33.0
+	arena_bld.take_damage(arena_bld.max_hp * 0.5, 0)
 	var save_path := "user://arena_verify_%d.json" % Time.get_ticks_usec()
 	check(_state.save_game(save_path), "Saved campaign with Arena Champion & recovering fighter")
 
 	check(_state.load_game(save_path), "In-session reload succeeded")
 	await frames(2)
+	_verify_reloaded_ring("In-session reload", arena_pos)
 	var r_w1: Node = _find_unit_by_id(w1_id)
 	var r_w2: Node = _find_unit_by_id(w2_id)
 	check(r_w1 != null and bool(r_w1.get("is_arena_champion")) and is_equal_approx(float(r_w1.max_hp), w1_champ_hp),
@@ -651,6 +675,7 @@ func _run() -> void:
 	await frames(2)
 	check(_state.load_game(save_path), "Cold reload succeeded")
 	await frames(2)
+	_verify_reloaded_ring("Cold reload", arena_pos)
 	var c_w1: Node = _find_unit_by_id(w1_id)
 	var c_w2: Node = _find_unit_by_id(w2_id)
 	check(c_w1 != null and bool(c_w1.get("is_arena_champion")) and is_equal_approx(float(c_w1.max_hp), w1_champ_hp),
@@ -674,6 +699,17 @@ func _run() -> void:
 		return
 	print("ARENA TRIALS VERIFICATION PASSED (%d checks)" % _pass_count)
 	quit(0)
+
+
+func _verify_reloaded_ring(label: String, expected_position: Vector3) -> void:
+	var arena: Node3D = ArenaRules.get_arena_building(_state)
+	if check(is_instance_valid(arena) and arena.global_position.is_equal_approx(expected_position), "%s restores the placed Arena" % label):
+		var visual: Node3D = arena._visual_root
+		check(arena.damage_stage == 1 and is_equal_approx(arena.rotation.y, PI * 0.25)
+			and visual.scene_file_path == ARENA_MODEL and visual.get_node("Stage_Damaged").visible,
+			"%s restores the rotated, damaged imported Arena" % label)
+		var nav: RefCounted = _state.valley_nav
+		check(not nav.is_cell_blocked(nav.world_to_cell(expected_position)), "%s leaves the Arena floor clear for navigation" % label)
 
 
 func _verify_spectating_quickload(fighter_id: int, recovering_id: int) -> void:

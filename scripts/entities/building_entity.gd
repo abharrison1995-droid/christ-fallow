@@ -172,7 +172,7 @@ func setup(p_type: String, p_faction_id: int, p_pos: Vector3, p_rot_y: float = 0
 
 
 func _is_walkable_interior() -> bool:
-	return building_type == "ARENA_PIT" or building_type in Farming.WALKABLE_BUILDINGS
+	return building_type in GameData.WALKABLE_BUILDINGS
 
 
 ## Constructed, intact buildings block pathing; blueprints and rubble do not.
