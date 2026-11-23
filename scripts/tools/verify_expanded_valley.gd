@@ -242,6 +242,8 @@ func _verify_layout_saves(path: String) -> void:
 		and _state.factions[3]["camp_position"] == classic_camp and _terrain_width() == 380.0,
 		"A v3 save restores the classic terrain without moving its camps")
 	_check(_embercrest_raptors().is_empty(), "Classic campaigns retain the original wildlife roster")
+	_check(_state.world_node.get_node_or_null("Terrain/Landmarks") == null and not _state.obsidian_cache_claimed,
+		"A v3 classic reload has no expanded-valley landmarks or cache claim")
 	_check(is_equal_approx(_state.player_controller.camera.far, _state.valley_layout.camera_far), "The camera adopts the loaded layout bounds")
 	_verify_caves()
 	_check(_state.hud_controller.get_world_waypoint() == null, "Loading clears the previous campaign's waypoint")

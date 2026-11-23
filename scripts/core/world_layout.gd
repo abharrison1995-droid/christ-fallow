@@ -18,6 +18,7 @@ const SCAN_RANGE_LIVESTOCK := 4.2
 const SCAN_RANGE_FIELD_AID := 5.5
 const SCAN_RANGE_CONSTRUCTION_ASSIST := 4.6
 const SCAN_RANGE_HARVEST := 4.8
+const SCAN_RANGE_OBSIDIAN_CACHE := 3.2
 const SCAN_RANGE_INSPECT := 1.5
 const SCAN_RANGE_INSPECT_ENEMY := 4.2
 const SCAN_RANGE_INSPECT_WILDLIFE := 4.2
@@ -28,6 +29,8 @@ enum FishWeirSite { BANK, OFF_BANK, FORD }
 const FISH_WEIR_COLLIDER := Vector3(4.0, 1.0, 4.0)
 const FISH_WEIR_WORK_REACH := 0.75
 const FISH_WEIR_BANK_STEP := 3.8
+const ANTLER_BEACON_RADIUS := 0.62
+const OBSIDIAN_CACHE_RADIUS := 1.25
 
 const CLASSIC_CAMPS := [
 	Vector3(0, 0, 52), Vector3(0, 0, -118), Vector3(118, 0, -18), Vector3(-118, 0, -12),
@@ -60,6 +63,8 @@ var river_rotation_y_deg := -24.0
 var river_ford_half_width := 9.0
 var river_ford_local_z: Array[float] = [-95.0, 0.0, 85.0]
 var cave_positions: Array[Vector3] = [Vector3(-125, 0, 115), Vector3(128, 0, 108), Vector3(-82, 0, -122)]
+var antler_beacon_positions: Array[Vector3] = []
+var obsidian_cache_position: Variant = null
 
 
 func _init(layout_id: String = CLASSIC_ID) -> void:
@@ -85,6 +90,12 @@ func _init(layout_id: String = CLASSIC_ID) -> void:
 		river_ford_half_width = 13.0
 		river_ford_local_z = [-262.0, -142.0, -24.0, 95.0, 225.0]
 		cave_positions = [Vector3(-238, 0, 198), Vector3(256, 0, -208), Vector3(-312, 0, -225)]
+		var ford := river_point(river_ford_local_z[1])
+		var approach := _river_basis()
+		var bank_offset := river_width * 0.5 + 5.5
+		for bank in [-1.0, 1.0]:
+			antler_beacon_positions.append(ford + approach * Vector3(bank * bank_offset, 0.0, -7.0))
+		obsidian_cache_position = cave_positions[2] + Vector3(42.0, 0.0, 38.0)
 
 
 static func has_layout(layout_id: String) -> bool:

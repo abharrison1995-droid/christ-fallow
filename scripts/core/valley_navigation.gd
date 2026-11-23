@@ -16,7 +16,7 @@ var _river_length: float = 0.0
 var _river_width: float = 0.0
 var _river_inverse := Basis.IDENTITY
 var _fords: Array = []
-var _river_solid: Dictionary = {} # Vector2i -> true (deep, non-ford river cells)
+var _terrain_solid: Dictionary = {} # Vector2i -> true (deep river and permanent obstacles)
 var _block_count: Dictionary = {} # Vector2i -> int (building refs)
 var _obstacles: Dictionary = {} # instance_id -> Array[Vector2i]
 var _gates: Dictionary = {} # instance_id -> gate with two exact pier bounds
@@ -40,6 +40,15 @@ func configure_from_layout(layout: WorldLayout) -> void:
 	_river_inverse = river_basis.inverse()
 	_fords = layout.river_crossings()
 	_bake_river(river_basis)
+	var beacon_extent := Vector3.ONE * WorldLayout.ANTLER_BEACON_RADIUS
+	for point in layout.antler_beacon_positions:
+		var first := world_to_cell(point - beacon_extent)
+		var last := world_to_cell(point + beacon_extent)
+		for x in range(first.x, last.x + 1):
+			for z in range(first.y, last.y + 1):
+				var cell := Vector2i(x, z)
+				_terrain_solid[cell] = true
+				_grid.set_point_solid(cell, true)
 
 ## Scans world_node for BuildingEntity nodes and registers their obstacles.
 func rebuild_from_world(world_node: Node) -> void:
@@ -65,7 +74,7 @@ static func _default_radius(building_type: String) -> float:
 func clear() -> void:
 	revision += 1
 	_grid = null
-	_river_solid.clear()
+	_terrain_solid.clear()
 	_block_count.clear()
 	_obstacles.clear()
 	_gates.clear()
@@ -120,7 +129,7 @@ func _bake_river(river_basis: Basis) -> void:
 						wet = true
 						break
 			if wet and not _in_ford(p):
-				_river_solid[c] = true
+				_terrain_solid[c] = true
 				_grid.set_point_solid(c, true)
 
 func is_cell_blocked(c: Vector2i) -> bool:
@@ -178,7 +187,7 @@ func _release_id(id: int) -> void:
 		var n: int = int(_block_count.get(cell, 0)) - 1
 		if n <= 0:
 			_block_count.erase(cell)
-			if not _river_solid.has(cell):
+			if not _terrain_solid.has(cell):
 				_grid.set_point_solid(cell, false)
 		else:
 			_block_count[cell] = n

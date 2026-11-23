@@ -1,6 +1,7 @@
 extends Node
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const OBSIDIAN_CACHE_FLINT := 16
 
 enum Lineage {
 	GOLIATH,

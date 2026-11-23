@@ -51,6 +51,7 @@ var tutorial_assigned_role: bool = false
 var tutorial_cleaved: bool = false
 var tutorial_thrown: bool = false
 var builder_tip_shown: bool = false
+var obsidian_cache_claimed := false
 
 var factions: Dictionary = {}
 var diplomacy: Dictionary = {}
@@ -255,6 +256,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	tutorial_cleaved = false
 	tutorial_thrown = false
 	builder_tip_shown = false
+	obsidian_cache_claimed = false
 	_revolt_stagger_cd = 0.0
 	factions.clear()
 	diplomacy.clear()
@@ -550,6 +552,26 @@ func add_resource(faction_id: int, res_key: String, amount: float) -> void:
 	res[res_key] = maxf(0.0, float(res.get(res_key, 0.0)) + amount)
 	if faction_id == 0:
 		resources_changed.emit(faction_id)
+
+
+func can_claim_obsidian_cache(leader: Node3D) -> bool:
+	if obsidian_cache_claimed or valley_layout.obsidian_cache_position == null or not game_active or is_paused or campaign_finished:
+		return false
+	if not is_instance_valid(leader) or not leader.is_inside_tree() \
+			or leader.global_position.distance_squared_to(valley_layout.obsidian_cache_position) > Layout.SCAN_RANGE_OBSIDIAN_CACHE ** 2:
+		return false
+	return leader.is_leader and leader.faction_id == 0 and not leader.is_dead \
+		and not leader.is_arena_combatant and not leader.is_out_of_commission()
+
+
+func claim_obsidian_cache(leader: Node3D) -> bool:
+	if not is_instance_valid(world_node) or not can_claim_obsidian_cache(leader):
+		return false
+	obsidian_cache_claimed = true
+	world_node.sync_obsidian_cache()
+	add_resource(0, "flint", GameData.OBSIDIAN_CACHE_FLINT)
+	push_log("Opened the Obsidian Cache and recovered %d Flint." % GameData.OBSIDIAN_CACHE_FLINT, "success")
+	return true
 
 
 func get_perk_rank(faction_id: int, perk_id: String) -> int:
@@ -995,6 +1017,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	}
 	if player_leader_id > 0:
 		save_payload["player_leader_id"] = player_leader_id
+	if obsidian_cache_claimed:
+		save_payload["obsidian_cache_claimed"] = true
 	_refresh_map_sight()
 	var exploration := map_exploration.serialize()
 	if not exploration.is_empty():
@@ -1079,6 +1103,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	tutorial_cleaved = bool(parsed.get("tutorial_cleaved", false))
 	tutorial_thrown = bool(parsed.get("tutorial_thrown", false))
 	builder_tip_shown = bool(parsed.get("builder_tip_shown", false))
+	obsidian_cache_claimed = bool(parsed.get("obsidian_cache_claimed", false))
 	factions = parsed["factions"]
 	for fid in factions.keys():
 		var fstock: Dictionary = factions[fid].get("stockpile", {})
@@ -1103,6 +1128,7 @@ func end_campaign() -> void:
 	clear_spatial_systems()
 	valley_layout = Layout.new()
 	map_exploration.reset(valley_layout.ground_size)
+	obsidian_cache_claimed = false
 	_map_sight_remaining = 0.0
 	game_active = false
 	is_paused = false

@@ -74,10 +74,15 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if version < 4:
 		save["valley_layout_id"] = Layout.CLASSIC_ID
 		save.erase("map_exploration")
+		save.erase("obsidian_cache_claimed")
 	elif not Layout.has_layout(str(save.get("valley_layout_id", ""))):
 		return {}
 	elif save.has("map_exploration") and not _valid_map_exploration(save["map_exploration"], save["valley_layout_id"]):
 		return {}
+	if save.has("obsidian_cache_claimed"):
+		if typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL \
+				or (save["obsidian_cache_claimed"] and save["valley_layout_id"] != Layout.EXPANDED_ID):
+			return {}
 	var commands: Dictionary = save.get("combat_commands", {})
 	if not _matches(commands, COMMAND_FIELDS, version >= 3):
 		return {}

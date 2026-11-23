@@ -444,9 +444,10 @@ func _physics_process(delta: float) -> void:
 		set_arena_spectate(false)
 
 	var has_world_input := sim_running and not _world_input_blocked()
+	var has_leader := _has_live_leader()
 	if _rmb_dragging and (not has_world_input or not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
 		cancel_camera_drag()
-	if _has_live_leader():
+	if has_leader:
 		if has_world_input:
 			_move_leader(delta)
 		if sim_running and is_mounted():
@@ -458,6 +459,9 @@ func _physics_process(delta: float) -> void:
 			_leader_light.light_energy = 2.20 + sin(t_sec * 11.0) * 0.14 + cos(t_sec * 17.3) * 0.08
 		if has_world_input and is_build_mode and _blueprint_ghost != null:
 			_update_blueprint_ghost()
+	if GameState.valley_layout.obsidian_cache_position != null and not GameState.obsidian_cache_claimed:
+		GameState.world_node.set_obsidian_cache_prompt(has_leader and has_world_input and not is_build_mode and not is_mounted()
+			and not is_spectating_arena and GameState.can_claim_obsidian_cache(leader_unit))
 
 
 func _move_leader(delta: float) -> void:
@@ -695,6 +699,14 @@ func blueprint_placement_message() -> String:
 				return "Set the weir where the water meets the bank."
 			Layout.FishWeirSite.FORD:
 				return "Move the weir farther from the ford to keep the crossing clear."
+	var radius := float(info["radius"])
+	for beacon in GameState.valley_layout.antler_beacon_positions:
+		if point.distance_squared_to(beacon) < (radius + Layout.ANTLER_BEACON_RADIUS) ** 2:
+			return "Leave room around the Antler Beacon."
+	var cache_site: Variant = GameState.valley_layout.obsidian_cache_position
+	if cache_site != null and not GameState.obsidian_cache_claimed \
+			and point.distance_squared_to(cache_site) < (radius + Layout.OBSIDIAN_CACHE_RADIUS) ** 2:
+		return "Leave the Obsidian Cache accessible."
 	var neighbors := GameState.spatial_index.query_buildings_in_radius(point, 12.0) if is_weir else GameState.get_faction_buildings(0)
 	for building in neighbors:
 		var separation := 2.6
@@ -977,6 +989,10 @@ func _try_interact_or_harvest() -> void:
 		GameState.hud_controller.open_arena_drawer()
 		return
 	if leader_unit.is_arena_combatant or leader_unit.is_out_of_commission():
+		return
+	if not is_build_mode and not is_spectating_arena and GameState.claim_obsidian_cache(leader_unit):
+		_play_sfx_3d("stone_mine", leader_unit.global_position, 0.08, -2.0)
+		CombatVFX.spawn_damage_popup(leader_unit, "+%d Flint" % GameData.OBSIDIAN_CACHE_FLINT, Color(0.86, 0.78, 0.57), 0.95)
 		return
 	var representative := GameState.nearby_rival_leader(leader_unit.global_position)
 	if representative != null and is_instance_valid(GameState.hud_controller):

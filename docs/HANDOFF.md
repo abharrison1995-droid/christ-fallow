@@ -9,14 +9,14 @@ Read the resume section first, then use the engineering guide and roadmap for ru
 Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. The 10B-1 Guard Base candidate was rolled back and the 10B-2 pose cadence trial was retained. The 10B-3 directional shadow comparison kept stock and 10B-4 gather allocation was retained. A 10B-2 follow-up keeps active animation blends at full cadence so the first pose after camera return matches full-rate playback. [10B-1 decision](PERFORMANCE.md#10b-1-lateral-guard-base-approach) · [10B-2 decision](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE.md#camera-return-blend-correction) · [10B-3 decision](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) · [10B-4 decision](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
 
 1. Review `git status --short --branch` and confirm that `git merge-base --is-ancestor b31218a HEAD` and `git merge-base --is-ancestor b0f5c66 HEAD` both exit `0`. Preserve any edits. GitHub `main` was recorded at `7cc148e` on 23 November 2026. Transfer the local commits before using a clone that lacks either checkpoint. [New-device setup](#new-device-setup-powershell--bash)
-2. Confirm the checkout includes **10C-1**, which added Embercrest Velociraptor to the expanded valley and Sandjaw Tyrannosaurus to the Tier V Blood-Pit Arena. [10C-1 decision and tests](ROADMAP.md#10c-1-dinosaur-encounters)
-3. Start **10C-2, selected wildcard prototype promotions**. Review the five remaining designs and choose which to integrate. Use the staged model verifier and the live regression for each selected feature. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) · [Wildcard review](../tools/assets/examples/WILDCARD.md)
+2. Confirm the checkout includes **10C-1** dinosaur encounters and **10C-2** wildcard landmarks. [Dinosaur encounters](ROADMAP.md#10c-1-dinosaur-encounters) · [Wildcard landmarks](ROADMAP.md#10c-2-wildcard-landmarks)
+3. Start **10C-3, imported Blood-Pit Arena building**. Export four stages with a walkable floor, intact collision, faction trim and brazier mounts. Run the strict asset, Arena Trials and Campaign Save verifiers. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) · [Building asset contract](../tools/assets/README.md#building-contract)
 
 ## Continuing on Another Device & Plan Map
 
 ### New-Device Setup (PowerShell / Bash)
 
-1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it includes the gameplay and documentation checkpoints, the Phase 10B decisions, and 10C-1 before starting the next slice.
+1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it includes the gameplay and documentation checkpoints, the Phase 10B decisions, and the completed 10C-1 and 10C-2 promotions before starting the next slice.
    ```shell
    git clone https://github.com/abharrison1995-droid/christ-fallow.git
    cd christ-fallow
@@ -53,7 +53,7 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 | [tools/assets/CATALOG.md](../tools/assets/CATALOG.md) | Live `.glb` asset inventory across seven lineages, fourteen kits, fifteen buildings, ten wildlife species, and scenery. |
 | [tools/assets/README.md](../tools/assets/README.md) | Blender generation scripts, GLB node/material contracts, and asset verification commands. |
 | [tools/assets/PLAN.md](../tools/assets/PLAN.md) | Completed staged pipeline and player leader rig pilot. |
-| [tools/assets/examples/WILDCARD.md](../tools/assets/examples/WILDCARD.md) | Six reviewed wildcard GLBs. The River Fish Weir is live, and five prototypes are candidates for 10C-2. |
+| [tools/assets/examples/WILDCARD.md](../tools/assets/examples/WILDCARD.md) | Six reviewed wildcard GLBs with the River Fish Weir, Antler Beacon and Obsidian Cache in production. |
 | [tools/assets/examples/DINOSAURS.md](../tools/assets/examples/DINOSAURS.md) | Staged 18-model rigged dinosaur lineup (6 types × 3 sizes) with two live selections from `10C-1`. |
 
 ---
@@ -98,6 +98,8 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 ## 2. Verified Baseline
 
 ### Current checkout
+
+10C-2 added the Antler Beacon and Obsidian Cache. The staged wildcard model suite and live landmark regression passed in Godot 4.3 Forward+ Vulkan. The live suite covers solid beacon footprints, the open crossing, cache access and reward, v4 validation, F9/F10, and Continue. Valley Assets, Expanded Valley, Phase 1 Navigation, Warband Rally, and River Fish Weir also passed. [10C-2 checks and reproduction](ROADMAP.md#10c-2-wildcard-landmarks)
 
 10C-1 passed the staged dinosaur lineup, Valley Assets, Expanded Valley and Arena Trials suites in Godot 4.3 Forward+ Vulkan with clean logs. The 127 Arena checks include starting Tier V from the HUD, taking and dodging Sandjaw's bite, the projectile head volume, and temporary opponent cleanup. The expanded valley check covers Embercrest's live pounce and v4 reload. The full Campaign Save suite passed 210 checks on both drivers. On this AMD host, Vulkan reproduced the native buffer allocation errors, and Direct3D 12 reproduced the PSO-cache warning and allocator teardown error. [Commands and encounter details](ROADMAP.md#10c-1-dinosaur-encounters)
 
@@ -199,7 +201,7 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 
 Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
 
-Phase 10A, the Phase 10B trials, and 10C-1 are complete. The next queued slice is selected wildcard prototype promotions (`10C-2`). [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+Phase 10A, the Phase 10B trials, and the first two Phase 10C slices are complete. The next queued slice is the four-stage Blood-Pit Arena GLB (`10C-3`). [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 | Track | Slice | Summary | Primary Spec |
 | :--- | :--- | :--- | :--- |
@@ -213,8 +215,8 @@ Phase 10A, the Phase 10B trials, and 10C-1 are complete. The next queued slice i
 | **10B** | `10B-3` | **Kept stock.** Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. | [Matched results](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) |
 | **10B** | `10B-4` | **Retained.** The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food. | [Matched results](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation) |
 | **10C** | `10C-1` | **Completed.** Embercrest Velociraptor hunts in the expanded valley and Sandjaw Tyrannosaurus is the Tier V Arena opponent. | [Decision and verification](ROADMAP.md#10c-1-dinosaur-encounters) |
-| **10C** | `10C-2` | **Next.** Select promotions from Antler Beacon, Mossback Ibex, Obsidian Cache, Shell Courier Kit, and Mammoth-Bone Sled. | [WILDCARD](../tools/assets/examples/WILDCARD.md) |
-| **10C** | `10C-3` | **Blender-Exported `arena_pit_stages.glb`:** Replace procedural `ARENA_PIT` stages with a Blender 4.5 LTS 4-stage + collider GLB matching the building contract. | [ROADMAP](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
+| **10C** | `10C-2` | **Completed.** Antler Beacons mark a ford and the Obsidian Cache grants a one-time reward of 16 Flint on the northwestern cave approach. | [Decision and verification](ROADMAP.md#10c-2-wildcard-landmarks) |
+| **10C** | `10C-3` | **Next.** Replace the procedural `ARENA_PIT` stages with a four-stage Blender 4.5 LTS GLB that matches the building contract and ring floor. | [Roadmap](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
 | **10C** | `10C-4` | **Windows release export.** Package and smoke-test `ChristFallow.exe` as a release artifact after Phase 10 features stabilize. | [Roadmap](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
 
 ---

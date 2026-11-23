@@ -14,6 +14,8 @@ var _psx_rect: ColorRect = null
 var _brightness_mult: float = 1.25
 var _terrain_layout_id := ""
 var _light_phase := -1
+var _obsidian_cache: Node3D
+var _obsidian_cache_prompt: Label3D
 
 
 func _ready() -> void:
@@ -232,6 +234,7 @@ func _build_valley_terrain(layout: Layout) -> void:
 	terrain_root.add_child(river)
 	_add_riverbank_reeds(terrain_root, river.transform, layout)
 	_add_river_fords(terrain_root, layout)
+	_add_landmarks(terrain_root, layout)
 
 	# Jagged PSX Slate Mountain Rim Crags
 	var peak_mat := StandardMaterial3D.new()
@@ -258,6 +261,65 @@ func _build_valley_terrain(layout: Layout) -> void:
 		peak.position = Vector3(cos(ang) * r, cone.height * 0.45, sin(ang) * r)
 		peak.rotation_degrees.y = rim_rng.randf_range(0.0, 360.0)
 		terrain_root.add_child(peak)
+
+
+func _add_landmarks(terrain: Node3D, layout: Layout) -> void:
+	_obsidian_cache = null
+	_obsidian_cache_prompt = null
+	if layout.obsidian_cache_position == null:
+		return
+	var landmarks := Node3D.new()
+	landmarks.name = "Landmarks"
+	terrain.add_child(landmarks)
+	for point in layout.antler_beacon_positions:
+		var beacon := StaticBody3D.new()
+		beacon.name = "AntlerBeacon"
+		beacon.position = point
+		beacon.rotation_degrees.y = layout.river_rotation_y_deg
+		beacon.collision_mask = 0
+		var base := CylinderShape3D.new()
+		base.radius = Layout.ANTLER_BEACON_RADIUS
+		base.height = 1.6
+		var collider := CollisionShape3D.new()
+		collider.shape = base
+		collider.position.y = base.height * 0.5
+		beacon.add_child(collider)
+		var beacon_model := MeshFactory.build_environment_mesh("antler_beacon")
+		if beacon_model == null:
+			beacon_model = MeshFactory.build_resource_node_mesh("STONE")
+		beacon.add_child(beacon_model)
+		landmarks.add_child(beacon, true)
+
+	_obsidian_cache = Node3D.new()
+	_obsidian_cache.name = "ObsidianCache"
+	_obsidian_cache.position = layout.obsidian_cache_position
+	_obsidian_cache.rotation_degrees.y = -30.0
+	var cache_model := MeshFactory.build_environment_mesh("obsidian_cache")
+	if cache_model == null:
+		cache_model = MeshFactory.build_resource_node_mesh("FLINT")
+	_obsidian_cache.add_child(cache_model)
+	_obsidian_cache_prompt = Label3D.new()
+	_obsidian_cache_prompt.name = "Prompt"
+	_obsidian_cache_prompt.text = "[E] Open Obsidian Cache"
+	_obsidian_cache_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_obsidian_cache_prompt.font_size = 32
+	_obsidian_cache_prompt.outline_size = 6
+	_obsidian_cache_prompt.pixel_size = 0.009
+	_obsidian_cache_prompt.position.y = 0.95
+	_obsidian_cache_prompt.hide()
+	_obsidian_cache.add_child(_obsidian_cache_prompt)
+	landmarks.add_child(_obsidian_cache)
+
+
+func sync_obsidian_cache() -> void:
+	if is_instance_valid(_obsidian_cache):
+		_obsidian_cache.visible = not GameState.obsidian_cache_claimed
+		_obsidian_cache_prompt.hide()
+
+
+func set_obsidian_cache_prompt(show_prompt: bool) -> void:
+	if is_instance_valid(_obsidian_cache_prompt) and _obsidian_cache_prompt.visible != show_prompt:
+		_obsidian_cache_prompt.visible = show_prompt
 
 
 ## Flat stone-and-log crossings on the river axis; they sit at y = 0.07 so units walk over them.
@@ -355,6 +417,7 @@ func _add_ground_patch(parent: Node3D, pos: Vector3, sz: Vector2, col: Color) ->
 
 func populate_new_world() -> void:
 	_ensure_layout_terrain()
+	sync_obsidian_cache()
 	if is_instance_valid(GameState.player_controller):
 		GameState.player_controller.attach_leader(null)
 	_clear_dynamic_world()
@@ -540,6 +603,7 @@ func _spawn_rival_colonies() -> void:
 
 func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 	var layout_changed := _ensure_layout_terrain()
+	sync_obsidian_cache()
 	if GameState.player_controller != null:
 		GameState.player_controller.exit_build_mode()
 		GameState.player_controller.attach_leader(null)

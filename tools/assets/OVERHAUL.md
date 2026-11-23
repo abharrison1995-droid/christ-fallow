@@ -2,7 +2,7 @@
 
 The goal is recognizable silhouettes at normal gameplay zoom, reusable rigs and kits, and consistent rules for how units and structures take damage. [The catalog](CATALOG.md) maps the current assets and sources. The [development notes](../../docs/FUTURE.md) cover the expanded valley, World Map, and farm structures.
 
-**Updated 23 November 2026.** The River Fish Weir is the fifteenth imported building. The dinosaur lineup, five remaining wildcard concepts, and imported Arena stages are queued for Phase 10C. [Asset integration queue](../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+**Updated 23 November 2026.** The River Fish Weir is the fifteenth imported building. Phase 10C promoted two dinosaur rigs and two wildcard landmarks. Imported Arena stages are next. [Asset integration queue](../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 ## Asset rollout
 
@@ -36,7 +36,7 @@ Batch 4 completed all **42 lineage body GLBs**, up from nine before the rollout.
 | 12 | Farming and husbandry · Verified | Promoted Crop Field and Animal Pen. Verified walkable placement, dynamic crop appearance, damage and reload, and the live crop, taming, breeding, and riding cycle. [Batch review](README.md#farm-structures-and-rider-review) |
 | 13 | Deer and Dire Wolf · Verified | Promoted the two skinned rigs. Verified wildlife spawning and persistence in both layouts, deer flight and taming, and wolf pursuit, bite, projectile contact, and yields. [Batch review](README.md#wildlife-lineup) |
 | 14 | Megafauna · Verified | Promoted Woolly Mammoth and Giant Cave Bear. Verified territorial behavior, projectile contact, animated area attacks, rewards, and persistence in both layouts. [Batch review](README.md#wildlife-lineup) |
-| 15 | Wildcard model round · Fish Weir promoted | Exported six original GLBs and verified two PSX comparison sheets. Slice 10A-4 promoted the River Fish Weir. [Models and proposed uses](examples/WILDCARD.md) |
+| 15 | Wildcard model round · Three models in production | Exported six original GLBs and verified two PSX comparison sheets. Slice 10A-4 promoted the River Fish Weir. Slice 10C-2 added the Antler Beacon and Obsidian Cache. [Models and gameplay uses](examples/WILDCARD.md) |
 | 16 | Dinosaur lineup · Two models in production | Eighteen skinned GLBs across six types with looping idle and walk and a signature action per type. Slice 10C-1 promoted Embercrest Velociraptor and Sandjaw Tyrannosaurus. [Lineup and verifier](examples/DINOSAURS.md) |
 
 For Batches 1–4, use the shared 17-bone skeleton, compatible rest transforms, nine clips, and `FactionTrim`. Select the child body from age and gender and use a stable choice based on the saved unit ID for adults. Check that reload and role changes keep the same body, that growing up picks the expected adult body, and that older saves still load. Exercise the normal roster and `--procedural-roster`. Capture each lineup at a shared camera distance with the PSX filter enabled. [Generator](generate_crag_born.py) · [Runtime selection](../../scripts/entities/human_unit.gd) · [Lineage verifier](../../scripts/tools/verify_skinned_lineages.gd)
@@ -78,7 +78,7 @@ Phase 10C-1 placed one standard Embercrest in the expanded valley and used the c
 
 ### Wildcard model round
 
-The round delivered Antler Beacon, River Fish Weir, Mossback Ibex, Obsidian Cache, Shell Courier Kit, and Mammoth-Bone Sled. The numbered PSX sheets show the prototypes at gameplay scale and close range. Phase 10A-4 shipped the four-stage Fish Weir and shoreline harvest loop. Phase 10C-2 covers selection from the remaining five designs. [Wildcard review](examples/WILDCARD.md) · [Weir export](README.md#river-fish-weir)
+The numbered PSX sheets show the six prototypes at gameplay scale and close range. Phase 10A-4 shipped the four-stage Fish Weir and shoreline harvest loop. Phase 10C-2 promoted the original Antler Beacon and Obsidian Cache GLBs as permanent waymarks and a one-use reward in the expanded valley. Mossback Ibex, Shell Courier Kit, and Mammoth-Bone Sled remain staged for future work on animal rigs, diplomatic attachments, and towing. [Wildcard review](examples/WILDCARD.md) · [Weir export](README.md#river-fish-weir) · [10C-2 decision](../../docs/ROADMAP.md#10c-2-wildcard-landmarks)
 
 Author assets against scale and attachment contracts, and stage changes through Blender generation, clean Godot import, Forward+ captures, and a live test scene. Keep appearance choices out of balance calculations. When a visual needs different gameplay bounds, tune the collider and hit volume deliberately.
 
