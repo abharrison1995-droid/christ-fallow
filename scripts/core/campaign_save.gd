@@ -3,6 +3,7 @@ extends RefCounted
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const VERSION := 4
 
 const FACTION_FIELDS := {
@@ -72,7 +73,10 @@ static func unpack(parsed: Variant) -> Dictionary:
 		return {}
 	if version < 4:
 		save["valley_layout_id"] = Layout.CLASSIC_ID
+		save.erase("map_exploration")
 	elif not Layout.has_layout(str(save.get("valley_layout_id", ""))):
+		return {}
+	elif save.has("map_exploration") and not _valid_map_exploration(save["map_exploration"], save["valley_layout_id"]):
 		return {}
 	var commands: Dictionary = save.get("combat_commands", {})
 	if not _matches(commands, COMMAND_FIELDS, version >= 3):
@@ -148,6 +152,29 @@ static func unpack(parsed: Variant) -> Dictionary:
 				return {}
 			restored_rider = true
 	return save
+
+
+static func _valid_map_exploration(data: Variant, layout_id: String) -> bool:
+	if not _matches(data, {"enabled": TYPE_BOOL, "sectors": TYPE_ARRAY}):
+		return false
+	var dimensions := MapExploration.grid_dimensions(Layout.new(layout_id).ground_size)
+	var count := dimensions.x * dimensions.y
+	var sectors: Array = data["sectors"]
+	if sectors.size() > count:
+		return false
+	var seen := PackedByteArray()
+	seen.resize(count)
+	for raw in sectors:
+		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+			return false
+		var number := float(raw)
+		if not is_finite(number) or number < 0.0 or number >= count or number != floorf(number):
+			return false
+		var id := int(number)
+		if seen[id] != 0:
+			return false
+		seen[id] = 1
+	return true
 
 
 static func _validate_farm_building(building: Dictionary) -> bool:

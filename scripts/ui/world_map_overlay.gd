@@ -7,6 +7,8 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const TERRAIN := Color("293a30")
 const WATER := Color("527f84")
+const GRID := Color("33463b")
+const SHROUDED_GRID := Color(0.49, 0.58, 0.51, 0.14)
 const MAX_ZOOM := 4.0
 const MAP_CONTROLS := "Drag with right mouse to pan   ·   Scroll to zoom   ·   Click to place a waypoint"
 
@@ -22,6 +24,7 @@ var _rally_button: Button
 var _close_button: Button
 var _zoom_label: Label
 var _controls: Label
+var _fog_key: HBoxContainer
 
 
 func _ready() -> void:
@@ -79,17 +82,30 @@ func _ready() -> void:
 	_map_area.resized.connect(_clamp_pan)
 	_surface = Control.new()
 	_surface.mouse_filter = MOUSE_FILTER_IGNORE
+	_surface.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_map_area.add_child(_surface)
 	_surface.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_surface.draw.connect(_draw_map)
+	var footer := HBoxContainer.new()
+	layout.add_child(footer)
 	_controls = Look.label(MAP_CONTROLS, &"", 15)
 	_controls.modulate = Look.MUTED
-	layout.add_child(_controls)
+	_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(_controls)
+	_fog_key = HBoxContainer.new()
+	var swatch := Panel.new()
+	swatch.custom_minimum_size = Vector2(14, 14)
+	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	swatch.add_theme_stylebox_override("panel", Look.panel(Look.MAP_SHROUD, Look.EDGE, 0, 2))
+	_fog_key.add_child(swatch)
+	_fog_key.add_child(Look.label("Unexplored", &"QuietLabel", 15))
+	footer.add_child(_fog_key)
 	clear_campaign()
 
 
 func open() -> void:
 	_dragging = false
+	_fog_key.visible = GameState.map_exploration.enabled
 	show()
 	_close_button.grab_focus()
 	_surface.queue_redraw()
@@ -113,6 +129,7 @@ func _process(delta: float) -> void:
 	_redraw_timer += delta
 	if _redraw_timer >= 0.1:
 		_redraw_timer = 0.0
+		_fog_key.visible = GameState.map_exploration.enabled
 		_surface.queue_redraw()
 
 
@@ -197,31 +214,34 @@ func _draw_map() -> void:
 	if not GameState.game_active or GameState.wildlife_container == null:
 		return
 	var geography := GameState.valley_layout
+	var exploration := GameState.map_exploration
 	var half := geography.ground_size * 0.5
 	var top_left := world_to_map(Vector3(-half.x, 0.0, -half.y))
 	var bounds := Rect2(top_left, geography.ground_size * _pixels_per_meter())
 	_surface.draw_rect(bounds, TERRAIN)
-	for line in range(-int(half.x / 50.0), int(half.x / 50.0) + 1):
-		var meter := float(line) * 50.0
-		var x := world_to_map(Vector3(meter, 0.0, 0.0)).x
-		var y := world_to_map(Vector3(0.0, 0.0, meter)).y
-		_surface.draw_line(Vector2(x, bounds.position.y), Vector2(x, bounds.end.y), Color("33463b"))
-		_surface.draw_line(Vector2(bounds.position.x, y), Vector2(bounds.end.x, y), Color("33463b"))
-	_surface.draw_rect(bounds, Look.EDGE, false, 1.0)
+	if not exploration.enabled:
+		_draw_grid(bounds, half, GRID)
+		_surface.draw_rect(bounds, Look.EDGE, false, 1.0)
 	var river_start := world_to_map(geography.river_start())
 	var river_end := world_to_map(geography.river_end())
 	_surface.draw_line(river_start, river_end, WATER, maxf(5.0, geography.river_width * _pixels_per_meter()), true)
+	if exploration.enabled:
+		_surface.draw_texture_rect(exploration.shroud_texture(), bounds, false, Look.MAP_SHROUD)
+		_draw_grid(bounds, half, SHROUDED_GRID)
+		_surface.draw_rect(bounds, Look.EDGE, false, 1.0)
 	for ford in geography.river_crossings():
-		_marker(ford["pos"], "Ford", Look.MUTED, 3.0)
+		if exploration.is_explored(ford["pos"]):
+			_marker(ford["pos"], "Ford", Look.MUTED, 3.0)
 	for point in geography.cave_positions:
-		_marker(point, "Bone cave", Look.DANGER, 4.0)
+		if exploration.is_explored(point):
+			_marker(point, "Bone cave", Look.DANGER, 4.0)
 	for id in GameState.factions:
 		var faction: Dictionary = GameState.factions[id]
-		if faction["is_founded"] and not faction["is_defeated"] and id != 5:
+		if faction["is_founded"] and not faction["is_defeated"] and id != 5 and (id == 0 or exploration.is_explored(faction["camp_position"])):
 			var color: Color = GameData.FACTION_COLORS.get(id, Look.BONE)
 			_marker(faction["camp_position"], faction["name"], color.lightened(0.30), 5.0)
 	for animal in GameState.wildlife_container.get_children():
-		if animal.is_boss and not animal.is_dead:
+		if animal.is_boss and not animal.is_dead and exploration.is_visible(animal.global_position):
 			_marker(animal.global_position, animal.animal_name, Look.MOSS, 3.0)
 	var objective := AwakeningGuide.get_objective_target(GameState)
 	if objective.get("active", false) and objective.get("has_position", false):
@@ -245,6 +265,15 @@ func _draw_map() -> void:
 	_surface.draw_line(measure_start - Vector2(0, 4), measure_start + Vector2(0, 4), Look.MUTED, 2.0)
 	_surface.draw_line(measure_end - Vector2(0, 4), measure_end + Vector2(0, 4), Look.MUTED, 2.0)
 	_surface.draw_string(font, measure_start - Vector2(0, 8), "%d m" % meters, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Look.MUTED)
+
+
+func _draw_grid(bounds: Rect2, half: Vector2, color: Color) -> void:
+	for line in range(-int(half.x / 50.0), int(half.x / 50.0) + 1):
+		var meter := float(line) * 50.0
+		var x := world_to_map(Vector3(meter, 0.0, 0.0)).x
+		var y := world_to_map(Vector3(0.0, 0.0, meter)).y
+		_surface.draw_line(Vector2(x, bounds.position.y), Vector2(x, bounds.end.y), color)
+		_surface.draw_line(Vector2(bounds.position.x, y), Vector2(bounds.end.x, y), color)
 
 
 func _marker(point: Vector3, label: String, color: Color, radius: float, label_offset := Vector2(9, -6)) -> void:

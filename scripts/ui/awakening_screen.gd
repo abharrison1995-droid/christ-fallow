@@ -1,7 +1,7 @@
 extends "res://scripts/ui/menu_overlay.gd"
 
 signal closed
-signal campaign_selected(leader_name: String, tribe_name: String, lineage: int)
+signal campaign_selected(leader_name: String, tribe_name: String, lineage: int, map_fog: bool)
 
 const MeshPreview = preload("res://scripts/ui/mesh_preview.gd")
 
@@ -9,6 +9,7 @@ var _lineage: int = GameData.Lineage.CRAG_BORN
 var _choices: Dictionary = {}
 var _leader: LineEdit
 var _tribe: LineEdit
+var _fog_toggle: Button
 var _name_label: Label
 var _description: Label
 var _stats: Label
@@ -37,6 +38,19 @@ func _ready() -> void:
 		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_choices[lineage_id] = choice
 		selections.add_child(choice)
+	var map_option := HBoxContainer.new()
+	form.add_child(map_option)
+	var map_caption := Look.label("World Map Fog of War")
+	map_caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_option.add_child(map_caption)
+	_fog_toggle = Button.new()
+	_fog_toggle.toggle_mode = true
+	_fog_toggle.custom_minimum_size.x = 78.0
+	_fog_toggle.button_pressed = bool(Preferences.get_value("new_campaign_map_fog"))
+	_fog_toggle.text = "On" if _fog_toggle.button_pressed else "Off"
+	_fog_toggle.tooltip_text = "Reveal the World Map and Valley Radar as your tribe explores."
+	_fog_toggle.toggled.connect(func(enabled: bool): _fog_toggle.text = "On" if enabled else "Off")
+	map_option.add_child(_fog_toggle)
 	var detail := VBoxContainer.new()
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(detail)
@@ -95,4 +109,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _start() -> void:
 	var leader := _leader.text.strip_edges()
 	var tribe := _tribe.text.strip_edges()
-	campaign_selected.emit(leader if not leader.is_empty() else "Enoch", tribe if not tribe.is_empty() else "Fallow Chosen", _lineage)
+	campaign_selected.emit(
+		leader if not leader.is_empty() else "Enoch",
+		tribe if not tribe.is_empty() else "Fallow Chosen",
+		_lineage,
+		_fog_toggle.button_pressed
+	)

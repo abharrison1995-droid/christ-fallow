@@ -30,7 +30,7 @@ Both valleys include the Slateback Boar and Reedjaw in layout-specific territori
 - [x] **Give tribes more room.** The 760 m layout gives the settled starting sites at least 170 m of separation and a 62 m growth radius. The nearest rival is about 197 m away.
 - [x] **Extend the shared world layout.** Each layout defines its own camps, caves, wildlife territories, fords, and movement, building, camera, and radar bounds. Starting camps keep nearby trees, stone, flint, and berries.
 - [x] **Keep distant tribes active.** The expanded valley checks cover civilian hauling, distant construction, raid travel and ford routing. The opening Peace Buffer remains 210 seconds. Extended raid recovery and large-colony throughput are follow-up work.
-- [x] **Add a full-screen World Map.** `M` or a Valley Radar click opens a pannable map with zoom, camps, caves, fords, the player, and the current objective. Left-click places a waypoint on the map and radar. `Tab` opens Tribal Command. Fog of war remains a potential future addition.
+- [x] **Add a full-screen World Map.** `M` or a Valley Radar click opens a pannable map with zoom, camps, caves, fords, the player, and the current objective. Left-click places a waypoint on the map and radar. `Tab` opens Tribal Command. [Optional Fog of War](#10a-5-optional-world-map-fog-of-war)
 - [x] **Version the layout in saves.** `v4` records the layout ID. `v1` through `v3` load in `valley_classic_380` with their saved coordinates. Switching layouts regenerates the appropriate terrain and caves.
 
 **Ready to ship when** all starting tribes can grow a useful colony, resources and crossings are reachable, raids still travel and resolve, and map markers agree with in-world positions across pan, zoom, and save/load.
@@ -92,7 +92,7 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 
 ## Phase 10A: Gameplay & World-Map Follow-ups
 
-> **In progress.** Gameplay slices 10A-1 through 10A-4 are implemented. Optional World Map Fog of War is next in [Slice 10A](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups). See [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials) for performance trials and [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) for asset promotions and release packaging.
+> **Completed.** Gameplay slices 10A-1 through 10A-5 are implemented. The next trial is Lateral Guard Base Approach in [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials). See [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) for asset promotions and release packaging.
 
 ### 10A-1: Warband Rally Marker
 - Select a squad with `1`–`6`, open the World Map, choose **Rally Squad**, and click walkable ground. The [command system](../scripts/systems/combat_command_system.gd) shows one marker and plays a warhorn cue.
@@ -114,9 +114,9 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 - The weir has four imported damage stages. Campaign `v4` restores the building, rotation, damage, and Food in transit. The short worker reservation starts fresh after reload. [Live model and verification](../tools/assets/README.md#river-fish-weir)
 
 ### 10A-5: Optional World Map Fog of War
-- **Goal:** Add an optional exploration shroud over the `760×760 m` valley on the World Map and Valley Radar.
-- **Scope & files:** Track explored regions from player leader, unit, and Watchtower sight radii in [game_state.gd](../scripts/core/game_state.gd) and [campaign_save.gd](../scripts/core/campaign_save.gd), render shroud/revealed landmarks in [world_map_overlay.gd](../scripts/ui/world_map_overlay.gd) and [minimap_widget.gd](../scripts/ui/minimap_widget.gd), and expose the option in [awakening_screen.gd](../scripts/ui/awakening_screen.gd) / [preferences.gd](../scripts/ui/preferences.gd).
-- **Acceptance:** When enabled, unexplored rival camps and caves remain veiled until scouted; unshrouded mode and legacy `v1`–`v4` saves continue to work identically, and exploration state persists cleanly in `v4` saves.
+- Choose **World Map Fog of War** in Awakening. **Title → Settings → Display** sets the default for new campaigns. **Pause → Settings → Display** controls the active campaign.
+- The leader, tribespeople, and completed Watchtowers reveal 20 m sectors. Explored camps, caves, and fords stay on both maps. Moving contacts appear within current sight. Place waypoints in either revealed or unexplored ground. [Sight and discovery rules](../scripts/core/map_exploration.gd)
+- Turning fog off shows the full valley and pauses exploration. Turning it on resumes from earlier discoveries and reveals current sight. Campaign `v4` saves the mode and discoveries. Older saves open with fog off. [Verification commands](ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ## Ranked gameplay and asset proposals
 
@@ -128,4 +128,4 @@ Performance optimization tracks alongside these gameplay proposals — see the [
 | 2. Colony job visibility and reservations (`10A-2`) | Players can see why a worker is idle and finish parallel jobs with less crowding. | Medium. Build on Colony → Workforce, crop and blueprint state, and the Shaman rescue lease pattern. Lease expiry and role changes need explicit coverage. | Show current crop jobs in Fields & Herds, then give Farmers short-lived field claims. Verify three Farmers share two fields and reassign after a field is destroyed or a role changes. |
 | 3. Large-battle readability (`10A-3`, implemented) | Players can distinguish bow shots, javelin throws, and heavy impacts at command zoom. | Ranged release streaks and landed impact rings share a bounded effect pool and use throttled audio. | [Four-faction cue review](#10a-3-large-battle-command-zoom-readability) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues) |
 | 4. River Fish Weir (`10A-4`, implemented) | A river settlement gains a daytime source of Food. | A rotated bank footprint protects ford approaches. One Forager works each completed weir and brings fish to storage. | [Weir placement, work, and reload](#10a-4-river-fish-weir-promotion) |
-| 5. Optional World Map Fog of War (`10A-5`) | Exploration across the 760 m valley gains discovery tension without breaking unshrouded play. | Medium. Track scouted sectors from leader, unit, and Watchtower radii and render shroud in `WorldMapOverlay` / `MinimapWidget`. | Toggleable campaign option that veils distant camps/caves until scouted and saves/restores exploration in `v4`. |
+| 5. Optional World Map Fog of War (`10A-5`, implemented) | Players can uncover the valley through scouting. | The World Map and Valley Radar share one exploration mask. Live sight follows the leader, units, and completed Watchtowers. | [Campaign settings, scouting, and saves](#10a-5-optional-world-map-fog-of-war) |

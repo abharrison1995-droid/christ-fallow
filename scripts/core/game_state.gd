@@ -27,7 +27,9 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const SpatialIndex = preload("res://scripts/core/spatial_index.gd")
 const ValleyNavigation = preload("res://scripts/core/valley_navigation.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
+const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
+const MAP_SIGHT_INTERVAL := 0.25
 
 var game_active: bool = false
 var is_paused: bool = false
@@ -64,6 +66,7 @@ var projectiles_container: Node3D = null
 var spatial_index = SpatialIndex.new()
 var valley_nav = ValleyNavigation.new()
 var valley_layout := Layout.new()
+var map_exploration := MapExploration.new()
 
 var faction_controllers: Dictionary = {}
 var player_controller: Node = null
@@ -74,6 +77,7 @@ var _next_unit_id: int = 1
 var _conquest_pending_factions: Dictionary = {}
 var _revolt_stagger_cd: float = 0.0
 var _guide_refresh_remaining := 0.0
+var _map_sight_remaining := 0.0
 var _paused_before_conquest := false
 var _combat_music_timer: float = 0.0
 var arena_bout: Dictionary = {}
@@ -131,6 +135,10 @@ func _process(delta: float) -> void:
 	if _guide_refresh_remaining <= 0.0:
 		_guide_refresh_remaining = 0.35
 		AwakeningGuide.advance(self)
+	if map_exploration.enabled:
+		_map_sight_remaining -= delta
+		if _map_sight_remaining <= 0.0:
+			_refresh_map_sight()
 
 	if bandit_grace_remaining > 0.0:
 		bandit_grace_remaining = maxf(0.0, bandit_grace_remaining - delta)
@@ -185,15 +193,32 @@ func allocate_unit_id() -> int:
 	return id
 
 
-func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID) -> bool:
+func set_map_fog_enabled(enabled: bool) -> void:
+	if not game_active or map_exploration.enabled == enabled:
+		return
+	map_exploration.enabled = enabled
+	if enabled:
+		_refresh_map_sight()
+	else:
+		map_exploration.clear_sight()
+
+
+func _refresh_map_sight() -> void:
+	if map_exploration.enabled:
+		map_exploration.update_sight(get_faction_units(0), get_faction_buildings(0, "WATCHTOWER", true))
+		_map_sight_remaining = MAP_SIGHT_INTERVAL
+
+
+func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = false) -> bool:
 	if not is_instance_valid(world_node) or not world_node.has_method("populate_new_world"):
 		push_log("The campaign world is unavailable.", "danger")
 		return false
 	if not Layout.has_layout(layout_id):
 		push_log("Unknown valley layout.", "danger")
 		return false
-	initialize_new_campaign(leader_name, tribe_name, lineage, layout_id)
+	initialize_new_campaign(leader_name, tribe_name, lineage, layout_id, map_fog)
 	world_node.populate_new_world()
+	_refresh_map_sight()
 	AwakeningGuide.advance(self)
 	if is_instance_valid(hud_controller):
 		hud_controller.activate_campaign()
@@ -202,8 +227,10 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	return true
 
 
-func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID) -> void:
+func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = false) -> void:
 	valley_layout = Layout.new(layout_id)
+	map_exploration.reset(valley_layout.ground_size, {"enabled": map_fog})
+	_map_sight_remaining = 0.0
 	game_active = true
 	is_paused = false
 	campaign_finished = false
@@ -968,6 +995,10 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	}
 	if player_leader_id > 0:
 		save_payload["player_leader_id"] = player_leader_id
+	_refresh_map_sight()
+	var exploration := map_exploration.serialize()
+	if not exploration.is_empty():
+		save_payload["map_exploration"] = exploration
 
 	if not CampaignStorage.write_snapshot(path, save_payload):
 		push_log("Failed to save game to %s" % path, "danger")
@@ -994,6 +1025,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	_apply_campaign_snapshot(parsed)
 
 	world_node.restore_from_save(parsed, starting_campaign)
+	_refresh_map_sight()
 	if is_instance_valid(combat_command_system):
 		combat_command_system.restore_from_save(parsed.get("combat_commands", {}))
 
@@ -1016,6 +1048,8 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 
 func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	valley_layout = Layout.new(parsed["valley_layout_id"])
+	map_exploration.reset(valley_layout.ground_size, parsed.get("map_exploration", {}))
+	_map_sight_remaining = 0.0
 	game_active = true
 	is_paused = false
 	_combat_music_timer = 0.0
@@ -1068,6 +1102,8 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 func end_campaign() -> void:
 	clear_spatial_systems()
 	valley_layout = Layout.new()
+	map_exploration.reset(valley_layout.ground_size)
+	_map_sight_remaining = 0.0
 	game_active = false
 	is_paused = false
 	campaign_finished = false

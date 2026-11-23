@@ -180,8 +180,8 @@ func _close_page() -> void:
 func _show_awakening() -> void:
 	var page := Awakening.new()
 	page.closed.connect(_close_page)
-	page.campaign_selected.connect(func(leader: String, tribe: String, lineage: int):
-		_begin_campaign(false, leader, tribe, lineage)
+	page.campaign_selected.connect(func(leader: String, tribe: String, lineage: int, map_fog: bool):
+		_begin_campaign(false, leader, tribe, lineage, map_fog)
 	)
 	_add_page(page)
 
@@ -213,7 +213,7 @@ func _show_load() -> void:
 	load_button.grab_focus()
 
 
-func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", lineage: int = 0) -> void:
+func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", lineage: int = 0, map_fog: bool = false) -> void:
 	if _launching or _quitting:
 		return
 	_launching = true
@@ -226,7 +226,7 @@ func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", 
 	await get_tree().process_frame
 	if _quitting:
 		return
-	if not _session.launch(load_saved, leader, tribe, lineage):
+	if not _session.launch(load_saved, leader, tribe, lineage, map_fog):
 		_launching = false
 		_show_main_menu()
 		_status.text = "The campaign could not be loaded. Open Load Game for details."

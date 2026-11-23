@@ -15,6 +15,10 @@ const FACTION_TAGS := {
 var _elapsed: float = 0.0
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or not GameState.game_active:
 		return
@@ -32,6 +36,8 @@ func _to_map(world_pos: Vector3) -> Vector2:
 
 
 func _draw() -> void:
+	var geography := GameState.valley_layout
+	var exploration := GameState.map_exploration
 	draw_rect(Rect2(Vector2.ZERO, size), Color("19221b"))
 	for division in range(1, 5):
 		var x := size.x * float(division) / 5.0
@@ -43,10 +49,19 @@ func _draw() -> void:
 	var font: Font = get_theme_default_font()
 
 	# Draw River strip hint
-	var r1 := _to_map(GameState.valley_layout.river_start())
-	var r2 := _to_map(GameState.valley_layout.river_end())
+	var r1 := _to_map(geography.river_start())
+	var r2 := _to_map(geography.river_end())
 	draw_line(r1, r2, Color("405657"), 5.0, true)
-	for ford in GameState.valley_layout.river_crossings():
+	if exploration.enabled:
+		var mask := exploration.shroud_texture()
+		var density := mask.get_size() / geography.ground_size
+		var extent := Vector2.ONE * geography.radar_half_extent
+		var crop := Rect2((geography.ground_size * 0.5 - extent) * density, extent * 2.0 * density)
+		draw_texture_rect_region(mask, Rect2(Vector2.ZERO, size), crop, Look.MAP_SHROUD)
+		draw_rect(Rect2(Vector2.ZERO, size), Look.EDGE, false, 1.0)
+	for ford in geography.river_crossings():
+		if not exploration.is_explored(ford["pos"]):
+			continue
 		var fp := _to_map(ford["pos"])
 		draw_rect(Rect2(fp - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), Color("a39a82"), true)
 		draw_rect(Rect2(fp - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), Color("4b4638"), false, 1.0)
@@ -57,8 +72,11 @@ func _draw() -> void:
 			if not is_instance_valid(b) or b.get("hp") <= 0.0:
 				continue
 			var fid: int = int(b.get("faction_id"))
+			var point: Vector3 = b.global_position
+			if fid != 0 and not exploration.is_explored(point):
+				continue
 			var col: Color = GameData.FACTION_COLORS.get(fid, Color.WHITE)
-			var mp := _to_map((b as Node3D).global_position)
+			var mp := _to_map(point)
 			var bt: String = str(b.get("building_type"))
 			if bt == "CAMPFIRE" or bt == "SACRED_TOTEM":
 				_draw_diamond(mp, 4.0, col)
@@ -76,6 +94,8 @@ func _draw() -> void:
 			if (fid == 0 or fid == 6) and not bool(fdata.get("is_founded", false)):
 				continue
 			var camp_pos: Vector3 = fdata.get("camp_position", Vector3.ZERO)
+			if fid != 0 and not exploration.is_explored(camp_pos):
+				continue
 			var mp := _to_map(camp_pos)
 			var col: Color = GameData.FACTION_COLORS.get(fid, Color.WHITE).lightened(0.25)
 			draw_string(font, mp + Vector2(-10.0, -6.0), FACTION_TAGS[fid], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, col)
@@ -83,7 +103,7 @@ func _draw() -> void:
 	# Draw Caveman Caves
 	if GameState.resources_container != null:
 		for n in GameState.resources_container.get_children():
-			if is_instance_valid(n) and n.get_meta("node_type", "") == "CAVEMAN_CAVE":
+			if is_instance_valid(n) and n.get_meta("node_type", "") == "CAVEMAN_CAVE" and exploration.is_explored(n.global_position):
 				var mp := _to_map((n as Node3D).global_position)
 				_draw_diamond(mp, 3.8, Look.DANGER)
 				if font != null:
@@ -94,7 +114,7 @@ func _draw() -> void:
 		for w in GameState.wildlife_container.get_children():
 			if not is_instance_valid(w) or w.get("is_dead"):
 				continue
-			if w.get("is_boss"):
+			if w.get("is_boss") and exploration.is_visible(w.global_position):
 				var mp := _to_map((w as Node3D).global_position)
 				draw_arc(mp, 4.0, 0.0, TAU, 12, Look.GOLD, 1.5, true)
 
@@ -108,6 +128,8 @@ func _draw() -> void:
 				continue
 			var u3d := u as Node3D
 			var fid: int = int(u.get("faction_id"))
+			if fid != 0 and not exploration.is_visible(u3d.global_position):
+				continue
 			var mp := _to_map(u3d.global_position)
 			if fid == 0 and u.get("is_leader"):
 				var fwd: Vector3 = -u3d.global_transform.basis.z

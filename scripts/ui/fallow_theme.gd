@@ -3,6 +3,7 @@ extends RefCounted
 const INK := Color("151917")
 const SURFACE := Color("202521")
 const EDGE := Color("4e5041")
+const MAP_SHROUD := Color("101815")
 const BONE := Color("f1e9d8")
 const MUTED := Color("b6b8a9")
 const GOLD := Color("e1b777")

@@ -37,7 +37,7 @@
 | [README.md](../README.md) | Player-facing overview, controls, implemented systems, fresh-checkout setup, and project guide links. |
 | [docs/HANDOFF.md](HANDOFF.md) | Completed Phases 0–9 baseline, verified test matrix, cross-device setup, and Phase 10 handover queue. |
 | [docs/ROADMAP.md](ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
-| [docs/FUTURE.md](FUTURE.md) | Gameplay design specs for completed Phases 2–9 plus Phase 10A proposals (`10A-1` through `10A-5`). |
+| [docs/FUTURE.md](FUTURE.md) | Gameplay design specs for completed Phases 2–9 and Phase 10A (`10A-1` through `10A-5`). |
 | [docs/PERFORMANCE.md](PERFORMANCE.md) | Forward+ rendered and fixed-step frame-time telemetry, bottleneck attribution, and rolled-back/screened experiments. |
 | [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) | Ordered Phase 10B performance experiments, benchmark protocol, and pass/rollback criteria. |
 | [docs/REFACTOR.md](REFACTOR.md) | Architecture extraction boundaries from Pass 1 (20 Nov 2026) and Pass 2 (22 Nov 2026). |
@@ -174,7 +174,7 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 
 Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
 
-Gameplay slices 10A-1 through 10A-4 are complete. The next gameplay slice is Optional World Map Fog of War (`10A-5`).
+Gameplay slices 10A-1 through 10A-5 are complete. The next queued trial is Lateral Guard Base Approach for Stalled Melee Allies (`10B-1`). [Performance handover](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
 
 | Track | Slice | Summary | Primary Spec |
 | :--- | :--- | :--- | :--- |
@@ -182,7 +182,7 @@ Gameplay slices 10A-1 through 10A-4 are complete. The next gameplay slice is Opt
 | **10A** | `10A-2` | **Completed.** Fields & Herds shows assignments and blocked approaches. Workforce shows current jobs, waits, and cargo. Farmers take expiring claims, and Food in transit survives reload. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Crop job verifier](../scripts/tools/verify_farming_taming.gd) |
 | **10A** | `10A-3` | **Completed.** Bows and javelins have distinct release streaks. Landed heavy strikes show a ground ring. The cues are audible at command zoom. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues) |
 | **10A** | `10A-4` | **Completed.** Place the weir across either riverbank with ford clearance. Builders and Foragers work from dry ground. Food hauls and weir damage survive reload. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Weir verifier](../scripts/tools/verify_river_fish_weir.gd) |
-| **10A** | `10A-5` | **Optional World Map Fog of War:** Toggleable/campaign-tracked exploration shroud over the `760×760 m` World Map revealing camps, caves, and landmarks as units scout. | [ROADMAP](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [FUTURE](FUTURE.md#10a-5-optional-world-map-fog-of-war) |
+| **10A** | `10A-5` | **Completed.** Optional scouting shroud covers the World Map and Valley Radar. Awakening and Pause Settings control it. Discoveries persist across quick load and Continue. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Fog verifier](../scripts/tools/verify_map_fog.gd) |
 | **10B** | `10B-1` | **Lateral Guard Base Approach:** Short lateral offset for melee guards blocked by allies outside attack range (`2,421/2,424` stalled approaches). | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#crowded-npc-movement) |
 | **10B** | `10B-2` | **Distant Off-Camera Pose Cadence Sampling:** Lower `AnimationPlayer` sampling cadence for distant off-camera locomotion with prompt resampling on camera return. | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#imported-pose-sampling) |
 | **10B** | `10B-3` | **Directional Shadow Distance & Cascade Comparison:** Test shorter directional shadow distance and separate cascade-count reduction against stock sun (`59%–73%` draw share). | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation) |

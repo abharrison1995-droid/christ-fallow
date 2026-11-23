@@ -17,6 +17,10 @@ func _ready() -> void:
 	_slider("World brightness", "brightness", 1.0, 1.5, 0.05)
 	_toggle("PSX world filter", "psx")
 	_toggle("Reduce interface motion", "reduced_motion")
+	if GameState.game_active:
+		_toggle_row("World Map Fog of War", GameState.map_exploration.enabled, GameState.set_map_fog_enabled)
+	else:
+		_toggle("Fog of War for new campaigns", "new_campaign_map_fog")
 	_rows = _tab(tabs, "Audio")
 	_slider("Master volume", "master", 0.0, 1.0, 0.05)
 	_slider("Music volume", "music", 0.0, 1.0, 0.05)
@@ -78,15 +82,19 @@ func _row(caption: String) -> HBoxContainer:
 
 
 func _toggle(caption: String, key: String) -> void:
+	_toggle_row(caption, bool(Preferences.get_value(key)), func(value: bool): Preferences.set_value(key, value))
+
+
+func _toggle_row(caption: String, enabled: bool, apply: Callable) -> void:
 	var toggle := Button.new()
 	toggle.toggle_mode = true
 	toggle.custom_minimum_size.x = 78
-	toggle.button_pressed = bool(Preferences.get_value(key))
+	toggle.button_pressed = enabled
 	toggle.text = "On" if toggle.button_pressed else "Off"
 	toggle.tooltip_text = caption
 	toggle.toggled.connect(func(value: bool):
 		toggle.text = "On" if value else "Off"
-		Preferences.set_value(key, value)
+		apply.call(value)
 	)
 	_row(caption).add_child(toggle)
 

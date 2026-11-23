@@ -362,7 +362,7 @@ try {
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **In progress.** Gameplay slices 10A-1 through 10A-4 are complete. Optional World Map Fog of War is next. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
+> **In progress.** Slice 10A is complete. The next trial is 10B-1, Lateral Guard Base Approach for Stalled Melee Allies. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for the delivered gameplay and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md#crowded-npc-movement) for the next experiment and benchmark protocol.
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -388,10 +388,11 @@ try {
    - The [weir verifier](../scripts/tools/verify_river_fish_weir.gd) passed 35 checks, including 45° and 90° placement on opposite banks, rejection at a ford, five unchanged ford routes, harvest animation, storage delivery after reload, stalled job release, and rubble cleanup. Navigation, Valley Assets, large Campaign UI, and Crop Jobs also passed in Godot 4.3 Forward+ Vulkan at `1280×720`. [Verification commands](#verification-gate-commands-windows-powershell)
    - Campaign Save passed all 209 assertions. Radeon Vulkan reported buffer allocation errors on the starting revision `39f94ca` and on 10A-4. Direct3D 12 reported an allocator diagnostic at shutdown after the assertions passed. The focused weir reload completed with a clean Vulkan log.
 
-5. **`10A-5` — Optional World Map Fog of War** ([FUTURE](FUTURE.md#10a-5-optional-world-map-fog-of-war)):
-   - **Scope**: Add an optional exploration shroud / Fog of War mode for the `760×760 m` World Map (`world_map_overlay.gd` and `minimap_widget.gd`) that tracks explored valley sectors from player leader, unit, and Watchtower vision radii, toggles cleanly in Settings/Campaign setup without breaking unshrouded existing saves, and persists exploration state in `v4` saves.
-   - **Owned files**: `scripts/ui/world_map_overlay.gd`, `scripts/ui/minimap_widget.gd`, `scripts/core/game_state.gd`, `scripts/core/campaign_save.gd`, `scripts/ui/awakening_screen.gd` / `scripts/ui/preferences.gd`, `scripts/tools/verify_expanded_valley.gd`, `scripts/tools/verify_campaign_ui.gd`.
-   - **Acceptance & Gate**: Verify unexplored rival camps/caves remain veiled until scouted when enabled, unshrouded mode and legacy `v1`–`v4` saves remain unaffected, waypoints work in revealed/shrouded regions, and `verify_expanded_valley.gd`, `verify_campaign_save.gd`, and `verify_campaign_ui.gd -- --large-ui` pass.
+5. **`10A-5` — Optional World Map Fog of War (Completed 23 Nov 2026)** ([Player flow](FUTURE.md#10a-5-optional-world-map-fog-of-war)):
+   - Awakening sets fog for the new campaign. Title Settings stores the starting default, and Pause Settings toggles the active campaign. Fog starts off by default.
+   - Leader (60 m), tribespeople (36 m), and completed Watchtowers (80 m) survey the same 20 m sector grid used by the World Map and Valley Radar. Known camps, caves, and fords stay visible. Live contacts follow current sight. Players can place waypoints across the whole map.
+   - Campaign `v4` saves the mode and explored sectors. Older saves open with fog off. Quick Load and Continue rebuild current sight from restored scouts.
+   - The [fog verifier](../scripts/tools/verify_map_fog.gd) passed 66 checks at both 90% and 110% interface scale at `1280×720` in Godot 4.3 Forward+ Vulkan. Captures at `1920×810` passed the visual checks before Vulkan logged buffer allocation errors on reload. Expanded Valley, large Campaign UI, and Warband Rally passed. Campaign Save passed all 209 assertions on Forward+ Direct3D 12, with the allocator diagnostic at shutdown also recorded in 10A-4. [Verification commands](#verification-gate-commands-windows-powershell)
 
 ### Slice 10B — Performance Optimization Trials
 
@@ -518,4 +519,8 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 & $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 2350 -s res://scripts/tools/verify_river_fish_weir.gd -- "--out-dir=$qa/weir"
 & $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_valley_assets.gd -- "--out-dir=$qa/valley"
 & $godot --path $project --rendering-method forward_plus --rendering-driver d3d12 --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_campaign_save.gd
+
+# 8. Map fog appearance, options, scouting and reload at both interface scales
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_map_fog.gd -- "--out-dir=$qa/fog-small"
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_map_fog.gd -- --large-ui "--out-dir=$qa/fog-large"
 ```

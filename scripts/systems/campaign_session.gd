@@ -4,6 +4,7 @@ extends Node
 signal title_restored
 
 const Campaign := preload("res://scenes/main.tscn")
+const Layout = preload("res://scripts/core/world_layout.gd")
 
 var _campaign: Node
 var _returning := false
@@ -13,12 +14,12 @@ func _ready() -> void:
 	GameState.title_requested.connect(return_to_title)
 
 
-func launch(load_saved: bool, leader: String, tribe: String, lineage: int) -> bool:
+func launch(load_saved: bool, leader: String, tribe: String, lineage: int, map_fog: bool = false) -> bool:
 	if is_instance_valid(_campaign) or _returning:
 		return false
 	_campaign = Campaign.instantiate()
 	add_child(_campaign)
-	var launched := GameState.load_game() if load_saved else GameState.start_new_campaign(leader, tribe, lineage)
+	var launched := GameState.load_game() if load_saved else GameState.start_new_campaign(leader, tribe, lineage, Layout.DEFAULT_ID, map_fog)
 	if not launched:
 		_dispose()
 	return launched
