@@ -18,7 +18,7 @@ The 21–22 November Intel render and movement experiments used scratch snapshot
 
 ### Imported pose sampling
 
-**10B-2, retained.** Native animation sampling averaged 3.52 ms per tick in the original Intel profile. The matched AMD trial used a staggered 20 Hz cadence for distant off-camera idle and walk poses with immediate camera return and action transitions. Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. [Matched results and visuals](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence)
+**10B-2, retained.** Native animation sampling averaged 3.52 ms per tick in the original Intel profile. The matched AMD trial used a staggered 20 Hz cadence for distant off-camera idle and walk poses with immediate camera return and action transitions. Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. [Matched results and visuals](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE.md#camera-return-blend-correction)
 
 ### Directional shadows and worker allocation
 

@@ -9,6 +9,7 @@ const DEFAULT_JITTER_INTENSITY := 0.13
 const DISTANT_POSE_DISTANCE_SQUARED := 48.0 * 48.0
 const POSE_VIEWPORT_MARGIN := 96.0
 const DISTANT_POSE_TICKS := 3
+const LOOP_BLEND_DURATION := 0.14
 
 var _animation: AnimationPlayer
 var _skeleton: Skeleton3D
@@ -21,6 +22,7 @@ var _attack_clip: StringName = &"Attack"
 var _current_clip: StringName = &""
 var _pending_restart_clip: StringName = &""
 var _oneshot_elapsed := 0.0
+var _loop_blend_remaining := 0.0
 var _deferred_pose_time := 0.0
 var _deferred_clip_time := 0.0
 var _last_hit_flash := -1.0
@@ -207,13 +209,11 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 		if _pending_restart_clip == target_clip:
 			_pending_restart_clip = &""
 		_oneshot_elapsed = 0.0
-		var blend := 0.06 if is_oneshot else 0.14
 		if is_oneshot:
+			_loop_blend_remaining = 0.0
 			_animation.stop(true)
-			_animation.play(target_clip, blend)
+			_animation.play(target_clip, 0.06)
 			_animation.seek(0.0, true)
-		else:
-			_animation.play(target_clip, blend)
 
 	var dt := maxf(0.0, delta)
 	if is_oneshot:
@@ -235,9 +235,10 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 				_animation.advance(dt)
 	else:
 		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if target_clip == _walk_clip else 1.0
-		if _animation.current_animation != target_clip:
-			_animation.play(target_clip, 0.14)
-		elif not need_start and npc_id >= 0 and (anim_state == "IDLE" or anim_state == "WALK") \
+		if need_start or _animation.current_animation != target_clip:
+			_loop_blend_remaining = LOOP_BLEND_DURATION if _animation.is_playing() else 0.0
+			_animation.play(target_clip, LOOP_BLEND_DURATION)
+		elif _loop_blend_remaining <= 0.0 and npc_id >= 0 and (anim_state == "IDLE" or anim_state == "WALK") \
 				and dt > 0.0 and Engine.get_physics_frames() % DISTANT_POSE_TICKS != npc_id % DISTANT_POSE_TICKS \
 				and _outside_distant_pose_view():
 			_deferred_pose_time += dt
@@ -266,6 +267,9 @@ func _advance_loop_pose(delta: float, pose_speed: float) -> void:
 		delta = elapsed
 		_deferred_pose_time = 0.0
 		_deferred_clip_time = 0.0
+	# AnimationPlayer weights the incoming and outgoing clips on each advance.
+	if _loop_blend_remaining > 0.0:
+		_loop_blend_remaining = maxf(0.0, _loop_blend_remaining - delta * pose_speed)
 	_animation.speed_scale = pose_speed
 	_animation.advance(delta)
 

@@ -163,6 +163,35 @@ Invoke-FallowBenchmark -Source $project -Name 'settlement-frames' -ScenarioArgs 
 
 The scratch `logs/` folder holds the engine logs. The `*.path` files point to each isolated launch, including the capture folders for the focused shadow, lineage, mount, and first-person checks.
 
+### Camera-return blend correction
+
+The 10B-2 review found that batching updates during an idle-to-walk blend preserved the clip clock while changing the first skeleton pose after camera return. With a Spearman about 75 m away, the `1ff9b4b` pose differed from full-rate playback by up to 5.88° and 11 mm. Godot evaluates incoming and outgoing blend weights at different points during each native advance, so batching steps within the blend changes the pose. The rig now samples every update during the blend and resumes staggered sampling once it finishes. The tracked lineage verifier turns the camera back mid-blend and compares both the clock and the skeleton transform. [Rig playback](../scripts/entities/skinned_tribesman_trial.gd) · [Lineage verifier](../scripts/tools/verify_skinned_lineages.gd) · [Godot 4.3 playback code](https://github.com/godotengine/godot/blob/77dcf97d8/scene/animation/animation_player.cpp#L241-L273)
+
+The original trial tables above describe `1ff9b4b`. The correction was retested on Godot 4.3 Forward+ with the same 600-tick off-camera fixture, same native-call timers, and a fresh control → corrected → corrected → control sequence. The full-rate arm used the pre-10B-2 playback code from `fe86cfa`.
+
+| Run | Native pose median / p95 / p99 ms per tick | Scene physics median / p95 / p99 ms per tick | Unrendered loop median / p95 / p99 ms |
+| --- | ---: | ---: | ---: |
+| Control 1 | 3.105 / 3.548 / 3.862 | 26.575 / 35.542 / 39.738 | 45.447 / 58.012 / 64.717 |
+| Corrected 1 | 2.516 / 2.987 / 3.222 | 26.306 / 35.544 / 38.803 | 44.555 / 56.912 / 69.399 |
+| Corrected 2 | 2.603 / 3.179 / 3.555 | 26.710 / 36.131 / 38.871 | 45.729 / 58.161 / 67.673 |
+| Control 2 | 3.457 / 5.705 / 8.847 | 29.235 / 50.242 / 70.491 | 49.738 / 78.988 / 128.380 |
+
+The corrected rig used 61,540 `advance()` calls per run, down from 86,399 at full rate. All four runs used 16,462 seeks and produced the same battle digest. Native pose time improved in both comparisons. The second control had substantially slower scene ticks and a larger tail, so the scene-wide effect is less certain.
+
+The rendered correction repeats used 45 warm-up frames and 100 samples per camera. Off-camera wall medians improved 3.0% and 1.4%. On-camera medians moved −1.5% and −0.01%. All four rendered runs matched the battle digest and draw counts. All eight benchmark launches completed with their markers and zero engine diagnostics. The tables and logs distinguish this correction from the earlier 10B-2 build.
+
+| Run | On-camera wall median / p95 / p99 ms | Off-camera wall median / p95 / p99 ms |
+| --- | ---: | ---: |
+| Control 1 | 242.161 / 344.199 / 393.371 | 236.039 / 309.689 / 331.991 |
+| Corrected 1 | 238.619 / 321.411 / 336.682 | 229.059 / 304.861 / 330.517 |
+| Corrected 2 | 239.495 / 319.588 / 345.952 | 232.019 / 310.275 / 330.123 |
+| Control 2 | 239.525 / 315.938 / 333.571 | 235.363 / 312.056 / 330.173 |
+
+The default and procedural lineage suites, the first-person POV suite, and all 144 equipment checks passed on the corrected checkout with zero engine diagnostics. The focused replay matched the full-rate clip phase and skeleton within floating-point tolerance. The 10B-3 review confirmed the stock renderer was kept and checked the archived six benchmarks and three visual runs against the decision.
+
+Scratch logs and the batch launchers are under `$env:TEMP\cf-review-f028c5`. The matched verification uses `Invoke-FallowBenchmark` with `--scenario=battle-off --warmup=45 --samples=600` plus `-Fixed`, and `--scenario=battle --warmup=45 --samples=100` for rendered cameras. Run the tracked regression with `Invoke-FallowCheck verify_skinned_lineages.gd -Resolution 1280x720 -QuitAfter 1800 -FixedFps 0 -Capture`. [Benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Verification launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+
 ## 10B-3 directional shadow distance and cascades
 
 **Kept stock, 23 November 2026.** Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement.
@@ -188,7 +217,7 @@ Windows, Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188, AMD Radeon Graph
 | Control 2 | On | 251.043 / 331.904 / 358.950 | 9.257 / 15.732 / 17.179 | 9.170 / 49.239 / 54.597 | 2,301.5 / 4,501.5 | 375,756 |
 | Control 2 | Off | 229.841 / 305.053 / 330.388 | 5.951 / 8.968 / 9.754 | 7.227 / 8.920 / 10.974 | 42.0 / 2,530.0 | 173,114 |
 
-At 75 m, on-camera shadow draws fell 46.8%. On-camera wall medians fell 3.1% and 5.3%, and GPU medians fell 5.5% and 1.7%. Off-camera shadow draws fell 65.9–66.0%, while wall medians rose 4.1% and 0.2%. Off-camera GPU tails varied substantially across the controls and candidates.
+At 75 m, on-camera shadow draws fell 46.8%. On-camera wall medians fell 3.1% and 5.3%, and GPU medians fell 5.5% and 1.7%. Off-camera shadow draws fell 65.9–66.0%, while wall medians rose 4.1% and 0.2%. Off-camera GPU tails varied substantially across the controls and candidates. The stock off-camera wall medians were 246.584 ms and 229.841 ms, a 6.8% difference relative to the first control. Treat the smaller shifts within that spread as inconclusive. The directional shadow coverage and silhouette changes were visible in the matched captures.
 
 Two cascades cut on-camera shadow draws by 45.4% and reduced wall medians by 1.8% and 3.3%. On-camera GPU medians moved −2.7% and +3.3%. Off-camera shadow draws fell 0.4%, and wall medians rose 7.2% and 1.7%. Off-camera GPU medians rose 51.2% and 1.9%.
 

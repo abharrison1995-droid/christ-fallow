@@ -25,6 +25,7 @@ func _run() -> void:
 	await _verify_lineage_gameplay(lineages)
 	if Trial.enabled() and _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK,
 			"Pass a writable absolute --out-dir for the lineage review"):
+		await _verify_camera_return_during_blend()
 		await _review_lineages(lineages, out_dir)
 	if _issues.is_empty():
 		print("SKINNED LINEAGES VERIFICATION PASSED")
@@ -105,6 +106,55 @@ func _verify_lineage_gameplay(lineages: Array[int]) -> void:
 func _check_action(unit: Node, rig: Trial, clip: StringName) -> void:
 	_check(unit._skinned_trial == rig and rig.visible and not unit._visual_root.visible
 		and rig._animation.current_animation == clip, "Lineage %d plays %s on the skinned body" % [unit.lineage, clip])
+
+
+func _verify_camera_return_during_blend() -> void:
+	var candidate := Trial.new()
+	var reference := Trial.new()
+	if not _check(candidate.setup_kit(_factory, Color.WHITE, "broad", "SPEARMAN")
+			and reference.setup_kit(_factory, Color.WHITE, "broad", "SPEARMAN"), "Load two matching Spearman rigs"):
+		candidate.free()
+		reference.free()
+		return
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.position = Vector3(0, 2, 10)
+	camera.look_at(Vector3.ZERO)
+	camera.make_current()
+	for rig in [candidate, reference]:
+		root.add_child(rig)
+		rig.position = Vector3(75, 0, 0)
+	reference.hide()
+	_check(candidate._outside_distant_pose_view(), "The Spearman starts outside the padded camera view")
+
+	var step := 1.0 / 60.0
+	candidate.update_action("IDLE", 0.0, 0.3, true)
+	reference.update_action("IDLE", 0.0, 0.3, true)
+	await physics_frame
+	# The next two updates would qualify for deferral in an unblended loop.
+	var npc_id := Engine.get_physics_frames() % Trial.DISTANT_POSE_TICKS
+	for speed in [3.4, 5.0]:
+		candidate.update_action("WALK", speed, step, true, 0.0, npc_id)
+		reference.update_action("WALK", speed, step, true)
+		await physics_frame
+	camera.look_at(candidate.global_position + Vector3.UP)
+	candidate.update_action("WALK", 4.3, step, true, 0.0, npc_id)
+	reference.update_action("WALK", 4.3, step, true)
+	_check(is_equal_approx(candidate._animation.current_animation_position, reference._animation.current_animation_position),
+		"Camera return during a blend preserves walking clip time")
+	var same_pose := true
+	for bone in candidate._skeleton.get_bone_count():
+		var rotation := candidate._skeleton.get_bone_pose_rotation(bone).normalized()
+		var expected := reference._skeleton.get_bone_pose_rotation(bone).normalized()
+		var position := candidate._skeleton.get_bone_pose_position(bone)
+		if not is_equal_approx(absf(rotation.dot(expected)), 1.0) \
+				or not position.is_equal_approx(reference._skeleton.get_bone_pose_position(bone)):
+			same_pose = false
+			break
+	_check(same_pose, "Camera return during a blend matches the full-rate skeleton pose")
+	candidate.free()
+	reference.free()
+	camera.free()
 
 
 func _wears_cave_kit(unit: Node) -> bool:
