@@ -65,7 +65,7 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 
 ## Project guides
 
-- [Engineering handoff and next task](docs/HANDOFF.md#resume-with-10b-1) · [Cross-device setup](docs/HANDOFF.md#continuing-on-another-device--plan-map)
+- [Engineering handoff and next task](docs/HANDOFF.md#resume-development) · [Cross-device setup](docs/HANDOFF.md#continuing-on-another-device--plan-map)
 - [Agent guide and codebase map](AGENTS.md)
 - [Master roadmap, Phase 10 queue & verification gates](docs/ROADMAP.md)
 - [Codebase refactor plan](docs/REFACTOR.md) and [future development](docs/FUTURE.md)

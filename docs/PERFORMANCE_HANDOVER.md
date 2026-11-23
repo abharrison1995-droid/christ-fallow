@@ -2,7 +2,7 @@
 
 23 November 2026
 
-Start with 10B-1, a short lateral approach for Guard Base melee warriors blocked by allies. Phase 10A is complete. Run each remaining trial independently in roadmap order. [Engineering handoff](HANDOFF.md#resume-with-10b-1) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
+Start with **10B-2**, distant off-camera imported pose cadence. The Guard Base approach candidate was rolled back after mixed fixed-step timings. Run each remaining trial independently in roadmap order. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
 
 ## Starting point
 
@@ -14,13 +14,7 @@ The 21–22 November Intel render and movement experiments used scratch snapshot
 
 ### Crowded NPC movement
 
-**10B-1.** The original Intel probe attributed 3.63–4.04 ms per tick to NPC `move_and_slide()` within 32 m of camp and found opposing ally contact on 2,421 of 2,424 stalled direct Guard Base approaches. Use those counts as a hypothesis to check on the current source. [Contact trace](PERFORMANCE.md#guard-base-contact-follow-up)
-
-1. Place one melee guard, one friendly blocker, and one hostile outside attack range. Issue Guard Base through F6 and the HUD. Trace `process_player_warrior()` → `engage_target()` → `HumanUnit._steer_toward()` and the resulting slide collisions. Capture progress only when the guard actually requested direct melee movement. [Order dispatch](../scripts/systems/combat_command_system.gd) · [Combat routines](../scripts/entities/unit_combat_ai.gd) · [NPC steering](../scripts/entities/human_unit.gd) · [F6 and HUD regression](../scripts/tools/verify_campaign_ui.gd)
-2. Try a short engagement-scoped lateral position when repeated low progress coincides with opposing friendly contact. Reuse the spatial queries and navigation clearance to select a reachable position within attack range. Release the offset when the target leaves the engagement, the guard reaches attack range, or the order changes. Exercise target loss, truce, Retreat, ranged engagement, knockback, a ford, a rotated Standing-Stone Gate, and routing around a solid building. [Navigation rules](../scripts/core/valley_navigation.gd) · [Navigation verifier](../scripts/tools/verify_phase1_nav.gd) · [Expanded valley verifier](../scripts/tools/verify_expanded_valley.gd)
-3. Compare failed movement requests, time to first attack, native slide time, and scene physics tick time. Run the off-camera fixed-step battle in control → candidate → candidate → control order with identical probes. Review end states and investigate any change in targeting, damage, or navigation. For a candidate that clears the fixture and improves matched timings, run the rendered battle camera pair and confirm the existing navigation regressions. Record the result and the retained or reverted revision. [Benchmark commands](#benchmark-commands)
-
-Record progress and slide contact outside the timed native call so both variants measure the same work. The stock benchmark reports scene time. For per-call or unrendered-loop time, add identical scratch instrumentation to both copies. [Earlier movement probe](PERFORMANCE.md#native-movement-profile)
+**10B-1, rolled back.** The original Intel probe attributed 3.63–4.04 ms per tick to NPC `move_and_slide()` within 32 m of camp and found opposing ally contact on 2,421 of 2,424 stalled direct Guard Base approaches. The matched AMD trial reproduced the stall through both F6 and the HUD Guard button. Its candidate passed live gameplay checks and reduced the number of failed movement requests in battle. Native slide and scene tick improvements failed to repeat across both run orders. Use the recorded scratch diff and instrumented run commands for follow-up. [Historical contact trace](PERFORMANCE.md#guard-base-contact-follow-up) · [10B-1 decision](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
 
 ### Imported pose sampling
 
@@ -35,7 +29,7 @@ Record progress and slide contact outside the timed native call so both variants
 
 Run the Godot 4.3 source project on the same machine, one launch at a time. The battle uses seed `17394`, `valley_expanded_760`, 171 initial units, and the existing on- and off-camera positions. Keep the same graphics and fixtures within each comparison. Rendered runs use 1280×720, VSync off, 3D scale 1.0, 2× MSAA, and the stock shadows and PSX settings. Use a fresh, short scratch `APPDATA` per launch. [Test conditions](PERFORMANCE.md#test-conditions) · [Battle setup](../scripts/tools/benchmark_campaign_frames.gd)
 
-Load the launcher from the project root. Import the source once before using a fresh copy. Point `-Source` at the matching control or candidate for each run and preserve the active-campaign and fixture checks. The same launcher measures the rendered pair after the fixed-step trial. [Fresh checkout](HANDOFF.md#new-device-setup-powershell--bash) · [Frame benchmark](../scripts/tools/benchmark_campaign_frames.gd)
+Load the launcher from the project root. Import the source once before using a fresh copy. Point `-Source` at the matching control or candidate for each run and preserve the active-campaign and fixture checks. Use the same launcher for the rendered pair after a candidate clears the fixed-step screen. [Fresh checkout](HANDOFF.md#new-device-setup-powershell--bash) · [Frame benchmark](../scripts/tools/benchmark_campaign_frames.gd)
 
 ```powershell
 $godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot\Godot_v4.3-stable_win64_console.exe' }

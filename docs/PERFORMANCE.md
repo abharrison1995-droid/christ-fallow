@@ -22,7 +22,68 @@ On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `
 | `verify_phase1_nav.gd` | `PHASE 1 NAV & SPATIAL VERIFICATION PASSED`. |
 | `verify_expanded_valley.gd` | `EXPANDED VALLEY VERIFICATION PASSED`. |
 
-The seed was `17394` on `valley_expanded_760`. Unit node counts, including corpses, went from 171 to 157, buildings from 37 to 45, and wildlife and resources stayed at 25 and 145. This stock run measured scene tick time. The 10B-1 experiment needs matched instrumentation for failed requests, time to attack, and native slide timing. The original run's commands and logs are in `cf-handoff-b9b93150` under the local temp directory. [Trial instructions](PERFORMANCE_HANDOVER.md#crowded-npc-movement) · [Benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands)
+The seed was `17394` on `valley_expanded_760`. Unit node counts, including corpses, went from 171 to 157, buildings from 37 to 45, and wildlife and resources stayed at 25 and 145. This stock run measured scene tick time. The later 10B-1 comparison added matched instrumentation for failed requests, time to attack, and native slide timing. The original run's commands and logs are in `cf-handoff-b9b93150` under the local temp directory. [Matched results](#10b-1-lateral-guard-base-approach) · [Benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands)
+
+## 10B-1 lateral Guard Base approach
+
+**Rolled back, 23 November 2026.** The candidate reduced failed requests and passed the focused gameplay checks. Native slide and scene tick time rose in the first matched comparison and fell in the reverse-order comparison. The trial stopped at the fixed-step gate.
+
+### Reproduction and candidate
+
+Both F6 in `PlayerController` and the HUD Guard button issue Guard Base through `CombatCommandSystem`. `HumanUnit._process_tribal_ai()` routes player warriors to `UnitCombatAI.process_player_warrior()`, which acquires a hostile within 28 m of camp. `engage_target()` sends an out-of-range Spearman to `HumanUnit._steer_toward()`. In the fixture this took the direct branch. The opposing slide normal came from the friendly capsule in front of the guard. [Keyboard input](../scripts/entities/player_controller.gd) · [Guard button](../scripts/ui/hud_panels.gd) · [Order dispatch](../scripts/systems/combat_command_system.gd) · [Combat AI](../scripts/entities/unit_combat_ai.gd) · [Movement](../scripts/entities/human_unit.gd)
+
+The expanded-valley fixture used a Spearman at `(94, 0.08, 42)`, a stationary friendly Forager 0.76 m further along +X, and a stationary hostile Spearman 4.4 m from the guard. Under F6 and the HUD button the stock guard reported 177 and 178 low-progress direct requests with friendly contact, respectively. Neither run hit within 180 ticks. The candidate reported four such requests in each case and first hit at tick 38 via F6 and tick 37 via HUD, about 0.63 seconds at 60 Hz.
+
+The candidate chose an in-range side position after four consecutive direct requests advanced less than 25% of the requested step and had a friendly contact opposing travel. Selection used the existing grid, gate clearance, and capsule overlap checks. The position lasted up to 0.65 seconds for the same target. Focused assertions covered attack range, F4 Retreat, loss and replacement of the target, a truce while approaching, archer kiting, and knockback from a landed hit. The Spearman also used ordinary navigation and attacked after crossing the ford, taking the detour around a 45° Standing-Stone Gate pier, and routing around a completed Sleeping Hut. The control fixture and candidate's full fixture exited 0 with `GUARD FIXTURE PASSED` and zero diagnostics.
+
+### Matched off-camera battle
+
+Control was documentation checkpoint `b0f5c66` with gameplay from `b31218a`. The candidate applied the lateral approach patch to that same source. Both carried identical scratch probes. Windows, Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188, AMD Radeon Graphics driver `30.0.13016.3`, 1280×720, VSync off, drawing disabled by the fixed-step benchmark. The battle used seed `17394`, `valley_expanded_760`, 45 warm-up ticks and 600 sampled ticks at `--fixed-fps 60`. Each launch used fresh temporary data and exited 0 with `CAMPAIGN FRAME BENCHMARK COMPLETE` and zero diagnostics.
+
+| Run order | Native NPC slide, median / p95 / p99 ms per tick | Scene tick, median / p95 / p99 ms | Unrendered loop, median / p95 / p99 ms |
+| --- | ---: | ---: | ---: |
+| Control 1 | 3.950 / 5.052 / 5.359 | 26.671 / 36.331 / 40.528 | 45.414 / 58.425 / 65.121 |
+| Candidate 1 | 4.040 / 5.049 / 6.037 | 26.852 / 36.577 / 42.416 | 45.713 / 59.218 / 71.608 |
+| Candidate 2 | 3.947 / 4.879 / 5.235 | 26.392 / 34.963 / 39.182 | 45.242 / 57.769 / 66.944 |
+| Control 2 | 3.982 / 5.062 / 5.382 | 26.698 / 36.464 / 40.236 | 45.462 / 58.510 / 64.924 |
+
+| Guard Base and battle counters | Both controls | Both candidates |
+| --- | ---: | ---: |
+| Tagged movement requests outside melee attack range | 5,809 | 5,319 |
+| Failed requests | 2,223 (38.3%) | 1,618 (30.4%) |
+| Failed direct requests with opposing friendly contact | 1,746 | 1,124 |
+| Longest consecutive run of failed direct requests with opposing friendly contact | 66 ticks | 48 ticks |
+| NPC `move_and_slide()` calls | 46,524 | 44,857 |
+| Melee guards that made a steering request / executed a first attack | 14 / 14 | 17 / 15 |
+| Median first attack from battle start, among guards that attacked | 208.5 ticks | 209 ticks |
+| Median first attack from first tagged request, among guards that attacked | 188.5 ticks | 173 ticks |
+
+The probe timed each NPC native slide call and read progress and collision contact after that timer. It tagged movement through `_steer_toward()` on melee Guard Base target engagements, including routed requests and candidate offsets. It recorded first attacks from battle start, including warm-up. Of the 12 guards that attacked in both variants, the median paired difference was 0 ticks from battle start.
+
+Both variants ended at `[157, 45, 25, 145]` units including corpses, buildings, wildlife and resources. Live counts for factions 0–3 changed from `[12, 33, 25, 34]` on control to `[10, 32, 22, 31]` on candidate. Player faction HP fell from 1,093 to 998 and faction 1 HP rose from 6,098 to 6,906. The variant changed combat outcomes alongside reducing contact stalls. Native medians were +2.3% and −0.9% in the respective comparisons. Scene tick medians were +0.7% and −1.1%. The rendered pair and full navigation regressions were gated on a repeatable fixed-step gain.
+
+### Commands and source
+
+The local scratch directory is `$env:TEMP\cf-10b1-1f49cd1a`. It holds the instrumented `control` and `candidate` source copies, `instrument.py` and `guard_probe.gd` for the common probes, and the control and extended fixture scripts. The portable candidate patch is `guard-lateral-approach.patch` with SHA-256 `25cd41d4627875e948d02075e2cef75166800472be00eb310f33541672eda8c0`. [Benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Check launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+From the project root, use the two documented launchers. The scratch copies have the probe scripts and the imported resource cache staged.
+
+```powershell
+$scratch = Join-Path $env:TEMP 'cf-10b1-1f49cd1a'
+$control = Join-Path $scratch 'control'
+$candidate = Join-Path $scratch 'candidate'
+
+Invoke-FallowCheck guard_fixture.gd -Source $control -Resolution 1280x720 -QuitAfter 640
+$offCameraTicks = @('--scenario=battle-off', '--warmup=45', '--samples=600')
+Invoke-FallowBenchmark -Source $control -Name 'control-1' -ScenarioArgs $offCameraTicks -Fixed
+Invoke-FallowBenchmark -Source $candidate -Name 'candidate-1' -ScenarioArgs $offCameraTicks -Fixed
+Invoke-FallowBenchmark -Source $candidate -Name 'candidate-2' -ScenarioArgs $offCameraTicks -Fixed
+Invoke-FallowBenchmark -Source $control -Name 'control-2' -ScenarioArgs $offCameraTicks -Fixed
+Invoke-FallowCheck guard_fixture.gd -Source $candidate -Resolution 1280x720 -QuitAfter 1900 -GameArgs @('--candidate', '--extra')
+```
+
+The four benchmark logs are under `$env:TEMP` in `cf-e88e0c\control-1.log`, `cf-49073a\candidate-1.log`, `cf-b35b8e\candidate-2.log`, and `cf-732503\control-2.log`. The focused logs are `cf-e772a2\godot.log` for control and `cf-83d94f\godot.log` for the extended candidate checks. Copies of these six logs are in the trial scratch directory under `logs/`.
+
 
 ## Test conditions
 
@@ -327,7 +388,7 @@ Logs and captures are in `qa-control-1280x720-3b86`, `qa-candidate-1280x720-c688
 
 ## Crowded NPC movement
 
-22 November 2026. Profiled a fresh control and screened a lower collision slide limit in scratch. The cap raised scene callback medians in both comparisons and changed the battle outcome. The next movement trial targets Guard Base warriors whose approach is blocked by allies.
+22 November 2026. Profiled a fresh control and screened a lower collision slide limit in scratch. The cap raised scene callback medians in both comparisons and changed the battle outcome. That profile motivated the separate Guard Base lateral approach trial. [Matched results](#10b-1-lateral-guard-base-approach)
 
 The scratch checkpoint was `c45e76abd1036d54af0c4cff2afe6e94f48930a4` over `c76cf55` with the first-person work present at the time. All seven launches used Godot 4.3 stable `77dcf97d8`, Forward+ and Vulkan 1.3.215 on Intel UHD Graphics 620 at 1280×720. They used the active 171-unit `battle-off` fixture, seed `17394`, 45 warm-up ticks, and 600 samples at one physics tick per frame with drawing disabled. All returned `CAMPAIGN FRAME BENCHMARK COMPLETE` with the active-campaign checks in place.
 
@@ -360,7 +421,7 @@ Mean native cost rose from 6.732 to 6.899 ms per tick in the first pairing and f
 
 A separate stock capture tagged each Guard Base request with its combat intent and steering path. It inspected contacts that opposed the requested horizontal motion during low-progress calls. The 3,073 sampled calls all came from engaging a target. Of the 2,424 direct approaches, 2,423 started outside the actor's attack range and 2,421 reported an opposing contact with an ally. One warrior had 162 consecutive low-progress ticks, about 2.7 simulated seconds. The trace reproduced the stock combat digest and RNG value. [Guard Base and target engagement](../scripts/entities/unit_combat_ai.gd) · [Direct steering](../scripts/entities/human_unit.gd) · [Godot 4.3 contact data](https://docs.godotengine.org/en/4.3/classes/class_kinematiccollision3d.html)
 
-Test a short lateral approach for melee guards repeatedly blocked by an ally while pursuing the same target. Start with one guard, a friendly blocker, and a nearby hostile outside attack range. Measure failed requests and time to attack. Then use the seeded battle and the existing navigation checks to assess retreat, knockback, fords, gates, and routing around solid buildings. [Next movement experiment](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
+The later AMD trial reproduced the stall from both Guard Base inputs and tested the lateral approach against the fixed-step battle and live gameplay paths. [Matched results](#10b-1-lateral-guard-base-approach)
 
 ### Reproduce
 
@@ -406,7 +467,7 @@ The original machine's scratch directories under `$env:TEMP` contain the command
 
 ## Next performance priority
 
-Trial a short lateral approach for Guard Base melee warriors whose direct path to a target is blocked by an ally. Reproduce the contact in a small fixture and compare matched fixed-step battles for progress and native movement cost. [Current control](#phase-10b-starting-control) · [Crowded NPC movement](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
+Continue with 10B-2, distant off-camera sampling for imported locomotion. Measure native animation and scene tick time with matched controls, then inspect immediate clip transitions and the shadows of off-camera actors. [Trial scope](PERFORMANCE_HANDOVER.md#imported-pose-sampling)
 
 ## Regression verification
 

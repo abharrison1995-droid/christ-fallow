@@ -4,20 +4,19 @@ Read the resume section first, then use the engineering guide and roadmap for ru
 
 ---
 
-## Resume with 10B-1
+## Resume development
 
-Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. The current gameplay checkpoint is `b31218a` (World Map Fog of War). The Guard Base trial is queued and its implementation has yet to start. GitHub `main` was at `7cc148e` when checked on 23 November 2026. Use the existing checkout or a source copy that includes the local commits before continuing on another machine.
+Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. Gameplay remains at `b31218a` (World Map Fog of War). The Guard Base candidate passed its focused gameplay checks and was rolled back after the native movement and scene tick gains failed to repeat. [10B-1 decision and reproduction](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
 
-1. Review `git status --short --branch` and confirm `git merge-base --is-ancestor b31218a HEAD` exits `0`. Preserve any work already in the checkout. On a fresh source copy, complete [new-device setup](#new-device-setup-powershell--bash).
-2. Reproduce one melee Guard Base warrior stalled by a friendly unit while approaching a hostile outside attack range. Trace the F6 and HUD Guard routes through `CombatCommandSystem` to `UnitCombatAI.process_player_warrior()`, `engage_target()`, and `HumanUnit` steering. Try a temporary lateral approach through the existing navigation checks. [Trial scope and gameplay checks](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
-3. Use isolated, sequential Forward+ runs. Compare control, candidate, candidate, control with matching instrumentation. Record failed movement requests, time to first attack, native movement time, and scene tick time in the fixed-step battle, then run the rendered camera pair and the relevant regression checks. The stock benchmark and both navigation suites passed on `b31218a`. [Commands](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Measured control](PERFORMANCE.md#phase-10b-starting-control)
-4. Record the decision and evidence in the performance review and roadmap. The next queued trial after Guard Base is distant imported pose cadence, followed by directional shadows and gatherer allocation. [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
+1. Review `git status --short --branch` and confirm that `git merge-base --is-ancestor b31218a HEAD` and `git merge-base --is-ancestor b0f5c66 HEAD` both exit `0`. Preserve any edits. GitHub `main` was recorded at `7cc148e` on 23 November 2026. Transfer the local commits before using a clone that lacks either checkpoint. [New-device setup](#new-device-setup-powershell--bash)
+2. Start **10B-2, distant off-camera imported pose cadence**. Trace imported locomotion sampling through the rig controller. Trial accumulated delta and prompt resampling when the camera returns to the unit. Keep immediate clip transitions for attack, hit, wounded, and death. [Trial scope](PERFORMANCE_HANDOVER.md#imported-pose-sampling)
+3. Run fresh matched fixed-step conditions and the rendered battle camera pair if the fixed-step gain repeats. Review off-camera shadows at command zoom, the default imported roster, the mounted player, and the procedural roster. [Benchmark commands](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Verification commands](ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ## Continuing on Another Device & Plan Map
 
 ### New-Device Setup (PowerShell / Bash)
 
-1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it contains the gameplay checkpoint before using it for the next trial.
+1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it includes the gameplay and documentation checkpoints and the 10B-1 decision before using it for the next trial.
    ```shell
    git clone https://github.com/abharrison1995-droid/christ-fallow.git
    cd christ-fallow
@@ -44,7 +43,7 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 | :--- | :--- |
 | [AGENTS.md](../AGENTS.md) | Runtime flow, Quick File Router, game invariants, Godot 4.3 GDScript strictness rules, and verification commands. |
 | [README.md](../README.md) | Player-facing overview, controls, implemented systems, fresh-checkout setup, and project guide links. |
-| [docs/HANDOFF.md](#resume-with-10b-1) | Current development checkpoint, verified baseline, cross-device setup, and next task. |
+| [docs/HANDOFF.md](#resume-development) | Current development checkpoint, verified baseline, cross-device setup, and next task. |
 | [docs/ROADMAP.md](ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
 | [docs/FUTURE.md](FUTURE.md) | Gameplay design specs for completed Phases 2–9 and Phase 10A (`10A-1` through `10A-5`). |
 | [docs/PERFORMANCE.md](PERFORMANCE.md) | Forward+ rendered and fixed-step frame-time telemetry, bottleneck attribution, and rolled-back/screened experiments. |
@@ -92,6 +91,7 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
   - `2a24e60` — First-person and Phases 7–9 audit fixes and expanded Forward+ coverage.
   - `7cc148e` — Public source checkout documentation. Phase 10A follows in the local history below.
   - `4896e58`, `c4715b8`, `39f94ca`, `e7640d6`, `b31218a` — Phase 10A Rally, Colony jobs, command-zoom combat cues, River Fish Weir, and optional map fog, in order.
+  - `b0f5c66` — Phase 10A documentation checkpoint and Guard Base trial handoff.
 
 ---
 
@@ -195,7 +195,7 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 
 Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
 
-Gameplay slices 10A-1 through 10A-5 are complete. The next queued trial is Lateral Guard Base Approach for Stalled Melee Allies (`10B-1`). [Performance handover](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
+Gameplay slices 10A-1 through 10A-5 are complete. The next queued trial is distant off-camera imported pose cadence (`10B-2`). [Performance handover](PERFORMANCE_HANDOVER.md#imported-pose-sampling)
 
 | Track | Slice | Summary | Primary Spec |
 | :--- | :--- | :--- | :--- |
@@ -204,8 +204,8 @@ Gameplay slices 10A-1 through 10A-5 are complete. The next queued trial is Later
 | **10A** | `10A-3` | **Completed.** Bows and javelins have distinct release streaks. Landed heavy strikes show a ground ring. The cues are audible at command zoom. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues) |
 | **10A** | `10A-4` | **Completed.** Place the weir across either riverbank with ford clearance. Builders and Foragers work from dry ground. Food hauls and weir damage survive reload. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Weir verifier](../scripts/tools/verify_river_fish_weir.gd) |
 | **10A** | `10A-5` | **Completed.** Optional scouting shroud covers the World Map and Valley Radar. Awakening and Pause Settings control it. Discoveries persist across quick load and Continue. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Fog verifier](../scripts/tools/verify_map_fog.gd) |
-| **10B** | `10B-1` | **Next.** Trial a short lateral approach for melee guards repeatedly blocked by an ally outside attack range. | [Performance handover](PERFORMANCE_HANDOVER.md#crowded-npc-movement) |
-| **10B** | `10B-2` | **Distant Off-Camera Pose Cadence Sampling:** Lower `AnimationPlayer` sampling cadence for distant off-camera locomotion with prompt resampling on camera return. | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#imported-pose-sampling) |
+| **10B** | `10B-1` | **Rolled back.** The lateral approach reduced failed requests and passed the focused gameplay checks. Native movement and scene tick gains failed to repeat. | [Matched results](PERFORMANCE.md#10b-1-lateral-guard-base-approach) |
+| **10B** | `10B-2` | **Next.** Lower `AnimationPlayer` sampling cadence for distant off-camera locomotion with prompt resampling on camera return. | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#imported-pose-sampling) |
 | **10B** | `10B-3` | **Directional Shadow Distance & Cascade Comparison:** Test shorter directional shadow distance and separate cascade-count reduction against stock sun (`59%–73%` draw share). | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation) |
 | **10B** | `10B-4` | **Settlement Gatherer Target Allocation:** Break up 30-worker pileups on a single gather node with blocked-approach handling and transient reservations. | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation) |
 | **10C** | `10C-1` | **Dinosaur Lineup Campaign/Arena Integration:** Wire selected 18-model dinosaur GLBs (`Velociraptor`..`Brachiosaurus`) into Valley territories and/or Blood-Pit Arena tiers. | [DINOSAURS](../tools/assets/examples/DINOSAURS.md) |

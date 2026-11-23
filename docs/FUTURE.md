@@ -116,7 +116,7 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 
 ## Ranked gameplay and asset proposals
 
-All five proposals shipped in Phase 10A. The table preserves their original ranking and links to the delivered flows. The performance handoff owns the next trial. [Resume with 10B-1](HANDOFF.md#resume-with-10b-1)
+All five proposals shipped in Phase 10A. The table preserves their original ranking and links to the delivered flows. The performance handoff owns the next trial. [Resume development](HANDOFF.md#resume-development)
 
 | Rank | Delivered feature | Player benefit |
 | --- | --- | --- |

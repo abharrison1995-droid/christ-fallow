@@ -1,6 +1,6 @@
 # Codebase refactor plan
 
-**Completed.** The first pass landed on 20 November 2026 and the second on 22 November 2026. This file records both passes and their original verification. Phase 1 delivered spatial indexing and valley navigation, and Phase 3 advanced saves to `v4`. Use the agent guide for current ownership and the handoff for the next slice. [Agent guide](../AGENTS.md) · [Phase 1](ROADMAP.md#phase-1-simulation-performance--navigation-foundation) · [Phase 3](ROADMAP.md#phase-3-larger-760760-m-valley--full-screen-world-map) · [Current handoff](HANDOFF.md#resume-with-10b-1)
+**Completed.** The first pass landed on 20 November 2026 and the second on 22 November 2026. This file records both passes and their original verification. Phase 1 delivered spatial indexing and valley navigation, and Phase 3 advanced saves to `v4`. Use the agent guide for current ownership and the handoff for the next slice. [Agent guide](../AGENTS.md) · [Phase 1](ROADMAP.md#phase-1-simulation-performance--navigation-foundation) · [Phase 3](ROADMAP.md#phase-3-larger-760760-m-valley--full-screen-world-map) · [Current handoff](HANDOFF.md#resume-development)
 
 ## Goal
 

@@ -5,7 +5,7 @@
 ## Current progress snapshot (23 November 2026)
 
 ### Shipped & verified
-- **Current checkpoint.** Phases 0–9, Refactor Pass 2 and Phase 10A are complete on local `main` at gameplay checkpoint `b31218a`. 10B-1 is the next trial. [Resume with 10B-1](HANDOFF.md#resume-with-10b-1)
+- **Current checkpoint.** Phases 0–9, Refactor Pass 2 and Phase 10A are complete on local `main` at gameplay checkpoint `b31218a`. 10B-1 was rolled back and 10B-2 is the next trial. [Resume development](HANDOFF.md#resume-development)
 - **Core Stone Age campaign loop**. Title and Awakening, six playable lineages, a 210 s Peace Buffer, the five-step Awakening Guide, Tribal Levels 1–12 and 12 perks (`K`), gathering, hunting, crafting, three gear tiers, religion, work schedules, training, Tribal Warhorn, diplomacy, conquest, and succession. The campaign writes `v4` JSON saves and accepts versions 1–4.
 - **Refactored runtime boundaries**: `CampaignSession` lifecycle ownership, `GameState` campaign rules, `DiplomacyConquestRules`, `CampaignSave`/`CampaignStorage`, `AwakeningGuide`, `PerkSystem`, `UnitStats`, `UnitAIRoutines`, `UnitCombatAI`, `BlessingEffects`, `WorldLayout`, `HUDPanels`, `FeatureDrawer` views, `UnitInspector`, `CampaignOverlays`, and `Preferences`.
 - **Phase 0 stabilization (`Slices 0A`–`0E`, Completed 20 Nov 2026)**: Fixed conquest/wounded/pause lifecycle leaks (`0A`), wildlife defense/economy/Warhorn/tech-tier/bounds/combat parity (`0B`), save/load state isolation, cooldown/buff/timer persistence, live `KRAG_UL` HP scaling, and synchronous leader succession (`0C`), HUD focus/layout/diplomacy/radar/control polish (`0D`), and `DUAL_SHEATH`/GLB blueprint hologram/PSX material/trial rig alignment (`0E`). 
@@ -25,7 +25,7 @@
 - **Staged integration.** The dinosaur lineup and five remaining wildcard prototypes have review assets. Phase 10C covers selecting campaign integrations, replacing the Arena mesh, and packaging the Windows export. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Phase 10C](#slice-10c--staged-3d-assets--release-packaging)
 
 ### Key architectural & hygiene bottlenecks
-- **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m, for explicit path-follow requests, or when a gate obstructs the direct line. The next trial investigates opposing ally contact on short melee Guard Base approaches. [Valley navigation](../scripts/core/valley_navigation.gd) · [Current control](PERFORMANCE.md#phase-10b-starting-control)
+- **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m, for explicit path-follow requests, or when a gate obstructs the direct line. The Guard Base trial reproduced stalls against friendly units and kept the existing steering after timing gains failed to repeat. [Valley navigation](../scripts/core/valley_navigation.gd) · [Guard Base trial](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
 - **Repo hygiene**. Keep editor caches, launch artifacts, and test outputs local. Run the project through `project.godot`.
 
 ---
@@ -332,7 +332,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **10A complete.** 10B-1, Lateral Guard Base Approach for Stalled Melee Allies, is queued with a fresh stock control. The handoff gives the first run and its gameplay checks. [Resume with 10B-1](HANDOFF.md#resume-with-10b-1)
+> **10A complete.** 10B-1 was rolled back at the fixed-step gate. Continue with 10B-2, distant off-camera imported pose cadence. [Resume development](HANDOFF.md#resume-development)
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -368,10 +368,9 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 > **Reference:** Follow the matched-control protocol and scratch-log handover rules in [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) and [docs/PERFORMANCE.md](PERFORMANCE.md).
 
-1. **`10B-1` — Lateral Guard Base Approach for Stalled Melee Allies** ([PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#crowded-npc-movement)):
-   - **Scope.** Prototype a short engagement-scoped lateral approach in `UnitCombatAI` and `HumanUnit` when a melee Guard Base warrior repeatedly loses progress to ally contact while approaching a live hostile outside attack range. Release it on reaching range, target loss or change, or order replacement. The original Intel probe found opposing ally contact on 2,421 of 2,424 stalled direct approaches. [Current control](PERFORMANCE.md#phase-10b-starting-control)
-   - **Owned files**: `scripts/entities/unit_combat_ai.gd`, `scripts/entities/human_unit.gd`.
-   - **Acceptance.** Compare failed movement requests, time to first attack, native slide time, and scene tick time in the 600-tick off-camera battle. Confirm the rendered camera pair if the candidate clears the fixed-step screen. Exercise targeting, Retreat and order replacement, truce, ranged behavior, knockback, fords, a rotated gate, and solid buildings. Run `verify_phase1_nav.gd` and `verify_expanded_valley.gd` for navigation regressions, and use the Rally suite for the existing truce and rotated-gate paths. [Trial protocol](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
+1. **`10B-1` — Lateral Guard Base Approach for Stalled Melee Allies (rolled back).**
+   - The F6 and HUD Guard fixtures reproduced the stall and the candidate landed an attack in 37–38 ticks. Retreat, target loss and replacement, truce, archer kiting, knockback, and live ford, rotated gate, and solid-building routes passed.
+   - The candidate cut failed battle movement requests by 27.2%. Native slide and scene tick times moved in opposite directions across the two matched comparisons. The trial stopped at the fixed-step gate. [Matched results and commands](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
 
 2. **`10B-2` — Distant Off-Camera `AnimationPlayer` Pose Cadence Sampling** ([PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#imported-pose-sampling)):
    - **Scope.** Reduce `AnimationPlayer.advance()` and `seek()` sampling cadence for distant off-camera imported locomotion. Accumulate delta and resample promptly on camera return or one-shot clip transitions (`Attack`, `Hit`, `Wounded`, `Death`). The original Intel probe averaged 3.52 ms per tick for native sampling.
@@ -420,7 +419,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 - **Keep paths portable**: Never commit personal home paths (`%USERPROFILE%\...`, `$HOME/...`) or `.lnk` shortcuts into scripts, docs, or test defaults; use `$env:GODOT_EXE`, `$env:BLENDER_EXE`, `[IO.Path]::GetTempPath()`, and `--out-dir`.
 
 ### Standard autonomous slice loop
-1. **Resume the next slice.** Phase 10A is complete. Start with 10B-1 and follow the queue in order. [Resume with 10B-1](HANDOFF.md#resume-with-10b-1)
+1. **Resume the next slice.** Phase 10A is complete. Resume at 10B-2 and follow the queue in order. [Resume development](HANDOFF.md#resume-development)
 2. **Run baseline verifiers** in an isolated temp `APPDATA` directory before editing.
 3. **Implement minimal, localized changes** following [AGENTS.md](../AGENTS.md#godot-43--repo-engineering-conventions) (no `class_name` in preloaded helpers, explicit typing on `Variant` indexing, `remove_child` before `queue_free`).
 4. **Run the affected verification paths** under Forward+. Confirm pass markers, exit codes, and clean script, parse, and shader checks. Record native renderer diagnostics with the host, driver, and case.
