@@ -6,11 +6,11 @@ Read the resume section first, then use the engineering guide and roadmap for ru
 
 ## Resume development
 
-Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. The 10B-1 Guard Base candidate was rolled back and the 10B-2 pose cadence trial was retained. The 10B-3 directional shadow comparison is complete. A 10B-2 follow-up keeps active animation blends at full cadence so the first pose after camera return matches full-rate playback. [10B-1 decision](PERFORMANCE.md#10b-1-lateral-guard-base-approach) · [10B-2 decision](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE.md#camera-return-blend-correction) · [10B-3 decision](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades)
+Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. The 10B-1 Guard Base candidate was rolled back and the 10B-2 pose cadence trial was retained. The 10B-3 directional shadow comparison kept stock and 10B-4 gather allocation was retained. A 10B-2 follow-up keeps active animation blends at full cadence so the first pose after camera return matches full-rate playback. [10B-1 decision](PERFORMANCE.md#10b-1-lateral-guard-base-approach) · [10B-2 decision](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE.md#camera-return-blend-correction) · [10B-3 decision](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) · [10B-4 decision](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
 
 1. Review `git status --short --branch` and confirm that `git merge-base --is-ancestor b31218a HEAD` and `git merge-base --is-ancestor b0f5c66 HEAD` both exit `0`. Preserve any edits. GitHub `main` was recorded at `7cc148e` on 23 November 2026. Transfer the local commits before using a clone that lacks either checkpoint. [New-device setup](#new-device-setup-powershell--bash)
-2. Start **10B-4, settlement gatherer target allocation**. Reproduce the shared resource target pileup using 45 warm-up ticks and 540 fixed-step settlement samples. Scope the trial to generic gatherers. [Trial scope](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
-3. Compare the largest group sharing one target, active haulers, and Wood and Food delivered. Use the opening, expanded valley, and campaign save checks to verify the change. [Benchmark commands](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Gameplay checks](ROADMAP.md#verification-gate-commands-windows-powershell)
+2. Start **10C-1, dinosaur lineup integration**. Review the staged GLBs and choose the species and gameplay routes for the valley or Blood-Pit Arena. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) · [Staged lineup](../tools/assets/examples/DINOSAURS.md)
+3. Check model scale, combat behavior, save IDs, and the existing valley, Arena, and save suites. [Gameplay checks](ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ## Continuing on Another Device & Plan Map
 
@@ -197,7 +197,7 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 
 Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
 
-Gameplay slices 10A-1 through 10A-5 are complete. The next queued trial is settlement gatherer target allocation (`10B-4`). [Performance handover](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
+Phase 10A and the Phase 10B trials are complete. The next queued slice is dinosaur lineup integration (`10C-1`). [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 | Track | Slice | Summary | Primary Spec |
 | :--- | :--- | :--- | :--- |
@@ -209,8 +209,8 @@ Gameplay slices 10A-1 through 10A-5 are complete. The next queued trial is settl
 | **10B** | `10B-1` | **Rolled back.** The lateral approach reduced failed requests and passed the focused gameplay checks. Native movement and scene tick gains failed to repeat. | [Matched results](PERFORMANCE.md#10b-1-lateral-guard-base-approach) |
 | **10B** | `10B-2` | **Retained.** Distant off-camera `AnimationPlayer` pose cadence trial. Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. | [Matched results](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) |
 | **10B** | `10B-3` | **Kept stock.** Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. | [Matched results](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) |
-| **10B** | `10B-4` | **Next.** Break up 30-worker pileups on a single gather node with blocked-approach handling and transient reservations. | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation) |
-| **10C** | `10C-1` | **Dinosaur Lineup Campaign/Arena Integration:** Wire selected 18-model dinosaur GLBs (`Velociraptor`..`Brachiosaurus`) into Valley territories and/or Blood-Pit Arena tiers. | [DINOSAURS](../tools/assets/examples/DINOSAURS.md) |
+| **10B** | `10B-4` | **Retained.** The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food. | [Matched results](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation) |
+| **10C** | `10C-1` | **Next.** Wire selected 18-model dinosaur GLBs (`Velociraptor`..`Brachiosaurus`) into Valley territories and/or Blood-Pit Arena tiers. | [DINOSAURS](../tools/assets/examples/DINOSAURS.md) |
 | **10C** | `10C-2` | **Selected Wildcard Prototype Promotions:** Promote chosen wildcard GLBs (`Antler Beacon`, `Mossback Ibex`, `Obsidian Cache`, `Shell Courier Kit`, `Mammoth-Bone Sled`) beyond `10A-4`. | [WILDCARD](../tools/assets/examples/WILDCARD.md) |
 | **10C** | `10C-3` | **Blender-Exported `arena_pit_stages.glb`:** Replace procedural `ARENA_PIT` stages with a Blender 4.5 LTS 4-stage + collider GLB matching the building contract. | [ROADMAP](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
 | **10C** | `10C-4` | **Windows release export.** Package and smoke-test `ChristFallow.exe` as a release artifact after Phase 10 features stabilize. | [Roadmap](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |

@@ -10,6 +10,11 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH }
 
 const FISHING_SEARCH_INTERVAL := 1.0
+const GATHER_CLAIMS := &"gather_claims"
+const GATHER_CLAIM_COST := 7.0
+const GATHER_STALL_WINDOW := 1.15
+const GATHER_BLOCKED_RETRY := 4.0
+const GATHER_MIN_PROGRESS_SQUARED := 0.45 * 0.45
 
 
 static func _units_near(point: Vector3, radius: float) -> Array:
@@ -87,8 +92,7 @@ static func run_day_work_routine(u, delta: float) -> void:
 			GameState.award_xp(u.faction_id, 4.0, "Resource drop-off")
 			u._carry_amount = 0.0
 			u._carry_type = ""
-			if u.role == GameData.Role.STONEKNAPPER:
-				u._target_node = null
+			u._target_node = null
 		return
 
 	if u.role == GameData.Role.BUILDER_CRAFTER and _try_builder_crafter_work(u, delta):
@@ -348,7 +352,17 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 		desired_node_types = ["FLINT", "STONE"]
 		res_out = "stone"
 
-	if u._target_node == null or not is_instance_valid(u._target_node):
+	u._gather_time += delta
+	u._gather_search_remaining = maxf(0.0, u._gather_search_remaining - delta)
+	var target: Variant = u._target_node
+	if typeof(target) != TYPE_NIL and (not is_instance_valid(target) or target.is_queued_for_deletion()
+			or target.get_parent() != GameState.resources_container):
+		u._target_node = null
+		target = null
+	if target == null and u._gather_search_remaining <= 0.0:
+		for blocked_id in u._gather_blocked_until.keys():
+			if u._gather_blocked_until[blocked_id] <= u._gather_time:
+				u._gather_blocked_until.erase(blocked_id)
 		if u.role == GameData.Role.STONEKNAPPER:
 			var prefer_flint := false
 			if GameState.factions.has(u.faction_id):
@@ -361,13 +375,17 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 					prefer_flint = flint_amt < stone_amt
 			var primary_type: String = "FLINT" if prefer_flint else "STONE"
 			var fallback_type: String = "STONE" if prefer_flint else "FLINT"
-			u._target_node = find_nearest_resource_node([primary_type], camp, Layout.SCAN_RANGE_GATHER)
+			u._target_node = find_nearest_resource_node([primary_type], camp, Layout.SCAN_RANGE_GATHER, u)
 			if u._target_node == null:
-				u._target_node = find_nearest_resource_node([fallback_type], camp, Layout.SCAN_RANGE_GATHER)
+				u._target_node = find_nearest_resource_node([fallback_type], camp, Layout.SCAN_RANGE_GATHER, u)
 		else:
-			u._target_node = find_nearest_resource_node(desired_node_types, camp, Layout.SCAN_RANGE_GATHER)
+			u._target_node = find_nearest_resource_node(desired_node_types, camp, Layout.SCAN_RANGE_GATHER, u)
+		if is_instance_valid(u._target_node):
+			u._nav_revision = -1
+		else:
+			u._gather_search_remaining = 0.75 + (int(u.unit_id) % 7) * 0.04
 
-	if u._target_node == null:
+	if not is_instance_valid(u._target_node):
 		u._work_activity = WorkActivity.NO_GATHER_TARGET
 		u._patrol_around(camp, 7.5, delta)
 		return
@@ -375,9 +393,17 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 	u._work_activity = WorkActivity.GATHER
 	var n_pos: Vector3 = (u._target_node as Node3D).global_position
 	if u.global_position.distance_to(n_pos) > 2.6:
-		u._steer_toward(n_pos, u.move_speed)
+		if _gather_approach_stalled(u, delta):
+			u._gather_blocked_until[u._target_node.get_instance_id()] = u._gather_time + GATHER_BLOCKED_RETRY
+			u._target_node = null
+			u._work_activity = WorkActivity.NO_GATHER_TARGET
+			u.velocity.x = 0.0
+			u.velocity.z = 0.0
+		else:
+			u._steer_toward(n_pos, u.move_speed, true)
 		return
 
+	u._gather_progress_remaining = 0.0
 	u.velocity.x = 0.0
 	u.velocity.z = 0.0
 	u._face_point(n_pos)
@@ -399,6 +425,21 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 			base_yield *= 1.20
 		u._carry_type = res_out
 		u._carry_amount = base_yield
+		u._target_node = null
+		u._nav_revision = -1
+
+
+static func _gather_approach_stalled(u, delta: float) -> bool:
+	var position: Vector3 = u.global_position
+	if u._gather_progress_remaining <= 0.0:
+		u._gather_progress_remaining = GATHER_STALL_WINDOW
+		u._gather_progress_origin = position
+		return false
+	u._gather_progress_remaining -= delta
+	if u._gather_progress_remaining > 0.0:
+		return false
+	var travel: Vector3 = position - u._gather_progress_origin
+	return travel.x * travel.x + travel.z * travel.z < GATHER_MIN_PROGRESS_SQUARED
 
 
 static func _food_gather_yield(faction_id: int, faction: Dictionary, base_yield: float) -> float:
@@ -501,20 +542,27 @@ static func find_nearest_blueprint(u) -> Node:
 	return best
 
 
-static func find_nearest_resource_node(types: Array, around: Vector3, max_dist: float) -> Node:
+static func find_nearest_resource_node(types: Array, around: Vector3, max_dist: float, worker: Node3D = null) -> Node:
 	if GameState.resources_container == null:
 		return null
 	var best: Node = null
-	var best_d := max_dist
-	for n in GameState.resources_container.get_children():
-		if not is_instance_valid(n):
+	var best_cost := INF
+	var origin := worker.global_position if worker != null else around
+	for node in GameState.resources_container.get_children():
+		if node.is_queued_for_deletion() or not types.has(node.get_meta("node_type", "")):
 			continue
-		var nt: String = n.get_meta("node_type", "")
-		if types.has(nt):
-			var d: float = around.distance_to((n as Node3D).global_position)
-			if d < best_d:
-				best_d = d
-				best = n
+		var point: Vector3 = node.global_position
+		var camp_distance := around.distance_to(point)
+		if camp_distance >= max_dist:
+			continue
+		var cost := camp_distance
+		if worker != null:
+			if worker._gather_blocked_until.has(node.get_instance_id()):
+				continue
+			cost = origin.distance_to(point) + 0.35 * camp_distance + GATHER_CLAIM_COST * int(node.get_meta(GATHER_CLAIMS, 0))
+		if cost < best_cost:
+			best_cost = cost
+			best = node
 	return best
 
 

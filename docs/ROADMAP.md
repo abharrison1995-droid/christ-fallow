@@ -5,7 +5,7 @@
 ## Current progress snapshot (23 November 2026)
 
 ### Shipped & verified
-- **Current checkpoint.** Phases 0–9, Refactor Pass 2 and Phase 10A are complete on local `main` at gameplay checkpoint `b31218a`. 10B-1 was rolled back, 10B-2 was retained, 10B-3 is complete, and 10B-4 is next. [Resume development](HANDOFF.md#resume-development)
+- **Current checkpoint.** Phases 0–9, Refactor Pass 2 and Phase 10A are complete on local `main` at gameplay checkpoint `b31218a`. 10B-1 was rolled back, 10B-2 was retained, 10B-3 kept stock, 10B-4 was retained, and 10C-1 is next. [Resume development](HANDOFF.md#resume-development)
 - **Core Stone Age campaign loop**. Title and Awakening, six playable lineages, a 210 s Peace Buffer, the five-step Awakening Guide, Tribal Levels 1–12 and 12 perks (`K`), gathering, hunting, crafting, three gear tiers, religion, work schedules, training, Tribal Warhorn, diplomacy, conquest, and succession. The campaign writes `v4` JSON saves and accepts versions 1–4.
 - **Refactored runtime boundaries**: `CampaignSession` lifecycle ownership, `GameState` campaign rules, `DiplomacyConquestRules`, `CampaignSave`/`CampaignStorage`, `AwakeningGuide`, `PerkSystem`, `UnitStats`, `UnitAIRoutines`, `UnitCombatAI`, `BlessingEffects`, `WorldLayout`, `HUDPanels`, `FeatureDrawer` views, `UnitInspector`, `CampaignOverlays`, and `Preferences`.
 - **Phase 0 stabilization (`Slices 0A`–`0E`, Completed 20 Nov 2026)**: Fixed conquest/wounded/pause lifecycle leaks (`0A`), wildlife defense/economy/Warhorn/tech-tier/bounds/combat parity (`0B`), save/load state isolation, cooldown/buff/timer persistence, live `KRAG_UL` HP scaling, and synchronous leader succession (`0C`), HUD focus/layout/diplomacy/radar/control polish (`0D`), and `DUAL_SHEATH`/GLB blueprint hologram/PSX material/trial rig alignment (`0E`). 
@@ -332,7 +332,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. 10B-3 is complete. Continue with 10B-4, settlement gatherer target allocation. [Resume development](HANDOFF.md#resume-development)
+> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. 10B-3 kept stock and 10B-4 was retained. Continue with 10C-1, dinosaur lineup integration. [Resume development](HANDOFF.md#resume-development)
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -380,10 +380,9 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
    - Compared 75 m with four cascades and 100 m with two cascades independently against the stock sun using the matched rendered battle cameras. Reviewed time-of-day palettes, both zooms, spear silhouettes, and camera movement.
    - Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. [Matched results and commands](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades)
 
-4. **`10B-4` — Settlement Gatherer Target Allocation** ([PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)):
-   - **Scope**: Break up the 30-worker pileup on a single gather node observed in `--scenario=settlement --fixed-step --samples=540` by spreading gather target selection, handling blocked approaches explicitly, and avoiding redundant crowding around depleted or blocked nodes.
-   - **Owned files**: `scripts/entities/unit_ai_routines.gd`, `scripts/entities/human_unit.gd`.
-   - **Acceptance & Gate**: Compare largest shared gather target count, active haulers, and Wood/Food delivered over 540 fixed ticks in `settlement` while keeping `verify_opening_tutorial.gd`, `verify_expanded_valley.gd`, and `verify_campaign_save.gd` green.
+4. **`10B-4` — Settlement Gatherer Target Allocation (retained).**
+   - Generic resource selection scores worker distance and active claims. Blocked approaches release their assignments and briefly avoid the affected resource. Cargo remains on the existing save and delivery path.
+   - The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food. Opening, expanded valley, campaign save, and specialist work verification are recorded with the matched runs. [Results and verification](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
 
 ### Slice 10C — Staged 3D Assets & Release Packaging
 
@@ -417,7 +416,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 - **Keep paths portable**: Never commit personal home paths (`%USERPROFILE%\...`, `$HOME/...`) or `.lnk` shortcuts into scripts, docs, or test defaults; use `$env:GODOT_EXE`, `$env:BLENDER_EXE`, `[IO.Path]::GetTempPath()`, and `--out-dir`.
 
 ### Standard autonomous slice loop
-1. **Resume the next slice.** Phase 10A is complete. Resume at 10B-4 and follow the queue in order. [Resume development](HANDOFF.md#resume-development)
+1. **Resume the next slice.** Phases 10A and 10B are complete. Resume at 10C-1 and follow the queue in order. [Resume development](HANDOFF.md#resume-development)
 2. **Run baseline verifiers** in an isolated temp `APPDATA` directory before editing.
 3. **Implement minimal, localized changes** following [AGENTS.md](../AGENTS.md#godot-43--repo-engineering-conventions) (no `class_name` in preloaded helpers, explicit typing on `Variant` indexing, `remove_child` before `queue_free`).
 4. **Run the affected verification paths** under Forward+. Confirm pass markers, exit codes, and clean script, parse, and shader checks. Record native renderer diagnostics with the host, driver, and case.

@@ -5,7 +5,7 @@
 
 ## Working in this project
 
-- **Resume development.** Phase 10A is complete at gameplay checkpoint `b31218a`. The 10B-1 Guard Base candidate was rolled back, the 10B-2 pose cadence trial was retained, the 10B-3 directional shadow comparison is complete, and 10B-4 is next. Confirm the checkout includes `b31218a` and documentation checkpoint `b0f5c66`. For a fresh checkout, run `& $godot --headless --editor --path . --import` before launching Forward+ tests. [Current handoff](docs/HANDOFF.md#resume-development) · [Cross-device setup](docs/HANDOFF.md#continuing-on-another-device--plan-map)
+- **Resume development.** Phase 10A is complete at gameplay checkpoint `b31218a`. The 10B-1 Guard Base candidate was rolled back, the 10B-2 pose cadence trial was retained, 10B-3 kept stock shadows, and 10B-4 gatherer allocation was retained. Continue with 10C-1. Confirm the checkout includes `b31218a` and documentation checkpoint `b0f5c66`. For a fresh checkout, run `& $godot --headless --editor --path . --import` before launching Forward+ tests. [Current handoff](docs/HANDOFF.md#resume-development) · [Cross-device setup](docs/HANDOFF.md#continuing-on-another-device--plan-map)
 - Run the source project from `project.godot` with the Godot 4.3 console executable (`$env:GODOT_EXE`). [Windows release plan](docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 - Local Git is initialized on `main` with `.gitignore` excluding `.godot/`, `captures/`, `qa_out/`, `tmp/`, `*.lnk`, and temp/cache files while tracked `.import` files and `assets/` travel cleanly in Git; checkpoint cleanly before multi-file refactors.
 - Follow the affected feature from its player-facing entry point through the state change and the HUD update. Several features have both a button and a hotkey. Check both when editing their shared behavior.
@@ -20,6 +20,8 @@
 - [Gameplay design](docs/FUTURE.md) records implemented features through Phase 10A, including player flows and test coverage.
 - [Asset overhaul and combat design](tools/assets/OVERHAUL.md) tracks production batches, staged integrations, and balance proposals. The [asset pipeline plan](tools/assets/PLAN.md) records the completed tooling and leader pilot. Use the [asset pipeline guide](tools/assets/README.md) for commands and the [catalog](tools/assets/CATALOG.md) for current coverage.
 - When changing a player entry point or moving a responsibility, update the relevant route below in the same change. Keep proposed work and verified results clearly labelled in plans. Link to source files or stable headings for live rules that are likely to move.
+
+- [Gatherer allocation](docs/PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation) records the generic resource claims and blocked-approach retry. [Worker routines](scripts/entities/unit_ai_routines.gd) · [Unit lifecycle](scripts/entities/human_unit.gd)
 
 ## Runtime flow
 

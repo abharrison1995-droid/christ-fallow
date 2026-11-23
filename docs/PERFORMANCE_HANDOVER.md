@@ -2,7 +2,7 @@
 
 23 November 2026
 
-Start with **10B-4**, settlement gatherer target allocation. Run each remaining trial independently in roadmap order. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
+Phase 10B is complete. The next queued slice is **10C-1**, dinosaur lineup integration. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
 
 ## Starting point
 
@@ -23,7 +23,7 @@ The 21–22 November Intel render and movement experiments used scratch snapshot
 ### Directional shadows and worker allocation
 
 - **10B-3, directional shadows (kept stock).** Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. [Matched results and captures](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades)
-- **10B-4, gatherers.** Reproduce the historical 30-worker pileup on a single resource with `--scenario=settlement --fixed-step --warmup=45 --samples=540` and `--fixed-fps 60`. Compare the largest shared resource target, active haulers, and delivered stock. Phase 10A already added field claims, job feedback, and Fish Weir work. Scope this trial to generic resource gatherers. [Worker follow-up](PERFORMANCE.md#ai-follow-up) · [Worker routines](../scripts/entities/unit_ai_routines.gd)
+- **10B-4, gatherers (retained).** The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food. [Matched results and commands](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
 
 ## Benchmark commands
 

@@ -497,6 +497,9 @@ func _check_slice_0b() -> void:
 	_check(knapper._target_node == null, "Stoneknapper clears _target_node on drop-off")
 	knapper._day_work_routine(0.1)
 	_check(knapper._target_node == stone_node, "Stoneknapper switches to STONE when stone stockpile is lower than flint")
+	stone_node.free()
+	knapper._day_work_routine(0.1)
+	_check(knapper._target_node == flint_node, "Stoneknapper reassigns after its resource is freed between work updates")
 
 	# 3. Warhorn does NOT arm children, and keeps civilian militia consistently SPEARMAN
 	var child: Node = colony.spawn_colonist(base + Vector3(4.0, 0.0, 0.0), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.FORAGER, false, true)

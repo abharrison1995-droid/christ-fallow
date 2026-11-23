@@ -18,6 +18,7 @@ var faction_id: int = 0:
 			return
 		_clear_crop_job()
 		_clear_fishing_job()
+		_clear_gather_job()
 		var old_fid: int = faction_id
 		faction_id = value
 		if _index_registered:
@@ -30,6 +31,7 @@ var role: int = GameData.Role.FORAGER:
 		if value != role:
 			_clear_crop_job()
 			_clear_fishing_job()
+			_clear_gather_job()
 			_work_activity = UnitAIRoutines.WorkActivity.IDLE
 		role = value
 var warrior_class: int = GameData.WarriorClass.SPEARMAN
@@ -157,7 +159,28 @@ var _buff_timer: float = 0.0
 var _buff_speed_mult: float = 1.0
 var _buff_armor_bonus: float = 0.0
 
-var _target_node: Node = null
+var _target_node: Node = null:
+	set(value):
+		if is_instance_valid(_target_node):
+			if _target_node == value:
+				return
+			if _target_node.has_meta(UnitAIRoutines.GATHER_CLAIMS):
+				var claims: int = _target_node.get_meta(UnitAIRoutines.GATHER_CLAIMS)
+				if claims <= 1:
+					_target_node.remove_meta(UnitAIRoutines.GATHER_CLAIMS)
+				else:
+					_target_node.set_meta(UnitAIRoutines.GATHER_CLAIMS, claims - 1)
+		if typeof(_target_node) != TYPE_NIL or is_instance_valid(value):
+			_work_timer = 0.0
+			_gather_progress_remaining = 0.0
+		_target_node = value
+		if is_instance_valid(value) and value.has_meta("node_type"):
+			value.set_meta(UnitAIRoutines.GATHER_CLAIMS, int(value.get_meta(UnitAIRoutines.GATHER_CLAIMS, 0)) + 1)
+var _gather_blocked_until: Dictionary = {}
+var _gather_time := 0.0
+var _gather_search_remaining := 0.0
+var _gather_progress_remaining := 0.0
+var _gather_progress_origin := Vector3.ZERO
 var _work_activity: int = UnitAIRoutines.WorkActivity.IDLE
 var _crop_field: Node
 var _crop_blocked_field: Node
@@ -288,6 +311,7 @@ func _unregister_from_index() -> void:
 func _exit_tree() -> void:
 	_clear_crop_job()
 	_clear_fishing_job()
+	_clear_gather_job()
 	_unregister_from_index()
 
 
@@ -305,6 +329,13 @@ func _clear_fishing_job() -> void:
 		_fishing_weir.release_fishing_reservation(self)
 	_fishing_weir = null
 	_fishing_retry_remaining = 0.0
+
+
+func _clear_gather_job() -> void:
+	_target_node = null
+	_gather_blocked_until.clear()
+	_gather_search_remaining = 0.0
+	_gather_time = 0.0
 
 
 func _pick_random_name() -> String:
@@ -1025,6 +1056,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0
 		return
 	is_dead = true
 	hp = 0.0
+	_clear_gather_job()
 	_unregister_from_index()
 
 	if not is_arena_opponent and GameState.has_tenet(killer_faction, "BLOOD_SACRIFICE"):
@@ -1491,6 +1523,8 @@ func _physics_process(delta: float) -> void:
 		recovery_goal = _process_arena_convalescence(delta)
 
 	if is_player_controlled:
+		if typeof(_target_node) != TYPE_NIL:
+			_clear_gather_job()
 		# PlayerController drives velocity and attacks directly
 		_update_procedural_animation(delta)
 		return
@@ -1510,6 +1544,9 @@ func _physics_process(delta: float) -> void:
 		_process_feral_caveman(delta)
 	else:
 		_process_tribal_ai(delta)
+
+	if _work_activity != UnitAIRoutines.WorkActivity.GATHER and typeof(_target_node) != TYPE_NIL:
+		_target_node = null
 
 	if not is_on_floor():
 		velocity.y -= 24.0 * delta
@@ -1919,6 +1956,7 @@ func _find_nearest_enemy_building(radius: float) -> Node:
 func restore_snapshot(snapshot: Dictionary) -> void:
 	_clear_crop_job()
 	_clear_fishing_job()
+	_clear_gather_job()
 	_work_activity = UnitAIRoutines.WorkActivity.IDLE
 	setup(snapshot)
 	_dusk_eaten_today = int(snapshot.get("dusk_eaten_today", -1))

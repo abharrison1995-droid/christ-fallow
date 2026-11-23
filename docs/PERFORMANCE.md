@@ -249,6 +249,63 @@ foreach ($trial in $schedule) {
 
 The `logs/` directory has benchmark and visual logs. The `visual-*.path` files point to the individual Forward+ image captures. The scratch comparison sheets show the time-of-day views, isolated silhouette differences, and the camera sweep.
 
+## 10B-4 settlement gatherer target allocation
+
+**Retained, 23 November 2026.** The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food.
+
+Generic gatherers score resources within the existing camp search radius by approach distance, distance to camp, and how many workers are already assigned. Each assignment adds a 7 m cost to subsequent workers. A worker takes the lowest-cost eligible resource, so it can still use a sole reachable node. Stoneknappers retain their stock-based preference and fallback. Crop jobs, fishing, building, and hunting still take their existing priority. [Worker routines](../scripts/entities/unit_ai_routines.gd) · [Unit assignment](../scripts/entities/human_unit.gd)
+
+Assignments release on pickup, target removal, other work, Dusk, role or faction changes, death, and teardown. A worker that moves less than 0.45 m horizontally over a 1.15-second approach window releases the target and avoids it for four seconds spent in generic gather work. Approaches use existing valley navigation. Resource nodes are reusable, and assignments and backoff are transient. In-transit cargo still uses the existing save data and delivery path.
+
+### Matched fixed-step settlement
+
+Control was `6eb56c8`. Windows, Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan, AMD Radeon Graphics, 1280×720 with VSync off. Both arms used identical scratch probes, seed `17394`, the 105-worker settlement fixture, 45 warm-up ticks, and 540 samples at 60 Hz. The benchmark disabled the render loop. Both variants went from `[148, 55, 25, 145]` to `[148, 63, 25, 145]` for units, buildings, wildlife and resources. The measured order was control → candidate → candidate → control. All four completed cleanly. The scene tick median fell 4.4% and 5.4% in the two comparisons.
+
+| Counter | Both controls | Both candidates |
+| --- | ---: | ---: |
+| Active workers sharing one target, median / peak | 28 / 30 | 6 / 7 |
+| Active haulers, median / peak / final | 8 / 9 / 9 | 9 / 19 / 14 |
+| Food delivered by workers | 0 | 12.5 |
+| Wood delivered by workers | 10 | 35 |
+| Flint delivered by workers | 0 | 15 |
+| Stone delivered by workers | 0 | 0 |
+
+The delivery probe records actual stock drop-offs during the samples. Total stock change also reflects other campaign rules, so the candidate's 42.5 net Food increase is separate from the 12.5 Food hauled.
+
+| Run | Scene tick median / p95 / p99 ms |
+| --- | ---: |
+| Control 1 | 27.854 / 29.640 / 30.904 |
+| Candidate 1 | 26.627 / 28.583 / 29.548 |
+| Candidate 2 | 26.480 / 28.735 / 30.828 |
+| Control 2 | 27.990 / 30.086 / 32.119 |
+
+### Verification and replay
+
+The focused Forward+ probe split eight Foragers between two bushes, removed targets, exercised role, death, tree exit and Dusk release, switched from a physically blocked bush to a reachable one, and saved with an assignment and Food in transit. Reload cleared the assignment and the restored worker delivered its cargo once. An early probe exposed dereferencing a freed target before validation. The corrected trial handles that state and the tracked campaign-save verifier now covers it. [Campaign save verifier](../scripts/tools/verify_campaign_save.gd)
+
+Opening tutorial, expanded valley, crop jobs, and the River Fish Weir passed cleanly on the uninstrumented checkout. The save suite passed all 210 assertions under Vulkan, Direct3D 12, and headless, with zero script, parse, or shader errors. The full save suite still produced native Vulkan buffer diagnostics. Direct3D 12 emitted the known pipeline-cache warning and allocator teardown diagnostic. The headless control passed 209 assertions with the same dummy-renderer mesh error as the candidate. The separate focused save/reload probe passed with zero diagnostics. [Existing renderer notes](HANDOFF.md#2-verified-baseline)
+
+The scratch directory `$env:TEMP\cf-10b4-aaa614` holds the instrumented sources, focused verifier, run pointers, and archived logs. `gather-claims.patch` SHA-256 is `11974af320c77a98b469d0777172ba360ba38cc1d9bb41b3e78fe375c60be7e6`. [Benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Verification launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$scratch = Join-Path $env:TEMP 'cf-10b4-aaa614'
+. (Join-Path $scratch 'bench.ps1')
+$settlementTicks = @('--scenario=settlement', '--warmup=45', '--samples=540')
+foreach ($arm in @(@('control','control-1'), @('candidate','candidate-1'), @('candidate','candidate-2'), @('control','control-2'))) {
+    Invoke-FallowBenchmark -Source (Join-Path $scratch $arm[0]) -Name $arm[1] -ScenarioArgs $settlementTicks -Fixed
+}
+
+. (Join-Path $scratch 'checks.ps1')
+Invoke-FallowCheck verify_gather_claims.gd -Source (Join-Path $scratch 'candidate') -Resolution 1280x720 -QuitAfter 1000 -DisableVsync
+Invoke-FallowCheck verify_opening_tutorial.gd -Resolution 1280x720 -QuitAfter 1200
+Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 1100
+Invoke-FallowCheck verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1100
+Invoke-FallowCheck verify_campaign_save.gd -Driver d3d12 -Resolution 1280x720 -QuitAfter 1100
+& (Join-Path $scratch 'save_headless.ps1')
+Invoke-FallowCheck verify_farming_taming.gd -Resolution 1280x720 -QuitAfter 1100 -Capture -GameArgs @('--crop-jobs')
+Invoke-FallowCheck verify_river_fish_weir.gd -Resolution 1280x720 -QuitAfter 2350 -Capture
+```
+
 ## Test conditions
 
 These conditions apply to the historical Intel measurements through the crowded movement screen. The current AMD control and the command-zoom comparison list their own conditions.
@@ -629,9 +686,9 @@ The reverse-order repeat measured wall-frame medians 0.3% higher on camera and 1
 
 The original machine's scratch directories under `$env:TEMP` contain the commands and metrics in `verification.txt`, plus per-launch logs. Use `cf-combat-baseline-6890d33c` and `cf-combat-verified-c997878a` for the split comparison, `cf-combat-verified-a61cdb02` for the combined repeat, and `cf-combat-verified-a14e5940` for the arena regression. The cue assertions and two PNGs, `captures/combat-near.png` and `captures/combat-command.png`, are in `cf-combat-focused-6c921704`.
 
-## Next performance priority
+## Next queued slice
 
-Continue with 10B-4. Reproduce worker pileups in the fixed-step settlement fixture and compare target assignment, hauling, and delivered Wood and Food. [Trial scope](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
+Phase 10B is complete. Continue with 10C-1 and review the staged dinosaur models for campaign or Blood-Pit Arena integration. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) · [Dinosaur catalog](../tools/assets/examples/DINOSAURS.md)
 
 ## Regression verification
 
