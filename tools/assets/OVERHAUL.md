@@ -2,7 +2,7 @@
 
 The goal is recognizable silhouettes at normal gameplay zoom, reusable rigs and kits, and consistent rules for how units and structures take damage. [The catalog](CATALOG.md) maps the current assets and sources. The [development notes](../../docs/FUTURE.md) cover the expanded valley, World Map, and farm structures.
 
-**Reviewed 20 November 2026.** The [codebase refactor](../../docs/REFACTOR.md) covers behavior-preserving extraction and regression checks. See the [master roadmap](../../docs/ROADMAP.md) for cross-track sequencing and [Slice 0E](../../docs/ROADMAP.md#slice-0e--3d-asset-pipeline--trial-rig-parity) asset pipeline fixes.
+**Updated 23 November 2026.** The River Fish Weir is the fifteenth imported building. The dinosaur lineup, five remaining wildcard concepts, and imported Arena stages are queued for Phase 10C. [Asset integration queue](../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 ## Asset rollout
 
@@ -16,7 +16,7 @@ The goal is recognizable silhouettes at normal gameplay zoom, reusable rigs and 
 
 ## Production batches
 
-Apply the six-body lineup to all seven lineages, including the three already in production. Each lineup has two women, two men, one boy, and one girl. Give each adult pair distinct silhouettes, with visible differences in hair, face shape, or clothing at normal gameplay zoom. Keep the children age-appropriate with their own proportions and work gear fit. Preserve each lineage’s established body cues across all six variants. [Lineage art reference](CATALOG.md#lineage-bodies)
+All seven lineages now have two women, two men, one boy, and one girl. Adult pairs differ in silhouette, hair, face shape, or clothing at gameplay zoom. Children use their own proportions and fitted gear. Preserve each lineage's established body cues when revising a model. [Lineage art reference](CATALOG.md#lineage-bodies)
 
 Batch 4 completed all **42 lineage body GLBs**, up from nine before the rollout. Gear kit counts below refer to shared kits, which can contain multiple GLBs. Gate and Scout are separate prototype promotions. [Current body and gear inventory](CATALOG.md#skinned-lineage-bodies-and-gear)
 
@@ -37,7 +37,7 @@ Batch 4 completed all **42 lineage body GLBs**, up from nine before the rollout.
 | 13 | Deer and Dire Wolf · Verified | Promoted the two skinned rigs. Verified wildlife spawning and persistence in both layouts, deer flight and taming, and wolf pursuit, bite, projectile contact, and yields. [Batch review](README.md#wildlife-lineup) |
 | 14 | Megafauna · Verified | Promoted Woolly Mammoth and Giant Cave Bear. Verified territorial behavior, projectile contact, animated area attacks, rewards, and persistence in both layouts. [Batch review](README.md#wildlife-lineup) |
 | 15 | Wildcard model round · Fish Weir promoted | Exported six original GLBs and verified two PSX comparison sheets. Slice 10A-4 promoted the River Fish Weir. [Models and proposed uses](examples/WILDCARD.md) |
-| 16 | Dinosaur lineup · Standalone review | Eighteen skinned GLBs across six types with looping idle and walk and a signature action per type. Campaign spawning, behavior, and balance would be a separate gameplay slice. [Lineup and verifier](examples/DINOSAURS.md) |
+| 16 | Dinosaur lineup · Standalone review | Eighteen skinned GLBs across six types with looping idle and walk and a signature action per type. Slice 10C-1 covers selected campaign or Arena encounters. [Lineup and verifier](examples/DINOSAURS.md) |
 
 For Batches 1–4, use the shared 17-bone skeleton, compatible rest transforms, nine clips, and `FactionTrim`. Select the child body from age and gender and use a stable choice based on the saved unit ID for adults. Check that reload and role changes keep the same body, that growing up picks the expected adult body, and that older saves still load. Exercise the normal roster and `--procedural-roster`. Capture each lineup at a shared camera distance with the PSX filter enabled. [Generator](generate_crag_born.py) · [Runtime selection](../../scripts/entities/human_unit.gd) · [Lineage verifier](../../scripts/tools/verify_skinned_lineages.gd)
 
@@ -45,7 +45,7 @@ For every batch, stage the exports with Blender 4.5 LTS, import them into Godot 
 
 ### Building batches
 
-Batches 10–12 add **nine building GLBs with 36 damage stages** across them. That completes imported coverage for all 13 existing building types. Standing-Stone Gate is a separate addition from Batch 8. Export one `<building_id>_stages.glb` per type with four root stages, `FactionTrim` where appropriate, and the authored footprint reference. Preserve the existing placement and navigation dimensions. [Building contract](README.md#building-contract) · [Building data](../../scripts/core/game_data.gd) · [Asset loader](../../scripts/core/world_mesh_builder.gd)
+Batches 10–12 added nine models and 36 damage stages, bringing production coverage to fourteen buildings including the Batch 8 gate. The River Fish Weir later brought the total to fifteen. Export one `<building_id>_stages.glb` per type with four root stages, `FactionTrim` where appropriate, and the authored footprint reference. Preserve existing placement and navigation dimensions. [Building contract](README.md#building-contract) · [Building data](../../scripts/core/game_data.gd) · [Asset loader](../../scripts/core/world_mesh_builder.gd)
 
 | Batch | Asset and visual direction | Gameplay check |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Capture all four at the same gameplay camera distance. Check species spawning an
 
 ### Wildcard model round
 
-The round delivered Antler Beacon, River Fish Weir, Mossback Ibex, Obsidian Cache, Shell Courier Kit, and Mammoth-Bone Sled. The numbered PSX sheets show the prototypes at gameplay scale and close range. The River Fish Weir now has a staged production model and a working shoreline harvest loop. [Wildcard review](examples/WILDCARD.md) · [Weir export](README.md#river-fish-weir)
+The round delivered Antler Beacon, River Fish Weir, Mossback Ibex, Obsidian Cache, Shell Courier Kit, and Mammoth-Bone Sled. The numbered PSX sheets show the prototypes at gameplay scale and close range. Phase 10A-4 shipped the four-stage Fish Weir and shoreline harvest loop. Phase 10C-2 covers selection from the remaining five designs. [Wildcard review](examples/WILDCARD.md) · [Weir export](README.md#river-fish-weir)
 
 Author assets against scale and attachment contracts, and stage changes through Blender generation, clean Godot import, Forward+ captures, and a live test scene. Keep appearance choices out of balance calculations. When a visual needs different gameplay bounds, tune the collider and hit volume deliberately.
 
@@ -116,7 +116,7 @@ Start by checking whether each role reads at tactical zoom. Goliath and Crag-Bor
 
 Units roll base HP of 88–114, base melee of 9.5–14.5, and base ranged of 8.5–13.5. Max HP applies lineage and role multipliers and adds 10 HP per melee rank before the child modifier. Base movement is 5.8 m/s before lineage, class, and leader bonuses. Melee and ranged damage use the appropriate lineage and rank multipliers. Weapon tier scales base damage by `1 + 0.28 × (tier − 1)`. Equipment, class, blessings, and doctrines apply at their respective call sites.
 
-| Warrior class | Raw damage before situational bonuses | Base reach | Base cooldown |
+| Default warrior loadout | Raw damage before situational bonuses | Base reach | Base cooldown |
 | --- | --- | ---: | ---: |
 | Spearman | 1.12 × melee | 2.75 m | 1.02 s |
 | Knife-Raider | 0.92 × melee | 1.9 m | 0.65 s |
@@ -124,14 +124,14 @@ Units roll base HP of 88–114, base melee of 9.5–14.5, and base ranged of 8.5
 | Club Brute | 1.38 × melee. Building attacks multiply this by a further 1.35. | 2.45 m | 1.32 s |
 | Javelineer | 0.72 × ranged + 0.42 × melee | 11.5 m | 1.30 s |
 
-The Stalker gets additional reach with bows and javelins. Humans receive `max(2, raw_damage − 0.45 × total_armor)`. A 12-point hit against 10 armor deals 7.5 HP. Worn armor adds 8 points at Tier I and 4 more per additional tier. Warrior Spearmen gain another 3 points. Slateback Boar uses the same mitigation with eight armor. Other wildlife and buildings subtract the incoming amount directly. Completed buildings switch stages at 66%, 33%, and 0% HP. An unfinished blueprint retains its construction hologram.
+The Stalker gets additional reach with bows and javelins. Custom weapons can override reach, cooldown, projectile type, and stat multipliers. Humans receive `max(2, raw_damage − 0.45 × total_armor)`. A 12-point hit against 10 armor deals 7.5 HP. Worn armor uses the equipped item's bonus. Bone Guard and legacy armor start at 8 points and gain 4 per additional tier. Warrior Spearmen gain another 3 points. Slateback Boar uses the same mitigation with eight armor. Other wildlife and buildings subtract incoming damage directly. Completed buildings switch stages at 66%, 33%, and 0% HP. An unfinished blueprint retains its construction hologram.
 
-[`HumanUnit.recalculate_stats()`, `take_damage()`, and `_engage_building()`](../../scripts/entities/human_unit.gd) · [Wildlife damage](../../scripts/entities/wildlife_entity.gd) · [Building damage](../../scripts/entities/building_entity.gd)
+[Stat derivation and mitigation](../../scripts/entities/unit_stats.gd) · [Weapon and armor tables](../../scripts/core/game_data.gd) · [Combat and building attacks](../../scripts/entities/unit_combat_ai.gd) · [Wildlife damage](../../scripts/entities/wildlife_entity.gd) · [Building damage](../../scripts/entities/building_entity.gd)
 
 ### Proposed damage review
 
 1. **Verified.** Golden cases lock down leader cleave, ranged damage and projectile attribution, unarmed self-defense, Brutes against buildings, and blessing damage. The ordinary boar retains full incoming damage. [Campaign save and combat verifier](../../scripts/tools/verify_campaign_save.gd)
-2. Give attack definitions explicit data for damage basis, reach, cooldown, delivery, and contact or release timing where the existing rules support it. Coordinate calculation extraction with the [codebase refactor](../../docs/REFACTOR.md). Keep each entity responsible for its own HP, death or destruction, rewards, and diplomacy. Preserve the projectile's stored faction ID when its shooter disappears in flight.
+2. **Delivered foundations.** Refactor passes moved stat derivation and attack execution into `UnitStats` and `UnitCombatAI`. Phase 7 added weapon reach, cooldown, projectile, and damage settings. Attack contact and animation timing remain candidates for a later review. [Refactor](../../docs/REFACTOR.md) · [Gear and combat audit](../../docs/ROADMAP.md#first-person-and-phases-79-audit)
 3. Check animation contact and projectile impact against actual hit volumes. Leader javelin now scales off `ranged_attack_damage * 1.25` (with `VALK_TOR` `+25%` or daytime `SOL_KAR` `+20%`), and projectile collision uses swept segment checks against target hit radii. Test small and large bodies, long walls, and attacks through the gate opening before changing hit volumes.
 4. **Slateback armor verified.** Its plates reduce a 12-point hit to 8.4 HP. Reedjaw’s 0.16 s wind-up gives the target time to leave reach, and arrows above its low body can miss. Equal-gear duels, focus fire, and structure break times remain future balance work. [Valley asset verifier](../../scripts/tools/verify_valley_assets.gd)
 
@@ -141,11 +141,11 @@ The Stalker gets additional reach with bows and javelins. Humans receive `max(2,
 
 These assets are live in campaigns and retain their reviewed behavior.
 
-| Asset | First test values | What should read in play |
+| Asset | Base campaign values | What should read in play |
 | --- | --- | --- |
-| Flintmask Scout | 100 HP, 7.4 m/s, 13 raw melee, 0.85 s between attacks | The mask and hooked club mark a light skirmisher. Standard armor and a quick wind-up are enough for the first trial. |
+| Flintmask Scout | 100 HP, four armor, 7.4 m/s, 13 raw melee, 0.85 s between attacks | The mask and hooked club mark a light skirmisher. |
 | Slateback Boar | 130 HP, eight armor, 5.8 m/s, 16 raw damage, 1.6 s between attacks | The plates signal a tougher boar. |
 | Reedjaw | 135 HP, 6.6 m/s, 18 raw damage, 1.45 s between attacks | A low silhouette and clear crouch signal its short lunge. |
 | Reed Granary | Storage Mound behavior, 320 HP, 12 wood and 10 stone | Damage reads through a missing lid, spilled grain, and a collapsed deck. |
-| Ridge Signal Tower | Watchtower behavior, 380 HP, current build cost | The brazier and raised deck read at range. The arrow origin should line up with the platform. |
+| Ridge Signal Tower | Watchtower behavior, 380 HP, 20 wood, 10 stone, and 6 flint | The brazier and raised deck read at range. The arrow origin follows the active platform. |
 | Standing-Stone Gate | 430 HP, 18 stone and 4 wood | Two piers block movement. The gap stays open for the leader and AI through all standing stages. |

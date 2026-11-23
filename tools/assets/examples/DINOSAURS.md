@@ -1,6 +1,6 @@
 # Christ Fallow dinosaur lineup
 
-Eighteen rigged GLBs across six dinosaur types. Each row has a compact, standard, and large design in that order. Size, body breadth, and the length of features such as crests, feathers or horns vary alongside the color palette. Heights on the preview are the in-game dimensions of these stylized models. The models are available for review as standalone assets.
+Eighteen rigged GLBs across six dinosaur types. Each row has a compact, standard, and large design in that order. Size, body breadth, and the length of features such as crests, feathers or horns vary alongside the color palette. Heights on the preview are the Godot import dimensions. These are standalone review assets. Phase 10C-1 covers selected campaign or Arena encounters. [Integration queue](../../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 [Shared-scale comparison](previews/dinosaurs-scale.png) · [Raptors, crests and plates](previews/dinosaurs-variants-1.png) · [Horns, jaws and long necks](previews/dinosaurs-variants-2.png)
 
@@ -17,12 +17,12 @@ Every GLB has its own skinned mesh, looping `Idle` and `Walk` clips, and the lis
 
 ## Regenerate and verify
 
-From the repository root, use a scratch copy of the source project at `$staged`, an absolute capture directory at `$review`, and the Godot 4.3 console executable at `$godot`. Set `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` to a fresh scratch directory for the Godot runs.
+Create the staged source copy and load the verifier launcher before generating the lineup. [Staging setup](../README.md#stage-a-source-copy)
 
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_dinosaur_lineup.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
 & $godot --headless --editor --path $staged --import
-& $godot --path $staged --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_dinosaur_lineup.gd -- "--out-dir=$review"
+Invoke-FallowCheck verify_dinosaur_lineup.gd -Source $staged -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture
 ```
 
 `DINOSAUR LINEUP VERIFICATION PASSED` confirms the size order, skin binding, loop flags, and skeleton movement for all eighteen imports. The verifier writes three Forward+ comparison sheets. [Blender generator](../generate_dinosaur_lineup.py) · [Godot verifier](../../../scripts/tools/verify_dinosaur_lineup.gd)

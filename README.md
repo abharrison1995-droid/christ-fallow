@@ -13,7 +13,7 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
    & $godot --headless --editor --path . --import
    ```
 3. Run directly from `project.godot` (`& $godot --path .` or **Import** `project.godot` in the Godot Project Manager and press **Run Project (`F5`)**).
-4. **Repository hygiene:** `.gitignore` excludes `.godot/`, `captures/`, `qa_out/`, `tmp/`, `*.lnk`, the legacy Windows launcher, and temporary files. The checkout includes game assets and their `.import` metadata.
+4. The source checkout includes the game assets and their `.import` metadata. Git ignores editor caches, captures, temporary files, and Windows export output. [Windows release plan](docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 5. On the title screen, choose **Start**, then **New Game** to set up your tribe or **Continue** to resume your campaign save.
 
 ## Controls
@@ -45,8 +45,8 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 
 ## Core Systems Implemented
 - **6 Playable Races + Feral Cave-Kin**: Tall Folk (*Goliath*), Small Folk (*Swift-Kin*), Lean Folk (*Stalker*), Hardy Folk (*Crag-Born*), Ash-Born (*Ember-Kin*), Fen-Tidal (*Mire-Folk*), and *Feral Cave-Kin* with distinct anatomical models, racial features, combat/gathering stats, and articulated damage, attack & death animations.
-- **760×760 m Valley**. New campaigns start in a larger valley with five river fords, four distant rival camps, and resources near every starting camp. Older saves open in the classic 380 m valley. The full-screen World Map shows camps, caves, fords, and the active Awakening objective. Waypoints also appear on Valley Radar.
-- **Optional Map Fog of War**. Enable it in Awakening or under **Pause → Settings → Display**. Your leader, tribespeople, and completed Watchtowers reveal camp, cave, and ford locations on both maps. Discoveries persist across saves, and you can place a waypoint before scouting its destination.
+- **760×760 m Valley**. New campaigns start in a larger valley with five river fords, four distant rival camps, and resources near every starting camp. `v4` saves reopen in their recorded valley. Versions 1–3 use the classic 380 m valley. The full-screen World Map shows camps, caves, fords, and the active Awakening objective. Waypoints also appear on Valley Radar.
+- **Optional Map Fog of War**. Choose it in Awakening or toggle it during play under **Pause → Settings → Display**. Title Settings sets the default for new campaigns. Your leader, tribespeople, and completed Watchtowers reveal camp, cave, and ford locations on both maps. Discoveries persist across saves, and you can place a waypoint before scouting its destination.
 - **Tribal Diplomacy**. Visit a named leader to offer gifts, negotiate peace, or propose an alliance. Peace protects both tribes through two day changes. Tributaries send food and flint from their own stockpiles each day.
 - **Farming & Herds**. Build a Crop Field or Animal Pen from the Settlement tab in `B`. Assign a Farmer in `C` → Workforce or Roster to plant, tend, harvest, and haul Food. Workforce shows what workers are doing or waiting for. Fields & Herds shows crop growth, the assigned Farmer, blocked approaches, pen capacity, and trained mounts. Tamed animals return to their pen, where fed pairs can breed. Harvest surplus livestock from Fields & Herds.
 - **River Fishing**. Choose River Fish Weir under `B` → Settlement and place it across a riverbank clear of the fords. Assign a Forager in `C` → Workforce or Roster. One Forager at a time collects fish from dry land and hauls the catch to storage.
@@ -61,11 +61,11 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 - **4 Simulated Rival Tribes + Nomadic Cavemen**: *Crag-Goliaths* (Warlord AI), *Sun-Stalkers* (Zealot AI), *Swift-Fang Clan* (Opportunist AI), *Earth-Root Tribe* (Guardian AI), and feral *Nomadic Cavemen* raiding from wilderness bone-caves who can be captured and enlightened.
 - **4-Stage Building Destruction & Hostile-Only Combat Health Bars**. Completed buildings show damage at 66% HP, become critical at 33%, and collapse at 0%. Critical buildings emit smoke and embers. Ruins lose collision. Completed building health bars appear after hostile damage, and blueprints display construction progress.
 - **Blender Assets & PSX Skinned Shaders**. All seven lineages have imported 17-bone rigs, with two men, two women, a boy, and a girl per lineage. Shared kits cover combat, work, leadership, and Cave-Kin nomads. Enlightened captives retain their lineage. Fifteen buildings and all eight wildlife species use imported models. The Blood-Pit Arena has four procedural damage stages. Launch with `--procedural-roster` for procedural roster models or `--skinned-tribesman-trial` for the original imported player leader trial rig. [Asset catalog](tools/assets/CATALOG.md)
-- **Prehistoric Wildlife & Megafauna**: Deer, Wild Boar, Dire Wolves, Sabertooth Tigers, and Boss Woolly Mammoths & Giant Cave Bears.
+- **Prehistoric Wildlife & Megafauna**. Deer, Tusked Boars, Slateback Boars, Reedjaws, Dire Wolves, Sabertooth Tigers, Woolly Mammoths, and Giant Cave Bears.
 
 ## Project guides
 
-- [Engineering handoff & cross-device setup](docs/HANDOFF.md#continuing-on-another-device--plan-map)
+- [Engineering handoff and next task](docs/HANDOFF.md#resume-with-10b-1) · [Cross-device setup](docs/HANDOFF.md#continuing-on-another-device--plan-map)
 - [Agent guide and codebase map](AGENTS.md)
 - [Master roadmap, Phase 10 queue & verification gates](docs/ROADMAP.md)
 - [Codebase refactor plan](docs/REFACTOR.md) and [future development](docs/FUTURE.md)

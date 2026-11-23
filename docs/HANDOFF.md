@@ -1,14 +1,23 @@
-# Christ Fallow — Engineering Handoff (22 November 2026)
+# Christ Fallow — Engineering Handoff (23 November 2026)
 
-> **Purpose:** Fast, zero-ambiguity state transfer for continuing Christ Fallow autonomously on any machine. Read this file first alongside [AGENTS.md](../AGENTS.md), [docs/ROADMAP.md](ROADMAP.md), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
+Read the resume section first, then use the engineering guide and roadmap for runtime rules and acceptance checks. [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
 ---
+
+## Resume with 10B-1
+
+Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. The current gameplay checkpoint is `b31218a` (World Map Fog of War). The Guard Base trial is queued and its implementation has yet to start. GitHub `main` was at `7cc148e` when checked on 23 November 2026. Use the existing checkout or a source copy that includes the local commits before continuing on another machine.
+
+1. Review `git status --short --branch` and confirm `git merge-base --is-ancestor b31218a HEAD` exits `0`. Preserve any work already in the checkout. On a fresh source copy, complete [new-device setup](#new-device-setup-powershell--bash).
+2. Reproduce one melee Guard Base warrior stalled by a friendly unit while approaching a hostile outside attack range. Trace the F6 and HUD Guard routes through `CombatCommandSystem` to `UnitCombatAI.process_player_warrior()`, `engage_target()`, and `HumanUnit` steering. Try a temporary lateral approach through the existing navigation checks. [Trial scope and gameplay checks](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
+3. Use isolated, sequential Forward+ runs. Compare control, candidate, candidate, control with matching instrumentation. Record failed movement requests, time to first attack, native movement time, and scene tick time in the fixed-step battle, then run the rendered camera pair and the relevant regression checks. The stock benchmark and both navigation suites passed on `b31218a`. [Commands](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Measured control](PERFORMANCE.md#phase-10b-starting-control)
+4. Record the decision and evidence in the performance review and roadmap. The next queued trial after Guard Base is distant imported pose cadence, followed by directional shadows and gatherer allocation. [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
 
 ## Continuing on Another Device & Plan Map
 
 ### New-Device Setup (PowerShell / Bash)
 
-1. Clone the project and open the checkout.
+1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it contains the gameplay checkpoint before using it for the next trial.
    ```shell
    git clone https://github.com/abharrison1995-droid/christ-fallow.git
    cd christ-fallow
@@ -26,7 +35,7 @@
    # Bash (from <repo-root>)
    "${GODOT_EXE:-godot4}" --headless --editor --path . --import
    ```
-4. Launch the game from `project.godot` with `& $godot --path .` in PowerShell or `godot4 --path .` in Bash. [Windows release plan](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+4. Launch the game from `project.godot` with `& $godot --path .` in PowerShell or `"${GODOT_EXE:-godot4}" --path .` in Bash. [Windows release plan](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 5. **Repository hygiene:** `.gitignore` excludes `.godot/`, `captures/`, `qa_out/`, `tmp/`, `*.lnk`, and temp/cache files (`*.tmp`, `*.bak`, `*.log`, `__pycache__/`) while tracked `.import` files and `assets/` travel cleanly in Git. Keep test `APPDATA` / `CHRIST_FALLOW_QA_APPDATA` and `--out-dir` captures in OS temp directories outside `<repo-root>`.
 
 ### Master Document & Plan Directory
@@ -35,7 +44,7 @@
 | :--- | :--- |
 | [AGENTS.md](../AGENTS.md) | Runtime flow, Quick File Router, game invariants, Godot 4.3 GDScript strictness rules, and verification commands. |
 | [README.md](../README.md) | Player-facing overview, controls, implemented systems, fresh-checkout setup, and project guide links. |
-| [docs/HANDOFF.md](HANDOFF.md) | Completed Phases 0–9 baseline, verified test matrix, cross-device setup, and Phase 10 handover queue. |
+| [docs/HANDOFF.md](#resume-with-10b-1) | Current development checkpoint, verified baseline, cross-device setup, and next task. |
 | [docs/ROADMAP.md](ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
 | [docs/FUTURE.md](FUTURE.md) | Gameplay design specs for completed Phases 2–9 and Phase 10A (`10A-1` through `10A-5`). |
 | [docs/PERFORMANCE.md](PERFORMANCE.md) | Forward+ rendered and fixed-step frame-time telemetry, bottleneck attribution, and rolled-back/screened experiments. |
@@ -44,7 +53,8 @@
 | [tools/assets/OVERHAUL.md](../tools/assets/OVERHAUL.md) | Blender 4.5 LTS production batches (1–16), asset overhaul design, and combat balance notes. |
 | [tools/assets/CATALOG.md](../tools/assets/CATALOG.md) | Live `.glb` asset inventory across seven lineages, fourteen kits, fifteen buildings, eight wildlife species, and scenery. |
 | [tools/assets/README.md](../tools/assets/README.md) | Blender generation scripts, GLB node/material contracts, and asset verification commands. |
-| [tools/assets/examples/WILDCARD.md](../tools/assets/examples/WILDCARD.md) | Staged wildcard prototype GLBs (`Antler Beacon`, `River Fish Weir`, `Mossback Ibex`, `Obsidian Cache`, `Shell Courier Kit`, `Mammoth-Bone Sled`) for Slices `10A-4` & `10C-2`. |
+| [tools/assets/PLAN.md](../tools/assets/PLAN.md) | Completed staged pipeline and player leader rig pilot. |
+| [tools/assets/examples/WILDCARD.md](../tools/assets/examples/WILDCARD.md) | Six reviewed wildcard GLBs. The River Fish Weir is live, and five prototypes are candidates for 10C-2. |
 | [tools/assets/examples/DINOSAURS.md](../tools/assets/examples/DINOSAURS.md) | Staged 18-model rigged dinosaur lineup (6 types × 3 sizes) for Slice `10C-1`. |
 
 ---
@@ -75,33 +85,44 @@
   - `abe0fe0` — **Phase 5.** Added crop cycles, animal husbandry, mounting, and `v4` crop, herd, and rider persistence.
   - `1c15eac` through `3f1706c` — Promoted the gate, Flintmask Scout, settlement buildings, and additional skinned wildlife. [Production batches](../tools/assets/OVERHAUL.md#production-batches)
   - `5116026` and `c76cf55` — Added [six wildcard prototypes](../tools/assets/examples/WILDCARD.md) and [eighteen standalone dinosaur models](../tools/assets/examples/DINOSAURS.md) for asset review.
-  - `3abde8c` — **Performance baseline:** Recorded rendered/fixed-step frame attribution in [PERFORMANCE.md](PERFORMANCE.md) and ordered optimization plan in [PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
   - `328f7e8` — First-person POV, Phase 6 perks and tutorial polish, and Refactor Pass 2.
   - `ea441c1` — Phase 7 custom weapons and armor.
   - `95e1c00` — Phase 8 Stone Age SFX and dynamic music.
   - `0f6d6de` — Phase 9 Blood-Pit Trial Arena.
+  - `2a24e60` — First-person and Phases 7–9 audit fixes and expanded Forward+ coverage.
+  - `7cc148e` — Public source checkout documentation. Phase 10A follows in the local history below.
+  - `4896e58`, `c4715b8`, `39f94ca`, `e7640d6`, `b31218a` — Phase 10A Rally, Colony jobs, command-zoom combat cues, River Fish Weir, and optional map fog, in order.
 
 ---
 
 ## 2. Verified Baseline
 
-The follow-up audit records the fixes, gate commands, and results for first-person POV and Phases 7–9. [Roadmap audit](ROADMAP.md#first-person-and-phases-79-audit)
+### Current checkout
 
-These are Forward+ results using isolated `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. On 22 November 2026 after Phases 7–9 and all Review Gate 3 fixes, the 7-suite sequential Forward+ gate passed with `EXIT_CODE:0` and zero `SCRIPT ERROR` / `Parse Error` / `SHADER ERROR` lines (`verify_arena_trials.gd`, `verify_equipment_system.gd`, `verify_audio_system.gd`, `verify_first_person_pov.gd`, `verify_perks_leveling.gd`, `verify_campaign_ui.gd -- --large-ui`, `verify_campaign_save.gd`). Historical baseline suites and benchmarks are also listed below. See the [performance review](PERFORMANCE.md) and [performance handover](PERFORMANCE_HANDOVER.md) for current reruns and stress measurements.
+On 23 November 2026 at `b31218a`, Godot 4.3 Forward+ Vulkan at 1280×720 completed the 600-tick off-camera battle control, `verify_phase1_nav.gd`, and `verify_expanded_valley.gd`. Each launch used separate temporary data and exited `0` with its completion marker and a clean engine log. [Control results and commands](PERFORMANCE.md#phase-10b-starting-control)
+
+The documented launcher also passed the large-interface Campaign UI suite at 1280×720 with a clean log and 16 captures. Both F6 and the HUD Guard button issued Guard Base to the same live warrior. [Verification commands](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+A fresh scratch import and the strict GLB gameplay rig verifier also passed with clean logs and three review captures. The asset staging workflow used the checked-in models. [Asset pipeline](../tools/assets/README.md#stage-a-source-copy)
+
+Phase 10A recorded a passing Rally suite, the crop job suite at both interface scales, 25 combat cue checks, 35 Fish Weir checks, and 66 map fog checks at each of 90% and 110% scale. See each slice for the exact commands, tested checkpoints, and captures. The latest full Save runs on this AMD host reached 209 passing assertions. Vulkan reported buffer allocation diagnostics, while Direct3D 12 exited `0` with an allocator teardown diagnostic and a pipeline-cache warning. The 1920×810 fog capture and assertions also passed, with Vulkan allocation diagnostics during reload. Use the clean 1280×720 focused gates for day-to-day changes and track native diagnostics when assessing release readiness. [Phase 10A verification](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups)
+
+### Earlier suite coverage
+
+The eleven-case follow-up audit at `2a24e60` passed on Intel UHD 620 with isolated campaign data and clean Forward+ logs. The table also records suites from earlier slices. [Audit results and commands](ROADMAP.md#first-person-and-phases-79-audit)
 
 | Suite | Scope Verified |
 | :--- | :--- |
-| [verify_arena_trials.gd](../scripts/tools/verify_arena_trials.gd) | `ARENA_PIT` Lv.3 + `BARRACKS_DRILLMASTERS` gating in `BuildDrawer`, 4 stages + walkable pit floor, `[E]` Arena tab, First-Person (`Z`) Chieftain's Trial + Watchtower/save isolation + `"ARENA"`/`"PEACE_DAY"` music, non-lethal KO & `1.75x` `SHAMAN_SHACK` convalescence, Warband Exhibition + `Spectate Ring` + `is_arena_champion` (`+15` HP, `1.10x` DMG) + Plan 1 gear drop, forfeit cleanup, and save/load (`91` checks, `EXIT_CODE:0`). |
-| [verify_equipment_system.gd](../scripts/tools/verify_equipment_system.gd) | Crafting Pit tier gating & recipes, stockpile equip/refund math, `WEAPON_DEFS`/`ARMOR_DEFS` stat changes, bow arrow projectiles, `CragBornTrial` & `FirstPersonViewmodel` visual gear swaps, `ColonyDrawer`/`UnitInspector` loadout UI, and in-session/cold reload persistence (`130` checks, `EXIT_CODE:0`). |
-| [verify_audio_system.gd](../scripts/tools/verify_audio_system.gd) | `SoundManager` `Master`/`Music`/`SFX` buses, `Preferences` & `SettingsScreen` Audio sliders, 16 SFX cues & 5 music states, throttling & pool recycling, day/night/combat/title transitions, and silent mount restore (`86` checks, `EXIT_CODE:0`). |
+| [verify_arena_trials.gd](../scripts/tools/verify_arena_trials.gd) | Arena build gating and stages, Chieftain's Trial and Exhibition, Watchtower and save isolation, knockout and recovery, loot, forfeit and reload (112 audit checks). |
+| [verify_equipment_system.gd](../scripts/tools/verify_equipment_system.gd) | Crafting Pit, equip/refund math and stats, bow projectiles, imported gear, first-person viewmodel, loadout UI and warm/cold reload (144 default rig and 137 procedural audit checks). |
+| [verify_audio_system.gd](../scripts/tools/verify_audio_system.gd) | Master/Music/SFX buses, persisted sliders, pooled audio, music states, shutdown, and mount restore (93 audit checks). |
 | [verify_first_person_pov.gd](../scripts/tools/verify_first_person_pov.gd) | First-person controls, camera-aligned combat/inspection, HUD blocking, body shadows, succession, and mounted warm/cold loads (`EXIT_CODE:0`). |
 | [verify_perks_leveling.gd](../scripts/tools/verify_perks_leveling.gd) | Tribal Lv.1–12 XP curve, `K` `PerksDrawer`, Masonry/Might/Kinship perks, building unlock gating, Nomad Villager hiring, Rank VI+ Barracks training, combat XP & stockpile auto-equip, rival auto-perks, and save/load persistence (`EXIT_CODE:0`). |
-| [verify_campaign_ui.gd](../scripts/tools/verify_campaign_ui.gd) | `1600×900 --large-ui` verified 22 Nov 2026 (`EXIT_CODE:0`); historical `1280×720` and `1920×810 --large-ui` runs cover title/awakening, focus release vs `Space`, non-overlap geometry, `Esc` vs `OptionButton`, Diplomacy, Colony Crafting, UnitInspector, pause/conquest/quit. |
+| [verify_campaign_ui.gd](../scripts/tools/verify_campaign_ui.gd) | Title and Awakening, input focus, panel layout, Diplomacy, crafting, inspector, pause, conquest and Quit (136 audit checks at both `1280×720` and `1600×900` with `--large-ui`). Earlier wide-window tests covered `1920×810 --large-ui`. |
 | [verify_campaign_save.gd](../scripts/tools/verify_campaign_save.gd) | Legacy and v4 saves, corrupt/mismatched-leader rejection, signal order, combat formulas, and all Phase 0A/0B/0C regression suites (`EXIT_CODE:0`). |
 | [verify_expanded_valley.gd](../scripts/tools/verify_expanded_valley.gd) | Camp spacing, ford routes, raids, hauling, distant construction, World Map projection and waypoint input, and v3/v4 terrain changes. |
 | [verify_diplomacy_leaders.gd](../scripts/tools/verify_diplomacy_leaders.gd) | Named leaders, approach negotiation, raid and attack truce guards, tribute, successor identity, and pending-conquest reload. |
 | [verify_farming_taming.gd](../scripts/tools/verify_farming_taming.gd) | Crop work and hauling, taming success and failure, pen travel, feeding, breeding, surplus harvest, and movement, dismounting, and save recovery for all three mounts. Runs with the default leader, `--skinned-tribesman-trial`, or `--procedural-roster`. |
-| [verify_campaign_ui.gd](../scripts/tools/verify_campaign_ui.gd) | `1280×720`, `1600×900 --large-ui`, `1920×810 --large-ui`: title/awakening, focus release vs `Space`, non-overlap geometry, `Esc` vs `OptionButton` popup, Diplomacy opinion breakdown & faction-6 recovery, Colony Crafting refresh, UnitInspector, pause/conquest/quit. |
 | [verify_phase1_nav.gd](../scripts/tools/verify_phase1_nav.gd) | SpatialIndex parity across spawn/move/convert/death/rubble/save-load; palisade detour & rubble reopening; river ford crossing (`38/38`). |
 | [benchmark_campaign_frames.gd](../scripts/tools/benchmark_campaign_frames.gd) | Rendered frame intervals and fixed-step simulation timings for seed `17394` across `opening`, `settlement`, `battle-on`, and `battle-off` (`CAMPAIGN FRAME BENCHMARK COMPLETE`). |
 | [benchmark_simulation.gd](../scripts/tools/benchmark_simulation.gd) | Seed `17394` physics median: Opening `23.943 ms`, Developed `45.300 ms`, Raid `41.956 ms` (down from `61.872 / 104.408 / 123.930 ms`). |
@@ -114,7 +135,7 @@ These are Forward+ results using isolated `APPDATA` and `CHRIST_FALLOW_QA_APPDAT
 
 ## 3. Completed Execution Queue
 
-All slices through Phase 9 and Codebase Refactor Pass 2 are complete. The asset rollout promoted Standing-Stone Gate in Batch 8 after traversal verification. [Roadmap](ROADMAP.md) · [Engineering conventions](../AGENTS.md)
+All gameplay slices through Phase 10A and Codebase Refactor Pass 2 are complete. The asset rollout promoted Standing-Stone Gate in Batch 8 after traversal verification. [Roadmap](ROADMAP.md) · [Engineering conventions](../AGENTS.md)
 
 Batches 1–14 delivered seven six-body lineups, fourteen kits, Flintmask Scout, fourteen buildings, and eight imported wildlife models. Batch 15 delivered six review GLBs. Gameplay slice 10A-4 promoted the River Fish Weir to the fifteenth imported building. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Wildcard review](../tools/assets/examples/WILDCARD.md)
 
@@ -183,14 +204,14 @@ Gameplay slices 10A-1 through 10A-5 are complete. The next queued trial is Later
 | **10A** | `10A-3` | **Completed.** Bows and javelins have distinct release streaks. Landed heavy strikes show a ground ring. The cues are audible at command zoom. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues) |
 | **10A** | `10A-4` | **Completed.** Place the weir across either riverbank with ford clearance. Builders and Foragers work from dry ground. Food hauls and weir damage survive reload. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Weir verifier](../scripts/tools/verify_river_fish_weir.gd) |
 | **10A** | `10A-5` | **Completed.** Optional scouting shroud covers the World Map and Valley Radar. Awakening and Pause Settings control it. Discoveries persist across quick load and Continue. | [Roadmap](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Fog verifier](../scripts/tools/verify_map_fog.gd) |
-| **10B** | `10B-1` | **Lateral Guard Base Approach:** Short lateral offset for melee guards blocked by allies outside attack range (`2,421/2,424` stalled approaches). | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#crowded-npc-movement) |
+| **10B** | `10B-1` | **Next.** Trial a short lateral approach for melee guards repeatedly blocked by an ally outside attack range. | [Performance handover](PERFORMANCE_HANDOVER.md#crowded-npc-movement) |
 | **10B** | `10B-2` | **Distant Off-Camera Pose Cadence Sampling:** Lower `AnimationPlayer` sampling cadence for distant off-camera locomotion with prompt resampling on camera return. | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#imported-pose-sampling) |
 | **10B** | `10B-3` | **Directional Shadow Distance & Cascade Comparison:** Test shorter directional shadow distance and separate cascade-count reduction against stock sun (`59%–73%` draw share). | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation) |
 | **10B** | `10B-4` | **Settlement Gatherer Target Allocation:** Break up 30-worker pileups on a single gather node with blocked-approach handling and transient reservations. | [PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation) |
 | **10C** | `10C-1` | **Dinosaur Lineup Campaign/Arena Integration:** Wire selected 18-model dinosaur GLBs (`Velociraptor`..`Brachiosaurus`) into Valley territories and/or Blood-Pit Arena tiers. | [DINOSAURS](../tools/assets/examples/DINOSAURS.md) |
 | **10C** | `10C-2` | **Selected Wildcard Prototype Promotions:** Promote chosen wildcard GLBs (`Antler Beacon`, `Mossback Ibex`, `Obsidian Cache`, `Shell Courier Kit`, `Mammoth-Bone Sled`) beyond `10A-4`. | [WILDCARD](../tools/assets/examples/WILDCARD.md) |
 | **10C** | `10C-3` | **Blender-Exported `arena_pit_stages.glb`:** Replace procedural `ARENA_PIT` stages with a Blender 4.5 LTS 4-stage + collider GLB matching the building contract. | [ROADMAP](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
-| **10C** | `10C-4` | **Refresh `ChristFallow.exe` Release Binary:** Export `ChristFallow.exe` from Godot 4.3 after Phase 10 features stabilize. | [ROADMAP](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
+| **10C** | `10C-4` | **Windows release export.** Package and smoke-test `ChristFallow.exe` as a release artifact after Phase 10 features stabilize. | [Roadmap](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
 
 ---
 
@@ -209,6 +230,6 @@ Gameplay slices 10A-1 through 10A-5 are complete. The next queued trial is Later
    - Always run Godot Forward+ probes with a **fresh isolated temp directory** for `$env:APPDATA` and `$env:CHRIST_FALLOW_QA_APPDATA` (never pollute real user `APPDATA` or write temp files into the repo).
    - Never run multiple Forward+ Godot instances simultaneously on Intel UHD 620 (run sequentially to prevent GPU timeouts/flakes).
    - After modifying any `.glb` or Blender script, run `& $godot --headless --editor --path (Get-Location).Path --import` before running Forward+ checks.
-   - Run the exact PowerShell verification block in [docs/ROADMAP.md](ROADMAP.md#verification-gate-commands-windows-powershell) and require `EXIT_CODE=0`, explicit `PASSED` lines, and `0` `SCRIPT ERROR` / `Parse Error` / `SHADER ERROR` lines before committing each slice.
+   - Run the applicable [roadmap verification commands](ROADMAP.md#verification-gate-commands-windows-powershell). Require exit `0`, explicit pass or completion markers, and zero script, parse or shader errors. Record renderer or teardown diagnostics with the applicable host, driver, and case.
 4. **Documentation sync:**
    - Keep `docs/ROADMAP.md`, `docs/FUTURE.md`, `AGENTS.md`, `README.md`, `tools/assets/OVERHAUL.md`, and `tools/assets/CATALOG.md` updated in the same commit as the slice they describe, and verify `0` broken local links or `#heading` anchors.

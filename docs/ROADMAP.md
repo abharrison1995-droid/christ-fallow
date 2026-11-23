@@ -2,34 +2,30 @@
 
 > Unified engineering, UI/UX, gameplay, and 3D asset roadmap following the [20 November 2026 refactor](REFACTOR.md) and [22 November 2026 second pass](REFACTOR.md#second-extraction-pass-22-november-2026). The [agent guide](../AGENTS.md) maps the code, the [engineering handoff](HANDOFF.md) records the baseline, and the [performance review](PERFORMANCE.md) & [performance handover](PERFORMANCE_HANDOVER.md) track rendered and fixed-step stress scenarios.
 
-## Current progress snapshot (22 November 2026)
+## Current progress snapshot (23 November 2026)
 
 ### Shipped & verified
+- **Current checkpoint.** Phases 0–9, Refactor Pass 2 and Phase 10A are complete on local `main` at gameplay checkpoint `b31218a`. 10B-1 is the next trial. [Resume with 10B-1](HANDOFF.md#resume-with-10b-1)
 - **Core Stone Age campaign loop**. Title and Awakening, six playable lineages, a 210 s Peace Buffer, the five-step Awakening Guide, Tribal Levels 1–12 and 12 perks (`K`), gathering, hunting, crafting, three gear tiers, religion, work schedules, training, Tribal Warhorn, diplomacy, conquest, and succession. The campaign writes `v4` JSON saves and accepts versions 1–4.
 - **Refactored runtime boundaries**: `CampaignSession` lifecycle ownership, `GameState` campaign rules, `DiplomacyConquestRules`, `CampaignSave`/`CampaignStorage`, `AwakeningGuide`, `PerkSystem`, `UnitStats`, `UnitAIRoutines`, `UnitCombatAI`, `BlessingEffects`, `WorldLayout`, `HUDPanels`, `FeatureDrawer` views, `UnitInspector`, `CampaignOverlays`, and `Preferences`.
 - **Phase 0 stabilization (`Slices 0A`–`0E`, Completed 20 Nov 2026)**: Fixed conquest/wounded/pause lifecycle leaks (`0A`), wildlife defense/economy/Warhorn/tech-tier/bounds/combat parity (`0B`), save/load state isolation, cooldown/buff/timer persistence, live `KRAG_UL` HP scaling, and synchronous leader succession (`0C`), HUD focus/layout/diplomacy/radar/control polish (`0D`), and `DUAL_SHEATH`/GLB blueprint hologram/PSX material/trial rig alignment (`0E`). 
 - **Phase 1 simulation performance & navigation (Completed 20 Nov 2026)**: `SpatialIndex` (XZ hash grid plus per-faction caches) replaced per-frame container scans, `ValleyNavigation` (`AStarGrid2D`) routes units around constructed buildings and across river fords, and `WorldLayout` now owns the river, ford, camera and scan constants. See [Phase 1](#phase-1-simulation-performance--navigation-foundation) for the benchmark table.
 - **Phase 2A playable opening tutorial (Completed 20 Nov 2026)**: Single-source `AwakeningGuide.get_objective_target()`, 3D `TutorialBeacon` with proximity prompts (`[E] Recruit`, `[E] Harvest`, `[E] Help Build`), HUD step checklists and `Build`/`Colony` highlights, `BuildDrawer` recommendations, Valley Radar pulsing rings, and Sleeping Hut construction completion for Step 4.
 - **Phase 2B skinned rig action clips & Crag-Born promotion (Completed 20 Nov 2026)**: Added `Attack`, `Work`, `Hit`, `Death`, and `Wounded` skeletal clips across `tribesman_base.glb` and `crag_born_{broad,braided,child}.glb`, replaced procedural fallback swaps with zero-swap shader hit-flash/death handling, and promoted Crag-Born Foragers and adult Spearmen to default-enabled (`--procedural-roster` opts out).
+- **Phases 3 and 4.** New Game uses the expanded valley and full-screen World Map. Settled tribes have named leaders, approach negotiation, truce, tribute, and succession. [Valley and map](#phase-3-larger-760760-m-valley--full-screen-world-map) · [Diplomacy](#phase-4-tribal-leaders-diplomacy--conquest-integration)
 - **Phase 5: Taming, Crop Farming, Husbandry & Mounts** — completed 21 Nov 2026. See [Phase 5](#phase-5-taming-crop-farming-husbandry--mounts).
 - **Phase 6 & Refactor Pass 2 (Completed 22 Nov 2026)**: Added [PerkSystem](../scripts/core/perk_system.gd), [PerksDrawer](../scripts/ui/drawers/perks_drawer.gd) (`K`), Lv.1–12 progression, building unlock gating, Nomad Villager hiring, Rank VI–VIII Barracks training, rival perk scaling, tutorial directional ground pointer & drawer action highlights, plus Pass 2 extractions (`UnitCombatAI`, `DiplomacyConquestRules`, `HUDPanels`).
-- **Automated baselines passing**:
-  - `scripts/tools/verify_perks_leveling.gd` (`1600×900`): `PERKS AND LEVELING VERIFICATION PASSED` (exit `0`, `0` script errors/warnings).
-  - `scripts/tools/verify_opening_tutorial.gd` (`1600×900`): `OPENING TUTORIAL VERIFICATION PASSED` (exit `0`, `0` script errors/warnings).
-  - `scripts/tools/verify_campaign_save.gd`: `CAMPAIGN SAVE VERIFICATION PASSED` (exit `0`, `0` script errors/warnings).
-  - `scripts/tools/verify_campaign_ui.gd` (`1280×720`, `1600×900 --large-ui`, `1920×810 --large-ui`): `CAMPAIGN UI VERIFICATION PASSED` + `PASS action Quit` (exit `0`, `0` script errors/warnings).
-  - `scripts/tools/verify_phase1_nav.gd`: `PHASE 1 NAV & SPATIAL VERIFICATION PASSED` (exit `0`; index vs container parity across spawn, cell moves, faction conversion, death, construction, rubble and save/load; palisade detour and rubble reopening; ford crossing).
-  - `scripts/tools/benchmark_simulation.gd` (seed `17394`) completes with `SIMULATION BENCHMARK COMPLETE`; see the Phase 1 table.
-  - `scripts/tools/verify_glb_assets.gd --require-gameplay-rig`, `verify_crag_born.gd` (default promoted mode, `--check-default-roster`, and `--procedural-roster` opt-out), `verify_valley_assets.gd`, and `scenes/asset_showcase.tscn` (7 PNGs) passed in Forward+.
+- **First person and Phases 7–9.** First-person movement, combat, and inspection are stable across mounts and reload. Crafting and equipped gear, positional audio and adaptive music, and Blood-Pit Arena bouts passed the follow-up Forward+ audit. [First-person controls](#first-person-pov-stabilization) · [Audit](#first-person-and-phases-79-audit)
+- **Phase 10A.** Rally Squad, Colony jobs and crop claims, command-zoom combat cues, River Fish Weir, and optional map fog are live. The current handoff records focused checks and renderer diagnostics by host and case. [Phase 10A](#slice-10a--gameplay--world-map-follow-ups) · [Verified baseline](HANDOFF.md#2-verified-baseline)
 
-### Partially delivered (3D assets)
-- **Buildings**. Fourteen buildings use imported four-stage models. The Blood-Pit Arena uses procedural stages. Blueprints and placement ghosts use tinted intact stages. Standing-Stone Gate has separate pier collision and verified traversal. [Asset catalog](../tools/assets/CATALOG.md#live-assets-by-type)
+### Production and staged 3D assets
+- **Buildings**. Fifteen buildings use imported four-stage models, including the River Fish Weir. The Blood-Pit Arena uses procedural stages. Blueprints and placement ghosts use tinted intact stages. Standing-Stone Gate has separate pier collision and verified traversal. [Asset catalog](../tools/assets/CATALOG.md#live-assets-by-type)
 - **Characters & gear**. All seven lineages have six skinned bodies. Fourteen shared kits cover warriors, adult workforce, leaders, and nomads. Farmers reuse the Forager kit. `--procedural-roster` switches the roster to procedural models. `--skinned-tribesman-trial` enables the base skinned rig for the player leader. [Asset catalog](../tools/assets/CATALOG.md#skinned-lineage-bodies-and-gear)
 - **Environment & wildlife**. Four scenery props and all eight wildlife species use imported models. Mammoth and Cave Bear have skeletal attacks for their existing area damage. [Asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
-- **Asset rollout complete**. All seven six-body lineages, fourteen shared kits, Flintmask Scout, fifteen building models, and eight wildlife models are verified in Forward+. Six wildcard prototypes have individual GLBs and two Forward+ review sheets. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Wildcard review](../tools/assets/examples/WILDCARD.md)
+- **Staged integration.** The dinosaur lineup and five remaining wildcard prototypes have review assets. Phase 10C covers selecting campaign integrations, replacing the Arena mesh, and packaging the Windows export. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Phase 10C](#slice-10c--staged-3d-assets--release-packaging)
 
 ### Key architectural & hygiene bottlenecks
-- **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m from the target. [Valley navigation](../scripts/core/valley_navigation.gd)
+- **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m, for explicit path-follow requests, or when a gate obstructs the direct line. The next trial investigates opposing ally contact on short melee Guard Base approaches. [Valley navigation](../scripts/core/valley_navigation.gd) · [Current control](PERFORMANCE.md#phase-10b-starting-control)
 - **Repo hygiene**. Keep editor caches, launch artifacts, and test outputs local. Run the project through `project.godot`.
 
 ---
@@ -38,26 +34,28 @@
 
 > **Status: Completed (20 Nov 2026)** — Slices `0A`–`0E` are implemented and verified. ([Phase 1](#phase-1-simulation-performance--navigation-foundation) and [Slices 2A–2B](#phase-2-playable-opening-tutorial--asset-rig-promotion) are also complete.)
 
+The symptoms and proposed fixes in this section describe the original stabilization record. Source links point to the current owners after later refactors.
+
 ### Slice 0A — Campaign Lifecycle, Conquest, Wounded Softlocks & Pause Guards
 
 > **Completed (20 Nov 2026)**
 
-1. **RAZE conquest spares living enemy leader (`High`)** — [game_state.gd](../scripts/core/game_state.gd#L699-L713) (`resolve_conquest`).
+1. **RAZE conquest spares living enemy leader (`High`)** — [DiplomacyConquestRules](../scripts/core/diplomacy_conquest_rules.gd) (`resolve_conquest`).
    - *Root cause*: `if not u.is_leader: u.queue_free()` spares the enemy leader after `RAZE`, leaving an undefeated-acting leader on a defeated faction.
    - *Fix*: Free all `survivor_units` when `RAZE` is chosen.
-2. **Conquest softlock when non-allied AI, Cavemen, or Wildlife eliminate a rival (`High`)** — [game_state.gd](../scripts/core/game_state.gd#L652-L665) (`trigger_conquest_if_eligible`), [game_state.gd](../scripts/core/game_state.gd#L741-L755) (`check_victory_conditions`).
+2. **Conquest softlock when non-allied AI, Cavemen, or Wildlife eliminate a rival (`High`)** — [DiplomacyConquestRules](../scripts/core/diplomacy_conquest_rules.gd) (`trigger_conquest_if_eligible`, `check_victory_conditions`).
    - *Root cause*: Non-player / non-allied attackers return early from `trigger_conquest_if_eligible()`, leaving a wiped rival with `is_defeated == false` so `check_victory_conditions()` never completes.
    - *Fix*: Mark eliminated rivals defeated when their Campfire/Totem and Leader (or all living units/buildings) are destroyed by third parties, and re-run `check_victory_conditions()`.
-3. **Wounded `being_rescued` permanent limbo & defeat softlock (`High`)** — [player_controller.gd](../scripts/entities/player_controller.gd#L492-L494), [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd#L112), [human_unit.gd](../scripts/entities/human_unit.gd#L801-L806), [game_state.gd](../scripts/core/game_state.gd#L729-L738).
+3. **Wounded `being_rescued` permanent limbo & defeat softlock (`High`)** — [player_controller.gd](../scripts/entities/player_controller.gd), [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd), [human_unit.gd](../scripts/entities/human_unit.gd), [game_state.gd](../scripts/core/game_state.gd).
    - *Root cause*: Field aid without a Shaman Shack sets `being_rescued = true` permanently, Shamans claim `being_rescued = true` before arriving and never clear it if interrupted, and `found_rebel_faction(self)` does not re-check defeat while `wounded_player_units > 0` blocks defeat.
    - *Fix*: Only mark `being_rescued` via an active rescuer/lease (never permanently without a shack), clear stale claims when the Shaman stops rescuing, and call `GameState.check_victory_conditions()` after defection.
-4. **Post-game-over & paused simulation leaks (`High`)** — [human_unit.gd](../scripts/entities/human_unit.gd#L740), [building_entity.gd](../scripts/entities/building_entity.gd#L460-L470), [wildlife_entity.gd](../scripts/entities/wildlife_entity.gd#L263), [player_controller.gd](../scripts/entities/player_controller.gd#L210-L231).
+4. **Post-game-over & paused simulation leaks (`High`)** — [human_unit.gd](../scripts/entities/human_unit.gd), [building_entity.gd](../scripts/entities/building_entity.gd), [wildlife_entity.gd](../scripts/entities/wildlife_entity.gd), [player_controller.gd](../scripts/entities/player_controller.gd).
    - *Root cause*: Entities omit `GameState.campaign_finished` checks, `BuildingEntity` ticks `_sink_timer` before the pause check, and `PlayerController` ticks `_blessing_cd`/`_dash_cd`/`_javelin_cd`/`_attack_cd`/`_harvest_cd` while paused or finished.
    - *Fix*: Guard all entity `_physics_process` logic (including rubble sinking) and `PlayerController` cooldown ticks with `not GameState.game_active or GameState.is_paused or GameState.campaign_finished`.
-5. **`promote_to_player_leader()` missing ring, armor & state cleanup (`Medium`)** — [human_unit.gd](../scripts/entities/human_unit.gd#L682-L693).
+5. **`promote_to_player_leader()` missing ring, armor & state cleanup (`Medium`)** — [human_unit.gd](../scripts/entities/human_unit.gd).
    - *Root cause*: Promoted successor lacks `_selection_ring` (only built in `_create_hp_bar` at spawn), keeps unarmored civilian `has_armor`, and does not clear `is_raiding`.
    - *Fix*: Ensure `_selection_ring` is created, grant leader gear/armor, and clear `is_raiding` / `_retreating_to_heal`.
-6. **Stale `camp_position` if original Campfire is destroyed (`Medium`)** — [player_controller.gd](../scripts/entities/player_controller.gd#L338-L342), [building_entity.gd](../scripts/entities/building_entity.gd#L382-L385).
+6. **Stale `camp_position` if original Campfire is destroyed (`Medium`)** — [player_controller.gd](../scripts/entities/player_controller.gd), [building_entity.gd](../scripts/entities/building_entity.gd).
    - *Root cause*: `factions[0]["camp_position"]` is only written while `not is_founded`, never refreshed when a replacement Campfire is built after the first is destroyed.
    - *Fix*: Update `camp_position` when a new `CAMPFIRE` completes if no prior living Campfire exists.
 
@@ -67,27 +65,27 @@
 
 > **Completed (20 Nov 2026)**
 
-1. **Warriors & Watchtowers ignore hostile Wildlife (`High`)** — [human_unit.gd](../scripts/entities/human_unit.gd#L903-L910), [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd#L338-L371), [building_entity.gd](../scripts/entities/building_entity.gd#L570-L587).
+1. **Warriors & Watchtowers ignore hostile Wildlife (`High`)** — [human_unit.gd](../scripts/entities/human_unit.gd), [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd), [building_entity.gd](../scripts/entities/building_entity.gd).
    - *Fix*: Fall back to `find_nearest_hostile_wildlife` in warrior target acquisition and scan hostile wildlife in Watchtower `_find_nearest_hostile()`.
-2. **Stoneknappers lock onto Stone or Flint forever (`High`)** — [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd#L164-L201).
+2. **Stoneknappers lock onto Stone or Flint forever (`High`)** — [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd).
    - *Fix*: Alternate `FLINT` vs `STONE` target selection by unit parity or lowest faction resource stockpile, or clear `_target_node` after drop-off.
-3. **Warhorn arms children & gives militia Archers melee range (`High`)** — [human_unit.gd](../scripts/entities/human_unit.gd), [unit_stats.gd](../scripts/entities/unit_stats.gd#L62-L75).
+3. **Warhorn arms children & gives militia Archers melee range (`High`)** — [human_unit.gd](../scripts/entities/human_unit.gd), [unit_stats.gd](../scripts/entities/unit_stats.gd).
    - *Fix*: Guard `_get_class_key()`, `_refresh_gear_visual()`, and `_process_tribal_ai()` with `not is_child`, and keep Warhorn militia stats aligned with their visual/weapon class (or enforce `SPEARMAN` militia).
-4. **Tech Tier upgrade grants free gear tiers to living units (`High`)** — [faction_controller.gd](../scripts/systems/faction_controller.gd#L131-L133), [human_unit.gd](../scripts/entities/human_unit.gd#L715).
+4. **Tech Tier upgrade grants free gear tiers to living units (`High`)** — [faction_controller.gd](../scripts/systems/faction_controller.gd), [human_unit.gd](../scripts/entities/human_unit.gd).
    - *Fix*: Advance `fdata["tech_tier"]` for future crafts and let `try_equip_from_stockpile()` upgrade existing units when weapons/armor are actually crafted (optionally keeping Leader auto-scaled).
-5. **AI & Wildlife walk off `380×380 m` world edge (`High`)** — [human_unit.gd](../scripts/entities/human_unit.gd#L839), [wildlife_entity.gd](../scripts/entities/wildlife_entity.gd#L321), [world_generator.gd](../scripts/systems/world_generator.gd).
+5. **AI & Wildlife walk off `380×380 m` world edge (`High`)** — [human_unit.gd](../scripts/entities/human_unit.gd), [wildlife_entity.gd](../scripts/entities/wildlife_entity.gd), [world_generator.gd](../scripts/systems/world_generator.gd).
    - *Fix*: Clamp `HumanUnit` and `WildlifeEntity` XZ positions inside `Layout` bounds or add perimeter rim colliders.
-6. **Civilians attack post-truce targets; `ANCESTRAL_STONE` discount leaks (`Medium`)** — [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd#L394), [game_state.gd](../scripts/core/game_state.gd#L552-L571).
+6. **Civilians attack post-truce targets; `ANCESTRAL_STONE` discount leaks (`Medium`)** — [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd), [game_state.gd](../scripts/core/game_state.gd).
    - *Fix*: Re-check `GameState.is_hostile()` on `_self_defense_target` before punching; scope `ANCESTRAL_STONE` `-20%` wood/stone discount to building placement only.
 7. **Projectile vertical `look_at` error & low-FPS tunneling (`Medium`)** — [projectile_3d.gd](../scripts/entities/projectile_3d.gd).
    - *Fix*: Guard `look_at` against near-vertical velocity vectors and perform swept segment checks from `prev_pos` to `next_pos`.
 8. **Combat/economy formula & propagation mismatches (`Medium`–`Low`)**:
-   - Leader javelin scales off melee `attack_damage` instead of `ranged_attack_damage` ([player_controller.gd](../scripts/entities/player_controller.gd#L449)) — decide explicitly per [OVERHAUL.md](../tools/assets/OVERHAUL.md#proposed-damage-review).
-   - `FORAGER_LODGE` omits Hunter animal yields ([wildlife_entity.gd](../scripts/entities/wildlife_entity.gd#L162-L169)); `_try_hunter_work` hardcodes `18.0` arrow damage ([unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd#L154)).
-   - `VALK_TOR` omits spear knockback bonus ([human_unit.gd](../scripts/entities/human_unit.gd#L497)) and `aoe_damage` takes first 5 in tree order instead of nearest 5 ([blessing_effects.gd](../scripts/systems/blessing_effects.gd#L49-L66)).
-   - `toggle_fire_at_will()` misses newly assigned warriors and `CHARGE`/`GUARD_BASE` ([combat_command_system.gd](../scripts/systems/combat_command_system.gd#L64-L70)); `preach_religion()` does not recalculate converted rival unit stats (`line 135`).
-   - `Campfire` aura heals 24/7 and stacks across multiple campfires ([building_entity.gd](../scripts/entities/building_entity.gd#L484-L505)).
-   - Crafting hardcodes `3.2 s` ignoring `CRAFT_RECIPES[k]["craft_time"]` and builders/shamans/trainees always pick building index `[0]` instead of nearest ([unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd)); warriors skip Dusk/Night eat & sleep routines ([human_unit.gd](../scripts/entities/human_unit.gd#L905-L922)); Cavemen march exclusively on player camp ([human_unit.gd](../scripts/entities/human_unit.gd#L865-L872)).
+   - Leader javelin scales off melee `attack_damage` instead of `ranged_attack_damage` ([player_controller.gd](../scripts/entities/player_controller.gd)) — decide explicitly per [OVERHAUL.md](../tools/assets/OVERHAUL.md#proposed-damage-review).
+   - `FORAGER_LODGE` omits Hunter animal yields ([wildlife_entity.gd](../scripts/entities/wildlife_entity.gd)); `_try_hunter_work` hardcodes `18.0` arrow damage ([unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd)).
+   - `VALK_TOR` omits spear knockback bonus ([human_unit.gd](../scripts/entities/human_unit.gd)) and `aoe_damage` takes first 5 in tree order instead of nearest 5 ([blessing_effects.gd](../scripts/systems/blessing_effects.gd)).
+   - `toggle_fire_at_will()` missed newly assigned warriors and `CHARGE`/`GUARD_BASE`. `preach_religion()` skipped stat recalculation for converted rivals. [Combat commands](../scripts/systems/combat_command_system.gd)
+   - `Campfire` aura heals 24/7 and stacks across multiple campfires ([building_entity.gd](../scripts/entities/building_entity.gd)).
+   - Crafting hardcodes `3.2 s` ignoring `CRAFT_RECIPES[k]["craft_time"]` and builders/shamans/trainees always pick building index `[0]` instead of nearest ([unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd)); warriors skip Dusk/Night eat & sleep routines ([human_unit.gd](../scripts/entities/human_unit.gd)); Cavemen march exclusively on player camp ([human_unit.gd](../scripts/entities/human_unit.gd)).
 
 **Verification criteria (0B)**: Extend fixed-input combat/economy checks in `verify_campaign_save.gd` (or a dedicated simulation probe) for Watchtower/warrior wildlife defense, Stoneknapper Flint+Stone balance, Warhorn child exclusion, tech-tier stockpile consumption, and XZ boundary clamping.
 
@@ -95,14 +93,14 @@
 
 > **Completed (20 Nov 2026)**
 
-1. **Unserialized / un-reset cooldowns, buffs, carry & AI timers (`Medium`)** — [player_controller.gd](../scripts/entities/player_controller.gd), [human_unit.gd](../scripts/entities/human_unit.gd#L1261-L1298), [faction_controller.gd](../scripts/systems/faction_controller.gd#L4-L16).
+1. **Unserialized / un-reset cooldowns, buffs, carry & AI timers (`Medium`)** — [player_controller.gd](../scripts/entities/player_controller.gd), [human_unit.gd](../scripts/entities/human_unit.gd), [faction_controller.gd](../scripts/systems/faction_controller.gd).
    - *Fix*: Reset `PlayerController` cooldowns on `setup()`/`attach_leader()`, serialize remaining unit/faction/player cooldowns and daily flags (`_dusk_eaten_today`, `_night_morale_today`, `_buff_*`, `_carry_*`), and validate in [campaign_save.gd](../scripts/core/campaign_save.gd).
-2. **Legacy `v1`/`v2` in-session reload wildlife leak (`Medium`)** — [world_generator.gd](../scripts/systems/world_generator.gd#L471-L473).
+2. **Legacy `v1`/`v2` in-session reload wildlife leak (`Medium`)** — [world_generator.gd](../scripts/systems/world_generator.gd).
    - *Root cause*: `wildlife_container` is not cleared on in-session load when `save` lacks `"wildlife"`.
    - *Fix*: Clear and respawn baseline wildlife (or require explicit snapshot handling) consistently without leaking previous-session animals.
-3. **Building `hp` clamp & live `KRAG_UL` max HP update (`Medium`)** — [building_entity.gd](../scripts/entities/building_entity.gd#L604-L608), [game_state.gd](../scripts/core/game_state.gd#L514-L521).
+3. **Building `hp` clamp & live `KRAG_UL` max HP update (`Medium`)** — [building_entity.gd](../scripts/entities/building_entity.gd), [game_state.gd](../scripts/core/game_state.gd).
    - *Fix*: Update existing building `max_hp` (and scale `hp`) on `select_player_patron()`, and clamp restored `hp <= max_hp`.
-4. **1-frame leaderless save window during succession (`Medium`)** — [human_unit.gd](../scripts/entities/human_unit.gd#L551-L554).
+4. **1-frame leaderless save window during succession (`Medium`)** — [human_unit.gd](../scripts/entities/human_unit.gd).
    - *Fix*: Guard or finalize succession synchronously / handle `player_leader_id`-less mid-succession recovery cleanly on load.
 5. **Expand `verify_campaign_save.gd` coverage (`Medium`)**: Assert rubble exclusion (`damage_stage == 3`), multi-faction + faction-6 `pending_conquests`, `captured_cavemen`, `craft_queue`, `blessing_cooldown`, wounded/healing/revolting units, mismatched `player_leader_id`, and `PatronGod`/`Tenet` + `AwakeningGuide` steps `1/2/4/skip`.
 
@@ -112,24 +110,24 @@
 
 > **Completed (20 Nov 2026)**
 
-1. **Persistent HUD & Inspector controls steal `Space` (Dodge) & `Arrows` (`High`)** — [hud_controller.gd](../scripts/ui/hud_controller.gd), [unit_inspector.gd](../scripts/ui/unit_inspector.gd#L79-L115).
+1. **Persistent HUD & Inspector controls steal `Space` (Dodge) & `Arrows` (`High`)** — [hud_controller.gd](../scripts/ui/hud_controller.gd), [unit_inspector.gd](../scripts/ui/unit_inspector.gd).
    - *Fix*: Call `release_focus()` on HUD/inspector click handlers while preserving `FOCUS_ALL` for keyboard navigation.
-2. **`DiplomacyDrawer` opinion breakdown mismatch, stale `_selected_faction` & double refresh (`High`/`Medium`)** — [diplomacy_drawer.gd](../scripts/ui/drawers/diplomacy_drawer.gd), [game_state.gd](../scripts/core/game_state.gd#L342-L384).
+2. **`DiplomacyDrawer` opinion breakdown mismatch, stale `_selected_faction` & double refresh (`High`/`Medium`)** — [Diplomacy drawer](../scripts/ui/drawers/diplomacy_drawer.gd) · [Diplomacy rules](../scripts/core/diplomacy_conquest_rules.gd).
    - *Fix*: Share an opinion-breakdown helper from `GameState` (including `PEACEFUL_OFFERING` `+15` and state clamps), reset/validate `_selected_faction` across reloads, remove redundant `refresh()` calls, and add inline ally-raid target feedback.
 3. **`_drawer_panel` overlaps `_minimap_panel` & `_squad_bar` at `ui_scale = 1.1` (`High`)** — [hud_controller.gd](../scripts/ui/hud_controller.gd).
    - *Fix*: Compute `_drawer_panel` horizontal and bottom offsets dynamically in `_align_upper_hud()` clear of `_minimap_panel` and `_squad_bar`.
-4. **`HUDController._input` intercepts `Esc` before open `OptionButton` popups (`Medium`)** — [hud_controller.gd](../scripts/ui/hud_controller.gd#L124-L144).
+4. **`HUDController._input` intercepts `Esc` before open `OptionButton` popups (`Medium`)** — [hud_controller.gd](../scripts/ui/hud_controller.gd).
    - *Fix*: Check for active popup menus (or move non-overlay `Esc` handling to `_unhandled_key_input()`).
-5. **`BuildDrawer` unbuffed costs/HP & procedural-only preview (`Medium`/`Low`)** — [build_drawer.gd](../scripts/ui/drawers/build_drawer.gd#L59-L89).
+5. **`BuildDrawer` unbuffed costs/HP & procedural-only preview (`Medium`/`Low`)** — [build_drawer.gd](../scripts/ui/drawers/build_drawer.gd).
    - *Fix*: Display effective `ANCESTRAL_STONE` cost & `KRAG_UL` HP and preview `Stage_Intact` from `build_building_stages()`.
 6. **`ColonyDrawer` Crafting tab stale `captured_cavemen` / `CRAFTING_PIT` (`Medium`)** — [colony_drawer.gd](../scripts/ui/drawers/colony_drawer.gd).
    - *Fix*: Include `captured_cavemen`, `tech_tier`, and `has_building(0, "CRAFTING_PIT", true)` in Crafting live refresh.
 7. **`_raid_panel` overlap/z-order & `UnitInspector` wildlife-cleave hijack (`Medium`)** — [hud_controller.gd](../scripts/ui/hud_controller.gd), [player_controller.gd](../scripts/entities/player_controller.gd).
    - *Fix*: Reorder `_raid_panel` above `_drawer_panel` and clear of `_build_banner`; check `wildlife_container` in `_try_inspect_clicked_unit()`'s nearby-combat guard.
-8. **Silent `F10` pause failure & wheel zoom over non-scroll HUD (`Medium`)** — [hud_controller.gd](../scripts/ui/hud_controller.gd#L147-L148), [player_controller.gd](../scripts/entities/player_controller.gd#L112-L115).
-   - *Fix*: Surface `F10` error to `_overlays._pause_status` when pause is visible; guard wheel zoom with `not _is_pointer_over_ui()`.
-9. **Mirrored Valley Radar river & missing Controls entries (`Low`)** — [minimap_widget.gd](../scripts/ui/minimap_widget.gd#L44-L47) vs [world_generator.gd](../scripts/systems/world_generator.gd#L189-L202), [settings_screen.gd](../scripts/ui/settings_screen.gd#L24-L33).
-   - *Fix*: Update river endpoints to `(+21, -155)` → `(-117, +155)` and document `LMB` inspect, `Shift + LMB` continuous build, and `R` build-mode exclusion in Settings.
+8. **Silent `F10` pause failure & wheel zoom over non-scroll HUD (`Medium`)** — [hud_controller.gd](../scripts/ui/hud_controller.gd), [player_controller.gd](../scripts/entities/player_controller.gd).
+   - *Fix*: Surface `F10` errors through `CampaignOverlays.set_pause_status()` when pause is visible and block wheel zoom over the HUD.
+9. **Mirrored Valley Radar river & missing Controls entries (`Low`)** — [Valley Radar](../scripts/ui/minimap_widget.gd) · [Shared geography](../scripts/core/world_layout.gd) · [Settings](../scripts/ui/settings_screen.gd).
+   - *Fix*: Align the radar river with terrain. Both now read the active layout's `river_start()` and `river_end()`. Settings lists inspect, continuous build, and the build-mode restriction on `R`.
 10. **Expand `verify_campaign_ui.gd` coverage**: Add assertions for `Space` Dodge after HUD button clicks, `M`/`H`/`F5`/`1–6`/`F1–F6`/`Q`/`F`/`RMB` parity, `UnitInspector`, Colony `Workforce` & `Crafting`, `DiplomacyDrawer` faction-6 & opinion breakdown, `Event Log +/-`, `Pause -> Settings`, `Defeat`, and non-overlap geometry bounds at `1600×900 --large-ui`.
 
 **Verification criteria (0D)**: `verify_campaign_ui.gd` passes at `1280×720`, `1600×900 --large-ui`, and `1920×810 --large-ui` with zero overlap failures and zero script errors.
@@ -138,24 +136,24 @@
 
 > **Completed (20 Nov 2026)**
 
-1. **Missing `DUAL_SHEATH` back gear (`Medium`)** — [game_data.gd](../scripts/core/game_data.gd#L366), [human_mesh_builder.gd](../scripts/core/human_mesh_builder.gd#L480-L536).
+1. **Missing `DUAL_SHEATH` back gear (`Medium`)** — [game_data.gd](../scripts/core/game_data.gd), [human_mesh_builder.gd](../scripts/core/human_mesh_builder.gd).
    - *Fix*: Add `"DUAL_SHEATH"` mesh geometry to `_build_class_kit()` for `KNIFE_RAIDER`.
-2. **Blueprint / ghost GLB parity (`Medium`)** — [world_mesh_builder.gd](../scripts/core/world_mesh_builder.gd#L20-L32), [player_controller.gd](../scripts/entities/player_controller.gd#L101).
+2. **Blueprint / ghost GLB parity (`Medium`)** — [world_mesh_builder.gd](../scripts/core/world_mesh_builder.gd), [player_controller.gd](../scripts/entities/player_controller.gd).
    - *Fix*: Clone/tint `Stage_Intact` when an imported `*_stages.glb` exists so blueprints and placement ghosts match finished `SLEEPING_HUT` and `PALISADE_WALL` dimensions.
 3. **Scenery & wildlife GLBs bypass PSX material rules (`Low`)** — [world_mesh_builder.gd](../scripts/core/world_mesh_builder.gd).
    - *Fix*: Enforce `TEXTURE_FILTER_NEAREST` and `SPECULAR_DISABLED` on imported scenery and wildlife materials.
-4. **`SkinnedTribesmanTrial` vs `CragBornTrial` shader/material parity (`Medium`)** — [skinned_tribesman_trial.gd](../scripts/entities/skinned_tribesman_trial.gd#L32-L89), [crag_born_trial.gd](../scripts/entities/crag_born_trial.gd#L50-L55), [human_unit.gd](../scripts/entities/human_unit.gd), [psx_unit_skinned.gdshader](../scripts/shaders/psx_unit_skinned.gdshader#L10-L43).
-   - *Fix*: Align `snap_resolution` / `jitter_intensity`, respect `is_psx_filter_enabled()` on leader spawn (`human_unit.gd:226`), map `Mat_Wood`/`Mat_Flint`/`Mat_Hair` etc. to matching gritty textures, apply `psx_unit_skinned` (or consistent snapping) to `TrialSpear`, keep Crag-Born Foragers in Forager kit when Warhorn militia triggers (`human_unit.gd:230-231`), and audit unused uniforms / NDC snap scaling in `psx_unit_skinned.gdshader`.
-5. **Showcase & verifier hygiene (`Low`)** — [asset_showcase.gd](../scripts/tools/asset_showcase.gd), [verify_crag_born.gd](../scripts/tools/verify_crag_born.gd#L173).
+4. **`SkinnedTribesmanTrial` vs `CragBornTrial` shader/material parity (`Medium`)** — [skinned_tribesman_trial.gd](../scripts/entities/skinned_tribesman_trial.gd), [crag_born_trial.gd](../scripts/entities/crag_born_trial.gd), [human_unit.gd](../scripts/entities/human_unit.gd), [psx_unit_skinned.gdshader](../scripts/shaders/psx_unit_skinned.gdshader).
+   - *Fix*: Align snap parameters and PSX preference handling, map material slots to matching gritty textures, use consistent snapping on the trial spear, and retain the Forager kit during militia activation.
+5. **Showcase & verifier hygiene (`Low`)** — [asset_showcase.gd](../scripts/tools/asset_showcase.gd), [verify_crag_born.gd](../scripts/tools/verify_crag_born.gd).
    - *Fix*: Remove hardcoded personal UUID default path, add `remove_child(c)` before `queue_free()` in `_clear_stage()`, and replace positional `get_child(2)` lookup with a named or metadata lookup.
 
-**Verification criteria (0E)**: `verify_glb_assets.gd --require-gameplay-rig`, `verify_crag_born.gd --crag-born-trial`, `verify_crag_born.gd --check-default-roster`, `verify_valley_assets.gd`, and `asset_showcase.tscn` (7 PNGs) all pass in Forward+ with 0 errors.
+**Verification criteria (0E)**: `verify_glb_assets.gd --require-gameplay-rig`, `verify_crag_born.gd` with the default and `--check-default-roster` paths, `verify_valley_assets.gd`, and `asset_showcase.tscn` (7 PNGs) pass in Forward+ with clean logs.
 
 ---
 
 ## Phase 1: Simulation Performance & Navigation Foundation
 
-> **Status: Completed (20 Nov 2026)** — Prerequisite for [Larger valley and accessible world map](FUTURE.md#larger-valley-and-accessible-world-map) (`760×760 m`). **Active next phase: [Phase 2](#phase-2-playable-opening-tutorial--asset-rig-promotion).**
+> **Completed 20 Nov 2026.** This work provided the navigation foundation for the [expanded valley and map](FUTURE.md#larger-valley-and-accessible-world-map).
 
 ### Delivered
 1. **Spatial index & cached rosters** — [spatial_index.gd](../scripts/core/spatial_index.gd): `20 m` XZ hash grid for units, wildlife and buildings plus per-faction unit/building/leader caches. Entities register in `setup()`, update their cell each physics frame (dictionary writes only when the cell changes) and unregister on death, destruction or `_exit_tree`. `faction_id` and `is_leader` setters on `HumanUnit` (and `faction_id` on `BuildingEntity`) keep the caches correct. `GameState.get_faction_units/get_faction_buildings/get_faction_leader` read the index and fall back to container scans while it is empty. `GameState.rebuild_spatial_systems()` runs after `populate_new_world()` and `restore_from_save()`; `end_campaign()` and world clears empty it.
@@ -207,7 +205,7 @@ Verification status: `verify_phase1_nav.gd`, `verify_campaign_save.gd`, `verify_
 
 ## Phase 3: Larger 760×760 m Valley & Full-Screen World Map
 
-> **Completed 21 Nov 2026.** [Future work](FUTURE.md#larger-valley-and-accessible-world-map) · [Handoff](HANDOFF.md#track-b--phase-3-larger-760760-m-valley--full-screen-world-map)
+> **Completed 21 Nov 2026.** [Gameplay design](FUTURE.md#larger-valley-and-accessible-world-map) · [Handoff](HANDOFF.md#track-b--phase-3-larger-760760-m-valley--full-screen-world-map)
 
 - **Slice 3A (Expanded layout & `v4` saves), completed 21 Nov 2026.** New Game uses `valley_expanded_760`, with five fords, at least 170 m between settled starting camps, a 62 m growth radius, and a 190×190 navigation grid. Layout-specific rivers, cave sites, camps, wildlife territories, and bounds are shared across terrain, movement, camera, and radar. `v4` stores the layout ID, and prior versions restore `valley_classic_380` with their saved coordinates. [Layout data](../scripts/core/world_layout.gd) · [Expanded valley verifier](../scripts/tools/verify_expanded_valley.gd)
 - **Slice 3B (Full-screen World Map), completed 21 Nov 2026.** Open with `M` or a Valley Radar click, pan with right mouse, zoom with the wheel, and left-click for a waypoint. `Tab` still opens Tribal Command. Verified all three UI sizes, input capture, layout projection, and waypoint placement. [World Map overlay](../scripts/ui/world_map_overlay.gd) · [UI verifier](../scripts/tools/verify_campaign_ui.gd)
@@ -307,7 +305,7 @@ The audit started from `main` at `0f6d6de`. The Arena, skinned equipment, and ca
 - The title uses the pooled music crossfade and retains the Title ambience slider as a gain control for `TITLE`. [SoundManager](../scripts/core/sound_manager.gd)
 - Arena targeting and impacts share the same bout boundary. Forfeit clears cached targets and arena projectiles. F9/F10 during an exhibition preserves HP and recovery, clears temporary combatants and spectating, and selects music from the restored time. [Arena rules](../scripts/core/arena_rules.gd) · [Arena verifier](../scripts/tools/verify_arena_trials.gd)
 
-Run the cases in order with the Godot 4.3 console, Forward+ Vulkan, and `--fixed-fps 60`. Use the listed resolution and `--quit-after` for each script under `res://scripts/tools/`. Pass a scratch `--out-dir` to the POV and campaign UI suites. The campaign save case uses the default project resolution. All eleven cases printed their pass markers, exited `0`, and logged zero engine diagnostics on Intel UHD 620.
+All eleven cases printed their pass markers, exited `0`, and logged zero engine diagnostics on Intel UHD 620 at the end of the audit in `2a24e60`. To rerun the matrix, use the listed arguments with the roadmap launcher, in order, with Godot 4.3, Forward+ Vulkan, and `--fixed-fps 60`. Set `-Capture` for the POV and campaign UI suites. The campaign save case uses the default resolution. [Launcher](#verification-gate-commands-windows-powershell)
 
 | Script | Resolution | Frame limit | User argument | Gameplay path | Checks passed |
 | --- | --- | ---: | --- | --- | ---: |
@@ -323,46 +321,18 @@ Run the cases in order with the Godot 4.3 console, Forward+ Vulkan, and `--fixed
 | `verify_first_person_pov.gd` | `1600x900` | 1400 | `--procedural-roster` | POV and mount checks on procedural rigs | 147 |
 | `verify_first_person_pov.gd` | `1600x900` | 1400 | `--skinned-tribesman-trial` | POV and mount checks on the original leader rig | 147 |
 
-Set `$env:GODOT_EXE` to the console executable and repeat this block with each row's values. Check the pass marker, exit code and engine diagnostics together.
+For example, these commands run the wide-scale UI row at the smaller resolution and the save row at the default resolution. The current AMD save diagnostics are recorded in the handoff.
 
 ```powershell
-$suite = 'verify_arena_trials.gd'
-$resolution = '1600x900'
-$frameLimit = 1400
-$gameArgs = @()
-$qaRoot = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).ProviderPath.TrimEnd('\')
-$qa = Join-Path $qaRoot ('cf-audit-' + [guid]::NewGuid().ToString('N'))
-$oldAppData = $env:APPDATA
-$oldQaAppData = $env:CHRIST_FALLOW_QA_APPDATA
-New-Item -ItemType Directory -Path $qa -ErrorAction Stop | Out-Null
-try {
-    $env:APPDATA = $qa
-    $env:CHRIST_FALLOW_QA_APPDATA = $qa
-    $engineArgs = @('--path', (Get-Location).Path, '--rendering-method', 'forward_plus',
-        '--rendering-driver', 'vulkan', '--fixed-fps', '60', '--quit-after', $frameLimit,
-        '-s', "res://scripts/tools/$suite")
-    if ($resolution) { $engineArgs += @('--resolution', $resolution) }
-    if ($suite -in @('verify_first_person_pov.gd', 'verify_campaign_ui.gd')) {
-        $gameArgs += @("--out-dir=$qa/captures")
-    }
-    if ($gameArgs.Count) { $engineArgs += @('--') + $gameArgs }
-    & $env:GODOT_EXE @engineArgs
-    "EXIT_CODE=$LASTEXITCODE"
-} finally {
-    $env:APPDATA = $oldAppData
-    $env:CHRIST_FALLOW_QA_APPDATA = $oldQaAppData
-    $resolved = (Resolve-Path -LiteralPath $qa -ErrorAction Stop).ProviderPath
-    if ($resolved -eq $qa -and (Split-Path -Parent $resolved) -eq $qaRoot) {
-        Remove-Item -LiteralPath $resolved -Recurse -Force -ErrorAction Stop
-    }
-}
+Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1280x720 -QuitAfter 900 -Capture -GameArgs @('--large-ui')
+Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 ```
 
 ---
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **In progress.** Slice 10A is complete. The next trial is 10B-1, Lateral Guard Base Approach for Stalled Melee Allies. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for the delivered gameplay and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md#crowded-npc-movement) for the next experiment and benchmark protocol.
+> **10A complete.** 10B-1, Lateral Guard Base Approach for Stalled Melee Allies, is queued with a fresh stock control. The handoff gives the first run and its gameplay checks. [Resume with 10B-1](HANDOFF.md#resume-with-10b-1)
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -399,17 +369,17 @@ try {
 > **Reference:** Follow the matched-control protocol and scratch-log handover rules in [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) and [docs/PERFORMANCE.md](PERFORMANCE.md).
 
 1. **`10B-1` — Lateral Guard Base Approach for Stalled Melee Allies** ([PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#crowded-npc-movement)):
-   - **Scope**: Prototype a short engagement-scoped lateral approach offset in `UnitCombatAI` / `HumanUnit` when a melee Guard Base warrior reports repeated low-progress ally contact (`2,421/2,424` stalled approaches in baseline capture) toward a live hostile outside attack range; release cleanly on reaching range, target change, or order replacement.
+   - **Scope.** Prototype a short engagement-scoped lateral approach in `UnitCombatAI` and `HumanUnit` when a melee Guard Base warrior repeatedly loses progress to ally contact while approaching a live hostile outside attack range. Release it on reaching range, target loss or change, or order replacement. The original Intel probe found opposing ally contact on 2,421 of 2,424 stalled direct approaches. [Current control](PERFORMANCE.md#phase-10b-starting-control)
    - **Owned files**: `scripts/entities/unit_combat_ai.gd`, `scripts/entities/human_unit.gd`.
-   - **Acceptance & Gate**: Measure failed movement requests, time-to-attack, native `move_and_slide()` ms, and scene callback ms on `battle-off --fixed-step --samples=600` + rendered `battle` pair; verify `verify_phase1_nav.gd` and `verify_expanded_valley.gd` (for Retreat, knockback, fords, `STANDING_STONE_GATE`, and solid building routing).
+   - **Acceptance.** Compare failed movement requests, time to first attack, native slide time, and scene tick time in the 600-tick off-camera battle. Confirm the rendered camera pair if the candidate clears the fixed-step screen. Exercise targeting, Retreat and order replacement, truce, ranged behavior, knockback, fords, a rotated gate, and solid buildings. Run `verify_phase1_nav.gd` and `verify_expanded_valley.gd` for navigation regressions, and use the Rally suite for the existing truce and rotated-gate paths. [Trial protocol](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
 
 2. **`10B-2` — Distant Off-Camera `AnimationPlayer` Pose Cadence Sampling** ([PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#imported-pose-sampling)):
-   - **Scope**: Reduce `AnimationPlayer.advance()` / `seek()` sampling cadence for distant off-camera imported locomotion (`3.52 ms/tick` baseline) with accumulated delta and immediate resampling on camera return or one-shot clip transitions (`Attack`, `Hit`, `Wounded`, `Death`).
+   - **Scope.** Reduce `AnimationPlayer.advance()` and `seek()` sampling cadence for distant off-camera imported locomotion. Accumulate delta and resample promptly on camera return or one-shot clip transitions (`Attack`, `Hit`, `Wounded`, `Death`). The original Intel probe averaged 3.52 ms per tick for native sampling.
    - **Owned files**: `scripts/entities/skinned_tribesman_trial.gd`, `scripts/entities/crag_born_trial.gd`, `scripts/entities/human_unit.gd`.
    - **Acceptance & Gate**: Confirm improvements on `battle-off --fixed-step` and rendered `battle`, plus clean visual poses and shadow silhouettes across default rig, mounted POV (`verify_farming_taming.gd`), `verify_skinned_lineages.gd`, and `verify_first_person_pov.gd`.
 
 3. **`10B-3` — Directional Shadow Distance & Cascade Comparison** ([PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)):
-   - **Scope**: Compare one shorter `DirectionalLight3D` shadow distance against the stock sun (`59%–73%` of total draw submissions) and evaluate a separate cascade-count reduction as an isolated trial using matched `benchmark_campaign_frames.gd` runs.
+   - **Scope.** Compare one shorter `DirectionalLight3D` shadow distance against stock and test cascade count as a separate change. Sun shadows accounted for 59%–73% of draw submissions in the historical Intel battle. Use matched current-source benchmark runs.
    - **Owned files**: `scripts/systems/world_generator.gd` (or `Preferences` if exposed as a quality tier).
    - **Acceptance & Gate**: Inspect dawn/dusk/night, close and command zoom, weapon silhouettes, and camera-motion cascade transitions; retain only if GPU/wall times improve without unacceptable silhouette loss.
 
@@ -435,10 +405,10 @@ try {
    - **Owned files**: `tools/assets/` building generator script, `assets/models/buildings/arena_pit_stages.glb` (+ `.import`), `scripts/core/world_mesh_builder.gd`, `scripts/entities/building_entity.gd`, `tools/assets/CATALOG.md`.
    - **Acceptance & Gate**: Run `--headless --editor --path . --import`, `verify_glb_assets.gd --require-gameplay-rig`, `verify_arena_trials.gd` (checking walkable pit floor, braziers, and 4 stages), and `verify_campaign_save.gd`.
 
-4. **`10C-4` — Refresh Exported `ChristFallow.exe` Release Binary**:
-   - **Scope**: Export a fresh Windows release executable (`ChristFallow.exe`) from Godot 4.3 once Phase 10A–10C targets stabilize and update `AGENTS.md`, `README.md`, and `docs/HANDOFF.md` with the verified export date and full 11-case Forward+ gate pass.
-   - **Owned files**: Export configuration (`export_presets.cfg` if tracked), `ChristFallow.exe`, `AGENTS.md`, `README.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`.
-   - **Acceptance & Gate**: Full sequential Forward+ verification suite passes (`EXIT_CODE=0`, 0 errors) and smoke-launching the exported `ChristFallow.exe` reaches the Title Screen, New Game, and Save/Load cleanly.
+4. **`10C-4` — Windows release export**
+   - **Scope.** Prepare a Windows preset and export with Godot 4.3 once the Phase 10 targets stabilize. Store `ChristFallow.exe` and any companion files as release artifacts outside the source tree. Record the source revision, engine version, artifact location, and test results in the roadmap and handoff.
+   - **Owned files.** `export_presets.cfg` if needed, `AGENTS.md`, `README.md`, `docs/HANDOFF.md`, and `docs/ROADMAP.md`.
+   - **Acceptance.** Rerun the eleven-case Forward+ audit and regressions for the retained Phase 10 features on the release candidate. Require passing markers, exit `0`, and clean engine logs. Smoke-test Title → New Game → Save → Continue using the exported executable and isolated campaign data. [Audit matrix](#first-person-and-phases-79-audit)
 
 ---
 
@@ -450,77 +420,126 @@ try {
 - **Keep paths portable**: Never commit personal home paths (`%USERPROFILE%\...`, `$HOME/...`) or `.lnk` shortcuts into scripts, docs, or test defaults; use `$env:GODOT_EXE`, `$env:BLENDER_EXE`, `[IO.Path]::GetTempPath()`, and `--out-dir`.
 
 ### Standard autonomous slice loop
-1. **Pick one slice.** The queue through Phase 9 is complete. Pick one slice from [Phase 10](#phase-10-next-execution-queue-slices-10a10c), reviewing the stress results, ordered optimization experiments, and ranked playable proposals first. [Performance review](PERFORMANCE.md) · [Performance handover](PERFORMANCE_HANDOVER.md) · [Gameplay proposals](FUTURE.md#ranked-gameplay-and-asset-proposals)
+1. **Resume the next slice.** Phase 10A is complete. Start with 10B-1 and follow the queue in order. [Resume with 10B-1](HANDOFF.md#resume-with-10b-1)
 2. **Run baseline verifiers** in an isolated temp `APPDATA` directory before editing.
 3. **Implement minimal, localized changes** following [AGENTS.md](../AGENTS.md#godot-43--repo-engineering-conventions) (no `class_name` in preloaded helpers, explicit typing on `Variant` indexing, `remove_child` before `queue_free`).
-4. **Expand and run verifiers** under Forward+ and confirm explicit `PASSED` markers + zero `SCRIPT ERROR` / `Parse Error` / `SHADER ERROR` lines.
+4. **Run the affected verification paths** under Forward+. Confirm pass markers, exit codes, and clean script, parse, and shader checks. Record native renderer diagnostics with the host, driver, and case.
 5. **Update docs in the same change**: Mark completed items in `docs/ROADMAP.md`, update `AGENTS.md` if entry points or invariants changed, and commit/checkpoint cleanly.
 
 ### Verification gate commands (Windows PowerShell)
 
-Run each Godot command sequentially. Repeat the `$qa` setup before each invocation so it starts with fresh preferences and saves. The benchmark reports `SIMULATION BENCHMARK COMPLETE`, and the showcase gate requires seven PNGs with successful capture messages.
+Define the launcher in a PowerShell session at the project root. Run the lines for the affected gameplay paths sequentially. Each launch gets separate temporary campaign data and a log. Check the expected pass marker and exit code alongside diagnostics. For the showcase, also check the seven captured PNGs and their capture messages. [Latest verification and renderer notes](HANDOFF.md#2-verified-baseline)
 
 ```powershell
-# Portable Godot 4.3 console lookup (Windows PowerShell; on Linux/macOS export GODOT_EXE or use godot4 / /Applications/Godot.app/Contents/MacOS/Godot)
 $godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot\Godot_v4.3-stable_win64_console.exe' }
 $project = (Get-Location).Path
-$qa = Join-Path ([IO.Path]::GetTempPath()) ('cf-qa-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
-New-Item -ItemType Directory -Path $qa -Force | Out-Null
-$env:APPDATA = $qa
-$env:CHRIST_FALLOW_QA_APPDATA = $qa
 
+function Invoke-FallowCheck {
+    param(
+        [Parameter(Mandatory)] [string] $Target,
+        [Parameter(Mandatory)] [int] $QuitAfter,
+        [string] $Source = $project,
+        [string] $Resolution,
+        [int] $FixedFps = 60,
+        [string] $Driver = 'vulkan',
+        [switch] $DisableVsync,
+        [switch] $Capture,
+        [string[]] $GameArgs = @()
+    )
+
+    $qa = Join-Path ([IO.Path]::GetTempPath()) ('cf-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+    New-Item -ItemType Directory -Path $qa -ErrorAction Stop | Out-Null
+    $log = Join-Path $qa 'godot.log'
+    $previousAppData = $env:APPDATA
+    $previousQaAppData = $env:CHRIST_FALLOW_QA_APPDATA
+    $engineArgs = @('--path', $Source, '--rendering-method', 'forward_plus',
+        '--rendering-driver', $Driver, '--quit-after', $QuitAfter)
+    if ($Resolution) { $engineArgs += @('--resolution', $Resolution) }
+    if ($FixedFps) { $engineArgs += @('--fixed-fps', $FixedFps) }
+    if ($DisableVsync) { $engineArgs += '--disable-vsync' }
+    if ($Target.EndsWith('.gd')) {
+        $engineArgs += @('-s', "res://scripts/tools/$Target")
+    } else {
+        $engineArgs += $Target
+    }
+    if ($Capture) { $GameArgs += "--out-dir=$qa/captures" }
+    if ($GameArgs.Count) { $engineArgs += @('--') + $GameArgs }
+
+    try {
+        $env:APPDATA = $qa
+        $env:CHRIST_FALLOW_QA_APPDATA = $qa
+        & $godot @engineArgs *> $log
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $env:APPDATA = $previousAppData
+        $env:CHRIST_FALLOW_QA_APPDATA = $previousQaAppData
+    }
+
+    Select-String -LiteralPath $log -Pattern 'PASSED|BENCHMARK COMPLETE|PASS action Quit' |
+        ForEach-Object { $_.Line }
+    $diagnostics = @(Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR|Parse Error|SHADER ERROR|^\s*(ERROR|WARNING):')
+    "EXIT_CODE=$exitCode ENGINE_DIAGNOSTICS=$($diagnostics.Count) LOG=$log"
+}
+```
+
+```powershell
 # 1. Opening tutorial, perks, equipment, audio, arena, POV, campaign save & simulation baseline
-& $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_arena_trials.gd
-& $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 1000 -s res://scripts/tools/verify_equipment_system.gd
-& $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_audio_system.gd
-& $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_first_person_pov.gd
-& $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_perks_leveling.gd
-& $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 1200 -s res://scripts/tools/verify_opening_tutorial.gd
-& $godot --path $project --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_campaign_save.gd
+Invoke-FallowCheck verify_arena_trials.gd -Resolution 1600x900 -QuitAfter 1400
+Invoke-FallowCheck verify_equipment_system.gd -Resolution 1600x900 -QuitAfter 1000
+Invoke-FallowCheck verify_audio_system.gd -Resolution 1600x900 -QuitAfter 900
+Invoke-FallowCheck verify_first_person_pov.gd -Resolution 1600x900 -QuitAfter 1400
+Invoke-FallowCheck verify_perks_leveling.gd -Resolution 1600x900 -QuitAfter 900
+Invoke-FallowCheck verify_opening_tutorial.gd -Resolution 1600x900 -QuitAfter 1200
+Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 # 2. Campaign UI baseline
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_campaign_ui.gd -- "--out-dir=$qa/captures"
-& $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_campaign_ui.gd -- "--out-dir=$qa/captures" --large-ui
-& $godot --path $project --resolution 1920x810 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_campaign_ui.gd -- "--out-dir=$qa/captures" --large-ui
+Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1280x720 -QuitAfter 900 -Capture
+Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1600x900 -QuitAfter 900 -Capture -GameArgs @('--large-ui')
+Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1920x810 -QuitAfter 900 -Capture -GameArgs @('--large-ui')
 
 # 3. Spatial index, navigation, Rally and benchmark gates
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_phase1_nav.gd
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 2300 -s res://scripts/tools/verify_warband_rally.gd -- "--out-dir=$qa/captures"
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/benchmark_simulation.gd
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/benchmark_simulation.gd -- --expanded-valley
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_expanded_valley.gd
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_diplomacy_leaders.gd
+Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 900
+Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 2300 -Capture
+Invoke-FallowCheck benchmark_simulation.gd -Resolution 1280x720 -QuitAfter 900
+Invoke-FallowCheck benchmark_simulation.gd -Resolution 1280x720 -QuitAfter 900 -GameArgs @('--expanded-valley')
+Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 900
+Invoke-FallowCheck verify_diplomacy_leaders.gd -Resolution 1280x720 -QuitAfter 900
 
 # 4. Farming, crop jobs, taming, husbandry and mounted saves
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_farming_taming.gd -- "--out-dir=$qa/captures"
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_farming_taming.gd -- --crop-jobs "--out-dir=$qa/crop-jobs"
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_farming_taming.gd -- --crop-jobs --large-ui "--out-dir=$qa/crop-jobs-large"
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_farming_taming.gd -- "--out-dir=$qa/captures" --skinned-tribesman-trial
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_farming_taming.gd -- "--out-dir=$qa/captures" --procedural-roster
+Invoke-FallowCheck verify_farming_taming.gd -Resolution 1280x720 -QuitAfter 900 -Capture
+Invoke-FallowCheck verify_farming_taming.gd -Resolution 1280x720 -QuitAfter 1100 -Capture -GameArgs @('--crop-jobs')
+Invoke-FallowCheck verify_farming_taming.gd -Resolution 1280x720 -QuitAfter 1100 -Capture -GameArgs @('--crop-jobs', '--large-ui')
+Invoke-FallowCheck verify_farming_taming.gd -Resolution 1280x720 -QuitAfter 900 -Capture -GameArgs @('--skinned-tribesman-trial')
+Invoke-FallowCheck verify_farming_taming.gd -Resolution 1280x720 -QuitAfter 900 -Capture -GameArgs @('--procedural-roster')
 
 # 5. Asset & skinned rig gates (Forward+ display required)
-& $godot --path $project --quit-after 600 -s res://scripts/tools/verify_glb_assets.gd -- "--out-dir=$qa/glb" --require-gameplay-rig
-& $godot --path $project --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_crag_born.gd -- "--out-dir=$qa/crag"
-& $godot --path $project --quit-after 1800 -s res://scripts/tools/verify_crag_born.gd -- --check-default-roster
-& $godot --path $project --quit-after 1800 -s res://scripts/tools/verify_crag_born.gd -- --check-default-roster --procedural-roster
-& $godot --path $project --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_skinned_lineages.gd -- "--out-dir=$qa/lineages"
-& $godot --path $project --quit-after 1800 -s res://scripts/tools/verify_skinned_lineages.gd -- --procedural-roster
-& $godot --path $project --resolution 1600x900 --quit-after 900 -s res://scripts/tools/verify_valley_assets.gd -- "--out-dir=$qa/valley"
-& $godot --path $project --quit-after 600 res://scenes/asset_showcase.tscn -- "--out-dir=$qa/showcase"
+Invoke-FallowCheck verify_glb_assets.gd -QuitAfter 600 -FixedFps 0 -Capture -GameArgs @('--require-gameplay-rig')
+Invoke-FallowCheck verify_crag_born.gd -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture
+Invoke-FallowCheck verify_crag_born.gd -QuitAfter 1800 -FixedFps 0 -GameArgs @('--check-default-roster')
+Invoke-FallowCheck verify_crag_born.gd -QuitAfter 1800 -FixedFps 0 -GameArgs @('--check-default-roster', '--procedural-roster')
+Invoke-FallowCheck verify_skinned_lineages.gd -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture
+Invoke-FallowCheck verify_skinned_lineages.gd -QuitAfter 1800 -FixedFps 0 -GameArgs @('--procedural-roster')
+Invoke-FallowCheck verify_valley_assets.gd -Resolution 1600x900 -QuitAfter 900 -FixedFps 0 -Capture
+Invoke-FallowCheck res://scenes/asset_showcase.tscn -QuitAfter 600 -FixedFps 0 -Capture
 
 # 6. Command-zoom combat cues and matched battle frames
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_audio_system.gd -- --combat-cues "--out-dir=$qa/combat-cues"
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_audio_system.gd
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1000 -s res://scripts/tools/verify_equipment_system.gd
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_arena_trials.gd
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --disable-vsync --quit-after 650 -s res://scripts/tools/benchmark_campaign_frames.gd -- --scenario=battle --warmup=45 --samples=100
+Invoke-FallowCheck verify_audio_system.gd -Resolution 1280x720 -QuitAfter 900 -Capture -GameArgs @('--combat-cues')
+Invoke-FallowCheck verify_audio_system.gd -Resolution 1280x720 -QuitAfter 900
+Invoke-FallowCheck verify_equipment_system.gd -Resolution 1280x720 -QuitAfter 1000
+Invoke-FallowCheck verify_arena_trials.gd -Resolution 1280x720 -QuitAfter 1400
+Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -QuitAfter 650 -FixedFps 0 -DisableVsync -GameArgs @('--scenario=battle', '--warmup=45', '--samples=100')
 
 # 7. River Fish Weir placement, work, and damage stages
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 2350 -s res://scripts/tools/verify_river_fish_weir.gd -- "--out-dir=$qa/weir"
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_valley_assets.gd -- "--out-dir=$qa/valley"
-& $godot --path $project --rendering-method forward_plus --rendering-driver d3d12 --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_campaign_save.gd
+Invoke-FallowCheck verify_river_fish_weir.gd -Resolution 1280x720 -QuitAfter 2350 -Capture
+Invoke-FallowCheck verify_valley_assets.gd -Resolution 1280x720 -QuitAfter 1100 -Capture
+Invoke-FallowCheck verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1100 -Driver d3d12
 
 # 8. Map fog appearance, options, scouting and reload at both interface scales
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_map_fog.gd -- "--out-dir=$qa/fog-small"
-& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_map_fog.gd -- --large-ui "--out-dir=$qa/fog-large"
+Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1400 -Capture
+Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1400 -Capture -GameArgs @('--large-ui')
+
+# 9. Phase 10B Guard Base starting control
+Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--scenario=battle-off', '--fixed-step', '--warmup=45', '--samples=600')
+Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1100
+Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 1100
 ```

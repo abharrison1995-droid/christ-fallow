@@ -1,6 +1,6 @@
 # Christ Fallow asset samples
 
-Standalone 3D samples, six wildcard prototypes, and eighteen rigged dinosaur designs generated in Blender. The examples live under `tools/`, which Godot ignores in the main project. See the [asset catalog](../CATALOG.md) and [overhaul plan](../OVERHAUL.md) for how the samples fit into the game.
+Standalone 3D samples, six wildcard prototypes, and eighteen rigged dinosaur designs generated in Blender. Godot excludes the review copies under `tools/` from the main import. Production models for the promoted concepts live under `assets/models/`, including the River Fish Weir. [Asset catalog](../CATALOG.md) · [Overhaul plan](../OVERHAUL.md)
 
 ## Structures
 

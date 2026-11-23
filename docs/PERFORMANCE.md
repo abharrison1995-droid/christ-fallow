@@ -2,25 +2,31 @@
 
 ## Reproduce the measurements
 
-Run the Godot 4.3 console executable against `project.godot` in PowerShell. Start with an empty scratch directory for `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Run one rendering job at a time for a comparison on your machine.
+Use the PowerShell benchmark launcher from the project root. It runs Godot 4.3 with separate temporary campaign data per launch and preserves logs. The measured Phase 10B control below can be reproduced from the checked-in source. [Benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands)
 
 ```powershell
-$godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot\Godot_v4.3-stable_win64_console.exe' }
-$project = (Get-Location).Path
-$qa = Join-Path ([IO.Path]::GetTempPath()) ('cf-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
-New-Item -ItemType Directory -Path $qa | Out-Null
-$env:APPDATA = $qa
-$env:CHRIST_FALLOW_QA_APPDATA = $qa
-
-& $godot --path $project --resolution 1280x720 --disable-vsync --quit-after 1100 -s res://scripts/tools/benchmark_campaign_frames.gd -- --scenario=all
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/benchmark_campaign_frames.gd -- --scenario=all --fixed-step
-& $godot --path $project --resolution 1280x720 --disable-vsync --quit-after 650 -s res://scripts/tools/benchmark_campaign_frames.gd -- --scenario=battle --samples=100
-& $godot --path $project --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/benchmark_simulation.gd -- --expanded-valley
+Invoke-FallowBenchmark -Source $project -Name 'all-rendered' -ScenarioArgs @('--scenario=all')
+Invoke-FallowBenchmark -Source $project -Name 'all-fixed' -ScenarioArgs @('--scenario=all') -Fixed
+Invoke-FallowBenchmark -Source $project -Name 'battle-frames' -ScenarioArgs @('--scenario=battle', '--samples=100')
 ```
 
-Require the explicit completion marker and scan for script and renderer errors. The frame benchmark defaults to 45 warm-up frames or ticks and 180 samples per scenario. Select one scenario with `--scenario=opening`, `settlement`, `battle-on`, or `battle-off`. Select `--scenario=battle --samples=100` to measure the matched battle camera pair in fresh campaigns within one launch. Fixed step requires both `--fixed-fps 60` and `--fixed-step`. [Frame benchmark](../scripts/tools/benchmark_campaign_frames.gd) · [Legacy benchmark](../scripts/tools/benchmark_simulation.gd)
+The frame benchmark defaults to 45 warm-up frames or ticks and 180 samples per scenario. Select one scenario with `--scenario=opening`, `settlement`, `battle-on`, or `battle-off`. The `battle` scenario measures both battle cameras in fresh campaigns within one launch. The launcher pairs `--fixed-fps 60` with `--fixed-step`. For the legacy route benchmark use the roadmap commands. [Frame benchmark](../scripts/tools/benchmark_campaign_frames.gd) · [Legacy benchmark commands](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+## Phase 10B starting control
+
+On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188 and AMD Radeon Graphics driver `30.0.13016.3`. All three launches used `--resolution 1280x720 --fixed-fps 60 --quit-after 1100` and fresh temporary campaign data. They exited `0` with their pass markers and zero errors or warnings.
+
+| Case | Result |
+| --- | --- |
+| `benchmark_campaign_frames.gd -- --scenario=battle-off --fixed-step --warmup=45 --samples=600` | Scene physics tick time was **28.449 ms median**, **39.645 ms p95**, **49.160 ms p99**, and 79.725 ms max. `CAMPAIGN FRAME BENCHMARK COMPLETE`. |
+| `verify_phase1_nav.gd` | `PHASE 1 NAV & SPATIAL VERIFICATION PASSED`. |
+| `verify_expanded_valley.gd` | `EXPANDED VALLEY VERIFICATION PASSED`. |
+
+The seed was `17394` on `valley_expanded_760`. Unit node counts, including corpses, went from 171 to 157, buildings from 37 to 45, and wildlife and resources stayed at 25 and 145. This stock run measured scene tick time. The 10B-1 experiment needs matched instrumentation for failed requests, time to attack, and native slide timing. The original run's commands and logs are in `cf-handoff-b9b93150` under the local temp directory. [Trial instructions](PERFORMANCE_HANDOVER.md#crowded-npc-movement) · [Benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands)
 
 ## Test conditions
+
+These conditions apply to the historical Intel measurements through the crowded movement screen. The current AMD control and the command-zoom comparison list their own conditions.
 
 - Intel Core i5-8250U, Intel UHD Graphics 620 driver 31.0.101.2135, Windows, Godot 4.3 stable `77dcf97d8`, Forward+ and Vulkan 1.3.215. Window 1280×720 with logical HUD coordinates of 1600×900. VSync disabled for elapsed-frame sampling, 3D scale 1.0, 2× MSAA, default directional shadows, PSX filter on, brightness 1.25, and UI scale 1.0. The final rendering slice reduced sky radiance from 256 to 128.
 - Seed 17394 and `valley_expanded_760` in each scenario. The opening uses the standard campaign setup and player camera with 43 units, 37 starting buildings, 25 wildlife, and 145 resources and caves. The settlement adds 105 workers across seven roles, 14 finished buildings, and four unfinished palisades. The battle adds 128 warriors split equally among the player and three mutually hostile tribes and issues Guard Base to the player squad. Both battle views start a fresh match with the same seed and setup. The player leader stands 90 m clear of the fight, and the off-camera view center is offset by 130 m on X and 55 m on Z from the camp. The benchmark rejects sampled campaigns that pause or finish.
@@ -88,9 +94,9 @@ The measurements describe this laptop and these scenarios. Some first-pass basel
 
 ## Directional shadow attribution
 
-The 21 November 2026 baseline used the working source snapshot at `3abde8c`. The benchmark reports Godot's visible 3D and shadow draw counts and primitive counts separately. Shadow counts include repeated submissions across cascades. The total draw counter also includes work outside those two counters. [Frame benchmark](../scripts/tools/benchmark_campaign_frames.gd) · [Godot 4.3 viewport counters](https://docs.godotengine.org/en/4.3/classes/class_viewport.html#enum-viewport-renderinfotype)
+The 21 November 2026 baseline used the Intel test machine's scratch snapshot `3abde8c`. The benchmark reports Godot's visible 3D and shadow draw counts and primitive counts separately. Shadow counts include repeated submissions across cascades. The total draw counter also includes work outside those two counters. [Frame benchmark](../scripts/tools/benchmark_campaign_frames.gd) · [Godot 4.3 viewport counters](https://docs.godotengine.org/en/4.3/classes/class_viewport.html#enum-viewport-renderinfotype)
 
-Run these commands serially using the Godot and scratch `APPDATA` setup above. Use a fresh `APPDATA` directory for each launch. The local `checkpoint-stock` project contains the source at `3abde8c` and the updated benchmark. To recreate it, check out `3abde8c` in a scratch worktree, copy in the updated benchmark, and run Godot with `--headless --editor --path $stock --import`.
+The block records the original commands. The `checkpoint-stock` tree and snapshot are absent from the current checkout. Recreate comparable current-source runs from the checked-in benchmark. [Current launcher](PERFORMANCE_HANDOVER.md#benchmark-commands)
 
 ```powershell
 $review = Join-Path ([IO.Path]::GetTempPath()) 'cf-render-15a8a1aa'
@@ -119,7 +125,7 @@ The directional light accounted for about 59% of total draw submissions on camer
 
 The battle explicitly adds 28 Spearmen among its 128 warriors. The first trial built shadow-only proxies for their spear and buckler. It passed the small visual fixture, then exited with native status `0xc0000005` during the first dense battle. The second trial kept the body and spear casting and dropped buckler and chestwear shadows at 34 m from the camera. Full casts resumed below 30 m. Both levels used the shipped skinned mesh, trim materials, and bone attachments for the visible pass. [Imported kits](../scripts/entities/crag_born_trial.gd)
 
-The second trial is a single-file patch in the local run folder. Apply it to a scratch source copy at `3abde8c` and copy in the current frame benchmark to repeat the trials. The `--full-spearman-shadows` control is part of the scratch patch. Use the same `$render` arguments and fresh `APPDATA` per launch.
+The second trial used a single-file patch in the original run folder. The `--full-spearman-shadows` control came from that patch. The original commands below used two matching source trees and fresh campaign data per launch.
 
 ```powershell
 $trial = Join-Path $review 'checkpoint-project'
@@ -243,7 +249,7 @@ Scratch guard checks forced manual pause and campaign finish separately as sampl
 
 22 November 2026. **Rolled back.** The candidate skipped all eligible numbers in the off-camera fixtures. The fixed-step result was mixed, and both off-camera rendered runs had higher wall medians, p95s, and p99s than their neighboring controls. The focused gameplay checks passed.
 
-The fresh control is scratch commit `af1725476e20ba8b443db23f2777010362c42980` over `c76cf55`. It captures the working source at the start of the experiment, including the later perk, combat, and refactor work. Both variants used this checkpoint and identical counter and timing instrumentation. The candidate patch marks the ordinary number in `HumanUnit.take_damage()` for culling and checks the jittered label against the anchor viewport's active camera before allocating a label or tween. It bounds the outlined number along its full rise, accounts for Reduced Motion, and consumes both jitter draws on every valid request. The clean candidate diff is `popup-candidate.patch` in the run folder. [Human damage path](../scripts/entities/human_unit.gd) · [Popup helper](../scripts/core/combat_vfx.gd) · [Godot 4.3 camera projection](https://docs.godotengine.org/en/4.3/classes/class_camera3d.html#class-camera3d-method-unproject-position)
+The original control used scratch commit `af1725476e20ba8b443db23f2777010362c42980` over `c76cf55`. That scratch commit is absent from the current checkout. Both variants used the same gameplay snapshot and identical instrumentation. The candidate checked the jittered number against the anchor viewport's active camera before allocating a label or tween. It bounded the outlined number along its full rise, accounted for Reduced Motion, and consumed both jitter draws on every valid request. The original diff was recorded as `popup-candidate.patch` in the scratch run folder. [Human damage path](../scripts/entities/human_unit.gd) · [Popup helper](../scripts/core/combat_vfx.gd) · [Godot 4.3 camera projection](https://docs.godotengine.org/en/4.3/classes/class_camera3d.html#class-camera3d-method-unproject-position)
 
 ### Commands
 
@@ -323,7 +329,7 @@ Logs and captures are in `qa-control-1280x720-3b86`, `qa-candidate-1280x720-c688
 
 22 November 2026. Profiled a fresh control and screened a lower collision slide limit in scratch. The cap raised scene callback medians in both comparisons and changed the battle outcome. The next movement trial targets Guard Base warriors whose approach is blocked by allies.
 
-The scratch checkpoint is `c45e76abd1036d54af0c4cff2afe6e94f48930a4` over `c76cf55`, including the first-person work in the checkout. All seven launches used Godot 4.3 stable `77dcf97d8`, Forward+ and Vulkan 1.3.215 on Intel UHD Graphics 620 at 1280×720. They used the active 171-unit `battle-off` fixture, seed `17394`, 45 warm-up ticks, and 600 samples at one physics tick per frame with drawing disabled. All returned `CAMPAIGN FRAME BENCHMARK COMPLETE` with the active-campaign checks in place.
+The scratch checkpoint was `c45e76abd1036d54af0c4cff2afe6e94f48930a4` over `c76cf55` with the first-person work present at the time. All seven launches used Godot 4.3 stable `77dcf97d8`, Forward+ and Vulkan 1.3.215 on Intel UHD Graphics 620 at 1280×720. They used the active 171-unit `battle-off` fixture, seed `17394`, 45 warm-up ticks, and 600 samples at one physics tick per frame with drawing disabled. All returned `CAMPAIGN FRAME BENCHMARK COMPLETE` with the active-campaign checks in place.
 
 ### Native movement profile
 
@@ -358,9 +364,9 @@ Test a short lateral approach for melee guards repeatedly blocked by an ally whi
 
 ### Reproduce
 
-The scratch root is `Join-Path ([IO.Path]::GetTempPath()) 'cf-move-d757b8'` (under `$env:TEMP\cf-move-d757b8`). The launchers exercise `res://scripts/tools/benchmark_campaign_frames.gd` with `--rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1100` and `--scenario=battle-off --fixed-step --warmup=45 --samples=600`. Each launch uses fresh, short `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` directories.
+The original scratch root was `cf-move-d757b8` in the temp directory. That folder and its Git checkpoint are absent from the current checkout. The historical launcher used the same fixed-step scenario and engine arguments as the current control. Use the checked-in benchmark and matching scratch instrumentation for new experiments. [Current control](#phase-10b-starting-control)
 
-Install the patch and matching GDScript probe in the scratch checkpoint's `source` directory for the chosen run. Place the probe at `source/scripts/tools/npc_movement_probe.gd`. Use a fresh `-Label` for each rerun. Each recorded directory contains `profile.log` and `movement.csv`.
+The original runs used one patch and one probe for both arms of each comparison. The probe was installed at `source/scripts/tools/npc_movement_probe.gd`. Each run directory held `profile.log` and `movement.csv`.
 
 | Capture | Scratch patch and probe | Launcher and recorded labels in run order |
 | --- | --- | --- |
@@ -368,12 +374,12 @@ Install the patch and matching GDScript probe in the scratch checkpoint's `sourc
 | Matched cap screen | `movement-slide-trial.patch` and `npc_movement_probe_trial.gd` | `run-slide-trial.ps1 -Label` with `slide-control-1`, `slide-candidate-1`, `slide-candidate-2`, `slide-control-2`. Pass `-SlideCap 2` for the candidates. |
 | Guard contacts | `movement-contact-instrumentation.patch` and `npc_movement_probe_contacts.gd` | `run-slide-trial.ps1 -Label guard-contacts` at the default stock cap. Includes `movement.csv.contacts.csv`. |
 
-Run `node summarize-movement.cjs <run-directory> ...` for native times and progress or `node summarize-guard-contacts.cjs guard-contacts/movement.csv.contacts.csv` for contact counts.
+The original summary scripts were `summarize-movement.cjs` for native times and progress and `summarize-guard-contacts.cjs` for contact counts.
 
 ## AI follow-up
 
-- **Warbands.** Guard Base searches around the home camp and uses the same class-sensitive scoring as individual combat. Follow, Hold and Charge stay actor-relative. Charge can alternate between local and wide scans when it lacks a target, a useful scenario for a separate acquisition profile. Rival raids set a camp destination on each unit, then individual detection interrupts the march as opportunities appear. Fords and gates route through `ValleyNavigation`. Low-HP units retreat individually and raids can scatter on contact. A rally point and a bounded reform window would make recovery visible and give the player a way to bring separated squads back together. Start with one player squad and one ford. Test scattered troops, a truce during the approach, and an order replacement halfway across. [Unit combat and steering](../scripts/entities/human_unit.gd) · [Warband orders](../scripts/systems/combat_command_system.gd) · [Raid setup](../scripts/systems/faction_controller.gd)
-- **Workers.** The 540-tick settlement sample ended with eight workers hauling and 15 Wood delivered to stock. Thirty workers held the same gather target. Gatherers remember that target, while crop and blueprint searches can select the same job for several workers. Haulers pick the nearest eligible drop-off from their current position. A blocked approach has no explicit job failure state. Start with Farm job visibility and short crop reservations, using the Shaman rescue lease as a precedent. Keep claims transient and release them on role change, destruction or expiry. Verify two distant reachable fields, one blocked approach, a worker reassignment, and a save/load with Food in transit. Reproduce the crowding sample with `--fixed-step --scenario=settlement --samples=540`. [Worker routines](../scripts/entities/unit_ai_routines.gd) · [Colony controls](../scripts/ui/drawers/colony_drawer.gd) · [Farming verifier](../scripts/tools/verify_farming_taming.gd)
+- **Warbands.** Phase 10A-1 delivered the World Map Rally Squad order, Hold destinations, and the bounded regroup window. Its regression suite covers ford and rotated gate traversal, a mid-route truce, and order replacement. 10B-1 focuses on melee movement during individual Guard Base engagements. [Rally flow](FUTURE.md#10a-1-warband-rally-marker) · [Rally verifier](../scripts/tools/verify_warband_rally.gd)
+- **Workers.** In the historical 540-tick settlement sample, 30 workers shared a gather target, eight workers were hauling, and 15 Wood reached stock. Phase 10A-2 added job visibility and expiring field claims, and Phase 10A-4 added single-worker Fish Weir jobs. 10B-4 revisits generic resource allocation and blocked approaches. Use `--scenario=settlement --fixed-step --warmup=45 --samples=540` to start a matched current-source comparison. [Worker routines](../scripts/entities/unit_ai_routines.gd) · [Crop job flow](FUTURE.md#10a-2-colony-job-visibility--crop-reservations) · [Gatherer trial](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
 
 ## Command-zoom combat cues
 
@@ -400,13 +406,13 @@ The original machine's scratch directories under `$env:TEMP` contain the command
 
 ## Next performance priority
 
-Trial a short lateral approach for Guard Base melee warriors whose direct path to a target is blocked by an ally. Use the contact trace to reproduce the stalled approach and the fixed-step battle to measure progress and native movement cost. [Crowded NPC movement](PERFORMANCE_HANDOVER.md#crowded-npc-movement) · [Guard Base contact follow-up](#guard-base-contact-follow-up)
+Trial a short lateral approach for Guard Base melee warriors whose direct path to a target is blocked by an ally. Reproduce the contact in a small fixture and compare matched fixed-step battles for progress and native movement cost. [Current control](#phase-10b-starting-control) · [Crowded NPC movement](PERFORMANCE_HANDOVER.md#crowded-npc-movement)
 
 ## Regression verification
 
 Use the [roadmap PowerShell launcher and isolation setup](ROADMAP.md#verification-gate-commands-windows-powershell). Run at 1280×720 with `--fixed-fps 60` and a fresh scratch directory for each command. The recorded suite checks use the normal source project with Forward+. For save, navigation, expanded valley, and diplomacy assertions, add `--disable-render-loop` if only the gameplay assertions are needed.
 
-The suites below returned exit code 0 with their explicit pass markers, including `PASS action Quit` for the UI suite and `CRAG-BORN PILOT PASSED` for the rig. Godot reported startup shader cache initialization errors in the sandbox. Script, parse, and shader compilation checks remained clear in these runs. The legacy expanded benchmark also completed with 40/40 ford routes and a 0.081 ms median route query. Its developed-settlement monitor still recorded second-scale peaks, so use the per-tick and rendered timings above for the stress comparison.
+The historical Intel runs below returned exit code 0 with explicit pass markers, including `PASS action Quit` for the UI suite and `CRAG-BORN PILOT PASSED` for the rig. Godot reported startup shader cache initialization errors in that environment. Script, parse, and shader compilation checks remained clear. The legacy expanded benchmark completed with 40/40 ford routes and a 0.081 ms median route query. Use the per-tick and rendered timings above for the stress comparison. [Current verification status](HANDOFF.md#2-verified-baseline)
 
 | Suite | Gameplay path |
 | --- | --- |

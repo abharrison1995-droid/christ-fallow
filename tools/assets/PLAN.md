@@ -1,10 +1,10 @@
 # Asset Pipeline Improvement Plan
 
-**Status** — complete. This document records the tooling, building integration, and single-leader trial batches. Find current commands in the [asset pipeline guide](README.md) and remaining visual work in the [asset rollout](OVERHAUL.md).
+**Completed.** This is the original tooling, building integration, and single-leader pilot record. The current pipeline guide covers the production roster and stage contracts. Phase 10C contains the queued campaign integrations. [Asset commands](README.md) · [Asset rollout](OVERHAUL.md) · [Phase 10C](../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 ## Objective
 
-Make the Blender-to-Godot pipeline reliable enough for unattended asset generation, correct the current building integration, and prove the imported character on one playable unit before expanding its use.
+Build an unattended Blender-to-Godot pipeline, correct the original hut and palisade integration, and verify the imported character on one playable unit before expanding its use.
 
 ## Completed implementation sequence
 
@@ -19,7 +19,7 @@ Make the Blender-to-Godot pipeline reliable enough for unattended asset generati
 ## Verification used for the rollout
 
 - The first batch completed passes 1–3. The second batch used the same generation and verification path for passes 4 and 5.
-- The prototype gate required a working Idle clip. The gameplay gate also checked Walk, UVs, and faction trim. The second batch passed the gameplay gate before publishing the rig.
+- The pilot's prototype gate required Idle. Its gameplay gate added Walk, UVs, and faction trim. The current gameplay gate also checks Work, Wounded, Attack, Hit, and Death. [Current rig contract](README.md#character-contract)
 - Use the normal asset import and gameplay loading paths. Keep saves and captures in temporary directories. Check both imported buildings and a procedural fallback.
 - Record the Blender and Godot versions, output paths, and verification result when handing off each batch.
 
@@ -33,6 +33,6 @@ The verifier rejected an incorrectly named damage stage and a character mesh wit
 
 Passes 4 and 5 were completed with Blender 4.5.16 LTS and Godot 4.3 Forward+. The damaged hut has torn thatch and exposed rafters. Its critical stage leaves broken timbers and scraps. The damaged palisade has a snapped stake, and the faction marker wraps the beam on the intact and damaged stages. All four stages were reviewed at gameplay zoom with the PSX filter enabled.
 
-`build_assets.ps1 -RequireGameplayRig` verified and published the three regenerated GLBs. The new tribesman passed bone, weight, UV, faction material, and looping animation checks. A live campaign tested movement, turning, the great-spear grip, and save/load with the opt-in player leader. Attacks switched to the procedural animation, and a default campaign used the procedural leader throughout.
+`build_assets.ps1 -RequireGameplayRig` verified and published the three regenerated GLBs. The pilot passed bone, weight, UV, faction material, and looping animation checks. The opt-in leader passed movement, turning, spear grip, and save/load. At that stage, attacks and the default roster still used procedural animation. Later batches added the skeletal action clips and promoted the full lineage roster.
 
 The plan closed with the single-leader trial. See the [launch instructions](README.md#play-the-leader-trial) and the later [Crag-Born pilot review](README.md#crag-born-pilot).

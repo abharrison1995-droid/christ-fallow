@@ -26,6 +26,20 @@ $out = Join-Path ([System.IO.Path]::GetTempPath()) 'christ-fallow-individual-ass
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_tribesman_rig.py -ScriptArgs @('--out-dir', $out)
 ```
 
+### Stage a source copy
+
+Run this block before an individual production batch. Define `Invoke-FallowCheck` using the roadmap launcher in the same session. Each verification call sets isolated data and reports its log and capture directory. The generation and import steps point at `$staged`. [Verification launcher](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot/Godot_v4.3-stable_win64_console.exe' }
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ('cf-assets-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+$staged = Join-Path $scratch 'project'
+New-Item -ItemType Directory -Path $staged -ErrorAction Stop | Out-Null
+foreach ($entry in 'project.godot', 'icon.svg', 'icon.svg.import', 'assets', 'scenes', 'scripts') {
+    Copy-Item -LiteralPath $entry -Destination $staged -Recurse -ErrorAction Stop
+}
+```
+
 ## Building contract
 
 - Put `Stage_Intact`, `Stage_Damaged`, `Stage_Critical`, and `Stage_Rubble` directly under the imported scene root. Each stage needs renderable mesh geometry.
@@ -45,7 +59,7 @@ Use `-RequireGameplayRig` before publishing an updated character. The stricter c
 After importing the source project, launch from PowerShell in the project root:
 
 ```powershell
-$godot = Join-Path $env:LOCALAPPDATA 'Godot/Godot_v4.3-stable_win64_console.exe'
+$godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot/Godot_v4.3-stable_win64_console.exe' }
 & $godot --path . -- --skinned-tribesman-trial
 ```
 
@@ -53,29 +67,21 @@ The launch flag selects the imported `tribesman_base.glb` model for the active p
 
 ## Crag-Born pilot
 
-Crag-Born Foragers and adult Spearmen outside the leader slot use the imported skinned rig by default. The two men have broad or cropped silhouettes, and the two women wear braids or twin knots. The girl wears a short braid, and the boy has swept hair and a hide tunic. The children share a smaller rig scale with larger heads and narrower limbs. The runtime uses age, gender, and the saved unit ID to select the body, and role and class to select the kit. `--procedural-roster` switches to procedural meshes. `--crag-born-trial` remains a compatibility no-op.
+Crag-Born Foragers and adult Spearmen were the first roster units promoted to the shared rig. All seven lineages now use it by default, including adult leaders. The two Crag-Born men have broad or cropped silhouettes, and the two women wear braids or twin knots. The girl wears a short braid, and the boy has swept hair and a hide tunic. The runtime uses age, gender, and the saved unit ID to select the body, and role and class to select the kit. Use `--procedural-roster` to review the procedural models. [Roster inventory](CATALOG.md#skinned-lineage-bodies-and-gear)
 
 Both kits fit the shared bone names and rest transforms. The rigid weapon and offhand GLBs use grip origins and mount on `Hand.R` and `Hand.L`. The spear and sickle point up in the source model. The chestwear and the basket follow `Chest`. Offsets and carry angles use model rest axes, with `-Z` forward in Godot. `FactionTrim` marks the shared belt and cloth, the buckler ring and chest guard trim, and the basket rim and workwear. The Spearman uses `GuardIdle` and `GuardWalk`, based on the original breathing and stride with raised arms. [Shared loader](../../scripts/entities/crag_born_trial.gd)
 
 ### Reproduce the review
 
-Run from the project root in PowerShell. The generator writes six Crag-Born body GLBs and six rigid kit GLBs under the staged `assets/models` tree. `--lineage crag_born` generates only the bodies. Use a fresh, isolated `APPDATA` and set `CHRIST_FALLOW_QA_APPDATA` to the same directory for each Godot invocation.
+Stage a source copy first. The generator writes six Crag-Born body GLBs and six rigid kit GLBs under its `assets/models` tree. `--lineage crag_born` generates just the bodies. [Staging setup](#stage-a-source-copy)
 
 ```powershell
-$godot = Join-Path $env:LOCALAPPDATA 'Godot/Godot_v4.3-stable_win64_console.exe'
-$scratch = Join-Path ([IO.Path]::GetTempPath()) ('christ-fallow-crag-born-' + [guid]::NewGuid())
-$staged = Join-Path $scratch 'project'
-$review = Join-Path $scratch 'review'
-New-Item -ItemType Directory -Path $staged, $review | Out-Null
-foreach ($entry in 'project.godot', 'icon.svg', 'icon.svg.import', 'assets', 'scenes', 'scripts') {
-    Copy-Item -LiteralPath $entry -Destination $staged -Recurse
-}
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_crag_born.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
 if ($LASTEXITCODE -ne 0) { throw 'Crag-Born generation failed' }
-& $godot --headless --editor --path $staged --import --log-file (Join-Path $review 'import.log')
-& $godot --path $staged --resolution 1600x900 --quit-after 1800 --log-file (Join-Path $review 'pilot.log') --script res://scripts/tools/verify_crag_born.gd -- "--out-dir=$review"
-& $godot --path $staged --quit-after 1800 --log-file (Join-Path $review 'default.log') --script res://scripts/tools/verify_crag_born.gd -- --check-default-roster
-& $godot --path $staged --quit-after 1800 --log-file (Join-Path $review 'procedural.log') --script res://scripts/tools/verify_crag_born.gd -- --check-default-roster --procedural-roster
+& $godot --headless --editor --path $staged --import --log-file (Join-Path $scratch 'import.log')
+Invoke-FallowCheck verify_crag_born.gd -Source $staged -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture
+Invoke-FallowCheck verify_crag_born.gd -Source $staged -QuitAfter 1800 -FixedFps 0 -GameArgs @('--check-default-roster')
+Invoke-FallowCheck verify_crag_born.gd -Source $staged -QuitAfter 1800 -FixedFps 0 -GameArgs @('--check-default-roster', '--procedural-roster')
 ```
 
 Check for `CRAG-BORN PILOT PASSED` and `DEFAULT ROSTER CHECK PASSED` and for clean logs. The verifier writes `crag-born-six-variants.png` at the default 12 m camera distance and 58° FOV with the PSX post-process enabled. Its first row shows both men and the boy, and its second row shows both women and the girl. It also writes the original format of the [kit comparison sheet](previews/crag-born-comparison.png), including a rear view for basket fit and a child Spearman attachment study.
@@ -95,8 +101,8 @@ Goliath and Swift-Kin each have two men, two women, a boy, and a girl. The new G
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_crag_born.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'), '--lineage', 'goliath', '--lineage', 'swift_kin')
 & $godot --headless --editor --path $staged --import
-& $godot --path $staged --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_skinned_lineages.gd -- "--out-dir=$review"
-& $godot --path $staged --quit-after 1800 -s res://scripts/tools/verify_skinned_lineages.gd -- --procedural-roster
+Invoke-FallowCheck verify_skinned_lineages.gd -Source $staged -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture
+Invoke-FallowCheck verify_skinned_lineages.gd -Source $staged -QuitAfter 1800 -FixedFps 0 -GameArgs @('--procedural-roster')
 ```
 
 Look for `SKINNED LINEAGES VERIFICATION PASSED`. The live campaign probe exercises six-body spawning, role changes, child growth, save/load, guard walk, thrust, gathering, hit flash, wounded and death playback, and corpse scaling. The verifier checks all body and kit combinations and writes `goliath-six-variants.png`, `crag-born-six-variants.png`, and `swift-kin-six-variants.png` at a shared camera distance. The first row of each sheet shows both men and the boy. The second shows both women and the girl. `skinned-lineages.png` compares the lineages side by side. [Verifier](../../scripts/tools/verify_skinned_lineages.gd)
@@ -134,7 +140,7 @@ The Knife-Raider carries twin dirks and sheaths, the Archer carries a bow and qu
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_role_kits.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
 & $godot --headless --editor --path $staged --import
-& $godot --path $staged --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_role_kits.gd -- "--out-dir=$review"
+Invoke-FallowCheck verify_role_kits.gd -Source $staged -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture
 ```
 
 Use isolated `APPDATA` for each run. `ROLE KIT VERIFICATION PASSED` confirms live class changes, both hands and back attachments, animation binding, equipment changes, and melee contact or ranged release. `combat-kits.png` shows Knife-Raider, Archer, Club Brute, and Javelineer from left to right. [Role kit probe](../../scripts/tools/verify_role_kits.gd)
@@ -163,20 +169,13 @@ The isolated Forward+ role, diplomacy, and farming probes passed, including proc
 
 The wind-bent pine, moss limestone, and berry thicket use the existing tree, stone, and berry resource slots. The reed beds follow both riverbanks in each layout. Tusked Boar and Sabertooth keep their wildlife IDs, roaming, and immediate attack damage. Their GLBs face Godot local `-Z` and export a one-shot `Bite`. The asset verifier runs on the classic layout to compare imported assets against the original terrain. [Layout definitions](../../scripts/core/world_layout.gd)
 
-To regenerate the original four scenery GLBs and two wildlife GLBs, run from the project root in PowerShell. [Original Forward+ comparison](previews/valley-assets.png)
+To regenerate the original four scenery GLBs and two wildlife GLBs, stage a source copy from the project root. [Staging setup](#stage-a-source-copy) · [Original Forward+ comparison](previews/valley-assets.png)
 
 ```powershell
-$godot = Join-Path $env:LOCALAPPDATA 'Godot/Godot_v4.3-stable_win64_console.exe'
-$scratch = Join-Path ([IO.Path]::GetTempPath()) ('christ-fallow-valley-' + [guid]::NewGuid())
-$staged = Join-Path $scratch 'project'
-New-Item -ItemType Directory -Path $staged | Out-Null
-foreach ($entry in 'project.godot', 'icon.svg', 'icon.svg.import', 'assets', 'scenes', 'scripts') {
-    Copy-Item -LiteralPath $entry -Destination $staged -Recurse
-}
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_valley_assets.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
 if ($LASTEXITCODE -ne 0) { throw 'Valley asset generation failed' }
 & $godot --headless --editor --path $staged --import --log-file (Join-Path $scratch 'import.log')
-& $godot --path $staged --resolution 1600x900 --quit-after 900 --log-file (Join-Path $scratch 'review.log') --script res://scripts/tools/verify_valley_assets.gd -- "--out-dir=$scratch"
+Invoke-FallowCheck verify_valley_assets.gd -Source $staged -Resolution 1280x720 -QuitAfter 1100 -Capture
 ```
 
 Check for `VALLEY ASSETS PASSED` and clean logs. The campaign probe covers imported resources, `E` harvesting, roaming, prey detection, jaw motion, attack replay, and pause. The comparison sheet shows four attack poses with PSX enabled. Missing imports fall back to procedural meshes.
@@ -190,7 +189,7 @@ After staging the project as above, use fresh isolated `APPDATA` and `CHRIST_FAL
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\examples\generate_examples.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'), '--production')
 & $godot --headless --editor --path $staged --import
-& $godot --path $staged --resolution 1600x900 --quit-after 900 -s res://scripts/tools/verify_valley_assets.gd -- "--out-dir=$scratch"
+Invoke-FallowCheck verify_valley_assets.gd -Source $staged -Resolution 1600x900 -QuitAfter 900 -FixedFps 0 -Capture
 ```
 
 Check `VALLEY ASSETS PASSED` and inspect `valley-assets.png` and `valley-buildings.png`. The verifier exercises blueprint completion, damage stages, arrow origin and rubble clearance, plus Slateback armor, Reedjaw’s dodge window and projectile hit volume. [Valley verifier](../../scripts/tools/verify_valley_assets.gd) · [Damage and save fixtures](../../scripts/tools/verify_campaign_save.gd)
@@ -202,7 +201,7 @@ The gate appears in Build → Defences. It uses the four-stage prototype with fa
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_standing_gate.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
 & $godot --headless --editor --path $staged --import
-& $godot --path $staged --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_standing_gate.gd -- "--out-dir=$review"
+Invoke-FallowCheck verify_standing_gate.gd -Source $staged -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture
 ```
 
 Use isolated app data. The Forward+ probe places a blueprint, checks leader and AI routes at all eight rotations, walks a colonist through the opening, and reloads the critical gate before testing rubble. It writes `standing-stone-gate.png`. [Gate verifier](../../scripts/tools/verify_standing_gate.gd)
@@ -214,7 +213,7 @@ Each new nomadic pack includes one Flintmask Scout. The carved mask and hooked c
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_flintmask_scout.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
 & $godot --headless --editor --path $staged --import
-& $godot --path $staged --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_flintmask_scout.gd -- "--out-dir=$review"
+Invoke-FallowCheck verify_flintmask_scout.gd -Source $staged -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture
 ```
 
 The Forward+ probe covers actual cave spawning, attack contact, the full skin lifecycle, reload, invalid archetypes, and `--procedural-roster`. It writes `flintmask-scout.png`. [Scout verifier](../../scripts/tools/verify_flintmask_scout.gd)
@@ -226,7 +225,7 @@ The economy batch imports the Campfire, Forager Lodge, and Crafting Pit at the e
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_settlement_assets.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'), '--batch', 'settlement')
 & $godot --headless --editor --path $staged --import
-& $godot --path $staged --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_settlement_assets.gd -- --batch=settlement "--out-dir=$review"
+Invoke-FallowCheck verify_settlement_assets.gd -Source $staged -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture -GameArgs @('--batch=settlement')
 ```
 
 With isolated app data, `SETTLEMENT ASSET VERIFICATION PASSED` covers rotated placement, building behavior, hostile damage stages, reload, and rubble. `settlement-buildings.png` shows Campfire, Lodge, and Pit across all four stages. The opening tutorial and campaign save suites also passed. [Settlement verifier](../../scripts/tools/verify_settlement_assets.gd)
@@ -240,7 +239,7 @@ The woodland batch adds a bounding Deer with antlers and a Dire Wolf with a dark
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_wildlife_lineup.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'), '--batch', 'woodland')
 & $godot --headless --editor --path $staged --import
-& $godot --path $staged --resolution 1600x900 --quit-after 1800 -s res://scripts/tools/verify_wildlife_lineup.gd -- --batch=woodland "--out-dir=$review"
+Invoke-FallowCheck verify_wildlife_lineup.gd -Source $staged -Resolution 1600x900 -QuitAfter 1800 -FixedFps 0 -Capture -GameArgs @('--batch=woodland')
 ```
 
 Use isolated app data. `WILDLIFE LINEUP VERIFICATION PASSED` covers both layouts, wild flight, deer taming and ownership, wolf pursuit and bite, torso projectile contact, hunting yields, and save/load. `woodland-wildlife.png` compares both animals. The valley asset and farming regressions also passed. [Wildlife verifier](../../scripts/tools/verify_wildlife_lineup.gd)
@@ -257,11 +256,13 @@ Run the farming verifier with `--out-dir` to capture `mounted-leader.png`. Run i
 
 ## River Fish Weir
 
-The production weir carries the prototype's woven funnel and basket through four damage stages. Its authored `4 × 1 × 4 m` collider matches the runtime box. The active valley layout applies the rotated footprint to the shoreline and leaves clearance for ford approach cells. [Building contract](#building-contract) · [Prototype review](examples/WILDCARD.md) · [Bank geometry](../../scripts/core/world_layout.gd)
+The production weir carries the prototype's woven funnel and basket through four damage stages. Its authored `4 × 1 × 4 m` collider matches the runtime box. The active valley layout checks the rotated footprint against the shoreline and ford approach cells. Start with a fresh staged copy. [Staging setup](#stage-a-source-copy) · [Building contract](#building-contract) · [Prototype review](examples/WILDCARD.md) · [Bank geometry](../../scripts/core/world_layout.gd)
 
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_wildcard_models.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'), '--weir-stages')
 & $godot --headless --editor --path $staged --import
+Invoke-FallowCheck verify_river_fish_weir.gd -Source $staged -Resolution 1280x720 -QuitAfter 2350 -Capture
+Invoke-FallowCheck verify_valley_assets.gd -Source $staged -Resolution 1280x720 -QuitAfter 1100 -Capture
 ```
 
 The command exports `buildings/river_fish_weir_stages.glb` under the supplied model directory. Two Blender 4.5.16 exports matched byte for byte. The weir verifier saves `weir-blueprint.png` and `weir-fishing.png`. The valley asset verifier shows all four silhouettes in the last row of `valley-buildings.png`. [Verification commands](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell)

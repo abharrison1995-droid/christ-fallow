@@ -1,12 +1,12 @@
 # Future development
 
-See the [master roadmap](ROADMAP.md) for sequencing. New campaigns use the 760 m valley. Legacy campaigns keep their original terrain. [Shared layout definitions](../scripts/core/world_layout.gd)
+This file records the gameplay design delivered through Phase 10A. New campaigns use the 760 m valley. `v4` saves preserve their layout and `v1`–`v3` load on the classic 380 m terrain. [Shared layout definitions](../scripts/core/world_layout.gd) · [Remaining work](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c)
 
 ## Playable opening tutorial
 
 > **Status: Delivered (20 November 2026; polished 22 November 2026)** — Implemented in [Phase 2A](ROADMAP.md#slice-2a--playable-opening-tutorial), polished in [Phase 6](ROADMAP.md#phase-6-tribal-level-perks--skills-system--opening-tutorial-polish-completed-22-nov-2026), and verified by [verify_opening_tutorial.gd](../scripts/tools/verify_opening_tutorial.gd).
 
-Build on the Awakening Guide with a hands-on tutorial at the start of **New Game**. Teach one action at a time in the player's own campaign so the tribe and buildings carry into normal play.
+The Awakening Guide teaches one action at a time in **New Game**. The tribe and buildings carry into normal play.
 
 - [x] **Recruit the first tribesfolk.** Point out a nearby wanderer, show the `E` recruit prompt as the leader approaches, then guide the player through recruiting three wanderers.
 - [x] **Found the village.** Highlight **Build** (`B`), guide the player to the Tribal Campfire, and demonstrate how to place it on clear ground.
@@ -33,21 +33,17 @@ Both valleys include the Slateback Boar and Reedjaw in layout-specific territori
 - [x] **Add a full-screen World Map.** `M` or a Valley Radar click opens a pannable map with zoom, camps, caves, fords, the player, and the current objective. Left-click places a waypoint on the map and radar. `Tab` opens Tribal Command. [Optional Fog of War](#10a-5-optional-world-map-fog-of-war)
 - [x] **Version the layout in saves.** `v4` records the layout ID. `v1` through `v3` load in `valley_classic_380` with their saved coordinates. Switching layouts regenerates the appropriate terrain and caves.
 
-**Ready to ship when** all starting tribes can grow a useful colony, resources and crossings are reachable, raids still travel and resolve, and map markers agree with in-world positions across pan, zoom, and save/load.
-
 The expanded valley verifier covers camp spacing, cross-bank routes, distant colony construction, world-to-map projection through pan and zoom, waypoint placement, and layout save/load. The UI verifier covers both map entry points and `Tab` routing at all three supported review sizes. [Expanded valley verifier](../scripts/tools/verify_expanded_valley.gd) · [Campaign UI verifier](../scripts/tools/verify_campaign_ui.gd)
 
 [Terrain and spawning](../scripts/systems/world_generator.gd) · [Camp presets](../scripts/core/game_data.gd) · [Radar](../scripts/ui/minimap_widget.gd) · [HUD keyboard routing](../scripts/ui/hud_controller.gd) · [Save handling](../scripts/core/campaign_save.gd)
 
 ## Tribal leaders and diplomacy
 
-Build on the leaders already present in the player tribe and rival colonies. Give every settled tribe and independent village a named leader who is both its strongest individual fighter and its diplomatic representative.
+Each settled tribe and independent village has a named leader who serves as its fighter and diplomatic representative.
 
 - [x] **Make leaders easy to recognise.** Settled leaders have faction-specific crests and titles alongside their names and lineage silhouettes.
 - [x] **Negotiate with the leader.** Press `E` nearby for gifts, peace, and alliance actions. Diplomacy lists the live representative’s name and location.
 - [x] **Handle succession and conquest together.** A living settlement facing a third-party leader kill can promote an adult successor. Player and qualifying allied victories preserve their conquest decisions across save and load. Tributaries appoint a representative and deliver available stock on day changes. Peace blocks new hostilities through two day changes.
-
-**Ready to ship when** a player can identify a village's strongest fighter as its leader, negotiate an alliance with that leader, and find the correct representative after succession or reload.
 
 The Forward+ probe covers `E` negotiation, gifts, alliance, truce expiry, stock-backed tribute, succession, and conquest reload. [Diplomacy verifier](../scripts/tools/verify_diplomacy_leaders.gd)
 
@@ -114,18 +110,18 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 - The weir has four imported damage stages. Campaign `v4` restores the building, rotation, damage, and Food in transit. The short worker reservation starts fresh after reload. [Live model and verification](../tools/assets/README.md#river-fish-weir)
 
 ### 10A-5: Optional World Map Fog of War
-- Choose **World Map Fog of War** in Awakening. **Title → Settings → Display** sets the default for new campaigns. **Pause → Settings → Display** controls the active campaign.
+- Choose **World Map Fog of War** in Awakening. **Title → Settings → Display → Fog of War for new campaigns** sets the default. **Pause → Settings → Display → World Map Fog of War** controls the active campaign.
 - The leader, tribespeople, and completed Watchtowers reveal 20 m sectors. Explored camps, caves, and fords stay on both maps. Moving contacts appear within current sight. Place waypoints in either revealed or unexplored ground. [Sight and discovery rules](../scripts/core/map_exploration.gd)
 - Turning fog off shows the full valley and pauses exploration. Turning it on resumes from earlier discoveries and reveals current sight. Campaign `v4` saves the mode and discoveries. Older saves open with fog off. [Verification commands](ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ## Ranked gameplay and asset proposals
 
-Performance optimization tracks alongside these gameplay proposals — see the [Campaign performance review](PERFORMANCE.md) for current Forward+ measurements and the [Performance plan and handover](PERFORMANCE_HANDOVER.md) for the ordered experiment queue (crowded NPC movement, distant pose sampling, shadows, and worker allocation).
+All five proposals shipped in Phase 10A. The table preserves their original ranking and links to the delivered flows. The performance handoff owns the next trial. [Resume with 10B-1](HANDOFF.md#resume-with-10b-1)
 
-| Rank | Player benefit | Effort and dependencies | First playable release |
-| --- | --- | --- | --- |
-| 1. Warband rally (`10A-1`) | A squad separated by terrain or combat can regroup at a visible destination. | Medium. Build on squad orders, the existing hold offsets, and ford-aware navigation. Limit the first release to one squad so formation changes stay legible at choke points. | Give the selected squad one rally marker and a brief order-confirmation sound using the existing warhorn and HUD route. Verify a scattered squad rallies across one ford, takes a new order mid-route, and fits through the gate. |
-| 2. Colony job visibility and reservations (`10A-2`) | Players can see why a worker is idle and finish parallel jobs with less crowding. | Medium. Build on Colony → Workforce, crop and blueprint state, and the Shaman rescue lease pattern. Lease expiry and role changes need explicit coverage. | Show current crop jobs in Fields & Herds, then give Farmers short-lived field claims. Verify three Farmers share two fields and reassign after a field is destroyed or a role changes. |
-| 3. Large-battle readability (`10A-3`, implemented) | Players can distinguish bow shots, javelin throws, and heavy impacts at command zoom. | Ranged release streaks and landed impact rings share a bounded effect pool and use throttled audio. | [Four-faction cue review](#10a-3-large-battle-command-zoom-readability) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues) |
-| 4. River Fish Weir (`10A-4`, implemented) | A river settlement gains a daytime source of Food. | A rotated bank footprint protects ford approaches. One Forager works each completed weir and brings fish to storage. | [Weir placement, work, and reload](#10a-4-river-fish-weir-promotion) |
-| 5. Optional World Map Fog of War (`10A-5`, implemented) | Players can uncover the valley through scouting. | The World Map and Valley Radar share one exploration mask. Live sight follows the leader, units, and completed Watchtowers. | [Campaign settings, scouting, and saves](#10a-5-optional-world-map-fog-of-war) |
+| Rank | Delivered feature | Player benefit |
+| --- | --- | --- |
+| 1 | [Warband Rally](#10a-1-warband-rally-marker) | A selected squad separated by terrain or combat can regroup at one visible destination. |
+| 2 | [Colony jobs and crop claims](#10a-2-colony-job-visibility--crop-reservations) | Players see what workers are doing or waiting for, and Farmers distribute across fields. |
+| 3 | [Command-zoom combat cues](#10a-3-large-battle-command-zoom-readability) | Players can distinguish bow shots, javelin throws, and heavy impacts at command zoom. |
+| 4 | [River Fish Weir](#10a-4-river-fish-weir-promotion) | A river settlement gains a daytime source of Food. |
+| 5 | [Optional map fog](#10a-5-optional-world-map-fog-of-war) | Players can uncover the valley through scouting. |

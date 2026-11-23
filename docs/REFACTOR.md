@@ -1,6 +1,6 @@
 # Codebase refactor plan
 
-**First pass implemented 20 November 2026; second extraction pass implemented 22 November 2026.** The rebuilt title screen and in-game UI were the reference for comparing behavior and layout.
+**Completed.** The first pass landed on 20 November 2026 and the second on 22 November 2026. This file records both passes and their original verification. Phase 1 delivered spatial indexing and valley navigation, and Phase 3 advanced saves to `v4`. Use the agent guide for current ownership and the handoff for the next slice. [Agent guide](../AGENTS.md) · [Phase 1](ROADMAP.md#phase-1-simulation-performance--navigation-foundation) · [Phase 3](ROADMAP.md#phase-3-larger-760760-m-valley--full-screen-world-map) · [Current handoff](HANDOFF.md#resume-with-10b-1)
 
 ## Goal
 
@@ -13,7 +13,7 @@ Give campaign rules, session lifecycle, and UI panels clear owners so each can c
 | The HUD advanced the Awakening Guide and paid its reward during refresh. Drawer callbacks wrote patron and tenet choices into faction data. | Put campaign rules behind shared actions before extracting UI panels. A hidden, rebuilt, or replaced panel should have no effect on whether a rule runs. |
 | The title mounted the world directly. `GameState` combined scene references, file access, campaign state, and the load sequence. | Define one start/load/end sequence. `game_started` can fire before the world is ready. |
 | `HumanUnit` combined stats, gear, animation, damage, faction transitions, and combat AI. | Extract calculations and threat decisions first. Reuse `UnitAIRoutines` and `BlessingEffects`, and let the unit retain lifecycle and presentation. |
-| Simulation loops scan scene containers, and the ground, placement, and radar used extents defined in different files. | Measure scan cost before indexing. Keep each existing extent and document its purpose in the shared layout. |
+| Simulation loops scanned scene containers, and the ground, placement, and radar used extents defined in different files. | Measure scan cost before indexing. Keep each existing extent and document its purpose in the shared layout. |
 
 [HUD controller](../scripts/ui/hud_controller.gd) · [Drawer builders](../scripts/ui/hud_drawers.gd) · [GameState](../scripts/core/game_state.gd) · [World manager](../scripts/systems/world_generator.gd) · [HumanUnit](../scripts/entities/human_unit.gd)
 
@@ -23,7 +23,7 @@ Give campaign rules, session lifecycle, and UI panels clear owners so each can c
 
 - Bring the smallest useful parts of the 20 November UI probes into a repo-owned `SceneTree` verifier. Exercise controls through the title scene, HUD buttons, and viewport input. Keep generated fixtures, saves, and captures in an isolated scratch directory.
 - Cover Start → Awakening → recruit three wanderers with `E` → place the Campfire through `B` and the HUD button. Check the Peace Buffer, blocked input while a drawer is open, `Esc` precedence, and guide completion or skip. Include repeated title → campaign → title cycles and conquest modal ownership.
-- Add a focused persistence probe for a current `v3` round trip, representative `v1` and `v2` saves, a malformed or unsupported save, and an in-session reload. Assert live state and signal order. Reuse the existing asset verifiers for mesh, collider, and rig contracts.
+- The first pass added a focused persistence probe for a `v3` round trip, representative `v1` and `v2` saves, a malformed or unsupported save, and an in-session reload. It asserted live state and signal order and reused asset verifiers for mesh, collider, and rig contracts.
 
 **Exit check.** The two probes report explicit success, and a clean Forward+ run captures the title, opening HUD, Build, and a modal at 1600×900 and 720p. Include a wide layout and both ends of the UI scale range when setting the visual baseline.
 
@@ -50,9 +50,9 @@ Give campaign rules, session lifecycle, and UI panels clear owners so each can c
 - Reproduce the intermittent title shutdown warning recorded below. Check both the normal Quit button and process exit, including title ambience disposal, when verifying session teardown.
 - Keep restore pairs close to the owning entity. Preserve unit IDs where valid, repair missing or duplicate IDs as today, and retain serialized cooldowns, faction state, warhorn, squad orders, pending conquest, and damage stages. Keep `ui_preferences.cfg` separate.
 
-**Exit check.** Invalid loads leave the active campaign intact. `campaign_loaded` follows live restoration and combat-command restore. Pending conquest opens after that signal. Cold load, quick load, and repeated launches leave no stale HUD, controller, entity, or build-preview references. The refactor emits `v3` saves.
+**Exit check.** Invalid loads leave the active campaign intact. `campaign_loaded` follows live restoration and combat-command restore. Pending conquest opens after that signal. Cold load, quick load, and repeated launches clear previous HUD, controller, entity, and build-preview references. The first pass wrote `v3` saves. The current validator supports versions 1–4. [Campaign save schema](../scripts/core/campaign_save.gd)
 
-### 4. Extract unit rules and then measure simulation cost (Completed — spatial indexing deferred to [Phase 1 of the master roadmap](ROADMAP.md#phase-1-simulation-performance--navigation-foundation))
+### 4. Extract unit rules and then measure simulation cost (Completed)
 
 - Extract stat derivation and selected damage calculations into directly callable helpers. Keep `HumanUnit` responsible for HP changes, wounding, death, conversion, and presentation. Preserve serialized IDs, equip behavior, current attack timing, and projectile faction attribution when the shooter disappears.
 - Take one responsibility at a time out of the unit tick. Reuse `UnitAIRoutines` for schedules and target queries and `BlessingEffects` for shared blessings. Keep animation and skin handoff intact while changing decisions.
@@ -65,8 +65,6 @@ Give campaign rules, session lifecycle, and UI panels clear owners so each can c
 
 The first batch established the Forward+ campaign and save probes, then moved **Awakening Guide progression and reward** into campaign processing. The probes also provide the entry points for checking the later extractions.
 
-When a slice lands, record its status and the verification command, gameplay path, and result here. Update the [agent guide](../AGENTS.md) when a responsibility or entry point moves.
-
 ## Delivered changes
 
 | Area | Implementation |
@@ -76,7 +74,7 @@ When a slice lands, record its status and the verification command, gameplay pat
 | Sessions and persistence | `CampaignSession` owns the mounted scene. `CampaignStorage` handles file access and staging writes. Entity restore methods sit beside serialization. |
 | Simulation | `UnitStats` owns stat math, `UnitAIRoutines` owns civilian threat response, and `WorldLayout` describes the existing world extents. |
 
-An independent GPT‑6.1 Terra High review found a stale Colony roster after maturation, an unvalidated save reference, and a suspended coroutine in the Quit probe. The roster now refreshes when a unit's role, class, or eligibility changes. New v3 saves with a live player leader record and validate that unit's ID. Unmarked saves retain their previous behavior, including legitimate leaderless states. The Quit probe ends its coroutine before shutdown. The reviewer rechecked the fixes and found no new actionable regression.
+An independent review found a stale Colony roster after maturation, an unvalidated save reference, and a suspended coroutine in the Quit probe. The roster refreshes when a unit's role, class, or eligibility changes. The first pass added a saved leader ID and validation to `v3`. Unmarked saves retained support for legitimate leaderless states. The Quit probe ends its coroutine before shutdown.
 
 ## Second extraction pass (22 November 2026)
 
@@ -90,20 +88,16 @@ A follow-up modularization pass split the three largest remaining runtime script
 
 ## Implementation verification
 
-Run from PowerShell in the project root. Set `$godot` to the Godot 4.3 console executable and `$qa` to a short, empty scratch directory outside the project. Use a fresh directory for each UI attempt because the verifier exercises the default campaign save slot.
+Use the roadmap PowerShell launcher from the project root for current campaign save and UI checks. The launcher gives each case a separate scratch data directory. [Verification commands](ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
-New-Item -ItemType Directory -Path $qa -Force | Out-Null
-$env:APPDATA = $qa
-$env:CHRIST_FALLOW_QA_APPDATA = $qa
-$project = (Get-Location).Path
-& $godot --path $project --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_campaign_save.gd
-& $godot --path $project --resolution 1600x900 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_campaign_ui.gd -- "--out-dir=$qa/captures" --large-ui
+Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
+Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1600x900 -QuitAfter 900 -Capture -GameArgs @('--large-ui')
 ```
 
 Require `CAMPAIGN SAVE VERIFICATION PASSED` and `CAMPAIGN UI VERIFICATION PASSED`, a zero exit code, and no script errors. For responsive checks, repeat at `1280x720` without `--large-ui` and `1920x810` with it. The save probe also exercises the guide reward with the HUD hidden and verifies civilian self-defense, Brute damage to buildings, and projectile attribution after the shooter is gone.
 
-### Results
+### Original results
 
 - The final save probe passed its v1, v2, and v3 fixtures, corrupt and unsupported saves, signal order, legacy wildlife behavior, and fixed-input combat checks. Removing the recorded leader from a newly written save leaves the live campaign intact.
 - The final UI probe passed at 1280×720, 1600×900, and 1920×810. Each run exercised title navigation, recruitment, blueprint controls, Colony maturation and Faith focus, save/load, conquest pause, repeated return to title, and Quit. The quit-time resource warning was absent. Three separate title startup runs with `--quit-after 120` also exited cleanly.
