@@ -17,6 +17,7 @@ var faction_id: int = 0:
 		if value == faction_id:
 			return
 		_clear_crop_job()
+		_clear_fishing_job()
 		var old_fid: int = faction_id
 		faction_id = value
 		if _index_registered:
@@ -28,6 +29,7 @@ var role: int = GameData.Role.FORAGER:
 	set(value):
 		if value != role:
 			_clear_crop_job()
+			_clear_fishing_job()
 			_work_activity = UnitAIRoutines.WorkActivity.IDLE
 		role = value
 var warrior_class: int = GameData.WarriorClass.SPEARMAN
@@ -161,6 +163,8 @@ var _crop_field: Node
 var _crop_blocked_field: Node
 var _crop_retry_remaining := 0.0
 var _crop_wait: int = Farming.CropWait.NONE
+var _fishing_weir: Node
+var _fishing_retry_remaining := 0.0
 var _carry_type: String = ""
 var _carry_amount: float = 0.0
 var _dusk_eaten_today: int = -1
@@ -283,6 +287,7 @@ func _unregister_from_index() -> void:
 
 func _exit_tree() -> void:
 	_clear_crop_job()
+	_clear_fishing_job()
 	_unregister_from_index()
 
 
@@ -293,6 +298,13 @@ func _clear_crop_job() -> void:
 	_crop_blocked_field = null
 	_crop_retry_remaining = 0.0
 	_crop_wait = Farming.CropWait.NONE
+
+
+func _clear_fishing_job() -> void:
+	if is_instance_valid(_fishing_weir):
+		_fishing_weir.release_fishing_reservation(self)
+	_fishing_weir = null
+	_fishing_retry_remaining = 0.0
 
 
 func _pick_random_name() -> String:
@@ -1517,6 +1529,8 @@ func _physics_process(delta: float) -> void:
 func play_work_sound() -> void:
 	if _work_sfx_cd > 0.0 or is_dead or is_wounded or is_player_controlled:
 		return
+	if _work_activity == UnitAIRoutines.WorkActivity.FISH:
+		return
 	var cue := ""
 	match role:
 		GameData.Role.BUILDER_CRAFTER:
@@ -1630,6 +1644,8 @@ func _process_tribal_ai(delta: float) -> void:
 	if UnitAIRoutines.respond_to_civilian_threat(self, enemy):
 		if role == GameData.Role.FARMER:
 			_clear_crop_job()
+		elif is_instance_valid(_fishing_weir):
+			_clear_fishing_job()
 		_work_activity = UnitAIRoutines.WorkActivity.THREAT
 		return
 
@@ -1900,6 +1916,7 @@ func _find_nearest_enemy_building(radius: float) -> Node:
 
 func restore_snapshot(snapshot: Dictionary) -> void:
 	_clear_crop_job()
+	_clear_fishing_job()
 	_work_activity = UnitAIRoutines.WorkActivity.IDLE
 	setup(snapshot)
 	_dusk_eaten_today = int(snapshot.get("dusk_eaten_today", -1))

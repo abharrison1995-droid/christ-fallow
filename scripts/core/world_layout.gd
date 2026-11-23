@@ -10,6 +10,7 @@ const SCAN_RANGE_CAMP := 35.0
 const SCAN_RANGE_CHARGE := 65.0
 const SCAN_RANGE_GATHER := 70.0
 const SCAN_RANGE_BLUEPRINT := 80.0
+const SCAN_RANGE_FISH_WEIR := 128.0
 const SCAN_RANGE_WOUNDED := 85.0
 const SCAN_RANGE_RECRUIT := 6.5
 const SCAN_RANGE_NEGOTIATE := 5.5
@@ -21,6 +22,12 @@ const SCAN_RANGE_INSPECT := 1.5
 const SCAN_RANGE_INSPECT_ENEMY := 4.2
 const SCAN_RANGE_INSPECT_WILDLIFE := 4.2
 const SCAN_RANGE_INSPECT_BOSS := 4.8
+
+enum FishWeirSite { BANK, OFF_BANK, FORD }
+
+const FISH_WEIR_COLLIDER := Vector3(4.0, 1.0, 4.0)
+const FISH_WEIR_WORK_REACH := 0.75
+const FISH_WEIR_BANK_STEP := 3.8
 
 const CLASSIC_CAMPS := [
 	Vector3(0, 0, 52), Vector3(0, 0, -118), Vector3(118, 0, -18), Vector3(-118, 0, -12),
@@ -89,7 +96,11 @@ func camp_position(faction_id: int) -> Vector3:
 
 
 func river_point(local_z: float) -> Vector3:
-	return river_center + Basis(Vector3.UP, deg_to_rad(river_rotation_y_deg)) * Vector3(0.0, 0.0, local_z)
+	return river_center + _river_basis() * Vector3(0.0, 0.0, local_z)
+
+
+func _river_basis() -> Basis:
+	return Basis(Vector3.UP, deg_to_rad(river_rotation_y_deg))
 
 
 func river_start() -> Vector3:
@@ -105,6 +116,27 @@ func river_crossings() -> Array[Dictionary]:
 	for z in river_ford_local_z:
 		crossings.append({"pos": river_point(z), "half_width": river_ford_half_width})
 	return crossings
+
+
+## The rotated footprint must straddle the shore and leave room for the ford's approach cells.
+func fish_weir_site(point: Vector3, yaw: float, nav_cell_size: float) -> FishWeirSite:
+	var local := _river_basis().inverse() * (point - river_center)
+	var axes := Basis(Vector3.UP, yaw - deg_to_rad(river_rotation_y_deg))
+	var half := FISH_WEIR_COLLIDER * 0.5
+	var bank_extent := absf(axes.x.x) * half.x + absf(axes.z.x) * half.z
+	var along_extent := absf(axes.x.z) * half.x + absf(axes.z.z) * half.z
+	if absf(absf(local.x) - river_width * 0.5) > bank_extent - 0.6 or absf(local.z) + along_extent > river_length * 0.5:
+		return FishWeirSite.OFF_BANK
+	for ford_z in river_ford_local_z:
+		if absf(local.z - ford_z) < river_ford_half_width + along_extent + nav_cell_size:
+			return FishWeirSite.FORD
+	return FishWeirSite.BANK
+
+
+func fish_weir_work_point(point: Vector3) -> Vector3:
+	var across := _river_basis().x
+	var bank := signf(across.dot(point - river_center))
+	return point + across * bank * FISH_WEIR_BANK_STEP
 
 
 func wildlife_territories() -> Array:

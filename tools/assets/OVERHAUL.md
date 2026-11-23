@@ -11,7 +11,7 @@ The goal is recognizable silhouettes at normal gameplay zoom, reusable rigs and 
 | 1. Inventory and organize | Complete | The catalog and example generator use the grouped paths. The six samples imported with valid stages, colliders, and clips. |
 | 2. Establish the body and gear contract | Promoted (20 Nov 2026) | Two Crag-Born adult silhouettes and a child share the 17-bone rig and modular Spearman and Forager kits with full skeletal clips (`Idle`, `Walk`, `GuardIdle`, `GuardWalk`, `Work`, `Attack`, `Hit`, `Death`, `Wounded`) and shader hit-flash. Supported Crag-Born Foragers and adult Spearmen run on the skinned rig by default with zero procedural fallback swap (`--procedural-roster` opts out). |
 | 3. Build out the lineages and roles | Seven lineages and fourteen kits in production | All seven lineages have six bodies. Forward+ checks cover body scale, gear, actions, capture, enlightenment, and save/load. |
-| 4. Refresh buildings and world props | Fourteen buildings in production | All buildable types use imported four-stage models, including Standing-Stone Gate. Crop Field and Animal Pen remain walkable. |
+| 4. Refresh buildings and world props | Fifteen imported buildings in production | Four-stage models include Standing-Stone Gate and River Fish Weir. Crop Field and Animal Pen have walkable footprints. The Blood-Pit Arena uses procedural stages. |
 | 5. Refresh wildlife and trial the enemies | Eight wildlife rigs and one enemy in production | All eight wildlife species use imported rigs, including Mammoth and Cave Bear. Flintmask Scout joins nomadic packs. |
 
 ## Production batches
@@ -36,7 +36,7 @@ Batch 4 completed all **42 lineage body GLBs**, up from nine before the rollout.
 | 12 | Farming and husbandry · Verified | Promoted Crop Field and Animal Pen. Verified walkable placement, dynamic crop appearance, damage and reload, and the live crop, taming, breeding, and riding cycle. [Batch review](README.md#farm-structures-and-rider-review) |
 | 13 | Deer and Dire Wolf · Verified | Promoted the two skinned rigs. Verified wildlife spawning and persistence in both layouts, deer flight and taming, and wolf pursuit, bite, projectile contact, and yields. [Batch review](README.md#wildlife-lineup) |
 | 14 | Megafauna · Verified | Promoted Woolly Mammoth and Giant Cave Bear. Verified territorial behavior, projectile contact, animated area attacks, rewards, and persistence in both layouts. [Batch review](README.md#wildlife-lineup) |
-| 15 | Wildcard model round · Verified and ready for selection | Exported six original GLBs and verified their imports and two PSX comparison sheets. [Models and proposed uses](examples/WILDCARD.md) |
+| 15 | Wildcard model round · Fish Weir promoted | Exported six original GLBs and verified two PSX comparison sheets. Slice 10A-4 promoted the River Fish Weir. [Models and proposed uses](examples/WILDCARD.md) |
 | 16 | Dinosaur lineup · Standalone review | Eighteen skinned GLBs across six types with looping idle and walk and a signature action per type. Campaign spawning, behavior, and balance would be a separate gameplay slice. [Lineup and verifier](examples/DINOSAURS.md) |
 
 For Batches 1–4, use the shared 17-bone skeleton, compatible rest transforms, nine clips, and `FactionTrim`. Select the child body from age and gender and use a stable choice based on the saved unit ID for adults. Check that reload and role changes keep the same body, that growing up picks the expected adult body, and that older saves still load. Exercise the normal roster and `--procedural-roster`. Capture each lineup at a shared camera distance with the PSX filter enabled. [Generator](generate_crag_born.py) · [Runtime selection](../../scripts/entities/human_unit.gd) · [Lineage verifier](../../scripts/tools/verify_skinned_lineages.gd)
@@ -76,7 +76,7 @@ Capture all four at the same gameplay camera distance. Check species spawning an
 
 ### Wildcard model round
 
-The round delivered Antler Beacon, River Fish Weir, Mossback Ibex, Obsidian Cache, Shell Courier Kit, and Mammoth-Bone Sled. Each has a Blender GLB, a proposed campaign use, and an outline of its animation, collision, or interaction work. The numbered PSX sheets show the models at gameplay scale and close range. The user’s selections become candidates for a later production batch. [Wildcard review](examples/WILDCARD.md)
+The round delivered Antler Beacon, River Fish Weir, Mossback Ibex, Obsidian Cache, Shell Courier Kit, and Mammoth-Bone Sled. The numbered PSX sheets show the prototypes at gameplay scale and close range. The River Fish Weir now has a staged production model and a working shoreline harvest loop. [Wildcard review](examples/WILDCARD.md) · [Weir export](README.md#river-fish-weir)
 
 Author assets against scale and attachment contracts, and stage changes through Blender generation, clean Godot import, Forward+ captures, and a live test scene. Keep appearance choices out of balance calculations. When a visual needs different gameplay bounds, tune the collider and hit volume deliberately.
 

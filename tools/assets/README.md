@@ -254,3 +254,14 @@ The Crop Field and Animal Pen use four imported damage stages. Field rows and pe
 Use `--batch farm` in the Blender settlement command and `--batch=farm` in the settlement verifier. It writes `farm-buildings.png`. The farming verifier checks the same models during planting, harvest, husbandry, riding, and reload. [Settlement commands](#settlement-building-batches)
 
 Run the farming verifier with `--out-dir` to capture `mounted-leader.png`. Run it again with `--skinned-tribesman-trial` in a fresh scratch directory to inspect the skinned rider. [Commands](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell) · [Farming verifier](../../scripts/tools/verify_farming_taming.gd)
+
+## River Fish Weir
+
+The production weir carries the prototype's woven funnel and basket through four damage stages. Its authored `4 × 1 × 4 m` collider matches the runtime box. The active valley layout applies the rotated footprint to the shoreline and leaves clearance for ford approach cells. [Building contract](#building-contract) · [Prototype review](examples/WILDCARD.md) · [Bank geometry](../../scripts/core/world_layout.gd)
+
+```powershell
+.\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_wildcard_models.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'), '--weir-stages')
+& $godot --headless --editor --path $staged --import
+```
+
+The command exports `buildings/river_fish_weir_stages.glb` under the supplied model directory. Two Blender 4.5.16 exports matched byte for byte. The weir verifier saves `weir-blueprint.png` and `weir-fishing.png`. The valley asset verifier shows all four silhouettes in the last row of `valley-buildings.png`. [Verification commands](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell)

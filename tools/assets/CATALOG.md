@@ -32,6 +32,8 @@ Store shared weapon, offhand, head, back, and armor assets under `assets/models/
 
 [Crop Field](../../assets/models/buildings/crop_field_stages.glb) and [Animal Pen](../../assets/models/buildings/animal_pen_stages.glb) have imported stages and shared walkable ground. [Farm review](README.md#farm-structures-and-rider-review)
 
+[River Fish Weir](../../assets/models/buildings/river_fish_weir_stages.glb) uses four imported stages and a rotated box footprint. Builders and Foragers work from the dry bank. [Weir export and review](README.md#river-fish-weir)
+
 | Type | Current coverage | Where to work |
 | --- | --- | --- |
 | Humanoid kits | Leader, Spearman, Knife-Raider, Archer, Club Brute, Javelineer, Forager, Hunter, Woodcutter, Stoneknapper, Builder/Crafter, Shaman, Trainee, and Cave-Kin. Farmers share the Forager kit. Settled leaders pair their lineage silhouette with a faction crest and titled nameplate. | [Class and leader definitions](../../scripts/core/game_data.gd) and [HumanMeshBuilder](../../scripts/core/human_mesh_builder.gd) |

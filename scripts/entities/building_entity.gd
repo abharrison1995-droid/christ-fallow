@@ -8,12 +8,18 @@ const Gate = preload("res://scripts/core/standing_stone_gate.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 
+const FISH_CATCH_TIME := 3.6
+const FISH_CATCH_YIELD := 8.0
+const FISH_RESERVATION_TIME := 2.0
+const FISH_RETRY_DELAY := 5.0
+
 var building_type: String = "CAMPFIRE"
 var faction_id: int = 0:
 	set(value):
 		if value == faction_id:
 			return
 		_clear_crop_reservation()
+		_clear_fishing_reservation()
 		var old_fid: int = faction_id
 		faction_id = value
 		if _index_registered:
@@ -33,6 +39,10 @@ var _crop_worker: Node
 var _crop_reservation_left := 0.0
 var _crop_approach_position := Vector2.ZERO
 var _pen_clock := 0.0
+var _fishing_worker: Node
+var _fishing_reservation_left := 0.0
+var _fishing_approach_position := Vector3.ZERO
+var _fishing_progress := 0.0
 
 var _visual_root: Node3D = null
 var _status_bar_mesh: MeshInstance3D = null
@@ -192,6 +202,7 @@ func _disable_collision() -> void:
 
 func _exit_tree() -> void:
 	_clear_crop_reservation()
+	_clear_fishing_reservation()
 	if _obstacle_registered:
 		_obstacle_registered = false
 		GameState.valley_nav.unregister_building_obstacle(self)
@@ -244,6 +255,8 @@ func _get_bar_height() -> float:
 			return 4.4
 		"ARENA_PIT":
 			return 3.6
+		"RIVER_FISH_WEIR":
+			return 1.5
 		"SLEEPING_HUT", "FORAGER_LODGE", "CRAFTING_PIT", "BARRACKS", "SHAMAN_SHACK":
 			return 3.5
 		_:
@@ -524,6 +537,7 @@ func _destroy(attacker_faction: int) -> void:
 		return
 	is_destroyed = true
 	_clear_crop_reservation()
+	_clear_fishing_reservation()
 	hp = 0.0
 	damage_stage = 3
 	_sync_nav_obstacle()
@@ -608,6 +622,8 @@ func _physics_process(delta: float) -> void:
 		if _pen_clock >= Farming.PEN_INTERVAL:
 			_pen_clock = fmod(_pen_clock, Farming.PEN_INTERVAL)
 			_feed_and_breed()
+	elif _fishing_worker != null:
+		_tick_fishing_reservation(delta)
 
 	# Campfire Dusk & Hearth aura healing + organic ember flicker
 	if building_type == "CAMPFIRE":
@@ -679,6 +695,73 @@ func crop_needs_work() -> bool:
 	if building_type != "CROP_FIELD" or not is_constructed or is_destroyed:
 		return false
 	return crop_stage != Farming.CropStage.GROWING or (not crop_tended and crop_progress >= Farming.CROP_GROW_TIME * Farming.CROP_TEND_FRACTION)
+
+
+func get_fishing_worker() -> Node:
+	if _fishing_reservation_left > 0.0 and _can_reserve_fishing(_fishing_worker) and _fishing_worker._fishing_weir == self:
+		return _fishing_worker
+	return null
+
+
+func _can_reserve_fishing(worker: Node) -> bool:
+	return building_type == "RIVER_FISH_WEIR" and is_constructed and not is_destroyed \
+		and is_instance_valid(worker) and worker.faction_id == faction_id and worker.role == GameData.Role.FORAGER \
+		and not worker.is_child and not worker.is_leader and not worker.is_dead and not worker.is_wounded \
+		and not worker.is_out_of_commission() and not worker.is_arena_combatant and not worker._is_warhorn_militia() \
+		and worker._carry_amount <= 0.0 and GameState.current_phase == GameData.SchedulePhase.DAY_WORK
+
+
+func try_reserve_fishing(worker: Node) -> bool:
+	if not _can_reserve_fishing(worker):
+		return false
+	if is_instance_valid(worker._fishing_weir) and worker._fishing_weir != self:
+		return false
+	var owner := get_fishing_worker()
+	if owner != null and owner != worker:
+		return false
+	var approach: Vector3 = worker.global_position
+	if owner == null:
+		_clear_fishing_reservation()
+		_fishing_worker = worker
+		worker._fishing_weir = self
+	if owner == null or approach.distance_squared_to(_fishing_approach_position) >= 0.16:
+		_fishing_approach_position = approach
+		_fishing_reservation_left = FISH_RESERVATION_TIME
+	return true
+
+
+func work_fishing(worker: Node, amount: float) -> float:
+	if worker == null or get_fishing_worker() != worker or GameState.is_paused:
+		return 0.0
+	_fishing_reservation_left = FISH_RESERVATION_TIME
+	_fishing_progress += amount
+	if _fishing_progress < FISH_CATCH_TIME:
+		return 0.0
+	_clear_fishing_reservation()
+	return FISH_CATCH_YIELD
+
+
+func release_fishing_reservation(worker: Node) -> void:
+	if worker == _fishing_worker:
+		_clear_fishing_reservation()
+
+
+func _tick_fishing_reservation(delta: float) -> void:
+	if get_fishing_worker() == null:
+		_clear_fishing_reservation()
+		return
+	_fishing_reservation_left -= delta
+	if _fishing_reservation_left <= 0.0:
+		_fishing_worker._fishing_retry_remaining = FISH_RETRY_DELAY
+		_clear_fishing_reservation()
+
+
+func _clear_fishing_reservation() -> void:
+	if is_instance_valid(_fishing_worker) and _fishing_worker._fishing_weir == self:
+		_fishing_worker._fishing_weir = null
+	_fishing_worker = null
+	_fishing_reservation_left = 0.0
+	_fishing_progress = 0.0
 
 
 func get_crop_worker() -> Node:
@@ -976,6 +1059,7 @@ func recalculate_max_hp(preserve_ratio: bool = true) -> void:
 
 func restore_snapshot(snapshot: Dictionary) -> void:
 	_clear_crop_reservation()
+	_clear_fishing_reservation()
 	setup(snapshot["building_type"], int(snapshot["faction_id"]), snapshot["pos"], float(snapshot["rot_y"]), snapshot["is_constructed"])
 	build_progress = clampf(float(snapshot["build_progress"]), 0.0, build_time)
 	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)

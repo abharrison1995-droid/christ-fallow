@@ -687,8 +687,20 @@ func blueprint_placement_message() -> String:
 	var info: Dictionary = GameData.BUILDINGS[blueprint_type]
 	if not GameState.can_afford(0, info["costs"], true):
 		return "Not enough resources for %s." % info["name"]
-	for building in GameState.get_faction_buildings(0):
-		if _blueprint_ghost.global_position.distance_to(building.global_position) < 2.6:
+	var point := _blueprint_ghost.global_position
+	var is_weir := blueprint_type == "RIVER_FISH_WEIR"
+	if is_weir:
+		match GameState.valley_layout.fish_weir_site(point, blueprint_rot_y, GameState.valley_nav.CELL_SIZE):
+			Layout.FishWeirSite.OFF_BANK:
+				return "Set the weir where the water meets the bank."
+			Layout.FishWeirSite.FORD:
+				return "Move the weir farther from the ford to keep the crossing clear."
+	var neighbors := GameState.spatial_index.query_buildings_in_radius(point, 12.0) if is_weir else GameState.get_faction_buildings(0)
+	for building in neighbors:
+		var separation := 2.6
+		if is_weir or building.building_type == "RIVER_FISH_WEIR":
+			separation = float(info["radius"]) + float(GameData.BUILDINGS[building.building_type]["radius"])
+		if point.distance_squared_to(building.global_position) < separation * separation:
 			return "Too close to an existing building. Move to open ground."
 	return ""
 

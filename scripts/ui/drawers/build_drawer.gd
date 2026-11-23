@@ -5,7 +5,7 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 
 const BUILD_GROUPS := {
-	"Settlement": ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "ANIMAL_PEN"],
+	"Settlement": ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "ANIMAL_PEN", "RIVER_FISH_WEIR"],
 	"Craft & faith": ["CRAFTING_PIT", "WEAPON_RACK", "SACRED_TOTEM", "SHAMAN_SHACK"],
 	"Defences": ["PALISADE_WALL", "STANDING_STONE_GATE", "WATCHTOWER", "BARRACKS", "ARENA_PIT"],
 }

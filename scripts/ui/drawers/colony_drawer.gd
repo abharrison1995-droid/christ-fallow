@@ -21,6 +21,7 @@ const WORK_ACTIVITIES := {
 	WorkerAI.WorkActivity.BUILD: "Building",
 	WorkerAI.WorkActivity.CRAFT: "Crafting",
 	WorkerAI.WorkActivity.HUNT: "Hunting",
+	WorkerAI.WorkActivity.FISH: "Fishing at River Fish Weir",
 	WorkerAI.WorkActivity.RESCUE: "Rescuing a wounded ally",
 	WorkerAI.WorkActivity.PRAY: "Praying",
 	WorkerAI.WorkActivity.TRAIN: "Training at Barracks",
@@ -223,6 +224,8 @@ func _worker_job(unit: Node, fields: Array) -> String:
 	var activity: String = WORK_ACTIVITIES.get(unit._work_activity, "Idle")
 	if unit._work_activity == WorkerAI.WorkActivity.GATHER and is_instance_valid(unit._target_node):
 		activity = GATHER_ACTIVITIES.get(unit._target_node.get_meta("node_type", ""), "Gathering")
+	elif unit._work_activity == WorkerAI.WorkActivity.FISH and not unit._is_working_this_frame:
+		activity = "Heading to River Fish Weir"
 	var wait: String = CROP_WAITS.get(unit._crop_wait, "")
 	if unit._crop_wait == Farming.CropWait.BLOCKED and is_instance_valid(unit._crop_blocked_field):
 		var blocked_index := fields.find(unit._crop_blocked_field)

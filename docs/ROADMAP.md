@@ -26,7 +26,7 @@
 - **Buildings**. Fourteen buildings use imported four-stage models. The Blood-Pit Arena uses procedural stages. Blueprints and placement ghosts use tinted intact stages. Standing-Stone Gate has separate pier collision and verified traversal. [Asset catalog](../tools/assets/CATALOG.md#live-assets-by-type)
 - **Characters & gear**. All seven lineages have six skinned bodies. Fourteen shared kits cover warriors, adult workforce, leaders, and nomads. Farmers reuse the Forager kit. `--procedural-roster` switches the roster to procedural models. `--skinned-tribesman-trial` enables the base skinned rig for the player leader. [Asset catalog](../tools/assets/CATALOG.md#skinned-lineage-bodies-and-gear)
 - **Environment & wildlife**. Four scenery props and all eight wildlife species use imported models. Mammoth and Cave Bear have skeletal attacks for their existing area damage. [Asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
-- **Asset rollout complete**. All seven six-body lineages, fourteen shared kits, Flintmask Scout, fourteen building models, and eight wildlife models are verified in Forward+. Six wildcard prototypes have individual GLBs and two Forward+ review sheets. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Wildcard review](../tools/assets/examples/WILDCARD.md)
+- **Asset rollout complete**. All seven six-body lineages, fourteen shared kits, Flintmask Scout, fifteen building models, and eight wildlife models are verified in Forward+. Six wildcard prototypes have individual GLBs and two Forward+ review sheets. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Wildcard review](../tools/assets/examples/WILDCARD.md)
 
 ### Key architectural & hygiene bottlenecks
 - **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m from the target. [Valley navigation](../scripts/core/valley_navigation.gd)
@@ -362,7 +362,7 @@ try {
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **In progress.** Gameplay slices 10A-1 through 10A-3 are complete. River Fish Weir Promotion is next. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
+> **In progress.** Gameplay slices 10A-1 through 10A-4 are complete. Optional World Map Fog of War is next. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -382,10 +382,11 @@ try {
    - Combat cues share four visual slots per kind. Reduced Motion keeps rings and swing arcs fixed as they fade. Reload clears the active cues.
    - The four-faction cue verifier passed 25 checks at near and command zoom, including leader `LMB`, `F`, and quick `RMB`, truce protection, Reduced Motion, and reload. The audio (93 checks), equipment (144 checks), and arena (112 checks) suites passed in Godot 4.3 Forward+ Vulkan at `1280×720`. [Verification commands](#verification-gate-commands-windows-powershell) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues)
 
-4. **`10A-4` — River Fish Weir Promotion** ([FUTURE](FUTURE.md#10a-4-river-fish-weir-promotion) · [WILDCARD](../tools/assets/examples/WILDCARD.md)):
-   - **Scope**: Promote the reviewed `river_fish_weir.glb` prototype into a 4-stage `RIVER_FISH_WEIR` building (`Stage_Intact`..`Stage_Rubble` + collider) with legal river-bank placement validation that keeps `WorldLayout.river_crossings()` fords unblocked, a worker/Forager fishing job with harvest pose, and Food hauling to storage.
-   - **Owned files**: `tools/assets/generate_wildcard_models.py` (or dedicated stages export), `assets/models/buildings/river_fish_weir_stages.glb`, `scripts/core/game_data.gd`, `scripts/core/world_layout.gd`, `scripts/entities/building_entity.gd`, `scripts/entities/player_controller.gd`, `scripts/entities/unit_ai_routines.gd`, `scripts/ui/drawers/build_drawer.gd`, `tools/assets/CATALOG.md`.
-   - **Acceptance & Gate**: Verify legal bank placement at multiple rotations, unblocked ford navigation (`verify_phase1_nav.gd`), Food delivery to stockpile, 4-stage damage/rubble cleanup, and `v4` save/load persistence (`verify_valley_assets.gd`, `verify_campaign_save.gd`, `verify_campaign_ui.gd -- --large-ui`).
+4. **`10A-4` — River Fish Weir Promotion (Completed 23 Nov 2026)** ([Player flow](FUTURE.md#10a-4-river-fish-weir-promotion) · [Asset pipeline](../tools/assets/README.md#river-fish-weir)):
+   - Build → Settlement offers the River Fish Weir after founding a Campfire. The rotated footprint must straddle the shore and keep ford approaches clear. Builders and Foragers approach from dry ground. One Forager at a time uses the harvest pose and hauls the catch to storage.
+   - The GLB includes intact, damaged, critical, and rubble stages with an authored collider. Campaign `v4` retains a blueprint's rotation, completed building damage, and Food in transit.
+   - The [weir verifier](../scripts/tools/verify_river_fish_weir.gd) passed 35 checks, including 45° and 90° placement on opposite banks, rejection at a ford, five unchanged ford routes, harvest animation, storage delivery after reload, stalled job release, and rubble cleanup. Navigation, Valley Assets, large Campaign UI, and Crop Jobs also passed in Godot 4.3 Forward+ Vulkan at `1280×720`. [Verification commands](#verification-gate-commands-windows-powershell)
+   - Campaign Save passed all 209 assertions. Radeon Vulkan reported buffer allocation errors on the starting revision `39f94ca` and on 10A-4. Direct3D 12 reported an allocator diagnostic at shutdown after the assertions passed. The focused weir reload completed with a clean Vulkan log.
 
 5. **`10A-5` — Optional World Map Fog of War** ([FUTURE](FUTURE.md#10a-5-optional-world-map-fog-of-war)):
    - **Scope**: Add an optional exploration shroud / Fog of War mode for the `760×760 m` World Map (`world_map_overlay.gd` and `minimap_widget.gd`) that tracks explored valley sectors from player leader, unit, and Watchtower vision radii, toggles cleanly in Settings/Campaign setup without breaking unshrouded existing saves, and persists exploration state in `v4` saves.
@@ -512,4 +513,9 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 & $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1000 -s res://scripts/tools/verify_equipment_system.gd
 & $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_arena_trials.gd
 & $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --disable-vsync --quit-after 650 -s res://scripts/tools/benchmark_campaign_frames.gd -- --scenario=battle --warmup=45 --samples=100
+
+# 7. River Fish Weir placement, work, and damage stages
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 2350 -s res://scripts/tools/verify_river_fish_weir.gd -- "--out-dir=$qa/weir"
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_valley_assets.gd -- "--out-dir=$qa/valley"
+& $godot --path $project --rendering-method forward_plus --rendering-driver d3d12 --resolution 1280x720 --fixed-fps 60 --quit-after 1100 -s res://scripts/tools/verify_campaign_save.gd
 ```

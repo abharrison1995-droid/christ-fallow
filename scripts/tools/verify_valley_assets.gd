@@ -5,7 +5,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const POST_SHADER = preload("res://scripts/shaders/psx_diablo_post.gdshader")
 const SCENERY := {"windbent_pine": "Wind-bent pine", "moss_limestone": "Moss limestone",
 	"berry_thicket": "Berry thicket", "riverbank_reeds": "Riverbank reeds"}
-const BUILDINGS := ["STORAGE_PIT", "WATCHTOWER"]
+const BUILDINGS := ["STORAGE_PIT", "WATCHTOWER", "RIVER_FISH_WEIR"]
 const STAGES := ["Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"]
 const IMPORTED_WILDLIFE := {"BOAR": "Tusked Boar", "SABERTOOTH": "Sabertooth", "SLATEBACK_BOAR": "Slateback Boar", "REEDJAW": "Reedjaw"}
 const ENCOUNTERS := ["BOAR", "SABERTOOTH", "WOLF", "SLATEBACK_BOAR", "REEDJAW"]
@@ -310,10 +310,11 @@ func _render_building_review(path: String) -> void:
 	for row in range(BUILDINGS.size()):
 		var model: Node3D = _factory.build_building_stages(BUILDINGS[row], Color("#e6b958"), false)
 		_stage.add_child(model)
+		var is_weir: bool = BUILDINGS[row] == "RIVER_FISH_WEIR"
 		for column in range(STAGES.size()):
 			for stage in model.get_children():
 				stage.visible = stage.name == STAGES[column]
-			var picture := await _capture(1.38, 14.0, size, 33.0)
+			var picture := await _capture(0.42 if is_weir else 1.38, 14.0, size, 33.0, 43.0 if is_weir else 23.0)
 			picture.convert(Image.FORMAT_RGB8)
 			sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, size), Vector2i(column * size.x, row * size.y))
 		model.free()
@@ -362,9 +363,9 @@ func _setup_stage() -> void:
 	post.add_child(rect)
 
 
-func _capture(height: float, distance: float, crop: Vector2i, azimuth: float) -> Image:
+func _capture(height: float, distance: float, crop: Vector2i, azimuth: float, elevation: float = 23.0) -> Image:
 	var focus := Vector3(0, height, 0)
-	var pitch := deg_to_rad(23.0)
+	var pitch := deg_to_rad(elevation)
 	var yaw := deg_to_rad(azimuth)
 	_camera.position = focus + distance * Vector3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 	_camera.look_at(focus)

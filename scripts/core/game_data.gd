@@ -1,5 +1,7 @@
 extends Node
 
+const Layout = preload("res://scripts/core/world_layout.gd")
+
 enum Lineage {
 	GOLIATH,
 	SWIFT_KIN,
@@ -950,6 +952,16 @@ const BUILDINGS := {
 		"max_hp": 260.0,
 		"housing": 0,
 		"radius": 2.4,
+	},
+	"RIVER_FISH_WEIR": {
+		"name": "River Fish Weir",
+		"desc": "Place across a riverbank, clear of fords. A Forager gathers fish from the bank and hauls Food to storage.",
+		"costs": {"wood": 16, "stone": 8},
+		"build_time": 7.0,
+		"max_hp": 180.0,
+		"housing": 0,
+		"radius": 2.8,
+		"collider_size": Layout.FISH_WEIR_COLLIDER,
 	},
 	"CRAFTING_PIT": {
 		"name": "Flint-Knapping & Crafting Pit",

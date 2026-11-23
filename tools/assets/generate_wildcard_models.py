@@ -1,4 +1,4 @@
-"""Generate six review prototypes in the Christ Fallow art style."""
+"""Generate the wildcard prototypes or the live River Fish Weir stages."""
 
 import argparse
 import math
@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / "examples"))
-from generate_examples import box_part, export_gltf, join_and_rename, reset, stone, timber
+from generate_examples import box_part, export_building, export_gltf, join_and_rename, reset, stone, timber
 
 
 def beacon(m):
@@ -24,22 +24,47 @@ def beacon(m):
     return parts
 
 
-def weir(m):
+def weir(m, stage=0):
     parts = []
     for side in (-1, 1):
-        for i in range(6):
+        stakes = 6 if stage == 0 or (stage == 1 and side == -1) else (3 if stage == 1 else 2)
+        for i in range(stakes):
             x = side * (0.38 + i * 0.25)
             y = -0.36 + i * 0.39
-            parts.append(timber((x, y, -0.08), (x, y, 0.78 + i * 0.025), 0.065, m["bark"], True))
-        for row in range(4):
+            height = 0.78 + i * 0.025 if stage < 2 else 0.42 - i * 0.11
+            lean = side * 0.17 if stage == 2 else 0.0
+            parts.append(timber((x, y, -0.08), (x + lean, y, height), 0.065, m["bark"], True))
+        rails = 4 if stakes == 6 else (2 if stage == 1 else 1)
+        for row in range(rails):
             h = 0.12 + row * 0.15
-            parts.append(timber((side * 0.31, -0.37, h), (side * 1.69, 1.67, h + 0.05), 0.044, m["reed"]))
+            end = (side * 1.69, 1.67, h + 0.05)
+            if stakes < 6:
+                end = (side * (0.38 + stakes * 0.25), -0.37 + stakes * 0.39, h * 0.45)
+            parts.append(timber((side * 0.31, -0.37, h), end, 0.044, m["reed"], stakes < 6))
         parts.append(stone((side * 1.59, 1.60, 0.055), (0.62, 0.61, 0.32), m["lichen"]))
-    for i in range(8):
+        if stakes < 6:
+            parts.append(timber((side * 0.76, 0.48, 0.11), (side * 1.77, 1.39, 0.065), 0.055, m["bark"], True))
+    for i in range(8 if stage < 2 else 5):
         a = i * math.tau / 8
         x, y = 0.32 * math.cos(a), 0.33 * math.sin(a) - 0.51
         parts.append(timber((x, y, 0.11), (x * 0.83, y, 0.53), 0.039, m["straw"]))
     parts.append(box_part((0, -0.50, 0.08), (0.65, 0.68, 0.11), m["oak"]))
+    return parts
+
+
+def weir_stage(stage, m):
+    if stage < 3:
+        parts = weir(m, stage)
+        parts.append(box_part((-0.38, -0.36, 0.62 if stage < 2 else 0.28),
+                              (0.19, 0.16, 0.15), m["trim"]))
+        return parts
+    parts = [stone((side * 1.59, 1.60, 0.055), (0.62, 0.61, 0.32), m["lichen"])
+             for side in (-1, 1)]
+    for x, y, angle in [(-0.96, 0.33, 0.9), (0.87, 0.68, 1.3), (0.3, -0.48, 2.1),
+                        (-0.4, -0.36, -0.35), (-1.2, 1.1, 0.2), (1.3, 0.8, -0.32)]:
+        end = (x + math.cos(angle) * 0.48, y + math.sin(angle) * 0.48, 0.10)
+        parts.append(timber((x, y, 0.035), end, 0.073, m["bark"], True))
+    parts.append(box_part((0, -0.54, 0.06), (0.65, 0.51, 0.11), m["reed"], (0.13, 0, 0.4)))
     return parts
 
 
@@ -113,8 +138,13 @@ MODELS = {
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", required=True, type=Path)
+    parser.add_argument("--weir-stages", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
-    for name, make in MODELS.items():
-        mats = reset()
-        join_and_rename(make(mats), name)
-        export_gltf(args.out_dir / "wildcard" / f"{name}.glb")
+    if args.weir_stages:
+        export_building(args.out_dir / "buildings", "river_fish_weir_stages", weir_stage,
+                        [(0, (4.0, 4.0, 1.0))])
+    else:
+        for name, make in MODELS.items():
+            mats = reset()
+            join_and_rename(make(mats), name)
+            export_gltf(args.out_dir / "wildcard" / f"{name}.glb")

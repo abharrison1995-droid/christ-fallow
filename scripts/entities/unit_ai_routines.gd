@@ -7,7 +7,9 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 
-enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT }
+enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH }
+
+const FISHING_SEARCH_INTERVAL := 1.0
 
 
 static func _units_near(point: Vector3, radius: float) -> Array:
@@ -104,6 +106,8 @@ static func run_day_work_routine(u, delta: float) -> void:
 		return
 	if u.role == GameData.Role.FARMER and _try_crop_work(u, delta):
 		return
+	if u.role == GameData.Role.FORAGER and not u.is_child and _try_fishing(u, delta):
+		return
 
 	_run_gatherer_work(u, camp, delta)
 
@@ -173,6 +177,51 @@ static func _find_unreserved_crop_field(u) -> Node:
 	return field
 
 
+static func _try_fishing(u, delta: float) -> bool:
+	if u._fishing_retry_remaining > 0.0:
+		u._fishing_retry_remaining = maxf(0.0, u._fishing_retry_remaining - delta)
+		return false
+	var weir: Node = u._fishing_weir
+	if not is_instance_valid(weir) or not weir.try_reserve_fishing(u):
+		u._clear_fishing_job()
+		weir = _find_open_fishing_weir(u)
+		if weir == null or not weir.try_reserve_fishing(u):
+			u._fishing_retry_remaining = FISHING_SEARCH_INTERVAL
+			return false
+		u._target_node = null
+		u._work_timer = 0.0
+		u._nav_revision = -1
+
+	u._work_activity = WorkActivity.FISH
+	var point := GameState.valley_layout.fish_weir_work_point(weir.global_position)
+	if u.global_position.distance_to(point) > Layout.FISH_WEIR_WORK_REACH:
+		u._steer_toward(point, u.move_speed, true)
+	else:
+		u.velocity.x = 0.0
+		u.velocity.z = 0.0
+		u._face_point(weir.global_position)
+		u._is_working_this_frame = true
+		var faction: Dictionary = GameState.factions.get(u.faction_id, {})
+		var speed := float(GameData.LINEAGE_DATA[u.lineage]["gather_mult"]) * PerkSystem.get_work_speed_mult(faction)
+		var catch_amount: float = weir.work_fishing(u, delta * speed)
+		if catch_amount > 0.0:
+			u._carry_type = "food"
+			u._carry_amount = _food_gather_yield(u.faction_id, faction, catch_amount)
+	return true
+
+
+static func _find_open_fishing_weir(u) -> Node:
+	var nearest: Node
+	var best := Layout.SCAN_RANGE_FISH_WEIR * Layout.SCAN_RANGE_FISH_WEIR
+	var origin: Vector3 = u.global_position
+	for weir in GameState.get_faction_buildings(u.faction_id, "RIVER_FISH_WEIR", true):
+		var distance := origin.distance_squared_to(weir.global_position)
+		if distance < best and weir.get_fishing_worker() == null:
+			best = distance
+			nearest = weir
+	return nearest
+
+
 static func _try_builder_crafter_work(u, delta: float) -> bool:
 	var faction_dict: Dictionary = GameState.factions.get(u.faction_id, {})
 	var bp: Node = find_nearest_blueprint(u)
@@ -180,8 +229,11 @@ static func _try_builder_crafter_work(u, delta: float) -> bool:
 		u._work_activity = WorkActivity.BUILD
 		u._active_craft_item = ""
 		var bp_pos: Vector3 = (bp as Node3D).global_position
-		if u.global_position.distance_to(bp_pos) > 3.2:
-			u._steer_toward(bp_pos, u.move_speed)
+		var is_weir: bool = bp.building_type == "RIVER_FISH_WEIR"
+		var work_pos := GameState.valley_layout.fish_weir_work_point(bp_pos) if is_weir else bp_pos
+		var work_reach := Layout.FISH_WEIR_WORK_REACH if is_weir else 3.2
+		if u.global_position.distance_to(work_pos) > work_reach:
+			u._steer_toward(work_pos, u.move_speed, is_weir)
 		else:
 			u.velocity.x = 0.0
 			u.velocity.z = 0.0
@@ -341,14 +393,20 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 		elif ntype == "STONE":
 			res_out = "stone"
 		var base_yield := 5.0
-		if res_out == "food" and GameState.has_building(u.faction_id, "FORAGER_LODGE", true):
-			base_yield *= 1.25 * PerkSystem.get_lodge_crop_yield_mult(faction_dict)
-		if res_out == "food" and GameState.factions[u.faction_id].get("patron_god") == GameData.PatronGod.GAIA_MAR:
-			base_yield *= 1.25
+		if res_out == "food":
+			base_yield = _food_gather_yield(u.faction_id, faction_dict, base_yield)
 		if (res_out == "stone" or res_out == "flint") and GameState.factions[u.faction_id].get("patron_god") == GameData.PatronGod.KRAG_UL:
 			base_yield *= 1.20
 		u._carry_type = res_out
 		u._carry_amount = base_yield
+
+
+static func _food_gather_yield(faction_id: int, faction: Dictionary, base_yield: float) -> float:
+	if GameState.has_building(faction_id, "FORAGER_LODGE", true):
+		base_yield *= 1.25 * PerkSystem.get_lodge_crop_yield_mult(faction)
+	if faction.get("patron_god") == GameData.PatronGod.GAIA_MAR:
+		base_yield *= 1.25
+	return base_yield
 
 
 static func run_train_at_barracks(u, delta: float) -> void:
@@ -432,11 +490,12 @@ static func get_nearest_dropoff_pos(u) -> Vector3:
 
 static func find_nearest_blueprint(u) -> Node:
 	var best: Node = null
-	var best_d := Layout.SCAN_RANGE_BLUEPRINT
+	var best_d := Layout.SCAN_RANGE_FISH_WEIR
 	for b in GameState.get_faction_buildings(u.faction_id, "", false):
 		if not b.get("is_constructed"):
 			var d: float = (u as Node3D).global_position.distance_to((b as Node3D).global_position)
-			if d < best_d:
+			var max_dist := Layout.SCAN_RANGE_FISH_WEIR if b.building_type == "RIVER_FISH_WEIR" else Layout.SCAN_RANGE_BLUEPRINT
+			if d < minf(best_d, max_dist):
 				best_d = d
 				best = b
 	return best
