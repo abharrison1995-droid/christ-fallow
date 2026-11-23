@@ -4,6 +4,8 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 
 ## How to Open & Play
 
+For the Windows x64 release candidate, extract the archive, keep `ChristFallow.exe` and `ChristFallow.pck` together, and run `ChristFallow.exe`. Choose **Start → New Game**, press `F9` to save, and choose **Continue** to return to the campaign. [Package and verification status](docs/ROADMAP.md#10c-4-windows-release-candidate)
+
 > **Cross-device & CLI setup:** See [Continuing on Another Device & Plan Map](docs/HANDOFF.md#continuing-on-another-device--plan-map) for full PowerShell/Bash environment variables, verification commands, and the repository document directory.
 
 1. Install **Godot Engine 4.3** (Standard GDScript console/editor; optionally **Blender 4.5 LTS** if regenerating `.glb` assets).
@@ -13,7 +15,7 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
    & $godot --headless --editor --path . --import
    ```
 3. Run directly from `project.godot` (`& $godot --path .` or **Import** `project.godot` in the Godot Project Manager and press **Run Project (`F5`)**).
-4. The source checkout includes the game assets and their `.import` metadata. Git ignores editor caches, captures, temporary files, and Windows export output. [Windows release plan](docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+4. The source checkout includes the game assets and their `.import` metadata. Place Windows release artifacts outside this checkout. [Windows export commands](docs/ROADMAP.md#10c-4-windows-release-candidate)
 5. On the title screen, choose **Start**, then **New Game** to set up your tribe or **Continue** to resume your campaign save.
 
 ## Controls

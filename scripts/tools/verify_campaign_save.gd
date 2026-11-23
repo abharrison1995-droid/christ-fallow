@@ -106,6 +106,7 @@ func _run() -> void:
 	missing_leader.erase("player_leader_id")
 	_write(path, JSON.stringify(missing_leader))
 	_check(_state.read_campaign_save(path).has("data"), "A v4 save with no surviving player units remains readable")
+	await _wait_between_fixtures()
 	var legacy := current.duplicate(true)
 	legacy.erase("wildlife")
 	legacy.erase("combat_commands")
@@ -147,8 +148,11 @@ func _run() -> void:
 	_check_guide_reward()
 	_check_combat()
 	_check_leader_damage()
-	_check_slice_0a()
+	await _wait_between_fixtures()
+	await _check_slice_0a()
+	await _wait_between_fixtures()
 	_check_slice_0b()
+	await _wait_between_fixtures()
 	await _check_slice_0c(path)
 	_unmount()
 	DirAccess.remove_absolute(path)
@@ -156,6 +160,15 @@ func _run() -> void:
 	if _failures == 0:
 		print("CAMPAIGN SAVE VERIFICATION PASSED (%d checks)" % _checks)
 	quit(0 if _failures == 0 else 1)
+
+
+func _wait_between_fixtures() -> void:
+	# Let queued world nodes and their GPU buffers retire between independent fixtures.
+	var was_paused: bool = _state.is_paused
+	_state.is_paused = true
+	for _frame in range(4):
+		await process_frame
+	_state.is_paused = was_paused
 
 
 func _write(path: String, contents: String) -> void:
@@ -401,6 +414,7 @@ func _check_slice_0a() -> void:
 
 	# (c) Field aid without Shaman Shack does not freeze being_rescued, Shaman claim clears on interruption,
 	#     and wounded defection triggers defeat when no healthy player units remain
+	await _wait_between_fixtures()
 	_state.start_new_campaign("Enoch", "Wounded Probe", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
 	var p_leader: Node = _state.get_faction_leader(0)
 	var p_colony: Node = _state.faction_controllers[0]
@@ -632,6 +646,7 @@ func _check_slice_0c(path: String) -> void:
 	_check(reloaded_walls.size() == 1 and is_equal_approx(float(reloaded_walls[0].hp), float(reloaded_walls[0].max_hp)), "Building restore_snapshot clamps hp to max_hp")
 	_check(_state.get_faction_buildings(0, "SLEEPING_HUT", false).is_empty(), "No rubble building remains after load")
 
+	await _wait_between_fixtures()
 	# B. Live KRAG_UL building max_hp scaling & clamp + PatronGod / Tenet persistence
 	var base_wall_hp: float = float(GameData.BUILDINGS["PALISADE_WALL"]["max_hp"])
 	var wall_full: Node = reloaded_walls[0]
@@ -655,6 +670,7 @@ func _check_slice_0c(path: String) -> void:
 	for wb in _state.get_faction_buildings(0, "PALISADE_WALL", true):
 		_check(is_equal_approx(float(wb.max_hp), base_wall_hp * 1.25) and float(wb.hp) <= float(wb.max_hp) + 0.001, "KRAG_UL building max_hp and hp clamp hold after reload")
 
+	await _wait_between_fixtures()
 	# C. captured_cavemen, craft_queue, blessing_cooldown, transient cooldown resets, unit buffs/carry/daily flags, and faction AI timers
 	colony = _state.faction_controllers[0]
 	pc = _state.player_controller
@@ -724,6 +740,7 @@ func _check_slice_0c(path: String) -> void:
 		"FactionController AI raid/diplomacy/caveman timers persist"
 	)
 
+	await _wait_between_fixtures()
 	# D. Mismatched non-zero player_leader_id rejected without mutating live campaign
 	var bad_leader_snap: Dictionary = snap_c.duplicate(true)
 	bad_leader_snap["player_leader_id"] = 999999
@@ -773,6 +790,7 @@ func _check_slice_0c(path: String) -> void:
 		"Revolting unit state persists"
 	)
 
+	await _wait_between_fixtures()
 	# F. Multi-tribe + faction-6 pending_conquests persistence across cold load
 	var defector: Node = _state.faction_controllers[0].spawn_colonist(Vector3(8.0, 0.0, 56.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
 	_state.found_rebel_faction(defector)
@@ -804,14 +822,17 @@ func _check_slice_0c(path: String) -> void:
 	_state.resolve_conquest(6, "RAZE")
 	_check(_state._conquest_pending_factions.is_empty() and not _state.is_paused, "Resolving all restored conquests clears queue and pause")
 
+	await _wait_between_fixtures()
 	# G. AwakeningGuide steps 1, 2, 4, and skip persist across save/load
 	_state.start_new_campaign("Enoch", "Guide Persistence", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
 	_check(is_equal_approx(float(_state.player_controller._blessing_cd), 0.0), "start_new_campaign resets PlayerController _blessing_cd")
 	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide step 1")
 	_check(_state.tutorial_step == 1 and not _state.tutorial_skipped and not _state.tutorial_completed, "AwakeningGuide step 1 persists")
+	await _wait_between_fixtures()
 	_state.tutorial_step = 2
 	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide step 2")
 	_check(_state.tutorial_step == 2 and not _state.tutorial_skipped, "AwakeningGuide step 2 persists")
+	await _wait_between_fixtures()
 	_state.tutorial_step = 4
 	_state.tutorial_harvested = true
 	_state.tutorial_assigned_role = true
@@ -827,6 +848,7 @@ func _check_slice_0c(path: String) -> void:
 	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide skip")
 	_check(_state.tutorial_skipped and not _state.tutorial_completed and _state.bandit_grace_remaining > 0.0, "AwakeningGuide skip and Peace Buffer persist")
 
+	await _wait_between_fixtures()
 	# H. Synchronous player leader succession prevents 1-frame leaderless save window
 	_state.start_new_campaign("Enoch", "Succession Sync", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
 	var old_leader: Node = _state.get_faction_leader(0)

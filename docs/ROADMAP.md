@@ -5,7 +5,7 @@
 ## Current progress snapshot (23 November 2026)
 
 ### Shipped & verified
-- **Current checkpoint.** Phases 0–9, Refactor Pass 2, Phase 10A, the Phase 10B trials, and Phase 10C asset promotions are complete on local `main`. The 10C-4 Windows release export is next. [Resume development](HANDOFF.md#resume-development)
+- **Current checkpoint.** Phases 0–9, Refactor Pass 2, Phase 10A, the Phase 10B trials, and Phase 10C asset promotions are complete on local `main`. The 10C-4 Windows candidate is packaged and the clean-log release gate remains open. [Resume development](HANDOFF.md#resume-development)
 - **Core Stone Age campaign loop**. Title and Awakening, six playable lineages, a 210 s Peace Buffer, the five-step Awakening Guide, Tribal Levels 1–12 and 12 perks (`K`), gathering, hunting, crafting, three gear tiers, religion, work schedules, training, Tribal Warhorn, diplomacy, conquest, and succession. The campaign writes `v4` JSON saves and accepts versions 1–4.
 - **Refactored runtime boundaries**: `CampaignSession` lifecycle ownership, `GameState` campaign rules, `DiplomacyConquestRules`, `CampaignSave`/`CampaignStorage`, `AwakeningGuide`, `PerkSystem`, `UnitStats`, `UnitAIRoutines`, `UnitCombatAI`, `BlessingEffects`, `WorldLayout`, `HUDPanels`, `FeatureDrawer` views, `UnitInspector`, `CampaignOverlays`, and `Preferences`.
 - **Phase 0 stabilization (`Slices 0A`–`0E`, Completed 20 Nov 2026)**: Fixed conquest/wounded/pause lifecycle leaks (`0A`), wildlife defense/economy/Warhorn/tech-tier/bounds/combat parity (`0B`), save/load state isolation, cooldown/buff/timer persistence, live `KRAG_UL` HP scaling, and synchronous leader succession (`0C`), HUD focus/layout/diplomacy/radar/control polish (`0D`), and `DUAL_SHEATH`/GLB blueprint hologram/PSX material/trial rig alignment (`0E`). 
@@ -22,7 +22,7 @@
 - **Buildings**. Sixteen buildings use imported four-stage models, including the River Fish Weir and Blood-Pit Arena. Blueprints and placement ghosts use tinted intact stages. Standing-Stone Gate has separate pier collision and verified traversal. [Asset catalog](../tools/assets/CATALOG.md#live-assets-by-type)
 - **Characters & gear**. All seven lineages have six skinned bodies. Fourteen shared kits cover warriors, adult workforce, leaders, and nomads. Farmers reuse the Forager kit. `--procedural-roster` switches the roster to procedural models. `--skinned-tribesman-trial` enables the base skinned rig for the player leader. [Asset catalog](../tools/assets/CATALOG.md#skinned-lineage-bodies-and-gear)
 - **Environment & wildlife**. Six scenery props and ten wildlife species use imported models. The expanded valley has Antler Beacons, a one-use Obsidian Cache, and Embercrest. Sandjaw appears in Tier V of the Blood-Pit Arena. [Asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
-- **Release packaging.** Phase 10C continues with the Windows release export. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Phase 10C](#slice-10c--staged-3d-assets--release-packaging)
+- **Release packaging.** Windows x64 RC1 exports `ChristFallow.exe` with a separate pack file. [Candidate and verification](#10c-4-windows-release-candidate)
 
 ### Key architectural & hygiene bottlenecks
 - **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m, for explicit path-follow requests, or when a gate obstructs the direct line. The Guard Base trial reproduced stalls against friendly units and kept the existing steering after timing gains failed to repeat. [Valley navigation](../scripts/core/valley_navigation.gd) · [Guard Base trial](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
@@ -332,7 +332,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. 10B-3 kept stock and 10B-4 was retained. The first three 10C slices shipped dinosaur encounters, wildcard landmarks, and the imported Arena. Continue with 10C-4. [Resume development](HANDOFF.md#resume-development)
+> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. 10B-3 kept stock and 10B-4 was retained. The Phase 10C asset promotions are complete, and Windows RC1 awaits clean-log sign-off. [Resume development](HANDOFF.md#resume-development)
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -392,9 +392,9 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 3. **`10C-3` — Blood-Pit Arena model (completed).** Four imported stages with walkable entrances, faction bindings, and brazier mounts. [Decision and verification](#10c-3-blood-pit-arena)
 
-4. **`10C-4` — Windows release export (next).**
+4. **`10C-4` — Windows release candidate packaged, release gate open.**
    - **Scope.** Prepare a Windows preset and export with Godot 4.3 once the Phase 10 targets stabilize. Store `ChristFallow.exe` and any companion files as release artifacts outside the source tree. Record the source revision, engine version, artifact location, and test results in the roadmap and handoff.
-   - **Owned files.** `export_presets.cfg` if needed, `AGENTS.md`, `README.md`, `docs/HANDOFF.md`, and `docs/ROADMAP.md`.
+   - **Owned files.** `export_presets.cfg`, `AGENTS.md`, `README.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`, and the affected QA verifier.
    - **Acceptance.** Rerun the eleven-case Forward+ audit and regressions for the retained Phase 10 features on the release candidate. Require passing markers, exit `0`, and clean engine logs. Smoke-test Title → New Game → Save → Continue using the exported executable and isolated campaign data. [Audit matrix](#first-person-and-phases-79-audit)
 
 #### 10C-1 Dinosaur encounters
@@ -420,6 +420,58 @@ Promoted `arena_pit_stages.glb` for all `ARENA_PIT` instances, including existin
 The new Arena reload assertions reproduced a pre-existing discrepancy. After warm and cold loads, the physical floor was open and the rebuilt navigation grid blocked its centre. Physics and the navigation rebuild now share `GameData.WALKABLE_BUILDINGS`, allowing the damaged ring to remain open on reload alongside Crop Fields and Animal Pens. [Arena verifier](../scripts/tools/verify_arena_trials.gd) · [Navigation](../scripts/core/valley_navigation.gd)
 
 Two Blender 4.5.16 exports matched byte for byte and Godot 4.3 imported the result cleanly. The strict GLB verifier passed in Forward+ Vulkan at 1600×900 and wrote `arena_pit.png` showing all four stages. The 136 Arena Trials checks, Phase 1 Navigation, and Crop Jobs passed at 1280×720 with clean logs. The full Campaign Save suite passed 210 checks and exited `0` on Direct3D 12. It reproduced the AMD host's known pipeline-cache warning and allocator teardown error. The clean-log requirement carries into the Windows release gate. [Export and review](../tools/assets/README.md#blood-pit-arena) · [PowerShell commands](#verification-gate-commands-windows-powershell)
+
+#### 10C-4 Windows release candidate
+
+RC1 uses source `bc8270bdb936daa36544c2ed48bf81b17e45ed33` and the official Godot `4.3.stable.official.77dcf97d8` Windows x64 release template. It is unsigned and uses Forward+ Vulkan. The local archive is `Desktop/christ-fallow-releases/ChristFallow-windows-x64-10C4-rc1.zip`. It contains `ChristFallow.exe`, `ChristFallow.pck`, the Godot license and third-party notices, and a checksum manifest. The unpacked candidate sits beside it in `10C-4-rc1`. The archive SHA-256 is `916d8726bffc778cbefd217a1aee7d420fdc7eb0dffd361c99a0e4475258381a`. The replay from the committed preset matched the executable bytes and all 398 resource paths. Compiled GDScript payload bytes differed between packs. [Export preset](../export_presets.cfg) · [Godot 4.3 templates](https://godotengine.org/download/archive/4.3-stable/) · [Windows export documentation](https://docs.godotengine.org/en/4.3/tutorials/export/exporting_for_windows.html)
+
+With fresh temporary campaign data, the packaged title opened New Game, started a Fen-Tidal leader with World Map Fog of War, recruited a wanderer, saved with F9, returned to title, and quit. After restarting the executable, Continue restored the leader, population of two, and explored map sectors. Both runs used Vulkan and the packaged files outside the repository. The official release template emitted `skeleton_updated` disconnect errors. A standalone probe with one `Skeleton3D` and three `BoneAttachment3D` nodes logged three such errors on the release template and ran cleanly on the matching debug template. [Related Godot release-template issue](https://github.com/godotengine/godot/issues/95512)
+
+To reproduce the template check, mount a `Skeleton3D` with one bone named `Root` and three child `BoneAttachment3D` nodes targeting that bone. After one `process_frame`, detach the skeleton with `remove_child()`, call `queue_free()`, and quit after the next frame. Run the same imported probe with each Windows x64 template.
+
+The eleven-case audit ran on AMD Radeon Graphics with driver `30.0.13016.3`. A case counted as clean once it printed its pass marker, exited `0`, and logged zero diagnostics. The audit used an isolated campaign directory per launch. Cases with a diagnostic flood were stopped after their logs exceeded 48 MiB. [Original audit matrix](#first-person-and-phases-79-audit)
+
+| Cases | Recorded settings | 1280×720 retest |
+| --- | --- | --- |
+| Equipment with both rosters, Audio, Campaign UI small, POV procedural roster | Clean | |
+| Arena Trials, default POV, Perks, original skinned-leader POV | Vulkan buffer creation errors stopped the runs at 1600×900 | All four passed cleanly |
+| Campaign UI large | Passed at 1600×900 with Vulkan buffer creation errors | Passed cleanly |
+| Campaign Save before fixture pacing | Passed 210 checks with Vulkan buffer creation errors at default resolution | Passed 210 checks with the same diagnostics |
+
+The Save verifier now gives independent fixtures four paused frames to retire old world nodes and GPU buffers. The tracked verifier rerun passed all 210 checks at default resolution in Forward+ Vulkan with exit `0` and zero diagnostics. The earlier Direct3D 12 comparison passed the assertions and logged an allocator teardown error. [Save verifier](../scripts/tools/verify_campaign_save.gd)
+
+Retained Phase 10 regressions also passed cleanly in Vulkan. These covered Rally, Crop Jobs, Combat Cues, River Fish Weir, Map Fog at both UI scales, skinned lineage pose playback, Phase 1 Navigation, Expanded Valley, Wildcard Landmarks, and the strict GLB gate. All eleven source audit cases now have a clean run on this host. The five affected 1600×900 cases still need clean logs at their original resolution. Release sign-off also requires a matching Godot template that passes the native teardown probe and a clean rerun of the packaged smoke flow. [Audit rerun commands](#verification-gate-commands-windows-powershell)
+
+Install the Godot 4.3 Standard export templates and build into an existing external directory. Unpack the executable and pack into the same directory, then run them from a fresh `APPDATA` session for smoke testing. [Godot export command](https://docs.godotengine.org/en/4.3/tutorials/export/exporting_projects.html)
+
+```powershell
+$godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot/Godot_v4.3-stable_win64_console.exe' }
+$outside = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'christ-fallow-releases/rebuild'
+New-Item -ItemType Directory -Path $outside -Force | Out-Null
+& $godot --headless --editor --path . --import
+& $godot --headless --path . --export-release 'Windows Desktop' (Join-Path $outside 'ChristFallow.exe')
+```
+
+Use the same scratch profile for both smoke launches. On the first run, create a campaign, recruit the wanderer, press F9, and quit through the title. On the second run, use Continue and confirm the restored roster and explored map before quitting.
+
+```powershell
+$smokeData = Join-Path ([IO.Path]::GetTempPath()) ('cf-release-smoke-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $smokeData -ErrorAction Stop | Out-Null
+$previousAppData = $env:APPDATA
+$previousQaAppData = $env:CHRIST_FALLOW_QA_APPDATA
+try {
+    $env:APPDATA = $smokeData
+    $env:CHRIST_FALLOW_QA_APPDATA = $smokeData
+    foreach ($run in 'new-game', 'continue') {
+        $log = Join-Path $smokeData "$run.log"
+        Start-Process (Join-Path $outside 'ChristFallow.exe') -WorkingDirectory $outside -Wait `
+            -ArgumentList @('--resolution', '1280x720', '--log-file', ('"{0}"' -f $log))
+    }
+} finally {
+    $env:APPDATA = $previousAppData
+    $env:CHRIST_FALLOW_QA_APPDATA = $previousQaAppData
+}
+```
 
 ---
 
@@ -464,7 +516,7 @@ function Invoke-FallowCheck {
     $previousAppData = $env:APPDATA
     $previousQaAppData = $env:CHRIST_FALLOW_QA_APPDATA
     $engineArgs = @('--path', $Source, '--rendering-method', 'forward_plus',
-        '--rendering-driver', $Driver, '--quit-after', $QuitAfter)
+        '--rendering-driver', $Driver, '--quit-after', $QuitAfter, '--log-file', $log)
     if ($Resolution) { $engineArgs += @('--resolution', $Resolution) }
     if ($FixedFps) { $engineArgs += @('--fixed-fps', $FixedFps) }
     if ($DisableVsync) { $engineArgs += '--disable-vsync' }
@@ -479,17 +531,23 @@ function Invoke-FallowCheck {
     try {
         $env:APPDATA = $qa
         $env:CHRIST_FALLOW_QA_APPDATA = $qa
-        & $godot @engineArgs *> $log
+        & $godot @engineArgs *> $null
         $exitCode = $LASTEXITCODE
     } finally {
         $env:APPDATA = $previousAppData
         $env:CHRIST_FALLOW_QA_APPDATA = $previousQaAppData
     }
 
-    Select-String -LiteralPath $log -Pattern 'PASSED|BENCHMARK COMPLETE|PASS action Quit' |
-        ForEach-Object { $_.Line }
-    $diagnostics = @(Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR|Parse Error|SHADER ERROR|^\s*(ERROR|WARNING):')
-    "EXIT_CODE=$exitCode ENGINE_DIAGNOSTICS=$($diagnostics.Count) LOG=$log"
+    if (-not (Test-Path -LiteralPath $log)) {
+        "EXIT_CODE=$exitCode ENGINE_DIAGNOSTICS=unknown LOG_MISSING=$log"
+        return
+    }
+    $diagnostics = 0
+    foreach ($line in [IO.File]::ReadLines($log)) {
+        if ($line -match 'PASSED|BENCHMARK COMPLETE|PASS action Quit') { $line }
+        if ($line -match '^\s*((USER |SCRIPT |SHADER )?ERROR|WARNING):|Parse Error') { $diagnostics++ }
+    }
+    "EXIT_CODE=$exitCode ENGINE_DIAGNOSTICS=$diagnostics LOG=$log"
 }
 ```
 
@@ -579,4 +637,13 @@ Invoke-FallowCheck verify_arena_trials.gd -Resolution 1280x720 -QuitAfter 1800
 Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1100
 Invoke-FallowCheck verify_farming_taming.gd -Resolution 1280x720 -QuitAfter 1900 -GameArgs @('--crop-jobs')
 Invoke-FallowCheck verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1100 -Driver d3d12
+
+# 13. Phase 10C-4 audit reruns and retained Phase 10 checks
+Invoke-FallowCheck verify_arena_trials.gd -Resolution 1280x720 -QuitAfter 1400
+Invoke-FallowCheck verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1400 -Capture
+Invoke-FallowCheck verify_perks_leveling.gd -Resolution 1280x720 -QuitAfter 900
+Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1280x720 -QuitAfter 900 -Capture -GameArgs @('--large-ui')
+Invoke-FallowCheck verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1400 -Capture -GameArgs @('--skinned-tribesman-trial')
+Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
+Invoke-FallowCheck verify_skinned_lineages.gd -Resolution 1280x720 -QuitAfter 1800 -Capture
 ```

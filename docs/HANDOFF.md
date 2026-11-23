@@ -10,13 +10,13 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 
 1. Review `git status --short --branch` and confirm that `git merge-base --is-ancestor b31218a HEAD` and `git merge-base --is-ancestor b0f5c66 HEAD` both exit `0`. Preserve any edits. GitHub `main` was recorded at `7cc148e` on 23 November 2026. Transfer the local commits before using a clone that lacks either checkpoint. [New-device setup](#new-device-setup-powershell--bash)
 2. Confirm the checkout includes **10C-1** dinosaur encounters, **10C-2** wildcard landmarks, and **10C-3** Blood-Pit Arena. [Dinosaur encounters](ROADMAP.md#10c-1-dinosaur-encounters) · [Wildcard landmarks](ROADMAP.md#10c-2-wildcard-landmarks) · [Arena model and navigation](ROADMAP.md#10c-3-blood-pit-arena)
-3. Start **10C-4, Windows release export**. Use Godot 4.3, stage the executable and companion files outside the source tree, run the Forward+ release gate, and smoke-test Title → New Game → Save → Continue with isolated campaign data. Review the known full-save renderer diagnostics when assessing the clean-log release gate. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) · [Audit matrix](ROADMAP.md#first-person-and-phases-79-audit)
+3. **10C-4 RC1** is built from `bc8270b`. The packaged game passed New Game, F9, process restart, and Continue. Complete the clean-log release gate by resolving the Godot template teardown diagnostics and rerunning the affected Forward+ cases on a suitable renderer and driver. [Package, commands, and outstanding checks](ROADMAP.md#10c-4-windows-release-candidate)
 
 ## Continuing on Another Device & Plan Map
 
 ### New-Device Setup (PowerShell / Bash)
 
-1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it includes the gameplay and documentation checkpoints, the Phase 10B decisions, and the completed Phase 10C asset promotions before starting the release export.
+1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it includes the gameplay and documentation checkpoints, the Phase 10B decisions, the Phase 10C asset promotions, and the Windows export preset before rebuilding the candidate.
    ```shell
    git clone https://github.com/abharrison1995-droid/christ-fallow.git
    cd christ-fallow
@@ -92,12 +92,15 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
   - `7cc148e` — Public source checkout documentation. Phase 10A follows in the local history below.
   - `4896e58`, `c4715b8`, `39f94ca`, `e7640d6`, `b31218a` — Phase 10A Rally, Colony jobs, command-zoom combat cues, River Fish Weir, and optional map fog, in order.
   - `b0f5c66` — Phase 10A documentation checkpoint and Guard Base trial handoff.
+  - `bc8270b` — Windows x64 export preset and source revision for 10C-4 RC1.
 
 ---
 
 ## 2. Verified Baseline
 
 ### Current checkout
+
+10C-4 packaged Windows x64 RC1 and passed the New Game, F9, restart, and Continue smoke flow. All eleven source audit cases passed cleanly using 1280×720 retries for the five affected wide cases. The Campaign Save verifier passed all 210 checks at default resolution after spacing its fixtures across frames. The five original 1600×900 cases and the official release template's native skeleton teardown remain open release gates. [Candidate, audit results, and commands](ROADMAP.md#10c-4-windows-release-candidate)
 
 10C-3 promoted the four-stage Blood-Pit Arena. The strict GLB verifier and all 136 Arena Trials checks passed cleanly in Forward+ Vulkan. The Arena checks cover rotated placement, bout lighting, and a damaged ring that stays open to navigation after warm and cold load. Phase 1 Navigation and Crop Jobs also passed cleanly. The full Campaign Save suite passed 210 checks on Direct3D 12 and reproduced the known pipeline-cache warning and allocator teardown error. [10C-3 results and commands](ROADMAP.md#10c-3-blood-pit-arena)
 
@@ -203,7 +206,7 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 
 Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
 
-Phase 10A, the Phase 10B trials, and the first three Phase 10C slices are complete. The next queued slice is the Windows release export (`10C-4`). [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+Phase 10A, the Phase 10B trials, and the Phase 10C asset promotions are complete. The Windows candidate exists. The 10C-4 sign-off still requires a clean release gate. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 | Track | Slice | Summary | Primary Spec |
 | :--- | :--- | :--- | :--- |
@@ -219,7 +222,7 @@ Phase 10A, the Phase 10B trials, and the first three Phase 10C slices are comple
 | **10C** | `10C-1` | **Completed.** Embercrest Velociraptor hunts in the expanded valley and Sandjaw Tyrannosaurus is the Tier V Arena opponent. | [Decision and verification](ROADMAP.md#10c-1-dinosaur-encounters) |
 | **10C** | `10C-2` | **Completed.** Antler Beacons mark a ford and the Obsidian Cache grants a one-time reward of 16 Flint on the northwestern cave approach. | [Decision and verification](ROADMAP.md#10c-2-wildcard-landmarks) |
 | **10C** | `10C-3` | **Completed.** Use the imported four-stage Arena, mounted brazier effects, and open navigation through the ring after reload. | [Decision and verification](ROADMAP.md#10c-3-blood-pit-arena) |
-| **10C** | `10C-4` | **Next.** Package and smoke-test `ChristFallow.exe` as a Windows release artifact. | [Roadmap](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
+| **10C** | `10C-4` | **Candidate packaged.** New Game, F9 and Continue passed across a process restart. Engine diagnostics keep release sign-off open. | [Candidate and release gate](ROADMAP.md#10c-4-windows-release-candidate) |
 
 ---
 
