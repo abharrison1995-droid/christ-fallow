@@ -16,11 +16,11 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 
 ## Next design session
 
-Read the [overhaul brief](CURRENT_FEATURES.md#overhaul-discovery), then open `/grillme` for **Map UI only**. The first decision is what players should be able to see and do at a glance when they open the World Map, and which of those signals belong on Valley Radar. Use the current map's waypoint, rally, and fog behaviour as concrete examples. The Map UI, World and Environment, Progression and Settlement, and Combat interviews are all pending.
+Read the [overhaul brief](CURRENT_FEATURES.md#overhaul-discovery), then use `grill-me` for **Map UI only**. The first decision is what players should be able to see and do at a glance when they open the World Map, and which of those signals belong on Valley Radar. Use the current map's waypoint, rally, and fog behaviour as concrete examples. The Map UI, World and Environment, Progression and Settlement, and Combat interviews are all pending.
 
 Suggested opening question. “When you first open the World Map, which decision should be easiest to make immediately?” Use route planning, locating known settlements and landmarks, and issuing a warband rally as concrete options.
 
-The local skill catalog and common skill directories checked on 23 November 2026 did not expose `/grillme`. Check the new session's available skills and look for either `grillme` or `grill-me`. If it is still unavailable, ask the owner for their intended skill location or whether to begin the interview in chat.
+The owner's `/grillme` request refers to Matt Pocock's `grill-me` skill. It delegates the interview to `grilling`. Both are installed in the local Codex skill directory. On another profile or machine, use Codex's `skill-installer` to install any missing skill from `mattpocock/skills` at revision `abeeaf95660ba9e8b7c753eb38f441ca707a8823`. The paths are `skills/productivity/grill-me` and `skills/productivity/grilling`. Load the installed skill instructions, then start the Map UI interview. [Grill Me source](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grill-me/SKILL.md) · [Grilling source](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grilling/SKILL.md)
 
 After each interview, write the confirmed decisions, reasons, and open points in the brief before advancing to the next topic. Formalise the implementation plan after all four interviews. Windows RC2 is still awaiting the five default-settings Vulkan checks described above. [Current release gate](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
