@@ -5,7 +5,7 @@
 
 ## Working in this project
 
-- **Resume development.** The Phase 10C Windows candidate is packaged. Engine diagnostics still block the clean-log release gate. Confirm the checkout includes gameplay checkpoint `b31218a` and documentation checkpoint `b0f5c66`. For a fresh checkout, run `& $godot --headless --editor --path . --import` before launching Forward+ tests. [Current handoff](docs/HANDOFF.md#resume-development) · [Release candidate](docs/ROADMAP.md#10c-4-windows-release-candidate)
+- **Resume development.** Windows RC2 passed the packaged smoke test with a clean log. Five 1600×900 cases still need clean Vulkan runs at default graphics settings. Confirm the checkout includes gameplay checkpoint `b31218a` and documentation checkpoint `b0f5c66`. For a fresh checkout, run `& $godot --headless --editor --path . --import` before launching Forward+ tests. [Current handoff](docs/HANDOFF.md#resume-development) · [RC2 qualification](docs/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 - Run the source project from `project.godot` with the Godot 4.3 console executable (`$env:GODOT_EXE`). [Windows release plan](docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 - Local Git is initialized on `main` with `.gitignore` excluding `.godot/`, `captures/`, `qa_out/`, `tmp/`, `*.lnk`, and temp/cache files while tracked `.import` files and `assets/` travel cleanly in Git; checkpoint cleanly before multi-file refactors.
 - Follow the affected feature from its player-facing entry point through the state change and the HUD update. Several features have both a button and a hotkey. Check both when editing their shared behavior.

@@ -4,7 +4,7 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 
 ## How to Open & Play
 
-For the Windows x64 release candidate, extract the archive, keep `ChristFallow.exe` and `ChristFallow.pck` together, and run `ChristFallow.exe`. Choose **Start → New Game**, press `F9` to save, and choose **Continue** to return to the campaign. [Package and verification status](docs/ROADMAP.md#10c-4-windows-release-candidate)
+For the Windows x64 release candidate, extract the archive, keep `ChristFallow.exe` and `ChristFallow.pck` together, and run `ChristFallow.exe`. Choose **Start → New Game**, press `F9` to save, and choose **Continue** to return to the campaign. [RC2 package and verification status](docs/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
 > **Cross-device & CLI setup:** See [Continuing on Another Device & Plan Map](docs/HANDOFF.md#continuing-on-another-device--plan-map) for full PowerShell/Bash environment variables, verification commands, and the repository document directory.
 

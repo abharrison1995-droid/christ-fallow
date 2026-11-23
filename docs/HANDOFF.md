@@ -10,7 +10,7 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 
 1. Review `git status --short --branch` and confirm that `git merge-base --is-ancestor b31218a HEAD` and `git merge-base --is-ancestor b0f5c66 HEAD` both exit `0`. Preserve any edits. GitHub `main` was recorded at `7cc148e` on 23 November 2026. Transfer the local commits before using a clone that lacks either checkpoint. [New-device setup](#new-device-setup-powershell--bash)
 2. Confirm the checkout includes **10C-1** dinosaur encounters, **10C-2** wildcard landmarks, and **10C-3** Blood-Pit Arena. [Dinosaur encounters](ROADMAP.md#10c-1-dinosaur-encounters) · [Wildcard landmarks](ROADMAP.md#10c-2-wildcard-landmarks) · [Arena model and navigation](ROADMAP.md#10c-3-blood-pit-arena)
-3. **10C-4 RC1** is built from `bc8270b`. The packaged game passed New Game, F9, process restart, and Continue. Complete the clean-log release gate by resolving the Godot template teardown diagnostics and rerunning the affected Forward+ cases on a suitable renderer and driver. [Package, commands, and outstanding checks](ROADMAP.md#10c-4-windows-release-candidate)
+3. **10C-4 RC2** is built from `507f335` with a Godot 4.3 template built with LTO disabled. The native skeleton probe and the packaged save, quick load, Return to Title, and Continue checks passed cleanly. Run the five outstanding 1600×900 Vulkan checks at default graphics settings on a suitable renderer and driver. On this AMD host, those five already passed with the optional MSAA override. [RC2 package, override, and commands](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
 ## Continuing on Another Device & Plan Map
 
@@ -93,6 +93,7 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
   - `4896e58`, `c4715b8`, `39f94ca`, `e7640d6`, `b31218a` — Phase 10A Rally, Colony jobs, command-zoom combat cues, River Fish Weir, and optional map fog, in order.
   - `b0f5c66` — Phase 10A documentation checkpoint and Guard Base trial handoff.
   - `bc8270b` — Windows x64 export preset and source revision for 10C-4 RC1.
+  - `507f335` — Paced Save verifier, RC1 audit record, and game source revision for RC2.
 
 ---
 
@@ -100,7 +101,7 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 
 ### Current checkout
 
-10C-4 packaged Windows x64 RC1 and passed the New Game, F9, restart, and Continue smoke flow. All eleven source audit cases passed cleanly using 1280×720 retries for the five affected wide cases. The Campaign Save verifier passed all 210 checks at default resolution after spacing its fixtures across frames. The five original 1600×900 cases and the official release template's native skeleton teardown remain open release gates. [Candidate, audit results, and commands](ROADMAP.md#10c-4-windows-release-candidate)
+10C-4 RC2 qualified the local Godot 4.3 release template and passed the 1280×720 packaged smoke flow with clean logs. All eleven source audit cases have clean runs. The five affected cases passed cleanly at 1600×900 with 3D MSAA disabled, and their clean default-settings rerun remains open. The Campaign Save verifier passed all 210 checks at default resolution after spacing its fixtures across frames. [RC2 qualification](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Earlier audit results](ROADMAP.md#10c-4-windows-release-candidate)
 
 10C-3 promoted the four-stage Blood-Pit Arena. The strict GLB verifier and all 136 Arena Trials checks passed cleanly in Forward+ Vulkan. The Arena checks cover rotated placement, bout lighting, and a damaged ring that stays open to navigation after warm and cold load. Phase 1 Navigation and Crop Jobs also passed cleanly. The full Campaign Save suite passed 210 checks on Direct3D 12 and reproduced the known pipeline-cache warning and allocator teardown error. [10C-3 results and commands](ROADMAP.md#10c-3-blood-pit-arena)
 
@@ -222,7 +223,7 @@ Phase 10A, the Phase 10B trials, and the Phase 10C asset promotions are complete
 | **10C** | `10C-1` | **Completed.** Embercrest Velociraptor hunts in the expanded valley and Sandjaw Tyrannosaurus is the Tier V Arena opponent. | [Decision and verification](ROADMAP.md#10c-1-dinosaur-encounters) |
 | **10C** | `10C-2` | **Completed.** Antler Beacons mark a ford and the Obsidian Cache grants a one-time reward of 16 Flint on the northwestern cave approach. | [Decision and verification](ROADMAP.md#10c-2-wildcard-landmarks) |
 | **10C** | `10C-3` | **Completed.** Use the imported four-stage Arena, mounted brazier effects, and open navigation through the ring after reload. | [Decision and verification](ROADMAP.md#10c-3-blood-pit-arena) |
-| **10C** | `10C-4` | **Candidate packaged.** New Game, F9 and Continue passed across a process restart. Engine diagnostics keep release sign-off open. | [Candidate and release gate](ROADMAP.md#10c-4-windows-release-candidate) |
+| **10C** | `10C-4` | **RC2 smoke passed.** The local template cleared skeleton teardown. Five clean 1600×900 reruns at default graphics settings remain open. | [RC2 and release gate](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) |
 
 ---
 

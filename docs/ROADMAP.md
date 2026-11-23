@@ -440,7 +440,7 @@ The eleven-case audit ran on AMD Radeon Graphics with driver `30.0.13016.3`. A c
 
 The Save verifier now gives independent fixtures four paused frames to retire old world nodes and GPU buffers. The tracked verifier rerun passed all 210 checks at default resolution in Forward+ Vulkan with exit `0` and zero diagnostics. The earlier Direct3D 12 comparison passed the assertions and logged an allocator teardown error. [Save verifier](../scripts/tools/verify_campaign_save.gd)
 
-Retained Phase 10 regressions also passed cleanly in Vulkan. These covered Rally, Crop Jobs, Combat Cues, River Fish Weir, Map Fog at both UI scales, skinned lineage pose playback, Phase 1 Navigation, Expanded Valley, Wildcard Landmarks, and the strict GLB gate. All eleven source audit cases now have a clean run on this host. The five affected 1600×900 cases still need clean logs at their original resolution. Release sign-off also requires a matching Godot template that passes the native teardown probe and a clean rerun of the packaged smoke flow. [Audit rerun commands](#verification-gate-commands-windows-powershell)
+Retained Phase 10 regressions also passed cleanly in Vulkan. These covered Rally, Crop Jobs, Combat Cues, River Fish Weir, Map Fog at both UI scales, skinned lineage pose playback, Phase 1 Navigation, Expanded Valley, Wildcard Landmarks, and the strict GLB gate. All eleven source audit cases had a clean run on this host. RC1 left release sign-off open for the five 1600×900 cases and the packaged teardown. [Audit rerun commands](#verification-gate-commands-windows-powershell) · [RC2 follow-up](#10c-4-rc2-template-and-renderer-qualification)
 
 Install the Godot 4.3 Standard export templates and build into an existing external directory. Unpack the executable and pack into the same directory, then run them from a fresh `APPDATA` session for smoke testing. [Godot export command](https://docs.godotengine.org/en/4.3/tutorials/export/exporting_projects.html)
 
@@ -452,10 +452,10 @@ New-Item -ItemType Directory -Path $outside -Force | Out-Null
 & $godot --headless --path . --export-release 'Windows Desktop' (Join-Path $outside 'ChristFallow.exe')
 ```
 
-Use the same scratch profile for both smoke launches. On the first run, create a campaign, recruit the wanderer, press F9, and quit through the title. On the second run, use Continue and confirm the restored roster and explored map before quitting.
+Use the same short scratch profile for both smoke launches. On the first run, create a campaign, recruit the wanderer, press F9 to save and F10 to load, then quit through the title. On the second run, use Continue and confirm the restored roster and explored map before quitting.
 
 ```powershell
-$smokeData = Join-Path ([IO.Path]::GetTempPath()) ('cf-release-smoke-' + [guid]::NewGuid().ToString('N'))
+$smokeData = Join-Path ([IO.Path]::GetTempPath()) ('cf-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
 New-Item -ItemType Directory -Path $smokeData -ErrorAction Stop | Out-Null
 $previousAppData = $env:APPDATA
 $previousQaAppData = $env:CHRIST_FALLOW_QA_APPDATA
@@ -471,6 +471,32 @@ try {
     $env:APPDATA = $previousAppData
     $env:CHRIST_FALLOW_QA_APPDATA = $previousQaAppData
 }
+```
+
+#### 10C-4 RC2 template and renderer qualification
+
+RC2 uses game source `507f335635b9f58be90a740ef4e867cc62b4d513` and a local Windows x64 release template built from the unmodified Godot `4.3-stable` tag at `77dcf97d82cbfe4e4615475fa52ca03da645dbd8`. The build used WinLibs MinGW GCC 13.2.0, SCons 4.9.1, and `lto=none`. It passed the native three-attachment probe with exit `0` and zero diagnostics. The exported EXE matched the template hash, and the PCK retained all 398 resource paths and matching non-script payloads from RC1. [Godot Windows build guide](https://docs.godotengine.org/en/4.3/contributing/development/compiling/compiling_for_windows.html) · [Compiler release](https://github.com/brechtsanders/winlibs_mingw/releases/tag/13.2.0posix-18.1.5-11.0.1-ucrt-r8) · [Mesa NIR 23.1.9](https://github.com/godotengine/godot-nir-static/releases/tag/23.1.9)
+
+The unsigned ZIP is `Desktop/christ-fallow-releases/ChristFallow-windows-x64-10C4-rc2.zip`. Its SHA-256 is `c1e1b3a154ca5013eba07c86d510a314b91581ed24ed67faaea99543c0c4d3b7`. Archive verification checked each payload against the included manifest. The two packaged 1280×720 launches with a short temporary profile passed New Game, recruitment, F9 save, F10 quick load, Return to Title, Quit, and Continue after restart. Continue restored the Fen-Tidal leader, a tribe of two, and 28 discovered fog sectors. Both logs were clean. The first pair using a deeper scratch profile passed the same gameplay steps and logged one native shader-cache write error per launch.
+
+The five outstanding 1600×900 cases are Arena Trials, default first-person POV, Perks, Campaign UI at large scale, and first-person POV with the original skinned leader. On AMD Radeon Graphics driver `30.0.13016.3`, all five stock Vulkan runs reproduced `VK_ERROR_TOO_MANY_OBJECTS` during buffer creation. Direct3D 12 passed every verifier and exited `0`, with a pipeline-cache warning and an allocator teardown error in each run. In an isolated source copy with 3D MSAA disabled through `override.cfg`, all five unmodified verifiers passed under Vulkan at 1600×900 with exit `0` and zero diagnostics. The same result held when setting the viewport option in scratch copies of the verifiers.
+
+The rebuilt RC2 template also ran the unmodified Arena verifier directly from source. The stock 1600×900 run reproduced the Vulkan buffer errors and exited with a Windows access violation before the pass marker. With the MSAA override, the same template passed all 136 checks with exit `0` and zero diagnostics.
+
+Players can opt in on the AMD host by creating `override.cfg` alongside `ChristFallow.pck`. A packaged configuration probe confirmed the default value of `1` (2× MSAA) and the override value of `0` (disabled). The release ZIP uses the default. Release sign-off still requires five clean 1600×900 runs at default graphics settings on a suitable Vulkan renderer and driver. [Wide audit commands](#verification-gate-commands-windows-powershell)
+
+```ini
+[rendering]
+anti_aliasing/quality/msaa_3d=0
+```
+
+To reproduce the source comparison, put the same override beside `project.godot` in a fresh scratch copy of the game source, import that copy, and pass its path as `-Source` to the five wide audit commands.
+
+For a template rebuild, set `$engineSource` to the Godot source checkout, `$mingw` to the verified GCC 13.2.0 installation, and `$mesa` to the extracted Mesa NIR library folder. Put the resulting executable at `Godot/export_templates/4.3.stable/windows_release_x86_64.exe` under the isolated export profile's `APPDATA`, alongside the official debug template, then run the Windows export above.
+
+```powershell
+$env:Path = (Join-Path $mingw 'bin') + ';' + $env:Path
+python -m SCons -C $engineSource -j 12 platform=windows target=template_release arch=x86_64 use_mingw=yes "mingw_prefix=$mingw" production=yes lto=none debug_symbols=no d3d12=yes "mesa_libs=$mesa" use_pix=no
 ```
 
 ---
@@ -646,4 +672,11 @@ Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1280x720 -QuitAfter 900 -Ca
 Invoke-FallowCheck verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1400 -Capture -GameArgs @('--skinned-tribesman-trial')
 Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 Invoke-FallowCheck verify_skinned_lineages.gd -Resolution 1280x720 -QuitAfter 1800 -Capture
+
+# 14. Outstanding 1600×900 release checks at default graphics settings
+Invoke-FallowCheck verify_arena_trials.gd -Resolution 1600x900 -QuitAfter 1400
+Invoke-FallowCheck verify_first_person_pov.gd -Resolution 1600x900 -QuitAfter 1400 -Capture
+Invoke-FallowCheck verify_perks_leveling.gd -Resolution 1600x900 -QuitAfter 900
+Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1600x900 -QuitAfter 900 -Capture -GameArgs @('--large-ui')
+Invoke-FallowCheck verify_first_person_pov.gd -Resolution 1600x900 -QuitAfter 1400 -Capture -GameArgs @('--skinned-tribesman-trial')
 ```
