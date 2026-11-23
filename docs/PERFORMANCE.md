@@ -85,6 +85,84 @@ Invoke-FallowCheck guard_fixture.gd -Source $candidate -Resolution 1280x720 -Qui
 The four benchmark logs are under `$env:TEMP` in `cf-e88e0c\control-1.log`, `cf-49073a\candidate-1.log`, `cf-b35b8e\candidate-2.log`, and `cf-732503\control-2.log`. The focused logs are `cf-e772a2\godot.log` for control and `cf-83d94f\godot.log` for the extended candidate checks. Copies of these six logs are in the trial scratch directory under `logs/`.
 
 
+## 10B-2 distant off-camera pose cadence
+
+**Retained, 23 November 2026.** Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed.
+
+`HumanUnit` passes the NPC unit ID to the imported rig, which uses it to spread pose samples across three physics tick phases. Steady `Idle`, `GuardIdle`, `Walk`, and `GuardWalk` outside a 96-pixel padded viewport, at least 48 m from the camera, sampled at 20 Hz in the 60 Hz simulation. The rig accumulated real time and speed-weighted clip time. Camera return sampled immediately. A clip transition flushed the outgoing pose before blending. Player and mounted poses, ranged kiting, work, and one-shot transitions used full cadence. [Human action selection](../scripts/entities/human_unit.gd) · [Rig playback](../scripts/entities/skinned_tribesman_trial.gd)
+
+### Matched fixed-step battle
+
+Control was `fe86cfa`. Both scratch copies used identical timers around imported `AnimationPlayer.advance()` and `seek()`. Windows, Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188, AMD Radeon Graphics driver `30.0.13016.3`, 1280×720 with VSync off. Each isolated run used the same seed (`17394`), `valley_expanded_760`, 45 warm-up ticks and 600 samples at 60 Hz. Godot's fixed-step benchmark disabled the render loop.
+
+| Run order | Native pose, median / p95 / p99 ms per tick | Scene physics, median / p95 / p99 ms per tick | Unrendered loop, median / p95 / p99 ms |
+| --- | ---: | ---: | ---: |
+| Control 1 | 3.094 / 3.536 / 3.801 | 26.535 / 35.604 / 39.305 | 45.393 / 58.115 / 66.102 |
+| Candidate 1 | 2.330 / 2.779 / 3.062 | 25.961 / 35.723 / 40.923 | 44.141 / 57.539 / 67.839 |
+| Candidate 2 | 2.294 / 2.779 / 3.068 | 25.858 / 34.978 / 38.456 | 43.936 / 57.022 / 64.338 |
+| Control 2 | 3.088 / 3.494 / 3.877 | 26.488 / 36.072 / 40.195 | 45.289 / 58.179 / 68.361 |
+
+The candidate decreased `advance()` calls from 86,399 to 54,882 and both arms made 16,462 `seek()` calls. Native pose medians fell 24.7% and 25.7%. Scene medians fell 2.2% and 2.4%. All four runs ended with the same SHA-256 of ordered unit IDs, factions, HP, death flags, and positions, and the same node counts of `[157, 45, 25, 145]` for units including corpses, buildings, wildlife and resources.
+
+### Matched rendered battle
+
+Each launch sampled 100 frames after 45 warm-up frames in each camera, at 1.0 3D scale, 2× MSAA and stock shadows. Each sample contained eight physics ticks. All eight fixed-step and rendered launches exited 0 with the benchmark completion marker and zero engine diagnostics. All rendered runs went from `[171, 41, 25, 145]` to `[107, 45, 25, 145]` and all 100 intervals in each view exceeded 16.7 ms.
+
+| Run order | View | Wall, median / p95 / p99 ms | Render CPU, median / p95 / p99 ms | Viewport GPU, median / p95 / p99 ms | Median draws visible / shadow |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Control 1 | On | 242.808 / 326.600 / 340.089 | 9.410 / 13.845 / 14.503 | 9.221 / 12.669 / 16.964 | 2301.500 / 4501.500 |
+| Control 1 | Off | 239.649 / 324.516 / 345.633 | 6.229 / 9.257 / 10.011 | 7.242 / 10.013 / 14.606 | 42.000 / 2530.000 |
+| Candidate 1 | On | 239.212 / 318.564 / 338.574 | 9.388 / 13.961 / 14.815 | 9.335 / 11.920 / 13.172 | 2301.500 / 4501.500 |
+| Candidate 1 | Off | 228.873 / 307.375 / 329.483 | 5.989 / 9.264 / 10.336 | 7.284 / 10.264 / 11.726 | 42.000 / 2530.000 |
+| Candidate 2 | On | 241.765 / 323.401 / 339.603 | 9.612 / 13.499 / 14.423 | 9.491 / 12.839 / 20.397 | 2301.500 / 4501.500 |
+| Candidate 2 | Off | 230.546 / 304.078 / 322.956 | 5.959 / 9.452 / 10.239 | 7.106 / 8.965 / 9.438 | 42.000 / 2530.000 |
+| Control 2 | On | 240.801 / 317.987 / 335.892 | 9.439 / 13.516 / 14.915 | 9.049 / 11.113 / 13.054 | 2301.500 / 4501.500 |
+| Control 2 | Off | 240.137 / 313.448 / 333.816 | 6.035 / 9.407 / 9.875 | 7.185 / 9.335 / 10.300 | 42.000 / 2530.000 |
+
+The off-camera wall median improved 4.5% and 4.0%, with lower p95 and p99 in both pairs. The on-camera median moved −1.5% and +0.4%. Draw counts and the final battle digest matched across both cameras and all four runs. The rendered stress case still exceeded its frame budget throughout.
+
+### Gameplay and visual review
+
+The candidate deferred eight of 12 walking updates in the focused fixture. At the sampled ticks, its clip phase matched the full-rate reference with alternating walk speeds. Camera return consumed the pending time on the first update, and the camera edge retained full-rate sampling. Immediate Attack, Attack restart, Hit with emission, Wounded, and Death passed on live units.
+
+For the command-zoom review, a low directional sun cast the shadow of a Spearman 84.8 m from the camera whose body was beyond the padded viewport. The 12-frame control and candidate captures used the same camera and a no-caster reference. The body and narrow spear shadow stayed connected. The step between sampled poses was visible in the enlarged crop. The original-size captures and `shadow-motion-detail.png` document that tradeoff.
+
+`verify_skinned_lineages.gd` passed with the default imported roster and `--procedural-roster`. `verify_farming_taming.gd` and `verify_first_person_pov.gd` passed their mounted paths, including first-person shadows and reload. The two focused launches and four suites exited 0 with their pass markers and zero engine diagnostics at 1280×720.
+
+The opening and settlement smoke checks on the uninstrumented source completed cleanly. Opening wall time was 16.773 / 38.881 / 69.335 ms and settlement was 320.664 / 355.133 / 412.004 ms (median / p95 / p99). These were single-variant checks.
+
+### Commands and source
+
+The local scratch directory `$env:TEMP\cf-10b2-a434616b` holds the instrumented source copies, `instrument.py` for the common timers, the focused verifier, and the portable `distant-pose-cadence.patch` with SHA-256 `459016452dac9f2484763474eda353c658ecb7c1a884e627c811f3a17816a35d`. Run the launchers from the project root. [Benchmarks](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Checks](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$scratch = Join-Path $env:TEMP 'cf-10b2-a434616b'
+$control = Join-Path $scratch 'control'
+$candidate = Join-Path $scratch 'candidate'
+. (Join-Path $scratch 'bench.ps1')
+
+foreach ($phase in 'fixed', 'render') {
+    foreach ($run in @(@($control, 'control-1'), @($candidate, 'candidate-1'),
+                      @($candidate, 'candidate-2'), @($control, 'control-2'))) {
+        $name = "$phase-$($run[1])"
+        if ($phase -eq 'fixed') {
+            Invoke-FallowBenchmark -Source $run[0] -Name $name -ScenarioArgs $offCameraTicks -Fixed
+        } else {
+            Invoke-FallowBenchmark -Source $run[0] -Name $name -ScenarioArgs $battleFrames
+        }
+    }
+}
+
+. (Join-Path $scratch 'checks.ps1')
+Invoke-FallowCheck verify_pose_cadence.gd -Source $control -Resolution 1280x720 -QuitAfter 750 -Capture
+Invoke-FallowCheck verify_pose_cadence.gd -Source $candidate -Resolution 1280x720 -QuitAfter 750 -Capture -GameArgs @('--candidate')
+& (Join-Path $scratch 'run_regressions.ps1')
+Invoke-FallowBenchmark -Source $project -Name 'opening-frames' -ScenarioArgs @('--scenario=opening', '--warmup=45', '--samples=180')
+Invoke-FallowBenchmark -Source $project -Name 'settlement-frames' -ScenarioArgs @('--scenario=settlement', '--warmup=45', '--samples=180')
+```
+
+The scratch `logs/` folder holds the engine logs. The `*.path` files point to each isolated launch, including the capture folders for the focused shadow, lineage, mount, and first-person checks.
+
 ## Test conditions
 
 These conditions apply to the historical Intel measurements through the crowded movement screen. The current AMD control and the command-zoom comparison list their own conditions.
@@ -467,7 +545,7 @@ The original machine's scratch directories under `$env:TEMP` contain the command
 
 ## Next performance priority
 
-Continue with 10B-2, distant off-camera sampling for imported locomotion. Measure native animation and scene tick time with matched controls, then inspect immediate clip transitions and the shadows of off-camera actors. [Trial scope](PERFORMANCE_HANDOVER.md#imported-pose-sampling)
+Continue with 10B-3. Compare a shorter directional shadow distance against the stock sun, then test cascade count independently. Review shadow transitions, silhouettes at both zooms, and the dawn-to-night palette. [Trial scope](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
 
 ## Regression verification
 

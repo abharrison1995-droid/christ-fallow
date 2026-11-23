@@ -2,11 +2,11 @@
 
 23 November 2026
 
-Start with **10B-2**, distant off-camera imported pose cadence. The Guard Base approach candidate was rolled back after mixed fixed-step timings. Run each remaining trial independently in roadmap order. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
+Start with **10B-3**, the directional shadow distance and cascade comparison. Run each remaining trial independently in roadmap order. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
 
 ## Starting point
 
-The current gameplay checkpoint is `b31218a`. The fixed-step off-camera battle completed at 28.449 ms median, 39.645 ms p95 and 49.160 ms p99 scene tick time on AMD Radeon Graphics. Both navigation suites passed on the same revision. The measurements use the checked-in benchmark and give a starting reference. Take matched controls on the machine running the trial with the same instrumentation in both variants. [Current control and reproduction](PERFORMANCE.md#phase-10b-starting-control)
+The Phase 10A gameplay checkpoint is `b31218a`. Its stock fixed-step off-camera battle completed at 28.449 ms median, 39.645 ms p95 and 49.160 ms p99 scene tick time on AMD Radeon Graphics. Both navigation suites passed on the same revision. The measurements use the checked-in benchmark and give a starting reference. Take matched controls on the machine running the trial with the same instrumentation in both variants. [Current control and reproduction](PERFORMANCE.md#phase-10b-starting-control)
 
 The 21–22 November Intel render and movement experiments used scratch snapshots. Their profiles inform the trial scope. They used different source and hardware from the current AMD control. The off-camera damage-popup change was rolled back after the matched run. The two-slide cap increased scene callback time and changed the seeded battle outcome. [Directional shadow attribution](PERFORMANCE.md#directional-shadow-attribution) · [Popup rollback](PERFORMANCE.md#off-camera-human-damage-numbers) · [Two-slide screen](PERFORMANCE.md#two-slide-cap-screen)
 
@@ -18,7 +18,7 @@ The 21–22 November Intel render and movement experiments used scratch snapshot
 
 ### Imported pose sampling
 
-**10B-2.** Native animation sampling averaged 3.52 ms per tick in the original Intel profile. Inspect how `update_action()` advances clip time and restarts one-shot actions. Trial a lower sampling cadence for distant imported NPC locomotion, with accumulated delta and prompt resampling on camera return. Preserve immediate clip transitions and validate attack, hit, wounded, and death poses. Off-camera units can still cast visible shadows, so inspect their motion and weapon silhouettes at command zoom. Check the default rig, mounted player pose, and `--procedural-roster` path. Retain the slice when the matched sampling and frame timings improve and the poses pass review. [Imported controller](../scripts/entities/skinned_tribesman_trial.gd) · [Lineage verifier](../scripts/tools/verify_skinned_lineages.gd) · [Mount verifier](../scripts/tools/verify_farming_taming.gd)
+**10B-2, retained.** Native animation sampling averaged 3.52 ms per tick in the original Intel profile. The matched AMD trial used a staggered 20 Hz cadence for distant off-camera idle and walk poses with immediate camera return and action transitions. Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. [Matched results and visuals](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence)
 
 ### Directional shadows and worker allocation
 

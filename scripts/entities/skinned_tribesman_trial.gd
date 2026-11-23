@@ -6,6 +6,9 @@ const SHADER := preload("res://scripts/shaders/psx_unit_skinned.gdshader")
 # Fine snapping matches psx_diablo_post.gdshader and keeps thin tools/braids intact at 12 m.
 const DEFAULT_SNAP_RESOLUTION := Vector2(560.0, 315.0)
 const DEFAULT_JITTER_INTENSITY := 0.13
+const DISTANT_POSE_DISTANCE_SQUARED := 48.0 * 48.0
+const POSE_VIEWPORT_MARGIN := 96.0
+const DISTANT_POSE_TICKS := 3
 
 var _animation: AnimationPlayer
 var _skeleton: Skeleton3D
@@ -18,6 +21,8 @@ var _attack_clip: StringName = &"Attack"
 var _current_clip: StringName = &""
 var _pending_restart_clip: StringName = &""
 var _oneshot_elapsed := 0.0
+var _deferred_pose_time := 0.0
+var _deferred_clip_time := 0.0
 var _last_hit_flash := -1.0
 var _base_scale := Vector3.ONE
 
@@ -178,7 +183,8 @@ func _is_oneshot_clip(clip: StringName) -> bool:
 	return clip == _attack_clip or clip == &"Hit" or clip == &"Death"
 
 
-func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0) -> void:
+func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0,
+		npc_id: int = -1) -> void:
 	if _jitter_enabled != jitter_enabled:
 		_jitter_enabled = jitter_enabled
 		for material in _body_materials:
@@ -194,6 +200,9 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 	var is_oneshot := _is_oneshot_clip(target_clip)
 	var need_start := (_current_clip != target_clip) or (_pending_restart_clip == target_clip)
 	if need_start:
+		# Finish the outgoing clip before its pose contributes to a blend.
+		if _deferred_pose_time > 0.0:
+			_advance_loop_pose(0.0, 1.0)
 		_current_clip = target_clip
 		if _pending_restart_clip == target_clip:
 			_pending_restart_clip = &""
@@ -225,10 +234,40 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 			else:
 				_animation.advance(dt)
 	else:
+		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if target_clip == _walk_clip else 1.0
 		if _animation.current_animation != target_clip:
 			_animation.play(target_clip, 0.14)
-		_animation.speed_scale = clampf(speed / 4.3, 0.45, 1.85) if target_clip == _walk_clip else 1.0
-		_animation.advance(dt)
+		elif not need_start and npc_id >= 0 and (anim_state == "IDLE" or anim_state == "WALK") \
+				and dt > 0.0 and Engine.get_physics_frames() % DISTANT_POSE_TICKS != npc_id % DISTANT_POSE_TICKS \
+				and _outside_distant_pose_view():
+			_deferred_pose_time += dt
+			_deferred_clip_time += dt * pose_speed
+			return
+		_advance_loop_pose(dt, pose_speed)
+
+
+func _outside_distant_pose_view() -> bool:
+	var viewport := get_viewport()
+	var camera := viewport.get_camera_3d()
+	if camera == null:
+		return false
+	var center := global_position + Vector3.UP
+	if camera.global_position.distance_squared_to(center) < DISTANT_POSE_DISTANCE_SQUARED:
+		return false
+	return camera.is_position_behind(center) or not viewport.get_visible_rect().grow(POSE_VIEWPORT_MARGIN).has_point(
+		camera.unproject_position(center))
+
+
+func _advance_loop_pose(delta: float, pose_speed: float) -> void:
+	if _deferred_pose_time > 0.0:
+		# Preserve clip time across variable walking speeds and keep real time for blends.
+		var elapsed := delta + _deferred_pose_time
+		pose_speed = (delta * pose_speed + _deferred_clip_time) / elapsed
+		delta = elapsed
+		_deferred_pose_time = 0.0
+		_deferred_clip_time = 0.0
+	_animation.speed_scale = pose_speed
+	_animation.advance(delta)
 
 
 func update_locomotion(speed: float, delta: float, jitter_enabled: bool) -> void:

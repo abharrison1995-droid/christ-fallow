@@ -5,7 +5,7 @@
 ## Current progress snapshot (23 November 2026)
 
 ### Shipped & verified
-- **Current checkpoint.** Phases 0–9, Refactor Pass 2 and Phase 10A are complete on local `main` at gameplay checkpoint `b31218a`. 10B-1 was rolled back and 10B-2 is the next trial. [Resume development](HANDOFF.md#resume-development)
+- **Current checkpoint.** Phases 0–9, Refactor Pass 2 and Phase 10A are complete on local `main` at gameplay checkpoint `b31218a`. 10B-1 was rolled back, 10B-2 was retained, and 10B-3 is next. [Resume development](HANDOFF.md#resume-development)
 - **Core Stone Age campaign loop**. Title and Awakening, six playable lineages, a 210 s Peace Buffer, the five-step Awakening Guide, Tribal Levels 1–12 and 12 perks (`K`), gathering, hunting, crafting, three gear tiers, religion, work schedules, training, Tribal Warhorn, diplomacy, conquest, and succession. The campaign writes `v4` JSON saves and accepts versions 1–4.
 - **Refactored runtime boundaries**: `CampaignSession` lifecycle ownership, `GameState` campaign rules, `DiplomacyConquestRules`, `CampaignSave`/`CampaignStorage`, `AwakeningGuide`, `PerkSystem`, `UnitStats`, `UnitAIRoutines`, `UnitCombatAI`, `BlessingEffects`, `WorldLayout`, `HUDPanels`, `FeatureDrawer` views, `UnitInspector`, `CampaignOverlays`, and `Preferences`.
 - **Phase 0 stabilization (`Slices 0A`–`0E`, Completed 20 Nov 2026)**: Fixed conquest/wounded/pause lifecycle leaks (`0A`), wildlife defense/economy/Warhorn/tech-tier/bounds/combat parity (`0B`), save/load state isolation, cooldown/buff/timer persistence, live `KRAG_UL` HP scaling, and synchronous leader succession (`0C`), HUD focus/layout/diplomacy/radar/control polish (`0D`), and `DUAL_SHEATH`/GLB blueprint hologram/PSX material/trial rig alignment (`0E`). 
@@ -332,7 +332,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **10A complete.** 10B-1 was rolled back at the fixed-step gate. Continue with 10B-2, distant off-camera imported pose cadence. [Resume development](HANDOFF.md#resume-development)
+> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. Continue with 10B-3, the directional shadow distance and cascade comparison. [Resume development](HANDOFF.md#resume-development)
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -372,10 +372,9 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
    - The F6 and HUD Guard fixtures reproduced the stall and the candidate landed an attack in 37–38 ticks. Retreat, target loss and replacement, truce, archer kiting, knockback, and live ford, rotated gate, and solid-building routes passed.
    - The candidate cut failed battle movement requests by 27.2%. Native slide and scene tick times moved in opposite directions across the two matched comparisons. The trial stopped at the fixed-step gate. [Matched results and commands](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
 
-2. **`10B-2` — Distant Off-Camera `AnimationPlayer` Pose Cadence Sampling** ([PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#imported-pose-sampling)):
-   - **Scope.** Reduce `AnimationPlayer.advance()` and `seek()` sampling cadence for distant off-camera imported locomotion. Accumulate delta and resample promptly on camera return or one-shot clip transitions (`Attack`, `Hit`, `Wounded`, `Death`). The original Intel probe averaged 3.52 ms per tick for native sampling.
-   - **Owned files**: `scripts/entities/skinned_tribesman_trial.gd`, `scripts/entities/crag_born_trial.gd`, `scripts/entities/human_unit.gd`.
-   - **Acceptance & Gate**: Confirm improvements on `battle-off --fixed-step` and rendered `battle`, plus clean visual poses and shadow silhouettes across default rig, mounted POV (`verify_farming_taming.gd`), `verify_skinned_lineages.gd`, and `verify_first_person_pov.gd`.
+2. **`10B-2` — Distant Off-Camera `AnimationPlayer` Pose Cadence Sampling (retained).**
+   - Trialed staggered sampling for distant off-camera idle and walk loops with immediate resampling on camera return. Benchmarked the fixed-step and rendered battles and checked action poses, off-camera shadows, and both roster paths.
+   - Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. [Matched results and commands](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence)
 
 3. **`10B-3` — Directional Shadow Distance & Cascade Comparison** ([PERFORMANCE_HANDOVER](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)):
    - **Scope.** Compare one shorter `DirectionalLight3D` shadow distance against stock and test cascade count as a separate change. Sun shadows accounted for 59%–73% of draw submissions in the historical Intel battle. Use matched current-source benchmark runs.
@@ -419,7 +418,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 - **Keep paths portable**: Never commit personal home paths (`%USERPROFILE%\...`, `$HOME/...`) or `.lnk` shortcuts into scripts, docs, or test defaults; use `$env:GODOT_EXE`, `$env:BLENDER_EXE`, `[IO.Path]::GetTempPath()`, and `--out-dir`.
 
 ### Standard autonomous slice loop
-1. **Resume the next slice.** Phase 10A is complete. Resume at 10B-2 and follow the queue in order. [Resume development](HANDOFF.md#resume-development)
+1. **Resume the next slice.** Phase 10A is complete. Resume at 10B-3 and follow the queue in order. [Resume development](HANDOFF.md#resume-development)
 2. **Run baseline verifiers** in an isolated temp `APPDATA` directory before editing.
 3. **Implement minimal, localized changes** following [AGENTS.md](../AGENTS.md#godot-43--repo-engineering-conventions) (no `class_name` in preloaded helpers, explicit typing on `Variant` indexing, `remove_child` before `queue_free`).
 4. **Run the affected verification paths** under Forward+. Confirm pass markers, exit codes, and clean script, parse, and shader checks. Record native renderer diagnostics with the host, driver, and case.

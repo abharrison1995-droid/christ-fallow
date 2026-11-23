@@ -1208,7 +1208,9 @@ func _update_procedural_animation(delta: float) -> void:
 		anim_state = str(cdef.get("work_anim", "WORK_BUILD"))
 	elif horiz_speed > 0.25 and not _mounted:
 		anim_state = "KITE" if _kiting_this_frame else "WALK"
-	_skinned_trial.update_action(anim_state, horiz_speed, delta, not _first_person_hidden and _is_psx_jitter_enabled(), _hit_flash_ratio())
+	var pose_cadence_id := unit_id if not is_player_controlled and not _mounted else -1
+	_skinned_trial.update_action(anim_state, horiz_speed, delta, not _first_person_hidden and _is_psx_jitter_enabled(),
+		_hit_flash_ratio(), pose_cadence_id)
 	if _mounted:
 		_skinned_trial.apply_riding_pose(_riding_leg_spread)
 
