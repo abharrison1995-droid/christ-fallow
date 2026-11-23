@@ -2,6 +2,7 @@ extends Node3D
 
 const UNIT_HIT_RADIUS := 1.15
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 
 var shooter: Node = null
 var faction_id: int = 0
@@ -44,6 +45,7 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 	velocity = diff / flight_t + Vector3.UP * (0.5 * gravity * flight_t)
 
 	_orient_along_velocity()
+	CombatVFX.spawn_ranged_release(p_origin, velocity, proj_type)
 
 
 func _orient_along_velocity() -> void:

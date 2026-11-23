@@ -7,6 +7,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 var _mounted_animal: Node3D
 
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
+const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
 const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
@@ -769,8 +770,10 @@ func _try_melee_cleave(inspect_if_clear: bool = false) -> void:
 	_notify_tutorial_progress()
 	var anim_name: String = str(wdef.get("attack_anim", "LEADER_CLEAVE"))
 	leader_unit.play_attack_animation(anim_name, 0.40)
-	var swing_cue: String = "club_smash" if (eff_wid == "WAR_CLUB" or eff_wid == "OBSIDIAN_CLEAVER" or anim_name == "HEAVY_SMASH") else "melee_swing"
-	_play_sfx_3d(swing_cue, leader_unit.global_position, 0.08, 0.0)
+	var heavy := anim_name == "HEAVY_SMASH"
+	var show_swing := not heavy or targets.is_empty()
+	if show_swing:
+		_play_sfx_3d("melee_swing", leader_unit.global_position, 0.08, 0.0)
 	if is_first_person and _fp_viewmodel != null:
 		var vm_action := "HEAVY_SMASH" if anim_name == "HEAVY_SMASH" else ("DUAL_SLASH" if anim_name == "DUAL_SLASH" else "CLEAVE")
 		_fp_viewmodel.trigger_action(vm_action, 0.40)
@@ -778,7 +781,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false) -> void:
 	var vfx_host: Node = GameState.world_node if GameState.world_node != null else leader_unit.get_parent()
 	if is_first_person and camera != null:
 		CombatVFX.spawn_first_person_slash_arc(vfx_host, camera, Color(1.0, 0.90, 0.45, 0.92))
-	else:
+	elif show_swing:
 		CombatVFX.spawn_slash_arc(
 			vfx_host,
 			leader_unit.global_position,
@@ -791,13 +794,12 @@ func _try_melee_cleave(inspect_if_clear: bool = false) -> void:
 	if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
 		dmg *= 1.20
 	for target in targets:
-		if target is StaticBody3D:
-			target.take_damage(dmg, 0)
+		var is_building := target is StaticBody3D
+		if not is_building and target.get("is_child") != true and (target.get("faction_id") != null or target.get("is_aggro") == true or target.get("is_boss") == true):
 			GameState.notify_combat_audio(14.0)
-		else:
-			if target.get("is_child") != true and (target.get("faction_id") != null or target.get("is_aggro") == true or target.get("is_boss") == true):
-				GameState.notify_combat_audio(14.0)
-			target.take_damage(dmg, leader_unit, 0)
+		UnitCombatAI.apply_melee_damage(leader_unit, target, dmg, 0, heavy, 0.0)
+		if is_building:
+			GameState.notify_combat_audio(14.0)
 
 
 func _get_cleave_targets(reach_scale: float = 1.0) -> Array[Node3D]:

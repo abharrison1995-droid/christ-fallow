@@ -362,7 +362,7 @@ try {
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **In progress.** Warband Rally and Colony Job Visibility & Crop Reservations are complete. Large-Battle Command-Zoom Readability is next in gameplay. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
+> **In progress.** Gameplay slices 10A-1 through 10A-3 are complete. River Fish Weir Promotion is next. See [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups) for gameplay specs and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) for the matched benchmark protocol.
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -377,10 +377,10 @@ try {
    - The [crop job verifier](../scripts/tools/verify_farming_taming.gd) passed distribution across two fields, reassignment after role change and destruction, physical obstruction and timer expiry, and a reload that preserved both crop progress and Food in transit. The focused test passed at both interface scales. The full Farming and Taming and large Campaign UI suites passed at `1280×720` on Forward+ Vulkan. [Verification commands](#verification-gate-commands-windows-powershell)
    - Campaign Save passed all 209 assertions. The Radeon Vulkan run logged buffer allocation errors on the starting revision and on this slice. The Direct3D 12 run logged a renderer shutdown error after the assertions passed.
 
-3. **`10A-3` — Large-Battle Command-Zoom Readability** ([FUTURE](FUTURE.md#10a-3-large-battle-command-zoom-readability)):
-   - **Scope**: Improve combat readability at command zoom by adding a distinct ranged bow/javelin release audio-visual cue and a readable heavy-impact effect (e.g., Club Brute / Cleaver strike) while respecting `SoundManager` concurrent cue throttling and Reduced Motion preferences.
-   - **Owned files**: `scripts/entities/unit_combat_ai.gd`, `scripts/entities/player_controller.gd`, `scripts/core/combat_vfx.gd`, `scripts/core/sound_manager.gd`, `scripts/tools/verify_audio_system.gd`.
-   - **Acceptance & Gate**: Test Archers and Club Brutes together in a multi-faction fight at both near and command zoom, confirm zero frame-time regression via `benchmark_campaign_frames.gd --scenario=battle`, and pass `verify_audio_system.gd` + `verify_equipment_system.gd`.
+3. **`10A-3` — Large-Battle Command-Zoom Readability (Completed 22 Nov 2026)** ([Player flow](FUTURE.md#10a-3-large-battle-command-zoom-readability)):
+   - Bows release a single mint streak and javelins a double gold streak. Landed heavy hits from clubs and Obsidian Cleavers add an orange ring at the target. The three positional sounds reach command zoom through the existing throttled voice pool.
+   - Combat cues share four visual slots per kind. Reduced Motion keeps rings and swing arcs fixed as they fade. Reload clears the active cues.
+   - The four-faction cue verifier passed 25 checks at near and command zoom, including leader `LMB`, `F`, and quick `RMB`, truce protection, Reduced Motion, and reload. The audio (93 checks), equipment (144 checks), and arena (112 checks) suites passed in Godot 4.3 Forward+ Vulkan at `1280×720`. [Verification commands](#verification-gate-commands-windows-powershell) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues)
 
 4. **`10A-4` — River Fish Weir Promotion** ([FUTURE](FUTURE.md#10a-4-river-fish-weir-promotion) · [WILDCARD](../tools/assets/examples/WILDCARD.md)):
    - **Scope**: Promote the reviewed `river_fish_weir.glb` prototype into a 4-stage `RIVER_FISH_WEIR` building (`Stage_Intact`..`Stage_Rubble` + collider) with legal river-bank placement validation that keeps `WorldLayout.river_crossings()` fords unblocked, a worker/Forager fishing job with harvest pose, and Food hauling to storage.
@@ -505,4 +505,11 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 & $godot --path $project --quit-after 1800 -s res://scripts/tools/verify_skinned_lineages.gd -- --procedural-roster
 & $godot --path $project --resolution 1600x900 --quit-after 900 -s res://scripts/tools/verify_valley_assets.gd -- "--out-dir=$qa/valley"
 & $godot --path $project --quit-after 600 res://scenes/asset_showcase.tscn -- "--out-dir=$qa/showcase"
+
+# 6. Command-zoom combat cues and matched battle frames
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_audio_system.gd -- --combat-cues "--out-dir=$qa/combat-cues"
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 900 -s res://scripts/tools/verify_audio_system.gd
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1000 -s res://scripts/tools/verify_equipment_system.gd
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --fixed-fps 60 --quit-after 1400 -s res://scripts/tools/verify_arena_trials.gd
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --disable-vsync --quit-after 650 -s res://scripts/tools/benchmark_campaign_frames.gd -- --scenario=battle --warmup=45 --samples=100
 ```

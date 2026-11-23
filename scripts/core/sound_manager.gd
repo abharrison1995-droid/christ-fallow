@@ -9,6 +9,9 @@ const UI_POOL_SIZE := 6
 const SFX_3D_POOL_SIZE := 16
 const SFX_3D_MAX_DISTANCE := 38.0
 const SFX_3D_UNIT_SIZE := 8.0
+const COMMAND_CUE_DISTANCE := 64.0
+const COMMAND_CUE_UNIT_SIZE := 14.0
+const COMMAND_CUES := ["bow_release", "javelin_throw", "club_smash"]
 const DEFAULT_FADE_SECONDS := 1.2
 const SILENT_DB := -40.0
 
@@ -204,7 +207,16 @@ func play_sfx_3d(cue: String, world_pos: Vector3, pitch_jitter: float = 0.08, vo
 	if _is_cue_throttled(cue, now_ms):
 		return false
 
+	var command_cue := cue in COMMAND_CUES
+	if command_cue:
+		var camera := get_viewport().get_camera_3d()
+		if camera != null and camera.global_position.distance_squared_to(world_pos) >= COMMAND_CUE_DISTANCE * COMMAND_CUE_DISTANCE:
+			return false
 	var player := _acquire_3d_player()
+	var max_distance := COMMAND_CUE_DISTANCE if command_cue else SFX_3D_MAX_DISTANCE
+	if not is_equal_approx(player.max_distance, max_distance):
+		player.max_distance = max_distance
+		player.unit_size = COMMAND_CUE_UNIT_SIZE if command_cue else SFX_3D_UNIT_SIZE
 	player.stream = stream
 	player.global_position = world_pos
 	player.volume_db = volume_db

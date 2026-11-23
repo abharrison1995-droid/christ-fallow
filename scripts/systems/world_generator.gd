@@ -2,6 +2,7 @@ extends Node3D
 
 const Wildlife = preload("res://scripts/entities/wildlife_entity.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
+const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
 
@@ -374,6 +375,7 @@ func _clear_containers(containers: Array) -> void:
 
 
 func _clear_dynamic_world() -> void:
+	CombatVFX.clear_combat_cues(self)
 	_clear_containers([
 		GameState.units_container,
 		GameState.buildings_container,
@@ -546,6 +548,7 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		_create_faction_controllers()
 		_spawn_resources_and_caves()
 	else:
+		CombatVFX.clear_combat_cues(self)
 		_clear_containers([
 			GameState.units_container,
 			GameState.buildings_container,

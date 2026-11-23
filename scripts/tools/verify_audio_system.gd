@@ -8,6 +8,7 @@ var _state: Node
 var _data: Node
 var _prefs: Node
 var _sound: Node
+var _combat_vfx: GDScript
 var _shell: Node
 var _failed := false
 var _pass_count := 0
@@ -93,6 +94,12 @@ func _run() -> void:
 	check(_sound != null, "SoundManager autoload present")
 	if _sound == null:
 		quit(1)
+		return
+	if "--combat-cues" in OS.get_cmdline_user_args():
+		await _verify_combat_cues()
+		if not _failed:
+			print("COMBAT CUE VERIFICATION PASSED (%d checks)" % _pass_count)
+		quit(1 if _failed else 0)
 		return
 
 	# ── (a) Audio buses exist ──
@@ -368,3 +375,190 @@ func _run() -> void:
 		return
 	print("AUDIO SYSTEM VERIFICATION PASSED (%d checks)" % _pass_count)
 	quit(0)
+
+
+func _verify_combat_cues() -> void:
+	var output_dir := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--out-dir="):
+			output_dir = argument.trim_prefix("--out-dir=")
+	if not output_dir.is_empty():
+		check(output_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(output_dir) == OK,
+			"Use a writable absolute capture directory")
+		if _failed:
+			return
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	_combat_vfx = load("res://scripts/core/combat_vfx.gd") as GDScript
+	seed(17394)
+	check(_state.start_new_campaign("Enoch", "Combat Review", GameData.Lineage.CRAG_BORN), "Start the combat review campaign")
+	var center := Vector3(95.0, 0.0, 42.0)
+	for faction in range(4):
+		for other in range(faction):
+			_state.set_diplomatic_state(faction, other, GameData.DiplomaticState.AT_WAR)
+	var archer := _combat_warrior(0, center + Vector3(-5.0, 0.0, 2.0), GameData.WarriorClass.ARCHER)
+	var brute := _combat_warrior(1, center + Vector3(3.6, 0.0, 1.7), GameData.WarriorClass.BRUTE)
+	var javelineer := _combat_warrior(2, center + Vector3(-1.0, 0.0, 2.6), GameData.WarriorClass.JAVELINEER)
+	var defender := _combat_warrior(3, center + Vector3(3.6, 0.0, -0.6), GameData.WarriorClass.SPEARMAN)
+	var ranged_target := _combat_warrior(3, center + Vector3(-3.9, 0.0, -4.8), GameData.WarriorClass.SPEARMAN)
+	var target_hp: float = defender.max_hp
+	var camera := Camera3D.new()
+	main.add_child(camera)
+	camera.make_current()
+	_prefs.set_value("reduced_motion", false)
+	var pool: MultiMeshInstance3D
+	for distance: float in [13.0, 42.0]:
+		var view := "near" if distance < 20.0 else "command"
+		camera.global_position = center + Vector3(0, 0.80, 0.60) * distance
+		camera.look_at(center + Vector3.UP)
+		await frames(2)
+		_combat_vfx.clear_combat_cues(_state.world_node)
+		_sound.reset_telemetry()
+		defender.hp = target_hp
+		archer._face_point(ranged_target.global_position)
+		javelineer._face_point(ranged_target.global_position)
+		brute._face_point(defender.global_position)
+		archer._execute_attack_on(ranged_target)
+		javelineer._execute_attack_on(ranged_target)
+		brute._execute_attack_on(defender)
+		pool = _state.world_node.get_node_or_null("CombatCues") as MultiMeshInstance3D
+		check(_cue_count(pool, _combat_vfx.Cue.BOW) == 1 and _cue_count(pool, _combat_vfx.Cue.JAVELIN) == 1,
+			"Bow and javelin each produce their own visible release at %s zoom" % view)
+		check(_cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT) == 1 and defender.hp < target_hp,
+			"A landed Club Brute hit marks the target at %s zoom" % view)
+		check(_sound.get_cue_play_count("bow_release") == 1 and _sound.get_cue_play_count("javelin_throw") == 1
+			and _sound.get_cue_play_count("club_smash") == 1, "All three positional cues play at %s zoom" % view)
+		await RenderingServer.frame_post_draw
+		if not output_dir.is_empty():
+			var png := output_dir.path_join("combat-%s.png" % view)
+			check(root.get_texture().get_image().save_png(png) == OK, "Capture the %s battle cues" % view)
+
+	if pool != null:
+		_verify_command_audio_range(camera)
+		_prefs.set_value("reduced_motion", true)
+		_combat_vfx.clear_combat_cues(_state.world_node)
+		defender.hp = target_hp
+		brute._execute_attack_on(defender)
+		check(_cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT) == 1, "Reduced Motion keeps the heavy-hit cue")
+		check(_cue_uses_reduced_motion(pool), "The cue shader receives the static Reduced Motion setting")
+		for i in range(20):
+			_combat_vfx.spawn_ranged_release(archer.global_position + Vector3.UP, Vector3.FORWARD, "ARROW")
+		check(pool.multimesh.instance_count == 12 and _cue_count(pool, _combat_vfx.Cue.BOW) == 4
+			and _cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT) == 1, "Ranged bursts stay bounded and retain the heavy hit")
+		await frames(22)
+		check(not pool.visible, "Combat cues expire and hide the pool")
+
+		_state.begin_truce(1, 3)
+		defender.hp = target_hp
+		brute._execute_attack_on(defender)
+		check(_cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT) == 0 and is_equal_approx(defender.hp, target_hp),
+			"A truce prevents both damage and the heavy-hit cue")
+		camera.look_at(camera.global_position + Vector3.BACK)
+		var projectiles_before: int = _state.projectiles_container.get_child_count()
+		archer._execute_attack_on(ranged_target)
+		check(_cue_count(pool, _combat_vfx.Cue.BOW) == 0 and _state.projectiles_container.get_child_count() == projectiles_before + 1,
+			"Off-camera bow fire creates its normal projectile")
+		await _verify_player_combat_cues(pool, center, defender)
+
+	_state.end_campaign()
+	root.remove_child(main)
+	main.queue_free()
+	await frames(3)
+
+
+func _verify_player_combat_cues(pool: MultiMeshInstance3D, center: Vector3, defender: Node) -> void:
+	var player: Node = _state.player_controller
+	var leader: Node = _state.get_faction_leader(0)
+	player.set_physics_process(false)
+	leader.global_position = center + Vector3(3.6, 0.0, 2.1)
+	_state.spatial_index.update_unit(leader)
+	player.camera_pivot.global_position = leader.global_position + Vector3.UP * 1.4
+	player.camera.make_current()
+	player._update_camera(1.0 / 60.0)
+	await frames(2)
+	var aim: Vector2 = player.camera.unproject_position(defender.global_position)
+	leader.equip_loadout("HUNTING_BOW")
+	_sound.reset_telemetry()
+	click_at(aim)
+	check(_cue_count(pool, _combat_vfx.Cue.BOW) == 1 and _sound.get_cue_play_count("bow_release") == 1,
+		"Leader LMB fires an equipped bow with its release cue")
+	key_press(KEY_F)
+	check(_cue_count(pool, _combat_vfx.Cue.JAVELIN) == 1 and _sound.get_cue_play_count("javelin_throw") == 1,
+		"Leader F throws with its own release cue")
+	player._javelin_cd = 0.0
+	_sound.reset_telemetry()
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_RIGHT
+		event.position = aim
+		event.global_position = aim
+		event.pressed = pressed
+		root.push_input(event, true)
+	check(_cue_count(pool, _combat_vfx.Cue.JAVELIN) == 2 and _sound.get_cue_play_count("javelin_throw") == 1,
+		"A quick right-click shares the leader's javelin cue")
+
+	_state.begin_truce(0, 1)
+	leader.equip_loadout("OBSIDIAN_CLEAVER")
+	defender.global_position = leader.global_position + Vector3.FORWARD
+	_state.spatial_index.update_unit(defender)
+	player._attack_cd = 0.0
+	var previous_hp: float = defender.hp
+	click_at(player.camera.unproject_position(defender.global_position))
+	var impacts := _cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT)
+	if not (defender.hp < previous_hp and impacts == 1):
+		print("Leader strike hp %s -> %s, cues %d, cooldown %s, lead %s, target %s, ground %s" % [
+			previous_hp, defender.hp, impacts, player._attack_cd, leader.global_position,
+			defender.global_position, player._get_ground_mouse_pos()])
+	check(defender.hp < previous_hp and impacts == 1,
+		"An equipped Obsidian Cleaver produces the heavy cue on contact")
+	var path := "user://combat-cues-%s.json" % Time.get_ticks_usec()
+	var reloaded: bool = _state.save_game(path) and _state.load_game(path)
+	check(reloaded, "Reload a campaign with active cues")
+	if reloaded:
+		check(not pool.visible and _cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT) == 0, "Campaign reload clears the temporary cues")
+	DirAccess.remove_absolute(path)
+	await frames(2)
+
+
+func _verify_command_audio_range(camera: Camera3D) -> void:
+	for voice in _sound._sfx_3d_pool:
+		voice.stop()
+	_sound.reset_telemetry()
+	var source := camera.global_position - camera.global_basis.z * 52.0
+	var played: bool = _sound.play_sfx_3d("bow_release", source)
+	var duplicate: bool = _sound.play_sfx_3d("bow_release", source)
+	var distant: bool = _sound.play_sfx_3d("javelin_throw", source - camera.global_basis.z * 30.0)
+	var first: AudioStreamPlayer3D = _sound._sfx_3d_pool[0]
+	check(played and not duplicate and not distant and first.max_distance == _sound.COMMAND_CUE_DISTANCE,
+		"Command-range cues respect both the cooldown and the audible distance")
+	first.stop()
+	check(_sound.play_sfx_3d("wood_chop", camera.global_position) and first.max_distance == _sound.SFX_3D_MAX_DISTANCE
+		and first.unit_size == _sound.SFX_3D_UNIT_SIZE, "A recycled voice restores regular attenuation")
+
+
+func _combat_warrior(faction: int, point: Vector3, warrior_class: int) -> Node:
+	var unit: Node = _state.faction_controllers[faction].spawn_colonist(point, GameData.Lineage.CRAG_BORN,
+		GameData.Gender.MALE, GameData.Role.WARRIOR)
+	unit.set_role_and_class(GameData.Role.WARRIOR, warrior_class)
+	unit.set_physics_process(false)
+	return unit
+
+
+func _cue_count(pool: MultiMeshInstance3D, kind: int) -> int:
+	if pool == null:
+		return 0
+	var total := 0
+	for i in range(pool.multimesh.instance_count):
+		var data := pool.multimesh.get_instance_custom_data(i)
+		if is_equal_approx(data.r, float(kind) * 0.5) and data.g < 1.0:
+			total += 1
+	return total
+
+
+func _cue_uses_reduced_motion(pool: MultiMeshInstance3D) -> bool:
+	for i in range(pool.multimesh.instance_count):
+		var data := pool.multimesh.get_instance_custom_data(i)
+		if data.r > 0.75 and data.g < 1.0 and data.b > 0.5:
+			return true
+	return false

@@ -402,9 +402,10 @@ static func engage_building(u: Node, b: Node) -> void:
 			elif is_ranged_atk and proj_type == "JAVELIN" and GameState.projectiles_container != null:
 				fire_javelin_at(u, b_pos + Vector3(0.0, 1.2, 0.0), dmg)
 			else:
-				var b_swing_cue: String = "club_smash" if (w_anim == "HEAVY_SMASH" or eff_class == GameData.WarriorClass.BRUTE or str(wdef.get("id", "")) in ["WAR_CLUB", "OBSIDIAN_CLEAVER"]) else "melee_swing"
-				_play_sfx_3d(b_swing_cue, u_body.global_position, 0.08, -2.0)
-				b.take_damage(dmg, fid)
+				var heavy := w_anim == "HEAVY_SMASH"
+				if not heavy:
+					_play_sfx_3d("melee_swing", u_body.global_position, 0.08, -2.0)
+				apply_melee_damage(u, b as Node3D, dmg, fid, heavy, -2.0)
 			if fid == 0 or int(b.get("faction_id")) == 0:
 				GameState.notify_combat_audio(14.0)
 
@@ -441,21 +442,33 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 	elif is_ranged_atk and proj_type == "JAVELIN" and GameState.projectiles_container != null and u3d.global_position.distance_to(t_pos) > 3.2:
 		fire_javelin_at(u, t_pos + Vector3(0.0, 1.0, 0.0), dmg)
 	else:
-		var swing_cue: String = "club_smash" if (w_anim == "HEAVY_SMASH" or eff_class == GameData.WarriorClass.BRUTE or str(wdef.get("id", "")) in ["WAR_CLUB", "OBSIDIAN_CLEAVER"]) else "melee_swing"
-		_play_sfx_3d(swing_cue, u3d.global_position, 0.08, -2.0)
-		var arc_scale: float = 1.25 if (w_anim == "HEAVY_SMASH" or eff_class == GameData.WarriorClass.BRUTE or u.is_leader == true) else 0.95
-		CombatVFX.spawn_slash_arc(
-			GameState.world_node if GameState.world_node != null else u,
-			u3d.global_position,
-			-u3d.global_transform.basis.z,
-			Color(1.0, 0.52, 0.25, 0.85) if fid != 0 else Color(0.95, 0.90, 0.55, 0.85),
-			arc_scale
-		)
-		target.take_damage(dmg, u, fid)
+		var heavy := w_anim == "HEAVY_SMASH"
+		if not heavy:
+			_play_sfx_3d("melee_swing", u3d.global_position, 0.08, -2.0)
+			CombatVFX.spawn_slash_arc(
+				GameState.world_node if GameState.world_node != null else u,
+				u3d.global_position,
+				-u3d.global_transform.basis.z,
+				Color(1.0, 0.52, 0.25, 0.85) if fid != 0 else Color(0.95, 0.90, 0.55, 0.85),
+				1.25 if u.is_leader == true else 0.95
+			)
+		apply_melee_damage(u, target as Node3D, dmg, fid, heavy, -2.0)
 	if fid == 0 and ((target.get("faction_id") != null and int(target.get("faction_id")) != 0 and target.get("is_child") != true) or target.get("is_aggro") == true or target.get("is_boss") == true):
 		GameState.notify_combat_audio(14.0)
 	if GameState.factions.has(fid) and PerkSystem.has_battle_veterans(GameState.factions[fid]):
 		u._gain_training_xp(2.5)
+
+
+static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, heavy: bool, volume_db: float) -> void:
+	var hit_point := target.global_position if heavy else Vector3.ZERO
+	var previous_hp: float = target.hp if heavy else 0.0
+	var was_arena_combatant: bool = heavy and target.get("is_arena_combatant") == true
+	if target is StaticBody3D:
+		target.take_damage(damage, faction_id)
+	else:
+		target.take_damage(damage, attacker, faction_id)
+	if heavy and is_instance_valid(target) and (target.hp < previous_hp or (was_arena_combatant and target.get("is_arena_combatant") != true)):
+		CombatVFX.spawn_heavy_impact(hit_point, volume_db)
 
 
 static func fire_arrow_at(u: Node, aim_pos: Vector3, dmg: float) -> void:

@@ -375,6 +375,29 @@ Run `node summarize-movement.cjs <run-directory> ...` for native times and progr
 - **Warbands.** Guard Base searches around the home camp and uses the same class-sensitive scoring as individual combat. Follow, Hold and Charge stay actor-relative. Charge can alternate between local and wide scans when it lacks a target, a useful scenario for a separate acquisition profile. Rival raids set a camp destination on each unit, then individual detection interrupts the march as opportunities appear. Fords and gates route through `ValleyNavigation`. Low-HP units retreat individually and raids can scatter on contact. A rally point and a bounded reform window would make recovery visible and give the player a way to bring separated squads back together. Start with one player squad and one ford. Test scattered troops, a truce during the approach, and an order replacement halfway across. [Unit combat and steering](../scripts/entities/human_unit.gd) · [Warband orders](../scripts/systems/combat_command_system.gd) · [Raid setup](../scripts/systems/faction_controller.gd)
 - **Workers.** The 540-tick settlement sample ended with eight workers hauling and 15 Wood delivered to stock. Thirty workers held the same gather target. Gatherers remember that target, while crop and blueprint searches can select the same job for several workers. Haulers pick the nearest eligible drop-off from their current position. A blocked approach has no explicit job failure state. Start with Farm job visibility and short crop reservations, using the Shaman rescue lease as a precedent. Keep claims transient and release them on role change, destruction or expiry. Verify two distant reachable fields, one blocked approach, a worker reassignment, and a save/load with Food in transit. Reproduce the crowding sample with `--fixed-step --scenario=settlement --samples=540`. [Worker routines](../scripts/entities/unit_ai_routines.gd) · [Colony controls](../scripts/ui/drawers/colony_drawer.gd) · [Farming verifier](../scripts/tools/verify_farming_taming.gd)
 
+## Command-zoom combat cues
+
+22 November 2026. Compared control `c4715b8` with the 10A-3 source on Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188, and AMD Radeon Graphics driver `30.0.13016.3`. Each view used the stock 171-unit battle, seed `17394`, 45 warm-up frames, and 100 measured frames at 1280×720 with VSync off. Both versions recorded the same start and end counts for units, buildings, wildlife, and resources. Median visible and shadow draw calls were 2,301.5 and 4,501.5 on camera, and 42 and 2,530 off camera. Every sampled frame exceeded 16.7 ms. [Launcher](ROADMAP.md#verification-gate-commands-windows-powershell) · [Battle fixture](../scripts/tools/benchmark_campaign_frames.gd)
+
+The first combined control launch logged two shader-cache write errors and was excluded. The split runs used `--scenario=battle-on` and `--scenario=battle-off` in fresh processes, control first. The repeat used `--scenario=battle`, candidate first, then a freshly imported archive of the control. Each recorded run completed without renderer or script errors.
+
+Times below are median / p95 / p99 in milliseconds.
+
+| Run | View | Wall frame | Render CPU | Viewport GPU |
+| --- | --- | ---: | ---: | ---: |
+| Split control | On | 296.358 / 482.177 / 548.206 | 12.100 / 20.509 / 23.059 | 53.018 / 96.256 / 102.895 |
+| Split control | Off | 277.264 / 357.149 / 373.058 | 6.829 / 10.480 / 11.661 | 43.370 / 68.921 / 74.014 |
+| Split candidate | On | 240.784 / 317.759 / 341.196 | 9.093 / 13.535 / 14.210 | 9.117 / 10.683 / 11.039 |
+| Split candidate | Off | 234.738 / 324.712 / 339.558 | 5.611 / 8.918 / 9.574 | 7.097 / 8.364 / 8.762 |
+| Repeat candidate | On | 241.908 / 319.935 / 336.640 | 9.135 / 13.261 / 13.565 | 9.045 / 11.243 / 12.883 |
+| Repeat candidate | Off | 240.587 / 331.057 / 339.190 | 6.299 / 9.589 / 10.132 | 7.031 / 8.810 / 12.811 |
+| Repeat control | On | 241.111 / 318.683 / 340.948 | 9.140 / 13.314 / 13.851 | 9.312 / 12.126 / 16.232 |
+| Repeat control | Off | 237.084 / 326.461 / 336.536 | 6.043 / 9.548 / 10.069 | 7.169 / 9.346 / 11.646 |
+
+The reverse-order repeat measured wall-frame medians 0.3% higher on camera and 1.5% higher off camera for the candidate. The initial split comparison moved in the other direction, with much higher GPU times in the control. The repeat provides the closer timing comparison. The slice retained the cues after the four-faction gameplay, audio, equipment, and arena gates passed. [Gameplay and verification](ROADMAP.md#slice-10a--gameplay--world-map-follow-ups)
+
+The original machine's scratch directories under `$env:TEMP` contain the commands and metrics in `verification.txt`, plus per-launch logs. Use `cf-combat-baseline-6890d33c` and `cf-combat-verified-c997878a` for the split comparison, `cf-combat-verified-a61cdb02` for the combined repeat, and `cf-combat-verified-a14e5940` for the arena regression. The cue assertions and two PNGs, `captures/combat-near.png` and `captures/combat-command.png`, are in `cf-combat-focused-6c921704`.
+
 ## Next performance priority
 
 Trial a short lateral approach for Guard Base melee warriors whose direct path to a target is blocked by an ally. Use the contact trace to reproduce the stalled approach and the fixed-step battle to measure progress and native movement cost. [Crowded NPC movement](PERFORMANCE_HANDOVER.md#crowded-npc-movement) · [Guard Base contact follow-up](#guard-base-contact-follow-up)

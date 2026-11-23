@@ -3,7 +3,143 @@ extends RefCounted
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 
+enum Cue { BOW, JAVELIN, HEAVY_IMPACT }
+
+const CUE_VIEW_RANGE := 80.0
+const CUE_LIFETIME := 0.27
+
+class CuePool extends MultiMeshInstance3D:
+	const CUES_PER_KIND := 4
+	const SLOT_COUNT := 3 * CUES_PER_KIND
+	const EMPTY_SLOT := -2.0
+	const NEW_CUE := -1.0
+	const CUE_SHADER = preload("res://scripts/shaders/combat_cues.gdshader")
+
+	var _ages := PackedFloat32Array()
+	var _next_slots := PackedInt32Array([0, 0, 0])
+
+	func _ready() -> void:
+		top_level = true
+		global_transform = Transform3D.IDENTITY
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var plane := PlaneMesh.new()
+		plane.size = Vector2.ONE
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_custom_data = true
+		batch.mesh = plane
+		batch.instance_count = SLOT_COUNT
+		multimesh = batch
+		var material := ShaderMaterial.new()
+		material.shader = CUE_SHADER
+		material_override = material
+		_ages.resize(SLOT_COUNT)
+		clear()
+
+	func add_cue(kind: int, pose: Transform3D) -> void:
+		var slot := kind * CUES_PER_KIND + _next_slots[kind]
+		_next_slots[kind] = (_next_slots[kind] + 1) % CUES_PER_KIND
+		_ages[slot] = NEW_CUE
+		multimesh.set_instance_transform(slot, pose)
+		multimesh.set_instance_custom_data(slot, Color(float(kind) * 0.5, 0.0, float(Preferences.get_value("reduced_motion")), 0.0))
+		show()
+		set_process(true)
+
+	func clear() -> void:
+		_ages.fill(EMPTY_SLOT)
+		for slot in range(SLOT_COUNT):
+			multimesh.set_instance_custom_data(slot, Color(0.0, 1.0, 0.0, 0.0))
+		hide()
+		set_process(false)
+
+	func _process(delta: float) -> void:
+		if not GameState.game_active or GameState.campaign_finished:
+			clear()
+			return
+		if GameState.is_paused:
+			return
+		var reduced := float(Preferences.get_value("reduced_motion"))
+		var active := false
+		for slot in range(SLOT_COUNT):
+			var age := _ages[slot]
+			if age == EMPTY_SLOT:
+				continue
+			# Keep a new cue visible for one draw even when a frame ran several physics ticks.
+			age = 0.0 if age == NEW_CUE else age + delta
+			var progress := minf(age / CUE_LIFETIME, 1.0)
+			_ages[slot] = age if progress < 1.0 else EMPTY_SLOT
+			active = active or progress < 1.0
+			var kind := slot / CUES_PER_KIND
+			multimesh.set_instance_custom_data(slot, Color(float(kind) * 0.5, progress, reduced, 0.0))
+		if not active:
+			hide()
+			set_process(false)
+
 static var _hit_flash_mat: StandardMaterial3D = null
+static var _cue_pool: CuePool
+
+
+static func _cue_camera(origin: Vector3) -> Camera3D:
+	var world := GameState.world_node
+	if not is_instance_valid(world) or not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
+		return null
+	if not RenderingServer.is_render_loop_enabled() or DisplayServer.get_name() == "headless":
+		return null
+	var camera := world.get_viewport().get_camera_3d()
+	if camera == null or camera.global_position.distance_squared_to(origin) > CUE_VIEW_RANGE * CUE_VIEW_RANGE:
+		return null
+	return camera if camera.is_position_in_frustum(origin) else null
+
+
+static func _add_cue(kind: int, pose: Transform3D) -> void:
+	var world := GameState.world_node
+	if not is_instance_valid(_cue_pool) or _cue_pool.get_parent() != world:
+		_cue_pool = CuePool.new()
+		_cue_pool.name = "CombatCues"
+		world.add_child(_cue_pool)
+	_cue_pool.add_cue(kind, pose)
+
+
+static func clear_combat_cues(world: Node) -> void:
+	if is_instance_valid(_cue_pool) and _cue_pool.get_parent() == world:
+		_cue_pool.clear()
+
+
+static func spawn_ranged_release(origin: Vector3, velocity: Vector3, projectile_type: String) -> void:
+	var camera := _cue_camera(origin)
+	if camera == null or velocity.length_squared() < 0.001:
+		return
+	var axis := velocity.normalized()
+	var to_camera := camera.global_position - origin
+	# The first-person viewmodel already animates releases at the camera.
+	if to_camera.length_squared() < 1.0:
+		return
+	var size_scale := clampf(to_camera.length() / 16.0, 0.22, 1.55)
+	var is_javelin := projectile_type == "JAVELIN"
+	var length := (2.65 if is_javelin else 2.10) * size_scale
+	var width := (1.10 if is_javelin else 0.85) * size_scale
+	var center := origin + axis * length * 0.46
+	var right := to_camera.normalized().cross(axis)
+	if right.length_squared() < 0.025:
+		axis = camera.global_basis.y
+		right = camera.global_basis.x
+	right = right.normalized()
+	var z := -axis
+	var pose := Transform3D(Basis(right * width, z.cross(right), z * length), center)
+	_add_cue(Cue.JAVELIN if is_javelin else Cue.BOW, pose)
+
+
+static func spawn_heavy_impact(point: Vector3, volume_db: float) -> void:
+	var sound := GameState.get_node_or_null("/root/SoundManager")
+	if sound != null:
+		sound.play_sfx_3d("club_smash", point, 0.08, volume_db)
+	var ground := point + Vector3.UP * 0.16
+	var camera := _cue_camera(ground)
+	if camera == null:
+		return
+	var size := lerpf(2.8, 4.6, clampf((camera.global_position.distance_to(ground) - 10.0) / 32.0, 0.0, 1.0))
+	var basis := Basis.from_scale(Vector3(size, 1.0, size))
+	_add_cue(Cue.HEAVY_IMPACT, Transform3D(basis, ground))
 
 
 static func get_hit_flash_material() -> StandardMaterial3D:
@@ -105,8 +241,9 @@ static func spawn_slash_arc(host: Node, origin: Vector3, forward_dir: Vector3, c
 	host.add_child(arc)
 	var tw := arc.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(arc, "rotation:y", arc.rotation.y + 1.35, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(arc, "scale", Vector3(1.15, 0.18, 1.15), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if not bool(Preferences.get_value("reduced_motion")):
+		tw.tween_property(arc, "rotation:y", arc.rotation.y + 1.35, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(arc, "scale", Vector3(1.15, 0.18, 1.15), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(smat, "albedo_color:a", 0.0, 0.22)
 	tw.chain().tween_callback(arc.queue_free)
 
@@ -139,6 +276,7 @@ static func spawn_first_person_slash_arc(host: Node, cam: Camera3D, col: Color =
 	arc.scale = Vector3(1.10, 0.14, 0.68)
 	var tw := arc.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(arc, "scale", Vector3(1.42, 0.16, 0.86), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if not bool(Preferences.get_value("reduced_motion")):
+		tw.tween_property(arc, "scale", Vector3(1.42, 0.16, 0.86), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(smat, "albedo_color:a", 0.0, 0.22)
 	tw.chain().tween_callback(arc.queue_free)
