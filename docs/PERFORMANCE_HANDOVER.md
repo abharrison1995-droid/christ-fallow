@@ -2,7 +2,7 @@
 
 23 November 2026
 
-Start with **10B-3**, the directional shadow distance and cascade comparison. Run each remaining trial independently in roadmap order. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
+Start with **10B-4**, settlement gatherer target allocation. Run each remaining trial independently in roadmap order. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
 
 ## Starting point
 
@@ -22,7 +22,7 @@ The 21–22 November Intel render and movement experiments used scratch snapshot
 
 ### Directional shadows and worker allocation
 
-- **10B-3, directional shadows.** Compare one shorter directional shadow distance against the stock sun. Treat a cascade-count change as a separate trial. Use the existing shadow counters and matched render runs. Review dawn and night, close and command zoom, weapon silhouettes, and shadow transitions while moving the camera. [Shadow measurements](PERFORMANCE.md#directional-shadow-attribution) · [World lighting](../scripts/systems/world_generator.gd) · [Godot 4.3 directional shadows](https://docs.godotengine.org/en/4.3/classes/class_directionallight3d.html)
+- **10B-3, directional shadows (kept stock).** Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. [Matched results and captures](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades)
 - **10B-4, gatherers.** Reproduce the historical 30-worker pileup on a single resource with `--scenario=settlement --fixed-step --warmup=45 --samples=540` and `--fixed-fps 60`. Compare the largest shared resource target, active haulers, and delivered stock. Phase 10A already added field claims, job feedback, and Fish Weir work. Scope this trial to generic resource gatherers. [Worker follow-up](PERFORMANCE.md#ai-follow-up) · [Worker routines](../scripts/entities/unit_ai_routines.gd)
 
 ## Benchmark commands

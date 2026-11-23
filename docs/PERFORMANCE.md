@@ -163,6 +163,63 @@ Invoke-FallowBenchmark -Source $project -Name 'settlement-frames' -ScenarioArgs 
 
 The scratch `logs/` folder holds the engine logs. The `*.path` files point to each isolated launch, including the capture folders for the focused shadow, lineage, mount, and first-person checks.
 
+## 10B-3 directional shadow distance and cascades
+
+**Kept stock, 23 November 2026.** Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement.
+
+The control at `1ff9b4b` used Godot's 100 m, four-cascade directional sun. The distance trial set 75 m and kept four cascades. The cascade trial kept 100 m and set two cascades. All three arms used the stock relative fade start of 0.8 and stock split positions and blending. The 75 m fade therefore began at 60 m of camera depth. [World light setup](../scripts/systems/world_generator.gd) · [Godot 4.3 directional shadows](https://docs.godotengine.org/en/4.3/classes/class_directionallight3d.html)
+
+### Matched rendered battle
+
+Windows, Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188, AMD Radeon Graphics driver `30.0.13016.3`. Runs used fresh temporary campaign data, 1280×720, VSync off, 1.0 3D scale, 2× MSAA, and the same seed `17394` and `valley_expanded_760` fixture. The shared scratch benchmark changed a single sun property per arm and recorded shadow counters and battle digests. Each camera sampled 100 frames after 45 warm-up frames. The run order brackets both candidates with the same controls.
+
+| Run | Camera | Wall ms median / p95 / p99 | Render CPU ms median / p95 / p99 | Viewport GPU ms median / p95 / p99 | Median visible / shadow draws | Median shadow primitives |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Control 1 | On | 247.708 / 360.423 / 393.302 | 9.655 / 15.869 / 18.767 | 9.453 / 16.231 / 21.850 | 2,301.5 / 4,501.5 | 375,756 |
+| Control 1 | Off | 246.584 / 324.100 / 430.457 | 5.943 / 10.055 / 13.392 | 7.461 / 13.752 / 35.612 | 42.0 / 2,530.0 | 173,114 |
+| 75 m 1 | On | 240.120 / 334.100 / 347.737 | 8.425 / 13.210 / 13.959 | 8.936 / 13.182 / 25.590 | 2,301.5 / 2,396.0 | 199,572 |
+| 75 m 1 | Off | 256.753 / 321.856 / 332.979 | 4.926 / 8.103 / 10.132 | 7.424 / 41.148 / 69.191 | 42.0 / 862.5 | 64,608 |
+| Two cascades 1 | On | 243.197 / 352.175 / 397.141 | 8.293 / 13.166 / 16.228 | 9.201 / 15.511 / 49.679 | 2,301.5 / 2,456.0 | 203,834 |
+| Two cascades 1 | Off | 264.255 / 371.968 / 389.299 | 6.968 / 11.159 / 13.087 | 11.283 / 43.450 / 46.357 | 42.0 / 2,521.0 | 172,682 |
+| Two cascades 2 | On | 242.685 / 343.237 / 370.278 | 8.556 / 13.983 / 15.713 | 9.475 / 45.203 / 53.748 | 2,301.5 / 2,456.0 | 203,834 |
+| Two cascades 2 | Off | 233.677 / 303.929 / 357.626 | 5.880 / 9.772 / 10.998 | 7.363 / 35.858 / 42.960 | 42.0 / 2,521.0 | 172,682 |
+| 75 m 2 | On | 237.733 / 331.479 / 338.517 | 8.262 / 12.906 / 14.129 | 9.018 / 21.964 / 50.610 | 2,301.5 / 2,396.0 | 199,572 |
+| 75 m 2 | Off | 230.257 / 327.269 / 364.597 | 4.731 / 8.245 / 9.539 | 6.826 / 32.693 / 39.124 | 42.0 / 859.0 | 64,391 |
+| Control 2 | On | 251.043 / 331.904 / 358.950 | 9.257 / 15.732 / 17.179 | 9.170 / 49.239 / 54.597 | 2,301.5 / 4,501.5 | 375,756 |
+| Control 2 | Off | 229.841 / 305.053 / 330.388 | 5.951 / 8.968 / 9.754 | 7.227 / 8.920 / 10.974 | 42.0 / 2,530.0 | 173,114 |
+
+At 75 m, on-camera shadow draws fell 46.8%. On-camera wall medians fell 3.1% and 5.3%, and GPU medians fell 5.5% and 1.7%. Off-camera shadow draws fell 65.9–66.0%, while wall medians rose 4.1% and 0.2%. Off-camera GPU tails varied substantially across the controls and candidates.
+
+Two cascades cut on-camera shadow draws by 45.4% and reduced wall medians by 1.8% and 3.3%. On-camera GPU medians moved −2.7% and +3.3%. Off-camera shadow draws fell 0.4%, and wall medians rose 7.2% and 1.7%. Off-camera GPU medians rose 51.2% and 1.9%.
+
+All six launches completed with exit 0 and zero engine diagnostics. Both cameras ran 800 physics ticks during the measured frames. All runs reached the same battle digest. Node counts for units including corpses, buildings, wildlife, and resources moved from `[171, 41, 25, 145]` to `[107, 45, 25, 145]`. Every measured frame exceeded 16.7 ms. The shadow counter includes all shadow passes reported by the viewport.
+
+### Shadow review
+
+All three visual runs exited 0 with `DIRECTIONAL SHADOW VERIFICATION PASSED` and zero engine diagnostics. The campaign's dawn, dusk, and night palettes were captured at 8 m and 42 m normal camera zoom. The detailed pass used a plain receiver and compared a stock imported Spearman against a reference frame with only the weapon's shadow casting disabled. The zoom and orbit sweep crossed close and middle split regions and bracketed the stock 50 m split at 49.41 m and 52.24 m of caster depth.
+
+The 75 m profile preserved a thin close spear shadow and made the shaft more distinct around the center of command zoom. A Spearman at 77 m of camera depth was still visible near the top of the command view and lost its directional shadow. The two-cascade profile preserved that distant cast, while nearer parts of the camera sweep showed coarse rectangular shadows and detached feet or spear silhouettes after crossing out of the close cascade. The dawn, dusk, and night palette colors stayed consistent. The review sheets are `palette-comparison.png`, `shadow-silhouettes.png`, and `sweep-comparison.png`.
+
+### Commands and evidence
+
+The scratch directory `$env:TEMP\cf-10b3-7d16e2a1` contains the shared source, both reversible one-property patches, instrumentation and capture scripts, run pointers, and logs. The patch SHA-256 values are `792fcfa6c0a18b4fe7a370bbffbd4f254da549c2e03eb9fa1b550fae21daa1b8` for `75m.patch` and `9e590ca0e032eff85d9836293c722b2f579f8325e91b9e9085545e953155ec17` for `two-cascades.patch`. The check launcher provides an isolated capture folder for each run. [Benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands) · [Gameplay check launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$scratch = Join-Path $env:TEMP 'cf-10b3-7d16e2a1'
+$trialSource = Join-Path $scratch 'source'
+. (Join-Path $scratch 'bench.ps1')
+$schedule = @(
+    @('control-1','shadow-stock'), @('distance-1','shadow-75m'), @('cascades-1','shadow-two-cascades'),
+    @('cascades-2','shadow-two-cascades'), @('distance-2','shadow-75m'), @('control-2','shadow-stock')
+)
+foreach ($trial in $schedule) {
+    Invoke-FallowBenchmark -Source $trialSource -Name $trial[0] -ScenarioArgs ($battleFrames + "--diagnostic=$($trial[1])")
+}
+& (Join-Path $scratch 'run_visuals.ps1')
+```
+
+The `logs/` directory has benchmark and visual logs. The `visual-*.path` files point to the individual Forward+ image captures. The scratch comparison sheets show the time-of-day views, isolated silhouette differences, and the camera sweep.
+
 ## Test conditions
 
 These conditions apply to the historical Intel measurements through the crowded movement screen. The current AMD control and the command-zoom comparison list their own conditions.
@@ -545,7 +602,7 @@ The original machine's scratch directories under `$env:TEMP` contain the command
 
 ## Next performance priority
 
-Continue with 10B-3. Compare a shorter directional shadow distance against the stock sun, then test cascade count independently. Review shadow transitions, silhouettes at both zooms, and the dawn-to-night palette. [Trial scope](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
+Continue with 10B-4. Reproduce worker pileups in the fixed-step settlement fixture and compare target assignment, hauling, and delivered Wood and Food. [Trial scope](PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
 
 ## Regression verification
 
