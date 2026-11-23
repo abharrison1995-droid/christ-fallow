@@ -2,7 +2,7 @@
 
 23 November 2026
 
-Phase 10B is complete. The next queued slice is **10C-1**, dinosaur lineup integration. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
+Phase 10B is complete. The engineering handoff tracks the current Phase 10C task. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
 
 ## Starting point
 

@@ -156,12 +156,11 @@ const BOUT_TIERS := {
 	5: {
 		"id": 5,
 		"name": "Titan of the Valley",
-		"summary": "1x Giant Cave Bear, 1x Woolly Mammoth",
+		"summary": "1x Sandjaw Tyrannosaurus",
 		"min_fighters": 1,
 		"max_fighters": 4,
 		"opponents": [
-			{"kind": "wildlife", "animal_type": "CAVE_BEAR", "count": 1},
-			{"kind": "wildlife", "animal_type": "MAMMOTH", "count": 1},
+			{"kind": "wildlife", "animal_type": "SANDJAW_TYRANNOSAURUS", "count": 1, "spawn_distance": 1.55},
 		],
 		"rewards": {
 			"resources": {"food": 90, "hide": 30, "bone": 35},
@@ -377,7 +376,7 @@ static func start_bout(game_state, mode: String, tier_id: int, fighter_ids: Arra
 	for idx in range(o_count):
 		var spec: Dictionary = opponent_specs[idx]
 		var z_off := _spread_offset(idx, o_count, 1.35)
-		var spawn_pos := arena_pos + Vector3(2.6, 0.0, z_off)
+		var spawn_pos := arena_pos + Vector3(float(spec.get("spawn_distance", 2.6)), 0.0, z_off)
 		var opp: Node3D = _spawn_opponent(game_state, spec, spawn_pos, arena_pos)
 		if opp != null:
 			opp.look_at(arena_pos + Vector3(-2.6, 0.0, z_off), Vector3.UP)

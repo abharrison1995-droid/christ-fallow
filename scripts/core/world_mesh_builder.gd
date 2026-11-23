@@ -7,6 +7,8 @@ const WILDLIFE_MODELS := {
 	"SABERTOOTH": "sabertooth", "REEDJAW": "reedjaw",
 	"DEER": "deer", "WOLF": "dire_wolf",
 	"MAMMOTH": "mammoth", "CAVE_BEAR": "cave_bear",
+	"EMBERCREST_RAPTOR": "velociraptor_embercrest",
+	"SANDJAW_TYRANNOSAURUS": "tyrannosaurus_sandjaw",
 }
 const RESOURCE_MODELS := {"TREE": "windbent_pine", "STONE": "moss_limestone", "BERRY_BUSH": "berry_thicket"}
 
@@ -1023,7 +1025,7 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 			mf.add_mesh(anim_pivot, tusk, Vector3(-0.18, 0.58, 0.56), tusk_mat, Vector3(45.0, 0.0, 0.0))
 			mf.add_mesh(anim_pivot, tusk, Vector3(0.18, 0.58, 0.56), tusk_mat, Vector3(45.0, 0.0, 0.0))
 
-		"WOLF", "REEDJAW":
+		"WOLF", "REEDJAW", "EMBERCREST_RAPTOR":
 			var mat: StandardMaterial3D = mf.make_mat(Color(0.45, 0.47, 0.50), 0.88)
 			var body := CapsuleMesh.new()
 			body.radius = 0.28
@@ -1077,7 +1079,7 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 					leg.height = 1.5
 					mf.add_mesh(anim_pivot, leg, Vector3(x, 0.75, z), fur)
 
-		"CAVE_BEAR":
+		"CAVE_BEAR", "SANDJAW_TYRANNOSAURUS":
 			var fur: StandardMaterial3D = mf.make_mat(Color(0.28, 0.20, 0.16), 0.95)
 			var body := SphereMesh.new()
 			body.radius = 0.95

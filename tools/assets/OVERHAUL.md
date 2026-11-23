@@ -37,7 +37,7 @@ Batch 4 completed all **42 lineage body GLBs**, up from nine before the rollout.
 | 13 | Deer and Dire Wolf · Verified | Promoted the two skinned rigs. Verified wildlife spawning and persistence in both layouts, deer flight and taming, and wolf pursuit, bite, projectile contact, and yields. [Batch review](README.md#wildlife-lineup) |
 | 14 | Megafauna · Verified | Promoted Woolly Mammoth and Giant Cave Bear. Verified territorial behavior, projectile contact, animated area attacks, rewards, and persistence in both layouts. [Batch review](README.md#wildlife-lineup) |
 | 15 | Wildcard model round · Fish Weir promoted | Exported six original GLBs and verified two PSX comparison sheets. Slice 10A-4 promoted the River Fish Weir. [Models and proposed uses](examples/WILDCARD.md) |
-| 16 | Dinosaur lineup · Standalone review | Eighteen skinned GLBs across six types with looping idle and walk and a signature action per type. Slice 10C-1 covers selected campaign or Arena encounters. [Lineup and verifier](examples/DINOSAURS.md) |
+| 16 | Dinosaur lineup · Two models in production | Eighteen skinned GLBs across six types with looping idle and walk and a signature action per type. Slice 10C-1 promoted Embercrest Velociraptor and Sandjaw Tyrannosaurus. [Lineup and verifier](examples/DINOSAURS.md) |
 
 For Batches 1–4, use the shared 17-bone skeleton, compatible rest transforms, nine clips, and `FactionTrim`. Select the child body from age and gender and use a stable choice based on the saved unit ID for adults. Check that reload and role changes keep the same body, that growing up picks the expected adult body, and that older saves still load. Exercise the normal roster and `--procedural-roster`. Capture each lineup at a shared camera distance with the PSX filter enabled. [Generator](generate_crag_born.py) · [Runtime selection](../../scripts/entities/human_unit.gd) · [Lineage verifier](../../scripts/tools/verify_skinned_lineages.gd)
 
@@ -73,6 +73,8 @@ Batches 13–14 add **four wildlife GLBs**, completing imported coverage for all
 | 14 | **Giant Cave Bear** (`CAVE_BEAR`). Broad upper body, heavy paw stride, and a swipe readable at tactical zoom. | Check hostile pursuit, the existing swipe damage radius, boss markers, and rewards. |
 
 Capture all four at the same gameplay camera distance. Check species spawning and save/load in both valley layouts, then record the live animation and hit-volume probes. [Valley assets verifier](../../scripts/tools/verify_valley_assets.gd) · [Farming verifier](../../scripts/tools/verify_farming_taming.gd) · [Campaign save verifier](../../scripts/tools/verify_campaign_save.gd)
+
+Phase 10C-1 placed one standard Embercrest in the expanded valley and used the compact Sandjaw for Tier V. The compact rig fits the opening lineup when placed 1.55 m from the centre. Both use the original GLBs and their signature clips with species-specific capsules and frontal attack windows. Sandjaw adds a head volume for swept projectiles. [Live wildlife catalog](CATALOG.md#valley-scenery-and-wildlife) · [10C-1 decision](../../docs/ROADMAP.md#10c-1-dinosaur-encounters)
 
 ### Wildcard model round
 

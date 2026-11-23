@@ -9,14 +9,14 @@ Read the resume section first, then use the engineering guide and roadmap for ru
 Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. The 10B-1 Guard Base candidate was rolled back and the 10B-2 pose cadence trial was retained. The 10B-3 directional shadow comparison kept stock and 10B-4 gather allocation was retained. A 10B-2 follow-up keeps active animation blends at full cadence so the first pose after camera return matches full-rate playback. [10B-1 decision](PERFORMANCE.md#10b-1-lateral-guard-base-approach) · [10B-2 decision](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE.md#camera-return-blend-correction) · [10B-3 decision](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) · [10B-4 decision](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
 
 1. Review `git status --short --branch` and confirm that `git merge-base --is-ancestor b31218a HEAD` and `git merge-base --is-ancestor b0f5c66 HEAD` both exit `0`. Preserve any edits. GitHub `main` was recorded at `7cc148e` on 23 November 2026. Transfer the local commits before using a clone that lacks either checkpoint. [New-device setup](#new-device-setup-powershell--bash)
-2. Start **10C-1, dinosaur lineup integration**. Review the staged GLBs and choose the species and gameplay routes for the valley or Blood-Pit Arena. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) · [Staged lineup](../tools/assets/examples/DINOSAURS.md)
-3. Check model scale, combat behavior, save IDs, and the existing valley, Arena, and save suites. [Gameplay checks](ROADMAP.md#verification-gate-commands-windows-powershell)
+2. Confirm the checkout includes **10C-1**, which added Embercrest Velociraptor to the expanded valley and Sandjaw Tyrannosaurus to the Tier V Blood-Pit Arena. [10C-1 decision and tests](ROADMAP.md#10c-1-dinosaur-encounters)
+3. Start **10C-2, selected wildcard prototype promotions**. Review the five remaining designs and choose which to integrate. Use the staged model verifier and the live regression for each selected feature. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) · [Wildcard review](../tools/assets/examples/WILDCARD.md)
 
 ## Continuing on Another Device & Plan Map
 
 ### New-Device Setup (PowerShell / Bash)
 
-1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it includes the gameplay and documentation checkpoints and the Phase 10B decisions before using it for the next trial.
+1. Open or transfer the current checkout, including its Git history, for Phase 10 work. The public clone below starts at the last published revision. Confirm it includes the gameplay and documentation checkpoints, the Phase 10B decisions, and 10C-1 before starting the next slice.
    ```shell
    git clone https://github.com/abharrison1995-droid/christ-fallow.git
    cd christ-fallow
@@ -50,11 +50,11 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 | [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) | Ordered Phase 10B performance experiments, benchmark protocol, and pass/rollback criteria. |
 | [docs/REFACTOR.md](REFACTOR.md) | Architecture extraction boundaries from Pass 1 (20 Nov 2026) and Pass 2 (22 Nov 2026). |
 | [tools/assets/OVERHAUL.md](../tools/assets/OVERHAUL.md) | Blender 4.5 LTS production batches (1–16), asset overhaul design, and combat balance notes. |
-| [tools/assets/CATALOG.md](../tools/assets/CATALOG.md) | Live `.glb` asset inventory across seven lineages, fourteen kits, fifteen buildings, eight wildlife species, and scenery. |
+| [tools/assets/CATALOG.md](../tools/assets/CATALOG.md) | Live `.glb` asset inventory across seven lineages, fourteen kits, fifteen buildings, ten wildlife species, and scenery. |
 | [tools/assets/README.md](../tools/assets/README.md) | Blender generation scripts, GLB node/material contracts, and asset verification commands. |
 | [tools/assets/PLAN.md](../tools/assets/PLAN.md) | Completed staged pipeline and player leader rig pilot. |
 | [tools/assets/examples/WILDCARD.md](../tools/assets/examples/WILDCARD.md) | Six reviewed wildcard GLBs. The River Fish Weir is live, and five prototypes are candidates for 10C-2. |
-| [tools/assets/examples/DINOSAURS.md](../tools/assets/examples/DINOSAURS.md) | Staged 18-model rigged dinosaur lineup (6 types × 3 sizes) for Slice `10C-1`. |
+| [tools/assets/examples/DINOSAURS.md](../tools/assets/examples/DINOSAURS.md) | Staged 18-model rigged dinosaur lineup (6 types × 3 sizes) with two live selections from `10C-1`. |
 
 ---
 
@@ -98,6 +98,8 @@ Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A game
 ## 2. Verified Baseline
 
 ### Current checkout
+
+10C-1 passed the staged dinosaur lineup, Valley Assets, Expanded Valley and Arena Trials suites in Godot 4.3 Forward+ Vulkan with clean logs. The 127 Arena checks include starting Tier V from the HUD, taking and dodging Sandjaw's bite, the projectile head volume, and temporary opponent cleanup. The expanded valley check covers Embercrest's live pounce and v4 reload. The full Campaign Save suite passed 210 checks on both drivers. On this AMD host, Vulkan reproduced the native buffer allocation errors, and Direct3D 12 reproduced the PSO-cache warning and allocator teardown error. [Commands and encounter details](ROADMAP.md#10c-1-dinosaur-encounters)
 
 The retained 10B-2 source passed the default and procedural lineage suites, farming and mounts, first-person POV, and the focused camera-return and shadow review. Opening and settlement benchmarks completed on the uninstrumented source. [Matched results and commands](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence)
 
@@ -197,7 +199,7 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 
 Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
 
-Phase 10A and the Phase 10B trials are complete. The next queued slice is dinosaur lineup integration (`10C-1`). [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+Phase 10A, the Phase 10B trials, and 10C-1 are complete. The next queued slice is selected wildcard prototype promotions (`10C-2`). [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 | Track | Slice | Summary | Primary Spec |
 | :--- | :--- | :--- | :--- |
@@ -210,8 +212,8 @@ Phase 10A and the Phase 10B trials are complete. The next queued slice is dinosa
 | **10B** | `10B-2` | **Retained.** Distant off-camera `AnimationPlayer` pose cadence trial. Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. | [Matched results](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) |
 | **10B** | `10B-3` | **Kept stock.** Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. | [Matched results](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) |
 | **10B** | `10B-4` | **Retained.** The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food. | [Matched results](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation) |
-| **10C** | `10C-1` | **Next.** Wire selected 18-model dinosaur GLBs (`Velociraptor`..`Brachiosaurus`) into Valley territories and/or Blood-Pit Arena tiers. | [DINOSAURS](../tools/assets/examples/DINOSAURS.md) |
-| **10C** | `10C-2` | **Selected Wildcard Prototype Promotions:** Promote chosen wildcard GLBs (`Antler Beacon`, `Mossback Ibex`, `Obsidian Cache`, `Shell Courier Kit`, `Mammoth-Bone Sled`) beyond `10A-4`. | [WILDCARD](../tools/assets/examples/WILDCARD.md) |
+| **10C** | `10C-1` | **Completed.** Embercrest Velociraptor hunts in the expanded valley and Sandjaw Tyrannosaurus is the Tier V Arena opponent. | [Decision and verification](ROADMAP.md#10c-1-dinosaur-encounters) |
+| **10C** | `10C-2` | **Next.** Select promotions from Antler Beacon, Mossback Ibex, Obsidian Cache, Shell Courier Kit, and Mammoth-Bone Sled. | [WILDCARD](../tools/assets/examples/WILDCARD.md) |
 | **10C** | `10C-3` | **Blender-Exported `arena_pit_stages.glb`:** Replace procedural `ARENA_PIT` stages with a Blender 4.5 LTS 4-stage + collider GLB matching the building contract. | [ROADMAP](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
 | **10C** | `10C-4` | **Windows release export.** Package and smoke-test `ChristFallow.exe` as a release artifact after Phase 10 features stabilize. | [Roadmap](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) |
 

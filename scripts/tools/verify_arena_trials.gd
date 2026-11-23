@@ -660,6 +660,7 @@ func _run() -> void:
 	check(not _state.is_arena_bout_active() and bool(_state.get_arena_status().get("has_arena", false)),
 		"Cold reload preserves constructed Arena Pit without stale active bout")
 	await _verify_spectating_quickload(w1_id, w2_id)
+	await _verify_sandjaw_trial()
 
 	DirAccess.remove_absolute(save_path)
 	if _sound != null:
@@ -718,3 +719,80 @@ func _contains_arena_wildlife(wildlife_arr: Array) -> bool:
 					if p.distance_to(Vector3(14.0, 0.0, 52.0)) < 7.0:
 						return true
 	return false
+
+
+func _verify_sandjaw_trial() -> void:
+	var leader: Node3D = _state.get_faction_leader(0)
+	var pit: Node3D = ArenaRules.get_arena_building(_state)
+	leader.global_position = pit.global_position
+	_state.spatial_index.update_unit(leader)
+	_state.arena_cooldown = 0.0
+	var hud: Node = _state.hud_controller
+	hud.open_arena_drawer()
+	await frames(2)
+	var drawer: Control = hud._drawer_views["COLONY"]
+	var solo := _find_tagged_button(drawer, "arena-mode:CHIEFTAIN")
+	if not check(solo != null, "Arena drawer offers Chieftain's Trial for Tier V"):
+		return
+	solo.pressed.emit()
+	await frames(2)
+	var tier := _find_tagged_button(drawer, "arena-tier") as OptionButton
+	if not check(tier != null and _select_option_by_id(tier, 5), "Arena drawer selects Titan of the Valley"):
+		return
+	await frames(2)
+	var start := _find_tagged_button(drawer, "arena-start")
+	if not check(start != null and not start.disabled, "Tier V can start from the Arena drawer"):
+		return
+	start.pressed.emit()
+	var opponents: Array = _state.arena_bout.get("opponent_nodes", [])
+	if not check(opponents.size() == 1 and opponents[0].animal_type == "SANDJAW_TYRANNOSAURUS", "Tier V spawns one Sandjaw Tyrannosaurus"):
+		return
+	var sandjaw: Node3D = opponents[0]
+	check(sandjaw.is_arena_opponent and sandjaw._bite_player != null and sandjaw._bite_player.has_animation(&"Bite"),
+		"Sandjaw is an isolated Arena opponent with an imported bite clip")
+	check(is_equal_approx(sandjaw.global_position.distance_to(pit.global_position), 1.55), "Sandjaw spawns toward the centre to leave room for its tail")
+
+	# Send transverse shots that cross the jaw, clear of the torso hit sphere.
+	sandjaw.set_physics_process(false)
+	var projectile: Script = load("res://scripts/entities/projectile_3d.gd")
+	var head: Vector3 = sandjaw.projectile_head_center()
+	var origin := head + sandjaw.global_basis.x * 1.65
+	var body: Vector3 = sandjaw.projectile_hit_center()
+	check(projectile._segment_distance_to_point(origin, head, body) > sandjaw.projectile_hit_radius,
+		"The head test shot passes clear of the torso")
+	var boss_hp: float = sandjaw.hp
+	var outsider: Node = projectile.spawn(null, 0, origin, head, 20.0)
+	await physics_frames(7)
+	check(is_equal_approx(sandjaw.hp, boss_hp), "A shot fired outside the bout cannot hit Sandjaw")
+	if is_instance_valid(outsider):
+		outsider.queue_free()
+	projectile.spawn(leader, 0, origin, head, 20.0)
+	await physics_frames(7)
+	check(sandjaw.hp < boss_hp, "A fighter's shot hits the separate head volume")
+
+	leader.global_position = sandjaw.global_position - sandjaw.global_basis.z * 2.15
+	_state.spatial_index.update_unit(leader)
+	sandjaw.set_physics_process(true)
+	var leader_hp: float = leader.hp
+	await physics_frames(5)
+	check(sandjaw._bite_remaining > 0.0 and is_equal_approx(leader.hp, leader_hp), "Sandjaw winds up without dealing immediate damage")
+	await physics_frames(36)
+	check(leader.hp < leader_hp, "Sandjaw's bite hits a fighter who stays in front")
+	for _tick in range(120):
+		if sandjaw._bite_remaining > 0.0:
+			break
+		await physics_frame
+	check(sandjaw._bite_remaining > 0.0, "Sandjaw starts a second bite after its cooldown")
+	leader_hp = leader.hp
+	leader.global_position = sandjaw.global_position + sandjaw.global_basis.z * 2.15
+	_state.spatial_index.update_unit(leader)
+	await physics_frames(36)
+	check(is_equal_approx(leader.hp, leader_hp), "Moving behind Sandjaw during windup dodges the bite within melee range")
+
+	key_press(KEY_F9)
+	var snapshot: Variant = JSON.parse_string(FileAccess.get_file_as_string(_state.CAMPAIGN_SAVE_PATH))
+	check(snapshot is Dictionary and not snapshot.get("wildlife", []).any(func(animal): return animal.animal_type == "SANDJAW_TYRANNOSAURUS"),
+		"A mid-bout quicksave excludes temporary Sandjaw")
+	_state.forfeit_arena_bout()
+	await frames(2)
+	check(not is_instance_valid(sandjaw) and not leader.is_arena_combatant, "Forfeit removes Sandjaw and clears the fighter's bout flag")

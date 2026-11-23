@@ -88,7 +88,7 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 
 ## Phase 10A: Gameplay & World-Map Follow-ups
 
-> **Completed.** Gameplay slices 10A-1 through 10A-5 are implemented. The next trial is Lateral Guard Base Approach in [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials). See [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) for asset promotions and release packaging.
+> **Completed.** Gameplay slices 10A-1 through 10A-5 are implemented. See the roadmap for the [Phase 10B trial decisions](ROADMAP.md#slice-10b--performance-optimization-trials) and [Phase 10C asset promotions](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging).
 
 ### 10A-1: Warband Rally Marker
 - Select a squad with `1`–`6`, open the World Map, choose **Rally Squad**, and click walkable ground. The [command system](../scripts/systems/combat_command_system.gd) shows one marker and plays a warhorn cue.
@@ -116,7 +116,7 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 
 ## Ranked gameplay and asset proposals
 
-All five proposals shipped in Phase 10A. The table preserves their original ranking and links to the delivered flows. The performance handoff owns the next trial. [Resume development](HANDOFF.md#resume-development)
+All five proposals shipped in Phase 10A. The table preserves their original ranking and links to the delivered flows. [Resume development](HANDOFF.md#resume-development)
 
 | Rank | Delivered feature | Player benefit |
 | --- | --- | --- |

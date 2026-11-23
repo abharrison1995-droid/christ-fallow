@@ -28,6 +28,7 @@ func _run() -> void:
 	_verify_routes()
 	_verify_distant_colony()
 	await _verify_map()
+	await _verify_embercrest_encounter()
 	_verify_layout_saves("user://expanded-valley-%d.json" % Time.get_ticks_usec())
 	_state.end_campaign()
 	root.remove_child(_main)
@@ -182,9 +183,38 @@ func _verify_map() -> void:
 
 
 
+func _verify_embercrest_encounter() -> void:
+	var raptors := _embercrest_raptors()
+	if not _check(raptors.size() == 1, "Expanded New Game contains one Embercrest Velociraptor"):
+		return
+	var raptor: Node3D = raptors[0]
+	_check(raptor.home_pos.distance_to(Vector3(136.0, 0.0, -102.0)) < 12.0, "Embercrest spawns in the remote northeast territory")
+	var leader: Node3D = _state.get_faction_leader(0)
+	var original_pos := leader.global_position
+	var original_hp: float = leader.hp
+	leader.global_position = raptor.global_position + Vector3.FORWARD * 1.55
+	_state.spatial_index.update_unit(leader)
+	raptor._prey_scan_cd = 0.0
+	for _tick in range(5):
+		await physics_frame
+	_check(raptor._bite_player != null and raptor._bite_player.current_animation == &"Pounce"
+		and raptor._bite_remaining > 0.0 and is_equal_approx(leader.hp, original_hp), "Embercrest telegraphs its pounce before inflicting damage")
+	for _tick in range(32):
+		await physics_frame
+	_check(leader.hp < original_hp, "Embercrest's pounce hits a target that stays in reach")
+	leader.global_position = original_pos
+	leader.hp = original_hp
+	_state.spatial_index.update_unit(leader)
+
+
 func _verify_layout_saves(path: String) -> void:
 	var layout: Layout = _state.valley_layout
 	var expanded_camp := layout.camp_position(3)
+	var raptors := _embercrest_raptors()
+	var raptor_home := Vector3.ZERO
+	if raptors.size() == 1:
+		raptor_home = raptors[0].home_pos
+		raptors[0].hp = 117.0
 	_check(_state.save_game(path), "Write a v4 expanded save")
 	var expanded := FileAccess.get_file_as_string(path)
 	var broken: Dictionary = JSON.parse_string(expanded)
@@ -203,15 +233,23 @@ func _verify_layout_saves(path: String) -> void:
 	_check(_state.load_game(path) and _state.valley_layout.id == Layout.EXPANDED_ID
 		and _state.factions[3]["camp_position"] == expanded_camp and _terrain_width() == 760.0,
 		"In-session v4 load restores the larger terrain and the saved camp position")
+	raptors = _embercrest_raptors()
+	_check(raptors.size() == 1 and raptors[0].home_pos.is_equal_approx(raptor_home)
+		and is_equal_approx(raptors[0].hp, 117.0), "v4 reload restores Embercrest species, territory and remaining HP")
 	_verify_caves()
 	_write(path, JSON.stringify(legacy))
 	_check(_state.load_game(path) and _state.valley_layout.id == Layout.CLASSIC_ID
 		and _state.factions[3]["camp_position"] == classic_camp and _terrain_width() == 380.0,
 		"A v3 save restores the classic terrain without moving its camps")
+	_check(_embercrest_raptors().is_empty(), "Classic campaigns retain the original wildlife roster")
 	_check(is_equal_approx(_state.player_controller.camera.far, _state.valley_layout.camera_far), "The camera adopts the loaded layout bounds")
 	_verify_caves()
 	_check(_state.hud_controller.get_world_waypoint() == null, "Loading clears the previous campaign's waypoint")
 	DirAccess.remove_absolute(path)
+
+
+func _embercrest_raptors() -> Array:
+	return _state.wildlife_container.get_children().filter(func(animal): return animal.animal_type == "EMBERCREST_RAPTOR")
 
 
 func _terrain_width() -> float:

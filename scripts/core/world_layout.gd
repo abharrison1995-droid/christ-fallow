@@ -150,6 +150,7 @@ func wildlife_territories() -> Array:
 			["SABERTOOTH", Vector3(-178, 0, -258), 2],
 			["MAMMOTH", Vector3(60, 0, -70), 1], ["MAMMOTH", Vector3(-287, 0, 116), 1],
 			["CAVE_BEAR", Vector3(283, 0, 116), 1],
+			["EMBERCREST_RAPTOR", Vector3(136, 0, -102), 1],
 		]
 	return [
 		["DEER", Vector3(24, 0, 40), 4], ["DEER", Vector3(-30, 0, 36), 4],

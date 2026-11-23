@@ -5,7 +5,7 @@
 ## Current progress snapshot (23 November 2026)
 
 ### Shipped & verified
-- **Current checkpoint.** Phases 0–9, Refactor Pass 2 and Phase 10A are complete on local `main` at gameplay checkpoint `b31218a`. 10B-1 was rolled back, 10B-2 was retained, 10B-3 kept stock, 10B-4 was retained, and 10C-1 is next. [Resume development](HANDOFF.md#resume-development)
+- **Current checkpoint.** Phases 0–9, Refactor Pass 2, Phase 10A, the Phase 10B trials, and 10C-1 are complete on local `main`. 10C-2 is next. [Resume development](HANDOFF.md#resume-development)
 - **Core Stone Age campaign loop**. Title and Awakening, six playable lineages, a 210 s Peace Buffer, the five-step Awakening Guide, Tribal Levels 1–12 and 12 perks (`K`), gathering, hunting, crafting, three gear tiers, religion, work schedules, training, Tribal Warhorn, diplomacy, conquest, and succession. The campaign writes `v4` JSON saves and accepts versions 1–4.
 - **Refactored runtime boundaries**: `CampaignSession` lifecycle ownership, `GameState` campaign rules, `DiplomacyConquestRules`, `CampaignSave`/`CampaignStorage`, `AwakeningGuide`, `PerkSystem`, `UnitStats`, `UnitAIRoutines`, `UnitCombatAI`, `BlessingEffects`, `WorldLayout`, `HUDPanels`, `FeatureDrawer` views, `UnitInspector`, `CampaignOverlays`, and `Preferences`.
 - **Phase 0 stabilization (`Slices 0A`–`0E`, Completed 20 Nov 2026)**: Fixed conquest/wounded/pause lifecycle leaks (`0A`), wildlife defense/economy/Warhorn/tech-tier/bounds/combat parity (`0B`), save/load state isolation, cooldown/buff/timer persistence, live `KRAG_UL` HP scaling, and synchronous leader succession (`0C`), HUD focus/layout/diplomacy/radar/control polish (`0D`), and `DUAL_SHEATH`/GLB blueprint hologram/PSX material/trial rig alignment (`0E`). 
@@ -21,8 +21,8 @@
 ### Production and staged 3D assets
 - **Buildings**. Fifteen buildings use imported four-stage models, including the River Fish Weir. The Blood-Pit Arena uses procedural stages. Blueprints and placement ghosts use tinted intact stages. Standing-Stone Gate has separate pier collision and verified traversal. [Asset catalog](../tools/assets/CATALOG.md#live-assets-by-type)
 - **Characters & gear**. All seven lineages have six skinned bodies. Fourteen shared kits cover warriors, adult workforce, leaders, and nomads. Farmers reuse the Forager kit. `--procedural-roster` switches the roster to procedural models. `--skinned-tribesman-trial` enables the base skinned rig for the player leader. [Asset catalog](../tools/assets/CATALOG.md#skinned-lineage-bodies-and-gear)
-- **Environment & wildlife**. Four scenery props and all eight wildlife species use imported models. Mammoth and Cave Bear have skeletal attacks for their existing area damage. [Asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
-- **Staged integration.** The dinosaur lineup and five remaining wildcard prototypes have review assets. Phase 10C covers selecting campaign integrations, replacing the Arena mesh, and packaging the Windows export. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Phase 10C](#slice-10c--staged-3d-assets--release-packaging)
+- **Environment & wildlife**. Four scenery props and ten wildlife species use imported models. Embercrest hunts in the expanded valley and Sandjaw appears in Tier V of the Blood-Pit Arena. [Asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
+- **Staged integration.** Five remaining wildcard prototypes have review assets. Phase 10C continues with wildcard selections, the Arena building model, and the Windows export. [Production batches](../tools/assets/OVERHAUL.md#production-batches) · [Phase 10C](#slice-10c--staged-3d-assets--release-packaging)
 
 ### Key architectural & hygiene bottlenecks
 - **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m, for explicit path-follow requests, or when a gate obstructs the direct line. The Guard Base trial reproduced stalls against friendly units and kept the existing steering after timing gains failed to repeat. [Valley navigation](../scripts/core/valley_navigation.gd) · [Guard Base trial](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
@@ -332,7 +332,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 ## Phase 10: Next Execution Queue (Slices 10A–10C)
 
-> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. 10B-3 kept stock and 10B-4 was retained. Continue with 10C-1, dinosaur lineup integration. [Resume development](HANDOFF.md#resume-development)
+> **10A complete.** 10B-1 was rolled back at the fixed-step gate and 10B-2 was retained. 10B-3 kept stock and 10B-4 was retained. 10C-1 shipped two dinosaur encounters. Continue with 10C-2. [Resume development](HANDOFF.md#resume-development)
 
 ### Slice 10A — Gameplay & World-Map Follow-ups
 
@@ -386,12 +386,9 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 ### Slice 10C — Staged 3D Assets & Release Packaging
 
-1. **`10C-1` — Dinosaur Lineup Campaign / Arena Integration** ([DINOSAURS](../tools/assets/examples/DINOSAURS.md)):
-   - **Scope**: Promote selected rigged dinosaur GLBs from the 18-model lineup (`Velociraptor`, `Parasaurolophus`, `Stegosaurus`, `Triceratops`, `Tyrannosaurus`, `Brachiosaurus`; each with `Idle`, `Walk`, and a signature one-shot clip) into `GameData.WILDLIFE_DATA`, `WorldMeshBuilder`, `WildlifeEntity`, and/or Blood-Pit Arena high-tier encounters (`ArenaRules`) with tuned colliders, hit volumes, and save IDs.
-   - **Owned files**: `scripts/core/game_data.gd`, `scripts/core/world_layout.gd`, `scripts/core/world_mesh_builder.gd`, `scripts/entities/wildlife_entity.gd`, `scripts/core/arena_rules.gd`, `tools/assets/CATALOG.md`, `tools/assets/OVERHAUL.md`.
-   - **Acceptance & Gate**: Run `--headless --editor --path . --import`, `verify_dinosaur_lineup.gd`, `verify_valley_assets.gd`, `verify_arena_trials.gd`, and `verify_campaign_save.gd` (`EXIT_CODE=0`, 0 errors).
+1. **`10C-1` — Dinosaur encounters (completed).** Embercrest Velociraptor in the expanded valley and Sandjaw Tyrannosaurus in Tier V of the Blood-Pit Arena. [Decision and verification](#10c-1-dinosaur-encounters)
 
-2. **`10C-2` — Selected Wildcard Prototype Promotions** ([WILDCARD](../tools/assets/examples/WILDCARD.md)):
+2. **`10C-2` — Selected Wildcard Prototype Promotions (next)** ([WILDCARD](../tools/assets/examples/WILDCARD.md)):
    - **Scope**: Integrate selected remaining prototypes from the 6-model wildcard round (`Antler Beacon` warded trail/ford marker, `Mossback Ibex` rim herd animal, `Obsidian Cache` one-use cave reward, `Shell Courier Kit` diplomatic/trader pack, `Mammoth-Bone Sled` heavy hauler) once chosen for gameplay.
    - **Owned files**: Respective asset generators/GLBs under `tools/assets/` & `assets/models/`, `scripts/core/game_data.gd`, `scripts/core/world_mesh_builder.gd`, entity/UI hooks per pick, and `tools/assets/CATALOG.md`.
    - **Acceptance & Gate**: Run `verify_wildcard_models.gd`, `--headless --editor --path . --import`, `verify_valley_assets.gd`, and feature-specific Forward+ regression checks.
@@ -406,6 +403,14 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
    - **Owned files.** `export_presets.cfg` if needed, `AGENTS.md`, `README.md`, `docs/HANDOFF.md`, and `docs/ROADMAP.md`.
    - **Acceptance.** Rerun the eleven-case Forward+ audit and regressions for the retained Phase 10 features on the release candidate. Require passing markers, exit `0`, and clean engine logs. Smoke-test Title → New Game → Save → Continue using the exported executable and isolated campaign data. [Audit matrix](#first-person-and-phases-79-audit)
 
+#### 10C-1 Dinosaur encounters
+
+Promoted two GLBs from the eighteen-model lineup. One Embercrest Velociraptor (`EMBERCREST_RAPTOR`) spawns in the northeast of a new expanded-valley campaign, around `(136, 0, -102)`. Its 0.50 s frontal `Pounce` uses a 1.85 m reach. `v4` saves restore its species, home and HP. Classic campaigns retain their original roster. [Wildlife territories](../scripts/core/world_layout.gd) · [Wildlife definitions](../scripts/core/game_data.gd) · [Staged lineup](../tools/assets/examples/DINOSAURS.md)
+
+The compact Sandjaw Tyrannosaurus (`SANDJAW_TYRANNOSAURUS`) replaces the bear and mammoth in Tier V, **Titan of the Valley**, using the existing reward table and both bout modes. Sandjaw starts 1.55 m from the pit centre to give its tail room. Its 0.55 s frontal `Bite` reaches 3.10 m. A separate head volume accepts swept projectiles from bout participants. The temporary opponent is excluded from saves. [Bout catalog](../scripts/core/arena_rules.gd) · [Live asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
+
+Godot 4.3 imported the source and staged models cleanly. On Forward+ Vulkan at 1280×720, the Valley Assets, Expanded Valley, and Arena Trials (127 checks) suites passed with exit `0` and clean logs. The staged lineup passed at 1600×900, and scratch gameplay captures showed the raptor pounce, Sandjaw's opening placement, and its bite in the ring. The full Campaign Save suite passed 210 checks with exit `0` on both drivers. On this AMD host, Vulkan reproduced the native buffer allocation errors, and Direct3D 12 reproduced the PSO-cache warning and allocator teardown error. The focused dinosaur save checks passed on Vulkan with clean logs. The full save run still needs a clean engine log for the Windows release gate. [Commands](#verification-gate-commands-windows-powershell) · [Staged lineup command](../tools/assets/examples/DINOSAURS.md#regenerate-and-verify)
+
 ---
 
 ## Agentic Continuation Protocol
@@ -416,7 +421,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 - **Keep paths portable**: Never commit personal home paths (`%USERPROFILE%\...`, `$HOME/...`) or `.lnk` shortcuts into scripts, docs, or test defaults; use `$env:GODOT_EXE`, `$env:BLENDER_EXE`, `[IO.Path]::GetTempPath()`, and `--out-dir`.
 
 ### Standard autonomous slice loop
-1. **Resume the next slice.** Phases 10A and 10B are complete. Resume at 10C-1 and follow the queue in order. [Resume development](HANDOFF.md#resume-development)
+1. **Resume the next slice.** Follow the task listed in the engineering handoff and continue through the queue in order. [Resume development](HANDOFF.md#resume-development)
 2. **Run baseline verifiers** in an isolated temp `APPDATA` directory before editing.
 3. **Implement minimal, localized changes** following [AGENTS.md](../AGENTS.md#godot-43--repo-engineering-conventions) (no `class_name` in preloaded helpers, explicit typing on `Variant` indexing, `remove_child` before `queue_free`).
 4. **Run the affected verification paths** under Forward+. Confirm pass markers, exit codes, and clean script, parse, and shader checks. Record native renderer diagnostics with the host, driver, and case.
@@ -538,4 +543,12 @@ Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1400 -Captu
 Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--scenario=battle-off', '--fixed-step', '--warmup=45', '--samples=600')
 Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1100
 Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 1100
+
+# 10. Phase 10C-1 dinosaur encounters (run the staged lineup command separately)
+& $godot --headless --editor --path . --import
+Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 1100
+Invoke-FallowCheck verify_valley_assets.gd -Resolution 1280x720 -QuitAfter 1100 -Capture
+Invoke-FallowCheck verify_arena_trials.gd -Resolution 1280x720 -QuitAfter 1800
+Invoke-FallowCheck verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1100 -Driver d3d12
+Invoke-FallowCheck verify_campaign_save.gd -Resolution 960x540 -QuitAfter 1100
 ```

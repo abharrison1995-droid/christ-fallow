@@ -15,6 +15,7 @@ var move_speed: float = 7.0
 var damage: float = 8.0
 var armor: float = 0.0
 var projectile_hit_radius: float = 1.05
+var projectile_head_radius := 0.0
 var is_aggro: bool = false
 var flees_when_hit: bool = true
 var is_boss: bool = false
@@ -29,7 +30,7 @@ var rider_unit_id := 0
 var mount_profile: Dictionary
 
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
-const ROARING_SPECIES := ["SABERTOOTH", "CAVE_BEAR", "MAMMOTH", "WOLF", "REEDJAW"]
+const ROARING_SPECIES := ["SABERTOOTH", "CAVE_BEAR", "MAMMOTH", "WOLF", "REEDJAW", "EMBERCREST_RAPTOR", "SANDJAW_TYRANNOSAURUS"]
 
 var _visual_root: Node3D = null
 var _animal_pivot: Node3D = null
@@ -51,9 +52,11 @@ var _attack_cd: float = 0.0
 var _attack_cooldown: float = 1.25
 var _attack_reach: float = 1.9
 var _attack_windup: float = 0.0
+var _attack_facing_dot := -1.0
 var _bite_remaining: float = 0.0
 var _bite_target: Node3D = null
 var _projectile_hit_height: float = 0.9
+var _projectile_head_offset := Vector3.ZERO
 var _flee_timer: float = 0.0
 var _flee_dir: Vector3 = Vector3.ZERO
 var _index_registered: bool = false
@@ -103,9 +106,12 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	_attack_cooldown = float(data.get("attack_cooldown", 1.6 if is_boss else 1.25))
 	_attack_reach = float(data.get("attack_reach", 3.1 if is_boss else 1.9))
 	_attack_windup = float(data.get("attack_windup", 0.0))
+	_attack_facing_dot = cos(deg_to_rad(float(data.get("attack_half_angle", 180.0))))
 	_attack_clip = StringName(data.get("attack_clip", "Bite"))
 	_projectile_hit_height = float(data.get("projectile_hit_height", 0.9))
 	projectile_hit_radius = float(data.get("projectile_hit_radius", 1.8 if is_boss else 1.05))
+	_projectile_head_offset = data.get("projectile_head_offset", Vector3.ZERO)
+	projectile_head_radius = float(data.get("projectile_head_radius", 0.0))
 	_prey_scan_cd = 0.0
 	if is_inside_tree() and not _index_registered:
 		_index_registered = true
@@ -126,7 +132,7 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	_bite_player = _visual_root.find_child("BiteAnimation", true, false) as AnimationPlayer
 	if _bite_player != null:
 		_bite_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	_create_hp_bar()
+	_create_hp_bar(float(data.get("health_bar_height", 3.6 if is_boss else 2.0)))
 	mount_profile = Farming.MOUNTS.get(animal_type, {})
 	if Farming.TAME_CHANCES.has(animal_type):
 		_create_interaction_label()
@@ -134,8 +140,7 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 		_setup_rider_seat()
 
 
-func _create_hp_bar() -> void:
-	var h_offset := 3.6 if is_boss else 2.0
+func _create_hp_bar(h_offset: float) -> void:
 	var w := 2.4 if is_boss else 1.2
 	var bg := MeshInstance3D.new()
 	var bg_m := BoxMesh.new()
@@ -383,6 +388,10 @@ func _refresh_interaction_label() -> void:
 
 func projectile_hit_center() -> Vector3:
 	return global_position + Vector3.UP * _projectile_hit_height
+
+
+func projectile_head_center() -> Vector3:
+	return to_global(_projectile_head_offset)
 
 
 func take_damage(amount: float, attacker: Node, attacker_faction: int) -> void:
@@ -721,11 +730,13 @@ func _scan_for_prey(radius: float) -> Node:
 func _perform_attack(target: Node) -> void:
 	if not ArenaRules.allows_attack(self, target):
 		return
-	if _bite_player != null and _bite_player.has_animation(_attack_clip):
+	var has_attack_clip := _bite_player != null and _bite_player.has_animation(_attack_clip)
+	if has_attack_clip or _attack_facing_dot > -1.0:
 		var aim: Vector3 = target.global_position
 		aim.y = global_position.y
 		if global_position.distance_squared_to(aim) > 0.001:
 			look_at(aim, Vector3.UP)
+	if has_attack_clip:
 		_animal_pivot.position = Vector3.ZERO
 		_animal_pivot.rotation_degrees = Vector3(0.0, 180.0, 0.0)
 		_bite_player.speed_scale = 1.0
@@ -761,8 +772,11 @@ func _land_bite() -> void:
 		return
 	var delta := target.global_position - global_position
 	delta.y = 0.0
-	if delta.length_squared() <= _attack_reach * _attack_reach:
-		target.take_damage(damage, self, -1)
+	if delta.length_squared() > _attack_reach * _attack_reach:
+		return
+	if _attack_facing_dot > -1.0 and (-global_basis.z).dot(delta.normalized()) < _attack_facing_dot:
+		return
+	target.take_damage(damage, self, -1)
 
 
 func _play_roar_sfx() -> void:

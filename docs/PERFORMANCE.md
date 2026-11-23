@@ -688,7 +688,7 @@ The original machine's scratch directories under `$env:TEMP` contain the command
 
 ## Next queued slice
 
-Phase 10B is complete. Continue with 10C-1 and review the staged dinosaur models for campaign or Blood-Pit Arena integration. [Phase 10C](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging) · [Dinosaur catalog](../tools/assets/examples/DINOSAURS.md)
+Phase 10B is complete. See the engineering handoff for the current asset integration task. [Resume development](HANDOFF.md#resume-development)
 
 ## Regression verification
 
