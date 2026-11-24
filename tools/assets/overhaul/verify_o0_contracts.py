@@ -273,26 +273,52 @@ def validate_glb(path: Path) -> tuple[bool, str, dict]:
         for req_m in ("Mat_Frame", "Mat_Cover", "Mat_Stone", "FactionTrim"):
             if req_m not in mat_names:
                 errors.append(f"missing required material '{req_m}'")
-        if not any(_is_collider_name(n) for n in root_names):
+        root_cols = [n for n in root_names if _is_collider_name(n)]
+        if not root_cols:
             errors.append("missing direct root Collider*-convcolonly")
+        if "standing_stone_gate" in path.stem and len(root_cols) < 2:
+            errors.append(f"standing_stone_gate requires >= 2 split pier colliders, found {len(root_cols)}")
 
         per_stage_max_build = 0
         total_with_one_dress = 0
         intact_with_one_dress = 0
-        for st in ("Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"):
+        stages = ("Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble")
+        for st_idx, st in enumerate(stages):
             if st not in root_names:
                 errors.append(f"missing '{st}'")
                 continue
-            st_idx = root_names[st]
-            child_indices = nodes[st_idx].get("children", [])
+            st_idx_node = root_names[st]
+            child_indices = nodes[st_idx_node].get("children", [])
             child_names = [nodes[c].get("name", "") for c in child_indices]
-            base_tris = sum(_subtree_tris(gltf, c) for c in child_indices if nodes[c].get("name", "").startswith("Base_"))
-            if base_tris == 0 and nodes[st_idx].get("mesh") is None:
+            has_base_node = any(nodes[c].get("name", "").startswith("Base_") for c in child_indices)
+            base_tris = sum(
+                _subtree_tris(gltf, c)
+                for c in child_indices
+                if not nodes[c].get("name", "").startswith("Dress_")
+            )
+            if (not has_base_node or base_tris == 0) and nodes[st_idx_node].get("mesh") is None:
                 errors.append(f"{st} has no Base_* mesh geometry")
             if st in ("Stage_Intact", "Stage_Damaged", "Stage_Critical"):
                 if st in ("Stage_Damaged", "Stage_Critical"):
                     if not any(n.startswith("FX_Smoke") for n in child_names):
                         errors.append(f"{st} missing direct child FX_Smoke*")
+                if "campfire" in path.stem:
+                    if not any(n.startswith("CampfireLight") for n in child_names):
+                        errors.append(f"{st} missing direct child CampfireLight*")
+                    if not any(n.startswith("FlameMesh") for n in child_names):
+                        errors.append(f"{st} missing direct child FlameMesh*")
+                if "arena_pit" in path.stem:
+                    for corner in range(4):
+                        bname = f"ArenaBrazierMount{corner}_{st_idx}"
+                        if not any(n.startswith(bname) for n in child_names):
+                            errors.append(f"{st} missing direct child '{bname}'")
+                if "shaman_shack" in path.stem:
+                    if not any(n.startswith("ShamanLight") for n in child_names):
+                        errors.append(f"{st} missing direct child ShamanLight*")
+                if "watchtower" in path.stem:
+                    if not any(n.startswith("ArrowOrigin") for n in child_names):
+                        errors.append(f"{st} missing direct child ArrowOrigin*")
+
                 max_dress_tris = 0
                 for lin in EXPECTED_LINEAGES:
                     prefix = f"Dress_{lin}_"
