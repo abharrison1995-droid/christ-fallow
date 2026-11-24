@@ -57,7 +57,7 @@ Use `-RequireGameplayRig` before publishing an updated character. The stricter c
 
 ## Overhaul asset contracts (draft)
 
-**Status: draft by the asset agent, 24 November 2026. Not yet confirmed.** Phase O0 step 5 of the [overhaul plan](../../docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes) asks for these contracts. They take effect when the owner and the gameplay agent confirm them. Until then, no final overhaul exports are made. Each rule is marked by where it comes from:
+**Status: draft by the asset agent, 24 November 2026. The owner confirmed the triangle budgets; the proposed names still need the gameplay agent.** Phase O0 step 5 of the [overhaul plan](../../docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes) asks for these contracts. They take effect when the owner and the gameplay agent confirm them. Until then, no final overhaul exports are made. Each rule is marked by where it comes from:
 
 - **Live** rules are already read by game code or checked by a verifier. They don't change.
 - **Decided** rules follow from an owner decision in [CURRENT_FEATURES.md](../../docs/CURRENT_FEATURES.md#overhaul-discovery) or an approved gallery.
@@ -74,7 +74,7 @@ The budgets come from the published GLBs in `assets/models/` and the approved bl
 
 ### Triangle budgets
 
-Counts are for the whole GLB unless the row says otherwise. Godot generates distance LODs on import. Hand-made LODs are only added if the S1 spike shows they are needed.
+**Confirmed by the owner on 24 November 2026**, including the 6,000-triangle ceiling for signature landmarks. Counts are for the whole GLB unless the row says otherwise. Godot generates distance LODs on import. Hand-made LODs are only added if the S1 spike shows they are needed.
 
 | Asset | Budget | Measured today |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ Counts are for the whole GLB unless the row says otherwise. Godot generates dist
 
 ### To confirm
 
-1. **Owner.** The triangle budgets, and the 6,000-triangle ceiling for signature landmarks.
+1. **Owner.** ~~The triangle budgets~~ Confirmed on 24 November 2026.
 2. **Gameplay agent.** Each of these proposed names, or a rename:
    - `Stock_*` and `FX_*`
    - `Base_*`, `Dress_*` and `Mat_*`

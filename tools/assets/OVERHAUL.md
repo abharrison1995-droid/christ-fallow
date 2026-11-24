@@ -314,5 +314,5 @@ python tools/assets/blockouts/build_blockout_galleries.py --site <scratch folder
 
 ### Asset contracts draft
 
-**Status: drafted on 24 November 2026 at the owner's request, not yet confirmed.** Phase O0 step 5 asks for the overhaul asset contracts. The draft is in the pipeline guide under [Overhaul asset contracts (draft)](README.md#overhaul-asset-contracts-draft). It separates live rules, owner decisions and the asset agent's proposals. It lists what the owner and the gameplay agent need to confirm before final exports start.
+**Status: drafted on 24 November 2026 at the owner's request. The owner confirmed the triangle budgets the same day. The proposed node names and the armour split still need the gameplay agent.** Phase O0 step 5 asks for the overhaul asset contracts. The draft is in the pipeline guide under [Overhaul asset contracts (draft)](README.md#overhaul-asset-contracts-draft). It separates live rules, owner decisions and the asset agent's proposals. It lists what the owner and the gameplay agent need to confirm before final exports start.
 
