@@ -1,6 +1,6 @@
 # Christ Fallow feature inventory and overhaul brief
 
-The live gameplay baseline is the `pre-overhaul` tag (`2b29ca4`), with Windows RC2 built from `507f335`. The four interviews are complete, and the [overhaul plan](OVERHAUL_PLAN.md) is in Phase O0 on the `overhaul` branch. RC2 is parked with five default-settings 1600×900 Vulkan release checks open. [Release status](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+The live gameplay baseline is the `pre-overhaul` tag (`2b29ca4`), with Windows RC2 built from `507f335`. The four interviews are complete, and the [overhaul plan](OVERHAUL_PLAN.md) has completed Phase O0 on the `overhaul` branch (tag `overhaul-o0`). RC2 is parked with five default-settings 1600×900 Vulkan release checks open. [Release status](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
 ## Current features
 

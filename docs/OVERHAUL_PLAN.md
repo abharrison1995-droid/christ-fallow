@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is in progress.** Steps 1–4 and 6–11 are done, and each one is marked below with its result. Step 5's contracts are published on `overhaul-assets` but not yet merged into `overhaul`. The owner confirmed the five technology choices on 24 November 2026. Phases O1–O12 are proposed work, and none has started. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. Each step is marked below with its result, and the owner confirmed the five technology choices. Phases O1–O12 are proposed work, and none has started. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -110,7 +110,7 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
 
 **Goal.** Establish a clean starting point, and settle the high-risk technology choices by measurement before any production work.
 
-**Status on 24 November 2026: in progress.** Steps 1–4 and 6–11 are done. The owner confirmed the technology choices. Only step 5 remains before the [exit](#o0-exit). [Next actions](HANDOFF.md#next-actions)
+**Status: complete on 24 November 2026, tagged `overhaul-o0`.** Every step is done, and the [exit](#o0-exit) passed. [Next actions](HANDOFF.md#next-actions)
 
 1. **Release baseline — done 24 November 2026.** RC2 is parked by the owner's decision. `main` is tagged `pre-overhaul` at `2b29ca4`, and the `overhaul` branch starts there. [RC2 status](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 2. **Legacy baseline record — done 24 November 2026.** Before anything is retired, run the [frame benchmark](../scripts/tools/benchmark_campaign_frames.gd) and the full verifier suite on the 760 m valley. Record the numbers and the list of passing checks in [PERFORMANCE.md](PERFORMANCE.md). This keeps a comparison point after O3 removes the old layouts.
@@ -127,10 +127,11 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
    - [TravelTime](../scripts/tools/travel_time.gd) divides navigation path length by the chieftain's walk, sprint (`GameData.LEADER_SPRINT_MULT`, now shared with `PlayerController`) and mount speeds. It works on a terrain-only grid without a campaign, or on the live grid with buildings. It doesn't model slope or stamina yet, because the live valley has neither.
    - [verify_time_harness.gd](../scripts/tools/verify_time_harness.gd) passed at 1280×720, `--fixed-fps 60`, `--time-scale=8` on Forward+ Vulkan with no engine diagnostics. A scripted 258 m walk across a ford took 41.0 s against a 41.4 s estimate, and the sprint back took 29.3 s against 29.9 s. Truces expired after two jumped days. One simulated day ran 10,809 physics steps in 117 s of real time, about 1.5 times real speed, because rendering limited each frame to about 87 ms. Ten-day runs for Spike S3 should therefore run headless or expect about 20 minutes each.
    - Classic camp 1 at (0, −118) lies inside the river's grid cells. The calculator reports this as a destination in a blocked cell. The classic layout retires in O3.
-5. **Asset contracts.** Publish the overhaul asset contracts in the asset pipeline docs: scale, polygon and texture budgets, node names, shrine state nodes, creature hit-zone markers, armour attachment bones, and dressing-kit naming inside `Stage_*` nodes. This lets the asset agent finish exports without waiting for gameplay code. [Gameplay review of the draft](#o0-step-5--gameplay-review-of-the-draft-asset-contracts)
-   - **Status: published on `overhaul-assets`, not yet on `overhaul`.** The gameplay review is done. The asset agent published the contracts in `tools/assets/README.md` on `overhaul-assets` at `2e2da58`, with the checker `tools/assets/overhaul/verify_o0_contracts.py`. On `overhaul` the guide still shows the agreed draft.
-   - On 24 November 2026 the branch's diff from `overhaul` touched only `tools/assets/` and `tools/audio/`. A trial merge was clean, and the binary budget check passed on it.
-   - Step 5 is done when the owner approves merging the branch into `overhaul` and the merge lands.
+5. **Asset contracts — done 24 November 2026.** Publish the overhaul asset contracts in the asset pipeline docs: scale, polygon and texture budgets, node names, shrine state nodes, creature hit-zone markers, armour attachment bones, and dressing-kit naming inside `Stage_*` nodes. This lets the asset agent finish exports without waiting for gameplay code. [Gameplay review of the draft](#o0-step-5--gameplay-review-of-the-draft-asset-contracts)
+   - The gameplay review is done. The asset agent published the contracts in `tools/assets/README.md` on `overhaul-assets`, with the checker `tools/assets/overhaul/verify_o0_contracts.py`.
+   - With the owner's approval, `overhaul-assets` at `2e2da58` was merged into `overhaul` in `09b6d5b`. The merge changed only `tools/assets/` and `tools/audio/`.
+   - After the merge, the checker passed all 88 staged exports, 13.31 MB in total, and `.\tools\check_binary_budget.ps1` passed with 27.00 MB under `assets/`.
+   - **Follow-up for the asset agent.** The asset docs list size limits that differ from step 6. Their single terrain image of up to 10 MB conflicts with step 6's 1.5 MB tiles, which the hook enforces. [Handoff](HANDOFF.md#next-actions)
 6. **Repository binary policy — done 24 November 2026.** `assets/` is already about 28 MB in Git. Before the first asset merge, choose Git LFS or a binary size budget for the heightmap, GLBs, textures, and audio, and have the owner confirm.
    - **Owner decision: a size budget in plain Git, without LFS.**
    - **Starting point.** The current tree held 27 MB under `assets/`, and all history packed to 26.6 MB. The end of the overhaul is projected at 100–150 MB of current files, under GitHub's 1 GB repository guidance.
@@ -194,8 +195,10 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
 
 <a id="o0-exit"></a>**Exit.** Each spike report in [PERFORMANCE.md](PERFORMANCE.md) records the command, host, numbers, and the chosen approach. The legacy baseline, time harness, asset contracts, and binary policy are committed. Amend this plan where a spike changes scope, and have the owner confirm the technology choices. When the exit passes, tag `overhaul-o0` on `overhaul`.
 
+**Passed on 24 November 2026.** `overhaul-o0` is tagged on `overhaul`.
+
 - **Met.** The spike reports, legacy baseline, time harness and binary policy are committed. Steps 7–11 record each spike's changes of scope.
-- **Open: asset contracts.** They are published on `overhaul-assets` but not merged. See step 5.
+- **Met: asset contracts.** They were published on `overhaul-assets` and merged into `overhaul` in `09b6d5b`.
 - **Met: owner confirmation.** The owner confirmed all five choices on 24 November 2026:
   - S1: custom chunked terrain.
   - S2: hierarchical portal navigator.

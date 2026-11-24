@@ -6,17 +6,22 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Current phase: overhaul O0, foundations and spikes.** The work is on the local `overhaul` branch. This handoff was last updated at `7c58928`. All O0 measurement work is done. The owner confirmed the five technology choices on 24 November 2026. One item remains before O1 starts: bringing the published asset contracts onto `overhaul`. [O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes)
+**O0 is complete, and O1 is next.** The work is on the local `overhaul` branch. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
+
+- The owner confirmed the five technology choices.
+- `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
+
+[O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [O0 exit](OVERHAUL_PLAN.md#o0-exit)
 
 ### O0 status
 
-| Step | Status on 24 November 2026 | Record |
+| Step | Status on 24 November 2026 (all done) | Record |
 | --- | --- | --- |
 | 1. Release baseline | Done. `main` is tagged `pre-overhaul` at `2b29ca4`, and RC2 is parked. | [Pre-O0 decisions](OVERHAUL_PLAN.md#before-o0-starts) |
 | 2. Legacy baseline | Done. Every benchmark and verifier passed on the 760 m valley. | [Results](PERFORMANCE.md#o0-legacy-baseline) |
 | 3. Save version 5 | Done. The game writes v5, loads v1–v5, and labels other versions incompatible without changing the file. | [CampaignSave](../scripts/core/campaign_save.gd) |
 | 4. Test time harness | Done. Verifiers can jump or simulate game days and estimate travel times. | [TimeHarness](../scripts/tools/time_harness.gd) · [TravelTime](../scripts/tools/travel_time.gd) |
-| 5. Asset contracts | **Not yet on `overhaul`.** The gameplay review is done. The asset agent has published the contracts on `overhaul-assets` at `2e2da58`. | [Gameplay review](OVERHAUL_PLAN.md#o0-step-5--gameplay-review-of-the-draft-asset-contracts) |
+| 5. Asset contracts | Done. The asset agent published them on `overhaul-assets`, which was merged into `overhaul` in `09b6d5b`. The contract validator passes 88 of 88 staged exports. | [Gameplay review](OVERHAUL_PLAN.md#o0-step-5--gameplay-review-of-the-draft-asset-contracts) |
 | 6. Binary policy | Done. The owner chose a size budget in plain Git. A pre-commit hook enforces it. | [Budget rules](OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [Checker](../tools/check_binary_budget.ps1) |
 | 7. Spike S1, terrain | Done. Build custom chunked terrain in O2. | [Results](PERFORMANCE.md#o0-spike-s1--terrain) |
 | 8. Spike S2, navigation | Done. Build a hierarchical portal navigator with 256 m clusters in O2. | [Results](PERFORMANCE.md#o0-spike-s2--navigation) |
@@ -27,17 +32,13 @@ Read the resume section first. Then read the overhaul plan for the current phase
 ### Next actions
 
 1. **Check the checkout.**
-   - Run `git status --short --branch`. `git merge-base --is-ancestor 7c58928 overhaul` should exit `0`.
-   - `git merge-base --is-ancestor pre-overhaul overhaul` should exit `0`.
+   - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Technology choices — confirmed 24 November 2026.** The owner confirmed S1–S5 as listed in the table, including S4's world-only ragdoll collision. [O0 exit](OVERHAUL_PLAN.md#o0-exit)
-3. **Bring the published contracts onto `overhaul`.**
-   - `overhaul-assets` at `2e2da58` holds the published contract section in `tools/assets/README.md`, the `tools/assets/overhaul/verify_o0_contracts.py` checker, and the owner-approved asset waves.
-   - Its diff from `overhaul` touches only `tools/assets/` and `tools/audio/`, across 54 files.
-   - Checks on 24 November 2026: a trial `git merge-tree` was clean, and `.\tools\check_binary_budget.ps1 -Ref overhaul-assets` passed with 27.00 MB under `assets/`.
-   - The plan merges owner-approved asset batches only at phase checkpoints. Merge it with the owner's go-ahead, then mark step 5 done.
-4. **Close O0.** Mark the O0 exit in the plan, record it here, and tag `overhaul-o0` on `overhaul`.
-5. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
+2. **Ask the asset agent to align its size rules with step 6.** `tools/assets/README.md`, `OVERHAUL.md`, `CATALOG.md` and `OVERHAUL_ASSET_BRIEF.md` list different limits from the [step 6 budget](OVERHAUL_PLAN.md#o0--foundations-and-spikes), which the pre-commit hook enforces.
+   - **Totals and audio.** The asset docs cap `assets/` at 100 MB and each WAV at 1.5 MB. The plan allows 200 MB and 2 MB. The tighter caps are compatible, as the asset agent's own targets.
+   - **Heightmap.** The asset docs allow one terrain image of up to 10 MB. The plan requires 1.5 km tiles of at most 1.5 MB under `assets/terrain/`, and the hook rejects anything larger. This one conflicts.
+   - The asset docs belong to the asset agent. Gameplay agents do not edit them.
+3. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
    - O1 step 1 defines the new world layout resource.
    - Carry in the S1 terrain inputs and the 1.5 MB heightmap tiles from step 6.
    - The layout checker must check the length of each second route (S2).
