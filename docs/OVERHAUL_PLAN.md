@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is in progress.** Steps 1–4 and 6–11 are done, and each one is marked below with its result. Step 5's contracts are published on `overhaul-assets` but not yet merged into `overhaul`. The O0 exit also needs the owner to confirm the technology choices. Phases O1–O12 are proposed work, and none has started. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is in progress.** Steps 1–4 and 6–11 are done, and each one is marked below with its result. Step 5's contracts are published on `overhaul-assets` but not yet merged into `overhaul`. The owner confirmed the five technology choices on 24 November 2026. Phases O1–O12 are proposed work, and none has started. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -110,7 +110,7 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
 
 **Goal.** Establish a clean starting point, and settle the high-risk technology choices by measurement before any production work.
 
-**Status on 24 November 2026: in progress.** Steps 1–4 and 6–11 are done. Step 5 and the owner's confirmation in the [exit](#o0-exit) remain. [Next actions](HANDOFF.md#next-actions)
+**Status on 24 November 2026: in progress.** Steps 1–4 and 6–11 are done. The owner confirmed the technology choices. Only step 5 remains before the [exit](#o0-exit). [Next actions](HANDOFF.md#next-actions)
 
 1. **Release baseline — done 24 November 2026.** RC2 is parked by the owner's decision. `main` is tagged `pre-overhaul` at `2b29ca4`, and the `overhaul` branch starts there. [RC2 status](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 2. **Legacy baseline record — done 24 November 2026.** Before anything is retired, run the [frame benchmark](../scripts/tools/benchmark_campaign_frames.gd) and the full verifier suite on the 760 m valley. Record the numbers and the list of passing checks in [PERFORMANCE.md](PERFORMANCE.md). This keeps a comparison point after O3 removes the old layouts.
@@ -196,14 +196,14 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
 
 - **Met.** The spike reports, legacy baseline, time harness and binary policy are committed. Steps 7–11 record each spike's changes of scope.
 - **Open: asset contracts.** They are published on `overhaul-assets` but not merged. See step 5.
-- **Open: owner confirmation.** The owner has not yet confirmed these choices:
+- **Met: owner confirmation.** The owner confirmed all five choices on 24 November 2026:
   - S1: custom chunked terrain.
   - S2: hierarchical portal navigator.
   - S3: colony records and route-agent travelling groups.
   - S4: GodotPhysics3D with lazy zones.
   - S5: rest-space wound slots.
 
-  Record the owner's answer here.
+  The owner accepted S4's trade-off, so corpses collide with the world but not with each other. Switching to Jolt stays open under the reversal condition in step 10.
 
 **Risks.** If no terrain or navigation approach meets the targets, the world scale (W10) goes back to the owner before O1 starts. Third-party extensions need a vetted, pinned release and an export test with the Windows template.
 

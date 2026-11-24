@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Current phase: overhaul O0, foundations and spikes.** The work is on the local `overhaul` branch. This handoff was last updated at `7c58928`. All O0 measurement work is done. Two items remain before O1 starts: the owner's confirmation of the technology choices, and bringing the published asset contracts onto `overhaul`. [O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes)
+**Current phase: overhaul O0, foundations and spikes.** The work is on the local `overhaul` branch. This handoff was last updated at `7c58928`. All O0 measurement work is done. The owner confirmed the five technology choices on 24 November 2026. One item remains before O1 starts: bringing the published asset contracts onto `overhaul`. [O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes)
 
 ### O0 status
 
@@ -30,14 +30,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - Run `git status --short --branch`. `git merge-base --is-ancestor 7c58928 overhaul` should exit `0`.
    - `git merge-base --is-ancestor pre-overhaul overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Ask the owner to confirm the five technology choices.** The O0 exit requires this. Present the decisions from the table above with their result links.
-   - S1: custom chunked terrain.
-   - S2: hierarchical portal navigator.
-   - S3: simplified colony records and route-agent travelling groups.
-   - S4: GodotPhysics3D.
-   - S5: rest-space wound slots.
-
-   Record the answer under the O0 exit in the plan. If the owner rejects a choice, amend the affected phase before O1 starts.
+2. **Technology choices — confirmed 24 November 2026.** The owner confirmed S1–S5 as listed in the table, including S4's world-only ragdoll collision. [O0 exit](OVERHAUL_PLAN.md#o0-exit)
 3. **Bring the published contracts onto `overhaul`.**
    - `overhaul-assets` at `2e2da58` holds the published contract section in `tools/assets/README.md`, the `tools/assets/overhaul/verify_o0_contracts.py` checker, and the owner-approved asset waves.
    - Its diff from `overhaul` touches only `tools/assets/` and `tools/audio/`, across 54 files.
