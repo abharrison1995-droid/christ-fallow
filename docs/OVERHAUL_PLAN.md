@@ -126,7 +126,17 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
    - [verify_time_harness.gd](../scripts/tools/verify_time_harness.gd) passed at 1280×720, `--fixed-fps 60`, `--time-scale=8` on Forward+ Vulkan with no engine diagnostics. A scripted 258 m walk across a ford took 41.0 s against a 41.4 s estimate, and the sprint back took 29.3 s against 29.9 s. Truces expired after two jumped days. One simulated day ran 10,809 physics steps in 117 s of real time, about 1.5 times real speed, because rendering limited each frame to about 87 ms. Ten-day runs for Spike S3 should therefore run headless or expect about 20 minutes each.
    - Classic camp 1 at (0, −118) lies inside the river's grid cells. The calculator reports this as a destination in a blocked cell. The classic layout retires in O3.
 5. **Asset contracts.** Publish the overhaul asset contracts in the asset pipeline docs: scale, polygon and texture budgets, node names, shrine state nodes, creature hit-zone markers, armour attachment bones, and dressing-kit naming inside `Stage_*` nodes. This lets the asset agent finish exports without waiting for gameplay code. The asset agent's draft is on `overhaul-assets-concepts` in the asset pipeline guide. [Gameplay review of the draft](#o0-step-5--gameplay-review-of-the-draft-asset-contracts)
-6. **Repository binary policy.** `assets/` is already about 28 MB in Git. Before the first asset merge, choose Git LFS or a binary size budget for the heightmap, GLBs, textures, and audio, and have the owner confirm.
+6. **Repository binary policy — done 24 November 2026.** `assets/` is already about 28 MB in Git. Before the first asset merge, choose Git LFS or a binary size budget for the heightmap, GLBs, textures, and audio, and have the owner confirm.
+   - **Owner decision: a size budget in plain Git, without LFS.**
+   - **Starting point.** The current tree held 27 MB under `assets/`, and all history packed to 26.6 MB. The end of the overhaul is projected at 100–150 MB of current files, under GitHub's 1 GB repository guidance.
+   - **Budget rules:**
+     - No file over 25 MB. Files over 5 MB are reported for review.
+     - New music and ambience under `assets/audio/music/` or `assets/audio/ambience/` are committed as OGG. The four music WAVs from before the policy stay. Other WAVs, the sound effects, are at most 2 MB each.
+     - The 6 km heightmap is split into 16 tiles of 1.5 km under `assets/terrain/`, each at most 1.5 MB, so an edit re-commits only the tiles it changes. A 16-bit tile of 768 × 768 samples is about 1.2 MB. This amends S1's single 19 MB heightmap for O2.
+     - The current `assets/` tree stays under 200 MB.
+     - Every asset batch records its file sizes, as the asset pipeline already does.
+   - **Switch to LFS** if the packed history of all refs passes 500 MB, or a file has to exceed 25 MB. The owner confirms the switch.
+   - **Check.** [check_binary_budget.ps1](../tools/check_binary_budget.ps1) checks a tree (default `HEAD`) and reports the `assets/` total and the packed history. With `-Staged` it checks the files about to be committed, for batch review or a pre-commit hook. It exits 1 when a rule fails.
 7. **Spike S1 — terrain — done 24 November 2026.** Build a 6 × 6 km heightmap test (W10) with chunked meshes, collision, and distance LOD. Compare a custom chunked terrain against a third-party Godot 4.3-compatible terrain extension, if one exists at a vetted release. Measure frame time, memory, load and streaming hitches, the PSX look, and 1.5 km silhouettes with regional haze (W29).
    - **Decision: build the custom chunked terrain in O2.** It ran a 7 km flight at 60 m/s with a 9.4 ms median frame at 1600×900, against 13.0 ms for Terrain3D v1.0.0. It used half the memory (492 against 983 MB peak working set, 143 against 384 MB video), loaded in 0.8 s, and needs no GDExtension.
    - Neither implementation had a hitch over 50 ms. All collision rays hit the heightmap in both. Silhouettes read at 1.3–1.7 km under regional depth haze.
@@ -156,7 +166,7 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
    - **What O5 must fix:**
      - The current attack clips are not authored for contact. Only 4–14% of full-detail swings connected, even with a calibrated aim yaw. O5 needs contact-authored clips or aim correction, and a rule for misses.
      - Zone and ragdoll capsules must be sized per lineage, on bodies without scale. Jolt rejects non-uniformly scaled capsules, and built-in physics accepts them silently.
-   - **Reversal condition.** Switch to Jolt if corpses must collide with each other, or once the engine version has Jolt built in. A switch also needs the binary policy from step 6.
+   - **Reversal condition.** Switch to Jolt if corpses must collide with each other, or once the engine version has Jolt built in. Its native libraries must also fit the binary budget from step 6.
    - The spike code stays on the local branch `spike/s4-combat`.
    - [Results and commands](PERFORMANCE.md#o0-spike-s4--combat-physics)
 11. **Spike S5 — wound visuals — done 24 November 2026.** Measure a per-unit damage mask on the [skinned PSX shader](../scripts/shaders/psx_unit_skinned.gdshader) for bruises, cuts, and punctures (C3, C4) at 60 units.
@@ -394,7 +404,7 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 | The asset volume delays the critical path | Placeholder art keeps O3–O7 playable. Asset batches run in parallel and are ordered by the phase that needs them. |
 | Pacing misses after the 20-minute day | Per-source XP logging in O4a, and measured playtests with an owner review in O4b. |
 | Third-party extensions break on Godot 4.3 export | Pin a vetted release, and test the Windows export template in O0. |
-| The repository grows too large with new binaries | The O0 binary policy (Git LFS or a size budget) is confirmed before the first asset merge. |
+| The repository grows too large with new binaries | The O0 binary policy is a size budget in plain Git, checked by `tools/check_binary_budget.ps1`, with a switch to Git LFS past 500 MB of packed history. |
 | Two agents overwrite each other's work | Branch ownership rules. The asset agent never edits `scripts/`, and batches merge only at checkpoint tags. |
 | Travelling groups break at the boundary of the full-detail range | The S3 spike proves conversion and save and load before O4b builds on it. |
 | Art direction is wrong at scale | The vertical slice (GV) is approved before the remaining regions are produced. |
