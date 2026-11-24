@@ -180,6 +180,110 @@ python spikes/s1_terrain/make_heightmap.py --out $scratch\s1data
 
 The variants add `--no-shadows`, `--t3d-no-cast` or `--split=3.0`. Terrain3D's 512-pixel regions keep the import corner at −3,072 m on a region boundary. With 1,024-pixel regions the same import landed in the wrong place without an error: every collision ray missed and heights were off by up to 367 m. On this host Terrain3D's headless editor import never exited after registering the extension and had to be stopped.
 
+## O0 Spike S2 — navigation
+
+**Status: measured on 24 November 2026 for [overhaul O0 step 8](OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build the hierarchical portal navigator in O2, with 64-cell (256 m) clusters.** The spike code is on the local branch `spike/s2-nav` at `f203ebf` and is never merged. Its README has the reproduction steps.
+
+### What was compared
+
+All three navigators routed over the same generated 6 × 6 km test map. It has heights from 0 to 785 m at 2 m spacing and walkability flags on today's 4 m cells (1,536²): 6.8% steep, 1.3% deep water, 0.31% lava and 91.6% open.
+
+- **A cell is steep** when any 2 m step inside it rises more than tan 40°. **A cell is deep** when its centre lies more than 0.8 m below the 30 m water line.
+- **Map features.** The map has five camps and a 22 m river with three 40 m fords. A cliff-walled massif has two passes cut through it. There is also a canyon plateau, a volcano with a crater pool, a lava channel and a second pool, and a lake. These are placeholder shapes, not the O1 layout.
+- **Hierarchical portals (HPA\*).**
+  - The grid is cut into square clusters. Each open run along a shared border gets portal nodes: one for runs under 8 cells, both ends for runs of 8 or more, and the middle as well for runs of 16 or more.
+  - An `AStarGrid2D` window over each cluster connects its portals, and the cell paths are stored.
+  - A query links the start and goal into their clusters, runs a GDScript A* over the portal graph, expands the stored paths and string-pulls the result with grid line of sight.
+  - A building marks its cells, then re-cuts the borders of the clusters it touches and reconnects those clusters and their neighbours.
+  - Clusters of 32 and 64 cells were measured.
+- **Flat grid.** One `AStarGrid2D` over all 1,536² cells, which is today's [ValleyNavigation](../scripts/core/valley_navigation.gd) scaled to 6 km. A building fills its cells as solid.
+- **Chunked navmeshes.**
+  - One `NavigationMesh` per 256 m chunk (576 chunks) on one `NavigationServer3D` map, baked from 4 m terrain triangles with deep-water, lava and building cells left out.
+  - Bake settings: cell size 1.0 m, agent radius 0.5 m, maximum slope 40°, maximum climb 0.75 m.
+  - Each chunk bakes against `filter_baking_aabb` grown by a 2 m `border_size`.
+  - A building rebakes the chunks it touches and forces a map update.
+  - A 0.5 m cell was not run, because 1.0 m was already the slowest case.
+- **Queries.** The eight camp routes, four probes and 50 random 2.0–2.5 km pairs, run cold and then warm. The probes cross the canyon, skirt the lava, go round the lake, and cross the massif.
+- **Buildings.** Ten 24 × 24 m buildings were placed along the player-to-forest line, then a 40 × 40 m palisade over the middle ford. The affected routes were then run again. The navmesh case placed two buildings and the palisade, because each change took over 30 s.
+- **Validation.** Every path was sampled every 1 m over the ground and checked against the cell flags.
+
+Host and engine as in the [O0 legacy baseline](#o0-legacy-baseline). Each case was a separate headless launch, and all exited 0 with the result line. The navmesh run logged one map synchronization error about merging an already-merged edge.
+
+### Results
+
+| Case | Build | Memory | Reachable query median / p95 / max ms | Unreachable query ms | Rebuild per building |
+| --- | --- | ---: | --- | --- | --- |
+| Portals, 64-cell clusters | 7.7 s: 7,132 nodes, 32,786 stored paths | 19 MB | 8.8 / 15.3 / 18.1 | 11–109 | 41 ms median, 76 ms max |
+| Portals, 32-cell clusters | 4.4 s: 26,154 nodes, 130,329 stored paths | 60 MB | 15.1 / 30.6 / 55.2 | 2–403 | 9 ms median, 15 ms max |
+| Flat grid | 0.45 s | 192 MB | 20.4 / 80.1 / 167 | up to 1,199 | under 0.1 ms |
+| Navmeshes, 1 m cells | 101 s: 5.5 s source, 65 s bake (122 ms per chunk), 31 s map sync; 190,685 polygons | 140 MB | 43.9 / 415 / 956 | 13 to 68,432 | 32 s, nearly all map sync |
+
+- **Warm queries.** Warm timings matched cold ones in every case, because no navigator caches routes.
+- **Unreachable pairs.** All four cases found the same 11 of the 50 random pairs unreachable. These spots are cut off on the test map, not missed by a navigator. The worst query in every case was an unreachable one, because the search visits everything it can reach before giving up.
+- **Navmesh sync.** Godot 4.3 synchronizes the whole navigation map after any region changes. That took 31 s at 190,685 polygons, and 98 s in a first run whose chunks didn't connect.
+- **Route length.**
+  - The median path was 1.036 times the straight distance with 64-cell portals, 1.048 on the flat grid and 1.068 with navmeshes. The maximum was 1.52–1.58.
+  - Portal routes came within about 1% of the flat grid's.
+  - No grid-based path crossed a flagged cell. Navmesh paths crossed 99 steep cells, because the bake applies its own slope and climb tests to 1 m voxels.
+  - The navmesh's player-to-lakeshore route was 3,231 m, against 2,274 m with portals. This wasn't diagnosed.
+
+### Travel times (W7, P9)
+
+Walking times use the 6 m/s chieftain walk over the ground length of each 64-cell portal route. The flat grid gave the same minutes within 0.2.
+
+| Route | Straight | Path | Walk |
+| --- | ---: | ---: | ---: |
+| Player – forest | 2,205 m | 2,217 m | 6.2 min |
+| Player – lakeshore | 2,255 m | 2,274 m | 6.4 min |
+| Player – highlands, over the middle ford | 2,404 m | 2,499 m | 7.0 min |
+| Highlands – volcanic | 2,164 m | 2,263 m | 6.3 min |
+| Lakeshore – volcanic | 2,062 m | 2,306 m | 6.4 min |
+| Player – volcanic | 2,511 m | 3,144 m | 8.8 min |
+| Forest – highlands | 2,873 m | 2,941 m | 8.2 min |
+| Forest – lakeshore | 4,460 m | 4,505 m | 12.6 min |
+
+- **Targets.** Five camps 2.0–2.5 km apart in a straight line gave walks of 6.2–7.0 minutes when the route was direct. This is within the 5–7 minute target for near rivals. Player-to-volcanic and the massif probe had to go round obstacles, and came out 25% and 42% longer than the straight line.
+- **Second routes.** The palisade over the middle ford sent player-to-highlands over a different ford. The route grew from 2,499 to 4,480 m, about 12.5 minutes. So a second route existed but was almost twice as long. The O1 layout tool should check the length of each pair's second route, not just that one exists.
+- **Slope cost.** Slope adds ground length here but no extra time. [TravelTime](../scripts/tools/travel_time.gd) has no slope model yet either.
+
+### Decision and what O2 inherits
+
+**Build the hierarchical portal navigator in O2, with 64-cell (256 m) clusters.**
+
+- **Speed.** It answered 2–2.5 km routes about twice as fast as the flat grid at the median and five to nine times faster at the tail, and its worst unreachable query was eleven times faster. It used a tenth of the flat grid's memory and matched its routes within about 1%.
+- **Why not navmeshes.** In Godot 4.3, a building costs a 31 s map sync and an unreachable query can take over a minute. The bake also uses its own slope test, so it disagrees with the 4 m walkability that units, buildings and fords already share.
+- **Why 64-cell clusters.** They give a quarter of the nodes and faster queries than 32-cell clusters. In return, the build takes 7.7 s instead of 4.4 s and a rebuild takes 41–76 ms instead of 9–15 ms.
+
+What O2 must add:
+
+- **Connected regions.** Label connected regions within each cluster, so that a query between disconnected regions is rejected without a search. Every worst case measured here was an unreachable query.
+- **A per-frame budget.** At 9 ms median in GDScript, a query can't run for many units in one frame. Requests should be queued on `WorkerThreadPool` or sliced within a per-frame budget. A travelling group should share one route.
+- **Background rebuilds.** Do a building's cluster rebuild off the main thread, keeping the old graph until the new one is ready. The fill itself is immediate, so local steering already avoids the new building.
+- **Load time.** Either save the portal graph with the map or build it while the game loads, because the 7.7 s build happens at startup.
+- **Local movement.** Keep the 4 m `AStarGrid2D` windows and [HumanUnit](../scripts/entities/human_unit.gd)'s cached-route steering for short trips inside the full-detail range.
+- **Slope cost.** If W23 travel times need to account for slope, add a slope cost to the cells and to TravelTime.
+
+Not measured: a physics walker following the routes over the S1 terrain collision. O2 should run one when the navigator meets the terrain.
+
+**Reversal condition.** Revisit navmeshes only if an engine upgrade makes map synchronization incremental and an unreachable query returns within the frame budget.
+
+### Commands
+
+On `spike/s2-nav`, with the map generated into scratch. Each case was a separate headless launch under a timeout.
+
+```powershell
+python spikes/s2_nav/make_navmap.py --out $scratch\s2data
+& $godot --headless --path $project -s res://spikes/s2_nav/nav_bench.gd -- --impl=portal --cluster=64 --data=$scratch/s2data --random=50
+& $godot --headless --path $project -s res://spikes/s2_nav/nav_bench.gd -- --impl=portal --cluster=32 --data=$scratch/s2data --random=50
+& $godot --headless --path $project -s res://spikes/s2_nav/nav_bench.gd -- --impl=flat --data=$scratch/s2data --random=50
+& $godot --headless --path $project -s res://spikes/s2_nav/nav_bench.gd -- --impl=navmesh --cell=1.0 --buildings=3 --data=$scratch/s2data --random=50
+```
+
+The navmesh case took about 15 minutes. Two Godot 4.3 limits affected it:
+
+- `NavigationMeshSourceGeometryData3D.set_indices()` compares the index count with the number of floats in the vertex array, so it rejects an ordinary indexed mesh. The bench passes a triangle soup to `add_faces()` instead.
+- With `filter_baking_aabb`, the AABB must be grown by `border_size` on each side. Otherwise each tile stops short of its edge, the chunks never connect, and every long route ends after about 250 m.
+
 ## Phase 10B starting control
 
 On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188 and AMD Radeon Graphics driver `30.0.13016.3`. All three launches used `--resolution 1280x720 --fixed-fps 60 --quit-after 1100` and fresh temporary campaign data. They exited `0` with their pass markers and zero errors or warnings.
