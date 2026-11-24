@@ -12,6 +12,84 @@ Invoke-FallowBenchmark -Source $project -Name 'battle-frames' -ScenarioArgs @('-
 
 The frame benchmark defaults to 45 warm-up frames or ticks and 180 samples per scenario. Select one scenario with `--scenario=opening`, `settlement`, `battle-on`, or `battle-off`. The `battle` scenario measures both battle cameras in fresh campaigns within one launch. The launcher pairs `--fixed-fps 60` with `--fixed-step`. For the legacy route benchmark use the roadmap commands. [Frame benchmark](../scripts/tools/benchmark_campaign_frames.gd) · [Legacy benchmark commands](ROADMAP.md#verification-gate-commands-windows-powershell)
 
+## O0 legacy baseline
+
+**Status: recorded on 24 November 2026 for [overhaul O0 step 2](OVERHAUL_PLAN.md#o0--foundations-and-spikes).** This is the comparison point for after O3 removes the old layouts. The game code at `b8e2497` matches `overhaul` at `f7a1319`, whose merge changed only `tools/`.
+
+| Condition | Value |
+| --- | --- |
+| Host | Windows 11, AMD Ryzen 7 5700U with AMD Radeon Graphics |
+| Engine | Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188 |
+| Project | Freshly imported worktree |
+| Isolation | One launch at a time, each with a fresh temporary `APPDATA` |
+
+### Frame benchmark
+
+These runs used the [benchmark launcher](PERFORMANCE_HANDOVER.md#benchmark-commands) with the conditions below:
+
+- seed `17394` on `valley_expanded_760`
+- 1280×720, 3D scale 1.0 and 2× MSAA
+- stock shadows and PSX settings
+- 45 warm-up frames or ticks
+
+Rendered runs had VSync off. Fixed-step runs used `--fixed-fps 60 --fixed-step`.
+
+Every launch exited 0 with `CAMPAIGN FRAME BENCHMARK COMPLETE` and no engine diagnostics. A guard checked for Blender, Python, and Godot processes outside the launch before and during each run. The first opening and settlement runs overlapped asset-pipeline work, so the guard discarded them and the clean repeats below replace them.
+
+| Case | Samples | Median / p95 / p99 ms | Notes |
+| --- | ---: | --- | --- |
+| Off-camera battle, fixed-step scene tick | 600 | 25.864 / 36.884 / 44.981 | Repeat run: 25.447 / 34.201 / 40.480. The Phase 10B control at `b31218a` was 28.449 / 39.645 / 49.160. Node counts went from `[171, 37, 26, 145]` to `[156, 45, 26, 145]`. |
+| Battle wall frame, on camera | 100 | 246.196 / 316.719 / 339.781 | Render CPU 9.373, viewport GPU 9.431, scene tick 19.823 median. 2,262 visible and 4,535.5 shadow draws. |
+| Battle wall frame, off camera | 100 | 257.885 / 311.474 / 334.957 | Render CPU 6.944, viewport GPU 7.667, scene tick 20.239 median. 42 visible and 2,623.5 shadow draws. |
+| Opening wall frame | 180 | 19.422 / 54.230 / 81.872 | Viewport GPU 7.161, render CPU 2.250, scene tick 9.587 median. 156 of 180 frames exceeded 16.7 ms. |
+| Settlement wall frame | 180 | 299.618 / 312.008 / 322.462 | Scene tick 27.015 median. 29 haulers, at most 8 workers on one target. All frames exceeded 16.7 ms. |
+
+The table uses the column order unit, building, wildlife, and resource node counts. Wildlife now starts at 26, compared with 25 in the Phase 10B runs, after the dinosaur rollout.
+
+Each battle and settlement frame ran eight physics ticks. The rendered battle cases are limited by the simulation, and every sampled frame missed 16.7 ms, as in the earlier matched runs. This is the gap that the overhaul's 30-versus-30 gate at 60 fps has to close.
+
+[`benchmark_simulation.gd`](../scripts/tools/benchmark_simulation.gd) at 1280×720 completed in both layouts. All 40 ford routes passed in each.
+
+| Layout | Opening / Developed / Raid physics median ms | Median ford route |
+| --- | --- | ---: |
+| Classic | 26.232 / 23.762 / 32.148 | 0.074 ms |
+| `--expanded-valley` | 19.251 / 21.717 / 28.908 | 0.055 ms |
+
+### Verifier suite
+
+The runs used the [verification launcher](ROADMAP.md#verification-gate-commands-windows-powershell) arguments, one isolated launch each. Gameplay suites ran at 1280×720 with `--fixed-fps 60`. Asset and rig suites ran at their documented resolutions with `--fixed-fps 0`. Captures stayed in scratch.
+
+**Passed with zero engine diagnostics.** Counts in brackets are the suites' own check totals.
+
+- **Combat and equipment:** Arena Trials (136), Equipment (144), Audio (93), Combat Cues (25), First-Person POV, with the default leader and `--skinned-tribesman-trial`.
+- **Progression and campaign:** Perks and Leveling, Opening Tutorial, Campaign Save at the default resolution on Vulkan (210), Campaign UI at 1280×720 with both default and `--large-ui`.
+- **World and navigation:** Phase 1 Navigation, Warband Rally, Expanded Valley, Diplomacy Leaders, Map Fog with both default and `--large-ui` (66 each), Wildcard Promotions (29), River Fish Weir (35).
+- **Farming:** Farming and Taming with the default, `--skinned-tribesman-trial`, and `--procedural-roster` leaders, plus Crop Jobs with both default and `--large-ui`.
+- **Assets and rigs:**
+  - strict GLB rig contract (`--require-gameplay-rig`)
+  - Crag-Born `--check-default-roster --procedural-roster`
+  - Skinned Lineages, default and `--procedural-roster`
+  - Valley Assets, Role Kits, and the Settlement, Warband, and Farm building batches
+  - Standing-Stone Gate, Flintmask Scout, and Woodland and Megafauna wildlife
+- **Showcase:** the asset showcase saved all seven captures.
+
+**Passed with renderer diagnostics.** These match the native diagnostics already recorded for this host, and every assertion passed.
+
+| Case | Result |
+| --- | --- |
+| Arena Trials at 1600×900, default settings | 136 checks passed. Vulkan reported `Can't create buffer of size: 740, error -10`, followed by about 310,000 `Buffer argument is not a valid buffer` lines. The run took about 14 minutes, so the other gameplay cases moved to 1280×720. The 1600×900 default-settings cases stay open from [RC2](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification). |
+| Campaign UI at 1920×810 with `--large-ui` | Passed, with 37,856 renderer diagnostic lines. |
+| Campaign Save at 1280×720 on Direct3D 12 | 210 checks passed, with one diagnostic. The driver's pipeline-cache warning is already known. |
+
+**Failed.** These failures already existed on `overhaul` before this baseline.
+
+- `verify_crag_born.gd` failed one check in two modes: the 1600×900 capture run and `--check-default-roster`.
+- The failing check is "Colony roster returns to Forager and clears the old offhand".
+- After a Spearman switches back to Forager from the Colony drawer, the expected rebuilt rig with a back basket and no offhand is not found.
+- The verifier was last changed on 21 November. Phase 7 later made explicitly equipped weapons and armour follow a unit through role changes. The check may therefore predate that rule rather than reveal a game fault. The cause has not been confirmed.
+
+**Not run.** `verify_dinosaur_lineup.gd` and `verify_wildcard_models.gd` check generator output in a staged copy. That output, `assets/models/dinosaurs/` and `assets/models/wildcard/`, is not checked in.
+
 ## Phase 10B starting control
 
 On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188 and AMD Radeon Graphics driver `30.0.13016.3`. All three launches used `--resolution 1280x720 --fixed-fps 60 --quit-after 1100` and fresh temporary campaign data. They exited `0` with their pass markers and zero errors or warnings.
