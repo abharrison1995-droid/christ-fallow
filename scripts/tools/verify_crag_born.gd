@@ -229,10 +229,16 @@ func _verify_gameplay() -> void:
 					colony_role.select(forage_index)
 					colony_role.item_selected.emit(forage_index)
 					var restored := unit.get_node_or_null("CragBornTrial") as Trial
+					# Assigned gear follows the unit through role changes (Phase 7), so the
+					# Forager keeps the spear and that weapon's own offhand, if it has one.
+					var kept_weapon: Dictionary = _data.WEAPON_DEFS.get(str(unit.equipped_weapon_id), {})
+					var expects_offhand: bool = str(kept_weapon.get("offhand_glb", "")) != ""
 					_check(unit.role == _data.Role.FORAGER and restored != null and restored != guard
 						and restored.find_child("Back", true, false) != null
-						and restored.find_child("Offhand", true, false) == null,
-						"Colony roster returns to Forager and clears the old offhand")
+						and not kept_weapon.is_empty()
+						and restored.find_child("Weapon", true, false) != null
+						and (restored.find_child("Offhand", true, false) != null) == expects_offhand,
+						"Colony roster returns to Forager with its basket and keeps the assigned weapon kit")
 					_check(_body_file(unit) == initial_body, "Colony role change keeps the same adult body")
 	var saved_bodies := _spawn_body_variants(faction, base_pos + Vector3(12, 0, 6), _data.Lineage.CRAG_BORN)
 	_verify_body_reload(saved_bodies, 2)

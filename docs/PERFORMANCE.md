@@ -81,12 +81,12 @@ The runs used the [verification launcher](ROADMAP.md#verification-gate-commands-
 | Campaign UI at 1920×810 with `--large-ui` | Passed, with 37,856 renderer diagnostic lines. |
 | Campaign Save at 1280×720 on Direct3D 12 | 210 checks passed, with one diagnostic. The driver's pipeline-cache warning is already known. |
 
-**Failed.** These failures already existed on `overhaul` before this baseline.
+**Failed, then resolved.** One check failed in a verifier that was out of date. The game was not at fault.
 
-- `verify_crag_born.gd` failed one check in two modes: the 1600×900 capture run and `--check-default-roster`.
-- The failing check is "Colony roster returns to Forager and clears the old offhand".
-- After a Spearman switches back to Forager from the Colony drawer, the expected rebuilt rig with a back basket and no offhand is not found.
-- The verifier was last changed on 21 November. Phase 7 later made explicitly equipped weapons and armour follow a unit through role changes. The check may therefore predate that rule rather than reveal a game fault. The cause has not been confirmed.
+- `verify_crag_born.gd` failed one check in two modes: the 1600×900 capture run and `--check-default-roster`. The check was "Colony roster returns to Forager and clears the old offhand".
+- In the test, a Forager becomes a Spearman in the inspector, which equips a Stone Spear from the stockpile. The Colony drawer then returns the unit to Forager. The rebuilt rig had the Forager basket, but it kept the spear and its hide buckler.
+- This is correct. The buckler belongs to the `STONE_SPEAR` weapon definition (`offhand_glb`), and since `2a24e60` (22 November) assigned gear follows a unit through role changes. [Equipment verifier](../scripts/tools/verify_equipment_system.gd) checks the same rule with "Forager preserves its bow and pelt visually". The Crag-Born verifier was last changed on 21 November.
+- On 24 November 2026 the check was updated to expect the basket, the assigned weapon, and that weapon's own offhand. The 1600×900 capture run, `--check-default-roster`, and `--check-default-roster --procedural-roster` each exited `0` with their pass markers and no engine errors. [Crag-Born verifier](../scripts/tools/verify_crag_born.gd)
 
 **Not run.** `verify_dinosaur_lineup.gd` and `verify_wildcard_models.gd` check generator output in a staged copy. That output, `assets/models/dinosaurs/` and `assets/models/wildcard/`, is not checked in.
 

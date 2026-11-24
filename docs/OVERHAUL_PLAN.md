@@ -112,8 +112,8 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
 
 1. **Release baseline — done 24 November 2026.** RC2 is parked by the owner's decision. `main` is tagged `pre-overhaul` at `2b29ca4`, and the `overhaul` branch starts there. [RC2 status](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 2. **Legacy baseline record — done 24 November 2026.** Before anything is retired, run the [frame benchmark](../scripts/tools/benchmark_campaign_frames.gd) and the full verifier suite on the 760 m valley. Record the numbers and the list of passing checks in [PERFORMANCE.md](PERFORMANCE.md). This keeps a comparison point after O3 removes the old layouts.
-   - Every benchmark and every verifier passed except one existing failure in `verify_crag_born.gd`.
-   - The failing check is the Forager offhand after a Colony role change.
+   - Every benchmark and every verifier passed except one check in `verify_crag_born.gd`: the Forager offhand after a Colony role change.
+   - That check predated the Phase 7 rule that assigned gear follows a unit through role changes. It was updated on 24 November 2026 and all three Crag-Born cases now pass.
    - [Results](PERFORMANCE.md#o0-legacy-baseline)
 3. **Save version 5 skeleton.** Introduce the version 5 schema and the "incompatible save" title label (W11). The title must never modify or delete an old file. Store explored fog sectors as a packed bitset rather than today's JSON array of sector IDs ([MapExploration.serialize()](../scripts/core/map_exploration.gd)), which would reach about 90,000 numbers at 6 km. The 760 m valley stays available as a development layout until O3 replaces it.
 4. **Test time harness.** Add a test-only helper that advances whole game days, and a time-scale option for verifiers. Add a headless travel-time calculator that uses navigation path length at walk, sprint, and mount speeds.
