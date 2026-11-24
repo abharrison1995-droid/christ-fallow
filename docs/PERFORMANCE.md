@@ -1326,7 +1326,7 @@ The original machine's scratch directories under `$env:TEMP` contain the command
 
 ## Next queued slice
 
-Phase 10B is complete. See the engineering handoff for the current asset integration task. [Resume development](HANDOFF.md#resume-development)
+Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)
 
 ## Regression verification
 

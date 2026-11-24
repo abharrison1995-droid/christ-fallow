@@ -71,7 +71,7 @@ For the Windows x64 release candidate, extract the archive, keep `ChristFallow.e
 - [Engineering handoff and next task](docs/HANDOFF.md#resume-development) · [Cross-device setup](docs/HANDOFF.md#continuing-on-another-device--plan-map)
 - [Agent guide and codebase map](AGENTS.md)
 - [Master roadmap, Phase 10 queue & verification gates](docs/ROADMAP.md)
-- [Current features and overhaul brief](docs/CURRENT_FEATURES.md) · [Next design session](docs/HANDOFF.md#next-design-session)
+- [Current features and overhaul brief](docs/CURRENT_FEATURES.md) · [Overhaul plan](docs/OVERHAUL_PLAN.md)
 - [Codebase refactor plan](docs/REFACTOR.md) and [future development](docs/FUTURE.md)
 - [Campaign performance review](docs/PERFORMANCE.md) and [performance handover](docs/PERFORMANCE_HANDOVER.md)
 - [Asset pipeline](tools/assets/README.md), [asset rollout](tools/assets/OVERHAUL.md), and [asset catalog](tools/assets/CATALOG.md)

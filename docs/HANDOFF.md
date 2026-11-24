@@ -1,28 +1,89 @@
-# Christ Fallow — Engineering Handoff (23 November 2026)
+# Christ Fallow — Engineering Handoff (24 November 2026)
 
-Read the resume section first, then use the engineering guide and roadmap for runtime rules and acceptance checks. [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
+Read the resume section first. Then read the overhaul plan for the current phase, and the engineering guide for runtime rules. [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
 ---
 
 ## Resume development
 
-**Next design session.** All four overhaul interviews are complete, and the [overhaul implementation plan](OVERHAUL_PLAN.md) is drafted. The owner has answered its [pre-O0 questions](OVERHAUL_PLAN.md#before-o0-starts): RC2 is parked, and the work runs on a separate `overhaul` branch cut from the `pre-overhaul` tag. Start Phase O0 there. The agreed direction, the four-topic order, and the completed decisions are in the brief. [Interview handoff](#next-design-session) · [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery)
+**Current phase: overhaul O0, foundations and spikes.** The work is on the local `overhaul` branch at `f363c9e`. All O0 measurement work is done. Two items remain before O1 starts: the owner's confirmation of the technology choices, and bringing the published asset contracts onto `overhaul`. [O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes)
 
-Local `main` contains Phases 0–9, Refactor Pass 2, and all five Phase 10A gameplay slices. The 10B-1 Guard Base candidate was rolled back and the 10B-2 pose cadence trial was retained. The 10B-3 directional shadow comparison kept stock and 10B-4 gather allocation was retained. A 10B-2 follow-up keeps active animation blends at full cadence so the first pose after camera return matches full-rate playback. [10B-1 decision](PERFORMANCE.md#10b-1-lateral-guard-base-approach) · [10B-2 decision](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE.md#camera-return-blend-correction) · [10B-3 decision](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) · [10B-4 decision](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
+### O0 status
 
-1. Review `git status --short --branch` and confirm that `git merge-base --is-ancestor b31218a HEAD` and `git merge-base --is-ancestor b0f5c66 HEAD` both exit `0`. Preserve any edits. GitHub `main` was recorded at `7cc148e` on 23 November 2026. Transfer the local commits before using a clone that lacks either checkpoint. [New-device setup](#new-device-setup-powershell--bash)
-2. Confirm the checkout includes **10C-1** dinosaur encounters, **10C-2** wildcard landmarks, and **10C-3** Blood-Pit Arena. [Dinosaur encounters](ROADMAP.md#10c-1-dinosaur-encounters) · [Wildcard landmarks](ROADMAP.md#10c-2-wildcard-landmarks) · [Arena model and navigation](ROADMAP.md#10c-3-blood-pit-arena)
-3. **10C-4 RC2 is parked** by the owner as of 24 November 2026 while the overhaul proceeds. It is built from `507f335` with a Godot 4.3 template built with LTO disabled. The native skeleton probe and the packaged save, quick load, Return to Title, and Continue checks passed cleanly. Run the five outstanding 1600×900 Vulkan checks at default graphics settings on a suitable renderer and driver. On this AMD host, those five already passed with the optional MSAA override. [RC2 package, override, and commands](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+| Step | Status on 24 November 2026 | Record |
+| --- | --- | --- |
+| 1. Release baseline | Done. `main` is tagged `pre-overhaul` at `2b29ca4`, and RC2 is parked. | [Pre-O0 decisions](OVERHAUL_PLAN.md#before-o0-starts) |
+| 2. Legacy baseline | Done. Every benchmark and verifier passed on the 760 m valley. | [Results](PERFORMANCE.md#o0-legacy-baseline) |
+| 3. Save version 5 | Done. The game writes v5, loads v1–v5, and labels other versions incompatible without changing the file. | [CampaignSave](../scripts/core/campaign_save.gd) |
+| 4. Test time harness | Done. Verifiers can jump or simulate game days and estimate travel times. | [TimeHarness](../scripts/tools/time_harness.gd) · [TravelTime](../scripts/tools/travel_time.gd) |
+| 5. Asset contracts | **Not yet on `overhaul`.** The gameplay review is done. The asset agent has published the contracts on `overhaul-assets` at `2e2da58`. | [Gameplay review](OVERHAUL_PLAN.md#o0-step-5--gameplay-review-of-the-draft-asset-contracts) |
+| 6. Binary policy | Done. The owner chose a size budget in plain Git. A pre-commit hook enforces it. | [Budget rules](OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [Checker](../tools/check_binary_budget.ps1) |
+| 7. Spike S1, terrain | Done. Build custom chunked terrain in O2. | [Results](PERFORMANCE.md#o0-spike-s1--terrain) |
+| 8. Spike S2, navigation | Done. Build a hierarchical portal navigator with 256 m clusters in O2. | [Results](PERFORMANCE.md#o0-spike-s2--navigation) |
+| 9. Spike S3, distant colonies | Done. Build colony records driven by the live rules, and travelling groups as route agents. | [Results](PERFORMANCE.md#o0-spike-s3--simplified-colonies-and-travelling-groups) |
+| 10. Spike S4, combat physics | Done. Keep GodotPhysics3D, with lazy hit zones and world-only ragdolls. | [Results](PERFORMANCE.md#o0-spike-s4--combat-physics) |
+| 11. Spike S5, wound visuals | Done. Place wounds in eight rest-space slots per unit. | [Results](PERFORMANCE.md#o0-spike-s5--wound-visuals) |
 
-## Next design session
+### Next actions
 
-Read the [overhaul brief](CURRENT_FEATURES.md#overhaul-discovery), then use `grill-me` for one topic at a time. On 24 November 2026 the Map UI interview (26 decisions) and the World and Environment interview (41 decisions) were completed. [Map UI decisions](CURRENT_FEATURES.md#map-ui-interview-decisions) · [World decisions](CURRENT_FEATURES.md#world-and-environment-interview-decisions). The Progression and Settlement interview (27 decisions) was also completed. [Progression decisions](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions). The Combat interview (19 decisions) completed the set. [Combat decisions](CURRENT_FEATURES.md#combat-interview-decisions). The plan must also include the building overhaul, asset, and mounted-unit phases recorded under the brief's plan requirements.
+1. **Check the checkout.**
+   - Run `git status --short --branch`. `git rev-parse overhaul` should print `f363c9e` or a later commit.
+   - `git merge-base --is-ancestor pre-overhaul overhaul` should exit `0`.
+   - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
+2. **Ask the owner to confirm the five technology choices.** The O0 exit requires this. Present the decisions from the table above with their result links.
+   - S1: custom chunked terrain.
+   - S2: hierarchical portal navigator.
+   - S3: simplified colony records and route-agent travelling groups.
+   - S4: GodotPhysics3D.
+   - S5: rest-space wound slots.
 
-The plan should cover the four decision sets plus the building overhaul, asset addition and overhaul, and mounted-unit phases. Order the work so the World layout sketch and blockout gates come first, and include the owner's visual approval galleries for the map and assets.
+   Record the answer under the O0 exit in the plan. If the owner rejects a choice, amend the affected phase before O1 starts.
+3. **Bring the published contracts onto `overhaul`.**
+   - `overhaul-assets` at `2e2da58` holds the published contract section in `tools/assets/README.md`, the `tools/assets/overhaul/verify_o0_contracts.py` checker, and the owner-approved asset waves.
+   - Its diff from `overhaul` touches only `tools/assets/` and `tools/audio/`, across 54 files.
+   - Checks on 24 November 2026: a trial `git merge-tree` was clean, and `.\tools\check_binary_budget.ps1 -Ref overhaul-assets` passed with 27.00 MB under `assets/`.
+   - The plan merges owner-approved asset batches only at phase checkpoints. Merge it with the owner's go-ahead, then mark step 5 done.
+4. **Close O0.** Mark the O0 exit in the plan, record it here, and tag `overhaul-o0` on `overhaul`.
+5. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
+   - O1 step 1 defines the new world layout resource.
+   - Carry in the S1 terrain inputs and the 1.5 MB heightmap tiles from step 6.
+   - The layout checker must check the length of each second route (S2).
 
-The owner's `/grillme` request refers to Matt Pocock's `grill-me` skill. It delegates the interview to `grilling`. Both are installed in the local Codex skill directory and, for Claude Code, in `~/.claude/skills`. On another profile or machine, use Codex's `skill-installer` to install any missing skill from `mattpocock/skills` at revision `abeeaf95660ba9e8b7c753eb38f441ca707a8823`. The paths are `skills/productivity/grill-me` and `skills/productivity/grilling`. Load the installed skill instructions, then start the next pending interview. [Grill Me source](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grill-me/SKILL.md) · [Grilling source](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grilling/SKILL.md)
+   [O1](OVERHAUL_PLAN.md#o1--world-layout-sketch-gate-g1) · [O4a](OVERHAUL_PLAN.md#o4a--progression-rules) · [O5](OVERHAUL_PLAN.md#o5--combat-overhaul)
 
-After each interview, write the confirmed decisions, reasons, and open points in the brief before advancing to the next topic. Formalise the implementation plan after all four interviews. Windows RC2 is parked with its five default-settings Vulkan checks outstanding. [Current release gate](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+### Branches and ownership
+
+- **Gameplay branch.** Gameplay work lands on `overhaul`. The worktree branch `claude/asset-contract-review-3b8068` matches it at `f363c9e`. After each commit there, `overhaul` is fast-forwarded locally with `git branch -f overhaul claude/asset-contract-review-3b8068`.
+- **Asset agent.** It works on `overhaul-assets` in the main checkout and owns `assets/`, `tools/assets/`, `tools/audio/` and the asset documents. Gameplay agents do not edit those paths. [Asset brief](../tools/assets/OVERHAUL_ASSET_BRIEF.md)
+- **Spike branches.** These stay local and are never merged: `spike/s1-terrain` (`d2eafe6`), `spike/s2-nav` (`f203ebf`), `spike/s3-colony` (`3a61da1`), `spike/s4-combat` (`2ccb816`) and `spike/s5-wounds` (`17995e3`). Each has a README with its reproduction steps.
+- **Remote.** GitHub holds only `main` at `7cc148e`. Nothing from the overhaul has been pushed. Push only when the owner asks.
+- **Commit check.** Every commit runs the binary budget check through the pre-commit hook. It refuses files over 25 MB, music or ambience WAVs, sound effects over 2 MB, and heightmap tiles over 1.5 MB.
+
+### State before the overhaul
+
+`main` and `pre-overhaul` (`2b29ca4`) contain Phases 0–9, Refactor Pass 2, all five Phase 10A slices, the Phase 10B decisions and the Phase 10C promotions. [10B-1 decision](PERFORMANCE.md#10b-1-lateral-guard-base-approach) · [10B-2 decision](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE.md#camera-return-blend-correction) · [10B-3 decision](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades) · [10B-4 decision](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
+
+**10C-4 RC2 is parked** by the owner as of 24 November 2026. It is built from `507f335` with a Godot 4.3 template built with LTO disabled. The native skeleton probe and the packaged save, quick load, Return to Title and Continue checks passed cleanly. Five 1600×900 Vulkan checks at default graphics settings remain outstanding. On this AMD host, those five passed with the optional MSAA override. [RC2 package, override, and commands](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+
+## Overhaul design interviews
+
+**Complete.** The four interviews ran on 24 November 2026:
+
+- Map UI: 26 decisions.
+- World and environment: 41 decisions.
+- Progression and settlement: 27 decisions.
+- Combat: 19 decisions.
+
+The [overhaul plan](OVERHAUL_PLAN.md) turns them into phases O0–O12, together with the building, asset and mounted-unit requirements. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Map UI decisions](CURRENT_FEATURES.md#map-ui-interview-decisions) · [World decisions](CURRENT_FEATURES.md#world-and-environment-interview-decisions) · [Progression decisions](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) · [Combat decisions](CURRENT_FEATURES.md#combat-interview-decisions)
+
+**O11 mounted units** needs its own interview before it starts. Run it the same way:
+
+- The owner's `/grillme` request refers to Matt Pocock's `grill-me` skill, which delegates the interview to `grilling`.
+- Both are installed in the local Codex skill directory and, for Claude Code, in `~/.claude/skills`.
+- On another profile or machine, use Codex's `skill-installer` to install any missing skill from `mattpocock/skills` at revision `abeeaf95660ba9e8b7c753eb38f441ca707a8823`. The paths are `skills/productivity/grill-me` and `skills/productivity/grilling`.
+- After the interview, record the decisions, reasons and open points in the brief.
+
+[Grill Me source](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grill-me/SKILL.md) · [Grilling source](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grilling/SKILL.md)
 
 ## Continuing on Another Device & Plan Map
 
@@ -55,11 +116,13 @@ After each interview, write the confirmed decisions, reasons, and open points in
 | :--- | :--- |
 | [AGENTS.md](../AGENTS.md) | Runtime flow, Quick File Router, game invariants, Godot 4.3 GDScript strictness rules, and verification commands. |
 | [README.md](../README.md) | Player-facing overview, controls, implemented systems, fresh-checkout setup, and project guide links. |
-| [docs/HANDOFF.md](#resume-development) | Current development checkpoint, verified baseline, cross-device setup, and next task. |
+| [docs/HANDOFF.md](#resume-development) | Current overhaul status, next actions, branches, verified baseline, and cross-device setup. |
+| [docs/OVERHAUL_PLAN.md](OVERHAUL_PLAN.md) | Overhaul phases O0–O12, owner gates and galleries, per-step status, and the version 5 save fields. Read the current phase before starting work. |
+| [tools/assets/OVERHAUL_ASSET_BRIEF.md](../tools/assets/OVERHAUL_ASSET_BRIEF.md) | The asset agent's brief, batches and branch ownership for the overhaul. |
 | [docs/ROADMAP.md](ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
-| [docs/CURRENT_FEATURES.md](CURRENT_FEATURES.md) | Current feature inventory, overhaul discovery, combat controls comparison, and levelling baseline. |
+| [docs/CURRENT_FEATURES.md](CURRENT_FEATURES.md) | Current feature inventory, the overhaul brief with all four interview decision sets, combat controls comparison, and levelling baseline. |
 | [docs/FUTURE.md](FUTURE.md) | Gameplay design specs for completed Phases 2–9 and Phase 10A (`10A-1` through `10A-5`). |
-| [docs/PERFORMANCE.md](PERFORMANCE.md) | Forward+ rendered and fixed-step frame-time telemetry, bottleneck attribution, and rolled-back/screened experiments. |
+| [docs/PERFORMANCE.md](PERFORMANCE.md) | The O0 legacy baseline and Spike S1–S5 reports, then Forward+ rendered and fixed-step frame-time telemetry, bottleneck attribution, and rolled-back or screened experiments. |
 | [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md) | Ordered Phase 10B performance experiments, benchmark protocol, and pass/rollback criteria. |
 | [docs/REFACTOR.md](REFACTOR.md) | Architecture extraction boundaries from Pass 1 (20 Nov 2026) and Pass 2 (22 Nov 2026). |
 | [tools/assets/OVERHAUL.md](../tools/assets/OVERHAUL.md) | Blender 4.5 LTS production batches (1–17), asset overhaul design, and combat balance notes. |
@@ -107,12 +170,25 @@ After each interview, write the confirmed decisions, reasons, and open points in
   - `b0f5c66` — Phase 10A documentation checkpoint and Guard Base trial handoff.
   - `bc8270b` — Windows x64 export preset and source revision for 10C-4 RC1.
   - `507f335` — Paced Save verifier, RC1 audit record, and game source revision for RC2.
+  - `2b29ca4` — Tagged `pre-overhaul`. The overhaul branch starts here.
+- **Overhaul history on `overhaul`** (local only):
+  - `d30743d` — Amended overhaul plan and the asset brief.
+  - `1f8ecbc` through `d24f98f` — Asset concepts, blockout round 1, the owner's picks, the draft asset contracts and the gameplay review of them. `f7a1319` merged them from `overhaul-assets-concepts`.
+  - `a7183e5` and `24f9010` — O0 step 2 legacy baseline, and the Crag-Born role-change check updated to the Phase 7 gear rule.
+  - `0de1b38` — O0 step 4 time harness and travel-time calculator.
+  - `4be8afe` — O0 step 3 save version 5 and incompatible-save handling.
+  - `e47d21b`, `3d3672b`, `4f73c81`, `45670c5`, `42c2da6` — Spike S1–S5 results and decisions.
+  - `e21c3c3` and `f363c9e` — O0 step 6 binary size budget, its checker and the pre-commit hook.
 
 ---
 
 ## 2. Verified Baseline
 
 ### Current checkout
+
+On `overhaul`, O0 step 2 reran every benchmark and verifier on the 760 m valley, and all passed after the Crag-Born check was updated. Step 3 passed Campaign Save (219 checks), Map Fog (84) and five other campaign suites on Forward+ Vulkan. Step 4 passed `verify_time_harness.gd`. The five spikes ran on their own branches and changed no game code. [Legacy baseline](PERFORMANCE.md#o0-legacy-baseline) · [Step 3 and 4 checks](OVERHAUL_PLAN.md#o0--foundations-and-spikes)
+
+The paragraphs below describe the pre-overhaul release checkout.
 
 10C-4 RC2 qualified the local Godot 4.3 release template and passed the 1280×720 packaged smoke flow with clean logs. All eleven source audit cases have clean runs. The five affected cases passed cleanly at 1600×900 with 3D MSAA disabled, and their clean default-settings rerun remains open. The Campaign Save verifier passed all 210 checks at default resolution after spacing its fixtures across frames. [RC2 qualification](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Earlier audit results](ROADMAP.md#10c-4-windows-release-candidate)
 
@@ -217,6 +293,8 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 ---
 
 ## 4. Next Execution Queue: Phase 10 (Slices 10A–10C)
+
+**Closed.** The overhaul plan is now the execution queue. This section records how Phase 10 ended. [Resume development](#resume-development)
 
 Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](PERFORMANCE_HANDOVER.md).
 

@@ -2,7 +2,7 @@
 
 23 November 2026
 
-Phase 10B is complete. The engineering handoff tracks the current Phase 10C task. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
+Phase 10B is complete. The overhaul's O0 spikes are recorded in the [performance review](PERFORMANCE.md#o0-legacy-baseline), and the engineering handoff tracks the current overhaul task. [Engineering handoff](HANDOFF.md#resume-development) · [Phase 10B](ROADMAP.md#slice-10b--performance-optimization-trials)
 
 ## Starting point
 
