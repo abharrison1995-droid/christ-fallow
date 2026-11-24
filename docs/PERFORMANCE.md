@@ -284,6 +284,120 @@ The navmesh case took about 15 minutes. Two Godot 4.3 limits affected it:
 - `NavigationMeshSourceGeometryData3D.set_indices()` compares the index count with the number of floats in the vertex array, so it rejects an ordinary indexed mesh. The bench passes a triangle soup to `add_faces()` instead.
 - With `filter_baking_aabb`, the AABB must be grown by `border_size` on each side. Otherwise each tile stops short of its edge, the chunks never connect, and every long route ends after about 250 m.
 
+## O0 Spike S3 — simplified colonies and travelling groups
+
+**Status: measured on 24 November 2026 for [overhaul O0 step 9](OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build O4b's distant colony simulation as records driven by the live rules, and build travelling groups as route agents with a per-ID ledger.** The spike code is on the local branch `spike/s3-colony` at `3a61da1` and is never merged. Its README has the reproduction steps.
+
+### What was built
+
+- **Simplified colony (W17).**
+  - A rival colony's villagers become member records and its buildings become building records. A member record is the unit's own save snapshot plus its derived stats, and the live nodes are removed.
+  - The records run the live day schedule: work trips in the day, one meal at dusk, night morale and hut births, and children growing up in 70 s. Perk changes recalculate stats, and warriors check the stockpile for gear every 3 s, as live units do.
+  - The 5 s rival AI tick is a line-for-line port of `FactionController._run_rival_leader_ai()`. It calls the controller's own raid target choice, tier upgrade and craft queue, and GameState's resource, XP, perk and unlock rules. Military power and the defeat check read the records.
+  - A gather trip takes the navigation path from the campfire edge to the chosen node and back at the member's speed, plus the 3.2 s of work at its gather rate. Nodes are claimed under the live claim cost. Berry trips are multiplied by a **food-trip factor of 1.25**, calibrated on seed 4. It stands in for time the model does not simulate: hunters chasing prey, and foragers crowding at the bushes and the campfire.
+  - `release()` spawns the villagers and buildings back with their saved state, and `capture()` turns them into records again.
+- **Travelling groups.**
+  - A group is a raid, porter, scout or trader party with its members' unit snapshots, its cargo and its progress along one navigation route.
+  - Within 90 m of the chieftain its members become live units that steer along the same route. They turn back into snapshots beyond 115 m. The 90 m radius suits the 760 m test valley; O4b sets the real ranges.
+  - Cargo is taken from home once at departure and delivered once on arrival. A member that dies or leaves the faction leaves the group for good. When the group gets home it disbands into its colony, live or simplified.
+  - Both the simplified colonies and the groups are saved through hooks in `GameState.save_game()` and `load_game()`. A load relinks live members to their group and moves the next unit ID past every record and group member, since today's load counts only the saved live units.
+  - A ledger lists every unit ID by where it is: live, in a colony's records, or in a group's snapshots. Each step of the check requires every ID to be in exactly one place.
+
+The comparison started a campaign on the 760 m valley with the four rivals live (`full`) or all four simplified from the start (`simple`). Raid decisions were recorded but no warriors left, and cave raids were off, so both forms ran the same colonies with no outside losses. Each run sampled every colony every 10 game seconds. Seed 4 over two days was used for calibration, and seeds 1–3 over ten days for validation. Every run was a separate headless launch at `--time-scale=8` with an isolated `APPDATA`. All exited 0 with no script errors, apart from the headless renderer's `Parameter "m" is null` noise.
+
+### Calibration
+
+The first model measured node paths from the campfire centre. That point is inside the campfire's own navigation obstacle, so the routes detoured: a node 16 m away came out at 35 m. Live workers drop off and set out within 3.2 m of the campfire. Measured from that edge, wood and flint matched within about 10% with no extra overhead, but food came out 28% high. A berry-trip factor of 1.25 brought food to 95% of the full run.
+
+Two other gaps were found and fixed:
+
+- Live units recalculate stats when the faction learns a perk, and live warriors re-check the stockpile for better gear every 3 s. The model did neither at first, so its military power was 10% low.
+- Building and unit snapshots store positions as arrays, so the records must pass through the save validator's decoding before `restore_snapshot()`.
+
+### Results — ten days, seeds 1–3
+
+Totals for the four rivals at the end of each game day. "Full" is the mean of the three full runs with their range, and "simplified" is the mean of the three simplified runs. The campaign starts on day 1 at 07:30, and the runs ended on day 11 at the same hour.
+
+| All four rivals | Day 2 full (range) | simplified | ratio | Day 3 full (range) | simplified | ratio | Day 10 full (range) | simplified | ratio |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Population | 68 (66–72) | 69 | 1.02 | 78 (75–80) | 79 | 1.01 | 90 (90–90) | 90 | 1.00 |
+| Military power | 3,531 (3,421–3,595) | 3,824 | 1.08 | 4,740 (4,537–4,877) | 4,653 | 0.98 | 5,878 (5,777–6,031) | 5,818 | 0.99 |
+| Warriors | 25 (24–26) | 28 | 1.12 | 34 (33–35) | 33 | 0.97 | 41 (41–41) | 41 | 1.00 |
+| Tribal level (sum) | 27 (26–27) | 27 | 1.02 | 39 (39–39) | 39 | 1.00 | 48 (48–48) | 48 | 1.00 |
+| Food | 1,330 (1,212–1,436) | 1,367 | 1.03 | 2,256 (2,077–2,433) | 2,218 | 0.98 | 8,655 (8,018–9,338) | 8,571 | 0.99 |
+| Wood | 172 (150–191) | 255 | 1.48 | 444 (352–542) | 713 | 1.60 | 3,309 (2,612–4,281) | 4,525 | 1.37 |
+| Flint | 78 (57–92) | 110 | 1.42 | 193 (159–226) | 229 | 1.19 | 1,021 (828–1,197) | 1,225 | 1.20 |
+| Faith | 518 (510–523) | 536 | 1.03 | 745 (690–783) | 788 | 1.06 | 2,369 (2,049–2,550) | 2,587 | 1.09 |
+
+- **Raid decisions matched.** In every run only colonies 2 and 3 raided, each other, from day 2.5. Colony 2 made 21 decisions in each full run and 22 in each simplified run, and colony 3 made 29 in both forms. The first decisions came within 0.03 day of each other, the last within 0.3 day, and the mean party size within 0.3 warriors. Colonies 1 and 4 never raided.
+- **What the rival AI decides on matched.** From day 3 onwards, population, military power, warriors, tribal level and food were within 3% of the full means, and each colony's population within 1.3 villagers. Hut counts were identical. Tech tier differed by one in colony 3 on the last day, in one run only. On day 2, while the colonies were still growing, power was 8% high and warriors 12% high (three warriors across four colonies).
+- **Faith** ran 3–10% high, inside the tolerance.
+- **Wood and flint were outside the tolerance.** Wood ran 37–60% high and flint 14–42% high.
+  - Both are surplus stockpiles that no rival decision reads within ten days, which is why the raid and power figures still matched.
+  - The full simulation is not deterministic, and its wood figure is noisy. The first three full runs of the same seeds stopped after 8.6–9.7 days because of a real-time limit. Against those runs, the simplified wood was only 10–17% high, because their mean wood on day 9 was 25% above the reruns'.
+  - The full runs lose time that the model doesn't see, such as civilians stopping for nearby wildlife and congestion on the paths. O4b must measure each role's live throughput instead of relying on one food factor.
+- **Population saturates.** Colonies 1–3 reached their housing cap of 20 and colony 4 its cap of 30 by day 5. After that, agreement on population and power mostly reflects the caps. Days 1–4 are the real test of growth.
+
+**Tolerance used:** ±15% on each resource and on military power, ±2 villagers on each colony's population, and raid decisions within one game day. From day 3, population, power, warriors, level, buildings, food, faith and raid decisions met it. Wood and flint did not.
+
+### Raids sent for real
+
+A further full run sent the raids and turned cave raids on (`live_s1`, stopped by its real-time limit after 8.6 days). Colonies 2 and 3 lost 25 and 15 villagers to each other's raids and refilled to their housing caps, and the raid decisions were the same as with raids recorded. A simplified colony cannot fight, so **O4b needs an abstract battle resolver** for a raid between two colonies when neither is in full detail.
+
+### Travelling groups
+
+`group_bench.gd` passed all 63 checks in 180 s of real time:
+
+1. Simplify colonies 1 and 3. Launch a raid of three warriors from simplified colony 1 to the player's camp, two porters with 20 Food and 10 Wood from live colony 2 to simplified colony 3, and a scout from live colony 4 to colony 1 and back.
+2. The porters' cargo left colony 2 once.
+3. The chieftain waited on the raid's route. The raid materialized 38 m along its 233 m route, and the live raiders walked it.
+4. One raider was killed. The group dropped it, and the ID never came back.
+5. Save, move the chieftain away, and the raid turned back into snapshots. Load: the ledger matched the save exactly (35 IDs), the raid was live again with the same two members and its group tag, and new IDs cleared every record and group member.
+6. The porters materialized near colony 3, delivered exactly once, and turned home.
+7. Save and load after the delivery: the delivery flag survived, and nothing was delivered again.
+8. All three groups finished. The raiders rejoined colony 1's records, the porters joined live colony 2, and the scout joined live colony 4. Only one delivery happened in the whole run.
+9. The chieftain walked into simplified colony 3. Its nine villagers and nine buildings spawned live, its leader led, and the colony kept working for 60 s under the live rules. It was then captured again with the same nine villagers and no live units left.
+
+At every step there were no duplicates, no lost IDs and no resurrected IDs. The ledger moved from 36 IDs to 35 after the kill and to 41 at the end, after births.
+
+### Cost
+
+- With all four rivals simplified, the model took about 300 µs per physics tick for four colonies, ticking at the physics rate. Nothing in it needs more than a few updates a second, so O4b should run it at 2–4 Hz.
+- The headless runs were CPU bound, with several runs sharing the processor. A ten-day run took 7.4–7.8 minutes with the rivals simplified, against 39–41 minutes with them live. Run alone, a game day took about 53 s with four simplified rivals and about 114 s with four live ones.
+
+### Decision and what O4b inherits
+
+**Build O4b's distant colony simulation as records driven by the live rules, and build travelling groups as route agents with a per-ID ledger.**
+
+- **Why it works.** Running the live rules and the live AI tick on records gave the same raid decisions and the same population, army and level as the full simulation. The groups kept every member in one place through materialization, death, two save/load cycles, delivery, release and re-capture.
+- **Why one set of rules.** W17 asks for both forms to use the same rules. Porting the AI tick line for line worked, but every porting gap showed up as drift, such as the missing perk refresh and the missing gear check. O4b should move the rival rules into functions that take a villager or a record and are called by both forms, rather than keep a second copy.
+
+What O4b must add:
+
+- **Shared rules.** Rival AI, work, dusk, night, births, gear and recruit perks written once against a villager interface, with `HumanUnit` and the record both implementing it. Today `apply_recruit_perks()` and `try_equip_from_stockpile()` take a node.
+- **Throughput from measurement.** Replace the single food-trip factor with a measured rate for each role. This is where wood and flint drifted. Measure it over several full runs, because one run's wood total can differ from another's by a quarter.
+- **An abstract battle resolver** for raids between two colonies when neither is in full detail.
+- **A parity verifier** that runs the comparison above with a tolerance, as O4b step 5 already lists.
+- **Unit IDs.** The load must count records and group members when it picks the next unit ID, as the spike's hook does.
+- **Group routes from the S2 navigator.** One route per group, shared by its members, with a stored route for the abstract leg.
+- **Group combat.** A live group member only follows its route. O4b must decide when a group fights, flees, or turns back, and the chieftain's level-up heal must reach a simplified leader.
+- **Detail sources.** The spike used only the chieftain. O4b adds scouts, armies and Watchtowers, with the W17 400 m range and hysteresis.
+
+**Reversal condition.** If O4b's parity verifier cannot hold the tolerance after the rules are shared, simplify fewer things: keep villagers as records but resolve work by sampled trips instead of rates.
+
+### Commands
+
+On `spike/s3-colony`, each case a separate headless launch under a timeout, with an isolated `APPDATA`.
+
+```powershell
+& $godot --headless --path $project -s res://spikes/s3_colony/colony_bench.gd -- --mode=full --seed=1 --days=10 --max-real=8400 --out=$scratch/s3out/full_s1.json
+& $godot --headless --path $project -s res://spikes/s3_colony/colony_bench.gd -- --mode=simple --seed=1 --days=10 --out=$scratch/s3out/simple_s1.json
+& $godot --headless --path $project -s res://spikes/s3_colony/colony_bench.gd -- --mode=full --seed=1 --days=10 --raids=live --cavemen=on --out=$scratch/s3out/live_s1.json
+& $godot --headless --path $project -s res://spikes/s3_colony/group_bench.gd -- --save-dir=$scratch/s3save --out=$scratch/s3out/groups.json
+```
+
+Seeds 2 and 3 use the same commands. Calibration used `--seed=4 --days=2` in both modes.
+
 ## Phase 10B starting control
 
 On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188 and AMD Radeon Graphics driver `30.0.13016.3`. All three launches used `--resolution 1280x720 --fixed-fps 60 --quit-after 1100` and fresh temporary campaign data. They exited `0` with their pass markers and zero errors or warnings.
