@@ -5,6 +5,11 @@ extends SceneTree
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const APPROVED_VOICE_TAKES := {
+	"voice_interact": ["voice_uga_a.wav", "voice_uga_b.wav", "voice_uga_c.wav", "voice_uga_d.wav",
+		"voice_booga_a.wav", "voice_booga_b.wav", "voice_booga_c.wav", "voice_booga_d.wav"],
+	"voice_hit": ["voice_grunt_a.wav", "voice_grunt_b.wav", "voice_grunt_c.wav", "voice_grunt_d.wav", "voice_grunt_e.wav"],
+}
 
 var _state: Node
 var _data: Node
@@ -98,7 +103,7 @@ func _run() -> void:
 		quit(1)
 		return
 	if "--voices" in OS.get_cmdline_user_args():
-		await _verify_voices()
+		await _verify_voices("--voice-test-tones" in OS.get_cmdline_user_args())
 		if not _failed:
 			print("VOICE VERIFICATION PASSED (%d checks)" % _pass_count)
 		quit(1 if _failed else 0)
@@ -385,18 +390,27 @@ func _run() -> void:
 	quit(0)
 
 
-func _verify_voices() -> void:
+func _verify_voices(use_test_tones: bool) -> void:
 	var legacy: AudioStream = _sound._get_sfx_stream("ui_click")
-	check(VoiceTestTones.install(_sound), "Load both voice cue groups from the test-tone manifest")
-	if _failed:
-		return
-	var interaction: AudioStreamRandomizer = _sound._get_sfx_stream("voice_interact")
-	var grunt: AudioStreamRandomizer = _sound._get_sfx_stream("voice_hit")
-	check(interaction.streams_count == 6 and grunt.streams_count == 4
-		and interaction.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM
+	if use_test_tones:
+		check(VoiceTestTones.install(_sound), "Load both voice cue groups from the test-tone manifest")
+	var interaction := _sound._get_sfx_stream("voice_interact") as AudioStreamRandomizer
+	var grunt := _sound._get_sfx_stream("voice_hit") as AudioStreamRandomizer
+	check(interaction != null and grunt != null and interaction.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM
 		and grunt.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM
 		and interaction.random_pitch == 1.0 and grunt.random_pitch == 1.0,
 		"The manifest registers all relative WAV paths in random mode with fixed pitch")
+	if _failed:
+		return
+	if use_test_tones:
+		check(interaction.streams_count == 6 and grunt.streams_count == 4, "Both voice groups contain every generated tone")
+	else:
+		check(_has_approved_voice_takes(interaction, APPROVED_VOICE_TAKES["voice_interact"]),
+			"The production manifest loads all eight approved uga and booga WAVs")
+		check(_has_approved_voice_takes(grunt, APPROVED_VOICE_TAKES["voice_hit"]),
+			"The production manifest loads all five approved grunt WAVs")
+	var interaction_gain := 6.0 if use_test_tones else 0.0
+	var grunt_gain := -12.0 if use_test_tones else 0.0
 	check(_sound._get_sfx_stream("ui_click") == legacy and legacy is AudioStreamWAV
 		and not _sound.play_ui_sfx("o13_missing_test_cue"), "Single-file fallback and silent missing cues still work")
 
@@ -429,8 +443,8 @@ func _verify_voices() -> void:
 	var nearest: Node = wanderers[0]
 	var voice := _playing_voice(interaction, nearest.get_voice_position())
 	check(_state.get_faction_units(-1).size() == wanderers.size() - 3 and _sound.get_cue_play_count("voice_interact") == 1
-		and voice != null and voice.bus == &"SFX" and voice.volume_db == 6.0,
-		"E recruits all three wanderers, and the nearest head plays one SFX voice at clamped gain")
+		and voice != null and voice.bus == &"SFX" and voice.volume_db == interaction_gain,
+		"E recruits all three wanderers, and the nearest head plays one SFX voice at %+.0f dB" % interaction_gain)
 	check(nearest._next_interaction_voice_ms - 1500 >= began
 		and nearest._next_interaction_voice_ms - 1500 <= Time.get_ticks_msec(),
 		"A played interaction sets a 1.5-second cooldown on that unit")
@@ -496,9 +510,9 @@ func _verify_voices() -> void:
 	began = Time.get_ticks_msec()
 	other.take_damage(4.0, null, 5)
 	voice = _playing_voice(grunt, other.get_voice_position())
-	check(other.hp < other.max_hp and voice != null and voice.volume_db == -12.0
+	check(other.hp < other.max_hp and voice != null and voice.volume_db == grunt_gain
 		and is_equal_approx(voice.pitch_scale, other.get_voice_pitch()),
-		"A surviving unit can grunt during its interaction cooldown at clamped gain and its own pitch")
+		"A surviving unit can grunt during its interaction cooldown at %+.0f dB and its own pitch" % grunt_gain)
 	check(other._next_hit_voice_ms - 600 >= began and other._next_hit_voice_ms - 600 <= Time.get_ticks_msec(),
 		"A played grunt sets a 0.6-second cooldown")
 	other.take_damage(4.0, null, 5)
@@ -548,6 +562,19 @@ func _verify_voices() -> void:
 	root.remove_child(main)
 	main.queue_free()
 	await frames(2)
+
+
+func _has_approved_voice_takes(group: AudioStreamRandomizer, filenames: Array) -> bool:
+	var remaining := filenames.duplicate()
+	for i in range(group.streams_count):
+		var wav := group.get_stream(i) as AudioStreamWAV
+		if wav == null or wav.resource_path.get_base_dir() != _sound.SFX_DIRECTORY:
+			return false
+		var filename := wav.resource_path.get_file()
+		if not remaining.has(filename) or wav.get_length() <= 0.0 or wav.get_length() >= 1.0:
+			return false
+		remaining.erase(filename)
+	return remaining.is_empty()
 
 
 func _place_voice_unit(unit: Node3D, point: Vector3) -> void:

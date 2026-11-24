@@ -229,9 +229,14 @@ func _prepare_voice_benchmark() -> bool:
 	if _voice_mode == "control":
 		sound._sfx_streams["voice_hit"] = null
 		return true
+	if _voice_mode == "production":
+		if sound._get_sfx_stream("voice_hit") is AudioStreamRandomizer:
+			return true
+		push_error("The production voice_hit variants did not load.")
+		return false
 	if _voice_mode == "tones" and VoiceTestTones.install(sound):
 		return true
-	push_error("Use --battle-voices=control or --battle-voices=tones with generated fixtures.")
+	push_error("Use --battle-voices=control, --battle-voices=production, or --battle-voices=tones.")
 	return false
 
 
@@ -306,7 +311,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	if voice_probe:
 		var sample_grunts: int = sound.get_cue_play_count("voice_hit") - warmup_grunts
 		print("BATTLE VOICES %s %s warmup=%d samples=%d" % [scenario, _voice_mode, warmup_grunts, sample_grunts])
-		if scenario == "battle-on" and _voice_mode == "tones" and sample_grunts == 0:
+		if scenario == "battle-on" and _voice_mode != "control" and sample_grunts == 0:
 			push_error("No voices played in the sampled on-camera battle.")
 			return false
 	await process_frame

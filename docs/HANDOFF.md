@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**O0 is complete.** The work is on the local `overhaul` branch. O13's gameplay changes and verifiers are in place. Its voice takes and knockback balance approval are pending. O1 is the next critical-path phase. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
+**O0 and O13 are complete.** The work is on the local `overhaul` branch. The owner approved all 13 GA-V voice takes and the knockback table on 24 November 2026. The approved WAVs, import metadata, and manifest from `510aec3` are integrated. O1 is the next critical-path phase. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -34,13 +34,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Close O13 after the owner reviews it.**
-   - The asset agent makes the voice takes for step 1 and publishes gallery GA-V on `overhaul-assets`. The gameplay verifier and battle sample currently register generated tones.
-   - The owner confirms the step 6 knockback table. The current numbers are the proposed values.
-   - Validate the production manifest and playback with the approved takes. The asset branch also records its binary budget alignment in `2e2da58`.
-
-   [O13](OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback)
-3. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
+2. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
    - O1 step 1 defines the new world layout resource.
    - Carry in the S1 terrain inputs and the 1.5 MB heightmap tiles from step 6.
    - The layout checker must check the length of each second route (S2).
@@ -51,6 +45,8 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 The commands below use `Invoke-FallowCheck` from the project root with the default fixed 60 FPS. Each launch used Godot 4.3 stable, Forward+ Vulkan on AMD Radeon Graphics, and a fresh scratch directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Every row exited 0, printed its pass marker, and logged zero errors or warnings. Logs are under `$env:TEMP\<directory>\godot.log`. [PowerShell launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
 
+The approved WAVs imported with exit 0 and a clean log at `cf-e78e07\import.log`. The command was `& $godot --headless --editor --path $project --log-file $importLog --import` with both user data environment variables set to the isolated directory.
+
 ```powershell
 $openingOut = Join-Path $env:TEMP ('cf-o13-opening-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
 $povOut = Join-Path $env:TEMP ('cf-o13-pov-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
@@ -58,8 +54,12 @@ $povOut = Join-Path $env:TEMP ('cf-o13-pov-' + [guid]::NewGuid().ToString('N').S
 
 | Arguments to `Invoke-FallowCheck` | Result | Log directory |
 | --- | --- | --- |
-| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices')` | 35 checks | `cf-2bd71a` |
-| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices','--procedural-roster')` | 35 checks with procedural rigs | `cf-b14b2c` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices')` | 36 checks with all 13 approved WAVs | `cf-e55162` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices','--voice-test-tones')` | 36 checks with tones, including both gain clamps | `cf-002feb` |
+| `verify_equipment_system.gd -Resolution 1600x900 -QuitAfter 1200` | 197 checks with the confirmed values. War Club 325/1,000 | `cf-9d0fe5` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 900` | 93 audio regression checks with the production manifest loaded | `cf-0f75c3` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices')` | 35 checks with tones at `e390400` | `cf-2bd71a` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices','--procedural-roster')` | 35 checks with tones and procedural rigs at `e390400` | `cf-b14b2c` |
 | `verify_equipment_system.gd -Resolution 1600x900 -QuitAfter 1200` | 197 checks. War Club 325/1,000 | `cf-b1abcc` |
 | `verify_equipment_system.gd -Resolution 1600x900 -QuitAfter 1200 -GameArgs @('--procedural-roster')` | 190 checks. War Club 325/1,000 | `cf-135e6f` |
 | `verify_opening_tutorial.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$openingOut")` | Tutorial passed with captures | `cf-7d11ef` |
@@ -69,9 +69,20 @@ $povOut = Join-Path $env:TEMP ('cf-o13-pov-' + [guid]::NewGuid().ToString('N').S
 | `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--combat-cues')` | 22 checks | `cf-cffb0d` |
 | `verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1400 -GameArgs @("--out-dir=$povOut")` | First-Person POV passed with captures | `cf-087463` |
 
-The voice verifier plays generated tones through the variant manifest and checks the `E` and Inspector rescue paths, both world inspections, pitches, reload, and the four nearest lines in a 30-versus-30 burst. The equipment verifier checks weapon pushes through melee and projectile contact, the 0.4 s stagger, Valk-Tor and lineage modifiers, and knockback percentages in all three equipment views. [O13 steps](OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback)
+The voice verifier checks the `E` and Inspector rescue paths, both world inspections, pitches, reload, and the four nearest lines in a 30-versus-30 burst. It uses the approved GA-V clips by default and generated tones in `--voice-test-tones` mode. The equipment verifier checks weapon pushes through melee and projectile contact, the 0.4 s stagger, Valk-Tor and lineage modifiers, and knockback percentages in all three equipment views. [O13 steps](OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback) · [GA-V listening gallery](../captures/galleries/ga-v/index.html)
+
+The Windows export pack contained the exact approved manifest and nonempty imported audio for all 13 WAVs. `& $godot --headless --path $project --log-file $packLog --export-pack 'Windows Desktop' $zipPath` exited 0 with a clean log at `cf-12be52\export.log`. The ZIP and both user data environment variables used the isolated directory.
 
 An isolated export probe copied the Windows preset into a scratch project with a placeholder manifest. `& $godot --headless --path $probe --export-pack 'Windows Desktop' $zipPath` exited 0, and the resulting ZIP contained `assets/audio/sfx/variant_groups.json`. The probe log is in `cf-7d4463\export.log`.
+
+```powershell
+foreach ($mode in @('control', 'production', 'production', 'control')) {
+    Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -FixedFps 60 -QuitAfter 1100 -DisableVsync `
+      -GameArgs @('--scenario=battle', '--warmup=75', '--samples=240', "--battle-voices=$mode")
+}
+```
+
+All four launches exited 0 with clean logs. Each production run played 154 sampled grunts on-camera and zero off-camera. The on-camera wall median rose by 1.403 ms and 1.740 ms in the paired runs. The on-camera p95 shifted by −1.023 ms and +0.596 ms. Logs in launch order are `cf-0abbb5`, `cf-347a27`, `cf-a0a783`, and `cf-d6ff78`. [Full production timings](OVERHAUL_PLAN.md#approved-clips)
 
 ```powershell
 foreach ($mode in @('control', 'tones', 'tones', 'control')) {

@@ -635,7 +635,7 @@ const TIER_UPGRADE_COSTS := {
 	3: {"wood": 50, "stone": 45, "flint": 40, "hide": 30, "bone": 25},
 }
 
-# O13 uses the proposed knockback values pending the owner's balance review.
+# The owner confirmed the O13 knockback chances and forces on 24 November 2026.
 const WEAPON_DEFS := {
 	"GREAT_SPEAR": {
 		"id": "GREAT_SPEAR",

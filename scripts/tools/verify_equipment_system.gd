@@ -5,7 +5,7 @@ extends SceneTree
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
-const PROPOSED_KNOCKBACK := {
+const APPROVED_KNOCKBACK := {
 	"WAR_CLUB": Vector2(0.30, 8.5),
 	"OBSIDIAN_CLEAVER": Vector2(0.20, 7.5),
 	"GREAT_SPEAR": Vector2(0.15, 7.0),
@@ -603,12 +603,12 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 	var faction: Dictionary = _state.factions[0]
 	var patron: int = faction["patron_god"]
 	faction["patron_god"] = GameData.PatronGod.NONE
-	check(GameData.WEAPON_DEFS.size() == PROPOSED_KNOCKBACK.size(), "The proposed table covers every weapon")
-	for weapon_id in PROPOSED_KNOCKBACK:
-		var proposed: Vector2 = PROPOSED_KNOCKBACK[weapon_id]
+	check(GameData.WEAPON_DEFS.size() == APPROVED_KNOCKBACK.size(), "The approved table covers every weapon")
+	for weapon_id in APPROVED_KNOCKBACK:
+		var approved: Vector2 = APPROVED_KNOCKBACK[weapon_id]
 		var weapon: Dictionary = GameData.WEAPON_DEFS[weapon_id]
-		check(is_equal_approx(float(weapon["knockback_chance"]), proposed.x)
-			and is_equal_approx(float(weapon["knockback_force"]), proposed.y), weapon_id + " uses the proposed values")
+		check(is_equal_approx(float(weapon["knockback_chance"]), approved.x)
+			and is_equal_approx(float(weapon["knockback_force"]), approved.y), weapon_id + " uses the approved values")
 		attacker.equip_loadout(weapon_id)
 		for roll in [low_roll, high_roll]:
 			_reset_hit(defender, roll)
@@ -616,8 +616,8 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 			_unit_combat_ai.execute_attack_on(attacker, defender)
 			if weapon["is_ranged"]:
 				_fly_new_projectile(before)
-			var full_push: bool = roll == low_roll and proposed.x > 0.0
-			_check_push(defender, proposed.y if full_push else FLINCH_FORCE, full_push,
+			var full_push: bool = roll == low_roll and approved.x > 0.0
+			_check_push(defender, approved.y if full_push else FLINCH_FORCE, full_push,
 				"%s on a %s roll" % [weapon_id, "low" if roll == low_roll else "high"])
 
 	_place_combat_unit(defender, origin + Vector3.RIGHT * 1.4)
@@ -679,7 +679,7 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 			_reset_hit(defender, valk_roll)
 			_unit_combat_ai.execute_attack_on(attacker, defender)
 			var full_push: bool = god == GameData.PatronGod.VALK_TOR and weapon_id != "FLINT_DIRK"
-			_check_push(defender, PROPOSED_KNOCKBACK[weapon_id].y * 1.25 if full_push else FLINCH_FORCE, full_push,
+			_check_push(defender, APPROVED_KNOCKBACK[weapon_id].y * 1.25 if full_push else FLINCH_FORCE, full_push,
 				"%s with %s" % [weapon_id, "Valk-Tor" if god == GameData.PatronGod.VALK_TOR else "no patron"])
 	faction["patron_god"] = patron
 

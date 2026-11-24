@@ -1,0 +1,25 @@
+{
+  "voice_interact": {
+    "variants": [
+      "voice_uga_a.wav",
+      "voice_uga_b.wav",
+      "voice_uga_c.wav",
+      "voice_uga_d.wav",
+      "voice_booga_a.wav",
+      "voice_booga_b.wav",
+      "voice_booga_c.wav",
+      "voice_booga_d.wav"
+    ],
+    "gain_db": 0.0
+  },
+  "voice_hit": {
+    "variants": [
+      "voice_grunt_a.wav",
+      "voice_grunt_b.wav",
+      "voice_grunt_c.wav",
+      "voice_grunt_d.wav",
+      "voice_grunt_e.wav"
+    ],
+    "gain_db": 0.0
+  }
+}
