@@ -309,10 +309,16 @@ python tools/assets/blockouts/build_blockout_galleries.py --site <scratch folder
 ### Proposed gameplay requests (new this round)
 
 - **A6 skinned armour (O5), approved by the owner.** Rigid bone-attached pieces open gaps on deep bends, so final armour will be skinned to the 17-bone rig. That keeps the current character contract, but `CragBornTrial` would need to show or hide whole armour meshes per zone.
-- **A7 per-cue gain (O5–O10).** Short transients can't reach their loudness target under the −1 dBFS ceiling. `SoundManager` could apply a per-cue gain from a table instead of relying on file loudness.
+- **A7 per-cue gain (O5–O10).** Short transients can't reach their loudness target under the −1 dBFS ceiling. `SoundManager` could apply a per-cue gain from a table instead of relying on file loudness. **Superseded:** the gameplay agent moved the gain into `variant_groups.json` instead; see [Asset contracts](#asset-contracts).
 - **A4 radar frames (O6).** At 16 px the framed stamps lose detail. The radar may need unframed stamps or frames alone.
 
-### Asset contracts draft
+### Asset contracts
 
-**Status: drafted on 24 November 2026 at the owner's request. The owner confirmed the triangle budgets the same day. The proposed node names and the armour split still need the gameplay agent.** Phase O0 step 5 asks for the overhaul asset contracts. The draft is in the pipeline guide under [Overhaul asset contracts (draft)](README.md#overhaul-asset-contracts-draft). It separates live rules, owner decisions and the asset agent's proposals. It lists what the owner and the gameplay agent need to confirm before final exports start.
+**Status: agreed on 24 November 2026, not yet published.** Phase O0 step 5 asks for the overhaul asset contracts. The asset agent drafted them at the owner's request, and the owner confirmed the triangle budgets the same day. The gameplay agent then reviewed the nine proposed items in session `asset-contract-review`. It confirmed seven, confirmed one with a rename and changed one. Its decisions are in `docs/OVERHAUL_PLAN.md`, section "O0 step 5 — gameplay review of the draft asset contracts", as local commit `b8e2497` on branch `claude/asset-contract-review-3b8068`, which is not merged. The agreed contracts are in the pipeline guide under [Overhaul asset contracts](README.md#overhaul-asset-contracts), with a review record.
+
+- **Renamed.** Armour files and meshes use the code's spelling: `assets/models/gear/armor/armor_<material>_t<tier>_<zone>.glb`, mesh `Armor_<Zone>`. Each GLB carries the full 17-bone rest skeleton, which the game discards after binding. Optional `_<lineage>` fit variants cover bodies that clip, so the armour gallery must show every set on Goliath and Stalker.
+- **Changed.** The proposed A7 per-cue gain request is withdrawn. Gain moves into `assets/audio/sfx/variant_groups.json` as `gain_db` per cue, clamped by the game to −12…+6 dB. The asset agent sets it during each loudness pass.
+- **Added rules.** Contract nodes are direct children of the node named. Names are prefix-matched. Only faction-coloured parts may contain `trim`, `faction` or `banner`. Wildlife hit-zone markers are rigid, have at most 32 vertices and must not end in a `-col` suffix.
+
+Final exports start once the owner merges `b8e2497` and this branch at a phase checkpoint. Large exports stay out of commits until the binary policy (O0 step 6) is decided.
 
