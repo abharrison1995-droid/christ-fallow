@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. O1–O12 are planned. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. O1 is at [Gate G1 review](#g1-review-and-verification). Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -242,17 +242,53 @@ These rules apply to every item:
 
 **Goal.** Agree the fixed world layout from several visual alternatives (W5, W26, W28).
 
-1. Define a new world layout resource to replace [WorldLayout](../scripts/core/world_layout.gd) for the new world. It covers the heightmap source, region boundaries, river and lake shapes, deep and shallow water, cliffs, passes, fords, canyon mouths, lava, colony and outpost sites, named landmarks, shrine candidate spots, points of interest, the three distance rings, and the 300 m Awakening area.
-2. Build an agent-driven authoring tool that generates 3–4 layout alternatives from the constraints below. Each alternative is drawn by **the game's own hide-and-ochre map renderer**, built here as the first part of O6, with route and travel-time overlays at a walk, a sprint, and a mount. Using one renderer keeps the approved sketches identical in style to the in-game World Map.
-3. Add a constraint checker that reports for each alternative:
+1. **World layout resource implemented.** The resource defines elevation input, region boundaries, deep and shallow water, cliffs, passes, fords, canyon mouths, lava, colony and outpost sites, named landmarks, shrine candidates, points of interest, three distance rings, and the 300 m Awakening area. [Resource](../scripts/core/overhaul_world_layout.gd)
+2. **Authoring and rendering implemented.** The authoring tool builds three fixed alternatives from authored landforms, colony sites, and roads. The drafts use the game's hide-and-ochre renderer, built here as the first part of O6, with route and travel-time overlays at a walk, a sprint, and a mount. The live World Map uses the shared hide and river painter. [Draft generator](../scripts/tools/overhaul_layout_drafts.gd) · [Gallery builder](../scripts/tools/build_g1_gallery.gd) · [Map painter](../scripts/ui/hide_map_renderer.gd)
+3. **Constraint checker implemented.** It reports for each alternative:
    - travel times from the player to near rivals (about 5 min) and far rivals (about 8 min), and between rival neighbours (8–10 min) (P9, W18)
    - at least two distinct routes between every pair of colonies (W7)
    - points of interest every 45–60 s along main routes, and sparse interiors (W15)
    - shrine candidates at least 300 m from any colony (W34)
    - regions matched to tribes (W13), 2–3 wild regions (W19), 4–6 named landmarks plus a signature landmark in each region (W41), and assigned distance rings (P10)
-4. Publish **G1**, revise on comments, and record the approved alternative.
+4. **Gate G1 open for review.** The owner can select an alternative or request revisions using the gallery. The selected resource is committed after approval. [Gate G1 gallery](../captures/galleries/g1/index.html)
 
 **Exit.** The owner has approved one layout, and its data file is committed. The constraint report passes.
+
+### G1 review and verification
+
+The three draft resources describe the same 6 × 6 km extent with different terrain and road placements. The gallery contains 55 maps across whole-world views, every region, and every primary and fallback route pair. It includes a notes field for each draft and a copyable review. [Gate G1 gallery](../captures/galleries/g1/index.html)
+
+| Layout | Near rivals, walking min | Far rivals, walking min | Rival neighbours, walking min | Longest fallback ratio | Regions and landmarks |
+| --- | --- | --- | --- | --- | --- |
+| River Gates | 4.99 and 4.97 | 7.84 and 7.72 | 8.29–9.98 | 1.55× | 7 regions, 42 landmarks |
+| Crown Ridges | 5.15 and 5.08 | 7.72 and 7.78 | 8.40–9.67 | 1.53× | 8 regions, 48 landmarks |
+| Reedwater Basin | 5.13 and 4.98 | 7.68 and 7.69 | 8.28–9.60 | 1.53× | 7 regions, 42 landmarks |
+
+For each draft the checker finds two routes for all ten colony pairs and reports both lengths. The fallback shares no road edge, intermediate colony, or marked crossing with its primary route. At least 81% of each fallback lies more than 120 m from the primary. Main-road stops are 45–60 seconds apart at the 6 m/s reference walk. There are 26–32 shrine candidates per draft, with the closest sites 356–438 m from a colony. The travel estimates use the authored roads and current sprint and mount speeds. O2 verifies those estimates on physical terrain.
+
+The elevation source carries the S1 2 m sampling interval and 0–800 m unsigned 16-bit encoding. Its four-by-four grid uses 1,500 m tiles with shared edge samples. A 751 × 751 tile fits in 1,128,002 bytes. The draft resources define the height inputs for O2 terrain baking.
+
+Run commands from the project root. Set fresh scratch directories for `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` on the headless check. The Forward+ launcher isolates them automatically. The optional art path loads the approved A4 map hide and pictograms for the captures. The renderer has a built-in hide and markers for a checkout without that staging pack. [Launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$gallery = Join-Path $project 'captures/galleries/g1'
+$art = Join-Path $project 'captures/galleries/ga-wave2-blockout/a4/pack'
+$fogOut = Join-Path $env:TEMP ('cf-g1-fog-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+$rallyOut = Join-Path $env:TEMP ('cf-g1-rally-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+& $godot --headless --path $project --quit-after 360 -s res://scripts/tools/build_g1_gallery.gd -- --check-only
+Invoke-FallowCheck build_g1_gallery.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 500 -GameArgs @("--out-dir=$gallery", "--map-art=$art")
+Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$fogOut")
+Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$rallyOut")
+```
+
+| Run | Result | Scratch log |
+| --- | --- | --- |
+| Headless layout checker | All three layouts passed. The checker rejected a missing fallback, a road through deep water, and a shrine at a colony. | `cf-g1-122ba1/check.log` |
+| Forward+ G1 gallery | All resources round-tripped. Saved 3 overviews, 22 region maps and 30 route maps. The 55 PNGs are distinct, the file references resolve, and the generated JavaScript passed syntax check. | `cf-beb7d3/godot.log` |
+| Forward+ Map Fog | 84 checks passed, including the World Map and Valley Radar entry points, exploration and reload. | `cf-77cc7e/godot.log` |
+| Forward+ Warband Rally | 27 checks passed, including map rally placement, command replacement, pass-through navigation and reload. | `cf-9788e4/godot.log` |
+
+The Godot 4.3 Forward+ runs used Vulkan on AMD Radeon Graphics and exited 0 with clean engine logs.
 
 ## O2 — Terrain, navigation and camera engine
 

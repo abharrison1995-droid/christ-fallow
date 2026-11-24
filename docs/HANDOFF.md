@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**O0 and O13 are complete.** The work is on the local `overhaul` branch. The owner approved all 13 GA-V voice takes and the knockback table on 24 November 2026. The approved WAVs, import metadata, and manifest from `510aec3` are integrated. O1 is the next critical-path phase. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
+**O0 and O13 are complete. Gate G1 is open for O1.** The work is on the local `overhaul` branch. The owner approved all 13 GA-V voice takes and the knockback table on 24 November 2026. The approved WAVs, import metadata, and manifest from `510aec3` are integrated. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -34,12 +34,28 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
-   - O1 step 1 defines the new world layout resource.
-   - Carry in the S1 terrain inputs and the 1.5 MB heightmap tiles from step 6.
-   - The layout checker must check the length of each second route (S2).
+2. **Review the O1 layouts at Gate G1.** River Gates, Crown Ridges and Reedwater Basin all pass the sketch checker. Incorporate the owner's notes and commit the chosen resource once approved. O2 starts with that resource. O4a progression rules and O5 combat can proceed on the current valley.
 
-   [O1](OVERHAUL_PLAN.md#o1--world-layout-sketch-gate-g1) · [O4a](OVERHAUL_PLAN.md#o4a--progression-rules) · [O5](OVERHAUL_PLAN.md#o5--combat-overhaul)
+   [Gate G1 gallery](../captures/galleries/g1/index.html) · [O1](OVERHAUL_PLAN.md#o1--world-layout-sketch-gate-g1) · [O2](OVERHAUL_PLAN.md#o2--terrain-navigation-and-camera-engine)
+
+### O1 verification
+
+Gate G1 has 55 rendered maps and three draft Godot resources. Each draft passes ten colony-pair route checks and the shrine, landmark, POI, region and height-input checks. Estimated primary walks across the drafts are 4.97–5.15 minutes to the near rivals and 7.68–7.84 to the far rivals. The largest fallback is 1.55× the primary route. [Gate G1 gallery](../captures/galleries/g1/index.html) · [Full O1 results and commands](OVERHAUL_PLAN.md#g1-review-and-verification)
+
+Run the headless command with fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. `Invoke-FallowCheck` isolates both for every rendered launch. [PowerShell launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$gallery = Join-Path $project 'captures/galleries/g1'
+$art = Join-Path $project 'captures/galleries/ga-wave2-blockout/a4/pack'
+$fogOut = Join-Path $env:TEMP ('cf-g1-fog-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+$rallyOut = Join-Path $env:TEMP ('cf-g1-rally-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+& $godot --headless --path $project --quit-after 360 -s res://scripts/tools/build_g1_gallery.gd -- --check-only
+Invoke-FallowCheck build_g1_gallery.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 500 -GameArgs @("--out-dir=$gallery", "--map-art=$art")
+Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$fogOut")
+Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$rallyOut")
+```
+
+The checker and gallery passed with clean logs in `cf-g1-122ba1/check.log` and `cf-beb7d3/godot.log`. The live map passed Map Fog (84 checks, `cf-77cc7e/godot.log`) and Warband Rally (27 checks, `cf-9788e4/godot.log`) at 1280×720 on Forward+ Vulkan.
 
 ### O13 verification
 

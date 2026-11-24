@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate G1 · Christ Fallow world layout</title>
+<style>
+:root{color-scheme:dark;--ground:#171a17;--panel:#22251f;--ink:#f1e6cf;--quiet:#c3b69d;--edge:#524938;--ochre:#e5b96e;--paper:#caaa75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 "Inter","Segoe UI",sans-serif}
+main{max-width:1480px;margin:auto;padding:clamp(16px,3.5vw,48px)}
+h1,h2,h3,p,figure{margin:0}
+h1{font:clamp(2.1rem,5vw,3.8rem)/1.05 Georgia,serif;letter-spacing:-.035em}
+h2{font:1.65rem/1.2 Georgia,serif}
+h3{font-size:1rem}
+.kicker{font-size:.78rem;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:var(--ochre);margin-bottom:8px}
+.subtitle{color:var(--quiet);margin-top:10px}
+a{color:var(--ochre);text-underline-offset:3px}
+button,select,textarea{font:inherit;color:inherit;background:#292b24;border:1px solid var(--edge);border-radius:5px}
+button,select{padding:.56rem .75rem}
+button{cursor:pointer;text-align:left}
+button:hover,select:hover{border-color:var(--ochre)}
+:focus-visible{outline:2px solid var(--ochre);outline-offset:3px}
+.alternatives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.choice{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:13px;background:var(--panel);padding:8px}
+.choice[aria-pressed="true"]{border-color:var(--ochre);background:#333024;box-shadow:inset 0 0 0 1px var(--ochre)}
+.choice img{width:116px;aspect-ratio:1;object-fit:cover;display:block;background:var(--paper)}
+.choice strong,.choice small{display:block}
+.choice small,.quiet{color:var(--quiet)}
+.station{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(285px,1fr);gap:20px}
+.map-shell{border:1px solid var(--edge);background:var(--panel);align-self:start;min-width:0}
+.map-shell img{width:100%;height:auto;aspect-ratio:1;display:block;background:var(--paper)}
+figcaption{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;color:var(--quiet);font-size:.86rem}
+.side{min-width:0;display:grid;gap:15px;align-content:start}
+.section{border:1px solid var(--edge);background:var(--panel);padding:15px;border-radius:5px;display:grid;gap:9px}
+.fields{display:grid;gap:9px}
+label{display:grid;gap:4px;font-size:.9rem}
+select{min-width:0;width:100%;height:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.91rem}
+th,td{padding:.34rem .38rem;text-align:left;border-bottom:1px solid var(--edge);vertical-align:top}
+th{color:var(--quiet);font-weight:600}
+th:last-child,td:last-child{text-align:right}
+td+td{white-space:nowrap}
+.route-table td+td,.route-table th+th{text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:7px 14px;font-size:.83rem;color:var(--quiet)}
+.swatch{display:inline-block;width:20px;margin-right:5px;vertical-align:.24em;border-top:3px solid #bc664b}
+.swatch.alt{border-color:#8db5b9;border-top-style:dashed}
+.swatch.ring{border-color:#b29c73;border-top-width:1px}
+.swatch.stop{width:5px;height:5px;background:var(--ochre);border:0;border-radius:50%;vertical-align:.16em}
+ul{margin:0;padding-left:1.2rem;color:var(--quiet)}
+textarea{width:100%;min-height:78px;resize:vertical;padding:.6rem .7rem}
+.actions{display:flex;flex-wrap:wrap;gap:7px}
+.actions button[aria-pressed="true"]{color:#222015;background:var(--ochre);border-color:var(--ochre)}
+.caption{font-size:.86rem;color:var(--quiet)}
+#review-status{min-height:1.3em}
+.refs{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.85rem;margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.choice{grid-template-columns:72px minmax(0,1fr)}.choice img{width:72px}}
+@media(max-width:770px){.station{grid-template-columns:minmax(0,1fr)}.alternatives{gap:8px}.choice{display:flex;flex-direction:column;align-items:stretch;gap:5px}.choice img{width:100%}.choice small{font-size:.75rem}}
+@media(max-width:370px){main{padding:12px}.alternatives{gap:5px}.choice{padding:4px}.choice strong{font-size:.8rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Christ Fallow · Gate G1</p>
+  <h1>Choose the world layout</h1>
+  <p class="subtitle">Compare three 6 km maps and inspect the routes, regions, and landmarks before approving a layout.</p>
+</header>
+<div class="alternatives" id="alternatives" aria-label="World layout alternatives"></div>
+<div class="station">
+  <figure class="map-shell">
+    <img id="map" alt="">
+    <figcaption>
+      <span id="map-caption"></span>
+      <a id="map-link" target="_blank" rel="noopener">Full-size map</a>
+    </figcaption>
+  </figure>
+  <div class="side">
+    <section class="section" aria-labelledby="layout-title">
+      <h2 id="layout-title"></h2>
+      <p class="quiet" id="layout-summary"></p>
+      <div class="fields">
+        <label>Region close-up <select id="region-select"></select></label>
+        <label>Colony routes <select id="route-select"></select></label>
+      </div>
+      <div class="legend" aria-label="Map legend">
+        <span><i class="swatch" aria-hidden="true"></i>Primary route</span>
+        <span><i class="swatch alt" aria-hidden="true"></i>Fallback in route view</span>
+        <span><i class="swatch ring" aria-hidden="true"></i>Distance rings</span>
+        <span><i class="swatch stop" aria-hidden="true"></i>Road point of interest</span>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="details-title">
+      <h3 id="details-title"></h3>
+      <div id="details"></div>
+    </section>
+    <section class="section" aria-labelledby="review-title">
+      <h3 id="review-title">Layout review</h3>
+      <label>Notes for this layout <textarea id="review-notes"></textarea></label>
+      <div class="actions">
+        <button type="button" id="prefer" aria-pressed="false">Mark as preferred</button>
+        <button type="button" id="copy">Copy review</button>
+      </div>
+      <p class="caption" role="status" id="review-status"></p>
+    </section>
+  </div>
+</div>
+<div class="refs">
+  <a id="layout-resource" download>Godot layout resource</a>
+  <a href="report.json">Route and site data</a>
+</div>
+</main>
+<script type="application/json" id="gallery-data">/* G1_DATA */</script>
+<script>
+(() => {
+  "use strict";
+  const report = JSON.parse(document.getElementById("gallery-data").textContent);
+  const layouts = report.layouts;
+  const byId = id => document.getElementById(id);
+  const regions = byId("region-select");
+  const routes = byId("route-select");
+  const notes = byId("review-notes");
+  const preferred = byId("prefer");
+  const status = byId("review-status");
+  const storageKey = "christ-fallow-g1-review";
+  const readReview = () => {
+    try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
+    catch { return {}; }
+  };
+  const review = readReview();
+  if (!review.notes || typeof review.notes !== "object") review.notes = {};
+  const writeReview = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify(review)); }
+    catch { /* Review text can still be copied or downloaded. */ }
+  };
+  const node = (tag, label) => {
+    const element = document.createElement(tag);
+    if (label !== undefined) element.textContent = label;
+    return element;
+  };
+  const formatMins = seconds => (seconds / 60).toFixed(1) + " min";
+  const formatMeters = meters => Math.round(meters).toLocaleString("en-GB") + " m";
+  let active = layouts[0];
+
+  function table(headers, rows, className = "") {
+    const grid = node("table");
+    grid.className = className;
+    const header = grid.createTHead().insertRow();
+    headers.forEach(text => {
+      const cell = node("th", text);
+      cell.scope = "col";
+      header.append(cell);
+    });
+    const body = grid.createTBody();
+    rows.forEach(row => {
+      const tr = body.insertRow();
+      row.forEach(text => { tr.insertCell().textContent = text; });
+    });
+    return grid;
+  }
+
+  function mapImage(src, label) {
+    const image = byId("map");
+    image.src = src;
+    image.alt = label + ". Top-down hide-and-ochre map.";
+    byId("map-link").href = src;
+    byId("map-caption").textContent = label;
+  }
+
+  function overview() {
+    mapImage(active.map, active.title + " overview");
+    byId("details-title").textContent = "Walk, sprint and deer from home";
+    const tableRows = active.pairs.filter(pair => pair.from === "Awakening Camp").map(pair => [
+      pair.to, formatMins(pair.primary.seconds.walk), formatMins(pair.primary.seconds.sprint),
+      formatMins(pair.primary.seconds.mount_deer)
+    ]);
+    const summary = node("p", active.regions.length + " regions · " + active.site_counts.landmarks
+      + " landmarks · " + active.shrine_count + " shrine candidates");
+    summary.className = "caption";
+    byId("details").replaceChildren(table(["Rival", "Walk", "Sprint", "Deer"], tableRows, "route-table"), summary);
+  }
+
+  function showRegion(region) {
+    mapImage(region.map, region.name);
+    byId("details-title").textContent = region.name;
+    const signature = node("p", region.signature);
+    const resource = node("p", "Signature resource · " + region.resource);
+    resource.className = "caption";
+    const list = node("ul");
+    region.landmarks.forEach(name => list.append(node("li", name)));
+    byId("details").replaceChildren(signature, resource, list);
+  }
+
+  function showPair(pair) {
+    const title = pair.from + " → " + pair.to;
+    mapImage(pair.map, title);
+    byId("details-title").textContent = title;
+    const tableRows = [["Length", formatMeters(pair.primary.length_m), formatMeters(pair.secondary.length_m)]];
+    [["Walk","walk"],["Sprint","sprint"],["Deer","mount_deer"],["Boar","mount_boar"],["Mammoth","mount_mammoth"]].forEach(([name, id]) => {
+      tableRows.push([name, formatMins(pair.primary.seconds[id]), formatMins(pair.secondary.seconds[id])]);
+    });
+    const via = (route, name) => {
+      const passage = route.passages.join(", ");
+      const intermediate = route.stops.slice(1, -1).join(", ");
+      const routeNote = [intermediate, passage].filter(Boolean).join(" · ");
+      const p = node("p", name + " · " + (routeNote || "Open route"));
+      p.className = "caption";
+      return p;
+    };
+    const detail = byId("details");
+    detail.replaceChildren(table(["", "Primary", "Fallback"], tableRows, "route-table"), via(pair.primary, "Primary"), via(pair.secondary, "Fallback"));
+    if (pair.target_min[1] > 0) {
+      const goal = node("p", "Primary walking target · " + pair.target_min.map(minutes => minutes.toFixed(1)).join("–") + " min");
+      goal.className = "caption";
+      detail.append(goal);
+    }
+  }
+
+  const choices = layouts.map(layout => {
+    const button = node("button");
+    button.type = "button";
+    button.className = "choice";
+    const picture = node("img");
+    picture.src = layout.map;
+    picture.alt = "";
+    const stack = node("span");
+    stack.append(node("strong", layout.title), node("small", layout.regions.length + " regions"));
+    button.append(picture, stack);
+    button.addEventListener("click", () => selectLayout(layout));
+    byId("alternatives").append(button);
+    return button;
+  });
+
+  function selectLayout(layout) {
+    active = layout;
+    choices.forEach((button, index) => button.setAttribute("aria-pressed", String(layouts[index] === active)));
+    byId("layout-title").textContent = active.title;
+    byId("layout-summary").textContent = active.summary;
+    byId("layout-resource").href = active.resource_file;
+    regions.replaceChildren(new Option("Whole map", ""), ...active.regions.map((region, i) => new Option(region.name, String(i))));
+    routes.replaceChildren(new Option("All routes", ""), ...active.pairs.map((pair, i) => new Option(pair.from + " → " + pair.to, String(i))));
+    notes.value = review.notes[active.id] || "";
+    preferred.setAttribute("aria-pressed", String(review.preferred === active.id));
+    status.textContent = "";
+    overview();
+  }
+
+  regions.addEventListener("change", () => {
+    routes.value = "";
+    if (regions.value === "") overview();
+    else showRegion(active.regions[Number(regions.value)]);
+  });
+  routes.addEventListener("change", () => {
+    regions.value = "";
+    if (routes.value === "") overview();
+    else showPair(active.pairs[Number(routes.value)]);
+  });
+  notes.addEventListener("input", () => {
+    review.notes[active.id] = notes.value;
+    writeReview();
+  });
+  preferred.addEventListener("click", () => {
+    review.preferred = review.preferred === active.id ? "" : active.id;
+    preferred.setAttribute("aria-pressed", String(review.preferred === active.id));
+    writeReview();
+  });
+  byId("copy").addEventListener("click", async () => {
+    const selection = layouts.find(layout => layout.id === review.preferred);
+    const comments = layouts.map(layout => {
+      const text = (review.notes[layout.id] || "").trim();
+      return text ? layout.title + ": " + text : "";
+    }).filter(Boolean);
+    const message = ["Christ Fallow — Gate G1 review", selection ? "Preferred layout: " + selection.title : "", ...comments].filter(Boolean).join("\n");
+    try {
+      await navigator.clipboard.writeText(message);
+      status.textContent = "Review copied.";
+    } catch {
+      const ref = URL.createObjectURL(new Blob([message], { type:"text/plain" }));
+      const link = node("a");
+      link.href = ref;
+      link.download = "christ-fallow-g1-review.txt";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(ref), 1000);
+      status.textContent = "Review downloaded.";
+    }
+  });
+  selectLayout(active);
+})();
+</script>
+</body>
+</html>

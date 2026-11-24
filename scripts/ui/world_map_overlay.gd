@@ -4,10 +4,9 @@ signal close_requested
 signal rally_requested(destination: Vector3)
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
+const Cartography = preload("res://scripts/ui/hide_map_renderer.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
-const TERRAIN := Color("293a30")
-const WATER := Color("527f84")
-const GRID := Color("33463b")
+const GRID := Color(0.36, 0.25, 0.15, 0.21)
 const SHROUDED_GRID := Color(0.49, 0.58, 0.51, 0.14)
 const MAX_ZOOM := 4.0
 const MAP_CONTROLS := "Drag with right mouse to pan   ·   Scroll to zoom   ·   Click to place a waypoint"
@@ -83,6 +82,7 @@ func _ready() -> void:
 	_surface = Control.new()
 	_surface.mouse_filter = MOUSE_FILTER_IGNORE
 	_surface.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_surface.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_map_area.add_child(_surface)
 	_surface.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_surface.draw.connect(_draw_map)
@@ -218,13 +218,14 @@ func _draw_map() -> void:
 	var half := geography.ground_size * 0.5
 	var top_left := world_to_map(Vector3(-half.x, 0.0, -half.y))
 	var bounds := Rect2(top_left, geography.ground_size * _pixels_per_meter())
-	_surface.draw_rect(bounds, TERRAIN)
+	Cartography.draw_ground(_surface, bounds)
 	if not exploration.enabled:
 		_draw_grid(bounds, half, GRID)
 		_surface.draw_rect(bounds, Look.EDGE, false, 1.0)
 	var river_start := world_to_map(geography.river_start())
 	var river_end := world_to_map(geography.river_end())
-	_surface.draw_line(river_start, river_end, WATER, maxf(5.0, geography.river_width * _pixels_per_meter()), true)
+	Cartography.draw_river(_surface, PackedVector2Array([river_start, river_end]),
+		maxf(5.0, geography.river_width * _pixels_per_meter()), 1.8)
 	if exploration.enabled:
 		_surface.draw_texture_rect(exploration.shroud_texture(), bounds, false, Look.MAP_SHROUD)
 		_draw_grid(bounds, half, SHROUDED_GRID)
