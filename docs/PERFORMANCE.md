@@ -555,6 +555,101 @@ On `spike/s4-combat`, run from the project root. Each run is a separate launch u
 
 Zone forms use `--zones=body|static|area|lazy`. The lineage scale check uses `--lineage=STALKER`.
 
+## O0 Spike S5 — wound visuals
+
+**Status: measured on 24 November 2026 for [overhaul O0 step 11](OVERHAUL_PLAN.md#o0--foundations-and-spikes).**
+
+**Decision:**
+
+- Draw wounds with a per-unit mask in the rig's rest-pose space.
+  - Each body mesh carries its rest-pose vertex position in `CUSTOM0`.
+  - Each unit's body materials carry eight wound slots.
+  - The wound shader extends `psx_unit_skinned.gdshader`.
+- Show the A8-M1 painted overlay cells as decals from those slots. Procedural shapes are the fallback until the atlas exists.
+- At 60 units the mask cost nothing measurable on the GPU, and a new wound costs about 10 µs of CPU.
+
+The spike code is on the local branch `spike/s5-wounds` at `17995e3` and is never merged. Its README has the reproduction steps.
+
+### What was built
+
+- **Why not a UV mask.** None of the 42 lineage bodies has a texture. Each part is unwrapped over the full 0–1 UV square, so a mask painted in UV space would repeat one wound on every overlapping part.
+- **Rest space.** The imported vertex positions are already in rest pose. `wound_mask.gd` copies them into `CUSTOM0`, once per source mesh, and shares the result between units. Every body surface then has one stable space for wounds: skin, hair, fur, hide and faction trim. It holds under animation and the non-uniform lineage scale.
+- **Placing a wound.** A contact point in world space goes back to rest space through the inverse of the hit bone's skinning transform. Each unit keeps the newest eight wounds in a ring.
+  - Each slot holds the rest-space centre, the type and severity, a direction, the surface normal and the time it was made.
+  - The slots are uniform arrays on the unit's existing per-unit body materials.
+- **Shader globals.** `gore_level` (Off, Reduced, Full), `reduced_motion` and `wound_time` are global shader uniforms.
+  - `wound_time` is a campaign clock, so bruises stop spreading and blood stops running while the game is paused.
+  - The game would declare these in `project.godot` under `[shader_globals]`. The bench adds them at start.
+- **Procedural shapes.**
+  - A bruise is a purple darkening that spreads over 2 s.
+  - A cut is a thin line along the swing, with blood running down over 1.5 s.
+  - A puncture is a dark hole with a red rim and a trickle that lengthens over 4 s.
+  - The rest position is snapped to a 16 mm grid, so edges stay blocky in the PSX style.
+- **Painted decals (A8-M1).** Each slot projects a 64 px cell of the wound overlay atlas onto the surface around its centre. The atlas has columns for bruise, cut and puncture, and rows for Off, Reduced and Full gore. The lower half of the cell, the blood run, is revealed over 3 s. The real atlas is not produced yet, so the bench paints a placeholder at start.
+- **Surfaces.** Material names select how a surface shows a wound:
+  - Skin bruises and bleeds.
+  - Fur hides most of a bruise and mats darker.
+  - Scale, tried on Fen-Tidal, dulls to grey and shows pale flesh in cuts.
+  - Hide, leather and trim tear and stain without bruising.
+  - Hair takes blood only. Bone and eyes show nothing.
+- **Gore and motion.** Off keeps bruises and shows cuts and holes as dark marks without red. Reduced shortens the blood. Reduced Motion shows every mark at full size at once.
+
+### Rendered results — 1600×900
+
+The setup matched S4:
+- **Host:** the AMD Radeon host, Forward+ on Vulkan 1.2.188, VSync off.
+- **Scene:** one shadowed sun.
+- **Units:** 60 rigs walking in place, cycling the seven lineages, four adult bodies and six kits.
+- **Timing:** each run measured 20 s after a 4 s warm-up.
+- **Views:** the wide view is the S4 battle camera. In the close view, the front ranks fill the screen.
+
+GPU time comes from the viewport's measured render time. Each case ran twice, and each cell shows both runs.
+
+| Case (60 units) | Wide: FPS / p95 ms | Wide: GPU mean / p95 ms | Close: FPS / p95 ms | Close: GPU mean / p95 ms |
+| --- | --- | --- | --- | --- |
+| Current shader and meshes | 81.9, 82.5 / 14.8, 17.4 | 6.78, 6.57 / 8.69, 8.08 | 74.0, 77.3 / 18.9, 18.6 | 7.56, 7.13 / 10.18, 8.81 |
+| Wound shader, no wounds | 89.6, 82.7 / 13.0, 17.3 | 6.56, 6.76 / 7.93, 8.20 | 71.5, 77.2 / 19.0, 18.3 | 8.07, 7.14 / 11.85, 8.78 |
+| Eight procedural wounds per unit | 85.0, 81.0 / 16.5, 17.3 | 7.03, 6.82 / 9.21, 8.33 | 74.9, 76.6 / 18.6, 18.5 | 7.40, 7.45 / 9.06, 8.99 |
+| Eight painted decals per unit | 96.9, 83.3 / 11.7, 17.0 | 6.43, 6.72 / 7.38, 8.25 | 87.4, 77.2 / 13.0, 18.4 | 7.01, 7.33 / 8.07, 8.94 |
+| Eight procedural wounds, plus 60 new wounds a second | 82.8 / 17.2 | 6.89 / 8.34 | — | — |
+
+- **No measurable cost.** GPU means stayed within run-to-run noise in both views. Averaged over both runs, no case differed from the current shader by more than about 0.25 ms.
+- **Frame rate followed the host.** Otherwise identical runs fell into one of two frame cadences, with a p95 near 12–13 ms or near 17–19 ms. That spread is larger than any shader difference, so GPU time is the measure to use.
+- **Unchanged resources.** Draw calls did not change. Video memory rose by at most 0.5 MB.
+
+### CPU and load costs
+
+- **Adding a wound.** The rest-space transform plus three uniform-array updates on the unit's eight body materials took 8–11 µs on average, 30–43 µs at p95 and 190 µs at worst. At 60 new wounds a second the mean was 30 µs (p95 51 µs), about 2 ms of CPU per second of battle.
+- **Placement accuracy.** The bench placed wounds at real posed vertices, using full weighted skinning. Mapping back through the hit bone alone landed 1–2 mm from the vertex's rest position on average, 6–12 mm at p95 and at most 33 mm, where a vertex is shared by two bones. That is within the 16 mm grid for nearly every hit.
+- **Mesh rebuild.** Copying rest positions for all 28 adult bodies took 460–870 ms in rendered runs and 71–77 ms headless, so the GPU upload is most of the cost.
+  - That is 17–31 ms per body. A unit pays it once, the first time its body variant loads.
+  - O5 should do this at import or behind a loading screen, not during play.
+
+### Findings for O5
+
+- **No swelling in geometry.** Pushing vertices out along the normal tore the flat-shaded rigs open at every hard edge. Bruises swell in colour only, unless the bodies gain a smoothed normal.
+- **Worn gear hides wounds.** Kit meshes such as chestwear, baskets and bone guards don't carry the mask, so a wound under them stays hidden.
+  - [Skinned armour](OVERHAUL_PLAN.md#o0-step-5--gameplay-review-of-the-draft-asset-contracts) (row 5) shares the body's rest pose, so it can take the same `CUSTOM0` copy and show hits on the armour itself.
+  - Rigid kit pieces would need their rest position computed through their mount bone.
+- **Readability by zoom.** At the S4 battle camera a wound covers a few pixels, so marks read at close zoom and in first person only. At the tactical zoom, the C19 popups and wound icons must carry the information.
+- **Wildlife is not on the skinned PSX shader yet.** The ten wildlife GLBs keep their imported materials. C15 cuts and bruises on fur, scale and hide need wildlife moved onto the wound shader, or a variant of it, with the same `CUSTOM0` copy.
+- **Saves.** Rest-space centres don't depend on pose, so a saved wound (C11) can store its centre, type, severity and age directly. The body variant already follows from the unit's ID. Eight visible slots is a display limit, not a cap on tracked wounds.
+- **Not covered.** The bench ran without the PSX post-process, terrain, HUD and the campaign. The real wound overlay atlas has not been drawn.
+
+### Commands
+
+On `spike/s5-wounds`, run from the project root. Each run is a separate launch under a timeout, with an isolated `APPDATA`. Rendered runs add `--rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900`.
+
+```powershell
+& $godot --path $project -s res://spikes/s5_wounds/wound_bench.gd -- --view=wide --mode=base --measure=20 --out=$scratch/s5out/wide_base.json
+& $godot --path $project -s res://spikes/s5_wounds/wound_bench.gd -- --view=wide --mode=mask --wounds=8 --measure=20 --out=$scratch/s5out/wide_w8.json
+& $godot --path $project -s res://spikes/s5_wounds/wound_bench.gd -- --view=close --mode=mask --wounds=8 --painted=1 --measure=20 --out=$scratch/s5out/close_paint.json
+& $godot --path $project -s res://spikes/s5_wounds/wound_bench.gd -- --view=wide --mode=mask --wounds=8 --hits=60 --measure=20 --out=$scratch/s5out/wide_hits60.json
+& $godot --path $project -s res://spikes/s5_wounds/wound_bench.gd -- --view=showcase --lineage=CRAG_BORN --focus=KNIFE_RAIDER --wounds=6 --gore=2 --warm=1 --measure=7 --shot=$scratch/s5out/show.png --shot-at=7
+```
+
+`--wounds=0` measures the wound shader with no wounds. `--gore=0|1|2`, `--reduced-motion=1` and `--lineage=FEN_TIDAL` give the visual checks.
+
 ## Phase 10B starting control
 
 On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188 and AMD Radeon Graphics driver `30.0.13016.3`. All three launches used `--resolution 1280x720 --fixed-fps 60 --quit-after 1100` and fresh temporary campaign data. They exited `0` with their pass markers and zero errors or warnings.

@@ -159,7 +159,23 @@ The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Co
    - **Reversal condition.** Switch to Jolt if corpses must collide with each other, or once the engine version has Jolt built in. A switch also needs the binary policy from step 6.
    - The spike code stays on the local branch `spike/s4-combat`.
    - [Results and commands](PERFORMANCE.md#o0-spike-s4--combat-physics)
-11. **Spike S5 — wound visuals.** Measure a per-unit damage mask on the [skinned PSX shader](../scripts/shaders/psx_unit_skinned.gdshader) for bruises, cuts, and punctures (C3, C4) at 60 units.
+11. **Spike S5 — wound visuals — done 24 November 2026.** Measure a per-unit damage mask on the [skinned PSX shader](../scripts/shaders/psx_unit_skinned.gdshader) for bruises, cuts, and punctures (C3, C4) at 60 units.
+   - **Decision: place wounds in the rig's rest-pose space.**
+     - Each body mesh carries its rest-pose vertex positions in `CUSTOM0`, built once per body.
+     - Each unit's body materials hold the newest eight wounds as uniform arrays.
+     - Global shader uniforms carry the gore level, Reduced Motion, and a campaign clock that stops while the game is paused.
+     - The A8-M1 painted overlay cells are drawn as decals from those slots.
+   - **Why not a UV mask.** The bodies have no textures, and every part is unwrapped over the full UV square, so a UV mask would repeat each wound across the body.
+   - **Cost.** The test used 60 rigs at 1600×900 on the AMD host. GPU time with eight procedural wounds or eight painted decals per unit stayed within run-to-run noise of the current shader in both the battle and close views. A new wound costs about 10 µs of CPU.
+   - **Load cost.** Building the rest-position copy takes 17–31 ms per body. O5 builds it at import or during loading.
+   - **What O5 must handle:**
+     - Swelling stays in colour, because displacing the flat-shaded rigs tears them at hard edges.
+     - Gear hides wounds underneath it. Skinned armour (contract row 5) can carry the same mask.
+     - At the battle camera a wound is a few pixels, so popups and wound icons (C19) carry the tactical read.
+     - Wildlife needs moving onto the skinned PSX shader before C15 can show wounds on fur, scale and hide.
+   - The wound overlay atlas is still to be drawn. The spike used a placeholder.
+   - The spike code stays on the local branch `spike/s5-wounds`.
+   - [Results and commands](PERFORMANCE.md#o0-spike-s5--wound-visuals)
 
 **Exit.** Each spike report in [PERFORMANCE.md](PERFORMANCE.md) records the command, host, numbers, and the chosen approach. The legacy baseline, time harness, asset contracts, and binary policy are committed. Amend this plan where a spike changes scope, and have the owner confirm the technology choices.
 
