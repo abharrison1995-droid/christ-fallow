@@ -312,3 +312,7 @@ python tools/assets/blockouts/build_blockout_galleries.py --site <scratch folder
 - **A7 per-cue gain (O5–O10).** Short transients can't reach their loudness target under the −1 dBFS ceiling. `SoundManager` could apply a per-cue gain from a table instead of relying on file loudness.
 - **A4 radar frames (O6).** At 16 px the framed stamps lose detail. The radar may need unframed stamps or frames alone.
 
+### Asset contracts draft
+
+**Status: drafted on 24 November 2026 at the owner's request, not yet confirmed.** Phase O0 step 5 asks for the overhaul asset contracts. The draft is in the pipeline guide under [Overhaul asset contracts (draft)](README.md#overhaul-asset-contracts-draft). It separates live rules, owner decisions and the asset agent's proposals. It lists what the owner and the gameplay agent need to confirm before final exports start.
+

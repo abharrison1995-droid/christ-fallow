@@ -55,6 +55,139 @@ The GLB uses 17 named bones, connected low-poly limbs, vertex weights, and UVs. 
 
 Use `-RequireGameplayRig` before publishing an updated character. The stricter check requires the full clip set, active bone tracks, UVs, and faction trim.
 
+## Overhaul asset contracts (draft)
+
+**Status: draft by the asset agent, 24 November 2026. Not yet confirmed.** Phase O0 step 5 of the [overhaul plan](../../docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes) asks for these contracts. They take effect when the owner and the gameplay agent confirm them. Until then, no final overhaul exports are made. Each rule is marked by where it comes from:
+
+- **Live** rules are already read by game code or checked by a verifier. They don't change.
+- **Decided** rules follow from an owner decision in [CURRENT_FEATURES.md](../../docs/CURRENT_FEATURES.md#overhaul-discovery) or an approved gallery.
+- **Proposed** rules are the asset agent's suggestion. Game code would have to read them, so the gameplay agent confirms or renames them.
+
+The budgets come from the published GLBs in `assets/models/` and the approved blockouts, measured on 24 November 2026. The S1 terrain and S4 combat physics spikes may tighten them.
+
+### Units, axes and scale
+
+- **Live.** 1 Blender unit is 1 m. Blender's +Z up exports as Godot's +Y up. A building's front faces Godot local +Z, so it matches the placement preview.
+- **Live.** Adult characters share one 17-bone rest skeleton (`TribesmanArmature`). The hips sit at 0.97 m and the top of the `Head` bone at 1.80 m. Lineage bodies differ in mesh, never in rest skeleton.
+- **Decided.** The Outpost footprint radius is 3.2 m. The Sleeping Hut grows to 1.35 × its current size, which gives a footprint radius of about 3.2 m. Changing a footprint changes collision and navigation, so the gameplay agent applies it with the O9 building contract.
+- **Decided.** Every building keeps one silhouette and footprint across lineage dressing and regional materials (decision P24).
+
+### Triangle budgets
+
+Counts are for the whole GLB unless the row says otherwise. Godot generates distance LODs on import. Hand-made LODs are only added if the S1 spike shows they are needed.
+
+| Asset | Budget | Measured today |
+| --- | --- | --- |
+| Lineage body | ≤ 2,200 | 986–2,002 |
+| Armour, one material and tier, all four zones | ≤ 1,800 | Blockout 468–1,556 |
+| Hand-held weapon or offhand | ≤ 250 | 32–188 |
+| Stuck projectile | ≤ 40 each | — |
+| Regular wildlife | ≤ 1,600 | 824–1,546 |
+| Apex creature | ≤ 3,000 | Sandjaw 1,876, Embercrest 2,156 |
+| Building, intact stage alone | ≤ 1,600 | Outpost blockout 1,446 |
+| Building, all four stages together | ≤ 4,500 | 432–4,288 |
+| Dressing kit, added to one stage | ≤ 400 | — |
+| Flora or rock kit piece | ≤ 250 | Blockout 16–188 |
+| Minor landmark, shrine or ritual site | ≤ 3,000 | Environment props 212–2,056 |
+| Regional signature landmark | ≤ 6,000 | — |
+
+### Textures and 2D art
+
+- **Live.** Published GLBs embed no textures. Surfaces use flat material colours, and the game adds the gritty PSX texture and shader at runtime. Overhaul GLBs keep this rule.
+- **Decided.** The map's bark-cloth ground ships as a seamless 512 px tile and a 256 px copy.
+- **Proposed.** 2D atlases are transparent sRGB PNGs, without premultiplied alpha, imported with nearest filtering. Each cell has a 1 px clear border, so a cell is its size plus 2 px. Every atlas has an index JSON that maps each key to its cell.
+- **Decided.** The game uses these sizes:
+
+| Art | Sizes |
+| --- | --- |
+| Map pictograms | 32 px at Valley zoom, 24 px at District zoom, 16 px on the radar |
+| Combat icons | 64, 32 and 20 px |
+| Wound overlays | One 64 × 64 cell for each wound and gore level, with colour and alpha |
+| Effect sprite sheets | Frames of at most 128 px, plus a `<name>_reduced_motion.png` still |
+
+- **Proposed.** Pictogram and icon keys match the keys in `tools/assets/concepts/glyphs.py`.
+
+### Buildings
+
+- **Live.** The [building contract](#building-contract) above still applies: the four `Stage_*` nodes, `FactionTrim`, `Collider-convcolonly` and the special light and flame names.
+- **Decided, names proposed.** The Outpost adds `Stock_Empty`, `Stock_Half` and `Stock_Full` directly under the root, beside the stages. The game shows the node that matches the stored resources and hides all three in rubble.
+- **Proposed.** Damaged and critical stages may hold empty `FX_Smoke` and `FX_Ember` nodes. These place the runtime smoke and ember effects, as the Arena's brazier mounts do now.
+- **Proposed, for O9 dressing.** Inside each `Stage_*`, shared geometry is named `Base_<Part>`. Lineage dressing is named `Dress_<Lineage>_<Part>`, for example `Dress_CragBorn_Roof`. `<Lineage>` is one of `Goliath`, `SwiftKin`, `Stalker`, `CragBorn`, `AshWalker` or `FenTidal`, the six playable lineages. The game shows the owning faction's set and hides the rest.
+- **Proposed, for O9 materials.** Regional surfaces use role slots: `Mat_Frame`, `Mat_Cover` and `Mat_Stone`. The game maps each role to the region's set of timber, stone, hide, reed or volcanic rock. `FactionTrim` stays separate.
+
+### Characters, hit zones and armour
+
+- **Live.** The [character contract](#character-contract) above still applies: 17 bones, the clip names, UVs and `FactionTrim`. Weapons mount on `Hand.R` and offhands on `Hand.L`.
+- **Decided, mapping proposed.** Human hit zones are head, torso, arms and legs (decision C3). They map to bones, so bodies need no extra markers:
+
+| Zone | Bones |
+| --- | --- |
+| Head | `Head`, `Neck` |
+| Torso | `Hips`, `Spine`, `Chest` |
+| Arms | `UpperArm`, `LowerArm` and `Hand`, left and right |
+| Legs | `UpperLeg`, `LowerLeg` and `Foot`, left and right |
+
+- **Decided.** Final armour is skinned to the shared 17-bone rig, so it bends with the body. The owner picked this over rigid pieces on 24 November 2026. Higher tiers add coverage, and silhouettes are bold.
+- **Proposed.**
+  - One GLB per material, tier and zone, named `armour_<material>_t<tier>_<zone>.glb`. For example, `armour_plate_t3_torso.glb`.
+  - Materials are `padded`, `layered` and `plate`, tiers run from 1 to 3, and zones are `head`, `torso`, `arms` and `legs`.
+  - Each GLB holds one mesh, `Armour_<Zone>`, skinned to the shared rest skeleton.
+  - It is weighted only to its zone's bones, plus the next bone across a joint where a seam needs smoothing.
+  - Tier 3 carries a `FactionTrim` slot.
+  - The game binds each piece to the body's `Skeleton3D`, and shows or hides each zone separately.
+- **Decided, origin and axis proposed.** Stuck projectiles use the snapped style (A6-P3). They stay until the target dies or is healed (decision C14).
+  - Files are `stuck_arrow_snapped.glb` and `stuck_javelin_snapped.glb`.
+  - The origin sits at the entry point, and the shaft points out of the body along local +Z.
+  - The game parents each one to the bone that was hit, at the contact point.
+
+### Creatures
+
+- **Live.** Wildlife GLBs are skinned and use `Idle-loop` and `Walk-loop`, plus `Run-loop` and one-shot attack clips where the species needs them, as in `deer.glb` and `tyrannosaurus_sandjaw.glb`.
+- **Decided, markers proposed.** Wildlife uses three zones: head, body and legs (decision C15).
+  - Each zone is a hidden convex mesh named `HitZone_Head`, `HitZone_Body` or `HitZone_Legs`, parented to a bone.
+  - A zone that needs several shapes adds a suffix, such as `HitZone_Legs_FL`.
+  - The game turns each marker into a bone-attached shape. That replaces the hand-tuned `projectile_head_offset` and `projectile_hit_radius` values in `GameData`.
+- **Proposed.** Apex creatures also export one-shot `Hit` and `Death` clips. Ragdoll physical bones are generated in Godot from the skeleton after the S4 spike, so they are not part of the GLB.
+
+### Shrines, ritual sites and landmarks
+
+- **Decided, names proposed.** A shrine is armed, dormant or spent, and re-arms up to three times at a higher tier (decision W38).
+  - Each shrine GLB has `State_Armed`, `State_Dormant` and `State_Spent` under the root, and the game shows one of them.
+  - Inside `State_Armed`, the nodes `TierMark_1` to `TierMark_3` show the current tier, added one by one.
+  - An empty `Interact` node places the `[E]` prompt. An empty `FX_Activate` node places the activation effect.
+  - The root also has `Collider-convcolonly`.
+  - Files are named `bone_shrine_<variant>.glb` and `ritual_site_<variant>.glb`.
+- **Proposed.** Landmarks are named `landmark_<key>.glb`, where `<key>` matches its map pictogram. They have `Collider-convcolonly` where they block movement, plus optional `Interact` and `FX_<Name>` nodes for landmark effects.
+
+### Audio
+
+- **Live.** Mono, 16-bit, 44,100 Hz WAV, as in `tools/audio/generate_stone_age_audio.py`.
+- **Decided.** Every A7 cue ships as two variants, `<cue>_a.wav` and `<cue>_b.wav`, and the game picks one at random each time the cue plays. Loops must wrap seamlessly.
+- **Proposed.**
+  - Peaks stay at or below −1 dBFS.
+  - Loudness targets per family: ambience and exhaustion breathing −24 dBFS RMS, lava and waterfalls −22, swings and stingers −18, impacts, guards and parries −16.
+  - Short transients that reach the peak ceiling first stay quieter, and `SoundManager` makes up the difference with a per-cue gain.
+  - A `variant_groups.json` next to the files lists each cue's variants.
+
+### Delivery and verification
+
+- **Live.** Generators stay in `tools/assets/` and `tools/audio/`. Each batch is recorded with its commands, verifier results, gallery links and the owner's verdict in [CATALOG.md](CATALOG.md) and [OVERHAUL.md](OVERHAUL.md).
+- **Decided.** Large exports stay out of commits until the owner confirms the binary policy (Git LFS or a size budget, O0 step 6). Every batch records its file sizes.
+- **Proposed.** Before a batch merges, it passes the existing verifiers for its type in Forward+: `verify_glb_assets.gd`, `verify_crag_born.gd`, `verify_skinned_lineages.gd` or `verify_valley_assets.gd`. It also passes a new check of the node names and budgets above. The gameplay agent extends those verifiers wherever they need to read new nodes.
+
+### To confirm
+
+1. **Owner.** The triangle budgets, and the 6,000-triangle ceiling for signature landmarks.
+2. **Gameplay agent.** Each of these proposed names, or a rename:
+   - `Stock_*` and `FX_*`
+   - `Base_*`, `Dress_*` and `Mat_*`
+   - `HitZone_*`
+   - `State_*` and `TierMark_*`
+   - `Interact`
+   - The stuck-projectile origin and axis
+3. **Gameplay agent.** Splitting armour into one skinned GLB per zone, and binding it to the body's skeleton at runtime.
+4. **Gameplay agent.** Whether ragdoll bones stay generated in Godot, as proposed, after the S4 spike.
+
 ## Play the leader trial
 
 After importing the source project, launch from PowerShell in the project root:
