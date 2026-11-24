@@ -402,4 +402,5 @@ def main():
         lineup("forest")
 
 
-main()
+if __name__ == "__main__":
+    main()

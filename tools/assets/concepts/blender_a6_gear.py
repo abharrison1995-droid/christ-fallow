@@ -339,4 +339,5 @@ def main():
         cs.render(OUT / f"stuck_{variant}_shield.png", 300, 300)
 
 
-main()
+if __name__ == "__main__":
+    main()

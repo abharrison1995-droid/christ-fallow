@@ -196,7 +196,9 @@ class Page:
                 + (f'<div class="d">{desc}</div>' if desc else "") + "</div></div>")
 
     def write(self, title: str, eyebrow: str, h1: str, lead: str, questions: list[tuple[str, str]],
-              body: str, notes: list[str]) -> None:
+              body: str, notes: list[str], chip: str = "Concept · awaiting your verdict",
+              branch: str = "overhaul-assets", exports: str = "No final exports",
+              reply: str = "Options you don't pick are dropped before blockouts.") -> None:
         q = "".join(f"<li>{text} <span class=\"ids\">{esc(ids)}</span></li>" for text, ids in questions)
         tb = ""
         if self.psx_mode:
@@ -218,8 +220,8 @@ class Page:
   <div class="eyebrow">{esc(eyebrow)}</div>
   <h1>{esc(h1)}</h1>
   <p class="lead">{lead}</p>
-  <div class="meta"><span class="chip pending">Concept · awaiting your verdict</span><span>{DATE}</span><span>Branch overhaul-assets</span><span>No final exports</span></div>
-  <div class="reply"><strong>How to reply</strong><p>Comment on this page with the option IDs you want, such as <code>{esc(questions[0][1].split(',')[0].strip())}</code>, and anything to change. Options you don't pick are dropped before blockouts.</p></div>
+  <div class="meta"><span class="chip pending">{esc(chip)}</span><span>{DATE}</span><span>Branch {esc(branch)}</span><span>{esc(exports)}</span></div>
+  <div class="reply"><strong>How to reply</strong><p>Comment on this page with the option IDs you want, such as <code>{esc(questions[0][1].split(',')[0].strip())}</code>, and anything to change. {reply}</p></div>
 </header>
 <section class="questions"><h2>Choices for you</h2><ol>{q}</ol></section>
 {tb}

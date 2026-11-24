@@ -155,7 +155,7 @@ These assets are live in campaigns and retain their reviewed behavior.
 
 ## Overhaul concept round 1
 
-**Status: concepts approved by the owner on 24 November 2026. Blockouts are next.** This round covers the layout-independent batches A4, A5, A6, A7 and A8, plus A1 style tests for the two vertical-slice regions. It follows the [asset brief](OVERHAUL_ASSET_BRIEF.md). No blockouts or final exports have been made. Blockouts start only after the owner approves these concepts. The work runs in the `christ-fallow-assets` worktree on local branch `overhaul-assets-concepts`, made from `d30743d`. The owner chose this branch because another session holds `overhaul-assets` in the main folder.
+**Status: concepts approved by the owner on 24 November 2026. Blockouts are in review; see [blockout round 1](#overhaul-blockout-round-1).** This round covers the layout-independent batches A4, A5, A6, A7 and A8, plus A1 style tests for the two vertical-slice regions. It follows the [asset brief](OVERHAUL_ASSET_BRIEF.md). No blockouts or final exports have been made. Blockouts start only after the owner approves these concepts. The work runs in the `christ-fallow-assets` worktree on local branch `overhaul-assets-concepts`, made from `d30743d`. The owner chose this branch because another session holds `overhaul-assets` in the main folder.
 
 ### Galleries
 
@@ -243,3 +243,65 @@ These requests follow from the owner's picks. They need code outside the asset f
 - **A5 stock display (O4b), approved by the owner.** `BuildingEntity` needs to show the `Stock_Empty`, `Stock_Half` and `Stock_Full` child nodes according to stored resources. These node names are proposed and not yet in a contract.
 - **A6 per-zone armour (O5).** Tiers grow coverage, as the owner approved. The mixed sets assume armour is equipped per zone: head, torso, arms and legs. The current `ARMOR_DEFS` treat armour as one item. Stuck projectiles need a socket convention and a lifetime rule.
 - **A4 zoom detail (O6).** The map concepts show more pictograms at closer zoom, in three levels. The World Map overlay would need per-category zoom thresholds.
+
+## Overhaul blockout round 1
+
+**Status: blockouts published on 24 November 2026, awaiting the owner's verdict.** These blockouts follow the owner's concept picks in [round 1](#owner-verdicts-24-november-2026). Phase O0 has not published the final contracts yet, so nothing has been exported to `assets/`. The blockout GLBs, sheets and WAVs stay under `captures/galleries/`, which Git ignores. Their sizes are recorded below because the binary storage policy is still open. The work is on local branch `overhaul-assets-concepts` in the `christ-fallow-assets` worktree.
+
+### Galleries
+
+| Batch | Gallery (private) | What it shows | Verdict |
+| --- | --- | --- | --- |
+| A5 Outpost | [Outpost Blockout](https://claude.ai/artifact/XwAdKwEdBA8EwUmDbL7CLy) | The stake ring and hide-tent post combined, collider, 4 damage stages, 3 stock levels, Sleeping Hut at 1.00, 1.20 and 1.35 scale, concept-to-blockout revision | Pending |
+| A6 Combat gear | [Combat Gear Blockout](https://claude.ai/artifact/D7tNngRvsxw3QDnvVATENq) | Bold tier-3 sets on all 7 lineages in Attack and Walk, tier steps per material, snapped projectiles in Hit, Walk and Attack, rest-pose-to-rig revision | Pending |
+| A1 Regional sets | [Region Kit Blockout](https://claude.ai/artifact/9UiMvpGupTgET9VsXwTnfT) | Valley kit (VB) and forest kit (FB), 3 variants per piece, both palettes in place, canopy cut-away before and after | Pending |
+| A4 Map art | [Map Art Blockout](https://claude.ai/artifact/8edQXS8JdeVfghP5R1N2n1) | 1600 × 900 map, framed ochre stamps at 32, 24 and 16 px, seamless bark-cloth tile before and after, puff waypoint sprite sheet | Pending |
+| A8 Interface and effects | [Interface Blockout](https://claude.ai/artifact/8AcU9Lf6FtQ1hZ9cX9g6LR) | Twin-bar readout in a 1600 × 900 HUD, stamp icon atlases at 64, 32 and 20 px, painted wound overlay atlas, puff smoke, R3 shrine and sparse lava sprite sheets | Pending |
+| A7 Audio | [Audio Blockout](https://claude.ai/artifact/YBJX1258HRgF6aP69YQoJV) | 21 cues × variants A and B at 44.1 kHz, a random-variant player per cue, loudness table | Pending |
+
+### Assumptions to confirm
+
+- **A4 styles.** The owner picked both S1 and S2. The blockout uses charcoal (S1) for terrain linework and ochre stamps (S2) for pictograms. The frame shape stands for the place type.
+- **A8 lava embers.** No density was picked. The blockout uses the sparse option (A8-L1).
+- **A5 Sleeping Hut size.** The owner asked for "a bit bigger". The gallery offers 1.20 and 1.35 scale beside the current hut.
+
+### Commands
+
+Run from the worktree root. Blender is the portable 4.5.16 build.
+
+```powershell
+$blender = Join-Path $env:LOCALAPPDATA 'Blender\blender-4.5.16-windows-x64\blender.exe'
+& $blender -b --factory-startup --python tools/assets/blockouts/blender_a5_outpost_blockout.py
+& $blender -b --factory-startup --python tools/assets/blockouts/blender_a6_gear_blockout.py
+& $blender -b --factory-startup --python tools/assets/blockouts/blender_a1_kits_blockout.py
+python tools/assets/blockouts/game_size_sheets.py
+python tools/audio/concepts/generate_a7_blockout.py
+python tools/assets/blockouts/build_blockout_galleries.py --site <scratch folder>
+```
+
+### Verified results (24 November 2026)
+
+- **A5.** The script printed `A5 BLOCKOUT OK` after about 23 s. `outpost_blockout.glb` is 434,688 bytes. Its nodes are `Stage_Intact` (1,446 triangles), `Stage_Damaged` (1,270), `Stage_Critical` (870), `Stage_Rubble` (758), `Stock_Empty` (0), `Stock_Half` (84), `Stock_Full` (176) and `Collider-convcolonly` (44), with a `FactionTrim` material. The GLB has not been loaded in Godot.
+- **A6.** The script printed `A6 BLOCKOUT OK` and wrote 16 renders. Every piece is joined per bone and parented to the shared 17-bone rig, and each lineage plays its own imported clip. Per-zone triangle counts are in `a6_gear_blockout_stats.json`; for example, plate tier 3 has 76 head, 376 torso, 336 arm and 296 leg triangles on the Crag-Born broad body. **Found:** in the Hit clip, the rigid torso pieces separate where the spine bends. Skinned finals would remove the gap.
+- **A1.** The script printed `A1 BLOCKOUT OK`. The valley kit has 21 pieces and 1,728 triangles in a 149,752-byte GLB. The forest kit has 21 pieces and 1,878 triangles in a 146,352-byte GLB. Variants of one piece share its topology.
+- **A4 and A8.** `game_size_sheets.py` printed `GAME SIZE SHEETS OK pictograms=57 icons=15 files=15`. File sizes and pixel sizes are in each folder's `sheet_stats.json`.
+- **A7.** An OpenCode worker wrote `generate_a7_blockout.py`, which printed `A7 BLOCKOUT OK 42`. An independent check confirmed 42 mono, 16-bit, 44,100 Hz WAVs (14.0 MB) and 21 two-file cue groups. Every peak is at or below −1 dBFS, and the loops wrap seamlessly. 28 files meet their family loudness target within 0.6 dB. **Found:** 14 short transients (every slash and stab impact, `parry_a` and `stinger_bone_shrine_a`) reach the peak ceiling first. They sit 0.7–11.8 dB below the target and are scaled, not clipped. The manifest records their true levels. Nobody has listened to every file yet.
+- **Galleries.** `build_blockout_galleries.py` printed `BLOCKOUT GALLERIES OK`. A local server check found no missing images on the A5 page, and the A7 random button played one variant. The published pages have not been checked in a signed-in browser.
+
+### Capture sizes
+
+| Folder | Size | Files |
+| --- | --- | --- |
+| `a5_outpost_blockout` | 2.2 MB | 1 GLB, 13 PNG, 1 JSON |
+| `a6_gear_blockout` | 3.1 MB | 16 PNG, 1 JSON |
+| `a1_region_blockout` | 1.9 MB | 2 GLB, 9 PNG, 1 JSON |
+| `a4_map_blockout` | 2.7 MB | 12 PNG, 1 GIF, 2 JSON |
+| `a8_ui_blockout` | 1.0 MB | 14 PNG, 3 GIF, 1 JSON |
+| `a7_audio_blockout` | 14.0 MB | 42 WAV, 2 JSON |
+
+### Proposed gameplay requests (new this round)
+
+- **A6 skinned armour (O5).** Rigid bone-attached pieces open gaps on deep bends. Final armour should be skinned to the 17-bone rig. That keeps the current character contract, but `CragBornTrial` would need to show or hide whole armour meshes per zone.
+- **A7 per-cue gain (O5–O10).** Short transients can't reach their loudness target under the −1 dBFS ceiling. `SoundManager` could apply a per-cue gain from a table instead of relying on file loudness.
+- **A4 radar frames (O6).** At 16 px the framed stamps lose detail. The radar may need unframed stamps or frames alone.
+
