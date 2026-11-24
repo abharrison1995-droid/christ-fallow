@@ -90,6 +90,96 @@ The runs used the [verification launcher](ROADMAP.md#verification-gate-commands-
 
 **Not run.** `verify_dinosaur_lineup.gd` and `verify_wildcard_models.gd` check generator output in a staged copy. That output, `assets/models/dinosaurs/` and `assets/models/wildcard/`, is not checked in.
 
+## O0 Spike S1 — terrain
+
+**Status: measured on 24 November 2026 for [overhaul O0 step 7](OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build the custom chunked terrain in O2.** The spike code is on the local branch `spike/s1-terrain` at `d2eafe6` and is never merged. Its README has the reproduction steps.
+
+### What was compared
+
+Both candidates rendered the same generated 6 × 6 km heightmap. It has 3,073² samples at 2 m spacing, with heights from 0 to 488 m. The map has seven regions: a central mountain mass with two passes, northern highlands, a volcano with a crater, a lake below the 30 m water line, a canyon plateau with near-vertical terraces, western forest hills, and a southern river valley. These are placeholder shapes, not the O1 layout.
+
+- **Custom.** A quadtree of 32 × 32-quad chunks: 64 m chunks at 2 m spacing up to 1,024 m roots at 32 m spacing. A chunk splits when the camera is closer than 2 × its size. That gives 2 m detail to about 128 m and 32 m spacing beyond 2 km.
+  - GDScript builds the vertex arrays on `WorkerThreadPool`. The main thread commits them to the `RenderingServer` under a 2 ms per-frame budget. Edge skirts hide the seams between LOD levels.
+  - Physics uses 64 m `HeightMapShape3D` chunks within 128 m of the focus, at most two new chunks per frame.
+  - The material has PSX screen-space vertex snapping like [the unit shader](../scripts/shaders/psx_unit_skinned.gdshader), nearest-filtered grit, and height and slope colouring.
+- **Terrain3D v1.0.0** for Godot 4.3 (MIT). This is the current release built for 4.3. It uses a GPU geometry clipmap with seven LODs and 48-vertex rings, 512-pixel regions at 2 m spacing (36 regions), and dynamic game collision within 128 m. The material is its auto-shader with one nearest-filtered texture.
+- **Shared scene.** Sun with shadows to 150 m, the [PSX post-process](../scripts/shaders/psx_diablo_post.gdshader) at brightness 1.0, a water plane, and Environment depth fog. The fog lerps to the haze colour, start and end of the region under the camera.
+- **Flight.** A 7,025 m route from the river valley through a mountain pass, past the volcano, to the lakeshore. The camera flew 20 m above the ground at 60 m/s, about six times a deer mount, for 117 s with VSync off.
+- **Vantages.** Five points 1.3–1.7 km from mountains, the volcano, canyon walls and the lakeshore, viewed 12 m above the ground. Each was captured once streaming had settled.
+- **Collision.** At the start and at each vantage, 64 downward rays within 100 m were compared with the heightmap.
+
+Host and engine as in the [O0 legacy baseline](#o0-legacy-baseline). Each case was a separate launch with a fresh `APPDATA`. All eight launches exited 0 with the result line.
+
+- **Shader cache.** Every launch logged 43 shader-cache initialization errors (`shader_rd.cpp`, `_initialize_cache`). This is the same renderer diagnostic as the Expanded Valley run in step 3. Rendering was unaffected, but shaders compiled without a cache, so both load times include shader compilation.
+- **Exit.** Terrain3D runs reported renderer RIDs leaked at exit, because the bench quits without freeing its scene.
+- **Vulkan.** No other engine errors were logged. The 1600×900 runs did not show the host's known Vulkan buffer diagnostics.
+
+### Results
+
+| Case | Frame median / p95 / p99 / max ms | Frames over 16.7 ms | Hitches over 50 ms | Draw calls avg | Triangles avg |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Custom, 1600×900 | 9.40 / 12.04 / 13.10 / 38.17 | 6 of 12,214 | 0 | 157 | 350k |
+| Terrain3D, 1600×900 | 13.04 / 16.14 / 17.25 / 21.40 | 228 of 9,078 | 0 | 84 | 461k |
+| Custom, 1280×720 | 6.98 / 9.26 / 10.01 / 14.96 | 0 of 16,344 | 0 | 157 | 349k |
+| Terrain3D, 1280×720 | 9.35 / 12.31 / 13.20 / 17.53 | 3 of 12,504 | 0 | 83 | 461k |
+| Custom, 1600×900, no shadows | 7.90 / 10.32 / 10.99 / 15.75 | 0 | 0 | 101 | 230k |
+| Terrain3D, 1600×900, terrain casts no shadow | 11.71 / 14.78 / 15.66 / 25.48 | 14 | 0 | 36 | 186k |
+| Terrain3D, 1600×900, no shadows | 11.03 / 14.07 / 14.93 / 18.88 | 12 | 0 | 32 | 185k |
+| Custom, 1600×900, split at 3 × size | 9.74 / 12.13 / 12.91 / 17.31 | 3 | 0 | 222 | 498k |
+
+| Measure at 1600×900 | Custom | Terrain3D |
+| --- | --- | --- |
+| Load to first settled frame | 0.81–0.86 s, with 21–23 ms to read the 37.8 MB float heights | 1.56–2.90 s, with 0.73–0.75 s to load 31.2 MB of saved regions. The 2.90 s was the first Terrain3D launch of the matrix |
+| One-off import | None. Heights are read raw | 0.59 s with `import_images`, then save the regions |
+| Peak working set | 492 MB | 983 MB |
+| Static memory after the run | 120 MB | 202 MB |
+| Video memory | 143 MB | 384 MB |
+| Vantage frame median | 8.3–9.3 ms | 11.0–13.0 ms |
+| Vantage settle after a teleport | 0.52–0.64 s | 0.23–0.26 s |
+| Collision rays | 384 of 384 hit, all within the local cell's height range | 384 of 384 hit, heights identical to the source |
+
+- **Streaming.** The custom terrain built 2,404 chunks during the flight, at 1.25 ms each on a worker. Commits peaked at 1.8 ms per frame and collision chunks at 0.75 ms. Its single 38 ms frame was not repeated at 1280×720. Terrain3D has no per-chunk build: it keeps all 36 regions in memory and on the GPU.
+- **Shadows.** Shadows cost the custom terrain 1.5 ms and Terrain3D 2.0 ms. With shadows off, Terrain3D drew fewer triangles than the custom terrain (185k against 230k) and was still 3.1 ms slower, so the gap is in its shader work, not geometry or shadow casting.
+- **Detail.** Splitting at 3 × size gives 2 m detail to about 190 m, past the W29 150 m target. It costs 0.34 ms and slows a teleport settle to 0.9–1.4 s.
+
+### Look and haze (W29)
+
+- Mountain, volcano and canyon silhouettes read clearly at 1.3–1.7 km in both implementations, against each region's haze colour.
+  - The haze worked as Environment depth fog that reached at most 82% density, with full haze at 1.6 × each region's `haze_full` (1.8–2.7 km). Fully opaque fog at 1.5 km hid the silhouettes.
+  - The game's current exponential fog (density 0.0032 in [WorldGenerator](../scripts/systems/world_generator.gd)) leaves less than 1% of a 1.5 km silhouette visible, by the exponential falloff `exp(−0.0032 × 1500)`. O2 must replace it with depth fog per region.
+- Terrain3D's distant ridgelines are slightly smoother because its clipmap morphs between LODs. The custom terrain has no morphing. Under PSX vertex snapping its LOD changes did not stand out in the captures, but pop-in was not measured.
+- A heightmap renders the canyon terraces as near-vertical walls with stretched texture in both implementations. O2 needs triplanar or slope-projected texturing on cliffs, or cliff meshes placed over them. The haze and fog captures stayed in scratch.
+
+### Decision and what O2 inherits
+
+**Build the custom chunked terrain in O2.**
+
+- **Measured headroom.** It used 3.6 ms less per frame at 1600×900 and half the process and video memory, loaded in under a second, and had no hitch over 50 ms at six times mount speed.
+  - Terrain alone at 9.4 ms leaves about 7 ms of the W30 16.7 ms budget at 1600×900 for units, buildings and dressing. Terrain3D leaves about 3.7 ms.
+  - The custom terrain also needs no GDExtension, so there is no extra binary to pin and check with the Windows export template.
+- **What Terrain3D offers instead.** Editor sculpting and painting, texture splatting, holes, a foliage instancer and navmesh source generation. The O1 layout is authored outside Godot, and the PSX look uses few textures, so these don't outweigh the frame and memory cost.
+- **What O2 must add to the custom terrain:**
+  - LOD morphing, or a check that pop-in is acceptable.
+  - Cliff texturing.
+  - Region-blended depth haze.
+  - Collision built off the main thread when the radius grows for mounts.
+  - Heights stored as 16 bits. 800 m in 16 bits gives 1.2 cm steps, 18.9 MB raw or 15.5 MB compressed, which also sets the heightmap's size under the [binary policy](OVERHAUL_PLAN.md#o0--foundations-and-spikes).
+- **Reversal condition.** Revisit Terrain3D if the custom terrain can't reach W29 detail and morphing within 10 ms at 1600×900 in O2.
+
+### Commands
+
+On `spike/s1-terrain`, with heights generated into scratch. Each case was a separate launch with a fresh `APPDATA`. The Terrain3D cases load the saved regions written by an earlier import run.
+
+```powershell
+python spikes/s1_terrain/make_heightmap.py --out $scratch\s1data
+& $godot --path $project --rendering-method forward_plus --resolution 1600x900 -s res://spikes/s1_terrain/bench.gd -- `
+  --impl=custom --data=$scratch/s1data --out-dir=$scratch/s1out --max-seconds=150
+& $godot --path $project --rendering-method forward_plus --resolution 1600x900 -s res://spikes/s1_terrain/bench.gd -- `
+  --impl=t3d --data=$scratch/s1data --t3d-cache=$scratch/t3d_cache --out-dir=$scratch/s1out --max-seconds=150
+```
+
+The variants add `--no-shadows`, `--t3d-no-cast` or `--split=3.0`. Terrain3D's 512-pixel regions keep the import corner at −3,072 m on a region boundary. With 1,024-pixel regions the same import landed in the wrong place without an error: every collision ray missed and heights were off by up to 367 m. On this host Terrain3D's headless editor import never exited after registering the extension and had to be stopped.
+
 ## Phase 10B starting control
 
 On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188 and AMD Radeon Graphics driver `30.0.13016.3`. All three launches used `--resolution 1280x720 --fixed-fps 60 --quit-after 1100` and fresh temporary campaign data. They exited `0` with their pass markers and zero errors or warnings.
