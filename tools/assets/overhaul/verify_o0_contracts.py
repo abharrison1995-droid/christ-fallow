@@ -108,7 +108,7 @@ LIVE_WILDLIFE_STEMS = {
     "reedjaw", "sabertooth", "slateback_boar", "tusked_boar",
 }
 LIVE_FLORA_ROCK_STEMS = {
-    "berry_thicket", "windbent_pine", "moss_limestone", "riverbank_reeds", "flint_outcrop",
+    "windbent_pine", "flint_outcrop",
 }
 
 

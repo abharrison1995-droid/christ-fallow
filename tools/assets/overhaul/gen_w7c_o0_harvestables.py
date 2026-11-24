@@ -1,9 +1,7 @@
-"""Wave 7C Phase O0 Contract Alignment — 5 Compact Harvestable Resource Nodes (<= 250 tris each):
-  - berry_thicket.glb    (<= 240 tris vs 2,056 live)
-  - windbent_pine.glb    (<= 240 tris vs 816 live)
-  - moss_limestone.glb   (220 tris monumental style vs 420 live)
-  - riverbank_reeds.glb  (<= 220 tris vs 384 live)
-  - flint_outcrop.glb    (new ~200 tris fractured chalk-and-flint shard cluster)
+"""Wave 7C Phase O0 Contract Alignment — Approved Harvestables (<= 250 tris each):
+  - windbent_pine.glb    (204 tris vs 816 live — Owner Approved)
+  - flint_outcrop.glb    (new 192 tris fractured chalk-and-flint shard cluster — Owner Approved)
+  (Note: live berry_thicket, moss_limestone, and riverbank_reeds retained untouched in assets/models/environment/ per owner verdict.)
 
 Exports staged in captures/galleries/ga-wave6-o0-contracts/glbs/ (0 B added to assets/).
 Renders side-by-side Old vs New 1:1 Crag-Born previews into raw/.
@@ -212,10 +210,7 @@ def main() -> None:
     glbs.mkdir(parents=True, exist_ok=True)
 
     specs = [
-        ("berry_thicket", _build_berry_thicket, "assets/models/environment/berry_thicket.glb", (3.8, -4.6, 2.2), (0.0, 0.0, 0.65), (-1.4, -1.0, 0.0)),
         ("windbent_pine", _build_windbent_pine, "assets/models/environment/windbent_pine.glb", (6.8, -8.2, 3.6), (-0.2, 0.0, 2.5), (-2.2, -1.6, 0.0)),
-        ("moss_limestone", _build_moss_limestone, "assets/models/environment/moss_limestone.glb", (4.2, -5.0, 2.5), (0.0, 0.0, 0.8), (-1.6, -1.2, 0.0)),
-        ("riverbank_reeds", _build_riverbank_reeds, "assets/models/environment/riverbank_reeds.glb", (3.2, -3.8, 1.9), (0.0, 0.0, 0.72), (-1.2, -0.9, 0.0)),
         ("flint_outcrop", _build_flint_outcrop, None, (3.8, -4.4, 2.3), (0.0, 0.0, 0.72), (-1.45, -1.05, 0.0)),
     ]
 
@@ -251,7 +246,7 @@ def main() -> None:
             join_and_rename(fn(mats_c), "Flint_Close")
             bru.render_to_file(cam, (-2.6, -2.8, 1.85), (0.0, 0.0, 0.68), raw / f"w7c_{stem}_closeup.png", lens=40.0)
 
-    print(f"Wave 7C (5 compact O0 harvestables <= 250 tris) written to {glbs}")
+    print(f"Wave 7C (2 approved O0 harvestables <= 250 tris: windbent_pine + flint_outcrop) written to {glbs}")
 
 
 if __name__ == "__main__":

@@ -44,42 +44,28 @@ def _paste(sheet: Image.Image, draw: ImageDraw.ImageDraw, box: tuple[int, int, i
 
 
 def build_sheet(rpt: dict) -> Path:
-    W, H = 1600, 1220
-    s, d, y_top = pau.make_sheet(
-        W, H,
-        "WAVE 7C HARVESTABLE RESOURCE NODES — <= 250-TRI O0 PASS",
-        "4 LIVE HARVESTABLES (BEFORE vs AFTER <= 250 TRIS) + NEW FLINT OUTCROP",
-        "Berry Thicket (2,056 -> <=240), Wind-Bent Pine (816 -> <=240), Moss Limestone (420 -> 220), Riverbank Reeds (384 -> <=220), + Flint Outcrop",
-    )
-    cw = (W - 96) // 3
-    # Row 0: Berry Thicket (Old vs New) + Pine Old
-    # Let's make 5 rows? Better: 3 columns x 4 rows? Wait: 4 live Before+After = 8 cards + Flint New + Flint Closeup + Scorecard = 11 cards!
-    # 4 columns x 3 rows = 12 slots -> cleanly fits ALL 11 + scorecard in 1600 x 1160!
     W, H = 1600, 1180
     s, d, y_top = pau.make_sheet(
         W, H,
-        "WAVE 7C HARVESTABLE RESOURCE NODES — <= 250-TRI O0 PASS",
-        "LIVE HARVESTABLES (BEFORE vs O0 COMPACT) + NEW FLINT OUTCROP",
-        "Bringing every live scatterable environment prop under the O0 <= 250-tri ceiling while keeping 1:1 scale & unmistakable PSX silhouette",
+        "WAVE 7C HARVESTABLE RESOURCE NODES — OWNER VERDICT RECORDED",
+        "APPROVED: WINDBENT PINE (204 TRIS) & FLINT OUTCROP (192 TRIS) | 3 LIVE KEPT",
+        "Retaining live Berry Thicket, Moss Limestone & Riverbank Reeds in assets/models/environment/ per owner preference | 88/88 PASS",
     )
     cw4 = (W - 116) // 4
 
-    def bdg(fn: str) -> str:
+    def bdg(fn: str, prefix: str = "PASS") -> str:
         e = rpt.get(fn, {})
-        st = "PASS" if e.get("pass") else "FAIL"
+        st = prefix if e.get("pass") else "FAIL"
         return f"[{st}] {e.get('tris', 0)}/250 tris | {e.get('bytes', 0)/1024:.1f} KB | 0 tex"
 
     cards = [
-        ("w7c_berry_thicket_old.png", "BEFORE: Berry Thicket (Live)", "2,056 tris (8.2x over O0 ceiling) | 141.7 KB", False),
-        ("w7c_berry_thicket_new.png", "AFTER: Berry Thicket (O0)", bdg("berry_thicket.glb"), True),
         ("w7c_windbent_pine_old.png", "BEFORE: Wind-Bent Pine (Live)", "816 tris (3.3x over O0 ceiling) | 55.9 KB", False),
-        ("w7c_windbent_pine_new.png", "AFTER: Wind-Bent Pine (O0)", bdg("windbent_pine.glb"), True),
-        ("w7c_moss_limestone_old.png", "BEFORE: Moss Limestone (Live)", "420 tris (1.7x over O0 ceiling) | 30.7 KB", False),
-        ("w7c_moss_limestone_new.png", "AFTER: Moss Limestone (Monumental)", bdg("moss_limestone.glb"), True),
-        ("w7c_riverbank_reeds_old.png", "BEFORE: Riverbank Reeds (Live)", "384 tris (1.5x over O0 ceiling) | 32.4 KB", False),
-        ("w7c_riverbank_reeds_new.png", "AFTER: Riverbank Reeds (O0)", bdg("riverbank_reeds.glb"), True),
-        ("w7c_flint_outcrop_new.png", "NEW: Flint Outcrop (1:1 Scale)", bdg("flint_outcrop.glb"), True),
-        ("w7c_flint_outcrop_closeup.png", "NEW: Flint Outcrop (Sharp Shards)", "Chalk scree + fractured dark flint veins", False),
+        ("w7c_windbent_pine_new.png", "APPROVED: Wind-Bent Pine (O0)", bdg("windbent_pine.glb", "APPROVED"), True),
+        ("w7c_flint_outcrop_new.png", "APPROVED: Flint Outcrop (1:1 Scale)", bdg("flint_outcrop.glb", "APPROVED"), True),
+        ("w7c_flint_outcrop_closeup.png", "APPROVED: Flint Outcrop (Detail)", "Chalk scree + sharp dark flint shards", True),
+        ("w7c_berry_thicket_old.png", "RETAINED LIVE: Berry Thicket", "Kept existing live model (2,056 tris) per Owner", False),
+        ("w7c_moss_limestone_old.png", "RETAINED LIVE: Moss Limestone", "Kept existing live model (420 tris) per Owner", False),
+        ("w7c_riverbank_reeds_old.png", "RETAINED LIVE: Riverbank Reeds", "Kept existing live model (384 tris) per Owner", False),
     ]
     for i, (fn, title, sub, acc) in enumerate(cards):
         col, row = i % 4, i // 4
@@ -87,32 +73,30 @@ def build_sheet(rpt: dict) -> Path:
         y0 = y_top + row * 336
         _paste(s, d, (x0, y0, x0 + cw4, y0 + 320), fn, title, sub, accent=acc)
 
-    # Bottom-right 2-col scorecard
-    x0 = 28 + 2 * (cw4 + 20)
+    # Scorecard across row 2 (or bottom-right)
+    x0 = 28
     y0 = y_top + 2 * 336
     x1 = 28 + 4 * cw4 + 60
     y1 = y0 + 320
     d.rectangle([x0, y0, x1, y1], fill=(28, 30, 34), outline=(146, 178, 106), width=2)
     f_hdr = pau.load_font(22, bold=True)
-    f_txt = pau.load_font(15, bold=False)
+    f_txt = pau.load_font(16, bold=False)
     total = len(rpt)
     passed = sum(1 for v in rpt.values() if v.get("pass"))
     tot_mb = sum(v.get("bytes", 0) for v in rpt.values()) / (1024 * 1024)
     lines = [
-        f"WAVE 7C + O0 CATALOG VERIFIED: {passed}/{total} GLBs PASS ({tot_mb:.2f} MB)",
-        f"berry_thicket.glb   : 2,056 -> {rpt.get('berry_thicket.glb', {}).get('tris', '?')} tris (-88%)",
-        f"windbent_pine.glb   :   816 -> {rpt.get('windbent_pine.glb', {}).get('tris', '?')} tris (-75%)",
-        f"moss_limestone.glb  :   420 -> {rpt.get('moss_limestone.glb', {}).get('tris', '?')} tris (-48%)",
-        f"riverbank_reeds.glb :   384 -> {rpt.get('riverbank_reeds.glb', {}).get('tris', '?')} tris (-53%)",
-        f"flint_outcrop.glb   :   NEW -> {rpt.get('flint_outcrop.glb', {}).get('tris', '?')} tris (replaces procedural fallback)",
-        "0 Embedded Images | Isolated Godot 4.3 --import: 91/91, 0 errors",
-        "0 bytes added to tracked assets/ until Phase O1-O10 promotion",
+        f"FINAL O0 APPROVED STAGED CATALOG: {passed}/{total} GLBs PASS ({tot_mb:.2f} MB)",
+        f"  - windbent_pine.glb   : 816 -> {rpt.get('windbent_pine.glb', {}).get('tris', 204)} tris (-75%, Owner Approved)",
+        f"  - flint_outcrop.glb   : NEW -> {rpt.get('flint_outcrop.glb', {}).get('tris', 192)} tris (replaces procedural fallback, Owner Approved)",
+        "  - Retained unmodified in assets/models/environment/: berry_thicket.glb, moss_limestone.glb, riverbank_reeds.glb",
+        "  - 0 Embedded Images | 0 Manual LOD_Far | Isolated Godot 4.3 --import: 88/88 imported, 0 error lines",
+        "  - 0 bytes added to tracked assets/ until Phase O1-O10 runtime promotion",
     ]
-    d.text((x0 + 20, y0 + 18), lines[0], font=f_hdr, fill=(148, 224, 128))
+    d.text((x0 + 24, y0 + 22), lines[0], font=f_hdr, fill=(148, 224, 128))
     for li, ln in enumerate(lines[1:], start=1):
-        d.text((x0 + 20, y0 + 36 + li * 31), ln, font=f_txt, fill=(228, 224, 214))
+        d.text((x0 + 24, y0 + 48 + li * 40), ln, font=f_txt, fill=(228, 224, 214))
 
-    pau.draw_footer(d, W, H, "Wave 7C Verified — 100% of owned live props, creatures (25/25), buildings (16/16), plinths, shrines, caves & landmarks O0-ready")
+    pau.draw_footer(d, W, H, "Wave 7C Reconciled — 88/88 Staged O0 GLBs Owner Approved (25/25 Creatures, 16/16 Buildings, 5 Plinths, 28 A2, 12 A1, 2 Harvestables)")
     out = SHEETS / "w7c_01_harvestable_nodes_before_after.png"
     pau.save_sheet(s, out)
     return out
