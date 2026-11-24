@@ -182,27 +182,30 @@ The budgets come from the published GLBs in `assets/models/` and the approved bl
 
 ### Audio
 
-- **Live.** Mono, 16-bit, 44,100 Hz WAV, as in `tools/audio/generate_stone_age_audio.py`.
-- **Decided.** Every A7 cue ships as two variants, `<cue>_a.wav` and `<cue>_b.wav`, and the game picks one at random each time the cue plays. Loops must wrap seamlessly. Cue names themselves never end in `_a` or `_b`.
+- **Live.** Mono, 16-bit, 44,100 Hz WAV for SFX, as in `tools/audio/generate_stone_age_audio.py` and `tools/audio/generate_caveman_voices.py`. New long-form music and ambience under `assets/audio/music/` or `assets/audio/ambience/` commit as `.ogg` (the four pre-policy music WAVs stay).
+- **Decided.** Every A7 cue ships as two variants, `<cue>_a.wav` and `<cue>_b.wav`, and the game picks one at random each time the cue plays. Loops must wrap seamlessly. Cue names themselves never end in `_a` or `_b`. Phase O13 Step 1 adds `voice_interact` (`voice_uga_*.wav`, `voice_booga_*.wav`) and `voice_hit` (`voice_grunt_*.wav`), each clip `< 1 s`.
 - **Confirmed, changed.** Per-cue gain lives in the manifest, not in `SoundManager`, so a loudness pass never needs a script change.
   - `assets/audio/sfx/variant_groups.json` maps each cue to `{"variants": [...], "gain_db": x}`, with paths relative to the JSON. JSON files export under `all_resources`.
   - `SoundManager` builds one `AudioStreamRandomizer` per cue in random mode, without its own pitch randomisation. A cue without an entry falls back to `<cue>.wav`.
   - The game clamps `gain_db` to −12…+6 dB, and O5 adds a limiter to the SFX bus.
 - **Proposed.** Asset-side levels:
   - Peaks stay at or below −1 dBFS.
-  - Loudness targets per family: ambience and exhaustion breathing −24 dBFS RMS, lava and waterfalls −22, swings and stingers −18, impacts, guards and parries −16.
+  - Loudness targets per family: ambience and exhaustion breathing −24 dBFS RMS, lava and waterfalls −22, swings and stingers −18, impacts, guards, parries, and voices −16.
   - Short transients that reach the peak ceiling first stay quieter, and their `gain_db` makes up the difference to the family target.
 
 ### Delivery and verification
 
 - **Live.** Generators stay in `tools/assets/` and `tools/audio/`. Each batch is recorded with its commands, verifier results, gallery links and the owner's verdict in [CATALOG.md](CATALOG.md) and [OVERHAUL.md](OVERHAUL.md).
-- **Decided (O0 Step 6 Binary Storage Policy — Plain Git + Strict Size Budget).** No Git LFS is used. Tracked binaries under `assets/` commit directly to plain Git within these hard ceilings (current baseline is `27.00 MB` across `264` files):
-  - Total tracked `assets/` tree: `≤ 100 MB`
-  - Individual `.glb` model: `≤ 1.5 MB`
-  - Individual `.png` texture / sprite atlas: `≤ 512 KB`
-  - Heightmap / terrain data image: `≤ 10 MB`
-  - Individual `.wav` audio file: `≤ 1.5 MB` (`.ogg` permitted where a long loop would otherwise exceed budget)
-- **Decided (Batch Ownership Split).** `tools/assets/overhaul/` owns **A1** (world features, terrain kits, rocks), **A2** (monumental shrines, Bone Caves, Signature & Category landmarks), **A3** (wildlife & apex rigs + bone-parented `HitZone_*` markers), and **O9** (6-lineage `Dress_*` kits, `Mat_{Frame,Cover,Stone}`, & dry-stone plinths). `tools/assets/concepts/` and `tools/assets/blockouts/` own **A4** (2D map art), **A5** (Outpost & Sleeping Hut), **A6** (per-zone armour & stuck projectiles), **A7** (audio SFX variants), and **A8** (UI badges/wound overlays/VFX sprite sheets).
+- **Decided (O0 Step 6 Binary Storage Policy — Plain Git + Strict Size Budget).** No Git LFS is used. Tracked binaries under `assets/` commit directly to plain Git. The [pre-commit hook](../../tools/git-hooks/pre-commit) and [binary budget checker](../../tools/check_binary_budget.ps1) enforce these hard ceilings (current pre-O13 baseline is `27.00 MB` across `264` files):
+  - Any single file: `≤ 25 MB` (files `> 5 MB` are reported for review)
+  - Total tracked `assets/` tree: `≤ 200 MB` hook ceiling (`≤ 100 MB` asset-agent working target)
+  - 6 km terrain heightmap: split into **16 tiles of 1.5 km under `assets/terrain/`**, each `≤ 1.5 MB` (no single monolithic heightmap image)
+  - Music and ambience under `assets/audio/music/` or `assets/audio/ambience/`: new files commit as `.ogg` (the four pre-policy music WAVs remain grandfathered)
+  - Sound effect `.wav` files: `≤ 2 MB` hook ceiling (`≤ 1.5 MB` asset-agent working target)
+  - Individual `.glb` model: `≤ 1.5 MB` (enforced by `verify_o0_contracts.py`)
+  - Individual `.png` texture / sprite atlas: `≤ 512 KB` (working target)
+  - Switch to Git LFS only with owner confirmation if packed history across all refs passes `500 MB` or a file must exceed `25 MB`
+- **Decided (Batch Ownership Split).** `tools/assets/overhaul/` owns **A1** (world features, terrain kits, rocks), **A2** (monumental shrines, Bone Caves, Signature & Category landmarks), **A3** (wildlife & apex rigs + bone-parented `HitZone_*` markers), and **O9** (6-lineage `Dress_*` kits, `Mat_{Frame,Cover,Stone}`, & dry-stone plinths). `tools/assets/concepts/` and `tools/assets/blockouts/` own **A4** (2D map art), **A5** (Outpost & Sleeping Hut), **A6** (per-zone armour & stuck projectiles), **A7** (audio SFX variants), and **A8** (UI badges/wound overlays/VFX sprite sheets). `tools/audio/generate_caveman_voices.py` owns O13 Step 1 caveman voice takes (`GA-V`).
 - **Confirmed.** Before a batch is promoted into `assets/`, it passes the O0 contract validator (`tools/assets/overhaul/verify_o0_contracts.py`) plus the existing Forward+ verifiers (`verify_glb_assets.gd`, `verify_crag_born.gd`, `verify_skinned_lineages.gd`, or `verify_valley_assets.gd`) and `--headless --editor --import`.
 
 ### Review record
@@ -219,7 +222,7 @@ The budgets come from the published GLBs in `assets/models/` and the approved bl
 | Audio variants and gain | Changed. Gain moves into `variant_groups.json`. |
 | Ragdolls | Confirmed. Generated in Godot. Wildlife bone names stay stable. |
 
-Automated name-and-budget validation is live in `tools/assets/overhaul/verify_o0_contracts.py` (`88/88 PASS`), and the Step 6 **Plain-Git `≤ 100 MB` size budget** is confirmed under [Delivery and verification](#delivery-and-verification). Remaining open items for the concept/blockout lane (`A4`/`A7`/`A8`, not blocking `A1–A3`/`O9` exports): the 2D atlas format, the pictogram key source, and final asset-side audio levels.
+Automated name-and-budget validation is live in `tools/assets/overhaul/verify_o0_contracts.py` (`88/88 PASS`), and the Step 6 **Plain-Git size budget** (`≤ 200 MB` hook ceiling / `≤ 100 MB` asset working target, `≤ 1.5 MB` per 1.5 km heightmap tile) is aligned with [OVERHAUL_PLAN.md](../../docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes) under [Delivery and verification](#delivery-and-verification). Remaining open items for the concept/blockout lane (`A4`/`A7`/`A8`, not blocking `A1–A3`/`O9` exports): the 2D atlas format, the pictogram key source, and final asset-side audio levels.
 
 ## Play the leader trial
 

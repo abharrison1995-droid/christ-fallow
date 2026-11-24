@@ -120,7 +120,7 @@ These models live under [the examples directory](examples/README.md) and can be 
 
 ## Overhaul blockout galleries
 
-**Blockouts approved by the owner on 24 November 2026; O0 Step 5 contracts and the Step 6 Plain-Git `≤ 100 MB` budget are now published in [README.md](README.md#overhaul-asset-contracts).** They follow the concept picks above. Nothing is in `assets/` yet. The blockout GLBs, sheets and WAVs sit under `captures/galleries/`, which Git ignores. Generators live in `tools/assets/blockouts/` and `tools/audio/concepts/generate_a7_blockout.py`. The commands, checks and findings are in [OVERHAUL.md](OVERHAUL.md#overhaul-blockout-round-1).
+**Blockouts approved by the owner on 24 November 2026; O0 Step 5 contracts and the Step 6 Plain-Git size budget (`≤ 200 MB` hook ceiling / `≤ 100 MB` asset target, `≤ 1.5 MB` per 1.5 km heightmap tile) are now published in [README.md](README.md#overhaul-asset-contracts).** They follow the concept picks above. Nothing is in `assets/` yet. The blockout GLBs, sheets and WAVs sit under `captures/galleries/`, which Git ignores. Generators live in `tools/assets/blockouts/` and `tools/audio/concepts/generate_a7_blockout.py`. The commands, checks and findings are in [OVERHAUL.md](OVERHAUL.md#overhaul-blockout-round-1).
 
 | Batch | Gallery (private) | Blockout output | Capture size |
 | --- | --- | --- | --- |
@@ -141,4 +141,13 @@ These models live under [the examples directory](examples/README.md) and can be 
 | **A1 World, Rocks & Harvestables** | 14 | Flat 5-band volcanic strata `landmark_volcano_massif.glb` (`0` embedded textures), `3` World Features (`world_shallows_ford`, `world_waterfall_cascade`, `world_lava_caldera`), `8` Regional Rock Outcrops (`220` tris), compact `windbent_pine.glb` (`204` tris), new `flint_outcrop.glb` (`192` tris). Existing live `berry_thicket.glb`, `moss_limestone.glb`, and `riverbank_reeds.glb` remain untouched in `assets/models/environment/` per owner verdict |
 | **A3 Skinned Creatures (`25/25` O0 Ready)** | 25 | `15` new (`7` Apex + `8` Wildlife) + `10` upgraded existing live wildlife/apex GLBs (`cave_bear`, `deer`, `dire_wolf`, `mammoth`, `reedjaw`, `sabertooth`, `slateback_boar`, `tusked_boar`, `tyrannosaurus_sandjaw`, `velociraptor_embercrest`), all keeping published bone names/attack clips while adding rigid bone-parented `HitZone_*` (`8` verts, no `-col`) and full clip coverage |
 | **O9 Buildings (`16/16`) & Plinths (`5`)** | 21 | All `16` live non-Outpost building families (`14` handcrafted 6-lineage PSX kits including `1.35×` Sleeping Hut + `2` tight-budget `arena_pit`/`crop_field`) + `5` dry-stone plinths, preserving live anchors (`CampfireLight`/`FlameMesh`, `ArenaBrazierMount`, `ShamanLight`, `ArrowOrigin`, split gate piers) |
+
+## O13 Step 1 — Caveman Voices (Gallery GA-V, pending owner pick)
+
+**Status: 13 takes (`500.1 KB`) generated and registered in [variant_groups.json](../../assets/audio/sfx/variant_groups.json); pending owner review and take selection in [Gallery GA-V](../../captures/galleries/ga-v/index.html).** Generated deterministically by [generate_caveman_voices.py](../audio/generate_caveman_voices.py) (mono, 16-bit, 44,100 Hz WAV; all `< 1.0 s`, peak `≤ -1.59 dBFS`, RMS `-16.0 dBFS`, `gain_db = 0.0`).
+
+| Cue | Variants | Duration Range | Files |
+| --- | --- | --- | --- |
+| `voice_interact` | 4 "uga" + 4 "booga" takes | `0.42–0.64 s` | [voice_uga_a.wav](../../assets/audio/sfx/voice_uga_a.wav) · [b](../../assets/audio/sfx/voice_uga_b.wav) · [c](../../assets/audio/sfx/voice_uga_c.wav) · [d](../../assets/audio/sfx/voice_uga_d.wav) · [voice_booga_a.wav](../../assets/audio/sfx/voice_booga_a.wav) · [b](../../assets/audio/sfx/voice_booga_b.wav) · [c](../../assets/audio/sfx/voice_booga_c.wav) · [d](../../assets/audio/sfx/voice_booga_d.wav) |
+| `voice_hit` | 5 pain grunts | `0.26–0.42 s` | [voice_grunt_a.wav](../../assets/audio/sfx/voice_grunt_a.wav) · [b](../../assets/audio/sfx/voice_grunt_b.wav) · [c](../../assets/audio/sfx/voice_grunt_c.wav) · [d](../../assets/audio/sfx/voice_grunt_d.wav) · [e](../../assets/audio/sfx/voice_grunt_e.wav) |
 

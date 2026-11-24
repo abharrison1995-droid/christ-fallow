@@ -8,7 +8,7 @@
 - You own `assets/`, `tools/assets/`, `tools/audio/`, and the asset documents ([catalog](CATALOG.md), [overhaul tracker](OVERHAUL.md), [pipeline guide](README.md)).
 - Never edit `scripts/`, `scenes/`, `project.godot`, or gameplay data such as `GameData`. If an asset needs a code change to appear in game, write the request in the [overhaul tracker](OVERHAUL.md) for the gameplay agent.
 - Owner-approved batches merge into `overhaul` only at phase checkpoint tags. Don't merge anything the owner hasn't approved.
-- Follow the repository **O0 Step 6 Plain-Git Size Budget Policy** (`assets/ ≤ 100 MB` total; `.glb ≤ 1.5 MB`; `.png ≤ 512 KB`; heightmap `≤ 10 MB`; `.wav ≤ 1.5 MB`, see [README.md](README.md#delivery-and-verification)), and keep unpromoted staging binaries out of commits until their target phase consumes them.
+- Follow the repository **O0 Step 6 Plain-Git Size Budget Policy** (`assets/ ≤ 200 MB` hook ceiling / `≤ 100 MB` asset target; no file `> 25 MB`; `.glb ≤ 1.5 MB`; `.png ≤ 512 KB`; 6 km heightmap split into **1.5 km tiles under `assets/terrain/` at `≤ 1.5 MB` each**; new music/ambience as `.ogg`; SFX `.wav ≤ 2 MB` ceiling / `≤ 1.5 MB` target; LFS review past `500 MB` packed history — see [README.md](README.md#delivery-and-verification)), and keep unpromoted staging binaries out of commits until their target phase consumes them.
 
 ## Read first
 
