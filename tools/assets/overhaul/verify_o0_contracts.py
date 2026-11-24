@@ -107,6 +107,9 @@ LIVE_WILDLIFE_STEMS = {
     "cave_bear", "deer", "dire_wolf", "mammoth",
     "reedjaw", "sabertooth", "slateback_boar", "tusked_boar",
 }
+LIVE_FLORA_ROCK_STEMS = {
+    "berry_thicket", "windbent_pine", "moss_limestone", "riverbank_reeds", "flint_outcrop",
+}
 
 
 def _classify_glb(path: Path) -> str:
@@ -121,7 +124,7 @@ def _classify_glb(path: Path) -> str:
         return "a2_minor"
     if stem.startswith("world_"):
         return "a1_world"
-    if stem.startswith("rock_"):
+    if stem.startswith("rock_") or stem in LIVE_FLORA_ROCK_STEMS:
         return "a1_rock"
     if stem.startswith("apex_") or stem in LIVE_APEX_STEMS:
         return "a3_apex"
