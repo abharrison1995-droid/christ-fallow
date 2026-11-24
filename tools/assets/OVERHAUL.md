@@ -152,3 +152,173 @@ These assets are live in campaigns and retain their reviewed behavior.
 | Reed Granary | Storage Mound behavior, 320 HP, 12 wood and 10 stone | Damage reads through a missing lid, spilled grain, and a collapsed deck. |
 | Ridge Signal Tower | Watchtower behavior, 380 HP, 20 wood, 10 stone, and 6 flint | The brazier and raised deck read at range. The arrow origin follows the active platform. |
 | Standing-Stone Gate | 430 HP, 18 stone and 4 wood | Two piers block movement. The gap stays open for the leader and AI through all standing stages. |
+
+## Overhaul concept round 1
+
+**Status: concepts approved by the owner on 24 November 2026. Blockouts approved the same day; see [blockout round 1](#overhaul-blockout-round-1).** This round covers the layout-independent batches A4, A5, A6, A7 and A8, plus A1 style tests for the two vertical-slice regions. It follows the [asset brief](OVERHAUL_ASSET_BRIEF.md). No blockouts or final exports have been made. Blockouts start only after the owner approves these concepts. The work runs in the `christ-fallow-assets` worktree on local branch `overhaul-assets-concepts`, made from `d30743d`. The owner chose this branch because another session holds `overhaul-assets` in the main folder.
+
+### Galleries
+
+| Batch | Concept gallery | Blockout | Final | Owner verdict |
+| --- | --- | --- | --- | --- |
+| A4 Map art | [Map Art Concepts](https://claude.ai/artifact/SmETiZk3Cf7UTpVJ4FBnv7) | Not started | Not started | Approved: H4, S2 with place-type frames, W2 |
+| A5 Outpost | [Outpost Concepts](https://claude.ai/artifact/ALzQQ2PdJFZFZXCQkX56zj) | Not started | Not started | Approved: A5-1 and A5-4 combined, stock levels |
+| A6 Combat gear | [Combat Gear Concepts](https://claude.ai/artifact/L2qMYkHrHXz8XRdxDWY6p2) | Not started | Not started | Approved: A6-B, tiers add coverage, A6-P3 |
+| A7 Audio | [Audio Style Samples](https://claude.ai/artifact/NbVzJjzJfncpPAVHRBNGvV) | Not started | Not started | Approved: keep all; A and B play at random |
+| A8 Interface and effects | [Interface and Effects Concepts](https://claude.ai/artifact/2KuJDZm5jRTj2S87ymGz8L) | Not started | Not started | Approved: A8-I2, A8-C1, A8-M1, A8-W2, A8-R3 |
+| A1 Valley and forest style tests | [Region Style Tests](https://claude.ai/artifact/TBp9ND9g5JypM4kKD7yEpH) | Not started | Not started | Approved: A1-VB, A1-FB, atmosphere, canopy cut-away |
+
+### Owner verdicts (24 November 2026)
+
+- **A4 Map art.**
+  - Surface: H4, ochre-washed bark cloth.
+  - Pictograms: S2, ochre stamp.
+  - Frames: stamps sit in frames whose shape gives the place type. This borrows the frame rule from S3.
+  - S1 charcoal: the owner also named it. It is assumed to apply to the terrain linework (hachures, ridges, river edges) under the stamps, as on the stamp maps. This assumption is not confirmed.
+  - Waypoint: W2, the puff smoke column.
+- **A6 Combat gear.**
+  - Silhouettes: A6-B, bold.
+  - Tiers: higher tiers add coverage as well as thickness and trim.
+  - Stuck projectiles: A6-P3, snapped shafts.
+- **A8 Interface and effects.**
+  - Icons: A8-I2, ochre stamp, matching A4.
+  - Chieftain readout: A8-C1, twin bars.
+  - Wound masks: A8-M1, painted.
+  - Waypoint effect: A8-W2, the animated puff column.
+  - Shrine activation: A8-R3, smoke and embers.
+  - Lava embers: not picked. The blockout assumes A8-L1, sparse, because it uses fewer particles.
+- **A7 Audio.**
+  - Every sample is kept. When a family has both styles, each trigger picks A or B at random.
+  - For example, a swing that hits plate can play either variant.
+  - Each shrine picks one of its two stingers at random.
+  - Asset follow-up: hide and plate impacts exist only in style A. They need style B versions so every impact has two variants.
+- **A5 Outpost.**
+  - Directions: A5-1, the stake-ring waystation, and A5-4, the hide-tent trading post.
+  - Combined into one building: the hide tent, antler standard and goods rack sit inside the stake ring, with its flag.
+  - Stock: the goods pile changes with stock level.
+  - Scale: the owner asked for a slightly larger Sleeping Hut next to the Outpost, instead of a smaller Outpost.
+- **A1 Regional sets.**
+  - Valley palette: A1-VB, late-summer gold.
+  - Atmosphere: the effect strength is approved.
+  - Canopy: the forest cut-away at command zoom is approved.
+  - Forest palette: A1-FB, amber understorey.
+
+Each gallery labels every alternative with an option ID, such as `A5-3` or `A1-FB`, so the owner can comment a pick. The questions for the owner are at the top of each page.
+
+### Commands
+
+Run these from the worktree root. `$blender` is the portable Blender 4.5 LTS executable, `blender-4.5.16-windows-x64\blender.exe` under `$env:LOCALAPPDATA\Blender`.
+
+```powershell
+& $blender -b --factory-startup --python tools/assets/concepts/blender_a5_outpost.py
+& $blender -b --factory-startup --python tools/assets/concepts/blender_a6_gear.py
+& $blender -b --factory-startup --python tools/assets/concepts/blender_a1_regions.py
+python tools/assets/concepts/a4_map_art.py
+python tools/assets/concepts/a8_ui_effects.py
+python tools/audio/concepts/generate_a7_style_samples.py
+python tools/assets/concepts/build_galleries.py --site <scratch folder outside the project>
+```
+
+The Blender scripts share `concept_scene.py`, which builds the scene, adds distance haze and imports GLBs. `psx_post.py` applies the 32-level, 4×4 Bayer-dither PSX filter to gallery images. `glyphs.py` holds the one glyph library that the A4 pictograms and A8 icons share.
+
+### Verified results (24 November 2026)
+
+- **A5:** 36 renders, no tracebacks.
+- **A6:** 31 renders, no tracebacks.
+- **A1:** 17 renders, no tracebacks. The second run moved the eye cameras back from the scale figure and added the forest canopy cut-away, which hid 39 crown and trunk objects per command view.
+- **A4:** printed `A4 MAP ART OK` with 23 PNGs.
+- **A8:** printed `A8 UI EFFECTS OK` with 22 files.
+- **A7:** the worker's check printed `VERIFY OK` for 36 WAVs and the manifest. A second numeric check found every file mono 16-bit 22,050 Hz, peak-normalised to 0.89 and the listed length. Nobody has listened to the samples yet.
+- **Galleries:** `build_galleries.py` printed `GALLERIES OK`. All six pages published as private pages.
+- **Not run:** the Godot import and the Forward+ verifiers. Concept work exports nothing into `assets/`, so no GLB contract check applies yet. Run `& $godot --headless --editor --path . --import` in the worktree before the first blockout check.
+- **Binary policy:** nothing has been committed under `assets/`. The capture sizes are in the [catalog](CATALOG.md#overhaul-concept-galleries) and total about 30 MB, all ignored by Git.
+
+### Proposed gameplay requests
+
+These requests follow from the owner's picks. They need code outside the asset folders, so the gameplay agent decides how to schedule them.
+
+- **A7 random variants (O5–O10).** `SoundManager` should pick a random variant each time a cue plays. Exports will use `<cue>_a` and `<cue>_b` file names, and the shrine stingers use the same pattern.
+- **A5 larger Sleeping Hut (O9).** The owner picked 1.35 scale for the Sleeping Hut, which gives a footprint radius of about 3.2 m. A larger hut changes its collider and navigation footprint, so the scale belongs in the O9 building contract.
+- **A1 canopy cut-away (O8/O9), approved by the owner.** At command zoom the dense-forest crowns hide the ground completely. The style test hides crowns near the camera's line of sight and around the focus point, plus trunks on the camera half of that line. In the game this would need a shader fade or per-instance visibility driven by the camera.
+- **A5 stock display (O4b), approved by the owner.** `BuildingEntity` needs to show the `Stock_Empty`, `Stock_Half` and `Stock_Full` child nodes according to stored resources. These node names are proposed and not yet in a contract.
+- **A6 per-zone armour (O5).** Tiers grow coverage, as the owner approved. The mixed sets assume armour is equipped per zone: head, torso, arms and legs. The current `ARMOR_DEFS` treat armour as one item. Stuck projectiles need a socket convention and a lifetime rule.
+- **A4 zoom detail (O6).** The map concepts show more pictograms at closer zoom, in three levels. The World Map overlay would need per-category zoom thresholds.
+
+## Overhaul blockout round 1
+
+**Status: blockouts approved by the owner on 24 November 2026. Final exports wait for the Phase O0 contracts.** These blockouts follow the owner's concept picks in [round 1](#owner-verdicts-24-november-2026). Phase O0 has not published the final contracts yet, so nothing has been exported to `assets/`. The blockout GLBs, sheets and WAVs stay under `captures/galleries/`, which Git ignores. Their sizes are recorded below because the binary storage policy is still open. The work is on local branch `overhaul-assets-concepts` in the `christ-fallow-assets` worktree.
+
+### Galleries
+
+| Batch | Gallery (private) | What it shows | Verdict |
+| --- | --- | --- | --- |
+| A5 Outpost | [Outpost Blockout](https://claude.ai/artifact/XwAdKwEdBA8EwUmDbL7CLy) | The stake ring and hide-tent post combined, collider, 4 damage stages, 3 stock levels, Sleeping Hut at 1.00, 1.20 and 1.35 scale, concept-to-blockout revision | Approved |
+| A6 Combat gear | [Combat Gear Blockout](https://claude.ai/artifact/D7tNngRvsxw3QDnvVATENq) | Bold tier-3 sets on all 7 lineages in Attack and Walk, tier steps per material, snapped projectiles in Hit, Walk and Attack, rest-pose-to-rig revision | Approved |
+| A1 Regional sets | [Region Kit Blockout](https://claude.ai/artifact/9UiMvpGupTgET9VsXwTnfT) | Valley kit (VB) and forest kit (FB), 3 variants per piece, both palettes in place, canopy cut-away before and after | Approved |
+| A4 Map art | [Map Art Blockout](https://claude.ai/artifact/8edQXS8JdeVfghP5R1N2n1) | 1600 × 900 map, framed ochre stamps at 32, 24 and 16 px, seamless bark-cloth tile before and after, puff waypoint sprite sheet | Approved |
+| A8 Interface and effects | [Interface Blockout](https://claude.ai/artifact/8AcU9Lf6FtQ1hZ9cX9g6LR) | Twin-bar readout in a 1600 × 900 HUD, stamp icon atlases at 64, 32 and 20 px, painted wound overlay atlas, puff smoke, R3 shrine and sparse lava sprite sheets | Approved |
+| A7 Audio | [Audio Blockout](https://claude.ai/artifact/YBJX1258HRgF6aP69YQoJV) | 21 cues × variants A and B at 44.1 kHz, a random-variant player per cue, loudness table | Approved |
+
+### Owner verdict (24 November 2026)
+
+The owner reviewed all six blockout galleries and approved them as shown: "it all looks good". That approval covers the assumptions below, as they appear in the galleries. Two choices were not settled by it. The owner has since settled both:
+
+- **Sleeping Hut size: 1.35 scale (A5-H3), picked by the owner on 24 November 2026.** That puts the hut's footprint radius at about 3.2 m, level with the Outpost.
+- **A6 armour: skinned to the rig, picked by the owner on 24 November 2026.** Final armour bends with the body instead of staying as rigid pieces on each bone, which removes the gaps seen in the Hit clip.
+
+### Assumptions shown in the galleries
+
+- **A4 styles.** The owner picked both S1 and S2. The blockout uses charcoal (S1) for terrain linework and ochre stamps (S2) for pictograms. The frame shape stands for the place type.
+- **A8 lava embers.** No density was picked. The blockout uses the sparse option (A8-L1).
+- **A5 Sleeping Hut size.** The owner asked for "a bit bigger". The gallery offered 1.20 and 1.35 scale beside the current hut, and the owner picked 1.35.
+
+### Commands
+
+Run from the worktree root. Blender is the portable 4.5.16 build.
+
+```powershell
+$blender = Join-Path $env:LOCALAPPDATA 'Blender\blender-4.5.16-windows-x64\blender.exe'
+& $blender -b --factory-startup --python tools/assets/blockouts/blender_a5_outpost_blockout.py
+& $blender -b --factory-startup --python tools/assets/blockouts/blender_a6_gear_blockout.py
+& $blender -b --factory-startup --python tools/assets/blockouts/blender_a1_kits_blockout.py
+python tools/assets/blockouts/game_size_sheets.py
+python tools/audio/concepts/generate_a7_blockout.py
+python tools/assets/blockouts/build_blockout_galleries.py --site <scratch folder>
+```
+
+### Verified results (24 November 2026)
+
+- **A5.** The script printed `A5 BLOCKOUT OK` after about 23 s. `outpost_blockout.glb` is 434,688 bytes. Its nodes are `Stage_Intact` (1,446 triangles), `Stage_Damaged` (1,270), `Stage_Critical` (870), `Stage_Rubble` (758), `Stock_Empty` (0), `Stock_Half` (84), `Stock_Full` (176) and `Collider-convcolonly` (44), with a `FactionTrim` material. The GLB has not been loaded in Godot.
+- **A6.** The script printed `A6 BLOCKOUT OK` and wrote 16 renders. Every piece is joined per bone and parented to the shared 17-bone rig, and each lineage plays its own imported clip. Per-zone triangle counts are in `a6_gear_blockout_stats.json`; for example, plate tier 3 has 76 head, 376 torso, 336 arm and 296 leg triangles on the Crag-Born broad body. **Found:** in the Hit clip, the rigid torso pieces separate where the spine bends. Skinned finals would remove the gap.
+- **A1.** The script printed `A1 BLOCKOUT OK`. The valley kit has 21 pieces and 1,728 triangles in a 149,752-byte GLB. The forest kit has 21 pieces and 1,878 triangles in a 146,352-byte GLB. Variants of one piece share its topology.
+- **A4 and A8.** `game_size_sheets.py` printed `GAME SIZE SHEETS OK pictograms=57 icons=15 files=15`. File sizes and pixel sizes are in each folder's `sheet_stats.json`.
+- **A7.** An OpenCode worker wrote `generate_a7_blockout.py`, which printed `A7 BLOCKOUT OK 42`. An independent check confirmed 42 mono, 16-bit, 44,100 Hz WAVs (14.0 MB) and 21 two-file cue groups. Every peak is at or below −1 dBFS, and the loops wrap seamlessly. 28 files meet their family loudness target within 0.6 dB. **Found:** 14 short transients (every slash and stab impact, `parry_a` and `stinger_bone_shrine_a`) reach the peak ceiling first. They sit 0.7–11.8 dB below the target and are scaled, not clipped. The manifest records their true levels. Nobody has listened to every file yet.
+- **Galleries.** `build_blockout_galleries.py` printed `BLOCKOUT GALLERIES OK`. A local server check found no missing images on the A5 page, and the A7 random button played one variant. The published pages have not been checked in a signed-in browser.
+
+### Capture sizes
+
+| Folder | Size | Files |
+| --- | --- | --- |
+| `a5_outpost_blockout` | 2.2 MB | 1 GLB, 13 PNG, 1 JSON |
+| `a6_gear_blockout` | 3.1 MB | 16 PNG, 1 JSON |
+| `a1_region_blockout` | 1.9 MB | 2 GLB, 9 PNG, 1 JSON |
+| `a4_map_blockout` | 2.7 MB | 12 PNG, 1 GIF, 2 JSON |
+| `a8_ui_blockout` | 1.0 MB | 14 PNG, 3 GIF, 1 JSON |
+| `a7_audio_blockout` | 14.0 MB | 42 WAV, 2 JSON |
+
+### Proposed gameplay requests (new this round)
+
+- **A6 skinned armour (O5), approved by the owner.** Rigid bone-attached pieces open gaps on deep bends, so final armour will be skinned to the 17-bone rig. That keeps the current character contract, but `CragBornTrial` would need to show or hide whole armour meshes per zone.
+- **A7 per-cue gain (O5–O10).** Short transients can't reach their loudness target under the −1 dBFS ceiling. `SoundManager` could apply a per-cue gain from a table instead of relying on file loudness. **Superseded:** the gameplay agent moved the gain into `variant_groups.json` instead; see [Asset contracts](#asset-contracts).
+- **A4 radar frames (O6).** At 16 px the framed stamps lose detail. The radar may need unframed stamps or frames alone.
+
+### Asset contracts
+
+**Status: agreed on 24 November 2026, not yet published.** Phase O0 step 5 asks for the overhaul asset contracts. The asset agent drafted them at the owner's request, and the owner confirmed the triangle budgets the same day. The gameplay agent then reviewed the nine proposed items in session `asset-contract-review`. It confirmed seven, confirmed one with a rename and changed one. Its decisions are in `docs/OVERHAUL_PLAN.md`, section "O0 step 5 — gameplay review of the draft asset contracts", as local commit `b8e2497` on branch `claude/asset-contract-review-3b8068`, which is not merged. The agreed contracts are in the pipeline guide under [Overhaul asset contracts](README.md#overhaul-asset-contracts), with a review record.
+
+- **Renamed.** Armour files and meshes use the code's spelling: `assets/models/gear/armor/armor_<material>_t<tier>_<zone>.glb`, mesh `Armor_<Zone>`. Each GLB carries the full 17-bone rest skeleton, which the game discards after binding. Optional `_<lineage>` fit variants cover bodies that clip, so the armour gallery must show every set on Goliath and Stalker.
+- **Changed.** The proposed A7 per-cue gain request is withdrawn. Gain moves into `assets/audio/sfx/variant_groups.json` as `gain_db` per cue, clamped by the game to −12…+6 dB. The asset agent sets it during each loudness pass.
+- **Added rules.** Contract nodes are direct children of the node named. Names are prefix-matched. Only faction-coloured parts may contain `trim`, `faction` or `banner`. Wildlife hit-zone markers are rigid, have at most 32 vertices and must not end in a `-col` suffix.
+
+Final exports start once the owner merges `b8e2497` and this branch at a phase checkpoint. Large exports stay out of commits until the binary policy (O0 step 6) is decided.
+

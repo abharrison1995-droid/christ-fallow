@@ -104,3 +104,30 @@ These models live under [the examples directory](examples/README.md) and can be 
 | `wildlife/` | [Slateback Boar](examples/models/wildlife/slateback_boar.glb), [Reedjaw](examples/models/wildlife/reedjaw.glb) | [Idle and Walk sheet](examples/previews/enemy-concepts.png) |
 | `wildcard/` | [Six GLBs and proposed uses](examples/WILDCARD.md) | [Gameplay-scale sheet](examples/previews/wildcard-gameplay.png) · [Close views](examples/previews/wildcard-close.png) |
 | `dinosaurs/` | [Eighteen rigged GLBs and animation list](examples/DINOSAURS.md) | [Shared-scale comparison](examples/previews/dinosaurs-scale.png) · [First nine variants](examples/previews/dinosaurs-variants-1.png) · [Second nine variants](examples/previews/dinosaurs-variants-2.png) |
+
+## Overhaul concept galleries
+
+**Concepts reviewed on 24 November 2026; the picks are in [OVERHAUL.md](OVERHAUL.md#owner-verdicts-24-november-2026).** These are concept images and style sketches for the overhaul batches in the [asset brief](OVERHAUL_ASSET_BRIEF.md). Nothing here is in `assets/`, and no GLB, texture or WAV has been exported. Source captures sit under `captures/galleries/` (Git ignores this folder). Generators live in `tools/assets/concepts/` and `tools/audio/concepts/`. The commands and checks are in [OVERHAUL.md](OVERHAUL.md#overhaul-concept-round-1).
+
+| Batch | Gallery (private) | Alternatives | Capture size |
+| --- | --- | --- | --- |
+| A4 Map art | [Map Art Concepts](https://claude.ai/artifact/SmETiZk3Cf7UTpVJ4FBnv7) | 4 hide surfaces, 3 pictogram styles, 57 pictograms (53 map marks including state variants, and 4 tribe marks), 3 zoom levels, fog states, 3 smoke columns | 9.8 MB, 23 PNG |
+| A5 Outpost | [Outpost Concepts](https://claude.ai/artifact/ALzQQ2PdJFZFZXCQkX56zj) | 4 directions × 4 damage stages × 3 stock levels | 4.3 MB, 36 PNG |
+| A6 Combat gear | [Combat Gear Concepts](https://claude.ai/artifact/L2qMYkHrHXz8XRdxDWY6p2) | Wrapped or bold × 3 materials × 3 tiers, 2 mixed sets, 3 stuck-projectile treatments | 4.1 MB, 31 PNG |
+| A7 Audio | [Audio Style Samples](https://claude.ai/artifact/NbVzJjzJfncpPAVHRBNGvV) | Styles A and B across 9 families | 6.9 MB, 36 WAV |
+| A8 Interface and effects | [Interface and Effects Concepts](https://claude.ai/artifact/2KuJDZm5jRTj2S87ymGz8L) | 3 icon styles, 3 chieftain readouts, 2 wound-mask treatments, 3 smoke columns, 3 shrine effects, 2 lava densities | 1.8 MB, 22 files |
+| A1 Regional sets (style test) | [Region Style Tests](https://claude.ai/artifact/TBp9ND9g5JypM4kKD7yEpH) | Valley and dense forest, 3 palettes each, atmosphere on and off, kit lineups, canopy cut-away | 3.0 MB, 17 PNG |
+
+## Overhaul blockout galleries
+
+**Blockouts approved by the owner on 24 November 2026; final exports wait for the Phase O0 contracts.** They follow the concept picks above. Nothing is in `assets/` yet. The blockout GLBs, sheets and WAVs sit under `captures/galleries/`, which Git ignores. Generators live in `tools/assets/blockouts/` and `tools/audio/concepts/generate_a7_blockout.py`. The commands, checks and findings are in [OVERHAUL.md](OVERHAUL.md#overhaul-blockout-round-1).
+
+| Batch | Gallery (private) | Blockout output | Capture size |
+| --- | --- | --- | --- |
+| A5 Outpost | [Outpost Blockout](https://claude.ai/artifact/XwAdKwEdBA8EwUmDbL7CLy) | `outpost_blockout.glb` (434,688 bytes) with 4 stages, 3 stock nodes and a collider | 2.2 MB |
+| A6 Combat gear | [Combat Gear Blockout](https://claude.ai/artifact/D7tNngRvsxw3QDnvVATENq) | Bone-bound armour on 7 lineages, renders only | 3.1 MB |
+| A1 Regional sets | [Region Kit Blockout](https://claude.ai/artifact/9UiMvpGupTgET9VsXwTnfT) | `valley_kit_blockout.glb` and `forest_kit_blockout.glb`, 21 pieces each | 1.9 MB |
+| A4 Map art | [Map Art Blockout](https://claude.ai/artifact/8edQXS8JdeVfghP5R1N2n1) | Bark-cloth tile at 512 and 256 px, pictogram atlases at 32, 24 and 16 px, waypoint sheet | 2.7 MB |
+| A8 Interface and effects | [Interface Blockout](https://claude.ai/artifact/8AcU9Lf6FtQ1hZ9cX9g6LR) | Icon atlases at 64, 32 and 20 px, wound overlay atlas, 3 effect sheets | 1.0 MB |
+| A7 Audio | [Audio Blockout](https://claude.ai/artifact/YBJX1258HRgF6aP69YQoJV) | 42 WAVs at 44.1 kHz, 21 cues × 2 variants | 14.0 MB |
+
