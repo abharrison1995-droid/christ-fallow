@@ -2,6 +2,7 @@ extends SceneTree
 ## Rendered regression for campaign options, scouting, map input, and v4 restoration.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const SAVE_FIXTURE := "user://map-fog-fixture.json"
 const DEFAULT_KEY := "new_campaign_map_fog"
 
@@ -154,8 +155,10 @@ func _verify_scouting_and_save() -> void:
 		return
 	var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_game.CAMPAIGN_SAVE_PATH))
 	var snapshot: Dictionary = sight.serialize()
-	_check(int(save["version"]) == 4 and save.has("map_exploration") and save["map_exploration"]["enabled"]
-		and save["map_exploration"]["sectors"].size() == snapshot["sectors"].size(), "v4 stores the campaign setting and explored sector IDs")
+	var stored: Dictionary = save.get("map_exploration", {})
+	_check(int(save["version"]) == 5 and stored.get("enabled", false) == true and int(stored.get("sector_count", 0)) == 1444
+		and stored.get("explored", "") == snapshot["explored"] and str(stored["explored"]).length() == 244,
+		"v5 stores the campaign setting and explored sectors as a 1,444-bit bitset in 244 characters")
 	await _verify_pause_toggle(snapshot, later_landmark)
 
 	_key(KEY_M)
@@ -184,7 +187,7 @@ func _verify_pause_toggle(snapshot: Dictionary, hidden: Vector3) -> void:
 		return
 	_activate(toggle)
 	var sight: RefCounted = _game.map_exploration
-	_check(not sight.enabled and sight.is_explored(hidden) and sight.serialize()["sectors"] == snapshot["sectors"]
+	_check(not sight.enabled and sight.is_explored(hidden) and sight.serialize()["explored"] == snapshot["explored"]
 		and _prefs.get_value(DEFAULT_KEY) == true, "Turning fog off reveals the map and preserves scouting and the title default")
 	await _capture("fog-pause-settings")
 	_press(settings, "Done")
@@ -198,19 +201,47 @@ func _verify_pause_toggle(snapshot: Dictionary, hidden: Vector3) -> void:
 
 
 func _verify_save_validation(save: Dictionary) -> void:
+	var good: String = save["map_exploration"]["explored"]
+	var padded := Marshalls.base64_to_raw(good)
+	padded[padded.size() - 1] |= 0x80
+	for invalid in [
+		{"enabled": "true", "sector_count": 1444, "explored": good},
+		{"enabled": true, "sector_count": 1443, "explored": good},
+		{"enabled": true, "sector_count": 1444, "explored": good.substr(0, good.length() - 4)},
+		{"enabled": true, "sector_count": 1444, "explored": "!" + good.substr(1)},
+		{"enabled": true, "sector_count": 1444, "explored": Marshalls.raw_to_base64(padded)},
+		{"enabled": true, "sectors": []},
+	]:
+		var payload := save.duplicate(true)
+		payload["map_exploration"] = invalid
+		if _write_fixture(payload):
+			_check(_game.read_campaign_save(SAVE_FIXTURE).has("error"), "Reject malformed v5 exploration data %s" % str(invalid).left(90))
+	# Version 4 stored sector IDs. They still load into the same explored sectors until O3.
+	var flags := MapExploration.unpack_flags(good, 1444)
+	var ids: Array[int] = []
+	for id in range(flags.size()):
+		if flags[id] != 0:
+			ids.append(id)
+	var v4 := save.duplicate(true)
+	v4["version"] = 4
+	v4["map_exploration"] = {"enabled": true, "sectors": ids}
+	if _write_fixture(v4):
+		var read: Dictionary = _game.read_campaign_save(SAVE_FIXTURE)
+		_check(read.has("data") and read["data"]["map_exploration"]["explored_flags"] == flags and not ids.is_empty(),
+			"A v4 sector list loads into the same %d explored sectors" % ids.size())
 	for invalid in [
 		{"enabled": "true", "sectors": []},
 		{"enabled": true, "sectors": [1444]},
 		{"enabled": true, "sectors": [1.5]},
 		{"enabled": true, "sectors": [3, 3]},
+		{"enabled": true, "sector_count": 1444, "explored": good},
 	]:
-		var payload := save.duplicate(true)
-		payload["map_exploration"] = invalid
-		if _write_fixture(payload):
-			_check(_game.read_campaign_save(SAVE_FIXTURE).has("error"), "Reject malformed exploration data %s" % str(invalid))
+		v4["map_exploration"] = invalid
+		if _write_fixture(v4):
+			_check(_game.read_campaign_save(SAVE_FIXTURE).has("error"), "Reject malformed v4 exploration data %s" % str(invalid).left(90))
 	var legacy := save.duplicate(true)
 	legacy.erase("map_exploration")
-	for version in range(1, 5):
+	for version in range(1, 6):
 		legacy["version"] = version
 		if _write_fixture(legacy):
 			var result: Dictionary = _game.read_campaign_save(SAVE_FIXTURE)

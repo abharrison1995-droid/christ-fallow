@@ -19,6 +19,37 @@ static func grid_dimensions(ground_size: Vector2) -> Vector2i:
 	return Vector2i((ground_size / SECTOR_SIZE).ceil())
 
 
+## Packs one flag per sector into bits, lowest bit first, and encodes them as base64.
+## A 6 km world has 90,000 sectors, which pack into 11,250 bytes.
+static func pack_flags(flags: PackedByteArray) -> String:
+	var bits := PackedByteArray()
+	bits.resize((flags.size() + 7) / 8)
+	for id in range(flags.size()):
+		if flags[id] != 0:
+			bits[id >> 3] |= 1 << (id & 7)
+	return Marshalls.raw_to_base64(bits)
+
+
+## The inverse of pack_flags(). Returns an empty array unless the text is the exact canonical
+## encoding of count sectors, so a damaged save is rejected rather than misread.
+static func unpack_flags(text: String, count: int) -> PackedByteArray:
+	var byte_count := (count + 7) / 8
+	var regex := RegEx.create_from_string("^[A-Za-z0-9+/]*={0,2}$")
+	if count <= 0 or text.length() != 4 * ((byte_count + 2) / 3) or regex.search(text) == null:
+		return PackedByteArray()
+	var bits := Marshalls.base64_to_raw(text)
+	if bits.size() != byte_count or Marshalls.raw_to_base64(bits) != text:
+		return PackedByteArray()
+	# Bits past the last sector must be clear.
+	if count % 8 != 0 and (bits[byte_count - 1] >> (count % 8)) != 0:
+		return PackedByteArray()
+	var flags := PackedByteArray()
+	flags.resize(count)
+	for id in range(count):
+		flags[id] = (bits[id >> 3] >> (id & 7)) & 1
+	return flags
+
+
 func reset(ground_size: Vector2, snapshot: Dictionary = {}) -> void:
 	_dimensions = grid_dimensions(ground_size)
 	_origin = -ground_size * 0.5
@@ -27,8 +58,10 @@ func reset(ground_size: Vector2, snapshot: Dictionary = {}) -> void:
 	_visible.resize(_explored.size())
 	_visible.fill(0)
 	enabled = snapshot.get("enabled", false)
-	for id in snapshot.get("sectors", []):
-		_explored[int(id)] = 1
+	# CampaignSave normalizes v4 sector lists and v5 bitsets into explored_flags.
+	var flags: PackedByteArray = snapshot.get("explored_flags", PackedByteArray())
+	if flags.size() == _explored.size():
+		_explored = flags.duplicate()
 	_mask = null
 	_mask_dirty = true
 
@@ -115,11 +148,13 @@ func shroud_texture() -> Texture2D:
 	return _mask
 
 
+## Save version 5 form: the fog mode, the sector count and the explored sectors as a bitset.
 func serialize() -> Dictionary:
-	var sectors: Array[int] = []
-	for id in range(_explored.size()):
-		if _explored[id] != 0:
-			sectors.append(id)
-	if not enabled and sectors.is_empty():
+	if not enabled and not 1 in _explored:
 		return {}
-	return {"enabled": enabled, "sectors": sectors}
+	return {"enabled": enabled, "sector_count": _explored.size(), "explored": pack_flags(_explored)}
+
+
+## Explored sectors as flags, for checks and tools.
+func explored_flags() -> PackedByteArray:
+	return _explored.duplicate()
