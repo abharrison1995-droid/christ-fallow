@@ -488,7 +488,7 @@ func _move_leader(delta: float) -> void:
 	if is_mounted():
 		spd *= float(_mounted_animal.mount_profile["speed_mult"])
 	elif Input.is_key_pressed(KEY_SHIFT):
-		spd *= 1.38
+		spd *= GameData.LEADER_SPRINT_MULT
 
 	if _dash_timer > 0.0:
 		_dash_timer -= delta
