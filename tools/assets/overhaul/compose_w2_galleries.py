@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -16,7 +18,6 @@ import psx_art_utils as u
 
 W1_ROOT = u.REPO_ROOT / "captures" / "galleries" / "ga-wave1-concept"
 W2_ROOT = u.REPO_ROOT / "captures" / "galleries" / "ga-wave2-blockout"
-ART_SHEETS = Path(r"C:\Users\Typhoon v1\.gemini\antigravity\brain\9dc3fda4-80f1-4553-882e-c31fa39e5285\gallery_sheets_w2")
 
 
 def _load(p: Path) -> Image.Image:
@@ -319,8 +320,10 @@ def build_w2_html() -> None:
         bg.ROOT, bg.PAGES, bg.AUDIO_GROUPS = orig_root, orig_pages, orig_audio
 
 
-def copy_for_artifact() -> None:
-    ART_SHEETS.mkdir(parents=True, exist_ok=True)
+def copy_for_artifact(dest_dir: Path | None) -> None:
+    if dest_dir is None:
+        return
+    dest_dir.mkdir(parents=True, exist_ok=True)
     sheets = [
         W2_ROOT / "a4" / "w2_a4_01_locked_style_and_atlases.png",
         W2_ROOT / "a4" / "w2_a4_02_scale_and_res_readability.png",
@@ -335,16 +338,19 @@ def copy_for_artifact() -> None:
         W2_ROOT / "vs" / "w2_a3_apex_creatures_3d_blockouts.png",
     ]
     for s in sheets:
-        shutil.copy2(s, ART_SHEETS / s.name)
-    print(f"Copied {len(sheets)} Wave 2 sheets to {ART_SHEETS}")
+        shutil.copy2(s, dest_dir / s.name)
+    print(f"Copied {len(sheets)} Wave 2 sheets to {dest_dir}")
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Compose Wave 2 overhaul galleries.")
+    parser.add_argument("--copy-sheets-dir", default=os.environ.get("OVERHAUL_ART_SHEETS_DIR"), help="Optional external directory to copy composed PNG sheets into.")
+    args = parser.parse_args()
     compose_a5()
     compose_a6()
     compose_vs()
     build_w2_html()
-    copy_for_artifact()
+    copy_for_artifact(Path(args.copy_sheets_dir) if args.copy_sheets_dir else None)
     print(f"Wave 2 galleries & HTML hub written to {W2_ROOT}")
 
 
