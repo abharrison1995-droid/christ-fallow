@@ -398,6 +398,163 @@ On `spike/s3-colony`, each case a separate headless launch under a timeout, with
 
 Seeds 2 and 3 use the same commands. Calibration used `--seed=4 --days=2` in both modes.
 
+## O0 Spike S4 — combat physics
+
+**Status: measured on 24 November 2026 for [overhaul O0 step 10](OVERHAUL_PLAN.md#o0--foundations-and-spikes).**
+
+**Decision:**
+
+- Keep Godot's built-in physics engine (GodotPhysics3D).
+- Build O5's contact combat on lazily posed zone capsules, swept weapon queries, and ragdolls generated at death that collide with the world but not with other ragdolls.
+- Jolt was no faster in rendered frames. It was the only engine whose ragdolls stayed stable when corpses collide.
+
+The spike code is on the local branch `spike/s4-combat` at `2ccb816` and is never merged. Its README has the reproduction steps and the Godot 4.3 pitfalls found along the way.
+
+### What was built
+
+`combat_bench.gd` spawns 60 Crag-Born skinned rigs, 30 against 30, through the game's `CragBornTrial` kits. Spearman, Brute and Knife Raider alternate across four adult bodies, with the PSX skinned materials and the role attack clips. Each fighter is a `CharacterBody3D` that walks to the nearest enemy and attacks it.
+
+- **Attack calibration.** Before the run, each class samples its attack clip at 40 steps.
+  - The active window is the stretch around peak weapon speed that stays above 45% of the peak.
+  - The standoff is the distance of the strike point at that moment.
+  - An aim yaw turns the fighter so the strike point lines up with the target.
+- **Hit zones (C3).** Each fighter has eleven capsules: one for the head, two for the torso, four for the arms and four for the legs. Each side has its own collision layer, so a sweep only tests enemy zones. The zones were tried in four forms:
+  - `AnimatableBody3D` attached to bones through `BoneAttachment3D`
+  - `StaticBody3D` attached the same way
+  - monitorable `Area3D` attached the same way
+  - **lazy** unattached static bodies. Each physics tick, the bench poses only the enemies within reach of a fighter entering its active window. It sets them directly through `PhysicsServer3D`, and parks every other fighter's zones below the ground.
+- **Swept hits (C1).** Every physics tick during the active window, two tests run:
+  - a ray from the previous weapon tip to the current tip
+  - a weapon-length capsule cast with `cast_motion` from its previous centre to its current one, with `get_rest_info` naming the zone it touched
+
+  The first contact with each enemy per swing deals the class damage times the zone multiplier:
+  - Damage: pierce 22, blunt 30, slash 16.
+  - Multipliers: head 1.8, torso 1.0, arms 0.6, legs 0.7.
+- **Ragdolls (C12).** A fighter killed inside the fidelity radius builds a `PhysicalBoneSimulator3D` with twelve capsule `PhysicalBone3D` bodies.
+  - Knees and elbows use hinge joints. Hips, shoulders, spine and head use cone joints.
+  - The bodies start at the current animated pose, and the killing blow pushes the struck bone.
+  - Corpses return to the rear after 6 s, so the battle keeps going.
+- **Fidelity radius (C6).** Every 0.25 s, fighters within 25 m of the camera or the chieftain take the full path, with 2 m of hysteresis. Beyond that, a fighter loses its zones and resolves its swing by distance at mid-window, with a weighted random zone. It dies with the authored `Death` clip instead of a ragdoll.
+
+The Jolt runs used godot-jolt `v0.15.0-stable` (9 March 2025). It is the last extension release that supports Godot 4.3, and later releases target newer engines. Only the Windows x64 libraries and the `.gdextension` file were copied into `addons/`. An untracked `override.cfg` selected `Jolt Physics (Extension)`. Both were removed after the runs, and nothing from the download was committed.
+
+The zip was 27,781,605 bytes, with SHA-256 `08da76a0aa33cad63ffc58fa446148ebfbc791f2104ab0888ffade98a34b32a5`.
+
+### Rendered results — 1600×900
+
+All runs used the AMD Radeon host:
+
+- **Engine and window:** Forward+ on Vulkan 1.2.188, a 1600×900 window, VSync off.
+- **Scene:** one shadowed sun, with no terrain, HUD or other campaign systems.
+- **Timing:** each run measured 45 s after a 6 s warm-up.
+- **Fighters:** health 50, so deaths keep coming.
+
+"Per tick" is the mean time of frames that ran one physics tick, minus the mean time of frames that ran none. Godot's own physics monitor reports a per-second maximum, so it is not used.
+
+| Case (60 units) | Built-in: FPS / mean / p95 / p99 ms | Per tick | Jolt: FPS / mean / p95 / p99 ms | Per tick |
+| --- | --- | ---: | --- | ---: |
+| Rigs only: no zones, sweeps or ragdolls | 84.4 / 11.85 / 15.55 / 16.82 | 5.69 | 85.0 / 11.77 / 15.60 / 17.12 | 6.28 |
+| All within 25 m, lazy zones | 81.2 / 12.31 / 17.30 / 18.63 | 8.82 | 74.0 / 13.53 / 17.86 / 19.33 | 9.24 |
+| Same, second seed | 74.0 / 13.51 / 18.18 / 21.71 | 9.19 | 75.2 / 13.29 / 17.76 / 19.16 | 9.17 |
+| All within 25 m, bone-attached static zones | 70.5 / 14.19 / 18.82 / 20.36 | 10.44 | 65.7 / 15.24 / 18.81 / 20.28 | 10.64 |
+| 45 m front seen from one end, lazy zones (about 42 of 60 in full detail) | 91.4 / 10.94 / 15.95 / 17.31 | 7.72 | 83.7 / 11.95 / 16.72 / 18.79 | 8.66 |
+| Lazy zones with 20 deaths in one tick | 72.6 / 13.78 / 18.51 / 23.21 | 9.39 | 75.4 / 13.28 / 17.70 / 19.06 | 9.14 |
+
+- **The engines are within run-to-run noise when rendered.** The same built-in case varied by 1.2 ms between two seeds, which is more than the gap between the engines.
+- **Lazy zones were the cheapest.** They cost about 3 ms per tick over the rigs alone, against about 4.5 ms for bone-attached zones.
+- **The fidelity radius helped.** The 45 m front, with about 18 fighters beyond the radius, ran 1.4–2.6 ms faster per frame than the all-near case. Its layout also differs.
+- **Ragdoll bursts.** Killing 20 fighters in one tick built 20 ragdolls in 9.5–10.7 ms, and the worst frame in the next second was 25.7–36.9 ms. A single ragdoll took 0.6–0.8 ms on average, and at most 1.5 ms.
+
+### CPU split — headless
+
+Headless runs remove rendering, so the frame difference is CPU work. The script timers are per physics tick.
+
+**Zone forms on built-in physics.** Health 100, 30 s each:
+
+| Zones | Per tick ms |
+| --- | ---: |
+| None (rigs only) | 8.05 |
+| Lazy | 9.90 |
+| Static, attached | 11.36 |
+| Area, attached | 11.68 |
+| Animatable body, attached | 12.31 |
+
+Jolt measured 7.55 for rigs only and 11.22–11.81 for the attached forms.
+
+**Engine pairs with lazy zones.** Health 30, with a 20-death burst, two seeds, and ragdoll-to-ragdoll collision both on and off:
+
+| Engine | Per tick ms | `move_and_slide` ms | Fighter script ms |
+| --- | ---: | ---: | ---: |
+| Built-in | 10.07–10.72 | 2.10–2.23 | 4.06–4.23 |
+| Jolt | 9.53–9.73 | 1.47–1.49 | 3.44–3.50 |
+
+The fighter script time includes `move_and_slide`. Jolt saved about 0.8 ms per tick in the CPU work, most of it in `move_and_slide`.
+
+Most of each tick is not physics:
+
+- Animation advance took 1.1–1.3 ms and the fighter script, including movement calls, took 3.4–4.2 ms.
+- The rest is engine work that includes 60 skeleton updates.
+- The sweeps took 0.13–0.25 ms per tick and lazy posing about 1 ms.
+
+### Ragdoll stability
+
+The table records each ragdoll's hips displacement from its death point while it lay for 6 s. Each cell covers about 40 ragdolls, including a burst of 20.
+
+| Ragdoll collision | Built-in, seed 1 | Built-in, seed 2 | Jolt, seed 1 | Jolt, seed 2 |
+| --- | --- | --- | --- | --- |
+| World and other ragdolls | max 3.0 m; hips reached 12.7 m high | **13 of 44 over 3 m**; max 44.5 m; hips 27 m high | max 1.34 m | max 1.31 m |
+| World only | max 1.25 m | max 1.13 m | max 1.28 m | max 1.28 m |
+
+- **Built-in physics launched piled-up corpses.** When corpses collided with each other, built-in physics threw some into the air. The rendered burst showed a contorted corpse in the air and logged one `quaternion must be normalized` error.
+- **Jolt stayed settled.** No hips rose above 1.05 m and no ragdoll moved more than 1.34 m.
+- **Ground-only collision fixed it.** With ragdolls colliding with the world only, both engines settled every corpse within 1.3 m.
+
+### Findings for O5
+
+- **Clips are not authored for contact.** The current clips swing past the target line: the Knife Raider's strike point sits 0.36 m to the side and the Spearman's 0.29 m. The Spearman's generic `Attack` strikes at thigh height.
+  - Even with the calibrated aim yaw, only 4–8% of full-detail swings connected in rendered runs, and 5–14% headless.
+  - O5 needs attack clips authored to reach a target, or aim and IK correction, plus a rule for a swing that misses.
+- **Read the weapon and the zones from the same pose.** The bench reads the weapon through its `BoneAttachment3D`, which updates once per rendered frame, while lazy zones read the bone pose each tick. The lower rendered hit rate probably comes from that mismatch.
+- **Zone shapes cannot inherit a non-uniform rig scale.** Asset decision 3 says the zone shapes scale with the rig root. Other lineages scale the rig non-uniformly, for example Stalker at about (0.70, 1.10, 0.70). The engines handle that differently:
+  - Built-in physics accepted scaled capsules silently.
+  - Jolt logged a scaling error for every zone and ragdoll body on every update, about 117,000 in 30 s, and the run stalled.
+
+  O5 must size zone and ragdoll capsules per lineage in world units, on bodies without scale.
+- **Ragdoll set-up rules from Godot 4.3:**
+  - A `PhysicalBone3D` that isn't simulating stays at its rest position, so it cannot double as a hit zone.
+  - Set joint types only after the bone is in the tree. Before, each joint logged an error and a ragdoll took about 30 ms to build; after, about 1 ms.
+  - Start each ragdoll from the animated pose.
+- **Node transforms reach the physics server late.** They arrive only at the next notification flush, so lazy zones must be posed through `PhysicsServer3D` to be seen by queries in the same tick.
+- **Spread ragdoll creation across ticks.** The 20-death burst points to building at most a few ragdolls per tick, or pooling them.
+
+### Decision and what O5 inherits
+
+**Keep GodotPhysics3D.** Build hit zones as lazily posed, unattached capsules, and give ragdolls world-only collision.
+
+- **Why not Jolt now:**
+  - Rendered frame times were the same within noise, and the CPU saving was about 0.8 ms per tick.
+  - Adopting it would add native libraries for each platform, which waits on the binary policy (O0 step 6), and a full regression of the game's movement under a different solver.
+  - The extension release that supports Godot 4.3 is the last of its line.
+- **What Jolt is better at.** It was the only engine whose ragdolls stayed settled when corpses collide with each other. With world-only collision, built-in physics was stable too.
+- **Against C6.** In this bare scene, 60 rigs with full-detail combat ran at 74–81 FPS mean at 1600×900. The p95 was 17.3–18.2 ms, above the 16.7 ms budget, and the rigs alone already had a 15.6 ms p95.
+  - Combat physics added 0.5–1.8 ms to the mean frame and 1.8–2.6 ms to p95.
+  - The skinned rigs, their animation and the per-unit script cost more than physics. O5 must budget those, and the full game adds terrain, AI and HUD on top.
+- **Reversal condition.** Switch to Jolt if O5 needs corpses to collide with each other, or when the project moves to an engine version with Jolt built in. Either way, the switch needs per-lineage unscaled shapes first.
+
+### Commands
+
+On `spike/s4-combat`, run from the project root. Each run is a separate launch under a timeout, with an isolated `APPDATA`. Rendered runs add `--rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900`. Jolt runs add the untracked `override.cfg` described above.
+
+```powershell
+& $godot --path $project -s res://spikes/s4_combat/combat_bench.gd -- --zones=lazy --hp=50 --measure=45 --warm=6 --out=$scratch/s4out/near_lazy.json
+& $godot --path $project -s res://spikes/s4_combat/combat_bench.gd -- --zones=lazy --hp=50 --measure=45 --warm=6 --scenario=split --out=$scratch/s4out/split_lazy.json
+& $godot --path $project -s res://spikes/s4_combat/combat_bench.gd -- --mode=simple --hp=50 --measure=45 --warm=6 --out=$scratch/s4out/near_simple.json
+& $godot --path $project -s res://spikes/s4_combat/combat_bench.gd -- --zones=lazy --hp=50 --burst=20 --burst-at=20 --measure=45 --warm=6 --out=$scratch/s4out/burst.json
+& $godot --headless --path $project -s res://spikes/s4_combat/combat_bench.gd -- --zones=lazy --hp=30 --burst=20 --burst-at=10 --measure=40 --warm=4 --ragdoll-self=1 --seed=2 --out=$scratch/s4out/stab.json
+```
+
+Zone forms use `--zones=body|static|area|lazy`. The lineage scale check uses `--lineage=STALKER`.
+
 ## Phase 10B starting control
 
 On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188 and AMD Radeon Graphics driver `30.0.13016.3`. All three launches used `--resolution 1280x720 --fixed-fps 60 --quit-after 1100` and fresh temporary campaign data. They exited `0` with their pass markers and zero errors or warnings.
