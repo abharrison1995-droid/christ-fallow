@@ -152,3 +152,94 @@ These assets are live in campaigns and retain their reviewed behavior.
 | Reed Granary | Storage Mound behavior, 320 HP, 12 wood and 10 stone | Damage reads through a missing lid, spilled grain, and a collapsed deck. |
 | Ridge Signal Tower | Watchtower behavior, 380 HP, 20 wood, 10 stone, and 6 flint | The brazier and raised deck read at range. The arrow origin follows the active platform. |
 | Standing-Stone Gate | 430 HP, 18 stone and 4 wood | Two piers block movement. The gap stays open for the leader and AI through all standing stages. |
+
+## Overhaul concept round 1
+
+**Status: concepts approved by the owner on 24 November 2026. Blockouts are next.** This round covers the layout-independent batches A4, A5, A6, A7 and A8, plus A1 style tests for the two vertical-slice regions. It follows the [asset brief](OVERHAUL_ASSET_BRIEF.md). No blockouts or final exports have been made. Blockouts start only after the owner approves these concepts. The work runs in the `christ-fallow-assets` worktree on local branch `overhaul-assets-concepts`, made from `d30743d`. The owner chose this branch because another session holds `overhaul-assets` in the main folder.
+
+### Galleries
+
+| Batch | Concept gallery | Blockout | Final | Owner verdict |
+| --- | --- | --- | --- | --- |
+| A4 Map art | [Map Art Concepts](https://claude.ai/artifact/SmETiZk3Cf7UTpVJ4FBnv7) | Not started | Not started | Approved: H4, S2 with place-type frames, W2 |
+| A5 Outpost | [Outpost Concepts](https://claude.ai/artifact/ALzQQ2PdJFZFZXCQkX56zj) | Not started | Not started | Approved: A5-1 and A5-4 combined, stock levels |
+| A6 Combat gear | [Combat Gear Concepts](https://claude.ai/artifact/L2qMYkHrHXz8XRdxDWY6p2) | Not started | Not started | Approved: A6-B, tiers add coverage, A6-P3 |
+| A7 Audio | [Audio Style Samples](https://claude.ai/artifact/NbVzJjzJfncpPAVHRBNGvV) | Not started | Not started | Approved: keep all; A and B play at random |
+| A8 Interface and effects | [Interface and Effects Concepts](https://claude.ai/artifact/2KuJDZm5jRTj2S87ymGz8L) | Not started | Not started | Approved: A8-I2, A8-C1, A8-M1, A8-W2, A8-R3 |
+| A1 Valley and forest style tests | [Region Style Tests](https://claude.ai/artifact/TBp9ND9g5JypM4kKD7yEpH) | Not started | Not started | Approved: A1-VB, A1-FB, atmosphere, canopy cut-away |
+
+### Owner verdicts (24 November 2026)
+
+- **A4 Map art.**
+  - Surface: H4, ochre-washed bark cloth.
+  - Pictograms: S2, ochre stamp.
+  - Frames: stamps sit in frames whose shape gives the place type. This borrows the frame rule from S3.
+  - S1 charcoal: the owner also named it. It is assumed to apply to the terrain linework (hachures, ridges, river edges) under the stamps, as on the stamp maps. This assumption is not confirmed.
+  - Waypoint: W2, the puff smoke column.
+- **A6 Combat gear.**
+  - Silhouettes: A6-B, bold.
+  - Tiers: higher tiers add coverage as well as thickness and trim.
+  - Stuck projectiles: A6-P3, snapped shafts.
+- **A8 Interface and effects.**
+  - Icons: A8-I2, ochre stamp, matching A4.
+  - Chieftain readout: A8-C1, twin bars.
+  - Wound masks: A8-M1, painted.
+  - Waypoint effect: A8-W2, the animated puff column.
+  - Shrine activation: A8-R3, smoke and embers.
+  - Lava embers: not picked. The blockout assumes A8-L1, sparse, because it uses fewer particles.
+- **A7 Audio.**
+  - Every sample is kept. When a family has both styles, each trigger picks A or B at random.
+  - For example, a swing that hits plate can play either variant.
+  - Each shrine picks one of its two stingers at random.
+  - Asset follow-up: hide and plate impacts exist only in style A. They need style B versions so every impact has two variants.
+- **A5 Outpost.**
+  - Directions: A5-1, the stake-ring waystation, and A5-4, the hide-tent trading post.
+  - Combined into one building: the hide tent, antler standard and goods rack sit inside the stake ring, with its flag.
+  - Stock: the goods pile changes with stock level.
+  - Scale: the owner asked for a slightly larger Sleeping Hut next to the Outpost, instead of a smaller Outpost.
+- **A1 Regional sets.**
+  - Valley palette: A1-VB, late-summer gold.
+  - Atmosphere: the effect strength is approved.
+  - Canopy: the forest cut-away at command zoom is approved.
+  - Forest palette: A1-FB, amber understorey.
+
+Each gallery labels every alternative with an option ID, such as `A5-3` or `A1-FB`, so the owner can comment a pick. The questions for the owner are at the top of each page.
+
+### Commands
+
+Run these from the worktree root. `$blender` is the portable Blender 4.5 LTS executable, `blender-4.5.16-windows-x64\blender.exe` under `$env:LOCALAPPDATA\Blender`.
+
+```powershell
+& $blender -b --factory-startup --python tools/assets/concepts/blender_a5_outpost.py
+& $blender -b --factory-startup --python tools/assets/concepts/blender_a6_gear.py
+& $blender -b --factory-startup --python tools/assets/concepts/blender_a1_regions.py
+python tools/assets/concepts/a4_map_art.py
+python tools/assets/concepts/a8_ui_effects.py
+python tools/audio/concepts/generate_a7_style_samples.py
+python tools/assets/concepts/build_galleries.py --site <scratch folder outside the project>
+```
+
+The Blender scripts share `concept_scene.py`, which builds the scene, adds distance haze and imports GLBs. `psx_post.py` applies the 32-level, 4×4 Bayer-dither PSX filter to gallery images. `glyphs.py` holds the one glyph library that the A4 pictograms and A8 icons share.
+
+### Verified results (24 November 2026)
+
+- **A5:** 36 renders, no tracebacks.
+- **A6:** 31 renders, no tracebacks.
+- **A1:** 17 renders, no tracebacks. The second run moved the eye cameras back from the scale figure and added the forest canopy cut-away, which hid 39 crown and trunk objects per command view.
+- **A4:** printed `A4 MAP ART OK` with 23 PNGs.
+- **A8:** printed `A8 UI EFFECTS OK` with 22 files.
+- **A7:** the worker's check printed `VERIFY OK` for 36 WAVs and the manifest. A second numeric check found every file mono 16-bit 22,050 Hz, peak-normalised to 0.89 and the listed length. Nobody has listened to the samples yet.
+- **Galleries:** `build_galleries.py` printed `GALLERIES OK`. All six pages published as private pages.
+- **Not run:** the Godot import and the Forward+ verifiers. Concept work exports nothing into `assets/`, so no GLB contract check applies yet. Run `& $godot --headless --editor --path . --import` in the worktree before the first blockout check.
+- **Binary policy:** nothing has been committed under `assets/`. The capture sizes are in the [catalog](CATALOG.md#overhaul-concept-galleries) and total about 30 MB, all ignored by Git.
+
+### Proposed gameplay requests
+
+These requests follow from the owner's picks. They need code outside the asset folders, so the gameplay agent decides how to schedule them.
+
+- **A7 random variants (O5–O10).** `SoundManager` should pick a random variant each time a cue plays. Exports will use `<cue>_a` and `<cue>_b` file names, and the shrine stingers use the same pattern.
+- **A5 larger Sleeping Hut (O9).** The owner wants the Sleeping Hut a little bigger beside the Outpost. A larger hut changes its collider and navigation footprint, so the scale belongs in the O9 building contract.
+- **A1 canopy cut-away (O8/O9), approved by the owner.** At command zoom the dense-forest crowns hide the ground completely. The style test hides crowns near the camera's line of sight and around the focus point, plus trunks on the camera half of that line. In the game this would need a shader fade or per-instance visibility driven by the camera.
+- **A5 stock display (O4b), approved by the owner.** `BuildingEntity` needs to show the `Stock_Empty`, `Stock_Half` and `Stock_Full` child nodes according to stored resources. These node names are proposed and not yet in a contract.
+- **A6 per-zone armour (O5).** Tiers grow coverage, as the owner approved. The mixed sets assume armour is equipped per zone: head, torso, arms and legs. The current `ARMOR_DEFS` treat armour as one item. Stuck projectiles need a socket convention and a lifetime rule.
+- **A4 zoom detail (O6).** The map concepts show more pictograms at closer zoom, in three levels. The World Map overlay would need per-category zoom thresholds.

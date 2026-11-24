@@ -104,3 +104,16 @@ These models live under [the examples directory](examples/README.md) and can be 
 | `wildlife/` | [Slateback Boar](examples/models/wildlife/slateback_boar.glb), [Reedjaw](examples/models/wildlife/reedjaw.glb) | [Idle and Walk sheet](examples/previews/enemy-concepts.png) |
 | `wildcard/` | [Six GLBs and proposed uses](examples/WILDCARD.md) | [Gameplay-scale sheet](examples/previews/wildcard-gameplay.png) · [Close views](examples/previews/wildcard-close.png) |
 | `dinosaurs/` | [Eighteen rigged GLBs and animation list](examples/DINOSAURS.md) | [Shared-scale comparison](examples/previews/dinosaurs-scale.png) · [First nine variants](examples/previews/dinosaurs-variants-1.png) · [Second nine variants](examples/previews/dinosaurs-variants-2.png) |
+
+## Overhaul concept galleries
+
+**Concepts reviewed on 24 November 2026; the picks are in [OVERHAUL.md](OVERHAUL.md#owner-verdicts-24-november-2026).** These are concept images and style sketches for the overhaul batches in the [asset brief](OVERHAUL_ASSET_BRIEF.md). Nothing here is in `assets/`, and no GLB, texture or WAV has been exported. Source captures sit under `captures/galleries/` (Git ignores this folder). Generators live in `tools/assets/concepts/` and `tools/audio/concepts/`. The commands and checks are in [OVERHAUL.md](OVERHAUL.md#overhaul-concept-round-1).
+
+| Batch | Gallery (private) | Alternatives | Capture size |
+| --- | --- | --- | --- |
+| A4 Map art | [Map Art Concepts](https://claude.ai/artifact/SmETiZk3Cf7UTpVJ4FBnv7) | 4 hide surfaces, 3 pictogram styles, 57 pictograms (53 map marks including state variants, and 4 tribe marks), 3 zoom levels, fog states, 3 smoke columns | 9.8 MB, 23 PNG |
+| A5 Outpost | [Outpost Concepts](https://claude.ai/artifact/ALzQQ2PdJFZFZXCQkX56zj) | 4 directions × 4 damage stages × 3 stock levels | 4.3 MB, 36 PNG |
+| A6 Combat gear | [Combat Gear Concepts](https://claude.ai/artifact/L2qMYkHrHXz8XRdxDWY6p2) | Wrapped or bold × 3 materials × 3 tiers, 2 mixed sets, 3 stuck-projectile treatments | 4.1 MB, 31 PNG |
+| A7 Audio | [Audio Style Samples](https://claude.ai/artifact/NbVzJjzJfncpPAVHRBNGvV) | Styles A and B across 9 families | 6.9 MB, 36 WAV |
+| A8 Interface and effects | [Interface and Effects Concepts](https://claude.ai/artifact/2KuJDZm5jRTj2S87ymGz8L) | 3 icon styles, 3 chieftain readouts, 2 wound-mask treatments, 3 smoke columns, 3 shrine effects, 2 lava densities | 1.8 MB, 22 files |
+| A1 Regional sets (style test) | [Region Style Tests](https://claude.ai/artifact/TBp9ND9g5JypM4kKD7yEpH) | Valley and dense forest, 3 palettes each, atmosphere on and off, kit lineups, canopy cut-away | 3.0 MB, 17 PNG |
