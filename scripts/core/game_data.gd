@@ -2,6 +2,8 @@ extends Node
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const OBSIDIAN_CACHE_FLINT := 16
+## Shift multiplies the chieftain's walk speed. PlayerController and the travel-time calculator share it.
+const LEADER_SPRINT_MULT := 1.38
 
 enum Lineage {
 	GOLIATH,

@@ -598,6 +598,7 @@ Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 2300 
 Invoke-FallowCheck benchmark_simulation.gd -Resolution 1280x720 -QuitAfter 900
 Invoke-FallowCheck benchmark_simulation.gd -Resolution 1280x720 -QuitAfter 900 -GameArgs @('--expanded-valley')
 Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 900
+Invoke-FallowCheck verify_time_harness.gd -Resolution 1280x720 -QuitAfter 4000 -GameArgs @('--time-scale=8')
 Invoke-FallowCheck verify_diplomacy_leaders.gd -Resolution 1280x720 -QuitAfter 900
 
 # 4. Farming, crop jobs, taming, husbandry and mounted saves

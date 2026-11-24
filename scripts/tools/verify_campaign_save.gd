@@ -1,7 +1,10 @@
 extends SceneTree
-## Builds temporary v1, v2, and v3 fixtures through the real campaign save path.
+## Builds temporary v1, v2, v4 and v5 fixtures through the real campaign save path, and checks
+## that incompatible save versions are reported and kept rather than changed or lost.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const CampaignSave = preload("res://scripts/core/campaign_save.gd")
+const CampaignStorage = preload("res://scripts/core/campaign_storage.gd")
 
 var _state: Node
 var _main: Node
@@ -61,11 +64,11 @@ func _run() -> void:
 	fallen.is_dead = true
 	_state.trigger_conquest_if_eligible(1, 0)
 	if not _state.save_game(path):
-		push_error("Could not write the v4 fixture.")
+		push_error("Could not write the v5 fixture.")
 		quit(1)
 		return
 	var current: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	_check(int(current["version"]) == 4 and current["valley_layout_id"] == Layout.CLASSIC_ID, "The writer emits schema v4")
+	_check(int(current["version"]) == 5 and CampaignSave.VERSION == 5 and current["valley_layout_id"] == Layout.CLASSIC_ID, "The writer emits schema v5")
 	_unmount()
 	await process_frame
 	_mount()
@@ -77,7 +80,7 @@ func _run() -> void:
 		events.append("loaded")
 	, CONNECT_ONE_SHOT)
 	_state.conquest_triggered.connect(func(_faction: int): events.append("conquest"), CONNECT_ONE_SHOT)
-	_check(_state.load_game(path), "Cold load v4")
+	_check(_state.load_game(path), "Cold load v5")
 	_check(events == ["started", "loaded", "conquest"], "Cold-load signals retain their order")
 	for animal in _state.wildlife_container.get_children():
 		if wildlife_hp.has(animal.animal_type):
@@ -97,15 +100,16 @@ func _run() -> void:
 	future["version"] = 99
 	_write(path, JSON.stringify(future))
 	_check(not _state.load_game(path) and _state.world_node == live_world, "Unsupported input preserves the world")
+	_check_version_gate(current)
 	var units: Array = current["units"]
 	var missing_leader := current.duplicate(true)
 	missing_leader["units"] = units.filter(func(unit: Dictionary): return int(unit["faction_id"]) != 0 or not unit["is_leader"])
 	_write(path, JSON.stringify(missing_leader))
-	_check(not _state.load_game(path) and _state.get_faction_leader(0) == live_leader, "A v4 save missing its recorded leader is rejected before restore")
+	_check(not _state.load_game(path) and _state.get_faction_leader(0) == live_leader, "A v5 save missing its recorded leader is rejected before restore")
 	missing_leader["units"] = units.filter(func(unit: Dictionary): return int(unit["faction_id"]) != 0)
 	missing_leader.erase("player_leader_id")
 	_write(path, JSON.stringify(missing_leader))
-	_check(_state.read_campaign_save(path).has("data"), "A v4 save with no surviving player units remains readable")
+	_check(_state.read_campaign_save(path).has("data"), "A v5 save with no surviving player units remains readable")
 	await _wait_between_fixtures()
 	var legacy := current.duplicate(true)
 	legacy.erase("wildlife")
@@ -169,6 +173,43 @@ func _wait_between_fixtures() -> void:
 	for _frame in range(4):
 		await process_frame
 	_state.is_paused = was_paused
+
+
+## W11: a save this build cannot load is reported as incompatible, never changed by reading,
+## and kept as a copy when a new campaign saves over it. Version 4 still loads until O3.
+func _check_version_gate(current: Dictionary) -> void:
+	var gate := "user://version-gate-%d.json" % Time.get_ticks_usec()
+	var newer := CampaignSave.VERSION + 1
+	var future := current.duplicate(true)
+	future["version"] = newer
+	var text := JSON.stringify(future)
+	_write(gate, text)
+	var modified := FileAccess.get_modified_time(gate)
+	var result: Dictionary = _state.read_campaign_save(gate)
+	_check(result.get("incompatible", false) == true and int(result.get("version", 0)) == newer
+		and not result.has("data") and str(result.get("error", "")).contains("incompatible"),
+		"A newer save version reads as incompatible")
+	_check(not _state.load_game(gate), "An incompatible save does not load")
+	_check(FileAccess.get_file_as_string(gate) == text and FileAccess.get_modified_time(gate) == modified,
+		"Reading and loading an incompatible save leave the file unchanged")
+	var keep := CampaignStorage.preserved_copy_path(gate, newer)
+	_check(_state.save_game(gate) and FileAccess.get_file_as_string(keep) == text,
+		"Saving over an incompatible file first keeps it as a .v%d copy" % newer)
+	var written: Variant = JSON.parse_string(FileAccess.get_file_as_string(gate))
+	_check(written is Dictionary and int(written["version"]) == CampaignSave.VERSION and _state.read_campaign_save(gate).has("data"),
+		"The replacement is a loadable version 5 save")
+	_check(_state.save_game(gate) and FileAccess.get_file_as_string(keep) == text, "Later saves leave the kept copy alone")
+	var legacy := current.duplicate(true)
+	legacy["version"] = 4
+	_write(gate, JSON.stringify(legacy))
+	_check(_state.read_campaign_save(gate).has("data"), "Version 4 saves still load until O3 retires them")
+	_check(_state.save_game(gate) and not FileAccess.file_exists(CampaignStorage.preserved_copy_path(gate, 4)),
+		"Saving over a loadable version 4 file keeps no copy")
+	_check(not CampaignSave.is_loadable_version(0) and CampaignSave.is_loadable_version(CampaignSave.OLDEST_LOADABLE_VERSION)
+		and CampaignSave.saved_version({"version": 4.5}) == -1 and CampaignSave.saved_version([]) == -1,
+		"Version gate rejects invalid version numbers")
+	DirAccess.remove_absolute(gate)
+	DirAccess.remove_absolute(keep)
 
 
 func _write(path: String, contents: String) -> void:

@@ -450,6 +450,7 @@ func run() -> void:
 	await screenshot("15-victory")
 	press(loaded_hud._overlays._endgame_panel, "Return to Title")
 	await frames(7)
+	var loadable_text := FileAccess.get_file_as_string(save_path)
 	var corrupt := FileAccess.open(save_path, FileAccess.WRITE)
 	corrupt.store_string("broken")
 	corrupt.close()
@@ -457,6 +458,29 @@ func run() -> void:
 	await frames()
 	check(_shell._page.content.get_child(0).text.contains("invalid"), "title reports a corrupt save")
 	key(KEY_ESCAPE)
+	# W11: a save from a version this build cannot load is labelled, never changed, and kept.
+	var newer: Dictionary = JSON.parse_string(loadable_text)
+	newer["version"] = 6
+	var newer_text := JSON.stringify(newer)
+	var newer_file := FileAccess.open(save_path, FileAccess.WRITE)
+	newer_file.store_string(newer_text)
+	newer_file.close()
+	var newer_stamp := FileAccess.get_modified_time(save_path)
+	key(KEY_ESCAPE)
+	await frames()
+	press(_shell._title, "Start")
+	await frames(14)
+	check(_shell._continue.disabled and _shell._save_hint.visible and _shell._save_hint.text.contains("Incompatible save"),
+		"the menu disables Continue and labels the save incompatible")
+	press(_shell._title, "Load Game")
+	await frames()
+	check(_shell._page.content.get_child(0).text == "Incompatible save"
+		and _shell._page.content.get_child(1).text.contains("save version 6"), "Load Game names the incompatible save version")
+	await screenshot("16-incompatible")
+	key(KEY_ESCAPE)
+	await frames()
+	check(FileAccess.get_file_as_string(save_path) == newer_text and FileAccess.get_modified_time(save_path) == newer_stamp,
+		"the title leaves the incompatible save file untouched")
 	press(_shell._title, "New Game")
 	await frames()
 	press(_shell._page, "Awaken in the Valley")
@@ -465,6 +489,12 @@ func run() -> void:
 	var new_hud: Control = _game.hud_controller
 	press(new_hud._tutorial_panel, "Skip")
 	check(_game.tutorial_skipped and _game.is_raid_grace_active(), "Guide Skip leaves the Peace Buffer active")
+	key(KEY_F9)
+	await frames()
+	var kept := save_path.get_basename() + ".v6.json"
+	var replaced: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	check(FileAccess.get_file_as_string(kept) == newer_text and replaced is Dictionary and int(replaced["version"]) == 5,
+		"F9 keeps the incompatible save as christ_fallow_save.v6.json and writes version 5")
 	key(KEY_ESCAPE)
 	press(new_hud._overlays._pause_screen, "Return to Title")
 	await frames()

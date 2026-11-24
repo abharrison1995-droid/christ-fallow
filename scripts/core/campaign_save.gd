@@ -4,7 +4,12 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
-const VERSION := 4
+## The version this build writes. Overhaul fields are added to version 5, each with validation
+## and a missing-field default, so saves taken during the overhaul keep loading (W11).
+const VERSION := 5
+## The oldest version this build loads. O3 raises it to 5 when the classic and 760 m layouts
+## retire. Older and newer files are then reported as incompatible and left untouched.
+const OLDEST_LOADABLE_VERSION := 1
 
 const FACTION_FIELDS := {
 	"name": TYPE_STRING, "leader_name": TYPE_STRING, "personality_name": TYPE_STRING,
@@ -51,6 +56,23 @@ const COMMAND_FIELDS := {
 }
 
 
+## The version recorded in a parsed save, 1 for early saves with no version field, or -1 when
+## the data is not a save at all.
+static func saved_version(parsed: Variant) -> int:
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return -1
+	if not parsed.has("version"):
+		return 1
+	var raw: Variant = parsed["version"]
+	if (typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT) or not is_finite(float(raw)) 			or float(raw) != floorf(float(raw)):
+		return -1
+	return int(raw)
+
+
+static func is_loadable_version(version: int) -> bool:
+	return version >= OLDEST_LOADABLE_VERSION and version <= VERSION
+
+
 static func unpack(parsed: Variant) -> Dictionary:
 	if not _matches(parsed, {"factions": TYPE_DICTIONARY, "diplomacy": TYPE_DICTIONARY, "units": TYPE_ARRAY, "buildings": TYPE_ARRAY}):
 		return {}
@@ -66,8 +88,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 		return {}
 	if save.has("player_controller") and not _matches(save["player_controller"], {"blessing_cooldown": TYPE_FLOAT}, false):
 		return {}
-	var version := int(save.get("version", 1))
-	if version < 1 or version > VERSION:
+	var version := saved_version(save)
+	if not is_loadable_version(version):
 		return {}
 	if version >= 3 and not save.has_all(["wildlife", "combat_commands"]):
 		return {}
@@ -77,8 +99,11 @@ static func unpack(parsed: Variant) -> Dictionary:
 		save.erase("obsidian_cache_claimed")
 	elif not Layout.has_layout(str(save.get("valley_layout_id", ""))):
 		return {}
-	elif save.has("map_exploration") and not _valid_map_exploration(save["map_exploration"], save["valley_layout_id"]):
-		return {}
+	elif save.has("map_exploration"):
+		var exploration := _unpack_map_exploration(save["map_exploration"], save["valley_layout_id"], version)
+		if exploration.is_empty():
+			return {}
+		save["map_exploration"] = exploration
 	if save.has("obsidian_cache_claimed"):
 		if typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL \
 				or (save["obsidian_cache_claimed"] and save["valley_layout_id"] != Layout.EXPANDED_ID):
@@ -159,27 +184,36 @@ static func unpack(parsed: Variant) -> Dictionary:
 	return save
 
 
-static func _valid_map_exploration(data: Variant, layout_id: String) -> bool:
-	if not _matches(data, {"enabled": TYPE_BOOL, "sectors": TYPE_ARRAY}):
-		return false
+## Returns {enabled, explored_flags} for MapExploration.reset(), or {} when the data is invalid.
+## Version 5 stores a packed bitset. Version 4 stored a list of sector IDs.
+static func _unpack_map_exploration(data: Variant, layout_id: String, version: int) -> Dictionary:
 	var dimensions := MapExploration.grid_dimensions(Layout.new(layout_id).ground_size)
 	var count := dimensions.x * dimensions.y
-	var sectors: Array = data["sectors"]
-	if sectors.size() > count:
-		return false
-	var seen := PackedByteArray()
-	seen.resize(count)
-	for raw in sectors:
-		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			return false
-		var number := float(raw)
-		if not is_finite(number) or number < 0.0 or number >= count or number != floorf(number):
-			return false
-		var id := int(number)
-		if seen[id] != 0:
-			return false
-		seen[id] = 1
-	return true
+	var flags := PackedByteArray()
+	if version >= 5:
+		if not _matches(data, {"enabled": TYPE_BOOL, "sector_count": TYPE_INT, "explored": TYPE_STRING}) 				or int(data["sector_count"]) != count:
+			return {}
+		flags = MapExploration.unpack_flags(data["explored"], count)
+		if flags.is_empty():
+			return {}
+	else:
+		if not _matches(data, {"enabled": TYPE_BOOL, "sectors": TYPE_ARRAY}):
+			return {}
+		var sectors: Array = data["sectors"]
+		if sectors.size() > count:
+			return {}
+		flags.resize(count)
+		for raw in sectors:
+			if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+				return {}
+			var number := float(raw)
+			if not is_finite(number) or number < 0.0 or number >= count or number != floorf(number):
+				return {}
+			var id := int(number)
+			if flags[id] != 0:
+				return {}
+			flags[id] = 1
+	return {"enabled": data["enabled"], "explored_flags": flags}
 
 
 static func _validate_farm_building(building: Dictionary) -> bool:

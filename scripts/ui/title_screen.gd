@@ -154,7 +154,7 @@ func _show_main_menu() -> void:
 func _refresh_save() -> void:
 	var result := GameState.read_campaign_save()
 	_continue.disabled = result.has("error")
-	_save_hint.text = str(result.get("error", ""))
+	_save_hint.text = "Incompatible save. Open Load Game for details." if result.get("incompatible", false) 		else str(result.get("error", ""))
 	_save_hint.visible = _continue.disabled
 
 
@@ -200,7 +200,12 @@ func _show_load() -> void:
 	var back := Look.button("Back", _close_page)
 	page.footer.add_child(back)
 	if result.has("error"):
-		page.content.add_child(Look.label(result["error"], &"QuietLabel"))
+		# The title only reads the save. It never changes or deletes it, even when incompatible.
+		if result.get("incompatible", false):
+			page.content.add_child(Look.label("Incompatible save", &"SectionTitle"))
+		var reason := Look.label(result["error"], &"QuietLabel")
+		reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		page.content.add_child(reason)
 		back.grab_focus()
 		return
 	var data: Dictionary = result["data"]
