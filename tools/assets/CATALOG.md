@@ -120,7 +120,7 @@ These models live under [the examples directory](examples/README.md) and can be 
 
 ## Overhaul blockout galleries
 
-**Blockouts published on 24 November 2026 and awaiting the owner's verdict.** They follow the concept picks above. Nothing is in `assets/` yet. The blockout GLBs, sheets and WAVs sit under `captures/galleries/`, which Git ignores. Generators live in `tools/assets/blockouts/` and `tools/audio/concepts/generate_a7_blockout.py`. The commands, checks and findings are in [OVERHAUL.md](OVERHAUL.md#overhaul-blockout-round-1).
+**Blockouts approved by the owner on 24 November 2026; final exports wait for the Phase O0 contracts.** They follow the concept picks above. Nothing is in `assets/` yet. The blockout GLBs, sheets and WAVs sit under `captures/galleries/`, which Git ignores. Generators live in `tools/assets/blockouts/` and `tools/audio/concepts/generate_a7_blockout.py`. The commands, checks and findings are in [OVERHAUL.md](OVERHAUL.md#overhaul-blockout-round-1).
 
 | Batch | Gallery (private) | Blockout output | Capture size |
 | --- | --- | --- | --- |

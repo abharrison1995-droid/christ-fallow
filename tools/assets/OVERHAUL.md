@@ -155,7 +155,7 @@ These assets are live in campaigns and retain their reviewed behavior.
 
 ## Overhaul concept round 1
 
-**Status: concepts approved by the owner on 24 November 2026. Blockouts are in review; see [blockout round 1](#overhaul-blockout-round-1).** This round covers the layout-independent batches A4, A5, A6, A7 and A8, plus A1 style tests for the two vertical-slice regions. It follows the [asset brief](OVERHAUL_ASSET_BRIEF.md). No blockouts or final exports have been made. Blockouts start only after the owner approves these concepts. The work runs in the `christ-fallow-assets` worktree on local branch `overhaul-assets-concepts`, made from `d30743d`. The owner chose this branch because another session holds `overhaul-assets` in the main folder.
+**Status: concepts approved by the owner on 24 November 2026. Blockouts approved the same day; see [blockout round 1](#overhaul-blockout-round-1).** This round covers the layout-independent batches A4, A5, A6, A7 and A8, plus A1 style tests for the two vertical-slice regions. It follows the [asset brief](OVERHAUL_ASSET_BRIEF.md). No blockouts or final exports have been made. Blockouts start only after the owner approves these concepts. The work runs in the `christ-fallow-assets` worktree on local branch `overhaul-assets-concepts`, made from `d30743d`. The owner chose this branch because another session holds `overhaul-assets` in the main folder.
 
 ### Galleries
 
@@ -246,20 +246,27 @@ These requests follow from the owner's picks. They need code outside the asset f
 
 ## Overhaul blockout round 1
 
-**Status: blockouts published on 24 November 2026, awaiting the owner's verdict.** These blockouts follow the owner's concept picks in [round 1](#owner-verdicts-24-november-2026). Phase O0 has not published the final contracts yet, so nothing has been exported to `assets/`. The blockout GLBs, sheets and WAVs stay under `captures/galleries/`, which Git ignores. Their sizes are recorded below because the binary storage policy is still open. The work is on local branch `overhaul-assets-concepts` in the `christ-fallow-assets` worktree.
+**Status: blockouts approved by the owner on 24 November 2026. Final exports wait for the Phase O0 contracts.** These blockouts follow the owner's concept picks in [round 1](#owner-verdicts-24-november-2026). Phase O0 has not published the final contracts yet, so nothing has been exported to `assets/`. The blockout GLBs, sheets and WAVs stay under `captures/galleries/`, which Git ignores. Their sizes are recorded below because the binary storage policy is still open. The work is on local branch `overhaul-assets-concepts` in the `christ-fallow-assets` worktree.
 
 ### Galleries
 
 | Batch | Gallery (private) | What it shows | Verdict |
 | --- | --- | --- | --- |
-| A5 Outpost | [Outpost Blockout](https://claude.ai/artifact/XwAdKwEdBA8EwUmDbL7CLy) | The stake ring and hide-tent post combined, collider, 4 damage stages, 3 stock levels, Sleeping Hut at 1.00, 1.20 and 1.35 scale, concept-to-blockout revision | Pending |
-| A6 Combat gear | [Combat Gear Blockout](https://claude.ai/artifact/D7tNngRvsxw3QDnvVATENq) | Bold tier-3 sets on all 7 lineages in Attack and Walk, tier steps per material, snapped projectiles in Hit, Walk and Attack, rest-pose-to-rig revision | Pending |
-| A1 Regional sets | [Region Kit Blockout](https://claude.ai/artifact/9UiMvpGupTgET9VsXwTnfT) | Valley kit (VB) and forest kit (FB), 3 variants per piece, both palettes in place, canopy cut-away before and after | Pending |
-| A4 Map art | [Map Art Blockout](https://claude.ai/artifact/8edQXS8JdeVfghP5R1N2n1) | 1600 × 900 map, framed ochre stamps at 32, 24 and 16 px, seamless bark-cloth tile before and after, puff waypoint sprite sheet | Pending |
-| A8 Interface and effects | [Interface Blockout](https://claude.ai/artifact/8AcU9Lf6FtQ1hZ9cX9g6LR) | Twin-bar readout in a 1600 × 900 HUD, stamp icon atlases at 64, 32 and 20 px, painted wound overlay atlas, puff smoke, R3 shrine and sparse lava sprite sheets | Pending |
-| A7 Audio | [Audio Blockout](https://claude.ai/artifact/YBJX1258HRgF6aP69YQoJV) | 21 cues × variants A and B at 44.1 kHz, a random-variant player per cue, loudness table | Pending |
+| A5 Outpost | [Outpost Blockout](https://claude.ai/artifact/XwAdKwEdBA8EwUmDbL7CLy) | The stake ring and hide-tent post combined, collider, 4 damage stages, 3 stock levels, Sleeping Hut at 1.00, 1.20 and 1.35 scale, concept-to-blockout revision | Approved |
+| A6 Combat gear | [Combat Gear Blockout](https://claude.ai/artifact/D7tNngRvsxw3QDnvVATENq) | Bold tier-3 sets on all 7 lineages in Attack and Walk, tier steps per material, snapped projectiles in Hit, Walk and Attack, rest-pose-to-rig revision | Approved |
+| A1 Regional sets | [Region Kit Blockout](https://claude.ai/artifact/9UiMvpGupTgET9VsXwTnfT) | Valley kit (VB) and forest kit (FB), 3 variants per piece, both palettes in place, canopy cut-away before and after | Approved |
+| A4 Map art | [Map Art Blockout](https://claude.ai/artifact/8edQXS8JdeVfghP5R1N2n1) | 1600 × 900 map, framed ochre stamps at 32, 24 and 16 px, seamless bark-cloth tile before and after, puff waypoint sprite sheet | Approved |
+| A8 Interface and effects | [Interface Blockout](https://claude.ai/artifact/8AcU9Lf6FtQ1hZ9cX9g6LR) | Twin-bar readout in a 1600 × 900 HUD, stamp icon atlases at 64, 32 and 20 px, painted wound overlay atlas, puff smoke, R3 shrine and sparse lava sprite sheets | Approved |
+| A7 Audio | [Audio Blockout](https://claude.ai/artifact/YBJX1258HRgF6aP69YQoJV) | 21 cues × variants A and B at 44.1 kHz, a random-variant player per cue, loudness table | Approved |
 
-### Assumptions to confirm
+### Owner verdict (24 November 2026)
+
+The owner reviewed all six blockout galleries and approved them as shown: "it all looks good". That approval covers the assumptions below, as they appear in the galleries. Two choices were not settled by it and stay open:
+
+- **Sleeping Hut size.** The gallery offers 1.20 and 1.35 scale. The owner has not picked one.
+- **A6 skinned armour.** The gallery asks whether finals should be skinned to the rig or stay rigid. Skinned is recommended and not yet confirmed.
+
+### Assumptions shown in the galleries
 
 - **A4 styles.** The owner picked both S1 and S2. The blockout uses charcoal (S1) for terrain linework and ochre stamps (S2) for pictograms. The frame shape stands for the place type.
 - **A8 lava embers.** No density was picked. The blockout uses the sparse option (A8-L1).
