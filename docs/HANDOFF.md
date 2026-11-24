@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Current phase: overhaul O0, foundations and spikes.** The work is on the local `overhaul` branch at `f363c9e`. All O0 measurement work is done. Two items remain before O1 starts: the owner's confirmation of the technology choices, and bringing the published asset contracts onto `overhaul`. [O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes)
+**Current phase: overhaul O0, foundations and spikes.** The work is on the local `overhaul` branch. This handoff was last updated at `7c58928`. All O0 measurement work is done. Two items remain before O1 starts: the owner's confirmation of the technology choices, and bringing the published asset contracts onto `overhaul`. [O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes)
 
 ### O0 status
 
@@ -27,7 +27,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 ### Next actions
 
 1. **Check the checkout.**
-   - Run `git status --short --branch`. `git rev-parse overhaul` should print `f363c9e` or a later commit.
+   - Run `git status --short --branch`. `git merge-base --is-ancestor 7c58928 overhaul` should exit `0`.
    - `git merge-base --is-ancestor pre-overhaul overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
 2. **Ask the owner to confirm the five technology choices.** The O0 exit requires this. Present the decisions from the table above with their result links.
@@ -53,7 +53,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ### Branches and ownership
 
-- **Gameplay branch.** Gameplay work lands on `overhaul`. The worktree branch `claude/asset-contract-review-3b8068` matches it at `f363c9e`. After each commit there, `overhaul` is fast-forwarded locally with `git branch -f overhaul claude/asset-contract-review-3b8068`.
+- **Gameplay branch.** Gameplay work lands on `overhaul`. The worktree branch `claude/asset-contract-review-3b8068` matches it. After each commit there, `overhaul` is fast-forwarded locally with `git branch -f overhaul claude/asset-contract-review-3b8068`.
 - **Asset agent.** It works on `overhaul-assets` in the main checkout and owns `assets/`, `tools/assets/`, `tools/audio/` and the asset documents. Gameplay agents do not edit those paths. [Asset brief](../tools/assets/OVERHAUL_ASSET_BRIEF.md)
 - **Spike branches.** These stay local and are never merged: `spike/s1-terrain` (`d2eafe6`), `spike/s2-nav` (`f203ebf`), `spike/s3-colony` (`3a61da1`), `spike/s4-combat` (`2ccb816`) and `spike/s5-wounds` (`17995e3`). Each has a README with its reproduction steps.
 - **Remote.** GitHub holds only `main` at `7cc148e`. Nothing from the overhaul has been pushed. Push only when the owner asks.
