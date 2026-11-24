@@ -120,7 +120,7 @@ These models live under [the examples directory](examples/README.md) and can be 
 
 ## Overhaul blockout galleries
 
-**Blockouts approved by the owner on 24 November 2026; final exports wait for the Phase O0 contracts.** They follow the concept picks above. Nothing is in `assets/` yet. The blockout GLBs, sheets and WAVs sit under `captures/galleries/`, which Git ignores. Generators live in `tools/assets/blockouts/` and `tools/audio/concepts/generate_a7_blockout.py`. The commands, checks and findings are in [OVERHAUL.md](OVERHAUL.md#overhaul-blockout-round-1).
+**Blockouts approved by the owner on 24 November 2026; O0 Step 5 contracts and the Step 6 Plain-Git `≤ 100 MB` budget are now published in [README.md](README.md#overhaul-asset-contracts).** They follow the concept picks above. Nothing is in `assets/` yet. The blockout GLBs, sheets and WAVs sit under `captures/galleries/`, which Git ignores. Generators live in `tools/assets/blockouts/` and `tools/audio/concepts/generate_a7_blockout.py`. The commands, checks and findings are in [OVERHAUL.md](OVERHAUL.md#overhaul-blockout-round-1).
 
 | Batch | Gallery (private) | Blockout output | Capture size |
 | --- | --- | --- | --- |
@@ -130,4 +130,15 @@ These models live under [the examples directory](examples/README.md) and can be 
 | A4 Map art | [Map Art Blockout](https://claude.ai/artifact/8edQXS8JdeVfghP5R1N2n1) | Bark-cloth tile at 512 and 256 px, pictogram atlases at 32, 24 and 16 px, waypoint sheet | 2.7 MB |
 | A8 Interface and effects | [Interface Blockout](https://claude.ai/artifact/8AcU9Lf6FtQ1hZ9cX9g6LR) | Icon atlases at 64, 32 and 20 px, wound overlay atlas, 3 effect sheets | 1.0 MB |
 | A7 Audio | [Audio Blockout](https://claude.ai/artifact/YBJX1258HRgF6aP69YQoJV) | 42 WAVs at 44.1 kHz, 21 cues × 2 variants | 14.0 MB |
+
+## Overhaul O0-aligned staged catalog (Waves 6–7C)
+
+**Status: 88/88 Owner Approved on 24 November 2026 (`13.31 MB` in `captures/galleries/ga-wave6-o0-contracts/glbs/`, `0 B` added to tracked `assets/`).** Validated by [verify_o0_contracts.py](overhaul/verify_o0_contracts.py) (`88/88 PASS`, `0` failures) and imported in isolated Godot 4.3 (`exit=0`, `88/88`, `0` error lines). See [OVERHAUL.md](OVERHAUL.md#overhaul-asset-batches-waves-17c--owner-approved-o0-aligned) for generator commands.
+
+| Owned Batch | Count | Staged Scope & Contract Verification |
+| --- | ---: | --- |
+| **A2 Landmarks & Shrines** | 28 | `6` shrines/ritual sites (`State_*`, cumulative `TierMark_1..3`, `Interact`, `FX_Activate`, split colliders), `4` monumental Bone Caves (`Stage_Main`, `CavePortalAnchor`, `InnerVoidOccluder`, `Interact`, 4 split colliders), `8` Signature Landmarks, `2` Anchors (`Antler Beacon`, `Obsidian Cache`), `8` Category Landmarks |
+| **A1 World, Rocks & Harvestables** | 14 | Flat 5-band volcanic strata `landmark_volcano_massif.glb` (`0` embedded textures), `3` World Features (`world_shallows_ford`, `world_waterfall_cascade`, `world_lava_caldera`), `8` Regional Rock Outcrops (`220` tris), compact `windbent_pine.glb` (`204` tris), new `flint_outcrop.glb` (`192` tris). Existing live `berry_thicket.glb`, `moss_limestone.glb`, and `riverbank_reeds.glb` remain untouched in `assets/models/environment/` per owner verdict |
+| **A3 Skinned Creatures (`25/25` O0 Ready)** | 25 | `15` new (`7` Apex + `8` Wildlife) + `10` upgraded existing live wildlife/apex GLBs (`cave_bear`, `deer`, `dire_wolf`, `mammoth`, `reedjaw`, `sabertooth`, `slateback_boar`, `tusked_boar`, `tyrannosaurus_sandjaw`, `velociraptor_embercrest`), all keeping published bone names/attack clips while adding rigid bone-parented `HitZone_*` (`8` verts, no `-col`) and full clip coverage |
+| **O9 Buildings (`16/16`) & Plinths (`5`)** | 21 | All `16` live non-Outpost building families (`14` handcrafted 6-lineage PSX kits including `1.35×` Sleeping Hut + `2` tight-budget `arena_pit`/`crop_field`) + `5` dry-stone plinths, preserving live anchors (`CampfireLight`/`FlameMesh`, `ArenaBrazierMount`, `ShamanLight`, `ArrowOrigin`, split gate piers) |
 

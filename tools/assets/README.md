@@ -219,7 +219,7 @@ The budgets come from the published GLBs in `assets/models/` and the approved bl
 | Audio variants and gain | Changed. Gain moves into `variant_groups.json`. |
 | Ragdolls | Confirmed. Generated in Godot. Wildlife bone names stay stable. |
 
-Still open, and not blocking final exports: the 2D atlas format, the pictogram key source, the asset-side audio levels, apex `Hit` and `Death` clips, and the new name-and-budget check. The binary storage policy (O0 step 6) still decides whether large exports can be committed.
+Automated name-and-budget validation is live in `tools/assets/overhaul/verify_o0_contracts.py` (`88/88 PASS`), and the Step 6 **Plain-Git `≤ 100 MB` size budget** is confirmed under [Delivery and verification](#delivery-and-verification). Remaining open items for the concept/blockout lane (`A4`/`A7`/`A8`, not blocking `A1–A3`/`O9` exports): the 2D atlas format, the pictogram key source, and final asset-side audio levels.
 
 ## Play the leader trial
 

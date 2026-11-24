@@ -153,7 +153,7 @@ These assets are live in campaigns and retain their reviewed behavior.
 | Ridge Signal Tower | Watchtower behavior, 380 HP, 20 wood, 10 stone, and 6 flint | The brazier and raised deck read at range. The arrow origin follows the active platform. |
 | Standing-Stone Gate | 430 HP, 18 stone and 4 wood | Two piers block movement. The gap stays open for the leader and AI through all standing stages. |
 
-## Overhaul asset batches (Waves 1–5b — Owner Approved, O0 aligned)
+## Overhaul asset batches (Waves 1–7C — Owner Approved, O0 aligned)
 
 Work on branch `overhaul-assets` produces concept, blockout, and O0-aligned preview galleries under `captures/galleries/` before final binaries are promoted into `assets/`. Final commits into `assets/` follow the owner-confirmed **O0 Step 6 Plain-Git Size Budget Policy** (`assets/ ≤ 100 MB` total; GLB `≤ 1.5 MB`; PNG `≤ 512 KB`; heightmap `≤ 10 MB`; WAV `≤ 1.5 MB`, `.ogg` permitted if needed). [Overhaul brief](OVERHAUL_ASSET_BRIEF.md) · [Binary & ownership policy](README.md#delivery-and-verification)
 
@@ -181,13 +181,10 @@ Work on branch `overhaul-assets` produces concept, blockout, and O0-aligned prev
 - **Isolated Godot 4.3 Import Check (24 Nov 2026 — Waves 4, 4b, 4c, 5 & 5b):** Staged `60` Wave 4 GLBs (`3,688,772 B`), `4` Wave 4b Bone Cave GLBs (`1,188,528 B` / `1,160.7 KB`), `6` Wave 4c Eerie Shrine GLBs (`2,752,268 B` / `2,687.8 KB`), `35` Wave 5 Tier 1–2 GLBs (`5,140,692 B` / `5,020.2 KB`), and `volcano_landmark_w5b.glb` (`405,104 B` / `395.6 KB`) in isolated temp projects and ran `--headless --editor --import`. Result: `exit 0`, `.import` created for `60/60`, `4/4`, `6/6`, `35/35`, and `1/1` GLBs respectively, `0` error lines.
 - **O0 Contract & Isolated Godot 4.3 Import Check (24 Nov 2026 — Waves 6, 6b, 7A, 7B & 7C):** Validated all `88` O0-aligned GLBs (`13.31 MB`) via `verify_o0_contracts.py` (`88/88 PASS`, `0` failures, `0` embedded images, `0` `LOD_Far`, clean `FactionTrim` hygiene, all `25/25` creatures carrying rigid bone-parented `HitZone_*` + full clips, `16/16` O9 buildings passing all live anchor checks, and `windbent_pine` + `flint_outcrop` `<= 250` tris) and imported all `88` GLBs in an isolated Godot 4.3 temp copy via `--headless --editor --import` (`exit=0`, `imported=88/88`, `error_lines=0`).
 
-### Gameplay integration requests (for gameplay agent on `overhaul`)
+### Promotion & handoff status (Phase O0+)
 
-- **A4 / O6:** Locked picks: `Alt A` Sun-Cured Elk Hide (World Map), `Alt B` Smoked Hearth Vellum (Valley Radar), `Hatch A` Classic Contour Hachures, `Water A` Dry-Brush Indigo (`256×256` bases + `64×64` atlases). Ready for O0/O6 texture/UI contract confirmation before exporting into `assets/ui/map/`.
-- **A5 / O4b:** Locked pick: `Alt A` Timber Supply Stockade (`4` stages + `Collider-convcolonly` + brazier anchors). Ready for O0 building contracts before publishing `outpost_stages.glb` to `assets/models/buildings/`.
-- **A6 / O5:** Locked cross-lineage zone armour (Tiers I–III) + stuck arrow/javelin props. Confirm zone armour attachment bones and stuck-projectile socket convention in Phase O0 contracts before publishing modular gear GLBs to `assets/models/gear/`.
-- **A8 / O5–O6:** Locked picks: `Style A` Flint & Bone badges + `Stamina A` Notched Leather Strap + `64×64` PSX wound masks & VFX strips. Confirm shader mask UV/channel contract from Spike S5 before publishing to `assets/`.
-- **A7 / O5–O10:** Locked 24 audio cues (`swing_whoosh_*`, `impact_*`, `guard_*`, `exhausted_breathing`, `shrine_*`, `lava_hiss_loop`, `waterfall_loop`, all 8 regional ambience loops) before exporting final WAVs into `assets/audio/`.
+- **Staged & ready in `captures/galleries/ga-wave6-o0-contracts/glbs/` (`88/88 PASS`, `13.31 MB`, `0 B` in `assets/`):** All owned **A1** (`14`), **A2** (`28`), **A3** (`25`: `15` new + `10` upgraded live wildlife/apex), and **O9** (`21`: `16/16` live non-Outpost building families + `5` dry-stone plinths) assets are O0-aligned, Owner Approved, and clean in isolated Godot 4.3 `--headless --editor --import` (`88/88`, `0` error lines), ready for phased promotion into tracked `assets/` as Phases O1–O9 consume them. Live `berry_thicket.glb`, `moss_limestone.glb`, and `riverbank_reeds.glb` stay unmodified in `assets/models/environment/` per owner verdict.
+- **Concept/blockout lane (`A4–A8`):** Locked picks from Waves 1–3 (`A4` Alt A/Alt B/Hatch A/Water A, `A5` Timber Supply Stockade Outpost, `A6` cross-lineage zone armour Tiers I–III & stuck projectiles, `A7` 24 audio cues, `A8` Flint & Bone HUD/wounds/VFX) belong to `tools/assets/concepts/` & `tools/assets/blockouts/` per the [batch ownership split](README.md#delivery-and-verification).
 
 ## Overhaul concept round 1
 
@@ -276,13 +273,13 @@ These requests follow from the owner's picks. They need code outside the asset f
 - **A7 random variants (O5–O10).** `SoundManager` should pick a random variant each time a cue plays. Exports will use `<cue>_a` and `<cue>_b` file names, and the shrine stingers use the same pattern.
 - **A5 larger Sleeping Hut (O9).** The owner picked 1.35 scale for the Sleeping Hut, which gives a footprint radius of about 3.2 m. A larger hut changes its collider and navigation footprint, so the scale belongs in the O9 building contract.
 - **A1 canopy cut-away (O8/O9), approved by the owner.** At command zoom the dense-forest crowns hide the ground completely. The style test hides crowns near the camera's line of sight and around the focus point, plus trunks on the camera half of that line. In the game this would need a shader fade or per-instance visibility driven by the camera.
-- **A5 stock display (O4b), approved by the owner.** `BuildingEntity` needs to show the `Stock_Empty`, `Stock_Half` and `Stock_Full` child nodes according to stored resources. These node names are proposed and not yet in a contract.
+- **A5 stock display (O4b), confirmed.** `BuildingEntity` shows the `Stock_Empty`, `Stock_Half`, and `Stock_Full` child nodes according to stored resources. Confirmed in O0 Step 5 contracts (directly under `outpost_stages.glb` root).
 - **A6 per-zone armour (O5).** Tiers grow coverage, as the owner approved. The mixed sets assume armour is equipped per zone: head, torso, arms and legs. The current `ARMOR_DEFS` treat armour as one item. Stuck projectiles need a socket convention and a lifetime rule.
 - **A4 zoom detail (O6).** The map concepts show more pictograms at closer zoom, in three levels. The World Map overlay would need per-category zoom thresholds.
 
 ## Overhaul blockout round 1
 
-**Status: blockouts approved by the owner on 24 November 2026. Final exports wait for the Phase O0 contracts.** These blockouts follow the owner's concept picks in [round 1](#owner-verdicts-24-november-2026). Phase O0 has not published the final contracts yet, so nothing has been exported to `assets/`. The blockout GLBs, sheets and WAVs stay under `captures/galleries/`, which Git ignores. Their sizes are recorded below because the binary storage policy is still open. The work is on local branch `overhaul-assets-concepts` in the `christ-fallow-assets` worktree.
+**Status: blockouts approved by the owner on 24 November 2026.** These blockouts follow the owner's concept picks in [round 1](#owner-verdicts-24-november-2026). Both the Phase O0 Step 5 contracts and the confirmed Step 6 Plain-Git `≤ 100 MB` binary size budget are now published in [README.md](README.md#overhaul-asset-contracts). The earlier blockout captures remain under `captures/galleries/`, which Git ignores; the work originated on local branch `overhaul-assets-concepts` in the `christ-fallow-assets` worktree.
 
 ### Galleries
 
@@ -350,7 +347,7 @@ python tools/assets/blockouts/build_blockout_galleries.py --site <scratch folder
 
 ### Asset contracts
 
-**Status: agreed on 24 November 2026, not yet published.** Phase O0 step 5 asks for the overhaul asset contracts. The asset agent drafted them at the owner's request, and the owner confirmed the triangle budgets the same day. The gameplay agent then reviewed the nine proposed items in session `asset-contract-review`. It confirmed seven, confirmed one with a rename and changed one. Its decisions are in `docs/OVERHAUL_PLAN.md`, section "O0 step 5 — gameplay review of the draft asset contracts", as local commit `b8e2497` on branch `claude/asset-contract-review-3b8068`, which is not merged. The agreed contracts are in the pipeline guide under [Overhaul asset contracts](README.md#overhaul-asset-contracts), with a review record.
+**Status: published on `overhaul` and `overhaul-assets` (24 November 2026).** Phase O0 step 5 established the overhaul asset contracts (`docs/OVERHAUL_PLAN.md`, section "O0 step 5 — gameplay review of the draft asset contracts", merged into both `overhaul` and `overhaul-assets`), and O0 step 6 confirmed the Plain-Git `≤ 100 MB` size budget. Automated validation is live in [verify_o0_contracts.py](overhaul/verify_o0_contracts.py) (`88/88 PASS` on Waves 6–7C). See the published specification in [Overhaul asset contracts](README.md#overhaul-asset-contracts).
 
 - **Renamed.** Armour files and meshes use the code's spelling: `assets/models/gear/armor/armor_<material>_t<tier>_<zone>.glb`, mesh `Armor_<Zone>`. Each GLB carries the full 17-bone rest skeleton, which the game discards after binding. Optional `_<lineage>` fit variants cover bodies that clip, so the armour gallery must show every set on Goliath and Stalker.
 - **Changed.** The proposed A7 per-cue gain request is withdrawn. Gain moves into `assets/audio/sfx/variant_groups.json` as `gain_db` per cue, clamped by the game to −12…+6 dB. The asset agent sets it during each loudness pass.

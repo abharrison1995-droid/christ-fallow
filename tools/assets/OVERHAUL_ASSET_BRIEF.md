@@ -8,7 +8,7 @@
 - You own `assets/`, `tools/assets/`, `tools/audio/`, and the asset documents ([catalog](CATALOG.md), [overhaul tracker](OVERHAUL.md), [pipeline guide](README.md)).
 - Never edit `scripts/`, `scenes/`, `project.godot`, or gameplay data such as `GameData`. If an asset needs a code change to appear in game, write the request in the [overhaul tracker](OVERHAUL.md) for the gameplay agent.
 - Owner-approved batches merge into `overhaul` only at phase checkpoint tags. Don't merge anything the owner hasn't approved.
-- Follow the repository binary policy set in Phase O0 (Git LFS or a size budget). Until the owner confirms it, keep large exports out of commits and record their sizes.
+- Follow the repository **O0 Step 6 Plain-Git Size Budget Policy** (`assets/ ≤ 100 MB` total; `.glb ≤ 1.5 MB`; `.png ≤ 512 KB`; heightmap `≤ 10 MB`; `.wav ≤ 1.5 MB`, see [README.md](README.md#delivery-and-verification)), and keep unpromoted staging binaries out of commits until their target phase consumes them.
 
 ## Read first
 
@@ -36,7 +36,7 @@ Revisions come back with before-and-after images. A batch is done only when the 
 
 ## Contracts
 
-The overhaul asset contracts (scale, polygon and texture budgets, node names, shrine state nodes, creature hit-zone markers, armour attachment bones, and dressing-kit naming inside `Stage_*` nodes) are published in the [pipeline guide](README.md) during Phase O0. **Wait for those notes before you make final exports.** Concepts and blockouts can start now.
+The overhaul asset contracts (scale, polygon and texture budgets, node names, shrine state nodes, creature hit-zone markers, armour attachment bones, and dressing-kit naming inside `Stage_*` nodes) are published in the [pipeline guide](README.md#overhaul-asset-contracts) and validated by [verify_o0_contracts.py](overhaul/verify_o0_contracts.py).
 
 The existing contracts still apply:
 
