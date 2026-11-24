@@ -238,7 +238,7 @@ The Blender scripts share `concept_scene.py`, which builds the scene, adds dista
 These requests follow from the owner's picks. They need code outside the asset folders, so the gameplay agent decides how to schedule them.
 
 - **A7 random variants (O5–O10).** `SoundManager` should pick a random variant each time a cue plays. Exports will use `<cue>_a` and `<cue>_b` file names, and the shrine stingers use the same pattern.
-- **A5 larger Sleeping Hut (O9).** The owner wants the Sleeping Hut a little bigger beside the Outpost. A larger hut changes its collider and navigation footprint, so the scale belongs in the O9 building contract.
+- **A5 larger Sleeping Hut (O9).** The owner picked 1.35 scale for the Sleeping Hut, which gives a footprint radius of about 3.2 m. A larger hut changes its collider and navigation footprint, so the scale belongs in the O9 building contract.
 - **A1 canopy cut-away (O8/O9), approved by the owner.** At command zoom the dense-forest crowns hide the ground completely. The style test hides crowns near the camera's line of sight and around the focus point, plus trunks on the camera half of that line. In the game this would need a shader fade or per-instance visibility driven by the camera.
 - **A5 stock display (O4b), approved by the owner.** `BuildingEntity` needs to show the `Stock_Empty`, `Stock_Half` and `Stock_Full` child nodes according to stored resources. These node names are proposed and not yet in a contract.
 - **A6 per-zone armour (O5).** Tiers grow coverage, as the owner approved. The mixed sets assume armour is equipped per zone: head, torso, arms and legs. The current `ARMOR_DEFS` treat armour as one item. Stuck projectiles need a socket convention and a lifetime rule.
@@ -261,16 +261,16 @@ These requests follow from the owner's picks. They need code outside the asset f
 
 ### Owner verdict (24 November 2026)
 
-The owner reviewed all six blockout galleries and approved them as shown: "it all looks good". That approval covers the assumptions below, as they appear in the galleries. Two choices were not settled by it and stay open:
+The owner reviewed all six blockout galleries and approved them as shown: "it all looks good". That approval covers the assumptions below, as they appear in the galleries. Two choices were not settled by it. The owner has since settled one:
 
-- **Sleeping Hut size.** The gallery offers 1.20 and 1.35 scale. The owner has not picked one.
+- **Sleeping Hut size: 1.35 scale (A5-H3), picked by the owner on 24 November 2026.** That puts the hut's footprint radius at about 3.2 m, level with the Outpost.
 - **A6 skinned armour.** The gallery asks whether finals should be skinned to the rig or stay rigid. Skinned is recommended and not yet confirmed.
 
 ### Assumptions shown in the galleries
 
 - **A4 styles.** The owner picked both S1 and S2. The blockout uses charcoal (S1) for terrain linework and ochre stamps (S2) for pictograms. The frame shape stands for the place type.
 - **A8 lava embers.** No density was picked. The blockout uses the sparse option (A8-L1).
-- **A5 Sleeping Hut size.** The owner asked for "a bit bigger". The gallery offers 1.20 and 1.35 scale beside the current hut.
+- **A5 Sleeping Hut size.** The owner asked for "a bit bigger". The gallery offered 1.20 and 1.35 scale beside the current hut, and the owner picked 1.35.
 
 ### Commands
 
