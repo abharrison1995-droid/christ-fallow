@@ -152,3 +152,27 @@ These assets are live in campaigns and retain their reviewed behavior.
 | Reed Granary | Storage Mound behavior, 320 HP, 12 wood and 10 stone | Damage reads through a missing lid, spilled grain, and a collapsed deck. |
 | Ridge Signal Tower | Watchtower behavior, 380 HP, 20 wood, 10 stone, and 6 flint | The brazier and raised deck read at range. The arrow origin follows the active platform. |
 | Standing-Stone Gate | 430 HP, 18 stone and 4 wood | Two piers block movement. The gap stays open for the leader and AI through all standing stages. |
+
+## Overhaul asset batches (proposed — waiting on owner approval)
+
+Work on branch `overhaul-assets` produces concept, blockout, and final galleries under `captures/galleries/` before any binaries are exported into `assets/`. Final exports into `assets/` wait for Phase O0 contracts and repository binary policy confirmation. [Overhaul brief](OVERHAUL_ASSET_BRIEF.md) · [Overhaul plan](../../docs/OVERHAUL_PLAN.md#o8--asset-addition-and-overhaul-gallery-ga)
+
+| Batch | Stage & Gallery | Generator Command | Binary Status (`assets/`) | Owner Verdict |
+| --- | --- | --- | --- | --- |
+| **A4** Map art (2D) | Wave 1 & Wave 2 Blockouts **Owner Approved (24 Nov 2026)** (`Alt A` Map Hide + `Alt B` Radar Vellum + `Hatch A` + `Water A`, `64×64` atlases) | `python tools/assets/overhaul/gen_w2_a4_a8_blockouts.py` | 0 B added (`256×256` bases + `64×64` sprite atlases staged in `captures/`) | Wave 2 Approved (Queued for O0/O6) |
+| **A5** Outpost building | Wave 1 & Wave 2 Blockout **Owner Approved (24 Nov 2026)** (`Alt A` Timber Supply Stockade) | `powershell -ExecutionPolicy Bypass -File .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\overhaul\gen_w2_a5_a6_blockouts.py` + `compose_w2_galleries.py` | 0 B added (`outpost_stockade_w2_stages.glb` `166.4 KB` in `captures/`) | Wave 2 Approved (Queued for O0/O4b) |
+| **A6** Combat gear & stuck projectiles | Wave 1 & Wave 2 Cross-Lineage Fit **Owner Approved (24 Nov 2026)** | `powershell -ExecutionPolicy Bypass -File .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\overhaul\gen_w2_a5_a6_blockouts.py` + `compose_w2_galleries.py` | 0 B added (38 W1 + 3 W2 GLBs in `captures/`) | Wave 2 Approved (Queued for O0/O5) |
+| **A7** Audio previews | Wave 1 & Wave 2 Approved (`a7.html`, 18 WAVs); Wave 3 adds 6 regional loops (`ga-wave3-world-and-gb/a7.html`) | `python tools/audio/generate_overhaul_audio_concepts.py` · `generate_w3_regional_ambience.py` | 0 B added (18 W1 + 6 W3 WAVs in `captures/`) | Wave 3 Awaiting Owner Approval |
+| **A8** UI & VFX | Wave 1 & Wave 2 Blockout **Owner Approved (24 Nov 2026)** (`Style A` Flint & Bone + `Stamina A` Notched Strap) | `python tools/assets/overhaul/gen_w2_a4_a8_blockouts.py` | 0 B added (`64/32 px` atlases, 12 wound masks & VFX strips in `captures/`) | Wave 2 Approved (Queued for O0/S5) |
+| **A1–A3** Regions, landmarks, shrines & creatures | Pre-G1 & VS **Owner Approved (24 Nov 2026)**; Wave 3 adds 6 regions (24 GLBs), 4 shrines + anchors (6 GLBs), 5 Apex rigs (5 GLBs) | `gen_w3_a1_six_regions.py` · `gen_w3_a2_shrines_and_landmarks.py` · `gen_w3_a3_five_apex.py` | 0 B added (14 VS + 35 W3 GLBs in `captures/`) | Wave 3 Awaiting Owner Approval (Finalised after G1/GV) |
+| **O9 (GB Pilot)** Lineage kits, materials & plinths | Wave 3 GB Pilot (`ga-wave3-world-and-gb/o9-pilot.html`): 6 lineage kits, 5 material sets, 15° slope plinth | `powershell -ExecutionPolicy Bypass -File .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\overhaul\gen_w3_o9_gb_pilot.py` | 0 B added (11 pilot GLBs in `captures/`) | Wave 3 Awaiting Owner Approval |
+
+- **Isolated Godot 4.3 Import Check (24 Nov 2026):** Staged all `18` Wave 2 GLBs and `46` Wave 3 GLBs (`64` total) in an isolated temp project and ran `--headless --editor --import`. Result: `exit 0`, `.import` created for all `64` GLBs (`W2=18`, `W3=46`), `0` errors.
+
+### Gameplay integration requests (for gameplay agent on `overhaul`)
+
+- **A4 / O6:** Confirm preferred hide canvas (`Alt A–D`), hatching style (`A–C`), and water/cliff style (`A–C`) before exporting final sprite sheets/textures into `assets/ui/map/`.
+- **A5 / O4b:** Confirm Outpost alternative (`Alt A–C`) and Phase O0 building contracts before publishing `outpost_stages.glb` to `assets/models/buildings/`.
+- **A6 / O5:** Confirm zone armour attachment bones and stuck-projectile socket convention in Phase O0 contracts before publishing modular gear GLBs to `assets/models/gear/`.
+- **A8 / O5–O6:** Confirm combat icon style (`Style A Flint` vs `Style B Ochre`) and stamina HUD element (`A–C`), plus shader mask UV/channel contract from Spike S5.
+- **A7 / O5–O10:** Confirm audio cues (`swing_whoosh_*`, `impact_*`, `guard_*`, `exhausted_breathing`, `shrine_*`, `lava_hiss_loop`, `waterfall_loop`, region loops) before exporting final WAVs into `assets/audio/`.
