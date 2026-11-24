@@ -5,6 +5,8 @@ const Drafts = preload("res://scripts/tools/overhaul_layout_drafts.gd")
 const Verify = preload("res://scripts/tools/verify_overhaul_layout.gd")
 const TravelTime = preload("res://scripts/tools/travel_time.gd")
 const Cartography = preload("res://scripts/ui/hide_map_renderer.gd")
+const ApprovedLayout = preload("res://data/world/crown_ridges.tres")
+const APPROVED_ID := "crown_ridges"
 const GALLERY_TEMPLATE := "res://tools/world_layout/g1_gallery.html"
 const MAP_SIZE := Vector2i(1180, 1180)
 
@@ -26,6 +28,10 @@ func _option(prefix: String) -> String:
 
 
 func _run() -> void:
+	if ApprovedLayout.id != APPROVED_ID or not Drafts.DRAFTS.has(APPROVED_ID):
+		push_error("The approved Gate G1 resource must have the Crown Ridges layout ID.")
+		quit(1)
+		return
 	var check_only := "--check-only" in OS.get_cmdline_user_args()
 	_output = _option("--out-dir=").replace("\\", "/")
 	if not check_only:
@@ -46,7 +52,7 @@ func _run() -> void:
 		_create_viewport()
 	var comparison: Array[Dictionary] = []
 	for id in Drafts.DRAFTS:
-		var layout := Drafts.build(id)
+		var layout: Resource = ApprovedLayout if id == APPROVED_ID else Drafts.build(id)
 		var report := Verify.inspect(layout)
 		if not report["passed"]:
 			for issue in report["issues"]:
@@ -54,6 +60,8 @@ func _run() -> void:
 			quit(1)
 			return
 		_log_report(layout, report)
+		if id == APPROVED_ID:
+			print("PASS approved Crown Ridges resource at %s" % layout.resource_path)
 		if not check_only:
 			var entry := await _capture_layout(layout, report)
 			if entry.is_empty():

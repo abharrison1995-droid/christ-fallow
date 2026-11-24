@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. O1 is at [Gate G1 review](#g1-review-and-verification). Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. [O1](#o1--world-layout-sketch-gate-g1) is complete with Crown Ridges approved for O2. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -250,9 +250,9 @@ These rules apply to every item:
    - points of interest every 45–60 s along main routes, and sparse interiors (W15)
    - shrine candidates at least 300 m from any colony (W34)
    - regions matched to tribes (W13), 2–3 wild regions (W19), 4–6 named landmarks plus a signature landmark in each region (W41), and assigned distance rings (P10)
-4. **Gate G1 open for review.** The owner can select an alternative or request revisions using the gallery. The selected resource is committed after approval. [Gate G1 gallery](../captures/galleries/g1/index.html)
+4. **Gate G1 approved on 24 November 2026.** The owner chose Crown Ridges. Its checked-in resource matches the reviewed gallery file byte for byte. [Crown Ridges resource](../data/world/crown_ridges.tres) · [Gate G1 gallery](../captures/galleries/g1/index.html)
 
-**Exit.** The owner has approved one layout, and its data file is committed. The constraint report passes.
+**Exit passed.** The approved Crown Ridges data is in version control and passes the layout checker.
 
 ### G1 review and verification
 
@@ -261,7 +261,7 @@ The three draft resources describe the same 6 × 6 km extent with different terr
 | Layout | Near rivals, walking min | Far rivals, walking min | Rival neighbours, walking min | Longest fallback ratio | Regions and landmarks |
 | --- | --- | --- | --- | --- | --- |
 | River Gates | 4.99 and 4.97 | 7.84 and 7.72 | 8.29–9.98 | 1.55× | 7 regions, 42 landmarks |
-| Crown Ridges | 5.15 and 5.08 | 7.72 and 7.78 | 8.40–9.67 | 1.53× | 8 regions, 48 landmarks |
+| **Crown Ridges (approved)** | 5.15 and 5.08 | 7.72 and 7.78 | 8.40–9.67 | 1.53× | 8 regions, 48 landmarks |
 | Reedwater Basin | 5.13 and 4.98 | 7.68 and 7.69 | 8.28–9.60 | 1.53× | 7 regions, 42 landmarks |
 
 For each draft the checker finds two routes for all ten colony pairs and reports both lengths. The fallback shares no road edge, intermediate colony, or marked crossing with its primary route. At least 81% of each fallback lies more than 120 m from the primary. Main-road stops are 45–60 seconds apart at the 6 m/s reference walk. There are 26–32 shrine candidates per draft, with the closest sites 356–438 m from a colony. The travel estimates use the authored roads and current sprint and mount speeds. O2 verifies those estimates on physical terrain.
@@ -273,10 +273,12 @@ Run commands from the project root. Set fresh scratch directories for `APPDATA` 
 ```powershell
 $gallery = Join-Path $project 'captures/galleries/g1'
 $art = Join-Path $project 'captures/galleries/ga-wave2-blockout/a4/pack'
+$reviewOut = Join-Path $env:TEMP ('cf-g1-review-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
 $fogOut = Join-Path $env:TEMP ('cf-g1-fog-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
 $rallyOut = Join-Path $env:TEMP ('cf-g1-rally-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
 & $godot --headless --path $project --quit-after 360 -s res://scripts/tools/build_g1_gallery.gd -- --check-only
 Invoke-FallowCheck build_g1_gallery.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 500 -GameArgs @("--out-dir=$gallery", "--map-art=$art")
+Invoke-FallowCheck build_g1_gallery.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 500 -GameArgs @("--out-dir=$reviewOut", "--map-art=$art")
 Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$fogOut")
 Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$rallyOut")
 ```
@@ -287,12 +289,14 @@ Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 1200 
 | Forward+ G1 gallery | All resources round-tripped. Saved 3 overviews, 22 region maps and 30 route maps. The 55 PNGs are distinct, the file references resolve, and the generated JavaScript passed syntax check. | `cf-beb7d3/godot.log` |
 | Forward+ Map Fog | 84 checks passed, including the World Map and Valley Radar entry points, exploration and reload. | `cf-77cc7e/godot.log` |
 | Forward+ Warband Rally | 27 checks passed, including map rally placement, command replacement, pass-through navigation and reload. | `cf-9788e4/godot.log` |
+| Headless after G1 approval | The tracked Crown Ridges resource passed all ten colony-pair route checks and the site and terrain-input checks. The other alternatives and rejection cases also passed. | `cf-g1-approval-a7f5b9/check.log` |
+| Forward+ gallery after G1 approval | Loaded the tracked resource, round-tripped the data, and rendered all 55 maps into scratch. | `cf-fc65d8/godot.log` |
 
 The Godot 4.3 Forward+ runs used Vulkan on AMD Radeon Graphics and exited 0 with clean engine logs.
 
 ## O2 — Terrain, navigation and camera engine
 
-**Goal.** Make the approved layout traversable at full scale with the technology chosen in O0.
+**Goal.** Make Crown Ridges traversable at full scale with the technology chosen in O0. Bake the terrain from the [approved layout resource](../data/world/crown_ridges.tres).
 
 1. Terrain streaming, collision, LOD, 1.5 km silhouettes, and regional distance haze (W6, W29).
 2. Navigation with cliff, deep water, and lava blocking, wadeable shallows and fords, and lava contact damage (W7, W8, W23). Port the obstacle ref-counting and gate clearance from [ValleyNavigation](../scripts/core/valley_navigation.gd), and `HumanUnit._steer_toward()` route caching.

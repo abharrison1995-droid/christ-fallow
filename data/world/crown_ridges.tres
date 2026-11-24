@@ -1,0 +1,1473 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/overhaul_world_layout.gd" id="1_x1mqb"]
+
+[resource]
+script = ExtResource("1_x1mqb")
+id = "crown_ridges"
+title = "Crown Ridges"
+summary = "The western river and the highland ridge place fords and passes on different approaches. A marsh opens a third wild region in the southeast."
+height_seed = 249
+heightmap_source = {
+"encoding": "r16le",
+"max_height_m": 800.0,
+"sample_spacing_m": 2,
+"shared_edge_samples": true,
+"tile_size_m": 1500,
+"tiles_across": 4
+}
+elevation_stamps = Array[Dictionary]([{
+"at": Vector2(110, -90),
+"radii": Vector2(1180, 1040),
+"rise_m": 80.0
+}, {
+"at": Vector2(-1610, -590),
+"radii": Vector2(1180, 1040),
+"rise_m": 145.0
+}, {
+"at": Vector2(1840, 280),
+"radii": Vector2(1180, 1040),
+"rise_m": 45.0
+}, {
+"at": Vector2(320, -2730),
+"radii": Vector2(1180, 1040),
+"rise_m": 330.0
+}, {
+"at": Vector2(-610, 2510),
+"radii": Vector2(1180, 1040),
+"rise_m": 260.0
+}, {
+"at": Vector2(950, 1480),
+"radii": Vector2(1180, 1040),
+"rise_m": 225.0
+}, {
+"at": Vector2(-1100, -1530),
+"radii": Vector2(1180, 1040),
+"rise_m": 490.0
+}, {
+"at": Vector2(1770, 1175),
+"radii": Vector2(1180, 1040),
+"rise_m": 25.0
+}, {
+"at": Vector2(-485, 2850),
+"radii": Vector2(605, 480),
+"rise_m": 375.0
+}])
+regions = Array[Dictionary]([{
+"at": Vector2(110, -90),
+"biome": "valley",
+"id": "home",
+"name": "Awakening Valley",
+"outline": PackedVector2Array(1278.78, -1325.38, 887.595, 503.675, -370.296, 1176.69, -1129.76, 966.374, -651.632, -678.385, 218.699, -1409.71),
+"resource": "river clay"
+}, {
+"at": Vector2(-1610, -590),
+"biome": "forest",
+"id": "forest",
+"name": "Sunbough Forest",
+"outline": PackedVector2Array(-651.632, -678.385, -1129.76, 966.374, -3000, 1569.68, -3000, -1952.5),
+"resource": "heartwood"
+}, {
+"at": Vector2(1840, 280),
+"biome": "shore",
+"id": "shore",
+"name": "Reedwater Shore",
+"outline": PackedVector2Array(3000, -2194.57, 3000, 820.964, 1116.81, 673.675, 887.596, 503.675, 1278.78, -1325.38),
+"resource": "fish and reeds"
+}, {
+"at": Vector2(320, -2730),
+"biome": "highlands",
+"id": "ridge",
+"name": "Earthroot Highlands",
+"outline": PackedVector2Array(-1125.21, -3000, 3000, -3000, 3000, -2194.57, 1278.78, -1325.38, 218.699, -1409.71),
+"resource": "flint and stone"
+}, {
+"at": Vector2(-610, 2510),
+"biome": "volcanic",
+"id": "badlands",
+"name": "Embercrest Badlands",
+"outline": PackedVector2Array(833.558, 3000, -3000, 3000, -3000, 1569.68, -1129.76, 966.374, -370.296, 1176.69),
+"resource": "obsidian"
+}, {
+"at": Vector2(950, 1480),
+"biome": "canyon",
+"id": "canyon",
+"name": "Splitstone Canyon",
+"outline": PackedVector2Array(1982.09, 3000, 833.558, 3000, -370.296, 1176.69, 887.596, 503.675, 1116.81, 673.675),
+"resource": "red ochre"
+}, {
+"at": Vector2(-1100, -1530),
+"biome": "mountain",
+"id": "peaks",
+"name": "Crown Peaks",
+"outline": PackedVector2Array(-3000, -3000, -1125.21, -3000, 218.699, -1409.71, -651.632, -678.385, -3000, -1952.5),
+"resource": "chert"
+}, {
+"at": Vector2(1770, 1175),
+"biome": "marsh",
+"id": "marsh",
+"name": "Siltfen Marsh",
+"outline": PackedVector2Array(3000, 820.964, 3000, 3000, 1982.09, 3000, 1116.81, 673.675),
+"resource": "bog iron"
+}])
+colonies = Array[Dictionary]([{
+"at": Vector2(110, -90),
+"faction": 0,
+"id": "home",
+"name": "Awakening Camp",
+"region": "home",
+"ring": "home"
+}, {
+"at": Vector2(-1610, -590),
+"faction": 2,
+"id": "forest",
+"name": "Sun-Stalkers",
+"region": "forest",
+"ring": "middle"
+}, {
+"at": Vector2(1840, 280),
+"faction": 3,
+"id": "shore",
+"name": "Swift-Fang Clan",
+"region": "shore",
+"ring": "middle"
+}, {
+"at": Vector2(320, -2730),
+"faction": 4,
+"id": "ridge",
+"name": "Earth-Root Tribe",
+"region": "ridge",
+"ring": "outer"
+}, {
+"at": Vector2(-610, 2510),
+"faction": 1,
+"id": "badlands",
+"name": "Crag-Goliaths",
+"region": "badlands",
+"ring": "outer"
+}])
+barriers = Array[Dictionary]([{
+"half_width_m": 28.0,
+"id": "fallow_river",
+"kind": "river",
+"line": PackedVector2Array(-920, -3000, -770, -2100, -660, -1380, -410, -750, -210, -200, -315, 580, -570, 1550, -1000, 3000),
+"name": "Fallow River",
+"shallows_m": 19.0,
+"surface_y_m": 45.0
+}, {
+"half_width_m": 82.0,
+"id": "crown_wall",
+"kind": "ridge",
+"line": PackedVector2Array(-1150, -1500, -560, -1260, 50, -1390, 830, -1690, 1380, -1560, 1700, -1700),
+"name": "Crown Escarpment"
+}, {
+"half_width_m": 73.0,
+"id": "splitstone_wall",
+"kind": "canyon",
+"line": PackedVector2Array(1100, 730, 1270, 1060, 1390, 1580, 1640, 1760),
+"name": "Splitstone Gorge"
+}, {
+"id": "lake",
+"kind": "lake",
+"landmark_anchor": Vector2(1980, 80),
+"name": "Lake Reedwater",
+"outline": PackedVector2Array(2914.6, 80, 2929.85, 214.38, 2915, 348.223, 2872.7, 464.101, 2814.72, 555.815, 2752.16, 629.485, 2688.82, 692.753, 2622.67, 744.069, 2552.17, 773.392, 2480, 773.37, 2410.38, 748.856, 2343.8, 713.971, 2275.98, 678.669, 2203.62, 638.006, 2131.46, 575.46, 2072.9, 478.184, 2041.87, 350.155, 2042.3, 210.749, 2064.6, 79.9999, 2092.77, -35.6738, 2116.26, -144.286, 2136.58, -255.899, 2163.58, -369.799, 2205.79, -473.619, 2263.82, -554.324, 2331.95, -609.089, 2404.57, -644.732, 2480, -666.63, 2557.99, -669.267, 2634.51, -639.186, 2700.98, -568.407, 2749.99, -465.098, 2782.6, -350.154, 2809.02, -241.816, 2840.61, -142.354, 2879.39, -39.3038),
+"shore": PackedVector2Array(2981.07, 80, 2998.65, 226.511, 2981.53, 372.438, 2932.76, 498.777, 2865.91, 598.771, 2793.79, 679.092, 2720.76, 748.07, 2644.49, 804.019, 2563.21, 835.99, 2480, 835.966, 2399.74, 809.239, 2322.96, 771.204, 2244.77, 732.716, 2161.35, 688.382, 2078.15, 620.189, 2010.64, 514.131, 1974.86, 374.544, 1975.36, 222.553, 2001.07, 79.9999, 2033.54, -46.1165, 2060.63, -164.534, 2084.06, -286.223, 2115.19, -410.406, 2163.85, -523.598, 2230.76, -611.589, 2309.31, -671.298, 2393.03, -710.159, 2480, -734.034, 2569.91, -736.91, 2658.14, -704.113, 2734.77, -626.944, 2791.28, -514.308, 2828.88, -388.988, 2859.34, -270.869, 2895.76, -162.428, 2940.47, -50.0743),
+"surface_y_m": 45.0
+}, {
+"id": "lava_pool",
+"kind": "lava",
+"landmark_anchor": Vector2(-485, 2850),
+"name": "Ashmouth Lava Pool",
+"outline": PackedVector2Array(-346.951, 2850, -342.105, 2866.8, -346.824, 2883.53, -360.26, 2898.01, -378.677, 2909.48, -398.549, 2918.69, -418.668, 2926.59, -439.681, 2933.01, -462.076, 2936.67, -485, 2936.67, -507.113, 2933.61, -528.265, 2929.25, -549.808, 2924.83, -572.792, 2919.75, -595.712, 2911.93, -614.314, 2899.77, -624.171, 2883.77, -624.034, 2866.34, -616.951, 2850, -608.003, 2835.54, -600.541, 2821.96, -594.086, 2808.01, -585.509, 2793.78, -572.102, 2780.8, -553.668, 2770.71, -532.026, 2763.86, -508.961, 2759.41, -485, 2756.67, -460.228, 2756.34, -435.92, 2760.1, -414.808, 2768.95, -399.239, 2781.86, -388.88, 2796.23, -380.487, 2809.77, -370.454, 2822.21, -358.136, 2835.09)
+}, {
+"half_width_m": 24.0,
+"id": "lava_run",
+"kind": "lava",
+"line": PackedVector2Array(-485, 2850, -400, 2960, -345, 3025),
+"name": "Ashmouth Lava Run"
+}])
+crossings = Array[Dictionary]([{
+"at": Vector2(-232.016, -36.4524),
+"barrier": "fallow_river",
+"beacon": true,
+"id": "ford_01",
+"kind": "ford",
+"name": "Antler Ford 1",
+"radius_m": 50.4074
+}, {
+"at": Vector2(-382.243, -673.669),
+"barrier": "fallow_river",
+"beacon": true,
+"id": "ford_02",
+"kind": "ford",
+"name": "Antler Ford 2",
+"radius_m": 63.0702
+}, {
+"at": Vector2(-263.92, 200.547),
+"barrier": "fallow_river",
+"beacon": true,
+"id": "ford_03",
+"kind": "ford",
+"name": "Antler Ford 3",
+"radius_m": 63.9042
+}, {
+"at": Vector2(-712.749, 2031.36),
+"barrier": "fallow_river",
+"beacon": true,
+"id": "ford_04",
+"kind": "ford",
+"name": "Antler Ford 4",
+"radius_m": 81.2052
+}, {
+"at": Vector2(-792.912, 2301.68),
+"barrier": "fallow_river",
+"beacon": true,
+"id": "ford_05",
+"kind": "ford",
+"name": "Antler Ford 5",
+"radius_m": 55.391
+}, {
+"at": Vector2(-764.597, -2064.64),
+"barrier": "fallow_river",
+"beacon": true,
+"id": "ford_06",
+"kind": "ford",
+"name": "Antler Ford 6",
+"radius_m": 53.3044
+}, {
+"at": Vector2(-305.723, 511.085),
+"barrier": "fallow_river",
+"beacon": true,
+"id": "ford_07",
+"kind": "ford",
+"name": "Antler Ford 7",
+"radius_m": 51.9654
+}, {
+"at": Vector2(-166.222, -1343.92),
+"barrier": "crown_wall",
+"beacon": false,
+"id": "pass_01",
+"kind": "pass",
+"name": "Crown Pass 1",
+"radius_m": 110.686
+}, {
+"at": Vector2(772.355, -1667.83),
+"barrier": "crown_wall",
+"beacon": false,
+"id": "pass_02",
+"kind": "pass",
+"name": "Crown Pass 2",
+"radius_m": 104.235
+}, {
+"at": Vector2(1336.92, -1570.18),
+"barrier": "crown_wall",
+"beacon": false,
+"id": "pass_03",
+"kind": "pass",
+"name": "Crown Pass 3",
+"radius_m": 128.542
+}, {
+"at": Vector2(1300.85, 1193.67),
+"barrier": "splitstone_wall",
+"beacon": false,
+"id": "canyon_mouth_01",
+"kind": "canyon_mouth",
+"name": "Splitstone Mouth 1",
+"radius_m": 113.233
+}])
+outposts = Array[Dictionary]([{
+"at": Vector2(-1470, -52),
+"id": "forest_outpost",
+"name": "heartwood outpost site",
+"region": "forest",
+"resource": "heartwood"
+}, {
+"at": Vector2(1450, -1035),
+"id": "shore_outpost",
+"name": "fish and reeds outpost site",
+"region": "shore",
+"resource": "fish and reeds"
+}, {
+"at": Vector2(1066, -1795),
+"id": "ridge_outpost",
+"name": "flint and stone outpost site",
+"region": "ridge",
+"resource": "flint and stone"
+}, {
+"at": Vector2(-1114, 2095),
+"id": "badlands_outpost",
+"name": "obsidian outpost site",
+"region": "badlands",
+"resource": "obsidian"
+}, {
+"at": Vector2(774, 1750),
+"id": "canyon_outpost",
+"name": "red ochre outpost site",
+"region": "canyon",
+"resource": "red ochre"
+}, {
+"at": Vector2(-675, -2006),
+"id": "peaks_outpost",
+"name": "chert outpost site",
+"region": "peaks",
+"resource": "chert"
+}, {
+"at": Vector2(1759, 779),
+"id": "marsh_outpost",
+"name": "bog iron outpost site",
+"region": "marsh",
+"resource": "bog iron"
+}])
+landmarks = Array[Dictionary]([{
+"at": Vector2(514, -91),
+"id": "first_hearth_stones",
+"kind": "stones",
+"name": "First Hearth Stones",
+"region": "home",
+"signature": true
+}, {
+"at": Vector2(436, -222),
+"id": "valley_crown_vista",
+"kind": "vista",
+"name": "Valley Crown Vista",
+"region": "home",
+"signature": false
+}, {
+"at": Vector2(814, -309),
+"id": "twin_alder_stand",
+"kind": "tree",
+"name": "Twin Alder Stand",
+"region": "home",
+"signature": false
+}, {
+"at": Vector2(-743, 178),
+"id": "ochre_wall",
+"kind": "cliff",
+"name": "Ochre Wall",
+"region": "home",
+"signature": false
+}, {
+"at": Vector2(-533, 576),
+"id": "hearthspring",
+"kind": "spring",
+"name": "Hearthspring",
+"region": "home",
+"signature": false
+}, {
+"at": Vector2(-34, -265),
+"id": "fallow_rib_cage",
+"kind": "bones",
+"name": "Fallow Rib Cage",
+"region": "home",
+"signature": false
+}, {
+"at": Vector2(-1520, -351),
+"id": "dawnroot",
+"kind": "tree",
+"name": "Dawnroot",
+"region": "forest",
+"signature": true
+}, {
+"at": Vector2(-1029, 84),
+"id": "sunfall_clearing",
+"kind": "vista",
+"name": "Sunfall Clearing",
+"region": "forest",
+"signature": false
+}, {
+"at": Vector2(-880, -425),
+"id": "the_split_trunk",
+"kind": "tree",
+"name": "The Split Trunk",
+"region": "forest",
+"signature": false
+}, {
+"at": Vector2(-1473, -859),
+"id": "amber_steps",
+"kind": "stones",
+"name": "Amber Steps",
+"region": "forest",
+"signature": false
+}, {
+"at": Vector2(-1518, 673),
+"id": "hollow_bark_cave",
+"kind": "cave",
+"name": "Hollow Bark Cave",
+"region": "forest",
+"signature": false
+}, {
+"at": Vector2(-1621, -159),
+"id": "deercall_falls",
+"kind": "falls",
+"name": "Deercall Falls",
+"region": "forest",
+"signature": false
+}, {
+"at": Vector2(1921, 102),
+"id": "reed_mirror",
+"kind": "lake",
+"name": "Reed Mirror",
+"region": "shore",
+"signature": true
+}, {
+"at": Vector2(1420, 279),
+"id": "whitehook_bluff",
+"kind": "cliff",
+"name": "Whitehook Bluff",
+"region": "shore",
+"signature": false
+}, {
+"at": Vector2(1726, -399),
+"id": "netters_stones",
+"kind": "stones",
+"name": "Netter's Stones",
+"region": "shore",
+"signature": false
+}, {
+"at": Vector2(1606, 587),
+"id": "heron_lookout",
+"kind": "vista",
+"name": "Heron Lookout",
+"region": "shore",
+"signature": false
+}, {
+"at": Vector2(1562, -885),
+"id": "driftbone_bank",
+"kind": "bones",
+"name": "Driftbone Bank",
+"region": "shore",
+"signature": false
+}, {
+"at": Vector2(1694, -229),
+"id": "ripple_spring",
+"kind": "spring",
+"name": "Ripple Spring",
+"region": "shore",
+"signature": false
+}, {
+"at": Vector2(867, -2382),
+"id": "grand_flint_crown",
+"kind": "stones",
+"name": "Grand Flint Crown",
+"region": "ridge",
+"signature": true
+}, {
+"at": Vector2(785, -2238),
+"id": "wind-torn_ledge",
+"kind": "vista",
+"name": "Wind-Torn Ledge",
+"region": "ridge",
+"signature": false
+}, {
+"at": Vector2(1332, -1504),
+"id": "split_cairn",
+"kind": "stones",
+"name": "Split Cairn",
+"region": "ridge",
+"signature": false
+}, {
+"at": Vector2(-328, -2247),
+"id": "clouddrip_falls",
+"kind": "falls",
+"name": "Clouddrip Falls",
+"region": "ridge",
+"signature": false
+}, {
+"at": Vector2(-113, -2681),
+"id": "stonehand_cave",
+"kind": "cave",
+"name": "Stonehand Cave",
+"region": "ridge",
+"signature": false
+}, {
+"at": Vector2(112, -2258),
+"id": "goatback_lookout",
+"kind": "vista",
+"name": "Goatback Lookout",
+"region": "ridge",
+"signature": false
+}, {
+"at": Vector2(-506, 2645),
+"id": "ashmouth_volcano",
+"kind": "volcano",
+"name": "Ashmouth Volcano",
+"region": "badlands",
+"signature": true
+}, {
+"at": Vector2(-806, 2020),
+"id": "obsidian_cache",
+"kind": "cache",
+"name": "Obsidian Cache",
+"region": "badlands",
+"signature": false
+}, {
+"at": Vector2(-333, 2813),
+"id": "embercrests_lair",
+"kind": "apex",
+"name": "Embercrest's Lair",
+"region": "badlands",
+"signature": false
+}, {
+"at": Vector2(-145, 1891),
+"id": "red_glass_knoll",
+"kind": "cliff",
+"name": "Red Glass Knoll",
+"region": "badlands",
+"signature": false
+}, {
+"at": Vector2(-1276, 1756),
+"id": "sulphur_wells",
+"kind": "spring",
+"name": "Sulphur Wells",
+"region": "badlands",
+"signature": false
+}, {
+"at": Vector2(-381, 2219),
+"id": "scorched_rib_field",
+"kind": "bones",
+"name": "Scorched Rib Field",
+"region": "badlands",
+"signature": false
+}, {
+"at": Vector2(1116, 1281),
+"id": "the_splitstone_arch",
+"kind": "stones",
+"name": "The Splitstone Arch",
+"region": "canyon",
+"signature": true
+}, {
+"at": Vector2(604, 1972),
+"id": "hollow_jaw_bone_cave",
+"kind": "cave",
+"name": "Hollow Jaw Bone Cave",
+"region": "canyon",
+"signature": false
+}, {
+"at": Vector2(577, 1691),
+"id": "painted_wall",
+"kind": "cliff",
+"name": "Painted Wall",
+"region": "canyon",
+"signature": false
+}, {
+"at": Vector2(820, 793),
+"id": "whisper_bend",
+"kind": "vista",
+"name": "Whisper Bend",
+"region": "canyon",
+"signature": false
+}, {
+"at": Vector2(190, 984),
+"id": "dryfall_basin",
+"kind": "falls",
+"name": "Dryfall Basin",
+"region": "canyon",
+"signature": false
+}, {
+"at": Vector2(226, 1184),
+"id": "vultures_perch",
+"kind": "vista",
+"name": "Vulture's Perch",
+"region": "canyon",
+"signature": false
+}, {
+"at": Vector2(-1015, -2078),
+"id": "the_crown_teeth",
+"kind": "mountain",
+"name": "The Crown Teeth",
+"region": "peaks",
+"signature": true
+}, {
+"at": Vector2(-109, -1709),
+"id": "the_watchers_cairn",
+"kind": "stones",
+"name": "The Watcher's Cairn",
+"region": "peaks",
+"signature": false
+}, {
+"at": Vector2(-894, -1901),
+"id": "high_throat_bone_cave",
+"kind": "cave",
+"name": "High Throat Bone Cave",
+"region": "peaks",
+"signature": false
+}, {
+"at": Vector2(-883, -2118),
+"id": "sky_ladder",
+"kind": "cliff",
+"name": "Sky Ladder",
+"region": "peaks",
+"signature": false
+}, {
+"at": Vector2(-649, -2244),
+"id": "rime_spring",
+"kind": "spring",
+"name": "Rime Spring",
+"region": "peaks",
+"signature": false
+}, {
+"at": Vector2(-133, -1446),
+"id": "eagles_saddle_vista",
+"kind": "vista",
+"name": "Eagle's Saddle Vista",
+"region": "peaks",
+"signature": false
+}, {
+"at": Vector2(1511, 990),
+"id": "black_reed_isle",
+"kind": "tree",
+"name": "Black Reed Isle",
+"region": "marsh",
+"signature": true
+}, {
+"at": Vector2(1299, 942),
+"id": "tusk_sink",
+"kind": "bones",
+"name": "Tusk Sink",
+"region": "marsh",
+"signature": false
+}, {
+"at": Vector2(1568, 713),
+"id": "the_low_mist",
+"kind": "vista",
+"name": "The Low Mist",
+"region": "marsh",
+"signature": false
+}, {
+"at": Vector2(1467, 855),
+"id": "peat_window",
+"kind": "cliff",
+"name": "Peat Window",
+"region": "marsh",
+"signature": false
+}, {
+"at": Vector2(1335, 1148),
+"id": "warm_mud_spring",
+"kind": "spring",
+"name": "Warm Mud Spring",
+"region": "marsh",
+"signature": false
+}, {
+"at": Vector2(1610, 871),
+"id": "siltfen_standing_stone",
+"kind": "stones",
+"name": "Siltfen Standing Stone",
+"region": "marsh",
+"signature": false
+}])
+shrine_candidates = Array[Dictionary]([{
+"at": Vector2(284, 646),
+"id": "home_shrine_01",
+"kind": "bone_shrine",
+"region": "home",
+"ring": "home"
+}, {
+"at": Vector2(933, -43),
+"id": "home_shrine_02",
+"kind": "ritual_site",
+"region": "home",
+"ring": "home"
+}, {
+"at": Vector2(-1191, -439),
+"id": "forest_shrine_01",
+"kind": "bone_shrine",
+"region": "forest",
+"ring": "middle"
+}, {
+"at": Vector2(-1683, 34),
+"id": "forest_shrine_02",
+"kind": "ritual_site",
+"region": "forest",
+"ring": "middle"
+}, {
+"at": Vector2(-1177, -73),
+"id": "forest_shrine_03",
+"kind": "bone_shrine",
+"region": "forest",
+"ring": "middle"
+}, {
+"at": Vector2(1811, -75),
+"id": "shore_shrine_01",
+"kind": "bone_shrine",
+"region": "shore",
+"ring": "middle"
+}, {
+"at": Vector2(1863, 649),
+"id": "shore_shrine_02",
+"kind": "ritual_site",
+"region": "shore",
+"ring": "middle"
+}, {
+"at": Vector2(1235, -80),
+"id": "shore_shrine_03",
+"kind": "bone_shrine",
+"region": "shore",
+"ring": "middle"
+}, {
+"at": Vector2(1098, -2073),
+"id": "ridge_shrine_01",
+"kind": "bone_shrine",
+"region": "ridge",
+"ring": "middle"
+}, {
+"at": Vector2(1232, -1708),
+"id": "ridge_shrine_02",
+"kind": "ritual_site",
+"region": "ridge",
+"ring": "middle"
+}, {
+"at": Vector2(270, -2065),
+"id": "ridge_shrine_03",
+"kind": "bone_shrine",
+"region": "ridge",
+"ring": "middle"
+}, {
+"at": Vector2(-915, 2271),
+"id": "badlands_shrine_01",
+"kind": "bone_shrine",
+"region": "badlands",
+"ring": "outer"
+}, {
+"at": Vector2(-31, 2205),
+"id": "badlands_shrine_02",
+"kind": "ritual_site",
+"region": "badlands",
+"ring": "middle"
+}, {
+"at": Vector2(-199, 1685),
+"id": "badlands_shrine_03",
+"kind": "bone_shrine",
+"region": "badlands",
+"ring": "middle"
+}, {
+"at": Vector2(-15, 1222),
+"id": "canyon_shrine_01",
+"kind": "bone_shrine",
+"region": "canyon",
+"ring": "middle"
+}, {
+"at": Vector2(1042, 1469),
+"id": "canyon_shrine_02",
+"kind": "ritual_site",
+"region": "canyon",
+"ring": "middle"
+}, {
+"at": Vector2(-143, 1452),
+"id": "canyon_shrine_03",
+"kind": "bone_shrine",
+"region": "canyon",
+"ring": "middle"
+}, {
+"at": Vector2(397, 1824),
+"id": "canyon_shrine_04",
+"kind": "ritual_site",
+"region": "canyon",
+"ring": "middle"
+}, {
+"at": Vector2(743, 1531),
+"id": "canyon_shrine_05",
+"kind": "bone_shrine",
+"region": "canyon",
+"ring": "middle"
+}, {
+"at": Vector2(125, 1363),
+"id": "canyon_shrine_06",
+"kind": "ritual_site",
+"region": "canyon",
+"ring": "middle"
+}, {
+"at": Vector2(-1259, -1467),
+"id": "peaks_shrine_01",
+"kind": "bone_shrine",
+"region": "peaks",
+"ring": "middle"
+}, {
+"at": Vector2(-277, -1233),
+"id": "peaks_shrine_02",
+"kind": "ritual_site",
+"region": "peaks",
+"ring": "middle"
+}, {
+"at": Vector2(-1480, -1425),
+"id": "peaks_shrine_03",
+"kind": "bone_shrine",
+"region": "peaks",
+"ring": "middle"
+}, {
+"at": Vector2(-1209, -1283),
+"id": "peaks_shrine_04",
+"kind": "ritual_site",
+"region": "peaks",
+"ring": "middle"
+}, {
+"at": Vector2(-1497, -1195),
+"id": "peaks_shrine_05",
+"kind": "bone_shrine",
+"region": "peaks",
+"ring": "middle"
+}, {
+"at": Vector2(-1070, -1678),
+"id": "peaks_shrine_06",
+"kind": "ritual_site",
+"region": "peaks",
+"ring": "middle"
+}, {
+"at": Vector2(1568, 1172),
+"id": "marsh_shrine_01",
+"kind": "bone_shrine",
+"region": "marsh",
+"ring": "middle"
+}, {
+"at": Vector2(2704, 867),
+"id": "marsh_shrine_02",
+"kind": "ritual_site",
+"region": "marsh",
+"ring": "outer"
+}, {
+"at": Vector2(2136, 1693),
+"id": "marsh_shrine_03",
+"kind": "bone_shrine",
+"region": "marsh",
+"ring": "outer"
+}, {
+"at": Vector2(1781, 2144),
+"id": "marsh_shrine_04",
+"kind": "ritual_site",
+"region": "marsh",
+"ring": "outer"
+}, {
+"at": Vector2(2429, 1777),
+"id": "marsh_shrine_05",
+"kind": "bone_shrine",
+"region": "marsh",
+"ring": "outer"
+}, {
+"at": Vector2(2222, 1173),
+"id": "marsh_shrine_06",
+"kind": "ritual_site",
+"region": "marsh",
+"ring": "outer"
+}])
+points_of_interest = Array[Dictionary]([{
+"at": Vector2(-194.535, -39.529),
+"id": "home_forest_main_01",
+"kind": "resource",
+"meters": 308.854,
+"region": "home",
+"route": "home_forest_main"
+}, {
+"at": Vector2(-501.759, -53.6364),
+"id": "home_forest_main_02",
+"kind": "stones",
+"meters": 617.708,
+"region": "home",
+"route": "home_forest_main"
+}, {
+"at": Vector2(-789.81, -161.988),
+"id": "home_forest_main_03",
+"kind": "vista",
+"meters": 926.562,
+"region": "home",
+"route": "home_forest_main"
+}, {
+"at": Vector2(-1056.36, -317.896),
+"id": "home_forest_main_04",
+"kind": "resource",
+"meters": 1235.42,
+"region": "forest",
+"route": "home_forest_main"
+}, {
+"at": Vector2(-1326.93, -466.598),
+"id": "home_forest_main_05",
+"kind": "stones",
+"meters": 1544.27,
+"region": "forest",
+"route": "home_forest_main"
+}, {
+"at": Vector2(406.539, -158.589),
+"id": "home_shore_main_01",
+"kind": "resource",
+"meters": 304.533,
+"region": "home",
+"route": "home_shore_main"
+}, {
+"at": Vector2(709.753, -163.51),
+"id": "home_shore_main_02",
+"kind": "stones",
+"meters": 609.065,
+"region": "home",
+"route": "home_shore_main"
+}, {
+"at": Vector2(1000.22, -75.5042),
+"id": "home_shore_main_03",
+"kind": "vista",
+"meters": 913.598,
+"region": "home",
+"route": "home_shore_main"
+}, {
+"at": Vector2(1273.58, 58.6109),
+"id": "home_shore_main_04",
+"kind": "resource",
+"meters": 1218.13,
+"region": "shore",
+"route": "home_shore_main"
+}, {
+"at": Vector2(1551.36, 183.114),
+"id": "home_shore_main_05",
+"kind": "stones",
+"meters": 1522.66,
+"region": "shore",
+"route": "home_shore_main"
+}, {
+"at": Vector2(-18.3467, -370.918),
+"id": "home_ridge_main_01",
+"kind": "resource",
+"meters": 308.869,
+"region": "home",
+"route": "home_ridge_main"
+}, {
+"at": Vector2(-123.903, -660.953),
+"id": "home_ridge_main_02",
+"kind": "stones",
+"meters": 617.738,
+"region": "home",
+"route": "home_ridge_main"
+}, {
+"at": Vector2(-182.69, -963.546),
+"id": "home_ridge_main_03",
+"kind": "vista",
+"meters": 926.607,
+"region": "home",
+"route": "home_ridge_main"
+}, {
+"at": Vector2(-177.417, -1271.65),
+"id": "home_ridge_main_04",
+"kind": "resource",
+"meters": 1235.48,
+"region": "peaks",
+"route": "home_ridge_main"
+}, {
+"at": Vector2(-113.807, -1573.53),
+"id": "home_ridge_main_05",
+"kind": "stones",
+"meters": 1544.34,
+"region": "peaks",
+"route": "home_ridge_main"
+}, {
+"at": Vector2(-15.0543, -1866.1),
+"id": "home_ridge_main_06",
+"kind": "vista",
+"meters": 1853.21,
+"region": "ridge",
+"route": "home_ridge_main"
+}, {
+"at": Vector2(97.0378, -2153.91),
+"id": "home_ridge_main_07",
+"kind": "resource",
+"meters": 2162.08,
+"region": "ridge",
+"route": "home_ridge_main"
+}, {
+"at": Vector2(209.861, -2441.44),
+"id": "home_ridge_main_08",
+"kind": "stones",
+"meters": 2470.95,
+"region": "ridge",
+"route": "home_ridge_main"
+}, {
+"at": Vector2(168.566, 215.62),
+"id": "home_badlands_main_01",
+"kind": "resource",
+"meters": 311.2,
+"region": "home",
+"route": "home_badlands_main"
+}, {
+"at": Vector2(202.858, 524.721),
+"id": "home_badlands_main_02",
+"kind": "stones",
+"meters": 622.4,
+"region": "home",
+"route": "home_badlands_main"
+}, {
+"at": Vector2(190.268, 835.145),
+"id": "home_badlands_main_03",
+"kind": "vista",
+"meters": 933.601,
+"region": "home",
+"route": "home_badlands_main"
+}, {
+"at": Vector2(118.84, 1137.47),
+"id": "home_badlands_main_04",
+"kind": "resource",
+"meters": 1244.8,
+"region": "canyon",
+"route": "home_badlands_main"
+}, {
+"at": Vector2(-1.839, 1424.04),
+"id": "home_badlands_main_05",
+"kind": "stones",
+"meters": 1556.0,
+"region": "canyon",
+"route": "home_badlands_main"
+}, {
+"at": Vector2(-149.813, 1697.75),
+"id": "home_badlands_main_06",
+"kind": "vista",
+"meters": 1867.2,
+"region": "badlands",
+"route": "home_badlands_main"
+}, {
+"at": Vector2(-306.101, 1966.86),
+"id": "home_badlands_main_07",
+"kind": "resource",
+"meters": 2178.4,
+"region": "badlands",
+"route": "home_badlands_main"
+}, {
+"at": Vector2(-460.134, 2237.26),
+"id": "home_badlands_main_08",
+"kind": "stones",
+"meters": 2489.6,
+"region": "badlands",
+"route": "home_badlands_main"
+}, {
+"at": Vector2(564.915, -2529.85),
+"id": "ridge_shore_rim_01",
+"kind": "resource",
+"meters": 316.31,
+"region": "ridge",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(800.653, -2319.09),
+"id": "ridge_shore_rim_02",
+"kind": "stones",
+"meters": 632.62,
+"region": "ridge",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1015.08, -2086.83),
+"id": "ridge_shore_rim_03",
+"kind": "vista",
+"meters": 948.931,
+"region": "ridge",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1198.22, -1829.45),
+"id": "ridge_shore_rim_04",
+"kind": "resource",
+"meters": 1265.24,
+"region": "ridge",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1345.59, -1549.93),
+"id": "ridge_shore_rim_05",
+"kind": "stones",
+"meters": 1581.55,
+"region": "ridge",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1457.27, -1254.13),
+"id": "ridge_shore_rim_06",
+"kind": "vista",
+"meters": 1897.86,
+"region": "shore",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1545.44, -950.445),
+"id": "ridge_shore_rim_07",
+"kind": "resource",
+"meters": 2214.17,
+"region": "shore",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1621.27, -643.371),
+"id": "ridge_shore_rim_08",
+"kind": "stones",
+"meters": 2530.48,
+"region": "shore",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1692.95, -335.29),
+"id": "ridge_shore_rim_09",
+"kind": "vista",
+"meters": 2846.79,
+"region": "shore",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1765.65, -27.448),
+"id": "ridge_shore_rim_10",
+"kind": "resource",
+"meters": 3163.1,
+"region": "shore",
+"route": "ridge_shore_rim"
+}, {
+"at": Vector2(1705.38, 557.756),
+"id": "shore_badlands_rim_01",
+"kind": "resource",
+"meters": 308.672,
+"region": "shore",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(1558.59, 829.181),
+"id": "shore_badlands_rim_02",
+"kind": "stones",
+"meters": 617.344,
+"region": "marsh",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(1387.42, 1085.83),
+"id": "shore_badlands_rim_03",
+"kind": "vista",
+"meters": 926.016,
+"region": "marsh",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(1186.48, 1319.67),
+"id": "shore_badlands_rim_04",
+"kind": "resource",
+"meters": 1234.69,
+"region": "canyon",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(958.488, 1527.37),
+"id": "shore_badlands_rim_05",
+"kind": "stones",
+"meters": 1543.36,
+"region": "canyon",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(709.031, 1708.99),
+"id": "shore_badlands_rim_06",
+"kind": "vista",
+"meters": 1852.03,
+"region": "canyon",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(448.234, 1874.02),
+"id": "shore_badlands_rim_07",
+"kind": "resource",
+"meters": 2160.7,
+"region": "canyon",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(182.736, 2031.45),
+"id": "shore_badlands_rim_08",
+"kind": "stones",
+"meters": 2469.38,
+"region": "badlands",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(-83.1651, 2188.22),
+"id": "shore_badlands_rim_09",
+"kind": "vista",
+"meters": 2778.05,
+"region": "badlands",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(-347.358, 2347.84),
+"id": "shore_badlands_rim_10",
+"kind": "resource",
+"meters": 3086.72,
+"region": "badlands",
+"route": "shore_badlands_rim"
+}, {
+"at": Vector2(-810.811, 2280.7),
+"id": "badlands_forest_rim_01",
+"kind": "resource",
+"meters": 304.815,
+"region": "badlands",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1001.07, 2042.67),
+"id": "badlands_forest_rim_02",
+"kind": "stones",
+"meters": 609.63,
+"region": "badlands",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1167.58, 1787.59),
+"id": "badlands_forest_rim_03",
+"kind": "vista",
+"meters": 914.445,
+"region": "badlands",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1300.41, 1513.68),
+"id": "badlands_forest_rim_04",
+"kind": "resource",
+"meters": 1219.26,
+"region": "badlands",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1396.48, 1224.71),
+"id": "badlands_forest_rim_05",
+"kind": "stones",
+"meters": 1524.07,
+"region": "badlands",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1457.45, 926.176),
+"id": "badlands_forest_rim_06",
+"kind": "vista",
+"meters": 1828.89,
+"region": "forest",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1496.5, 623.937),
+"id": "badlands_forest_rim_07",
+"kind": "resource",
+"meters": 2133.7,
+"region": "forest",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1524.92, 320.457),
+"id": "badlands_forest_rim_08",
+"kind": "stones",
+"meters": 2438.52,
+"region": "forest",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1550.97, 16.7582),
+"id": "badlands_forest_rim_09",
+"kind": "vista",
+"meters": 2743.33,
+"region": "forest",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1579.3, -286.736),
+"id": "badlands_forest_rim_10",
+"kind": "resource",
+"meters": 3048.15,
+"region": "forest",
+"route": "badlands_forest_rim"
+}, {
+"at": Vector2(-1540.91, -884.449),
+"id": "forest_ridge_rim_01",
+"kind": "resource",
+"meters": 302.463,
+"region": "forest",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(-1453.93, -1173.94),
+"id": "forest_ridge_rim_02",
+"kind": "stones",
+"meters": 604.927,
+"region": "peaks",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(-1332.75, -1450.61),
+"id": "forest_ridge_rim_03",
+"kind": "vista",
+"meters": 907.39,
+"region": "peaks",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(-1165.26, -1701.96),
+"id": "forest_ridge_rim_04",
+"kind": "resource",
+"meters": 1209.85,
+"region": "peaks",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(-953.385, -1917.39),
+"id": "forest_ridge_rim_05",
+"kind": "stones",
+"meters": 1512.32,
+"region": "peaks",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(-713.222, -2100.94),
+"id": "forest_ridge_rim_06",
+"kind": "vista",
+"meters": 1814.78,
+"region": "peaks",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(-459.057, -2264.8),
+"id": "forest_ridge_rim_07",
+"kind": "resource",
+"meters": 2117.24,
+"region": "ridge",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(-199.674, -2420.36),
+"id": "forest_ridge_rim_08",
+"kind": "stones",
+"meters": 2419.71,
+"region": "ridge",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(60.4756, -2574.66),
+"id": "forest_ridge_rim_09",
+"kind": "vista",
+"meters": 2722.17,
+"region": "ridge",
+"route": "forest_ridge_rim"
+}, {
+"at": Vector2(-1395.72, -373.284),
+"id": "forest_shore_bypass_01",
+"kind": "resource",
+"meters": 304.767,
+"region": "forest",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(-1178.46, -159.565),
+"id": "forest_shore_bypass_02",
+"kind": "stones",
+"meters": 609.534,
+"region": "forest",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(-955.375, 48.0479),
+"id": "forest_shore_bypass_03",
+"kind": "vista",
+"meters": 914.302,
+"region": "forest",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(-720.454, 242.071),
+"id": "forest_shore_bypass_04",
+"kind": "resource",
+"meters": 1219.07,
+"region": "home",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(-471.454, 417.502),
+"id": "forest_shore_bypass_05",
+"kind": "stones",
+"meters": 1523.84,
+"region": "home",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(-202.326, 559.518),
+"id": "forest_shore_bypass_06",
+"kind": "vista",
+"meters": 1828.6,
+"region": "home",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(85.883, 656.92),
+"id": "forest_shore_bypass_07",
+"kind": "resource",
+"meters": 2133.37,
+"region": "home",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(387.597, 693.708),
+"id": "forest_shore_bypass_08",
+"kind": "stones",
+"meters": 2438.14,
+"region": "home",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(691.323, 676.14),
+"id": "forest_shore_bypass_09",
+"kind": "vista",
+"meters": 2742.9,
+"region": "canyon",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(988.731, 611.18),
+"id": "forest_shore_bypass_10",
+"kind": "resource",
+"meters": 3047.67,
+"region": "canyon",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(1277.91, 515.411),
+"id": "forest_shore_bypass_11",
+"kind": "stones",
+"meters": 3352.44,
+"region": "shore",
+"route": "forest_shore_bypass"
+}, {
+"at": Vector2(1560.77, 402.094),
+"id": "forest_shore_bypass_12",
+"kind": "vista",
+"meters": 3657.21,
+"region": "shore",
+"route": "forest_shore_bypass"
+}])
+routes = Array[Dictionary]([{
+"from": "home",
+"id": "home_forest_main",
+"kind": "main",
+"line": PackedVector2Array(110, -90, -0.00895882, -68.0581, -109.062, -49.4049, -216.294, -37.0148, -321.014, -33.2688, -422.762, -39.7423, -521.352, -57.0825, -616.87, -84.9891, -709.655, -122.298, -800.246, -167.155, -889.31, -217.264, -977.561, -270.169, -1065.68, -323.541, -1154.22, -375.444, -1243.58, -424.526, -1333.95, -470.14, -1425.31, -512.362, -1517.44, -551.913, -1610, -590),
+"to": "forest"
+}, {
+"from": "home",
+"id": "home_forest_alternate",
+"kind": "alternate",
+"line": PackedVector2Array(110, -90, 40.2963, -206.708, -30.6668, -319.084, -104.053, -423.124, -180.845, -515.448, -261.778, -593.528, -347.296, -655.835, -437.539, -701.887, -532.36, -732.192, -631.365, -748.106, -733.973, -751.62, -839.499, -745.102, -947.221, -731.026, -1056.46, -711.727, -1166.64, -689.203, -1277.31, -664.982, -1388.18, -640.077, -1499.09, -615.026, -1610, -590),
+"to": "forest"
+}, {
+"from": "home",
+"id": "home_shore_main",
+"kind": "main",
+"line": PackedVector2Array(110, -90, 216.577, -118.379, 322.449, -143.461, 426.978, -162.266, 529.656, -172.417, 630.15, -172.352, 728.325, -161.448, 824.254, -140.04, 918.195, -109.338, 1010.55, -71.2405, 1101.83, -28.0919, 1192.57, 17.6105, 1283.26, 63.5106, 1374.32, 107.656, 1466.05, 148.702, 1558.58, 186.025, 1651.87, 219.746, 1745.77, 250.644, 1840, 280),
+"to": "shore"
+}, {
+"from": "home",
+"id": "home_shore_alternate",
+"kind": "alternate",
+"line": PackedVector2Array(110, -90, 187.105, 19.421, 265.143, 124.482, 344.974, 221.156, 427.326, 306.046, 512.739, 376.622, 601.539, 431.364, 693.824, 469.809, 789.479, 492.496, 888.206, 500.822, 989.57, 496.817, 1093.06, 482.888, 1198.13, 461.541, 1304.28, 435.134, 1411.09, 405.669, 1518.23, 374.666, 1625.49, 343.117, 1732.75, 311.52, 1840, 280),
+"to": "shore"
+}, {
+"from": "home",
+"id": "home_ridge_main",
+"kind": "main",
+"line": PackedVector2Array(110, -90, 38.0281, -243.32, -29.5567, -396.29, -88.7233, -548.592, -136.114, -699.956, -169.295, -850.19, -186.902, -999.185, -188.687, -1146.92, -175.446, -1293.46, -148.851, -1438.94, -111.2, -1583.54, -65.1287, -1727.47, -13.306, -1870.94, 41.8433, -2014.15, 98.357, -2157.25, 154.873, -2300.35, 210.668, -2443.51, 265.608, -2586.73, 320, -2730),
+"to": "ridge"
+}, {
+"from": "home",
+"id": "home_ridge_alternate",
+"kind": "alternate",
+"line": PackedVector2Array(110, -90, 246.01, -226.776, 376.551, -363.987, 496.521, -502.038, 601.526, -641.28, 688.143, -781.985, 754.094, -924.333, 798.316, -1068.41, 820.926, -1214.21, 823.079, -1361.63, 806.756, -1510.52, 774.499, -1660.68, 729.131, -1811.89, 673.489, -1963.91, 610.205, -2116.54, 541.558, -2269.59, 469.4, -2422.93, 395.173, -2576.43, 320, -2730),
+"to": "ridge"
+}, {
+"from": "home",
+"id": "home_badlands_main",
+"kind": "main",
+"line": PackedVector2Array(110, -90, 143.329, 74.7509, 172.645, 238.391, 194.274, 399.901, 205.177, 558.442, 203.189, 713.413, 187.154, 864.494, 156.964, 1011.65, 113.485, 1155.14, 58.3936, 1295.4, -6.06851, 1433.07, -77.3732, 1568.85, -153, 1703.43, -230.702, 1837.43, -308.714, 1971.35, -385.88, 2105.5, -461.692, 2240.03, -536.225, 2374.91, -610, 2510),
+"to": "badlands"
+}, {
+"from": "home",
+"id": "home_badlands_alternate",
+"kind": "alternate",
+"line": PackedVector2Array(110, -90, -42.6815, 23.2403, -190.304, 137.882, -328.158, 255.228, -452.203, 376.399, -559.317, 502.258, -647.461, 633.37, -715.741, 769.983, -764.364, 912.039, -794.507, 1059.21, -808.106, 1210.97, -807.599, 1366.63, -795.653, 1525.46, -774.917, 1686.72, -747.803, 1849.75, -716.35, 2013.98, -682.161, 2178.97, -646.424, 2344.39, -610, 2510),
+"to": "badlands"
+}, {
+"from": "ridge",
+"id": "ridge_shore_rim",
+"kind": "rim",
+"line": PackedVector2Array(320, -2730, 480.115, -2600.99, 636.277, -2469.98, 784.855, -2335.15, 922.821, -2194.95, 1047.97, -2048.29, 1159.08, -1894.53, 1255.9, -1733.56, 1339.13, -1565.72, 1410.28, -1391.78, 1471.39, -1212.78, 1524.82, -1029.9, 1572.98, -844.35, 1618.04, -657.24, 1661.78, -469.461, 1705.42, -281.636, 1749.65, -94.1031, 1794.59, 93.0661, 1840, 280),
+"to": "shore"
+}, {
+"from": "shore",
+"id": "shore_badlands_rim",
+"kind": "rim",
+"line": PackedVector2Array(1840, 280, 1754.52, 459.517, 1666.26, 635.974, 1572.66, 806.57, 1471.62, 968.992, 1361.65, 1121.59, 1241.94, 1263.5, 1112.43, 1394.65, 973.737, 1515.7, 827.034, 1627.95, 673.888, 1733.13, 516.064, 1833.16, 355.317, 1929.98, 193.209, 2025.31, 30.9634, 2120.49, -130.626, 2216.38, -291.219, 2313.37, -450.883, 2411.39, -610, 2510),
+"to": "badlands"
+}, {
+"from": "badlands",
+"id": "badlands_forest_rim",
+"kind": "rim",
+"line": PackedVector2Array(-610, 2510, -741.275, 2362.2, -868.487, 2213.1, -987.909, 2061.48, -1096.45, 1906.35, -1191.89, 1746.99, -1273.01, 1583.02, -1339.66, 1414.37, -1392.64, 1241.32, -1433.58, 1064.38, -1464.69, 884.273, -1488.47, 701.801, -1507.44, 517.777, -1523.86, 332.931, -1539.54, 147.843, -1555.67, -37.0951, -1572.86, -221.696, -1591.1, -405.952, -1610, -590),
+"to": "forest"
+}, {
+"from": "forest",
+"id": "forest_ridge_rim",
+"kind": "rim",
+"line": PackedVector2Array(-1610, -590, -1569.6, -769.152, -1525.79, -945.232, -1475.44, -1115.41, -1415.92, -1277.33, -1345.32, -1429.24, -1262.5, -1570.14, -1167.21, -1699.79, -1059.99, -1818.68, -942.041, -1927.89, -815.067, -2028.97, -681.043, -2123.68, -541.992, -2213.87, -399.779, -2301.2, -255.944, -2387.07, -111.601, -2472.48, 32.6016, -2558.02, 176.436, -2643.89, 320, -2730),
+"to": "ridge"
+}, {
+"from": "forest",
+"id": "forest_shore_bypass",
+"kind": "bypass",
+"line": PackedVector2Array(-1610, -590, -1447.7, -425.231, -1284.88, -262.503, -1121, -103.977, -955.46, 47.9753, -787.603, 190.726, -616.702, 321.405, -441.995, 436.992, -262.72, 534.466, -78.17, 611.019, 112.25, 664.297, 308.954, 692.653, 512.122, 695.379, 721.649, 672.884, 937.126, 626.8, 1157.83, 559.996, 1382.74, 476.491, 1610.61, 381.266, 1840, 280),
+"to": "shore"
+}])
+rival_order = PackedStringArray("ridge", "shore", "badlands", "forest")
+rings_m = Vector3(1000, 2300, 4500)
+awakening_area = Rect2(-190, -390, 600, 600)
