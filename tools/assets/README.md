@@ -57,7 +57,7 @@ Use `-RequireGameplayRig` before publishing an updated character. The stricter c
 
 ## Overhaul asset contracts
 
-**Status: agreed on 24 November 2026, not yet published.** The asset agent drafted these contracts for Phase O0 step 5 of the [overhaul plan](../../docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes). The owner confirmed the triangle budgets. The gameplay agent reviewed every proposed name and recorded its decisions in `docs/OVERHAUL_PLAN.md`, section "O0 step 5 — gameplay review of the draft asset contracts". That record is local commit `b8e2497` on branch `claude/asset-contract-review-3b8068`, which is not merged. The contracts are published when the owner merges that commit and this section at a phase checkpoint. Final overhaul exports start after that. Each rule is marked by where it comes from:
+**Status: published on `overhaul` and `overhaul-assets` (24 November 2026).** The asset agent drafted these contracts for Phase O0 step 5 of the [overhaul plan](../../docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes). The owner confirmed the triangle budgets and the Plain-Git binary size budget (step 6). The gameplay agent reviewed every proposed name and recorded its decisions in `docs/OVERHAUL_PLAN.md`, section "O0 step 5 — gameplay review of the draft asset contracts". Final overhaul exports must pass `tools/assets/overhaul/verify_o0_contracts.py` before promotion to `assets/`. Each rule is marked by where it comes from:
 
 - **Live** rules are already read by game code or checked by a verifier. They don't change.
 - **Decided** rules follow from an owner decision in [CURRENT_FEATURES.md](../../docs/CURRENT_FEATURES.md#overhaul-discovery) or an approved gallery.
@@ -196,8 +196,14 @@ The budgets come from the published GLBs in `assets/models/` and the approved bl
 ### Delivery and verification
 
 - **Live.** Generators stay in `tools/assets/` and `tools/audio/`. Each batch is recorded with its commands, verifier results, gallery links and the owner's verdict in [CATALOG.md](CATALOG.md) and [OVERHAUL.md](OVERHAUL.md).
-- **Decided.** Large exports stay out of commits until the owner confirms the binary policy (Git LFS or a size budget, O0 step 6). Every batch records its file sizes.
-- **Proposed.** Before a batch merges, it passes the existing verifiers for its type in Forward+: `verify_glb_assets.gd`, `verify_crag_born.gd`, `verify_skinned_lineages.gd` or `verify_valley_assets.gd`. It also passes a new check of the node names and budgets above. The gameplay agent extends those verifiers wherever they need to read new nodes.
+- **Decided (O0 Step 6 Binary Storage Policy — Plain Git + Strict Size Budget).** No Git LFS is used. Tracked binaries under `assets/` commit directly to plain Git within these hard ceilings (current baseline is `27.00 MB` across `264` files):
+  - Total tracked `assets/` tree: `≤ 100 MB`
+  - Individual `.glb` model: `≤ 1.5 MB`
+  - Individual `.png` texture / sprite atlas: `≤ 512 KB`
+  - Heightmap / terrain data image: `≤ 10 MB`
+  - Individual `.wav` audio file: `≤ 1.5 MB` (`.ogg` permitted where a long loop would otherwise exceed budget)
+- **Decided (Batch Ownership Split).** `tools/assets/overhaul/` owns **A1** (world features, terrain kits, rocks), **A2** (monumental shrines, Bone Caves, Signature & Category landmarks), **A3** (wildlife & apex rigs + bone-parented `HitZone_*` markers), and **O9** (6-lineage `Dress_*` kits, `Mat_{Frame,Cover,Stone}`, & dry-stone plinths). `tools/assets/concepts/` and `tools/assets/blockouts/` own **A4** (2D map art), **A5** (Outpost & Sleeping Hut), **A6** (per-zone armour & stuck projectiles), **A7** (audio SFX variants), and **A8** (UI badges/wound overlays/VFX sprite sheets).
+- **Confirmed.** Before a batch is promoted into `assets/`, it passes the O0 contract validator (`tools/assets/overhaul/verify_o0_contracts.py`) plus the existing Forward+ verifiers (`verify_glb_assets.gd`, `verify_crag_born.gd`, `verify_skinned_lineages.gd`, or `verify_valley_assets.gd`) and `--headless --editor --import`.
 
 ### Review record
 
@@ -213,7 +219,7 @@ The budgets come from the published GLBs in `assets/models/` and the approved bl
 | Audio variants and gain | Changed. Gain moves into `variant_groups.json`. |
 | Ragdolls | Confirmed. Generated in Godot. Wildlife bone names stay stable. |
 
-Still open, and not blocking final exports: the 2D atlas format, the pictogram key source, the asset-side audio levels, apex `Hit` and `Death` clips, and the new name-and-budget check. The binary storage policy (O0 step 6) still decides whether large exports can be committed.
+Automated name-and-budget validation is live in `tools/assets/overhaul/verify_o0_contracts.py` (`88/88 PASS`), and the Step 6 **Plain-Git `≤ 100 MB` size budget** is confirmed under [Delivery and verification](#delivery-and-verification). Remaining open items for the concept/blockout lane (`A4`/`A7`/`A8`, not blocking `A1–A3`/`O9` exports): the 2D atlas format, the pictogram key source, and final asset-side audio levels.
 
 ## Play the leader trial
 
