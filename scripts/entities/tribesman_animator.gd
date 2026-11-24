@@ -118,6 +118,10 @@ func trigger_attack(attack_anim: String, duration: float = 0.40) -> void:
 	_attack_timer = _attack_duration
 
 
+func cancel_attack() -> void:
+	_attack_timer = 0.0
+
+
 func trigger_damage(hit_dir_local: Vector3, is_heavy: bool = false, has_shield: bool = false) -> void:
 	_damage_dir = hit_dir_local.normalized() if hit_dir_local.length_squared() > 0.01 else Vector3(0.0, 0.0, 1.0)
 	_damage_heavy = is_heavy

@@ -405,13 +405,13 @@ static func engage_building(u: Node, b: Node) -> void:
 				var heavy := w_anim == "HEAVY_SMASH"
 				if not heavy:
 					_play_sfx_3d("melee_swing", u_body.global_position, 0.08, -2.0)
-				apply_melee_damage(u, b as Node3D, dmg, fid, heavy, -2.0)
+				apply_melee_damage(u, b as Node3D, dmg, fid, wdef, heavy, -2.0)
 			if fid == 0 or int(b.get("faction_id")) == 0:
 				GameState.notify_combat_audio(14.0)
 
 
 static func execute_attack_on(u: Node, target: Node) -> void:
-	if not is_instance_valid(u) or u.is_out_of_commission() or not ArenaRules.allows_attack(u, target):
+	if not is_instance_valid(u) or u.is_out_of_commission() or u.is_staggered() or not ArenaRules.allows_attack(u, target):
 		return
 	u._attack_cd = float(u.attack_cooldown_max)
 	var eff_class: int = int(u._get_effective_warrior_class())
@@ -452,19 +452,23 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 				Color(1.0, 0.52, 0.25, 0.85) if fid != 0 else Color(0.95, 0.90, 0.55, 0.85),
 				1.25 if u.is_leader == true else 0.95
 			)
-		apply_melee_damage(u, target as Node3D, dmg, fid, heavy, -2.0)
+		apply_melee_damage(u, target as Node3D, dmg, fid, wdef, heavy, -2.0)
 	if fid == 0 and ((target.get("faction_id") != null and int(target.get("faction_id")) != 0 and target.get("is_child") != true) or target.get("is_aggro") == true or target.get("is_boss") == true):
 		GameState.notify_combat_audio(14.0)
 	if GameState.factions.has(fid) and PerkSystem.has_battle_veterans(GameState.factions[fid]):
 		u._gain_training_xp(2.5)
 
 
-static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, heavy: bool, volume_db: float) -> void:
+static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float) -> void:
 	var hit_point := target.global_position if heavy else Vector3.ZERO
 	var previous_hp: float = target.hp if heavy else 0.0
 	var was_arena_combatant: bool = heavy and target.get("is_arena_combatant") == true
 	if target is StaticBody3D:
 		target.take_damage(damage, faction_id)
+	elif target.has_method("get_equipped_weapon_id"):
+		if weapon.is_empty() and attacker.is_caveman:
+			weapon = GameData.WEAPON_DEFS["WAR_CLUB"]
+		target.take_damage(damage, attacker, faction_id, weapon)
 	else:
 		target.take_damage(damage, attacker, faction_id)
 	if heavy and is_instance_valid(target) and (target.hp < previous_hp or (was_arena_combatant and target.get("is_arena_combatant") != true)):

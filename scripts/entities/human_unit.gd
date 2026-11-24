@@ -6,6 +6,8 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const FOOT_CAPSULE_CENTER := Vector3(0.0, 0.85, 0.0)
+const HIT_PUSH := 6.5
+const KNOCKBACK_STAGGER_SECONDS := 0.4
 
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 
@@ -154,6 +156,9 @@ var _is_working_this_frame: bool = false
 var _hit_flash_timer: float = 0.0
 var _death_timer: float = 0.0
 var _knockback_vel: Vector3 = Vector3.ZERO
+var _stagger_remaining := 0.0
+var _next_interaction_voice_ms := 0
+var _next_hit_voice_ms := 0
 var _last_anim_pos: Vector3 = Vector3.ZERO
 var _buff_timer: float = 0.0
 var _buff_speed_mult: float = 1.0
@@ -450,6 +455,40 @@ func get_eye_height() -> float:
 	var eff_lin: int = GameData.resolve_effective_lineage(lineage, is_caveman)
 	var h_scale: float = float(GameData.LINEAGE_DATA.get(eff_lin, GameData.LINEAGE_DATA[GameData.Lineage.CRAG_BORN]).get("height_scale", 1.0))
 	return 1.58 * h_scale + _rider_lift
+
+
+func get_voice_position() -> Vector3:
+	if _skinned_trial != null:
+		var skeleton := _skinned_trial._skeleton
+		var head := skeleton.find_bone("Head")
+		if head >= 0:
+			return skeleton.to_global(skeleton.get_bone_global_pose(head) * Vector3(0.0, 0.12, 0.04))
+	if is_instance_valid(_animator._head):
+		return _animator._head.to_global(Vector3(0.0, 0.13, 0.12))
+	return global_position + Vector3.UP * get_eye_height()
+
+
+func get_voice_pitch() -> float:
+	var pitch := 1.4 if is_child else (1.15 if gender == GameData.Gender.FEMALE else 0.9)
+	match GameData.resolve_effective_lineage(lineage, is_caveman):
+		GameData.Lineage.GOLIATH:
+			pitch *= 0.90
+		GameData.Lineage.SWIFT_KIN:
+			pitch *= 1.08
+	var spread := float(posmod(hash(unit_id), 1001)) / 1000.0
+	return pitch * lerpf(0.96, 1.04, spread)
+
+
+func play_voice(cue: String) -> void:
+	var now := Time.get_ticks_msec()
+	var interaction := cue == "voice_interact"
+	var next_voice := _next_interaction_voice_ms if interaction else _next_hit_voice_ms
+	if is_dead or now < next_voice or not SoundManager.play_unit_voice(cue, self):
+		return
+	if interaction:
+		_next_interaction_voice_ms = now + 1500
+	else:
+		_next_hit_voice_ms = now + 600
 
 
 func set_first_person_view(active: bool) -> void:
@@ -910,6 +949,7 @@ func enter_wounded_state() -> void:
 	wounded_timer = 60.0
 	velocity = Vector3.ZERO
 	_knockback_vel = Vector3.ZERO
+	_stagger_remaining = 0.0
 	_rebuild_visual()
 	_update_hp_bar()
 	CombatVFX.spawn_damage_popup(self, "INCAPACITATED!", Color(1.0, 0.72, 0.22), 1.2)
@@ -940,9 +980,11 @@ func apply_field_aid() -> bool:
 	return true
 
 
-func send_to_shaman_shack(shack_pos: Vector3) -> void:
+func send_to_shaman_shack(shack_pos: Vector3, chieftain_rescue: bool = false) -> void:
 	if not is_wounded:
 		return
+	if chieftain_rescue:
+		play_voice("voice_interact")
 	is_healing_in_shack = true
 	being_rescued = true
 	_rescue_shaman = null
@@ -951,7 +993,7 @@ func send_to_shaman_shack(shack_pos: Vector3) -> void:
 	_update_hp_bar()
 
 
-func take_damage(amount: float, attacker: Node, attacker_faction: int) -> void:
+func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {}, impact_direction: Vector3 = Vector3.ZERO) -> void:
 	if is_dead or is_wounded or GameState.has_truce(faction_id, attacker_faction):
 		return
 	if not ArenaRules.allows_attack(attacker, self):
@@ -965,7 +1007,9 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int) -> void:
 		is_raiding = false
 		clear_combat_target()
 		_knockback_vel = Vector3.ZERO
+		_stagger_remaining = 0.0
 		velocity = Vector3.ZERO
+		play_voice("voice_hit")
 		var sm_ko: Node = GameState.get_node_or_null("/root/SoundManager")
 		if sm_ko != null:
 			sm_ko.play_ui_sfx("ui_click", 0.05)
@@ -982,42 +1026,28 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int) -> void:
 	# Directional damage flinch, knockback & hit feedback
 	_set_hit_flash(0.16)
 	var hit_dir_body := Vector3(0.0, 0.0, 1.0)
-	var eff_lin := GameData.resolve_effective_lineage(lineage, is_caveman)
-	var kb_resist := float(GameData.LINEAGE_DATA.get(eff_lin, GameData.LINEAGE_DATA[GameData.Lineage.CRAG_BORN]).get("knockback_resist", 0.0))
 	var atk_is_boss: bool = (attacker != null and attacker.get("is_boss") == true)
 	var atk_is_brute: bool = (attacker != null and attacker.get("warrior_class") != null and int(attacker.get("warrior_class")) == GameData.WarriorClass.BRUTE and (attacker.get("role") == GameData.Role.WARRIOR or attacker.get("is_caveman") == true))
-	var atk_valk_spear := false
-	if attacker != null and GameState.factions.has(attacker_faction) and int(GameState.factions[attacker_faction].get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.VALK_TOR:
-		if attacker.get("is_leader") == true:
-			atk_valk_spear = true
-		elif attacker.has_method("_get_effective_warrior_class"):
-			var atk_cls: int = int(attacker._get_effective_warrior_class())
-			var atk_role: int = int(attacker.get("role"))
-			if (atk_role == GameData.Role.WARRIOR or attacker._is_warhorn_militia()) and (atk_cls == GameData.WarriorClass.SPEARMAN or atk_cls == GameData.WarriorClass.JAVELINEER):
-				atk_valk_spear = true
-	if attacker != null and attacker is Node3D:
-		var atk_pos: Vector3 = (attacker as Node3D).global_position
-		var kb := global_position - atk_pos
-		kb.y = 0.0
-		if kb.length_squared() > 0.001:
-			var kb_str := 6.5 * (1.0 - kb_resist * 0.7)
-			if atk_is_boss or atk_is_brute:
-				kb_str *= 1.45
-			if atk_valk_spear:
-				kb_str *= 1.25
-			_knockback_vel = kb.normalized() * kb_str
-			var to_atk := (atk_pos - global_position)
-			to_atk.y = 0.0
-			if to_atk.length_squared() > 0.001:
-				var local_atk := global_transform.basis.inverse() * to_atk.normalized()
-				hit_dir_body = Vector3(-local_atk.x, 0.0, -local_atk.z).normalized()
+	var from_creature := attacker != null and attacker.has_method("projectile_hit_center")
+	if impact_direction == Vector3.ZERO and attacker is Node3D:
+		impact_direction = global_position - (attacker as Node3D).global_position
+		if not weapon.is_empty() and Vector2(impact_direction.x, impact_direction.z).length_squared() <= 0.001:
+			impact_direction = -(attacker as Node3D).global_basis.z
+	impact_direction.y = 0.0
+	var knocked_back := false
+	if impact_direction.length_squared() > 0.001:
+		var direction := impact_direction.normalized()
+		hit_dir_body = (global_basis.inverse() * direction).normalized()
+		if hp > 0.0:
+			var force_multiplier := 1.45 if atk_is_boss or atk_is_brute else 1.0
+			knocked_back = _apply_hit_push(direction, weapon, attacker_faction, force_multiplier, from_creature)
 
 	var ckey := _get_class_key()
 	var has_shield := ckey in ["SPEARMAN", "JAVELINEER", "LEADER", "TRAINEE"]
 	if equipped_weapon_id != "":
-		var weapon: Dictionary = GameData.WEAPON_DEFS[equipped_weapon_id]
-		has_shield = weapon["proc_offhand"] in ["BUCKLER_SHIELD", "TARGET_SHIELD"]
-	var is_heavy: bool = (mitigated >= max_hp * 0.16) or atk_is_boss or atk_is_brute
+		var equipped: Dictionary = GameData.WEAPON_DEFS[equipped_weapon_id]
+		has_shield = equipped["proc_offhand"] in ["BUCKLER_SHIELD", "TARGET_SHIELD"]
+	var is_heavy: bool = knocked_back or (mitigated >= max_hp * 0.16) or atk_is_boss or atk_is_brute
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
 	if sm != null:
 		var blocked_dmg := amount - mitigated
@@ -1047,8 +1077,40 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int) -> void:
 	if hp <= 0.0:
 		if is_revolting and original_faction_id == 0:
 			enter_wounded_state()
+		else:
+			_die(attacker, attacker_faction, hit_dir_body)
 			return
-		_die(attacker, attacker_faction, hit_dir_body)
+	play_voice("voice_hit")
+
+
+func is_staggered() -> bool:
+	return _stagger_remaining > 0.0
+
+
+func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: int, force_multiplier: float, from_creature: bool) -> bool:
+	var eff_lineage := GameData.resolve_effective_lineage(lineage, is_caveman)
+	var resist: float = GameData.LINEAGE_DATA[eff_lineage]["knockback_resist"]
+	if from_creature:
+		_knockback_vel = direction * HIT_PUSH * (1.0 - resist * 0.7) * force_multiplier
+		return false
+
+	var faction: Dictionary = GameState.factions.get(attacker_faction, {})
+	var valk_spear: bool = weapon.get("id", "") in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN"] \
+		and faction.get("patron_god") == GameData.PatronGod.VALK_TOR
+	var chance: float = float(weapon.get("knockback_chance", 0.0)) + (0.10 if valk_spear else 0.0)
+	var knocked_back := GameState.roll_knockback(chance * (1.0 - resist))
+	var force := HIT_PUSH * 0.25
+	if knocked_back:
+		force = float(weapon["knockback_force"]) * (1.25 if valk_spear else 1.0)
+		_stagger_remaining = KNOCKBACK_STAGGER_SECONDS
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_swing_timer = 0.0
+		_animator.cancel_attack()
+		if is_player_controlled and is_instance_valid(GameState.player_controller):
+			GameState.player_controller.interrupt_leader_attack()
+	_knockback_vel = direction * force * (1.0 - resist) * force_multiplier
+	return knocked_back
 
 
 func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0, 0.0, 1.0)) -> void:
@@ -1098,6 +1160,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0
 		_leader_nameplate.hide()
 	velocity = Vector3.ZERO
 	_knockback_vel = Vector3.ZERO
+	_stagger_remaining = 0.0
 	_death_timer = 8.0
 	var dv := -1
 	if is_caveman or (role == GameData.Role.WARRIOR and warrior_class == GameData.WarriorClass.BRUTE):
@@ -1404,6 +1467,8 @@ func _physics_process(delta: float) -> void:
 	_scan_wild_cd -= delta
 	_scan_bld_cd -= delta
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	if is_staggered():
+		_stagger_remaining = maxf(0.0, _stagger_remaining - delta)
 	_work_sfx_cd = maxf(0.0, _work_sfx_cd - delta)
 	_leader_blessing_cd = maxf(0.0, _leader_blessing_cd - delta)
 	_campfire_heal_cd = maxf(0.0, _campfire_heal_cd - delta)
@@ -1530,7 +1595,10 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_ai_think_cd -= delta
-	if arena_recovery_remaining > 0.0:
+	if is_staggered():
+		velocity.x = 0.0
+		velocity.z = 0.0
+	elif arena_recovery_remaining > 0.0:
 		if global_position.distance_to(recovery_goal) > 3.2:
 			_steer_toward(recovery_goal, move_speed * 0.85)
 		else:

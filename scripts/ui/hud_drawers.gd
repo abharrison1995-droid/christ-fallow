@@ -1,5 +1,5 @@
 extends RefCounted
-## Shared HUD squad and role option definitions.
+## Shared HUD options and loadout text.
 
 const SQUAD_CLASS_SPECS := [
 	{"id": -1, "short": "[1] All (0)", "full": "All Warriors"},
@@ -27,3 +27,7 @@ static func fill_role_options(opt: OptionButton) -> void:
 static func fill_class_options(opt: OptionButton) -> void:
 	for c_id in GameData.WARRIOR_CLASS_NAMES.keys():
 		opt.add_item(GameData.WARRIOR_CLASS_NAMES[c_id], c_id)
+
+
+static func format_weapon_knockback(weapon: Dictionary) -> String:
+	return "Knockback %d%%" % roundi(float(weapon.get("knockback_chance", 0.0)) * 100.0)

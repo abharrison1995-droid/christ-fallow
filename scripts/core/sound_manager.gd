@@ -12,6 +12,12 @@ const SFX_3D_UNIT_SIZE := 8.0
 const COMMAND_CUE_DISTANCE := 64.0
 const COMMAND_CUE_UNIT_SIZE := 14.0
 const COMMAND_CUES := ["bow_release", "javelin_throw", "club_smash"]
+const SFX_DIRECTORY := "res://assets/audio/sfx"
+const VARIANT_MANIFEST := SFX_DIRECTORY + "/variant_groups.json"
+const VOICE_POOL_SIZE := 4
+const COMMAND_VOICE_ZOOM := 25.0
+const COMMAND_GRUNT_RADIUS := 25.0
+const VOICE_CUES := ["voice_interact", "voice_hit"]
 const DEFAULT_FADE_SECONDS := 1.2
 const SILENT_DB := -40.0
 
@@ -63,6 +69,7 @@ const MUSIC_TRACKS := {
 
 var _ui_pool: Array[AudioStreamPlayer] = []
 var _sfx_3d_pool: Array[AudioStreamPlayer3D] = []
+var _voice_pool: Array[AudioStreamPlayer3D] = []
 var _ui_cursor: int = 0
 var _sfx_3d_cursor: int = 0
 
@@ -75,6 +82,7 @@ var _active_music_state: String = ""
 var _title_volume_db: float = 0.0
 
 var _sfx_streams: Dictionary = {}
+var _sfx_gains: Dictionary = {}
 var _music_streams: Dictionary = {}
 var _last_cue_msec: Dictionary = {}
 var _cue_play_counts: Dictionary = {}
@@ -88,6 +96,8 @@ func _ready() -> void:
 	ensure_audio_buses()
 	_build_pools()
 	_preload_audio()
+	GameState.game_started.connect(stop_voices)
+	GameState.campaign_loaded.connect(stop_voices)
 	if has_node("/root/Preferences"):
 		Preferences.changed.connect(_apply_ambience_volume)
 		_apply_ambience_volume()
@@ -128,6 +138,14 @@ func _build_pools() -> void:
 		add_child(p3d)
 		_sfx_3d_pool.append(p3d)
 
+	for i in range(VOICE_POOL_SIZE):
+		var voice := AudioStreamPlayer3D.new()
+		voice.name = "Voice_%d" % i
+		voice.bus = BUS_SFX
+		voice.unit_size = SFX_3D_UNIT_SIZE
+		add_child(voice)
+		_voice_pool.append(voice)
+
 	_music_a = AudioStreamPlayer.new()
 	_music_a.name = "MusicTrackA"
 	_music_a.bus = BUS_MUSIC
@@ -140,12 +158,9 @@ func _build_pools() -> void:
 
 
 func _preload_audio() -> void:
-	for cue in SFX_CUES:
-		var path: String = SFX_CUES[cue]
-		if ResourceLoader.exists(path):
-			var stream := load(path) as AudioStream
-			if stream != null:
-				_sfx_streams[cue] = stream
+	_load_sfx_variants(VARIANT_MANIFEST)
+	for cue in SFX_CUES.keys() + VOICE_CUES:
+		_get_sfx_stream(cue)
 
 	for state in MUSIC_TRACKS:
 		var path: String = MUSIC_TRACKS[state]
@@ -159,6 +174,34 @@ func _preload_audio() -> void:
 				_music_streams[state] = wav
 			elif raw is AudioStream:
 				_music_streams[state] = raw
+
+
+func _load_sfx_variants(path: String) -> void:
+	if not FileAccess.file_exists(path):
+		return
+	var manifest := JSON.new()
+	if manifest.parse(FileAccess.get_file_as_string(path)) != OK or not manifest.data is Dictionary:
+		return
+	var directory := path.get_base_dir()
+	for cue in manifest.data:
+		var entry: Variant = manifest.data[cue]
+		if not entry is Dictionary or not entry.get("variants") is Array:
+			continue
+		var variants := AudioStreamRandomizer.new()
+		variants.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM
+		variants.random_pitch = 1.0
+		for filename in entry["variants"]:
+			if not filename is String or filename.is_absolute_path():
+				continue
+			var variant_path: String = directory.path_join(filename).simplify_path()
+			if not variant_path.begins_with(directory + "/") or not ResourceLoader.exists(variant_path):
+				continue
+			var stream := load(variant_path) as AudioStream
+			if stream != null:
+				variants.add_stream(variants.streams_count, stream)
+		_sfx_streams[cue] = variants if variants.streams_count > 0 else null
+		var gain: Variant = entry.get("gain_db", 0.0)
+		_sfx_gains[cue] = clampf(float(gain), -12.0, 6.0) if gain is float or gain is int else 0.0
 
 
 func _music_volume_offset(track: AudioStreamPlayer) -> float:
@@ -189,7 +232,7 @@ func play_ui_sfx(cue: String, pitch_jitter: float = 0.05) -> bool:
 
 	var player := _acquire_ui_player()
 	player.stream = stream
-	player.volume_db = 0.0
+	player.volume_db = float(_sfx_gains.get(cue, 0.0))
 	player.pitch_scale = _compute_pitch(pitch_jitter)
 	if not _is_headless_audio():
 		player.play()
@@ -219,12 +262,66 @@ func play_sfx_3d(cue: String, world_pos: Vector3, pitch_jitter: float = 0.08, vo
 		player.unit_size = COMMAND_CUE_UNIT_SIZE if command_cue else SFX_3D_UNIT_SIZE
 	player.stream = stream
 	player.global_position = world_pos
-	player.volume_db = volume_db
+	player.volume_db = volume_db + float(_sfx_gains.get(cue, 0.0))
 	player.pitch_scale = _compute_pitch(pitch_jitter)
 	if not _is_headless_audio():
 		player.play()
 	_record_cue_play(cue, now_ms)
 	return true
+
+
+func play_unit_voice(cue: String, unit: Node3D) -> bool:
+	var stream := _get_sfx_stream(cue)
+	if stream == null or _shutting_down or _is_sfx_muted():
+		return false
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or _is_headless_audio():
+		return false
+	var controller := GameState.player_controller
+	var command_zoom: bool = is_instance_valid(controller) and camera == controller.camera \
+		and not controller.is_first_person and controller.cam_distance >= COMMAND_VOICE_ZOOM
+	if command_zoom and cue == "voice_hit":
+		var offset: Vector3 = unit.global_position - controller.camera_pivot.global_position
+		if Vector2(offset.x, offset.z).length_squared() > COMMAND_GRUNT_RADIUS * COMMAND_GRUNT_RADIUS:
+			return false
+
+	var position: Vector3 = unit.get_voice_position()
+	var listener := camera.global_position
+	var max_distance := COMMAND_CUE_DISTANCE if command_zoom else SFX_3D_MAX_DISTANCE
+	var distance := listener.distance_squared_to(position)
+	if distance >= max_distance * max_distance:
+		return false
+	var player := _acquire_voice_player(listener, distance)
+	if player == null:
+		return false
+	player.stream = stream
+	player.global_position = position
+	player.max_distance = max_distance
+	player.volume_db = float(_sfx_gains.get(cue, 0.0))
+	player.pitch_scale = unit.get_voice_pitch()
+	player.play()
+	_record_cue_play(cue, Time.get_ticks_msec())
+	return true
+
+
+func _acquire_voice_player(listener: Vector3, distance: float) -> AudioStreamPlayer3D:
+	var farthest: AudioStreamPlayer3D
+	for voice in _voice_pool:
+		if not voice.playing:
+			return voice
+		var voice_distance := listener.distance_squared_to(voice.global_position)
+		if voice_distance > distance:
+			distance = voice_distance
+			farthest = voice
+	if farthest != null:
+		farthest.stop()
+	return farthest
+
+
+func stop_voices() -> void:
+	for voice in _voice_pool:
+		voice.stop()
+		voice.stream = null
 
 
 func set_music_state(state: String, fade_seconds: float = DEFAULT_FADE_SECONDS) -> bool:
@@ -309,6 +406,7 @@ func stop_music(fade_seconds: float = 0.4) -> void:
 
 func shutdown() -> void:
 	_shutting_down = true
+	stop_voices()
 	if _music_tween != null and is_instance_valid(_music_tween):
 		_music_tween.kill()
 		_music_tween = null
@@ -348,12 +446,9 @@ func reset_telemetry() -> void:
 func _get_sfx_stream(cue: String) -> AudioStream:
 	if _sfx_streams.has(cue):
 		return _sfx_streams[cue] as AudioStream
-	var path: String = SFX_CUES.get(cue, "")
-	if path.is_empty() or not ResourceLoader.exists(path):
-		return null
-	var stream := load(path) as AudioStream
-	if stream != null:
-		_sfx_streams[cue] = stream
+	var path: String = SFX_CUES.get(cue, SFX_DIRECTORY.path_join(cue + ".wav"))
+	var stream := load(path) as AudioStream if ResourceLoader.exists(path) else null
+	_sfx_streams[cue] = stream
 	return stream
 
 

@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. Each step is marked below with its result, and the owner confirmed the five technology choices. Phases O1–O13 are proposed work, and none has started. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13 gameplay](#o13--caveman-voices-and-weapon-knockback) is implemented, with voice takes and balance approval pending. O1–O12 are planned. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -417,7 +417,7 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 
 ## O13 — Caveman voices and weapon knockback
 
-**Status: added at the owner's request on 24 November 2026. Proposed, not started.** Two requests:
+**Status on 24 November 2026.** Steps 2–5 and 7–8 are implemented and checked on `overhaul`. Step 1 awaits voice takes and gallery GA-V. Step 6 uses the proposed values in gameplay and awaits the owner's confirmation.
 
 - Tribespeople say "uga" or "booga" when the chieftain interacts with them, and grunt when they are hit.
 - Some weapons get a knockback chance, such as 30%.
@@ -428,15 +428,11 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 - The asset agent makes the voice clips on `overhaul-assets`, in `tools/audio/` and `assets/audio/sfx/`.
 - The gameplay agent does everything else on `overhaul`.
 
-**How it works today.**
-- **Knockback is not a chance.** Every hit from a human or creature pushes a human target back. In [HumanUnit.take_damage()](../scripts/entities/human_unit.gd), the push is 6.5 m/s, reduced by the target lineage's `knockback_resist`.
-  - The push is 1.45× for bosses and Club Brutes, and 1.25× for Valk-Tor spears.
-  - `WEAPON_DEFS` has no knockback field.
-- **There are no voices.** [SoundManager](../scripts/core/sound_manager.gd) plays 16 single-file cues, and nothing loads cue variants yet.
+**Before O13.** Hits from humans and creatures pushed human targets at 6.5 m/s, reduced by lineage resistance. Bosses and Club Brutes used a 1.45× force multiplier, and Valk-Tor spears used 1.25×. SoundManager played 16 single-file cues.
 
 ### Steps
 
-1. **Voice clips (asset agent, gallery GA-V).**
+1. **Voice clips (asset agent, gallery GA-V) — pending.**
    - Make short Stone Age voice takes:
      - at least three "uga" and three "booga" takes for interactions;
      - at least four pain grunts for hits.
@@ -444,21 +440,22 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
    - The clips must be original: synthesised by a generator in `tools/audio/`, or recorded by the owner. Third-party clips need a licence the owner has approved.
    - Each clip is under 1 s and well under the 2 MB sound-effect limit.
    - Publish a listening gallery with every take. The owner picks the takes to keep.
-2. **Variant manifest in SoundManager.**
+2. **Variant manifest in SoundManager — implemented and verified with generated tones.**
    - Implement contract row 8: read `variant_groups.json`, and build an `AudioStreamRandomizer` for each cue, with no pitch randomisation of its own.
    - Apply `gain_db`, clamped to −12…+6 dB.
    - Fall back to `<cue>.wav` when a cue has no entry, and play nothing, without an error, when neither exists.
    - The 16 existing cues keep working unchanged.
-3. **Who speaks, and when.**
+   - The Windows export preset includes the manifest by path.
+3. **Who speaks, and when — implemented and verified.**
    - Every human can speak: villagers, wanderers, warriors, rival leaders, captives and Nomadic Cavemen. Wildlife does not.
    - `voice_interact` plays from the target unit's head when the chieftain:
      - recruits a wanderer with `E`;
-     - gives field aid to, or rescues, a wounded unit;
+     - gives field aid to a wounded unit with `E`, or sends them to a Shaman Shack with `E` or the Unit Inspector button;
      - opens negotiation with a rival leader;
      - inspects a unit by clicking it or aiming at it in first person.
    - When `E` recruits several wanderers at once, only the nearest one speaks.
    - `voice_hit` plays from a human each time it takes damage and survives. This includes the chieftain and Arena knockouts. A death plays no grunt.
-4. **Voice pitch and limits.**
+4. **Voice pitch and limits — implemented and verified.**
    - Pitch follows the body: adult men about 0.9×, women about 1.15×, children about 1.4×, plus a small random spread.
      - The Goliath lineage is lower, and the Swift-Kin lineage is higher.
      - Each unit keeps the same pitch across a save and load, derived from its unit ID.
@@ -466,7 +463,7 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
    - At most four voices play at once. Beyond that, the line nearest the camera wins.
    - Voices use the SFX bus and its volume slider, with the usual 3D attenuation.
    - At command zoom, grunts are audible only within about 25 m of the camera focus, so a large battle doesn't become a wall of noise.
-5. **Knockback chance on weapons.**
+5. **Knockback chance on weapons — implemented and verified with the proposed values.**
    - Add `knockback_chance` (0–1) and `knockback_force` (m/s) to each entry in `GameData.WEAPON_DEFS`.
    - [UnitCombatAI.apply_melee_damage()](../scripts/entities/unit_combat_ai.gd) and the projectile hit path pass the attacker's weapon to the target. The chieftain's own cleave uses the same path.
    - On each hit, a roll against the chance decides between two outcomes:
@@ -477,7 +474,8 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
    - Creature attacks keep today's always-on push until O5a gives creatures their own reactions.
    - Knockback applies to human targets only in this phase.
    - The roll comes from a seeded campaign random generator, so verifiers can force or count rolls.
-6. **Proposed knockback table (the owner confirms it).**
+   - An equipped weapon supplies its proposed values to a melee strike. A launched arrow or javelin carries its own weapon definition through impact. The Nomadic Cavemen's bone clubs use the War Club values.
+6. **Proposed knockback table — awaiting owner confirmation.**
 
    | Weapon | Chance | Force | Reason |
    | --- | ---: | ---: | --- |
@@ -490,12 +488,12 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
    | Hunting Bow (`HUNTING_BOW`) | 0% | — | Light arrows |
    | Unarmed punch | 0% | — | Self-defence only |
 
-   The Valk-Tor blessing adds 10 points of chance to spears and javelins, in place of today's flat push.
-7. **Player-facing text.**
+   Valk-Tor adds 10 percentage points of chance to spears and javelins before lineage resistance. Its 1.25× force multiplier applies on a successful knockback. A miss uses the small flinch push.
+7. **Player-facing text — implemented and verified.**
    - Show a weapon's knockback chance on the Crafting recipes, the Colony loadout and the Unit Inspector's weapon line, for example "Knockback 30%".
    - Update the [README](../README.md) combat notes and the [Valk-Tor blessing](../scripts/core/game_data.gd) summary.
    - Nothing new is saved. The knockback table is game data, and the stagger timer resets on load.
-8. **Verification.**
+8. **Verification — run with isolated Godot user data.**
    - **Audio.** Extend [verify_audio_system.gd](../scripts/tools/verify_audio_system.gd) with a `--voices` case. It loads the manifest, plays each interaction from the target unit, and checks the cooldowns, the four-voice cap, pitch kept across a reload, no grunt on death, and the 30-versus-30 throttle.
      - Until the clips land, the verifier registers generated test tones under the voice cue names.
    - **Knockback.** Extend [verify_equipment_system.gd](../scripts/tools/verify_equipment_system.gd):
@@ -506,7 +504,57 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
    - **Regression.** Rerun the opening tutorial, Arena Trials and Campaign Save verifiers.
    - **Performance.** Run the battle frame benchmark, and record that the voices add no measurable frame cost.
 
-**Exit.** The owner has approved the voice takes in gallery GA-V and the knockback table. Both verifier cases pass on Forward+ Vulkan with clean logs.
+**Exit pending.** Both verifier cases pass on Forward+ Vulkan with clean logs. The owner still needs to approve the voice takes in gallery GA-V and the knockback table. Check the production manifest and clips after delivery.
+
+### O13 Forward+ verification
+
+The commands below use `Invoke-FallowCheck` from the project root with the default fixed 60 FPS. Each launch used Godot 4.3 stable, Forward+ Vulkan on AMD Radeon Graphics, and a fresh scratch directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Every row exited 0, printed its pass marker, and logged zero errors or warnings. Logs are under `$env:TEMP\<directory>\godot.log`. [PowerShell launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$openingOut = Join-Path $env:TEMP ('cf-o13-opening-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+$povOut = Join-Path $env:TEMP ('cf-o13-pov-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+```
+
+| Arguments to `Invoke-FallowCheck` | Result | Log directory |
+| --- | --- | --- |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices')` | 35 checks | `cf-2bd71a` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices','--procedural-roster')` | 35 checks with procedural rigs | `cf-b14b2c` |
+| `verify_equipment_system.gd -Resolution 1600x900 -QuitAfter 1200` | 197 checks. War Club 325/1,000 | `cf-b1abcc` |
+| `verify_equipment_system.gd -Resolution 1600x900 -QuitAfter 1200 -GameArgs @('--procedural-roster')` | 190 checks. War Club 325/1,000 | `cf-135e6f` |
+| `verify_opening_tutorial.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$openingOut")` | Tutorial passed with captures | `cf-7d11ef` |
+| `verify_arena_trials.gd -Resolution 1280x720 -QuitAfter 1400` | 136 checks | `cf-e7632d` |
+| `verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1200` | 219 checks | `cf-fb4dc3` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 900` | 93 checks | `cf-80aa2a` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--combat-cues')` | 22 checks | `cf-cffb0d` |
+| `verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1400 -GameArgs @("--out-dir=$povOut")` | First-Person POV passed with captures | `cf-087463` |
+
+An isolated export probe copied the Windows preset into a scratch project with a placeholder manifest. `& $godot --headless --path $probe --export-pack 'Windows Desktop' $zipPath` exited 0, and the resulting ZIP contained `assets/audio/sfx/variant_groups.json`. The probe log is in `cf-7d4463\export.log`.
+
+### O13 battle frame benchmark
+
+```powershell
+foreach ($mode in @('control', 'tones', 'tones', 'control')) {
+    Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -FixedFps 60 -QuitAfter 1100 -DisableVsync `
+      -GameArgs @('--scenario=battle', '--warmup=75', '--samples=240', "--battle-voices=$mode")
+}
+```
+
+Both modes ran the same gameplay revision with seed `17394`, the expanded valley, 171 units throughout the sample, 2× MSAA, stock shadows and PSX, and the same command-camera position for each view. The simulation stepped at 60 Hz and the benchmark timed rendered frames. Each run completed with exit 0 and a clean log. The randomized tone groups produced 105 and 110 sampled grunts on-camera and zero off-camera. The on-camera wall median shifted by −0.471 ms and +1.733 ms across the two comparisons. The repeats showed no consistent frame-time cost from tone playback.
+
+Times are median / p95 / p99 in milliseconds. The on-camera median visible and shadow draws ranged from 2,785–2,799 and 5,676–5,692. All off-camera runs had 42 and 3,286 median draws, respectively. All 240 frames in each sample took more than 16.7 ms on this host.
+
+| Run | View | Wall time | Scene physics tick | Render CPU | Viewport GPU | Sampled grunts |
+| --- | --- | --- | --- | --- | --- | --- |
+| Control 1, `cf-910466` | On | 66.044 / 82.261 / 102.636 | 31.879 / 41.472 / 47.589 | 9.437 / 13.993 / 15.404 | 9.530 / 14.487 / 36.813 | 0 |
+| Tones 1, `cf-ac5bab` | On | 65.573 / 77.861 / 87.830 | 31.857 / 39.700 / 44.015 | 9.222 / 13.792 / 15.180 | 9.483 / 10.993 / 12.159 | 105 |
+| Tones 2, `cf-d97246` | On | 67.163 / 78.327 / 87.297 | 32.675 / 41.214 / 44.711 | 9.478 / 13.281 / 14.618 | 9.636 / 14.459 / 28.485 | 110 |
+| Control 2, `cf-e729f3` | On | 65.430 / 77.744 / 87.129 | 31.467 / 40.432 / 46.874 | 9.369 / 13.748 / 14.257 | 9.524 / 11.595 / 15.831 | 0 |
+| Control 1, `cf-910466` | Off | 58.675 / 70.229 / 80.391 | 30.910 / 38.193 / 46.110 | 4.867 / 9.075 / 9.912 | 7.453 / 9.163 / 11.373 | 0 |
+| Tones 1, `cf-ac5bab` | Off | 58.853 / 72.508 / 82.867 | 31.001 / 40.371 / 46.681 | 4.925 / 9.198 / 10.231 | 7.448 / 9.251 / 10.026 | 0 |
+| Tones 2, `cf-d97246` | Off | 58.731 / 71.130 / 81.429 | 30.892 / 39.505 / 46.065 | 4.882 / 9.155 / 9.812 | 7.544 / 9.113 / 10.099 | 0 |
+| Control 2, `cf-e729f3` | Off | 58.591 / 70.147 / 80.930 | 31.006 / 39.834 / 45.649 | 4.881 / 9.270 / 9.957 | 7.410 / 8.906 / 11.338 | 0 |
+
+An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -FixedFps 0 -QuitAfter 1100 -DisableVsync -GameArgs @('--scenario=battle','--warmup=45','--samples=180','--battle-voices=tones')` run completed cleanly in `cf-ec9314`, with 201 sampled grunts on-camera and zero off-camera. Its first launch, `cf-e37a24`, exposed a GDScript parameter name collision that was corrected. Early `--voices` development runs in `cf-c42ac9`, `cf-558a9d`, and `cf-57f7b4` exposed an incorrect wanderer count in the fixture, a first-person physics timing issue in the fixture, and third-person clicks reading the system cursor position. The final run checks the click event's position. The initial equipment run in `cf-0b13f1` exposed an unsupported `PackedStringArray` method in the test helper.
 
 ---
 

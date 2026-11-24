@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**O0 is complete, and O1 is next.** The work is on the local `overhaul` branch. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
+**O0 is complete.** The work is on the local `overhaul` branch. O13's gameplay changes and verifiers are in place. Its voice takes and knockback balance approval are pending. O1 is the next critical-path phase. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -34,27 +34,60 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Ask the asset agent to align its size rules with step 6.** `tools/assets/README.md`, `OVERHAUL.md`, `CATALOG.md` and `OVERHAUL_ASSET_BRIEF.md` list different limits from the [step 6 budget](OVERHAUL_PLAN.md#o0--foundations-and-spikes), which the pre-commit hook enforces.
-   - **Totals and audio.** The asset docs cap `assets/` at 100 MB and each WAV at 1.5 MB. The plan allows 200 MB and 2 MB. The tighter caps are compatible, as the asset agent's own targets.
-   - **Heightmap.** The asset docs allow one terrain image of up to 10 MB. The plan requires 1.5 km tiles of at most 1.5 MB under `assets/terrain/`, and the hook rejects anything larger. This one conflicts.
-   - The asset docs belong to the asset agent. Gameplay agents do not edit them.
-3. **Start O13, caveman voices and weapon knockback.** This is the owner's latest request. It depends only on O0 and should land before O5.
-   - The gameplay agent builds steps 2–8: the variant manifest in `SoundManager`, the voice triggers, the knockback chance, the text and the verifiers. It uses test tones until the clips arrive.
-   - The asset agent makes the voice takes for step 1 and publishes gallery GA-V on `overhaul-assets`.
-   - Before the knockback values become final, the owner confirms the step 6 table.
+2. **Close O13 after the owner reviews it.**
+   - The asset agent makes the voice takes for step 1 and publishes gallery GA-V on `overhaul-assets`. The gameplay verifier and battle sample currently register generated tones.
+   - The owner confirms the step 6 knockback table. The current numbers are the proposed values.
+   - Validate the production manifest and playback with the approved takes. The asset branch also records its binary budget alignment in `2e2da58`.
 
    [O13](OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback)
-4. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
+3. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
    - O1 step 1 defines the new world layout resource.
    - Carry in the S1 terrain inputs and the 1.5 MB heightmap tiles from step 6.
    - The layout checker must check the length of each second route (S2).
 
    [O1](OVERHAUL_PLAN.md#o1--world-layout-sketch-gate-g1) · [O4a](OVERHAUL_PLAN.md#o4a--progression-rules) · [O5](OVERHAUL_PLAN.md#o5--combat-overhaul)
 
+### O13 verification
+
+The commands below use `Invoke-FallowCheck` from the project root with the default fixed 60 FPS. Each launch used Godot 4.3 stable, Forward+ Vulkan on AMD Radeon Graphics, and a fresh scratch directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Every row exited 0, printed its pass marker, and logged zero errors or warnings. Logs are under `$env:TEMP\<directory>\godot.log`. [PowerShell launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$openingOut = Join-Path $env:TEMP ('cf-o13-opening-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+$povOut = Join-Path $env:TEMP ('cf-o13-pov-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+```
+
+| Arguments to `Invoke-FallowCheck` | Result | Log directory |
+| --- | --- | --- |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices')` | 35 checks | `cf-2bd71a` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--voices','--procedural-roster')` | 35 checks with procedural rigs | `cf-b14b2c` |
+| `verify_equipment_system.gd -Resolution 1600x900 -QuitAfter 1200` | 197 checks. War Club 325/1,000 | `cf-b1abcc` |
+| `verify_equipment_system.gd -Resolution 1600x900 -QuitAfter 1200 -GameArgs @('--procedural-roster')` | 190 checks. War Club 325/1,000 | `cf-135e6f` |
+| `verify_opening_tutorial.gd -Resolution 1280x720 -QuitAfter 1200 -GameArgs @("--out-dir=$openingOut")` | Tutorial passed with captures | `cf-7d11ef` |
+| `verify_arena_trials.gd -Resolution 1280x720 -QuitAfter 1400` | 136 checks | `cf-e7632d` |
+| `verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1200` | 219 checks | `cf-fb4dc3` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 900` | 93 checks | `cf-80aa2a` |
+| `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--combat-cues')` | 22 checks | `cf-cffb0d` |
+| `verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1400 -GameArgs @("--out-dir=$povOut")` | First-Person POV passed with captures | `cf-087463` |
+
+The voice verifier plays generated tones through the variant manifest and checks the `E` and Inspector rescue paths, both world inspections, pitches, reload, and the four nearest lines in a 30-versus-30 burst. The equipment verifier checks weapon pushes through melee and projectile contact, the 0.4 s stagger, Valk-Tor and lineage modifiers, and knockback percentages in all three equipment views. [O13 steps](OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback)
+
+An isolated export probe copied the Windows preset into a scratch project with a placeholder manifest. `& $godot --headless --path $probe --export-pack 'Windows Desktop' $zipPath` exited 0, and the resulting ZIP contained `assets/audio/sfx/variant_groups.json`. The probe log is in `cf-7d4463\export.log`.
+
+```powershell
+foreach ($mode in @('control', 'tones', 'tones', 'control')) {
+    Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -FixedFps 60 -QuitAfter 1100 -DisableVsync `
+      -GameArgs @('--scenario=battle', '--warmup=75', '--samples=240', "--battle-voices=$mode")
+}
+```
+
+All four launches completed cleanly. The on-camera control medians were 66.044 ms and 65.430 ms. The tone medians were 65.573 ms and 67.163 ms, with 105 and 110 played grunts and zero off-camera. The pairwise changes varied in direction. Logs in launch order are `cf-910466`, `cf-ac5bab`, `cf-d97246`, and `cf-e729f3`. [Full battle timings](OVERHAUL_PLAN.md#o13-battle-frame-benchmark)
+
+An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -FixedFps 0 -QuitAfter 1100 -DisableVsync -GameArgs @('--scenario=battle','--warmup=45','--samples=180','--battle-voices=tones')` run completed cleanly in `cf-ec9314`, with 201 sampled grunts on-camera and zero off-camera. Its first launch, `cf-e37a24`, exposed a GDScript parameter name collision that was corrected. Early `--voices` development runs in `cf-c42ac9`, `cf-558a9d`, and `cf-57f7b4` exposed an incorrect wanderer count in the fixture, a first-person physics timing issue in the fixture, and third-person clicks reading the system cursor position. The final run checks the click event's position. The initial equipment run in `cf-0b13f1` exposed an unsupported `PackedStringArray` method in the test helper.
+
 ### Branches and ownership
 
-- **Gameplay branch.** Gameplay work lands on `overhaul`. The worktree branch `claude/asset-contract-review-3b8068` matches it. After each commit there, `overhaul` is fast-forwarded locally with `git branch -f overhaul claude/asset-contract-review-3b8068`.
-- **Asset agent.** It works on `overhaul-assets` in the main checkout and owns `assets/`, `tools/assets/`, `tools/audio/` and the asset documents. Gameplay agents do not edit those paths. [Asset brief](../tools/assets/OVERHAUL_ASSET_BRIEF.md)
+- **Gameplay branch.** O13 gameplay was committed directly to the local `overhaul` branch. The earlier `claude/asset-contract-review-3b8068` worktree remains at the O13 plan commit `56ca8fb`.
+- **Asset agent.** It works on `overhaul-assets` and owns `assets/`, `tools/assets/`, `tools/audio/` and the asset documents. [Asset brief](../tools/assets/OVERHAUL_ASSET_BRIEF.md)
 - **Spike branches.** These stay local and are never merged: `spike/s1-terrain` (`d2eafe6`), `spike/s2-nav` (`f203ebf`), `spike/s3-colony` (`3a61da1`), `spike/s4-combat` (`2ccb816`) and `spike/s5-wounds` (`17995e3`). Each has a README with its reproduction steps.
 - **Remote.** GitHub holds only `main` at `7cc148e`. Nothing from the overhaul has been pushed. Push only when the owner asks.
 - **Commit check.** Every commit runs the binary budget check through the pre-commit hook. It refuses files over 25 MB, music or ambience WAVs, sound effects over 2 MB, and heightmap tiles over 1.5 MB.

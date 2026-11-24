@@ -5,6 +5,16 @@ extends SceneTree
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
+const PROPOSED_KNOCKBACK := {
+	"WAR_CLUB": Vector2(0.30, 8.5),
+	"OBSIDIAN_CLEAVER": Vector2(0.20, 7.5),
+	"GREAT_SPEAR": Vector2(0.15, 7.0),
+	"STONE_SPEAR": Vector2(0.10, 6.5),
+	"BARBED_JAVELIN": Vector2(0.10, 6.0),
+	"FLINT_DIRK": Vector2.ZERO,
+	"HUNTING_BOW": Vector2.ZERO,
+}
+const FLINCH_FORCE := 6.5 * 0.25
 
 var _state: Node
 var _main: Node
@@ -62,6 +72,13 @@ func _find_tagged_button(scope: Node, key: String) -> BaseButton:
 		if btn != null and btn.get_meta("drawer_focus", "") == key and btn.is_visible_in_tree():
 			return btn
 	return null
+
+
+func _has_label(scope: Node, fragments: Array[String]) -> bool:
+	for label in scope.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree() and fragments.all(func(part): return label.text.contains(part)):
+			return true
+	return false
 
 
 func _select_option_by_meta(opt: OptionButton, target_meta: String) -> bool:
@@ -447,6 +464,11 @@ func _run() -> void:
 		await frames(2)
 		check(leader.get_equipped_weapon_id() == "GREAT_SPEAR", "Leader equipped GREAT_SPEAR via ColonyDrawer")
 		check(root.gui_get_focus_owner() == null, "ColonyDrawer leader-weapon releases focus")
+	check(_has_label(colony_drawer, ["Equipped: Chieftain Great-Spear", "Knockback 15%"]),
+		"Colony loadout lists the equipped weapon's knockback chance")
+	var club_recipe := _find_tagged_button(colony_drawer, "craft:clubs")
+	check(club_recipe != null and _has_label(club_recipe.get_parent(), ["Knockback 30%"]),
+		"Crafting lists Knockback 30% on the War Club recipe")
 	if la_opt != null:
 		check(_select_option_by_meta(la_opt, "OBSIDIAN_PLATE"), "ColonyDrawer equips OBSIDIAN_PLATE onto Leader")
 		await frames(2)
@@ -482,6 +504,8 @@ func _run() -> void:
 		await frames(2)
 		check(warrior.get_equipped_weapon_id() == "WAR_CLUB", "Warrior equipped WAR_CLUB via UnitInspector")
 		check(root.gui_get_focus_owner() == null, "UnitInspector weapon OptionButton releases focus")
+		check(insp._insp_stats_lbl.text.get_slice("\n", 0).contains("Knockback 30%"),
+			"Unit Inspector lists Knockback 30% on the equipped weapon line")
 	if ia_opt != null:
 		check(_select_option_by_meta(ia_opt, "NONE"), "UnitInspector unequips Warrior armor to NONE")
 		await frames(2)
@@ -491,6 +515,7 @@ func _run() -> void:
 		check(warrior.get_equipped_armor_id() == "NONE", "Automatic equipment respects the player's unarmored choice")
 	insp.close()
 	await frames(2)
+	_verify_knockback(leader, pc)
 
 	# ------------------------------------------------------------------
 	# (f) Save & Load persistence (in-session + cold reload)
@@ -514,6 +539,7 @@ func _run() -> void:
 			r_warrior = u
 			break
 	check(r_leader != null and int(r_leader.unit_id) == saved_leader_id, "In-session reload restores Leader")
+	check(not r_leader.is_staggered(), "Campaign reload clears the live knockback stagger")
 	check(r_leader.get_equipped_weapon_id() == "OBSIDIAN_CLEAVER" and r_leader.get_equipped_armor_id() == "OBSIDIAN_PLATE",
 		"In-session reload preserves Leader OBSIDIAN_CLEAVER + OBSIDIAN_PLATE")
 	check(r_warrior != null and r_warrior.get_equipped_weapon_id() == "HUNTING_BOW" and r_warrior.get_equipped_armor_id() == "PELT_MANTLE",
@@ -562,3 +588,208 @@ func _has_bow_and_pelt(unit: Node) -> bool:
 	var bow: Node3D = offhand.get_node("BOW")
 	var armor: Node3D = unit._visual_root.find_child("ArmorMount", true, false)
 	return bow.is_visible_in_tree() and armor.is_visible_in_tree()
+
+
+func _verify_knockback(leader: Node, pc: Node) -> void:
+	var origin := Vector3(85.0, 0.0, 90.0)
+	var attacker: Node = _state.faction_controllers[0].spawn_colonist(origin, GameData.Lineage.CRAG_BORN,
+		GameData.Gender.MALE, GameData.Role.WARRIOR)
+	var defender: Node = _state.faction_controllers[5].spawn_colonist(origin + Vector3.RIGHT * 5.0,
+		GameData.Lineage.SWIFT_KIN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+	attacker.set_physics_process(false)
+	defender.set_physics_process(false)
+	var low_roll := _seed_for_roll(0.0, 0.05)
+	var high_roll := _seed_for_roll(0.5, 1.0)
+	var faction: Dictionary = _state.factions[0]
+	var patron: int = faction["patron_god"]
+	faction["patron_god"] = GameData.PatronGod.NONE
+	check(GameData.WEAPON_DEFS.size() == PROPOSED_KNOCKBACK.size(), "The proposed table covers every weapon")
+	for weapon_id in PROPOSED_KNOCKBACK:
+		var proposed: Vector2 = PROPOSED_KNOCKBACK[weapon_id]
+		var weapon: Dictionary = GameData.WEAPON_DEFS[weapon_id]
+		check(is_equal_approx(float(weapon["knockback_chance"]), proposed.x)
+			and is_equal_approx(float(weapon["knockback_force"]), proposed.y), weapon_id + " uses the proposed values")
+		attacker.equip_loadout(weapon_id)
+		for roll in [low_roll, high_roll]:
+			_reset_hit(defender, roll)
+			var before: int = _state.projectiles_container.get_child_count()
+			_unit_combat_ai.execute_attack_on(attacker, defender)
+			if weapon["is_ranged"]:
+				_fly_new_projectile(before)
+			var full_push: bool = roll == low_roll and proposed.x > 0.0
+			_check_push(defender, proposed.y if full_push else FLINCH_FORCE, full_push,
+				"%s on a %s roll" % [weapon_id, "low" if roll == low_roll else "high"])
+
+	_place_combat_unit(defender, origin + Vector3.RIGHT * 1.4)
+	_reset_hit(defender, low_roll)
+	attacker._attack_cd = 0.0
+	_unit_combat_ai.engage_unarmed_self_defense(attacker, defender)
+	_check_push(defender, FLINCH_FORCE, false, "An unarmed punch even while carrying a weapon")
+
+	attacker.equip_loadout("WAR_CLUB")
+	var club: Dictionary = GameData.WEAPON_DEFS["WAR_CLUB"]
+	var sample_state := _state._knockback_rng as RandomNumberGenerator
+	sample_state.seed = 17394
+	var knockbacks := 0
+	var old_world_children: Array = _state.world_node.get_children()
+	for _i in range(1000):
+		defender.hp = defender.max_hp
+		defender._stagger_remaining = 0.0
+		_unit_combat_ai.apply_melee_damage(attacker, defender, 3.0, 0, club, false, -2.0)
+		knockbacks += int(defender.is_staggered())
+	check(knockbacks >= 270 and knockbacks <= 330, "War Club knocks back %d of 1,000 seeded hits" % knockbacks)
+	for child in _state.world_node.get_children():
+		if child is Label3D and child not in old_world_children:
+			child.queue_free()
+
+	defender.lineage = GameData.Lineage.GOLIATH
+	_reset_hit(defender, _seed_for_roll(0.13, 0.29))
+	_unit_combat_ai.execute_attack_on(attacker, defender)
+	_check_push(defender, FLINCH_FORCE * 0.4, false, "Goliath resistance rejects a roll the unresisted club would win")
+	_reset_hit(defender, low_roll)
+	defender.play_attack_animation("SPEAR_THRUST", 0.38)
+	defender.velocity = Vector3.LEFT * 3.0
+	_unit_combat_ai.execute_attack_on(attacker, defender)
+	_check_push(defender, 8.5 * 0.4, true, "Goliath resistance also scales the full force")
+	check(not defender._animator.is_attacking() and defender._swing_timer == 0.0 and defender.velocity.x == 0.0,
+		"Knockback cancels the defender's attack and steering immediately")
+	var from: Vector3 = defender.global_position
+	defender._physics_process(1.0 / 60.0)
+	check(defender.global_position.x > from.x and defender.is_staggered(), "The live defender moves away from the hit while staggered")
+
+	_place_combat_unit(defender, origin + Vector3.RIGHT * 1.4)
+	var beast: Node = _state.world_node._spawn_animal("SANDJAW_TYRANNOSAURUS", origin)
+	_reset_hit(defender, high_roll)
+	defender.take_damage(4.0, beast, -1)
+	_check_push(defender, 6.5 * (1.0 - 0.6 * 0.7) * 1.45, false, "The creature boss retains its always-on push")
+	beast.queue_free()
+
+	defender.lineage = GameData.Lineage.SWIFT_KIN
+	attacker.warrior_class = GameData.WarriorClass.BRUTE
+	_reset_hit(defender, low_roll)
+	_unit_combat_ai.execute_attack_on(attacker, defender)
+	_check_push(defender, 8.5 * 1.45, true, "A Club Brute retains its force multiplier")
+	attacker.warrior_class = GameData.WarriorClass.SPEARMAN
+
+	var valk_roll := _seed_for_roll(0.16, 0.19)
+	for weapon_id in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN", "FLINT_DIRK"]:
+		attacker.equip_loadout(weapon_id)
+		for god in [GameData.PatronGod.NONE, GameData.PatronGod.VALK_TOR]:
+			faction["patron_god"] = god
+			_reset_hit(defender, valk_roll)
+			_unit_combat_ai.execute_attack_on(attacker, defender)
+			var full_push: bool = god == GameData.PatronGod.VALK_TOR and weapon_id != "FLINT_DIRK"
+			_check_push(defender, PROPOSED_KNOCKBACK[weapon_id].y * 1.25 if full_push else FLINCH_FORCE, full_push,
+				"%s with %s" % [weapon_id, "Valk-Tor" if god == GameData.PatronGod.VALK_TOR else "no patron"])
+	faction["patron_god"] = patron
+
+	_verify_chieftain_knockback(leader, pc, defender, origin, low_roll, club)
+	attacker.queue_free()
+	defender.queue_free()
+
+
+func _seed_for_roll(minimum: float, maximum: float) -> int:
+	var rng := RandomNumberGenerator.new()
+	for candidate in range(1000):
+		rng.seed = candidate
+		var roll := rng.randf()
+		if roll >= minimum and roll < maximum:
+			return candidate
+	check(false, "Find a deterministic seed for the required knockback roll")
+	return 0
+
+
+func _reset_hit(defender: Node, roll_seed: int) -> void:
+	defender.hp = defender.max_hp
+	defender._knockback_vel = Vector3.ZERO
+	defender._stagger_remaining = 0.0
+	_state._knockback_rng.seed = roll_seed
+
+
+func _check_push(defender: Node, mps: float, staggered: bool, caption: String) -> void:
+	var push: Vector3 = defender._knockback_vel
+	var expected_stagger := 0.4 if staggered else 0.0
+	check(defender.hp < defender.max_hp and push.is_equal_approx(Vector3.RIGHT * mps)
+		and is_equal_approx(defender._stagger_remaining, expected_stagger),
+		"%s pushes %.3f m/s (expected %.3f) with %.2fs stagger" % [caption, push.length(), mps, defender._stagger_remaining])
+
+
+func _fly_new_projectile(previous_count: int) -> void:
+	var container: Node = _state.projectiles_container
+	check(container.get_child_count() == previous_count + 1, "The ranged attack launches exactly one projectile")
+	if container.get_child_count() <= previous_count:
+		return
+	var shot := container.get_child(previous_count)
+	for _i in range(36):
+		shot._physics_process(1.0 / 60.0)
+		if shot.is_queued_for_deletion():
+			return
+
+
+func _place_combat_unit(unit: Node3D, point: Vector3) -> void:
+	unit.global_position = point
+	_state.spatial_index.update_unit(unit)
+
+
+func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin: Vector3, low_roll: int, club: Dictionary) -> void:
+	var original_pos: Vector3 = leader.global_position
+	var original_yaw: float = pc.cam_yaw
+	var original_weapon: String = leader.equipped_weapon_id
+	_place_combat_unit(leader, origin)
+	_place_combat_unit(defender, origin + Vector3.RIGHT * 5.0)
+	pc.set_first_person(true)
+	pc.cam_yaw = -90.0
+	pc.fp_pitch = 0.0
+	pc._update_camera(0.0)
+	leader.equip_loadout("HUNTING_BOW")
+	_reset_hit(defender, low_roll)
+	pc._javelin_cd = 0.0
+	var before: int = _state.projectiles_container.get_child_count()
+	key_press(KEY_F)
+	leader.equip_loadout("GREAT_SPEAR")
+	_fly_new_projectile(before)
+	_check_push(defender, 6.0, true, "F throws a Barbed Javelin even through a weapon swap during flight")
+
+	_place_combat_unit(defender, origin + Vector3.RIGHT * 2.0)
+	leader.equip_loadout("WAR_CLUB")
+	_reset_hit(defender, low_roll)
+	pc._attack_cd = 0.0
+	var click := InputEventMouseButton.new()
+	click.position = root.get_visible_rect().size * 0.5
+	click.global_position = click.position
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	root.push_input(click, true)
+	var release := click.duplicate() as InputEventMouseButton
+	release.pressed = false
+	root.push_input(release, true)
+	_check_push(defender, 8.5, true, "Chieftain LMB Cleave uses the equipped War Club")
+
+	pc._dash_cd = 0.0
+	pc._try_dash()
+	pc._attack_cd = 0.0
+	pc._javelin_cd = 0.0
+	pc._blessing_cd = 0.0
+	_state._knockback_rng.seed = low_roll
+	leader.take_damage(4.0, defender, 5, club)
+	key_press(KEY_F)
+	key_press(KEY_Q)
+	key_press(KEY_SPACE)
+	root.push_input(click, true)
+	root.push_input(release, true)
+	check(leader.is_staggered() and pc._dash_timer == 0.0 and not leader._animator.is_attacking()
+		and pc._fp_viewmodel._action_timer == 0.0 and pc._attack_cd == 0.0 and pc._javelin_cd == 0.0 and pc._blessing_cd == 0.0,
+		"Stagger cancels the Chieftain's dash and viewmodel action and blocks new attacks")
+	for _i in range(23):
+		leader._physics_process(1.0 / 60.0)
+	check(leader.is_staggered(), "Stagger remains active before 0.4 seconds")
+	leader._physics_process(1.0 / 60.0)
+	leader._physics_process(1.0 / 60.0)
+	check(not leader.is_staggered(), "The Chieftain recovers after 0.4 seconds")
+	_state._knockback_rng.seed = low_roll
+	leader.take_damage(4.0, defender, 5, club)
+	check(leader.is_staggered(), "The Chieftain is staggered immediately before the save")
+	pc.set_first_person(false)
+	pc.cam_yaw = original_yaw
+	_place_combat_unit(leader, original_pos)
+	leader.equip_loadout(original_weapon)

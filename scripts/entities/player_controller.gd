@@ -258,6 +258,12 @@ func reset_cooldowns() -> void:
 	cancel_camera_drag()
 
 
+func interrupt_leader_attack() -> void:
+	_dash_timer = 0.0
+	if is_first_person and _fp_viewmodel != null:
+		_fp_viewmodel.reset_pose()
+
+
 func cancel_camera_drag() -> void:
 	_rmb_dragging = false
 	_rmb_drag_dist = 0.0
@@ -346,8 +352,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			if is_build_mode:
 				_try_place_blueprint()
-			elif is_first_person or not _try_inspect_clicked_unit():
-				_try_melee_cleave(is_first_person)
+			elif is_first_person or not _try_inspect_clicked_unit(mb.position):
+				_try_melee_cleave(is_first_person, mb.position)
 
 	elif event is InputEventMouseMotion and _rmb_dragging:
 		var mm := event as InputEventMouseMotion
@@ -490,7 +496,10 @@ func _move_leader(delta: float) -> void:
 	elif Input.is_key_pressed(KEY_SHIFT):
 		spd *= GameData.LEADER_SPRINT_MULT
 
-	if _dash_timer > 0.0:
+	if leader_unit.is_staggered():
+		leader_unit.velocity.x = 0.0
+		leader_unit.velocity.z = 0.0
+	elif _dash_timer > 0.0:
 		_dash_timer -= delta
 		leader_unit.velocity.x = _dash_dir.x * spd * 2.6
 		leader_unit.velocity.z = _dash_dir.z * spd * 2.6
@@ -594,7 +603,7 @@ func _get_third_person_pivot() -> Vector3:
 	return pivot
 
 
-func _get_ground_mouse_pos() -> Vector3:
+func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
 	if camera == null or leader_unit == null:
 		return Vector3.ZERO
 	if is_first_person:
@@ -618,7 +627,7 @@ func _get_ground_mouse_pos() -> Vector3:
 			raw = leader_unit.global_position + offset_xz.normalized() * 14.0
 			raw.y = 0.0
 		return raw
-	var m_pos := get_viewport().get_mouse_position()
+	var m_pos := get_viewport().get_mouse_position() if screen_pos == Vector2.INF else screen_pos
 	var ray_orig := camera.project_ray_origin(m_pos)
 	var ray_dir := camera.project_ray_normal(m_pos)
 	if absf(ray_dir.y) > 0.001:
@@ -717,7 +726,7 @@ func blueprint_placement_message() -> String:
 	return ""
 
 func _try_dash() -> void:
-	if _dash_cd > 0.0 or leader_unit == null or is_mounted():
+	if _dash_cd > 0.0 or leader_unit == null or leader_unit.is_staggered() or is_mounted():
 		return
 	_dash_cd = 2.0 * PerkSystem.get_leader_dash_cd_mult(GameState.factions.get(0, {}))
 	_dash_timer = 0.20
@@ -728,10 +737,10 @@ func _try_dash() -> void:
 		_fp_viewmodel.trigger_action("DASH", 0.24)
 
 
-func _try_melee_cleave(inspect_if_clear: bool = false) -> void:
+func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vector2.INF) -> void:
 	if not _has_live_leader():
 		return
-	if is_mounted() or leader_unit.is_out_of_commission():
+	if is_mounted() or leader_unit.is_out_of_commission() or leader_unit.is_staggered():
 		if inspect_if_clear:
 			_try_inspect_aimed_unit()
 		return
@@ -761,7 +770,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false) -> void:
 			origin = camera.global_position - camera.global_basis.z * FIRST_PERSON_JAVELIN_RELEASE
 			target_pos = hostile_aim if hostile_aim != Vector3.INF else _get_first_person_aim_point()
 		else:
-			var aim := _get_ground_mouse_pos()
+			var aim := _get_ground_mouse_pos(screen_pos)
 			var dir := aim - leader_unit.global_position
 			dir.y = 0.0
 			if dir.length() > 0.2:
@@ -777,7 +786,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false) -> void:
 		return
 
 	if not is_first_person:
-		var aim := _get_ground_mouse_pos()
+		var aim := _get_ground_mouse_pos(screen_pos)
 		var dir := aim - leader_unit.global_position
 		dir.y = 0.0
 		if dir.length() > 0.2:
@@ -821,7 +830,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false) -> void:
 		var is_building := target is StaticBody3D
 		if not is_building and target.get("is_child") != true and (target.get("faction_id") != null or target.get("is_aggro") == true or target.get("is_boss") == true):
 			GameState.notify_combat_audio(14.0)
-		UnitCombatAI.apply_melee_damage(leader_unit, target, dmg, 0, heavy, 0.0)
+		UnitCombatAI.apply_melee_damage(leader_unit, target, dmg, 0, wdef, heavy, 0.0)
 		if is_building:
 			GameState.notify_combat_audio(14.0)
 
@@ -899,7 +908,7 @@ func _get_first_person_aim_point(require_hostile: bool = false) -> Vector3:
 
 
 func _try_throw_javelin() -> void:
-	if _javelin_cd > 0.0 or not _has_live_leader() or leader_unit.is_out_of_commission() or GameState.projectiles_container == null or is_mounted():
+	if _javelin_cd > 0.0 or not _has_live_leader() or leader_unit.is_out_of_commission() or leader_unit.is_staggered() or GameState.projectiles_container == null or is_mounted():
 		return
 	_javelin_cd = 1.15 * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {}))
 	GameState.tutorial_thrown = true
@@ -944,13 +953,14 @@ func _try_inspect_aimed_unit() -> bool:
 	if unit.faction_id != 0 and not (unit.is_wounded and unit.original_faction_id == 0):
 		return false
 	GameState.hud_controller.inspect_unit(unit)
+	unit.play_voice("voice_interact")
 	return true
 
 
-func _try_inspect_clicked_unit() -> bool:
+func _try_inspect_clicked_unit(screen_pos: Vector2) -> bool:
 	if GameState.units_container == null or GameState.hud_controller == null:
 		return false
-	var click_pos: Vector3 = _get_ground_mouse_pos()
+	var click_pos := _get_ground_mouse_pos(screen_pos)
 	# Do not hijack click if enemy hostile or nearby wildlife is right next to cursor
 	for u in GameState.spatial_index.query_units_in_radius(click_pos, Layout.SCAN_RANGE_INSPECT_ENEMY + 0.5):
 		if u.get("is_dead") != true and u.get("is_wounded") != true:
@@ -974,6 +984,7 @@ func _try_inspect_clicked_unit() -> bool:
 					best_u = u
 	if best_u != null and GameState.hud_controller.has_method("inspect_unit"):
 		GameState.hud_controller.inspect_unit(best_u)
+		best_u.play_voice("voice_interact")
 		return true
 	return false
 
@@ -997,6 +1008,7 @@ func _try_interact_or_harvest() -> void:
 	var representative := GameState.nearby_rival_leader(leader_unit.global_position)
 	if representative != null and is_instance_valid(GameState.hud_controller):
 		GameState.hud_controller.open_leader_negotiation(representative.faction_id)
+		representative.play_voice("voice_interact")
 		return
 	# 0. Rescue nearby wounded rebel tribe member to Shaman Shack
 	var shacks: Array = GameState.get_faction_buildings(0, "SHAMAN_SHACK", true)
@@ -1013,11 +1025,12 @@ func _try_interact_or_harvest() -> void:
 							if sd < best_sd:
 								best_sd = sd
 								best_shack = s3d
-					u.send_to_shaman_shack(best_shack.global_position)
+					u.send_to_shaman_shack(best_shack.global_position, true)
 					_play_ui_sfx("ui_click", 0.04)
 					GameState.push_log("Sent wounded %s to the Shaman Shack for healing!" % str(u.get("unit_name")), "success")
 				else:
 					if u.has_method("apply_field_aid") and u.apply_field_aid():
+						u.play_voice("voice_interact")
 						_play_ui_sfx("ui_click", 0.04)
 						GameState.push_log("Applied field aid to %s (+20s). Build a Shaman's Healing Shack ([B]) so they can recover!" % str(u.get("unit_name")), "warning")
 					else:
@@ -1026,12 +1039,19 @@ func _try_interact_or_harvest() -> void:
 
 	# 1. Recruit nearby wild wanderers
 	var recruited := 0
+	var nearest: Node3D
+	var nearest_distance := INF
 	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_RECRUIT + 0.5):
 		if u.get("is_dead") != true and int(u.get("faction_id")) == -1:
-			if leader_unit.global_position.distance_to((u as Node3D).global_position) <= Layout.SCAN_RANGE_RECRUIT:
+			var distance := leader_unit.global_position.distance_squared_to((u as Node3D).global_position)
+			if distance <= Layout.SCAN_RANGE_RECRUIT * Layout.SCAN_RANGE_RECRUIT:
+				if distance < nearest_distance:
+					nearest_distance = distance
+					nearest = u
 				u.convert_to_faction(0, false)
 				recruited += 1
 	if recruited > 0:
+		nearest.play_voice("voice_interact")
 		_play_ui_sfx("ui_click", 0.04)
 		GameState.award_xp(0, 20.0 * float(recruited), "Recruited wanderer")
 		GameState.push_log("Recruited %d wandering tribesfolk!" % recruited, "success")
@@ -1188,7 +1208,7 @@ func restore_mount_from_save() -> void:
 
 
 func _try_god_blessing() -> void:
-	if not _has_live_leader() or leader_unit.is_out_of_commission() or is_mounted():
+	if not _has_live_leader() or leader_unit.is_out_of_commission() or leader_unit.is_staggered() or is_mounted():
 		return
 	if _blessing_cd > 0.0 or leader_unit == null:
 		if _blessing_cd > 0.0:

@@ -2,6 +2,7 @@ extends SceneTree
 ## Rendered frame intervals and fixed-step simulation timings for seed 17394.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
 const SEED := 17394
 const SCENARIOS := ["opening", "settlement", "battle-on", "battle-off"]
 const WORK_ROLES := [
@@ -21,6 +22,7 @@ class TickSampler extends Node:
 		samples.append((Time.get_ticks_usec() - began) / 1000.0)
 
 var _state: Node
+var _voice_mode := ""
 
 
 func _initialize() -> void:
@@ -196,6 +198,7 @@ func _run() -> void:
 	var warmup := int(_option("--warmup", "45"))
 	var fixed := "--fixed-step" in OS.get_cmdline_user_args()
 	var diagnostic := _option("--diagnostic", "")
+	_voice_mode = _option("--battle-voices", "")
 	var scenarios := [selection]
 	if selection == "all":
 		scenarios = SCENARIOS
@@ -206,12 +209,30 @@ func _run() -> void:
 		quit(1)
 		return
 	_state = root.get_node("GameState")
+	if not _voice_mode.is_empty() and not _prepare_voice_benchmark():
+		quit(1)
+		return
 	for scenario in scenarios:
 		if not await _run_scenario(scenario, frames, warmup, fixed, diagnostic):
 			quit(1)
 			return
 	print("CAMPAIGN FRAME BENCHMARK COMPLETE")
 	quit()
+
+
+func _prepare_voice_benchmark() -> bool:
+	var scratch := OS.get_environment("CHRIST_FALLOW_QA_APPDATA").replace("\\", "/").rstrip("/")
+	if scratch.is_empty() or not OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/"):
+		push_error("Use isolated APPDATA and CHRIST_FALLOW_QA_APPDATA for the voice benchmark.")
+		return false
+	var sound := root.get_node("SoundManager")
+	if _voice_mode == "control":
+		sound._sfx_streams["voice_hit"] = null
+		return true
+	if _voice_mode == "tones" and VoiceTestTones.install(sound):
+		return true
+	push_error("Use --battle-voices=control or --battle-voices=tones with generated fixtures.")
+	return false
 
 
 func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diagnostic: String) -> bool:
@@ -225,6 +246,11 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	seed(SEED)
 	if not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.EXPANDED_ID):
 		return false
+	_state._knockback_rng.seed = SEED
+	var voice_probe := not _voice_mode.is_empty() and scenario.begins_with("battle")
+	var sound := root.get_node("SoundManager")
+	if voice_probe:
+		sound.reset_telemetry()
 	var camp: Vector3 = _state.factions[0]["camp_position"]
 	if scenario == "settlement":
 		_setup_settlement(camp)
@@ -243,11 +269,21 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 		_state.world_node._sun_light.shadow_enabled = false
 		print("DIAGNOSTIC disabled directional shadows")
 	if scenario != "opening":
-		var camera := Camera3D.new()
-		main.add_child(camera)
-		camera.far = _state.valley_layout.camera_far
 		var view_center := camp + Vector3(130, 0, 55) if scenario == "battle-off" else camp
-		camera.position = view_center + Vector3(0, 50, 20)
+		var camera: Camera3D
+		if voice_probe:
+			# Use the campaign camera's command-zoom audio at the ordinary benchmark viewpoint.
+			var player: Node = _state.player_controller
+			player.set_physics_process(false)
+			player.camera_pivot.global_position = view_center
+			player.cam_distance = Vector3(0, 50, 20).length()
+			camera = player.camera
+			camera.fov = 75.0
+		else:
+			camera = Camera3D.new()
+			main.add_child(camera)
+			camera.far = _state.valley_layout.camera_far
+		camera.global_position = view_center + Vector3(0, 50, 20)
 		camera.look_at(view_center)
 		camera.make_current()
 	if fixed:
@@ -264,8 +300,15 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 			await physics_frame
 		else:
 			await RenderingServer.frame_post_draw
+	var warmup_grunts: int = sound.get_cue_play_count("voice_hit") if voice_probe else 0
 	if not await _measure(scenario, frames, fixed, sampler):
 		return false
+	if voice_probe:
+		var sample_grunts: int = sound.get_cue_play_count("voice_hit") - warmup_grunts
+		print("BATTLE VOICES %s %s warmup=%d samples=%d" % [scenario, _voice_mode, warmup_grunts, sample_grunts])
+		if scenario == "battle-on" and _voice_mode == "tones" and sample_grunts == 0:
+			push_error("No voices played in the sampled on-camera battle.")
+			return false
 	await process_frame
 	_state.end_campaign()
 	root.remove_child(sampler)

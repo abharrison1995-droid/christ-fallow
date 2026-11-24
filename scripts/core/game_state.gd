@@ -81,6 +81,7 @@ var _guide_refresh_remaining := 0.0
 var _map_sight_remaining := 0.0
 var _paused_before_conquest := false
 var _combat_music_timer: float = 0.0
+var _knockback_rng := RandomNumberGenerator.new()
 var arena_bout: Dictionary = {}
 var arena_cooldown: float = 0.0
 
@@ -194,6 +195,10 @@ func allocate_unit_id() -> int:
 	return id
 
 
+func roll_knockback(chance: float) -> bool:
+	return chance > 0.0 and _knockback_rng.randf() < chance
+
+
 func set_map_fog_enabled(enabled: bool) -> void:
 	if not game_active or map_exploration.enabled == enabled:
 		return
@@ -229,6 +234,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 
 
 func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = false) -> void:
+	_knockback_rng.randomize()
 	valley_layout = Layout.new(layout_id)
 	map_exploration.reset(valley_layout.ground_size, {"enabled": map_fog})
 	_map_sight_remaining = 0.0
@@ -1071,6 +1077,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 
 
 func _apply_campaign_snapshot(parsed: Dictionary) -> void:
+	_knockback_rng.randomize()
 	valley_layout = Layout.new(parsed["valley_layout_id"])
 	map_exploration.reset(valley_layout.ground_size, parsed.get("map_exploration", {}))
 	_map_sight_remaining = 0.0
@@ -1139,6 +1146,7 @@ func end_campaign() -> void:
 	arena_cooldown = 0.0
 	var sm: Node = _get_sound_manager()
 	if sm != null:
+		sm.stop_voices()
 		sm.set_music_state("TITLE", 0.4)
 	factions.clear()
 	diplomacy.clear()

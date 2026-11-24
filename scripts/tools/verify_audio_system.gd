@@ -3,6 +3,8 @@ extends SceneTree
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
+const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 
 var _state: Node
 var _data: Node
@@ -94,6 +96,12 @@ func _run() -> void:
 	check(_sound != null, "SoundManager autoload present")
 	if _sound == null:
 		quit(1)
+		return
+	if "--voices" in OS.get_cmdline_user_args():
+		await _verify_voices()
+		if not _failed:
+			print("VOICE VERIFICATION PASSED (%d checks)" % _pass_count)
+		quit(1 if _failed else 0)
 		return
 	if "--combat-cues" in OS.get_cmdline_user_args():
 		await _verify_combat_cues()
@@ -375,6 +383,256 @@ func _run() -> void:
 		return
 	print("AUDIO SYSTEM VERIFICATION PASSED (%d checks)" % _pass_count)
 	quit(0)
+
+
+func _verify_voices() -> void:
+	var legacy: AudioStream = _sound._get_sfx_stream("ui_click")
+	check(VoiceTestTones.install(_sound), "Load both voice cue groups from the test-tone manifest")
+	if _failed:
+		return
+	var interaction: AudioStreamRandomizer = _sound._get_sfx_stream("voice_interact")
+	var grunt: AudioStreamRandomizer = _sound._get_sfx_stream("voice_hit")
+	check(interaction.streams_count == 6 and grunt.streams_count == 4
+		and interaction.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM
+		and grunt.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM
+		and interaction.random_pitch == 1.0 and grunt.random_pitch == 1.0,
+		"The manifest registers all relative WAV paths in random mode with fixed pitch")
+	check(_sound._get_sfx_stream("ui_click") == legacy and legacy is AudioStreamWAV
+		and not _sound.play_ui_sfx("o13_missing_test_cue"), "Single-file fallback and silent missing cues still work")
+
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	seed(17394)
+	check(_state.start_new_campaign("Enoch", "Voice Review", GameData.Lineage.CRAG_BORN), "Start the voice review campaign")
+	var pc: Node = _state.player_controller
+	var hud: Node = _state.hud_controller
+	var leader: Node = _state.get_faction_leader(0)
+	pc.set_physics_process(false)
+	var origin := Vector3(40.0, 0.0, 55.0)
+	_place_voice_unit(leader, origin)
+	pc.camera_pivot.global_position = origin + Vector3.UP * 1.4
+	pc._update_camera(0.0)
+	for unit in _state.units_container.get_children():
+		unit.set_physics_process(false)
+
+	var wanderers: Array = _state.get_faction_units(-1)
+	check(wanderers.size() >= 3, "Three wanderers are available for the group recruitment")
+	if wanderers.size() < 3:
+		return
+	_place_voice_unit(wanderers[0], origin + Vector3(0, 0, -2))
+	_place_voice_unit(wanderers[1], origin + Vector3(-3, 0, -3))
+	_place_voice_unit(wanderers[2], origin + Vector3(3, 0, -4))
+	await physics_frame
+	var began := Time.get_ticks_msec()
+	key_press(KEY_E)
+	var nearest: Node = wanderers[0]
+	var voice := _playing_voice(interaction, nearest.get_voice_position())
+	check(_state.get_faction_units(-1).size() == wanderers.size() - 3 and _sound.get_cue_play_count("voice_interact") == 1
+		and voice != null and voice.bus == &"SFX" and voice.volume_db == 6.0,
+		"E recruits all three wanderers, and the nearest head plays one SFX voice at clamped gain")
+	check(nearest._next_interaction_voice_ms - 1500 >= began
+		and nearest._next_interaction_voice_ms - 1500 <= Time.get_ticks_msec(),
+		"A played interaction sets a 1.5-second cooldown on that unit")
+	await frames(2)
+	click_at(pc.camera.unproject_position(nearest.global_position))
+	check(hud._inspector_panel._inspected_unit == nearest and _sound.get_cue_play_count("voice_interact") == 1,
+		"Third-person click opens the Inspector while the same unit's voice is throttled")
+	hud._inspector_panel.close()
+
+	var other: Node = wanderers[1]
+	click_at(pc.camera.unproject_position(other.global_position))
+	check(hud._inspector_panel._inspected_unit == other and _playing_voice(interaction, other.get_voice_position()) != null
+		and _sound.get_cue_play_count("voice_interact") == 2,
+		"Third-person click plays an independent interaction from the inspected unit")
+	hud._inspector_panel.close()
+	key_press(KEY_Z)
+	await physics_frame
+	pc.camera.look_at(wanderers[2].global_position + Vector3.UP)
+	click_at(root.get_visible_rect().size * 0.5)
+	check(pc.is_first_person and hud._inspector_panel._inspected_unit == wanderers[2]
+		and _playing_voice(interaction, wanderers[2].get_voice_position()) != null,
+		"First-person LMB opens the aimed ally's Inspector and plays their voice")
+	hud._inspector_panel.close()
+	key_press(KEY_Z)
+
+	_sound.stop_voices()
+	nearest.enter_wounded_state()
+	nearest._next_interaction_voice_ms = Time.get_ticks_msec()
+	key_press(KEY_E)
+	check(nearest._field_aid_applied and _playing_voice(interaction, nearest.get_voice_position()) != null,
+		"E applies field aid and plays the wounded unit's voice after cooldown")
+	var before_rescue: Vector3 = nearest.get_voice_position()
+	nearest._next_interaction_voice_ms = Time.get_ticks_msec()
+	_sound.stop_voices()
+	_state.faction_controllers[0].spawn_building("SHAMAN_SHACK", origin + Vector3(16, 0, 0))
+	key_press(KEY_E)
+	check(nearest.is_healing_in_shack and _playing_voice(interaction, before_rescue) != null,
+		"E sends the wounded unit to a shack with a voice at the rescue site")
+	var wounded: Node = _state.faction_controllers[0].spawn_colonist(origin + Vector3(-2, 0, -1),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	wounded.set_physics_process(false)
+	wounded.enter_wounded_state()
+	click_at(pc.camera.unproject_position(wounded.global_position))
+	_sound.stop_voices()
+	wounded._next_interaction_voice_ms = Time.get_ticks_msec()
+	before_rescue = wounded.get_voice_position()
+	press(hud._inspector_panel, "Send to Shaman Shack")
+	check(wounded.is_healing_in_shack and _playing_voice(interaction, before_rescue) != null,
+		"The Inspector rescue button plays the wounded voice at the same point in the rescue")
+	hud._inspector_panel.close()
+
+	var rival: Node = _state.get_faction_leader(1)
+	var rival_home: Vector3 = rival.global_position
+	_place_voice_unit(rival, origin + Vector3(3, 0, 0))
+	key_press(KEY_E)
+	check(hud._active_tab == "DIPLOMACY" and _playing_voice(interaction, rival.get_voice_position()) != null,
+		"E opens negotiation and plays the rival leader's voice")
+	hud.close_drawer()
+	_place_voice_unit(rival, rival_home)
+
+	_sound.stop_voices()
+	other.play_voice("voice_interact")
+	began = Time.get_ticks_msec()
+	other.take_damage(4.0, null, 5)
+	voice = _playing_voice(grunt, other.get_voice_position())
+	check(other.hp < other.max_hp and voice != null and voice.volume_db == -12.0
+		and is_equal_approx(voice.pitch_scale, other.get_voice_pitch()),
+		"A surviving unit can grunt during its interaction cooldown at clamped gain and its own pitch")
+	check(other._next_hit_voice_ms - 600 >= began and other._next_hit_voice_ms - 600 <= Time.get_ticks_msec(),
+		"A played grunt sets a 0.6-second cooldown")
+	other.take_damage(4.0, null, 5)
+	check(_sound.get_cue_play_count("voice_hit") == 1, "Rapid damage to one unit does not stack grunts")
+	other._next_hit_voice_ms = Time.get_ticks_msec()
+	other.take_damage(4.0, null, 5)
+	check(_sound.get_cue_play_count("voice_hit") == 2, "Grunts resume when the hit cooldown expires")
+	_prefs.set_value("sfx", 0.0)
+	leader.take_damage(4.0, null, 5)
+	check(_sound.get_cue_play_count("voice_hit") == 2, "The SFX slider at zero mutes voices")
+	_prefs.set_value("sfx", 1.0)
+	leader.take_damage(4.0, null, 5)
+	check(_playing_voice(grunt, leader.get_voice_position()) != null, "The Chieftain grunts on a surviving hit")
+
+	_sound.stop_voices()
+	var hit_count: int = _sound.get_cue_play_count("voice_hit")
+	wanderers[2].take_damage(9999.0, null, 5)
+	var boar: Node = _state.world_node._spawn_animal("BOAR", origin + Vector3(6, 0, 0))
+	boar.take_damage(4.0, leader, 0)
+	check(wanderers[2].is_dead and boar.hp < boar.max_hp and _sound.get_cue_play_count("voice_hit") == hit_count,
+		"A lethal human hit and a surviving wildlife hit play no grunt")
+
+	_verify_voice_pitch_profiles(origin)
+	var pitch: float = other.get_voice_pitch()
+	var unit_id: int = other.unit_id
+	other._next_hit_voice_ms = Time.get_ticks_msec()
+	other.take_damage(4.0, null, 5)
+	check(_playing_voice(grunt, other.get_voice_position()) != null, "A voice is playing before saving")
+	var path := "user://voice-review.json"
+	check(_state.save_game(path) and _state.load_game(path), "Save and reload the voice review campaign")
+	check(_sound._voice_pool.all(func(player): return not player.playing), "Reload stops voices from the replaced units")
+	var restored: Node
+	for unit in _state.get_faction_units(0):
+		if unit.unit_id == unit_id:
+			restored = unit
+			break
+	DirAccess.remove_absolute(path)
+	check(restored != null and is_equal_approx(restored.get_voice_pitch(), pitch), "The same unit keeps its pitch on reload")
+	if restored != null:
+		restored.take_damage(4.0, null, 5)
+		voice = _playing_voice(grunt, restored.get_voice_position())
+		check(voice != null and is_equal_approx(voice.pitch_scale, pitch), "Reloaded playback uses the same pitch with a fresh cooldown")
+	await _verify_knockout_voice(origin, grunt)
+	await _verify_battle_voices(origin, grunt)
+	_state.end_campaign()
+	check(_sound._voice_pool.all(func(player): return not player.playing), "Ending the campaign stops all active voices")
+	root.remove_child(main)
+	main.queue_free()
+	await frames(2)
+
+
+func _place_voice_unit(unit: Node3D, point: Vector3) -> void:
+	unit.global_position = point
+	_state.spatial_index.update_unit(unit)
+
+
+func _playing_voice(stream: AudioStream, point: Vector3) -> AudioStreamPlayer3D:
+	for voice in _sound._voice_pool:
+		if voice.playing and voice.stream == stream and voice.global_position.is_equal_approx(point):
+			return voice
+	return null
+
+
+func _verify_voice_pitch_profiles(origin: Vector3) -> void:
+	var faction: Node = _state.faction_controllers[0]
+	var point := origin + Vector3(10, 0, -10)
+	var man: Node = faction.spawn_colonist(point, GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	var woman: Node = faction.spawn_colonist(point, GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.FORAGER)
+	var child: Node = faction.spawn_colonist(point, GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER, false, true)
+	var goliath: Node = faction.spawn_colonist(point, GameData.Lineage.GOLIATH, GameData.Gender.MALE, GameData.Role.FORAGER)
+	var swift_kin: Node = faction.spawn_colonist(point, GameData.Lineage.SWIFT_KIN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	check(absf(man.get_voice_pitch() - 0.9) < 0.04 and absf(woman.get_voice_pitch() - 1.15) < 0.047
+		and absf(child.get_voice_pitch() - 1.4) < 0.057 and goliath.get_voice_pitch() < man.get_voice_pitch()
+		and swift_kin.get_voice_pitch() > man.get_voice_pitch(), "Voice pitch follows age, gender and lineage")
+	for unit in [man, woman, child, goliath, swift_kin]:
+		unit.queue_free()
+
+
+func _verify_knockout_voice(origin: Vector3, grunt: AudioStream) -> void:
+	_sound.stop_voices()
+	var leader: Node = _state.get_faction_leader(0)
+	var pc: Node = _state.player_controller
+	_state.faction_controllers[0].spawn_building("ARENA_PIT", origin)
+	check(_state.start_arena_bout(ArenaRules.MODE_CHIEFTAIN, 1, []), "Start an Arena Trial for the voice check")
+	if not _state.is_arena_bout_active():
+		return
+	pc.camera_pivot.global_position = leader.global_position + Vector3.UP * 1.4
+	pc._update_camera(0.0)
+	var opponent: Node = _state.arena_bout["opponent_nodes"][0]
+	var impact_point: Vector3 = leader.get_voice_position()
+	leader.take_damage(9999.0, opponent, -1)
+	check(not leader.is_dead and leader.is_out_of_commission() and _playing_voice(grunt, impact_point) != null,
+		"Arena knockout plays a living Chieftain's grunt at the impact site")
+	await frames(3)
+
+
+func _verify_battle_voices(origin: Vector3, grunt: AudioStream) -> void:
+	var pc: Node = _state.player_controller
+	var center := origin + Vector3(30, 0, 0)
+	pc.camera_pivot.global_position = center + Vector3.UP * 1.4
+	pc.target_cam_distance = 42.0
+	pc.cam_distance = 42.0
+	pc._update_camera(0.0)
+	var fighters: Array[Node3D] = []
+	for i in range(60):
+		var point := center + Vector3(2.0 * (i % 2) - 1.0, 0.0, -3.0 + float(i / 2) * 0.6)
+		var fighter: Node3D = _state.faction_controllers[i % 2].spawn_colonist(point,
+			GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+		fighter.set_physics_process(false)
+		fighters.append(fighter)
+	var player_warrior: Node = fighters[0]
+	var rival_warrior: Node = fighters[1]
+	_sound.stop_voices()
+	_sound.reset_telemetry()
+	var distant: Node = _state.faction_controllers[1].spawn_colonist(center + Vector3(0, 0, 26),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+	distant.take_damage(4.0, fighters[0], 0)
+	check(distant.hp < distant.max_hp and _sound.get_cue_play_count("voice_hit") == 0
+		and pc.camera.global_position.distance_to(distant.global_position) < _sound.COMMAND_CUE_DISTANCE,
+		"Command zoom suppresses grunts beyond 25 m from its focus, inside the camera's audio range")
+	var listener: Vector3 = pc.camera.global_position
+	fighters.sort_custom(func(a, b): return listener.distance_squared_to(a.get_voice_position()) < listener.distance_squared_to(b.get_voice_position()))
+	# Fill the pool, offer a crowd of farther lines, then offer the nearest line.
+	for i in range(1, fighters.size()):
+		var attacker := rival_warrior if fighters[i].faction_id == 0 else player_warrior
+		fighters[i].take_damage(4.0, attacker, attacker.faction_id)
+	check(_sound.get_cue_play_count("voice_hit") == 4, "A 30-versus-30 hit burst fills four slots and drops farther grunts")
+	var attacker := rival_warrior if fighters[0].faction_id == 0 else player_warrior
+	fighters[0].take_damage(4.0, attacker, attacker.faction_id)
+	check(_sound._voice_pool.filter(func(player): return player.playing).size() == 4
+		and _sound.get_cue_play_count("voice_hit") == 5
+		and fighters.slice(0, 4).all(func(unit): return _playing_voice(grunt, unit.get_voice_position()) != null),
+		"The nearest line replaces the farthest one and four voices remain")
+	await frames(2)
 
 
 func _verify_combat_cues() -> void:

@@ -189,7 +189,7 @@ func _ready() -> void:
 		if shacks.is_empty():
 			GameState.push_log("Build a Shaman's Healing Shack ([B]) first!", "warning")
 			return
-		_inspected_unit.send_to_shaman_shack((shacks[0] as Node3D).global_position)
+		_inspected_unit.send_to_shaman_shack((shacks[0] as Node3D).global_position, true)
 		update_live_values()
 	)
 	_body_vb.add_child(_insp_rescue_btn)
@@ -410,6 +410,7 @@ func _format_weapon_bonus(wdef: Dictionary) -> String:
 	var cdm: float = float(wdef.get("cooldown_mult", 1.0))
 	if not is_equal_approx(cdm, 1.0):
 		parts.append("CD x%.2f" % cdm)
+	parts.append(HUDDrawers.format_weapon_knockback(wdef))
 	return " (" + ", ".join(parts) + ")"
 
 

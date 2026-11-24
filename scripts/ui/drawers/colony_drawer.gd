@@ -268,12 +268,13 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 
 		var summary_lbl := Label.new()
 		summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		summary_lbl.text = "%s  ·  DMG %.0f  ·  Reach %.1fm  ·  ARM %.0f\nEquipped: %s  |  %s" % [
+		summary_lbl.text = "%s  ·  DMG %.0f  ·  Reach %.1fm  ·  ARM %.0f\nEquipped: %s  ·  %s  |  %s" % [
 			str(leader.get("unit_name")),
 			float(leader.get("attack_damage")),
 			float(leader.get("attack_range")),
 			float(leader.get("armor")),
 			w_name,
+			Options.format_weapon_knockback(wdef),
 			a_name,
 		]
 		avb.add_child(summary_lbl)
@@ -516,6 +517,7 @@ func _format_recipe_bonus(rec: Dictionary) -> String:
 			var cdm: float = float(wdef.get("cooldown_mult", 1.0))
 			if not is_equal_approx(cdm, 1.0):
 				parts.append("CD x%.2f" % cdm)
+			parts.append(Options.format_weapon_knockback(wdef))
 	elif rec.has("armor_id"):
 		var aid: String = str(rec.get("armor_id", ""))
 		var adef: Dictionary = GameData.ARMOR_DEFS.get(aid, {})

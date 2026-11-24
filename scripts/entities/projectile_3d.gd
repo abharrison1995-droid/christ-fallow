@@ -1,6 +1,7 @@
 extends Node3D
 
 const UNIT_HIT_RADIUS := 1.15
+const PROJECTILE_WEAPONS := {"ARROW": "HUNTING_BOW", "JAVELIN": "BARBED_JAVELIN"}
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 
@@ -14,6 +15,7 @@ var proj_type: String = "ARROW"
 var tier: int = 1
 var is_crit: bool = false
 var is_arena_shot: bool = false
+var _weapon: Dictionary = {}
 
 
 static func spawn(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: Vector3, p_damage: float, p_speed: float = 28.0, p_type: String = "ARROW", p_tier: int = 1, p_crit: bool = false) -> Node3D:
@@ -32,6 +34,7 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 	faction_id = p_faction_id
 	damage = p_damage
 	proj_type = p_type
+	_weapon = GameData.WEAPON_DEFS.get(PROJECTILE_WEAPONS.get(proj_type, ""), {})
 	tier = p_tier
 	is_crit = p_crit
 	global_position = p_origin
@@ -115,7 +118,7 @@ func _physics_process(delta: float) -> void:
 			if _segment_distance_to_point(prev_pos, next_pos, hit_center) < UNIT_HIT_RADIUS:
 				if not u.has_method("play_attack_animation"):
 					_play_impact_sfx()
-				u.take_damage(damage, attacker, faction_id)
+				u.take_damage(damage, attacker, faction_id, _weapon, velocity)
 				queue_free()
 				return
 
