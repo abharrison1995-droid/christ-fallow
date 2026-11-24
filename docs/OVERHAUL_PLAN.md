@@ -1,0 +1,296 @@
+# Christ Fallow — Overhaul Implementation Plan
+
+**Status: drafted and reviewed with the owner on 24 November 2026, with the [pre-O0 questions](#before-o0-starts) answered.** Everything below is proposed work. Nothing has been implemented or verified yet. After the owner approves this plan, record progress against each phase here and in the [engineering handoff](HANDOFF.md#resume-development).
+
+The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
+
+## Decision references
+
+Decisions are cited by topic letter and number from the brief.
+
+| Prefix | Source | Count |
+| --- | --- | ---: |
+| **M** | [Map UI decisions](CURRENT_FEATURES.md#map-ui-interview-decisions) | 26 |
+| **W** | [World and environment decisions](CURRENT_FEATURES.md#world-and-environment-interview-decisions) | 41 |
+| **P** | [Progression and settlement decisions](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) | 27 |
+| **C** | [Combat decisions](CURRENT_FEATURES.md#combat-interview-decisions) | 19 |
+
+The owner also required a building overhaul phase (P24), an asset addition and overhaul phase (P25), and a dedicated mounted-units phase (P26). These are listed under [plan requirements](CURRENT_FEATURES.md#overhaul-discovery).
+
+## Finish line
+
+The overhaul is complete when every gate below passes and the owner has approved every gallery.
+
+| Gate | Measure | Source |
+| --- | --- | --- |
+| World performance | 60 fps at 1600×900, default settings, AMD host. Measured in a fully grown home settlement, a battle between two colonies, and travel between regions with no hitch over 50 ms. | W30 |
+| Battle performance | A 30-versus-30 battle at 60 fps, with full contact fidelity within about 25 m of the camera or chieftain. | C6 |
+| Travel | Near rivals about 5 minutes away on foot, far rivals about 8, and rival neighbours 8–10 minutes apart. At least two distinct routes between every pair of colonies. | P9, W7, W18 |
+| Pacing | A starting settlement by the end of day 1, a small warband by days 3–4, the first mount around day 10, and a large army around day 25. Level 12 after about 40 game days (12–15 hours). | P1, P11 |
+| Map readability | Three timed tasks: find a route, tell explored from unexplored and last-known from live, and tell a waypoint from a rally. Each runs at 90% and 110% UI scale and at 1280×720, 1600×900, and 1920×810. | M25 |
+| Owner approval | Every layout, blockout, dressing, asset, and building gallery has been approved. | W26, W28, P25 |
+
+## Working rules
+
+- Follow the [continuation protocol](ROADMAP.md#agentic-continuation-protocol) and the [engineering conventions](../AGENTS.md#godot-43--repo-engineering-conventions). Use preloaded helpers without `class_name`, explicit types on `Variant` reads, and `remove_child` before `queue_free`.
+- Each phase ends with a committed checkpoint, a recorded verification command, and its result. Throwaway spikes stay on their own branches. Only the measured outcome and the decision are recorded in [PERFORMANCE.md](PERFORMANCE.md).
+- Keep proposed work and verified results visibly separate in every plan document. When a phase changes a player entry point or moves a responsibility, update [AGENTS.md](../AGENTS.md) in the same change.
+- Use the new save version only. Each new persistent field gets validation in [CampaignSave](../scripts/core/campaign_save.gd) and a missing-field default, so saves taken during the overhaul keep loading as fields are added.
+
+### Approval galleries
+
+Agents give the owner **many visual examples** at every approval point (W26, W28, P25). Each gallery is a private, commentable page that the owner can open and annotate. The repository keeps the source captures under `captures/` (ignored by Git), and the agent records the gallery link and the owner's verdict in this plan.
+
+| Gallery | Required contents |
+| --- | --- |
+| **G1 — Layout sketch** | 3–4 alternative layouts drawn as top-down maps in the hide-and-ochre style, with route and travel-time overlays and close-ups of each region. |
+| **G2 — Playable blockout** | Top-down and eye-level captures of every region and main route, timed walk results, and before-and-after images for every revision. |
+| **G3 — Dressing** | Reference or mood images for each region before dressing starts. Afterwards, at least six in-game captures per region: command zoom, first person, a long vista, and dusk or night. |
+| **GA — Asset batches** | Concept, blockout, and final images for each asset batch, with turntables for creatures and buildings. |
+| **GB — Buildings** | Each building family in every lineage dressing kit and regional material, at all four damage stages. |
+
+A gallery passes only on the owner's explicit approval. Requested changes go back as a new revision with before-and-after images.
+
+## Phase overview
+
+```mermaid
+flowchart LR
+  O0[O0 Foundations and spikes] --> O1[O1 Layout sketch G1]
+  O1 --> O2[O2 Terrain and navigation engine]
+  O2 --> O3[O3 Playable blockout G2]
+  O0 --> O4a[O4a Progression rules]
+  O3 --> O4b[O4b World economy]
+  O4a --> O4b
+  O0 --> O5[O5 Combat overhaul]
+  O3 --> O6[O6 Map UI]
+  O3 --> O7[O7 World systems and content]
+  O1 --> O8[O8 Assets GA]
+  O8 --> O9[O9 Building overhaul GB]
+  O7 --> O10[O10 World dressing G3]
+  O8 --> O10
+  O9 --> O10
+  O5 --> O11[O11 Mounted units]
+  O4b --> O11
+  O6 --> O12[O12 Integration and release]
+  O10 --> O12
+  O11 --> O12
+```
+
+| Phase | Depends on | Can run alongside | Owner gate |
+| --- | --- | --- | --- |
+| O0 Foundations and spikes | — | — | Technology choices |
+| O1 Layout sketch | O0 | O4a, O5 | **G1** |
+| O2 Terrain and navigation engine | O1 | O4a, O5, O8 concept work | — |
+| O3 Playable blockout | O2 | O4a, O5, O8 | **G2** |
+| O4a Progression rules | O0 | O1–O3, O5 | Pacing review |
+| O4b World economy | O3, O4a | O6, O7 | Pacing review |
+| O5 Combat overhaul | O0 | O1–O4 | Control layout choice |
+| O6 Map UI | O3 | O4b, O7, O8 | Map acceptance tasks |
+| O7 World systems and content | O3 | O4b, O6, O8 | — |
+| O8 Asset addition and overhaul | O1 for the inventory, O3 for the scale | O4–O7 | **GA** per batch |
+| O9 Building overhaul | O8 kit conventions, O2 placement | O6, O7 | **GB** |
+| O10 World dressing | O7, O8, O9 | O11 | **G3** |
+| O11 Mounted units | O5, O4b, and its own interview | O10 | Mounted design approval |
+| O12 Integration and release | All | — | Release approval |
+
+The critical path runs O0 → O1 → O2 → O3 → O7 → O10 → O12. Combat (O5) and progression rules (O4a) start immediately after O0 on the current development valley. That keeps them off the critical path.
+
+---
+
+## O0 — Foundations and spikes
+
+**Goal.** Establish a clean starting point, and settle the high-risk technology choices by measurement before any production work.
+
+1. **Release baseline.** RC2 is parked by the owner's decision. Tag the current `main` as `pre-overhaul`, then cut the `overhaul` branch from that tag. All overhaul work lands on that branch. [RC2 status](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+2. **Save version 5 skeleton.** Introduce the version 5 schema and the "incompatible save" title label (W11). The title must never modify or delete an old file. The 760 m valley stays available as a development layout until O3 replaces it.
+3. **Spike S1 — terrain.** Build a 6 × 6 km heightmap test (W10) with chunked meshes, collision, and distance LOD. Compare a custom chunked terrain against a third-party Godot 4.3-compatible terrain extension, if one exists at a vetted release. Measure frame time, memory, load and streaming hitches, the PSX look, and 1.5 km silhouettes with regional haze (W29).
+4. **Spike S2 — navigation.** Route 2–2.5 km paths over slopes, cliffs, deep water, fords, and lava (W6–W8, W23). Compare a hierarchical design, with a coarse portal graph through passes and fords plus local `AStarGrid2D` windows, against chunked `NavigationServer3D` navmeshes. Measure query time, rebuild cost when buildings appear, and agreement with the travel-time targets.
+5. **Spike S3 — distant colony simulation.** Prototype the simplified colony model (W17). Run the same colony fully simulated and simplified for ten game days, and compare resources, population, army strength, and raid decisions within an agreed tolerance.
+6. **Spike S4 — combat physics.** Run 60 skinned units with swept weapon hit tests against zone colliders, ragdoll deaths through `PhysicalBoneSimulator3D`, and full fidelity within 25 m (C1, C6). Compare the built-in physics engine with a vetted Jolt extension release for Godot 4.3.
+7. **Spike S5 — wound visuals.** Measure a per-unit damage mask on the [skinned PSX shader](../scripts/shaders/psx_unit_skinned.gdshader) for bruises, cuts, and punctures (C3, C4) at 60 units.
+
+**Exit.** Each spike report in [PERFORMANCE.md](PERFORMANCE.md) records the command, host, numbers, and the chosen approach. Amend this plan where a spike changes scope, and have the owner confirm the technology choices.
+
+**Risks.** If no terrain or navigation approach meets the targets, the world scale (W10) goes back to the owner before O1 starts. Third-party extensions need a vetted, pinned release and an export test with the Windows template.
+
+## O1 — World layout sketch (Gate G1)
+
+**Goal.** Agree the fixed world layout from several visual alternatives (W5, W26, W28).
+
+1. Define a new world layout resource to replace [WorldLayout](../scripts/core/world_layout.gd) for the new world. It covers the heightmap source, region boundaries, river and lake shapes, deep and shallow water, cliffs, passes, fords, canyon mouths, lava, colony and outpost sites, named landmarks, shrine candidate spots, points of interest, the three distance rings, and the 300 m Awakening area.
+2. Build an agent-driven authoring tool that generates 3–4 layout alternatives from the constraints below. For each it renders a hide-and-ochre top-down map with route and travel-time overlays at a walk, a sprint, and a mount.
+3. Add a constraint checker that reports for each alternative:
+   - travel times from the player to near rivals (about 5 min) and far rivals (about 8 min), and between rival neighbours (8–10 min) (P9, W18)
+   - at least two distinct routes between every pair of colonies (W7)
+   - points of interest every 45–60 s along main routes, and sparse interiors (W15)
+   - shrine candidates at least 300 m from any colony (W34)
+   - regions matched to tribes (W13), 2–3 wild regions (W19), 4–6 named landmarks plus a signature landmark in each region (W41), and assigned distance rings (P10)
+4. Publish **G1**, revise on comments, and record the approved alternative.
+
+**Exit.** The owner has approved one layout, and its data file is committed. The constraint report passes.
+
+## O2 — Terrain, navigation and camera engine
+
+**Goal.** Make the approved layout traversable at full scale with the technology chosen in O0.
+
+1. Terrain streaming, collision, LOD, 1.5 km silhouettes, and regional distance haze (W6, W29).
+2. Navigation with cliff, deep water, and lava blocking, wadeable shallows and fords, and lava contact damage (W7, W8, W23). Port the obstacle ref-counting and gate clearance from [ValleyNavigation](../scripts/core/valley_navigation.gd), and `HumanUnit._steer_toward()` route caching.
+3. Scale the [spatial index](../scripts/core/spatial_index.gd) and the [map exploration](../scripts/core/map_exploration.gd) sector grid to 6 km. That is about 300 × 300 sectors at 20 m.
+4. Camera, first-person view, the leader and mount controllers, and wildlife grounding all follow the terrain height (W6). Building placement requires reasonably flat ground (W6), and [PlayerController](../scripts/entities/player_controller.gd) explains a rejection the same way it explains overlap.
+5. Write new terrain and navigation verifiers, and port the relevant cases from [verify_phase1_nav.gd](../scripts/tools/verify_phase1_nav.gd).
+
+**Exit.** Scripted walks across the approved layout match the O1 travel times within 10%. The travel case of the world performance gate passes with no hitch over 50 ms.
+
+## O3 — Playable blockout (Gate G2)
+
+**Goal.** Play the whole world with placeholder art and prove routes and distances before any art is spent (W26).
+
+1. Instantiate the approved layout: regions tinted by type, colony sites, the player in the central valley, and the four rivals in their home regions (W13, W18, P9).
+2. Fit the Awakening tutorial inside the 300 m starting area with its five existing steps (W32). Fog of war is on by default (W25).
+3. Retire the classic 380 m and 760 m layouts and v1–v4 loading (W9, W11). Rewrite or remove the verifiers that depend on them, such as [verify_expanded_valley.gd](../scripts/tools/verify_expanded_valley.gd), the legacy cases in [verify_campaign_save.gd](../scripts/tools/verify_campaign_save.gd), and the layout cases in [verify_wildcard_promotions.gd](../scripts/tools/verify_wildcard_promotions.gd) and [verify_map_fog.gd](../scripts/tools/verify_map_fog.gd).
+4. Record timed walks for every main route at a walk, a sprint, and a mount.
+5. Publish **G2** and revise until approved.
+
+**Exit.** The owner has approved G2, the travel gate passes, and the full verifier suite runs on the new world.
+
+## O4a — Progression rules
+
+**Goal.** Rework levelling, unlocks, upkeep, and growth (P1–P7, P11–P13, P16–P23, P27). This phase starts on the development valley and moves to the blockout once O3 is ready.
+
+1. **Time.** Lengthen the day to 1,200 s (W2), stretch the villager schedules in proportion (W16), and keep day-based rules in days. The Peace Buffer becomes the first game day, a crop takes about a day, and faith timers are retuned (P7, P27).
+2. **XP.** Remove the drop-off award and shrink the small per-action awards. Add first-time milestones, exploration, shrine, battle, Arena, and diplomacy sources (P5). Add per-source XP logging so playtests can measure the milestone targets (P11). Retune the curve for 12–15 hours to Level 12 (P1).
+3. **Unlocks and perks.** Unlock buildings by Tribal Level (P3, P12) and rework every perk to give real effects (P13). Update [PerkSystem](../scripts/core/perk_system.gd), the [Build drawer](../scripts/ui/drawers/build_drawer.gd), the [Perks drawer](../scripts/ui/drawers/perks_drawer.gd), and the rival priority tables.
+4. **Army limits.** Daily Food upkeep with heavier warrior rations. Shortage lowers morale, then health and work speed, without killing outright. Warriors need beds and a stockpiled weapon (P2). Housing and Food replace the population cap of 32, with a technical ceiling of 80 (P16).
+5. **Warriors and gear.** Five ranks (P19). Ranks I–III have no gate, Rank IV needs Level 6, and Rank V needs the new late Kinship perk. Ranks VI–VIII are removed, and Drillmasters becomes a training-speed perk. Barracks training takes about 1, 2, and 3 game days for Ranks I–III, combat gives about 5× the Barracks rate, and shrines and the Arena give large awards (P20). Gear tiers are gated at Level 4 and at Level 8 plus signature resources (P21).
+6. **Growth and herds.** A birth needs a free bed and a Food surplus, and coming of age takes about 3 game days (P22). Nomad hiring opens at Level 3 and Kinship makes it cheaper (P23). Animal Pens unlock at Level 5 for food herds. Riding unlocks separately: Deer at Level 7, Boar at 9, and Mammoth at 11 (P4, P12). Only the chieftain rides (P26).
+7. **Rivals.** Rivals use the same rules (P6), and their flat 55 daily XP is replaced by XP from their own simulated activity.
+8. **Verification.** Rewrite [verify_perks_leveling.gd](../scripts/tools/verify_perks_leveling.gd) and the affected cases in [verify_farming_taming.gd](../scripts/tools/verify_farming_taming.gd) and [verify_opening_tutorial.gd](../scripts/tools/verify_opening_tutorial.gd). Add an economy and upkeep verifier.
+
+**Exit.** Scripted openings (guided, settlement-first, and combat-first) reach Level 2 within day 1 and a starting settlement by the end of day 1. The per-source XP logs are recorded for review.
+
+## O4b — World economy
+
+**Goal.** Connect the progression rules to the large world (W14, W17, W20, W21, P8–P10, P14, P15).
+
+1. **Signature resources.** One per region, richest there, needed for Tier III gear and the late buildings (W14, P14).
+2. **Outposts.** Unlock at Level 5, one per authored site. Each has stationed workers and local storage. Porters carry goods home along the route, and raiders destroy the stored goods if the outpost falls (W20, P15).
+3. **Physical traffic.** Raids, tribute and trade porters, and scouts walk the routes and can be seen, intercepted, or ambushed. Diplomacy still happens in person when the chieftain presses `E` (W21).
+4. **Distance rings.** Far rivals gain XP at 1.5× and start with a slightly larger population. Wildlife, apex creatures, nomads, and shrine tiers scale with the ring (P8, P10).
+5. **Distant colony simulation.** Promote the S3 model so a colony beyond about 400 m of the chieftain, scouts, armies, or Watchtowers is simplified, and full villagers return on approach. Both forms use the same rules (W17). Add a parity verifier.
+6. **Pacing playtests.** Measure the P11 milestones across the three openings and capture rival strength at first contact and after the Peace Buffer. Present the results to the owner for a pacing review.
+
+**Exit.** The owner accepts the pacing review. The distant simulation parity check passes, and outpost porters complete round trips across reloads.
+
+## O5 — Combat overhaul
+
+**Goal.** Deliver the confirmed combat design (C1–C19), proven first in the Arena. This phase starts after O0 on the current world.
+
+1. **O5a — Damage model.** Give each weapon a primary damage type of blunt, slash, or stab, and add four hit zones (C3). Armour pieces cover zones and resist types, so `ARMOR_DEFS` gains coverage and per-type resistance (C10). Wounds bleed, injure a limb, or daze until treated, heal over game days, and persist in the save (C11). The downed state stays, with zone weighting and ragdoll deaths on a finishing blow or overkill (C12). Hit reactions follow damage type (C13). Arrows and javelins resolve zones by contact and stick in bodies and shields (C14). Wildlife uses simplified zones and species armour (C15). Blessings interact with wounds (C18).
+2. **O5b — NPC contact and ragdolls.** NPCs keep their animations while their hits resolve through weapon-to-body contact, with physical reactions and ragdoll deaths (C1). NPC skill rises with rank (C17). Fidelity is full within 25 m and simplified beyond (C6).
+3. **O5c — The chieftain's swing.** A directional momentum flick in which the direction picks the strike and the flick speed sets the force (C2). Holding attack locks the camera, and at command zoom the swing is relative to the cursor (C7). Weapons deflect on contact, a directional guard is added, and a well-timed guard parries (C8). One stamina pool covers swings, guarding, sprinting, and dashing (C9).
+4. **O5d — Feedback.** Bruise, cut, and puncture masks. A gore setting of Off, Reduced, or Full, and static blood spurts under Reduced Motion (C4). Popups carry a damage-type and zone mark, and wound icons appear over units and in the Inspector and Colony roster (C19). The chieftain readout shows stamina and wounds, following the [shared HUD proposal](CURRENT_FEATURES.md#shared-hud-proposal) (C16).
+5. **O5e — Arena duel and control comparison.** Duel a single Spearman, a single Club Brute, and three Knife-Raiders in first person and at command zoom, with each damage type, with and without armour (C5). Run [layouts A and B](CURRENT_FEATURES.md#binding-alternatives-to-prototype), both extended for swing, guard, and stamina, and record time-to-action, wrong actions, and order accuracy (C16). The owner chooses the layout.
+6. **Verification.** Extend [verify_arena_trials.gd](../scripts/tools/verify_arena_trials.gd), [verify_equipment_system.gd](../scripts/tools/verify_equipment_system.gd), [verify_first_person_pov.gd](../scripts/tools/verify_first_person_pov.gd), and [verify_audio_system.gd](../scripts/tools/verify_audio_system.gd), and add wound save cases. Run the battle performance gate.
+
+**Exit.** The owner has chosen a control layout, the 30-versus-30 gate passes, and wounds survive warm and cold loads.
+
+## O6 — Map UI
+
+**Goal.** Deliver the confirmed World Map and Valley Radar (M1–M26) on the real terrain. This phase starts at O3 with placeholder pictograms, and its final art arrives through O8.
+
+1. **Renderer.** A hide-and-ochre map baked from the layout and terrain data, with hatched slopes, painted water, and pictograms (M2, M7). It has three zoom bands with labels sized by UI scale (M10), and covers every named landmark, shrine state, and notable building (M21, W38).
+2. **Routes and waypoint.** One waypoint (M9), a live route line with distance and on-foot or mounted time, and dotted unknown ground (M8). The in-world smoke column and HUD distance tag clear on arrival (M4, M15). An auto-travel toggle follows the route and stops on input, alerts, or hostiles (W22).
+3. **Knowledge.** Three fog states (M5). Last-known camp records with the day seen, structures, and strength band persist in the save (M12). Fog off means full live knowledge (M23).
+4. **Live map.** Tokens for squads and hostile groups (M11). Four alert triggers, and clicking an alert centres the map (M6, M14). The map opens centred on the chieftain (M16), squads can be selected and rallied (M17), and keyboard controls are added (M18). It also has a legend (M19), a rival hover card that opens Diplomacy (M22), Reduced Motion variants (M24), and Arena behaviour (M26).
+5. **Radar.** A leader-centred, north-up view with ranges of 80 and 150 m, edge arrows, and scaling with the UI (M3, M13, M20).
+6. **Verification.** Rewrite [verify_map_fog.gd](../scripts/tools/verify_map_fog.gd) and [verify_warband_rally.gd](../scripts/tools/verify_warband_rally.gd) around the three acceptance tasks (M25), and do one manual playthrough at both scale endpoints and the three resolutions.
+
+**Exit.** The map readability gate passes, and the owner has reviewed captures of the map at each zoom band.
+
+## O7 — World systems and content
+
+**Goal.** Fill the world with things to find and fight, using placeholder art until O8 delivers.
+
+1. **Procedural placement within authored zones (W12).** This covers the nomad spawn area, wanderers that spread further out in later days (P23), wildlife herds within their habitats, and resource scatter by regional rules.
+2. **Shrines and ritual sites (W33–W40).** Each campaign draws 12–16 sites. A site activates on `E` with a confirmation card. The four event types are tied to the shrine type. Difficulty and rewards scale with ring and level against the Arena tiers. Shrines go dormant and re-arm up to three times, and their map state persists. A load mid-event clears the event as an Arena load does. The warband can join, and rivals never activate shrines.
+3. **Landmarks (W31, W41).** Add about 40–50 named landmarks with small effects, such as a hot spring that heals and a vista that reveals fog. Relocate the Antler Beacons, the Obsidian Cache, and the bone caves.
+4. **Apex creatures (W24).** One per region, with Embercrest in the volcanic badlands. Sandjaw stays in the Arena.
+5. **Verification.** Shrine activation, every event type, rewards, re-arming, and mid-event reload. Landmark effects. Placement rules across several seeds.
+
+**Exit.** Every system passes its verifier on the blockout, and a scripted route walk confirms the point-of-interest cadence.
+
+## O8 — Asset addition and overhaul (Gallery GA)
+
+**Goal.** Produce every asset the decisions need (P25) through the [asset pipeline](../tools/assets/README.md), with owner approval at concept, blockout, and final.
+
+| Batch | Contents | Needed by |
+| --- | --- | --- |
+| A1 Regional ground, flora, and atmosphere | Sets for 7–8 regions: ground palettes, trees, plants, rocks, haze, ash fall, mist, and wind effects (W14) | O10 |
+| A2 Landmarks and shrines | 40–50 named landmarks, the bone shrine and pagan ritual site variants, and the relocated beacons and cache (W31, W34, W41) | O7, O10 |
+| A3 Apex creatures and wildlife | About 6–7 new apex creatures and the regional wildlife rosters, as skinned rigs meeting the creature contract (W24) | O7, O10 |
+| A4 Map art | Hide textures, the pictogram set, and the smoke-column waypoint (M2, M15, M21) | O6 |
+| A5 Outpost | The Outpost building meeting the four-stage building contract (W20) | O4b, O9 |
+| A6 Combat gear | Armour pieces that show their zone coverage, and visible stuck projectiles (C10, C14) | O5 |
+
+Each batch extends the Blender 4.5 generators and verifiers, and is recorded in the [catalog](../tools/assets/CATALOG.md) and [overhaul tracker](../tools/assets/OVERHAUL.md).
+
+**Exit per batch.** The owner approves the GA gallery and the batch verifier passes in Forward+.
+
+## O9 — Building overhaul (Gallery GB)
+
+**Goal.** Vary buildings by lineage and region without changing gameplay footprints (P24).
+
+1. Keep one silhouette and footprint per building. Add a dressing kit for each of the six playable lineages, covering roofs, totems, trims, and decoration, plus regional material sets of timber, stone, hide, reed, and volcanic rock.
+2. Extend the building GLB contract so dressing nodes sit inside each `Stage_*` node, while `FactionTrim` tinting and the collider stay unchanged. `MeshFactory.build_building_stages()` picks the kit and material from the owning faction and its region.
+3. Add terrain foundations so buildings sit cleanly on uneven ground.
+4. Publish **GB** for each building family.
+
+**Exit.** The owner approves GB. [verify_glb_assets.gd](../scripts/tools/verify_glb_assets.gd) and [verify_settlement_assets.gd](../scripts/tools/verify_settlement_assets.gd) pass for every kit and material, and navigation footprints are unchanged.
+
+## O10 — World dressing (Gate G3)
+
+**Goal.** Make each region distinct and finished (W14, W15, W28).
+
+1. Publish the G3 reference images for each region and get approval before dressing.
+2. Integrate the A1–A3 assets, regional ambient audio, the points of interest, and vistas.
+3. Publish at least six in-game captures per region, and revise until approved.
+4. Run the world performance gate in all three cases (W30).
+
+**Exit.** The owner approves G3, and the world performance gate passes.
+
+## O11 — Mounted units
+
+**Goal.** Add mounted warriors as a feature of their own (P26).
+
+1. Run a short `/grillme` interview with the owner first. Topics are mount classes and species, training and rank, Food upkeep for animals and riders, squad orders and formation, navigation and passes for mounts, and how charges interact with momentum, zones, and armour.
+2. Implement on top of the O5 combat model and the O4b economy, and record the decisions in the brief.
+
+**Exit.** The owner approves the mounted design, and its verifier passes, including warm and cold load of mounted squads.
+
+## O12 — Integration and release
+
+1. Run the complete verifier suite on the new world in an isolated `APPDATA`, under Forward+, at 1280×720, 1600×900, and 1920×810.
+2. Run every finish-line gate, and record the results in [HANDOFF.md](HANDOFF.md#2-verified-baseline) and [PERFORMANCE.md](PERFORMANCE.md).
+3. Update [README.md](../README.md) controls, [AGENTS.md](../AGENTS.md) routes and invariants, and [FUTURE.md](FUTURE.md).
+4. Build and qualify a new Windows release candidate with the process used for RC2. [RC2 process](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+
+---
+
+## Main risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Terrain or navigation can't reach 6 km at 60 fps | The O0 spikes decide the technology before any production work. If neither approach passes, the scale goes back to the owner before O1. |
+| Physics combat costs too much in large battles | Full fidelity only within 25 m, measured in S4 and again at the O5 exit. |
+| Retiring layouts and old saves breaks many verifiers | Old layouts stay available for development until O3. O3 explicitly rewrites or removes the dependent verifiers. |
+| The asset volume delays the critical path | Placeholder art keeps O3–O7 playable. Asset batches run in parallel and are ordered by the phase that needs them. |
+| Pacing misses after the 20-minute day | Per-source XP logging in O4a, and measured playtests with an owner review in O4b. |
+| Third-party extensions break on Godot 4.3 export | Pin a vetted release, and test the Windows export template in O0. |
+
+## Before O0 starts
+
+The owner answered these on 24 November 2026:
+
+1. **RC2 is set aside.** The five outstanding 1600×900 default-settings Vulkan checks are parked, not failed. The overhaul starts from the tagged `pre-overhaul` baseline.
+2. **The overhaul runs on a separate long-lived `overhaul` branch.** It is cut from `main` at the `pre-overhaul` tag. Each phase ends with a checkpoint tag on that branch, such as `overhaul-o0`. `main` keeps the RC2-era game until the owner decides to merge.
+3. **Approval galleries are private, commentable pages.** The owner confirmed the format.
