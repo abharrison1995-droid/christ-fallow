@@ -36,6 +36,13 @@ Use `/grillme` with the project owner once per topic, in the order below. Record
 - **Asset addition and overhaul.** Generate the assets the interview decisions need and overhaul existing ones where the new world and buildings require it.
 - **Mounted units.** Add mounted warriors, such as Deer or Boar cavalry, as a dedicated phase after the Combat design. The owner confirmed that mounted units will definitely feature.
 
+**Added after the plan.** On 24 November 2026 the owner asked for two more features:
+
+- **Caveman voices.** Tribespeople say "uga" or "booga" when the chieftain interacts with them, and grunt with a caveman voice when they are hit.
+- **Knockback chance.** Certain weapons can knock a target back, for example with a 30% chance.
+
+Both are planned as [O13](OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback).
+
 ### Map UI
 
 The full-screen World Map and the Valley Radar should make the land between settlements worth looking at. Discuss map style, terrain and landmark detail, how much information the Radar should carry, and what stays readable at different zooms and UI scales. Use familiar tasks as the comparison cases. A player should be able to find a route, distinguish an explored from an unexplored area, and tell a waypoint from a squad rally. Account for Fog of War, pan and zoom, objectives, and the map's visual relationship with the world overhaul. [World Map](../scripts/ui/world_map_overlay.gd) · [Valley Radar](../scripts/ui/minimap_widget.gd) · [Fog verifier](../scripts/tools/verify_map_fog.gd)

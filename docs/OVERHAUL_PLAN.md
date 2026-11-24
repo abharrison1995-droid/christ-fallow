@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. Each step is marked below with its result, and the owner confirmed the five technology choices. Phases O1–O12 are proposed work, and none has started. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. Each step is marked below with its result, and the owner confirmed the five technology choices. Phases O1–O13 are proposed work, and none has started. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -49,6 +49,7 @@ Agents give the owner **many visual examples** at every approval point (W26, W28
 | **G2 — Playable blockout** | Top-down and eye-level captures of every region and main route, timed walk results, and before-and-after images for every revision. |
 | **G3 — Dressing** | Reference or mood images for each region before dressing starts. Afterwards, at least six in-game captures per region: command zoom, first person, a long vista, and dusk or night. |
 | **GA — Asset batches** | Concept, blockout, and final images for each asset batch, with turntables for creatures and buildings. |
+| **GA-V — Voices** | Every "uga", "booga" and hit-grunt take, playable on the page and also heard at each body pitch. The owner picks the takes to keep. |
 | **GB — Buildings** | Each building family in every lineage dressing kit and regional material, at all four damage stages. |
 
 A gallery passes only on the owner's explicit approval. Requested changes go back as a new revision with before-and-after images.
@@ -78,6 +79,8 @@ flowchart LR
   O8 --> O10
   O9 --> O10
   O5 --> O11[O11 Mounted units]
+  O0 --> O13[O13 Caveman voices and knockback]
+  O13 -.-> O5
   O4b --> O11
   O6 --> O12[O12 Integration and release]
   O10 --> O12
@@ -101,8 +104,9 @@ flowchart LR
 | O10 World dressing | O7, O8, O9 | O11 | **G3** |
 | O11 Mounted units | O5, O4b, and its own interview | O10 | Mounted design approval |
 | O12 Integration and release | All | — | Release approval |
+| O13 Caveman voices and knockback | O0. Lands before O5. | O1–O4a, O8 | **GA-V** voice takes, knockback table |
 
-The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Combat (O5) and progression rules (O4a) start immediately after O0 on the current development valley. That keeps them off the critical path. The asset agent starts its layout-independent batches as soon as the O0 contracts are published.
+The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Combat (O5) and progression rules (O4a) start immediately after O0 on the current development valley. That keeps them off the critical path. The asset agent starts its layout-independent batches as soon as the O0 contracts are published. O13, caveman voices and weapon knockback, is also off the critical path. It runs after O0 and lands before O5.
 
 ---
 
@@ -316,7 +320,7 @@ These rules apply to every item:
 
 **Goal.** Deliver the confirmed combat design (C1–C19), proven first in the Arena. This phase starts after O0 on the current world.
 
-1. **O5a — Damage model.** Give each weapon a primary damage type of blunt, slash, or stab, and add four hit zones (C3). Armour pieces cover zones and resist types, so `ARMOR_DEFS` gains coverage and per-type resistance (C10). Wounds bleed, injure a limb, or daze until treated, heal over game days, and persist in the save (C11). The downed state stays, with zone weighting and ragdoll deaths on a finishing blow or overkill (C12). Hit reactions follow damage type (C13). Arrows and javelins resolve zones by contact and stick in bodies and shields (C14). Wildlife uses simplified zones and species armour (C15). Blessings interact with wounds (C18).
+1. **O5a — Damage model.** Give each weapon a primary damage type of blunt, slash, or stab, and add four hit zones (C3). Armour pieces cover zones and resist types, so `ARMOR_DEFS` gains coverage and per-type resistance (C10). Wounds bleed, injure a limb, or daze until treated, heal over game days, and persist in the save (C11). The downed state stays, with zone weighting and ragdoll deaths on a finishing blow or overkill (C12). Hit reactions follow damage type (C13), starting from the [O13](#o13--caveman-voices-and-weapon-knockback) knockback chance, which swing force and armour then scale. Arrows and javelins resolve zones by contact and stick in bodies and shields (C14). Wildlife uses simplified zones and species armour (C15). Blessings interact with wounds (C18).
 2. **O5b — NPC contact and ragdolls.** NPCs keep their animations while their hits resolve through weapon-to-body contact, with physical reactions and ragdoll deaths (C1). NPC skill rises with rank (C17). Fidelity is full within 25 m and simplified beyond (C6).
 3. **O5c — The chieftain's swing.** A directional momentum flick in which the direction picks the strike and the flick speed sets the force (C2). Holding attack locks the camera, and at command zoom the swing is relative to the cursor (C7). Weapons deflect on contact, a directional guard is added, and a well-timed guard parries (C8). One stamina pool covers swings, guarding, sprinting, and dashing (C9).
 4. **O5d — Feedback.** Bruise, cut, and puncture masks. A gore setting of Off, Reduced, or Full, and static blood spurts under Reduced Motion (C4). Popups carry a damage-type and zone mark, and wound icons appear over units and in the Inspector and Colony roster (C19). The chieftain readout shows stamina and wounds, following the [shared HUD proposal](CURRENT_FEATURES.md#shared-hud-proposal) (C16).
@@ -411,6 +415,99 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 3. Update [README.md](../README.md) controls, [AGENTS.md](../AGENTS.md) routes and invariants, and [FUTURE.md](FUTURE.md).
 4. Build and qualify a new Windows release candidate with the process used for RC2. [RC2 process](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
+## O13 — Caveman voices and weapon knockback
+
+**Status: added at the owner's request on 24 November 2026. Proposed, not started.** Two requests:
+
+- Tribespeople say "uga" or "booga" when the chieftain interacts with them, and grunt when they are hit.
+- Some weapons get a knockback chance, such as 30%.
+
+**Schedule.** This phase depends only on O0. It can run now on the current valley, alongside O1, O4a and the asset batches. It should land before O5, because O5a's hit reactions (C13) build on its knockback.
+
+**Ownership.**
+- The asset agent makes the voice clips on `overhaul-assets`, in `tools/audio/` and `assets/audio/sfx/`.
+- The gameplay agent does everything else on `overhaul`.
+
+**How it works today.**
+- **Knockback is not a chance.** Every hit from a human or creature pushes a human target back. In [HumanUnit.take_damage()](../scripts/entities/human_unit.gd), the push is 6.5 m/s, reduced by the target lineage's `knockback_resist`.
+  - The push is 1.45× for bosses and Club Brutes, and 1.25× for Valk-Tor spears.
+  - `WEAPON_DEFS` has no knockback field.
+- **There are no voices.** [SoundManager](../scripts/core/sound_manager.gd) plays 16 single-file cues, and nothing loads cue variants yet.
+
+### Steps
+
+1. **Voice clips (asset agent, gallery GA-V).**
+   - Make short Stone Age voice takes:
+     - at least three "uga" and three "booga" takes for interactions;
+     - at least four pain grunts for hits.
+   - Name and register them as contract row 8 requires: files `voice_uga_a.wav`, `voice_booga_a.wav`, `voice_grunt_a.wav` and so on, grouped in `assets/audio/sfx/variant_groups.json` under the cues `voice_interact` (all uga and booga takes) and `voice_hit` (all grunts).
+   - The clips must be original: synthesised by a generator in `tools/audio/`, or recorded by the owner. Third-party clips need a licence the owner has approved.
+   - Each clip is under 1 s and well under the 2 MB sound-effect limit.
+   - Publish a listening gallery with every take. The owner picks the takes to keep.
+2. **Variant manifest in SoundManager.**
+   - Implement contract row 8: read `variant_groups.json`, and build an `AudioStreamRandomizer` for each cue, with no pitch randomisation of its own.
+   - Apply `gain_db`, clamped to −12…+6 dB.
+   - Fall back to `<cue>.wav` when a cue has no entry, and play nothing, without an error, when neither exists.
+   - The 16 existing cues keep working unchanged.
+3. **Who speaks, and when.**
+   - Every human can speak: villagers, wanderers, warriors, rival leaders, captives and Nomadic Cavemen. Wildlife does not.
+   - `voice_interact` plays from the target unit's head when the chieftain:
+     - recruits a wanderer with `E`;
+     - gives field aid to, or rescues, a wounded unit;
+     - opens negotiation with a rival leader;
+     - inspects a unit by clicking it or aiming at it in first person.
+   - When `E` recruits several wanderers at once, only the nearest one speaks.
+   - `voice_hit` plays from a human each time it takes damage and survives. This includes the chieftain and Arena knockouts. A death plays no grunt.
+4. **Voice pitch and limits.**
+   - Pitch follows the body: adult men about 0.9×, women about 1.15×, children about 1.4×, plus a small random spread.
+     - The Goliath lineage is lower, and the Swift-Kin lineage is higher.
+     - Each unit keeps the same pitch across a save and load, derived from its unit ID.
+   - A unit says nothing within 1.5 s of its last interaction line, or within 0.6 s of its last grunt.
+   - At most four voices play at once. Beyond that, the line nearest the camera wins.
+   - Voices use the SFX bus and its volume slider, with the usual 3D attenuation.
+   - At command zoom, grunts are audible only within about 25 m of the camera focus, so a large battle doesn't become a wall of noise.
+5. **Knockback chance on weapons.**
+   - Add `knockback_chance` (0–1) and `knockback_force` (m/s) to each entry in `GameData.WEAPON_DEFS`.
+   - [UnitCombatAI.apply_melee_damage()](../scripts/entities/unit_combat_ai.gd) and the projectile hit path pass the attacker's weapon to the target. The chieftain's own cleave uses the same path.
+   - On each hit, a roll against the chance decides between two outcomes:
+     - **Knockback:** a full push of `knockback_force` and a 0.4 s stagger that interrupts movement and attacks.
+     - **No knockback:** only a small flinch push of about a quarter of today's push.
+   - The target lineage's `knockback_resist` scales both the chance and the force, multiplying each by (1 − resist).
+   - The boss, Club Brute and Valk-Tor multipliers stay as force multipliers.
+   - Creature attacks keep today's always-on push until O5a gives creatures their own reactions.
+   - Knockback applies to human targets only in this phase.
+   - The roll comes from a seeded campaign random generator, so verifiers can force or count rolls.
+6. **Proposed knockback table (the owner confirms it).**
+
+   | Weapon | Chance | Force | Reason |
+   | --- | ---: | ---: | --- |
+   | Bone War-Club (`WAR_CLUB`) | 30% | 8.5 m/s | Heavy blunt hit, the owner's example |
+   | Obsidian Cleaver (`OBSIDIAN_CLEAVER`) | 20% | 7.5 m/s | Heavy chopping blow |
+   | Chieftain Great-Spear (`GREAT_SPEAR`) | 15% | 7.0 m/s | Long two-handed thrust |
+   | Stone Spear (`STONE_SPEAR`) | 10% | 6.5 m/s | Thrust that can push back |
+   | Barbed Javelin (`BARBED_JAVELIN`) | 10% | 6.0 m/s | Heavy thrown point |
+   | Flint Dirk Pair (`FLINT_DIRK`) | 0% | — | Quick light cuts |
+   | Hunting Bow (`HUNTING_BOW`) | 0% | — | Light arrows |
+   | Unarmed punch | 0% | — | Self-defence only |
+
+   The Valk-Tor blessing adds 10 points of chance to spears and javelins, in place of today's flat push.
+7. **Player-facing text.**
+   - Show a weapon's knockback chance on the Crafting recipes, the Colony loadout and the Unit Inspector's weapon line, for example "Knockback 30%".
+   - Update the [README](../README.md) combat notes and the [Valk-Tor blessing](../scripts/core/game_data.gd) summary.
+   - Nothing new is saved. The knockback table is game data, and the stagger timer resets on load.
+8. **Verification.**
+   - **Audio.** Extend [verify_audio_system.gd](../scripts/tools/verify_audio_system.gd) with a `--voices` case. It loads the manifest, plays each interaction from the target unit, and checks the cooldowns, the four-voice cap, pitch kept across a reload, no grunt on death, and the 30-versus-30 throttle.
+     - Until the clips land, the verifier registers generated test tones under the voice cue names.
+   - **Knockback.** Extend [verify_equipment_system.gd](../scripts/tools/verify_equipment_system.gd):
+     - Force a knockback roll and a miss for each weapon, and measure the push.
+     - Check that a War Club's rate over 1,000 seeded hits lands within 27–33%.
+     - Check lineage resistance and the Valk-Tor bonus.
+     - Check the "Knockback" text in the Crafting, Colony and Inspector views.
+   - **Regression.** Rerun the opening tutorial, Arena Trials and Campaign Save verifiers.
+   - **Performance.** Run the battle frame benchmark, and record that the voices add no measurable frame cost.
+
+**Exit.** The owner has approved the voice takes in gallery GA-V and the knockback table. Both verifier cases pass on Forward+ Vulkan with clean logs.
+
 ---
 
 ## Main risks
@@ -423,6 +520,7 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 | The asset volume delays the critical path | Placeholder art keeps O3–O7 playable. Asset batches run in parallel and are ordered by the phase that needs them. |
 | Pacing misses after the 20-minute day | Per-source XP logging in O4a, and measured playtests with an owner review in O4b. |
 | Third-party extensions break on Godot 4.3 export | Pin a vetted release, and test the Windows export template in O0. |
+| Voices turn large battles into noise | O13 caps voices at four at once, adds cooldowns for each unit, and limits command-zoom grunts to about 25 m from the camera focus. |
 | The repository grows too large with new binaries | The O0 binary policy is a size budget in plain Git, checked by `tools/check_binary_budget.ps1`, with a switch to Git LFS past 500 MB of packed history. |
 | Two agents overwrite each other's work | Branch ownership rules. The asset agent never edits `scripts/`, and batches merge only at checkpoint tags. |
 | Travelling groups break at the boundary of the full-detail range | The S3 spike proves conversion and save and load before O4b builds on it. |

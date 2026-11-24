@@ -38,7 +38,13 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - **Totals and audio.** The asset docs cap `assets/` at 100 MB and each WAV at 1.5 MB. The plan allows 200 MB and 2 MB. The tighter caps are compatible, as the asset agent's own targets.
    - **Heightmap.** The asset docs allow one terrain image of up to 10 MB. The plan requires 1.5 km tiles of at most 1.5 MB under `assets/terrain/`, and the hook rejects anything larger. This one conflicts.
    - The asset docs belong to the asset agent. Gameplay agents do not edit them.
-3. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
+3. **Start O13, caveman voices and weapon knockback.** This is the owner's latest request. It depends only on O0 and should land before O5.
+   - The gameplay agent builds steps 2–8: the variant manifest in `SoundManager`, the voice triggers, the knockback chance, the text and the verifiers. It uses test tones until the clips arrive.
+   - The asset agent makes the voice takes for step 1 and publishes gallery GA-V on `overhaul-assets`.
+   - Before the knockback values become final, the owner confirms the step 6 table.
+
+   [O13](OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback)
+4. **Start O1.** The layout sketch (gate G1) is on the critical path. O4a progression rules and O5 combat can start alongside it on the current valley.
    - O1 step 1 defines the new world layout resource.
    - Carry in the S1 terrain inputs and the 1.5 MB heightmap tiles from step 6.
    - The layout checker must check the length of each second route (S2).
@@ -68,7 +74,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 - Progression and settlement: 27 decisions.
 - Combat: 19 decisions.
 
-The [overhaul plan](OVERHAUL_PLAN.md) turns them into phases O0–O12, together with the building, asset and mounted-unit requirements. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Map UI decisions](CURRENT_FEATURES.md#map-ui-interview-decisions) · [World decisions](CURRENT_FEATURES.md#world-and-environment-interview-decisions) · [Progression decisions](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) · [Combat decisions](CURRENT_FEATURES.md#combat-interview-decisions)
+The [overhaul plan](OVERHAUL_PLAN.md) turns them into phases O0–O12, together with the building, asset and mounted-unit requirements. O13 was added later at the owner's request. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Map UI decisions](CURRENT_FEATURES.md#map-ui-interview-decisions) · [World decisions](CURRENT_FEATURES.md#world-and-environment-interview-decisions) · [Progression decisions](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) · [Combat decisions](CURRENT_FEATURES.md#combat-interview-decisions)
 
 **O11 mounted units** needs its own interview before it starts. Run it the same way:
 
@@ -111,7 +117,7 @@ The [overhaul plan](OVERHAUL_PLAN.md) turns them into phases O0–O12, together 
 | [AGENTS.md](../AGENTS.md) | Runtime flow, Quick File Router, game invariants, Godot 4.3 GDScript strictness rules, and verification commands. |
 | [README.md](../README.md) | Player-facing overview, controls, implemented systems, fresh-checkout setup, and project guide links. |
 | [docs/HANDOFF.md](#resume-development) | Current overhaul status, next actions, branches, verified baseline, and cross-device setup. |
-| [docs/OVERHAUL_PLAN.md](OVERHAUL_PLAN.md) | Overhaul phases O0–O12, owner gates and galleries, per-step status, and the version 5 save fields. Read the current phase before starting work. |
+| [docs/OVERHAUL_PLAN.md](OVERHAUL_PLAN.md) | Overhaul phases O0–O13, owner gates and galleries, per-step status, and the version 5 save fields. Read the current phase before starting work. |
 | [tools/assets/OVERHAUL_ASSET_BRIEF.md](../tools/assets/OVERHAUL_ASSET_BRIEF.md) | The asset agent's brief, batches and branch ownership for the overhaul. |
 | [docs/ROADMAP.md](ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
 | [docs/CURRENT_FEATURES.md](CURRENT_FEATURES.md) | Current feature inventory, the overhaul brief with all four interview decision sets, combat controls comparison, and levelling baseline. |
