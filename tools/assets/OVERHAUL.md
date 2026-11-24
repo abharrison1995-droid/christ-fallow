@@ -261,10 +261,10 @@ These requests follow from the owner's picks. They need code outside the asset f
 
 ### Owner verdict (24 November 2026)
 
-The owner reviewed all six blockout galleries and approved them as shown: "it all looks good". That approval covers the assumptions below, as they appear in the galleries. Two choices were not settled by it. The owner has since settled one:
+The owner reviewed all six blockout galleries and approved them as shown: "it all looks good". That approval covers the assumptions below, as they appear in the galleries. Two choices were not settled by it. The owner has since settled both:
 
 - **Sleeping Hut size: 1.35 scale (A5-H3), picked by the owner on 24 November 2026.** That puts the hut's footprint radius at about 3.2 m, level with the Outpost.
-- **A6 skinned armour.** The gallery asks whether finals should be skinned to the rig or stay rigid. Skinned is recommended and not yet confirmed.
+- **A6 armour: skinned to the rig, picked by the owner on 24 November 2026.** Final armour bends with the body instead of staying as rigid pieces on each bone, which removes the gaps seen in the Hit clip.
 
 ### Assumptions shown in the galleries
 
@@ -308,7 +308,7 @@ python tools/assets/blockouts/build_blockout_galleries.py --site <scratch folder
 
 ### Proposed gameplay requests (new this round)
 
-- **A6 skinned armour (O5).** Rigid bone-attached pieces open gaps on deep bends. Final armour should be skinned to the 17-bone rig. That keeps the current character contract, but `CragBornTrial` would need to show or hide whole armour meshes per zone.
+- **A6 skinned armour (O5), approved by the owner.** Rigid bone-attached pieces open gaps on deep bends, so final armour will be skinned to the 17-bone rig. That keeps the current character contract, but `CragBornTrial` would need to show or hide whole armour meshes per zone.
 - **A7 per-cue gain (O5–O10).** Short transients can't reach their loudness target under the −1 dBFS ceiling. `SoundManager` could apply a per-cue gain from a table instead of relying on file loudness.
 - **A4 radar frames (O6).** At 16 px the framed stamps lose detail. The radar may need unframed stamps or frames alone.
 
