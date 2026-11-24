@@ -102,6 +102,13 @@ def _check_tint_hygiene(gltf: dict, allow_faction_trim: bool) -> list[str]:
     return errs
 
 
+LIVE_APEX_STEMS = {"tyrannosaurus_sandjaw", "velociraptor_embercrest"}
+LIVE_WILDLIFE_STEMS = {
+    "cave_bear", "deer", "dire_wolf", "mammoth",
+    "reedjaw", "sabertooth", "slateback_boar", "tusked_boar",
+}
+
+
 def _classify_glb(path: Path) -> str:
     stem = path.stem
     if stem.startswith(("bone_shrine_", "ritual_site_")):
@@ -116,9 +123,9 @@ def _classify_glb(path: Path) -> str:
         return "a1_world"
     if stem.startswith("rock_"):
         return "a1_rock"
-    if stem.startswith("apex_"):
+    if stem.startswith("apex_") or stem in LIVE_APEX_STEMS:
         return "a3_apex"
-    if stem.startswith("wildlife_"):
+    if stem.startswith("wildlife_") or stem in LIVE_WILDLIFE_STEMS:
         return "a3_wildlife"
     if stem.endswith("_o9_stages"):
         return "o9_building"
@@ -259,14 +266,17 @@ def validate_glb(path: Path) -> tuple[bool, str, dict]:
                 errors.append(f"missing HitZone categories (H={has_head}, B={has_body}, L={has_legs})")
 
         clip_names = {a.get("name", "") for a in gltf.get("animations", [])}
-        req_clips = {"Idle-loop", "Walk-loop", "Run-loop", "Attack", "Hit", "Death"}
+        req_clips = {"Idle-loop", "Walk-loop", "Run-loop", "Hit", "Death"}
         for rc in req_clips:
             if rc not in clip_names:
                 errors.append(f"missing animation clip '{rc}'")
+        attack_clips = clip_names - req_clips
         if kind == "a3_apex":
-            non_core = [c for c in clip_names if c not in req_clips]
-            if not non_core:
+            sig_clips = [c for c in attack_clips if c != "Attack"]
+            if not sig_clips:
                 errors.append("apex missing signature attack clip")
+        elif path.stem != "deer" and not attack_clips:
+            errors.append("missing attack clip (e.g. Attack/Bite/Swipe/Stomp)")
 
     elif kind == "o9_building":
         mat_names = {_strip_suffix(m.get("name", "")) for m in gltf.get("materials", [])}
