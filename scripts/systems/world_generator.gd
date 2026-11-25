@@ -3,6 +3,9 @@ extends Node3D
 const Wildlife = preload("res://scripts/entities/wildlife_entity.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
+const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
+const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
+const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
 
@@ -12,7 +15,10 @@ var _sky_mat: ProceduralSkyMaterial = null
 var _psx_layer: CanvasLayer = null
 var _psx_rect: ColorRect = null
 var _brightness_mult: float = 1.25
-var _terrain_layout_id := ""
+var _terrain: Terrain
+var _appearance: Appearance
+var _resource_rng := RandomNumberGenerator.new()
+var _resource_models: Dictionary = {}
 var _light_phase := -1
 var _obsidian_cache: Node3D
 var _obsidian_cache_prompt: Label3D
@@ -25,7 +31,12 @@ func _ready() -> void:
 	_setup_psx_post_process()
 	Preferences.changed.connect(_apply_visual_preferences)
 	_apply_visual_preferences()
-	_ensure_layout_terrain()
+
+
+func _exit_tree() -> void:
+	for model: Node3D in _resource_models.values():
+		model.free()
+	_resource_models.clear()
 
 
 func _apply_visual_preferences() -> void:
@@ -115,12 +126,20 @@ func _setup_environment() -> void:
 
 	_sun_light = DirectionalLight3D.new()
 	_sun_light.shadow_enabled = true
+	_sun_light.directional_shadow_max_distance = 150.0
 	_sun_light.light_energy = 1.42
 	_sun_light.rotation_degrees = Vector3(-48.0, 35.0, 0.0)
 	add_child(_sun_light)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if is_instance_valid(_terrain):
+		var leader := GameState.get_faction_leader(0) as Node3D
+		var focus := leader.global_position if leader != null else GameState.valley_layout.camp_position(0)
+		var camera := get_viewport().get_camera_3d()
+		var camera_at := camera.global_position if camera != null else focus
+		_terrain.stream(camera_at, focus)
+		_appearance.apply_haze(_world_env.environment, Vector2(camera_at.x, camera_at.z), delta)
 	if _sun_light == null or _sky_mat == null:
 		return
 	var t := GameState.time_of_day
@@ -140,127 +159,43 @@ func _process(_delta: float) -> void:
 		return
 	_light_phase = phase
 
-	var env := _world_env.environment
 	match phase:
 		LightPhase.DAWN:
 			_sun_light.light_color = Color(1.0, 0.72, 0.52)
 			_sun_light.light_energy = 1.10
 			_sky_mat.sky_top_color = Color(0.24, 0.24, 0.34)
 			_sky_mat.sky_horizon_color = Color(0.62, 0.40, 0.30)
-			env.fog_light_color = Color(0.38, 0.28, 0.24)
 		LightPhase.DAY:
 			_sun_light.light_color = Color(0.98, 0.92, 0.80)
 			_sun_light.light_energy = 1.42
 			_sky_mat.sky_top_color = Color(0.25, 0.34, 0.44)
 			_sky_mat.sky_horizon_color = Color(0.54, 0.50, 0.44)
-			env.fog_light_color = Color(0.38, 0.35, 0.30)
 		LightPhase.DUSK:
 			_sun_light.light_color = Color(1.0, 0.54, 0.32)
 			_sun_light.light_energy = 0.95
 			_sky_mat.sky_top_color = Color(0.20, 0.16, 0.28)
 			_sky_mat.sky_horizon_color = Color(0.64, 0.32, 0.20)
-			env.fog_light_color = Color(0.34, 0.22, 0.18)
 		LightPhase.NIGHT:
 			_sun_light.light_color = Color(0.52, 0.62, 0.88)
 			_sun_light.light_energy = 0.58
 			_sky_mat.sky_top_color = Color(0.08, 0.10, 0.18)
 			_sky_mat.sky_horizon_color = Color(0.18, 0.20, 0.30)
-			env.fog_light_color = Color(0.14, 0.16, 0.22)
 
 
-func _ensure_layout_terrain() -> bool:
-	var layout := GameState.valley_layout
-	if _terrain_layout_id == layout.id:
-		return false
-	var previous := get_node_or_null("Terrain")
-	if previous != null:
-		remove_child(previous)
-		previous.queue_free()
-	_build_valley_terrain(layout)
-	_terrain_layout_id = layout.id
-	return true
-
-
-func _build_valley_terrain(layout: Layout) -> void:
-	var terrain_root := Node3D.new()
-	terrain_root.name = "Terrain"
-	add_child(terrain_root)
-
-	# Solid Ground Floor StaticBody3D
-	var ground := StaticBody3D.new()
-	var col := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(layout.ground_size.x, 2.0, layout.ground_size.y)
-	col.shape = box
-	col.position = Vector3(0.0, -1.0, 0.0)
-	ground.add_child(col)
-
-	var ground_mesh_inst := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = layout.ground_size
-	ground_mesh_inst.mesh = plane
-	var gmat := StandardMaterial3D.new()
-	gmat.albedo_color = Color(0.36, 0.43, 0.24)
-	gmat.albedo_texture = MeshFactory.get_gritty_texture("ground")
-	gmat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	gmat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	var terrain_scale := layout.ground_size.x / 380.0
-	gmat.uv1_scale = Vector3.ONE * 120.0 * terrain_scale
-	gmat.roughness = 0.98
-	ground_mesh_inst.material_override = gmat
-	ground.add_child(ground_mesh_inst)
-	terrain_root.add_child(ground)
-
-	# Gritty biome ground patches (Ash highlands, Ochre plains, Forest woods, Fertile basin)
-	_add_ground_patch(terrain_root, layout.camp_position(1) + Vector3.UP * 0.02, Vector2(95.0, 80.0) * terrain_scale, Color(0.42, 0.39, 0.36))
-	_add_ground_patch(terrain_root, layout.camp_position(2) + Vector3.UP * 0.02, Vector2(85.0, 85.0) * terrain_scale, Color(0.50, 0.44, 0.24))
-	_add_ground_patch(terrain_root, layout.camp_position(3) + Vector3.UP * 0.02, Vector2(85.0, 85.0) * terrain_scale, Color(0.26, 0.38, 0.22))
-	_add_ground_patch(terrain_root, layout.camp_position(4) + Vector3.UP * 0.02, Vector2(85.0, 80.0) * terrain_scale, Color(0.30, 0.45, 0.24))
-
-	# Valley River running North-West to South-East
-	var river := MeshInstance3D.new()
-	var rmesh := PlaneMesh.new()
-	rmesh.size = Vector2(layout.river_width, layout.river_length)
-	river.mesh = rmesh
-	var rmat := StandardMaterial3D.new()
-	rmat.albedo_color = Color(0.20, 0.44, 0.62, 0.90)
-	rmat.albedo_texture = MeshFactory.get_gritty_texture("stone")
-	rmat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	rmat.uv1_scale = Vector3(4.0, 80.0 * terrain_scale, 1.0)
-	rmat.roughness = 0.42
-	river.material_override = rmat
-	river.position = layout.river_center + Vector3.UP * 0.04
-	river.rotation_degrees.y = layout.river_rotation_y_deg
-	terrain_root.add_child(river)
-	_add_riverbank_reeds(terrain_root, river.transform, layout)
-	_add_river_fords(terrain_root, layout)
-	_add_landmarks(terrain_root, layout)
-
-	# Jagged PSX Slate Mountain Rim Crags
-	var peak_mat := StandardMaterial3D.new()
-	peak_mat.albedo_color = Color(0.34, 0.32, 0.30)
-	peak_mat.albedo_texture = MeshFactory.get_gritty_texture("stone")
-	peak_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	peak_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	peak_mat.uv1_scale = Vector3(4.0, 4.0, 4.0)
-	peak_mat.roughness = 0.96
-	var rim_rng := RandomNumberGenerator.new()
-	rim_rng.seed = 87931
-	for i in range(44):
-		var ang := float(i) * TAU / 44.0
-		var r := layout.mountain_rim_radius + rim_rng.randf_range(-4.0, 6.0)
-		var peak := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.radial_segments = 5
-		cone.rings = 1
-		cone.top_radius = rim_rng.randf_range(0.8, 3.2)
-		cone.bottom_radius = rim_rng.randf_range(14.0, 22.0) * terrain_scale
-		cone.height = rim_rng.randf_range(20.0, 36.0)
-		peak.mesh = cone
-		peak.material_override = peak_mat
-		peak.position = Vector3(cos(ang) * r, cone.height * 0.45, sin(ang) * r)
-		peak.rotation_degrees.y = rim_rng.randf_range(0.0, 360.0)
-		terrain_root.add_child(peak)
+func _ensure_terrain(focus: Vector3) -> void:
+	if not is_instance_valid(_terrain):
+		var layout := GameState.valley_layout
+		var geography := Node3D.new()
+		geography.name = "Terrain"
+		add_child(geography)
+		_appearance = Appearance.new(layout.source)
+		_terrain = Terrain.new()
+		_terrain.name = "Chunks"
+		geography.add_child(_terrain)
+		_terrain.start(layout.heightfield, _appearance.surface(MeshFactory.get_gritty_texture("ground")))
+		_appearance.add_water(geography)
+		_add_landmarks(geography, layout)
+	_terrain.prepare_spawn_floor(focus)
 
 
 func _add_landmarks(terrain: Node3D, layout: Layout) -> void:
@@ -275,7 +210,8 @@ func _add_landmarks(terrain: Node3D, layout: Layout) -> void:
 		var beacon := StaticBody3D.new()
 		beacon.name = "AntlerBeacon"
 		beacon.position = point
-		beacon.rotation_degrees.y = layout.river_rotation_y_deg
+		beacon.rotation.y = layout.river_frame(point).basis.get_euler().y
+		beacon.set_meta("navigation_radius", Layout.ANTLER_BEACON_RADIUS)
 		beacon.collision_mask = 0
 		var base := CylinderShape3D.new()
 		base.radius = Layout.ANTLER_BEACON_RADIUS
@@ -322,101 +258,8 @@ func set_obsidian_cache_prompt(show_prompt: bool) -> void:
 		_obsidian_cache_prompt.visible = show_prompt
 
 
-## Flat stone-and-log crossings on the river axis; they sit at y = 0.07 so units walk over them.
-func _add_river_fords(parent: Node3D, layout: Layout) -> void:
-	var fords := Node3D.new()
-	fords.name = "RiverFords"
-	parent.add_child(fords)
-	var stone_mat := StandardMaterial3D.new()
-	stone_mat.albedo_color = Color(0.46, 0.43, 0.38)
-	stone_mat.albedo_texture = MeshFactory.get_gritty_texture("stone")
-	stone_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	stone_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	stone_mat.roughness = 0.95
-	var log_mat := StandardMaterial3D.new()
-	log_mat.albedo_color = Color(0.36, 0.25, 0.15)
-	log_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	log_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	log_mat.roughness = 0.95
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7311
-	var yaw := deg_to_rad(layout.river_rotation_y_deg)
-	var across_scale := layout.river_width / 12.0
-	var ford_span := 11.0 * layout.river_ford_half_width / 9.0
-	for local_z in layout.river_ford_local_z:
-		var ford := Node3D.new()
-		ford.position = layout.river_point(local_z) + Vector3(0.0, 0.07, 0.0)
-		ford.rotation.y = yaw
-		fords.add_child(ford)
-		# Shallow gravel bed across the river
-		var bed := MeshInstance3D.new()
-		var bed_mesh := BoxMesh.new()
-		bed_mesh.size = Vector3(layout.river_width + 5.0, 0.05, ford_span)
-		bed.mesh = bed_mesh
-		bed.material_override = stone_mat
-		ford.add_child(bed)
-		# Flat stepping slabs and two log rails along the crossing direction
-		for i in range(9):
-			var slab := MeshInstance3D.new()
-			var sm := BoxMesh.new()
-			sm.size = Vector3(rng.randf_range(1.3, 2.1), 0.07, rng.randf_range(1.1, 1.9))
-			slab.mesh = sm
-			slab.material_override = stone_mat
-			slab.position = Vector3((-6.4 + float(i) * 1.6) * across_scale, 0.05, rng.randf_range(-3.6, 3.6))
-			slab.rotation.y = rng.randf_range(-0.5, 0.5)
-			ford.add_child(slab)
-		for side in [-1.0, 1.0]:
-			var rail := MeshInstance3D.new()
-			var rm := BoxMesh.new()
-			rm.size = Vector3(layout.river_width + 4.0, 0.12, 0.38)
-			rail.mesh = rm
-			rail.material_override = log_mat
-			rail.position = Vector3(0.0, 0.06, float(side) * (ford_span * 0.5 - 0.3))
-			ford.add_child(rail)
-
-
-func _add_riverbank_reeds(parent: Node3D, river_transform: Transform3D, layout: Layout) -> void:
-	var template := MeshFactory.build_environment_mesh("riverbank_reeds")
-	if template == null:
-		return
-	var beds := Node3D.new()
-	beds.name = "RiverbankReeds"
-	parent.add_child(beds)
-	# Reproduce the same decorative beds on each launch without consuming the campaign RNG.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 64903
-	var length_scale := layout.river_length / 340.0
-	for bank in [-1, 1]:
-		for z in range(-135, 146, 14):
-			var patch := template.duplicate() as Node3D
-			var bank_x := layout.river_width * 0.5 + rng.randf_range(-0.3, 0.8)
-			patch.position = river_transform * Vector3(float(bank) * bank_x,
-				-0.04, float(z) * length_scale + rng.randf_range(-4.0, 4.0))
-			patch.rotation.y = rng.randf_range(0.0, TAU)
-			patch.scale = Vector3.ONE * rng.randf_range(0.75, 1.25)
-			beds.add_child(patch)
-	template.free()
-
-
-func _add_ground_patch(parent: Node3D, pos: Vector3, sz: Vector2, col: Color) -> void:
-	var p := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = sz
-	p.mesh = pm
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.albedo_texture = MeshFactory.get_gritty_texture("ground")
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	m.uv1_scale = Vector3(28.0, 28.0, 28.0)
-	m.roughness = 0.98
-	p.material_override = m
-	p.position = pos
-	parent.add_child(p)
-
-
 func populate_new_world() -> void:
-	_ensure_layout_terrain()
+	_ensure_terrain(GameState.valley_layout.camp_position(0))
 	sync_obsidian_cache()
 	if is_instance_valid(GameState.player_controller):
 		GameState.player_controller.attach_leader(null)
@@ -465,64 +308,62 @@ func _create_faction_controllers() -> void:
 
 func _spawn_resources_and_caves() -> void:
 	var layout := GameState.valley_layout
-	# Each starting camp has resources inside its short gathering radius.
-	_spawn_resource_cluster(layout.camp_position(0), 14.0, 28.0, 6, 4, 3, 5)
-	_spawn_resource_cluster(layout.camp_position(1), 16.0, 32.0, 6, 6, 4, 4)
-	_spawn_resource_cluster(layout.camp_position(2), 16.0, 32.0, 6, 4, 4, 5)
-	_spawn_resource_cluster(layout.camp_position(3), 16.0, 32.0, 8, 4, 3, 5)
-	_spawn_resource_cluster(layout.camp_position(4), 16.0, 32.0, 6, 5, 3, 6)
+	_resource_rng.seed = layout.source.height_seed
+	# Keep gathering supplies within walking distance of the five opening settlements.
+	_spawn_resource_cluster(layout.camp_position(0), 14.0, 28.0, [6, 4, 3, 5])
+	_spawn_resource_cluster(layout.camp_position(1), 24.0, 40.0, [6, 6, 4, 4])
+	_spawn_resource_cluster(layout.camp_position(2), 24.0, 40.0, [8, 4, 4, 5])
+	_spawn_resource_cluster(layout.camp_position(3), 24.0, 40.0, [8, 4, 3, 5])
+	_spawn_resource_cluster(layout.camp_position(4), 24.0, 40.0, [6, 5, 3, 6])
 
-	# Scattered wilderness groves & flint crags
-	var extent := layout.scatter_half_extent
-	for i in range(45):
-		var pos := Vector3(randf_range(-extent, extent), 0.0, randf_range(-extent, extent))
-		var r := randf()
-		var ntype := "TREE"
-		if r < 0.42:
-			ntype = "TREE"
-		elif r < 0.65:
-			ntype = "STONE"
-		elif r < 0.82:
-			ntype = "FLINT"
-		else:
-			ntype = "BERRY_BUSH"
-		_spawn_resource_node(ntype, pos)
-
-	for cp in layout.cave_positions:
-		_spawn_resource_node("CAVEMAN_CAVE", cp)
+	for region in layout.source.regions:
+		var at := layout.at(region["at"])
+		_spawn_resource_cluster(at, 80.0, 250.0, [6, 3, 2, 2])
+	for site in layout.source.points_of_interest:
+		if site["kind"] == "resource":
+			_spawn_resource_cluster(layout.at(site["at"]), 9.0, 22.0, [1, 1, 1, 1])
+	for cave in layout.cave_positions:
+		_spawn_resource_node("CAVEMAN_CAVE", cave)
 
 
-func _spawn_resource_cluster(center: Vector3, min_r: float, max_r: float, trees: int, stones: int, flints: int, berries: int) -> void:
-	for i in range(trees):
-		_spawn_resource_node("TREE", _rand_ring(center, min_r, max_r))
-	for i in range(stones):
-		_spawn_resource_node("STONE", _rand_ring(center, min_r, max_r))
-	for i in range(flints):
-		_spawn_resource_node("FLINT", _rand_ring(center, min_r, max_r))
-	for i in range(berries):
-		_spawn_resource_node("BERRY_BUSH", _rand_ring(center, min_r, max_r))
+func _spawn_resource_cluster(center: Vector3, min_r: float, max_r: float, counts: Array) -> void:
+	var types := ["TREE", "STONE", "FLINT", "BERRY_BUSH"]
+	for type in range(types.size()):
+		for i in range(counts[type]):
+			var point := _dry_spawn_point(center, min_r, max_r)
+			if point != Vector3.INF:
+				_spawn_resource_node(types[type], point)
 
 
-func _rand_ring(center: Vector3, min_r: float, max_r: float) -> Vector3:
-	var ang := randf_range(0.0, TAU)
-	var d := randf_range(min_r, max_r)
-	return center + Vector3(cos(ang) * d, 0.0, sin(ang) * d)
+func _dry_spawn_point(center: Vector3, min_r: float, max_r: float) -> Vector3:
+	var nav := GameState.get_overhaul_navigation()
+	for attempt in range(16):
+		var angle := _resource_rng.randf_range(0.0, TAU)
+		var distance := _resource_rng.randf_range(min_r, max_r)
+		var point := center + Vector3(cos(angle), 0.0, sin(angle)) * distance
+		if (nav.terrain_flags(nav.world_to_cell(point)) & (Walkability.BLOCKING | Walkability.SHALLOWS)) == 0:
+			return nav.ground(point)
+	return Vector3.INF
 
 
 func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
-	var n := MeshFactory.build_resource_node_mesh(ntype)
+	if not _resource_models.has(ntype):
+		_resource_models[ntype] = MeshFactory.build_resource_node_mesh(ntype)
+	var n := (_resource_models[ntype] as Node3D).duplicate(0) as Node3D
 	n.position = pos
-	n.rotation_degrees.y = randf_range(0.0, 360.0)
+	n.rotation_degrees.y = _resource_rng.randf_range(0.0, 360.0)
 	n.set_meta("node_type", ntype)
 	GameState.resources_container.add_child(n)
 
 
 func _spawn_wildlife() -> void:
-	for territory in GameState.valley_layout.wildlife_territories():
-		var center: Vector3 = territory[1]
+	var layout := GameState.valley_layout
+	for territory in layout.wildlife_territories():
+		var center := layout.at(territory[1])
 		for i in range(territory[2]):
-			var point := center + Vector3(randf_range(-8.0, 8.0), 0.0, randf_range(-8.0, 8.0))
-			_spawn_animal(territory[0], point)
+			var point := _dry_spawn_point(center, 1.0, 16.0)
+			if point != Vector3.INF:
+				_spawn_animal(territory[0], point)
 
 
 func _spawn_animal(animal_type: String, pos: Vector3) -> CharacterBody3D:
@@ -602,7 +443,12 @@ func _spawn_rival_colonies() -> void:
 
 
 func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
-	var layout_changed := _ensure_layout_terrain()
+	var focus := GameState.valley_layout.camp_position(0)
+	for unit in save["units"]:
+		if unit["faction_id"] == 0 and unit.get("is_leader", false):
+			focus = unit["pos"]
+			break
+	_ensure_terrain(focus)
 	sync_obsidian_cache()
 	if GameState.player_controller != null:
 		GameState.player_controller.exit_build_mode()
@@ -619,9 +465,6 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 			GameState.wildlife_container,
 			GameState.projectiles_container,
 		])
-		if layout_changed:
-			_clear_containers([GameState.resources_container])
-			_spawn_resources_and_caves()
 
 	for fid in GameState.faction_controllers.keys():
 		var fc: Node = GameState.faction_controllers[fid]

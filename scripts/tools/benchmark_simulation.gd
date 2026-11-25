@@ -2,6 +2,7 @@ extends SceneTree
 ## Deterministic seed 17394 simulation benchmark for Phase 1 performance tracking.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const TravelTime = preload("res://scripts/tools/travel_time.gd")
 
 var _unit_ai: GDScript
 var _state: Node
@@ -57,21 +58,21 @@ func _measure_target_search_median(probe_unit: Node) -> float:
 
 func _measure_ford_routes() -> bool:
 	var layout: Layout = _state.valley_layout
-	var across := Basis(Vector3.UP, deg_to_rad(layout.river_rotation_y_deg)).x
-	var middle_ford := layout.river_ford_local_z[layout.river_ford_local_z.size() / 2]
-	var axis := layout.river_point(middle_ford + 38.0)
+	var ford := layout.river_crossings()[0]
+	var axis := layout.river_point(float(ford["distance"]) - layout.river_length * 0.5 + float(ford["half_width"]) + 35.0)
+	var basis := layout.river_frame(axis).basis
 	var durations: Array[float] = []
 	for i in range(40):
-		var offset := Vector3.FORWARD * float(i % 9)
-		var start := axis - across * 35.0 + offset
-		var goal := axis + across * 35.0 + offset
-		var t0 := Time.get_ticks_usec()
-		var path: PackedVector3Array = _state.valley_nav.find_path(start, goal)
-		durations.append(float(Time.get_ticks_usec() - t0) / 1000.0)
-		if path.size() <= 1 or path[-1].distance_to(goal) > 4.0:
+		var offset := basis.z * float(i % 9)
+		var start := axis - basis.x * 42.0 + offset
+		var goal := axis + basis.x * 42.0 + offset
+		var reply := await TravelTime.path_reply(self, _state.valley_nav, start, goal)
+		var path: PackedVector3Array = reply["path"]
+		durations.append(reply["worker_ms"])
+		if path.size() <= 1 or path[-1].distance_to(_state.ground_for_overhaul(goal)) > 4.0:
 			push_error("Benchmark could not route both banks through a ford.")
 			return false
-	print("Ford routes: 40/40, median %.3f ms" % _median(durations))
+	print("Ford routes: 40/40, median worker time %.3f ms" % _median(durations))
 	return true
 
 
@@ -174,7 +175,7 @@ func _run() -> void:
 	await process_frame
 
 	seed(17394)
-	var layout_id := Layout.EXPANDED_ID if "--expanded-valley" in OS.get_cmdline_user_args() else Layout.CLASSIC_ID
+	var layout_id := Layout.DEFAULT_ID
 	if not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, layout_id):
 		push_error("Failed to start benchmark campaign.")
 		quit(1)
@@ -212,7 +213,7 @@ func _run() -> void:
 			float(row["search_median"]),
 		])
 	print("")
-	if not _measure_ford_routes():
+	if not await _measure_ford_routes():
 		quit(1)
 		return
 	print("SIMULATION BENCHMARK COMPLETE")

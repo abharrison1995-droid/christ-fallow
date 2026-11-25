@@ -68,13 +68,27 @@ func stream(camera_position: Vector3, focus: Vector3) -> void:
 	if _roots.is_empty():
 		return
 	var started := Time.get_ticks_usec()
-	_stream_collision(_collision_key(focus))
+	stream_collision(focus)
 	_collect_tasks(_mesh_tasks)
 	var camera := Vector2(camera_position.x, camera_position.z)
 	if _commit_meshes() or _last_lod_camera.distance_squared_to(camera) >= LOD_RESELECT_M * LOD_RESELECT_M:
 		_update_lod(camera)
 	_dispatch_meshes(camera)
 	_metrics["stream_usec_max"] = maxi(_metrics["stream_usec_max"], Time.get_ticks_usec() - started)
+
+
+func stream_collision(focus: Vector3) -> void:
+	_stream_collision(_collision_key(focus))
+
+
+## Put a floor under a newly spawned or restored player before their first physics tick.
+func prepare_spawn_floor(focus: Vector3) -> void:
+	var center := _collision_key(focus)
+	for z in range(center.y - 1, center.y + 2):
+		for x in range(center.x - 1, center.x + 2):
+			var key := Vector2i(x, z)
+			if _valid_collision_key(key) and not _collision.has(key):
+				_install_collision(key, ChunkMesh.collision_data(_field, key * ChunkMesh.QUADS))
 
 
 func _update_lod(camera: Vector2) -> void:
@@ -321,24 +335,27 @@ func _commit_collision(center: Vector2i) -> void:
 		_collision_pending.erase(key)
 		if _collision.has(key) or _collision_distance(key, center) > COLLISION_RADIUS_CHUNKS:
 			continue
-		var data: Dictionary = result[1]
-		var shape := PhysicsServer3D.heightmap_shape_create()
-		PhysicsServer3D.shape_set_data(shape, data)
-		var body := PhysicsServer3D.body_create()
-		PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_STATIC)
-		PhysicsServer3D.body_set_collision_layer(body, 1)
-		PhysicsServer3D.body_set_collision_mask(body, 0)
-		var spacing := float(Heightfield.TILE_SPACING)
-		var scale := Basis.from_scale(Vector3(spacing, 1.0, spacing))
-		PhysicsServer3D.body_add_shape(body, shape, Transform3D(scale, Vector3.ZERO))
-		var grid_center := Vector2(key * ChunkMesh.QUADS) + Vector2(data["width"] - 1, data["depth"] - 1) * 0.5
-		var at := Heightfield.ORIGIN + grid_center * spacing
-		PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM,
-			Transform3D(Basis.IDENTITY, Vector3(at.x, 0.0, at.y)))
-		PhysicsServer3D.body_set_space(body, _space)
-		_collision[key] = [body, shape]
-		_metrics["collision_commits"] += 1
+		_install_collision(key, result[1])
 	_metrics["collision_commit_usec_max"] = maxi(_metrics["collision_commit_usec_max"], Time.get_ticks_usec() - started)
+
+
+func _install_collision(key: Vector2i, data: Dictionary) -> void:
+	var shape := PhysicsServer3D.heightmap_shape_create()
+	PhysicsServer3D.shape_set_data(shape, data)
+	var body := PhysicsServer3D.body_create()
+	PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_STATIC)
+	PhysicsServer3D.body_set_collision_layer(body, 1)
+	PhysicsServer3D.body_set_collision_mask(body, 0)
+	var spacing := float(Heightfield.TILE_SPACING)
+	var scale := Basis.from_scale(Vector3(spacing, 1.0, spacing))
+	PhysicsServer3D.body_add_shape(body, shape, Transform3D(scale, Vector3.ZERO))
+	var grid_center := Vector2(key * ChunkMesh.QUADS) + Vector2(data["width"] - 1, data["depth"] - 1) * 0.5
+	var at := Heightfield.ORIGIN + grid_center * spacing
+	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM,
+		Transform3D(Basis.IDENTITY, Vector3(at.x, 0.0, at.y)))
+	PhysicsServer3D.body_set_space(body, _space)
+	_collision[key] = [body, shape]
+	_metrics["collision_commits"] += 1
 
 
 static func _free_collision(entry: Array) -> void:

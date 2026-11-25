@@ -3,7 +3,7 @@ extends "res://scripts/tools/verify_crag_born.gd"
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const GROUPS := {"woodland": ["DEER", "WOLF"], "megafauna": ["MAMMOTH", "CAVE_BEAR"]}
-const SITE := Vector3(93, 0, 92)
+var _site: Vector3
 const CELL := Vector2i(324, 252)
 
 
@@ -24,8 +24,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var kinds: Array = GROUPS[group]
-	for layout in [Layout.CLASSIC_ID, Layout.EXPANDED_ID]:
-		await _verify_layout(layout, kinds, group)
+	await _verify_layout(Layout.DEFAULT_ID, kinds, group)
 	await _capture_species(kinds, out_dir.path_join("%s-wildlife.png" % group))
 	if _issues.is_empty():
 		print("WILDLIFE LINEUP VERIFICATION PASSED")
@@ -37,15 +36,16 @@ func _verify_layout(layout: String, kinds: Array, group: String) -> void:
 	root.add_child(main)
 	await process_frame
 	_state.start_new_campaign("Ena", "Wildlife Review", GameData.Lineage.CRAG_BORN, layout)
+	_site = _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + Vector3(62, 0, 40))
 	for kind in kinds:
 		var entity := _find_animal(kind)
 		_check(entity != null and entity._bite_player != null, "%s uses its imported rig in %s" % [kind, layout])
 	if group == "woodland":
 		await _verify_deer()
-		_verify_predator("WOLF", SITE + Vector3(24, 0, 0))
+		_verify_predator("WOLF", _site + Vector3(24, 0, 0))
 	else:
-		_verify_predator("MAMMOTH", SITE)
-		_verify_predator("CAVE_BEAR", SITE + Vector3(24, 0, 0))
+		_verify_predator("MAMMOTH", _site)
+		_verify_predator("CAVE_BEAR", _site + Vector3(24, 0, 0))
 	var path := OS.get_user_data_dir().path_join("wildlife-%s.json" % layout)
 	if _check(_state.save_game(path) and _state.load_game(path), "Reload wildlife in %s" % layout):
 		for kind in kinds:
@@ -68,8 +68,8 @@ func _find_animal(kind: String, owned: bool = false) -> Node:
 
 func _verify_deer() -> void:
 	var leader: Node = _state.get_faction_leader(0)
-	var pen: Node = _state.faction_controllers[0].spawn_building("ANIMAL_PEN", SITE)
-	var start := SITE + Vector3(5, 0, 0)
+	var pen: Node = _state.faction_controllers[0].spawn_building("ANIMAL_PEN", _site)
+	var start := _site + Vector3(5, 0, 0)
 	leader.global_position = start + Vector3(1.5, 0, 0)
 	_state.spatial_index.update_unit(leader)
 	var deer: Node = _state.world_node._spawn_animal("DEER", start)
@@ -94,8 +94,8 @@ func _verify_deer() -> void:
 			break
 		await physics_frame
 	_check(deer.global_position.distance_to(pen.global_position) < Farming.PEN_RADIUS, "Tamed deer walks into its pen")
-	var fawn: Node = _state.world_node._spawn_animal("DEER", SITE + Vector3(0, 0, 1.0))
-	fawn.domesticate(0, SITE, 45.0)
+	var fawn: Node = _state.world_node._spawn_animal("DEER", _site + Vector3(0, 0, 1.0))
+	fawn.domesticate(0, _site, 45.0)
 	_check(fawn._visual_root.scale.x < deer._visual_root.scale.x, "Fawn scales down the same rig")
 
 

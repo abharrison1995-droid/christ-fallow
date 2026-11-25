@@ -3,7 +3,7 @@ extends SceneTree
 
 const APPROVED = preload("res://data/world/crown_ridges.tres")
 const Heightfield = preload("res://scripts/core/overhaul_heightfield.gd")
-const Baker = preload("res://scripts/tools/overhaul_height_baker.gd")
+const Baker = preload("res://scripts/core/overhaul_height_baker.gd")
 
 
 func _initialize() -> void:

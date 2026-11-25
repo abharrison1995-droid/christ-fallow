@@ -394,13 +394,51 @@ The final runs above logged no engine diagnostics. The first full walk stalled w
 
 **Goal.** Play the whole world with placeholder art and prove routes and distances before any art is spent (W26).
 
-1. Instantiate the approved layout: regions tinted by type, colony sites, the player in the central valley, and the four rivals in their home regions (W13, W18, P9).
-2. Fit the Awakening tutorial inside the 300 m starting area with its five existing steps (W32). Fog of war is on by default (W25).
-3. Retire the classic 380 m and 760 m layouts and v1–v4 loading (W9, W11). Search for every verifier, asset or scenery check, and benchmark that references `valley_classic_380`, `valley_expanded_760`, or their fixed positions, and rewrite or remove each one. Known examples are [verify_expanded_valley.gd](../scripts/tools/verify_expanded_valley.gd), the legacy cases in [verify_campaign_save.gd](../scripts/tools/verify_campaign_save.gd), the layout cases in [verify_wildcard_promotions.gd](../scripts/tools/verify_wildcard_promotions.gd) and [verify_map_fog.gd](../scripts/tools/verify_map_fog.gd), and the [frame benchmark](../scripts/tools/benchmark_campaign_frames.gd). The O0 legacy baseline keeps the comparison.
-4. Record timed walks for every main route at a walk, a sprint, and a mount.
-5. Publish **G2** and revise until approved.
+1. **Crown Ridges campaign mounted.** New Game and Continue mount the approved layout through `CampaignSession`. The 16-tile heightfield cache is validated or baked off the scene thread. The portal graph remains available across title returns. The campaign grounds the leader and the four rival settlements at the authored sites, streams collision around the player, and renders regional ground, roads, water, and lava. [Campaign terrain](../scripts/systems/world_generator.gd) · [Cache](../scripts/core/campaign_terrain_cache.gd)
+2. **Awakening adapted to the 300 m starting area.** Fog defaults to on. The five existing steps use the grounded wanderer, resource, Campfire and Sleeping Hut positions. Valley Radar follows the chieftain, and World Map waypoints retain terrain height. [Opening verifier](../scripts/tools/verify_opening_tutorial.gd)
+3. **Classic and expanded layouts retired.** Crown Ridges v5 is the playable save format. Versions 1–4 and v5 saves naming either retired layout are incompatible. Reading leaves the original intact. The first replacement preserves a copy, with the retired layout in the filename for older v5 saves. [Save verifier](../scripts/tools/verify_campaign_save.gd) · [Crown Ridges verifier](../scripts/tools/verify_crown_ridges.gd) · [O0 legacy comparison](PERFORMANCE.md#o0-legacy-baseline)
+4. **Travel checks passed.** Timed the four Awakening roads, four rival roads, and the forest–shore bypass at a walk, a sprint, and a boar ride. The driver steers the live chieftain along the authored road. It measures the stretch 28 m short of each settlement centre and checks against that road length and the live speed. [G2 tool](../scripts/tools/build_g2_gallery.gd)
+5. **Gate G2 review open.** The playable blockout gallery is available for owner review. Keep both sets of captures for each revision. [Crown Ridges G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
-**Exit.** The owner has approved G2, the travel gate passes, and the full verifier suite runs on the new world.
+**Exit.** The owner approves G2, the travel gate passes, and the full verifier suite runs on the new world.
+
+### G2 timed roads
+
+All 27 trials arrived without hazard damage and within 8.8% of the expected time. The Crag-Born chieftain walked at 6.24 m/s. Routes are timed at 60 physics steps per simulated second with 32× time scale. Times are minutes and seconds.
+
+| Road | Metres timed | Walk | Sprint | Boar |
+| --- | ---: | ---: | ---: | ---: |
+| Awakening to Sunbough Forest | 1,797 | 4:54 | 3:33 | 3:43 |
+| Awakening to Reedwater Shore | 1,771 | 4:44 | 3:26 | 3:35 |
+| Awakening to Earthroot Highlands | 2,724 | 7:37 | 5:31 | 5:46 |
+| Awakening to Embercrest Badlands | 2,745 | 7:31 | 5:27 | 5:41 |
+| Highlands to Shore | 3,423 | 9:10 | 6:38 | 6:56 |
+| Shore to Badlands | 3,339 | 9:11 | 6:39 | 6:57 |
+| Badlands to Forest | 3,297 | 9:03 | 6:33 | 6:51 |
+| Forest to Highlands | 2,969 | 8:37 | 6:15 | 6:32 |
+| Forest–Shore bypass | 3,906 | 10:27 | 7:35 | 7:55 |
+
+The first Highlands-to-Shore walk stalled on a downhill terrain seam. The driver can now steer around a stall using the regular movement controls. The rerun completed without triggering that adjustment. The first gallery put the eye-level camera too close to terrain at Ashmouth and Crown Peaks. The review version improved both views, the Splitstone view, and road-crossing framing. [First captures](../captures/galleries/g2/review-01/index.html) · [Current 35 captures and times](../captures/galleries/g2/crown-ridges/index.html)
+
+### O3 verification
+
+Run Forward+ checks with separate temporary `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for each launch. Use the current [PowerShell launcher](ROADMAP.md#verification-gate-commands-windows-powershell). The first New Game check runs without `--height-dir` to exercise the cold terrain cache. Subsequent checks may pass the validated Crown Ridges bake to keep renderer and gameplay results comparable. [O2 bake command](#o2-terrain-verification)
+
+Run the commands below from the project root. Give each row a fresh scratch directory as `$qa` and set both environment variables to it for that launch. Set `$terrainTiles` to the verified 16-tile bake and `$gallery` to `captures/galleries/g2/crown-ridges`.
+
+```powershell
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 @engineArgs --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- @gameArgs
+```
+
+| Script | Engine args | Game args | Result and scratch log |
+| --- | --- | --- | --- |
+| `verify_opening_tutorial` | Default | `"--out-dir=$qa/captures"` | Exit 0. All five steps and warm tutorial reload passed from a cold bake. Shader-cache write diagnostic at launch and Vulkan buffer errors after reload. `cf-o3-opening-10d309/godot.log` |
+| `verify_opening_tutorial` | Default | `"--height-dir=$terrainTiles" "--out-dir=$qa/captures"` | Exit 0. Opening assertions passed. The buffer errors repeated after reload on the pre-baked path. `cf-o3-opening-0832b4/godot.log` |
+| `build_g2_gallery` | Default | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --capture-only` | First pass exited 1 because the overview capture timed out waiting for the full mesh queue. The repeat with a longer wait rendered all 35 images and exited 0. The repeat logged a parse error while reading the absent timing file, which the gallery builder now checks for. `cf-o3-g2-captures-a22397/godot.log`, `cf-o3-g2-gallery-4b53cf/godot.log` |
+| `build_g2_gallery` | `--fixed-fps 60 --disable-vsync --quit-after 65000` | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --timed-only --time-scale=32` | Exit 1 with 26 of 27 timed routes passing and a stall on the Highlands-to-Shore walk. `cf-o3-g2-travel-1fb14d/godot.log` |
+| `build_g2_gallery` | `--fixed-fps 60 --disable-vsync --quit-after 28000` | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --time-scale=32 --road=ridge_shore_rim` | Exit 0. The revised gallery rendered all 35 images before the timing run. All three Highlands-to-Shore modes passed. Vulkan reported buffer allocation errors during the last timed leg. The timing mode now streams collision without committing render meshes. `cf-o3-g2-reviewed-131c7c/godot.log` |
 
 ## VS — Vertical slice (Gate GV)
 

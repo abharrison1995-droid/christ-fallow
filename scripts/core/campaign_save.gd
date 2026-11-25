@@ -7,9 +7,8 @@ const MapExploration = preload("res://scripts/core/map_exploration.gd")
 ## The version this build writes. Overhaul fields are added to version 5, each with validation
 ## and a missing-field default, so saves taken during the overhaul keep loading (W11).
 const VERSION := 5
-## The oldest version this build loads. O3 raises it to 5 when the classic and 760 m layouts
-## retire. Older and newer files are then reported as incompatible and left untouched.
-const OLDEST_LOADABLE_VERSION := 1
+const OLDEST_LOADABLE_VERSION := 5
+const RETIRED_LAYOUTS := ["valley_classic_380", "valley_expanded_760"]
 
 const FACTION_FIELDS := {
 	"name": TYPE_STRING, "leader_name": TYPE_STRING, "personality_name": TYPE_STRING,
@@ -73,6 +72,10 @@ static func is_loadable_version(version: int) -> bool:
 	return version >= OLDEST_LOADABLE_VERSION and version <= VERSION
 
 
+static func has_retired_layout(parsed: Variant) -> bool:
+	return saved_version(parsed) == VERSION and parsed.get("valley_layout_id") in RETIRED_LAYOUTS
+
+
 static func unpack(parsed: Variant) -> Dictionary:
 	if not _matches(parsed, {"factions": TYPE_DICTIONARY, "diplomacy": TYPE_DICTIONARY, "units": TYPE_ARRAY, "buildings": TYPE_ARRAY}):
 		return {}
@@ -88,28 +91,19 @@ static func unpack(parsed: Variant) -> Dictionary:
 		return {}
 	if save.has("player_controller") and not _matches(save["player_controller"], {"blessing_cooldown": TYPE_FLOAT}, false):
 		return {}
-	var version := saved_version(save)
-	if not is_loadable_version(version):
+	if not is_loadable_version(saved_version(save)) or not Layout.has_layout(str(save.get("valley_layout_id", ""))):
 		return {}
-	if version >= 3 and not save.has_all(["wildlife", "combat_commands"]):
+	if not save.has_all(["wildlife", "combat_commands"]):
 		return {}
-	if version < 4:
-		save["valley_layout_id"] = Layout.CLASSIC_ID
-		save.erase("map_exploration")
-		save.erase("obsidian_cache_claimed")
-	elif not Layout.has_layout(str(save.get("valley_layout_id", ""))):
-		return {}
-	elif save.has("map_exploration"):
-		var exploration := _unpack_map_exploration(save["map_exploration"], save["valley_layout_id"], version)
+	if save.has("map_exploration"):
+		var exploration := _unpack_map_exploration(save["map_exploration"])
 		if exploration.is_empty():
 			return {}
 		save["map_exploration"] = exploration
-	if save.has("obsidian_cache_claimed"):
-		if typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL \
-				or (save["obsidian_cache_claimed"] and save["valley_layout_id"] != Layout.EXPANDED_ID):
-			return {}
+	if save.has("obsidian_cache_claimed") and typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL:
+		return {}
 	var commands: Dictionary = save.get("combat_commands", {})
-	if not _matches(commands, COMMAND_FIELDS, version >= 3):
+	if not _matches(commands, COMMAND_FIELDS):
 		return {}
 	var selected_class := int(commands.get("selected_warrior_class", -1))
 	if selected_class != -1 and not GameData.WARRIOR_CLASS_NAMES.has(selected_class):
@@ -185,34 +179,16 @@ static func unpack(parsed: Variant) -> Dictionary:
 
 
 ## Returns {enabled, explored_flags} for MapExploration.reset(), or {} when the data is invalid.
-## Version 5 stores a packed bitset. Version 4 stored a list of sector IDs.
-static func _unpack_map_exploration(data: Variant, layout_id: String, version: int) -> Dictionary:
-	var dimensions := MapExploration.grid_dimensions(Layout.new(layout_id).ground_size)
+static func _unpack_map_exploration(data: Variant) -> Dictionary:
+	var dimensions := MapExploration.grid_dimensions(Layout.WORLD_SIZE)
 	var count := dimensions.x * dimensions.y
-	var flags := PackedByteArray()
-	if version >= 5:
-		if not _matches(data, {"enabled": TYPE_BOOL, "sector_count": TYPE_INT, "explored": TYPE_STRING}) 				or int(data["sector_count"]) != count:
-			return {}
-		flags = MapExploration.unpack_flags(data["explored"], count)
-		if flags.is_empty():
-			return {}
-	else:
-		if not _matches(data, {"enabled": TYPE_BOOL, "sectors": TYPE_ARRAY}):
-			return {}
-		var sectors: Array = data["sectors"]
-		if sectors.size() > count:
-			return {}
-		flags.resize(count)
-		for raw in sectors:
-			if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-				return {}
-			var number := float(raw)
-			if not is_finite(number) or number < 0.0 or number >= count or number != floorf(number):
-				return {}
-			var id := int(number)
-			if flags[id] != 0:
-				return {}
-			flags[id] = 1
+	if not _matches(data, {"enabled": TYPE_BOOL, "sector_count": TYPE_INT, "explored": TYPE_STRING}):
+		return {}
+	if int(data["sector_count"]) != count:
+		return {}
+	var flags := MapExploration.unpack_flags(data["explored"], count)
+	if flags.is_empty():
+		return {}
 	return {"enabled": data["enabled"], "explored_flags": flags}
 
 

@@ -62,7 +62,6 @@ func _run() -> void:
 	_game.valley_layout.camera_far = 4000.0
 	_game.map_exploration.reset(Vector2(6000, 6000), {"enabled": true})
 	_game.obsidian_cache_claimed = true
-	_game.world_node.get_node("Terrain").free()
 	_terrain = Terrain.new()
 	_game.world_node.add_child(_terrain)
 	var appearance := Appearance.new(_layout)

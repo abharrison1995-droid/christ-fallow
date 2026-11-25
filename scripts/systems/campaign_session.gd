@@ -14,9 +14,12 @@ func _ready() -> void:
 	GameState.title_requested.connect(return_to_title)
 
 
-func launch(load_saved: bool, leader: String, tribe: String, lineage: int, map_fog: bool = false) -> bool:
+func launch(load_saved: bool, leader: String, tribe: String, lineage: int, map_fog: bool = true) -> bool:
 	if is_instance_valid(_campaign) or _returning:
 		return false
+	GameState.begin_campaign_preparation()
+	while GameState.campaign_preparation_pending():
+		await get_tree().process_frame
 	_campaign = Campaign.instantiate()
 	add_child(_campaign)
 	var launched := GameState.load_game() if load_saved else GameState.start_new_campaign(leader, tribe, lineage, Layout.DEFAULT_ID, map_fog)

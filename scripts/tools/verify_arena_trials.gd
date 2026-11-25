@@ -129,7 +129,7 @@ func _run() -> void:
 	_mount()
 	await frames(3)
 	seed(48219)
-	_state.start_new_campaign("Kaelen", "Blood-Pit Tribe", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Kaelen", "Blood-Pit Tribe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	await frames(4)
 
 	var leader: Node = _state.get_faction_leader(0)
@@ -142,7 +142,7 @@ func _run() -> void:
 	_state.skip_awakening_guide()
 	_state.time_of_day = 12.0
 	_state.bandit_grace_remaining = 300.0
-	var camp_pos := Vector3(0.0, 0.0, 52.0)
+	var camp_pos: Vector3 = _state.valley_layout.camp_position(0)
 	var camp: Node = fc0.spawn_building("CAMPFIRE", camp_pos, 0.0, true)
 	_state.factions[0]["is_founded"] = true
 	_state.factions[0]["camp_position"] = camp_pos
@@ -192,7 +192,7 @@ func _run() -> void:
 
 	key_press(KEY_B)
 	await frames(2)
-	var arena_pos := Vector3(14.0, 0.0, 52.0)
+	var arena_pos: Vector3 = _state.ground_for_overhaul(camp_pos + Vector3(14, 0, 0))
 	arena_build_btn = _find_tagged_button(build_drawer, "ARENA_PIT")
 	place_btn = _find_tagged_button(build_drawer, "place")
 	if check(arena_build_btn != null, "BuildDrawer still lists ARENA_PIT after unlock"):
@@ -391,7 +391,7 @@ func _run() -> void:
 	# (d) Non-Lethal Knockout & Convalescence (Leader & Warrior)
 	# ------------------------------------------------------------------
 	_state.arena_cooldown = 0.0
-	var shack_pos := Vector3(-16.0, 0.0, 52.0)
+	var shack_pos: Vector3 = _state.ground_for_overhaul(camp_pos + Vector3(-16, 0, 0))
 	var shack: Node = fc0.spawn_building("SHAMAN_SHACK", shack_pos, 0.0, true)
 	check(shack != null and shack.is_constructed, "Spawned SHAMAN_SHACK for convalescence tests")
 
@@ -479,7 +479,7 @@ func _run() -> void:
 		cave_raider.queue_free()
 
 	# Compare recovery drop far from healers vs within 6.5m of SHAMAN_SHACK
-	w1.global_position = Vector3(52.0, 0.0, 52.0)
+	w1.global_position = _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + Vector3(52, 0, 0))
 	await physics_frames(2)
 	var rec_far_start: float = float(w1.arena_recovery_remaining)
 	await physics_frames(15)
@@ -786,7 +786,8 @@ func _verify_sandjaw_trial() -> void:
 	var sandjaw: Node3D = opponents[0]
 	check(sandjaw.is_arena_opponent and sandjaw._bite_player != null and sandjaw._bite_player.has_animation(&"Bite"),
 		"Sandjaw is an isolated Arena opponent with an imported bite clip")
-	check(is_equal_approx(sandjaw.global_position.distance_to(pit.global_position), 1.55), "Sandjaw spawns toward the centre to leave room for its tail")
+	var spawn_offset := sandjaw.global_position - pit.global_position
+	check(is_equal_approx(Vector2(spawn_offset.x, spawn_offset.z).length(), 1.55), "Sandjaw spawns toward the centre to leave room for its tail")
 
 	# Send transverse shots that cross the jaw, clear of the torso hit sphere.
 	sandjaw.set_physics_process(false)

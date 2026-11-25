@@ -249,7 +249,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	root.add_child(sampler)
 	await process_frame
 	seed(SEED)
-	if not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.EXPANDED_ID):
+	if not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID):
 		return false
 	_state._knockback_rng.seed = SEED
 	var voice_probe := not _voice_mode.is_empty() and scenario.begins_with("battle")

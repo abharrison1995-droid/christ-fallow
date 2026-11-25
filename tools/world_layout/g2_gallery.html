@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crown Ridges · G2</title>
+<style>
+  :root { color-scheme: dark; --ink: #eee9db; --muted: #b8b19e; --edge: #454337; --accent: #e2b76d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1b211c; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { width: min(1080px, 92vw); margin: auto; padding: 3rem 0; }
+  h1, h2, h3 { font-family: Georgia, serif; line-height: 1.15; font-weight: 500; }
+  h1 { font-size: clamp(3rem, 9vw, 6.5rem); margin: 0; }
+  h2 { font-size: 2.4rem; margin-top: 3rem; }
+  h3 { font-size: 1.6rem; margin: 0 0 .4rem; }
+  a { color: var(--accent); }
+  nav { display: flex; gap: 1.4rem; margin: 1.4rem 0; }
+  .subtitle, figcaption, p { color: var(--muted); }
+  figure { margin: 0; }
+  img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; display: block; background: #282d27; }
+  figcaption { margin-top: .45rem; }
+  article { border-top: 1px solid var(--edge); padding: 1.5rem 0; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .mode { margin: .7rem 0 0; font-variant-numeric: tabular-nums; }
+  .late { color: #efab91; }
+  @media (max-width: 620px) { .pair { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <header>
+    <h1>Crown Ridges</h1>
+    <p class="subtitle">Christ Fallow · Gate G2 playable blockout</p>
+    <nav aria-label="Gallery sections"><a href="#regions">Regions</a><a href="#roads">Routes and timings</a></nav>
+  </header>
+  <figure>
+    <a href="world-top.png"><img src="world-top.png" alt="Top-down view of the entire Crown Ridges valley"></a>
+    <figcaption>6 km × 6 km · north at the top</figcaption>
+  </figure>
+  <section id="regions"><h2>Regions</h2></section>
+  <section id="roads">
+    <h2>Routes and timings</h2>
+    <p>Timed with the chieftain at a walk, at a Shift sprint, and on a boar. The measured stretches begin and end 28 m outside the settlement centres. Times use 60 physics steps per simulated second.</p>
+  </section>
+</main>
+<script type="application/json" id="gallery-data"><!--DATA--></script>
+<script>
+  const data = JSON.parse(document.querySelector("#gallery-data").textContent);
+  const figure = (key, caption, subject) => {
+    const container = document.createElement("figure");
+    const link = document.createElement("a");
+    const image = document.createElement("img");
+    const label = document.createElement("figcaption");
+    link.href = image.src = key + ".png";
+    image.loading = "lazy";
+    image.alt = caption + " view of " + subject;
+    label.textContent = caption;
+    link.append(image);
+    container.append(link, label);
+    return container;
+  };
+  function addCard(section, key, title, detail) {
+    const article = document.createElement("article");
+    const heading = document.createElement("h3");
+    const description = document.createElement("p");
+    const pair = document.createElement("div");
+    heading.textContent = title;
+    description.textContent = detail;
+    pair.className = "pair";
+    pair.append(figure(key + "-top", "Top-down", title), figure(key + "-eye", "Eye-level", title));
+    article.append(heading, description, pair);
+    document.querySelector(section).append(article);
+    return article;
+  }
+  const roadKind = { main: "Awakening road", rim: "Rival road", bypass: "Forest–shore bypass" };
+  const modeName = { walk: "Walk", sprint: "Sprint", mount_boar: "Boar" };
+  const clock = seconds => {
+    const rounded = Math.round(seconds);
+    return Math.floor(rounded / 60) + ":" + String(rounded % 60).padStart(2, "0");
+  };
+  for (const region of data.regions) {
+    addCard("#regions", "region-" + region.id, region.name, "Signature resource site · " + region.resource);
+  }
+  for (const road of data.roads) {
+    const time = data.timings?.[road.id];
+    const distance = time ? " · " + (time.metres / 1000).toFixed(2) + " km" : "";
+    const card = addCard("#roads", "road-" + road.id, road.name, roadKind[road.kind] + distance);
+    if (!time) continue;
+    const readout = document.createElement("p");
+    readout.className = "mode";
+    for (const [mode, trial] of Object.entries(time.modes)) {
+      if (readout.childNodes.length) readout.append(" · ");
+      const line = document.createElement("span");
+      line.textContent = modeName[mode] + " " + clock(trial.seconds) + (trial.passed ? "" : " (incomplete)");
+      if (!trial.passed) line.className = "late";
+      readout.append(line);
+    }
+    card.append(readout);
+  }
+</script>
+</html>

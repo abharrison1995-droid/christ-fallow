@@ -59,7 +59,7 @@ func reset(ground_size: Vector2, snapshot: Dictionary = {}) -> void:
 	_visible.resize(_explored.size())
 	_visible.fill(0)
 	enabled = snapshot.get("enabled", false)
-	# CampaignSave normalizes v4 sector lists and v5 bitsets into explored_flags.
+	# CampaignSave decodes the packed save data into explored_flags.
 	var flags: PackedByteArray = snapshot.get("explored_flags", PackedByteArray())
 	_mask_pixels.resize(_explored.size() * 2)
 	_mask_pixels.fill(255)
@@ -148,8 +148,6 @@ func shroud_texture() -> Texture2D:
 
 ## Save version 5 form: the fog mode, the sector count and the explored sectors as a bitset.
 func serialize() -> Dictionary:
-	if not enabled and not 1 in _explored:
-		return {}
 	return {"enabled": enabled, "sector_count": _explored.size(), "explored": pack_flags(_explored)}
 
 

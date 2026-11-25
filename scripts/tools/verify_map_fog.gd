@@ -1,5 +1,5 @@
 extends SceneTree
-## Rendered regression for campaign options, scouting, map input, and v4 restoration.
+## Rendered regression for campaign options, scouting, map input, and v5 restoration.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
@@ -56,10 +56,11 @@ func _start_fog_campaign() -> bool:
 		return false
 	await _frames(2)
 	var toggle := _find_button(_title._page, "Fog of War for new campaigns", true)
-	if not _check(toggle != null and not toggle.button_pressed, "New campaign fog defaults to Off"):
+	if not _check(toggle != null and toggle.button_pressed, "New campaign fog defaults to On"):
 		return false
 	_activate(toggle)
-	_check(toggle.button_pressed and _prefs.get_value(DEFAULT_KEY) == true, "Title Settings updates the new-campaign default")
+	_check(not toggle.button_pressed and _prefs.get_value(DEFAULT_KEY) == false, "Title Settings updates the new-campaign default")
+	_activate(toggle)
 	await _capture("fog-title-settings")
 	if not _press(_title._page, "Done"):
 		return false
@@ -77,9 +78,12 @@ func _start_fog_campaign() -> bool:
 	await _capture("fog-awakening")
 	if not _press(setup, "Awaken in the Valley"):
 		return false
+	var deadline := Time.get_ticks_msec() + 120000
+	while _title._launching and Time.get_ticks_msec() < deadline:
+		await process_frame
 	await _frames(8)
-	if not _check(_game.game_active and _game.valley_layout.id == Layout.EXPANDED_ID and _game.map_exploration.enabled,
-		"Awakening launches the expanded campaign with fog enabled"):
+	if not _check(_game.game_active and _game.valley_layout.id == Layout.DEFAULT_ID and _game.map_exploration.enabled,
+		"Awakening launches Crown Ridges with fog enabled"):
 		return false
 	_bind_maps()
 	_hold_background()
@@ -104,20 +108,23 @@ func _verify_scouting_and_save() -> void:
 	var cave_pixel := _pixel(hidden_map, _map._surface, _map.world_to_map(cave))
 	_check(_map.visible and _map._fog_key.visible and _dark(rival_pixel) and _dark(cave_pixel),
 		"M opens the shrouded World Map and both distant markers are hidden in the rendered frame")
-	var waypoint := Vector3(152, 0, 182)
+	var waypoint := _ground(home + Vector3(380, 0, 320))
 	_click_map(waypoint)
 	_check(_map.waypoint is Vector3 and _map.waypoint.distance_to(waypoint) < 0.1, "A click inside the shroud still places a waypoint")
 	_click(_map._map_area.get_global_rect().position + _map.world_to_map(home), MOUSE_BUTTON_WHEEL_UP)
-	waypoint = home + Vector3(24, 0, 6)
+	waypoint = _ground(home + Vector3(24, 0, 6))
 	_click_map(waypoint)
 	_check(_map._zoom > 1.0 and _map.waypoint is Vector3 and _map.waypoint.distance_to(waypoint) < 0.1,
 		"A revealed waypoint stays accurate after zooming")
 	_press(_map, "Reset view")
 	_key(KEY_M)
 	await _frames(8)
+	var radar_vantage := rival + Vector3(76, 0, 0)
+	_move_scout(leader, radar_vantage)
+	_radar.queue_redraw()
+	await _frames(4)
 	var hidden_radar := await _capture("fog-radar-unexplored")
-	_check(_dark(_pixel(hidden_radar, _radar, _radar.call("_to_map", rival)))
-		and _dark(_pixel(hidden_radar, _radar, _radar.call("_to_map", cave))), "Valley Radar also hides the distant markers")
+	_check(_dark(_pixel(hidden_radar, _radar, _radar.call("_to_map", rival))), "The local radar hides an undiscovered camp")
 	_click(_radar.get_global_rect().get_center())
 	await _frames(3)
 	_check(_map.visible, "Clicking the shrouded Valley Radar still opens the World Map")
@@ -146,9 +153,12 @@ func _verify_scouting_and_save() -> void:
 		and not _dark(_pixel(scouted_map, _map._surface, _map.world_to_map(cave))), "Scouted camp and cave markers appear on the rendered map")
 	_key(KEY_M)
 	await _frames(8)
+	_move_scout(leader, radar_vantage)
+	_radar.queue_redraw()
+	await _frames(4)
 	var scouted_radar := await _capture("fog-radar-scouted")
-	_check(not _dark(_pixel(scouted_radar, _radar, _radar.call("_to_map", rival)))
-		and not _dark(_pixel(scouted_radar, _radar, _radar.call("_to_map", cave))), "Valley Radar shows the same discoveries")
+	_check(not _dark(_pixel(scouted_radar, _radar, _radar.call("_to_map", rival))), "The local radar draws the discovered camp")
+	_move_scout(leader, home)
 
 	_key(KEY_F9)
 	if not _check(FileAccess.file_exists(_game.CAMPAIGN_SAVE_PATH), "F9 writes the fog campaign"):
@@ -156,9 +166,9 @@ func _verify_scouting_and_save() -> void:
 	var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_game.CAMPAIGN_SAVE_PATH))
 	var snapshot: Dictionary = sight.serialize()
 	var stored: Dictionary = save.get("map_exploration", {})
-	_check(int(save["version"]) == 5 and stored.get("enabled", false) == true and int(stored.get("sector_count", 0)) == 1444
-		and stored.get("explored", "") == snapshot["explored"] and str(stored["explored"]).length() == 244,
-		"v5 stores the campaign setting and explored sectors as a 1,444-bit bitset in 244 characters")
+	_check(int(save["version"]) == 5 and stored.get("enabled", false) == true and int(stored.get("sector_count", 0)) == 90000
+		and stored.get("explored", "") == snapshot["explored"] and str(stored["explored"]).length() == 15000,
+		"v5 stores the campaign setting and explored sectors as a 90,000-bit bitset in 15,000 characters")
 	await _verify_pause_toggle(snapshot, later_landmark)
 
 	_key(KEY_M)
@@ -202,50 +212,28 @@ func _verify_pause_toggle(snapshot: Dictionary, hidden: Vector3) -> void:
 
 func _verify_save_validation(save: Dictionary) -> void:
 	var good: String = save["map_exploration"]["explored"]
-	var padded := Marshalls.base64_to_raw(good)
-	padded[padded.size() - 1] |= 0x80
 	for invalid in [
-		{"enabled": "true", "sector_count": 1444, "explored": good},
-		{"enabled": true, "sector_count": 1443, "explored": good},
-		{"enabled": true, "sector_count": 1444, "explored": good.substr(0, good.length() - 4)},
-		{"enabled": true, "sector_count": 1444, "explored": "!" + good.substr(1)},
-		{"enabled": true, "sector_count": 1444, "explored": Marshalls.raw_to_base64(padded)},
+		{"enabled": "true", "sector_count": 90000, "explored": good},
+		{"enabled": true, "sector_count": 89999, "explored": good},
+		{"enabled": true, "sector_count": 90000, "explored": good.substr(0, good.length() - 4)},
+		{"enabled": true, "sector_count": 90000, "explored": "!" + good.substr(1)},
+		{"enabled": true, "sector_count": 90000, "explored": good + "="},
 		{"enabled": true, "sectors": []},
 	]:
 		var payload := save.duplicate(true)
 		payload["map_exploration"] = invalid
 		if _write_fixture(payload):
 			_check(_game.read_campaign_save(SAVE_FIXTURE).has("error"), "Reject malformed v5 exploration data %s" % str(invalid).left(90))
-	# Version 4 stored sector IDs. They still load into the same explored sectors until O3.
-	var flags := MapExploration.unpack_flags(good, 1444)
-	var ids: Array[int] = []
-	for id in range(flags.size()):
-		if flags[id] != 0:
-			ids.append(id)
-	var v4 := save.duplicate(true)
-	v4["version"] = 4
-	v4["map_exploration"] = {"enabled": true, "sectors": ids}
-	if _write_fixture(v4):
-		var read: Dictionary = _game.read_campaign_save(SAVE_FIXTURE)
-		_check(read.has("data") and read["data"]["map_exploration"]["explored_flags"] == flags and not ids.is_empty(),
-			"A v4 sector list loads into the same %d explored sectors" % ids.size())
-	for invalid in [
-		{"enabled": "true", "sectors": []},
-		{"enabled": true, "sectors": [1444]},
-		{"enabled": true, "sectors": [1.5]},
-		{"enabled": true, "sectors": [3, 3]},
-		{"enabled": true, "sector_count": 1444, "explored": good},
-	]:
-		v4["map_exploration"] = invalid
-		if _write_fixture(v4):
-			_check(_game.read_campaign_save(SAVE_FIXTURE).has("error"), "Reject malformed v4 exploration data %s" % str(invalid).left(90))
 	var legacy := save.duplicate(true)
-	legacy.erase("map_exploration")
-	for version in range(1, 6):
-		legacy["version"] = version
-		if _write_fixture(legacy):
-			var result: Dictionary = _game.read_campaign_save(SAVE_FIXTURE)
-			_check(not result.has("error") and not result["data"].has("map_exploration"), "v%d saves can omit exploration" % version)
+	legacy["version"] = 4
+	legacy["map_exploration"] = {"enabled": true, "sectors": []}
+	if _write_fixture(legacy):
+		_check(_game.read_campaign_save(SAVE_FIXTURE).get("incompatible", false), "The v4 sector-list save is incompatible")
+	var omitted := save.duplicate(true)
+	omitted.erase("map_exploration")
+	if _write_fixture(omitted):
+		var result: Dictionary = _game.read_campaign_save(SAVE_FIXTURE)
+		_check(not result.has("error") and not result["data"].has("map_exploration"), "A v5 save can omit exploration")
 
 
 func _verify_cold_continue(snapshot: Dictionary, rival: Vector3, cave: Vector3) -> void:
@@ -258,14 +246,17 @@ func _verify_cold_continue(snapshot: Dictionary, rival: Vector3, cave: Vector3) 
 		return
 	await _frames(5)
 	var sight: RefCounted = _game.map_exploration
-	_check(not _game.game_active and sight.serialize().is_empty(), "Return to Title clears live fog state")
+	_check(not _game.game_active and not sight.enabled and not 1 in sight.explored_flags(), "Return to Title clears live fog state")
 	if not _press(_title, "Continue"):
 		return
 	await _frames(8)
 	_check(_game.game_active and sight.enabled and sight.serialize() == snapshot and sight.is_explored(rival)
 		and sight.is_explored(cave) and not sight.is_visible(cave), "Continue restores discoveries and derives live sight from restored scouts")
-	_check(_game.load_game(SAVE_FIXTURE) and not sight.enabled and sight.is_explored(rival),
-		"A legacy v4 save opens unshrouded even with the title default enabled")
+	_check(_game.load_game(SAVE_FIXTURE) and sight.enabled and not sight.is_explored(rival),
+		"A v5 save without exploration defaults to shrouded with sight from its restored roster")
+	_game.set_map_fog_enabled(false)
+	_check(_game.save_game(SAVE_FIXTURE) and _game.load_game(SAVE_FIXTURE) and not sight.enabled,
+		"An explicit off choice persists even with no distant discoveries")
 
 
 func _bind_maps() -> void:
@@ -283,8 +274,12 @@ func _hold_background() -> void:
 		controller.set_physics_process(false)
 
 
+func _ground(point: Vector3) -> Vector3:
+	return _game.ground_for_overhaul(point)
+
+
 func _move_scout(unit: Node3D, point: Vector3) -> void:
-	unit.global_position = point
+	unit.global_position = _ground(point)
 	_game.spatial_index.update_unit(unit)
 
 

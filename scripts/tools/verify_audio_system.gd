@@ -258,6 +258,9 @@ func _run() -> void:
 	await frames(3)
 	_shell._page._tribe.text = "Audio QA Tribe"
 	press(_shell._page, "Awaken in the Valley")
+	var deadline := Time.get_ticks_msec() + 120000
+	while _shell._launching and Time.get_ticks_msec() < deadline:
+		await process_frame
 	await frames(12)
 	check(_state.game_active and _state.get_faction_leader(0) != null, "Campaign launches from TitleScreen")
 	check(_sound.get_last_music_state() == "PEACE_DAY", "Daytime campaign start selects PEACE_DAY music (got %s)" % _sound.get_last_music_state())
@@ -308,7 +311,7 @@ func _run() -> void:
 
 	# Construction complete SFX
 	OS.delay_msec(100)
-	var hut: Node = fc0.spawn_building("SLEEPING_HUT", Vector3(6.0, 0.0, 56.0), 0.0, false)
+	var hut: Node = fc0.spawn_building("SLEEPING_HUT", _home(Vector3(6, 0, 4)), 0.0, false)
 	check(hut != null and not hut.is_constructed, "Spawned unconstructed Sleeping Hut blueprint")
 	if hut != null:
 		hut.advance_construction(9999.0)
@@ -342,8 +345,8 @@ func _run() -> void:
 		"Combat music settles back cleanly to PEACE_DAY after _combat_music_timer expires (got %s)" % _sound.get_last_music_state())
 
 	# restore_mount_from_save() must NOT emit mount roar or blessing_cast
-	var pen: Node = fc0.spawn_building("ANIMAL_PEN", Vector3(-8.0, 0.0, 56.0), 0.0, true)
-	var boar: Node3D = _state.world_node._spawn_animal("BOAR", Vector3(-8.0, 0.0, 58.0))
+	var pen: Node = fc0.spawn_building("ANIMAL_PEN", _home(Vector3(-8, 0, 4)), 0.0, true)
+	var boar: Node3D = _state.world_node._spawn_animal("BOAR", _home(Vector3(-8, 0, 6)))
 	check(pen != null and boar != null, "Spawned pen and boar for mount silence check")
 	if boar != null:
 		boar.domesticate(0, pen.global_position, 0.0)
@@ -423,7 +426,7 @@ func _verify_voices(use_test_tones: bool) -> void:
 	var hud: Node = _state.hud_controller
 	var leader: Node = _state.get_faction_leader(0)
 	pc.set_physics_process(false)
-	var origin := Vector3(40.0, 0.0, 55.0)
+	var origin := _home(Vector3(18, 0, 8))
 	_place_voice_unit(leader, origin)
 	pc.camera_pivot.global_position = origin + Vector3.UP * 1.4
 	pc._update_camera(0.0)
@@ -577,8 +580,12 @@ func _has_approved_voice_takes(group: AudioStreamRandomizer, filenames: Array) -
 	return remaining.is_empty()
 
 
+func _home(offset: Vector3) -> Vector3:
+	return _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + offset)
+
+
 func _place_voice_unit(unit: Node3D, point: Vector3) -> void:
-	unit.global_position = point
+	unit.global_position = _state.ground_for_overhaul(point)
 	_state.spatial_index.update_unit(unit)
 
 
@@ -678,7 +685,7 @@ func _verify_combat_cues() -> void:
 	_combat_vfx = load("res://scripts/core/combat_vfx.gd") as GDScript
 	seed(17394)
 	check(_state.start_new_campaign("Enoch", "Combat Review", GameData.Lineage.CRAG_BORN), "Start the combat review campaign")
-	var center := Vector3(95.0, 0.0, 42.0)
+	var center := _home(Vector3(20, 0, -6))
 	for faction in range(4):
 		for other in range(faction):
 			_state.set_diplomatic_state(faction, other, GameData.DiplomaticState.AT_WAR)

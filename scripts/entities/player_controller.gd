@@ -910,7 +910,12 @@ func _get_first_person_aim_point(require_hostile: bool = false) -> Vector3:
 	var ray_orig := camera.global_position
 	var ray_dir := -camera.global_basis.z
 	var aim_limit := 32.0
-	if ray_dir.y < -0.001 and ray_orig.y > 0.0:
+	var nav := GameState.get_overhaul_navigation()
+	if nav != null:
+		var terrain_hit: Variant = nav.ground_ray(ray_orig, ray_dir, aim_limit)
+		if terrain_hit is Vector3:
+			aim_limit = ray_orig.distance_to(terrain_hit)
+	elif ray_dir.y < -0.001 and ray_orig.y > 0.0:
 		aim_limit = minf(aim_limit, ray_orig.y / -ray_dir.y)
 	var best_t := aim_limit
 	var best_point := Vector3.INF if require_hostile else ray_orig + ray_dir * minf(24.0, aim_limit)

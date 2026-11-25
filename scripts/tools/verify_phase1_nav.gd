@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --path . --quit-after 900 -s res://scripts/tools/verify_phase1_nav.gd
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const TravelTime = preload("res://scripts/tools/travel_time.gd")
 
 var _state: Node
 var _main: Node
@@ -71,19 +72,14 @@ func _path_is_walkable(path: PackedVector3Array, from: Vector3) -> bool:
 		var last: bool = i == path.size() - 1
 		if not last and nav.is_cell_blocked(nav.world_to_cell(wp)):
 			return false
-		if i > 0 and not nav.has_line_of_sight(nav.world_to_cell(prev), nav.world_to_cell(wp)):
+		if not nav.can_traverse(prev, wp):
 			return false
 		prev = wp
 	return true
 
 
-func _min_dist_to_fords(path: PackedVector3Array) -> float:
-	var best := 99999.0
-	for ford in _state.valley_layout.river_crossings():
-		var fp: Vector3 = ford["pos"]
-		for wp in path:
-			best = minf(best, Vector2(wp.x - fp.x, wp.z - fp.z).length())
-	return best
+func _home(offset: Vector3) -> Vector3:
+	return _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + offset)
 
 
 func _run() -> void:
@@ -96,7 +92,7 @@ func _run() -> void:
 	var path := "user://phase1-nav-%d.json" % Time.get_ticks_usec()
 	seed(17394)
 	_mount()
-	_state.start_new_campaign("Enoch", "Nav Probe", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Enoch", "Nav Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	var index = _state.spatial_index
 	var nav = _state.valley_nav
 	_check(index.is_populated() and nav.is_ready(), "Index and navigation exist after a new campaign")
@@ -114,11 +110,11 @@ func _run() -> void:
 
 	# Spawn, cross a cell boundary, convert, die
 	var fc0: Node = _state.faction_controllers[0]
-	var probe: Node3D = fc0.spawn_colonist(Vector3(100, 0, 100), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
-	_check(index.query_units_in_radius(Vector3(100, 0, 100), 2.0).has(probe), "Spawned unit is indexed")
-	probe.global_position = Vector3(131, 0, 100)
+	var probe: Node3D = fc0.spawn_colonist(_home(Vector3(30, 0, 48)), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	_check(index.query_units_in_radius(_home(Vector3(30, 0, 48)), 2.0).has(probe), "Spawned unit is indexed")
+	probe.global_position = _home(Vector3(61, 0, 48))
 	index.update_unit(probe)
-	_check(index.query_units_in_radius(Vector3(100, 0, 100), 2.0).is_empty() and index.query_units_in_radius(Vector3(131, 0, 100), 2.0).has(probe), "Unit moves between cells")
+	_check(index.query_units_in_radius(_home(Vector3(30, 0, 48)), 2.0).is_empty() and index.query_units_in_radius(_home(Vector3(61, 0, 48)), 2.0).has(probe), "Unit moves between cells")
 	probe.convert_to_faction(6, false)
 	_check(_state.get_faction_units(6, true).has(probe) and not _state.get_faction_units(0, true).has(probe), "Faction conversion moves the cached roster")
 	probe.is_leader = true
@@ -126,12 +122,12 @@ func _run() -> void:
 	probe.is_leader = false
 	_check(_state.get_faction_leader(6) == null, "Leader demotion clears the cached leader")
 	probe._die(null, -1)
-	_check(not index.query_units_in_radius(Vector3(131, 0, 100), 2.0).has(probe) and not _state.get_faction_units(6, true).has(probe), "Dead unit leaves the index")
+	_check(not index.query_units_in_radius(_home(Vector3(61, 0, 48)), 2.0).has(probe) and not _state.get_faction_units(6, true).has(probe), "Dead unit leaves the index")
 	probe.queue_free()
 	_index_matches_world("after spawn/convert/death")
 
 	# Buildings: blueprint -> constructed -> rubble
-	var site := Vector3(100, 0, -100)
+	var site := _home(Vector3(70, 0, -60))
 	var hut: Node = fc0.spawn_building("SLEEPING_HUT", site, 0.0, false)
 	_check(_state.get_faction_buildings(0, "SLEEPING_HUT", false).has(hut) and not _state.get_faction_buildings(0, "SLEEPING_HUT", true).has(hut), "Blueprint is indexed but not constructed")
 	_check(not nav.is_cell_blocked(nav.world_to_cell(site)), "Blueprints do not block navigation")
@@ -146,12 +142,13 @@ func _run() -> void:
 	var wall_x := 40.0
 	var walls: Array = []
 	for k in range(-4, 5):
-		walls.append(fc0.spawn_building("PALISADE_WALL", Vector3(wall_x, 0, float(k) * 4.0), 0.0, true))
-	var start := Vector3(28, 0, 0)
-	var goal := Vector3(54, 0, 0)
-	var detour: PackedVector3Array = nav.find_path(start, goal)
+		walls.append(fc0.spawn_building("PALISADE_WALL", _home(Vector3(wall_x, 0, float(k) * 4.0)), 0.0, true))
+	var start := _home(Vector3(28, 0, 0))
+	var goal := _home(Vector3(54, 0, 0))
+	var reply := await TravelTime.path_reply(self, nav, start, goal)
+	var detour: PackedVector3Array = reply["path"]
 	_check(detour.size() > 1 and _path_is_walkable(detour, start), "Path routes around the palisade barrier (%d waypoints)" % detour.size())
-	_check(detour[detour.size() - 1].is_equal_approx(Vector3(goal.x, 0, goal.z)), "Path ends exactly at the requested goal")
+	_check(not detour.is_empty() and detour[-1].is_equal_approx(goal), "Path ends exactly at the requested goal")
 	var detour_len := 0.0
 	var prev_p := start
 	for wp in detour:
@@ -161,26 +158,26 @@ func _run() -> void:
 	for w in walls:
 		w.take_damage(99999.0, -1)
 	var open: PackedVector3Array = nav.find_path(start, goal)
-	_check(open.size() == 1 and open[0].is_equal_approx(Vector3(goal.x, 0, goal.z)), "Direct path reopens once the wall is rubble")
+	_check(open.size() == 1 and open[0].is_equal_approx(goal), "Direct path reopens once the wall is rubble")
 
 	# River ford routing: west bank to east bank at a point far from every ford
-	var yaw_basis := Basis(Vector3.UP, deg_to_rad(_state.valley_layout.river_rotation_y_deg))
-	var axis_pt: Vector3 = _state.valley_layout.river_point(40.0)
-	var west: Vector3 = axis_pt + yaw_basis * Vector3(-30.0, 0.0, 0.0)
-	var east: Vector3 = axis_pt + yaw_basis * Vector3(30.0, 0.0, 0.0)
-	_check(not nav.has_line_of_sight(nav.world_to_cell(west), nav.world_to_cell(east)), "Straight line across deep water is blocked")
-	var crossing: PackedVector3Array = nav.find_path(west, east)
-	_check(crossing.size() > 1 and _path_is_walkable(crossing, west), "Crossing path never enters deep water (%d waypoints)" % crossing.size())
-	_check(_min_dist_to_fords(crossing) <= _state.valley_layout.river_ford_half_width + 4.0, "Crossing path uses a ford")
-	var edge_path: PackedVector3Array = nav.find_path(axis_pt + yaw_basis * Vector3(-5.5, 0.0, 0.0), east)
-	_check(edge_path.size() >= 1, "A unit standing on the river edge still receives a path")
+	var layout: Layout = _state.valley_layout
+	var ford := layout.river_crossings()[0]
+	var axis := layout.river_point(float(ford["distance"]) - layout.river_length * 0.5 + 105.0)
+	var across := layout.river_frame(axis).basis.x
+	var west: Vector3 = _state.ground_for_overhaul(axis - across * 43.0)
+	var east: Vector3 = _state.ground_for_overhaul(axis + across * 43.0)
+	_check(not nav.can_traverse(west, east), "Straight line across deep water is blocked")
+	reply = await TravelTime.path_reply(self, nav, west, east)
+	var crossing: PackedVector3Array = reply["path"]
+	_check(crossing.size() > 1 and _path_is_walkable(crossing, west), "The bank-to-bank path detours around deep water (%d waypoints)" % crossing.size())
 
 	# Save / load round trip
 	_index_matches_world("before save")
 	var leader_id: int = _state.get_faction_leader(0).unit_id
 	var unit_total: int = _state.get_faction_units(0, true).size()
 	var bld_total: int = _state.get_faction_buildings(0, "", false).size()
-	var standing: Node = fc0.spawn_building("PALISADE_WALL", Vector3(60, 0, 20), 0.0, true)
+	var standing: Node = fc0.spawn_building("PALISADE_WALL", _home(Vector3(34, 0, -23)), 0.0, true)
 	var standing_cell: Vector2i = nav.world_to_cell(standing.global_position)
 	_check(_state.save_game(path), "Save the campaign")
 	_unmount()

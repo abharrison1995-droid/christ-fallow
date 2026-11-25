@@ -19,7 +19,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 | --- | --- | --- |
 | 1. Release baseline | Done. `main` is tagged `pre-overhaul` at `2b29ca4`, and RC2 is parked. | [Pre-O0 decisions](OVERHAUL_PLAN.md#before-o0-starts) |
 | 2. Legacy baseline | Done. Every benchmark and verifier passed on the 760 m valley. | [Results](PERFORMANCE.md#o0-legacy-baseline) |
-| 3. Save version 5 | Done. The game writes v5, loads v1–v5, and labels other versions incompatible without changing the file. | [CampaignSave](../scripts/core/campaign_save.gd) |
+| 3. Save version 5 | Done. O0 introduced v5 and the read-only incompatible-save label. O3 raised the compatibility floor to v5 Crown Ridges. | [CampaignSave](../scripts/core/campaign_save.gd) |
 | 4. Test time harness | Done. Verifiers can jump or simulate game days and estimate travel times. | [TimeHarness](../scripts/tools/time_harness.gd) · [TravelTime](../scripts/tools/travel_time.gd) |
 | 5. Asset contracts | Done. The asset agent published them on `overhaul-assets`, which was merged into `overhaul` in `09b6d5b`. The contract validator passes 88 of 88 staged exports. | [Gameplay review](OVERHAUL_PLAN.md#o0-step-5--gameplay-review-of-the-draft-asset-contracts) |
 | 6. Binary policy | Done. The owner chose a size budget in plain Git. A pre-commit hook enforces it. | [Budget rules](OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [Checker](../tools/check_binary_budget.ps1) |
@@ -34,9 +34,31 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Build the O3 playable blockout.** Mount the approved 6 km Crown Ridges resource and height tiles through the campaign entry point. Wait for terrain collision and the portal graph before spawning the opening. Instantiate the five colonies, fit the Awakening into its 300 m area, and update the save and layout entry points under O3. The O2 grounding verifier is the reference for the engine hookups. Gate G2 still needs a playable review and the integrated campaign checks.
+2. **Review the O3 playable blockout.** The campaign uses Crown Ridges, with a validated local terrain cache and the portal grid available before spawning. Start from the mechanics below and review the G2 captures. Keep Gate G2 open until the owner approves and the verification cases pass.
 
-   [Crown Ridges resource](../data/world/crown_ridges.tres) · [O2 verification](OVERHAUL_PLAN.md#o2-navigation-and-movement-verification) · [O3](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
+   [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
+
+### O3 verification
+
+Fresh campaign entry builds the heightfield under `user://terrain` when a validated cache is absent. For a paired check, `--height-dir` can point to the same 16 baked tiles from O2. Every Forward+ launch uses separate scratch data. [O3 commands and logs](OVERHAUL_PLAN.md#o3-verification)
+
+The G2 gallery includes top-down and eye-level views of eight regions and nine roads, plus an overview. All 27 timed road trials passed within 8.8% after the Highlands-to-Shore retry. Gate G2 awaits owner approval. [Timed roads](OVERHAUL_PLAN.md#g2-timed-roads) · [First captures](../captures/galleries/g2/review-01/index.html) · [Review gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+Run the commands below from the project root. Give each row a fresh scratch directory as `$qa` and set both environment variables to it for that launch. Set `$terrainTiles` to the verified 16-tile bake and `$gallery` to `captures/galleries/g2/crown-ridges`.
+
+```powershell
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 @engineArgs --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- @gameArgs
+```
+
+| Script | Engine args | Game args | Result and scratch log |
+| --- | --- | --- | --- |
+| `verify_opening_tutorial` | Default | `"--out-dir=$qa/captures"` | Exit 0. All five steps and warm tutorial reload passed from a cold bake. Shader-cache write diagnostic at launch and Vulkan buffer errors after reload. `cf-o3-opening-10d309/godot.log` |
+| `verify_opening_tutorial` | Default | `"--height-dir=$terrainTiles" "--out-dir=$qa/captures"` | Exit 0. Opening assertions passed. The buffer errors repeated after reload on the pre-baked path. `cf-o3-opening-0832b4/godot.log` |
+| `build_g2_gallery` | Default | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --capture-only` | First pass exited 1 because the overview capture timed out waiting for the full mesh queue. The repeat with a longer wait rendered all 35 images and exited 0. The repeat logged a parse error while reading the absent timing file, which the gallery builder now checks for. `cf-o3-g2-captures-a22397/godot.log`, `cf-o3-g2-gallery-4b53cf/godot.log` |
+| `build_g2_gallery` | `--fixed-fps 60 --disable-vsync --quit-after 65000` | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --timed-only --time-scale=32` | Exit 1 with 26 of 27 timed routes passing and a stall on the Highlands-to-Shore walk. `cf-o3-g2-travel-1fb14d/godot.log` |
+| `build_g2_gallery` | `--fixed-fps 60 --disable-vsync --quit-after 28000` | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --time-scale=32 --road=ridge_shore_rim` | Exit 0. The revised gallery rendered all 35 images before the timing run. All three Highlands-to-Shore modes passed. Vulkan reported buffer allocation errors during the last timed leg. The timing mode now streams collision without committing render meshes. `cf-o3-g2-reviewed-131c7c/godot.log` |
 
 ### O2 navigation and gameplay verification
 
@@ -317,7 +339,7 @@ The eleven-case follow-up audit at `2a24e60` passed on Intel UHD 620 with isolat
 | [verify_perks_leveling.gd](../scripts/tools/verify_perks_leveling.gd) | Tribal Lv.1–12 XP curve, `K` `PerksDrawer`, Masonry/Might/Kinship perks, building unlock gating, Nomad Villager hiring, Rank VI+ Barracks training, combat XP & stockpile auto-equip, rival auto-perks, and save/load persistence (`EXIT_CODE:0`). |
 | [verify_campaign_ui.gd](../scripts/tools/verify_campaign_ui.gd) | Title and Awakening, input focus, panel layout, Diplomacy, crafting, inspector, pause, conquest and Quit (136 audit checks at both `1280×720` and `1600×900` with `--large-ui`). Earlier wide-window tests covered `1920×810 --large-ui`. |
 | [verify_campaign_save.gd](../scripts/tools/verify_campaign_save.gd) | Legacy and v4 saves, corrupt/mismatched-leader rejection, signal order, combat formulas, and all Phase 0A/0B/0C regression suites (`EXIT_CODE:0`). |
-| [verify_expanded_valley.gd](../scripts/tools/verify_expanded_valley.gd) | Camp spacing, ford routes, raids, hauling, distant construction, World Map projection and waypoint input, and v3/v4 terrain changes. |
+| [verify_crown_ridges.gd](../scripts/tools/verify_crown_ridges.gd) | Authored settlements, terrain, ford and colony routes, map input, and v5 warm restore. |
 | [verify_diplomacy_leaders.gd](../scripts/tools/verify_diplomacy_leaders.gd) | Named leaders, approach negotiation, raid and attack truce guards, tribute, successor identity, and pending-conquest reload. |
 | [verify_farming_taming.gd](../scripts/tools/verify_farming_taming.gd) | Crop work and hauling, taming success and failure, pen travel, feeding, breeding, surplus harvest, and movement, dismounting, and save recovery for all three mounts. Runs with the default leader, `--skinned-tribesman-trial`, or `--procedural-roster`. |
 | [verify_phase1_nav.gd](../scripts/tools/verify_phase1_nav.gd) | SpatialIndex parity across spawn/move/convert/death/rubble/save-load; palisade detour & rubble reopening; river ford crossing (`38/38`). |
@@ -344,7 +366,7 @@ Reference: [tools/assets/OVERHAUL.md](../tools/assets/OVERHAUL.md) · [tools/ass
 ### Track B — Phase 3: Larger `760×760 m` Valley & Full-Screen World Map
 Reference: [docs/FUTURE.md](FUTURE.md#larger-valley-and-accessible-world-map)
 1. **Slice 3A completed.** `WorldLayout` now defines `valley_classic_380` and `valley_expanded_760`. New Game uses the expanded layout, and `v4` stores the selected layout ID. `v1` through `v3` load as classic. Compare benchmarks with `--expanded-valley`. [Layout data](../scripts/core/world_layout.gd) · [Benchmark commands](ROADMAP.md#verification-gate-commands-windows-powershell)
-2. **Slice 3B completed.** `M` and Valley Radar open the World Map, with pan, zoom, landmarks, and waypoint placement. `Tab` remains Tribal Command. [Map overlay](../scripts/ui/world_map_overlay.gd) · [Expanded valley verifier](../scripts/tools/verify_expanded_valley.gd)
+2. **Slice 3B completed.** `M` and Valley Radar open the World Map, with pan, zoom, landmarks, and waypoint placement. `Tab` remains Tribal Command. [Map overlay](../scripts/ui/world_map_overlay.gd) · [Phase 3 baseline](PERFORMANCE.md#o0-legacy-baseline)
 
 ### Track C — Phase 4: Tribal Leaders, Diplomacy & Conquest Integration
 Reference: [docs/FUTURE.md](FUTURE.md#tribal-leaders-and-diplomacy)

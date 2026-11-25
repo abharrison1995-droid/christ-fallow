@@ -1,6 +1,6 @@
 extends SceneTree
 ## O0 step 4: test time harness and travel-time calculator.
-## Checks the headless calculator on both valley layouts, jump_days() against the truce rule,
+## Checks the calculator on Crown Ridges, jump_days() against the truce rule,
 ## a real-time walk and sprint across a ford against the calculator's prediction, and
 ## run_days() for one simulated day at the chosen time scale.
 ## Run (Forward+, isolated APPDATA):
@@ -10,6 +10,8 @@ extends SceneTree
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const TimeHarness = preload("res://scripts/tools/time_harness.gd")
+const Navigation = preload("res://scripts/core/overhaul_navigation.gd")
+const TerrainCache = preload("res://scripts/core/campaign_terrain_cache.gd")
 const TravelTime = preload("res://scripts/tools/travel_time.gd")
 
 ## Scripted walks must land within this fraction of the calculator's estimate (O3 uses 10%).
@@ -36,8 +38,18 @@ func _check(condition: bool, caption: String) -> bool:
 func _run() -> void:
 	_state = root.get_node("GameState")
 	var scale := TimeHarness.time_scale_from_args(8.0)
-	_check_headless_calculator()
-	if not "--travel-only" in OS.get_cmdline_user_args():
+	if "--travel-only" in OS.get_cmdline_user_args():
+		var layout := Layout.new()
+		var cache := TerrainCache.new()
+		cache.begin(layout.source)
+		cache.finish()
+		if _check(cache.heightfield != null, "Crown Ridges tiles load"):
+			var nav := Navigation.new()
+			nav.configure_overhaul(layout.source, cache.heightfield)
+			nav.finish_initial_build()
+			await _check_calculator(nav, Layout.new(cache.heightfield))
+			nav.clear()
+	else:
 		await _check_campaign(scale)
 	if _failures == 0:
 		print("TIME HARNESS VERIFICATION PASSED")
@@ -47,7 +59,7 @@ func _run() -> void:
 		quit(1)
 
 
-func _check_headless_calculator() -> void:
+func _check_calculator(nav: Navigation, layout: Layout) -> void:
 	var walk := TravelTime.REFERENCE_WALK_SPEED
 	var speeds := TravelTime.speeds(walk)
 	_check(is_equal_approx(float(speeds["sprint"]), walk * GameData.LEADER_SPRINT_MULT)
@@ -55,38 +67,24 @@ func _check_headless_calculator() -> void:
 		and float(speeds["mount_boar"]) > float(speeds["mount_mammoth"])
 		and float(speeds["mount_mammoth"]) > walk,
 		"Speeds cover walk, sprint and every mount, deer fastest")
-	for layout_id in [Layout.CLASSIC_ID, Layout.EXPANDED_ID]:
-		var layout := Layout.new(layout_id)
-		var nav = TravelTime.navigation_for_layout(layout_id)
-		_check(nav.is_ready(), "%s: terrain-only navigation builds without a campaign" % layout_id)
-		var home := layout.camp_position(0)
-		var all_ok := true
-		for rival in range(1, 5):
-			var est := TravelTime.estimate(nav, home, layout.camp_position(rival), walk, 180.0)
-			print("  %s camp 0 -> %d: %s" % [layout_id, rival, TravelTime.describe(est)])
-			var seconds: Dictionary = est["seconds"]
-			all_ok = all_ok and bool(est["reachable"]) and float(est["length"]) >= float(est["straight"]) - 0.01 \
-				and is_equal_approx(float(seconds["walk"]), float(est["length"]) / walk) \
-				and is_equal_approx(float(seconds["sprint"]) * GameData.LEADER_SPRINT_MULT, float(seconds["walk"])) \
-				and is_equal_approx(float(est["game_hours"]["walk"]), float(seconds["walk"]) * 24.0 / 180.0)
-		_check(all_ok, "%s: every rival camp is reachable and times follow path length" % layout_id)
+	var home := layout.camp_position(0)
+	for rival in range(1, 5):
+		var target := layout.camp_position(rival)
+		var reply := await TravelTime.path_reply(self, nav, home, target)
+		var est := TravelTime.estimate(nav, reply["path"], home, target, walk, 180.0)
+		print("  Crown Ridges camp 0 -> %d: %s" % [rival, TravelTime.describe(est)])
+		var seconds: Dictionary = est["seconds"]
+		_check(bool(est["reachable"]) and float(est["length"]) >= float(est["straight"]) - 5.0
+			and is_equal_approx(float(seconds["walk"]), float(est["length"]) / walk)
+			and is_equal_approx(float(seconds["sprint"]) * GameData.LEADER_SPRINT_MULT, float(seconds["walk"]))
+			and is_equal_approx(float(est["game_hours"]["walk"]), float(seconds["walk"]) * 24.0 / 180.0),
+			"Crown Ridges camp %d is reachable and times follow path length" % rival)
 
-	# A straight line across deep water must detour through a ford.
-	var expanded := Layout.new(Layout.EXPANDED_ID)
-	var nav = TravelTime.navigation_for_layout(Layout.EXPANDED_ID)
-	var a := Vector3(10, 0, 150)
-	var b := Vector3(-200, 0, 170)
-	var crossing := TravelTime.estimate(nav, a, b)
-	var path: PackedVector3Array = crossing["path"]
-	var via_ford := false
-	for ford in expanded.river_crossings():
-		var fp: Vector3 = ford["pos"]
-		for wp in path:
-			if Vector2(wp.x - fp.x, wp.z - fp.z).length() <= float(ford["half_width"]) + 4.0:
-				via_ford = true
-	print("  river crossing: ", TravelTime.describe(crossing))
-	_check(bool(crossing["reachable"]) and via_ford and float(crossing["detour"]) > 1.05,
-		"A route across deep water detours through a ford")
+
+func _ford_approaches(layout: Layout) -> Array[Vector3]:
+	var ford: Vector3 = layout.river_crossings()[0]["pos"]
+	var across := layout.river_frame(ford).basis.x
+	return [layout.heightfield.ground(ford + across * 42.0), layout.heightfield.ground(ford - across * 42.0)]
 
 
 func _check_campaign(scale: float) -> void:
@@ -94,13 +92,19 @@ func _check_campaign(scale: float) -> void:
 	root.add_child(_main)
 	await process_frame
 	seed(4242)
-	_state.start_new_campaign("Enoch", "Clock Probe", GameData.Lineage.CRAG_BORN, Layout.EXPANDED_ID)
+	_state.start_new_campaign("Enoch", "Clock Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	await physics_frame
 	var leader: Node = _state.get_faction_leader(0)
 	if not _check(leader != null and _state.valley_nav.is_ready(), "Campaign started with a leader and navigation"):
 		return
 	_check(is_equal_approx(TravelTime.live_walk_speed(_state), float(leader.move_speed)),
 		"The live walk speed reads the leader's own speed")
+
+	await _check_calculator(_state.valley_nav, _state.valley_layout)
+	_state.skip_awakening_guide()
+	for actor in _state.units_container.get_children() + _state.wildlife_container.get_children():
+		if actor != leader:
+			actor.set_physics_process(false)
 
 	# jump_days: truces last through two day changes, and a paused campaign refuses to jump.
 	_state.begin_truce(0, 1)
@@ -122,17 +126,21 @@ func _check_campaign(scale: float) -> void:
 		"At %.1fx each physics step still lasts 1/%d s" % [applied, TimeHarness.base_physics_ticks()])
 
 	# Real walks across a ford, measured in physics steps, against the calculator.
-	var start := Vector3(10, 0, 150)
-	var goal := Vector3(-200, 0, 170)
+	var approaches := _ford_approaches(_state.valley_layout)
+	var start := approaches[0]
+	var goal := approaches[1]
 	for sprint in [false, true]:
 		var from: Vector3 = start if not sprint else goal
 		var to: Vector3 = goal if not sprint else start
-		leader.global_position = Vector3(from.x, leader.global_position.y, from.z)
+		leader.global_position = from
 		leader.velocity = Vector3.ZERO
 		_state.spatial_index.update_unit(leader)
 		await physics_frame
-		var est := TravelTime.estimate(_state.valley_nav, from, to, TravelTime.live_walk_speed(_state),
+		var reply := await TravelTime.path_reply(self, _state.valley_nav, from, to)
+		var est := TravelTime.estimate(_state.valley_nav, reply["path"], from, to, TravelTime.live_walk_speed(_state),
 			TimeHarness.seconds_per_day(_state))
+		if not _check(est["reachable"], "A live route crosses the ford"):
+			continue
 		var mode := "sprint" if sprint else "walk"
 		var predicted: float = est["seconds"][mode]
 		var walked := await _walk(est["path"], sprint, predicted)

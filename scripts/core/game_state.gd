@@ -27,6 +27,7 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const SpatialIndex = preload("res://scripts/core/spatial_index.gd")
 const ValleyNavigation = preload("res://scripts/core/valley_navigation.gd")
 const OverhaulNavigation = preload("res://scripts/core/overhaul_navigation.gd")
+const TerrainCache = preload("res://scripts/core/campaign_terrain_cache.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
@@ -69,6 +70,8 @@ var spatial_index = SpatialIndex.new()
 var valley_nav = ValleyNavigation.new()
 var valley_layout := Layout.new()
 var map_exploration := MapExploration.new()
+var _terrain_cache := TerrainCache.new()
+var _campaign_nav: OverhaulNavigation
 
 var faction_controllers: Dictionary = {}
 var player_controller: Node = null
@@ -90,6 +93,14 @@ var arena_cooldown: float = 0.0
 func _ready() -> void:
 	randomize()
 	raid_alert.connect(_on_raid_alert_audio)
+
+
+func _exit_tree() -> void:
+	_terrain_cache.finish()
+	if valley_nav is OverhaulNavigation and valley_nav != _campaign_nav:
+		valley_nav.clear()
+	if _campaign_nav != null:
+		_campaign_nav.clear()
 
 
 func _get_sound_manager() -> Node:
@@ -128,7 +139,12 @@ func _on_raid_alert_audio(_attacker_fid: int, target_fid: int, _msg: String) -> 
 
 
 func _process(delta: float) -> void:
-	if valley_nav is OverhaulNavigation:
+	if _terrain_cache.pending():
+		_terrain_cache.poll()
+		_start_campaign_navigation()
+	if _campaign_nav != null:
+		_campaign_nav.poll()
+	if valley_nav is OverhaulNavigation and valley_nav != _campaign_nav:
 		valley_nav.poll()
 	if not game_active or is_paused or campaign_finished:
 		return
@@ -218,14 +234,50 @@ func _refresh_map_sight() -> void:
 		_map_sight_remaining = MAP_SIGHT_INTERVAL
 
 
-func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = false) -> bool:
+func begin_campaign_preparation() -> void:
+	_terrain_cache.begin(valley_layout.source)
+
+
+func campaign_preparation_pending() -> bool:
+	return _terrain_cache.pending() or (_campaign_nav != null and not _campaign_nav.is_ready())
+
+
+func _start_campaign_navigation() -> void:
+	if _terrain_cache.heightfield != null and _campaign_nav == null:
+		_campaign_nav = OverhaulNavigation.new()
+		_campaign_nav.configure_overhaul(valley_layout.source, _terrain_cache.heightfield)
+
+
+func _use_campaign_world() -> bool:
+	# Title entry prepares off-thread. Direct callers can still mount the scene and start it.
+	if _terrain_cache.heightfield == null and _terrain_cache.error == OK:
+		begin_campaign_preparation()
+		_terrain_cache.finish()
+	if _terrain_cache.heightfield == null:
+		push_log("Crown Ridges terrain could not be prepared (%s)." % error_string(_terrain_cache.error), "danger")
+		return false
+	_start_campaign_navigation()
+	_campaign_nav.finish_initial_build()
+	if not _campaign_nav.is_ready():
+		push_log("Crown Ridges navigation could not be prepared.", "danger")
+		return false
+	if valley_nav is OverhaulNavigation and valley_nav != _campaign_nav:
+		valley_nav.clear()
+	valley_nav = _campaign_nav
+	valley_layout = Layout.new(_terrain_cache.heightfield)
+	return true
+
+
+func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = true) -> bool:
 	if not is_instance_valid(world_node) or not world_node.has_method("populate_new_world"):
 		push_log("The campaign world is unavailable.", "danger")
 		return false
 	if not Layout.has_layout(layout_id):
 		push_log("Unknown valley layout.", "danger")
 		return false
-	initialize_new_campaign(leader_name, tribe_name, lineage, layout_id, map_fog)
+	if not _use_campaign_world():
+		return false
+	initialize_new_campaign(leader_name, tribe_name, lineage, map_fog)
 	world_node.populate_new_world()
 	_refresh_map_sight()
 	AwakeningGuide.advance(self)
@@ -236,9 +288,8 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	return true
 
 
-func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = false) -> void:
+func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, map_fog: bool = true) -> void:
 	_knockback_rng.randomize()
-	valley_layout = Layout.new(layout_id)
 	map_exploration.reset(valley_layout.ground_size, {"enabled": map_fog})
 	_map_sight_remaining = 0.0
 	game_active = true
@@ -895,19 +946,19 @@ func get_faction_leader(faction_id: int) -> Node:
 
 ## Rebuilds the spatial index and navigation grid from the live world containers.
 func rebuild_spatial_systems() -> void:
-	if world_node == null or not is_instance_valid(world_node):
-		spatial_index.clear()
-		valley_nav.clear()
+	if not is_instance_valid(world_node):
+		clear_spatial_systems()
 		return
 	spatial_index.rebuild_from_world(world_node)
-	if not valley_nav is OverhaulNavigation:
-		valley_nav.configure_from_layout(valley_layout)
 	valley_nav.rebuild_from_world(world_node)
 
 
 func clear_spatial_systems() -> void:
 	spatial_index.clear()
-	valley_nav.clear()
+	if valley_nav == _campaign_nav and _campaign_nav != null:
+		_campaign_nav.clear_campaign_obstacles()
+	else:
+		valley_nav.clear()
 
 
 func get_overhaul_navigation() -> OverhaulNavigation:
@@ -1064,6 +1115,8 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	if not is_instance_valid(world_node) or not world_node.has_method("restore_from_save"):
 		push_log("The campaign world is unavailable.", "danger")
 		return false
+	if not _use_campaign_world():
+		return false
 
 	var starting_campaign := not game_active or campaign_finished
 	_apply_campaign_snapshot(parsed)
@@ -1092,8 +1145,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 
 func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	_knockback_rng.randomize()
-	valley_layout = Layout.new(parsed["valley_layout_id"])
-	map_exploration.reset(valley_layout.ground_size, parsed.get("map_exploration", {}))
+	map_exploration.reset(valley_layout.ground_size, parsed.get("map_exploration", {"enabled": true}))
 	_map_sight_remaining = 0.0
 	game_active = true
 	is_paused = false

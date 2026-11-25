@@ -85,6 +85,14 @@ func _physics_process(delta: float) -> void:
 	var prev_pos := global_position
 	velocity.y -= gravity * delta
 	var next_pos := prev_pos + velocity * delta
+	var nav := GameState.get_overhaul_navigation()
+	var floor_y := nav.ground(next_pos).y if nav != null else 0.1
+	var hit_ground := next_pos.y <= floor_y
+	if hit_ground and nav != null:
+		var step := next_pos - prev_pos
+		var hit: Variant = nav.ground_ray(prev_pos, step.normalized(), step.length())
+		if hit is Vector3:
+			next_pos = hit
 	global_position = next_pos
 	_orient_along_velocity()
 
@@ -149,7 +157,7 @@ func _physics_process(delta: float) -> void:
 				queue_free()
 				return
 
-	if global_position.y <= 0.1:
+	if hit_ground:
 		queue_free()
 		return
 

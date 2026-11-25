@@ -2,7 +2,9 @@ extends SceneTree
 ## Exercises World Map input and real squad movement with an isolated campaign.
 
 const Gate = preload("res://scripts/core/standing_stone_gate.gd")
-const GATE_SITE := Vector3(95.3, 0.0, 42.7)
+const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
+
+var _gate_site: Vector3
 
 var _state: Node
 var _commands: Node
@@ -33,9 +35,10 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	seed(17394)
-	if not _check(_state.start_new_campaign("Enoch", "Rally Review", GameData.Lineage.CRAG_BORN), "Start an expanded campaign"):
+	if not _check(_state.start_new_campaign("Enoch", "Rally Review", GameData.Lineage.CRAG_BORN), "Start Crown Ridges"):
 		quit(1)
 		return
+	_gate_site = _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + Vector3(38, 0, 18))
 	_commands = _state.combat_command_system
 	_map = _state.hud_controller._world_map
 	var squad: Array[Node] = await _verify_ford()
@@ -55,16 +58,17 @@ func _run() -> void:
 
 func _verify_ford() -> Array[Node]:
 	var layout = _state.valley_layout
-	var river_basis := Basis(Vector3.UP, deg_to_rad(layout.river_rotation_y_deg))
-	var ford: Vector3 = layout.river_crossings()[2]["pos"]
-	var goal := ford + river_basis.x * 20.0
+	var marker: Dictionary = layout.river_crossings()[0]
+	var ford: Vector3 = marker["pos"]
+	var river_basis: Basis = layout.river_frame(ford).basis
+	var goal: Vector3 = _state.ground_for_overhaul(ford + river_basis.x * 40.0)
 	var squad: Array[Node] = []
 	for i in range(3):
-		var start := ford + river_basis * Vector3(-21 - 2 * i, 0, 6 * (i - 1))
+		var start := ford + river_basis * Vector3(-39 - 2 * i, 0, 6 * (i - 1))
 		squad.append(_spawn_warrior(0, start, GameData.WarriorClass.SPEARMAN))
 	var archer := _spawn_warrior(0, goal + river_basis.z * 8.0, GameData.WarriorClass.ARCHER)
 	archer.set_physics_process(false)
-	var rival := _spawn_warrior(1, ford + river_basis * Vector3(13.0, 0, 2.0), GameData.WarriorClass.SPEARMAN)
+	var rival := _spawn_warrior(1, ford + river_basis * Vector3(34.0, 0, 2.0), GameData.WarriorClass.SPEARMAN)
 	rival.set_physics_process(false)
 	_state.set_diplomatic_state(0, 1, GameData.DiplomaticState.AT_WAR)
 	_state.begin_truce(0, 1)
@@ -73,11 +77,11 @@ func _verify_ford() -> Array[Node]:
 	_key(KEY_2)
 	_key(KEY_M)
 	await _wait_for_map("M")
-	var waypoint := goal + river_basis.z * 10.0
+	var waypoint: Vector3 = _state.ground_for_overhaul(goal + river_basis.z * 10.0)
 	_click_map(waypoint)
 	_click(_map._rally_button.get_global_rect().get_center())
 	await _capture("rally-map")
-	_click_map(layout.river_point(35.0))
+	_click_map(layout.river_point(float(marker["distance"]) - float(layout.river_length) * 0.5 + 105.0))
 	_check(_commands.get_rally_position() == null and _map.visible and _map._controls.modulate == _map.Look.DANGER,
 		"Rally rejects deep water and keeps the map open with feedback")
 	var sound := root.get_node("SoundManager")
@@ -113,8 +117,8 @@ func _verify_ford() -> Array[Node]:
 		await physics_frame
 		for unit in squad:
 			var point: Vector3 = unit.global_position
-			if nav._in_river(point):
-				used_deep_water = used_deep_water or nav.is_cell_blocked(nav.world_to_cell(point))
+			used_deep_water = used_deep_water or (nav.contact_flags(point) & Walkability.DEEP_WATER) != 0
+			if absf((point - ford).dot(river_basis.x)) < layout.river_width * 0.5:
 				crossed[unit.get_instance_id()] = true
 		if _commands.get_rally_position() == null:
 			break
@@ -130,7 +134,7 @@ func _verify_ford() -> Array[Node]:
 
 
 func _verify_gate(squad: Array[Node]) -> void:
-	var gate: Node3D = _state.faction_controllers[0].spawn_building(Gate.TYPE, GATE_SITE, deg_to_rad(45.0))
+	var gate: Node3D = _state.faction_controllers[0].spawn_building(Gate.TYPE, _gate_site, deg_to_rad(45.0))
 	for i in range(squad.size()):
 		squad[i].global_position = gate.to_global(Vector3(0, 0.04, -2.4 - 2.0 * i))
 		squad[i].velocity = Vector3.ZERO
@@ -167,7 +171,7 @@ func _verify_gate(squad: Array[Node]) -> void:
 
 
 func _verify_expiry_and_load(unit: Node) -> void:
-	var target := GATE_SITE + Vector3(24, 0, 10)
+	var target := _gate_site + Vector3(24, 0, 10)
 	_check(_commands.issue_rally(target).is_empty(), "Set a Rally before testing the Hold button")
 	var hold_button: Button = _state.hud_controller._order_btns[GameData.SquadOrder.HOLD]
 	_click(hold_button.get_global_rect().get_center())

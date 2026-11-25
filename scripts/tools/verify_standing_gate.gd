@@ -1,7 +1,7 @@
 extends "res://scripts/tools/verify_crag_born.gd"
 
 const Gate = preload("res://scripts/core/standing_stone_gate.gd")
-const OPEN_SITE := Vector3(95.3, 0.0, 42.7)
+const TravelTime = preload("res://scripts/tools/travel_time.gd")
 
 
 func _run() -> void:
@@ -26,7 +26,7 @@ func _run() -> void:
 	player.enter_build_mode(Gate.TYPE)
 	var ghost: Node3D = player._blueprint_ghost
 	_check(ghost.get_node_or_null("Stage_Intact") != null, "Gate placement uses the imported intact stage")
-	ghost.global_position = OPEN_SITE
+	ghost.global_position = _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + Vector3(20, 0, 6))
 	player._try_place_blueprint()
 	var gates: Array = _state.get_faction_buildings(0, Gate.TYPE)
 	if _check(gates.size() == 1, "Gate is available in normal blueprint placement"):
@@ -60,7 +60,8 @@ func _check_rotations(gate: Node) -> void:
 			var lateral: Vector3 = gate.global_basis.x * (side * Gate.PIER_OFFSET)
 			probe.origin = start + lateral + Vector3.UP * 0.04
 			_check(leader.test_move(probe, end - start), "The pier blocks actual movement")
-			var path: PackedVector3Array = _state.valley_nav.find_path(start + lateral, end + lateral)
+			var reply := await TravelTime.path_reply(self, _state.valley_nav, start + lateral, end + lateral)
+			var path: PackedVector3Array = reply["path"]
 			var previous := start + lateral
 			_check(path.size() > 1, "AI detours around the pier")
 			for waypoint in path:

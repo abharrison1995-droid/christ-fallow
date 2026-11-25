@@ -136,6 +136,9 @@ func _run() -> void:
 	press(_shell._title, "New Game")
 	await frames(3)
 	press(_shell._page, "Awaken in the Valley")
+	var deadline := Time.get_ticks_msec() + 120000
+	while _shell._launching and Time.get_ticks_msec() < deadline:
+		await process_frame
 	await frames(12)
 
 	var hud: Control = _game.hud_controller

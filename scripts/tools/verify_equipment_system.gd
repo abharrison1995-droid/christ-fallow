@@ -151,7 +151,7 @@ func _run() -> void:
 	_unit_combat_ai = load("res://scripts/entities/unit_combat_ai.gd")
 	_mount()
 	await frames(3)
-	_state.start_new_campaign("Kaelen", "Iron Flints", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Kaelen", "Iron Flints", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	await frames(4)
 
 	var leader: Node = _state.get_faction_leader(0)
@@ -591,7 +591,7 @@ func _has_bow_and_pelt(unit: Node) -> bool:
 
 
 func _verify_knockback(leader: Node, pc: Node) -> void:
-	var origin := Vector3(85.0, 0.0, 90.0)
+	var origin: Vector3 = _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + Vector3(14, 0, 9))
 	var attacker: Node = _state.faction_controllers[0].spawn_colonist(origin, GameData.Lineage.CRAG_BORN,
 		GameData.Gender.MALE, GameData.Role.WARRIOR)
 	var defender: Node = _state.faction_controllers[5].spawn_colonist(origin + Vector3.RIGHT * 5.0,
@@ -727,7 +727,7 @@ func _fly_new_projectile(previous_count: int) -> void:
 
 
 func _place_combat_unit(unit: Node3D, point: Vector3) -> void:
-	unit.global_position = point
+	unit.global_position = _state.ground_for_overhaul(point)
 	_state.spatial_index.update_unit(unit)
 
 

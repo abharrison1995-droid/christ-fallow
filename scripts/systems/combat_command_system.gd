@@ -98,7 +98,7 @@ func issue_order(order: int, leader_pos: Vector3) -> void:
 		finish_reform(u)
 		u.squad_order = order
 		if order == GameData.SquadOrder.HOLD:
-			u.hold_position = leader_pos + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0))
+			u.hold_position = GameState.ground_for_overhaul(leader_pos + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0)))
 
 	var order_name: String = GameData.SQUAD_ORDER_NAMES.get(order, "Order")
 	GameState.push_log("Order [%s] issued to %d warriors." % [order_name, squad.size()], "info")
@@ -109,9 +109,9 @@ func issue_order(order: int, leader_pos: Vector3) -> void:
 func issue_rally(point: Vector3) -> String:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or not GameState.valley_nav.is_ready():
 		return "Rally is available during active play."
-	var destination := Vector3(point.x, 0.0, point.z)
-	if not destination.is_finite() or not _is_rally_ground(destination):
+	if not point.is_finite() or not _is_rally_ground(point):
 		return "Choose walkable ground within the valley."
+	var destination := GameState.ground_for_overhaul(point)
 	var squad := _selected_squad().filter(_can_reform)
 	if squad.is_empty():
 		return "The selected squad has no available warriors."
@@ -192,7 +192,7 @@ func _rally_slots(center: Vector3, count: int) -> Array[Vector3]:
 			for x in range(-ring, ring + 1):
 				if maxi(absi(x), absi(z)) != ring:
 					continue
-				var slot := center + Vector3(x, 0, z) * RALLY_SLOT_SPACING
+				var slot := GameState.ground_for_overhaul(center + Vector3(x, 0, z) * RALLY_SLOT_SPACING)
 				if _is_rally_ground(slot) and nav.has_line_of_sight(center_cell, nav.world_to_cell(slot)) and nav.has_gate_clearance(center, slot):
 					slots.append(slot)
 					if slots.size() == count:

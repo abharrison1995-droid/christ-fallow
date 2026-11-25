@@ -4,6 +4,7 @@ extends RefCounted
 const Layout = preload("res://scripts/core/overhaul_world_layout.gd")
 const TERRAIN_SHADER = preload("res://scripts/shaders/psx_overhaul_terrain.gdshader")
 const TINT_RESOLUTION := 192
+const ROAD_RESOLUTION := 1000
 const STYLE := {
 	"valley": [Color("#829456"), Color("#aba997"), 180.0, 2450.0],
 	"forest": [Color("#647842"), Color("#889b86"), 135.0, 2250.0],
@@ -39,7 +40,48 @@ func surface(grit: Texture2D) -> ShaderMaterial:
 	material.shader = TERRAIN_SHADER
 	material.set_shader_parameter("grit", grit)
 	material.set_shader_parameter("regional_ground", ImageTexture.create_from_image(tint))
+	material.set_shader_parameter("feature_mask", _feature_mask(world))
 	return material
+
+
+func _feature_mask(world: Rect2) -> ImageTexture:
+	var mask := Image.create(ROAD_RESOLUTION, ROAD_RESOLUTION, false, Image.FORMAT_RG8)
+	var step := world.size.x / float(ROAD_RESOLUTION)
+	var last := Vector2i.ONE * (ROAD_RESOLUTION - 1)
+	for route in _layout.routes:
+		var line: PackedVector2Array = route["line"]
+		var half_width := 8.0 if route["kind"] != "alternate" else 4.0
+		var fade := half_width + 6.0
+		for i in range(1, line.size()):
+			var a := line[i - 1]
+			var b := line[i]
+			var expanded := Rect2(a, Vector2.ZERO).expand(b).grow(fade)
+			var first_pixel := Vector2i(((expanded.position - world.position) / step).floor()).max(Vector2i.ZERO)
+			var last_pixel := Vector2i(((expanded.end - world.position) / step).ceil()).min(last)
+			for z in range(first_pixel.y, last_pixel.y + 1):
+				for x in range(first_pixel.x, last_pixel.x + 1):
+					var point := world.position + Vector2(x + 0.5, z + 0.5) * step
+					var nearest := Geometry2D.get_closest_point_to_segment(point, a, b)
+					var weight := 1.0 - smoothstep(half_width - 3.0, fade, point.distance_to(nearest))
+					if weight > mask.get_pixel(x, z).r:
+						mask.set_pixel(x, z, Color(weight, 0.0, 0.0))
+	for barrier in _layout.barriers:
+		if barrier["kind"] != "lava":
+			continue
+		var outline: PackedVector2Array = barrier.get("outline", barrier.get("line", PackedVector2Array()))
+		var bounds := Rect2(outline[0], Vector2.ZERO)
+		for vertex in outline:
+			bounds = bounds.expand(vertex)
+		bounds = bounds.grow(float(barrier.get("half_width_m", 0.0)) + step)
+		var first_pixel := Vector2i(((bounds.position - world.position) / step).floor()).max(Vector2i.ZERO)
+		var last_pixel := Vector2i(((bounds.end - world.position) / step).ceil()).min(last)
+		for z in range(first_pixel.y, last_pixel.y + 1):
+			for x in range(first_pixel.x, last_pixel.x + 1):
+				var point := world.position + Vector2(x + 0.5, z + 0.5) * step
+				if Layout.barrier_contains(barrier, point):
+					mask.set_pixel(x, z, Color(mask.get_pixel(x, z).r, 1.0, 0.0))
+	mask.generate_mipmaps()
+	return ImageTexture.create_from_image(mask)
 
 
 func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:

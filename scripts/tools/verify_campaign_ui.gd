@@ -130,6 +130,9 @@ func run() -> void:
 	await screenshot("04-awakening")
 	_shell._page._tribe.text = "QA Fallow"
 	press(_shell._page, "Awaken in the Valley")
+	var deadline := Time.get_ticks_msec() + 120000
+	while _shell._launching and Time.get_ticks_msec() < deadline:
+		await process_frame
 	await frames(12)
 	check(_game.game_active and _game.get_faction_leader(0) != null, "Awakening creates a live campaign")
 	if not _game.game_active or _game.hud_controller == null:

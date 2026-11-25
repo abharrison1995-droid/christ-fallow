@@ -1,5 +1,5 @@
 extends SceneTree
-## Forward+ review for placement, dry-bank work, storage, and v4 recovery.
+## Forward+ review for placement, dry-bank work, storage, and v5 recovery.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const TYPE := "RIVER_FISH_WEIR"
@@ -35,7 +35,7 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	seed(17394)
-	if _check(_game.start_new_campaign("Enoch", "Ford Settlement", GameData.Lineage.CRAG_BORN, Layout.EXPANDED_ID), "Start an expanded campaign"):
+	if _check(_game.start_new_campaign("Enoch", "Ford Settlement", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID), "Start Crown Ridges"):
 		await _verify_campaign()
 	_game.end_campaign()
 	root.remove_child(main)
@@ -56,18 +56,19 @@ func _verify_campaign() -> void:
 	var layout: Layout = _game.valley_layout
 	var nav: RefCounted = _game.valley_nav
 	_verify_bank_geometry(nav.CELL_SIZE)
-	var ford_z: float = layout.river_ford_local_z[2]
-	var east := _bank(layout, ford_z + 21.0)
-	var west := _bank(layout, ford_z + 44.0, -1.0)
-	var across := (_bank(layout, ford_z) - layout.river_point(ford_z)).normalized()
+	var ford_z: float = layout.river_ford_local_z[0]
+	var width: float = layout.river_crossings()[0]["half_width"]
+	var east := _bank(layout, ford_z + width + 21.0)
+	var west := _bank(layout, ford_z + width + 44.0, -1.0)
+	var across := layout.river_frame(layout.river_point(ford_z)).basis.x
 	var work_point := layout.fish_weir_work_point(east)
 	var leader: Node = _game.get_faction_leader(0)
-	leader.global_position = work_point + across * 4.4 + Vector3(0, 0, 3.0)
+	leader.global_position = layout.heightfield.ground(work_point + across * 4.4 + Vector3(0, 0, 3.0))
 	_game.spatial_index.update_unit(leader)
 	_player.camera_pivot.global_position = work_point + Vector3.UP
 	_player.camera.global_position = work_point + Vector3(8, 7, 9)
 	_player.camera.look_at(work_point)
-	var camp := east + across * 25.0
+	var camp := layout.heightfield.ground(east + across * 25.0)
 	var depot: Node = _game.faction_controllers[0].spawn_building("STORAGE_PIT", east + across * 13.0)
 	_game.faction_controllers[0].spawn_building("CAMPFIRE", camp)
 	_game.factions[0]["camp_position"] = camp
@@ -123,7 +124,7 @@ func _verify_campaign() -> void:
 		return
 	var second: Node = weirs[1] if weirs[0] == first else weirs[0]
 	_check(is_equal_approx(second.rotation.y, PI * 0.5) and _ford_routes() == routes,
-		"All five ford routes match their original paths after placement and construction")
+		"All seven ford routes match their original paths after placement and construction")
 
 	var fisher := _spawn_worker(work_point + Vector3(0.2, 0, -5.2) + across * 3.7, GameData.Role.FORAGER)
 	for tick in range(280):
@@ -165,7 +166,7 @@ func _verify_campaign() -> void:
 	_check(first.damage_stage == 1 and first._get_active_stage_node().name == "Stage_Damaged", "Damage exposes the broken weir rails")
 	var fisher_id: int = fisher.unit_id
 	var storage: Vector3 = depot.global_position
-	if not _check(_game.save_game(SAVE) and _game.load_game(SAVE), "Reload a v4 campaign with finished work, a blueprint, and Food in transit"):
+	if not _check(_game.save_game(SAVE) and _game.load_game(SAVE), "Reload a v5 campaign with finished work, a blueprint, and Food in transit"):
 		return
 	weirs = _game.get_faction_buildings(0, TYPE)
 	var restored: Node
@@ -186,8 +187,9 @@ func _verify_campaign() -> void:
 		if fisher._carry_amount == 0.0:
 			break
 		await physics_frame
-	_check(fisher._carry_amount == 0.0 and fisher.global_position.distance_to(storage) <= 3.2
-		and _game.factions[0]["resources"]["food"] == starting_food + 8.0, "The restored Forager delivers the catch once at the Storage Mound")
+	if not _check(fisher._carry_amount == 0.0 and fisher.global_position.distance_to(storage) <= 3.2
+		and _game.factions[0]["resources"]["food"] == starting_food + 8.0, "The restored Forager delivers the catch once at the Storage Mound"):
+		print("Forager at %s, Storage Mound at %s, Food still carried %s" % [fisher.global_position, storage, fisher._carry_amount])
 	fisher.set_physics_process(false)
 	_check(restored.try_reserve_fishing(fisher), "The damaged weir still accepts a Forager")
 	for tick in range(130):
@@ -208,18 +210,17 @@ func _verify_campaign() -> void:
 
 
 func _verify_bank_geometry(cell_width: float) -> void:
-	for id in [Layout.CLASSIC_ID, Layout.EXPANDED_ID]:
-		var layout := Layout.new(id)
-		var ford_z: float = layout.river_ford_local_z[0]
-		var z := ford_z + layout.river_ford_half_width + 8.0
-		var valid := true
-		for yaw in [0.0, PI * 0.25, PI * 0.5, PI * 0.75]:
-			for side in [-1.0, 1.0]:
-				valid = valid and layout.fish_weir_site(_bank(layout, z, side), yaw, cell_width) == Layout.FishWeirSite.BANK
-				valid = valid and layout.fish_weir_site(_bank(layout, ford_z, side), yaw, cell_width) == Layout.FishWeirSite.FORD
-		valid = valid and layout.fish_weir_site(layout.river_point(z), 0.0, cell_width) == Layout.FishWeirSite.OFF_BANK
-		valid = valid and layout.fish_weir_site(_bank(layout, z, 1, 8.0), 0.0, cell_width) == Layout.FishWeirSite.OFF_BANK
-		_check(valid, "%s accepts rotations on both banks and rejects deep water, dry land, and fords" % id)
+	var layout: Layout = _game.valley_layout
+	var ford_z: float = layout.river_ford_local_z[0]
+	var z := ford_z + float(layout.river_crossings()[0]["half_width"]) + 8.0
+	var valid := true
+	for yaw in [0.0, PI * 0.25, PI * 0.5, PI * 0.75]:
+		for side in [-1.0, 1.0]:
+			valid = valid and layout.fish_weir_site(_bank(layout, z, side), yaw, cell_width) == Layout.FishWeirSite.BANK
+			valid = valid and layout.fish_weir_site(_bank(layout, ford_z, side), yaw, cell_width) == Layout.FishWeirSite.FORD
+	valid = valid and layout.fish_weir_site(layout.river_point(z), 0.0, cell_width) == Layout.FishWeirSite.OFF_BANK
+	valid = valid and layout.fish_weir_site(_bank(layout, z, 1, 8.0), 0.0, cell_width) == Layout.FishWeirSite.OFF_BANK
+	_check(valid, "Crown Ridges accepts rotations on both banks and rejects deep water, dry land, and fords")
 
 
 func _ford_routes() -> Array:
@@ -231,8 +232,9 @@ func _ford_routes() -> Array:
 
 
 func _bank(layout: Layout, z: float, side: float = 1.0, offset: float = 0.0) -> Vector3:
-	var across := Basis(Vector3.UP, deg_to_rad(layout.river_rotation_y_deg)).x
-	return layout.river_point(z) + across * side * (layout.river_width * 0.5 + offset)
+	var point := layout.river_point(z)
+	var across := layout.river_frame(point).basis.x
+	return layout.heightfield.ground(point + across * side * (layout.river_width * 0.5 + offset))
 
 
 func _spawn_worker(point: Vector3, role: int) -> Node:

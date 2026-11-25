@@ -138,7 +138,7 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 
 	var target_pos: Vector3 = target["position"]
 	visible = true
-	global_position = Vector3(target_pos.x, 0.0, target_pos.z)
+	global_position = GameState.ground_for_overhaul(target_pos)
 
 	_anim_time += delta
 	var reduced_motion: bool = bool(Preferences.get_value("reduced_motion"))
@@ -162,7 +162,7 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 				var dir: Vector3 = to_target / dist
 				var offset_d: float = 1.85 if reduced_motion else (1.85 + sin(_anim_time * 4.5) * 0.16)
 				_leader_pointer.visible = true
-				_leader_pointer.global_position = Vector3(lpos.x, 0.10, lpos.z) + dir * offset_d
+				_leader_pointer.global_position = GameState.ground_for_overhaul(lpos + dir * offset_d) + Vector3.UP * 0.10
 				_leader_pointer.rotation = Vector3(0.0, atan2(dir.x, dir.z), 0.0)
 			else:
 				_leader_pointer.visible = false

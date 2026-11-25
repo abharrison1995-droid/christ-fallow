@@ -4,17 +4,30 @@ const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 
 
 ## The copy kept when a new save replaces an incompatible one, such as christ_fallow_save.v4.json.
-static func preserved_copy_path(path: String, version: int) -> String:
+static func preserved_copy_path(path: String, version: int, retired_layout: String = "") -> String:
+	if not retired_layout.is_empty():
+		return "%s.v%d-%s.%s" % [path.get_basename(), version, retired_layout, path.get_extension()]
 	return "%s.v%d.%s" % [path.get_basename(), version, path.get_extension()]
 
 
 static func write_snapshot(path: String, snapshot: Dictionary) -> bool:
 	# Never lose a save this build cannot load: keep a copy before the first overwrite (W11).
-	var existing := _read_file_version(path)
-	if existing > 0 and not CampaignSave.is_loadable_version(existing):
-		var keep := preserved_copy_path(path, existing)
-		if not FileAccess.file_exists(keep) and DirAccess.copy_absolute(path, keep) != OK:
+	if FileAccess.file_exists(path):
+		var existing := FileAccess.open(path, FileAccess.READ)
+		if existing == null:
 			return false
+		var saved_text := existing.get_as_text()
+		existing.close()
+		var keep := _incompatible_copy_path(path, JSON.parse_string(saved_text))
+		if not keep.is_empty():
+			var base := keep.get_basename()
+			var extension := keep.get_extension()
+			var copy := 2
+			while FileAccess.file_exists(keep) and FileAccess.get_file_as_string(keep) != saved_text:
+				keep = "%s.%d.%s" % [base, copy, extension]
+				copy += 1
+			if not FileAccess.file_exists(keep) and DirAccess.copy_absolute(path, keep) != OK:
+				return false
 	var staging_path := "%s.%d.%d.tmp" % [path, OS.get_process_id(), Time.get_ticks_usec()]
 	var file := FileAccess.open(staging_path, FileAccess.WRITE)
 	if file == null:
@@ -40,11 +53,14 @@ static func read_snapshot(path: String) -> Dictionary:
 	var json := JSON.new()
 	var parse_error := json.parse(f.get_as_text())
 	f.close()
-	var version := CampaignSave.saved_version(json.data) if parse_error == OK else -1
-	if version > 0 and not CampaignSave.is_loadable_version(version):
-		var keep := preserved_copy_path(path, version).get_file()
+	var keep := _incompatible_copy_path(path, json.data) if parse_error == OK else ""
+	if not keep.is_empty():
+		var version := CampaignSave.saved_version(json.data)
+		var reason := "save version %d" % version
+		if CampaignSave.has_retired_layout(json.data):
+			reason += ", retired valley layout"
 		return {
-			"error": "This save is from an incompatible version of Christ Fallow (save version %d) and cannot be loaded. The file is left untouched. Saving a new campaign keeps it as %s." % [version, keep],
+			"error": "This Christ Fallow save is incompatible (%s). Saving a new campaign keeps a copy under %s." % [reason, keep.get_file()],
 			"incompatible": true,
 			"version": version,
 		}
@@ -54,10 +70,10 @@ static func read_snapshot(path: String) -> Dictionary:
 	return {"data": parsed, "modified": FileAccess.get_modified_time(path)}
 
 
-static func _read_file_version(path: String) -> int:
-	if not FileAccess.file_exists(path):
-		return -1
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK:
-		return -1
-	return CampaignSave.saved_version(json.data)
+static func _incompatible_copy_path(path: String, data: Variant) -> String:
+	var version := CampaignSave.saved_version(data)
+	if version > 0 and not CampaignSave.is_loadable_version(version):
+		return preserved_copy_path(path, version)
+	if CampaignSave.has_retired_layout(data):
+		return preserved_copy_path(path, version, data["valley_layout_id"])
+	return ""

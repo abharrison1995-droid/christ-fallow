@@ -1,9 +1,11 @@
 extends RefCounted
-## Campaign geography. A save selects one layout before terrain and entities are restored.
+## The authored Crown Ridges resource and gameplay queries in world coordinates.
 
-const CLASSIC_ID := "valley_classic_380"
-const EXPANDED_ID := "valley_expanded_760"
-const DEFAULT_ID := EXPANDED_ID
+const World = preload("res://scripts/core/overhaul_world_layout.gd")
+const Heightfield = preload("res://scripts/core/overhaul_heightfield.gd")
+const SOURCE_PATH := "res://data/world/crown_ridges.tres"
+const DEFAULT_ID := "crown_ridges"
+const WORLD_SIZE := Vector2(6000.0, 6000.0)
 
 const SCAN_RANGE_COMBAT := 24.0
 const SCAN_RANGE_CAMP := 35.0
@@ -32,144 +34,141 @@ const FISH_WEIR_BANK_STEP := 3.8
 const ANTLER_BEACON_RADIUS := 0.62
 const OBSIDIAN_CACHE_RADIUS := 1.25
 
-const CLASSIC_CAMPS := [
-	Vector3(0, 0, 52), Vector3(0, 0, -118), Vector3(118, 0, -18), Vector3(-118, 0, -12),
-	Vector3(58, 0, 112), Vector3(-125, 0, 115), Vector3(-55, 0, 52),
-]
-const EXPANDED_CAMPS := [
-	Vector3(0, 0, 52), Vector3(64, 0, -172), Vector3(214, 0, 26), Vector3(-238, 0, -58),
-	Vector3(16, 0, 248), Vector3(-238, 0, 198), Vector3(-180, 0, 52),
-]
-
-var id: String
-var ground_size := Vector2(380, 380)
-var blueprint_half_extent := 165.0
-var wildlife_roam_half_extent := 165.0
-var unit_half_extent := 172.0
-var radar_half_extent := 180.0
-var camera_far := 450.0
-var camera_ray_length := 250.0
-var mountain_rim_radius := 178.0
-var scatter_half_extent := 148.0
-var rebel_camp_clamp := 140.0
-var settlement_radius := 28.0
-var rival_building_spacing := 1.0
-
-# River local X is across the river, local Z follows its axis.
-var river_center := Vector3(-48, 0, 0)
-var river_length := 340.0
-var river_width := 12.0
-var river_rotation_y_deg := -24.0
-var river_ford_half_width := 9.0
-var river_ford_local_z: Array[float] = [-95.0, 0.0, 85.0]
-var cave_positions: Array[Vector3] = [Vector3(-125, 0, 115), Vector3(128, 0, 108), Vector3(-82, 0, -122)]
+var id := DEFAULT_ID
+var ground_size := WORLD_SIZE
+var blueprint_half_extent := 2996.0
+var wildlife_roam_half_extent := 2998.0
+var unit_half_extent := 2998.0
+var camera_far := 8400.0
+var camera_ray_length := 650.0
+var rebel_camp_clamp := 2890.0
+var settlement_radius := 62.0
+var rival_building_spacing := 1.5
+var river_line: PackedVector2Array
+var lake_outline: PackedVector2Array
+var river_width: float
+var river_length: float
+var river_ford_local_z: Array[float] = []
+var cave_positions: Array[Vector3] = []
 var antler_beacon_positions: Array[Vector3] = []
-var obsidian_cache_position: Variant = null
+var obsidian_cache_position: Variant
+var source: World
+var heightfield: Heightfield
+var _camps: Dictionary = {}
 
 
-func _init(layout_id: String = CLASSIC_ID) -> void:
-	id = layout_id
-	if id == EXPANDED_ID:
-		ground_size = Vector2(760, 760)
-		blueprint_half_extent = 348.0
-		wildlife_roam_half_extent = 351.0
-		unit_half_extent = 356.0
-		radar_half_extent = 374.0
-		camera_far = 850.0
-		camera_ray_length = 450.0
-		mountain_rim_radius = 365.0
-		scatter_half_extent = 326.0
-		rebel_camp_clamp = 330.0
-		settlement_radius = 62.0
-		# Leave passable grid cells between the starting fortifications and work sites.
-		rival_building_spacing = 1.5
-		river_center = Vector3(-105, 0, 0)
-		river_length = 724.0
-		river_width = 14.0
-		river_rotation_y_deg = -8.0
-		river_ford_half_width = 13.0
-		river_ford_local_z = [-262.0, -142.0, -24.0, 95.0, 225.0]
-		cave_positions = [Vector3(-238, 0, 198), Vector3(256, 0, -208), Vector3(-312, 0, -225)]
-		var ford := river_point(river_ford_local_z[1])
-		var approach := _river_basis()
-		var bank_offset := river_width * 0.5 + 5.5
-		for bank in [-1.0, 1.0]:
-			antler_beacon_positions.append(ford + approach * Vector3(bank * bank_offset, 0.0, -7.0))
-		obsidian_cache_position = cave_positions[2] + Vector3(42.0, 0.0, 38.0)
+func _init(field: Heightfield = null) -> void:
+	source = load(SOURCE_PATH) as World
+	heightfield = field
+	var river := source.item_by_id(source.barriers, "fallow_river")
+	river_line = river["line"]
+	river_width = float(river["half_width_m"]) * 2.0
+	river_length = World.line_length(river_line)
+	lake_outline = source.item_by_id(source.barriers, "lake")["outline"]
+	for colony in source.colonies:
+		_camps[colony["faction"]] = at(colony["at"])
+	_camps[5] = at(source.item_by_id(source.landmarks, "hollow_bark_cave")["at"])
+	_camps[6] = at(Vector2(-30.0, 10.0))
+	for landmark in source.landmarks:
+		if landmark["kind"] == "cave":
+			cave_positions.append(at(landmark["at"]))
+	obsidian_cache_position = at(source.item_by_id(source.landmarks, "obsidian_cache")["at"])
+	for crossing in river_crossings():
+		var frame := river_frame(crossing["pos"])
+		river_ford_local_z.append(float(crossing["distance"]) - river_length * 0.5)
+		for side in [-1.0, 1.0]:
+			var base: Vector3 = frame.origin + frame.basis.x * (river_width * 0.5 + 8.0) * side + frame.basis.z * 8.0
+			antler_beacon_positions.append(at(Vector2(base.x, base.z)))
 
 
 static func has_layout(layout_id: String) -> bool:
-	return layout_id == CLASSIC_ID or layout_id == EXPANDED_ID
+	return layout_id == DEFAULT_ID
+
+
+func at(point: Vector2) -> Vector3:
+	var world := Vector3(point.x, 0.0, point.y)
+	return heightfield.ground(world) if heightfield != null else world
 
 
 func camp_position(faction_id: int) -> Vector3:
-	return EXPANDED_CAMPS[faction_id] if id == EXPANDED_ID else CLASSIC_CAMPS[faction_id]
+	return _camps.get(faction_id, _camps[0])
 
 
 func river_point(local_z: float) -> Vector3:
-	return river_center + _river_basis() * Vector3(0.0, 0.0, local_z)
-
-
-func _river_basis() -> Basis:
-	return Basis(Vector3.UP, deg_to_rad(river_rotation_y_deg))
-
-
-func river_start() -> Vector3:
-	return river_point(-river_length * 0.5)
-
-
-func river_end() -> Vector3:
-	return river_point(river_length * 0.5)
+	return at(World.point_at_distance(river_line, clampf(local_z + river_length * 0.5, 0.0, river_length)))
 
 
 func river_crossings() -> Array[Dictionary]:
-	var crossings: Array[Dictionary] = []
-	for z in river_ford_local_z:
-		crossings.append({"pos": river_point(z), "half_width": river_ford_half_width})
-	return crossings
+	var fords: Array[Dictionary] = []
+	for crossing in source.crossings:
+		if crossing["kind"] == "ford":
+			var position := at(crossing["at"])
+			fords.append({"id": crossing["id"], "pos": position, "half_width": crossing["radius_m"],
+				"distance": _river_segment(position)["distance"]})
+	return fords
 
 
-## The rotated footprint must straddle the shore and leave room for the ford's approach cells.
+## Local X crosses the river and local Z follows its nearest segment.
+func river_frame(point: Vector3) -> Transform3D:
+	var segment := _river_segment(point)
+	var forward: Vector2 = segment["direction"]
+	var along := Vector3(forward.x, 0.0, forward.y)
+	return Transform3D(Basis(Vector3.UP.cross(along), Vector3.UP, along), at(segment["center"]))
+
+
+func _river_segment(point: Vector3) -> Dictionary:
+	var target := Vector2(point.x, point.z)
+	var best := INF
+	var distance := 0.0
+	var result := {}
+	for i in range(1, river_line.size()):
+		var start := river_line[i - 1]
+		var finish := river_line[i]
+		var center := Geometry2D.get_closest_point_to_segment(target, start, finish)
+		var squared := center.distance_squared_to(target)
+		if squared < best:
+			best = squared
+			result = {"center": center, "direction": (finish - start).normalized(),
+				"distance": distance + start.distance_to(center)}
+		distance += start.distance_to(finish)
+	return result
+
+
+## The rotated footprint must straddle the shore and leave the ford approaches open.
 func fish_weir_site(point: Vector3, yaw: float, nav_cell_size: float) -> FishWeirSite:
-	var local := _river_basis().inverse() * (point - river_center)
-	var axes := Basis(Vector3.UP, yaw - deg_to_rad(river_rotation_y_deg))
+	var segment := _river_segment(point)
+	var frame := river_frame(point)
+	var local := frame.affine_inverse() * point
+	var axes := frame.basis.inverse() * Basis(Vector3.UP, yaw)
 	var half := FISH_WEIR_COLLIDER * 0.5
 	var bank_extent := absf(axes.x.x) * half.x + absf(axes.z.x) * half.z
 	var along_extent := absf(axes.x.z) * half.x + absf(axes.z.z) * half.z
-	if absf(absf(local.x) - river_width * 0.5) > bank_extent - 0.6 or absf(local.z) + along_extent > river_length * 0.5:
+	var distance: float = segment["distance"]
+	if (absf(absf(local.x) - river_width * 0.5) > bank_extent - 0.6 or absf(local.z) > along_extent
+			or distance < along_extent or distance > river_length - along_extent):
 		return FishWeirSite.OFF_BANK
-	for ford_z in river_ford_local_z:
-		if absf(local.z - ford_z) < river_ford_half_width + along_extent + nav_cell_size:
+	for ford in river_crossings():
+		if absf(distance - float(ford["distance"])) < float(ford["half_width"]) + along_extent + nav_cell_size:
 			return FishWeirSite.FORD
 	return FishWeirSite.BANK
 
 
 func fish_weir_work_point(point: Vector3) -> Vector3:
-	var across := _river_basis().x
-	var bank := signf(across.dot(point - river_center))
-	return point + across * bank * FISH_WEIR_BANK_STEP
+	var frame := river_frame(point)
+	var across := frame.basis.x
+	var bank := signf(across.dot(point - frame.origin))
+	var work := point + across * bank * FISH_WEIR_BANK_STEP
+	return at(Vector2(work.x, work.z))
 
 
 func wildlife_territories() -> Array:
-	if id == EXPANDED_ID:
-		return [
-			["DEER", Vector3(24, 0, 40), 4], ["DEER", Vector3(-175, 0, -105), 4],
-			["BOAR", Vector3(28, 0, 74), 3], ["BOAR", Vector3(-222, 0, 112), 2],
-			["SLATEBACK_BOAR", Vector3(-214, 0, 112), 1],
-			["WOLF", Vector3(-300, 0, 42), 3], ["WOLF", Vector3(148, 0, -82), 2],
-			["REEDJAW", river_point(-205.0) + Vector3(18, 0, 0), 1],
-			["SABERTOOTH", Vector3(-178, 0, -258), 2],
-			["MAMMOTH", Vector3(60, 0, -70), 1], ["MAMMOTH", Vector3(-287, 0, 116), 1],
-			["CAVE_BEAR", Vector3(283, 0, 116), 1],
-			["EMBERCREST_RAPTOR", Vector3(136, 0, -102), 1],
-		]
 	return [
-		["DEER", Vector3(24, 0, 40), 4], ["DEER", Vector3(-30, 0, 36), 4],
-		["BOAR", Vector3(28, 0, 74), 3], ["BOAR", Vector3(-55, 0, 60), 2],
-		["SLATEBACK_BOAR", Vector3(-55, 0, 60), 1],
-		["WOLF", Vector3(-78, 0, 38), 3], ["WOLF", Vector3(72, 0, -58), 2],
-		["REEDJAW", river_point(-120.0) + Vector3(18, 0, 0), 1],
-		["SABERTOOTH", Vector3(-55, 0, -68), 2],
-		["MAMMOTH", Vector3(0, 0, -45), 1], ["MAMMOTH", Vector3(-84, 0, 68), 1],
-		["CAVE_BEAR", Vector3(74, 0, 48), 1],
+		["DEER", Vector2(134, -102), 4], ["DEER", Vector2(-1510, -560), 4],
+		["BOAR", Vector2(138, -68), 3], ["BOAR", Vector2(-1684, -520), 2],
+		["SLATEBACK_BOAR", Vector2(-1676, -520), 1],
+		["WOLF", Vector2(-1480, -680), 3], ["WOLF", Vector2(282, -184), 2],
+		["REEDJAW", Vector2(1970, 168), 1], ["SABERTOOTH", Vector2(-1110, -1560), 2],
+		["MAMMOTH", Vector2(170, -212), 1], ["MAMMOTH", Vector2(-1740, -438), 1],
+		["CAVE_BEAR", Vector2(282, -2630), 1],
+		["EMBERCREST_RAPTOR", source.item_by_id(source.landmarks, "embercrests_lair")["at"], 1],
 	]

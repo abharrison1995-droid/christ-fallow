@@ -91,10 +91,16 @@ func _find_role_option(scope: Node) -> OptionButton:
 
 
 func _move_leader(pc: Node, pos: Vector3) -> void:
+	pos = _game.ground_for_overhaul(pos)
 	pc.leader_unit.global_position = pos
 	_game.spatial_index.update_unit(pc.leader_unit)
 	if pc.camera_pivot != null:
 		pc.camera_pivot.global_position = pos + Vector3(0.0, 1.4, 0.0)
+
+
+func _in_awakening(point: Vector3) -> bool:
+	var area: Rect2 = _game.valley_layout.source.awakening_area
+	return area.get_center().distance_to(Vector2(point.x, point.z)) <= area.size.x * 0.5
 
 
 func _run() -> void:
@@ -128,6 +134,9 @@ func _run() -> void:
 	await frames(2)
 	_shell._page._tribe.text = "Tutorial Tribe"
 	press(_shell._page, "Awaken in the Valley")
+	var deadline := Time.get_ticks_msec() + 120000
+	while _shell._launching and Time.get_ticks_msec() < deadline:
+		await process_frame
 	await frames(12)
 
 	check(_game.game_active and _game.hud_controller != null and _game.player_controller != null, "New campaign starts cleanly")
@@ -137,6 +146,7 @@ func _run() -> void:
 
 	var hud: Control = _game.hud_controller
 	var pc: Node = _game.player_controller
+	check(_game.valley_layout.id == "crown_ridges" and _game.map_exploration.enabled, "Awakening starts on Crown Ridges with fog on")
 	var beacon: Node3D = pc.get_tutorial_beacon()
 	check(beacon != null and is_instance_valid(beacon), "TutorialBeacon instantiated")
 	check(hud._tutorial_panel.visible and hud._tutorial_panel.size.y <= 160.0, "Guide panel visible with compact height")
@@ -152,7 +162,8 @@ func _run() -> void:
 	for i in range(3):
 		var t_step1: Dictionary = AwakeningGuide.get_objective_target(_game)
 		var wpos: Vector3 = t_step1["position"]
-		check(beacon.get_beacon_position().distance_to(Vector3(wpos.x, 0.0, wpos.z)) < 0.1, "Beacon tracks targeted wanderer %d" % (i + 1))
+		check(_in_awakening(wpos), "Recruitment target lies inside the 300 m starting area")
+		check(beacon.get_beacon_position().distance_to(_game.ground_for_overhaul(wpos)) < 0.1, "Beacon tracks targeted wanderer %d" % (i + 1))
 		var outward: Vector3 = wpos - start_camp
 		outward.y = 0.0
 		outward = outward.normalized() if outward.length() > 0.1 else Vector3.BACK
@@ -197,6 +208,7 @@ func _run() -> void:
 	click_at(vp_size * Vector2(0.54, 0.45))
 	await frames(4)
 	check(bool(_game.factions[0]["is_founded"]) and _game.has_building(0, "CAMPFIRE", true), "Campfire placed and village founded")
+	check(_in_awakening(_game.factions[0]["camp_position"]), "Founding stays inside the 300 m starting area")
 	check(_game.tutorial_step == 3, "Founding Campfire advances tutorial to Step 3")
 
 	# --- STEP 3: Gather resource [E] & assign villager role [C] ---
@@ -264,12 +276,13 @@ func _run() -> void:
 		quit(1)
 		return
 	var hut: Node3D = huts_all[0] as Node3D
+	check(_in_awakening(hut.global_position), "The Sleeping Hut stays inside the 300 m starting area")
 	check(not bool(hut.get("is_constructed")), "Sleeping Hut starts as unfinished blueprint")
 	check(_game.tutorial_step == 4, "Unfinished Sleeping Hut keeps tutorial at Step 4")
 	check(hud.get_highlighted_hud_tab() == "", "Build highlight clears once Sleeping Hut blueprint is placed")
 	var target4_bp: Dictionary = AwakeningGuide.get_objective_target(_game)
 	check(bool(target4_bp["has_position"]) and (target4_bp["position"] as Vector3).distance_to(hut.global_position) < 0.2, "Step 4 target tracks unfinished Sleeping Hut blueprint")
-	check(beacon.is_beacon_visible() and beacon.get_beacon_position().distance_to(Vector3(hut.global_position.x, 0.0, hut.global_position.z)) < 0.2, "Beacon moves to unfinished Sleeping Hut blueprint")
+	check(beacon.is_beacon_visible() and beacon.get_beacon_position().distance_to(_game.ground_for_overhaul(hut.global_position)) < 0.2, "Beacon moves to unfinished Sleeping Hut blueprint")
 
 	# Mid-tutorial Save/Load check at Step 4
 	check(_game.save_game(probe_path), "Save mid-tutorial at Step 4")
@@ -282,7 +295,7 @@ func _run() -> void:
 	var reloaded_huts: Array = _game.get_faction_buildings(0, "SLEEPING_HUT", false)
 	check(reloaded_huts.size() == 1 and not bool(reloaded_huts[0].get("is_constructed")), "Reload restores unfinished Sleeping Hut blueprint")
 	hut = reloaded_huts[0] as Node3D
-	check(beacon.is_beacon_visible() and beacon.get_beacon_position().distance_to(Vector3(hut.global_position.x, 0.0, hut.global_position.z)) < 0.2, "Reload restores beacon on Sleeping Hut blueprint")
+	check(beacon.is_beacon_visible() and beacon.get_beacon_position().distance_to(_game.ground_for_overhaul(hut.global_position)) < 0.2, "Reload restores beacon on Sleeping Hut blueprint")
 
 	# Assist construction with [E] until finished
 	_move_leader(pc, hut.global_position + Vector3(0.0, 0.0, 1.8))

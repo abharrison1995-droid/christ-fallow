@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const GroundMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 
 const STEP_LOGS := {
 	1: "Guide 1/5 complete! Press [B] Build to light your Tribal Campfire.",
@@ -83,7 +84,7 @@ static func get_objective_target(state) -> Dictionary:
 
 	var step: int = int(state.tutorial_step)
 	var leader: Node = state.get_faction_leader(0)
-	var camp_pos: Vector3 = state.factions[0].get("camp_position", Vector3(0.0, 0.0, 52.0))
+	var camp_pos: Vector3 = state.factions[0].get("camp_position", state.valley_layout.camp_position(0))
 	var ref_pos: Vector3 = (leader as Node3D).global_position if is_instance_valid(leader) else camp_pos
 
 	var pc: Node = state.player_controller
@@ -126,7 +127,7 @@ static func get_objective_target(state) -> Dictionary:
 			else:
 				result["hint"] = "Approach wanderer and press [E] to Recruit (%d/3)" % rec_done
 		2:
-			result["position"] = _find_clear_build_spot(state, camp_pos)
+			result["position"] = _find_clear_build_spot(state, camp_pos, "CAMPFIRE")
 			result["has_position"] = true
 			result["highlight_building"] = "CAMPFIRE"
 			if in_build_mode and bp_type == "CAMPFIRE":
@@ -162,7 +163,7 @@ static func get_objective_target(state) -> Dictionary:
 				result["has_position"] = true
 				result["hint"] = "Approach your Sleeping Hut blueprint and press [E] to Help Build"
 			elif state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty():
-				result["position"] = _find_clear_build_spot(state, camp_pos)
+				result["position"] = _find_clear_build_spot(state, camp_pos, "SLEEPING_HUT")
 				result["has_position"] = true
 				result["highlight_building"] = "SLEEPING_HUT"
 				if in_build_mode and bp_type == "SLEEPING_HUT":
@@ -226,9 +227,11 @@ static func _find_nearest_resource(state, from_pos: Vector3) -> Node3D:
 	return best
 
 
-static func _find_clear_build_spot(state, center: Vector3) -> Vector3:
+static func _find_clear_build_spot(state, center: Vector3, building_type: String) -> Vector3:
 	var existing: Array = state.get_faction_buildings(0)
 	var extent: float = state.valley_layout.blueprint_half_extent
+	var nav: Variant = state.get_overhaul_navigation()
+	var radius: float = GameData.BUILDINGS[building_type]["radius"]
 	var candidate_offsets: Array[Vector3] = [
 		Vector3(0.0, 0.0, -4.0),
 		Vector3(5.0, 0.0, 3.5),
@@ -240,13 +243,16 @@ static func _find_clear_build_spot(state, center: Vector3) -> Vector3:
 		Vector3(-9.5, 0.0, 0.0),
 		Vector3(0.0, 0.0, -9.5),
 		Vector3(0.0, 0.0, 9.5),
+		Vector3(12.0, 0.0, 0.0),
 	]
 	for offset in candidate_offsets:
-		var cand := Vector3(
+		var cand: Vector3 = state.ground_for_overhaul(Vector3(
 			clampf(center.x + offset.x, -extent, extent),
 			0.0,
 			clampf(center.z + offset.z, -extent, extent)
-		)
+		))
+		if nav != null and not GroundMotion.placement_message(nav, cand, radius, 0.0).is_empty():
+			continue
 		var clear := true
 		for b in existing:
 			if is_instance_valid(b) and cand.distance_to((b as Node3D).global_position) < 3.4:
@@ -254,8 +260,4 @@ static func _find_clear_build_spot(state, center: Vector3) -> Vector3:
 				break
 		if clear:
 			return cand
-	return Vector3(
-		clampf(center.x + 12.0, -extent, extent),
-		0.0,
-		clampf(center.z, -extent, extent)
-	)
+	return center

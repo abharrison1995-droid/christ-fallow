@@ -51,8 +51,6 @@ var _metrics: Dictionary = {}
 
 func configure_overhaul(layout: OverhaulLayout, heightfield: Heightfield) -> void:
 	clear()
-	_origin = Terrain.ORIGIN
-	_size = Vector2i.ONE * Terrain.CELL_COUNT
 	var work := Work.new()
 	work.terrain = Terrain.new(layout, heightfield)
 	_launch(work)
@@ -75,6 +73,19 @@ func clear() -> void:
 
 func is_ready() -> bool:
 	return _terrain != null
+
+
+func finish_initial_build() -> void:
+	if not is_ready() and _task >= 0:
+		_collect()
+
+
+func clear_campaign_obstacles() -> void:
+	_clear_buildings()
+	_requests.clear()
+	_queued.clear()
+	_completed.clear()
+	revision += 1
 
 
 func idle() -> bool:

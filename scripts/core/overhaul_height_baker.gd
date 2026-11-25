@@ -3,6 +3,7 @@ extends RefCounted
 
 const Layout = preload("res://scripts/core/overhaul_world_layout.gd")
 const Heightfield = preload("res://scripts/core/overhaul_heightfield.gd")
+const CACHE_REVISION := 1
 const BANK_BLEND_M := 216.0
 const BLOCK_SAMPLES := 64
 const PAD_RADIUS_M := 28.0

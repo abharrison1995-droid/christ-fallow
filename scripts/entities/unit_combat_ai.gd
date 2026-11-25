@@ -186,7 +186,7 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 				if remaining.length_squared() > RALLY_ARRIVAL_RADIUS * RALLY_ARRIVAL_RADIUS:
 					if _rally_position_is_blocked(u_body, remaining, fid):
 						# Keep a nearby standing position when a squadmate is in the way.
-						hold_pos = Vector3(u_pos.x, 0.0, u_pos.z)
+						hold_pos = GameState.ground_for_overhaul(u_pos)
 						u.hold_position = hold_pos
 					else:
 						u._steer_toward(hold_pos, eff_speed, true)

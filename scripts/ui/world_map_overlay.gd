@@ -8,7 +8,7 @@ const Cartography = preload("res://scripts/ui/hide_map_renderer.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const GRID := Color(0.36, 0.25, 0.15, 0.21)
 const SHROUDED_GRID := Color(0.49, 0.58, 0.51, 0.14)
-const MAX_ZOOM := 4.0
+const MAX_ZOOM := 20.0
 const MAP_CONTROLS := "Drag with right mouse to pan   ·   Scroll to zoom   ·   Click to place a waypoint"
 
 var waypoint: Variant = null
@@ -139,7 +139,14 @@ func world_to_map(point: Vector3) -> Vector2:
 
 func map_to_world(point: Vector2) -> Vector3:
 	var xz := (point - _map_area.size * 0.5 - _pan) / _pixels_per_meter()
-	return Vector3(xz.x, 0.0, xz.y)
+	return GameState.ground_for_overhaul(Vector3(xz.x, 0.0, xz.y))
+
+
+func _project_line(line: PackedVector2Array) -> PackedVector2Array:
+	var result := PackedVector2Array()
+	for point in line:
+		result.append(world_to_map(Vector3(point.x, 0.0, point.y)))
+	return result
 
 
 func _pixels_per_meter() -> float:
@@ -222,10 +229,9 @@ func _draw_map() -> void:
 	if not exploration.enabled:
 		_draw_grid(bounds, half, GRID)
 		_surface.draw_rect(bounds, Look.EDGE, false, 1.0)
-	var river_start := world_to_map(geography.river_start())
-	var river_end := world_to_map(geography.river_end())
-	Cartography.draw_river(_surface, PackedVector2Array([river_start, river_end]),
-		maxf(5.0, geography.river_width * _pixels_per_meter()), 1.8)
+	Cartography.draw_river(_surface, _project_line(geography.river_line),
+		maxf(2.0, geography.river_width * _pixels_per_meter()), 1.8)
+	_surface.draw_colored_polygon(_project_line(geography.lake_outline), Cartography.DEEP_WATER)
 	if exploration.enabled:
 		_surface.draw_texture_rect(exploration.shroud_texture(), bounds, false, Look.MAP_SHROUD)
 		_draw_grid(bounds, half, SHROUDED_GRID)
@@ -259,7 +265,7 @@ func _draw_map() -> void:
 			_marker(rally, "Rally", commands.RALLY_COLOR, 8.0)
 	var font := get_theme_default_font()
 	_surface.draw_string(font, Vector2(_map_area.size.x - 34.0, 31.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Look.GOLD)
-	var meters := 50 if _zoom >= 2.5 else 100
+	var meters := _grid_spacing()
 	var measure_end := _map_area.size - Vector2(20, 22)
 	var measure_start := measure_end - Vector2(float(meters) * _pixels_per_meter(), 0.0)
 	_surface.draw_line(measure_start, measure_end, Look.MUTED, 2.0)
@@ -269,12 +275,21 @@ func _draw_map() -> void:
 
 
 func _draw_grid(bounds: Rect2, half: Vector2, color: Color) -> void:
-	for line in range(-int(half.x / 50.0), int(half.x / 50.0) + 1):
-		var meter := float(line) * 50.0
+	var spacing := _grid_spacing()
+	for line in range(-int(half.x / spacing), int(half.x / spacing) + 1):
+		var meter := float(line * spacing)
 		var x := world_to_map(Vector3(meter, 0.0, 0.0)).x
 		var y := world_to_map(Vector3(0.0, 0.0, meter)).y
 		_surface.draw_line(Vector2(x, bounds.position.y), Vector2(x, bounds.end.y), color)
 		_surface.draw_line(Vector2(bounds.position.x, y), Vector2(bounds.end.x, y), color)
+
+
+func _grid_spacing() -> int:
+	if _zoom >= 10.0:
+		return 50
+	if _zoom >= 4.0:
+		return 100
+	return 500
 
 
 func _marker(point: Vector3, label: String, color: Color, radius: float, label_offset := Vector2(9, -6)) -> void:

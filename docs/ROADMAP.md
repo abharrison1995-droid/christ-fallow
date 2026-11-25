@@ -13,7 +13,7 @@
 - **Phase 1 simulation performance & navigation (Completed 20 Nov 2026)**: `SpatialIndex` (XZ hash grid plus per-faction caches) replaced per-frame container scans, `ValleyNavigation` (`AStarGrid2D`) routes units around constructed buildings and across river fords, and `WorldLayout` now owns the river, ford, camera and scan constants. See [Phase 1](#phase-1-simulation-performance--navigation-foundation) for the benchmark table.
 - **Phase 2A playable opening tutorial (Completed 20 Nov 2026)**: Single-source `AwakeningGuide.get_objective_target()`, 3D `TutorialBeacon` with proximity prompts (`[E] Recruit`, `[E] Harvest`, `[E] Help Build`), HUD step checklists and `Build`/`Colony` highlights, `BuildDrawer` recommendations, Valley Radar pulsing rings, and Sleeping Hut construction completion for Step 4.
 - **Phase 2B skinned rig action clips & Crag-Born promotion (Completed 20 Nov 2026)**: Added `Attack`, `Work`, `Hit`, `Death`, and `Wounded` skeletal clips across `tribesman_base.glb` and `crag_born_{broad,braided,child}.glb`, replaced procedural fallback swaps with zero-swap shader hit-flash/death handling, and promoted Crag-Born Foragers and adult Spearmen to default-enabled (`--procedural-roster` opts out).
-- **Phases 3 and 4.** New Game uses the expanded valley and full-screen World Map. Settled tribes have named leaders, approach negotiation, truce, tribute, and succession. [Valley and map](#phase-3-larger-760760-m-valley--full-screen-world-map) · [Diplomacy](#phase-4-tribal-leaders-diplomacy--conquest-integration)
+- **Phases 3 and 4.** New Game uses the Crown Ridges blockout and full-screen World Map. Settled tribes have named leaders, approach negotiation, truce, tribute, and succession. [Valley and map](#phase-3-larger-760760-m-valley--full-screen-world-map) · [Diplomacy](#phase-4-tribal-leaders-diplomacy--conquest-integration)
 - **Phase 5: Taming, Crop Farming, Husbandry & Mounts** — completed 21 Nov 2026. See [Phase 5](#phase-5-taming-crop-farming-husbandry--mounts).
 - **Phase 6 & Refactor Pass 2 (Completed 22 Nov 2026)**: Added [PerkSystem](../scripts/core/perk_system.gd), [PerksDrawer](../scripts/ui/drawers/perks_drawer.gd) (`K`), Lv.1–12 progression, building unlock gating, Nomad Villager hiring, Rank VI–VIII Barracks training, rival perk scaling, tutorial directional ground pointer & drawer action highlights, plus Pass 2 extractions (`UnitCombatAI`, `DiplomacyConquestRules`, `HUDPanels`).
 - **First person and Phases 7–9.** First-person movement, combat, and inspection are stable across mounts and reload. Crafting and equipped gear, positional audio and adaptive music, and Blood-Pit Arena bouts passed the follow-up Forward+ audit. [First-person controls](#first-person-pov-stabilization) · [Audit](#first-person-and-phases-79-audit)
@@ -22,7 +22,7 @@
 ### Production and staged 3D assets
 - **Buildings**. Sixteen buildings use imported four-stage models, including the River Fish Weir and Blood-Pit Arena. Blueprints and placement ghosts use tinted intact stages. Standing-Stone Gate has separate pier collision and verified traversal. [Asset catalog](../tools/assets/CATALOG.md#live-assets-by-type)
 - **Characters & gear**. All seven lineages have six skinned bodies. Fourteen shared kits cover warriors, adult workforce, leaders, and nomads. Farmers reuse the Forager kit. `--procedural-roster` switches the roster to procedural models. `--skinned-tribesman-trial` enables the base skinned rig for the player leader. [Asset catalog](../tools/assets/CATALOG.md#skinned-lineage-bodies-and-gear)
-- **Environment & wildlife**. Six scenery props and ten wildlife species use imported models. The expanded valley has Antler Beacons, a one-use Obsidian Cache, and Embercrest. Sandjaw appears in Tier V of the Blood-Pit Arena. [Asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
+- **Environment & wildlife**. Six scenery props and ten wildlife species use imported models. Crown Ridges has Antler Beacons, a one-use Obsidian Cache, and Embercrest. Sandjaw appears in Tier V of the Blood-Pit Arena. [Asset catalog](../tools/assets/CATALOG.md#valley-scenery-and-wildlife)
 - **Release packaging.** Windows x64 RC1 exports `ChristFallow.exe` with a separate pack file. [Candidate and verification](#10c-4-windows-release-candidate)
 
 ### Key architectural & hygiene bottlenecks
@@ -208,7 +208,7 @@ Verification status: `verify_phase1_nav.gd`, `verify_campaign_save.gd`, `verify_
 
 > **Completed 21 Nov 2026.** [Gameplay design](FUTURE.md#larger-valley-and-accessible-world-map) · [Handoff](HANDOFF.md#track-b--phase-3-larger-760760-m-valley--full-screen-world-map)
 
-- **Slice 3A (Expanded layout & `v4` saves), completed 21 Nov 2026.** New Game uses `valley_expanded_760`, with five fords, at least 170 m between settled starting camps, a 62 m growth radius, and a 190×190 navigation grid. Layout-specific rivers, cave sites, camps, wildlife territories, and bounds are shared across terrain, movement, camera, and radar. `v4` stores the layout ID, and prior versions restore `valley_classic_380` with their saved coordinates. [Layout data](../scripts/core/world_layout.gd) · [Expanded valley verifier](../scripts/tools/verify_expanded_valley.gd)
+- **Slice 3A (Expanded layout & `v4` saves), completed 21 Nov 2026.** New Game uses `valley_expanded_760`, with five fords, at least 170 m between settled starting camps, a 62 m growth radius, and a 190×190 navigation grid. Layout-specific rivers, cave sites, camps, wildlife territories, and bounds are shared across terrain, movement, camera, and radar. `v4` stores the layout ID, and prior versions restore `valley_classic_380` with their saved coordinates. [Layout data](../scripts/core/world_layout.gd) · [Recorded baseline](PERFORMANCE.md#o0-legacy-baseline)
 - **Slice 3B (Full-screen World Map), completed 21 Nov 2026.** Open with `M` or a Valley Radar click, pan with right mouse, zoom with the wheel, and left-click for a waypoint. `Tab` still opens Tribal Command. Verified all three UI sizes, input capture, layout projection, and waypoint placement. [World Map overlay](../scripts/ui/world_map_overlay.gd) · [UI verifier](../scripts/tools/verify_campaign_ui.gd)
 
 ### Slice 3A benchmark
@@ -221,7 +221,7 @@ Seed `17394`, 1280×720, Godot Forward+, Intel UHD 620, isolated `APPDATA`. The 
 | Developed settlement | 65.336 ms | 43.979 ms | 46.899 ms |
 | Raid | 67.547 ms | 51.360 ms | 48.617 ms |
 
-Both layouts completed 40/40 ford routes. Median query time was 0.123 ms in classic and 0.085 ms in expanded. Short physics samples showed intermittent tail spikes. Units now reuse their paths while progressing and replan when their target moves, a building changes the grid, or their movement stalls. Wider starting building spacing keeps expanded rival camps connected to the valley. [Benchmark](../scripts/tools/benchmark_simulation.gd) · [Routes and saves verifier](../scripts/tools/verify_expanded_valley.gd)
+Both layouts completed 40/40 ford routes. Median query time was 0.123 ms in classic and 0.085 ms in expanded. Short physics samples showed intermittent tail spikes. Units now reuse their paths while progressing and replan when their target moves, a building changes the grid, or their movement stalls. Wider starting building spacing keeps expanded rival camps connected to the valley. [Benchmark](../scripts/tools/benchmark_simulation.gd) · [Recorded baseline](PERFORMANCE.md#o0-legacy-baseline)
 
 ---
 
@@ -597,8 +597,7 @@ Invoke-FallowCheck verify_campaign_ui.gd -Resolution 1920x810 -QuitAfter 900 -Ca
 Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 900
 Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 2300 -Capture
 Invoke-FallowCheck benchmark_simulation.gd -Resolution 1280x720 -QuitAfter 900
-Invoke-FallowCheck benchmark_simulation.gd -Resolution 1280x720 -QuitAfter 900 -GameArgs @('--expanded-valley')
-Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 900
+Invoke-FallowCheck verify_crown_ridges.gd -Resolution 1280x720 -QuitAfter 4500
 Invoke-FallowCheck verify_time_harness.gd -Resolution 1280x720 -QuitAfter 4000 -GameArgs @('--time-scale=8')
 Invoke-FallowCheck verify_diplomacy_leaders.gd -Resolution 1280x720 -QuitAfter 900
 
@@ -638,11 +637,11 @@ Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1400 -Captu
 # 9. Phase 10B Guard Base starting control
 Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--scenario=battle-off', '--fixed-step', '--warmup=45', '--samples=600')
 Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1100
-Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 1100
+Invoke-FallowCheck verify_crown_ridges.gd -Resolution 1280x720 -QuitAfter 4500
 
 # 10. Phase 10C-1 dinosaur encounters (run the staged lineup command separately)
 & $godot --headless --editor --path . --import
-Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 1100
+Invoke-FallowCheck verify_crown_ridges.gd -Resolution 1280x720 -QuitAfter 4500
 Invoke-FallowCheck verify_valley_assets.gd -Resolution 1280x720 -QuitAfter 1100 -Capture
 Invoke-FallowCheck verify_arena_trials.gd -Resolution 1280x720 -QuitAfter 1800
 Invoke-FallowCheck verify_campaign_save.gd -Resolution 1280x720 -QuitAfter 1100 -Driver d3d12
@@ -651,7 +650,7 @@ Invoke-FallowCheck verify_campaign_save.gd -Resolution 960x540 -QuitAfter 1100
 # 11. Phase 10C-2 wildcard landmarks (run the staged wildcard command separately)
 & $godot --headless --editor --path . --import
 Invoke-FallowCheck verify_wildcard_promotions.gd -Resolution 1280x720 -QuitAfter 1100 -Capture
-Invoke-FallowCheck verify_expanded_valley.gd -Resolution 1280x720 -QuitAfter 1100
+Invoke-FallowCheck verify_crown_ridges.gd -Resolution 1280x720 -QuitAfter 4500
 Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1100
 Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 1600
 Invoke-FallowCheck verify_valley_assets.gd -Resolution 1280x720 -QuitAfter 1100 -Capture

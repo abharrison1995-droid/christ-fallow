@@ -6,7 +6,7 @@ const PATH := "user://ui_preferences.cfg"
 const DEFAULTS := {
 	"fullscreen": false, "brightness": 1.25, "psx": true,
 	"ui_scale": 1.0, "reduced_motion": false, "master": 0.85, "ambience": 0.65,
-	"music": 0.70, "sfx": 0.80, "new_campaign_map_fog": false,
+	"music": 0.70, "sfx": 0.80, "new_campaign_map_fog": true,
 }
 
 var _values: Dictionary = DEFAULTS.duplicate()

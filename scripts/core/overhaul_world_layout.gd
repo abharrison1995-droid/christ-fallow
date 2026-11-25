@@ -41,8 +41,12 @@ func bounds() -> Rect2:
 
 
 func colony(colony_id: String) -> Dictionary:
-	for site in colonies:
-		if site["id"] == colony_id:
+	return item_by_id(colonies, colony_id)
+
+
+func item_by_id(items: Array[Dictionary], item_id: String) -> Dictionary:
+	for site in items:
+		if site["id"] == item_id:
 			return site
 	return {}
 

@@ -9,6 +9,7 @@ const LABELS_PER_CLUSTER := CLUSTER * CLUSTER + 1
 const START := SIDE * SIDE
 const GOAL := START + 1
 const MAX_SMOOTH_CELLS := 64
+const APPROACH_MARGIN := 0.45
 
 class Link:
 	var cells: Array[Vector2i]
@@ -255,7 +256,13 @@ func _join(a: int, b: int) -> void:
 		_components[maxi(first, second)] = mini(first, second)
 
 
-func _closest_goal(goal: Vector2i, start: Vector2i) -> Vector2i:
+static func _approach_point(cell: Vector2i, target: Vector2) -> Vector2:
+	var center := Terrain.cell_center(cell)
+	var half := Vector2.ONE * (Terrain.CELL_SIZE * 0.5 - APPROACH_MARGIN)
+	return target.clamp(center - half, center + half)
+
+
+func _closest_goal(goal: Vector2i, start: Vector2i, target: Vector2) -> Vector2i:
 	if terrain.is_open(goal, _obstacles):
 		return goal
 	var connected_to := _representative(_region_key(start))
@@ -269,7 +276,8 @@ func _closest_goal(goal: Vector2i, start: Vector2i) -> Vector2i:
 				var other := goal + Vector2i(x, z)
 				if not terrain.is_open(other, _obstacles) or _representative(_region_key(other)) != connected_to:
 					continue
-				var value := float(x * x + z * z) + (start - other).length() / (SIDE * 2.0)
+				var approach := _approach_point(other, target)
+				var value := approach.distance_squared_to(target) + (start - other).length() / (SIDE * 2.0)
 				if value < score:
 					best = other
 					score = value
@@ -285,13 +293,13 @@ func route(from: Vector2, to: Vector2) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	if not terrain.is_open(start, _obstacles) or (terrain.flags(exact_goal) & Terrain.BLOCKING) != 0:
 		return out
-	var goal := _closest_goal(exact_goal, start)
+	var goal := _closest_goal(exact_goal, start, to)
 	if not Terrain.inside(goal):
 		return out
 	if _representative(_region_key(start)) != _representative(_region_key(goal)):
 		last_query_separated = true
 		return out
-	var target := to if goal == exact_goal else Terrain.cell_center(goal)
+	var target := to if goal == exact_goal else _approach_point(goal, to)
 	if terrain.line_open(from, target, _obstacles):
 		out.append(_ground(target))
 		return out

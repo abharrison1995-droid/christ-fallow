@@ -73,7 +73,7 @@ func _run() -> void:
 			"Faction %d starts at Lv.1 with 0 XP, 0 Skill Points, and empty perks" % fid)
 
 	# 2. BuildDrawer building unlock gating at Level 1
-	var camp: Node = fc0.spawn_building("CAMPFIRE", Vector3(0.0, 0.0, 52.0), 0.0, true)
+	var camp: Node = fc0.spawn_building("CAMPFIRE", _state.valley_layout.camp_position(0), 0.0, true)
 	_state.factions[0]["is_founded"] = true
 	_state.factions[0]["camp_position"] = camp.global_position
 	var res0: Dictionary = _state.factions[0]["resources"]
@@ -308,7 +308,7 @@ func _run() -> void:
 	enemy_tower.queue_free()
 	await _frames(2)
 
-	var camp_pos: Vector3 = _state.factions[0].get("camp_position", Vector3(0.0, 0.0, 52.0))
+	var camp_pos: Vector3 = _state.factions[0].get("camp_position", _state.valley_layout.camp_position(0))
 	var test_barracks: Node = _state.faction_controllers[0].spawn_building("BARRACKS", camp_pos + Vector3(0.0, 0.0, 10.0), 0.0, true)
 	var retreat_warrior: Node = _state.faction_controllers[0].spawn_colonist(
 		camp_pos + Vector3(0.0, 0.0, 2.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR

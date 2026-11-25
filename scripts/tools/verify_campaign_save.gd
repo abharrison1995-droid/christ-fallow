@@ -43,19 +43,19 @@ func _run() -> void:
 		return
 	var path := "user://probe-%d.json" % Time.get_ticks_usec()
 	_mount()
-	_state.start_new_campaign("Enoch", "Restoration Probe", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Enoch", "Restoration Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	var player: Node = _state.get_faction_leader(0)
 	var leader_id: int = player.unit_id
 	var colony: Node = _state.faction_controllers[0]
-	colony.spawn_colonist(Vector3(66, 0, 52), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
-	var damaged: Node = colony.spawn_building("SLEEPING_HUT", Vector3(62, 0, 52), 0.5, true)
+	colony.spawn_colonist(_home(Vector3(66, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	var damaged: Node = colony.spawn_building("SLEEPING_HUT", _home(Vector3(62, 0, 0)), 0.5, true)
 	damaged.hp = damaged.max_hp * 0.28
 	damaged.sync_visual_from_state()
 	var wildlife_hp := {"SLATEBACK_BOAR": 111.0, "REEDJAW": 106.0}
 	for animal in _state.wildlife_container.get_children():
 		if wildlife_hp.has(animal.animal_type):
 			animal.hp = wildlife_hp[animal.animal_type]
-	colony.spawn_building("CAMPFIRE", Vector3(56, 0, 52), 0.0, false)
+	colony.spawn_building("CAMPFIRE", _home(Vector3(56, 0, 0)), 0.0, false)
 	_state.tutorial_step = 3
 	_state.tutorial_harvested = true
 	_state.warhorn_active = true
@@ -68,7 +68,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var current: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	_check(int(current["version"]) == 5 and CampaignSave.VERSION == 5 and current["valley_layout_id"] == Layout.CLASSIC_ID, "The writer emits schema v5")
+	_check(int(current["version"]) == 5 and CampaignSave.VERSION == 5 and current["valley_layout_id"] == Layout.DEFAULT_ID, "The writer emits schema v5")
 	_unmount()
 	await process_frame
 	_mount()
@@ -111,44 +111,15 @@ func _run() -> void:
 	_write(path, JSON.stringify(missing_leader))
 	_check(_state.read_campaign_save(path).has("data"), "A v5 save with no surviving player units remains readable")
 	await _wait_between_fixtures()
-	var legacy := current.duplicate(true)
-	legacy.erase("wildlife")
-	legacy.erase("combat_commands")
-	legacy.erase("pending_conquests")
-	legacy.erase("player_leader_id")
-	legacy.erase("player_controller")
-	for fkey in legacy["factions"].keys():
-		legacy["factions"][fkey].erase("raid_cooldown")
-		legacy["factions"][fkey].erase("caveman_spawn_timer")
-		legacy["factions"][fkey].erase("diplomacy_event_cd")
-	legacy["version"] = 2
-	var old_wildlife: Node = _state.wildlife_container.get_child(0)
-	old_wildlife.is_dead = true
-	_state.player_controller._blessing_cd = 9.0
-	_write(path, JSON.stringify(legacy))
-	_check(_state.load_game(path), "In-session reload accepts v2")
-	_check(old_wildlife.is_queued_for_deletion() and old_wildlife.get_parent() == null, "Legacy in-session reload clears previous-session wildlife without leaking")
-	_check(_state.wildlife_container.get_child_count() == 25, "Legacy in-session reload respawns clean baseline wildlife")
-	var all_wildlife_alive := true
-	for animal in _state.wildlife_container.get_children():
-		if animal.get("is_dead") == true:
-			all_wildlife_alive = false
-			break
-	_check(all_wildlife_alive, "Respawned baseline wildlife on legacy in-session reload are all alive")
-	_check(is_equal_approx(float(_state.player_controller._blessing_cd), 0.0), "Legacy v2 reload resets PlayerController blessing cooldown cleanly")
-	legacy.erase("version")
-	for unit in legacy["units"]:
-		unit.erase("unit_id")
-	_write(path, JSON.stringify(legacy))
+	var open_campaign := current.duplicate(true)
+	open_campaign.erase("pending_conquests")
+	_write(path, JSON.stringify(open_campaign))
 	_unmount()
 	await process_frame
 	_mount()
-	_check(_state.load_game(path), "Cold load accepts an unversioned v1 fixture")
-	_check(_state.wildlife_container.get_child_count() == 25, "Missing wildlife repopulates on cold load")
-	var ids := {}
-	for unit in _state.units_container.get_children():
-		_check(unit.unit_id > 0 and not ids.has(unit.unit_id), "Legacy unit IDs become positive and unique")
-		ids[unit.unit_id] = true
+	_check(_state.load_game(path), "Cold load restores the saved Crown Ridges campaign")
+	_check(_state.valley_layout.id == Layout.DEFAULT_ID and _state.get_overhaul_navigation() != null,
+		"Cold load mounts Crown Ridges terrain and navigation")
 	_check_guide_reward()
 	_check_combat()
 	_check_leader_damage()
@@ -176,7 +147,7 @@ func _wait_between_fixtures() -> void:
 
 
 ## W11: a save this build cannot load is reported as incompatible, never changed by reading,
-## and kept as a copy when a new campaign saves over it. Version 4 still loads until O3.
+## and kept as a copy when a new campaign saves over it.
 func _check_version_gate(current: Dictionary) -> void:
 	var gate := "user://version-gate-%d.json" % Time.get_ticks_usec()
 	var newer := CampaignSave.VERSION + 1
@@ -199,17 +170,39 @@ func _check_version_gate(current: Dictionary) -> void:
 	_check(written is Dictionary and int(written["version"]) == CampaignSave.VERSION and _state.read_campaign_save(gate).has("data"),
 		"The replacement is a loadable version 5 save")
 	_check(_state.save_game(gate) and FileAccess.get_file_as_string(keep) == text, "Later saves leave the kept copy alone")
-	var legacy := current.duplicate(true)
-	legacy["version"] = 4
-	_write(gate, JSON.stringify(legacy))
-	_check(_state.read_campaign_save(gate).has("data"), "Version 4 saves still load until O3 retires them")
-	_check(_state.save_game(gate) and not FileAccess.file_exists(CampaignStorage.preserved_copy_path(gate, 4)),
-		"Saving over a loadable version 4 file keeps no copy")
+	for version in range(1, CampaignSave.VERSION):
+		var legacy := current.duplicate(true)
+		legacy["version"] = version
+		if version == 1:
+			legacy.erase("version")
+		var old_text := JSON.stringify(legacy)
+		_write(gate, old_text)
+		_check(_state.read_campaign_save(gate).get("incompatible", false) and not _state.load_game(gate)
+			and FileAccess.get_file_as_string(gate) == old_text, "Version %d is incompatible and stays intact" % version)
+		var old_copy := CampaignStorage.preserved_copy_path(gate, version)
+		_check(_state.save_game(gate) and FileAccess.get_file_as_string(old_copy) == old_text,
+			"Only an explicit save replaces version %d and keeps a copy" % version)
+		DirAccess.remove_absolute(old_copy)
+	for layout_id in CampaignSave.RETIRED_LAYOUTS:
+		var retired := current.duplicate(true)
+		retired["valley_layout_id"] = layout_id
+		var old_text := JSON.stringify(retired)
+		_write(gate, old_text)
+		_check(_state.read_campaign_save(gate).get("incompatible", false) and not _state.load_game(gate)
+			and FileAccess.get_file_as_string(gate) == old_text, "%s v5 reads as incompatible and stays intact" % layout_id)
+		var old_copy := CampaignStorage.preserved_copy_path(gate, CampaignSave.VERSION, layout_id)
+		_check(_state.save_game(gate) and FileAccess.get_file_as_string(old_copy) == old_text,
+			"Explicit save keeps a named copy of the retired layout")
+		DirAccess.remove_absolute(old_copy)
 	_check(not CampaignSave.is_loadable_version(0) and CampaignSave.is_loadable_version(CampaignSave.OLDEST_LOADABLE_VERSION)
 		and CampaignSave.saved_version({"version": 4.5}) == -1 and CampaignSave.saved_version([]) == -1,
 		"Version gate rejects invalid version numbers")
 	DirAccess.remove_absolute(gate)
 	DirAccess.remove_absolute(keep)
+
+
+func _home(offset: Vector3) -> Vector3:
+	return _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + offset)
 
 
 func _write(path: String, contents: String) -> void:
@@ -243,7 +236,7 @@ func _check_combat() -> void:
 		_state.combat_command_system.toggle_warhorn()
 	var ally: Node = _state.faction_controllers[0]
 	var rival: Node = _state.faction_controllers[2]
-	var center := Vector3(152, 0, 150)
+	var center := _home(Vector3(62, 0, 32))
 	var civilian: Node = ally.spawn_colonist(center, GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
 	civilian.base_melee_stat = 10.0
 	civilian.recalculate_stats(true)
@@ -282,7 +275,7 @@ func _check_leader_damage() -> void:
 	var player: Node = _state.player_controller
 	var leader: Node = player.leader_unit
 	var rival: Node = _state.faction_controllers[2]
-	leader.global_position = Vector3(150, 0, -150)
+	leader.global_position = _home(Vector3(68, 0, -30))
 	_state.spatial_index.update_unit(leader)
 	var target: Node = rival.spawn_colonist(leader.global_position, GameData.Lineage.SWIFT_KIN,
 		GameData.Gender.MALE, GameData.Role.FORAGER)
@@ -325,7 +318,7 @@ func _check_leader_damage() -> void:
 
 
 func _check_slice_0a() -> void:
-	_state.start_new_campaign("Enoch", "Slice0A Probe", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Enoch", "Slice0A Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 
 	# (g) Diplomatic opinion breakdown matches get_diplomatic_opinion() across states & tenets
 	_state.factions[0]["patron_god"] = int(_state.factions[4]["patron_god"])
@@ -347,7 +340,7 @@ func _check_slice_0a() -> void:
 
 	# (e) promote_to_player_leader() creates _selection_ring, grants armor/weapon, clears raid & retreat flags
 	var colony: Node = _state.faction_controllers[0]
-	var heir: Node = colony.spawn_colonist(Vector3(12, 0, 52), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.FORAGER)
+	var heir: Node = colony.spawn_colonist(_home(Vector3(12, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.FORAGER)
 	heir.is_raiding = true
 	heir._retreating_to_heal = true
 	heir.has_armor = false
@@ -359,13 +352,13 @@ func _check_slice_0a() -> void:
 	_check(not heir.is_raiding and not heir._retreating_to_heal, "promote_to_player_leader clears raiding and retreat state")
 
 	# (f) Replacement Campfire updates camp_position after original Campfire is destroyed
-	var orig_camp_pos := Vector3(16.0, 0.0, 52.0)
+	var orig_camp_pos := _home(Vector3(16.0, 0, 0))
 	var camp_a: Node = colony.spawn_building("CAMPFIRE", orig_camp_pos, 0.0, true)
 	_state.factions[0]["is_founded"] = true
 	_state.factions[0]["camp_position"] = orig_camp_pos
 	camp_a.take_damage(camp_a.max_hp + 50.0, 5)
 	_check(camp_a.is_destroyed, "Original Campfire enters destroyed state")
-	var new_camp_pos := Vector3(30.0, 0.0, 48.0)
+	var new_camp_pos := _home(Vector3(30, 0, -4))
 	var camp_b: Node = colony.spawn_building("CAMPFIRE", new_camp_pos, 0.0, false)
 	camp_b.advance_construction(camp_b.build_time + 1.0)
 	var updated_camp: Vector3 = _state.factions[0]["camp_position"]
@@ -456,7 +449,7 @@ func _check_slice_0a() -> void:
 	# (c) Field aid without Shaman Shack does not freeze being_rescued, Shaman claim clears on interruption,
 	#     and wounded defection triggers defeat when no healthy player units remain
 	await _wait_between_fixtures()
-	_state.start_new_campaign("Enoch", "Wounded Probe", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Enoch", "Wounded Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	var p_leader: Node = _state.get_faction_leader(0)
 	var p_colony: Node = _state.faction_controllers[0]
 	var rebel_unit: Node = p_colony.spawn_colonist(p_leader.global_position + Vector3(1.5, 0.0, 0.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
@@ -490,10 +483,10 @@ func _check_slice_0a() -> void:
 
 
 func _check_slice_0b() -> void:
-	_state.start_new_campaign("Enoch", "Slice0B Probe", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Enoch", "Slice0B Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	var colony: Node = _state.faction_controllers[0]
 	var leader: Node = _state.get_faction_leader(0)
-	var base := Vector3(130.0, 0.0, 120.0)
+	var base := _home(Vector3(20, 0, 2))
 	_state.factions[0]["is_founded"] = true
 	_state.factions[0]["camp_position"] = base
 
@@ -528,7 +521,7 @@ func _check_slice_0b() -> void:
 		if is_instance_valid(n) and (n.get_meta("node_type", "") == "STONE" or n.get_meta("node_type", "") == "FLINT"):
 			_state.resources_container.remove_child(n)
 			n.queue_free()
-	var knap_camp := Vector3(-120.0, 0.0, 120.0)
+	var knap_camp := _home(Vector3(-80, 0, 30))
 	_state.factions[0]["camp_position"] = knap_camp
 	var stone_node := Node3D.new()
 	stone_node.set_meta("node_type", "STONE")
@@ -582,11 +575,12 @@ func _check_slice_0b() -> void:
 	_check(int(guard.weapon_tier) == 2 and int(_state.factions[0]["stockpile"]["spears"]) == 0, "Living warrior upgrades weapon_tier by consuming crafted stockpile")
 
 	# 5. HumanUnit & WildlifeEntity stay clamped inside World_state.valley_layout.unit_half_extent
-	guard.global_position = Vector3(220.0, 0.0, -230.0)
+	var beyond: float = _state.valley_layout.unit_half_extent + 6.0
+	guard.global_position = _state.ground_for_overhaul(Vector3(beyond, 0, -beyond))
 	guard.velocity = Vector3(10.0, 0.0, -10.0)
 	guard._physics_process(0.1)
 	_check(absf(guard.global_position.x) <= _state.valley_layout.unit_half_extent + 0.01 and absf(guard.global_position.z) <= _state.valley_layout.unit_half_extent + 0.01, "HumanUnit XZ stays clamped inside world bounds")
-	wolf.global_position = Vector3(-240.0, 0.0, 210.0)
+	wolf.global_position = _state.ground_for_overhaul(Vector3(-beyond, 0, beyond))
 	wolf.velocity = Vector3(-10.0, 0.0, 10.0)
 	wolf._physics_process(0.1)
 	_check(absf(wolf.global_position.x) <= _state.valley_layout.unit_half_extent + 0.01 and absf(wolf.global_position.z) <= _state.valley_layout.unit_half_extent + 0.01, "WildlifeEntity XZ stays clamped inside world bounds")
@@ -601,7 +595,8 @@ func _check_slice_0b() -> void:
 
 	# 7. Vertical projectile (horiz == 0) spawns/flies cleanly, and swept segment catches fast low-FPS hits
 	var proj_script: Script = load("res://scripts/entities/projectile_3d.gd") as Script
-	var vert_proj: Node3D = proj_script.spawn(leader, 0, Vector3(0.0, 2.0, 0.0), Vector3(0.0, 8.0, 0.0), 10.0, 20.0, "ARROW", 1, false)
+	var eye: Vector3 = leader.global_position + Vector3.UP * 2.0
+	var vert_proj: Node3D = proj_script.spawn(leader, 0, eye, eye + Vector3.UP * 6.0, 10.0, 20.0, "ARROW", 1, false)
 	_check(vert_proj != null, "Vertical projectile spawns cleanly without look_at error")
 	vert_proj._physics_process(0.05)
 	if is_instance_valid(vert_proj) and not vert_proj.is_queued_for_deletion():
@@ -609,10 +604,11 @@ func _check_slice_0b() -> void:
 
 	var rival_fc: Node = _state.faction_controllers[1]
 	_state.set_diplomatic_state(0, 1, GameData.DiplomaticState.AT_WAR)
-	var target_u: Node = rival_fc.spawn_colonist(Vector3(40.0, 0.0, 40.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	var target_u: Node = rival_fc.spawn_colonist(_home(Vector3(18, 0, -12)), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
 	target_u.armor = 0.0
 	var t_hp_before: float = float(target_u.hp)
-	var fast_proj: Node3D = proj_script.spawn(leader, 0, Vector3(36.0, 1.0, 40.0), Vector3(44.0, 1.0, 40.0), 15.0, 32.0, "JAVELIN", 1, false)
+	var aim: Vector3 = target_u.global_position + Vector3.UP
+	var fast_proj: Node3D = proj_script.spawn(leader, 0, aim - Vector3.RIGHT * 4.0, aim + Vector3.RIGHT * 4.0, 15.0, 32.0, "JAVELIN", 1, false)
 	fast_proj.gravity = 0.0
 	fast_proj.velocity = Vector3(32.0, 0.0, 0.0)
 	# Single 0.25s step moves 8m from x=36 to x=44 right through target at x=40
@@ -621,7 +617,7 @@ func _check_slice_0b() -> void:
 
 	# 8. Post-truce civilian _self_defense_target clears, Campfire heals only at Dusk & doesn't stack,
 	#    and toggle_fire_at_will propagates to newly assigned warriors
-	var civ: Node = colony.spawn_colonist(Vector3(41.5, 0.0, 40.0), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.FORAGER)
+	var civ: Node = colony.spawn_colonist(target_u.global_position + Vector3.RIGHT * 1.5, GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.FORAGER)
 	civ._self_defense_target = target_u
 	civ._self_defense_timer = 5.0
 	_state.set_diplomatic_state(0, 1, GameData.DiplomaticState.NEUTRAL)
@@ -662,13 +658,13 @@ func _find_unit_by_id(uid: int) -> Node:
 
 
 func _check_slice_0c(path: String) -> void:
-	_state.start_new_campaign("Enoch", "Slice0C Probe", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Enoch", "Slice0C Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	var colony: Node = _state.faction_controllers[0]
 	var pc: Node = _state.player_controller
 
 	# A. Destroyed/rubble buildings (damage_stage == 3) excluded from get_faction_buildings() & save/load, and hp clamp on load
-	var rubble_hut: Node = colony.spawn_building("SLEEPING_HUT", Vector3(20.0, 0.0, 52.0), 0.0, true)
-	colony.spawn_building("PALISADE_WALL", Vector3(26.0, 0.0, 52.0), 0.2, true)
+	var rubble_hut: Node = colony.spawn_building("SLEEPING_HUT", _home(Vector3(20.0, 0, 0)), 0.0, true)
+	colony.spawn_building("PALISADE_WALL", _home(Vector3(26.0, 0, 0)), 0.2, true)
 	rubble_hut.take_damage(rubble_hut.max_hp + 100.0, 5)
 	_check(rubble_hut.is_destroyed and int(rubble_hut.damage_stage) == 3, "Destroyed building enters rubble stage 3")
 	_check(_state.get_faction_buildings(0, "SLEEPING_HUT", false).is_empty(), "Rubble building excluded from get_faction_buildings()")
@@ -692,7 +688,7 @@ func _check_slice_0c(path: String) -> void:
 	var base_wall_hp: float = float(GameData.BUILDINGS["PALISADE_WALL"]["max_hp"])
 	var wall_full: Node = reloaded_walls[0]
 	colony = _state.faction_controllers[0]
-	var wall_half: Node = colony.spawn_building("PALISADE_WALL", Vector3(32.0, 0.0, 52.0), 0.0, true)
+	var wall_half: Node = colony.spawn_building("PALISADE_WALL", _home(Vector3(32.0, 0, 0)), 0.0, true)
 	wall_half.hp = wall_half.max_hp * 0.5
 	wall_half.sync_visual_from_state()
 	_state.select_player_patron(GameData.PatronGod.KRAG_UL)
@@ -723,7 +719,7 @@ func _check_slice_0c(path: String) -> void:
 	pc._attack_cd = 0.35
 	pc._javelin_cd = 0.85
 	pc._harvest_cd = 0.30
-	var worker: Node = colony.spawn_colonist(Vector3(14.0, 0.0, 52.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.STONEKNAPPER)
+	var worker: Node = colony.spawn_colonist(_home(Vector3(14.0, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.STONEKNAPPER)
 	var worker_id: int = int(worker.unit_id)
 	worker._dusk_eaten_today = 2
 	worker._night_morale_today = 2
@@ -865,7 +861,7 @@ func _check_slice_0c(path: String) -> void:
 
 	await _wait_between_fixtures()
 	# G. AwakeningGuide steps 1, 2, 4, and skip persist across save/load
-	_state.start_new_campaign("Enoch", "Guide Persistence", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Enoch", "Guide Persistence", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	_check(is_equal_approx(float(_state.player_controller._blessing_cd), 0.0), "start_new_campaign resets PlayerController _blessing_cd")
 	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide step 1")
 	_check(_state.tutorial_step == 1 and not _state.tutorial_skipped and not _state.tutorial_completed, "AwakeningGuide step 1 persists")
@@ -891,9 +887,9 @@ func _check_slice_0c(path: String) -> void:
 
 	await _wait_between_fixtures()
 	# H. Synchronous player leader succession prevents 1-frame leaderless save window
-	_state.start_new_campaign("Enoch", "Succession Sync", GameData.Lineage.CRAG_BORN, Layout.CLASSIC_ID)
+	_state.start_new_campaign("Enoch", "Succession Sync", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	var old_leader: Node = _state.get_faction_leader(0)
-	var heir: Node = _state.faction_controllers[0].spawn_colonist(Vector3(6.0, 0.0, 52.0), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.WARRIOR)
+	var heir: Node = _state.faction_controllers[0].spawn_colonist(_home(Vector3(6.0, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.WARRIOR)
 	var heir_id: int = int(heir.unit_id)
 	old_leader.take_damage(9999.0, null, 5)
 	_check(old_leader.is_dead, "Old player leader dies on lethal hit")

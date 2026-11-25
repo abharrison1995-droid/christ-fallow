@@ -1,18 +1,7 @@
 extends RefCounted
-## Headless travel-time calculator for verifiers, layout sketches and the O0 navigation spike.
-##   const TravelTime = preload("res://scripts/tools/travel_time.gd")
-##
-## Times are navigation path length divided by speed. They cover the chieftain at a walk, at
-## a Shift sprint (GameData.LEADER_SPRINT_MULT), and riding each mount species
-## (FarmingRules.MOUNTS speed_mult). The calculator does not model acceleration, dashing,
-## collisions with scenery or units, or slope. The live valley is flat and sprinting has no
-## stamina cost yet, so later phases must extend it when terrain and stamina arrive.
-##
-## Without a campaign, navigation_for_layout() builds the terrain-only grid (river, fords and
-## beacons, no buildings). During a campaign, pass GameState.valley_nav to include buildings.
+## Computes the distance and travel times for a returned portal route.
+## The estimate uses horizontal metres and the chieftain's movement modifiers.
 
-const Layout = preload("res://scripts/core/world_layout.gd")
-const ValleyNavigation = preload("res://scripts/core/valley_navigation.gd")
 const FarmingRules = preload("res://scripts/core/farming_rules.gd")
 
 ## The design reference walk (6 m/s). A live leader's speed varies with lineage, perks and armour;
@@ -20,10 +9,18 @@ const FarmingRules = preload("res://scripts/core/farming_rules.gd")
 const REFERENCE_WALK_SPEED := 6.0
 
 
-static func navigation_for_layout(layout_id: String) -> RefCounted:
-	var nav = ValleyNavigation.new()
-	nav.configure_from_layout(Layout.new(layout_id))
-	return nav
+## The caller can use this with a running campaign or with an isolated navigation fixture.
+static func path_reply(tree: SceneTree, nav: RefCounted, from: Vector3, to: Vector3) -> Dictionary:
+	var id: int = nav.request_path(from, to)
+	var deadline := Time.get_ticks_msec() + 15000
+	while Time.get_ticks_msec() < deadline:
+		nav.poll()
+		var result: Variant = nav.take_path(id)
+		if result != null:
+			return result
+		await tree.process_frame
+	nav.cancel_path(id)
+	return {"path": PackedVector3Array(), "worker_ms": 0.0}
 
 
 ## The player leader's current walk speed, or the reference walk when there is no leader.
@@ -42,13 +39,8 @@ static func speeds(walk_speed: float) -> Dictionary:
 	return out
 
 
-## The navigation route between two points. reachable is false when no route is returned or
-## when a fallback leg crosses a blocked cell.
-## goal_blocked is true when the destination itself lies in a solid cell (deep water, a beacon
-## or a building). The route then ends at the nearest open cell, and the final short leg onto
-## the blocked point counts towards length but not against reachable.
-static func route(nav: RefCounted, from: Vector3, to: Vector3) -> Dictionary:
-	var path: PackedVector3Array = nav.find_path(from, to)
+## Interpret the path returned by the portal worker.
+static func route(nav: RefCounted, path: PackedVector3Array, from: Vector3, to: Vector3) -> Dictionary:
 	var goal_blocked: bool = nav.is_cell_blocked(nav.world_to_cell(to))
 	var prev := Vector3(from.x, 0.0, from.z)
 	var length := 0.0
@@ -56,8 +48,7 @@ static func route(nav: RefCounted, from: Vector3, to: Vector3) -> Dictionary:
 	for i in range(path.size()):
 		var waypoint := path[i]
 		length += Vector2(waypoint.x - prev.x, waypoint.z - prev.z).length()
-		var onto_blocked_goal := goal_blocked and i == path.size() - 1
-		if not onto_blocked_goal and not nav.has_line_of_sight(nav.world_to_cell(prev), nav.world_to_cell(waypoint)):
+		if not nav.can_traverse(prev, waypoint):
 			reachable = false
 		prev = waypoint
 	var straight := Vector2(to.x - from.x, to.z - from.z).length()
@@ -73,9 +64,9 @@ static func route(nav: RefCounted, from: Vector3, to: Vector3) -> Dictionary:
 
 ## Route plus travel seconds for every mode. With day_length_seconds above zero, game_hours
 ## converts each time to hours on the in-game clock.
-static func estimate(nav: RefCounted, from: Vector3, to: Vector3, walk_speed: float = REFERENCE_WALK_SPEED,
+static func estimate(nav: RefCounted, path: PackedVector3Array, from: Vector3, to: Vector3, walk_speed: float = REFERENCE_WALK_SPEED,
 		day_length_seconds: float = 0.0) -> Dictionary:
-	var result := route(nav, from, to)
+	var result := route(nav, path, from, to)
 	var mode_speeds := speeds(walk_speed)
 	var seconds := {}
 	var hours := {}

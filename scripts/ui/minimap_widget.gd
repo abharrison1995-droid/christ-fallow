@@ -2,6 +2,7 @@ extends Control
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
+const LOCAL_HALF_EXTENT := 85.0
 const FACTION_TAGS := {
 	0: "YOU",
 	1: "GOL",
@@ -13,10 +14,12 @@ const FACTION_TAGS := {
 
 
 var _elapsed: float = 0.0
+var _view_center := Vector2.ZERO
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	clip_contents = true
 
 
 func _process(delta: float) -> void:
@@ -29,15 +32,20 @@ func _process(delta: float) -> void:
 
 
 func _to_map(world_pos: Vector3) -> Vector2:
-	var extent := GameState.valley_layout.radar_half_extent
-	var nx := (world_pos.x + extent) / (extent * 2.0)
-	var nz := (world_pos.z + extent) / (extent * 2.0)
-	return Vector2(clampf(nx, 0.0, 1.0) * size.x, clampf(nz, 0.0, 1.0) * size.y)
+	return _project(Vector2(world_pos.x, world_pos.z))
+
+
+func _project(point: Vector2) -> Vector2:
+	return ((point - _view_center) / (LOCAL_HALF_EXTENT * 2.0) + Vector2.ONE * 0.5) * size
 
 
 func _draw() -> void:
 	var geography := GameState.valley_layout
 	var exploration := GameState.map_exploration
+	var leader := GameState.get_faction_leader(0) as Node3D
+	var focus := leader.global_position if leader != null else geography.camp_position(0)
+	var limit := geography.ground_size * 0.5 - Vector2.ONE * LOCAL_HALF_EXTENT
+	_view_center = Vector2(focus.x, focus.z).clamp(-limit, limit)
 	draw_rect(Rect2(Vector2.ZERO, size), Color("19221b"))
 	for division in range(1, 5):
 		var x := size.x * float(division) / 5.0
@@ -48,15 +56,19 @@ func _draw() -> void:
 
 	var font: Font = get_theme_default_font()
 
-	# Draw River strip hint
-	var r1 := _to_map(geography.river_start())
-	var r2 := _to_map(geography.river_end())
-	draw_line(r1, r2, Color("405657"), 5.0, true)
+	var river := PackedVector2Array()
+	for point in geography.river_line:
+		river.append(_project(point))
+	draw_polyline(river, Color("405657"), geography.river_width * size.x / (LOCAL_HALF_EXTENT * 2.0), true)
+	var lake := PackedVector2Array()
+	for point in geography.lake_outline:
+		lake.append(_project(point))
+	draw_colored_polygon(lake, Color("405657"))
 	if exploration.enabled:
 		var mask := exploration.shroud_texture()
 		var density := mask.get_size() / geography.ground_size
-		var extent := Vector2.ONE * geography.radar_half_extent
-		var crop := Rect2((geography.ground_size * 0.5 - extent) * density, extent * 2.0 * density)
+		var extent := Vector2.ONE * LOCAL_HALF_EXTENT
+		var crop := Rect2((_view_center + geography.ground_size * 0.5 - extent) * density, extent * 2.0 * density)
 		draw_texture_rect_region(mask, Rect2(Vector2.ZERO, size), crop, Look.MAP_SHROUD)
 		draw_rect(Rect2(Vector2.ZERO, size), Look.EDGE, false, 1.0)
 	for ford in geography.river_crossings():

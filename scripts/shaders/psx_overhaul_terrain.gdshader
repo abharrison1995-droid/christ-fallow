@@ -3,6 +3,7 @@ render_mode cull_back, diffuse_lambert, specular_disabled;
 
 uniform sampler2D grit : filter_nearest_mipmap, repeat_enable;
 uniform sampler2D regional_ground : source_color, filter_linear, repeat_disable;
+uniform sampler2D feature_mask : filter_linear_mipmap, repeat_disable;
 uniform vec2 world_min = vec2(-3000.0);
 uniform float world_size = 6000.0;
 uniform bool enable_jitter = true;
@@ -35,11 +36,17 @@ void fragment() {
 			+ grit_sample * weight.y + texture(grit, world_pos.xy / 5.0).r * weight.z;
 		grit_sample = mix(grit_sample, projected, smoothstep(0.15, 0.30, slope));
 	}
-	vec3 ground = texture(regional_ground, (world_pos.xz - world_min) / world_size).rgb;
+	vec2 world_uv = (world_pos.xz - world_min) / world_size;
+	vec3 ground = texture(regional_ground, world_uv).rgb;
 	vec3 stone = mix(vec3(0.24, 0.19, 0.14), vec3(0.42, 0.35, 0.26), coarse);
 	vec3 color = mix(ground * (0.84 + coarse * 0.38), stone, smoothstep(0.19, 0.43, slope));
 	float high = smoothstep(380.0, 495.0, world_pos.y + coarse * 23.0) * (1.0 - smoothstep(0.16, 0.43, slope));
 	color = mix(color, vec3(0.63, 0.66, 0.67), high);
+	vec2 feature = texture(feature_mask, world_uv).rg;
+	color = mix(color, color * 0.60 + vec3(0.16, 0.11, 0.06), feature.r * 0.82);
+	vec3 lava = mix(vec3(0.34, 0.035, 0.008), vec3(0.85, 0.21, 0.025), coarse);
+	color = mix(color, lava, feature.g);
+	EMISSION = lava * feature.g * 0.55;
 	ALBEDO = color * (0.82 + grit_sample * 0.29);
 	ROUGHNESS = 0.97;
 }

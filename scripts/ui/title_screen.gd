@@ -218,23 +218,23 @@ func _show_load() -> void:
 	load_button.grab_focus()
 
 
-func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", lineage: int = 0, map_fog: bool = false) -> void:
+func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", lineage: int = 0, map_fog: bool = true) -> void:
 	if _launching or _quitting:
 		return
 	_launching = true
 	if is_instance_valid(_page):
 		_close_page()
 	_buttons.hide()
-	_status.text = "Loading campaign…" if load_saved else "Entering the valley…"
+	_status.text = "Loading campaign…" if load_saved else "Preparing Crown Ridges…"
 	# Present the loading status before constructing the world on the main thread.
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if _quitting:
 		return
-	if not _session.launch(load_saved, leader, tribe, lineage, map_fog):
+	if not await _session.launch(load_saved, leader, tribe, lineage, map_fog):
 		_launching = false
 		_show_main_menu()
-		_status.text = "The campaign could not be loaded. Open Load Game for details."
+		_status.text = "The campaign could not be loaded. Open Load Game for details." if load_saved else "Crown Ridges could not be prepared. Start New Game to retry."
 		return
 	_title.hide()
 	_launching = false
