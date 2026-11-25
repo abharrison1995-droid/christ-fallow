@@ -275,11 +275,29 @@ func _run_rival_leader_ai() -> void:
 
 	# 1. Dynamic Economy, Combined-Arms & Auto-Equip
 	var adults := []
+	var travel_total := 0
+	var travel_warriors := 0
 	for u in units:
 		if not u.get("is_leader") and not u.get("is_child") and int(u.get("travel_group_id")) < 0:
 			adults.append(u)
+	var has_active_raid := false
+	if GameState.travelling_groups != null:
+		for gid: int in GameState.travelling_groups.groups:
+			var g: Dictionary = GameState.travelling_groups.groups[gid]
+			if g.get("finished") != true and int(g["home_fid"]) == faction_id:
+				if str(g["kind"]) == "raid":
+					has_active_raid = true
+				for ms in g["members"]:
+					travel_total += 1
+					if int((ms as Dictionary).get("role", 0)) == GameData.Role.WARRIOR:
+						travel_warriors += 1
+				for lid in g["live_ids"]:
+					travel_total += 1
+					var lu: Node = GameState.travelling_groups._unit(GameState, int(lid))
+					if lu != null and int(lu.get("role")) == GameData.Role.WARRIOR:
+						travel_warriors += 1
 
-	var desired_warriors: int = maxi(3, int(float(adults.size()) * 0.45))
+	var desired_warriors: int = maxi(3, int(float(adults.size() + travel_total) * 0.45))
 	var sig_class: int = int(fdata["weapon_specialty"])
 	var comp_class: int = GameData.WarriorClass.JAVELINEER if sig_class == GameData.WarriorClass.ARCHER else GameData.WarriorClass.ARCHER
 	var heavy_class: int = GameData.WarriorClass.BRUTE if (sig_class == GameData.WarriorClass.SPEARMAN or sig_class == GameData.WarriorClass.KNIFE_RAIDER) else GameData.WarriorClass.SPEARMAN
@@ -292,12 +310,12 @@ func _run_rival_leader_ai() -> void:
 		else:
 			civilians.append(u)
 
-	while warriors.size() < desired_warriors and not civilians.is_empty():
+	while warriors.size() + travel_warriors < desired_warriors and not civilians.is_empty():
 		var recruit: Node = civilians.pop_back()
 		var target_cls: int = sig_class
-		if warriors.size() % 4 == 2:
+		if (warriors.size() + travel_warriors) % 4 == 2:
 			target_cls = comp_class
-		elif warriors.size() % 4 == 3:
+		elif (warriors.size() + travel_warriors) % 4 == 3:
 			target_cls = heavy_class
 		if not GameState.assign_colony_role(recruit, GameData.Role.WARRIOR, target_cls):
 			civilians.append(recruit)
@@ -405,7 +423,7 @@ func _run_rival_leader_ai() -> void:
 	if not home_under_attack and not GameState.is_raid_grace_active() and _scout_cooldown <= 0.0:
 		if _try_dispatch_rival_scout(warriors, camp):
 			_scout_cooldown = randf_range(80.0, 120.0)
-	if _raid_cooldown > 0.0 or home_under_attack or GameState.is_raid_grace_active():
+	if _raid_cooldown > 0.0 or home_under_attack or GameState.is_raid_grace_active() or warriors.size() < 2 or has_active_raid:
 		return
 
 	var personality: int = int(fdata["ai_personality"])

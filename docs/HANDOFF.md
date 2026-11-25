@@ -35,9 +35,23 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O4b world economy (Steps 1–5 complete).** Signature resources (Step 1), Level 5 regional Outposts (Step 2), `TravellingGroups` physical traffic (Step 3), Distance Rings (Step 4), and Distant Colony Simulation (`ColonySimulation`, `ColonyMember`, `RivalColonyRules`, Step 5: 400 m / 460 m hysteresis excluding player & all player Outposts, O4a rules, `resolve_abstract_battle()`, `7.8%` resource / `0.000` power parity, v5 persistence) are implemented and verified. Next: O4b pacing playtests & exit sweep (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 5 results](#o4b-step-5-distant-colonies-verification)
+2. **Review O4b world economy (Steps 1–6 implemented & verified, awaiting owner pacing sign-off before tagging `overhaul-o4b`).** All six O4b steps are implemented and verified: signature resources (Step 1), Level 5 Outposts (Step 2), `TravellingGroups` physical traffic (Step 3), `DistanceRingRules` (Step 4), `ColonySimulation` distant colonies (Step 5), and P11 pacing playtests & exit round trips (Step 6). Next: owner pacing review of the [O4b tables](OVERHAUL_PLAN.md#o4b--world-economy), then proceed to O5 / O6 / vertical slice. [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 6 results](#o4b-step-6-pacing-and-exit-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O4b Step 6 pacing and exit verification
+
+All runs executed sequentially after the final code edit using `--height-dir=$terrainTiles` at 1280×720, `--fixed-fps 60 --disable-vsync --quit-after 7000`, Forward+ Vulkan, with fresh isolated scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` per run.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_o4b_pacing` | Exit 0 (17 PASS, 0 errors). Guided, Settlement-first, and Combat-first openings, Days 3–4 / ~Day 10 / ~Day 25 P11 milestone trajectories, rival Day 1 / First Contact / Post-Peace Buffer / Day 10 snapshots, and player porter, rival porter, and rival raid round trips across warm & cold v5 reloads passed with 0 dupes/leaks. `cf-625a2e/godot.log` |
+| `verify_distant_colonies` | Exit 0 (21 PASS, 0 errors). 3.0 h parity check, hysteresis (400 m / 460 m), player & > 1 km Outpost immunity, off-camera abstract battle, simplified tributary porter, duplicate-ID rejection, and warm/cold v5 reloads passed. `cf-ac184a/godot.log` |
+| `verify_travelling_groups` | Exit 0 (32 PASS, 0 errors). Portal-routed traffic, hysteresis, ambush permanent ID loss, truce turn-back, and strict conservation ledger passed. `cf-b3d9a3/godot.log` |
+| `verify_distance_rings` | Exit 0 (21 PASS, 0 errors). Outer rival `1.5×` XP, larger outer starts, `1.0×`/`1.15×`/`1.35×` wildlife/apex/nomad scaling, shrine tiers `1`/`2`/`3`, and v5 reload passed. `cf-13f0c1/godot.log` |
+| `verify_world_economy` | Exit 0 (57 PASS, 0 errors). Signature resource samples, Level 5 Outposts, porters, raid destruction, rival outposts, and v5 persistence passed. `cf-7b449e/godot.log` |
+| `verify_overhaul_progression` | Exit 0 (28 PASS, 0 errors). Guided/settlement/combat openings and outer rival `1.5×` XP passed. `cf-de3c8e/godot.log` |
+| `verify_campaign_save` | Exit 0 (190 checks, 0 errors). Full v5 save/load validation passed. `cf-2ea7ed/godot.log` |
 
 ### O4b Step 5 distant colonies verification
 

@@ -688,7 +688,9 @@ func _run_ai(state: Node, c: Dictionary) -> void:
 	for m in c["members"]:
 		if not bool(m.is_leader) and not bool(m.is_child):
 			adults.append(m)
-	var desired_w := Rules.desired_warriors(adults.size())
+	var travel_w := _travelling_warrior_count(state, fid)
+	var travel_civ := _travelling_member_count(state, fid) - travel_w
+	var desired_w := Rules.desired_warriors(adults.size() + travel_w + travel_civ)
 	var sig_class := int(fdata["weapon_specialty"])
 	var warriors := []
 	var civilians := []
@@ -700,9 +702,9 @@ func _run_ai(state: Node, c: Dictionary) -> void:
 
 	var pop := (c["members"] as Array).size() + _travelling_member_count(state, fid)
 	var hcap := housing_capacity(state, fid)
-	while warriors.size() < desired_w and not civilians.is_empty():
+	while warriors.size() + travel_w < desired_w and not civilians.is_empty():
 		var rec: RefCounted = civilians.pop_back()
-		var tcls := Rules.warrior_class_for_slot(warriors.size(), sig_class)
+		var tcls := Rules.warrior_class_for_slot(warriors.size() + travel_w, sig_class)
 		if not rec.assign_role_from_colony(state, Data.Role.WARRIOR, tcls, pop, hcap):
 			civilians.append(rec)
 			break
@@ -793,7 +795,7 @@ func _run_ai(state: Node, c: Dictionary) -> void:
 		if _launch_scout(state, c):
 			c["scout_cooldown"] = randf_range(80.0, 120.0)
 
-	if float(c["raid_cooldown"]) > 0.0 or home_under_attack or state.is_raid_grace_active():
+	if float(c["raid_cooldown"]) > 0.0 or home_under_attack or state.is_raid_grace_active() or warriors.size() < 2 or _has_active_group_kind(state, fid, "raid"):
 		return
 	var personality := int(fdata["ai_personality"])
 	var target_fid := Rules.pick_ai_target(state, fid, personality)
@@ -1205,3 +1207,30 @@ func _travelling_member_count(state: Node, fid: int) -> int:
 		if g.get("finished") != true and int(g["home_fid"]) == fid:
 			count += (g["members"] as Array).size() + (g["live_ids"] as Array).size()
 	return count
+
+
+func _travelling_warrior_count(state: Node, fid: int) -> int:
+	if state == null or state.travelling_groups == null:
+		return 0
+	var count := 0
+	for gid: int in state.travelling_groups.groups:
+		var g: Dictionary = state.travelling_groups.groups[gid]
+		if g.get("finished") != true and int(g["home_fid"]) == fid:
+			for ms in g["members"]:
+				if int((ms as Dictionary).get("role", 0)) == Data.Role.WARRIOR:
+					count += 1
+			for lid in g["live_ids"]:
+				var lu: Node = state.travelling_groups._unit(state, int(lid))
+				if lu != null and int(lu.get("role")) == Data.Role.WARRIOR:
+					count += 1
+	return count
+
+
+func _has_active_group_kind(state: Node, fid: int, kind: String) -> bool:
+	if state == null or state.travelling_groups == null:
+		return false
+	for gid: int in state.travelling_groups.groups:
+		var g: Dictionary = state.travelling_groups.groups[gid]
+		if g.get("finished") != true and int(g["home_fid"]) == fid and str(g["kind"]) == kind:
+			return true
+	return false
