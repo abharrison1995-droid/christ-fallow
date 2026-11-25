@@ -142,18 +142,18 @@ These models live under [the examples directory](examples/README.md) and can be 
 | **A3 Skinned Creatures (`25/25` O0 Ready)** | 25 | `15` new (`7` Apex + `8` Wildlife) + `10` upgraded existing live wildlife/apex GLBs (`cave_bear`, `deer`, `dire_wolf`, `mammoth`, `reedjaw`, `sabertooth`, `slateback_boar`, `tusked_boar`, `tyrannosaurus_sandjaw`, `velociraptor_embercrest`), all keeping published bone names/attack clips while adding rigid bone-parented `HitZone_*` (`8` verts, no `-col`) and full clip coverage |
 | **O9 Buildings (`16/16`) & Plinths (`5`)** | 21 | All `16` live non-Outpost building families (`14` handcrafted 6-lineage PSX kits including `1.35×` Sleeping Hut + `2` tight-budget `arena_pit`/`crop_field`) + `5` dry-stone plinths, preserving live anchors (`CampfireLight`/`FlameMesh`, `ArenaBrazierMount`, `ShamanLight`, `ArrowOrigin`, split gate piers) |
 
-## O13 Step 1 — Caveman Voices (Gallery GA-V, pending owner pick)
+## O13 Step 1 — Caveman Voices (Gallery GA-V — Owner Approved)
 
-**Status: 13 takes (`500.1 KB`) generated and registered in [variant_groups.json](../../assets/audio/sfx/variant_groups.json); pending owner review and take selection in [Gallery GA-V](../../captures/galleries/ga-v/index.html).** Generated deterministically by [generate_caveman_voices.py](../audio/generate_caveman_voices.py) (mono, 16-bit, 44,100 Hz WAV; all `< 1.0 s`, peak `≤ -1.59 dBFS`, RMS `-16.0 dBFS`, `gain_db = 0.0`).
+**Status: Owner Approved (24 Nov 2026, all 13 takes kept; `500.1 KB`, integrated in `overhaul` `32ab6c1` and [variant_groups.json](../../assets/audio/sfx/variant_groups.json) · [Gallery GA-V](../../captures/galleries/ga-v/index.html)).** Generated deterministically by [generate_caveman_voices.py](../audio/generate_caveman_voices.py) (mono, 16-bit, 44,100 Hz WAV; all `< 1.0 s`, peak `≤ -1.59 dBFS`, RMS `-16.0 dBFS`, `gain_db = 0.0`).
 
 | Cue | Variants | Duration Range | Files |
 | --- | --- | --- | --- |
 | `voice_interact` | 4 "uga" + 4 "booga" takes | `0.42–0.64 s` | [voice_uga_a.wav](../../assets/audio/sfx/voice_uga_a.wav) · [b](../../assets/audio/sfx/voice_uga_b.wav) · [c](../../assets/audio/sfx/voice_uga_c.wav) · [d](../../assets/audio/sfx/voice_uga_d.wav) · [voice_booga_a.wav](../../assets/audio/sfx/voice_booga_a.wav) · [b](../../assets/audio/sfx/voice_booga_b.wav) · [c](../../assets/audio/sfx/voice_booga_c.wav) · [d](../../assets/audio/sfx/voice_booga_d.wav) |
 | `voice_hit` | 5 pain grunts | `0.26–0.42 s` | [voice_grunt_a.wav](../../assets/audio/sfx/voice_grunt_a.wav) · [b](../../assets/audio/sfx/voice_grunt_b.wav) · [c](../../assets/audio/sfx/voice_grunt_c.wav) · [d](../../assets/audio/sfx/voice_grunt_d.wav) · [e](../../assets/audio/sfx/voice_grunt_e.wav) |
 
-## Wave 8A–8D Staged Additions (Gallery GA-Wave8, pending owner review)
+## Wave 8A–8D Staged Additions (Gallery GA-Wave8 — Owner Approved 25 Nov 2026)
 
-**Status: `57/57` O0-validated GLBs (`0.69 MB`) + `20` audio files (`1.66 MB`) staged in [Gallery GA-Wave8](../../captures/galleries/ga-wave8/index.html); `0 B` added to tracked `assets/`.** Isolated Godot 4.3 `--import` passed `77/77` with `0` errors.
+**Status: Owner Approved (25 Nov 2026) — `57/57` O0-validated GLBs (`0.69 MB`) + `20` audio files (`1.66 MB`) staged in [Gallery GA-Wave8](../../captures/galleries/ga-wave8/index.html); `0 B` added to tracked `assets/` pending phased O4b/O5/O7/O10 promotion.** Isolated Godot 4.3 `--import` passed `77/77` with `0` errors.
 
 | Sub-Wave | Count | Staged Scope & Contract Verification |
 | --- | ---: | --- |
