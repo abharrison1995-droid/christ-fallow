@@ -15,6 +15,7 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const TutorialBeacon = preload("res://scripts/core/tutorial_beacon.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
+const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const FIRST_PERSON_JAVELIN_RELEASE := 0.22
 
 var leader_unit: CharacterBody3D = null
@@ -524,7 +525,7 @@ func _move_leader(delta: float) -> void:
 	if leader_unit.is_on_floor() and _dash_timer <= 0.0 and Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length_squared() < 0.0004:
 		leader_unit.velocity = Vector3.ZERO
 
-	leader_unit.move_and_slide()
+	leader_unit.move_on_ground(delta)
 	leader_unit.global_position.x = clampf(leader_unit.global_position.x, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 	leader_unit.global_position.z = clampf(leader_unit.global_position.z, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 
@@ -540,6 +541,7 @@ func _move_leader(delta: float) -> void:
 
 
 func _update_camera(delta: float) -> void:
+	var nav := GameState.get_overhaul_navigation()
 	if is_first_person:
 		var yaw_r := deg_to_rad(cam_yaw)
 		var horiz_fwd := Vector3(-sin(yaw_r), 0.0, -cos(yaw_r))
@@ -555,6 +557,8 @@ func _update_camera(delta: float) -> void:
 		var eye_h: float = leader_unit.get_eye_height()
 		var fwd_offset := -0.24 if mounted else 0.14
 		var eye_pos := leader_unit.global_position + Vector3(0.0, eye_h + bob_y, 0.0) + horiz_fwd * fwd_offset
+		if nav != null:
+			eye_pos.y = maxf(eye_pos.y, nav.ground(eye_pos).y + 0.20)
 		camera_pivot.global_position = eye_pos
 		camera.position = Vector3.ZERO
 		var pitch_r := deg_to_rad(clampf(fp_pitch, -65.0, 70.0))
@@ -576,6 +580,10 @@ func _update_camera(delta: float) -> void:
 		distance = maxf(distance, seat.y * 3.7)
 	cam_distance = lerpf(cam_distance, distance, 10.0 * delta)
 	camera_pivot.global_position = camera_pivot.global_position.lerp(_get_third_person_pivot(), 14.0 * delta)
+	if nav != null:
+		var pivot_pos := camera_pivot.global_position
+		pivot_pos.y = maxf(pivot_pos.y, nav.ground(pivot_pos).y + 0.65)
+		camera_pivot.global_position = pivot_pos
 
 	var zoom_t := clampf((cam_distance - 5.5) / (42.0 - 5.5), 0.0, 1.0)
 	var eff_pitch := lerpf(cam_pitch, 64.0, zoom_t * 0.72)
@@ -587,6 +595,14 @@ func _update_camera(delta: float) -> void:
 		cos(yaw_r) * cos(pitch_r) * cam_distance
 	)
 	camera.position = offset
+	if nav != null:
+		camera.global_position = OverhaulMotion.camera_position(nav, camera_pivot.global_position, camera.global_position)
+		var line := camera_pivot.global_position - camera.global_position
+		if line.length_squared() < 0.0001:
+			return
+		if Vector2(line.x, line.z).length_squared() < 0.0001:
+			camera.look_at(camera_pivot.global_position, Vector3(-sin(yaw_r), 0.0, -cos(yaw_r)))
+			return
 	camera.look_at(camera_pivot.global_position, Vector3.UP)
 
 
@@ -606,6 +622,7 @@ func _get_third_person_pivot() -> Vector3:
 func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
 	if camera == null or leader_unit == null:
 		return Vector3.ZERO
+	var nav := GameState.get_overhaul_navigation()
 	if is_first_person:
 		var center := get_viewport().get_visible_rect().size * 0.5
 		var c_orig := camera.project_ray_origin(center)
@@ -613,7 +630,11 @@ func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
 		var yaw_r := deg_to_rad(cam_yaw)
 		var horiz_fwd := Vector3(-sin(yaw_r), 0.0, -cos(yaw_r))
 		var raw := leader_unit.global_position + horiz_fwd * 4.5
-		if c_dir.y < -0.02:
+		if nav != null:
+			var hit: Variant = nav.ground_ray(c_orig, c_dir, 18.0)
+			if hit is Vector3:
+				raw = hit
+		elif c_dir.y < -0.02:
 			var tc := -c_orig.y / c_dir.y
 			if tc > 0.0 and tc < GameState.valley_layout.camera_ray_length:
 				raw = c_orig + c_dir * tc
@@ -626,10 +647,13 @@ func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
 		elif d_xz > 14.0:
 			raw = leader_unit.global_position + offset_xz.normalized() * 14.0
 			raw.y = 0.0
-		return raw
+		return nav.ground(raw) if nav != null else raw
 	var m_pos := get_viewport().get_mouse_position() if screen_pos == Vector2.INF else screen_pos
 	var ray_orig := camera.project_ray_origin(m_pos)
 	var ray_dir := camera.project_ray_normal(m_pos)
+	if nav != null:
+		var hit: Variant = nav.ground_ray(ray_orig, ray_dir, GameState.valley_layout.camera_ray_length)
+		return hit if hit is Vector3 else nav.ground(leader_unit.global_position - leader_unit.global_basis.z * 4.0)
 	if absf(ray_dir.y) > 0.001:
 		var t := -ray_orig.y / ray_dir.y
 		if t > 0.0 and t < GameState.valley_layout.camera_ray_length:
@@ -643,7 +667,7 @@ func _update_blueprint_ghost() -> void:
 	var pos := _get_ground_mouse_pos()
 	pos.x = clampf(pos.x, -GameState.valley_layout.blueprint_half_extent, GameState.valley_layout.blueprint_half_extent)
 	pos.z = clampf(pos.z, -GameState.valley_layout.blueprint_half_extent, GameState.valley_layout.blueprint_half_extent)
-	_blueprint_ghost.global_position = pos
+	_blueprint_ghost.global_position = GameState.ground_for_overhaul(pos)
 	_blueprint_ghost.rotation.y = blueprint_rot_y
 
 
@@ -709,6 +733,11 @@ func blueprint_placement_message() -> String:
 			Layout.FishWeirSite.FORD:
 				return "Move the weir farther from the ford to keep the crossing clear."
 	var radius := float(info["radius"])
+	var nav := GameState.get_overhaul_navigation()
+	if nav != null and not is_weir:
+		var terrain_message := OverhaulMotion.placement_message(nav, point, radius, blueprint_rot_y)
+		if not terrain_message.is_empty():
+			return terrain_message
 	for beacon in GameState.valley_layout.antler_beacon_positions:
 		if point.distance_squared_to(beacon) < (radius + Layout.ANTLER_BEACON_RADIUS) ** 2:
 			return "Leave room around the Antler Beacon."
@@ -1171,8 +1200,15 @@ func _try_dismount() -> void:
 	var back := leader_unit.global_basis.z
 	var stride := maxf(1.4, animal.get_mount_shape().radius + 0.5)
 	var extent := GameState.valley_layout.unit_half_extent
+	var nav := GameState.get_overhaul_navigation()
 	for direction in [side, -side, back, -back]:
 		var point: Vector3 = animal.global_position + direction * stride
+		if nav != null:
+			point = nav.ground(point)
+			if not nav.can_traverse(animal.global_position, point):
+				continue
+			# The foot capsule needs a little room above an inclined collider for the fit test.
+			point.y += 0.22
 		if absf(point.x) > extent or absf(point.z) > extent or not leader_unit.can_stand_at(point, animal.get_rid()):
 			continue
 		leader_unit.global_position = point

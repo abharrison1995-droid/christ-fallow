@@ -1,5 +1,6 @@
 extends SceneTree
-## Pass --height-dir and optionally --data-only, --out-dir, --walk or --travel.
+## Pass --height-dir and optionally --data-only, --out-dir, --walk, --journeys or --travel.
+## Add --portal-traffic to the real-time travel sweep to exercise background navigation.
 
 const Layout = preload("res://scripts/core/overhaul_world_layout.gd")
 const APPROVED_PATH := "res://data/world/crown_ridges.tres"
@@ -7,9 +8,47 @@ const Heightfield = preload("res://scripts/core/overhaul_heightfield.gd")
 const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
 const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
 const TravelTime = preload("res://scripts/tools/travel_time.gd")
+const TimeHarness = preload("res://scripts/tools/time_harness.gd")
+const Navigation = preload("res://scripts/core/overhaul_navigation.gd")
+const RouteFollower = preload("res://scripts/core/overhaul_route_follower.gd")
+const GroundMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const LayoutVerifier = preload("res://scripts/tools/verify_overhaul_layout.gd")
 const WALK_SPEED := TravelTime.REFERENCE_WALK_SPEED
 const TRAVEL_SWEEP_SPEED := 60.0
 const VANTAGE_RAYS := 36
+
+class RouteWalker extends CharacterBody3D:
+	var navigation: Navigation
+	var goal: Vector3
+	var elapsed := 0.0
+	var reached := false
+	var heading := Vector3.FORWARD
+	var damage_taken := 0.0
+	var follower := RouteFollower.new()
+	var motion := GroundMotion.new()
+
+	func _physics_process(delta: float) -> void:
+		var left := goal - global_position
+		left.y = 0.0
+		if left.length_squared() <= 0.18 * 0.18:
+			reached = true
+			return
+		follower.advance(delta)
+		var waypoint := follower.waypoint(navigation, global_position, goal)
+		var direction := waypoint - global_position
+		direction.y = 0.0
+		if direction.length_squared() > 0.000001:
+			heading = direction.normalized()
+		var step := direction.limit_length(WALK_SPEED * delta) / delta
+		velocity = Vector3(step.x, 0.0 if is_on_floor() else velocity.y - 24.0 * delta, step.z)
+		motion.move(self, navigation, delta)
+		elapsed += delta
+
+	func take_damage(amount: float, _attacker: Node, _faction: int) -> void:
+		damage_taken += amount
+
+	func _exit_tree() -> void:
+		follower.cancel()
 
 var _heightfield := Heightfield.new()
 var _layout: Layout
@@ -84,6 +123,8 @@ func _run() -> void:
 	if "--walk" in OS.get_cmdline_user_args():
 		await _walk_crossing("home_forest_main", ford, 54.0)
 		await _walk_crossing("home_ridge_main", pass_center, 96.0)
+	if "--journeys" in OS.get_cmdline_user_args():
+		await _walk_colony_routes()
 	if "--travel" in OS.get_cmdline_user_args():
 		await _travel_sweep()
 	print("TERRAIN STREAM ", JSON.stringify(_terrain.metrics()))
@@ -321,6 +362,84 @@ func _walk_crossing(id: String, at: Vector2, approach_m: float) -> void:
 	walker.free()
 
 
+func _build_navigation() -> Navigation:
+	var nav := Navigation.new()
+	nav.configure_overhaul(_layout, _heightfield)
+	var deadline := Time.get_ticks_msec() + 60000
+	while not nav.idle() and Time.get_ticks_msec() < deadline:
+		nav.poll()
+		await process_frame
+	if nav.is_ready():
+		return nav
+	nav.clear()
+	return null
+
+
+func _walk_colony_routes() -> void:
+	var nav := await _build_navigation()
+	_expect(nav != null, "portal graph is ready for scripted colony walks")
+	if nav == null:
+		return
+	var scale := TimeHarness.apply_time_scale(TimeHarness.time_scale_from_args())
+	print("COLONY WALK SCALE ", scale)
+	var report := LayoutVerifier.inspect(_layout)
+	var selected := _option("--pair=")
+	var count := 0
+	for pair: Dictionary in report["pairs"]:
+		if selected.is_empty() or selected == "%s-%s" % [pair["from"], pair["to"]]:
+			await _walk_colony_pair(nav, pair)
+			count += 1
+	_expect(count > 0, "%d requested colony journeys ran" % count)
+	TimeHarness.restore_time_scale()
+	nav.clear()
+
+
+func _walk_colony_pair(nav: Navigation, pair: Dictionary) -> void:
+	var start: Vector2 = _layout.colony(pair["from"])["at"]
+	var target: Vector2 = _layout.colony(pair["to"])["at"]
+	var tag := "%s to %s" % [pair["from"], pair["to"]]
+	if not await _settle(start, target, 6.0):
+		_expect(false, tag + " streamed the departure camp")
+		return
+	var walker := RouteWalker.new()
+	walker.navigation = nav
+	walker.goal = _heightfield.ground(Vector3(target.x, 0.0, target.y))
+	walker.floor_max_angle = deg_to_rad(40.0)
+	walker.floor_snap_length = 0.48
+	walker.floor_constant_speed = true
+	walker.collision_layer = 0
+	walker.collision_mask = 1
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.29
+	capsule.height = 1.65
+	shape.shape = capsule
+	shape.position.y = capsule.height * 0.5
+	walker.add_child(shape)
+	_world.add_child(walker)
+	walker.global_position = _heightfield.ground(Vector3(start.x, 0.0, start.y)) + Vector3.UP * 0.03
+	var expected: float = pair["primary"]["times"]["walk"]
+	var uncovered := 0
+	while not walker.reached and walker.elapsed < expected * 1.10:
+		await process_frame
+		nav.poll()
+		var foot := walker.global_position
+		var eye := foot - walker.heading * 8.0
+		var look := foot + walker.heading * 14.0
+		_set_camera(Vector2(eye.x, eye.z), Vector2(look.x, look.z), 5.0, 1.0 / 60.0)
+		_terrain.stream(_camera.global_position, foot)
+		if not _terrain.collision_covers(foot):
+			uncovered += 1
+	var at := walker.global_position
+	if not walker.reached:
+		print("COLONY WALK STOP cell ", nav.world_to_cell(at), ", flags ", nav.terrain_flags(nav.world_to_cell(at)),
+			", contact ", nav.contact_flags(at), ", waypoint ", walker.follower.waypoint(nav, at, walker.goal))
+	_expect(walker.reached and absf(walker.elapsed - expected) <= expected * 0.10 and uncovered == 0 and walker.damage_taken == 0.0,
+		"%s physics walk %.2f min (G1 %.2f min), remaining %.2f m at (%.1f, %.1f), %d uncovered frames, %.0f damage" % [
+			tag, walker.elapsed / 60.0, expected / 60.0, at.distance_to(walker.goal), at.x, at.z, uncovered, walker.damage_taken])
+	walker.free()
+
+
 func _travel_sweep() -> void:
 	var route := _road("home_forest_main")
 	for id in ["forest_ridge_rim", "ridge_shore_rim"]:
@@ -329,6 +448,14 @@ func _travel_sweep() -> void:
 	if not await _settle(route[0], route[1], 9.0):
 		_expect(false, "the travel sweep could not load its start")
 		return
+	var nav: Navigation
+	var pairs: Array[Dictionary] = []
+	if "--portal-traffic" in OS.get_cmdline_user_args():
+		nav = await _build_navigation()
+		_expect(nav != null, "portal traffic is ready before measuring travel frames")
+		if nav == null:
+			return
+		pairs.assign(LayoutVerifier.inspect(_layout)["pairs"])
 	for frame in range(35):
 		await process_frame
 	var total := Layout.line_length(route)
@@ -336,6 +463,11 @@ func _travel_sweep() -> void:
 	var along := 0.0
 	var last := Time.get_ticks_usec()
 	var uncovered_frames := 0
+	var next_batch := last
+	var next_pair := 0
+	var requests: Array[int] = []
+	var live_replies := 0
+	var failed_replies := 0
 	while along < total:
 		await process_frame
 		var now := Time.get_ticks_usec()
@@ -350,6 +482,25 @@ func _travel_sweep() -> void:
 		_terrain.stream(_camera.global_position, _camera.global_position)
 		if not _terrain.collision_covers(_camera.global_position) or _terrain.visible_spacing_at(at) == 0:
 			uncovered_frames += 1
+		if nav != null:
+			nav.poll()
+			for i in range(requests.size() - 1, -1, -1):
+				var reply: Variant = nav.take_path(requests[i])
+				if reply == null:
+					continue
+				requests.remove_at(i)
+				if (reply["path"] as PackedVector3Array).is_empty():
+					failed_replies += 1
+				else:
+					live_replies += 1
+			if now >= next_batch and requests.is_empty():
+				for slot in range(Navigation.BATCH_SIZE):
+					var pair := pairs[next_pair % pairs.size()]
+					var start: Vector2 = _layout.colony(pair["from"])["at"]
+					var finish: Vector2 = _layout.colony(pair["to"])["at"]
+					requests.append(nav.request_path(Vector3(start.x, 0.0, start.y), Vector3(finish.x, 0.0, finish.y)))
+					next_pair += 1
+				next_batch = now + 1000000
 	times.sort()
 	var max_ms := times[-1]
 	var median := times[times.size() / 2]
@@ -361,3 +512,7 @@ func _travel_sweep() -> void:
 		"%.0f m travel sweep at %.0f m/s, %d frames, median %.2f ms, p95 %.2f ms, max %.2f ms, %d hitches >50 ms" % [
 			total, TRAVEL_SWEEP_SPEED, times.size(), median, p95, max_ms, hitches])
 	_expect(uncovered_frames == 0, "%d travel frames without terrain or streaming collision" % uncovered_frames)
+	if nav != null:
+		_expect(live_replies >= 480 and failed_replies == 0,
+			"%d portal replies arrived during travel with %d failed routes" % [live_replies, failed_replies])
+		nav.clear()

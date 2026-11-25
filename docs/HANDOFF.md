@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**O0, O1 and O13 are complete. The O2 Crown Ridges terrain is baked and verified.** The work is on the local `overhaul` branch. On 24 November 2026, the owner approved Crown Ridges at Gate G1, all 13 GA-V voice takes, and the knockback table. The approved WAVs, import metadata, and manifest from `510aec3` are integrated. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
+**O0, O1, the O2 engine, and O13 are complete.** The work is on the local `overhaul` branch. On 24 November 2026, the owner approved Crown Ridges at Gate G1, all 13 GA-V voice takes, and the knockback table. The approved WAVs, import metadata, and manifest from `510aec3` are integrated. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -34,9 +34,27 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Build the O2 portal navigator.** Use the baked Crown Ridges tiles for elevations and the authored barriers and crossings for the static traversal grid. Port obstacle ref-counting and gate clearance, then connect campaign grounding, camera, placement, and timed physical routes. O4a progression rules and O5 combat can proceed on the current valley.
+2. **Build the O3 playable blockout.** Mount the approved 6 km Crown Ridges resource and height tiles through the campaign entry point. Wait for terrain collision and the portal graph before spawning the opening. Instantiate the five colonies, fit the Awakening into its 300 m area, and update the save and layout entry points under O3. The O2 grounding verifier is the reference for the engine hookups. Gate G2 still needs a playable review and the integrated campaign checks.
 
-   [Crown Ridges resource](../data/world/crown_ridges.tres) · [Gate G1 decision](OVERHAUL_PLAN.md#o1--world-layout-sketch-gate-g1) · [O2](OVERHAUL_PLAN.md#o2--terrain-navigation-and-camera-engine)
+   [Crown Ridges resource](../data/world/crown_ridges.tres) · [O2 verification](OVERHAUL_PLAN.md#o2-navigation-and-movement-verification) · [O3](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
+
+### O2 navigation and gameplay verification
+
+The 6 km grid builds 576 portal clusters. Grounded route estimates for all ten colony pairs matched G1 within 10%, and all ten physics walks met the same limit. Their worst deviation was 8.9%, with no collision gaps or hazard damage. Blocking Antler Ford 1 redirected the home-to-forest journey through Antler Ford 2. The campaign-controls fixture verified slope movement, both POV controls, Build placement hints, mounting and dismounting, lava contact, and the cached AI route. [Details and walk times](OVERHAUL_PLAN.md#o2-navigation-and-movement-verification)
+
+Use the terrain bake's `$terrainTiles` directory. The headless run uses fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. The Forward+ launcher isolates them for each render. [Launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+| Command | Result and scratch log |
+| --- | --- |
+| `& $godot --headless --path $project --log-file $navLog --quit-after 9000 -s res://scripts/tools/verify_overhaul_navigation.gd -- "--height-dir=$terrainTiles"` | Pass twice. Hazards, all colony estimates, alternate ford, two-cluster rebuild, stale route retry, gate, and 90,000 fog flags. `cf-o2-nav-8e5c91/navigation.log`, `cf-o2-nav-c2f036/navigation.log` |
+| `Invoke-FallowCheck verify_overhaul_grounding.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 8500 -Capture -GameArgs @("--height-dir=$terrainTiles")` | Pass. Live player, HUD, Campfire, mount, wildlife, and AI. `cf-ef3cb3/godot.log` |
+| `Invoke-FallowCheck verify_overhaul_terrain.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 20000 -GameArgs @("--height-dir=$terrainTiles", "--journeys", "--time-scale=32")` | Pass. All ten colony walks at 6 m/s and 216 terrain collision probes. `cf-914046/godot.log` |
+| `Invoke-FallowCheck verify_overhaul_terrain.gd -Resolution 1600x900 -FixedFps 0 -DisableVsync -QuitAfter 30000 -GameArgs @("--height-dir=$terrainTiles", "--travel", "--portal-traffic")` | Pass. The 8.36 km sweep had continuous terrain and collision coverage and returned 556 portal routes. Median 9.65 ms, p95 12.05 ms, and max 17.51 ms. `cf-fdf5eb/godot.log` |
+| `Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1200` | Pass. Index and navigation across build, rubble, river, and save/load. `cf-6c096a/godot.log` |
+| `Invoke-FallowCheck verify_standing_gate.gd -Resolution 1280x720 -QuitAfter 1100 -Capture` | Pass. Rotated gate, offsets, live walking, and damage/restore. `cf-bcae95/godot.log` |
+| `Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1400 -Capture` | 84 checks passed. `cf-e6eb65/godot.log` |
+| `Invoke-FallowCheck verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1500 -Capture` | Pass. POV, mount controls, reload, and succession. `cf-796432/godot.log` |
+| `Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 1200 -Capture` | Pass. Rally, ford and gate traversal, and reload. `cf-03768b/godot.log` |
 
 ### O2 terrain verification
 

@@ -52,7 +52,7 @@ func configure_from_layout(layout: WorldLayout) -> void:
 ## Scans world_node for BuildingEntity nodes and registers their obstacles.
 func rebuild_from_world(world_node: Node) -> void:
 	_clear_buildings()
-	if world_node == null or _grid == null:
+	if world_node == null or not is_ready():
 		return
 	_scan_buildings(world_node)
 
@@ -138,7 +138,7 @@ func is_cell_blocked(c: Vector2i) -> bool:
 
 # ---------- buildings ----------
 func register_building_obstacle(building: Node3D, building_type: String, footprint_radius: float) -> void:
-	if _grid == null or not is_instance_valid(building) or building_type in GameData.WALKABLE_BUILDINGS:
+	if not is_ready() or not is_instance_valid(building) or building_type in GameData.WALKABLE_BUILDINGS:
 		return
 	var id: int = building.get_instance_id()
 	if building_type == Gate.TYPE:
@@ -151,18 +151,24 @@ func register_building_obstacle(building: Node3D, building_type: String, footpri
 	var p: Vector3 = building.global_position
 	var lo: Vector2i = world_to_cell(Vector3(p.x - r, 0, p.z - r))
 	var hi: Vector2i = world_to_cell(Vector3(p.x + r, 0, p.z + r))
+	var center_cell := world_to_cell(p)
 	var cells: Array[Vector2i] = []
 	for x in range(lo.x, hi.x + 1):
 		for z in range(lo.y, hi.y + 1):
 			var c := Vector2i(x, z)
 			var cp: Vector3 = cell_to_world(c)
 			# include cell if its centre is inside the footprint square (always include the centre cell)
-			if (absf(cp.x - p.x) <= r and absf(cp.z - p.z) <= r) or c == world_to_cell(p):
+			if (absf(cp.x - p.x) <= r and absf(cp.z - p.z) <= r) or c == center_cell:
 				cells.append(c)
-				_block_count[c] = int(_block_count.get(c, 0)) + 1
-				_grid.set_point_solid(c, true)
+				var count := int(_block_count.get(c, 0))
+				_block_count[c] = count + 1
+				if count == 0:
+					_obstacle_cell_changed(c, true)
 	_obstacles[id] = cells
 	revision += 1
+
+func _obstacle_cell_changed(cell: Vector2i, occupied: bool) -> void:
+	_grid.set_point_solid(cell, occupied or _terrain_solid.has(cell))
 
 func unregister_building_obstacle(building: Node3D) -> void:
 	if building == null:
@@ -174,20 +180,22 @@ func prune_freed_obstacles() -> void:
 	for id in _obstacles.keys():
 		if not is_instance_id_valid(int(id)):
 			_release_id(int(id))
+	for id in _gates.keys():
+		if not is_instance_id_valid(int(id)):
+			_release_id(int(id))
 
 func _release_id(id: int) -> void:
 	if _gates.erase(id):
 		revision += 1
 		return
-	if _grid == null or not _obstacles.has(id):
+	if not _obstacles.has(id):
 		return
 	for c in (_obstacles[id] as Array):
 		var cell: Vector2i = c
 		var n: int = int(_block_count.get(cell, 0)) - 1
 		if n <= 0:
 			_block_count.erase(cell)
-			if not _terrain_solid.has(cell):
-				_grid.set_point_solid(cell, false)
+			_obstacle_cell_changed(cell, false)
 		else:
 			_block_count[cell] = n
 	_obstacles.erase(id)

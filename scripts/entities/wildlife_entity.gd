@@ -6,6 +6,8 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
+const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 
 var animal_type: String = "DEER"
 var animal_name: String = "Deer"
@@ -74,9 +76,13 @@ var _pen_route_idx := 0
 var _pen_route_cd := 0.0
 var _pen_lookup_cd := 0.0
 var _pen: Node
+var _overhaul_route: OverhaulRoute
+var _overhaul_motion: OverhaulMotion
 
 
 func _exit_tree() -> void:
+	if _overhaul_route != null:
+		_overhaul_route.cancel()
 	_unregister_from_index()
 
 
@@ -89,6 +95,7 @@ func _unregister_from_index() -> void:
 
 func setup(p_type: String, p_pos: Vector3) -> void:
 	animal_type = p_type
+	p_pos = GameState.ground_for_overhaul(p_pos)
 	global_position = p_pos
 	home_pos = p_pos
 	_roam_target = p_pos
@@ -331,6 +338,11 @@ func sync_ridden_transform(leader: Node3D, move_velocity: Vector3, delta: float)
 	if _seat_bone >= 0:
 		seat_position = _seat_skeleton.to_global(_seat_skeleton.get_bone_global_pose(_seat_bone) * _seat_offset)
 	leader.update_rider_seat(leader.to_local(seat_position))
+	var overhaul := GameState.get_overhaul_navigation()
+	if overhaul != null and delta > 0.0:
+		if _overhaul_motion == null:
+			_overhaul_motion = OverhaulMotion.new()
+		_overhaul_motion.ridden_contact(self, overhaul, delta)
 
 
 func _sync_livestock_size() -> void:
@@ -435,6 +447,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int) -> void:
 
 func _die(killer: Node, killer_faction: int) -> void:
 	is_dead = true
+	if _overhaul_route != null:
+		_overhaul_route.cancel()
 	if rider_unit_id > 0 and is_instance_valid(GameState.player_controller):
 		GameState.player_controller.dismount_from(self)
 	if _interaction_label != null:
@@ -566,6 +580,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if rider_unit_id > 0:
 		return
+	if _overhaul_route != null:
+		_overhaul_route.advance(delta)
 	_tame_cooldown = maxf(0.0, _tame_cooldown - delta)
 	if maturity_remaining > 0.0:
 		maturity_remaining = maxf(0.0, maturity_remaining - delta)
@@ -646,7 +662,15 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 
 	var idle_now: bool = velocity.x == 0.0 and velocity.z == 0.0 and is_on_floor()
-	if not (idle_now and _last_move_idle and _knockback_vel == Vector3.ZERO):
+	var overhaul := GameState.get_overhaul_navigation()
+	if overhaul != null:
+		if _overhaul_motion == null:
+			_overhaul_motion = OverhaulMotion.new()
+			floor_max_angle = deg_to_rad(40.0)
+			floor_snap_length = 0.48
+		_overhaul_motion.move(self, overhaul, delta)
+		_clamp_to_world_bounds()
+	elif not (idle_now and _last_move_idle and _knockback_vel == Vector3.ZERO):
 		move_and_slide()
 		_clamp_to_world_bounds()
 	_last_move_idle = idle_now
@@ -681,6 +705,14 @@ func _livestock_velocity(delta: float) -> Vector3:
 	var offset := home_pos - global_position
 	offset.y = 0.0
 	if offset.length() > Farming.PEN_RADIUS:
+		var overhaul := GameState.get_overhaul_navigation()
+		if overhaul != null:
+			if _overhaul_route == null:
+				_overhaul_route = OverhaulRoute.new()
+			var waypoint := _overhaul_route.waypoint(overhaul, global_position, home_pos)
+			offset = waypoint - global_position
+			offset.y = 0.0
+			return offset.normalized() * move_speed * 0.64
 		_pen_route_cd -= delta
 		if _pen_route_cd <= 0.0:
 			_pen_route_cd = 0.75
@@ -692,6 +724,8 @@ func _livestock_velocity(delta: float) -> Vector3:
 			offset = _pen_route[_pen_route_idx] - global_position
 			offset.y = 0.0
 		return offset.normalized() * move_speed * 0.64
+	if _overhaul_route != null:
+		_overhaul_route.cancel()
 	offset = _roam_target - global_position
 	offset.y = 0.0
 	if offset.length_squared() > 0.25:

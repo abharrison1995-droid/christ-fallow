@@ -5,6 +5,8 @@ const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
+const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const FOOT_CAPSULE_CENTER := Vector3(0.0, 0.85, 0.0)
 const HIT_PUSH := 6.5
 const KNOCKBACK_STAGGER_SECONDS := 0.4
@@ -143,6 +145,8 @@ var _nav_target: Vector3 = Vector3(INF, 0.0, INF)
 var _nav_repath_cd: float = 0.0
 var _nav_revision: int = -1
 var _nav_progress_pos := Vector3.INF
+var _overhaul_route: OverhaulRoute
+var _overhaul_motion: OverhaulMotion
 var _last_label_text: String = ""
 var _last_move_idle: bool = false
 var _work_timer: float = 0.0
@@ -280,7 +284,7 @@ func setup(p_params: Dictionary) -> void:
 		unit_name = _pick_random_name()
 
 	if p_params.has("pos"):
-		global_position = p_params["pos"]
+		global_position = GameState.ground_for_overhaul(p_params["pos"])
 
 	_patrol_angle = randf_range(0.0, TAU)
 	_ai_think_cd = randf_range(0.0, 0.4)
@@ -314,6 +318,8 @@ func _unregister_from_index() -> void:
 
 
 func _exit_tree() -> void:
+	if _overhaul_route != null:
+		_overhaul_route.cancel()
 	_clear_crop_job()
 	_clear_fishing_job()
 	_clear_gather_job()
@@ -1117,6 +1123,8 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0
 	if is_dead:
 		return
 	is_dead = true
+	if _overhaul_route != null:
+		_overhaul_route.cancel()
 	hp = 0.0
 	_clear_gather_job()
 	_unregister_from_index()
@@ -1463,6 +1471,8 @@ func _physics_process(delta: float) -> void:
 
 	GameState.spatial_index.update_unit(self)
 	_nav_repath_cd = maxf(0.0, _nav_repath_cd - delta)
+	if _overhaul_route != null:
+		_overhaul_route.advance(delta)
 	_scan_enemy_cd -= delta
 	_scan_wild_cd -= delta
 	_scan_bld_cd -= delta
@@ -1621,8 +1631,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
-	if not (is_on_floor() and velocity.x == 0.0 and velocity.z == 0.0 and _knockback_vel == Vector3.ZERO and _last_move_idle):
-		move_and_slide()
+	if GameState.get_overhaul_navigation() != null or not (is_on_floor() and velocity.x == 0.0 and velocity.z == 0.0 and _knockback_vel == Vector3.ZERO and _last_move_idle):
+		move_on_ground(delta)
 		_clamp_to_world_bounds()
 	_last_move_idle = is_on_floor() and velocity.x == 0.0 and velocity.z == 0.0
 	if not _kiting_this_frame and Vector2(velocity.x, velocity.z).length() > 0.25:
@@ -1837,7 +1847,24 @@ const NAV_DIRECT_RANGE := 6.0
 const NAV_WAYPOINT_REACH := 2.2
 
 
+func move_on_ground(delta: float) -> void:
+	var nav := GameState.get_overhaul_navigation()
+	if nav == null:
+		move_and_slide()
+		return
+	if _overhaul_motion == null:
+		_overhaul_motion = OverhaulMotion.new()
+		floor_max_angle = deg_to_rad(40.0)
+		floor_snap_length = 0.48
+	_overhaul_motion.move(self, nav, delta)
+
+
 func _nav_waypoint(target_pos: Vector3) -> Vector3:
+	var overhaul := GameState.get_overhaul_navigation()
+	if overhaul != null:
+		if _overhaul_route == null:
+			_overhaul_route = OverhaulRoute.new()
+		return _overhaul_route.waypoint(overhaul, global_position, target_pos)
 	var nav = GameState.valley_nav
 	if not nav.is_ready():
 		return target_pos
@@ -1873,11 +1900,13 @@ func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) 
 	var raw := target_pos - global_position
 	raw.y = 0.0
 	var gate_clear: bool = GameState.valley_nav.has_gate_clearance(global_position, target_pos)
-	if follow_route or raw.length_squared() > NAV_DIRECT_RANGE * NAV_DIRECT_RANGE or not gate_clear:
+	var using_overhaul := GameState.get_overhaul_navigation() != null
+	if using_overhaul or follow_route or raw.length_squared() > NAV_DIRECT_RANGE * NAV_DIRECT_RANGE or not gate_clear:
 		goal = _nav_waypoint(target_pos)
 	var diff := goal - global_position
 	diff.y = 0.0
-	if diff.length() > (0.2 if gate_clear else 0.09):
+	var stop_distance := 0.08 if using_overhaul else (0.2 if gate_clear else 0.09)
+	if diff.length() > stop_distance:
 		var dir := diff.normalized()
 		velocity.x = dir.x * spd
 		velocity.z = dir.z * spd

@@ -26,6 +26,7 @@ const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const SpatialIndex = preload("res://scripts/core/spatial_index.gd")
 const ValleyNavigation = preload("res://scripts/core/valley_navigation.gd")
+const OverhaulNavigation = preload("res://scripts/core/overhaul_navigation.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
@@ -127,6 +128,8 @@ func _on_raid_alert_audio(_attacker_fid: int, target_fid: int, _msg: String) -> 
 
 
 func _process(delta: float) -> void:
+	if valley_nav is OverhaulNavigation:
+		valley_nav.poll()
 	if not game_active or is_paused or campaign_finished:
 		return
 
@@ -897,13 +900,24 @@ func rebuild_spatial_systems() -> void:
 		valley_nav.clear()
 		return
 	spatial_index.rebuild_from_world(world_node)
-	valley_nav.configure_from_layout(valley_layout)
+	if not valley_nav is OverhaulNavigation:
+		valley_nav.configure_from_layout(valley_layout)
 	valley_nav.rebuild_from_world(world_node)
 
 
 func clear_spatial_systems() -> void:
 	spatial_index.clear()
 	valley_nav.clear()
+
+
+func get_overhaul_navigation() -> OverhaulNavigation:
+	var nav := valley_nav as OverhaulNavigation
+	return nav if nav != null and nav.is_ready() else null
+
+
+func ground_for_overhaul(point: Vector3) -> Vector3:
+	var nav := get_overhaul_navigation()
+	return nav.ground(point) if nav != null else point
 
 
 func get_housing_capacity(faction_id: int) -> int:
@@ -1133,6 +1147,8 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 
 func end_campaign() -> void:
 	clear_spatial_systems()
+	if valley_nav is OverhaulNavigation:
+		valley_nav = ValleyNavigation.new()
 	valley_layout = Layout.new()
 	map_exploration.reset(valley_layout.ground_size)
 	obsidian_cache_claimed = false

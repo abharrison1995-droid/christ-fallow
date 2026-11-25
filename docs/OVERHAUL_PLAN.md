@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 25 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. [O1](#o1--world-layout-sketch-gate-g1) is complete, and the approved Crown Ridges layout has a terrain bake and streamer in [O2](#o2--terrain-navigation-and-camera-engine). Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 25 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. [O1](#o1--world-layout-sketch-gate-g1) and the [O2 engine](#o2--terrain-navigation-and-camera-engine) are complete. [O3](#o3--playable-blockout-gate-g2) mounts the Crown Ridges terrain, navigation, and grounded controls in the blockout campaign. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -299,12 +299,12 @@ The Godot 4.3 Forward+ runs used Vulkan on AMD Radeon Graphics and exited 0 with
 **Goal.** Make Crown Ridges traversable at full scale with the technology chosen in O0. Bake the terrain from the [approved layout resource](../data/world/crown_ridges.tres).
 
 1. **Terrain slice implemented.** The approved resource bakes to 16 shared-edge R16 tiles. The S1 quadtree streams meshes and nearby 2 m colliders. Edge skirts and separate split and merge distances keep coverage during LOD changes. The Forward+ scene checks 150 m detail, a 1.5 km silhouette, slope-projected cliff texturing, and regional depth haze (W6, W29). [Bake](../scripts/tools/bake_overhaul_heightfield.gd) · [Streamer](../scripts/core/overhaul_chunked_terrain.gd)
-2. Navigation with cliff, deep water, and lava blocking, wadeable shallows and fords, and lava contact damage (W7, W8, W23). Port the obstacle ref-counting and gate clearance from [ValleyNavigation](../scripts/core/valley_navigation.gd), and `HumanUnit._steer_toward()` route caching.
-3. Scale the [spatial index](../scripts/core/spatial_index.gd) and the [map exploration](../scripts/core/map_exploration.gd) sector grid to 6 km. That is about 300 × 300 sectors at 20 m.
-4. Camera, first-person view, the leader and mount controllers, and wildlife grounding all follow the terrain height (W6). Building placement requires reasonably flat ground (W6), and [PlayerController](../scripts/entities/player_controller.gd) explains a rejection the same way it explains overlap.
-5. **Terrain verifier implemented.** It checks the sampled road network, live physics walks at the ford and pass, and the streaming travel case. The portal navigation verifier and the relevant cases from [verify_phase1_nav.gd](../scripts/tools/verify_phase1_nav.gd) follow with step 2. [Terrain verifier](../scripts/tools/verify_overhaul_terrain.gd)
+2. **Portal navigation implemented.** The terrain grid blocks cliffs, grades over 40°, deep water, and lava. Shallows and fords are wadeable (W7, W8, W23). Worker batches build the 256 m clusters at load, label disconnected regions, route long journeys, and rebuild affected local clusters as buildings change. The live footprint registry preserves shared-cell ref-counts and rotated gate clearance. The route cache drives `HumanUnit._steer_toward()` and penned wildlife. [Navigator](../scripts/core/overhaul_navigation.gd) · [Walkability](../scripts/core/overhaul_walkability.gd) · [Route cache](../scripts/core/overhaul_route_follower.gd)
+3. **Six-kilometre spatial and fog grids verified.** Wide radius queries use occupied cells. The 20 m exploration grid updates only newly seen mask pixels and round-trips 90,000 flags in a 300 × 300 map. [Spatial index](../scripts/core/spatial_index.gd) · [Map exploration](../scripts/core/map_exploration.gd)
+4. **Terrain-aware movement and placement implemented.** The orbit and first-person cameras, the chieftain, mount, and wildlife follow the sampled terrain (W6). The Build hint explains a slope or hazard rejection. The campaign fixture uses the actual player controller, HUD, and entities with streamed Crown Ridges collision. [Player controller](../scripts/entities/player_controller.gd) · [Ground motion](../scripts/core/overhaul_ground_motion.gd)
+5. **Terrain, navigation, and campaign-control verifiers implemented.** They cover the road network, terrain streaming, timed crossings and journeys, and the Phase 1 scenarios for overlapping obstacles, route detours, rubble, gates, and spatial movement. [Terrain](../scripts/tools/verify_overhaul_terrain.gd) · [Navigation](../scripts/tools/verify_overhaul_navigation.gd) · [Grounding](../scripts/tools/verify_overhaul_grounding.gd)
 
-**Exit pending.** The terrain-only travel sweep passed with zero hitches over 50 ms. Scripted colony-to-colony walks through the portal navigator must match the O1 travel times within 10%, and the integrated travel case must meet the same hitch limit.
+**Engine exit passed.** All ten scripted walks through the portal navigator matched the O1 travel times within 10%. The 1600×900 travel sweep with portal traffic had zero hitches over 50 ms. O3 mounts the complete campaign and runs the integrated world checks for G2.
 
 ### O2 terrain verification
 
@@ -312,7 +312,7 @@ The procedural bake uses the approved [Crown Ridges layout](../data/world/crown_
 
 The bake emits 16 tiles of 751 × 751 unsigned 16-bit little-endian samples at 2 m spacing. Each tile is 1,128,002 bytes, under the 1.5 MB budget. The reader checks the manifest, byte counts and all 24 duplicated edges. The tiles are generated in scratch for this checkpoint.
 
-The two physical crossing checks use a capsule with gravity, a 40° floor limit, and a 6 m/s target speed. The road survey measures the 3D length of the authored centerlines. It gives terrain-based travel estimates for the full roads. Portal-selected colony journeys are still pending.
+The two physical crossing checks use a capsule with gravity, a 40° floor limit, and a 6 m/s target speed. The road survey measures the 3D length of the authored centerlines. The timed colony walks below cover the routes selected by the portal navigator.
 
 Run from the project root. Use fresh scratch directories for `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for both headless calls. `Invoke-FallowCheck` creates a separate isolated profile for each Forward+ run. [Launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
 
@@ -341,6 +341,54 @@ $g1Log = Join-Path $env:APPDATA 'g1.log'
 | Headless G1 regression | The approved resource and alternatives passed, along with the original failure cases. Exit 0, clean log. | `cf-g1-regression-09d134/g1.log` |
 
 The first terrain-data and Forward+ runs exposed five road approaches over 40°. The physics rays and LOD checks passed on those runs. The bake now grades those approaches. Development logs are `cf-o2-data-10221e/data.log` and `cf-2e0168/godot.log`. The final travel run reuses the LOD selection until the camera moves 3 m or a mesh commits, and uses triplanar texturing on slopes.
+
+### O2 navigation and movement verification
+
+The navigator builds 576 local windows from the 4 m traversal grid and uses connected-region labels to reject isolated queries. It reuses the legacy gate and building registry. Construction changes cell occupancy on the main thread, and a worker rebuilds the affected cluster windows and refreshes the portal links. A stale route is retried against the latest revision. Closing Antler Ford 1 sends the home-to-forest route through Antler Ford 2.
+
+The gameplay fixture mounts the Crown Ridges terrain in the campaign scene. It verifies the `Z` and HUD POV controls, movement and reticle height, Campfire rejection and placement, the `E` mount and dismount flow, and live cached AI steering. The foundation limit is 12°. Lava applies 8 damage before armor every 0.4 s while in contact, including to mounted wildlife.
+
+Use the same `$terrainTiles` directory from the terrain bake. The headless run uses fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. The rendered launcher isolates both automatically. The timed walks use 32× game time with unchanged 1/60 s physics steps and a 6 m/s target speed. [Launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$navLog = Join-Path $env:APPDATA 'navigation.log'
+& $godot --headless --path $project --log-file $navLog --quit-after 9000 -s res://scripts/tools/verify_overhaul_navigation.gd -- "--height-dir=$terrainTiles"
+Invoke-FallowCheck verify_overhaul_grounding.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 8500 -Capture -GameArgs @("--height-dir=$terrainTiles")
+Invoke-FallowCheck verify_overhaul_terrain.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 20000 -GameArgs @("--height-dir=$terrainTiles", "--journeys", "--time-scale=32")
+Invoke-FallowCheck verify_overhaul_terrain.gd -Resolution 1600x900 -FixedFps 0 -DisableVsync -QuitAfter 30000 -GameArgs @("--height-dir=$terrainTiles", "--travel", "--portal-traffic")
+Invoke-FallowCheck verify_phase1_nav.gd -Resolution 1280x720 -QuitAfter 1200
+Invoke-FallowCheck verify_standing_gate.gd -Resolution 1280x720 -QuitAfter 1100 -Capture
+Invoke-FallowCheck verify_map_fog.gd -Resolution 1280x720 -QuitAfter 1400 -Capture
+Invoke-FallowCheck verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1500 -Capture
+Invoke-FallowCheck verify_warband_rally.gd -Resolution 1280x720 -QuitAfter 1200 -Capture
+```
+
+| Run | Result | Scratch log |
+| --- | --- | --- |
+| Headless navigation | Exit 0 twice. The final grid and graph took 4.68 s and 6.47 s on the worker. All ten route estimates matched within 10%. Eighteen requests had an 11.73 ms median and 22.01 ms max worker time. The border-wall case rebuilt two local clusters in 120.82 ms, with immediate occupancy and a stale request retry. Gates, ford replacement, isolated regions, the missing-route helper, and 90,000 explored sectors passed. | `cf-o2-nav-8e5c91/navigation.log`, `cf-o2-nav-c2f036/navigation.log` |
+| Forward+ campaign controls | Exit 0. Grounded player movement, hotkey and HUD POV toggles, Campfire placement, `E` mount/dismount, lava on rider and mount, and cached AI steering passed. Two captures were written. | `cf-ef3cb3/godot.log` |
+| Forward+ colony walks | Exit 0. All ten physics walks met the 10% timing limit with continuous collision coverage. The terrain recheck passed all 216 rays. | `cf-914046/godot.log` |
+| Forward+ terrain and portal traffic | Exit 0. The 8,357 m sweep at 60 m/s drew 14,379 frames with continuous render and collision coverage. The median was 9.65 ms, p95 12.05 ms, and max 17.51 ms. The worker returned 556 routes with zero failures. | `cf-fdf5eb/godot.log` |
+| Forward+ Phase 1 navigation | Exit 0. Spatial movement, construction/rubble, ford routes, and cold and warm load passed. | `cf-6c096a/godot.log` |
+| Forward+ Standing Stone Gate | Exit 0. Rotated clearance, live infantry pass-through, and damage and restore passed. | `cf-bcae95/godot.log` |
+| Forward+ Map Fog | Exit 0. All 84 checks passed. | `cf-e6eb65/godot.log` |
+| Forward+ First-Person POV | Exit 0. Controls, HUD, mounting, succession, and load checks passed. | `cf-796432/godot.log` |
+| Forward+ Warband Rally | Exit 0. Rally input, live ford and rotated gate traversal, and reload passed. | `cf-03768b/godot.log` |
+
+The final runs above logged no engine diagnostics. The first full walk stalled where the ridge wall meets the pass opening. The grid now blocks cells touched by a wall unless their whole area fits inside the opening. A targeted repeat of the colony-walk command with `--pair=home-ridge` and `-QuitAfter 8500` passed in `cf-e6964e/godot.log`. The final campaign grounding run also includes the slope-fit fix that lets a foot capsule dismount on inclined ground. The first Standing Stone Gate launch omitted `-Capture` and stopped at the output directory check in `cf-5780ab/godot.log`.
+
+| Colony pair | G1 estimate (min) | Timed walk (min) |
+| --- | ---: | ---: |
+| Home to forest | 5.15 | 5.26 |
+| Home to shore | 5.08 | 4.96 |
+| Home to ridge | 7.72 | 7.97 |
+| Home to badlands | 7.78 | 7.87 |
+| Forest to shore | 10.22 | 10.42 |
+| Forest to ridge | 8.40 | 9.15 |
+| Forest to badlands | 9.31 | 9.59 |
+| Shore to ridge | 9.67 | 9.71 |
+| Shore to badlands | 9.43 | 9.68 |
+| Ridge to badlands | 15.50 | 15.69 |
 
 ## O3 — Playable blockout (Gate G2)
 

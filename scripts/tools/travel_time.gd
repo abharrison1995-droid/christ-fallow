@@ -42,8 +42,8 @@ static func speeds(walk_speed: float) -> Dictionary:
 	return out
 
 
-## The navigation route between two points. reachable is false when a leg crosses a blocked
-## cell, which happens when the grid has no path and falls back to a straight line.
+## The navigation route between two points. reachable is false when no route is returned or
+## when a fallback leg crosses a blocked cell.
 ## goal_blocked is true when the destination itself lies in a solid cell (deep water, a beacon
 ## or a building). The route then ends at the nearest open cell, and the final short leg onto
 ## the blocked point counts towards length but not against reachable.
@@ -52,7 +52,7 @@ static func route(nav: RefCounted, from: Vector3, to: Vector3) -> Dictionary:
 	var goal_blocked: bool = nav.is_cell_blocked(nav.world_to_cell(to))
 	var prev := Vector3(from.x, 0.0, from.z)
 	var length := 0.0
-	var reachable := true
+	var reachable := not path.is_empty()
 	for i in range(path.size()):
 		var waypoint := path[i]
 		length += Vector2(waypoint.x - prev.x, waypoint.z - prev.z).length()

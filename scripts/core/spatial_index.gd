@@ -98,35 +98,43 @@ func _cell_move(cells: Dictionary, at: Dictionary, n: Node3D) -> void:
 	_cell_remove(cells, at, id, n)
 	_cell_add(cells, at, n)
 
-func _cell_query(cells: Dictionary, at: Dictionary, pos: Vector3, radius: float, dead_flag: String) -> Array:
+func _cell_query(cells: Dictionary, pos: Vector3, radius: float, dead_flag: String) -> Array:
 	var out: Array = []
 	var lo: Vector2i = cell_of(Vector3(pos.x - radius, 0.0, pos.z - radius))
 	var hi: Vector2i = cell_of(Vector3(pos.x + radius, 0.0, pos.z + radius))
 	var r2: float = radius * radius
+	var span := hi - lo + Vector2i.ONE
+	if span.x * span.y > maxi(64, cells.size() * 4):
+		# Wide searches iterate occupied cells. Keep the local traversal order for ties.
+		var keys := cells.keys()
+		keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			return a.x < b.x or (a.x == b.x and a.y < b.y))
+		var bounds := Rect2i(lo, span)
+		for key: Vector2i in keys:
+			if bounds.has_point(key):
+				_collect_cell(out, cells, key, pos, r2, dead_flag)
+		return out
 	for cx in range(lo.x, hi.x + 1):
 		for cz in range(lo.y, hi.y + 1):
 			var key := Vector2i(cx, cz)
-			if not cells.has(key):
-				continue
-			var arr: Array = cells[key]
-			var i: int = arr.size() - 1
-			while i >= 0:
-				var n: Node3D = arr[i] as Node3D
-				if not _valid(n):
-					# lazy prune of freed/queued nodes
-					arr.remove_at(i)
-					i -= 1
-					continue
-				if dead_flag != "" and n.get(dead_flag) == true:
-					i -= 1
-					continue
-				var d: Vector3 = n.global_position - pos
-				if d.x * d.x + d.z * d.z <= r2:
-					out.append(n)
-				i -= 1
-			if arr.is_empty():
-				cells.erase(key)
+			if cells.has(key):
+				_collect_cell(out, cells, key, pos, r2, dead_flag)
 	return out
+
+static func _collect_cell(out: Array, cells: Dictionary, key: Vector2i, pos: Vector3, r2: float, dead_flag: String) -> void:
+	var members: Array = cells[key]
+	for i in range(members.size() - 1, -1, -1):
+		var member := members[i] as Node3D
+		if not _valid(member):
+			members.remove_at(i)
+			continue
+		if dead_flag != "" and member.get(dead_flag) == true:
+			continue
+		var d: Vector3 = member.global_position - pos
+		if d.x * d.x + d.z * d.z <= r2:
+			out.append(member)
+	if members.is_empty():
+		cells.erase(key)
 
 # ---------- units ----------
 func register_unit(unit: Node3D) -> void:
@@ -168,7 +176,7 @@ func unregister_unit(unit: Node3D) -> void:
 			_leaders.erase(k)
 
 func query_units_in_radius(pos: Vector3, radius: float) -> Array:
-	return _cell_query(_unit_cells, _unit_at, pos, radius, "is_dead")
+	return _cell_query(_unit_cells, pos, radius, "is_dead")
 
 ## Call BEFORE/AFTER changing faction_id; old_fid is the previous faction.
 func on_unit_faction_changed(unit: Node3D, old_fid: int, new_fid: int) -> void:
@@ -239,7 +247,7 @@ func unregister_wildlife(animal: Node3D) -> void:
 	_cell_remove(_wild_cells, _wild_at, animal.get_instance_id(), animal)
 
 func query_wildlife_in_radius(pos: Vector3, radius: float) -> Array:
-	return _cell_query(_wild_cells, _wild_at, pos, radius, "is_dead")
+	return _cell_query(_wild_cells, pos, radius, "is_dead")
 
 # ---------- buildings ----------
 func register_building(building: Node3D) -> void:
@@ -283,7 +291,7 @@ func unregister_building(building: Node3D) -> void:
 				break
 
 func query_buildings_in_radius(pos: Vector3, radius: float) -> Array:
-	return _cell_query(_bld_cells, _bld_at, pos, radius, "is_destroyed")
+	return _cell_query(_bld_cells, pos, radius, "is_destroyed")
 
 ## Mirrors GameState.get_faction_buildings semantics: destroyed buildings are excluded.
 func get_faction_buildings(faction_id: int, building_type: String = "", constructed_only: bool = false) -> Array:

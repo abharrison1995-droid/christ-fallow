@@ -86,6 +86,22 @@ func sample(x: int, z: int) -> float:
 	return _tiles[tz * TILES_ACROSS + tx].decode_u16((local_z * TILE_SIDE + local_x) * 2) * HEIGHT_UNIT
 
 
+## Exact R16 samples for one complete row, with the shared tile edges emitted once.
+func sample_row(z: int) -> PackedInt32Array:
+	z = clampi(z, 0, WORLD_QUADS)
+	var tile_z := mini(z / TILE_QUADS, TILES_ACROSS - 1)
+	var row_offset := (z - tile_z * TILE_QUADS) * TILE_SIDE * 2
+	var row := PackedInt32Array()
+	row.resize(WORLD_QUADS + 1)
+	for tile_x in range(TILES_ACROSS):
+		var tile := _tiles[tile_z * TILES_ACROSS + tile_x]
+		var first := tile_x * TILE_QUADS
+		var count := TILE_SIDE if tile_x == TILES_ACROSS - 1 else TILE_QUADS
+		for x in range(count):
+			row[first + x] = tile.decode_u16(row_offset + x * 2)
+	return row
+
+
 ## The two triangles match HeightMapShape3D and the finest render mesh.
 func height_at(point: Vector2) -> float:
 	var pixel := ((point - ORIGIN) / float(TILE_SPACING)).clamp(Vector2.ZERO, Vector2.ONE * WORLD_QUADS)
@@ -104,3 +120,28 @@ func height_at(point: Vector2) -> float:
 
 func ground(point: Vector3) -> Vector3:
 	return Vector3(point.x, height_at(Vector2(point.x, point.z)), point.z)
+
+
+## Heightfield-only ray for the terrain cursor and camera arm, including unloaded colliders.
+func ray_hit(origin: Vector3, direction: Vector3, distance: float) -> Variant:
+	var direction_xz := Vector2(direction.x, direction.z)
+	var step := float(TILE_SPACING) * 0.5 / maxf(direction_xz.length(), 0.16)
+	var last := 0.0
+	var along := minf(step, distance)
+	while along > last:
+		var probe := origin + direction * along
+		var on_ground := ground(probe)
+		if probe.y <= on_ground.y:
+			var near := last
+			var far := along
+			for i in range(10):
+				var mid := (near + far) * 0.5
+				probe = origin + direction * mid
+				if probe.y <= ground(probe).y:
+					far = mid
+				else:
+					near = mid
+			return ground(origin + direction * far)
+		last = along
+		along = minf(along + step, distance)
+	return null

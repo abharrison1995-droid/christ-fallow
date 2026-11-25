@@ -119,7 +119,7 @@ void fragment() {
 func setup(p_type: String, p_faction_id: int, p_pos: Vector3, p_rot_y: float = 0.0, p_constructed: bool = false) -> void:
 	building_type = p_type
 	faction_id = p_faction_id
-	global_position = p_pos
+	global_position = GameState.ground_for_overhaul(p_pos)
 	rotation.y = p_rot_y
 	is_constructed = p_constructed
 

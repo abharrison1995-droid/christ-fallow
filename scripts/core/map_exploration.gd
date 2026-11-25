@@ -12,6 +12,7 @@ var _origin := Vector2.ZERO
 var _explored := PackedByteArray()
 var _visible := PackedByteArray()
 var _mask: ImageTexture
+var _mask_pixels := PackedByteArray()
 var _mask_dirty := true
 
 
@@ -60,8 +61,13 @@ func reset(ground_size: Vector2, snapshot: Dictionary = {}) -> void:
 	enabled = snapshot.get("enabled", false)
 	# CampaignSave normalizes v4 sector lists and v5 bitsets into explored_flags.
 	var flags: PackedByteArray = snapshot.get("explored_flags", PackedByteArray())
+	_mask_pixels.resize(_explored.size() * 2)
+	_mask_pixels.fill(255)
 	if flags.size() == _explored.size():
 		_explored = flags.duplicate()
+		for id in range(_explored.size()):
+			if _explored[id] != 0:
+				_mask_pixels[id * 2 + 1] = 0
 	_mask = null
 	_mask_dirty = true
 
@@ -73,23 +79,15 @@ func clear_sight() -> void:
 func update_sight(units: Array, towers: Array) -> void:
 	if not enabled:
 		return
-	var visible := PackedByteArray()
-	visible.resize(_explored.size())
+	_visible.fill(0)
 	for unit in units:
 		if unit.hp > 0.0 and not unit.is_wounded:
-			_add_sight(visible, unit.global_position, LEADER_SIGHT if unit.is_leader else TRIBESMAN_SIGHT)
+			_add_sight(unit.global_position, LEADER_SIGHT if unit.is_leader else TRIBESMAN_SIGHT)
 	for tower in towers:
-		_add_sight(visible, tower.global_position, WATCHTOWER_SIGHT)
-	if visible == _visible:
-		return
-	_visible = visible
-	for id in range(visible.size()):
-		if visible[id] != 0 and _explored[id] == 0:
-			_explored[id] = 1
-			_mask_dirty = true
+		_add_sight(tower.global_position, WATCHTOWER_SIGHT)
 
 
-func _add_sight(visible: PackedByteArray, point: Vector3, radius: float) -> void:
+func _add_sight(point: Vector3, radius: float) -> void:
 	var origin := Vector2(point.x, point.z)
 	var extent := Vector2.ONE * radius
 	var first := _sector_at(origin - extent).max(Vector2i.ZERO)
@@ -101,7 +99,12 @@ func _add_sight(visible: PackedByteArray, point: Vector3, radius: float) -> void
 		for x in range(first.x, last.x + 1):
 			var dx := _origin.x + (float(x) + 0.5) * SECTOR_SIZE - origin.x
 			if dx * dx <= reach_squared:
-				visible[z * _dimensions.x + x] = 1
+				var id := z * _dimensions.x + x
+				_visible[id] = 1
+				if _explored[id] == 0:
+					_explored[id] = 1
+					_mask_pixels[id * 2 + 1] = 0
+					_mask_dirty = true
 
 
 func _sector_at(point: Vector2) -> Vector2i:
@@ -134,12 +137,7 @@ func shroud_texture() -> Texture2D:
 	if not enabled:
 		return null
 	if _mask_dirty:
-		var pixels := PackedByteArray()
-		pixels.resize(_explored.size() * 2)
-		for id in range(_explored.size()):
-			pixels[id * 2] = 255
-			pixels[id * 2 + 1] = 255 if _explored[id] == 0 else 0
-		var image := Image.create_from_data(_dimensions.x, _dimensions.y, false, Image.FORMAT_LA8, pixels)
+		var image := Image.create_from_data(_dimensions.x, _dimensions.y, false, Image.FORMAT_LA8, _mask_pixels)
 		if _mask == null:
 			_mask = ImageTexture.create_from_image(image)
 		else:
