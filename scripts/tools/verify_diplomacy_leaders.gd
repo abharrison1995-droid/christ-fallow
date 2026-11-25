@@ -134,14 +134,20 @@ func _check_succession_and_tribute(path: String) -> void:
 	_state.time_of_day = 23.95
 	var past_midnight := GameData.DAY_LENGTH_SECONDS / 24.0 * 0.06
 	_state._process(past_midnight)
-	_check(is_equal_approx(float(player_stock["food"]), food + 8.0 - player_ration) and is_equal_approx(float(payer_stock["food"]), 2.0)
-		and is_equal_approx(float(player_stock["flint"]), flint + 3.0) and is_equal_approx(float(payer_stock["flint"]), 1.0),
-		"A new day transfers actual food and flint stocks from a tributary")
+	_check(is_equal_approx(float(payer_stock["food"]), 2.0) and is_equal_approx(float(payer_stock["flint"]), 1.0),
+		"A new day deducts tribute stocks from tributary upon porter dispatch")
+	await _complete_tribute_porter(4)
+	_check(is_equal_approx(float(player_stock["food"]), food + 8.0 - player_ration)
+		and is_equal_approx(float(player_stock["flint"]), flint + 3.0),
+		"Tribute TravellingGroup delivers actual food and flint stocks to the player")
 	_check(_state.get_truce_days(0, 2) == 1.0, "A new day advances the truce")
 	_state.time_of_day = 23.95
 	_state._process(past_midnight)
-	_check(is_equal_approx(float(player_stock["food"]), food + 10.0 - 2.0 * player_ration) and is_zero_approx(float(payer_stock["food"])),
-		"An understocked tributary pays only its available resources")
+	_check(is_zero_approx(float(payer_stock["food"])),
+		"An understocked tributary deducts only its available resources")
+	await _complete_tribute_porter(4)
+	_check(is_equal_approx(float(player_stock["food"]), food + 10.0 - 2.0 * player_ration),
+		"Understocked tribute TravellingGroup delivers only available food")
 	_check(not _state.has_truce(0, 2) and _state.set_diplomatic_state(2, 0, GameData.DiplomaticState.AT_WAR),
 		"The declaration becomes valid after truce expiry")
 	_approach(_state.get_faction_leader(3))
@@ -184,6 +190,23 @@ func _has_label(node: Node, value: String) -> bool:
 		if label.text.contains(value):
 			return true
 	return false
+
+
+func _complete_tribute_porter(fid: int) -> void:
+	_state.travelling_groups.resolve_pending_routes(_state)
+	for gid: int in _state.travelling_groups.groups:
+		var g: Dictionary = _state.travelling_groups.groups[gid]
+		if g.get("finished") != true and g["kind"] == "tribute" and int(g["home_fid"]) == fid:
+			if g["state"] == "live":
+				var dest: Vector3 = _state.factions[0]["camp_position"]
+				for uid in (g["live_ids"] as Array).duplicate():
+					var u: Node = _state.travelling_groups._unit(_state, int(uid))
+					if u != null:
+						u.global_position = dest
+			else:
+				g["progress_m"] = float(g["route_len"])
+	_state.travelling_groups.step(_state, 0.25)
+	await process_frame
 
 
 func _check(condition: bool, caption: String) -> bool:

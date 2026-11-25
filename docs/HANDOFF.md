@@ -35,9 +35,21 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O4b world economy (Steps 1–2 complete).** Signature resources (Step 1) and Level 5 regional Outposts (Step 2) are implemented and verified, including local storage, procedural `Stock_Empty`/`Half`/`Full` contract visuals, stationed workers, porters, raid destruction, rival outposts, and v5 persistence. Next: TravellingGroups physical traffic (Step 3), distance rings (Step 4), distant colony simulation (Step 5), and pacing playtests (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 2 results](#o4b-step-2-outposts-verification)
+2. **Continue O4b world economy (Steps 1–3 complete).** Signature resources (Step 1), Level 5 regional Outposts (Step 2), and `TravellingGroups` physical traffic (Step 3) are implemented and verified, including portal-routed raids, outpost porters, tribute porters, and scouts with 400 m / 460 m detail hysteresis, strict per-ID conservation ledger, road ambush loss, truce turn-back, and v5 persistence. Next: distance rings (Step 4), distant colony simulation (Step 5), and pacing playtests (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 3 results](#o4b-step-3-travelling-groups-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O4b Step 3 travelling groups verification
+
+All runs used `--height-dir=$terrainTiles` at 1280×720, `--fixed-fps 60 --disable-vsync --quit-after 7000`, Forward+ Vulkan, with fresh isolated scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` per run.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_travelling_groups` | Exit 0 (31 PASS, 0 errors). Portal-routed rival raids/tribute/scouts, 400 m materialize / 460 m dematerialize hysteresis (units & Watchtower), player Outpost porter staying live > 460 m, truce turn-back, ambush permanent ID drop and cargo loss, duplicate-ID save rejection, `_next_unit_id` advance, and single-delivery warm & cold v5 reloads passed. `cf-d2763a/godot.log` |
+| `verify_world_economy` | Exit 0 (57 PASS, 0 errors). Regional stocks, Level 5 Outposts, live player & abstract rival `TravellingGroups` porter batches, and v5 round trips passed. `cf-6bb5f4/godot.log` |
+| `verify_diplomacy_leaders` | Exit 0, clean log. Leader encounters, truces, and midnight tributary deductions + `TravellingGroups` porter delivery passed. `cf-baff9d/godot.log` |
+| `verify_warband_rally` | Exit 0 (24 PASS, 0 errors). Rally orders, ford/gate traversal, truce protection, and reload passed. `cf-92a751/godot.log` |
+| `verify_campaign_save` | Exit 0, clean log. Full v5 save/load validation passed. `cf-695071/godot.log` |
 
 ### O4b Step 2 outposts verification
 

@@ -1,0 +1,653 @@
+extends RefCounted
+## Physical route agents (raids, porters, tribute, scouts) with 400m/460m detail hysteresis
+## and a strict per-unit-ID conservation ledger across abstract/live transitions and saves.
+
+const Data = preload("res://scripts/core/game_data.gd")
+const CampaignSave = preload("res://scripts/core/campaign_save.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+
+const DETAIL_ENTER_M := 400.0
+const DETAIL_EXIT_M := 460.0
+const TICK_INTERVAL := 0.25
+const ARRIVAL_TOLERANCE_M := 6.0
+const RAID_MAX_DURATION_S := 45.0
+const VALID_KINDS := ["raid", "porter", "tribute", "scout"]
+const VALID_LEGS := ["out", "back"]
+const VALID_STATES := ["abstract", "live"]
+
+var next_group_id: int = 1
+var groups: Dictionary = {}
+var _tick_accum: float = 0.0
+var _colony_sim: RefCounted = null
+
+
+func reset() -> void:
+	next_group_id = 1
+	groups.clear()
+	_tick_accum = 0.0
+
+
+func set_colony_simulation(sim: RefCounted) -> void:
+	_colony_sim = sim
+
+
+func launch_group(
+	state: Node,
+	kind: String,
+	home_fid: int,
+	members_units: Array,
+	origin: Vector3,
+	destination: Vector3,
+	target_fid: int = -1,
+	cargo: Dictionary = {},
+	home_site_id: String = "",
+	spend_cargo_from_home: bool = false
+) -> int:
+	if state == null or not VALID_KINDS.has(kind):
+		return -1
+	if members_units.is_empty():
+		return -1
+
+	var clean_cargo := {}
+	for k: String in cargo:
+		var amt := maxf(0.0, float(cargo[k]))
+		if amt <= 0.0:
+			continue
+		if spend_cargo_from_home:
+			if not state.spend_resources(home_fid, {k: amt}):
+				continue
+		clean_cargo[k] = amt
+
+	var id := next_group_id
+	next_group_id += 1
+
+	var sources := _detail_sources(state)
+	var start_live := (home_fid == 0) or _near(origin, sources, DETAIL_ENTER_M)
+	var live_ids: Array[int] = []
+	var snaps: Array = []
+
+	for m in members_units:
+		if m is Dictionary:
+			snaps.append((m as Dictionary).duplicate(true))
+		elif is_instance_valid(m) and not m.get("is_dead") and not m.get("is_wounded") and not m.get("is_leader") and not m.get("is_child"):
+			if start_live:
+				m.travel_group_id = id
+				m.travel_target = destination
+				m.is_raiding = false
+				m.assigned_outpost_id = ""
+				live_ids.append(int(m.unit_id))
+			else:
+				var s: Dictionary = m.serialize()
+				s["travel_group_id"] = id
+				s["travel_move_speed"] = float(m.move_speed)
+				s["is_raiding"] = false
+				s["assigned_outpost_id"] = ""
+				snaps.append(s)
+				state.units_container.remove_child(m)
+				m.queue_free()
+
+	if live_ids.is_empty() and snaps.is_empty():
+		return -1
+
+	var group_state := "live" if (not live_ids.is_empty() and snaps.is_empty()) else "abstract"
+	if group_state == "abstract" and not live_ids.is_empty():
+		for uid in live_ids:
+			var u := _unit(state, uid)
+			if u != null:
+				var s: Dictionary = u.serialize()
+				s["travel_group_id"] = id
+				s["travel_move_speed"] = float(u.move_speed)
+				snaps.append(s)
+				state.units_container.remove_child(u)
+				u.queue_free()
+		live_ids.clear()
+
+	var route_info := _build_route(state, origin, destination)
+	var g := {
+		"id": id,
+		"kind": kind,
+		"home_fid": home_fid,
+		"target_fid": target_fid,
+		"home_site_id": home_site_id,
+		"origin_pos": origin,
+		"target_pos": destination,
+		"leg": "out",
+		"state": group_state,
+		"route": route_info["route"],
+		"route_len": route_info["route_len"],
+		"route_req_id": route_info["req_id"],
+		"progress_m": 0.0,
+		"speed": 6.0,
+		"cargo": clean_cargo,
+		"delivered": false,
+		"members": snaps,
+		"live_ids": live_ids,
+		"raiding_engaged": false,
+		"raid_elapsed": 0.0,
+		"finished": false,
+	}
+	g["speed"] = _compute_speed(state, g)
+	groups[id] = g
+	if group_state == "live":
+		var target_pt := point_at(g, 14.0)
+		for uid in live_ids:
+			var u := _unit(state, uid)
+			if u != null:
+				u.travel_target = Vector3(target_pt.x, u.global_position.y, target_pt.z)
+	return id
+
+
+func launch_abstract_group(
+	state: Node,
+	kind: String,
+	home_fid: int,
+	snaps: Array,
+	origin: Vector3,
+	destination: Vector3,
+	target_fid: int = -1,
+	cargo: Dictionary = {},
+	home_site_id: String = ""
+) -> int:
+	return launch_group(state, kind, home_fid, snaps, origin, destination, target_fid, cargo, home_site_id, false)
+
+
+func tick(state: Node, delta: float) -> void:
+	if state == null or not state.game_active or state.is_paused or state.campaign_finished:
+		return
+	_tick_accum += delta
+	if _tick_accum < TICK_INTERVAL:
+		return
+	var dt := _tick_accum
+	_tick_accum = 0.0
+	step(state, dt)
+
+
+func step(state: Node, dt: float) -> void:
+	var sources := _detail_sources(state)
+	var nav = state.get_overhaul_navigation()
+	for id: int in groups.keys():
+		var g: Dictionary = groups[id]
+		if g.get("finished") == true:
+			continue
+
+		if int(g.get("route_req_id", -1)) >= 0 and nav != null:
+			var reply: Variant = nav.take_path(int(g["route_req_id"]))
+			if reply != null:
+				g["route_req_id"] = -1
+				var pts: PackedVector3Array = (reply as Dictionary).get("path", PackedVector3Array())
+				if not pts.is_empty():
+					var from_p: Vector3 = g["origin_pos"] if g["leg"] == "out" else g["target_pos"]
+					var to_p: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
+					var new_route := _pack_route(from_p, pts, to_p)
+					g["route"] = new_route
+					g["route_len"] = _route_length(new_route)
+					g["progress_m"] = clampf(float(g["progress_m"]), 0.0, float(g["route_len"]))
+
+		if g.get("raiding_engaged") == true:
+			_tick_live_raid_engagement(state, g, dt)
+			continue
+
+		if g["state"] == "abstract":
+			if int(g.get("route_req_id", -1)) < 0:
+				g["progress_m"] = minf(float(g["route_len"]), float(g["progress_m"]) + float(g["speed"]) * dt)
+			if _near(position_of(g), sources, DETAIL_ENTER_M):
+				materialize(state, g)
+		else:
+			_drop_lost_members(state, g)
+			if (g["live_ids"] as Array).is_empty():
+				_finish(g)
+				continue
+			g["progress_m"] = _project_live_progress(state, g)
+			var lookahead := point_at(g, float(g["progress_m"]) + 14.0)
+			for uid in g["live_ids"]:
+				var u := _unit(state, int(uid))
+				if u != null:
+					u.travel_target = Vector3(lookahead.x, u.global_position.y, lookahead.z)
+			if int(g["home_fid"]) != 0 and not _near(position_of(g), sources, DETAIL_EXIT_M):
+				dematerialize(state, g)
+
+		if float(g["progress_m"]) >= maxf(0.0, float(g["route_len"]) - ARRIVAL_TOLERANCE_M):
+			_arrive(state, g)
+
+
+func materialize(state: Node, g: Dictionary) -> void:
+	if g["state"] == "live":
+		return
+	var centre: Vector3 = position_of(g)
+	var ahead: Vector3 = point_at(g, float(g["progress_m"]) + 6.0)
+	var fwd := Vector3(ahead.x - centre.x, 0.0, ahead.z - centre.z)
+	fwd = fwd.normalized() if fwd.length_squared() > 0.01 else Vector3.FORWARD
+	var side := Vector3(-fwd.z, 0.0, fwd.x)
+	var u_script := load("res://scripts/entities/human_unit.gd")
+	var nav = state.valley_nav
+	var i := 0
+	for s in g["members"]:
+		var u := CharacterBody3D.new()
+		u.set_script(u_script)
+		state.units_container.add_child(u)
+		var pos := centre - fwd * (1.6 * float(i / 2)) + side * (1.4 if i % 2 == 0 else -1.4)
+		if nav != null and nav.is_ready() and nav.is_cell_blocked(nav.world_to_cell(pos)):
+			var found_pos := pos
+			var placed := false
+			for ring in [2.5, 5.0, 8.0]:
+				for seg in range(8):
+					var ang := float(seg) * TAU / 8.0
+					var cand := centre + Vector3(cos(ang) * ring, 0.0, sin(ang) * ring)
+					if not nav.is_cell_blocked(nav.world_to_cell(cand)):
+						found_pos = cand
+						placed = true
+						break
+				if placed:
+					break
+			pos = found_pos
+		pos = state.ground_for_overhaul(pos)
+		var snap: Dictionary = (s as Dictionary).duplicate(true)
+		snap.erase("travel_move_speed")
+		snap["pos"] = [pos.x, pos.y, pos.z]
+		snap["is_raiding"] = false
+		var ok: bool = CampaignSave._unpack_unit(snap)
+		if not ok:
+			state.units_container.remove_child(u)
+			u.queue_free()
+			continue
+		u.restore_snapshot(snap)
+		u.travel_group_id = int(g["id"])
+		u.travel_target = Vector3(ahead.x, u.global_position.y, ahead.z)
+		(g["live_ids"] as Array).append(int(snap["unit_id"]))
+		i += 1
+	g["members"] = []
+	g["state"] = "live"
+	state.spatial_index.rebuild_from_world(state.world_node)
+
+
+func dematerialize(state: Node, g: Dictionary) -> void:
+	if g["state"] == "abstract":
+		return
+	var snaps := []
+	for uid in g["live_ids"]:
+		var u := _unit(state, int(uid))
+		if u == null or u.get("is_dead") == true:
+			continue
+		var s: Dictionary = u.serialize()
+		s["travel_move_speed"] = float(u.move_speed)
+		s["travel_group_id"] = int(g["id"])
+		snaps.append(s)
+		state.units_container.remove_child(u)
+		u.queue_free()
+	g["members"] = snaps
+	g["live_ids"] = []
+	g["state"] = "abstract"
+	g["speed"] = _compute_speed(state, g)
+
+
+func turn_back_raids_between(state: Node, a: int, b: int) -> void:
+	for id: int in groups.keys():
+		var g: Dictionary = groups[id]
+		if g.get("finished") == true or g["kind"] != "raid":
+			continue
+		var hf := int(g["home_fid"])
+		var tf := int(g["target_fid"])
+		if (hf == a and tf == b) or (hf == b and tf == a):
+			g["raiding_engaged"] = false
+			for uid in g["live_ids"]:
+				var u := _unit(state, int(uid))
+				if u != null:
+					u.is_raiding = false
+			if g["leg"] == "out":
+				_flip_to_return_leg(state, g)
+
+
+func resolve_pending_routes(state: Node, max_steps: int = 200) -> void:
+	var nav = state.get_overhaul_navigation()
+	if nav == null:
+		return
+	for _i in range(max_steps):
+		var any_pending := false
+		for id: int in groups:
+			if not groups[id].get("finished", false) and int(groups[id].get("route_req_id", -1)) >= 0:
+				any_pending = true
+				break
+		if not any_pending and nav.idle():
+			break
+		nav.poll()
+		step(state, 0.0)
+		OS.delay_msec(2)
+
+
+func _tick_live_raid_engagement(state: Node, g: Dictionary, dt: float) -> void:
+	_drop_lost_members(state, g)
+	if (g["live_ids"] as Array).is_empty():
+		_finish(g)
+		return
+	g["raid_elapsed"] = float(g.get("raid_elapsed", 0.0)) + dt
+	var hf := int(g["home_fid"])
+	var tf := int(g["target_fid"])
+	var target_pos: Vector3 = g["target_pos"]
+	var keep_fighting: bool = (not bool(state.has_truce(hf, tf))) and float(g["raid_elapsed"]) < RAID_MAX_DURATION_S
+	if keep_fighting:
+		var any_active := false
+		for uid in g["live_ids"]:
+			var u := _unit(state, int(uid))
+			if u != null and u.get("is_raiding") == true:
+				any_active = true
+				break
+		keep_fighting = any_active
+	if not keep_fighting:
+		g["raiding_engaged"] = false
+		for uid in g["live_ids"]:
+			var u := _unit(state, int(uid))
+			if u != null:
+				u.is_raiding = false
+		_flip_to_return_leg(state, g)
+
+
+func _arrive(state: Node, g: Dictionary) -> void:
+	if g["leg"] == "out":
+		var kind := str(g["kind"])
+		var tf := int(g["target_fid"])
+		if (kind == "porter" or kind == "tribute") and not g["delivered"] and not (g["cargo"] as Dictionary).is_empty():
+			if state.factions.has(tf):
+				var delivered_parts := PackedStringArray()
+				for k: String in g["cargo"]:
+					var amt := float(g["cargo"][k])
+					if amt > 0.0:
+						state.add_resource(tf, k, amt)
+						delivered_parts.append("%.0f %s" % [amt, Data.resource_label(k)])
+				g["delivered"] = true
+				g["cargo"] = {}
+				if tf == 0 and not delivered_parts.is_empty():
+					var label := "Tribute" if kind == "tribute" else "Porter"
+					state.push_log("%s delivered %s!" % [label, ", ".join(delivered_parts)], "success")
+		elif kind == "raid" and tf >= 0:
+			if _colony_sim != null and _colony_sim.has_method("is_simplified") and _colony_sim.is_simplified(tf):
+				_colony_sim.resolve_abstract_battle(state, g, tf)
+				if (g["members"] as Array).is_empty() and (g["live_ids"] as Array).is_empty():
+					_finish(g)
+					return
+			else:
+				if g["state"] == "abstract":
+					materialize(state, g)
+				if not (g["live_ids"] as Array).is_empty():
+					g["raiding_engaged"] = true
+					g["raid_elapsed"] = 0.0
+					for uid in g["live_ids"]:
+						var u := _unit(state, int(uid))
+						if u != null:
+							u.is_raiding = true
+							u.raid_target_pos = g["target_pos"]
+					return
+		_flip_to_return_leg(state, g)
+		return
+	_disband(state, g)
+
+
+func _flip_to_return_leg(state: Node, g: Dictionary) -> void:
+	g["leg"] = "back"
+	var nav = state.get_overhaul_navigation()
+	if int(g.get("route_req_id", -1)) >= 0 and nav != null:
+		nav.cancel_path(int(g["route_req_id"]))
+		g["route_req_id"] = -1
+	var r: Array = (g["route"] as Array).duplicate(true)
+	r.reverse()
+	g["route"] = r
+	g["route_len"] = _route_length(r)
+	g["progress_m"] = 0.0
+
+
+func _disband(state: Node, g: Dictionary) -> void:
+	var home := int(g["home_fid"])
+	var site_id := str(g.get("home_site_id", ""))
+	var outpost: Node = OutpostRules.get_site_outpost(state, site_id) if not site_id.is_empty() else null
+	var valid_outpost := outpost != null and int(outpost.get("faction_id")) == home
+	if _colony_sim != null and _colony_sim.has_method("is_simplified") and _colony_sim.is_simplified(home):
+		if g["state"] == "live":
+			dematerialize(state, g)
+		_colony_sim.add_members(home, g["members"])
+	elif g["state"] == "live":
+		for uid in g["live_ids"]:
+			var u := _unit(state, int(uid))
+			if u != null:
+				u.travel_group_id = -1
+				u.is_raiding = false
+				if valid_outpost and u.role != Data.Role.WARRIOR and u.role != Data.Role.TRAINEE:
+					OutpostRules.assign_worker_to_outpost(state, u, outpost)
+	else:
+		var home_pos: Vector3 = outpost.global_position if valid_outpost else state.factions[home]["camp_position"]
+		var u_script := load("res://scripts/entities/human_unit.gd")
+		var i := 0
+		for s in g["members"]:
+			var u := CharacterBody3D.new()
+			u.set_script(u_script)
+			state.units_container.add_child(u)
+			var pos: Vector3 = state.ground_for_overhaul(home_pos + Vector3(2.0 + float(i % 4), 0.0, 2.5 + float(i / 4)))
+			var snap: Dictionary = (s as Dictionary).duplicate(true)
+			snap.erase("travel_move_speed")
+			snap["pos"] = [pos.x, pos.y, pos.z]
+			snap["travel_group_id"] = -1
+			snap["is_raiding"] = false
+			if CampaignSave._unpack_unit(snap):
+				u.restore_snapshot(snap)
+				if valid_outpost and u.role != Data.Role.WARRIOR and u.role != Data.Role.TRAINEE:
+					OutpostRules.assign_worker_to_outpost(state, u, outpost)
+			else:
+				state.units_container.remove_child(u)
+				u.queue_free()
+			i += 1
+	g["members"] = []
+	g["live_ids"] = []
+	_finish(g)
+
+
+func _finish(g: Dictionary) -> void:
+	g["finished"] = true
+	g["raiding_engaged"] = false
+
+
+func _drop_lost_members(state: Node, g: Dictionary) -> void:
+	var kept: Array[int] = []
+	var home := int(g["home_fid"])
+	for uid in g["live_ids"]:
+		var u := _unit(state, int(uid))
+		if u != null and u.get("is_dead") != true and u.get("is_wounded") != true and int(u.faction_id) == home:
+			kept.append(int(uid))
+		elif u != null:
+			u.travel_group_id = -1
+	g["live_ids"] = kept
+
+
+func _project_live_progress(state: Node, g: Dictionary) -> float:
+	var best := INF
+	var route: Array = g["route"]
+	for uid in g["live_ids"]:
+		var u := _unit(state, int(uid))
+		if u == null:
+			continue
+		var p := Vector2(u.global_position.x, u.global_position.z)
+		var best_dist_sq := INF
+		var proj_m := 0.0
+		var acc_m := 0.0
+		for i in range(route.size() - 1):
+			var a := Vector2(float(route[i][0]), float(route[i][1]))
+			var b := Vector2(float(route[i + 1][0]), float(route[i + 1][1]))
+			var seg := a.distance_to(b)
+			var on_seg := Geometry2D.get_closest_point_to_segment(p, a, b)
+			var d_sq := p.distance_squared_to(on_seg)
+			if d_sq < best_dist_sq:
+				best_dist_sq = d_sq
+				proj_m = acc_m + a.distance_to(on_seg)
+			acc_m += seg
+		best = minf(best, proj_m)
+	return float(g["progress_m"]) if best == INF else best
+
+
+func _detail_sources(state: Node) -> Array[Vector3]:
+	var sources: Array[Vector3] = []
+	var leader := state.get_faction_leader(0) as Node3D
+	if is_instance_valid(leader):
+		sources.append(leader.global_position)
+	for u in state.get_faction_units(0, true):
+		if is_instance_valid(u):
+			sources.append((u as Node3D).global_position)
+	for tower in state.get_faction_buildings(0, "WATCHTOWER", true):
+		if is_instance_valid(tower):
+			sources.append((tower as Node3D).global_position)
+	for outpost in state.get_faction_buildings(0, "OUTPOST", true):
+		if is_instance_valid(outpost):
+			sources.append((outpost as Node3D).global_position)
+	return sources
+
+
+static func _near(p: Vector3, sources: Array[Vector3], radius: float) -> bool:
+	var r_sq := radius * radius
+	var px := p.x
+	var pz := p.z
+	for s in sources:
+		var dx := s.x - px
+		var dz := s.z - pz
+		if dx * dx + dz * dz <= r_sq:
+			return true
+	return false
+
+
+func _build_route(state: Node, origin: Vector3, destination: Vector3) -> Dictionary:
+	var nav = state.get_overhaul_navigation()
+	if nav != null:
+		if nav.can_traverse(origin, destination):
+			var direct := [[origin.x, origin.z], [destination.x, destination.z]]
+			return {"route": direct, "route_len": _route_length(direct), "req_id": -1}
+		var req_id: int = nav.request_path(origin, destination)
+		var fallback := [[origin.x, origin.z], [destination.x, destination.z]]
+		return {"route": fallback, "route_len": _route_length(fallback), "req_id": req_id}
+	var path: PackedVector3Array = state.valley_nav.find_path(origin, destination)
+	var packed := _pack_route(origin, path, destination)
+	return {"route": packed, "route_len": _route_length(packed), "req_id": -1}
+
+
+static func _pack_route(origin: Vector3, pts: PackedVector3Array, destination: Vector3) -> Array:
+	var out := [[origin.x, origin.z]]
+	for p in pts:
+		var prev: Array = out[-1]
+		if Vector2(float(prev[0]), float(prev[1])).distance_squared_to(Vector2(p.x, p.z)) > 0.25:
+			out.append([p.x, p.z])
+	var last: Array = out[-1]
+	if Vector2(float(last[0]), float(last[1])).distance_squared_to(Vector2(destination.x, destination.z)) > 0.25 or out.size() == 1:
+		out.append([destination.x, destination.z])
+	return out
+
+
+static func _route_length(route: Array) -> float:
+	var total := 0.0
+	for i in range(route.size() - 1):
+		total += Vector2(float(route[i][0]), float(route[i][1])).distance_to(Vector2(float(route[i + 1][0]), float(route[i + 1][1])))
+	return total
+
+
+func point_at(g: Dictionary, dist: float) -> Vector3:
+	var route: Array = g["route"]
+	if route.is_empty():
+		return Vector3.ZERO
+	var left := clampf(dist, 0.0, float(g["route_len"]))
+	for i in range(route.size() - 1):
+		var a := Vector2(float(route[i][0]), float(route[i][1]))
+		var b := Vector2(float(route[i + 1][0]), float(route[i + 1][1]))
+		var seg := a.distance_to(b)
+		if left <= seg or i == route.size() - 2:
+			var p := a.lerp(b, clampf(left / maxf(seg, 0.001), 0.0, 1.0))
+			return Vector3(p.x, 0.0, p.y)
+		left -= seg
+	return Vector3(float(route[-1][0]), 0.0, float(route[-1][1]))
+
+
+func position_of(g: Dictionary) -> Vector3:
+	return point_at(g, float(g["progress_m"]))
+
+
+func _compute_speed(state: Node, g: Dictionary) -> float:
+	var s := INF
+	for m in g["members"]:
+		s = minf(s, float((m as Dictionary).get("travel_move_speed", 5.8)))
+	for uid in g["live_ids"]:
+		var u := _unit(state, int(uid))
+		if u != null:
+			s = minf(s, float(u.move_speed))
+	return 5.8 if s == INF else maxf(2.5, s)
+
+
+func _unit(state: Node, uid: int) -> Node:
+	if state.units_container == null:
+		return null
+	for u in state.units_container.get_children():
+		if is_instance_valid(u) and not u.is_queued_for_deletion() and int(u.get("unit_id")) == uid:
+			return u
+	return null
+
+
+func serialize() -> Dictionary:
+	var out_groups := {}
+	for id: int in groups:
+		var g: Dictionary = (groups[id] as Dictionary).duplicate(true)
+		if g.get("finished") == true:
+			continue
+		if g.get("origin_pos") is Vector3:
+			g["origin_pos"] = CampaignSave.pack_position(g["origin_pos"])
+		if g.get("target_pos") is Vector3:
+			g["target_pos"] = CampaignSave.pack_position(g["target_pos"])
+		var packed_members := []
+		for m in g.get("members", []):
+			var md: Dictionary = (m as Dictionary).duplicate(true)
+			for pk in ["pos", "hold_position", "raid_target_pos", "travel_target"]:
+				if md.get(pk) is Vector3:
+					md[pk] = CampaignSave.pack_position(md[pk])
+			packed_members.append(md)
+		g["members"] = packed_members
+		g["route_req_id"] = -1
+		out_groups[str(id)] = g
+	return {"next_group_id": next_group_id, "groups": out_groups}
+
+
+func restore(data: Dictionary, state: Node) -> void:
+	groups.clear()
+	next_group_id = maxi(1, int(data.get("next_group_id", 1)))
+	var saved: Dictionary = data.get("groups", {})
+	for key in saved:
+		var g: Dictionary = (saved[key] as Dictionary).duplicate(true)
+		var gid := int(g["id"])
+		g["id"] = gid
+		var ids: Array[int] = []
+		for uid in g.get("live_ids", []):
+			var u := _unit(state, int(uid))
+			if u != null and u.get("is_dead") != true:
+				u.travel_group_id = gid
+				ids.append(int(uid))
+		g["live_ids"] = ids
+		if int(g.get("route_req_id", -1)) < 0 and (g["route"] as Array).size() <= 2:
+			var nav = state.get_overhaul_navigation()
+			var from_p: Vector3 = g["origin_pos"] if g["leg"] == "out" else g["target_pos"]
+			var to_p: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
+			if nav != null and not nav.can_traverse(from_p, to_p):
+				g["route_req_id"] = nav.request_path(from_p, to_p)
+		groups[gid] = g
+
+
+func build_ledger(state: Node, fids: Array = [0, 1, 2, 3, 4, 6]) -> Dictionary:
+	var where := {}
+	var dupes := []
+	var add := func(uid: int, place: String) -> void:
+		if where.has(uid):
+			dupes.append([uid, where[uid], place])
+		else:
+			where[uid] = place
+	if state.units_container != null:
+		for u in state.units_container.get_children():
+			if is_instance_valid(u) and not u.is_queued_for_deletion() and not u.get("is_dead") and int(u.get("faction_id")) in fids:
+				var gid := int(u.get("travel_group_id"))
+				add.call(int(u.get("unit_id")), "live:%d%s" % [int(u.get("faction_id")), (":group%d" % gid) if gid >= 0 else ""])
+	if _colony_sim != null and _colony_sim.has_method("collect_ledger_ids"):
+		_colony_sim.collect_ledger_ids(add)
+	for gid: int in groups:
+		var g: Dictionary = groups[gid]
+		if g.get("finished") == true:
+			continue
+		for s in g["members"]:
+			add.call(int((s as Dictionary)["unit_id"]), "group:%d" % gid)
+	return {"where": where, "dupes": dupes}

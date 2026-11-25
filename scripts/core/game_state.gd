@@ -32,6 +32,7 @@ const OverhaulNavigation = preload("res://scripts/core/overhaul_navigation.gd")
 const TerrainCache = preload("res://scripts/core/campaign_terrain_cache.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
+const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
 
@@ -74,6 +75,7 @@ var spatial_index = SpatialIndex.new()
 var valley_nav = ValleyNavigation.new()
 var valley_layout := Layout.new()
 var map_exploration := MapExploration.new()
+var travelling_groups := TravellingGroups.new()
 var _terrain_cache := TerrainCache.new()
 var _campaign_nav: OverhaulNavigation
 
@@ -156,6 +158,7 @@ func _process(delta: float) -> void:
 	_combat_music_timer = maxf(0.0, _combat_music_timer - delta)
 	_revolt_stagger_cd = maxf(0.0, _revolt_stagger_cd - delta)
 	ArenaRules.tick_bout(self, delta)
+	travelling_groups.tick(self, delta)
 	_guide_refresh_remaining -= delta
 	if _guide_refresh_remaining <= 0.0:
 		_guide_refresh_remaining = 0.35
@@ -344,6 +347,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	builder_tip_shown = false
 	obsidian_cache_claimed = false
 	signature_samples.clear()
+	travelling_groups.reset()
 	_revolt_stagger_cd = 0.0
 	factions.clear()
 	diplomacy.clear()
@@ -464,7 +468,14 @@ func _on_new_day() -> void:
 
 func get_daily_food_cost(faction_id: int) -> float:
 	var faction: Dictionary = factions.get(faction_id, {})
-	return ColonyUpkeep.food_required(faction, get_faction_units(faction_id, true)) + (_militia_food if faction_id == 0 else 0.0)
+	var members: Array = get_faction_units(faction_id, true)
+	if travelling_groups != null:
+		for gid: int in travelling_groups.groups:
+			var g: Dictionary = travelling_groups.groups[gid]
+			if g.get("finished") != true and int(g["home_fid"]) == faction_id:
+				for m in g.get("members", []):
+					members.append(m)
+	return ColonyUpkeep.food_required(faction, members) + (_militia_food if faction_id == 0 else 0.0)
 
 
 func _deliver_tribute(faction_id: int) -> void:
@@ -1212,6 +1223,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["obsidian_cache_claimed"] = true
 	if not signature_samples.is_empty():
 		save_payload["signature_samples"] = signature_samples
+	if not travelling_groups.groups.is_empty():
+		save_payload["travelling_groups"] = travelling_groups.serialize()
 	_refresh_map_sight()
 	var exploration := map_exploration.serialize()
 	if not exploration.is_empty():
@@ -1313,6 +1326,11 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	_next_unit_id = 1
 	for unit in parsed["units"]:
 		_next_unit_id = maxi(_next_unit_id, int(unit.get("unit_id", 0)) + 1)
+	var tg_saved: Dictionary = parsed.get("travelling_groups", {}).get("groups", {})
+	for g_key in tg_saved:
+		var g_dict: Dictionary = tg_saved[g_key]
+		for m in g_dict.get("members", []):
+			_next_unit_id = maxi(_next_unit_id, int((m as Dictionary).get("unit_id", 0)) + 1)
 	var restored_ids := {}
 	for unit in parsed["units"]:
 		var id := int(unit.get("unit_id", 0))
@@ -1330,6 +1348,7 @@ func end_campaign() -> void:
 	map_exploration.reset(valley_layout.ground_size)
 	obsidian_cache_claimed = false
 	signature_samples.clear()
+	travelling_groups.reset()
 	_map_sight_remaining = 0.0
 	game_active = false
 	is_paused = false

@@ -8,6 +8,7 @@ const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTIN
 var faction_id: int = 0
 var _ai_timer: float = 0.0
 var _raid_cooldown: float = 45.0
+var _scout_cooldown: float = 65.0
 var _caveman_spawn_timer: float = 28.0
 var _diplomacy_event_cd: float = 35.0
 
@@ -16,6 +17,7 @@ func setup(p_faction_id: int) -> void:
 	faction_id = p_faction_id
 	_ai_timer = randf_range(1.5, 4.0)
 	_raid_cooldown = randf_range(50.0, 85.0)
+	_scout_cooldown = randf_range(55.0, 90.0)
 	_diplomacy_event_cd = randf_range(35.0, 65.0)
 	_caveman_spawn_timer = 32.0 if faction_id == 5 else 28.0
 
@@ -23,6 +25,7 @@ func setup(p_faction_id: int) -> void:
 func serialize() -> Dictionary:
 	return {
 		"raid_cooldown": maxf(0.0, _raid_cooldown),
+		"scout_cooldown": maxf(0.0, _scout_cooldown),
 		"caveman_spawn_timer": maxf(0.0, _caveman_spawn_timer),
 		"diplomacy_event_cd": maxf(0.0, _diplomacy_event_cd),
 	}
@@ -32,6 +35,8 @@ func restore_from_save(data: Dictionary) -> void:
 	setup(faction_id)
 	if data.has("raid_cooldown"):
 		_raid_cooldown = maxf(0.0, float(data["raid_cooldown"]))
+	if data.has("scout_cooldown"):
+		_scout_cooldown = maxf(0.0, float(data["scout_cooldown"]))
 	if data.has("caveman_spawn_timer"):
 		_caveman_spawn_timer = maxf(0.0, float(data["caveman_spawn_timer"]))
 	if data.has("diplomacy_event_cd"):
@@ -188,6 +193,7 @@ func _process(delta: float) -> void:
 
 	_ai_timer -= delta
 	_raid_cooldown = maxf(0.0, _raid_cooldown - delta)
+	_scout_cooldown = maxf(0.0, _scout_cooldown - delta)
 	_diplomacy_event_cd = maxf(0.0, _diplomacy_event_cd - delta)
 	if _ai_timer <= 0.0:
 		_ai_timer = 5.0
@@ -259,7 +265,7 @@ func _run_rival_leader_ai() -> void:
 	# 1. Dynamic Economy, Combined-Arms & Auto-Equip
 	var adults := []
 	for u in units:
-		if not u.get("is_leader") and not u.get("is_child"):
+		if not u.get("is_leader") and not u.get("is_child") and int(u.get("travel_group_id")) < 0:
 			adults.append(u)
 
 	var desired_warriors: int = maxi(3, int(float(adults.size()) * 0.45))
@@ -384,7 +390,10 @@ func _run_rival_leader_ai() -> void:
 		elif p_state == GameData.DiplomaticState.NEUTRAL and p_op <= -30 and (personality_val == GameData.AIPersonality.WARLORD or personality_val == GameData.AIPersonality.ZEALOT):
 			GameState.push_log("%s warns your tribe: 'Guard your palisades — war approaches!'" % fdata["leader_name"], "warning")
 
-	# 5. AI-vs-AI & Player Diplomacy + Distinct Personality Raids
+	# 5. AI-vs-AI & Player Diplomacy + Distinct Personality Raids & Scouts
+	if not home_under_attack and not GameState.is_raid_grace_active() and _scout_cooldown <= 0.0:
+		if _try_dispatch_rival_scout(warriors, camp):
+			_scout_cooldown = randf_range(80.0, 120.0)
 	if _raid_cooldown > 0.0 or home_under_attack or GameState.is_raid_grace_active():
 		return
 
@@ -396,6 +405,37 @@ func _run_rival_leader_ai() -> void:
 			return
 		launch_raid_against(target_fid)
 		_raid_cooldown = 75.0 if personality != GameData.AIPersonality.OPPORTUNIST else 55.0
+
+
+func _try_dispatch_rival_scout(warriors: Array, camp: Vector3) -> bool:
+	if GameState.travelling_groups == null or warriors.size() < 3:
+		return false
+	var scout: Node = null
+	for w in warriors:
+		if is_instance_valid(w) and int(w.get("travel_group_id")) < 0 and not w.get("is_wounded") and not w.get("is_raiding"):
+			scout = w
+			break
+	if scout == null:
+		return false
+	var target_pos := Vector3.ZERO
+	var target_fid := -1
+	var candidates: Array = []
+	for other_fid: int in GameState.factions:
+		if other_fid != faction_id and other_fid != 5 and not bool(GameState.factions[other_fid].get("is_defeated", false)) and bool(GameState.factions[other_fid].get("is_founded", false)):
+			candidates.append({"pos": GameState.factions[other_fid]["camp_position"], "fid": other_fid})
+	var layout = GameState.valley_layout
+	if layout != null and layout.source != null:
+		for lm in layout.source.landmarks:
+			candidates.append({"pos": GameState.ground_for_overhaul(layout.source.world_pos(lm["pos"])), "fid": -1})
+	if candidates.is_empty():
+		return false
+	var pick: Dictionary = candidates[randi() % candidates.size()]
+	target_pos = pick["pos"]
+	target_fid = int(pick["fid"])
+	if camp.distance_squared_to(target_pos) < 400.0:
+		return false
+	return GameState.travelling_groups.launch_group(
+		GameState, "scout", faction_id, [scout], camp, target_pos, target_fid) >= 0
 
 
 func _try_expand_rival_camp(camp: Vector3, population: int) -> void:
@@ -538,21 +578,32 @@ func launch_raid_against(target_fid: int) -> void:
 	if not GameState.factions.has(target_fid) or GameState.has_truce(faction_id, target_fid):
 		return
 	var target_camp: Vector3 = GameState.factions[target_fid]["camp_position"]
-	var raiders_sent := 0
+	var raiders := []
 	for u in GameState.get_faction_units(faction_id, true):
-		if u.get("role") == GameData.Role.WARRIOR and not u.get("is_leader"):
-			if raiders_sent < 5:
-				u.is_raiding = true
-				u.raid_target_pos = target_camp
-				raiders_sent += 1
+		if u.get("role") == GameData.Role.WARRIOR and not u.get("is_leader") \
+				and not u.get("is_wounded") and int(u.get("travel_group_id")) < 0:
+			raiders.append(u)
+			if raiders.size() >= 5:
+				break
+	if raiders.is_empty():
+		return
 
-	if raiders_sent > 0:
-		var attacker_name: String = GameState.factions[faction_id]["name"]
-		var leader_name: String = GameState.factions[faction_id]["leader_name"]
-		var target_name: String = GameState.factions[target_fid]["name"]
-		var msg := "RAID ALERT: %s (%s) sent %d warriors against %s!" % [leader_name, attacker_name, raiders_sent, target_name]
-		GameState.raid_alert.emit(faction_id, target_fid, msg)
-		if target_fid == 0:
-			GameState.push_log(msg, "danger")
-		else:
-			GameState.push_log("%s is marching on %s!" % [attacker_name, target_name], "info")
+	var launched := false
+	if GameState.travelling_groups != null:
+		var origin: Vector3 = GameState.factions[faction_id]["camp_position"]
+		launched = GameState.travelling_groups.launch_group(
+			GameState, "raid", faction_id, raiders, origin, target_camp, target_fid) >= 0
+	if not launched:
+		for u in raiders:
+			u.is_raiding = true
+			u.raid_target_pos = target_camp
+
+	var attacker_name: String = GameState.factions[faction_id]["name"]
+	var leader_name: String = GameState.factions[faction_id]["leader_name"]
+	var target_name: String = GameState.factions[target_fid]["name"]
+	var msg := "RAID ALERT: %s (%s) sent %d warriors against %s!" % [leader_name, attacker_name, raiders.size(), target_name]
+	GameState.raid_alert.emit(faction_id, target_fid, msg)
+	if target_fid == 0:
+		GameState.push_log(msg, "danger")
+	else:
+		GameState.push_log("%s is marching on %s!" % [attacker_name, target_name], "info")

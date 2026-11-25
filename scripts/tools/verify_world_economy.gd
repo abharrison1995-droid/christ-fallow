@@ -242,16 +242,19 @@ func _verify_outposts() -> void:
 
 	outpost._outpost_porter_cd = 0.0
 	outpost._physics_process(0.1)
-	_check(worker._porter_returning and is_equal_approx(float(worker._porter_cargo.get("heartwood", 0.0)), Data.OUTPOST_PORTER_BATCH)
-		and OutpostRules.total_stored(outpost.outpost_storage) <= 0.01,
-		"Outpost dispatches porter with batch and clears taken storage")
+	_check(worker.travel_group_id >= 0 and OutpostRules.total_stored(outpost.outpost_storage) <= 0.01,
+		"Outpost dispatches porter TravellingGroup and clears taken storage")
 
+	_state.travelling_groups.resolve_pending_routes(_state)
 	var hw_before := float(_state.factions[0]["resources"].get("heartwood", 0.0))
-	worker.global_position = camp.global_position + Vector3(1.5, 0.0, 0.0)
-	worker._day_work_routine(0.1)
-	_check(not worker._porter_returning and worker._porter_cargo.is_empty()
-		and is_equal_approx(float(_state.factions[0]["resources"].get("heartwood", 0.0)), hw_before + Data.OUTPOST_PORTER_BATCH),
-		"Porter delivers batch home once along dropoff")
+	worker.global_position = _state.factions[0]["camp_position"]
+	_state.travelling_groups.step(_state, 0.25)
+	_check(is_equal_approx(float(_state.factions[0]["resources"].get("heartwood", 0.0)), hw_before + Data.OUTPOST_PORTER_BATCH),
+		"Porter TravellingGroup delivers batch home once along route")
+	worker.global_position = outpost.global_position
+	_state.travelling_groups.step(_state, 0.25)
+	_check(worker.travel_group_id < 0 and worker.assigned_outpost_id == "forest_outpost",
+		"Porter returns to Outpost and resumes stationed assignment")
 
 	# 5. Warm save/load & schema checks
 	OutpostRules.add_to_storage(outpost, "heartwood", 4.0)
@@ -315,12 +318,20 @@ func _verify_outposts() -> void:
 		_check(rworkers.size() >= 1, "Rival stations civilian workers at its Outpost")
 		if not rworkers.is_empty():
 			var rw: Node = rworkers[0]
+			var rw_id: int = int(rw.unit_id)
 			rw.global_position = rout.global_position + Vector3(1.5, 0.0, 0.0)
 			OutpostRules.add_to_storage(rout, "heartwood", Data.OUTPOST_PORTER_BATCH)
 			rout._outpost_porter_cd = 0.0
 			rout._physics_process(0.1)
-			_check(rw._porter_returning and float(rw._porter_cargo.get("heartwood", 0.0)) == Data.OUTPOST_PORTER_BATCH,
-				"Rival Outpost dispatches porter with stored regional goods")
+			var rival_porter_ok := OutpostRules.total_stored(rout.outpost_storage) <= 0.01
+			var found_porter := false
+			for gid: int in _state.travelling_groups.groups:
+				var grp: Dictionary = _state.travelling_groups.groups[gid]
+				if int(grp["home_fid"]) == 2 and grp["kind"] == "porter" and is_equal_approx(float(grp["cargo"].get("heartwood", 0.0)), Data.OUTPOST_PORTER_BATCH):
+					found_porter = true
+					break
+			_check(rival_porter_ok and found_porter and (_state.travelling_groups.build_ledger(_state)["dupes"] as Array).is_empty(),
+				"Rival Outpost dispatches TravellingGroup porter with stored regional goods (rw #%d)" % rw_id)
 
 
 func _find_tagged_button(scope: Node, key: String) -> Button:

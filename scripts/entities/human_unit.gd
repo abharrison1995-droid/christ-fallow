@@ -110,6 +110,8 @@ var assigned_outpost_id: String = ""
 var _porter_cargo: Dictionary = {}
 var _porter_returning: bool = false
 var _outpost_work_timer: float = 0.0
+var travel_group_id: int = -1
+var travel_target: Vector3 = Vector3.ZERO
 
 
 func is_out_of_commission() -> bool:
@@ -1358,6 +1360,8 @@ func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> v
 	_porter_cargo.clear()
 	_porter_returning = false
 	_outpost_work_timer = 0.0
+	travel_group_id = -1
+	travel_target = Vector3.ZERO
 	if _selection_ring != null and is_instance_valid(_selection_ring):
 		_selection_ring.visible = false
 	morale = maxf(morale, 72.0)
@@ -1388,6 +1392,8 @@ func _promote_to_leader(player_controlled: bool) -> void:
 	_porter_cargo.clear()
 	_porter_returning = false
 	_outpost_work_timer = 0.0
+	travel_group_id = -1
+	travel_target = Vector3.ZERO
 	role = GameData.Role.WARRIOR
 	has_equipped_weapon = true
 	has_armor = equipped_armor_id != "NONE"
@@ -1772,6 +1778,20 @@ func _process_tribal_ai(delta: float) -> void:
 		_process_player_warrior(delta, null)
 		return
 
+	if travel_group_id >= 0 and not is_leader and not is_arena_combatant:
+		var road_enemy := _find_nearest_enemy_unit(Layout.SCAN_RANGE_COMBAT if is_warrior_mode else 9.0)
+		if not is_instance_valid(road_enemy):
+			road_enemy = null
+		if is_raiding:
+			_process_ai_warrior(delta, road_enemy)
+		elif is_warrior_mode and road_enemy != null:
+			UnitCombatAI.engage_target(self, road_enemy)
+		elif not is_warrior_mode and UnitAIRoutines.respond_to_civilian_threat(self, road_enemy):
+			_work_activity = UnitAIRoutines.WorkActivity.THREAT
+		else:
+			_steer_toward(travel_target, move_speed, true)
+		return
+
 	# Enemy detection
 	var scan_radius := Layout.SCAN_RANGE_COMBAT if is_warrior_mode else 9.0
 	var enemy := _find_nearest_enemy_unit(scan_radius)
@@ -2120,6 +2140,8 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 				_porter_cargo[str(rk)] = amt
 	if _porter_cargo.is_empty():
 		_porter_returning = false
+	travel_group_id = int(snapshot.get("travel_group_id", -1))
+	travel_target = snapshot.get("travel_target", Vector3.ZERO)
 	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)
 	_update_hp_bar()
 
@@ -2179,6 +2201,8 @@ func serialize() -> Dictionary:
 		"assigned_outpost_id": assigned_outpost_id,
 		"porter_cargo": _porter_cargo.duplicate(true),
 		"porter_returning": _porter_returning,
+		"travel_group_id": travel_group_id,
+		"travel_target": CampaignSave.pack_position(travel_target),
 		"recruit_perks_mult": _recruit_perks_mult,
 		"pos": CampaignSave.pack_position(global_position),
 	}

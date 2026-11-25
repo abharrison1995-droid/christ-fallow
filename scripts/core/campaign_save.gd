@@ -52,6 +52,7 @@ const UNIT_FIELDS := {
 	"recruit_perks_mult": TYPE_FLOAT, "arena_recovery_remaining": TYPE_FLOAT,
 	"is_arena_champion": TYPE_BOOL, "is_arena_combatant": TYPE_BOOL,
 	"assigned_outpost_id": TYPE_STRING, "porter_cargo": TYPE_DICTIONARY, "porter_returning": TYPE_BOOL,
+	"travel_group_id": TYPE_INT,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -168,17 +169,24 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if save.has("player_leader_id") and expected_leader <= 0:
 		return {}
 	var saved_leader: Dictionary = {}
+	var seen_unit_ids := {}
 	for unit in save["units"]:
 		if not _matches(unit, {"faction_id": TYPE_INT, "is_leader": TYPE_BOOL, "hp": TYPE_FLOAT}):
 			return {}
 		if not _unpack_unit(unit):
 			return {}
+		var uid := int(unit["unit_id"])
+		if uid <= 0 or seen_unit_ids.has(uid):
+			return {}
+		seen_unit_ids[uid] = true
 		if legacy_clock:
 			_scale_legacy_blessing_timer(unit, "leader_blessing_cd", 18.0)
 		if int(unit["faction_id"]) == 0 and unit["is_leader"] and int(unit.get("unit_id", 0)) == expected_leader:
 			saved_leader = unit
 	# A snapshot can legitimately have no leader during succession or after defeat.
 	if expected_leader > 0 and saved_leader.is_empty():
+		return {}
+	if not _unpack_travelling_groups(save, seen_unit_ids):
 		return {}
 	var valid_sites := _valid_outpost_site_ids()
 	var claimed_sites := {}
@@ -399,12 +407,70 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 	unit["pos"] = _position(unit.get("pos"))
 	unit["hold_position"] = _position(unit.get("hold_position", unit["pos"]))
 	unit["raid_target_pos"] = _position(unit.get("raid_target_pos", Vector3.ZERO))
+	unit["travel_target"] = _position(unit.get("travel_target", Vector3.ZERO))
+	unit["travel_group_id"] = int(unit.get("travel_group_id", -1))
 	var out_id: String = str(unit.get("assigned_outpost_id", ""))
 	if not out_id.is_empty() and not _valid_outpost_site_ids().has(out_id):
 		return false
 	if not _is_valid_cargo_dict(unit.get("porter_cargo", {})):
 		return false
-	return unit["pos"] != null and unit["hold_position"] != null and unit["raid_target_pos"] != null
+	return unit["pos"] != null and unit["hold_position"] != null and unit["raid_target_pos"] != null and unit["travel_target"] != null
+
+
+static func _unpack_travelling_groups(save: Dictionary, seen_unit_ids: Dictionary) -> bool:
+	if not save.has("travelling_groups"):
+		return true
+	var tg: Variant = save["travelling_groups"]
+	if not _matches(tg, {"next_group_id": TYPE_INT, "groups": TYPE_DICTIONARY}):
+		return false
+	var tg_dict: Dictionary = tg
+	if int(tg_dict["next_group_id"]) < 1:
+		return false
+	var raw_groups: Dictionary = tg_dict["groups"]
+	for g_key in raw_groups:
+		var g: Variant = raw_groups[g_key]
+		if not _matches(g, {
+			"id": TYPE_INT, "kind": TYPE_STRING, "home_fid": TYPE_INT, "target_fid": TYPE_INT,
+			"leg": TYPE_STRING, "state": TYPE_STRING, "route": TYPE_ARRAY, "route_len": TYPE_FLOAT,
+			"progress_m": TYPE_FLOAT, "speed": TYPE_FLOAT, "cargo": TYPE_DICTIONARY, "delivered": TYPE_BOOL,
+			"members": TYPE_ARRAY, "live_ids": TYPE_ARRAY, "finished": TYPE_BOOL,
+		}):
+			return false
+		var gd: Dictionary = g
+		if not gd["kind"] in ["raid", "porter", "tribute", "scout"]:
+			return false
+		if not gd["leg"] in ["out", "back"] or not gd["state"] in ["abstract", "live"]:
+			return false
+		if int(gd["id"]) < 1 or float(gd["route_len"]) < 0.0 or float(gd["progress_m"]) < 0.0 or float(gd["speed"]) <= 0.0:
+			return false
+		if not _is_valid_cargo_dict(gd["cargo"]):
+			return false
+		gd["origin_pos"] = _position(gd.get("origin_pos", Vector3.ZERO))
+		gd["target_pos"] = _position(gd.get("target_pos", Vector3.ZERO))
+		if gd["origin_pos"] == null or gd["target_pos"] == null:
+			return false
+		var route: Array = gd["route"]
+		if route.size() < 2:
+			return false
+		for pt in route:
+			if not (pt is Array) or (pt as Array).size() != 2:
+				return false
+			if not is_finite(float(pt[0])) or not is_finite(float(pt[1])):
+				return false
+		if gd["finished"] == false:
+			for lid in gd["live_ids"]:
+				if (typeof(lid) != TYPE_INT and typeof(lid) != TYPE_FLOAT) or not seen_unit_ids.has(int(lid)):
+					return false
+			for snap in gd["members"]:
+				if not _matches(snap, {"faction_id": TYPE_INT, "is_leader": TYPE_BOOL, "hp": TYPE_FLOAT}):
+					return false
+				if not _unpack_unit(snap):
+					return false
+				var m_uid := int((snap as Dictionary)["unit_id"])
+				if m_uid <= 0 or seen_unit_ids.has(m_uid):
+					return false
+				seen_unit_ids[m_uid] = true
+	return true
 
 
 static func _valid_outpost_site_ids() -> Dictionary:

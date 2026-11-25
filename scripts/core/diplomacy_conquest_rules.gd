@@ -67,6 +67,25 @@ static func deliver_tribute(state: Node, faction_id: int) -> void:
 	var flint := clampf(float(stock["flint"]), 0.0, 3.0)
 	if food <= 0.0 and flint <= 0.0:
 		return
+	var carrier: Node = null
+	for unit in state.get_faction_units(faction_id, true):
+		if unit.is_leader or unit.is_child or unit.is_wounded or int(unit.get("travel_group_id")) >= 0:
+			continue
+		carrier = unit
+		if unit.role != GameData.Role.WARRIOR:
+			break
+	if carrier != null and state.travelling_groups != null and state.factions.has(0):
+		var cargo := {}
+		if food > 0.0:
+			cargo["food"] = food
+		if flint > 0.0:
+			cargo["flint"] = flint
+		var origin: Vector3 = state.factions[faction_id]["camp_position"]
+		var dest: Vector3 = state.factions[0]["camp_position"]
+		var gid: int = state.travelling_groups.launch_group(state, "tribute", faction_id, [carrier], origin, dest, 0, cargo, "", true)
+		if gid >= 0:
+			state.push_log("%s dispatched a tribute porter bearing %.0f Food and %.0f Flint." % [state.factions[faction_id]["name"], food, flint], "info")
+			return
 	state.spend_resources(faction_id, {"food": food, "flint": flint})
 	state.add_resource(0, "food", food)
 	state.add_resource(0, "flint", flint)
@@ -108,6 +127,8 @@ static func begin_truce(state: Node, a: int, b: int) -> void:
 		for unit in state.get_faction_units(int(pair[0]), true):
 			if unit.is_raiding and unit.raid_target_pos.is_equal_approx(camp):
 				unit.is_raiding = false
+	if state.travelling_groups != null:
+		state.travelling_groups.turn_back_raids_between(state, a, b)
 	state.diplomacy_changed.emit()
 
 
@@ -334,7 +355,7 @@ static func ensure_rival_leader(state: Node, faction_id: int) -> Node:
 	var candidate: Node = null
 	var best := -INF
 	for unit in state.get_faction_units(faction_id, true):
-		if unit.is_child:
+		if unit.is_child or int(unit.get("travel_group_id")) >= 0:
 			continue
 		var score: float = float(unit.max_hp) * 0.4 + float(unit.attack_damage) * 3.0
 		if score > best:

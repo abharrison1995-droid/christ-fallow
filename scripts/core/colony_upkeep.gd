@@ -15,7 +15,9 @@ static func food_required(faction: Dictionary, members: Array) -> float:
 	var warrior_food := warrior_ration(faction)
 	var food := 0.0
 	for member in members:
-		food += warrior_food if member.role == GameData.Role.WARRIOR and not member.is_leader else CIVILIAN_FOOD
+		var m_role: int = int(member.get("role")) if member is Dictionary else int(member.role)
+		var m_leader: bool = bool(member.get("is_leader")) if member is Dictionary else bool(member.is_leader)
+		food += warrior_food if m_role == GameData.Role.WARRIOR and not m_leader else CIVILIAN_FOOD
 	return food
 
 
@@ -25,7 +27,14 @@ static func charge_day(state: Node, militia_food: float) -> void:
 		if faction.is_empty() or faction.get("is_defeated") == true:
 			continue
 		var members: Array = state.get_faction_units(faction_id, true)
-		var required := food_required(faction, members) + (militia_food if faction_id == 0 else 0.0)
+		var all_members: Array = members.duplicate()
+		if state.get("travelling_groups") != null:
+			for gid: int in state.travelling_groups.groups:
+				var g: Dictionary = state.travelling_groups.groups[gid]
+				if g.get("finished") != true and int(g["home_fid"]) == faction_id:
+					for m in g.get("members", []):
+						all_members.append(m)
+		var required := food_required(faction, all_members) + (militia_food if faction_id == 0 else 0.0)
 		if required <= 0.0:
 			continue
 		var paid := clampf(float(faction["resources"]["food"]), 0.0, required)

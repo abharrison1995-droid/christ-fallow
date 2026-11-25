@@ -664,18 +664,25 @@ func _physics_process(delta: float) -> void:
 	elif building_type == "OUTPOST" and damage_stage < 3:
 		_outpost_porter_cd = maxf(0.0, _outpost_porter_cd - delta)
 		if _outpost_porter_cd <= 0.0 and OutpostRules.total_stored(outpost_storage) >= GameData.OUTPOST_PORTER_BATCH:
+			var camp_pos: Vector3 = faction_dict.get("camp_position", global_position)
 			for w in OutpostRules.get_outpost_workers(GameState, faction_id, outpost_site_id):
-				if w.get("_porter_returning") == true or (w.has_method("is_out_of_commission") and w.is_out_of_commission()):
+				if w.get("_porter_returning") == true or int(w.get("travel_group_id")) >= 0 or (w.has_method("is_out_of_commission") and w.is_out_of_commission()):
 					continue
 				if w.get("is_wounded") == true or w.get("is_dead") == true:
 					continue
 				if (w as Node3D).global_position.distance_to(global_position) <= 20.0:
 					var batch := OutpostRules.take_porter_batch(self, GameData.OUTPOST_PORTER_BATCH)
 					if not batch.is_empty():
-						w._porter_cargo = batch
-						w._porter_returning = true
 						w._carry_amount = 0.0
 						w._carry_type = ""
+						var gid := -1
+						if GameState.travelling_groups != null:
+							gid = GameState.travelling_groups.launch_group(
+								GameState, "porter", faction_id, [w],
+								global_position, camp_pos, faction_id, batch, outpost_site_id, false)
+						if gid < 0:
+							w._porter_cargo = batch
+							w._porter_returning = true
 						_outpost_porter_cd = GameData.OUTPOST_PORTER_COOLDOWN
 						break
 
