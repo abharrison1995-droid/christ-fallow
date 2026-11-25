@@ -2,6 +2,7 @@ extends RefCounted
 ## Tribal level progression, skill points, perks, building unlocks, and stat multipliers.
 
 const MAX_LEVEL := 12
+const LEVEL_XP := [60.0, 115.0, 155.0, 210.0, 280.0, 360.0, 420.0, 490.0, 560.0, 615.0, 660.0]
 
 const BRANCH_ORDER := ["MASONRY", "MIGHT", "KINSHIP"]
 
@@ -167,7 +168,7 @@ const DEFAULT_RIVAL_PRIORITY := [
 
 
 static func xp_for_next_level(level: int) -> float:
-	return 80.0 + float(maxi(1, level) - 1) * 55.0
+	return LEVEL_XP[clampi(level, 1, LEVEL_XP.size()) - 1]
 
 
 static func get_level(faction: Dictionary) -> int:

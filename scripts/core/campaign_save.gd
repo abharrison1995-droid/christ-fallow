@@ -271,6 +271,8 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 		"diplomacy_event_cd": TYPE_FLOAT,
 		"level": TYPE_INT,
 		"xp": TYPE_FLOAT,
+		"xp_by_source": TYPE_DICTIONARY,
+		"xp_milestones": TYPE_DICTIONARY,
 		"skill_points": TYPE_INT,
 		"perks": TYPE_DICTIONARY,
 	}, false):
@@ -301,8 +303,24 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	for tenet in faction["tenets"]:
 		if typeof(tenet) != TYPE_STRING:
 			return false
-	faction["level"] = clampi(int(faction.get("level", 1)), 1, PerkSystem.MAX_LEVEL)
-	faction["xp"] = maxf(0.0, float(faction.get("xp", 0.0)))
+	var level := clampi(int(faction.get("level", 1)), 1, PerkSystem.MAX_LEVEL)
+	var xp := maxf(0.0, float(faction.get("xp", 0.0)))
+	var xp_by_source: Dictionary = faction.get("xp_by_source", {})
+	for key in xp_by_source:
+		var amount: Variant = xp_by_source[key]
+		if key is not String or key.is_empty() or (amount is not float and amount is not int) \
+				or not is_finite(float(amount)) or float(amount) < 0.0:
+			return false
+	if not faction.has("xp_by_source"):
+		var old_threshold := 80.0 + float(level - 1) * 55.0
+		xp *= PerkSystem.xp_for_next_level(level) / old_threshold
+	var milestones: Dictionary = faction.get("xp_milestones", {})
+	for key in milestones:
+		if key is not String or key.is_empty() or typeof(milestones[key]) != TYPE_BOOL or not milestones[key]:
+			return false
+	faction["level"] = level
+	faction["xp"] = 0.0 if level == PerkSystem.MAX_LEVEL else xp
+	faction["xp_by_source"] = xp_by_source
 	faction["skill_points"] = maxi(0, int(faction.get("skill_points", 0)))
 	var clean_perks := {}
 	if faction.has("perks"):

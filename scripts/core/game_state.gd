@@ -22,6 +22,7 @@ const CampaignStorage = preload("res://scripts/core/campaign_storage.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const DiplomacyConquestRules = preload("res://scripts/core/diplomacy_conquest_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const ProgressionRules = preload("res://scripts/core/progression_rules.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const SpatialIndex = preload("res://scripts/core/spatial_index.gd")
@@ -156,6 +157,7 @@ func _process(delta: float) -> void:
 	if _guide_refresh_remaining <= 0.0:
 		_guide_refresh_remaining = 0.35
 		AwakeningGuide.advance(self)
+		ProgressionRules.discover_places(self)
 	if map_exploration.enabled:
 		_map_sight_remaining -= delta
 		if _map_sight_remaining <= 0.0:
@@ -284,6 +286,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 		return false
 	initialize_new_campaign(leader_name, tribe_name, lineage, map_fog)
 	world_node.populate_new_world()
+	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
 	AwakeningGuide.advance(self)
 	if is_instance_valid(hud_controller):
@@ -341,6 +344,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 		"tech_tier": 1,
 		"level": 1,
 		"xp": 0.0,
+		"xp_by_source": {},
 		"skill_points": 0,
 		"perks": {},
 		"is_founded": false,
@@ -391,6 +395,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 			"tech_tier": 1,
 			"level": 1,
 			"xp": 0.0,
+			"xp_by_source": {},
 			"skill_points": 0,
 			"perks": {},
 			"is_founded": (not is_feral and not is_rebel),
@@ -635,6 +640,8 @@ func claim_obsidian_cache(leader: Node3D) -> bool:
 	obsidian_cache_claimed = true
 	world_node.sync_obsidian_cache()
 	add_resource(0, "flint", GameData.OBSIDIAN_CACHE_FLINT)
+	var layout = valley_layout.source
+	ProgressionRules.discover_landmark(self, layout.item_by_id(layout.landmarks, "obsidian_cache"))
 	push_log("Opened the Obsidian Cache and recovered %d Flint." % GameData.OBSIDIAN_CACHE_FLINT, "success")
 	return true
 
@@ -663,10 +670,33 @@ func get_max_population_cap(faction_id: int) -> int:
 	return PerkSystem.get_max_population_cap(factions[faction_id])
 
 
-func award_xp(faction_id: int, amount: float, _reason: String = "") -> void:
-	if amount <= 0.0 or faction_id == 5 or not factions.has(faction_id):
+func award_construction_xp(faction_id: int, building_type: String) -> void:
+	var amount := float(ProgressionRules.FIRST_BUILDING_XP.get(building_type, 18.0))
+	award_milestone_xp(faction_id, "building:" + building_type, amount, "First construction")
+
+
+func award_milestone_xp(faction_id: int, milestone: String, amount: float, source: String) -> bool:
+	if faction_id == 5 or not factions.has(faction_id):
+		return false
+	var faction: Dictionary = factions[faction_id]
+	var milestones: Dictionary = faction.get("xp_milestones", {})
+	if milestones.has(milestone):
+		return false
+	milestones[milestone] = true
+	faction["xp_milestones"] = milestones
+	award_xp(faction_id, amount, source)
+	return true
+
+
+func award_xp(faction_id: int, amount: float, source: String = "Other") -> void:
+	if amount <= 0.0 or not is_finite(amount) or faction_id == 5 or not factions.has(faction_id):
 		return
+	if source.is_empty():
+		source = "Other"
 	var fdata: Dictionary = factions[faction_id]
+	var totals: Dictionary = fdata.get("xp_by_source", {})
+	totals[source] = float(totals.get(source, 0.0)) + amount
+	fdata["xp_by_source"] = totals
 	var lvl: int = PerkSystem.get_level(fdata)
 	if lvl >= PerkSystem.MAX_LEVEL:
 		fdata["level"] = PerkSystem.MAX_LEVEL
@@ -797,7 +827,7 @@ func hire_nomad_villager(faction_id: int = 0) -> Node:
 	var unit: Node = fc.spawn_colonist(pos, lin, gender, GameData.Role.FORAGER, false, false)
 	if unit != null:
 		apply_recruit_perks(faction_id, unit)
-		award_xp(faction_id, 20.0, "Hired nomad")
+		award_xp(faction_id, 5.0, "Nomad hire")
 		if faction_id == 0:
 			push_log("Hired nomad villager %s (%s)!" % [str(unit.get("unit_name")), GameData.LINEAGE_DATA[lin]["short_name"]], "success")
 	return unit
@@ -1128,6 +1158,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	_apply_campaign_snapshot(parsed)
 
 	world_node.restore_from_save(parsed, starting_campaign)
+	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
 	if is_instance_valid(combat_command_system):
 		combat_command_system.restore_from_save(parsed.get("combat_commands", {}))

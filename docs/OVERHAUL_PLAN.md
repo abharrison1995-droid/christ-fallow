@@ -542,7 +542,7 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 **Progress (25 November 2026):** Step 1 (1,200 s day clock, scaled daily intervals, legacy v5 clock migration, and initial verifier updates) is implemented in the working tree awaiting verification and commit; Steps 2–8 remain next. [Resume checklist](HANDOFF.md#next-actions)
 
 1. **Time implemented.** A day lasts 1,200 simulation seconds. Workers have 12 game hours of daylight, three of dusk, and nine of night. The Peace Buffer starts at 07:30 in Awakening and lasts until 07:30 the next morning, with a warning 30 seconds before it ends. Midnight advances truces and tribute. Untended crops take one day, tending advances the crop's progress, and the pen feeds every 120 seconds. Livestock mature in 300 seconds and children in three game days. Campfire healing, birth checks, prayers, and blessing recharge follow the longer day. [Verification](#o4a-clock-verification)
-2. **XP.** Remove the drop-off award and shrink the small per-action awards. Add first-time milestones, exploration, shrine, battle, Arena, and diplomacy sources (P5). Add per-source XP logging so playtests can measure the milestone targets (P11). Retune the curve for 12–15 hours to Level 12 (P1).
+2. **XP rules implemented.** Construction, region visits, landmark discoveries, first contacts, alliances, and peace tributes each pay once per milestone. Hauling deposits resources, and small actions give smaller XP awards. Combat and Arena wins earn XP. The new curve requires 60 XP for Level 2, 540 cumulative for Level 5, 1,600 for Level 8, and 3,925 for Level 12. Version 5 records XP per source and the milestone history. Older Crown Ridges saves carry their level and fraction of progress forward. Shrine events can award through the same rules when their gameplay arrives in O7. Longer pacing will be measured in the opening and world-economy playtests. [Verification](#o4a-xp-verification)
 3. **Unlocks and perks.** Unlock buildings by Tribal Level (P3, P12) and rework every perk to give real effects (P13). Update [PerkSystem](../scripts/core/perk_system.gd), the [Build drawer](../scripts/ui/drawers/build_drawer.gd), the [Perks drawer](../scripts/ui/drawers/perks_drawer.gd), and the rival priority tables.
 4. **Army limits.** Daily Food upkeep with heavier warrior rations. Shortage lowers morale, then health and work speed, without killing outright. Warriors need beds and a stockpiled weapon (P2). **Warhorn militia** fight with their work tools, are exempt from the weapon rule, and draw warrior rations only while mobilised. This replaces today's rule, which treats every mobilised civilian as a Spearman ([combat command system](../scripts/systems/combat_command_system.gd)). Housing and Food replace the population cap of 32, with a technical ceiling of 80 (P16).
 5. **Warriors and gear.** Five ranks (P19). Ranks I–III have no gate, Rank IV needs Level 6, and Rank V needs the new late Kinship perk. Ranks VI–VIII are removed, and Drillmasters becomes a training-speed perk. Barracks training takes about 1, 2, and 3 game days for Ranks I–III, combat gives about 5× the Barracks rate, and shrines and the Arena give large awards (P20). Gear tiers are gated at Level 4 and at Level 8 plus signature resources (P21).
@@ -572,8 +572,24 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 | `verify_perks_leveling` | 7,000 | — | Pass. Divine Conduit reduces the longer blessing cooldown and the progression regression passes. `cf-6aa0f4/godot.log` |
 | `verify_time_harness` | 9,500 | `--time-scale=32` | Pass. One full game day took 72,037 physics steps. The warning and raid protection expired on schedule. Both ford timings passed. `cf-113b1e/godot.log` |
 | `verify_crown_ridges` | 7,000 | — | Pass. Spawn protection, grounded sites, routes, map, wildlife, and reload passed. `cf-8056eb/godot.log` |
+| `verify_time_harness` | 13,000 | `--time-scale=8` | Both ford timings passed. The run ended before the full-day completion marker. The rendering-loop retry logged Vulkan buffer errors and was stopped. `cf-6e95b3/godot.log`, `cf-33dd49/godot.log` |
 
 The pre-change 180-second baseline used the same launcher and limits. Opening, Farming, and Crop Jobs passed with scratch logs under `cf-o4a-clock-baseline-da3707/`. Its `verify_time_harness --time-scale=32` run exited 1 because the sprint frame count included partial frames at input boundaries. The current verifier accounts for those frames and separately checks the physics step length. The nested baseline scratch directories also logged Vulkan shader-cache writes. The short candidate directories had clean logs.
+
+### O4a XP verification
+
+Use the [clock launcher](#o4a-clock-verification) at 1280×720 with `$frames = 7000` and an empty `@gameArgs` for each case.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_overhaul_progression` | Pass. Settlement-first reached Level 2 on the first Campfire and hut and recorded 80 construction XP and 30 recruitment XP with seven people. Combat-first reached Level 2 with 30 wolf XP and 34 construction XP. Rebuilds and alliances paid their milestone once. Region, landmark, and rival contact XP passed with fog off, including warm reload. `cf-89c39b/godot.log` |
+| `verify_opening_tutorial` | First pass exited 1 at the new XP assertion. Instant Campfire placement used its own completion path. It now uses the same construction award as a completed blueprint. `cf-86aab5/godot.log` |
+| `verify_opening_tutorial` | Pass on the repeat after the Campfire fix. Level 2 on Day 1 with 60 construction XP and 15 recruitment XP. `cf-0cf1e9/godot.log` |
+| `verify_perks_leveling` | Pass. Level and skill-point targets, Perks and Build drawers, and runtime effects passed with the new XP curve. `cf-0e094b/godot.log` |
+| `verify_diplomacy_leaders` | Pass. The leader interaction and diplomacy actions still work with the milestone ledger. `cf-09be87/godot.log` |
+| `verify_campaign_save` | Pass. The save and reload suite remained green after adding the XP fields. `cf-a61e86/godot.log` |
+| `verify_farming_taming` | Pass. Crop, animal, and mounted campaign flows passed with the smaller XP awards. `cf-541838/godot.log` |
+| `verify_wildcard_promotions` | Pass. The Obsidian Cache claim and landmark save state passed. `cf-f27d85/godot.log` |
 
 ## O4b — World economy
 
@@ -926,7 +942,7 @@ These are the fields expected to be added through the phases. Each needs validat
 | World layout ID and campaign placement seed (shrine draw, wanderers, herds, and resource scatter) | O0, O3, O7 |
 | Explored fog sectors as a packed bitset (done) | O0 |
 | Day length and time of day. Existing Crown Ridges saves without `day_length_seconds` use the former 180-second calendar to convert timer progress. | O4a step 1 |
-| Per-source XP totals | O4a step 2 |
+| Per-source XP totals and completed XP milestones | O4a step 2 |
 | Food upkeep and morale state, warrior beds and weapons, and growth timers | O4a |
 | Signature resource stocks, outposts and their storage, and travelling groups with members and cargo | O4b |
 | Wounds per unit, with type, zone, and remaining healing | O5 |

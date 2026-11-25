@@ -696,6 +696,7 @@ func _try_place_blueprint() -> void:
 	if instant:
 		GameState.factions[0]["is_founded"] = true
 		GameState.factions[0]["camp_position"] = pos
+		GameState.award_construction_xp(0, blueprint_type)
 		GameState.push_log("Campfire lit! Your colony is founded. Assign jobs in [C] Colony!", "success")
 		_play_sfx_3d("building_complete", pos, 0.04, 0.0)
 	else:
@@ -1041,6 +1042,9 @@ func _try_interact_or_harvest() -> void:
 		return
 	var representative := GameState.nearby_rival_leader(leader_unit.global_position)
 	if representative != null and is_instance_valid(GameState.hud_controller):
+		var other: int = representative.faction_id
+		GameState.award_milestone_xp(0, "contact:%d" % other, 36.0, "First contact")
+		GameState.award_milestone_xp(other, "contact:0", 36.0, "First contact")
 		GameState.hud_controller.open_leader_negotiation(representative.faction_id)
 		representative.play_voice("voice_interact")
 		return
@@ -1087,7 +1091,7 @@ func _try_interact_or_harvest() -> void:
 	if recruited > 0:
 		nearest.play_voice("voice_interact")
 		_play_ui_sfx("ui_click", 0.04)
-		GameState.award_xp(0, 20.0 * float(recruited), "Recruited wanderer")
+		GameState.award_xp(0, 5.0 * float(recruited), "Wanderer recruitment")
 		GameState.push_log("Recruited %d wandering tribesfolk!" % recruited, "success")
 		_notify_tutorial_progress()
 		return

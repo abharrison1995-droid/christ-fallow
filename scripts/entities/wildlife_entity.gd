@@ -266,7 +266,7 @@ func attempt_tame(leader: Node3D) -> bool:
 		return false
 	domesticate(faction, pen.global_position)
 	_pen = pen
-	GameState.award_xp(faction, 40.0, "Tamed wildlife")
+	GameState.award_xp(faction, 8.0, "Tamed wildlife")
 	GameState.push_log("%s is tamed and heading to its pen." % animal_name, "success")
 	return true
 
@@ -476,7 +476,8 @@ func _die(killer: Node, killer_faction: int) -> void:
 			var msg := "Slain %s! Gained +%d Food, +%d Hide, +%d Bone." % [animal_name, int(yields.get("food", 0) * mult), int(yields.get("hide", 0) * mult), int(yields.get("bone", 0) * mult)]
 			GameState.push_log(msg, "success" if is_boss else "info")
 		if owner_faction < 0 and killer_faction != owner_faction:
-			GameState.award_xp(killer_faction, 75.0 if is_boss else 20.0, "Hunted wildlife")
+			var hunt_xp := 10.0 if is_aggro else 2.0
+			GameState.award_xp(killer_faction, 75.0 if is_boss else hunt_xp, "Defeated an apex creature" if is_boss else "Hunted wildlife")
 
 	_unregister_from_index()
 	collision_layer = 0

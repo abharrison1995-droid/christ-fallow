@@ -90,7 +90,6 @@ static func run_day_work_routine(u, delta: float) -> void:
 			u._steer_toward(drop_pos, u.move_speed)
 		else:
 			GameState.add_resource(u.faction_id, u._carry_type, u._carry_amount)
-			GameState.award_xp(u.faction_id, 4.0, "Resource drop-off")
 			u._carry_amount = 0.0
 			u._carry_type = ""
 			u._target_node = null
@@ -275,7 +274,7 @@ static func _try_builder_crafter_work(u, delta: float) -> bool:
 				u._active_craft_item = ""
 				var item_key: String = str(queue.pop_front())
 				GameState.factions[u.faction_id]["stockpile"][item_key] = int(GameState.factions[u.faction_id]["stockpile"].get(item_key, 0)) + 1
-				GameState.award_xp(u.faction_id, 15.0, "Crafted equipment")
+				GameState.award_xp(u.faction_id, 1.0, "Equipment crafted")
 				if u.faction_id == 0:
 					GameState.resources_changed.emit(0)
 					GameState.push_log("Crafted 1x %s into Weapon Rack stockpile!" % item_key.capitalize(), "success")

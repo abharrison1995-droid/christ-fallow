@@ -281,7 +281,7 @@ func enlighten_captured_caveman() -> bool:
 			if GameState.has_tenet(0, "KINSHIP"):
 				unit.weapon_tier = maxi(unit.weapon_tier, 2)
 			GameState.apply_recruit_perks(0, unit)
-			GameState.award_xp(0, 35.0, "Enlightened captive")
+			GameState.award_xp(0, 8.0, "Enlightened captive")
 		GameState.push_log("Enlightened a captured Caveman! %s joined your tribe." % (unit.unit_name if unit else "A convert"), "success")
 	GameState.resources_changed.emit(0)
 	return true
@@ -320,8 +320,9 @@ func preach_religion(target_fid: int) -> void:
 func propose_alliance(target_fid: int) -> void:
 	var op := GameState.get_diplomatic_opinion(0, target_fid)
 	if op >= 35:
-		GameState.set_diplomatic_state(0, target_fid, GameData.DiplomaticState.ALLIED)
-		GameState.award_xp(0, 100.0, "Forged alliance")
+		if not GameState.set_diplomatic_state(0, target_fid, GameData.DiplomaticState.ALLIED):
+			return
+		GameState.award_milestone_xp(0, "alliance:%d" % target_fid, 65.0, "Alliance")
 		GameState.push_log("%s agreed to a Tribal Alliance!" % GameState.factions[target_fid]["name"], "success")
 		GameState.check_victory_conditions()
 	else:
@@ -348,6 +349,7 @@ func offer_peace_tribute(target_fid: int) -> void:
 	GameState.add_resource(target_fid, "flint", 15.0)
 	GameState.begin_truce(0, target_fid)
 	GameState.modify_opinion(0, target_fid, 20)
+	GameState.award_milestone_xp(0, "truce:%d" % target_fid, 25.0, "Peace tribute")
 	GameState.push_log("%s accepted a two-day truce (+20 Opinion)." % GameState.factions[target_fid]["name"], "success")
 
 

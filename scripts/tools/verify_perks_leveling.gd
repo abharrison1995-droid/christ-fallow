@@ -102,7 +102,10 @@ func _run() -> void:
 	await _frames(2)
 
 	# 3. XP award, Level-ups, HUD top bar & PerksDrawer via K
-	_state.award_xp(0, 80.0 + 135.0 + 190.0 + 245.0, "Test milestones") # Lv.1 -> Lv.5 (4 skill points)
+	var level_five_xp := 0.0
+	for level in range(1, 5):
+		level_five_xp += PerkSystem.xp_for_next_level(level)
+	_state.award_xp(0, level_five_xp, "Test milestones")
 	await _frames(2)
 	_check(PerkSystem.get_level(_state.factions[0]) == 5 and PerkSystem.get_skill_points(_state.factions[0]) == 4,
 		"Awarding XP advances player to Lv.5 with 4 Skill Points")

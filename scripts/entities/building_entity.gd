@@ -496,7 +496,7 @@ func advance_construction(amount: float) -> void:
 				GameState.push_log("Your tribal colony is founded! Open [C] Colony & [R] Religion.", "success")
 			elif building_type == "SACRED_TOTEM":
 				GameState.push_log("Sacred Totem raised! Open [R] Religion to choose your Patron God.", "success")
-		GameState.award_xp(faction_id, clampf(build_time * 4.5, 20.0, 60.0), "Constructed building")
+		GameState.award_construction_xp(faction_id, building_type)
 	_update_status_bar()
 
 
@@ -848,7 +848,7 @@ func work_crop(worker: Node, delta: float) -> float:
 			crop_stage = Farming.CropStage.EMPTY
 			crop_progress = 0.0
 			crop_tended = false
-			GameState.award_xp(faction_id, 12.0, "Harvested crop")
+			GameState.award_xp(faction_id, 3.0, "Crop harvest")
 	_clear_crop_reservation()
 	_sync_crop_visual()
 	return harvested
@@ -967,7 +967,7 @@ func _try_reproduce() -> void:
 				child.base_melee_stat = clampf(((float(dad.base_melee_stat) + float(mom.base_melee_stat)) * 0.5) * randf_range(0.94, 1.06), 8.0, 22.0)
 				child.base_ranged_stat = clampf(((float(dad.base_ranged_stat) + float(mom.base_ranged_stat)) * 0.5) * randf_range(0.94, 1.06), 8.0, 21.0)
 				GameState.apply_recruit_perks(faction_id, child)
-				GameState.award_xp(faction_id, 25.0, "New birth")
+				GameState.award_xp(faction_id, 3.0, "Birth")
 			if faction_id == 0 and child != null:
 				GameState.push_log("New birth in your tribe! %s (%s) was born in a Sleeping Hut." % [child.unit_name, GameData.LINEAGE_DATA[child_lineage]["short_name"]], "success")
 

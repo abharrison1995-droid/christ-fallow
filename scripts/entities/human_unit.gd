@@ -1530,7 +1530,7 @@ func _physics_process(delta: float) -> void:
 			is_child = false
 			_rebuild_visual()
 			GameState.apply_recruit_perks(faction_id, self)
-			GameState.award_xp(faction_id, 25.0, "Youth came of age")
+			GameState.award_xp(faction_id, 4.0, "Coming of age")
 			if faction_id == 0:
 				GameState.push_log("%s has grown into adulthood!" % unit_name, "info")
 

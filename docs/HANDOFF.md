@@ -38,7 +38,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
 
    [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
-3. **Continue O4a progression.** Step 1 is verified on Crown Ridges. Begin with XP sources and pacing, then follow steps 3–8 in order. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
+3. **Continue O4a progression.** The 20-minute day and XP rules are verified on Crown Ridges. Continue with building unlocks by Tribal Level and the perk rework. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
 
 ### O4a clock verification
 
@@ -62,8 +62,24 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 | `verify_perks_leveling` | 7,000 | — | Pass. Divine Conduit reduces the longer blessing cooldown and the progression regression passes. `cf-6aa0f4/godot.log` |
 | `verify_time_harness` | 9,500 | `--time-scale=32` | Pass. One full game day took 72,037 physics steps. The warning and raid protection expired on schedule. Both ford timings passed. `cf-113b1e/godot.log` |
 | `verify_crown_ridges` | 7,000 | — | Pass. Spawn protection, grounded sites, routes, map, wildlife, and reload passed. `cf-8056eb/godot.log` |
+| `verify_time_harness` | 13,000 | `--time-scale=8` | Both ford timings passed. The run ended before the full-day completion marker. The rendering-loop retry logged Vulkan buffer errors and was stopped. `cf-6e95b3/godot.log`, `cf-33dd49/godot.log` |
 
 The pre-change 180-second baseline used the same launcher and limits. Opening, Farming, and Crop Jobs passed with scratch logs under `cf-o4a-clock-baseline-da3707/`. Its `verify_time_harness --time-scale=32` run exited 1 because the sprint frame count included partial frames at input boundaries. The current verifier accounts for those frames and separately checks the physics step length. The nested baseline scratch directories also logged Vulkan shader-cache writes. The short candidate directories had clean logs.
+
+### O4a XP verification
+
+Use the [clock launcher](#o4a-clock-verification) at 1280×720 with `$frames = 7000` and an empty `@gameArgs` for each case.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_overhaul_progression` | Pass. Settlement-first reached Level 2 on the first Campfire and hut and recorded 80 construction XP and 30 recruitment XP with seven people. Combat-first reached Level 2 with 30 wolf XP and 34 construction XP. Rebuilds and alliances paid their milestone once. Region, landmark, and rival contact XP passed with fog off, including warm reload. `cf-89c39b/godot.log` |
+| `verify_opening_tutorial` | First pass exited 1 at the new XP assertion. Instant Campfire placement used its own completion path. It now uses the same construction award as a completed blueprint. `cf-86aab5/godot.log` |
+| `verify_opening_tutorial` | Pass on the repeat after the Campfire fix. Level 2 on Day 1 with 60 construction XP and 15 recruitment XP. `cf-0cf1e9/godot.log` |
+| `verify_perks_leveling` | Pass. Level and skill-point targets, Perks and Build drawers, and runtime effects passed with the new XP curve. `cf-0e094b/godot.log` |
+| `verify_diplomacy_leaders` | Pass. The leader interaction and diplomacy actions still work with the milestone ledger. `cf-09be87/godot.log` |
+| `verify_campaign_save` | Pass. The save and reload suite remained green after adding the XP fields. `cf-a61e86/godot.log` |
+| `verify_farming_taming` | Pass. Crop, animal, and mounted campaign flows passed with the smaller XP awards. `cf-541838/godot.log` |
+| `verify_wildcard_promotions` | Pass. The Obsidian Cache claim and landmark save state passed. `cf-f27d85/godot.log` |
 
 ### O3 verification
 

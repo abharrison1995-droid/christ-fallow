@@ -327,6 +327,12 @@ func _run() -> void:
 	key(KEY_F)
 	await frames(3)
 	check(_game.tutorial_thrown and _game.tutorial_completed, "F throws Javelin and completes Awakening Guide")
+	var xp_by_source: Dictionary = _game.factions[0]["xp_by_source"]
+	check(int(_game.factions[0]["level"]) >= 2 and _game.day_count == 1
+		and is_equal_approx(float(xp_by_source.get("Wanderer recruitment", 0.0)), 15.0)
+		and is_equal_approx(float(xp_by_source.get("First construction", 0.0)), 60.0),
+		"Recruitment and the first Campfire and hut reach Level 2 during the guided opening")
+	print("GUIDED OPENING XP ", xp_by_source)
 	await frames(2)
 	check(not hud._tutorial_panel.visible and not beacon.is_beacon_visible(), "Completed tutorial hides guide panel and beacon")
 	var res_after: Dictionary = _game.factions[0]["resources"]
