@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**O0, O1, the O2 engine, and O13 are complete.** The work is on the local `overhaul` branch. On 24 November 2026, the owner approved Crown Ridges at Gate G1, all 13 GA-V voice takes, and the knockback table. The approved WAVs, import metadata, and manifest from `510aec3` are integrated. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
+**Gate G2 is approved.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout and directed development to continue. The local `overhaul-o3` tag points at the reviewed build and `overhaul-o4a` marks the completed progression rules. O0, O1, O2, and O13 are complete. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -35,10 +35,9 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
+2. **Start O4b world economy.** Add regional signature resources and the authored outposts to the approved world. The opening and progression rules are verified in O4a. Use the live worker, building, and navigation paths for the new economy. [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4a results](#o4a-opening-and-rival-verification)
 
-   [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
-3. **Resume after Gate G2.** O4a is complete. The three scripted openings reach Level 2 with seven fed villagers on Day 1, and rivals earn progression through live activity. After the owner approves the Crown Ridges blockout, continue with the vertical slice and O4b world economy. Longer pacing and the owner pacing review belong to O4b. The O14–O16 proposals are for review after O12. [O4a results](#o4a-opening-and-rival-verification) · [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [World economy](OVERHAUL_PLAN.md#o4b--world-economy)
+3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
 ### O4a clock verification
 
@@ -170,7 +169,7 @@ All three reached Level 2 and completed a Campfire, two Sleeping Huts, and a Sto
 
 Fresh campaign entry builds the heightfield under `user://terrain` when a validated cache is absent. For a paired check, `--height-dir` can point to the same 16 baked tiles from O2. Every Forward+ launch uses separate scratch data. [O3 commands and logs](OVERHAUL_PLAN.md#o3-verification)
 
-The G2 gallery includes top-down and eye-level views of eight regions and nine roads, plus an overview. All 27 timed road trials passed within 8.8% after the Highlands-to-Shore retry. Gate G2 awaits owner approval. [Timed roads](OVERHAUL_PLAN.md#g2-timed-roads) · [First captures](../captures/galleries/g2/review-01/index.html) · [Review gallery](../captures/galleries/g2/crown-ridges/index.html)
+The owner approved the G2 gallery on 25 November 2026. It includes top-down and eye-level views of eight regions and nine roads, plus an overview. All 27 timed road trials passed within 8.8% after the Highlands-to-Shore retry. [Timed roads](OVERHAUL_PLAN.md#g2-timed-roads) · [First captures](../captures/galleries/g2/review-01/index.html) · [Review gallery](../captures/galleries/g2/crown-ridges/index.html)
 
 Run the commands below from the project root. Give each row a fresh scratch directory as `$qa` and set both environment variables to it for that launch. Set `$terrainTiles` to the verified 16-tile bake and `$gallery` to `captures/galleries/g2/crown-ridges`. Use `1600x900` for `$resolution` in the first table and the resolution shown in the regression table for its rows.
 

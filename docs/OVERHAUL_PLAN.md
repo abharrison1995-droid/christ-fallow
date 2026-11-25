@@ -404,9 +404,9 @@ The final runs above logged no engine diagnostics. The first full walk stalled w
 2. **Awakening adapted to the 300 m starting area.** Fog defaults to on. The five existing steps use the grounded wanderer, resource, Campfire and Sleeping Hut positions. Valley Radar follows the chieftain, and World Map waypoints retain terrain height. [Opening verifier](../scripts/tools/verify_opening_tutorial.gd)
 3. **Classic and expanded layouts retired.** Crown Ridges v5 is the playable save format. Versions 1–4 and v5 saves naming either retired layout are incompatible. Reading leaves the original intact. The first replacement preserves a copy, with the retired layout in the filename for older v5 saves. [Save verifier](../scripts/tools/verify_campaign_save.gd) · [Crown Ridges verifier](../scripts/tools/verify_crown_ridges.gd) · [O0 legacy comparison](PERFORMANCE.md#o0-legacy-baseline)
 4. **Travel checks passed.** Timed the four Awakening roads, four rival roads, and the forest–shore bypass at a walk, a sprint, and a boar ride. The driver steers the live chieftain along the authored road. It measures the stretch 28 m short of each settlement centre and checks against that road length and the live speed. [G2 tool](../scripts/tools/build_g2_gallery.gd)
-5. **Gate G2 review open.** The playable blockout gallery contains 35 captures and the timings for all 27 trials. The earlier galleries preserve the before views for each revision. [Crown Ridges G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+5. **Gate G2 approved on 25 November 2026.** The owner approved the Crown Ridges playable blockout after reviewing the gallery. The gallery contains 35 captures and all 27 route timings. [Crown Ridges G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
-**Exit.** The owner approves G2, the travel gate passes, and the full verifier suite runs on the new world.
+**Exit verified.** The owner approved G2. The travel trials and the Crown Ridges verifier runs are recorded below. The reviewed blockout build is tagged `overhaul-o3`.
 
 ### G2 timed roads
 
@@ -539,7 +539,7 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 
 **Goal.** Rework levelling, unlocks, upkeep, and growth (P1–P7, P11–P13, P16–P23, P27). This phase starts on the development valley and moves to the blockout once O3 is ready.
 
-**Complete (25 November 2026).** All eight steps and the three scripted Day 1 exits pass. The longer pacing trial and owner review follow in O4b. [Resume checklist](HANDOFF.md#next-actions)
+**Complete (25 November 2026).** All eight steps and the three scripted Day 1 exits pass. The local checkpoint is `overhaul-o4a`. The longer pacing trial and owner review follow in O4b. [Resume checklist](HANDOFF.md#next-actions)
 
 1. **Time implemented.** A day lasts 1,200 simulation seconds. Workers have 12 game hours of daylight, three of dusk, and nine of night. The Peace Buffer starts at 07:30 in Awakening and lasts until 07:30 the next morning, with a warning 30 seconds before it ends. Midnight advances truces and tribute. Untended crops take one day, tending advances the crop's progress, and the pen feeds every 120 seconds. Livestock mature in 300 seconds and children in three game days. Campfire healing, birth checks, prayers, and blessing recharge follow the longer day. [Verification](#o4a-clock-verification)
 2. **XP rules implemented.** Construction, region visits, landmark discoveries, first contacts, alliances, and peace tributes each pay once per milestone. Hauling deposits resources, and small actions give smaller XP awards. Combat and Arena wins earn XP. The new curve requires 60 XP for Level 2, 540 cumulative for Level 5, 1,600 for Level 8, and 3,925 for Level 12. Version 5 records XP per source and the milestone history. Older Crown Ridges saves carry their level and fraction of progress forward. Shrine events can award through the same rules when their gameplay arrives in O7. Longer pacing will be measured in the opening and world-economy playtests. [Verification](#o4a-xp-verification)
