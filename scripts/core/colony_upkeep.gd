@@ -27,7 +27,11 @@ static func charge_day(state: Node, militia_food: float) -> void:
 		if faction.is_empty() or faction.get("is_defeated") == true:
 			continue
 		var members: Array = state.get_faction_units(faction_id, true)
+		var sim_members: Array = []
+		if state.get("colony_simulation") != null and state.colony_simulation.is_simplified(faction_id):
+			sim_members = state.colony_simulation.get_members(faction_id)
 		var all_members: Array = members.duplicate()
+		all_members.append_array(sim_members)
 		if state.get("travelling_groups") != null:
 			for gid: int in state.travelling_groups.groups:
 				var g: Dictionary = state.travelling_groups.groups[gid]
@@ -43,5 +47,7 @@ static func charge_day(state: Node, militia_food: float) -> void:
 		var fed := is_equal_approx(paid, required)
 		for member in members:
 			member.apply_daily_ration(fed)
+		for sm in sim_members:
+			sm.apply_daily_ration(fed)
 		if not fed and faction_id == 0:
 			state.push_log("Food shortage. Your tribe shared %.1f of the %.1f Food it needed." % [paid, required], "warning")

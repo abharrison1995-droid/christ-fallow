@@ -34,6 +34,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
+const ColonySimulation = preload("res://scripts/core/colony_simulation.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
 
@@ -77,6 +78,7 @@ var valley_nav = ValleyNavigation.new()
 var valley_layout := Layout.new()
 var map_exploration := MapExploration.new()
 var travelling_groups := TravellingGroups.new()
+var colony_simulation := ColonySimulation.new()
 var _terrain_cache := TerrainCache.new()
 var _campaign_nav: OverhaulNavigation
 
@@ -99,6 +101,7 @@ var arena_cooldown: float = 0.0
 
 func _ready() -> void:
 	randomize()
+	travelling_groups.set_colony_simulation(colony_simulation)
 	raid_alert.connect(_on_raid_alert_audio)
 
 
@@ -160,6 +163,7 @@ func _process(delta: float) -> void:
 	_revolt_stagger_cd = maxf(0.0, _revolt_stagger_cd - delta)
 	ArenaRules.tick_bout(self, delta)
 	travelling_groups.tick(self, delta)
+	colony_simulation.tick(self, delta)
 	_guide_refresh_remaining -= delta
 	if _guide_refresh_remaining <= 0.0:
 		_guide_refresh_remaining = 0.35
@@ -349,6 +353,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	obsidian_cache_claimed = false
 	signature_samples.clear()
 	travelling_groups.reset()
+	colony_simulation.reset()
 	_revolt_stagger_cd = 0.0
 	factions.clear()
 	diplomacy.clear()
@@ -470,6 +475,8 @@ func _on_new_day() -> void:
 func get_daily_food_cost(faction_id: int) -> float:
 	var faction: Dictionary = factions.get(faction_id, {})
 	var members: Array = get_faction_units(faction_id, true)
+	if colony_simulation.is_simplified(faction_id):
+		members.append_array(colony_simulation.get_members(faction_id))
 	if travelling_groups != null:
 		for gid: int in travelling_groups.groups:
 			var g: Dictionary = travelling_groups.groups[gid]
@@ -1046,6 +1053,8 @@ func get_faction_buildings(faction_id: int, building_type: String = "", construc
 
 
 func has_building(faction_id: int, building_type: String, constructed_only: bool = true) -> bool:
+	if colony_simulation.is_simplified(faction_id):
+		return colony_simulation.has_building(faction_id, building_type, constructed_only)
 	return get_faction_buildings(faction_id, building_type, constructed_only).size() > 0
 
 
@@ -1103,6 +1112,8 @@ func ground_for_overhaul(point: Vector3) -> Vector3:
 
 
 func get_housing_capacity(faction_id: int) -> int:
+	if colony_simulation.is_simplified(faction_id):
+		return colony_simulation.housing_capacity(self, faction_id)
 	var cap := 2
 	var faction: Dictionary = factions.get(faction_id, {})
 	for b in get_faction_buildings(faction_id, "", true):
@@ -1113,10 +1124,18 @@ func get_housing_capacity(faction_id: int) -> int:
 
 
 func get_faction_military_power(faction_id: int) -> float:
-	var power := 0.0
+	var power := colony_simulation.military_power(faction_id) if colony_simulation.is_simplified(faction_id) else 0.0
 	for u in get_faction_units(faction_id, true):
 		if u.get("role") == GameData.Role.WARRIOR or u.get("is_leader"):
 			power += float(u.get("max_hp")) * 0.4 + float(u.get("attack_damage")) * 3.0
+	if travelling_groups != null and colony_simulation.is_simplified(faction_id):
+		for gid: int in travelling_groups.groups:
+			var g: Dictionary = travelling_groups.groups[gid]
+			if g.get("finished") != true and int(g["home_fid"]) == faction_id:
+				for ms in g.get("members", []):
+					var md: Dictionary = ms
+					if int(md.get("role", 0)) == GameData.Role.WARRIOR or bool(md.get("is_leader", false)):
+						power += float(md.get("base_hp_stat", 100.0)) * 0.4 + float(md.get("base_melee_stat", 14.0)) * 3.0
 	return power
 
 
@@ -1227,6 +1246,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["signature_samples"] = signature_samples
 	if not travelling_groups.groups.is_empty():
 		save_payload["travelling_groups"] = travelling_groups.serialize()
+	if not colony_simulation.colonies.is_empty():
+		save_payload["colony_simulation"] = colony_simulation.serialize()
 	_refresh_map_sight()
 	var exploration := map_exploration.serialize()
 	if not exploration.is_empty():
@@ -1333,6 +1354,11 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 		var g_dict: Dictionary = tg_saved[g_key]
 		for m in g_dict.get("members", []):
 			_next_unit_id = maxi(_next_unit_id, int((m as Dictionary).get("unit_id", 0)) + 1)
+	var cs_saved: Dictionary = parsed.get("colony_simulation", {})
+	for c_key in cs_saved:
+		var c_dict: Dictionary = cs_saved[c_key]
+		for m in c_dict.get("members", []):
+			_next_unit_id = maxi(_next_unit_id, int((m as Dictionary).get("unit_id", 0)) + 1)
 	var restored_ids := {}
 	for unit in parsed["units"]:
 		var id := int(unit.get("unit_id", 0))
@@ -1351,6 +1377,7 @@ func end_campaign() -> void:
 	obsidian_cache_claimed = false
 	signature_samples.clear()
 	travelling_groups.reset()
+	colony_simulation.reset()
 	_map_sight_remaining = 0.0
 	game_active = false
 	is_paused = false

@@ -4,6 +4,7 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
+const RivalRules = preload("res://scripts/core/rival_colony_rules.gd")
 const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER"]
 
 var faction_id: int = 0
@@ -190,6 +191,8 @@ func _process(delta: float) -> void:
 
 	if faction_id == 5:
 		_process_caveman_faction(delta)
+		return
+	if GameState.colony_simulation.is_simplified(faction_id):
 		return
 
 	_ai_timer -= delta
@@ -434,7 +437,7 @@ func _try_dispatch_rival_scout(warriors: Array, camp: Vector3) -> bool:
 	var layout = GameState.valley_layout
 	if layout != null and layout.source != null:
 		for lm in layout.source.landmarks:
-			candidates.append({"pos": GameState.ground_for_overhaul(layout.source.world_pos(lm["pos"])), "fid": -1})
+			candidates.append({"pos": layout.at(lm["at"]), "fid": -1})
 	if candidates.is_empty():
 		return false
 	var pick: Dictionary = candidates[randi() % candidates.size()]
@@ -534,55 +537,13 @@ func _rival_build_site(camp: Vector3, footprint: float) -> Vector3:
 
 
 func _pick_ai_target(personality: int) -> int:
-	var best_target := -1
-	var best_score := -9999.0
-
-	for other_id in range(7):
-		if other_id == faction_id or other_id == 5:
-			continue
-		if not GameState.factions.has(other_id):
-			continue
-		var other: Dictionary = GameState.factions[other_id]
-		if other["is_defeated"] or not other["is_founded"]:
-			continue
-		if GameState.is_treaty_ally(faction_id, other_id) or GameState.has_truce(faction_id, other_id):
-			continue
-
-		var op := GameState.get_diplomatic_opinion(faction_id, other_id)
-		var other_pow := GameState.get_faction_military_power(other_id)
-		var score := float(-op)
-		if faction_id == 6 and other_id == 0:
-			score += 120.0
-
-		match personality:
-			GameData.AIPersonality.WARLORD:
-				score += (200.0 - other_pow) * 0.6
-			GameData.AIPersonality.ZEALOT:
-				# Strongly targets opposing religious tenets or negative opinion
-				if op < 10:
-					score += 45.0
-				else:
-					score -= 80.0
-			GameData.AIPersonality.OPPORTUNIST:
-				# Strikes when enemy's leader & army are far from their camp!
-				var other_leader := GameState.get_faction_leader(other_id)
-				if other_leader != null:
-					var dist_from_camp: float = other_leader.global_position.distance_to(other["camp_position"])
-					if dist_from_camp > 28.0:
-						score += 95.0
-			GameData.AIPersonality.GUARDIAN:
-				# Only attacks if actively at war or deeply provoked
-				if GameState.get_diplomatic_state(faction_id, other_id) != GameData.DiplomaticState.AT_WAR and op > -45:
-					score -= 150.0
-
-		if score > 25.0 and score > best_score:
-			best_score = score
-			best_target = other_id
-
-	return best_target
+	return RivalRules.pick_ai_target(GameState, faction_id, personality)
 
 
 func launch_raid_against(target_fid: int) -> void:
+	if GameState.colony_simulation.is_simplified(faction_id):
+		GameState.colony_simulation.launch_raid(GameState, faction_id, target_fid)
+		return
 	if not GameState.factions.has(target_fid) or GameState.has_truce(faction_id, target_fid):
 		return
 	var target_camp: Vector3 = GameState.factions[target_fid]["camp_position"]

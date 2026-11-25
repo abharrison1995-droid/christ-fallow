@@ -88,7 +88,8 @@ static func placement_error(state, world_pos: Vector3) -> String:
 	var site := find_nearest_site(state.valley_layout, world_pos, Data.OUTPOST_SITE_SNAP_RADIUS)
 	if site.is_empty():
 		return "Place Outposts on an authored regional outpost site."
-	if get_site_outpost(state, str(site["id"])) != null:
+	if get_site_outpost(state, str(site["id"])) != null \
+			or (state.get("colony_simulation") != null and state.colony_simulation.is_site_claimed(str(site["id"]))):
 		return "This outpost site is already claimed."
 	return ""
 

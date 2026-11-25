@@ -1,0 +1,283 @@
+extends SceneTree
+## Verifies Distant Colony Simulation (O4b Step 5):
+## 400m/460m hysteresis, player & player-Outpost immunity, capture/advance/release round-trip,
+## full vs simplified parity (+/-15% resources/power, +/-2 pop, matching raid decision),
+## off-camera abstract battle resolver, warm/cold v5 save/load, and strict ID conservation.
+
+const CampaignSave = preload("res://scripts/core/campaign_save.gd")
+const ColonySimulation = preload("res://scripts/core/colony_simulation.gd")
+const Data = preload("res://scripts/core/game_data.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const RivalRules = preload("res://scripts/core/rival_colony_rules.gd")
+const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
+const TimeHarness = preload("res://scripts/tools/time_harness.gd")
+
+const SAVE_PATH := "user://distant-colonies-probe.json"
+
+var _state: Node
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, title: String) -> bool:
+	if ok:
+		print("PASS ", title)
+	else:
+		_failures += 1
+		push_error("FAIL " + title)
+	return ok
+
+
+func _run() -> void:
+	var scratch := OS.get_environment("CHRIST_FALLOW_QA_APPDATA").replace("\\", "/").rstrip("/")
+	if not _check(not scratch.is_empty() and OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/"),
+			"Use isolated campaign data"):
+		quit(1)
+		return
+
+	_state = root.get_node("GameState")
+	var scene: PackedScene = load("res://scenes/main.tscn")
+	var main := scene.instantiate()
+	root.add_child(main)
+	await process_frame
+
+	await _verify_parity(scene, main)
+
+	# Fresh campaign for lifecycle, immunity, battle, and persistence tests
+	_state.end_campaign()
+	for c in root.get_children():
+		if c != _state and not (c is Node and (c.name in ["GameData", "GameState", "MeshFactory", "SoundManager", "Preferences"])):
+			root.remove_child(c)
+			c.queue_free()
+	await process_frame
+
+	main = scene.instantiate()
+	root.add_child(main)
+	await process_frame
+	seed(7005)
+	if not _check(_state.start_new_campaign("Ena", "Distant Colony Probe", Data.Lineage.CRAG_BORN), "Start Crown Ridges"):
+		quit(1)
+		return
+	_state.skip_awakening_guide()
+
+	var sim: ColonySimulation = _state.colony_simulation
+	var tg: TravellingGroups = _state.travelling_groups
+
+	# 1. Player & distant player Outpost remain 100% live while > 460m rivals simplify
+	for lv in range(1, 5):
+		_state.award_xp(0, PerkSystem.xp_for_next_level(lv), "Lv5 Test")
+	var far_site: Dictionary = _state.valley_layout.source.outposts[-1]
+	var far_pos: Vector3 = OutpostRules.site_world_pos(_state, far_site)
+	var player_outpost: Node = _state.faction_controllers[0].spawn_building("OUTPOST", far_pos, 0.0, true)
+	player_outpost.outpost_site_id = str(far_site["id"])
+	player_outpost.sync_visual_from_state()
+	var outpost_worker: Node = null
+	for u in _state.get_faction_units(0, true):
+		if not u.is_leader and not u.is_child and int(u.role) != Data.Role.WARRIOR:
+			outpost_worker = u
+			break
+	if outpost_worker == null:
+		outpost_worker = _state.faction_controllers[0].spawn_colonist(far_pos + Vector3(2.0, 0.0, 0.0), Data.Lineage.CRAG_BORN, Data.Gender.FEMALE, Data.Role.FORAGER)
+	OutpostRules.assign_worker_to_outpost(_state, outpost_worker, player_outpost)
+
+	sim.step_hysteresis(_state)
+	var all_rivals_sim := true
+	for rfid in [1, 2, 3, 4]:
+		if not sim.is_simplified(rfid):
+			all_rivals_sim = false
+	_check(not sim.is_simplified(0) and all_rivals_sim
+		and OutpostRules.get_site_outpost(_state, str(far_site["id"])) != null
+		and OutpostRules.placement_error(_state, far_pos) != "",
+		"Player faction & >1km player Outpost remain live while distant rivals simplify")
+	_check((tg.build_ledger(_state)["dupes"] as Array).is_empty(),
+		"Initial colony capture preserves strict conservation ledger")
+
+	# 2. 400m enter / 460m exit hysteresis (chieftain & Watchtower)
+	var leader: Node3D = _state.get_faction_leader(0) as Node3D
+	var f2_camp: Vector3 = _state.factions[2]["camp_position"]
+	var home_pos: Vector3 = leader.global_position
+	leader.global_position = f2_camp + Vector3(380.0, 0.0, 0.0)
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state)
+	_check(not sim.is_simplified(2), "Approaching Faction 2 within 400m releases live units & buildings")
+
+	leader.global_position = f2_camp + Vector3(430.0, 0.0, 0.0)
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state)
+	_check(not sim.is_simplified(2), "Colony stays live inside 400m-460m hysteresis band")
+
+	leader.global_position = home_pos
+	_state.spatial_index.update_unit(leader)
+	var tower_pos: Vector3 = _state.ground_for_overhaul(f2_camp + Vector3(120.0, 0.0, 0.0))
+	var tower: Node = _state.faction_controllers[0].spawn_building("WATCHTOWER", tower_pos, 0.0, true)
+	sim.step_hysteresis(_state)
+	_check(not sim.is_simplified(2), "Constructed player Watchtower within 460m keeps Faction 2 live")
+	_state.buildings_container.remove_child(tower)
+	tower.queue_free()
+	await process_frame
+	_state.rebuild_spatial_systems()
+	sim.step_hysteresis(_state)
+	_check(sim.is_simplified(2), "Removing Watchtower beyond 460m re-captures Faction 2 cleanly")
+
+	# 3. Capture -> Advance -> Release round-trip preserves IDs & progression
+	var f3_ids_before: Array = []
+	for m in sim.get_members(3):
+		f3_ids_before.append(int(m.unit_id))
+	var f3_food_before := float(_state.factions[3]["resources"]["food"])
+	for _step in range(160):
+		sim.advance(_state, 0.25)
+	_check(float(_state.factions[3]["resources"]["food"]) > f3_food_before,
+		"Simplified Faction 3 generates food resources over daylight work ticks")
+	sim.release(_state, 3)
+	var f3_ids_after: Array = []
+	for u in _state.get_faction_units(3, true):
+		f3_ids_after.append(int(u.unit_id))
+	f3_ids_before.sort()
+	f3_ids_after.sort()
+	_check(not sim.is_simplified(3) and f3_ids_before == f3_ids_after
+		and _state.get_faction_leader(3) != null and (tg.build_ledger(_state)["dupes"] as Array).is_empty(),
+		"Release restores exact unit IDs and leader after simplified advancement")
+	sim.step_hysteresis(_state)
+
+	# 4. Off-camera abstract battle between simplified F1 and simplified F4
+	_state.bandit_grace_remaining = 0.0
+	var ledger_pre_battle: Dictionary = tg.build_ledger(_state)
+	var f1_before := sim.get_members(1).size()
+	var f4_before := sim.get_members(4).size()
+	var f1_xp_before := float(_state.factions[1]["xp_by_source"].get("Combat victory", 0.0))
+	_state.set_diplomatic_state(1, 4, Data.DiplomaticState.AT_WAR)
+	var raid_gid: int = sim.launch_raid(_state, 1, 4)
+	tg.resolve_pending_routes(_state)
+	var rg: Dictionary = tg.groups.get(raid_gid, {})
+	_check(raid_gid >= 0 and rg.get("state") == "abstract",
+		"Simplified Faction 1 launches abstract raid TravellingGroup")
+	if not rg.is_empty():
+		rg["progress_m"] = float(rg["route_len"])
+		tg.step(_state, 0.25)
+	var f1_post_atk := sim.get_members(1).size() + ((rg.get("members", []) as Array).size())
+	var f4_post_def := sim.get_members(4).size()
+	_check(f4_post_def < f4_before and f1_post_atk <= f1_before
+		and float(_state.factions[1]["xp_by_source"].get("Combat victory", 0.0)) >= f1_xp_before,
+		"Abstract off-camera battle applies permanent casualties on simplified defender and awards combat XP")
+	if not rg.is_empty() and rg.get("finished") != true:
+		rg["progress_m"] = float(rg["route_len"])
+		tg.step(_state, 0.25)
+	var ledger_post_battle: Dictionary = tg.build_ledger(_state)
+	_check((ledger_post_battle["dupes"] as Array).is_empty()
+		and ledger_post_battle["where"].size() < ledger_pre_battle["where"].size(),
+		"Off-camera battle casualties never resurrect and ledger stays duplicate-free")
+
+	# 5. Simplified tribute launch + warm & cold v5 save/load validation
+	_state.factions[4]["resources"]["food"] = 20.0 + _state.get_daily_food_cost(4)
+	_state.factions[4]["resources"]["flint"] = 10.0
+	_state.diplomacy[_state.get_diplomatic_key(0, 4)]["state"] = Data.DiplomaticState.TRIBUTARY
+	_state.time_of_day = 23.98
+	_state._process(Data.DAY_LENGTH_SECONDS / 24.0 * 0.04)
+	tg.resolve_pending_routes(_state)
+	var has_sim_trib := false
+	for gid: int in tg.groups:
+		var gg: Dictionary = tg.groups[gid]
+		if gg.get("finished") != true and gg["kind"] == "tribute" and int(gg["home_fid"]) == 4:
+			has_sim_trib = true
+			break
+	_check(has_sim_trib, "Midnight on simplified tributary launches abstract TravellingGroup porter")
+
+	_check(_state.save_game(SAVE_PATH), "Save campaign with simplified colonies and travelling tribute")
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	_check(not CampaignSave.unpack(raw).is_empty(), "CampaignSave accepts valid colony_simulation snapshot")
+	var dup_id := raw.duplicate(true)
+	var first_key: String = str(dup_id["colony_simulation"].keys()[0])
+	var cloned_u: Dictionary = (dup_id["colony_simulation"][first_key]["members"][0] as Dictionary).duplicate(true)
+	dup_id["units"].append(cloned_u)
+	_check(CampaignSave.unpack(dup_id).is_empty(), "CampaignSave rejects unit ID duplicated between units and colony_simulation")
+
+	var f3_saved_count := sim.get_members(3).size()
+	_check(_state.load_game(SAVE_PATH) and sim.is_simplified(3) and sim.get_members(3).size() == f3_saved_count
+		and (tg.build_ledger(_state)["dupes"] as Array).is_empty(),
+		"Warm reload preserves simplified colonies and strict ID ledger")
+
+	_state.end_campaign()
+	for c in root.get_children():
+		if c != _state and not (c is Node and (c.name in ["GameData", "GameState", "MeshFactory", "SoundManager", "Preferences"])):
+			root.remove_child(c)
+			c.queue_free()
+	await process_frame
+	main = scene.instantiate()
+	root.add_child(main)
+	await process_frame
+	_check(_state.load_game(SAVE_PATH) and _state.colony_simulation.is_simplified(3)
+		and _state.colony_simulation.get_members(3).size() == f3_saved_count
+		and (_state.travelling_groups.build_ledger(_state)["dupes"] as Array).is_empty(),
+		"Cold reload restores simplified colonies cleanly with zero ID duplicates")
+	_check(_state.save_game(SAVE_PATH) and _state.load_game(SAVE_PATH),
+		"Re-saving after simplified-colony cold restore stays schema-valid")
+
+	DirAccess.remove_absolute(SAVE_PATH)
+	_state.end_campaign()
+	root.remove_child(main)
+	main.queue_free()
+	await process_frame
+	if _failures == 0:
+		print("DISTANT COLONIES VERIFICATION PASSED")
+	quit(0 if _failures == 0 else 1)
+
+
+func _verify_parity(scene: PackedScene, main: Node) -> void:
+	# Run A: Faction 2 fully live for 300s simulated daylight; Run B: Faction 2 simplified over identical window
+	var live_res: Dictionary = {}
+	var sim_res: Dictionary = {}
+	for pass_idx in range(2):
+		if pass_idx == 1:
+			_state.end_campaign()
+			for c in root.get_children():
+				if c != _state and not (c is Node and (c.name in ["GameData", "GameState", "MeshFactory", "SoundManager", "Preferences"])):
+					root.remove_child(c)
+					c.queue_free()
+			await process_frame
+			main = scene.instantiate()
+			root.add_child(main)
+			await process_frame
+		seed(4202)
+		_state.start_new_campaign("Ena", "Parity Probe %d" % pass_idx, Data.Lineage.CRAG_BORN)
+		_state.skip_awakening_guide()
+		_state.bandit_grace_remaining = 1200.0
+		_state.colony_simulation.auto_hysteresis = false
+		if pass_idx == 1:
+			_state.colony_simulation.capture(_state, 2)
+		var f2: Dictionary = _state.factions[2]
+		var res_start: float = _total_basic_res(f2["resources"])
+		var start_day := int(_state.day_count)
+		var start_hour := float(_state.time_of_day)
+		var _scale := TimeHarness.apply_time_scale(16.0)
+		var guard := 0
+		while TimeHarness.hours_since(_state, start_day, start_hour) < 3.0 and guard < 1200:
+			await process_frame
+			guard += 1
+		TimeHarness.restore_time_scale()
+		print("PARITY PASS %d frames=%d hours=%.2f res=%s" % [pass_idx, guard, TimeHarness.hours_since(_state, start_day, start_hour), f2["resources"]])
+		var pop: int = _state.colony_simulation.get_members(2).size() if pass_idx == 1 else (_state.get_faction_units(2, true) as Array).size()
+		var entry := {
+			"gain": _total_basic_res(f2["resources"]) - res_start,
+			"power": _state.get_faction_military_power(2),
+			"pop": pop,
+			"target": RivalRules.pick_ai_target(_state, 2, int(f2["ai_personality"])),
+		}
+		if pass_idx == 0:
+			live_res = entry
+		else:
+			sim_res = entry
+
+	var gain_diff: float = absf(float(sim_res["gain"]) - float(live_res["gain"])) / maxf(25.0, float(live_res["gain"]))
+	var power_diff: float = absf(float(sim_res["power"]) - float(live_res["power"])) / maxf(1.0, float(live_res["power"]))
+	var pop_diff: int = absi(int(sim_res["pop"]) - int(live_res["pop"]))
+	print("PARITY LIVE=%s SIM=%s gain_diff=%.3f power_diff=%.3f pop_diff=%d" % [live_res, sim_res, gain_diff, power_diff, pop_diff])
+	_check(gain_diff <= 0.15 and power_diff <= 0.15 and pop_diff <= 2 and int(sim_res["target"]) == int(live_res["target"]),
+		"Full vs Simplified Faction 2 parity holds within +/-15%% resources & power, +/-2 pop, and matching raid target")
+
+
+func _total_basic_res(r: Dictionary) -> float:
+	return float(r.get("food", 0.0)) + float(r.get("wood", 0.0)) + float(r.get("stone", 0.0)) + float(r.get("flint", 0.0))

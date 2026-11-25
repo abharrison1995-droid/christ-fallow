@@ -35,9 +35,21 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O4b world economy (Steps 1–4 complete).** Signature resources (Step 1), Level 5 regional Outposts (Step 2), `TravellingGroups` physical traffic (Step 3), and Distance Rings (`DistanceRingRules`, Step 4: `1.5×` outer rival XP, larger outer starts, `1.0×`/`1.15×`/`1.35×` wildlife/apex/nomad scaling, shrine tiers `1`/`2`/`3`, idempotent v5 `ring_scale`) are implemented and verified. Next: distant colony simulation (Step 5) and pacing playtests (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 4 results](#o4b-step-4-distance-rings-verification)
+2. **Continue O4b world economy (Steps 1–5 complete).** Signature resources (Step 1), Level 5 regional Outposts (Step 2), `TravellingGroups` physical traffic (Step 3), Distance Rings (Step 4), and Distant Colony Simulation (`ColonySimulation`, `ColonyMember`, `RivalColonyRules`, Step 5: 400 m / 460 m hysteresis excluding player & all player Outposts, O4a rules, `resolve_abstract_battle()`, `7.8%` resource / `0.000` power parity, v5 persistence) are implemented and verified. Next: O4b pacing playtests & exit sweep (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 5 results](#o4b-step-5-distant-colonies-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O4b Step 5 distant colonies verification
+
+All runs used `--height-dir=$terrainTiles` at 1280×720, `--fixed-fps 60 --disable-vsync --quit-after 7000`, Forward+ Vulkan, with fresh isolated scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` per run.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_distant_colonies` | Exit 0 (21 PASS, 0 errors). Matched 3.0 h Crown Ridges Faction 2 parity (`gain_diff=0.078`, `power_diff=0.000`, `pop_diff=0`, identical raid target `3`), player & > 1 km player Outpost immunity, 400 m / 460 m hysteresis (chieftain & Watchtower), capture/advance/release ID fidelity, abstract off-camera battle casualties/XP/loot, simplified tributary midnight porter launch, duplicate-ID save rejection, and warm/cold v5 reloads passed. `cf-2221aa/godot.log` |
+| `verify_travelling_groups` | Exit 0 (32 PASS, 0 errors). Portal-routed traffic, hysteresis, ambush loss, truce turn-back, and strict conservation ledger passed. `cf-67fc7a/godot.log` |
+| `verify_world_economy` | Exit 0 (57 PASS, 0 errors). Signature samples, Level 5 Outposts, porters, and v5 persistence passed. `cf-8d7fe0/godot.log` |
+| `verify_campaign_save` | Exit 0, clean log. Full v5 save/load suite passed. `cf-a4a60b/godot.log` |
+| `verify_overhaul_progression` | Exit 0 (28 PASS, 0 errors). Openings, XP rules, and outer rival `1.5×` XP scaling passed. `cf-9f3b23/godot.log` |
 
 ### O4b Step 4 distance rings verification
 

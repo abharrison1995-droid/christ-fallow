@@ -67,6 +67,23 @@ static func deliver_tribute(state: Node, faction_id: int) -> void:
 	var flint := clampf(float(stock["flint"]), 0.0, 3.0)
 	if food <= 0.0 and flint <= 0.0:
 		return
+	var origin: Vector3 = state.factions[faction_id]["camp_position"]
+	var dest: Vector3 = state.factions[0]["camp_position"]
+	var cargo := {}
+	if food > 0.0:
+		cargo["food"] = food
+	if flint > 0.0:
+		cargo["flint"] = flint
+	if state.get("colony_simulation") != null and state.colony_simulation.is_simplified(faction_id) and state.travelling_groups != null and state.factions.has(0):
+		var snaps: Array = state.colony_simulation.take_members(faction_id, 1, func(m: RefCounted) -> bool:
+			return not bool(m.is_leader) and not bool(m.is_child) and not bool(m.is_wounded)
+		)
+		if not snaps.is_empty():
+			var sim_gid: int = state.travelling_groups.launch_group(state, "tribute", faction_id, snaps, origin, dest, 0, cargo, "", true)
+			if sim_gid >= 0:
+				state.push_log("%s dispatched a tribute porter bearing %.0f Food and %.0f Flint." % [state.factions[faction_id]["name"], food, flint], "info")
+				return
+			state.colony_simulation.add_members(faction_id, snaps)
 	var carrier: Node = null
 	for unit in state.get_faction_units(faction_id, true):
 		if unit.is_leader or unit.is_child or unit.is_wounded or int(unit.get("travel_group_id")) >= 0:
@@ -75,13 +92,6 @@ static func deliver_tribute(state: Node, faction_id: int) -> void:
 		if unit.role != GameData.Role.WARRIOR:
 			break
 	if carrier != null and state.travelling_groups != null and state.factions.has(0):
-		var cargo := {}
-		if food > 0.0:
-			cargo["food"] = food
-		if flint > 0.0:
-			cargo["flint"] = flint
-		var origin: Vector3 = state.factions[faction_id]["camp_position"]
-		var dest: Vector3 = state.factions[0]["camp_position"]
 		var gid: int = state.travelling_groups.launch_group(state, "tribute", faction_id, [carrier], origin, dest, 0, cargo, "", true)
 		if gid >= 0:
 			state.push_log("%s dispatched a tribute porter bearing %.0f Food and %.0f Flint." % [state.factions[faction_id]["name"], food, flint], "info")
@@ -317,6 +327,8 @@ static func trigger_conquest_if_eligible(state: Node, target_faction_id: int, at
 		return
 	if state._conquest_pending_factions.has(target_faction_id):
 		return
+	if state.get("colony_simulation") != null and state.colony_simulation.is_simplified(target_faction_id):
+		state.colony_simulation.release(state, target_faction_id)
 
 	var has_camp: bool = state.has_building(target_faction_id, "CAMPFIRE", true)
 	var has_totem: bool = state.has_building(target_faction_id, "SACRED_TOTEM", true)
@@ -390,6 +402,8 @@ static func mark_faction_eliminated_by_third_party(state: Node, target_faction_i
 static func resolve_conquest(state: Node, target_faction_id: int, choice: String) -> void:
 	if not state._conquest_pending_factions.has(target_faction_id):
 		return
+	if state.get("colony_simulation") != null and state.colony_simulation.is_simplified(target_faction_id):
+		state.colony_simulation.release(state, target_faction_id)
 	var target: Dictionary = state.factions[target_faction_id]
 	var survivor_units: Array = state.get_faction_units(target_faction_id, true)
 	var target_name: String = str(target["name"])

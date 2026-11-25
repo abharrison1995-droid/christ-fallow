@@ -83,6 +83,7 @@ func launch_group(
 				s["is_raiding"] = false
 				s["assigned_outpost_id"] = ""
 				snaps.append(s)
+				state.spatial_index.unregister_unit(m)
 				state.units_container.remove_child(m)
 				m.queue_free()
 
@@ -98,6 +99,7 @@ func launch_group(
 				s["travel_group_id"] = id
 				s["travel_move_speed"] = float(u.move_speed)
 				snaps.append(s)
+				state.spatial_index.unregister_unit(u)
 				state.units_container.remove_child(u)
 				u.queue_free()
 		live_ids.clear()
@@ -272,6 +274,7 @@ func dematerialize(state: Node, g: Dictionary) -> void:
 		s["travel_move_speed"] = float(u.move_speed)
 		s["travel_group_id"] = int(g["id"])
 		snaps.append(s)
+		state.spatial_index.unregister_unit(u)
 		state.units_container.remove_child(u)
 		u.queue_free()
 	g["members"] = snaps
@@ -402,7 +405,7 @@ func _disband(state: Node, g: Dictionary) -> void:
 	if _colony_sim != null and _colony_sim.has_method("is_simplified") and _colony_sim.is_simplified(home):
 		if g["state"] == "live":
 			dematerialize(state, g)
-		_colony_sim.add_members(home, g["members"])
+		_colony_sim.add_members(home, g["members"], site_id if valid_outpost else "")
 	elif g["state"] == "live":
 		for uid in g["live_ids"]:
 			var u := _unit(state, int(uid))

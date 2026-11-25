@@ -124,8 +124,12 @@ func _cell_query(cells: Dictionary, pos: Vector3, radius: float, dead_flag: Stri
 static func _collect_cell(out: Array, cells: Dictionary, key: Vector2i, pos: Vector3, r2: float, dead_flag: String) -> void:
 	var members: Array = cells[key]
 	for i in range(members.size() - 1, -1, -1):
-		var member := members[i] as Node3D
-		if not _valid(member):
+		var raw_member: Variant = members[i]
+		if not _valid(raw_member):
+			members.remove_at(i)
+			continue
+		var member := raw_member as Node3D
+		if member == null:
 			members.remove_at(i)
 			continue
 		if dead_flag != "" and member.get(dead_flag) == true:

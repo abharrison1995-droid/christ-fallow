@@ -200,6 +200,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		if not _unpack_outpost_building(building, valid_sites, claimed_sites):
 			return {}
+	if not _unpack_colony_simulation(save, seen_unit_ids, valid_sites, claimed_sites, legacy_clock):
+		return {}
 	var restored_rider := false
 	for animal in save.get("wildlife", []):
 		if not _matches(animal, {"animal_type": TYPE_STRING, "hp": TYPE_FLOAT, "rot_y": TYPE_FLOAT}):
@@ -475,6 +477,49 @@ static func _unpack_travelling_groups(save: Dictionary, seen_unit_ids: Dictionar
 				if m_uid <= 0 or seen_unit_ids.has(m_uid):
 					return false
 				seen_unit_ids[m_uid] = true
+	return true
+
+
+static func _unpack_colony_simulation(save: Dictionary, seen_unit_ids: Dictionary, valid_sites: Dictionary, claimed_sites: Dictionary, legacy_clock: bool) -> bool:
+	if not save.has("colony_simulation"):
+		return true
+	var cs: Variant = save["colony_simulation"]
+	if typeof(cs) != TYPE_DICTIONARY:
+		return false
+	var cs_dict: Dictionary = cs
+	for key in cs_dict:
+		var raw_c: Variant = cs_dict[key]
+		if not _matches(raw_c, {
+			"fid": TYPE_INT, "members": TYPE_ARRAY, "buildings": TYPE_ARRAY,
+			"ai_timer": TYPE_FLOAT, "raid_cooldown": TYPE_FLOAT, "scout_cooldown": TYPE_FLOAT, "diplomacy_cd": TYPE_FLOAT,
+		}):
+			return false
+		var cd: Dictionary = raw_c
+		var fid := int(cd["fid"])
+		if not (fid in [1, 2, 3, 4, 6]) or str(fid) != str(key):
+			return false
+		cd["camp"] = _position(cd.get("camp"))
+		if cd["camp"] == null:
+			return false
+		for m in cd["members"]:
+			if not _matches(m, {"faction_id": TYPE_INT, "is_leader": TYPE_BOOL, "hp": TYPE_FLOAT}):
+				return false
+			if int((m as Dictionary)["faction_id"]) != fid or not _unpack_unit(m):
+				return false
+			var uid := int((m as Dictionary)["unit_id"])
+			if uid <= 0 or seen_unit_ids.has(uid):
+				return false
+			seen_unit_ids[uid] = true
+		for b in cd["buildings"]:
+			if not _matches(b, BUILDING_FIELDS) or not GameData.BUILDINGS.has(b["building_type"]):
+				return false
+			b["pos"] = _position(b.get("pos"))
+			if b["pos"] == null or int(b["faction_id"]) != fid:
+				return false
+			if not _unpack_farm_building(b, legacy_clock):
+				return false
+			if not _unpack_outpost_building(b, valid_sites, claimed_sites):
+				return false
 	return true
 
 
