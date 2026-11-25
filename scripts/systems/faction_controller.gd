@@ -1,6 +1,8 @@
 extends Node
 
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER"]
 
 var faction_id: int = 0
 var _ai_timer: float = 0.0
@@ -294,14 +296,19 @@ func _run_rival_leader_ai() -> void:
 	# Allocate civilians dynamically based on colony needs
 	var food_amt: float = float(fdata["resources"].get("food", 0.0))
 	var has_totem: bool = GameState.has_building(faction_id, "SACRED_TOTEM", true)
-	var has_bp := false
-	for b in GameState.get_faction_buildings(faction_id, "", false):
-		if not b.get("is_constructed"):
-			has_bp = true
-			break
-	var need_builders: int = 2 if (has_bp or not fdata["craft_queue"].is_empty()) else 1
-	var need_food_workers: int = maxi(2, int(ceilf(float(civilians.size()) * (0.50 if food_amt < 30.0 else 0.34))))
-	var need_shaman: int = 1 if (has_totem and civilians.size() >= 3) else 0
+	var buildings := GameState.get_faction_buildings(faction_id)
+	var has_bp := buildings.any(func(b: Node): return not b.is_constructed)
+	var food_short := food_amt < maxf(30.0, GameState.get_daily_food_cost(faction_id) * 2.0)
+	var need_food_workers := maxi(2, ceili(float(civilians.size()) * (0.50 if food_short else 0.34)))
+	var need_builders := 1
+	if civilians.size() >= need_food_workers + 3 and (has_bp or not fdata["craft_queue"].is_empty()):
+		need_builders = 2
+	var need_shaman := 1 if has_totem and civilians.size() >= need_food_workers + need_builders + 3 else 0
+	var farm_ready := GameState.has_building(faction_id, "CROP_FIELD", true)
+	var stock: Dictionary = fdata["resources"]
+	var materials := [GameData.Role.LUMBERJACK, GameData.Role.STONEKNAPPER]
+	if float(stock["stone"]) < float(stock["wood"]):
+		materials.reverse()
 
 	var assigned_food := 0
 	var assigned_builder := 0
@@ -309,43 +316,29 @@ func _run_rival_leader_ai() -> void:
 	var wood_stone_toggle := 0
 
 	for civ in civilians:
+		var next_role: int
 		if assigned_food < need_food_workers:
-			var f_role: int = GameData.Role.HUNTER if (assigned_food % 2 == 1) else GameData.Role.FORAGER
-			if civ.get("role") != f_role:
-				civ.set_role_and_class(f_role)
+			next_role = GameData.Role.HUNTER if assigned_food % 2 == 1 else GameData.Role.FORAGER
+			if not food_short and farm_ready and assigned_food == 0:
+				next_role = GameData.Role.FARMER
 			assigned_food += 1
 		elif assigned_shaman < need_shaman:
-			if civ.get("role") != GameData.Role.SHAMAN:
-				civ.set_role_and_class(GameData.Role.SHAMAN)
+			next_role = GameData.Role.SHAMAN
 			assigned_shaman += 1
 		elif assigned_builder < need_builders:
-			if civ.get("role") != GameData.Role.BUILDER_CRAFTER:
-				civ.set_role_and_class(GameData.Role.BUILDER_CRAFTER)
+			next_role = GameData.Role.BUILDER_CRAFTER
 			assigned_builder += 1
 		else:
-			var ws_role: int = GameData.Role.LUMBERJACK if (wood_stone_toggle % 2 == 0) else GameData.Role.STONEKNAPPER
-			if civ.get("role") != ws_role:
-				civ.set_role_and_class(ws_role)
+			next_role = materials[wood_stone_toggle % materials.size()]
 			wood_stone_toggle += 1
+		if civ.role != next_role and civ._carry_amount <= 0.0:
+			civ.set_role_and_class(next_role)
 
 	# 2. Construct new buildings around AI camp
-	if not GameState.is_raid_grace_active():
-		GameState.award_xp(faction_id, 22.0, "Rival development")
 	if int(fdata.get("skill_points", 0)) > 0:
 		GameState._auto_spend_rival_perks(faction_id)
-	var huts := GameState.get_faction_buildings(faction_id, "SLEEPING_HUT", false)
-	if huts.size() < 4 and GameState.can_afford(faction_id, GameData.BUILDINGS["SLEEPING_HUT"]["costs"], true):
-		GameState.spend_resources(faction_id, GameData.BUILDINGS["SLEEPING_HUT"]["costs"], true)
-		var ang := randf_range(0.0, TAU)
-		spawn_building("SLEEPING_HUT", camp + Vector3(cos(ang) * 11.0, 0.0, sin(ang) * 11.0), ang, false)
-	elif GameState.is_building_unlocked(faction_id, "BARRACKS") and GameState.get_faction_buildings(faction_id, "BARRACKS", false).is_empty() and GameState.can_afford(faction_id, GameData.BUILDINGS["BARRACKS"]["costs"], true):
-		GameState.spend_resources(faction_id, GameData.BUILDINGS["BARRACKS"]["costs"], true)
-		var ang := randf_range(0.0, TAU)
-		spawn_building("BARRACKS", camp + Vector3(cos(ang) * 13.0, 0.0, sin(ang) * 13.0), ang, false)
-	elif GameState.is_building_unlocked(faction_id, "WATCHTOWER") and GameState.get_faction_buildings(faction_id, "WATCHTOWER", false).size() < 2 and GameState.can_afford(faction_id, GameData.BUILDINGS["WATCHTOWER"]["costs"], true):
-		GameState.spend_resources(faction_id, GameData.BUILDINGS["WATCHTOWER"]["costs"], true)
-		var ang := randf_range(0.0, TAU)
-		spawn_building("WATCHTOWER", camp + Vector3(cos(ang) * 15.0, 0.0, sin(ang) * 15.0), ang, false)
+	if not has_bp:
+		_try_expand_rival_camp(camp, units.size())
 
 	# 3. Craft & tech upgrade (Weapons + Armor)
 	if int(fdata["tech_tier"]) < 3:
@@ -362,10 +355,10 @@ func _run_rival_leader_ai() -> void:
 		spec_key = "javelins"
 	var armor_key := "obsidian_plate" if cur_tier >= 3 else ("pelt_mantle" if cur_tier >= 2 else "armor")
 	if fdata["craft_queue"].size() < 2:
-		if int(fdata["stockpile"].get(armor_key, 0)) < desired_warriors and GameState.can_afford(faction_id, GameData.CRAFT_RECIPES[armor_key]["costs"]):
-			queue_craft(armor_key)
-		elif GameState.can_afford(faction_id, GameData.CRAFT_RECIPES[spec_key]["costs"]):
+		if int(fdata["stockpile"].get(spec_key, 0)) < 2 and GameState.can_afford(faction_id, GameData.CRAFT_RECIPES[spec_key]["costs"]):
 			queue_craft(spec_key)
+		elif int(fdata["stockpile"].get(armor_key, 0)) < desired_warriors and GameState.can_afford(faction_id, GameData.CRAFT_RECIPES[armor_key]["costs"]):
+			queue_craft(armor_key)
 
 	# 4. Proactive AI Envoy Events toward Player
 	if _diplomacy_event_cd <= 0.0 and GameState.factions.has(0) and bool(GameState.factions[0]["is_founded"]):
@@ -392,6 +385,41 @@ func _run_rival_leader_ai() -> void:
 			return
 		launch_raid_against(target_fid)
 		_raid_cooldown = 75.0 if personality != GameData.AIPersonality.OPPORTUNIST else 55.0
+
+
+func _try_expand_rival_camp(camp: Vector3, population: int) -> void:
+	var projects := COLONY_PROJECTS.duplicate()
+	if population < GameState.get_max_population_cap(faction_id) and population + 1 >= GameState.get_housing_capacity(faction_id):
+		projects.push_front("SLEEPING_HUT")
+	for kind: String in projects:
+		if not GameState.is_building_unlocked(faction_id, kind):
+			continue
+		if kind != "SLEEPING_HUT" and GameState.has_building(faction_id, kind):
+			continue
+		var definition: Dictionary = GameData.BUILDINGS[kind]
+		if not GameState.can_afford(faction_id, definition["costs"], true):
+			continue
+		var point := _rival_build_site(camp, float(definition["radius"]))
+		if point != Vector3.INF and GameState.spend_resources(faction_id, definition["costs"], true):
+			spawn_building(kind, point, 0.0, false)
+			return
+
+
+func _rival_build_site(camp: Vector3, footprint: float) -> Vector3:
+	var nav := GameState.get_overhaul_navigation()
+	var neighbors := GameState.spatial_index.query_buildings_in_radius(camp, 38.0)
+	for ring: float in [12.0, 18.0, 24.0]:
+		for sector in range(12):
+			var angle := float(sector) * TAU / 12.0 + float(faction_id) * 0.2
+			var point := GameState.ground_for_overhaul(camp + Vector3(cos(angle) * ring, 0.0, sin(angle) * ring))
+			var occupied := neighbors.any(func(b: Node3D):
+				var delta := Vector2(b.global_position.x - point.x, b.global_position.z - point.z)
+				var radius := footprint + float(GameData.BUILDINGS[b.building_type]["radius"]) + 1.0
+				return delta.length_squared() < radius * radius
+			)
+			if not occupied and (nav == null or OverhaulMotion.placement_message(nav, point, footprint, 0.0).is_empty()):
+				return point
+	return Vector3.INF
 
 
 func _pick_ai_target(personality: int) -> int:

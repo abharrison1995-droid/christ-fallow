@@ -3,6 +3,7 @@ extends SceneTree
 
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const OpeningProbe = preload("res://scripts/tools/overhaul_opening_probe.gd")
 
 var _state: Node
 var _failures := 0
@@ -41,6 +42,7 @@ func _run() -> void:
 		await process_frame
 	if _check(_state.start_new_campaign("Enoch", "Combat Probe", GameData.Lineage.CRAG_BORN), "Start the combat-first opening"):
 		_verify_combat()
+		_verify_rivals()
 	_state.end_campaign()
 	root.remove_child(main)
 	main.queue_free()
@@ -53,21 +55,17 @@ func _run() -> void:
 func _verify_settlement() -> void:
 	_state.skip_awakening_guide()
 	var home: Vector3 = _state.valley_layout.camp_position(0)
-	var camp := _complete("CAMPFIRE", home + Vector3(0, 0, 12))
-	_complete("SLEEPING_HUT", home + Vector3(12, 0, 12))
+	var recruits: Array = _state.get_faction_units(-1, true)
+	var camp := OpeningProbe.place_and_build(_state, "CAMPFIRE", home + Vector3(0, 0, 12))
+	var hut := OpeningProbe.place_and_build(_state, "SLEEPING_HUT", home + Vector3(12, 0, 12))
+	if not _check(camp != null and hut != null, "The settlement-first opening funds its first Campfire and hut"):
+		return
 	_check(PerkSystem.get_level(_state.factions[0]) == 2 and _state.day_count == 1
 		and is_equal_approx(_source_xp("First construction"), 60.0),
 		"The first Campfire and hut reach Level 2 in a settlement-first opening")
-	_complete("SLEEPING_HUT", home + Vector3(-12, 0, 12))
-	_complete("STORAGE_PIT", home + Vector3(12, 0, -12))
+	if not _check(OpeningProbe.complete_settlement(_state), "Harvest and build the second hut and Storage Mound"):
+		return
 	_check(is_equal_approx(_source_xp("First construction"), 80.0), "Duplicate huts award no construction XP")
-	var controller: Node = _state.player_controller
-	var leader: Node3D = _state.get_faction_leader(0)
-	var recruits: Array = _state.get_faction_units(-1, true)
-	for wanderer in recruits:
-		if wanderer.faction_id == -1:
-			_place(leader, wanderer.global_position + Vector3.RIGHT)
-			controller._try_interact_or_harvest()
 	_check(_state.get_faction_units(0, true).size() == 7 and _state.day_count == 1
 		and is_equal_approx(_source_xp("Wanderer recruitment"), 30.0),
 		"The starting village has seven people and the opening recruits produce 5 XP each")
@@ -81,7 +79,8 @@ func _verify_settlement() -> void:
 	_check(is_equal_approx(float(_state.factions[0]["resources"]["food"]), food + 4.0)
 		and is_equal_approx(float(_state.factions[0]["xp"]), xp) and worker._carry_amount == 0.0,
 		"An ordinary drop-off deposits Food without awarding XP")
-	print("SETTLEMENT OPENING XP ", _state.factions[0]["xp_by_source"])
+	_check(OpeningProbe.check_first_day(_state, "SETTLEMENT"),
+		"The Day 1 settlement unlocks fields and feeds every villager at midnight")
 
 
 func _verify_discovery() -> void:
@@ -149,10 +148,53 @@ func _verify_combat() -> void:
 		var wolf: Node = _state.world_node._spawn_animal("WOLF", home + Vector3(14 + i * 2, 0, 0))
 		wolf.take_damage(wolf.hp + 30.0, leader, 0)
 	_check(is_equal_approx(_source_xp("Hunted wildlife"), 30.0), "Winning three wolf encounters earns combat XP")
-	_complete("CAMPFIRE", home + Vector3(0, 0, 12))
+	_check(OpeningProbe.place_and_build(_state, "CAMPFIRE", home + Vector3(0, 0, 12)) != null,
+		"The combat-first opening funds its Campfire")
 	_check(PerkSystem.get_level(_state.factions[0]) == 2 and _state.day_count == 1,
 		"Predator victories and the first Campfire reach Level 2 during a combat-first opening")
-	print("COMBAT OPENING XP ", _state.factions[0]["xp_by_source"])
+	_check(OpeningProbe.complete_settlement(_state), "The combat-first chieftain adds both huts and storage")
+	_check(OpeningProbe.check_first_day(_state, "COMBAT"),
+		"The Day 1 combat-first settlement unlocks fields and feeds every villager at midnight")
+
+
+func _verify_rivals() -> void:
+	const RIVAL := 1
+	var faction: Dictionary = _state.factions[RIVAL]
+	var controller: Node = _state.faction_controllers[RIVAL]
+	var day: int = _state.day_count
+	var rations: float = _state.get_daily_food_cost(RIVAL)
+	var food: float = faction["resources"]["food"]
+	var starting_xp: float = faction["xp"]
+	_state.time_of_day = 23.99
+	_state._process(2.0)
+	_check(_state.day_count == day + 1 and faction["xp"] == starting_xp
+		and is_equal_approx(float(faction["resources"]["food"]), food - rations),
+		"The rival pays rations at midnight and receives no daily XP")
+	_state.bandit_grace_remaining = 0.0
+	controller._run_rival_leader_ai()
+	var lodges: Array = _state.get_faction_buildings(RIVAL, "FORAGER_LODGE", false)
+	_check(faction["xp"] == starting_xp and not _state.has_building(RIVAL, "CROP_FIELD", false),
+		"The post-buffer planning tick grants no XP and leaves the Level 2 field locked")
+	if not _check(lodges.size() == 1 and not lodges[0].is_constructed, "The rival funds a Lodge blueprint at Level 1"):
+		return
+	var builder: Node = null
+	for unit in _state.get_faction_units(RIVAL):
+		if unit.role == GameData.Role.BUILDER_CRAFTER:
+			builder = unit
+			break
+	if not _check(builder != null, "The rival assigns a Builder to develop the colony"):
+		return
+	var lodge: Node3D = lodges[0]
+	_place(builder, lodge.global_position + Vector3.RIGHT * 2.5)
+	builder._day_work_routine(12.0)
+	_check(lodge.is_constructed and faction["xp_by_source"].get("First construction", 0.0) == 18.0,
+		"Completing the Lodge through the worker routine earns first-construction XP")
+	var pit: Node3D = _state.get_faction_buildings(RIVAL, "CRAFTING_PIT", true)[0]
+	_place(builder, pit.global_position + Vector3.RIGHT * 2.5)
+	builder._day_work_routine(12.0)
+	_check(faction["xp_by_source"].get("Equipment crafted", 0.0) == 1.0,
+		"Finishing a queued item earns the same crafting XP as the player")
+	print("RIVAL COLONY XP ", faction["xp_by_source"])
 
 
 func _complete(kind: String, point: Vector3) -> Node:

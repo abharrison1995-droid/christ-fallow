@@ -55,10 +55,8 @@ static func on_new_day(state: Node) -> void:
 			rel["truce_timer"] = maxf(0.0, float(rel["truce_timer"]) - 1.0)
 			treaty_changed = true
 	for faction_id in [1, 2, 3, 4, 6]:
-		if is_settled_rival(state, faction_id):
-			state.award_xp(faction_id, 55.0, "Daily development")
-			if get_diplomatic_state(state, 0, faction_id) == GameData.DiplomaticState.TRIBUTARY:
-				deliver_tribute(state, faction_id)
+		if is_settled_rival(state, faction_id) and get_diplomatic_state(state, 0, faction_id) == GameData.DiplomaticState.TRIBUTARY:
+			deliver_tribute(state, faction_id)
 	if treaty_changed:
 		state.diplomacy_changed.emit()
 

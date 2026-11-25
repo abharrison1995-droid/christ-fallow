@@ -3,6 +3,7 @@ extends SceneTree
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
 
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
+const OpeningProbe = preload("res://scripts/tools/overhaul_opening_probe.gd")
 
 var _game: Node
 var _data: Node
@@ -341,6 +342,9 @@ func _run() -> void:
 	check(is_equal_approx(float(res_after["flint"]), float(res_before["flint"]) + 5.0), "Completion pays +5 Flint")
 	_game._process(0.5)
 	check(is_equal_approx(float(_game.factions[0]["resources"]["food"]), float(res_after["food"])), "Completion bonus paid only once")
+	check(OpeningProbe.complete_settlement(_game), "The guided opening builds a second hut and Storage Mound with gathered resources")
+	check(OpeningProbe.check_first_day(_game, "GUIDED"),
+		"The guided Day 1 settlement unlocks fields and feeds every villager at midnight")
 
 	# --- FRESH SKIP CHECK ---
 	_game.start_new_campaign("Enoch", "Skip Probe", _data.Lineage.CRAG_BORN)

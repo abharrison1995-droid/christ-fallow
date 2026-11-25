@@ -38,7 +38,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
 
    [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
-3. **Continue O4a progression.** Steps 1–6 are verified, including the 20-minute day, ranks and gear, birth rations, Level 3 hiring, and the three riding unlocks. Finish the rival progression and opening checks next. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
+3. **Resume after Gate G2.** O4a is complete. The three scripted openings reach Level 2 with seven fed villagers on Day 1, and rivals earn progression through live activity. After the owner approves the Crown Ridges blockout, continue with the vertical slice and O4b world economy. Longer pacing and the owner pacing review belong to O4b. The O14–O16 proposals are for review after O12. [O4a results](#o4a-opening-and-rival-verification) · [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [World economy](OVERHAUL_PLAN.md#o4b--world-economy)
 
 ### O4a clock verification
 
@@ -144,6 +144,27 @@ Use the clock launcher at 1280×720 with `$frames = 7000` and fresh scratch camp
 | `verify_first_person_pov` | — | Exit 0 on repeat. The chieftain mounts, dismounts, and restores the different species across warm and cold loads. `cf-8e9349/godot.log` |
 | `verify_overhaul_grounding` | — | Exit 0. E riding and dismounting on a slope and mounted hazard damage pass. `cf-ecf79d/godot.log` |
 | `verify_audio_system` | `--voices` | Exit 0, 36 voice checks. The O13 manifest and live interaction and hit cues pass. `cf-20578a/godot.log` |
+| `verify_audio_system` | — | Exit 0, 93 checks. A saved boar rider mounts silently below the riding unlock. `cf-e2720b/godot.log` |
+
+### O4a opening and rival verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000`, fresh scratch campaign data, and no extra game args.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_overhaul_progression` | Exit 0. The settlement-first and combat-first openings build and feed their starter colonies. A rival pays midnight Food, gains 18 XP from completing its first Lodge and 1 XP from crafting, and receives zero XP from the day change or an idle AI tick. Warm save and milestone checks also pass. `cf-055c6b/godot.log` |
+| `verify_opening_tutorial` | Exit 0. The title starts the guided opening. The guide, mid-build reload, completed starter colony, first midnight, and Skip pass. `cf-e8f228/godot.log` |
+| `verify_diplomacy_leaders` | Exit 0. Tribute and truce rollover pass with the rival XP changes. `cf-d80137/godot.log` |
+| `verify_crown_ridges` | Exit 0. Crown Ridges campaign entry, terrain, routes, spawn protection, map, wildlife, and reload pass. `cf-f9b498/godot.log` |
+| `verify_colony_upkeep` | Exit 0 on the final rules. Warhorn, midnight charges, birth rations, and Nomad hiring pass. `cf-6c6557/godot.log` |
+
+| Day 1 opening | Villagers | Food before midnight | Rations | Tribal XP by source |
+| --- | ---: | ---: | ---: | --- |
+| Guided | 7 | 45 | 7 | 80 first construction, 30 recruitment |
+| Settlement-first | 7 | 39 | 7 | 80 first construction, 30 recruitment |
+| Combat-first | 7 | 71 | 7 | 30 hunted wildlife, 80 first construction, 30 recruitment |
+
+All three reached Level 2 and completed a Campfire, two Sleeping Huts, and a Storage Mound on Day 1. Each unlocked fields and paid all seven rations at the first midnight. The verifiers stage travel and the wolf encounters, use the campaign's harvest, placement, assist, and recruitment handlers, and advance the clock to verify payment. Longer playthroughs and the owner pacing review are part of O4b.
 
 ### O3 verification
 

@@ -539,18 +539,18 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 
 **Goal.** Rework levelling, unlocks, upkeep, and growth (P1–P7, P11–P13, P16–P23, P27). This phase starts on the development valley and moves to the blockout once O3 is ready.
 
-**Progress (25 November 2026).** Steps 1–6 have passed their targeted checks. Rival progression and the opening checks follow. [Resume checklist](HANDOFF.md#next-actions)
+**Complete (25 November 2026).** All eight steps and the three scripted Day 1 exits pass. The longer pacing trial and owner review follow in O4b. [Resume checklist](HANDOFF.md#next-actions)
 
 1. **Time implemented.** A day lasts 1,200 simulation seconds. Workers have 12 game hours of daylight, three of dusk, and nine of night. The Peace Buffer starts at 07:30 in Awakening and lasts until 07:30 the next morning, with a warning 30 seconds before it ends. Midnight advances truces and tribute. Untended crops take one day, tending advances the crop's progress, and the pen feeds every 120 seconds. Livestock mature in 300 seconds and children in three game days. Campfire healing, birth checks, prayers, and blessing recharge follow the longer day. [Verification](#o4a-clock-verification)
 2. **XP rules implemented.** Construction, region visits, landmark discoveries, first contacts, alliances, and peace tributes each pay once per milestone. Hauling deposits resources, and small actions give smaller XP awards. Combat and Arena wins earn XP. The new curve requires 60 XP for Level 2, 540 cumulative for Level 5, 1,600 for Level 8, and 3,925 for Level 12. Version 5 records XP per source and the milestone history. Older Crown Ridges saves carry their level and fraction of progress forward. Shrine events can award through the same rules when their gameplay arrives in O7. Longer pacing will be measured in the opening and world-economy playtests. [Verification](#o4a-xp-verification)
-3. **Building levels and Masonry specialisation implemented.** Campfire, Hut, Lodge, Storage, Crafting Pit, and Palisade start at Level 1. Crops and the Weir unlock at 2, the Totem at 3, the Weapon Rack and Healing Shack at 4, the Barracks and Animal Pen at 5, the Watchtower at 6, the Standing-Stone Gate at 7, and the Arena at 8. Build shows the required Tribal Level, and Perks lists the next buildings. Great Lodges now provides the extra pen space. The remaining Kinship effects and rival perk priorities follow the rations and rank rules in steps 4–7. [Building checks](#o4a-building-level-verification)
+3. **Building levels and Masonry specialisation implemented.** Campfire, Hut, Lodge, Storage, Crafting Pit, and Palisade start at Level 1. Crops and the Weir unlock at 2, the Totem at 3, the Weapon Rack and Healing Shack at 4, the Barracks and Animal Pen at 5, the Watchtower at 6, the Standing-Stone Gate at 7, and the Arena at 8. Build shows the required Tribal Level, and Perks lists the next buildings. Great Lodges grants extra pen space. [Building checks](#o4a-building-level-verification)
 4. **Daily upkeep and army limits implemented.** Midnight charges a base ration of one Food per person and two per warrior. Call of the Hearth reduces warrior rations by 10% per rank. The first shortage lowers adult morale. A second consecutive shortage also reduces health and work speed, with a one-HP floor. Warrior appointments require housing for the tribe and a crafted weapon. An existing assigned weapon counts, or the appointment consumes one from the stockpile. The Warhorn uses each adult civilian's work kit and adds the warrior ration difference for time spent mobilised. Housing governs ordinary growth and hiring, with an 80-person technical limit. [Upkeep checks](#o4a-upkeep-verification)
 5. **Warriors and gear implemented.** Ranks I–III take one, two, and three days of daylight training respectively at the base rate. Rank IV opens at Tribal Level 6 and Rank V with Warrior Lords at Level 9. Barracks Drillmasters speeds training at the Barracks. A landed hit awards five times the base Barracks rate per attack interval, and Battle-Hardened Veterans increases that award by 50%. Arena victories give larger awards. Interactive shrine awards follow in O7. Gear Tier II opens at Level 4. Tier III opens at Level 8 and costs one Obsidian along with the existing materials. The Obsidian Cache provides the stone until regional supplies arrive in O4b. [Rank and gear checks](#o4a-warrior-ranks-and-gear-verification)
 6. **Growth and herds implemented.** A birth requires a free bed and 10 Food beyond the tribe's rations, with one ration reserved for the newborn. Children come of age after three game days. Nomad hiring starts at Level 3 and costs 14 Food, or 12, 10, or 8 with Call of the Hearth. Animal Pens run food herds from Level 5. The chieftain can ride trained Deer at Level 7, Boars at Level 9, and Mammoths at Level 11. An existing rider stays mounted when restored from a save. [Growth checks](#o4a-growth-and-riding-verification)
-7. **Rivals.** Rivals use the same rules (P6), and their flat 55 daily XP is replaced by XP from their own simulated activity.
-8. **Verification.** Rewrite [verify_perks_leveling.gd](../scripts/tools/verify_perks_leveling.gd) and the affected cases in [verify_farming_taming.gd](../scripts/tools/verify_farming_taming.gd) and [verify_opening_tutorial.gd](../scripts/tools/verify_opening_tutorial.gd). Add an economy and upkeep verifier.
+7. **Earned rival progression implemented.** Rivals pay the shared Food cost and use the same housing, weapons, and level checks. Construction, crafting, hunting, and other completed actions award XP. They fund one building project at a time, add huts near their housing limit, and assign a farmer when they have a finished field and Food in reserve. [Rival checks](#o4a-opening-and-rival-verification)
+8. **Verification complete.** The Perks, Farming, and Awakening verifiers cover the changed entry points. The progression and upkeep checks cover Day 1 settlement, Food, growth, and rival milestones. [Opening and rival checks](#o4a-opening-and-rival-verification) · [Upkeep checks](#o4a-upkeep-verification)
 
-**Exit.** Scripted openings (guided, settlement-first, and combat-first) reach Level 2 within day 1 and a starting settlement by the end of day 1. No opening runs short of Food before farms are possible, including the Awakening path. The per-source XP logs are recorded for review.
+**Exit verified.** The three scripted openings reach Level 2 with a Campfire, two huts, storage, and seven villagers on Day 1. Food covers the first midnight and the XP source totals are recorded below.
 
 ### O4a clock verification
 
@@ -654,6 +654,27 @@ Use the clock launcher at 1280×720 with `$frames = 7000` and fresh scratch camp
 | `verify_first_person_pov` | — | Exit 0 on repeat. The chieftain mounts, dismounts, and restores the different species across warm and cold loads. `cf-8e9349/godot.log` |
 | `verify_overhaul_grounding` | — | Exit 0. E riding and dismounting on a slope and mounted hazard damage pass. `cf-ecf79d/godot.log` |
 | `verify_audio_system` | `--voices` | Exit 0, 36 voice checks. The O13 manifest and live interaction and hit cues pass. `cf-20578a/godot.log` |
+| `verify_audio_system` | — | Exit 0, 93 checks. A saved boar rider mounts silently below the riding unlock. `cf-e2720b/godot.log` |
+
+### O4a opening and rival verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000`, fresh scratch campaign data, and no extra game args.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_overhaul_progression` | Exit 0. The settlement-first and combat-first openings build and feed their starter colonies. A rival pays midnight Food, gains 18 XP from completing its first Lodge and 1 XP from crafting, and receives zero XP from the day change or an idle AI tick. Warm save and milestone checks also pass. `cf-055c6b/godot.log` |
+| `verify_opening_tutorial` | Exit 0. The title starts the guided opening. The guide, mid-build reload, completed starter colony, first midnight, and Skip pass. `cf-e8f228/godot.log` |
+| `verify_diplomacy_leaders` | Exit 0. Tribute and truce rollover pass with the rival XP changes. `cf-d80137/godot.log` |
+| `verify_crown_ridges` | Exit 0. Crown Ridges campaign entry, terrain, routes, spawn protection, map, wildlife, and reload pass. `cf-f9b498/godot.log` |
+| `verify_colony_upkeep` | Exit 0 on the final rules. Warhorn, midnight charges, birth rations, and Nomad hiring pass. `cf-6c6557/godot.log` |
+
+| Day 1 opening | Villagers | Food before midnight | Rations | Tribal XP by source |
+| --- | ---: | ---: | ---: | --- |
+| Guided | 7 | 45 | 7 | 80 first construction, 30 recruitment |
+| Settlement-first | 7 | 39 | 7 | 80 first construction, 30 recruitment |
+| Combat-first | 7 | 71 | 7 | 30 hunted wildlife, 80 first construction, 30 recruitment |
+
+All three reached Level 2 and completed a Campfire, two Sleeping Huts, and a Storage Mound on Day 1. Each unlocked fields and paid all seven rations at the first midnight. The verifiers stage travel and the wolf encounters, use the campaign's harvest, placement, assist, and recruitment handlers, and advance the clock to verify payment. Longer playthroughs and the owner pacing review are part of O4b.
 
 ## O4b — World economy
 
