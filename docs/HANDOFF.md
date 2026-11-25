@@ -38,7 +38,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
 
    [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
-3. **Continue O4a progression.** Steps 1–5 cover the 20-minute day, milestone XP, fixed building unlocks, daily upkeep, army limits, five warrior ranks, and gear tiers. Step 6 covers housing and Food for births, Level 3 hiring, and the separate riding unlocks. Follow with rival progression and the three opening checks. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
+3. **Continue O4a progression.** Steps 1–6 are verified, including the 20-minute day, ranks and gear, birth rations, Level 3 hiring, and the three riding unlocks. Finish the rival progression and opening checks next. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
 
 ### O4a clock verification
 
@@ -129,6 +129,21 @@ Use the clock launcher at 1280×720 with `$frames = 7000`. Use a fresh `$qa` for
 | `verify_settlement_assets` | `--batch=settlement`, `--out-dir` | Exit 0 on repeat. Dusk healing, Crafting Pit upgrade, construction, damage stages, and reload passed. `cf-09e20a/godot.log` |
 
 Early Perks, Equipment, Cache and Save runs had missing script preloads. The Save attempt was stopped and its repeat passed. The invalid logs are `cf-91762f/godot.log`, `cf-be900e/godot.log`, `cf-44faaa/godot.log`, and `cf-5b229e/godot.log`.
+
+### O4a growth and riding verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000` and fresh scratch campaign data for each case.
+
+| Script | Extra game args | Result and scratch log |
+| --- | --- | --- |
+| `verify_colony_upkeep` | — | Exit 0. Level 2 refuses a hire with Kinship. Level 3 hires for 14 Food with no perk. The hut waits until the store can cover the birth and all rations, including the newborn's. `cf-159b75/godot.log` |
+| `verify_farming_taming` | — | Exit 0. Level 5 herds breed and train. Deer, Boar, and Mammoth refuse early rides and accept them at Levels 7, 9, and 11. An earlier mounted Boar save remains mounted. `cf-f647a1/godot.log` |
+| `verify_farming_taming` | `--crop-jobs` | Exit 0. Crop work, claims, stalled approaches, and carry state pass. `cf-543338/godot.log` |
+| `verify_perks_leveling` | — | Exit 0. The Colony button hires at the discounted price and applies the recruit perks. `cf-b86322/godot.log` |
+| `verify_first_person_pov` | — | First run exited 1. The Tier II fixture had reset the level to 4 before testing mount reloads. The mount fixture now sets its own level. `cf-32f85f/godot.log` |
+| `verify_first_person_pov` | — | Exit 0 on repeat. The chieftain mounts, dismounts, and restores the different species across warm and cold loads. `cf-8e9349/godot.log` |
+| `verify_overhaul_grounding` | — | Exit 0. E riding and dismounting on a slope and mounted hazard damage pass. `cf-ecf79d/godot.log` |
+| `verify_audio_system` | `--voices` | Exit 0, 36 voice checks. The O13 manifest and live interaction and hit cues pass. `cf-20578a/godot.log` |
 
 ### O3 verification
 

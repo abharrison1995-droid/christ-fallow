@@ -180,7 +180,7 @@ func _update_farm_status() -> void:
 		var herd: Array = pens[i].get_herd()
 		var trained := 0
 		for animal in herd:
-			if animal.can_mount(0) or animal.rider_unit_id > 0:
+			if animal.is_trained_mount(0):
 				trained += 1
 		lines.append("Animal Pen %d  ·  %d/%d animals  ·  %d trained mounts" % [i + 1, herd.size(), pen_cap, trained])
 	_farm_label.text = "\n".join(lines) if not lines.is_empty() else "Build a Crop Field or Animal Pen in [B] Build."
@@ -647,7 +647,7 @@ func _populate_colony_roster(units: Array) -> void:
 	var f0: Dictionary = GameState.factions.get(0, {})
 	var housing_cap: int = GameState.get_housing_capacity(0)
 	var max_cap: int = GameState.get_max_population_cap(0)
-	var hearth_rank: int = PerkSystem.get_perk_rank(f0, "CALL_OF_THE_HEARTH")
+	var level: int = PerkSystem.get_level(f0)
 	var has_camp: bool = GameState.has_building(0, "CAMPFIRE", true)
 	var hire_cost: int = PerkSystem.get_hire_nomad_cost(f0)
 	var has_food: bool = float(f0.get("resources", {}).get("food", 0.0)) >= float(hire_cost)
@@ -667,8 +667,8 @@ func _populate_colony_roster(units: Array) -> void:
 		if GameState.hire_nomad_villager(0) != null:
 			refresh()
 	)
-	if hearth_rank <= 0:
-		hire_btn.text = "Hire Nomad (Requires Call of the Hearth [K])"
+	if level < PerkSystem.NOMAD_HIRE_LEVEL:
+		hire_btn.text = "Hire Nomad (Tribal Level %d)" % PerkSystem.NOMAD_HIRE_LEVEL
 		hire_btn.disabled = true
 	elif not has_camp:
 		hire_btn.text = "Hire Nomad (Requires Campfire)"
@@ -1310,7 +1310,8 @@ func _hire_signature() -> Array:
 	var f0: Dictionary = GameState.factions[0]
 	var cost: int = PerkSystem.get_hire_nomad_cost(f0)
 	return [
-		PerkSystem.get_perk_rank(f0, "CALL_OF_THE_HEARTH"),
+		PerkSystem.get_level(f0) >= PerkSystem.NOMAD_HIRE_LEVEL,
+		cost,
 		GameState.get_housing_capacity(0),
 		GameState.get_max_population_cap(0),
 		GameState.has_building(0, "CAMPFIRE", true),

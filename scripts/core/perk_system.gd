@@ -4,6 +4,7 @@ extends RefCounted
 const MAX_LEVEL := 12
 const LEVEL_XP := [60.0, 115.0, 155.0, 210.0, 280.0, 360.0, 420.0, 490.0, 560.0, 615.0, 660.0]
 const BARRACKS_XP_PER_SECOND := 40.0 / GameData.DAY_LENGTH_SECONDS
+const NOMAD_HIRE_LEVEL := 3
 
 const BRANCH_ORDER := ["MASONRY", "MIGHT", "KINSHIP"]
 
@@ -100,7 +101,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 3,
 		"min_level": 1,
 		"requires": "",
-		"desc": "Warrior Food rations fall by 10%/20%/30%, and night birth chance rises by 25%/50%/75%. Unlocks Nomad hiring for 12/10/8 Food.",
+		"desc": "Warrior Food rations fall by 10%/20%/30%, night birth chance rises by 25%/50%/75%, and Nomad hiring costs 12/10/8 Food.",
 	},
 	"SEASONED_BLOODLINES": {
 		"branch": "KINSHIP",
@@ -341,7 +342,7 @@ static func get_blessing_power_mult(faction: Dictionary) -> float:
 
 
 static func get_hire_nomad_cost(faction: Dictionary) -> int:
-	var table := [12, 12, 10, 8]
+	var table := [14, 12, 10, 8]
 	return int(table[clampi(get_perk_rank(faction, "CALL_OF_THE_HEARTH"), 0, 3)])
 
 

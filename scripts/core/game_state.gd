@@ -862,9 +862,9 @@ func hire_nomad_villager(faction_id: int = 0) -> Node:
 	if not factions.has(faction_id):
 		return null
 	var fdata: Dictionary = factions[faction_id]
-	if PerkSystem.get_perk_rank(fdata, "CALL_OF_THE_HEARTH") <= 0:
+	if PerkSystem.get_level(fdata) < PerkSystem.NOMAD_HIRE_LEVEL:
 		if faction_id == 0:
-			push_log("Unlock 'Call of the Hearth' in [K] Perks to hire Nomad Villagers.", "warning")
+			push_log("Hiring Nomad Villagers requires Tribal Level %d." % PerkSystem.NOMAD_HIRE_LEVEL, "warning")
 		return null
 	if not has_building(faction_id, "CAMPFIRE", true):
 		if faction_id == 0:
@@ -876,13 +876,13 @@ func hire_nomad_villager(faction_id: int = 0) -> Node:
 		if faction_id == 0:
 			push_log("Build more Sleeping Huts or upgrade Hearth capacity before hiring!", "warning")
 		return null
+	var fc: Node = faction_controllers.get(faction_id)
+	if not is_instance_valid(fc) or not is_instance_valid(units_container):
+		return null
 	var cost: int = PerkSystem.get_hire_nomad_cost(fdata)
 	if not spend_resources(faction_id, {"food": cost}):
 		if faction_id == 0:
 			push_log("Need %d Food to hire a Nomad Villager." % cost, "warning")
-		return null
-	var fc: Node = faction_controllers.get(faction_id)
-	if fc == null or not fc.has_method("spawn_colonist"):
 		return null
 	var camp_pos: Vector3 = fdata["camp_position"]
 	var pos := camp_pos + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0))

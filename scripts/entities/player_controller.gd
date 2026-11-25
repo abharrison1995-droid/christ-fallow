@@ -1169,6 +1169,8 @@ func _try_livestock_interaction() -> bool:
 		return false
 	if nearest.can_mount(0):
 		_mount_livestock(nearest)
+	elif nearest.is_trained_mount(0):
+		GameState.push_log("Riding %s requires Tribal Level %d." % [nearest.animal_name, nearest.mount_profile["min_level"]], "info")
 	elif nearest.attempt_tame(leader_unit):
 		var tame_cue: String = "animal_roar" if nearest.animal_type in ["MAMMOTH", "BOAR", "SLATEBACK_BOAR"] else "blessing_cast"
 		_play_sfx_3d(tame_cue, nearest.global_position, 0.06, -1.0)
@@ -1246,9 +1248,10 @@ func restore_mount_from_save() -> void:
 		return
 	for animal in GameState.wildlife_container.get_children():
 		if animal.rider_unit_id == leader_unit.unit_id:
-			animal.set_rider(0)
-			if animal.can_mount(0):
+			if animal.is_trained_mount(0):
 				_mount_livestock(animal, true)
+			else:
+				animal.set_rider(0)
 			return
 
 

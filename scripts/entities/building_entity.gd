@@ -7,9 +7,11 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const Gate = preload("res://scripts/core/standing_stone_gate.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
 
 const DUSK_HEAL_INTERVAL := 2.0 * GameData.DAILY_INTERVAL_MULT
 const BIRTH_CHECK_INTERVAL := 14.0 * GameData.DAILY_INTERVAL_MULT
+const BIRTH_FOOD_COST := 10.0
 const FISH_CATCH_TIME := 3.6
 const FISH_CATCH_YIELD := 8.0
 const FISH_RESERVATION_TIME := 2.0
@@ -931,7 +933,8 @@ func _try_reproduce() -> void:
 	var cap := mini(GameState.get_housing_capacity(faction_id), GameState.get_max_population_cap(faction_id))
 	if units.size() >= cap:
 		return
-	if float(fdata["resources"]["food"]) < 14.0:
+	var required_food := GameState.get_daily_food_cost(faction_id) + ColonyUpkeep.CIVILIAN_FOOD + BIRTH_FOOD_COST
+	if float(fdata["resources"]["food"]) < required_food:
 		return
 
 	var males := []
@@ -955,7 +958,6 @@ func _try_reproduce() -> void:
 
 	var chance := clampf(0.28 * repro_mult, 0.10, 0.85)
 	if randf() <= chance:
-		GameState.spend_resources(faction_id, {"food": 10})
 		var child_lineage: int = dad.lineage if randf() < 0.5 else mom.lineage
 		var child_gender: int = GameData.Gender.MALE if randf() < 0.5 else GameData.Gender.FEMALE
 		var fc = GameState.faction_controllers.get(faction_id)
@@ -963,6 +965,7 @@ func _try_reproduce() -> void:
 			var spawn_pos := global_position + Vector3(randf_range(-2.2, 2.2), 0.0, randf_range(-2.2, 2.2))
 			var child = fc.spawn_colonist(spawn_pos, child_lineage, child_gender, GameData.Role.FORAGER, false, true)
 			if child != null:
+				GameState.spend_resources(faction_id, {"food": BIRTH_FOOD_COST})
 				child.base_hp_stat = clampf(((float(dad.base_hp_stat) + float(mom.base_hp_stat)) * 0.5) * randf_range(0.94, 1.06), 80.0, 145.0)
 				child.base_melee_stat = clampf(((float(dad.base_melee_stat) + float(mom.base_melee_stat)) * 0.5) * randf_range(0.94, 1.06), 8.0, 22.0)
 				child.base_ranged_stat = clampf(((float(dad.base_ranged_stat) + float(mom.base_ranged_stat)) * 0.5) * randf_range(0.94, 1.06), 8.0, 21.0)

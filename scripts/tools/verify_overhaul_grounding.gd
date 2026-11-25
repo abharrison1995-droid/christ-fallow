@@ -227,6 +227,7 @@ func _check_build() -> void:
 
 
 func _check_mount() -> void:
+	_game.factions[0]["level"] = 7
 	_leader.global_position = _ground(Vector2(-105.0, -51.0))
 	_leader.velocity = Vector3.ZERO
 	_player.cam_yaw = 90.0

@@ -3,6 +3,7 @@ extends SceneTree
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const MOUNT_SPEEDS := {"MAMMOTH": 1.15, "BOAR": 1.32, "DEER": 1.58}
+const MOUNT_LEVELS := {"DEER": 7, "BOAR": 9, "MAMMOTH": 11}
 
 var _state: Node
 var _failures := 0
@@ -46,6 +47,7 @@ func _run() -> void:
 		quit(0 if _failures == 0 else 1)
 		return
 	var origin := Vector3(82, 0, 72)
+	_state.factions[0]["level"] = 5
 	var stock: Dictionary = _state.factions[0]["resources"]
 	for resource in ["food", "wood", "stone"]:
 		stock[resource] = 180.0
@@ -312,8 +314,9 @@ func _verify_taming_and_breeding(pen: Node) -> void:
 	_check(pen.get_herd().size() == 3 and pen.get_herd()[2].maturity_remaining > 0.0,
 		"Two fed adults produce a juvenile")
 	pen._physics_process(Farming.PEN_INTERVAL)
-	_check(pen.get_herd().size() == 4 and first.training_feeds == Farming.MOUNT_TRAINING and second.can_mount(0),
-		"Feeding trains adult boars as mounts and preserves the herd")
+	_check(pen.get_herd().size() == 4 and first.training_feeds == Farming.MOUNT_TRAINING
+		and second.is_trained_mount(0) and not second.can_mount(0),
+		"A Level 5 pen breeds and trains adult boars before riding unlocks")
 	var hp: float = first.hp
 	first.take_damage(20.0, leader, 0)
 	_check(is_equal_approx(first.hp, hp), "Owned livestock is protected from friendly attacks")
@@ -325,6 +328,7 @@ func _verify_mount_and_reload(field: Node, pen: Node, worker_id: int, path: Stri
 	var herd: Array = pen.get_herd()
 	if not _check(not herd.is_empty(), "A herd is available for mount verification"):
 		return
+	_state.factions[0]["level"] = 9
 	_teleport(leader, herd[0].global_position + Vector3(0, 0, 3))
 	_key(KEY_E, true)
 	_key(KEY_E, false)
@@ -350,6 +354,7 @@ func _verify_mount_and_reload(field: Node, pen: Node, worker_id: int, path: Stri
 	var growth_tended: bool = field.crop_tended
 	var pen_pos: Vector3 = pen.global_position
 	var lead_id: int = leader.unit_id
+	_state.factions[0]["level"] = 8
 	_check(_state.save_game(path), "Write a growing field, herd and rider to a real save")
 	var original := FileAccess.get_file_as_string(path)
 	var invalid: Dictionary = JSON.parse_string(original)
@@ -373,8 +378,8 @@ func _verify_mount_and_reload(field: Node, pen: Node, worker_id: int, path: Stri
 	_check(pen.global_position.is_equal_approx(pen_pos) and pen.get_herd().size() == herd.size(),
 		"The pen and its herd survive reload")
 	_check(player.is_mounted() and player._mounted_animal.owner_faction == 0
-		and player._mounted_animal.rider_unit_id == lead_id and leader._mounted,
-		"Reload restores the trained mount and its rider")
+		and player._mounted_animal.rider_unit_id == lead_id and leader._mounted and _state.factions[0]["level"] == 8,
+		"Reload preserves a saved boar rider below the new Level 9 requirement")
 	var restored_mount: Node = player._mounted_animal
 	_key(KEY_E, true)
 	_key(KEY_E, false)
@@ -459,6 +464,8 @@ func _verify_mount_roster() -> void:
 		valley_species[wildlife.animal_type] = true
 	for species: String in MOUNT_SPEEDS:
 		_check(valley_species.has(species), "%s is available in the campaign valley" % species)
+		var required_level: int = MOUNT_LEVELS[species]
+		_state.factions[0]["level"] = required_level - 1
 		var leader: Node = _state.get_faction_leader(0)
 		var player: Node = _state.player_controller
 		var faction: Node = _state.faction_controllers[0]
@@ -475,8 +482,14 @@ func _verify_mount_roster() -> void:
 		_key(KEY_E, false)
 		_check(animal.training_feeds == 1 and not player.is_mounted(), "%s needs both feedings" % species)
 		pen._physics_process(Farming.PEN_INTERVAL)
-		if not _check(animal.can_mount(0), "%s trains through normal pen feeding" % species):
+		if not _check(animal.is_trained_mount(0), "%s trains through normal pen feeding" % species):
 			continue
+		animal._refresh_interaction_label()
+		_key(KEY_E, true)
+		_key(KEY_E, false)
+		_check(not player.is_mounted() and animal._interaction_label.text.ends_with("Mount at Tribal Level %d" % required_level),
+			"E and the herd prompt respect the %s riding level" % species)
+		_state.factions[0]["level"] = required_level
 
 		_key(KEY_C, true)
 		_key(KEY_C, false)

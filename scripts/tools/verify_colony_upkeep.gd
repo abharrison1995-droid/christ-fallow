@@ -120,8 +120,46 @@ func _verify_upkeep() -> void:
 		_state.factions[0]["resources"]["food"] = 10.0
 		_next_day()
 		_check(shaman.hungry_days == 0, "A full ration restores the normal work rate")
+		_verify_growth(home)
 	DirAccess.remove_absolute(path)
 	_completed = true
+
+
+func _verify_growth(home: Vector3) -> void:
+	var faction: Dictionary = _state.factions[0]
+	var stock: Dictionary = faction["resources"]
+	var colony: Node = _state.faction_controllers[0]
+	var hut: Node = colony.spawn_building("SLEEPING_HUT", home + Vector3.LEFT * 8.0)
+	stock["food"] = 50.0
+	faction["level"] = 2
+	_check(_state.hire_nomad_villager() == null and stock["food"] == 50.0,
+		"Level 2 refuses hiring even with Call of the Hearth")
+	faction["level"] = 3
+	faction["perks"].erase("CALL_OF_THE_HEARTH")
+	var villager: Node = _state.hire_nomad_villager()
+	_check(villager != null and stock["food"] == 36.0, "Level 3 hires a Nomad for 14 Food with no perks")
+	var population: int = _state.get_faction_units(0).size()
+	var daily_food: float = _state.get_daily_food_cost(0)
+	_state.current_phase = GameData.SchedulePhase.NIGHT_SLEEP
+	stock["food"] = daily_food + 10.0
+	seed(30151)
+	for _trial in range(16):
+		hut._physics_process(hut.BIRTH_CHECK_INTERVAL)
+	_check(_state.get_faction_units(0).size() == population and stock["food"] == daily_food + 10.0,
+		"The hut waits when Food covers the birth and current tribe but leaves no ration for a newborn")
+	stock["food"] += 1.0
+	seed(30151)
+	for _trial in range(16):
+		hut._physics_process(hut.BIRTH_CHECK_INTERVAL)
+		if _state.get_faction_units(0).size() > population:
+			break
+	var members: Array = _state.get_faction_units(0)
+	_check(members.size() == population + 1 and members.any(func(u: Node): return u.is_child)
+		and is_equal_approx(float(stock["food"]), _state.get_daily_food_cost(0)),
+		"A free bed and Food surplus fund a birth and leave the whole tribe fed")
+	_next_day()
+	_check(stock["food"] == 0.0 and members.all(func(u: Node): return u.hungry_days == 0),
+		"The next midnight feeds the newborn and every other tribe member")
 
 
 func _next_day() -> void:

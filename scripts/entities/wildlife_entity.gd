@@ -222,15 +222,22 @@ func serialize() -> Dictionary:
 
 
 func can_interact(faction_id: int) -> bool:
-	if is_arena_opponent:
+	if is_arena_opponent or is_dead:
 		return false
-	return not is_dead and (can_mount(faction_id) or (owner_faction < 0 and Farming.TAME_CHANCES.has(animal_type) \
-		and GameState.has_building(faction_id, "ANIMAL_PEN", true)))
+	if is_trained_mount(faction_id):
+		return rider_unit_id == 0
+	return owner_faction < 0 and Farming.TAME_CHANCES.has(animal_type) \
+		and GameState.has_building(faction_id, "ANIMAL_PEN", true)
 
 
 func can_mount(faction_id: int) -> bool:
+	return is_trained_mount(faction_id) and rider_unit_id == 0 \
+		and PerkSystem.get_level(GameState.factions.get(faction_id, {})) >= int(mount_profile["min_level"])
+
+
+func is_trained_mount(faction_id: int) -> bool:
 	return not is_dead and owner_faction == faction_id and not mount_profile.is_empty() \
-		and training_feeds >= Farming.MOUNT_TRAINING and maturity_remaining <= 0.0 and rider_unit_id == 0
+		and training_feeds >= Farming.MOUNT_TRAINING and maturity_remaining <= 0.0
 
 
 func is_protected_from(faction_id: int) -> bool:
@@ -387,6 +394,8 @@ func _refresh_interaction_label() -> void:
 		caption += "  ·  [E] Tame" if GameState.has_building(0, "ANIMAL_PEN", true) else "  ·  Build an Animal Pen"
 	elif can_mount(0):
 		caption += "  ·  [E] Mount (+%d%% speed)" % roundi((float(mount_profile["speed_mult"]) - 1.0) * 100.0)
+	elif is_trained_mount(0):
+		caption += "  ·  Mount at Tribal Level %d" % int(mount_profile["min_level"])
 	elif owner_faction == 0:
 		if maturity_remaining > 0.0:
 			caption += "  ·  Young"

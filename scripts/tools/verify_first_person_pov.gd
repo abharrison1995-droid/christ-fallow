@@ -342,6 +342,7 @@ func _run() -> void:
 	await frames(2)
 
 	# 9. Mounted Mammoth First-Person POV
+	_game.factions[0]["level"] = 11
 	if is_instance_valid(hud._inspector_panel):
 		hud._inspector_panel.close()
 	var mammoth: Node3D = _game.world_node._spawn_animal("MAMMOTH", camp_origin + Vector3(1.5, 0.0, 5.5))
@@ -645,6 +646,7 @@ func _verify_idle_and_succession(pc: Node, hud: Control, fc0: Node, origin: Vect
 
 
 func _verify_mount_loads(pc: Node, hud: Control, origin: Vector3) -> void:
+	_game.factions[0]["level"] = 11
 	var leader: CharacterBody3D = pc.leader_unit
 	var eye_on_foot: float = leader.get_eye_height()
 	var species_list := ["DEER", "BOAR", "MAMMOTH"]
