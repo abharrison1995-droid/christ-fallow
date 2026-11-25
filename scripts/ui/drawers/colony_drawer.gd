@@ -388,7 +388,13 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		for k in upg_costs.keys():
 			cp.append("%d %s" % [int(upg_costs[k]), k])
 		var upg_btn := Button.new()
-		upg_btn.text = "Advance to Tier %d (%s)" % [next_t, ", ".join(cp)]
+		var need_level: int = GameData.TIER_UNLOCK_LEVELS[next_t]
+		var gear_cost := ", ".join(cp)
+		upg_btn.text = "Advance to Tier %d" % next_t
+		upg_btn.tooltip_text = gear_cost
+		upg_btn.disabled = PerkSystem.get_level(f0) < need_level
+		if upg_btn.disabled:
+			upg_btn.text = "Tier %d requires Tribal Level %d" % [next_t, need_level]
 		upg_btn.pressed.connect(func():
 			upg_btn.release_focus()
 			var fc = GameState.faction_controllers.get(0)
@@ -398,6 +404,9 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		)
 		tag(upg_btn, "upgrade")
 		tier_row.add_child(upg_btn)
+		var costs_label := Look.label("Upgrade cost  ·  " + gear_cost, &"QuietLabel", 13)
+		costs_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cvb.add_child(costs_label)
 
 	if not GameState.has_building(0, "CRAFTING_PIT", true):
 		var pit_lbl := Look.label("Build a Flint-Knapping & Crafting Pit ([B]) to craft gear or advance tiers.", &"QuietLabel", 14)
@@ -1284,6 +1293,7 @@ func _craft_signature() -> Array:
 	var sig: Array = [
 		int(f0.get("captured_cavemen", 0)),
 		int(f0.get("tech_tier", 1)),
+		PerkSystem.get_level(f0),
 		GameState.has_building(0, "CRAFTING_PIT", true),
 		ldr_id,
 		ldr_w,

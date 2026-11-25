@@ -2,6 +2,7 @@ extends PanelContainer
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
 
 var _inspected_unit: Node = null
 var _insp_title: Label = null
@@ -280,6 +281,12 @@ func update_live_values() -> void:
 	var m_rk: int = int(u.get("melee_rank"))
 	var r_rk: int = int(u.get("ranged_rank"))
 	var xp: float = float(u.get("training_xp"))
+	var trains_ranged: bool = u.is_ranged_weapon if u.role == GameData.Role.WARRIOR else PerkSystem.trains_ranged(u.warrior_class)
+	var active_rank := r_rk if trains_ranged else m_rk
+	var rank_limit := PerkSystem.get_training_max_rank(GameState.factions.get(u.faction_id, {}))
+	var training_text := "Training XP %.1f / %.0f" % [xp, PerkSystem.training_xp_to_next(active_rank)]
+	if active_rank >= rank_limit:
+		training_text = "Training rank cap %d" % rank_limit
 	var arm: float = float(u.get("armor"))
 	var spd: float = float(u.get("move_speed"))
 	var arena_extra := ""
@@ -287,8 +294,8 @@ func update_live_values() -> void:
 		arena_extra += "\n[Arena Champion (+15 HP, +10% DMG)]"
 	if is_ooc:
 		arena_extra += "\n[Out of Commission · Recovering (%ds)]" % maxi(1, int(ceilf(rec_rem))) if rec_rem > 0.0 else "\n[Out of Commission · Recovering]"
-	_insp_stats_lbl.text = "Weapon: %s\nArmor Gear: %s\nClose-Quarters Dmg: %.1f (Base %.1f, Rank %d/5)\nRanged Dmg: %.1f (Base %.1f, Rank %d/5)\nTraining XP: %.0f / 20\nArmor: %.0f | Speed: %.1f | Gear Tier %d%s" % [
-		w_line, a_line, cq_dmg, b_cq, m_rk, rng_dmg, b_rng, r_rk, xp, arm, spd, w_tier, arena_extra
+	_insp_stats_lbl.text = "Weapon: %s\nArmor Gear: %s\nClose-Quarters Dmg: %.1f (Base %.1f, Rank %d/5)\nRanged Dmg: %.1f (Base %.1f, Rank %d/5)\n%s\nArmor: %.0f | Speed: %.1f | Gear Tier %d%s" % [
+		w_line, a_line, cq_dmg, b_cq, m_rk, rng_dmg, b_rng, r_rk, training_text, arm, spd, w_tier, arena_extra
 	]
 
 	var editable := GameState.can_assign_player_role(u)

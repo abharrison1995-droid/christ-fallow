@@ -3,7 +3,6 @@ extends RefCounted
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
-const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
@@ -151,7 +150,7 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 
 	match order:
 		GameData.SquadOrder.RETREAT:
-			var can_train_idle: bool = GameState.current_phase == GameData.SchedulePhase.DAY_WORK and PerkSystem.can_idle_warriors_train(fdata)
+			var can_train_idle: bool = GameState.current_phase == GameData.SchedulePhase.DAY_WORK
 			var nearest_barracks: Node3D = null
 			var home_radius: float = 4.0
 			if can_train_idle:
@@ -287,7 +286,7 @@ static func process_ai_warrior(u: Node, delta: float, enemy: Node) -> void:
 				u.is_raiding = false
 		return
 
-	if not leader and GameState.current_phase == GameData.SchedulePhase.DAY_WORK and GameState.has_building(fid, "BARRACKS", true) and PerkSystem.can_idle_warriors_train(GameState.factions.get(fid, {})):
+	if not leader and GameState.current_phase == GameData.SchedulePhase.DAY_WORK and GameState.has_building(fid, "BARRACKS", true):
 		u._train_at_barracks(delta)
 		return
 
@@ -455,14 +454,12 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 		apply_melee_damage(u, target as Node3D, dmg, fid, wdef, heavy, -2.0)
 	if fid == 0 and ((target.get("faction_id") != null and int(target.get("faction_id")) != 0 and target.get("is_child") != true) or target.get("is_aggro") == true or target.get("is_boss") == true):
 		GameState.notify_combat_audio(14.0)
-	if u.role == GameData.Role.WARRIOR and GameState.factions.has(fid) and PerkSystem.has_battle_veterans(GameState.factions[fid]):
-		u._gain_training_xp(2.5)
 
 
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float) -> void:
 	var hit_point := target.global_position if heavy else Vector3.ZERO
-	var previous_hp: float = target.hp if heavy else 0.0
-	var was_arena_combatant: bool = heavy and target.get("is_arena_combatant") == true
+	var previous_hp: float = target.hp
+	var was_arena_combatant: bool = target.get("is_arena_combatant") == true
 	if target is StaticBody3D:
 		target.take_damage(damage, faction_id)
 	elif target.has_method("get_equipped_weapon_id"):
@@ -471,8 +468,11 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 		target.take_damage(damage, attacker, faction_id, weapon)
 	else:
 		target.take_damage(damage, attacker, faction_id)
-	if heavy and is_instance_valid(target) and (target.hp < previous_hp or (was_arena_combatant and target.get("is_arena_combatant") != true)):
-		CombatVFX.spawn_heavy_impact(hit_point, volume_db)
+	if is_instance_valid(target) and (target.hp < previous_hp or (was_arena_combatant and target.get("is_arena_combatant") != true)):
+		if is_instance_valid(attacker) and attacker.has_method("award_combat_training"):
+			attacker.award_combat_training()
+		if heavy:
+			CombatVFX.spawn_heavy_impact(hit_point, volume_db)
 
 
 static func fire_arrow_at(u: Node, aim_pos: Vector3, dmg: float) -> void:

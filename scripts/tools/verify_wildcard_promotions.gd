@@ -4,6 +4,7 @@ extends SceneTree
 const BEFORE_CLAIM := "user://before-wildcard-claim.json"
 const INVALID_CLAIM := "user://invalid-wildcard-claim.json"
 const CACHE_PATH := "Terrain/Landmarks/ObsidianCache"
+const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 
 var _state: Node
 var _title: Node
@@ -112,11 +113,11 @@ func _verify_cache() -> void:
 
 	_key(KEY_E)
 	var rewarded := base_flint + GameData.OBSIDIAN_CACHE_FLINT
-	_check(_state.obsidian_cache_claimed and not cache.visible and _flint() == rewarded and not _state.tutorial_harvested,
-		"E claims 16 Flint and removes the cache and prompt immediately")
+	_check(_state.obsidian_cache_claimed and not cache.visible and _flint() == rewarded and _obsidian() == 1.0
+		and not _state.tutorial_harvested, "E claims Flint and the Tier 3 Obsidian and removes the cache")
 	_check(_state.hud_controller._resource_values["flint"].text == str(int(rewarded)), "The HUD displays the awarded Flint")
 	_key(KEY_E)
-	_check(_flint() == rewarded and not prompt.is_visible_in_tree(), "Repeated E cannot claim another reward")
+	_check(_flint() == rewarded and _obsidian() == 1.0 and not prompt.is_visible_in_tree(), "Repeated E leaves both rewards paid once")
 	pc.enter_build_mode("CAMPFIRE")
 	pc._blueprint_ghost.global_position = cache.global_position
 	_check("Obsidian Cache" not in pc.blueprint_placement_message(), "The collected cache releases its building footprint")
@@ -125,6 +126,11 @@ func _verify_cache() -> void:
 	_key(KEY_F9)
 	var save: Dictionary = _state.read_campaign_save()
 	_check(save.get("data", {}).get("obsidian_cache_claimed") == true, "F9 records the claimed cache in v5")
+	var older: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_state.CAMPAIGN_SAVE_PATH))
+	older["factions"]["0"]["resources"].erase("obsidian")
+	var migrated := CampaignSave.unpack(older)
+	_check(float(migrated.get("factions", {}).get(0, {}).get("resources", {}).get("obsidian", 0.0)) == 1.0,
+		"An older v5 claim credits Obsidian for the Tier 3 upgrade")
 	_key(KEY_F10)
 	await _frames(4)
 	_check(_claimed_without_reward(rewarded), "F10 preserves the absent cache and the saved reward")
@@ -151,10 +157,14 @@ func _flint() -> float:
 	return float(_state.factions[0]["resources"]["flint"])
 
 
+func _obsidian() -> float:
+	return float(_state.factions[0]["resources"].get("obsidian", 0.0))
+
+
 func _claimed_without_reward(expected: float) -> bool:
 	var cache := _cache()
 	_key(KEY_E)
-	return _state.obsidian_cache_claimed and cache != null and not cache.visible and _flint() == expected
+	return _state.obsidian_cache_claimed and cache != null and not cache.visible and _flint() == expected and _obsidian() == 1.0
 
 
 func _reject_invalid_claim() -> bool:

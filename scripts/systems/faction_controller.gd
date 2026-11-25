@@ -1,5 +1,7 @@
 extends Node
 
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
+
 var faction_id: int = 0
 var _ai_timer: float = 0.0
 var _raid_cooldown: float = 45.0
@@ -146,6 +148,11 @@ func upgrade_stone_age_tier() -> bool:
 			GameState.push_log("Build a Crafting Pit to advance Stone Age Gear!", "warning")
 		return false
 	var next_tier := cur_tier + 1
+	var required_level: int = GameData.TIER_UNLOCK_LEVELS[next_tier]
+	if PerkSystem.get_level(fdata) < required_level:
+		if faction_id == 0:
+			GameState.push_log("Gear Tier %d requires Tribal Level %d." % [next_tier, required_level], "warning")
+		return false
 	var costs: Dictionary = GameData.TIER_UPGRADE_COSTS[next_tier]
 	if not GameState.spend_resources(faction_id, costs):
 		if faction_id == 0:
@@ -341,7 +348,7 @@ func _run_rival_leader_ai() -> void:
 		spawn_building("WATCHTOWER", camp + Vector3(cos(ang) * 15.0, 0.0, sin(ang) * 15.0), ang, false)
 
 	# 3. Craft & tech upgrade (Weapons + Armor)
-	if int(fdata["tech_tier"]) < 3 and GameState.day_count >= (int(fdata["tech_tier"]) * 2):
+	if int(fdata["tech_tier"]) < 3:
 		upgrade_stone_age_tier()
 	var cur_tier: int = int(fdata["tech_tier"])
 	var spec_key := "spears"

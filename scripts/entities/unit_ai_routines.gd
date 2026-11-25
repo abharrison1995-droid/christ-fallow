@@ -95,7 +95,7 @@ static func run_day_work_routine(u, delta: float) -> void:
 
 	if u.role == GameData.Role.BUILDER_CRAFTER and _try_builder_crafter_work(u, delta):
 		return
-	if u.role == GameData.Role.WARRIOR and GameState.factions.has(u.faction_id) and PerkSystem.can_idle_warriors_train(GameState.factions[u.faction_id]) and not GameState.get_faction_buildings(u.faction_id, "BARRACKS", true).is_empty():
+	if u.role == GameData.Role.WARRIOR and GameState.has_building(u.faction_id, "BARRACKS", true):
 		run_train_at_barracks(u, delta)
 		return
 	if u.role == GameData.Role.TRAINEE:
@@ -464,37 +464,35 @@ static func run_train_at_barracks(u, delta: float) -> void:
 	u.velocity.z = 0.0
 	u._face_point(b_pos)
 	u._is_working_this_frame = true
-	u._work_timer += delta
-	if u._work_timer >= 3.5:
-		u._work_timer = 0.0
-		gain_training_xp(u, 4.0)
+	var faction: Dictionary = GameState.factions.get(u.faction_id, {})
+	gain_training_xp(u, delta * PerkSystem.BARRACKS_XP_PER_SECOND * PerkSystem.get_training_xp_mult(faction))
 
 
 static func gain_training_xp(u, xp_gain: float) -> void:
+	if xp_gain <= 0.0 or u.is_leader or u.is_child or u.role not in [GameData.Role.WARRIOR, GameData.Role.TRAINEE]:
+		return
 	var faction_dict: Dictionary = GameState.factions.get(u.faction_id, {})
 	var max_rank: int = PerkSystem.get_training_max_rank(faction_dict)
-	if u.melee_rank >= max_rank and u.ranged_rank >= max_rank:
+	var ranged: bool = u.is_ranged_weapon if u.role == GameData.Role.WARRIOR else PerkSystem.trains_ranged(u.warrior_class)
+	var rank: int = u.ranged_rank if ranged else u.melee_rank
+	if rank >= max_rank:
 		return
-	u.training_xp += xp_gain * PerkSystem.get_training_xp_mult(faction_dict)
-	while u.training_xp >= 20.0:
-		if u.melee_rank >= max_rank and u.ranged_rank >= max_rank:
-			u.training_xp = 0.0
-			break
-		u.training_xp -= 20.0
-		var ranked_up := false
-		if u.warrior_class == GameData.WarriorClass.ARCHER and u.ranged_rank < max_rank:
-			u.ranged_rank += 1
-			ranked_up = true
-		elif u.melee_rank < max_rank:
-			u.melee_rank += 1
-			ranked_up = true
-		elif u.ranged_rank < max_rank:
-			u.ranged_rank += 1
-			ranked_up = true
-		if ranked_up:
-			u.recalculate_stats(false)
-			if u.faction_id == 0:
-				GameState.push_log("%s trained at the Barracks! (CQ Rank %d, Ranged Rank %d)" % [u.unit_name, u.melee_rank, u.ranged_rank], "success")
+	u.training_xp += xp_gain
+	var original_rank := rank
+	while rank < max_rank and u.training_xp >= PerkSystem.training_xp_to_next(rank):
+		u.training_xp -= PerkSystem.training_xp_to_next(rank)
+		rank += 1
+	if rank >= max_rank:
+		u.training_xp = 0.0
+	if rank == original_rank:
+		return
+	if ranged:
+		u.ranged_rank = rank
+	else:
+		u.melee_rank = rank
+	u.recalculate_stats(false)
+	if u.faction_id == 0:
+		GameState.push_log("%s reached warrior rank %d." % [u.unit_name, rank], "success")
 
 
 static func find_wounded_ally(u) -> Node:

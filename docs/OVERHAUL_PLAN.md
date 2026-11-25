@@ -539,13 +539,13 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 
 **Goal.** Rework levelling, unlocks, upkeep, and growth (P1–P7, P11–P13, P16–P23, P27). This phase starts on the development valley and moves to the blockout once O3 is ready.
 
-**Progress (25 November 2026):** Step 1 (1,200 s day clock, scaled daily intervals, legacy v5 clock migration, and initial verifier updates) is implemented in the working tree awaiting verification and commit; Steps 2–8 remain next. [Resume checklist](HANDOFF.md#next-actions)
+**Progress (25 November 2026).** Steps 1–5 have passed their targeted checks. Growth and herds are next. [Resume checklist](HANDOFF.md#next-actions)
 
 1. **Time implemented.** A day lasts 1,200 simulation seconds. Workers have 12 game hours of daylight, three of dusk, and nine of night. The Peace Buffer starts at 07:30 in Awakening and lasts until 07:30 the next morning, with a warning 30 seconds before it ends. Midnight advances truces and tribute. Untended crops take one day, tending advances the crop's progress, and the pen feeds every 120 seconds. Livestock mature in 300 seconds and children in three game days. Campfire healing, birth checks, prayers, and blessing recharge follow the longer day. [Verification](#o4a-clock-verification)
 2. **XP rules implemented.** Construction, region visits, landmark discoveries, first contacts, alliances, and peace tributes each pay once per milestone. Hauling deposits resources, and small actions give smaller XP awards. Combat and Arena wins earn XP. The new curve requires 60 XP for Level 2, 540 cumulative for Level 5, 1,600 for Level 8, and 3,925 for Level 12. Version 5 records XP per source and the milestone history. Older Crown Ridges saves carry their level and fraction of progress forward. Shrine events can award through the same rules when their gameplay arrives in O7. Longer pacing will be measured in the opening and world-economy playtests. [Verification](#o4a-xp-verification)
 3. **Building levels and Masonry specialisation implemented.** Campfire, Hut, Lodge, Storage, Crafting Pit, and Palisade start at Level 1. Crops and the Weir unlock at 2, the Totem at 3, the Weapon Rack and Healing Shack at 4, the Barracks and Animal Pen at 5, the Watchtower at 6, the Standing-Stone Gate at 7, and the Arena at 8. Build shows the required Tribal Level, and Perks lists the next buildings. Great Lodges now provides the extra pen space. The remaining Kinship effects and rival perk priorities follow the rations and rank rules in steps 4–7. [Building checks](#o4a-building-level-verification)
 4. **Daily upkeep and army limits implemented.** Midnight charges a base ration of one Food per person and two per warrior. Call of the Hearth reduces warrior rations by 10% per rank. The first shortage lowers adult morale. A second consecutive shortage also reduces health and work speed, with a one-HP floor. Warrior appointments require housing for the tribe and a crafted weapon. An existing assigned weapon counts, or the appointment consumes one from the stockpile. The Warhorn uses each adult civilian's work kit and adds the warrior ration difference for time spent mobilised. Housing governs ordinary growth and hiring, with an 80-person technical limit. [Upkeep checks](#o4a-upkeep-verification)
-5. **Warriors and gear.** Five ranks (P19). Ranks I–III have no gate, Rank IV needs Level 6, and Rank V needs the new late Kinship perk. Ranks VI–VIII are removed, and Drillmasters becomes a training-speed perk. Barracks training takes about 1, 2, and 3 game days for Ranks I–III, combat gives about 5× the Barracks rate, and shrines and the Arena give large awards (P20). Gear tiers are gated at Level 4 and at Level 8 plus signature resources (P21).
+5. **Warriors and gear implemented.** Ranks I–III take one, two, and three days of daylight training respectively at the base rate. Rank IV opens at Tribal Level 6 and Rank V with Warrior Lords at Level 9. Barracks Drillmasters speeds training at the Barracks. A landed hit awards five times the base Barracks rate per attack interval, and Battle-Hardened Veterans increases that award by 50%. Arena victories give larger awards. Interactive shrine awards follow in O7. Gear Tier II opens at Level 4. Tier III opens at Level 8 and costs one Obsidian along with the existing materials. The Obsidian Cache provides the stone until regional supplies arrive in O4b. [Rank and gear checks](#o4a-warrior-ranks-and-gear-verification)
 6. **Growth and herds.** A birth needs a free bed and a Food surplus, and coming of age takes about 3 game days (P22). Nomad hiring opens at Level 3 and Kinship makes it cheaper (P23). Animal Pens unlock at Level 5 for food herds. Riding unlocks separately: Deer at Level 7, Boar at 9, and Mammoth at 11 (P4, P12). Only the chieftain rides (P26).
 7. **Rivals.** Rivals use the same rules (P6), and their flat 55 daily XP is replaced by XP from their own simulated activity.
 8. **Verification.** Rewrite [verify_perks_leveling.gd](../scripts/tools/verify_perks_leveling.gd) and the affected cases in [verify_farming_taming.gd](../scripts/tools/verify_farming_taming.gd) and [verify_opening_tutorial.gd](../scripts/tools/verify_opening_tutorial.gd). Add an economy and upkeep verifier.
@@ -621,6 +621,24 @@ Use the clock launcher at 1280×720 with `$frames = 7000`. Each run used separat
 | `verify_campaign_ui` | `--large-ui` | Pass. Maturing refreshes the live roster at 110% UI scale. The run logged the AMD host's Vulkan allocation errors. `cf-8a492b/godot.log` |
 
 The initial upkeep and equipment launches had script compilation errors in the militia stats and rig paths. The latter changes were corrected before the repeats. Their original logs are `cf-8e32ce/godot.log` and `cf-04712c/godot.log`. The first Crag-Born run exited 1 because its age fixture used the shorter calendar. `cf-dd0400/godot.log`
+
+### O4a warrior ranks and gear verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000`. Use a fresh `$qa` for each run. The settlement case also takes `"--out-dir=$(Join-Path $qa 'captures')"`.
+
+| Script | Extra game args | Result and scratch log |
+| --- | --- | --- |
+| `verify_perks_leveling` | — | The first retry passed the new rank and training checks and exited 1 on the retreat path with two fixture Barracks. The rank test now removes its Barracks before that path. `cf-62b9dd/godot.log` |
+| `verify_perks_leveling` | — | Exit 0 on repeat. Barracks timing, the Rank IV and Rank V gates, the combat bonus, Rank V reload, and retreat all passed. `cf-0a984c/godot.log` |
+| `verify_equipment_system` | — | Exit 0, 208 checks. Tier II and III level gates, Obsidian cost, and Training XP at projectile contact passed along with the equipment and knockback cases. `cf-2fbc74/godot.log` |
+| `verify_wildcard_promotions` | — | Exit 0, 51 checks. The cache grants the stone once, an earlier claimed save receives it during migration, and F10 and Continue preserve the reward. `cf-f3754a/godot.log` |
+| `verify_campaign_save` | — | Exit 0, 190 checks. Old ranks migrate to the Rank V ceiling. `cf-c5e953/godot.log` |
+| `verify_first_person_pov` | — | Exit 0. Tier II equipment refresh and the first-person controls and save paths passed. `cf-71140b/godot.log` |
+| `verify_arena_trials` | — | Tier III gear, the Trial, the Exhibition rank reward, forfeit, and the warm reload checks passed. Stopped after Vulkan buffer allocation failed, exit -1. `cf-6d40c6/godot.log` |
+| `verify_settlement_assets` | `--batch=settlement` | Exit 1 on startup because the command omitted the capture directory. `cf-15b2cd/godot.log` |
+| `verify_settlement_assets` | `--batch=settlement`, `--out-dir` | Exit 0 on repeat. Dusk healing, Crafting Pit upgrade, construction, damage stages, and reload passed. `cf-09e20a/godot.log` |
+
+Early Perks, Equipment, Cache and Save runs had missing script preloads. The Save attempt was stopped and its repeat passed. The invalid logs are `cf-91762f/godot.log`, `cf-be900e/godot.log`, `cf-44faaa/godot.log`, and `cf-5b229e/godot.log`.
 
 ## O4b — World economy
 
@@ -975,6 +993,7 @@ These are the fields expected to be added through the phases. Each needs validat
 | Day length and time of day. Existing Crown Ridges saves without `day_length_seconds` use the former 180-second calendar to convert timer progress. | O4a step 1 |
 | Per-source XP totals and completed XP milestones | O4a step 2 |
 | Consecutive days of hunger per unit and pending militia Food for the current day | O4a step 4 |
+| Obsidian stock. Earlier saves with a claimed cache and gear below Tier III receive one stone. Earlier warrior ranks carry forward up to Rank V. | O4a step 5 |
 | Signature resource stocks, outposts and their storage, and travelling groups with members and cargo | O4b |
 | Wounds per unit, with type, zone, and remaining healing | O5 |
 | Last-known rival camp records (day seen, structures, and strength band) | O6 |

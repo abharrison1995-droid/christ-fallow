@@ -2,6 +2,7 @@ extends Node
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const OBSIDIAN_CACHE_FLINT := 16
+const OBSIDIAN_CACHE_STONE := 1
 const DAY_LENGTH_SECONDS := 1200.0
 const LEGACY_DAY_LENGTH_SECONDS := 180.0
 ## Keeps the rate per game day for recurring work and faith effects.
@@ -635,9 +636,10 @@ const TECH_TIER_NAMES := {
 	3: "Tier III: Obsidian Edge & Carved Bone",
 }
 
+const TIER_UNLOCK_LEVELS := {2: 4, 3: 8}
 const TIER_UPGRADE_COSTS := {
 	2: {"wood": 35, "stone": 30, "flint": 25, "hide": 15},
-	3: {"wood": 50, "stone": 45, "flint": 40, "hide": 30, "bone": 25},
+	3: {"wood": 50, "stone": 45, "flint": 40, "hide": 30, "bone": 25, "obsidian": 1},
 }
 
 # The owner confirmed the O13 knockback chances and forces on 24 November 2026.

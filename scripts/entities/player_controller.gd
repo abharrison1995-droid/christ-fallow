@@ -1038,7 +1038,9 @@ func _try_interact_or_harvest() -> void:
 		return
 	if not is_build_mode and not is_spectating_arena and GameState.claim_obsidian_cache(leader_unit):
 		_play_sfx_3d("stone_mine", leader_unit.global_position, 0.08, -2.0)
-		CombatVFX.spawn_damage_popup(leader_unit, "+%d Flint" % GameData.OBSIDIAN_CACHE_FLINT, Color(0.86, 0.78, 0.57), 0.95)
+		CombatVFX.spawn_damage_popup(leader_unit, "+%d Flint  ·  +%d Obsidian" % [
+			GameData.OBSIDIAN_CACHE_FLINT, GameData.OBSIDIAN_CACHE_STONE,
+		], Color(0.86, 0.78, 0.57), 0.95)
 		return
 	var representative := GameState.nearby_rival_leader(leader_unit.global_position)
 	if representative != null and is_instance_valid(GameState.hud_controller):

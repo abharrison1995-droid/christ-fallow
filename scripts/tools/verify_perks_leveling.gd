@@ -213,7 +213,7 @@ func _run() -> void:
 		and is_equal_approx(bless_cd_after, 16.0 * GameData.DAILY_INTERVAL_MULT * 0.65),
 		"Might perks reduce Leader Dash, Cleave, and Blessing cooldowns")
 
-	# 6. Kinship perks: Hire Nomad Villager, boosted base stats & rank, Barracks Rank VIII, Combat XP & Auto-equip
+	# 6. Kinship, warrior rank gates, and training from both Barracks and combat.
 	_state.factions[0]["skill_points"] = int(_state.factions[0]["skill_points"]) + 6
 	_check(_state.unlock_perk(0, "CALL_OF_THE_HEARTH") \
 		and _state.unlock_perk(0, "SEASONED_BLOODLINES") \
@@ -254,14 +254,21 @@ func _run() -> void:
 	_key(KEY_ESCAPE)
 	await _frames(2)
 
-	# Barracks Drillmasters R2 raises max training rank to 7 (5 + 2)
-	warrior.melee_rank = 5
-	warrior.ranged_rank = 5
+	_check(PerkSystem.get_training_max_rank({"level": 5}) == 3 and PerkSystem.get_training_max_rank({"level": 6}) == 4,
+		"Rank IV becomes available at Tribal Level 6")
+	warrior.melee_rank = 3
+	warrior.ranged_rank = 3
 	warrior.training_xp = 0.0
-	warrior._gain_training_xp(12.0) # 12.0 * 2.0 (Drillmasters R2) = 24.0 -> Rank 6!
-	_check(int(warrior.melee_rank) == 6, "Barracks Drillmasters trains warrior past Rank V to Rank VI")
+	warrior._gain_training_xp(80.0)
+	warrior._gain_training_xp(100.0)
+	_check(int(warrior.melee_rank) == 4, "An uncapped warrior reaches Rank IV and waits for Warrior Lords")
+	_state.factions[0]["skill_points"] += 1
+	_check(_state.unlock_perk(0, "WARRIOR_LORDS"), "Warrior Lords can be learned at Level 9")
+	warrior._gain_training_xp(100.0)
+	warrior._gain_training_xp(200.0)
+	_check(int(warrior.melee_rank) == 5, "Warrior Lords opens Rank V as the final rank")
 
-	# Battle-Hardened Veterans grants live combat training XP and auto-equips stockpile
+	# Signing on draws gear. Battle-Hardened Veterans improves training from a live hit.
 	_state.factions[0]["stockpile"]["spears"] = 2
 	_state.factions[0]["stockpile"]["armor"] = 2
 	_state.factions[0]["tech_tier"] = 2
@@ -270,10 +277,23 @@ func _run() -> void:
 	_state.assign_player_role(hired, GameData.Role.WARRIOR, GameData.WarriorClass.SPEARMAN)
 	_check(int(hired.weapon_tier) == 2 and bool(hired.has_armor),
 		"Battle-Hardened Veterans auto-equips stockpile tier-2 spear and armor on assignment")
-	var dummy_enemy: Node = _state.faction_controllers[1].spawn_colonist(warrior.global_position + Vector3(1.0, 0.0, 0.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
-	var txp_before: float = float(warrior.training_xp)
-	warrior._execute_attack_on(dummy_enemy)
-	_check(float(warrior.training_xp) > txp_before, "Battle-Hardened Veterans awards Training XP on live combat strike")
+	var dummy_enemy: Node = _state.faction_controllers[1].spawn_colonist(hired.global_position + Vector3(1.0, 0.0, 0.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	var txp_before: float = float(hired.training_xp)
+	var expected_training := 7.5 * PerkSystem.BARRACKS_XP_PER_SECOND * float(hired.attack_cooldown_max)
+	hired._execute_attack_on(dummy_enemy)
+	_check(is_equal_approx(float(hired.training_xp) - txp_before, expected_training),
+		"Battle-Hardened Veterans increases Training XP from a live strike by 50%")
+	var training_barracks: Node = fc0.spawn_building("BARRACKS", hired.global_position + Vector3.RIGHT * 2.0, 0.0, true)
+	hired.melee_rank = 0
+	hired.training_xp = 0.0
+	hired._train_at_barracks(300.0)
+	_check(int(hired.melee_rank) == 1, "Rank I takes 600 daylight training seconds at the base rate")
+	hired._train_at_barracks(600.0)
+	_check(int(hired.melee_rank) == 2, "Rank II needs twice the Daylight training of Rank I")
+	hired._train_at_barracks(900.0)
+	_check(int(hired.melee_rank) == 3, "Rank III needs three times the daylight training of Rank I")
+	training_barracks.queue_free()
+	await _frames(2)
 
 	# 7. Rival tribes scale up in level and perks automatically
 	_state.award_xp(1, 250.0, "Rival XP check")
@@ -294,12 +314,12 @@ func _run() -> void:
 	var reloaded_huts: Array = _state.get_faction_buildings(0, "SLEEPING_HUT", true)
 	_check(reloaded_huts.size() == 1 and is_equal_approx(float(reloaded_huts[0].max_hp), saved_hut_max),
 		"Reload preserves Stone-Bound Foundations scaled building max_hp")
-	var found_rank6 := false
+	var found_rank5 := false
 	for u in _state.get_faction_units(0, true):
-		if int(u.melee_rank) == 6:
-			found_rank6 = true
+		if int(u.melee_rank) == 5:
+			found_rank5 = true
 			break
-	_check(found_rank6, "Reload preserves warrior Rank VI above legacy cap")
+	_check(found_rank5, "Reload preserves the warrior's Rank V")
 
 	# 9. Regression checks: Watchtower vs unarmed civilian, and RETREAT + Barracks Drillmasters
 	_state.current_phase = GameData.SchedulePhase.DAY_WORK

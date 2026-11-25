@@ -114,13 +114,14 @@ func _verify_settlement(buildings: Dictionary) -> void:
 	gatherer.hp -= 8.0
 	var hurt: float = gatherer.hp
 	_state.current_phase = GameData.SchedulePhase.DUSK_HEARTH
-	camp._physics_process(2.1)
+	camp._physics_process(camp.DUSK_HEAL_INTERVAL + 0.1)
 	_check(gatherer.hp > hurt, "Campfire heals nearby workers at dusk")
 	_state.current_phase = GameData.SchedulePhase.DAY_WORK
 	var crafter := _worker(pit.global_position + Vector3(1.9, 0, 0), GameData.Role.BUILDER_CRAFTER)
 	var faction: Node = _state.faction_controllers[0]
 	_check(faction.queue_craft("spears"), "The built Crafting Pit enables recipe queueing")
 	crafter._day_work_routine(20.0)
+	_state.factions[0]["level"] = 4
 	_check(_state.factions[0]["craft_queue"].is_empty() and faction.upgrade_stone_age_tier(),
 		"Crafting Pit completes the recipe and enables a tier upgrade")
 

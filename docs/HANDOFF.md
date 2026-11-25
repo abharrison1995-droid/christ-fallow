@@ -38,7 +38,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
 
    [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
-3. **Continue O4a progression.** Crown Ridges has the 20-minute day, milestone XP, fixed building unlocks, daily upkeep, and housing and weapon requirements for warriors. The next slice handles the five training ranks and gear tiers. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
+3. **Continue O4a progression.** Steps 1–5 cover the 20-minute day, milestone XP, fixed building unlocks, daily upkeep, army limits, five warrior ranks, and gear tiers. Step 6 covers housing and Food for births, Level 3 hiring, and the separate riding unlocks. Follow with rival progression and the three opening checks. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
 
 ### O4a clock verification
 
@@ -111,6 +111,24 @@ Use the clock launcher at 1280×720 with `$frames = 7000`. Each run used separat
 | `verify_campaign_ui` | `--large-ui` | Pass. Maturing refreshes the live roster at 110% UI scale. The run logged the AMD host's Vulkan allocation errors. `cf-8a492b/godot.log` |
 
 The initial upkeep and equipment launches had script compilation errors in the militia stats and rig paths. The latter changes were corrected before the repeats. Their original logs are `cf-8e32ce/godot.log` and `cf-04712c/godot.log`. The first Crag-Born run exited 1 because its age fixture used the shorter calendar. `cf-dd0400/godot.log`
+
+### O4a warrior ranks and gear verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000`. Use a fresh `$qa` for each run. The settlement case also takes `"--out-dir=$(Join-Path $qa 'captures')"`.
+
+| Script | Extra game args | Result and scratch log |
+| --- | --- | --- |
+| `verify_perks_leveling` | — | The first retry passed the new rank and training checks and exited 1 on the retreat path with two fixture Barracks. The rank test now removes its Barracks before that path. `cf-62b9dd/godot.log` |
+| `verify_perks_leveling` | — | Exit 0 on repeat. Barracks timing, the Rank IV and Rank V gates, the combat bonus, Rank V reload, and retreat all passed. `cf-0a984c/godot.log` |
+| `verify_equipment_system` | — | Exit 0, 208 checks. Tier II and III level gates, Obsidian cost, and Training XP at projectile contact passed along with the equipment and knockback cases. `cf-2fbc74/godot.log` |
+| `verify_wildcard_promotions` | — | Exit 0, 51 checks. The cache grants the stone once, an earlier claimed save receives it during migration, and F10 and Continue preserve the reward. `cf-f3754a/godot.log` |
+| `verify_campaign_save` | — | Exit 0, 190 checks. Old ranks migrate to the Rank V ceiling. `cf-c5e953/godot.log` |
+| `verify_first_person_pov` | — | Exit 0. Tier II equipment refresh and the first-person controls and save paths passed. `cf-71140b/godot.log` |
+| `verify_arena_trials` | — | Tier III gear, the Trial, the Exhibition rank reward, forfeit, and the warm reload checks passed. Stopped after Vulkan buffer allocation failed, exit -1. `cf-6d40c6/godot.log` |
+| `verify_settlement_assets` | `--batch=settlement` | Exit 1 on startup because the command omitted the capture directory. `cf-15b2cd/godot.log` |
+| `verify_settlement_assets` | `--batch=settlement`, `--out-dir` | Exit 0 on repeat. Dusk healing, Crafting Pit upgrade, construction, damage stages, and reload passed. `cf-09e20a/godot.log` |
+
+Early Perks, Equipment, Cache and Save runs had missing script preloads. The Save attempt was stopped and its repeat passed. The invalid logs are `cf-91762f/godot.log`, `cf-be900e/godot.log`, `cf-44faaa/godot.log`, and `cf-5b229e/godot.log`.
 
 ### O3 verification
 

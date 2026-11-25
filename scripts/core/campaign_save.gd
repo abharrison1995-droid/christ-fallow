@@ -137,6 +137,9 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		if legacy_clock:
 			_scale_legacy_blessing_timer(faction, "blessing_cooldown", 16.0)
+		if id == 0 and save.get("obsidian_cache_claimed") == true and int(faction["tech_tier"]) < 3 \
+				and not faction["resources"].has("obsidian"):
+			faction["resources"]["obsidian"] = float(GameData.OBSIDIAN_CACHE_STONE)
 		factions[id] = faction
 	save["factions"] = factions
 	for target_id in save.get("pending_conquests", []):
@@ -294,6 +297,8 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	faction["captured_cavemen"] = int(faction.get("captured_cavemen", 0))
 	if not _matches(faction["resources"], RESOURCE_FIELDS) or not _matches(faction["stockpile"], STOCKPILE_FIELDS):
 		return false
+	if not _matches(faction["resources"], {"obsidian": TYPE_FLOAT}, false) or float(faction["resources"].get("obsidian", 0.0)) < 0.0:
+		return false
 	if not _matches(faction["stockpile"], OPTIONAL_STOCKPILE_FIELDS, false):
 		return false
 	for key in STOCKPILE_FIELDS:
@@ -352,6 +357,9 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 		return false
 	if not int(unit.get("hungry_days", 0)) in range(3):
 		return false
+	for key in ["melee_rank", "ranged_rank"]:
+		if unit.has(key):
+			unit[key] = clampi(int(unit[key]), 0, 5)
 	if not GameData.LINEAGE_DATA.has(int(unit.get("lineage", GameData.Lineage.CRAG_BORN))):
 		return false
 	if not GameData.ROLE_NAMES.has(int(unit.get("role", GameData.Role.FORAGER))):

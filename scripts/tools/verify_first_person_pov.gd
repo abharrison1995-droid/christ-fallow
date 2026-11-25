@@ -623,6 +623,7 @@ func _verify_idle_and_succession(pc: Node, hud: Control, fc0: Node, origin: Vect
 	fc0.spawn_building("CRAFTING_PIT", origin + Vector3.BACK * 20.0, 0.0, true)
 	for resource in _data.TIER_UPGRADE_COSTS[2]:
 		_game.factions[0]["resources"][resource] = 100.0
+	_game.factions[0]["level"] = 4
 	check(fc0.upgrade_stone_age_tier(), "Faction upgrades to Tier II")
 	await physics_frames(2)
 	check(vm.get_built_tier() == 2 and _body_hidden(leader), "Tech tier change refreshes first-person weapons and preserves body occlusion")

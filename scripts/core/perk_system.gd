@@ -3,6 +3,7 @@ extends RefCounted
 
 const MAX_LEVEL := 12
 const LEVEL_XP := [60.0, 115.0, 155.0, 210.0, 280.0, 360.0, 420.0, 490.0, 560.0, 615.0, 660.0]
+const BARRACKS_XP_PER_SECOND := 40.0 / GameData.DAY_LENGTH_SECONDS
 
 const BRANCH_ORDER := ["MASONRY", "MIGHT", "KINSHIP"]
 
@@ -25,6 +26,7 @@ const PERK_ORDER := [
 	"SEASONED_BLOODLINES",
 	"BARRACKS_DRILLMASTERS",
 	"BATTLE_VETERANS",
+	"WARRIOR_LORDS",
 ]
 
 const PERK_DEFINITIONS := {
@@ -114,7 +116,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 3,
 		"min_level": 2,
 		"requires": "CALL_OF_THE_HEARTH",
-		"desc": "Barracks training XP rises +50%/+100%/+150%, and idle warriors can spar. Maximum training rank rises to VI/VII/VIII.",
+		"desc": "Barracks training XP rises by 50%/100%/150%.",
 	},
 	"BATTLE_VETERANS": {
 		"branch": "KINSHIP",
@@ -122,7 +124,15 @@ const PERK_DEFINITIONS := {
 		"max_rank": 1,
 		"min_level": 4,
 		"requires": "BARRACKS_DRILLMASTERS",
-		"desc": "Warriors earn Training XP directly from live combat strikes and auto-equip stockpile weapons & armor on assignment.",
+		"desc": "Warriors gain 50% more Training XP from combat.",
+	},
+	"WARRIOR_LORDS": {
+		"branch": "KINSHIP",
+		"name": "Warrior Lords",
+		"max_rank": 1,
+		"min_level": 9,
+		"requires": "BATTLE_VETERANS",
+		"desc": "Warriors can train to Rank V.",
 	},
 }
 
@@ -148,30 +158,30 @@ const BUILDING_LEVELS := {
 const RIVAL_PRIORITIES := {
 	GameData.AIPersonality.WARLORD: [
 		"PRIMAL_VIGOR", "WARLORDS_EDGE", "CALL_OF_THE_HEARTH", "BARRACKS_DRILLMASTERS",
-		"BATTLE_VETERANS", "DIVINE_CONDUIT", "MASTER_BUILDERS", "STONE_FOUNDATIONS",
+		"BATTLE_VETERANS", "WARRIOR_LORDS", "DIVINE_CONDUIT", "MASTER_BUILDERS", "STONE_FOUNDATIONS",
 		"MASTERWORK_DEFENCES", "SEASONED_BLOODLINES", "SWIFT_STRIDE", "GREAT_LODGES",
 	],
 	GameData.AIPersonality.ZEALOT: [
 		"PRIMAL_VIGOR", "WARLORDS_EDGE", "DIVINE_CONDUIT", "CALL_OF_THE_HEARTH",
 		"SEASONED_BLOODLINES", "BARRACKS_DRILLMASTERS", "MASTER_BUILDERS", "STONE_FOUNDATIONS",
-		"GREAT_LODGES", "SWIFT_STRIDE", "BATTLE_VETERANS", "MASTERWORK_DEFENCES",
+		"GREAT_LODGES", "SWIFT_STRIDE", "BATTLE_VETERANS", "WARRIOR_LORDS", "MASTERWORK_DEFENCES",
 	],
 	GameData.AIPersonality.OPPORTUNIST: [
 		"PRIMAL_VIGOR", "SWIFT_STRIDE", "CALL_OF_THE_HEARTH", "WARLORDS_EDGE",
-		"SEASONED_BLOODLINES", "BARRACKS_DRILLMASTERS", "MASTER_BUILDERS", "BATTLE_VETERANS",
+		"SEASONED_BLOODLINES", "BARRACKS_DRILLMASTERS", "MASTER_BUILDERS", "BATTLE_VETERANS", "WARRIOR_LORDS",
 		"DIVINE_CONDUIT", "STONE_FOUNDATIONS", "GREAT_LODGES", "MASTERWORK_DEFENCES",
 	],
 	GameData.AIPersonality.GUARDIAN: [
 		"MASTER_BUILDERS", "STONE_FOUNDATIONS", "GREAT_LODGES", "MASTERWORK_DEFENCES",
 		"PRIMAL_VIGOR", "CALL_OF_THE_HEARTH", "SEASONED_BLOODLINES", "BARRACKS_DRILLMASTERS",
-		"WARLORDS_EDGE", "SWIFT_STRIDE", "DIVINE_CONDUIT", "BATTLE_VETERANS",
+		"WARLORDS_EDGE", "SWIFT_STRIDE", "DIVINE_CONDUIT", "BATTLE_VETERANS", "WARRIOR_LORDS",
 	],
 }
 
 const DEFAULT_RIVAL_PRIORITY := [
 	"PRIMAL_VIGOR", "WARLORDS_EDGE", "CALL_OF_THE_HEARTH", "BARRACKS_DRILLMASTERS",
 	"MASTER_BUILDERS", "STONE_FOUNDATIONS", "SEASONED_BLOODLINES", "SWIFT_STRIDE",
-	"GREAT_LODGES", "MASTERWORK_DEFENCES", "DIVINE_CONDUIT", "BATTLE_VETERANS",
+	"GREAT_LODGES", "MASTERWORK_DEFENCES", "DIVINE_CONDUIT", "BATTLE_VETERANS", "WARRIOR_LORDS",
 ]
 
 
@@ -356,11 +366,18 @@ static func get_training_xp_mult(faction: Dictionary) -> float:
 
 
 static func get_training_max_rank(faction: Dictionary) -> int:
-	return 5 + get_perk_rank(faction, "BARRACKS_DRILLMASTERS")
+	var level := get_level(faction)
+	if level >= 9 and get_perk_rank(faction, "WARRIOR_LORDS") > 0:
+		return 5
+	return 4 if level >= 6 else 3
 
 
-static func can_idle_warriors_train(faction: Dictionary) -> bool:
-	return get_perk_rank(faction, "BARRACKS_DRILLMASTERS") > 0
+static func training_xp_to_next(rank: int) -> float:
+	return 20.0 * float(clampi(rank, 0, 4) + 1)
+
+
+static func trains_ranged(warrior_class: int) -> bool:
+	return warrior_class in [GameData.WarriorClass.ARCHER, GameData.WarriorClass.JAVELINEER]
 
 
 static func has_battle_veterans(faction: Dictionary) -> bool:

@@ -206,7 +206,10 @@ func _run() -> void:
 	for k in before_t1.keys():
 		check(int(stock.get(k, 0)) == int(before_t1[k]) + 1, "Crafted 1x %s into stockpile" % k)
 
-	check(fc.upgrade_stone_age_tier() and int(f0["tech_tier"]) == 2, "Upgraded to Tier 2")
+	f0["level"] = 3
+	check(not fc.upgrade_stone_age_tier(), "Tier 2 is locked until Tribal Level 4")
+	f0["level"] = 4
+	check(fc.upgrade_stone_age_tier() and int(f0["tech_tier"]) == 2, "Upgraded to Tier 2 at Level 4")
 	check(fc.queue_craft("pelt_mantle"), "Tier 2 pelt_mantle queues at Tier 2")
 	check(not fc.queue_craft("obsidian_cleavers"), "Tier 3 weapon still blocked at Tier 2")
 	for _step in range(10):
@@ -215,7 +218,15 @@ func _run() -> void:
 		_unit_ai_routines.run_day_work_routine(crafter, 1.5)
 	check(int(stock.get("pelt_mantle", 0)) >= 1, "Crafted pelt_mantle at Tier 2")
 
-	check(fc.upgrade_stone_age_tier() and int(f0["tech_tier"]) == 3, "Upgraded to Tier 3")
+	f0["level"] = 7
+	f0["resources"]["obsidian"] = 1.0
+	check(not fc.upgrade_stone_age_tier() and f0["resources"]["obsidian"] == 1.0, "Tier 3 waits for Tribal Level 8")
+	f0["level"] = 8
+	f0["resources"]["obsidian"] = 0.0
+	check(not fc.upgrade_stone_age_tier(), "Tier 3 requires Obsidian at Level 8")
+	f0["resources"]["obsidian"] = 1.0
+	check(fc.upgrade_stone_age_tier() and int(f0["tech_tier"]) == 3 and f0["resources"]["obsidian"] == 0.0,
+		"Tier 3 consumes Obsidian in addition to normal materials")
 	check(fc.queue_craft("obsidian_cleavers"), "Tier 3 obsidian_cleavers queues at Tier 3")
 	check(fc.queue_craft("obsidian_plate"), "Tier 3 obsidian_plate queues at Tier 3")
 	for _step in range(20):
@@ -615,9 +626,12 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 		for roll in [low_roll, high_roll]:
 			_reset_hit(defender, roll)
 			var before: int = _state.projectiles_container.get_child_count()
+			var prior_training: float = attacker.training_xp
 			_unit_combat_ai.execute_attack_on(attacker, defender)
 			if weapon["is_ranged"]:
+				check(attacker.training_xp == prior_training, "%s launch leaves Training XP pending" % weapon_id)
 				_fly_new_projectile(before)
+				check(attacker.training_xp > prior_training, "%s contact awards Training XP" % weapon_id)
 			var full_push: bool = roll == low_roll and approved.x > 0.0
 			_check_push(defender, approved.y if full_push else FLINCH_FORCE, full_push,
 				"%s on a %s roll" % [weapon_id, "low" if roll == low_roll else "high"])

@@ -108,6 +108,12 @@ func _run() -> void:
 		"An invalid calendar duration is rejected before restoring the world")
 	_check_version_gate(current)
 	var units: Array = current["units"]
+	var old_ranks := current.duplicate(true)
+	old_ranks["units"][0]["melee_rank"] = 8
+	old_ranks["units"][0]["ranged_rank"] = 6
+	var migrated_ranks := CampaignSave.unpack(old_ranks)
+	_check(not migrated_ranks.is_empty() and migrated_ranks["units"][0]["melee_rank"] == 5
+		and migrated_ranks["units"][0]["ranged_rank"] == 5, "Older v5 saves preserve ranks up to the new Rank V ceiling")
 	var missing_leader := current.duplicate(true)
 	missing_leader["units"] = units.filter(func(unit: Dictionary): return int(unit["faction_id"]) != 0 or not unit["is_leader"])
 	_write(path, JSON.stringify(missing_leader))
@@ -584,6 +590,7 @@ func _check_slice_0b() -> void:
 	for rk in ["wood", "stone", "flint", "hide", "bone"]:
 		_state.factions[0]["resources"][rk] = 100.0
 	_state.factions[0]["stockpile"]["spears"] = 0
+	_state.factions[0]["level"] = 4
 	var spear_before_tier: int = int(guard.weapon_tier)
 	var upgraded: bool = colony.upgrade_stone_age_tier()
 	_check(upgraded and int(_state.factions[0]["tech_tier"]) == 2, "upgrade_stone_age_tier advances faction tech_tier to 2")

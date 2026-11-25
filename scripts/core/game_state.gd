@@ -693,9 +693,12 @@ func claim_obsidian_cache(leader: Node3D) -> bool:
 	obsidian_cache_claimed = true
 	world_node.sync_obsidian_cache()
 	add_resource(0, "flint", GameData.OBSIDIAN_CACHE_FLINT)
+	add_resource(0, "obsidian", GameData.OBSIDIAN_CACHE_STONE)
 	var layout = valley_layout.source
 	ProgressionRules.discover_landmark(self, layout.item_by_id(layout.landmarks, "obsidian_cache"))
-	push_log("Opened the Obsidian Cache and recovered %d Flint." % GameData.OBSIDIAN_CACHE_FLINT, "success")
+	push_log("Opened the Obsidian Cache and recovered %d Flint and %d Obsidian." % [
+		GameData.OBSIDIAN_CACHE_FLINT, GameData.OBSIDIAN_CACHE_STONE,
+	], "success")
 	return true
 
 

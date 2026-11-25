@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
@@ -1851,6 +1852,13 @@ func _train_at_barracks(delta: float) -> void:
 
 func _gain_training_xp(xp_gain: float) -> void:
 	UnitAIRoutines.gain_training_xp(self, xp_gain)
+
+
+func award_combat_training() -> void:
+	if is_dead or is_leader or is_child or role != GameData.Role.WARRIOR or not GameState.factions.has(faction_id):
+		return
+	var veteran_bonus := 1.5 if PerkSystem.has_battle_veterans(GameState.factions[faction_id]) else 1.0
+	_gain_training_xp(5.0 * PerkSystem.BARRACKS_XP_PER_SECOND * attack_cooldown_max * veteran_bonus)
 
 
 func _find_wounded_ally() -> Node:

@@ -150,6 +150,7 @@ func _run() -> void:
 	var res0: Dictionary = f0["resources"]
 	for rk in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
 		res0[rk] = 600.0
+	res0["obsidian"] = 1.0
 	check(camp != null, "Founded camp for Arena Trials")
 	await frames(2)
 

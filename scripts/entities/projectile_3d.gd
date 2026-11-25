@@ -126,7 +126,9 @@ func _physics_process(delta: float) -> void:
 			if _segment_distance_to_point(prev_pos, next_pos, hit_center) < UNIT_HIT_RADIUS:
 				if not u.has_method("play_attack_animation"):
 					_play_impact_sfx()
+				var previous_hp: float = u.hp
 				u.take_damage(damage, attacker, faction_id, _weapon, velocity)
+				_award_training(attacker, u, previous_hp)
 				queue_free()
 				return
 
@@ -139,7 +141,9 @@ func _physics_process(delta: float) -> void:
 			if hit_body or (w.projectile_head_radius > 0.0
 					and _segment_distance_to_point(prev_pos, next_pos, w.projectile_head_center()) < w.projectile_head_radius):
 				_play_impact_sfx()
+				var previous_hp: float = w.hp
 				w.take_damage(damage, attacker, faction_id)
+				_award_training(attacker, w, previous_hp)
 				queue_free()
 				return
 
@@ -153,13 +157,21 @@ func _physics_process(delta: float) -> void:
 			var b_pos: Vector3 = (b as Node3D).global_position + Vector3(0.0, 1.2, 0.0)
 			if _segment_distance_to_point(prev_pos, next_pos, b_pos) < 1.9:
 				_play_impact_sfx()
+				var previous_hp: float = b.hp
 				b.take_damage(damage, faction_id)
+				_award_training(attacker, b, previous_hp)
 				queue_free()
 				return
 
 	if hit_ground:
 		queue_free()
 		return
+
+
+func _award_training(attacker: Node, target: Node3D, previous_hp: float) -> void:
+	if is_instance_valid(attacker) and attacker.has_method("award_combat_training") \
+			and is_instance_valid(target) and target.hp < previous_hp:
+		attacker.award_combat_training()
 
 
 func _play_impact_sfx() -> void:
