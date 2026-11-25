@@ -350,10 +350,17 @@ func _run_rival_leader_ai() -> void:
 	elif sig_class == GameData.WarriorClass.ARCHER:
 		spec_key = "bows"
 	elif sig_class == GameData.WarriorClass.BRUTE:
-		spec_key = "obsidian_cleavers" if cur_tier >= 3 else "clubs"
+		if cur_tier >= 3 and GameState.can_afford(faction_id, GameData.CRAFT_RECIPES["obsidian_cleavers"]["costs"]):
+			spec_key = "obsidian_cleavers"
+		else:
+			spec_key = "clubs"
 	elif sig_class == GameData.WarriorClass.JAVELINEER:
 		spec_key = "javelins"
-	var armor_key := "obsidian_plate" if cur_tier >= 3 else ("pelt_mantle" if cur_tier >= 2 else "armor")
+	var armor_key := "armor"
+	if cur_tier >= 3 and GameState.can_afford(faction_id, GameData.CRAFT_RECIPES["obsidian_plate"]["costs"]):
+		armor_key = "obsidian_plate"
+	elif cur_tier >= 2:
+		armor_key = "pelt_mantle"
 	if fdata["craft_queue"].size() < 2:
 		if int(fdata["stockpile"].get(spec_key, 0)) < 2 and GameState.can_afford(faction_id, GameData.CRAFT_RECIPES[spec_key]["costs"]):
 			queue_craft(spec_key)

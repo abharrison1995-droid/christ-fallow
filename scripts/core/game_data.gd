@@ -3,6 +3,17 @@ extends Node
 const Layout = preload("res://scripts/core/world_layout.gd")
 const OBSIDIAN_CACHE_FLINT := 16
 const OBSIDIAN_CACHE_STONE := 1
+const SIGNATURE_SAMPLE_AMOUNT := 2.0
+const SIGNATURE_RESOURCES := {
+	"river_clay": {"region": "home", "model": "STONE"},
+	"heartwood": {"region": "forest", "model": "TREE"},
+	"fish_reeds": {"region": "shore", "model": "BERRY_BUSH", "label": "Fish and Reeds"},
+	"highland_stone": {"region": "ridge", "model": "STONE"},
+	"obsidian": {"region": "badlands", "model": "FLINT"},
+	"red_ochre": {"region": "canyon", "model": "STONE"},
+	"chert": {"region": "peaks", "model": "FLINT"},
+	"bog_iron": {"region": "marsh", "model": "STONE"},
+}
 const DAY_LENGTH_SECONDS := 1200.0
 const LEGACY_DAY_LENGTH_SECONDS := 180.0
 ## Keeps the rate per game day for recurring work and faith effects.
@@ -922,7 +933,7 @@ const CRAFT_RECIPES := {
 	},
 	"obsidian_cleavers": {
 		"name": "Obsidian Cleaver",
-		"costs": {"wood": 4, "flint": 6, "bone": 3},
+		"costs": {"wood": 4, "flint": 6, "bone": 3, "obsidian": 1},
 		"craft_time": 5.8,
 		"weapon_id": "OBSIDIAN_CLEAVER",
 		"min_tier": 3,
@@ -943,7 +954,7 @@ const CRAFT_RECIPES := {
 	},
 	"obsidian_plate": {
 		"name": "Obsidian Bone Plate",
-		"costs": {"hide": 5, "bone": 4, "flint": 5},
+		"costs": {"hide": 5, "bone": 4, "flint": 5, "obsidian": 1},
 		"craft_time": 6.5,
 		"armor_id": "OBSIDIAN_PLATE",
 		"min_tier": 3,
@@ -1039,7 +1050,7 @@ const BUILDINGS := {
 	"ANIMAL_PEN": {
 		"name": "Animal Pen",
 		"desc": "Houses tamed deer, boars, and mammoths. Two feedings train an adult to ride.",
-		"costs": {"wood": 20, "stone": 6},
+		"costs": {"wood": 20, "stone": 6, "fish_reeds": 1},
 		"build_time": 8.0,
 		"max_hp": 260.0,
 		"housing": 0,
@@ -1058,7 +1069,7 @@ const BUILDINGS := {
 	"STANDING_STONE_GATE": {
 		"name": "Standing-Stone Gate",
 		"desc": "Two standing stones define a walkable opening in your defences.",
-		"costs": {"stone": 18, "wood": 4},
+		"costs": {"stone": 18, "wood": 4, "highland_stone": 1},
 		"build_time": 11.0,
 		"max_hp": 430.0,
 		"housing": 0,
@@ -1067,7 +1078,7 @@ const BUILDINGS := {
 	"WATCHTOWER": {
 		"name": "Lookout Watchtower",
 		"desc": "Elevated wooden tower that automatically fires Stone Age arrows at nearby enemies.",
-		"costs": {"wood": 20, "stone": 10, "flint": 6},
+		"costs": {"wood": 20, "stone": 10, "flint": 6, "highland_stone": 1},
 		"build_time": 11.0,
 		"max_hp": 380.0,
 		"housing": 0,
@@ -1095,7 +1106,7 @@ const BUILDINGS := {
 	"ARENA_PIT": {
 		"name": "Blood-Pit Arena",
 		"desc": "Sunken fighting pit where your Chieftain or chosen tribesfolk battle beasts and champions for XP, resources, and masterwork gear. Defeated tribesfolk are knocked out and must recover.",
-		"costs": {"wood": 24, "stone": 20, "bone": 8},
+		"costs": {"wood": 24, "stone": 20, "bone": 8, "heartwood": 2},
 		"build_time": 10.0,
 		"max_hp": 520.0,
 		"housing": 0,
@@ -1333,6 +1344,17 @@ const FIRST_NAMES_FEMALE := [
 const CAVEMAN_NAMES := [
 	"Grug", "Ugg", "Bork", "Krag", "Zug", "Thok", "Morg", "Ruk",
 ]
+
+
+static func resource_label(key: String) -> String:
+	return str(SIGNATURE_RESOURCES.get(key, {}).get("label", key.capitalize()))
+
+
+static func signature_resource_for(region: String) -> String:
+	for key: String in SIGNATURE_RESOURCES:
+		if SIGNATURE_RESOURCES[key]["region"] == region:
+			return key
+	return ""
 
 
 static func resolve_class_key(role_id: int, w_class: int, is_leader_flag: bool, is_caveman_flag: bool, militia_active: bool = false) -> String:

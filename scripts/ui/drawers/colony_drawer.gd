@@ -386,7 +386,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		var upg_costs: Dictionary = GameData.TIER_UPGRADE_COSTS[next_t]
 		var cp := []
 		for k in upg_costs.keys():
-			cp.append("%d %s" % [int(upg_costs[k]), k])
+			cp.append("%d %s" % [int(upg_costs[k]), GameData.resource_label(k)])
 		var upg_btn := Button.new()
 		var need_level: int = GameData.TIER_UNLOCK_LEVELS[next_t]
 		var gear_cost := ", ".join(cp)
@@ -407,6 +407,17 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		var costs_label := Look.label("Upgrade cost  ·  " + gear_cost, &"QuietLabel", 13)
 		costs_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cvb.add_child(costs_label)
+
+	var regional_stocks := PackedStringArray()
+	var resources: Dictionary = f0["resources"]
+	for key: String in GameData.SIGNATURE_RESOURCES:
+		var amount := int(resources.get(key, 0.0))
+		if amount > 0:
+			regional_stocks.append("%d %s" % [amount, GameData.resource_label(key)])
+	if not regional_stocks.is_empty():
+		var regional_label := Look.label("Regional stock  ·  " + "  ·  ".join(regional_stocks), &"QuietLabel", 14)
+		regional_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cvb.add_child(regional_label)
 
 	if not GameState.has_building(0, "CRAFTING_PIT", true):
 		var pit_lbl := Look.label("Build a Flint-Knapping & Crafting Pit ([B]) to craft gear or advance tiers.", &"QuietLabel", 14)
@@ -446,9 +457,11 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 			var bonus_txt: String = _format_recipe_bonus(rec)
 
 			var r_parts := []
+			var recipe_cost := PackedStringArray()
 			var costs: Dictionary = rec.get("costs", {})
 			for ck in costs.keys():
 				r_parts.append("%d%s" % [int(costs[ck]), str(ck).substr(0, 1).to_upper()])
+				recipe_cost.append("%d %s" % [int(costs[ck]), GameData.resource_label(ck)])
 
 			var row_box := HBoxContainer.new()
 			row_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -467,8 +480,9 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 			cbtn.text = "Craft · %s" % " ".join(r_parts)
 			cbtn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			cbtn.disabled = (cur_tier < min_tier)
+			cbtn.tooltip_text = ", ".join(recipe_cost)
 			if cur_tier < min_tier:
-				cbtn.tooltip_text = "Requires Stone Age Gear Tier %d" % min_tier
+				cbtn.tooltip_text += "\nRequires Stone Age Gear Tier %d" % min_tier
 			cbtn.pressed.connect(func():
 				cbtn.release_focus()
 				var fc = GameState.faction_controllers.get(0)
@@ -1301,6 +1315,8 @@ func _craft_signature() -> Array:
 	]
 	for item_k in GameData.CRAFT_RECIPES.keys():
 		sig.append(int(stock.get(str(item_k), 0)))
+	for key in GameData.SIGNATURE_RESOURCES:
+		sig.append(int(f0["resources"].get(key, 0.0)))
 	return sig
 
 

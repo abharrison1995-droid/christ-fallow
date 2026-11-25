@@ -215,7 +215,7 @@ static func _find_nearest_resource(state, from_pos: Vector3) -> Node3D:
 	for n in state.resources_container.get_children():
 		if not is_instance_valid(n):
 			continue
-		if str(n.get_meta("node_type", "")) == "CAVEMAN_CAVE":
+		if str(n.get_meta("node_type", "")) in ["CAVEMAN_CAVE", "SIGNATURE_DEPOSIT"]:
 			continue
 		var n3d := n as Node3D
 		if n3d == null:

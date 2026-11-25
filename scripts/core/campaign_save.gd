@@ -93,6 +93,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"tutorial_completed": TYPE_BOOL, "tutorial_skipped": TYPE_BOOL, "tutorial_harvested": TYPE_BOOL,
 		"tutorial_assigned_role": TYPE_BOOL, "tutorial_cleaved": TYPE_BOOL, "tutorial_thrown": TYPE_BOOL,
 		"builder_tip_shown": TYPE_BOOL, "wildlife": TYPE_ARRAY, "combat_commands": TYPE_DICTIONARY,
+		"signature_samples": TYPE_DICTIONARY,
 		"pending_conquests": TYPE_ARRAY, "player_leader_id": TYPE_INT, "player_controller": TYPE_DICTIONARY,
 	}, false):
 		return {}
@@ -120,6 +121,10 @@ static func unpack(parsed: Variant) -> Dictionary:
 		save["map_exploration"] = exploration
 	if save.has("obsidian_cache_claimed") and typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL:
 		return {}
+	for key in save.get("signature_samples", {}):
+		if not GameData.SIGNATURE_RESOURCES.has(key) or typeof(save["signature_samples"][key]) != TYPE_BOOL \
+				or not save["signature_samples"][key]:
+			return {}
 	var commands: Dictionary = save.get("combat_commands", {})
 	if not _matches(commands, COMMAND_FIELDS):
 		return {}
@@ -297,8 +302,9 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	faction["captured_cavemen"] = int(faction.get("captured_cavemen", 0))
 	if not _matches(faction["resources"], RESOURCE_FIELDS) or not _matches(faction["stockpile"], STOCKPILE_FIELDS):
 		return false
-	if not _matches(faction["resources"], {"obsidian": TYPE_FLOAT}, false) or float(faction["resources"].get("obsidian", 0.0)) < 0.0:
-		return false
+	for key in GameData.SIGNATURE_RESOURCES:
+		if not _matches(faction["resources"], {key: TYPE_FLOAT}, false) or float(faction["resources"].get(key, 0.0)) < 0.0:
+			return false
 	if not _matches(faction["stockpile"], OPTIONAL_STOCKPILE_FIELDS, false):
 		return false
 	for key in STOCKPILE_FIELDS:

@@ -469,6 +469,9 @@ func _physics_process(delta: float) -> void:
 	if GameState.valley_layout.obsidian_cache_position != null and not GameState.obsidian_cache_claimed:
 		GameState.world_node.set_obsidian_cache_prompt(has_leader and has_world_input and not is_build_mode and not is_mounted()
 			and not is_spectating_arena and GameState.can_claim_obsidian_cache(leader_unit))
+	if is_instance_valid(GameState.world_node):
+		var can_harvest := has_leader and has_world_input and not is_build_mode and not is_mounted() and not is_spectating_arena
+		GameState.world_node.update_signature_prompts(leader_unit if can_harvest else null)
 
 
 func _move_leader(delta: float) -> void:
@@ -1131,6 +1134,8 @@ func _try_interact_or_harvest() -> void:
 			var nt_chk: String = n.get_meta("node_type", "")
 			if nt_chk == "CAVEMAN_CAVE":
 				continue
+			if nt_chk == "SIGNATURE_DEPOSIT" and GameState.signature_samples.has(str(n.get_meta("signature_resource", ""))):
+				continue
 			var d := leader_unit.global_position.distance_to(n.global_position)
 			if d < best_d:
 				best_d = d
@@ -1146,7 +1151,14 @@ func _try_interact_or_harvest() -> void:
 			if is_first_person and _fp_viewmodel != null:
 				_fp_viewmodel.trigger_action("WORK", 0.30)
 			var nt: String = best_node.get_meta("node_type", "BERRY_BUSH")
-			if HARVEST_YIELD_TABLE.has(nt):
+			if nt == "SIGNATURE_DEPOSIT":
+				if GameState.collect_signature_sample(leader_unit, best_node):
+					var resource: String = str(best_node.get_meta("signature_resource", ""))
+					_play_sfx_3d("stone_mine", best_node.global_position, 0.08, -2.0)
+					CombatVFX.spawn_damage_popup(leader_unit, "+%d %s" % [
+						int(GameData.SIGNATURE_SAMPLE_AMOUNT), GameData.resource_label(resource),
+					], Color(0.86, 0.78, 0.57), 0.95)
+			elif HARVEST_YIELD_TABLE.has(nt):
 				var hy: Dictionary = HARVEST_YIELD_TABLE[nt]
 				GameState.add_resource(0, str(hy["res"]), float(hy["amount"]))
 				var harvest_cue: String = "stone_mine" if (nt == "STONE" or nt == "FLINT") else "wood_chop"

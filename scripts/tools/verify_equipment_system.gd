@@ -227,8 +227,12 @@ func _run() -> void:
 	f0["resources"]["obsidian"] = 1.0
 	check(fc.upgrade_stone_age_tier() and int(f0["tech_tier"]) == 3 and f0["resources"]["obsidian"] == 0.0,
 		"Tier 3 consumes Obsidian in addition to normal materials")
+	check(not fc.queue_craft("obsidian_cleavers") and not fc.queue_craft("obsidian_plate"),
+		"Tier 3 recipes need additional regional Obsidian")
+	f0["resources"]["obsidian"] = 2.0
 	check(fc.queue_craft("obsidian_cleavers"), "Tier 3 obsidian_cleavers queues at Tier 3")
 	check(fc.queue_craft("obsidian_plate"), "Tier 3 obsidian_plate queues at Tier 3")
+	check(f0["resources"]["obsidian"] == 0.0, "Each Tier 3 recipe consumes one Obsidian")
 	for _step in range(20):
 		if f0["craft_queue"].is_empty():
 			break

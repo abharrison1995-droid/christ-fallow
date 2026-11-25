@@ -151,6 +151,7 @@ func _run() -> void:
 	for rk in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
 		res0[rk] = 600.0
 	res0["obsidian"] = 1.0
+	res0["heartwood"] = 2.0
 	check(camp != null, "Founded camp for Arena Trials")
 	await frames(2)
 

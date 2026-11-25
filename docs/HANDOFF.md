@@ -35,9 +35,28 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Start O4b world economy.** Add regional signature resources and the authored outposts to the approved world. The opening and progression rules are verified in O4a. Use the live worker, building, and navigation paths for the new economy. [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4a results](#o4a-opening-and-rival-verification)
+2. **Continue O4b world economy (Step 1 complete).** Signature resources (Step 1) are implemented and verified across all 8 Crown Ridges regions, building/Tier 3 gear costs, UI labels, and v5 persistence. Next: Outposts (Step 2), TravellingGroups physical traffic (Step 3), distance rings (Step 4), distant colony simulation (Step 5), and pacing playtests (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 1 results](#o4b-step-1-signature-resources-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O4b Step 1 signature resources verification
+
+All runs used the 16-tile Crown Ridges bake (`--height-dir=$terrainTiles`, baked in `cf-bake-*/bake.log`, 28.40 s) at 1280×720, `--fixed-fps 60 --disable-vsync --quit-after 7000`, Forward+ Vulkan, with fresh isolated scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` per run.
+
+| Script | Extra game args | Result and scratch log |
+| --- | --- | --- |
+| `verify_world_economy` | — | Exit 0. All 8 regional deposits grounded in region, `[E]` once-only Heartwood sample, `ColonyDrawer` stock readout, warm/cold v5 save, and schema checks passed. `cf-1a1381/godot.log` |
+| `verify_perks_leveling` | — | Exit 0. Building gates, regional affordability in `BuildDrawer`, perks, and Rank V checks passed. `cf-1eee55/godot.log` |
+| `verify_equipment_system` | — | Exit 0 (210 checks). Tier 3 `obsidian_cleavers` and `obsidian_plate` regional Obsidian costs and equipment checks passed. `cf-45ae9e/godot.log` |
+| `verify_arena_trials` | `--build-only` | Exit 0. Level 8 gate, `heartwood: 2` Arena cost, and walkable floor passed. `cf-49a207/godot.log` |
+| `verify_arena_trials` | — | 131 `PASS` checks (0 failures, 0 script errors) through Sandjaw Tier V; stopped during AMD host Vulkan buffer allocation log loop. `cf-b9e2d9/godot.log` |
+| `verify_farming_taming` | — | Exit 0. `ANIMAL_PEN` (`fish_reeds: 1`) and full farming/taming/riding suite passed. `cf-c20d3d/godot.log` |
+| `verify_standing_gate` | `--out-dir=$qa/captures` | Exit 0. `STANDING_STONE_GATE` (`highland_stone: 1`) placement and traversal passed. `cf-a87a9f/godot.log` |
+| `verify_settlement_assets` | `--batch=farm`, `--out-dir=$qa/captures` | Exit 0. `CROP_FIELD` and `ANIMAL_PEN` placement, stages, and reload passed. `cf-2b3e46/godot.log` |
+| `verify_campaign_save` | — | Exit 0 (190 checks). Full v5 save/load suite passed. `cf-b58150/godot.log` |
+| `verify_colony_upkeep` | — | Exit 0. Daily Food upkeep, housing, Warhorn, and Nomad hiring passed. `cf-1a54a0/godot.log` |
+| `verify_overhaul_progression` | — | Exit 0. Guided/settlement/combat openings and rival XP rules passed. `cf-3124ef/godot.log` |
+| `verify_campaign_ui` | — | Exit 0. Campaign UI suite passed (35,011 AMD Vulkan buffer diagnostic lines, 0 script errors). `cf-b0e6f1/godot.log` |
 
 ### O4a clock verification
 

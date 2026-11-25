@@ -168,6 +168,8 @@ func _run() -> void:
 		"Master Builders discounts building Wood/Stone cost (-10%) without discounting non-buildings")
 	for rk2 in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
 		res0[rk2] = 300.0
+	for sr in GameData.SIGNATURE_RESOURCES:
+		res0[sr] = 5.0
 
 	_key(KEY_B)
 	await _frames(2)

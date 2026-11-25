@@ -89,6 +89,7 @@ func build_content() -> void:
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(description)
 	var price := Look.label("")
+	price.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(price)
 	var place := Look.button("", func():
 		close_requested.emit()
@@ -114,7 +115,7 @@ func build_content() -> void:
 			var amt: float = float(costs[resource])
 			if resource == "wood" or resource == "stone":
 				amt = ceilf(amt * discount)
-			materials.append("%d %s" % [int(amt), str(resource).capitalize()])
+			materials.append("%d %s" % [int(amt), GameData.resource_label(resource)])
 		var hp_mult: float = (1.25 if int(f0.get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.KRAG_UL else 1.0) * PerkSystem.get_building_hp_mult(f0)
 		var effective_hp: int = roundi(float(info["max_hp"]) * hp_mult)
 		price.text = "   ·   ".join(materials) + "     /     %d HP" % effective_hp

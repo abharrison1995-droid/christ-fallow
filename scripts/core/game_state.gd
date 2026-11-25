@@ -57,6 +57,7 @@ var tutorial_cleaved: bool = false
 var tutorial_thrown: bool = false
 var builder_tip_shown: bool = false
 var obsidian_cache_claimed := false
+var signature_samples: Dictionary = {}
 
 var factions: Dictionary = {}
 var diplomacy: Dictionary = {}
@@ -342,6 +343,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	tutorial_thrown = false
 	builder_tip_shown = false
 	obsidian_cache_claimed = false
+	signature_samples.clear()
 	_revolt_stagger_cd = 0.0
 	factions.clear()
 	diplomacy.clear()
@@ -699,6 +701,21 @@ func claim_obsidian_cache(leader: Node3D) -> bool:
 	push_log("Opened the Obsidian Cache and recovered %d Flint and %d Obsidian." % [
 		GameData.OBSIDIAN_CACHE_FLINT, GameData.OBSIDIAN_CACHE_STONE,
 	], "success")
+	return true
+
+
+func collect_signature_sample(leader: Node3D, deposit: Node3D) -> bool:
+	if not game_active or is_paused or campaign_finished or not is_instance_valid(leader) or leader != get_faction_leader(0):
+		return false
+	if not is_instance_valid(deposit) or deposit.get_parent() != resources_container \
+			or leader.global_position.distance_to(deposit.global_position) >= Layout.SCAN_RANGE_HARVEST:
+		return false
+	var resource: String = str(deposit.get_meta("signature_resource", ""))
+	if not GameData.SIGNATURE_RESOURCES.has(resource) or signature_samples.has(resource):
+		return false
+	signature_samples[resource] = true
+	add_resource(0, resource, GameData.SIGNATURE_SAMPLE_AMOUNT)
+	push_log("Collected %d %s." % [int(GameData.SIGNATURE_SAMPLE_AMOUNT), GameData.resource_label(resource)], "success")
 	return true
 
 
@@ -1193,6 +1210,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["player_leader_id"] = player_leader_id
 	if obsidian_cache_claimed:
 		save_payload["obsidian_cache_claimed"] = true
+	if not signature_samples.is_empty():
+		save_payload["signature_samples"] = signature_samples
 	_refresh_map_sight()
 	var exploration := map_exploration.serialize()
 	if not exploration.is_empty():
@@ -1282,6 +1301,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	tutorial_thrown = bool(parsed.get("tutorial_thrown", false))
 	builder_tip_shown = bool(parsed.get("builder_tip_shown", false))
 	obsidian_cache_claimed = bool(parsed.get("obsidian_cache_claimed", false))
+	signature_samples = (parsed.get("signature_samples", {}) as Dictionary).duplicate()
 	factions = parsed["factions"]
 	for fid in factions.keys():
 		var fstock: Dictionary = factions[fid].get("stockpile", {})
@@ -1309,6 +1329,7 @@ func end_campaign() -> void:
 	valley_layout = Layout.new()
 	map_exploration.reset(valley_layout.ground_size)
 	obsidian_cache_claimed = false
+	signature_samples.clear()
 	_map_sight_remaining = 0.0
 	game_active = false
 	is_paused = false

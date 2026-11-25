@@ -22,6 +22,7 @@ func _run() -> void:
 	_state.start_new_campaign("Ena", "Gate Review", GameData.Lineage.CRAG_BORN)
 	_state.add_resource(0, "stone", 30.0)
 	_state.add_resource(0, "wood", 30.0)
+	_state.add_resource(0, "highland_stone", 1.0)
 	var player: Node = _state.player_controller
 	player.enter_build_mode(Gate.TYPE)
 	var ghost: Node3D = player._blueprint_ghost

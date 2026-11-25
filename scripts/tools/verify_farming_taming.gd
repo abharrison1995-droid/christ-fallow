@@ -51,6 +51,7 @@ func _run() -> void:
 	var stock: Dictionary = _state.factions[0]["resources"]
 	for resource in ["food", "wood", "stone"]:
 		stock[resource] = 180.0
+	stock["fish_reeds"] = 1.0
 	var faction: Node = _state.faction_controllers[0]
 	var camp: Node = faction.spawn_building("CAMPFIRE", origin - Vector3(14, 0, 0))
 	_state.factions[0]["is_founded"] = true

@@ -40,6 +40,7 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 	_state.start_new_campaign("Ena", "Asset Review", GameData.Lineage.CRAG_BORN)
 	for resource in ["food", "wood", "stone", "flint", "bone", "hide", "faith"]:
 		_state.add_resource(0, resource, 95.0)
+	_state.add_resource(0, "fish_reeds", 1.0)
 	var buildings := {}
 	for i in range(kinds.size()):
 		var kind: String = kinds[i]

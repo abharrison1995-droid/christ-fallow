@@ -23,6 +23,7 @@ var _light_phase := -1
 var freeze_daylight := false
 var _obsidian_cache: Node3D
 var _obsidian_cache_prompt: Label3D
+var _signature_deposits: Dictionary = {}
 
 
 func _ready() -> void:
@@ -284,6 +285,18 @@ func set_obsidian_cache_prompt(show_prompt: bool) -> void:
 		_obsidian_cache_prompt.visible = show_prompt
 
 
+func update_signature_prompts(leader: Node3D) -> void:
+	for resource: String in _signature_deposits:
+		var deposit: Node3D = _signature_deposits[resource]
+		if not is_instance_valid(deposit):
+			continue
+		var prompt := deposit.get_node_or_null("Prompt") as Label3D
+		if prompt == null:
+			continue
+		prompt.visible = is_instance_valid(leader) and not GameState.signature_samples.has(resource) \
+			and leader.global_position.distance_squared_to(deposit.global_position) < Layout.SCAN_RANGE_HARVEST ** 2
+
+
 func populate_new_world() -> void:
 	_ensure_terrain(GameState.valley_layout.camp_position(0))
 	sync_obsidian_cache()
@@ -308,6 +321,7 @@ func _clear_containers(containers: Array) -> void:
 
 func _clear_dynamic_world() -> void:
 	CombatVFX.clear_combat_cues(self)
+	_signature_deposits.clear()
 	_clear_containers([
 		GameState.units_container,
 		GameState.buildings_container,
@@ -350,6 +364,53 @@ func _spawn_resources_and_caves() -> void:
 			_spawn_resource_cluster(layout.at(site["at"]), 9.0, 22.0, [1, 1, 1, 1])
 	for cave in layout.cave_positions:
 		_spawn_resource_node("CAVEMAN_CAVE", cave)
+	_spawn_signature_deposits(layout)
+
+
+func _spawn_signature_deposits(layout: Layout) -> void:
+	for resource: String in GameData.SIGNATURE_RESOURCES:
+		var definition: Dictionary = GameData.SIGNATURE_RESOURCES[resource]
+		var region: Dictionary = layout.source.item_by_id(layout.source.regions, definition["region"])
+		var anchor: Vector2 = region["at"]
+		for site in layout.source.outposts:
+			if site["region"] == region["id"]:
+				anchor = site["at"]
+				break
+		var point := _signature_ground(layout, anchor, str(region["id"]))
+		if point == Vector3.INF:
+			push_warning("No dry signature deposit site in " + str(region["name"]))
+			continue
+		var deposit := MeshFactory.build_environment_mesh("resource_" + resource)
+		if deposit == null:
+			deposit = MeshFactory.build_resource_node_mesh(str(definition["model"]))
+		deposit.position = point
+		deposit.set_meta("node_type", "SIGNATURE_DEPOSIT")
+		deposit.set_meta("signature_resource", resource)
+		var prompt := Label3D.new()
+		prompt.name = "Prompt"
+		prompt.text = "[E] Collect %s" % GameData.resource_label(resource)
+		prompt.position.y = 2.15
+		prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		prompt.font_size = 28
+		prompt.outline_size = 6
+		prompt.pixel_size = 0.009
+		prompt.hide()
+		deposit.add_child(prompt)
+		GameState.resources_container.add_child(deposit)
+		_signature_deposits[resource] = deposit
+
+
+func _signature_ground(layout: Layout, anchor: Vector2, region: String) -> Vector3:
+	var nav := GameState.get_overhaul_navigation()
+	for radius: float in [18.0, 34.0, 60.0, 100.0]:
+		for sector in range(16):
+			var xz := anchor + Vector2.from_angle(float(sector) * TAU / 16.0) * radius
+			if layout.source.region_at(xz) != region:
+				continue
+			var point := layout.at(xz)
+			if (nav.terrain_flags(nav.world_to_cell(point)) & (Walkability.BLOCKING | Walkability.SHALLOWS)) == 0:
+				return point
+	return Vector3.INF
 
 
 func _spawn_resource_cluster(center: Vector3, min_r: float, max_r: float, counts: Array) -> void:
