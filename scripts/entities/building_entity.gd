@@ -8,6 +8,8 @@ const Gate = preload("res://scripts/core/standing_stone_gate.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 
+const DUSK_HEAL_INTERVAL := 2.0 * GameData.DAILY_INTERVAL_MULT
+const BIRTH_CHECK_INTERVAL := 14.0 * GameData.DAILY_INTERVAL_MULT
 const FISH_CATCH_TIME := 3.6
 const FISH_CATCH_YIELD := 8.0
 const FISH_RESERVATION_TIME := 2.0
@@ -640,7 +642,7 @@ func _physics_process(delta: float) -> void:
 				c_light.light_energy = energy_base * flicker
 		if damage_stage < 3 and GameState.current_phase == GameData.SchedulePhase.DUSK_HEARTH:
 			_dusk_heal_timer += delta
-			if _dusk_heal_timer >= 2.0:
+			if _dusk_heal_timer >= DUSK_HEAL_INTERVAL:
 				_dusk_heal_timer = 0.0
 				var heal_amt := 5.0
 				if faction_dict.get("patron_god") == GameData.PatronGod.SOL_KAR:
@@ -648,7 +650,7 @@ func _physics_process(delta: float) -> void:
 				heal_amt *= PerkSystem.get_campfire_heal_mult(faction_dict)
 				for u in GameState.get_faction_units(faction_id, true):
 					if not u.is_arena_combatant and u.global_position.distance_to(global_position) <= 10.0 and float(u.get("_campfire_heal_cd")) <= 0.0:
-						u._campfire_heal_cd = 1.95
+						u._campfire_heal_cd = 1.95 * GameData.DAILY_INTERVAL_MULT
 						u.heal(heal_amt)
 
 	# Arena Pit corner brazier flicker & bright bout pulse
@@ -674,7 +676,7 @@ func _physics_process(delta: float) -> void:
 	# Sleeping Hut natural reproduction at night
 	if building_type == "SLEEPING_HUT" and damage_stage < 3 and GameState.current_phase == GameData.SchedulePhase.NIGHT_SLEEP:
 		_repro_timer += delta
-		if _repro_timer >= 14.0:
+		if _repro_timer >= BIRTH_CHECK_INTERVAL:
 			_repro_timer = 0.0
 			_try_reproduce()
 

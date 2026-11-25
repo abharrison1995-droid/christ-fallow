@@ -5,7 +5,7 @@ extends SceneTree
 ## run_days() for one simulated day at the chosen time scale.
 ## Run (Forward+, isolated APPDATA):
 ##   godot --path . --rendering-method forward_plus --resolution 1280x720 --fixed-fps 60
-##     --quit-after 4000 -s res://scripts/tools/verify_time_harness.gd -- --time-scale=8
+##     --quit-after 9500 -s res://scripts/tools/verify_time_harness.gd -- --time-scale=32
 ## Add --travel-only to check just the headless calculator.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
@@ -37,7 +37,7 @@ func _check(condition: bool, caption: String) -> bool:
 
 func _run() -> void:
 	_state = root.get_node("GameState")
-	var scale := TimeHarness.time_scale_from_args(8.0)
+	var scale := TimeHarness.time_scale_from_args(32.0)
 	if "--travel-only" in OS.get_cmdline_user_args():
 		var layout := Layout.new()
 		var cache := TerrainCache.new()
@@ -71,13 +71,13 @@ func _check_calculator(nav: Navigation, layout: Layout) -> void:
 	for rival in range(1, 5):
 		var target := layout.camp_position(rival)
 		var reply := await TravelTime.path_reply(self, nav, home, target)
-		var est := TravelTime.estimate(nav, reply["path"], home, target, walk, 180.0)
+		var est := TravelTime.estimate(nav, reply["path"], home, target, walk, GameData.DAY_LENGTH_SECONDS)
 		print("  Crown Ridges camp 0 -> %d: %s" % [rival, TravelTime.describe(est)])
 		var seconds: Dictionary = est["seconds"]
 		_check(bool(est["reachable"]) and float(est["length"]) >= float(est["straight"]) - 5.0
 			and is_equal_approx(float(seconds["walk"]), float(est["length"]) / walk)
 			and is_equal_approx(float(seconds["sprint"]) * GameData.LEADER_SPRINT_MULT, float(seconds["walk"]))
-			and is_equal_approx(float(est["game_hours"]["walk"]), float(seconds["walk"]) * 24.0 / 180.0),
+			and is_equal_approx(float(est["game_hours"]["walk"]), float(seconds["walk"]) * 24.0 / GameData.DAY_LENGTH_SECONDS),
 			"Crown Ridges camp %d is reachable and times follow path length" % rival)
 
 
@@ -99,22 +99,40 @@ func _check_campaign(scale: float) -> void:
 		return
 	_check(is_equal_approx(TravelTime.live_walk_speed(_state), float(leader.move_speed)),
 		"The live walk speed reads the leader's own speed")
+	_check(TimeHarness.seconds_per_day(_state) == 1200.0 and _state.BANDIT_GRACE_DURATION == 1200.0
+		and _state.bandit_grace_remaining > 1199.0, "New Game starts with twenty minutes of peace")
+	_check(_state.get_schedule_phase(5.99) == GameData.SchedulePhase.NIGHT_SLEEP
+		and _state.get_schedule_phase(6.0) == GameData.SchedulePhase.DAY_WORK
+		and _state.get_schedule_phase(17.99) == GameData.SchedulePhase.DAY_WORK
+		and _state.get_schedule_phase(18.0) == GameData.SchedulePhase.DUSK_HEARTH
+		and _state.get_schedule_phase(20.99) == GameData.SchedulePhase.DUSK_HEARTH
+		and _state.get_schedule_phase(21.0) == GameData.SchedulePhase.NIGHT_SLEEP,
+		"The clock keeps 12 hours of work, 3 hours of dusk and 9 hours of rest")
 
 	await _check_calculator(_state.valley_nav, _state.valley_layout)
 	_state.skip_awakening_guide()
 	for actor in _state.units_container.get_children() + _state.wildlife_container.get_children():
 		if actor != leader:
 			actor.set_physics_process(false)
+	for controller in _state.faction_controllers.values():
+		controller.set_process(false)
+		controller.set_physics_process(false)
 
 	# jump_days: truces last through two day changes, and a paused campaign refuses to jump.
 	_state.begin_truce(0, 1)
 	var start_day: int = _state.day_count
 	_check(_state.has_truce(0, 1), "Truce begins with the first rival")
 	_state.set_manual_pause(true)
+	var paused_grace: float = _state.bandit_grace_remaining
+	var paused_hour: float = _state.time_of_day
+	_state._process(1200.0)
+	_check(_state.bandit_grace_remaining == paused_grace and _state.time_of_day == paused_hour,
+		"The Peace Buffer and calendar freeze while paused")
 	_check(not TimeHarness.jump_days(_state, 1) and _state.day_count == start_day, "jump_days refuses while paused")
 	_state.set_manual_pause(false)
 	_check(TimeHarness.jump_days(_state, 1) and _state.day_count == start_day + 1 and _state.has_truce(0, 1),
 		"After one day change the truce still holds")
+	_check(not _state.is_raid_grace_active(), "Skipping one game day uses up the full Peace Buffer")
 	_check(TimeHarness.jump_days(_state, 1) and _state.day_count == start_day + 2 and not _state.has_truce(0, 1),
 		"After the second day change the truce has expired")
 
@@ -151,10 +169,14 @@ func _check_campaign(scale: float) -> void:
 			"A scripted %s across the ford lands within 10%% of the estimate" % mode)
 		_check(absf(float(walked["clock_seconds"]) - measured) <= maxf(1.0, measured * 0.02),
 			"The game clock and the physics steps agree during the %s" % mode)
-		_check(absf(float(walked["steps"]) / maxf(float(walked["frames"]), 1.0) - applied) <= 0.5,
+		# Input starts and stops mid-frame, so at most two frames are sampled only in part.
+		_check(absf(float(walked["steps"]) - float(walked["frames"]) * applied) <= 2.0 * applied,
 			"Each rendered frame runs about %.0f physics steps during the %s" % [applied, mode])
 
 	# run_days: one fully simulated day.
+	_state.bandit_grace_remaining = _state.BANDIT_GRACE_DURATION
+	_state._grace_30s_warned = false
+	_state._grace_ended_announced = false
 	var report: Dictionary = await TimeHarness.run_days(self, _state, 1)
 	print("  run_days: ", report)
 	var expected_steps := TimeHarness.seconds_per_day(_state) * float(TimeHarness.base_physics_ticks())
@@ -163,6 +185,8 @@ func _check_campaign(scale: float) -> void:
 		"run_days simulates exactly one day")
 	_check(absf(float(report["physics_frames"]) - expected_steps) <= expected_steps * 0.02,
 		"One simulated day runs %.0f physics steps" % expected_steps)
+	_check(not _state.is_raid_grace_active() and _state._grace_30s_warned and _state._grace_ended_announced,
+		"One day of live simulation warns and then lifts the raid protection")
 
 	TimeHarness.restore_time_scale()
 	_check(Engine.time_scale == 1.0 and Engine.physics_ticks_per_second == TimeHarness.base_physics_ticks(),

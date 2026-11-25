@@ -4,6 +4,9 @@ extends RefCounted
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 
+const PLAYER_COOLDOWN := 16.0 * GameData.DAILY_INTERVAL_MULT
+const RIVAL_COOLDOWN := 18.0 * GameData.DAILY_INTERVAL_MULT
+
 
 static func trigger_leader_blessing(caster: Node, faction_id: int, hit_wildlife: bool = false) -> void:
 	if caster == null or not is_instance_valid(caster) or not GameState.factions.has(faction_id):

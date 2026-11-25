@@ -10,6 +10,7 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH }
 
 const FISHING_SEARCH_INTERVAL := 1.0
+const SHAMAN_PRAYER_INTERVAL := 4.0 * GameData.DAILY_INTERVAL_MULT
 const GATHER_CLAIMS := &"gather_claims"
 const GATHER_CLAIM_COST := 7.0
 const GATHER_STALL_WINDOW := 1.15
@@ -314,7 +315,7 @@ static func _run_shaman_work(u, camp: Vector3, delta: float) -> void:
 	u._face_point(pray_pos)
 	u._is_working_this_frame = true
 	u._work_timer += delta
-	if u._work_timer >= 4.0:
+	if u._work_timer >= SHAMAN_PRAYER_INTERVAL:
 		u._work_timer = 0.0
 		var faith_gain := 2.5 if not totems.is_empty() else 1.0
 		if GameState.has_tenet(u.faction_id, "PEACEFUL_OFFERING"):

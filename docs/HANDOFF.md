@@ -38,13 +38,32 @@ Read the resume section first. Then read the overhaul plan for the current phase
 2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
 
    [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
-3. **Resume O4a in progress (uncommitted Step 1 across 17 `scripts/` files).** When the prior gameplay session paused on usage limits, **O4a Step 1 ("Time")** was coded in the working tree across 17 files (`scripts/core/`, `scripts/entities/`, `scripts/systems/`, `scripts/tools/`), awaiting verification and commit:
-   - **What is already coded (uncommitted):** `GameData.DAY_LENGTH_SECONDS = 1200.0`, `LEGACY_DAY_LENGTH_SECONDS = 180.0`, `DAILY_INTERVAL_MULT`, `CHILD_GROWTH_SECONDS = 3.0 * DAY_LENGTH_SECONDS`, `GameState.BANDIT_GRACE_DURATION = 1200.0` + `_tick_peace_buffer()`, scaled `Farming` intervals (`CROP_GROW_TIME`, `PEN_INTERVAL`, `MATURITY_TIME`), scaled dusk heal / birth / shaman prayer / blessing cooldowns (`BlessingEffects.PLAYER_COOLDOWN`, `RIVAL_COOLDOWN`), `CampaignSave` `day_length_seconds` validation & legacy `180 s -> 1,200 s` fraction-preserving scaling, `TimeHarness.jump_days()` Peace Buffer tick, and updates to `verify_campaign_save.gd`, `verify_diplomacy_leaders.gd`, `verify_farming_taming.gd`, `verify_opening_tutorial.gd`, `verify_perks_leveling.gd`, and `verify_time_harness.gd`.
-   - **Immediate resume actions:**
-     1. Run the updated O4a Step 1 verifiers (`verify_time_harness.gd` with `--time-scale=8` and sufficient `--quit-after` for a `1,200 s` simulated day, `verify_campaign_save.gd`, `verify_opening_tutorial.gd`, `verify_farming_taming.gd`, `verify_diplomacy_leaders.gd`, `verify_perks_leveling.gd`) plus `verify_crown_ridges.gd` in isolated scratch `APPDATA` / `CHRIST_FALLOW_QA_APPDATA`, and audit any remaining suites for hardcoded `180.0` / `210.0` clock assumptions.
-     2. Record results and commit O4a Step 1 cleanly on `overhaul`.
-     3. Continue sequentially with **O4a Steps 2–8** (XP rework & per-source logging, level unlocks & perk rework, daily Food upkeep / warrior beds & weapons / Warhorn tool-fighter militia / housing + food cap `80`, 5 warrior ranks & Lv.4/Lv.8 gear gates, birth/nomad/riding unlocks, rival activity XP, and O4a verifier rewrites + economy/upkeep verifier).
-     4. **Scope guardrail:** Phases **O14–O16** are committed separately as **Proposed post-O12** documentation only—do **not** alter O4a's automatic `1,200 s` day rollover, O4b–O12 rules, or pre-O14 save contracts prematurely.
+3. **Continue O4a progression.** Step 1 is verified on Crown Ridges. Begin with XP sources and pacing, then follow steps 3–8 in order. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
+
+### O4a clock verification
+
+The clock starts at 07:30 with 1,200 seconds of opening raid protection. An older Crown Ridges v5 file uses the short calendar to convert its outstanding Peace Buffer, blessing, and farm timer fractions when read. Re-saving writes the 1,200-second calendar. [Time rules](OVERHAUL_PLAN.md#o4a--progression-rules)
+
+Run each case with a fresh short temporary directory as `$qa`. Point `$terrainTiles` at the 16-tile Crown Ridges bake. The following launcher uses Godot 4.3 Forward+ on Vulkan.
+
+```powershell
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --disable-vsync --fixed-fps 60 --quit-after $frames --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- "--height-dir=$terrainTiles" @gameArgs
+```
+
+| Script | Frame limit | Extra game args | Result and scratch log |
+| --- | ---: | --- | --- |
+| `verify_opening_tutorial` | 7,000 | — | Pass. The title starts Crown Ridges with the 20-minute countdown. The five guide steps, reload, and Skip passed. `cf-de5b7e/godot.log` |
+| `verify_farming_taming` | 7,000 | — | Pass. Tending, pause, harvest, pen feeding, juvenile growth, riding, and current and earlier v5 farm saves passed. `cf-cfac0c/godot.log` |
+| `verify_farming_taming` | 7,000 | `--crop-jobs` | Pass. Claims, blocked approach, and Food in transit across reload passed. `cf-634101/godot.log` |
+| `verify_campaign_save` | 7,000 | — | Pass. 189 checks including invalid day length, cold load of the shorter calendar, prayer and hearth timing, child growth, and current v5 round trips. `cf-a9e7ec/godot.log` |
+| `verify_diplomacy_leaders` | 7,000 | — | Pass. Tribute pays from stock at midnight and the truce expires on its second day change. `cf-39ce1d/godot.log` |
+| `verify_perks_leveling` | 7,000 | — | Pass. Divine Conduit reduces the longer blessing cooldown and the progression regression passes. `cf-6aa0f4/godot.log` |
+| `verify_time_harness` | 9,500 | `--time-scale=32` | Pass. One full game day took 72,037 physics steps. The warning and raid protection expired on schedule. Both ford timings passed. `cf-113b1e/godot.log` |
+| `verify_crown_ridges` | 7,000 | — | Pass. Spawn protection, grounded sites, routes, map, wildlife, and reload passed. `cf-8056eb/godot.log` |
+
+The pre-change 180-second baseline used the same launcher and limits. Opening, Farming, and Crop Jobs passed with scratch logs under `cf-o4a-clock-baseline-da3707/`. Its `verify_time_harness --time-scale=32` run exited 1 because the sprint frame count included partial frames at input boundaries. The current verifier accounts for those frames and separately checks the physics step length. The nested baseline scratch directories also logged Vulkan shader-cache writes. The short candidate directories had clean logs.
 
 ### O3 verification
 

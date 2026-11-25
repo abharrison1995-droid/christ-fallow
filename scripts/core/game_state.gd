@@ -16,7 +16,7 @@ signal campaign_loaded()
 signal title_requested()
 signal arena_state_changed()
 
-const BANDIT_GRACE_DURATION := 210.0
+const BANDIT_GRACE_DURATION := GameData.DAY_LENGTH_SECONDS
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const CampaignStorage = preload("res://scripts/core/campaign_storage.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
@@ -39,7 +39,7 @@ var campaign_finished: bool = false
 
 var time_of_day: float = 7.5
 var day_count: int = 1
-var day_length_seconds: float = 180.0
+var day_length_seconds: float = GameData.DAY_LENGTH_SECONDS
 var current_phase: int = GameData.SchedulePhase.DAY_WORK
 var bandit_grace_remaining: float = 0.0
 var _grace_30s_warned: bool = false
@@ -161,14 +161,7 @@ func _process(delta: float) -> void:
 		if _map_sight_remaining <= 0.0:
 			_refresh_map_sight()
 
-	if bandit_grace_remaining > 0.0:
-		bandit_grace_remaining = maxf(0.0, bandit_grace_remaining - delta)
-		if bandit_grace_remaining <= 30.0 and not _grace_30s_warned:
-			_grace_30s_warned = true
-			push_log("30s left in Peace Buffer — arm at least one Warrior ([C] Colony) before bandits emerge!", "warning")
-		if bandit_grace_remaining <= 0.0 and not _grace_ended_announced:
-			_grace_ended_announced = true
-			push_log("Peace Buffer ended! Feral Cavemen and rival raiders now prowl the valley.", "danger")
+	_tick_peace_buffer(delta)
 
 	var hours_per_sec := 24.0 / maxf(day_length_seconds, 30.0)
 	time_of_day += delta * hours_per_sec
@@ -189,6 +182,18 @@ func _process(delta: float) -> void:
 
 	time_changed.emit(time_of_day, day_count, current_phase)
 	_sync_campaign_music()
+
+
+func _tick_peace_buffer(delta: float) -> void:
+	if not is_raid_grace_active():
+		return
+	bandit_grace_remaining = maxf(0.0, bandit_grace_remaining - delta)
+	if bandit_grace_remaining <= 0.0 and not _grace_ended_announced:
+		_grace_ended_announced = true
+		push_log("Peace Buffer ended! Feral Cavemen and rival raiders now prowl the valley.", "danger")
+	elif bandit_grace_remaining > 0.0 and bandit_grace_remaining <= 30.0 and not _grace_30s_warned:
+		_grace_30s_warned = true
+		push_log("30s left in Peace Buffer — arm at least one Warrior ([C] Colony) before bandits emerge!", "warning")
 
 
 func get_schedule_phase(hour: float) -> int:
@@ -1063,6 +1068,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	var save_payload := {
 		"version": CampaignSave.VERSION,
 		"valley_layout_id": valley_layout.id,
+		"day_length_seconds": GameData.DAY_LENGTH_SECONDS,
 		"time_of_day": time_of_day,
 		"day_count": day_count,
 		"warhorn_active": warhorn_active,

@@ -131,13 +131,14 @@ func _check_succession_and_tribute(path: String) -> void:
 	var food: float = player_stock["food"]
 	var flint: float = player_stock["flint"]
 	_state.time_of_day = 23.95
-	_state._process(2.0)
+	var past_midnight := GameData.DAY_LENGTH_SECONDS / 24.0 * 0.06
+	_state._process(past_midnight)
 	_check(is_equal_approx(float(player_stock["food"]), food + 8.0) and is_equal_approx(float(payer_stock["food"]), 2.0)
 		and is_equal_approx(float(player_stock["flint"]), flint + 3.0) and is_equal_approx(float(payer_stock["flint"]), 1.0),
 		"A new day transfers actual food and flint stocks from a tributary")
 	_check(_state.get_truce_days(0, 2) == 1.0, "A new day advances the truce")
 	_state.time_of_day = 23.95
-	_state._process(2.0)
+	_state._process(past_midnight)
 	_check(is_equal_approx(float(player_stock["food"]), food + 10.0) and is_zero_approx(float(payer_stock["food"])),
 		"An understocked tributary pays only its available resources")
 	_check(not _state.has_truce(0, 2) and _state.set_diplomatic_state(2, 0, GameData.DiplomaticState.AT_WAR),

@@ -541,7 +541,7 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 
 **Progress (25 November 2026):** Step 1 (1,200 s day clock, scaled daily intervals, legacy v5 clock migration, and initial verifier updates) is implemented in the working tree awaiting verification and commit; Steps 2–8 remain next. [Resume checklist](HANDOFF.md#next-actions)
 
-1. **Time.** Lengthen the day to 1,200 s (W2), stretch the villager schedules in proportion (W16), and keep day-based rules in days. The Peace Buffer becomes the first game day, a crop takes about a day, and faith timers are retuned (P7, P27).
+1. **Time implemented.** A day lasts 1,200 simulation seconds. Workers have 12 game hours of daylight, three of dusk, and nine of night. The Peace Buffer starts at 07:30 in Awakening and lasts until 07:30 the next morning, with a warning 30 seconds before it ends. Midnight advances truces and tribute. Untended crops take one day, tending advances the crop's progress, and the pen feeds every 120 seconds. Livestock mature in 300 seconds and children in three game days. Campfire healing, birth checks, prayers, and blessing recharge follow the longer day. [Verification](#o4a-clock-verification)
 2. **XP.** Remove the drop-off award and shrink the small per-action awards. Add first-time milestones, exploration, shrine, battle, Arena, and diplomacy sources (P5). Add per-source XP logging so playtests can measure the milestone targets (P11). Retune the curve for 12–15 hours to Level 12 (P1).
 3. **Unlocks and perks.** Unlock buildings by Tribal Level (P3, P12) and rework every perk to give real effects (P13). Update [PerkSystem](../scripts/core/perk_system.gd), the [Build drawer](../scripts/ui/drawers/build_drawer.gd), the [Perks drawer](../scripts/ui/drawers/perks_drawer.gd), and the rival priority tables.
 4. **Army limits.** Daily Food upkeep with heavier warrior rations. Shortage lowers morale, then health and work speed, without killing outright. Warriors need beds and a stockpiled weapon (P2). **Warhorn militia** fight with their work tools, are exempt from the weapon rule, and draw warrior rations only while mobilised. This replaces today's rule, which treats every mobilised civilian as a Spearman ([combat command system](../scripts/systems/combat_command_system.gd)). Housing and Food replace the population cap of 32, with a technical ceiling of 80 (P16).
@@ -551,6 +551,29 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 8. **Verification.** Rewrite [verify_perks_leveling.gd](../scripts/tools/verify_perks_leveling.gd) and the affected cases in [verify_farming_taming.gd](../scripts/tools/verify_farming_taming.gd) and [verify_opening_tutorial.gd](../scripts/tools/verify_opening_tutorial.gd). Add an economy and upkeep verifier.
 
 **Exit.** Scripted openings (guided, settlement-first, and combat-first) reach Level 2 within day 1 and a starting settlement by the end of day 1. No opening runs short of Food before farms are possible, including the Awakening path. The per-source XP logs are recorded for review.
+
+### O4a clock verification
+
+Run each case with a fresh short temporary directory as `$qa`. Point `$terrainTiles` at the 16-tile Crown Ridges bake. The following launcher uses Godot 4.3 Forward+ on Vulkan.
+
+```powershell
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --disable-vsync --fixed-fps 60 --quit-after $frames --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- "--height-dir=$terrainTiles" @gameArgs
+```
+
+| Script | Frame limit | Extra game args | Result and scratch log |
+| --- | ---: | --- | --- |
+| `verify_opening_tutorial` | 7,000 | — | Pass. The title starts Crown Ridges with the 20-minute countdown. The five guide steps, reload, and Skip passed. `cf-de5b7e/godot.log` |
+| `verify_farming_taming` | 7,000 | — | Pass. Tending, pause, harvest, pen feeding, juvenile growth, riding, and current and earlier v5 farm saves passed. `cf-cfac0c/godot.log` |
+| `verify_farming_taming` | 7,000 | `--crop-jobs` | Pass. Claims, blocked approach, and Food in transit across reload passed. `cf-634101/godot.log` |
+| `verify_campaign_save` | 7,000 | — | Pass. 189 checks including invalid day length, cold load of the shorter calendar, prayer and hearth timing, child growth, and current v5 round trips. `cf-a9e7ec/godot.log` |
+| `verify_diplomacy_leaders` | 7,000 | — | Pass. Tribute pays from stock at midnight and the truce expires on its second day change. `cf-39ce1d/godot.log` |
+| `verify_perks_leveling` | 7,000 | — | Pass. Divine Conduit reduces the longer blessing cooldown and the progression regression passes. `cf-6aa0f4/godot.log` |
+| `verify_time_harness` | 9,500 | `--time-scale=32` | Pass. One full game day took 72,037 physics steps. The warning and raid protection expired on schedule. Both ford timings passed. `cf-113b1e/godot.log` |
+| `verify_crown_ridges` | 7,000 | — | Pass. Spawn protection, grounded sites, routes, map, wildlife, and reload passed. `cf-8056eb/godot.log` |
+
+The pre-change 180-second baseline used the same launcher and limits. Opening, Farming, and Crop Jobs passed with scratch logs under `cf-o4a-clock-baseline-da3707/`. Its `verify_time_harness --time-scale=32` run exited 1 because the sprint frame count included partial frames at input boundaries. The current verifier accounts for those frames and separately checks the physics step length. The nested baseline scratch directories also logged Vulkan shader-cache writes. The short candidate directories had clean logs.
 
 ## O4b — World economy
 
@@ -902,7 +925,8 @@ These are the fields expected to be added through the phases. Each needs validat
 | --- | --- |
 | World layout ID and campaign placement seed (shrine draw, wanderers, herds, and resource scatter) | O0, O3, O7 |
 | Explored fog sectors as a packed bitset (done) | O0 |
-| Day length and time of day, and per-source XP totals | O4a |
+| Day length and time of day. Existing Crown Ridges saves without `day_length_seconds` use the former 180-second calendar to convert timer progress. | O4a step 1 |
+| Per-source XP totals | O4a step 2 |
 | Food upkeep and morale state, warrior beds and weapons, and growth timers | O4a |
 | Signature resource stocks, outposts and their storage, and travelling groups with members and cargo | O4b |
 | Wounds per unit, with type, zone, and remaining healing | O5 |

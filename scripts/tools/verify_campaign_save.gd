@@ -69,6 +69,7 @@ func _run() -> void:
 		return
 	var current: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	_check(int(current["version"]) == 5 and CampaignSave.VERSION == 5 and current["valley_layout_id"] == Layout.DEFAULT_ID, "The writer emits schema v5")
+	_check(float(current.get("day_length_seconds", 0.0)) == 1200.0, "The v5 save declares its timer units")
 	_unmount()
 	await process_frame
 	_mount()
@@ -100,6 +101,11 @@ func _run() -> void:
 	future["version"] = 99
 	_write(path, JSON.stringify(future))
 	_check(not _state.load_game(path) and _state.world_node == live_world, "Unsupported input preserves the world")
+	var invalid_clock := current.duplicate(true)
+	invalid_clock["day_length_seconds"] = 0
+	_write(path, JSON.stringify(invalid_clock))
+	_check(not _state.load_game(path) and _state.get_faction_leader(0) == live_leader,
+		"An invalid calendar duration is rejected before restoring the world")
 	_check_version_gate(current)
 	var units: Array = current["units"]
 	var missing_leader := current.duplicate(true)
@@ -113,13 +119,25 @@ func _run() -> void:
 	await _wait_between_fixtures()
 	var open_campaign := current.duplicate(true)
 	open_campaign.erase("pending_conquests")
-	_write(path, JSON.stringify(open_campaign))
+	open_campaign.erase("day_length_seconds")
+	open_campaign["bandit_grace_remaining"] = 105.0
+	open_campaign["player_controller"]["blessing_cooldown"] = 8.0
+	for entry in open_campaign["units"]:
+		if int(entry["faction_id"]) == 2 and entry["is_leader"]:
+			entry["leader_blessing_cd"] = 9.0
+	var legacy_text := JSON.stringify(open_campaign)
+	_write(path, legacy_text)
 	_unmount()
 	await process_frame
 	_mount()
-	_check(_state.load_game(path), "Cold load restores the saved Crown Ridges campaign")
+	_check(_state.load_game(path), "Cold load restores a Crown Ridges v5 save from before the new clock")
 	_check(_state.valley_layout.id == Layout.DEFAULT_ID and _state.get_overhaul_navigation() != null,
 		"Cold load mounts Crown Ridges terrain and navigation")
+	_check(is_equal_approx(float(_state.bandit_grace_remaining), 600.0)
+		and is_equal_approx(float(_state.player_controller._blessing_cd), 8.0 * GameData.DAILY_INTERVAL_MULT)
+		and is_equal_approx(float(_state.get_faction_leader(2)._leader_blessing_cd), 60.0),
+		"The previous v5 clock preserves the fraction remaining on peace and both blessing cooldowns")
+	_check(FileAccess.get_file_as_string(path) == legacy_text, "Reading an older v5 save leaves its bytes intact")
 	_check_guide_reward()
 	_check_combat()
 	_check_leader_damage()
@@ -637,15 +655,32 @@ func _check_slice_0b() -> void:
 	hurt_u.hp = hurt_u.max_hp * 0.5
 	var hp_day_before: float = float(hurt_u.hp)
 	_state.current_phase = GameData.SchedulePhase.DAY_WORK
-	camp1._dusk_heal_timer = 2.0
+	camp1._dusk_heal_timer = camp1.DUSK_HEAL_INTERVAL
 	camp1._physics_process(0.1)
 	_check(is_equal_approx(float(hurt_u.hp), hp_day_before), "Campfire does not heal during DAY_WORK")
 	_state.current_phase = GameData.SchedulePhase.DUSK_HEARTH
-	camp1._dusk_heal_timer = 2.0
-	camp2._dusk_heal_timer = 2.0
+	camp1._dusk_heal_timer = camp1.DUSK_HEAL_INTERVAL
+	camp2._dusk_heal_timer = camp2.DUSK_HEAL_INTERVAL
 	camp1._physics_process(0.1)
 	camp2._physics_process(0.1)
 	_check(is_equal_approx(float(hurt_u.hp), hp_day_before + 5.0), "Campfire heals at Dusk and does not stack linearly across overlapping Campfires")
+
+	_state.current_phase = GameData.SchedulePhase.DAY_WORK
+	var prayer_site: Vector3 = _state.factions[0]["camp_position"] + Vector3.RIGHT
+	var shaman: Node = colony.spawn_colonist(prayer_site, GameData.Lineage.CRAG_BORN,
+		GameData.Gender.FEMALE, GameData.Role.SHAMAN)
+	var faith_before: float = _state.factions[0]["resources"]["faith"]
+	var interval := 4.0 * GameData.DAILY_INTERVAL_MULT
+	shaman._day_work_routine(interval - 0.1)
+	_check(float(_state.factions[0]["resources"]["faith"]) == faith_before, "Faith waits for a full prayer interval")
+	shaman._day_work_routine(0.2)
+	_check(float(_state.factions[0]["resources"]["faith"]) > faith_before, "A completed prayer accrues Faith")
+
+	child.growth_progress = 1.0 - 1.0 / 3600.0
+	child._physics_process(0.5)
+	_check(child.is_child, "A child remains young just before three game days")
+	child._physics_process(0.6)
+	_check(not child.is_child, "A child matures after three game days")
 
 
 func _find_unit_by_id(uid: int) -> Node:

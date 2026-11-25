@@ -100,15 +100,19 @@ func _build(kind: String, point: Vector3) -> Node:
 func _sow_and_tend(field: Node, worker: Node) -> void:
 	worker._day_work_routine(2.1)
 	_check(field.crop_stage == Farming.CropStage.GROWING and worker._carry_amount == 0.0, "Farmer sows an empty field")
-	field._physics_process(18.0)
+	var before_tending := Farming.CROP_GROW_TIME * 0.375
+	field._physics_process(before_tending)
 	worker._day_work_routine(1.6)
-	_check(field.crop_tended and field.crop_progress > 18.0, "Tending speeds crop growth")
+	_check(field.crop_tended and field.crop_progress > before_tending, "Tending speeds crop growth")
 	_check(field._get_active_stage_node().get_node("Crops").visible, "A growing field shows its crop rows")
 	var growth: float = field.crop_progress
 	_state.set_manual_pause(true)
 	field._physics_process(Farming.CROP_GROW_TIME)
 	_check(is_equal_approx(float(field.crop_progress), growth), "Crop timers freeze while the campaign is paused")
 	_state.set_manual_pause(false)
+	_check(Farming.CROP_GROW_TIME == GameData.DAY_LENGTH_SECONDS
+		and Farming.PEN_INTERVAL == 120.0 and Farming.MATURITY_TIME == 300.0,
+		"Crop, pen and livestock growth use the 20-minute day")
 
 
 func _verify_crop_jobs() -> void:
@@ -356,6 +360,7 @@ func _verify_mount_and_reload(field: Node, pen: Node, worker_id: int, path: Stri
 	file.store_string(JSON.stringify(invalid))
 	file.close()
 	_check(not _state.load_game(path) and player.is_mounted(), "An invalid rider reference leaves the live campaign intact")
+	_verify_legacy_farm_timers(path.get_basename() + "-short-day.json", original)
 	file = FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(original)
 	file.close()
@@ -384,6 +389,43 @@ func _verify_mount_and_reload(field: Node, pen: Node, worker_id: int, path: Stri
 		and _state.factions[0]["resources"]["food"] > food_before,
 		"A pen can harvest surplus adults while retaining a breeding pair")
 	DirAccess.remove_absolute(path)
+
+
+func _verify_legacy_farm_timers(path: String, original: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(original)
+	legacy.erase("day_length_seconds")
+	for building in legacy["buildings"]:
+		match building["building_type"]:
+			"CROP_FIELD":
+				building["crop_progress"] = 24.0
+			"ANIMAL_PEN":
+				building["pen_clock"] = 9.0
+	for animal in legacy["wildlife"]:
+		if float(animal.get("maturity_remaining", 0.0)) > 0.0:
+			animal["maturity_remaining"] = 22.5
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if not _check(file != null, "Write the short-day farming save fixture"):
+		return
+	file.store_string(JSON.stringify(legacy))
+	file.close()
+	var result: Dictionary = _state.read_campaign_save(path)
+	DirAccess.remove_absolute(path)
+	if not _check(result.has("data"), "Read the original Crown Ridges crop and herd timers"):
+		return
+	var data: Dictionary = result["data"]
+	var field_found := false
+	var pen_found := false
+	var juvenile_found := false
+	for building in data["buildings"]:
+		match building["building_type"]:
+			"CROP_FIELD":
+				field_found = is_equal_approx(float(building["crop_progress"]), Farming.CROP_GROW_TIME * 0.5)
+			"ANIMAL_PEN":
+				pen_found = is_equal_approx(float(building["pen_clock"]), Farming.PEN_INTERVAL * 0.5)
+	for animal in data["wildlife"]:
+		if float(animal.get("maturity_remaining", 0.0)) > 0.0:
+			juvenile_found = is_equal_approx(float(animal["maturity_remaining"]), Farming.MATURITY_TIME * 0.5)
+	_check(field_found and pen_found and juvenile_found, "Older farm timers keep their fraction of a crop or livestock cycle")
 
 
 func _harvest_and_haul(field: Node, worker_id: int) -> void:

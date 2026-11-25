@@ -295,7 +295,7 @@ static func process_ai_warrior(u: Node, delta: float, enemy: Node) -> void:
 
 
 static func cast_rival_leader_blessing(u: Node) -> void:
-	u._leader_blessing_cd = 18.0
+	u._leader_blessing_cd = BlessingEffects.RIVAL_COOLDOWN
 	BlessingEffects.trigger_leader_blessing(u, int(u.faction_id), false)
 
 

@@ -1525,7 +1525,7 @@ func _physics_process(delta: float) -> void:
 				_hp_fill.look_at(cam.global_position, Vector3.UP)
 
 	if is_child:
-		growth_progress += delta / 70.0
+		growth_progress += delta / GameData.CHILD_GROWTH_SECONDS
 		if growth_progress >= 1.0:
 			is_child = false
 			_rebuild_visual()

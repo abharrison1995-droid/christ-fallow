@@ -9,6 +9,10 @@ const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const VERSION := 5
 const OLDEST_LOADABLE_VERSION := 5
 const RETIRED_LAYOUTS := ["valley_classic_380", "valley_expanded_760"]
+const LEGACY_PEACE_BUFFER := 210.0
+const LEGACY_CROP_GROW_TIME := 48.0
+const LEGACY_PEN_INTERVAL := 18.0
+const LEGACY_MATURITY_TIME := 45.0
 
 const FACTION_FIELDS := {
 	"name": TYPE_STRING, "leader_name": TYPE_STRING, "personality_name": TYPE_STRING,
@@ -82,6 +86,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 	var save: Dictionary = parsed
 	if not _matches(save, {
 		"version": TYPE_INT, "valley_layout_id": TYPE_STRING, "time_of_day": TYPE_FLOAT, "day_count": TYPE_INT,
+		"day_length_seconds": TYPE_FLOAT,
 		"bandit_grace_remaining": TYPE_FLOAT, "warhorn_active": TYPE_BOOL, "tutorial_step": TYPE_INT,
 		"tutorial_completed": TYPE_BOOL, "tutorial_skipped": TYPE_BOOL, "tutorial_harvested": TYPE_BOOL,
 		"tutorial_assigned_role": TYPE_BOOL, "tutorial_cleaved": TYPE_BOOL, "tutorial_thrown": TYPE_BOOL,
@@ -95,6 +100,15 @@ static func unpack(parsed: Variant) -> Dictionary:
 		return {}
 	if not save.has_all(["wildlife", "combat_commands"]):
 		return {}
+	var saved_day_length := float(save.get("day_length_seconds", GameData.LEGACY_DAY_LENGTH_SECONDS))
+	if not saved_day_length in [GameData.LEGACY_DAY_LENGTH_SECONDS, GameData.DAY_LENGTH_SECONDS]:
+		return {}
+	var legacy_clock := saved_day_length == GameData.LEGACY_DAY_LENGTH_SECONDS
+	if legacy_clock:
+		var grace := clampf(float(save.get("bandit_grace_remaining", 0.0)), 0.0, LEGACY_PEACE_BUFFER)
+		save["bandit_grace_remaining"] = grace / LEGACY_PEACE_BUFFER * GameData.DAY_LENGTH_SECONDS
+		_scale_legacy_blessing_timer(save.get("player_controller", {}), "blessing_cooldown", 16.0)
+	save["day_length_seconds"] = GameData.DAY_LENGTH_SECONDS
 	if save.has("map_exploration"):
 		var exploration := _unpack_map_exploration(save["map_exploration"])
 		if exploration.is_empty():
@@ -117,6 +131,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 		var faction: Variant = loaded_factions.get(str(id))
 		if not _matches(faction, FACTION_FIELDS) or not _normalize_faction(faction, id):
 			return {}
+		if legacy_clock:
+			_scale_legacy_blessing_timer(faction, "blessing_cooldown", 16.0)
 		factions[id] = faction
 	save["factions"] = factions
 	for target_id in save.get("pending_conquests", []):
@@ -143,6 +159,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		if not _unpack_unit(unit):
 			return {}
+		if legacy_clock:
+			_scale_legacy_blessing_timer(unit, "leader_blessing_cd", 18.0)
 		if int(unit["faction_id"]) == 0 and unit["is_leader"] and int(unit.get("unit_id", 0)) == expected_leader:
 			saved_leader = unit
 	# A snapshot can legitimately have no leader during succession or after defeat.
@@ -154,7 +172,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		building["pos"] = _position(building.get("pos"))
 		if building["pos"] == null or not factions.has(int(building["faction_id"])):
 			return {}
-		if not _validate_farm_building(building):
+		if not _unpack_farm_building(building, legacy_clock):
 			return {}
 	var restored_rider := false
 	for animal in save.get("wildlife", []):
@@ -164,7 +182,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		animal["home_pos"] = _position(animal.get("home_pos"))
 		if animal["pos"] == null or animal["home_pos"] == null or not GameData.WILDLIFE_DATA.has(animal["animal_type"]):
 			return {}
-		if not _unpack_livestock(animal, factions):
+		if not _unpack_livestock(animal, factions, legacy_clock):
 			return {}
 		var rider := int(animal.get("rider_unit_id", 0))
 		if rider > 0:
@@ -176,6 +194,11 @@ static func unpack(parsed: Variant) -> Dictionary:
 				return {}
 			restored_rider = true
 	return save
+
+
+static func _scale_legacy_blessing_timer(owner: Dictionary, key: String, legacy_cooldown: float) -> void:
+	if owner.has(key):
+		owner[key] = clampf(float(owner[key]), 0.0, legacy_cooldown) * GameData.DAILY_INTERVAL_MULT
 
 
 ## Returns {enabled, explored_flags} for MapExploration.reset(), or {} when the data is invalid.
@@ -192,31 +215,41 @@ static func _unpack_map_exploration(data: Variant) -> Dictionary:
 	return {"enabled": data["enabled"], "explored_flags": flags}
 
 
-static func _validate_farm_building(building: Dictionary) -> bool:
+static func _unpack_farm_building(building: Dictionary, legacy_clock: bool) -> bool:
 	if not _matches(building, {"crop_stage": TYPE_INT, "crop_progress": TYPE_FLOAT, "crop_work": TYPE_FLOAT,
 		"crop_tended": TYPE_BOOL, "pen_clock": TYPE_FLOAT}, false):
 		return false
 	var stage := int(building.get("crop_stage", Farming.CropStage.EMPTY))
-	return Farming.CropStage.values().has(stage) \
-		and float(building.get("crop_progress", 0.0)) >= 0.0 \
-		and float(building.get("crop_progress", 0.0)) <= Farming.CROP_GROW_TIME \
-		and float(building.get("crop_work", 0.0)) >= 0.0 \
-		and float(building.get("crop_work", 0.0)) <= Farming.CROP_WORK_TIMES[stage] \
-		and float(building.get("pen_clock", 0.0)) >= 0.0 \
-		and float(building.get("pen_clock", 0.0)) <= Farming.PEN_INTERVAL
+	if not Farming.CropStage.values().has(stage):
+		return false
+	var grow_time := LEGACY_CROP_GROW_TIME if legacy_clock else Farming.CROP_GROW_TIME
+	var pen_interval := LEGACY_PEN_INTERVAL if legacy_clock else Farming.PEN_INTERVAL
+	var progress := float(building.get("crop_progress", 0.0))
+	var work := float(building.get("crop_work", 0.0))
+	var pen_clock := float(building.get("pen_clock", 0.0))
+	if progress < 0.0 or progress > grow_time or work < 0.0 or work > Farming.CROP_WORK_TIMES[stage] \
+			or pen_clock < 0.0 or pen_clock > pen_interval:
+		return false
+	if legacy_clock:
+		if building.has("crop_progress"):
+			building["crop_progress"] = progress / grow_time * Farming.CROP_GROW_TIME
+		if building.has("pen_clock"):
+			building["pen_clock"] = pen_clock / pen_interval * Farming.PEN_INTERVAL
+	return true
 
 
-static func _unpack_livestock(animal: Dictionary, factions: Dictionary) -> bool:
+static func _unpack_livestock(animal: Dictionary, factions: Dictionary, legacy_clock: bool) -> bool:
 	if not _matches(animal, {"owner_faction": TYPE_INT, "maturity_remaining": TYPE_FLOAT,
 		"training_feeds": TYPE_INT, "rider_unit_id": TYPE_INT, "tame_cooldown": TYPE_FLOAT}, false):
 		return false
 	var owner := int(animal.get("owner_faction", -1))
 	var training := int(animal.get("training_feeds", 0))
 	var maturity := float(animal.get("maturity_remaining", 0.0))
+	var maturity_time := LEGACY_MATURITY_TIME if legacy_clock else Farming.MATURITY_TIME
 	var rider := int(animal.get("rider_unit_id", 0))
 	if owner != -1 and (not factions.has(owner) or not Farming.TAME_CHANCES.has(animal["animal_type"])):
 		return false
-	if training < 0 or training > Farming.MOUNT_TRAINING or maturity < 0.0 or maturity > Farming.MATURITY_TIME or rider < 0:
+	if training < 0 or training > Farming.MOUNT_TRAINING or maturity < 0.0 or maturity > maturity_time or rider < 0:
 		return false
 	if owner == -1 and (training != 0 or maturity > 0.0 or rider != 0 or animal.has("pen_position")):
 		return false
@@ -224,6 +257,8 @@ static func _unpack_livestock(animal: Dictionary, factions: Dictionary) -> bool:
 		animal["pen_position"] = _position(animal["pen_position"])
 		if animal["pen_position"] == null:
 			return false
+	if legacy_clock and animal.has("maturity_remaining"):
+		animal["maturity_remaining"] = maturity / maturity_time * Farming.MATURITY_TIME
 	return float(animal.get("tame_cooldown", 0.0)) >= 0.0
 
 

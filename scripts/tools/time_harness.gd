@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## There are two ways to pass whole game days:
 ## - jump_days() moves the calendar forward and applies the day-change rules (truce timers,
-##   rival daily XP, tribute) without simulating the hours in between. Use it for rules
+##   rival daily XP, tribute) and advances the Peace Buffer without simulating the hours in between. Use it for rules
 ##   measured in days.
 ## - run_days() simulates every hour, so work, growth, AI and raids all happen. Combine it
 ##   with a time scale when the result depends on what units do.
@@ -71,6 +71,7 @@ static func jump_days(state: Node, days: int) -> bool:
 	if days < 1 or not state.game_active or state.is_paused or state.campaign_finished:
 		return false
 	for i in range(days):
+		state._tick_peace_buffer(seconds_per_day(state))
 		state.day_count += 1
 		state._on_new_day()
 	state.time_changed.emit(state.time_of_day, state.day_count, state.current_phase)

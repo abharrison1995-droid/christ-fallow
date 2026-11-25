@@ -192,7 +192,8 @@ func _run() -> void:
 	var atk_cd_after: float = float(pc._attack_cd)
 	pc._try_god_blessing()
 	var bless_cd_after: float = float(pc._blessing_cd)
-	_check(dash_cd_after < 1.5 and atk_cd_after < 0.43 and bless_cd_after < 11.0,
+	_check(dash_cd_after < 1.5 and atk_cd_after < 0.43
+		and is_equal_approx(bless_cd_after, 16.0 * GameData.DAILY_INTERVAL_MULT * 0.65),
 		"Might perks reduce Leader Dash, Cleave, and Blessing cooldowns")
 
 	# 6. Kinship perks: Hire Nomad Villager, boosted base stats & rank, Barracks Rank VIII, Combat XP & Auto-equip

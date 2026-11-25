@@ -147,6 +147,9 @@ func _run() -> void:
 	var hud: Control = _game.hud_controller
 	var pc: Node = _game.player_controller
 	check(_game.valley_layout.id == "crown_ridges" and _game.map_exploration.enabled, "Awakening starts on Crown Ridges with fog on")
+	check(_game.bandit_grace_remaining > 1190.0 and _game.bandit_grace_remaining <= 1200.0
+		and (hud._grace_label.text.begins_with("Peace Buffer: 19:") or hud._grace_label.text == "Peace Buffer: 20:00"),
+		"Awakening shows the full 20-minute Peace Buffer countdown")
 	var beacon: Node3D = pc.get_tutorial_beacon()
 	check(beacon != null and is_instance_valid(beacon), "TutorialBeacon instantiated")
 	check(hud._tutorial_panel.visible and hud._tutorial_panel.size.y <= 160.0, "Guide panel visible with compact height")
@@ -341,7 +344,7 @@ func _run() -> void:
 	await frames(3)
 	check(_game.tutorial_skipped and not hud._tutorial_panel.visible and not beacon.is_beacon_visible(), "Skip hides guide panel and beacon")
 	check(hud.get_highlighted_hud_tab() == "", "Skip clears HUD highlights")
-	check(_game.is_raid_grace_active(), "Skip keeps 210s Peace Buffer active")
+	check(_game.is_raid_grace_active() and _game.bandit_grace_remaining > 1190.0, "Skip keeps the full Peace Buffer active")
 
 	_game.end_campaign()
 	root.remove_child(_shell)

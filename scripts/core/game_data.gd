@@ -2,6 +2,11 @@ extends Node
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const OBSIDIAN_CACHE_FLINT := 16
+const DAY_LENGTH_SECONDS := 1200.0
+const LEGACY_DAY_LENGTH_SECONDS := 180.0
+## Keeps the rate per game day for recurring work and faith effects.
+const DAILY_INTERVAL_MULT := DAY_LENGTH_SECONDS / LEGACY_DAY_LENGTH_SECONDS
+const CHILD_GROWTH_SECONDS := 3.0 * DAY_LENGTH_SECONDS
 ## Shift multiplies the chieftain's walk speed. PlayerController and the travel-time calculator share it.
 const LEADER_SPRINT_MULT := 1.38
 

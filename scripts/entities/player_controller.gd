@@ -1255,7 +1255,7 @@ func _try_god_blessing() -> void:
 		if _blessing_cd > 0.0:
 			GameState.push_log("Divine Blessing recharging (%.0fs left)." % _blessing_cd, "warning")
 		return
-	_blessing_cd = 16.0 * PerkSystem.get_blessing_cd_mult(GameState.factions.get(0, {}))
+	_blessing_cd = BlessingEffects.PLAYER_COOLDOWN * PerkSystem.get_blessing_cd_mult(GameState.factions.get(0, {}))
 	if is_first_person and _fp_viewmodel != null:
 		_fp_viewmodel.trigger_action("BLESSING", 0.45)
 	BlessingEffects.trigger_leader_blessing(leader_unit, 0, true)
