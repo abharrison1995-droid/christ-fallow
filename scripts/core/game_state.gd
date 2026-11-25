@@ -23,6 +23,7 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const DiplomacyConquestRules = preload("res://scripts/core/diplomacy_conquest_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ProgressionRules = preload("res://scripts/core/progression_rules.gd")
+const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const SpatialIndex = preload("res://scripts/core/spatial_index.gd")
@@ -45,6 +46,7 @@ var current_phase: int = GameData.SchedulePhase.DAY_WORK
 var bandit_grace_remaining: float = 0.0
 var _grace_30s_warned: bool = false
 var _grace_ended_announced: bool = false
+var _militia_food := 0.0
 
 var tutorial_step: int = 1
 var tutorial_completed: bool = false
@@ -166,11 +168,14 @@ func _process(delta: float) -> void:
 	_tick_peace_buffer(delta)
 
 	var hours_per_sec := 24.0 / maxf(day_length_seconds, 30.0)
+	var seconds_to_midnight := (24.0 - time_of_day) / hours_per_sec
+	_accrue_militia_food(minf(delta, seconds_to_midnight))
 	time_of_day += delta * hours_per_sec
 	if time_of_day >= 24.0:
 		time_of_day -= 24.0
 		day_count += 1
 		_on_new_day()
+		_accrue_militia_food(delta - seconds_to_midnight)
 
 	var new_phase := get_schedule_phase(time_of_day)
 	if new_phase != current_phase:
@@ -196,6 +201,17 @@ func _tick_peace_buffer(delta: float) -> void:
 	elif bandit_grace_remaining > 0.0 and bandit_grace_remaining <= 30.0 and not _grace_30s_warned:
 		_grace_30s_warned = true
 		push_log("30s left in Peace Buffer — arm at least one Warrior ([C] Colony) before bandits emerge!", "warning")
+
+
+func _accrue_militia_food(seconds: float) -> void:
+	if seconds <= 0.0 or not warhorn_active or not factions.has(0):
+		return
+	var volunteers := 0
+	for unit in get_faction_units(0, true):
+		if unit._is_warhorn_militia() and not unit.is_arena_combatant and not unit.is_out_of_commission():
+			volunteers += 1
+	var extra_per_day := ColonyUpkeep.warrior_ration(factions[0]) - ColonyUpkeep.CIVILIAN_FOOD
+	_militia_food += extra_per_day * float(volunteers) * seconds / maxf(day_length_seconds, 30.0)
 
 
 func get_schedule_phase(hour: float) -> int:
@@ -314,6 +330,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	day_count = 1
 	current_phase = GameData.SchedulePhase.DAY_WORK
 	bandit_grace_remaining = BANDIT_GRACE_DURATION
+	_militia_food = 0.0
 	_grace_30s_warned = false
 	_grace_ended_announced = false
 	tutorial_step = 1
@@ -439,6 +456,13 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 
 func _on_new_day() -> void:
 	DiplomacyConquestRules.on_new_day(self)
+	ColonyUpkeep.charge_day(self, _militia_food)
+	_militia_food = 0.0
+
+
+func get_daily_food_cost(faction_id: int) -> float:
+	var faction: Dictionary = factions.get(faction_id, {})
+	return ColonyUpkeep.food_required(faction, get_faction_units(faction_id, true)) + (_militia_food if faction_id == 0 else 0.0)
 
 
 func _deliver_tribute(faction_id: int) -> void:
@@ -566,8 +590,12 @@ func forfeit_arena_bout() -> void:
 
 
 func can_assign_player_role(unit: Node) -> bool:
+	return _can_assign_colony_role(unit) and unit.faction_id == 0
+
+
+func _can_assign_colony_role(unit: Node) -> bool:
 	return (
-		is_instance_valid(unit) and not unit.is_queued_for_deletion() and unit.faction_id == 0
+		is_instance_valid(unit) and not unit.is_queued_for_deletion() and factions.has(unit.faction_id)
 		and not (unit.is_leader or unit.is_child or unit.is_dead or unit.is_wounded or unit.is_revolting)
 		and not unit.is_arena_combatant and not unit.is_out_of_commission()
 	)
@@ -578,10 +606,35 @@ func assign_player_role(unit: Node, role: int, warrior_class: int = -1) -> bool:
 		return false
 	if warrior_class != -1 and not GameData.WARRIOR_CLASS_NAMES.has(warrior_class):
 		return false
-	unit.set_role_and_class(role, warrior_class)
+	if not assign_colony_role(unit, role, warrior_class):
+		return false
 	AwakeningGuide.advance(self)
 	if is_instance_valid(hud_controller) and hud_controller.has_method("refresh_awakening_guide"):
 		hud_controller.refresh_awakening_guide()
+	return true
+
+
+func assign_colony_role(unit: Node, role: int, warrior_class: int = -1) -> bool:
+	if not _can_assign_colony_role(unit):
+		return false
+	var faction_id: int = unit.faction_id
+	var armed := false
+	if role == GameData.Role.WARRIOR and unit.role != GameData.Role.WARRIOR:
+		if get_faction_units(faction_id, true).size() > get_housing_capacity(faction_id):
+			if faction_id == 0:
+				push_log("Provide a bed for every tribesperson before recruiting another warrior.", "warning")
+			return false
+		if str(unit.equipped_weapon_id).is_empty():
+			var target_class: int = warrior_class if warrior_class >= 0 else unit.warrior_class
+			var weapon_id := GameData.resolve_default_weapon_id(role, target_class, false, false)
+			if not _exchange_gear(faction_id, GameData.WEAPON_DEFS[weapon_id], {}):
+				return false
+			unit.weapon_tier = int(factions[faction_id]["tech_tier"])
+			unit.equip_loadout(weapon_id)
+			armed = true
+	unit.set_role_and_class(role, warrior_class)
+	if armed:
+		resources_changed.emit(faction_id)
 	return true
 
 
@@ -664,10 +717,18 @@ func get_building_lock_reason(faction_id: int, building_type: String) -> String:
 	return PerkSystem.get_building_lock_reason(factions[faction_id], building_type)
 
 
-func get_max_population_cap(faction_id: int) -> int:
-	if not factions.has(faction_id):
-		return 32
-	return PerkSystem.get_max_population_cap(factions[faction_id])
+func get_max_population_cap(_faction_id: int) -> int:
+	return ColonyUpkeep.POPULATION_CEILING
+
+
+func recruit_wanderer(unit: Node) -> bool:
+	if not is_instance_valid(unit) or unit.faction_id != -1 or unit.is_dead:
+		return false
+	if get_faction_units(0, true).size() >= get_max_population_cap(0):
+		return false
+	unit.convert_to_faction(0, false)
+	award_xp(0, 5.0, "Wanderer recruitment")
+	return true
 
 
 func award_construction_xp(faction_id: int, building_type: String) -> void:
@@ -839,7 +900,7 @@ func equip_unit_weapon(unit: Node, weapon_id: String) -> bool:
 	if weapon_id == unit.get_equipped_weapon_id():
 		return true
 	var wdef: Dictionary = GameData.WEAPON_DEFS[weapon_id]
-	if not _exchange_player_gear(wdef, GameData.WEAPON_DEFS.get(unit.equipped_weapon_id, {})):
+	if not _exchange_gear(0, wdef, GameData.WEAPON_DEFS.get(unit.equipped_weapon_id, {})):
 		return false
 	unit.weapon_tier = int(factions[0]["tech_tier"])
 	unit.equip_loadout(weapon_id)
@@ -855,7 +916,7 @@ func equip_unit_armor(unit: Node, armor_id: String) -> bool:
 	if armor_id == unit.get_equipped_armor_id() and (armor_id != "NONE" or unit.equipped_armor_id == "NONE"):
 		return true
 	var adef: Dictionary = GameData.ARMOR_DEFS[armor_id]
-	if not _exchange_player_gear(adef, GameData.ARMOR_DEFS.get(unit.equipped_armor_id, {})):
+	if not _exchange_gear(0, adef, GameData.ARMOR_DEFS.get(unit.equipped_armor_id, {})):
 		return false
 	unit.equip_loadout("__KEEP__", armor_id)
 	resources_changed.emit(0)
@@ -872,17 +933,19 @@ func _can_equip_player_unit(unit: Node) -> bool:
 		and not unit.is_dead and not unit.is_child)
 
 
-func _exchange_player_gear(next: Dictionary, previous: Dictionary) -> bool:
-	var fdata: Dictionary = factions[0]
+func _exchange_gear(faction_id: int, next: Dictionary, previous: Dictionary) -> bool:
+	var fdata: Dictionary = factions[faction_id]
 	var min_tier: int = int(next["min_tier"])
 	if int(fdata["tech_tier"]) < min_tier:
-		push_log("Requires %s to equip %s." % [GameData.TECH_TIER_NAMES[min_tier], next["name"]], "warning")
+		if faction_id == 0:
+			push_log("Requires %s to equip %s." % [GameData.TECH_TIER_NAMES[min_tier], next["name"]], "warning")
 		return false
 	var stock_key: String = next["stock_key"]
 	var stock: Dictionary = fdata["stockpile"]
 	if stock_key != "":
 		if int(stock.get(stock_key, 0)) <= 0:
-			push_log("No %s in stockpile. Craft one at the Crafting Pit." % next["name"], "warning")
+			if faction_id == 0:
+				push_log("No %s in stockpile. Craft one at the Crafting Pit." % next["name"], "warning")
 			return false
 		stock[stock_key] = int(stock[stock_key]) - 1
 	var old_key: String = previous.get("stock_key", "")
@@ -1101,6 +1164,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		"day_length_seconds": GameData.DAY_LENGTH_SECONDS,
 		"time_of_day": time_of_day,
 		"day_count": day_count,
+		"militia_food": _militia_food,
 		"warhorn_active": warhorn_active,
 		"pending_conquests": _conquest_pending_factions.keys(),
 		"bandit_grace_remaining": bandit_grace_remaining,
@@ -1200,6 +1264,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	_revolt_stagger_cd = 0.0
 	time_of_day = float(parsed.get("time_of_day", 7.5))
 	day_count = int(parsed.get("day_count", 1))
+	_militia_food = float(parsed.get("militia_food", 0.0))
 	current_phase = get_schedule_phase(time_of_day)
 	warhorn_active = bool(parsed.get("warhorn_active", false))
 	bandit_grace_remaining = float(parsed.get("bandit_grace_remaining", 0.0))

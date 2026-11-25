@@ -11,6 +11,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 	var warrior_class: int = input["warrior_class"]
 	var is_leader: bool = input["is_leader"]
 	var is_child: bool = input["is_child"]
+	var is_militia: bool = input.get("is_militia") == true
 	var base_hp_stat: float = input["base_hp_stat"]
 	var base_melee_stat: float = input["base_melee_stat"]
 	var base_ranged_stat: float = input["base_ranged_stat"]
@@ -21,7 +22,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 	var has_armor: bool = input["has_armor"]
 	var equipped_weapon_id: String = str(input.get("equipped_weapon_id", ""))
 	var equipped_armor_id: String = str(input.get("equipped_armor_id", ""))
-	var has_weapon_def: bool = equipped_weapon_id != "" and GameData.WEAPON_DEFS.has(equipped_weapon_id)
+	var has_weapon_def: bool = not is_militia and equipped_weapon_id != "" and GameData.WEAPON_DEFS.has(equipped_weapon_id)
 	var wdef: Dictionary = GameData.WEAPON_DEFS[equipped_weapon_id] if has_weapon_def else {}
 	var has_armor_def: bool = equipped_armor_id != "" and GameData.ARMOR_DEFS.has(equipped_armor_id)
 	var adef: Dictionary = GameData.ARMOR_DEFS[equipped_armor_id] if has_armor_def else {}
@@ -143,6 +144,13 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		armor += float(wdef.get("armor_bonus", 0.0))
 		is_ranged = w_is_ranged
 		projectile_type = w_proj
+
+	if is_militia:
+		attack_damage = maxf(5.0, unarmed_attack_damage * 1.5)
+		attack_range = 1.9
+		attack_cooldown_max = 1.15 / float(l_data["attack_speed_mult"])
+		is_ranged = false
+		projectile_type = ""
 
 	if input.get("archetype", "") == GameData.FLINTMASK_SCOUT:
 		max_hp = GameData.FLINTMASK_STATS["hp"]

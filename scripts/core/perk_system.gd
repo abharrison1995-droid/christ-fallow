@@ -98,7 +98,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 3,
 		"min_level": 1,
 		"requires": "",
-		"desc": "Unlocks 'Hire Nomad Villager' in Colony [C] (12/10/8 Food); raises max population cap to 40/48/56 and boosts night birth chance by +25%/+50%/+75%.",
+		"desc": "Warrior Food rations fall by 10%/20%/30%, and night birth chance rises by 25%/50%/75%. Unlocks Nomad hiring for 12/10/8 Food.",
 	},
 	"SEASONED_BLOODLINES": {
 		"branch": "KINSHIP",
@@ -333,10 +333,6 @@ static func get_blessing_power_mult(faction: Dictionary) -> float:
 static func get_hire_nomad_cost(faction: Dictionary) -> int:
 	var table := [12, 12, 10, 8]
 	return int(table[clampi(get_perk_rank(faction, "CALL_OF_THE_HEARTH"), 0, 3)])
-
-
-static func get_max_population_cap(faction: Dictionary) -> int:
-	return 32 + 8 * get_perk_rank(faction, "CALL_OF_THE_HEARTH")
 
 
 static func get_repro_chance_mult(faction: Dictionary) -> float:

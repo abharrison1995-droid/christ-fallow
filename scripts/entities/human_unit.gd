@@ -51,6 +51,7 @@ var is_player_controlled: bool = false
 var is_caveman: bool = false
 var is_child: bool = false
 var growth_progress: float = 0.0
+var hungry_days := 0
 
 var base_hp_stat: float = 100.0
 var base_melee_stat: float = 12.0
@@ -237,6 +238,7 @@ func setup(p_params: Dictionary) -> void:
 	archetype = str(p_params.get("archetype", ""))
 	is_child = bool(p_params.get("is_child", false))
 	growth_progress = float(p_params.get("growth_progress", 0.0))
+	hungry_days = int(p_params.get("hungry_days", 0))
 	base_hp_stat = float(p_params.get("base_hp_stat", randf_range(88.0, 114.0)))
 	base_melee_stat = float(p_params.get("base_melee_stat", randf_range(9.5, 14.5)))
 	base_ranged_stat = float(p_params.get("base_ranged_stat", randf_range(8.5, 13.5)))
@@ -363,15 +365,14 @@ func _is_warhorn_militia() -> bool:
 
 func _get_effective_warrior_class() -> int:
 	if _is_warhorn_militia():
-		return GameData.WarriorClass.SPEARMAN
+		return -1
 	return warrior_class
 
 
 func _get_class_key() -> String:
 	if is_caveman and archetype == GameData.FLINTMASK_SCOUT:
 		return archetype
-	var militia := _is_warhorn_militia()
-	return GameData.resolve_class_key(role, _get_effective_warrior_class(), is_leader, is_caveman, militia)
+	return GameData.resolve_class_key(role, warrior_class, is_leader, is_caveman)
 
 
 func _get_class_def() -> Dictionary:
@@ -399,9 +400,8 @@ func _rebuild_visual() -> void:
 	elif faction_id >= 0 and GameData.FACTION_COLORS.has(faction_id):
 		col = GameData.FACTION_COLORS[faction_id]
 
-	var militia := _is_warhorn_militia()
-	var eff_role := GameData.Role.WARRIOR if militia else role
-	var eff_class := _get_effective_warrior_class()
+	var eff_role := role
+	var eff_class := warrior_class
 	_active_class_key = _get_class_key()
 	_visual_root = MeshFactory.build_human_mesh(lineage, gender, col, is_leader, is_caveman, eff_role, eff_class, is_child)
 	add_child(_visual_root)
@@ -432,7 +432,7 @@ func _rebuild_visual() -> void:
 		else:
 			trial.free()
 	elif not is_dead and CragBornTrial.supports_lineage(eff_lin) and CragBornTrial.enabled():
-		var trial_kit := "FORAGER" if (role == GameData.Role.FORAGER and militia) else _active_class_key
+		var trial_kit := _active_class_key
 		if CragBornTrial.supports_kit(trial_kit, is_child):
 			var pilot := CragBornTrial.new()
 			var variant := CragBornTrial.select_body_variant(gender, is_child, unit_id)
@@ -440,7 +440,8 @@ func _rebuild_visual() -> void:
 				pilot.name = "SkinnedLineageLeader" if is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
 				add_child(pilot)
 				_skinned_trial = pilot
-				pilot.equip_gear(MeshFactory, get_equipped_weapon_id(), get_equipped_armor_id(), weapon_tier)
+				var kit_weapon := "" if _is_warhorn_militia() else get_equipped_weapon_id()
+				pilot.equip_gear(MeshFactory, kit_weapon, get_equipped_armor_id(), weapon_tier)
 				pilot.update_action("WOUNDED" if is_wounded else "IDLE", 0.0, 0.0, _is_psx_jitter_enabled(), _hit_flash_ratio())
 				_set_trial_visible(true)
 			else:
@@ -697,7 +698,7 @@ func _refresh_gear_visual() -> void:
 		return
 	var w_str := "SPEAR"
 	var use_tool := false
-	if not is_child and (role == GameData.Role.WARRIOR or is_leader or is_caveman or _is_warhorn_militia() or equipped_weapon_id != ""):
+	if not is_child and not _is_warhorn_militia() and (role == GameData.Role.WARRIOR or is_leader or is_caveman or equipped_weapon_id != ""):
 		match _get_effective_warrior_class():
 			GameData.WarriorClass.SPEARMAN:
 				w_str = "SPEAR"
@@ -726,6 +727,8 @@ func _refresh_gear_visual() -> void:
 
 func play_attack_animation(anim_name: String = "", duration: float = 0.40) -> void:
 	var eff_anim := anim_name
+	if eff_anim.is_empty() and _is_warhorn_militia():
+		eff_anim = "TOOL_SWING"
 	if eff_anim == "":
 		var eff_wid := get_equipped_weapon_id()
 		if not _is_working_this_frame and eff_wid != "" and GameData.WEAPON_DEFS.has(eff_wid):
@@ -826,6 +829,7 @@ func recalculate_stats(reset_hp: bool = false) -> void:
 		"warrior_class": warrior_class,
 		"is_leader": is_leader,
 		"is_child": is_child,
+		"is_militia": _is_warhorn_militia(),
 		"base_hp_stat": base_hp_stat,
 		"base_melee_stat": base_melee_stat,
 		"base_ranged_stat": base_ranged_stat,
@@ -922,6 +926,17 @@ func apply_temporary_buff(duration: float, speed_mult: float, armor_bonus: float
 	_buff_timer = maxf(_buff_timer, duration)
 	_buff_speed_mult = maxf(_buff_speed_mult, speed_mult)
 	_buff_armor_bonus = maxf(_buff_armor_bonus, armor_bonus)
+
+
+func apply_daily_ration(fed: bool) -> void:
+	if fed:
+		hungry_days = 0
+		return
+	hungry_days = mini(hungry_days + 1, 2)
+	modify_morale(-12.0)
+	if hungry_days >= 2 and hp > 1.0:
+		hp = maxf(1.0, hp - 8.0)
+		_update_hp_bar()
 
 
 func modify_morale(delta_m: float) -> void:
@@ -2090,6 +2105,7 @@ func serialize() -> Dictionary:
 		"archetype": archetype,
 		"is_child": is_child,
 		"growth_progress": growth_progress,
+		"hungry_days": hungry_days,
 		"original_faction_id": original_faction_id,
 		"base_hp_stat": base_hp_stat,
 		"base_melee_stat": base_melee_stat,

@@ -244,12 +244,13 @@ func toggle_fire_at_will() -> void:
 func toggle_warhorn() -> void:
 	GameState.warhorn_active = not GameState.warhorn_active
 	for u in GameState.get_faction_units(0, true):
-		u._refresh_gear_visual()
-		if GameState.warhorn_active and not u.is_arena_combatant and not u.is_out_of_commission() and u._is_warhorn_militia():
+		if u.role != GameData.Role.WARRIOR and not u.is_leader and not u.is_caveman and not u.is_child:
+			u.recalculate_stats(false)
+		if not u.is_arena_combatant and not u.is_out_of_commission() and u._is_warhorn_militia():
 			u.squad_order = GameData.SquadOrder.GUARD_BASE
 	if GameState.warhorn_active:
 		_play_ui_sfx("warhorn", 0.03)
-		GameState.push_log("WARHORN SOUNDED! All civilians armed to defend the colony!", "warning")
+		GameState.push_log("WARHORN SOUNDED! Civilians defend the colony with their work tools.", "warning")
 	else:
 		_play_ui_sfx("ui_click", 0.04)
 		GameState.push_log("Warhorn stood down. Civilians return to their tasks.", "info")
@@ -262,6 +263,9 @@ func enlighten_captured_caveman() -> bool:
 	var f0: Dictionary = GameState.factions[0]
 	if int(f0.get("captured_cavemen", 0)) <= 0:
 		GameState.push_log("No captured cavemen waiting for enlightenment.", "warning")
+		return false
+	if GameState.get_faction_units(0, true).size() >= GameState.get_max_population_cap(0):
+		GameState.push_log("Your tribe has reached its population limit.", "warning")
 		return false
 	if not GameState.has_building(0, "CAMPFIRE", true) and not GameState.has_building(0, "SACRED_TOTEM", true):
 		GameState.push_log("Build a Campfire or Sacred Totem first to enlighten captives!", "warning")

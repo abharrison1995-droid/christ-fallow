@@ -1082,16 +1082,14 @@ func _try_interact_or_harvest() -> void:
 	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_RECRUIT + 0.5):
 		if u.get("is_dead") != true and int(u.get("faction_id")) == -1:
 			var distance := leader_unit.global_position.distance_squared_to((u as Node3D).global_position)
-			if distance <= Layout.SCAN_RANGE_RECRUIT * Layout.SCAN_RANGE_RECRUIT:
+			if distance <= Layout.SCAN_RANGE_RECRUIT * Layout.SCAN_RANGE_RECRUIT and GameState.recruit_wanderer(u):
 				if distance < nearest_distance:
 					nearest_distance = distance
 					nearest = u
-				u.convert_to_faction(0, false)
 				recruited += 1
 	if recruited > 0:
 		nearest.play_voice("voice_interact")
 		_play_ui_sfx("ui_click", 0.04)
-		GameState.award_xp(0, 5.0 * float(recruited), "Wanderer recruitment")
 		GameState.push_log("Recruited %d wandering tribesfolk!" % recruited, "success")
 		_notify_tutorial_progress()
 		return

@@ -344,7 +344,9 @@ func _run() -> void:
 	check(_state.assign_player_role(warrior, GameData.Role.FORAGER), "Reassigned equipped warrior to foraging")
 	check(_has_bow_and_pelt(warrior), "Forager preserves its bow and pelt visually")
 	key_press(KEY_H)
-	check(_state.warhorn_active and _has_bow_and_pelt(warrior), "H raises militia with the chosen bow and pelt")
+	check(_state.warhorn_active and warrior.equipped_weapon_id == "HUNTING_BOW"
+		and warrior.equipped_armor_id == "PELT_MANTLE" and not warrior.is_ranged_weapon,
+		"H raises tool militia while the chosen bow and pelt remain assigned")
 	hud._warhorn_btn.pressed.emit()
 	check(not _state.warhorn_active and _has_bow_and_pelt(warrior), "Warhorn button stands down militia with its loadout intact")
 	var spears_before: int = stock["spears"]

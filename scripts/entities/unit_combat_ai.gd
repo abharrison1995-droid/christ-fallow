@@ -24,8 +24,7 @@ static func process_wild_wanderer(u: Node, _delta: float) -> void:
 	if p_leader != null:
 		var leader_pos: Vector3 = (p_leader as Node3D).global_position
 		var dist: float = (u as Node3D).global_position.distance_to(leader_pos)
-		if dist < 4.5:
-			u.convert_to_faction(0, false)
+		if dist < 4.5 and GameState.recruit_wanderer(u):
 			var lin_short: String = str(GameData.LINEAGE_DATA[int(u.lineage)]["short_name"])
 			GameState.push_log("Recruited %s (%s) into your tribe!" % [str(u.unit_name), lin_short], "success")
 			return
@@ -103,9 +102,10 @@ static func process_rebel_ai(u: Node, delta: float) -> void:
 
 
 static func _unit_weapon_def(u: Node) -> Dictionary:
+	if u.has_method("_is_warhorn_militia") and u._is_warhorn_militia():
+		return {}
 	var wid: String = u.get_equipped_weapon_id() if u.has_method("get_equipped_weapon_id") else str(u.get("equipped_weapon_id"))
-	var eff_role: int = GameData.Role.WARRIOR if (u.has_method("_is_warhorn_militia") and u._is_warhorn_militia()) else int(u.role)
-	return GameData.resolve_weapon_def(wid, eff_role, int(u._get_effective_warrior_class()), u.is_leader == true, u.is_caveman == true)
+	return GameData.resolve_weapon_def(wid, int(u.role), int(u._get_effective_warrior_class()), u.is_leader == true, u.is_caveman == true)
 
 
 static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
@@ -455,7 +455,7 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 		apply_melee_damage(u, target as Node3D, dmg, fid, wdef, heavy, -2.0)
 	if fid == 0 and ((target.get("faction_id") != null and int(target.get("faction_id")) != 0 and target.get("is_child") != true) or target.get("is_aggro") == true or target.get("is_boss") == true):
 		GameState.notify_combat_audio(14.0)
-	if GameState.factions.has(fid) and PerkSystem.has_battle_veterans(GameState.factions[fid]):
+	if u.role == GameData.Role.WARRIOR and GameState.factions.has(fid) and PerkSystem.has_battle_veterans(GameState.factions[fid]):
 		u._gain_training_xp(2.5)
 
 

@@ -200,7 +200,7 @@ func run() -> void:
 	var roster: Control = hud._drawer_views["COLONY"]
 	var role_key := "unit-role:%d" % child.unit_id
 	check(not _has_role_control(roster, role_key), "A child has no role selector")
-	child.growth_progress = 0.9999
+	child.growth_progress = 1.0 - 0.05 / GameData.CHILD_GROWTH_SECONDS
 	await frames(26)
 	check(not child.is_child and _has_role_control(roster, role_key), "Roster refreshes role eligibility when the same unit matures")
 	var child_role_opt: OptionButton = _find_role_control(roster, role_key)

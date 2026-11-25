@@ -126,20 +126,21 @@ func _check_succession_and_tribute(path: String) -> void:
 		"Both agreements survive an active campaign reload")
 	var player_stock: Dictionary = _state.factions[0]["resources"]
 	var payer_stock: Dictionary = _state.factions[4]["resources"]
-	payer_stock["food"] = 10.0
+	payer_stock["food"] = 10.0 + _state.get_daily_food_cost(4)
 	payer_stock["flint"] = 4.0
+	var player_ration: float = _state.get_daily_food_cost(0)
 	var food: float = player_stock["food"]
 	var flint: float = player_stock["flint"]
 	_state.time_of_day = 23.95
 	var past_midnight := GameData.DAY_LENGTH_SECONDS / 24.0 * 0.06
 	_state._process(past_midnight)
-	_check(is_equal_approx(float(player_stock["food"]), food + 8.0) and is_equal_approx(float(payer_stock["food"]), 2.0)
+	_check(is_equal_approx(float(player_stock["food"]), food + 8.0 - player_ration) and is_equal_approx(float(payer_stock["food"]), 2.0)
 		and is_equal_approx(float(player_stock["flint"]), flint + 3.0) and is_equal_approx(float(payer_stock["flint"]), 1.0),
 		"A new day transfers actual food and flint stocks from a tributary")
 	_check(_state.get_truce_days(0, 2) == 1.0, "A new day advances the truce")
 	_state.time_of_day = 23.95
 	_state._process(past_midnight)
-	_check(is_equal_approx(float(player_stock["food"]), food + 10.0) and is_zero_approx(float(payer_stock["food"])),
+	_check(is_equal_approx(float(player_stock["food"]), food + 10.0 - 2.0 * player_ration) and is_zero_approx(float(payer_stock["food"])),
 		"An understocked tributary pays only its available resources")
 	_check(not _state.has_truce(0, 2) and _state.set_diplomatic_state(2, 0, GameData.DiplomaticState.AT_WAR),
 		"The declaration becomes valid after truce expiry")

@@ -272,7 +272,9 @@ func _run_rival_leader_ai() -> void:
 			target_cls = comp_class
 		elif warriors.size() % 4 == 3:
 			target_cls = heavy_class
-		recruit.set_role_and_class(GameData.Role.WARRIOR, target_cls)
+		if not GameState.assign_colony_role(recruit, GameData.Role.WARRIOR, target_cls):
+			civilians.append(recruit)
+			break
 		warriors.append(recruit)
 
 	# Re-equip all AI warriors and rival leader from stockpile when new weapons/armor are forged

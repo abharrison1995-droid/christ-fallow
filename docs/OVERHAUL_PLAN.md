@@ -544,7 +544,7 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 1. **Time implemented.** A day lasts 1,200 simulation seconds. Workers have 12 game hours of daylight, three of dusk, and nine of night. The Peace Buffer starts at 07:30 in Awakening and lasts until 07:30 the next morning, with a warning 30 seconds before it ends. Midnight advances truces and tribute. Untended crops take one day, tending advances the crop's progress, and the pen feeds every 120 seconds. Livestock mature in 300 seconds and children in three game days. Campfire healing, birth checks, prayers, and blessing recharge follow the longer day. [Verification](#o4a-clock-verification)
 2. **XP rules implemented.** Construction, region visits, landmark discoveries, first contacts, alliances, and peace tributes each pay once per milestone. Hauling deposits resources, and small actions give smaller XP awards. Combat and Arena wins earn XP. The new curve requires 60 XP for Level 2, 540 cumulative for Level 5, 1,600 for Level 8, and 3,925 for Level 12. Version 5 records XP per source and the milestone history. Older Crown Ridges saves carry their level and fraction of progress forward. Shrine events can award through the same rules when their gameplay arrives in O7. Longer pacing will be measured in the opening and world-economy playtests. [Verification](#o4a-xp-verification)
 3. **Building levels and Masonry specialisation implemented.** Campfire, Hut, Lodge, Storage, Crafting Pit, and Palisade start at Level 1. Crops and the Weir unlock at 2, the Totem at 3, the Weapon Rack and Healing Shack at 4, the Barracks and Animal Pen at 5, the Watchtower at 6, the Standing-Stone Gate at 7, and the Arena at 8. Build shows the required Tribal Level, and Perks lists the next buildings. Great Lodges now provides the extra pen space. The remaining Kinship effects and rival perk priorities follow the rations and rank rules in steps 4–7. [Building checks](#o4a-building-level-verification)
-4. **Army limits.** Daily Food upkeep with heavier warrior rations. Shortage lowers morale, then health and work speed, without killing outright. Warriors need beds and a stockpiled weapon (P2). **Warhorn militia** fight with their work tools, are exempt from the weapon rule, and draw warrior rations only while mobilised. This replaces today's rule, which treats every mobilised civilian as a Spearman ([combat command system](../scripts/systems/combat_command_system.gd)). Housing and Food replace the population cap of 32, with a technical ceiling of 80 (P16).
+4. **Daily upkeep and army limits implemented.** Midnight charges a base ration of one Food per person and two per warrior. Call of the Hearth reduces warrior rations by 10% per rank. The first shortage lowers adult morale. A second consecutive shortage also reduces health and work speed, with a one-HP floor. Warrior appointments require housing for the tribe and a crafted weapon. An existing assigned weapon counts, or the appointment consumes one from the stockpile. The Warhorn uses each adult civilian's work kit and adds the warrior ration difference for time spent mobilised. Housing governs ordinary growth and hiring, with an 80-person technical limit. [Upkeep checks](#o4a-upkeep-verification)
 5. **Warriors and gear.** Five ranks (P19). Ranks I–III have no gate, Rank IV needs Level 6, and Rank V needs the new late Kinship perk. Ranks VI–VIII are removed, and Drillmasters becomes a training-speed perk. Barracks training takes about 1, 2, and 3 game days for Ranks I–III, combat gives about 5× the Barracks rate, and shrines and the Arena give large awards (P20). Gear tiers are gated at Level 4 and at Level 8 plus signature resources (P21).
 6. **Growth and herds.** A birth needs a free bed and a Food surplus, and coming of age takes about 3 game days (P22). Nomad hiring opens at Level 3 and Kinship makes it cheaper (P23). Animal Pens unlock at Level 5 for food herds. Riding unlocks separately: Deer at Level 7, Boar at 9, and Mammoth at 11 (P4, P12). Only the chieftain rides (P26).
 7. **Rivals.** Rivals use the same rules (P6), and their flat 55 daily XP is replaced by XP from their own simulated activity.
@@ -603,6 +603,24 @@ Use the clock launcher at 1280×720 with `$frames = 7000`. Set `@gameArgs` to th
 | `verify_arena_trials` | `--build-only` | Pass. The Arena is locked at Level 1 and can be placed and constructed at Level 8 with unspent points. The rotated floor stays walkable. `cf-c7bc2d/godot.log` |
 | `verify_river_fish_weir` | — | Pass. Level 2 unlock, rotated placement, dry-bank work, storage, and reload passed. `cf-a23956/godot.log` |
 | `verify_farming_taming` | — | Pass. Pen and crop gameplay passed after moving extra pen capacity to Great Lodges. `cf-238374/godot.log` |
+
+### O4a upkeep verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000`. Each run used separate scratch campaign data.
+
+| Script | Extra game args | Result and scratch log |
+| --- | --- | --- |
+| `verify_colony_upkeep` | — | Pass. Housing and equipment, both Warhorn controls, tool strikes, pro-rated Food, two shortage stages, the HP floor, and warm reload passed. `cf-98ba4c/godot.log` |
+| `verify_equipment_system` | — | Pass. The Warhorn switches to tools and standing down restores the chosen bow and pelt visuals. Knockback and equipment checks passed. `cf-8ff11f/godot.log` |
+| `verify_perks_leveling` | — | Pass. Colony hiring, warrior assignment, perks and training passed. `cf-df0b0a/godot.log` |
+| `verify_campaign_save` | — | Pass. Warhorn work kits, class selection, and campaign persistence passed. `cf-0b6ede/godot.log` |
+| `verify_diplomacy_leaders` | — | Pass. Tribute and Food upkeep both charge on the day change and the truce survives its first rollover. `cf-fae5b5/godot.log` |
+| `verify_opening_tutorial` | — | Pass. Guided XP and normal Awakening recruitment passed. `cf-aef1e1/godot.log` |
+| `verify_overhaul_progression` | — | Pass. Recruitment, regular hauling, early XP and warm progression reload passed. `cf-5638d9/godot.log` |
+| `verify_crag_born` | `--check-default-roster` | Pass on the repeat with the three-day maturity fixture. `cf-798e43/godot.log` |
+| `verify_campaign_ui` | `--large-ui` | Pass. Maturing refreshes the live roster at 110% UI scale. The run logged the AMD host's Vulkan allocation errors. `cf-8a492b/godot.log` |
+
+The initial upkeep and equipment launches had script compilation errors in the militia stats and rig paths. The latter changes were corrected before the repeats. Their original logs are `cf-8e32ce/godot.log` and `cf-04712c/godot.log`. The first Crag-Born run exited 1 because its age fixture used the shorter calendar. `cf-dd0400/godot.log`
 
 ## O4b — World economy
 
@@ -956,7 +974,7 @@ These are the fields expected to be added through the phases. Each needs validat
 | Explored fog sectors as a packed bitset (done) | O0 |
 | Day length and time of day. Existing Crown Ridges saves without `day_length_seconds` use the former 180-second calendar to convert timer progress. | O4a step 1 |
 | Per-source XP totals and completed XP milestones | O4a step 2 |
-| Food upkeep and morale state, warrior beds and weapons, and growth timers | O4a |
+| Consecutive days of hunger per unit and pending militia Food for the current day | O4a step 4 |
 | Signature resource stocks, outposts and their storage, and travelling groups with members and cargo | O4b |
 | Wounds per unit, with type, zone, and remaining healing | O5 |
 | Last-known rival camp records (day seen, structures, and strength band) | O6 |

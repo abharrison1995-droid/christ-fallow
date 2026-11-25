@@ -567,7 +567,7 @@ func _check_slice_0b() -> void:
 	knapper._day_work_routine(0.1)
 	_check(knapper._target_node == flint_node, "Stoneknapper reassigns after its resource is freed between work updates")
 
-	# 3. Warhorn does NOT arm children, and keeps civilian militia consistently SPEARMAN
+	# 3. The Warhorn mobilises eligible adults with their own work kits.
 	var child: Node = colony.spawn_colonist(base + Vector3(4.0, 0.0, 0.0), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.FORAGER, false, true)
 	var archer_civ: Node = colony.spawn_colonist(base + Vector3(5.0, 0.0, 0.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER, false, false)
 	archer_civ.warrior_class = GameData.WarriorClass.ARCHER
@@ -575,7 +575,8 @@ func _check_slice_0b() -> void:
 	_state.combat_command_system.toggle_warhorn()
 	_check(_state.warhorn_active, "Warhorn activated")
 	_check(child._get_class_key() == "FORAGER" and not child._is_warhorn_militia(), "Warhorn does NOT arm children")
-	_check(archer_civ._get_class_key() == "SPEARMAN" and archer_civ._get_effective_warrior_class() == GameData.WarriorClass.SPEARMAN, "Warhorn civilian militia resolves consistently as SPEARMAN")
+	_check(archer_civ._get_class_key() == "FORAGER" and archer_civ._get_effective_warrior_class() == -1
+		and is_equal_approx(float(archer_civ.attack_range), 1.9), "Warhorn militia use their work kit and tool reach")
 	_state.combat_command_system.toggle_warhorn()
 
 	# 4. Tech Tier upgrade advances tech_tier & Leader weapon_tier without upgrading ordinary living warriors until crafted

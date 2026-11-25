@@ -646,7 +646,9 @@ func _populate_colony_roster(units: Array) -> void:
 	var recruit_row := HBoxContainer.new()
 	recruit_row.add_theme_constant_override("separation", 12)
 	_card(self).add_child(recruit_row)
-	var cap_lbl := Look.label("%d tribesfolk  ·  Housing %d/%d  ·  Max Cap %d" % [units.size(), units.size(), housing_cap, max_cap], &"SectionTitle", 18)
+	var cap_lbl := Look.label("%d tribesfolk  ·  Housing %d/%d  ·  %.1f Food/day" % [
+		units.size(), units.size(), mini(housing_cap, max_cap), GameState.get_daily_food_cost(0),
+	], &"SectionTitle", 18)
 	cap_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	recruit_row.add_child(cap_lbl)
 

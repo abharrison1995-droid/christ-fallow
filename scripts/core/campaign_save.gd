@@ -38,6 +38,7 @@ const UNIT_FIELDS := {
 	"gender": TYPE_INT, "lineage": TYPE_INT, "role": TYPE_INT, "warrior_class": TYPE_INT,
 	"is_player_controlled": TYPE_BOOL, "is_child": TYPE_BOOL, "is_caveman": TYPE_BOOL,
 	"growth_progress": TYPE_FLOAT, "base_hp_stat": TYPE_FLOAT, "base_melee_stat": TYPE_FLOAT,
+	"hungry_days": TYPE_INT,
 	"base_ranged_stat": TYPE_FLOAT, "melee_rank": TYPE_INT, "ranged_rank": TYPE_INT,
 	"training_xp": TYPE_FLOAT, "morale": TYPE_FLOAT, "is_revolting": TYPE_BOOL,
 	"is_wounded": TYPE_BOOL, "is_healing_in_shack": TYPE_BOOL, "being_rescued": TYPE_BOOL,
@@ -87,6 +88,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if not _matches(save, {
 		"version": TYPE_INT, "valley_layout_id": TYPE_STRING, "time_of_day": TYPE_FLOAT, "day_count": TYPE_INT,
 		"day_length_seconds": TYPE_FLOAT,
+		"militia_food": TYPE_FLOAT,
 		"bandit_grace_remaining": TYPE_FLOAT, "warhorn_active": TYPE_BOOL, "tutorial_step": TYPE_INT,
 		"tutorial_completed": TYPE_BOOL, "tutorial_skipped": TYPE_BOOL, "tutorial_harvested": TYPE_BOOL,
 		"tutorial_assigned_role": TYPE_BOOL, "tutorial_cleaved": TYPE_BOOL, "tutorial_thrown": TYPE_BOOL,
@@ -99,6 +101,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if not is_loadable_version(saved_version(save)) or not Layout.has_layout(str(save.get("valley_layout_id", ""))):
 		return {}
 	if not save.has_all(["wildlife", "combat_commands"]):
+		return {}
+	if float(save.get("militia_food", 0.0)) < 0.0:
 		return {}
 	var saved_day_length := float(save.get("day_length_seconds", GameData.LEGACY_DAY_LENGTH_SECONDS))
 	if not saved_day_length in [GameData.LEGACY_DAY_LENGTH_SECONDS, GameData.DAY_LENGTH_SECONDS]:
@@ -345,6 +349,8 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 
 static func _unpack_unit(unit: Dictionary) -> bool:
 	if not _matches(unit, UNIT_FIELDS, false) or not int(unit["faction_id"]) in range(-3, 7):
+		return false
+	if not int(unit.get("hungry_days", 0)) in range(3):
 		return false
 	if not GameData.LINEAGE_DATA.has(int(unit.get("lineage", GameData.Lineage.CRAG_BORN))):
 		return false

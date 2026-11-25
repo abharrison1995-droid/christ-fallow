@@ -38,7 +38,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
 
    [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
-3. **Continue O4a progression.** Crown Ridges has the 20-minute day, milestone XP, and buildings unlocked by Tribal Level. Daily Food, housing, and stockpiled weapons are next. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
+3. **Continue O4a progression.** Crown Ridges has the 20-minute day, milestone XP, fixed building unlocks, daily upkeep, and housing and weapon requirements for warriors. The next slice handles the five training ranks and gear tiers. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
 
 ### O4a clock verification
 
@@ -93,6 +93,24 @@ Use the clock launcher at 1280×720 with `$frames = 7000`. Set `@gameArgs` to th
 | `verify_arena_trials` | `--build-only` | Pass. The Arena is locked at Level 1 and can be placed and constructed at Level 8 with unspent points. The rotated floor stays walkable. `cf-c7bc2d/godot.log` |
 | `verify_river_fish_weir` | — | Pass. Level 2 unlock, rotated placement, dry-bank work, storage, and reload passed. `cf-a23956/godot.log` |
 | `verify_farming_taming` | — | Pass. Pen and crop gameplay passed after moving extra pen capacity to Great Lodges. `cf-238374/godot.log` |
+
+### O4a upkeep verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000`. Each run used separate scratch campaign data.
+
+| Script | Extra game args | Result and scratch log |
+| --- | --- | --- |
+| `verify_colony_upkeep` | — | Pass. Housing and equipment, both Warhorn controls, tool strikes, pro-rated Food, two shortage stages, the HP floor, and warm reload passed. `cf-98ba4c/godot.log` |
+| `verify_equipment_system` | — | Pass. The Warhorn switches to tools and standing down restores the chosen bow and pelt visuals. Knockback and equipment checks passed. `cf-8ff11f/godot.log` |
+| `verify_perks_leveling` | — | Pass. Colony hiring, warrior assignment, perks and training passed. `cf-df0b0a/godot.log` |
+| `verify_campaign_save` | — | Pass. Warhorn work kits, class selection, and campaign persistence passed. `cf-0b6ede/godot.log` |
+| `verify_diplomacy_leaders` | — | Pass. Tribute and Food upkeep both charge on the day change and the truce survives its first rollover. `cf-fae5b5/godot.log` |
+| `verify_opening_tutorial` | — | Pass. Guided XP and normal Awakening recruitment passed. `cf-aef1e1/godot.log` |
+| `verify_overhaul_progression` | — | Pass. Recruitment, regular hauling, early XP and warm progression reload passed. `cf-5638d9/godot.log` |
+| `verify_crag_born` | `--check-default-roster` | Pass on the repeat with the three-day maturity fixture. `cf-798e43/godot.log` |
+| `verify_campaign_ui` | `--large-ui` | Pass. Maturing refreshes the live roster at 110% UI scale. The run logged the AMD host's Vulkan allocation errors. `cf-8a492b/godot.log` |
+
+The initial upkeep and equipment launches had script compilation errors in the militia stats and rig paths. The latter changes were corrected before the repeats. Their original logs are `cf-8e32ce/godot.log` and `cf-04712c/godot.log`. The first Crag-Born run exited 1 because its age fixture used the shorter calendar. `cf-dd0400/godot.log`
 
 ### O3 verification
 

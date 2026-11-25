@@ -50,12 +50,11 @@ func build_content() -> void:
 	top_row.add_child(sp_lbl)
 
 	var bonus_lbl := Look.label(
-		"Build Speed: %d%%  ·  Building HP: %d%%  ·  Unit HP: %d%%  ·  Max Training Rank: %d  ·  Pop Cap: %d" % [
+		"Build Speed: %d%%  ·  Building HP: %d%%  ·  Unit HP: %d%%  ·  Max Training Rank: %d" % [
 			roundi(PerkSystem.get_build_speed_mult(f0) * 100.0),
 			roundi(PerkSystem.get_building_hp_mult(f0) * 100.0),
 			roundi(PerkSystem.get_unit_hp_mult(f0, false) * 100.0),
 			PerkSystem.get_training_max_rank(f0),
-			PerkSystem.get_max_population_cap(f0),
 		],
 		&"QuietLabel",
 		13

@@ -51,13 +51,9 @@ static func run_dusk_routine(u, _delta: float) -> void:
 	u.velocity.z = 0.0
 	if u._dusk_eaten_today != GameState.day_count:
 		u._dusk_eaten_today = GameState.day_count
-		if GameState.spend_resources(u.faction_id, {"food": 1}):
+		if u.hungry_days == 0:
 			u.heal(15.0)
 			u.modify_morale(12.0)
-		else:
-			u.modify_morale(-22.0)
-			if u.faction_id == 0:
-				GameState.push_log("STARVATION: %s had no food at Dusk (-22 Morale)!" % u.unit_name, "warning")
 
 
 static func run_night_routine(u, _delta: float) -> void:
@@ -82,6 +78,8 @@ static func run_night_routine(u, _delta: float) -> void:
 
 static func run_day_work_routine(u, delta: float) -> void:
 	var camp: Vector3 = u._get_home_camp_pos()
+	if u.hungry_days >= 2:
+		delta *= 0.75
 	u._work_activity = WorkActivity.IDLE
 
 	if u._carry_amount > 0.0:

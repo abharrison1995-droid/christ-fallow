@@ -250,6 +250,9 @@ func _verify_gameplay() -> void:
 func _spawn_body_variants(faction: Node, origin: Vector3, lineage: int) -> Dictionary:
 	var saved_bodies := {}
 	var body_files := {}
+	for i in range(3):
+		faction.spawn_building("SLEEPING_HUT", origin + Vector3(0, 0, 12.0 + i * 8.0))
+	_state.factions[0]["stockpile"]["spears"] = 8
 	var lineage_key: String = Trial.LINEAGE_KEYS[lineage]
 	for i in range(10):
 		var gender: int = _data.Gender.MALE if i % 2 == 0 else _data.Gender.FEMALE
@@ -292,7 +295,7 @@ func _verify_body_reload(saved_bodies: Dictionary, expected_children: int) -> vo
 			if unit.is_child:
 				var lineage_key: String = Trial.LINEAGE_KEYS[unit.lineage]
 				var adult := Trial.select_body_variant(unit.gender, false, unit.unit_id)
-				unit.growth_progress = 0.999
+				unit.growth_progress = 1.0 - 0.05 / GameData.CHILD_GROWTH_SECONDS
 				unit._physics_process(0.1)
 				_check(not unit.is_child and _body_file(unit) == "%s_%s.glb" % [lineage_key, adult],
 					"Growing up selects the stable %s %s body" % [lineage_key, adult])
