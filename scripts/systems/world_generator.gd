@@ -20,6 +20,7 @@ var _appearance: Appearance
 var _resource_rng := RandomNumberGenerator.new()
 var _resource_models: Dictionary = {}
 var _light_phase := -1
+var freeze_daylight := false
 var _obsidian_cache: Node3D
 var _obsidian_cache_prompt: Label3D
 
@@ -140,7 +141,7 @@ func _process(delta: float) -> void:
 		var camera_at := camera.global_position if camera != null else focus
 		_terrain.stream(camera_at, focus)
 		_appearance.apply_haze(_world_env.environment, Vector2(camera_at.x, camera_at.z), delta)
-	if _sun_light == null or _sky_mat == null:
+	if freeze_daylight or _sun_light == null or _sky_mat == null:
 		return
 	var t := GameState.time_of_day
 	var sun_angle := ((t - 6.0) / 24.0) * 360.0
@@ -194,6 +195,7 @@ func _ensure_terrain(focus: Vector3) -> void:
 		geography.add_child(_terrain)
 		_terrain.start(layout.heightfield, _appearance.surface(MeshFactory.get_gritty_texture("ground")))
 		_appearance.add_water(geography)
+		_add_riverbank_reeds(geography, layout)
 		_add_landmarks(geography, layout)
 	_terrain.prepare_spawn_floor(focus)
 
@@ -245,6 +247,30 @@ func _add_landmarks(terrain: Node3D, layout: Layout) -> void:
 	_obsidian_cache_prompt.hide()
 	_obsidian_cache.add_child(_obsidian_cache_prompt)
 	landmarks.add_child(_obsidian_cache)
+
+
+func _add_riverbank_reeds(terrain: Node3D, layout: Layout) -> void:
+	var template := MeshFactory.build_environment_mesh("riverbank_reeds")
+	if template == null:
+		return
+	var beds := Node3D.new()
+	beds.name = "RiverbankReeds"
+	terrain.add_child(beds)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = layout.source.height_seed
+	for ford in layout.river_crossings():
+		var distance := float(ford["distance"]) - layout.river_length * 0.5 + float(ford["half_width"]) + 16.0
+		for patch_index in range(3):
+			var at := layout.river_point(distance + patch_index * 8.0)
+			var across := layout.river_frame(at).basis.x
+			for side in [-1.0, 1.0]:
+				var point: Vector3 = at + across * side * (layout.river_width * 0.5 + rng.randf_range(-0.3, 0.8))
+				var patch := template.duplicate(0) as Node3D
+				patch.position = layout.heightfield.ground(point)
+				patch.rotation.y = rng.randf_range(0.0, TAU)
+				patch.scale = Vector3.ONE * rng.randf_range(0.75, 1.25)
+				beds.add_child(patch)
+	template.free()
 
 
 func sync_obsidian_cache() -> void:

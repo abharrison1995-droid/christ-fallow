@@ -59,7 +59,7 @@ func _setup_battle(camp: Vector3) -> void:
 	_state.factions[0]["is_founded"] = true
 	# Keep the passive player leader clear so defeat cannot end the fight mid-sample.
 	var leader: Node = _state.get_faction_leader(0)
-	leader.global_position = camp + Vector3(0.0, 0.0, -90.0)
+	leader.global_position = _state.ground_for_overhaul(camp + Vector3(0.0, 0.0, -90.0))
 	_state.spatial_index.update_unit(leader)
 	for fid in range(4):
 		var faction: Node = _state.faction_controllers[fid]
@@ -265,7 +265,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 			push_error("The four-faction benchmark requires the full 171-unit setup.")
 			return false
 	if diagnostic == "freeze-sky":
-		_state.world_node.set_process(false)
+		_state.world_node.freeze_daylight = true
 		print("DIAGNOSTIC frozen world lighting")
 	elif diagnostic == "half-resolution":
 		root.scaling_3d_scale = 0.5
@@ -274,7 +274,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 		_state.world_node._sun_light.shadow_enabled = false
 		print("DIAGNOSTIC disabled directional shadows")
 	if scenario != "opening":
-		var view_center := camp + Vector3(130, 0, 55) if scenario == "battle-off" else camp
+		var view_center: Vector3 = _state.ground_for_overhaul(camp + Vector3(130, 0, 55)) if scenario == "battle-off" else camp
 		var camera: Camera3D
 		if voice_probe:
 			# Use the campaign camera's command-zoom audio at the ordinary benchmark viewpoint.

@@ -33,7 +33,7 @@ Both valleys include the Slateback Boar and Reedjaw in layout-specific territori
 - [x] **Add a full-screen World Map.** `M` or a Valley Radar click opens a pannable map with zoom, camps, caves, fords, the player, and the current objective. Left-click places a waypoint on the map and radar. `Tab` opens Tribal Command. [Optional Fog of War](#10a-5-optional-world-map-fog-of-war)
 - [x] **Version the layout in saves.** `v4` records the layout ID. `v1` through `v3` load in `valley_classic_380` with their saved coordinates. Switching layouts regenerates the appropriate terrain and caves.
 
-The expanded valley verifier covers camp spacing, cross-bank routes, distant colony construction, world-to-map projection through pan and zoom, waypoint placement, and layout save/load. The UI verifier covers both map entry points and `Tab` routing at all three supported review sizes. [Expanded valley verifier](../scripts/tools/verify_expanded_valley.gd) · [Campaign UI verifier](../scripts/tools/verify_campaign_ui.gd)
+O0 recorded camp spacing, cross-bank routes, distant colony construction, map projection, waypoints, and layout restore in the expanded valley. O3 ports the live map, route and restore checks to Crown Ridges. [O0 comparison](PERFORMANCE.md#o0-legacy-baseline) · [Crown Ridges verifier](../scripts/tools/verify_crown_ridges.gd) · [Campaign UI verifier](../scripts/tools/verify_campaign_ui.gd)
 
 [Terrain and spawning](../scripts/systems/world_generator.gd) · [Camp presets](../scripts/core/game_data.gd) · [Radar](../scripts/ui/minimap_widget.gd) · [HUD keyboard routing](../scripts/ui/hud_controller.gd) · [Save handling](../scripts/core/campaign_save.gd)
 

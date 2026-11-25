@@ -136,7 +136,8 @@ func _check_terrain() -> void:
 		and not _nav.is_cell_blocked(_nav.world_to_cell(ridge_pass)), "the Crown escarpment blocks movement outside its passes")
 	_check((_nav.contact_flags(lava) & Terrain.LAVA) != 0
 		and _nav.is_cell_blocked(_nav.world_to_cell(lava)), "the Ashmouth lava footprint is blocked for routes and detected on contact")
-	_check(not TravelTime.route(_nav, ford, deep)["reachable"], "the travel helper reports a missing direct path as unreachable")
+	_check(not TravelTime.route(_nav, _nav.find_path(ford, deep), ford, deep)["reachable"],
+		"the travel helper reports a missing direct path as unreachable")
 
 
 func _check_colonies() -> void:

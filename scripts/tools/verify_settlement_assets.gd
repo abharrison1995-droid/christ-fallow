@@ -6,7 +6,6 @@ const GROUPS := {
 	"farm": ["CROP_FIELD", "ANIMAL_PEN"],
 }
 const STAGES := ["Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"]
-const SITE := Vector3(94, 0, 38)
 const TILE := Vector2i(280, 190)
 
 
@@ -44,7 +43,8 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 	var buildings := {}
 	for i in range(kinds.size()):
 		var kind: String = kinds[i]
-		var placed := _place(kind, SITE + Vector3(i * 8.0, 0, 0))
+		var point: Vector3 = _state.valley_layout.camp_position(0) + Vector3(8.0 + i * 8.0, 0.0, 16.0)
+		var placed := _place(kind, _state.ground_for_overhaul(point))
 		if placed != null:
 			buildings[kind] = placed
 	if buildings.size() == kinds.size():

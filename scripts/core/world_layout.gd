@@ -167,7 +167,7 @@ func wildlife_territories() -> Array:
 		["BOAR", Vector2(138, -68), 3], ["BOAR", Vector2(-1684, -520), 2],
 		["SLATEBACK_BOAR", Vector2(-1676, -520), 1],
 		["WOLF", Vector2(-1480, -680), 3], ["WOLF", Vector2(282, -184), 2],
-		["REEDJAW", Vector2(1970, 168), 1], ["SABERTOOTH", Vector2(-1110, -1560), 2],
+		["REEDJAW", Vector2(1970, 168), 1], ["SABERTOOTH", Vector2(-1810, -1140), 2],
 		["MAMMOTH", Vector2(170, -212), 1], ["MAMMOTH", Vector2(-1740, -438), 1],
 		["CAVE_BEAR", Vector2(282, -2630), 1],
 		["EMBERCREST_RAPTOR", source.item_by_id(source.landmarks, "embercrests_lair")["at"], 1],

@@ -224,7 +224,9 @@ func _run() -> void:
 	fc0.spawn_building("SLEEPING_HUT", camp_origin + Vector3(-5.8, 0.0, -8.0), 0.45, true)
 	fc0.spawn_building("SACRED_TOTEM", camp_origin + Vector3(5.2, 0.0, -7.2), -0.35, true)
 	fc0.spawn_colonist(camp_origin + Vector3(-4.2, 0.0, -6.2), _data.Lineage.CRAG_BORN, _data.Gender.FEMALE, _data.Role.FORAGER)
-	fc0.spawn_colonist(camp_origin + Vector3(3.6, 0.0, -5.8), _data.Lineage.GOLIATH, _data.Gender.MALE, _data.Role.WARRIOR)
+	var background_guard: Node = fc0.spawn_colonist(camp_origin + Vector3(3.6, 0.0, -5.8),
+		_data.Lineage.GOLIATH, _data.Gender.MALE, _data.Role.WARRIOR)
+	background_guard.set_physics_process(false)
 
 	leader.global_position = camp_origin + Vector3(0.0, 0.0, 4.5)
 	_game.spatial_index.update_unit(leader)
@@ -239,6 +241,8 @@ func _run() -> void:
 		hud._inspector_panel.close()
 	var foe1: Node = fc5.spawn_colonist(leader.global_position + Vector3(0.0, 0.0, -2.3), _data.Lineage.CAVEMAN, _data.Gender.MALE, _data.Role.WARRIOR, false, false, true)
 	foe1.set_role_and_class(_data.Role.WARRIOR, _data.WarriorClass.BRUTE)
+	# A counterattack can stagger the chieftain and cancel the swing mid-capture.
+	foe1.set_physics_process(false)
 	_game.spatial_index.update_unit(foe1)
 	foe1.look_at(leader.global_position, Vector3.UP)
 	var foe1_hp_before: float = float(foe1.hp)
@@ -378,7 +382,7 @@ func _run() -> void:
 	check(pc.is_first_person and hud._pov_btn.text == "POV: 1st  Z", "Clicking HUD POV button re-enters First-Person POV")
 	check(first_pivot == pc._fp_viewmodel._right_pivot, "POV toggles reuse the viewmodel for the same leader gear")
 
-	var test_origin := camp_origin + Vector3(45.0, 0.0, 25.0)
+	var test_origin: Vector3 = _game.ground_for_overhaul(camp_origin + Vector3(45.0, 0.0, 25.0))
 	await _verify_steep_aim(pc, hud, fc0, fc5, test_origin)
 	await _verify_idle_and_succession(pc, hud, fc0, test_origin)
 	await _verify_mount_loads(pc, hud, test_origin)
@@ -512,7 +516,8 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 
 	drag_look(Vector2(0.0, 800.0), center)
 	var ground_aim: Vector3 = pc._get_first_person_aim_point()
-	check(absf(ground_aim.y) < 0.01, "At -65 degrees the unaided aim ray reaches the ground plane")
+	check(ground_aim.distance_to(_game.ground_for_overhaul(ground_aim)) < 0.04,
+		"At -65 degrees the unaided aim ray reaches the terrain")
 	pc._javelin_cd = 0.0
 	key(KEY_F)
 	var projectile: Node3D = _game.projectiles_container.get_child(-1)
@@ -582,10 +587,13 @@ func _verify_idle_and_succession(pc: Node, hud: Control, fc0: Node, origin: Vect
 	slope.rotation_degrees.z = 17.0
 	_teleport_unit(leader, origin + Vector3.UP * 1.2)
 	await physics_frames(25)
-	check(leader.is_on_floor() and leader.global_position.y > 0.5, "Idle leader settles on raised sloped ground")
+	var raised_y: float = leader.global_position.y
+	check(leader.is_on_floor() and raised_y > origin.y + 0.5, "Idle leader settles on raised sloped ground")
 	slope.queue_free()
 	await physics_frames(30)
-	check(leader.is_on_floor() and leader.global_position.y < 0.1, "Idle leader falls when the sloped support disappears")
+	check(leader.is_on_floor() and leader.global_position.y < raised_y - 0.4
+		and leader.global_position.distance_to(_game.ground_for_overhaul(leader.global_position)) < 0.1,
+		"Idle leader falls to the terrain when the sloped support disappears")
 
 	var foe: Node3D = _game.faction_controllers[5].spawn_colonist(origin + Vector3.RIGHT * 2.5, _data.Lineage.CAVEMAN,
 		_data.Gender.MALE, _data.Role.WARRIOR, false, false, true)

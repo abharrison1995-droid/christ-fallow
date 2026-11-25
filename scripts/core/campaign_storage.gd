@@ -18,7 +18,8 @@ static func write_snapshot(path: String, snapshot: Dictionary) -> bool:
 			return false
 		var saved_text := existing.get_as_text()
 		existing.close()
-		var keep := _incompatible_copy_path(path, JSON.parse_string(saved_text))
+		var decoded := JSON.new()
+		var keep := _incompatible_copy_path(path, decoded.data) if decoded.parse(saved_text) == OK else ""
 		if not keep.is_empty():
 			var base := keep.get_basename()
 			var extension := keep.get_extension()

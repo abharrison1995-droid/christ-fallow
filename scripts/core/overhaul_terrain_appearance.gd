@@ -28,14 +28,16 @@ func _init(layout: Layout) -> void:
 
 
 func surface(grit: Texture2D) -> ShaderMaterial:
-	var tint := Image.create(TINT_RESOLUTION, TINT_RESOLUTION, false, Image.FORMAT_RGB8)
+	var tint := Image.create(TINT_RESOLUTION, TINT_RESOLUTION, false, Image.FORMAT_RGBA8)
 	var world := _layout.bounds()
 	var step := world.size.x / float(TINT_RESOLUTION)
 	for z in range(TINT_RESOLUTION):
 		for x in range(TINT_RESOLUTION):
 			var point := world.position + Vector2(x + 0.5, z + 0.5) * step
-			var style := _style_at(point)
-			tint.set_pixel(x, z, style[0])
+			var biome := _biome_at(point)
+			var ground: Color = STYLE[biome][0]
+			ground.a = 1.0 if biome in ["highlands", "mountain"] else 0.0
+			tint.set_pixel(x, z, ground)
 	var material := ShaderMaterial.new()
 	material.shader = TERRAIN_SHADER
 	material.set_shader_parameter("grit", grit)
@@ -85,7 +87,7 @@ func _feature_mask(world: Rect2) -> ImageTexture:
 
 
 func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:
-	var style := _style_at(point)
+	var style: Array = STYLE[_biome_at(point)]
 	var weight := 1.0 - exp(-2.3 * delta) if _haze_initialized else 1.0
 	if not _haze_initialized:
 		_haze_initialized = true
@@ -102,8 +104,8 @@ func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:
 		environment.fog_depth_end = lerpf(environment.fog_depth_end, style[3], weight)
 
 
-func _style_at(point: Vector2) -> Array:
-	return STYLE[_region_biomes.get(_layout.region_at(point), "valley")]
+func _biome_at(point: Vector2) -> String:
+	return _region_biomes.get(_layout.region_at(point), "valley")
 
 
 func add_water(parent: Node3D) -> void:

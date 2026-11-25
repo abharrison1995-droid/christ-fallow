@@ -398,13 +398,13 @@ The final runs above logged no engine diagnostics. The first full walk stalled w
 2. **Awakening adapted to the 300 m starting area.** Fog defaults to on. The five existing steps use the grounded wanderer, resource, Campfire and Sleeping Hut positions. Valley Radar follows the chieftain, and World Map waypoints retain terrain height. [Opening verifier](../scripts/tools/verify_opening_tutorial.gd)
 3. **Classic and expanded layouts retired.** Crown Ridges v5 is the playable save format. Versions 1–4 and v5 saves naming either retired layout are incompatible. Reading leaves the original intact. The first replacement preserves a copy, with the retired layout in the filename for older v5 saves. [Save verifier](../scripts/tools/verify_campaign_save.gd) · [Crown Ridges verifier](../scripts/tools/verify_crown_ridges.gd) · [O0 legacy comparison](PERFORMANCE.md#o0-legacy-baseline)
 4. **Travel checks passed.** Timed the four Awakening roads, four rival roads, and the forest–shore bypass at a walk, a sprint, and a boar ride. The driver steers the live chieftain along the authored road. It measures the stretch 28 m short of each settlement centre and checks against that road length and the live speed. [G2 tool](../scripts/tools/build_g2_gallery.gd)
-5. **Gate G2 review open.** The playable blockout gallery is available for owner review. Keep both sets of captures for each revision. [Crown Ridges G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+5. **Gate G2 review open.** The playable blockout gallery contains 35 captures and the timings for all 27 trials. The earlier galleries preserve the before views for each revision. [Crown Ridges G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
 **Exit.** The owner approves G2, the travel gate passes, and the full verifier suite runs on the new world.
 
 ### G2 timed roads
 
-All 27 trials arrived without hazard damage and within 8.8% of the expected time. The Crag-Born chieftain walked at 6.24 m/s. Routes are timed at 60 physics steps per simulated second with 32× time scale. Times are minutes and seconds.
+All 27 trials arrived without hazard damage and within 8.8% of the expected time. The Crag-Born chieftain walked at 6.24 m/s. Routes are timed at 60 physics steps per simulated second with 32× time scale. The driver suspends NPC simulation and keeps the chieftain's movement, terrain collision and hazards active. Times are minutes and seconds.
 
 | Road | Metres timed | Walk | Sprint | Boar |
 | --- | ---: | ---: | ---: | ---: |
@@ -424,12 +424,12 @@ The first Highlands-to-Shore walk stalled on a downhill terrain seam. The driver
 
 Run Forward+ checks with separate temporary `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for each launch. Use the current [PowerShell launcher](ROADMAP.md#verification-gate-commands-windows-powershell). The first New Game check runs without `--height-dir` to exercise the cold terrain cache. Subsequent checks may pass the validated Crown Ridges bake to keep renderer and gameplay results comparable. [O2 bake command](#o2-terrain-verification)
 
-Run the commands below from the project root. Give each row a fresh scratch directory as `$qa` and set both environment variables to it for that launch. Set `$terrainTiles` to the verified 16-tile bake and `$gallery` to `captures/galleries/g2/crown-ridges`.
+Run the commands below from the project root. Give each row a fresh scratch directory as `$qa` and set both environment variables to it for that launch. Set `$terrainTiles` to the verified 16-tile bake and `$gallery` to `captures/galleries/g2/crown-ridges`. Use `1600x900` for `$resolution` in the first table and the resolution shown in the regression table for its rows.
 
 ```powershell
 $env:APPDATA = $qa
 $env:CHRIST_FALLOW_QA_APPDATA = $qa
-& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 @engineArgs --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- @gameArgs
+& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution $resolution @engineArgs --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- @gameArgs
 ```
 
 | Script | Engine args | Game args | Result and scratch log |
@@ -439,6 +439,85 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 | `build_g2_gallery` | Default | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --capture-only` | First pass exited 1 because the overview capture timed out waiting for the full mesh queue. The repeat with a longer wait rendered all 35 images and exited 0. The repeat logged a parse error while reading the absent timing file, which the gallery builder now checks for. `cf-o3-g2-captures-a22397/godot.log`, `cf-o3-g2-gallery-4b53cf/godot.log` |
 | `build_g2_gallery` | `--fixed-fps 60 --disable-vsync --quit-after 65000` | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --timed-only --time-scale=32` | Exit 1 with 26 of 27 timed routes passing and a stall on the Highlands-to-Shore walk. `cf-o3-g2-travel-1fb14d/godot.log` |
 | `build_g2_gallery` | `--fixed-fps 60 --disable-vsync --quit-after 28000` | `"--height-dir=$terrainTiles" "--out-dir=$gallery" --time-scale=32 --road=ridge_shore_rim` | Exit 0. The revised gallery rendered all 35 images before the timing run. All three Highlands-to-Shore modes passed. Vulkan reported buffer allocation errors during the last timed leg. The timing mode now streams collision without committing render meshes. `cf-o3-g2-reviewed-131c7c/godot.log` |
+
+The 1280×720 cold-start repeat completed the five Awakening steps, v5 reload and Skip with a clean renderer log. Its 16 generated R16 tiles matched the O2 bake file for file by SHA-256. The current gallery renders the darker volcanic ground and the riverbank reeds. [Previous gallery](../captures/galleries/g2/review-02/index.html) · [Current gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+The 1600×900 opening benchmark recorded a 68.44 ms median wall frame, 84.78 ms p95 and 95.49 ms maximum over 120 frames. The median scene physics tick was 10.97 ms. The opening sample exceeded the 16.7 ms frame budget. The W30 gate measures a grown settlement, a colony battle, and regional travel. [Performance targets](#finish-line)
+
+The source-project gameplay and asset verifiers passed on Crown Ridges after the targeted rechecks. Campaign UI and Arena Trials logged native Vulkan buffer errors on this AMD host. The renderer qualification remains in the parked RC2 work. The dinosaur and wildcard model verifiers use staged generator output. [Renderer qualification](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Staged verifier scope](PERFORMANCE.md#o0-legacy-baseline)
+
+### O3 data and navigation probes
+
+The headless probes use the same scratch environment and the same tile directory.
+
+| Command | Result |
+| --- | --- |
+| `& $godot --headless --path . --max-fps 120 --quit-after 20000 --log-file $log -s res://scripts/tools/verify_overhaul_navigation.gd -- "--height-dir=$terrainTiles"` | First run caught an obsolete travel-helper call. After updating the call, the portal, obstacle, ford, and 90,000-sector checks passed. `cf-o3-portal-final-57d1bc/godot.log`, `cf-o3-portal-final-dd3252/godot.log` |
+| `& $godot --headless --path . --log-file $log -s res://scripts/tools/verify_overhaul_terrain.gd -- "--height-dir=$terrainTiles" --data-only` | Exit 0. Terrain and road grade checks passed. `cf-o3-terrain-data-final-64847c/godot.log` |
+| `& $godot --headless --path . --log-file $log -s res://scripts/tools/build_g1_gallery.gd -- "--height-dir=$terrainTiles" --check-only` | Exit 0. The G1 layouts still pass their authored data checks. `cf-o3-g1-final-f8c1f4/godot.log` |
+
+### O3 Forward+ regression runs
+
+Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. A pass means exit 0 and the expected completion marker. Engine defaults in this table are `--resolution 1280x720 --fixed-fps 60 --disable-vsync --quit-after 7000`. Game arguments include `"--height-dir=$terrainTiles"` unless marked cold. Wall-frame mode omits the fixed FPS flag. VSync on omits the disable flag. The capture option adds `"--out-dir=$qa/captures"`. Use the invocation in the previous table with the listed resolution and flags.
+
+| Script | Options | Result | Scratch log |
+| --- | --- | --- | --- |
+| `verify_opening_tutorial` | Cold, Capture | Incomplete. The frame limit expired during cold preparation. | `cf-124986/godot.log` |
+| `verify_crown_ridges` | Default | Pass. | `cf-520c9a/godot.log` |
+| `verify_campaign_save` | Default | Pass. 181 checks. | `cf-dff9be/godot.log` |
+| `verify_map_fog` | Capture | Exit 1. The radar sample landed on its west compass glyph. | `cf-66edd2/godot.log` |
+| `verify_wildcard_promotions` | Capture | Exit 1. The cache check reached a slope rejection before the reserved-footprint message. | `cf-3c3f90/godot.log` |
+| `verify_river_fish_weir` | Capture | Pass. 34 checks. | `cf-a2c761/godot.log` |
+| `verify_phase1_nav` | Default | Pass. | `cf-e5ec28/godot.log` |
+| `verify_warband_rally` | Capture | Pass. | `cf-9f362d/godot.log` |
+| `verify_standing_gate` | Capture | Pass. | `cf-6455b3/godot.log` |
+| `verify_time_harness` | `--time-scale=8` | Pass. | `cf-0b0fb9/godot.log` |
+| `verify_campaign_ui` | Default | Pass. Engine diagnostics in log. | `cf-514267/godot.log` |
+| `verify_audio_system` | Default | Pass. 93 checks. | `cf-7cf322/godot.log` |
+| `verify_audio_system` | `--voices` | Pass. 36 checks. | `cf-29320d/godot.log` |
+| `verify_audio_system` | `--combat-cues` | Pass. 22 checks. | `cf-abbc6c/godot.log` |
+| `verify_equipment_system` | Default | Pass. 197 checks. | `cf-b98b2e/godot.log` |
+| `verify_arena_trials` | Default | Pass. 136 checks. Engine diagnostics in log. | `cf-f0e17d/godot.log` |
+| `verify_first_person_pov` | Default | Exit 1. Two checks still expected a flat ground plane. | `cf-a783a2/godot.log` |
+| `verify_perks_leveling` | Default | Pass. | `cf-78d507/godot.log` |
+| `verify_diplomacy_leaders` | Default | Pass. | `cf-0f77b9/godot.log` |
+| `verify_farming_taming` | Default | Pass. | `cf-8d0535/godot.log` |
+| `verify_farming_taming` | `--crop-jobs` | Exit 1. The physical obstruction fixture sat below the terrain. | `cf-cf7d7f/godot.log` |
+| `verify_valley_assets` | Capture | Exit 1. Two Sabertooths could not spawn on the escarpment. | `cf-65cacf/godot.log` |
+| `verify_glb_assets` | Capture, `--require-gameplay-rig` | Pass. | `cf-1e7a2f/godot.log` |
+| `verify_crag_born` | Capture, `--check-default-roster` | Pass. | `cf-e1b1ea/godot.log` |
+| `verify_skinned_lineages` | Capture | Pass. | `cf-68af33/godot.log` |
+| `verify_wildlife_lineup` | Capture, `--batch=woodland` | Pass. | `cf-893e17/godot.log` |
+| `verify_wildlife_lineup` | Capture, `--batch=megafauna` | Pass. | `cf-45e53f/godot.log` |
+| `verify_role_kits` | Capture | Pass. | `cf-90714b/godot.log` |
+| `verify_flintmask_scout` | Capture | Pass. | `cf-085733/godot.log` |
+| `verify_settlement_assets` | Capture, `--batch=settlement` | Pass. | `cf-457a2f/godot.log` |
+| `verify_settlement_assets` | Capture, `--batch=warband` | Pass. | `cf-3afcf5/godot.log` |
+| `verify_settlement_assets` | Capture, `--batch=farm` | Pass. | `cf-7da5e6/godot.log` |
+| `build_g2_gallery` | 1600x900, `--quit-after 20000`, Wall-frame mode, VSync on, `--out-dir=$gallery`, `--capture-only` | Pass. | `cf-e5f650/godot.log` |
+| `verify_opening_tutorial` | `--quit-after 14000`, VSync on, Cold, Capture | Pass. | `cf-775968/godot.log` |
+| `verify_map_fog` | Capture | Pass. 67 checks. | `cf-3268e7/godot.log` |
+| `verify_wildcard_promotions` | Capture | Pass. 53 checks. | `cf-ea77d6/godot.log` |
+| `build_g2_gallery` | 1600x900, `--quit-after 28000`, `--out-dir=$gallery`, `--timed-only`, `--time-scale=32`, `--road=ridge_shore_rim` | Pass. | `cf-d47dd2/godot.log` |
+| `benchmark_campaign_frames` | 1600x900, Wall-frame mode, `--scenario=opening`, `--samples=120`, `--warmup=60` | Pass. | `cf-4b21cf/godot.log` |
+| `benchmark_simulation` | Default | Pass. | `cf-fa2b9d/godot.log` |
+| `verify_overhaul_grounding` | Capture | Pass. | `cf-4b61cc/godot.log` |
+| `verify_farming_taming` | Capture, `--crop-jobs` | Pass. | `cf-7ea226/godot.log` |
+| `verify_valley_assets` | Capture | Pass. | `cf-1d51a0/godot.log` |
+| `verify_first_person_pov` | Capture | Exit 1. The moving combat fixture could interrupt the chieftain during the camera-aligned cleave checks. | `cf-00ebb1/godot.log` |
+| `verify_first_person_pov` | `--skinned-tribesman-trial` | Pass. | `cf-01a1d2/godot.log` |
+| `verify_map_fog` | Capture, `--large-ui` | Pass. 67 checks. | `cf-0603c3/godot.log` |
+| `verify_audio_system` | `--voices`, `--voice-test-tones` | Pass. 36 checks. | `cf-6f725d/godot.log` |
+| `verify_first_person_pov` | Capture | Pass. | `cf-5c0747/godot.log` |
+| `verify_first_person_pov` | Capture, `--skinned-tribesman-trial` | Pass. | `cf-4a3ddc/godot.log` |
+| `benchmark_campaign_frames` | `--scenario=battle-off`, `--samples=40`, `--warmup=25`, `--fixed-step`, `--diagnostic=freeze-sky` | Pass. | `cf-3cfcb8/godot.log` |
+| `verify_campaign_ui` | `--large-ui` | Pass. Engine diagnostics in log. | `cf-4c7b9c/godot.log` |
+| `verify_farming_taming` | `--skinned-tribesman-trial` | Pass. | `cf-3fb162/godot.log` |
+| `verify_farming_taming` | `--procedural-roster` | Pass. | `cf-24b3c7/godot.log` |
+| `verify_farming_taming` | `--crop-jobs`, `--large-ui` | Pass. | `cf-3675be/godot.log` |
+| `verify_crag_born` | `--check-default-roster`, `--procedural-roster` | Pass. | `cf-9790d5/godot.log` |
+| `verify_skinned_lineages` | `--procedural-roster` | Pass. | `cf-d5fb16/godot.log` |
+| `verify_campaign_save` | Default | Pass. 181 checks. | `cf-b5c280/godot.log` |
 
 ## VS — Vertical slice (Gate GV)
 

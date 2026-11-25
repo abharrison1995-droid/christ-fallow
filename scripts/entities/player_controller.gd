@@ -733,11 +733,6 @@ func blueprint_placement_message() -> String:
 			Layout.FishWeirSite.FORD:
 				return "Move the weir farther from the ford to keep the crossing clear."
 	var radius := float(info["radius"])
-	var nav := GameState.get_overhaul_navigation()
-	if nav != null and not is_weir:
-		var terrain_message := OverhaulMotion.placement_message(nav, point, radius, blueprint_rot_y)
-		if not terrain_message.is_empty():
-			return terrain_message
 	for beacon in GameState.valley_layout.antler_beacon_positions:
 		if point.distance_squared_to(beacon) < (radius + Layout.ANTLER_BEACON_RADIUS) ** 2:
 			return "Leave room around the Antler Beacon."
@@ -745,6 +740,11 @@ func blueprint_placement_message() -> String:
 	if cache_site != null and not GameState.obsidian_cache_claimed \
 			and point.distance_squared_to(cache_site) < (radius + Layout.OBSIDIAN_CACHE_RADIUS) ** 2:
 		return "Leave the Obsidian Cache accessible."
+	var nav := GameState.get_overhaul_navigation()
+	if nav != null and not is_weir:
+		var terrain_message := OverhaulMotion.placement_message(nav, point, radius, blueprint_rot_y)
+		if not terrain_message.is_empty():
+			return terrain_message
 	var neighbors := GameState.spatial_index.query_buildings_in_radius(point, 12.0) if is_weir else GameState.get_faction_buildings(0)
 	for building in neighbors:
 		var separation := 2.6

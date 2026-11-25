@@ -112,7 +112,8 @@ func _sow_and_tend(field: Node, worker: Node) -> void:
 
 
 func _verify_crop_jobs() -> void:
-	var origin := Vector3(82, 0, 72)
+	var home: Vector3 = _state.valley_layout.camp_position(0)
+	var origin: Vector3 = _state.ground_for_overhaul(home + Vector3(11, 0, 17))
 	var faction: Node = _state.faction_controllers[0]
 	var camp: Node = faction.spawn_building("CAMPFIRE", origin - Vector3(14, 0, 0))
 	_state.factions[0]["is_founded"] = true
@@ -181,7 +182,7 @@ func _verify_crop_jobs() -> void:
 	obstacle.shape = box
 	wall.add_child(obstacle)
 	_state.world_node.add_child(wall)
-	wall.global_position = origin + Vector3(-4, 1, 0)
+	wall.global_position = _state.ground_for_overhaul(origin + Vector3(-4, 0, 0)) + Vector3.UP
 	ava.set_physics_process(true)
 	var hit_wall := false
 	for step in range(210):

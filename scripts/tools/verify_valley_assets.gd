@@ -49,12 +49,12 @@ func _verify_campaign() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
+	_state.start_new_campaign("Enoch", "Fallow Chosen", root.get_node("GameData").Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	_check(_state.world_node.is_psx_filter_enabled(), "The campaign starts with the PSX filter on")
 	var reeds: Node = _state.world_node.get_node_or_null("Terrain/RiverbankReeds")
-	if _check(reeds != null and reeds.get_child_count() == 42, "Reed beds populate both riverbanks"):
+	if _check(reeds != null and reeds.get_child_count() == _state.valley_layout.river_crossings().size() * 6, "Reed beds populate both riverbanks near the fords"):
 		_check(reeds.find_children("*", "CollisionObject3D", true, false).is_empty(),
 			"Reed beds leave river traversal clear")
-	_state.start_new_campaign("Enoch", "Fallow Chosen", root.get_node("GameData").Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	var leader: CharacterBody3D = _state.get_faction_leader(0)
 	leader.set_physics_process(false)
 	_state.player_controller.set_physics_process(false)
@@ -81,7 +81,10 @@ func _verify_campaign() -> void:
 			"Leader harvests the imported berry thicket via E")
 
 	var wildlife: Array = _state.wildlife_container.get_children()
-	_check(wildlife.size() == 25, "Existing wildlife population count is retained")
+	var population := 0
+	for territory in _state.valley_layout.wildlife_territories():
+		population += int(territory[2])
+	_check(wildlife.size() == population, "Crown Ridges spawns the authored wildlife population")
 	var examples := {}
 	for animal in wildlife:
 		animal.set_physics_process(false)
@@ -90,15 +93,19 @@ func _verify_campaign() -> void:
 		if _check(examples.has(kind), "%s spawned during Awakening" % kind):
 			_verify_animal(examples[kind], leader)
 	for i in range(BUILDINGS.size()):
-		await _verify_building(BUILDINGS[i], Vector3(158.0, 0.0, 130.0 + i * 12.0), leader)
+		await _verify_building(BUILDINGS[i], _home(Vector3(50, 0, 48 + i * 12)), leader)
 	main.free()
 	await process_frame
 	print("Awakening, resource harvest, wildlife combat, and building stages checked.")
 
 
+func _home(offset: Vector3) -> Vector3:
+	return _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + offset)
+
+
 func _verify_animal(animal: Node, leader: CharacterBody3D) -> void:
 	var kind: String = animal.animal_type
-	animal.global_position = Vector3(110 + ENCOUNTERS.find(kind) * 12, 0.12, -145)
+	animal.global_position = _home(Vector3(50 + ENCOUNTERS.find(kind) * 12, 0.0, -64)) + Vector3.UP * 0.12
 	_state.spatial_index.update_wildlife(animal)
 	animal.velocity = Vector3.ZERO
 	animal._target_unit = null

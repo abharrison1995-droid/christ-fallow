@@ -119,7 +119,7 @@ func _verify_cache() -> void:
 	_check(_flint() == rewarded and not prompt.is_visible_in_tree(), "Repeated E cannot claim another reward")
 	pc.enter_build_mode("CAMPFIRE")
 	pc._blueprint_ghost.global_position = cache.global_position
-	_check(pc.blueprint_placement_message().is_empty(), "The collected cache releases its building footprint")
+	_check("Obsidian Cache" not in pc.blueprint_placement_message(), "The collected cache releases its building footprint")
 	pc.exit_build_mode()
 
 	_key(KEY_F9)
