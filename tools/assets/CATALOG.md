@@ -151,3 +151,14 @@ These models live under [the examples directory](examples/README.md) and can be 
 | `voice_interact` | 4 "uga" + 4 "booga" takes | `0.42–0.64 s` | [voice_uga_a.wav](../../assets/audio/sfx/voice_uga_a.wav) · [b](../../assets/audio/sfx/voice_uga_b.wav) · [c](../../assets/audio/sfx/voice_uga_c.wav) · [d](../../assets/audio/sfx/voice_uga_d.wav) · [voice_booga_a.wav](../../assets/audio/sfx/voice_booga_a.wav) · [b](../../assets/audio/sfx/voice_booga_b.wav) · [c](../../assets/audio/sfx/voice_booga_c.wav) · [d](../../assets/audio/sfx/voice_booga_d.wav) |
 | `voice_hit` | 5 pain grunts | `0.26–0.42 s` | [voice_grunt_a.wav](../../assets/audio/sfx/voice_grunt_a.wav) · [b](../../assets/audio/sfx/voice_grunt_b.wav) · [c](../../assets/audio/sfx/voice_grunt_c.wav) · [d](../../assets/audio/sfx/voice_grunt_d.wav) · [e](../../assets/audio/sfx/voice_grunt_e.wav) |
 
+## Wave 8A–8D Staged Additions (Gallery GA-Wave8, pending owner review)
+
+**Status: `57/57` O0-validated GLBs (`0.69 MB`) + `20` audio files (`1.66 MB`) staged in [Gallery GA-Wave8](../../captures/galleries/ga-wave8/index.html); `0 B` added to tracked `assets/`.** Isolated Godot 4.3 `--import` passed `77/77` with `0` errors.
+
+| Sub-Wave | Count | Staged Scope & Contract Verification |
+| --- | ---: | --- |
+| **8A Flora & Signature Resources** | 21 | `5` Crown Ridges resources (`resource_river_clay`, `resource_heartwood`, `resource_red_ochre`, `resource_chert`, `resource_bog_iron`, `≤ 250` tris) + `16` biome flora (`2` per region; `flora_forest_canopy_giant` splits `Base_Trunk` + `Canopy_Crown`) |
+| **8B Tribesman Variations & Kits** | 18 | `9` modular `Head`/`Chest` props (`elder_beard`, `shaman_antlers`, `war_mask`, `rank2..5`, `arena_laurel`, `wound_sling`) + `9` role/O4b kits (`farmer_*`, `herder_*`, `porter_pack_{wood,stone,food}`, `scout_cloak`, `warband_banner`) |
+| **8C Totems, Micro-POIs & Clutter** | 18 | `6` lineage border totems (`FactionTrim` + `Collider-convcolonly`) + `6` roadside micro-POIs (`Interact` on `poi_petroglyph_slab`) + `6` camp clutter props (`FX_Ember` + `CampfireLight` on `clutter_camp_brazier`) |
+| **8D Extra Voices & OGG Loops** | 20 | `10` new voice WAVs (`voice_rally_a..c`, `voice_cheer_a..d`, `voice_tired_a..c`, `< 1 s`) + `10` seamless 44.1 kHz stereo 128 kbps `.ogg` loops (`8` Crown Ridges regions + `lava` + `waterfall`) |
+

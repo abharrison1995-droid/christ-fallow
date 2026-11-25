@@ -134,6 +134,16 @@ def _classify_glb(path: Path) -> str:
         return "o9_building"
     if stem.startswith("plinth_"):
         return "o9_plinth"
+    if stem.startswith("resource_"):
+        return "w8_resource"
+    if stem.startswith("flora_"):
+        return "w8_flora"
+    if stem.startswith("gear_"):
+        return "w8_gear"
+    if stem.startswith("poi_"):
+        return "w8_poi"
+    if stem.startswith("clutter_"):
+        return "w8_clutter"
     return "unknown"
 
 
@@ -174,7 +184,9 @@ def validate_glb(path: Path) -> tuple[bool, str, dict]:
         if "LOD_Far" in n.get("name", ""):
             errors.append(f"manual LOD_Far forbidden ('{n.get('name')}')")
 
-    allow_faction = kind in ("o9_building",)
+    allow_faction = kind in ("o9_building", "w8_gear") or (
+        kind == "w8_poi" and path.stem.startswith("poi_totem_")
+    )
     errors.extend(_check_tint_hygiene(gltf, allow_faction))
 
     total_tris = sum(_subtree_tris(gltf, i, exclude_colliders=True, exclude_hitzones=True) for i in root_indices)
@@ -225,6 +237,36 @@ def validate_glb(path: Path) -> tuple[bool, str, dict]:
     elif kind == "a1_rock":
         if total_tris > 250:
             errors.append(f"rock tris {total_tris} > 250")
+
+    elif kind == "w8_resource":
+        if total_tris > 250:
+            errors.append(f"resource tris {total_tris} > 250")
+
+    elif kind == "w8_flora":
+        cap = 450 if any(k in path.stem for k in ("oak", "canopy_giant", "willow", "juniper", "snag", "cedar", "alpine_fir", "cypress")) else 250
+        if total_tris > cap:
+            errors.append(f"flora tris {total_tris} > {cap}")
+        if path.stem == "flora_forest_canopy_giant":
+            for req in ("Base_Trunk", "Canopy_Crown"):
+                if req not in root_names:
+                    errors.append(f"missing direct root '{req}' for canopy cut-away")
+
+    elif kind == "w8_gear":
+        if total_tris > 400:
+            errors.append(f"gear tris {total_tris} > 400")
+
+    elif kind == "w8_poi":
+        cap = 350 if path.stem.startswith("poi_totem_") else 500
+        if total_tris > cap:
+            errors.append(f"poi tris {total_tris} > {cap}")
+        if not any(_is_collider_name(n) for n in root_names):
+            errors.append("missing direct root Collider*-convcolonly")
+        if path.stem == "poi_petroglyph_slab" and "Interact" not in root_names:
+            errors.append("poi_petroglyph_slab missing direct root 'Interact'")
+
+    elif kind == "w8_clutter":
+        if total_tris > 260:
+            errors.append(f"clutter tris {total_tris} > 260")
 
     elif kind in ("a3_apex", "a3_wildlife"):
         tri_cap = 3000 if kind == "a3_apex" else 1600
