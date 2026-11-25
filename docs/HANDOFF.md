@@ -1,4 +1,4 @@
-# Christ Fallow — Engineering Handoff (24 November 2026)
+# Christ Fallow — Engineering Handoff (25 November 2026)
 
 Read the resume section first. Then read the overhaul plan for the current phase, and the engineering guide for runtime rules. [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**O0, O1 and O13 are complete. O2 starts with Crown Ridges.** The work is on the local `overhaul` branch. On 24 November 2026, the owner approved Crown Ridges at Gate G1, all 13 GA-V voice takes, and the knockback table. The approved WAVs, import metadata, and manifest from `510aec3` are integrated. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
+**O0, O1 and O13 are complete. The O2 Crown Ridges terrain is baked and verified.** The work is on the local `overhaul` branch. On 24 November 2026, the owner approved Crown Ridges at Gate G1, all 13 GA-V voice takes, and the knockback table. The approved WAVs, import metadata, and manifest from `510aec3` are integrated. O0 closed on 24 November 2026 with the tag `overhaul-o0`:
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -34,9 +34,23 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Build O2 terrain from Crown Ridges.** Start by baking the 16 shared-edge R16 height tiles at 2 m spacing from the approved resource, then build the custom terrain streaming and collision from S1. The S2 portal navigator, camera and controller grounding, and timed physical routes follow in O2. O4a progression rules and O5 combat can proceed on the current valley.
+2. **Build the O2 portal navigator.** Use the baked Crown Ridges tiles for elevations and the authored barriers and crossings for the static traversal grid. Port obstacle ref-counting and gate clearance, then connect campaign grounding, camera, placement, and timed physical routes. O4a progression rules and O5 combat can proceed on the current valley.
 
    [Crown Ridges resource](../data/world/crown_ridges.tres) · [Gate G1 decision](OVERHAUL_PLAN.md#o1--world-layout-sketch-gate-g1) · [O2](OVERHAUL_PLAN.md#o2--terrain-navigation-and-camera-engine)
+
+### O2 terrain verification
+
+Crown Ridges has a reproducible R16 bake and a Forward+ terrain scene with streamed quadtree meshes, collision, 2 m detail near the camera, and regional depth haze. All 16 tiles matched on their shared edges. Road grades stayed under 36°, and 3D centerline times were within 8% of the G1 estimates. The live capsule walked 108 m at Antler Ford in 18.07 s and 192 m at Crown Pass in 32.07 s. All 216 surface rays matched the heightfield within 1 mm. [Terrain details](OVERHAUL_PLAN.md#o2-terrain-verification)
+
+The headless commands use fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` directories. The Forward+ launcher isolates both automatically. Logs are under the system temp directory. [Launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+| Command | Result and log |
+| --- | --- |
+| `& $godot --headless --path $project --log-file $bakeLog --quit-after 300 -s res://scripts/tools/bake_overhaul_heightfield.gd -- "--out-dir=$terrainTiles"` | Exit 0 twice. Identical hashes for all 16 tiles. `cf-o2-bake-6a7076/bake.log`, `cf-o2-bake-e1ee21/bake.log` |
+| `& $godot --headless --path $project --log-file $dataLog --quit-after 300 -s res://scripts/tools/verify_overhaul_terrain.gd -- "--height-dir=$terrainTiles" --data-only` | Exit 0. All geography and road grades passed. `cf-o2-data-c02115/data.log`. A scratch copy with a changed shared edge was rejected with exit 1 in `cf-o2-corrupt-b40a4d/corrupt.log`. |
+| `Invoke-FallowCheck verify_overhaul_terrain.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 6500 -Capture -GameArgs @("--height-dir=$terrainTiles", "--walk")` | Exit 0 twice. Both crossings, 216 rays, and six captures in each run. `cf-3cfa0b/godot.log`, `cf-b9f26b/godot.log` |
+| `Invoke-FallowCheck verify_overhaul_terrain.gd -Resolution 1600x900 -FixedFps 0 -DisableVsync -QuitAfter 30000 -GameArgs @("--height-dir=$terrainTiles", "--travel")` | Both exited 0 with continuous stream coverage. Final 8.36 km sweep measured 8.58 ms median, 10.69 ms p95 and 16.40 ms max in `cf-d864bd/godot.log`. The first sweep logged 11.60 ms median and 42.69 ms max in `cf-84e809/godot.log`. |
+| `& $godot --headless --path $project --log-file $g1Log --quit-after 360 -s res://scripts/tools/build_g1_gallery.gd -- --check-only` | Exit 0. The approved sketch and alternatives still pass. `cf-g1-regression-09d134/g1.log` |
 
 ### O1 verification
 

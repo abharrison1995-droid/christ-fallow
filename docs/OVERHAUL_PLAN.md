@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 24 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. [O1](#o1--world-layout-sketch-gate-g1) is complete with Crown Ridges approved for O2. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 25 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. [O1](#o1--world-layout-sketch-gate-g1) is complete, and the approved Crown Ridges layout has a terrain bake and streamer in [O2](#o2--terrain-navigation-and-camera-engine). Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -298,13 +298,49 @@ The Godot 4.3 Forward+ runs used Vulkan on AMD Radeon Graphics and exited 0 with
 
 **Goal.** Make Crown Ridges traversable at full scale with the technology chosen in O0. Bake the terrain from the [approved layout resource](../data/world/crown_ridges.tres).
 
-1. Terrain streaming, collision, LOD, 1.5 km silhouettes, and regional distance haze (W6, W29).
+1. **Terrain slice implemented.** The approved resource bakes to 16 shared-edge R16 tiles. The S1 quadtree streams meshes and nearby 2 m colliders. Edge skirts and separate split and merge distances keep coverage during LOD changes. The Forward+ scene checks 150 m detail, a 1.5 km silhouette, slope-projected cliff texturing, and regional depth haze (W6, W29). [Bake](../scripts/tools/bake_overhaul_heightfield.gd) · [Streamer](../scripts/core/overhaul_chunked_terrain.gd)
 2. Navigation with cliff, deep water, and lava blocking, wadeable shallows and fords, and lava contact damage (W7, W8, W23). Port the obstacle ref-counting and gate clearance from [ValleyNavigation](../scripts/core/valley_navigation.gd), and `HumanUnit._steer_toward()` route caching.
 3. Scale the [spatial index](../scripts/core/spatial_index.gd) and the [map exploration](../scripts/core/map_exploration.gd) sector grid to 6 km. That is about 300 × 300 sectors at 20 m.
 4. Camera, first-person view, the leader and mount controllers, and wildlife grounding all follow the terrain height (W6). Building placement requires reasonably flat ground (W6), and [PlayerController](../scripts/entities/player_controller.gd) explains a rejection the same way it explains overlap.
-5. Write new terrain and navigation verifiers, and port the relevant cases from [verify_phase1_nav.gd](../scripts/tools/verify_phase1_nav.gd).
+5. **Terrain verifier implemented.** It checks the sampled road network, live physics walks at the ford and pass, and the streaming travel case. The portal navigation verifier and the relevant cases from [verify_phase1_nav.gd](../scripts/tools/verify_phase1_nav.gd) follow with step 2. [Terrain verifier](../scripts/tools/verify_overhaul_terrain.gd)
 
-**Exit.** Scripted walks across the approved layout match the O1 travel times within 10%. The travel case of the world performance gate passes with no hitch over 50 ms.
+**Exit pending.** The terrain-only travel sweep passed with zero hitches over 50 ms. Scripted colony-to-colony walks through the portal navigator must match the O1 travel times within 10%, and the integrated travel case must meet the same hitch limit.
+
+### O2 terrain verification
+
+The procedural bake uses the approved [Crown Ridges layout](../data/world/crown_ridges.tres). It cuts the Fallow River and lake beds, opens fords and passes, and shapes the escarpment, gorge, and volcanic relief. Each colony has a level building pad. The Crag-Goliaths' pad is lowered on the volcano's shoulder to keep the two riverside approaches walkable. The bake grades steep approaches around the existing road centerlines, which retain their G1 positions.
+
+The bake emits 16 tiles of 751 × 751 unsigned 16-bit little-endian samples at 2 m spacing. Each tile is 1,128,002 bytes, under the 1.5 MB budget. The reader checks the manifest, byte counts and all 24 duplicated edges. The tiles are generated in scratch for this checkpoint.
+
+The two physical crossing checks use a capsule with gravity, a 40° floor limit, and a 6 m/s target speed. The road survey measures the 3D length of the authored centerlines. It gives terrain-based travel estimates for the full roads. Portal-selected colony journeys are still pending.
+
+Run from the project root. Use fresh scratch directories for `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for both headless calls. `Invoke-FallowCheck` creates a separate isolated profile for each Forward+ run. [Launcher](ROADMAP.md#verification-gate-commands-windows-powershell)
+
+```powershell
+$terrainTiles = Join-Path $env:TEMP ('cf-o2-tiles-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+$bakeLog = Join-Path $env:APPDATA 'bake.log'
+& $godot --headless --path $project --log-file $bakeLog --quit-after 300 -s res://scripts/tools/bake_overhaul_heightfield.gd -- "--out-dir=$terrainTiles"
+# Give the next headless run its own fresh APPDATA and CHRIST_FALLOW_QA_APPDATA.
+$dataLog = Join-Path $env:APPDATA 'data.log'
+& $godot --headless --path $project --log-file $dataLog --quit-after 300 -s res://scripts/tools/verify_overhaul_terrain.gd -- "--height-dir=$terrainTiles" --data-only
+Invoke-FallowCheck verify_overhaul_terrain.gd -Resolution 1280x720 -FixedFps 60 -DisableVsync -QuitAfter 6500 -Capture -GameArgs @("--height-dir=$terrainTiles", "--walk")
+Invoke-FallowCheck verify_overhaul_terrain.gd -Resolution 1600x900 -FixedFps 0 -DisableVsync -QuitAfter 30000 -GameArgs @("--height-dir=$terrainTiles", "--travel")
+# Give the headless G1 regression its own fresh profile as well.
+$g1Log = Join-Path $env:APPDATA 'g1.log'
+& $godot --headless --path $project --log-file $g1Log --quit-after 360 -s res://scripts/tools/build_g1_gallery.gd -- --check-only
+```
+
+| Run | Result | Scratch log |
+| --- | --- | --- |
+| Headless bake, twice | Both exited 0 with clean logs. All 16 SHA-256 hashes matched between runs after the shared-edge check. The final bake took 24.78 s. | `cf-o2-bake-6a7076/bake.log`, `cf-o2-bake-e1ee21/bake.log` |
+| Headless terrain data | All five building pads, deep river and lake, and the 0.35 m ford passed. All 13 authored roads stayed under 36° and their 3D lengths were within 8% of G1. Exit 0, clean log. | `cf-o2-data-c02115/data.log` |
+| Headless terrain data with a modified edge | In a scratch copy of the tiles, change one byte at offset 1,500 of `height_0_0.r16` and rerun the data check. The reader rejected the seam as corrupt and exited 1. | `cf-o2-corrupt-b40a4d/corrupt.log` |
+| Forward+ crossings and captures | The 108 m ford walk took 18.07 s and the 192 m pass walk took 32.07 s. All 216 collision rays matched the tile surface within 1 mm, including a tile corner and the world edge. Six previews were written per run. Both exited 0 with clean logs. | `cf-3cfa0b/godot.log`, `cf-b9f26b/godot.log` |
+| Forward+ travel, first pass | The 8,357 m sweep at 60 m/s had a median of 11.60 ms, p95 of 15.39 ms, and max of 42.69 ms. All 11,661 frames had render and collision coverage. Exit 0, clean log. | `cf-84e809/godot.log` |
+| Forward+ travel, final | The same 8,357 m sweep had a median of 8.58 ms, p95 of 10.69 ms, and max of 16.40 ms. All 16,023 frames had render and collision coverage. Exit 0, clean log. | `cf-d864bd/godot.log` |
+| Headless G1 regression | The approved resource and alternatives passed, along with the original failure cases. Exit 0, clean log. | `cf-g1-regression-09d134/g1.log` |
+
+The first terrain-data and Forward+ runs exposed five road approaches over 40°. The physics rays and LOD checks passed on those runs. The bake now grades those approaches. Development logs are `cf-o2-data-10221e/data.log` and `cf-2e0168/godot.log`. The final travel run reuses the LOD selection until the camera moves 3 m or a mesh commits, and uses triplanar texturing on slopes.
 
 ## O3 — Playable blockout (Gate G2)
 

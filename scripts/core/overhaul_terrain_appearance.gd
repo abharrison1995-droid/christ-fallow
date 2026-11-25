@@ -1,0 +1,113 @@
+extends RefCounted
+## Regional ground tint and depth haze for the Crown Ridges terrain scene.
+
+const Layout = preload("res://scripts/core/overhaul_world_layout.gd")
+const TERRAIN_SHADER = preload("res://scripts/shaders/psx_overhaul_terrain.gdshader")
+const TINT_RESOLUTION := 192
+const STYLE := {
+	"valley": [Color("#829456"), Color("#aba997"), 180.0, 2450.0],
+	"forest": [Color("#647842"), Color("#889b86"), 135.0, 2250.0],
+	"shore": [Color("#8f9668"), Color("#a8b8b3"), 145.0, 2450.0],
+	"highlands": [Color("#86816a"), Color("#a7acb6"), 240.0, 2750.0],
+	"volcanic": [Color("#766457"), Color("#ae907d"), 175.0, 2525.0],
+	"canyon": [Color("#967452"), Color("#baa097"), 215.0, 2700.0],
+	"mountain": [Color("#7b807d"), Color("#a1a9b0"), 225.0, 2750.0],
+	"marsh": [Color("#71845b"), Color("#99a89b"), 120.0, 2300.0],
+}
+
+var _layout: Layout
+var _region_biomes: Dictionary = {}
+var _haze_initialized := false
+
+
+func _init(layout: Layout) -> void:
+	_layout = layout
+	for region in layout.regions:
+		_region_biomes[region["id"]] = region["biome"]
+
+
+func surface(grit: Texture2D) -> ShaderMaterial:
+	var tint := Image.create(TINT_RESOLUTION, TINT_RESOLUTION, false, Image.FORMAT_RGB8)
+	var world := _layout.bounds()
+	var step := world.size.x / float(TINT_RESOLUTION)
+	for z in range(TINT_RESOLUTION):
+		for x in range(TINT_RESOLUTION):
+			var point := world.position + Vector2(x + 0.5, z + 0.5) * step
+			var style := _style_at(point)
+			tint.set_pixel(x, z, style[0])
+	var material := ShaderMaterial.new()
+	material.shader = TERRAIN_SHADER
+	material.set_shader_parameter("grit", grit)
+	material.set_shader_parameter("regional_ground", ImageTexture.create_from_image(tint))
+	return material
+
+
+func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:
+	var style := _style_at(point)
+	var weight := 1.0 - exp(-2.3 * delta) if _haze_initialized else 1.0
+	if not _haze_initialized:
+		_haze_initialized = true
+		environment.fog_enabled = true
+		environment.fog_mode = Environment.FOG_MODE_DEPTH
+		environment.fog_density = 0.80
+		environment.fog_depth_curve = 1.4
+	if not environment.fog_light_color.is_equal_approx(style[1]):
+		environment.fog_light_color = environment.fog_light_color.lerp(style[1], weight)
+		environment.background_color = environment.fog_light_color
+	if not is_equal_approx(environment.fog_depth_begin, style[2]):
+		environment.fog_depth_begin = lerpf(environment.fog_depth_begin, style[2], weight)
+	if not is_equal_approx(environment.fog_depth_end, style[3]):
+		environment.fog_depth_end = lerpf(environment.fog_depth_end, style[3], weight)
+
+
+func _style_at(point: Vector2) -> Array:
+	return STYLE[_region_biomes.get(_layout.region_at(point), "valley")]
+
+
+func add_water(parent: Node3D) -> void:
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color("#527f86")
+	water.roughness = 0.43
+	water.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	water.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var bounds := _layout.bounds()
+	var world := PackedVector2Array([bounds.position, Vector2(bounds.end.x, bounds.position.y),
+		bounds.end, Vector2(bounds.position.x, bounds.end.y)])
+	for barrier in _layout.barriers:
+		var outlines: Array[PackedVector2Array] = []
+		match barrier["kind"]:
+			"river":
+				outlines = Geometry2D.offset_polyline(barrier["line"], barrier["half_width_m"],
+					Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND)
+			"lake":
+				outlines.append(barrier["shore"])
+		for outline in outlines:
+			for clipped in Geometry2D.intersect_polygons(outline, world):
+				var y: float = barrier["surface_y_m"]
+				var polygon := _water_mesh(clipped, y)
+				if polygon != null:
+					var instance := MeshInstance3D.new()
+					instance.name = barrier["id"]
+					instance.mesh = polygon
+					instance.material_override = water
+					instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					parent.add_child(instance)
+
+
+static func _water_mesh(outline: PackedVector2Array, height: float) -> ArrayMesh:
+	var triangles := Geometry2D.triangulate_polygon(outline)
+	if triangles.is_empty():
+		return null
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for point in outline:
+		vertices.append(Vector3(point.x, height, point.y))
+		normals.append(Vector3.UP)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = triangles
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
