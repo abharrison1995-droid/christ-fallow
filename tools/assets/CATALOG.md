@@ -162,3 +162,14 @@ These models live under [the examples directory](examples/README.md) and can be 
 | **8C Totems, Micro-POIs & Clutter** | 18 | `6` lineage border totems (`FactionTrim` + `Collider-convcolonly`) + `6` roadside micro-POIs (`Interact` on `poi_petroglyph_slab`) + `6` camp clutter props (`FX_Ember` + `CampfireLight` on `clutter_camp_brazier`) |
 | **8D Extra Voices & OGG Loops** | 20 | `10` new voice WAVs (`voice_rally_a..c`, `voice_cheer_a..d`, `voice_tired_a..c`, `< 1 s`) + `10` seamless 44.1 kHz stereo 128 kbps `.ogg` loops (`8` Crown Ridges regions + `lava` + `waterfall`) |
 
+## Wave 9A–9D Staged Combat Pack (Gallery GA-Wave9 — Pending Owner Review)
+
+**Status: Pending Owner Review — `39/39` O0-validated GLBs (`1.09 MB`) + `10` 2D sRGB PNGs + `32` mono combat WAVs staged in [Gallery GA-Wave9](../../captures/galleries/ga-wave9/index.html); `0 B` added to tracked `assets/` pending O5 promotion.** Isolated Godot 4.3 `--import` passed `81/81` with `0` errors.
+
+| Sub-Wave | Count | Staged Scope & Contract Verification |
+| --- | ---: | --- |
+| **9A Skinned Armour & Projectiles** | 38 | `36` skinned zone armour GLBs (`armor_{padded,layered,plate}_t{1..3}_{head,torso,arms,legs}.glb`, 17-bone `TribesmanArmature`, 0 animations, Tier 3 `FactionTrim`) + `2` rigid snapped projectiles (`stuck_arrow_snapped.glb`, `stuck_javelin_snapped.glb`, buried `-Z` tip / protruding `+Z` shaft) |
+| **9B O5 Combat & Carry Clips** | 1 | `moves_o5_combat.glb` (`986` tris, `232.1 KB`) with `9` calibrated NLA clips (`SlashLeft`, `SlashRight`, `OverheadChop`, `ForwardThrust`, `GuardHold-loop`, `ParryRecoil`, `Stagger`, `ExhaustedIdle-loop`, `CarryHeavyWalk-loop`) |
+| **9C A8 Wounds, UI Icons & VFX** | 10 | `wound_overlays_64px_atlas.png` + index (`24` decals across `skin`/`fur`/`scale`/`hide` × `reduced`/`full`), `combat_icons_{64,32,20}px_atlas.png` + index (ochre stamp), `3` VFX sheets (`fx_waypoint_smoke`, `fx_shrine_activate`, `fx_lava_embers`) + `3` `*_reduced_motion.png` stills |
+| **9D A7 Combat Sound Effects** | 32 | `32` mono 16-bit 44,100 Hz WAVs (`16` cues × `_a`/`_b`, peak `<= -1.0 dBFS`, `-55.9/-75.1 dB` loop seam on `breath_exhausted_{a,b}`) + combined `variant_groups_o5_preview.json` |
+

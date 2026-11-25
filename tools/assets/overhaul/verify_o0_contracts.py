@@ -144,6 +144,12 @@ def _classify_glb(path: Path) -> str:
         return "w8_poi"
     if stem.startswith("clutter_"):
         return "w8_clutter"
+    if stem.startswith("armor_"):
+        return "a6_armor"
+    if stem.startswith("stuck_") and stem.endswith("_snapped"):
+        return "a6_projectile"
+    if stem == "moves_o5_combat":
+        return "o5_moves"
     return "unknown"
 
 
@@ -184,8 +190,10 @@ def validate_glb(path: Path) -> tuple[bool, str, dict]:
         if "LOD_Far" in n.get("name", ""):
             errors.append(f"manual LOD_Far forbidden ('{n.get('name')}')")
 
-    allow_faction = kind in ("o9_building", "w8_gear") or (
+    allow_faction = kind in ("o9_building", "w8_gear", "o5_moves") or (
         kind == "w8_poi" and path.stem.startswith("poi_totem_")
+    ) or (
+        kind == "a6_armor" and "_t3_" in path.stem
     )
     errors.extend(_check_tint_hygiene(gltf, allow_faction))
 
@@ -267,6 +275,75 @@ def validate_glb(path: Path) -> tuple[bool, str, dict]:
     elif kind == "w8_clutter":
         if total_tris > 260:
             errors.append(f"clutter tris {total_tris} > 260")
+
+    elif kind == "a6_armor":
+        if total_tris > 800:
+            errors.append(f"armor tris {total_tris} > 800")
+        if gltf.get("animations"):
+            errors.append(f"armor GLB must have 0 animations (found {len(gltf.get('animations', []))})")
+        skins = gltf.get("skins", [])
+        if not skins:
+            errors.append("missing TribesmanArmature skin")
+        else:
+            joints = set(skins[0].get("joints", []))
+            if len(joints) != 17:
+                errors.append(f"expected 17 armature joints, found {len(joints)}")
+            for n in nodes:
+                if "mesh" in n:
+                    for c_idx in n.get("children", []):
+                        if c_idx in joints:
+                            errors.append(f"joint child inside mesh node '{n.get('name')}'")
+            for p_idx, p_node in enumerate(nodes):
+                if p_idx in joints:
+                    for c_idx in p_node.get("children", []):
+                        if "mesh" in nodes[c_idx]:
+                            errors.append(f"bone-parented mesh forbidden ('{nodes[c_idx].get('name')}')")
+        zone_tok = path.stem.rsplit("_", 1)[-1].capitalize()
+        expected_mesh = f"Armor_{zone_tok}"
+        if not any(_strip_suffix(n.get("name", "")) == expected_mesh for n in nodes if "mesh" in n):
+            errors.append(f"missing skinned mesh node '{expected_mesh}'")
+        if "_t3_" in path.stem:
+            mat_names = {_strip_suffix(m.get("name", "")) for m in gltf.get("materials", [])}
+            if "FactionTrim" not in mat_names:
+                errors.append("Tier 3 armor missing required FactionTrim material")
+
+    elif kind == "a6_projectile":
+        if total_tris > 250:
+            errors.append(f"projectile tris {total_tris} > 250")
+        if gltf.get("skins"):
+            errors.append("snapped projectile must be rigid (no skin)")
+        if gltf.get("animations"):
+            errors.append("snapped projectile must have no animations")
+        if any(_is_collider_name(n.get("name", "")) for n in nodes):
+            errors.append("snapped projectile must have no collider")
+        z_mins: list[float] = []
+        z_maxs: list[float] = []
+        accessors = gltf.get("accessors", [])
+        for m in gltf.get("meshes", []):
+            for prim in m.get("primitives", []):
+                pos_i = prim.get("attributes", {}).get("POSITION")
+                if pos_i is not None:
+                    acc = accessors[pos_i]
+                    if "min" in acc and "max" in acc:
+                        z_mins.append(float(acc["min"][2]))
+                        z_maxs.append(float(acc["max"][2]))
+        if not z_mins or min(z_mins) > -0.04 or max(z_maxs) < 0.12:
+            errors.append(f"projectile Z bounds expected buried -Z & protruding +Z, got z=[{min(z_mins) if z_mins else 0:.3f}, {max(z_maxs) if z_maxs else 0:.3f}]")
+
+    elif kind == "o5_moves":
+        if total_tris > 2200:
+            errors.append(f"o5_moves tris {total_tris} > 2200")
+        skins = gltf.get("skins", [])
+        if not skins or len(skins[0].get("joints", [])) != 17:
+            errors.append("o5_moves missing 17-bone TribesmanArmature skin")
+        anim_names = {a.get("name", "") for a in gltf.get("animations", [])}
+        req_clips = (
+            "SlashLeft", "SlashRight", "OverheadChop", "ForwardThrust",
+            "GuardHold-loop", "ParryRecoil", "Stagger", "ExhaustedIdle-loop", "CarryHeavyWalk-loop",
+        )
+        missing = [c for c in req_clips if c not in anim_names]
+        if missing:
+            errors.append(f"missing O5 clips: {', '.join(missing)}")
 
     elif kind in ("a3_apex", "a3_wildlife"):
         tri_cap = 3000 if kind == "a3_apex" else 1600
