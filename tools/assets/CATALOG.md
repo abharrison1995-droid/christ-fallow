@@ -162,9 +162,9 @@ These models live under [the examples directory](examples/README.md) and can be 
 | **8C Totems, Micro-POIs & Clutter** | 18 | `6` lineage border totems (`FactionTrim` + `Collider-convcolonly`) + `6` roadside micro-POIs (`Interact` on `poi_petroglyph_slab`) + `6` camp clutter props (`FX_Ember` + `CampfireLight` on `clutter_camp_brazier`) |
 | **8D Extra Voices & OGG Loops** | 20 | `10` new voice WAVs (`voice_rally_a..c`, `voice_cheer_a..d`, `voice_tired_a..c`, `< 1 s`) + `10` seamless 44.1 kHz stereo 128 kbps `.ogg` loops (`8` Crown Ridges regions + `lava` + `waterfall`) |
 
-## Wave 9A–9D Staged Combat Pack (Gallery GA-Wave9 — Pending Owner Review)
+## Wave 9A–9D Staged Combat Pack (Gallery GA-Wave9 — Owner Approved 25 Nov 2026)
 
-**Status: Pending Owner Review — `39/39` O0-validated GLBs (`1.09 MB`) + `10` 2D sRGB PNGs + `32` mono combat WAVs staged in [Gallery GA-Wave9](../../captures/galleries/ga-wave9/index.html); `0 B` added to tracked `assets/` pending O5 promotion.** Isolated Godot 4.3 `--import` passed `81/81` with `0` errors.
+**Status: Owner Approved (25 Nov 2026) — `39/39` O0-validated GLBs (`1.09 MB`) + `10` 2D sRGB PNGs + `32` mono combat WAVs staged in [Gallery GA-Wave9](../../captures/galleries/ga-wave9/index.html); `0 B` added to tracked `assets/` pending O5 promotion.** Isolated Godot 4.3 `--import` passed `81/81` with `0` errors.
 
 | Sub-Wave | Count | Staged Scope & Contract Verification |
 | --- | ---: | --- |
