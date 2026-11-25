@@ -72,7 +72,7 @@ func _run() -> void:
 			and PerkSystem.get_skill_points(fdata) == 0 and fdata["perks"].is_empty(),
 			"Faction %d starts at Lv.1 with 0 XP, 0 Skill Points, and empty perks" % fid)
 	var expected_levels := {"CROP_FIELD": 2, "RIVER_FISH_WEIR": 2, "SACRED_TOTEM": 3, "SHAMAN_SHACK": 4,
-		"WEAPON_RACK": 4, "BARRACKS": 5, "ANIMAL_PEN": 5, "WATCHTOWER": 6, "STANDING_STONE_GATE": 7, "ARENA_PIT": 8}
+		"WEAPON_RACK": 4, "BARRACKS": 5, "ANIMAL_PEN": 5, "OUTPOST": 5, "WATCHTOWER": 6, "STANDING_STONE_GATE": 7, "ARENA_PIT": 8}
 	for kind in expected_levels:
 		var required: int = expected_levels[kind]
 		_check(not PerkSystem.is_building_unlocked({"level": required - 1}, kind)
@@ -98,7 +98,7 @@ func _run() -> void:
 			s_btn.pressed.emit()
 			await _frames(1)
 			_check(place_btn != null and not place_btn.disabled, "%s is unlocked at Level 1" % starter)
-	for gated in ["CROP_FIELD", "BARRACKS", "WATCHTOWER", "ANIMAL_PEN", "STANDING_STONE_GATE"]:
+	for gated in ["CROP_FIELD", "BARRACKS", "OUTPOST", "WATCHTOWER", "ANIMAL_PEN", "STANDING_STONE_GATE"]:
 		var g_btn: Button = _find_tagged_button(build_drawer, gated)
 		if _check(g_btn != null, "BuildDrawer lists gated %s" % gated):
 			g_btn.pressed.emit()

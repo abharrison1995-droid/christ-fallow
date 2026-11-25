@@ -8,6 +8,7 @@ const Gate = preload("res://scripts/core/standing_stone_gate.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 
 const DUSK_HEAL_INTERVAL := 2.0 * GameData.DAILY_INTERVAL_MULT
 const BIRTH_CHECK_INTERVAL := 14.0 * GameData.DAILY_INTERVAL_MULT
@@ -47,6 +48,9 @@ var _fishing_worker: Node
 var _fishing_reservation_left := 0.0
 var _fishing_approach_position := Vector3.ZERO
 var _fishing_progress := 0.0
+var outpost_site_id: String = ""
+var outpost_storage: Dictionary = {}
+var _outpost_porter_cd: float = 0.0
 
 var _visual_root: Node3D = null
 var _status_bar_mesh: MeshInstance3D = null
@@ -259,6 +263,8 @@ func _get_bar_height() -> float:
 			return 4.4
 		"ARENA_PIT":
 			return 3.6
+		"OUTPOST":
+			return 3.6
 		"RIVER_FISH_WEIR":
 			return 1.5
 		"SLEEPING_HUT", "FORAGER_LODGE", "CRAFTING_PIT", "BARRACKS", "SHAMAN_SHACK":
@@ -342,6 +348,7 @@ func _apply_damage_stage() -> void:
 
 	_sync_stage_lights()
 	_sync_crop_visual()
+	_sync_outpost_stock_visual()
 
 	if damage_stage == 2 and not is_destroyed:
 		_ensure_critical_particles()
@@ -466,7 +473,24 @@ func _spawn_debris_burst() -> void:
 
 func sync_visual_from_state() -> void:
 	_sync_damage_stage()
+	_sync_outpost_stock_visual()
 	_update_status_bar()
+
+
+func _sync_outpost_stock_visual() -> void:
+	if _visual_root == null or building_type != "OUTPOST":
+		return
+	var s_empty := _visual_root.get_node_or_null("Stock_Empty") as Node3D
+	var s_half := _visual_root.get_node_or_null("Stock_Half") as Node3D
+	var s_full := _visual_root.get_node_or_null("Stock_Full") as Node3D
+	var standing: bool = is_constructed and not is_destroyed and damage_stage < 3
+	var stored := OutpostRules.total_stored(outpost_storage)
+	if s_empty != null:
+		s_empty.visible = standing and stored <= 0.01
+	if s_half != null:
+		s_half.visible = standing and stored > 0.01 and stored < GameData.OUTPOST_STORAGE_CAPACITY * 0.5
+	if s_full != null:
+		s_full.visible = standing and stored >= GameData.OUTPOST_STORAGE_CAPACITY * 0.5
 
 
 func advance_construction(amount: float) -> void:
@@ -560,6 +584,15 @@ func _destroy(attacker_faction: int) -> void:
 
 	_spawn_debris_burst()
 
+	if building_type == "OUTPOST":
+		var lost: Dictionary = OutpostRules.destroy_storage(self)
+		var lost_total: float = OutpostRules.total_stored(lost)
+		for w in OutpostRules.get_outpost_workers(GameState, faction_id, outpost_site_id):
+			OutpostRules.recall_worker_from_outpost(w)
+		if faction_id == 0 and lost_total > 0.0:
+			var site_name := OutpostRules.site_label(OutpostRules.site_by_id(GameState.valley_layout, outpost_site_id))
+			GameState.push_log("Raiders destroyed %.0f stored goods at %s!" % [lost_total, site_name], "danger")
+
 	if building_type == "CAMPFIRE" and GameState.factions.has(faction_id):
 		var remaining_camps := GameState.get_faction_buildings(faction_id, "CAMPFIRE", true)
 		if not remaining_camps.is_empty():
@@ -628,6 +661,23 @@ func _physics_process(delta: float) -> void:
 			_feed_and_breed()
 	elif _fishing_worker != null:
 		_tick_fishing_reservation(delta)
+	elif building_type == "OUTPOST" and damage_stage < 3:
+		_outpost_porter_cd = maxf(0.0, _outpost_porter_cd - delta)
+		if _outpost_porter_cd <= 0.0 and OutpostRules.total_stored(outpost_storage) >= GameData.OUTPOST_PORTER_BATCH:
+			for w in OutpostRules.get_outpost_workers(GameState, faction_id, outpost_site_id):
+				if w.get("_porter_returning") == true or (w.has_method("is_out_of_commission") and w.is_out_of_commission()):
+					continue
+				if w.get("is_wounded") == true or w.get("is_dead") == true:
+					continue
+				if (w as Node3D).global_position.distance_to(global_position) <= 20.0:
+					var batch := OutpostRules.take_porter_batch(self, GameData.OUTPOST_PORTER_BATCH)
+					if not batch.is_empty():
+						w._porter_cargo = batch
+						w._porter_returning = true
+						w._carry_amount = 0.0
+						w._carry_type = ""
+						_outpost_porter_cd = GameData.OUTPOST_PORTER_COOLDOWN
+						break
 
 	# Campfire Dusk & Hearth aura healing + organic ember flicker
 	if building_type == "CAMPFIRE":
@@ -1073,6 +1123,14 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 	crop_work = float(snapshot.get("crop_work", 0.0))
 	crop_tended = snapshot.get("crop_tended") == true
 	_pen_clock = float(snapshot.get("pen_clock", 0.0))
+	outpost_site_id = str(snapshot.get("outpost_site_id", ""))
+	outpost_storage.clear()
+	var saved_storage: Variant = snapshot.get("outpost_storage", {})
+	if typeof(saved_storage) == TYPE_DICTIONARY:
+		for rk in (saved_storage as Dictionary):
+			var amt := maxf(0.0, float((saved_storage as Dictionary)[rk]))
+			if amt > 0.0:
+				outpost_storage[str(rk)] = amt
 	if hp <= 0.0:
 		is_destroyed = true
 		damage_stage = 3
@@ -1101,4 +1159,7 @@ func serialize() -> Dictionary:
 		snapshot.merge({"crop_stage": crop_stage, "crop_progress": crop_progress, "crop_work": crop_work, "crop_tended": crop_tended})
 	elif building_type == "ANIMAL_PEN":
 		snapshot["pen_clock"] = _pen_clock
+	elif building_type == "OUTPOST":
+		snapshot["outpost_site_id"] = outpost_site_id
+		snapshot["outpost_storage"] = outpost_storage.duplicate(true)
 	return snapshot

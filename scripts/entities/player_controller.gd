@@ -16,6 +16,7 @@ const TutorialBeacon = preload("res://scripts/core/tutorial_beacon.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const FIRST_PERSON_JAVELIN_RELEASE := 0.22
 
 var leader_unit: CharacterBody3D = null
@@ -670,7 +671,14 @@ func _update_blueprint_ghost() -> void:
 	var pos := _get_ground_mouse_pos()
 	pos.x = clampf(pos.x, -GameState.valley_layout.blueprint_half_extent, GameState.valley_layout.blueprint_half_extent)
 	pos.z = clampf(pos.z, -GameState.valley_layout.blueprint_half_extent, GameState.valley_layout.blueprint_half_extent)
-	_blueprint_ghost.global_position = GameState.ground_for_overhaul(pos)
+	var grounded := GameState.ground_for_overhaul(pos)
+	if blueprint_type == "OUTPOST":
+		var site := OutpostRules.find_nearest_site(GameState.valley_layout, grounded, GameData.OUTPOST_SITE_SNAP_RADIUS)
+		if not site.is_empty():
+			var snapped := OutpostRules.site_world_pos(GameState, site)
+			if snapped != Vector3.INF:
+				grounded = snapped
+	_blueprint_ghost.global_position = grounded
 	_blueprint_ghost.rotation.y = blueprint_rot_y
 
 
@@ -696,6 +704,10 @@ func _try_place_blueprint() -> void:
 	# Campfire finishes quickly if player is founding their tribe
 	var instant: bool = (blueprint_type == "CAMPFIRE" and not bool(GameState.factions[0]["is_founded"]))
 	b.setup(blueprint_type, 0, pos, blueprint_rot_y, instant)
+	if blueprint_type == "OUTPOST":
+		var site := OutpostRules.find_nearest_site(GameState.valley_layout, pos, GameData.OUTPOST_SITE_SNAP_RADIUS)
+		b.outpost_site_id = str(site.get("id", ""))
+		b.sync_visual_from_state()
 	if instant:
 		GameState.factions[0]["is_founded"] = true
 		GameState.factions[0]["camp_position"] = pos
@@ -729,6 +741,10 @@ func blueprint_placement_message() -> String:
 	if not GameState.can_afford(0, info["costs"], true):
 		return "Not enough resources for %s." % info["name"]
 	var point := _blueprint_ghost.global_position
+	if blueprint_type == "OUTPOST":
+		var outpost_err := OutpostRules.placement_error(GameState, point)
+		if not outpost_err.is_empty():
+			return outpost_err
 	var is_weir := blueprint_type == "RIVER_FISH_WEIR"
 	if is_weir:
 		match GameState.valley_layout.fish_weir_site(point, blueprint_rot_y, GameState.valley_nav.CELL_SIZE):
@@ -745,7 +761,7 @@ func blueprint_placement_message() -> String:
 			and point.distance_squared_to(cache_site) < (radius + Layout.OBSIDIAN_CACHE_RADIUS) ** 2:
 		return "Leave the Obsidian Cache accessible."
 	var nav := GameState.get_overhaul_navigation()
-	if nav != null and not is_weir:
+	if nav != null and not is_weir and blueprint_type != "OUTPOST":
 		var terrain_message := OverhaulMotion.placement_message(nav, point, radius, blueprint_rot_y)
 		if not terrain_message.is_empty():
 			return terrain_message
@@ -1037,6 +1053,11 @@ func _try_interact_or_harvest() -> void:
 	if is_instance_valid(arena) and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
 		GameState.hud_controller.open_arena_drawer()
 		return
+	if is_instance_valid(GameState.hud_controller):
+		for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, 6.5):
+			if int(b.get("faction_id")) == 0 and b.get("building_type") == "OUTPOST" and b.get("is_constructed") == true and b.get("is_destroyed") != true:
+				GameState.hud_controller.open_outposts_drawer()
+				return
 	if leader_unit.is_arena_combatant or leader_unit.is_out_of_commission():
 		return
 	if not is_build_mode and not is_spectating_arena and GameState.claim_obsidian_cache(leader_unit):

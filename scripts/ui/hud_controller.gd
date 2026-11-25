@@ -295,6 +295,14 @@ func open_leader_negotiation(faction_id: int) -> void:
 
 
 func open_arena_drawer() -> void:
+	_open_colony_section("Arena")
+
+
+func open_outposts_drawer() -> void:
+	_open_colony_section("Outposts")
+
+
+func _open_colony_section(section_name: String) -> void:
 	if not GameState.game_active or _overlays.blocks_world_input():
 		return
 	if _world_map.visible:
@@ -312,7 +320,7 @@ func open_arena_drawer() -> void:
 	var drawer := _get_or_create_drawer("COLONY")
 	_drawer_title.text = drawer.title
 	drawer.show()
-	drawer.select_section("Arena")
+	drawer.select_section(section_name)
 	_drawer_scroll.set_deferred("scroll_vertical", 0)
 	_drawer_close.grab_focus()
 	_play_ui_sfx("ui_click")

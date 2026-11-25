@@ -4,6 +4,13 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const OBSIDIAN_CACHE_FLINT := 16
 const OBSIDIAN_CACHE_STONE := 1
 const SIGNATURE_SAMPLE_AMOUNT := 2.0
+const OUTPOST_STORAGE_CAPACITY := 16.0
+const OUTPOST_PORTER_BATCH := 6.0
+const OUTPOST_MAX_WORKERS := 3
+const OUTPOST_SITE_SNAP_RADIUS := 24.0
+const OUTPOST_EXTRACT_INTERVAL := 24.0
+const OUTPOST_EXTRACT_YIELD := 2.0
+const OUTPOST_PORTER_COOLDOWN := 8.0
 const SIGNATURE_RESOURCES := {
 	"river_clay": {"region": "home", "model": "STONE"},
 	"heartwood": {"region": "forest", "model": "TREE"},
@@ -1111,6 +1118,15 @@ const BUILDINGS := {
 		"max_hp": 520.0,
 		"housing": 0,
 		"radius": 5.8,
+	},
+	"OUTPOST": {
+		"name": "Regional Outpost",
+		"desc": "Built at an authored outpost site to store regional goods and dispatch porters home. Raiders destroy stored goods if it falls.",
+		"costs": {"wood": 28, "stone": 14},
+		"build_time": 10.0,
+		"max_hp": 420.0,
+		"housing": 0,
+		"radius": 3.4,
 	},
 }
 

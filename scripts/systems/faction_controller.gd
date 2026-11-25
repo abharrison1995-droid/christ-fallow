@@ -2,6 +2,7 @@ extends Node
 
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER"]
 
 var faction_id: int = 0
@@ -316,6 +317,8 @@ func _run_rival_leader_ai() -> void:
 	var wood_stone_toggle := 0
 
 	for civ in civilians:
+		if not str(civ.get("assigned_outpost_id")).is_empty() or civ.get("_porter_returning") == true:
+			continue
 		var next_role: int
 		if assigned_food < need_food_workers:
 			next_role = GameData.Role.HUNTER if assigned_food % 2 == 1 else GameData.Role.FORAGER
@@ -339,6 +342,7 @@ func _run_rival_leader_ai() -> void:
 		GameState._auto_spend_rival_perks(faction_id)
 	if not has_bp:
 		_try_expand_rival_camp(camp, units.size())
+	_try_manage_rival_outposts(camp, civilians)
 
 	# 3. Craft & tech upgrade (Weapons + Armor)
 	if int(fdata["tech_tier"]) < 3:
@@ -410,6 +414,58 @@ func _try_expand_rival_camp(camp: Vector3, population: int) -> void:
 		if point != Vector3.INF and GameState.spend_resources(faction_id, definition["costs"], true):
 			spawn_building(kind, point, 0.0, false)
 			return
+
+
+func _try_manage_rival_outposts(camp: Vector3, civilians: Array) -> void:
+	if faction_id < 1 or faction_id > 4 or not GameState.is_building_unlocked(faction_id, "OUTPOST"):
+		return
+	var owned := GameState.get_faction_buildings(faction_id, "OUTPOST", false)
+	if owned.is_empty():
+		var layout = GameState.valley_layout
+		if layout == null or layout.source == null:
+			return
+		var my_region: String = layout.source.region_at(Vector2(camp.x, camp.z))
+		var chosen_site := {}
+		var best_dist := INF
+		for site in layout.source.outposts:
+			var site_id: String = str(site["id"])
+			if OutpostRules.get_site_outpost(GameState, site_id) != null:
+				continue
+			var pos := OutpostRules.site_world_pos(GameState, site)
+			if pos == Vector3.INF:
+				continue
+			var score := camp.distance_squared_to(pos)
+			if str(site.get("region", "")) == my_region:
+				score *= 0.05
+			if score < best_dist:
+				best_dist = score
+				chosen_site = site
+		if not chosen_site.is_empty():
+			var costs: Dictionary = GameData.BUILDINGS["OUTPOST"]["costs"]
+			if GameState.can_afford(faction_id, costs, true):
+				var site_pos := OutpostRules.site_world_pos(GameState, chosen_site)
+				if site_pos != Vector3.INF and GameState.spend_resources(faction_id, costs, true):
+					var b: Node = spawn_building("OUTPOST", site_pos, 0.0, false)
+					if b != null:
+						b.outpost_site_id = str(chosen_site["id"])
+						b.sync_visual_from_state()
+		return
+
+	var outpost: Node = owned[0]
+	var out_site_id: String = str(outpost.get("outpost_site_id"))
+	if out_site_id.is_empty():
+		return
+	var current_workers := OutpostRules.get_outpost_workers(GameState, faction_id, out_site_id)
+	var home_civs := []
+	for civ in civilians:
+		if str(civ.get("assigned_outpost_id")).is_empty() and civ.get("_porter_returning") != true and civ._carry_amount <= 0.0:
+			home_civs.append(civ)
+	while current_workers.size() < 2 and home_civs.size() >= 3:
+		var pick: Node = home_civs.pop_back()
+		if OutpostRules.assign_worker_to_outpost(GameState, pick, outpost):
+			current_workers.append(pick)
+		else:
+			break
 
 
 func _rival_build_site(camp: Vector3, footprint: float) -> Vector3:

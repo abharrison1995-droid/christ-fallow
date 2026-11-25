@@ -6,8 +6,9 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 
-enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH }
+enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH, OUTPOST }
 
 const FISHING_SEARCH_INTERVAL := 1.0
 const SHAMAN_PRAYER_INTERVAL := 4.0 * GameData.DAILY_INTERVAL_MULT
@@ -43,6 +44,8 @@ static func _buildings_near(point: Vector3, radius: float) -> Array:
 
 
 static func run_dusk_routine(u, _delta: float) -> void:
+	if _run_outpost_duty(u, _delta, false, true):
+		return
 	var camp: Vector3 = u._get_home_camp_pos()
 	if u.global_position.distance_to(camp) > 5.5:
 		u._steer_toward(camp, u.move_speed)
@@ -57,6 +60,8 @@ static func run_dusk_routine(u, _delta: float) -> void:
 
 
 static func run_night_routine(u, _delta: float) -> void:
+	if _run_outpost_duty(u, _delta, false, false):
+		return
 	var huts: Array = GameState.get_faction_buildings(u.faction_id, "SLEEPING_HUT", true)
 	var rest_pos: Vector3 = u._get_home_camp_pos()
 	if not huts.is_empty():
@@ -81,6 +86,8 @@ static func run_day_work_routine(u, delta: float) -> void:
 	if u.hungry_days >= 2:
 		delta *= 0.75
 	u._work_activity = WorkActivity.IDLE
+	if _run_outpost_duty(u, delta, true, false):
+		return
 
 	if u._carry_amount > 0.0:
 		var drop_pos: Vector3 = get_nearest_dropoff_pos(u)
@@ -112,6 +119,108 @@ static func run_day_work_routine(u, delta: float) -> void:
 		return
 
 	_run_gatherer_work(u, camp, delta)
+
+
+static func _run_outpost_duty(u, delta: float, is_day: bool, is_dusk: bool) -> bool:
+	if u._porter_returning:
+		if u._porter_cargo.is_empty():
+			u._porter_returning = false
+		else:
+			u._work_activity = WorkActivity.OUTPOST
+			var drop_pos: Vector3 = get_nearest_dropoff_pos(u)
+			if u.global_position.distance_to(drop_pos) > 3.2:
+				u._steer_toward(drop_pos, u.move_speed, true)
+			else:
+				var delivered := PackedStringArray()
+				for k: String in u._porter_cargo:
+					var amt := float(u._porter_cargo[k])
+					if amt > 0.0:
+						GameState.add_resource(u.faction_id, k, amt)
+						delivered.append("%.0f %s" % [amt, GameData.resource_label(k)])
+				u._porter_cargo.clear()
+				u._porter_returning = false
+				if u.faction_id == 0 and not delivered.is_empty():
+					GameState.push_log("Porter %s delivered %s from outpost." % [u.unit_name, ", ".join(delivered)], "success")
+			return true
+
+	var site_id: String = str(u.assigned_outpost_id)
+	if site_id.is_empty():
+		return false
+	var outpost: Node = OutpostRules.get_site_outpost(GameState, site_id)
+	if outpost == null or int(outpost.faction_id) != int(u.faction_id):
+		u.assigned_outpost_id = ""
+		return false
+
+	var outpost_pos: Vector3 = (outpost as Node3D).global_position
+	if not is_day:
+		u._work_activity = WorkActivity.OUTPOST
+		if u.global_position.distance_to(outpost_pos) > 4.0:
+			u._steer_toward(outpost_pos, u.move_speed * 0.9, true)
+			return true
+		u.velocity.x = 0.0
+		u.velocity.z = 0.0
+		if is_dusk and u._dusk_eaten_today != GameState.day_count:
+			u._dusk_eaten_today = GameState.day_count
+			if u.hungry_days == 0:
+				u.heal(15.0)
+				u.modify_morale(12.0)
+		elif not is_dusk and u._night_morale_today != GameState.day_count:
+			u._night_morale_today = GameState.day_count
+			u.modify_morale(6.0)
+		return true
+
+	var faction_dict: Dictionary = GameState.factions.get(u.faction_id, {})
+	if not outpost.is_constructed:
+		u._work_activity = WorkActivity.BUILD
+		if u.global_position.distance_to(outpost_pos) > 3.6:
+			u._steer_toward(outpost_pos, u.move_speed, true)
+		else:
+			u.velocity.x = 0.0
+			u.velocity.z = 0.0
+			u._face_point(outpost_pos)
+			u._is_working_this_frame = true
+			var build_spd := float(GameData.LINEAGE_DATA[u.lineage]["gather_mult"]) * PerkSystem.get_build_speed_mult(faction_dict)
+			outpost.advance_construction(delta * build_spd)
+		return true
+
+	u._work_activity = WorkActivity.OUTPOST
+	if u._carry_amount > 0.0:
+		if u.global_position.distance_to(outpost_pos) > 3.2:
+			u._steer_toward(outpost_pos, u.move_speed, true)
+		else:
+			OutpostRules.add_to_storage(outpost, u._carry_type, u._carry_amount)
+			u._carry_amount = 0.0
+			u._carry_type = ""
+		return true
+
+	if OutpostRules.total_stored(outpost.outpost_storage) >= GameData.OUTPOST_STORAGE_CAPACITY:
+		if u.global_position.distance_to(outpost_pos) > 3.6:
+			u._steer_toward(outpost_pos, u.move_speed, true)
+		else:
+			u.velocity.x = 0.0
+			u.velocity.z = 0.0
+		return true
+
+	var site := OutpostRules.site_by_id(GameState.valley_layout, site_id)
+	var res_key := OutpostRules.site_resource(site)
+	var dep := OutpostRules.find_outpost_deposit(GameState, res_key)
+	var work_pt := outpost_pos + Vector3(2.4, 0.0, 0.0)
+	if dep != null and dep.global_position.distance_to(outpost_pos) <= 45.0:
+		work_pt = dep.global_position
+	if u.global_position.distance_to(work_pt) > 2.8:
+		u._steer_toward(work_pt, u.move_speed, true)
+	else:
+		u.velocity.x = 0.0
+		u.velocity.z = 0.0
+		u._face_point(work_pt)
+		u._is_working_this_frame = true
+		var gather_spd := float(GameData.LINEAGE_DATA[u.lineage]["gather_mult"]) * PerkSystem.get_work_speed_mult(faction_dict)
+		u._outpost_work_timer += delta * gather_spd
+		if u._outpost_work_timer >= GameData.OUTPOST_EXTRACT_INTERVAL:
+			u._outpost_work_timer = 0.0
+			u._carry_type = res_key
+			u._carry_amount = GameData.OUTPOST_EXTRACT_YIELD
+	return true
 
 
 static func _nearest_building(origin: Vector3, buildings: Array) -> Node3D:
@@ -694,13 +803,17 @@ static func respond_to_civilian_threat(u, enemy: Node) -> bool:
 	if _is_valid_self_defense_target(threat):
 		var t_pos := (threat as Node3D).global_position
 		var dist_t: float = u.global_position.distance_to(t_pos)
-		var camp: Vector3 = u._get_home_camp_pos()
-		var at_camp: bool = u.global_position.distance_to(camp) <= 6.0
+		var shelter: Vector3 = u._get_home_camp_pos()
+		if not str(u.assigned_outpost_id).is_empty():
+			var outpost: Node = OutpostRules.get_site_outpost(GameState, str(u.assigned_outpost_id))
+			if outpost != null:
+				shelter = (outpost as Node3D).global_position
+		var at_camp: bool = u.global_position.distance_to(shelter) <= 6.0
 		var was_hit_by_threat: bool = (u._self_defense_timer > 0.0 and u._self_defense_target == threat)
 		if dist_t <= 2.35 or (was_hit_by_threat and dist_t <= 4.2) or (at_camp and dist_t <= 4.5):
 			u._engage_unarmed_self_defense(threat)
 			return true
-		elif dist_t < 8.5:
-			u._steer_toward(camp, u.move_speed * 1.1)
+		elif dist_t < 8.5 and not u._porter_returning:
+			u._steer_toward(shelter, u.move_speed * 1.1)
 			return true
 	return false

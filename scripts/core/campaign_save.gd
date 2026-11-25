@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
@@ -50,6 +51,7 @@ const UNIT_FIELDS := {
 	"buff_armor_bonus": TYPE_FLOAT, "carry_type": TYPE_STRING, "carry_amount": TYPE_FLOAT,
 	"recruit_perks_mult": TYPE_FLOAT, "arena_recovery_remaining": TYPE_FLOAT,
 	"is_arena_champion": TYPE_BOOL, "is_arena_combatant": TYPE_BOOL,
+	"assigned_outpost_id": TYPE_STRING, "porter_cargo": TYPE_DICTIONARY, "porter_returning": TYPE_BOOL,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -178,6 +180,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 	# A snapshot can legitimately have no leader during succession or after defeat.
 	if expected_leader > 0 and saved_leader.is_empty():
 		return {}
+	var valid_sites := _valid_outpost_site_ids()
+	var claimed_sites := {}
 	for building in save["buildings"]:
 		if not _matches(building, BUILDING_FIELDS) or not GameData.BUILDINGS.has(building["building_type"]):
 			return {}
@@ -185,6 +189,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 		if building["pos"] == null or not factions.has(int(building["faction_id"])):
 			return {}
 		if not _unpack_farm_building(building, legacy_clock):
+			return {}
+		if not _unpack_outpost_building(building, valid_sites, claimed_sites):
 			return {}
 	var restored_rider := false
 	for animal in save.get("wildlife", []):
@@ -393,7 +399,49 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 	unit["pos"] = _position(unit.get("pos"))
 	unit["hold_position"] = _position(unit.get("hold_position", unit["pos"]))
 	unit["raid_target_pos"] = _position(unit.get("raid_target_pos", Vector3.ZERO))
+	var out_id: String = str(unit.get("assigned_outpost_id", ""))
+	if not out_id.is_empty() and not _valid_outpost_site_ids().has(out_id):
+		return false
+	if not _is_valid_cargo_dict(unit.get("porter_cargo", {})):
+		return false
 	return unit["pos"] != null and unit["hold_position"] != null and unit["raid_target_pos"] != null
+
+
+static func _valid_outpost_site_ids() -> Dictionary:
+	var ids := {}
+	var world_res := load(Layout.SOURCE_PATH) as World
+	if world_res != null:
+		for site in world_res.outposts:
+			ids[str(site["id"])] = true
+	return ids
+
+
+static func _is_valid_cargo_dict(cargo: Variant) -> bool:
+	if typeof(cargo) != TYPE_DICTIONARY:
+		return false
+	for k in (cargo as Dictionary):
+		if typeof(k) != TYPE_STRING or (not RESOURCE_FIELDS.has(k) and not GameData.SIGNATURE_RESOURCES.has(k)):
+			return false
+		var v: Variant = (cargo as Dictionary)[k]
+		if (typeof(v) != TYPE_INT and typeof(v) != TYPE_FLOAT) or not is_finite(float(v)) or float(v) < 0.0:
+			return false
+	return true
+
+
+static func _unpack_outpost_building(building: Dictionary, valid_sites: Dictionary, claimed_sites: Dictionary) -> bool:
+	if not _matches(building, {"outpost_site_id": TYPE_STRING, "outpost_storage": TYPE_DICTIONARY}, false):
+		return false
+	var site_id: String = str(building.get("outpost_site_id", ""))
+	if not site_id.is_empty():
+		if building["building_type"] != "OUTPOST" or not valid_sites.has(site_id):
+			return false
+		if float(building["hp"]) > 0.0:
+			if claimed_sites.has(site_id):
+				return false
+			claimed_sites[site_id] = true
+	if building.has("outpost_storage") and (building["building_type"] != "OUTPOST" or not _is_valid_cargo_dict(building["outpost_storage"])):
+		return false
+	return true
 
 
 static func _matches(value: Variant, fields: Dictionary, require_all: bool = true) -> bool:

@@ -106,6 +106,10 @@ var is_arena_combatant: bool = false
 var is_arena_opponent: bool = false
 var arena_recovery_remaining: float = 0.0
 var is_arena_champion: bool = false
+var assigned_outpost_id: String = ""
+var _porter_cargo: Dictionary = {}
+var _porter_returning: bool = false
+var _outpost_work_timer: float = 0.0
 
 
 func is_out_of_commission() -> bool:
@@ -1350,6 +1354,10 @@ func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> v
 	_field_aid_applied = false
 	is_raiding = false
 	_retreating_to_heal = false
+	assigned_outpost_id = ""
+	_porter_cargo.clear()
+	_porter_returning = false
+	_outpost_work_timer = 0.0
 	if _selection_ring != null and is_instance_valid(_selection_ring):
 		_selection_ring.visible = false
 	morale = maxf(morale, 72.0)
@@ -1376,6 +1384,10 @@ func _promote_to_leader(player_controlled: bool) -> void:
 	is_child = false
 	is_raiding = false
 	_retreating_to_heal = false
+	assigned_outpost_id = ""
+	_porter_cargo.clear()
+	_porter_returning = false
+	_outpost_work_timer = 0.0
 	role = GameData.Role.WARRIOR
 	has_equipped_weapon = true
 	has_armor = equipped_armor_id != "NONE"
@@ -1400,9 +1412,12 @@ func set_role_and_class(new_role: int, new_warrior_class: int = -1) -> void:
 	if faction_id == 0 and GameState.game_active and not is_leader:
 		GameState.tutorial_assigned_role = true
 	if role == GameData.Role.WARRIOR:
+		assigned_outpost_id = ""
 		if faction_id == 0 and GameState.combat_command_system != null:
 			fire_at_will = bool(GameState.combat_command_system.global_fire_at_will)
 		try_equip_from_stockpile()
+	elif role == GameData.Role.TRAINEE:
+		assigned_outpost_id = ""
 	recalculate_stats(false)
 
 
@@ -2094,6 +2109,17 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 	if _carry_type.is_empty():
 		_carry_amount = 0.0
 	_field_aid_applied = bool(snapshot.get("field_aid_applied", false))
+	assigned_outpost_id = str(snapshot.get("assigned_outpost_id", ""))
+	_porter_returning = bool(snapshot.get("porter_returning", false))
+	_porter_cargo.clear()
+	var saved_cargo: Variant = snapshot.get("porter_cargo", {})
+	if typeof(saved_cargo) == TYPE_DICTIONARY:
+		for rk in (saved_cargo as Dictionary):
+			var amt := maxf(0.0, float((saved_cargo as Dictionary)[rk]))
+			if amt > 0.0:
+				_porter_cargo[str(rk)] = amt
+	if _porter_cargo.is_empty():
+		_porter_returning = false
 	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)
 	_update_hp_bar()
 
@@ -2150,6 +2176,9 @@ func serialize() -> Dictionary:
 		"buff_armor_bonus": _buff_armor_bonus,
 		"carry_type": _carry_type,
 		"carry_amount": _carry_amount,
+		"assigned_outpost_id": assigned_outpost_id,
+		"porter_cargo": _porter_cargo.duplicate(true),
+		"porter_returning": _porter_returning,
 		"recruit_perks_mult": _recruit_perks_mult,
 		"pos": CampaignSave.pack_position(global_position),
 	}

@@ -3,7 +3,10 @@ extends SceneTree
 
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const Data = preload("res://scripts/core/game_data.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const SAVE_PATH := "user://world-economy-probe.json"
+const OUTPOST_SAVE_PATH := "user://world-economy-outposts.json"
 var _state: Node
 var _failures := 0
 
@@ -37,6 +40,7 @@ func _run() -> void:
 		return
 	_state.skip_awakening_guide()
 	await _verify_samples()
+	await _verify_outposts()
 	_state.end_campaign()
 	root.remove_child(main)
 	main.queue_free()
@@ -46,6 +50,20 @@ func _run() -> void:
 	await process_frame
 	_check(_state.load_game(SAVE_PATH) and _state.signature_samples == {"heartwood": true}
 		and _state.factions[0]["resources"].get("heartwood", 0.0) == 2.0, "Cold load preserves the forest stock and spent sample")
+	_state.end_campaign()
+	root.remove_child(main)
+	main.queue_free()
+	await process_frame
+	main = scene.instantiate()
+	root.add_child(main)
+	await process_frame
+	_check(_state.load_game(OUTPOST_SAVE_PATH) and OutpostRules.get_site_outpost(_state, "forest_outpost") != null,
+		"Cold load preserves player Outpost, storage, and stationed worker")
+	var cold_outpost: Node = OutpostRules.get_site_outpost(_state, "forest_outpost")
+	if cold_outpost != null:
+		_check(is_equal_approx(float(cold_outpost.outpost_storage.get("heartwood", 0.0)), 4.0)
+			and OutpostRules.get_outpost_workers(_state, 0, "forest_outpost").size() == 1,
+			"Cold load retains Outpost storage balance and stationed worker assignment")
 	_state.end_campaign()
 	root.remove_child(main)
 	main.queue_free()
@@ -104,6 +122,213 @@ func _verify_samples() -> void:
 	raw.erase("signature_samples")
 	raw["factions"]["0"]["resources"].erase("heartwood")
 	_check(not CampaignSave.unpack(raw).is_empty(), "Earlier Crown Ridges v5 saves read without regional fields")
+
+
+func _verify_outposts() -> void:
+	var fc0: Node = _state.faction_controllers[0]
+	var hud: Control = _state.hud_controller
+	var pc: Node = _state.player_controller
+	var leader: Node3D = _state.get_faction_leader(0)
+	var camp: Node = fc0.spawn_building("CAMPFIRE", _state.valley_layout.camp_position(0), 0.0, true)
+	_state.factions[0]["is_founded"] = true
+	_state.factions[0]["camp_position"] = camp.global_position
+	var res0: Dictionary = _state.factions[0]["resources"]
+	for rk in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
+		res0[rk] = 300.0
+
+	# 1. Level 5 unlock gate in BuildDrawer
+	_tap(KEY_B)
+	await process_frame
+	var build_drawer: Control = hud._drawer_views["BUILD"]
+	var out_btn: Button = _find_tagged_button(build_drawer, "OUTPOST")
+	var place_btn: Button = _find_tagged_button(build_drawer, "place")
+	if _check(out_btn != null, "BuildDrawer lists OUTPOST in Settlement"):
+		out_btn.pressed.emit()
+		await process_frame
+		_check(place_btn != null and place_btn.disabled and place_btn.text == "Requires Tribal Level 5",
+			"OUTPOST is locked at Lv.1 (%s)" % (place_btn.text if place_btn != null else "null"))
+	_tap(KEY_ESCAPE)
+	await process_frame
+
+	var xp_to_5 := 0.0
+	for lv in range(1, 5):
+		xp_to_5 += PerkSystem.xp_for_next_level(lv)
+	_state.award_xp(0, xp_to_5, "Outpost gate test")
+	_tap(KEY_B)
+	await process_frame
+	out_btn = _find_tagged_button(build_drawer, "OUTPOST")
+	place_btn = _find_tagged_button(build_drawer, "place")
+	if out_btn != null:
+		out_btn.pressed.emit()
+		await process_frame
+		_check(place_btn != null and not place_btn.disabled, "OUTPOST unlocks in BuildDrawer at Level 5")
+		place_btn.pressed.emit()
+		await process_frame
+	_check(pc.is_build_mode and pc.blueprint_type == "OUTPOST", "Clicking Place enters OUTPOST build mode")
+
+	# 2. Reject placement off-site, snap & place on forest_outpost, reject duplicate
+	pc._blueprint_ghost.global_position = _state.valley_layout.camp_position(0) + Vector3(12.0, 0.0, 12.0)
+	_check(not pc.blueprint_placement_message().is_empty(), "Outpost placement rejected away from authored sites")
+
+	var forest_site := OutpostRules.site_by_id(_state.valley_layout, "forest_outpost")
+	var forest_pos := OutpostRules.site_world_pos(_state, forest_site)
+	pc._blueprint_ghost.global_position = forest_pos
+	var place_msg: String = pc.blueprint_placement_message()
+	_check(place_msg.is_empty(), "Outpost placement allowed on authored forest_outpost site (%s)" % place_msg)
+	pc._try_place_blueprint()
+	var outpost: Node = OutpostRules.get_site_outpost(_state, "forest_outpost")
+	if not _check(outpost != null and not outpost.is_constructed, "Placed OUTPOST blueprint at forest_outpost"):
+		return
+
+	var bp_empty := outpost._visual_root.get_node_or_null("Stock_Empty") as Node3D
+	var bp_half := outpost._visual_root.get_node_or_null("Stock_Half") as Node3D
+	var bp_full := outpost._visual_root.get_node_or_null("Stock_Full") as Node3D
+	_check((bp_empty == null or not bp_empty.visible) and (bp_half == null or not bp_half.visible)
+		and (bp_full == null or not bp_full.visible), "Outpost blueprint hides Stock_Empty/Half/Full")
+
+	# Duplicate site rejected
+	pc.enter_build_mode("OUTPOST")
+	pc._blueprint_ghost.global_position = forest_pos
+	_check(pc.blueprint_placement_message() == "This outpost site is already claimed.", "Second OUTPOST at same site rejected")
+	pc.exit_build_mode()
+
+	# 3. Construction and Stock_Empty -> Stock_Half -> Stock_Full visibility
+	outpost.advance_construction(outpost.build_time + 0.1)
+	_check(outpost.is_constructed, "Outpost completes construction")
+	var s_empty := outpost._visual_root.get_node_or_null("Stock_Empty") as Node3D
+	var s_half := outpost._visual_root.get_node_or_null("Stock_Half") as Node3D
+	var s_full := outpost._visual_root.get_node_or_null("Stock_Full") as Node3D
+	_check(s_empty != null and s_empty.visible and not s_half.visible and not s_full.visible,
+		"Constructed empty Outpost shows Stock_Empty")
+	OutpostRules.add_to_storage(outpost, "heartwood", 4.0)
+	_check(not s_empty.visible and s_half.visible and not s_full.visible,
+		"Partially stocked Outpost shows Stock_Half")
+	OutpostRules.add_to_storage(outpost, "heartwood", 6.0)
+	_check(not s_empty.visible and not s_half.visible and s_full.visible,
+		"Well-stocked Outpost shows Stock_Full")
+	OutpostRules.take_porter_batch(outpost, 10.0)
+	_check(s_empty.visible and OutpostRules.total_stored(outpost.outpost_storage) <= 0.01,
+		"Emptying Outpost returns visual to Stock_Empty")
+
+	# 4. [E] opens Outposts tab, station worker, harvest into storage, dispatch porter & deliver once
+	var worker: Node = fc0.spawn_colonist(forest_pos + Vector3(2.0, 0.0, 0.0), Data.Lineage.CRAG_BORN, Data.Gender.FEMALE, Data.Role.FORAGER)
+	leader.global_position = _state.ground_for_overhaul(forest_pos + Vector3(3.0, 0.0, 0.0))
+	_state.spatial_index.update_unit(leader)
+	_tap(KEY_E)
+	await process_frame
+	var colony_drawer: Control = hud._drawer_views["COLONY"]
+	_check(hud._active_tab == "COLONY" and colony_drawer._section == "Outposts",
+		"[E] near constructed player Outpost opens Colony -> Outposts tab")
+	var assign_btn: Button = _find_tagged_button(colony_drawer, "outpost-assign:forest_outpost")
+	if _check(assign_btn != null and not assign_btn.disabled, "Outposts tab offers Assign Worker"):
+		assign_btn.pressed.emit()
+		await process_frame
+	_check(worker.assigned_outpost_id == "forest_outpost", "Assign Worker stations colonist at forest_outpost")
+	_tap(KEY_ESCAPE)
+	await process_frame
+
+	# Simulate extraction ticks -> store into outpost -> reach porter batch -> carry home -> deliver once
+	_state.current_phase = Data.SchedulePhase.DAY_WORK
+	var dep := OutpostRules.find_outpost_deposit(_state, "heartwood")
+	var work_pt: Vector3 = dep.global_position if (dep != null and dep.global_position.distance_to(outpost.global_position) <= 45.0) else _state.ground_for_overhaul(forest_pos + Vector3(2.4, 0.0, 0.0))
+	for _cycle in range(3):
+		worker.global_position = work_pt
+		worker._outpost_work_timer = Data.OUTPOST_EXTRACT_INTERVAL
+		worker._day_work_routine(0.1)
+		worker.global_position = outpost.global_position + Vector3(1.0, 0.0, 0.0)
+		worker._day_work_routine(0.1)
+	_check(is_equal_approx(float(outpost.outpost_storage.get("heartwood", 0.0)), Data.OUTPOST_PORTER_BATCH),
+		"Stationed worker harvests regional Heartwood into Outpost storage")
+
+	outpost._outpost_porter_cd = 0.0
+	outpost._physics_process(0.1)
+	_check(worker._porter_returning and is_equal_approx(float(worker._porter_cargo.get("heartwood", 0.0)), Data.OUTPOST_PORTER_BATCH)
+		and OutpostRules.total_stored(outpost.outpost_storage) <= 0.01,
+		"Outpost dispatches porter with batch and clears taken storage")
+
+	var hw_before := float(_state.factions[0]["resources"].get("heartwood", 0.0))
+	worker.global_position = camp.global_position + Vector3(1.5, 0.0, 0.0)
+	worker._day_work_routine(0.1)
+	_check(not worker._porter_returning and worker._porter_cargo.is_empty()
+		and is_equal_approx(float(_state.factions[0]["resources"].get("heartwood", 0.0)), hw_before + Data.OUTPOST_PORTER_BATCH),
+		"Porter delivers batch home once along dropoff")
+
+	# 5. Warm save/load & schema checks
+	OutpostRules.add_to_storage(outpost, "heartwood", 4.0)
+	_check(_state.save_game(OUTPOST_SAVE_PATH) and _state.load_game(OUTPOST_SAVE_PATH),
+		"Warm save/load round-trips Outpost state")
+	var reloaded_outpost: Node = OutpostRules.get_site_outpost(_state, "forest_outpost")
+	_check(reloaded_outpost != null and is_equal_approx(float(reloaded_outpost.outpost_storage.get("heartwood", 0.0)), 4.0)
+		and OutpostRules.get_outpost_workers(_state, 0, "forest_outpost").size() == 1,
+		"Warm load preserves Outpost storage and stationed worker")
+
+	var raw_out: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUTPOST_SAVE_PATH))
+	var bad_site := raw_out.duplicate(true)
+	for b in bad_site["buildings"]:
+		if b["building_type"] == "OUTPOST":
+			b["outpost_site_id"] = "nonexistent_site"
+	_check(CampaignSave.unpack(bad_site).is_empty(), "Unknown outpost_site_id is rejected")
+	var bad_store := raw_out.duplicate(true)
+	for b in bad_store["buildings"]:
+		if b["building_type"] == "OUTPOST":
+			b["outpost_storage"] = {"heartwood": -1.0}
+	_check(CampaignSave.unpack(bad_store).is_empty(), "Negative outpost_storage is rejected")
+	var dup_site := raw_out.duplicate(true)
+	for b in dup_site["buildings"]:
+		if b["building_type"] == "OUTPOST":
+			dup_site["buildings"].append(b.duplicate(true))
+			break
+	_check(CampaignSave.unpack(dup_site).is_empty(), "Duplicate active outpost_site_id is rejected")
+	var legacy_out := raw_out.duplicate(true)
+	for b in legacy_out["buildings"]:
+		b.erase("outpost_site_id")
+		b.erase("outpost_storage")
+	for u in legacy_out["units"]:
+		u.erase("assigned_outpost_id")
+		u.erase("porter_cargo")
+		u.erase("porter_returning")
+	_check(not CampaignSave.unpack(legacy_out).is_empty(), "Earlier v5 saves load cleanly without outpost fields")
+
+	# 6. Raider destroying stocked outpost wipes goods and recalls workers
+	var stationed: Array = OutpostRules.get_outpost_workers(_state, 0, "forest_outpost")
+	reloaded_outpost.take_damage(reloaded_outpost.hp + 50.0, 1)
+	_check(reloaded_outpost.is_destroyed and OutpostRules.total_stored(reloaded_outpost.outpost_storage) == 0.0
+		and (stationed.is_empty() or str(stationed[0].assigned_outpost_id).is_empty()),
+		"Raider destroying Outpost wipes stored goods and recalls stationed workers")
+
+	# 7. Level 5 rival builds an outpost and dispatches a porter under the same rules
+	var fc2: Node = _state.faction_controllers[2]
+	var f2: Dictionary = _state.factions[2]
+	for lv2 in range(1, 5):
+		_state.award_xp(2, PerkSystem.xp_for_next_level(lv2), "Rival Lv5")
+	f2["resources"]["wood"] = 200.0
+	f2["resources"]["stone"] = 200.0
+	fc2._run_rival_leader_ai()
+	var rival_outposts: Array = _state.get_faction_buildings(2, "OUTPOST", false)
+	_check(rival_outposts.size() == 1 and not str(rival_outposts[0].outpost_site_id).is_empty(),
+		"Level 5 rival places an Outpost on an unclaimed authored site")
+	if rival_outposts.size() == 1:
+		var rout: Node = rival_outposts[0]
+		rout.advance_construction(rout.build_time + 0.1)
+		fc2._run_rival_leader_ai()
+		var rworkers := OutpostRules.get_outpost_workers(_state, 2, rout.outpost_site_id)
+		_check(rworkers.size() >= 1, "Rival stations civilian workers at its Outpost")
+		if not rworkers.is_empty():
+			var rw: Node = rworkers[0]
+			rw.global_position = rout.global_position + Vector3(1.5, 0.0, 0.0)
+			OutpostRules.add_to_storage(rout, "heartwood", Data.OUTPOST_PORTER_BATCH)
+			rout._outpost_porter_cd = 0.0
+			rout._physics_process(0.1)
+			_check(rw._porter_returning and float(rw._porter_cargo.get("heartwood", 0.0)) == Data.OUTPOST_PORTER_BATCH,
+				"Rival Outpost dispatches porter with stored regional goods")
+
+
+func _find_tagged_button(scope: Node, key: String) -> Button:
+	for node in scope.find_children("*", "Button", true, false):
+		var btn := node as Button
+		if btn != null and btn.get_meta("drawer_focus", "") == key and btn.is_visible_in_tree():
+			return btn
+	return null
 
 
 func _tap(code: Key) -> void:

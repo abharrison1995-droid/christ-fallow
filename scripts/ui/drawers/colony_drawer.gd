@@ -6,6 +6,7 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const WorkerAI = preload("res://scripts/entities/unit_ai_routines.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 
 const CROP_ACTIONS := ["Sowing", "Tending", "Harvesting"]
 const CROP_APPROACHES := ["Going to sow", "Going to tend", "Going to harvest"]
@@ -42,6 +43,7 @@ var _roster_state: Array[Array] = []
 var _craft_state: Array = []
 var _hire_state: Array = []
 var _arena_state: Array = []
+var _outpost_state: Array = []
 var _roster_rows: Dictionary = {}
 var _tutorial_role_target: int = -1
 var _highlighted_role_controls: int = 0
@@ -107,9 +109,10 @@ func build_content() -> void:
 	_craft_state = _craft_signature()
 	_hire_state = _hire_signature()
 	_arena_state = _arena_signature()
+	_outpost_state = _outpost_signature()
 	var tabs := HBoxContainer.new()
 	self.add_child(tabs)
-	for caption in ["Roster", "Workforce", "Crafting", "Fields & Herds", "Arena"]:
+	for caption in ["Roster", "Workforce", "Crafting", "Fields & Herds", "Outposts", "Arena"]:
 		var sec_name: String = str(caption)
 		var select := Button.new()
 		select.text = sec_name
@@ -134,7 +137,102 @@ func build_content() -> void:
 		"Workforce": _populate_colony_alloc_card(units)
 		"Crafting": _populate_colony_craft_card(GameState.factions[0])
 		"Fields & Herds": _populate_farms()
+		"Outposts": _populate_outposts_card()
 		"Arena": _populate_arena_card(GameState.factions.get(0, {}))
+
+
+func _populate_outposts_card() -> void:
+	var outposts: Array = GameState.get_faction_buildings(0, "OUTPOST", false)
+	if outposts.is_empty():
+		var empty_card := _card(self)
+		var lock_reason: String = GameState.get_building_lock_reason(0, "OUTPOST")
+		var msg := "No Regional Outposts built yet. Build one at an authored regional outpost site via [B] Build -> Settlement."
+		if not lock_reason.is_empty():
+			msg = "Regional Outposts unlock at Tribal Level 5 (%s). Place one on an authored regional outpost site." % lock_reason
+		var info_lbl := Look.label(msg, &"QuietLabel")
+		info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_card.add_child(info_lbl)
+		return
+
+	var available := []
+	for u in GameState.get_faction_units(0, true):
+		if u.is_leader or u.is_child or u.role == GameData.Role.WARRIOR or u.role == GameData.Role.TRAINEE:
+			continue
+		if u.get("is_wounded") == true or u.get("is_arena_combatant") == true:
+			continue
+		if u.has_method("is_out_of_commission") and u.is_out_of_commission():
+			continue
+		if str(u.get("assigned_outpost_id")).is_empty() and u.get("_porter_returning") != true:
+			available.append(u)
+
+	for outpost in outposts:
+		var site_id: String = str(outpost.get("outpost_site_id"))
+		var site := OutpostRules.site_by_id(GameState.valley_layout, site_id)
+		var res_key := OutpostRules.site_resource(site)
+		var card := _card(self, Look.GOLD if outpost.is_constructed else Look.EDGE)
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 6)
+		card.add_child(vb)
+
+		var title_txt := OutpostRules.site_label(site)
+		if not outpost.is_constructed:
+			title_txt += " (Blueprint)"
+		vb.add_child(Look.label(title_txt, &"SectionTitle", 18))
+
+		var stored_parts := PackedStringArray()
+		var storage: Dictionary = outpost.outpost_storage
+		for rk: String in storage:
+			var amt := float(storage[rk])
+			if amt > 0.0:
+				stored_parts.append("%.0f %s" % [amt, GameData.resource_label(rk)])
+		var stored_txt := ", ".join(stored_parts) if not stored_parts.is_empty() else "Empty"
+		var status_lbl := Look.label(
+			"Yield: %s  ·  Stored: %.0f / %.0f (%s)" % [
+				GameData.resource_label(res_key) if not res_key.is_empty() else "Regional",
+				OutpostRules.total_stored(storage),
+				GameData.OUTPOST_STORAGE_CAPACITY,
+				stored_txt,
+			],
+			&"QuietLabel",
+			14
+		)
+		status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vb.add_child(status_lbl)
+
+		var workers := OutpostRules.get_outpost_workers(GameState, 0, site_id)
+		var hdr := HBoxContainer.new()
+		hdr.add_theme_constant_override("separation", 10)
+		vb.add_child(hdr)
+		var w_lbl := Look.label("Stationed Workers: %d / %d" % [workers.size(), GameData.OUTPOST_MAX_WORKERS], &"QuietLabel", 14)
+		w_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hdr.add_child(w_lbl)
+		var assign_btn := Look.button("Assign Worker", func():
+			if available.is_empty():
+				return
+			var pick: Node = available[0]
+			if OutpostRules.assign_worker_to_outpost(GameState, pick, outpost):
+				refresh()
+		)
+		assign_btn.disabled = available.is_empty() or workers.size() >= GameData.OUTPOST_MAX_WORKERS
+		tag(assign_btn, "outpost-assign:" + site_id)
+		hdr.add_child(assign_btn)
+
+		for w in workers:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			vb.add_child(row)
+			var w_name := str(w.get("unit_name"))
+			if w.get("_porter_returning") == true:
+				w_name += " (Carrying goods home)"
+			var nl := Look.label(w_name, &"QuietLabel", 13)
+			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(nl)
+			var rec_btn := Look.button("Recall", func():
+				OutpostRules.recall_worker_from_outpost(w)
+				refresh()
+			)
+			tag(rec_btn, "outpost-recall:%d" % int(w.get("unit_id")))
+			row.add_child(rec_btn)
 
 
 func _populate_farms() -> void:
@@ -215,6 +313,12 @@ func _worker_job(unit: Node, fields: Array) -> String:
 			return "Dusk meal"
 		GameData.SchedulePhase.NIGHT_SLEEP:
 			return "Night rest"
+	if unit.get("_porter_returning") == true:
+		return "Carrying outpost goods home"
+	var outpost_id: String = str(unit.get("assigned_outpost_id"))
+	if not outpost_id.is_empty():
+		var site := OutpostRules.site_by_id(GameState.valley_layout, outpost_id)
+		return "Stationed at %s" % OutpostRules.site_label(site)
 	if unit._carry_amount > 0.0:
 		return "Hauling %s %s" % [str(snappedf(float(unit._carry_amount), 0.01)), String(unit._carry_type).capitalize()]
 	var field: Node = unit._crop_field
@@ -1234,6 +1338,9 @@ func update_live_values() -> void:
 		if _section == "Arena" and _arena_signature() != _arena_state:
 			refresh()
 			return
+		if _section == "Outposts" and _outpost_signature() != _outpost_state:
+			refresh()
+			return
 	if is_instance_valid(_queue_label) and GameState.factions.has(0):
 		var q_arr: Array = GameState.factions[0].get("craft_queue", [])
 		_queue_label.text = _format_queue_text(q_arr)
@@ -1317,6 +1424,18 @@ func _craft_signature() -> Array:
 		sig.append(int(stock.get(str(item_k), 0)))
 	for key in GameData.SIGNATURE_RESOURCES:
 		sig.append(int(f0["resources"].get(key, 0.0)))
+	return sig
+
+
+func _outpost_signature() -> Array:
+	var sig: Array = [GameState.get_building_lock_reason(0, "OUTPOST")]
+	for outpost in GameState.get_faction_buildings(0, "OUTPOST", false):
+		var site_id: String = str(outpost.get("outpost_site_id"))
+		var workers := OutpostRules.get_outpost_workers(GameState, 0, site_id)
+		var worker_sig := []
+		for w in workers:
+			worker_sig.append([int(w.get("unit_id")), w.get("_porter_returning") == true])
+		sig.append([site_id, outpost.is_constructed, OutpostRules.total_stored(outpost.outpost_storage), worker_sig])
 	return sig
 
 

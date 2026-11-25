@@ -117,8 +117,44 @@ static func build_building_stages(mf: Node, building_type: String, faction_color
 
 	if is_blueprint:
 		_apply_material_recursive(root, _make_blueprint_material(mf))
+	elif building_type == "OUTPOST":
+		_add_outpost_stock_nodes(root, mf)
 
 	return root
+
+
+static func _add_outpost_stock_nodes(root: Node3D, mf: Node) -> void:
+	var wood_mat: StandardMaterial3D = mf.make_mat(Color(0.36, 0.22, 0.12), 0.94, Color.BLACK, 0.0, 1.0, "wood")
+	var sack_mat: StandardMaterial3D = mf.make_mat(Color(0.62, 0.50, 0.32), 0.94, Color.BLACK, 0.0, 1.0, "hide")
+	var stone_mat: StandardMaterial3D = mf.make_mat(Color(0.42, 0.41, 0.39), 0.94, Color.BLACK, 0.0, 1.0, "stone")
+
+	var stock_empty := Node3D.new()
+	stock_empty.name = "Stock_Empty"
+	var pallet := BoxMesh.new()
+	pallet.size = Vector3(1.5, 0.08, 1.0)
+	mf.add_mesh(stock_empty, pallet, Vector3(0.0, 0.10, 0.25), wood_mat)
+	root.add_child(stock_empty)
+
+	var stock_half := Node3D.new()
+	stock_half.name = "Stock_Half"
+	stock_half.visible = false
+	mf.add_mesh(stock_half, pallet, Vector3(0.0, 0.10, 0.25), wood_mat)
+	var crate := BoxMesh.new()
+	crate.size = Vector3(0.55, 0.45, 0.50)
+	mf.add_mesh(stock_half, crate, Vector3(-0.35, 0.36, 0.25), sack_mat)
+	var ore := SphereMesh.new()
+	ore.radius = 0.24
+	mf.add_mesh(stock_half, ore, Vector3(0.32, 0.28, 0.25), stone_mat)
+	root.add_child(stock_half)
+
+	var stock_full := Node3D.new()
+	stock_full.name = "Stock_Full"
+	stock_full.visible = false
+	mf.add_mesh(stock_full, pallet, Vector3(0.0, 0.10, 0.25), wood_mat)
+	for offset in [Vector3(-0.42, 0.36, 0.22), Vector3(0.28, 0.36, 0.22), Vector3(-0.08, 0.78, 0.25)]:
+		mf.add_mesh(stock_full, crate, offset, sack_mat)
+	mf.add_mesh(stock_full, ore, Vector3(0.48, 0.32, -0.08), stone_mat)
+	root.add_child(stock_full)
 
 
 static func _add_imported_arena_braziers(mf: Node, stage_node: Node3D, stage_idx: int) -> void:
@@ -867,6 +903,44 @@ static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String,
 					sl.omni_range = 10.0 if stage < 2 else 5.0
 					sl.position = Vector3(0.85, 1.1 if stage < 2 else 0.8, 1.35)
 					root.add_child(sl)
+
+		"OUTPOST":
+			if stage == 3:
+				var deck := BoxMesh.new()
+				deck.size = Vector3(2.8, 0.12, 2.5)
+				mf.add_mesh(root, deck, Vector3(0.0, 0.06, 0.0), char_mat)
+				for x in [-1.1, 1.1]:
+					var stub := CylinderMesh.new()
+					stub.top_radius = 0.10
+					stub.bottom_radius = 0.13
+					stub.height = 0.55
+					mf.add_mesh(root, stub, Vector3(x, 0.26, -0.9), char_mat, Vector3(22.0, 0.0, 18.0 * signf(x)))
+			else:
+				var base := BoxMesh.new()
+				base.size = Vector3(3.0, 0.16, 2.7)
+				mf.add_mesh(root, base, Vector3(0.0, 0.08, 0.0), stone_mat)
+				for x in [-1.25, 1.25]:
+					for z in [-1.1, 1.1]:
+						var post := CylinderMesh.new()
+						post.top_radius = 0.10
+						post.bottom_radius = 0.13
+						post.height = 2.25 if stage < 2 else 1.75
+						var p_rot := Vector3.ZERO if stage == 0 else (Vector3(5.0, 0.0, -4.0) if stage == 1 else Vector3(14.0, 0.0, 12.0))
+						mf.add_mesh(root, post, Vector3(x, post.height * 0.5, z), w_mat, p_rot)
+				var roof := BoxMesh.new()
+				roof.size = Vector3(3.2, 0.20, 2.9)
+				var r_pos := Vector3(0.0, 2.28, 0.0) if stage == 0 else (Vector3(0.0, 2.08, 0.0) if stage == 1 else Vector3(0.15, 1.45, 0.0))
+				var r_rot := Vector3(6.0, 0.0, 0.0) if stage == 0 else (Vector3(14.0, 0.0, -8.0) if stage == 1 else Vector3(24.0, 0.0, 14.0))
+				mf.add_mesh(root, roof, r_pos, th_mat, r_rot)
+				if stage < 2:
+					var banner_pole := CylinderMesh.new()
+					banner_pole.top_radius = 0.05
+					banner_pole.bottom_radius = 0.06
+					banner_pole.height = 2.9
+					mf.add_mesh(root, banner_pole, Vector3(1.35, 1.45, 1.05), dw_mat)
+					var banner := BoxMesh.new()
+					banner.size = Vector3(0.10, 0.65, 0.42)
+					mf.add_mesh(root, banner, Vector3(1.35, 2.55, 1.26), banner_mat, Vector3.ZERO, "FactionTrim")
 
 		"ARENA_PIT":
 			var sand_mat: StandardMaterial3D = mf.make_mat(Color(0.56, 0.45, 0.30), 0.96, Color.BLACK, 0.0, 1.0, "ground")

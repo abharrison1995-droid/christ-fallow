@@ -35,9 +35,20 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O4b world economy (Step 1 complete).** Signature resources (Step 1) are implemented and verified across all 8 Crown Ridges regions, building/Tier 3 gear costs, UI labels, and v5 persistence. Next: Outposts (Step 2), TravellingGroups physical traffic (Step 3), distance rings (Step 4), distant colony simulation (Step 5), and pacing playtests (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 1 results](#o4b-step-1-signature-resources-verification)
+2. **Continue O4b world economy (Steps 1–2 complete).** Signature resources (Step 1) and Level 5 regional Outposts (Step 2) are implemented and verified, including local storage, procedural `Stock_Empty`/`Half`/`Full` contract visuals, stationed workers, porters, raid destruction, rival outposts, and v5 persistence. Next: TravellingGroups physical traffic (Step 3), distance rings (Step 4), distant colony simulation (Step 5), and pacing playtests (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 2 results](#o4b-step-2-outposts-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O4b Step 2 outposts verification
+
+All runs used `--height-dir=$terrainTiles` at 1280×720, `--fixed-fps 60 --disable-vsync --quit-after 7000`, Forward+ Vulkan, with fresh isolated scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` per run.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_world_economy` | Exit 0, clean log. Level 5 `OUTPOST` gate, site snap/uniqueness, `Stock_Empty`/`Half`/`Full`, `[E]` Outposts drawer, worker harvest, porter batch delivery, raider storage wipe, Level 5 rival outpost & porter, and warm/cold v5 round trips + invalid save rejection passed. `cf-21df0a/godot.log` |
+| `verify_perks_leveling` | Exit 0, clean log. `OUTPOST` Level 5 gate and perks/training regression passed. `cf-07bf54/godot.log` |
+| `verify_campaign_save` | Exit 0 (190 checks), clean log. Full v5 save/load suite passed. `cf-2b20ae/godot.log` |
+| `verify_overhaul_progression` | Exit 0, clean log. Guided/settlement/combat openings and rival XP rules passed. `cf-05d830/godot.log` |
 
 ### O4b Step 1 signature resources verification
 
