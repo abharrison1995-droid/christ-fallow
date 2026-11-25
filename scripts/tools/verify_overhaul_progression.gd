@@ -3,6 +3,7 @@ extends SceneTree
 
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const OpeningProbe = preload("res://scripts/tools/overhaul_opening_probe.gd")
 
 var _state: Node
@@ -107,8 +108,9 @@ func _verify_discovery() -> void:
 	_state.player_controller._try_interact_or_harvest()
 	_state.player_controller._try_interact_or_harvest()
 	var rival_xp: Dictionary = _state.factions[1]["xp_by_source"]
+	var r1_mult: float = DistanceRingRules.xp_multiplier(_state, 1)
 	_check(is_equal_approx(_source_xp("First contact"), 36.0)
-		and is_equal_approx(float(rival_xp.get("First contact", 0.0)), 36.0),
+		and is_equal_approx(float(rival_xp.get("First contact", 0.0)), 36.0 * r1_mult),
 		"Meeting a live rival through the interaction credits both tribes once")
 	_state.modify_opinion(0, 1, 100)
 	_state.combat_command_system.propose_alliance(1)
@@ -187,13 +189,14 @@ func _verify_rivals() -> void:
 	var lodge: Node3D = lodges[0]
 	_place(builder, lodge.global_position + Vector3.RIGHT * 2.5)
 	builder._day_work_routine(12.0)
-	_check(lodge.is_constructed and faction["xp_by_source"].get("First construction", 0.0) == 18.0,
+	var r1_mult: float = DistanceRingRules.xp_multiplier(_state, RIVAL)
+	_check(lodge.is_constructed and is_equal_approx(float(faction["xp_by_source"].get("First construction", 0.0)), 18.0 * r1_mult),
 		"Completing the Lodge through the worker routine earns first-construction XP")
 	var pit: Node3D = _state.get_faction_buildings(RIVAL, "CRAFTING_PIT", true)[0]
 	_place(builder, pit.global_position + Vector3.RIGHT * 2.5)
 	builder._day_work_routine(12.0)
-	_check(faction["xp_by_source"].get("Equipment crafted", 0.0) == 1.0,
-		"Finishing a queued item earns the same crafting XP as the player")
+	_check(is_equal_approx(float(faction["xp_by_source"].get("Equipment crafted", 0.0)), 1.0 * r1_mult),
+		"Finishing a queued item earns the scaled crafting XP for the rival ring")
 	print("RIVAL COLONY XP ", faction["xp_by_source"])
 
 

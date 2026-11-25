@@ -266,8 +266,13 @@ static func _unpack_farm_building(building: Dictionary, legacy_clock: bool) -> b
 
 static func _unpack_livestock(animal: Dictionary, factions: Dictionary, legacy_clock: bool) -> bool:
 	if not _matches(animal, {"owner_faction": TYPE_INT, "maturity_remaining": TYPE_FLOAT,
-		"training_feeds": TYPE_INT, "rider_unit_id": TYPE_INT, "tame_cooldown": TYPE_FLOAT}, false):
+		"training_feeds": TYPE_INT, "rider_unit_id": TYPE_INT, "tame_cooldown": TYPE_FLOAT,
+		"ring_scale": TYPE_FLOAT}, false):
 		return false
+	if animal.has("ring_scale"):
+		var rscale := float(animal["ring_scale"])
+		if rscale < 0.5 or rscale > 3.0:
+			return false
 	var owner := int(animal.get("owner_faction", -1))
 	var training := int(animal.get("training_feeds", 0))
 	var maturity := float(animal.get("maturity_remaining", 0.0))

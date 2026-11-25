@@ -6,6 +6,7 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
 const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
+const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
 
@@ -450,7 +451,8 @@ func _spawn_wildlife() -> void:
 		for i in range(territory[2]):
 			var point := _dry_spawn_point(center, 1.0, 16.0)
 			if point != Vector3.INF:
-				_spawn_animal(territory[0], point)
+				var animal := _spawn_animal(territory[0], point)
+				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
 
 
 func _spawn_animal(animal_type: String, pos: Vector3) -> CharacterBody3D:
@@ -500,12 +502,16 @@ func _spawn_rival_colonies() -> void:
 		var camp: Vector3 = fdata["camp_position"]
 		var lin: int = int(fdata["primary_lineage"])
 		var spec: int = int(fdata["weapon_specialty"])
+		var ring: String = DistanceRingRules.faction_ring(GameState, fid)
+		var ring_bonus: Dictionary = DistanceRingRules.starting_rival_bonus(ring)
 
 		# Core buildings
 		fc.spawn_building("CAMPFIRE", camp, 0.0, true)
 		fc.spawn_building("SACRED_TOTEM", camp + Vector3(0.0, 0.0, -6.0) * spacing, 0.0, true)
 		fc.spawn_building("SLEEPING_HUT", camp + Vector3(-8.0, 0.0, -3.0) * spacing, 0.4, true)
 		fc.spawn_building("SLEEPING_HUT", camp + Vector3(8.0, 0.0, -3.0) * spacing, -0.4, true)
+		for h_i in range(int(ring_bonus["huts"])):
+			fc.spawn_building("SLEEPING_HUT", camp + Vector3(0.0, 0.0, -10.5 - float(h_i) * 5.0) * spacing, 0.0, true)
 		fc.spawn_building("CRAFTING_PIT", camp + Vector3(-6.0, 0.0, 6.0) * spacing, 0.0, true)
 		fc.spawn_building("WEAPON_RACK", camp + Vector3(6.0, 0.0, 6.0) * spacing, 0.0, true)
 		fc.spawn_building("PALISADE_WALL", camp + Vector3(0.0, 0.0, 12.0) * spacing, 0.0, true)
@@ -514,10 +520,11 @@ func _spawn_rival_colonies() -> void:
 		if fid == 4:
 			fc.spawn_building("WATCHTOWER", camp + Vector3(-7.0, 0.0, 11.0) * spacing, 0.0, true)
 
-		# Leader + 4 Warriors (including Brutes & Javelineers) + 4 Citizens
+		# Leader + 4 Warriors (plus outer-ring bonus) + 4 Citizens (plus outer-ring bonus)
 		fc.spawn_colonist(camp + Vector3(0.0, 0.0, 2.5), lin, GameData.Gender.MALE, GameData.Role.WARRIOR, true, false, false, fdata["leader_name"])
-		for w_i in range(4):
-			var w: Node = fc.spawn_colonist(camp + Vector3(-4.5 + float(w_i) * 3.0, 0.0, 5.0), lin, GameData.Gender.MALE if w_i % 2 == 0 else GameData.Gender.FEMALE, GameData.Role.WARRIOR, false)
+		var warrior_count := 4 + int(ring_bonus["warriors"])
+		for w_i in range(warrior_count):
+			var w: Node = fc.spawn_colonist(camp + Vector3(-4.5 + float(w_i) * 2.5, 0.0, 5.0), lin, GameData.Gender.MALE if w_i % 2 == 0 else GameData.Gender.FEMALE, GameData.Role.WARRIOR, false)
 			var w_cls: int = spec
 			if w_i == 2:
 				w_cls = GameData.WarriorClass.BRUTE if fid == 1 else GameData.WarriorClass.JAVELINEER
@@ -525,8 +532,10 @@ func _spawn_rival_colonies() -> void:
 				w_cls = GameData.WarriorClass.ARCHER if spec != GameData.WarriorClass.ARCHER else GameData.WarriorClass.SPEARMAN
 			w.set_role_and_class(GameData.Role.WARRIOR, w_cls)
 		var citizen_roles := [GameData.Role.FORAGER, GameData.Role.LUMBERJACK, GameData.Role.STONEKNAPPER, GameData.Role.SHAMAN]
-		for c_i in range(4):
-			fc.spawn_colonist(camp + Vector3(-4.5 + float(c_i) * 3.0, 0.0, -2.5), lin, GameData.Gender.FEMALE if c_i % 2 == 0 else GameData.Gender.MALE, citizen_roles[c_i], false)
+		var citizen_count := 4 + int(ring_bonus["civilians"])
+		for c_i in range(citizen_count):
+			var c_role: int = citizen_roles[c_i % citizen_roles.size()]
+			fc.spawn_colonist(camp + Vector3(-4.5 + float(c_i) * 2.5, 0.0, -2.5), lin, GameData.Gender.FEMALE if c_i % 2 == 0 else GameData.Gender.MALE, c_role, false)
 
 
 func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:

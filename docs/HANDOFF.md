@@ -35,9 +35,21 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O4b world economy (Steps 1–3 complete).** Signature resources (Step 1), Level 5 regional Outposts (Step 2), and `TravellingGroups` physical traffic (Step 3) are implemented and verified, including portal-routed raids, outpost porters, tribute porters, and scouts with 400 m / 460 m detail hysteresis, strict per-ID conservation ledger, road ambush loss, truce turn-back, and v5 persistence. Next: distance rings (Step 4), distant colony simulation (Step 5), and pacing playtests (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 3 results](#o4b-step-3-travelling-groups-verification)
+2. **Continue O4b world economy (Steps 1–4 complete).** Signature resources (Step 1), Level 5 regional Outposts (Step 2), `TravellingGroups` physical traffic (Step 3), and Distance Rings (`DistanceRingRules`, Step 4: `1.5×` outer rival XP, larger outer starts, `1.0×`/`1.15×`/`1.35×` wildlife/apex/nomad scaling, shrine tiers `1`/`2`/`3`, idempotent v5 `ring_scale`) are implemented and verified. Next: distant colony simulation (Step 5) and pacing playtests (Step 6). [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 4 results](#o4b-step-4-distance-rings-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O4b Step 4 distance rings verification
+
+All runs used `--height-dir=$terrainTiles` at 1280×720, `--fixed-fps 60 --disable-vsync --quit-after 7000`, Forward+ Vulkan, with fresh isolated scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` per run.
+
+| Script | Result and scratch log |
+| --- | --- |
+| `verify_distance_rings` | Exit 0 (21 PASS, 0 errors). Crown Ridges ring mapping, shrine tiers `1`/`2`/`3`, `1.5×` outer rival XP (`30` vs `20`), `11` vs `9` pop / `3` vs `2` huts outer starts, `1.0×`/`1.15×`/`1.35×` wildlife & apex scaling without double-scaling across warm/cold reloads, out-of-range `ring_scale` rejection, and nomad cave stat scaling passed. `cf-84ccad/godot.log` |
+| `verify_overhaul_progression` | Exit 0 (28 PASS, 0 errors). Guided/settlement/combat openings and outer rival `1.5×` XP scaling passed. `cf-3f619d/godot.log` |
+| `verify_crown_ridges` | Exit 0 (48 PASS, 0 errors). Crown Ridges layout, spawn protection, routes, map, wildlife, and reload passed. `cf-859ffd/godot.log` |
+| `verify_colony_upkeep` | Exit 0 (23 PASS, 0 errors). Daily upkeep, Warhorn, births, and hiring passed. `cf-c94d48/godot.log` |
+| `verify_campaign_save` | Exit 0, clean log. Full v5 save/load suite passed. `cf-369c78/godot.log` |
 
 ### O4b Step 3 travelling groups verification
 

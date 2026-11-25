@@ -3,6 +3,7 @@ extends Node
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER"]
 
 var faction_id: int = 0
@@ -223,14 +224,21 @@ func _process_caveman_faction(delta: float) -> void:
 		return
 
 	var cave: Node = caves[randi() % caves.size()]
+	var cave_scale: float = DistanceRingRules.nomad_scale(DistanceRingRules.ring_at_pos(GameState, cave.global_position))
 	var pack_size := randi_range(2, 3)
 	for i in range(pack_size):
 		var offset := Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0))
 		var gender := GameData.Gender.MALE if i % 2 == 0 else GameData.Gender.FEMALE
 		var archetype := GameData.FLINTMASK_SCOUT if i == pack_size - 1 else ""
 		var title := "Flintmask Scout" if not archetype.is_empty() else ""
-		spawn_colonist(cave.global_position + offset, GameData.Lineage.CAVEMAN, gender, GameData.Role.WARRIOR,
+		var caveman: Node = spawn_colonist(cave.global_position + offset, GameData.Lineage.CAVEMAN, gender, GameData.Role.WARRIOR,
 			false, false, true, title, archetype)
+		if caveman != null and not is_equal_approx(cave_scale, 1.0):
+			caveman.base_hp_stat *= cave_scale
+			caveman.base_melee_stat *= cave_scale
+			caveman.base_ranged_stat *= cave_scale
+			caveman.recalculate_stats(true)
+			caveman.hp = caveman.max_hp
 
 	if GameState.factions.has(0) and GameState.factions[0]["is_founded"]:
 		var msg := "Nomadic Cavemen emerged from a bone-cave and are prowling for a raid!"

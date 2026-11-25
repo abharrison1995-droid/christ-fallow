@@ -25,6 +25,7 @@ var is_dead: bool = false
 var is_arena_opponent: bool = false
 var home_pos: Vector3 = Vector3.ZERO
 var owner_faction := -1
+var ring_scale: float = 1.0
 var pen_position: Variant = null
 var maturity_remaining := 0.0
 var training_feeds := 0
@@ -187,9 +188,20 @@ func refresh_health_bar() -> void:
 	_hp_fill.visible = show
 
 
+func apply_ring_scale(p_scale: float) -> void:
+	if is_arena_opponent:
+		return
+	var data: Dictionary = GameData.WILDLIFE_DATA.get(animal_type, GameData.WILDLIFE_DATA["DEER"])
+	ring_scale = clampf(p_scale, 0.5, 3.0)
+	max_hp = float(data["hp"]) * ring_scale
+	damage = float(data["damage"]) * ring_scale
+	hp = max_hp
+
+
 func restore_snapshot(snapshot: Dictionary) -> void:
+	apply_ring_scale(float(snapshot.get("ring_scale", 1.0)))
 	home_pos = snapshot["home_pos"]
-	hp = float(snapshot["hp"])
+	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)
 	rotation.y = float(snapshot["rot_y"])
 	owner_faction = int(snapshot.get("owner_faction", -1))
 	pen_position = snapshot.get("pen_position")
@@ -211,6 +223,8 @@ func serialize() -> Dictionary:
 		"home_pos": CampaignSave.pack_position(home_pos),
 		"rot_y": rotation.y,
 	}
+	if not is_equal_approx(ring_scale, 1.0):
+		snapshot["ring_scale"] = ring_scale
 	if owner_faction >= 0:
 		snapshot.merge({"owner_faction": owner_faction, "maturity_remaining": maturity_remaining,
 			"training_feeds": training_feeds, "rider_unit_id": rider_unit_id})

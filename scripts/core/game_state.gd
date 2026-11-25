@@ -33,6 +33,7 @@ const TerrainCache = preload("res://scripts/core/campaign_terrain_cache.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
+const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
 
@@ -783,6 +784,7 @@ func award_milestone_xp(faction_id: int, milestone: String, amount: float, sourc
 func award_xp(faction_id: int, amount: float, source: String = "Other") -> void:
 	if amount <= 0.0 or not is_finite(amount) or faction_id == 5 or not factions.has(faction_id):
 		return
+	amount *= DistanceRingRules.xp_multiplier(self, faction_id)
 	if source.is_empty():
 		source = "Other"
 	var fdata: Dictionary = factions[faction_id]
