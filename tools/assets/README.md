@@ -2,7 +2,7 @@
 
 The generators use Blender 4.5 LTS and the game imports their GLBs with Godot 4.3 Forward+. The pipeline was tested with Blender 4.5.16.
 
-Use the [asset catalog](CATALOG.md) to find lineage bodies, kits, and other asset types. The [asset overhaul](OVERHAUL.md) covers rollout and combat design. The [pipeline plan](PLAN.md) records the completed tooling and leader trial.
+Use the [asset catalog](CATALOG.md) to find lineage bodies, kits, and other asset types. The [asset overhaul](OVERHAUL.md) covers rollout and combat design, and the [promotion handoff](PROMOTION_HANDOFF.md) maps every staged O0-verified pack across Waves 6–10 to its target overhaul phase and `assets/` path. The [pipeline plan](PLAN.md) records the completed tooling and leader trial.
 
 ## Build and review
 

@@ -173,3 +173,14 @@ These models live under [the examples directory](examples/README.md) and can be 
 | **9C A8 Wounds, UI Icons & VFX** | 10 | `wound_overlays_64px_atlas.png` + index (`24` decals across `skin`/`fur`/`scale`/`hide` × `reduced`/`full`), `combat_icons_{64,32,20}px_atlas.png` + index (ochre stamp), `3` VFX sheets (`fx_waypoint_smoke`, `fx_shrine_activate`, `fx_lava_embers`) + `3` `*_reduced_motion.png` stills |
 | **9D A7 Combat Sound Effects** | 32 | `32` mono 16-bit 44,100 Hz WAVs (`16` cues × `_a`/`_b`, peak `<= -1.0 dBFS`, `-55.9/-75.1 dB` loop seam on `breath_exhausted_{a,b}`) + combined `variant_groups_o5_preview.json` |
 
+## Wave 10A–10D Staged Final Completion Pack (Gallery GA-Wave10 — Pending Owner Review)
+
+**Status: Pending Owner Review — `outpost_stages.glb` (`1/1` PASS, `362.5 KB`) + `7` A4 Map Art PNGs + `28` World/Creature WAV & OGG files + `8` Pre-Dressing G3 Mood Boards staged in [Gallery GA-Wave10](../../captures/galleries/ga-wave10/index.html); `0 B` added to tracked `assets/`.** Isolated Godot 4.3 `--import` passed `36/36` with `0` errors. See [PROMOTION_HANDOFF.md](PROMOTION_HANDOFF.md) for phased integration mapping across `VS`, `O4–O10`.
+
+| Sub-Wave | Count | Staged Scope & Contract Verification |
+| --- | ---: | --- |
+| **10A O0/O9 Outpost (`A5`)** | 1 | `outpost_stages.glb` (`528/1484` tris): 4 stages + 6 handcrafted `Dress_<Lineage>_Kit` + `FX_Smoke_1`/`FX_Ember_1` + root `Stock_Empty`, `Stock_Half`, `Stock_Full` |
+| **10B A4 Map & Radar Art Pack** | 7 | `barkcloth_tile_{512,256}.png`, `map_pictograms_{32,24,16}px_atlas.png` + `map_pictograms_index.json`, `map_compass_rose_128.png`, `radar_bezel_256.png` |
+| **10C A7 World Audio & Music** | 28 | `24` mono 16-bit 44,100 Hz WAVs (`6` Shrine/Prog + `6` Wildlife/Apex cues × `_a`/`_b`) + `4` stereo 16.0 s `.ogg` music loops + `variant_groups_full_preview.json` |
+| **10D G3 Region Mood Boards** | 8 | `8` pre-dressing 3D diorama reference renders (`1` per Crown Ridges biome) using approved Waves 6–8 GLBs + O9 lineage buildings |
+

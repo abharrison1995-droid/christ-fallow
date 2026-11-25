@@ -130,7 +130,7 @@ def _classify_glb(path: Path) -> str:
         return "a3_apex"
     if stem.startswith("wildlife_") or stem in LIVE_WILDLIFE_STEMS:
         return "a3_wildlife"
-    if stem.endswith("_o9_stages"):
+    if stem.endswith("_o9_stages") or stem == "outpost_stages":
         return "o9_building"
     if stem.startswith("plinth_"):
         return "o9_plinth"
@@ -480,6 +480,10 @@ def validate_glb(path: Path) -> tuple[bool, str, dict]:
             errors.append(f"Stage_Intact + 1 dressing set {intact_with_one_dress} > 1600")
         if total_with_one_dress > 4500:
             errors.append(f"All 4 stages + 1 dressing set {total_with_one_dress} > 4500")
+        if path.stem == "outpost_stages":
+            for req_stock in ("Stock_Empty", "Stock_Half", "Stock_Full"):
+                if req_stock not in root_names:
+                    errors.append(f"outpost_stages missing direct root child '{req_stock}'")
 
     elif kind == "o9_plinth":
         if total_tris > 1600:
