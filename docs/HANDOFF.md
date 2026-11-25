@@ -10,6 +10,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
+- **Post-overhaul roadmap (O14–O16) documented as Proposed:** Phases [O14 (Living Tribe)](LIVING_TRIBE.md), [O15 (Living Valley)](LIVING_VALLEY.md), and O16 (Living Wilderness, deferred) are formalized at the end of [OVERHAUL_PLAN.md](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) with architecture and verification specs; implementation remains gated on owner review and active O3/O4a work.
 
 [O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [O0 exit](OVERHAUL_PLAN.md#o0-exit)
 
@@ -37,6 +38,13 @@ Read the resume section first. Then read the overhaul plan for the current phase
 2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
 
    [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
+3. **Resume O4a in progress (uncommitted Step 1 across 17 `scripts/` files).** When the prior gameplay session paused on usage limits, **O4a Step 1 ("Time")** was coded in the working tree across 17 files (`scripts/core/`, `scripts/entities/`, `scripts/systems/`, `scripts/tools/`), awaiting verification and commit:
+   - **What is already coded (uncommitted):** `GameData.DAY_LENGTH_SECONDS = 1200.0`, `LEGACY_DAY_LENGTH_SECONDS = 180.0`, `DAILY_INTERVAL_MULT`, `CHILD_GROWTH_SECONDS = 3.0 * DAY_LENGTH_SECONDS`, `GameState.BANDIT_GRACE_DURATION = 1200.0` + `_tick_peace_buffer()`, scaled `Farming` intervals (`CROP_GROW_TIME`, `PEN_INTERVAL`, `MATURITY_TIME`), scaled dusk heal / birth / shaman prayer / blessing cooldowns (`BlessingEffects.PLAYER_COOLDOWN`, `RIVAL_COOLDOWN`), `CampaignSave` `day_length_seconds` validation & legacy `180 s -> 1,200 s` fraction-preserving scaling, `TimeHarness.jump_days()` Peace Buffer tick, and updates to `verify_campaign_save.gd`, `verify_diplomacy_leaders.gd`, `verify_farming_taming.gd`, `verify_opening_tutorial.gd`, `verify_perks_leveling.gd`, and `verify_time_harness.gd`.
+   - **Immediate resume actions:**
+     1. Run the updated O4a Step 1 verifiers (`verify_time_harness.gd` with `--time-scale=8` and sufficient `--quit-after` for a `1,200 s` simulated day, `verify_campaign_save.gd`, `verify_opening_tutorial.gd`, `verify_farming_taming.gd`, `verify_diplomacy_leaders.gd`, `verify_perks_leveling.gd`) plus `verify_crown_ridges.gd` in isolated scratch `APPDATA` / `CHRIST_FALLOW_QA_APPDATA`, and audit any remaining suites for hardcoded `180.0` / `210.0` clock assumptions.
+     2. Record results and commit O4a Step 1 cleanly on `overhaul`.
+     3. Continue sequentially with **O4a Steps 2–8** (XP rework & per-source logging, level unlocks & perk rework, daily Food upkeep / warrior beds & weapons / Warhorn tool-fighter militia / housing + food cap `80`, 5 warrior ranks & Lv.4/Lv.8 gear gates, birth/nomad/riding unlocks, rival activity XP, and O4a verifier rewrites + economy/upkeep verifier).
+     4. **Scope guardrail:** Phases **O14–O16** are committed separately as **Proposed post-O12** documentation only—do **not** alter O4a's automatic `1,200 s` day rollover, O4b–O12 rules, or pre-O14 save contracts prematurely.
 
 ### O3 verification
 
@@ -314,7 +322,11 @@ The [overhaul plan](OVERHAUL_PLAN.md) turns them into phases O0–O12, together 
 | [AGENTS.md](../AGENTS.md) | Runtime flow, Quick File Router, game invariants, Godot 4.3 GDScript strictness rules, and verification commands. |
 | [README.md](../README.md) | Player-facing overview, controls, implemented systems, fresh-checkout setup, and project guide links. |
 | [docs/HANDOFF.md](#resume-development) | Current overhaul status, next actions, branches, verified baseline, and cross-device setup. |
-| [docs/OVERHAUL_PLAN.md](OVERHAUL_PLAN.md) | Overhaul phases O0–O13, owner gates and galleries, per-step status, and the version 5 save fields. Read the current phase before starting work. |
+| [docs/OVERHAUL_PLAN.md](OVERHAUL_PLAN.md) | Overhaul phases O0–O13 plus proposed post-overhaul phases O14–O16, owner gates and galleries, per-step status, and save schema evolution. Read the current phase before starting work. |
+| [docs/LIVING_TRIBE.md](LIVING_TRIBE.md) | **Proposed (O14):** Daily cycle, player exhaustion, sleep report, unified workforce reservations, occupational clips, autonomous NPC needs/personality, recreation, relationships, housing slots, and generations. |
+| [docs/LIVING_VALLEY.md](LIVING_VALLEY.md) | **Proposed (O15) / Deferred (O16):** Dynamic `O15A-0` registries, Disband vs. Vassal conquest, selective recruitment, persistent ruins, production tribute, rebellions, nomadic resettlement, post-victory sandbox, and O16 wilderness ecology. |
+| [docs/SIMULATION_ARCHITECTURE.md](SIMULATION_ARCHITECTURE.md) | **Proposed (O14–O16):** Component ownership, `O15A-0` dependency reorder, 12-step sleep boundary, 3-tier simulation fidelity, `v5 -> v6` save migration, and multi-agent review gates. |
+| [docs/VERIFICATION_PLAN.md](VERIFICATION_PLAN.md) | **Proposed (O14–O16):** Acceptance criteria, existing verifier regression map, 13 proposed test suites, benchmark protocol, and recommended starter slice (`O14A-1`). |
 | [tools/assets/OVERHAUL_ASSET_BRIEF.md](../tools/assets/OVERHAUL_ASSET_BRIEF.md) | The asset agent's brief, batches and branch ownership for the overhaul. |
 | [docs/ROADMAP.md](ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
 | [docs/CURRENT_FEATURES.md](CURRENT_FEATURES.md) | Current feature inventory, the overhaul brief with all four interview decision sets, combat controls comparison, and levelling baseline. |

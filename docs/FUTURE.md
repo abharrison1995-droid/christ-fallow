@@ -125,3 +125,13 @@ All five proposals shipped in Phase 10A. The table preserves their original rank
 | 3 | [Command-zoom combat cues](#10a-3-large-battle-command-zoom-readability) | Players can distinguish bow shots, javelin throws, and heavy impacts at command zoom. |
 | 4 | [River Fish Weir](#10a-4-river-fish-weir-promotion) | A river settlement gains a daytime source of Food. |
 | 5 | [Optional map fog](#10a-5-optional-world-map-fog-of-war) | Players can uncover the valley through scouting. |
+
+---
+
+## Post-Overhaul Living Civilization Proposals *(Proposed)*
+
+> **Status: Proposed (O14–O15) / Deferred (O16)** — Not yet implemented. Formalized onto the end of the [Overhaul Plan](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) following Phase O12:
+
+- **Phase O14 — The Living Tribe:** Player-paced daily schedule & exhaustion checkpoint, Medieval Dynasty-style physical occupations with unified slot reservations, autonomous NPC needs/personality utility AI, evening village recreation & sparse social relationships, explicit housing bed slots, rival settlement life, and households/generations. [Detailed design](LIVING_TRIBE.md)
+- **Phase O15 — The Living Valley:** Dynamic faction and settlement registries (`O15A-0`), Disband vs. Vassal conquest reformation with selective recruitment and persistent ruins, production-based percentage tribute, loyalty-driven rebellions, nomadic resettlement, rival politics, and Endless Civilization continue mode. [Detailed design](LIVING_VALLEY.md)
+- **Architectural & Verification Plans:** Cross-system dependency graph, 3-tier simulation fidelity, `v5 -> v6` save migration, measurable acceptance gates, and starter slice `O14A-1`. [Simulation Architecture](SIMULATION_ARCHITECTURE.md) · [Verification Plan](VERIFICATION_PLAN.md)

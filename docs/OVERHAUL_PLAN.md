@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 25 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. [O1](#o1--world-layout-sketch-gate-g1) and the [O2 engine](#o2--terrain-navigation-and-camera-engine) are complete. [O3](#o3--playable-blockout-gate-g2) mounts the Crown Ridges terrain, navigation, and grounded controls in the blockout campaign. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 25 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. [O1](#o1--world-layout-sketch-gate-g1) and the [O2 engine](#o2--terrain-navigation-and-camera-engine) are complete. [O3](#o3--playable-blockout-gate-g2) mounts the Crown Ridges terrain, navigation, and grounded controls in the blockout campaign. Post-overhaul **Phases O14–O16** ([Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -85,6 +85,9 @@ flowchart LR
   O6 --> O12[O12 Integration and release]
   O10 --> O12
   O11 --> O12
+  O12 --> O14["O14 The Living Tribe (Proposed)"]
+  O14 --> O15["O15 The Living Valley (Proposed)"]
+  O15 --> O16["O16 The Living Wilderness (Deferred)"]
 ```
 
 | Phase | Depends on | Can run alongside | Owner gate |
@@ -103,10 +106,13 @@ flowchart LR
 | O9 Building overhaul | O8 kit conventions, O2 placement | O6, O7 | **GB** |
 | O10 World dressing | O7, O8, O9 | O11 | **G3** |
 | O11 Mounted units | O5, O4b, and its own interview | O10 | Mounted design approval |
-| O12 Integration and release | All | — | Release approval |
+| O12 Integration and release | All O0–O11, O13 | — | Release approval |
 | O13 Caveman voices and knockback | O0. Lands before O5. | O1–O4a, O8 | **GA-V** voice takes, knockback table |
+| O14 The Living Tribe *(Proposed)* | O4a, O4b, O5, O9, O13 (post-O12) | Asset batch `GA-L` clips | Living Tribe design & slice gates |
+| O15 The Living Valley *(Proposed)* | O14A, O14E, O4b, `O15A-0` registries | Post-O14 UI/map polish | Vassalage & Endless Valley gates |
+| O16 The Living Wilderness *(Deferred / Proposed)* | O15 stability & performance gates | — | Wilderness ecology scope review |
 
-The critical path runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Combat (O5) and progression rules (O4a) start immediately after O0 on the current development valley. That keeps them off the critical path. The asset agent starts its layout-independent batches as soon as the O0 contracts are published. O13, caveman voices and weapon knockback, is also off the critical path. It runs after O0 and lands before O5.
+The critical path through O12 runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Post-overhaul expansion continues on **O14 → O15 → O16** as documented in [Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), [Simulation Architecture](SIMULATION_ARCHITECTURE.md), and [Verification Plan](VERIFICATION_PLAN.md). Combat (O5) and progression rules (O4a) start immediately after O0 on the current development valley. That keeps them off the critical path. The asset agent starts its layout-independent batches as soon as the O0 contracts are published. O13, caveman voices and weapon knockback, is also off the critical path. It runs after O0 and lands before O5.
 
 ---
 
@@ -533,6 +539,8 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 
 **Goal.** Rework levelling, unlocks, upkeep, and growth (P1–P7, P11–P13, P16–P23, P27). This phase starts on the development valley and moves to the blockout once O3 is ready.
 
+**Progress (25 November 2026):** Step 1 (1,200 s day clock, scaled daily intervals, legacy v5 clock migration, and initial verifier updates) is implemented in the working tree awaiting verification and commit; Steps 2–8 remain next. [Resume checklist](HANDOFF.md#next-actions)
+
 1. **Time.** Lengthen the day to 1,200 s (W2), stretch the villager schedules in proportion (W16), and keep day-based rules in days. The Peace Buffer becomes the first game day, a crop takes about a day, and faith timers are retuned (P7, P27).
 2. **XP.** Remove the drop-off award and shrink the small per-action awards. Add first-time milestones, exploration, shrine, battle, Arena, and diplomacy sources (P5). Add per-source XP logging so playtests can measure the milestone targets (P11). Retune the curve for 12–15 hours to Level 12 (P1).
 3. **Unlocks and perks.** Unlock buildings by Tribal Level (P3, P12) and rework every perk to give real effects (P13). Update [PerkSystem](../scripts/core/perk_system.gd), the [Build drawer](../scripts/ui/drawers/build_drawer.gd), the [Perks drawer](../scripts/ui/drawers/perks_drawer.gd), and the rival priority tables.
@@ -833,6 +841,41 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 
 ---
 
+## O14 — The Living Tribe *(Proposed)*
+
+> **Scope boundary for active O4a–O12 work:** Do not change O4a's automatic 1,200 s day rollover, O4b–O12 rules, or pre-O14 save contracts ahead of schedule; O14–O16 begin only after O12 (or explicit owner sign-off).
+
+**Goal.** Transform the settlement into a self-sustaining Stone Age community with believable daily routines, player exhaustion and sleep pacing, distinct physical occupations, social bonds, and living rival villages. *(Mapped from Brief Phase 11; see [Living Tribe](LIVING_TRIBE.md), [Simulation Architecture](SIMULATION_ARCHITECTURE.md), and [Verification Plan](VERIFICATION_PLAN.md).)*
+
+1. **O14A — Daily Life (`DailyCycle`, Exhaustion & Daily Report).** Add the 6-band daily cycle on the 1,200 s O4a clock, `02:00` player exhaustion without forced collapse, authoritative progression locks across every reward/build/recruit/XP path, physical hut or fallback-campfire sleep transition (`10`-step checkpoint), idempotent morning reset, and fog-safe Daily Tribal Report.
+2. **O14B — Medieval Dynasty Workforce (`ActivityRegistry` & Clips `GA-L`).** Unify crop, fishing, and gather leases into `ActivityRegistry` with 7 leak-free release rules across 8 physical occupations, graceful evening cargo preservation, and 17 occupational clips on the unified 17-bone rig.
+3. **O14C — NPC Autonomy (`NPCNeeds` & `NPCBrain`).** Track per-unit hunger, energy, social needs, lightweight personality traits, and staggered utility AI governed by the 8-level priority hierarchy (combat/Warhorn/Arena overrides intact).
+4. **O14D — Tribal Society (`SocialSystem` & `HousingSystem`).** Evening settlement leisure, staggered social conversation groups (`13` personal/social clips), sparse `-100..+100` affinities, and explicit dwelling bed slots replacing `unit_id % huts.size()`.
+5. **O14E — Living Rival Settlements.** Extend unified civilian simulation and cultural flavor across settled rivals synchronized with O4b/S3 near/distant/abstract fidelity tiers.
+6. **O14F — Generations *(Deferred until O14A–O14E pass)*.** Households, parent-linked reproduction, multi-stage aging, elder mentorship, and villager biographies.
+
+**Exit.** Multi-day sleep transitions and exhaustion guards pass (`verify_daily_cycle.gd`, `verify_player_exhaustion.gd`, `verify_daily_accounting.gd`), `ActivityRegistry` and housing suites pass, and matched settlement frame benchmarks meet budget.
+
+## O15 — The Living Valley *(Proposed)*
+
+**Goal.** Keep Crown Ridges politically alive through conquest, vassalage, rebellion, nomadic resettlement of persistent ruins, and endless post-victory sandbox play. *(Mapped from Brief Phase 12; see [Living Valley](LIVING_VALLEY.md).)*
+
+1. **O15A-0 — Dynamic `FactionRegistry` & `SettlementRegistry` *(Prerequisite Reorder)*.** Replace hardcoded `0..6` / `[1, 2, 3, 4, 6]` loops across campaign, save, UI, and map scripts with monotonic `faction_id >= 7` (never recycled) and independent `settlement_id` site records. Bumps save schema to `v6` with deterministic `v5 -> v6` upgrader.
+2. **O15A — Conquest Reformation, Selective Recruitment & Persistent Ruins.** Replace `ASSIMILATE`/`RAZE` with **Disband** (selective <=3 survivor recruitment preserving identities/housing, persistent non-sinking ruins with one-time salvage guard) vs. **Establish Vassal**.
+3. **O15B — Autonomous Vassalage & Production-Based Tribute.** Vassals develop under real constraints; configurable percentage tribute (`5–50%`, `20%` default) taxes only O14A provenance-tagged daily production above protected survival reserves.
+4. **O15C — Vassal Loyalty & Wars of Independence.** Track `0–100` loyalty and drive telegraphed grievance/withhold/ultimatum rebellions using real vassal populations, gear, and buildings.
+5. **O15D — Nomadic Migration & Resettlement.** Non-feral nomads and displaced refugees scout abandoned `settlement_id` ruins, establish camps, and organically birth new civilizations under bounded faction/population limits.
+6. **O15E — Dynamic Rival Politics.** Generalize vassalage, conquest, alliances, and collapse across settled AI civilizations.
+7. **O15F — Endless Civilization.** Decouple valley-unification milestone display (`victory_achieved_once`) from permanent simulation stop (`campaign_finished`), letting campaigns continue indefinitely with bounded `WorldHistory`.
+
+**Exit.** All `verify_dynamic_factions.gd`, `verify_vassalage.gd`, `verify_tribute_accounting.gd`, `verify_rebellion.gd`, `verify_settlement_resettlement.gd`, and 30–60 day `verify_long_campaign.gd` soak gates pass.
+
+## O16 — The Living Wilderness *(Deferred / Proposed)*
+
+**Goal.** Revisit seasonal resource shifts, animal migration, predator territories, deeper fishing/hunting ecology, weather/volcanic hazards, rare megafauna, and staged wildcard assets once O14 and O15 stabilize. *(Mapped from Brief Phase 13; see [Living Valley §10](LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed).)*
+
+---
+
 ## Main risks
 
 | Risk | Mitigation |
@@ -848,10 +891,12 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 | Two agents overwrite each other's work | Branch ownership rules. The asset agent never edits `scripts/`, and batches merge only at checkpoint tags. |
 | Travelling groups break at the boundary of the full-detail range | The S3 spike proves conversion and save and load before O4b builds on it. |
 | Art direction is wrong at scale | The vertical slice (GV) is approved before the remaining regions are produced. |
+| O14/O15 autonomous AI & multi-faction scale exceeds 16.7 ms frame budget | Maintain 3-tier O4b/S3 simulation fidelity, 20 Hz distant animation sampling, `ActivityRegistry` slots, sparse relationships, world faction/pop caps, and matched benchmarks per slice. |
+| Production tribute double-taxes stockpiles or exhaustion gets bypassed | Authoritative `DailyCycle` rule guards + resource-ledger provenance tagging settled idempotently once per sleep (`last_settled_day`). |
 
 ## Version 5 save fields
 
-These are the fields expected to be added through the phases. Each needs validation and a missing-field default.
+These are the fields expected to be added through the phases. Each needs validation and a missing-field default. (Phases `O14` adds optional fields onto `v5`; `O15A-0` bumps to `v6` with automatic `v5 -> v6` migration.)
 
 | Field group | Phase |
 | --- | --- |
@@ -864,6 +909,8 @@ These are the fields expected to be added through the phases. Each needs validat
 | Last-known rival camp records (day seen, structures, and strength band) | O6 |
 | Shrine and ritual-site states (armed, dormant, or spent, tier, and re-arm timer) and landmark effect cooldowns | O7 |
 | Mounted squads and their mounts | O11 |
+| Daily exhaustion, sleep settle day, daily ledger & report, unit needs/personality/`bed_slot`, sparse social affinities | O14 (`v5` additive) |
+| Dynamic `FactionRegistry` (`>= 7`), `SettlementRegistry`, ruins/`salvage_claimed`, vassal loyalty/rates/rebellion state, migrating nomads, `WorldHistory` | O15 (`v6` migration) |
 
 ## Before O0 starts
 
