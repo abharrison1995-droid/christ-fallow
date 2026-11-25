@@ -62,6 +62,7 @@ func build_content() -> void:
 	)
 	bonus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	svb.add_child(bonus_lbl)
+	_add_next_buildings(svb, lvl)
 
 	var tabs := HBoxContainer.new()
 	self.add_child(tabs)
@@ -96,6 +97,23 @@ func build_content() -> void:
 			if str(def["branch"]) != branch_key:
 				continue
 			_add_perk_card(grid, f0, perk_id, def)
+
+
+func _add_next_buildings(parent: VBoxContainer, level: int) -> void:
+	var next_level := PerkSystem.MAX_LEVEL + 1
+	var names := PackedStringArray()
+	for kind in PerkSystem.BUILDING_LEVELS:
+		var unlock_level: int = PerkSystem.BUILDING_LEVELS[kind]
+		if unlock_level <= level or unlock_level > next_level:
+			continue
+		if unlock_level < next_level:
+			names.clear()
+			next_level = unlock_level
+		names.append(GameData.BUILDINGS[kind]["name"])
+	if not names.is_empty():
+		var label := Look.label("Level %d buildings  ·  %s" % [next_level, ", ".join(names)], &"QuietLabel", 13)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		parent.add_child(label)
 
 
 func _add_perk_card(parent: Control, f0: Dictionary, perk_id: String, def: Dictionary) -> void:

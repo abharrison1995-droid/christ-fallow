@@ -154,7 +154,7 @@ func _run() -> void:
 	await frames(2)
 
 	# ------------------------------------------------------------------
-	# (a) Lv.1 BuildDrawer gating -> Lv.3 + BARRACKS_DRILLMASTERS -> ARENA_PIT
+	# (a) Check the Level 8 gate and the Arena placement controls.
 	# ------------------------------------------------------------------
 	key_press(KEY_B)
 	await frames(3)
@@ -165,7 +165,7 @@ func _run() -> void:
 	if check(arena_build_btn != null, "BuildDrawer lists ARENA_PIT in Defences"):
 		arena_build_btn.pressed.emit()
 		await frames(1)
-		check(place_btn != null and place_btn.disabled and place_btn.text.begins_with("Requires"),
+		check(place_btn != null and place_btn.disabled and place_btn.text == "Requires Tribal Level 8",
 			"ARENA_PIT is locked at Lv.1 in BuildDrawer (%s)" % (place_btn.text if place_btn != null else "null"))
 	key_press(KEY_ESCAPE)
 	await frames(2)
@@ -184,11 +184,11 @@ func _run() -> void:
 	key_press(KEY_ESCAPE)
 	await frames(2)
 
-	# Unlock Lv.3 + CALL_OF_THE_HEARTH + BARRACKS_DRILLMASTERS
-	_state.award_xp(0, 80.0 + 135.0 + 190.0, "Arena Tier Unlock")
-	check(PerkSystem.get_level(f0) >= 3, "Tribe reached Lv.3+")
-	check(_state.unlock_perk(0, "CALL_OF_THE_HEARTH") and _state.unlock_perk(0, "BARRACKS_DRILLMASTERS"),
-		"Unlocked Call of the Hearth & Barracks Drillmasters Rank 1")
+	var arena_unlock_xp := 0.0
+	for level in range(1, 8):
+		arena_unlock_xp += PerkSystem.xp_for_next_level(level)
+	_state.award_xp(0, arena_unlock_xp, "Arena Tier Unlock")
+	check(PerkSystem.get_level(f0) == 8 and f0["perks"].is_empty(), "The tribe reaches Level 8 with all points unspent")
 
 	key_press(KEY_B)
 	await frames(2)
@@ -198,7 +198,7 @@ func _run() -> void:
 	if check(arena_build_btn != null, "BuildDrawer still lists ARENA_PIT after unlock"):
 		arena_build_btn.pressed.emit()
 		await frames(1)
-		check(place_btn != null and not place_btn.disabled, "ARENA_PIT unlocks in BuildDrawer at Lv.3 + Barracks Drillmasters")
+		check(place_btn != null and not place_btn.disabled, "ARENA_PIT unlocks in BuildDrawer at Level 8")
 		if place_btn != null:
 			place_btn.pressed.emit()
 			await frames(2)
@@ -244,6 +244,13 @@ func _run() -> void:
 		check(not leader.test_move(walk_start, -entry * 2.0, null, 0.001),
 			"A leader capsule can cross the rotated ring between both entrances")
 	check(bool(_state.get_arena_status().get("has_arena", false)), "Constructed ARENA_PIT enables Arena status")
+	if "--build-only" in OS.get_cmdline_user_args():
+		_unmount()
+		await process_frame
+		if not _failed:
+			print("ARENA BUILD VERIFICATION PASSED")
+		quit(1 if _failed else 0)
+		return
 
 	# ------------------------------------------------------------------
 	# (b) Approaching ARENA_PIT with [E] opens Arena tab

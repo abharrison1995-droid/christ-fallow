@@ -34,7 +34,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 3,
 		"min_level": 1,
 		"requires": "",
-		"desc": "+25%/+50%/+75% build speed; -10%/-18%/-25% building Wood & Stone cost. Unlocks Crop Field & Storage Mound.",
+		"desc": "+25%/+50%/+75% build speed and -10%/-18%/-25% Wood and Stone costs for buildings.",
 	},
 	"STONE_FOUNDATIONS": {
 		"branch": "MASONRY",
@@ -42,7 +42,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 3,
 		"min_level": 2,
 		"requires": "MASTER_BUILDERS",
-		"desc": "+20%/+40%/+60% building Max HP; passive out-of-combat repair (1.5/3.0/4.5 HP/s). Unlocks Standing-Stone Gate & Healing Shack.",
+		"desc": "+20%/+40%/+60% building HP. Buildings recover 1.5/3.0/4.5 HP per second outside combat.",
 	},
 	"GREAT_LODGES": {
 		"branch": "MASONRY",
@@ -50,7 +50,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 2,
 		"min_level": 3,
 		"requires": "MASTER_BUILDERS",
-		"desc": "Sleeping Huts house +1/+2 colonists; Campfires house +1/+2 & heal +50%/+100% at Dusk; Lodge & Crop yields +20%/+40%. Unlocks Animal Pen.",
+		"desc": "Huts and Campfires house +1/+2 people. Pens hold +2/+4 animals. Campfire healing rises +50%/+100%, and lodge and crop yields rise +20%/+40%.",
 	},
 	"MASTERWORK_DEFENCES": {
 		"branch": "MASONRY",
@@ -58,7 +58,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 2,
 		"min_level": 4,
 		"requires": "STONE_FOUNDATIONS",
-		"desc": "Watchtowers fire +25%/+50% faster with +25%/+50% arrow damage & +3/+6 m range; Animal Pens hold +2/+4 animals. Unlocks Lookout Watchtower.",
+		"desc": "Watchtowers fire +25%/+50% faster with +25%/+50% arrow damage and +3/+6 m range.",
 	},
 	"PRIMAL_VIGOR": {
 		"branch": "MIGHT",
@@ -114,7 +114,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 3,
 		"min_level": 2,
 		"requires": "CALL_OF_THE_HEARTH",
-		"desc": "Unlocks Tribal Barracks. Barracks training XP +50%/+100%/+150% faster; raises max training rank from V to VI/VII/VIII; idle Warriors spar at Barracks. Unlocks Blood-Pit Arena.",
+		"desc": "Barracks training XP rises +50%/+100%/+150%, and idle warriors can spar. Maximum training rank rises to VI/VII/VIII.",
 	},
 	"BATTLE_VETERANS": {
 		"branch": "KINSHIP",
@@ -126,15 +126,23 @@ const PERK_DEFINITIONS := {
 	},
 }
 
-const BUILDING_UNLOCK_RULES := {
-	"STORAGE_PIT": {"min_level": 2, "perk": "MASTER_BUILDERS", "rank": 1},
-	"CROP_FIELD": {"min_level": 2, "perk": "MASTER_BUILDERS", "rank": 1},
-	"BARRACKS": {"min_level": 2, "perk": "BARRACKS_DRILLMASTERS", "rank": 1},
-	"SHAMAN_SHACK": {"min_level": 2, "perk": "STONE_FOUNDATIONS", "rank": 1},
-	"STANDING_STONE_GATE": {"min_level": 3, "perk": "STONE_FOUNDATIONS", "rank": 1},
-	"ANIMAL_PEN": {"min_level": 3, "perk": "GREAT_LODGES", "rank": 1},
-	"ARENA_PIT": {"min_level": 3, "perk": "BARRACKS_DRILLMASTERS", "rank": 1},
-	"WATCHTOWER": {"min_level": 4, "perk": "MASTERWORK_DEFENCES", "rank": 1},
+const BUILDING_LEVELS := {
+	"CAMPFIRE": 1,
+	"SLEEPING_HUT": 1,
+	"FORAGER_LODGE": 1,
+	"STORAGE_PIT": 1,
+	"CRAFTING_PIT": 1,
+	"PALISADE_WALL": 1,
+	"CROP_FIELD": 2,
+	"RIVER_FISH_WEIR": 2,
+	"SACRED_TOTEM": 3,
+	"WEAPON_RACK": 4,
+	"SHAMAN_SHACK": 4,
+	"BARRACKS": 5,
+	"ANIMAL_PEN": 5,
+	"WATCHTOWER": 6,
+	"STANDING_STONE_GATE": 7,
+	"ARENA_PIT": 8,
 }
 
 const RIVAL_PRIORITIES := {
@@ -222,22 +230,8 @@ static func can_unlock_perk(faction: Dictionary, perk_id: String) -> bool:
 
 
 static func get_building_lock_reason(faction: Dictionary, building_type: String) -> String:
-	if not BUILDING_UNLOCK_RULES.has(building_type):
-		return ""
-	var rule: Dictionary = BUILDING_UNLOCK_RULES[building_type]
-	var req_lvl: int = int(rule["min_level"])
-	var req_perk: String = str(rule["perk"])
-	var req_rank: int = int(rule["rank"])
-	var need_lvl: bool = get_level(faction) < req_lvl
-	var need_perk: bool = get_perk_rank(faction, req_perk) < req_rank
-	var perk_name: String = str(PERK_DEFINITIONS.get(req_perk, {}).get("name", req_perk))
-	if need_lvl and need_perk:
-		return "Requires Lv. %d & %s [K]" % [req_lvl, perk_name]
-	if need_lvl:
-		return "Requires Tribal Level %d" % req_lvl
-	if need_perk:
-		return "Requires %s [K]" % perk_name
-	return ""
+	var required_level := int(BUILDING_LEVELS.get(building_type, 1))
+	return "Requires Tribal Level %d" % required_level if get_level(faction) < required_level else ""
 
 
 static func is_building_unlocked(faction: Dictionary, building_type: String) -> bool:
@@ -284,7 +278,7 @@ static func get_watchtower_range_bonus(faction: Dictionary) -> float:
 
 
 static func get_pen_extra_capacity(faction: Dictionary) -> int:
-	return 2 * get_perk_rank(faction, "MASTERWORK_DEFENCES")
+	return 2 * get_perk_rank(faction, "GREAT_LODGES")
 
 
 static func get_unit_hp_mult(faction: Dictionary, is_leader: bool) -> float:

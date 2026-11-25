@@ -543,7 +543,7 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 
 1. **Time implemented.** A day lasts 1,200 simulation seconds. Workers have 12 game hours of daylight, three of dusk, and nine of night. The Peace Buffer starts at 07:30 in Awakening and lasts until 07:30 the next morning, with a warning 30 seconds before it ends. Midnight advances truces and tribute. Untended crops take one day, tending advances the crop's progress, and the pen feeds every 120 seconds. Livestock mature in 300 seconds and children in three game days. Campfire healing, birth checks, prayers, and blessing recharge follow the longer day. [Verification](#o4a-clock-verification)
 2. **XP rules implemented.** Construction, region visits, landmark discoveries, first contacts, alliances, and peace tributes each pay once per milestone. Hauling deposits resources, and small actions give smaller XP awards. Combat and Arena wins earn XP. The new curve requires 60 XP for Level 2, 540 cumulative for Level 5, 1,600 for Level 8, and 3,925 for Level 12. Version 5 records XP per source and the milestone history. Older Crown Ridges saves carry their level and fraction of progress forward. Shrine events can award through the same rules when their gameplay arrives in O7. Longer pacing will be measured in the opening and world-economy playtests. [Verification](#o4a-xp-verification)
-3. **Unlocks and perks.** Unlock buildings by Tribal Level (P3, P12) and rework every perk to give real effects (P13). Update [PerkSystem](../scripts/core/perk_system.gd), the [Build drawer](../scripts/ui/drawers/build_drawer.gd), the [Perks drawer](../scripts/ui/drawers/perks_drawer.gd), and the rival priority tables.
+3. **Building levels and Masonry specialisation implemented.** Campfire, Hut, Lodge, Storage, Crafting Pit, and Palisade start at Level 1. Crops and the Weir unlock at 2, the Totem at 3, the Weapon Rack and Healing Shack at 4, the Barracks and Animal Pen at 5, the Watchtower at 6, the Standing-Stone Gate at 7, and the Arena at 8. Build shows the required Tribal Level, and Perks lists the next buildings. Great Lodges now provides the extra pen space. The remaining Kinship effects and rival perk priorities follow the rations and rank rules in steps 4–7. [Building checks](#o4a-building-level-verification)
 4. **Army limits.** Daily Food upkeep with heavier warrior rations. Shortage lowers morale, then health and work speed, without killing outright. Warriors need beds and a stockpiled weapon (P2). **Warhorn militia** fight with their work tools, are exempt from the weapon rule, and draw warrior rations only while mobilised. This replaces today's rule, which treats every mobilised civilian as a Spearman ([combat command system](../scripts/systems/combat_command_system.gd)). Housing and Food replace the population cap of 32, with a technical ceiling of 80 (P16).
 5. **Warriors and gear.** Five ranks (P19). Ranks I–III have no gate, Rank IV needs Level 6, and Rank V needs the new late Kinship perk. Ranks VI–VIII are removed, and Drillmasters becomes a training-speed perk. Barracks training takes about 1, 2, and 3 game days for Ranks I–III, combat gives about 5× the Barracks rate, and shrines and the Arena give large awards (P20). Gear tiers are gated at Level 4 and at Level 8 plus signature resources (P21).
 6. **Growth and herds.** A birth needs a free bed and a Food surplus, and coming of age takes about 3 game days (P22). Nomad hiring opens at Level 3 and Kinship makes it cheaper (P23). Animal Pens unlock at Level 5 for food herds. Riding unlocks separately: Deer at Level 7, Boar at 9, and Mammoth at 11 (P4, P12). Only the chieftain rides (P26).
@@ -576,6 +576,8 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 
 The pre-change 180-second baseline used the same launcher and limits. Opening, Farming, and Crop Jobs passed with scratch logs under `cf-o4a-clock-baseline-da3707/`. Its `verify_time_harness --time-scale=32` run exited 1 because the sprint frame count included partial frames at input boundaries. The current verifier accounts for those frames and separately checks the physics step length. The nested baseline scratch directories also logged Vulkan shader-cache writes. The short candidate directories had clean logs.
 
+With the same isolated environment, `& $godot --headless --path . --fixed-fps 60 --quit-after 13000 --log-file (Join-Path $qa 'godot.log') --script res://scripts/tools/verify_time_harness.gd -- "--height-dir=$terrainTiles" --time-scale=8` completed the day in 72,013 physics steps, exit 0. The dummy renderer logged null-mesh diagnostics. `cf-o4a-clock-headless-830787/godot.log`
+
 ### O4a XP verification
 
 Use the [clock launcher](#o4a-clock-verification) at 1280×720 with `$frames = 7000` and an empty `@gameArgs` for each case.
@@ -590,6 +592,17 @@ Use the [clock launcher](#o4a-clock-verification) at 1280×720 with `$frames = 7
 | `verify_campaign_save` | Pass. The save and reload suite remained green after adding the XP fields. `cf-a61e86/godot.log` |
 | `verify_farming_taming` | Pass. Crop, animal, and mounted campaign flows passed with the smaller XP awards. `cf-541838/godot.log` |
 | `verify_wildcard_promotions` | Pass. The Obsidian Cache claim and landmark save state passed. `cf-f27d85/godot.log` |
+
+### O4a building level verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000`. Set `@gameArgs` to the flag shown for the Arena build case.
+
+| Script | Extra game args | Result and scratch log |
+| --- | --- | --- |
+| `verify_perks_leveling` | — | Pass. Fixed Tribal Level gates, the six starter buildings, the next building in Perks, and the Masonry benefits passed. `cf-ab3d3f/godot.log` |
+| `verify_arena_trials` | `--build-only` | Pass. The Arena is locked at Level 1 and can be placed and constructed at Level 8 with unspent points. The rotated floor stays walkable. `cf-c7bc2d/godot.log` |
+| `verify_river_fish_weir` | — | Pass. Level 2 unlock, rotated placement, dry-bank work, storage, and reload passed. `cf-a23956/godot.log` |
+| `verify_farming_taming` | — | Pass. Pen and crop gameplay passed after moving extra pen capacity to Great Lodges. `cf-238374/godot.log` |
 
 ## O4b — World economy
 

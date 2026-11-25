@@ -71,6 +71,13 @@ func _run() -> void:
 		_check(PerkSystem.get_level(fdata) == 1 and is_zero_approx(PerkSystem.get_xp(fdata)) \
 			and PerkSystem.get_skill_points(fdata) == 0 and fdata["perks"].is_empty(),
 			"Faction %d starts at Lv.1 with 0 XP, 0 Skill Points, and empty perks" % fid)
+	var expected_levels := {"CROP_FIELD": 2, "RIVER_FISH_WEIR": 2, "SACRED_TOTEM": 3, "SHAMAN_SHACK": 4,
+		"WEAPON_RACK": 4, "BARRACKS": 5, "ANIMAL_PEN": 5, "WATCHTOWER": 6, "STANDING_STONE_GATE": 7, "ARENA_PIT": 8}
+	for kind in expected_levels:
+		var required: int = expected_levels[kind]
+		_check(not PerkSystem.is_building_unlocked({"level": required - 1}, kind)
+			and PerkSystem.is_building_unlocked({"level": required}, kind),
+			"%s becomes available at Level %d" % [kind, required])
 
 	# 2. BuildDrawer building unlock gating at Level 1
 	var camp: Node = fc0.spawn_building("CAMPFIRE", _state.valley_layout.camp_position(0), 0.0, true)
@@ -85,7 +92,7 @@ func _run() -> void:
 	_check(hud._active_tab == "BUILD", "B opens Build drawer")
 	var build_drawer: Control = hud._drawer_views["BUILD"]
 	var place_btn: Button = _find_tagged_button(build_drawer, "place")
-	for starter in ["CAMPFIRE", "SLEEPING_HUT", "PALISADE_WALL"]:
+	for starter in ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CRAFTING_PIT", "PALISADE_WALL"]:
 		var s_btn: Button = _find_tagged_button(build_drawer, starter)
 		if _check(s_btn != null, "BuildDrawer lists %s" % starter):
 			s_btn.pressed.emit()
@@ -116,6 +123,11 @@ func _run() -> void:
 	await _frames(2)
 	_check(hud._active_tab == "PERKS", "K opens PerksDrawer")
 	var perks_drawer: Control = hud._drawer_views["PERKS"]
+	var next_building_visible := false
+	for label in perks_drawer.find_children("*", "Label", true, false):
+		if label.text.begins_with("Level 6 buildings") and "Watchtower" in label.text:
+			next_building_visible = true
+	_check(next_building_visible, "Perks shows the next building and its Tribal Level")
 	var mb_btn: Button = _find_tagged_button(perks_drawer, "perk:MASTER_BUILDERS")
 	_check(mb_btn != null and not mb_btn.disabled and mb_btn.text == "Learn (1 Pt)",
 		"PerksDrawer enables learning Master Builders")
@@ -127,7 +139,7 @@ func _run() -> void:
 	_key(KEY_ESCAPE)
 	await _frames(2)
 
-	# 4. Masonry perks: unlock buildings, cost discount, Max HP scaling, passive repair & housing capacity
+	# 4. Masonry perks modify cost, HP, repair and housing.
 	var hut: Node = fc0.spawn_building("SLEEPING_HUT", Vector3(8.0, 0.0, 52.0), 0.0, true)
 	var base_hut_hp: float = float(_data.BUILDINGS["SLEEPING_HUT"]["max_hp"])
 	var base_housing: int = _state.get_housing_capacity(0) # 2 (base) + 2 (Campfire) + 4 (Hut) = 8
@@ -141,6 +153,8 @@ func _run() -> void:
 		"Stone-Bound Foundations scales existing Sleeping Hut max_hp by 1.2x")
 	_check(_state.get_housing_capacity(0) == base_housing + 2,
 		"Great Lodges increases Campfire + Sleeping Hut housing capacity (+2 total)")
+	_check(PerkSystem.get_pen_extra_capacity({"perks": {"GREAT_LODGES": 1}}) == 2,
+		"Great Lodges adds livestock space")
 	hut.hp = hut.max_hp * 0.5
 	hut._combat_timer = 0.0
 	hut._physics_process(2.0)
@@ -163,7 +177,7 @@ func _run() -> void:
 		if _check(ub_btn != null, "BuildDrawer lists %s" % unlocked_b):
 			ub_btn.pressed.emit()
 			await _frames(1)
-			_check(place_btn != null and not place_btn.disabled, "%s unlocks in BuildDrawer after Masonry perks" % unlocked_b)
+			_check(place_btn != null and not place_btn.disabled, "%s is available in BuildDrawer at the current level" % unlocked_b)
 	_key(KEY_ESCAPE)
 	await _frames(2)
 
@@ -236,7 +250,7 @@ func _run() -> void:
 	if _check(barracks_btn != null, "BuildDrawer lists BARRACKS"):
 		barracks_btn.pressed.emit()
 		await _frames(1)
-		_check(place_btn != null and not place_btn.disabled, "BARRACKS unlocks in BuildDrawer after Barracks Drillmasters")
+		_check(place_btn != null and not place_btn.disabled, "BARRACKS is available in BuildDrawer at the current level")
 	_key(KEY_ESCAPE)
 	await _frames(2)
 

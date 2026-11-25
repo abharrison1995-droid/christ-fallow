@@ -38,7 +38,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 2. **Review the O3 playable blockout.** Commit `b56078c` made Crown Ridges playable through the title screen. The campaign prepares the terrain cache and portal grid before spawning. Gate G2 awaits the owner's review of the blockout and its route timings.
 
    [Gate G2 gallery](../captures/galleries/g2/crown-ridges/index.html) · [Crown Ridges resource](../data/world/crown_ridges.tres) · [O3 plan](OVERHAUL_PLAN.md#o3--playable-blockout-gate-g2)
-3. **Continue O4a progression.** The 20-minute day and XP rules are verified on Crown Ridges. Continue with building unlocks by Tribal Level and the perk rework. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
+3. **Continue O4a progression.** Crown Ridges has the 20-minute day, milestone XP, and buildings unlocked by Tribal Level. Daily Food, housing, and stockpiled weapons are next. The O14–O16 proposals are for review after O12. [O4a plan](OVERHAUL_PLAN.md#o4a--progression-rules)
 
 ### O4a clock verification
 
@@ -66,6 +66,8 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 
 The pre-change 180-second baseline used the same launcher and limits. Opening, Farming, and Crop Jobs passed with scratch logs under `cf-o4a-clock-baseline-da3707/`. Its `verify_time_harness --time-scale=32` run exited 1 because the sprint frame count included partial frames at input boundaries. The current verifier accounts for those frames and separately checks the physics step length. The nested baseline scratch directories also logged Vulkan shader-cache writes. The short candidate directories had clean logs.
 
+With the same isolated environment, `& $godot --headless --path . --fixed-fps 60 --quit-after 13000 --log-file (Join-Path $qa 'godot.log') --script res://scripts/tools/verify_time_harness.gd -- "--height-dir=$terrainTiles" --time-scale=8` completed the day in 72,013 physics steps, exit 0. The dummy renderer logged null-mesh diagnostics. `cf-o4a-clock-headless-830787/godot.log`
+
 ### O4a XP verification
 
 Use the [clock launcher](#o4a-clock-verification) at 1280×720 with `$frames = 7000` and an empty `@gameArgs` for each case.
@@ -80,6 +82,17 @@ Use the [clock launcher](#o4a-clock-verification) at 1280×720 with `$frames = 7
 | `verify_campaign_save` | Pass. The save and reload suite remained green after adding the XP fields. `cf-a61e86/godot.log` |
 | `verify_farming_taming` | Pass. Crop, animal, and mounted campaign flows passed with the smaller XP awards. `cf-541838/godot.log` |
 | `verify_wildcard_promotions` | Pass. The Obsidian Cache claim and landmark save state passed. `cf-f27d85/godot.log` |
+
+### O4a building level verification
+
+Use the clock launcher at 1280×720 with `$frames = 7000`. Set `@gameArgs` to the flag shown for the Arena build case.
+
+| Script | Extra game args | Result and scratch log |
+| --- | --- | --- |
+| `verify_perks_leveling` | — | Pass. Fixed Tribal Level gates, the six starter buildings, the next building in Perks, and the Masonry benefits passed. `cf-ab3d3f/godot.log` |
+| `verify_arena_trials` | `--build-only` | Pass. The Arena is locked at Level 1 and can be placed and constructed at Level 8 with unspent points. The rotated floor stays walkable. `cf-c7bc2d/godot.log` |
+| `verify_river_fish_weir` | — | Pass. Level 2 unlock, rotated placement, dry-bank work, storage, and reload passed. `cf-a23956/godot.log` |
+| `verify_farming_taming` | — | Pass. Pen and crop gameplay passed after moving extra pen capacity to Great Lodges. `cf-238374/godot.log` |
 
 ### O3 verification
 

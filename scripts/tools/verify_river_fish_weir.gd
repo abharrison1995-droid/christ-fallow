@@ -2,6 +2,7 @@ extends SceneTree
 ## Forward+ review for placement, dry-bank work, storage, and v5 recovery.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const TYPE := "RIVER_FISH_WEIR"
 const SAVE := "user://fish-weir-verification.json"
 const MODEL := "res://assets/models/buildings/river_fish_weir_stages.glb"
@@ -75,6 +76,7 @@ func _verify_campaign() -> void:
 	_game.factions[0]["is_founded"] = true
 	_game.factions[0]["resources"]["wood"] = 100.0
 	_game.factions[0]["resources"]["stone"] = 100.0
+	_game.award_xp(0, PerkSystem.xp_for_next_level(1), "Weir fixture")
 	var routes := _ford_routes()
 
 	if not await _select_weir():
