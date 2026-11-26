@@ -550,6 +550,18 @@ static func resolve_conquest(state: Node, target_faction_id: int, choice: String
 		state.conquest_triggered.emit(int(state._conquest_pending_factions.keys()[0]))
 
 
+static func _rival_is_wiped_out(state: Node, fid: int) -> bool:
+	if not state.get_faction_units(fid, true).is_empty() or not state.get_faction_buildings(fid).is_empty():
+		return false
+	var simulation: RefCounted = state.colony_simulation
+	if not simulation.get_members(fid).is_empty() or simulation.has_building(fid, "", false):
+		return false
+	for group: Dictionary in state.travelling_groups.groups.values():
+		if int(group["home_fid"]) == fid and not group["finished"] and not (group["members"] as Array).is_empty():
+			return false
+	return true
+
+
 static func check_victory_conditions(state: Node) -> void:
 	if not state.game_active or state.campaign_finished:
 		return
@@ -570,11 +582,11 @@ static func check_victory_conditions(state: Node) -> void:
 	var marked_any_defeated := false
 	for fid in range(1, 5):
 		if state.factions.has(fid) and state.factions[fid].get("is_defeated") != true and not state._conquest_pending_factions.has(fid):
-			if state.get_faction_units(fid, true).is_empty() and state.get_faction_buildings(fid, "", false).is_empty():
+			if _rival_is_wiped_out(state, fid):
 				state.factions[fid]["is_defeated"] = true
 				marked_any_defeated = true
 	if state.factions.has(6) and state.factions[6].get("is_founded") == true and state.factions[6].get("is_defeated") != true and not state._conquest_pending_factions.has(6):
-		if state.get_faction_units(6, true).is_empty() and state.get_faction_buildings(6, "", false).is_empty():
+		if _rival_is_wiped_out(state, 6):
 			state.factions[6]["is_defeated"] = true
 			marked_any_defeated = true
 	if marked_any_defeated:

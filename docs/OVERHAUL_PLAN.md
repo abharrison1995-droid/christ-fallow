@@ -730,6 +730,8 @@ The controlled dispatch probe exercised live and distant opportunists. At neutra
 | 30+ warriors around Day 25 | Unmeasured | Unmeasured | Unmeasured |
 | Level 12 around Day 40 | Unmeasured | Unmeasured | Unmeasured |
 
+The first Guided and Combat-first continuations stopped on Day 2 after victory evaluation marked all four simplified rivals defeated. Their saved distant colonies still held people and buildings. The defeat check now includes simplified colonies and abstract travellers. All three continuations resumed from earlier, unaffected v5 checkpoints. The corrected runs reproduced all three six-warrior timings and the Peace Buffer clock. The distant-colony verifier passed the new elimination checks (exit 0, `%TEMP%/cf-o4b-distant-victory-cc4de9/godot.log`). The later checkpoints await the continuing runs.
+
 [Trial commands, save checkpoints and logs](HANDOFF.md#o4b-final-review-verification)
 
 **Owner gate.** Final O4b pacing acceptance precedes the `overhaul-o4b` tag. Development resumes at O5 after acceptance and follows the approved chronological order. O14–O16 stay after O12.

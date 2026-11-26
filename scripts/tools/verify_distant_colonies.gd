@@ -95,6 +95,7 @@ func _run() -> void:
 		"Player faction & >1km player Outpost remain live while distant rivals simplify")
 	_check((tg.build_ledger(_state)["dupes"] as Array).is_empty(),
 		"Initial colony capture preserves strict conservation ledger")
+	_check_distant_victory(sim, tg)
 
 	# 2. 400m enter / 460m exit hysteresis (chieftain & Watchtower)
 	var leader: Node3D = _state.get_faction_leader(0) as Node3D
@@ -224,6 +225,34 @@ func _run() -> void:
 	if _failures == 0:
 		print("DISTANT COLONIES VERIFICATION PASSED")
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_distant_victory(sim: ColonySimulation, tg: TravellingGroups) -> void:
+	_state.check_victory_conditions()
+	_check(not _state.campaign_finished and [1, 2, 3, 4].all(func(fid: int): return not _state.factions[fid]["is_defeated"]),
+		"Victory evaluation preserves active distant rivals without live units or buildings")
+
+	var colony: Dictionary = sim.colonies[2]
+	var travellers := sim.take_members(2, 1, func(member: RefCounted) -> bool: return not member.is_leader and not member.is_child)
+	var home: Vector3 = _state.factions[2]["camp_position"]
+	var target: Vector3 = _state.factions[1]["camp_position"]
+	var gid := tg.launch_abstract_group(_state, "scout", 2, travellers, home, target, 1)
+	if not _check(gid > 0, "Launch a distant survivor for the elimination check"):
+		return
+	var members: Array = colony["members"]
+	var buildings: Array = colony["buildings"]
+	colony["members"] = []
+	colony["buildings"] = []
+	_state.check_victory_conditions()
+	_check(not _state.factions[2]["is_defeated"], "A rival with only an abstract traveller remains in the campaign")
+	tg.groups[gid]["members"] = []
+	tg.groups[gid]["finished"] = true
+	_state.check_victory_conditions()
+	_check(_state.factions[2]["is_defeated"] and not _state.campaign_finished, "Victory evaluation recognizes a genuinely empty rival colony")
+	_state.factions[2]["is_defeated"] = false
+	colony["members"] = members
+	colony["buildings"] = buildings
+	sim.add_members(2, travellers)
 
 
 func _verify_parity(scene: PackedScene, main: Node) -> void:
