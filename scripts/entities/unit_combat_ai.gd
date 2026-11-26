@@ -467,7 +467,7 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 			weapon = GameData.WEAPON_DEFS["WAR_CLUB"]
 		target.take_damage(damage, attacker, faction_id, weapon)
 	else:
-		target.take_damage(damage, attacker, faction_id)
+		target.take_damage(damage, attacker, faction_id, weapon)
 	if is_instance_valid(target) and (target.hp < previous_hp or (was_arena_combatant and target.get("is_arena_combatant") != true)):
 		if is_instance_valid(attacker) and attacker.has_method("award_combat_training"):
 			attacker.award_combat_training()

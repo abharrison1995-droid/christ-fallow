@@ -98,6 +98,7 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const TribesmanAnimator = preload("res://scripts/entities/tribesman_animator.gd")
 const SkinnedTribesmanTrial = preload("res://scripts/entities/skinned_tribesman_trial.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
+const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const HumanMeshBuilder = preload("res://scripts/core/human_mesh_builder.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
@@ -108,6 +109,7 @@ var is_arena_combatant: bool = false
 var is_arena_opponent: bool = false
 var arena_recovery_remaining: float = 0.0
 var combat_wounds: Dictionary = {}
+var _embedded_projectiles: ProjectileImpact
 var _wound_care_remaining := 0.0
 var _wound_recovery_mult := 1.0
 var is_arena_champion: bool = false
@@ -396,6 +398,7 @@ func _get_class_def() -> Dictionary:
 
 
 func _rebuild_visual() -> void:
+	_clear_embedded_projectiles()
 	_cached_fp_meshes.clear()
 	_cached_fp_shadow_modes.clear()
 	_cached_fp_small_meshes.clear()
@@ -940,11 +943,14 @@ func heal(amount: float) -> void:
 	if is_dead:
 		return
 	hp = minf(max_hp, hp + amount)
+	if amount > 0.0:
+		_clear_embedded_projectiles()
 	_update_hp_bar()
 
 
 func treat_bleeding() -> void:
 	combat_wounds.erase("bleeding")
+	_clear_embedded_projectiles()
 
 
 func wound_status() -> String:
@@ -1091,10 +1097,85 @@ func send_to_shaman_shack(shack_pos: Vector3, chieftain_rescue: bool = false) ->
 
 
 func projectile_hit_zone(world_contact: Vector3, probe_end: Vector3 = Vector3.INF) -> GameData.HitZone:
-	var zone := _upright_hit_zone(world_contact)
 	if _skinned_trial != null and probe_end.is_finite() and not probe_end.is_equal_approx(world_contact):
-		return _skinned_trial.resolve_projectile_zone(world_contact, probe_end, zone)
-	return zone
+		var contact := _skinned_trial.resolve_projectile_contact(world_contact, probe_end)
+		if not contact.is_empty():
+			return contact["zone"]
+	return _upright_hit_zone(world_contact)
+
+
+func projectile_surface(from: Vector3, broad_contact: Vector3, to: Vector3) -> Dictionary:
+	var hit := {"zone": _upright_hit_zone(broad_contact), "point": broad_contact}
+	if _skinned_trial != null and not broad_contact.is_equal_approx(to):
+		var bone_hit := _skinned_trial.resolve_projectile_contact(broad_contact, to)
+		if not bone_hit.is_empty():
+			hit = bone_hit
+
+	var shield := _projectile_shield()
+	if shield != null:
+		var best_distance := from.distance_squared_to(hit["point"]) if hit.has("bone") else INF
+		for mesh in shield.find_children("*", "MeshInstance3D", true, false):
+			if not mesh.is_visible_in_tree():
+				continue
+			var contact: Variant = ProjectileImpact.mesh_contact(mesh, from, to)
+			if contact is Vector3:
+				var distance := from.distance_squared_to(contact)
+				if distance < best_distance:
+					best_distance = distance
+					hit["point"] = contact
+					hit["shield"] = shield
+	return hit
+
+
+func _projectile_shield() -> Node3D:
+	var weapon: Dictionary = GameData.WEAPON_DEFS.get(get_equipped_weapon_id(), {})
+	var offhand: String = weapon.get("proc_offhand", "")
+	if offhand not in ["BUCKLER_SHIELD", "TARGET_SHIELD"]:
+		return null
+	if _skinned_trial is CragBornTrial and _skinned_trial.visible:
+		return _skinned_trial._skeleton.get_node_or_null("Offhand") as Node3D
+	return _visual_root.find_child(offhand, true, false) as Node3D if _visual_root != null else null
+
+
+func embed_projectile(hit: Dictionary, kind: String, tier: int, basis: Basis) -> void:
+	var attachment: Node3D = hit.get("shield")
+	if attachment == null and hit.has("bone"):
+		attachment = ProjectileImpact.bone_anchor(_skinned_trial._skeleton, int(hit["bone"]))
+	var point: Vector3 = hit["point"]
+	if attachment == null:
+		attachment = _projectile_fallback_anchor(hit["zone"], point)
+		if attachment != null:
+			point = attachment.global_position.lerp(point, 0.28)
+	if _embedded_projectiles == null:
+		_embedded_projectiles = ProjectileImpact.new()
+	_embedded_projectiles.stick(attachment if attachment != null else self, kind, tier, Transform3D(basis, point))
+
+
+func _projectile_fallback_anchor(zone: GameData.HitZone, point: Vector3) -> Node3D:
+	var side := "L" if to_local(point).x > 0.0 else "R"
+	var bone_name := "Chest"
+	var pivot_name := "ChestPivot"
+	match zone:
+		GameData.HitZone.HEAD:
+			bone_name = "Head"
+			pivot_name = "HeadPivot"
+		GameData.HitZone.ARMS:
+			bone_name = "UpperArm." + side
+			pivot_name = "Shoulder" + side
+		GameData.HitZone.LEGS:
+			bone_name = "LowerLeg." + side
+			pivot_name = "Knee" + side
+	if _skinned_trial != null and _skinned_trial.visible:
+		var skeleton := _skinned_trial._skeleton
+		var bone := skeleton.find_bone(bone_name)
+		if bone >= 0:
+			return ProjectileImpact.bone_anchor(skeleton, bone)
+	return _visual_root.find_child(pivot_name, true, false) as Node3D if _visual_root != null else null
+
+
+func _clear_embedded_projectiles() -> void:
+	if _embedded_projectiles != null:
+		_embedded_projectiles.clear()
 
 
 func _upright_hit_zone(world_contact: Vector3) -> GameData.HitZone:
@@ -1124,6 +1205,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		hp = maxf(1.0, max_hp * 0.20)
 		is_arena_combatant = false
 		arena_recovery_remaining = ArenaRules.RECOVERY_DURATION if is_leader else 55.0
+		_clear_embedded_projectiles()
 		is_raiding = false
 		clear_combat_target()
 		_knockback_vel = Vector3.ZERO
@@ -1255,6 +1337,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0
 	if is_dead:
 		return
 	is_dead = true
+	_clear_embedded_projectiles()
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
 	hp = 0.0

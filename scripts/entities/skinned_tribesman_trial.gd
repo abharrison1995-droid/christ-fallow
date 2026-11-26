@@ -86,9 +86,9 @@ func apply_riding_pose(leg_spread: float) -> void:
 			_skeleton.set_bone_pose_rotation(index, rest * pose)
 
 
-func resolve_projectile_zone(world_from: Vector3, world_to: Vector3, fallback: GameData.HitZone) -> GameData.HitZone:
+func resolve_projectile_contact(world_from: Vector3, world_to: Vector3) -> Dictionary:
 	if _skeleton == null:
-		return fallback
+		return {}
 	# Cache the rest volumes only when a broad-phase projectile hit needs them.
 	if _projectile_zone_bones.is_empty():
 		for bone in _skeleton.get_bone_count():
@@ -98,8 +98,8 @@ func resolve_projectile_zone(world_from: Vector3, world_to: Vector3, fallback: G
 
 	var start := _skeleton.to_local(world_from)
 	var end := _skeleton.to_local(world_to)
-	var zone := fallback
-	var first_fraction_squared := INF
+	var hit := {}
+	var first_fraction := INF
 	for bone in _projectile_zone_bones:
 		var volume: Array = _projectile_zone_bones[bone]
 		var centre := Vector3.UP * float(volume[1])
@@ -109,14 +109,14 @@ func resolve_projectile_zone(world_from: Vector3, world_to: Vector3, fallback: G
 		var from := (to_bone * start - centre) / radii
 		var to := (to_bone * end - centre) / radii
 		if from.length_squared() <= 1.0:
-			return volume[0]
+			return {"zone": volume[0], "bone": bone, "point": world_from}
 		var contacts := Geometry3D.segment_intersects_sphere(from, to, Vector3.ZERO, 1.0)
 		if not contacts.is_empty():
-			var fraction_squared := from.distance_squared_to(contacts[0]) / from.distance_squared_to(to)
-			if fraction_squared < first_fraction_squared:
-				first_fraction_squared = fraction_squared
-				zone = volume[0]
-	return zone
+			var fraction := from.distance_to(contacts[0]) / from.distance_to(to)
+			if fraction < first_fraction:
+				first_fraction = fraction
+				hit = {"zone": volume[0], "bone": bone, "point": world_from.lerp(world_to, fraction)}
+	return hit
 
 
 func riding_hip_height() -> float:

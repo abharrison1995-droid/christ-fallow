@@ -8,6 +8,8 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
+const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 
 var animal_type: String = "DEER"
 var animal_name: String = "Deer"
@@ -36,6 +38,8 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const ROARING_SPECIES := ["SABERTOOTH", "CAVE_BEAR", "MAMMOTH", "WOLF", "REEDJAW", "EMBERCREST_RAPTOR", "SANDJAW_TYRANNOSAURUS"]
 
 var _visual_root: Node3D = null
+var _hit_zones := HitZones.new()
+var _embedded_projectiles: ProjectileImpact
 var _animal_pivot: Node3D = null
 var _bite_player: AnimationPlayer = null
 var _attack_clip: StringName = &"Bite"
@@ -60,6 +64,7 @@ var _bite_remaining: float = 0.0
 var _bite_target: Node3D = null
 var _projectile_hit_height: float = 0.9
 var _projectile_head_offset := Vector3.ZERO
+var _body_resistance: Dictionary
 var _flee_timer: float = 0.0
 var _flee_dir: Vector3 = Vector3.ZERO
 var _index_registered: bool = false
@@ -108,6 +113,7 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	move_speed = float(data["speed"])
 	damage = float(data["damage"])
 	armor = float(data.get("armor", 0.0))
+	_body_resistance = data.get("body_damage_resistance", {})
 	is_aggro = bool(data["aggro"])
 	flees_when_hit = bool(data["flee"])
 	is_boss = bool(data["is_boss"])
@@ -137,6 +143,7 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	_visual_root = MeshFactory.build_wildlife_mesh(animal_type)
 	add_child(_visual_root)
 	_animal_pivot = _visual_root.get_node_or_null("AnimalPivot")
+	_hit_zones.bind(_visual_root)
 	_bite_player = _visual_root.find_child("BiteAnimation", true, false) as AnimationPlayer
 	if _bite_player != null:
 		_bite_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -422,16 +429,58 @@ func _refresh_interaction_label() -> void:
 
 
 func projectile_hit_center() -> Vector3:
-	return global_position + Vector3.UP * _projectile_hit_height
+	return _hit_zones.center(HitZones.Zone.BODY, global_position + Vector3.UP * _projectile_hit_height)
 
 
 func projectile_head_center() -> Vector3:
-	return to_global(_projectile_head_offset)
+	var fallback := to_global(_projectile_head_offset) if projectile_head_radius > 0.0 else _hit_zones.posed_head(projectile_hit_center())
+	return _hit_zones.center(HitZones.Zone.HEAD, fallback)
 
 
-func take_damage(amount: float, attacker: Node, attacker_faction: int) -> void:
+func projectile_contact(from: Vector3, to: Vector3) -> Dictionary:
+	if _hit_zones.has_markers():
+		return _hit_zones.first_contact(from, to)
+
+	var body: Variant = ProjectileImpact.sphere_contact(from, to, projectile_hit_center(), projectile_hit_radius)
+	var head_radius := projectile_head_radius if projectile_head_radius > 0.0 else projectile_hit_radius * 0.34
+	var head_pos := projectile_head_center()
+	var head: Variant = ProjectileImpact.sphere_contact(from, to, head_pos, head_radius)
+	if head is Vector3 and (body == null or from.distance_squared_to(head) <= from.distance_squared_to(body)):
+		return {"zone": HitZones.Zone.HEAD, "point": head, "entry": head}
+	if body == null:
+		return {}
+	# Earlier models use the broad volume for acceptance. Probe its full depth for an anatomical head hit.
+	if projectile_head_radius <= 0.0:
+		var probe_end: Vector3 = body + (to - from).normalized() * (2.0 * projectile_hit_radius)
+		head = ProjectileImpact.sphere_contact(body, probe_end, head_pos, head_radius)
+		if head is Vector3:
+			return {"zone": HitZones.Zone.HEAD, "point": head, "entry": body}
+	var zone := HitZones.Zone.LEGS if to_local(body).y < _projectile_hit_height * 0.53 else HitZones.Zone.BODY
+	return {"zone": zone, "point": body, "entry": body}
+
+
+func embed_projectile(hit: Dictionary, kind: String, tier: int, basis: Basis) -> void:
+	var anchor := _hit_zones.attachment_for(hit, _animal_pivot)
+	var point: Vector3 = hit["point"]
+	if not hit.has("marker") and hit["zone"] != HitZones.Zone.HEAD:
+		point = anchor.global_position.lerp(point, 0.55)
+	if _embedded_projectiles == null:
+		_embedded_projectiles = ProjectileImpact.new()
+	_embedded_projectiles.stick(anchor, kind, tier, Transform3D(basis, point))
+
+
+func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {},
+		zone: HitZones.Zone = HitZones.Zone.BODY) -> void:
 	if is_dead or not ArenaRules.allows_attack(attacker, self) or is_protected_from(attacker_faction):
 		return
+	if weapon.has("damage_type"):
+		match zone:
+			HitZones.Zone.HEAD:
+				amount *= 1.25
+			HitZones.Zone.LEGS:
+				amount *= 0.80
+			HitZones.Zone.BODY:
+				amount *= 1.0 - float(_body_resistance.get(int(weapon["damage_type"]), 0.0))
 	var applied := UnitStats.mitigated_damage(amount, armor) if armor > 0.0 else amount
 	hp -= applied
 	refresh_health_bar()
@@ -470,6 +519,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int) -> void:
 
 func _die(killer: Node, killer_faction: int) -> void:
 	is_dead = true
+	if _embedded_projectiles != null:
+		_embedded_projectiles.clear()
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
 	if rider_unit_id > 0 and is_instance_valid(GameState.player_controller):

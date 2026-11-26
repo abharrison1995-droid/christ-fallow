@@ -4,6 +4,7 @@ const UNIT_HIT_RADIUS := 1.15
 const PROJECTILE_WEAPONS := {"ARROW": "HUNTING_BOW", "JAVELIN": "BARBED_JAVELIN"}
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
+const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 
 var shooter: Node = null
 var faction_id: int = 0
@@ -69,21 +70,6 @@ static func _segment_distance_to_point(a: Vector3, b: Vector3, p: Vector3) -> fl
 	return (a + ab * t).distance_to(p)
 
 
-static func _sphere_contact(from: Vector3, to: Vector3, center: Vector3, radius: float) -> Variant:
-	var offset := from - center
-	var outside := offset.length_squared() - radius * radius
-	if outside <= 0.0:
-		return from
-	var step := to - from
-	var span := step.length_squared()
-	var projection := offset.dot(step)
-	var discriminant := projection * projection - span * outside
-	if span <= 0.000001 or discriminant < 0.0:
-		return null
-	var fraction := (-projection - sqrt(discriminant)) / span
-	return from + step * fraction if fraction >= 0.0 and fraction <= 1.0 else null
-
-
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or is_queued_for_deletion():
 		return
@@ -140,7 +126,7 @@ func _physics_process(delta: float) -> void:
 		if not GameState.is_hostile(faction_id, int(unit.get("faction_id"))):
 			continue
 		var center := (unit as Node3D).global_position + Vector3.UP
-		var contact: Variant = _sphere_contact(prev_pos, next_pos, center, UNIT_HIT_RADIUS)
+		var contact: Variant = ProjectileImpact.sphere_contact(prev_pos, next_pos, center, UNIT_HIT_RADIUS)
 		if contact != null:
 			var distance := prev_pos.distance_squared_to(contact)
 			if distance < contact_distance:
@@ -152,26 +138,38 @@ func _physics_process(delta: float) -> void:
 		# Probe through the body from the surface where the sweep registered the hit.
 		var direction := (next_pos - prev_pos).normalized()
 		var probe_end := impact + direction * (2.0 * UNIT_HIT_RADIUS)
-		var zone: GameData.HitZone = unit_hit.projectile_hit_zone(impact, probe_end)
+		var surface: Dictionary = unit_hit.projectile_surface(prev_pos, impact, probe_end)
+		var zone: GameData.HitZone = surface["zone"]
 		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone)
+		if unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
+			unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
 		_award_training(attacker, unit_hit, previous_hp)
 		queue_free()
 		return
 
-	# Hit detection against wildlife
-	if true:
-		for w in wild_candidates:
-			if not is_instance_valid(w) or w.get("is_dead") == true or w.is_protected_from(faction_id) or not ArenaRules.allows_attack(attacker, w):
-				continue
-			var hit_body: bool = _segment_distance_to_point(prev_pos, next_pos, w.projectile_hit_center()) < w.projectile_hit_radius
-			if hit_body or (w.projectile_head_radius > 0.0
-					and _segment_distance_to_point(prev_pos, next_pos, w.projectile_head_center()) < w.projectile_head_radius):
-				_play_impact_sfx()
-				var previous_hp: float = w.hp
-				w.take_damage(damage, attacker, faction_id)
-				_award_training(attacker, w, previous_hp)
-				queue_free()
-				return
+	var wild_hit: Node3D
+	var wild_contact := {}
+	contact_distance = INF
+	for w in wild_candidates:
+		if not is_instance_valid(w) or w.get("is_dead") == true or w.is_protected_from(faction_id) or not ArenaRules.allows_attack(attacker, w):
+			continue
+		var contact: Dictionary = w.projectile_contact(prev_pos, next_pos)
+		if not contact.is_empty():
+			var distance := prev_pos.distance_squared_to(contact.get("entry", contact["point"]))
+			if distance < contact_distance:
+				contact_distance = distance
+				wild_hit = w
+				wild_contact = contact
+	if wild_hit != null:
+		global_position = wild_contact["point"]
+		_play_impact_sfx()
+		var previous_hp: float = wild_hit.hp
+		wild_hit.take_damage(damage, attacker, faction_id, _weapon, wild_contact["zone"])
+		if wild_hit.hp < previous_hp and not wild_hit.is_dead:
+			wild_hit.embed_projectile(wild_contact, proj_type, tier, global_basis)
+		_award_training(attacker, wild_hit, previous_hp)
+		queue_free()
+		return
 
 	# Hit detection against hostile buildings
 	if not is_arena_shot:

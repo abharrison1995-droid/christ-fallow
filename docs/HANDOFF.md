@@ -41,7 +41,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5a, the damage model.** Typed damage, armour coverage, posed projectile zones and persistent wounds are live. Continue with projectile attachments, wildlife damage zones, and the remaining contact and reaction cases. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
+2. **Continue O5a, the damage model.** Typed damage, armour coverage, persistent wounds, projectile attachments and wildlife zones are live. Continue with the remaining O5a contact and hit-reaction cases. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -85,7 +85,35 @@ Use the Forward+ Vulkan launcher under [O4b final review verification](#o4b-fina
 
 The first focused run used exact dictionary equality across JSON and failed both reload assertions. The verified run compares individual timers within floating-point precision and checks the actual wound keys and bleeding flag. `cf-o5a-wounds-focused-31dd39/godot.log` records the initial exit 1.
 
-The next O5a work is stuck projectiles, wildlife damage zones, and the remaining contact and hit reactions. Wound icons and the combat HUD follow in O5d.
+#### O5a projectile impacts and wildlife verification
+
+Arrows and javelins attach to the struck bone or visible shield and follow its pose. Each target carries up to eight impacts. Healing, treatment and death clear the visuals. Shields select the surface for an impact, and damage uses the existing armour calculation. Embedded visuals live in the scene and reset on reload or a visual rebuild. [Projectile routing](../scripts/entities/projectile_3d.gd) · [Impact visuals](../scripts/entities/projectile_impact.gd)
+
+Wildlife uses animated `HitZone_*` marker bounds when an authored model provides them. Older models use the existing body volume, a head volume and a low leg band. Typed damage weights the head at 1.25× and legs at 0.80×. The Slateback body reduces blunt, slash and stab by 10%, 20% and 15% before species armour. Sandjaw uses 10%, 15% and 10%. At 30 raw stab damage, live Slateback shots dealt 21.90 HP to the body, 33.90 HP to the head and 20.40 HP to a leg. Broad melee applies typed damage to the body. [Wildlife zones](../scripts/entities/wildlife_hit_zones.gd)
+
+The asset agent owns promotion of the snapped projectile GLBs and updated wildlife. The current project uses procedural snapped shafts and earlier wildlife models. The verifier loads staged GLBs directly to test marker hiding, all three zones, bone attachment and the two rigid projectile scenes. [Verifier](../scripts/tools/verify_projectile_impacts.gd)
+
+Use the [isolated Forward+ Vulkan launcher](#o4b-final-review-verification) with `$engineArgs = @('--fixed-fps', '60', '--quit-after', '10000')`. Append any extra engine flag in the table. For the staged row set `$gameArgs` as follows.
+
+```powershell
+$staged = Join-Path (Get-Location).Path 'captures/galleries'
+$gameArgs = @(
+    "--staged-wildlife=$(Join-Path $staged 'ga-wave6-o0-contracts/glbs/slateback_boar.glb')",
+    "--staged-arrow=$(Join-Path $staged 'ga-wave9/glbs/stuck_arrow_snapped.glb')",
+    "--staged-javelin=$(Join-Path $staged 'ga-wave9/glbs/stuck_javelin_snapped.glb')"
+)
+```
+
+| Script | Extra engine and game args | Exit and log |
+| --- | --- | --- |
+| `verify_projectile_impacts` | Staged game args above | Exit 0, 21 checks. Animated human bone, shield, healing and death cleanup, eight-impact limit, live wildlife damage and staged GLBs. The log includes shader-cache diagnostics. `%TEMP%/cf-o5a-impact-markers-75bcee/godot.log`. |
+| `verify_projectile_impacts` | `--procedural-roster` | Exit 0, 11 checks. Procedural human attachment, shield contact, cleanup and live wildlife damage. `%TEMP%/cf-o5a-impact-procedural-ab447a/godot.log`. |
+| `verify_equipment_system` | None | Exit 0, 221 checks, including posed zone damage, equipment and warm/cold reloads. `%TEMP%/cf-o5a-impact-equipment-final-b0896a/godot.log`. |
+| `verify_arena_trials` | `--disable-render-loop` | Exit 0, 135 checks, including Sandjaw head contact and bout isolation. Rendering was disabled and startup recorded null-material diagnostics. `%TEMP%/cf-o5a-impact-arena-f0321c/godot.log`. |
+
+The initial verifier preloaded a projectile script that references campaign autoloads before startup. It now loads the script after campaign services are available. `%TEMP%/cf-o5a-impact-focused-e510f2/godot.log` records the compile error.
+
+The next O5a work is the remaining contact, downed/finishing hit and hit-reaction cases. Wound presentation follows in O5d.
 
 ### O4b final review verification
 
