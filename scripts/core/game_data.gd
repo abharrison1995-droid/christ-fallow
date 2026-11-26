@@ -661,9 +661,13 @@ const TIER_UPGRADE_COSTS := {
 }
 
 # The owner confirmed the O13 knockback chances and forces on 24 November 2026.
+enum DamageType { BLUNT, SLASH, STAB }
+enum HitZone { HEAD, TORSO, ARMS, LEGS }
+
 const WEAPON_DEFS := {
 	"GREAT_SPEAR": {
 		"id": "GREAT_SPEAR",
+		"damage_type": DamageType.STAB,
 		"name": "Chieftain Great-Spear",
 		"stock_key": "great_spears",
 		"knockback_chance": 0.15,
@@ -687,6 +691,7 @@ const WEAPON_DEFS := {
 	},
 	"STONE_SPEAR": {
 		"id": "STONE_SPEAR",
+		"damage_type": DamageType.STAB,
 		"name": "Stone Spear",
 		"stock_key": "spears",
 		"knockback_chance": 0.10,
@@ -710,6 +715,7 @@ const WEAPON_DEFS := {
 	},
 	"FLINT_DIRK": {
 		"id": "FLINT_DIRK",
+		"damage_type": DamageType.STAB,
 		"name": "Flint Dirk Pair",
 		"stock_key": "knives",
 		"knockback_chance": 0.0,
@@ -733,6 +739,7 @@ const WEAPON_DEFS := {
 	},
 	"HUNTING_BOW": {
 		"id": "HUNTING_BOW",
+		"damage_type": DamageType.STAB,
 		"name": "Hunting Bow",
 		"stock_key": "bows",
 		"knockback_chance": 0.0,
@@ -756,6 +763,7 @@ const WEAPON_DEFS := {
 	},
 	"WAR_CLUB": {
 		"id": "WAR_CLUB",
+		"damage_type": DamageType.BLUNT,
 		"name": "Bone War-Club",
 		"stock_key": "clubs",
 		"knockback_chance": 0.30,
@@ -779,6 +787,7 @@ const WEAPON_DEFS := {
 	},
 	"BARBED_JAVELIN": {
 		"id": "BARBED_JAVELIN",
+		"damage_type": DamageType.STAB,
 		"name": "Barbed Javelin",
 		"stock_key": "javelins",
 		"knockback_chance": 0.10,
@@ -802,6 +811,7 @@ const WEAPON_DEFS := {
 	},
 	"OBSIDIAN_CLEAVER": {
 		"id": "OBSIDIAN_CLEAVER",
+		"damage_type": DamageType.SLASH,
 		"name": "Obsidian Cleaver",
 		"stock_key": "obsidian_cleavers",
 		"knockback_chance": 0.20,
@@ -828,6 +838,8 @@ const WEAPON_DEFS := {
 const ARMOR_DEFS := {
 	"NONE": {
 		"id": "NONE",
+		"coverage": [],
+		"resistance": {DamageType.BLUNT: 0.00, DamageType.SLASH: 0.00, DamageType.STAB: 0.00},
 		"name": "Unarmored",
 		"stock_key": "",
 		"min_tier": 1,
@@ -840,6 +852,8 @@ const ARMOR_DEFS := {
 	},
 	"HIDE_TUNIC": {
 		"id": "HIDE_TUNIC",
+		"coverage": [HitZone.TORSO],
+		"resistance": {DamageType.BLUNT: 0.12, DamageType.SLASH: 0.24, DamageType.STAB: 0.08},
 		"name": "Cured Hide Tunic",
 		"stock_key": "hide_tunic",
 		"min_tier": 1,
@@ -852,6 +866,8 @@ const ARMOR_DEFS := {
 	},
 	"BONE_GUARD": {
 		"id": "BONE_GUARD",
+		"coverage": [HitZone.TORSO, HitZone.ARMS],
+		"resistance": {DamageType.BLUNT: 0.13, DamageType.SLASH: 0.18, DamageType.STAB: 0.30},
 		"name": "Bone & Hide Guard",
 		"stock_key": "armor",
 		"min_tier": 1,
@@ -864,6 +880,8 @@ const ARMOR_DEFS := {
 	},
 	"PELT_MANTLE": {
 		"id": "PELT_MANTLE",
+		"coverage": [HitZone.TORSO, HitZone.ARMS],
+		"resistance": {DamageType.BLUNT: 0.30, DamageType.SLASH: 0.20, DamageType.STAB: 0.12},
 		"name": "Trophy Pelt Mantle",
 		"stock_key": "pelt_mantle",
 		"min_tier": 2,
@@ -876,6 +894,8 @@ const ARMOR_DEFS := {
 	},
 	"OBSIDIAN_PLATE": {
 		"id": "OBSIDIAN_PLATE",
+		"coverage": [HitZone.TORSO, HitZone.ARMS],
+		"resistance": {DamageType.BLUNT: 0.20, DamageType.SLASH: 0.28, DamageType.STAB: 0.40},
 		"name": "Obsidian Bone Plate",
 		"stock_key": "obsidian_plate",
 		"min_tier": 3,

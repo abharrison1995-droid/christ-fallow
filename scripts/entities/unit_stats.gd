@@ -107,14 +107,12 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		attack_range = 2.75
 		attack_cooldown_max = 1.02 / float(l_data["attack_speed_mult"])
 
-	var armor := float(l_data["armor_bonus"])
-	if has_armor_def:
-		if equipped_armor_id == "BONE_GUARD":
-			armor += float(adef.get("armor_bonus", 8.0)) + float(maxi(0, weapon_tier - 1)) * 4.0
-		else:
-			armor += float(adef.get("armor_bonus", 0.0))
-	elif has_armor:
-		armor += 8.0 + float(weapon_tier - 1) * 4.0
+	var armor_item_bonus := float(adef.get("armor_bonus", 0.0))
+	if equipped_armor_id == "BONE_GUARD":
+		armor_item_bonus += float(maxi(0, weapon_tier - 1)) * 4.0
+	elif not has_armor_def and has_armor:
+		armor_item_bonus = 8.0 + float(weapon_tier - 1) * 4.0
+	var armor := float(l_data["armor_bonus"]) + armor_item_bonus
 	if warrior_class == Data.WarriorClass.SPEARMAN and role == Data.Role.WARRIOR:
 		armor += 3.0
 	armor += PerkSystem.get_unit_armor_bonus(faction, is_leader, role == Data.Role.WARRIOR)
@@ -160,6 +158,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		attack_range = Data.FLINTMASK_STATS["reach"]
 		attack_cooldown_max = Data.FLINTMASK_STATS["cooldown"]
 		armor = Data.FLINTMASK_STATS["armor"]
+		armor_item_bonus = 0.0
 		is_ranged = false
 		projectile_type = ""
 
@@ -187,6 +186,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		"attack_range": attack_range,
 		"attack_cooldown_max": attack_cooldown_max,
 		"armor": armor,
+		"armor_item_bonus": armor_item_bonus,
 		"is_ranged": is_ranged,
 		"projectile_type": projectile_type,
 	}
@@ -194,3 +194,17 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 
 static func mitigated_damage(raw: float, armor: float) -> float:
 	return maxf(2.0, raw - armor * 0.45)
+
+
+static func zoned_damage(raw: float, intrinsic_armor: float, armor_def: Dictionary,
+		damage_type: int, zone: Data.HitZone) -> float:
+	var zone_weight := 1.0
+	match zone:
+		Data.HitZone.HEAD:
+			zone_weight = 1.35
+		Data.HitZone.ARMS, Data.HitZone.LEGS:
+			zone_weight = 0.80
+	var resistance := 0.0
+	if zone in armor_def["coverage"]:
+		resistance = float(armor_def["resistance"].get(damage_type, 0.0))
+	return mitigated_damage(raw * zone_weight * (1.0 - resistance), intrinsic_armor)

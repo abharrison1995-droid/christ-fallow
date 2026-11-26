@@ -69,6 +69,21 @@ static func _segment_distance_to_point(a: Vector3, b: Vector3, p: Vector3) -> fl
 	return (a + ab * t).distance_to(p)
 
 
+static func _sphere_contact(from: Vector3, to: Vector3, center: Vector3, radius: float) -> Variant:
+	var offset := from - center
+	var outside := offset.length_squared() - radius * radius
+	if outside <= 0.0:
+		return from
+	var step := to - from
+	var span := step.length_squared()
+	var projection := offset.dot(step)
+	var discriminant := projection * projection - span * outside
+	if span <= 0.000001 or discriminant < 0.0:
+		return null
+	var fraction := (-projection - sqrt(discriminant)) / span
+	return from + step * fraction if fraction >= 0.0 and fraction <= 1.0 else null
+
+
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or is_queued_for_deletion():
 		return
@@ -115,22 +130,30 @@ func _physics_process(delta: float) -> void:
 		if GameState.buildings_container != null:
 			bld_candidates = GameState.buildings_container.get_children()
 
-	# Hit detection against units (swept segment from prev_pos to next_pos)
-	if true:
-		for u in unit_candidates:
-			if not is_instance_valid(u) or u.get("is_dead") == true or u.get("is_wounded") == true or not ArenaRules.allows_attack(attacker, u):
-				continue
-			if not GameState.is_hostile(faction_id, int(u.get("faction_id"))):
-				continue
-			var hit_center: Vector3 = (u as Node3D).global_position + Vector3(0.0, 1.0, 0.0)
-			if _segment_distance_to_point(prev_pos, next_pos, hit_center) < UNIT_HIT_RADIUS:
-				if not u.has_method("play_attack_animation"):
-					_play_impact_sfx()
-				var previous_hp: float = u.hp
-				u.take_damage(damage, attacker, faction_id, _weapon, velocity)
-				_award_training(attacker, u, previous_hp)
-				queue_free()
-				return
+	# Keep the existing broad hit volume while routing the first contact to its body zone.
+	var unit_hit: Node3D
+	var impact := Vector3.ZERO
+	var contact_distance := INF
+	for unit in unit_candidates:
+		if not is_instance_valid(unit) or unit.get("is_dead") == true or unit.get("is_wounded") == true or not ArenaRules.allows_attack(attacker, unit):
+			continue
+		if not GameState.is_hostile(faction_id, int(unit.get("faction_id"))):
+			continue
+		var center := (unit as Node3D).global_position + Vector3.UP
+		var contact: Variant = _sphere_contact(prev_pos, next_pos, center, UNIT_HIT_RADIUS)
+		if contact != null:
+			var distance := prev_pos.distance_squared_to(contact)
+			if distance < contact_distance:
+				unit_hit = unit
+				impact = contact
+				contact_distance = distance
+	if unit_hit != null:
+		var previous_hp: float = unit_hit.get("hp")
+		var zone: GameData.HitZone = unit_hit.projectile_hit_zone(impact)
+		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone)
+		_award_training(attacker, unit_hit, previous_hp)
+		queue_free()
+		return
 
 	# Hit detection against wildlife
 	if true:

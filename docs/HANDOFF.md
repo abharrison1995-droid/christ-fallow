@@ -35,9 +35,19 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Start O5a, the damage model.** Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The next owner decision is the O5e Arena control comparison. Keep O14–O16 queued after O12.
+2. **Continue O5a, the damage model.** Typed damage and armour coverage are live. Continue with posed hit zones, wound effects and v5 persistence. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The next owner decision is the O5e Arena control comparison. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O5a damage model checkpoint
+
+The seven weapon definitions have a primary damage type. Human weapon damage uses head, torso, arms and legs, with armour coverage and a resistance for each type. Bone Guard, for example, covers the torso and arms and reduces stab damage there by 30%. Head damage is weighted at 1.35×, torso at 1.0× and limbs at 0.80×. Arrows and javelins use the earliest swept contact with the current human hit volume, classified in body-local space. Existing broad melee strikes use the torso until posed bone contacts are in place. [Damage calculation](../scripts/entities/unit_stats.gd) · [Projectile routing](../scripts/entities/projectile_3d.gd)
+
+For the focused gameplay checks, use the isolated launcher below with engine arguments `--fixed-fps 60 --quit-after 10000` and no additional game arguments. `verify_equipment_system` exited 0 with 217 assertions in `%TEMP%/cf-o5a-equipment-d81742/godot.log`. The new checks cover the four body zones, equal-force melee hits with each damage type, and live arrows to the head and torso with and without Bone Guard. The suite also passed its approved knockback and equipment save/load cases. The log includes a Vulkan shader-cache diagnostic.
+
+The Arena suite exited 0 with 135 assertions using the same Vulkan command plus `--disable-render-loop`. It covered Trial, Exhibition, knockouts, save handling, and the Tier V ranged cases. See `%TEMP%/cf-o5a-arena-sim-83cace/godot.log`. Render-enabled launches logged Vulkan buffer allocation errors and were stopped before completion. See `%TEMP%/cf-o5a-verify_arena_trials-dafde4/godot.log` and `%TEMP%/cf-o5a-arena-da71e0/godot.log`. The passing Arena run verifies gameplay and scene state with rendering disabled.
+
+The next O5a work is posed bone contact, persistent wounds and treatment, and the remaining projectile, wildlife, and reaction cases before O5b.
 
 ### O4b final review verification
 

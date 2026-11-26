@@ -532,6 +532,7 @@ func _run() -> void:
 		check(warrior.get_equipped_armor_id() == "NONE", "Automatic equipment respects the player's unarmored choice")
 	insp.close()
 	await frames(2)
+	_verify_zoned_damage(leader)
 	_verify_knockback(leader, pc)
 
 	# ------------------------------------------------------------------
@@ -605,6 +606,55 @@ func _has_bow_and_pelt(unit: Node) -> bool:
 	var bow: Node3D = offhand.get_node("BOW")
 	var armor: Node3D = unit._visual_root.find_child("ArmorMount", true, false)
 	return bow.is_visible_in_tree() and armor.is_visible_in_tree()
+
+
+func _verify_zoned_damage(attacker: Node) -> void:
+	var origin: Vector3 = _state.valley_layout.camp_position(0) + Vector3(38.0, 0.0, 28.0)
+	var defender: Node = _state.faction_controllers[5].spawn_colonist(origin, GameData.Lineage.CRAG_BORN,
+		GameData.Gender.FEMALE, GameData.Role.WARRIOR)
+	defender.set_physics_process(false)
+	defender.equip_loadout("", "BONE_GUARD")
+	_place_combat_unit(defender, origin)
+
+	var at: Vector3 = defender.global_position
+	var eye: float = defender.get_eye_height()
+	check(defender.projectile_hit_zone(at + Vector3.UP * eye) == GameData.HitZone.HEAD
+		and defender.projectile_hit_zone(at + Vector3.UP * eye * 0.75) == GameData.HitZone.TORSO
+		and defender.projectile_hit_zone(at + Vector3.UP * eye * 0.75 + defender.global_basis.x * eye * 0.3) == GameData.HitZone.ARMS
+		and defender.projectile_hit_zone(at + Vector3.UP * eye * 0.25) == GameData.HitZone.LEGS,
+		"Body-local projectile contact distinguishes head, torso, arms and legs")
+
+	var guarded_stab := _melee_loss(attacker, defender, "STONE_SPEAR")
+	var guarded_blunt := _melee_loss(attacker, defender, "WAR_CLUB")
+	var guarded_slash := _melee_loss(attacker, defender, "OBSIDIAN_CLEAVER")
+	check(guarded_stab < guarded_blunt and guarded_stab < guarded_slash,
+		"Equal-force broad melee strikes use individual armour resistances")
+
+	var guarded_torso := _arrow_loss(attacker, defender, eye * 0.72)
+	var guarded_head := _arrow_loss(attacker, defender, eye)
+	defender.equip_loadout("", "NONE")
+	var bare_torso := _arrow_loss(attacker, defender, eye * 0.72)
+	var bare_head := _arrow_loss(attacker, defender, eye)
+	check(guarded_torso > 0.0 and guarded_torso < bare_torso and bare_head > bare_torso
+		and is_equal_approx(guarded_head, bare_head), "A live arrow applies Bone Guard on the torso and full head damage through the uncovered zone")
+	defender.queue_free()
+
+
+func _melee_loss(attacker: Node, defender: Node, weapon_id: String) -> float:
+	defender.hp = defender.max_hp
+	_unit_combat_ai.apply_melee_damage(attacker, defender, 30.0, 0, GameData.WEAPON_DEFS[weapon_id], false, -2.0)
+	return defender.max_hp - defender.hp
+
+
+func _arrow_loss(attacker: Node, defender: Node, contact_height: float) -> float:
+	defender.hp = defender.max_hp
+	var contact: Vector3 = defender.global_position + Vector3.UP * contact_height
+	var start: Vector3 = contact + defender.global_basis.z * 4.0
+	var before: int = _state.projectiles_container.get_child_count()
+	var projectile: Script = load("res://scripts/entities/projectile_3d.gd")
+	projectile.spawn(attacker, 0, start, contact, 30.0, 28.0)
+	_fly_new_projectile(before)
+	return defender.max_hp - defender.hp
 
 
 func _verify_knockback(leader: Node, pc: Node) -> void:

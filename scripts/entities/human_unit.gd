@@ -86,6 +86,7 @@ var attack_damage: float = 12.0
 var attack_range: float = 2.0
 var attack_cooldown_max: float = 1.0
 var armor: float = 0.0
+var _armor_item_bonus := 0.0
 
 var squad_order: int = GameData.SquadOrder.FOLLOW
 var hold_position: Vector3 = Vector3.ZERO
@@ -859,6 +860,7 @@ func recalculate_stats(reset_hp: bool = false) -> void:
 	attack_range = stats["attack_range"]
 	attack_cooldown_max = stats["attack_cooldown_max"]
 	armor = stats["armor"]
+	_armor_item_bonus = stats["armor_item_bonus"]
 	is_ranged_weapon = bool(stats.get("is_ranged", false))
 	projectile_type = str(stats.get("projectile_type", ""))
 	hp = max_hp if reset_hp else clampf(previous_ratio * max_hp, 1.0, max_hp)
@@ -1021,13 +1023,29 @@ func send_to_shaman_shack(shack_pos: Vector3, chieftain_rescue: bool = false) ->
 	_update_hp_bar()
 
 
-func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {}, impact_direction: Vector3 = Vector3.ZERO) -> void:
+func projectile_hit_zone(world_contact: Vector3) -> GameData.HitZone:
+	var contact := to_local(world_contact)
+	var eye_height := get_eye_height() - _rider_lift
+	if contact.y >= eye_height * 0.91:
+		return GameData.HitZone.HEAD
+	if contact.y < eye_height * 0.53:
+		return GameData.HitZone.LEGS
+	if absf(contact.x) > eye_height * 0.22:
+		return GameData.HitZone.ARMS
+	return GameData.HitZone.TORSO
+
+
+func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {},
+		impact_direction: Vector3 = Vector3.ZERO, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead or is_wounded or GameState.has_truce(faction_id, attacker_faction):
 		return
 	if not ArenaRules.allows_attack(attacker, self):
 		return
 	var total_armor := armor + _buff_armor_bonus
 	var mitigated := UnitStats.mitigated_damage(amount, total_armor)
+	if weapon.has("damage_type"):
+		var armor_def: Dictionary = GameData.ARMOR_DEFS[get_equipped_armor_id()]
+		mitigated = UnitStats.zoned_damage(amount, total_armor - _armor_item_bonus, armor_def, int(weapon["damage_type"]), hit_zone)
 	if is_arena_combatant and hp - mitigated <= 0.0:
 		hp = maxf(1.0, max_hp * 0.20)
 		is_arena_combatant = false
