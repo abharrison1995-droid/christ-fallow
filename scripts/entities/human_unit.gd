@@ -97,6 +97,7 @@ var is_raiding: bool = false
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const TribesmanAnimator = preload("res://scripts/entities/tribesman_animator.gd")
 const SkinnedTribesmanTrial = preload("res://scripts/entities/skinned_tribesman_trial.gd")
+const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const HumanMeshBuilder = preload("res://scripts/core/human_mesh_builder.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
@@ -106,6 +107,9 @@ var is_dead: bool = false
 var is_arena_combatant: bool = false
 var is_arena_opponent: bool = false
 var arena_recovery_remaining: float = 0.0
+var combat_wounds: Dictionary = {}
+var _wound_care_remaining := 0.0
+var _wound_recovery_mult := 1.0
 var is_arena_champion: bool = false
 var assigned_outpost_id: String = ""
 var _porter_cargo: Dictionary = {}
@@ -259,6 +263,10 @@ func setup(p_params: Dictionary) -> void:
 	is_healing_in_shack = bool(p_params.get("is_healing_in_shack", false))
 	being_rescued = bool(p_params.get("being_rescued", is_healing_in_shack))
 	wounded_timer = float(p_params.get("wounded_timer", 0.0))
+	var saved_wounds: Dictionary = p_params.get("combat_wounds", {})
+	combat_wounds = saved_wounds.duplicate()
+	_wound_care_remaining = 0.0
+	_wound_recovery_mult = 1.0
 	arena_recovery_remaining = maxf(0.0, float(p_params.get("arena_recovery_remaining", 0.0)))
 	is_arena_champion = bool(p_params.get("is_arena_champion", false))
 	is_arena_combatant = bool(p_params.get("is_arena_combatant", false))
@@ -825,7 +833,7 @@ func _ensure_selection_ring() -> void:
 			rmat.emission = fc
 
 
-func recalculate_stats(reset_hp: bool = false) -> void:
+func recalculate_stats(reset_hp: bool = false, preserve_hp: bool = false) -> void:
 	var effective_faction := original_faction_id if faction_id < 0 else faction_id
 	var faction_dict: Dictionary = GameState.factions.get(effective_faction, {})
 	var patron: int = faction_dict.get("patron_god", GameData.PatronGod.NONE)
@@ -849,6 +857,7 @@ func recalculate_stats(reset_hp: bool = false) -> void:
 		"equipped_weapon_id": equipped_weapon_id,
 		"equipped_armor_id": equipped_armor_id,
 		"is_arena_champion": is_arena_champion,
+		"combat_wounds": combat_wounds,
 	}, patron, faction_dict)
 	var previous_ratio := hp / maxf(max_hp, 1.0)
 	max_hp = stats["max_hp"]
@@ -863,7 +872,10 @@ func recalculate_stats(reset_hp: bool = false) -> void:
 	_armor_item_bonus = stats["armor_item_bonus"]
 	is_ranged_weapon = bool(stats.get("is_ranged", false))
 	projectile_type = str(stats.get("projectile_type", ""))
-	hp = max_hp if reset_hp else clampf(previous_ratio * max_hp, 1.0, max_hp)
+	if reset_hp:
+		hp = max_hp
+	elif not preserve_hp:
+		hp = clampf(previous_ratio * max_hp, 1.0, max_hp)
 	_refresh_gear_visual()
 	_update_hp_bar()
 
@@ -929,6 +941,61 @@ func heal(amount: float) -> void:
 		return
 	hp = minf(max_hp, hp + amount)
 	_update_hp_bar()
+
+
+func treat_bleeding() -> void:
+	combat_wounds.erase("bleeding")
+
+
+func wound_status() -> String:
+	return WoundRules.status(combat_wounds)
+
+
+func wound_attack_cooldown_multiplier() -> float:
+	return WoundRules.ARM_COOLDOWN_MULT if combat_wounds.has("arm_days") else 1.0
+
+
+func _process_combat_wounds(delta: float) -> void:
+	if combat_wounds.is_empty() or ArenaRules.is_in_bout(self) or (is_wounded and not is_healing_in_shack):
+		return
+	_wound_care_remaining -= delta
+	if _wound_care_remaining <= 0.0:
+		_wound_care_remaining = 0.5
+		_refresh_wound_care()
+	var arm_injured := combat_wounds.has("arm_days")
+	var leg_injured := combat_wounds.has("leg_days")
+	var previous_hp := hp
+	hp = WoundRules.advance(combat_wounds, hp, delta, GameState.day_length_seconds, _wound_recovery_mult)
+	if arm_injured != combat_wounds.has("arm_days") or leg_injured != combat_wounds.has("leg_days"):
+		recalculate_stats(false, true)
+	elif hp != previous_hp:
+		_update_hp_bar()
+
+
+func _refresh_wound_care() -> void:
+	_wound_recovery_mult = 1.0
+	if is_healing_in_shack:
+		treat_bleeding()
+		_wound_recovery_mult = WoundRules.SHACK_RECOVERY_MULT
+		return
+	for building in GameState.spatial_index.query_buildings_in_radius(global_position, WoundRules.CAMPFIRE_RADIUS):
+		if building.faction_id != faction_id or not building.is_constructed:
+			continue
+		match building.building_type:
+			"SHAMAN_SHACK":
+				if global_position.distance_squared_to(building.global_position) <= WoundRules.SHACK_RADIUS ** 2:
+					treat_bleeding()
+					_wound_recovery_mult = WoundRules.SHACK_RECOVERY_MULT
+			"CAMPFIRE":
+				if global_position.distance_squared_to(building.global_position) <= WoundRules.CAMPFIRE_RADIUS ** 2:
+					treat_bleeding()
+	if combat_wounds.has("bleeding"):
+		for healer in GameState.spatial_index.query_units_in_radius(global_position, WoundRules.SHAMAN_RADIUS):
+			if healer.faction_id == faction_id and healer.role == GameData.Role.SHAMAN and not healer.is_out_of_commission() \
+					and not healer.is_staggered() and not ArenaRules.is_in_bout(healer) \
+					and global_position.distance_squared_to(healer.global_position) <= WoundRules.SHAMAN_RADIUS ** 2:
+				treat_bleeding()
+				break
 
 
 func apply_temporary_buff(duration: float, speed_mult: float, armor_bonus: float) -> void:
@@ -1074,6 +1141,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		GameState.arena_state_changed.emit()
 		return
 	hp -= mitigated
+	if hp > 0.0 and weapon.has("damage_type") and not ArenaRules.is_in_bout(self):
+		_record_combat_wound(int(weapon["damage_type"]), hit_zone, mitigated)
 	_update_hp_bar()
 
 	# Directional damage flinch, knockback & hit feedback
@@ -1136,8 +1205,29 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	play_voice("voice_hit")
 
 
+func _record_combat_wound(damage_type: int, zone: GameData.HitZone, damage: float) -> void:
+	var arm_injured := combat_wounds.has("arm_days")
+	var leg_injured := combat_wounds.has("leg_days")
+	var previous_daze := float(combat_wounds.get("daze_seconds", 0.0))
+	WoundRules.add_hit(combat_wounds, damage_type, zone, damage / maxf(max_hp, 1.0))
+	if arm_injured != combat_wounds.has("arm_days") or leg_injured != combat_wounds.has("leg_days"):
+		recalculate_stats(false, true)
+	if float(combat_wounds.get("daze_seconds", 0.0)) > previous_daze:
+		_interrupt_attack_for_stagger()
+	_wound_care_remaining = 0.0
+
+
 func is_staggered() -> bool:
-	return _stagger_remaining > 0.0
+	return _stagger_remaining > 0.0 or (combat_wounds.has("daze_seconds") and not ArenaRules.is_in_bout(self))
+
+
+func _interrupt_attack_for_stagger() -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_swing_timer = 0.0
+	_animator.cancel_attack()
+	if is_player_controlled and is_instance_valid(GameState.player_controller):
+		GameState.player_controller.interrupt_leader_attack()
 
 
 func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: int, force_multiplier: float, from_creature: bool) -> bool:
@@ -1156,12 +1246,7 @@ func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: i
 	if knocked_back:
 		force = float(weapon["knockback_force"]) * (1.25 if valk_spear else 1.0)
 		_stagger_remaining = KNOCKBACK_STAGGER_SECONDS
-		velocity.x = 0.0
-		velocity.z = 0.0
-		_swing_timer = 0.0
-		_animator.cancel_attack()
-		if is_player_controlled and is_instance_valid(GameState.player_controller):
-			GameState.player_controller.interrupt_leader_attack()
+		_interrupt_attack_for_stagger()
 	_knockback_vel = direction * force * (1.0 - resist) * force_multiplier
 	return knocked_back
 
@@ -1530,6 +1615,7 @@ func _physics_process(delta: float) -> void:
 		_process_dead_corpse(delta)
 		return
 	_refresh_negotiation_prompt()
+	_process_combat_wounds(delta)
 
 	GameState.spatial_index.update_unit(self)
 	_nav_repath_cd = maxf(0.0, _nav_repath_cd - delta)
@@ -2202,6 +2288,7 @@ func serialize() -> Dictionary:
 		"being_rescued": being_rescued,
 		"wounded_timer": wounded_timer,
 		"arena_recovery_remaining": arena_recovery_remaining,
+		"combat_wounds": combat_wounds.duplicate(),
 		"is_arena_champion": is_arena_champion,
 		"is_arena_combatant": is_arena_combatant,
 		"field_aid_applied": _field_aid_applied,

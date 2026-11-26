@@ -39,6 +39,7 @@ static func trigger_leader_blessing(caster: Node, faction_id: int, hit_wildlife:
 				_apply_allied_buff(caster, faction_id, 12.0, 8.0, 1.20, 0.0, 15.0 * power_mult)
 			else:
 				caster.heal(20.0 * power_mult)
+				caster.treat_bleeding()
 
 	if is_player:
 		GameState.push_log("Invoked %s (%s)!" % [god_info["blessing_name"], god_info["name"]], "success")
@@ -56,6 +57,7 @@ static func _apply_allied_buff(caster: Node, faction_id: int, radius: float, dur
 			u.apply_temporary_buff(duration, speed_mult, armor_bonus)
 			if heal_amount > 0.0:
 				u.heal(heal_amount)
+				u.treat_bleeding()
 
 
 static func aoe_damage(caster: Node, faction_id: int, radius: float, dmg: float, max_targets: int = 99, include_wildlife: bool = false) -> void:
@@ -90,3 +92,4 @@ static func aoe_heal(caster: Node, faction_id: int, radius: float, amount: float
 	for u in GameState.get_faction_units(faction_id, true):
 		if in_bout == ArenaRules.is_in_bout(u) and c_pos.distance_to((u as Node3D).global_position) <= radius:
 			u.heal(amount)
+			u.treat_bleeding()

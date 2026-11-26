@@ -5,6 +5,7 @@ const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
+const WoundRules = preload("res://scripts/core/wound_rules.gd")
 ## The version this build writes. Overhaul fields are added to version 5, each with validation
 ## and a missing-field default, so saves taken during the overhaul keep loading (W11).
 const VERSION := 5
@@ -50,6 +51,7 @@ const UNIT_FIELDS := {
 	"leader_blessing_cd": TYPE_FLOAT, "buff_timer": TYPE_FLOAT, "buff_speed_mult": TYPE_FLOAT,
 	"buff_armor_bonus": TYPE_FLOAT, "carry_type": TYPE_STRING, "carry_amount": TYPE_FLOAT,
 	"recruit_perks_mult": TYPE_FLOAT, "arena_recovery_remaining": TYPE_FLOAT,
+	"combat_wounds": TYPE_DICTIONARY,
 	"is_arena_champion": TYPE_BOOL, "is_arena_combatant": TYPE_BOOL,
 	"assigned_outpost_id": TYPE_STRING, "porter_cargo": TYPE_DICTIONARY, "porter_returning": TYPE_BOOL,
 	"travel_group_id": TYPE_INT,
@@ -386,6 +388,8 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 
 static func _unpack_unit(unit: Dictionary) -> bool:
 	if not _matches(unit, UNIT_FIELDS, false) or not int(unit["faction_id"]) in range(-3, 7):
+		return false
+	if not WoundRules.is_valid_snapshot(unit.get("combat_wounds", {})):
 		return false
 	if not int(unit.get("hungry_days", 0)) in range(3):
 		return false

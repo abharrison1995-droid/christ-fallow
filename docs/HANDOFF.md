@@ -41,7 +41,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5a, the damage model.** Typed damage, armour coverage and projectile zone selection from the skinned pose are live. Continue with persistent wounds, treatment and the remaining contact cases. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
+2. **Continue O5a, the damage model.** Typed damage, armour coverage, posed projectile zones and persistent wounds are live. Continue with projectile attachments, wildlife damage zones, and the remaining contact and reaction cases. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -67,7 +67,25 @@ Use the Forward+ Vulkan launcher under [O4b final review verification](#o4b-fina
 
 The initial moved-head test failed while the probe read Godot's sphere result as a single vector. The final probe reads the contact point from the returned packed array. `%TEMP%/cf-o5a-posed-equipment-924e9a/godot.log` records the initial exit 1.
 
-The next O5a work is persistent wounds and treatment, plus the remaining contact, stuck-projectile, wildlife and reaction cases before O5b.
+#### O5a combat wounds verification
+
+Typed hits that deal at least 12% of max HP after mitigation can cause bleeding, limb injury, or daze. Bleeding drains 0.45 HP/s and bottoms out at 1 HP. Campfire care reaches 10 m, Shaman care 3 m, and Healing Shack care 6.5 m. Healing blessings also stop bleeding. Arm injuries give 0.75× damage and 1.25× attack cooldown. Leg injuries give 0.75× movement speed. Limbs recover in two campaign days at the standard rate, with 4× recovery by a Healing Shack. Blunt head hits daze for one second or three seconds from 25% of max HP. Active Arena bouts use the bout’s injury rules and suspend regular wound timers. Distant colonies apply home camp care at dusk for members based at home. Abstract travellers advance untreated wounds and regain route speed when a leg heals. [Rules](../scripts/core/wound_rules.gd) · [Verifier](../scripts/tools/verify_combat_wounds.gd)
+
+Use the Forward+ Vulkan launcher under [O4b final review verification](#o4b-final-review-verification) at 1280×720, with `$gameArgs = @()` and the engine arguments below. Each row uses fresh isolated app data. Logs are relative to `%TEMP%`.
+
+| Script | Engine arguments | Exit and log |
+| --- | --- | --- |
+| `verify_combat_wounds` | `--fixed-fps 60 --quit-after 10000` | Exit 0, 29 checks. Live physics drained 0.240 HP in about half a second. Warm and cold v5 loads restored 88.661 HP, bleeding, and both limb injuries. The suite staged placements for treatment, passed elapsed campaign time into the wound update for recovery, and verified abstract travel and saved wound validation. `cf-o5a-wounds-final-3ee4ab/godot.log`. |
+| `verify_combat_wounds` | `--fixed-fps 60 --quit-after 10000 --disable-render-loop` | Exit 0, 30 checks, including a new hit that leaves 0.50 HP. Applying its arm penalty preserves that exact HP. Rendering was disabled and the log includes shader-cache diagnostics. `cf-o5a-wounds-hp-edge-229214/godot.log`. |
+| `verify_equipment_system` | `--fixed-fps 60 --quit-after 10000` | Exit 0, 221 checks, including typed damage, posed projectile zones, knockback, gear, and v5 reloads. The log includes a shader-cache diagnostic. `cf-o5a-wounds-equipment-cf6a2b/godot.log`. |
+| `verify_campaign_save` | `--fixed-fps 60 --quit-after 10000` | Exit 0, 190 checks. Campaign v5 validation and complete reload regression. `cf-o5a-wounds-save-d22b56/godot.log`. |
+| `verify_distant_colonies` | `--fixed-fps 60 --quit-after 10000` | Exit 0, 25 checks. Resource gain differed by 8.6%, with matching population, military power and raid target. Warm and cold loads preserved the ID ledger. The log includes shader-cache diagnostics. `cf-o5a-wounds-distant-e25060/godot.log`. |
+| `verify_arena_trials` | `--fixed-fps 60 --quit-after 10000 --disable-render-loop` | Exit 0, 135 checks. Bout isolation, knockouts and reloads passed. Rendering was disabled and the log includes null-material diagnostics. `cf-o5a-wounds-arena-18282f/godot.log`. |
+| `verify_travelling_groups` | `--max-fps 60 --quit-after 15000` | Exit 0, 55 checks. Routes, trade and casualty accounting, and cold reload conservation passed. The log includes shader-cache diagnostics. `cf-o5a-wounds-traffic-05b439/godot.log`. |
+
+The first focused run used exact dictionary equality across JSON and failed both reload assertions. The verified run compares individual timers within floating-point precision and checks the actual wound keys and bleeding flag. `cf-o5a-wounds-focused-31dd39/godot.log` records the initial exit 1.
+
+The next O5a work is stuck projectiles, wildlife damage zones, and the remaining contact and hit reactions. Wound icons and the combat HUD follow in O5d.
 
 ### O4b final review verification
 

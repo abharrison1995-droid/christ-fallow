@@ -5,6 +5,7 @@ extends RefCounted
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const WoundRules = preload("res://scripts/core/wound_rules.gd")
 
 const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
@@ -185,6 +186,8 @@ func step(state: Node, dt: float) -> void:
 		if g.get("finished") == true:
 			continue
 
+		if dt > 0.0 and g["state"] == "abstract":
+			_advance_abstract_wounds(state, g, dt)
 		if g["kind"] == "trade" and nav != null and int(g["route_req_id"]) < 0 and int(g["route_revision"]) != nav.revision:
 			_route_trade_from_carrier(state, g)
 		if int(g.get("route_req_id", -1)) >= 0 and nav != null:
@@ -243,6 +246,21 @@ func step(state: Node, dt: float) -> void:
 
 		if arrived or float(g["progress_m"]) >= maxf(0.0, float(g["route_len"]) - ARRIVAL_TOLERANCE_M):
 			_arrive(state, g)
+
+
+func _advance_abstract_wounds(state: Node, g: Dictionary, seconds: float) -> void:
+	var speed_changed := false
+	for member: Dictionary in g["members"]:
+		var wounds: Dictionary = member.get("combat_wounds", {})
+		if wounds.is_empty():
+			continue
+		var leg_injured := wounds.has("leg_days")
+		member["hp"] = WoundRules.advance(wounds, float(member["hp"]), seconds, state.day_length_seconds)
+		if leg_injured and not wounds.has("leg_days") and member.has("travel_move_speed"):
+			member["travel_move_speed"] = float(member["travel_move_speed"]) / WoundRules.LEG_SPEED_MULT
+			speed_changed = true
+	if speed_changed:
+		g["speed"] = _compute_speed(state, g)
 
 
 func materialize(state: Node, g: Dictionary) -> void:

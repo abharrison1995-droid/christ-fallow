@@ -2,6 +2,7 @@ extends RefCounted
 ## Stateless calculations for an explicitly supplied unit and patron.
 
 const Data = preload("res://scripts/core/game_data.gd")
+const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 
 
@@ -175,6 +176,16 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		close_quarters_damage *= 1.10
 		ranged_attack_damage *= 1.10
 		attack_damage *= 1.10
+
+	var wounds: Dictionary = input.get("combat_wounds", {})
+	if wounds.has("arm_days"):
+		attack_damage *= WoundRules.ARM_DAMAGE_MULT
+		close_quarters_damage *= WoundRules.ARM_DAMAGE_MULT
+		ranged_attack_damage *= WoundRules.ARM_DAMAGE_MULT
+		unarmed_attack_damage *= WoundRules.ARM_DAMAGE_MULT
+		attack_cooldown_max *= WoundRules.ARM_COOLDOWN_MULT
+	if wounds.has("leg_days"):
+		move_speed *= WoundRules.LEG_SPEED_MULT
 
 	return {
 		"max_hp": max_hp,

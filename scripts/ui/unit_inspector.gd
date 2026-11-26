@@ -250,6 +250,9 @@ func update_live_values() -> void:
 		status_txt += "  [Out of Commission · Recovering (%ds)]" % maxi(1, int(ceilf(rec_rem))) if rec_rem > 0.0 else "  [Out of Commission · Recovering]"
 	if is_champ:
 		status_txt += "  [Arena Champion (+15 HP, +10% DMG)]"
+	var injuries: String = u.wound_status()
+	if not injuries.is_empty():
+		status_txt += " · " + injuries
 	_insp_status.text = "Status: %s" % status_txt
 	_insp_status.add_theme_color_override("font_color", status_col)
 

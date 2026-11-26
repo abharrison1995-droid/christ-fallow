@@ -302,6 +302,12 @@ func advance_colony(state: Node, c: Dictionary, dt: float) -> void:
 	var members: Array = c["members"]
 	var buildings: Array = c["buildings"]
 	var phase := int(state.current_phase)
+	var at_hearth := phase == Data.SchedulePhase.DUSK_HEARTH
+	var campfire_care := at_hearth and has_building(fid, "CAMPFIRE")
+	var shack_care := at_hearth and has_building(fid, "SHAMAN_SHACK")
+	for m in members:
+		var at_home: bool = m.assigned_outpost_id.is_empty()
+		m.advance_wounds(state, dt, campfire_care and at_home, shack_care and at_home)
 
 	if phase == Data.SchedulePhase.DAY_WORK:
 		for m in members:

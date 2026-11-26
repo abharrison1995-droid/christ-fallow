@@ -506,7 +506,7 @@ static func engage_unarmed_self_defense(u: Node, target: Node) -> void:
 			var eff_lin: int = GameData.resolve_effective_lineage(int(u.lineage), u.is_caveman == true)
 			var lin_data: Dictionary = GameData.LINEAGE_DATA.get(eff_lin, GameData.LINEAGE_DATA[GameData.Lineage.CRAG_BORN])
 			var atk_spd: float = float(lin_data.get("attack_speed_mult", 1.0))
-			u._attack_cd = 1.15 / atk_spd
+			u._attack_cd = 1.15 / atk_spd * u.wound_attack_cooldown_multiplier()
 			u._unarmed_punch_vis_timer = 0.36
 			u._set_hand_mounts_visible(false)
 			u.play_attack_animation("UNARMED_PUNCH", 0.36)

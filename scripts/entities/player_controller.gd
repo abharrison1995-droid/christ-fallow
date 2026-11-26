@@ -799,7 +799,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vec
 	var wid: String = leader_unit.get_equipped_weapon_id() if leader_unit.has_method("get_equipped_weapon_id") else str(leader_unit.get("equipped_weapon_id"))
 	var wdef: Dictionary = GameData.resolve_weapon_def(wid, int(leader_unit.role), int(leader_unit.warrior_class), true, false)
 	var eff_wid: String = str(wdef.get("id", "GREAT_SPEAR"))
-	var cd_mult: float = float(wdef.get("cooldown_mult", 1.0))
+	var cd_mult: float = float(wdef.get("cooldown_mult", 1.0)) * leader_unit.wound_attack_cooldown_multiplier()
 
 	if eff_wid == "HUNTING_BOW":
 		var hostile_aim := _get_first_person_aim_point(true) if is_first_person and inspect_if_clear else Vector3.INF
@@ -964,7 +964,7 @@ func _get_first_person_aim_point(require_hostile: bool = false) -> Vector3:
 func _try_throw_javelin() -> void:
 	if _javelin_cd > 0.0 or not _has_live_leader() or leader_unit.is_out_of_commission() or leader_unit.is_staggered() or GameState.projectiles_container == null or is_mounted():
 		return
-	_javelin_cd = 1.15 * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {}))
+	_javelin_cd = 1.15 * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})) * leader_unit.wound_attack_cooldown_multiplier()
 	GameState.tutorial_thrown = true
 	_notify_tutorial_progress()
 	leader_unit.play_attack_animation("JAVELIN_THROW", 0.36)

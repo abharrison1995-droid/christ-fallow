@@ -5,9 +5,11 @@ extends RefCounted
 const Data = preload("res://scripts/core/game_data.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
+const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 
 var snapshot: Dictionary = {}
+var combat_wounds: Dictionary = {}
 
 var unit_id: int = 0
 var faction_id: int = 0
@@ -70,6 +72,8 @@ static func from_unit(state: Node, u: Node) -> RefCounted:
 
 func load_snapshot(state: Node, s: Dictionary) -> void:
 	snapshot = s.duplicate(true)
+	var saved_wounds: Dictionary = s.get("combat_wounds", {})
+	combat_wounds = saved_wounds.duplicate()
 	unit_id = int(s["unit_id"])
 	faction_id = int(s["faction_id"])
 	gender = int(s["gender"])
@@ -129,6 +133,7 @@ func to_snapshot(pos: Vector3) -> Dictionary:
 	s["equipped_weapon_id"] = equipped_weapon_id
 	s["equipped_armor_id"] = equipped_armor_id
 	s["is_wounded"] = is_wounded
+	s["combat_wounds"] = combat_wounds.duplicate()
 	s["morale"] = morale
 	s["hp"] = hp
 	s["recruit_perks_mult"] = _recruit_perks_mult
@@ -167,7 +172,7 @@ func recalculate_stats(state: Node, reset_hp: bool = false) -> void:
 		"melee_rank": melee_rank, "ranged_rank": ranged_rank, "weapon_tier": weapon_tier,
 		"has_equipped_weapon": has_equipped_weapon, "has_armor": has_armor,
 		"equipped_weapon_id": equipped_weapon_id, "equipped_armor_id": equipped_armor_id,
-		"is_arena_champion": is_arena_champion,
+		"is_arena_champion": is_arena_champion, "combat_wounds": combat_wounds,
 	}, faction.get("patron_god", Data.PatronGod.NONE), faction)
 	var ratio := hp / maxf(max_hp, 1.0)
 	max_hp = float(stats["max_hp"])
@@ -176,6 +181,19 @@ func recalculate_stats(state: Node, reset_hp: bool = false) -> void:
 	is_ranged_weapon = bool(stats.get("is_ranged_weapon", false))
 	move_speed = float(stats["move_speed"])
 	hp = max_hp if reset_hp else clampf(ratio * max_hp, 1.0, max_hp)
+
+
+func advance_wounds(state: Node, seconds: float, at_campfire: bool, at_healing_shack: bool) -> void:
+	if combat_wounds.is_empty():
+		return
+	if at_campfire or at_healing_shack:
+		combat_wounds.erase("bleeding")
+	var arm_injured := combat_wounds.has("arm_days")
+	var leg_injured := combat_wounds.has("leg_days")
+	var recovery_mult := WoundRules.SHACK_RECOVERY_MULT if at_healing_shack else 1.0
+	hp = WoundRules.advance(combat_wounds, hp, seconds, state.day_length_seconds, recovery_mult)
+	if arm_injured != combat_wounds.has("arm_days") or leg_injured != combat_wounds.has("leg_days"):
+		recalculate_stats(state, false)
 
 
 func modify_morale(d: float) -> void:
