@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 25 November 2026: O0 is complete** and tagged `overhaul-o0`. The owner confirmed the five technology choices. [O13](#o13--caveman-voices-and-weapon-knockback) is complete with the approved voice takes and knockback values. [O1](#o1--world-layout-sketch-gate-g1) and the [O2 engine](#o2--terrain-navigation-and-camera-engine) are complete. [O3](#o3--playable-blockout-gate-g2) mounts the Crown Ridges terrain, navigation, and grounded controls in the blockout campaign. Post-overhaul **Phases O14–O16** ([Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 26 November 2026:** O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), and [O4a](#o4a--progression-rules) (`overhaul-o4a`) are complete. [O4b](#o4b--world-economy) (Steps 1–6) is implemented and verified, awaiting owner pacing review before tagging `overhaul-o4b`. Post-overhaul **Phases O14–O16** ([Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -1046,7 +1046,7 @@ These are the fields expected to be added through the phases. Each needs validat
 | Per-source XP totals and completed XP milestones | O4a step 2 |
 | Consecutive days of hunger per unit and pending militia Food for the current day | O4a step 4 |
 | Obsidian stock. Earlier saves with a claimed cache and gear below Tier III receive one stone. Earlier warrior ranks carry forward up to Rank V. | O4a step 5 |
-| Signature resource stocks, outposts and their storage, and travelling groups with members and cargo | O4b |
+| Signature resource stocks and sample claims, outposts and their storage, travelling groups with members and cargo, distant colony simulation snapshots (`colony_simulation`), and wildlife `ring_scale` | O4b |
 | Wounds per unit, with type, zone, and remaining healing | O5 |
 | Last-known rival camp records (day seen, structures, and strength band) | O6 |
 | Shrine and ritual-site states (armed, dormant, or spent, tier, and re-arm timer) and landmark effect cooldowns | O7 |

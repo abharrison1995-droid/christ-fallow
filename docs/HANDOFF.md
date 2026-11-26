@@ -1,4 +1,4 @@
-# Christ Fallow — Engineering Handoff (25 November 2026)
+# Christ Fallow — Engineering Handoff (26 November 2026)
 
 Read the resume section first. Then read the overhaul plan for the current phase, and the engineering guide for runtime rules. [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -6,11 +6,11 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Gate G2 is approved.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout and directed development to continue. The local `overhaul-o3` tag points at the reviewed build and `overhaul-o4a` marks the completed progression rules. O0, O1, O2, and O13 are complete. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
+**Gate G2 is approved.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout and directed development to continue. The local `overhaul-o3` tag points at the reviewed build and `overhaul-o4a` marks the completed progression rules. O0, O1, O2, and O13 are complete. O4b (world economy, Steps 1–6) is implemented and verified, awaiting owner pacing sign-off before tagging `overhaul-o4b`. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
-- **Post-overhaul roadmap (O14–O16) documented as Proposed:** Phases [O14 (Living Tribe)](LIVING_TRIBE.md), [O15 (Living Valley)](LIVING_VALLEY.md), and O16 (Living Wilderness, deferred) are formalized at the end of [OVERHAUL_PLAN.md](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) with architecture and verification specs; implementation remains gated on owner review and active O3/O4a work.
+- **Post-overhaul roadmap (O14–O16) documented as Proposed:** Phases [O14 (Living Tribe)](LIVING_TRIBE.md), [O15 (Living Valley)](LIVING_VALLEY.md), and O16 (Living Wilderness, deferred) are formalized at the end of [OVERHAUL_PLAN.md](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) with architecture and verification specs; queued on the post-overhaul roadmap after O5–O12 (owner noted interest in keeping O14–O16 on the roadmap).
 
 [O0 steps](OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [O0 exit](OVERHAUL_PLAN.md#o0-exit)
 
