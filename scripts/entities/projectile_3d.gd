@@ -130,7 +130,7 @@ func _physics_process(delta: float) -> void:
 		if GameState.buildings_container != null:
 			bld_candidates = GameState.buildings_container.get_children()
 
-	# Keep the existing broad hit volume while routing the first contact to its body zone.
+	# Select the first target using the broad swept hit volume.
 	var unit_hit: Node3D
 	var impact := Vector3.ZERO
 	var contact_distance := INF
@@ -149,7 +149,10 @@ func _physics_process(delta: float) -> void:
 				contact_distance = distance
 	if unit_hit != null:
 		var previous_hp: float = unit_hit.get("hp")
-		var zone: GameData.HitZone = unit_hit.projectile_hit_zone(impact)
+		# Probe through the body from the surface where the sweep registered the hit.
+		var direction := (next_pos - prev_pos).normalized()
+		var probe_end := impact + direction * (2.0 * UNIT_HIT_RADIUS)
+		var zone: GameData.HitZone = unit_hit.projectile_hit_zone(impact, probe_end)
 		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone)
 		_award_training(attacker, unit_hit, previous_hp)
 		queue_free()

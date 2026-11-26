@@ -41,7 +41,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5a, the damage model.** Typed damage and armour coverage are live. Continue with posed hit zones, wound effects and v5 persistence. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
+2. **Continue O5a, the damage model.** Typed damage, armour coverage and projectile zone selection from the skinned pose are live. Continue with persistent wounds, treatment and the remaining contact cases. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -53,7 +53,21 @@ For the focused gameplay checks, use the isolated launcher below with engine arg
 
 The Arena suite exited 0 with 135 assertions using the same Vulkan command plus `--disable-render-loop`. It covered Trial, Exhibition, knockouts, save handling, and the Tier V ranged cases. See `%TEMP%/cf-o5a-arena-sim-83cace/godot.log`. Render-enabled launches logged Vulkan buffer allocation errors and were stopped before completion. See `%TEMP%/cf-o5a-verify_arena_trials-dafde4/godot.log` and `%TEMP%/cf-o5a-arena-da71e0/godot.log`. The passing Arena run verifies gameplay and scene state with rendering disabled.
 
-The next O5a work is posed bone contact, persistent wounds and treatment, and the remaining projectile, wildlife, and reaction cases before O5b.
+#### O5a posed projectile verification
+
+Arrows and javelins use the first posed bone volume along the projectile direction to select the damage zone on a skinned human. The existing swept sphere still selects the target. If the probe crosses no bone volume or the unit uses the procedural roster, it uses the upright zone estimate. The bone volumes follow the rig scale and use its current pose. Broad melee still resolves to the torso. [Projectile routing](../scripts/entities/projectile_3d.gd) · [Bone volumes](../scripts/entities/skinned_tribesman_trial.gd)
+
+Use the Forward+ Vulkan launcher under [O4b final review verification](#o4b-final-review-verification). Set `$engineArgs = @('--fixed-fps', '60', '--quit-after', '10000')`, then append the engine argument in the table when present. Set `$gameArgs` from each row. Each launch uses a fresh directory for both app data variables.
+
+| Script | Extra engine arguments | Game arguments | Exit and log |
+| --- | --- | --- | --- |
+| `verify_equipment_system` | — | — | Exit 0, 221 checks. The live arrow delivered 37.80 damage to the head after it moved outside the upright head zone and to the head in the original pose. `%TEMP%/cf-o5a-posed-final-d6e9db/godot.log`. |
+| `verify_equipment_system` | — | `--procedural-roster` | Exit 0, 210 checks. The procedural zone estimate and equipment paths passed. The log includes a shader-cache diagnostic. `%TEMP%/cf-o5a-posed-procedural-071f2a/godot.log`. |
+| `verify_arena_trials` | `--disable-render-loop` | — | Exit 0, 135 checks. Trial and Exhibition gameplay, isolation, reload and Sandjaw projectile checks passed. Rendering was disabled and startup logged null-material diagnostics. `%TEMP%/cf-o5a-posed-arena-cdb3b0/godot.log`. |
+
+The initial moved-head test failed while the probe read Godot's sphere result as a single vector. The final probe reads the contact point from the returned packed array. `%TEMP%/cf-o5a-posed-equipment-924e9a/godot.log` records the initial exit 1.
+
+The next O5a work is persistent wounds and treatment, plus the remaining contact, stuck-projectile, wildlife and reaction cases before O5b.
 
 ### O4b final review verification
 

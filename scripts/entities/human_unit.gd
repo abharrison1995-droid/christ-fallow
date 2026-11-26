@@ -1023,7 +1023,14 @@ func send_to_shaman_shack(shack_pos: Vector3, chieftain_rescue: bool = false) ->
 	_update_hp_bar()
 
 
-func projectile_hit_zone(world_contact: Vector3) -> GameData.HitZone:
+func projectile_hit_zone(world_contact: Vector3, probe_end: Vector3 = Vector3.INF) -> GameData.HitZone:
+	var zone := _upright_hit_zone(world_contact)
+	if _skinned_trial != null and probe_end.is_finite() and not probe_end.is_equal_approx(world_contact):
+		return _skinned_trial.resolve_projectile_zone(world_contact, probe_end, zone)
+	return zone
+
+
+func _upright_hit_zone(world_contact: Vector3) -> GameData.HitZone:
 	var contact := to_local(world_contact)
 	var eye_height := get_eye_height() - _rider_lift
 	if contact.y >= eye_height * 0.91:

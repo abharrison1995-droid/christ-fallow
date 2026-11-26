@@ -630,13 +630,30 @@ func _verify_zoned_damage(attacker: Node) -> void:
 	check(guarded_stab < guarded_blunt and guarded_stab < guarded_slash,
 		"Equal-force broad melee strikes use individual armour resistances")
 
-	var guarded_torso := _arrow_loss(attacker, defender, eye * 0.72)
-	var guarded_head := _arrow_loss(attacker, defender, eye)
+	var torso_contact := at + Vector3.UP * eye * 0.72
+	var head_contact := at + Vector3.UP * eye
+	var guarded_torso := _arrow_loss(attacker, defender, torso_contact)
+	var guarded_head := _arrow_loss(attacker, defender, head_contact)
 	defender.equip_loadout("", "NONE")
-	var bare_torso := _arrow_loss(attacker, defender, eye * 0.72)
-	var bare_head := _arrow_loss(attacker, defender, eye)
+	var bare_torso := _arrow_loss(attacker, defender, torso_contact)
+	var bare_head := _arrow_loss(attacker, defender, head_contact)
 	check(guarded_torso > 0.0 and guarded_torso < bare_torso and bare_head > bare_torso
 		and is_equal_approx(guarded_head, bare_head), "A live arrow applies Bone Guard on the torso and full head damage through the uncovered zone")
+
+	if "--procedural-roster" not in OS.get_cmdline_user_args():
+		check(defender._skinned_trial != null, "Posed projectile test uses the skinned roster")
+		if defender._skinned_trial != null:
+			var skeleton: Skeleton3D = defender._skinned_trial._skeleton
+			var head := skeleton.find_bone("Head")
+			var parent_pose := skeleton.get_bone_global_pose(skeleton.get_bone_parent(head))
+			var shift := parent_pose.basis.inverse() * Vector3(0.62, -0.34, 0.0)
+			skeleton.set_bone_pose_position(head, skeleton.get_bone_pose_position(head) + shift)
+			var moved_head := skeleton.to_global(skeleton.get_bone_global_pose(head) * Vector3(0.0, 0.12, 0.0))
+			check(defender.projectile_hit_zone(moved_head) != GameData.HitZone.HEAD,
+				"The posed head is outside the upright head zone")
+			var moved_loss := _arrow_loss(attacker, defender, moved_head)
+			check(moved_loss > 0.0 and is_equal_approx(moved_loss, bare_head),
+				"A live arrow applies the same head damage to the moved head (%.2f vs %.2f)" % [moved_loss, bare_head])
 	defender.queue_free()
 
 
@@ -646,9 +663,8 @@ func _melee_loss(attacker: Node, defender: Node, weapon_id: String) -> float:
 	return defender.max_hp - defender.hp
 
 
-func _arrow_loss(attacker: Node, defender: Node, contact_height: float) -> float:
+func _arrow_loss(attacker: Node, defender: Node, contact: Vector3) -> float:
 	defender.hp = defender.max_hp
-	var contact: Vector3 = defender.global_position + Vector3.UP * contact_height
 	var start: Vector3 = contact + defender.global_basis.z * 4.0
 	var before: int = _state.projectiles_container.get_child_count()
 	var projectile: Script = load("res://scripts/entities/projectile_3d.gd")

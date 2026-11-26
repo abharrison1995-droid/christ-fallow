@@ -10,6 +10,20 @@ const DISTANT_POSE_DISTANCE_SQUARED := 48.0 * 48.0
 const POSE_VIEWPORT_MARGIN := 96.0
 const DISTANT_POSE_TICKS := 3
 const LOOP_BLEND_DURATION := 0.14
+# Zone, centre along the bone, and radii in the shared rig's rest metres.
+const PROJECTILE_ZONE_VOLUMES := {
+	"Head": [GameData.HitZone.HEAD, 0.12, Vector3(0.15, 0.18, 0.15)],
+	"Neck": [GameData.HitZone.HEAD, 0.05, Vector3(0.09, 0.10, 0.10)],
+	"Chest": [GameData.HitZone.TORSO, 0.06, Vector3(0.24, 0.20, 0.16)],
+	"Spine": [GameData.HitZone.TORSO, 0.08, Vector3(0.19, 0.15, 0.14)],
+	"Hips": [GameData.HitZone.TORSO, 0.03, Vector3(0.20, 0.14, 0.14)],
+	"UpperArm": [GameData.HitZone.ARMS, 0.13, Vector3(0.09, 0.19, 0.09)],
+	"LowerArm": [GameData.HitZone.ARMS, 0.13, Vector3(0.08, 0.18, 0.08)],
+	"Hand": [GameData.HitZone.ARMS, 0.05, Vector3(0.08, 0.10, 0.07)],
+	"UpperLeg": [GameData.HitZone.LEGS, 0.21, Vector3(0.11, 0.27, 0.11)],
+	"LowerLeg": [GameData.HitZone.LEGS, 0.19, Vector3(0.09, 0.24, 0.09)],
+	"Foot": [GameData.HitZone.LEGS, 0.08, Vector3(0.09, 0.14, 0.07)],
+}
 
 var _animation: AnimationPlayer
 var _skeleton: Skeleton3D
@@ -27,6 +41,7 @@ var _deferred_pose_time := 0.0
 var _deferred_clip_time := 0.0
 var _last_hit_flash := -1.0
 var _base_scale := Vector3.ONE
+var _projectile_zone_bones: Dictionary = {}
 
 
 func _notification(what: int) -> void:
@@ -69,6 +84,39 @@ func apply_riding_pose(leg_spread: float) -> void:
 				var spread := deg_to_rad(-leg_spread if side == "L" else leg_spread)
 				pose = Quaternion((to_bone * Vector3.UP).normalized(), spread) * pose
 			_skeleton.set_bone_pose_rotation(index, rest * pose)
+
+
+func resolve_projectile_zone(world_from: Vector3, world_to: Vector3, fallback: GameData.HitZone) -> GameData.HitZone:
+	if _skeleton == null:
+		return fallback
+	# Cache the rest volumes only when a broad-phase projectile hit needs them.
+	if _projectile_zone_bones.is_empty():
+		for bone in _skeleton.get_bone_count():
+			var bone_key := _skeleton.get_bone_name(bone).get_slice(".", 0)
+			if PROJECTILE_ZONE_VOLUMES.has(bone_key):
+				_projectile_zone_bones[bone] = PROJECTILE_ZONE_VOLUMES[bone_key]
+
+	var start := _skeleton.to_local(world_from)
+	var end := _skeleton.to_local(world_to)
+	var zone := fallback
+	var first_fraction_squared := INF
+	for bone in _projectile_zone_bones:
+		var volume: Array = _projectile_zone_bones[bone]
+		var centre := Vector3.UP * float(volume[1])
+		var radii: Vector3 = volume[2]
+		var to_bone := _skeleton.get_bone_global_pose(bone).affine_inverse()
+		# Scaling the ray in bone space turns the posed ellipsoid into a unit sphere.
+		var from := (to_bone * start - centre) / radii
+		var to := (to_bone * end - centre) / radii
+		if from.length_squared() <= 1.0:
+			return volume[0]
+		var contacts := Geometry3D.segment_intersects_sphere(from, to, Vector3.ZERO, 1.0)
+		if not contacts.is_empty():
+			var fraction_squared := from.distance_squared_to(contacts[0]) / from.distance_squared_to(to)
+			if fraction_squared < first_fraction_squared:
+				first_fraction_squared = fraction_squared
+				zone = volume[0]
+	return zone
 
 
 func riding_hip_height() -> float:
