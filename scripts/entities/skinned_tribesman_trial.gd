@@ -301,6 +301,8 @@ func set_hand_mounts_visible(vis: bool) -> void:
 
 
 func _resolve_clip(anim_state: String) -> StringName:
+	if anim_state == "NPC_GUARD" and _animation.has_animation(&"GuardIdle"):
+		return &"GuardIdle"
 	if anim_state == "WALK" or anim_state == "KITE":
 		return _walk_clip
 	if anim_state == "TOOL_SWING" or anim_state.begins_with("WORK_"):

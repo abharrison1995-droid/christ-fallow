@@ -41,7 +41,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5b, rank-dependent NPC combat.** Nearby armed NPCs now swing against posed targets. Next add rank-dependent zone aim, guards and parries. Measure fidelity and frame rate in the 30-versus-30 case before the O5 exit. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
+2. **Continue O5c, the chieftain's swing.** O5b has animated NPC weapon contact and rank-dependent aim, guards and parries. The 30-versus-30 test missed 60 fps and the performance gate remains open for the O5 exit. Next implement the directional momentum swing, guard and stamina on the approved layout B, then continue through O5d, the O5e Arena comparison, O6 and O7. Keep O14–O16 queued after O12. [O5](OVERHAUL_PLAN.md#o5--combat-overhaul)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -152,10 +152,33 @@ Use the [isolated Forward+ Vulkan launcher](#o4b-final-review-verification) on G
 | `verify_npc_melee` | `--fixed-fps 60 --quit-after 1800` | None | Exit 0, 15 checks. Six armed attacks connected after windup. The moving target escaped, truce blocked damage and the distant strike used the range-based path. `%TEMP%/cf-o5b-contact-compile-59a590/godot.log`. |
 | `verify_audio_system` | `--fixed-fps 60 --quit-after 10000` | `--combat-cues` | Exit 0, 22 checks. The Club Brute cue follows contact in both camera views. `%TEMP%/cf-o5b-audio-contact-544f1f/godot.log`. |
 | `verify_arena_trials` | `--fixed-fps 60 --quit-after 10000 --disable-render-loop` | None | Exit 0, 135 gameplay checks, including bout isolation, knockout and reload. Rendering was disabled. `%TEMP%/cf-o5b-arena-contact-7b7e5a/godot.log`. |
+| `verify_perks_leveling` | `--fixed-fps 60 --quit-after 10000 --disable-render-loop` | None | Exit 0, 95 checks. The delayed hit awarded the exact 50% Battle-Hardened Veterans training bonus. Rendering was disabled. `%TEMP%/cf-o5b-perks-sim-f31957/godot.log`. |
 
-The scratch pose probe measured the weapon endpoints over each authored clip. The default spear clip lasts 0.60 s and its forward endpoint reaches 1.32 m at 0.36 s on the measured Crag-Born rig. The Club Smash and Knife Slash clips last 0.47 s and 0.43 s. `%TEMP%/cf-o5b-profile-ddf897/godot.log` contains the samples. The first focused launch found an inferred reach type error and was superseded. Rank-specific tactics and the 1600×900 battle measurement remain open.
+The scratch pose probe measured the weapon endpoints over each authored clip. The default spear clip lasts 0.60 s and its forward endpoint reaches 1.32 m at 0.36 s on the measured Crag-Born rig. The Club Smash and Knife Slash clips last 0.47 s and 0.43 s. `%TEMP%/cf-o5b-profile-ddf897/godot.log` contains the samples. The first focused launch found an inferred reach type error and was superseded. See `%TEMP%/cf-o5b-contact-initial-6d04ac/godot.log`.
 
 The render-enabled perks run passed its 50% combat Training XP assertion, then hit Vulkan buffer allocation errors. It was stopped before suite completion. See `%TEMP%/cf-o5b-perks-contact-cb752b/godot.log`.
+
+#### O5b rank-dependent aim and defense
+
+Ranks I–V interpolate from a 6% to 62% chance to aim above torso armour. The aim is chosen at windup and damage uses the zone the weapon reaches. Eligible melee NPCs facing an incoming windup guard 14% to 34% of the time and parry another 4% to 18%. A guard scales the incoming force to 78% at Rank I and 50% at Rank V. A parry cancels the damage and staggers the attacker for 0.20–0.42 s. A successful defense opens a counter in at most 0.24 s at Rank I and 0.04 s at Rank V. Defense is available to both the player warband and rival NPCs during nearby contact combat.
+
+Using the same launcher at 1280×720, `verify_npc_melee` exited 0 with 20 checks at `--fixed-fps 60 --quit-after 1800`. The live Rank V guard took 2.00 HP and opened a 0.04 s counter, and the parry caused 0.42 s of stagger and awarded zero attacker Training XP. An NPC overkill contact created the existing ragdoll, and deleting a target during windup cleanly cancelled the swing. The fixture selects deterministic rolls to exercise both defense outcomes. `%TEMP%/cf-o5b-rank-counter-focused-08852f/godot.log`.
+
+The same launcher and arguments passed 22 checks after adding both Retreat inputs. F4 and the HUD button each cancelled a committed NPC attack during windup. `%TEMP%/cf-o5b-contact-inputs-8d19e5/godot.log`.
+
+The final combat cue regression exited 0 with 22 checks. Use `verify_audio_system` with `--fixed-fps 60 --quit-after 10000` and game argument `--combat-cues`. `%TEMP%/cf-o5b-rank-audio-e81ea6/godot.log`. The final `verify_arena_trials` rerun exited 0 with 135 checks using the same engine arguments plus `--disable-render-loop` and no game arguments. `%TEMP%/cf-o5b-rank-arena-a3a9dc/godot.log`.
+
+The same script with `--fixed-fps 60 --quit-after 3500 --disable-render-loop` and game argument `--rank-duels` exited 0 with 21 checks. Two spear duels and two club duels started with matched HP and attack damage, with the veteran on each side once per weapon. At five seconds Rank V led in all four. The Rank I / V remaining HP pairs were 51.14 / 68.08, 39.69 / 104.86, 31.48 / 70.25 and 13.24 / 112.40. The setup equalizes patron and home-camp position. These are seeded gameplay trials with rendering disabled. `%TEMP%/cf-o5b-rank-counter-duels-8084bf/godot.log`.
+
+The previous equal-starting-HP run led in two of four duels. The final version adds rank-dependent counter timing and controls for faction patron and retreat distance. `%TEMP%/cf-o5b-rank-duels-final-2feb1f/godot.log` records the exit 1.
+
+#### O5b 30-versus-30 performance
+
+Run the isolated launcher above with `--resolution 1600x900`, `$script = 'benchmark_campaign_frames'`, and `$engineArgs = @('--max-fps', '0', '--quit-after', '500')`. Use `$gameArgs = @('--scenario=battle-30', '--warmup=45', '--samples=150')` for the initial valid measurement. The benchmark uses AMD Radeon Graphics, Forward+ Vulkan, 100% 3D scale, default 2× MSAA, and sun shadows. It enters through the Crown Ridges campaign with two 30-warrior groups, with the rival side registered as a live travelling raid. The warmup and samples run with active combat.
+
+The initial fixture lost its rival group to normal distant-colony abstraction before sampling. The benchmark now rejects that state and the swing validates its target before using the Arena filter. See `%TEMP%/cf-o5b-battle-30-f5b82b/godot.log` for the invalid measurement. The first valid run exited 0 at 242.04 ms median frame time and 269.74 ms p95. All 150 frames exceeded 16.7 ms. There were 30 and 26 standing at the start of sampling, and 21 and 14 at the end. `%TEMP%/cf-o5b-battle-30-live-a38b62/godot.log`.
+
+The final combat code used the same command with `--samples=100` and exited 0. Median frame time was 251.15 ms, p95 was 280.67 ms, and all 100 frames exceeded 16.7 ms. Median scene physics tick and measured viewport GPU time were 24.88 ms and 65.14 ms. The sampled battle began with 30 and 27 standing and ended with 24 and 16. The 60 fps gate remains open. `%TEMP%/cf-o5b-battle-30-counter-194bc8/godot.log`.
 
 ### O4b final review verification
 

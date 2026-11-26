@@ -322,7 +322,7 @@ static func can_shoot_or_reach(u: Node, enemy: Node) -> bool:
 
 
 static func engage_target(u: Node, target: Node) -> void:
-	if not is_instance_valid(u) or not ArenaRules.allows_attack(u, target):
+	if not is_instance_valid(u) or not is_instance_valid(target) or not ArenaRules.allows_attack(u, target):
 		return
 	var u_body := u as CharacterBody3D
 	if u._npc_melee_swing != null:
@@ -415,7 +415,8 @@ static func engage_building(u: Node, b: Node) -> void:
 
 
 static func execute_attack_on(u: Node, target: Node) -> void:
-	if not is_instance_valid(u) or u.is_out_of_commission() or u.is_staggered() or u._npc_melee_swing != null or not ArenaRules.allows_attack(u, target):
+	if (not is_instance_valid(u) or not is_instance_valid(target) or u.is_out_of_commission()
+			or u.is_staggered() or u._npc_melee_swing != null or not ArenaRules.allows_attack(u, target)):
 		return
 	u._attack_cd = float(u.attack_cooldown_max)
 	var eff_class: int = int(u._get_effective_warrior_class())
@@ -457,6 +458,7 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 				swing = prepared
 				u._npc_melee_swing = swing
 				anim_dur = swing.duration
+				_prepare_defense(target, u3d, swing.defense_window())
 		u.play_attack_animation("", anim_dur)
 		if not heavy:
 			_play_sfx_3d("melee_swing", u3d.global_position, 0.08, -2.0)
@@ -479,7 +481,50 @@ static func advance_melee(u: Node3D, delta: float) -> void:
 	if swing.finished:
 		u._npc_melee_swing = null
 	if not contact.is_empty():
-		apply_melee_damage(u, swing.target, swing.damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
+		var damage := _defend_melee(swing.target, u, swing.damage)
+		if damage > 0.0:
+			apply_melee_damage(u, swing.target, damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
+
+
+static func _faces_attacker(defender: Node3D, attacker: Node3D) -> bool:
+	var direction := attacker.global_position - defender.global_position
+	direction.y = 0.0
+	return -defender.global_basis.z.dot(direction.normalized()) >= 0.45
+
+
+static func _prepare_defense(defender: Node3D, attacker: Node3D, duration: float) -> void:
+	if (not defender.has_method("get_equipped_weapon_id") or defender.is_player_controlled or not defender.is_physics_processing()
+			or defender.role != GameData.Role.WARRIOR or defender.is_ranged_weapon or defender.is_wounded
+			or defender.is_staggered() or defender.is_out_of_commission() or defender._npc_melee_swing != null
+			or defender._npc_guard_remaining > 0.0 or not _faces_attacker(defender, attacker)):
+		return
+	if defender.faction_id == 0 and defender.squad_order == GameData.SquadOrder.RETREAT:
+		return
+	var stance := NpcMeleeSwing.defense_for_roll(defender.melee_rank, randf())
+	if stance == NpcMeleeSwing.Defense.OPEN:
+		return
+	defender._npc_guard_remaining = duration
+	defender._npc_parry_ready = stance == NpcMeleeSwing.Defense.PARRY
+	defender._attack_cd = maxf(defender._attack_cd, duration)
+
+
+static func _defend_melee(defender: Node3D, attacker: Node3D, damage: float) -> float:
+	if (not defender.has_method("get_equipped_weapon_id") or defender._npc_guard_remaining <= 0.0
+			or defender.is_wounded or defender.is_staggered() or not _faces_attacker(defender, attacker)):
+		return damage
+	var skill := NpcMeleeSwing.rank_skill(defender.melee_rank)
+	# A successful defense frees the weapon for a faster counter at higher ranks.
+	defender._npc_guard_remaining = 0.0
+	defender._attack_cd = minf(defender._attack_cd, lerpf(0.24, 0.04, skill))
+	if defender._npc_parry_ready:
+		defender._npc_parry_ready = false
+		attacker._stagger_remaining = maxf(attacker._stagger_remaining, lerpf(0.20, 0.42, skill))
+		attacker._interrupt_attack_for_stagger()
+		_play_sfx_3d("shield_block", defender.global_position)
+		CombatVFX.spawn_damage_popup(defender, "PARRY", Color(0.9, 0.85, 0.55), 1.0)
+		return 0.0
+	CombatVFX.spawn_damage_popup(defender, "GUARD", Color(0.8, 0.8, 0.65), 0.95)
+	return damage * lerpf(0.78, 0.50, skill)
 
 
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float, contact: Dictionary = {}) -> void:

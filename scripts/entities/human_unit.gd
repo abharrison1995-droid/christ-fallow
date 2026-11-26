@@ -181,6 +181,8 @@ var _knockback_vel: Vector3 = Vector3.ZERO
 var _stagger_remaining := 0.0
 var _pinned_remaining := 0.0
 var _npc_melee_swing: RefCounted
+var _npc_guard_remaining := 0.0
+var _npc_parry_ready := false
 var _ragdoll_requested := false
 var _ragdoll_direction := Vector3.ZERO
 var _ragdoll_bone := "Chest"
@@ -1370,6 +1372,8 @@ func is_staggered() -> bool:
 
 func _interrupt_attack_for_stagger() -> void:
 	_npc_melee_swing = null
+	_npc_guard_remaining = 0.0
+	_npc_parry_ready = false
 	velocity.x = 0.0
 	velocity.z = 0.0
 	_swing_timer = 0.0
@@ -1622,6 +1626,8 @@ func _update_procedural_animation(delta: float) -> void:
 				anim_state = str(GameData.WEAPON_DEFS[eff_wid].get("attack_anim", cdef.get("attack_anim", "TOOL_SWING")))
 			else:
 				anim_state = str(cdef.get("attack_anim", "TOOL_SWING"))
+	elif _npc_guard_remaining > 0.0:
+		anim_state = "NPC_GUARD"
 	elif _is_working_this_frame:
 		anim_state = str(cdef.get("work_anim", "WORK_BUILD"))
 	elif horiz_speed > 0.25 and not _mounted:
@@ -1808,6 +1814,9 @@ func _physics_process(delta: float) -> void:
 	_scan_wild_cd -= delta
 	_scan_bld_cd -= delta
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_npc_guard_remaining = maxf(0.0, _npc_guard_remaining - delta)
+	if _npc_guard_remaining == 0.0:
+		_npc_parry_ready = false
 	_pinned_remaining = maxf(0.0, _pinned_remaining - delta)
 	if is_staggered():
 		_stagger_remaining = maxf(0.0, _stagger_remaining - delta)
@@ -1942,7 +1951,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_ai_think_cd -= delta
-	if is_staggered() or _npc_melee_swing != null:
+	if is_staggered() or _npc_melee_swing != null or _npc_guard_remaining > 0.0:
 		velocity.x = 0.0
 		velocity.z = 0.0
 	elif arena_recovery_remaining > 0.0:
@@ -2340,6 +2349,8 @@ static func _cache_alive(n: Node) -> bool:
 
 func clear_combat_target() -> void:
 	_npc_melee_swing = null
+	_npc_guard_remaining = 0.0
+	_npc_parry_ready = false
 	_target_node = null
 	_self_defense_target = null
 	_self_defense_timer = 0.0

@@ -23,6 +23,7 @@ class TickSampler extends Node:
 
 var _state: Node
 var _voice_mode := ""
+var _battle_fighters: Array[Node] = []
 
 
 func _initialize() -> void:
@@ -82,6 +83,50 @@ func _counts() -> Array:
 		_state.units_container.get_child_count(), _state.buildings_container.get_child_count(),
 		_state.wildlife_container.get_child_count(), _state.resources_container.get_child_count(),
 	]
+
+
+func _setup_battle_30(center: Vector3) -> bool:
+	_state.factions[0]["is_founded"] = true
+	_state.set_diplomatic_state(0, 1, GameData.DiplomaticState.AT_WAR)
+	var leader: Node3D = _state.get_faction_leader(0)
+	leader.global_position = _state.ground_for_overhaul(center + Vector3.BACK * 11.0)
+	_state.spatial_index.update_unit(leader)
+	_battle_fighters.clear()
+	var classes := [GameData.WarriorClass.SPEARMAN, GameData.WarriorClass.BRUTE, GameData.WarriorClass.KNIFE_RAIDER]
+	for fid in [0, 1]:
+		for i in range(30):
+			var side := 1.0 if fid == 0 else -1.0
+			var point := center + Vector3((i % 10 - 4.5) * 1.25, 0.0, side * (1.7 + floorf(i / 10.0) * 1.25))
+			var fighter: Node = _state.faction_controllers[fid].spawn_colonist(
+				point, GameData.Lineage.CRAG_BORN if fid == 0 else GameData.Lineage.FEN_TIDAL,
+				i % 2, GameData.Role.WARRIOR)
+			fighter.set_role_and_class(GameData.Role.WARRIOR, classes[i % classes.size()])
+			fighter.melee_rank = 1 + i % 5
+			fighter.recalculate_stats(true)
+			fighter.squad_order = GameData.SquadOrder.CHARGE
+			fighter.is_raiding = fid == 1
+			fighter.raid_target_pos = center
+			_battle_fighters.append(fighter)
+	var raid_start: Vector3 = _state.ground_for_overhaul(center + Vector3.FORWARD * 4.0)
+	# The raid stays live independently of its distant home colony.
+	var group_id: int = _state.travelling_groups.launch_group(
+		_state, "raid", 1, _battle_fighters.slice(30), raid_start, center, 0)
+	return group_id >= 0
+
+
+func _battle_30_snapshot(label: String) -> bool:
+	var standing := [0, 0]
+	var swings := [0, 0]
+	var defenders := [0, 0]
+	for fighter in _battle_fighters:
+		if not is_instance_valid(fighter) or fighter.is_dead or fighter.is_wounded:
+			continue
+		var fid: int = fighter.faction_id
+		standing[fid] += 1
+		swings[fid] += int(fighter._npc_melee_swing != null)
+		defenders[fid] += int(fighter._npc_guard_remaining > 0.0)
+	print("BATTLE 30 %s standing=%s active contact swings=%s guards=%s" % [label, standing, swings, defenders])
+	return mini(standing[0], standing[1]) > 0 and swings[0] + swings[1] > 0
 
 
 func _report_settlement(start_stock: Dictionary) -> void:
@@ -204,7 +249,7 @@ func _run() -> void:
 		scenarios = SCENARIOS
 	elif selection == "battle":
 		scenarios = ["battle-on", "battle-off"]
-	if (selection not in ["all", "battle"] and selection not in SCENARIOS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
+	if (selection not in ["all", "battle", "battle-30"] and selection not in SCENARIOS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
 		push_error("Use a valid scenario and sample counts. Wall-frame mode requires a display.")
 		quit(1)
 		return
@@ -259,6 +304,12 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	var camp: Vector3 = _state.factions[0]["camp_position"]
 	if scenario == "settlement":
 		_setup_settlement(camp)
+	elif scenario == "battle-30":
+		camp = _state.ground_for_overhaul(camp + Vector3(46.0, 0.0, 31.0))
+		if not _setup_battle_30(camp):
+			push_error("Could not stage the rival travelling raid.")
+			return false
+		_battle_30_snapshot("spawned")
 	elif scenario.begins_with("battle"):
 		_setup_battle(camp)
 		if int(_counts()[0]) != 171:
@@ -288,7 +339,8 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 			camera = Camera3D.new()
 			main.add_child(camera)
 			camera.far = _state.valley_layout.camera_far
-		camera.global_position = view_center + Vector3(0, 50, 20)
+		var offset := Vector3(0, 17, 14) if scenario == "battle-30" else Vector3(0, 50, 20)
+		camera.global_position = view_center + offset
 		camera.look_at(view_center)
 		camera.make_current()
 	if fixed:
@@ -305,9 +357,14 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 			await physics_frame
 		else:
 			await RenderingServer.frame_post_draw
+	if scenario == "battle-30" and not _battle_30_snapshot("before samples"):
+		push_error("The battle must have live fighters on both sides exchanging contact attacks before sampling.")
+		return false
 	var warmup_grunts: int = sound.get_cue_play_count("voice_hit") if voice_probe else 0
 	if not await _measure(scenario, frames, fixed, sampler):
 		return false
+	if scenario == "battle-30":
+		_battle_30_snapshot("after samples")
 	if voice_probe:
 		var sample_grunts: int = sound.get_cue_play_count("voice_hit") - warmup_grunts
 		print("BATTLE VOICES %s %s warmup=%d samples=%d" % [scenario, _voice_mode, warmup_grunts, sample_grunts])

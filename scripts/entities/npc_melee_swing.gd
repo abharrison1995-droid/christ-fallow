@@ -4,6 +4,8 @@ extends RefCounted
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 
+enum Defense { OPEN, GUARD, PARRY }
+
 # Close stance and reference point in each authored strike. Ranges are in rig metres.
 const STRIKES := {
 	"SPEAR_THRUST": Vector2(1.24, 0.55),
@@ -31,6 +33,26 @@ var _strike_phase: float
 var _elapsed := 0.0
 var _connected := false
 var _previous := PackedVector3Array()
+
+
+static func rank_skill(rank: int) -> float:
+	return clampf((rank - 1) / 4.0, 0.0, 1.0)
+
+
+static func defense_for_roll(rank: int, roll: float) -> Defense:
+	var skill := rank_skill(rank)
+	if roll < lerpf(0.04, 0.18, skill):
+		return Defense.PARRY
+	if roll < lerpf(0.18, 0.52, skill):
+		return Defense.GUARD
+	return Defense.OPEN
+
+
+static func aimed_bone(rank: int, armour_id: String, roll: float) -> String:
+	if roll >= lerpf(0.06, 0.62, rank_skill(rank)):
+		return "Chest"
+	var armour: Dictionary = GameData.ARMOR_DEFS[armour_id]
+	return "UpperLeg.L" if GameData.HitZone.HEAD in armour["coverage"] else "Head"
 
 
 static func uses_contact(attacker: Node3D, enemy: Node3D) -> bool:
@@ -68,10 +90,15 @@ func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictio
 	_reference = _rig.melee_aim_reference(action, _strike_phase)
 	_originally_hostile = enemy.get("faction_id") != null and GameState.is_hostile(faction, enemy.faction_id)
 	if enemy.has_method("get_equipped_weapon_id"):
-		_aim = enemy._skinned_trial.melee_zone_aim("Chest")
+		var bone := aimed_bone(attacker.melee_rank, enemy.get_equipped_armor_id(), randf())
+		_aim = enemy._skinned_trial.melee_zone_aim(bone)
 	else:
 		_aim = enemy.projectile_hit_center()
 	return true
+
+
+func defense_window() -> float:
+	return duration * (_strike_phase + 0.16) + 0.04
 
 
 func advance(attacker: Node3D, delta: float) -> Dictionary:
@@ -105,7 +132,7 @@ func advance(attacker: Node3D, delta: float) -> Dictionary:
 
 
 func _available_target(attacker: Node3D) -> bool:
-	if not ArenaRules.allows_attack(attacker, target) or target.get("is_dead") == true:
+	if not is_instance_valid(target) or not ArenaRules.allows_attack(attacker, target) or target.get("is_dead") == true:
 		return false
 	if target.get("is_wounded") == true:
 		return target.can_receive_finisher(faction)
