@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Gate G2 is approved.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout and directed development to continue. The local `overhaul-o3` tag points at the reviewed build and `overhaul-o4a` marks the completed progression rules. O0, O1, O2, and O13 are complete. The owner approved the O4b structure on 26 November 2026 and requested slower levelling and level-scaled Caveman and rival pressure. The `overhaul-o4b` tag is pending final owner pacing acceptance. Resume the O4b review work below before starting O5. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
+**Gate G2 is approved.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout and directed development to continue. The local `overhaul-o3` tag points at the reviewed build and `overhaul-o4a` marks the completed progression rules. O0, O1, O2, and O13 are complete. The owner accepted O4b on 26 November 2026 with one final pacing adjustment. The `overhaul-o4b` tag marks the accepted checkpoint. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -35,7 +35,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Finish the O4b pacing review.** Use the review results below and [O4b in the overhaul plan](OVERHAUL_PLAN.md#o4b--world-economy). Tag `overhaul-o4b` after final owner pacing acceptance, then proceed in order from **O5 (Combat overhaul)** through O6, O7, and the remaining approved plan. Keep O14–O16 queued after O12.
+2. **Start O5a, the damage model.** Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The next owner decision is the O5e Arena control comparison. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -82,6 +82,8 @@ The corrected replays passed all four real navigation round trips from that snap
 
 Some fresh Vulkan launches logged a shader-cache `f.is_null()` diagnostic. Review assertion markers and engine diagnostics separately. The paced navigation and long campaign runs disable the render loop while retaining the Vulkan device and 60 Hz simulation step.
 
+The final O4b adjustment gives each tribe eight paid nomad hires per game day. The Roster shows the remaining allowance. It resets at midnight and survives v5 save/load. The old campaign-clock trials predate the change. Run `verify_colony_upkeep` with engine arguments `--fixed-fps 60 --quit-after 7000` and no extra game arguments. Exit 0 in `%TEMP%/cf-o4b-hire-a06190/godot.log`. This covers hiring from Colony, payment and XP, denial after the eighth hire, reload, older v5 saves, and midnight refresh.
+
 The pacing command uses the same launcher with engine arguments `--disable-render-loop --fixed-fps 60`, no frame cap, and game arguments `--time-scale=32 --opening=guided --through-day=40`. Substitute `settlement` or `combat`. A run writes a normal v5 checkpoint at midnight, plus a QA sidecar with recorded milestones. Resume using `"--pacing-save=$snapshot"`. Keep each preceding log when resuming. For a bounded run, add `--wall-seconds=N`. A wall-limit stop saves progress and exits 1 with a `PACING_END` reason. Full Day 1 took about seven minutes wall time per concurrent run on this host.
 
 | Opening | Opening through Day 1 | Day 2 continuation on the victory fix |
@@ -94,7 +96,7 @@ For each continuation, point `$snapshot` to the corresponding Day 1 run's `Godot
 
 Before the victory fix, the Guided and Combat-first continuations stopped at Day 2 clocks 20.98 and 19.77 (exit 1). The Guided save still held a living player tribe and intact distant colonies, but all four rivals were marked defeated. Victory evaluation had counted only live entities. It now also checks simplified members, surviving stored buildings and active abstract travellers. The corresponding before-fix logs are `cf-o4b-pace-guided-final-d97902/godot.log`, `cf-o4b-pace-combat-final-44b66e/godot.log`, and the separately stopped Settlement-first continuation (exit −1) `cf-o4b-pace-settlement-final-93a267/godot.log`. Keep those files for the pre-failure measurements. The new runs started from the earlier unaffected v5 checkpoints.
 
-The opening, first contacts and Peace Buffer expiry have measured rows in the plan. All three trials completed the Day 1 settlement and reached six equipped warriors on Day 2 again after the victory fix. The continuation logs are the record for the Days 3–4 roster, the Day 10 rival snapshot, the first ride and the later P11 milestones. Those checkpoints remain open until the logs reach them. If a run ends, use its latest midnight checkpoint or the Day 2 source save referenced above. The final verifier syntax check used `& $godot --headless --path . --check-only --log-file (Join-Path $qa 'godot.log') --script res://scripts/tools/verify_o4b_pacing.gd` with isolated data, exit 0, `cf-o4b-script-check-85ccc7/godot.log`.
+The opening, first contacts and Peace Buffer expiry have measured rows in the plan. All three trials completed the Day 1 settlement and reached six equipped warriors on Day 2 again after the victory fix. The earlier continuations logged six equipped warriors at the end of Days 3 and 4, Level 5 on Day 5 in all three openings, and real Day 10 rival snapshots in Guided and Settlement-first. Combat-first ended on Day 8. Those runs predate the final daily hiring allowance. If a run ends, use its latest midnight checkpoint or the Day 2 source save referenced above. The final verifier syntax check used `& $godot --headless --path . --check-only --log-file (Join-Path $qa 'godot.log') --script res://scripts/tools/verify_o4b_pacing.gd` with isolated data, exit 0, `cf-o4b-script-check-85ccc7/godot.log`.
 
 ### O4b Step 6 pacing and exit verification
 

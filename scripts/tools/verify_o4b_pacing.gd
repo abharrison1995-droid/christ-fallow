@@ -339,7 +339,8 @@ func _develop(work: Array, population: int, day: int) -> void:
 	if (population >= capacity - 2 or day >= 4 and capacity < 18) and capacity < _state.get_max_population_cap(0):
 		_build_or_supply("SLEEPING_HUT")
 		return
-	if level >= PerkSystem.NOMAD_HIRE_LEVEL and population < mini(capacity, _state.get_max_population_cap(0)) and float(res["food"]) > 100.0:
+	if level >= PerkSystem.NOMAD_HIRE_LEVEL and _state.get_nomad_hires_remaining() > 0 \
+			and population < mini(capacity, _state.get_max_population_cap(0)) and float(res["food"]) > 100.0:
 		_state.hire_nomad_villager()
 	for kind: String in DEVELOPMENT_BUILDINGS:
 		if _state.is_building_unlocked(0, kind) and not _state.has_building(0, kind):

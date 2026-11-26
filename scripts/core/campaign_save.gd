@@ -298,6 +298,7 @@ static func _unpack_livestock(animal: Dictionary, factions: Dictionary, legacy_c
 static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	if not _matches(faction, {
 		"captured_cavemen": TYPE_INT,
+		"nomad_hires_today": TYPE_INT,
 		"blessing_cooldown": TYPE_FLOAT,
 		"raid_cooldown": TYPE_FLOAT,
 		"caveman_spawn_timer": TYPE_FLOAT,
@@ -321,6 +322,10 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	if not GameData.PatronGod.values().has(faction["patron_god"]) or not GameData.TECH_TIER_NAMES.has(faction["tech_tier"]):
 		return false
 	faction["captured_cavemen"] = int(faction.get("captured_cavemen", 0))
+	var hires := int(faction.get("nomad_hires_today", 0))
+	if hires < 0 or hires > PerkSystem.NOMAD_HIRES_PER_DAY:
+		return false
+	faction["nomad_hires_today"] = hires
 	if not _matches(faction["resources"], RESOURCE_FIELDS) or not _matches(faction["stockpile"], STOCKPILE_FIELDS):
 		return false
 	for key in GameData.SIGNATURE_RESOURCES:

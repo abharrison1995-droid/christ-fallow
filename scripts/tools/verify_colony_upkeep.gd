@@ -1,6 +1,9 @@
 extends SceneTree
 ## Checks military assignment, upkeep, Warhorn tools and save/load through the live campaign.
 
+const CampaignSave = preload("res://scripts/core/campaign_save.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
+
 var _state: Node
 var _failures := 0
 var _completed := false
@@ -121,6 +124,7 @@ func _verify_upkeep() -> void:
 		_next_day()
 		_check(shaman.hungry_days == 0, "A full ration restores the normal work rate")
 		_verify_growth(home)
+		_verify_nomad_allowance(home)
 	DirAccess.remove_absolute(path)
 	_completed = true
 
@@ -160,6 +164,59 @@ func _verify_growth(home: Vector3) -> void:
 	_next_day()
 	_check(stock["food"] == 0.0 and members.all(func(u: Node): return u.hungry_days == 0),
 		"The next midnight feeds the newborn and every other tribe member")
+
+
+func _verify_nomad_allowance(home: Vector3) -> void:
+	var colony: Node = _state.faction_controllers[0]
+	for i in range(4):
+		colony.spawn_building("SLEEPING_HUT", home + Vector3(12.0 + float(i) * 6.0, 0.0, 12.0))
+	var stock: Dictionary = _state.factions[0]["resources"]
+	stock["food"] = 250.0
+	var before_xp: float = _state.factions[0]["xp_by_source"].get("Nomad hire", 0.0)
+	var hud: Node = _state.hud_controller
+	hud._open_colony_section("Roster")
+	var hired := 0
+	for i in range(PerkSystem.NOMAD_HIRES_PER_DAY):
+		var hire_button := _hire_button(hud)
+		if hire_button == null or hire_button.disabled:
+			break
+		var before: int = _state.get_faction_units(0).size()
+		hire_button.pressed.emit()
+		hired += _state.get_faction_units(0).size() - before
+	_check(hired == 8 and stock["food"] == 138.0
+		and _state.factions[0]["xp_by_source"]["Nomad hire"] == before_xp + 40.0,
+		"The Colony button hires eight nomads, spending 112 Food and earning 40 XP")
+	var blocked := _hire_button(hud)
+	_check(blocked != null and blocked.disabled and "Midnight" in blocked.text
+		and _state.hire_nomad_villager() == null and stock["food"] == 138.0,
+		"The next hire is blocked in the roster and in the campaign action without a Food charge")
+
+	const PATH := "user://nomad-allowance-probe.json"
+	if not _check(_state.save_game(PATH) and _state.load_game(PATH)
+		and _state.get_nomad_hires_remaining() == 0, "Reload preserves the exhausted allowance"):
+		return
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	raw["factions"]["0"].erase("nomad_hires_today")
+	var legacy := CampaignSave.unpack(raw.duplicate(true))
+	_check(not legacy.is_empty() and legacy["factions"][0]["nomad_hires_today"] == 0,
+		"Earlier v5 saves default to a fresh allowance")
+	raw["factions"]["0"]["nomad_hires_today"] = 9
+	_check(CampaignSave.unpack(raw).is_empty(), "Invalid saved daily hire counts are rejected")
+	hud._open_colony_section("Roster")
+	_next_day()
+	var roster: Node = hud._drawer_views["COLONY"]
+	roster.update_live_values()
+	var available := _hire_button(hud)
+	_check(_state.get_nomad_hires_remaining() == 8 and available != null and not available.disabled
+		and "8 left today" in available.text, "Midnight resets the allowance and refreshes the open roster")
+	DirAccess.remove_absolute(PATH)
+
+
+func _hire_button(hud: Node) -> Button:
+	for button: Button in hud._drawer_content.find_children("*", "Button", true, false):
+		if button.get_meta("drawer_focus", "") == "hire-nomad":
+			return button
+	return null
 
 
 func _next_day() -> void:

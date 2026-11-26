@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 26 November 2026:** O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), and [O4a](#o4a--progression-rules) (`overhaul-o4a`) are complete. [O4b](#o4b--world-economy) has passed trade accounting and real-navigation verification. The owner's slower levelling and level-scaled pressure changes are implemented. The later campaign-clock pacing checkpoints and final owner acceptance are pending before tagging `overhaul-o4b`. Chronological execution order confirmed: O5 → O6 → O7 → downstream phases, with O14–O16 preserved post-O12. Post-overhaul **Phases O14–O16** ([Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 26 November 2026:** O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), and [O4a](#o4a--progression-rules) (`overhaul-o4a`) are complete. [O4b](#o4b--world-economy) has passed trade accounting and real-navigation verification. The owner's slower levelling and level-scaled pressure changes are implemented. The owner accepted O4b pacing with the final paid-hiring adjustment on 26 November 2026. The accepted checkpoint is `overhaul-o4b`. Chronological execution order confirmed: O5 → O6 → O7 → downstream phases, with O14–O16 preserved post-O12. Post-overhaul **Phases O14–O16** ([Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -715,26 +715,26 @@ The controlled dispatch probe exercised live and distant opportunists. At neutra
 | F2 contact, Day 1 at 18.17 | L1, 66, 11+0, 914.8 | L1, 79, 9+0, 563.4 | L1, 43, 9+0, 406.8 | L1, 66, 11+0, 713.9 |
 | F4 contact, Day 1 at 20.13 | L1, 66, 11+0, 914.8 | L1, 79, 9+0, 563.4 | L1, 43, 9+0, 406.8 | L2, 120, 11+0, 713.9 |
 | Peace Buffer expiry, Day 2 at 07.50 | L1, 70.5, 12+0, 914.8 | L1, 85, 11+0, 563.4 | L1, 49, 11+0, 406.8 | L2, 160.5, 14+0, 713.9 |
-| Day 10 | Unmeasured | Unmeasured | Unmeasured | Unmeasured |
+| Day 10 at 00.00 | L2, 159, 16+0, 1130.4 | L3, 417, 15+2, 401.7 | L4, 541, 14+1, 295.9 | L2, 231, 16+0, 817.8 |
 
-**P11.** The normal campaign clock and original simulation step drive these scripted trials at 32×. Actions use production placement, interaction, equipment, and combat methods with staged chieftain positions and cursor placement. Routes and player travel times around those interactions are outside this trial. Resource and XP state come from gameplay. Each Day 1 settlement requires a Campfire, two huts, Storage Mound and 6–8 people.
+**P11 before the final hiring adjustment.** The normal campaign clock and original simulation step drive these scripted trials at 32×. Actions use production placement, interaction, equipment, and combat methods with staged chieftain positions and cursor placement. Routes and player travel times around those interactions are outside this trial. Resource and XP state come from gameplay. Each Day 1 settlement requires a Campfire, two huts, Storage Mound and 6–8 people.
 
 | Target | Guided | Settlement-first | Combat-first |
 | --- | --- | --- | --- |
 | Day 1 settlement | Complete, 7 people, 232 XP | Complete, 7 people, 232 XP | Complete, 7 people, 234 XP |
 | Level 2 within Day 1 | 09.63, 105 earned XP | 09.63, 100 earned XP | 10.32, 102 earned XP. First hunt earned 2 XP before the Campfire. |
-| 6–8 armed warriors by Days 3–4 | First six on Day 2 at 10.84, 348 XP | First six on Day 2 at 10.75, 353 XP | First six on Day 2 at 10.07, 339 XP |
-| Level 5 around Day 8 | Unmeasured | Unmeasured | Unmeasured |
-| First successful ride around Day 10 | Unmeasured | Unmeasured | Unmeasured |
+| 6–8 armed warriors by Days 3–4 | First six on Day 2 at 10.84. Six at each day-end check | First six on Day 2 at 10.75. Six at each day-end check | First six on Day 2 at 10.07. Six at each day-end check |
+| Level 5 around Day 8 | Early, Day 5 at 22.89 | Early, Day 5 at 03.78 | Early, Day 5 at 22.47 |
+| First successful ride around Day 10 | Missed through Day 10 | Missed through Day 10 | Unmeasured after defeat on Day 8 |
 | Level 8 around Day 20 | Unmeasured | Unmeasured | Unmeasured |
-| 30+ warriors around Day 25 | Unmeasured | Unmeasured | Unmeasured |
+| 30+ warriors around Day 25 | Unmeasured | Early, Day 8 at 08.92 | Unmeasured after defeat on Day 8 |
 | Level 12 around Day 40 | Unmeasured | Unmeasured | Unmeasured |
 
-The first Guided and Combat-first continuations stopped on Day 2 after victory evaluation marked all four simplified rivals defeated. Their saved distant colonies still held people and buildings. The defeat check now includes simplified colonies and abstract travellers. All three continuations resumed from earlier, unaffected v5 checkpoints. The corrected runs reproduced all three six-warrior timings and the Peace Buffer clock. The distant-colony verifier passed the new elimination checks (exit 0, `%TEMP%/cf-o4b-distant-victory-cc4de9/godot.log`). The later checkpoints await the continuing runs.
+The first Guided and Combat-first continuations stopped on Day 2 after victory evaluation marked all four simplified rivals defeated. Their saved distant colonies still held people and buildings. The defeat check now includes simplified colonies and abstract travellers. All three continuations resumed from earlier, unaffected v5 checkpoints. The corrected runs reproduced all three six-warrior timings and the Peace Buffer clock. The distant-colony verifier passed the new elimination checks (exit 0, `%TEMP%/cf-o4b-distant-victory-cc4de9/godot.log`). The Guided and Settlement-first runs reached Day 10. Combat-first ended at Day 8, 02.69, with zero remaining player units. Levels 8 and 12 were unmeasured.
 
 [Trial commands, save checkpoints and logs](HANDOFF.md#o4b-final-review-verification)
 
-**Owner gate.** Final O4b pacing acceptance precedes the `overhaul-o4b` tag. Development resumes at O5 after acceptance and follows the approved chronological order. O14–O16 stay after O12.
+**Owner gate passed.** On 26 November 2026 the owner accepted O4b after one more adjustment and directed work to move on. Paid hiring is limited to eight per tribe per game day from Level 3. Housing, Food cost and Kinship discounts still apply. The allowance resets at midnight and persists in v5. The earlier trials reached 80 people by the end of Day 3 in all three openings. This adjustment slows paid recruitment and its XP without raising the riding thresholds. The focused hiring regression verifies 112 Food and 40 XP for eight unperked hires. A full campaign-clock rerun on this adjustment is unmeasured. O5 follows the accepted `overhaul-o4b` checkpoint.
 
 ## O5 — Combat overhaul
 

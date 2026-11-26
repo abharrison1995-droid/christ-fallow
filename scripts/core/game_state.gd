@@ -473,6 +473,8 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 
 
 func _on_new_day() -> void:
+	for faction: Dictionary in factions.values():
+		faction.erase("nomad_hires_today")
 	DiplomacyConquestRules.on_new_day(self)
 	ColonyUpkeep.charge_day(self, _militia_food)
 	_militia_food = 0.0
@@ -909,6 +911,11 @@ func apply_recruit_perks(faction_id: int, unit: Node) -> void:
 		unit.try_equip_from_stockpile()
 
 
+func get_nomad_hires_remaining(faction_id: int = 0) -> int:
+	var faction: Dictionary = factions.get(faction_id, {})
+	return maxi(0, PerkSystem.NOMAD_HIRES_PER_DAY - int(faction.get("nomad_hires_today", 0)))
+
+
 func hire_nomad_villager(faction_id: int = 0) -> Node:
 	if not factions.has(faction_id):
 		return null
@@ -920,6 +927,10 @@ func hire_nomad_villager(faction_id: int = 0) -> Node:
 	if not has_building(faction_id, "CAMPFIRE", true):
 		if faction_id == 0:
 			push_log("Light a Tribal Campfire first to hire Nomad Villagers!", "warning")
+		return null
+	if get_nomad_hires_remaining(faction_id) <= 0:
+		if faction_id == 0:
+			push_log("Today’s nomad hires are full. Hiring opens again at midnight.", "warning")
 		return null
 	var cur_pop: int = get_faction_units(faction_id, true).size()
 	var cap: int = mini(get_housing_capacity(faction_id), get_max_population_cap(faction_id))
@@ -942,6 +953,7 @@ func hire_nomad_villager(faction_id: int = 0) -> Node:
 	var unit: Node = fc.spawn_colonist(pos, lin, gender, GameData.Role.FORAGER, false, false)
 	if unit != null:
 		apply_recruit_perks(faction_id, unit)
+		fdata["nomad_hires_today"] = int(fdata.get("nomad_hires_today", 0)) + 1
 		award_xp(faction_id, 5.0, "Nomad hire")
 		if faction_id == 0:
 			push_log("Hired nomad villager %s (%s)!" % [str(unit.get("unit_name")), GameData.LINEAGE_DATA[lin]["short_name"]], "success")

@@ -768,6 +768,7 @@ func _populate_colony_roster(units: Array) -> void:
 	var level: int = PerkSystem.get_level(f0)
 	var has_camp: bool = GameState.has_building(0, "CAMPFIRE", true)
 	var hire_cost: int = PerkSystem.get_hire_nomad_cost(f0)
+	var hires_left: int = GameState.get_nomad_hires_remaining()
 	var has_food: bool = float(f0.get("resources", {}).get("food", 0.0)) >= float(hire_cost)
 
 	var recruit_row := HBoxContainer.new()
@@ -791,11 +792,14 @@ func _populate_colony_roster(units: Array) -> void:
 	elif not has_camp:
 		hire_btn.text = "Hire Nomad (Requires Campfire)"
 		hire_btn.disabled = true
+	elif hires_left == 0:
+		hire_btn.text = "Hire Nomad (Available at Midnight)"
+		hire_btn.disabled = true
 	elif units.size() >= mini(housing_cap, max_cap):
 		hire_btn.text = "Hire Nomad (Housing Full)"
 		hire_btn.disabled = true
 	else:
-		hire_btn.text = "Hire Nomad Villager (%d Food)" % hire_cost
+		hire_btn.text = "Hire Nomad (%d Food · %d left today)" % [hire_cost, hires_left]
 		hire_btn.disabled = not has_food
 	tag(hire_btn, "hire-nomad")
 	recruit_row.add_child(hire_btn)
@@ -1446,6 +1450,7 @@ func _hire_signature() -> Array:
 	var cost: int = PerkSystem.get_hire_nomad_cost(f0)
 	return [
 		PerkSystem.get_level(f0) >= PerkSystem.NOMAD_HIRE_LEVEL,
+		GameState.get_nomad_hires_remaining(),
 		cost,
 		GameState.get_housing_capacity(0),
 		GameState.get_max_population_cap(0),
