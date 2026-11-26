@@ -6,6 +6,7 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -76,15 +77,7 @@ static func process_feral_caveman(u: Node, _delta: float) -> void:
 		u._steer_toward(march_pos, spd * 0.85)
 		return
 
-	var t_pos: Vector3 = (target as Node3D).global_position
-	var dist: float = u_pos.distance_to(t_pos)
-	if dist > float(u.attack_range):
-		u._steer_toward(t_pos, spd)
-	else:
-		u_body.velocity.x = 0.0
-		u_body.velocity.z = 0.0
-		if float(u._attack_cd) <= 0.0:
-			execute_attack_on(u, target)
+	engage_target(u, target)
 
 
 static func process_rebel_ai(u: Node, delta: float) -> void:
@@ -105,6 +98,10 @@ static func _unit_weapon_def(u: Node) -> Dictionary:
 		return {}
 	var wid: String = u.get_equipped_weapon_id() if u.has_method("get_equipped_weapon_id") else str(u.get("equipped_weapon_id"))
 	return GameData.resolve_weapon_def(wid, int(u.role), int(u._get_effective_warrior_class()), u.is_leader == true, u.is_caveman == true)
+
+
+static func _melee_action(u: Node, weapon: Dictionary) -> String:
+	return str(weapon.get("attack_anim", u._get_class_def().get("attack_anim", "TOOL_SWING")))
 
 
 static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
@@ -328,6 +325,10 @@ static func engage_target(u: Node, target: Node) -> void:
 	if not is_instance_valid(u) or not ArenaRules.allows_attack(u, target):
 		return
 	var u_body := u as CharacterBody3D
+	if u._npc_melee_swing != null:
+		u_body.velocity.x = 0.0
+		u_body.velocity.z = 0.0
+		return
 	var u_pos: Vector3 = u_body.global_position
 	var t_pos: Vector3 = (target as Node3D).global_position
 	var d: float = u_pos.distance_to(t_pos)
@@ -349,6 +350,8 @@ static func engage_target(u: Node, target: Node) -> void:
 		return
 
 	var effective_range: float = float(u.attack_range) + (0.8 if target.get("is_boss") == true else 0.0)
+	if (not u.is_ranged_weapon or (proj_type == "JAVELIN" and d <= 3.2)) and NpcMeleeSwing.uses_contact(u_body, target):
+		effective_range = NpcMeleeSwing.approach_distance(u_body, target, _melee_action(u, _unit_weapon_def(u)))
 	if d > effective_range:
 		if eff_class == GameData.WarriorClass.KNIFE_RAIDER and d > effective_range * 1.4:
 			var diff: Vector3 = t_pos - u_pos
@@ -412,7 +415,7 @@ static func engage_building(u: Node, b: Node) -> void:
 
 
 static func execute_attack_on(u: Node, target: Node) -> void:
-	if not is_instance_valid(u) or u.is_out_of_commission() or u.is_staggered() or not ArenaRules.allows_attack(u, target):
+	if not is_instance_valid(u) or u.is_out_of_commission() or u.is_staggered() or u._npc_melee_swing != null or not ArenaRules.allows_attack(u, target):
 		return
 	u._attack_cd = float(u.attack_cooldown_max)
 	var eff_class: int = int(u._get_effective_warrior_class())
@@ -421,7 +424,6 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 	var is_ranged_atk: bool = u.is_ranged_weapon
 	var proj_type: String = u.projectile_type
 	var anim_dur: float = 0.44 if (w_anim == "HEAVY_SMASH" or eff_class == GameData.WarriorClass.BRUTE) else (0.34 if (w_anim == "DUAL_SLASH" or eff_class == GameData.WarriorClass.KNIFE_RAIDER) else 0.40)
-	u.play_attack_animation("", anim_dur)
 	var dmg: float = float(u.attack_damage)
 	var fid: int = int(u.faction_id)
 
@@ -439,11 +441,23 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 	var u3d := u as Node3D
 	var t_pos: Vector3 = (target as Node3D).global_position
 	if is_ranged_atk and proj_type == "ARROW" and GameState.projectiles_container != null:
+		u.play_attack_animation("", anim_dur)
 		fire_arrow_at(u, t_pos + Vector3(0.0, 1.0, 0.0), dmg)
 	elif is_ranged_atk and proj_type == "JAVELIN" and GameState.projectiles_container != null and u3d.global_position.distance_to(t_pos) > 3.2:
+		u.play_attack_animation("", anim_dur)
 		fire_javelin_at(u, t_pos + Vector3(0.0, 1.0, 0.0), dmg)
 	else:
 		var heavy := w_anim == "HEAVY_SMASH"
+		var action := _melee_action(u, wdef)
+		var swing: RefCounted
+		if NpcMeleeSwing.uses_contact(u3d, target):
+			u._face_point(t_pos)
+			var prepared := NpcMeleeSwing.new()
+			if prepared.prepare(u3d, target, action, wdef, dmg, heavy):
+				swing = prepared
+				u._npc_melee_swing = swing
+				anim_dur = swing.duration
+		u.play_attack_animation("", anim_dur)
 		if not heavy:
 			_play_sfx_3d("melee_swing", u3d.global_position, 0.08, -2.0)
 			CombatVFX.spawn_slash_arc(
@@ -453,13 +467,23 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 				Color(1.0, 0.52, 0.25, 0.85) if fid != 0 else Color(0.95, 0.90, 0.55, 0.85),
 				1.25 if u.is_leader == true else 0.95
 			)
-		apply_melee_damage(u, target as Node3D, dmg, fid, wdef, heavy, -2.0)
+		if swing == null:
+			apply_melee_damage(u, target as Node3D, dmg, fid, wdef, heavy, -2.0)
 	if fid == 0 and ((target.get("faction_id") != null and int(target.get("faction_id")) != 0 and target.get("is_child") != true) or target.get("is_aggro") == true or target.get("is_boss") == true):
 		GameState.notify_combat_audio(14.0)
 
 
-static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float) -> void:
-	var hit_point := target.global_position if heavy else Vector3.ZERO
+static func advance_melee(u: Node3D, delta: float) -> void:
+	var swing: RefCounted = u._npc_melee_swing
+	var contact: Dictionary = swing.advance(u, delta)
+	if swing.finished:
+		u._npc_melee_swing = null
+	if not contact.is_empty():
+		apply_melee_damage(u, swing.target, swing.damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
+
+
+static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float, contact: Dictionary = {}) -> void:
+	var hit_point: Vector3 = contact.get("point", target.global_position)
 	var previous_hp: float = target.hp
 	var was_downed: bool = target.get("is_wounded") == true
 	var was_arena_combatant: bool = target.get("is_arena_combatant") == true
@@ -468,7 +492,9 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 	elif target.has_method("get_equipped_weapon_id"):
 		if weapon.is_empty() and attacker.is_caveman:
 			weapon = GameData.WEAPON_DEFS["WAR_CLUB"]
-		target.take_damage(damage, attacker, faction_id, weapon)
+		target.take_damage(damage, attacker, faction_id, weapon, contact.get("direction", Vector3.ZERO), contact.get("zone", GameData.HitZone.TORSO))
+	elif not contact.is_empty() and target.has_method("projectile_contact"):
+		target.take_damage(damage, attacker, faction_id, weapon, contact["zone"])
 	else:
 		target.take_damage(damage, attacker, faction_id, weapon)
 	if is_instance_valid(target) and (target.hp < previous_hp or (not was_downed and target.get("is_wounded") == true)

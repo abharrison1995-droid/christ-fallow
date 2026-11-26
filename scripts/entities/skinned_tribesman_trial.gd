@@ -42,6 +42,12 @@ var _deferred_clip_time := 0.0
 var _last_hit_flash := -1.0
 var _base_scale := Vector3.ONE
 var _projectile_zone_bones: Dictionary = {}
+var _melee_mount: Node3D
+var _melee_shaft := PackedVector3Array()
+var _melee_hand := -1
+var _melee_shoulder := -1
+var _melee_reference_clip: StringName
+var _melee_reference := Vector3.ZERO
 
 
 func _notification(what: int) -> void:
@@ -86,7 +92,7 @@ func apply_riding_pose(leg_spread: float) -> void:
 			_skeleton.set_bone_pose_rotation(index, rest * pose)
 
 
-func resolve_projectile_contact(world_from: Vector3, world_to: Vector3) -> Dictionary:
+func resolve_body_contact(world_from: Vector3, world_to: Vector3, padding: float = 0.0) -> Dictionary:
 	if _skeleton == null:
 		return {}
 	# Cache the rest volumes only when a broad-phase projectile hit needs them.
@@ -103,7 +109,7 @@ func resolve_projectile_contact(world_from: Vector3, world_to: Vector3) -> Dicti
 	for bone in _projectile_zone_bones:
 		var volume: Array = _projectile_zone_bones[bone]
 		var centre := Vector3.UP * float(volume[1])
-		var radii: Vector3 = volume[2]
+		var radii: Vector3 = volume[2] + Vector3.ONE * padding
 		var to_bone := _skeleton.get_bone_global_pose(bone).affine_inverse()
 		# Scaling the ray in bone space turns the posed ellipsoid into a unit sphere.
 		var from := (to_bone * start - centre) / radii
@@ -117,6 +123,90 @@ func resolve_projectile_contact(world_from: Vector3, world_to: Vector3) -> Dicti
 				first_fraction = fraction
 				hit = {"zone": volume[0], "bone": bone, "point": world_from.lerp(world_to, fraction)}
 	return hit
+
+
+func melee_clip_length(action: String) -> float:
+	return _animation.get_animation(_resolve_clip(action)).length
+
+
+func measure_melee_weapon() -> bool:
+	var mount := _skeleton.get_node_or_null("Weapon") as Node3D
+	if is_instance_valid(mount) and mount == _melee_mount:
+		return _melee_shaft.size() == 2
+	_melee_mount = mount
+	_melee_shaft.clear()
+	_melee_reference_clip = &""
+	if mount == null:
+		return false
+	_melee_hand = _skeleton.find_bone("Hand.R")
+	_melee_shoulder = _skeleton.find_bone("UpperArm.R")
+	if _melee_hand < 0 or _melee_shoulder < 0:
+		return false
+	var longest := 0.0
+	var to_mount := mount.global_transform.affine_inverse()
+	for node in mount.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var bounds := mesh.get_aabb()
+		var axis := bounds.get_longest_axis_index()
+		var half := Vector3.ZERO
+		half[axis] = bounds.size[axis] * 0.5
+		var relative := to_mount * mesh.global_transform
+		var length := (relative.basis * half).length_squared()
+		if length > longest:
+			longest = length
+			_melee_shaft = PackedVector3Array([relative * (bounds.get_center() - half), relative * (bounds.get_center() + half)])
+	return _melee_shaft.size() == 2
+
+
+func weapon_segment() -> PackedVector3Array:
+	var hand := _skeleton.global_transform * _skeleton.get_bone_global_pose(_melee_hand)
+	return PackedVector3Array([hand * _melee_shaft[0], hand * _melee_shaft[1]])
+
+
+func melee_weapon_is_current() -> bool:
+	return is_instance_valid(_melee_mount) and _melee_mount.get_parent() == _skeleton
+
+
+func melee_aim_reference(action: String, strike_phase: float) -> Vector3:
+	var clip := _resolve_clip(action)
+	if clip == _melee_reference_clip:
+		return _melee_reference
+	# Sample the authored strike once per loadout before its windup starts.
+	_animation.stop(true)
+	_animation.play(clip)
+	_animation.seek(_animation.get_animation(clip).length * strike_phase, true)
+	var hand := _skeleton.get_bone_global_pose(_melee_hand)
+	var shoulder := _skeleton.get_bone_global_pose(_melee_shoulder).origin
+	var a := hand * _melee_shaft[0]
+	var b := hand * _melee_shaft[1]
+	var body_forward := _skeleton.global_basis.inverse() * -global_basis.z
+	var leading := a if a.dot(body_forward) > b.dot(body_forward) else b
+	_melee_reference = (leading - shoulder).normalized()
+	_melee_reference_clip = clip
+	return _melee_reference
+
+
+func aim_melee_weapon(reference: Vector3, world_aim: Vector3, weight: float, max_angle: float) -> void:
+	if weight <= 0.0:
+		return
+	var shoulder := _skeleton.get_bone_global_pose(_melee_shoulder)
+	var aim := _skeleton.to_local(world_aim) - shoulder.origin
+	if aim.length_squared() < 0.0001:
+		return
+	var correction := Quaternion(reference, aim.normalized())
+	var angle := correction.get_angle()
+	if angle < 0.0001:
+		return
+	var rotation := Quaternion.IDENTITY.slerp(correction, weight * minf(1.0, max_angle / angle))
+	_skeleton.set_bone_global_pose(_melee_shoulder, Transform3D(Basis(rotation) * shoulder.basis, shoulder.origin))
+
+
+func melee_zone_aim(bone_name: String) -> Vector3:
+	var bone := _skeleton.find_bone(bone_name)
+	if bone < 0:
+		return global_position + Vector3.UP
+	var volume: Array = PROJECTILE_ZONE_VOLUMES[bone_name.get_slice(".", 0)]
+	return _skeleton.to_global(_skeleton.get_bone_global_pose(bone) * (Vector3.UP * float(volume[1])))
 
 
 func riding_hip_height() -> float:

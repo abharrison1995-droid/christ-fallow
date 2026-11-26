@@ -41,7 +41,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5b, NPC weapon contact.** O5a has verified typed damage, armour coverage, persistent wounds, projectile attachments, wildlife zones, incapacitation, finishers, and hit reactions. Next resolve nearby NPC attacks against the target's posed body and tune the rank-dependent behaviour. Measure fidelity and frame rate in the 30-versus-30 case before the O5 exit. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
+2. **Continue O5b, rank-dependent NPC combat.** Nearby armed NPCs now swing against posed targets. Next add rank-dependent zone aim, guards and parries. Measure fidelity and frame rate in the 30-versus-30 case before the O5 exit. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -141,7 +141,21 @@ Two equipment runs exited 1. The first measured 0.60 s after successful War Club
 
 The first POV run reported exit 0 after a script error skipped the conquest checks. The fixture now brings its abstract rival into live simulation and asserts the leader is present before the lethal hit. The final run reached the modal, verified blocked input, and resumed the reticle after resolving conquest. `%TEMP%/cf-o5a-down-pov-560689/godot.log` records the original error.
 
-O5b covers NPC weapon-to-body contact, rank-dependent combat and fidelity. Wound presentation follows in O5d.
+### O5b NPC melee contact verification
+
+When the attacker or its intended target is within 25 m of the camera or chieftain, an armed skinned NPC commits to its current target and aim point. The attack uses the equipped model's shaft from the animated hand pose. It samples shaft and endpoint movement during the active strike and resolves against four posed human body zones or the wildlife volumes. The hit can deal damage and award Training XP once. If the target escapes, the swing can miss. Truce, stagger, Retreat and Rally cancel pending damage. Contact stances range from roughly 0.8 m for knives to 1.3 m for spears before scaling for the rig. The existing range-based path applies outside the detail radius, to the procedural roster, and to unarmed self-defence, Warhorn militia and building attacks. [Swing rules](../scripts/entities/npc_melee_swing.gd) · [Combat routing](../scripts/entities/unit_combat_ai.gd)
+
+Use the [isolated Forward+ Vulkan launcher](#o4b-final-review-verification) on Godot 4.3 at 1280×720. The focused verifier uses staged starts and normal physics after initiating attacks. The fixture holds its targets at a known range and moves one target during windup.
+
+| Script | Engine arguments | Game arguments | Exit and log |
+| --- | --- | --- | --- |
+| `verify_npc_melee` | `--fixed-fps 60 --quit-after 1800` | None | Exit 0, 15 checks. Six armed attacks connected after windup. The moving target escaped, truce blocked damage and the distant strike used the range-based path. `%TEMP%/cf-o5b-contact-compile-59a590/godot.log`. |
+| `verify_audio_system` | `--fixed-fps 60 --quit-after 10000` | `--combat-cues` | Exit 0, 22 checks. The Club Brute cue follows contact in both camera views. `%TEMP%/cf-o5b-audio-contact-544f1f/godot.log`. |
+| `verify_arena_trials` | `--fixed-fps 60 --quit-after 10000 --disable-render-loop` | None | Exit 0, 135 gameplay checks, including bout isolation, knockout and reload. Rendering was disabled. `%TEMP%/cf-o5b-arena-contact-7b7e5a/godot.log`. |
+
+The scratch pose probe measured the weapon endpoints over each authored clip. The default spear clip lasts 0.60 s and its forward endpoint reaches 1.32 m at 0.36 s on the measured Crag-Born rig. The Club Smash and Knife Slash clips last 0.47 s and 0.43 s. `%TEMP%/cf-o5b-profile-ddf897/godot.log` contains the samples. The first focused launch found an inferred reach type error and was superseded. Rank-specific tactics and the 1600×900 battle measurement remain open.
+
+The render-enabled perks run passed its 50% combat Training XP assertion, then hit Vulkan buffer allocation errors. It was stopped before suite completion. See `%TEMP%/cf-o5b-perks-contact-cb752b/godot.log`.
 
 ### O4b final review verification
 

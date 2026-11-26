@@ -280,11 +280,17 @@ func _run() -> void:
 	_check(int(hired.weapon_tier) == 2 and bool(hired.has_armor),
 		"Battle-Hardened Veterans auto-equips stockpile tier-2 spear and armor on assignment")
 	var dummy_enemy: Node = _state.faction_controllers[1].spawn_colonist(hired.global_position + Vector3(1.0, 0.0, 0.0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	dummy_enemy.set_physics_process(false)
 	var txp_before: float = float(hired.training_xp)
 	var expected_training := 7.5 * PerkSystem.BARRACKS_XP_PER_SECOND * float(hired.attack_cooldown_max)
 	hired._execute_attack_on(dummy_enemy)
+	for i in 40:
+		if hired._npc_melee_swing == null:
+			break
+		await physics_frame
 	_check(is_equal_approx(float(hired.training_xp) - txp_before, expected_training),
 		"Battle-Hardened Veterans increases Training XP from a live strike by 50%")
+	dummy_enemy.queue_free()
 	var training_barracks: Node = fc0.spawn_building("BARRACKS", hired.global_position + Vector3.RIGHT * 2.0, 0.0, true)
 	hired.melee_rank = 0
 	hired.training_xp = 0.0

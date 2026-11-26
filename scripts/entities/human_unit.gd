@@ -180,6 +180,7 @@ var _death_timer: float = 0.0
 var _knockback_vel: Vector3 = Vector3.ZERO
 var _stagger_remaining := 0.0
 var _pinned_remaining := 0.0
+var _npc_melee_swing: RefCounted
 var _ragdoll_requested := false
 var _ragdoll_direction := Vector3.ZERO
 var _ragdoll_bone := "Chest"
@@ -1124,7 +1125,7 @@ func send_to_shaman_shack(shack_pos: Vector3, chieftain_rescue: bool = false) ->
 
 func projectile_hit_zone(world_contact: Vector3, probe_end: Vector3 = Vector3.INF) -> GameData.HitZone:
 	if _skinned_trial != null and probe_end.is_finite() and not probe_end.is_equal_approx(world_contact):
-		var contact := _skinned_trial.resolve_projectile_contact(world_contact, probe_end)
+		var contact := _skinned_trial.resolve_body_contact(world_contact, probe_end)
 		if not contact.is_empty():
 			return contact["zone"]
 	return _upright_hit_zone(world_contact)
@@ -1133,7 +1134,7 @@ func projectile_hit_zone(world_contact: Vector3, probe_end: Vector3 = Vector3.IN
 func projectile_surface(from: Vector3, broad_contact: Vector3, to: Vector3) -> Dictionary:
 	var hit := {"zone": _upright_hit_zone(broad_contact), "point": broad_contact}
 	if _skinned_trial != null and not broad_contact.is_equal_approx(to):
-		var bone_hit := _skinned_trial.resolve_projectile_contact(broad_contact, to)
+		var bone_hit := _skinned_trial.resolve_body_contact(broad_contact, to)
 		if not bone_hit.is_empty():
 			hit = bone_hit
 
@@ -1289,8 +1290,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	if (faction_id == 0 and attacker_faction != 0 and (attacker == null or attacker.get("is_child") != true)) or (attacker_faction == 0 and faction_id != 0 and not is_child):
 		GameState.notify_combat_audio(14.0)
 	_animator.trigger_damage(hit_dir_body, is_heavy, has_shield)
-	_skinned_hit_priority = true
-	if _skinned_trial != null:
+	_skinned_hit_priority = _npc_melee_swing == null
+	if _skinned_trial != null and _skinned_hit_priority:
 		_skinned_trial.restart_clip(&"Hit")
 
 	if attacker != null and is_instance_valid(attacker) and attacker is CharacterBody3D and attacker.get("is_dead") != true and attacker.get("is_wounded") != true:
@@ -1368,6 +1369,7 @@ func is_staggered() -> bool:
 
 
 func _interrupt_attack_for_stagger() -> void:
+	_npc_melee_swing = null
 	velocity.x = 0.0
 	velocity.z = 0.0
 	_swing_timer = 0.0
@@ -1405,6 +1407,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		violent_death: bool = false, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead:
 		return
+	_npc_melee_swing = null
 	_ragdoll_requested = violent_death and _skinned_trial != null \
 		and HumanRagdoll.is_near_detail_source(self, GameState.get_faction_leader(0))
 	is_dead = true
@@ -1939,7 +1942,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_ai_think_cd -= delta
-	if is_staggered():
+	if is_staggered() or _npc_melee_swing != null:
 		velocity.x = 0.0
 		velocity.z = 0.0
 	elif arena_recovery_remaining > 0.0:
@@ -1975,6 +1978,8 @@ func _physics_process(delta: float) -> void:
 	if _is_working_this_frame:
 		play_work_sound()
 	_update_procedural_animation(delta)
+	if _npc_melee_swing != null:
+		UnitCombatAI.advance_melee(self, delta)
 
 
 func play_work_sound() -> void:
@@ -2334,6 +2339,7 @@ static func _cache_alive(n: Node) -> bool:
 
 
 func clear_combat_target() -> void:
+	_npc_melee_swing = null
 	_target_node = null
 	_self_defense_target = null
 	_self_defense_timer = 0.0

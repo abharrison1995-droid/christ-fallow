@@ -97,6 +97,8 @@ func issue_order(order: int, leader_pos: Vector3) -> void:
 	for u in squad:
 		finish_reform(u)
 		u.squad_order = order
+		if order == GameData.SquadOrder.RETREAT:
+			u.clear_combat_target()
 		if order == GameData.SquadOrder.HOLD:
 			u.hold_position = GameState.ground_for_overhaul(leader_pos + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0)))
 
@@ -130,6 +132,7 @@ func issue_rally(point: Vector3) -> String:
 			if distance < best_distance:
 				best_distance = distance
 				closest = i
+		unit.clear_combat_target()
 		unit.squad_order = GameData.SquadOrder.HOLD
 		unit.hold_position = slots.pop_at(closest)
 		unit._nav_revision = -1

@@ -1,0 +1,142 @@
+extends RefCounted
+## An animated NPC's committed swing against one intended target.
+
+const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
+const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+
+# Close stance and reference point in each authored strike. Ranges are in rig metres.
+const STRIKES := {
+	"SPEAR_THRUST": Vector2(1.24, 0.55),
+	"LEADER_CLEAVE": Vector2(1.27, 0.30),
+	"DUAL_SLASH": Vector2(0.78, 0.34),
+	"HEAVY_SMASH": Vector2(0.87, 0.40),
+	"JAVELIN_THROW": Vector2(1.04, 0.30),
+	"SHAMAN_CAST": Vector2(0.88, 0.55),
+	"TOOL_SWING": Vector2(0.88, 0.55),
+}
+const MAX_AIM_ANGLE := PI / 3.0
+
+var target: Node3D
+var faction: int
+var weapon: Dictionary
+var damage: float
+var heavy: bool
+var duration: float
+var finished := false
+var _rig: Node3D
+var _originally_hostile: bool
+var _aim: Vector3
+var _reference: Vector3
+var _strike_phase: float
+var _elapsed := 0.0
+var _connected := false
+var _previous := PackedVector3Array()
+
+
+static func uses_contact(attacker: Node3D, enemy: Node3D) -> bool:
+	if not is_instance_valid(attacker._skinned_trial) or attacker.is_player_controlled or attacker._is_warhorn_militia():
+		return false
+	if enemy.has_method("get_equipped_weapon_id"):
+		if not is_instance_valid(enemy._skinned_trial):
+			return false
+	elif not enemy.has_method("projectile_contact"):
+		return false
+	var leader: Node3D = GameState.get_faction_leader(0)
+	return HumanRagdoll.is_near_detail_source(attacker, leader) or HumanRagdoll.is_near_detail_source(enemy, leader)
+
+
+static func approach_distance(attacker: Node3D, enemy: Node3D, action: String) -> float:
+	var profile: Vector2 = STRIKES.get(action, STRIKES["TOOL_SWING"])
+	var reach: float = profile.x * attacker._skinned_trial.scale.z
+	if enemy.has_method("projectile_hit_center"):
+		reach += maxf(0.0, float(enemy.projectile_hit_radius) - 0.45)
+	return reach
+
+
+func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictionary, force: float, is_heavy: bool) -> bool:
+	_rig = attacker._skinned_trial
+	if not _rig.measure_melee_weapon():
+		return false
+	target = enemy
+	faction = attacker.faction_id
+	weapon = definition
+	damage = force
+	heavy = is_heavy
+	var profile: Vector2 = STRIKES.get(action, STRIKES["TOOL_SWING"])
+	_strike_phase = profile.y
+	duration = _rig.melee_clip_length(action)
+	_reference = _rig.melee_aim_reference(action, _strike_phase)
+	_originally_hostile = enemy.get("faction_id") != null and GameState.is_hostile(faction, enemy.faction_id)
+	if enemy.has_method("get_equipped_weapon_id"):
+		_aim = enemy._skinned_trial.melee_zone_aim("Chest")
+	else:
+		_aim = enemy.projectile_hit_center()
+	return true
+
+
+func advance(attacker: Node3D, delta: float) -> Dictionary:
+	if (not is_instance_valid(_rig) or _rig != attacker._skinned_trial or not _rig.melee_weapon_is_current()
+			or attacker.is_staggered() or attacker.faction_id != faction):
+		finished = true
+		return {}
+	if not _connected and not _available_target(attacker):
+		finished = true
+		return {}
+	_elapsed += delta
+	var phase := _elapsed / duration
+	var active_start := _strike_phase - 0.14
+	var active_end := _strike_phase + 0.16
+	if phase >= 1.0:
+		finished = true
+		return {}
+	var aim_weight := smoothstep(0.08, active_start, phase) * (1.0 - smoothstep(active_end, 0.96, phase))
+	_rig.aim_melee_weapon(_reference, _aim, aim_weight, MAX_AIM_ANGLE)
+	if _connected or phase > active_end:
+		return {}
+	var segment: PackedVector3Array = _rig.weapon_segment()
+	var hit := {}
+	if phase >= active_start:
+		hit = _sweep(segment)
+		if not hit.is_empty():
+			hit["direction"] = ((segment[0] + segment[1]) - (_previous[0] + _previous[1])) if _previous.size() == 2 else Vector3.ZERO
+			_connected = true
+	_previous = segment
+	return hit
+
+
+func _available_target(attacker: Node3D) -> bool:
+	if not ArenaRules.allows_attack(attacker, target) or target.get("is_dead") == true:
+		return false
+	if target.get("is_wounded") == true:
+		return target.can_receive_finisher(faction)
+	var target_faction: Variant = target.get("faction_id")
+	return target_faction == null or (not GameState.has_truce(faction, target_faction)
+		and (not _originally_hostile or GameState.is_hostile(faction, target_faction)))
+
+
+func _sweep(segment: PackedVector3Array) -> Dictionary:
+	var human := target.has_method("get_equipped_weapon_id")
+	var rig: Node3D = target._skinned_trial if human else null
+	if human and not is_instance_valid(rig):
+		return {}
+	var padding := 0.06 if heavy else 0.035
+	var hit := _contact(rig, segment[0], segment[1], padding)
+	if not hit.is_empty() or _previous.is_empty():
+		return hit
+	# Check both moving ends and an intermediate shaft when the weapon crosses its own width within a tick.
+	var a := _previous[0]
+	var b := _previous[1]
+	if maxf(a.distance_squared_to(segment[0]), b.distance_squared_to(segment[1])) <= padding * padding:
+		return {}
+	hit = _contact(rig, a, segment[0], padding)
+	if hit.is_empty():
+		hit = _contact(rig, b, segment[1], padding)
+	if hit.is_empty():
+		hit = _contact(rig, a.lerp(segment[0], 0.5), b.lerp(segment[1], 0.5), padding)
+	return hit
+
+
+func _contact(rig: Node3D, from: Vector3, to: Vector3, padding: float) -> Dictionary:
+	if rig != null:
+		return rig.resolve_body_contact(from, to, padding)
+	return target.projectile_contact(from, to)

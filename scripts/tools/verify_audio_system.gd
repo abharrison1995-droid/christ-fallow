@@ -692,7 +692,7 @@ func _verify_combat_cues() -> void:
 	var archer := _combat_warrior(0, center + Vector3(-5.0, 0.0, 2.0), GameData.WarriorClass.ARCHER)
 	var brute := _combat_warrior(1, center + Vector3(3.6, 0.0, 1.7), GameData.WarriorClass.BRUTE)
 	var javelineer := _combat_warrior(2, center + Vector3(-1.0, 0.0, 2.6), GameData.WarriorClass.JAVELINEER)
-	var defender := _combat_warrior(3, center + Vector3(3.6, 0.0, -0.6), GameData.WarriorClass.SPEARMAN)
+	var defender := _combat_warrior(3, center + Vector3(3.6, 0.0, 0.88), GameData.WarriorClass.SPEARMAN)
 	var ranged_target := _combat_warrior(3, center + Vector3(-3.9, 0.0, -4.8), GameData.WarriorClass.SPEARMAN)
 	var target_hp: float = defender.max_hp
 	var camera := Camera3D.new()
@@ -713,7 +713,7 @@ func _verify_combat_cues() -> void:
 		brute._face_point(defender.global_position)
 		archer._execute_attack_on(ranged_target)
 		javelineer._execute_attack_on(ranged_target)
-		brute._execute_attack_on(defender)
+		await _wait_for_melee_cue(brute, defender)
 		pool = _state.world_node.get_node_or_null("CombatCues") as MultiMeshInstance3D
 		check(_cue_count(pool, _combat_vfx.Cue.BOW) == 1 and _cue_count(pool, _combat_vfx.Cue.JAVELIN) == 1,
 			"Bow and javelin each produce their own visible release at %s zoom" % view)
@@ -731,7 +731,7 @@ func _verify_combat_cues() -> void:
 		_prefs.set_value("reduced_motion", true)
 		_combat_vfx.clear_combat_cues(_state.world_node)
 		defender.hp = target_hp
-		brute._execute_attack_on(defender)
+		await _wait_for_melee_cue(brute, defender)
 		check(_cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT) == 1, "Reduced Motion keeps the heavy-hit cue")
 		check(_cue_uses_reduced_motion(pool), "The cue shader receives the static Reduced Motion setting")
 		for i in range(20):
@@ -743,7 +743,7 @@ func _verify_combat_cues() -> void:
 
 		_state.begin_truce(1, 3)
 		defender.hp = target_hp
-		brute._execute_attack_on(defender)
+		await _wait_for_melee_cue(brute, defender)
 		check(_cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT) == 0 and is_equal_approx(defender.hp, target_hp),
 			"A truce prevents both damage and the heavy-hit cue")
 		camera.look_at(camera.global_position + Vector3.BACK)
@@ -757,6 +757,20 @@ func _verify_combat_cues() -> void:
 	root.remove_child(main)
 	main.queue_free()
 	await frames(3)
+
+
+func _wait_for_melee_cue(attacker: Node, defender: Node) -> void:
+	attacker.clear_combat_target()
+	attacker._execute_attack_on(defender)
+	var swing: RefCounted = attacker._npc_melee_swing
+	if swing == null:
+		return
+	attacker.set_physics_process(true)
+	for i in 45:
+		if attacker._npc_melee_swing == null or swing._connected:
+			break
+		await physics_frame
+	attacker.set_physics_process(false)
 
 
 func _verify_player_combat_cues(pool: MultiMeshInstance3D, center: Vector3, defender: Node) -> void:
