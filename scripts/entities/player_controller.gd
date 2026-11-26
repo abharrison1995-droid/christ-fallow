@@ -495,7 +495,7 @@ func _move_leader(delta: float) -> void:
 		var right := Vector3(cos(yaw_rad), 0.0, -sin(yaw_rad))
 		move_dir = (forward * -input_vec.y + right * input_vec.x).normalized()
 
-	var spd: float = leader_unit.move_speed
+	var spd: float = leader_unit.move_speed * leader_unit.hit_movement_multiplier()
 	if is_mounted():
 		spd *= float(_mounted_animal.mount_profile["speed_mult"])
 	elif Input.is_key_pressed(KEY_SHIFT):
@@ -892,9 +892,9 @@ func _get_cleave_targets(reach_scale: float = 1.0) -> Array[Node3D]:
 	var wild_reach := 3.6 * reach_scale
 	var targets: Array[Node3D] = []
 	for u in GameState.spatial_index.query_units_in_radius(center, unit_reach):
-		if not ArenaRules.allows_attack(leader_unit, u) or u == leader_unit or u.is_wounded or not GameState.is_hostile(0, u.faction_id):
+		if not ArenaRules.allows_attack(leader_unit, u) or u == leader_unit or not _can_target_human(u):
 			continue
-		var point: Vector3 = u.global_position + (Vector3.UP if is_first_person else Vector3.ZERO)
+		var point: Vector3 = u.projectile_aim_point() if is_first_person else u.global_position
 		if _cleave_reaches(center, point, unit_reach):
 			targets.append(u)
 
@@ -914,6 +914,10 @@ func _get_cleave_targets(reach_scale: float = 1.0) -> Array[Node3D]:
 		if _cleave_reaches(center, point, wild_reach):
 			targets.append(b)
 	return targets
+
+
+func _can_target_human(unit: Node) -> bool:
+	return unit.can_receive_finisher(0) if unit.is_wounded else GameState.is_hostile(0, unit.faction_id)
 
 
 func _cleave_reaches(center: Vector3, point: Vector3, radius: float) -> bool:
@@ -940,12 +944,13 @@ func _get_first_person_aim_point(require_hostile: bool = false) -> Vector3:
 	var best_t := aim_limit
 	var best_point := Vector3.INF if require_hostile else ray_orig + ray_dir * minf(24.0, aim_limit)
 	for u in GameState.spatial_index.query_units_in_radius(ray_orig, aim_limit + Projectile3D.UNIT_HIT_RADIUS):
-		if not ArenaRules.allows_attack(leader_unit, u) or u == leader_unit or u.is_wounded or not GameState.is_hostile(0, u.faction_id):
+		if not ArenaRules.allows_attack(leader_unit, u) or u == leader_unit or not _can_target_human(u):
 			continue
-		var tgt: Vector3 = u.global_position + Vector3.UP
+		var tgt: Vector3 = u.projectile_aim_point()
 		var proj := (tgt - ray_orig).dot(ray_dir)
+		var radius := Projectile3D.DOWNED_HIT_RADIUS if u.is_wounded else Projectile3D.UNIT_HIT_RADIUS
 		if proj > FIRST_PERSON_JAVELIN_RELEASE and proj < best_t:
-			if tgt.distance_squared_to(ray_orig + ray_dir * proj) <= Projectile3D.UNIT_HIT_RADIUS * Projectile3D.UNIT_HIT_RADIUS:
+			if tgt.distance_squared_to(ray_orig + ray_dir * proj) <= radius * radius:
 				best_t = proj
 				best_point = tgt
 	for w in GameState.spatial_index.query_wildlife_in_radius(ray_orig, aim_limit + 2.0):
@@ -1017,10 +1022,8 @@ func _try_inspect_clicked_unit(screen_pos: Vector2) -> bool:
 	var click_pos := _get_ground_mouse_pos(screen_pos)
 	# Do not hijack click if enemy hostile or nearby wildlife is right next to cursor
 	for u in GameState.spatial_index.query_units_in_radius(click_pos, Layout.SCAN_RANGE_INSPECT_ENEMY + 0.5):
-		if u.get("is_dead") != true and u.get("is_wounded") != true:
-			var u_fid: int = int(u.get("faction_id"))
-			if GameState.is_hostile(0, u_fid) and click_pos.distance_to((u as Node3D).global_position) <= Layout.SCAN_RANGE_INSPECT_ENEMY:
-				return false
+		if _can_target_human(u) and click_pos.distance_to((u as Node3D).global_position) <= Layout.SCAN_RANGE_INSPECT_ENEMY:
+			return false
 	for w in GameState.spatial_index.query_wildlife_in_radius(click_pos, Layout.SCAN_RANGE_INSPECT_BOSS + 0.5):
 		if w.get("is_dead") != true:
 			var check_r := Layout.SCAN_RANGE_INSPECT_BOSS if w.get("is_boss") == true else Layout.SCAN_RANGE_INSPECT_WILDLIFE
@@ -1074,10 +1077,10 @@ func _try_interact_or_harvest() -> void:
 		GameState.hud_controller.open_leader_negotiation(representative.faction_id)
 		representative.play_voice("voice_interact")
 		return
-	# 0. Rescue nearby wounded rebel tribe member to Shaman Shack
+	# 0. Rescue a nearby wounded member of the player tribe
 	var shacks: Array = GameState.get_faction_buildings(0, "SHAMAN_SHACK", true)
 	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_FIELD_AID + 0.5):
-		if u.get("is_dead") != true and u.get("is_wounded") == true and u.get("is_healing_in_shack") != true:
+		if u.is_wounded and not u.is_healing_in_shack and u.original_faction_id == 0:
 			if leader_unit.global_position.distance_to((u as Node3D).global_position) <= Layout.SCAN_RANGE_FIELD_AID:
 				if not shacks.is_empty():
 					var best_shack: Node3D = shacks[0] as Node3D

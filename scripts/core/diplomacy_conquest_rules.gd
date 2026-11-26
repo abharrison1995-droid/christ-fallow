@@ -553,6 +553,8 @@ static func resolve_conquest(state: Node, target_faction_id: int, choice: String
 static func _rival_is_wiped_out(state: Node, fid: int) -> bool:
 	if not state.get_faction_units(fid, true).is_empty() or not state.get_faction_buildings(fid).is_empty():
 		return false
+	if _has_downed_members(state, fid):
+		return false
 	var simulation: RefCounted = state.colony_simulation
 	if not simulation.get_members(fid).is_empty() or simulation.has_building(fid, "", false):
 		return false
@@ -562,18 +564,20 @@ static func _rival_is_wiped_out(state: Node, fid: int) -> bool:
 	return true
 
 
+static func _has_downed_members(state: Node, faction_id: int) -> bool:
+	for unit in state.get_faction_units(-3, true):
+		if unit.is_wounded and unit.original_faction_id == faction_id:
+			return true
+	return false
+
+
 static func check_victory_conditions(state: Node) -> void:
 	if not state.game_active or state.campaign_finished:
 		return
 
 	# Check defeat: player has no living units (including wounded waiting recovery)
 	var player_units: Array = state.get_faction_units(0, true)
-	var wounded_player_units := 0
-	if state.units_container != null:
-		for u in state.units_container.get_children():
-			if is_instance_valid(u) and u.get("is_dead") != true and u.get("is_wounded") == true and u.get("original_faction_id") == 0:
-				wounded_player_units += 1
-	if player_units.is_empty() and wounded_player_units == 0:
+	if player_units.is_empty() and not _has_downed_members(state, 0):
 		state.campaign_finished = true
 		state.defeat_triggered.emit("Your entire tribe and lineage perished in the Stone Age wilderness.")
 		return

@@ -235,7 +235,8 @@ func update_live_values() -> void:
 			status_col = Color(0.45, 0.95, 0.55)
 		else:
 			var wt: float = float(u.get("wounded_timer"))
-			status_txt = "WOUNDED! (%.0fs until defection)" % wt
+			var expiry := "defection" if u.downed_by_faction == -3 else "bleedout"
+			status_txt = "WOUNDED! (%.0fs until %s)" % [wt, expiry]
 			status_col = Color(1.0, 0.65, 0.22)
 	elif u.get("is_revolting"):
 		status_txt = "REVOLTING!"
@@ -318,7 +319,7 @@ func update_live_values() -> void:
 	if gear_editable:
 		_sync_gear_selectors(u, cur_wid, cur_aid)
 	_insp_syncing = false
-	_insp_rescue_btn.visible = bool(u.get("is_wounded")) and (not bool(u.get("is_healing_in_shack")))
+	_insp_rescue_btn.visible = u.is_wounded and not u.is_healing_in_shack and u.original_faction_id == 0
 	_fit_panel_bounds()
 
 

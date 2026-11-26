@@ -341,8 +341,9 @@ static func engage_target(u: Node, target: Node) -> void:
 		away.y = 0.0
 		if away.length() > 0.1:
 			var k_dir: Vector3 = away.normalized()
-			u_body.velocity.x = k_dir.x * eff_speed * 0.80
-			u_body.velocity.z = k_dir.z * eff_speed * 0.80
+			var kite_speed: float = eff_speed * 0.80 * u.hit_movement_multiplier()
+			u_body.velocity.x = k_dir.x * kite_speed
+			u_body.velocity.z = k_dir.z * kite_speed
 			u._kiting_this_frame = true
 		u._face_point(t_pos)
 		return
@@ -356,8 +357,9 @@ static func engage_target(u: Node, target: Node) -> void:
 				var fwd: Vector3 = diff.normalized()
 				var side: Vector3 = Vector3(-fwd.z, 0.0, fwd.x) * (0.45 if (int(u.unit_id) % 2 == 0) else -0.45)
 				var flank_dir: Vector3 = (fwd + side).normalized()
-				u_body.velocity.x = flank_dir.x * eff_speed
-				u_body.velocity.z = flank_dir.z * eff_speed
+				var flank_speed: float = eff_speed * u.hit_movement_multiplier()
+				u_body.velocity.x = flank_dir.x * flank_speed
+				u_body.velocity.z = flank_dir.z * flank_speed
 		else:
 			u._steer_toward(t_pos, eff_speed)
 	else:
@@ -459,6 +461,7 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float) -> void:
 	var hit_point := target.global_position if heavy else Vector3.ZERO
 	var previous_hp: float = target.hp
+	var was_downed: bool = target.get("is_wounded") == true
 	var was_arena_combatant: bool = target.get("is_arena_combatant") == true
 	if target is StaticBody3D:
 		target.take_damage(damage, faction_id)
@@ -468,7 +471,8 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 		target.take_damage(damage, attacker, faction_id, weapon)
 	else:
 		target.take_damage(damage, attacker, faction_id, weapon)
-	if is_instance_valid(target) and (target.hp < previous_hp or (was_arena_combatant and target.get("is_arena_combatant") != true)):
+	if is_instance_valid(target) and (target.hp < previous_hp or (not was_downed and target.get("is_wounded") == true)
+			or (was_arena_combatant and target.get("is_arena_combatant") != true)):
 		if is_instance_valid(attacker) and attacker.has_method("award_combat_training"):
 			attacker.award_combat_training()
 		if heavy:

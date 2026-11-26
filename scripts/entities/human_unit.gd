@@ -67,6 +67,8 @@ var training_xp: float = 0.0
 var morale: float = 78.0
 var is_revolting: bool = false
 var is_wounded: bool = false
+# -3 denotes the revolt rescue path, including v5 saves written before combat downing.
+var downed_by_faction := -3
 var is_healing_in_shack: bool = false
 var wounded_timer: float = 0.0
 var being_rescued: bool = false
@@ -99,6 +101,7 @@ const TribesmanAnimator = preload("res://scripts/entities/tribesman_animator.gd"
 const SkinnedTribesmanTrial = preload("res://scripts/entities/skinned_tribesman_trial.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
+const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const HumanMeshBuilder = preload("res://scripts/core/human_mesh_builder.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
@@ -176,6 +179,11 @@ var _hit_flash_timer: float = 0.0
 var _death_timer: float = 0.0
 var _knockback_vel: Vector3 = Vector3.ZERO
 var _stagger_remaining := 0.0
+var _pinned_remaining := 0.0
+var _ragdoll_requested := false
+var _ragdoll_direction := Vector3.ZERO
+var _ragdoll_bone := "Chest"
+var _ragdoll: PhysicalBoneSimulator3D
 var _next_interaction_voice_ms := 0
 var _next_hit_voice_ms := 0
 var _last_anim_pos: Vector3 = Vector3.ZERO
@@ -262,6 +270,8 @@ func setup(p_params: Dictionary) -> void:
 	morale = float(p_params.get("morale", randf_range(72.0, 86.0)))
 	is_revolting = bool(p_params.get("is_revolting", false))
 	is_wounded = bool(p_params.get("is_wounded", false))
+	downed_by_faction = int(p_params.get("downed_by_faction", -3))
+	_pinned_remaining = 0.0
 	is_healing_in_shack = bool(p_params.get("is_healing_in_shack", false))
 	being_rescued = bool(p_params.get("being_rescued", is_healing_in_shack))
 	wounded_timer = float(p_params.get("wounded_timer", 0.0))
@@ -1039,7 +1049,10 @@ func start_revolt() -> void:
 	GameState.push_log("REVOLT! %s rebelled due to low morale! Subdue them non-lethally." % unit_name, "danger")
 
 
-func enter_wounded_state() -> void:
+func enter_wounded_state(attacker_faction: int = -3) -> void:
+	if faction_id >= 0:
+		original_faction_id = faction_id
+	downed_by_faction = attacker_faction
 	is_revolting = false
 	is_wounded = true
 	is_healing_in_shack = false
@@ -1053,10 +1066,23 @@ func enter_wounded_state() -> void:
 	velocity = Vector3.ZERO
 	_knockback_vel = Vector3.ZERO
 	_stagger_remaining = 0.0
+	_pinned_remaining = 0.0
+	clear_combat_target()
 	_rebuild_visual()
 	_update_hp_bar()
 	CombatVFX.spawn_damage_popup(self, "INCAPACITATED!", Color(1.0, 0.72, 0.22), 1.2)
-	GameState.push_log("%s was subdued and is WOUNDED! Send a Shaman or press [E] within 60s to heal at a Shaman Shack!" % unit_name, "warning")
+	if original_faction_id == 0:
+		GameState.push_log("%s is wounded. Send a Shaman or press [E] to give aid within 60s." % unit_name, "warning")
+
+
+func can_receive_finisher(attacker_faction: int) -> bool:
+	return is_wounded and not is_dead and not is_healing_in_shack \
+		and GameState.is_hostile(attacker_faction, original_faction_id) \
+		and not GameState.has_truce(attacker_faction, original_faction_id)
+
+
+func projectile_aim_point() -> Vector3:
+	return global_position + Vector3.UP * (0.38 if is_wounded else 1.0)
 
 
 func claim_rescue(shaman: Node, lease_seconds: float = 1.5) -> void:
@@ -1192,15 +1218,20 @@ func _upright_hit_zone(world_contact: Vector3) -> GameData.HitZone:
 
 func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {},
 		impact_direction: Vector3 = Vector3.ZERO, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
-	if is_dead or is_wounded or GameState.has_truce(faction_id, attacker_faction):
+	if is_dead or not ArenaRules.allows_attack(attacker, self):
 		return
-	if not ArenaRules.allows_attack(attacker, self):
+	if is_wounded:
+		if weapon.has("damage_type") and can_receive_finisher(attacker_faction):
+			_die(attacker, attacker_faction, _body_hit_direction(attacker, impact_direction), true, hit_zone)
+		return
+	if GameState.has_truce(faction_id, attacker_faction):
 		return
 	var total_armor := armor + _buff_armor_bonus
 	var mitigated := UnitStats.mitigated_damage(amount, total_armor)
-	if weapon.has("damage_type"):
+	var damage_type := int(weapon.get("damage_type", -1))
+	if damage_type >= 0:
 		var armor_def: Dictionary = GameData.ARMOR_DEFS[get_equipped_armor_id()]
-		mitigated = UnitStats.zoned_damage(amount, total_armor - _armor_item_bonus, armor_def, int(weapon["damage_type"]), hit_zone)
+		mitigated = UnitStats.zoned_damage(amount, total_armor - _armor_item_bonus, armor_def, damage_type, hit_zone)
 	if is_arena_combatant and hp - mitigated <= 0.0:
 		hp = maxf(1.0, max_hp * 0.20)
 		is_arena_combatant = false
@@ -1210,6 +1241,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		clear_combat_target()
 		_knockback_vel = Vector3.ZERO
 		_stagger_remaining = 0.0
+		_pinned_remaining = 0.0
 		velocity = Vector3.ZERO
 		play_voice("voice_hit")
 		var sm_ko: Node = GameState.get_node_or_null("/root/SoundManager")
@@ -1223,35 +1255,31 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		GameState.arena_state_changed.emit()
 		return
 	hp -= mitigated
-	if hp > 0.0 and weapon.has("damage_type") and not ArenaRules.is_in_bout(self):
-		_record_combat_wound(int(weapon["damage_type"]), hit_zone, mitigated)
+	if hp > 0.0 and damage_type >= 0 and not ArenaRules.is_in_bout(self):
+		_record_combat_wound(damage_type, hit_zone, mitigated)
 	_update_hp_bar()
 
 	# Directional damage flinch, knockback & hit feedback
 	_set_hit_flash(0.16)
-	var hit_dir_body := Vector3(0.0, 0.0, 1.0)
 	var atk_is_boss: bool = (attacker != null and attacker.get("is_boss") == true)
 	var atk_is_brute: bool = (attacker != null and attacker.get("warrior_class") != null and int(attacker.get("warrior_class")) == GameData.WarriorClass.BRUTE and (attacker.get("role") == GameData.Role.WARRIOR or attacker.get("is_caveman") == true))
 	var from_creature := attacker != null and attacker.has_method("projectile_hit_center")
-	if impact_direction == Vector3.ZERO and attacker is Node3D:
-		impact_direction = global_position - (attacker as Node3D).global_position
-		if not weapon.is_empty() and Vector2(impact_direction.x, impact_direction.z).length_squared() <= 0.001:
-			impact_direction = -(attacker as Node3D).global_basis.z
-	impact_direction.y = 0.0
+	var direction := _world_hit_direction(attacker, impact_direction, not weapon.is_empty())
+	var hit_dir_body := (global_basis.inverse() * direction).normalized() if direction != Vector3.ZERO else Vector3.BACK
 	var knocked_back := false
-	if impact_direction.length_squared() > 0.001:
-		var direction := impact_direction.normalized()
-		hit_dir_body = (global_basis.inverse() * direction).normalized()
-		if hp > 0.0:
+	if hp > 0.0:
+		if direction != Vector3.ZERO:
 			var force_multiplier := 1.45 if atk_is_boss or atk_is_brute else 1.0
 			knocked_back = _apply_hit_push(direction, weapon, attacker_faction, force_multiplier, from_creature)
+		_apply_typed_hit_reaction(damage_type, mitigated / maxf(max_hp, 1.0), knocked_back)
 
 	var ckey := _get_class_key()
 	var has_shield := ckey in ["SPEARMAN", "JAVELINEER", "LEADER", "TRAINEE"]
 	if equipped_weapon_id != "":
 		var equipped: Dictionary = GameData.WEAPON_DEFS[equipped_weapon_id]
 		has_shield = equipped["proc_offhand"] in ["BUCKLER_SHIELD", "TARGET_SHIELD"]
-	var is_heavy: bool = knocked_back or (mitigated >= max_hp * 0.16) or atk_is_boss or atk_is_brute
+	var heavy_pose := damage_type < 0 or damage_type == GameData.DamageType.BLUNT
+	var is_heavy: bool = knocked_back or (heavy_pose and mitigated >= max_hp * 0.16) or atk_is_boss or atk_is_brute
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
 	if sm != null:
 		var blocked_dmg := amount - mitigated
@@ -1279,12 +1307,48 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		GameState.set_diplomatic_state(0, attacker_faction, GameData.DiplomaticState.AT_WAR)
 
 	if hp <= 0.0:
-		if is_revolting and original_faction_id == 0:
+		var overkill := -hp >= max_hp * 0.50
+		if not overkill and is_revolting and original_faction_id == 0:
 			enter_wounded_state()
+		elif not overkill and not is_leader and faction_id >= 0 and not ArenaRules.is_in_bout(self) \
+				and attacker_faction >= -2 and (attacker != null or (damage_type >= 0 and attacker_faction >= 0)):
+			enter_wounded_state(attacker_faction)
 		else:
-			_die(attacker, attacker_faction, hit_dir_body)
+			_die(attacker, attacker_faction, hit_dir_body, overkill and not ArenaRules.is_in_bout(self), hit_zone)
 			return
 	play_voice("voice_hit")
+
+
+func _world_hit_direction(attacker: Node, impact: Vector3, use_facing: bool) -> Vector3:
+	if impact == Vector3.ZERO and attacker is Node3D:
+		impact = global_position - (attacker as Node3D).global_position
+		if use_facing and Vector2(impact.x, impact.z).length_squared() <= 0.001:
+			impact = -(attacker as Node3D).global_basis.z
+	impact.y = 0.0
+	return impact.normalized() if impact.length_squared() > 0.001 else Vector3.ZERO
+
+
+func _body_hit_direction(attacker: Node, impact: Vector3) -> Vector3:
+	var direction := _world_hit_direction(attacker, impact, true)
+	return (global_basis.inverse() * direction).normalized() if direction != Vector3.ZERO else Vector3.BACK
+
+
+func _apply_typed_hit_reaction(damage_type: int, damage_ratio: float, knocked_back: bool) -> void:
+	match damage_type:
+		GameData.DamageType.BLUNT:
+			var stagger_ratio := damage_ratio * (1.0 - _knockback_resistance())
+			if stagger_ratio >= 0.25 and not knocked_back:
+				var duration := lerpf(0.30, 0.60, clampf((stagger_ratio - 0.25) / 0.25, 0.0, 1.0))
+				_stagger_remaining = maxf(_stagger_remaining, duration)
+				_interrupt_attack_for_stagger()
+		GameData.DamageType.STAB:
+			if damage_ratio >= 0.08:
+				var duration := lerpf(0.20, 0.45, clampf((damage_ratio - 0.08) / 0.24, 0.0, 1.0))
+				_pinned_remaining = maxf(_pinned_remaining, duration)
+
+
+func hit_movement_multiplier() -> float:
+	return 0.65 if _pinned_remaining > 0.0 else 1.0
 
 
 func _record_combat_wound(damage_type: int, zone: GameData.HitZone, damage: float) -> void:
@@ -1312,9 +1376,13 @@ func _interrupt_attack_for_stagger() -> void:
 		GameState.player_controller.interrupt_leader_attack()
 
 
+func _knockback_resistance() -> float:
+	var effective_lineage := GameData.resolve_effective_lineage(lineage, is_caveman)
+	return GameData.LINEAGE_DATA[effective_lineage]["knockback_resist"]
+
+
 func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: int, force_multiplier: float, from_creature: bool) -> bool:
-	var eff_lineage := GameData.resolve_effective_lineage(lineage, is_caveman)
-	var resist: float = GameData.LINEAGE_DATA[eff_lineage]["knockback_resist"]
+	var resist := _knockback_resistance()
 	if from_creature:
 		_knockback_vel = direction * HIT_PUSH * (1.0 - resist * 0.7) * force_multiplier
 		return false
@@ -1333,9 +1401,12 @@ func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: i
 	return knocked_back
 
 
-func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0, 0.0, 1.0)) -> void:
+func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BACK,
+		violent_death: bool = false, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead:
 		return
+	_ragdoll_requested = violent_death and _skinned_trial != null \
+		and HumanRagdoll.is_near_detail_source(self, GameState.get_faction_leader(0))
 	is_dead = true
 	_clear_embedded_projectiles()
 	if _overhaul_route != null:
@@ -1343,6 +1414,11 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0
 	hp = 0.0
 	_clear_gather_job()
 	_unregister_from_index()
+	if is_wounded:
+		faction_id = original_faction_id
+		is_wounded = false
+		is_healing_in_shack = false
+		clear_rescue_claim()
 
 	if not is_arena_opponent and GameState.has_tenet(killer_faction, "BLOOD_SACRIFICE"):
 		GameState.add_resource(killer_faction, "faith", 8.0)
@@ -1384,7 +1460,17 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0
 	velocity = Vector3.ZERO
 	_knockback_vel = Vector3.ZERO
 	_stagger_remaining = 0.0
+	_pinned_remaining = 0.0
 	_death_timer = 8.0
+	if _ragdoll_requested:
+		_ragdoll_direction = (global_basis * hit_dir_body).normalized()
+		match hit_zone:
+			GameData.HitZone.HEAD:
+				_ragdoll_bone = "Head"
+			GameData.HitZone.ARMS:
+				_ragdoll_bone = "UpperArm.R" if hit_dir_body.x < 0.0 else "UpperArm.L"
+			GameData.HitZone.LEGS:
+				_ragdoll_bone = "UpperLeg.R" if hit_dir_body.x < 0.0 else "UpperLeg.L"
 	var dv := -1
 	if is_caveman or (role == GameData.Role.WARRIOR and warrior_class == GameData.WarriorClass.BRUTE):
 		dv = TribesmanAnimator.DeathVariant.KNEE_CRUMPLE
@@ -1403,8 +1489,8 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3(0.0
 		_death_anim_state = "DEATH_BACK"
 	if _skinned_trial != null:
 		_set_trial_visible(true)
-		_skinned_trial.restart_clip(&"Death")
-		_skinned_trial.update_action(_death_anim_state, 0.0, 0.0, _is_psx_jitter_enabled(), _hit_flash_ratio())
+		if not _ragdoll_requested:
+			_start_death_clip()
 	CombatVFX.spawn_damage_popup(self, "SLAIN!", Color(1.0, 0.20, 0.16), 1.35)
 	CombatVFX.spawn_blood_pool(self, 0.72)
 	GameState.call_deferred("check_victory_conditions")
@@ -1430,12 +1516,17 @@ func _update_hit_flash(delta: float) -> void:
 
 func _process_dead_corpse(delta: float) -> void:
 	_update_hit_flash(delta)
+	if _ragdoll_requested and HumanRagdoll.request_build_slot():
+		_ragdoll_requested = false
+		_ragdoll = HumanRagdoll.start(_skinned_trial._skeleton, _ragdoll_direction, _ragdoll_bone)
+		if _ragdoll == null:
+			_start_death_clip()
 	if _skinned_trial == null:
 		_animator.update(delta, {"is_dead": true})
-	else:
+	elif _ragdoll == null and not _ragdoll_requested:
 		_skinned_trial.update_action(_death_anim_state, 0.0, delta, _is_psx_jitter_enabled(), _hit_flash_ratio())
 	_death_timer -= delta
-	if _death_timer <= 1.0:
+	if _death_timer <= 1.0 and _ragdoll == null:
 		var s := clampf(_death_timer, 0.05, 1.0)
 		if _visual_root != null:
 			_visual_root.scale = Vector3(1.0, s, 1.0)
@@ -1443,6 +1534,11 @@ func _process_dead_corpse(delta: float) -> void:
 			_skinned_trial.squash_corpse(s)
 	if _death_timer <= 0.0:
 		queue_free()
+
+
+func _start_death_clip() -> void:
+	_skinned_trial.restart_clip(&"Death")
+	_skinned_trial.update_action(_death_anim_state, 0.0, 0.0, _is_psx_jitter_enabled(), _hit_flash_ratio())
 
 
 func _update_wounded_animation(delta: float) -> void:
@@ -1462,7 +1558,8 @@ func _update_wounded_animation(delta: float) -> void:
 			wl_text = "Rescue in progress"
 			wl_col = Color(0.55, 0.85, 1.0)
 		else:
-			wl_text = "Wounded  ·  E Aid  ·  %ds" % ceili(maxf(wounded_timer, 0.0))
+			var aid := "  ·  E Aid" if original_faction_id == 0 else ""
+			wl_text = "Wounded%s  ·  %ds" % [aid, ceili(maxf(wounded_timer, 0.0))]
 		if wl_text != _last_label_text:
 			_last_label_text = wl_text
 			_state_label.text = wl_text
@@ -1708,6 +1805,7 @@ func _physics_process(delta: float) -> void:
 	_scan_wild_cd -= delta
 	_scan_bld_cd -= delta
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_pinned_remaining = maxf(0.0, _pinned_remaining - delta)
 	if is_staggered():
 		_stagger_remaining = maxf(0.0, _stagger_remaining - delta)
 	_work_sfx_cd = maxf(0.0, _work_sfx_cd - delta)
@@ -1777,12 +1875,14 @@ func _physics_process(delta: float) -> void:
 				_rescue_lease_timer = 0.0
 				_field_aid_applied = false
 				faction_id = original_faction_id
+				downed_by_faction = -3
 				morale = 65.0
 				_rebuild_visual()
 				recalculate_stats(false)
 				hp = max_hp
 				_update_hp_bar()
-				GameState.push_log("%s fully healed in the Shaman Shack and rejoined your tribe!" % unit_name, "success")
+				if faction_id == 0:
+					GameState.push_log("%s fully healed and rejoined your tribe." % unit_name, "success")
 		else:
 			hp = minf(max_hp * 0.50, hp + 0.6 * delta)
 			_update_hp_bar()
@@ -1805,6 +1905,9 @@ func _physics_process(delta: float) -> void:
 			if not being_rescued:
 				wounded_timer -= delta
 				if wounded_timer <= 0.0:
+					if downed_by_faction != -3:
+						_die(null, downed_by_faction)
+						return
 					is_wounded = false
 					being_rescued = false
 					_rescue_shaman = null
@@ -2149,6 +2252,7 @@ func _nav_waypoint(target_pos: Vector3) -> Vector3:
 
 
 func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) -> void:
+	spd *= hit_movement_multiplier()
 	var goal := target_pos
 	var raw := target_pos - global_position
 	raw.y = 0.0
@@ -2367,6 +2471,7 @@ func serialize() -> Dictionary:
 		"morale": morale,
 		"is_revolting": is_revolting,
 		"is_wounded": is_wounded,
+		"downed_by_faction": downed_by_faction,
 		"is_healing_in_shack": is_healing_in_shack,
 		"being_rescued": being_rescued,
 		"wounded_timer": wounded_timer,

@@ -1,6 +1,7 @@
 extends Node3D
 
 const UNIT_HIT_RADIUS := 1.15
+const DOWNED_HIT_RADIUS := 0.65
 const PROJECTILE_WEAPONS := {"ARROW": "HUNTING_BOW", "JAVELIN": "BARBED_JAVELIN"}
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
@@ -121,12 +122,13 @@ func _physics_process(delta: float) -> void:
 	var impact := Vector3.ZERO
 	var contact_distance := INF
 	for unit in unit_candidates:
-		if not is_instance_valid(unit) or unit.get("is_dead") == true or unit.get("is_wounded") == true or not ArenaRules.allows_attack(attacker, unit):
+		if not is_instance_valid(unit) or unit.is_dead or not ArenaRules.allows_attack(attacker, unit):
 			continue
-		if not GameState.is_hostile(faction_id, int(unit.get("faction_id"))):
+		var hostile: bool = unit.can_receive_finisher(faction_id) if unit.is_wounded else GameState.is_hostile(faction_id, unit.faction_id)
+		if not hostile:
 			continue
-		var center := (unit as Node3D).global_position + Vector3.UP
-		var contact: Variant = ProjectileImpact.sphere_contact(prev_pos, next_pos, center, UNIT_HIT_RADIUS)
+		var radius := DOWNED_HIT_RADIUS if unit.is_wounded else UNIT_HIT_RADIUS
+		var contact: Variant = ProjectileImpact.sphere_contact(prev_pos, next_pos, unit.projectile_aim_point(), radius)
 		if contact != null:
 			var distance := prev_pos.distance_squared_to(contact)
 			if distance < contact_distance:
@@ -134,7 +136,8 @@ func _physics_process(delta: float) -> void:
 				impact = contact
 				contact_distance = distance
 	if unit_hit != null:
-		var previous_hp: float = unit_hit.get("hp")
+		var previous_hp: float = unit_hit.hp
+		var was_downed: bool = unit_hit.is_wounded
 		# Probe through the body from the surface where the sweep registered the hit.
 		var direction := (next_pos - prev_pos).normalized()
 		var probe_end := impact + direction * (2.0 * UNIT_HIT_RADIUS)
@@ -143,7 +146,7 @@ func _physics_process(delta: float) -> void:
 		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone)
 		if unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
 			unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
-		_award_training(attacker, unit_hit, previous_hp)
+		_award_training(attacker, unit_hit, previous_hp, not was_downed and unit_hit.is_wounded)
 		queue_free()
 		return
 
@@ -192,9 +195,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 
-func _award_training(attacker: Node, target: Node3D, previous_hp: float) -> void:
+func _award_training(attacker: Node, target: Node3D, previous_hp: float, downed: bool = false) -> void:
 	if is_instance_valid(attacker) and attacker.has_method("award_combat_training") \
-			and is_instance_valid(target) and target.hp < previous_hp:
+			and is_instance_valid(target) and (target.hp < previous_hp or downed):
 		attacker.award_combat_training()
 
 

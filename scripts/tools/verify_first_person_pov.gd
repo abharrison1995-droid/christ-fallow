@@ -638,7 +638,13 @@ func _verify_idle_and_succession(pc: Node, hud: Control, fc0: Node, origin: Vect
 		and vm.get_built_tier() == successor.weapon_tier and vm._action_timer == 0.0,
 		"Successor inherits POV with fresh arms, the right gear tier and no stale action")
 
-	_game.get_faction_leader(1).take_damage(1000.0, successor, 0)
+	if _game.colony_simulation.is_simplified(1):
+		_game.colony_simulation.release(_game, 1)
+	var rival_leader: Node = _game.get_faction_leader(1)
+	check(is_instance_valid(rival_leader), "Conquest fixture has a live rival leader")
+	if not is_instance_valid(rival_leader):
+		return
+	rival_leader.take_damage(1000.0, successor, 0)
 	check(hud._overlays._conquest_panel.visible and _game.is_paused, "Victory over a rival opens the conquest modal in first person")
 	_check_blocked_actions(pc, hud, "Conquest")
 	press(hud._overlays._conquest_panel, "Make a Tributary")

@@ -41,7 +41,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5a, the damage model.** Typed damage, armour coverage, persistent wounds, projectile attachments and wildlife zones are live. Continue with the remaining O5a contact and hit-reaction cases. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
+2. **Continue O5b, NPC weapon contact.** O5a has verified typed damage, armour coverage, persistent wounds, projectile attachments, wildlife zones, incapacitation, finishers, and hit reactions. Next resolve nearby NPC attacks against the target's posed body and tune the rank-dependent behaviour. Measure fidelity and frame rate in the 30-versus-30 case before the O5 exit. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -113,7 +113,35 @@ $gameArgs = @(
 
 The initial verifier preloaded a projectile script that references campaign autoloads before startup. It now loads the script after campaign services are available. `%TEMP%/cf-o5a-impact-focused-e510f2/godot.log` records the compile error.
 
-The next O5a work is the remaining contact, downed/finishing hit and hit-reaction cases. Wound presentation follows in O5d.
+#### O5a downed combat and hit reaction verification
+
+Ordinary combat at 0 HP incapacitates non-leaders in a faction for up to 60 seconds. Allied field aid and Shaman rescue use the existing paths. An untreated combat casualty dies and credits the attacker who downed them. The elapsed timer for a subdued rebel still uses defection. A typed hit can finish an exposed hostile casualty. Truces, allied ownership and Healing Shack treatment protect downed units. The v5 record stores their original faction and source of downing, with a legacy default for subdued rebels. Downed members still count towards faction survival.
+
+An overkill hit exceeds remaining HP by at least half of max HP. Overkill and finishers use the S4 twelve-body ragdoll for skinned units within 25 m of the chieftain or camera. Each physical body collides with world geometry, with at most one rig built per physics frame. Distant or procedural deaths use the death animation. Leader succession and conquest use the existing death paths. Arena combatant knockouts use the bout recovery path.
+
+The secondary blunt stagger uses damage after armour and lineage resistance. From 25% of max HP by that measure it lasts 0.30–0.60 s, and the approved knockback retains its own timing when its roll succeeds. Stabs dealing at least 8% of max HP after armour pin movement to 65% for 0.20–0.45 s, including ranged kiting and knife flanking. Slashes use the light flinch in the absence of heavy knockback or a boss or brute reaction. Arm and leg injuries use the persistent wound rules above. [Ragdoll](../scripts/entities/human_ragdoll.gd) · [Damage path](../scripts/entities/human_unit.gd)
+
+Use the [isolated Forward+ Vulkan launcher](#o4b-final-review-verification) at 1280×720 with the engine and game arguments below. Each row uses a new directory for both app data variables. The focused verifier uses live weapon damage, the chieftain cleave and interaction handlers, projectile physics, and the same v5 snapshot for warm and cold loads. The fixture stages opponents and advances the casualty and treatment timers directly.
+
+| Script | Engine arguments | Game arguments | Exit and log |
+| --- | --- | --- | --- |
+| `verify_downed_combat` | `--fixed-fps 60 --quit-after 10000` | None | Exit 0, 30 checks. Warm and cold restore kept the original factions and downing factions. Finisher and overkill bodies stayed within 3 m after 32 physics frames. The unarmoured Crag-Born stagger measured 0.37 s, and the same hit in Pelt Mantle caused no stagger. `%TEMP%/cf-o5a-down-checkpoint-2b7948/godot.log`. |
+| `verify_downed_combat` | `--fixed-fps 60 --quit-after 10000` | `--procedural-roster` | Exit 0, 27 checks. Death animation fallback, rescue, reactions, and reloads. `%TEMP%/cf-o5a-down-checkpoint-procedural-0a670a/godot.log`. |
+| `verify_equipment_system` | `--fixed-fps 60 --quit-after 10000` | None | Exit 0, 221 checks. Approved War Club timing, lineage resistance, armour, and gear persistence. `%TEMP%/cf-o5a-down-resolved-equipment-e02c3f/godot.log`. |
+| `verify_campaign_save` | `--fixed-fps 60 --quit-after 10000` | None | Exit 0, 190 checks. General v5 save and reload. `%TEMP%/cf-o5a-down-save-cec777/godot.log`. |
+| `verify_arena_trials` | `--fixed-fps 60 --quit-after 10000 --disable-render-loop` | None | Exit 0, 135 checks. Bout knockout, isolation, and persistence. Rendering was disabled and startup emitted null-material diagnostics. `%TEMP%/cf-o5a-down-arena-1cf336/godot.log`. |
+| `verify_combat_wounds` | `--fixed-fps 60 --quit-after 10000` | None | Exit 0, 30 checks. Wounds, care, and reloads. `%TEMP%/cf-o5a-down-wounds-78a512/godot.log`. |
+| `verify_projectile_impacts` | `--fixed-fps 60 --quit-after 10000` | None | Exit 0, 13 checks. Bone and shield attachment, cleanup, and live wildlife hits. `%TEMP%/cf-o5a-down-impacts-99a9eb/godot.log`. |
+| `verify_travelling_groups` | `--max-fps 60 --quit-after 15000` | None | Exit 0, 55 checks. Casualty and cargo accounting, and cold reload conservation. `%TEMP%/cf-o5a-down-traffic-c0c90b/godot.log`. |
+| `verify_diplomacy_leaders` | `--max-fps 60 --quit-after 15000` | None | Exit 0. Truce, succession, and conquest paths. `%TEMP%/cf-o5a-down-diplomacy-4d208a/godot.log`. |
+| `verify_first_person_pov` | `--fixed-fps 60 --quit-after 10000` | None | Exit 0, 140 checks. Cleave, succession, conquest modal input, and mounted reloads. `%TEMP%/cf-o5a-down-pov-final-98f214/godot.log`. |
+| `verify_audio_system` | `--fixed-fps 60 --quit-after 10000` | `--combat-cues` | Exit 0, 22 checks. Ranged release, shield and heavy impact audio and visuals. `%TEMP%/cf-o5a-down-audio-0b83c3/godot.log`. |
+
+Two equipment runs exited 1. The first measured 0.60 s after successful War Club knockback, and the second measured an extra 0.33 s of blunt stagger through Goliath resistance. See `%TEMP%/cf-o5a-down-equipment-7bc678/godot.log` and `%TEMP%/cf-o5a-down-equipment-final-9d4566/godot.log`. The final equipment run verified both approved outcomes. Two focused runs exited 1 when their Crag-Born fixture fell short of the asserted duration after resistance. The updated fixture strikes with 48% of unarmoured max HP and checks the 0.30 s minimum, then repeats the same force with Pelt Mantle. See `%TEMP%/cf-o5a-down-resolved-dd447f/godot.log` and `%TEMP%/cf-o5a-down-resolved-procedural-56c457/godot.log`. Several passing logs also include Vulkan shader-cache diagnostics.
+
+The first POV run reported exit 0 after a script error skipped the conquest checks. The fixture now brings its abstract rival into live simulation and asserts the leader is present before the lethal hit. The final run reached the modal, verified blocked input, and resumed the reticle after resolving conquest. `%TEMP%/cf-o5a-down-pov-560689/godot.log` records the original error.
+
+O5b covers NPC weapon-to-body contact, rank-dependent combat and fidelity. Wound presentation follows in O5d.
 
 ### O4b final review verification
 

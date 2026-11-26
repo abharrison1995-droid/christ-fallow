@@ -51,7 +51,7 @@ const UNIT_FIELDS := {
 	"leader_blessing_cd": TYPE_FLOAT, "buff_timer": TYPE_FLOAT, "buff_speed_mult": TYPE_FLOAT,
 	"buff_armor_bonus": TYPE_FLOAT, "carry_type": TYPE_STRING, "carry_amount": TYPE_FLOAT,
 	"recruit_perks_mult": TYPE_FLOAT, "arena_recovery_remaining": TYPE_FLOAT,
-	"combat_wounds": TYPE_DICTIONARY,
+	"combat_wounds": TYPE_DICTIONARY, "downed_by_faction": TYPE_INT,
 	"is_arena_champion": TYPE_BOOL, "is_arena_combatant": TYPE_BOOL,
 	"assigned_outpost_id": TYPE_STRING, "porter_cargo": TYPE_DICTIONARY, "porter_returning": TYPE_BOOL,
 	"travel_group_id": TYPE_INT,
@@ -391,6 +391,10 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 		return false
 	if not WoundRules.is_valid_snapshot(unit.get("combat_wounds", {})):
 		return false
+	var downed_by := int(unit.get("downed_by_faction", -3))
+	if downed_by != -3 and (not downed_by in range(-2, 7) or unit.get("is_wounded") != true or int(unit["faction_id"]) != -3
+			or not int(unit.get("original_faction_id", -1)) in range(7)):
+		return false
 	if not int(unit.get("hungry_days", 0)) in range(3):
 		return false
 	for key in ["melee_rank", "ranged_rank"]:
@@ -405,8 +409,9 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 	if not GameData.SQUAD_ORDER_NAMES.has(int(unit.get("squad_order", GameData.SquadOrder.FOLLOW))):
 		return false
 	var archetype: Variant = unit.get("archetype", "")
+	var archetype_faction := int(unit.get("original_faction_id", -1)) if unit.get("is_wounded") == true else int(unit["faction_id"])
 	if typeof(archetype) != TYPE_STRING or (archetype != "" and (archetype != GameData.FLINTMASK_SCOUT
-			or int(unit["faction_id"]) != 5 or unit.get("is_caveman") != true or unit.get("is_child") == true)):
+			or archetype_faction != 5 or unit.get("is_caveman") != true or unit.get("is_child") == true)):
 		return false
 	var equipped_weapon_id: String = str(unit.get("equipped_weapon_id", ""))
 	if equipped_weapon_id != "" and not GameData.WEAPON_DEFS.has(equipped_weapon_id):
