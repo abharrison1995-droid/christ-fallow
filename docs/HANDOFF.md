@@ -66,8 +66,10 @@ $LASTEXITCODE
 | `verify_distant_colonies` | `--fixed-fps 60 --quit-after 7000` | None | Exit 0. Live vs distant parity, colony capture and release, casualties, tributary travel and v5 validation. `cf-o4b-distant-final-e87bc9/godot.log`. |
 | `verify_o4b_reload_navigation` | `--disable-render-loop --fixed-fps 60 --quit-after 3100` | `--time-scale=32` | Warm reload and snapshot producer. `cf-o4b-nav-final-warm-2180ec/godot.log`. |
 | `verify_o4b_reload_navigation` | `--disable-render-loop --fixed-fps 60 --quit-after 3100` | `--time-scale=32 "--navigation-save=$sharedSave"` | Fresh process and fresh APPDATA. Set `$sharedSave` to the warm run's `Godot/app_userdata/Christ Fallow/o4b-real-nav-reload.json`. `cf-o4b-nav-final-cold-43e166/godot.log`. |
+| `verify_o4b_reload_navigation` | `--disable-render-loop --fixed-fps 60 --quit-after 3100` | `--time-scale=32 "--navigation-save=$sharedSave" --warm-reload` | Corrected return observation. Loads the same snapshot into the campaign twice. `cf-o4b-nav-observed-warm-b88953/godot.log`. |
+| `verify_o4b_reload_navigation` | `--disable-render-loop --fixed-fps 60 --quit-after 3100` | `--time-scale=32 "--navigation-save=$sharedSave"` | Corrected return observation in a fresh process. `cf-o4b-nav-observed-cold-1e50c8/godot.log`. |
 
-The warm run delivered both outpost loads and both trade legs and returned the raid after 2,332 render frames. Its final station assertions sampled both workers after they had started their next porter trips. The verifier now observes each unit as its original travel group disbands and reconciles later membership via the final ledger. Keep both original logs when comparing with the corrected replay.
+The initial warm and cold runs delivered both outpost loads and both trade legs and returned the raid after 2,332 and 2,333 render frames. Both exited 1 because their final station assertions sampled the workers after they had started their next porter trips. The verifier now observes each unit as its original travel group disbands and reconciles later membership via the final ledger. The shared v5 snapshot has SHA-256 `68D30A776AE59A3199F5DF54B673FEF8ED34A427ED1F764D0057578AEF14D45D`.
 
 Some fresh Vulkan launches logged a shader-cache `f.is_null()` diagnostic. Review assertion markers and engine diagnostics separately. The paced navigation and long campaign runs disable the render loop while retaining the Vulkan device and 60 Hz simulation step.
 
@@ -77,7 +79,7 @@ The pacing command uses the same launcher with engine arguments `--disable-rende
 | --- | --- | --- |
 | Guided | `cf-o4b-pace-guided-74de0d/godot.log` | `cf-o4b-pace-guided-final-d97902/godot.log` resumes at Day 2 00:00 with 374.9 s of Peace Buffer remaining. |
 | Settlement-first | `cf-o4b-pace-settlement-d0d0a0/godot.log` | `cf-o4b-pace-settlement-final-93a267/godot.log` resumes at Day 2 00:00 with 374.9 s of Peace Buffer remaining. |
-| Combat-first | `cf-o4b-pace-combat-earned-8bca51/godot.log` | This run earned hunting XP before the Campfire. The earlier pilot `cf-o4b-pace-combat-7a5a38/godot.log` is excluded from combat-first results. |
+| Combat-first | `cf-o4b-pace-combat-earned-8bca51/godot.log` | `cf-o4b-pace-combat-final-44b66e/godot.log` resumes the earned hunt run at Day 2 00:00. Day 1 hunting earned 2 XP before the Campfire. The earlier pilot `cf-o4b-pace-combat-7a5a38/godot.log` is excluded from combat-first results. |
 
 ### O4b Step 6 pacing and exit verification
 

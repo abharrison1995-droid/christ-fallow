@@ -712,14 +712,14 @@ The controlled dispatch probe exercised live and distant opportunists. At neutra
 | Opening, Day 1 at 07.50 | L1, 0, 11+0, 914.8 | L1, 0, 9+0, 563.4 | L1, 0, 9+0, 406.8 | L1, 0, 11+0, 713.9 |
 | F2 contact, Day 1 at 18.17 | L1, 66, 11+0, 914.8 | L1, 79, 9+0, 563.4 | L1, 43, 9+0, 406.8 | L1, 66, 11+0, 713.9 |
 | F4 contact, Day 1 at 20.13 | L1, 66, 11+0, 914.8 | L1, 79, 9+0, 563.4 | L1, 43, 9+0, 406.8 | L2, 120, 11+0, 713.9 |
-| Peace Buffer expiry | Pending run | Pending run | Pending run | Pending run |
+| Peace Buffer expiry, Day 2 at 07.50 | L1, 70.5, 12+0, 914.8 | L1, 85, 11+0, 563.4 | L1, 49, 11+0, 406.8 | L2, 160.5, 14+0, 713.9 |
 | Day 10 | Unmeasured | Unmeasured | Unmeasured | Unmeasured |
 
 **P11.** The normal campaign clock and original simulation step drive these scripted trials at 32×. Actions use production placement, interaction, equipment, and combat methods with staged chieftain positions and cursor placement. Routes and player travel times around those interactions are outside this trial. Resource and XP state come from gameplay. Each Day 1 settlement requires a Campfire, two huts, Storage Mound and 6–8 people.
 
 | Target | Guided | Settlement-first | Combat-first |
 | --- | --- | --- | --- |
-| Day 1 settlement | Complete, 7 people | Complete, 7 people | Day 1 in progress |
+| Day 1 settlement | Complete, 7 people, 232 XP | Complete, 7 people, 232 XP | Complete, 7 people, 234 XP |
 | Level 2 within Day 1 | 09.63, 105 earned XP | 09.63, 100 earned XP | 10.32, 102 earned XP. First hunt earned 2 XP before the Campfire. |
 | 6–8 armed warriors by Days 3–4 | Unmeasured | Unmeasured | Unmeasured |
 | Level 5 around Day 8 | Unmeasured | Unmeasured | Unmeasured |
