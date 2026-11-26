@@ -30,12 +30,18 @@ Read the resume section first. Then read the overhaul plan for the current phase
 | 10. Spike S4, combat physics | Done. Keep GodotPhysics3D, with lazy hit zones and world-only ragdolls. | [Results](PERFORMANCE.md#o0-spike-s4--combat-physics) |
 | 11. Spike S5, wound visuals | Done. Place wounds in eight rest-space slots per unit. | [Results](PERFORMANCE.md#o0-spike-s5--wound-visuals) |
 
+### Visual review decisions (26 November 2026)
+
+- **Arena controls.** The owner selected layout B. O5e uses left click to attack, `I` to inspect, right-drag to look, `F` for javelins, and `G` then `1–5` to issue warband orders. Run the planned Arena trials with A as the baseline and teach B in the opening tutorial. [Control spec](CURRENT_FEATURES.md#binding-alternatives-to-prototype)
+- **Map and world art.** The owner liked the map and radar preview, Awakening Valley and Sunbough Forest blockouts, and all eight G3 dressing references. Use the reviewed references. The final map captures and readability checks, GV playthrough, and dressed-region captures and performance checks are open. [O6](OVERHAUL_PLAN.md#o6--map-ui) · [GV](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [G3](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
+- **Riding.** The owner liked the current Deer, Boar, and Mammoth rides and asked for Triceratops after Mammoth, then a flying mount. O11 still needs to settle the unlocks, flying species, and rider eligibility. [O11](OVERHAUL_PLAN.md#o11--mounted-units)
+
 ### Next actions
 
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5a, the damage model.** Typed damage and armour coverage are live. Continue with posed hit zones, wound effects and v5 persistence. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The next owner decision is the O5e Arena control comparison. Keep O14–O16 queued after O12.
+2. **Continue O5a, the damage model.** Typed damage and armour coverage are live. Continue with posed hit zones, wound effects and v5 persistence. Follow [O5](OVERHAUL_PLAN.md#o5--combat-overhaul), then O6, O7 and the remaining approved plan. The O5e layout choice is settled as B. Run the Arena comparison when the combat mechanics are ready. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -549,7 +555,7 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 
 The [overhaul plan](OVERHAUL_PLAN.md) turns them into phases O0–O12, together with the building, asset and mounted-unit requirements. O13 was added later at the owner's request. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Map UI decisions](CURRENT_FEATURES.md#map-ui-interview-decisions) · [World decisions](CURRENT_FEATURES.md#world-and-environment-interview-decisions) · [Progression decisions](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) · [Combat decisions](CURRENT_FEATURES.md#combat-interview-decisions)
 
-**O11 mounted units** needs its own interview before it starts. Run it the same way:
+**O11 mounted units** needs its own interview before it starts. Use the [reviewed riding order](OVERHAUL_PLAN.md#o11--mounted-units) as input.
 
 - The owner's `/grillme` request refers to Matt Pocock's `grill-me` skill, which delegates the interview to `grilling`.
 - Both are installed in the local Codex skill directory and, for Claude Code, in `~/.claude/skills`.

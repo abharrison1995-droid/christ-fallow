@@ -99,7 +99,7 @@ flowchart LR
 | VS Vertical slice | O3, plus the slice's parts of O4a, O5, O6, and O8 | O4b, O7 | **GV** |
 | O4a Progression rules | O0 | O1–O3, O5 | Pacing review |
 | O4b World economy | O3, O4a | O6, O7 | Pacing review |
-| O5 Combat overhaul | O0 | O1–O4 | Control layout choice |
+| O5 Combat overhaul | O0 | O1–O4 | Layout B selected. Arena trials and combat checks pending. |
 | O6 Map UI | O1 renderer, O3 terrain | O4b, O7, O8 | Map acceptance tasks |
 | O7 World systems and content | O3 | O4b, O6, O8 | — |
 | O8 Asset addition and overhaul | O0 contracts for layout-independent batches. G1 for region-specific batches. | All phases | **GA** per batch |
@@ -529,6 +529,8 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 
 **Goal.** Prove the art direction and the fun on a small part of the world before assets are mass-produced. Without it, the first finished visuals would only arrive at O10.
 
+**Preview review (26 November 2026).** The owner liked the Awakening Valley and Sunbough Forest blockout captures. Use those scenes as the visual reference for GV. The near-final gallery and recorded playthrough are the GV review.
+
 1. Bring the player's temperate valley, the Sun-Stalkers' dense forest, and that rival tribe to near-final quality. This pulls forward each region's share of O4a/O4b economy, O5 combat, O6 Map UI, O7 content, and the A1–A3 assets for those two regions.
 2. Play the slice from the opening through first contact with the Sun-Stalkers, a shrine event, and a small battle.
 3. Publish **GV** with the same contents as a G3 region gallery, plus a recorded playthrough.
@@ -745,16 +747,18 @@ The first Guided and Combat-first continuations stopped on Day 2 after victory e
 2. **O5b — NPC contact and ragdolls.** NPCs keep their animations while their hits resolve through weapon-to-body contact, with physical reactions and ragdoll deaths (C1). NPC skill rises with rank (C17). Fidelity is full within 25 m and simplified beyond (C6).
 3. **O5c — The chieftain's swing.** A directional momentum flick in which the direction picks the strike and the flick speed sets the force (C2). Holding attack locks the camera, and at command zoom the swing is relative to the cursor (C7). Weapons deflect on contact, a directional guard is added, and a well-timed guard parries (C8). One stamina pool covers swings, guarding, sprinting, and dashing (C9).
 4. **O5d — Feedback.** Bruise, cut, and puncture masks. A gore setting of Off, Reduced, or Full, and static blood spurts under Reduced Motion (C4). Popups carry a damage-type and zone mark, and wound icons appear over units and in the Inspector and Colony roster (C19). The chieftain readout shows stamina and wounds, following the [shared HUD proposal](CURRENT_FEATURES.md#shared-hud-proposal) (C16).
-5. **O5e — Arena duel and control comparison.** Duel a single Spearman, a single Club Brute, and three Knife-Raiders in first person and at command zoom, with each damage type, with and without armour (C5). Run [layouts A and B](CURRENT_FEATURES.md#binding-alternatives-to-prototype), both extended for swing, guard, and stamina, and record time-to-action, wrong actions, and order accuracy (C16). The owner chooses the layout.
+5. **O5e — Arena duel and control comparison.** The owner chose [layout B](CURRENT_FEATURES.md#binding-alternatives-to-prototype) on 26 November 2026. Use B for the shipped controls and the opening tutorial. Duel a single Spearman, a single Club Brute, and three Knife-Raiders in first person and at command zoom, with each damage type, with and without armour (C5). Run A as the comparison baseline and B as the selected layout, both extended for swing, guard, and stamina. Record time-to-action, wrong actions, and order accuracy (C16).
 6. **Opening tutorial.** The Awakening guide's step 5 hint and completion check teach the old Cleave on `LMB` and Javelin on `RMB`/`F` ([AwakeningGuide](../scripts/core/awakening_guide.gd)). Update step 5, the [tutorial beacon](../scripts/core/tutorial_beacon.gd) prompts, and [verify_opening_tutorial.gd](../scripts/tools/verify_opening_tutorial.gd) for the momentum swing and the chosen control layout.
 7. **Retire the procedural roster.** The `--procedural-roster` option builds characters from the old hand-built rig, which has no physical bones or hit-zone colliders. Remove that path for units, along with its flag and verifier references, so every unit uses the skinned rigs that support zones and ragdolls. [CragBornTrial](../scripts/entities/crag_born_trial.gd) · [HumanMeshBuilder](../scripts/core/human_mesh_builder.gd)
 8. **Verification.** Extend [verify_arena_trials.gd](../scripts/tools/verify_arena_trials.gd), [verify_equipment_system.gd](../scripts/tools/verify_equipment_system.gd), [verify_first_person_pov.gd](../scripts/tools/verify_first_person_pov.gd), and [verify_audio_system.gd](../scripts/tools/verify_audio_system.gd), and add wound save cases. Run the battle performance gate.
 
-**Exit.** The owner has chosen a control layout, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches the new controls.
+**Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI
 
 **Goal.** Deliver the confirmed World Map and Valley Radar (M1–M26) on the real terrain. The renderer is first built in O1 to draw the G1 sketches. The rest of the phase starts at O3 with placeholder pictograms, and its final art arrives through O8.
+
+**Preview review (26 November 2026).** The owner liked the live map and the staged barkcloth, pictograms, and radar art. The O6 exit uses the final captures and readability tasks across all three zoom bands.
 
 1. **Renderer.** A hide-and-ochre map baked from the layout and terrain data, with hatched slopes, painted water, and pictograms (M2, M7). It has three zoom bands with labels sized by UI scale (M10), and covers every named landmark, shrine state, and notable building (M21, W38).
 2. **Routes and waypoint.** One waypoint (M9), a live route line with distance and on-foot or mounted time, and dotted unknown ground (M8). The route is planned only over explored ground, and unexplored stretches are treated as straight unknown lines, so its bends never reveal unseen passes or fords. The in-world smoke column and HUD distance tag clear on arrival (M4, M15). An auto-travel toggle follows the route and stops on input, alerts, or hostiles (W22).
@@ -813,7 +817,7 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 
 **Goal.** Make each region distinct and finished (W14, W15, W28).
 
-1. Publish the G3 reference images for each region and get approval before dressing.
+1. **Reference review complete (26 November 2026).** The owner liked the staged Wave 10 references for all eight regions in the visual review. Use them for dressing.
 2. Integrate the A1–A3 assets, regional ambient audio, the points of interest, and vistas.
 3. Publish at least six in-game captures per region, and revise until approved.
 4. Run the world performance gate in all three cases (W30).
@@ -822,12 +826,14 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 
 ## O11 — Mounted units
 
-**Goal.** Add mounted warriors as a feature of their own (P26).
+**Goal.** Add mounted warriors and extend the player’s riding progression (P26).
 
-1. Run a short `/grillme` interview with the owner first. Topics are mount classes and species, training and rank, Food upkeep for animals and riders, squad orders and formation, navigation and passes for mounts, and how charges interact with momentum, zones, and armour.
-2. Implement on top of the O5 combat model and the O4b economy, and record the decisions in the brief.
+**Owner direction (26 November 2026).** Build on the current Deer, Tusked Boar, and Woolly Mammoth rides. Add a Triceratops as the next ground mount after Mammoth, followed by a flying mount. The [Triceratops model examples](../tools/assets/examples/DINOSAURS.md) give the asset agent a starting point.
 
-**Exit.** The owner approves the mounted design, and its verifier passes, including warm and cold load of mounted squads.
+1. Run a short `/grillme` interview with the owner first. Set the two unlock milestones, choose the flying species, and decide which mounts can carry the chieftain or warriors. Cover training and rank, Food upkeep, squad orders and formation, ground navigation, takeoff and landing, and how charges interact with momentum, zones, and armour.
+2. Implement on top of the O5 combat model and the O4b economy. Record the decisions in the brief.
+
+**Exit.** The owner approves the mounted design. Verify the new unlock order, ground riding and flight, and warm and cold load of riders and mounted squads.
 
 ## O12 — Integration and release
 
