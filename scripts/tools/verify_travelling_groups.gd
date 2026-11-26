@@ -466,6 +466,7 @@ func _run() -> void:
 				and (_state.travelling_groups.build_ledger(_state)["dupes"] as Array).is_empty(),
 				"Cold-reloaded trade completes outbound and return deliveries once with strict ID conservation")
 			DirAccess.remove_absolute(trade_cold_path)
+			_verify_warrior_carrier(player_camp)
 
 	DirAccess.remove_absolute(SAVE_PATH)
 	_state.end_campaign()
@@ -485,6 +486,27 @@ func _trade_near_leader(rival: Node3D, home: Vector3) -> Dictionary:
 	leader.global_position = _state.ground_for_overhaul(home)
 	_state.spatial_index.update_unit(leader)
 	return _state.travelling_groups.groups.get(gid, {})
+
+
+func _verify_warrior_carrier(home: Vector3) -> void:
+	if _state.colony_simulation.is_simplified(2):
+		_state.colony_simulation.release(_state, 2)
+	var controller: Node = _state.faction_controllers[0]
+	var carrier: Node = controller.spawn_colonist(home + Vector3.BACK * 5.0, Data.Lineage.CRAG_BORN, Data.Gender.MALE, Data.Role.WARRIOR)
+	for unit: Node in _state.get_faction_units(0, true):
+		if not unit.is_leader and unit != carrier:
+			unit.assigned_outpost_id = "busy"
+	carrier.squad_order = Data.SquadOrder.RETREAT
+	var trade := _trade_near_leader(_state.get_faction_leader(2), home)
+	if not _check(trade.get("live_ids", []) == [int(carrier.unit_id)], "Trade can dispatch a warrior when civilians are busy"):
+		return
+	var tg: TravellingGroups = _state.travelling_groups
+	tg.resolve_pending_routes(_state, 1500)
+	var heading: Vector3 = carrier.travel_target - carrier.global_position
+	carrier._process_tribal_ai(1.0 / 60.0)
+	var walking: Vector3 = carrier.velocity
+	_check(Vector2(heading.x, heading.z).dot(Vector2(walking.x, walking.z)) > 0.1,
+		"Assigned warrior follows the trade route during a Retreat order")
 
 
 func _verify_failed_trade(rival: Node3D, rival_camp: Vector3, home: Vector3) -> void:

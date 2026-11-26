@@ -1774,7 +1774,8 @@ func _process_tribal_ai(delta: float) -> void:
 	var is_warrior_mode := (role == GameData.Role.WARRIOR) or is_leader or _is_warhorn_militia() or is_arena_combatant
 	var player_warrior := is_warrior_mode and faction_id == 0 and not is_leader
 	# These orders either search from camp or ignore enemies entirely (unless fighting in the Arena).
-	if not is_arena_combatant and player_warrior and (squad_order == GameData.SquadOrder.GUARD_BASE or squad_order == GameData.SquadOrder.RETREAT):
+	if travel_group_id < 0 and not is_arena_combatant and player_warrior \
+			and (squad_order == GameData.SquadOrder.GUARD_BASE or squad_order == GameData.SquadOrder.RETREAT):
 		_process_player_warrior(delta, null)
 		return
 
