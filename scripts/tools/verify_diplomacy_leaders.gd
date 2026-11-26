@@ -150,6 +150,12 @@ func _check_succession_and_tribute(path: String) -> void:
 		"Understocked tribute TravellingGroup delivers only available food")
 	_check(not _state.has_truce(0, 2) and _state.set_diplomatic_state(2, 0, GameData.DiplomaticState.AT_WAR),
 		"The declaration becomes valid after truce expiry")
+	if _state.colony_simulation != null and _state.colony_simulation.is_simplified(3):
+		var leader0: Node3D = _state.get_faction_leader(0) as Node3D
+		if leader0 != null:
+			leader0.global_position = _state.ground_for_overhaul(_state.factions[3]["camp_position"] + Vector3(0.0, 0.0, 5.0))
+			_state.spatial_index.update_unit(leader0)
+			_state.colony_simulation.step_hysteresis(_state)
 	_approach(_state.get_faction_leader(3))
 	_key(KEY_E)
 	await process_frame

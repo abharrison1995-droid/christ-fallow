@@ -261,6 +261,98 @@ static func is_hostile(state: Node, a: int, b: int) -> bool:
 	return get_diplomatic_state(state, a, b) == GameData.DiplomaticState.AT_WAR and not has_truce(state, a, b)
 
 
+static func get_trade_offer(state: Node, target_fid: int) -> Dictionary:
+	var payment := {"food": 15.0, "wood": 15.0}
+	var valid: bool = is_settled_rival(state, target_fid) and not is_hostile(state, 0, target_fid)
+	var goods := {"flint": 10.0}
+	if valid and state.factions.has(target_fid):
+		var target_camp: Vector3 = state.factions[target_fid].get("camp_position", Vector3.ZERO)
+		var sig_res := ""
+		if state.valley_layout != null and state.valley_layout.source != null:
+			var reg_id: String = state.valley_layout.source.region_at(Vector2(target_camp.x, target_camp.z))
+			sig_res = GameData.signature_resource_for(reg_id)
+		var r_res: Dictionary = state.factions[target_fid].get("resources", {})
+		if not sig_res.is_empty() and float(r_res.get(sig_res, 0.0)) >= 2.0:
+			goods = {sig_res: 2.0}
+	var in_person := false
+	var player_leader: Node3D = state.get_faction_leader(0) as Node3D
+	var rival_leader: Node = state.get_faction_leader(target_fid)
+	if valid and is_instance_valid(player_leader) and is_instance_valid(rival_leader):
+		in_person = nearby_rival_leader(state, player_leader.global_position) == rival_leader
+	return {
+		"payment": payment,
+		"goods": goods,
+		"in_person": in_person,
+		"valid": valid,
+	}
+
+
+static func execute_trade(state: Node, target_fid: int) -> int:
+	if state == null or state.travelling_groups == null or not state.factions.has(0):
+		return -1
+	var offer: Dictionary = get_trade_offer(state, target_fid)
+	if not bool(offer["valid"]):
+		state.push_log("Cannot trade while at war or with an undefeated rival unavailable.", "warning")
+		return -1
+	if not bool(offer["in_person"]):
+		state.push_log("Visit %s's leader in person ([E]) to strike a trade agreement." % str(state.factions[target_fid]["name"]), "warning")
+		return -1
+	var payment: Dictionary = offer["payment"]
+	var goods: Dictionary = offer["goods"]
+	if not state.can_afford(0, payment):
+		state.push_log("Need 15 Food & 15 Wood to dispatch a trade porter.", "warning")
+		return -1
+	if not state.can_afford(target_fid, goods):
+		state.push_log("%s lacks enough trade goods right now." % str(state.factions[target_fid]["name"]), "warning")
+		return -1
+
+	var carrier: Node = null
+	for u in state.get_faction_units(0, true):
+		if not is_instance_valid(u) or u.get("is_dead") == true or u.get("is_wounded") == true:
+			continue
+		if u.get("is_leader") == true or u.get("is_child") == true or u.get("is_arena_combatant") == true:
+			continue
+		if u.has_method("is_out_of_commission") and u.is_out_of_commission():
+			continue
+		if int(u.get("travel_group_id")) >= 0 or not str(u.get("assigned_outpost_id")).is_empty() or u.get("_porter_returning") == true:
+			continue
+		if int(u.get("role")) != GameData.Role.WARRIOR:
+			carrier = u
+			break
+		if carrier == null and not u.get("is_raiding"):
+			carrier = u
+	if carrier == null:
+		state.push_log("No available tribesperson to carry the trade caravan.", "warning")
+		return -1
+
+	if not state.spend_resources(0, payment):
+		return -1
+	if not state.spend_resources(target_fid, goods):
+		for k: String in payment:
+			state.add_resource(0, k, float(payment[k]))
+		return -1
+
+	var origin: Vector3 = state.factions[0]["camp_position"]
+	var dest: Vector3 = state.factions[target_fid]["camp_position"]
+	var gid: int = state.travelling_groups.launch_group(
+		state, "trade", 0, [carrier], origin, dest, target_fid, payment, "", false, goods)
+	if gid < 0:
+		for k: String in payment:
+			state.add_resource(0, k, float(payment[k]))
+		for gk: String in goods:
+			state.add_resource(target_fid, gk, float(goods[gk]))
+		return -1
+
+	state.resources_changed.emit(0)
+	var goods_parts := PackedStringArray()
+	for gk: String in goods:
+		goods_parts.append("%.0f %s" % [float(goods[gk]), GameData.resource_label(gk)])
+	state.push_log("Dispatched trade porter %s to %s (15 Food, 15 Wood for %s)." % [
+		str(carrier.get("unit_name")), str(state.factions[target_fid]["name"]), ", ".join(goods_parts)
+	], "info")
+	return gid
+
+
 static func found_rebel_faction(state: Node, defector: Node) -> void:
 	if not state.factions.has(6) or defector == null:
 		return

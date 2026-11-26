@@ -301,6 +301,10 @@ func send_gift(target_fid: int) -> void:
 	GameState.push_log("Sent gifts to %s (+25 Opinion)." % GameState.factions[target_fid]["name"], "success")
 
 
+func propose_trade(target_fid: int) -> int:
+	return GameState.execute_trade(target_fid)
+
+
 func preach_religion(target_fid: int) -> void:
 	if GameState.factions[0]["patron_god"] == GameData.PatronGod.NONE:
 		GameState.push_log("Choose a Patron God in [R] Religion before preaching to rivals!", "warning")

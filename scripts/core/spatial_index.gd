@@ -23,8 +23,8 @@ var _leaders: Dictionary = {}
 static func cell_of(pos: Vector3) -> Vector2i:
 	return Vector2i(int(floorf(pos.x * INV_CELL)), int(floorf(pos.z * INV_CELL)))
 
-static func _valid(n: Object) -> bool:
-	return n != null and is_instance_valid(n) and not (n as Node).is_queued_for_deletion()
+static func _valid(n: Variant) -> bool:
+	return n != null and is_instance_valid(n) and (n is Node) and not (n as Node).is_queued_for_deletion()
 
 func is_populated() -> bool:
 	return not _unit_at.is_empty() or not _bld_at.is_empty()
@@ -214,19 +214,22 @@ func get_faction_units(faction_id: int) -> Array:
 	var arr: Array = _faction_units.get(faction_id, [])
 	var i: int = arr.size() - 1
 	while i >= 0:
-		var n: Node3D = arr[i] as Node3D
-		if not _valid(n):
+		var raw_u: Variant = arr[i]
+		if not _valid(raw_u):
 			arr.remove_at(i)
 		i -= 1
-	for n in arr:
-		if n.get("is_dead") != true and float(n.get("hp")) > 0.0:
+	for raw_u in arr:
+		var n := raw_u as Node3D
+		if n != null and n.get("is_dead") != true and float(n.get("hp")) > 0.0:
 			out.append(n)
 	return out
 
 func get_faction_leader(faction_id: int) -> Node3D:
-	var l: Node3D = _leaders.get(faction_id) as Node3D
-	if _valid(l) and l.get("is_dead") != true and l.get("is_leader") == true:
-		return l
+	var raw_l: Variant = _leaders.get(faction_id)
+	if _valid(raw_l):
+		var l := raw_l as Node3D
+		if l != null and l.get("is_dead") != true and l.get("is_leader") == true:
+			return l
 	_leaders.erase(faction_id)
 	for n in get_faction_units(faction_id):
 		if n.get("is_leader") == true:
@@ -303,7 +306,8 @@ func get_faction_buildings(faction_id: int, building_type: String = "", construc
 	var arr: Array = _faction_buildings.get(faction_id, [])
 	var i: int = arr.size() - 1
 	while i >= 0:
-		if not _valid(arr[i] as Node3D):
+		var raw_b: Variant = arr[i]
+		if not _valid(raw_b):
 			arr.remove_at(i)
 		i -= 1
 	for b in arr:
@@ -336,7 +340,8 @@ func _prune_all() -> void:
 			var arr: Array = cells[key]
 			var i: int = arr.size() - 1
 			while i >= 0:
-				if not _valid(arr[i] as Node3D):
+				var raw_item: Variant = arr[i]
+				if not _valid(raw_item):
 					arr.remove_at(i)
 				i -= 1
 			if arr.is_empty():
@@ -350,6 +355,7 @@ func _prune_all() -> void:
 			var arr2: Array = d[fid]
 			var j: int = arr2.size() - 1
 			while j >= 0:
-				if not _valid(arr2[j] as Node3D):
+				var raw_item2: Variant = arr2[j]
+				if not _valid(raw_item2):
 					arr2.remove_at(j)
 				j -= 1

@@ -456,6 +456,12 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 			},
 			"craft_queue": [],
 		}
+		if not is_feral and not is_rebel and valley_layout != null and valley_layout.source != null:
+			var r_camp: Vector3 = factions[fid]["camp_position"]
+			var r_reg: String = valley_layout.source.region_at(Vector2(r_camp.x, r_camp.z))
+			var sig_res: String = GameData.signature_resource_for(r_reg)
+			if not sig_res.is_empty():
+				factions[fid]["resources"][sig_res] = 6.0
 
 	DiplomacyConquestRules.initialize_diplomacy(self)
 
@@ -540,6 +546,14 @@ func get_diplomatic_opinion(a: int, b: int) -> int:
 
 func is_hostile(a: int, b: int) -> bool:
 	return DiplomacyConquestRules.is_hostile(self, a, b)
+
+
+func get_trade_offer(target_fid: int) -> Dictionary:
+	return DiplomacyConquestRules.get_trade_offer(self, target_fid)
+
+
+func execute_trade(target_fid: int) -> int:
+	return DiplomacyConquestRules.execute_trade(self, target_fid)
 
 
 func can_trigger_revolt() -> bool:

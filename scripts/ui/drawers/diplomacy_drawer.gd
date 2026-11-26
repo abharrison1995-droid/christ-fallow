@@ -141,14 +141,24 @@ func _describe_leader(faction_id: int) -> String:
 	if faction_id == 5:
 		return "Nomadic raiders"
 	var representative := GameState.get_faction_leader(faction_id) as Node3D
-	if representative == null:
-		return "No living representative"
 	var identity: Array = GameData.LEADER_IDENTITIES[faction_id]
-	var title := "%s %s · %s" % [identity[0], representative.unit_name, identity[1]]
+	var title := ""
+	var rep_pos := Vector3.ZERO
+	if representative != null:
+		title = "%s %s · %s" % [identity[0], representative.unit_name, identity[1]]
+		rep_pos = representative.global_position
+	elif GameState.colony_simulation != null and GameState.colony_simulation.is_simplified(faction_id):
+		var info: Dictionary = GameState.colony_simulation.leader_info(faction_id)
+		if info.is_empty():
+			return "No living representative"
+		title = "%s %s · %s" % [identity[0], str(info.get("unit_name", "")), identity[1]]
+		rep_pos = GameState.factions[faction_id].get("camp_position", Vector3.ZERO)
+	else:
+		return "No living representative"
 	var player := GameState.get_faction_leader(0) as Node3D
 	if player == null:
 		return title
-	var offset := representative.global_position - player.global_position
+	var offset := rep_pos - player.global_position
 	var directions := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 	var sector := posmod(roundi(atan2(offset.x, -offset.z) / (TAU / 8.0)), directions.size())
 	return "%s · %d m %s" % [title, roundi(Vector2(offset.x, offset.z).length()), directions[sector]]
@@ -176,6 +186,22 @@ func _add_diplomacy_actions(vb: VBoxContainer, target_id: int, fdata: Dictionary
 	)
 	tag(gift_b, "gift")
 	act_row.add_child(gift_b)
+
+	var offer: Dictionary = GameState.get_trade_offer(target_id)
+	var goods: Dictionary = offer.get("goods", {"flint": 10.0})
+	var goods_parts := PackedStringArray()
+	for gk: String in goods:
+		goods_parts.append("%.0f %s" % [float(goods[gk]), GameData.resource_label(gk)])
+	var trade_b := Button.new()
+	trade_b.text = "Trade (15F, 15W → %s)%s" % [", ".join(goods_parts), "" if bool(offer.get("in_person", false)) else " · Visit [E]"]
+	trade_b.disabled = not bool(offer.get("valid", false)) or not bool(offer.get("in_person", false))
+	trade_b.pressed.connect(func():
+		if GameState.combat_command_system:
+			GameState.combat_command_system.propose_trade(target_id)
+			refresh()
+	)
+	tag(trade_b, "trade")
+	act_row.add_child(trade_b)
 
 	var preach_b := Button.new()
 	preach_b.text = "Preach Faith (15 Faith)"

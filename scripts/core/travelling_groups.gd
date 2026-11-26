@@ -9,9 +9,9 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
 const TICK_INTERVAL := 0.25
-const ARRIVAL_TOLERANCE_M := 6.0
+const ARRIVAL_TOLERANCE_M := 7.5
 const RAID_MAX_DURATION_S := 45.0
-const VALID_KINDS := ["raid", "porter", "tribute", "scout"]
+const VALID_KINDS := ["raid", "porter", "tribute", "scout", "trade"]
 const VALID_LEGS := ["out", "back"]
 const VALID_STATES := ["abstract", "live"]
 
@@ -19,11 +19,13 @@ var next_group_id: int = 1
 var groups: Dictionary = {}
 var _tick_accum: float = 0.0
 var _colony_sim: RefCounted = null
+var delivery_log: Array = []
 
 
 func reset() -> void:
 	next_group_id = 1
 	groups.clear()
+	delivery_log.clear()
 	_tick_accum = 0.0
 
 
@@ -41,7 +43,8 @@ func launch_group(
 	target_fid: int = -1,
 	cargo: Dictionary = {},
 	home_site_id: String = "",
-	spend_cargo_from_home: bool = false
+	spend_cargo_from_home: bool = false,
+	return_cargo: Dictionary = {}
 ) -> int:
 	if state == null or not VALID_KINDS.has(kind):
 		return -1
@@ -57,6 +60,12 @@ func launch_group(
 			if not state.spend_resources(home_fid, {k: amt}):
 				continue
 		clean_cargo[k] = amt
+
+	var clean_return_cargo := {}
+	for rk: String in return_cargo:
+		var r_amt := maxf(0.0, float(return_cargo[rk]))
+		if r_amt > 0.0:
+			clean_return_cargo[rk] = r_amt
 
 	var id := next_group_id
 	next_group_id += 1
@@ -122,6 +131,8 @@ func launch_group(
 		"speed": 6.0,
 		"cargo": clean_cargo,
 		"delivered": false,
+		"return_cargo": clean_return_cargo,
+		"return_delivered": false,
 		"members": snaps,
 		"live_ids": live_ids,
 		"raiding_engaged": false,
@@ -131,11 +142,7 @@ func launch_group(
 	g["speed"] = _compute_speed(state, g)
 	groups[id] = g
 	if group_state == "live":
-		var target_pt := point_at(g, 14.0)
-		for uid in live_ids:
-			var u := _unit(state, uid)
-			if u != null:
-				u.travel_target = Vector3(target_pt.x, u.global_position.y, target_pt.z)
+		_assign_live_targets(state, g)
 	return id
 
 
@@ -183,12 +190,15 @@ func step(state: Node, dt: float) -> void:
 					var new_route := _pack_route(from_p, pts, to_p)
 					g["route"] = new_route
 					g["route_len"] = _route_length(new_route)
-					g["progress_m"] = clampf(float(g["progress_m"]), 0.0, float(g["route_len"]))
+					g["progress_m"] = _project_live_progress(state, g) if g["state"] == "live" else clampf(float(g["progress_m"]), 0.0, float(g["route_len"]))
+					if g["state"] == "live":
+						_assign_live_targets(state, g)
 
 		if g.get("raiding_engaged") == true:
 			_tick_live_raid_engagement(state, g, dt)
 			continue
 
+		var arrived := false
 		if g["state"] == "abstract":
 			if int(g.get("route_req_id", -1)) < 0:
 				g["progress_m"] = minf(float(g["route_len"]), float(g["progress_m"]) + float(g["speed"]) * dt)
@@ -197,18 +207,17 @@ func step(state: Node, dt: float) -> void:
 		else:
 			_drop_lost_members(state, g)
 			if (g["live_ids"] as Array).is_empty():
+				_on_group_lost(state, g)
 				_finish(g)
 				continue
 			g["progress_m"] = _project_live_progress(state, g)
-			var lookahead := point_at(g, float(g["progress_m"]) + 14.0)
-			for uid in g["live_ids"]:
-				var u := _unit(state, int(uid))
-				if u != null:
-					u.travel_target = Vector3(lookahead.x, u.global_position.y, lookahead.z)
-			if int(g["home_fid"]) != 0 and not _near(position_of(g), sources, DETAIL_EXIT_M):
+			_assign_live_targets(state, g)
+			var leg_dest: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
+			arrived = _all_live_near_xz(state, g, leg_dest, ARRIVAL_TOLERANCE_M)
+			if not arrived and int(g["home_fid"]) != 0 and not _near(position_of(g), sources, DETAIL_EXIT_M):
 				dematerialize(state, g)
 
-		if float(g["progress_m"]) >= maxf(0.0, float(g["route_len"]) - ARRIVAL_TOLERANCE_M):
+		if arrived or float(g["progress_m"]) >= maxf(0.0, float(g["route_len"]) - ARRIVAL_TOLERANCE_M):
 			_arrive(state, g)
 
 
@@ -259,6 +268,7 @@ func materialize(state: Node, g: Dictionary) -> void:
 		i += 1
 	g["members"] = []
 	g["state"] = "live"
+	_assign_live_targets(state, g)
 	state.spatial_index.rebuild_from_world(state.world_node)
 
 
@@ -348,19 +358,53 @@ func _arrive(state: Node, g: Dictionary) -> void:
 	if g["leg"] == "out":
 		var kind := str(g["kind"])
 		var tf := int(g["target_fid"])
+		var home := int(g["home_fid"])
 		if (kind == "porter" or kind == "tribute") and not g["delivered"] and not (g["cargo"] as Dictionary).is_empty():
 			if state.factions.has(tf):
+				var delivered_copy: Dictionary = (g["cargo"] as Dictionary).duplicate(true)
 				var delivered_parts := PackedStringArray()
-				for k: String in g["cargo"]:
-					var amt := float(g["cargo"][k])
+				for k: String in delivered_copy:
+					var amt := float(delivered_copy[k])
 					if amt > 0.0:
 						state.add_resource(tf, k, amt)
 						delivered_parts.append("%.0f %s" % [amt, Data.resource_label(k)])
+				delivery_log.append({
+					"group_id": int(g["id"]), "kind": kind, "leg": "out",
+					"home_fid": home, "target_fid": tf, "cargo": delivered_copy,
+				})
 				g["delivered"] = true
 				g["cargo"] = {}
 				if tf == 0 and not delivered_parts.is_empty():
 					var label := "Tribute" if kind == "tribute" else "Porter"
 					state.push_log("%s delivered %s!" % [label, ", ".join(delivered_parts)], "success")
+		elif kind == "trade":
+			if not state.factions.has(tf) or state.factions[tf].get("is_defeated") == true or state.is_hostile(home, tf):
+				if state.factions.has(tf) and state.factions[tf].get("is_defeated") != true:
+					var escrow: Dictionary = g.get("return_cargo", {})
+					for rk: String in escrow:
+						var ramt := float(escrow[rk])
+						if ramt > 0.0:
+							state.add_resource(tf, rk, ramt)
+				g["return_cargo"] = (g["cargo"] as Dictionary).duplicate(true)
+				g["cargo"] = {}
+				g["delivered"] = true
+				if home == 0 and state.factions.has(tf):
+					state.push_log("Trade porter turned back from %s with unspent goods." % str(state.factions[tf]["name"]), "warning")
+			elif not g["delivered"] and not (g["cargo"] as Dictionary).is_empty():
+				var out_copy: Dictionary = (g["cargo"] as Dictionary).duplicate(true)
+				for k: String in out_copy:
+					var amt := float(out_copy[k])
+					if amt > 0.0:
+						state.add_resource(tf, k, amt)
+				delivery_log.append({
+					"group_id": int(g["id"]), "kind": "trade", "leg": "out",
+					"home_fid": home, "target_fid": tf, "cargo": out_copy,
+				})
+				g["delivered"] = true
+				g["cargo"] = {}
+				if home == 0:
+					state.modify_opinion(0, tf, 5)
+					state.push_log("Trade porter reached %s and sets out for home with agreed goods." % str(state.factions[tf]["name"]), "info")
 		elif kind == "raid" and tf >= 0:
 			if _colony_sim != null and _colony_sim.has_method("is_simplified") and _colony_sim.is_simplified(tf):
 				_colony_sim.resolve_abstract_battle(state, g, tf)
@@ -381,7 +425,50 @@ func _arrive(state: Node, g: Dictionary) -> void:
 					return
 		_flip_to_return_leg(state, g)
 		return
+	if str(g["kind"]) == "trade" and g.get("return_delivered") != true and not (g.get("return_cargo", {}) as Dictionary).is_empty():
+		var home_fid := int(g["home_fid"])
+		var tf_id := int(g["target_fid"])
+		if state.factions.has(home_fid):
+			var ret_copy: Dictionary = (g["return_cargo"] as Dictionary).duplicate(true)
+			var ret_parts := PackedStringArray()
+			for rk: String in ret_copy:
+				var ramt := float(ret_copy[rk])
+				if ramt > 0.0:
+					state.add_resource(home_fid, rk, ramt)
+					ret_parts.append("%.0f %s" % [ramt, Data.resource_label(rk)])
+			delivery_log.append({
+				"group_id": int(g["id"]), "kind": "trade", "leg": "back",
+				"home_fid": home_fid, "target_fid": tf_id, "cargo": ret_copy,
+			})
+			g["return_delivered"] = true
+			g["return_cargo"] = {}
+			if home_fid == 0 and not ret_parts.is_empty():
+				var partner := str(state.factions[tf_id]["name"]) if state.factions.has(tf_id) else "a rival tribe"
+				state.push_log("Trade porter returned from %s with %s!" % [partner, ", ".join(ret_parts)], "success")
+				state.award_milestone_xp(0, "trade:%d" % tf_id, 20.0, "Tribal trade")
 	_disband(state, g)
+
+
+func _on_group_lost(state: Node, g: Dictionary) -> void:
+	if str(g["kind"]) != "trade":
+		return
+	var tf := int(g["target_fid"])
+	var home := int(g["home_fid"])
+	if str(g["leg"]) == "out" and g.get("delivered") != true:
+		if state.factions.has(tf) and state.factions[tf].get("is_defeated") != true:
+			var escrow: Dictionary = g.get("return_cargo", {})
+			for rk: String in escrow:
+				var ramt := float(escrow[rk])
+				if ramt > 0.0:
+					state.add_resource(tf, rk, ramt)
+		g["cargo"] = {}
+		g["return_cargo"] = {}
+		if home == 0 and state.factions.has(tf):
+			state.push_log("Trade porter to %s was ambushed en route — payment lost and deal cancelled." % str(state.factions[tf]["name"]), "warning")
+	elif str(g["leg"]) == "back" and g.get("return_delivered") != true:
+		g["return_cargo"] = {}
+		if home == 0 and state.factions.has(tf):
+			state.push_log("Trade porter returning from %s was ambushed — trade goods lost!" % str(state.factions[tf]["name"]), "danger")
 
 
 func _flip_to_return_leg(state: Node, g: Dictionary) -> void:
@@ -395,6 +482,8 @@ func _flip_to_return_leg(state: Node, g: Dictionary) -> void:
 	g["route"] = r
 	g["route_len"] = _route_length(r)
 	g["progress_m"] = 0.0
+	if g["state"] == "live":
+		_assign_live_targets(state, g, true)
 
 
 func _disband(state: Node, g: Dictionary) -> void:
@@ -456,6 +545,48 @@ func _drop_lost_members(state: Node, g: Dictionary) -> void:
 		elif u != null:
 			u.travel_group_id = -1
 	g["live_ids"] = kept
+
+
+func _assign_live_targets(state: Node, g: Dictionary, reset_route: bool = false) -> void:
+	var target_pt := point_at(g, float(g["progress_m"]) + 14.0)
+	var nav = state.get_overhaul_navigation()
+	if nav != null and nav.is_ready():
+		target_pt = nav.ground(target_pt)
+		if nav.is_cell_blocked(nav.world_to_cell(target_pt)):
+			var found := false
+			for ring in [3.5, 6.0, 9.0]:
+				for seg in range(8):
+					var ang := float(seg) * TAU / 8.0
+					var cand := target_pt + Vector3(cos(ang) * ring, 0.0, sin(ang) * ring)
+					if not nav.is_cell_blocked(nav.world_to_cell(cand)):
+						target_pt = nav.ground(cand)
+						found = true
+						break
+				if found:
+					break
+	for uid in g["live_ids"]:
+		var u := _unit(state, int(uid))
+		if u != null:
+			if reset_route and u._overhaul_route != null:
+				u._overhaul_route.cancel()
+			u.travel_target = Vector3(target_pt.x, u.global_position.y, target_pt.z)
+
+
+static func _all_live_near_xz(state: Node, g: Dictionary, dest: Vector3, tol: float) -> bool:
+	var live: Array = g["live_ids"]
+	if live.is_empty():
+		return false
+	var tol_sq := tol * tol
+	for uid in live:
+		var u: Node = state.travelling_groups._unit(state, int(uid)) if state.travelling_groups != null else null
+		if u == null:
+			return false
+		var p := (u as Node3D).global_position
+		var dx := p.x - dest.x
+		var dz := p.z - dest.z
+		if dx * dx + dz * dz > tol_sq:
+			return false
+	return true
 
 
 func _project_live_progress(state: Node, g: Dictionary) -> float:
@@ -610,12 +741,17 @@ func serialize() -> Dictionary:
 
 func restore(data: Dictionary, state: Node) -> void:
 	groups.clear()
+	delivery_log.clear()
 	next_group_id = maxi(1, int(data.get("next_group_id", 1)))
 	var saved: Dictionary = data.get("groups", {})
 	for key in saved:
 		var g: Dictionary = (saved[key] as Dictionary).duplicate(true)
 		var gid := int(g["id"])
 		g["id"] = gid
+		if not g.has("return_cargo"):
+			g["return_cargo"] = {}
+		if not g.has("return_delivered"):
+			g["return_delivered"] = false
 		var ids: Array[int] = []
 		for uid in g.get("live_ids", []):
 			var u := _unit(state, int(uid))
@@ -630,6 +766,8 @@ func restore(data: Dictionary, state: Node) -> void:
 			if nav != null and not nav.can_traverse(from_p, to_p):
 				g["route_req_id"] = nav.request_path(from_p, to_p)
 		groups[gid] = g
+		if g["state"] == "live":
+			_assign_live_targets(state, g, true)
 
 
 func build_ledger(state: Node, fids: Array = [0, 1, 2, 3, 4, 6]) -> Dictionary:

@@ -281,9 +281,177 @@ func _run() -> void:
 	_check(is_equal_approx(float(_state.factions[0]["resources"]["food"]), cold_food_before + 8.0)
 		and (_state.travelling_groups.build_ledger(_state)["dupes"] as Array).is_empty(),
 		"Cold-reloaded tribute delivers cargo exactly once with strict ID conservation")
+	# 4. Physical Trade Porters: in-person enforcement (W21), cargo escrow, delivery, warm/cold v5 save, and ambush outcomes
+	var fc0: Node = _state.faction_controllers[0]
+	for _ex in range(3):
+		fc0.spawn_colonist(player_camp + Vector3(2.0 + float(_ex), 0.0, 2.0), Data.Lineage.CRAG_BORN, Data.Gender.MALE, Data.Role.FORAGER)
+	var leader0: Node3D = _state.get_faction_leader(0) as Node3D
+	var f2_camp: Vector3 = _state.factions[2]["camp_position"]
+	leader0.global_position = _state.ground_for_overhaul(player_camp)
+	_state.spatial_index.update_unit(leader0)
+	_state.factions[0]["resources"]["food"] = 120.0
+	_state.factions[0]["resources"]["wood"] = 120.0
+	_state.factions[2]["resources"]["heartwood"] = 6.0
+	_check(_state.combat_command_system.propose_trade(2) < 0 and is_equal_approx(float(_state.factions[0]["resources"]["food"]), 120.0),
+		"Remote trade without visiting rival leader rejects cleanly with zero resource charge")
+
+	var f2_leader: Node3D = _state.get_faction_leader(2) as Node3D
+	leader0.global_position = _state.ground_for_overhaul(f2_leader.global_position + Vector3(0.0, 0.0, 2.5))
+	_state.spatial_index.update_unit(leader0)
+	f2_leader._refresh_negotiation_prompt()
+	var f2_food_pre := float(_state.factions[2]["resources"]["food"])
+	var f2_hw_pre := float(_state.factions[2]["resources"].get("heartwood", 0.0))
+	var p0_food_pre := float(_state.factions[0]["resources"]["food"])
+	var p0_hw_pre := float(_state.factions[0]["resources"].get("heartwood", 0.0))
+	_state.hud_controller.open_leader_negotiation(2)
+	await process_frame
+	var dip_drawer: Node = _state.hud_controller._drawer_views["DIPLOMACY"]
+	var trade_btn_ok := false
+	for btn in dip_drawer.find_children("*", "Button", true, false):
+		if btn.get_meta("drawer_focus", "") == "trade" and not btn.disabled:
+			btn.emit_signal("pressed")
+			trade_btn_ok = true
+			break
+	_state.hud_controller.close_drawer()
+	await process_frame
+	var trade_g := _find_group("trade", 0)
+	var trade_gid := int(trade_g.get("id", -1))
+	tg.resolve_pending_routes(_state)
+	leader0.global_position = _state.ground_for_overhaul(player_camp)
+	_state.spatial_index.update_unit(leader0)
+	_check(trade_btn_ok and trade_gid >= 0 and trade_g.get("kind") == "trade" and trade_g.get("state") == "live"
+		and is_equal_approx(float(_state.factions[0]["resources"]["food"]), p0_food_pre - 15.0)
+		and is_equal_approx(float(_state.factions[2]["resources"].get("heartwood", 0.0)), f2_hw_pre - 2.0),
+		"In-person DiplomacyDrawer Trade button charges player payment & escrows rival regional goods once on dispatch")
+
+	trade_g["progress_m"] = float(trade_g["route_len"]) * 0.45
+	_check(_state.save_game(SAVE_PATH), "Save active mid-route trade porter cleanly")
+	var raw_trade: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var bad_trade := raw_trade.duplicate(true)
+	bad_trade["travelling_groups"]["groups"][str(trade_gid)]["return_cargo"] = {"heartwood": -1.0}
+	_check(not CampaignSave.unpack(raw_trade).is_empty() and CampaignSave.unpack(bad_trade).is_empty(),
+		"CampaignSave validates trade return_cargo schema cleanly")
+
+	# Warm reload: finish outbound + return trade legs once
+	_check(_state.load_game(SAVE_PATH), "Warm reload succeeds with active trade porter")
+	leader0 = _state.get_faction_leader(0) as Node3D
+	if _state.colony_simulation.is_simplified(2):
+		_state.colony_simulation.release(_state, 2)
+	f2_leader = _state.get_faction_leader(2) as Node3D
+	var warm_trade: Dictionary = _state.travelling_groups.groups.get(trade_gid, {})
+	var tw_uid := int((warm_trade["live_ids"] as Array)[0])
+	var live_tw: Node = _state.travelling_groups._unit(_state, tw_uid)
+	if live_tw != null:
+		live_tw.global_position = f2_camp
+	_state.travelling_groups.step(_state, 0.25)
+	_check(warm_trade.get("delivered") == true and warm_trade.get("leg") == "back"
+		and is_equal_approx(float(_state.factions[2]["resources"]["food"]), f2_food_pre + 15.0),
+		"Outbound trade arrival delivers payment to rival once and turns porter homeward")
+	live_tw = _state.travelling_groups._unit(_state, tw_uid)
+	if live_tw != null:
+		live_tw.global_position = player_camp
+	_state.travelling_groups.step(_state, 0.25)
+	_check(warm_trade.get("finished") == true and warm_trade.get("return_delivered") == true
+		and is_equal_approx(float(_state.factions[0]["resources"].get("heartwood", 0.0)), p0_hw_pre + 2.0)
+		and live_tw != null and int(live_tw.travel_group_id) < 0,
+		"Return trade arrival delivers agreed regional goods to player once and disbands carrier")
+
+	# Trade outbound ambush: payment lost permanently, rival escrowed goods refunded once
+	leader0.global_position = _state.ground_for_overhaul(f2_leader.global_position + Vector3(0.0, 0.0, 2.5))
+	_state.spatial_index.update_unit(leader0)
+	var f2_food_out_ambush := float(_state.factions[2]["resources"]["food"])
+	var f2_hw_out_ambush := float(_state.factions[2]["resources"].get("heartwood", 0.0))
+	var p0_hw_out_ambush := float(_state.factions[0]["resources"].get("heartwood", 0.0))
+	var out_ambush_gid: int = _state.combat_command_system.propose_trade(2)
+	tg.resolve_pending_routes(_state)
+	leader0.global_position = _state.ground_for_overhaul(player_camp)
+	_state.spatial_index.update_unit(leader0)
+	var out_amb_g: Dictionary = tg.groups.get(out_ambush_gid, {})
+	var out_amb_uid := int((out_amb_g["live_ids"] as Array)[0])
+	var out_amb_u: Node = tg._unit(_state, out_amb_uid)
+	if out_amb_u != null:
+		out_amb_u.take_damage(out_amb_u.max_hp + 50.0, null, 5)
+		if not out_amb_u.is_dead:
+			out_amb_u._die(null, 5)
+	tg.step(_state, 0.25)
+	_check(out_amb_g.get("finished") == true and not (tg.build_ledger(_state)["where"] as Dictionary).has(out_amb_uid)
+		and is_equal_approx(float(_state.factions[2]["resources"]["food"]), f2_food_out_ambush)
+		and is_equal_approx(float(_state.factions[2]["resources"].get("heartwood", 0.0)), f2_hw_out_ambush)
+		and is_equal_approx(float(_state.factions[0]["resources"].get("heartwood", 0.0)), p0_hw_out_ambush),
+		"Outbound trade ambush drops porter permanently, loses payment, and refunds rival escrow")
+
+	# Trade return ambush: rival keeps payment, return goods lost permanently (never credited or refunded)
+	leader0.global_position = _state.ground_for_overhaul(f2_leader.global_position + Vector3(0.0, 0.0, 2.5))
+	_state.spatial_index.update_unit(leader0)
+	var f2_food_ret_ambush := float(_state.factions[2]["resources"]["food"])
+	var f2_hw_ret_ambush := float(_state.factions[2]["resources"].get("heartwood", 0.0))
+	var p0_hw_ret_ambush := float(_state.factions[0]["resources"].get("heartwood", 0.0))
+	var ret_ambush_gid: int = _state.combat_command_system.propose_trade(2)
+	tg.resolve_pending_routes(_state)
+	leader0.global_position = _state.ground_for_overhaul(player_camp)
+	_state.spatial_index.update_unit(leader0)
+	var ret_amb_g: Dictionary = tg.groups.get(ret_ambush_gid, {})
+	var ret_amb_uid := int((ret_amb_g["live_ids"] as Array)[0])
+	var ret_amb_u: Node = tg._unit(_state, ret_amb_uid)
+	if ret_amb_u != null:
+		ret_amb_u.global_position = f2_camp
+	tg.step(_state, 0.25)
+	_check(ret_amb_g.get("leg") == "back"
+		and is_equal_approx(float(_state.factions[2]["resources"]["food"]), f2_food_ret_ambush + 15.0),
+		"Return ambush test finishes outbound leg and delivers payment to rival")
+	ret_amb_u = tg._unit(_state, ret_amb_uid)
+	if ret_amb_u != null:
+		ret_amb_u.take_damage(ret_amb_u.max_hp + 50.0, null, 5)
+		if not ret_amb_u.is_dead:
+			ret_amb_u._die(null, 5)
+	tg.step(_state, 0.25)
+	_check(ret_amb_g.get("finished") == true and not (tg.build_ledger(_state)["where"] as Dictionary).has(ret_amb_uid)
+		and is_equal_approx(float(_state.factions[0]["resources"].get("heartwood", 0.0)), p0_hw_ret_ambush)
+		and is_equal_approx(float(_state.factions[2]["resources"].get("heartwood", 0.0)), f2_hw_ret_ambush - 2.0),
+		"Return trade ambush drops porter permanently and destroys unreturned trade goods")
+
 	# Second save after cold restore ensures Vector3 member fields are properly re-packed
 	_check(_state.save_game(SAVE_PATH) and _state.load_game(SAVE_PATH),
 		"Saving again after a TravellingGroups cold restore produces valid JSON")
+
+	# Cold reload specifically verifying active trade porter completion after cold load
+	leader0 = _state.get_faction_leader(0) as Node3D
+	f2_leader = _state.get_faction_leader(2) as Node3D
+	if leader0 != null and f2_leader != null:
+		leader0.global_position = _state.ground_for_overhaul(f2_leader.global_position + Vector3(0.0, 0.0, 2.5))
+		_state.spatial_index.update_unit(leader0)
+		var c_f2_food_pre := float(_state.factions[2]["resources"]["food"])
+		var c_p0_hw_pre := float(_state.factions[0]["resources"].get("heartwood", 0.0))
+		var c_trade_gid: int = _state.combat_command_system.propose_trade(2)
+		tg.resolve_pending_routes(_state)
+		leader0.global_position = _state.ground_for_overhaul(player_camp)
+		_state.spatial_index.update_unit(leader0)
+		var trade_cold_path := "user://travelling-groups-trade-cold.json"
+		if _check(c_trade_gid >= 0 and _state.save_game(trade_cold_path), "Save active trade porter for cold reload"):
+			_state.end_campaign()
+			root.remove_child(main)
+			main.queue_free()
+			await process_frame
+			main = scene.instantiate()
+			root.add_child(main)
+			await process_frame
+			_check(_state.load_game(trade_cold_path), "Cold reload restores active trade porter")
+			var cold_tr: Dictionary = _state.travelling_groups.groups.get(c_trade_gid, {})
+			var c_tw_uid := int((cold_tr["live_ids"] as Array)[0])
+			var c_tw: Node = _state.travelling_groups._unit(_state, c_tw_uid)
+			if c_tw != null:
+				c_tw.global_position = _state.factions[2]["camp_position"]
+			_state.travelling_groups.step(_state, 0.25)
+			c_tw = _state.travelling_groups._unit(_state, c_tw_uid)
+			if c_tw != null:
+				c_tw.global_position = _state.factions[0]["camp_position"]
+			_state.travelling_groups.step(_state, 0.25)
+			_check(cold_tr.get("finished") == true and cold_tr.get("return_delivered") == true
+				and is_equal_approx(float(_state.factions[2]["resources"]["food"]), c_f2_food_pre + 15.0)
+				and is_equal_approx(float(_state.factions[0]["resources"].get("heartwood", 0.0)), c_p0_hw_pre + 2.0)
+				and (_state.travelling_groups.build_ledger(_state)["dupes"] as Array).is_empty(),
+				"Cold-reloaded trade completes outbound and return deliveries once with strict ID conservation")
+			DirAccess.remove_absolute(trade_cold_path)
 
 	DirAccess.remove_absolute(SAVE_PATH)
 	_state.end_campaign()

@@ -32,10 +32,12 @@ var _tick_accum: float = 0.0
 var _hyst_accum: float = 0.0
 var _campaign_elapsed: float = 0.0
 var _last_state: Node = null
+var last_battle_reports: Array = []
 
 
 func reset() -> void:
 	colonies.clear()
+	last_battle_reports.clear()
 	auto_hysteresis = true
 	_tick_accum = 0.0
 	_hyst_accum = 0.0
@@ -951,10 +953,13 @@ func resolve_abstract_battle(state: Node, raid_group: Dictionary, defender_fid: 
 		def_losses = 1
 
 	# Apply permanent attacker casualties
+	var atk_dead_ids: Array[int] = []
+	var def_dead_ids: Array[int] = []
 	if is_live_atk:
 		for _i in range(atk_losses):
 			var drop_u: Node = live_attackers.pop_back()
 			if drop_u != null:
+				atk_dead_ids.append(int(drop_u.unit_id))
 				(raid_group["live_ids"] as Array).erase(int(drop_u.unit_id))
 				state.units_container.remove_child(drop_u)
 				drop_u.queue_free()
@@ -964,7 +969,9 @@ func resolve_abstract_battle(state: Node, raid_group: Dictionary, defender_fid: 
 			state.spatial_index.rebuild_from_world(state.world_node)
 	else:
 		for _i in range(atk_losses):
-			(raid_group["members"] as Array).pop_back()
+			var popped: Variant = (raid_group["members"] as Array).pop_back()
+			if popped is Dictionary:
+				atk_dead_ids.append(int((popped as Dictionary).get("unit_id", -1)))
 		for m_s in raid_group["members"]:
 			var sd: Dictionary = m_s
 			sd["hp"] = maxf(8.0, float(sd.get("hp", 100.0)) * (1.0 - def_share * 0.45))
@@ -973,6 +980,7 @@ func resolve_abstract_battle(state: Node, raid_group: Dictionary, defender_fid: 
 	for _i in range(def_losses):
 		var lost: RefCounted = def_warriors.pop_back()
 		if lost != null:
+			def_dead_ids.append(int(lost.unit_id))
 			_release_claim(c, lost)
 			(c["members"] as Array).erase(lost)
 	for dv in def_warriors:
@@ -992,6 +1000,15 @@ func resolve_abstract_battle(state: Node, raid_group: Dictionary, defender_fid: 
 			if loot > 0.0:
 				state.spend_resources(defender_fid, {k: loot})
 				state.add_resource(attacker_fid, k, loot)
+	last_battle_reports.append({
+		"group_id": int(raid_group["id"]),
+		"attacker_fid": attacker_fid,
+		"defender_fid": defender_fid,
+		"attacker_losses": atk_losses,
+		"defender_losses": def_losses,
+		"attacker_casualties": atk_dead_ids,
+		"defender_casualties": def_dead_ids,
+	})
 	return {"attacker_losses": atk_losses, "defender_losses": def_losses}
 
 
@@ -1057,6 +1074,7 @@ func serialize() -> Dictionary:
 
 func restore(data: Dictionary, state: Node) -> void:
 	colonies.clear()
+	last_battle_reports.clear()
 	_last_state = state
 	_tick_accum = 0.0
 	_hyst_accum = 0.0
