@@ -89,6 +89,8 @@ The pacing command uses the same launcher with engine arguments `--disable-rende
 | Settlement-first | `cf-o4b-pace-settlement-d0d0a0/godot.log` | `cf-o4b-pace-settlement-final-93a267/godot.log` resumes at Day 2 00:00 with 374.9 s of Peace Buffer remaining. |
 | Combat-first | `cf-o4b-pace-combat-earned-8bca51/godot.log` | `cf-o4b-pace-combat-final-44b66e/godot.log` resumes the earned hunt run at Day 2 00:00. Day 1 hunting earned 2 XP before the Campfire. The earlier pilot `cf-o4b-pace-combat-7a5a38/godot.log` is excluded from combat-first results. |
 
+The opening, first contacts and Peace Buffer expiry have measured rows in the plan. All three trials completed the Day 1 settlement and initially reached six equipped warriors on Day 2. The continuation logs are the record for the Days 3–4 roster, the Day 10 rival snapshot, the first ride and the later P11 milestones. Those checkpoints remain open until the logs reach them. If a run ends, use its latest midnight checkpoint or the Day 2 source save referenced above. The final verifier syntax check used `& $godot --headless --path . --check-only --log-file (Join-Path $qa 'godot.log') --script res://scripts/tools/verify_o4b_pacing.gd` with isolated data, exit 0, `cf-o4b-script-check-85ccc7/godot.log`.
+
 ### O4b Step 6 pacing and exit verification
 
 All runs executed sequentially after the final code edit using `--height-dir=$terrainTiles` at 1280×720, `--fixed-fps 60 --disable-vsync --quit-after 7000`, Forward+ Vulkan, with fresh isolated scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` per run.
