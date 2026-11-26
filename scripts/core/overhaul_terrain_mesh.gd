@@ -95,7 +95,8 @@ static func collision_data(source: Heightfield, origin: Vector2i) -> Dictionary:
 	var high := -INF
 	for z in range(size.y):
 		for x in range(size.x):
-			var height := source.sample(origin.x + x, origin.y + z)
+			# Heightmap shapes have unit sample spacing. The collider is scaled uniformly.
+			var height := source.sample(origin.x + x, origin.y + z) / float(Heightfield.TILE_SPACING)
 			heights[z * size.x + x] = height
 			low = minf(low, height)
 			high = maxf(high, height)

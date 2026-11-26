@@ -347,7 +347,7 @@ func _install_collision(key: Vector2i, data: Dictionary) -> void:
 	PhysicsServer3D.body_set_collision_layer(body, 1)
 	PhysicsServer3D.body_set_collision_mask(body, 0)
 	var spacing := float(Heightfield.TILE_SPACING)
-	var scale := Basis.from_scale(Vector3(spacing, 1.0, spacing))
+	var scale := Basis.from_scale(Vector3.ONE * spacing)
 	PhysicsServer3D.body_add_shape(body, shape, Transform3D(scale, Vector3.ZERO))
 	var grid_center := Vector2(key * ChunkMesh.QUADS) + Vector2(data["width"] - 1, data["depth"] - 1) * 0.5
 	var at := Heightfield.ORIGIN + grid_center * spacing

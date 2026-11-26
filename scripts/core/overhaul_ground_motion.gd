@@ -22,14 +22,18 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float) -> void:
 	if not horizontal.is_zero_approx():
 		var destination := from + horizontal * delta
 		touch |= nav.contact_flags(destination) & TERRAIN_HAZARDS
-		var steep_step := false
-		if not body.is_on_floor() and (nav.terrain_flags(nav.world_to_cell(destination)) & Terrain.SLOPE) != 0:
-			var rise := absf(nav.ground(destination).y - nav.ground(from).y)
-			steep_step = rise > tan(deg_to_rad(Terrain.MAX_SLOPE_DEGREES)) * horizontal.length() * delta + 0.01
-		if (touch & ~current) != 0 or steep_step:
+		var terrain := nav.terrain_flags(nav.world_to_cell(destination))
+		var surface := nav.ground(from).y
+		var rise := nav.ground(destination).y - surface
+		var step_limit := tan(deg_to_rad(Terrain.MAX_SLOPE_DEGREES)) * horizontal.length() * delta + 0.01
+		if (touch & ~current) != 0 or (not body.is_on_floor() and (terrain & Terrain.SLOPE) != 0 and absf(rise) > step_limit):
 			velocity.x = 0.0
 			velocity.z = 0.0
 			body.velocity = velocity
+		elif rise > 0.0 and rise <= step_limit and absf(from.y - surface) <= 0.12:
+			# Keep the capsule's motion tangent to a walkable climb. A horizontal sweep
+			# from near the sample can otherwise wedge against a heightmap triangle edge.
+			body.velocity.y = maxf(velocity.y, rise / delta)
 		# The leading edge of the foot can touch lava before the body center crosses it.
 		touch |= nav.contact_flags(destination + horizontal.normalized() * 0.24) & Terrain.LAVA
 	body.move_and_slide()

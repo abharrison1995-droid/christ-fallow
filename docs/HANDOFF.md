@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Gate G2 is approved.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout and directed development to continue. The local `overhaul-o3` tag points at the reviewed build and `overhaul-o4a` marks the completed progression rules. O0, O1, O2, and O13 are complete. O4b (world economy, Steps 1–6) is implemented, verified, and reviewed by the owner on 26 November 2026 (approved in structure with two requested balance tweaks before tagging `overhaul-o4b`: slower levelling and level-scaled bandit raids / rival aggression). Next phase order is chronological starting with O5. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
+**Gate G2 is approved.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout and directed development to continue. The local `overhaul-o3` tag points at the reviewed build and `overhaul-o4a` marks the completed progression rules. O0, O1, O2, and O13 are complete. The owner approved the O4b structure on 26 November 2026 and requested slower levelling and level-scaled Caveman and rival pressure. The `overhaul-o4b` tag is pending final owner pacing acceptance. Resume the O4b review work below before starting O5. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -35,9 +35,30 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Apply owner O4b pacing tweaks & tag `overhaul-o4b`, then proceed chronologically from O5.** Owner approved O4b on 26 November 2026 with two balance adjustments before tagging `overhaul-o4b`: (a) make Tribal Level progression take longer (`PerkSystem.LEVEL_XP`), and (b) scale Caveman bandit raid size/frequency and rival aggression/raid cadence with higher Tribal Level. After those tweaks pass verification and `overhaul-o4b` is tagged, proceed chronologically starting with **O5 (Combat overhaul)** → O6 → O7 → downstream phases, keeping **O14–O16** queued post-O12. [World economy](OVERHAUL_PLAN.md#o4b--world-economy) · [O4b Step 6 results](#o4b-step-6-pacing-and-exit-verification)
+2. **Finish the O4b pacing review.** Use the review results below and [O4b in the overhaul plan](OVERHAUL_PLAN.md#o4b--world-economy). Tag `overhaul-o4b` after final owner pacing acceptance, then proceed in order from **O5 (Combat overhaul)** through O6, O7, and the remaining approved plan. Keep O14–O16 queued after O12.
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O4b final review verification
+
+The two reproduction logs are `%TEMP%/cf-82d839/godot.log` and `%TEMP%/cf-2a9c28/godot.log`. The player porter stopped around 1,414 of 1,580 m at XZ `(-56.3, -84.1)`. The route was clear and the sampled grade was about 28°. A focused probe recorded repeated steep contacts with a streamed terrain RID. Uniform collider scaling kept ray heights aligned but the porter still stalled. Adding a vertical component matching the sampled walkable rise let the capsule move past the same point. The focused before/after logs are `cf-o4b-stall-probe/godot.log` and `cf-o4b-stall-tangent-5413c8/godot.log` (exit 0 for the latter). The shared-save round trips are tracked separately.
+
+Use Godot 4.3 Forward+ on Vulkan with the Crown Ridges bake in `%TEMP%/cf-o4b-tiles`. Run each row from the repository root with a new temporary directory. Logs below are relative to `%TEMP%`.
+
+```powershell
+$godot = $env:GODOT_EXE
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+$qa = Join-Path $env:TEMP ('cf-o4b-' + [guid]::NewGuid().ToString('N').Substring(0,6))
+New-Item -ItemType Directory -Path $qa | Out-Null
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --disable-vsync @engineArgs --fixed-fps 60 --quit-after $frames --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- "--height-dir=$tiles" @gameArgs
+$LASTEXITCODE
+```
+
+| Script | Frames | Extra arguments | Result |
+| --- | ---: | --- | --- |
+| `verify_overhaul_terrain` | 5,000 | Game `--walk --time-scale=16` | Exit 0. 216 collider rays matched the heightfield within the printed precision. The Forest and Ridge physics walks covered 108 m and 192 m. `cf-o4b-terrain-final-026953/godot.log`. |
 
 ### O4b Step 6 pacing and exit verification
 
@@ -45,7 +66,7 @@ All runs executed sequentially after the final code edit using `--height-dir=$te
 
 | Script | Result and scratch log |
 | --- | --- |
-| `verify_o4b_pacing` | Exit 0 (17 PASS, 0 errors). Guided, Settlement-first, and Combat-first openings, Days 3–4 / ~Day 10 / ~Day 25 P11 milestone trajectories, rival Day 1 / First Contact / Post-Peace Buffer / Day 10 snapshots, and player porter, rival porter, and rival raid round trips across warm & cold v5 reloads passed with 0 dupes/leaks. `cf-625a2e/godot.log` |
+| `verify_o4b_pacing` | Historical exit 0 (17 assertions). The script injected XP and advanced selected systems for the trajectory. Its Day 10 row was sampled after Day 25 and its round trips staged arrivals. See the final review runs for campaign-clock and real-navigation evidence. `cf-625a2e/godot.log` |
 | `verify_distant_colonies` | Exit 0 (21 PASS, 0 errors). 3.0 h parity check, hysteresis (400 m / 460 m), player & > 1 km Outpost immunity, off-camera abstract battle, simplified tributary porter, duplicate-ID rejection, and warm/cold v5 reloads passed. `cf-ac184a/godot.log` |
 | `verify_travelling_groups` | Exit 0 (32 PASS, 0 errors). Portal-routed traffic, hysteresis, ambush permanent ID loss, truce turn-back, and strict conservation ledger passed. `cf-b3d9a3/godot.log` |
 | `verify_distance_rings` | Exit 0 (21 PASS, 0 errors). Outer rival `1.5×` XP, larger outer starts, `1.0×`/`1.15×`/`1.35×` wildlife/apex/nomad scaling, shrine tiers `1`/`2`/`3`, and v5 reload passed. `cf-13f0c1/godot.log` |
