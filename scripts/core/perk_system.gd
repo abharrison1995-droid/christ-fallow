@@ -2,7 +2,7 @@ extends RefCounted
 ## Tribal level progression, skill points, perks, building unlocks, and stat multipliers.
 
 const MAX_LEVEL := 12
-const LEVEL_XP := [60.0, 115.0, 155.0, 210.0, 280.0, 360.0, 420.0, 490.0, 560.0, 615.0, 660.0]
+const LEVEL_XP := [100.0, 150.0, 205.0, 270.0, 320.0, 410.0, 490.0, 570.0, 660.0, 735.0, 800.0]
 const BARRACKS_XP_PER_SECOND := 40.0 / GameData.DAY_LENGTH_SECONDS
 const NOMAD_HIRE_LEVEL := 3
 

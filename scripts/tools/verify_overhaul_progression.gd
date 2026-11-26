@@ -61,9 +61,9 @@ func _verify_settlement() -> void:
 	var hut := OpeningProbe.place_and_build(_state, "SLEEPING_HUT", home + Vector3(12, 0, 12))
 	if not _check(camp != null and hut != null, "The settlement-first opening funds its first Campfire and hut"):
 		return
-	_check(PerkSystem.get_level(_state.factions[0]) == 2 and _state.day_count == 1
+	_check(PerkSystem.get_level(_state.factions[0]) == 1 and _state.day_count == 1
 		and is_equal_approx(_source_xp("First construction"), 60.0),
-		"The first Campfire and hut reach Level 2 in a settlement-first opening")
+		"The first Campfire and hut earn 60 XP towards Level 2 in a settlement-first opening")
 	if not _check(OpeningProbe.complete_settlement(_state), "Harvest and build the second hut and Storage Mound"):
 		return
 	_check(is_equal_approx(_source_xp("First construction"), 80.0), "Duplicate huts award no construction XP")
@@ -152,8 +152,9 @@ func _verify_combat() -> void:
 	_check(is_equal_approx(_source_xp("Hunted wildlife"), 30.0), "Winning three wolf encounters earns combat XP")
 	_check(OpeningProbe.place_and_build(_state, "CAMPFIRE", home + Vector3(0, 0, 12)) != null,
 		"The combat-first opening funds its Campfire")
-	_check(PerkSystem.get_level(_state.factions[0]) == 2 and _state.day_count == 1,
-		"Predator victories and the first Campfire reach Level 2 during a combat-first opening")
+	_check(PerkSystem.get_level(_state.factions[0]) == 1 and _state.day_count == 1
+		and is_equal_approx(float(_state.factions[0]["xp"]), 64.0),
+		"Predator victories and the first Campfire earn 64 XP towards Level 2")
 	_check(OpeningProbe.complete_settlement(_state), "The combat-first chieftain adds both huts and storage")
 	_check(OpeningProbe.check_first_day(_state, "COMBAT"),
 		"The Day 1 combat-first settlement unlocks fields and feeds every villager at midnight")

@@ -446,7 +446,8 @@ static func _unpack_travelling_groups(save: Dictionary, seen_unit_ids: Dictionar
 		var gd: Dictionary = g
 		if not gd["kind"] in ["raid", "porter", "tribute", "scout", "trade"]:
 			return false
-		if not _matches(gd, {"return_cargo": TYPE_DICTIONARY, "return_delivered": TYPE_BOOL}, false):
+		if not _matches(gd, {"return_cargo": TYPE_DICTIONARY, "return_delivered": TYPE_BOOL,
+				"trade_exchanged": TYPE_BOOL, "route_pending": TYPE_BOOL}, false):
 			return false
 		if gd.has("return_cargo") and not _is_valid_cargo_dict(gd["return_cargo"]):
 			return false

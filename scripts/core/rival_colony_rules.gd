@@ -9,6 +9,28 @@ const COLONY_PROJECTS := [
 	"FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD",
 	"CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER",
 ]
+const CAVEMAN_SPAWN_SECONDS := [92.0, 70.0, 52.0, 38.0, 28.0]
+const CAVEMAN_PACK_MIN := [1, 2, 2, 3, 4]
+const CAVEMAN_PACK_MAX := [2, 3, 4, 5, 6]
+const CAVEMAN_POP_CAP := [6, 8, 10, 12, 14]
+const PLAYER_TARGET_BONUS := [-25.0, 0.0, 15.0, 30.0, 45.0]
+const RAID_COOLDOWN_MULTIPLIER := [1.6, 1.25, 1.0, 0.8, 0.65]
+
+
+static func player_pressure_tier(state: Node) -> int:
+	var level := PerkSystem.get_level(state.factions.get(0, {}))
+	if level >= 11:
+		return 4
+	if level >= 8:
+		return 3
+	if level >= 5:
+		return 2
+	return 1 if level >= 3 else 0
+
+
+static func raid_cooldown(state: Node, personality: int) -> float:
+	var base := 55.0 if personality == Data.AIPersonality.OPPORTUNIST else 75.0
+	return base * RAID_COOLDOWN_MULTIPLIER[player_pressure_tier(state)]
 
 
 static func desired_warriors(adult_count: int) -> int:
@@ -183,6 +205,9 @@ static func pick_ai_target(state: Node, faction_id: int, personality: int) -> in
 			Data.AIPersonality.GUARDIAN:
 				if state.get_diplomatic_state(faction_id, other_id) != Data.DiplomaticState.AT_WAR and op > -45:
 					score -= 150.0
+
+		if other_id == 0 and faction_id != 6:
+			score += PLAYER_TARGET_BONUS[player_pressure_tier(state)]
 
 		if score > 25.0 and score > best_score:
 			best_score = score

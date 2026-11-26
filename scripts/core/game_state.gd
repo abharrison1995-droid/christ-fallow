@@ -1142,7 +1142,7 @@ func get_faction_military_power(faction_id: int) -> float:
 	for u in get_faction_units(faction_id, true):
 		if u.get("role") == GameData.Role.WARRIOR or u.get("is_leader"):
 			power += float(u.get("max_hp")) * 0.4 + float(u.get("attack_damage")) * 3.0
-	if travelling_groups != null and colony_simulation.is_simplified(faction_id):
+	if travelling_groups != null:
 		for gid: int in travelling_groups.groups:
 			var g: Dictionary = travelling_groups.groups[gid]
 			if g.get("finished") != true and int(g["home_fid"]) == faction_id:

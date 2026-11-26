@@ -108,6 +108,12 @@ func is_site_claimed(site_id: String) -> bool:
 	return false
 
 
+func has_site_outpost(fid: int, site_id: String) -> bool:
+	if site_id.is_empty() or not colonies.has(fid):
+		return false
+	return not _find_outpost_building(colonies[fid], site_id).is_empty()
+
+
 func leader_info(fid: int) -> Dictionary:
 	if not colonies.has(fid):
 		return {}
@@ -806,7 +812,7 @@ func _run_ai(state: Node, c: Dictionary) -> void:
 				and not state.set_diplomatic_state(fid, target_fid, Data.DiplomaticState.AT_WAR):
 			return
 		launch_raid(state, fid, target_fid)
-		c["raid_cooldown"] = 75.0 if personality != Data.AIPersonality.OPPORTUNIST else 55.0
+		c["raid_cooldown"] = Rules.raid_cooldown(state, personality)
 
 
 func _manage_rival_outpost(state: Node, c: Dictionary, civilians: Array) -> void:
@@ -1038,8 +1044,7 @@ func add_members(fid: int, snapshots: Array, site_id: String = "") -> void:
 		var sd: Dictionary = (s as Dictionary).duplicate(true)
 		sd["travel_group_id"] = -1
 		sd["is_raiding"] = false
-		if not site_id.is_empty() and int(sd.get("role", 0)) != Data.Role.WARRIOR and int(sd.get("role", 0)) != Data.Role.TRAINEE:
-			sd["assigned_outpost_id"] = site_id
+		sd["assigned_outpost_id"] = site_id if int(sd.get("role", 0)) not in [Data.Role.WARRIOR, Data.Role.TRAINEE] else ""
 		var m := Member.new()
 		m.load_snapshot(_last_state, sd)
 		members.append(m)

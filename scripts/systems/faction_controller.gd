@@ -211,10 +211,12 @@ func _process_caveman_faction(delta: float) -> void:
 	_caveman_spawn_timer -= delta
 	if _caveman_spawn_timer > 0.0:
 		return
-	_caveman_spawn_timer = 46.0
+	var pressure := RivalRules.player_pressure_tier(GameState)
+	_caveman_spawn_timer = RivalRules.CAVEMAN_SPAWN_SECONDS[pressure]
 
 	var current_cavemen := GameState.get_faction_units(5, true)
-	if current_cavemen.size() >= 10:
+	var remaining := int(RivalRules.CAVEMAN_POP_CAP[pressure]) - current_cavemen.size()
+	if remaining <= 0:
 		return
 
 	# Spawn a feral raid pack from one of the caveman caves
@@ -228,7 +230,7 @@ func _process_caveman_faction(delta: float) -> void:
 
 	var cave: Node = caves[randi() % caves.size()]
 	var cave_scale: float = DistanceRingRules.nomad_scale(DistanceRingRules.ring_at_pos(GameState, cave.global_position))
-	var pack_size := randi_range(2, 3)
+	var pack_size := mini(remaining, randi_range(RivalRules.CAVEMAN_PACK_MIN[pressure], RivalRules.CAVEMAN_PACK_MAX[pressure]))
 	for i in range(pack_size):
 		var offset := Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0))
 		var gender := GameData.Gender.MALE if i % 2 == 0 else GameData.Gender.FEMALE
@@ -433,7 +435,15 @@ func _run_rival_leader_ai() -> void:
 				and not GameState.set_diplomatic_state(faction_id, target_fid, GameData.DiplomaticState.AT_WAR):
 			return
 		launch_raid_against(target_fid)
-		_raid_cooldown = 75.0 if personality != GameData.AIPersonality.OPPORTUNIST else 55.0
+		restart_raid_cooldown()
+
+
+func restart_raid_cooldown() -> void:
+	var personality: int = GameState.factions[faction_id]["ai_personality"]
+	var cooldown := RivalRules.raid_cooldown(GameState, personality)
+	_raid_cooldown = cooldown
+	if GameState.colony_simulation.is_simplified(faction_id):
+		GameState.colony_simulation.colonies[faction_id]["raid_cooldown"] = cooldown
 
 
 func _try_dispatch_rival_scout(warriors: Array, camp: Vector3) -> bool:

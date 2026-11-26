@@ -52,13 +52,32 @@ $qa = Join-Path $env:TEMP ('cf-o4b-' + [guid]::NewGuid().ToString('N').Substring
 New-Item -ItemType Directory -Path $qa | Out-Null
 $env:APPDATA = $qa
 $env:CHRIST_FALLOW_QA_APPDATA = $qa
-& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --disable-vsync @engineArgs --fixed-fps 60 --quit-after $frames --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- "--height-dir=$tiles" @gameArgs
+& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --disable-vsync @engineArgs --log-file (Join-Path $qa 'godot.log') --script "res://scripts/tools/$script.gd" -- "--height-dir=$tiles" @gameArgs
 $LASTEXITCODE
 ```
 
-| Script | Frames | Extra arguments | Result |
-| --- | ---: | --- | --- |
-| `verify_overhaul_terrain` | 5,000 | Game `--walk --time-scale=16` | Exit 0. 216 collider rays matched the heightfield within the printed precision. The Forest and Ridge physics walks covered 108 m and 192 m. `cf-o4b-terrain-final-026953/godot.log`. |
+| Script | Engine arguments | Game arguments after `--height-dir` | Result |
+| --- | --- | --- | --- |
+| `verify_overhaul_terrain` | `--fixed-fps 60 --quit-after 5000` | `--walk --time-scale=16` | Exit 0. 216 collider rays matched the heightfield within the printed precision. The Forest and Ridge physics walks covered 108 m and 192 m. `cf-o4b-terrain-final-026953/godot.log`. |
+| `verify_travelling_groups` | `--quit-after 7000` | None | Exit 0. In-person `E` and Trade button, exact debit and credit, outbound and return ambushes, hostile cancellation across an older v5 save, both unreachable legs, and staged warm and cold deliveries. `cf-o4b-traffic-complete-31141a/godot.log`. Shorter worker waits initially failed the unreachable assertion in `cf-o4b-traffic-final-6d11b8/godot.log`. |
+| `verify_overhaul_progression` | `--fixed-fps 60 --quit-after 7000` | None | Exit 0. All Day 1 openings still reach Level 2 after completing the settlement. First Campfire and hut pay 60 XP. Three staged wolf encounters and the first Campfire pay 64 XP. Both partial openings remain at Level 1. `cf-o4b-progression-final-2bb763/godot.log`. |
+| `verify_opening_tutorial` | `--max-fps 60 --quit-after 12000` | None | Exit 0. Title through the new campaign, tutorial input, skip, and the full Peace Buffer. The first three recruits, Campfire and hut pay 75 XP. The full Day 1 settlement pays 110 XP. `cf-o4b-opening-title-0104bd/godot.log`. A fixed-FPS launch hit its frame cap awaiting startup with exit 0 and no success marker. `cf-o4b-opening-final-a75272/godot.log`. |
+| `verify_o4b_pressure` | `--fixed-fps 60 --quit-after 7000` | None | Exit 0. The full opening buffer suppressed raiders. Opportunists waited 88.00 s at player Level 1 and 35.75 s at Level 12, including after a warband returned, in both live and distant simulation. Caveman pack and interval checks passed at all five tiers. `cf-o4b-pressure-final-5e0296/godot.log`. |
+| `verify_distant_colonies` | `--fixed-fps 60 --quit-after 7000` | None | Exit 0. Live vs distant parity, colony capture and release, casualties, tributary travel and v5 validation. `cf-o4b-distant-final-e87bc9/godot.log`. |
+| `verify_o4b_reload_navigation` | `--disable-render-loop --fixed-fps 60 --quit-after 3100` | `--time-scale=32` | Warm reload and snapshot producer. `cf-o4b-nav-final-warm-2180ec/godot.log`. |
+| `verify_o4b_reload_navigation` | `--disable-render-loop --fixed-fps 60 --quit-after 3100` | `--time-scale=32 "--navigation-save=$sharedSave"` | Fresh process and fresh APPDATA. Set `$sharedSave` to the warm run's `Godot/app_userdata/Christ Fallow/o4b-real-nav-reload.json`. `cf-o4b-nav-final-cold-43e166/godot.log`. |
+
+The warm run delivered both outpost loads and both trade legs and returned the raid after 2,332 render frames. Its final station assertions sampled both workers after they had started their next porter trips. The verifier now observes each unit as its original travel group disbands and reconciles later membership via the final ledger. Keep both original logs when comparing with the corrected replay.
+
+Some fresh Vulkan launches logged a shader-cache `f.is_null()` diagnostic. Review assertion markers and engine diagnostics separately. The paced navigation and long campaign runs disable the render loop while retaining the Vulkan device and 60 Hz simulation step.
+
+The pacing command uses the same launcher with engine arguments `--disable-render-loop --fixed-fps 60`, no frame cap, and game arguments `--time-scale=32 --opening=guided --through-day=40`. Substitute `settlement` or `combat`. A run writes a normal v5 checkpoint at midnight, plus a QA sidecar with recorded milestones. Resume using `"--pacing-save=$snapshot"`. Keep each preceding log when resuming. For a bounded run, add `--wall-seconds=N`. A wall-limit stop saves progress and exits 1 with a `PACING_END` reason. Full Day 1 took about seven minutes wall time per concurrent run on this host.
+
+| Opening | Day 1 and first contacts | Continuation |
+| --- | --- | --- |
+| Guided | `cf-o4b-pace-guided-74de0d/godot.log` | `cf-o4b-pace-guided-final-d97902/godot.log` resumes at Day 2 00:00 with 374.9 s of Peace Buffer remaining. |
+| Settlement-first | `cf-o4b-pace-settlement-d0d0a0/godot.log` | `cf-o4b-pace-settlement-final-93a267/godot.log` resumes at Day 2 00:00 with 374.9 s of Peace Buffer remaining. |
+| Combat-first | `cf-o4b-pace-combat-earned-8bca51/godot.log` | This run earned hunting XP before the Campfire. The earlier pilot `cf-o4b-pace-combat-7a5a38/godot.log` is excluded from combat-first results. |
 
 ### O4b Step 6 pacing and exit verification
 

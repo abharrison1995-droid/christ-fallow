@@ -113,7 +113,11 @@ func launch_group(
 				u.queue_free()
 		live_ids.clear()
 
-	var route_info := _build_route(state, origin, destination)
+	var route_start := origin
+	if kind == "trade" and group_state == "live":
+		route_start = (_unit(state, live_ids[0]) as Node3D).global_position
+	var route_info := _build_route(state, route_start, destination)
+	var nav = state.get_overhaul_navigation()
 	var g := {
 		"id": id,
 		"kind": kind,
@@ -127,12 +131,14 @@ func launch_group(
 		"route": route_info["route"],
 		"route_len": route_info["route_len"],
 		"route_req_id": route_info["req_id"],
+		"route_revision": int(nav.revision) if nav != null else -1,
 		"progress_m": 0.0,
 		"speed": 6.0,
 		"cargo": clean_cargo,
 		"delivered": false,
 		"return_cargo": clean_return_cargo,
 		"return_delivered": false,
+		"trade_exchanged": false,
 		"members": snaps,
 		"live_ids": live_ids,
 		"raiding_engaged": false,
@@ -179,13 +185,31 @@ func step(state: Node, dt: float) -> void:
 		if g.get("finished") == true:
 			continue
 
+		if g["kind"] == "trade" and nav != null and int(g["route_req_id"]) < 0 and int(g["route_revision"]) != nav.revision:
+			_route_trade_from_carrier(state, g)
 		if int(g.get("route_req_id", -1)) >= 0 and nav != null:
+			if g["kind"] == "trade" and g["state"] == "live":
+				_drop_lost_members(state, g)
+				if (g["live_ids"] as Array).is_empty():
+					nav.cancel_path(int(g["route_req_id"]))
+					_on_group_lost(state, g)
+					_finish(state, g)
+					continue
 			var reply: Variant = nav.take_path(int(g["route_req_id"]))
+			if reply == null and g["kind"] == "trade":
+				continue
 			if reply != null:
 				g["route_req_id"] = -1
+				g["route_revision"] = int(nav.revision)
 				var pts: PackedVector3Array = (reply as Dictionary).get("path", PackedVector3Array())
+				if g["kind"] == "trade":
+					var trade_dest: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
+					if pts.is_empty() or Vector2(pts[-1].x - trade_dest.x, pts[-1].z - trade_dest.z).length() > ARRIVAL_TOLERANCE_M:
+						_on_trade_route_unreachable(state, g)
+						continue
 				if not pts.is_empty():
-					var from_p: Vector3 = g["origin_pos"] if g["leg"] == "out" else g["target_pos"]
+					var first: Array = g["route"][0]
+					var from_p := Vector3(float(first[0]), 0.0, float(first[1]))
 					var to_p: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
 					var new_route := _pack_route(from_p, pts, to_p)
 					g["route"] = new_route
@@ -208,7 +232,7 @@ func step(state: Node, dt: float) -> void:
 			_drop_lost_members(state, g)
 			if (g["live_ids"] as Array).is_empty():
 				_on_group_lost(state, g)
-				_finish(g)
+				_finish(state, g)
 				continue
 			g["progress_m"] = _project_live_progress(state, g)
 			_assign_live_targets(state, g)
@@ -330,7 +354,7 @@ func resolve_pending_routes(state: Node, max_steps: int = 200) -> void:
 func _tick_live_raid_engagement(state: Node, g: Dictionary, dt: float) -> void:
 	_drop_lost_members(state, g)
 	if (g["live_ids"] as Array).is_empty():
-		_finish(g)
+		_finish(state, g)
 		return
 	g["raid_elapsed"] = float(g.get("raid_elapsed", 0.0)) + dt
 	var hf := int(g["home_fid"])
@@ -379,12 +403,7 @@ func _arrive(state: Node, g: Dictionary) -> void:
 					state.push_log("%s delivered %s!" % [label, ", ".join(delivered_parts)], "success")
 		elif kind == "trade":
 			if not state.factions.has(tf) or state.factions[tf].get("is_defeated") == true or state.is_hostile(home, tf):
-				if state.factions.has(tf) and state.factions[tf].get("is_defeated") != true:
-					var escrow: Dictionary = g.get("return_cargo", {})
-					for rk: String in escrow:
-						var ramt := float(escrow[rk])
-						if ramt > 0.0:
-							state.add_resource(tf, rk, ramt)
+				_refund_trade_escrow(state, g)
 				g["return_cargo"] = (g["cargo"] as Dictionary).duplicate(true)
 				g["cargo"] = {}
 				g["delivered"] = true
@@ -402,6 +421,7 @@ func _arrive(state: Node, g: Dictionary) -> void:
 				})
 				g["delivered"] = true
 				g["cargo"] = {}
+				g["trade_exchanged"] = true
 				if home == 0:
 					state.modify_opinion(0, tf, 5)
 					state.push_log("Trade porter reached %s and sets out for home with agreed goods." % str(state.factions[tf]["name"]), "info")
@@ -409,7 +429,7 @@ func _arrive(state: Node, g: Dictionary) -> void:
 			if _colony_sim != null and _colony_sim.has_method("is_simplified") and _colony_sim.is_simplified(tf):
 				_colony_sim.resolve_abstract_battle(state, g, tf)
 				if (g["members"] as Array).is_empty() and (g["live_ids"] as Array).is_empty():
-					_finish(g)
+					_finish(state, g)
 					return
 			else:
 				if g["state"] == "abstract":
@@ -444,8 +464,11 @@ func _arrive(state: Node, g: Dictionary) -> void:
 			g["return_cargo"] = {}
 			if home_fid == 0 and not ret_parts.is_empty():
 				var partner := str(state.factions[tf_id]["name"]) if state.factions.has(tf_id) else "a rival tribe"
-				state.push_log("Trade porter returned from %s with %s!" % [partner, ", ".join(ret_parts)], "success")
-				state.award_milestone_xp(0, "trade:%d" % tf_id, 20.0, "Tribal trade")
+				if g["trade_exchanged"]:
+					state.push_log("Trade porter returned from %s with %s!" % [partner, ", ".join(ret_parts)], "success")
+					state.award_milestone_xp(0, "trade:%d" % tf_id, 20.0, "Tribal trade")
+				else:
+					state.push_log("Trade porter brought back the unspent payment (%s)." % ", ".join(ret_parts), "info")
 	_disband(state, g)
 
 
@@ -455,12 +478,7 @@ func _on_group_lost(state: Node, g: Dictionary) -> void:
 	var tf := int(g["target_fid"])
 	var home := int(g["home_fid"])
 	if str(g["leg"]) == "out" and g.get("delivered") != true:
-		if state.factions.has(tf) and state.factions[tf].get("is_defeated") != true:
-			var escrow: Dictionary = g.get("return_cargo", {})
-			for rk: String in escrow:
-				var ramt := float(escrow[rk])
-				if ramt > 0.0:
-					state.add_resource(tf, rk, ramt)
+		_refund_trade_escrow(state, g)
 		g["cargo"] = {}
 		g["return_cargo"] = {}
 		if home == 0 and state.factions.has(tf):
@@ -468,7 +486,32 @@ func _on_group_lost(state: Node, g: Dictionary) -> void:
 	elif str(g["leg"]) == "back" and g.get("return_delivered") != true:
 		g["return_cargo"] = {}
 		if home == 0 and state.factions.has(tf):
-			state.push_log("Trade porter returning from %s was ambushed — trade goods lost!" % str(state.factions[tf]["name"]), "danger")
+			var load_name := "trade goods" if g["trade_exchanged"] else "unspent payment"
+			state.push_log("Trade porter returning from %s was ambushed. The %s was lost." % [str(state.factions[tf]["name"]), load_name], "danger")
+
+
+func _refund_trade_escrow(state: Node, g: Dictionary) -> void:
+	var target := int(g["target_fid"])
+	if state.factions.has(target) and state.factions[target].get("is_defeated") != true:
+		var escrow: Dictionary = g["return_cargo"]
+		for key: String in escrow:
+			state.add_resource(target, key, float(escrow[key]))
+
+
+func _on_trade_route_unreachable(state: Node, g: Dictionary) -> void:
+	var home := int(g["home_fid"])
+	if g["trade_exchanged"]:
+		state.push_log("The trade porter could not reach home. The exchanged goods were lost.", "warning")
+	else:
+		var payment: Dictionary = g["cargo"] if g["leg"] == "out" else g["return_cargo"]
+		if g["leg"] == "out":
+			_refund_trade_escrow(state, g)
+		for key: String in payment:
+			state.add_resource(home, key, float(payment[key]))
+		state.push_log("The trade route was unreachable. The payment was refunded.", "warning")
+	g["cargo"] = {}
+	g["return_cargo"] = {}
+	_disband(state, g)
 
 
 func _flip_to_return_leg(state: Node, g: Dictionary) -> void:
@@ -477,10 +520,28 @@ func _flip_to_return_leg(state: Node, g: Dictionary) -> void:
 	if int(g.get("route_req_id", -1)) >= 0 and nav != null:
 		nav.cancel_path(int(g["route_req_id"]))
 		g["route_req_id"] = -1
+	if g["kind"] == "trade":
+		_route_trade_from_carrier(state, g)
+		return
 	var r: Array = (g["route"] as Array).duplicate(true)
 	r.reverse()
 	g["route"] = r
 	g["route_len"] = _route_length(r)
+	g["progress_m"] = 0.0
+	if g["state"] == "live":
+		_assign_live_targets(state, g, true)
+
+
+func _route_trade_from_carrier(state: Node, g: Dictionary) -> void:
+	var carrier := _unit(state, int(g["live_ids"][0])) as Node3D if not (g["live_ids"] as Array).is_empty() else null
+	var start := carrier.global_position if carrier != null else position_of(g)
+	var destination: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
+	var route := _build_route(state, start, destination)
+	var nav = state.get_overhaul_navigation()
+	g["route"] = route["route"]
+	g["route_len"] = route["route_len"]
+	g["route_req_id"] = route["req_id"]
+	g["route_revision"] = int(nav.revision) if nav != null else -1
 	g["progress_m"] = 0.0
 	if g["state"] == "live":
 		_assign_live_targets(state, g, true)
@@ -494,7 +555,8 @@ func _disband(state: Node, g: Dictionary) -> void:
 	if _colony_sim != null and _colony_sim.has_method("is_simplified") and _colony_sim.is_simplified(home):
 		if g["state"] == "live":
 			dematerialize(state, g)
-		_colony_sim.add_members(home, g["members"], site_id if valid_outpost else "")
+		var sim_outpost: bool = valid_outpost or (_colony_sim.has_method("has_site_outpost") and _colony_sim.has_site_outpost(home, site_id))
+		_colony_sim.add_members(home, g["members"], site_id if sim_outpost else "")
 	elif g["state"] == "live":
 		for uid in g["live_ids"]:
 			var u := _unit(state, int(uid))
@@ -527,12 +589,16 @@ func _disband(state: Node, g: Dictionary) -> void:
 			i += 1
 	g["members"] = []
 	g["live_ids"] = []
-	_finish(g)
+	_finish(state, g)
 
 
-func _finish(g: Dictionary) -> void:
+func _finish(state: Node, g: Dictionary) -> void:
 	g["finished"] = true
 	g["raiding_engaged"] = false
+	if g["kind"] == "raid":
+		var controller: Node = state.faction_controllers.get(int(g["home_fid"]))
+		if is_instance_valid(controller):
+			controller.restart_raid_cooldown()
 
 
 func _drop_lost_members(state: Node, g: Dictionary) -> void:
@@ -548,6 +614,12 @@ func _drop_lost_members(state: Node, g: Dictionary) -> void:
 
 
 func _assign_live_targets(state: Node, g: Dictionary, reset_route: bool = false) -> void:
+	if g["kind"] == "trade" and int(g.get("route_req_id", -1)) >= 0:
+		for uid in g["live_ids"]:
+			var carrier := _unit(state, int(uid)) as Node3D
+			if carrier != null:
+				carrier.set("travel_target", carrier.global_position)
+		return
 	var target_pt := point_at(g, float(g["progress_m"]) + 14.0)
 	var nav = state.get_overhaul_navigation()
 	if nav != null and nav.is_ready():
@@ -734,6 +806,9 @@ func serialize() -> Dictionary:
 					md[pk] = CampaignSave.pack_position(md[pk])
 			packed_members.append(md)
 		g["members"] = packed_members
+		if g["kind"] == "trade":
+			g["route_pending"] = int(g["route_req_id"]) >= 0
+		g.erase("route_revision")
 		g["route_req_id"] = -1
 		out_groups[str(id)] = g
 	return {"next_group_id": next_group_id, "groups": out_groups}
@@ -744,6 +819,7 @@ func restore(data: Dictionary, state: Node) -> void:
 	delivery_log.clear()
 	next_group_id = maxi(1, int(data.get("next_group_id", 1)))
 	var saved: Dictionary = data.get("groups", {})
+	var nav = state.get_overhaul_navigation()
 	for key in saved:
 		var g: Dictionary = (saved[key] as Dictionary).duplicate(true)
 		var gid := int(g["id"])
@@ -752,6 +828,10 @@ func restore(data: Dictionary, state: Node) -> void:
 			g["return_cargo"] = {}
 		if not g.has("return_delivered"):
 			g["return_delivered"] = false
+		if not g.has("trade_exchanged"):
+			# The original v5 trade offers never used Food or Wood as return goods.
+			var inbound: Dictionary = g["return_cargo"]
+			g["trade_exchanged"] = g["kind"] == "trade" and g["leg"] == "back" and g["delivered"] and not inbound.has("food")
 		var ids: Array[int] = []
 		for uid in g.get("live_ids", []):
 			var u := _unit(state, int(uid))
@@ -759,8 +839,10 @@ func restore(data: Dictionary, state: Node) -> void:
 				u.travel_group_id = gid
 				ids.append(int(uid))
 		g["live_ids"] = ids
-		if int(g.get("route_req_id", -1)) < 0 and (g["route"] as Array).size() <= 2:
-			var nav = state.get_overhaul_navigation()
+		g["route_revision"] = int(nav.revision) if nav != null else -1
+		if g["kind"] == "trade" and g.get("route_pending") == true:
+			_route_trade_from_carrier(state, g)
+		elif int(g.get("route_req_id", -1)) < 0 and (g["route"] as Array).size() <= 2:
 			var from_p: Vector3 = g["origin_pos"] if g["leg"] == "out" else g["target_pos"]
 			var to_p: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
 			if nav != null and not nav.can_traverse(from_p, to_p):

@@ -3,6 +3,7 @@ extends RefCounted
 ## conquest resolution, and valley victory/defeat evaluation for GameState.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const Data = preload("res://scripts/core/game_data.gd")
 
 
 static func initialize_diplomacy(state: Node) -> void:
@@ -270,7 +271,7 @@ static func get_trade_offer(state: Node, target_fid: int) -> Dictionary:
 		var sig_res := ""
 		if state.valley_layout != null and state.valley_layout.source != null:
 			var reg_id: String = state.valley_layout.source.region_at(Vector2(target_camp.x, target_camp.z))
-			sig_res = GameData.signature_resource_for(reg_id)
+			sig_res = Data.signature_resource_for(reg_id)
 		var r_res: Dictionary = state.factions[target_fid].get("resources", {})
 		if not sig_res.is_empty() and float(r_res.get(sig_res, 0.0)) >= 2.0:
 			goods = {sig_res: 2.0}
@@ -316,7 +317,7 @@ static func execute_trade(state: Node, target_fid: int) -> int:
 			continue
 		if int(u.get("travel_group_id")) >= 0 or not str(u.get("assigned_outpost_id")).is_empty() or u.get("_porter_returning") == true:
 			continue
-		if int(u.get("role")) != GameData.Role.WARRIOR:
+		if int(u.get("role")) != Data.Role.WARRIOR:
 			carrier = u
 			break
 		if carrier == null and not u.get("is_raiding"):
@@ -346,7 +347,7 @@ static func execute_trade(state: Node, target_fid: int) -> int:
 	state.resources_changed.emit(0)
 	var goods_parts := PackedStringArray()
 	for gk: String in goods:
-		goods_parts.append("%.0f %s" % [float(goods[gk]), GameData.resource_label(gk)])
+		goods_parts.append("%.0f %s" % [float(goods[gk]), Data.resource_label(gk)])
 	state.push_log("Dispatched trade porter %s to %s (15 Food, 15 Wood for %s)." % [
 		str(carrier.get("unit_name")), str(state.factions[target_fid]["name"]), ", ".join(goods_parts)
 	], "info")

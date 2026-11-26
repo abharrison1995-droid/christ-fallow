@@ -691,6 +691,45 @@ All three reached Level 2 and completed a Campfire, two Sleeping Huts, and a Sto
 
 **Traffic and terrain.** The navigation reproduction stopped the live player porter at 1,414 of 1,580 m. The streamed collider returned steep capsule contact normals on a sampled walkable grade. Terrain colliders use a uniform basis and inverse-scaled heights. Movement follows the sampled uphill rise within the walkable step limit. The 216-ray height check and the Forest and Ridge walks passed in Godot 4.3 Vulkan Forward+ (exit 0, `%TEMP%/cf-o4b-terrain-final-026953/godot.log`). See the [launcher, arguments and stall repros](HANDOFF.md#o4b-final-review-verification).
 
+**Trade accounting.** Agree terms in person via `E`. The live porter carries 15 Food and 15 Wood. Rival goods remain in escrow until exchange. Hostility turns back the unspent payment and releases the escrow for a surviving rival. An outbound ambush loses the payment and releases escrow. A return ambush loses the carried cargo. An unreachable outbound route releases the carrier and refunds both parties. If a route home becomes unreachable after exchange, the rival keeps payment and the stranded goods are lost. The first successful delivery home earns 20 XP once per partner. Version 5 stores exchange and pending-route state with defaults for earlier saves. The staged traffic check passed in `%TEMP%/cf-o4b-traffic-complete-31141a/godot.log`. See the [exact command and limitations](HANDOFF.md#o4b-final-review-verification).
+
+**Balance for review.** XP to reach Levels 2, 5, 8 and 12 rises from 60 / 540 / 1,600 / 3,925 to 100 / 725 / 1,945 / 4,710. Level 2 remains available from the Day 1 settlement's 110 XP. The campaign keeps a 1,200-second day and a 1,200-second opening Peace Buffer. Caveman dispatch starts 12 seconds after the buffer and is subject to the active population cap. Rival cooldowns run again after the warband returns. The one-active-raid rule and treaties still apply.
+
+| Player Tribal Level | Caveman pack | Spawn check interval | Caveman cap | Rival score for attacking player | Rival cooldown | Opportunist cooldown |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1–2 | 1–2 | 92 s | 6 | −25 | 120 s | 88 s |
+| 3–4 | 2–3 | 70 s | 8 | 0 | 93.75 s | 68.75 s |
+| 5–7 | 2–4 | 52 s | 10 | +15 | 75 s | 55 s |
+| 8–10 | 3–5 | 38 s | 12 | +30 | 60 s | 44 s |
+| 11–12 | 4–6 | 28 s | 14 | +45 | 48.75 s | 35.75 s |
+
+The controlled dispatch probe exercised live and distant opportunists. At neutral opinion the victim score did not trigger a raid at Level 1 and selected the player at Level 12. With valid targets, their measured cooldowns were 88.00 s and 35.75 s in both modes. The Caveman pack samples at Levels 1, 3, 5, 8, 11 and 12 were 2, 2, 3, 5, 4 and 4. The sample uses the production dispatch paths with a staged player level and timer. See [the Vulkan runs](HANDOFF.md#o4b-final-review-verification).
+
+**Rival snapshots on the earned Guided campaign.** Clock values use decimal game hours. Entries show level, earned XP, home + travelling population, and total military power. First contacts used in-person `E` with staged chieftain approaches. Traveller counts use unit IDs across live and abstract records.
+
+| Event and actual clock | F1 outer | F2 middle | F3 middle | F4 outer |
+| --- | --- | --- | --- | --- |
+| Opening, Day 1 at 07.50 | L1, 0, 11+0, 914.8 | L1, 0, 9+0, 563.4 | L1, 0, 9+0, 406.8 | L1, 0, 11+0, 713.9 |
+| F2 contact, Day 1 at 18.17 | L1, 66, 11+0, 914.8 | L1, 79, 9+0, 563.4 | L1, 43, 9+0, 406.8 | L1, 66, 11+0, 713.9 |
+| F4 contact, Day 1 at 20.13 | L1, 66, 11+0, 914.8 | L1, 79, 9+0, 563.4 | L1, 43, 9+0, 406.8 | L2, 120, 11+0, 713.9 |
+| Peace Buffer expiry | Pending run | Pending run | Pending run | Pending run |
+| Day 10 | Unmeasured | Unmeasured | Unmeasured | Unmeasured |
+
+**P11.** The normal campaign clock and original simulation step drive these scripted trials at 32×. Actions use production placement, interaction, equipment, and combat methods with staged chieftain positions and cursor placement. Routes and player travel times around those interactions are outside this trial. Resource and XP state come from gameplay. Each Day 1 settlement requires a Campfire, two huts, Storage Mound and 6–8 people.
+
+| Target | Guided | Settlement-first | Combat-first |
+| --- | --- | --- | --- |
+| Day 1 settlement | Complete, 7 people | Complete, 7 people | Day 1 in progress |
+| Level 2 within Day 1 | 09.63, 105 earned XP | 09.63, 100 earned XP | 10.32, 102 earned XP. First hunt earned 2 XP before the Campfire. |
+| 6–8 armed warriors by Days 3–4 | Unmeasured | Unmeasured | Unmeasured |
+| Level 5 around Day 8 | Unmeasured | Unmeasured | Unmeasured |
+| First successful ride around Day 10 | Unmeasured | Unmeasured | Unmeasured |
+| Level 8 around Day 20 | Unmeasured | Unmeasured | Unmeasured |
+| 30+ warriors around Day 25 | Unmeasured | Unmeasured | Unmeasured |
+| Level 12 around Day 40 | Unmeasured | Unmeasured | Unmeasured |
+
+[Trial commands, save checkpoints and logs](HANDOFF.md#o4b-final-review-verification)
+
 **Owner gate.** Final O4b pacing acceptance precedes the `overhaul-o4b` tag. Development resumes at O5 after acceptance and follows the approved chronological order. O14–O16 stay after O12.
 
 ## O5 — Combat overhaul
