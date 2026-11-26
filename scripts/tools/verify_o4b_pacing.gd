@@ -102,10 +102,10 @@ func _measure_rivals(event: String) -> void:
 		])
 
 
-func _record_first(key: String) -> void:
+func _record_first(key: String, present_at_resume: bool = false) -> void:
 	if not _first.has(key):
-		_first[key] = _clock()
-		print("FIRST opening=%s %s clock=%s xp=%.1f" % [_opening, key, _clock(), _xp(0)])
+		_first[key] = "before resume" if present_at_resume else _clock()
+		print("FIRST opening=%s %s clock=%s xp=%.1f" % [_opening, key, _first[key], _xp(0)])
 
 
 func _measure_player(event: String) -> void:
@@ -127,16 +127,17 @@ func _measure_player(event: String) -> void:
 		if int(buildings[kind]) > int(_last_counts.get(kind, 0)):
 			print("BUILD opening=%s clock=%s type=%s count=%d" % [_opening, _clock(), kind, int(buildings[kind])])
 	_last_counts = buildings
+	var present_at_resume := event == "resume"
 	for target: int in [2, 5, 8, 12]:
 		if level >= target:
-			_record_first("level_%d" % target)
+			_record_first("level_%d" % target, present_at_resume)
 	if members.size() in range(6, 9) and int(buildings.get("SLEEPING_HUT", 0)) >= 2 \
 			and buildings.has("CAMPFIRE") and buildings.has("STORAGE_PIT"):
-		_record_first("starting_settlement")
+		_record_first("starting_settlement", present_at_resume)
 	if warriors >= 30:
-		_record_first("army_30")
+		_record_first("army_30", present_at_resume)
 	if armed >= 6:
-		_record_first("armed_6")
+		_record_first("armed_6", present_at_resume)
 	if not event.is_empty():
 		print("PLAYER %s opening=%s clock=%s level=%d xp=%.1f pop=%d warriors=%d armed=%d food=%.1f rations=%.1f guide=%s buildings=%s equipment=%s sources=%s" % [
 			event, _opening, _clock(), level, _xp(0), members.size(), warriors, armed, float(player["resources"]["food"]),

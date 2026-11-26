@@ -689,7 +689,9 @@ All three reached Level 2 and completed a Campfire, two Sleeping Huts, and a Sto
 
 ### O4b final review
 
-**Traffic and terrain.** The navigation reproduction stopped the live player porter at 1,414 of 1,580 m. The streamed collider returned steep capsule contact normals on a sampled walkable grade. Terrain colliders use a uniform basis and inverse-scaled heights. Movement follows the sampled uphill rise within the walkable step limit. The 216-ray height check and the Forest and Ridge walks passed in Godot 4.3 Vulkan Forward+ (exit 0, `%TEMP%/cf-o4b-terrain-final-026953/godot.log`). See the [launcher, arguments and stall repros](HANDOFF.md#o4b-final-review-verification).
+**Traffic and terrain.** The navigation reproduction stopped the live player porter at 1,414 of 1,580 m. The streamed collider returned steep capsule contact normals on a sampled walkable grade. Terrain colliders use a uniform basis and inverse-scaled heights. Movement follows the sampled uphill rise within the walkable step limit. The 216-ray height check and the Forest and Ridge walks passed in Godot 4.3 Vulkan Forward+ (exit 0, `%TEMP%/cf-o4b-terrain-final-026953/godot.log`). The [Godot heightmap notes](https://github.com/godotengine/godot-docs/blob/master/classes/class_heightmapshape3d.rst) describe the uniform-scale requirement. See the [launcher, arguments and stall repros](HANDOFF.md#o4b-final-review-verification).
+
+**W21 round trips.** The warm reload and separate cold process used the same genuine mid-outbound v5 save. Both exited 0 in Godot 4.3 Forward+ Vulkan. The player porter delivered 6 Heartwood, the rival porter 6 Chert, and trade delivered 15 Food and 15 Wood outbound and 2 Heartwood on return. The four groups finished both legs in 2,333 render frames per run. Both Outpost workers resumed their stations. The three raid survivors returned and two attacker and two defender losses matched the recorded IDs. Both ledgers had zero duplicates. Logs are `%TEMP%/cf-o4b-nav-observed-warm-b88953/godot.log` and `%TEMP%/cf-o4b-nav-observed-cold-1e50c8/godot.log`. [Snapshot, exact commands and engine diagnostics](HANDOFF.md#o4b-final-review-verification)
 
 **Trade accounting.** Agree terms in person via `E`. The live porter carries 15 Food and 15 Wood. Rival goods remain in escrow until exchange. Hostility turns back the unspent payment and releases the escrow for a surviving rival. An outbound ambush loses the payment and releases escrow. A return ambush loses the carried cargo. An unreachable outbound route releases the carrier and refunds both parties. If a route home becomes unreachable after exchange, the rival keeps payment and the stranded goods are lost. The first successful delivery home earns 20 XP once per partner. Version 5 stores exchange and pending-route state with defaults for earlier saves. The staged traffic check passed in `%TEMP%/cf-o4b-traffic-complete-31141a/godot.log`. See the [exact command and limitations](HANDOFF.md#o4b-final-review-verification).
 
@@ -721,7 +723,7 @@ The controlled dispatch probe exercised live and distant opportunists. At neutra
 | --- | --- | --- | --- |
 | Day 1 settlement | Complete, 7 people, 232 XP | Complete, 7 people, 232 XP | Complete, 7 people, 234 XP |
 | Level 2 within Day 1 | 09.63, 105 earned XP | 09.63, 100 earned XP | 10.32, 102 earned XP. First hunt earned 2 XP before the Campfire. |
-| 6–8 armed warriors by Days 3–4 | Unmeasured | Unmeasured | Unmeasured |
+| 6–8 armed warriors by Days 3–4 | First six on Day 2 at 10.84, 348 XP | First six on Day 2 at 10.75, 353 XP | First six on Day 2 at 10.07, 339 XP |
 | Level 5 around Day 8 | Unmeasured | Unmeasured | Unmeasured |
 | First successful ride around Day 10 | Unmeasured | Unmeasured | Unmeasured |
 | Level 8 around Day 20 | Unmeasured | Unmeasured | Unmeasured |
