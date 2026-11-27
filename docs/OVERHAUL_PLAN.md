@@ -776,6 +776,8 @@ Wider player Charge and AI melee approaches reduced blocked allied movements by 
 
 The opt-in engine frame breakdown found that repeated scene physics callbacks accounted for 201.49 ms per frame at median in the instrumented normal-clock case. The one-tick capture measured 13.07 ms in character ground sweeps and 0.38 ms in the reported native 3D solver and query flush. The unprofiled default recheck measured 221.04 ms median and 245.68 ms p95, with all 100 frames above 16.7 ms. [Frame breakdown, native pass timings, commands, and logs](PERFORMANCE.md#o5-engine-frame-breakdown)
 
+Static concave colliders now use the same 2 m terrain triangles for native sweeps. In repeated fixed-step measurements, shared ground sweeps fell from 11.68–13.97 to 8.35–8.38 ms at median. Default rendered median moved from 226.46 to 204.58 ms. All 100 frames still exceeded 16.7 ms. The paired shape comparison, Forest and Ridge walks, combat and live grounding regressions, and the 8,357 m terrain-only streaming sweep verified the change. [Collision checks, frame timings, and logs](PERFORMANCE.md#o5-terrain-collider-sweep-cost)
+
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI

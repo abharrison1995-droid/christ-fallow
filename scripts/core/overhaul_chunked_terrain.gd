@@ -340,7 +340,8 @@ func _commit_collision(center: Vector2i) -> void:
 
 
 func _install_collision(key: Vector2i, data: Dictionary) -> void:
-	var shape := PhysicsServer3D.heightmap_shape_create()
+	# The triangle hierarchy narrows the faces checked by short character sweeps.
+	var shape := PhysicsServer3D.concave_polygon_shape_create()
 	PhysicsServer3D.shape_set_data(shape, data)
 	var body := PhysicsServer3D.body_create()
 	PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_STATIC)

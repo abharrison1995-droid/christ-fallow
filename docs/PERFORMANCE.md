@@ -1582,6 +1582,55 @@ $LASTEXITCODE
 - The native diagnostic used `%TEMP%/cf-c6-engine-3af840/native_patch.py` and `native.py`. The patch stages and restores the temporary probes. The runner binds its own loopback debugger collector and launches Godot with fresh isolated app data. Exit 0. The exact command array is in `%TEMP%/c6-parts-native-739788/argv.json`. That folder holds `godot.log`, `native-frames.json`, and `visual-frames.json`.
 - Omitting the debugger while requesting the profile exits 1 with a setup error. Log `%TEMP%/c6-parts-missing-debug-1706e5/godot.log`. The first development pilot exited 1 at the duplicate profiler-name check. Log `%TEMP%/c6-parts-pilot-e07951/godot.log`.
 
+## O5 terrain collider sweep cost
+
+Crown Ridges now gives each streamed collision chunk to GodotPhysics3D as a static concave triangle mesh. It uses the same 2 m samples, diagonal, winding, uniform scale, and shared chunk edges as the heightfield. The collision worker builds the face data. The streamer installs the static body and shape on the existing world collision layer. Characters still call the native capsule movement code. The triangle hierarchy reduces the number of terrain faces considered for short sweeps. [Collider data](../scripts/core/overhaul_terrain_mesh.gd) · [Chunk installation](../scripts/core/overhaul_chunked_terrain.gd) · [GodotPhysics3D shape culling](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/servers/physics_3d/godot_shape_3d.cpp#L1334-L1399)
+
+### Active 30-versus-30 battle
+
+Control `8653fb0` and the triangle-mesh candidate ran in Godot 4.3 Forward+ Vulkan on the AMD host. Use the [isolated fixed-step command](#o5-allied-contact-screen) at 1600×900 with a 950-frame cap, 360 warm-up ticks, and 240 measured ticks. The same scratch instrumentation measured every native `move_and_slide()` in the Crown Ridges ground-motion helper during sampling. Both implementations kept collision layers, character capsules, and weapon contact. Two controls bracketed the two candidate launches. All four exited 0.
+
+| Run | Sweep median / p95 per tick | Scene tick median / p95 | Median sweeps per tick | Standing before → after | Log |
+| --- | --- | --- | ---: | --- | --- |
+| Heightmap 1 | 13.97 / 15.39 ms | 24.58 / 27.05 ms | 78 | 30 vs. 27 → 29 vs. 23 | `%TEMP%/c6-shape-control1-49e3ae/godot.log` |
+| Triangle mesh 1 | 8.38 / 8.97 ms | 18.78 / 20.93 ms | 78 | 29 vs. 28 → 29 vs. 24 | `%TEMP%/c6-shape-trimesh1-97f369/godot.log` |
+| Triangle mesh 2 | 8.35 / 9.20 ms | 18.87 / 21.55 ms | 76 | 30 vs. 27 → 29 vs. 19 | `%TEMP%/c6-shape-trimesh2-56fe80/godot.log` |
+| Heightmap 2 | 11.68 / 13.03 ms | 22.41 / 26.70 ms | 78 | 29 vs. 28 → 29 vs. 22 | `%TEMP%/c6-shape-control2-aab78f/godot.log` |
+
+The median sweep cost fell by 3.30–5.62 ms. The scene was still above the 16.7 ms frame budget before drawing. Standing and swing counts varied. The candidate's maximum streamed collision commit time rose from 0.16 ms to 1.81–2.25 ms. The streamer reported 25 loaded colliders in each case. On a scratch copy of `8653fb0`, `%TEMP%/cf-c6-ground-70a980/compare.ps1` runs the four launches with `triangles.py` and restores source.
+
+### Shape comparison and terrain
+
+The scratch verifier put the two representations of the same terrain in separate physics spaces and sent the same rays and capsule motions to both. It used 400 pairs each at the battle seam, world edge, Forest Ford, and Ridge Pass. All 1,600 vertical rays reported the same heights. The measured median native test cost was 20 to 14 µs at the battle seam, 19 to 13 µs at the world edge, 19 to 14 µs at Forest Ford, and 36 to 18 µs at Ridge Pass.
+
+One Ridge Pass capsule motion differed by 69.84 mm in returned travel. The old query reported a walkable ground normal with a 0.904 upward component and returned part of the horizontal step. The mesh query advanced farther. Both recovered about 29 mm vertically. The other 1,599 pairs stayed within 5 mm. The retained collider passed the full 192 m Ridge crossing in 32.07 s with zero off-floor ticks, the 108 m Forest crossing in 18.07 s, and all 216 rendered collider rays.
+
+To reproduce the pairs, copy `%TEMP%/cf-c6-ground-70a980/verify_shape_pairs.gd` to `scripts/tools/scratch_shape_pairs.gd` in a scratch copy of `8653fb0`. Use the isolated launcher at 1600×900 with `--fixed-fps 60 --quit-after 1200`, the scratch script, and the height and output-directory arguments only. The verifier disables rendering. Both captures exited 0. The second records the differing contact with the exact origin and motion. Logs `%TEMP%/c6-shape-pairs-03fd99/godot.log` and `%TEMP%/c6-shape-pairs-detail-c6c08c/godot.log`.
+
+The live verifiers use the [isolated fixed-step launcher](#o5-allied-contact-screen) at 1280×720 with the height and output-directory arguments. Append the listed arguments and use the corresponding script and frame cap. All four exited 0. The terrain walk logged the shader-cache save diagnostic.
+
+| Script | Frame cap | Extra game arguments | Result |
+| --- | ---: | --- | --- |
+| `verify_overhaul_terrain.gd` | 12000 | `--walk` | 39 passes including the Forest and Ridge crossings and 216 collider rays. `%TEMP%/c6-shape-terrain-6dfa53/godot.log`. |
+| `verify_npc_melee.gd` | 2500 | — | 30 passes including both Charge inputs, capsule separation, posed hits, guard and parry, and truce cancellation. `%TEMP%/c6-shape-melee-0f89ec/godot.log`. |
+| `verify_warband_rally.gd` | 12000 | — | 28 passes including the ford, rotated gate, and v5 Rally reload. `%TEMP%/c6-shape-rally-3a9c8d/godot.log`. |
+| `verify_overhaul_grounding.gd` | 60000 | — | 20 passes including POV, placement, mounted travel, lava, and AI route handoff. `%TEMP%/c6-shape-grounding-676529/godot.log`. |
+
+The 8,357 m streaming sweep ran at 60 m/s with zero uncovered frames and zero hitches over 50 ms. It measured 9.23 ms median, 11.50 ms p95 and 19.20 ms maximum across 14,982 frames. Maximum collision commit work in a stream call was 4.30 ms and the streamer installed 1,006 chunks. Use the isolated launch at 1600×900 with `--max-fps 0 --quit-after 30000 --script res://scripts/tools/verify_overhaul_terrain.gd` and the height and output directory arguments plus `--travel`. This is the terrain-only sweep. Exit 0, `%TEMP%/c6-shape-travel-f11cba/godot.log`.
+
+### Default rendered battle
+
+Both runs used the ordinary campaign clock, 1600×900, 100% render scale, 2× MSAA and sun shadows. They launched 30 per side and sampled 100 frames after a 45-frame warm-up. Standing counts and shader-cache activity differed between launches. Both logged the shader-cache save diagnostic and exited 0. Use the [default rendered launch command](HANDOFF.md#o5-battle-performance-recheck) with `"--out-dir=$qa"` after the height directory argument.
+
+| Run | Wall median / p95 | Scene tick median / p95 | Standing before → after | Log |
+| --- | --- | --- | --- | --- |
+| Heightmap | 226.46 / 256.18 ms | 21.27 / 26.03 ms | 30 vs. 26 → 28 vs. 13 | `%TEMP%/c6-shape-render-control-5a80e5/godot.log` |
+| Triangle mesh | 204.58 / 227.75 ms | 19.00 / 22.73 ms | 29 vs. 27 → 27 vs. 15 | `%TEMP%/c6-shape-render-final-95d9ac/godot.log` |
+
+All 100 frames exceeded 16.7 ms in both cases. O5 stays open.
+
+The retained collider also passed the [one-tick rendered frame breakdown](#o5-engine-frame-breakdown) using `--debug --skip-breakpoints --fixed-fps 60 --quit-after 950` and `--scenario=battle-30 --warmup=360 --samples=240 --engine-breakdown`. Across 239 complete iterations, the median scene cost was 24.68 ms, the remaining physics time was 3.87 ms, and the draw signal interval was 8.67 ms. The earlier heightmap run in the same mode measured 29.33, 4.68, and 8.95 ms respectively. Exit 0 with the debugger's script warnings and shader-cache diagnostic, `%TEMP%/c6-shape-engine-final-cce2fd/godot.log`.
+
 ## Next queued slice
 
 Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)

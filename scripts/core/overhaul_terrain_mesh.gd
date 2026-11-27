@@ -89,15 +89,28 @@ static func render_arrays(source: Heightfield, origin: Vector2i, step: int) -> A
 
 static func collision_data(source: Heightfield, origin: Vector2i) -> Dictionary:
 	var size := span(origin, 1) + Vector2i.ONE
-	var heights := PackedFloat32Array()
-	heights.resize(size.x * size.y)
-	var low := INF
-	var high := -INF
+	var center := Vector2(size - Vector2i.ONE) * 0.5
+	var spacing := float(Heightfield.TILE_SPACING)
+	var vertices := PackedVector3Array()
+	vertices.resize(size.x * size.y)
 	for z in range(size.y):
 		for x in range(size.x):
-			# Heightmap shapes have unit sample spacing. The collider is scaled uniformly.
-			var height := source.sample(origin.x + x, origin.y + z) / float(Heightfield.TILE_SPACING)
-			heights[z * size.x + x] = height
-			low = minf(low, height)
-			high = maxf(high, height)
-	return {"width": size.x, "depth": size.y, "heights": heights, "min_height": low, "max_height": high}
+			# Keep the original local coordinates and uniform collider scale.
+			var height := source.sample(origin.x + x, origin.y + z) / spacing
+			vertices[z * size.x + x] = Vector3(x - center.x, height, z - center.y)
+
+	# Match the baked heightfield's diagonal and share exact vertices across chunks.
+	var faces := PackedVector3Array()
+	faces.resize((size.x - 1) * (size.y - 1) * 6)
+	var offset := 0
+	for z in range(size.y - 1):
+		for x in range(size.x - 1):
+			var index := z * size.x + x
+			faces[offset] = vertices[index]
+			faces[offset + 1] = vertices[index + 1]
+			faces[offset + 2] = vertices[index + size.x]
+			faces[offset + 3] = vertices[index + 1]
+			faces[offset + 4] = vertices[index + size.x + 1]
+			faces[offset + 5] = vertices[index + size.x]
+			offset += 6
+	return {"width": size.x, "depth": size.y, "faces": faces, "backface_collision": true}
