@@ -80,15 +80,42 @@ func issue_player_order(order: int) -> void:
 func _selected_squad() -> Array[Node]:
 	var squad: Array[Node] = []
 	for u in GameState.get_faction_units(0, true):
-		if u.is_leader or u.is_child or u.is_arena_combatant or u.is_out_of_commission():
-			continue
-		if u.get("role") != GameData.Role.WARRIOR and not GameState.warhorn_active:
-			continue
-		var eff_cls: int = GameData.WarriorClass.SPEARMAN if (u.get("role") != GameData.Role.WARRIOR and GameState.warhorn_active) else int(u.get("warrior_class"))
-		if selected_warrior_class >= 0 and eff_cls != selected_warrior_class:
-			continue
-		squad.append(u)
+		var warrior_class := _command_class(u)
+		if warrior_class >= 0 and (selected_warrior_class < 0 or warrior_class == selected_warrior_class):
+			squad.append(u)
 	return squad
+
+
+func _command_class(unit: Node) -> int:
+	if unit.is_leader or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission():
+		return -1
+	if unit.role == GameData.Role.WARRIOR:
+		return int(unit.warrior_class)
+	return GameData.WarriorClass.SPEARMAN if GameState.warhorn_active else -1
+
+
+func get_squad_status() -> Dictionary:
+	var counts := {-1: 0}
+	var order := -1
+	var mixed := false
+	var reforming := 0
+	for unit in GameState.get_faction_units(0, true):
+		var warrior_class := _command_class(unit)
+		if warrior_class < 0:
+			continue
+		counts[-1] += 1
+		counts[warrior_class] = int(counts.get(warrior_class, 0)) + 1
+		if selected_warrior_class < 0 or warrior_class == selected_warrior_class:
+			mixed = mixed or (order >= 0 and order != unit.squad_order)
+			order = int(unit.squad_order)
+			reforming += int(is_reforming(unit))
+	var count := int(counts.get(selected_warrior_class, 0))
+	var caption: String = "No available warriors" if count == 0 else (
+		"Mixed" if mixed else GameData.SQUAD_ORDER_NAMES[order])
+	if reforming > 0:
+		caption = "Rallying %d/%d" % [reforming, count]
+	return {"counts": counts, "order": -1 if mixed or reforming > 0 else order,
+		"selected_count": count, "caption": caption, "rally_point": get_rally_position() if reforming > 0 else null}
 
 
 func issue_order(order: int, leader_pos: Vector3) -> void:
@@ -103,7 +130,10 @@ func issue_order(order: int, leader_pos: Vector3) -> void:
 			u.hold_position = GameState.ground_for_overhaul(leader_pos + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0)))
 
 	var order_name: String = GameData.SQUAD_ORDER_NAMES.get(order, "Order")
-	GameState.push_log("Order [%s] issued to %d warriors." % [order_name, squad.size()], "info")
+	var message := "%s · %d %s" % [order_name, squad.size(), "warrior" if squad.size() == 1 else "warriors"]
+	if squad.is_empty():
+		message = "%s · No available warriors" % order_name
+	GameState.push_log(message, "info")
 	selection_changed.emit(selected_warrior_class, last_issued_order, global_fire_at_will, GameState.warhorn_active)
 
 

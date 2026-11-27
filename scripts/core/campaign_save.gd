@@ -97,6 +97,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"bandit_grace_remaining": TYPE_FLOAT, "warhorn_active": TYPE_BOOL, "tutorial_step": TYPE_INT,
 		"tutorial_completed": TYPE_BOOL, "tutorial_skipped": TYPE_BOOL, "tutorial_harvested": TYPE_BOOL,
 		"tutorial_assigned_role": TYPE_BOOL, "tutorial_cleaved": TYPE_BOOL, "tutorial_thrown": TYPE_BOOL,
+		"tutorial_ordered": TYPE_BOOL,
 		"builder_tip_shown": TYPE_BOOL, "wildlife": TYPE_ARRAY, "combat_commands": TYPE_DICTIONARY,
 		"signature_samples": TYPE_DICTIONARY,
 		"pending_conquests": TYPE_ARRAY, "player_leader_id": TYPE_INT, "player_controller": TYPE_DICTIONARY,

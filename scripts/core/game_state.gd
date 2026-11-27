@@ -58,6 +58,7 @@ var tutorial_harvested: bool = false
 var tutorial_assigned_role: bool = false
 var tutorial_cleaved: bool = false
 var tutorial_thrown: bool = false
+var tutorial_ordered: bool = false
 var builder_tip_shown: bool = false
 var obsidian_cache_claimed := false
 var signature_samples: Dictionary = {}
@@ -353,6 +354,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	tutorial_assigned_role = false
 	tutorial_cleaved = false
 	tutorial_thrown = false
+	tutorial_ordered = false
 	builder_tip_shown = false
 	obsidian_cache_claimed = false
 	signature_samples.clear()
@@ -587,6 +589,14 @@ func has_tenet(faction_id: int, tenet_id: String) -> bool:
 	if not factions.has(faction_id):
 		return false
 	return factions[faction_id]["tenets"].has(tenet_id)
+
+
+func note_awakening_order() -> void:
+	if tutorial_step == 5 and not tutorial_completed and not tutorial_skipped:
+		tutorial_ordered = true
+		AwakeningGuide.advance(self)
+		if is_instance_valid(hud_controller):
+			hud_controller.refresh_awakening_guide()
 
 
 func skip_awakening_guide() -> void:
@@ -1257,6 +1267,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		"tutorial_assigned_role": tutorial_assigned_role,
 		"tutorial_cleaved": tutorial_cleaved,
 		"tutorial_thrown": tutorial_thrown,
+		"tutorial_ordered": tutorial_ordered,
 		"builder_tip_shown": builder_tip_shown,
 		"combat_commands": combat_command_system.serialize() if is_instance_valid(combat_command_system) else {
 			"selected_warrior_class": -1, "last_issued_order": GameData.SquadOrder.FOLLOW, "global_fire_at_will": true,
@@ -1365,6 +1376,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	tutorial_assigned_role = bool(parsed.get("tutorial_assigned_role", false))
 	tutorial_cleaved = bool(parsed.get("tutorial_cleaved", false))
 	tutorial_thrown = bool(parsed.get("tutorial_thrown", false))
+	tutorial_ordered = bool(parsed.get("tutorial_ordered", false))
 	builder_tip_shown = bool(parsed.get("builder_tip_shown", false))
 	obsidian_cache_claimed = bool(parsed.get("obsidian_cache_claimed", false))
 	signature_samples = (parsed.get("signature_samples", {}) as Dictionary).duplicate()

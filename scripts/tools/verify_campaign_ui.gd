@@ -330,14 +330,20 @@ func run() -> void:
 	var guard: Node = _game.faction_controllers[0].spawn_colonist(
 		player.global_position + Vector3(5.0, 0.0, 0.0), player.lineage, 0, _data.Role.WARRIOR
 	)
-	key(KEY_F6)
-	check(guard.squad_order == _data.SquadOrder.GUARD_BASE, "F6 orders a live warrior to Guard Base")
-	key(KEY_F2)
+	key(KEY_G)
+	key(KEY_5)
+	check(guard.squad_order == _data.SquadOrder.GUARD_BASE, "G then 5 orders a live warrior to Guard Base")
+	key(KEY_G)
+	key(KEY_2)
 	await frames()
-	check(_game.combat_command_system.last_issued_order == _data.SquadOrder.HOLD, "F2 issues Hold")
+	check(_game.combat_command_system.last_issued_order == _data.SquadOrder.HOLD, "G then 2 issues Hold")
+	click_at(hud._order_strip_btn.get_global_rect().get_center())
+	await frames()
 	var guard_button: Button = hud._order_btns[_data.SquadOrder.GUARD_BASE]
 	click_at(guard_button.get_global_rect().get_center())
 	check(guard.squad_order == _data.SquadOrder.GUARD_BASE, "Guard HUD button orders the same warrior")
+	key(KEY_G)
+	await frames()
 	var follow: Button = hud._order_btns[_data.SquadOrder.FOLLOW]
 	follow.grab_focus()
 	key(KEY_ENTER)

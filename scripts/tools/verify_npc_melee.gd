@@ -185,17 +185,17 @@ func _verify_retreat_inputs() -> void:
 	var foe := _spawn(1, "STONE_SPEAR", _origin + Vector3.FORWARD * 1.10)
 	var hp: float = foe.hp
 	var retreat: Button = _state.hud_controller._order_btns[Data.SquadOrder.RETREAT]
-	for path in ["F4", "Retreat button"]:
+	for path in ["G then 4", "Retreat button"]:
 		fighter.squad_order = Data.SquadOrder.FOLLOW
 		fighter._attack_cd = 0.0
 		_combat.engage_target(fighter, foe)
 		var swing: RefCounted = fighter._npc_melee_swing
-		if path == "F4":
+		for code in ([KEY_G, KEY_4] if path == "G then 4" else [KEY_G]):
 			var key := InputEventKey.new()
-			key.keycode = KEY_F4
+			key.keycode = code
 			key.pressed = true
 			root.push_input(key, true)
-		else:
+		if path == "Retreat button":
 			retreat.pressed.emit()
 		_check(swing != null and fighter._npc_melee_swing == null and fighter.squad_order == Data.SquadOrder.RETREAT and foe.hp == hp,
 			"%s cancels the warrior's committed attack" % path)

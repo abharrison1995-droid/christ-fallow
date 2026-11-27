@@ -38,6 +38,8 @@ func _run() -> void:
 	if not _check(_state.start_new_campaign("Enoch", "Rally Review", GameData.Lineage.CRAG_BORN), "Start Crown Ridges"):
 		quit(1)
 		return
+	# The truce sentinel is deliberately live even though the chieftain is far from this ford.
+	_state.colony_simulation.auto_hysteresis = false
 	_gate_site = _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + Vector3(38, 0, 18))
 	_commands = _state.combat_command_system
 	_map = _state.hud_controller._world_map
@@ -45,7 +47,7 @@ func _run() -> void:
 	if not _failed:
 		await _verify_gate(squad)
 	if not _failed:
-		_verify_expiry_and_load(squad.front())
+		await _verify_expiry_and_load(squad.front())
 	RenderingServer.set_render_loop_enabled(true)
 	_state.end_campaign()
 	root.remove_child(main)
@@ -94,6 +96,9 @@ func _verify_ford() -> Array[Node]:
 	_check(_map.waypoint is Vector3 and _map.waypoint.is_equal_approx(waypoint), "Rally leaves the existing waypoint in place")
 	_check(archer.squad_order == GameData.SquadOrder.FOLLOW and _commands.is_reforming(squad.front()),
 		"The selected Spearmen receive the rally, with the Archer still following")
+	var report: Dictionary = _commands.get_squad_status()
+	_check(report["caption"] == "Rallying 3/3" and report["rally_point"].is_equal_approx(goal),
+		"Selected squad status reports the rally destination and all three recipients")
 	_check(sound.get_cue_play_count("warhorn") == horn_count + 1 and not _state.warhorn_active,
 		"Rally sounds the order cue without activating the Tribal Warhorn")
 
@@ -102,9 +107,12 @@ func _verify_ford() -> Array[Node]:
 	for i in range(18):
 		await physics_frame
 	_check(squad.front().global_position.distance_to(starting_position) > 0.4, "The squad starts towards the rally")
-	_key(KEY_F1)
+	var direct_orders := "--combat-layout-a" in OS.get_cmdline_user_args()
+	if not direct_orders:
+		_key(KEY_G)
+	_key(KEY_F1 if direct_orders else KEY_1)
 	_check(_commands.get_rally_position() == null and squad.front().squad_order == GameData.SquadOrder.FOLLOW,
-		"F1 replaces an in-flight Rally and clears the marker")
+		"%s replaces an in-flight Rally and clears the marker" % ("F1" if direct_orders else "G then 1"))
 
 	_click(_state.hud_controller._minimap_panel.get_global_rect().get_center())
 	await _wait_for_map("Valley Radar")
@@ -128,7 +136,7 @@ func _verify_ford() -> Array[Node]:
 		_print_squad_positions(squad)
 	_check(_commands.get_rally_position() == null and not _commands._rally_marker.visible,
 		"Assembly clears the visible marker")
-	_check(_state.has_truce(0, 1) and is_equal_approx(rival.hp, rival_hp),
+	_check(is_instance_valid(rival) and _state.has_truce(0, 1) and is_equal_approx(rival.hp, rival_hp),
 		"The squad reaches the rally near a rival without breaking the truce")
 	return squad
 
@@ -173,6 +181,9 @@ func _verify_gate(squad: Array[Node]) -> void:
 func _verify_expiry_and_load(unit: Node) -> void:
 	var target := _gate_site + Vector3(24, 0, 10)
 	_check(_commands.issue_rally(target).is_empty(), "Set a Rally before testing the Hold button")
+	if "--combat-layout-a" not in OS.get_cmdline_user_args():
+		_key(KEY_G)
+		await process_frame
 	var hold_button: Button = _state.hud_controller._order_btns[GameData.SquadOrder.HOLD]
 	_click(hold_button.get_global_rect().get_center())
 	_check(_commands.get_rally_position() == null and not _commands.is_reforming(unit),

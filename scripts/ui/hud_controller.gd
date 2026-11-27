@@ -2,6 +2,7 @@ extends Control
 
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const HUDPanels = preload("res://scripts/ui/hud_panels.gd")
+const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const CampaignOverlays = preload("res://scripts/ui/campaign_overlays.gd")
 const Inspector = preload("res://scripts/ui/unit_inspector.gd")
@@ -30,6 +31,7 @@ var _drawer_close: Button
 var _drawer_views: Dictionary = {}
 var _raid_panel: PanelContainer
 var _leader_name_label: Label
+var _leader_weapon_label: Label
 var _leader_hp_label: Label
 
 var _top_bar: PanelContainer = null
@@ -57,6 +59,10 @@ var _raid_banner_timer: float = 0.0
 
 var _log_box: RichTextLabel = null
 var _squad_bar: PanelContainer = null
+var _combat_layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
+var _order_strip_open := false
+var _order_strip_btn: Button
+var _squad_status: Label
 var _squad_btns: Dictionary = {}
 var _order_btns: Dictionary = {}
 var _fire_btn: Button = null
@@ -68,6 +74,7 @@ var _leader_stamina_bar: ProgressBar
 var _leader_stamina_label: Label
 var _leader_wound_readout: TextureRect
 var _blessing_label: Label = null
+var _javelin_label: Label
 
 var _drawer_panel: PanelContainer = null
 var _drawer_title: Label = null
@@ -201,6 +208,9 @@ func _input(event: InputEvent) -> void:
 				return
 		get_viewport().set_input_as_handled()
 		return
+	if _handle_orders_key(key):
+		get_viewport().set_input_as_handled()
+		return
 	if key == KEY_P:
 		_overlays.toggle_pause()
 	elif key == KEY_ESCAPE:
@@ -244,6 +254,53 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _handle_orders_key(key: int) -> bool:
+	if _combat_layout_a or not _can_open_orders():
+		return false
+	if key == KEY_G:
+		toggle_order_strip()
+		return true
+	if not _order_strip_open:
+		return false
+	if key == KEY_ESCAPE:
+		close_order_strip()
+		return true
+	if key >= KEY_1 and key <= KEY_5:
+		submit_warband_order(HUDDrawers.TACTICAL_ORDER_SPECS[key - KEY_1]["id"])
+		return true
+	return key == KEY_6
+
+
+func _can_open_orders() -> bool:
+	var player: Node = GameState.player_controller
+	return GameState.game_active and not GameState.is_paused and not GameState.campaign_finished \
+		and not blocks_world_input() and is_instance_valid(player) and not player.is_build_mode
+
+
+func toggle_order_strip() -> void:
+	if not _combat_layout_a and _can_open_orders():
+		_order_strip_open = not _order_strip_open
+		HUDPanels.sync_order_strip(self)
+		_update_tutorial_and_banners()
+
+
+func close_order_strip() -> void:
+	if _order_strip_open:
+		_order_strip_open = false
+		HUDPanels.sync_order_strip(self)
+		_update_tutorial_and_banners()
+
+
+func submit_warband_order(order: int) -> void:
+	if not _can_open_orders() or not (_combat_layout_a or _order_strip_open):
+		return
+	var commands := GameState.combat_command_system
+	if is_instance_valid(commands):
+		commands.issue_player_order(order)
+		GameState.note_awakening_order()
+	close_order_strip()
 
 
 func blocks_world_input() -> bool:
@@ -429,6 +486,8 @@ func inspect_unit(unit: Node) -> void:
 
 
 func sync_pov_state() -> void:
+	if blocks_world_input() or _inspector_panel.visible:
+		close_order_strip()
 	var pc := GameState.player_controller
 	var can_toggle := false
 	if is_instance_valid(pc):
@@ -455,6 +514,7 @@ func activate_campaign() -> void:
 
 
 func clear_campaign() -> void:
+	close_order_strip()
 	_world_map.clear_campaign()
 	_reset_drawer_views()
 
@@ -467,6 +527,7 @@ func _reset_drawer_views() -> void:
 
 
 func _on_campaign_loaded() -> void:
+	close_order_strip()
 	_overlays.reset()
 	_world_map.clear_campaign()
 	_raid_panel.hide()
@@ -629,14 +690,13 @@ func _update_squad_bar() -> void:
 	HUDPanels.update_squad_bar(self)
 
 
-func _on_squad_selection_changed(selected_class: int, last_order: int, fire_at_will: bool, warhorn: bool) -> void:
-	for key in _squad_btns:
-		(_squad_btns[key] as Button).set_pressed_no_signal(key == selected_class)
-	for key in _order_btns:
-		(_order_btns[key] as Button).set_pressed_no_signal(key == last_order)
+func _on_squad_selection_changed(_selected_class: int, _last_order: int, fire_at_will: bool, warhorn: bool) -> void:
+	HUDPanels.update_squad_status(self)
 	_fire_btn.set_pressed_no_signal(fire_at_will)
+	_fire_btn.text = "Fire %s  F5" % ("On" if fire_at_will else "Off")
 	_fire_btn.tooltip_text = "Fire at will is on" if fire_at_will else "Fire at will is off"
 	_warhorn_btn.set_pressed_no_signal(warhorn)
+	_warhorn_btn.text = "Warhorn %s  H" % ("On" if warhorn else "Off")
 	_warhorn_btn.tooltip_text = "Warhorn is active" if warhorn else "Raise the warhorn"
 	if _drawer_panel.visible and _active_tab == "MENU":
 		call_deferred("_refresh_open_drawer")

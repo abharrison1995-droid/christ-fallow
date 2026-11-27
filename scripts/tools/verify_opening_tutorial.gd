@@ -331,7 +331,17 @@ func _run() -> void:
 	check(_game.tutorial_cleaved, "LMB release practices the directional melee attack")
 	key(KEY_F)
 	await frames(3)
-	check(_game.tutorial_thrown and _game.tutorial_completed, "F throws Javelin and completes Awakening Guide")
+	check(_game.tutorial_thrown and not _game.tutorial_completed and hud._tutorial_body.text.contains("[G]"),
+		"F throws the javelin and the guide prompts for Orders")
+	key(KEY_G)
+	check(hud._order_strip_open and hud._tutorial_body.text.contains("[1]"), "G opens the strip and the guide points to Follow")
+	key(KEY_ESCAPE)
+	check(not hud._order_strip_open and not _game.is_paused and not _game.tutorial_ordered,
+		"Escape dismisses the strip without pausing or recording an order")
+	key(KEY_G)
+	key(KEY_1)
+	await frames(3)
+	check(_game.tutorial_ordered and _game.tutorial_completed, "G then 1 practices Follow and completes the guide")
 	var xp_by_source: Dictionary = _game.factions[0]["xp_by_source"]
 	check(int(_game.factions[0]["level"]) == 1 and _game.day_count == 1
 		and is_equal_approx(float(xp_by_source.get("Wanderer recruitment", 0.0)), 15.0)

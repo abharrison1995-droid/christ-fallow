@@ -440,18 +440,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_select_squad(GameData.WarriorClass.BRUTE)
 		elif kc == KEY_6:
 			_select_squad(GameData.WarriorClass.JAVELINEER)
-		elif kc == KEY_F1:
+		elif kc == KEY_F1 and _layout_a:
 			_issue_order(GameData.SquadOrder.FOLLOW)
-		elif kc == KEY_F2:
+		elif kc == KEY_F2 and _layout_a:
 			_issue_order(GameData.SquadOrder.HOLD)
-		elif kc == KEY_F3:
+		elif kc == KEY_F3 and _layout_a:
 			_issue_order(GameData.SquadOrder.CHARGE)
-		elif kc == KEY_F4:
+		elif kc == KEY_F4 and _layout_a:
 			_issue_order(GameData.SquadOrder.RETREAT)
 		elif kc == KEY_F5:
 			if GameState.combat_command_system != null:
 				GameState.combat_command_system.toggle_fire_at_will()
-		elif kc == KEY_F6:
+		elif kc == KEY_F6 and _layout_a:
 			_issue_order(GameData.SquadOrder.GUARD_BASE)
 
 
@@ -463,6 +463,7 @@ func _select_squad(w_class: int) -> void:
 func _issue_order(order: int) -> void:
 	if GameState.combat_command_system != null and leader_unit != null:
 		GameState.combat_command_system.issue_player_order(order)
+		GameState.note_awakening_order()
 
 
 func _is_pointer_over_ui() -> bool:

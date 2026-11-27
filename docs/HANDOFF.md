@@ -41,7 +41,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5e, Arena duels and controls.** O5d adds surface wounds, live combat readouts, and the Gore preference. Implement the G command strip for the selected layout B, teach it in the guide, and compare it with layout A in the planned Arena bouts. The 30-versus-30 performance gate remains open for the O5 exit. Continue through O6 and O7 and keep O14–O16 queued after O12. [O5](OVERHAUL_PLAN.md#o5--combat-overhaul) · [O5d verification](#o5d-combat-feedback)
+2. **Qualify O5 battle performance.** The O5e layout B command strip, guide, and scripted Arena comparison are verified. The 30-versus-30 case still needs to hold 60 fps on the AMD host at 1600×900 default settings before the O5 exit. Continue through O6 and O7 after that gate and keep O14–O16 queued after O12. [O5](OVERHAUL_PLAN.md#o5--combat-overhaul) · [O5e verification](#o5e-arena-controls)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -207,6 +207,70 @@ The earlier rendered runs found that reticle inspection stopped at the human cap
 The initial combat audio fixtures reused the bow and javelin shots and a space occupied by another fighter before testing the cleaver. The final fixture clears the shots and stages the chieftain's melee contact in a separate part of the field. See `%TEMP%/cf-o5c-audio-b-final-552e1f/godot.log` and `%TEMP%/cf-o5c-audio-release-b-055a7f/godot.log` for the exit 1 runs.
 
 The first equipment run drove immediate NPC strikes against nearby targets, which now require animated contact. The updated fixture checks the exact O13 table through the distant NPC path and stages a separate live chieftain swing away from the NPC attacker. The earlier equipment failures are in `%TEMP%/cf-o5c-equipment-85fd41/godot.log` and `%TEMP%/cf-o5c-equipment-release-ac56ec/godot.log`.
+
+### O5e Arena controls
+
+Layout B opens Orders with G or the dock button. The five numbered buttons issue Follow, Hold, Charge, Retreat, and Guard Base. Escape closes the strip and numbers return to squad selection. Right drag still controls the camera while Orders is visible. Fire at Will stays on F5 and Warhorn stays on H. Layout A retains its direct order keys under `--combat-layout-a`. Both layouts show live recipients and order state using the same rules as dispatch.
+
+The final guide step practices the directional attack, javelin, and an order. A player with an empty squad can practice Follow and see the recipient message. The guide still pays the same bonus. The optional v5 `tutorial_ordered` field defaults to false for earlier saves. Completed guides keep their completion and reward.
+
+#### Matched Arena and field trials
+
+The verifier opens and resolves a live chieftain bout for each combination of camera, opponent setup, melee damage type, and armour. It stages a Spearman, a Club Brute, or three Knife-Raiders through the Arena spawner. Both sides wear either Bone & Hide Guard or no armour. The chieftain uses the Bone War-Club, Obsidian Cleaver, or Stone Spear. The Knife-Raiders use the production Flint Dirk Pair with its slash animation and stab damage. Incoming slash damage from Knife-Raiders was unmeasured. Movement, swing, guard, stamina, contact, and bout cleanup run on ordinary 60 Hz steps. The driver supplies aim and input events.
+
+| Layout and camera | Victories / attempts | Time limits | Median first accepted swing | Median first landed hit | Median bout duration | Wrong actions |
+| --- | --- | --- | --- | --- | --- | --- |
+| A, command zoom | 15 / 18 | 3 | 0.30 s | 0.40 s | 7.45 s | 0 |
+| A, first person | 18 / 18 | 0 | 0.30 s | 0.40 s | 6.35 s | 0 |
+| B, command zoom | 15 / 18 | 3 | 0.30 s | 0.40 s | 7.55 s | 0 |
+| B, first person | 17 / 18 | 1 | 0.30 s | 0.40 s | 6.70 s | 0 |
+
+Every bout landed a hit and returned to campaign controls after the result or the 12-second limit. Both layouts hit that limit in all three armoured command-zoom spear cases. B also reached it against three unarmoured Knife-Raiders in first person with the spear. Outcomes matched in 35 of 36 paired cases.
+
+The field fixture measured Retreat and Guard Base with a mixed squad in both cameras. Each order reached both eligible fighters and excluded the recovering one. A used one keypress and resolved on the same simulation tick. B used G plus a number, one scripted tick apart (0.017 s). When attacking through a friendly under the command-zoom pointer, A opened the Inspector once and B started the swing. Both layouts swung when a friendly and hostile were in first-person reach. These are scripted timings and input errors. Human decision time and reading speed remain unmeasured.
+
+Run from the root with Godot 4.3. Keep both app data variables pointed at a fresh directory for every row. The field probes and visual checks keep the render loop on.
+
+```powershell
+$qa = Join-Path $env:TEMP ('cf-o5e-' + (New-Guid).ToString().Substring(0,6))
+New-Item -ItemType Directory -Path $qa -Force | Out-Null
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+& $env:GODOT_EXE --path . --rendering-method forward_plus --rendering-driver vulkan --resolution $resolution --disable-vsync --fixed-fps 60 --quit-after $frames @engineArgs --log-file "$qa/godot.log" --script "res://scripts/tools/$script.gd" -- "--height-dir=$tiles" "--out-dir=$qa" @gameArgs
+$LASTEXITCODE
+```
+
+Both matrices used 1280×720, `verify_o5e_arena_controls`, `$frames = 34000` and `$engineArgs = @('--disable-render-loop')`. A used `$gameArgs = @('--combat-layout-a')`. B used `$gameArgs = @()`. Both exited 0. Raw `arena-results.json` and `godot.log` are in `%TEMP%/cf-o5e-ma-13731b` and `%TEMP%/cf-o5e-mb-517060` respectively.
+
+The following runs used `$frames = 10000`. Use 1280×720 and empty engine and game arguments where the table leaves those values unspecified.
+
+| Script | Resolution and extra arguments | Exit and log |
+| --- | --- | --- |
+| `verify_o5e_arena_controls` | `--controls-only --capture --combat-layout-a` | Exit 0, 14 checks. `%TEMP%/cf-o5e-af-184521/godot.log`. |
+| `verify_o5e_arena_controls` | `--controls-only --capture` | Exit 0, 22 checks. `%TEMP%/cf-o5e-bf-61ec92/godot.log`. |
+| `verify_o5e_arena_controls` | 1600×900, `--controls-only --capture --large-ui` | Exit 0, 22 checks at 110%. `%TEMP%/cf-o5e-large-a20218/godot.log`. |
+| `verify_o5e_arena_controls` | 1920×810, `--controls-only --capture --small-ui` | Exit 0, 22 checks at 90%. `%TEMP%/cf-o5e-wide-a4b1c3/godot.log`. |
+| `verify_opening_tutorial` | None | Exit 0, 94 passes including captures. Real LMB flick, F, and G then 1 complete the guide. Day 1 settlement and the Peace Buffer passed. `%TEMP%/cf-o5e-guide2-97569b/godot.log`. |
+| `verify_arena_trials` | Engine `--disable-render-loop` | Exit 0, 135 checks. `%TEMP%/cf-o5e-arena-8bca82/godot.log`. |
+| `verify_campaign_ui` | None | Exit 0, 143 passes including captures. The campaign uses the strip from keyboard and mouse. `%TEMP%/cf-o5e-ui-769f87/godot.log`. |
+| `verify_campaign_save` | Engine `--disable-render-loop` | Exit 0, 190 checks. `%TEMP%/cf-o5e-save-718b6b/godot.log`. |
+| `verify_npc_melee` | Engine `--disable-render-loop` | Exit 0, 22 checks. G then 4 and the Retreat button cancel a committed friendly strike. `%TEMP%/cf-o5e-npc-dc34a9/godot.log`. |
+| `verify_warband_rally` | None | Exit 0, 28 checks. Three Spearmen crossed a ford under truce and navigated a rotated gate. Rally replacement, expiry and v5 reload passed. `%TEMP%/cf-o5e-rbf-731c8f/godot.log`. |
+| `verify_warband_rally` | `--combat-layout-a` | Exit 0, 28 checks. The same Rally cases passed with F1 as the Follow input. `%TEMP%/cf-o5e-raf-bfa8e0/godot.log`. |
+
+The field runs save `orders.png` alongside their logs. The 1600×900 and ultrawide runs used the earlier command-zoom friendly arrangement, which put a hostile near the clicked friendly. The final 1280×720 fixture places the hostile beyond the old contextual click's suppression radius for that probe, then brings it into first-person reach for the next probe.
+
+#### O5 battle performance recheck
+
+With the same isolated app-data setup as above, run the default rendered battle case without a fixed render delta.
+
+```powershell
+& $env:GODOT_EXE --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 --disable-vsync --max-fps 0 --quit-after 500 --log-file "$qa/godot.log" --script res://scripts/tools/benchmark_campaign_frames.gd -- "--height-dir=$tiles" --scenario=battle-30 --warmup=45 --samples=100
+$LASTEXITCODE
+```
+
+The benchmark exited 0 with active combat at 1600×900, 100% render scale, 2× MSAA, and sun shadows on AMD Radeon Graphics. It spawned 30 per side, sampled from 30 vs. 27 standing, and ended at 25 vs. 19. Median wall frame time was 242.77 ms, p95 was 264.34 ms, and 100 of 100 frames exceeded 16.7 ms. Median scene physics tick was 23.96 ms, and measured viewport GPU time was 11.60 ms. The slowest sampled frames had eight physics ticks. The 60 fps gate remains open. The engine logged one quaternion normalization diagnostic during sampling. The campaign UI regression separately logged the previously observed Vulkan buffer allocation diagnostics during reload. `%TEMP%/cf-o5e-perf-ecbc4c/godot.log`.
 
 ### O5d combat feedback
 

@@ -7,7 +7,7 @@ const STEP_LOGS := {
 	1: "Guide 1/5 complete! Press [B] Build to light your Tribal Campfire.",
 	2: "Guide 2/5 complete! Harvest a resource ([E]) & assign a villager role in [C] Colony.",
 	3: "Guide 3/5 complete! Build a Sleeping Hut ([B]) and press [E] near it to help finish.",
-	4: "Guide 4/5 complete! Practice a directional swing ([LMB]) and a javelin throw ([F]).",
+	4: "Guide 4/5 complete! Practice a swing, a javelin throw and a warband order.",
 }
 
 
@@ -33,7 +33,7 @@ static func _reached(state, step: int) -> bool:
 		2: return bool(state.factions[0].get("is_founded", false))
 		3: return bool(state.tutorial_harvested) and bool(state.tutorial_assigned_role)
 		4: return not state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
-		5: return bool(state.tutorial_cleaved) and bool(state.tutorial_thrown)
+		5: return bool(state.tutorial_cleaved) and bool(state.tutorial_thrown) and bool(state.tutorial_ordered)
 	return false
 
 
@@ -182,9 +182,16 @@ static func get_objective_target(state) -> Dictionary:
 			if not bool(state.tutorial_cleaved):
 				result["hint"] = "Hold [LMB], flick the mouse, then release to swing"
 			elif not bool(state.tutorial_thrown):
-				result["hint"] = "Press [F] to throw a javelin"
+				result["hint"] = "Quick right-click to throw a javelin" if is_instance_valid(pc) and pc._layout_a else "Press [F] to throw a javelin"
+			elif not bool(state.tutorial_ordered):
+				if is_instance_valid(pc) and pc._layout_a:
+					result["hint"] = "Press [F1] to practice Follow"
+				elif is_instance_valid(hud) and hud._order_strip_open:
+					result["hint"] = "Press [1] for Follow"
+				else:
+					result["hint"] = "Press [G] for Orders, then [1] for Follow"
 			else:
-				result["hint"] = "Practice a directional swing [LMB] and a javelin throw [F]"
+				result["hint"] = "Combat practice complete"
 		_:
 			result["active"] = false
 

@@ -454,7 +454,8 @@ func _run() -> void:
 	check(w1.arena_recovery_remaining > 50.0 and w1.is_out_of_commission(),
 		"Knocked-out Warrior enters Out of Commission convalescence (%.1fs)" % w1.arena_recovery_remaining)
 	var recovery_order: int = w1.squad_order
-	key_press(KEY_F4)
+	key_press(KEY_G)
+	key_press(KEY_4)
 	check(w1.squad_order == recovery_order and not _state.assign_player_role(w1, GameData.Role.FORAGER),
 		"Squad orders and workforce assignment skip a recovering warrior")
 

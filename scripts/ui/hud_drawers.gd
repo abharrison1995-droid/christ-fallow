@@ -2,20 +2,20 @@ extends RefCounted
 ## Shared HUD options and loadout text.
 
 const SQUAD_CLASS_SPECS := [
-	{"id": -1, "short": "[1] All (0)", "full": "All Warriors"},
-	{"id": GameData.WarriorClass.SPEARMAN, "short": "[2] Spears (0)", "full": "Spearmen"},
-	{"id": GameData.WarriorClass.KNIFE_RAIDER, "short": "[3] Knives (0)", "full": "Knife Raiders"},
-	{"id": GameData.WarriorClass.ARCHER, "short": "[4] Archers (0)", "full": "Archers"},
-	{"id": GameData.WarriorClass.BRUTE, "short": "[5] Brutes (0)", "full": "Club Brutes"},
-	{"id": GameData.WarriorClass.JAVELINEER, "short": "[6] Javelins (0)", "full": "Javelineers"},
+	{"id": -1, "short": "All", "full": "All Warriors"},
+	{"id": GameData.WarriorClass.SPEARMAN, "short": "Spears", "full": "Spearmen"},
+	{"id": GameData.WarriorClass.KNIFE_RAIDER, "short": "Knives", "full": "Knife Raiders"},
+	{"id": GameData.WarriorClass.ARCHER, "short": "Archers", "full": "Archers"},
+	{"id": GameData.WarriorClass.BRUTE, "short": "Brutes", "full": "Club Brutes"},
+	{"id": GameData.WarriorClass.JAVELINEER, "short": "Javelins", "full": "Javelineers"},
 ]
 
 const TACTICAL_ORDER_SPECS := [
-	{"id": GameData.SquadOrder.FOLLOW, "short": "Follow  F1", "full": "Follow Leader"},
-	{"id": GameData.SquadOrder.HOLD, "short": "Hold  F2", "full": "Hold Position"},
-	{"id": GameData.SquadOrder.CHARGE, "short": "Charge  F3", "full": "Charge Enemies"},
-	{"id": GameData.SquadOrder.RETREAT, "short": "Retreat  F4", "full": "Retreat Camp"},
-	{"id": GameData.SquadOrder.GUARD_BASE, "short": "Guard  F6", "full": "Guard Base"},
+	{"id": GameData.SquadOrder.FOLLOW, "short": "Follow", "full": "Follow Leader", "direct": "F1"},
+	{"id": GameData.SquadOrder.HOLD, "short": "Hold", "full": "Hold Position", "direct": "F2"},
+	{"id": GameData.SquadOrder.CHARGE, "short": "Charge", "full": "Charge Enemies", "direct": "F3"},
+	{"id": GameData.SquadOrder.RETREAT, "short": "Retreat", "full": "Retreat Camp", "direct": "F4"},
+	{"id": GameData.SquadOrder.GUARD_BASE, "short": "Guard", "full": "Guard Base", "direct": "F6"},
 ]
 
 

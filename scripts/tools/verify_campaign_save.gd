@@ -243,6 +243,7 @@ func _check_guide_reward() -> void:
 	_state.tutorial_step = 5
 	_state.tutorial_cleaved = true
 	_state.tutorial_thrown = true
+	_state.tutorial_ordered = true
 	var resources: Dictionary = _state.factions[0]["resources"]
 	var before := resources.duplicate()
 	_state._process(0.36)

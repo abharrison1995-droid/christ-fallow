@@ -295,6 +295,12 @@ func _play_day(day: int) -> void:
 			_player._try_melee_cleave()
 		if not _state.tutorial_thrown:
 			_player._try_throw_javelin()
+		if not _state.tutorial_ordered:
+			for code in [KEY_G, KEY_1]:
+				var event := InputEventKey.new()
+				event.keycode = code
+				event.pressed = true
+				root.push_input(event, true)
 	if _contact_index < 2 and _state.time_of_day >= 18.0 + _contact_index * 2 and day == 1:
 		_visit_contact()
 		return

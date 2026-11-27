@@ -58,6 +58,7 @@ static func set_hud_visible(hud: Control, vis: bool) -> void:
 	hud._event_panel.visible = vis
 	hud._squad_bar.visible = vis
 	if not vis:
+		hud.close_order_strip()
 		hud._world_map.close()
 		hud._build_banner.hide()
 		hud._inspector_panel.close()
@@ -301,11 +302,18 @@ static func build_squad_bar(hud: Control) -> void:
 	top_r.add_theme_constant_override("separation", 12)
 	vb.add_child(top_r)
 
-	hud._leader_name_label = Look.label("Leader", &"SectionTitle", 19)
+	var identity := VBoxContainer.new()
+	identity.custom_minimum_size.x = 105
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
+	identity.add_theme_constant_override("separation", 0)
+	top_r.add_child(identity)
+	hud._leader_name_label = Look.label("Leader", &"SectionTitle", 18)
 	hud._leader_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	hud._leader_name_label.custom_minimum_size.x = 105
-	hud._leader_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_r.add_child(hud._leader_name_label)
+	identity.add_child(hud._leader_name_label)
+	hud._leader_weapon_label = Look.label("", &"QuietLabel", 13)
+	hud._leader_weapon_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	identity.add_child(hud._leader_weapon_label)
 	hud._leader_wound_readout = CombatMarks.add_wound_readout(top_r)
 
 	var meters := VBoxContainer.new()
@@ -343,10 +351,15 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._leader_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stamina_row.add_child(hud._leader_stamina_label)
 
-	hud._blessing_label = Label.new()
-	hud._blessing_label.text = "[Q] Blessing Ready"
+	var ability_column := VBoxContainer.new()
+	ability_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	ability_column.add_theme_constant_override("separation", 0)
+	top_r.add_child(ability_column)
+	hud._blessing_label = Look.label("[Q] Blessing Ready", &"QuietLabel", 14)
 	hud._blessing_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.38))
-	top_r.add_child(hud._blessing_label)
+	ability_column.add_child(hud._blessing_label)
+	hud._javelin_label = Look.label("", &"QuietLabel", 14)
+	ability_column.add_child(hud._javelin_label)
 
 	hud._pov_btn = Button.new()
 	hud._pov_btn.text = "POV: 3rd  Z"
@@ -376,22 +389,36 @@ static func build_squad_bar(hud: Control) -> void:
 		)
 		sq_r.add_child(btn)
 		hud._squad_btns[sid] = btn
+	hud._squad_status = Look.label("", &"QuietLabel", 14)
+	hud._squad_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud._squad_status.custom_minimum_size.x = 140
+	sq_r.add_child(hud._squad_status)
 
 	var ord_r := HBoxContainer.new()
 	ord_r.add_theme_constant_override("separation", 6)
 	vb.add_child(ord_r)
 
-	for o in HUDDrawers.TACTICAL_ORDER_SPECS:
+	hud._order_strip_btn = Button.new()
+	hud._order_strip_btn.text = "Orders  G"
+	hud._order_strip_btn.tooltip_text = "Open warband orders [G]"
+	hud._order_strip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._order_strip_btn.pressed.connect(func():
+		hud._order_strip_btn.release_focus()
+		hud.toggle_order_strip()
+	)
+	ord_r.add_child(hud._order_strip_btn)
+
+	for index in HUDDrawers.TACTICAL_ORDER_SPECS.size():
+		var o: Dictionary = HUDDrawers.TACTICAL_ORDER_SPECS[index]
 		var btn := Button.new()
-		btn.text = str(o["short"])
+		btn.text = "%s  %s" % [o["short"], o["direct"]] if hud._combat_layout_a else "%d  %s" % [index + 1, o["short"]]
 		btn.toggle_mode = true
 		btn.tooltip_text = str(o["full"])
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var oid: int = int(o["id"])
 		btn.pressed.connect(func():
-			if GameState.combat_command_system != null:
-				GameState.combat_command_system.issue_player_order(oid)
 			btn.release_focus()
+			hud.submit_warband_order(oid)
 		)
 		ord_r.add_child(btn)
 		hud._order_btns[oid] = btn
@@ -415,6 +442,15 @@ static func build_squad_bar(hud: Control) -> void:
 		hud._warhorn_btn.release_focus()
 	)
 	ord_r.add_child(hud._warhorn_btn)
+	sync_order_strip(hud)
+
+
+static func sync_order_strip(hud: Control) -> void:
+	var expanded: bool = hud._combat_layout_a or hud._order_strip_open
+	hud._order_strip_btn.visible = not expanded
+	for button: Button in hud._order_btns.values():
+		button.visible = expanded
+	update_squad_status(hud)
 
 
 static func build_drawer_panel(hud: Control) -> void:
@@ -667,10 +703,13 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 			"[x]" if has_hut_done else "[ ]",
 		]
 	else:
-		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Hold [LMB] and flick to swing. Press [F] to throw a javelin."
-		hud._tutorial_progress.text = "%s Directional swing ([LMB])\n%s Throw javelin ([F])" % [
+		hud._tutorial_body.text = live_hint
+		hud._tutorial_progress.text = "%s Directional swing ([LMB])\n%s Throw javelin (%s)\n%s Warband order (%s)" % [
 			"[x]" if GameState.tutorial_cleaved else "[ ]",
 			"[x]" if GameState.tutorial_thrown else "[ ]",
+			"Right-click" if hud._combat_layout_a else "[F]",
+			"[x]" if GameState.tutorial_ordered else "[ ]",
+			"[F1]" if hud._combat_layout_a else "[G]",
 		]
 
 
@@ -678,12 +717,17 @@ static func sync_leader_action_hint(hud: Control) -> void:
 	var pc: Node = GameState.player_controller
 	if not is_instance_valid(pc):
 		return
+	var throw_key := "RMB" if hud._combat_layout_a else "F"
+	var throw_cd: float = pc._javelin_cd
+	hud._javelin_label.text = "[%s] Javelin Ready" % throw_key if throw_cd <= 0.0 else "[%s] Javelin %.0fs" % [throw_key, ceilf(throw_cd)]
 	var mount_name: String = pc.get_mount_name()
 	if not mount_name.is_empty():
 		hud._blessing_label.text = "%s  ·  [E] Dismount" % mount_name
+		hud._javelin_label.text = "Dismount to throw"
 		return
 	if is_instance_valid(pc.leader_unit) and pc.leader_unit.is_out_of_commission():
 		hud._blessing_label.text = "[Out of Commission · %ds]" % ceili(pc.leader_unit.arena_recovery_remaining)
+		hud._javelin_label.text = "Recovering"
 		return
 	var cooldown: float = pc._blessing_cd
 	hud._blessing_label.text = "[Q] Blessing Ready" if cooldown <= 0.0 else "[Q] Blessing (%.0fs)" % cooldown
@@ -694,6 +738,9 @@ static func update_squad_bar(hud: Control) -> void:
 	if leader != null:
 		hud._leader_name_label.text = leader.unit_name
 		hud._leader_name_label.tooltip_text = leader.unit_name
+		var weapon := GameData.resolve_weapon_def(leader.get_equipped_weapon_id(), leader.role, leader.warrior_class, true, false)
+		hud._leader_weapon_label.text = str(weapon.get("name", "Unarmed"))
+		hud._leader_weapon_label.tooltip_text = hud._leader_weapon_label.text
 		hud._leader_hp_label.text = "%d / %d HP" % [ceili(leader.hp), ceili(leader.max_hp)]
 		hud._leader_hp_bar.max_value = leader.max_hp
 		hud._leader_hp_bar.value = leader.hp
@@ -706,29 +753,22 @@ static func update_squad_bar(hud: Control) -> void:
 
 	sync_leader_action_hint(hud)
 
-	var all_w := 0
-	var sp_w := 0
-	var kn_w := 0
-	var ar_w := 0
-	var br_w := 0
-	var jv_w := 0
-	for u in GameState.get_faction_units(0, true):
-		if not u.is_leader and u.role == GameData.Role.WARRIOR:
-			all_w += 1
-			if u.warrior_class == GameData.WarriorClass.SPEARMAN:
-				sp_w += 1
-			elif u.warrior_class == GameData.WarriorClass.KNIFE_RAIDER:
-				kn_w += 1
-			elif u.warrior_class == GameData.WarriorClass.ARCHER:
-				ar_w += 1
-			elif u.warrior_class == GameData.WarriorClass.BRUTE:
-				br_w += 1
-			elif u.warrior_class == GameData.WarriorClass.JAVELINEER:
-				jv_w += 1
+	update_squad_status(hud)
 
-	(hud._squad_btns[-1] as Button).text = "[1] All (%d)" % all_w
-	(hud._squad_btns[GameData.WarriorClass.SPEARMAN] as Button).text = "[2] Spears (%d)" % sp_w
-	(hud._squad_btns[GameData.WarriorClass.KNIFE_RAIDER] as Button).text = "[3] Knives (%d)" % kn_w
-	(hud._squad_btns[GameData.WarriorClass.ARCHER] as Button).text = "[4] Archers (%d)" % ar_w
-	(hud._squad_btns[GameData.WarriorClass.BRUTE] as Button).text = "[5] Brutes (%d)" % br_w
-	(hud._squad_btns[GameData.WarriorClass.JAVELINEER] as Button).text = "[6] Javelins (%d)" % jv_w
+
+static func update_squad_status(hud: Control) -> void:
+	var commands := GameState.combat_command_system
+	if not is_instance_valid(commands):
+		return
+	var report: Dictionary = commands.get_squad_status()
+	for index in HUDDrawers.SQUAD_CLASS_SPECS.size():
+		var spec: Dictionary = HUDDrawers.SQUAD_CLASS_SPECS[index]
+		var button: Button = hud._squad_btns[spec["id"]]
+		var prefix := "" if hud._order_strip_open else "%d  " % (index + 1)
+		button.text = "%s%s %d" % [prefix, spec["short"], report["counts"].get(spec["id"], 0)]
+		button.set_pressed_no_signal(spec["id"] == commands.selected_warrior_class)
+	for id in hud._order_btns:
+		(hud._order_btns[id] as Button).set_pressed_no_signal(id == report["order"])
+	hud._squad_status.text = report["caption"]
+	var rally_point: Variant = report["rally_point"]
+	hud._squad_status.tooltip_text = "Rally near %.0f E, %.0f S" % [rally_point.x, rally_point.z] if rally_point is Vector3 else ""

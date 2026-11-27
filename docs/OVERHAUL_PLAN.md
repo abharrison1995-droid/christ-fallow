@@ -762,6 +762,10 @@ The first Guided and Combat-first continuations stopped on Day 2 after victory e
 
 **O5d checkpoint.** Campaign combat renders rest-space bruises, cuts, and punctures, with a separate color response for wildlife fur, scale, and hide. Gore is saved in Display preferences and defaults to Reduced. Hit type, zone, persistent wound indicators, and the chieftain's stamina are visible in the live UI. Exact marks fade during play and lasting injuries rebuild representative marks on v5 reload. The Arena control comparison and 30-versus-30 throughput gate are still open. [O5d results, commands, and captures](HANDOFF.md#o5d-combat-feedback)
 
+**O5e Arena comparison.** Layout B uses G then 1–5 and teaches order practice in Awakening. Both layouts shared the live warband and combat readouts. The scripted Arena matrix ran 36 bouts per layout, with 33 victories for A and 32 for B. Median first contact was 0.40 s in each layout. Retreat and Guard Base reached both eligible fighters in each scripted field trial. The B order path used two keypresses and the A path used one. A opened the Inspector on the staged friendly click during combat. B began the intended swing. [Per-camera results, commands and limitations](HANDOFF.md#o5e-arena-controls)
+
+**O5 performance gate remains open.** The 1600×900 Forward+ Vulkan recheck measured 242.77 ms median and 264.34 ms p95 during the active 30-versus-30 battle. All 100 sampled frames exceeded 16.7 ms. [Benchmark command and log](HANDOFF.md#o5-battle-performance-recheck)
+
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI

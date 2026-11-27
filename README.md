@@ -29,14 +29,14 @@ For the Windows x64 release candidate, extract the archive, keep `ChristFallow.e
 | Guard / Inspect | Hold `X` and move the mouse to aim your guard. `I` inspects the unit under the pointer or reticle. |
 | Divine Blessing / Leader Warcry | `Q` |
 | Recruit Wanderers / Harvest Resource / Help Build | `E` |
-| Inspect Friendly / Wounded Tribesman | Left-Click near the unit in third person. In first person, aim at the unit and click when no enemy is in the swing or shot. |
 | Base Building Menu (3D Blueprints) | `B` (`T` to rotate, Left-Click to place, `Shift` + Left-Click to keep placing, `Esc`/RMB cancel) |
 | Colony Roster, Roles, Crafting & Arena | `C` |
 | Tribal Perks & Skills | `K` |
 | Tribal Religion (Patron God & Tenets) | `R` (outside build mode) |
 | Diplomacy & Rival Leaders | `V` |
-| Select Warband Squad | `1` All, `2` Spearmen, `3` Knife-Raiders, `4` Archers, `5` Club Brutes, `6` Javelineers |
-| Tactical Orders | `F1` Follow, `F2` Hold, `F3` Charge, `F4` Retreat, `F5` Fire-at-Will, `F6` Guard Base |
+| Select Warband Squad | With Orders closed, `1` All, `2` Spearmen, `3` Knife-Raiders, `4` Archers, `5` Club Brutes, `6` Javelineers |
+| Tactical Orders | Press `G`, then `1` Follow, `2` Hold, `3` Charge, `4` Retreat, or `5` Guard Base. `Esc` dismisses the strip. |
+| Fire at Will | `F5` |
 | Emergency Civilian Warhorn | `H` |
 | Tribal Command / Pause / Quick Save / Quick Load | `Tab` / `P` or `Esc` / `F9` / `F10` |
 | World Map | `M` or click Valley Radar. Right-drag to pan, scroll to zoom, and left-click to set a waypoint. |

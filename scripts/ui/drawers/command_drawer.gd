@@ -2,6 +2,10 @@ extends "res://scripts/ui/drawers/feature_drawer.gd"
 
 const Options = preload("res://scripts/ui/hud_drawers.gd")
 
+var _squad_buttons: Dictionary = {}
+var _order_buttons: Dictionary = {}
+var _orders_status: Label
+
 
 func _init() -> void:
 	title = "Tribal Command"
@@ -42,8 +46,6 @@ func _populate_menu_warband_card() -> void:
 	wvb.add_child(w_hdr)
 
 	var ccs: Node = GameState.combat_command_system
-	var sel_cls: int = int(ccs.selected_warrior_class) if ccs != null else -1
-	var cur_ord: int = int(ccs.last_issued_order) if ccs != null else GameData.SquadOrder.FOLLOW
 	var is_faw: bool = bool(ccs.global_fire_at_will) if ccs != null else true
 
 	var sq_row := HBoxContainer.new()
@@ -52,15 +54,17 @@ func _populate_menu_warband_card() -> void:
 	for sq in Options.SQUAD_CLASS_SPECS:
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.text = str(sq["full"])
 		var sid: int = int(sq["id"])
-		btn.modulate = Color(1.0, 0.88, 0.40) if sid == sel_cls else Color.WHITE
 		btn.pressed.connect(func():
 			if GameState.combat_command_system != null:
 				GameState.combat_command_system.select_squad(sid)
 		)
 		tag(btn, "squad:%d" % sid)
 		sq_row.add_child(btn)
+		_squad_buttons[sid] = btn
+
+	_orders_status = Look.label("", &"QuietLabel")
+	wvb.add_child(_orders_status)
 
 	var ord_row := HBoxContainer.new()
 	ord_row.add_theme_constant_override("separation", 8)
@@ -70,13 +74,13 @@ func _populate_menu_warband_card() -> void:
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.text = str(o["full"])
 		var oid: int = int(o["id"])
-		btn.modulate = Color(0.55, 0.95, 0.65) if oid == cur_ord else Color.WHITE
 		btn.pressed.connect(func():
 			if GameState.combat_command_system != null:
 				GameState.combat_command_system.issue_player_order(oid)
 		)
 		tag(btn, "order:%d" % oid)
 		ord_row.add_child(btn)
+		_order_buttons[oid] = btn
 
 	var st_row := HBoxContainer.new()
 	st_row.add_theme_constant_override("separation", 8)
@@ -103,3 +107,22 @@ func _populate_menu_warband_card() -> void:
 	)
 	tag(horn_btn, "warhorn")
 	st_row.add_child(horn_btn)
+	update_live_values()
+
+
+func update_live_values() -> void:
+	var commands := GameState.combat_command_system
+	if not is_instance_valid(commands) or not is_instance_valid(_orders_status):
+		return
+	var report: Dictionary = commands.get_squad_status()
+	for spec in Options.SQUAD_CLASS_SPECS:
+		var id: int = spec["id"]
+		var button: Button = _squad_buttons[id]
+		button.text = "%s (%d)" % [spec["full"], report["counts"].get(id, 0)]
+		button.modulate = Look.GOLD if id == commands.selected_warrior_class else Color.WHITE
+	for id in _order_buttons:
+		(_order_buttons[id] as Button).modulate = Look.MOSS if id == report["order"] else Color.WHITE
+	_orders_status.text = report["caption"]
+	if report["rally_point"] is Vector3:
+		var point: Vector3 = report["rally_point"]
+		_orders_status.text += " · %.0f E, %.0f S" % [point.x, point.z]

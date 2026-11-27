@@ -28,18 +28,22 @@ func _ready() -> void:
 	_slider("SFX volume", "sfx", 0.0, 1.0, 0.05)
 	_slider("Title ambience", "ambience", 0.0, 1.0, 0.05)
 	_rows = _tab(tabs, "Controls")
+	var layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
+	var combat_inputs := "Hold LMB and flick / RMB or F / Q / E" if layout_a else "Hold LMB and flick / F / Q / E"
+	var inspect_input := "Contextual LMB" if layout_a else "I"
+	var orders := "F1–F4, F6" if layout_a else "G, then 1–5"
 	for binding in [
 		["Move / Sprint / Dodge", "WASD or Arrows / Shift / Space"],
 		["Orbit / First-Person Look / Zoom", "Right drag / Wheel"],
 		["First-Person POV Toggle", "Z or POV button / Scroll Up at close zoom"],
-		["Swing / Javelin / Blessing / Interact", "Hold LMB and flick / F / Q / E"],
-		["Aim guard / Inspect unit", "Hold X and move mouse / I"],
+		["Swing / Javelin / Blessing / Interact", combat_inputs],
+		["Aim guard / Inspect unit", "Hold X and move mouse / " + inspect_input],
 		["Build / Colony / Faith / Diplomacy", "B / C / R (outside build) / V"],
 		["Place / Continuous / Rotate / Cancel", "LMB / Shift + LMB / T / RMB or Esc"],
 		["Tribal Command / Pause", "Tab / P or Esc"],
 		["World Map", "M or click Valley Radar"],
 		["Negotiate with a rival leader", "E when nearby"],
-		["Select squad / Orders / Warhorn", "1–6 / F1–F6 / H"],
+		["Squads / Orders / Fire / Warhorn", "1–6 / %s / F5 / H" % orders],
 		["Quick Save / Quick Load", "F9 / F10"],
 	]:
 		_row(binding[0]).add_child(Look.label(binding[1], &"QuietLabel"))
