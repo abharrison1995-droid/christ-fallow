@@ -144,6 +144,9 @@ var _animator: TribesmanAnimator = TribesmanAnimator.new()
 var _active_class_key: String = ""
 var _hp_bg: MeshInstance3D = null
 var _hp_fill: MeshInstance3D = null
+static var _hp_bg_mesh: BoxMesh = null
+static var _hp_fill_mesh: BoxMesh = null
+static var _hp_bg_mat: StandardMaterial3D = null
 var _selection_ring: MeshInstance3D = null
 var _state_label: Label3D = null
 
@@ -168,6 +171,12 @@ var _nav_revision: int = -1
 var _nav_progress_pos := Vector3.INF
 var _overhaul_route: OverhaulRoute
 var _overhaul_motion: OverhaulMotion
+var _force_full_tick := false
+var _last_indexed_pos := Vector3.INF
+var _cached_class_def: Dictionary = {}
+var _cached_weapon_def: Dictionary = {}
+var _cached_melee_action: String = "TOOL_SWING"
+var _cached_approach_reach: float = 0.0
 var _last_label_text: String = ""
 var _last_move_idle: bool = false
 var _work_timer: float = 0.0
@@ -415,7 +424,25 @@ func _get_class_key() -> String:
 
 
 func _get_class_def() -> Dictionary:
+	if not _cached_class_def.is_empty():
+		return _cached_class_def
 	return GameData.CLASS_DEFINITIONS.get(_get_class_key(), GameData.CLASS_DEFINITIONS["FORAGER"])
+
+
+func _refresh_combat_caches() -> void:
+	var ckey := _get_class_key()
+	_cached_class_def = GameData.CLASS_DEFINITIONS.get(ckey, GameData.CLASS_DEFINITIONS["FORAGER"])
+	if _is_warhorn_militia():
+		_cached_weapon_def = {}
+	else:
+		var wid := get_equipped_weapon_id()
+		_cached_weapon_def = GameData.resolve_weapon_def(wid, role, _get_effective_warrior_class(), is_leader, is_caveman)
+	_cached_melee_action = str(_cached_weapon_def.get("attack_anim", _cached_class_def.get("attack_anim", "TOOL_SWING")))
+	if _skinned_trial != null:
+		var profile: Vector2 = UnitCombatAI.NpcMeleeSwing.STRIKES.get(_cached_melee_action, UnitCombatAI.NpcMeleeSwing.STRIKES["TOOL_SWING"])
+		_cached_approach_reach = profile.x * _skinned_trial.scale.z
+	else:
+		_cached_approach_reach = 0.0
 
 
 func _rebuild_visual() -> void:
@@ -433,6 +460,8 @@ func _rebuild_visual() -> void:
 		_rigid_wound_visuals = null
 		remove_child(_visual_root)
 		_visual_root.queue_free()
+		_visual_root = null
+	_body_pivot = null
 	var col: Color = Color(0.75, 0.72, 0.65)
 	if is_revolting or faction_id == -2:
 		col = Color(0.95, 0.25, 0.14)
@@ -444,26 +473,18 @@ func _rebuild_visual() -> void:
 	var eff_role := role
 	var eff_class := warrior_class
 	_active_class_key = _get_class_key()
-	_visual_root = MeshFactory.build_human_mesh(lineage, gender, col, is_leader, is_caveman, eff_role, eff_class, is_child)
-	add_child(_visual_root)
-	_body_pivot = _visual_root.get_node_or_null("BodyPivot")
-
 	var eff_lin := GameData.resolve_effective_lineage(lineage, is_caveman)
 	var hunch := float(GameData.LINEAGE_DATA.get(eff_lin, GameData.LINEAGE_DATA[GameData.Lineage.CRAG_BORN]).get("spine_hunch", 0.0))
-	_animator.bind(_visual_root, hunch)
-	if is_wounded:
-		_animator.update(0.5, {"is_wounded": true})
-	else:
-		var cdef := _get_class_def()
-		_animator.update(0.5, {"idle_stance": str(cdef.get("idle_stance", "RELAXED"))})
 
-	_refresh_gear_visual()
 	if is_player_controlled and is_leader and faction_id == 0 and not is_dead \
 			and SkinnedTribesmanTrial.LAUNCH_FLAG in OS.get_cmdline_user_args():
 		var trial := SkinnedTribesmanTrial.new()
-		var spear := _visual_root.find_child("GREAT_SPEAR", true, false) as Node3D
+		var proc := MeshFactory.build_human_mesh(lineage, gender, col, is_leader, is_caveman, eff_role, eff_class, is_child)
+		var spear_src := proc.find_child("GREAT_SPEAR", true, false) as Node3D
+		var spear: Node3D = spear_src.duplicate() as Node3D if spear_src != null else null
+		proc.free()
 		var lineage_height := float(GameData.LINEAGE_DATA[eff_lin]["height_scale"])
-		if trial.setup(MeshFactory, col, spear):
+		if spear != null and trial.setup(MeshFactory, col, spear):
 			trial.name = "SkinnedTribesmanTrial"
 			trial.set_rig_scale(Vector3.ONE * lineage_height)
 			add_child(trial)
@@ -472,7 +493,9 @@ func _rebuild_visual() -> void:
 			_set_trial_visible(true)
 		else:
 			trial.free()
-	elif not is_dead and CragBornTrial.supports_lineage(eff_lin) and CragBornTrial.enabled():
+		if spear != null:
+			spear.free()
+	elif not is_dead and CragBornTrial.supports_lineage(eff_lin):
 		var trial_kit := _active_class_key
 		if CragBornTrial.supports_kit(trial_kit, is_child):
 			var pilot := CragBornTrial.new()
@@ -487,6 +510,20 @@ func _rebuild_visual() -> void:
 				_set_trial_visible(true)
 			else:
 				pilot.free()
+
+	if _skinned_trial == null:
+		_visual_root = MeshFactory.build_human_mesh(lineage, gender, col, is_leader, is_caveman, eff_role, eff_class, is_child)
+		add_child(_visual_root)
+		_body_pivot = _visual_root.get_node_or_null("BodyPivot")
+		_animator.bind(_visual_root, hunch)
+		if is_wounded:
+			_animator.update(0.5, {"is_wounded": true})
+		else:
+			var cdef := _get_class_def()
+			_animator.update(0.5, {"idle_stance": str(cdef.get("idle_stance", "RELAXED"))})
+		_refresh_gear_visual()
+	else:
+		_animator.bind(null, hunch)
 	_restore_wound_marks()
 	_sync_rider_visual()
 	if _mounted or _unarmed_punch_vis_timer > 0.0:
@@ -494,6 +531,7 @@ func _rebuild_visual() -> void:
 	if _first_person_hidden:
 		_rebuild_fp_mesh_cache()
 		_apply_first_person_shadow_mode()
+	_refresh_combat_caches()
 
 
 func is_first_person_hidden() -> bool:
@@ -694,7 +732,7 @@ func _refresh_negotiation_prompt() -> void:
 
 
 func _is_psx_jitter_enabled() -> bool:
-	return GameState.world_node == null or not GameState.world_node.has_method("is_psx_filter_enabled") or GameState.world_node.is_psx_filter_enabled()
+	return GameState.psx_jitter_enabled
 
 
 func _hit_flash_ratio() -> float:
@@ -704,7 +742,8 @@ func _hit_flash_ratio() -> float:
 func _set_trial_visible(use_trial: bool) -> void:
 	if _skinned_trial != null:
 		_skinned_trial.visible = use_trial
-		_visual_root.visible = not use_trial
+		if _visual_root != null:
+			_visual_root.visible = not use_trial
 
 
 func get_equipped_weapon_id() -> String:
@@ -732,7 +771,7 @@ func equip_loadout(weapon_id: String = "__KEEP__", armor_id: String = "__KEEP__"
 
 
 func _refresh_gear_visual() -> void:
-	if _visual_root == null:
+	if _visual_root == null and _skinned_trial == null:
 		return
 	var desired_key := _get_class_key()
 	if desired_key != _active_class_key:
@@ -757,7 +796,8 @@ func _refresh_gear_visual() -> void:
 
 	var eff_weapon_id := "" if use_tool else get_equipped_weapon_id()
 	var eff_armor_id := get_equipped_armor_id()
-	HumanMeshBuilder.update_human_gear(MeshFactory, _visual_root, w_str, weapon_tier, has_armor, use_tool, desired_key, eff_weapon_id, eff_armor_id)
+	if _visual_root != null:
+		HumanMeshBuilder.update_human_gear(MeshFactory, _visual_root, w_str, weapon_tier, has_armor, use_tool, desired_key, eff_weapon_id, eff_armor_id)
 	if _skinned_trial is CragBornTrial:
 		_skinned_trial.equip_gear(MeshFactory, eff_weapon_id, eff_armor_id, weapon_tier)
 	if _mounted or _unarmed_punch_vis_timer > 0.0:
@@ -765,6 +805,7 @@ func _refresh_gear_visual() -> void:
 	if _first_person_hidden:
 		_rebuild_fp_mesh_cache()
 		_apply_first_person_shadow_mode()
+	_refresh_combat_caches()
 
 
 func play_attack_animation(anim_name: String = "", duration: float = 0.40) -> void:
@@ -791,25 +832,30 @@ func play_attack_animation(anim_name: String = "", duration: float = 0.40) -> vo
 
 
 func _create_hp_bar() -> void:
+	if _hp_bg_mesh == null:
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.1, 0.10, 0.05)
+		_hp_bg_mesh = bm
+		var fm := BoxMesh.new()
+		fm.size = Vector3(1.05, 0.07, 0.07)
+		_hp_fill_mesh = fm
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = Color(0.08, 0.08, 0.08, 0.85)
+		bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		bmat.billboard_keep_scale = true
+		_hp_bg_mat = bmat
+
 	var bg := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1.1, 0.10, 0.05)
-	bg.mesh = bm
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.08, 0.08, 0.08, 0.85)
-	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	bmat.billboard_keep_scale = true
-	bg.material_override = bmat
+	bg.mesh = _hp_bg_mesh
+	bg.material_override = _hp_bg_mat
 	bg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bg.position = Vector3(0.0, 2.35, 0.0)
 	add_child(bg)
 	_hp_bg = bg
 
 	var fill := MeshInstance3D.new()
-	var fm := BoxMesh.new()
-	fm.size = Vector3(1.05, 0.07, 0.07)
-	fill.mesh = fm
+	fill.mesh = _hp_fill_mesh
 	var fmat := StandardMaterial3D.new()
 	fmat.albedo_color = Color(0.25, 0.88, 0.35) if faction_id == 0 else Color(0.92, 0.25, 0.25)
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -909,6 +955,7 @@ func recalculate_stats(reset_hp: bool = false, preserve_hp: bool = false) -> voi
 	elif not preserve_hp:
 		hp = clampf(previous_ratio * max_hp, 1.0, max_hp)
 	_refresh_gear_visual()
+	_refresh_combat_caches()
 	_update_hp_bar()
 
 
@@ -1037,9 +1084,11 @@ func _restore_wound_marks() -> void:
 func _paint_surface_wound(damage_type: int, zone: int, hit: Dictionary, direction: Vector3, ratio: float) -> Vector3:
 	if _skinned_trial != null:
 		return _skinned_trial.paint_wound(damage_type, zone, hit, direction, ratio, GameState.wound_visual_time)
+	var point := global_position + Vector3.UP * get_eye_height() * 0.76
+	if _visual_root == null:
+		return hit.get("point", point)
 	var names := ["Head", "Chest", "UpperArmR", "ThighR"]
 	var surface := _visual_root.find_child(names[zone], true, false) as MeshInstance3D
-	var point := global_position + Vector3.UP * get_eye_height() * 0.76
 	if surface != null:
 		var bounds := surface.get_aabb()
 		var approach := surface.global_basis.inverse() * direction
@@ -1066,13 +1115,14 @@ func _process_combat_wounds(delta: float) -> void:
 		_refresh_wound_care()
 	var arm_injured := combat_wounds.has("arm_days")
 	var leg_injured := combat_wounds.has("leg_days")
+	var prev_keys := combat_wounds.size()
 	var previous_hp := hp
 	hp = WoundRules.advance(combat_wounds, hp, delta, GameState.day_length_seconds, _wound_recovery_mult)
 	if arm_injured != combat_wounds.has("arm_days") or leg_injured != combat_wounds.has("leg_days"):
 		recalculate_stats(false, true)
-	elif hp != previous_hp:
+	elif floori(hp) != floori(previous_hp):
 		_update_hp_bar()
-	else:
+	elif combat_wounds.size() != prev_keys:
 		_refresh_wound_indicator()
 
 
@@ -1599,7 +1649,7 @@ func _set_hit_flash(duration: float) -> void:
 	if _skinned_trial != null:
 		_set_trial_visible(true)
 		_skinned_trial.set_hit_flash(_hit_flash_ratio())
-	else:
+	elif _visual_root != null:
 		CombatVFX.apply_overlay_recursive(_visual_root, CombatVFX.get_hit_flash_material())
 
 
@@ -1608,7 +1658,7 @@ func _update_hit_flash(delta: float) -> void:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
 		if _skinned_trial != null:
 			_skinned_trial.set_hit_flash(_hit_flash_ratio())
-		elif _hit_flash_timer <= 0.0:
+		elif _hit_flash_timer <= 0.0 and _visual_root != null:
 			CombatVFX.apply_overlay_recursive(_visual_root, null)
 
 
@@ -1643,7 +1693,7 @@ func _update_wounded_animation(delta: float) -> void:
 	if _skinned_trial == null:
 		_animator.update(delta, {"is_wounded": true})
 	else:
-		_skinned_trial.update_action("WOUNDED", 0.0, delta, _is_psx_jitter_enabled(), _hit_flash_ratio())
+		_skinned_trial.update_action("WOUNDED", 0.0, delta, _is_psx_jitter_enabled(), _hit_flash_ratio(), unit_id, true)
 	if _state_label != null:
 		_state_label.visible = true
 		_state_label.position = Vector3(0.0, 1.35, 0.0)
@@ -1672,8 +1722,10 @@ func _update_procedural_animation(delta: float) -> void:
 	else:
 		_knockback_vel = Vector3.ZERO
 
-	var horiz_speed := Vector2(velocity.x, velocity.z).length()
-	if _last_anim_pos != Vector3.ZERO and delta > 0.0001:
+	var horiz_speed := 0.0
+	if velocity.x != 0.0 or velocity.z != 0.0:
+		horiz_speed = Vector2(velocity.x, velocity.z).length()
+	if _last_anim_pos != Vector3.ZERO and _last_anim_pos != global_position and delta > 0.0001:
 		var dp := Vector2(global_position.x - _last_anim_pos.x, global_position.z - _last_anim_pos.z).length() / delta
 		horiz_speed = maxf(horiz_speed, dp * 0.85)
 	_last_anim_pos = global_position
@@ -1725,8 +1777,10 @@ func _update_procedural_animation(delta: float) -> void:
 		anim_state = "KITE" if _kiting_this_frame else "WALK"
 	var pose_cadence_id := unit_id if not is_player_controlled and not _mounted else -1
 	var animation_delta := delta * float(_npc_melee_swing.clip_speed) if _npc_melee_swing != null else delta
+	var allow_half_rate := not is_player_controlled and not _mounted and not is_arena_combatant and not is_arena_opponent \
+		and (_npc_melee_swing == null or not bool(_npc_melee_swing.in_contact_window()))
 	_skinned_trial.update_action(anim_state, horiz_speed, animation_delta, not _first_person_hidden and _is_psx_jitter_enabled(),
-		_hit_flash_ratio(), pose_cadence_id)
+		_hit_flash_ratio(), pose_cadence_id, allow_half_rate)
 	if _mounted:
 		_skinned_trial.apply_riding_pose(_riding_leg_spread)
 
@@ -1892,36 +1946,56 @@ func try_equip_from_stockpile() -> void:
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return
-	if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
-		_rigid_wound_visuals.expire(GameState.wound_visual_time)
 	if is_dead:
+		if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
+			_rigid_wound_visuals.expire(GameState.wound_visual_time)
 		_process_dead_corpse(delta)
 		return
-	_refresh_negotiation_prompt()
-	_process_combat_wounds(delta)
+	var sim_dt := delta
+	if not is_player_controlled and not is_arena_combatant and not is_arena_opponent \
+			and not _mounted and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
+			and not _force_full_tick and delta <= 0.025 and is_physics_processing():
+		var cmds_check: Node = GameState.combat_command_system
+		if not (is_instance_valid(cmds_check) and bool(cmds_check.is_reforming(self))):
+			var swing_ok := (_npc_melee_swing == null or not bool(_npc_melee_swing.in_contact_window()))
+			if swing_ok:
+				var frame := Engine.get_physics_frames()
+				if _npc_melee_swing == null and velocity.x == 0.0 and velocity.z == 0.0 and not is_wounded and _attack_cd > 0.10:
+					if ((frame + unit_id) % 3) != 0:
+						return
+					sim_dt = delta * 3.0
+				else:
+					if ((frame + unit_id) & 1) != 0:
+						return
+					sim_dt = delta * 2.0
+	_force_full_tick = false
+	if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
+		_rigid_wound_visuals.expire(GameState.wound_visual_time)
+	if is_leader and faction_id != 0:
+		_refresh_negotiation_prompt()
+	_process_combat_wounds(sim_dt)
 
-	GameState.spatial_index.update_unit(self)
-	_nav_repath_cd = maxf(0.0, _nav_repath_cd - delta)
+	_nav_repath_cd = maxf(0.0, _nav_repath_cd - sim_dt)
 	if _overhaul_route != null:
-		_overhaul_route.advance(delta)
-	_scan_enemy_cd -= delta
-	_scan_wild_cd -= delta
-	_scan_bld_cd -= delta
-	_attack_cd = maxf(0.0, _attack_cd - delta)
-	_npc_guard_remaining = maxf(0.0, _npc_guard_remaining - delta)
+		_overhaul_route.advance(sim_dt)
+	_scan_enemy_cd -= sim_dt
+	_scan_wild_cd -= sim_dt
+	_scan_bld_cd -= sim_dt
+	_attack_cd = maxf(0.0, _attack_cd - sim_dt)
+	_npc_guard_remaining = maxf(0.0, _npc_guard_remaining - sim_dt)
 	if _npc_guard_remaining == 0.0:
 		_npc_parry_ready = false
 	if _npc_stamina < UnitCombatAI.NPC_STAMINA_MAX and _npc_melee_swing == null and _npc_guard_remaining == 0.0:
-		var recovery := maxf(0.0, delta - _npc_rest_delay)
-		_npc_rest_delay = maxf(0.0, _npc_rest_delay - delta)
+		var recovery := maxf(0.0, sim_dt - _npc_rest_delay)
+		_npc_rest_delay = maxf(0.0, _npc_rest_delay - sim_dt)
 		_npc_stamina = minf(UnitCombatAI.NPC_STAMINA_MAX, _npc_stamina + recovery * UnitCombatAI.NPC_STAMINA_REGEN)
-	_pinned_remaining = maxf(0.0, _pinned_remaining - delta)
+	_pinned_remaining = maxf(0.0, _pinned_remaining - sim_dt)
 	if is_staggered():
-		_stagger_remaining = maxf(0.0, _stagger_remaining - delta)
-	_work_sfx_cd = maxf(0.0, _work_sfx_cd - delta)
-	_leader_blessing_cd = maxf(0.0, _leader_blessing_cd - delta)
-	_campfire_heal_cd = maxf(0.0, _campfire_heal_cd - delta)
-	_self_defense_timer = maxf(0.0, _self_defense_timer - delta)
+		_stagger_remaining = maxf(0.0, _stagger_remaining - sim_dt)
+	_work_sfx_cd = maxf(0.0, _work_sfx_cd - sim_dt)
+	_leader_blessing_cd = maxf(0.0, _leader_blessing_cd - sim_dt)
+	_campfire_heal_cd = maxf(0.0, _campfire_heal_cd - sim_dt)
+	_self_defense_timer = maxf(0.0, _self_defense_timer - sim_dt)
 	if _self_defense_timer <= 0.0 or (typeof(_self_defense_target) != TYPE_NIL and not is_instance_valid(_self_defense_target)):
 		_self_defense_target = null
 	if typeof(_target_node) != TYPE_NIL and not is_instance_valid(_target_node):
@@ -1936,26 +2010,27 @@ func _physics_process(delta: float) -> void:
 		_scan_bld = null
 		_scan_bld_cd = 0.0
 	if _unarmed_punch_vis_timer > 0.0:
-		_unarmed_punch_vis_timer = maxf(0.0, _unarmed_punch_vis_timer - delta)
+		_unarmed_punch_vis_timer = maxf(0.0, _unarmed_punch_vis_timer - sim_dt)
 		if _unarmed_punch_vis_timer <= 0.0:
 			_set_hand_mounts_visible(true)
+	var prev_kiting := _kiting_this_frame
 	_kiting_this_frame = false
 	_is_working_this_frame = false
 	_work_activity = UnitAIRoutines.WorkActivity.IDLE
 	if _crop_retry_remaining > 0.0:
-		_crop_retry_remaining = maxf(0.0, _crop_retry_remaining - delta)
+		_crop_retry_remaining = maxf(0.0, _crop_retry_remaining - sim_dt)
 		if _crop_retry_remaining == 0.0:
 			_crop_blocked_field = null
 	if _buff_timer > 0.0:
-		_buff_timer -= delta
+		_buff_timer -= sim_dt
 		if _buff_timer <= 0.0:
 			_buff_speed_mult = 1.0
 			_buff_armor_bonus = 0.0
 
-	_update_hit_flash(delta)
+	_update_hit_flash(sim_dt)
 
 	if is_child:
-		growth_progress += delta / GameData.CHILD_GROWTH_SECONDS
+		growth_progress += sim_dt / GameData.CHILD_GROWTH_SECONDS
 		if growth_progress >= 1.0:
 			is_child = false
 			_rebuild_visual()
@@ -1965,9 +2040,9 @@ func _physics_process(delta: float) -> void:
 				GameState.push_log("%s has grown into adulthood!" % unit_name, "info")
 
 	if is_wounded:
-		_update_wounded_animation(delta)
+		_update_wounded_animation(sim_dt)
 		if is_healing_in_shack:
-			heal(12.0 * delta)
+			heal(12.0 * sim_dt)
 			if hp >= max_hp:
 				is_wounded = false
 				is_healing_in_shack = false
@@ -1985,8 +2060,10 @@ func _physics_process(delta: float) -> void:
 				if faction_id == 0:
 					GameState.push_log("%s fully healed and rejoined your tribe." % unit_name, "success")
 		else:
-			hp = minf(max_hp * 0.50, hp + 0.6 * delta)
-			_update_hp_bar()
+			var prev_wounded_hp := hp
+			hp = minf(max_hp * 0.50, hp + 0.6 * sim_dt)
+			if floori(hp) != floori(prev_wounded_hp):
+				_update_hp_bar()
 			if being_rescued:
 				var rescuer_valid := false
 				if _rescue_shaman != null and is_instance_valid(_rescue_shaman):
@@ -1998,13 +2075,13 @@ func _physics_process(delta: float) -> void:
 					if not r_dead and not r_wounded and not r_revolting and r_role == GameData.Role.SHAMAN and r_fid == original_faction_id:
 						rescuer_valid = true
 				if rescuer_valid and _rescue_lease_timer > 0.0:
-					_rescue_lease_timer = maxf(0.0, _rescue_lease_timer - delta)
+					_rescue_lease_timer = maxf(0.0, _rescue_lease_timer - sim_dt)
 					if _rescue_lease_timer <= 0.0:
 						clear_rescue_claim()
 				else:
 					clear_rescue_claim()
 			if not being_rescued:
-				wounded_timer -= delta
+				wounded_timer -= sim_dt
 				if wounded_timer <= 0.0:
 					if downed_by_faction != -3:
 						_die(null, downed_by_faction)
@@ -2020,7 +2097,7 @@ func _physics_process(delta: float) -> void:
 
 	if faction_id == 0 and not is_leader and not is_child and not is_arena_combatant and not is_out_of_commission():
 		if GameState.warhorn_active and GameState.current_phase == GameData.SchedulePhase.DAY_WORK:
-			_warhorn_fatigue_timer += delta
+			_warhorn_fatigue_timer += sim_dt
 			if _warhorn_fatigue_timer >= 15.0:
 				_warhorn_fatigue_timer = 0.0
 				modify_morale(-3.0)
@@ -2030,16 +2107,17 @@ func _physics_process(delta: float) -> void:
 
 	var recovery_goal := global_position
 	if arena_recovery_remaining > 0.0:
-		recovery_goal = _process_arena_convalescence(delta)
+		recovery_goal = _process_arena_convalescence(sim_dt)
 
 	if is_player_controlled:
 		if typeof(_target_node) != TYPE_NIL:
 			_clear_gather_job()
 		# PlayerController drives velocity and attacks directly
-		_update_procedural_animation(delta)
+		_update_procedural_animation(sim_dt)
 		return
 
-	_ai_think_cd -= delta
+	_ai_think_cd -= sim_dt
+	var had_swing := _npc_melee_swing != null
 	if is_staggered() or _npc_melee_swing != null or _npc_guard_remaining > 0.0:
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -2050,34 +2128,70 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0.0
 			velocity.z = 0.0
 	elif faction_id == -1:
-		_process_wild_wanderer(delta)
+		_process_wild_wanderer(sim_dt)
 	elif faction_id == -2 or is_revolting:
-		_process_rebel_ai(delta)
+		_process_rebel_ai(sim_dt)
 	elif is_caveman:
-		_process_feral_caveman(delta)
+		_process_feral_caveman(sim_dt)
+	elif role == GameData.Role.WARRIOR and not is_leader and not is_arena_combatant and not is_arena_opponent \
+			and _scan_enemy != null and is_instance_valid(_scan_enemy):
+		var strike_r: float = (_cached_approach_reach if _cached_approach_reach > 0.0 else attack_range) + 0.08
+		var out_of_strike: bool = global_position.distance_squared_to((_scan_enemy as Node3D).global_position) > strike_r * strike_r
+		var frame := Engine.get_physics_frames()
+		var skip_ai := false
+		if _attack_cd > 0.15:
+			skip_ai = ((frame + unit_id) % 6) != 0
+		elif out_of_strike or _attack_cd > 0.0:
+			skip_ai = ((frame + unit_id) & 3) != 0
+		if skip_ai:
+			_kiting_this_frame = prev_kiting
+		else:
+			_process_tribal_ai(sim_dt)
 	else:
-		_process_tribal_ai(delta)
+		_process_tribal_ai(sim_dt)
 
 	if _work_activity != UnitAIRoutines.WorkActivity.GATHER and typeof(_target_node) != TYPE_NIL:
 		_target_node = null
 
-	if not is_on_floor():
-		velocity.y -= 24.0 * delta
-	else:
-		velocity.y = 0.0
-
-	if GameState.get_overhaul_navigation() != null or not (is_on_floor() and velocity.x == 0.0 and velocity.z == 0.0 and _knockback_vel == Vector3.ZERO and _last_move_idle):
-		move_on_ground(delta)
+	var nav := GameState.get_overhaul_navigation()
+	var cmds: Node = GameState.combat_command_system
+	var use_open_npc: bool = (nav != null and not is_player_controlled and not is_arena_combatant
+		and not is_arena_opponent and not _mounted and _knockback_vel == Vector3.ZERO
+		and not (is_instance_valid(cmds) and bool(cmds.is_reforming(self))))
+	var moved_open := false
+	if use_open_npc:
+		if _overhaul_motion == null:
+			_overhaul_motion = OverhaulMotion.new()
+			floor_max_angle = deg_to_rad(40.0)
+			floor_snap_length = 0.48
+		moved_open = _overhaul_motion.move_open_ground_npc(self, nav, sim_dt, GameState.spatial_index)
+		if not moved_open:
+			_force_full_tick = true
+	if moved_open:
 		_clamp_to_world_bounds()
-	_last_move_idle = is_on_floor() and velocity.x == 0.0 and velocity.z == 0.0
-	if not _kiting_this_frame and Vector2(velocity.x, velocity.z).length() > 0.25:
-		var look_p := global_position + Vector3(velocity.x, 0.0, velocity.z)
-		look_at(look_p, Vector3.UP)
+		_last_move_idle = velocity.x == 0.0 and velocity.z == 0.0
+	else:
+		if not is_on_floor():
+			velocity.y -= 24.0 * delta
+		else:
+			velocity.y = 0.0
+		var moving_horiz := velocity.x != 0.0 or velocity.z != 0.0
+		if nav != null or not (is_on_floor() and not moving_horiz and _knockback_vel == Vector3.ZERO and _last_move_idle):
+			move_on_ground(delta, sim_dt / delta if delta > 0.0001 else 1.0)
+			_clamp_to_world_bounds()
+		_last_move_idle = is_on_floor() and velocity.x == 0.0 and velocity.z == 0.0
+	if global_position != _last_indexed_pos:
+		_last_indexed_pos = global_position
+		GameState.spatial_index.update_unit(self)
+	if not _kiting_this_frame and (velocity.x * velocity.x + velocity.z * velocity.z) > 0.0625:
+		var desired_yaw := atan2(-velocity.x, -velocity.z)
+		if absf(angle_difference(rotation.y, desired_yaw)) > 0.02:
+			rotation.y = desired_yaw
 	if _is_working_this_frame:
 		play_work_sound()
-	_update_procedural_animation(delta)
+	_update_procedural_animation(sim_dt)
 	if _npc_melee_swing != null:
-		UnitCombatAI.advance_melee(self, delta)
+		UnitCombatAI.advance_melee(self, sim_dt if had_swing else delta)
 
 
 func play_work_sound() -> void:
@@ -2308,16 +2422,23 @@ const NAV_DIRECT_RANGE := 6.0
 const NAV_WAYPOINT_REACH := 2.2
 
 
-func move_on_ground(delta: float) -> void:
+func move_on_ground(delta: float, velocity_scale: float = 1.0) -> void:
 	var nav := GameState.get_overhaul_navigation()
 	if nav == null:
-		move_and_slide()
+		if velocity_scale != 1.0:
+			velocity.x *= velocity_scale
+			velocity.z *= velocity_scale
+			move_and_slide()
+			velocity.x /= velocity_scale
+			velocity.z /= velocity_scale
+		else:
+			move_and_slide()
 		return
 	if _overhaul_motion == null:
 		_overhaul_motion = OverhaulMotion.new()
 		floor_max_angle = deg_to_rad(40.0)
 		floor_snap_length = 0.48
-	_overhaul_motion.move(self, nav, delta, not is_player_controlled)
+	_overhaul_motion.move(self, nav, delta, not is_player_controlled, velocity_scale)
 
 
 func _nav_waypoint(target_pos: Vector3) -> Vector3:
@@ -2361,8 +2482,8 @@ func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) 
 	var goal := target_pos
 	var raw := target_pos - global_position
 	raw.y = 0.0
-	var gate_clear: bool = GameState.valley_nav.has_gate_clearance(global_position, target_pos)
 	var using_overhaul := GameState.get_overhaul_navigation() != null
+	var gate_clear: bool = true if using_overhaul else GameState.valley_nav.has_gate_clearance(global_position, target_pos)
 	if using_overhaul or follow_route or raw.length_squared() > NAV_DIRECT_RANGE * NAV_DIRECT_RANGE or not gate_clear:
 		goal = _nav_waypoint(target_pos)
 	var diff := goal - global_position
@@ -2420,7 +2541,8 @@ func _find_nearest_prey(max_dist: float) -> Node:
 
 
 func _set_hand_mounts_visible(vis: bool) -> void:
-	HumanMeshBuilder.set_hand_mounts_visible(_visual_root, vis)
+	if _visual_root != null:
+		HumanMeshBuilder.set_hand_mounts_visible(_visual_root, vis)
 	if _skinned_trial != null:
 		_skinned_trial.set_hand_mounts_visible(vis)
 
@@ -2486,11 +2608,14 @@ func _find_cached_enemy_near_point(point: Vector3, radius: float) -> Node:
 			return null
 		if (_cache_alive(_scan_enemy) and not _scan_enemy.is_wounded
 				and GameState.is_hostile(faction_id, _scan_enemy.faction_id)
-				and ArenaRules.allows_attack(self, _scan_enemy)):
+				and (not GameState.is_arena_bout_active() or ArenaRules.allows_attack(self, _scan_enemy))):
 			return _scan_enemy
-	_scan_enemy_cd = _scan_jitter()
 	_scan_enemy_radius = radius
 	_scan_enemy = _find_enemy_near_point(point, radius)
+	if _scan_enemy != null and global_position.distance_squared_to((_scan_enemy as Node3D).global_position) <= 9.0:
+		_scan_enemy_cd = randf_range(0.80, 1.20)
+	else:
+		_scan_enemy_cd = _scan_jitter()
 	return _scan_enemy
 
 

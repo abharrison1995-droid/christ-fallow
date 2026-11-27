@@ -1,7 +1,6 @@
 extends "res://scripts/entities/skinned_tribesman_trial.gd"
 
 const PILOT_FLAG := "--crag-born-trial"
-const PROCEDURAL_ROSTER_FLAG := "--procedural-roster"
 const BODIES := "res://assets/models/characters/lineages"
 const LINEAGE_KEYS := {
 	GameData.Lineage.CRAG_BORN: "crag_born",
@@ -127,10 +126,6 @@ var _equipped_armor_id: String = ""
 var _force_obsidian_weapon: bool = false
 
 
-static func enabled() -> bool:
-	return not (PROCEDURAL_ROSTER_FLAG in OS.get_cmdline_user_args())
-
-
 static func supports_lineage(lineage: int) -> bool:
 	return LINEAGE_KEYS.has(lineage)
 
@@ -174,6 +169,8 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	if not _animation.has_animation(_idle_clip) or not _animation.has_animation(_walk_clip):
 		return false
 
+	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true)
+
 	if KIT_ITEMS.has(class_key):
 		for item in KIT_ITEMS[class_key]:
 			if not _mount(skeleton, item[0], item[1], item[2], item[3], Basis.from_euler(item[4])):
@@ -212,10 +209,14 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 		if not _mount(skeleton, "Chest", "Chestwear", "forager/workwear", Vector3(0, 0, -0.038)):
 			return false
 
+	for child in skeleton.get_children():
+		if child is BoneAttachment3D:
+			var keep_stone := child.name == "Weapon" or child.name == "Offhand"
+			_body_materials.append_array(merge_and_apply_materials(mesh_factory, child, faction_color, keep_stone, false))
+
 	_equipped_weapon_id = _default_weapon_for_kit(class_key)
 	_equipped_armor_id = "BONE_GUARD" if class_key == "SPEARMAN" else "NONE"
 
-	_body_materials = apply_materials(mesh_factory, model, faction_color)
 	if _body_materials.is_empty():
 		return false
 	if COMBAT_CLIPS.has(class_key):
@@ -285,12 +286,11 @@ func _collect_tier_surfaces(skeleton: Skeleton3D) -> void:
 				continue
 			for surface in range(mesh_node.mesh.get_surface_count()):
 				var source := mesh_node.mesh.surface_get_material(surface)
-				if source != null and _resolve_texture_kind(source.resource_name) == "stone":
-					var shader := mesh_node.get_surface_override_material(surface) as ShaderMaterial
-					if shader != null:
-						if not shader.has_meta("base_tint"):
-							shader.set_meta("base_tint", shader.get_shader_parameter("base_color"))
-						_tier_surfaces.append(shader)
+				var shader := mesh_node.get_surface_override_material(surface) as ShaderMaterial
+				if shader != null and (shader.has_meta("stone_tier_surface") or (source != null and _resolve_texture_kind(source.resource_name) == "stone")):
+					if not shader.has_meta("base_tint"):
+						shader.set_meta("base_tint", shader.get_shader_parameter("base_color"))
+					_tier_surfaces.append(shader)
 
 
 func _rebuild_body_material_list() -> void:
@@ -336,14 +336,14 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			if w_path != "" and _mount_glb(_skeleton, "Hand.R", "Weapon", w_path, tf.get("offset", GRIP_R), w_basis):
 				var w_slot := _skeleton.get_node_or_null("Weapon")
 				if w_slot != null:
-					apply_materials(mesh_factory, w_slot, _faction_color)
+					merge_and_apply_materials(mesh_factory, w_slot, _faction_color, true, false)
 			var o_path: String = str(wdef.get("offhand_glb", ""))
 			if o_path != "":
 				var o_basis := Basis.from_euler(tf.get("offhand_rot", Vector3(-0.70, 0.0, 0.0)))
 				if _mount_glb(_skeleton, "Hand.L", "Offhand", o_path, tf.get("offhand_offset", GRIP_L), o_basis):
 					var o_slot := _skeleton.get_node_or_null("Offhand")
 					if o_slot != null:
-						apply_materials(mesh_factory, o_slot, _faction_color)
+						merge_and_apply_materials(mesh_factory, o_slot, _faction_color, true, false)
 			_update_clips_for_weapon(weapon_id)
 			_collect_tier_surfaces(_skeleton)
 			_equipped_weapon_id = weapon_id
@@ -382,7 +382,7 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			if a_path != "" and _mount_glb(_skeleton, "Chest", "Armor", a_path, a_off):
 				_armor = _skeleton.get_node_or_null("Armor") as Node3D
 				if _armor != null:
-					var armor_mats := apply_materials(mesh_factory, _armor, _faction_color)
+					var armor_mats := merge_and_apply_materials(mesh_factory, _armor, _faction_color, false, false)
 					var a_tint: Color = adef.get("tint", Color.WHITE)
 					if a_tint != Color.WHITE:
 						for smat in armor_mats:
@@ -455,6 +455,8 @@ func _mount_glb(skeleton: Skeleton3D, bone_name: String, slot_name: String, glb_
 	slot.bone_name = bone_name
 	skeleton.add_child(slot)
 	slot.add_child(item)
+	for node in item.find_children("*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Gear is authored in Godot model axes. Convert the rest-axis offset to bone space.
 	var inverse_rest := skeleton.get_bone_global_rest(bone).basis.inverse()
 	item.transform = Transform3D(inverse_rest * orientation, inverse_rest * offset)

@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Gate G2 is approved.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout and directed development to continue. The local `overhaul-o3` tag points at the reviewed build and `overhaul-o4a` marks the completed progression rules. O0, O1, O2, and O13 are complete. The owner accepted O4b on 26 November 2026 with one final pacing adjustment. The `overhaul-o4b` tag marks the accepted checkpoint. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
+**Gate G2 is approved and Phase O5 is complete (`overhaul-o5`).** On 25 November 2026, the owner accepted the Crown Ridges playable blockout (`overhaul-o3`). O0, O1, O2, O13, and O4a (`overhaul-o4a`) are complete. The owner accepted O4b on 26 November 2026 (`overhaul-o4b`). On 27 November 2026, Phase O5 (`C6` 30-versus-30 60 fps battle gate, `--procedural-roster` retirement, and full O5 verification sweep) closed cleanly and was tagged `overhaul-o5`. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -41,9 +41,39 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Qualify O5 battle performance.** The O5e layout B command strip, guide, and scripted Arena comparison are verified. Streamed triangle colliders cut ground sweep cost while keeping the terrain routes and posed contact verified. The latest default 30-versus-30 run took 204.58 ms at median and 227.75 ms p95. Measure per-unit AI and animation costs on the new collider baseline, then reduce repeated work while retaining posed contact. The case still needs to hold 60 fps on the AMD host at 1600×900 default settings, and `--procedural-roster` retirement plus the final O5 verification sweep remain required before the `overhaul-o5` exit tag. Continue through O6 and O7 after that gate and keep O14–O16 queued after O12. [O5](OVERHAUL_PLAN.md#o5--combat-overhaul) · [Collider results and logs](PERFORMANCE.md#o5-terrain-collider-sweep-cost)
+2. **Continue with Phase O6 (Map UI) and Phase O7.** Phase O5 is closed and tagged `overhaul-o5`: both unprofiled 1600×900 default Forward+ Vulkan `battle-30` benchmarks cleared 60 fps (`15.869 ms` and `14.919 ms` median wall frame), `--procedural-roster` is retired for human units, and all O5 regression suites exited `0`. Continue through [O6](OVERHAUL_PLAN.md#o6--map-ui), [O7](OVERHAUL_PLAN.md), and the Awakening Valley / Sunbough Forest vertical slice while keeping O14–O16 queued after O12. [C6 qualification](PERFORMANCE.md#o5-c6-60-fps-battle-qualification) · [O5 exit ledger](#o5-exit-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are approved and Wave 10A–10D exports are staged on `overhaul-assets`. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O5 exit verification
+
+Phase O5 closed with `--procedural-roster` retired from [CragBornTrial](../scripts/entities/crag_born_trial.gd), [HumanUnit](../scripts/entities/human_unit.gd), and all unit verifiers (`HumanMeshBuilder` stays only for Awakening character preview and the showcase scene), two passing `1600×900` default Forward+ Vulkan `battle-30` runs (`15.869 ms` and `14.919 ms` median wall frame, `<= 16.7 ms`), and zero failures across the post-edit sequential sweep on AMD Radeon Graphics with isolated `%TEMP%` app data and `--height-dir=%TEMP%/cf-o4b-tiles`.
+
+| Script | Engine flags | Game args | Outcome & assertions | Log |
+| --- | --- | --- | --- | --- |
+| `benchmark_campaign_frames` (#1) | `--resolution 1600x900 --disable-vsync --max-fps 0 --quit-after 500` | `--scenario=battle-30 --warmup=45 --samples=100` | Exit 0: wall `15.869 ms` median (`29.722 ms` p95), phys `7.431 ms`, GPU `8.115 ms`, render CPU `2.131 ms`, `1427` draws, standing `[30, 30]`, swings `[10, 4]` | `%TEMP%/c6-final-bench-01/godot.log` |
+| `benchmark_campaign_frames` (#2) | `--resolution 1600x900 --disable-vsync --max-fps 0 --quit-after 500` | `--scenario=battle-30 --warmup=45 --samples=100` | Exit 0: wall `14.919 ms` median (`19.988 ms` p95), phys `7.119 ms`, GPU `7.675 ms`, render CPU `2.055 ms`, `1427` draws, standing `[30, 30]`, swings `[6, 7]` | `%TEMP%/c6-final-bench-02/godot.log` |
+| `verify_npc_melee` | `--fixed-fps 60 --disable-vsync --disable-render-loop --quit-after 3500` | `--rank-duels` | Exit 0 (`NPC MELEE VERIFICATION PASSED (31 checks)`) | `%TEMP%/o5-final-01-npc-melee/godot.log` |
+| `verify_chieftain_combat` | `--fixed-fps 60 --disable-vsync --quit-after 1800` | — | Exit 0 (`CHIEFTAIN COMBAT VERIFICATION PASSED (35 checks)`) | `%TEMP%/o5-final-02-chieftain/godot.log` |
+| `verify_downed_combat` | `--fixed-fps 60 --disable-vsync --quit-after 2000` | — | Exit 0 (`DOWNED COMBAT VERIFICATION PASSED (30 checks)`) | `%TEMP%/o5-final-03-downed/godot.log` |
+| `verify_combat_wounds` | `--fixed-fps 60 --disable-vsync --quit-after 2000` | — | Exit 0 (`COMBAT WOUND VERIFICATION PASSED (32 checks)`) | `%TEMP%/o5-final-04-wounds/godot.log` |
+| `verify_combat_feedback` | `--fixed-fps 60 --disable-vsync --quit-after 2500` | `--out-dir=<scratch>` | Exit 0 (`COMBAT FEEDBACK PASSED (33/33 checks)`) | `%TEMP%/o5-final-05-feedback/godot.log` |
+| `verify_projectile_impacts` | `--fixed-fps 60 --disable-vsync --quit-after 2000` | — | Exit 0 (`PROJECTILE IMPACT VERIFICATION PASSED (13 checks)`) | `%TEMP%/o5-final-06-proj/godot.log` |
+| `verify_o5e_arena_controls` (UI) | `--fixed-fps 60 --disable-vsync --quit-after 3000` | `--out-dir=<scratch> --controls-only --capture` | Exit 0 (`O5E ARENA CONTROLS PASSED layout=B checks_failed=0`, 22 PASS) | `%TEMP%/o5-final-07-o5e-ctrl/godot.log` |
+| `verify_o5e_arena_controls` (Matrix) | `--fixed-fps 60 --disable-vsync --disable-render-loop --quit-after 34000` | `--out-dir=<scratch>` | Exit 0 (`O5E ARENA CONTROLS PASSED layout=B checks_failed=0`, 38 PASS) | `%TEMP%/o5-s3b-07-o5e-matrix/godot.log` |
+| `verify_arena_trials` | `--fixed-fps 60 --disable-vsync --disable-render-loop --quit-after 10000` | — | Exit 0 (`ARENA TRIALS VERIFICATION PASSED (135 checks)`) | `%TEMP%/o5-s3b-08-arena/godot.log` |
+| `verify_equipment_system` | `--fixed-fps 60 --disable-vsync --quit-after 10000` | — | Exit 0 (`EQUIPMENT SYSTEM VERIFICATION PASSED (221 checks)`) | `%TEMP%/o5-final-09-equip/godot.log` |
+| `verify_first_person_pov` | `--fixed-fps 60 --disable-vsync --quit-after 10000` | `--out-dir=<scratch>` | Exit 0 (`FIRST PERSON POV VERIFICATION PASSED`, 148 PASS) | `%TEMP%/o5-final-10-fp-pov/godot.log` |
+| `verify_audio_system` | `--fixed-fps 60 --disable-vsync --quit-after 10000` | `--combat-cues` | Exit 0 (`COMBAT CUE VERIFICATION PASSED (22 checks)`) | `%TEMP%/o5-final-11-audio/godot.log` |
+| `verify_warband_rally` | `--fixed-fps 60 --disable-vsync --quit-after 12000` | `--out-dir=<scratch>` | Exit 0 (`WARBAND RALLY VERIFICATION PASSED`, 28 PASS) | `%TEMP%/o5-final-12-rally/godot.log` |
+| `verify_overhaul_terrain` | `--fixed-fps 60 --disable-vsync --quit-after 12000` | `--walk` | Exit 0 (`CROWN RIDGES FORWARD+ TERRAIN PASSED`, 33 PASS) | `%TEMP%/o5-final-14-terrain-walk/godot.log` |
+| `verify_overhaul_grounding` | `--fixed-fps 60 --disable-vsync --quit-after 8500` | `--out-dir=<scratch>` | Exit 0 (`CROWN RIDGES GAMEPLAY GROUNDING PASSED`, 20 PASS) | `%TEMP%/o5-final-15-grounding/godot.log` |
+| `verify_crag_born` | `--fixed-fps 60 --disable-vsync --quit-after 3500` | `--out-dir=<scratch>` | Exit 0 (`CRAG-BORN PILOT PASSED`) | `%TEMP%/o5-s3c-16-crag-full/godot.log` |
+| `verify_skinned_lineages` | `--fixed-fps 60 --disable-vsync --quit-after 3500` | `--out-dir=<scratch>` | Exit 0 (`SKINNED LINEAGES VERIFICATION PASSED`) | `%TEMP%/o5-s3c-17-lineages/godot.log` |
+| `verify_role_kits` | `--fixed-fps 60 --disable-vsync --quit-after 3500` | `--out-dir=<scratch>` | Exit 0 (`ROLE KIT VERIFICATION PASSED`) | `%TEMP%/o5-s3b-18-role-kits/godot.log` |
+| `verify_flintmask_scout` | `--fixed-fps 60 --disable-vsync --quit-after 3500` | `--out-dir=<scratch>` | Exit 0 (`FLINTMASK SCOUT VERIFICATION PASSED`) | `%TEMP%/o5-s3c-19-scout/godot.log` |
+| `verify_campaign_save` | `--fixed-fps 60 --disable-vsync --disable-render-loop --quit-after 10000` | — | Exit 0 (`CAMPAIGN SAVE VERIFICATION PASSED (190 checks)`) | `%TEMP%/o5-final-20-save/godot.log` |
+| `verify_distant_colonies` | `--fixed-fps 60 --disable-vsync --quit-after 10000` | — | Exit 0 (`DISTANT COLONIES VERIFICATION PASSED`, 25 PASS, `gain_diff=0.078`) | `%TEMP%/o5-final-21-distant/godot.log` |
 
 ### O5a damage model checkpoint
 

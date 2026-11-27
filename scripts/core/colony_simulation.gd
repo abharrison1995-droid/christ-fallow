@@ -16,7 +16,7 @@ const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
 const TICK_INTERVAL := 0.25
 const HYSTERESIS_INTERVAL := 1.0
-const HYSTERESIS_STARTUP_DELAY := 5.0
+const HYSTERESIS_STARTUP_DELAY := 0.4
 const BIRTH_CHECK_INTERVAL := 14.0 * Data.DAILY_INTERVAL_MULT
 const BIRTH_FOOD_COST := 10.0
 const SHAMAN_PRAYER_INTERVAL := 4.0 * Data.DAILY_INTERVAL_MULT
@@ -29,7 +29,7 @@ static var food_trip_factor: float = 1.25
 var colonies: Dictionary = {}
 var auto_hysteresis: bool = true
 var _tick_accum: float = 0.0
-var _hyst_accum: float = 0.0
+var _hyst_accum: float = HYSTERESIS_INTERVAL
 var _campaign_elapsed: float = 0.0
 var _last_state: Node = null
 var last_battle_reports: Array = []
@@ -40,7 +40,7 @@ func reset() -> void:
 	last_battle_reports.clear()
 	auto_hysteresis = true
 	_tick_accum = 0.0
-	_hyst_accum = 0.0
+	_hyst_accum = HYSTERESIS_INTERVAL
 	_campaign_elapsed = 0.0
 	_last_state = null
 
@@ -1088,7 +1088,7 @@ func restore(data: Dictionary, state: Node) -> void:
 	last_battle_reports.clear()
 	_last_state = state
 	_tick_accum = 0.0
-	_hyst_accum = 0.0
+	_hyst_accum = HYSTERESIS_INTERVAL
 	_campaign_elapsed = 0.0
 	for k in data:
 		var d: Dictionary = data[k]

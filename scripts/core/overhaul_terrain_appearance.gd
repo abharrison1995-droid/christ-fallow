@@ -19,6 +19,8 @@ const STYLE := {
 var _layout: Layout
 var _region_biomes: Dictionary = {}
 var _haze_initialized := false
+var _last_haze_point := Vector2.INF
+var _cached_biome := "valley"
 
 
 func _init(layout: Layout) -> void:
@@ -87,7 +89,10 @@ func _feature_mask(world: Rect2) -> ImageTexture:
 
 
 func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:
-	var style: Array = STYLE[_biome_at(point)]
+	if not _haze_initialized or point.distance_squared_to(_last_haze_point) >= 4.0:
+		_last_haze_point = point
+		_cached_biome = _biome_at(point)
+	var style: Array = STYLE[_cached_biome]
 	var weight := 1.0 - exp(-2.3 * delta) if _haze_initialized else 1.0
 	if not _haze_initialized:
 		_haze_initialized = true

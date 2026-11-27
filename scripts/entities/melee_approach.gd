@@ -24,7 +24,7 @@ func steer(unit: CharacterBody3D, target: Node3D, speed: float) -> bool:
 	var at := unit.global_position
 	var target_position := target.global_position
 	var target_id := target.get_instance_id()
-	if _last_frame != frame - 1 or _target_id != target_id or _revision != nav.revision \
+	if frame - _last_frame > 4 or _target_id != target_id or _revision != nav.revision \
 			or _target_at.distance_squared_to(target_position) > LANE_SPACING * LANE_SPACING:
 		_target_id = target_id
 		_target_at = target_position
@@ -74,7 +74,7 @@ func _choose_lane(unit: CharacterBody3D, at: Vector3, target_position: Vector3, 
 			blocker = minf(blocker, local.y)
 		allies.append(local)
 		var plan: RefCounted = other._melee_approach
-		if plan != null and plan._goal != Vector3.INF and plan._last_frame >= _last_frame - 1:
+		if plan != null and plan._goal != Vector3.INF and plan._last_frame >= _last_frame - 4:
 			var destination: Vector3 = plan._goal - at
 			reserved.append(Vector2(destination.dot(side), destination.dot(forward)))
 	if blocker == INF:

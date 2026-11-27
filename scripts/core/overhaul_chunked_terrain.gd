@@ -3,8 +3,8 @@ extends Node3D
 
 const Heightfield = preload("res://scripts/core/overhaul_heightfield.gd")
 const ChunkMesh = preload("res://scripts/core/overhaul_terrain_mesh.gd")
-const SPLIT_DISTANCE := 3.0
-const MERGE_DISTANCE := 3.35
+const SPLIT_DISTANCE := 2.0
+const MERGE_DISTANCE := 2.25
 const LOD_RESELECT_M := 3.0
 const RENDER_TASK_LIMIT := 6
 const COLLISION_TASK_LIMIT := 4
@@ -46,6 +46,8 @@ var _scenario := RID()
 var _space := RID()
 var _frame := 0
 var _last_lod_camera := Vector2.INF
+var _last_collision_center := Vector2i(999999, 999999)
+var _collision_settled := false
 var _retired_this_frame := 0
 var _metrics := {"mesh_commits": 0, "collision_commits": 0, "mesh_commit_usec_max": 0,
 	"collision_commit_usec_max": 0, "stream_usec_max": 0}
@@ -57,6 +59,8 @@ func start(field: Heightfield, surface: Material) -> void:
 	_material = surface
 	_frame = 0
 	_last_lod_camera = Vector2.INF
+	_last_collision_center = Vector2i(999999, 999999)
+	_collision_settled = false
 	_scenario = get_world_3d().scenario
 	_space = get_world_3d().space
 	for z in range(0, Heightfield.WORLD_QUADS, ChunkMesh.ROOT_QUADS):
@@ -250,6 +254,7 @@ func _commit_meshes() -> bool:
 		RenderingServer.mesh_add_surface_from_arrays(chunk.mesh, RenderingServer.PRIMITIVE_TRIANGLES, result[1])
 		RenderingServer.mesh_surface_set_material(chunk.mesh, 0, _material.get_rid())
 		chunk.instance = RenderingServer.instance_create2(chunk.mesh, _scenario)
+		RenderingServer.instance_geometry_set_cast_shadows_setting(chunk.instance, RenderingServer.SHADOW_CASTING_SETTING_OFF)
 		var corner := chunk.area.position
 		RenderingServer.instance_set_transform(chunk.instance, Transform3D(Basis.IDENTITY, Vector3(corner.x, 0.0, corner.y)))
 		RenderingServer.instance_set_visible(chunk.instance, false)
@@ -291,6 +296,8 @@ static func _valid_collision_key(key: Vector2i) -> bool:
 
 
 func _stream_collision(center: Vector2i) -> void:
+	if center == _last_collision_center and _collision_settled and _collision_tasks.is_empty() and _collision_ready.is_empty():
+		return
 	_collect_tasks(_collision_tasks)
 	_commit_collision(center)
 	var needed: Array[Vector2i] = []
@@ -310,6 +317,8 @@ func _stream_collision(center: Vector2i) -> void:
 		if _collision_distance(key, center) > COLLISION_RADIUS_CHUNKS + 1:
 			_free_collision(_collision[key])
 			_collision.erase(key)
+	_last_collision_center = center
+	_collision_settled = needed.is_empty() and _collision_tasks.is_empty() and _collision_ready.is_empty()
 
 
 static func _collision_distance(a: Vector2i, b: Vector2i) -> int:

@@ -27,6 +27,7 @@ var duration: float
 var clip_speed := 1.0
 var finished := false
 var _rig: Node3D
+var _target_is_human := false
 var _originally_hostile: bool
 var _aim: Vector3
 var _reference: Vector3
@@ -34,6 +35,10 @@ var _strike_phase: float
 var _elapsed := 0.0
 var _connected := false
 var _previous := PackedVector3Array()
+
+
+func in_contact_window() -> bool:
+	return not finished and _elapsed >= duration * (_strike_phase - 0.20) and _elapsed <= duration * (_strike_phase + 0.18)
 
 
 static func rank_skill(rank: int) -> float:
@@ -90,7 +95,8 @@ func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictio
 	duration = _rig.melee_clip_length(action)
 	_reference = _rig.melee_aim_reference(action, _strike_phase)
 	_originally_hostile = enemy.get("faction_id") != null and GameState.is_hostile(faction, enemy.faction_id)
-	if enemy.has_method("get_equipped_weapon_id"):
+	_target_is_human = enemy.has_method("get_equipped_weapon_id")
+	if _target_is_human:
 		var bone := aimed_bone(attacker.melee_rank, enemy.get_equipped_armor_id(), randf())
 		_aim = enemy._skinned_trial.melee_zone_aim(bone)
 	else:
@@ -124,8 +130,9 @@ func advance(attacker: Node3D, delta: float) -> Dictionary:
 		finished = true
 		return {}
 	var aim_weight := smoothstep(0.08, active_start, phase) * (1.0 - smoothstep(active_end, 0.96, phase))
-	_rig.aim_melee_weapon(_reference, _aim, aim_weight, MAX_AIM_ANGLE)
-	if _connected or phase > active_end:
+	if aim_weight > 0.0 and (in_contact_window() or not _rig.last_update_deferred):
+		_rig.aim_melee_weapon(_reference, _aim, aim_weight, MAX_AIM_ANGLE)
+	if _connected or phase > active_end or phase < active_start - 0.05:
 		return {}
 	var segment: PackedVector3Array = _rig.weapon_segment()
 	var hit := {}
@@ -139,28 +146,39 @@ func advance(attacker: Node3D, delta: float) -> Dictionary:
 
 
 func _available_target(attacker: Node3D) -> bool:
-	if not is_instance_valid(target) or not ArenaRules.allows_attack(attacker, target) or target.get("is_dead") == true:
+	if not is_instance_valid(target):
 		return false
-	if target.get("is_wounded") == true:
-		return target.can_receive_finisher(faction)
+	if GameState.is_arena_bout_active() and not ArenaRules.allows_attack(attacker, target):
+		return false
+	if _target_is_human:
+		if target.is_dead:
+			return false
+		if target.is_wounded:
+			return target.can_receive_finisher(faction)
+		var tf: int = target.faction_id
+		return not GameState.has_truce(faction, tf) and (not _originally_hostile or GameState.is_hostile(faction, tf))
+	if not ArenaRules.allows_attack(attacker, target) or target.get("is_dead") == true:
+		return false
 	var target_faction: Variant = target.get("faction_id")
 	return target_faction == null or (not GameState.has_truce(faction, target_faction)
 		and (not _originally_hostile or GameState.is_hostile(faction, target_faction)))
 
 
 func _sweep(segment: PackedVector3Array) -> Dictionary:
-	var human := target.has_method("get_equipped_weapon_id")
-	var rig: Node3D = target._skinned_trial if human else null
-	if human and not is_instance_valid(rig):
+	var rig: Node3D = target._skinned_trial if _target_is_human else null
+	if _target_is_human and not is_instance_valid(rig):
 		return {}
 	var padding := 0.06 if heavy else 0.035
+	var tpos := target.global_position
+	if tpos.distance_squared_to(segment[0]) > 6.25 and tpos.distance_squared_to(segment[1]) > 6.25:
+		return {}
 	var hit := _contact(rig, segment[0], segment[1], padding)
 	if not hit.is_empty() or _previous.is_empty():
 		return hit
 	# Check both moving ends and an intermediate shaft when the weapon crosses its own width within a tick.
 	var a := _previous[0]
 	var b := _previous[1]
-	if maxf(a.distance_squared_to(segment[0]), b.distance_squared_to(segment[1])) <= padding * padding:
+	if maxf(a.distance_squared_to(segment[0]), b.distance_squared_to(segment[1])) <= 0.10 * 0.10:
 		return {}
 	hit = _contact(rig, a, segment[0], padding)
 	if hit.is_empty():

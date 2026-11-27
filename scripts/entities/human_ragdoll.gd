@@ -14,13 +14,37 @@ const BONES := {
 }
 
 static var _last_build_frame := -1
+static var _cam_cache_frame := -1
+static var _cached_camera: Camera3D
+
+
+static func _current_camera(node: Node3D) -> Camera3D:
+	var frame := Engine.get_physics_frames()
+	if frame != _cam_cache_frame:
+		_cam_cache_frame = frame
+		var vp := node.get_viewport()
+		_cached_camera = vp.get_camera_3d() if vp != null else null
+	return _cached_camera if is_instance_valid(_cached_camera) else null
+
+
+static func focus_distance_squared(node: Node3D, leader: Node3D) -> float:
+	var pos := node.global_position
+	var best := INF
+	var camera := _current_camera(node)
+	if camera != null:
+		best = pos.distance_squared_to(camera.global_position)
+	if leader != null and is_instance_valid(leader):
+		best = minf(best, pos.distance_squared_to(leader.global_position))
+	return best
 
 
 static func is_near_detail_source(unit: Node3D, leader: Node3D) -> bool:
-	var camera := unit.get_viewport().get_camera_3d()
 	var range_squared := FULL_DETAIL_METRES * FULL_DETAIL_METRES
-	return (camera != null and unit.global_position.distance_squared_to(camera.global_position) <= range_squared) or \
-		(leader != null and unit.global_position.distance_squared_to(leader.global_position) <= range_squared)
+	var pos := unit.global_position
+	if leader != null and pos.distance_squared_to(leader.global_position) <= range_squared:
+		return true
+	var camera := _current_camera(unit)
+	return camera != null and pos.distance_squared_to(camera.global_position) <= range_squared
 
 
 static func request_build_slot() -> bool:

@@ -206,6 +206,8 @@ func contact_flags(point: Vector2) -> int:
 	var cell := cell_for(point)
 	if not inside(cell):
 		return OUTSIDE
+	if (cells[cell.y * CELL_COUNT + cell.x] & (CLIFF | DEEP_WATER | LAVA | SHALLOWS)) == 0:
+		return 0
 	var features = _features.get(cluster_for(cell))
 	if features == null:
 		return 0

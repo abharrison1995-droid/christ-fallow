@@ -9,15 +9,108 @@ const FOOT_CONTACT_M := 0.42
 const CAMERA_CLEARANCE_M := 0.55
 const BUILD_SLOPE_DEGREES := 12.0
 const TERRAIN_HAZARDS := Terrain.CLIFF | Terrain.DEEP_WATER | Terrain.LAVA | Terrain.OUTSIDE
-const REST_REFRESH_TICKS := 8
+const REST_REFRESH_TICKS := 24
+const NPC_MIN_SEP := 0.74
+const NPC_MIN_SEP_SQ := NPC_MIN_SEP * NPC_MIN_SEP
 
 var _lava_remaining := 0.0
 var _rest_position := Vector3.INF
 var _rest_revision := -1
 var _rest_refresh_frame := -1
+var _wall_ray: PhysicsRayQueryParameters3D
+var _open_rest_pos := Vector3.INF
+var _open_rest_rev := -1
+var _last_ray_pos := Vector3.INF
+var _last_ground_y := NAN
 
 
-func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool = false) -> void:
+func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, spatial_index: RefCounted = null) -> bool:
+	var from := body.global_position
+	if body.velocity.x == 0.0 and body.velocity.z == 0.0:
+		if from == _open_rest_pos and nav.revision == _open_rest_rev:
+			_lava_remaining = maxf(0.0, _lava_remaining - delta)
+			return true
+		var stat_surface_y: float = nav.ground(from).y
+		if absf(from.y - stat_surface_y) > 0.28 or (nav.contact_flags(from) & TERRAIN_HAZARDS) != 0:
+			_open_rest_pos = Vector3.INF
+			_last_ground_y = NAN
+			return false
+		_lava_remaining = maxf(0.0, _lava_remaining - delta)
+		if absf(from.y - stat_surface_y) > 0.04:
+			body.global_position = Vector3(from.x, stat_surface_y, from.z)
+		body.velocity.y = 0.0
+		_open_rest_pos = body.global_position
+		_open_rest_rev = nav.revision
+		_last_ground_y = stat_surface_y
+		return true
+	_open_rest_pos = Vector3.INF
+	var surface_y: float = _last_ground_y if (not is_nan(_last_ground_y) and absf(from.y - _last_ground_y) <= 0.10) else nav.ground(from).y
+	if absf(from.y - surface_y) > 0.28:
+		_last_ground_y = NAN
+		return false
+	var horiz := Vector3(body.velocity.x, 0.0, body.velocity.z)
+	var horiz_len := horiz.length()
+	if horiz_len <= 0.0001:
+		_last_ground_y = NAN
+		return false
+	var dir := horiz / horiz_len
+	var next := from + horiz * delta
+	var from_cell := nav.world_to_cell(from)
+	var next_cell := nav.world_to_cell(next)
+	if nav.terrain_flags(from_cell) != 0 or nav.terrain_flags(next_cell) != 0:
+		if (nav.contact_flags(from) & TERRAIN_HAZARDS) != 0 \
+				or (nav.contact_flags(next) & TERRAIN_HAZARDS) != 0 \
+				or (nav.contact_flags(next + dir * 0.24) & Terrain.LAVA) != 0:
+			_last_ground_y = NAN
+			return false
+	if not nav._block_count.is_empty():
+		if nav.is_cell_blocked(from_cell) or nav.is_cell_blocked(next_cell):
+			_last_ground_y = NAN
+			return false
+	if not nav._gates.is_empty() and not nav.has_gate_clearance(from, next):
+		_last_ground_y = NAN
+		return false
+	if spatial_index != null and not spatial_index.query_buildings_in_radius(next, 5.0).is_empty():
+		_last_ground_y = NAN
+		return false
+	var dest_y: float = nav.ground(next).y
+	var rise: float = dest_y - surface_y
+	var step_limit: float = tan(deg_to_rad(Terrain.MAX_SLOPE_DEGREES)) * horiz_len * delta + 0.01
+	if absf(rise) > step_limit:
+		_last_ground_y = NAN
+		return false
+	if _last_ray_pos == Vector3.INF or from.distance_squared_to(_last_ray_pos) >= 1.00:
+		if _wall_ray == null:
+			_wall_ray = PhysicsRayQueryParameters3D.new()
+			_wall_ray.collide_with_areas = false
+			_wall_ray.collide_with_bodies = true
+		_wall_ray.collision_mask = body.collision_mask
+		_wall_ray.exclude = [body.get_rid()]
+		_wall_ray.from = Vector3(from.x, surface_y + 0.9, from.z)
+		_wall_ray.to = Vector3(next.x + dir.x * 1.45, dest_y + 0.9, next.z + dir.z * 1.45)
+		var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(_wall_ray)
+		if not hit.is_empty() and not (hit["collider"] is CharacterBody3D):
+			_last_ray_pos = Vector3.INF
+			_last_ground_y = NAN
+			return false
+		_last_ray_pos = from
+	var sep: Vector3 = next if spatial_index == null else spatial_index.resolve_unit_separation(body, next, dest_y, NPC_MIN_SEP)
+	if sep.x != next.x or sep.z != next.z:
+		var sep_cell := nav.world_to_cell(sep)
+		if (nav.terrain_flags(sep_cell) != 0 and (nav.contact_flags(sep) & TERRAIN_HAZARDS) != 0) \
+				or (not nav._block_count.is_empty() and nav.is_cell_blocked(sep_cell)):
+			_last_ground_y = NAN
+			return false
+		next = sep
+		dest_y = nav.ground(next).y
+	body.global_position = Vector3(next.x, dest_y, next.z)
+	body.velocity.y = 0.0
+	_lava_remaining = maxf(0.0, _lava_remaining - delta)
+	_last_ground_y = dest_y
+	return true
+
+
+func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool = false, velocity_scale: float = 1.0) -> void:
 	var from := body.global_position
 	var velocity := body.velocity
 	var resting := allow_rest and velocity.is_zero_approx()
@@ -28,13 +121,14 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 	var current := nav.contact_flags(from) & TERRAIN_HAZARDS
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var touch := current
+	var step_dt := delta * velocity_scale
 	if not horizontal.is_zero_approx():
-		var destination := from + horizontal * delta
+		var destination := from + horizontal * step_dt
 		touch |= nav.contact_flags(destination) & TERRAIN_HAZARDS
 		var terrain := nav.terrain_flags(nav.world_to_cell(destination))
 		var surface := nav.ground(from).y
 		var rise := nav.ground(destination).y - surface
-		var step_limit := tan(deg_to_rad(Terrain.MAX_SLOPE_DEGREES)) * horizontal.length() * delta + 0.01
+		var step_limit := tan(deg_to_rad(Terrain.MAX_SLOPE_DEGREES)) * horizontal.length() * step_dt + 0.01
 		if (touch & ~current) != 0 or (not body.is_on_floor() and (terrain & Terrain.SLOPE) != 0 and absf(rise) > step_limit):
 			velocity.x = 0.0
 			velocity.z = 0.0
@@ -45,17 +139,26 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 			body.velocity.y = maxf(velocity.y, rise / delta)
 		# The leading edge of the foot can touch lava before the body center crosses it.
 		touch |= nav.contact_flags(destination + horizontal.normalized() * 0.24) & Terrain.LAVA
+	if velocity_scale != 1.0:
+		body.velocity.x *= velocity_scale
+		body.velocity.z *= velocity_scale
 	body.move_and_slide()
+	if velocity_scale != 1.0:
+		body.velocity.x /= velocity_scale
+		body.velocity.z /= velocity_scale
 	# Distant actors can stand on the sampled surface while focus-local physics streams in.
-	var floor := nav.ground(body.global_position)
-	if floor.y - body.global_position.y > 0.06:
-		body.global_position.y = floor.y
+	var after := body.global_position
+	var floor := nav.ground(after)
+	if floor.y - after.y > 0.06:
+		after.y = floor.y
+		body.global_position = after
 		body.velocity.y = maxf(body.velocity.y, 0.0)
-	touch |= nav.contact_flags(body.global_position) & TERRAIN_HAZARDS
-	_tick_lava(body, (touch & Terrain.LAVA) != 0, floor.y, delta)
-	if resting and touch == 0 and body.is_on_floor() and not body.is_on_wall() \
+	if after != from:
+		touch |= nav.contact_flags(after) & TERRAIN_HAZARDS
+	_tick_lava(body, (touch & Terrain.LAVA) != 0, floor.y, step_dt)
+	if resting and touch == 0 and body.is_on_floor() \
 			and body.get_platform_velocity().is_zero_approx() and absf(from.y - floor.y) <= 0.06 \
-			and body.global_position == from:
+			and after == from:
 		# Keep the native contact for moving, displaced or obstructed bodies.
 		_rest_refresh_frame = frame + REST_REFRESH_TICKS if _rest_position == from else frame + 1 + body.get_instance_id() % REST_REFRESH_TICKS
 		_rest_position = from
@@ -66,6 +169,12 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 
 ## A ridden animal is repositioned by its rider instead of running move_and_slide().
 func ridden_contact(body: CharacterBody3D, nav: Navigation, delta: float) -> void:
+	var at := body.global_position
+	_tick_lava(body, (nav.contact_flags(at) & Terrain.LAVA) != 0, nav.ground(at).y, delta)
+
+
+## Check lava hazard damage for distant/static bodies skipping move_and_slide().
+func tick_static_lava(body: CharacterBody3D, nav: Navigation, delta: float) -> void:
 	var at := body.global_position
 	_tick_lava(body, (nav.contact_flags(at) & Terrain.LAVA) != 0, nav.ground(at).y, delta)
 

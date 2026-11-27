@@ -1,7 +1,6 @@
 extends SceneTree
 ## Forward+ verification suite for Phase 7 (Weapons & Armor Equipment System).
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
-## Also supports `-- --procedural-roster` to verify HumanMeshBuilder procedural gear paths.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
@@ -159,9 +158,8 @@ func _run() -> void:
 	var hud: Node = _state.hud_controller
 	var pc: Node = _state.player_controller
 	check(leader != null and fc != null and hud != null and pc != null, "Campaign bootstrapped for equipment suite")
-	if CragBornTrial.enabled():
-		var leader_rig: Node3D = leader.get("_skinned_trial")
-		check(leader_rig is CragBornTrial and leader_rig._skeleton.has_node("Offhand"), "The starting skinned Great-Spear kit includes its buckler")
+	var leader_rig: Node3D = leader.get("_skinned_trial")
+	check(leader_rig is CragBornTrial and leader_rig._skeleton.has_node("Offhand"), "The starting skinned Great-Spear kit includes its buckler")
 
 	# ------------------------------------------------------------------
 	# (a) Crafting Pit recipes, tier gating, and crafting completion
@@ -372,42 +370,23 @@ func _run() -> void:
 	_state.assign_player_role(warrior, GameData.Role.WARRIOR, GameData.WarriorClass.SPEARMAN)
 
 	# ------------------------------------------------------------------
-	# (d) 3rd-person (CragBornTrial / HumanMeshBuilder) & 1st-person (FirstPersonViewmodel)
+	# (d) 3rd-person (CragBornTrial) & 1st-person (FirstPersonViewmodel)
 	# ------------------------------------------------------------------
-	var use_trial: bool = CragBornTrial.enabled()
-	if use_trial:
-		var trial: Node = leader.get("_skinned_trial")
-		check(trial is CragBornTrial, "Leader uses CragBornTrial in default mode")
-		for wid in ["WAR_CLUB", "FLINT_DIRK", "HUNTING_BOW", "OBSIDIAN_CLEAVER", "GREAT_SPEAR"]:
-			_state.equip_unit_weapon(leader, wid)
-			var skel: Skeleton3D = trial.get("_skeleton")
-			var has_w: bool = skel != null and skel.get_node_or_null("Weapon") != null
-			var has_o: bool = skel != null and skel.get_node_or_null("Offhand") != null
-			var expect_o: bool = str(GameData.WEAPON_DEFS[wid].get("offhand_glb", "")) != ""
-			check(trial.get("_equipped_weapon_id") == wid and has_w and (has_o == expect_o),
-				"CragBornTrial mounts 3rd-person weapon/offhand for %s" % wid)
-		for aid in ["NONE", "HIDE_TUNIC", "PELT_MANTLE", "OBSIDIAN_PLATE", "BONE_GUARD"]:
-			_state.equip_unit_armor(leader, aid)
-			var armor_node: Node3D = trial.get("_armor")
-			var armor_ok: bool = (armor_node == null or not armor_node.visible) if aid == "NONE" else (armor_node != null and armor_node.visible)
-			check(trial.get("_equipped_armor_id") == aid and armor_ok, "CragBornTrial updates 3rd-person armor for %s" % aid)
-	else:
-		var vroot: Node3D = leader.get("_visual_root")
-		check(vroot != null, "Leader uses procedural HumanMeshBuilder visual_root under --procedural-roster")
-		_state.equip_unit_weapon(leader, "HUNTING_BOW")
-		_state.equip_unit_armor(leader, "NONE")
-		var chest: Node = vroot.find_child("ChestPivot", true, false)
-		var armor_mount: Node3D = chest.get_node_or_null("ArmorMount") as Node3D if chest != null else null
-		var o_mount: Node = vroot.find_child("OffhandMount", true, false)
-		var bow_mesh: Node3D = o_mount.get_node_or_null("BOW") as Node3D if o_mount != null else null
-		check(armor_mount != null and not armor_mount.visible, "Procedural ArmorMount hides on NONE")
-		check(bow_mesh != null and bow_mesh.visible, "Procedural OffhandMount activates BOW on HUNTING_BOW")
-		_state.equip_unit_armor(leader, "OBSIDIAN_PLATE")
-		_state.equip_unit_weapon(leader, "OBSIDIAN_CLEAVER")
-		var club_mount: Node = vroot.find_child("WeaponMount", true, false)
-		var club_mesh: Node3D = club_mount.get_node_or_null("WAR_CLUB") as Node3D if club_mount != null else null
-		check(armor_mount != null and armor_mount.visible, "Procedural ArmorMount visible on OBSIDIAN_PLATE")
-		check(club_mesh != null and club_mesh.visible, "Procedural WeaponMount activates WAR_CLUB on OBSIDIAN_CLEAVER")
+	var trial: Node = leader.get("_skinned_trial")
+	check(trial is CragBornTrial and leader.get("_visual_root") == null, "Leader uses CragBornTrial without procedural visual_root")
+	for wid in ["WAR_CLUB", "FLINT_DIRK", "HUNTING_BOW", "OBSIDIAN_CLEAVER", "GREAT_SPEAR"]:
+		_state.equip_unit_weapon(leader, wid)
+		var skel: Skeleton3D = trial.get("_skeleton")
+		var has_w: bool = skel != null and skel.get_node_or_null("Weapon") != null
+		var has_o: bool = skel != null and skel.get_node_or_null("Offhand") != null
+		var expect_o: bool = str(GameData.WEAPON_DEFS[wid].get("offhand_glb", "")) != ""
+		check(trial.get("_equipped_weapon_id") == wid and has_w and (has_o == expect_o),
+			"CragBornTrial mounts 3rd-person weapon/offhand for %s" % wid)
+	for aid in ["NONE", "HIDE_TUNIC", "PELT_MANTLE", "OBSIDIAN_PLATE", "BONE_GUARD"]:
+		_state.equip_unit_armor(leader, aid)
+		var armor_node: Node3D = trial.get("_armor")
+		var armor_ok: bool = (armor_node == null or not armor_node.visible) if aid == "NONE" else (armor_node != null and armor_node.visible)
+		check(trial.get("_equipped_armor_id") == aid and armor_ok, "CragBornTrial updates 3rd-person armor for %s" % aid)
 
 	# First-Person POV mid-POV gear swaps & body occlusion check
 	_state.equip_unit_weapon(leader, "GREAT_SPEAR")
@@ -602,10 +581,12 @@ func _has_bow_and_pelt(unit: Node) -> bool:
 	if trial is CragBornTrial:
 		var offhand: Node3D = trial._skeleton.get_node_or_null("Offhand")
 		return trial._equipped_weapon_id == "HUNTING_BOW" and trial._equipped_armor_id == "PELT_MANTLE" and offhand != null and offhand.is_visible_in_tree() and trial._armor.is_visible_in_tree()
-	var offhand: Node3D = unit._visual_root.find_child("OffhandMount", true, false)
-	var bow: Node3D = offhand.get_node("BOW")
-	var armor: Node3D = unit._visual_root.find_child("ArmorMount", true, false)
-	return bow.is_visible_in_tree() and armor.is_visible_in_tree()
+	if unit._visual_root != null:
+		var offhand: Node3D = unit._visual_root.find_child("OffhandMount", true, false)
+		var bow: Node3D = offhand.get_node("BOW")
+		var armor: Node3D = unit._visual_root.find_child("ArmorMount", true, false)
+		return bow.is_visible_in_tree() and armor.is_visible_in_tree()
+	return false
 
 
 func _verify_zoned_damage(attacker: Node) -> void:
@@ -640,20 +621,19 @@ func _verify_zoned_damage(attacker: Node) -> void:
 	check(guarded_torso > 0.0 and guarded_torso < bare_torso and bare_head > bare_torso
 		and is_equal_approx(guarded_head, bare_head), "A live arrow applies Bone Guard on the torso and full head damage through the uncovered zone")
 
-	if "--procedural-roster" not in OS.get_cmdline_user_args():
-		check(defender._skinned_trial != null, "Posed projectile test uses the skinned roster")
-		if defender._skinned_trial != null:
-			var skeleton: Skeleton3D = defender._skinned_trial._skeleton
-			var head := skeleton.find_bone("Head")
-			var parent_pose := skeleton.get_bone_global_pose(skeleton.get_bone_parent(head))
-			var shift := parent_pose.basis.inverse() * Vector3(0.62, -0.34, 0.0)
-			skeleton.set_bone_pose_position(head, skeleton.get_bone_pose_position(head) + shift)
-			var moved_head := skeleton.to_global(skeleton.get_bone_global_pose(head) * Vector3(0.0, 0.12, 0.0))
-			check(defender.projectile_hit_zone(moved_head) != GameData.HitZone.HEAD,
-				"The posed head is outside the upright head zone")
-			var moved_loss := _arrow_loss(attacker, defender, moved_head)
-			check(moved_loss > 0.0 and is_equal_approx(moved_loss, bare_head),
-				"A live arrow applies the same head damage to the moved head (%.2f vs %.2f)" % [moved_loss, bare_head])
+	check(defender._skinned_trial != null, "Posed projectile test uses the skinned roster")
+	if defender._skinned_trial != null:
+		var skeleton: Skeleton3D = defender._skinned_trial._skeleton
+		var head := skeleton.find_bone("Head")
+		var parent_pose := skeleton.get_bone_global_pose(skeleton.get_bone_parent(head))
+		var shift := parent_pose.basis.inverse() * Vector3(0.62, -0.34, 0.0)
+		skeleton.set_bone_pose_position(head, skeleton.get_bone_pose_position(head) + shift)
+		var moved_head := skeleton.to_global(skeleton.get_bone_global_pose(head) * Vector3(0.0, 0.12, 0.0))
+		check(defender.projectile_hit_zone(moved_head) != GameData.HitZone.HEAD,
+			"The posed head is outside the upright head zone")
+		var moved_loss := _arrow_loss(attacker, defender, moved_head)
+		check(moved_loss > 0.0 and is_equal_approx(moved_loss, bare_head),
+			"A live arrow applies the same head damage to the moved head (%.2f vs %.2f)" % [moved_loss, bare_head])
 	defender.queue_free()
 
 
@@ -683,6 +663,10 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 		GameData.Lineage.SWIFT_KIN, GameData.Gender.MALE, GameData.Role.WARRIOR)
 	attacker.set_physics_process(false)
 	defender.set_physics_process(false)
+	attacker.base_melee_stat = 11.0
+	attacker.recalculate_stats(false)
+	defender.base_hp_stat = 108.0
+	defender.recalculate_stats(false)
 	var low_roll := _seed_for_roll(0.0, 0.05)
 	var high_roll := _seed_for_roll(0.5, 1.0)
 	var faction: Dictionary = _state.factions[0]

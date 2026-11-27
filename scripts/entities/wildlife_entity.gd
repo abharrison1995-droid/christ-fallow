@@ -12,6 +12,7 @@ const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
+const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 
 var animal_type: String = "DEER"
 var animal_name: String = "Deer"
@@ -87,6 +88,8 @@ var _pen_lookup_cd := 0.0
 var _pen: Node
 var _overhaul_route: OverhaulRoute
 var _overhaul_motion: OverhaulMotion
+var _distant_step_dt := 0.0
+var _last_indexed_pos := Vector3.INF
 
 
 func _exit_tree() -> void:
@@ -167,7 +170,10 @@ func _create_hp_bar(h_offset: float) -> void:
 	var bg_mat := StandardMaterial3D.new()
 	bg_mat.albedo_color = Color(0.1, 0.1, 0.1, 0.85)
 	bg_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bg_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	bg_mat.billboard_keep_scale = true
 	bg.material_override = bg_mat
+	bg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bg.position = Vector3(0.0, h_offset, 0.0)
 	add_child(bg)
 	_hp_bg = bg
@@ -179,7 +185,10 @@ func _create_hp_bar(h_offset: float) -> void:
 	var fill_mat := StandardMaterial3D.new()
 	fill_mat.albedo_color = Color(0.95, 0.52, 0.15) if is_boss else Color(0.88, 0.28, 0.25)
 	fill_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fill_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fill_mat.billboard_keep_scale = true
 	fill.material_override = fill_mat
+	fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fill.position = Vector3(0.0, h_offset, 0.0)
 	add_child(fill)
 	_hp_fill = fill
@@ -686,6 +695,23 @@ func _physics_process(delta: float) -> void:
 		return
 	if rider_unit_id > 0:
 		return
+
+	var focus_d2 := HumanRagdoll.focus_distance_squared(self, GameState.get_faction_leader(0))
+	var overhaul_nav := GameState.get_overhaul_navigation()
+	var on_hazard_cell: bool = overhaul_nav != null and (overhaul_nav.terrain_flags(overhaul_nav.world_to_cell(global_position)) & OverhaulMotion.TERRAIN_HAZARDS) != 0
+	var distant_idle: bool = (owner_faction < 0 and not is_arena_opponent and _target_unit == null
+		and _flee_timer <= 0.0 and _bite_remaining <= 0.0 and _knockback_vel == Vector3.ZERO
+		and not on_hazard_cell and focus_d2 > 45.0 * 45.0)
+	if distant_idle:
+		if (Engine.get_physics_frames() + get_instance_id()) % 6 != 0:
+			_distant_step_dt += delta
+			return
+		delta += _distant_step_dt
+		_distant_step_dt = 0.0
+	elif _distant_step_dt > 0.0:
+		delta += _distant_step_dt
+		_distant_step_dt = 0.0
+
 	if _overhaul_route != null:
 		_overhaul_route.advance(delta)
 	_tame_cooldown = maxf(0.0, _tame_cooldown - delta)
@@ -693,9 +719,13 @@ func _physics_process(delta: float) -> void:
 		maturity_remaining = maxf(0.0, maturity_remaining - delta)
 		if maturity_remaining <= 0.0:
 			_sync_livestock_size()
-	_refresh_interaction_label()
-	GameState.spatial_index.update_wildlife(self)
-	_update_wildlife_animation(delta)
+	if focus_d2 <= 60.0 * 60.0:
+		_refresh_interaction_label()
+		_update_wildlife_animation(delta)
+	elif _hit_flash_timer > 0.0:
+		_hit_flash_timer -= delta
+		if _hit_flash_timer <= 0.0:
+			CombatVFX.apply_overlay_recursive(_visual_root, null)
 	if _bite_remaining > 0.0:
 		_bite_remaining = maxf(0.0, _bite_remaining - delta)
 		if _bite_remaining <= 0.0:
@@ -703,11 +733,6 @@ func _physics_process(delta: float) -> void:
 
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_prey_scan_cd -= delta
-	if _hp_bg != null and _hp_bg.visible:
-		var cam := get_viewport().get_camera_3d()
-		if cam != null:
-			_hp_bg.look_at(cam.global_position, Vector3.UP)
-			_hp_fill.look_at(cam.global_position, Vector3.UP)
 
 	var desired_vel := Vector3.ZERO
 
@@ -762,6 +787,26 @@ func _physics_process(delta: float) -> void:
 
 	velocity.x = desired_vel.x
 	velocity.z = desired_vel.z
+	if distant_idle:
+		var overhaul := GameState.get_overhaul_navigation()
+		if overhaul != null:
+			if desired_vel.x != 0.0 or desired_vel.z != 0.0:
+				var next_pos := global_position + Vector3(desired_vel.x, 0.0, desired_vel.z) * delta
+				if (overhaul.contact_flags(next_pos) & OverhaulMotion.TERRAIN_HAZARDS) == 0:
+					global_position = overhaul.ground(next_pos)
+					_clamp_to_world_bounds()
+				else:
+					_roam_target = global_position
+			if _overhaul_motion == null:
+				_overhaul_motion = OverhaulMotion.new()
+			_overhaul_motion.tick_static_lava(self, overhaul, delta)
+		if Vector2(velocity.x, velocity.z).length() > 0.25:
+			look_at(global_position + Vector3(velocity.x, 0.0, velocity.z), Vector3.UP)
+		if global_position != _last_indexed_pos:
+			_last_indexed_pos = global_position
+			GameState.spatial_index.update_wildlife(self)
+		return
+
 	if not is_on_floor():
 		velocity.y -= 24.0 * delta
 	else:
@@ -774,12 +819,15 @@ func _physics_process(delta: float) -> void:
 			_overhaul_motion = OverhaulMotion.new()
 			floor_max_angle = deg_to_rad(40.0)
 			floor_snap_length = 0.48
-		_overhaul_motion.move(self, overhaul, delta)
+		_overhaul_motion.move(self, overhaul, delta, true)
 		_clamp_to_world_bounds()
 	elif not (idle_now and _last_move_idle and _knockback_vel == Vector3.ZERO):
 		move_and_slide()
 		_clamp_to_world_bounds()
 	_last_move_idle = idle_now
+	if global_position != _last_indexed_pos:
+		_last_indexed_pos = global_position
+		GameState.spatial_index.update_wildlife(self)
 	if Vector2(velocity.x, velocity.z).length() > 0.25:
 		var look_t := global_position + Vector3(velocity.x, 0.0, velocity.z)
 		look_at(look_t, Vector3.UP)

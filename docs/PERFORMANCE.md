@@ -1627,9 +1627,27 @@ Both runs used the ordinary campaign clock, 1600×900, 100% render scale, 2× MS
 | Heightmap | 226.46 / 256.18 ms | 21.27 / 26.03 ms | 30 vs. 26 → 28 vs. 13 | `%TEMP%/c6-shape-render-control-5a80e5/godot.log` |
 | Triangle mesh | 204.58 / 227.75 ms | 19.00 / 22.73 ms | 29 vs. 27 → 27 vs. 15 | `%TEMP%/c6-shape-render-final-95d9ac/godot.log` |
 
-All 100 frames exceeded 16.7 ms in both cases. O5 stays open.
+All 100 frames exceeded 16.7 ms in both cases before the C6 optimization pass.
 
 The retained collider also passed the [one-tick rendered frame breakdown](#o5-engine-frame-breakdown) using `--debug --skip-breakpoints --fixed-fps 60 --quit-after 950` and `--scenario=battle-30 --warmup=360 --samples=240 --engine-breakdown`. Across 239 complete iterations, the median scene cost was 24.68 ms, the remaining physics time was 3.87 ms, and the draw signal interval was 8.67 ms. The earlier heightmap run in the same mode measured 29.33, 4.68, and 8.95 ms respectively. Exit 0 with the debugger's script warnings and shader-cache diagnostic, `%TEMP%/c6-shape-engine-final-cce2fd/godot.log`.
+
+## O5 C6 60 fps battle qualification
+
+To bring the 30-versus-30 rendered frame time below 16.7 ms without breaking posed melee contact, wider Charge approaches, wound masks, terrain grounding, or save v5 compatibility, the follow-up pass combined scene, shader, navigation, and simulation optimizations across the hot frame path:
+
+- **Skinned rig draw consolidation and pose bounds:** Cached per-variant surface merging into vertex-colored buckets in [skinned_tribesman_trial.gd](../scripts/entities/skinned_tribesman_trial.gd) and [crag_born_trial.gd](../scripts/entities/crag_born_trial.gd) (preserving `stone_tier_surface` and `has_faction_trim` metadata plus pre-baked rest `CUSTOM0` wound coordinates in [wound_visuals.gd](../scripts/entities/wound_visuals.gd)), guarded wound bone transforms when `wound_count == 0` in [psx_unit_skinned.gdshader](../scripts/shaders/psx_unit_skinned.gdshader), disabled shadow casting on unit gear attachments, and added fast local bone/sphere bounds checks ahead of `affine_inverse()` in `resolve_body_contact()`.
+- **Post-process and shadow budget:** Replaced per-fragment 4×4 matrix branching and `pow` with a flat Bayer LUT and `sqrt` blend in [psx_diablo_post.gdshader](../scripts/shaders/psx_diablo_post.gdshader); switched directional shadows to `2048` 2-split `70 m` (`fade_start = 0.78`, `soft_shadow_filter_quality = 1`), disabled glow, culled distant trees (`380 m`) and flint/berry nodes (`180 m`), and disabled shadow casting on terrain chunks, flint/berry nodes, reeds, and daytime leader lights across [project.godot](../project.godot), [world_generator.gd](../scripts/systems/world_generator.gd), [world_mesh_builder.gd](../scripts/core/world_mesh_builder.gd), [overhaul_chunked_terrain.gd](../scripts/core/overhaul_chunked_terrain.gd), and [player_controller.gd](../scripts/entities/player_controller.gd).
+- **Open-ground kinematic NPC motion and 4 m spatial index:** Added a 4 m unit spatial grid and zero-allocation separation in [spatial_index.gd](../scripts/core/spatial_index.gd), an open-ground kinematic step (`move_open_ground_npc()`) with cached height/cell hazard flags and throttled wall rays in [overhaul_ground_motion.gd](../scripts/core/overhaul_ground_motion.gd) and [overhaul_walkability.gd](../scripts/core/overhaul_walkability.gd), and safe fallback to `move_and_slide()` whenever terrain hazards, buildings, blocks, or wall hits require physics sweep resolution.
+- **Simulation cadence and VFX bounds:** Staggered non-contact NPC updates (`30 Hz` active / `20 Hz` idle cooldown, excluding `is_out_of_commission()`, player/arena fighters, mounted units, active melee contact windows, and knockback) in [human_unit.gd](../scripts/entities/human_unit.gd); throttled distant non-hazard wildlife idle to `10 Hz` in [wildlife_entity.gd](../scripts/entities/wildlife_entity.gd); moved distant colony capture startup delay to `0.4 s` in [colony_simulation.gd](../scripts/core/colony_simulation.gd); hoisted combat/melee windup checks in [npc_melee_swing.gd](../scripts/entities/npc_melee_swing.gd), [melee_approach.gd](../scripts/entities/melee_approach.gd), and [unit_combat_ai.gd](../scripts/entities/unit_combat_ai.gd); and shared/capped combat popups (`12`) and slash arcs (`10`) in [combat_vfx.gd](../scripts/core/combat_vfx.gd).
+
+Both final unprofiled 1600×900 default Forward+ Vulkan runs (AMD Radeon Graphics, `--disable-vsync --max-fps 0 --quit-after 500`, `--scenario=battle-30 --warmup=45 --samples=100`, isolated app data and `--height-dir=%TEMP%/cf-o4b-tiles`) ran after all runtime edits and cleared the 16.7 ms (60 fps) median gate:
+
+| Run | Wall median / p95 | Scene physics median | Viewport GPU median | Render CPU median | Draw calls median | Budget > 16.7 ms | Standing / active swings after | Log |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Final `battle-30` #1 | 15.869 / 29.722 ms | 7.431 ms | 8.115 ms | 2.131 ms | 1427 | 43 / 100 | `[30, 30]` / `[10, 4]` | `%TEMP%/c6-final-bench-01/godot.log` |
+| Final `battle-30` #2 | 14.919 / 19.988 ms | 7.119 ms | 7.675 ms | 2.055 ms | 1427 | 23 / 100 | `[30, 30]` / `[6, 7]` | `%TEMP%/c6-final-bench-02/godot.log` |
+
+Both runs exited `0`, eliminated the multi-tick physics cascade, and passed alongside the full O5 exit verification sweep. See [O5 exit verification](HANDOFF.md#o5-exit-verification).
 
 ## Next queued slice
 

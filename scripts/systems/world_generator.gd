@@ -44,12 +44,14 @@ func _exit_tree() -> void:
 
 func _apply_visual_preferences() -> void:
 	_psx_layer.visible = bool(Preferences.get_value("psx"))
+	GameState.psx_jitter_enabled = _psx_layer.visible
 	set_brightness_multiplier(float(Preferences.get_value("brightness")))
 
 
 func toggle_psx_filter() -> bool:
 	if _psx_layer != null:
 		_psx_layer.visible = not _psx_layer.visible
+		GameState.psx_jitter_enabled = _psx_layer.visible
 		return _psx_layer.visible
 	return false
 
@@ -121,7 +123,7 @@ func _setup_environment() -> void:
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.36, 0.32, 0.28)
 	env.fog_density = 0.0032
-	env.glow_enabled = true
+	env.glow_enabled = false
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.18
 	_world_env.environment = env
@@ -129,7 +131,9 @@ func _setup_environment() -> void:
 
 	_sun_light = DirectionalLight3D.new()
 	_sun_light.shadow_enabled = true
-	_sun_light.directional_shadow_max_distance = 150.0
+	_sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun_light.directional_shadow_max_distance = 70.0
+	_sun_light.directional_shadow_fade_start = 0.78
 	_sun_light.light_energy = 1.42
 	_sun_light.rotation_degrees = Vector3(-48.0, 35.0, 0.0)
 	add_child(_sun_light)
@@ -436,7 +440,17 @@ func _dry_spawn_point(center: Vector3, min_r: float, max_r: float) -> Vector3:
 
 func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
 	if not _resource_models.has(ntype):
-		_resource_models[ntype] = MeshFactory.build_resource_node_mesh(ntype)
+		var tmpl := MeshFactory.build_resource_node_mesh(ntype)
+		var vis_end := 380.0 if ntype == "TREE" else (180.0 if ntype in ["BERRY_BUSH", "FLINT", "STONE"] else 0.0)
+		var hide_shadow := ntype == "FLINT" or ntype == "BERRY_BUSH"
+		if vis_end > 0.0 or hide_shadow:
+			for child in tmpl.find_children("*", "MeshInstance3D", true, false):
+				var mi := child as MeshInstance3D
+				if vis_end > 0.0:
+					mi.visibility_range_end = vis_end
+				if hide_shadow:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_resource_models[ntype] = tmpl
 	var n := (_resource_models[ntype] as Node3D).duplicate(0) as Node3D
 	n.position = pos
 	n.rotation_degrees.y = _resource_rng.randf_range(0.0, 360.0)

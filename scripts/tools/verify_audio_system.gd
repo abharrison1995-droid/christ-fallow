@@ -685,6 +685,7 @@ func _verify_combat_cues() -> void:
 	_combat_vfx = load("res://scripts/core/combat_vfx.gd") as GDScript
 	seed(17394)
 	check(_state.start_new_campaign("Enoch", "Combat Review", GameData.Lineage.CRAG_BORN), "Start the combat review campaign")
+	_state.colony_simulation.auto_hysteresis = false
 	var center := _home(Vector3(20, 0, -6))
 	for faction in range(4):
 		for other in range(faction):

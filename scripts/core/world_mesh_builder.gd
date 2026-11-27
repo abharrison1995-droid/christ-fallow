@@ -11,6 +11,7 @@ const WILDLIFE_MODELS := {
 	"SANDJAW_TYRANNOSAURUS": "tyrannosaurus_sandjaw",
 }
 const RESOURCE_MODELS := {"TREE": "windbent_pine", "STONE": "moss_limestone", "BERRY_BUSH": "berry_thicket"}
+static var _psx_material_cache: Dictionary = {}
 
 
 static func _instantiate_model(path: String) -> Node3D:
@@ -23,7 +24,8 @@ static func _instantiate_model(path: String) -> Node3D:
 static func build_environment_mesh(asset: String) -> Node3D:
 	var model := _instantiate_model("res://assets/models/environment/%s.glb" % asset)
 	if model != null:
-		_apply_psx_glb_materials(model)
+		var no_shadow := asset == "berry_thicket" or asset == "riverbank_reeds"
+		_apply_psx_glb_materials(model, no_shadow)
 	return model
 
 
@@ -201,22 +203,27 @@ static func _strip_non_visual_nodes(node: Node, strip_lights: bool = false) -> v
 			_strip_non_visual_nodes(c, strip_lights)
 
 
-static func _apply_psx_glb_materials(node: Node) -> void:
+static func _apply_psx_glb_materials(node: Node, disable_shadows: bool = false) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
+		if disable_shadows:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi.mesh != null:
 			for slot in range(mi.mesh.get_surface_count()):
 				var base_mat: Material = mi.get_surface_override_material(slot)
 				if base_mat == null:
 					base_mat = mi.mesh.surface_get_material(slot)
 				if base_mat is StandardMaterial3D:
-					var mat_dup := (base_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-					mat_dup.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-					mat_dup.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-					mat_dup.roughness = maxf(mat_dup.roughness, 0.86)
+					var mat_dup: StandardMaterial3D = _psx_material_cache.get(base_mat)
+					if mat_dup == null:
+						mat_dup = (base_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+						mat_dup.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+						mat_dup.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+						mat_dup.roughness = maxf(mat_dup.roughness, 0.86)
+						_psx_material_cache[base_mat] = mat_dup
 					mi.set_surface_override_material(slot, mat_dup)
 	for c in node.get_children():
-		_apply_psx_glb_materials(c)
+		_apply_psx_glb_materials(c, disable_shadows)
 
 
 static func _apply_material_recursive(node: Node, mat: Material) -> void:

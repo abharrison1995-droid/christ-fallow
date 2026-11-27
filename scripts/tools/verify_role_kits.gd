@@ -11,7 +11,7 @@ func _run() -> void:
 		if arg.begins_with("--out-dir="):
 			out_dir = arg.trim_prefix("--out-dir=")
 	await _verify_live_kits()
-	if Trial.enabled() and _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK,
+	if _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK,
 			"Pass a writable absolute directory for gear captures"):
 		await _capture_kits(out_dir, Trial.COMBAT_CLIPS.keys(), "combat-kits.png")
 		await _capture_kits(out_dir, Trial.WORKFORCE_KITS, "workforce-kits.png")
@@ -29,6 +29,12 @@ func _verify_live_kits() -> void:
 	var faction: Node = _state.faction_controllers[0]
 	var leader: Node3D = _state.get_faction_leader(0)
 	var origin := leader.global_position + Vector3(9, 0, 8)
+	for _h in range(3):
+		faction.spawn_building("SLEEPING_HUT", origin + Vector3(-10, 0, float(_h) * 8.0))
+	var stock: Dictionary = _state.factions[0]["stockpile"]
+	for sk in ["knives", "bows", "clubs", "javelins", "spears"]:
+		stock[sk] = maxi(int(stock.get(sk, 0)), 4)
+	var combat_ai: Script = load("res://scripts/entities/unit_combat_ai.gd")
 	for warrior_class in [_data.WarriorClass.KNIFE_RAIDER, _data.WarriorClass.ARCHER,
 			_data.WarriorClass.BRUTE, _data.WarriorClass.JAVELINEER]:
 		var unit: Node = faction.spawn_colonist(origin, _data.Lineage.CRAG_BORN, _data.Gender.FEMALE, _data.Role.FORAGER)
@@ -37,9 +43,6 @@ func _verify_live_kits() -> void:
 		_check(_state.assign_player_role(unit, _data.Role.WARRIOR, warrior_class), "Select Warrior class through GameState")
 		var class_key: String = unit._get_class_key()
 		var rig := unit._skinned_trial as Trial
-		if not Trial.enabled():
-			_check(rig == null and unit._visual_root.visible, "%s respects procedural roster" % class_key)
-			continue
 		if not _check(rig != null and _body_file(unit) == body, "%s keeps the assigned lineage body" % class_key):
 			continue
 		_verify_mounts(rig, class_key)
@@ -50,7 +53,7 @@ func _verify_live_kits() -> void:
 		for surface in rig._tier_surfaces:
 			_check(surface.get_shader_parameter("base_color") != surface.get_meta("base_tint"), "%s updates its tier finish" % class_key)
 		var ranged := class_key in ["ARCHER", "JAVELINEER"]
-		var reach := 7.0 if ranged else 1.4
+		var reach := 7.0 if ranged else 0.72
 		var target: Node = _state.faction_controllers[1].spawn_colonist(origin + Vector3(0, 0, -reach),
 			_data.Lineage.CRAG_BORN, _data.Gender.MALE, _data.Role.FORAGER)
 		target.set_physics_process(false)
@@ -60,13 +63,20 @@ func _verify_live_kits() -> void:
 		unit._update_procedural_animation(0.1)
 		var clip := StringName("combat/" + String(Trial.COMBAT_CLIPS[class_key]))
 		_check(rig._animation.current_animation == clip, "%s plays its own live attack" % class_key)
-		_check(_state.projectiles_container.get_child_count() > projectiles if ranged else target.hp < hp,
-			"%s launches or hits at action start" % class_key)
 		var skeleton := rig.find_child("Skeleton3D", true, false) as Skeleton3D
 		var index := skeleton.find_bone("UpperArm.R")
 		var pose := skeleton.get_bone_pose_rotation(index)
 		rig._animation.seek(0.32, true)
 		_check(not skeleton.get_bone_pose_rotation(index).is_equal_approx(pose), "%s clip binds and moves the arm" % class_key)
+		if not ranged:
+			rig._animation.seek(0.1, true)
+			for _step in range(45):
+				if unit._npc_melee_swing == null or target.hp < hp:
+					break
+				unit._update_procedural_animation(1.0 / 60.0)
+				combat_ai.advance_melee(unit, 1.0 / 60.0)
+		_check(_state.projectiles_container.get_child_count() > projectiles if ranged else target.hp < hp,
+			"%s launches or hits at action start" % class_key)
 		origin.x += 4.0
 	_verify_workforce(faction, origin)
 	_verify_leaders(leader)
@@ -78,8 +88,8 @@ func _verify_leaders(leader: Node) -> void:
 	var old_trial := Trial.LAUNCH_FLAG in OS.get_cmdline_user_args()
 	var rival: Node = _state.get_faction_leader(1)
 	var player_rig := leader._skinned_trial as Trial
-	_check((player_rig != null) == (Trial.enabled() and not old_trial), "Player uses the requested leader rig")
-	_check((rival._skinned_trial is Trial) == Trial.enabled(), "Settled rival uses the default lineage leader kit")
+	_check((player_rig != null) == (not old_trial), "Player uses the requested leader rig")
+	_check(rival._skinned_trial is Trial, "Settled rival uses the default lineage leader kit")
 	_check(is_instance_valid(leader._leader_nameplate) and is_instance_valid(rival._leader_nameplate),
 		"Player and rival retain their named crests")
 	if player_rig != null:
@@ -91,7 +101,7 @@ func _verify_leaders(leader: Node) -> void:
 	leader._die(rival, 1)
 	var successor: Node = _state.get_faction_leader(0)
 	if _check(successor != null and successor.unit_id != old_id, "The player has an immediate successor"):
-		_check((successor._skinned_trial is Trial) == (Trial.enabled() and not old_trial),
+		_check((successor._skinned_trial is Trial) == (not old_trial),
 			"Succession selects the leader gear for the new body")
 
 
@@ -104,9 +114,6 @@ func _verify_workforce(faction: Node, origin: Vector3) -> void:
 		var body := _body_file(unit)
 		_check(_state.assign_player_role(unit, role), "Assign workforce role through GameState")
 		var rig := unit._skinned_trial as Trial
-		if not Trial.enabled():
-			_check(rig == null and unit._visual_root.visible, "Workforce respects the procedural opt-out")
-			continue
 		var class_key: String = unit._get_class_key()
 		if not _check(rig != null and _body_file(unit) == body, "%s preserves the lineage body" % class_key):
 			continue
@@ -120,7 +127,7 @@ func _verify_workforce(faction: Node, origin: Vector3) -> void:
 		unit.play_attack_animation(work_anim, 0.45)
 		unit._update_procedural_animation(0.12)
 		var expected := &"combat/BowRelease" if role == _data.Role.HUNTER else &"Work"
-		_check(rig._animation.current_animation == expected and not unit._visual_root.visible,
+		_check(rig._animation.current_animation == expected and unit._visual_root == null,
 			"%s plays the intended skinned work clip" % class_key)
 		if role == _data.Role.SHAMAN:
 			unit.play_attack_animation("SHAMAN_CAST", 0.5)

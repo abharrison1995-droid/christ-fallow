@@ -37,6 +37,9 @@ var _attack_clip: StringName = &"Attack"
 var _current_clip: StringName = &""
 var _pending_restart_clip: StringName = &""
 var _oneshot_elapsed := 0.0
+var _deferred_oneshot_time := 0.0
+var _oneshot_held := false
+var last_update_deferred := false
 var _loop_blend_remaining := 0.0
 var _deferred_pose_time := 0.0
 var _deferred_clip_time := 0.0
@@ -50,6 +53,10 @@ var _melee_hand := -1
 var _melee_shoulder := -1
 var _melee_reference_clip: StringName
 var _melee_reference := Vector3.ZERO
+static var _merged_mesh_cache: Dictionary = {}
+static var _cam_frame := -1
+static var _cached_cam: Camera3D = null
+static var _cached_rect := Rect2()
 
 
 func _notification(what: int) -> void:
@@ -94,9 +101,19 @@ func apply_riding_pose(leg_spread: float) -> void:
 			_skeleton.set_bone_pose_rotation(index, rest * pose)
 
 
+func _flush_deferred_pose() -> void:
+	if _deferred_pose_time > 0.0:
+		_advance_loop_pose(0.0, 1.0)
+	if _deferred_oneshot_time > 0.0:
+		if _animation != null:
+			_animation.advance(_deferred_oneshot_time)
+		_deferred_oneshot_time = 0.0
+
+
 func resolve_body_contact(world_from: Vector3, world_to: Vector3, padding: float = 0.0) -> Dictionary:
 	if _skeleton == null:
 		return {}
+	_flush_deferred_pose()
 	# Cache the rest volumes only when a broad-phase projectile hit needs them.
 	if _projectile_zone_bones.is_empty():
 		for bone in _skeleton.get_bone_count():
@@ -106,13 +123,25 @@ func resolve_body_contact(world_from: Vector3, world_to: Vector3, padding: float
 
 	var start := _skeleton.to_local(world_from)
 	var end := _skeleton.to_local(world_to)
+	var pad := padding
+	if maxf(start.x, end.x) < -1.2 - pad or minf(start.x, end.x) > 1.2 + pad \
+			or maxf(start.z, end.z) < -1.2 - pad or minf(start.z, end.z) > 1.2 + pad \
+			or maxf(start.y, end.y) < -0.4 - pad or minf(start.y, end.y) > 2.5 + pad:
+		return {}
+	var seg_mid := (start + end) * 0.5
+	var seg_half := start.distance_to(end) * 0.5
 	var hit := {}
 	var first_fraction := INF
 	for bone in _projectile_zone_bones:
 		var volume: Array = _projectile_zone_bones[bone]
-		var centre := Vector3.UP * float(volume[1])
 		var radii: Vector3 = volume[2] + Vector3.ONE * padding
-		var to_bone := _skeleton.get_bone_global_pose(bone).affine_inverse()
+		var bone_pose := _skeleton.get_bone_global_pose(bone)
+		var max_r := maxf(radii.x, maxf(radii.y, radii.z)) + absf(float(volume[1]))
+		var bound := seg_half + max_r
+		if seg_mid.distance_squared_to(bone_pose.origin) > bound * bound:
+			continue
+		var centre := Vector3.UP * float(volume[1])
+		var to_bone := bone_pose.affine_inverse()
 		# Scaling the ray in bone space turns the posed ellipsoid into a unit sphere.
 		var from := (to_bone * start - centre) / radii
 		var to := (to_bone * end - centre) / radii
@@ -218,6 +247,7 @@ func pose_chieftain_weapon(world_axis: Vector3, weight: float) -> void:
 
 
 func melee_zone_aim(bone_name: String) -> Vector3:
+	_flush_deferred_pose()
 	var bone := _skeleton.find_bone(bone_name)
 	if bone < 0:
 		return global_position + Vector3.UP
@@ -311,6 +341,8 @@ func restart_clip(clip_name: StringName) -> void:
 
 func set_hit_flash(hit_flash: float) -> void:
 	var clamped := maxf(0.0, hit_flash)
+	if clamped <= 0.0 and _last_hit_flash == 0.0:
+		return
 	if is_equal_approx(_last_hit_flash, clamped):
 		return
 	_last_hit_flash = clamped
@@ -338,23 +370,25 @@ func set_hand_mounts_visible(vis: bool) -> void:
 
 
 func _resolve_clip(anim_state: String) -> StringName:
-	if anim_state == "NPC_GUARD" and _animation.has_animation(&"GuardIdle"):
-		return &"GuardIdle"
-	if anim_state == "WALK" or anim_state == "KITE":
-		return _walk_clip
-	if anim_state == "TOOL_SWING" or anim_state.begins_with("WORK_"):
+	match anim_state:
+		"WALK", "KITE":
+			return _walk_clip
+		"TOOL_SWING":
+			return &"Work"
+		"SPEAR_THRUST", "DUAL_SLASH", "BOW_SHOT", "HEAVY_SMASH", "JAVELIN_THROW", "LEADER_CLEAVE", "SHAMAN_CAST", "UNARMED_PUNCH":
+			return _attack_clip
+		"WOUNDED":
+			return &"Wounded"
+		"NPC_GUARD":
+			if _animation.has_animation(&"GuardIdle"):
+				return &"GuardIdle"
+			return _idle_clip
+	if anim_state.begins_with("WORK_"):
 		return &"Work"
-	if anim_state in [
-		"SPEAR_THRUST", "DUAL_SLASH", "BOW_SHOT", "HEAVY_SMASH",
-		"JAVELIN_THROW", "LEADER_CLEAVE", "SHAMAN_CAST", "UNARMED_PUNCH"
-	]:
-		return _attack_clip
 	if anim_state.begins_with("DAMAGE_"):
 		return &"Hit"
 	if anim_state.begins_with("DEATH_"):
 		return &"Death"
-	if anim_state == "WOUNDED":
-		return &"Wounded"
 	return _idle_clip
 
 
@@ -363,19 +397,24 @@ func _is_oneshot_clip(clip: StringName) -> bool:
 
 
 func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0,
-		npc_id: int = -1) -> void:
+		npc_id: int = -1, allow_half_rate: bool = false) -> void:
+	last_update_deferred = false
 	if wound_visuals != null and wound_visuals.count > 0:
-		wound_visuals.expire(GameState.wound_visual_time)
+		if npc_id < 0 or ((Engine.get_physics_frames() + npc_id) & 15) == 0:
+			var gs := get_node_or_null("/root/GameState")
+			if gs != null:
+				wound_visuals.expire(float(gs.get("wound_visual_time")))
 	if _jitter_enabled != jitter_enabled:
 		_jitter_enabled = jitter_enabled
 		for material in _body_materials:
 			material.set_shader_parameter("enable_jitter", jitter_enabled)
-	set_hit_flash(hit_flash)
+	if hit_flash > 0.0 or _last_hit_flash != 0.0:
+		set_hit_flash(hit_flash)
 	if _animation == null:
 		return
 
 	var target_clip := _resolve_clip(anim_state)
-	if not _animation.has_animation(target_clip):
+	if target_clip != _current_clip and not _animation.has_animation(target_clip):
 		target_clip = _idle_clip
 
 	var is_oneshot := _is_oneshot_clip(target_clip)
@@ -388,6 +427,8 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 		if _pending_restart_clip == target_clip:
 			_pending_restart_clip = &""
 		_oneshot_elapsed = 0.0
+		_deferred_oneshot_time = 0.0
+		_oneshot_held = false
 		if is_oneshot:
 			_loop_blend_remaining = 0.0
 			_animation.stop(true)
@@ -401,41 +442,68 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 		var hold_pos := maxf(0.0, clip_len - 0.001)
 		_oneshot_elapsed = minf(_oneshot_elapsed + dt, hold_pos)
 		if _oneshot_elapsed >= hold_pos:
+			_deferred_oneshot_time = 0.0
 			if _animation.current_animation != target_clip:
 				_animation.play(target_clip, 0.0)
-			_animation.speed_scale = 0.0
-			_animation.seek(hold_pos, true)
+				_oneshot_held = false
+			if not _oneshot_held:
+				_animation.speed_scale = 0.0
+				_animation.seek(hold_pos, true)
+				_oneshot_held = true
 		else:
+			_oneshot_held = false
+			if not need_start and allow_half_rate and npc_id >= 0 and dt > 0.0 \
+					and ((Engine.get_physics_frames() + npc_id) & 1) != 0 \
+					and _animation.current_animation == target_clip:
+				_deferred_oneshot_time += dt
+				last_update_deferred = true
+				return
 			_animation.speed_scale = 1.0
 			if _animation.current_animation != target_clip:
 				_animation.play(target_clip, 0.0)
 				_animation.seek(_oneshot_elapsed, true)
+				_deferred_oneshot_time = 0.0
 			else:
-				_animation.advance(dt)
+				_animation.advance(dt + _deferred_oneshot_time)
+				_deferred_oneshot_time = 0.0
 	else:
 		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if target_clip == _walk_clip else 1.0
+		var is_loop_deferrable := anim_state in ["IDLE", "WALK", "KITE", "NPC_GUARD", "WOUNDED"] or anim_state.begins_with("WORK_")
 		if need_start or _animation.current_animation != target_clip:
 			_loop_blend_remaining = LOOP_BLEND_DURATION if _animation.is_playing() else 0.0
 			_animation.play(target_clip, LOOP_BLEND_DURATION)
-		elif _loop_blend_remaining <= 0.0 and npc_id >= 0 and (anim_state == "IDLE" or anim_state == "WALK") \
-				and dt > 0.0 and Engine.get_physics_frames() % DISTANT_POSE_TICKS != npc_id % DISTANT_POSE_TICKS \
-				and _outside_distant_pose_view():
-			_deferred_pose_time += dt
-			_deferred_clip_time += dt * pose_speed
-			return
+		elif _loop_blend_remaining <= 0.0 and npc_id >= 0 and is_loop_deferrable and dt > 0.0:
+			var frame := Engine.get_physics_frames()
+			if allow_half_rate:
+				var stationary_loop := anim_state == "IDLE" or anim_state == "NPC_GUARD" or anim_state == "WOUNDED"
+				var defer := (((frame + npc_id) & 3) != 0) if stationary_loop else (((frame + npc_id) & 1) != 0)
+				if defer:
+					_deferred_pose_time += dt
+					_deferred_clip_time += dt * pose_speed
+					last_update_deferred = true
+					return
+			elif _outside_distant_pose_view():
+				if frame % DISTANT_POSE_TICKS != npc_id % DISTANT_POSE_TICKS:
+					_deferred_pose_time += dt
+					_deferred_clip_time += dt * pose_speed
+					last_update_deferred = true
+					return
 		_advance_loop_pose(dt, pose_speed)
 
 
 func _outside_distant_pose_view() -> bool:
-	var viewport := get_viewport()
-	var camera := viewport.get_camera_3d()
-	if camera == null:
+	var frame := Engine.get_physics_frames()
+	if _cam_frame != frame:
+		_cam_frame = frame
+		var viewport := get_viewport()
+		_cached_cam = viewport.get_camera_3d()
+		_cached_rect = viewport.get_visible_rect().grow(POSE_VIEWPORT_MARGIN)
+	if _cached_cam == null or not is_instance_valid(_cached_cam):
 		return false
 	var center := global_position + Vector3.UP
-	if camera.global_position.distance_squared_to(center) < DISTANT_POSE_DISTANCE_SQUARED:
+	if _cached_cam.global_position.distance_squared_to(center) < DISTANT_POSE_DISTANCE_SQUARED:
 		return false
-	return camera.is_position_behind(center) or not viewport.get_visible_rect().grow(POSE_VIEWPORT_MARGIN).has_point(
-		camera.unproject_position(center))
+	return _cached_cam.is_position_behind(center) or not _cached_rect.has_point(_cached_cam.unproject_position(center))
 
 
 func _advance_loop_pose(delta: float, pose_speed: float) -> void:
@@ -516,3 +584,254 @@ static func apply_materials(mesh_factory: Node, model: Node, faction_color: Colo
 			instance.set_surface_override_material(surface, material)
 			materials.append(material)
 	return materials
+
+
+static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_color: Color,
+		preserve_stone_tier: bool = false, bake_rest_custom0: bool = false) -> Array[ShaderMaterial]:
+	var materials: Array[ShaderMaterial] = []
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var instance := node as MeshInstance3D
+		if instance.mesh == null:
+			continue
+		if instance.material_override is StandardMaterial3D:
+			var override_mat := _make_skinned_shader_material(mesh_factory, instance.material_override as StandardMaterial3D, faction_color)
+			instance.material_override = override_mat
+			materials.append(override_mat)
+			continue
+		var source := instance.mesh
+		var has_trim := false
+		for s in range(source.get_surface_count()):
+			var smat := instance.get_surface_override_material(s) as StandardMaterial3D
+			if smat == null:
+				smat = source.surface_get_material(s) as StandardMaterial3D
+			if smat != null and (smat.resource_name == "FactionTrim" or smat.resource_name == "Mat_Trim"):
+				has_trim = true
+				break
+		var trim_key := faction_color.to_html(false) if has_trim else "none"
+		var src_id := source.resource_path if not source.resource_path.is_empty() else str(source.get_instance_id())
+		var cache_key := "%s|%s|%d|%d" % [src_id, trim_key, int(preserve_stone_tier), int(bake_rest_custom0)]
+		var cached: Variant = _merged_mesh_cache.get(cache_key)
+		if cached == null:
+			cached = _build_merged_mesh(instance, source, faction_color, preserve_stone_tier, bake_rest_custom0)
+			if not source.resource_path.is_empty():
+				_merged_mesh_cache[cache_key] = cached
+		var merged_data: Dictionary = cached
+		var merged_mesh: ArrayMesh = merged_data["mesh"]
+		var specs: Array = merged_data["specs"]
+		if merged_mesh.get_surface_count() == 0:
+			continue
+		instance.mesh = merged_mesh
+		for s_idx in range(specs.size()):
+			var spec: Dictionary = specs[s_idx]
+			var mat := ShaderMaterial.new()
+			mat.shader = SHADER
+			mat.set_shader_parameter("base_color", spec["base_color"])
+			mat.set_shader_parameter("roughness", spec["roughness"])
+			mat.set_shader_parameter("albedo_texture", mesh_factory.get_gritty_texture(spec["tex_kind"]))
+			mat.set_shader_parameter("snap_resolution", DEFAULT_SNAP_RESOLUTION)
+			mat.set_shader_parameter("jitter_intensity", DEFAULT_JITTER_INTENSITY)
+			mat.set_shader_parameter("enable_jitter", true)
+			mat.set_shader_parameter("use_vertex_color", spec["use_vertex_color"])
+			if float(spec["emission_energy"]) > 0.0:
+				mat.set_shader_parameter("emission_color", spec["emission_color"])
+				mat.set_shader_parameter("emission_energy", float(spec["emission_energy"]))
+			if spec["wound_body"]:
+				mat.set_meta("merged_wound_surface", true)
+			if bool(spec.get("is_stone", false)):
+				mat.set_meta("stone_tier_surface", true)
+			if bool(spec.get("has_faction_trim", false)):
+				mat.set_meta("has_faction_trim", true)
+				mat.set_meta("faction_tint", spec.get("faction_tint", faction_color))
+			instance.set_surface_override_material(s_idx, mat)
+			materials.append(mat)
+	return materials
+
+
+static func _build_merged_mesh(instance: MeshInstance3D, source: Mesh, faction_color: Color,
+		preserve_stone_tier: bool, bake_rest_custom0: bool) -> Dictionary:
+	var body_indices: Array[int] = []
+	var stone_indices: Array[int] = []
+	var emissive_indices: Array[int] = []
+	var src_mats: Dictionary = {}
+	for s in range(source.get_surface_count()):
+		var smat := instance.get_surface_override_material(s) as StandardMaterial3D
+		if smat == null:
+			smat = source.surface_get_material(s) as StandardMaterial3D
+		if smat == null:
+			continue
+		src_mats[s] = smat
+		if smat.emission_enabled and smat.emission_energy_multiplier > 0.0:
+			emissive_indices.append(s)
+		elif preserve_stone_tier and _resolve_texture_kind(smat.resource_name) == "stone":
+			stone_indices.append(s)
+		else:
+			body_indices.append(s)
+
+	var merged := ArrayMesh.new()
+	var specs: Array = []
+	if not body_indices.is_empty():
+		var first_mat: StandardMaterial3D = src_mats[body_indices[0]]
+		var spec := _append_merged_bucket(merged, source, body_indices, src_mats, faction_color, bake_rest_custom0, false, first_mat)
+		specs.append(spec)
+	if not stone_indices.is_empty():
+		var stone_placeholder := StandardMaterial3D.new()
+		stone_placeholder.resource_name = "stone"
+		var spec := _append_merged_bucket(merged, source, stone_indices, src_mats, faction_color, bake_rest_custom0, true, stone_placeholder)
+		specs.append(spec)
+	for s in emissive_indices:
+		var em_mat: StandardMaterial3D = src_mats[s]
+		var spec := _append_merged_bucket(merged, source, [s], src_mats, faction_color, bake_rest_custom0, false, em_mat, true)
+		specs.append(spec)
+	return {"mesh": merged, "specs": specs}
+
+
+static func _append_merged_bucket(merged: ArrayMesh, source: Mesh, bucket: Array[int], src_mats: Dictionary,
+		faction_color: Color, bake_rest_custom0: bool, is_stone_bucket: bool,
+		surface_mat: StandardMaterial3D, is_emissive: bool = false) -> Dictionary:
+	var has_bones := false
+	var use_8_weights := false
+	var has_woundable := false
+	for s in bucket:
+		var arrays := source.surface_get_arrays(s)
+		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var b: Variant = arrays[Mesh.ARRAY_BONES]
+		if b != null and not (b as PackedInt32Array).is_empty():
+			has_bones = true
+			if (b as PackedInt32Array).size() == v.size() * 8:
+				use_8_weights = true
+		if bake_rest_custom0 and not is_emissive and WoundVisuals._surface_response(src_mats[s]) >= 0:
+			has_woundable = true
+
+	var first_src_mat: StandardMaterial3D = src_mats[bucket[0]]
+	var first_tint: Color = faction_color if (first_src_mat.resource_name == "FactionTrim" or first_src_mat.resource_name == "Mat_Trim") else first_src_mat.albedo_color
+	var first_lin: Color = first_tint.srgb_to_linear()
+
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var custom0 := PackedFloat32Array()
+	var has_faction_trim := false
+
+	for s in bucket:
+		var smat: StandardMaterial3D = src_mats[s]
+		var arrays := source.surface_get_arrays(s)
+		var sv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var vc := sv.size()
+		var base_v := verts.size()
+		verts.append_array(sv)
+
+		var sn: Variant = arrays[Mesh.ARRAY_NORMAL]
+		if sn != null and (sn as PackedVector3Array).size() == vc:
+			normals.append_array(sn as PackedVector3Array)
+		else:
+			for _k in range(vc):
+				normals.append(Vector3.UP)
+
+		var suv: Variant = arrays[Mesh.ARRAY_TEX_UV]
+		if suv != null and (suv as PackedVector2Array).size() == vc:
+			uvs.append_array(suv as PackedVector2Array)
+		else:
+			for _k in range(vc):
+				uvs.append(Vector2.ZERO)
+
+		var is_trim := smat.resource_name == "FactionTrim" or smat.resource_name == "Mat_Trim"
+		if is_trim:
+			has_faction_trim = true
+		var tint: Color = faction_color if is_trim else smat.albedo_color
+		var lin: Color = tint.srgb_to_linear()
+		if is_stone_bucket:
+			lin = Color(
+				lin.r / first_lin.r if first_lin.r > 0.0001 else 1.0,
+				lin.g / first_lin.g if first_lin.g > 0.0001 else 1.0,
+				lin.b / first_lin.b if first_lin.b > 0.0001 else 1.0,
+				1.0
+			)
+		var resp: int = WoundVisuals._surface_response(smat) if (bake_rest_custom0 and not is_emissive) else -1
+		var alpha_enc: float = float(resp + 1) * 0.25
+		var vcol := Color(lin.r, lin.g, lin.b, alpha_enc)
+		for _k in range(vc):
+			colors.append(vcol)
+
+		if bake_rest_custom0:
+			var c_base := custom0.size()
+			custom0.resize(c_base + vc * 3)
+			for k in range(vc):
+				var p := sv[k]
+				custom0[c_base + k * 3] = p.x
+				custom0[c_base + k * 3 + 1] = p.y
+				custom0[c_base + k * 3 + 2] = p.z
+
+		if has_bones:
+			var stride := 8 if use_8_weights else 4
+			var sb: Variant = arrays[Mesh.ARRAY_BONES]
+			var sw: Variant = arrays[Mesh.ARRAY_WEIGHTS]
+			if sb != null and sw != null:
+				var sb_arr: PackedInt32Array = sb
+				var sw_arr: PackedFloat32Array = sw
+				var src_stride := sb_arr.size() / maxi(vc, 1)
+				if src_stride == stride:
+					bones.append_array(sb_arr)
+					weights.append_array(sw_arr)
+				else:
+					for k in range(vc):
+						for j in range(stride):
+							bones.append(sb_arr[k * src_stride + j] if j < src_stride else 0)
+							weights.append(sw_arr[k * src_stride + j] if j < src_stride else 0.0)
+			else:
+				for _k in range(vc * stride):
+					bones.append(0)
+					weights.append(0.0)
+
+		var si: Variant = arrays[Mesh.ARRAY_INDEX]
+		if si != null and not (si as PackedInt32Array).is_empty():
+			var si_arr: PackedInt32Array = si
+			var i_base := indices.size()
+			indices.resize(i_base + si_arr.size())
+			for k in range(si_arr.size()):
+				indices[i_base + k] = base_v + si_arr[k]
+		else:
+			var i_base := indices.size()
+			indices.resize(i_base + vc)
+			for k in range(vc):
+				indices[i_base + k] = base_v + k
+
+	var out_arrays := []
+	out_arrays.resize(Mesh.ARRAY_MAX)
+	out_arrays[Mesh.ARRAY_VERTEX] = verts
+	out_arrays[Mesh.ARRAY_NORMAL] = normals
+	out_arrays[Mesh.ARRAY_TEX_UV] = uvs
+	out_arrays[Mesh.ARRAY_INDEX] = indices
+	if not is_emissive:
+		out_arrays[Mesh.ARRAY_COLOR] = colors
+	if has_bones:
+		out_arrays[Mesh.ARRAY_BONES] = bones
+		out_arrays[Mesh.ARRAY_WEIGHTS] = weights
+	var flags := 0
+	if bake_rest_custom0:
+		out_arrays[Mesh.ARRAY_CUSTOM0] = custom0
+		flags |= Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	if use_8_weights:
+		flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+
+	var surf_idx := merged.get_surface_count()
+	merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out_arrays, [], {}, flags)
+	merged.surface_set_material(surf_idx, surface_mat)
+
+	var tex_kind := "skin" if has_woundable else ("stone" if is_stone_bucket else _resolve_texture_kind(first_src_mat.resource_name))
+	var spec := {
+		"use_vertex_color": not is_emissive,
+		"base_color": first_tint if (is_stone_bucket or is_emissive) else Color.WHITE,
+		"roughness": first_src_mat.roughness,
+		"tex_kind": tex_kind,
+		"emission_color": first_src_mat.emission if is_emissive else Color.BLACK,
+		"emission_energy": first_src_mat.emission_energy_multiplier if is_emissive else 0.0,
+		"wound_body": has_woundable,
+		"is_stone": is_stone_bucket,
+		"has_faction_trim": has_faction_trim,
+		"faction_tint": faction_color,
+	}
+	return spec

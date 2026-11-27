@@ -613,12 +613,12 @@ func _verify_idle_and_succession(pc: Node, hud: Control, fc0: Node, origin: Vect
 		_data.Gender.MALE, _data.Role.WARRIOR, false, false, true)
 	foe.set_physics_process(false)
 	await physics_frames(20)
-	var chest: Node3D = leader._visual_root.find_child("ChestPivot", true, false)
-	var idle_chest := chest.rotation
+	var chest: Node3D = leader._visual_root.find_child("ChestPivot", true, false) if leader._visual_root != null else null
+	var idle_chest: Vector3 = chest.rotation if chest != null else Vector3.ZERO
 	var before_hit := leader.global_position
 	leader.take_damage(2.0, foe, 5)
 	await physics_frames(4)
-	var hit_pose: bool = leader._skinned_trial._current_clip == &"Hit" if leader._skinned_trial != null else not chest.rotation.is_equal_approx(idle_chest)
+	var hit_pose: bool = leader._skinned_trial._current_clip == &"Hit" if leader._skinned_trial != null else (chest != null and not chest.rotation.is_equal_approx(idle_chest))
 	check(hit_pose and leader.global_position.x < before_hit.x - 0.05, "A stationary first-person leader plays the hit pose and takes knockback")
 	foe.queue_free()
 	await physics_frames(45)

@@ -33,6 +33,7 @@ func bind(visual: Node3D, skeleton: Skeleton3D, wildlife_surface: int = -1) -> v
 		var source := part.mesh
 		var overrides := {}
 		var wounded := false
+		var needs_custom0 := false
 		for i in source.get_surface_count():
 			var previous: Material = part.material_override
 			if previous == null:
@@ -40,8 +41,9 @@ func bind(visual: Node3D, skeleton: Skeleton3D, wildlife_surface: int = -1) -> v
 			if previous == null:
 				previous = source.surface_get_material(i)
 			overrides[i] = previous
+			var merged_wound: bool = previous is ShaderMaterial and previous.get_meta("merged_wound_surface", false) == true
 			var authored: Material = source.surface_get_material(i) if previous is ShaderMaterial else previous
-			var response := wildlife_surface if wildlife_surface >= 0 else _surface_response(authored)
+			var response := 0 if merged_wound else (wildlife_surface if wildlife_surface >= 0 else _surface_response(authored))
 			if response < 0:
 				continue
 			var material := previous as ShaderMaterial
@@ -51,12 +53,16 @@ func bind(visual: Node3D, skeleton: Skeleton3D, wildlife_surface: int = -1) -> v
 				continue
 			overrides[i] = material
 			wounded = true
+			if (source.surface_get_format(i) & Mesh.ARRAY_FORMAT_CUSTOM0) == 0:
+				needs_custom0 = true
 			material.set_shader_parameter("wound_mesh_to_rest", Projection(rest_transform))
-			material.set_shader_parameter("wound_surface", response)
+			if not merged_wound:
+				material.set_shader_parameter("wound_surface", response)
 			_materials.append(material)
 		if not wounded:
 			continue
-		part.mesh = _with_rest_positions(source)
+		if needs_custom0:
+			part.mesh = _with_rest_positions(source)
 		part.material_override = null
 		for surface: int in overrides:
 			part.set_surface_override_material(surface, overrides[surface])
@@ -139,8 +145,9 @@ func add_hit(point: Vector3, direction: Vector3, bone: int, damage_type: int, ra
 	_directions[_next] = Vector4(tangent.x, tangent.y, tangent.z, now)
 	_next = (_next + 1) % LIMIT
 	count = mini(count + 1, LIMIT)
-	if count == 1 and not Preferences.changed.is_connected(_apply_preferences):
-		Preferences.changed.connect(_apply_preferences)
+	var prefs := _preferences()
+	if count == 1 and prefs != null and not prefs.changed.is_connected(_apply_preferences):
+		prefs.changed.connect(_apply_preferences)
 		_apply_preferences()
 	_rendered_at = now
 	for material in _materials:
@@ -150,10 +157,18 @@ func add_hit(point: Vector3, direction: Vector3, bone: int, damage_type: int, ra
 		material.set_shader_parameter("wound_time", now)
 
 
+static func _preferences() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null("Preferences") if tree != null else null
+
+
 func _apply_preferences() -> void:
+	var prefs := _preferences()
+	if prefs == null:
+		return
 	for material in _materials:
-		material.set_shader_parameter("wound_gore", Preferences.get_value("gore"))
-		material.set_shader_parameter("static_wounds", Preferences.get_value("reduced_motion"))
+		material.set_shader_parameter("wound_gore", prefs.get_value("gore"))
+		material.set_shader_parameter("static_wounds", prefs.get_value("reduced_motion"))
 
 
 func _rest_transform(point: Vector3, bone: int) -> Transform3D:
@@ -182,7 +197,9 @@ func clear() -> void:
 		return
 	count = 0
 	_next = 0
-	Preferences.changed.disconnect(_apply_preferences)
+	var prefs := _preferences()
+	if prefs != null and prefs.changed.is_connected(_apply_preferences):
+		prefs.changed.disconnect(_apply_preferences)
 	for material in _materials:
 		material.set_shader_parameter("wound_count", 0)
 

@@ -164,6 +164,9 @@ static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, siz
 		height_offset: float = 2.15, marks: Texture2D = null) -> void:
 	if anchor == null or not anchor.is_inside_tree():
 		return
+	var is_priority: bool = anchor.get("is_player_controlled") == true or anchor.get("is_leader") == true
+	if not is_priority and anchor.get_tree().get_node_count_in_group("combat_popups") >= 12:
+		return
 	var host: Node = GameState.world_node if GameState.world_node != null else anchor.get_tree().current_scene
 	if host == null:
 		host = anchor.get_parent()
@@ -181,6 +184,7 @@ static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, siz
 	lbl.outline_size = 5
 	lbl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	host.add_child(lbl)
+	lbl.add_to_group("combat_popups")
 	lbl.global_position = anchor.global_position + Vector3(randf_range(-0.25, 0.25), height_offset, randf_range(-0.25, 0.25))
 	var tw := lbl.create_tween()
 	tw.set_parallel(true)
@@ -232,6 +236,7 @@ static func spawn_blood_pool(parent: Node3D, radius: float = 0.70) -> void:
 
 static var _spurt_mesh: ArrayMesh
 static var _spurt_material: StandardMaterial3D
+static var _slash_mesh: TorusMesh
 
 
 static func spawn_blood_spurt(anchor: Node3D, point: Vector3, direction: Vector3) -> void:
@@ -280,15 +285,17 @@ static func spawn_blood_spurt(anchor: Node3D, point: Vector3, direction: Vector3
 
 
 static func spawn_slash_arc(host: Node, origin: Vector3, forward_dir: Vector3, col: Color = Color(1.0, 0.90, 0.55, 0.85), arc_scale: float = 1.0) -> void:
-	if host == null:
+	if host == null or (host.get_tree() != null and host.get_tree().get_node_count_in_group("combat_slash_arcs") >= 10):
 		return
+	if _slash_mesh == null:
+		var tm := TorusMesh.new()
+		tm.inner_radius = 1.15
+		tm.outer_radius = 1.55
+		tm.rings = 10
+		tm.ring_segments = 6
+		_slash_mesh = tm
 	var arc := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 1.15 * arc_scale
-	tm.outer_radius = 1.55 * arc_scale
-	tm.rings = 10
-	tm.ring_segments = 6
-	arc.mesh = tm
+	arc.mesh = _slash_mesh
 	var smat := StandardMaterial3D.new()
 	smat.albedo_color = col
 	smat.emission_enabled = true
@@ -304,13 +311,14 @@ static func spawn_slash_arc(host: Node, origin: Vector3, forward_dir: Vector3, c
 	arc.position = origin + Vector3(0.0, 1.05, 0.0) + dir * (0.9 * arc_scale)
 	arc.rotation.y = atan2(-dir.x, -dir.z) - 0.65
 	arc.rotation.z = deg_to_rad(-16.0)
-	arc.scale = Vector3(0.55, 0.18, 0.55)
+	arc.scale = Vector3(0.55 * arc_scale, 0.18, 0.55 * arc_scale)
 	host.add_child(arc)
+	arc.add_to_group("combat_slash_arcs")
 	var tw := arc.create_tween()
 	tw.set_parallel(true)
 	if not bool(Preferences.get_value("reduced_motion")):
 		tw.tween_property(arc, "rotation:y", arc.rotation.y + 1.35, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(arc, "scale", Vector3(1.15, 0.18, 1.15), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(arc, "scale", Vector3(1.15 * arc_scale, 0.18, 1.15 * arc_scale), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(smat, "albedo_color:a", 0.0, 0.22)
 	tw.chain().tween_callback(arc.queue_free)
 

@@ -727,20 +727,26 @@ static func find_enemy_near_point(u, point: Vector3, radius: float) -> Node:
 	var faction: int = u.faction_id
 	var warrior_class: int = u.warrior_class if u.role == GameData.Role.WARRIOR else -1
 	var spear_camp: Vector3 = u._get_home_camp_pos() if warrior_class == GameData.WarriorClass.SPEARMAN else Vector3.ZERO
+	var arena_active: bool = GameState.is_arena_bout_active()
+	var r2: float = radius * radius
 	var hostility := {}
 	for other in _units_near(point, radius):
 		var other_faction: int = other.faction_id
+		if other_faction == faction:
+			continue
 		if not hostility.has(other_faction):
 			hostility[other_faction] = GameState.is_hostile(faction, other_faction)
 		if not hostility[other_faction]:
 			continue
-		if other.is_dead or other.is_wounded or not ArenaRules.allows_attack(u, other):
+		if other.is_dead or other.is_wounded:
+			continue
+		if arena_active and not ArenaRules.allows_attack(u, other):
 			continue
 		var o_pos: Vector3 = (other as Node3D).global_position
-		var d: float = point.distance_to(o_pos)
-		if d > radius:
+		var d_sq: float = point.distance_squared_to(o_pos)
+		if d_sq > r2:
 			continue
-		var score := d
+		var score := sqrt(d_sq)
 		if warrior_class == GameData.WarriorClass.KNIFE_RAIDER:
 			if other.role == GameData.Role.WARRIOR and other.warrior_class == GameData.WarriorClass.ARCHER:
 				score -= 7.0

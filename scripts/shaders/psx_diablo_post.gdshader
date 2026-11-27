@@ -9,26 +9,16 @@ uniform float grit_contrast : hint_range(0.8, 1.6) = 1.08;
 uniform float desaturation : hint_range(0.0, 1.0) = 0.18;
 uniform float brightness_boost : hint_range(0.8, 2.0) = 1.25;
 
+const float BAYER[16] = float[16](
+	-0.5000,  0.2500, -0.3125,  0.4375,
+	 0.0000, -0.2500,  0.1875, -0.0625,
+	-0.3750,  0.3750, -0.4375,  0.3125,
+	 0.1250, -0.1250,  0.0625, -0.1875
+);
+
 float bayer4x4(vec2 cell) {
-	int x = int(mod(cell.x, 4.0));
-	int y = int(mod(cell.y, 4.0));
-	mat4 bayer = mat4(
-		vec4(0.0, 12.0,  3.0, 15.0),
-		vec4(8.0,  4.0, 11.0,  7.0),
-		vec4(2.0, 14.0,  1.0, 13.0),
-		vec4(10.0, 6.0,  9.0,  5.0)
-	);
-	float val = 0.0;
-	if (x == 0) {
-		val = bayer[0][y];
-	} else if (x == 1) {
-		val = bayer[1][y];
-	} else if (x == 2) {
-		val = bayer[2][y];
-	} else {
-		val = bayer[3][y];
-	}
-	return (val / 16.0) - 0.5;
+	ivec2 p = ivec2(cell) & ivec2(3);
+	return BAYER[p.x * 4 + p.y];
 }
 
 void fragment() {
@@ -36,9 +26,9 @@ void fragment() {
 	vec2 snapped_uv = (psx_cell + vec2(0.5)) / target_resolution;
 	vec3 col = texture(screen_tex, snapped_uv).rgb;
 
-	// Gamma lift + readable Diablo contrast & grading
-	col = pow(max(col, vec3(0.0)), vec3(0.82)) * brightness_boost;
-	col = clamp(col, 0.0, 1.0);
+	// Gamma lift + readable Diablo contrast & grading (fast hardware sqrt approximation to c^0.82)
+	vec3 c = max(col, vec3(0.0));
+	col = clamp(mix(c, sqrt(c), 0.36) * brightness_boost, 0.0, 1.0);
 
 	float luma = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(col, vec3(luma), desaturation);

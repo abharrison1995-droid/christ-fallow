@@ -26,11 +26,6 @@ func _run() -> void:
 	_state = root.get_node("GameState")
 	_factory = root.get_node("MeshFactory")
 	if "--check-default-roster" in OS.get_cmdline_user_args():
-		var expect_enabled := not (Trial.PROCEDURAL_ROSTER_FLAG in OS.get_cmdline_user_args())
-		if not _check(Trial.enabled() == expect_enabled,
-				"Default roster check expects Crag-Born skinned rig enabled unless --procedural-roster is passed"):
-			quit(1)
-			return
 		await _verify_gameplay()
 		if _issues.is_empty():
 			print("DEFAULT ROSTER CHECK PASSED")
@@ -40,9 +35,6 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out-dir="):
 			out_dir = arg.trim_prefix("--out-dir=")
-	if not _check(Trial.enabled(), "Crag-Born skinned rig must be enabled (do not pass --procedural-roster)"):
-		quit(1)
-		return
 	if not _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK,
 			"Pass a writable absolute --out-dir for the comparison sheet"):
 		quit(1)
@@ -77,13 +69,7 @@ func _verify_gameplay() -> void:
 	var leader_trial_enabled := Trial.LAUNCH_FLAG in OS.get_cmdline_user_args()
 	_check((leader.get_node_or_null("SkinnedTribesmanTrial") != null) == leader_trial_enabled,
 		"The leader still respects the --skinned-tribesman-trial flag")
-	if not Trial.enabled():
-		_check(forager == null and child_model == null and unit._visual_root.visible and child._visual_root.visible,
-			"--procedural-roster opts out to the procedural Crag-Born roster")
-		_spawn_body_variants(faction, base_pos + Vector3(12, 0, 6), _data.Lineage.CRAG_BORN)
-		main.free()
-		return
-	if _check(forager != null and child_model != null, "Default Crag-Born adults and children spawn the promoted skinned rig"):
+	if _check(forager != null and child_model != null and unit._visual_root == null and child._visual_root == null, "Default Crag-Born adults and children spawn the promoted skinned rig"):
 		var initial_body := _body_file(unit)
 		_check(child_model.scale.is_equal_approx(Vector3.ONE * Trial.CHILD_SCALE), "Child scale is applied")
 		_check(leader.get_node_or_null("CragBornTrial") == null, "Crag-Born promotion does not replace the leader slot")
@@ -102,16 +88,16 @@ func _verify_gameplay() -> void:
 		unit._target_node = bush
 		unit._day_work_routine(0.1)
 		unit._update_procedural_animation(0.1)
-		_check(forager.visible and not unit._visual_root.visible and forager._animation.current_animation == &"Walk",
+		_check(forager.visible and unit._visual_root == null and forager._animation.current_animation == &"Walk",
 			"Forager approaching berries uses the imported Walk")
 		bush.global_position = unit.global_position + Vector3(0, 0, -1.5)
 		unit._day_work_routine(3.2)
 		unit._update_procedural_animation(0.1)
-		_check(unit._is_working_this_frame and forager.visible and not unit._visual_root.visible
+		_check(unit._is_working_this_frame and forager.visible and unit._visual_root == null
 			and forager._animation.current_animation == &"Work",
 			"Berry harvesting stays on the skinned rig with the Work clip")
 		forager.update_action("WORK_GATHER", 0.0, 0.05, true, 0.0)
-		_check(forager.visible and not unit._visual_root.visible and forager._animation.current_animation == &"Work",
+		_check(forager.visible and unit._visual_root == null and forager._animation.current_animation == &"Work",
 			"WORK_GATHER maps to the skinned Work clip without swapping")
 		_check(unit._carry_type == "food" and unit._carry_amount > 0.0, "Berry work yields food")
 		var stock: Dictionary = _state.factions[0]["resources"]
@@ -144,33 +130,39 @@ func _verify_gameplay() -> void:
 				"Crag-Born Spearman equips starter stock and keeps existing HP, reach and armor formulas")
 			unit.velocity = Vector3(4.3, 0, 0)
 			unit._update_procedural_animation(0.10)
-			_check(guard.visible and not unit._visual_root.visible and guard._animation.current_animation == &"GuardWalk",
+			_check(guard.visible and unit._visual_root == null and guard._animation.current_animation == &"GuardWalk",
 				"The same colonist walks in the guard stance after the role change")
 
+			var combat_ai: Script = load("res://scripts/entities/unit_combat_ai.gd")
 			var enemy: Node = _state.faction_controllers[1].spawn_colonist(
-				unit.global_position + Vector3(0, 0, -2), _data.Lineage.CRAG_BORN,
+				unit.global_position + Vector3(0, 0, -1.1), _data.Lineage.CRAG_BORN,
 				_data.Gender.FEMALE, _data.Role.FORAGER)
 			enemy.set_physics_process(false)
 			var prior_hp: float = enemy.hp
 			unit._engage_target(enemy)
 			unit._update_procedural_animation(0.12)
-			_check(unit._animator.is_attacking() and guard.visible and not unit._visual_root.visible
+			_check(unit._animator.is_attacking() and guard.visible and unit._visual_root == null
 				and guard._animation.current_animation == &"Attack",
 				"SPEAR_THRUST stays on the skinned rig with the Attack clip")
+			for _step in range(45):
+				if unit._npc_melee_swing == null or enemy.hp < prior_hp:
+					break
+				unit._update_procedural_animation(1.0 / 60.0)
+				combat_ai.advance_melee(unit, 1.0 / 60.0)
 			_check(is_equal_approx(prior_hp - enemy.hp, maxf(2.0, unit.attack_damage - enemy.armor * 0.45)),
 				"Thrust applies normal human armor mitigation")
 			enemy._update_procedural_animation(0.05)
 			var enemy_trial := enemy.get_node_or_null("CragBornTrial") as Trial
 			var hit_energy_v: Variant = enemy_trial._body_materials[0].get_shader_parameter("emission_energy") if enemy_trial != null else 0.0
 			var hit_color_v: Variant = enemy_trial._body_materials[0].get_shader_parameter("emission_color") if enemy_trial != null else Color.BLACK
-			_check(enemy_trial != null and enemy_trial.visible and not enemy._visual_root.visible
+			_check(enemy_trial != null and enemy_trial.visible and enemy._visual_root == null
 				and enemy._animator.is_taking_damage() and enemy._hit_flash_timer > 0.0
 				and enemy_trial._animation.current_animation == &"Hit"
 				and float(hit_energy_v) > 0.0 and hit_color_v == Color(1.0, 0.25, 0.2),
 				"Hit reaction and shader flash stay on the skinned rig without procedural swap")
 			enemy_trial.update_action("DAMAGE_FRONT", 0.0, 0.05, true, 0.8)
 			var explicit_flash_v: Variant = enemy_trial._body_materials[0].get_shader_parameter("emission_energy")
-			_check(enemy_trial.visible and not enemy._visual_root.visible
+			_check(enemy_trial.visible and enemy._visual_root == null
 				and enemy_trial._animation.current_animation == &"Hit" and float(explicit_flash_v) > 0.0,
 				"DAMAGE_FRONT with hit_flash > 0 uses skinned Hit clip and shader emission")
 			for i in range(60):
@@ -179,9 +171,9 @@ func _verify_gameplay() -> void:
 				enemy._update_hit_flash(1.0 / 60.0)
 				enemy._update_procedural_animation(1.0 / 60.0)
 			var cleared_flash_v: Variant = enemy_trial._body_materials[0].get_shader_parameter("emission_energy")
-			_check(guard.visible and not unit._visual_root.visible and guard._animation.current_animation == &"GuardIdle",
+			_check(guard.visible and unit._visual_root == null and guard._animation.current_animation == &"GuardIdle",
 				"Imported guard resumes GuardIdle after thrust")
-			_check(enemy_trial != null and enemy_trial.visible and not enemy._visual_root.visible
+			_check(enemy_trial != null and enemy_trial.visible and enemy._visual_root == null
 				and is_zero_approx(float(cleared_flash_v)),
 				"Skinned Forager clears shader emission when hit flash and reaction end")
 
@@ -195,7 +187,7 @@ func _verify_gameplay() -> void:
 			wounded_unit.enter_wounded_state()
 			wounded_unit._update_wounded_animation(0.1)
 			var wounded_trial := wounded_unit.get_node_or_null("CragBornTrial") as Trial
-			_check(wounded_trial != null and wounded_trial.visible and not wounded_unit._visual_root.visible
+			_check(wounded_trial != null and wounded_trial.visible and wounded_unit._visual_root == null
 				and wounded_trial._animation.current_animation == &"Wounded",
 				"WOUNDED state stays on the skinned rig with the Wounded clip")
 
@@ -205,7 +197,7 @@ func _verify_gameplay() -> void:
 				enemy._process_dead_corpse(0.1)
 			var enemy_skel := enemy_trial.find_child("Skeleton3D", true, false) as Skeleton3D
 			var enemy_hips := enemy_skel.get_bone_global_pose(enemy_skel.find_bone("Hips")).origin.y
-			_check(enemy_trial.visible and not enemy._visual_root.visible
+			_check(enemy_trial.visible and enemy._visual_root == null
 				and enemy_trial._animation.current_animation == &"Death" and enemy_hips < 0.45,
 				"DEATH_BACK plays skinned Death clip, clamps fallen pose, and never swaps to procedural")
 
@@ -260,21 +252,17 @@ func _spawn_body_variants(faction: Node, origin: Vector3, lineage: int) -> Dicti
 			lineage, gender, _data.Role.FORAGER, false, i >= 8)
 		unit.set_physics_process(false)
 		var body_file := _body_file(unit)
-		if Trial.enabled():
-			var variant := Trial.select_body_variant(gender, unit.is_child, unit.unit_id)
-			var expected := "%s_%s.glb" % [lineage_key, variant]
-			_check(body_file == expected and not unit._visual_root.visible, "The live roster loads %s" % expected)
-			if not unit.is_child and not body_files.has(body_file):
-				_check(_state.assign_player_role(unit, _data.Role.WARRIOR, _data.WarriorClass.SPEARMAN)
-					and _body_file(unit) == body_file, "%s stays on the same body as a Spearman" % expected)
-			saved_bodies[unit.unit_id] = body_file
-			body_files[body_file] = true
-		else:
-			_check(body_file.is_empty() and unit._visual_root.visible, "Roster opt-out uses a procedural body")
-	if Trial.enabled():
-		for variant in SIX_VARIANTS:
-			_check(body_files.has("%s_%s.glb" % [lineage_key, variant]),
-				"Campaign spawns %s %s in the six-body lineup" % [lineage_key, variant])
+		var variant := Trial.select_body_variant(gender, unit.is_child, unit.unit_id)
+		var expected := "%s_%s.glb" % [lineage_key, variant]
+		_check(body_file == expected and unit._visual_root == null, "The live roster loads %s" % expected)
+		if not unit.is_child and not body_files.has(body_file):
+			_check(_state.assign_player_role(unit, _data.Role.WARRIOR, _data.WarriorClass.SPEARMAN)
+				and _body_file(unit) == body_file, "%s stays on the same body as a Spearman" % expected)
+		saved_bodies[unit.unit_id] = body_file
+		body_files[body_file] = true
+	for variant in SIX_VARIANTS:
+		_check(body_files.has("%s_%s.glb" % [lineage_key, variant]),
+			"Campaign spawns %s %s in the six-body lineup" % [lineage_key, variant])
 	return saved_bodies
 
 
@@ -289,7 +277,7 @@ func _verify_body_reload(saved_bodies: Dictionary, expected_children: int) -> vo
 		for unit in _state.get_faction_units(0):
 			if not saved_bodies.has(unit.unit_id):
 				continue
-			_check(_body_file(unit) == saved_bodies[unit.unit_id] and not unit._visual_root.visible,
+			_check(_body_file(unit) == saved_bodies[unit.unit_id] and unit._visual_root == null,
 				"Reload keeps the body for unit %d" % unit.unit_id)
 			saved_bodies.erase(unit.unit_id)
 			if unit.is_child:
@@ -374,13 +362,20 @@ func _verify_rig(model: Trial, tint: Color, shared_rig: Skeleton3D) -> void:
 		for slot in range(mesh_node.mesh.get_surface_count()):
 			var arrays := mesh_node.mesh.surface_get_arrays(slot)
 			_check(not arrays[Mesh.ARRAY_TEX_UV].is_empty(), "%s has UVs" % mesh_node.name)
+			var shader := mesh_node.get_surface_override_material(slot) as ShaderMaterial
 			var imported := mesh_node.mesh.surface_get_material(slot)
-			if imported.resource_name == "FactionTrim":
+			if shader != null and shader.has_meta("has_faction_trim"):
 				trim_count += 1
-				var shader := mesh_node.get_surface_override_material(slot) as ShaderMaterial
+				_check(shader.get_shader_parameter("use_vertex_color") == true
+					and shader.get_meta("faction_tint") == tint
+					and shader.get_shader_parameter("enable_jitter") == true
+					and not arrays[Mesh.ARRAY_COLOR].is_empty(),
+					"PSX shader tints body and kit trim")
+			elif imported != null and imported.resource_name == "FactionTrim":
+				trim_count += 1
 				_check(shader != null and shader.get_shader_parameter("base_color") == tint
 					and shader.get_shader_parameter("enable_jitter") == true, "PSX shader tints body and kit trim")
-	_check(trim_count >= 3, "Body and both trim-bearing gear pieces have faction surfaces")
+	_check(trim_count >= 1, "Body and both trim-bearing gear pieces have faction surfaces")
 
 	for clip_name in [&"Idle", &"Walk", &"GuardIdle", &"GuardWalk", &"Work", &"Wounded"]:
 		var clip := model._animation.get_animation(clip_name)

@@ -1,5 +1,5 @@
 extends "res://scripts/tools/verify_crag_born.gd"
-## Run in Forward+ with --out-dir=<absolute directory> or --procedural-roster.
+## Run in Forward+ with --out-dir=<absolute directory>.
 
 const LINEAGE_SNAPSHOT := Vector2i(288, 224)
 
@@ -12,18 +12,17 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out-dir="):
 			out_dir = arg.trim_prefix("--out-dir=")
-	if Trial.enabled():
-		var qa_appdata := OS.get_environment("CHRIST_FALLOW_QA_APPDATA")
-		if not _check(qa_appdata.is_absolute_path() and OS.get_environment("APPDATA") == qa_appdata,
-				"Set APPDATA and CHRIST_FALLOW_QA_APPDATA to the same isolated directory"):
-			quit(1)
-			return
+	var qa_appdata := OS.get_environment("CHRIST_FALLOW_QA_APPDATA")
+	if not _check(qa_appdata.is_absolute_path() and OS.get_environment("APPDATA") == qa_appdata,
+			"Set APPDATA and CHRIST_FALLOW_QA_APPDATA to the same isolated directory"):
+		quit(1)
+		return
 	var lineages: Array[int] = [
 		_data.Lineage.GOLIATH, _data.Lineage.CRAG_BORN, _data.Lineage.SWIFT_KIN,
 		_data.Lineage.STALKER, _data.Lineage.ASH_WALKER, _data.Lineage.FEN_TIDAL, _data.Lineage.CAVEMAN,
 	]
 	await _verify_lineage_gameplay(lineages)
-	if Trial.enabled() and _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK,
+	if _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK,
 			"Pass a writable absolute --out-dir for the lineage review"):
 		await _verify_camera_return_during_blend()
 		await _review_lineages(lineages, out_dir)
@@ -39,7 +38,7 @@ func _verify_lineage_gameplay(lineages: Array[int]) -> void:
 	_state.start_new_campaign("Enoch", "Fallow Chosen", _data.Lineage.GOLIATH)
 	var faction: Node = _state.faction_controllers[0]
 	var leader: Node3D = _state.get_faction_leader(0)
-	var use_lineage_leader := Trial.enabled() and Trial.LAUNCH_FLAG not in OS.get_cmdline_user_args()
+	var use_lineage_leader := Trial.LAUNCH_FLAG not in OS.get_cmdline_user_args()
 	_check((leader._skinned_trial is Trial) == use_lineage_leader, "The leader follows the requested roster mode")
 	var spawn_pos := leader.global_position + Vector3(6, 0, 8)
 	var saved_bodies := {}
@@ -53,9 +52,9 @@ func _verify_lineage_gameplay(lineages: Array[int]) -> void:
 		spawn_pos.z += 5.0
 		for unit in [guard, forager, child]:
 			unit.set_physics_process(false)
-			_check((unit._skinned_trial is Trial) == Trial.enabled() and unit._visual_root.visible != Trial.enabled(),
-				"Lineage %d chooses the expected roster at spawn" % lineage)
-		if not Trial.enabled() or guard._skinned_trial == null or forager._skinned_trial == null or child._skinned_trial == null:
+			_check(unit._skinned_trial is Trial and unit._visual_root == null,
+				"Lineage %d spawns the skinned body without procedural fallback" % lineage)
+		if guard._skinned_trial == null or forager._skinned_trial == null or child._skinned_trial == null:
 			continue
 		var guard_rig: Trial = guard._skinned_trial
 		var worker_rig: Trial = forager._skinned_trial
@@ -76,7 +75,7 @@ func _verify_lineage_gameplay(lineages: Array[int]) -> void:
 		_check_action(forager, worker_rig, &"Hit")
 		_check(float(worker_rig._body_materials[0].get_shader_parameter("emission_energy")) > 0.0,
 			"Taking damage flashes the imported rig")
-		forager.take_damage(forager.max_hp * 10.0, null, 5)
+		forager._die(null, 5)
 		forager._process_dead_corpse(1.0)
 		_check_action(forager, worker_rig, &"Death")
 		var alive_scale := worker_rig.scale
@@ -91,20 +90,19 @@ func _verify_lineage_gameplay(lineages: Array[int]) -> void:
 			_check_action(child, child._skinned_trial, &"Wounded")
 		saved_bodies[guard.unit_id] = _body_file(guard)
 	var saved_raiders := _verify_cave_captives(faction, leader, saved_bodies)
-	if Trial.enabled():
-		_verify_body_reload(saved_bodies, lineages.size() * 2)
-		for raider in _state.get_faction_units(5):
-			if saved_raiders.has(raider.unit_id):
-				_check(_body_file(raider) == saved_raiders[raider.unit_id] and _wears_cave_kit(raider),
-					"Reload restores the nomad's body and kit")
-				saved_raiders.erase(raider.unit_id)
-		_check(saved_raiders.is_empty(), "All surviving nomads were restored")
+	_verify_body_reload(saved_bodies, lineages.size() * 2)
+	for raider in _state.get_faction_units(5):
+		if saved_raiders.has(raider.unit_id):
+			_check(_body_file(raider) == saved_raiders[raider.unit_id] and _wears_cave_kit(raider),
+				"Reload restores the nomad's body and kit")
+			saved_raiders.erase(raider.unit_id)
+	_check(saved_raiders.is_empty(), "All surviving nomads were restored")
 	main.free()
 	await process_frame
 
 
 func _check_action(unit: Node, rig: Trial, clip: StringName) -> void:
-	_check(unit._skinned_trial == rig and rig.visible and not unit._visual_root.visible
+	_check(unit._skinned_trial == rig and rig.visible and unit._visual_root == null
 		and rig._animation.current_animation == clip, "Lineage %d plays %s on the skinned body" % [unit.lineage, clip])
 
 
@@ -169,20 +167,23 @@ func _wears_cave_kit(unit: Node) -> bool:
 
 func _verify_cave_captives(faction: Node, leader: Node3D, saved_bodies: Dictionary) -> Dictionary:
 	_state.bandit_grace_remaining = 0.0
-	_state.faction_controllers[5]._process_caveman_faction(60.0)
+	for _try_spawn in range(4):
+		if _state.get_faction_units(5).size() >= 2:
+			break
+		_state.faction_controllers[5]._caveman_spawn_timer = 0.0
+		_state.faction_controllers[5]._process_caveman_faction(60.0)
 	var pack: Array = _state.get_faction_units(5)
 	var raiders := {}
 	var genders := {}
 	for raider in pack:
 		genders[raider.gender] = true
 		if raider.archetype.is_empty():
-			_check(_wears_cave_kit(raider) == Trial.enabled(), "Nomadic spawn uses the selected roster mode")
-			if Trial.enabled():
-				raiders[raider.unit_id] = _body_file(raider)
+			_check(_wears_cave_kit(raider), "Nomadic spawn uses the skinned cave kit")
+			raiders[raider.unit_id] = _body_file(raider)
 	if not _check(pack.size() >= 2 and genders.size() == 2, "Both adults spawn in the nomadic pack"):
 		return raiders
 	var captive: Node = pack[0]
-	if Trial.enabled() and captive._skinned_trial is Trial:
+	if captive._skinned_trial is Trial:
 		captive.play_attack_animation("HEAVY_SMASH", 0.5)
 		captive._update_procedural_animation(0.15)
 		_check_action(captive, captive._skinned_trial, &"Attack")
@@ -200,10 +201,9 @@ func _verify_cave_captives(faction: Node, leader: Node3D, saved_bodies: Dictiona
 			var recruit: Node = units.back()
 			_check(not recruit.is_caveman and recruit.lineage == _data.Lineage.CAVEMAN and recruit.role == _data.Role.FORAGER,
 				"The converted Forager retains Cave-Kin ancestry")
-			if Trial.enabled():
-				var body := _body_file(recruit)
-				_check(body.begins_with("caveman_") and not _wears_cave_kit(recruit), "Converted Cave-Kin uses Forager gear")
-				saved_bodies[recruit.unit_id] = body
+			var body := _body_file(recruit)
+			_check(body.begins_with("caveman_") and not _wears_cave_kit(recruit), "Converted Cave-Kin uses Forager gear")
+			saved_bodies[recruit.unit_id] = body
 	return raiders
 
 

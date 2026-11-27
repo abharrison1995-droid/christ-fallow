@@ -119,16 +119,17 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 	var camp: Vector3 = u._get_home_camp_pos()
 	# Look for crafted replacements between bouts without changing the player's selected loadout.
 	var fid: int = int(u.faction_id)
-	var fdata: Dictionary = GameState.factions.get(fid, {})
-	var cur_tier: int = int(fdata.get("tech_tier", 1))
-	var fstock: Dictionary = fdata.get("stockpile", {})
-	var cleaver_available: bool = cur_tier >= 3 and u.warrior_class == GameData.WarriorClass.BRUTE and int(fstock.get("obsidian_cleavers", 0)) > 0
-	var advanced_armor_available: bool = (cur_tier >= 2 and int(fstock.get("pelt_mantle", 0)) > 0) or (cur_tier >= 3 and int(fstock.get("obsidian_plate", 0)) > 0)
-	var needs_weapon: bool = not u.has_equipped_weapon or u.weapon_tier < cur_tier or (u.equipped_weapon_id == "" and cleaver_available)
-	var needs_armor: bool = u.equipped_armor_id == "" and (not u.has_armor or advanced_armor_available)
-	if u.role == GameData.Role.WARRIOR and not u.is_arena_combatant and (needs_weapon or needs_armor) and float(u._ai_think_cd) <= 0.0:
-		u._ai_think_cd = 3.0
-		u.try_equip_from_stockpile()
+	if u.role == GameData.Role.WARRIOR and not u.is_arena_combatant and float(u._ai_think_cd) <= 0.0:
+		var fdata: Dictionary = GameState.factions.get(fid, {})
+		var cur_tier: int = int(fdata.get("tech_tier", 1))
+		var fstock: Dictionary = fdata.get("stockpile", {})
+		var cleaver_available: bool = cur_tier >= 3 and u.warrior_class == GameData.WarriorClass.BRUTE and int(fstock.get("obsidian_cleavers", 0)) > 0
+		var advanced_armor_available: bool = (cur_tier >= 2 and int(fstock.get("pelt_mantle", 0)) > 0) or (cur_tier >= 3 and int(fstock.get("obsidian_plate", 0)) > 0)
+		var needs_weapon: bool = not u.has_equipped_weapon or u.weapon_tier < cur_tier or (u.equipped_weapon_id == "" and cleaver_available)
+		var needs_armor: bool = u.equipped_armor_id == "" and (not u.has_armor or advanced_armor_available)
+		if needs_weapon or needs_armor:
+			u._ai_think_cd = 3.0
+			u.try_equip_from_stockpile()
 
 	if not is_instance_valid(enemy):
 		enemy = null
@@ -332,7 +333,9 @@ static func can_shoot_or_reach(u: Node, enemy: Node) -> bool:
 
 
 static func engage_target(u: Node, target: Node) -> void:
-	if not is_instance_valid(u) or not is_instance_valid(target) or not ArenaRules.allows_attack(u, target):
+	if not is_instance_valid(u) or not is_instance_valid(target):
+		return
+	if GameState.is_arena_bout_active() and not ArenaRules.allows_attack(u, target):
 		return
 	var u_body := u as CharacterBody3D
 	if u._npc_melee_swing != null:
@@ -359,15 +362,19 @@ static func engage_target(u: Node, target: Node) -> void:
 		u._face_point(t_pos)
 		return
 
+	var target_is_human: bool = target.has_method("get_equipped_weapon_id")
 	var effective_range: float = float(u.attack_range) + (0.8 if target.get("is_boss") == true else 0.0)
 	if (not u.is_ranged_weapon or (proj_type == "JAVELIN" and d <= 3.2)) and NpcMeleeSwing.uses_contact(u_body, target):
-		effective_range = NpcMeleeSwing.approach_distance(u_body, target, _melee_action(u, _unit_weapon_def(u)))
+		if target_is_human and float(u._cached_approach_reach) > 0.0:
+			effective_range = float(u._cached_approach_reach)
+		else:
+			effective_range = NpcMeleeSwing.approach_distance(u_body, target, u._cached_melee_action if not u._cached_melee_action.is_empty() else _melee_action(u, _unit_weapon_def(u)))
 	if d > effective_range:
 		if d <= MeleeApproach.MAX_RANGE and d >= MeleeApproach.MIN_RANGE \
 				and u.role == GameData.Role.WARRIOR and not u.is_ranged_weapon \
 				and not u.is_arena_combatant and not u.is_arena_opponent \
 				and (u.faction_id != 0 or u.squad_order == GameData.SquadOrder.CHARGE) \
-				and target.has_method("get_equipped_weapon_id"):
+				and target_is_human:
 			if u._melee_approach == null:
 				u._melee_approach = MeleeApproach.new()
 			if u._melee_approach.steer(u_body, target, eff_speed):

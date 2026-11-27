@@ -95,6 +95,7 @@ var _guide_refresh_remaining := 0.0
 var _map_sight_remaining := 0.0
 var _paused_before_conquest := false
 var _combat_music_timer: float = 0.0
+var psx_jitter_enabled: bool = true
 var _knockback_rng := RandomNumberGenerator.new()
 var arena_bout: Dictionary = {}
 var arena_cooldown: float = 0.0

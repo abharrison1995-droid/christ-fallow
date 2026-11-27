@@ -14,6 +14,7 @@ uniform float jitter_intensity : hint_range(0.0, 1.0) = 0.13;
 uniform sampler2D albedo_texture : source_color, filter_nearest;
 uniform vec4 base_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float roughness : hint_range(0.0, 1.0) = 0.92;
+uniform bool use_vertex_color = false;
 
 // Emission (for Ash-Walker ember tattoos / eyes and glowing weapon tips)
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
@@ -31,7 +32,11 @@ uniform vec4 wound_tangents[8];
 varying vec3 rest_position;
 
 void vertex() {
-	rest_position = (wound_mesh_to_rest * vec4(CUSTOM0.xyz, 1.0)).xyz;
+	if (wound_count > 0) {
+		rest_position = (wound_mesh_to_rest * vec4(CUSTOM0.xyz, 1.0)).xyz;
+	} else {
+		rest_position = vec3(0.0);
+	}
 	// Godot 4 automatically applies Skeleton3D GPU skinning to VERTEX before this function runs.
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec4 clip_pos = PROJECTION_MATRIX * view_pos;
@@ -52,7 +57,7 @@ void vertex() {
 	POSITION = clip_pos;
 }
 
-vec3 wound_color(vec3 base) {
+vec3 wound_color(vec3 base, int surf) {
 	vec3 p = floor(rest_position * 64.0 + 0.5) / 64.0;
 	float bruise = 0.0;
 	float cut = 0.0;
@@ -89,13 +94,13 @@ vec3 wound_color(vec3 base) {
 	vec3 darkening = vec3(0.46, 0.27, 0.40);
 	vec3 stain_color = vec3(0.35, 0.025, 0.024);
 	vec3 seam_color = vec3(0.09, 0.06, 0.045);
-	if (wound_surface == 1) {
+	if (surf == 1) {
 		darkening = vec3(0.67, 0.52, 0.55);
 		stain_color = vec3(0.23, 0.025, 0.022);
-	} else if (wound_surface == 2) {
+	} else if (surf == 2) {
 		darkening = vec3(0.57, 0.56, 0.49);
 		seam_color = mix(seam_color, vec3(0.37, 0.19, 0.14), gore);
-	} else if (wound_surface == 3) {
+	} else if (surf == 3) {
 		darkening = vec3(0.82, 0.78, 0.73);
 		stain_color = vec3(0.22, 0.055, 0.033);
 	}
@@ -107,8 +112,12 @@ vec3 wound_color(vec3 base) {
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
 	vec4 col = tex * base_color;
+	if (use_vertex_color) {
+		col.rgb *= COLOR.rgb;
+	}
+	int surf = use_vertex_color ? int(round(COLOR.a * 4.0)) - 1 : wound_surface;
 
-	ALBEDO = wound_count > 0 ? wound_color(col.rgb) : col.rgb;
+	ALBEDO = (wound_count > 0 && surf >= 0) ? wound_color(col.rgb, surf) : col.rgb;
 	ROUGHNESS = max(roughness, 0.86);
 	SPECULAR = 0.0;
 

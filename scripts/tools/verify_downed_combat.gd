@@ -198,11 +198,8 @@ func _verify_finishers(leader: Node, enemy: Node, ally: Node) -> void:
 	bypass.set_physics_process(true)
 	for i in range(32):
 		await physics_frame
-	if "--procedural-roster" not in OS.get_cmdline_user_args():
-		_verify_ragdoll(enemy, "A finishing blow")
-		_verify_ragdoll(bypass, "Overkill")
-	else:
-		_check(enemy._ragdoll == null and bypass._ragdoll == null, "The procedural roster uses death animation")
+	_verify_ragdoll(enemy, "A finishing blow")
+	_verify_ragdoll(bypass, "Overkill")
 	player.set_first_person(false)
 
 	var bow_target := _spawn(1, _field + Vector3(8.0, 0.0, 1.0))

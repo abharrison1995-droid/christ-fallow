@@ -65,6 +65,9 @@ var _harvest_cd: float = 0.0
 
 var _rmb_dragging: bool = false
 var _rmb_drag_dist: float = 0.0
+var _last_cam_pivot := Vector3.INF
+var _last_cam_desired := Vector3.INF
+var _last_cam_pos := Vector3.INF
 
 
 func _ready() -> void:
@@ -90,6 +93,7 @@ func setup(p_leader: CharacterBody3D) -> void:
 		_leader_light.omni_range = 24.0
 		_leader_light.light_energy = 2.20
 		_leader_light.position = Vector3(0.0, 1.4, 0.0)
+		_leader_light.visible = false
 		camera_pivot.add_child(_leader_light)
 
 		_fp_viewmodel = FirstPersonViewmodel.new()
@@ -479,7 +483,10 @@ func _physics_process(delta: float) -> void:
 	if not GameState.game_active or camera_pivot == null or camera == null:
 		return
 
-	_sync_tutorial_beacon(delta)
+	if delta == 0.0 or (not GameState.tutorial_completed and not GameState.tutorial_skipped and Engine.get_physics_frames() % 6 == 0):
+		_sync_tutorial_beacon(delta * 6.0 if delta > 0.0 else 0.0)
+	elif is_instance_valid(_tutorial_beacon) and _tutorial_beacon.visible and (GameState.tutorial_completed or GameState.tutorial_skipped):
+		_sync_tutorial_beacon(0.0)
 	var sim_running := not GameState.is_paused and not GameState.campaign_finished
 	if sim_running:
 		_dash_cd = maxf(0.0, _dash_cd - delta)
@@ -508,16 +515,22 @@ func _physics_process(delta: float) -> void:
 			_mounted_animal.sync_ridden_transform(leader_unit, gait, delta)
 		_update_camera(delta if sim_running else 0.0)
 		if _leader_light != null:
-			var t_sec := float(Time.get_ticks_msec()) * 0.001
-			_leader_light.light_energy = 2.20 + sin(t_sec * 11.0) * 0.14 + cos(t_sec * 17.3) * 0.08
+			var t_day := GameState.time_of_day
+			var show_torch := t_day < 6.5 or t_day >= 17.5
+			if _leader_light.visible != show_torch:
+				_leader_light.visible = show_torch
+			if show_torch:
+				var t_sec := float(Time.get_ticks_msec()) * 0.001
+				_leader_light.light_energy = 2.20 + sin(t_sec * 11.0) * 0.14 + cos(t_sec * 17.3) * 0.08
 		if has_world_input and is_build_mode and _blueprint_ghost != null:
 			_update_blueprint_ghost()
-	if GameState.valley_layout.obsidian_cache_position != null and not GameState.obsidian_cache_claimed:
-		GameState.world_node.set_obsidian_cache_prompt(has_leader and has_world_input and not is_build_mode and not is_mounted()
-			and not is_spectating_arena and GameState.can_claim_obsidian_cache(leader_unit))
-	if is_instance_valid(GameState.world_node):
-		var can_harvest := has_leader and has_world_input and not is_build_mode and not is_mounted() and not is_spectating_arena
-		GameState.world_node.update_signature_prompts(leader_unit if can_harvest else null)
+	if Engine.get_physics_frames() % 6 == 0:
+		if GameState.valley_layout.obsidian_cache_position != null and not GameState.obsidian_cache_claimed:
+			GameState.world_node.set_obsidian_cache_prompt(has_leader and has_world_input and not is_build_mode and not is_mounted()
+				and not is_spectating_arena and GameState.can_claim_obsidian_cache(leader_unit))
+		if is_instance_valid(GameState.world_node):
+			var can_harvest := has_leader and has_world_input and not is_build_mode and not is_mounted() and not is_spectating_arena
+			GameState.world_node.update_signature_prompts(leader_unit if can_harvest else null)
 
 
 func _move_leader(delta: float) -> void:
@@ -652,7 +665,13 @@ func _update_camera(delta: float) -> void:
 	)
 	camera.position = offset
 	if nav != null:
-		camera.global_position = OverhaulMotion.camera_position(nav, camera_pivot.global_position, camera.global_position)
+		var pivot_now := camera_pivot.global_position
+		var desired_now := camera.global_position
+		if pivot_now.distance_squared_to(_last_cam_pivot) > 0.000001 or desired_now.distance_squared_to(_last_cam_desired) > 0.000001:
+			_last_cam_pivot = pivot_now
+			_last_cam_desired = desired_now
+			_last_cam_pos = OverhaulMotion.camera_position(nav, pivot_now, desired_now)
+		camera.global_position = _last_cam_pos
 		var line := camera_pivot.global_position - camera.global_position
 		if line.length_squared() < 0.0001:
 			return
