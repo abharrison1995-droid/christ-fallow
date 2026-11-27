@@ -7,6 +7,7 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const WorkerAI = preload("res://scripts/entities/unit_ai_routines.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 
 const CROP_ACTIONS := ["Sowing", "Tending", "Harvesting"]
 const CROP_APPROACHES := ["Going to sow", "Going to tend", "Going to harvest"]
@@ -814,7 +815,9 @@ func _populate_colony_roster(units: Array) -> void:
 		info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		u_row.add_child(info_lbl)
-		_roster_rows[u.unit_id] = {"label": info_lbl, "unit": u}
+		var wound_icon := CombatMarks.add_wound_readout(u_row)
+		CombatMarks.update_wound_readout(wound_icon, u)
+		_roster_rows[u.unit_id] = {"label": info_lbl, "unit": u, "wounds": wound_icon}
 
 		var unit_ref: Node = u
 		var insp_btn := Button.new()
@@ -1354,6 +1357,7 @@ func update_live_values() -> void:
 		var u: Node = entry["unit"]
 		if is_instance_valid(lbl) and is_instance_valid(u) and not u.get("is_dead"):
 			lbl.text = format_colonist_line(u)
+			CombatMarks.update_wound_readout(entry["wounds"], u)
 	if _section == "Arena" and bool(GameState.get_arena_status().get("has_arena", false)):
 		var status: Dictionary = GameState.get_arena_status()
 		var check: Dictionary = ArenaRules.can_start_bout(GameState, _arena_mode, _arena_tier, _arena_fighter_ids)

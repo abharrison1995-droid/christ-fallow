@@ -41,7 +41,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue O5d, combat feedback.** O5c has the chieftain's directional swing and guard, shared stamina, a simpler NPC stamina budget, and layout B's personal combat inputs. Next add the gore and wound presentation, type and zone marks, and stamina and wound readouts. Then run O5e, including the command strip and the Arena layout comparison. The 30-versus-30 performance gate remains open for the O5 exit. Continue through O6 and O7 and keep O14–O16 queued after O12. [O5](OVERHAUL_PLAN.md#o5--combat-overhaul)
+2. **Continue O5e, Arena duels and controls.** O5d adds surface wounds, live combat readouts, and the Gore preference. Implement the G command strip for the selected layout B, teach it in the guide, and compare it with layout A in the planned Arena bouts. The 30-versus-30 performance gate remains open for the O5 exit. Continue through O6 and O7 and keep O14–O16 queued after O12. [O5](OVERHAUL_PLAN.md#o5--combat-overhaul) · [O5d verification](#o5d-combat-feedback)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are staged. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
@@ -207,6 +207,36 @@ The earlier rendered runs found that reticle inspection stopped at the human cap
 The initial combat audio fixtures reused the bow and javelin shots and a space occupied by another fighter before testing the cleaver. The final fixture clears the shots and stages the chieftain's melee contact in a separate part of the field. See `%TEMP%/cf-o5c-audio-b-final-552e1f/godot.log` and `%TEMP%/cf-o5c-audio-release-b-055a7f/godot.log` for the exit 1 runs.
 
 The first equipment run drove immediate NPC strikes against nearby targets, which now require animated contact. The updated fixture checks the exact O13 table through the distant NPC path and stages a separate live chieftain swing away from the NPC attacker. The earlier equipment failures are in `%TEMP%/cf-o5c-equipment-85fd41/godot.log` and `%TEMP%/cf-o5c-equipment-release-ac56ec/godot.log`.
+
+### O5d combat feedback
+
+Typed contacts project bruises, cuts, and punctures onto the struck surface in mesh rest space. Skinned rigs retain the marks through animation. Procedural bodies use their articulated mesh parts. The runtime keeps eight recent marks per actor, with a fade from 42 to 60 seconds of active campaign time. A v5 load reconstructs representative marks from persistent injuries. Exact impact locations and cosmetic effects stay within the scene. Wildlife uses fur, scale, and hide color responses.
+
+Settings → Display offers Gore Off, Reduced (default), and Full. Off suppresses blood and retains dark marks. Reduced uses 62% of the Full blood effect size and 40% of the wound stain intensity. Reduce interface motion keeps spurts fixed at the impact point as they fade. Damage popups carry type and zone pictograms. The same wound icons appear overhead, in the Inspector and Colony roster, and beside the chieftain's HP and stamina in both camera modes.
+
+Run Godot 4.3 Forward+ Vulkan from the project root. Use a fresh directory for both app data variables on each launch. The terrain path points to the existing Crown Ridges tile cache.
+
+```powershell
+$qa = Join-Path $env:TEMP ('cf-o5d-' + (New-Guid).ToString().Substring(0,6))
+New-Item -ItemType Directory -Path $qa -Force | Out-Null
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+$frames = if ($script -eq 'verify_campaign_ui') { 10000 } else { 2200 }
+& $env:GODOT_EXE --path . --rendering-method forward_plus --rendering-driver vulkan --resolution $resolution --disable-vsync --fixed-fps 60 --quit-after $frames --log-file "$qa/godot.log" --script "res://scripts/tools/$script.gd" -- "--height-dir=$tiles" "--out-dir=$qa" @gameArgs
+$LASTEXITCODE
+```
+
+| Script | Resolution and extra game arguments | Exit and log |
+| --- | --- | --- |
+| `verify_combat_feedback` | 1280×720, none | Exit 0, 33 checks. Three damage masks, rest coordinates through pose changes, Slateback hide, popup marks, all three Gore settings, static Full and moving Reduced spurts, and 74 stamina after a normal dash. `%TEMP%/cf-o5d-r0-3271b5/godot.log`. |
+| `verify_combat_feedback` | 1600×900, `--large-ui` | Exit 0, 33 checks at 110% UI scale. Both camera views keep stamina and wounds visible, with long names, bottom margin, and Colony roster clearance checked. `%TEMP%/cf-o5d-r1-cf4832/godot.log`. |
+| `verify_combat_wounds` | 1280×720, none | Exit 0, 32 checks. Warm load and a freshly mounted campaign both restored HP, wound penalties, masks, and overhead indicators from the same v5 snapshot. `%TEMP%/cf-o5d-wounds-final-c3864b/godot.log`. |
+| `verify_projectile_impacts` | 1280×720, none | Exit 0, 13 checks. Live arrows and javelins retained human, shield, and wildlife contact and attachment behavior. `%TEMP%/cf-o5d-projectile-final-51c72f/godot.log`. |
+| `verify_chieftain_combat` | 1280×720, none | Exit 0, 35 checks. Real command-zoom and first-person strikes, guard, parry, stamina, and warm and cold reload passed. `%TEMP%/cf-o5d-chieftain-final-7c17e6/godot.log`. |
+| `verify_campaign_ui` | 1280×720, none | Exit 0, completion marker present. Title Settings, Awakening, drawer placement, pause, and return to title passed. The AMD renderer logged buffer allocation and null vertex arrays during the reload sequence. `%TEMP%/cf-o5d-ui-final-df8614/godot.log`. |
+
+The two feedback directories contain the before and after surface captures, HUD in both cameras, Inspector, roster, and Settings. The verifier stages stations and hit contacts so the pictures are repeatable. It uses a real dash and checks the live update paths. The rendered wildlife example is the Slateback Boar. Cold wound verification remounts the campaign in the same process. The import check used fresh isolated app data and `& $env:GODOT_EXE --headless --editor --path . --import --quit-after 600 --log-file "$qa/godot.log"`. It exited 0 in `%TEMP%/cf-o5d-import-9a511e/godot.log`. Some fresh Vulkan launches reproduced the shader-cache `f.is_null()` diagnostic. A separate campaign UI launch hit the 2,200-frame cap during Awakening. Its exit 0 lacked the verifier's completion marker (`%TEMP%/cf-o5d-campaign-ui-49e199/godot.log`).
 
 ### O4b final review verification
 

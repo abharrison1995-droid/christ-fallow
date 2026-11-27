@@ -148,6 +148,9 @@ func _on_raid_alert_audio(_attacker_fid: int, target_fid: int, _msg: String) -> 
 		notify_combat_audio(14.0)
 
 
+var wound_visual_time := 0.0
+
+
 func _process(delta: float) -> void:
 	if _terrain_cache.pending():
 		_terrain_cache.poll()
@@ -159,6 +162,7 @@ func _process(delta: float) -> void:
 	if not game_active or is_paused or campaign_finished:
 		return
 
+	wound_visual_time += delta
 	_combat_music_timer = maxf(0.0, _combat_music_timer - delta)
 	_revolt_stagger_cd = maxf(0.0, _revolt_stagger_cd - delta)
 	ArenaRules.tick_bout(self, delta)

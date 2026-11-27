@@ -29,6 +29,7 @@ var _drawer_scroll: ScrollContainer
 var _drawer_close: Button
 var _drawer_views: Dictionary = {}
 var _raid_panel: PanelContainer
+var _leader_name_label: Label
 var _leader_hp_label: Label
 
 var _top_bar: PanelContainer = null
@@ -63,6 +64,9 @@ var _warhorn_btn: Button = null
 var _pov_btn: Button = null
 var _fp_reticle: Control = null
 var _leader_hp_bar: ProgressBar = null
+var _leader_stamina_bar: ProgressBar
+var _leader_stamina_label: Label
+var _leader_wound_readout: TextureRect
 var _blessing_label: Label = null
 
 var _drawer_panel: PanelContainer = null

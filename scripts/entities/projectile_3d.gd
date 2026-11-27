@@ -143,7 +143,7 @@ func _physics_process(delta: float) -> void:
 		var probe_end := impact + direction * (2.0 * UNIT_HIT_RADIUS)
 		var surface: Dictionary = unit_hit.projectile_surface(prev_pos, impact, probe_end)
 		var zone: GameData.HitZone = surface["zone"]
-		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone)
+		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone, surface)
 		if unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
 			unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
 		_award_training(attacker, unit_hit, previous_hp, not was_downed and unit_hit.is_wounded)
@@ -167,7 +167,7 @@ func _physics_process(delta: float) -> void:
 		global_position = wild_contact["point"]
 		_play_impact_sfx()
 		var previous_hp: float = wild_hit.hp
-		wild_hit.take_damage(damage, attacker, faction_id, _weapon, wild_contact["zone"])
+		wild_hit.take_damage(damage, attacker, faction_id, _weapon, wild_contact["zone"], wild_contact)
 		if wild_hit.hp < previous_hp and not wild_hit.is_dead:
 			wild_hit.embed_projectile(wild_contact, proj_type, tier, global_basis)
 		_award_training(attacker, wild_hit, previous_hp)

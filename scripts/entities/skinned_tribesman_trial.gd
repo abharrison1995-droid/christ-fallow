@@ -3,6 +3,7 @@ extends Node3D
 const LAUNCH_FLAG := "--skinned-tribesman-trial"
 const MODEL_PATH := "res://assets/models/characters/tribesman_base.glb"
 const SHADER := preload("res://scripts/shaders/psx_unit_skinned.gdshader")
+const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
 # Fine snapping matches psx_diablo_post.gdshader and keeps thin tools/braids intact at 12 m.
 const DEFAULT_SNAP_RESOLUTION := Vector2(560.0, 315.0)
 const DEFAULT_JITTER_INTENSITY := 0.13
@@ -42,6 +43,7 @@ var _deferred_clip_time := 0.0
 var _last_hit_flash := -1.0
 var _base_scale := Vector3.ONE
 var _projectile_zone_bones: Dictionary = {}
+var wound_visuals: WoundVisuals
 var _melee_mount: Node3D
 var _melee_shaft := PackedVector3Array()
 var _melee_hand := -1
@@ -223,6 +225,27 @@ func melee_zone_aim(bone_name: String) -> Vector3:
 	return _skeleton.to_global(_skeleton.get_bone_global_pose(bone) * (Vector3.UP * float(volume[1])))
 
 
+func enable_wound_visuals() -> void:
+	if wound_visuals == null and _skeleton != null:
+		wound_visuals = WoundVisuals.new()
+		wound_visuals.bind(self, _skeleton)
+
+
+func paint_wound(damage_type: int, zone: int, contact: Dictionary, direction: Vector3, ratio: float, now: float) -> Vector3:
+	enable_wound_visuals()
+	var bone_name: String = ["Head", "Chest", "UpperArm.R", "UpperLeg.R"][zone]
+	var bone: int = int(contact.get("bone", _skeleton.find_bone(bone_name)))
+	var point: Vector3 = contact.get("point", Vector3.INF)
+	if not point.is_finite():
+		point = melee_zone_aim(bone_name) - direction * (0.15 if zone == GameData.HitZone.TORSO else 0.08)
+	elif bone >= 0:
+		var joint := _skeleton.to_global(_skeleton.get_bone_global_pose(bone).origin)
+		point = point.lerp(joint, 0.10)
+	if wound_visuals != null:
+		wound_visuals.add_hit(point, direction, bone, damage_type, ratio, now)
+	return point
+
+
 func riding_hip_height() -> float:
 	var hips := _skeleton.find_bone("Hips") if _skeleton != null else -1
 	if hips < 0:
@@ -341,6 +364,8 @@ func _is_oneshot_clip(clip: StringName) -> bool:
 
 func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0,
 		npc_id: int = -1) -> void:
+	if wound_visuals != null and wound_visuals.count > 0:
+		wound_visuals.expire(GameState.wound_visual_time)
 	if _jitter_enabled != jitter_enabled:
 		_jitter_enabled = jitter_enabled
 		for material in _body_materials:

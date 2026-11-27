@@ -760,6 +760,8 @@ The first Guided and Combat-first continuations stopped on Day 2 after victory e
 7. **Retire the procedural roster.** The `--procedural-roster` option builds characters from the old hand-built rig, which has no physical bones or hit-zone colliders. Remove that path for units, along with its flag and verifier references, so every unit uses the skinned rigs that support zones and ragdolls. [CragBornTrial](../scripts/entities/crag_born_trial.gd) · [HumanMeshBuilder](../scripts/core/human_mesh_builder.gd)
 8. **Verification.** Extend [verify_arena_trials.gd](../scripts/tools/verify_arena_trials.gd), [verify_equipment_system.gd](../scripts/tools/verify_equipment_system.gd), [verify_first_person_pov.gd](../scripts/tools/verify_first_person_pov.gd), and [verify_audio_system.gd](../scripts/tools/verify_audio_system.gd), and add wound save cases. Run the battle performance gate.
 
+**O5d checkpoint.** Campaign combat renders rest-space bruises, cuts, and punctures, with a separate color response for wildlife fur, scale, and hide. Gore is saved in Display preferences and defaults to Reduced. Hit type, zone, persistent wound indicators, and the chieftain's stamina are visible in the live UI. Exact marks fade during play and lasting injuries rebuild representative marks on v5 reload. The Arena control comparison and 30-versus-30 throughput gate are still open. [O5d results, commands, and captures](HANDOFF.md#o5d-combat-feedback)
+
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI

@@ -174,6 +174,9 @@ func _verify_restored(patient: Node, expected_wounds: Dictionary, expected_hp: f
 		"%s v5 load restores HP %.3f vs %.3f and wounds %s vs %s" % [mode, restored_hp, expected_hp, restored_wounds, expected_wounds])
 	_check(patient != null and is_equal_approx(patient.move_speed, base_speed * 0.75),
 		"%s v5 load applies the persisted leg penalty" % mode)
+	_check(patient != null and patient._skinned_trial.wound_visuals.count == restored_wounds.size()
+		and patient._wound_indicator.visible and patient._wound_indicator.texture == patient.wound_marker_texture(),
+		"%s v5 load rebuilds representative masks and overhead markers from the wound record" % mode)
 
 
 func _verify_save_validation(patient_id: int) -> void:

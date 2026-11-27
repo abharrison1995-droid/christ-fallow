@@ -100,6 +100,8 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const TribesmanAnimator = preload("res://scripts/entities/tribesman_animator.gd")
 const SkinnedTribesmanTrial = preload("res://scripts/entities/skinned_tribesman_trial.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
+const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
+const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
@@ -176,6 +178,9 @@ var _skinned_hit_priority: bool = false
 var _death_anim_state: String = "DEATH_BACK"
 var _is_working_this_frame: bool = false
 var _hit_flash_timer: float = 0.0
+var _wound_indicator: Sprite3D
+var _rigid_wound_visuals: WoundVisuals
+var _wound_indicator_mask := 0
 var _death_timer: float = 0.0
 var _knockback_vel: Vector3 = Vector3.ZERO
 var _stagger_remaining := 0.0
@@ -424,6 +429,7 @@ func _rebuild_visual() -> void:
 		_skinned_trial.queue_free()
 		_skinned_trial = null
 	if _visual_root != null:
+		_rigid_wound_visuals = null
 		remove_child(_visual_root)
 		_visual_root.queue_free()
 	var col: Color = Color(0.75, 0.72, 0.65)
@@ -480,6 +486,7 @@ func _rebuild_visual() -> void:
 				_set_trial_visible(true)
 			else:
 				pilot.free()
+	_restore_wound_marks()
 	_sync_rider_visual()
 	if _mounted or _unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(false)
@@ -906,10 +913,12 @@ func _update_hp_bar() -> void:
 		_hp_fill.visible = false
 		if _state_label != null:
 			_state_label.visible = false
+		_refresh_wound_indicator()
 		return
 	var visual_height := _skinned_trial.scale.y if _skinned_trial is CragBornTrial else 1.0
 	_hp_bg.position.y = 2.35 * visual_height + _rider_lift
 	_hp_fill.position.y = _hp_bg.position.y
+	_refresh_wound_indicator()
 	var ratio := clampf(hp / maxf(max_hp, 1.0), 0.02, 1.0)
 	_hp_fill.scale.x = ratio
 	var show := is_leader or hp < max_hp * 0.99 or faction_id == 5 or is_revolting or is_wounded or arena_recovery_remaining > 0.0 or is_arena_combatant or is_arena_opponent
@@ -964,12 +973,77 @@ func heal(amount: float) -> void:
 
 
 func treat_bleeding() -> void:
-	combat_wounds.erase("bleeding")
+	if combat_wounds.erase("bleeding"):
+		if _skinned_trial != null and _skinned_trial.wound_visuals != null:
+			_skinned_trial.wound_visuals.clear()
+		if _rigid_wound_visuals != null:
+			_rigid_wound_visuals.clear()
+		_refresh_wound_indicator()
 	_clear_embedded_projectiles()
 
 
 func wound_status() -> String:
 	return WoundRules.status(combat_wounds)
+
+
+func wound_marker_texture() -> Texture2D:
+	return CombatMarks.wounds(CombatMarks.wound_mask(combat_wounds))
+
+
+func _refresh_wound_indicator() -> void:
+	if _first_person_hidden or is_dead or combat_wounds.is_empty():
+		if _wound_indicator != null:
+			_wound_indicator.hide()
+		return
+	if _wound_indicator == null:
+		_wound_indicator = Sprite3D.new()
+		_wound_indicator.name = "WoundIndicator"
+		_wound_indicator.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_wound_indicator.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_wound_indicator.pixel_size = 0.024
+		_wound_indicator.visibility_range_end = 70.0
+		_wound_indicator.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_wound_indicator)
+	var mask := CombatMarks.wound_mask(combat_wounds)
+	if mask != _wound_indicator_mask:
+		_wound_indicator_mask = mask
+		_wound_indicator.texture = CombatMarks.wounds(mask)
+	_wound_indicator.position.y = _hp_bg.position.y - 0.27 if _hp_bg != null else 2.08
+	_wound_indicator.show()
+
+
+func _restore_wound_marks() -> void:
+	# Recreate a mark from saved injury state. The exact hit location is scene-only.
+	for key in CombatMarks.WOUND_KEYS:
+		if not combat_wounds.has(key):
+			continue
+		var zone := GameData.HitZone.TORSO
+		var damage_type := GameData.DamageType.BLUNT
+		match key:
+			"bleeding": damage_type = GameData.DamageType.SLASH
+			"arm_days": zone = GameData.HitZone.ARMS
+			"leg_days": zone = GameData.HitZone.LEGS
+			"daze_seconds": zone = GameData.HitZone.HEAD
+		_paint_surface_wound(damage_type, zone, {}, global_basis.z.normalized(), 0.15)
+
+
+func _paint_surface_wound(damage_type: int, zone: int, hit: Dictionary, direction: Vector3, ratio: float) -> Vector3:
+	if _skinned_trial != null:
+		return _skinned_trial.paint_wound(damage_type, zone, hit, direction, ratio, GameState.wound_visual_time)
+	var names := ["Head", "Chest", "UpperArmR", "ThighR"]
+	var surface := _visual_root.find_child(names[zone], true, false) as MeshInstance3D
+	var point := global_position + Vector3.UP * get_eye_height() * 0.76
+	if surface != null:
+		var bounds := surface.get_aabb()
+		var approach := surface.global_basis.inverse() * direction
+		var local_point := bounds.get_center() - approach.normalized() * bounds.size * 0.42
+		point = surface.to_global(local_point)
+	point = hit.get("point", point)
+	if _rigid_wound_visuals == null:
+		_rigid_wound_visuals = WoundVisuals.new()
+		_rigid_wound_visuals.bind(_visual_root, null)
+	_rigid_wound_visuals.add_hit(point, direction, -1, damage_type, ratio, GameState.wound_visual_time)
+	return point
 
 
 func wound_attack_cooldown_multiplier() -> float:
@@ -991,6 +1065,8 @@ func _process_combat_wounds(delta: float) -> void:
 		recalculate_stats(false, true)
 	elif hp != previous_hp:
 		_update_hp_bar()
+	else:
+		_refresh_wound_indicator()
 
 
 func _refresh_wound_care() -> void:
@@ -1222,7 +1298,8 @@ func _upright_hit_zone(world_contact: Vector3) -> GameData.HitZone:
 
 
 func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {},
-		impact_direction: Vector3 = Vector3.ZERO, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
+		impact_direction: Vector3 = Vector3.ZERO, hit_zone: GameData.HitZone = GameData.HitZone.TORSO,
+		hit: Dictionary = {}) -> void:
 	if is_dead or not ArenaRules.allows_attack(attacker, self):
 		return
 	if is_wounded:
@@ -1303,7 +1380,11 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		_self_defense_timer = 6.0
 
 	var dmg_col := Color(1.0, 0.25, 0.22) if faction_id == 0 else Color(1.0, 0.88, 0.28)
-	CombatVFX.spawn_damage_popup(self, "-%d" % roundi(mitigated), dmg_col, 1.0)
+	CombatVFX.spawn_damage_popup(self, "-%d" % roundi(mitigated), dmg_col, 1.0, 2.15, CombatMarks.hit(damage_type, hit_zone))
+	if damage_type >= 0 and not hit.has("shield"):
+		var point := _paint_surface_wound(damage_type, hit_zone, hit, direction, mitigated / maxf(max_hp, 1.0))
+		if damage_type != GameData.DamageType.BLUNT:
+			CombatVFX.spawn_blood_spurt(self, point, direction)
 
 	# Provoke diplomacy if player hits neutral tribe or vice versa
 	if attacker_faction == 0 and ((faction_id >= 1 and faction_id <= 4) or faction_id == 6):
@@ -1417,6 +1498,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	_ragdoll_requested = violent_death and _skinned_trial != null \
 		and HumanRagdoll.is_near_detail_source(self, GameState.get_faction_leader(0))
 	is_dead = true
+	_refresh_wound_indicator()
 	_clear_embedded_projectiles()
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
@@ -1803,6 +1885,8 @@ func try_equip_from_stockpile() -> void:
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return
+	if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
+		_rigid_wound_visuals.expire(GameState.wound_visual_time)
 	if is_dead:
 		_process_dead_corpse(delta)
 		return

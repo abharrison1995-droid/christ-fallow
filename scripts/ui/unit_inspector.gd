@@ -3,10 +3,12 @@ extends PanelContainer
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 
 var _inspected_unit: Node = null
 var _insp_title: Label = null
 var _insp_status: Label = null
+var _insp_wound_readout: TextureRect
 var _insp_hp_bar: ProgressBar = null
 var _insp_hp_lbl: Label = null
 var _insp_morale_bar: ProgressBar = null
@@ -68,7 +70,11 @@ func _ready() -> void:
 	_insp_status = Label.new()
 	_insp_status.text = "Status: Loyal"
 	_insp_status.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_body_vb.add_child(_insp_status)
+	_insp_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var status_row := HBoxContainer.new()
+	_body_vb.add_child(status_row)
+	status_row.add_child(_insp_status)
+	_insp_wound_readout = CombatMarks.add_wound_readout(status_row)
 
 	_insp_hp_lbl = Label.new()
 	_insp_hp_lbl.text = "HP: 100 / 100"
@@ -256,6 +262,7 @@ func update_live_values() -> void:
 		status_txt += " · " + injuries
 	_insp_status.text = "Status: %s" % status_txt
 	_insp_status.add_theme_color_override("font_color", status_col)
+	CombatMarks.update_wound_readout(_insp_wound_readout, u)
 
 	var cur_hp: float = float(u.get("hp"))
 	var m_hp: float = float(u.get("max_hp"))

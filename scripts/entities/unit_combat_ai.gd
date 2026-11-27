@@ -569,9 +569,10 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 	elif target.has_method("get_equipped_weapon_id"):
 		if weapon.is_empty() and attacker.is_caveman:
 			weapon = GameData.WEAPON_DEFS["WAR_CLUB"]
-		target.take_damage(damage, attacker, faction_id, weapon, contact.get("direction", Vector3.ZERO), contact.get("zone", GameData.HitZone.TORSO))
+		target.take_damage(damage, attacker, faction_id, weapon, contact.get("direction", Vector3.ZERO),
+			contact.get("zone", GameData.HitZone.TORSO), contact)
 	elif not contact.is_empty() and target.has_method("projectile_contact"):
-		target.take_damage(damage, attacker, faction_id, weapon, contact["zone"])
+		target.take_damage(damage, attacker, faction_id, weapon, contact["zone"], contact)
 	else:
 		target.take_damage(damage, attacker, faction_id, weapon)
 	if is_instance_valid(target) and (target.hp < previous_hp or (not was_downed and target.get("is_wounded") == true)

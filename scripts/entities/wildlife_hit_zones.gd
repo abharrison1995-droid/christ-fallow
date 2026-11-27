@@ -71,6 +71,18 @@ func attachment_for(hit: Dictionary, visual: Node3D) -> Node3D:
 			if parent is BoneAttachment3D:
 				return parent
 			parent = parent.get_parent() as Node3D
+	var bone := hit_bone(hit)
+	return Impact.bone_anchor(_skeleton, bone) if bone >= 0 else visual
+
+
+func hit_bone(hit: Dictionary) -> int:
+	var marker: MeshInstance3D = hit.get("marker")
+	if marker != null:
+		var parent := marker.get_parent()
+		while parent != null and parent != _skeleton:
+			if parent is BoneAttachment3D:
+				return parent.bone_idx
+			parent = parent.get_parent()
 	var bone := -1
 	match hit["zone"]:
 		Zone.HEAD:
@@ -84,7 +96,7 @@ func attachment_for(hit: Dictionary, visual: Node3D) -> Node3D:
 				if distance < closest:
 					closest = distance
 					bone = leg
-	return Impact.bone_anchor(_skeleton, bone) if bone >= 0 else visual
+	return bone
 
 
 func _bone_position(bone: int) -> Vector3:

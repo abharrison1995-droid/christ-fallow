@@ -17,6 +17,7 @@ func _ready() -> void:
 	_slider("World brightness", "brightness", 1.0, 1.5, 0.05)
 	_toggle("PSX world filter", "psx")
 	_toggle("Reduce interface motion", "reduced_motion")
+	_gore_option()
 	if GameState.game_active:
 		_toggle_row("World Map Fog of War", GameState.map_exploration.enabled, GameState.set_map_fog_enabled)
 	else:
@@ -31,8 +32,8 @@ func _ready() -> void:
 		["Move / Sprint / Dodge", "WASD or Arrows / Shift / Space"],
 		["Orbit / First-Person Look / Zoom", "Right drag / Wheel"],
 		["First-Person POV Toggle", "Z or POV button / Scroll Up at close zoom"],
-		["Cleave / Javelin / Blessing / Interact", "LMB / F or RMB / Q / E"],
-		["Inspect friendly or wounded unit", "Left-Click on unit"],
+		["Swing / Javelin / Blessing / Interact", "Hold LMB and flick / F / Q / E"],
+		["Aim guard / Inspect unit", "Hold X and move mouse / I"],
 		["Build / Colony / Faith / Diplomacy", "B / C / R (outside build) / V"],
 		["Place / Continuous / Rotate / Cancel", "LMB / Shift + LMB / T / RMB or Esc"],
 		["Tribal Command / Pause", "Tab / P or Esc"],
@@ -83,6 +84,19 @@ func _row(caption: String) -> HBoxContainer:
 
 func _toggle(caption: String, key: String) -> void:
 	_toggle_row(caption, bool(Preferences.get_value(key)), func(value: bool): Preferences.set_value(key, value))
+
+
+func _gore_option() -> void:
+	var option := OptionButton.new()
+	option.name = "Gore"
+	option.custom_minimum_size.x = 138
+	option.add_item("Off")
+	option.add_item("Reduced")
+	option.add_item("Full")
+	option.select(int(Preferences.get_value("gore")))
+	option.tooltip_text = "Off suppresses blood. Reduced uses smaller effects and less red in wounds."
+	option.item_selected.connect(func(index: int): Preferences.set_value("gore", index))
+	_row("Gore").add_child(option)
 
 
 func _toggle_row(caption: String, enabled: bool, apply: Callable) -> void:

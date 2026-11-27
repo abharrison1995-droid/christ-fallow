@@ -19,7 +19,19 @@ uniform float roughness : hint_range(0.0, 1.0) = 0.92;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy : hint_range(0.0, 16.0) = 0.0;
 
+uniform int wound_gore = 1;
+uniform bool static_wounds = false;
+uniform float wound_time = 0.0;
+uniform int wound_count = 0;
+uniform int wound_surface = 0;
+uniform mat4 wound_mesh_to_rest;
+// Position and type/severity, then tangent and campaign time of impact.
+uniform vec4 wound_points[8];
+uniform vec4 wound_tangents[8];
+varying vec3 rest_position;
+
 void vertex() {
+	rest_position = (wound_mesh_to_rest * vec4(CUSTOM0.xyz, 1.0)).xyz;
 	// Godot 4 automatically applies Skeleton3D GPU skinning to VERTEX before this function runs.
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec4 clip_pos = PROJECTION_MATRIX * view_pos;
@@ -40,11 +52,63 @@ void vertex() {
 	POSITION = clip_pos;
 }
 
+vec3 wound_color(vec3 base) {
+	vec3 p = floor(rest_position * 64.0 + 0.5) / 64.0;
+	float bruise = 0.0;
+	float cut = 0.0;
+	float blood = 0.0;
+	float gore = wound_gore == 2 ? 1.0 : (wound_gore == 1 ? 0.4 : 0.0);
+	for (int i = 0; i < wound_count; i++) {
+		vec4 mark = wound_points[i];
+		vec4 tangent = wound_tangents[i];
+		float age = max(wound_time - tangent.w, 0.0);
+		float fade = 1.0 - smoothstep(42.0, 60.0, age);
+		float severity = fract(mark.w);
+		vec3 d = p - mark.xyz;
+		float grow = static_wounds ? 1.0 : clamp(age * 1.5, 0.16, 1.0);
+		float radius = mix(0.075, 0.16, severity);
+		int kind = int(mark.w);
+		if (kind == 1) {
+			radius *= mix(0.75, 1.12, grow);
+			bruise = max(bruise, (1.0 - smoothstep(radius * 0.45, radius, length(d))) * fade);
+		} else {
+			float length_on_edge = kind == 2 ? radius * 0.9 : 0.0;
+			vec3 edge = tangent.xyz * clamp(dot(d, tangent.xyz), -length_on_edge, length_on_edge);
+			float seam = length(d - edge);
+			float width = mix(0.032, 0.062, severity);
+			cut = max(cut, (1.0 - smoothstep(width * 0.44, width, seam)) * fade);
+			float run = edge.y - d.y;
+			float runoff = radius * (kind == 3 ? 1.4 : 0.8) * grow * gore;
+			float stain = 1.0 - smoothstep(width * 0.55, width * 1.55, seam);
+			if (run > 0.0 && run < runoff) {
+				stain = max(stain, 0.8 * (1.0 - smoothstep(width * 0.32, width * 0.74, length((d - edge).xz))));
+			}
+			blood = max(blood, stain * gore * fade);
+		}
+	}
+	vec3 darkening = vec3(0.46, 0.27, 0.40);
+	vec3 stain_color = vec3(0.35, 0.025, 0.024);
+	vec3 seam_color = vec3(0.09, 0.06, 0.045);
+	if (wound_surface == 1) {
+		darkening = vec3(0.67, 0.52, 0.55);
+		stain_color = vec3(0.23, 0.025, 0.022);
+	} else if (wound_surface == 2) {
+		darkening = vec3(0.57, 0.56, 0.49);
+		seam_color = mix(seam_color, vec3(0.37, 0.19, 0.14), gore);
+	} else if (wound_surface == 3) {
+		darkening = vec3(0.82, 0.78, 0.73);
+		stain_color = vec3(0.22, 0.055, 0.033);
+	}
+	vec3 damaged = mix(base, base * darkening, bruise);
+	damaged = mix(damaged, stain_color, blood);
+	return mix(damaged, seam_color, cut * 0.84);
+}
+
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
 	vec4 col = tex * base_color;
 
-	ALBEDO = col.rgb;
+	ALBEDO = wound_count > 0 ? wound_color(col.rgb) : col.rgb;
 	ROUGHNESS = max(roughness, 0.86);
 	SPECULAR = 0.0;
 

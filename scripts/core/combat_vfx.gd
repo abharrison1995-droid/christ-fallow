@@ -160,7 +160,8 @@ static func apply_overlay_recursive(node: Node, mat: Material) -> void:
 		apply_overlay_recursive(child, mat)
 
 
-static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, size_mult: float = 1.0, height_offset: float = 2.15) -> void:
+static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, size_mult: float = 1.0,
+		height_offset: float = 2.15, marks: Texture2D = null) -> void:
 	if anchor == null or not anchor.is_inside_tree():
 		return
 	var host: Node = GameState.world_node if GameState.world_node != null else anchor.get_tree().current_scene
@@ -183,6 +184,17 @@ static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, siz
 	lbl.global_position = anchor.global_position + Vector3(randf_range(-0.25, 0.25), height_offset, randf_range(-0.25, 0.25))
 	var tw := lbl.create_tween()
 	tw.set_parallel(true)
+	if marks != null:
+		var icon := Sprite3D.new()
+		icon.name = "HitMarks"
+		icon.texture = marks
+		icon.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		icon.no_depth_test = true
+		icon.pixel_size = 0.019 * size_mult
+		icon.offset.y = -24.0
+		lbl.add_child(icon)
+		tw.tween_property(icon, "modulate:a", 0.0, 0.85).set_delay(0.12)
 	if not bool(Preferences.get_value("reduced_motion")):
 		tw.tween_property(lbl, "position:y", lbl.position.y + 1.15, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(lbl, "modulate:a", 0.0, 0.85).set_delay(0.12)
@@ -191,8 +203,11 @@ static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, siz
 
 
 static func spawn_blood_pool(parent: Node3D, radius: float = 0.70) -> void:
-	if parent == null:
+	var gore := int(Preferences.get_value("gore"))
+	if parent == null or gore == Preferences.Gore.OFF:
 		return
+	if gore == Preferences.Gore.REDUCED:
+		radius *= 0.62
 	var pool := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = radius
@@ -206,10 +221,62 @@ static func spawn_blood_pool(parent: Node3D, radius: float = 0.70) -> void:
 	pmat.roughness = 0.35
 	pool.material_override = pmat
 	pool.position = Vector3(0.0, 0.03, 0.0)
-	pool.scale = Vector3(0.15, 1.0, 0.15)
+	pool.name = "BloodPool"
 	parent.add_child(pool)
-	var tw := pool.create_tween()
-	tw.tween_property(pool, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	pool.add_to_group("combat_blood")
+	if not bool(Preferences.get_value("reduced_motion")):
+		pool.scale = Vector3(0.15, 1.0, 0.15)
+		var tw := pool.create_tween()
+		tw.tween_property(pool, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+static var _spurt_mesh: ArrayMesh
+static var _spurt_material: StandardMaterial3D
+
+
+static func spawn_blood_spurt(anchor: Node3D, point: Vector3, direction: Vector3) -> void:
+	var gore := int(Preferences.get_value("gore"))
+	var host: Node3D = GameState.world_node
+	if gore == Preferences.Gore.OFF or host == null or anchor.get_tree().get_node_count_in_group("combat_spurts") >= 16:
+		return
+	var camera := anchor.get_viewport().get_camera_3d()
+	if camera == null or camera.global_position.distance_squared_to(point) > 25.0 * 25.0 or not camera.is_position_in_frustum(point):
+		return
+	if _spurt_mesh == null:
+		var mesh := SurfaceTool.new()
+		mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for offset in [Vector3(0.09, 0.03, 0.0), Vector3(-0.05, 0.12, 0.02), Vector3(0.16, 0.17, -0.02), Vector3(-0.10, 0.25, 0.03)]:
+			var a: Vector3 = offset + Vector3(-0.018, -0.024, 0.0)
+			var b: Vector3 = offset + Vector3(0.018, -0.024, 0.0)
+			var c: Vector3 = offset + Vector3(0.018, 0.024, 0.0)
+			var d: Vector3 = offset + Vector3(-0.018, 0.024, 0.0)
+			for v in [a, b, c, a, c, d]:
+				mesh.add_vertex(v)
+		_spurt_mesh = mesh.commit()
+		_spurt_material = StandardMaterial3D.new()
+		_spurt_material.albedo_color = Color(0.34, 0.035, 0.026, 0.9)
+		_spurt_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_spurt_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_spurt_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		_spurt_material.billboard_keep_scale = true
+		_spurt_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var spurt := MeshInstance3D.new()
+	spurt.name = "BloodSpurt"
+	spurt.mesh = _spurt_mesh
+	spurt.material_override = _spurt_material
+	spurt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	host.add_child(spurt)
+	spurt.add_to_group("combat_blood")
+	spurt.add_to_group("combat_spurts")
+	spurt.global_position = point
+	var extent := 0.62 if gore == Preferences.Gore.REDUCED else 1.0
+	spurt.scale = Vector3.ONE * extent
+	var tw := spurt.create_tween().set_parallel(true)
+	if not bool(Preferences.get_value("reduced_motion")):
+		var drift := (direction.normalized() * 0.23 + Vector3.UP * 0.15) * extent
+		tw.tween_property(spurt, "global_position", point + drift, 0.25).set_ease(Tween.EASE_OUT)
+	tw.tween_property(spurt, "transparency", 1.0, 0.28)
+	tw.chain().tween_callback(spurt.queue_free)
 
 
 static func spawn_slash_arc(host: Node, origin: Vector3, forward_dir: Vector3, col: Color = Color(1.0, 0.90, 0.55, 0.85), arc_scale: float = 1.0) -> void:

@@ -66,6 +66,12 @@ static func build_human_mesh(mf: Node, lineage: int, gender: int, faction_color:
 	var tunic_dark_mat: StandardMaterial3D = mf.make_mat(tunic_col.darkened(0.28), 0.92, Color.BLACK, 0.0, 1.0, "hide")
 	var hide_mat: StandardMaterial3D = mf.make_mat(Color(0.46, 0.31, 0.19), 0.92, Color.BLACK, 0.0, 1.0, "hide")
 	var fur_mat: StandardMaterial3D = mf.make_mat(Color(0.28, 0.20, 0.14) if not is_caveman else Color(0.22, 0.16, 0.12), 0.96, Color.BLACK, 0.0, 1.0, "hide")
+	skin_mat.resource_name = "Skin"
+	skin_shadow_mat.resource_name = "Skin shadow"
+	tunic_mat.resource_name = "Hide tunic"
+	tunic_dark_mat.resource_name = "Hide wrap"
+	hide_mat.resource_name = "Hide"
+	fur_mat.resource_name = "Fur"
 	var hair_mat: StandardMaterial3D = mf.make_mat(hair_col, 0.94, Color.BLACK, 0.0, 1.0, "hide")
 	var bone_mat: StandardMaterial3D = mf.make_mat(Color(0.88, 0.84, 0.72), 0.82, Color.BLACK, 0.0, 1.0, "bone")
 	var wood_mat: StandardMaterial3D = mf.make_mat(Color(0.44, 0.28, 0.15), 0.92, Color.BLACK, 0.0, 1.0, "wood")

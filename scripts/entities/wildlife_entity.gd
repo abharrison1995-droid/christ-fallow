@@ -9,6 +9,8 @@ const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
+const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
+const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 
 var animal_type: String = "DEER"
@@ -38,6 +40,7 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const ROARING_SPECIES := ["SABERTOOTH", "CAVE_BEAR", "MAMMOTH", "WOLF", "REEDJAW", "EMBERCREST_RAPTOR", "SANDJAW_TYRANNOSAURUS"]
 
 var _visual_root: Node3D = null
+var _wound_visuals: WoundVisuals
 var _hit_zones := HitZones.new()
 var _embedded_projectiles: ProjectileImpact
 var _animal_pivot: Node3D = null
@@ -470,7 +473,7 @@ func embed_projectile(hit: Dictionary, kind: String, tier: int, basis: Basis) ->
 
 
 func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {},
-		zone: HitZones.Zone = HitZones.Zone.BODY) -> void:
+		zone: HitZones.Zone = HitZones.Zone.BODY, contact: Dictionary = {}) -> void:
 	if is_dead or not ArenaRules.allows_attack(attacker, self) or is_protected_from(attacker_faction):
 		return
 	if weapon.has("damage_type"):
@@ -503,7 +506,12 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 				if atk_is_spear:
 					kb_str *= 1.25
 			_knockback_vel = kb.normalized() * kb_str
-	CombatVFX.spawn_damage_popup(self, "-%d" % roundi(applied), Color(1.0, 0.88, 0.28), 1.25 if is_boss else 1.0, 2.9 if is_boss else 1.85)
+	var damage_type := int(weapon.get("damage_type", -1))
+	var mark_zone: int = [GameData.HitZone.HEAD, GameData.HitZone.TORSO, GameData.HitZone.LEGS][zone]
+	CombatVFX.spawn_damage_popup(self, "-%d" % roundi(applied), Color(1.0, 0.88, 0.28),
+		1.25 if is_boss else 1.0, 2.9 if is_boss else 1.85, CombatMarks.hit(damage_type, mark_zone))
+	if damage_type >= 0:
+		_paint_combat_hit(attacker, damage_type, zone, contact, applied)
 
 	if not is_arena_opponent and flees_when_hit and attacker != null and is_instance_valid(attacker) and attacker is Node3D:
 		_flee_timer = 5.0
@@ -515,6 +523,27 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 
 	if hp <= 0.0:
 		_die(attacker, attacker_faction)
+
+
+func _paint_combat_hit(attacker: Node, damage_type: int, zone: HitZones.Zone, contact: Dictionary, applied: float) -> void:
+	var direction := Vector3.FORWARD
+	if is_instance_valid(attacker) and attacker is Node3D:
+		direction = (global_position - attacker.global_position).normalized()
+	var center := projectile_head_center() if zone == HitZones.Zone.HEAD else projectile_hit_center()
+	var point: Vector3 = contact.get("point", center - direction * minf(projectile_hit_radius * 0.55, 0.48))
+	if _wound_visuals == null:
+		var response := WoundVisuals.Surface.FUR
+		match animal_type:
+			"EMBERCREST_RAPTOR", "SANDJAW_TYRANNOSAURUS":
+				response = WoundVisuals.Surface.SCALE
+			"BOAR", "SLATEBACK_BOAR":
+				response = WoundVisuals.Surface.HIDE
+		_wound_visuals = WoundVisuals.new()
+		_wound_visuals.bind(_visual_root, _hit_zones._skeleton, response)
+	var bone := _hit_zones.hit_bone(contact.merged({"point": point, "zone": zone}, true))
+	_wound_visuals.add_hit(point, direction, bone, damage_type, applied / maxf(max_hp, 1.0), GameState.wound_visual_time)
+	if damage_type != GameData.DamageType.BLUNT:
+		CombatVFX.spawn_blood_spurt(self, point, direction)
 
 
 func _die(killer: Node, killer_faction: int) -> void:
@@ -650,6 +679,8 @@ func _update_wildlife_animation(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return
+	if _wound_visuals != null and _wound_visuals.count > 0:
+		_wound_visuals.expire(GameState.wound_visual_time)
 	if is_dead:
 		_process_dead_wildlife(delta)
 		return

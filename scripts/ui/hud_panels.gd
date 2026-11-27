@@ -6,6 +6,8 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const MinimapWidget = preload("res://scripts/ui/minimap_widget.gd")
+const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
+const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 
 const DRAWER_LINKS := [
 	["Build", "B", "BUILD"], ["Colony", "C", "COLONY"], ["Perks", "K", "PERKS"],
@@ -285,6 +287,7 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._squad_bar.anchor_right = 0.5
 	hud._squad_bar.anchor_top = 1.0
 	hud._squad_bar.anchor_bottom = 1.0
+	hud._squad_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hud._squad_bar.offset_left = -350.0
 	hud._squad_bar.offset_top = -158.0
 	hud._squad_bar.offset_right = 350.0
@@ -298,17 +301,47 @@ static func build_squad_bar(hud: Control) -> void:
 	top_r.add_theme_constant_override("separation", 12)
 	vb.add_child(top_r)
 
-	hud._leader_hp_label = Look.label("Leader", &"SectionTitle", 19)
-	top_r.add_child(hud._leader_hp_label)
+	hud._leader_name_label = Look.label("Leader", &"SectionTitle", 19)
+	hud._leader_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hud._leader_name_label.custom_minimum_size.x = 105
+	hud._leader_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_r.add_child(hud._leader_name_label)
+	hud._leader_wound_readout = CombatMarks.add_wound_readout(top_r)
 
+	var meters := VBoxContainer.new()
+	meters.custom_minimum_size.x = 193
+	meters.alignment = BoxContainer.ALIGNMENT_CENTER
+	meters.add_theme_constant_override("separation", 0)
+	top_r.add_child(meters)
+	var hp_row := HBoxContainer.new()
+	meters.add_child(hp_row)
 	hud._leader_hp_bar = ProgressBar.new()
-	hud._leader_hp_bar.custom_minimum_size = Vector2(126, 8)
-	hud._leader_hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hud._leader_hp_bar.custom_minimum_size.y = 7
 	hud._leader_hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._leader_hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hud._leader_hp_bar.show_percentage = false
-	hud._leader_hp_bar.max_value = 100.0
 	hud._leader_hp_bar.value = 100.0
-	top_r.add_child(hud._leader_hp_bar)
+	hp_row.add_child(hud._leader_hp_bar)
+	hud._leader_hp_label = Look.label("100 / 100 HP", &"QuietLabel", 15)
+	hud._leader_hp_label.custom_minimum_size.x = 107
+	hud._leader_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hp_row.add_child(hud._leader_hp_label)
+
+	var stamina_row := HBoxContainer.new()
+	meters.add_child(stamina_row)
+	hud._leader_stamina_bar = ProgressBar.new()
+	hud._leader_stamina_bar.max_value = ChieftainCombat.MAX_STAMINA
+	hud._leader_stamina_bar.value = ChieftainCombat.MAX_STAMINA
+	hud._leader_stamina_bar.custom_minimum_size.y = 6
+	hud._leader_stamina_bar.show_percentage = false
+	hud._leader_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._leader_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hud._leader_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#86ae9e"), Color("#86ae9e"), 0, 2))
+	stamina_row.add_child(hud._leader_stamina_bar)
+	hud._leader_stamina_label = Look.label("100 Stamina", &"QuietLabel", 15)
+	hud._leader_stamina_label.custom_minimum_size.x = 107
+	hud._leader_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	stamina_row.add_child(hud._leader_stamina_label)
 
 	hud._blessing_label = Label.new()
 	hud._blessing_label.text = "[Q] Blessing Ready"
@@ -659,9 +692,17 @@ static func sync_leader_action_hint(hud: Control) -> void:
 static func update_squad_bar(hud: Control) -> void:
 	var leader: Node = GameState.get_faction_leader(0)
 	if leader != null:
-		hud._leader_hp_label.text = "%s   ·   %d / %d HP" % [leader.unit_name, ceili(leader.hp), ceili(leader.max_hp)]
+		hud._leader_name_label.text = leader.unit_name
+		hud._leader_name_label.tooltip_text = leader.unit_name
+		hud._leader_hp_label.text = "%d / %d HP" % [ceili(leader.hp), ceili(leader.max_hp)]
 		hud._leader_hp_bar.max_value = leader.max_hp
 		hud._leader_hp_bar.value = leader.hp
+		CombatMarks.update_wound_readout(hud._leader_wound_readout, leader)
+	var controller: Node = GameState.player_controller
+	if is_instance_valid(controller):
+		var stamina: float = controller.get_stamina()
+		hud._leader_stamina_bar.value = stamina
+		hud._leader_stamina_label.text = "%d Stamina" % ceili(stamina)
 
 	sync_leader_action_hint(hud)
 
