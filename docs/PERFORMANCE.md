@@ -1461,6 +1461,33 @@ The focused fixture issued Charge through `G` then `3` and through the HUD. A st
 
 Reproduce from checkpoint `799dae1` using the [isolated battle command](#o5-allied-contact-screen) and the scratch script `%TEMP%/cf-o5-crowd-lane/candidate.py` with `yield` or `detour`. The scratch setup restores original bytes after each batch. Use the same command for the fixtures at 1280×720 with `res://scripts/tools/scratch_o5_lane_fixture.gd` and only the height and output directory game arguments. `%TEMP%/cf-o5-crowd-lane/fixture.ps1` builds that script from the existing melee verifier, runs all three versions, and removes the scratch script.
 
+## O5 heightfield sampling
+
+`height_at()` reads all three triangle vertices from the tile that owns the cell. Loading R16 tiles validates their duplicated east and south sample edges. The interpolation uses the same decoded values and operation order at interior, seam, and clamped boundary coordinates. [Heightfield sampler](../scripts/core/overhaul_heightfield.gd)
+
+The scratch comparison sampled 100,000 seeded positions and 7,225 positions around tile vertices and world edges. Every height matched the previous calculation exactly. Two passes per implementation used the same points with drawing disabled in Godot 4.3 Forward+ Vulkan. The old sampler took 205.53 and 205.06 ms. The tile-local sampler took 91.12 and 91.21 ms. The total sampled height matched in all four runs. Exit 0, `%TEMP%/c6-tile-parity-d4094f/godot.log`.
+
+| Late fixed-step battle | Scene tick median | p95 | Standing before → after | Log |
+| --- | --- | --- | --- | --- |
+| Tile-local sampler 1 | 22.18 ms | 26.04 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-tile-sample1-003238/godot.log` |
+| Tile-local sampler 2 | 22.16 ms | 25.41 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-tile-sample2-7cd454/godot.log` |
+| Stock sampler | 21.78 ms | 23.91 ms | 30 vs. 26 → 27 vs. 23 | `%TEMP%/c6-tile-stock-9efae1/godot.log` |
+
+The late battle used the [same isolated fixed-step command](#o5-allied-contact-screen) and all three runs exited 0. Each sampled the same node counts. Standing and active swings varied by a few fighters across runs. Both sampler runs logged the shader cache save diagnostic. The isolated height lookup takes about 56% less wall time. The full fixed-step battle shows no overall improvement.
+
+The exact-compare scratch verifier is `%TEMP%/cf-o5-crowd-lane/height_parity.gd`. The setup in `%TEMP%/cf-o5-crowd-lane/parity.ps1` stages it as `res://scripts/tools/scratch_o5_height_parity.gd`, uses the same isolated fixed-step command at 1280×720 with the height and output directory arguments, and removes the scratch file.
+
+The default rendered battle sampled 100 frames at 1600×900 with 100% render scale, 2× MSAA, and directional shadows. Median frame time was 231.33 ms and p95 was 252.08 ms. All 100 frames exceeded 16.7 ms. Sampled standing counts went from 29 vs. 26 to 25 vs. 20. This recheck used the normal render clock and timed a different stretch of the fight from the previous rendered run. Exit 0 with the shader cache save diagnostic, `%TEMP%/c6-tile-rendered-2adf4d/godot.log`. Add `"--out-dir=$qa"` after the height directory in the default rendered launch command. [Default rendered launch command](HANDOFF.md#o5-battle-performance-recheck)
+
+For each terrain check, use the [isolated fixed-step command](#o5-allied-contact-screen) at 1280×720, with the script and frame cap below. Keep the `--height-dir` and `--out-dir` arguments.
+
+| Check script | Frame cap | Evidence |
+| --- | ---: | --- |
+| `res://scripts/tools/verify_overhaul_terrain.gd` | 4500 | 37 pass lines, including six rendered vantages and 216 collider rays across tile and world edges. Exit 0 with the shader cache save diagnostic, `%TEMP%/c6-tile-terrain-b077c8/godot.log`. |
+| `res://scripts/tools/verify_overhaul_grounding.gd` | 60000 | 20 passes, including slope movement, camera/build clearance, mounted travel, lava damage, and AI route handoff. Exit 0 with the shader cache save diagnostic, `%TEMP%/c6-tile-grounding-retry-59095b/godot.log`. |
+
+The initial grounding run used a frame cap of 8500. It exited 0 before any assertions or completion marker and reported resources in use at teardown. The higher cap let the retry finish. Initial log `%TEMP%/c6-tile-grounding-7eaac9/godot.log`.
+
 ## Next queued slice
 
 Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)

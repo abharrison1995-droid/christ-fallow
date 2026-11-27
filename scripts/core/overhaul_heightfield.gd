@@ -109,12 +109,19 @@ func height_at(point: Vector2) -> float:
 	var z := mini(floori(pixel.y), WORLD_QUADS - 1)
 	var u := pixel.x - x
 	var v := pixel.y - z
-	var east := sample(x + 1, z)
-	var south := sample(x, z + 1)
+	# Each tile includes its east and south edges, validated when tiles are loaded.
+	var tile_x := x / TILE_QUADS
+	var tile_z := z / TILE_QUADS
+	var tile := _tiles[tile_z * TILES_ACROSS + tile_x]
+	var local_x := x - tile_x * TILE_QUADS
+	var local_z := z - tile_z * TILE_QUADS
+	var offset := (local_z * TILE_SIDE + local_x) * 2
+	var east := tile.decode_u16(offset + 2) * HEIGHT_UNIT
+	var south := tile.decode_u16(offset + TILE_SIDE * 2) * HEIGHT_UNIT
 	if u + v <= 1.0:
-		var start := sample(x, z)
+		var start := tile.decode_u16(offset) * HEIGHT_UNIT
 		return start + (east - start) * u + (south - start) * v
-	var end := sample(x + 1, z + 1)
+	var end := tile.decode_u16(offset + (TILE_SIDE + 1) * 2) * HEIGHT_UNIT
 	return end + (south - end) * (1.0 - u) + (east - end) * (1.0 - v)
 
 

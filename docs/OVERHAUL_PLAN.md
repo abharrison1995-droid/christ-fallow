@@ -770,6 +770,8 @@ The follow-up allied-contact screen found that sweeps advancing at most 5 mm hor
 
 A follow-up sidestep took 66 ticks to land a posed hit around a stationary ally through both Charge inputs. The 30-versus-30 scene tick rose from about 22.06 to 24.62 ms. Briefly yielding reduced the median to 21.43 ms and raised p95 to 26.07 ms. Both prototypes were restored. [Approach experiments and logs](PERFORMANCE.md#o5-blocked-melee-approaches)
 
+Single-tile terrain interpolation matched 107,225 existing height results exactly and took about 56% less time in isolation. The latest rendered recheck took 231.33 ms at median and 252.08 ms p95 at default settings. All 100 frames exceeded 16.7 ms. [Verification commands and evidence](PERFORMANCE.md#o5-heightfield-sampling)
+
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI
