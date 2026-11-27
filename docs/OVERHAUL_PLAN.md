@@ -768,6 +768,8 @@ The first Guided and Combat-first continuations stopped on Day 2 after victory e
 
 The follow-up allied-contact screen found that sweeps advancing at most 5 mm horizontally and 3 mm vertically against allies accounted for 6.75 ms per late scene tick. Reusing the preceding blocked motion saved 0.4–0.7 ms at median. Excluding allied capsules changed first contact in 397 of 539 paired queries. The screen restored its temporary runtime changes. [Fixed-step commands, results, and logs](PERFORMANCE.md#o5-allied-contact-screen)
 
+A follow-up sidestep took 66 ticks to land a posed hit around a stationary ally through both Charge inputs. The 30-versus-30 scene tick rose from about 22.06 to 24.62 ms. Briefly yielding reduced the median to 21.43 ms and raised p95 to 26.07 ms. Both prototypes were restored. [Approach experiments and logs](PERFORMANCE.md#o5-blocked-melee-approaches)
+
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI

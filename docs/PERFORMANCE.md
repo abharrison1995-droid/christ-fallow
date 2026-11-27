@@ -1436,6 +1436,31 @@ The native settings runner is `%TEMP%/crowd-native-screen.ps1`. The other tempor
 
 The blocked-motion repeat again skipped 700 native solves. It saved 0.4–0.7 ms at median against the controls and still took 21.47 ms per scene tick with rendering off. The cache reused positions after up to 3 mm of native recovery and required tracking contact bodies between ticks. The temporary variants were restored. The next candidate should reduce the number of warrior approaches that drive into an occupied space while retaining capsule collision. Compare attack contact and movement with the fixed-step control before the full rendered recheck.
 
+## O5 blocked melee approaches
+
+Two temporary candidates extended the shared NPC melee approach in `engage_target()`. Each acted on a previous native movement of at most 5 mm in XZ and 3 mm in Y with an opposing allied slide contact. The yield paused for up to eight frames while the blocker remained ahead and within 0.80 m. The sidestep tried a point 0.72 m along the contact tangent and 0.16 m away from the blocker for up to 14 frames following a navigation clearance check. Both candidates kept native capsule collision, normal attack ranges, and the animated contact path.
+
+At 1600×900 with Godot 4.3 Forward+ Vulkan, fresh isolated app data, fixed 60 Hz and rendering off, the 30-versus-30 case measured the 240 ticks after 360 warm-up ticks. The controls bracketed the candidates. All four runs exited 0 with active contact swings at both ends of sampling. Both controls logged the prior shader cache save diagnostic at startup.
+
+| Run | Scene tick median | p95 | Standing before → after | Log |
+| --- | --- | --- | --- | --- |
+| Control before | 22.05 ms | 23.98 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-lane-control1-e10259/godot.log` |
+| Yield | 21.43 ms | 26.07 ms | 30 vs. 26 → 26 vs. 23 | `%TEMP%/c6-lane-yield-817819/godot.log` |
+| Sidestep | 24.62 ms | 26.96 ms | 30 vs. 27 → 28 vs. 23 | `%TEMP%/c6-lane-detour-d0dbde/godot.log` |
+| Control after | 22.06 ms | 24.95 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-lane-control-f73cbe/godot.log` |
+
+Yield lowered the fixed-step median by 0.62–0.63 ms and raised p95 by 1.11–2.09 ms. The sidestep raised both. Standing counts varied between candidates, which limits direct cost attribution. Both variants were restored after the screen.
+
+The focused fixture issued Charge through `G` then `3` and through the HUD. A stationary friendly Forager was 0.79 m ahead of the Spearman with the target 4.4 m away. On the HUD case the fixture moved the blocker aside at tick 120 if the fighter was still approaching. The position, damage, and training XP came from normal movement and posed weapon contact. The first launch used a 0.70 m minimum gap assertion and failed at the control's normal 0.697 m separation. The rerun used a 0.68 m lower bound to allow native overlap recovery. Every variant recorded the same minimum separation and passed seven assertions with exit 0.
+
+| Fixture | Standing ally, first hit | HUD with ally moved at tick 120, first hit | Log |
+| --- | --- | --- | --- |
+| Control | No hit in 240 ticks | Tick 173 | `%TEMP%/c6-lane-fixture-control-e30671/godot.log` |
+| Yield | No hit in 240 ticks | Tick 173 | `%TEMP%/c6-lane-fixture-yield-7d9dd3/godot.log` |
+| Sidestep | Tick 66 | Tick 66 | `%TEMP%/c6-lane-fixture-detour-a3c7db/godot.log` |
+
+Reproduce from checkpoint `799dae1` using the [isolated battle command](#o5-allied-contact-screen) and the scratch script `%TEMP%/cf-o5-crowd-lane/candidate.py` with `yield` or `detour`. The scratch setup restores original bytes after each batch. Use the same command for the fixtures at 1280×720 with `res://scripts/tools/scratch_o5_lane_fixture.gd` and only the height and output directory game arguments. `%TEMP%/cf-o5-crowd-lane/fixture.ps1` builds that script from the existing melee verifier, runs all three versions, and removes the scratch script.
+
 ## Next queued slice
 
 Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)
