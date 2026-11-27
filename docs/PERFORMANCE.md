@@ -1389,6 +1389,53 @@ Each check used the same isolated launcher at 1280×720 with `$engineArgs = @('-
 | `verify_warband_rally` | 6000 | Exit 0, 28 checks. Standing warriors resumed movement at the ford and rotated gate. Rally replacement, truce, and v5 load passed. `%TEMP%/c6-rally-ebf985/godot.log`. |
 | `verify_overhaul_grounding` | 8500 | Exit 0, 20 checks. Live slope and hazard behavior, terrain collision and the AI route handoff passed. `%TEMP%/c6-ground-59753f/godot.log`. |
 
+## O5 allied contact screen
+
+The screen used checkpoint `6538047`, the same AMD host and Godot 4.3 Forward+ Vulkan, and the Crown Ridges 30-versus-30 case at seed `17394`. The warm-up let distant colonies simplify before sampling. The screen disabled the render loop. Qualification uses the normal rendered case. [Default rendered benchmark](#o5-crowded-battle-profile)
+
+Run from the project root. Create a fresh directory per case.
+
+```powershell
+$qa = Join-Path $env:TEMP ('c6-' + (New-Guid).ToString().Substring(0,6))
+New-Item -ItemType Directory -Path $qa -Force | Out-Null
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+& $env:GODOT_EXE --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 --disable-vsync --fixed-fps 60 --quit-after 950 --log-file "$qa/godot.log" --script res://scripts/tools/benchmark_campaign_frames.gd -- "--height-dir=$tiles" "--out-dir=$qa" --scenario=battle-30 --fixed-step --warmup=360 --samples=240
+$LASTEXITCODE
+```
+
+### Contact trace
+
+The trace timed the native sweep and classified contacts afterward. NPC humans averaged 52.43 native sweeps and 11.85 ms per sample tick after the stationary fast path. Moving requests that reported a same-faction hit accounted for 32.57 sweeps and 9.13 ms. The 22.83 allied-contact sweeps that advanced at most 5 mm horizontally and 3 mm vertically accounted for 6.75 ms per tick. The grounded subset took 3.94 ms. Repeated, near-head-on input against a stable blocker accounted for only 0.57 ms. These categories are subsets of the same time. The probe and setup are in `%TEMP%/crowd-contact-probe.gd` and `%TEMP%/crowd-contact-probe.ps1`. Exit 0, `%TEMP%/c6-crowdprobe-34cb90/godot.log`.
+
+Godot's grounded movement can repeat native motion tests for slides and floor snap. The native query resolves initial overlap before testing the requested travel. [Godot 4.3 character movement](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/scene/3d/physics/character_body_3d.cpp) · [Godot 4.3 motion test](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/servers/physics_3d/godot_space_3d.cpp)
+
+### Paired motion queries
+
+For 539 sampled live NPC motions, the probe ran `PhysicsServer3D.body_test_motion()` twice at the same transform and velocity. One query excluded same-faction NPC RIDs. The probe alternated query order, then normal movement ran with all contacts. The median cost of one query fell from 55 to 36 µs and its p95 fell from 82 to 66 µs. Excluding allies changed the first contact in 397 of 539 pairs. The median difference in returned travel was 92.42 mm across all pairs and the p95 was 126.24 mm. These figures cover one native query and do not represent the cost of a full character sweep or a frame. Probe source and launcher are `%TEMP%/crowd-motion-replay.gd` and `%TEMP%/crowd-motion-replay.ps1`. Exit 0, `%TEMP%/c6-crowdreplay-0a8b32/godot.log`.
+
+### Fixed-step screens
+
+The native settings variants changed NPC humans only. The chieftain kept his stock settings. The blocked-motion probe reused a native result for one tick when input and allied contact positions still matched, then ran a full native solve again. It reused 700 of the blocked motions over 240 sampled ticks. All rows completed with exit 0.
+
+| Run | Scene tick median | p95 | Standing before → after | Log |
+| --- | --- | --- | --- | --- |
+| Control before | 22.02 ms | 23.90 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-crowdstock1-3a6de9/godot.log` |
+| Skip following floor platforms | 22.07 ms | 24.31 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-platform-2e8110/godot.log` |
+| Floor snap 0.18 m | 23.06 ms | 27.68 ms | 30 vs. 28 → 27 vs. 24 | `%TEMP%/c6-shortsnap-d4ba06/godot.log` |
+| Disable floor blocking at a wall | 24.82 ms | 27.09 ms | 30 vs. 26 → 27 vs. 22 | `%TEMP%/c6-wallslide-17cf5c/godot.log` |
+| Control after | 21.89 ms | 25.07 ms | 30 vs. 26 → 27 vs. 23 | `%TEMP%/c6-crowdstock2-6ad62e/godot.log` |
+| Reuse one blocked tick | 21.48 ms | 23.60 ms | 30 vs. 26 → 27 vs. 23 | `%TEMP%/c6-reuse-f2ee49/godot.log` |
+| Skip redundant facing transforms | 22.27 ms | 24.55 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-facing-ba819c/godot.log` |
+| Collision margin 0.5 mm | 22.22 ms | 24.71 ms | 30 vs. 27 → 29 vs. 23 | `%TEMP%/c6-margin-a608c1/godot.log` |
+| Reuse one blocked tick, repeat | 21.47 ms | 23.48 ms | 30 vs. 26 → 27 vs. 23 | `%TEMP%/c6-reuserepeat-b62e80/godot.log` |
+| Control after repeat | 22.18 ms | 24.01 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-crowdstock3-a7698b/godot.log` |
+
+The native settings runner is `%TEMP%/crowd-native-screen.ps1`. The other temporary source variants are `%TEMP%/crowd-reuse.py` and `%TEMP%/crowd-facing.py`. Apply each only for its screen and use its `restore` argument afterward. The margin screen set `safe_margin = 0.0005` when creating an NPC human's ground-motion helper.
+
+The blocked-motion repeat again skipped 700 native solves. It saved 0.4–0.7 ms at median against the controls and still took 21.47 ms per scene tick with rendering off. The cache reused positions after up to 3 mm of native recovery and required tracking contact bodies between ticks. The temporary variants were restored. The next candidate should reduce the number of warrior approaches that drive into an occupied space while retaining capsule collision. Compare attack contact and movement with the fixed-step control before the full rendered recheck.
+
 ## Next queued slice
 
 Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)

@@ -766,6 +766,8 @@ The first Guided and Combat-first continuations stopped on Day 2 after victory e
 
 **O5 performance gate remains open.** The 1600×900 Forward+ Vulkan recheck measured 229.94 ms median and 259.87 ms p95 during the active 30-versus-30 battle, down from 242.77 ms and 264.34 ms. All 100 sampled frames exceeded 16.7 ms. Character movement and crowd contact remain the main problem. [Benchmark commands, attribution, and logs](PERFORMANCE.md#o5-crowded-battle-profile)
 
+The follow-up allied-contact screen found that sweeps advancing at most 5 mm horizontally and 3 mm vertically against allies accounted for 6.75 ms per late scene tick. Reusing the preceding blocked motion saved 0.4–0.7 ms at median. Excluding allied capsules changed first contact in 397 of 539 paired queries. The screen restored its temporary runtime changes. [Fixed-step commands, results, and logs](PERFORMANCE.md#o5-allied-contact-screen)
+
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI
