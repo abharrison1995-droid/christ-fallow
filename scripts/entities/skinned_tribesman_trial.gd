@@ -201,6 +201,20 @@ func aim_melee_weapon(reference: Vector3, world_aim: Vector3, weight: float, max
 	_skeleton.set_bone_global_pose(_melee_shoulder, Transform3D(Basis(rotation) * shoulder.basis, shoulder.origin))
 
 
+func pose_chieftain_weapon(world_axis: Vector3, weight: float) -> void:
+	if weight <= 0.0 or not measure_melee_weapon():
+		return
+	var shoulder := _skeleton.get_bone_global_pose(_melee_shoulder)
+	var hand := _skeleton.get_bone_global_pose(_melee_hand)
+	var shaft := (hand.basis * (_melee_shaft[1] - _melee_shaft[0])).normalized()
+	var aim := (_skeleton.global_basis.inverse() * world_axis).normalized()
+	if shaft.dot(aim) < 0.0:
+		aim = -aim
+	var correction := Quaternion(shaft, aim)
+	var rotation := Quaternion.IDENTITY.slerp(correction, weight)
+	_skeleton.set_bone_global_pose(_melee_shoulder, Transform3D(Basis(rotation) * shoulder.basis, shoulder.origin))
+
+
 func melee_zone_aim(bone_name: String) -> Vector3:
 	var bone := _skeleton.find_bone(bone_name)
 	if bone < 0:

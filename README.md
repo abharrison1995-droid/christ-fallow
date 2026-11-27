@@ -25,7 +25,8 @@ For the Windows x64 release candidate, extract the archive, keep `ChristFallow.e
 | Sprint / Dodge Dash | `Shift` (Hold) / `Space` |
 | Camera Orbit / First-Person Look / Zoom | Right-Click Drag / Mouse Wheel |
 | First-Person POV Toggle | `Z` or the HUD POV button. Scroll up at close zoom to enter and scroll down to exit. |
-| Cleave or shoot an equipped bow / Throw Javelin | Left-Click / `F` (or Quick Right-Click) |
+| Melee / Ranged | Hold left mouse and flick to swing, or tap to thrust. With a bow equipped, left click shoots. `F` throws a javelin. |
+| Guard / Inspect | Hold `X` and move the mouse to aim your guard. `I` inspects the unit under the pointer or reticle. |
 | Divine Blessing / Leader Warcry | `Q` |
 | Recruit Wanderers / Harvest Resource / Help Build | `E` |
 | Inspect Friendly / Wounded Tribesman | Left-Click near the unit in third person. In first person, aim at the unit and click when no enemy is in the swing or shot. |

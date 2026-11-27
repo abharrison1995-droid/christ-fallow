@@ -150,7 +150,7 @@ func _run() -> void:
 	await _wait_between_fixtures()
 	await _check_slice_0a()
 	await _wait_between_fixtures()
-	_check_slice_0b()
+	await _check_slice_0b()
 	await _wait_between_fixtures()
 	await _check_slice_0c(path)
 	_unmount()
@@ -520,13 +520,17 @@ func _check_slice_0b() -> void:
 	wolf.set_script(wolf_script)
 	_state.wildlife_container.add_child(wolf)
 	wolf.setup("WOLF", base + Vector3(2.0, 0.0, 0.0))
+	wolf.set_physics_process(false)
 
 	var guard: Node = colony.spawn_colonist(base, GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
 	guard.set_role_and_class(GameData.Role.WARRIOR, GameData.WarriorClass.SPEARMAN)
 	guard.squad_order = GameData.SquadOrder.GUARD_BASE
 	var wolf_hp_before: float = float(wolf.hp)
-	guard._process_tribal_ai(0.016)
-	_check(float(wolf.hp) < wolf_hp_before, "Guard warrior engages and damages hostile Wolf")
+	for i in 100:
+		if wolf.hp < wolf_hp_before:
+			break
+		await physics_frame
+	_check(float(wolf.hp) < wolf_hp_before, "Guard warrior closes on a hostile Wolf and lands a timed strike")
 
 	var tower: Node = colony.spawn_building("WATCHTOWER", base + Vector3(0.0, 0.0, 8.0), 0.0, true)
 	var wt_target: Node3D = tower._find_nearest_hostile(22.0)

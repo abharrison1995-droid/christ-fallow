@@ -49,7 +49,7 @@ func key(code: Key) -> void:
 	root.push_input(event, true)
 
 
-func click_at(pos: Vector2) -> void:
+func click_at(pos: Vector2, attack_motion: Vector2 = Vector2.ZERO) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = pos
 	motion.global_position = pos
@@ -60,6 +60,10 @@ func click_at(pos: Vector2) -> void:
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
 	root.push_input(event, true)
+	if attack_motion != Vector2.ZERO:
+		motion.relative = attack_motion
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		root.push_input(motion, true)
 	event = InputEventMouseButton.new()
 	event.position = pos
 	event.global_position = pos
@@ -322,9 +326,9 @@ func _run() -> void:
 	check(hud.get_highlighted_hud_tab() == "", "No HUD button highlighted on Step 5")
 	await screenshot("tutorial_08_step5_combat")
 	var res_before: Dictionary = _game.factions[0]["resources"].duplicate()
-	click_at(vp_size * Vector2(0.75, 0.40))
+	click_at(vp_size * Vector2(0.75, 0.40), Vector2(36.0, 0.0))
 	await frames(3)
-	check(_game.tutorial_cleaved, "LMB performs Leader Heavy Cleave")
+	check(_game.tutorial_cleaved, "LMB release practices the directional melee attack")
 	key(KEY_F)
 	await frames(3)
 	check(_game.tutorial_thrown and _game.tutorial_completed, "F throws Javelin and completes Awakening Guide")

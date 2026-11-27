@@ -102,8 +102,13 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"pending_conquests": TYPE_ARRAY, "player_leader_id": TYPE_INT, "player_controller": TYPE_DICTIONARY,
 	}, false):
 		return {}
-	if save.has("player_controller") and not _matches(save["player_controller"], {"blessing_cooldown": TYPE_FLOAT}, false):
-		return {}
+	if save.has("player_controller"):
+		var controller: Dictionary = save["player_controller"]
+		if not _matches(controller, {"blessing_cooldown": TYPE_FLOAT, "stamina_ratio": TYPE_FLOAT}, false):
+			return {}
+		var stamina := float(controller.get("stamina_ratio", 1.0))
+		if not is_finite(stamina) or stamina < 0.0 or stamina > 1.0:
+			return {}
 	if not is_loadable_version(saved_version(save)) or not Layout.has_layout(str(save.get("valley_layout_id", ""))):
 		return {}
 	if not save.has_all(["wildlife", "combat_commands"]):

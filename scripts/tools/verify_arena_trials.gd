@@ -331,7 +331,7 @@ func _run() -> void:
 			"Mid-bout save excludes temporary Arena beast opponents")
 	DirAccess.remove_absolute(mid_save_path)
 
-	# Fight Tier I opponents in First-Person POV using LMB cleave
+	# Fight Tier I opponents in First-Person POV using the player thrust
 	var opp_list: Array = _state.arena_bout.get("opponent_nodes", []).duplicate()
 	check(opp_list.size() == 3, "Tier I spawned 3 beasts (%d)" % opp_list.size())
 	var projectile_script: Script = load("res://scripts/entities/projectile_3d.gd")
@@ -366,19 +366,22 @@ func _run() -> void:
 			if to_opp.length() > 2.2:
 				leader.global_position = opp_3d.global_position - to_opp.normalized() * 1.6
 				_state.spatial_index.update_unit(leader)
-			var look_dir: Vector3 = opp_3d.global_position - leader.global_position
-			look_dir.y = 0.0
+			var strike_origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
+			var look_dir: Vector3 = opp.projectile_hit_center() - strike_origin
 			if look_dir.length_squared() > 0.001:
 				pc.cam_yaw = rad_to_deg(atan2(-look_dir.x, -look_dir.z))
-				pc.fp_pitch = -10.0
+				pc.fp_pitch = rad_to_deg(atan2(look_dir.y, Vector2(look_dir.x, look_dir.z).length()))
 			await frames(1)
 			var hp_pre: float = float(opp.get("hp"))
 			pc._attack_cd = 0.0
 			click_at(Vector2(800.0, 450.0))
-			await frames(2)
+			for tick in 50:
+				if not pc._chieftain_combat.active() or not _state.is_arena_bout_active():
+					break
+				await physics_frame
 			if not first_cleave_verified and is_instance_valid(opp):
 				first_cleave_verified = float(opp.get("hp")) < hp_pre or bool(opp.get("is_dead"))
-				check(first_cleave_verified, "First-Person LMB cleave damages Arena opponent")
+	check(first_cleave_verified, "First-person LMB thrust damages an Arena opponent after contact")
 
 	await frames(4)
 	check(not _state.is_arena_bout_active(), "Chieftain's Trial Tier I ends cleanly on victory")

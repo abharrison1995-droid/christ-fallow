@@ -533,7 +533,7 @@ func _run() -> void:
 	insp.close()
 	await frames(2)
 	_verify_zoned_damage(leader)
-	_verify_knockback(leader, pc)
+	await _verify_knockback(leader, pc)
 
 	# ------------------------------------------------------------------
 	# (f) Save & Load persistence (in-session + cold reload)
@@ -674,7 +674,9 @@ func _arrow_loss(attacker: Node, defender: Node, contact: Vector3) -> float:
 
 
 func _verify_knockback(leader: Node, pc: Node) -> void:
-	var origin: Vector3 = _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + Vector3(14, 0, 9))
+	# Use the distant melee path for exact O13 impulse checks. Nearby animated contact
+	# has its own trajectory verifier.
+	var origin: Vector3 = _state.ground_for_overhaul(leader.global_position + Vector3(82.0, 0.0, 46.0))
 	var attacker: Node = _state.faction_controllers[0].spawn_colonist(origin, GameData.Lineage.CRAG_BORN,
 		GameData.Gender.MALE, GameData.Role.WARRIOR)
 	var defender: Node = _state.faction_controllers[5].spawn_colonist(origin + Vector3.RIGHT * 5.0,
@@ -694,6 +696,7 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 			and is_equal_approx(float(weapon["knockback_force"]), approved.y), weapon_id + " uses the approved values")
 		attacker.equip_loadout(weapon_id)
 		for roll in [low_roll, high_roll]:
+			attacker._npc_stamina = 100.0
 			_reset_hit(defender, roll)
 			var before: int = _state.projectiles_container.get_child_count()
 			var prior_training: float = attacker.training_xp
@@ -761,6 +764,7 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 	for weapon_id in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN", "FLINT_DIRK"]:
 		attacker.equip_loadout(weapon_id)
 		for god in [GameData.PatronGod.NONE, GameData.PatronGod.VALK_TOR]:
+			attacker._npc_stamina = 100.0
 			faction["patron_god"] = god
 			_reset_hit(defender, valk_roll)
 			_unit_combat_ai.execute_attack_on(attacker, defender)
@@ -769,8 +773,10 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 				"%s with %s" % [weapon_id, "Valk-Tor" if god == GameData.PatronGod.VALK_TOR else "no patron"])
 	faction["patron_god"] = patron
 
-	_verify_chieftain_knockback(leader, pc, defender, origin, low_roll, club)
 	attacker.queue_free()
+	await process_frame
+	var player_origin: Vector3 = _state.ground_for_overhaul(leader.global_position + Vector3(46.0, 0.0, 31.0))
+	await _verify_chieftain_knockback(leader, pc, defender, player_origin, low_roll, club)
 	defender.queue_free()
 
 
@@ -835,21 +841,36 @@ func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin:
 	leader.equip_loadout("GREAT_SPEAR")
 	_fly_new_projectile(before)
 	_check_push(defender, 6.0, true, "F throws a Barbed Javelin even through a weapon swap during flight")
+	await process_frame
 
 	_place_combat_unit(defender, origin + Vector3.RIGHT * 2.0)
 	leader.equip_loadout("WAR_CLUB")
 	_reset_hit(defender, low_roll)
-	pc._attack_cd = 0.0
+	pc.reset_cooldowns()
+	var strike_origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
+	var target_point: Vector3 = defender._skinned_trial.melee_zone_aim("Chest") if defender._skinned_trial != null else defender.projectile_aim_point()
+	var line := target_point - strike_origin
+	pc.fp_pitch = rad_to_deg(atan2(line.y, Vector2(line.x, line.z).length()))
+	pc._update_camera(0.0)
 	var click := InputEventMouseButton.new()
 	click.position = root.get_visible_rect().size * 0.5
 	click.global_position = click.position
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	root.push_input(click, true)
 	var release := click.duplicate() as InputEventMouseButton
 	release.pressed = false
-	root.push_input(release, true)
-	_check_push(defender, 8.5, true, "Chieftain LMB Cleave uses the equipped War Club")
+	pc._begin_directional_attack(click.position)
+	if pc._chieftain_combat.windup:
+		pc._release_directional_attack()
+	var committed: bool = pc._chieftain_combat.active()
+	for tick in 38:
+		if defender.hp < defender.max_hp:
+			break
+		await physics_frame
+	if defender.hp == defender.max_hp:
+		print("Chieftain impulse fixture committed ", committed, ", leader ", leader.global_position,
+			", target ", defender.global_position, ", aim ", -pc.camera.global_basis.z)
+	_check_push(defender, 8.5 * 0.78, true, "Chieftain War Club thrust scales its approved push by tap force")
 
 	pc._dash_cd = 0.0
 	pc._try_dash()

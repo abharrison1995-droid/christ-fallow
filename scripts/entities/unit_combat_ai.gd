@@ -10,6 +10,15 @@ const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
+const NPC_STAMINA_MAX := 100.0
+const NPC_STAMINA_REGEN := 13.0
+
+
+static func _npc_exertion(unit: Node, cost: float) -> float:
+	var available: float = minf(unit._npc_stamina, cost)
+	unit._npc_stamina -= available
+	unit._npc_rest_delay = 0.50
+	return available / cost
 
 
 static func _play_sfx_3d(cue: String, pos: Vector3, pitch_jitter: float = 0.08, volume_db: float = -2.0) -> void:
@@ -450,6 +459,11 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 	else:
 		var heavy := w_anim == "HEAVY_SMASH"
 		var action := _melee_action(u, wdef)
+		var effort := _npc_exertion(u, 17.0 if heavy else 13.0)
+		var swing_speed := lerpf(0.65, 1.0, effort)
+		dmg *= lerpf(0.50, 1.0, effort)
+		u._attack_cd = float(u._attack_cd) / swing_speed
+		anim_dur /= swing_speed
 		var swing: RefCounted
 		if NpcMeleeSwing.uses_contact(u3d, target):
 			u._face_point(t_pos)
@@ -457,8 +471,10 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 			if prepared.prepare(u3d, target, action, wdef, dmg, heavy):
 				swing = prepared
 				u._npc_melee_swing = swing
+				swing.clip_speed = swing_speed
+				swing.duration /= swing_speed
 				anim_dur = swing.duration
-				_prepare_defense(target, u3d, swing.defense_window())
+				prepare_melee_defense(target, u3d, swing.defense_window())
 		u.play_attack_animation("", anim_dur)
 		if not heavy:
 			_play_sfx_3d("melee_swing", u3d.global_position, 0.08, -2.0)
@@ -481,7 +497,10 @@ static func advance_melee(u: Node3D, delta: float) -> void:
 	if swing.finished:
 		u._npc_melee_swing = null
 	if not contact.is_empty():
-		var damage := _defend_melee(swing.target, u, swing.damage)
+		var player: Node = GameState.player_controller
+		if is_instance_valid(player) and swing.target == player.leader_unit and player.try_deflect_melee(u, swing.contact_blade()):
+			return
+		var damage := resolve_melee_defense(swing.target, u, swing.damage)
 		if damage > 0.0:
 			apply_melee_damage(u, swing.target, damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
 
@@ -492,7 +511,7 @@ static func _faces_attacker(defender: Node3D, attacker: Node3D) -> bool:
 	return -defender.global_basis.z.dot(direction.normalized()) >= 0.45
 
 
-static func _prepare_defense(defender: Node3D, attacker: Node3D, duration: float) -> void:
+static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: float) -> void:
 	if (not defender.has_method("get_equipped_weapon_id") or defender.is_player_controlled or not defender.is_physics_processing()
 			or defender.role != GameData.Role.WARRIOR or defender.is_ranged_weapon or defender.is_wounded
 			or defender.is_staggered() or defender.is_out_of_commission() or defender._npc_melee_swing != null
@@ -503,12 +522,16 @@ static func _prepare_defense(defender: Node3D, attacker: Node3D, duration: float
 	var stance := NpcMeleeSwing.defense_for_roll(defender.melee_rank, randf())
 	if stance == NpcMeleeSwing.Defense.OPEN:
 		return
+	var cost := 11.0 if stance == NpcMeleeSwing.Defense.PARRY else 7.0
+	if defender._npc_stamina < cost:
+		return
+	_npc_exertion(defender, cost)
 	defender._npc_guard_remaining = duration
 	defender._npc_parry_ready = stance == NpcMeleeSwing.Defense.PARRY
 	defender._attack_cd = maxf(defender._attack_cd, duration)
 
 
-static func _defend_melee(defender: Node3D, attacker: Node3D, damage: float) -> float:
+static func resolve_melee_defense(defender: Node3D, attacker: Node3D, damage: float) -> float:
 	if (not defender.has_method("get_equipped_weapon_id") or defender._npc_guard_remaining <= 0.0
 			or defender.is_wounded or defender.is_staggered() or not _faces_attacker(defender, attacker)):
 		return damage
@@ -528,6 +551,15 @@ static func _defend_melee(defender: Node3D, attacker: Node3D, damage: float) -> 
 
 
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float, contact: Dictionary = {}) -> void:
+	var player: Node = GameState.player_controller
+	if is_instance_valid(player) and target == player.leader_unit and is_instance_valid(attacker) and attacker.has_method("_interrupt_attack_for_stagger"):
+		var defense: float = player.defend_melee(attacker, contact)
+		damage *= defense
+		if damage <= 0.0:
+			return
+		if defense < 1.0 and not weapon.is_empty():
+			weapon = weapon.duplicate()
+			weapon["knockback_chance"] = 0.0
 	var hit_point: Vector3 = contact.get("point", target.global_position)
 	var previous_hp: float = target.hp
 	var was_downed: bool = target.get("is_wounded") == true

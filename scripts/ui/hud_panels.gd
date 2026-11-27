@@ -634,8 +634,8 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 			"[x]" if has_hut_done else "[ ]",
 		]
 	else:
-		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Practice your Leader attacks: [LMB] Heavy Cleave and [F] or [RMB] Throw Javelin."
-		hud._tutorial_progress.text = "%s Heavy Cleave ([LMB])\n%s Throw Javelin ([F] / [RMB])" % [
+		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Hold [LMB] and flick to swing. Press [F] to throw a javelin."
+		hud._tutorial_progress.text = "%s Directional swing ([LMB])\n%s Throw javelin ([F])" % [
 			"[x]" if GameState.tutorial_cleaved else "[ ]",
 			"[x]" if GameState.tutorial_thrown else "[ ]",
 		]

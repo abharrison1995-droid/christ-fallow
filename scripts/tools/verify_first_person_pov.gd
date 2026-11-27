@@ -82,6 +82,17 @@ func click_at(pos: Vector2, button_index: MouseButton = MOUSE_BUTTON_LEFT) -> vo
 	mouse_button(pos, button_index, false)
 
 
+func flick_attack(pos: Vector2, movement: Vector2) -> void:
+	move_pointer(pos)
+	mouse_button(pos, MOUSE_BUTTON_LEFT, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = pos
+	motion.relative = movement
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(motion, true)
+	mouse_button(pos, MOUSE_BUTTON_LEFT, false)
+
+
 func drag_look(relative: Vector2, pos: Vector2) -> void:
 	mouse_button(pos, MOUSE_BUTTON_RIGHT, true)
 	var motion := InputEventMouseMotion.new()
@@ -236,7 +247,7 @@ func _run() -> void:
 	await frames(4)
 	await screenshot("fp_01_village_spear_pov")
 
-	# 6. First-Person Heavy Cleave (LMB) & mid-swing camera-space pitch check
+	# 6. First-person directional weapon contact and viewmodel tracking
 	if is_instance_valid(hud._inspector_panel):
 		hud._inspector_panel.close()
 	var foe1: Node = fc5.spawn_colonist(leader.global_position + Vector3(0.0, 0.0, -2.3), _data.Lineage.CAVEMAN, _data.Gender.MALE, _data.Role.WARRIOR, false, false, true)
@@ -250,32 +261,26 @@ func _run() -> void:
 	pc.fp_pitch = -5.0
 	pc._attack_cd = 0.0
 	await physics_frames(1)
-	click_at(root.get_visible_rect().size * 0.5, MOUSE_BUTTON_LEFT)
+	flick_attack(root.get_visible_rect().size * 0.5, Vector2(48.0, 0.0))
 	await physics_frames(7)
 	var min_cleave_pitch: float = float(pc._fp_viewmodel._right_pivot.rotation_degrees.x) + float(pc._fp_viewmodel._spear_mount.rotation_degrees.x)
 	var cleave_yaw: float = float(pc._fp_viewmodel._right_pivot.rotation_degrees.y)
 	check(min_cleave_pitch > -80.0 and cleave_yaw > 10.0,
-		"First-Person CLEAVE sweeps across viewport without plunging downward (combined pitch %.1f°, yaw %.1f°)" % [min_cleave_pitch, cleave_yaw])
+		"First-person side swing moves the viewmodel across the viewport (combined pitch %.1f°, yaw %.1f°)" % [min_cleave_pitch, cleave_yaw])
 	await screenshot("fp_02_melee_cleave_pov")
-	await physics_frames(1)
-	check(float(foe1.hp) < foe1_hp_before, "First-Person Heavy Cleave damages enemy straight ahead")
+	await physics_frames(18)
+	check(float(foe1.hp) < foe1_hp_before, "First-person side swing damages an enemy straight ahead")
 
-	# Verify pitched-down (-28°) & pitched-up (+24°) melee cleave + action viewmodel coverage
-	pc.fp_pitch = -28.0
-	pc._attack_cd = 0.0
-	var foe1_hp_mid: float = float(foe1.hp)
-	await physics_frames(1)
-	click_at(root.get_visible_rect().size * 0.5, MOUSE_BUTTON_LEFT)
-	await physics_frames(2)
-	check(float(foe1.hp) < foe1_hp_mid, "First-Person pitched-down (-28°) cleave connects with look target")
-
-	pc.fp_pitch = 24.0
-	pc._attack_cd = 0.0
-	var foe1_hp_hi: float = float(foe1.hp)
-	await physics_frames(1)
-	click_at(root.get_visible_rect().size * 0.5, MOUSE_BUTTON_LEFT)
-	await physics_frames(2)
-	check(float(foe1.hp) < foe1_hp_hi, "First-Person pitched-up (+24°) cleave connects with look target")
+	for pitch: float in [-28.0, 24.0]:
+		pc.fp_pitch = pitch
+		pc._attack_cd = 0.0
+		var before: float = foe1.hp
+		await physics_frames(1)
+		var swing_origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
+		_teleport_unit(foe1, swing_origin - pc.camera.global_basis.z * 1.95 - Vector3.UP * 0.95)
+		click_at(root.get_visible_rect().size * 0.5)
+		await physics_frames(34)
+		check(foe1.hp < before, "First-person thrust connects with a target along the %+.0f degree swing" % pitch)
 
 	if is_instance_valid(foe1):
 		foe1.is_dead = true
@@ -462,10 +467,13 @@ func _check_blocked_actions(pc: Node, hud: Control, panel: String) -> void:
 	wheel(MOUSE_BUTTON_WHEEL_DOWN, point)
 	click_at(point)
 	click_at(point, MOUSE_BUTTON_RIGHT)
+	key(KEY_F)
+	key(KEY_I)
+	key(KEY_X)
 	drag_look(Vector2(45.0, 55.0), point)
 	click_at(hud._pov_btn.get_global_rect().get_center())
 	check(pc.is_first_person and pc.cam_yaw == yaw and pc.target_cam_distance == zoom and pc._attack_cd == 0.0 and pc._javelin_cd == 0.0,
-		"%s blocks Z, the POV button, wheel zoom, cleave, RMB throw and look" % panel)
+		"%s blocks POV, zoom, attack, javelin and look input" % panel)
 
 
 func _teleport_unit(unit: Node3D, point: Vector3) -> void:
@@ -490,7 +498,8 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	var hp: float = foe.hp
 	pc._attack_cd = 0.0
 	click_at(center)
-	check(foe.hp < hp and not hud._inspector_panel.visible, "Steep downward cleave hits a foe ahead with a friendly behind")
+	await physics_frames(34)
+	check(foe.hp == hp and not hud._inspector_panel.visible, "A steep downward thrust misses a ground foe ahead and leaves the friendly behind alone")
 
 	drag_look(Vector2(0.0, -800.0), center)
 	check(pc.fp_pitch == 70.0 and is_equal_approx(-pc.camera.global_basis.z.y, sin(deg_to_rad(70.0))), "RMB drag clamps the camera at +70 degrees")
@@ -498,12 +507,15 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	hp = foe.hp
 	pc._attack_cd = 0.0
 	click_at(center)
+	await physics_frames(34)
 	check(foe.hp == hp and not hud._inspector_panel.visible, "Aiming high misses the ground foe and the off-reticle villager")
 	var look: Vector3 = -pc.camera.global_basis.z
-	_teleport_unit(foe, pc.camera.global_position + look * 2.5 - Vector3.UP)
+	var swing_origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
+	_teleport_unit(foe, swing_origin + look * 2.35 - Vector3.UP)
 	pc._attack_cd = 0.0
 	click_at(center)
-	check(foe.hp < hp, "Cleave connects with an elevated target at +70 degrees")
+	await physics_frames(34)
+	check(foe.hp < hp, "Thrust connects with an elevated target at +70 degrees")
 
 	_teleport_unit(foe, pc.camera.global_position + look * 7.0 - Vector3.UP)
 	foe.hp = foe.max_hp
@@ -530,9 +542,9 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	prey.set_physics_process(false)
 	hp = prey.hp
 	pc._javelin_cd = 0.0
-	click_at(center, MOUSE_BUTTON_RIGHT)
+	key(KEY_F)
 	await physics_frames(10)
-	check(prey.hp < hp and not pc._fp_viewmodel._javelin_mount.visible, "Quick RMB at -65 degrees hits low wildlife and clears the thrown javelin from the hand")
+	check(prey.hp < hp and not pc._fp_viewmodel._javelin_mount.visible, "F at -65 degrees hits low wildlife and clears the thrown javelin from the hand")
 	for _i in range(75):
 		if pc._javelin_cd <= 0.26:
 			break
@@ -549,12 +561,13 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	await physics_frames(2)
 	hp = prey.hp
 	pc._attack_cd = 0.0
-	click_at(center)
-	check(prey.hp < hp and not hud._inspector_panel.visible, "Cleave takes priority over the aimed villager when hostile wildlife is in the swing")
+	flick_attack(center, Vector2(44.0, 0.0))
+	await physics_frames(24)
+	check(prey.hp < hp and not hud._inspector_panel.visible, "Side swing hits wildlife beside the aimed villager")
 	prey.queue_free()
 	await physics_frames(2)
-	click_at(center)
-	check(hud._inspector_panel._inspected_unit == friend and not hud._fp_reticle.visible, "The reticle selects a friendly unit when the swing is clear")
+	key(KEY_I)
+	check(hud._inspector_panel._inspected_unit == friend and not hud._fp_reticle.visible, "I selects the friendly unit under the reticle")
 	press(hud._inspector_panel, "Close")
 	check(hud._fp_reticle.visible, "Inspector close restores the reticle immediately")
 	friend.queue_free()

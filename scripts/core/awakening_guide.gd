@@ -7,7 +7,7 @@ const STEP_LOGS := {
 	1: "Guide 1/5 complete! Press [B] Build to light your Tribal Campfire.",
 	2: "Guide 2/5 complete! Harvest a resource ([E]) & assign a villager role in [C] Colony.",
 	3: "Guide 3/5 complete! Build a Sleeping Hut ([B]) and press [E] near it to help finish.",
-	4: "Guide 4/5 complete! Test Cleave ([LMB]) and Javelin ([RMB / F]).",
+	4: "Guide 4/5 complete! Practice a directional swing ([LMB]) and a javelin throw ([F]).",
 }
 
 
@@ -180,11 +180,11 @@ static func get_objective_target(state) -> Dictionary:
 					result["hint"] = "Open [B] Build -> Sleeping Hut -> [LMB] Place near camp"
 		5:
 			if not bool(state.tutorial_cleaved):
-				result["hint"] = "Left-click [LMB] in the world to test Leader Heavy Cleave"
+				result["hint"] = "Hold [LMB], flick the mouse, then release to swing"
 			elif not bool(state.tutorial_thrown):
-				result["hint"] = "Press [F] or Right-click [RMB] to Throw Javelin"
+				result["hint"] = "Press [F] to throw a javelin"
 			else:
-				result["hint"] = "Test [LMB] Heavy Cleave and [F] or [RMB] Throw Javelin"
+				result["hint"] = "Practice a directional swing [LMB] and a javelin throw [F]"
 		_:
 			result["active"] = false
 

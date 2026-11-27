@@ -801,20 +801,43 @@ func _verify_player_combat_cues(pool: MultiMeshInstance3D, center: Vector3, defe
 		event.global_position = aim
 		event.pressed = pressed
 		root.push_input(event, true)
-	check(_cue_count(pool, _combat_vfx.Cue.JAVELIN) == 2 and _sound.get_cue_play_count("javelin_throw") == 1,
-		"A quick right-click shares the leader's javelin cue")
+	var legacy_javelin: int = int(player._layout_a)
+	check(_cue_count(pool, _combat_vfx.Cue.JAVELIN) == 1 + legacy_javelin and _sound.get_cue_play_count("javelin_throw") == legacy_javelin,
+		"Right-click throws only with the layout A comparison binding")
+	for projectile in _state.projectiles_container.get_children():
+		projectile.queue_free()
+	await frames(1)
+	_combat_vfx.clear_combat_cues(_state.world_node)
 
 	_state.begin_truce(0, 1)
+	leader._stagger_remaining = 0.0
+	leader.combat_wounds.clear()
+	player.reset_cooldowns()
 	leader.equip_loadout("OBSIDIAN_CLEAVER")
-	defender.global_position = leader.global_position + Vector3.FORWARD
-	_state.spatial_index.update_unit(defender)
-	player._attack_cd = 0.0
+	# Stage the standalone hit away from the NPC fighters used for the previous cues.
+	_place_voice_unit(leader, _home(Vector3(46.0, 0.0, 31.0)))
+	_place_voice_unit(defender, leader.global_position + Vector3.FORWARD * 1.25)
+	player.set_first_person(true)
+	player.cam_yaw = 0.0
+	var origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
+	var line: Vector3 = defender.projectile_aim_point() - origin
+	player.fp_pitch = rad_to_deg(atan2(line.y, Vector2(line.x, line.z).length()))
+	player._update_camera(0.0)
 	var previous_hp: float = defender.hp
-	click_at(player.camera.unproject_position(defender.global_position))
+	player._begin_directional_attack(root.get_visible_rect().size * 0.5)
+	if player._chieftain_combat.windup:
+		player._release_directional_attack()
+	var committed: bool = player._chieftain_combat.active()
+	player.set_physics_process(true)
+	for i in 36:
+		if defender.hp < previous_hp:
+			break
+		await physics_frame
+	player.set_physics_process(false)
 	var impacts := _cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT)
 	if not (defender.hp < previous_hp and impacts == 1):
-		print("Leader strike hp %s -> %s, cues %d, cooldown %s, lead %s, target %s, ground %s" % [
-			previous_hp, defender.hp, impacts, player._attack_cd, leader.global_position,
+		print("Leader strike committed %s, hp %s -> %s, cues %d, cooldown %s, lead %s, target %s, ground %s" % [
+			committed, previous_hp, defender.hp, impacts, player._attack_cd, leader.global_position,
 			defender.global_position, player._get_ground_mouse_pos()])
 	check(defender.hp < previous_hp and impacts == 1,
 		"An equipped Obsidian Cleaver produces the heavy cue on contact")

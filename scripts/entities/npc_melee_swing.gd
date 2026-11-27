@@ -24,6 +24,7 @@ var weapon: Dictionary
 var damage: float
 var heavy: bool
 var duration: float
+var clip_speed := 1.0
 var finished := false
 var _rig: Node3D
 var _originally_hostile: bool
@@ -99,6 +100,12 @@ func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictio
 
 func defense_window() -> float:
 	return duration * (_strike_phase + 0.16) + 0.04
+
+
+func contact_blade() -> PackedVector3Array:
+	if finished or _elapsed < duration * (_strike_phase - 0.14) or _elapsed > duration * (_strike_phase + 0.16):
+		return PackedVector3Array()
+	return _previous
 
 
 func advance(attacker: Node3D, delta: float) -> Dictionary:

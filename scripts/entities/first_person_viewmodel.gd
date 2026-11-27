@@ -195,11 +195,13 @@ func trigger_action(action: String, duration: float = 0.38) -> void:
 	_idle_settled = false
 
 
-func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_cd: float, reduced_motion: bool) -> void:
+func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_cd: float, reduced_motion: bool,
+		melee: RefCounted = null) -> void:
 	if _right_pivot == null or _left_pivot == null:
 		return
 
 	var has_active_action := _action_timer > 0.0
+	var melee_pose: bool = melee != null and (melee.windup or melee.guarding or melee.active())
 	var sway_active := _look_sway_pos.length_squared() > 0.000004 or _look_sway_rot.length_squared() > 0.01
 	var javelin_reloading := javelin_cd > 0.0 and javelin_cd <= 0.30
 	var hide_javelin := (_javelin_mount != null and (
@@ -209,7 +211,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 	var pose_state_changed := (mounted != _last_pose_mounted) or (hide_javelin != _last_pose_jav_hidden)
 
 	# Zero-work fast path when standing completely idle with no active swings/sway/reload
-	if reduced_motion and not has_active_action and speed_ratio <= 0.02 and not sway_active and not javelin_reloading and not pose_state_changed and _idle_settled:
+	if reduced_motion and not melee_pose and not has_active_action and speed_ratio <= 0.02 and not sway_active and not javelin_reloading and not pose_state_changed and _idle_settled:
 		return
 
 	if delta > 0.0:
@@ -350,6 +352,24 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 				r_rot_add = Vector3(-14.0, 16.0, 10.0) * dash_k
 				l_rot_add = Vector3(-12.0, -14.0, -8.0) * dash_k
 
+	if melee_pose:
+		if melee.guarding:
+			var aim: Vector2 = melee.guard_aim
+			r_pos_add = Vector3(-0.18 + aim.x * 0.18, 0.18 - aim.y * 0.18, -0.11)
+			r_rot_add = Vector3(22.0 - aim.y * 26.0, -aim.x * 32.0, -48.0)
+			l_pos_add = Vector3(0.16, 0.08, -0.11)
+		elif melee.windup:
+			var aim: Vector2 = melee.windup_gesture()
+			r_pos_add = Vector3(0.06 - aim.x * 0.16, 0.05 + aim.y * 0.14, 0.10)
+			r_rot_add = Vector3(12.0 + aim.y * 22.0, -18.0 + aim.x * 28.0, -9.0)
+		else:
+			var t: float = melee.elapsed / melee.duration
+			var pose: PackedVector3Array = melee.sample_blade(Vector3.ZERO, t)
+			var direction: Vector3 = melee.swing_basis.inverse() * (pose[1] - pose[0]).normalized()
+			var weight := smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.65, 1.0, t))
+			r_pos_add = Vector3(direction.x * 0.28, direction.y * 0.26, direction.z * 0.27) * weight
+			r_rot_add = Vector3(direction.y * 48.0, -direction.x * 53.0, direction.x * 25.0) * weight
+
 	_right_pivot.position = base_r_pos + r_pos_add
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
 	_left_pivot.position = base_l_pos + l_pos_add
@@ -357,7 +377,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 
 	_last_pose_mounted = mounted
 	_last_pose_jav_hidden = hide_javelin
-	_idle_settled = reduced_motion and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active and not javelin_reloading
+	_idle_settled = reduced_motion and not melee_pose and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active and not javelin_reloading
 
 
 static func _ease_out(t: float) -> float:

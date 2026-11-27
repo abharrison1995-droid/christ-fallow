@@ -183,6 +183,8 @@ var _pinned_remaining := 0.0
 var _npc_melee_swing: RefCounted
 var _npc_guard_remaining := 0.0
 var _npc_parry_ready := false
+var _npc_stamina := UnitCombatAI.NPC_STAMINA_MAX
+var _npc_rest_delay := 0.0
 var _ragdoll_requested := false
 var _ragdoll_direction := Vector3.ZERO
 var _ragdoll_bone := "Chest"
@@ -1633,7 +1635,8 @@ func _update_procedural_animation(delta: float) -> void:
 	elif horiz_speed > 0.25 and not _mounted:
 		anim_state = "KITE" if _kiting_this_frame else "WALK"
 	var pose_cadence_id := unit_id if not is_player_controlled and not _mounted else -1
-	_skinned_trial.update_action(anim_state, horiz_speed, delta, not _first_person_hidden and _is_psx_jitter_enabled(),
+	var animation_delta := delta * float(_npc_melee_swing.clip_speed) if _npc_melee_swing != null else delta
+	_skinned_trial.update_action(anim_state, horiz_speed, animation_delta, not _first_person_hidden and _is_psx_jitter_enabled(),
 		_hit_flash_ratio(), pose_cadence_id)
 	if _mounted:
 		_skinned_trial.apply_riding_pose(_riding_leg_spread)
@@ -1817,6 +1820,10 @@ func _physics_process(delta: float) -> void:
 	_npc_guard_remaining = maxf(0.0, _npc_guard_remaining - delta)
 	if _npc_guard_remaining == 0.0:
 		_npc_parry_ready = false
+	if _npc_stamina < UnitCombatAI.NPC_STAMINA_MAX and _npc_melee_swing == null and _npc_guard_remaining == 0.0:
+		var recovery := maxf(0.0, delta - _npc_rest_delay)
+		_npc_rest_delay = maxf(0.0, _npc_rest_delay - delta)
+		_npc_stamina = minf(UnitCombatAI.NPC_STAMINA_MAX, _npc_stamina + recovery * UnitCombatAI.NPC_STAMINA_REGEN)
 	_pinned_remaining = maxf(0.0, _pinned_remaining - delta)
 	if is_staggered():
 		_stagger_remaining = maxf(0.0, _stagger_remaining - delta)
