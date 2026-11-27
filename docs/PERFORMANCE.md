@@ -1488,6 +1488,45 @@ For each terrain check, use the [isolated fixed-step command](#o5-allied-contact
 
 The initial grounding run used a frame cap of 8500. It exited 0 before any assertions or completion marker and reported resources in use at teardown. The higher cap let the retry finish. Initial log `%TEMP%/c6-tile-grounding-7eaac9/godot.log`.
 
+## O5 wider melee approaches
+
+Player melee warriors under Charge and AI melee warriors outside the Arena can check for an ally in the next 2.4 m when approaching a human target from 1.55–8 m away. If the direct route is occupied, they consider ground points 1.2 m to either side. They check navigation clearance and prefer the path with fewer nearby capsules and reserved destinations. Each fighter refreshes a chosen lane after 17–22 physics ticks, or sooner if the target changes, moves more than 1.2 m, or navigation changes. A fighter in weapon range uses the normal attack path. Native ground and capsule movement still run through the shared motion code. [Approach planner](../scripts/entities/melee_approach.gd) · [Melee engagement](../scripts/entities/unit_combat_ai.gd)
+
+### Instrumented battle
+
+Two copies of the prototype ran between two controls from checkpoint `4ca4eb8`. The same probe in both arms counted faction 0 and 1 warrior movements with more than 0.5 m/s requested horizontal speed, at most 5 mm horizontal and 3 mm vertical progress, and a native same-faction capsule contact. It also counted posed swings, weapon contacts, damaging contacts, and distinct attackers. The prototype applied lane planning to all player melee orders during the screen. The retained version limits player planning to Charge. The battle sets Charge for the player side and uses a live rival raiding group.
+
+| Fixed-step run | Scene tick median | p95 | Standing before → after | Log |
+| --- | --- | --- | --- | --- |
+| Control 1 | 23.24 ms | 25.32 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-space-control1-c56a7b/godot.log` |
+| Wider approach 1 | 21.88 ms | 24.67 ms | 30 vs. 28 → 28 vs. 23 | `%TEMP%/c6-space-lanes1-ec231d/godot.log` |
+| Wider approach 2 | 21.82 ms | 24.94 ms | 30 vs. 28 → 28 vs. 23 | `%TEMP%/c6-space-lanes2-231adf/godot.log` |
+| Control 2 | 23.32 ms | 26.56 ms | 30 vs. 26 → 27 vs. 24 | `%TEMP%/c6-space-control2-6b63ac/godot.log` |
+
+| Window | Largely blocked allied movements | Posed weapon contacts | Damaging posed contacts (player / rival) | Distinct fighters with a posed contact |
+| --- | --- | --- | --- | --- |
+| Opening, 360 ticks | 7,333 → 5,263 | 116 → 122 | 65 / 43 → 79 / 31 | 22 → 26 |
+| Sample, 240 ticks | 5,479 → 4,249 | 49 → 59 | 22 / 23 → 36 / 20 | 18 → 20 |
+
+The counts repeated exactly within each arm. The sampled allied block count fell by 22.4%. Native character sweep time fell from 11.82 to 10.58–10.59 ms per tick. The Godot physics monitor measured 37.13–37.25 ms median on control and 40.42–42.07 ms on the candidate. These are instrumented runs. Differences in casualties, attacker participation, and the physics monitor limit attribution of scene tick changes to any single operation.
+
+All four runs exited 0 with the benchmark completion marker. Both candidate logs include the shader cache save diagnostic. Run the [isolated fixed-step command](#o5-allied-contact-screen) with the same game arguments. On checkpoint `4ca4eb8`, the scratch launcher `%TEMP%/cf-c6-approaches-ef7163/run.ps1` stages the two variants and restores the original source. The same directory holds `candidate.py`, `trace.gd`, and `approach.gd`.
+
+### Retained gameplay and rendered battle
+
+The ordinary rendered runs used the default 1600×900 settings, 45 warm-up frames, and 100 sampled frames at the normal campaign clock. Each launched 30 per side and began sampling with 30 vs. 27 standing. Both exited 0 with the benchmark completion marker. All 100 frames in both cases exceeded 16.7 ms. The render timing stayed around 4.3 fps and p95 rose on the wider approach. Standing counts and engine timing diverged. The control logged one shader cache save diagnostic and the retained version logged 38. [Rendered command](HANDOFF.md#o5-battle-performance-recheck)
+
+| Default rendered run | Wall frame median | p95 | Standing after sample | Log |
+| --- | ---: | ---: | --- | --- |
+| Control | 233.55 ms | 254.79 ms | 25 vs. 19 | `%TEMP%/c6-space-render-control-383df4/godot.log` |
+| Wider approach | 230.71 ms | 264.97 ms | 27 vs. 17 | `%TEMP%/c6-space-render-lanes-d6c7ee/godot.log` |
+
+The rendered launch also passed `"--out-dir=$qa"` after the height directory. The retained code reran the fixed-step battle without the probe using the same fixed-step command. It sampled 29 vs. 27 to 28 vs. 21 standing at 22.93 ms scene tick median and 24.70 ms p95. Exit 0, `%TEMP%/c6-space-clean-fixed-87d6f4/godot.log`.
+
+The live melee suite kept a Forager in front of a Spearman, confirmed the fighter began moving laterally before closing on the allied capsule, then measured posed damage and training XP. `G` then `3` hit on tick 61. The HUD Charge button hit on tick 60. The minimum horizontal separation was 0.840 m in both cases. The suite's 30 assertions also covered weapon and rank behavior, missed swings, Retreat, truce cancellation, and distant resolution. Exit 0 with the shader cache save diagnostic, `%TEMP%/c6-space-verify-melee-8670ec/godot.log`.
+
+For live checks, use the isolated fixed-step launch at 1280×720. Keep `--height-dir` and `--out-dir` as the game arguments. Run `res://scripts/tools/verify_npc_melee.gd` with `--quit-after 2500`. Run `res://scripts/tools/verify_warband_rally.gd` with `--quit-after 12000`. The Rally suite passed 28 checks, including movement through the ford and rotated gate, holding a truce, and save/reload during a regroup. Exit 0, `%TEMP%/c6-space-rally-211f79/godot.log`.
+
 ## Next queued slice
 
 Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)

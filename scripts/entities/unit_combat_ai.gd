@@ -7,6 +7,7 @@ const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
+const MeleeApproach = preload("res://scripts/entities/melee_approach.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -362,6 +363,15 @@ static func engage_target(u: Node, target: Node) -> void:
 	if (not u.is_ranged_weapon or (proj_type == "JAVELIN" and d <= 3.2)) and NpcMeleeSwing.uses_contact(u_body, target):
 		effective_range = NpcMeleeSwing.approach_distance(u_body, target, _melee_action(u, _unit_weapon_def(u)))
 	if d > effective_range:
+		if d <= MeleeApproach.MAX_RANGE and d >= MeleeApproach.MIN_RANGE \
+				and u.role == GameData.Role.WARRIOR and not u.is_ranged_weapon \
+				and not u.is_arena_combatant and not u.is_arena_opponent \
+				and (u.faction_id != 0 or u.squad_order == GameData.SquadOrder.CHARGE) \
+				and target.has_method("get_equipped_weapon_id"):
+			if u._melee_approach == null:
+				u._melee_approach = MeleeApproach.new()
+			if u._melee_approach.steer(u_body, target, eff_speed):
+				return
 		if eff_class == GameData.WarriorClass.KNIFE_RAIDER and d > effective_range * 1.4:
 			var diff: Vector3 = t_pos - u_pos
 			diff.y = 0.0

@@ -772,6 +772,8 @@ A follow-up sidestep took 66 ticks to land a posed hit around a stationary ally 
 
 Single-tile terrain interpolation matched 107,225 existing height results exactly and took about 56% less time in isolation. The latest rendered recheck took 231.33 ms at median and 252.08 ms p95 at default settings. All 100 frames exceeded 16.7 ms. [Verification commands and evidence](PERFORMANCE.md#o5-heightfield-sampling)
 
+Wider player Charge and AI melee approaches reduced blocked allied movements by 22.4% in two matched fixed-step samples with posed contacts active. Both Charge inputs routed a Spearman around a standing ally and landed a posed hit. The rendered 30-versus-30 benchmark measured 230.71 ms at median and 264.97 ms p95. All 100 frames exceeded 16.7 ms. [Approach tests, timings, and logs](PERFORMANCE.md#o5-wider-melee-approaches)
+
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI

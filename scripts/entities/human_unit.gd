@@ -150,6 +150,7 @@ var _state_label: Label3D = null
 var _attack_cd: float = 0.0
 var _ai_think_cd: float = 0.0
 var _index_registered: bool = false
+var _melee_approach: RefCounted
 var _scan_enemy_cd: float = 0.0
 var _scan_enemy_radius: float = -1.0
 var _scan_enemy: Node = null
@@ -2438,6 +2439,7 @@ static func _cache_alive(n: Node) -> bool:
 
 
 func clear_combat_target() -> void:
+	_melee_approach = null
 	_npc_melee_swing = null
 	_npc_guard_remaining = 0.0
 	_npc_parry_ready = false

@@ -72,6 +72,8 @@ func _run() -> void:
 		await _verify_landing(weapon)
 	await _verify_miss()
 	await _verify_target_removed()
+	await _verify_charge_approach(false)
+	await _verify_charge_approach(true)
 	await _verify_retreat_inputs()
 	await _verify_npc_overkill()
 	await _verify_rank_defenses()
@@ -177,6 +179,49 @@ func _verify_target_removed() -> void:
 	_check(swing != null and swing.finished and not swing._connected and fighter.training_xp == training,
 		"A removed target cancels the committed swing cleanly")
 	fighter.queue_free()
+	await _steps(1)
+
+
+func _verify_charge_approach(use_button: bool) -> void:
+	var fighter := _spawn(0, "STONE_SPEAR", _origin)
+	var ally := _spawn(0, "STONE_SPEAR", _origin + Vector3.FORWARD * 1.05)
+	ally.set_role_and_class(Data.Role.FORAGER, Data.WarriorClass.SPEARMAN)
+	var foe := _spawn(1, "STONE_SPEAR", _origin + Vector3.FORWARD * 4.4)
+	var hp: float = foe.hp
+	var training: float = fighter.training_xp
+	var path := "HUD Charge" if use_button else "G then 3"
+	_state.hud_controller.close_order_strip()
+	for code in ([KEY_G] if use_button else [KEY_G, KEY_3]):
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.pressed = true
+		root.push_input(key, true)
+	if use_button:
+		_state.hud_controller._order_btns[Data.SquadOrder.CHARGE].pressed.emit()
+	_check(fighter.squad_order == Data.SquadOrder.CHARGE, "%s sends the Spearman to Charge" % path)
+	fighter.set_physics_process(true)
+	var first_lateral_tick := -1
+	var first_hit_tick := -1
+	var min_gap := INF
+	var swung := false
+	for tick in range(1, 151):
+		await physics_frame
+		var offset: Vector3 = fighter.global_position - ally.global_position
+		min_gap = minf(min_gap, Vector2(offset.x, offset.z).length())
+		if first_lateral_tick < 0 and absf(fighter.global_position.x - _origin.x) > 0.05 and min_gap > 0.78:
+			first_lateral_tick = tick
+		swung = swung or fighter._npc_melee_swing != null
+		if foe.hp < hp:
+			first_hit_tick = tick
+			break
+	fighter.set_physics_process(false)
+	_check(first_lateral_tick > 0, "%s takes a wider route before reaching the allied capsule" % path)
+	_check(min_gap >= 0.68, "%s keeps capsule clearance (%.3f m minimum)" % [path, min_gap])
+	_check(swung and first_hit_tick > 0 and fighter.training_xp > training,
+		"%s lands a posed hit past the standing ally at tick %d and earns training" % [path, first_hit_tick])
+	fighter.queue_free()
+	ally.queue_free()
+	foe.queue_free()
 	await _steps(1)
 
 
