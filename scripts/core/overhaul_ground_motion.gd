@@ -9,13 +9,22 @@ const FOOT_CONTACT_M := 0.42
 const CAMERA_CLEARANCE_M := 0.55
 const BUILD_SLOPE_DEGREES := 12.0
 const TERRAIN_HAZARDS := Terrain.CLIFF | Terrain.DEEP_WATER | Terrain.LAVA | Terrain.OUTSIDE
+const REST_REFRESH_TICKS := 8
 
 var _lava_remaining := 0.0
+var _rest_position := Vector3.INF
+var _rest_revision := -1
+var _rest_refresh_frame := -1
 
 
-func move(body: CharacterBody3D, nav: Navigation, delta: float) -> void:
+func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool = false) -> void:
 	var from := body.global_position
 	var velocity := body.velocity
+	var resting := allow_rest and velocity.is_zero_approx()
+	var frame := Engine.get_physics_frames()
+	if resting and from == _rest_position and nav.revision == _rest_revision and frame < _rest_refresh_frame:
+		_lava_remaining = maxf(0.0, _lava_remaining - delta)
+		return
 	var current := nav.contact_flags(from) & TERRAIN_HAZARDS
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var touch := current
@@ -44,6 +53,15 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float) -> void:
 		body.velocity.y = maxf(body.velocity.y, 0.0)
 	touch |= nav.contact_flags(body.global_position) & TERRAIN_HAZARDS
 	_tick_lava(body, (touch & Terrain.LAVA) != 0, floor.y, delta)
+	if resting and touch == 0 and body.is_on_floor() and not body.is_on_wall() \
+			and body.get_platform_velocity().is_zero_approx() and absf(from.y - floor.y) <= 0.06 \
+			and body.global_position == from:
+		# Keep the native contact for moving, displaced or obstructed bodies.
+		_rest_refresh_frame = frame + REST_REFRESH_TICKS if _rest_position == from else frame + 1 + body.get_instance_id() % REST_REFRESH_TICKS
+		_rest_position = from
+		_rest_revision = nav.revision
+	else:
+		_rest_position = Vector3.INF
 
 
 ## A ridden animal is repositioned by its rider instead of running move_and_slide().

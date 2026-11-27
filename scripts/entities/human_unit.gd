@@ -797,7 +797,10 @@ func _create_hp_bar() -> void:
 	var bmat := StandardMaterial3D.new()
 	bmat.albedo_color = Color(0.08, 0.08, 0.08, 0.85)
 	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	bmat.billboard_keep_scale = true
 	bg.material_override = bmat
+	bg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bg.position = Vector3(0.0, 2.35, 0.0)
 	add_child(bg)
 	_hp_bg = bg
@@ -809,7 +812,10 @@ func _create_hp_bar() -> void:
 	var fmat := StandardMaterial3D.new()
 	fmat.albedo_color = Color(0.25, 0.88, 0.35) if faction_id == 0 else Color(0.92, 0.25, 0.25)
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fmat.billboard_keep_scale = true
 	fill.material_override = fmat
+	fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fill.position = Vector3(0.0, 2.35, 0.0)
 	add_child(fill)
 	_hp_fill = fill
@@ -1947,15 +1953,6 @@ func _physics_process(delta: float) -> void:
 
 	_update_hit_flash(delta)
 
-	if _hp_bg != null and _hp_bg.visible:
-		var cam := get_viewport().get_camera_3d()
-		if cam != null:
-			var dx := cam.global_position.x - _hp_bg.global_position.x
-			var dz := cam.global_position.z - _hp_bg.global_position.z
-			if (dx * dx + dz * dz) > 0.01:
-				_hp_bg.look_at(cam.global_position, Vector3.UP)
-				_hp_fill.look_at(cam.global_position, Vector3.UP)
-
 	if is_child:
 		growth_progress += delta / GameData.CHILD_GROWTH_SECONDS
 		if growth_progress >= 1.0:
@@ -2107,8 +2104,10 @@ func play_work_sound() -> void:
 
 
 func _clamp_to_world_bounds() -> void:
-	global_position.x = clampf(global_position.x, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
-	global_position.z = clampf(global_position.z, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
+	var extent: float = GameState.valley_layout.unit_half_extent
+	var point := global_position
+	if absf(point.x) > extent or absf(point.z) > extent:
+		global_position = Vector3(clampf(point.x, -extent, extent), point.y, clampf(point.z, -extent, extent))
 
 
 func _process_wild_wanderer(_delta: float) -> void:
@@ -2317,7 +2316,7 @@ func move_on_ground(delta: float) -> void:
 		_overhaul_motion = OverhaulMotion.new()
 		floor_max_angle = deg_to_rad(40.0)
 		floor_snap_length = 0.48
-	_overhaul_motion.move(self, nav, delta)
+	_overhaul_motion.move(self, nav, delta, not is_player_controlled)
 
 
 func _nav_waypoint(target_pos: Vector3) -> Vector3:

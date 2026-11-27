@@ -206,8 +206,10 @@ func contact_flags(point: Vector2) -> int:
 	var cell := cell_for(point)
 	if not inside(cell):
 		return OUTSIDE
+	var features = _features.get(cluster_for(cell))
+	if features == null:
+		return 0
 	var result := 0
-	var features: Array = _features.get(cluster_for(cell), [])
 	for feature: Footprint in features:
 		if feature.bounds.has_point(point):
 			var height := heightfield.height_at(point) if feature.flag == DEEP_WATER else 0.0

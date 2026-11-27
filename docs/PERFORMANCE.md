@@ -1324,6 +1324,71 @@ The reverse-order repeat measured wall-frame medians 0.3% higher on camera and 1
 
 The original machine's scratch directories under `$env:TEMP` contain the commands and metrics in `verification.txt`, plus per-launch logs. Use `cf-combat-baseline-6890d33c` and `cf-combat-verified-c997878a` for the split comparison, `cf-combat-verified-a61cdb02` for the combined repeat, and `cf-combat-verified-a14e5940` for the arena regression. The cue assertions and two PNGs, `captures/combat-near.png` and `captures/combat-command.png`, are in `cf-combat-focused-6c921704`.
 
+## O5 crowded battle profile
+
+Control `04e5b71` and the retained candidate ran on AMD Ryzen 7 5700U with Radeon Graphics, Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188. Both used the Crown Ridges battle-30 fixture at seed `17394`. The 1600×900 rendered case used 100% scale, default 2× MSAA, sun shadows, and VSync disabled. Every benchmark had active contact swings on both sides before sampling and reached its completion marker.
+
+### CPU attribution
+
+Scratch instrumentation wrapped the existing runtime methods and was removed after sampling. The instrumented run used 90 warm-up ticks and 450 measured ticks at 60 Hz with rendering disabled. Inclusive costs overlap. Human ticks averaged 28.18 ms, shared ground movement 16.84 ms, and native `move_and_slide()` alone 13.60 ms across 113 calls per tick. Tribal AI averaged 5.70 ms, human animation 3.10 ms, and melee contact advancement 0.59 ms. Cached enemy lookup averaged 2.08 ms, including 1.39 ms in actual searches. The instrumented median scene tick was 33.80 ms, compared with 30.73 ms uninstrumented. Probe source and originals are in `%TEMP%/c6-probe.py` and `%TEMP%/c6-instrument`. Exit 0, `%TEMP%/c6-probe-12ffc6/godot.log`.
+
+Collision diagnostics used 360 warm-up and 240 measured ticks so distant colonies had already simplified. With the first stationary movement patch active, the late control took 22.62 ms at median. Disabling native terrain colliders cost 17.29 ms per tick and ended with 27 vs. 21 fighters standing. Suppressing actor-to-actor collision cost 9.96 ms and ended with 7 vs. 22 standing, compared with 27 vs. 24 in the control. The lower actor counts and different fight outcomes limit exact cost attribution. The diagnostic edits were restored. Exit 0 in `%TEMP%/c6-late-0cd451/godot.log`, `%TEMP%/c6-nofloor-3f38a7/godot.log`, and `%TEMP%/c6-noactors-712df9/godot.log`.
+
+The retained candidate reran that late control with all collisions. Two temporary collision-mask variants then kept world, wildlife, and chieftain contact and isolated contact within or between warrior factions. Alive counts diverged before the first sample. The masked times are directional evidence for where to profile next, with different workloads in each row.
+
+| Late fixed-step diagnostic | Median | p95 | Standing before → after | Log |
+| --- | --- | --- | --- | --- |
+| All contacts | 22.15 ms | 25.92 ms | 30 vs. 26 → 27 vs. 23 | `%TEMP%/c6-lateopt-eae59a/godot.log` |
+| Opposing contacts only | 13.31 ms | 16.87 ms | 29 vs. 22 → 29 vs. 11 | `%TEMP%/c6-oppos-605855/godot.log` |
+| Allied contacts only | 17.36 ms | 19.76 ms | 22 vs. 26 → 18 vs. 25 | `%TEMP%/c6-allies-a903c2/godot.log` |
+
+All three exited 0. To reproduce the two masked probes in scratch, insert `%TEMP%/c6-contact-categories.gd.txt` before the `freeze-sky` branch in the frame benchmark's scenario runner. Use the late fixed-step arguments below and add `--diagnostic=opponents-only` or `--diagnostic=allies-only`. The earlier floor diagnostic set streamed terrain collision layer to 0. The earlier actor diagnostic moved all units and wildlife to layer 2 after spawning and kept their world-only masks. Production retains the full collision masks.
+
+### Retained changes
+
+NPCs can reuse a stationary, dry ground contact when a native sweep confirmed the exact position, static support, and clearance. Movement, position changes, and a navigation revision wake the full sweep immediately. Staggered refreshes reconcile resting bodies within eight physics ticks. World bounds assign a new transform only when a position crosses the limits. Enemy acquisition checks cached faction hostility before the individual Arena protection rules. Human HP boxes billboard in the renderer and skip shadow submission. They retain their fills, colors, and first-person visibility behavior. The patch retains actor contacts and the 25 m animated weapon fidelity.
+
+| Run | Median | p95 | Standing after sample | Log |
+| --- | --- | --- | --- | --- |
+| Fixed-step control | 30.73 ms | 34.24 ms | 26 vs. 25 | `%TEMP%/c6-stock-34e306/godot.log` |
+| Fixed-step with stationary movement only | 29.37 ms | 32.84 ms | 27 vs. 24 | `%TEMP%/c6-rest-f514a1/godot.log` |
+| Fixed-step retained candidate | 28.53 ms | 31.75 ms | 27 vs. 24 | `%TEMP%/c6-optfix-e9fc0d/godot.log` |
+| Rendered control | 242.77 ms | 264.34 ms | 25 vs. 19 | `%TEMP%/cf-o5e-perf-ecbc4c/godot.log` |
+| Rendered retained candidate | 229.94 ms | 259.87 ms | 25 vs. 19 | `%TEMP%/c6-optr-b9007c/godot.log` |
+
+All runs exited 0 with the benchmark completion marker. The fixed-step comparison started sampling at 30 vs. 30 standing. The rendered comparison started at 30 vs. 27. At the first rendered sample the candidate still had distant colony nodes before simplification, with 107 unit nodes and 43 buildings versus the control's 67 and zero. Median shadow draws fell from 4,088 to 3,983 in the rendered pair. Median viewport GPU time was 11.60 ms on control and 11.62 ms on candidate. The candidate's first sampled rendered frame took 533.73 ms. Both runs exceeded 16.7 ms on all 100 frames. O5 remains open.
+
+Two additional diagnostics kept rendering on and forced one 60 Hz physics tick per render frame. Both began and ended with 30 vs. 30 standing. With default sun shadows, median wall time was 56.15 ms and scene tick time was 33.08 ms. Disabling the sun's shadows reduced those medians to 49.91 ms and 32.17 ms. Every sampled frame exceeded 16.7 ms in both cases. The fixed render delta and shadow change isolate costs for diagnosis. Qualification uses the ordinary render loop and default lighting. Both exited 0 in `%TEMP%/c6-onetick-9397d4/godot.log` and `%TEMP%/c6-onenoshadow-2cedb4/godot.log`.
+
+### Commands
+
+Repeat each case in a fresh directory for both app-data variables. Use `$resolution = '1600x900'` and `$script = 'benchmark_campaign_frames'` for the performance cases.
+
+```powershell
+$qa = Join-Path $env:TEMP ('c6-' + (New-Guid).ToString().Substring(0,6))
+New-Item -ItemType Directory -Path $qa -Force | Out-Null
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+& $env:GODOT_EXE --path . --rendering-method forward_plus --rendering-driver vulkan --resolution $resolution --disable-vsync @engineArgs --quit-after $frames --log-file "$qa/godot.log" --script "res://scripts/tools/$script.gd" -- "--height-dir=$tiles" "--out-dir=$qa" @gameArgs
+$LASTEXITCODE
+```
+
+The fixed-step screening used `$frames = 950`, `$engineArgs = @('--fixed-fps','60')`, and `$gameArgs = @('--scenario=battle-30','--fixed-step','--warmup=90','--samples=450')`. The late diagnostics changed warm-up and sample counts to 360 and 240. The retained rendered run used `$frames = 500`, `$engineArgs = @('--max-fps','0')`, and `$gameArgs = @('--scenario=battle-30','--warmup=45','--samples=100')`.
+
+The one-tick rendered diagnostics used `$frames = 600`, `$engineArgs = @('--fixed-fps','60')`, and `$gameArgs = @('--scenario=battle-30','--warmup=90','--samples=120')`. Add `--diagnostic=no-sun-shadows` for the second run.
+
+### Gameplay checks
+
+Each check used the same isolated launcher at 1280×720 with `$engineArgs = @('--fixed-fps','60')` and `$gameArgs = @()`. The health-bar captures show the existing colored fill and wound readouts in both camera modes.
+
+| Script | Frame cap | Result |
+| --- | --- | --- |
+| `verify_combat_feedback` | 950 | Exit 0, 33 checks. Rendered close-ups and HUD captures alongside `%TEMP%/c6-hp-188c99/godot.log`. |
+| `verify_npc_melee` | 950 | Exit 0, 22 checks. Actual posed hit, guard, truce, and retreat paths. `%TEMP%/c6-melee-fcc3bc/godot.log`. |
+| `verify_warband_rally` | 6000 | Exit 0, 28 checks. Standing warriors resumed movement at the ford and rotated gate. Rally replacement, truce, and v5 load passed. `%TEMP%/c6-rally-ebf985/godot.log`. |
+| `verify_overhaul_grounding` | 8500 | Exit 0, 20 checks. Live slope and hazard behavior, terrain collision and the AI route handoff passed. `%TEMP%/c6-ground-59753f/godot.log`. |
+
 ## Next queued slice
 
 Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)

@@ -729,12 +729,12 @@ static func find_enemy_near_point(u, point: Vector3, radius: float) -> Node:
 	var spear_camp: Vector3 = u._get_home_camp_pos() if warrior_class == GameData.WarriorClass.SPEARMAN else Vector3.ZERO
 	var hostility := {}
 	for other in _units_near(point, radius):
-		if not ArenaRules.allows_attack(u, other) or other.get("is_dead") or other.get("is_wounded"):
-			continue
 		var other_faction: int = other.faction_id
 		if not hostility.has(other_faction):
 			hostility[other_faction] = GameState.is_hostile(faction, other_faction)
 		if not hostility[other_faction]:
+			continue
+		if other.is_dead or other.is_wounded or not ArenaRules.allows_attack(u, other):
 			continue
 		var o_pos: Vector3 = (other as Node3D).global_position
 		var d: float = point.distance_to(o_pos)

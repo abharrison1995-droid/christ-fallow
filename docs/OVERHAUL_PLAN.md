@@ -764,7 +764,7 @@ The first Guided and Combat-first continuations stopped on Day 2 after victory e
 
 **O5e Arena comparison.** Layout B uses G then 1–5 and teaches order practice in Awakening. Both layouts shared the live warband and combat readouts. The scripted Arena matrix ran 36 bouts per layout, with 33 victories for A and 32 for B. Median first contact was 0.40 s in each layout. Retreat and Guard Base reached both eligible fighters in each scripted field trial. The B order path used two keypresses and the A path used one. A opened the Inspector on the staged friendly click during combat. B began the intended swing. [Per-camera results, commands and limitations](HANDOFF.md#o5e-arena-controls)
 
-**O5 performance gate remains open.** The 1600×900 Forward+ Vulkan recheck measured 242.77 ms median and 264.34 ms p95 during the active 30-versus-30 battle. All 100 sampled frames exceeded 16.7 ms. [Benchmark command and log](HANDOFF.md#o5-battle-performance-recheck)
+**O5 performance gate remains open.** The 1600×900 Forward+ Vulkan recheck measured 229.94 ms median and 259.87 ms p95 during the active 30-versus-30 battle, down from 242.77 ms and 264.34 ms. All 100 sampled frames exceeded 16.7 ms. Character movement and crowd contact remain the main problem. [Benchmark commands, attribution, and logs](PERFORMANCE.md#o5-crowded-battle-profile)
 
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
