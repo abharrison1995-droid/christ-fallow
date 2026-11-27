@@ -774,6 +774,8 @@ Single-tile terrain interpolation matched 107,225 existing height results exactl
 
 Wider player Charge and AI melee approaches reduced blocked allied movements by 22.4% in two matched fixed-step samples with posed contacts active. Both Charge inputs routed a Spearman around a standing ally and landed a posed hit. The rendered 30-versus-30 benchmark measured 230.71 ms at median and 264.97 ms p95. All 100 frames exceeded 16.7 ms. [Approach tests, timings, and logs](PERFORMANCE.md#o5-wider-melee-approaches)
 
+The opt-in engine frame breakdown found that repeated scene physics callbacks accounted for 201.49 ms per frame at median in the instrumented normal-clock case. The one-tick capture measured 13.07 ms in character ground sweeps and 0.38 ms in the reported native 3D solver and query flush. The unprofiled default recheck measured 221.04 ms median and 245.68 ms p95, with all 100 frames above 16.7 ms. [Frame breakdown, native pass timings, commands, and logs](PERFORMANCE.md#o5-engine-frame-breakdown)
+
 **Exit.** Layout B passes the Arena input checks, the 30-versus-30 gate passes, wounds survive warm and cold loads, and the opening tutorial teaches B.
 
 ## O6 — Map UI

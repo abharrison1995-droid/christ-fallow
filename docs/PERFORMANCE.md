@@ -1527,6 +1527,61 @@ The live melee suite kept a Forager in front of a Spearman, confirmed the fighte
 
 For live checks, use the isolated fixed-step launch at 1280×720. Keep `--height-dir` and `--out-dir` as the game arguments. Run `res://scripts/tools/verify_npc_melee.gd` with `--quit-after 2500`. Run `res://scripts/tools/verify_warband_rally.gd` with `--quit-after 12000`. The Rally suite passed 28 checks, including movement through the ford and rotated gate, holding a truce, and save/reload during a regroup. Exit 0, `%TEMP%/c6-space-rally-211f79/godot.log`.
 
+## O5 engine frame breakdown
+
+The frame benchmark can collect per-iteration timing from Godot's `EngineProfiler` with the opt-in `--engine-breakdown` argument. It sums the scene physics samples belonging to each finished iteration, then records time before the process phase outside those scene samples. It records the draw signal interval and the surrounding process work for the default renderer. A one-tick iteration also reports the physics time outside the scene sample directly. The first partial iteration is excluded. Physics and render measurements here use different scopes and clocks. For example, `TIME_PHYSICS_PROCESS` publishes the largest physics tick from a recent window. The viewport GPU interval can overlap CPU work. [Godot 4.3 main loop](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/main/main.cpp#L3746-L3864) · [Scene callbacks](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/scene/main/scene_tree.cpp#L450-L503) · [Draw signals](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/servers/rendering/rendering_server_default.cpp#L172-L186)
+
+### Iteration costs
+
+Godot 4.3 stable, Forward+ Vulkan, 1600×900, AMD Radeon Graphics, same Crown Ridges fixture at seed 17394. The one-tick diagnostics warmed up for 360 frames and sampled 240. The normal-clock diagnostic warmed up for 45 frames and sampled 100. The debugger makes existing script warnings visible and adds overhead. The logs carry the active fighter counts. The cases are useful for attribution, with differences in the sampled combat and rendering workload.
+
+| Debugger case | Complete iterations | Physics ticks per frame | Main iteration median | Scene physics per frame | Outside scene before process | Process including draw | Draw signal interval | Log |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| One tick, rendering off | 239 | 1 | 32.92 ms | 26.46 ms | 3.55 ms | 1.64 ms | — | `%TEMP%/c6-parts-nodraw-bcedcd/godot.log` |
+| One tick, rendering on | 239 | 1 | 45.52 ms | 29.33 ms | 4.69 ms | 11.63 ms | 8.95 ms | `%TEMP%/c6-parts-one-draw-111bb5/godot.log` |
+| Normal clock, rendering on | 99 | 8 | 254.86 ms | 201.49 ms | 29.29 ms | 23.50 ms | 9.95 ms | `%TEMP%/c6-parts-default-profile-a7d33e/godot.log` |
+
+All three exits were 0. The rows show separate medians of paired observations, so the displayed medians do not sum exactly. The confirmed physics-only remainder in each one-tick diagnostic was 3.54 ms with drawing off and 4.68 ms with drawing on. It includes work before and after the timed scene callbacks.
+
+### Native server and GPU passes
+
+A local debugger capture took 180 one-tick samples with drawing enabled after the 360-frame warm-up. It used the native `servers` and `visual` profilers, with temporary timing around `move_and_slide()` in the shared Crown Ridges ground-motion path. It captured 179 native 3D steps, 180 distinct visual profile frames, and 178 frames with the listed render pass markers. The 3D server reports its previous step phases at the next query flush. Script profiling and timestamp capture add overhead. Scene physics was 29.11 ms median and the physics remainder was 3.69 ms. The renderer's viewport GPU median was 12.52 ms. [Native physics profiler](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/servers/physics_3d/godot_physics_server_3d.cpp#L1535-L1579) · [Godot server and visual profilers](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/servers/debugger/servers_debugger.cpp#L264-L365)
+
+| Cost | Median | p95 |
+| --- | ---: | ---: |
+| Shared ground motion `move_and_slide()` inside scene physics | 13.07 ms | 14.36 ms |
+| 3D server step phases and query flush | 0.38 ms | 0.54 ms |
+| GPU opaque pass | 4.02 ms | 4.95 ms |
+| GPU shadows | 2.21 ms | 2.60 ms |
+| GPU resolve | 1.22 ms | 1.30 ms |
+| GPU canvas | 0.91 ms | 1.41 ms |
+
+The native server total includes force integration, island generation, constraint setup and solving, velocity integration, and query flushing. The shared ground-motion helper issued a median of 78 native calls per frame. The renderer's largest CPU marker intervals were Prepare Render Frame (1.54 ms median) and Render Shadows (1.37 ms median). The draw signal interval is a CPU wall interval and can include submission and waits. Prioritize character movement and the rest of the per-unit work inside scene callbacks.
+
+### Default qualification recheck
+
+Without the debugger or the profile switch, the same gameplay code measured 235.90 ms median and 280.88 ms p95 before the tooling change and 221.04 ms median and 245.68 ms p95 afterward. The runs sampled different standing counts and shader-cache activity. The change only adds diagnostic tooling, so the difference does not establish a runtime speedup. Every sampled frame exceeded 16.7 ms in both runs. Both exited 0. Logs `%TEMP%/c6-parts-default-before-be3bb8/godot.log` and `%TEMP%/c6-parts-default-final-865213/godot.log`.
+
+### Reproduce
+
+Run from the project root with a fresh directory for each launch.
+
+```powershell
+$qa = Join-Path $env:TEMP ('c6-' + (New-Guid).ToString().Substring(0,6))
+New-Item -ItemType Directory -Path $qa | Out-Null
+$env:APPDATA = $qa
+$env:CHRIST_FALLOW_QA_APPDATA = $qa
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+& $env:GODOT_EXE --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 --disable-vsync @engineArgs --quit-after $frameCap --log-file "$qa/godot.log" --script res://scripts/tools/benchmark_campaign_frames.gd -- "--height-dir=$tiles" "--out-dir=$qa" @gameArgs
+$LASTEXITCODE
+```
+
+- Both one-tick cases used `$engineArgs = @('--debug','--skip-breakpoints','--fixed-fps','60')`, `$frameCap = 950`, and `$gameArgs = @('--scenario=battle-30','--warmup=360','--samples=240','--engine-breakdown')`. The no-draw case adds `--fixed-step` to game arguments. The recorded draw launch also passed `--gpu-profile` as printed by this Godot build's help. The argument parser recognizes `--profile-gpu`, so the recorded capture here has no GPU pass lines. Use the native visual capture for per-pass timings. [Godot 4.3 argument parser](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/main/main.cpp#L1572-L1578)
+- The normal-clock debugger case used `$engineArgs = @('--debug','--skip-breakpoints','--max-fps','0')`, `$frameCap = 500`, and `$gameArgs = @('--scenario=battle-30','--warmup=45','--samples=100','--engine-breakdown')`.
+- The two unprofiled qualification runs used the same normal-render arguments with the debugger flags and `--engine-breakdown` omitted.
+- The native diagnostic used `%TEMP%/cf-c6-engine-3af840/native_patch.py` and `native.py`. The patch stages and restores the temporary probes. The runner binds its own loopback debugger collector and launches Godot with fresh isolated app data. Exit 0. The exact command array is in `%TEMP%/c6-parts-native-739788/argv.json`. That folder holds `godot.log`, `native-frames.json`, and `visual-frames.json`.
+- Omitting the debugger while requesting the profile exits 1 with a setup error. Log `%TEMP%/c6-parts-missing-debug-1706e5/godot.log`. The first development pilot exited 1 at the duplicate profiler-name check. Log `%TEMP%/c6-parts-pilot-e07951/godot.log`.
+
 ## Next queued slice
 
 Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)

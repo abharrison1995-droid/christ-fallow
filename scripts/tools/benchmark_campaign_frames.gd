@@ -21,6 +21,65 @@ class TickSampler extends Node:
 	func _physics_process(_delta: float) -> void:
 		samples.append((Time.get_ticks_usec() - began) / 1000.0)
 
+
+class EngineBreakdown extends EngineProfiler:
+	const PROFILER_NAME := "campaign_frame_breakdown"
+
+	var results: Dictionary = {}
+	var sampler: TickSampler
+	var starting_frame: int
+	var rendered: bool
+	var _scene_samples := 0
+	var _draw_started := 0
+	var _draw_time := 0.0
+
+	func start(tick_sampler: TickSampler, draws: bool) -> void:
+		sampler = tick_sampler
+		rendered = draws
+		starting_frame = Engine.get_process_frames()
+		if rendered:
+			RenderingServer.frame_pre_draw.connect(_before_draw)
+			RenderingServer.frame_post_draw.connect(_after_draw)
+		EngineDebugger.register_profiler(PROFILER_NAME, self)
+		EngineDebugger.profiler_enable(PROFILER_NAME, true)
+
+	func stop() -> void:
+		EngineDebugger.unregister_profiler(PROFILER_NAME)
+		if rendered:
+			RenderingServer.frame_pre_draw.disconnect(_before_draw)
+			RenderingServer.frame_post_draw.disconnect(_after_draw)
+
+	func _before_draw() -> void:
+		_draw_started = Time.get_ticks_usec()
+
+	func _after_draw() -> void:
+		_draw_time = (Time.get_ticks_usec() - _draw_started) / 1000.0
+
+	func _record(label: String, value: float) -> void:
+		if not results.has(label):
+			results[label] = []
+		results[label].append(value)
+
+	func _tick(frame_time: float, process_time: float, physics_time: float, _physics_frame_time: float) -> void:
+		var sample_end := sampler.samples.size()
+		if Engine.get_process_frames() > starting_frame:
+			var scene_total := 0.0
+			for i in range(_scene_samples, sample_end):
+				scene_total += sampler.samples[i]
+			var tick_count := sample_end - _scene_samples
+			_record("physics ticks per frame", tick_count)
+			_record("main iteration ms", frame_time * 1000.0)
+			_record("scene physics per frame ms", scene_total)
+			_record("process including rendering ms", process_time * 1000.0)
+			_record("pre-process outside scene samples ms", (frame_time - process_time) * 1000.0 - scene_total)
+			if tick_count == 1:
+				_record("one-tick physics outside scene sample ms", physics_time * 1000.0 - scene_total)
+			if rendered:
+				_record("draw signal interval ms", _draw_time)
+				_record("process outside draw signals ms", process_time * 1000.0 - _draw_time)
+		_scene_samples = sample_end
+
+
 var _state: Node
 var _voice_mode := ""
 var _battle_fighters: Array[Node] = []
@@ -176,6 +235,10 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 	var start_counts := _counts()
 	var start_stock: Dictionary = _state.factions[0]["resources"].duplicate() if scenario == "settlement" else {}
 	sampler.samples.clear()
+	var breakdown: EngineBreakdown
+	if "--engine-breakdown" in OS.get_cmdline_user_args():
+		breakdown = EngineBreakdown.new()
+		breakdown.start(sampler, not fixed)
 	var last_tick := Engine.get_physics_frames()
 	var last_time := Time.get_ticks_usec()
 	for i in range(frames):
@@ -184,6 +247,8 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 		else:
 			await RenderingServer.frame_post_draw
 		if not _state.game_active or _state.is_paused or _state.campaign_finished:
+			if breakdown != null:
+				breakdown.stop()
 			push_error("Campaign paused or ended while sampling %s." % scenario)
 			return false
 		var now := Time.get_ticks_usec()
@@ -208,6 +273,14 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 	_summarize("physics monitor ms", physics)
 	if not sampler.samples.is_empty():
 		_summarize("scene physics tick ms", sampler.samples)
+	if breakdown != null:
+		breakdown.stop()
+		if breakdown.results.is_empty():
+			push_error("Engine breakdown did not collect a complete iteration.")
+			return false
+		for label in breakdown.results:
+			var samples: Array = breakdown.results[label]
+			_summarize("ENGINE BREAKDOWN %s (n=%d)" % [label, samples.size()], samples)
 	if scenario == "settlement":
 		_report_settlement(start_stock)
 	if fixed:
@@ -242,6 +315,10 @@ func _run() -> void:
 	var frames := int(_option("--samples", "180"))
 	var warmup := int(_option("--warmup", "45"))
 	var fixed := "--fixed-step" in OS.get_cmdline_user_args()
+	if "--engine-breakdown" in OS.get_cmdline_user_args() and not EngineDebugger.is_active():
+		push_error("Use --debug to collect --engine-breakdown.")
+		quit(1)
+		return
 	var diagnostic := _option("--diagnostic", "")
 	_voice_mode = _option("--battle-voices", "")
 	var scenarios := [selection]
