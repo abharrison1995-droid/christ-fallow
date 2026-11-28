@@ -7,6 +7,7 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 const CampaignOverlays = preload("res://scripts/ui/campaign_overlays.gd")
 const Inspector = preload("res://scripts/ui/unit_inspector.gd")
 const WorldMap = preload("res://scripts/ui/world_map_overlay.gd")
+const WaypointBeacon = preload("res://scripts/core/waypoint_beacon.gd")
 const DRAWERS := {
 	"BUILD": preload("res://scripts/ui/drawers/build_drawer.gd"),
 	"COLONY": preload("res://scripts/ui/drawers/colony_drawer.gd"),
@@ -54,6 +55,11 @@ var _build_banner: PanelContainer = null
 var _build_banner_label: Label = null
 
 var _minimap_panel: PanelContainer = null
+var _radar_range_btn: Button = null
+var _waypoint_hud_row: HBoxContainer = null
+var _waypoint_dist_label: Label = null
+var _auto_travel_hud_label: Label = null
+var _waypoint_beacon: Node3D = null
 var _raid_banner: Label = null
 var _raid_banner_timer: float = 0.0
 
@@ -107,6 +113,11 @@ func _ready() -> void:
 	add_child(_world_map)
 	_world_map.close_requested.connect(_close_world_map_with_sfx)
 	_world_map.rally_requested.connect(_rally_squad_on_map)
+	_world_map.waypoint_changed.connect(_on_world_waypoint_changed)
+	_world_map.diplomacy_requested.connect(_on_world_map_diplomacy_requested)
+	_world_map.auto_travel_toggled.connect(_on_world_map_auto_travel_toggled)
+	if Preferences != null and Preferences.has_signal("changed"):
+		Preferences.changed.connect(_on_preferences_changed)
 	_overlays.cover_requested.connect(func():
 		_dismiss_open_popup()
 		close_drawer()
@@ -177,36 +188,51 @@ func _hide_button_popup(control: Node) -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if not GameState.game_active or not event is InputEventKey or not event.pressed or event.echo:
+	if not GameState.game_active or not event is InputEventKey or not event.pressed:
 		return
-	var key: int = event.keycode
+	var key_event := event as InputEventKey
+	var key: int = key_event.keycode
 	if _overlays.captures_gameplay_shortcuts():
-		if key == KEY_ESCAPE and _overlays.dismiss_confirmation():
+		if not key_event.echo and key == KEY_ESCAPE and _overlays.dismiss_confirmation():
 			get_viewport().set_input_as_handled()
 		return
 	if _world_map.visible:
-		match key:
-			KEY_M, KEY_ESCAPE:
-				_play_ui_sfx()
-				_world_map.close()
-			KEY_P:
-				_world_map.close()
-				_overlays.toggle_pause()
-			KEY_F9:
-				_overlays.save_campaign()
-			KEY_F10:
-				_overlays.quick_load_campaign()
-			KEY_TAB:
-				if event.shift_pressed:
+		if not key_event.echo:
+			match key:
+				KEY_M, KEY_ESCAPE:
+					_play_ui_sfx()
+					_world_map.close()
+					get_viewport().set_input_as_handled()
 					return
-				_world_map.close()
-				toggle_drawer("MENU")
-			KEY_K:
-				_world_map.close()
-				toggle_drawer("PERKS")
-			_:
-				return
-		get_viewport().set_input_as_handled()
+				KEY_P:
+					_world_map.close()
+					_overlays.toggle_pause()
+					get_viewport().set_input_as_handled()
+					return
+				KEY_F9:
+					_overlays.save_campaign()
+					get_viewport().set_input_as_handled()
+					return
+				KEY_F10:
+					_overlays.quick_load_campaign()
+					get_viewport().set_input_as_handled()
+					return
+				KEY_TAB:
+					if key_event.shift_pressed:
+						return
+					_world_map.close()
+					toggle_drawer("MENU")
+					get_viewport().set_input_as_handled()
+					return
+				KEY_K:
+					_world_map.close()
+					toggle_drawer("PERKS")
+					get_viewport().set_input_as_handled()
+					return
+		if _world_map.has_method("handle_shortcut") and _world_map.handle_shortcut(key_event):
+			get_viewport().set_input_as_handled()
+		return
+	if key_event.echo:
 		return
 	if _handle_orders_key(key):
 		get_viewport().set_input_as_handled()
@@ -337,6 +363,116 @@ func get_world_waypoint() -> Variant:
 	return _world_map.waypoint if is_instance_valid(_world_map) else null
 
 
+func clear_world_waypoint() -> void:
+	if is_instance_valid(_world_map):
+		_world_map.clear_waypoint()
+
+
+func get_waypoint_beacon() -> Node3D:
+	return _waypoint_beacon
+
+
+func get_radar_widget() -> Control:
+	if not is_instance_valid(_minimap_panel) or _minimap_panel.get_child_count() == 0:
+		return null
+	var stack: Node = _minimap_panel.get_child(0)
+	if stack.get_child_count() < 2:
+		return null
+	return stack.get_child(1) as Control
+
+
+func sync_auto_travel_state(active: bool) -> void:
+	if is_instance_valid(_world_map) and _world_map.has_method("set_auto_travel_state"):
+		_world_map.set_auto_travel_state(active)
+	HUDPanels.sync_waypoint_hud(self)
+
+
+func _on_world_waypoint_changed(point: Variant) -> void:
+	_sync_waypoint_beacon(0.0)
+	HUDPanels.sync_waypoint_hud(self)
+	var pc: Node = GameState.player_controller
+	if is_instance_valid(pc) and pc.has_method("on_waypoint_changed"):
+		pc.on_waypoint_changed(point)
+	var radar := get_radar_widget()
+	if radar != null:
+		radar.queue_redraw()
+
+
+func _on_world_map_auto_travel_toggled(enabled: bool) -> void:
+	var pc: Node = GameState.player_controller
+	if is_instance_valid(pc) and pc.has_method("set_auto_travel"):
+		pc.set_auto_travel(enabled)
+	else:
+		sync_auto_travel_state(false)
+	HUDPanels.sync_waypoint_hud(self)
+
+
+func _on_world_map_diplomacy_requested(faction_id: int) -> void:
+	if not GameState.game_active or _overlays.blocks_world_input():
+		return
+	if _world_map.visible:
+		_world_map.close()
+	_close_inspector()
+	_dismiss_open_popup()
+	if _drawer_panel.visible and _active_tab != "DIPLOMACY":
+		close_drawer()
+	if not _drawer_panel.visible:
+		_active_tab = "DIPLOMACY"
+		_align_upper_hud()
+		_drawer_panel.show()
+		for key in _drawer_links:
+			(_drawer_links[key] as Button).set_pressed_no_signal(key == _active_tab)
+	var drawer := _get_or_create_drawer("DIPLOMACY")
+	_drawer_title.text = drawer.title
+	drawer.show()
+	if drawer.has_method("focus_faction"):
+		drawer.focus_faction(faction_id)
+	elif drawer.has_method("select_faction"):
+		drawer.select_faction(faction_id)
+		drawer.refresh()
+	_drawer_scroll.set_deferred("scroll_vertical", 0)
+	_drawer_close.grab_focus()
+	_play_ui_sfx("ui_click")
+	sync_pov_state()
+	if GameState.game_active:
+		_update_tutorial_and_banners()
+
+
+func _ensure_waypoint_beacon() -> void:
+	if is_instance_valid(_waypoint_beacon) and _waypoint_beacon.is_inside_tree():
+		return
+	var host: Node = GameState.world_node if is_instance_valid(GameState.world_node) else null
+	if host == null:
+		return
+	if is_instance_valid(_waypoint_beacon):
+		if _waypoint_beacon.get_parent() != null:
+			_waypoint_beacon.get_parent().remove_child(_waypoint_beacon)
+		host.add_child(_waypoint_beacon)
+	else:
+		_waypoint_beacon = WaypointBeacon.new()
+		host.add_child(_waypoint_beacon)
+
+
+func _free_waypoint_beacon() -> void:
+	if is_instance_valid(_waypoint_beacon):
+		if _waypoint_beacon.get_parent() != null:
+			_waypoint_beacon.get_parent().remove_child(_waypoint_beacon)
+		_waypoint_beacon.queue_free()
+	_waypoint_beacon = null
+
+
+func _sync_waypoint_beacon(delta: float) -> void:
+	var wp: Variant = get_world_waypoint()
+	if not (wp is Vector3) or not GameState.game_active or GameState.campaign_finished:
+		if is_instance_valid(_waypoint_beacon) and _waypoint_beacon.has_method("hide_beacon"):
+			_waypoint_beacon.hide_beacon()
+		return
+	_ensure_waypoint_beacon()
+	if is_instance_valid(_waypoint_beacon) and _waypoint_beacon.has_method("sync_with_state"):
+		var reduced_motion: bool = Preferences.get_value("reduced_motion") == true
+		_waypoint_beacon.sync_with_state(wp, GameState, delta, reduced_motion)
+
+
 func _rally_squad_on_map(destination: Vector3) -> void:
 	var commands := GameState.combat_command_system
 	if not is_instance_valid(commands):
@@ -399,6 +535,8 @@ func _process(delta: float) -> void:
 	if not GameState.game_active or not _top_bar.visible:
 		return
 
+	_sync_waypoint_beacon(delta)
+	HUDPanels.sync_waypoint_hud(self)
 	_sync_build_banner()
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.35:
@@ -454,6 +592,31 @@ func _on_radar_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		toggle_world_map()
 		_minimap_panel.accept_event()
+
+
+func _on_radar_range_pressed() -> void:
+	var cur: float = 150.0
+	if Preferences != null and Preferences.DEFAULTS.has("radar_range_m"):
+		cur = float(Preferences.get_value("radar_range_m"))
+	var next_range: float = 150.0 if cur < 115.0 else 80.0
+	if Preferences != null:
+		Preferences.set_value("radar_range_m", next_range)
+		Preferences.save()
+	HUDPanels.sync_radar_range_button(self)
+	_play_ui_sfx()
+	if _radar_range_btn != null:
+		_radar_range_btn.release_focus()
+	var radar := get_radar_widget()
+	if radar != null:
+		radar.queue_redraw()
+
+
+func _on_preferences_changed() -> void:
+	HUDPanels.sync_radar_range_button(self)
+	_sync_waypoint_beacon(0.0)
+	var radar := get_radar_widget()
+	if radar != null:
+		radar.queue_redraw()
 
 
 func _build_log_panel() -> void:
@@ -513,9 +676,15 @@ func activate_campaign() -> void:
 	_align_upper_hud.call_deferred()
 
 
+func _exit_tree() -> void:
+	_free_waypoint_beacon()
+
+
 func clear_campaign() -> void:
 	close_order_strip()
+	_free_waypoint_beacon()
 	_world_map.clear_campaign()
+	HUDPanels.sync_waypoint_hud(self)
 	_reset_drawer_views()
 
 
@@ -528,8 +697,10 @@ func _reset_drawer_views() -> void:
 
 func _on_campaign_loaded() -> void:
 	close_order_strip()
+	_free_waypoint_beacon()
 	_overlays.reset()
 	_world_map.clear_campaign()
+	HUDPanels.sync_waypoint_hud(self)
 	_raid_panel.hide()
 	_raid_banner_timer = 0.0
 	_close_inspector()

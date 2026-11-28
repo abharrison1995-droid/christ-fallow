@@ -35,7 +35,7 @@ static func align_upper_hud(hud: Control) -> void:
 	hud._raid_panel.offset_top = raid_top
 	hud._raid_panel.offset_bottom = raid_top
 
-	var minimap_left: float = minf(hud._minimap_panel.position.x, vp_size.x - 232.0) if hud._minimap_panel.size.x > 0.0 else (vp_size.x - 232.0)
+	var minimap_left: float = minf(hud._minimap_panel.position.x, vp_size.x - 240.0) if hud._minimap_panel.size.x > 0.0 else (vp_size.x - 240.0)
 	var margin_x := 20.0
 	var right_limit: float = minimap_left - 12.0
 	var max_width: float = maxf(320.0, right_limit - margin_x)
@@ -72,7 +72,7 @@ static func build_top_bar(hud: Control) -> void:
 	hud._top_bar.anchor_right = 1.0
 	hud._top_bar.offset_left = 20.0
 	hud._top_bar.offset_top = 18.0
-	hud._top_bar.offset_right = -252.0
+	hud._top_bar.offset_right = -260.0
 	hud.add_child(hud._top_bar)
 
 	var stack := VBoxContainer.new()
@@ -125,7 +125,7 @@ static func build_top_bar(hud: Control) -> void:
 	hud._objective_panel.anchor_right = 1.0
 	hud._objective_panel.offset_left = 20
 	hud._objective_panel.offset_top = 157
-	hud._objective_panel.offset_right = -252
+	hud._objective_panel.offset_right = -260
 	hud.add_child(hud._objective_panel)
 	var objectives := HBoxContainer.new()
 	hud._objective_panel.add_child(objectives)
@@ -233,25 +233,91 @@ static func sync_build_banner(hud: Control) -> void:
 static func build_minimap(hud: Control) -> void:
 	hud._minimap_panel = PanelContainer.new()
 	hud._minimap_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	hud._minimap_panel.offset_left = -232
+	hud._minimap_panel.offset_left = -240
 	hud._minimap_panel.offset_right = -20
 	hud._minimap_panel.offset_top = 18
 	hud._minimap_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud._minimap_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	hud._minimap_panel.tooltip_text = "Open World Map [M]"
 	hud._minimap_panel.gui_input.connect(hud._on_radar_input)
-	hud._minimap_panel.add_theme_stylebox_override("panel", Look.panel(Look.INK, Look.EDGE, 10))
+	hud._minimap_panel.add_theme_stylebox_override("panel", Look.panel(Look.INK, Look.EDGE, 8))
 	hud.add_child(hud._minimap_panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 7)
+	stack.add_theme_constant_override("separation", 3)
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._minimap_panel.add_child(stack)
-	stack.add_child(Look.label("Valley Radar  [M]", &"SectionTitle", 19))
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 6)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(header)
+	var title: Label = Look.label("Valley Radar  [M]", &"SectionTitle", 16)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(title)
+	hud._radar_range_btn = Look.button("150 m", hud._on_radar_range_pressed)
+	hud._radar_range_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud._radar_range_btn.tooltip_text = "Toggle radar range (80 m / 150 m)"
+	hud._radar_range_btn.add_theme_font_size_override("font_size", 12)
+	for state_name: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var base_col: Color = Color("252b25") if state_name == "normal" else (Color("3c4033") if state_name == "hover" else Color("614a2e"))
+		var edge_col: Color = Look.EDGE if state_name == "normal" else Look.GOLD
+		var st: StyleBoxFlat = Look.panel(base_col, edge_col, 2, 4)
+		st.content_margin_left = 7
+		st.content_margin_right = 7
+		hud._radar_range_btn.add_theme_stylebox_override(state_name, st)
+	header.add_child(hud._radar_range_btn)
+	sync_radar_range_button(hud)
+
 	var minimap := Control.new()
 	minimap.set_script(MinimapWidget)
-	minimap.custom_minimum_size = Vector2(190, 173)
+	minimap.custom_minimum_size = Vector2(180, 166)
 	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(minimap)
+
+	hud._waypoint_hud_row = HBoxContainer.new()
+	hud._waypoint_hud_row.add_theme_constant_override("separation", 6)
+	hud._waypoint_hud_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._waypoint_hud_row.visible = false
+	stack.add_child(hud._waypoint_hud_row)
+	hud._waypoint_dist_label = Look.label("", &"QuietLabel", 12)
+	hud._waypoint_dist_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._waypoint_dist_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._waypoint_dist_label.add_theme_color_override("font_color", Look.GOLD)
+	hud._waypoint_hud_row.add_child(hud._waypoint_dist_label)
+	hud._auto_travel_hud_label = Look.label("Auto-Travel", &"QuietLabel", 12)
+	hud._auto_travel_hud_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._auto_travel_hud_label.add_theme_color_override("font_color", Color("86e2cb"))
+	hud._auto_travel_hud_label.visible = false
+	hud._waypoint_hud_row.add_child(hud._auto_travel_hud_label)
+
+
+static func sync_radar_range_button(hud: Control) -> void:
+	if hud._radar_range_btn == null:
+		return
+	var range_m := 150.0
+	if Preferences != null and Preferences.DEFAULTS.has("radar_range_m"):
+		range_m = float(Preferences.get_value("radar_range_m"))
+	(hud._radar_range_btn as Button).text = "80 m" if range_m < 115.0 else "150 m"
+
+
+static func sync_waypoint_hud(hud: Control) -> void:
+	if hud._waypoint_hud_row == null or hud._waypoint_dist_label == null:
+		return
+	var wp: Variant = hud.get_world_waypoint()
+	if not GameState.game_active or not (wp is Vector3):
+		hud._waypoint_hud_row.visible = false
+		return
+	var target: Vector3 = wp as Vector3
+	var leader := GameState.get_faction_leader(0) as Node3D
+	var origin: Vector3 = leader.global_position if is_instance_valid(leader) else GameState.valley_layout.camp_position(0)
+	var dist_m: int = roundi(Vector2(target.x - origin.x, target.z - origin.z).length())
+	hud._waypoint_dist_label.text = "Waypoint: %d m" % dist_m
+	var pc: Node = GameState.player_controller
+	var auto_on: bool = is_instance_valid(pc) and pc.has_method("is_auto_travel_active") and pc.is_auto_travel_active()
+	if hud._auto_travel_hud_label != null:
+		hud._auto_travel_hud_label.visible = auto_on
+	hud._waypoint_hud_row.visible = true
 
 
 static func build_log_panel(hud: Control) -> void:

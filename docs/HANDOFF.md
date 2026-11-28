@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Gate G2 is approved and Phase O5 is complete (`overhaul-o5`).** On 25 November 2026, the owner accepted the Crown Ridges playable blockout (`overhaul-o3`). O0, O1, O2, O13, and O4a (`overhaul-o4a`) are complete. The owner accepted O4b on 26 November 2026 (`overhaul-o4b`). On 27 November 2026, Phase O5 (`C6` 30-versus-30 60 fps battle gate, `--procedural-roster` retirement, and full O5 verification sweep) closed cleanly and was tagged `overhaul-o5`. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
+**Gate G2 is approved, Phase O5 is complete (`overhaul-o5`), and Phase O6 (Map UI) is implemented and verified pending owner visual capture review before tagging `overhaul-o6`.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout (`overhaul-o3`). O0, O1, O2, O13, and O4a (`overhaul-o4a`) are complete. The owner accepted O4b on 26 November 2026 (`overhaul-o4b`). On 27 November 2026, Phase O5 (`C6` 30-versus-30 60 fps battle gate, `--procedural-roster` retirement, and full O5 verification sweep) closed cleanly and was tagged `overhaul-o5`. On 28 November 2026, Phase O6 (`M1–M26`, `W22`, `W38` — hide-and-ochre World Map with Valley/District/Close zoom bands, 3-state fog and persistent `last_known_camps`, `MapRoutePlanner` with dotted unknown stretches and foot/mounted ETA, 3D smoke-column `WaypointBeacon` + auto-travel, `MapAlerts`, `80 m` / `150 m` Valley Radar with edge arrows, keyboard controls, legend preference, Diplomacy jump, Reduced Motion, and Arena rules) passed the full M25 Forward+ Vulkan matrix and O6 regressions ([O6 ledger](#o6-map-ui-verification)) pending owner capture review. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -41,9 +41,28 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue with Phase O6 (Map UI) and Phase O7.** Phase O5 is closed and tagged `overhaul-o5`: both unprofiled 1600×900 default Forward+ Vulkan `battle-30` benchmarks cleared 60 fps (`15.869 ms` and `14.919 ms` median wall frame), `--procedural-roster` is retired for human units, and all O5 regression suites exited `0`. Continue through [O6](OVERHAUL_PLAN.md#o6--map-ui), [O7](OVERHAUL_PLAN.md), and the Awakening Valley / Sunbough Forest vertical slice while keeping O14–O16 queued after O12. [C6 qualification](PERFORMANCE.md#o5-c6-60-fps-battle-qualification) · [O5 exit ledger](#o5-exit-verification)
+2. **Complete Phase O6 owner review, then proceed to Phase O7 and the vertical slice.** Phase O5 is closed and tagged `overhaul-o5`. Phase O6 (Map UI) is implemented and passed the full M25 `(90%, 110%) × (1280×720, 1600×900, 1920×810)` Forward+ Vulkan verification matrix and all O6 regressions with exit `0`; complete owner review of the O6 zoom-band/radar/rally captures and one manual playthrough before tagging `overhaul-o6`, then continue through [O7](OVERHAUL_PLAN.md#o7--world-systems-and-content) and the Awakening Valley / Sunbough Forest vertical slice while keeping O14–O16 queued after O12. [O6 ledger](#o6-map-ui-verification) · [O5 exit ledger](#o5-exit-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are approved and Wave 10A–10D exports are staged on `overhaul-assets`. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+
+### O6 Map UI verification
+
+Phase O6 (`M1–M26`, `W22`, `W38`) passed the full M25 `(90%, 110%) × (1280×720, 1600×900, 1920×810)` Forward+ Vulkan readability matrix (`verify_map_fog.gd` and `verify_warband_rally.gd`) plus all five O6 regression suites sequentially on Forward+ Vulkan (`--path . --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync`, isolated `%TEMP%\cfo6_*` as `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`, `--height-dir=%TEMP%\cf-o4b-tiles`), pending owner visual capture review before tagging `overhaul-o6`.
+
+| Script | Engine / extra args | Game args | Outcome & assertions | Log |
+| --- | --- | --- | --- | --- |
+| `verify_map_fog` (1280×720, 90%) | `--resolution 1280x720` | `--out-dir=<scratch>` | Exit `0` (`123` checks PASS) | `%TEMP%\cfo6_logs\verify_map_fog_1280x720_90.log` |
+| `verify_map_fog` (1280×720, 110%) | `--resolution 1280x720` | `--large-ui` | Exit `0` (`123` checks PASS) | `%TEMP%\cfo6_logs\verify_map_fog_1280x720_110.log` |
+| `verify_map_fog` (1600×900, 90%) | `--resolution 1600x900` | — | Exit `0` (`123` checks PASS) | `%TEMP%\cfo6_logs\verify_map_fog_1600x900.log` |
+| `verify_map_fog` (1600×900, 110%) | `--resolution 1600x900` | `--large-ui` | Exit `0` (`123` checks PASS) | `%TEMP%\cfo6_logs\verify_map_fog_1600x900_110.log` |
+| `verify_map_fog` (1920×810, 90%) | `--resolution 1920x810` | — | Exit `0` (`123` checks PASS) | `%TEMP%\cfo6_logs\verify_map_fog_1920x810.log` |
+| `verify_map_fog` (1920×810, 110%) | `--resolution 1920x810` | `--large-ui` | Exit `0` (`123` checks PASS) | `%TEMP%\cfo6_logs\verify_map_fog_1920x810_110.log` |
+| `verify_warband_rally` | `--resolution 1280x720` | `--out-dir=<scratch>` | Exit `0` (`50` checks PASS) | `%TEMP%\cfo6_logs\verify_warband_rally_1280x720.log` |
+| `verify_campaign_ui` | `--resolution 1280x720` | — | Exit `0` (`126` PASS, `CAMPAIGN UI VERIFICATION PASSED`) | `%TEMP%\cfo6_logs\verify_campaign_ui_1280x720.log` |
+| `verify_campaign_save` | `--disable-render-loop` | — | Exit `0` (`190` checks PASS) | `%TEMP%\cfo6_logs\verify_campaign_save.log` |
+| `verify_arena_trials` | `--disable-render-loop` | — | Exit `0` (`135` checks PASS) | `%TEMP%\cfo6_logs\verify_arena_trials.log` |
+| `verify_first_person_pov` | — | — | Exit `0` (`140` PASS, `FIRST PERSON POV VERIFICATION PASSED`) | `%TEMP%\cfo6_logs\verify_first_person_pov.log` |
+| `verify_overhaul_grounding` | — | — | Exit `0` (`18` PASS, `CROWN RIDGES GAMEPLAY GROUNDING PASSED`) | `%TEMP%\cfo6_logs\verify_overhaul_grounding.log` |
 
 ### O5 exit verification
 

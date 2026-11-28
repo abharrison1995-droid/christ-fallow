@@ -32,6 +32,7 @@ const OverhaulNavigation = preload("res://scripts/core/overhaul_navigation.gd")
 const TerrainCache = preload("res://scripts/core/campaign_terrain_cache.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
+const MapAlerts = preload("res://scripts/core/map_alerts.gd")
 const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const ColonySimulation = preload("res://scripts/core/colony_simulation.gd")
@@ -78,6 +79,7 @@ var spatial_index = SpatialIndex.new()
 var valley_nav = ValleyNavigation.new()
 var valley_layout := Layout.new()
 var map_exploration := MapExploration.new()
+var map_alerts := MapAlerts.new()
 var travelling_groups := TravellingGroups.new()
 var colony_simulation := ColonySimulation.new()
 var _terrain_cache := TerrainCache.new()
@@ -170,6 +172,7 @@ func _process(delta: float) -> void:
 	ArenaRules.tick_bout(self, delta)
 	travelling_groups.tick(self, delta)
 	colony_simulation.tick(self, delta)
+	map_alerts.tick(delta, self)
 	_guide_refresh_remaining -= delta
 	if _guide_refresh_remaining <= 0.0:
 		_guide_refresh_remaining = 0.35
@@ -266,9 +269,16 @@ func set_map_fog_enabled(enabled: bool) -> void:
 		map_exploration.clear_sight()
 
 
+func notify_map_alert(kind: String, pos: Vector3, label: String = "") -> void:
+	if not game_active or campaign_finished:
+		return
+	map_alerts.record(kind, pos, label, is_arena_bout_active())
+
+
 func _refresh_map_sight() -> void:
 	if map_exploration.enabled:
 		map_exploration.update_sight(get_faction_units(0), get_faction_buildings(0, "WATCHTOWER", true))
+		map_exploration.update_last_known_camps(self)
 		_map_sight_remaining = MAP_SIGHT_INTERVAL
 
 
@@ -330,6 +340,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, map_fog: bool = true) -> void:
 	_knockback_rng.randomize()
 	map_exploration.reset(valley_layout.ground_size, {"enabled": map_fog})
+	map_alerts.clear()
 	_map_sight_remaining = 0.0
 	game_active = true
 	is_paused = false
@@ -1347,6 +1358,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	_knockback_rng.randomize()
 	map_exploration.reset(valley_layout.ground_size, parsed.get("map_exploration", {"enabled": true}))
+	map_alerts.clear()
 	_map_sight_remaining = 0.0
 	game_active = true
 	is_paused = false
@@ -1417,6 +1429,7 @@ func end_campaign() -> void:
 		valley_nav = ValleyNavigation.new()
 	valley_layout = Layout.new()
 	map_exploration.reset(valley_layout.ground_size)
+	map_alerts.clear()
 	obsidian_cache_claimed = false
 	signature_samples.clear()
 	travelling_groups.reset()

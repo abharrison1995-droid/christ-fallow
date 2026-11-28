@@ -550,6 +550,9 @@ func take_damage(amount: float, attacker_faction: int) -> void:
 		_combat_timer = 5.0
 		if faction_id == 0:
 			GameState.notify_combat_audio(14.0)
+			if amount > 0.0:
+				var b_label: String = str(GameData.BUILDINGS.get(building_type, {}).get("name", building_type))
+				GameState.notify_map_alert("building_damaged", global_position, "%s damaged" % b_label)
 		if not is_constructed:
 			CombatVFX.spawn_damage_popup(self, "BLUEPRINT DAMAGED!", Color(1.0, 0.35, 0.2), 1.2)
 

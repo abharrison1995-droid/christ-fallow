@@ -435,6 +435,8 @@ func run() -> void:
 	check(_game.game_active and _game.has_building(0, "CAMPFIRE", true), "Load Campaign restores from title")
 	var loaded_hud: Control = _game.hud_controller
 	var victor := 1
+	if _game.colony_simulation.is_simplified(victor):
+		_game.colony_simulation.release(_game, victor)
 	var rival: Node = _game.get_faction_leader(victor)
 	rival.is_dead = true
 	_game.trigger_conquest_if_eligible(victor, 0)

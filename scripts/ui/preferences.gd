@@ -9,6 +9,7 @@ const DEFAULTS := {
 	"fullscreen": false, "brightness": 1.25, "psx": true,
 	"ui_scale": 1.0, "reduced_motion": false, "master": 0.85, "ambience": 0.65,
 	"music": 0.70, "sfx": 0.80, "new_campaign_map_fog": true, "gore": Gore.REDUCED,
+	"map_legend_collapsed": false, "radar_range_m": 150.0,
 }
 
 var _values: Dictionary = DEFAULTS.duplicate()
@@ -46,6 +47,7 @@ func _normalize(key: String, value: Variant) -> Variant:
 		"ui_scale": return clampf(value, 0.9, 1.1)
 		"gore": return clampi(value, Gore.OFF, Gore.FULL)
 		"master", "ambience", "music", "sfx": return clampf(value, 0.0, 1.0)
+		"radar_range_m": return 80.0 if float(value) < 115.0 else 150.0
 	return value
 
 

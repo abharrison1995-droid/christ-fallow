@@ -19,8 +19,13 @@ const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmo
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
+const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
+const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const FIRST_PERSON_JAVELIN_RELEASE := 0.22
 const GUARD_KEY := KEY_X
+const WAYPOINT_ARRIVAL_RADIUS := 6.0
+const AUTO_TRAVEL_HOSTILE_RADIUS := 35.0
+const AUTO_TRAVEL_WAYPOINT_REACH := 2.4
 
 var leader_unit: CharacterBody3D = null
 var camera_pivot: Node3D = null
@@ -68,6 +73,12 @@ var _rmb_drag_dist: float = 0.0
 var _last_cam_pivot := Vector3.INF
 var _last_cam_desired := Vector3.INF
 var _last_cam_pos := Vector3.INF
+var _auto_travel_active: bool = false
+var _auto_travel_path: PackedVector3Array = PackedVector3Array()
+var _auto_travel_idx: int = 0
+var _auto_travel_replan_cd: float = 0.0
+var _auto_travel_nav_rev: int = -1
+var _auto_travel_route_follower: OverhaulRoute = OverhaulRoute.new()
 
 
 func _ready() -> void:
@@ -106,6 +117,7 @@ func setup(p_leader: CharacterBody3D) -> void:
 
 
 func attach_leader(p_leader: CharacterBody3D) -> void:
+	_stop_auto_travel("")
 	if is_instance_valid(_mounted_animal):
 		dismount_from(_mounted_animal)
 	if is_instance_valid(leader_unit) and leader_unit != p_leader:
@@ -240,6 +252,9 @@ func _notify_tutorial_progress() -> void:
 
 
 func _exit_tree() -> void:
+	_auto_travel_active = false
+	_auto_travel_path.clear()
+	_auto_travel_route_follower.cancel()
 	if is_instance_valid(_tutorial_beacon):
 		if _tutorial_beacon.get_parent() != null:
 			_tutorial_beacon.get_parent().remove_child(_tutorial_beacon)
@@ -294,6 +309,7 @@ func serialize() -> Dictionary:
 
 
 func restore_from_save(snapshot: Dictionary) -> void:
+	_stop_auto_travel("")
 	_blessing_cd = maxf(0.0, float(snapshot.get("blessing_cooldown", 0.0)))
 	_chieftain_combat.reset()
 	_chieftain_combat.stamina *= clampf(float(snapshot.get("stamina_ratio", 1.0)), 0.0, 1.0)
@@ -479,6 +495,183 @@ func _world_input_blocked() -> bool:
 	return is_instance_valid(hud) and hud.blocks_world_input()
 
 
+func _non_map_ui_blocked() -> bool:
+	var hud := GameState.hud_controller
+	if not is_instance_valid(hud):
+		return false
+	return hud._drawer_panel.visible or hud._overlays.blocks_world_input()
+
+
+func _is_world_map_open() -> bool:
+	var hud := GameState.hud_controller
+	return is_instance_valid(hud) and is_instance_valid(hud._world_map) and hud._world_map.visible
+
+
+func is_auto_travel_active() -> bool:
+	return _auto_travel_active
+
+
+func set_auto_travel(enabled: bool) -> void:
+	if not enabled:
+		_stop_auto_travel("")
+		return
+	if not GameState.game_active or GameState.campaign_finished or not _has_live_leader():
+		_sync_auto_travel_ui()
+		return
+	if is_build_mode or is_spectating_arena or leader_unit.is_arena_combatant or leader_unit.is_out_of_commission() or leader_unit.is_staggered():
+		GameState.push_log("Auto-travel is unavailable right now.", "warning")
+		_sync_auto_travel_ui()
+		return
+	var wp: Variant = _get_active_waypoint()
+	if not (wp is Vector3):
+		_sync_auto_travel_ui()
+		return
+	var target: Vector3 = wp as Vector3
+	if _is_within_waypoint_arrival(leader_unit.global_position, target):
+		_complete_waypoint_arrival()
+		return
+	var danger: String = _auto_travel_danger_reason()
+	if not danger.is_empty():
+		GameState.push_log("Auto-travel cancelled: %s." % danger, "warning")
+		_stop_auto_travel("")
+		return
+	_plan_auto_travel_route(target)
+	_auto_travel_active = true
+	_sync_auto_travel_ui()
+
+
+func on_waypoint_changed(point: Variant) -> void:
+	if not (point is Vector3):
+		_stop_auto_travel("")
+		return
+	if _auto_travel_active and _has_live_leader():
+		_plan_auto_travel_route(point as Vector3)
+
+
+func _get_active_waypoint() -> Variant:
+	var hud := GameState.hud_controller
+	if is_instance_valid(hud) and hud.has_method("get_world_waypoint"):
+		return hud.get_world_waypoint()
+	return null
+
+
+func _is_within_waypoint_arrival(pos: Vector3, waypoint: Vector3) -> bool:
+	var dx: float = pos.x - waypoint.x
+	var dz: float = pos.z - waypoint.z
+	return dx * dx + dz * dz <= WAYPOINT_ARRIVAL_RADIUS * WAYPOINT_ARRIVAL_RADIUS
+
+
+func _complete_waypoint_arrival() -> void:
+	_auto_travel_active = false
+	_auto_travel_path.clear()
+	_auto_travel_idx = 0
+	_auto_travel_route_follower.cancel()
+	var hud := GameState.hud_controller
+	if is_instance_valid(hud) and hud.has_method("clear_world_waypoint"):
+		hud.clear_world_waypoint()
+	_sync_auto_travel_ui()
+	GameState.push_log("Arrived at waypoint.", "info")
+
+
+func _stop_auto_travel(reason: String) -> void:
+	var was_active: bool = _auto_travel_active
+	_auto_travel_active = false
+	_auto_travel_path.clear()
+	_auto_travel_idx = 0
+	_auto_travel_route_follower.cancel()
+	if was_active and not reason.is_empty():
+		GameState.push_log("Auto-travel stopped: %s." % reason, "warning")
+	_sync_auto_travel_ui()
+
+
+func _sync_auto_travel_ui() -> void:
+	var hud := GameState.hud_controller
+	if is_instance_valid(hud) and hud.has_method("sync_auto_travel_state"):
+		hud.sync_auto_travel_state(_auto_travel_active)
+
+
+func _plan_auto_travel_route(target: Vector3) -> void:
+	var plan: Dictionary = MapRoutePlanner.plan_route(GameState, leader_unit.global_position, target)
+	var planned: Variant = plan.get("world_path")
+	if planned is PackedVector3Array and (planned as PackedVector3Array).size() >= 2:
+		_auto_travel_path = (planned as PackedVector3Array).duplicate()
+		_auto_travel_idx = 1
+	else:
+		_auto_travel_path = PackedVector3Array([leader_unit.global_position, target])
+		_auto_travel_idx = 1
+	_auto_travel_replan_cd = 1.2
+	_auto_travel_nav_rev = GameState.valley_nav.revision if GameState.valley_nav != null else -1
+	_auto_travel_route_follower.cancel()
+
+
+func _auto_travel_danger_reason() -> String:
+	if GameState.get("map_alerts") != null and GameState.map_alerts.has_method("has_active_alert"):
+		if GameState.map_alerts.has_active_alert(GameState.is_arena_bout_active()):
+			return "map alert active"
+	if not _has_live_leader() or GameState.spatial_index == null:
+		return ""
+	var lpos: Vector3 = leader_unit.global_position
+	for u in GameState.spatial_index.query_units_in_radius(lpos, AUTO_TRAVEL_HOSTILE_RADIUS):
+		if not is_instance_valid(u) or u == leader_unit:
+			continue
+		if u.get("is_dead") == true or u.get("is_wounded") == true:
+			continue
+		if u.has_method("is_out_of_commission") and u.is_out_of_commission():
+			continue
+		if u.get("is_arena_combatant") == true or u.get("is_arena_opponent") == true or u.get("is_child") == true:
+			continue
+		var u_fid: int = int(u.get("faction_id"))
+		if u_fid == 0 or not GameState.is_hostile(0, u_fid):
+			continue
+		if lpos.distance_to((u as Node3D).global_position) <= AUTO_TRAVEL_HOSTILE_RADIUS:
+			return "hostile nearby"
+	for w in GameState.spatial_index.query_wildlife_in_radius(lpos, AUTO_TRAVEL_HOSTILE_RADIUS):
+		if not is_instance_valid(w) or w.get("is_dead") == true:
+			continue
+		if w.get("is_aggro") != true or w.get("is_arena_opponent") == true:
+			continue
+		if int(w.get("owner_faction")) == 0:
+			continue
+		if w.has_method("is_protected_from") and w.is_protected_from(0):
+			continue
+		if lpos.distance_to((w as Node3D).global_position) <= AUTO_TRAVEL_HOSTILE_RADIUS:
+			return "aggressive wildlife nearby"
+	return ""
+
+
+func _step_auto_travel_dir(delta: float) -> Vector3:
+	var wp_v: Variant = _get_active_waypoint()
+	if not (wp_v is Vector3):
+		_stop_auto_travel("")
+		return Vector3.ZERO
+	var target: Vector3 = wp_v as Vector3
+	if _is_within_waypoint_arrival(leader_unit.global_position, target):
+		_complete_waypoint_arrival()
+		return Vector3.ZERO
+	var nav := GameState.get_overhaul_navigation()
+	_auto_travel_replan_cd -= delta
+	var nav_rev: int = GameState.valley_nav.revision if GameState.valley_nav != null else -1
+	if _auto_travel_path.is_empty() or _auto_travel_nav_rev != nav_rev or (_auto_travel_replan_cd <= 0.0 and (nav == null or nav.idle())):
+		_plan_auto_travel_route(target)
+	while _auto_travel_idx < _auto_travel_path.size() - 1:
+		var node_pt: Vector3 = _auto_travel_path[_auto_travel_idx]
+		var d2: float = Vector2(node_pt.x - leader_unit.global_position.x, node_pt.z - leader_unit.global_position.z).length_squared()
+		if d2 <= AUTO_TRAVEL_WAYPOINT_REACH * AUTO_TRAVEL_WAYPOINT_REACH:
+			_auto_travel_idx += 1
+		else:
+			break
+	var step_target: Vector3 = _auto_travel_path[_auto_travel_idx] if _auto_travel_idx < _auto_travel_path.size() else target
+	if nav != null and nav.is_ready() and not nav.can_traverse(leader_unit.global_position, step_target):
+		_auto_travel_route_follower.advance(delta)
+		var steered: Vector3 = _auto_travel_route_follower.waypoint(nav, leader_unit.global_position, step_target)
+		if Vector2(steered.x - leader_unit.global_position.x, steered.z - leader_unit.global_position.z).length_squared() > 0.04:
+			step_target = steered
+	var flat_dir := Vector3(step_target.x - leader_unit.global_position.x, 0.0, step_target.z - leader_unit.global_position.z)
+	if flat_dir.length_squared() < 0.0001:
+		return Vector3.ZERO
+	return flat_dir.normalized()
+
+
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or camera_pivot == null or camera == null:
 		return
@@ -499,19 +692,28 @@ func _physics_process(delta: float) -> void:
 		set_arena_spectate(false)
 
 	var has_world_input := sim_running and not _world_input_blocked()
+	var can_auto_travel := sim_running and not _non_map_ui_blocked()
 	var has_leader := _has_live_leader()
 	if not has_world_input or not has_leader:
 		_chieftain_combat.cancel()
 	if _rmb_dragging and (not has_world_input or not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
 		cancel_camera_drag()
+	if sim_running and has_leader:
+		var active_wp: Variant = _get_active_waypoint()
+		if active_wp is Vector3 and _is_within_waypoint_arrival(leader_unit.global_position, active_wp as Vector3):
+			if _auto_travel_active or not _is_world_map_open():
+				_complete_waypoint_arrival()
 	if has_leader:
 		if has_world_input:
-			_move_leader(delta)
+			_move_leader(delta, true)
 			_update_chieftain_combat(delta)
+		elif can_auto_travel and _auto_travel_active:
+			_move_leader(delta, false)
+			_chieftain_combat.recover(delta)
 		elif sim_running:
 			_chieftain_combat.recover(delta)
 		if sim_running and is_mounted():
-			var gait := leader_unit.get_real_velocity() if has_world_input else Vector3.ZERO
+			var gait := leader_unit.get_real_velocity() if (has_world_input or _auto_travel_active) else Vector3.ZERO
 			_mounted_animal.sync_ridden_transform(leader_unit, gait, delta)
 		_update_camera(delta if sim_running else 0.0)
 		if _leader_light != null:
@@ -533,28 +735,45 @@ func _physics_process(delta: float) -> void:
 			GameState.world_node.update_signature_prompts(leader_unit if can_harvest else null)
 
 
-func _move_leader(delta: float) -> void:
+func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 	var input_vec := Vector2.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		input_vec.y -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		input_vec.y += 1.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		input_vec.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		input_vec.x += 1.0
+	if allow_player_input:
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			input_vec.y -= 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			input_vec.y += 1.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			input_vec.x -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			input_vec.x += 1.0
 
 	var move_dir := Vector3.ZERO
+	var auto_moving := false
 	if input_vec.length() > 0.01:
+		if _auto_travel_active:
+			_stop_auto_travel("movement input")
 		if is_spectating_arena:
 			set_arena_spectate(false)
 		var yaw_rad := deg_to_rad(cam_yaw)
 		var forward := Vector3(-sin(yaw_rad), 0.0, -cos(yaw_rad))
 		var right := Vector3(cos(yaw_rad), 0.0, -sin(yaw_rad))
 		move_dir = (forward * -input_vec.y + right * input_vec.x).normalized()
+	elif _auto_travel_active:
+		if is_build_mode or is_spectating_arena or leader_unit.is_arena_combatant or leader_unit.is_out_of_commission():
+			_stop_auto_travel("interrupted")
+		else:
+			var danger: String = _auto_travel_danger_reason()
+			if not danger.is_empty():
+				_stop_auto_travel(danger)
+			else:
+				move_dir = _step_auto_travel_dir(delta)
+				auto_moving = move_dir.length_squared() > 0.01
+				if auto_moving and is_first_person and not _rmb_dragging:
+					var desired_yaw: float = atan2(-move_dir.x, -move_dir.z)
+					cam_yaw = rad_to_deg(lerp_angle(deg_to_rad(cam_yaw), desired_yaw, minf(1.0, 6.0 * delta)))
 
 	var spd: float = leader_unit.move_speed * leader_unit.hit_movement_multiplier()
-	var sprinting: bool = (not is_mounted() and not leader_unit.is_staggered() and _dash_timer <= 0.0
+	var sprinting: bool = (not auto_moving and not is_mounted() and not leader_unit.is_staggered() and _dash_timer <= 0.0
 		and move_dir != Vector3.ZERO and Input.is_key_pressed(KEY_SHIFT) and not _chieftain_combat.guarding
 		and not _chieftain_combat.windup and not _chieftain_combat.active()
 		and _chieftain_combat.stamina >= ChieftainCombat.SPRINT_MIN)

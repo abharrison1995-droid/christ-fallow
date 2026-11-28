@@ -3,6 +3,7 @@ extends "res://scripts/ui/drawers/feature_drawer.gd"
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 
 var _selected_faction: int = 1
+var _highlighted_faction: int = -1
 var _raid_feedback_fid: int = -1
 var _raid_feedback_text: String = ""
 var _raid_feedback_color: Color = Look.MUTED
@@ -14,16 +15,41 @@ func _init() -> void:
 
 func reset_campaign_state() -> void:
 	_selected_faction = 1
+	_highlighted_faction = -1
 	_raid_feedback_fid = -1
 	_raid_feedback_text = ""
 	_raid_feedback_color = Look.MUTED
 
 
 func select_faction(faction_id: int) -> void:
+	_highlighted_faction = -1
 	if _selected_faction != faction_id:
 		_selected_faction = faction_id
 		_raid_feedback_fid = -1
 		_raid_feedback_text = ""
+
+
+func focus_faction(faction_id: int) -> void:
+	select_faction(faction_id)
+	_highlighted_faction = faction_id
+	refresh()
+	_scroll_to_focused_faction.call_deferred(faction_id)
+
+
+func _scroll_to_focused_faction(faction_id: int) -> void:
+	if not is_inside_tree():
+		return
+	var target_key := "faction:%d" % faction_id
+	for control in find_children("*", "BaseButton", true, false):
+		if control.get_meta("drawer_focus", "") == target_key:
+			var btn := control as BaseButton
+			if scroll_host != null:
+				scroll_host.ensure_control_visible(btn)
+			if btn.is_visible_in_tree() and not btn.disabled:
+				btn.grab_focus()
+			return
+	if scroll_host != null:
+		scroll_host.scroll_vertical = 0
 
 
 func build_content() -> void:
@@ -64,7 +90,12 @@ func build_content() -> void:
 		list.add_child(button)
 		if target != _selected_faction:
 			continue
-		var card := _card(columns, col.darkened(0.2))
+		var highlighted := target == _highlighted_faction
+		var card := _card(columns, Look.GOLD if highlighted else col.darkened(0.2))
+		if highlighted:
+			var style := Look.panel(Look.SURFACE, Look.GOLD, 15)
+			style.set_border_width_all(2)
+			card.add_theme_stylebox_override("panel", style)
 
 		var vb := VBoxContainer.new()
 		card.add_child(vb)

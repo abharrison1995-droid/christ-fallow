@@ -1427,6 +1427,13 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		sm.play_sfx_3d(hit_cue, global_position, 0.08, -1.0)
 	if (faction_id == 0 and attacker_faction != 0 and (attacker == null or attacker.get("is_child") != true)) or (attacker_faction == 0 and faction_id != 0 and not is_child):
 		GameState.notify_combat_audio(14.0)
+	if faction_id == 0 and mitigated > 0.0 and attacker_faction != 0 and (attacker == null or attacker.get("is_child") != true):
+		if is_leader:
+			GameState.notify_map_alert("chieftain_damaged", global_position, "Chieftain under attack")
+		else:
+			var rally_commands: Node = GameState.combat_command_system
+			if is_instance_valid(rally_commands) and (rally_commands.is_reforming(self) or (squad_order == GameData.SquadOrder.HOLD and rally_commands.get_rally_position() != null)):
+				GameState.notify_map_alert("rally_engaged", global_position, "Rallying squad engaged")
 	_animator.trigger_damage(hit_dir_body, is_heavy, has_shield)
 	_skinned_hit_priority = _npc_melee_swing == null
 	if _skinned_trial != null and _skinned_hit_priority:
@@ -2345,6 +2352,13 @@ func _process_tribal_ai(delta: float) -> void:
 
 
 func _process_player_warrior(delta: float, enemy: Node) -> void:
+	if enemy != null and is_instance_valid(enemy):
+		var rally_commands: Node = GameState.combat_command_system
+		if is_instance_valid(rally_commands) and (
+			(rally_commands.is_reforming(self) and global_position.distance_to((enemy as Node3D).global_position) <= 12.0)
+			or (squad_order == GameData.SquadOrder.HOLD and rally_commands.get_rally_position() != null and UnitCombatAI.can_shoot_or_reach(self, enemy))
+		):
+			GameState.notify_map_alert("rally_engaged", global_position, "Rallying squad engaged")
 	UnitCombatAI.process_player_warrior(self, delta, enemy)
 
 

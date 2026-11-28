@@ -237,7 +237,7 @@ static func _scale_legacy_blessing_timer(owner: Dictionary, key: String, legacy_
 		owner[key] = clampf(float(owner[key]), 0.0, legacy_cooldown) * GameData.DAILY_INTERVAL_MULT
 
 
-## Returns {enabled, explored_flags} for MapExploration.reset(), or {} when the data is invalid.
+## Returns {enabled, explored_flags, last_known_camps} for MapExploration.reset(), or {} when the data is invalid.
 static func _unpack_map_exploration(data: Variant) -> Dictionary:
 	var dimensions := MapExploration.grid_dimensions(Layout.WORLD_SIZE)
 	var count := dimensions.x * dimensions.y
@@ -248,7 +248,48 @@ static func _unpack_map_exploration(data: Variant) -> Dictionary:
 	var flags := MapExploration.unpack_flags(data["explored"], count)
 	if flags.is_empty():
 		return {}
-	return {"enabled": data["enabled"], "explored_flags": flags}
+	var camps_out: Dictionary = {}
+	var raw_map: Dictionary = data as Dictionary
+	if raw_map.has("last_known_camps"):
+		var raw_camps: Variant = raw_map["last_known_camps"]
+		if typeof(raw_camps) != TYPE_DICTIONARY:
+			return {}
+		var camps_dict: Dictionary = raw_camps as Dictionary
+		for raw_fid in camps_dict:
+			var fid_str: String = str(raw_fid)
+			if not fid_str.is_valid_int():
+				return {}
+			var fid: int = int(fid_str)
+			if not (fid in [1, 2, 3, 4, 6]) or str(fid) != fid_str:
+				return {}
+			var entry: Variant = camps_dict[raw_fid]
+			if not _matches(entry, {"day": TYPE_INT, "structures": TYPE_ARRAY, "strength_band": TYPE_STRING}):
+				return {}
+			var ed: Dictionary = entry as Dictionary
+			if int(ed["day"]) < 1 or not (str(ed["strength_band"]) in ["Small", "Medium", "Large"]):
+				return {}
+			var camp_pos: Variant = _position(ed.get("camp_pos"))
+			if camp_pos == null:
+				return {}
+			var structs_out: Array[Dictionary] = []
+			for raw_s in (ed["structures"] as Array):
+				if not _matches(raw_s, {"type": TYPE_STRING}):
+					return {}
+				var sd: Dictionary = raw_s as Dictionary
+				var b_type: String = str(sd["type"])
+				if not GameData.BUILDINGS.has(b_type):
+					return {}
+				var s_pos: Variant = _position(sd.get("pos"))
+				if s_pos == null:
+					return {}
+				structs_out.append({"type": b_type, "pos": s_pos})
+			camps_out[fid] = {
+				"day": int(ed["day"]),
+				"structures": structs_out,
+				"strength_band": str(ed["strength_band"]),
+				"camp_pos": camp_pos,
+			}
+	return {"enabled": data["enabled"], "explored_flags": flags, "last_known_camps": camps_out}
 
 
 static func _unpack_farm_building(building: Dictionary, legacy_clock: bool) -> bool:

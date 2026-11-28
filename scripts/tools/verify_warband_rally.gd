@@ -1,8 +1,9 @@
 extends SceneTree
-## Exercises World Map input and real squad movement with an isolated campaign.
+## Exercises World Map rally input, distinct waypoint/rally shapes, Arena bout rules, and squad movement.
 
 const Gate = preload("res://scripts/core/standing_stone_gate.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
+const Cartography = preload("res://scripts/ui/hide_map_renderer.gd")
 
 var _gate_site: Vector3
 
@@ -10,6 +11,7 @@ var _state: Node
 var _commands: Node
 var _map: Control
 var _failed := false
+var _passes := 0
 var _out_dir := ""
 
 
@@ -48,13 +50,15 @@ func _run() -> void:
 		await _verify_gate(squad)
 	if not _failed:
 		await _verify_expiry_and_load(squad.front())
+	if not _failed:
+		await _verify_arena_map_and_rally()
 	RenderingServer.set_render_loop_enabled(true)
 	_state.end_campaign()
 	root.remove_child(main)
 	main.queue_free()
 	await process_frame
 	if not _failed:
-		print("WARBAND RALLY VERIFICATION PASSED")
+		print("WARBAND RALLY VERIFICATION PASSED (%d checks)" % _passes)
 	quit(1 if _failed else 0)
 
 
@@ -79,21 +83,50 @@ func _verify_ford() -> Array[Node]:
 	_key(KEY_2)
 	_key(KEY_M)
 	await _wait_for_map("M")
+	# Verify 1-6 selection and R key arm/disarm on open World Map
+	_key(KEY_4)
+	_check(_commands.selected_warrior_class == GameData.WarriorClass.ARCHER, "4 selects Archers while World Map is open")
+	_key(KEY_2)
+	_check(_commands.selected_warrior_class == GameData.WarriorClass.SPEARMAN, "2 selects Spearmen while World Map is open")
+	_key(KEY_R)
+	_check(_map._rally_button.button_pressed, "R arms Rally Squad on the open World Map")
+	_key(KEY_R)
+	_check(not _map._rally_button.button_pressed, "Pressing R again disarms Rally Squad")
+
 	var waypoint: Vector3 = _state.ground_for_overhaul(goal + river_basis.z * 10.0)
 	_click_map(waypoint)
 	_click(_map._rally_button.get_global_rect().get_center())
-	await _capture("rally-map")
+	var rally_preview: Vector3 = _state.ground_for_overhaul(goal)
+	var map_img := await _capture("rally-map")
+	_check(_commands.get_rally_position() == null and _map.waypoint is Vector3,
+		"Waypoint placed while Rally is armed awaits walkable ground click")
 	_click_map(layout.river_point(float(marker["distance"]) - float(layout.river_length) * 0.5 + 105.0))
 	_check(_commands.get_rally_position() == null and _map.visible and _map._controls.modulate == _map.Look.DANGER,
 		"Rally rejects deep water and keeps the map open with feedback")
 	var sound := root.get_node("SoundManager")
 	var horn_count: int = sound.get_cue_play_count("warhorn")
-	_click_map(goal)
+	_click_map(rally_preview)
 	var rally: Variant = _commands.get_rally_position()
 	if not _check(rally is Vector3 and rally.is_equal_approx(goal) and _commands._rally_marker.is_visible_in_tree()
 		and not _map.visible, "A valid map click places the visible marker and returns to the campaign"):
 		return squad
 	_check(_map.waypoint is Vector3 and _map.waypoint.is_equal_approx(waypoint), "Rally leaves the existing waypoint in place")
+	# Distinct waypoint vs rally shapes on map & pictogram palette (zoom in so 10 m separation is clear)
+	_key(KEY_M)
+	await _wait_for_map("M (distinct markers)")
+	for _z in range(10):
+		_key(KEY_E)
+	_map.center_on_world(goal)
+	var wp_rally_img := await _capture("rally-and-waypoint")
+	var wp_px := _pixel(wp_rally_img, _map._surface, _map.world_to_map(waypoint) + Vector2(0, -10))
+	var rl_px := _pixel(wp_rally_img, _map._surface, _map.world_to_map(goal) + Vector2(0, -10))
+	_check(Cartography.PICTOGRAM_KINDS.has("waypoint") and Cartography.PICTOGRAM_KINDS.has("rally")
+		and wp_px != rl_px and map_img != null,
+		"Waypoint and Rally draw distinct shapes and tints simultaneously")
+	_map._reset_view()
+	_key(KEY_M)
+	await process_frame
+
 	_check(archer.squad_order == GameData.SquadOrder.FOLLOW and _commands.is_reforming(squad.front()),
 		"The selected Spearmen receive the rally, with the Archer still following")
 	var report: Dictionary = _commands.get_squad_status()
@@ -215,6 +248,69 @@ func _verify_expiry_and_load(unit: Node) -> void:
 		"Reload clears the transient Rally and restores its Hold position")
 
 
+func _verify_arena_map_and_rally() -> void:
+	RenderingServer.set_render_loop_enabled(true)
+	var warrior: Node = null
+	for candidate in _state.get_faction_units(0, true):
+		if is_instance_valid(candidate) and not candidate.is_leader and int(candidate.role) == GameData.Role.WARRIOR:
+			warrior = candidate
+			break
+	var camp: Vector3 = _state.factions[0]["camp_position"]
+	_state.factions[0]["level"] = maxi(8, int(_state.factions[0].get("level", 1)))
+	var arena: Node3D = _state.faction_controllers[0].spawn_building("ARENA_PIT", camp + Vector3(14, 0, -10), 0.0, true)
+	_check(arena != null and arena.is_constructed, "Constructed Arena Pit for M26 map and rally rules")
+	var leader := _state.get_faction_leader(0) as Node3D
+	leader.global_position = arena.global_position + Vector3(0, 0, 6)
+	_state.spatial_index.update_unit(leader)
+
+	# Chieftain's Trial: Radar visible, World Map openable, Rally disabled, alert filtering active
+	if _check(_state.start_arena_bout("CHIEFTAIN", 1, []), "Start Chieftain's Trial Tier I"):
+		await process_frame
+		await process_frame
+		_check(_state.hud_controller._minimap_panel.visible, "Valley Radar stays visible during Chieftain's Trial")
+		_state.map_alerts.clear()
+		_state.notify_map_alert("chieftain_damaged", leader.global_position, "Trial hit")
+		_state.notify_map_alert("rally_engaged", leader.global_position, "Trial rally")
+		_state.notify_map_alert("camp_hostile", camp, "Raid at camp")
+		_state.notify_map_alert("building_damaged", camp + Vector3(6, 0, 0), "Hut hit")
+		var active_alerts: Array = _state.map_alerts.get_active_alerts(true)
+		_check(active_alerts.size() == 2,
+			"Arena bout suppresses chieftain_damaged/rally_engaged while keeping camp_hostile and building_damaged")
+		_key(KEY_M)
+		await _wait_for_map("M during Chieftain's Trial")
+		_check(_map._rally_button.disabled, "Rally button is disabled during Chieftain's Trial")
+		_key(KEY_R)
+		await process_frame
+		_check(not _map._rally_button.button_pressed and _map._controls.modulate == _map.Look.DANGER,
+			"Pressing R during Chieftain's Trial refuses to arm Rally")
+		await _capture("rally-arena-trial")
+		_key(KEY_M)
+		await process_frame
+		_state.map_alerts.clear()
+		_state.forfeit_arena_bout()
+		_state.arena_cooldown = 0.0
+		await process_frame
+
+	# Warband Exhibition: Rally IS allowed while spectating
+	if _check(warrior != null and is_instance_valid(warrior) and not warrior.is_dead, "Find live warrior for Warband Exhibition"):
+		warrior.is_wounded = false
+		warrior.hp = warrior.max_hp
+		if _check(_state.start_arena_bout("EXHIBITION", 1, [int(warrior.unit_id)]), "Start Warband Exhibition Tier I"):
+			await process_frame
+			await process_frame
+			_check(_state.hud_controller._minimap_panel.visible, "Valley Radar stays visible during Warband Exhibition")
+			_key(KEY_M)
+			await _wait_for_map("M during Warband Exhibition")
+			_check(not _map._rally_button.disabled, "Rally button remains enabled while spectating Warband Exhibition")
+			_key(KEY_R)
+			await process_frame
+			_check(_map._rally_button.button_pressed, "Pressing R arms Rally while spectating Warband Exhibition")
+			_key(KEY_M)
+			await process_frame
+			_state.forfeit_arena_bout()
+			await process_frame
+
+
 func _spawn_warrior(faction: int, point: Vector3, warrior_class: int) -> Node:
 	var unit: Node = _state.faction_controllers[faction].spawn_colonist(point, GameData.Lineage.CRAG_BORN,
 		GameData.Gender.MALE, GameData.Role.WARRIOR)
@@ -242,13 +338,18 @@ func _wait_for_map(entry: String) -> void:
 	_check(_map.visible and _state.hud_controller.blocks_world_input(), "%s opens the World Map and blocks world input" % entry)
 
 
-func _capture(caption: String) -> void:
-	if _out_dir.is_empty():
-		return
+func _capture(caption: String) -> Image:
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()
-	_check(image.save_png(_out_dir.path_join(caption + ".png")) == OK, "Capture " + caption)
+	if not _out_dir.is_empty():
+		_check(image.save_png(_out_dir.path_join(caption + ".png")) == OK, "Capture " + caption)
+	return image
+
+
+func _pixel(image: Image, control: Control, point: Vector2) -> Color:
+	var pixel := Vector2i(root.get_final_transform() * (control.get_global_transform_with_canvas() * point))
+	return image.get_pixelv(pixel.clamp(Vector2i.ZERO, image.get_size() - Vector2i.ONE))
 
 
 func _click_map(point: Vector3) -> void:
@@ -260,6 +361,7 @@ func _click(point: Vector2) -> void:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.position = point
+		event.global_position = point
 		event.pressed = pressed
 		root.push_input(event, true)
 
@@ -274,6 +376,7 @@ func _key(code: Key) -> void:
 
 func _check(passed: bool, caption: String) -> bool:
 	if passed:
+		_passes += 1
 		print("PASS ", caption)
 	else:
 		push_error("FAIL " + caption)

@@ -775,9 +775,9 @@ The first Guided and Combat-first continuations stopped on Day 2 after victory e
 3. **Knowledge.** Three fog states (M5). Last-known camp records with the day seen, structures, and strength band persist in the save (M12). Fog off means full live knowledge (M23).
 4. **Live map.** Tokens for squads and hostile groups (M11). Four alert triggers, and clicking an alert centres the map (M6, M14). The map opens centred on the chieftain (M16), squads can be selected and rallied (M17), and keyboard controls are added (M18). It also has a legend (M19), a rival hover card that opens Diplomacy (M22), Reduced Motion variants (M24), and Arena behaviour (M26).
 5. **Radar.** A leader-centred, north-up view with ranges of 80 and 150 m, edge arrows, and scaling with the UI (M3, M13, M20).
-6. **Verification.** Rewrite [verify_map_fog.gd](../scripts/tools/verify_map_fog.gd) and [verify_warband_rally.gd](../scripts/tools/verify_warband_rally.gd) around the three acceptance tasks (M25), and do one manual playthrough at both scale endpoints and the three resolutions.
+6. **Verification (Done — pending owner capture review).** Rewrote [verify_map_fog.gd](../scripts/tools/verify_map_fog.gd) and [verify_warband_rally.gd](../scripts/tools/verify_warband_rally.gd) around the three acceptance tasks (M25), passing the full `(90%, 110%) × (1280×720, 1600×900, 1920×810)` matrix and all O6 regression suites with exit `0` ([O6 verification ledger](HANDOFF.md#o6-map-ui-verification)); one manual playthrough and owner review of the final zoom-band/radar/rally captures remain before tagging `overhaul-o6`.
 
-**Exit.** The map readability gate passes, and the owner has reviewed captures of the map at each zoom band.
+**Exit (Implemented & verified — pending owner visual capture review before `overhaul-o6` tag).** The automated map readability matrix (`90%` and `110%` UI scale across `1280×720`, `1600×900`, and `1920×810`) and rally/UI/save/Arena/POV/grounding suites all pass with exit `0`; owner review of the final Valley, District, Close, Radar, and Rally captures closes the gate.
 
 ## O7 — World systems and content
 
