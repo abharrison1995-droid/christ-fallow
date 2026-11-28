@@ -331,23 +331,31 @@ func enter_build_mode(b_type: String) -> void:
 func exit_build_mode() -> void:
 	var was_build_mode := is_build_mode
 	is_build_mode = false
-	if _blueprint_ghost != null:
-		_blueprint_ghost.queue_free()
-		_blueprint_ghost = null
+	_clear_blueprint_ghost()
 	if was_build_mode and GameState.game_active:
 		_notify_tutorial_progress()
 
 
 func _rebuild_blueprint_ghost() -> void:
-	if _blueprint_ghost != null:
-		_blueprint_ghost.queue_free()
-		_blueprint_ghost = null
+	_clear_blueprint_ghost()
 	if not is_build_mode:
 		return
 	var col: Color = GameData.FACTION_COLORS[0]
-	_blueprint_ghost = MeshFactory.build_building_mesh(blueprint_type, col, true)
+	var faction: Dictionary = GameState.factions.get(0, {})
+	var lineage: int = faction.get("primary_lineage", GameData.Lineage.CRAG_BORN)
+	_blueprint_ghost = MeshFactory.build_building_mesh(blueprint_type, col, true, 0, lineage)
 	if GameState.world_node != null:
 		GameState.world_node.add_child(_blueprint_ghost)
+
+
+func _clear_blueprint_ghost() -> void:
+	if _blueprint_ghost == null:
+		return
+	var parent := _blueprint_ghost.get_parent()
+	if parent != null:
+		parent.remove_child(_blueprint_ghost)
+	_blueprint_ghost.queue_free()
+	_blueprint_ghost = null
 
 
 func _input(event: InputEvent) -> void:

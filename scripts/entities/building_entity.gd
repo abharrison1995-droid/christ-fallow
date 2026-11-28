@@ -9,6 +9,8 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const Dressing = preload("res://scripts/core/building_dressing.gd")
+const Foundation = preload("res://scripts/core/building_foundation.gd")
 
 const DUSK_HEAL_INTERVAL := 2.0 * GameData.DAILY_INTERVAL_MULT
 const BIRTH_CHECK_INTERVAL := 14.0 * GameData.DAILY_INTERVAL_MULT
@@ -224,9 +226,25 @@ func _rebuild_visual() -> void:
 		remove_child(_visual_root)
 		_visual_root.queue_free()
 	var col: Color = GameData.FACTION_COLORS.get(faction_id, Color.WHITE)
-	_visual_root = MeshFactory.build_building_stages(building_type, col, not is_constructed)
+	var faction: Dictionary = GameState.factions.get(faction_id, {})
+	var lineage: int = faction.get("primary_lineage", GameData.Lineage.CRAG_BORN)
+	var layout := GameState.valley_layout
+	var region := Dressing.region_at(layout, global_position)
+	_visual_root = MeshFactory.build_building_stages(building_type, col, not is_constructed, lineage, region)
 	add_child(_visual_root)
+	if is_constructed and _visual_root.get_meta("o9_dressing", false) == true and layout.heightfield != null:
+		_add_terrain_foundation(layout.heightfield.height_at, region)
 	_apply_damage_stage()
+
+
+func _add_terrain_foundation(height_at: Callable, region: String) -> void:
+	if _is_walkable_interior() or building_type in [Gate.TYPE, "RIVER_FISH_WEIR"]:
+		return
+	var color := Dressing.material_color(region, Dressing.STONE, Color("777065"))
+	var material := MeshFactory.make_mat(color, 0.96)
+	var skirt := Foundation.build(global_transform, _col_shape.shape, height_at, material)
+	if skirt != null:
+		_visual_root.add_child(skirt)
 
 
 func refresh_faction_color() -> void:

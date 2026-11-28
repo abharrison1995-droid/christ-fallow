@@ -1,6 +1,7 @@
 extends RefCounted
 ## Imported and procedural Stone Age buildings, wildlife, resources, and projectiles.
 
+const Dressing = preload("res://scripts/core/building_dressing.gd")
 const BUILDING_STAGE_NAMES := ["Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"]
 const WILDLIFE_MODELS := {
 	"BOAR": "tusked_boar", "SLATEBACK_BOAR": "slateback_boar",
@@ -45,22 +46,24 @@ static func _make_blueprint_material(mf: Node) -> StandardMaterial3D:
 
 
 static func _instantiate_building_glb(building_type: String) -> Node3D:
-	var glb_path := "res://assets/models/buildings/%s_stages.glb" % building_type.to_lower()
-	var inst := _instantiate_model(glb_path)
-	if inst == null:
-		return null
-	if has_building_stages(inst):
-		return inst
-	inst.free()
+	var slug := building_type.to_lower()
+	for file in ["building_%s_o9_stages.glb" % slug, "%s_stages.glb" % slug]:
+		var inst := _instantiate_model("res://assets/models/buildings/" + file)
+		if inst != null:
+			if has_building_stages(inst):
+				return inst
+			inst.free()
 	return null
 
 
-static func build_building_mesh(mf: Node, building_type: String, faction_color: Color, is_blueprint: bool, damage_stage: int = 0) -> Node3D:
+static func build_building_mesh(mf: Node, building_type: String, faction_color: Color, is_blueprint: bool,
+		damage_stage: int = 0, lineage: int = Dressing.Data.Lineage.CRAG_BORN, region: String = "home") -> Node3D:
 	var root := Node3D.new()
 	root.name = "BuildingVisual"
 	var glb_inst := _instantiate_building_glb(building_type)
 	if glb_inst != null:
 		var stage_idx := 0 if is_blueprint else clampi(damage_stage, 0, BUILDING_STAGE_NAMES.size() - 1)
+		var uses_dressing := Dressing.has_kit(glb_inst.get_node("Stage_Intact") as Node3D)
 		var stage_node := glb_inst.get_node_or_null(str(BUILDING_STAGE_NAMES[stage_idx])) as Node3D
 		if stage_node != null:
 			glb_inst.remove_child(stage_node)
@@ -68,13 +71,14 @@ static func build_building_mesh(mf: Node, building_type: String, faction_color: 
 			stage_node.visible = true
 			glb_inst.free()
 			_strip_non_visual_nodes(stage_node, is_blueprint)
+			if uses_dressing:
+				Dressing.select_kit(stage_node, lineage)
 			root.add_child(stage_node)
 			if is_blueprint:
 				_apply_material_recursive(root, _make_blueprint_material(mf))
 			else:
-				_apply_glb_materials_and_tint(mf, stage_node, faction_color)
-				if building_type == "ARENA_PIT":
-					_add_imported_arena_braziers(mf, stage_node, stage_idx)
+				_apply_glb_materials_and_tint(mf, stage_node, faction_color, uses_dressing, region)
+				_add_stage_gameplay_visuals(mf, building_type, stage_node, stage_idx, uses_dressing)
 			return root
 		glb_inst.free()
 
@@ -84,21 +88,29 @@ static func build_building_mesh(mf: Node, building_type: String, faction_color: 
 	return root
 
 
-static func build_building_stages(mf: Node, building_type: String, faction_color: Color, is_blueprint: bool) -> Node3D:
+static func build_building_stages(mf: Node, building_type: String, faction_color: Color, is_blueprint: bool,
+		lineage: int = Dressing.Data.Lineage.CRAG_BORN, region: String = "home") -> Node3D:
 	var glb_inst := _instantiate_building_glb(building_type)
 	if glb_inst != null:
+		var uses_dressing := Dressing.has_kit(glb_inst.get_node("Stage_Intact") as Node3D)
+		glb_inst.set_meta("o9_dressing", uses_dressing)
+		for i in range(BUILDING_STAGE_NAMES.size()):
+			var stage_node := glb_inst.get_node(BUILDING_STAGE_NAMES[i]) as Node3D
+			if uses_dressing:
+				Dressing.select_kit(stage_node, lineage)
+			stage_node.visible = (i == 0)
 		if is_blueprint:
 			_strip_non_visual_nodes(glb_inst, true)
-			for i in range(BUILDING_STAGE_NAMES.size()):
-				var stage_node := glb_inst.get_node_or_null(str(BUILDING_STAGE_NAMES[i])) as Node3D
-				if stage_node != null:
-					stage_node.visible = (i == 0)
+			for stock in ["Stock_Empty", "Stock_Half", "Stock_Full"]:
+				var pile := glb_inst.get_node_or_null(stock) as Node3D
+				if pile != null:
+					pile.hide()
 			_apply_material_recursive(glb_inst, _make_blueprint_material(mf))
 		else:
-			_apply_glb_materials_and_tint(mf, glb_inst, faction_color)
-			if building_type == "ARENA_PIT":
-				for i in range(3):
-					_add_imported_arena_braziers(mf, glb_inst.get_node(BUILDING_STAGE_NAMES[i]) as Node3D, i)
+			_apply_glb_materials_and_tint(mf, glb_inst, faction_color, uses_dressing, region)
+			for i in range(3):
+				_add_stage_gameplay_visuals(mf, building_type, glb_inst.get_node(BUILDING_STAGE_NAMES[i]) as Node3D,
+					i, uses_dressing)
 		return glb_inst
 
 	var root := Node3D.new()
@@ -134,6 +146,38 @@ static func build_building_stages(mf: Node, building_type: String, faction_color
 		_add_outpost_stock_nodes(root, mf)
 
 	return root
+
+
+static func _add_stage_gameplay_visuals(mf: Node, kind: String, stage: Node3D, index: int, uses_dressing: bool) -> void:
+	if kind == "ARENA_PIT":
+		_add_imported_arena_braziers(mf, stage, index)
+	elif kind == "CROP_FIELD" and uses_dressing and index < 3 and stage.get_node_or_null("Crops") == null:
+		_add_crop_rows(mf, stage, index)
+
+
+static func _add_crop_rows(mf: Node, stage: Node3D, index: int) -> void:
+	var crops := Node3D.new()
+	crops.name = "Crops"
+	crops.visible = false
+	crops.position.y = 0.1
+	stage.add_child(crops)
+	if index >= 3:
+		return
+	var stalk := PrismMesh.new()
+	stalk.size = Vector3(0.16, 0.64, 0.17)
+	var grain := CylinderMesh.new()
+	grain.top_radius = 0.035
+	grain.bottom_radius = 0.10
+	grain.height = 0.20
+	grain.radial_segments = 4
+	var leaf: StandardMaterial3D = mf.make_mat(Color(0.55, 0.67, 0.27))
+	var seed: StandardMaterial3D = mf.make_mat(Color(0.56, 0.45, 0.24), 0.96, Color.BLACK, 0.0, 1.0, "hide")
+	for row in range(4 if index < 2 else 2):
+		var x := -1.62 + float(row) * 1.08
+		for patch in range(5):
+			var z := -1.5 + float(patch) * 0.75
+			mf.add_mesh(crops, stalk, Vector3(x, 0.32, z), leaf)
+			mf.add_mesh(crops, grain, Vector3(x, 0.67, z), seed)
 
 
 static func _add_outpost_stock_nodes(root: Node3D, mf: Node) -> void:
@@ -244,7 +288,7 @@ static func _apply_material_recursive(node: Node, mat: Material) -> void:
 		_apply_material_recursive(c, mat)
 
 
-static func _apply_glb_materials_and_tint(mf: Node, node: Node, faction_color: Color) -> void:
+static func _apply_glb_materials_and_tint(mf: Node, node: Node, faction_color: Color, uses_dressing: bool, region: String) -> void:
 	# Strip any embedded static colliders from glb (-convcolonly or generated)
 	if node is StaticBody3D or node is CollisionShape3D:
 		var p := node.get_parent()
@@ -260,7 +304,7 @@ static func _apply_glb_materials_and_tint(mf: Node, node: Node, faction_color: C
 		var mi := node as MeshInstance3D
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		var n_name := mi.name.to_lower()
-		var node_is_trim := ("faction" in n_name or "trim" in n_name or "banner" in n_name)
+		var node_is_trim := not uses_dressing and ("faction" in n_name or "trim" in n_name or "banner" in n_name)
 
 		if mi.mesh != null:
 			var surface_count := mi.mesh.get_surface_count()
@@ -269,15 +313,21 @@ static func _apply_glb_materials_and_tint(mf: Node, node: Node, faction_color: C
 				if base_mat == null:
 					base_mat = mi.mesh.surface_get_material(slot)
 
-				var mat_name := base_mat.resource_name.to_lower() if base_mat != null else ""
-				if node_is_trim or "faction" in mat_name or "trim" in mat_name or "banner" in mat_name:
+				var mat_name := base_mat.resource_name if base_mat != null else ""
+				var lower := mat_name.to_lower()
+				var tint_slot := mat_name == "FactionTrim" if uses_dressing else (
+					node_is_trim or "faction" in lower or "trim" in lower or "banner" in lower)
+				if tint_slot:
 					var banner_mat: StandardMaterial3D = mf.make_mat(faction_color, 0.85, Color.BLACK, 0.0, 1.0, "hide")
+					banner_mat.resource_name = "FactionTrim"
 					mi.set_surface_override_material(slot, banner_mat)
 				elif base_mat is StandardMaterial3D:
 					var mat_dup := (base_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
 					mat_dup.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 					mat_dup.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 					mat_dup.roughness = maxf(mat_dup.roughness, 0.86)
+					if uses_dressing:
+						mat_dup.albedo_color = Dressing.material_color(region, mat_name, mat_dup.albedo_color)
 					mi.set_surface_override_material(slot, mat_dup)
 
 		if node_is_trim and mi.mesh != null and mi.mesh.get_surface_count() == 0:
@@ -287,7 +337,7 @@ static func _apply_glb_materials_and_tint(mf: Node, node: Node, faction_color: C
 	var children := node.get_children()
 	for c in children:
 		if is_instance_valid(c):
-			_apply_glb_materials_and_tint(mf, c, faction_color)
+			_apply_glb_materials_and_tint(mf, c, faction_color, uses_dressing, region)
 
 
 static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String, faction_color: Color, is_blueprint: bool, stage: int) -> void:
@@ -615,29 +665,12 @@ static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String,
 			soil.size = Vector3(5.0, 0.08, 4.0)
 			var soil_mat: StandardMaterial3D = mf.make_mat(Color(0.32, 0.21, 0.13), 1.0, Color.BLACK, 0.0, 1.0, "ground")
 			mf.add_mesh(root, soil, Vector3(0, 0.045, 0), soil_mat)
-			var crop_rows := Node3D.new()
-			crop_rows.name = "Crops"
-			crop_rows.visible = false
-			crop_rows.position.y = 0.1
-			root.add_child(crop_rows)
+			_add_crop_rows(mf, root, stage)
 			var ridge := BoxMesh.new()
 			ridge.size = Vector3(0.52, 0.08, 3.64)
-			var stalk := PrismMesh.new()
-			stalk.size = Vector3(0.16, 0.64, 0.17)
-			var grain := CylinderMesh.new()
-			grain.top_radius = 0.035
-			grain.bottom_radius = 0.10
-			grain.height = 0.20
-			grain.radial_segments = 4
-			var crop_mat: StandardMaterial3D = mf.make_mat(Color(0.55, 0.67, 0.27))
 			for row in range(4 if stage < 2 else 2):
 				var x := -1.62 + float(row) * 1.08
 				mf.add_mesh(root, ridge, Vector3(x, 0.10, 0), ash_mat)
-				if stage < 3:
-					for patch in range(5):
-						var z := -1.5 + float(patch) * 0.75
-						mf.add_mesh(crop_rows, stalk, Vector3(x, 0.32, z), crop_mat)
-						mf.add_mesh(crop_rows, grain, Vector3(x, 0.67, z), thatch_mat)
 
 		"ANIMAL_PEN":
 			var floor := BoxMesh.new()

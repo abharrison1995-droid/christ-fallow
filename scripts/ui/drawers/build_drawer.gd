@@ -3,6 +3,7 @@ extends "res://scripts/ui/drawers/feature_drawer.gd"
 const Preview = preload("res://scripts/ui/mesh_preview.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const Dressing = preload("res://scripts/core/building_dressing.gd")
 
 const BUILD_GROUPS := {
 	"Settlement": ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "ANIMAL_PEN", "RIVER_FISH_WEIR", "OUTPOST"],
@@ -198,7 +199,11 @@ func update_live_values() -> void:
 
 
 func _build_preview_model(key: String) -> Node3D:
-	var model: Node3D = MeshFactory.build_building_stages(key, Look.GOLD, false)
+	var faction: Dictionary = GameState.factions.get(0, {})
+	var lineage: int = faction.get("primary_lineage", GameData.Lineage.CRAG_BORN)
+	var leader := GameState.get_faction_leader(0) as Node3D
+	var region := Dressing.region_at(GameState.valley_layout, leader.global_position) if leader != null else "home"
+	var model: Node3D = MeshFactory.build_building_stages(key, Look.GOLD, false, lineage, region)
 	if model != null:
 		var intact: Node3D = model.get_node_or_null("Stage_Intact") as Node3D
 		if intact != null:
@@ -209,4 +214,4 @@ func _build_preview_model(key: String) -> Node3D:
 					stage.visible = false
 			return model
 		model.free()
-	return MeshFactory.build_building_mesh(key, Look.GOLD, false)
+	return MeshFactory.build_building_mesh(key, Look.GOLD, false, 0, lineage, region)

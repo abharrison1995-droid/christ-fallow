@@ -833,7 +833,7 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 
 ### Extra terrain props by environment
 
-Build on the staged Wave 6 outcrops and Wave 8 flora. The approved GV prototypes establish the first two supplemental sets. The other six sets have two staged props each. Their 12 GLBs passed the Godot Forward+ fixture, and their grouped renders are ready for owner review. O10 covers in-game placement and captures. [Gallery, archive, and verification](HANDOFF.md#o8-six-environment-terrain-prototypes)
+Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the supplemental sets for all eight environments. The other six sets have two props each, and their 12 GLBs passed the Godot Forward+ fixture. The full set of 18 extra terrain props and three crossing meshes is committed on `overhaul-assets` at `c0049e0`. O10 covers in-game placement and captures. [Gallery, archive, and verification](HANDOFF.md#o8-six-environment-terrain-prototypes)
 
 | Environment | Extra prop direction | In-game context for review |
 | --- | --- | --- |
@@ -856,6 +856,8 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The approved GV prototypes
 2. Extend the building GLB contract so dressing nodes sit inside each `Stage_*` node, while `FactionTrim` tinting and the collider stay unchanged. `MeshFactory.build_building_stages()` picks the kit and material from the owning faction and its region.
 3. Add terrain foundations so buildings sit cleanly on uneven ground.
 4. Publish **GB** for each building family.
+
+**Gate GB review build.** The staged O9 models use the owning faction’s kit and the building’s regional palette. Solid buildings can add a terrain-sampled visual foundation within their existing collision footprint. Forward+ exercised all 816 family, lineage and region combinations and captured 19 views. Owner review and asset integration remain open. [Gallery and verification](HANDOFF.md#o9-building-review)
 
 **Exit.** The owner approves GB. [verify_glb_assets.gd](../scripts/tools/verify_glb_assets.gd) and [verify_settlement_assets.gd](../scripts/tools/verify_settlement_assets.gd) pass for every kit and material, and navigation footprints are unchanged.
 

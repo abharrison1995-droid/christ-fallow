@@ -120,12 +120,14 @@ func update_human_gear(visual_root: Node3D, weapon_type: String, weapon_tier: in
 	HumanMeshBuilder.update_human_gear(self, visual_root, weapon_type, weapon_tier, has_armor, is_worker_tool, class_key)
 
 
-func build_building_mesh(building_type: String, faction_color: Color, is_blueprint: bool, damage_stage: int = 0) -> Node3D:
-	return WorldMeshBuilder.build_building_mesh(self, building_type, faction_color, is_blueprint, damage_stage)
+func build_building_mesh(building_type: String, faction_color: Color, is_blueprint: bool, damage_stage: int = 0,
+		lineage: int = GameData.Lineage.CRAG_BORN, region: String = "home") -> Node3D:
+	return WorldMeshBuilder.build_building_mesh(self, building_type, faction_color, is_blueprint, damage_stage, lineage, region)
 
 
-func build_building_stages(building_type: String, faction_color: Color, is_blueprint: bool) -> Node3D:
-	return WorldMeshBuilder.build_building_stages(self, building_type, faction_color, is_blueprint)
+func build_building_stages(building_type: String, faction_color: Color, is_blueprint: bool,
+		lineage: int = GameData.Lineage.CRAG_BORN, region: String = "home") -> Node3D:
+	return WorldMeshBuilder.build_building_stages(self, building_type, faction_color, is_blueprint, lineage, region)
 
 
 func build_wildlife_mesh(animal_type: String) -> Node3D:

@@ -135,7 +135,7 @@ func _verify_warband(buildings: Dictionary) -> void:
 	var shaman := _worker(totem.global_position + Vector3(2, 0, 0), GameData.Role.SHAMAN)
 	var stock: Dictionary = _state.factions[0]["resources"]
 	var faith: float = stock["faith"]
-	shaman._day_work_routine(4.1)
+	shaman._day_work_routine(4.1 * GameData.DAILY_INTERVAL_MULT)
 	_check(is_equal_approx(float(stock["faith"]) - faith, 2.5), "Shaman draws the totem Faith bonus")
 	_state.factions[0]["captured_cavemen"] = 1
 	_check(_state.combat_command_system.enlighten_captured_caveman(), "Sacred Totem enables captive enlightenment")

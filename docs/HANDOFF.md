@@ -11,6 +11,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 - On 28 November 2026, the owner approved the Gate GV staged preview at `20ff98d` and requested future improvements for water crossings, shrine fanfare, and terrain object variation. [GV follow-up work](OVERHAUL_PLAN.md#gv-follow-up-work)
 - The qualified GV runtime package landed on local `overhaul-assets` at `a7029e5`. Applying that commit’s exact change to `overhaul` passed the integration preflight. [Promotion qualification](#gv-promotion-qualification)
 - The owner approved the first O8 crossing and terrain prototypes on 28 November 2026. O8 must supply extra terrain props for each of the eight Crown Ridges environments, and O10 must show them in the G3 region captures. [O8 review](#gv-promotion-and-o8-follow-up) · [G3 review criteria](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
+- The owner also approved the remaining six O8 environment sets. The asset lane committed all 18 supplemental terrain props and three crossing meshes at `c0049e0`. [Six-environment review](#o8-six-environment-terrain-prototypes)
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
 - **Post-overhaul roadmap (O14–O16) documented as Proposed:** Phases [O14 (Living Tribe)](LIVING_TRIBE.md), [O15 (Living Valley)](LIVING_VALLEY.md), and O16 (Living Wilderness, deferred) are formalized at the end of [OVERHAUL_PLAN.md](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) with architecture and verification specs; queued on the post-overhaul roadmap after O5–O12 (owner noted interest in keeping O14–O16 on the roadmap).
@@ -46,7 +47,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
 2. **Integrate the approved GV runtime subset through the asset lane.** The verified asset-only commit is `a7029e5` on `overhaul-assets`. Integrate that commit’s 60 changed paths into `overhaul` and run the post-integration GV checks. [GV evidence](#gate-gv-review) · [Promotion qualification](#gv-promotion-qualification)
 
-3. **Review the O8 prototypes for the six remaining Crown Ridges environments.** The gallery and source archive are staged and the 12 GLBs passed the Forward+ fixture. Carry the approved terrain props into the G3 captures. Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [Six-environment review](#o8-six-environment-terrain-prototypes) · [Follow-up scope and acceptance](OVERHAUL_PLAN.md#gv-follow-up-work)
+3. **Review the O9 building variants at Gate GB.** Open `%TEMP%\cfo9\review\index.html`. Carry the approved O8 terrain props into the O10 G3 captures. Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [O9 review](#o9-building-review) · [Six-environment review](#o8-six-environment-terrain-prototypes)
 
 ### GV promotion and O8 follow-up
 
@@ -118,7 +119,7 @@ The asset lane verified all 64 resource and import blobs in `a7029e5` against th
 
 ### O8 six-environment terrain prototypes
 
-Two supplemental props for each of the six remaining environments are staged for owner review. The paired Blender renders show both models at local grade, with scaled repeats to show grouping. The gallery includes the approved Wave 10D references, 12 individual views, and six paired renders. Open `%TEMP%\cf-o8-biomes\review\index.html`. The portable archive is `%TEMP%\cf-o8-biomes\O8-six-environment-props.zip`.
+The owner approved two supplemental props for each of the six remaining environments. The paired Blender renders show both models at local grade, with scaled repeats to show grouping. The gallery includes the approved Wave 10D references, 12 individual views, and six paired renders. Open `%TEMP%\cf-o8-biomes\review\index.html`. The portable archive is `%TEMP%\cf-o8-biomes\O8-six-environment-props.zip`.
 
 Blender 4.5 exported all 12 GLBs at 246–998 triangles each, totaling 7,668 triangles. A Godot 4.3 Forward+ Vulkan fixture loaded all 12, checked two unique entries per environment, matched exported triangle counts and dimensions to within 2.5 cm, and verified the ground reference and visual-only nodes. The final fresh import and fixture exited `0`. The archive verified all 47 entries and includes the Blender generator, fixture, and logs. O10 will verify placements and route clearance in the campaign.
 
@@ -129,6 +130,25 @@ Blender 4.5 exported all 12 GLBs at 246–998 triangles each, totaling 7,668 tri
 | Gallery links and archive readback | `package.log`, `review\SHA256SUMS.txt` |
 
 To reproduce the models, run `& $blender -b --factory-startup --python-exit-code 1 --python "$review\generate_o8_biome_props.py" -- "$out"` from PowerShell with `glbs` and `renders` created under `$out`. To run the fixture, copy `review\model-qa` to a new project directory, copy `models.json` to its root and the GLBs to `prototypes`, then run `& $godot --headless --editor --path $fixture --import --quit` and `& $godot --path $fixture --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution 640x430 --script res://verify_biome_props.gd`. Use separate fresh `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` paths for the two runs.
+
+The asset lane promoted the approved 21 GLBs and 21 fresh sidecars at `c0049e0`, on top of the GV asset commit. Source hashes, import paths, UID uniqueness, and both binary budget checks passed. The asset tree is 31.30 MiB. Logs and blob hashes are in `%TEMP%\cfo8a-m6n_gq0g`. The three crossing meshes are visual prototypes for O10 placement.
+
+### O9 building review
+
+Open `%TEMP%\cfo9\review\index.html` for six lineage kits on all 17 building families, the eight regional palettes, and a four-stage damage example. The review uses 16 Wave 6 building exports and the Wave 10 Outpost in `%TEMP%\cfo9\p`. The asset-lane import and raw contract audit passed all 22 staged GLBs, including five optional plinth references. The gameplay foundation is terrain-sampled and visual only. Building collisions, pathing footprints, and v5 save fields are preserved. Builds without the staged O9 files continue to use their existing assets.
+
+`verify_o9_building_styles.gd` passed 56 checks across 816 kit and region combinations, with 19 renders at 1600×900. It checks exact `FactionTrim` slots, Cave-Kin fallback, outpost construction stock, crop growth meshes, flat and sloping foundations, drawer and placement previews, building and navigation registration, and warm v5 damage and orientation recovery. `verify_glb_assets.gd --require-gameplay-rig` passed with the existing assets. The staged settlement, warband, farm, and standing gate checks passed. The first warband run used a prayer interval from the old campaign clock, which also failed with the existing assets. The corrected fixture passed. Logs are under `%TEMP%\cfo9\r04`, `lg1`, `s01`, `swfix`, `s03`, and `g01`.
+
+```powershell
+$qa = Join-Path $env:TEMP 'cfo9'
+$project = Join-Path $qa 'p'
+$run = Join-Path $qa 'rerun'
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+New-Item -ItemType Directory -Path $run,"$run\cap" | Out-Null
+$env:APPDATA = $run
+$env:CHRIST_FALLOW_QA_APPDATA = $run
+& $env:GODOT_EXE --path $project --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution 1600x900 --script res://scripts/tools/verify_o9_building_styles.gd --log-file "$run\godot.log" -- "--height-dir=$tiles" "--out-dir=$run\cap"
+```
 
 ### Gate GV review
 
