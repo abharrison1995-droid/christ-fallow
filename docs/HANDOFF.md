@@ -9,6 +9,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 **Gate G2 is approved. O5, O6, and O7 are complete at their local checkpoint tags.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout (`overhaul-o3`). O0, O1, O2, O13, and O4a (`overhaul-o4a`) are complete. The owner accepted O4b on 26 November 2026 (`overhaul-o4b`). On 27 November 2026, Phase O5 (`C6` 30-versus-30 60 fps battle gate, `--procedural-roster` retirement, and full O5 verification sweep) closed cleanly and was tagged `overhaul-o5`. On 28 November 2026, Phase O6 (`M1–M26`, `W22`, `W38` — hide-and-ochre World Map with Valley/District/Close zoom bands, 3-state fog and persistent `last_known_camps`, `MapRoutePlanner` with dotted unknown stretches and foot/mounted ETA, 3D smoke-column `WaypointBeacon` + auto-travel, `MapAlerts`, `80 m` / `150 m` Valley Radar with edge arrows, keyboard controls, legend preference, Diplomacy jump, Reduced Motion, and Arena rules) passed the full M25 Forward+ Vulkan matrix and O6 regressions ([O6 ledger](#o6-map-ui-verification)). The owner approved the zoom-band captures and `overhaul-o6` points to `a33c33a`. On 28 November O7 completed seeded placements, shrines, landmark effects, and eight regional apexes. [O7 verification](#o7-world-systems-verification) On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
 - On 28 November 2026, the owner approved the Gate GV staged preview at `20ff98d` and requested future improvements for water crossings, shrine fanfare, and terrain object variation. [GV follow-up work](OVERHAUL_PLAN.md#gv-follow-up-work)
+- The qualified GV runtime package landed on local `overhaul-assets` at `a7029e5`. Applying that commit’s exact change to `overhaul` passed the integration preflight. [Promotion qualification](#gv-promotion-qualification)
 - The owner approved the first O8 crossing and terrain prototypes on 28 November 2026. O8 must supply extra terrain props for each of the eight Crown Ridges environments, and O10 must show them in the G3 region captures. [O8 review](#gv-promotion-and-o8-follow-up) · [G3 review criteria](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -43,13 +44,13 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Land the approved Awakening Valley / Sunbough Forest runtime subset through the asset lane.** The owner approved the staged review at `20ff98d`. The 32-file package is at `%TEMP%\cf-o8\GV-promotion.zip`. [GV evidence](#gate-gv-review) · [Promotion qualification](#gv-promotion-qualification)
+2. **Integrate the approved GV runtime subset through the asset lane.** The verified asset-only commit is `a7029e5` on `overhaul-assets`. Integrate that commit’s 60 changed paths into `overhaul` and run the post-integration GV checks. [GV evidence](#gate-gv-review) · [Promotion qualification](#gv-promotion-qualification)
 
-3. **Extend the approved O8 crossing and terrain direction across Crown Ridges.** Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Complete extra prop sets specific to all eight environments through the asset lane and show each set in the G3 captures. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [Extra prop directions](OVERHAUL_PLAN.md#extra-terrain-props-by-environment) · [Follow-up scope and acceptance](OVERHAUL_PLAN.md#gv-follow-up-work)
+3. **Review the O8 prototypes for the six remaining Crown Ridges environments.** The gallery and source archive are staged and the 12 GLBs passed the Forward+ fixture. Carry the approved terrain props into the G3 captures. Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [Six-environment review](#o8-six-environment-terrain-prototypes) · [Follow-up scope and acceptance](OVERHAUL_PLAN.md#gv-follow-up-work)
 
 ### GV promotion and O8 follow-up
 
-The GV archive contains the 32 reviewed resources and their 32 Godot import sidecars. Every resource matches the reviewed SHA-256 and the bytes in the staged preview. The four existing wildlife imports retain identical sidecar settings and UIDs. The package projects 29.96 MiB under `assets/` against the 200 MiB budget. The isolated candidate passed qualification. The repository asset promotion commit remains with the asset lane.
+The GV archive contains the 32 reviewed resources and their 32 Godot import sidecars. Every resource matches the reviewed SHA-256 and the bytes in the staged preview. The four existing wildlife imports retain identical sidecar settings and UIDs. The package projects 29.96 MiB under `assets/` against the 200 MiB budget. The isolated candidate passed qualification and the identical package landed on local `overhaul-assets` at `a7029e5`. Gameplay integration remains open.
 
 On 28 November 2026, the owner approved the shingle shoal, stone causeway, and timber deck, plus a forked alder, willow and sedge, flowering tussocks, understory yew, a hollow log, and a split boulder. Blender 4.5 exported nine GLBs. Godot 4.3 loaded and instantiated all nine as meshes under Forward+ Vulkan in an isolated fixture. The shrine audition pairs the Wave 9 activation sprite and static variant with two activation takes and two victory takes from Wave 10. The victory ring and reward display are prototypes for O10. Open `%TEMP%\cf-o8\review\index.html` for the gallery. The review and Blender generator are also in `%TEMP%\cf-o8\O8-follow-up-review.zip`.
 
@@ -113,6 +114,22 @@ The 28 November 2026 run used committed gameplay from `8060fc5` with the updated
 | Forward+ Vulkan gallery | Exit `0`, 57 checks, 12 captures at 1600×900 | `g\godot.log`, `g\cap`, `g\contact.jpg` |
 | Forward+ Vulkan playthrough | Exit `0`, 67 checks, 10 captures at 1280×720 | `b\godot.log`, `b\cap` |
 
+The asset lane verified all 64 resource and import blobs in `a7029e5` against the ZIP. There are 56 added files and four replaced wildlife GLBs. Their existing sidecars retain their bytes and UIDs. The staged and full-tree budgets passed. `git merge-tree --write-tree --no-messages --merge-base a7029e5^ overhaul a7029e5` exited `0` and yielded exactly the 60 intended changed paths. The checkout was left on `overhaul`. The preflight log is `%TEMP%\cf-o8-biomes\gv-integration-preflight.log`.
+
+### O8 six-environment terrain prototypes
+
+Two supplemental props for each of the six remaining environments are staged for owner review. The paired Blender renders show both models at local grade, with scaled repeats to show grouping. The gallery includes the approved Wave 10D references, 12 individual views, and six paired renders. Open `%TEMP%\cf-o8-biomes\review\index.html`. The portable archive is `%TEMP%\cf-o8-biomes\O8-six-environment-props.zip`.
+
+Blender 4.5 exported all 12 GLBs at 246–998 triangles each, totaling 7,668 triangles. A Godot 4.3 Forward+ Vulkan fixture loaded all 12, checked two unique entries per environment, matched exported triangle counts and dimensions to within 2.5 cm, and verified the ground reference and visual-only nodes. The final fresh import and fixture exited `0`. The archive verified all 47 entries and includes the Blender generator, fixture, and logs. O10 will verify placements and route clearance in the campaign.
+
+| Check | Evidence in `%TEMP%\cf-o8-biomes` |
+| --- | --- |
+| Blender 4.5 LTS exports and 18 renders | `blender.log`, `review\generate_o8_biome_props.py`, `review\models.json` |
+| Godot 4.3 fresh import and Forward+ Vulkan fixture | `godot-import.log`, `godot-models.log`, `review\model-qa` |
+| Gallery links and archive readback | `package.log`, `review\SHA256SUMS.txt` |
+
+To reproduce the models, run `& $blender -b --factory-startup --python-exit-code 1 --python "$review\generate_o8_biome_props.py" -- "$out"` from PowerShell with `glbs` and `renders` created under `$out`. To run the fixture, copy `review\model-qa` to a new project directory, copy `models.json` to its root and the GLBs to `prototypes`, then run `& $godot --headless --editor --path $fixture --import --quit` and `& $godot --path $fixture --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution 640x430 --script res://verify_biome_props.gd`. Use separate fresh `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` paths for the two runs.
+
 ### Gate GV review
 
 The Awakening Valley and Sunbough Forest review uses the approved Wave 6 and Wave 8 exports. The preview project lives in `%TEMP%\cf-gv\preview` with 32 copied assets and a manifest of their sources and SHA-256 hashes. Regional dressing uses terrain-grounded batches and fades the Valley and Forest ambience at the biome boundary. The preview uses the current runtime huts, combat animations and map art.
@@ -156,7 +173,7 @@ Convert the AVI with `ffmpeg -i "$gv\playthrough.avi" -vf "fps=30,format=yuv420p
 
 The 43.37-second recording time-compresses the road walk and cuts to the camp approach. It uses scripted positioning for the shrine and patrol, with live inputs and combat resolution. A longer automated centreline attempt stalled 1.33 km along the route. The preview exposed a shrine tick that treated wildlife as wounded humans. It now checks the optional wound state and the O7 verifier ticks an active Beast Onslaught before killing its enemies.
 
-Open `%TEMP%\cf-gv\gallery\index.html` for six matched views per region, the mood references, the review notes, and the recording. The owner approved the staged review on 28 November 2026. Runtime asset promotion is pending. [Planned follow-up work](OVERHAUL_PLAN.md#gv-follow-up-work)
+Open `%TEMP%\cf-gv\gallery\index.html` for six matched views per region, the mood references, the review notes, and the recording. The owner approved the staged review on 28 November 2026. The verified asset commit is `a7029e5` on `overhaul-assets`. [Planned follow-up work](OVERHAUL_PLAN.md#gv-follow-up-work)
 
 ### O6 Map UI verification
 

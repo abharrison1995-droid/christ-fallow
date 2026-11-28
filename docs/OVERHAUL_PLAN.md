@@ -535,7 +535,7 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 2. Play the slice from the opening through first contact with the Sun-Stalkers, a shrine event, and a small battle.
 3. Publish **GV** with the same contents as a G3 region gallery, plus a recorded playthrough.
 
-**GV review approved (28 November 2026).** The owner approved the staged Awakening Valley and Sunbough Forest preview at `20ff98d` after reviewing the matched gallery and recorded playthrough. The recorded run passed all 31 checks. A fresh project assembled from the asset promotion ZIP passed the 57-check gallery and 67-check playthrough on Forward+ Vulkan. The repository promotion commit remains with the asset lane. [Preview evidence](HANDOFF.md#gate-gv-review) · [Promotion qualification](HANDOFF.md#gv-promotion-qualification)
+**GV review approved (28 November 2026).** The owner approved the staged Awakening Valley and Sunbough Forest preview at `20ff98d` after reviewing the matched gallery and recorded playthrough. The recorded run passed all 31 checks. A fresh project assembled from the asset promotion ZIP passed the 57-check gallery and 67-check playthrough on Forward+ Vulkan. The verified asset-only commit landed at `a7029e5` on `overhaul-assets`. Applying that commit’s exact change to `overhaul` passed the integration preflight. [Preview evidence](HANDOFF.md#gate-gv-review) · [Promotion qualification](HANDOFF.md#gv-promotion-qualification)
 
 ### GV follow-up work
 
@@ -547,7 +547,7 @@ The owner requested three future improvements. O8 covers asset preparation, and 
 | Shrine fanfare (A7, A8, W36) | Give confirmed activation a short audio cue and a clearer shrine effect. Give victory a distinct payoff cue alongside the reward. | In a live encounter, activation and victory each read clearly. Approaching or cancelling the interaction leaves the shrine quiet, and failure skips the victory cue. Verify the existing audio and Reduced Motion settings. |
 | Terrain object variation (A1, A2, W14, W15) | Give each of Crown Ridges’ eight environments its own extra terrain props. Choose silhouettes and groupings from the local terrain and vegetation, including undergrowth, rocks, ground clutter, and roadside details where they fit. | Use matched views to review the first two sets in Awakening Valley and Sunbough Forest. At G3, show each environment’s own props in context along roads, at camp approaches, or around landmarks. Check route clearance and include the expanded sets in the performance runs. |
 
-**First O8 review set (28 November 2026).** The owner approved the shingle shoal, stone causeway, timber deck, and six Awakening Valley and Sunbough Forest terrain props. The owner also called for extra terrain props tailored to every environment. All nine approved GLBs imported successfully in Godot. The seven authored fords already have shallow walking beds. The survey measured a maximum of 0.346 m across 21 open lanes. O10 should make those beds visible with water clarity and shingle, and use the stone or timber modules where a supported crossing is needed. The shrine audition offers separate activation and victory sounds, a static Reduced Motion state, and a preview of the victory effect for O10 review. The verified GV runtime package is ready for the asset lane. [Artifacts and verification](HANDOFF.md#gv-promotion-and-o8-follow-up)
+**First O8 review set (28 November 2026).** The owner approved the shingle shoal, stone causeway, timber deck, and six Awakening Valley and Sunbough Forest terrain props. The owner also called for extra terrain props tailored to every environment. All nine approved GLBs imported successfully in Godot. The seven authored fords already have shallow walking beds. The survey measured a maximum of 0.346 m across 21 open lanes. O10 should make those beds visible with water clarity and shingle, and use the stone or timber modules where a supported crossing is needed. The shrine audition offers separate activation and victory sounds, a static Reduced Motion state, and a preview of the victory effect for O10 review. [Artifacts and verification](HANDOFF.md#gv-promotion-and-o8-follow-up)
 
 **Exit.** The owner approves GV. Lessons from the slice are written back into the A1–A3 batch specifications and this plan before the remaining regions are produced.
 
@@ -833,7 +833,7 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 
 ### Extra terrain props by environment
 
-Build on the staged Wave 6 outcrops and Wave 8 flora. The approved GV prototypes establish the first two supplemental sets. The other six rows give candidate shapes for the next asset review. Use each region’s staged G3 reference when developing them.
+Build on the staged Wave 6 outcrops and Wave 8 flora. The approved GV prototypes establish the first two supplemental sets. The other six sets have two staged props each. Their 12 GLBs passed the Godot Forward+ fixture, and their grouped renders are ready for owner review. O10 covers in-game placement and captures. [Gallery, archive, and verification](HANDOFF.md#o8-six-environment-terrain-prototypes)
 
 | Environment | Extra prop direction | In-game context for review |
 | --- | --- | --- |
