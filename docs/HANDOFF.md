@@ -41,9 +41,54 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Continue the Awakening Valley / Sunbough Forest vertical slice.** O6 and O7 have local checkpoints. Keep O14–O16 queued after O12. [O7 ledger](#o7-world-systems-verification) · [O6 ledger](#o6-map-ui-verification)
+2. **Review the Awakening Valley / Sunbough Forest vertical slice.** The local gallery and recorded playthrough are ready in `%TEMP%\cf-gv\gallery`. [GV evidence](#gate-gv-review) · [Vertical-slice plan](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv)
 
-3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are approved and Wave 10A–10D exports are staged on `overhaul-assets`. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
+3. **Resolve GV feedback and promote the reviewed runtime subset through the asset lane.** Record the owner decision before closing GV. Keep O14–O16 queued after O12. [O7 ledger](#o7-world-systems-verification)
+
+### Gate GV review
+
+The Awakening Valley and Sunbough Forest review uses the approved Wave 6 and Wave 8 exports. The preview project lives in `%TEMP%\cf-gv\preview` with 32 copied assets and a manifest of their sources and SHA-256 hashes. Regional dressing uses terrain-grounded batches and fades the Valley and Forest ambience at the biome boundary. The preview uses the current runtime huts, combat animations and map art.
+
+```powershell
+$gv = Join-Path $env:TEMP 'cf-gv-reproduce'
+$preview = Join-Path $gv 'preview'
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+$checkout = (Get-Location).Path
+$godot = $env:GODOT_EXE
+python .\tools\world_layout\prepare_gv_preview.py $preview
+$env:APPDATA = Join-Path $gv 'import'
+$env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+New-Item -ItemType Directory -Force -Path $env:APPDATA | Out-Null
+& $godot --headless --editor --path $preview --import --quit
+foreach ($variant in @('before', 'after', 'beats')) {
+    $project = if ($variant -eq 'before') { $checkout } else { $preview }
+    $env:APPDATA = Join-Path $gv $variant
+    $env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+    $out = Join-Path "$gv\review" $variant
+    New-Item -ItemType Directory -Force -Path $env:APPDATA,$out | Out-Null
+    $engineArgs = @('--resolution', '1600x900')
+    $reviewArgs = @('--gallery-only')
+    if ($variant -eq 'beats') {
+        $engineArgs = @('--resolution', '1280x720', '--write-movie', "$gv\playthrough.avi")
+        $reviewArgs = @()
+    }
+    & $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync @engineArgs --script res://scripts/tools/build_gv_review.gd --log-file "$env:APPDATA\godot.log" -- "--height-dir=$tiles" "--out-dir=$out" @reviewArgs
+    if ($LASTEXITCODE -ne 0) { throw "$variant capture failed." }
+}
+```
+
+Convert the AVI with `ffmpeg -i "$gv\playthrough.avi" -vf "fps=30,format=yuv420p" -c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 160k -movflags +faststart "$gv\review\playthrough.mp4"`. Copy `preview/gv-assets.json` to `review/asset-manifest.json` and the staged Wave 10D Awakening Valley and Sunbough Forest mood images to `review/references/home.png` and `review/references/forest.png`. Run `python .\tools\world_layout\render_gv_gallery.py "$gv\review"` to compile the matched gallery and recording.
+
+| Run | Result | Log |
+| --- | --- | --- |
+| O7 live assets, matched views | Exit `0`, 21 checks and 12 captures at 1600×900 | `%TEMP%\cf-gv\gallery-before\godot.log` |
+| GV staged assets, matched views | Exit `0`, 21 checks and 12 captures at 1600×900. Six dressing models produced 20,321 placements and both ambience loops loaded. | `%TEMP%\cf-gv\gallery-after\godot.log` |
+| GV recorded playthrough | Exit `0`, 31 checks and 10 captures. Completed all five Awakening steps, walked 1,180 m across the ford into Sunbough Forest in 189.02 simulated seconds, met the Sun-Stalkers, won a Beast Onslaught and landed a live hit against a three-person patrol. Godot logged an ObjectDB cleanup warning on movie exit. | `%TEMP%\cf-gv\p4\godot.log` |
+| O7 live-world regression | Exit `0`, 134 checks, including the new live wildlife tick assertion. Godot logged the existing Vulkan shader-cache diagnostic. | `%TEMP%\cf-gv\shrine-regression\godot.log` |
+
+The 43.37-second recording time-compresses the road walk and cuts to the camp approach. It uses scripted positioning for the shrine and patrol, with live inputs and combat resolution. A longer automated centreline attempt stalled 1.33 km along the route. The preview exposed a shrine tick that treated wildlife as wounded humans. It now checks the optional wound state and the O7 verifier ticks an active Beast Onslaught before killing its enemies.
+
+Open `%TEMP%\cf-gv\gallery\index.html` for six matched views per region, the mood references, the review notes, and the recording. The owner review and runtime asset promotion remain open.
 
 ### O6 Map UI verification
 

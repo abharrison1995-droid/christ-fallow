@@ -227,7 +227,7 @@ func tick(state: Node, delta: float) -> void:
 		return
 	var living := 0
 	for enemy in active["enemies"]:
-		if is_instance_valid(enemy) and not enemy.is_dead and not enemy.is_wounded:
+		if is_instance_valid(enemy) and not enemy.is_dead and enemy.get("is_wounded") != true:
 			living += 1
 			_leash_enemy(enemy, center)
 	var event: String = terms["event"]

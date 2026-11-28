@@ -16,15 +16,22 @@ const STYLE := {
 	"marsh": [Color("#71845b"), Color("#99a89b"), 120.0, 2300.0],
 }
 
+const GV_STYLE := {
+	"valley": [Color("#79865b"), Color("#a8a793"), 165.0, 2380.0],
+	"forest": [Color("#4d654b"), Color("#819383"), 65.0, 1380.0],
+}
+
 var _layout: Layout
+var _dressed_slice := false
 var _region_biomes: Dictionary = {}
 var _haze_initialized := false
 var _last_haze_point := Vector2.INF
 var _cached_biome := "valley"
 
 
-func _init(layout: Layout) -> void:
+func _init(layout: Layout, dressed_slice: bool = false) -> void:
 	_layout = layout
+	_dressed_slice = dressed_slice
 	for region in layout.regions:
 		_region_biomes[region["id"]] = region["biome"]
 
@@ -37,7 +44,7 @@ func surface(grit: Texture2D) -> ShaderMaterial:
 		for x in range(TINT_RESOLUTION):
 			var point := world.position + Vector2(x + 0.5, z + 0.5) * step
 			var biome := _biome_at(point)
-			var ground: Color = STYLE[biome][0]
+			var ground: Color = _style_for(biome)[0]
 			ground.a = 1.0 if biome in ["highlands", "mountain"] else 0.0
 			tint.set_pixel(x, z, ground)
 	var material := ShaderMaterial.new()
@@ -92,7 +99,7 @@ func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:
 	if not _haze_initialized or point.distance_squared_to(_last_haze_point) >= 4.0:
 		_last_haze_point = point
 		_cached_biome = _biome_at(point)
-	var style: Array = STYLE[_cached_biome]
+	var style := _style_for(_cached_biome)
 	var weight := 1.0 - exp(-2.3 * delta) if _haze_initialized else 1.0
 	if not _haze_initialized:
 		_haze_initialized = true
@@ -107,6 +114,10 @@ func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:
 		environment.fog_depth_begin = lerpf(environment.fog_depth_begin, style[2], weight)
 	if not is_equal_approx(environment.fog_depth_end, style[3]):
 		environment.fog_depth_end = lerpf(environment.fog_depth_end, style[3], weight)
+
+
+func _style_for(biome: String) -> Array:
+	return GV_STYLE.get(biome, STYLE[biome]) if _dressed_slice else STYLE[biome]
 
 
 func _biome_at(point: Vector2) -> String:

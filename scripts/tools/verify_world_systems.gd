@@ -312,6 +312,9 @@ func _verify_shrines(placements: Dictionary) -> void:
 	var reward := _reward(terms)
 	_check(_state.shrines.active["enemies"].all(func(animal):
 		return Placement.HABITATS[terms["region"]].has(animal.animal_type)), "Beast Onslaught spawns regional wildlife")
+	_state.shrines.tick(_state, 0.5)
+	_check(_state.shrines.active.get("id") == beast and _transients() > 0,
+		"Beast Onslaught ticks while living wildlife remains")
 	_place(leader, terms["pos"] + Vector3(63, 0, 0))
 	_state.shrines.tick(_state, 0.01)
 	_check(_state.shrines.active.is_empty() and _transients() == 0 and _reward(terms) == reward,

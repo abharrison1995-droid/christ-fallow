@@ -535,6 +535,8 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 2. Play the slice from the opening through first contact with the Sun-Stalkers, a shrine event, and a small battle.
 3. Publish **GV** with the same contents as a G3 region gallery, plus a recorded playthrough.
 
+**GV review status.** The local staged preview, matched 12-pair gallery, and 43-second recording are ready for owner review. The recorded run passed all 31 checks. Runtime asset promotion remains with the asset lane. [Capture commands, assertions and evidence](HANDOFF.md#gate-gv-review)
+
 **Exit.** The owner approves GV. Lessons from the slice are written back into the A1–A3 batch specifications and this plan before the remaining regions are produced.
 
 ## O4a — Progression rules

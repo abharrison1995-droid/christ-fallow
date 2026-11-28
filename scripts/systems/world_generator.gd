@@ -8,6 +8,7 @@ const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const Sites = preload("res://scripts/systems/world_sites.gd")
+const RegionalDressing = preload("res://scripts/systems/regional_dressing.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
@@ -21,6 +22,7 @@ var _brightness_mult: float = 1.25
 var _terrain: Terrain
 var _appearance: Appearance
 var _world_sites: Sites
+var _regional_dressing: RegionalDressing
 var _resource_seed := -1
 var _resource_rng := RandomNumberGenerator.new()
 var _resource_models: Dictionary = {}
@@ -151,6 +153,8 @@ func _process(delta: float) -> void:
 		var camera_at := camera.global_position if camera != null else focus
 		_terrain.stream(camera_at, focus)
 		_appearance.apply_haze(_world_env.environment, Vector2(camera_at.x, camera_at.z), delta)
+		if GameState.game_active:
+			_regional_dressing.update_ambience(GameState.valley_layout, focus, delta)
 	if freeze_daylight or _sun_light == null or _sky_mat == null:
 		return
 	var t := GameState.time_of_day
@@ -199,7 +203,7 @@ func _ensure_terrain(focus: Vector3) -> void:
 		var geography := Node3D.new()
 		geography.name = "Terrain"
 		add_child(geography)
-		_appearance = Appearance.new(layout.source)
+		_appearance = Appearance.new(layout.source, RegionalDressing.has_visuals())
 		_terrain = Terrain.new()
 		_terrain.name = "Chunks"
 		geography.add_child(_terrain)
@@ -211,6 +215,10 @@ func _ensure_terrain(focus: Vector3) -> void:
 		_world_sites.name = "WorldSites"
 		geography.add_child(_world_sites)
 		_world_sites.build_landmarks(layout)
+		_regional_dressing = RegionalDressing.new()
+		_regional_dressing.name = "RegionalDressing"
+		geography.add_child(_regional_dressing)
+		_regional_dressing.build(layout, GameState.valley_nav)
 	_terrain.prepare_spawn_floor(focus)
 
 
