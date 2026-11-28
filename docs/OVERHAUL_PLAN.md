@@ -545,9 +545,9 @@ The owner requested three future improvements. O8 covers asset preparation, and 
 | --- | --- | --- |
 | Readable water crossings (A1, W7, W23) | Make every walkable route across water visibly wadeable or supported. Dress real shallows with a visible bed, exposed shoals, and gravel or pebbles. Where wading depth would be exceeded, use an authored footbridge, causeway, or a continuous rock walkway with clear bank approaches. | Check each crossing in first person and command zoom. Walk it with the chieftain, route a warband across it, and check mounted travel on routes that support mounts. Match the visible crossing, physical surface, and map route. Adjacent deep water remains impassable. |
 | Shrine fanfare (A7, A8, W36) | Give confirmed activation a short audio cue and a clearer shrine effect. Give victory a distinct payoff cue alongside the reward. | In a live encounter, activation and victory each read clearly. Approaching or cancelling the interaction leaves the shrine quiet, and failure skips the victory cue. Verify the existing audio and Reduced Motion settings. |
-| Terrain object variation (A1, A2, W14, W15) | Expand each biome’s mix of trees, undergrowth, rocks, ground clutter, and roadside props. Add genuinely different silhouettes and regional groupings so routes and landmarks have a wider mix of objects. | Compare matched views along roads, at camp approaches, and around landmarks in both GV regions. Check route clearance and include the expanded sets in the G3 performance runs. |
+| Terrain object variation (A1, A2, W14, W15) | Give each of Crown Ridges’ eight environments its own extra terrain props. Choose silhouettes and groupings from the local terrain and vegetation, including undergrowth, rocks, ground clutter, and roadside details where they fit. | Use matched views to review the first two sets in Awakening Valley and Sunbough Forest. At G3, show each environment’s own props in context along roads, at camp approaches, or around landmarks. Check route clearance and include the expanded sets in the performance runs. |
 
-**First O8 review set.** The seven authored fords already have shallow walking beds. The survey measured a maximum of 0.346 m across 21 open lanes. O10 should make those beds visible with water clarity and shingle, and use the stone or timber modules where a supported crossing is needed. Nine crossing and terrain GLBs imported successfully in Godot. The shrine audition offers separate activation and victory sounds, a static Reduced Motion state, and a preview of the victory effect. The O8 set is staged for review, and the verified GV runtime package is ready for the asset lane. [Artifacts and verification](HANDOFF.md#gv-promotion-and-o8-follow-up)
+**First O8 review set (28 November 2026).** The owner approved the shingle shoal, stone causeway, timber deck, and six Awakening Valley and Sunbough Forest terrain props. The owner also called for extra terrain props tailored to every environment. All nine approved GLBs imported successfully in Godot. The seven authored fords already have shallow walking beds. The survey measured a maximum of 0.346 m across 21 open lanes. O10 should make those beds visible with water clarity and shingle, and use the stone or timber modules where a supported crossing is needed. The shrine audition offers separate activation and victory sounds, a static Reduced Motion state, and a preview of the victory effect for O10 review. The verified GV runtime package is ready for the asset lane. [Artifacts and verification](HANDOFF.md#gv-promotion-and-o8-follow-up)
 
 **Exit.** The owner approves GV. Lessons from the slice are written back into the A1–A3 batch specifications and this plan before the remaining regions are produced.
 
@@ -818,7 +818,7 @@ The O7 verifier passed 133 checks, including eight timed intervals across the fo
 
 | Batch | Contents | Needed by |
 | --- | --- | --- |
-| A1 Regional ground, flora, and atmosphere | Sets for 7–8 regions covering ground palettes, varied trees, plants, rocks and ground clutter, shallow riverbeds and crossing pieces, haze, ash fall, mist, and wind effects (W7, W14, W23) | O10 |
+| A1 Regional ground, flora, and atmosphere | Sets for all eight Crown Ridges regions covering ground palettes, varied trees, plants, rocks and ground clutter, shallow riverbeds and crossing pieces, haze, ash fall, mist, and wind effects. Give each environment its own extra terrain props and distinctive silhouettes (W7, W14, W23). | O10 |
 | A2 Landmarks and shrines | 40–50 named landmarks, the bone shrine and pagan ritual site variants, regional roadside prop variants, and the relocated beacons and cache (W15, W31, W34, W41) | O7, O10 |
 | A3 Apex creatures and wildlife | About 6–7 new apex creatures and the regional wildlife rosters, as skinned rigs meeting the creature contract (W24) | O7, O10 |
 | A4 Map art | Hide textures, the pictogram set, and the smoke-column waypoint (M2, M15, M21) | O6 |
@@ -851,7 +851,7 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 1. **Reference review complete (26 November 2026).** The owner liked the staged Wave 10 references for all eight regions in the visual review. Use them for dressing.
 2. Integrate the A1–A3 assets, regional ambient audio, the points of interest, and vistas.
 3. Integrate and verify the [GV follow-up work](#gv-follow-up-work) for readable water crossings, shrine fanfare, and terrain object variation.
-4. Publish at least six in-game captures per region, and revise until approved.
+4. Publish at least six in-game captures per region, including views that show each region’s own extra terrain props in context. Revise until approved.
 5. Run the world performance gate in all three cases (W30).
 
 **Exit.** The owner approves G3, and the world performance gate passes.
