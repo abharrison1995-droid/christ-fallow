@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 27 November 2026:** O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), [O4a](#o4a--progression-rules) (`overhaul-o4a`), [O4b](#o4b--world-economy) (`overhaul-o4b`), and [O5](#o5--combat-overhaul) (`overhaul-o5`) are complete. The `C6` 1600×900 default Forward+ Vulkan 30-versus-30 battle cleared the 60 fps gate (`15.869 ms` and `14.919 ms` median wall frame), `--procedural-roster` is retired for units, and the full O5 exit verification sweep exited `0`. On 28 November 2026 the owner approved O6 and `overhaul-o6` was tagged. O7 closed at `overhaul-o7` after [Forward+ verification](HANDOFF.md#o7-world-systems-verification). The vertical slice and remaining approved phases follow. Keep O14–O16 after O12. Post-overhaul **Phases O14–O16** ([Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 27 November 2026:** O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), [O4a](#o4a--progression-rules) (`overhaul-o4a`), [O4b](#o4b--world-economy) (`overhaul-o4b`), and [O5](#o5--combat-overhaul) (`overhaul-o5`) are complete. The `C6` 1600×900 default Forward+ Vulkan 30-versus-30 battle cleared the 60 fps gate (`15.869 ms` and `14.919 ms` median wall frame), `--procedural-roster` is retired for units, and the full O5 exit verification sweep exited `0`. On 28 November 2026 the owner approved O6 and `overhaul-o6` was tagged. O7 closed at `overhaul-o7` after [Forward+ verification](HANDOFF.md#o7-world-systems-verification). On 28 November 2026 the owner approved the GV vertical slice at `20ff98d`. Runtime asset promotion and the remaining approved phases follow. Keep O14–O16 after O12. Post-overhaul **Phases O14–O16** ([Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -535,7 +535,17 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 2. Play the slice from the opening through first contact with the Sun-Stalkers, a shrine event, and a small battle.
 3. Publish **GV** with the same contents as a G3 region gallery, plus a recorded playthrough.
 
-**GV review status.** The local staged preview, matched 12-pair gallery, and 43-second recording are ready for owner review. The recorded run passed all 31 checks. Runtime asset promotion remains with the asset lane. [Capture commands, assertions and evidence](HANDOFF.md#gate-gv-review)
+**GV review approved (28 November 2026).** The owner approved the staged Awakening Valley and Sunbough Forest preview at `20ff98d` after reviewing the matched gallery and recorded playthrough. The recorded run passed all 31 checks. Runtime asset promotion remains with the asset lane. [Capture commands, assertions and evidence](HANDOFF.md#gate-gv-review)
+
+### GV follow-up work
+
+The owner requested three future improvements. O8 covers asset preparation, and O10 covers integration and in-game review.
+
+| Follow-up | Planned work | Acceptance |
+| --- | --- | --- |
+| Readable water crossings (A1, W7, W23) | Make every walkable route across water visibly wadeable or supported. Dress real shallows with a visible bed, exposed shoals, and gravel or pebbles. Where wading depth would be exceeded, use an authored footbridge, causeway, or a continuous rock walkway with clear bank approaches. | Check each crossing in first person and command zoom. Walk it with the chieftain, route a warband across it, and check mounted travel on routes that support mounts. Match the visible crossing, physical surface, and map route. Adjacent deep water remains impassable. |
+| Shrine fanfare (A7, A8, W36) | Give confirmed activation a short audio cue and a clearer shrine effect. Give victory a distinct payoff cue alongside the reward. | In a live encounter, activation and victory each read clearly. Approaching or cancelling the interaction leaves the shrine quiet, and failure skips the victory cue. Verify the existing audio and Reduced Motion settings. |
+| Terrain object variation (A1, A2, W14, W15) | Expand each biome’s mix of trees, undergrowth, rocks, ground clutter, and roadside props. Add genuinely different silhouettes and regional groupings so routes and landmarks have a wider mix of objects. | Compare matched views along roads, at camp approaches, and around landmarks in both GV regions. Check route clearance and include the expanded sets in the G3 performance runs. |
 
 **Exit.** The owner approves GV. Lessons from the slice are written back into the A1–A3 batch specifications and this plan before the remaining regions are produced.
 
@@ -806,14 +816,14 @@ The O7 verifier passed 133 checks, including eight timed intervals across the fo
 
 | Batch | Contents | Needed by |
 | --- | --- | --- |
-| A1 Regional ground, flora, and atmosphere | Sets for 7–8 regions: ground palettes, trees, plants, rocks, haze, ash fall, mist, and wind effects (W14) | O10 |
-| A2 Landmarks and shrines | 40–50 named landmarks, the bone shrine and pagan ritual site variants, and the relocated beacons and cache (W31, W34, W41) | O7, O10 |
+| A1 Regional ground, flora, and atmosphere | Sets for 7–8 regions covering ground palettes, varied trees, plants, rocks and ground clutter, shallow riverbeds and crossing pieces, haze, ash fall, mist, and wind effects (W7, W14, W23) | O10 |
+| A2 Landmarks and shrines | 40–50 named landmarks, the bone shrine and pagan ritual site variants, regional roadside prop variants, and the relocated beacons and cache (W15, W31, W34, W41) | O7, O10 |
 | A3 Apex creatures and wildlife | About 6–7 new apex creatures and the regional wildlife rosters, as skinned rigs meeting the creature contract (W24) | O7, O10 |
 | A4 Map art | Hide textures, the pictogram set, and the smoke-column waypoint (M2, M15, M21) | O6 |
 | A5 Outpost | The Outpost building meeting the four-stage building contract (W20) | O4b, O9 |
 | A6 Combat gear | Armour pieces that show their zone coverage, and visible stuck projectiles (C10, C14) | O5 |
-| A7 Audio | Regional ambience loops, swing sounds by force, impacts for each damage type on flesh and armour, guard and parry, exhaustion, shrine stingers, lava, and waterfalls (W14, C3, C8, C9, W36) | O5, O7, O10 |
-| A8 Interface and effects | Damage-type, zone, wound, and stamina icons, wound masks for skin, fur, scale, and hide, the smoke column with its Reduced Motion version, shrine activation, and lava embers (C4, C19, M15, M24) | O5, O6, O7 |
+| A7 Audio | Regional ambience loops, swing sounds by force, impacts for each damage type on flesh and armour, guard and parry, exhaustion, shrine activation and victory cues, lava, and waterfalls (W14, C3, C8, C9, W36) | O5, O7, O10 |
+| A8 Interface and effects | Damage-type, zone, wound, and stamina icons, wound masks for skin, fur, scale, and hide, the smoke column with its Reduced Motion version, shrine activation and victory effects, and lava embers (C4, C19, M15, M24) | O5, O6, O7, O10 |
 
 Each batch extends the Blender 4.5 generators and verifiers, and is recorded in the [catalog](../tools/assets/CATALOG.md) and [overhaul tracker](../tools/assets/OVERHAUL.md).
 
@@ -838,8 +848,9 @@ A parallel asset agent produces these batches on `overhaul-assets` from the [ove
 
 1. **Reference review complete (26 November 2026).** The owner liked the staged Wave 10 references for all eight regions in the visual review. Use them for dressing.
 2. Integrate the A1–A3 assets, regional ambient audio, the points of interest, and vistas.
-3. Publish at least six in-game captures per region, and revise until approved.
-4. Run the world performance gate in all three cases (W30).
+3. Integrate and verify the [GV follow-up work](#gv-follow-up-work) for readable water crossings, shrine fanfare, and terrain object variation.
+4. Publish at least six in-game captures per region, and revise until approved.
+5. Run the world performance gate in all three cases (W30).
 
 **Exit.** The owner approves G3, and the world performance gate passes.
 

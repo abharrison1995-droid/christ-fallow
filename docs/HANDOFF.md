@@ -8,6 +8,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 **Gate G2 is approved. O5, O6, and O7 are complete at their local checkpoint tags.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout (`overhaul-o3`). O0, O1, O2, O13, and O4a (`overhaul-o4a`) are complete. The owner accepted O4b on 26 November 2026 (`overhaul-o4b`). On 27 November 2026, Phase O5 (`C6` 30-versus-30 60 fps battle gate, `--procedural-roster` retirement, and full O5 verification sweep) closed cleanly and was tagged `overhaul-o5`. On 28 November 2026, Phase O6 (`M1–M26`, `W22`, `W38` — hide-and-ochre World Map with Valley/District/Close zoom bands, 3-state fog and persistent `last_known_camps`, `MapRoutePlanner` with dotted unknown stretches and foot/mounted ETA, 3D smoke-column `WaypointBeacon` + auto-travel, `MapAlerts`, `80 m` / `150 m` Valley Radar with edge arrows, keyboard controls, legend preference, Diplomacy jump, Reduced Motion, and Arena rules) passed the full M25 Forward+ Vulkan matrix and O6 regressions ([O6 ledger](#o6-map-ui-verification)). The owner approved the zoom-band captures and `overhaul-o6` points to `a33c33a`. On 28 November O7 completed seeded placements, shrines, landmark effects, and eight regional apexes. [O7 verification](#o7-world-systems-verification) On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
+- On 28 November 2026, the owner approved the Gate GV staged preview at `20ff98d` and requested future improvements for water crossings, shrine fanfare, and terrain object variation. [GV follow-up work](OVERHAUL_PLAN.md#gv-follow-up-work)
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
 - **Post-overhaul roadmap (O14–O16) documented as Proposed:** Phases [O14 (Living Tribe)](LIVING_TRIBE.md), [O15 (Living Valley)](LIVING_VALLEY.md), and O16 (Living Wilderness, deferred) are formalized at the end of [OVERHAUL_PLAN.md](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) with architecture and verification specs; queued on the post-overhaul roadmap after O5–O12 (owner noted interest in keeping O14–O16 on the roadmap).
@@ -41,9 +42,9 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Review the Awakening Valley / Sunbough Forest vertical slice.** The local gallery and recorded playthrough are ready in `%TEMP%\cf-gv\gallery`. [GV evidence](#gate-gv-review) · [Vertical-slice plan](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv)
+2. **Promote the approved Awakening Valley / Sunbough Forest runtime subset through the asset lane.** The owner approved the staged review at `20ff98d`. The gallery and recording are in `%TEMP%\cf-gv\gallery`. [GV evidence](#gate-gv-review)
 
-3. **Resolve GV feedback and promote the reviewed runtime subset through the asset lane.** Record the owner decision before closing GV. Keep O14–O16 queued after O12. [O7 ledger](#o7-world-systems-verification)
+3. **Carry the GV feedback into O8 and O10.** Prepare crossing pieces, shrine cues, and more varied biome props for O8. Integrate and verify them in O10. Keep O14–O16 queued after O12. [Follow-up scope and acceptance](OVERHAUL_PLAN.md#gv-follow-up-work)
 
 ### Gate GV review
 
@@ -88,7 +89,7 @@ Convert the AVI with `ffmpeg -i "$gv\playthrough.avi" -vf "fps=30,format=yuv420p
 
 The 43.37-second recording time-compresses the road walk and cuts to the camp approach. It uses scripted positioning for the shrine and patrol, with live inputs and combat resolution. A longer automated centreline attempt stalled 1.33 km along the route. The preview exposed a shrine tick that treated wildlife as wounded humans. It now checks the optional wound state and the O7 verifier ticks an active Beast Onslaught before killing its enemies.
 
-Open `%TEMP%\cf-gv\gallery\index.html` for six matched views per region, the mood references, the review notes, and the recording. The owner review and runtime asset promotion remain open.
+Open `%TEMP%\cf-gv\gallery\index.html` for six matched views per region, the mood references, the review notes, and the recording. The owner approved the staged review on 28 November 2026. Runtime asset promotion is pending. [Planned follow-up work](OVERHAUL_PLAN.md#gv-follow-up-work)
 
 ### O6 Map UI verification
 
