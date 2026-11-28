@@ -48,7 +48,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
 2. **Integrate the approved GV, O8, and O9 runtime assets through the asset lane.** The three asset-only commits are `a7029e5`, `c0049e0`, and `794f85a` on `overhaul-assets`. A merge-tree preflight matched all 136 changed paths without conflicts. Apply the approved asset changes to the gameplay checkout through the asset lane and run the post-integration checks. [GV qualification](#gv-promotion-qualification) · [O9 approval](#gate-gb-art-revisions)
 
-3. **Continue O10 world dressing.** The crossing pass uses visible beds and the approved shingle at existing fords. Bring the remaining approved terrain props into the eight-region G3 captures. Use stone or timber modules where a route needs support above deeper water. Carry the shrine fanfare audition into live O10 review. Keep O14–O16 queued after O12. [Six-environment review](#o8-six-environment-terrain-prototypes)
+3. **Continue O10 world dressing.** The owner approved the shallow and deep water treatment and asked for a more natural gravel path. The revised ford beds are staged for visual review. Bring the remaining approved terrain props into the eight-region G3 captures. Use stone or timber modules where a route needs support above deeper water. Carry the shrine fanfare audition into live O10 review. Keep O14–O16 queued after O12. [Crossing review](#o10-crossing-readability) · [Six-environment review](#o8-six-environment-terrain-prototypes)
 
 ### GV promotion and O8 follow-up
 
@@ -166,12 +166,12 @@ The final O0 contract audit passed all four GLBs, including triangle limits. The
 
 ### O10 crossing readability
 
-The river and lake water shader reconstructs the opaque bed in world space. It shows submerged terrain and pebbles through a blue-green tint in the shallows and becomes opaque at the 0.8 m wading limit. Static ripple highlights work with Reduced Motion. Each existing ford gets a deterministic visual shingle batch from the approved `world_crossing_shingle_mat.glb`. The dressing follows the baked bed and uses the terrain’s existing walkable surface. The approved stone causeway and timber deck are reserved for future routes that need support over deeper water.
+The river and lake water shader reconstructs the opaque bed in world space. It shows submerged terrain and pebbles through a blue-green tint in the shallows and becomes opaque at the 0.8 m wading limit. Static ripple highlights work with Reduced Motion. The owner approved this water treatment and asked for the shingle to look like one natural path. The revised fords share a gently curving gravel bed with muted colour, soft edges, and a taper onto each bank. Small embedded stones follow the bed, with sparser stones just outside its edges. The stone palette uses the approved `world_crossing_shingle_mat.glb` materials when available. The approved stone causeway and timber deck are reserved for future routes that need support over deeper water.
 
-The test project is `%TEMP%\cfo10\p`. Assemble a new scratch copy using `git merge-tree --write-tree --no-messages --merge-base b120df1 overhaul 794f85a`, then archive the returned tree. The merge-tree preflight found the 136 exact paths from the three approved asset commits and no conflicts. The test run used the crossing changes overlaid onto that tree in scratch. `assets.log` records the staged tree. Use a fresh isolated import and the baked Crown Ridges tiles.
+The revised test project is `%TEMP%\cfo10s\p`. Assemble a new scratch copy using `git merge-tree --write-tree --no-messages --merge-base b120df1 overhaul 794f85a`, then archive the returned tree. The merge-tree preflight found the 136 exact paths from the three approved asset commits and no conflicts. The test run used the crossing changes overlaid onto that tree in scratch. The initial project and its tree log are `%TEMP%\cfo10\p` and `%TEMP%\cfo10\assets.log`. Use a fresh isolated import and the baked Crown Ridges tiles.
 
 ```powershell
-$qa = Join-Path $env:TEMP 'cfo10'
+$qa = Join-Path $env:TEMP 'cfo10s'
 $project = Join-Path $qa 'p'
 $tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
 foreach ($case in @('verify_o10_crossings', 'verify_warband_rally', 'verify_overhaul_grounding')) {
@@ -184,13 +184,15 @@ foreach ($case in @('verify_o10_crossings', 'verify_warband_rally', 'verify_over
 }
 ```
 
-The final crossing run passed 29 checks. Each ford has seven shingle patches and three open wading lanes between the near banks. All 49 patches sit in live shallows. The chieftain walked 1,180 m across Antler Ford into Sunbough Forest, then crossed Antler Ford on a trained deer and dismounted on the opposite bank. Adjacent deep water still blocks travel. The 11 captures in `r4\cap` show all seven fords, an Antler Ford comparison and eye-level view, deep river, and Lake Reedwater.
+The initial crossing pass passed 29 checks. The chieftain walked 1,180 m across Antler Ford into Sunbough Forest, then crossed Antler Ford on a trained deer and dismounted on the opposite bank. Adjacent deep water still blocks travel. The 11 captures in `r4\cap` show the initial gravel placement at all seven fords, Antler Ford at eye level, deep river, and Lake Reedwater.
 
 | Forward+ check | Result | Evidence in `%TEMP%\cfo10` |
 | --- | --- | --- |
 | O10 live crossing and captures | Exit `0`, 29 checks and 11 captures | `r4\godot.log`, `r4\cap` |
 | Warband Rally with the same shingle placements | Exit `0`, 50 checks including three spearmen through a ford | `wr\godot.log` |
 | Terrain grounding with the same shingle placements | Exit `0`, 20 checks including first-person and mounted grounding | `gr\godot.log` |
+
+The revised gravel run passed 50 checks in `%TEMP%\cfo10s\r2\godot.log`. All seven beds have continuous gravel and 407–426 embedded stones, with coverage in all 14 shallow intervals and three open wading lanes per ford. The run checks pebble grounding, rejects stones in deep water, and repeats the full chieftain walk and the mounted crossing. The 12 captures are in `%TEMP%\cfo10s\r2\cap`. Use `ford_01-command.png` from each run for the previous and revised gravel comparison. The water shader is identical to the owner-approved version.
 
 ### Gate GV review
 

@@ -9,6 +9,7 @@ const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const Sites = preload("res://scripts/systems/world_sites.gd")
 const RegionalDressing = preload("res://scripts/systems/regional_dressing.gd")
+const FordBed = preload("res://scripts/core/ford_bed.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
@@ -207,7 +208,8 @@ func _ensure_terrain(focus: Vector3) -> void:
 		_terrain = Terrain.new()
 		_terrain.name = "Chunks"
 		geography.add_child(_terrain)
-		_terrain.start(layout.heightfield, _appearance.surface(MeshFactory.get_gritty_texture("ground")))
+		var ford_beds := FordBed.beds(layout)
+		_terrain.start(layout.heightfield, _appearance.surface(MeshFactory.get_gritty_texture("ground"), layout, ford_beds))
 		_appearance.add_water(geography)
 		_add_riverbank_reeds(geography, layout)
 		_add_landmarks(geography, layout)
@@ -218,7 +220,7 @@ func _ensure_terrain(focus: Vector3) -> void:
 		_regional_dressing = RegionalDressing.new()
 		_regional_dressing.name = "RegionalDressing"
 		geography.add_child(_regional_dressing)
-		_regional_dressing.build(layout, GameState.valley_nav)
+		_regional_dressing.build(layout, GameState.valley_nav, ford_beds)
 	_terrain.prepare_spawn_floor(focus)
 
 

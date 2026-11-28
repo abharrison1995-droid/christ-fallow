@@ -873,7 +873,7 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 4. Publish at least six in-game captures per region, including views that show each region’s own extra terrain props in context. Revise until approved.
 5. Run the world performance gate in all three cases (W30).
 
-**Crossing pass.** River and lake water show their beds through the same depth limit used by movement. The seven authored fords use the approved pebble shingle on the baked walking surface. [Staged project, captures, and verification](HANDOFF.md#o10-crossing-readability)
+**Crossing pass.** The owner approved the shallow and deep water treatment and asked for a more natural gravel path. Each of the seven fords now has a continuous gravel bed that tapers into its banks, with small embedded stones and a sparse fringe. River and lake water show their beds through the same depth limit used by movement. [Staged project, captures, and verification](HANDOFF.md#o10-crossing-readability)
 
 **Exit.** The owner approves G3, and the world performance gate passes.
 

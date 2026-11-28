@@ -4,6 +4,9 @@ render_mode cull_back, diffuse_lambert, specular_disabled;
 uniform sampler2D grit : filter_nearest_mipmap, repeat_enable;
 uniform sampler2D regional_ground : source_color, filter_linear, repeat_disable;
 uniform sampler2D feature_mask : filter_linear_mipmap, repeat_disable;
+uniform sampler2D ford_gravel : filter_linear_mipmap, repeat_disable, hint_default_black;
+uniform vec2 gravel_origin = vec2(0.0);
+uniform vec2 gravel_extent = vec2(1.0);
 uniform vec2 world_min = vec2(-3000.0);
 uniform float world_size = 6000.0;
 uniform bool enable_jitter = true;
@@ -44,6 +47,18 @@ void fragment() {
 	color = mix(color, vec3(0.63, 0.66, 0.67), high * regional.a);
 	vec2 feature = texture(feature_mask, world_uv).rg;
 	color = mix(color, color * 0.60 + vec3(0.16, 0.11, 0.06), feature.r * 0.82);
+	vec2 gravel_uv = (world_pos.xz - gravel_origin) / gravel_extent;
+	if (all(greaterThan(gravel_uv, vec2(0.0))) && all(lessThan(gravel_uv, vec2(1.0)))) {
+		float bed = texture(ford_gravel, gravel_uv).r;
+		if (bed > 0.001) {
+			float small_grain = texture(grit, world_pos.xz * 1.28).r;
+			float bars = texture(grit, world_pos.xz / 4.6).r;
+			float shade = clamp((bars - 0.55) * 1.7 + (small_grain - 0.79) * 0.82, 0.0, 1.0);
+			vec3 shingle = mix(vec3(0.19, 0.17, 0.125), vec3(0.355, 0.305, 0.215), shade);
+			float broken_edge = clamp(bed + (small_grain - 0.80) * 0.40, 0.0, 1.0);
+			color = mix(color, shingle, broken_edge * (0.63 + bars * 0.27));
+		}
+	}
 	vec3 lava = mix(vec3(0.34, 0.035, 0.008), vec3(0.85, 0.21, 0.025), coarse);
 	color = mix(color, lava, feature.g);
 	EMISSION = lava * feature.g * 0.32;

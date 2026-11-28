@@ -4,6 +4,7 @@ extends "res://scripts/tools/build_gv_review.gd"
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const Navigation = preload("res://scripts/core/overhaul_navigation.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const FordBed = preload("res://scripts/core/ford_bed.gd")
 const WaterShader = preload("res://scripts/shaders/overhaul_shallow_water.gdshader")
 const LANES := [-4.0, 0.0, 4.0]
 
@@ -63,37 +64,56 @@ func _run() -> void:
 func _check_fords(geography: Node3D) -> void:
 	var dressing: Node = _world._regional_dressing
 	var shingle := dressing.get_node_or_null("FordShingle") as Node3D
+	var terrain_material: ShaderMaterial = _world._terrain._material
+	var texture := terrain_material.get_shader_parameter("ford_gravel") as Texture2D
 	_check(shingle != null and shingle.find_children("*", "CollisionObject3D", true, false).is_empty()
-		and shingle.find_children("*", "MultiMeshInstance3D", true, false).size() == 7,
-		"Terrain uses one visual-only shingle batch per authored ford")
+		and shingle.get_child_count() == 7 and texture != null,
+		"Terrain uses gravel paint and visual-only shingle at all seven fords")
 	var nav := _game.valley_nav as Navigation
-	if not _check(nav != null and nav.is_ready(), "The live portal navigator is ready"):
+	if not _check(nav != null and nav.is_ready(), "The live portal navigator is ready") or texture == null or shingle == null:
 		return
+	var gravel_image := texture.get_image()
+	var gravel_origin: Vector2 = terrain_material.get_shader_parameter("gravel_origin")
+	var gravel_extent: Vector2 = terrain_material.get_shader_parameter("gravel_extent")
 	# End on dry ground inside the approach landmarks that sit 8 m beyond the bank.
 	var span := _layout.river_width * 0.5 + 4.0
-	for ford in _layout.river_crossings():
-		var center: Vector3 = ford["pos"]
-		var label: String = ford["id"]
-		var frame := _layout.river_frame(center)
-		var patch_count := int(dressing.ford_patches.get(label, 0))
+	for bed in FordBed.beds(_layout):
 		var open_lanes := 0
 		for offset in LANES:
-			if nav.can_traverse(frame * Vector3(-span, 0.0, offset), frame * Vector3(span, 0.0, offset)):
+			if nav.can_traverse(bed.frame * Vector3(-span, 0.0, offset), bed.frame * Vector3(span, 0.0, offset)):
 				open_lanes += 1
-		var is_shallow := (nav.contact_flags(center) & Walkability.SHALLOWS) != 0
-		_check(patch_count == 7 and open_lanes == LANES.size() and is_shallow,
-			"%s has %d bed patches and %d/%d open wading lanes" % [label, patch_count, open_lanes, LANES.size()])
-	if shingle != null:
-		var wet := true
-		for node in shingle.get_children():
-			var batch := node as MultiMeshInstance3D
-			for i in batch.multimesh.instance_count:
-				var point := batch.to_global(batch.multimesh.get_instance_transform(i).origin)
-				wet = wet and (nav.contact_flags(point) & Walkability.SHALLOWS) != 0
-		_check(wet, "Every placed shingle patch follows the live shallows")
+		var is_shallow := (nav.contact_flags(bed.frame.origin) & Walkability.SHALLOWS) != 0
+		_check(open_lanes == LANES.size() and is_shallow, "%s has %d/%d open wading lanes" % [bed.id, open_lanes, LANES.size()])
+		var continuous := true
+		for i in range(-28, 29):
+			var point := bed.frame * Vector3(i, 0.0, bed.center(i))
+			var uv := (Vector2(point.x, point.z) - gravel_origin) / gravel_extent
+			var pixel := Vector2i(uv * Vector2(gravel_image.get_size()))
+			continuous = continuous and gravel_image.get_pixelv(pixel).r > 0.72
+		_check(continuous, "%s has continuous gravel across the bed" % bed.id)
+		_check_shingle(shingle.get_node_or_null(bed.id), bed, nav)
 	var deep := _deep_sample()
 	_check(deep != Vector3.INF and nav.is_cell_blocked(nav.world_to_cell(deep)), "River outside a ford still blocks travel")
 	_check(geography.get_node_or_null("lake") is MeshInstance3D, "Lake Reedwater still covers its authored shoreline")
+
+
+func _check_shingle(ford: Node, bed: FordBed.Bed, nav: Navigation) -> void:
+	if not _check(ford != null and ford.get_child_count() == 3, "%s has three pebble shapes" % bed.id):
+		return
+	var pieces := 0
+	var grounded := true
+	var wet_intervals := {}
+	for batch: MultiMeshInstance3D in ford.get_children():
+		for i in batch.multimesh.instance_count:
+			var local := batch.multimesh.get_instance_transform(i).origin
+			var point := batch.to_global(local)
+			var flags := nav.contact_flags(point)
+			grounded = grounded and absf(nav.ground(point).y - point.y) < 0.06 and (flags & Walkability.DEEP_WATER) == 0
+			if (flags & Walkability.SHALLOWS) != 0:
+				wet_intervals[floori(local.x / 4.0)] = true
+			pieces += 1
+	_check(grounded and pieces >= 200 and wet_intervals.size() >= 13,
+		"%s has %d embedded stones across %d shallow intervals" % [bed.id, pieces, wet_intervals.size()])
 
 
 func _deep_sample() -> Vector3:
@@ -139,6 +159,8 @@ func _capture_crossings(geography: Node3D, river: MeshInstance3D, shader: Shader
 		if label == "ford_01":
 			await _aim(frame * Vector3(24.0, 0.0, -1.8), frame * Vector3(-12.0, 0.0, 1.5), 1.7)
 			await _capture("antler-eye")
+			await _aim(frame * Vector3(30.0, 0.0, -3.8), frame * Vector3(18.0, 0.0, 0.0), 5.2)
+			await _capture("antler-bank-detail")
 	await _aim(Vector3(1954.0, 0.0, 327.0), Vector3(2470.0, 45.0, 360.0), 12.0)
 	await _capture("reedwater-shore")
 	var deep := _deep_sample()

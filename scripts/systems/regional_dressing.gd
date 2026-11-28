@@ -3,10 +3,9 @@ extends Node3D
 
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
+const FordBed = preload("res://scripts/core/ford_bed.gd")
+const FordShingle = preload("res://scripts/systems/ford_shingle.gd")
 const CELL_M := 104.0
-const SHINGLE_MODEL := "world_crossing_shingle_mat"
-const SHINGLE_SPACING := 7.5
-const SHINGLE_RANGE := 330.0
 const SPECIES := {
 	"home": [
 		["flora_valley_oak", 19.0, 12.0, 540.0, 1.0, 1.95],
@@ -26,7 +25,6 @@ const REGIONAL_AUDIO := {
 
 var imported_models := 0
 var placed_instances := 0
-var ford_patches: Dictionary = {}
 var _ambience: Dictionary = {}
 var _ambient_gain: Dictionary = {}
 var _cached_region := ""
@@ -38,8 +36,11 @@ static func has_visuals() -> bool:
 		and ResourceLoader.exists("res://assets/models/environment/flora_forest_canopy_giant.glb", "PackedScene")
 
 
-func build(layout: RefCounted, nav: RefCounted) -> void:
-	_build_ford_shingle(layout)
+func build(layout: RefCounted, nav: RefCounted, fords: Array[FordBed.Bed]) -> void:
+	var shingle := FordShingle.new()
+	shingle.name = "FordShingle"
+	add_child(shingle)
+	shingle.build(layout, fords)
 	var road: Dictionary = layout.source.item_by_id(layout.source.routes, "home_forest_main")
 	var line: PackedVector2Array = road["line"]
 	var bounds := Rect2(line[0], Vector2.ZERO)
@@ -69,46 +70,6 @@ func build(layout: RefCounted, nav: RefCounted) -> void:
 			add_child(player)
 			_ambience[region_id] = player
 			_ambient_gain[region_id] = 0.0
-
-
-func _build_ford_shingle(layout: RefCounted) -> void:
-	var model := MeshFactory.build_environment_mesh(SHINGLE_MODEL)
-	if model == null:
-		return
-	var parts := _mesh_parts(model)
-	model.free()
-	if parts.is_empty():
-		return
-	var river: Dictionary = layout.source.item_by_id(layout.source.barriers, "fallow_river")
-	var surface_y: float = river["surface_y_m"]
-	var group := Node3D.new()
-	group.name = "FordShingle"
-	add_child(group)
-	var half_width: float = river["half_width_m"]
-	var count := floori(half_width / SHINGLE_SPACING)
-	var rng := RandomNumberGenerator.new()
-	for ford: Dictionary in layout.river_crossings():
-		var center: Vector3 = ford["pos"]
-		var frame: Transform3D = layout.river_frame(center)
-		rng.seed = layout.source.height_seed ^ String(ford["id"]).hash()
-		var patches: Array[Transform3D] = []
-		for i in range(-count, count + 1):
-			var at_world := frame * Vector3(i * SHINGLE_SPACING + rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.36, 0.36))
-			var at := Vector2(at_world.x, at_world.z)
-			if not World.barrier_contains(river, at):
-				continue
-			var bed: Vector3 = layout.at(at)
-			var depth := surface_y - bed.y
-			if depth <= 0.02 or depth > Walkability.MAX_WADE_DEPTH:
-				continue
-			var size := Vector3(rng.randf_range(1.27, 1.48), rng.randf_range(0.62, 0.84), rng.randf_range(1.11, 1.49))
-			var orientation := frame.basis * Basis(Vector3.UP, rng.randf_range(-0.16, 0.16))
-			var patch_basis := Basis(orientation.x * size.x, orientation.y * size.y, orientation.z * size.z)
-			patches.append(Transform3D(patch_basis, bed - center + Vector3.UP * 0.05))
-		if patches.is_empty():
-			continue
-		ford_patches[ford["id"]] = patches.size()
-		_batch(parts, patches, center, SHINGLE_RANGE, group)
 
 
 func _scatter(layout: RefCounted, nav: RefCounted, line: PackedVector2Array, bounds: Rect2, region_id: String,
@@ -172,8 +133,7 @@ func _mesh_parts(model: Node3D) -> Array[Dictionary]:
 	return parts
 
 
-func _batch(parts: Array[Dictionary], placements: Array, origin: Vector3, view_range: float,
-		parent: Node3D = null) -> void:
+func _batch(parts: Array[Dictionary], placements: Array, origin: Vector3, view_range: float) -> void:
 	for part in parts:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -188,7 +148,7 @@ func _batch(parts: Array[Dictionary], placements: Array, origin: Vector3, view_r
 		node.visibility_range_end_margin = 25.0
 		if view_range < 350.0:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		(self if parent == null else parent).add_child(node)
+		add_child(node)
 
 
 func update_ambience(layout: RefCounted, focus: Vector3, delta: float) -> void:

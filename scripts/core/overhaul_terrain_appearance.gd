@@ -2,6 +2,8 @@ extends RefCounted
 ## Regional ground tint and depth haze for the Crown Ridges terrain scene.
 
 const Layout = preload("res://scripts/core/overhaul_world_layout.gd")
+const CampaignLayout = preload("res://scripts/core/world_layout.gd")
+const FordBed = preload("res://scripts/core/ford_bed.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const TERRAIN_SHADER = preload("res://scripts/shaders/psx_overhaul_terrain.gdshader")
 const WATER_SHADER = preload("res://scripts/shaders/overhaul_shallow_water.gdshader")
@@ -38,7 +40,7 @@ func _init(layout: Layout, dressed_slice: bool = false) -> void:
 		_region_biomes[region["id"]] = region["biome"]
 
 
-func surface(grit: Texture2D) -> ShaderMaterial:
+func surface(grit: Texture2D, layout: CampaignLayout = null, fords: Array[FordBed.Bed] = []) -> ShaderMaterial:
 	var tint := Image.create(TINT_RESOLUTION, TINT_RESOLUTION, false, Image.FORMAT_RGBA8)
 	var world := _layout.bounds()
 	var step := world.size.x / float(TINT_RESOLUTION)
@@ -54,6 +56,12 @@ func surface(grit: Texture2D) -> ShaderMaterial:
 	material.set_shader_parameter("grit", grit)
 	material.set_shader_parameter("regional_ground", ImageTexture.create_from_image(tint))
 	material.set_shader_parameter("feature_mask", _feature_mask(world))
+	if layout != null and not fords.is_empty():
+		var gravel := FordBed.gravel_mask(layout, fords)
+		var area: Rect2 = gravel["area"]
+		material.set_shader_parameter("ford_gravel", gravel["texture"])
+		material.set_shader_parameter("gravel_origin", area.position)
+		material.set_shader_parameter("gravel_extent", area.size)
 	return material
 
 
