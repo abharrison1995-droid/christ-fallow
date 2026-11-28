@@ -42,9 +42,39 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Promote the approved Awakening Valley / Sunbough Forest runtime subset through the asset lane.** The owner approved the staged review at `20ff98d`. The gallery and recording are in `%TEMP%\cf-gv\gallery`. [GV evidence](#gate-gv-review)
+2. **Promote the approved Awakening Valley / Sunbough Forest runtime subset through the asset lane.** The owner approved the staged review at `20ff98d`. The verified 32-file promotion package is ready at `%TEMP%\cf-o8\GV-promotion.zip`. [GV evidence](#gate-gv-review) · [Package checks](#gv-promotion-and-o8-follow-up)
 
-3. **Carry the GV feedback into O8 and O10.** Prepare crossing pieces, shrine cues, and more varied biome props for O8. Integrate and verify them in O10. Keep O14–O16 queued after O12. [Follow-up scope and acceptance](OVERHAUL_PLAN.md#gv-follow-up-work)
+3. **Review the first O8 crossing, shrine, and terrain prototypes.** Open `%TEMP%\cf-o8\review\index.html`. Use the ford survey to prioritize transparent shallows and gravel in O10. Keep the causeway and deck modules for routes that need a supported walking surface. Carry the approved shrine cues and regional prop variants into O10 and verify them in play. Keep O14–O16 queued after O12. [Follow-up scope and acceptance](OVERHAUL_PLAN.md#gv-follow-up-work)
+
+### GV promotion and O8 follow-up
+
+The GV archive contains the 32 reviewed resources and their 32 Godot import sidecars. Every resource matches the reviewed SHA-256 and the bytes in the staged preview. The four existing wildlife imports retain identical sidecar settings and UIDs. The package projects 29.96 MiB under `assets/` against the 200 MiB budget. The asset lane still needs to apply the package and qualify the promoted project.
+
+The O8 review contains a shingle shoal, stone causeway, and timber deck, plus a forked alder, willow and sedge, flowering tussocks, understory yew, a hollow log, and a split boulder. Blender 4.5 exported nine GLBs. Godot 4.3 loaded and instantiated all nine as meshes under Forward+ Vulkan in an isolated fixture. The shrine audition pairs the Wave 9 activation sprite and static variant with two activation takes and two victory takes from Wave 10. The victory ring and reward display are prototypes for O10. The review and Blender generator are also in `%TEMP%\cf-o8\O8-follow-up-review.zip`.
+
+The ford audit samples each of seven authored crossings at 1 m intervals on three lanes. All 21 lanes are navigable in a straight line. Peak sampled depth is 0.346 m against the 0.8 m wading limit. Contact flags match across 1,153 wet samples. The other 18 samples are shoreline films within two height quantization units. The navigation regression also checks that deep river is blocked, Antler Ford is wadeable, and closing a ford reroutes to the next one.
+
+```powershell
+$gv = Join-Path $env:TEMP 'cf-gv'
+$out = Join-Path $env:TEMP 'cf-o8-rerun'
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+$godot = $env:GODOT_EXE
+New-Item -ItemType Directory -Force -Path "$out\ford", "$out\nav" | Out-Null
+python -B .\tools\world_layout\package_gv_promotion.py "$gv\gallery\asset-manifest.json" "$gv\preview" "$out\GV-promotion.zip"
+$env:APPDATA = "$out\ford"
+$env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+& $godot --headless --path . --script res://scripts/tools/audit_river_fords.gd --log-file "$out\ford-audit.log" -- "--height-dir=$tiles"
+$env:APPDATA = "$out\nav"
+$env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+& $godot --path . --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution 1600x900 --script res://scripts/tools/verify_overhaul_navigation.gd --log-file "$out\navigation.log" -- "--height-dir=$tiles"
+```
+
+| Check | Exit | Evidence in `%TEMP%\cf-o8` |
+| --- | --- | --- |
+| GV asset SHA-256, ZIP readback, and projected tree budget | `0` | `GV-promotion.zip` (`promotion-manifest.json`) |
+| Ford depth, terrain flags, and straight-line navigation audit | `0` | `ford-audit.log` |
+| Crown Ridges Forward+ Vulkan navigation regression (45 checks) | `0` | `navigation.log` |
+| Blender exports and Godot Forward+ Vulkan fixture (nine GLBs) | `0` | `blender.log`, `godot-import-console.log`, `godot-models.log` |
 
 ### Gate GV review
 

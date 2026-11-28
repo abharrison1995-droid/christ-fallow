@@ -547,6 +547,8 @@ The owner requested three future improvements. O8 covers asset preparation, and 
 | Shrine fanfare (A7, A8, W36) | Give confirmed activation a short audio cue and a clearer shrine effect. Give victory a distinct payoff cue alongside the reward. | In a live encounter, activation and victory each read clearly. Approaching or cancelling the interaction leaves the shrine quiet, and failure skips the victory cue. Verify the existing audio and Reduced Motion settings. |
 | Terrain object variation (A1, A2, W14, W15) | Expand each biome’s mix of trees, undergrowth, rocks, ground clutter, and roadside props. Add genuinely different silhouettes and regional groupings so routes and landmarks have a wider mix of objects. | Compare matched views along roads, at camp approaches, and around landmarks in both GV regions. Check route clearance and include the expanded sets in the G3 performance runs. |
 
+**First O8 review set.** The seven authored fords already have shallow walking beds. The survey measured a maximum of 0.346 m across 21 open lanes. O10 should make those beds visible with water clarity and shingle, and use the stone or timber modules where a supported crossing is needed. Nine crossing and terrain GLBs imported successfully in Godot. The shrine audition offers separate activation and victory sounds, a static Reduced Motion state, and a preview of the victory effect. The O8 set is staged for review, and the verified GV runtime package is ready for the asset lane. [Artifacts and verification](HANDOFF.md#gv-promotion-and-o8-follow-up)
+
 **Exit.** The owner approves GV. Lessons from the slice are written back into the A1–A3 batch specifications and this plan before the remaining regions are produced.
 
 ## O4a — Progression rules
