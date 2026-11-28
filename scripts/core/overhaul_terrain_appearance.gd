@@ -2,7 +2,9 @@ extends RefCounted
 ## Regional ground tint and depth haze for the Crown Ridges terrain scene.
 
 const Layout = preload("res://scripts/core/overhaul_world_layout.gd")
+const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const TERRAIN_SHADER = preload("res://scripts/shaders/psx_overhaul_terrain.gdshader")
+const WATER_SHADER = preload("res://scripts/shaders/overhaul_shallow_water.gdshader")
 const TINT_RESOLUTION := 192
 const ROAD_RESOLUTION := 1000
 const STYLE := {
@@ -125,11 +127,11 @@ func _biome_at(point: Vector2) -> String:
 
 
 func add_water(parent: Node3D) -> void:
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color("#527f86")
-	water.roughness = 0.43
-	water.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	water.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var water := ShaderMaterial.new()
+	water.shader = WATER_SHADER
+	water.set_shader_parameter("shallow_tint", Color("518f8b"))
+	water.set_shader_parameter("deep_tint", Color("355d69"))
+	water.set_shader_parameter("wading_limit", Walkability.MAX_WADE_DEPTH)
 	var bounds := _layout.bounds()
 	var world := PackedVector2Array([bounds.position, Vector2(bounds.end.x, bounds.position.y),
 		bounds.end, Vector2(bounds.position.x, bounds.end.y)])

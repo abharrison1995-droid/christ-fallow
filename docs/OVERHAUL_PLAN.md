@@ -857,9 +857,9 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 3. Add terrain foundations so buildings sit cleanly on uneven ground.
 4. Publish **GB** for each building family.
 
-**Gate GB review build.** The staged O9 models use the owning faction’s kit and the building’s regional palette. Solid buildings can add a terrain-sampled visual foundation within their existing collision footprint. Forward+ exercised all 816 family, lineage and region combinations and captured 19 views. Owner review and asset integration remain open. [Gallery and verification](HANDOFF.md#o9-building-review)
+**Gate GB approved.** The staged O9 models use the owning faction’s kit and the building’s regional palette. Solid buildings can add a terrain-sampled visual foundation within their existing collision footprint. Forward+ exercised all 816 family, lineage and region combinations and captured 19 views. All 17 approved building GLBs and import sidecars are committed at `794f85a` on `overhaul-assets`. Gameplay asset integration remains open. [Gallery and verification](HANDOFF.md#o9-building-review)
 
-**Owner review.** The owner accepted the other 13 building families and requested four changes. The revised Shaman Shack has an antlered skull, bone charms, darker cloth, and violet ritual light. The Weapon Rack displays axes, javelins, a club, a flint blade, a hide shield, and lineage-specific weapons. Watchtower kits differentiate the upper deck with tusks, feathers, forked boughs, stone corners, charred stakes, and reed screens. Blood-Pit Arena kits add jagged gates, rough stone, blackened pikes, ribs, and dark ochre marks around the preserved fighting surface. The four revisions are staged for review. [Revised assets and checks](HANDOFF.md#gate-gb-art-revisions)
+**Owner review.** The owner accepted the other 13 building families and requested four changes, then approved all four revisions. The revised Shaman Shack has an antlered skull, bone charms, darker cloth, and violet ritual light. The Weapon Rack displays axes, javelins, a club, a flint blade, a hide shield, and lineage-specific weapons. Watchtower kits differentiate the upper deck with tusks, feathers, forked boughs, stone corners, charred stakes, and reed screens. Blood-Pit Arena kits add jagged gates, rough stone, blackened pikes, ribs, and dark ochre marks around the fighting surface. [Revised assets and checks](HANDOFF.md#gate-gb-art-revisions)
 
 **Exit.** The owner approves GB. [verify_glb_assets.gd](../scripts/tools/verify_glb_assets.gd) and [verify_settlement_assets.gd](../scripts/tools/verify_settlement_assets.gd) pass for every kit and material, and navigation footprints are unchanged.
 
@@ -872,6 +872,8 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 3. Integrate and verify the [GV follow-up work](#gv-follow-up-work) for readable water crossings, shrine fanfare, and terrain object variation.
 4. Publish at least six in-game captures per region, including views that show each region’s own extra terrain props in context. Revise until approved.
 5. Run the world performance gate in all three cases (W30).
+
+**Crossing pass.** River and lake water show their beds through the same depth limit used by movement. The seven authored fords use the approved pebble shingle on the baked walking surface. [Staged project, captures, and verification](HANDOFF.md#o10-crossing-readability)
 
 **Exit.** The owner approves G3, and the world performance gate passes.
 

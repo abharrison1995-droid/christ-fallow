@@ -12,6 +12,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 - The qualified GV runtime package landed on local `overhaul-assets` at `a7029e5`. Applying that commit’s exact change to `overhaul` passed the integration preflight. [Promotion qualification](#gv-promotion-qualification)
 - The owner approved the first O8 crossing and terrain prototypes on 28 November 2026. O8 must supply extra terrain props for each of the eight Crown Ridges environments, and O10 must show them in the G3 region captures. [O8 review](#gv-promotion-and-o8-follow-up) · [G3 review criteria](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
 - The owner also approved the remaining six O8 environment sets. The asset lane committed all 18 supplemental terrain props and three crossing meshes at `c0049e0`. [Six-environment review](#o8-six-environment-terrain-prototypes)
+- The owner approved the four revised O9 families and closed Gate GB visual review. The complete 17-building set and import sidecars are committed on local `overhaul-assets` at `794f85a`. [Art revisions](#gate-gb-art-revisions)
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
 - **Post-overhaul roadmap (O14–O16) documented as Proposed:** Phases [O14 (Living Tribe)](LIVING_TRIBE.md), [O15 (Living Valley)](LIVING_VALLEY.md), and O16 (Living Wilderness, deferred) are formalized at the end of [OVERHAUL_PLAN.md](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) with architecture and verification specs; queued on the post-overhaul roadmap after O5–O12 (owner noted interest in keeping O14–O16 on the roadmap).
@@ -45,9 +46,9 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Integrate the approved GV runtime subset through the asset lane.** The verified asset-only commit is `a7029e5` on `overhaul-assets`. Integrate that commit’s 60 changed paths into `overhaul` and run the post-integration GV checks. [GV evidence](#gate-gv-review) · [Promotion qualification](#gv-promotion-qualification)
+2. **Integrate the approved GV, O8, and O9 runtime assets through the asset lane.** The three asset-only commits are `a7029e5`, `c0049e0`, and `794f85a` on `overhaul-assets`. A merge-tree preflight matched all 136 changed paths without conflicts. Apply the approved asset changes to the gameplay checkout through the asset lane and run the post-integration checks. [GV qualification](#gv-promotion-qualification) · [O9 approval](#gate-gb-art-revisions)
 
-3. **Review the four revised O9 families at Gate GB.** The owner accepted the other 13 families. The staged Shaman Shack, Weapon Rack, Watchtower, and Blood-Pit Arena revisions are in `%TEMP%\cfo9b`. Once reviewed, carry the approved O8 props into the O10 G3 captures. Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [Art revisions](#gate-gb-art-revisions) · [Six-environment review](#o8-six-environment-terrain-prototypes)
+3. **Continue O10 world dressing.** The crossing pass uses visible beds and the approved shingle at existing fords. Bring the remaining approved terrain props into the eight-region G3 captures. Use stone or timber modules where a route needs support above deeper water. Carry the shrine fanfare audition into live O10 review. Keep O14–O16 queued after O12. [Six-environment review](#o8-six-environment-terrain-prototypes)
 
 ### GV promotion and O8 follow-up
 
@@ -161,7 +162,35 @@ The owner accepted 13 of the 17 building families and asked for a spookier Shama
 
 Run `python -B .\tools\assets\overhaul\verify_o0_contracts.py --dir "$qa\glbs"` with `$qa = Join-Path $env:TEMP 'cfo9b'`. `geometry.log` and `revision-manifest.json` record raw geometry comparisons and SHA-256s. For Godot, use the Gate GB commands above with `$project = "$qa\p"` and separate app data for each run. Run `verify_o9_building_styles.gd`, `verify_settlement_assets.gd -- --batch=warband`, and `verify_arena_trials.gd`, keeping the same Forward+ options and height tiles. The Arena verifier checks the imported O9 path when present and the existing asset path otherwise.
 
-The final O0 contract audit passed all four GLBs, including triangle limits. The raw comparison preserved 53 base, collider, and gameplay-marker nodes. The new raised Arena details leave a 4.22 m clear centre approach. The fresh Godot import and all three sequential Forward+ runs exited `0`. Logs are `%TEMP%\cfo9b\i02\godot.log`, `r02\godot.log` (56 checks, 816 combinations), `war02\godot.log`, and `arena02\godot.log` (135 checks, including a rotated walk-through and warm and cold save reloads). The four revised families still await owner review.
+The final O0 contract audit passed all four GLBs, including triangle limits. The raw comparison preserved 53 base, collider, and gameplay-marker nodes. The new raised Arena details leave a 4.22 m clear centre approach. The fresh Godot import and all three sequential Forward+ runs exited `0`. Logs are `%TEMP%\cfo9b\i02\godot.log`, `r02\godot.log` (56 checks, 816 combinations), `war02\godot.log`, and `arena02\godot.log` (135 checks, including a rotated walk-through and warm and cold save reloads). The owner approved all four revised families. The asset lane committed all 17 approved GLBs and 17 import sidecars at `794f85a`. Hashes, UIDs, and budget passed. The asset tree totals 37.39 MiB. Evidence is `%TEMP%\cfo9gb\promotion.log`, `promotion-manifest.json`, `budget-staged.log`, and `budget-tree.log`.
+
+### O10 crossing readability
+
+The river and lake water shader reconstructs the opaque bed in world space. It shows submerged terrain and pebbles through a blue-green tint in the shallows and becomes opaque at the 0.8 m wading limit. Static ripple highlights work with Reduced Motion. Each existing ford gets a deterministic visual shingle batch from the approved `world_crossing_shingle_mat.glb`. The dressing follows the baked bed and uses the terrain’s existing walkable surface. The approved stone causeway and timber deck are reserved for future routes that need support over deeper water.
+
+The test project is `%TEMP%\cfo10\p`. Assemble a new scratch copy using `git merge-tree --write-tree --no-messages --merge-base b120df1 overhaul 794f85a`, then archive the returned tree. The merge-tree preflight found the 136 exact paths from the three approved asset commits and no conflicts. The test run used the crossing changes overlaid onto that tree in scratch. `assets.log` records the staged tree. Use a fresh isolated import and the baked Crown Ridges tiles.
+
+```powershell
+$qa = Join-Path $env:TEMP 'cfo10'
+$project = Join-Path $qa 'p'
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+foreach ($case in @('verify_o10_crossings', 'verify_warband_rally', 'verify_overhaul_grounding')) {
+    $run = New-Item -ItemType Directory -Path (Join-Path $qa ("rerun-" + $case))
+    $cap = New-Item -ItemType Directory -Path (Join-Path $run.FullName 'cap')
+    $env:APPDATA = $run.FullName
+    $env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+    & $env:GODOT_EXE --path $project --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution 1600x900 --script "res://scripts/tools/$case.gd" --log-file "$env:APPDATA\godot.log" -- "--height-dir=$tiles" "--out-dir=$($cap.FullName)"
+    if ($LASTEXITCODE -ne 0) { throw "$case failed." }
+}
+```
+
+The final crossing run passed 29 checks. Each ford has seven shingle patches and three open wading lanes between the near banks. All 49 patches sit in live shallows. The chieftain walked 1,180 m across Antler Ford into Sunbough Forest, then crossed Antler Ford on a trained deer and dismounted on the opposite bank. Adjacent deep water still blocks travel. The 11 captures in `r4\cap` show all seven fords, an Antler Ford comparison and eye-level view, deep river, and Lake Reedwater.
+
+| Forward+ check | Result | Evidence in `%TEMP%\cfo10` |
+| --- | --- | --- |
+| O10 live crossing and captures | Exit `0`, 29 checks and 11 captures | `r4\godot.log`, `r4\cap` |
+| Warband Rally with the same shingle placements | Exit `0`, 50 checks including three spearmen through a ford | `wr\godot.log` |
+| Terrain grounding with the same shingle placements | Exit `0`, 20 checks including first-person and mounted grounding | `gr\godot.log` |
 
 ### Gate GV review
 
