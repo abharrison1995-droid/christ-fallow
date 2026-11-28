@@ -535,7 +535,7 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 2. Play the slice from the opening through first contact with the Sun-Stalkers, a shrine event, and a small battle.
 3. Publish **GV** with the same contents as a G3 region gallery, plus a recorded playthrough.
 
-**GV review approved (28 November 2026).** The owner approved the staged Awakening Valley and Sunbough Forest preview at `20ff98d` after reviewing the matched gallery and recorded playthrough. The recorded run passed all 31 checks. Runtime asset promotion remains with the asset lane. [Capture commands, assertions and evidence](HANDOFF.md#gate-gv-review)
+**GV review approved (28 November 2026).** The owner approved the staged Awakening Valley and Sunbough Forest preview at `20ff98d` after reviewing the matched gallery and recorded playthrough. The recorded run passed all 31 checks. A fresh project assembled from the asset promotion ZIP passed the 57-check gallery and 67-check playthrough on Forward+ Vulkan. The repository promotion commit remains with the asset lane. [Preview evidence](HANDOFF.md#gate-gv-review) · [Promotion qualification](HANDOFF.md#gv-promotion-qualification)
 
 ### GV follow-up work
 
@@ -830,6 +830,21 @@ The O7 verifier passed 133 checks, including eight timed intervals across the fo
 Each batch extends the Blender 4.5 generators and verifiers, and is recorded in the [catalog](../tools/assets/CATALOG.md) and [overhaul tracker](../tools/assets/OVERHAUL.md).
 
 A parallel asset agent produces these batches on `overhaul-assets` from the [overhaul asset brief](../tools/assets/OVERHAUL_ASSET_BRIEF.md). It starts with the layout-independent batches (A4–A8) and with A1–A3 style tests. A1–A3 are finalised after G1 fixes the regions and landmarks, and after GV feeds back its lessons.
+
+### Extra terrain props by environment
+
+Build on the staged Wave 6 outcrops and Wave 8 flora. The approved GV prototypes establish the first two supplemental sets. The other six rows give candidate shapes for the next asset review. Use each region’s staged G3 reference when developing them.
+
+| Environment | Extra prop direction | In-game context for review |
+| --- | --- | --- |
+| Awakening Valley | Approved forked alder, willow and sedge, and flowering tussocks | Open roadside and ford approach |
+| Sunbough Forest | Approved understory yew, mossy hollow log, and split boulder | Shaded road edge and landmark approach |
+| Reedwater Shore | Leaning reed fans and low shelves of water-polished cobbles | Open lake margins near shore paths |
+| Earthroot Highlands | Wind-sculpted mats of turf and fractured flint scree | Exposed ridges and rising tracks |
+| Embercrest Badlands | Broken basalt columns and ridged patches of cooled lava | Dry margins around lava flows and ash roads |
+| Splitstone Canyon | Layered ochre slabs and low clusters of fallen sandstone chips | Canyon bends and cliff-foot trails |
+| Crown Peaks | Frost-split chert plates and wind-flattened alpine cushions | High passes and sheltered rock edges |
+| Siltfen Marsh | Exposed root knees and raised grass hummocks | Mud margins beside wetland paths |
 
 **Exit per batch.** The owner approves the GA gallery and the batch verifier passes in Forward+.
 

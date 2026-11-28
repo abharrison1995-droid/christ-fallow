@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tarfile
+import zipfile
 
 REPO = Path(__file__).resolve().parents[2]
 WAVE6 = "ga-wave6-o0-contracts"
@@ -61,23 +62,52 @@ def preview_files(stage_root):
         yield stage_root / WAVE8 / "audio" / f"{name}.ogg", f"assets/audio/ambience/{name}.ogg"
 
 
+def read_promotion(path):
+    targets = {destination for _, destination in preview_files(Path())}
+    expected = targets | {target + ".import" for target in targets}
+    with zipfile.ZipFile(path) as archive:
+        entries = archive.namelist()
+        if len(entries) != len(expected) + 1 or set(entries) != expected | {"promotion-manifest.json"}:
+            raise ValueError("The promotion archive must contain the exact GV assets and import sidecars.")
+        report = json.loads(archive.read("promotion-manifest.json"))
+        files = {name: archive.read(name) for name in expected}
+    actual = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
+    if actual != report["sha256"]:
+        raise ValueError("Promotion archive checksums do not match its manifest.")
+    reviewed = report["review_manifest"]["staged_assets"]
+    if len(reviewed) != len(targets) or {item["destination"]: item["sha256"] for item in reviewed} != {
+        name: actual[name] for name in targets
+    }:
+        raise ValueError("Promotion assets do not match the owner-approved review manifest.")
+    return files, reviewed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="A new directory outside the checkout.")
     parser.add_argument("--staged", type=Path, default=REPO / "captures" / "galleries")
-    parser.add_argument("--baseline", action="store_true", help="Use the existing live assets.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--baseline", action="store_true", help="Use the existing live assets.")
+    modes.add_argument("--promotion", type=Path, help="Apply the verified GV ZIP to the committed project only.")
     args = parser.parse_args()
     out = args.output.resolve()
     if out == REPO or REPO in out.parents or out.exists():
         parser.error("Choose a new preview directory outside the checkout.")
     staged = args.staged.resolve()
-    files = [] if args.baseline else list(preview_files(staged))
+    files = [] if args.baseline or args.promotion else list(preview_files(staged))
+    promoted, reviewed = {}, []
+    if args.promotion:
+        try:
+            promoted, reviewed = read_promotion(args.promotion)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
+            parser.exit(1, f"{error}\n")
     missing = [source for source, _ in files if not source.is_file()]
     if missing:
         parser.error("Missing reviewed staging files:\n" + "\n".join(map(str, missing)))
-    for relative in SOURCES:
-        if not (REPO / relative).is_file():
-            parser.error(f"Missing GV source file: {relative}")
+    if not args.promotion:
+        for relative in SOURCES:
+            if not (REPO / relative).is_file():
+                parser.error(f"Missing GV source file: {relative}")
     out.mkdir(parents=True)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     with subprocess.Popen(["git", "archive", revision], cwd=REPO, stdout=subprocess.PIPE) as process:
@@ -85,10 +115,17 @@ def main():
             archive.extractall(out, filter="data")
         if process.wait():
             raise SystemExit("git archive failed.")
-    manifest = {"base_commit": revision, "mode": "baseline" if args.baseline else "staged preview", "staged_assets": []}
-    for relative in SOURCES:
-        source = REPO / relative
-        shutil.copyfile(source, out / relative)
+    mode = "baseline" if args.baseline else "staged preview"
+    if args.promotion:
+        mode = "promotion candidate"
+        for path, data in promoted.items():
+            target = out / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    else:
+        for relative in SOURCES:
+            shutil.copyfile(REPO / relative, out / relative)
+    manifest = {"base_commit": revision, "mode": mode, "staged_assets": reviewed}
     for source, path in files:
         target = out / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +136,7 @@ def main():
             "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
         })
     (out / "gv-assets.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"{out} | {len(files)} staged runtime files")
+    print(f"{out} | {mode} | {len(manifest['staged_assets'])} runtime files")
 
 
 if __name__ == "__main__":

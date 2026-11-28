@@ -43,13 +43,13 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Promote the approved Awakening Valley / Sunbough Forest runtime subset through the asset lane.** The owner approved the staged review at `20ff98d`. The verified 32-file promotion package is ready at `%TEMP%\cf-o8\GV-promotion.zip`. [GV evidence](#gate-gv-review) · [Package checks](#gv-promotion-and-o8-follow-up)
+2. **Land the approved Awakening Valley / Sunbough Forest runtime subset through the asset lane.** The owner approved the staged review at `20ff98d`. The 32-file package is at `%TEMP%\cf-o8\GV-promotion.zip`. [GV evidence](#gate-gv-review) · [Promotion qualification](#gv-promotion-qualification)
 
-3. **Extend the approved O8 crossing and terrain direction across Crown Ridges.** Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Complete extra prop sets specific to all eight environments through the asset lane and show each set in the G3 captures. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [Follow-up scope and acceptance](OVERHAUL_PLAN.md#gv-follow-up-work)
+3. **Extend the approved O8 crossing and terrain direction across Crown Ridges.** Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Complete extra prop sets specific to all eight environments through the asset lane and show each set in the G3 captures. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [Extra prop directions](OVERHAUL_PLAN.md#extra-terrain-props-by-environment) · [Follow-up scope and acceptance](OVERHAUL_PLAN.md#gv-follow-up-work)
 
 ### GV promotion and O8 follow-up
 
-The GV archive contains the 32 reviewed resources and their 32 Godot import sidecars. Every resource matches the reviewed SHA-256 and the bytes in the staged preview. The four existing wildlife imports retain identical sidecar settings and UIDs. The package projects 29.96 MiB under `assets/` against the 200 MiB budget. The asset lane still needs to apply the package and qualify the promoted project.
+The GV archive contains the 32 reviewed resources and their 32 Godot import sidecars. Every resource matches the reviewed SHA-256 and the bytes in the staged preview. The four existing wildlife imports retain identical sidecar settings and UIDs. The package projects 29.96 MiB under `assets/` against the 200 MiB budget. The isolated candidate passed qualification. The repository asset promotion commit remains with the asset lane.
 
 On 28 November 2026, the owner approved the shingle shoal, stone causeway, and timber deck, plus a forked alder, willow and sedge, flowering tussocks, understory yew, a hollow log, and a split boulder. Blender 4.5 exported nine GLBs. Godot 4.3 loaded and instantiated all nine as meshes under Forward+ Vulkan in an isolated fixture. The shrine audition pairs the Wave 9 activation sprite and static variant with two activation takes and two victory takes from Wave 10. The victory ring and reward display are prototypes for O10. Open `%TEMP%\cf-o8\review\index.html` for the gallery. The review and Blender generator are also in `%TEMP%\cf-o8\O8-follow-up-review.zip`.
 
@@ -76,6 +76,42 @@ $env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
 | Ford depth, terrain flags, and straight-line navigation audit | `0` | `ford-audit.log` |
 | Crown Ridges Forward+ Vulkan navigation regression (45 checks) | `0` | `navigation.log` |
 | Blender exports and Godot Forward+ Vulkan fixture (nine GLBs) | `0` | `blender.log`, `godot-import-console.log`, `godot-models.log` |
+
+### GV promotion qualification
+
+The promotion preflight applies the ZIP to a fresh archive of the committed project in `%TEMP%`. The staging galleries are unnecessary for this run. The assembler validates the exact destinations, sidecars, archive hashes, and reviewed resource hashes before writing the candidate. In Godot, `--require-promotion` checks the 32 original resource hashes on disk, instantiates each imported GLB as a scene with a mesh, checks both OGG streams, and checks live scenery placement and looping ambience in the campaign.
+
+```powershell
+$qa = Join-Path $env:TEMP 'cfgvp-rerun'
+$project = Join-Path $qa 'p'
+$zip = Join-Path $env:TEMP 'cf-o8\GV-promotion.zip'
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+$godot = $env:GODOT_EXE
+python -B .\tools\world_layout\prepare_gv_preview.py $project --promotion $zip
+if ($LASTEXITCODE -ne 0) { throw 'Promotion assembly failed.' }
+New-Item -ItemType Directory -Path "$qa\i", "$qa\g", "$qa\g\cap", "$qa\b", "$qa\b\cap" | Out-Null
+$env:APPDATA = "$qa\i"
+$env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+& $godot --headless --editor --path $project --import --quit --log-file "$qa\i\godot.log"
+if ($LASTEXITCODE -ne 0) { throw 'Promotion import failed.' }
+$env:APPDATA = "$qa\g"
+$env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution 1600x900 --script res://scripts/tools/build_gv_review.gd --log-file "$qa\g\godot.log" -- "--height-dir=$tiles" "--out-dir=$qa\g\cap" --require-promotion --gallery-only
+if ($LASTEXITCODE -ne 0) { throw 'Promotion gallery failed.' }
+$env:APPDATA = "$qa\b"
+$env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+& $godot --path $project --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution 1280x720 --script res://scripts/tools/build_gv_review.gd --log-file "$qa\b\godot.log" -- "--height-dir=$tiles" "--out-dir=$qa\b\cap" --require-promotion
+if ($LASTEXITCODE -ne 0) { throw 'Promotion playthrough failed.' }
+```
+
+The 28 November 2026 run used committed gameplay from `8060fc5` with the updated review verifier. The gallery loaded six dressing models, placed 20,321 instances, and mounted both regional audio loops. The playthrough completed Awakening, walked 1,180 m into Sunbough Forest in 189.02 simulated seconds, earned first contact, won Beast Onslaught, and landed a hit on the patrol.
+
+| Check | Result | Evidence in `%TEMP%\cfgvp` |
+| --- | --- | --- |
+| ZIP assembly and negative cases | Exactly 32 resources and 32 sidecars applied. Extra entries, byte drift, and review-manifest drift were rejected before project creation. | `archive.log`, `p\gv-assets.json` |
+| Fresh Godot 4.3 editor import | Exit `0` | `i\godot.log`, `i\console.log` |
+| Forward+ Vulkan gallery | Exit `0`, 57 checks, 12 captures at 1600×900 | `g\godot.log`, `g\cap`, `g\contact.jpg` |
+| Forward+ Vulkan playthrough | Exit `0`, 67 checks, 10 captures at 1280×720 | `b\godot.log`, `b\cap` |
 
 ### Gate GV review
 

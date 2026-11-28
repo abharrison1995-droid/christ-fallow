@@ -8,6 +8,7 @@ const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const TimeHarness = preload("res://scripts/tools/time_harness.gd")
 const CAMPAIGN_SEED := 147
 const FOREST_ENTRY_M := 1180.0
+const GV_ASSET_COUNT := 32
 const PHOTOS := [
 	["home-command", "home", Vector2(127, -72), Vector2(106, -92), 16.0, 9.1],
 	["home-eye", "home", Vector2(33, -80), Vector2(-115, -56), 1.68, 10.3],
@@ -52,6 +53,10 @@ func _run() -> void:
 		push_error("Use Forward+ with a fresh QA APPDATA and an absolute --out-dir.")
 		quit(1)
 		return
+	var require_promotion := "--require-promotion" in OS.get_cmdline_user_args()
+	if require_promotion and not _check_promotion_resources():
+		quit(1)
+		return
 	_game = root.get_node("GameState")
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
@@ -70,6 +75,13 @@ func _run() -> void:
 	var dressing: Node = _world._regional_dressing
 	print("GV dressing models=%d instances=%d ambience=%d" % [
 		dressing.imported_models, dressing.placed_instances, dressing._ambience.size()])
+	if require_promotion:
+		_check(dressing.imported_models == 6 and dressing.placed_instances > 0,
+			"The campaign places the six imported regional dressing models")
+		var home_audio: AudioStreamPlayer = dressing._ambience.get("home")
+		var forest_audio: AudioStreamPlayer = dressing._ambience.get("forest")
+		_check(home_audio != null and home_audio.stream.loop and forest_audio != null and forest_audio.stream.loop,
+			"The campaign mounts both imported regional ambience loops")
 	if "--gallery-only" in OS.get_cmdline_user_args():
 		await _gallery()
 	else:
@@ -85,6 +97,30 @@ func _run() -> void:
 	if _failures == 0:
 		print("GV REVIEW PASSED (%d checks)" % _proof.size())
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_promotion_resources() -> bool:
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://gv-assets.json"))
+	if not _check(manifest is Dictionary and manifest.get("mode") == "promotion candidate",
+			"The candidate uses the GV promotion archive"):
+		return false
+	var assets: Array = manifest.get("staged_assets", [])
+	if not _check(assets.size() == GV_ASSET_COUNT, "The candidate lists all 32 reviewed assets"):
+		return false
+	for item: Dictionary in assets:
+		var relative_path: String = item["destination"]
+		var resource_path := "res://" + relative_path
+		var bytes_match: bool = FileAccess.get_sha256(resource_path) == item["sha256"]
+		var loaded := ResourceLoader.load(resource_path)
+		var usable := false
+		if loaded is PackedScene and relative_path.ends_with(".glb"):
+			var model: Node = loaded.instantiate()
+			usable = model is MeshInstance3D or not model.find_children("*", "MeshInstance3D").is_empty()
+			model.free()
+		elif loaded is AudioStreamOggVorbis and relative_path.ends_with(".ogg"):
+			usable = loaded.get_length() > 0.0
+		_check(bytes_match and usable, "Reviewed resource loads: " + relative_path)
+	return _failures == 0
 
 
 func _gallery() -> void:
