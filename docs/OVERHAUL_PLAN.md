@@ -859,6 +859,8 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 
 **Gate GB review build.** The staged O9 models use the owning faction’s kit and the building’s regional palette. Solid buildings can add a terrain-sampled visual foundation within their existing collision footprint. Forward+ exercised all 816 family, lineage and region combinations and captured 19 views. Owner review and asset integration remain open. [Gallery and verification](HANDOFF.md#o9-building-review)
 
+**Owner review.** The owner accepted the other 13 building families and requested four changes. The revised Shaman Shack has an antlered skull, bone charms, darker cloth, and violet ritual light. The Weapon Rack displays axes, javelins, a club, a flint blade, a hide shield, and lineage-specific weapons. Watchtower kits differentiate the upper deck with tusks, feathers, forked boughs, stone corners, charred stakes, and reed screens. Blood-Pit Arena kits add jagged gates, rough stone, blackened pikes, ribs, and dark ochre marks around the preserved fighting surface. The four revisions are staged for review. [Revised assets and checks](HANDOFF.md#gate-gb-art-revisions)
+
 **Exit.** The owner approves GB. [verify_glb_assets.gd](../scripts/tools/verify_glb_assets.gd) and [verify_settlement_assets.gd](../scripts/tools/verify_settlement_assets.gd) pass for every kit and material, and navigation footprints are unchanged.
 
 ## O10 — World dressing (Gate G3)

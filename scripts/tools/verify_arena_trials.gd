@@ -6,6 +6,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const ARENA_MODEL := "res://assets/models/buildings/arena_pit_stages.glb"
+const O9_ARENA_MODEL := "res://assets/models/buildings/building_arena_pit_o9_stages.glb"
 
 var _state: Node
 var _main: Node
@@ -17,6 +18,10 @@ var _fail_count := 0
 
 func _initialize() -> void:
 	_run.call_deferred()
+
+
+func _arena_model_path() -> String:
+	return O9_ARENA_MODEL if ResourceLoader.exists(O9_ARENA_MODEL, "PackedScene") else ARENA_MODEL
 
 
 func check(condition: bool, caption: String) -> bool:
@@ -224,7 +229,7 @@ func _run() -> void:
 	check(not bool(_state.get_arena_status().get("has_arena", false)), "Blueprint ARENA_PIT does not activate Arena bouts yet")
 	if arena_bld != null:
 		var vr: Node = arena_bld.get("_visual_root")
-		check(vr.scene_file_path == ARENA_MODEL and vr.get_node("Stage_Intact").visible
+		check(vr.scene_file_path == _arena_model_path() and vr.get_node("Stage_Intact").visible
 			and vr.find_children("ArenaBrazierFlame*", "MeshInstance3D", true, false).is_empty(),
 			"ARENA_PIT blueprint shows the imported intact stage without flames")
 		arena_bld.advance_construction(9999.0)
@@ -232,7 +237,7 @@ func _run() -> void:
 		check(arena_bld.is_constructed, "ARENA_PIT construction completes")
 		var vr_built: Node = arena_bld.get("_visual_root")
 		var intact_stage: Node = vr_built.get_node_or_null("Stage_Intact") if vr_built != null else null
-		check(vr_built.scene_file_path == ARENA_MODEL and intact_stage != null
+		check(vr_built.scene_file_path == _arena_model_path() and intact_stage != null
 			and intact_stage.find_children("ArenaBrazierFlame*", "MeshInstance3D", false, false).size() == 4
 			and intact_stage.find_children("ArenaBrazierLight*", "OmniLight3D", false, false).size() == 4,
 			"The imported Arena mounts four live braziers and lights")
@@ -719,7 +724,7 @@ func _verify_reloaded_ring(label: String, expected_position: Vector3) -> void:
 	if check(is_instance_valid(arena) and arena.global_position.is_equal_approx(expected_position), "%s restores the placed Arena" % label):
 		var visual: Node3D = arena._visual_root
 		check(arena.damage_stage == 1 and is_equal_approx(arena.rotation.y, PI * 0.25)
-			and visual.scene_file_path == ARENA_MODEL and visual.get_node("Stage_Damaged").visible,
+			and visual.scene_file_path == _arena_model_path() and visual.get_node("Stage_Damaged").visible,
 			"%s restores the rotated, damaged imported Arena" % label)
 		var nav: RefCounted = _state.valley_nav
 		check(not nav.is_cell_blocked(nav.world_to_cell(expected_position)), "%s leaves the Arena floor clear for navigation" % label)

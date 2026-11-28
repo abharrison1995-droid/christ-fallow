@@ -47,7 +47,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
 2. **Integrate the approved GV runtime subset through the asset lane.** The verified asset-only commit is `a7029e5` on `overhaul-assets`. Integrate that commit’s 60 changed paths into `overhaul` and run the post-integration GV checks. [GV evidence](#gate-gv-review) · [Promotion qualification](#gv-promotion-qualification)
 
-3. **Review the O9 building variants at Gate GB.** Open `%TEMP%\cfo9\review\index.html`. Carry the approved O8 terrain props into the O10 G3 captures. Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [O9 review](#o9-building-review) · [Six-environment review](#o8-six-environment-terrain-prototypes)
+3. **Review the four revised O9 families at Gate GB.** The owner accepted the other 13 families. The staged Shaman Shack, Weapon Rack, Watchtower, and Blood-Pit Arena revisions are in `%TEMP%\cfo9b`. Once reviewed, carry the approved O8 props into the O10 G3 captures. Use the ford survey to prioritize visible gravel beds at the existing shallows in O10, with stone or timber modules where a supported walking surface is needed. Carry the shrine fanfare audition into O10 review. Keep O14–O16 queued after O12. [Art revisions](#gate-gb-art-revisions) · [Six-environment review](#o8-six-environment-terrain-prototypes)
 
 ### GV promotion and O8 follow-up
 
@@ -149,6 +149,19 @@ $env:APPDATA = $run
 $env:CHRIST_FALLOW_QA_APPDATA = $run
 & $env:GODOT_EXE --path $project --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution 1600x900 --script res://scripts/tools/verify_o9_building_styles.gd --log-file "$run\godot.log" -- "--height-dir=$tiles" "--out-dir=$run\cap"
 ```
+
+### Gate GB art revisions
+
+The owner accepted 13 of the 17 building families and asked for a spookier Shaman Shack, more weapons on racks, and stronger lineage variation on Watchtowers and Blood-Pit Arenas. The revised exports are staged in `%TEMP%\cfo9b\glbs`. The comparison stills are in `%TEMP%\cfo9b\review`. The staged project is `%TEMP%\cfo9b\p`. The four GLBs, source generators, and SHA-256 manifest are packaged in `%TEMP%\cfo9b\O9-GB-art-revisions.zip`.
+
+- Shaman Shack adds an antlered skull, bone pendants, and an amethyst charm. A dim violet light and darker cloth reveal the decoration above the entry.
+- Weapon Rack displays more distinct axes, javelins, clubs, flint blades, and hide shields. Its optional displayed weapon varies by lineage.
+- Watchtower adds six upper-deck profiles with distinct crests and reduces brazier glare.
+- Blood-Pit Arena adds rough gates and rear-flank silhouettes specific to each lineage, darker wood and earth, and ochre scarring. The authored floor, approach, and brazier mounts are preserved.
+
+Run `python -B .\tools\assets\overhaul\verify_o0_contracts.py --dir "$qa\glbs"` with `$qa = Join-Path $env:TEMP 'cfo9b'`. `geometry.log` and `revision-manifest.json` record raw geometry comparisons and SHA-256s. For Godot, use the Gate GB commands above with `$project = "$qa\p"` and separate app data for each run. Run `verify_o9_building_styles.gd`, `verify_settlement_assets.gd -- --batch=warband`, and `verify_arena_trials.gd`, keeping the same Forward+ options and height tiles. The Arena verifier checks the imported O9 path when present and the existing asset path otherwise.
+
+The final O0 contract audit passed all four GLBs, including triangle limits. The raw comparison preserved 53 base, collider, and gameplay-marker nodes. The new raised Arena details leave a 4.22 m clear centre approach. The fresh Godot import and all three sequential Forward+ runs exited `0`. Logs are `%TEMP%\cfo9b\i02\godot.log`, `r02\godot.log` (56 checks, 816 combinations), `war02\godot.log`, and `arena02\godot.log` (135 checks, including a rotated walk-through and warm and cold save reloads). The four revised families still await owner review.
 
 ### Gate GV review
 
