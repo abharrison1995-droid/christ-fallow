@@ -1575,15 +1575,16 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		is_healing_in_shack = false
 		clear_rescue_claim()
 
-	if not is_arena_opponent and GameState.has_tenet(killer_faction, "BLOOD_SACRIFICE"):
+	var gives_loot := not is_arena_opponent and not has_meta("shrine_opponent")
+	if gives_loot and GameState.has_tenet(killer_faction, "BLOOD_SACRIFICE"):
 		GameState.add_resource(killer_faction, "faith", 8.0)
 		if killer != null and is_instance_valid(killer) and killer.has_method("heal"):
 			killer.heal(10.0)
-	if not is_arena_opponent and killer_faction in [0, 1, 2, 3, 4, 6] and killer_faction != faction_id:
+	if gives_loot and killer_faction in [0, 1, 2, 3, 4, 6] and killer_faction != faction_id:
 		GameState.award_xp(killer_faction, 75.0 if is_leader else 18.0, "Combat victory")
 
 	# Capturing defeated Nomadic Cavemen for Enlightenment
-	if is_caveman and not is_arena_opponent and killer_faction == 0 and GameState.factions.has(0):
+	if is_caveman and gives_loot and killer_faction == 0 and GameState.factions.has(0):
 		GameState.factions[0]["captured_cavemen"] += 1
 		GameState.add_resource(0, "food", 5.0)
 		GameState.add_resource(0, "bone", 2.0)
@@ -1591,6 +1592,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 
 	# Tribal Succession if Player Leader falls (synchronous so there is no leaderless save window)
 	if faction_id == 0 and is_leader:
+		GameState.shrines.leader_fell.call_deferred(GameState, self)
 		is_player_controlled = false
 		var fc = GameState.faction_controllers.get(0)
 		if fc != null and fc.has_method("handle_player_leader_death"):
@@ -2134,6 +2136,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = 0.0
 			velocity.z = 0.0
+	elif has_meta("shrine_opponent"):
+		UnitCombatAI.process_shrine_raider(self)
 	elif faction_id == -1:
 		_process_wild_wanderer(sim_dt)
 	elif faction_id == -2 or is_revolting:

@@ -1031,7 +1031,7 @@ func _draw_crossings_and_landmarks(geography, layout_src: Resource, exploration:
 			var screen := world_to_map(pos)
 			if not _inside_map(screen, 10.0):
 				continue
-			var icon: String = Cartography.SITE_ICONS.get(l_kind, "landmark")
+			var icon: String = Cartography.SITE_ICONS.get(str(site.get("effect", l_kind)), "landmark")
 			if l_kind == "cache":
 				icon = "obsidian_cache_spent" if GameState.obsidian_cache_claimed else "obsidian_cache_active"
 			Cartography.draw_pictogram(_surface, icon, screen, 21.0 if is_major else 16.0)
@@ -1047,13 +1047,15 @@ func _draw_crossings_and_landmarks(geography, layout_src: Resource, exploration:
 				var screen := world_to_map(pos)
 				if _inside_map(screen, 8.0):
 					Cartography.draw_pictogram(_surface, "outpost", screen, 15.0, Color(0.65, 0.56, 0.44))
-			for shrine: Dictionary in layout_src.shrine_candidates:
-				var pos: Vector3 = geography.at(shrine["at"])
-				if exploration.enabled and not exploration.is_explored(pos):
-					continue
-				var screen := world_to_map(pos)
-				if _inside_map(screen, 8.0):
-					Cartography.draw_pictogram(_surface, Cartography.SITE_ICONS.get(str(shrine.get("kind", "")), "shrine_armed"), screen, 15.0)
+		for shrine: Dictionary in layout_src.shrine_candidates:
+			var id: String = shrine["id"]
+			var pos: Vector3 = geography.at(shrine["at"])
+			var glyph := _shrine_glyph(id, pos, exploration)
+			if glyph.is_empty():
+				continue
+			var screen := world_to_map(pos)
+			if _inside_map(screen, 8.0):
+				Cartography.draw_pictogram(_surface, glyph, screen, 13.0 if band == "VALLEY" else 18.0)
 	else:
 		for ford: Dictionary in geography.river_crossings():
 			if band == "VALLEY":
@@ -1182,18 +1184,26 @@ func _draw_settlements(exploration: RefCounted, _band: String, ui_scale: float) 
 		_draw_map_label(screen, name_text, font_sz, Cartography.INK if live else Cartography.SEPIA, Vector2(15, 5))
 
 
+func _shrine_glyph(id: String, pos: Vector3, exploration: RefCounted) -> String:
+	if not GameState.shrines.sites.has(id) or not exploration.is_explored(pos):
+		return ""
+	return GameState.shrines.map_icon(id, GameState)
+
+
+func _shows_regional_apex(animal: Node3D, exploration: RefCounted) -> bool:
+	return animal.get("regional_apex") == true and not animal.has_meta("shrine_opponent") \
+		and animal.get("is_arena_opponent") != true and exploration.is_visible(animal.global_position)
+
+
 func _draw_wildlife_and_herds(exploration: RefCounted, band: String, ui_scale: float) -> void:
 	var font_sz := maxi(10, roundi(12.0 * ui_scale))
 	for animal in GameState.wildlife_container.get_children():
-		if not is_instance_valid(animal) or animal.get("is_dead") == true:
+		if not is_instance_valid(animal) or animal.get("is_dead") == true or animal.get("is_arena_opponent") == true or animal.has_meta("shrine_opponent"):
 			continue
 		var pos: Vector3 = animal.global_position
-		var is_boss: bool = animal.get("is_boss") == true
 		var raw_owner: Variant = animal.get("owner_faction")
 		var owner_fid: int = int(raw_owner) if raw_owner != null else -1
-		if is_boss:
-			if exploration.enabled and not exploration.is_visible(pos):
-				continue
+		if _shows_regional_apex(animal, exploration):
 			var screen := world_to_map(pos)
 			if _inside_map(screen, 8.0):
 				Cartography.draw_pictogram(_surface, "apex_creature", screen, 18.0)

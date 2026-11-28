@@ -257,6 +257,8 @@ static func _resolve_fighters(game_state, mode: String, tier_id: int, fighter_id
 		return {"ok": false, "reason": "Resume the campaign to start an arena bout.", "fighters": []}
 	if game_state.is_arena_bout_active():
 		return {"ok": false, "reason": "An arena bout is already active.", "fighters": []}
+	if not game_state.shrines.active.is_empty():
+		return {"ok": false, "reason": "Finish the shrine encounter first.", "fighters": []}
 	if float(game_state.arena_cooldown) > 0.0:
 		return {"ok": false, "reason": "Blood-Pit Arena is cooling down (%.0fs)." % ceilf(float(game_state.arena_cooldown)), "fighters": []}
 	if get_arena_building(game_state) == null:

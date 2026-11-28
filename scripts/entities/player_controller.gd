@@ -66,6 +66,7 @@ const HARVEST_YIELD_TABLE := {
 	"STONE": {"res": "stone", "amount": 5.0, "label": "+5 Stone", "verb": "Mined", "col": Color(0.78, 0.78, 0.82)},
 	"FLINT": {"res": "flint", "amount": 4.0, "label": "+4 Flint", "verb": "Knapped", "col": Color(0.65, 0.85, 1.0)},
 }
+var _interaction_prompts_available := false
 var _harvest_cd: float = 0.0
 
 var _rmb_dragging: bool = false
@@ -726,13 +727,16 @@ func _physics_process(delta: float) -> void:
 				_leader_light.light_energy = 2.20 + sin(t_sec * 11.0) * 0.14 + cos(t_sec * 17.3) * 0.08
 		if has_world_input and is_build_mode and _blueprint_ghost != null:
 			_update_blueprint_ghost()
-	if Engine.get_physics_frames() % 6 == 0:
-		if GameState.valley_layout.obsidian_cache_position != null and not GameState.obsidian_cache_claimed:
-			GameState.world_node.set_obsidian_cache_prompt(has_leader and has_world_input and not is_build_mode and not is_mounted()
-				and not is_spectating_arena and GameState.can_claim_obsidian_cache(leader_unit))
-		if is_instance_valid(GameState.world_node):
-			var can_harvest := has_leader and has_world_input and not is_build_mode and not is_mounted() and not is_spectating_arena
-			GameState.world_node.update_signature_prompts(leader_unit if can_harvest else null)
+	if not is_instance_valid(GameState.world_node):
+		return
+	var can_interact := has_leader and has_world_input and not is_build_mode and not is_mounted() and not is_spectating_arena
+	if GameState.valley_layout.obsidian_cache_position != null and not GameState.obsidian_cache_claimed:
+		GameState.world_node.set_obsidian_cache_prompt(can_interact and GameState.can_claim_obsidian_cache(leader_unit))
+	if can_interact != _interaction_prompts_available or Engine.get_physics_frames() % 6 == 0:
+		_interaction_prompts_available = can_interact
+		var prompt_leader: Node3D = leader_unit if can_interact else null
+		GameState.world_node.update_signature_prompts(prompt_leader)
+		GameState.world_node.update_shrine_prompt(prompt_leader)
 
 
 func _move_leader(delta: float, allow_player_input: bool = true) -> void:
@@ -773,6 +777,8 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 					cam_yaw = rad_to_deg(lerp_angle(deg_to_rad(cam_yaw), desired_yaw, minf(1.0, 6.0 * delta)))
 
 	var spd: float = leader_unit.move_speed * leader_unit.hit_movement_multiplier()
+	if is_instance_valid(GameState.world_node) and GameState.world_node.has_method("landmark_movement_multiplier"):
+		spd *= GameState.world_node.landmark_movement_multiplier(leader_unit)
 	var sprinting: bool = (not auto_moving and not is_mounted() and not leader_unit.is_staggered() and _dash_timer <= 0.0
 		and move_dir != Vector3.ZERO and Input.is_key_pressed(KEY_SHIFT) and not _chieftain_combat.guarding
 		and not _chieftain_combat.windup and not _chieftain_combat.active()
@@ -1581,6 +1587,9 @@ func _try_interact_or_harvest() -> void:
 			GameData.OBSIDIAN_CACHE_FLINT, GameData.OBSIDIAN_CACHE_STONE,
 		], Color(0.86, 0.78, 0.57), 0.95)
 		return
+	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
+		if GameState.hud_controller.try_shrine_interaction(leader_unit):
+			return
 	var representative := GameState.nearby_rival_leader(leader_unit.global_position)
 	if representative != null and is_instance_valid(GameState.hud_controller):
 		var other: int = representative.faction_id

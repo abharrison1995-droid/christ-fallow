@@ -34,6 +34,8 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const MapAlerts = preload("res://scripts/core/map_alerts.gd")
 const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
+const WorldPlacement = preload("res://scripts/core/world_placement.gd")
+const ShrineRules = preload("res://scripts/core/shrine_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const ColonySimulation = preload("res://scripts/core/colony_simulation.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
@@ -62,6 +64,8 @@ var tutorial_thrown: bool = false
 var tutorial_ordered: bool = false
 var builder_tip_shown: bool = false
 var obsidian_cache_claimed := false
+var campaign_seed: int = WorldPlacement.LEGACY_SEED
+var shrines := ShrineRules.new()
 var signature_samples: Dictionary = {}
 
 var factions: Dictionary = {}
@@ -99,11 +103,13 @@ var _paused_before_conquest := false
 var _combat_music_timer: float = 0.0
 var psx_jitter_enabled: bool = true
 var _knockback_rng := RandomNumberGenerator.new()
+var _placement_seed_rng := RandomNumberGenerator.new()
 var arena_bout: Dictionary = {}
 var arena_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	_placement_seed_rng.randomize()
 	randomize()
 	travelling_groups.set_colony_simulation(colony_simulation)
 	raid_alert.connect(_on_raid_alert_audio)
@@ -170,6 +176,7 @@ func _process(delta: float) -> void:
 	_combat_music_timer = maxf(0.0, _combat_music_timer - delta)
 	_revolt_stagger_cd = maxf(0.0, _revolt_stagger_cd - delta)
 	ArenaRules.tick_bout(self, delta)
+	shrines.tick(self, delta)
 	travelling_groups.tick(self, delta)
 	colony_simulation.tick(self, delta)
 	map_alerts.tick(delta, self)
@@ -178,6 +185,8 @@ func _process(delta: float) -> void:
 		_guide_refresh_remaining = 0.35
 		AwakeningGuide.advance(self)
 		ProgressionRules.discover_places(self)
+		if is_instance_valid(world_node) and world_node.has_method("visit_landmarks"):
+			world_node.visit_landmarks(0.35)
 	if map_exploration.enabled:
 		_map_sight_remaining -= delta
 		if _map_sight_remaining <= 0.0:
@@ -316,7 +325,7 @@ func _use_campaign_world() -> bool:
 	return true
 
 
-func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = true) -> bool:
+func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = true, seed_value: int = 0) -> bool:
 	if not is_instance_valid(world_node) or not world_node.has_method("populate_new_world"):
 		push_log("The campaign world is unavailable.", "danger")
 		return false
@@ -326,6 +335,9 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	if not _use_campaign_world():
 		return false
 	initialize_new_campaign(leader_name, tribe_name, lineage, map_fog)
+	campaign_seed = mini(seed_value, WorldPlacement.MAX_SEED) if seed_value > 0 else _placement_seed_rng.randi_range(1, WorldPlacement.MAX_SEED)
+	factions[5]["camp_position"] = WorldPlacement.nomad_camp(valley_nav, valley_layout, campaign_seed)
+	shrines.generate(self)
 	world_node.populate_new_world()
 	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
@@ -339,6 +351,8 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 
 func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, map_fog: bool = true) -> void:
 	_knockback_rng.randomize()
+	campaign_seed = WorldPlacement.LEGACY_SEED
+	shrines.reset()
 	map_exploration.reset(valley_layout.ground_size, {"enabled": map_fog})
 	map_alerts.clear()
 	_map_sight_remaining = 0.0
@@ -491,6 +505,8 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 
 
 func _on_new_day() -> void:
+	if is_instance_valid(world_node) and world_node.has_method("spawn_daily_wanderers"):
+		world_node.spawn_daily_wanderers(day_count)
 	for faction: Dictionary in factions.values():
 		faction.erase("nomad_hires_today")
 	DiplomacyConquestRules.on_new_day(self)
@@ -1227,7 +1243,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	var player_leader_id := 0
 	if units_container != null:
 		for u in units_container.get_children():
-			if is_instance_valid(u) and not u.is_queued_for_deletion() and not u.get("is_dead") and not ArenaRules.is_opponent(u):
+			if is_instance_valid(u) and not u.is_queued_for_deletion() and not u.get("is_dead") and not ArenaRules.is_opponent(u) and not ShrineRules.is_opponent(u):
 				var u_data: Dictionary = u.serialize()
 				u_data["is_arena_combatant"] = false
 				units_data.append(u_data)
@@ -1243,7 +1259,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	var wildlife_data := []
 	if wildlife_container != null:
 		for animal in wildlife_container.get_children():
-			if is_instance_valid(animal) and not animal.is_queued_for_deletion() and not animal.get("is_dead") and not ArenaRules.is_opponent(animal):
+			if is_instance_valid(animal) and not animal.is_queued_for_deletion() and not animal.get("is_dead") and not ArenaRules.is_opponent(animal) and not ShrineRules.is_opponent(animal):
 				wildlife_data.append(animal.serialize())
 
 	var saved_factions := factions.duplicate(true)
@@ -1265,6 +1281,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	var save_payload := {
 		"version": CampaignSave.VERSION,
 		"valley_layout_id": valley_layout.id,
+		"campaign_seed": campaign_seed,
 		"day_length_seconds": GameData.DAY_LENGTH_SECONDS,
 		"time_of_day": time_of_day,
 		"day_count": day_count,
@@ -1291,6 +1308,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		"buildings": buildings_data,
 		"wildlife": wildlife_data,
 	}
+	if not shrines.sites.is_empty():
+		save_payload["shrines"] = shrines.serialize()
 	if player_leader_id > 0:
 		save_payload["player_leader_id"] = player_leader_id
 	if obsidian_cache_claimed:
@@ -1357,6 +1376,8 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 
 func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	_knockback_rng.randomize()
+	campaign_seed = int(parsed.get("campaign_seed", WorldPlacement.LEGACY_SEED))
+	shrines.restore(self, parsed.get("shrines"))
 	map_exploration.reset(valley_layout.ground_size, parsed.get("map_exploration", {"enabled": true}))
 	map_alerts.clear()
 	_map_sight_remaining = 0.0
@@ -1432,6 +1453,8 @@ func end_campaign() -> void:
 	map_alerts.clear()
 	obsidian_cache_claimed = false
 	signature_samples.clear()
+	campaign_seed = WorldPlacement.LEGACY_SEED
+	shrines.reset()
 	travelling_groups.reset()
 	colony_simulation.reset()
 	_map_sight_remaining = 0.0

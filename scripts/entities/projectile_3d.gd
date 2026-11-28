@@ -33,6 +33,8 @@ static func spawn(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_targe
 func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: Vector3, p_damage: float, p_speed: float = 28.0, p_type: String = "ARROW", p_tier: int = 1, p_crit: bool = false) -> void:
 	shooter = p_shooter
 	is_arena_shot = ArenaRules.is_in_bout(shooter)
+	if is_instance_valid(shooter) and shooter.has_meta("shrine_opponent"):
+		set_meta("shrine_shot", true)
 	faction_id = p_faction_id
 	damage = p_damage
 	proj_type = p_type
@@ -196,6 +198,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _award_training(attacker: Node, target: Node3D, previous_hp: float, downed: bool = false) -> void:
+	if target.has_meta("shrine_opponent"):
+		return
 	if is_instance_valid(attacker) and attacker.has_method("award_combat_training") \
 			and is_instance_valid(target) and (target.hp < previous_hp or downed):
 		attacker.award_combat_training()

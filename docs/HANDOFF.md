@@ -1,4 +1,4 @@
-# Christ Fallow — Engineering Handoff (27 November 2026)
+# Christ Fallow — Engineering Handoff (28 November 2026)
 
 Read the resume section first. Then read the overhaul plan for the current phase, and the engineering guide for runtime rules. [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -6,7 +6,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ## Resume development
 
-**Gate G2 is approved, Phase O5 is complete (`overhaul-o5`), and Phase O6 (Map UI) is implemented and verified pending owner visual capture review before tagging `overhaul-o6`.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout (`overhaul-o3`). O0, O1, O2, O13, and O4a (`overhaul-o4a`) are complete. The owner accepted O4b on 26 November 2026 (`overhaul-o4b`). On 27 November 2026, Phase O5 (`C6` 30-versus-30 60 fps battle gate, `--procedural-roster` retirement, and full O5 verification sweep) closed cleanly and was tagged `overhaul-o5`. On 28 November 2026, Phase O6 (`M1–M26`, `W22`, `W38` — hide-and-ochre World Map with Valley/District/Close zoom bands, 3-state fog and persistent `last_known_camps`, `MapRoutePlanner` with dotted unknown stretches and foot/mounted ETA, 3D smoke-column `WaypointBeacon` + auto-travel, `MapAlerts`, `80 m` / `150 m` Valley Radar with edge arrows, keyboard controls, legend preference, Diplomacy jump, Reduced Motion, and Arena rules) passed the full M25 Forward+ Vulkan matrix and O6 regressions ([O6 ledger](#o6-map-ui-verification)) pending owner capture review. On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
+**Gate G2 is approved. O5, O6, and O7 are complete at their local checkpoint tags.** On 25 November 2026, the owner accepted the Crown Ridges playable blockout (`overhaul-o3`). O0, O1, O2, O13, and O4a (`overhaul-o4a`) are complete. The owner accepted O4b on 26 November 2026 (`overhaul-o4b`). On 27 November 2026, Phase O5 (`C6` 30-versus-30 60 fps battle gate, `--procedural-roster` retirement, and full O5 verification sweep) closed cleanly and was tagged `overhaul-o5`. On 28 November 2026, Phase O6 (`M1–M26`, `W22`, `W38` — hide-and-ochre World Map with Valley/District/Close zoom bands, 3-state fog and persistent `last_known_camps`, `MapRoutePlanner` with dotted unknown stretches and foot/mounted ETA, 3D smoke-column `WaypointBeacon` + auto-travel, `MapAlerts`, `80 m` / `150 m` Valley Radar with edge arrows, keyboard controls, legend preference, Diplomacy jump, Reduced Motion, and Arena rules) passed the full M25 Forward+ Vulkan matrix and O6 regressions ([O6 ledger](#o6-map-ui-verification)). The owner approved the zoom-band captures and `overhaul-o6` points to `a33c33a`. On 28 November O7 completed seeded placements, shrines, landmark effects, and eight regional apexes. [O7 verification](#o7-world-systems-verification) On 24 November the owner approved Crown Ridges at G1, all 13 GA-V voice takes, and the knockback table. The WAVs, import metadata, and manifest from `510aec3` are integrated.
 
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
@@ -33,7 +33,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 ### Visual review decisions (26 November 2026)
 
 - **Arena controls.** The owner selected layout B. O5e uses left click to attack, `I` to inspect, right-drag to look, `F` for javelins, and `G` then `1–5` to issue warband orders. Run the planned Arena trials with A as the baseline and teach B in the opening tutorial. [Control spec](CURRENT_FEATURES.md#binding-alternatives-to-prototype)
-- **Map and world art.** The owner liked the map and radar preview, Awakening Valley and Sunbough Forest blockouts, and all eight G3 dressing references. Use the reviewed references. The final map captures and readability checks, GV playthrough, and dressed-region captures and performance checks are open. [O6](OVERHAUL_PLAN.md#o6--map-ui) · [GV](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [G3](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
+- **Map and world art.** The owner liked the map and radar preview, Awakening Valley and Sunbough Forest blockouts, and all eight G3 dressing references. Use the reviewed references. The owner approved the final map zoom-band captures. The GV playthrough, dressed-region captures, and performance checks are open. [O6](OVERHAUL_PLAN.md#o6--map-ui) · [GV](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [G3](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
 - **Riding.** The owner liked the current Deer, Boar, and Mammoth rides and asked for Triceratops after Mammoth, then a flying mount. O11 still needs to settle the unlocks, flying species, and rider eligibility. [O11](OVERHAUL_PLAN.md#o11--mounted-units)
 
 ### Next actions
@@ -41,13 +41,13 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Complete Phase O6 owner review, then proceed to Phase O7 and the vertical slice.** Phase O5 is closed and tagged `overhaul-o5`. Phase O6 (Map UI) is implemented and passed the full M25 `(90%, 110%) × (1280×720, 1600×900, 1920×810)` Forward+ Vulkan verification matrix and all O6 regressions with exit `0`; complete owner review of the O6 zoom-band/radar/rally captures and one manual playthrough before tagging `overhaul-o6`, then continue through [O7](OVERHAUL_PLAN.md#o7--world-systems-and-content) and the Awakening Valley / Sunbough Forest vertical slice while keeping O14–O16 queued after O12. [O6 ledger](#o6-map-ui-verification) · [O5 exit ledger](#o5-exit-verification)
+2. **Continue the Awakening Valley / Sunbough Forest vertical slice.** O6 and O7 have local checkpoints. Keep O14–O16 queued after O12. [O7 ledger](#o7-world-systems-verification) · [O6 ledger](#o6-map-ui-verification)
 
 3. **Prepare the Awakening Valley and Sunbough Forest vertical slice.** The asset agent's Wave 6–9 exports are approved and Wave 10A–10D exports are staged on `overhaul-assets`. The final runtime assets are needed in `assets/` for the near-final GV gallery. The gameplay branch can use procedural previews for the economy, map, shrine, and combat work while the asset agent handles promotion. [Vertical slice](OVERHAUL_PLAN.md#vs--vertical-slice-gate-gv) · [Approved G2 gallery](../captures/galleries/g2/crown-ridges/index.html)
 
 ### O6 Map UI verification
 
-Phase O6 (`M1–M26`, `W22`, `W38`) passed the full M25 `(90%, 110%) × (1280×720, 1600×900, 1920×810)` Forward+ Vulkan readability matrix (`verify_map_fog.gd` and `verify_warband_rally.gd`) plus all five O6 regression suites sequentially on Forward+ Vulkan (`--path . --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync`, isolated `%TEMP%\cfo6_*` as `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`, `--height-dir=%TEMP%\cf-o4b-tiles`), pending owner visual capture review before tagging `overhaul-o6`.
+Phase O6 (`M1–M26`, `W22`, `W38`) passed the full M25 `(90%, 110%) × (1280×720, 1600×900, 1920×810)` Forward+ Vulkan readability matrix (`verify_map_fog.gd` and `verify_warband_rally.gd`) plus all five O6 regression suites sequentially on Forward+ Vulkan (`--path . --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync`, isolated `%TEMP%\cfo6_*` as `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`, `--height-dir=%TEMP%\cf-o4b-tiles`). The owner approved the zoom-band captures and `overhaul-o6` marks `a33c33a`.
 
 | Script | Engine / extra args | Game args | Outcome & assertions | Log |
 | --- | --- | --- | --- | --- |
@@ -63,6 +63,54 @@ Phase O6 (`M1–M26`, `W22`, `W38`) passed the full M25 `(90%, 110%) × (1280×7
 | `verify_arena_trials` | `--disable-render-loop` | — | Exit `0` (`135` checks PASS) | `%TEMP%\cfo6_logs\verify_arena_trials.log` |
 | `verify_first_person_pov` | — | — | Exit `0` (`140` PASS, `FIRST PERSON POV VERIFICATION PASSED`) | `%TEMP%\cfo6_logs\verify_first_person_pov.log` |
 | `verify_overhaul_grounding` | — | — | Exit `0` (`18` PASS, `CROWN RIDGES GAMEPLAY GROUNDING PASSED`) | `%TEMP%\cfo6_logs\verify_overhaul_grounding.log` |
+
+### O7 World systems verification
+
+Use Windows PowerShell 5.1 and run each Godot case to completion before starting the next. The verified 4.3 console executable ran Forward+ Vulkan on AMD Radeon Graphics. Each case had fresh `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` and a pre-created capture directory. The runs reused the baked tiles in `%TEMP%\cf-o4b-tiles`.
+
+```powershell
+$godot = $env:GODOT_EXE
+if (-not $godot) { $godot = Join-Path $env:LOCALAPPDATA 'Godot\Godot_v4.3-stable_win64_console.exe' }
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+if (-not (Test-Path $tiles)) {
+    New-Item -ItemType Directory -Path $tiles | Out-Null
+    & $godot --headless --path . --script res://scripts/tools/bake_overhaul_heightfield.gd -- "--out-dir=$tiles"
+    if ($LASTEXITCODE -ne 0) { throw 'Crown Ridges heightfield bake failed.' }
+}
+$logRoot = Join-Path $env:TEMP 'cfo7-reproduce'
+$cases = @('world_systems', 'map_fog', 'warband_rally', 'campaign_save', 'wildcard_promotions',
+    'distance_rings', 'distant_colonies', 'overhaul_grounding', 'arena_trials')
+foreach ($name in $cases) {
+    $run = Join-Path $logRoot $name
+    if (Test-Path $run) { throw "Use a fresh directory for $name." }
+    New-Item -ItemType Directory -Force -Path "$run\cap" | Out-Null
+    $env:APPDATA = $run
+    $env:CHRIST_FALLOW_QA_APPDATA = $run
+    $resolution = if ($name -eq 'world_systems') { '1600x900' } else { '1280x720' }
+    $flags = @()
+    if ($name -in @('campaign_save', 'distance_rings', 'distant_colonies', 'arena_trials')) {
+        $flags += '--disable-render-loop'
+    }
+    & $godot --path . --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 60 --disable-vsync --resolution $resolution @flags --script "res://scripts/tools/verify_$name.gd" --log-file "$run\godot.log" -- "--height-dir=$tiles" "--out-dir=$run\cap"
+    if ($LASTEXITCODE -ne 0) { throw "$name failed with exit $LASTEXITCODE." }
+}
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check_binary_budget.ps1 -Staged
+```
+
+| Script | Assertions | Log |
+| --- | --- | --- |
+| `verify_world_systems` | 133 checks for seeded placements, shrine confirmation and all four encounters, warband combat, reward and failure rules, dormant and spent states, v5 reloads, landmark effects, and eight apexes. Two intervals on each main road took 48.67–49.88 s on foot. | `%TEMP%\cfo7-regression\world_systems\godot.log` |
+| `verify_map_fog` | 123 checks for 3-state fog, scouting and map input, and warm and cold v5 restores | `%TEMP%\cfo7-regression\map_fog\godot.log` |
+| `verify_warband_rally` | 50 checks for squad selection and orders, ford and gate traversal, truce, reload, and Arena map rules | `%TEMP%\cfo7-regression\warband_rally\godot.log` |
+| `verify_campaign_save` | 190 checks for campaign entry points, snapshot validation, compatibility, and persistence | `%TEMP%\cfo7-regression\campaign_save\godot.log` |
+| `verify_wildcard_promotions` | 54 checks for solid beacon bases and open fords, cache prompts and rewards, blueprints, and quickload and Continue | `%TEMP%\cfo7-regression\wildcard_promotions\godot.log` |
+| `verify_distance_rings` | 21 checks for rival, wildlife, and nomad scaling and idempotent warm and cold restore | `%TEMP%\cfo7-regression\distance_rings\godot.log` |
+| `verify_distant_colonies` | 25 checks for colony hysteresis, combat, conservation, and v5 restore. Live and simplified resources differed by 7.8%, with matching power, population, and raid target. | `%TEMP%\cfo7-regression\distant_colonies\godot.log` |
+| `verify_overhaul_grounding` | 20 checks for terrain contact, camera and chieftain movement, lava, wildlife, and NPC routing | `%TEMP%\cfo7-regression\overhaul_grounding\godot.log` |
+| `verify_arena_trials` | 135 checks for Arena controls, combat isolation, Sandjaw's separate head volume, and bout cleanup on reload | `%TEMP%\cfo7-regression\arena_trials\godot.log` |
+| `check_binary_budget.ps1 -Staged` | `BINARY BUDGET OK` | `%TEMP%\cfo7-regression\binary-budget.log` |
+
+All nine Godot runs and the staged binary budget exited `0`. The Vulkan logs include the shader-cache write diagnostic also seen in O6. The dedicated verifier captured the confirmation card at `%TEMP%\cfo7-regression\world_systems\cap\shrine-confirmation.png`.
 
 ### O5 exit verification
 

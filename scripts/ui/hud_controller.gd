@@ -329,6 +329,14 @@ func submit_warband_order(order: int) -> void:
 	close_order_strip()
 
 
+func try_shrine_interaction(leader: Node3D) -> bool:
+	var id: String = GameState.shrines.nearby_armed(GameState, leader)
+	if id.is_empty():
+		return false
+	_overlays.confirm_shrine(id, leader)
+	return true
+
+
 func blocks_world_input() -> bool:
 	return _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
 

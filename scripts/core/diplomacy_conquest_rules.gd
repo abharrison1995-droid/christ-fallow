@@ -2,6 +2,7 @@ extends RefCounted
 ## Diplomacy, opinion scoring, tribute delivery, rebel founding, leader succession,
 ## conquest resolution, and valley victory/defeat evaluation for GameState.
 
+const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 
@@ -255,6 +256,8 @@ static func is_hostile(state: Node, a: int, b: int) -> bool:
 		return false
 	if (a == 0 and b == -2) or (a == -2 and b == 0):
 		return true
+	if a == WorldPlacement.OPPONENT_FACTION or b == WorldPlacement.OPPONENT_FACTION:
+		return maxi(a, b) >= 0
 	if a == -2 or b == -2:
 		return false
 	if a == 5 or b == 5:

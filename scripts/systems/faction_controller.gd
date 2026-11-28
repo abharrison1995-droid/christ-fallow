@@ -228,15 +228,18 @@ func _process_caveman_faction(delta: float) -> void:
 	if caves.is_empty():
 		return
 
-	var cave: Node = caves[randi() % caves.size()]
-	var cave_scale: float = DistanceRingRules.nomad_scale(DistanceRingRules.ring_at_pos(GameState, cave.global_position))
+	var cave: Node3D = caves[randi() % caves.size()]
+	var origin := cave.to_global(Vector3(0, 0, 5.5))
+	if GameState.campaign_seed > 0 and randi_range(0, 2) != 0:
+		origin = GameState.factions[5]["camp_position"]
+	var cave_scale: float = DistanceRingRules.nomad_scale(DistanceRingRules.ring_at_pos(GameState, origin))
 	var pack_size := mini(remaining, randi_range(RivalRules.CAVEMAN_PACK_MIN[pressure], RivalRules.CAVEMAN_PACK_MAX[pressure]))
 	for i in range(pack_size):
 		var offset := Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0))
 		var gender := GameData.Gender.MALE if i % 2 == 0 else GameData.Gender.FEMALE
 		var archetype := GameData.FLINTMASK_SCOUT if i == pack_size - 1 else ""
 		var title := "Flintmask Scout" if not archetype.is_empty() else ""
-		var caveman: Node = spawn_colonist(cave.global_position + offset, GameData.Lineage.CAVEMAN, gender, GameData.Role.WARRIOR,
+		var caveman: Node = spawn_colonist(origin + offset, GameData.Lineage.CAVEMAN, gender, GameData.Role.WARRIOR,
 			false, false, true, title, archetype)
 		if caveman != null and not is_equal_approx(cave_scale, 1.0):
 			caveman.base_hp_stat *= cave_scale

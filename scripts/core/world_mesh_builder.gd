@@ -10,6 +10,17 @@ const WILDLIFE_MODELS := {
 	"EMBERCREST_RAPTOR": "velociraptor_embercrest",
 	"SANDJAW_TYRANNOSAURUS": "tyrannosaurus_sandjaw",
 }
+# Coat, body dimensions, body height, and silhouette for procedural regional apexes.
+const APEX_BLOCKOUTS := {
+	"CROWNED_STAG": [Color("94704c"), Vector3(0.9, 1.08, 2.4), 1.46, "antlers"],
+	"SHADOW_STALKER": [Color("443945"), Vector3(0.8, 0.85, 2.6), 0.92, "fangs"],
+	"MIRE_LEVIATHAN": [Color("577254"), Vector3(1.45, 0.68, 3.9), 0.62, "snout"],
+	"IRON_AUROCHS": [Color("504b4a"), Vector3(1.4, 1.38, 2.76), 1.44, "horns"],
+	"EMBERCREST_RAPTOR": [Color("b65b3d"), Vector3(0.67, 0.62, 1.5), 0.86, "beak"],
+	"OCHRE_TERRORBIRD": [Color("d39445"), Vector3(0.84, 1.14, 1.56), 1.31, "beak"],
+	"FROST_MEGACEROPS": [Color("a9a092"), Vector3(1.6, 1.48, 3.1), 1.45, "horns"],
+	"BOG_SNAPPER": [Color("4f5941"), Vector3(1.72, 0.98, 2.85), 0.73, "shell"],
+}
 const RESOURCE_MODELS := {"TREE": "windbent_pine", "STONE": "moss_limestone", "BERRY_BUSH": "berry_thicket"}
 static var _psx_material_cache: Dictionary = {}
 
@@ -1075,8 +1086,9 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 	anim_pivot.name = "AnimalPivot"
 	anim_pivot.rotation_degrees.y = 180.0
 	root.add_child(anim_pivot)
-	if WILDLIFE_MODELS.has(animal_type):
-		var model := _instantiate_model("res://assets/models/wildlife/%s.glb" % WILDLIFE_MODELS[animal_type])
+	var model_key: String = WILDLIFE_MODELS.get(animal_type, "apex_" + animal_type.to_lower() if APEX_BLOCKOUTS.has(animal_type) else "")
+	if not model_key.is_empty():
+		var model := _instantiate_model("res://assets/models/wildlife/%s.glb" % model_key)
 		if model != null:
 			var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 			if player != null and (player.has_animation(&"Bite") or player.has_animation(&"Idle")):
@@ -1084,8 +1096,14 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 				_apply_psx_glb_materials(model)
 				model.rotation.y = PI  # The existing procedural pivot turns +Z models around.
 				anim_pivot.add_child(model)
+				if APEX_BLOCKOUTS.has(animal_type) and model.find_children("HitZone_*", "MeshInstance3D", true, false).is_empty():
+					_add_imported_apex_zones(model)
 				return root
 			model.free()
+
+	if APEX_BLOCKOUTS.has(animal_type):
+		_build_apex_blockout(mf, anim_pivot, animal_type)
+		return root
 
 	match animal_type:
 		"DEER":
@@ -1124,7 +1142,7 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 			mf.add_mesh(anim_pivot, tusk, Vector3(-0.18, 0.58, 0.56), tusk_mat, Vector3(45.0, 0.0, 0.0))
 			mf.add_mesh(anim_pivot, tusk, Vector3(0.18, 0.58, 0.56), tusk_mat, Vector3(45.0, 0.0, 0.0))
 
-		"WOLF", "REEDJAW", "EMBERCREST_RAPTOR":
+		"WOLF", "REEDJAW":
 			var mat: StandardMaterial3D = mf.make_mat(Color(0.45, 0.47, 0.50), 0.88)
 			var body := CapsuleMesh.new()
 			body.radius = 0.28
@@ -1196,6 +1214,94 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 					mf.add_mesh(anim_pivot, leg, Vector3(x, 0.50, z), fur)
 
 	return root
+
+
+static func _build_apex_blockout(mf: Node, pivot: Node3D, species: String) -> void:
+	var profile: Array = APEX_BLOCKOUTS[species]
+	var coat: Material = mf.make_mat(profile[0], 0.93)
+	var pale: Material = mf.make_mat(Color("c6ad87"), 0.87)
+	var body_size: Vector3 = profile[1]
+	var h: float = profile[2]
+	var style: String = profile[3]
+	var body := Vector3(0, h, 0)
+	var head := Vector3(0, h * (1.53 if style == "antlers" or style == "beak" else 1.06), body_size.z * 0.54)
+	var head_size := Vector3(body_size.x * 0.65, body_size.y * 0.57, body_size.z * 0.37)
+	_apex_shape(mf, pivot, body, body_size, coat)
+	_apex_shape(mf, pivot, head, head_size, coat)
+	_apex_shape(mf, pivot, body.lerp(head, 0.66), head_size * 0.85, coat)
+	var skeleton := Skeleton3D.new()
+	pivot.add_child(skeleton)
+	_apex_zone(skeleton, "Body", "Body", body, body_size * 0.80)
+	_apex_zone(skeleton, "Head", "Head", head, head_size * 0.93)
+	var pairs := [-0.76, 0.78] if style != "beak" else [0.0]
+	for i in range(pairs.size()):
+		for side in [-1.0, 1.0]:
+			var leg := Vector3(body_size.x * 0.34 * side, h * 0.43, body_size.z * 0.42 * pairs[i])
+			var leg_size := Vector3(body_size.x * 0.23, h * 0.89, body_size.x * 0.27)
+			_apex_shape(mf, pivot, leg, leg_size, coat)
+			var suffix := ("Fore." if i == 1 else "Hind.") + ("L" if side < 0 else "R")
+			_apex_zone(skeleton, suffix, "Legs_" + suffix.replace(".", "_"), leg, leg_size * 1.14)
+	if style == "snout" or style == "beak" or style == "shell":
+		var snout := head + Vector3(0, -head_size.y * 0.18, head_size.z * 0.51)
+		_apex_shape(mf, pivot, snout, head_size * Vector3(0.69, 0.57, 0.95), pale)
+	if style == "shell":
+		_apex_shape(mf, pivot, body + Vector3.UP * body_size.y * 0.29, body_size * Vector3(1.15, 0.83, 1.0), coat)
+	elif style == "horns" or style == "antlers" or style == "fangs":
+		for side in [-1.0, 1.0]:
+			var horn := PrismMesh.new()
+			horn.size = head_size * Vector3(0.38, 1.30, 0.32)
+			var above := -1.0 if style == "fangs" else 1.0
+			mf.add_mesh(pivot, horn, head + Vector3(side * head_size.x * 0.55, above * head_size.y * 0.68, 0), pale,
+				Vector3(0, 0, -side * 28.0 if above > 0.0 else 180.0))
+	if style in ["beak", "snout", "fangs"]:
+		var tail := _apex_shape(mf, pivot, body + Vector3(0, -0.1, -body_size.z * 0.68),
+			body_size * Vector3(0.34, 0.36, 0.76), coat)
+		tail.rotation.x = 0.18
+
+
+static func _apex_shape(mf: Node, parent: Node3D, at: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
+	var bulb := SphereMesh.new()
+	bulb.height = 2.0
+	bulb.radius = 1.0
+	bulb.radial_segments = 9
+	bulb.rings = 4
+	return mf.add_mesh(parent, bulb, at, material, Vector3.ZERO, "", dimensions * 0.5)
+
+
+static func _apex_zone(skeleton: Skeleton3D, bone: String, zone: String, center: Vector3, size: Vector3) -> void:
+	var index := skeleton.add_bone(bone)
+	skeleton.set_bone_rest(index, Transform3D(Basis.IDENTITY, center))
+	skeleton.set_bone_pose_position(index, center)
+	_attach_zone(skeleton, index, zone, size)
+
+
+static func _add_imported_apex_zones(model: Node3D) -> void:
+	# Earlier Embercrest rigs already supply the anchors. W6 exports replace these fallback boxes.
+	var skeleton := model.find_children("*", "Skeleton3D", true, false)
+	if skeleton.is_empty():
+		return
+	var rig := skeleton[0] as Skeleton3D
+	for i in range(rig.get_bone_count()):
+		var key := rig.get_bone_name(i)
+		if key == "Body":
+			_attach_zone(rig, i, "Body", Vector3(0.66, 0.65, 1.25))
+		elif key == "Head":
+			_attach_zone(rig, i, "Head", Vector3(0.4, 0.44, 0.63))
+		elif key.begins_with("UpperHind."):
+			_attach_zone(rig, i, "Legs_" + key.replace(".", "_"), Vector3(0.29, 0.58, 0.32))
+
+
+static func _attach_zone(skeleton: Skeleton3D, index: int, zone: String, size: Vector3) -> void:
+	var attachment := BoneAttachment3D.new()
+	skeleton.add_child(attachment)
+	attachment.bone_idx = index
+	var marker := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	marker.mesh = box
+	marker.name = "HitZone_" + zone
+	marker.hide()
+	attachment.add_child(marker)
 
 
 static func build_resource_node_mesh(mf: Node, node_type: String) -> Node3D:

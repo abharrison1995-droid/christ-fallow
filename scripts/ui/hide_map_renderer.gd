@@ -27,7 +27,7 @@ const BIOME_INK := {
 }
 const SITE_ICONS := {
 	"stones": "megalith", "vista": "vista", "ford": "ford", "cliff": "ochre_cliff",
-	"spring": "hot_spring", "bones": "giant_bones", "tree": "petrified_tree", "cave": "bone_cave",
+	"tar": "tar_pool", "spring": "hot_spring", "bones": "giant_bones", "tree": "petrified_tree", "cave": "bone_cave",
 	"falls": "waterfall", "lake": "lake", "volcano": "volcano", "cache": "obsidian_cache_active",
 	"apex": "apex_creature", "mountain": "pass", "pass": "pass", "canyon_mouth": "pass",
 	"bone_shrine": "shrine_armed", "ritual_site": "shrine_armed",
@@ -37,7 +37,7 @@ const PICTOGRAM_KINDS := [
 	"home_camp", "rival_camp", "ford", "pass", "bone_cave", "antler_beacon", "obsidian_cache_active",
 	"obsidian_cache_spent", "arena", "watchtower", "shaman_shack", "fish_weir", "outpost", "shrine_armed",
 	"shrine_dormant", "shrine_spent", "apex_creature", "landmark", "waypoint", "rally", "megalith", "vista",
-	"volcano", "hot_spring", "waterfall", "giant_bones", "petrified_tree", "ochre_cliff", "lake",
+	"volcano", "tar_pool", "hot_spring", "waterfall", "giant_bones", "petrified_tree", "ochre_cliff", "lake",
 ]
 const PICTOGRAM_ALIASES := {
 	"bone_shrine_armed": "shrine_armed", "ritual_site_armed": "shrine_armed",
@@ -511,6 +511,10 @@ static func draw_pictogram(surface: CanvasItem, kind: String, point: Vector2, si
 			surface.draw_colored_polygon(_pts(p, s, [Vector2(-0.25, -0.35), Vector2(0, 0.05), Vector2(0.25, -0.35)]), tint if custom else LAVA)
 			var plume := _pts(p, s, [Vector2(0, -0.4), Vector2(-0.2, -0.7), Vector2(0.12, -0.9), Vector2(-0.05, -1.1)])
 			surface.draw_polyline(plume, SEPIA, 1.8, true)
+		"tar_pool":
+			_poly(surface, _pts(p, s, [Vector2(-0.9, 0.45), Vector2(-0.63, -0.27),
+				Vector2(-0.23, -0.12), Vector2(0.32, -0.37), Vector2(0.83, 0.39), Vector2(0.43, 0.57)]), INK)
+			surface.draw_circle(p + Vector2(0.06, 0.24) * s, s * 0.13, PAPER_LIGHT)
 		"hot_spring":
 			var basin := PackedVector2Array()
 			for i in range(14):

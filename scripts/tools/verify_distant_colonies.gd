@@ -6,6 +6,7 @@ extends SceneTree
 
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const ColonySimulation = preload("res://scripts/core/colony_simulation.gd")
+const Layout = preload("res://scripts/core/world_layout.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -271,7 +272,7 @@ func _verify_parity(scene: PackedScene, main: Node) -> void:
 			root.add_child(main)
 			await process_frame
 		seed(4202)
-		_state.start_new_campaign("Ena", "Parity Probe %d" % pass_idx, Data.Lineage.CRAG_BORN)
+		_state.start_new_campaign("Ena", "Parity Probe %d" % pass_idx, Data.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, 4202)
 		_state.skip_awakening_guide()
 		_state.bandit_grace_remaining = 1200.0
 		_state.colony_simulation.auto_hysteresis = false

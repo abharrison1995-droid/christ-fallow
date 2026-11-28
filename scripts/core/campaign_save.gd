@@ -1,5 +1,6 @@
 extends RefCounted
 
+const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
@@ -99,7 +100,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"tutorial_assigned_role": TYPE_BOOL, "tutorial_cleaved": TYPE_BOOL, "tutorial_thrown": TYPE_BOOL,
 		"tutorial_ordered": TYPE_BOOL,
 		"builder_tip_shown": TYPE_BOOL, "wildlife": TYPE_ARRAY, "combat_commands": TYPE_DICTIONARY,
-		"signature_samples": TYPE_DICTIONARY,
+		"signature_samples": TYPE_DICTIONARY, "campaign_seed": TYPE_INT, "shrines": TYPE_DICTIONARY,
 		"pending_conquests": TYPE_ARRAY, "player_leader_id": TYPE_INT, "player_controller": TYPE_DICTIONARY,
 	}, false):
 		return {}
@@ -111,6 +112,10 @@ static func unpack(parsed: Variant) -> Dictionary:
 		if not is_finite(stamina) or stamina < 0.0 or stamina > 1.0:
 			return {}
 	if not is_loadable_version(saved_version(save)) or not Layout.has_layout(str(save.get("valley_layout_id", ""))):
+		return {}
+	if save.has("campaign_seed") and (int(save["campaign_seed"]) < 0 or int(save["campaign_seed"]) > WorldPlacement.MAX_SEED):
+		return {}
+	if save.has("shrines") and not _validate_shrines(save["shrines"]):
 		return {}
 	if not save.has_all(["wildlife", "combat_commands"]):
 		return {}
@@ -216,7 +221,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		animal["pos"] = _position(animal.get("pos"))
 		animal["home_pos"] = _position(animal.get("home_pos"))
-		if animal["pos"] == null or animal["home_pos"] == null or not GameData.WILDLIFE_DATA.has(animal["animal_type"]):
+		if animal["pos"] == null or animal["home_pos"] == null or not GameData.WILDLIFE_DATA.has(animal["animal_type"]) \
+				or animal["animal_type"] == "SANDJAW_TYRANNOSAURUS":
 			return {}
 		if not _unpack_livestock(animal, factions, legacy_clock):
 			return {}
@@ -230,6 +236,30 @@ static func unpack(parsed: Variant) -> Dictionary:
 				return {}
 			restored_rider = true
 	return save
+
+
+static func _validate_shrines(records: Dictionary) -> bool:
+	if records.size() < 12 or records.size() > 16:
+		return false
+	var source: Resource = load(Layout.SOURCE_PATH)
+	for id in records:
+		if not id is String:
+			return false
+		var site: Dictionary = source.item_by_id(source.shrine_candidates, id)
+		var record: Variant = records[id]
+		if site.is_empty() or not _matches(record, {"event": TYPE_STRING, "clears": TYPE_INT, "ready_at": TYPE_FLOAT}):
+			return false
+		var clears := int(record["clears"])
+		var ready := float(record["ready_at"])
+		if not record["event"] in WorldPlacement.EVENTS[site["kind"]] or clears < 0 or clears > 3:
+			return false
+		if ready < 0.0 or (ready > 0.0) != (clears in [1, 2]):
+			return false
+		var at: Vector2 = site["at"]
+		for colony in source.colonies:
+			if at.distance_squared_to(colony["at"]) < 300.0 ** 2:
+				return false
+	return true
 
 
 static func _scale_legacy_blessing_timer(owner: Dictionary, key: String, legacy_cooldown: float) -> void:

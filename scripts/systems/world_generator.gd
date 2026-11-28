@@ -6,6 +6,8 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
 const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
+const Placement = preload("res://scripts/core/world_placement.gd")
+const Sites = preload("res://scripts/systems/world_sites.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
@@ -18,6 +20,8 @@ var _psx_rect: ColorRect = null
 var _brightness_mult: float = 1.25
 var _terrain: Terrain
 var _appearance: Appearance
+var _world_sites: Sites
+var _resource_seed := -1
 var _resource_rng := RandomNumberGenerator.new()
 var _resource_models: Dictionary = {}
 var _light_phase := -1
@@ -203,6 +207,10 @@ func _ensure_terrain(focus: Vector3) -> void:
 		_appearance.add_water(geography)
 		_add_riverbank_reeds(geography, layout)
 		_add_landmarks(geography, layout)
+		_world_sites = Sites.new()
+		_world_sites.name = "WorldSites"
+		geography.add_child(_world_sites)
+		_world_sites.build_landmarks(layout)
 	_terrain.prepare_spawn_floor(focus)
 
 
@@ -238,7 +246,9 @@ func _add_landmarks(terrain: Node3D, layout: Layout) -> void:
 	_obsidian_cache.name = "ObsidianCache"
 	_obsidian_cache.position = layout.obsidian_cache_position
 	_obsidian_cache.rotation_degrees.y = -30.0
-	var cache_model := MeshFactory.build_environment_mesh("obsidian_cache")
+	var cache_model := MeshFactory.build_environment_mesh("landmark_obsidian_cache")
+	if cache_model == null:
+		cache_model = MeshFactory.build_environment_mesh("obsidian_cache")
 	if cache_model == null:
 		cache_model = MeshFactory.build_resource_node_mesh("FLINT")
 	_obsidian_cache.add_child(cache_model)
@@ -304,6 +314,7 @@ func update_signature_prompts(leader: Node3D) -> void:
 
 func populate_new_world() -> void:
 	_ensure_terrain(GameState.valley_layout.camp_position(0))
+	_world_sites.build_shrines(GameState)
 	sync_obsidian_cache()
 	if is_instance_valid(GameState.player_controller):
 		GameState.player_controller.attach_leader(null)
@@ -353,22 +364,30 @@ func _create_faction_controllers() -> void:
 
 func _spawn_resources_and_caves() -> void:
 	var layout := GameState.valley_layout
+	_resource_seed = GameState.campaign_seed
 	_resource_rng.seed = layout.source.height_seed
-	# Keep gathering supplies within walking distance of the five opening settlements.
-	_spawn_resource_cluster(layout.camp_position(0), 14.0, 28.0, [6, 4, 3, 5])
-	_spawn_resource_cluster(layout.camp_position(1), 24.0, 40.0, [6, 6, 4, 4])
-	_spawn_resource_cluster(layout.camp_position(2), 24.0, 40.0, [8, 4, 4, 5])
-	_spawn_resource_cluster(layout.camp_position(3), 24.0, 40.0, [8, 4, 3, 5])
-	_spawn_resource_cluster(layout.camp_position(4), 24.0, 40.0, [6, 5, 3, 6])
+	# The opening economy uses the established deposits and haul distances at all five settlements.
+	_spawn_resource_cluster(layout.camp_position(0), 14.0, 28.0, [6, 4, 3, 5], "", true)
+	_spawn_resource_cluster(layout.camp_position(1), 24.0, 40.0, [6, 6, 4, 4], "", true)
+	_spawn_resource_cluster(layout.camp_position(2), 24.0, 40.0, [8, 4, 4, 5], "", true)
+	_spawn_resource_cluster(layout.camp_position(3), 24.0, 40.0, [8, 4, 3, 5], "", true)
+	_spawn_resource_cluster(layout.camp_position(4), 24.0, 40.0, [6, 5, 3, 6], "", true)
+
+	if _resource_seed != Placement.LEGACY_SEED:
+		_resource_rng.seed = Placement.seeded_rng(_resource_seed, "resources").seed
 
 	for region in layout.source.regions:
 		var at := layout.at(region["at"])
-		_spawn_resource_cluster(at, 80.0, 250.0, [6, 3, 2, 2])
+		var counts: Array = [6, 3, 2, 2] if _resource_seed == Placement.LEGACY_SEED else Placement.RESOURCE_COUNTS[region["id"]]
+		var region_id: String = "" if _resource_seed == Placement.LEGACY_SEED else region["id"]
+		_spawn_resource_cluster(at, 80.0, 250.0, counts, region_id)
 	for site in layout.source.points_of_interest:
 		if site["kind"] == "resource":
-			_spawn_resource_cluster(layout.at(site["at"]), 9.0, 22.0, [1, 1, 1, 1])
-	for cave in layout.cave_positions:
-		_spawn_resource_node("CAVEMAN_CAVE", cave)
+			var region_id: String = "" if _resource_seed == Placement.LEGACY_SEED else site["region"]
+			_spawn_resource_cluster(layout.at(site["at"]), 9.0, 22.0, [1, 1, 1, 1], region_id)
+	for site in layout.source.landmarks:
+		if site["kind"] == "cave":
+			_world_sites.spawn_cave(site, layout, GameState.resources_container)
 	_spawn_signature_deposits(layout)
 
 
@@ -418,11 +437,12 @@ func _signature_ground(layout: Layout, anchor: Vector2, region: String) -> Vecto
 	return Vector3.INF
 
 
-func _spawn_resource_cluster(center: Vector3, min_r: float, max_r: float, counts: Array) -> void:
+func _spawn_resource_cluster(center: Vector3, min_r: float, max_r: float, counts: Array, region: String = "", opening: bool = false) -> void:
 	var types := ["TREE", "STONE", "FLINT", "BERRY_BUSH"]
 	for type in range(types.size()):
 		for i in range(counts[type]):
-			var point := _dry_spawn_point(center, min_r, max_r)
+			var point := _dry_spawn_point(center, min_r, max_r) if opening or _resource_seed == Placement.LEGACY_SEED else Placement.dry_point(
+				GameState.valley_nav, GameState.valley_layout, center, min_r, max_r, _resource_rng, region)
 			if point != Vector3.INF:
 				_spawn_resource_node(types[type], point)
 
@@ -460,13 +480,36 @@ func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
 
 func _spawn_wildlife() -> void:
 	var layout := GameState.valley_layout
+	var rng := Placement.seeded_rng(GameState.campaign_seed, "herds")
 	for territory in layout.wildlife_territories():
 		var center := layout.at(territory[1])
+		var region := layout.source.region_at(territory[1])
+		var herd := Placement.dry_point(GameState.valley_nav, layout, center, 4.0, 35.0, rng, region)
+		if herd == Vector3.INF:
+			continue
 		for i in range(territory[2]):
-			var point := _dry_spawn_point(center, 1.0, 16.0)
+			var point := Placement.dry_point(GameState.valley_nav, layout, herd, 2.0, 13.0, rng, region)
 			if point != Vector3.INF:
 				var animal := _spawn_animal(territory[0], point)
 				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
+	_spawn_regional_apexes()
+
+
+func _spawn_regional_apexes(include_embercrest: bool = true) -> void:
+	var layout := GameState.valley_layout
+	for region: String in Placement.APEXES:
+		var profile: Array = Placement.APEXES[region]
+		if not include_embercrest and profile[0] == "EMBERCREST_RAPTOR":
+			continue
+		var center := layout.at(profile[1])
+		if not Placement.is_dry(GameState.valley_nav, center) or layout.source.region_at(profile[1]) != region:
+			var rng := Placement.seeded_rng(0, region)
+			center = Placement.dry_point(GameState.valley_nav, layout, center, 0.0, 140.0, rng, region)
+		if center == Vector3.INF:
+			push_warning("No dry apex lair in " + region)
+			continue
+		var animal := _spawn_animal(profile[0], center)
+		animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, center)))
 
 
 func _spawn_animal(animal_type: String, pos: Vector3) -> CharacterBody3D:
@@ -485,27 +528,69 @@ func _spawn_player_awakening() -> void:
 	if GameState.player_controller != null:
 		GameState.player_controller.setup(leader)
 
-	# Spawn wild local men & women around the awakening glade waiting to be recruited
+	spawn_daily_wanderers(1)
+
+
+func spawn_daily_wanderers(day: int) -> void:
+	var layout := GameState.valley_layout
+	var origin := layout.camp_position(0)
+	var rng := Placement.seeded_rng(GameState.campaign_seed, "wanderers:%d" % day)
+	var spread := Placement.wanderer_range(day)
+	var lineages: Array = [GameState.factions[0]["primary_lineage"], GameState.factions[0]["primary_lineage"],
+		GameData.Lineage.ASH_WALKER, GameData.Lineage.FEN_TIDAL, GameData.Lineage.STALKER, GameData.Lineage.CRAG_BORN]
+	if day > 1:
+		# Keep the wilderness population bounded even in campaigns that never recruit.
+		var waiting := GameState.get_faction_units(-1).size()
+		if waiting >= 24:
+			return
+		lineages = [GameData.PLAYABLE_LINEAGES[rng.randi_range(0, GameData.PLAYABLE_LINEAGES.size() - 1)],
+			GameData.PLAYABLE_LINEAGES[rng.randi_range(0, GameData.PLAYABLE_LINEAGES.size() - 1)]]
+	var picked: Array[Vector3] = []
+	var zone := layout.source.awakening_area if day == 1 else Rect2()
 	var u_script := load("res://scripts/entities/human_unit.gd")
-	var wanderer_configs := [
-		{"offset": Vector3(-5.0, 0.0, -4.0), "gender": GameData.Gender.FEMALE, "lineage": f0["primary_lineage"]},
-		{"offset": Vector3(5.5, 0.0, -3.5), "gender": GameData.Gender.MALE, "lineage": f0["primary_lineage"]},
-		{"offset": Vector3(-7.0, 0.0, 4.0), "gender": GameData.Gender.FEMALE, "lineage": GameData.Lineage.ASH_WALKER},
-		{"offset": Vector3(6.0, 0.0, 5.0), "gender": GameData.Gender.MALE, "lineage": GameData.Lineage.FEN_TIDAL},
-		{"offset": Vector3(0.0, 0.0, -7.5), "gender": GameData.Gender.FEMALE, "lineage": GameData.Lineage.STALKER},
-		{"offset": Vector3(-3.0, 0.0, 7.0), "gender": GameData.Gender.MALE, "lineage": GameData.Lineage.CRAG_BORN},
-	]
-	for wc in wanderer_configs:
-		var u := CharacterBody3D.new()
-		u.set_script(u_script)
-		GameState.units_container.add_child(u)
-		u.setup({
-			"faction_id": -1,
-			"pos": start_pos + wc["offset"],
-			"gender": wc["gender"],
-			"lineage": wc["lineage"],
-			"role": GameData.Role.FORAGER,
-		})
+	for i in range(lineages.size()):
+		for attempt in range(16):
+			var point := Placement.dry_point(GameState.valley_nav, layout, origin, spread.x, spread.y, rng, "", zone)
+			if point == Vector3.INF or not picked.all(func(at: Vector3) -> bool: return at.distance_squared_to(point) > 2.5 ** 2):
+				continue
+			if day == 1 and not GameState.valley_nav.can_traverse(origin, point):
+				continue
+			if day > 1 and layout.source.colonies.any(func(camp: Dictionary) -> bool:
+					return Vector2(point.x, point.z).distance_squared_to(camp["at"]) < 90.0 ** 2):
+				continue
+			picked.append(point)
+			var unit := CharacterBody3D.new()
+			unit.set_script(u_script)
+			GameState.units_container.add_child(unit)
+			unit.setup({"faction_id": -1, "pos": point, "gender": GameData.Gender.FEMALE if i % 2 == 0 else GameData.Gender.MALE,
+				"lineage": lineages[i], "role": GameData.Role.FORAGER})
+			break
+
+
+func visit_landmarks(delta: float) -> void:
+	if is_instance_valid(_world_sites):
+		_world_sites.visit_landmarks(GameState, delta)
+
+
+func landmark_movement_multiplier(unit: Node3D) -> float:
+	return _world_sites.movement_multiplier(unit.global_position) if is_instance_valid(_world_sites) else 1.0
+
+
+func update_shrine_prompt(leader: Node3D) -> void:
+	if is_instance_valid(_world_sites):
+		_world_sites.update_shrines(GameState, leader)
+
+
+func shrine_interact_position(id: String) -> Vector3:
+	return _world_sites.interact_position(id)
+
+
+func flash_shrine(id: String) -> void:
+	_world_sites.flash_shrine(id)
+
+
+func spawn_shrine_animal(species: String, point: Vector3) -> CharacterBody3D:
+	return _spawn_animal(species, point)
 
 
 func _spawn_rival_colonies() -> void:
@@ -559,6 +644,7 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 			focus = unit["pos"]
 			break
 	_ensure_terrain(focus)
+	_world_sites.build_shrines(GameState)
 	sync_obsidian_cache()
 	if GameState.player_controller != null:
 		GameState.player_controller.exit_build_mode()
@@ -575,6 +661,10 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 			GameState.wildlife_container,
 			GameState.projectiles_container,
 		])
+		if _resource_seed != GameState.campaign_seed:
+			_signature_deposits.clear()
+			_clear_containers([GameState.resources_container])
+			_spawn_resources_and_caves()
 
 	for fid in GameState.faction_controllers.keys():
 		var fc: Node = GameState.faction_controllers[fid]
@@ -586,6 +676,8 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		for entry in save["wildlife"]:
 			var animal := _spawn_animal(entry["animal_type"], entry["pos"])
 			animal.restore_snapshot(entry)
+		if not save.has("campaign_seed") and not save.has("shrines"):
+			_spawn_regional_apexes(false)
 	else:
 		_spawn_wildlife()
 

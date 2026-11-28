@@ -8,6 +8,7 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const Placement = preload("res://scripts/core/world_placement.gd")
 const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
@@ -26,6 +27,9 @@ var projectile_head_radius := 0.0
 var is_aggro: bool = false
 var flees_when_hit: bool = true
 var is_boss: bool = false
+var regional_apex := false
+var _home_range := 14.0
+var _home_region := ""
 var is_dead: bool = false
 var is_arena_opponent: bool = false
 var home_pos: Vector3 = Vector3.ZERO
@@ -123,6 +127,8 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	is_aggro = bool(data["aggro"])
 	flees_when_hit = bool(data["flee"])
 	is_boss = bool(data["is_boss"])
+	regional_apex = data.get("regional_apex") == true
+	_sync_home_range()
 	_attack_cooldown = float(data.get("attack_cooldown", 1.6 if is_boss else 1.25))
 	_attack_reach = float(data.get("attack_reach", 3.1 if is_boss else 1.9))
 	_attack_windup = float(data.get("attack_windup", 0.0))
@@ -220,6 +226,8 @@ func apply_ring_scale(p_scale: float) -> void:
 func restore_snapshot(snapshot: Dictionary) -> void:
 	apply_ring_scale(float(snapshot.get("ring_scale", 1.0)))
 	home_pos = snapshot["home_pos"]
+	_roam_target = home_pos
+	_sync_home_range()
 	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)
 	rotation.y = float(snapshot["rot_y"])
 	owner_faction = int(snapshot.get("owner_faction", -1))
@@ -232,6 +240,24 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 		flees_when_hit = false
 		_sync_livestock_size()
 	set_rider(int(snapshot.get("rider_unit_id", 0)))
+
+
+func _sync_home_range() -> void:
+	if not regional_apex:
+		return
+	for region: String in Placement.APEXES:
+		var profile: Array = Placement.APEXES[region]
+		if profile[0] == animal_type:
+			_home_region = region
+			_home_range = profile[2]
+			break
+
+
+func _in_home_range(at: Vector3) -> bool:
+	if not regional_apex or has_meta("shrine_opponent") or is_arena_opponent:
+		return true
+	var dxz := Vector2(at.x - home_pos.x, at.z - home_pos.z)
+	return dxz.length_squared() <= _home_range ** 2 and GameState.valley_layout.source.region_at(Vector2(at.x, at.z)) == _home_region
 
 
 func serialize() -> Dictionary:
@@ -255,7 +281,7 @@ func serialize() -> Dictionary:
 
 
 func can_interact(faction_id: int) -> bool:
-	if is_arena_opponent or is_dead:
+	if is_arena_opponent or is_dead or has_meta("shrine_opponent"):
 		return false
 	if is_trained_mount(faction_id):
 		return rider_unit_id == 0
@@ -568,7 +594,7 @@ func _die(killer: Node, killer_faction: int) -> void:
 	var data: Dictionary = GameData.WILDLIFE_DATA.get(animal_type, {})
 	var yields: Dictionary = data.get("yield", {"food": 12, "hide": 4, "bone": 2})
 
-	if not is_arena_opponent and GameState.factions.has(killer_faction):
+	if not is_arena_opponent and not has_meta("shrine_opponent") and GameState.factions.has(killer_faction):
 		var mult := 1.0
 		if GameState.has_building(killer_faction, "FORAGER_LODGE", true):
 			mult += 0.25
@@ -749,7 +775,8 @@ func _physics_process(delta: float) -> void:
 		desired_vel = _flee_dir * move_speed * 1.25
 	else:
 		if typeof(_target_unit) != TYPE_NIL and (not is_instance_valid(_target_unit) or not ArenaRules.allows_attack(self, _target_unit) \
-				or _target_unit.is_dead or _target_unit.is_wounded or global_position.distance_to(_target_unit.global_position) > 28.0):
+				or _target_unit.is_dead or _target_unit.is_wounded or not _in_home_range(_target_unit.global_position) \
+				or global_position.distance_to(_target_unit.global_position) > 28.0):
 			_set_aggro_target(null)
 
 		if _target_unit == null and is_aggro and _prey_scan_cd <= 0.0:
@@ -766,6 +793,12 @@ func _physics_process(delta: float) -> void:
 			elif _attack_cd <= 0.0:
 				_perform_attack(_target_unit)
 				_attack_cd = _attack_cooldown
+		elif has_meta("shrine_opponent"):
+			var leader: Node3D = GameState.get_faction_leader(0)
+			if is_instance_valid(leader):
+				var to_leader := leader.global_position - global_position
+				to_leader.y = 0.0
+				desired_vel = to_leader.normalized() * (move_speed * 0.72)
 		elif is_arena_opponent:
 			var to_center := home_pos - global_position
 			to_center.y = 0.0
@@ -781,7 +814,10 @@ func _physics_process(delta: float) -> void:
 				_roam_wait -= delta
 				if _roam_wait <= 0.0:
 					_roam_wait = randf_range(2.0, 5.5)
-					_roam_target = home_pos + Vector3(randf_range(-14.0, 14.0), 0.0, randf_range(-14.0, 14.0))
+					_roam_target = home_pos + Vector3(randf_range(-_home_range, _home_range), 0.0, randf_range(-_home_range, _home_range))
+					var nav := GameState.get_overhaul_navigation()
+					if not _in_home_range(_roam_target) or (regional_apex and nav != null and not nav.can_traverse(global_position, _roam_target)):
+						_roam_target = home_pos
 					_roam_target.x = clampf(_roam_target.x, -GameState.valley_layout.wildlife_roam_half_extent, GameState.valley_layout.wildlife_roam_half_extent)
 					_roam_target.z = clampf(_roam_target.z, -GameState.valley_layout.wildlife_roam_half_extent, GameState.valley_layout.wildlife_roam_half_extent)
 
@@ -908,6 +944,8 @@ func _scan_for_prey(radius: float) -> Node:
 				continue
 			if GameState.has_tenet(u_fid, "WILD_HARMONY") and u.get("role") != GameData.Role.WARRIOR and not u.get("is_leader"):
 				continue
+		if not _in_home_range(u.global_position):
+			continue
 		var d := global_position.distance_to(u.global_position)
 		if d < best_d:
 			best_d = d
@@ -968,7 +1006,7 @@ func _land_bite() -> void:
 
 
 func _play_roar_sfx() -> void:
-	if animal_type not in ROARING_SPECIES:
+	if not regional_apex and animal_type not in ROARING_SPECIES:
 		return
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
 	if sm != null:

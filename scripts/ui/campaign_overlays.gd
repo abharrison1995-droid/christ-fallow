@@ -10,6 +10,7 @@ const Settings = preload("res://scripts/ui/settings_screen.gd")
 var _pause_screen: Control
 var _settings: Control
 var _confirmation: Control
+var _confirmation_from_pause := false
 var _pause_status: Label
 var _pause_resume: Button
 var _conquest_first_choice: Button
@@ -139,11 +140,19 @@ func _confirm_title() -> void:
 	_show_confirmation("Return to Title", "Progress since your last save will be lost.", "Return to Title", _return_to_title)
 
 
-func _show_confirmation(title: String, message: String, caption: String, action: Callable) -> void:
+func confirm_shrine(id: String, leader: Node3D) -> void:
+	var offer: Dictionary = GameState.shrines.offer(GameState, id)
+	var message := "Danger tier %d  ·  Shrine tier %d\nReward   %d Tribal XP + %s\n\n%s Stay within 60 m." % [
+		offer["danger"], offer["site_rank"], offer["xp"], offer["reward_label"], offer["objective"]]
+	_show_confirmation(offer["title"], message, "Activate Shrine", func(): GameState.shrines.start(GameState, id, leader), 330.0)
+
+
+func _show_confirmation(title: String, message: String, caption: String, action: Callable, height: float = 260.0) -> void:
+	_confirmation_from_pause = _pause_screen.visible
 	_pause_screen.hide()
 	_confirmation = Overlay.new()
 	add_child(_confirmation)
-	_confirmation.setup(title, Vector2(570, 260))
+	_confirmation.setup(title, Vector2(570, height))
 	var description := Look.label(message, &"QuietLabel")
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_confirmation.content.add_child(description)
@@ -162,8 +171,9 @@ func _close_confirmation() -> void:
 	remove_child(_confirmation)
 	_confirmation.queue_free()
 	_confirmation = null
-	_pause_screen.show()
-	_pause_resume.grab_focus()
+	if _confirmation_from_pause:
+		_pause_screen.show()
+		_pause_resume.grab_focus()
 
 
 func _return_to_title() -> void:

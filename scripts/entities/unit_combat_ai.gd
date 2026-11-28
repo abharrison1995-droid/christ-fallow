@@ -44,6 +44,18 @@ static func process_wild_wanderer(u: Node, _delta: float) -> void:
 	(u as CharacterBody3D).velocity.z = 0.0
 
 
+static func process_shrine_raider(u: Node) -> void:
+	var center: Vector3 = GameState.shrines.active["terms"]["pos"]
+	var target: Node = u._find_nearest_enemy_unit(42.0)
+	if is_instance_valid(target) and target.global_position.distance_squared_to(center) <= 60.0 ** 2:
+		engage_target(u, target)
+	elif u.global_position.distance_squared_to(center) > 4.0:
+		u._steer_toward(center, float(u.move_speed) * 0.8)
+	else:
+		u.velocity.x = 0.0
+		u.velocity.z = 0.0
+
+
 static func process_feral_caveman(u: Node, _delta: float) -> void:
 	var u3d := u as Node3D
 	var u_body := u as CharacterBody3D
@@ -594,7 +606,7 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 		target.take_damage(damage, attacker, faction_id, weapon)
 	if is_instance_valid(target) and (target.hp < previous_hp or (not was_downed and target.get("is_wounded") == true)
 			or (was_arena_combatant and target.get("is_arena_combatant") != true)):
-		if is_instance_valid(attacker) and attacker.has_method("award_combat_training"):
+		if not target.has_meta("shrine_opponent") and is_instance_valid(attacker) and attacker.has_method("award_combat_training"):
 			attacker.award_combat_training()
 		if heavy:
 			CombatVFX.spawn_heavy_impact(hit_point, volume_db)

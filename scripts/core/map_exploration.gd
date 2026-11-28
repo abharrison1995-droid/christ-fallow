@@ -147,7 +147,12 @@ func update_sight(units: Array, towers: Array) -> void:
 			_dim_dirty = true
 
 
-func _add_sight(point: Vector3, radius: float) -> void:
+func reveal_area(point: Vector3, radius: float) -> bool:
+	return _add_sight(point, radius, false) if enabled else false
+
+
+func _add_sight(point: Vector3, radius: float, live: bool = true) -> bool:
+	var changed := false
 	var origin := Vector2(point.x, point.z)
 	var extent := Vector2.ONE * radius
 	var first := _sector_at(origin - extent).max(Vector2i.ZERO)
@@ -160,7 +165,7 @@ func _add_sight(point: Vector3, radius: float) -> void:
 			var dx := _origin.x + (float(x) + 0.5) * SECTOR_SIZE - origin.x
 			if dx * dx <= reach_squared:
 				var id := z * _dimensions.x + x
-				if _visible[id] == 0:
+				if live and _visible[id] == 0:
 					_visible[id] = 1
 					_visible_indices.append(id)
 					if _dim_pixels[id * 2 + 1] != 0:
@@ -170,6 +175,11 @@ func _add_sight(point: Vector3, radius: float) -> void:
 					_explored[id] = 1
 					_mask_pixels[id * 2 + 1] = 0
 					_mask_dirty = true
+					changed = true
+					if not live and _visible[id] == 0:
+						_dim_pixels[id * 2 + 1] = 255
+						_dim_dirty = true
+	return changed
 
 
 func _sector_at(point: Vector2) -> Vector2i:

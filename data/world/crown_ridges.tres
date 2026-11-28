@@ -622,6 +622,7 @@ landmarks = Array[Dictionary]([{
 "signature": true
 }, {
 "at": Vector2(1299, 942),
+"effect": "tar",
 "id": "tusk_sink",
 "kind": "bones",
 "name": "Tusk Sink",
