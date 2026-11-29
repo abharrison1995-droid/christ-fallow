@@ -48,7 +48,8 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
 2. **Integrate the approved GV, O8, and O9 runtime assets through the asset lane.** The three asset-only commits are `a7029e5`, `c0049e0`, and `794f85a` on `overhaul-assets`. A merge-tree preflight matched all 136 changed paths without conflicts. Apply the approved asset changes to the gameplay checkout through the asset lane and run the post-integration checks. [GV qualification](#gv-promotion-qualification) · [O9 approval](#gate-gb-art-revisions)
 
-3. **Qualify the selected O10 build.** The owner selected Candidate B, "Waymarks and Weather", on 29 November 2026. Use local `codex/o10-candidate-b` for qualification. W30 still needs passing runs for the grown settlement, colony battle, and regional travel, including the 50 ms travel hitch limit. Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Crossing review](#o10-crossing-readability)
+3. **Qualify the selected O10 build.** The owner selected Candidate B, "Waymarks and Weather", on 29 November 2026. The staged colony release patch is integrated at `f5fae58` on local `codex/o10-candidate-b`. Use that branch for W30 qualification. Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Combined verification](#o10-candidate-b-with-staged-colony-release) · [Crossing review](#o10-crossing-readability)
+4. **Prepare O11 Mounted Units.** Start with the owner design interview. The agreed progression is Deer, Tusked Boar, Woolly Mammoth, Triceratops, then a flying mount. Decide the new unlocks, flying species, and which mounts carry the chieftain or warriors. Cover training and upkeep, squad orders, mounted combat, and takeoff and landing. Use the existing taming and riding path as the starting point. [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 
 ### GV promotion and O8 follow-up
 
@@ -328,7 +329,7 @@ Candidate B removed two hitches of its own during the run:
 
 - **60 fps is not met.** Settlement and battle miss 60 fps in both builds on this host. The candidate's travel p95 is 19.1 ms against the 16.7 ms budget, and the baseline's p95 over the same route is 18.2 ms. The extra dressing costs about 0.8 ms of median travel frame time and about 0.9 ms at p95.
 - **The 50 ms hitch limit is not met.** The ridge colony release and the home-return hitch exceed it in both builds. Neither comes from the dressing.
-- The separate `codex/colony-release-amortize` worktree has an experimental, uncommitted patch. The distant-colony verifier exited `0` in `%TEMP%\cfo10b\cr-distant2\console.log`. Its latest 7,000-frame travel sample peaked at 68.4 ms in `%TEMP%\cfo10b\cr-staged7-travel\console.log`. The experimental run used the gameplay branch in that worktree, so the patch still needs to be qualified with Candidate B.
+- The prototype on `codex/colony-release-amortize` is checkpointed at `f7ad357`. Its 7,000-frame travel sample peaked at 68.4 ms in `%TEMP%\cfo10b\cr-staged7-travel\console.log`. The separate gameplay worktree was the test base for that run. [Combined verification](#o10-candidate-b-with-staged-colony-release)
 - **One intermittent check.** One of three runs of the G3 review failed `ford_05: the chieftain wades across`. Two later runs passed, the second with walk diagnostics. That message now records the walked distance and the end position.
 - **Exit crash, fixed.** The first two world systems runs passed all 134 checks but crashed at exit. A reload during the pipeline warm-up left a suspended coroutine holding 68 meshes and 126 materials. The warm-up now uses a frame counter. The world systems run on the final code exits `0` without leaks, matching the baseline.
 - **Weak views.** The Peaks road approach faces a gully wall, and the Badlands and Canyon views are sparser than Valley and Forest. In the activation still, the flash briefly washes out the shrine stones.
@@ -341,6 +342,30 @@ Candidate B removed two hitches of its own during the run:
 - **Regional ambience.** Only Valley and Forest have approved OGG loops. The other six regions use generated loops.
 - **Landmark models.** Only Valley and Forest have landmark GLBs. Landmarks elsewhere keep their blockout shapes, re-skinned with regional props.
 - **Apex models.** Only two apex GLBs exist.
+
+### O10 Candidate B with staged colony release
+
+The combined build is `f5fae58` on `codex/o10-candidate-b`. The colony simulation brings buildings and members into live play across multiple frames and requests their rig scenes ahead of time. Saving during a release finishes it before writing the v5 snapshot. The source commit `f7ad357` remains on `codex/colony-release-amortize`. The benchmark scripts in both builds are identical.
+
+The Windows Forward+ Vulkan runs used 1600×900, disabled vsync, `--height-dir=$env:TEMP\cf-o4b-tiles`, and a fresh short directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` per run. The verifiers used `--fixed-fps 60`. Each run folder under `%TEMP%\cfo10m-e9a575` contains the exact launch arguments in `command.txt` and the output in `console.log`, `stderr.log`, and `godot.log`.
+
+| Verifier | Result | Run folder |
+| --- | --- | --- |
+| `verify_distant_colonies.gd` | Exit `0`. A nine-member, eleven-building colony released over seven steps. Each step preserved the unit ledger and housing. Mid-release save and warm and cold reload passed. | `d` |
+| `verify_travelling_groups.gd` | Exit `0`. Arrival, truce, trade, tribute, and warm and cold reload passed with one unit ledger entry per ID. | `tg` |
+| `verify_campaign_save.gd` | Exit `0`, 190 checks. | `sv` |
+| `verify_world_systems.gd` | Exit `0`, 134 checks. | `ws` |
+| `verify_farming_taming.gd` | Exit `0`. The existing Deer, Tusked Boar, and Woolly Mammoth riding paths passed. Measured speeds were 9.85, 8.23, and 7.17 m/s respectively. | `mt` |
+
+The W30 benchmarks used `--max-fps 0` and measured real wall frames at default settings. All three benchmark processes exited `0`.
+
+| W30 case | Wall median / p95 / max | Run folder |
+| --- | --- | --- |
+| Grown home settlement, 180 samples | 91.744 / 144.731 / 153.611 ms | `st` |
+| Colony battle, 30 versus 30, 300 samples | 23.632 / 40.689 / 87.925 ms | `bt` |
+| Regional travel at 24 m/s, 10,000 samples | 13.003 / 18.155 / 59.086 ms | `tr` |
+
+W30 remains open. Settlement and battle miss 60 fps. The 3,199.7 m travel run crossed home, peaks, ridge, home again, and canyon. Its one frame over 50 ms occurred near the ridge colony at (185, −2377). The staged binary budget check passed with `BINARY BUDGET OK`. The selection and combined build remain local on `codex/o10-candidate-b`.
 
 ### Gate GV review
 

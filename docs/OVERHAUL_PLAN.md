@@ -879,6 +879,8 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 
 **Exit.** The owner approves G3, and the world performance gate passes.
 
+**Performance follow-up.** The selected Candidate B includes staged distant-colony release at `f5fae58`. Use the combined verification results for the W30 decision. [Combined checks and W30 runs](HANDOFF.md#o10-candidate-b-with-staged-colony-release)
+
 ## O11 — Mounted units
 
 **Goal.** Add mounted warriors and extend the player’s riding progression (P26).
