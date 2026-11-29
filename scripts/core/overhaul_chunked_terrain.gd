@@ -50,7 +50,8 @@ var _last_collision_center := Vector2i(999999, 999999)
 var _collision_settled := false
 var _retired_this_frame := 0
 var _metrics := {"mesh_commits": 0, "collision_commits": 0, "mesh_commit_usec_max": 0,
-	"collision_commit_usec_max": 0, "stream_usec_max": 0}
+	"collision_commit_usec_max": 0, "stream_usec_max": 0, "lod_usec_max": 0, "retire_usec_max": 0,
+	"dispatch_usec_max": 0, "collision_stream_usec_max": 0}
 
 
 func start(field: Heightfield, surface: Material) -> void:
@@ -73,11 +74,17 @@ func stream(camera_position: Vector3, focus: Vector3) -> void:
 		return
 	var started := Time.get_ticks_usec()
 	stream_collision(focus)
+	var mark := Time.get_ticks_usec()
+	_metrics["collision_stream_usec_max"] = maxi(_metrics["collision_stream_usec_max"], mark - started)
 	_collect_tasks(_mesh_tasks)
 	var camera := Vector2(camera_position.x, camera_position.z)
 	if _commit_meshes() or _last_lod_camera.distance_squared_to(camera) >= LOD_RESELECT_M * LOD_RESELECT_M:
+		mark = Time.get_ticks_usec()
 		_update_lod(camera)
+		_metrics["lod_usec_max"] = maxi(_metrics["lod_usec_max"], Time.get_ticks_usec() - mark)
+	mark = Time.get_ticks_usec()
 	_dispatch_meshes(camera)
+	_metrics["dispatch_usec_max"] = maxi(_metrics["dispatch_usec_max"], Time.get_ticks_usec() - mark)
 	_metrics["stream_usec_max"] = maxi(_metrics["stream_usec_max"], Time.get_ticks_usec() - started)
 
 
@@ -110,9 +117,20 @@ func _update_lod(camera: Vector2) -> void:
 		if not visible.has(chunk):
 			RenderingServer.instance_set_visible(chunk.instance, false)
 	_visible = visible
+	# Requests the new selection no longer touches would only be dropped when popped. Dropping them here keeps
+	# the dispatch scan short after the camera moves a long way.
+	var current: Array[Chunk] = []
+	for chunk in _requested:
+		if chunk.touched == _frame:
+			current.append(chunk)
+		else:
+			chunk.requested = false
+	_requested = current
 	_retired_this_frame = 0
+	var retire_started := Time.get_ticks_usec()
 	for chunk in _roots:
 		_retire_unused(chunk)
+	_metrics["retire_usec_max"] = maxi(_metrics["retire_usec_max"], Time.get_ticks_usec() - retire_started)
 
 
 func pending() -> int:
@@ -207,19 +225,43 @@ func _request(chunk: Chunk) -> void:
 		_requested.append(chunk)
 
 
+## Starts the coarsest, then nearest, requested meshes. Only the few free task slots are filled each frame, so
+## one scan picks them instead of sorting every request.
 func _dispatch_meshes(camera: Vector2) -> void:
-	if _requested.is_empty() or _mesh_tasks.size() >= RENDER_TASK_LIMIT:
+	var slots := RENDER_TASK_LIMIT - _mesh_tasks.size()
+	if _requested.is_empty() or slots <= 0:
 		return
-	_requested.sort_custom(func(a: Chunk, b: Chunk) -> bool:
-		if a.level != b.level:
-			return a.level > b.level
-		return _distance_to(a, camera) < _distance_to(b, camera))
-	while not _requested.is_empty() and _mesh_tasks.size() < RENDER_TASK_LIMIT:
-		var chunk: Chunk = _requested.pop_front()
+	var picks: Array[int] = []
+	var pick_levels: Array[int] = []
+	var pick_distances: Array[float] = []
+	var kept: Array[Chunk] = []
+	for chunk in _requested:
 		if chunk.touched != _frame:
 			chunk.requested = false
 			continue
+		kept.append(chunk)
+		var distance := _distance_to(chunk, camera)
+		var at := picks.size()
+		while at > 0 and (chunk.level > pick_levels[at - 1]
+				or (chunk.level == pick_levels[at - 1] and distance < pick_distances[at - 1])):
+			at -= 1
+		if at < slots:
+			picks.insert(at, kept.size() - 1)
+			pick_levels.insert(at, chunk.level)
+			pick_distances.insert(at, distance)
+			if picks.size() > slots:
+				picks.pop_back()
+				pick_levels.pop_back()
+				pick_distances.pop_back()
+	var chosen := {}
+	for index in picks:
+		var chunk: Chunk = kept[index]
+		chosen[chunk] = true
 		_mesh_tasks[chunk] = WorkerThreadPool.add_task(_build_mesh.bind(chunk), false, "Terrain mesh")
+	_requested.clear()
+	for chunk in kept:
+		if not chosen.has(chunk):
+			_requested.append(chunk)
 
 
 func _build_mesh(chunk: Chunk) -> void:
