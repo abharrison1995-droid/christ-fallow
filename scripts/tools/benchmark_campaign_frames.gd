@@ -8,6 +8,11 @@ const SCENARIOS := ["opening", "settlement", "battle-on", "battle-off"]
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const TRAVEL_ROUTES := ["home_ridge_main", "home_badlands_main", "ridge_shore_rim"]
 const TRAVEL_HITCH_MS := 50.0
+## Travel frames slower than this print a breakdown: monitors, object counts and terrain commits.
+const TRAVEL_DETAIL_MS := 40.0
+## The routes do not join, so each new leg starts with a jump of several kilometres that play never makes. The
+## chieftain waits at the start of each leg, unsampled, until terrain streaming and colony changes settle.
+const TRAVEL_JOIN_FRAME_LIMIT := 900
 const WORK_ROLES := [
 	GameData.Role.FORAGER, GameData.Role.LUMBERJACK, GameData.Role.STONEKNAPPER,
 	GameData.Role.BUILDER_CRAFTER, GameData.Role.FARMER, GameData.Role.HUNTER,
@@ -87,6 +92,8 @@ var _state: Node
 var _voice_mode := ""
 var _battle_fighters: Array[Node] = []
 var _travel: Dictionary = {}
+## GameState signals and distant colony changes since the last sampled travel frame.
+var _frame_events: PackedStringArray = []
 
 
 func _initialize() -> void:
@@ -148,7 +155,8 @@ func _setup_travel() -> void:
 	for route_id in TRAVEL_ROUTES:
 		legs.append(source.item_by_id(source.routes, route_id)["line"])
 	var speed := float(_option("--travel-speed", "12"))
-	_travel = {"legs": legs, "leg": 0, "meters": 0.0, "start": 0.0, "speed": speed, "regions": PackedStringArray()}
+	_travel = {"legs": legs, "leg": 0, "meters": 0.0, "start": 0.0, "speed": speed, "regions": PackedStringArray(),
+		"settling": true, "join_frames": 0, "join_max": 0.0}
 	var line: PackedVector2Array = legs[0]
 	# Begin shortly before the first region change so the sample crosses it early.
 	var home: String = source.region_at(line[0])
@@ -170,6 +178,9 @@ func _advance_travel(seconds: float) -> void:
 		_travel["done"] = true
 	if meters > World.line_length(line) and int(_travel["leg"]) + 1 < legs.size():
 		_travel["leg"] = int(_travel["leg"]) + 1
+		_travel["settling"] = true
+		_travel["join_frames"] = 0
+		_travel["join_max"] = 0.0
 		_travel["start"] = float(_travel["start"]) - meters
 		meters = 0.0
 		line = legs[_travel["leg"]]
@@ -298,7 +309,26 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 	var last_time := Time.get_ticks_usec()
 	var first_tick := last_tick
 	var first_time := last_time
-	for i in range(frames):
+	var terrain: Node = _state.world_node.get("_terrain") if not _travel.is_empty() else null
+	var last_objects := [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)]
+	var last_terrain: Dictionary = terrain.metrics() if terrain != null else {}
+	var last_colonies := ""
+	if not _travel.is_empty():
+		for info: Dictionary in _state.get_signal_list():
+			var signal_name: String = info["name"]
+			if signal_name == "time_changed":
+				continue
+			if signal_name == "notification_pushed":
+				_state.notification_pushed.connect(func(message: String, _severity: String) -> void:
+					_frame_events.append("notification:" + message.left(40)))
+				continue
+			var note := func() -> void: _frame_events.append(signal_name)
+			var argc := (info["args"] as Array).size()
+			_state.connect(signal_name, note.unbind(argc) if argc > 0 else note)
+	var sample_index := -1
+	while sample_index + 1 < frames:
+		sample_index += 1
 		if fixed:
 			await physics_frame
 		else:
@@ -310,6 +340,26 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 			return false
 		var now := Time.get_ticks_usec()
 		var tick := Engine.get_physics_frames()
+		if _travel.get("settling") == true:
+			var join_ms := (now - last_time) / 1000.0
+			_travel["join_frames"] = int(_travel["join_frames"]) + 1
+			_travel["join_max"] = maxf(float(_travel["join_max"]), join_ms)
+			var colony_busy: bool = (not (_state.colony_simulation.get("_releasing") as Dictionary).is_empty()
+				or not (_state.colony_simulation.get("_capturing") as Dictionary).is_empty())
+			var settled: bool = (terrain == null or terrain.pending() == 0) and not colony_busy
+			if settled or int(_travel["join_frames"]) >= TRAVEL_JOIN_FRAME_LIMIT:
+				print("TRAVEL JOIN leg=%d frames=%d max=%.1f ms settled=%s" % [
+					int(_travel["leg"]), int(_travel["join_frames"]), float(_travel["join_max"]), settled])
+				_travel["settling"] = false
+			last_tick = tick
+			last_time = now
+			_frame_events.clear()
+			if terrain != null:
+				last_terrain = terrain.metrics()
+			last_objects = [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+				Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)]
+			sample_index -= 1
+			continue
 		if not _travel.is_empty():
 			if (now - last_time) / 1000.0 > TRAVEL_HITCH_MS:
 				var at: Vector3 = _state.get_faction_leader(0).global_position
@@ -317,10 +367,46 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 					elapsed.size(), (now - last_time) / 1000.0, at.x, at.z,
 					_state.valley_layout.source.region_at(Vector2(at.x, at.z)), int(_travel["leg"]), Engine.get_process_frames(),
 					tick - last_tick])
+			var objects := [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+				Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)]
+			var terrain_now: Dictionary = terrain.metrics() if terrain != null else {}
+			var colony_sim: RefCounted = _state.colony_simulation
+			var colonies := "simplified=%s releasing=%s capturing=%s" % [colony_sim.colonies.keys(),
+				(colony_sim.get("_releasing") as Dictionary).keys(), (colony_sim.get("_capturing") as Dictionary).keys()]
+			if colonies != last_colonies:
+				_frame_events.append(colonies)
+				last_colonies = colonies
+			if (now - last_time) / 1000.0 > TRAVEL_DETAIL_MS:
+				print("TRAVEL FRAME frame=%d wall=%.1f process=%.1f physics=%.1f gpu=%.1f render_cpu=%.1f ticks=%d objects=%+d nodes=%+d resources=%+d terrain_meshes=%+d terrain_colliders=%+d collider_commit_max_us=%d mesh_commit_max_us=%d stream_max_us=%d collision_stream_us=%d lod_us=%d retire_us=%d dispatch_us=%d units=%d at=(%.0f, %.0f) region=%s events=%s" % [
+					elapsed.size(), (now - last_time) / 1000.0, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+					Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+					RenderingServer.viewport_get_measured_render_time_gpu(viewport),
+					RenderingServer.viewport_get_measured_render_time_cpu(viewport) + RenderingServer.get_frame_setup_time_cpu(),
+					tick - last_tick, int(objects[0] - last_objects[0]), int(objects[1] - last_objects[1]), int(objects[2] - last_objects[2]),
+					int(terrain_now.get("mesh_commits", 0)) - int(last_terrain.get("mesh_commits", 0)),
+					int(terrain_now.get("collision_commits", 0)) - int(last_terrain.get("collision_commits", 0)),
+					int(terrain_now.get("collision_commit_usec_max", 0)), int(terrain_now.get("mesh_commit_usec_max", 0)),
+					int(terrain_now.get("stream_usec_max", 0)), int(terrain_now.get("collision_stream_usec_max", 0)),
+					int(terrain_now.get("lod_usec_max", 0)), int(terrain_now.get("retire_usec_max", 0)),
+					int(terrain_now.get("dispatch_usec_max", 0)), _state.units_container.get_child_count(),
+					_state.get_faction_leader(0).global_position.x, _state.get_faction_leader(0).global_position.z,
+					_state.valley_layout.source.region_at(Vector2(_state.get_faction_leader(0).global_position.x, _state.get_faction_leader(0).global_position.z)),
+					",".join(_frame_events)])
+			elif not _frame_events.is_empty():
+				print("TRAVEL EVENT frame=%d wall=%.1f %s" % [elapsed.size(), (now - last_time) / 1000.0, ",".join(_frame_events)])
+			_frame_events.clear()
+			if terrain != null:
+				# Per-frame maxima for the next breakdown; the streamer only ever raises them.
+				var raw: Dictionary = terrain.get("_metrics")
+				for key in ["collision_commit_usec_max", "mesh_commit_usec_max", "stream_usec_max", "lod_usec_max",
+						"retire_usec_max", "dispatch_usec_max", "collision_stream_usec_max"]:
+					raw[key] = 0
+			last_objects = objects
+			last_terrain = terrain_now
 			_advance_travel((now - last_time) / 1000000.0)
 		elapsed.append((now - last_time) / 1000.0)
 		if _travel.get("done") == true:
-			frames = i + 1
+			frames = sample_index + 1
 		physics.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 		ticks.append(tick - last_tick)
 		last_tick = tick
@@ -334,7 +420,7 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 			shadow_draws.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
 			visible_primitives.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
 			shadow_primitives.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
-		if i + 1 == frames:
+		if sample_index + 1 == frames:
 			break
 	print("SCENARIO %s seed=%d layout=%s fixed=%s frames=%d window=%s viewport=%s counts(units/buildings/wildlife/resources)=%s -> %s" % [
 		scenario, SEED, _state.valley_layout.id, fixed, frames, root.size, root.get_visible_rect().size, start_counts, _counts(),

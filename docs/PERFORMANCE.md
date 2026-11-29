@@ -1655,11 +1655,11 @@ Both runs exited `0`, eliminated the multi-tick physics cascade, and passed alon
 
 | Case | `84a8a28` wall median | Candidate wall median | Final run p95 / max | Draw calls, before → after |
 | --- | --- | --- | --- | --- |
-| Grown settlement | 98.4, 90.1 ms | 49.9, 48.6, 49.2 ms | 99.7 / 145.6 ms | 6,228 → 2,461 |
-| Battle, 30 versus 30 | 25.5, 23.5 ms | 21.7, 20.0, 18.3 ms | 29.8 / 43.2 ms | 5,593 → 1,986 |
-| Travel, 20,000 samples | 10.9 ms, 3–4 hitches over 50 ms, max 75–105 ms | 10.9, 11.1, 11.2 ms, 2–3 hitches over 50 ms | 16.1 / 56.5 ms | — |
+| Grown settlement | 98.4, 90.1 ms | 49.9, 48.6, 49.2, 45.9 ms | 90.4 / 109.1 ms | 6,228 → 2,496 |
+| Battle, 30 versus 30 | 25.5, 23.5 ms | 21.7, 20.0, 18.3, 17.8 ms | 29.7 / 74.9 ms | 5,593 → 1,977 |
+| Travel, 20,000 samples | 10.9 ms, 3–4 hitches over 50 ms, max 75–105 ms | 10.9, 11.1, 11.2, 11.3 ms; final run has no hitch over 50 ms | 16.2 / 35.7 ms | — |
 
-The final runs (`w3-*`) used the code as committed.
+The final runs (`w4-*`) used the code as committed. W30 passes for travel and is still open for settlement and battle. From `w4-tr` on, the travel case leaves out the frames that settle each benchmark route change. [Travel hitches](HANDOFF.md#travel-hitches)
 
 - **Draw calls.** Batching the Valley Radar strokes removed most of the draw calls added in O6.
 - **Process time.** Building templates, rig caches, typed building lists and throttled HUD scans cut settlement process time from 19.0 to about 15 ms.
@@ -1667,7 +1667,7 @@ The final runs (`w3-*`) used the code as committed.
 - **Battle against O5.** Battle is slower than O5's 15.0 ms because of the O9 building trees and approved regional dressing. The dressing adds about 2 ms of GPU time.
 - **Settlement.** Frames still run two or three physics ticks of about 12 ms each.
 - **Physics step cap.** A trial cap of 2 or 3 steps per frame left two to four travel hitches over 50 ms and slowed the grown settlement to 77% speed at a cap of 2. The engine default of 8 is kept. [Cap trial](HANDOFF.md#remaining-misses)
-- **Travel.** The remaining hitches are at the same two places in every run. At the ridge colony a colony spawn coincides with frames that run three physics ticks. In the badlands one frame with a single tick reaches about 53 ms.
+- **Travel.** Profiling found three causes, and each now has a fix. The terrain streamer sorted its whole request queue after each benchmark route change, so it now picks chunks in one scan. The Valley Radar traced each 500 m hatch tile on the frame it came into view, so the next ring is now traced on worker threads. A rival colony could also be given a second leader during a staged capture, and that is fixed too. The final travel run's worst frame is 35.7 ms.
 
 ## Next queued slice
 

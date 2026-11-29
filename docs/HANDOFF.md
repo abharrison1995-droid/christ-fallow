@@ -369,7 +369,7 @@ W30 remains open. Settlement and battle miss 60 fps. The 3,199.7 m travel run cr
 
 ### O10 W30 profiling and fixes
 
-**Status: W30 still open.** Each case was profiled before it was changed. The changes stay on `codex/o10-candidate-b` after `84a8a28`. Settlement frame time halved and battle dropped by about 4 ms. Neither reaches 60 fps on the AMD 5700U host. Travel holds 60 fps at the median and p95. Its worst frame fell from 75–105 ms to 53–67 ms, but two or three frames per 5.6 km run still exceed 50 ms, near the ridge colony and in the badlands. The final code passes every verifier in the sweep except the asset-lane checks that also fail on `84a8a28`. `overhaul-o10` is not tagged.
+**Status: W30 still open.** Each case was profiled before it was changed. The changes stay on `codex/o10-candidate-b` after `84a8a28`. Settlement frame time halved and battle dropped by about 4 ms. Neither reaches 60 fps on the AMD 5700U host. Travel passes: it holds 60 fps at the median and p95, and the final run's worst travel frame is 35.7 ms with no hitch over 50 ms. The baseline's worst frame was 75–105 ms. The final code passes every verifier in the sweep except the asset-lane checks that also fail on `84a8a28`. `overhaul-o10` is not tagged.
 
 #### Method
 
@@ -382,11 +382,11 @@ W30 remains open. Settlement and battle miss 60 fps. The 3,199.7 m travel run cr
 
 | Case | `84a8a28` wall median / p95 / max | Candidate wall median / p95 / max | Run folders |
 | --- | --- | --- | --- |
-| Settlement, 180 samples | 98.4 / 143.1 / 167.6 ms; 90.1 / 131.8 / 159.8 ms | 49.9 / 80.5 / 93.8 ms; 48.6 / 74.7 / 123.7 ms; final 49.2 / 99.7 / 145.6 ms | `ab1a-st`, `ab2a-st`; `ab1b-st`, `w1-st`, `w3-st` |
-| Battle, 30 versus 30, 300 samples | 25.5 / 42.5 / 98.8 ms; 23.5 / 41.9 / 84.1 ms | 21.7 / 32.9 / 90.9 ms; 20.0 / 33.4 / 69.0 ms; final 18.3 / 29.8 / 43.2 ms | `ab1a-bt`, `ab2a-bt`; `ab1b-bt`, `w1-bt`, `w3-bt` |
-| Travel at 24 m/s, 20,000 samples | 10.9 / 16.2 / 75.2 ms, 4 hitches over 50 ms (`r5-tr`); 10.9 / 16.1 / 105.3 ms, 3 hitches (`r9-tr`) | 10.9 / 16.0 / 66.5 ms, 3 hitches over 50 ms; 11.1 / 16.3 / 52.8 ms, 2 hitches; final 11.2 / 16.1 / 56.5 ms, 3 hitches | `w1-tr`, `w2-tr`, `w3-tr` |
+| Settlement, 180 samples | 98.4 / 143.1 / 167.6 ms; 90.1 / 131.8 / 159.8 ms | 49.9 / 80.5 / 93.8 ms; 48.6 / 74.7 / 123.7 ms; 49.2 / 99.7 / 145.6 ms; final 45.9 / 90.4 / 109.1 ms | `ab1a-st`, `ab2a-st`; `ab1b-st`, `w1-st`, `w3-st`, `w4-st` |
+| Battle, 30 versus 30, 300 samples | 25.5 / 42.5 / 98.8 ms; 23.5 / 41.9 / 84.1 ms | 21.7 / 32.9 / 90.9 ms; 20.0 / 33.4 / 69.0 ms; 18.3 / 29.8 / 43.2 ms; final 17.8 / 29.7 / 74.9 ms | `ab1a-bt`, `ab2a-bt`; `ab1b-bt`, `w1-bt`, `w3-bt`, `w4-bt` |
+| Travel at 24 m/s, 20,000 samples | 10.9 / 16.2 / 75.2 ms, 4 hitches over 50 ms (`r5-tr`); 10.9 / 16.1 / 105.3 ms, 3 hitches (`r9-tr`) | 10.9 / 16.0 / 66.5 ms, 3 hitches over 50 ms; 11.1 / 16.3 / 52.8 ms, 2 hitches; 11.2 / 16.1 / 56.5 ms, 3 hitches; final 11.3 / 16.2 / 35.7 ms, no hitches | `w1-tr`, `w2-tr`, `w3-tr`, `w4-tr` |
 
-The final runs (`w3-*`) used the committed code, with the last warm-up and the beacon fix. `ab2b-st` measured 61.0 / 114.7 / 144.4 ms for settlement with a GPU p95 of 40.2 ms. In the same period the baseline GPU p95 also ranged from 17.2 to 28.5 ms. The host was noisy then, so that run is listed but not used as the comparison.
+The `w3-*` runs used the code with the last warm-up and the beacon fix. The final runs (`w4-*`) add the travel hitch fixes below. From `w4-tr` on, the travel case leaves out the frames that settle each route change (see [Travel hitches](#travel-hitches)), so its maximum is not directly comparable with the earlier rows. Those frames peaked at 14.6, 45.3 and 42.2 ms in `w4-tr`. `ab2b-st` measured 61.0 / 114.7 / 144.4 ms for settlement with a GPU p95 of 40.2 ms. In the same period the baseline GPU p95 also ranged from 17.2 to 28.5 ms. The host was noisy then, so that run is listed but not used as the comparison.
 
 The final settlement frame (`w3-st`) spends 12.1 ms in each physics tick, 15.8 ms in process and 13.0 ms on the GPU, over 2,461 draw calls. Battle (`w3-bt`) spends 7.3, 14.1 and 9.7 ms over 1,986 draw calls. The baseline spent 13.0, 19.0 and 14.0 ms over 6,228 draw calls. The settlement wall median is still about three times the process time. At this frame rate each frame runs two or three physics ticks of about 12 ms each.
 
@@ -404,6 +404,18 @@ The final settlement frame (`w3-st`) spends 12.1 ms in each physics tick, 15.8 m
   - `TutorialBeacon` reuses the guide target for 0.2 s, or until the leader moves 1 m.
 - **Building contact.** Ground motion checks building colliders only within each building's `physics_reach`.
 - **Benchmark.** `benchmark_campaign_frames.gd` waits for each travel route, faces the chieftain along the path, and logs the position, region and physics-tick count for every hitch.
+
+#### Travel hitches
+
+The owner asked for the `w3-tr` hitch frames to be profiled. `benchmark_campaign_frames.gd` now prints a `TRAVEL FRAME` line for each travel frame over 40 ms. It gives the process, physics and GPU times, the object and node changes, the terrain streamer's sub-timers, and the GameState signals and colony state changes in that frame. Frames with an event but no hitch print a `TRAVEL EVENT` line. The profiles (`pf2-tr`, `pf3-tr`) showed three causes:
+
+- **Route changes.** The three travel routes do not join, so the benchmark moves the chieftain 2.6 km and 5.3 km between them. After each move the terrain streamer sorted every requested chunk on each dispatch, which took 19–26 ms of the frame. It now picks the chunks it can start in one scan and drops requests the current LOD pass no longer touches. In matched runs the worst frame after the 5.3 km move fell from 63.8 and 43.1 ms (`fx0a`, `fx0b`) to 26.8 and 29.3 ms (`fx1a`, `fx1b`).
+- **Radar tiles.** Frames of 41–56 ms with one physics tick, no streaming and no events recurred at the same places, just after each 500 m line in the direction of travel. The Valley Radar traced each fine 500 m hatch tile on the frame it came into view. `HideMapRenderer` now traces the ring of tiles around the view on the worker pool, up to four at a time. Tiles needed on the first draw are still traced at once, so map captures do not change. The radar and World Map wait for queued tiles when they leave the tree. Without that wait, `verify_distant_colonies.gd` crashed on exit after passing. Matched runs (`rd0a`, `rd0b` against `rd1a`, `rd1b`) cut travel frames over 40 ms from 5 and 5 to 0 and 0, and the worst frame from 43.8 and 48.0 ms to 36.5 and 35.9 ms.
+- **Second rival leader.** The ridge profile logged "Milo now leads Crag-Goliaths" while Faction 1 was being captured. The staged capture added in O10 keeps a colony in `ColonySimulation` for several frames. When another colony finished releasing in that time, `restore_rival_leadership()` promoted a live member of the capturing colony, which then returned with two leaders. Colonies the simulation holds are now skipped. `verify_distant_colonies.gd` restores leadership on each capture step and checks that Faction 3 returns with only its original leader. The two new checks fail without the fix (`lead0`) and pass with it (`lead1`).
+
+Discoveries, level-ups, recruitment and colony captures and releases cost 8–30 ms and none reached 40 ms.
+
+**Benchmark change.** A route change is a benchmark teleport, not travel. From `w4-tr` on, the benchmark stops sampling after each route change until the streamer has no pending chunks and no colony is being captured or released, for up to 900 frames. It then prints a `TRAVEL JOIN` line with the frame count and the worst frame. Those frames do not count as travel hitches. Across the matched runs they peaked at 14.6–75.6 ms after the first route start, and 26.6–45.3 ms after the two route changes.
 
 #### Battle bisect
 
@@ -428,7 +440,7 @@ Battle frame cost rose across several phases. Each commit was run twice with the
 
 #### Regression sweep
 
-Run `rg7` used the final code with the full 22-verifier set (`regress.ps1 -Tag rg7`).
+Run `rg8` used the final code with the full 22-verifier set (`regress.ps1 -Tag rg8`). It matched the earlier `rg7` sweep, except that distant colonies now runs 37 checks. No verifier crashed.
 
 | Verifier | Result |
 | --- | --- |
@@ -443,7 +455,7 @@ Run `rg7` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
 | Wildcard promotions | 54 passed |
 | Warband rally | 50 passed |
 | O10 crossings | 50 passed |
-| Distant colonies | 35 passed |
+| Distant colonies | 37 passed |
 | River fish weir | 34 passed |
 | Combat feedback | 33 passed |
 | NPC melee | 30 passed |
@@ -451,7 +463,7 @@ Run `rg7` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
 | Overhaul grounding | 20 passed |
 | Farming and taming, skinned lineages, Crag-Born | Passed |
 | GLB assets | Exit 1: the two Sleeping Hut doorway checks, as on `84a8a28` |
-| Valley assets | Exit 1: the same Watchtower and wildlife checks as `rg4`, three fewer than on `84a8a28` |
+| Valley assets | Exit 1: the same Watchtower and wildlife checks as `rg4` and `rg7`, three fewer than on `84a8a28` |
 
 `regress.ps1` reads a marker line. The O9 and O10 verifiers print `PASS | <n> checks` instead, so its summary shows their marker as empty.
 
@@ -464,7 +476,7 @@ Run `rg7` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
   | Candidate, warm-up off | 5,897 | 0 |
   | Candidate, final warm-up | 6,095 | 0 |
 
-  Memory stayed level across the reloads, at about 221–226 MB. The first warm-up copied MultiMesh batches and tinted building GLBs. In the full verifier, those extra objects pushed the first cold load over the limit, and Godot crashed at check 119 (`rg51`, `rg52`). The final warm-up adds no buffers and collects four frames late. `rg7-world_systems` passed all 134 checks and exited 0. The driver errors are older than this candidate and remain an asset-lane and renderer item.
+  Memory stayed level across the reloads, at about 221–226 MB. The first warm-up copied MultiMesh batches and tinted building GLBs. In the full verifier, those extra objects pushed the first cold load over the limit, and Godot crashed at check 119 (`rg51`, `rg52`). The final warm-up adds no buffers and collects four frames late. `rg7-world_systems` and `rg8-world_systems` passed all 134 checks and exited 0. The driver errors are older than this candidate and remain an asset-lane and renderer item.
 - **Opening tutorial.** Three causes made `verify_opening_tutorial.gd` fail different checks from run to run:
   - `PlayerController` updates the beacon every sixth physics frame. The verifier read it after fewer frames. It now waits seven physics frames (`beacon_sync()`) before each beacon read.
   - `E` recruits every wanderer in range. The XP check assumed one recruit per press and now uses the recruit count.
@@ -474,7 +486,7 @@ Run `rg7` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
 #### Remaining misses
 
 - **Settlement and battle are over 16.7 ms.** In settlement, each 11.7 ms physics tick runs two or three times per frame. In battle, the O9 building trees and the regional dressing cost more than the O5 qualification allowed.
-- **Travel hitches.** These are not caused by catching up on physics ticks (see the cap trial below). The final run (`w3-tr`) had three: 53.2 ms in the badlands at (−491, 2293) with one physics tick, and two consecutive frames of 51.4 and 56.5 ms at the ridge colony at (337, −2716) with three ticks each. `w1-tr` and `w2-tr` had hitches at the same two places. The ridge hitch combines a colony spawn with a frame that runs several physics ticks.
+- **Travel hitches are fixed.** `w3-tr` had three: 53.2 ms in the badlands at (−491, 2293), and 51.4 and 56.5 ms at the ridge at (337, −2716). The badlands frame was a radar tile, and the ridge frames followed the benchmark's 5.3 km route change. `w4-tr` has no travel frame over 40 ms. [Travel hitches](#travel-hitches)
 - **Physics step cap, trialled and rejected.** The owner asked for a trial of `Engine.max_physics_steps_per_frame` (default 8). `benchmark_campaign_frames.gd` now takes `--max-physics-steps=N` and prints a `SIM RATE` line with simulation speed against the wall clock. Each case ran three times back to back with no cap, a cap of 3 and a cap of 2 (`cap0-*`, `cap3-*`, `cap2-*`):
 
   | Case | No cap | Cap 3 | Cap 2 |
@@ -483,7 +495,7 @@ Run `rg7` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
   | Settlement wall median / sim speed | 43.0 ms / 1.00× | 47.1 ms / 0.97× | 39.6 ms / 0.77× |
   | Battle wall median / sim speed | 18.4 ms / 1.00× | 18.5 ms / 1.00× | 18.1 ms / 1.00× |
 
-  The cap does not remove the travel hitches. Most of them run one or two physics ticks, so they come from a single heavy frame rather than from catching up on ticks. A cap of 2 slows the grown settlement to 77% speed. The default is kept, and the travel hitches need their frame work profiled instead.
+  The cap does not remove the travel hitches. Most of them run one or two physics ticks, so they come from a single heavy frame rather than from catching up on ticks. A cap of 2 slows the grown settlement to 77% speed. The default is kept. The travel hitches were then profiled and fixed.
 - **Asset lane contract drift.** These checks also fail on `84a8a28`:
   - **Sleeping Hut doorway.** `verify_glb_assets.gd` fails two doorway checks because the O9 hut has no `Mat_DarkWood`.
   - **Watchtower.** `verify_valley_assets.gd` expects `SignalLight*`, but the O9 tower has `TowerBrazierLight` and `FlameMesh_Intact`. Its `ArrowOrigin_Main` also sits at y = 0.
