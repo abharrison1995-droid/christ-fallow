@@ -367,6 +367,122 @@ The W30 benchmarks used `--max-fps 0` and measured real wall frames at default s
 
 W30 remains open. Settlement and battle miss 60 fps. The 3,199.7 m travel run crossed home, peaks, ridge, home again, and canyon. Its one frame over 50 ms occurred near the ridge colony at (185, −2377). The staged binary budget check passed with `BINARY BUDGET OK`. The selection and combined build remain local on `codex/o10-candidate-b`.
 
+### O10 W30 profiling and fixes
+
+**Status: W30 still open.** Each case was profiled before it was changed. The changes stay on `codex/o10-candidate-b` after `84a8a28`. Settlement frame time halved and battle dropped by about 4 ms. Neither reaches 60 fps on the AMD 5700U host. Travel holds 60 fps at the median and p95. Its worst frame fell from 75–105 ms to 53–67 ms, but two or three frames per 5.6 km run still exceed 50 ms, near the ridge colony and in the badlands. The final code passes every verifier in the sweep except the asset-lane checks that also fail on `84a8a28`. `overhaul-o10` is not tagged.
+
+#### Method
+
+- **Matched runs.** A clean `84a8a28` worktree at `%TEMP%\cfo10w30\base-84a8a28` ran the same benchmark script as the candidate. Each pair ran back to back, alternating baseline and candidate. `%TEMP%\cfo10w30\run-case.ps1` runs one Godot process at a time behind a shared GPU lock, so the O11 worktree never overlapped a benchmark.
+- **Launch.** Forward+ Vulkan at `--resolution 1600x900` with default settings, `--disable-vsync` and `--max-fps 0`. `--height-dir=$env:TEMP\cf-o4b-tiles`. Each run had a fresh `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Verifiers used `--fixed-fps 60`, and the benchmarks ran uncapped on the wall clock.
+- **Records.** Each run folder under `%TEMP%\cfo10w30` holds `command.txt` (the full launch and the commit), `godot.log` and `exit.txt`. `w30-trio.ps1 -Tag <t> -Cases st,bt,tr` repeats the three W30 cases. `regress.ps1 -Tag <t>` repeats the 22-verifier sweep.
+- **Profiles.** Settlement and battle used the GDScript profiler and `--engine-breakdown` (`prof-st1`, `prof-st2`, `prof-bt1`, `eb-st1`). `bt-diag-*` switched the HUD and radar off for battle.
+
+#### Matched W30 results
+
+| Case | `84a8a28` wall median / p95 / max | Candidate wall median / p95 / max | Run folders |
+| --- | --- | --- | --- |
+| Settlement, 180 samples | 98.4 / 143.1 / 167.6 ms; 90.1 / 131.8 / 159.8 ms | 49.9 / 80.5 / 93.8 ms; 48.6 / 74.7 / 123.7 ms; final 49.2 / 99.7 / 145.6 ms | `ab1a-st`, `ab2a-st`; `ab1b-st`, `w1-st`, `w3-st` |
+| Battle, 30 versus 30, 300 samples | 25.5 / 42.5 / 98.8 ms; 23.5 / 41.9 / 84.1 ms | 21.7 / 32.9 / 90.9 ms; 20.0 / 33.4 / 69.0 ms; final 18.3 / 29.8 / 43.2 ms | `ab1a-bt`, `ab2a-bt`; `ab1b-bt`, `w1-bt`, `w3-bt` |
+| Travel at 24 m/s, 20,000 samples | 10.9 / 16.2 / 75.2 ms, 4 hitches over 50 ms (`r5-tr`); 10.9 / 16.1 / 105.3 ms, 3 hitches (`r9-tr`) | 10.9 / 16.0 / 66.5 ms, 3 hitches over 50 ms; 11.1 / 16.3 / 52.8 ms, 2 hitches; final 11.2 / 16.1 / 56.5 ms, 3 hitches | `w1-tr`, `w2-tr`, `w3-tr` |
+
+The final runs (`w3-*`) used the committed code, with the last warm-up and the beacon fix. `ab2b-st` measured 61.0 / 114.7 / 144.4 ms for settlement with a GPU p95 of 40.2 ms. In the same period the baseline GPU p95 also ranged from 17.2 to 28.5 ms. The host was noisy then, so that run is listed but not used as the comparison.
+
+The final settlement frame (`w3-st`) spends 12.1 ms in each physics tick, 15.8 ms in process and 13.0 ms on the GPU, over 2,461 draw calls. Battle (`w3-bt`) spends 7.3, 14.1 and 9.7 ms over 1,986 draw calls. The baseline spent 13.0, 19.0 and 14.0 ms over 6,228 draw calls. The settlement wall median is still about three times the process time. At this frame rate each frame runs two or three physics ticks of about 12 ms each.
+
+#### Changes
+
+- **Radar strokes.** `HideMapRenderer` batches the Valley Radar's hachure and contour strokes into one polyline call per style. Draw calls fell from about 5,600 to about 2,000 in battle and from 6,200 to 2,450 in settlement. The radar matches the earlier drawing. In the amplified differences in `mapfog-diff1`, between the `mapfog-before` and `mapfog-after1` captures, only wanderers who moved between runs differ.
+- **Pipeline warm-up.** [PipelineWarmup](../scripts/systems/pipeline_warmup.gd) draws one copy of each distinct material and mesh format 0.6 m in front of the camera for four frames after start and load. Vulkan compiles those pipelines behind the loading screen. The copies reuse the source meshes and materials. MultiMesh batches and building GLB copies are left out because a cold reload already runs close to the driver's object limit (see the world systems crash below). Collection waits four frames, so the old world's buffers are freed first. The title screen waits for it to finish. Headless runs skip it. Run `warm-fix1` started and stopped a campaign with no engine errors.
+- **Building templates and rig caches.** `WorldMeshBuilder.build_building_stages()` instantiates each building type from a cached packed template. Each instance still reports its source GLB in `scene_file_path`. `SkinnedTribesmanTrial` caches merged lineage geometry. `HumanUnit` requests adult rigs ahead of time.
+- **Colony release.** `ColonySimulation` captures and releases distant colonies under one shared 6 ms frame budget, and releases go first.
+- **Settlement tick.**
+  - `SpatialIndex` keeps per-type building lists, so typed `get_faction_buildings()` calls skip the full faction scan.
+  - Workers look up drop-off points through three typed queries.
+  - `OverhaulWalkability.line_open()` tests grid cells inline.
+  - `MapAlerts` scans the home camp every 0.25 s.
+  - `TutorialBeacon` reuses the guide target for 0.2 s, or until the leader moves 1 m.
+- **Building contact.** Ground motion checks building colliders only within each building's `physics_reach`.
+- **Benchmark.** `benchmark_campaign_frames.gd` waits for each travel route, faces the chieftain along the path, and logs the position, region and physics-tick count for every hitch.
+
+#### Battle bisect
+
+Battle frame cost rose across several phases. Each commit was run twice with the same benchmark (`bis-*`, `%TEMP%\cfo10w30\bisect-battle.ps1`).
+
+| Commit | Wall median (ms) | Process (ms) | GPU (ms) | Draw calls |
+| --- | --- | --- | --- | --- |
+| O5 `e2d57bc` | 15.0, 15.6 | 13.6, 12.9 | 7.8 | 1,425 |
+| O6 `a33c33a` | 18.2, 17.1 | 15.1, 14.9 | 8.0 | 5,300 |
+| O7 `d341b2e` | 18.4, 18.6 | 14.6, 14.6 | 7.8 | 5,320 |
+| GV `20ff98d` | 16.7, 17.6 | 14.2, 14.5 | 7.8 | 5,300 |
+| O9 `8cef025` | 18.7, 24.0 | 16.7, 19.8 | 8.1 | 5,305 |
+| `84a8a28` | 25.5, 23.5 | 17.1, 16.8 | 10.2, 10.0 | 5,600 |
+
+- **O6** added the radar's 3,900 draw calls. The batching above removes them.
+- **O9** added heavier building trees, which raised process time.
+- **Candidate B's regional dressing** added about 2 ms of GPU time and about 490,000 visible primitives. The dressing is approved art and is unchanged.
+
+#### Distant colony parity
+
+`verify_distant_colonies.gd` compared full and simplified colonies at a 16× time scale. Each frame then ran 16 physics ticks while route replies came back from the worker thread pool, so the result depended on wall-clock timing. `OverhaulNavigation.finish_routes_in_poll` is a test-only flag. When it is set, `poll()` answers every queued route before it returns. The verifier sets it only during the scaled run. Gameplay keeps the asynchronous worker. Three runs now give the same gain, 207.25 against 189.75 (difference 0.084), and the full verifier passed 35 checks (`par-D1`–`par-D3`, `par-E1`).
+
+#### Regression sweep
+
+Run `rg7` used the final code with the full 22-verifier set (`regress.ps1 -Tag rg7`).
+
+| Verifier | Result |
+| --- | --- |
+| World systems | 134 checks passed, no Vulkan error -10, exit 0 |
+| Map fog | 123 passed |
+| Campaign save | 190 passed |
+| Campaign UI | 143 passed |
+| Arena trials | 135 passed |
+| Opening tutorial | 94 passed |
+| O9 building styles | 56 passed, 19 renders |
+| Travelling groups | 55 passed |
+| Wildcard promotions | 54 passed |
+| Warband rally | 50 passed |
+| O10 crossings | 50 passed |
+| Distant colonies | 35 passed |
+| River fish weir | 34 passed |
+| Combat feedback | 33 passed |
+| NPC melee | 30 passed |
+| Distance rings | 21 passed |
+| Overhaul grounding | 20 passed |
+| Farming and taming, skinned lineages, Crag-Born | Passed |
+| GLB assets | Exit 1: the two Sleeping Hut doorway checks, as on `84a8a28` |
+| Valley assets | Exit 1: the same Watchtower and wildlife checks as `rg4`, three fewer than on `84a8a28` |
+
+`regress.ps1` reads a marker line. The O9 and O10 verifiers print `PASS | <n> checks` instead, so its summary shows their marker as empty.
+
+- **Cold reload object limit.** The world systems verifier reloads a cold save six times. On the AMD driver, each reload logs Vulkan error -10 (`VK_ERROR_TOO_MANY_OBJECTS`) while the old world's GPU buffers wait to be freed and the new world allocates about 4,300 regional dressing batches. The scratch probe `%TEMP%\cfo10w30\probes\probe_reload_mem.gd` counted the errors over six cold reloads:
+
+  | Build | Error -10 lines | Exit |
+  | --- | --- | --- |
+  | `84a8a28` | 43,487 | 0 |
+  | Candidate, first warm-up | 15,419 | 0 |
+  | Candidate, warm-up off | 5,897 | 0 |
+  | Candidate, final warm-up | 6,095 | 0 |
+
+  Memory stayed level across the reloads, at about 221–226 MB. The first warm-up copied MultiMesh batches and tinted building GLBs. In the full verifier, those extra objects pushed the first cold load over the limit, and Godot crashed at check 119 (`rg51`, `rg52`). The final warm-up adds no buffers and collects four frames late. `rg7-world_systems` passed all 134 checks and exited 0. The driver errors are older than this candidate and remain an asset-lane and renderer item.
+- **Opening tutorial.** Three causes made `verify_opening_tutorial.gd` fail different checks from run to run:
+  - `PlayerController` updates the beacon every sixth physics frame. The verifier read it after fewer frames. It now waits seven physics frames (`beacon_sync()`) before each beacon read.
+  - `E` recruits every wanderer in range. The XP check assumed one recruit per press and now uses the recruit count.
+  - The new 0.2 s target cache in `TutorialBeacon` could keep a target with no position. On a fresh campaign the first lookup can run before the wanderers spawn. The beacon now looks the target up again whenever the last one was inactive or had no position. This was a regression in the candidate and is fixed.
+- **Arena ring crossing.** One `verify_arena_trials.gd` run failed the ring crossing check. The rerun passed all 135 checks.
+
+#### Remaining misses
+
+- **Settlement and battle are over 16.7 ms.** In settlement, each 11.7 ms physics tick runs two or three times per frame. In battle, the O9 building trees and the regional dressing cost more than the O5 qualification allowed.
+- **Travel hitches.** The final run (`w3-tr`) had three: 53.2 ms in the badlands at (−491, 2293) with one physics tick, and two consecutive frames of 51.4 and 56.5 ms at the ridge colony at (337, −2716) with three ticks each. `w1-tr` and `w2-tr` had hitches at the same two places. The ridge hitch combines a colony spawn with a frame that runs several physics ticks.
+- **Owner decision.** Capping `physics/common/max_physics_steps_per_frame` would remove the multi-tick spikes. Below about 20 fps the game would then run in slow motion. It is not applied.
+- **Asset lane contract drift.** These checks also fail on `84a8a28`:
+  - **Sleeping Hut doorway.** `verify_glb_assets.gd` fails two doorway checks because the O9 hut has no `Mat_DarkWood`.
+  - **Watchtower.** `verify_valley_assets.gd` expects `SignalLight*`, but the O9 tower has `TowerBrazierLight` and `FlameMesh_Intact`. Its `ArrowOrigin_Main` also sits at y = 0.
+  - **Wildlife.** The Boar and Sabertooth bite animations, the Slateback check and the wildlife population check fail.
+
+  These belong to the asset lane.
+
 ### Gate GV review
 
 The Awakening Valley and Sunbough Forest review uses the approved Wave 6 and Wave 8 exports. The preview project lives in `%TEMP%\cf-gv\preview` with 32 copied assets and a manifest of their sources and SHA-256 hashes. Regional dressing uses terrain-grounded batches and fades the Valley and Forest ambience at the biome boundary. The preview uses the current runtime huts, combat animations and map art.

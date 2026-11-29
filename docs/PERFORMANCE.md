@@ -1649,6 +1649,25 @@ Both final unprofiled 1600×900 default Forward+ Vulkan runs (AMD Radeon Graphic
 
 Both runs exited `0`, eliminated the multi-tick physics cascade, and passed alongside the full O5 exit verification sweep. See [O5 exit verification](HANDOFF.md#o5-exit-verification).
 
+## O10 W30 frame budget
+
+**W30 is still open.** Matched runs compared the clean `84a8a28` worktree with the candidate changes on `codex/o10-candidate-b` at 1600×900 default Forward+ Vulkan settings on the AMD 5700U host, uncapped. [Fixes, commands and run folders](HANDOFF.md#o10-w30-profiling-and-fixes)
+
+| Case | `84a8a28` wall median | Candidate wall median | Final run p95 / max | Draw calls, before → after |
+| --- | --- | --- | --- | --- |
+| Grown settlement | 98.4, 90.1 ms | 49.9, 48.6, 49.2 ms | 99.7 / 145.6 ms | 6,228 → 2,461 |
+| Battle, 30 versus 30 | 25.5, 23.5 ms | 21.7, 20.0, 18.3 ms | 29.8 / 43.2 ms | 5,593 → 1,986 |
+| Travel, 20,000 samples | 10.9 ms, 3–4 hitches over 50 ms, max 75–105 ms | 10.9, 11.1, 11.2 ms, 2–3 hitches over 50 ms | 16.1 / 56.5 ms | — |
+
+The final runs (`w3-*`) used the code as committed.
+
+- **Draw calls.** Batching the Valley Radar strokes removed most of the draw calls added in O6.
+- **Process time.** Building templates, rig caches, typed building lists and throttled HUD scans cut settlement process time from 19.0 to about 15 ms.
+- **Pipeline compiles.** A four-frame pipeline warm-up behind the loading screen moves Vulkan pipeline compiles off the first frames of play. It reuses the live meshes and materials, so it adds no GPU buffers during a reload.
+- **Battle against O5.** Battle is slower than O5's 15.0 ms because of the O9 building trees and approved regional dressing. The dressing adds about 2 ms of GPU time.
+- **Settlement.** Frames still run two or three physics ticks of about 12 ms each.
+- **Travel.** The remaining hitches are at the same two places in every run. At the ridge colony a colony spawn coincides with frames that run three physics ticks. In the badlands one frame with a single tick reaches about 53 ms.
+
 ## Next queued slice
 
 Phase 10B is complete. See the engineering handoff for the current overhaul task. [Resume development](HANDOFF.md#resume-development)

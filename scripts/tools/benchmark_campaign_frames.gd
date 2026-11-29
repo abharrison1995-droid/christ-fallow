@@ -164,6 +164,10 @@ func _advance_travel(seconds: float) -> void:
 	var legs: Array = _travel["legs"]
 	var line: PackedVector2Array = legs[_travel["leg"]]
 	var meters := float(_travel["meters"]) + float(_travel["speed"]) * minf(seconds, 0.1)
+	if meters >= World.line_length(line) and int(_travel["leg"]) + 1 == legs.size():
+		# The route is complete; sampling stops so every run covers the same roads.
+		meters = World.line_length(line)
+		_travel["done"] = true
 	if meters > World.line_length(line) and int(_travel["leg"]) + 1 < legs.size():
 		_travel["leg"] = int(_travel["leg"]) + 1
 		_travel["start"] = float(_travel["start"]) - meters
@@ -179,6 +183,8 @@ func _advance_travel(seconds: float) -> void:
 	_state.spatial_index.update_unit(leader)
 	if ahead.length_squared() > 0.01:
 		pc.cam_yaw = rad_to_deg(atan2(-ahead.x, -ahead.y))
+		# The chieftain is placed each frame rather than walked, so face the road as the controller would.
+		leader.rotation.y = atan2(-ahead.x, -ahead.y)
 	var region: String = _state.valley_layout.source.region_at(point)
 	var seen: PackedStringArray = _travel["regions"]
 	if seen.is_empty() or seen[-1] != region:
@@ -305,10 +311,14 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 		if not _travel.is_empty():
 			if (now - last_time) / 1000.0 > TRAVEL_HITCH_MS:
 				var at: Vector3 = _state.get_faction_leader(0).global_position
-				print("TRAVEL HITCH frame=%d wall=%.1f ms at=(%.0f, %.0f) region=%s leg=%d" % [elapsed.size(),
-					(now - last_time) / 1000.0, at.x, at.z, _state.valley_layout.source.region_at(Vector2(at.x, at.z)), int(_travel["leg"])])
+				print("TRAVEL HITCH frame=%d wall=%.1f ms at=(%.0f, %.0f) region=%s leg=%d process_frame=%d physics_ticks=%d" % [
+					elapsed.size(), (now - last_time) / 1000.0, at.x, at.z,
+					_state.valley_layout.source.region_at(Vector2(at.x, at.z)), int(_travel["leg"]), Engine.get_process_frames(),
+					tick - last_tick])
 			_advance_travel((now - last_time) / 1000000.0)
 		elapsed.append((now - last_time) / 1000.0)
+		if _travel.get("done") == true:
+			frames = i + 1
 		physics.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 		ticks.append(tick - last_tick)
 		last_tick = tick
@@ -322,6 +332,8 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 			shadow_draws.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
 			visible_primitives.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
 			shadow_primitives.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
+		if i + 1 == frames:
+			break
 	print("SCENARIO %s seed=%d layout=%s fixed=%s frames=%d window=%s viewport=%s counts(units/buildings/wildlife/resources)=%s -> %s" % [
 		scenario, SEED, _state.valley_layout.id, fixed, frames, root.size, root.get_visible_rect().size, start_counts, _counts(),
 	])
@@ -462,6 +474,14 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	elif diagnostic == "no-sun-shadows":
 		_state.world_node._sun_light.shadow_enabled = false
 		print("DIAGNOSTIC disabled directional shadows")
+	elif diagnostic == "no-radar":
+		var hud: Node = main.get_node("UILayer/GameHUD")
+		hud._minimap_panel.visible = false
+		hud._minimap_panel.modulate.a = 0.0
+		print("DIAGNOSTIC hidden Valley Radar")
+	elif diagnostic == "no-hud":
+		main.get_node("UILayer").visible = false
+		print("DIAGNOSTIC hidden HUD layer")
 	if scenario != "opening" and scenario != "travel":
 		var view_center: Vector3 = _state.ground_for_overhaul(camp + Vector3(130, 0, 55)) if scenario == "battle-off" else camp
 		var camera: Camera3D
