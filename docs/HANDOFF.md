@@ -48,7 +48,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
 2. **Integrate the approved GV, O8, and O9 runtime assets through the asset lane.** The three asset-only commits are `a7029e5`, `c0049e0`, and `794f85a` on `overhaul-assets`. A merge-tree preflight matched all 136 changed paths without conflicts. Apply the approved asset changes to the gameplay checkout through the asset lane and run the post-integration checks. [GV qualification](#gv-promotion-qualification) · [O9 approval](#gate-gb-art-revisions)
 
-3. **Choose an O10 Gate G3 candidate.** Two candidates were built from the shared O10 baseline `1896619`. Candidate B, "Waymarks and Weather", is on local `codex/o10-candidate-b`. The owner plays both, chooses one for G3 approval, and merges and tags it. Neither the ridge colony release hitch nor the home-return hitch comes from the dressing, but both still need fixing before the world performance gate passes. Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Crossing review](#o10-crossing-readability)
+3. **Qualify the selected O10 build.** The owner selected Candidate B, "Waymarks and Weather", on 29 November 2026. Use local `codex/o10-candidate-b` for qualification. W30 still needs passing runs for the grown settlement, colony battle, and regional travel, including the 50 ms travel hitch limit. Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Crossing review](#o10-crossing-readability)
 
 ### GV promotion and O8 follow-up
 
@@ -196,7 +196,7 @@ The revised gravel run passed 50 checks in `%TEMP%\cfo10s\r2\godot.log`. All sev
 
 ### O10 Gate G3 Candidate B
 
-**Status: playable candidate committed locally on `codex/o10-candidate-b`. G3 owner approval is pending the comparison with Candidate A.** The worktree is `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b`. It starts from gameplay commit `d9b1b1b` with the three approved asset commits `a7029e5`, `c0049e0` and `794f85a`, matching the shared O10 baseline `1896619`. Nothing is merged or tagged. The owner selects a candidate.
+**Status.** The owner selected Candidate B for O10 art direction on 29 November 2026. The playable commit is `0b410d7` on local `codex/o10-candidate-b`, with worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b`. It starts from gameplay commit `d9b1b1b` with the three approved asset commits `a7029e5`, `c0049e0` and `794f85a`, matching the shared O10 baseline `1896619`. The O10 exit remains open pending W30.
 
 #### Art direction: "Waymarks and Weather"
 
@@ -224,7 +224,7 @@ Candidate B reads the valley as a travelled land. Roads carry the strongest dres
 
 #### Captures, clip and package
 
-The [G3 manifest](../scripts/tools/o10_g3_manifest.json) is the shared camera table, with six views for each region: command, first person, vista, dusk or night, road or camp approach, and landmark. The Valley and Forest rows match the approved GV cameras exactly. No shared manifest existed when this candidate started, so Candidate A can use this one for matched views.
+The [G3 manifest](../scripts/tools/o10_g3_manifest.json) defines six views for each region: command, first person, vista, dusk or night, road or camp approach, and landmark. Both candidates used the approved GV camera coordinates and times of day for Awakening Valley and Sunbough Forest. Each worker set up the other six regions independently.
 
 | Item | Location |
 | --- | --- |
@@ -328,6 +328,7 @@ Candidate B removed two hitches of its own during the run:
 
 - **60 fps is not met.** Settlement and battle miss 60 fps in both builds on this host. The candidate's travel p95 is 19.1 ms against the 16.7 ms budget, and the baseline's p95 over the same route is 18.2 ms. The extra dressing costs about 0.8 ms of median travel frame time and about 0.9 ms at p95.
 - **The 50 ms hitch limit is not met.** The ridge colony release and the home-return hitch exceed it in both builds. Neither comes from the dressing.
+- The separate `codex/colony-release-amortize` worktree has an experimental, uncommitted patch. The distant-colony verifier exited `0` in `%TEMP%\cfo10b\cr-distant2\console.log`. Its latest 7,000-frame travel sample peaked at 68.4 ms in `%TEMP%\cfo10b\cr-staged7-travel\console.log`. The experimental run used the gameplay branch in that worktree, so the patch still needs to be qualified with Candidate B.
 - **One intermittent check.** One of three runs of the G3 review failed `ford_05: the chieftain wades across`. Two later runs passed, the second with walk diagnostics. That message now records the walked distance and the end position.
 - **Exit crash, fixed.** The first two world systems runs passed all 134 checks but crashed at exit. A reload during the pipeline warm-up left a suspended coroutine holding 68 meshes and 126 materials. The warm-up now uses a frame counter. The world systems run on the final code exits `0` without leaks, matching the baseline.
 - **Weak views.** The Peaks road approach faces a gully wall, and the Badlands and Canyon views are sparser than Valley and Forest. In the activation still, the flash briefly washes out the shrine stones.
