@@ -490,6 +490,27 @@ Run `rg8` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
 #### Remaining misses
 
 - **Settlement and battle are over 16.7 ms.** In settlement, each 11.7 ms physics tick runs two or three times per frame. In battle, the O9 building trees and the regional dressing cost more than the O5 qualification allowed.
+- **Settlement profile (29 November 2026).** Temporary section timers in `HumanUnit._physics_process` (`diag-st3` to `diag-st6`, not committed) split the 12 ms settlement tick. About 56 of the 112 humans update on each tick:
+
+  | Section | ms per tick |
+  | --- | --- |
+  | AI decisions | 4.2 |
+  | Open-ground and fallback movement | 2.4–2.9 |
+  | Rig animation | 1.8 |
+  | Bookkeeping and spatial index | 0.7 |
+
+  Inside the AI section, the civilian enemy scan and the wildlife threat check each cost about 0.7 ms per tick. The day-work routines cost about 2.4 ms, spread across Builders, Hunters, gatherers and trainees at 30–60 µs per call. No single search dominates.
+
+  The benchmark reports about 15 ms per frame outside physics: process monitor 14.5–15.8 ms, render CPU 2.8 ms, and GPU 12.8 ms in parallel. Each frame then runs about three 12 ms ticks, so the frame settles near 50 ms. With 15 ms outside physics, a 60 fps frame needs a physics tick under about 2 ms. A 30 fps frame needs a tick under about 9 ms.
+- **Civilian decision stride, trialled and rejected.** Steady civilians made a decision on every other update and passed the skipped time to the next one. A skip counter (`diag-st6`) confirmed that about 26 of 53 decisions per tick were skipped. Matched runs `as0a`/`as1a`/`as0b`/`as1b` showed no gain:
+
+  | Case | Base a | Stride a | Base b | Stride b |
+  | --- | --- | --- | --- | --- |
+  | Settlement tick median | 11.7 ms | 12.5 ms | 12.1 ms | 12.4 ms |
+  | Settlement wall median | 49.3 ms | 52.6 ms | 52.9 ms | 54.2 ms |
+  | Battle wall median | 18.7 ms | 19.2 ms | 21.0 ms | 18.1 ms |
+
+  AI time per tick rose from 4.2 to 5.0 ms, so the cost follows simulation time rather than the number of decisions. The change was reverted.
 - **Travel hitches are fixed.** `w3-tr` had three: 53.2 ms in the badlands at (−491, 2293), and 51.4 and 56.5 ms at the ridge at (337, −2716). The badlands frame was a radar tile, and the ridge frames followed the benchmark's 5.3 km route change. `w4-tr` has no travel frame over 40 ms. [Travel hitches](#travel-hitches)
 - **Physics step cap, trialled and rejected.** The owner asked for a trial of `Engine.max_physics_steps_per_frame` (default 8). `benchmark_campaign_frames.gd` now takes `--max-physics-steps=N` and prints a `SIM RATE` line with simulation speed against the wall clock. Each case ran three times back to back with no cap, a cap of 3 and a cap of 2 (`cap0-*`, `cap3-*`, `cap2-*`):
 
