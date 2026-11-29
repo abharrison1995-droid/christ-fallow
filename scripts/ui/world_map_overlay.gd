@@ -141,6 +141,11 @@ class LegendGlyph extends Control:
 			Cartography.draw_pictogram(self, kind, c + Vector2(0, 3 if kind in ["waypoint", "rally"] else 0), 14.0, tint)
 
 
+
+func _exit_tree() -> void:
+	Cartography.finish_prefetch()
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP

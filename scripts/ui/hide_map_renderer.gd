@@ -48,10 +48,14 @@ const COARSE_STEP_M := 85.0
 const FINE_TILE_M := 500.0
 const FINE_STEP_M := 24.0
 const FINE_TILES_PER_DRAW := 4
+## Fine tiles one ring outside the view are traced on worker threads, so a moving radar finds the next tile ready
+## instead of tracing it on the frame it comes into view.
+const FINE_PREFETCH_TASKS := 4
 
 static var _procedural_paper: Texture2D
 static var _terrain_cache: Dictionary = {}
 static var _stroke_cache: Dictionary = {}
+static var _fine_lock := Mutex.new()
 const STROKE_CACHE_LIMIT := 256
 static var _atlas: Texture2D
 static var _atlas_entries: Dictionary = {}
@@ -282,6 +286,7 @@ static func _cache_for(layout: Resource) -> Dictionary:
 		return _terrain_cache[key]
 	var cache := {
 		"regions": [], "borders": PackedVector2Array(), "hatch": PackedVector2Array(), "fine": {},
+		"fine_tasks": {}, "fine_results": {},
 		"escarp_ticks": PackedVector2Array(), "escarp_lines": PackedVector2Array(), "lake_glints": PackedVector2Array(),
 		"barrier_bounds": {},
 	}
@@ -336,28 +341,76 @@ static func _trace_hatches(layout: Resource, area: Rect2, step: float, probe: fl
 	return strokes
 
 
-## Returns the keys of the traced fine hatch tiles in view, tracing at most FINE_TILES_PER_DRAW new tiles.
+## Returns the keys of the traced fine hatch tiles in view, tracing at most FINE_TILES_PER_DRAW new tiles here.
+## A tile already traced on a worker is used once it finishes, and the ring around the view is queued next.
 static func _fine_hatch_tiles(layout: Resource, cache: Dictionary, view: Rect2) -> Array[Vector2i]:
 	var tiles: Dictionary = cache["fine"]
+	var tasks: Dictionary = cache["fine_tasks"]
 	var first := Vector2i((view.position / FINE_TILE_M).floor())
 	var last := Vector2i((view.end / FINE_TILE_M).floor())
 	var world: Rect2 = layout.bounds()
 	var built := 0
 	var keys: Array[Vector2i] = []
+	for key: Vector2i in tasks.keys():
+		if WorkerThreadPool.is_task_completed(tasks[key]):
+			_collect_fine_tile(cache, key)
 	if (last.x - first.x + 1) * (last.y - first.y + 1) > 64:
 		return keys
 	for ty in range(first.y, last.y + 1):
 		for tx in range(first.x, last.x + 1):
 			var key := Vector2i(tx, ty)
 			if not tiles.has(key):
-				if built >= FINE_TILES_PER_DRAW:
+				if tasks.has(key):
+					_collect_fine_tile(cache, key)
+				elif built >= FINE_TILES_PER_DRAW:
 					continue
-				var area := Rect2(Vector2(tx, ty) * FINE_TILE_M, Vector2.ONE * FINE_TILE_M).intersection(world)
-				tiles[key] = _trace_hatches(layout, area, FINE_STEP_M, 20.0, 13.0, 1.0) if area.has_area() else PackedVector2Array()
-				built += 1
+				else:
+					tiles[key] = _trace_fine_tile(layout, key, world)
+					built += 1
 			if (tiles[key] as PackedVector2Array).size() >= 2:
 				keys.append(key)
+	for ty in range(first.y - 1, last.y + 2):
+		for tx in range(first.x - 1, last.x + 2):
+			var key := Vector2i(tx, ty)
+			if tasks.size() >= FINE_PREFETCH_TASKS:
+				return keys
+			if tiles.has(key) or tasks.has(key):
+				continue
+			if not Rect2(Vector2(key) * FINE_TILE_M, Vector2.ONE * FINE_TILE_M).intersects(world):
+				continue
+			var results: Dictionary = cache["fine_results"]
+			tasks[key] = WorkerThreadPool.add_task(func() -> void:
+				var traced := _trace_fine_tile(layout, key, world)
+				_fine_lock.lock()
+				results[key] = traced
+				_fine_lock.unlock(), false, "Map hatch tile")
 	return keys
+
+
+## Waits for every queued tile. Map widgets call this when they leave the tree, so no tile task outlives the
+## scripts it calls into when the game quits or returns to the title.
+static func finish_prefetch() -> void:
+	for cache: Dictionary in _terrain_cache.values():
+		var tasks: Dictionary = cache.get("fine_tasks", {})
+		for key: Vector2i in tasks.keys():
+			_collect_fine_tile(cache, key)
+
+
+static func _trace_fine_tile(layout: Resource, key: Vector2i, world: Rect2) -> PackedVector2Array:
+	var area := Rect2(Vector2(key) * FINE_TILE_M, Vector2.ONE * FINE_TILE_M).intersection(world)
+	return _trace_hatches(layout, area, FINE_STEP_M, 20.0, 13.0, 1.0) if area.has_area() else PackedVector2Array()
+
+
+## Waits for a queued tile, which is usually already done, and moves it into the drawn set.
+static func _collect_fine_tile(cache: Dictionary, key: Vector2i) -> void:
+	var tasks: Dictionary = cache["fine_tasks"]
+	WorkerThreadPool.wait_for_task_completion(tasks[key])
+	tasks.erase(key)
+	_fine_lock.lock()
+	var results: Dictionary = cache["fine_results"]
+	(cache["fine"] as Dictionary)[key] = results.get(key, PackedVector2Array())
+	results.erase(key)
+	_fine_lock.unlock()
 
 
 static func _trace_escarpment(layout: Resource, barrier: Dictionary, cache: Dictionary) -> void:

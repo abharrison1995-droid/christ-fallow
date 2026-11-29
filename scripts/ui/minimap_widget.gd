@@ -21,6 +21,11 @@ var _view_center: Vector2 = Vector2.ZERO
 var _scale_px_per_m: float = 1.0
 
 
+
+func _exit_tree() -> void:
+	Cartography.finish_prefetch()
+
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	clip_contents = true
