@@ -30,6 +30,16 @@ func frames(count: int = 2) -> void:
 		await process_frame
 
 
+## PlayerController syncs the tutorial beacon every sixth physics frame. Wait one full period
+## before reading the beacon, so the check does not depend on the frame the step started on.
+const BEACON_SYNC_PHYSICS_FRAMES := 7
+
+
+func beacon_sync() -> void:
+	for _i in range(BEACON_SYNC_PHYSICS_FRAMES):
+		await physics_frame
+
+
 func screenshot(img_name: String) -> void:
 	if not _screens:
 		return
@@ -162,7 +172,7 @@ func _run() -> void:
 	# --- STEP 1: Recruit 3 wild wanderers ---
 	var target1: Dictionary = AwakeningGuide.get_objective_target(_game)
 	check(bool(target1["active"]) and int(target1["step"]) == 1 and bool(target1["has_position"]), "Step 1 targets nearest wild wanderer")
-	await frames(2)
+	await beacon_sync()
 	check(beacon.is_beacon_visible(), "Beacon visible on Step 1")
 	check(beacon.is_pointer_visible(), "Directional ground pointer visible when far from Step 1 target")
 
@@ -176,7 +186,7 @@ func _run() -> void:
 		outward.y = 0.0
 		outward = outward.normalized() if outward.length() > 0.1 else Vector3.BACK
 		_move_leader(pc, wpos + outward * 5.4)
-		await frames(3)
+		await beacon_sync()
 		if i == 0:
 			check(beacon.is_pointer_visible(), "Directional ground pointer shows at 5.4 m from Step 1 target")
 			check(beacon.get_prompt_text() == "[E] Recruit", "Proximity prompt shows [E] Recruit near wanderer")
@@ -185,6 +195,8 @@ func _run() -> void:
 		await frames(3)
 
 	check(_game.tutorial_step == 2 and AwakeningGuide.recruit_count(_game) >= 3, "Recruiting 3 wanderers advances tutorial to Step 2")
+	# E recruits every wanderer in range, so a press can take two who wandered together.
+	var recruits := AwakeningGuide.recruit_count(_game)
 
 	# --- STEP 2: Found village (Build highlight + Campfire auto-select + placement) ---
 	await frames(2)
@@ -226,7 +238,7 @@ func _run() -> void:
 	check(hud.get_highlighted_hud_tab() == "COLONY", "HUD highlights Colony button on Step 3")
 	var res_pos: Vector3 = target3["position"]
 	_move_leader(pc, res_pos + Vector3(0.0, 0.0, 1.2))
-	await frames(3)
+	await beacon_sync()
 	check(not beacon.is_pointer_visible(), "Directional ground pointer hides when close to Step 3 target")
 	check(beacon.get_prompt_text() == "[E] Harvest", "Proximity prompt shows [E] Harvest near resource node")
 	await screenshot("tutorial_04_step3_harvest_prompt")
@@ -307,7 +319,7 @@ func _run() -> void:
 
 	# Assist construction with [E] until finished
 	_move_leader(pc, hut.global_position + Vector3(0.0, 0.0, 1.8))
-	await frames(3)
+	await beacon_sync()
 	check(not beacon.is_pointer_visible(), "Directional ground pointer hides when close to Step 4 blueprint")
 	check(beacon.get_prompt_text() == "[E] Help Build", "Proximity prompt shows [E] Help Build near Sleeping Hut blueprint")
 	await screenshot("tutorial_07_step4_hut_assist")
@@ -344,9 +356,9 @@ func _run() -> void:
 	check(_game.tutorial_ordered and _game.tutorial_completed, "G then 1 practices Follow and completes the guide")
 	var xp_by_source: Dictionary = _game.factions[0]["xp_by_source"]
 	check(int(_game.factions[0]["level"]) == 1 and _game.day_count == 1
-		and is_equal_approx(float(xp_by_source.get("Wanderer recruitment", 0.0)), 15.0)
+		and is_equal_approx(float(xp_by_source.get("Wanderer recruitment", 0.0)), 5.0 * recruits)
 		and is_equal_approx(float(xp_by_source.get("First construction", 0.0)), 60.0),
-		"Three recruits and the first Campfire and hut earn 75 XP towards Level 2")
+		"Each of the %d recruits earns 5 XP and the first Campfire and hut earn 60 XP towards Level 2" % recruits)
 	print("GUIDED OPENING XP ", xp_by_source)
 	await frames(2)
 	check(not hud._tutorial_panel.visible and not beacon.is_beacon_visible(), "Completed tutorial hides guide panel and beacon")
@@ -362,7 +374,7 @@ func _run() -> void:
 
 	# --- FRESH SKIP CHECK ---
 	_game.start_new_campaign("Enoch", "Skip Probe", _data.Lineage.CRAG_BORN)
-	await frames(4)
+	await beacon_sync()
 	check(hud._tutorial_panel.visible and beacon.is_beacon_visible() and _game.is_raid_grace_active(), "Fresh campaign shows guide, beacon, and Peace Buffer")
 	press(hud._tutorial_panel, "Skip")
 	await frames(3)
