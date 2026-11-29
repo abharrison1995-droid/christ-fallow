@@ -474,8 +474,16 @@ Run `rg7` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
 #### Remaining misses
 
 - **Settlement and battle are over 16.7 ms.** In settlement, each 11.7 ms physics tick runs two or three times per frame. In battle, the O9 building trees and the regional dressing cost more than the O5 qualification allowed.
-- **Travel hitches.** The final run (`w3-tr`) had three: 53.2 ms in the badlands at (−491, 2293) with one physics tick, and two consecutive frames of 51.4 and 56.5 ms at the ridge colony at (337, −2716) with three ticks each. `w1-tr` and `w2-tr` had hitches at the same two places. The ridge hitch combines a colony spawn with a frame that runs several physics ticks.
-- **Owner decision.** Capping `physics/common/max_physics_steps_per_frame` would remove the multi-tick spikes. Below about 20 fps the game would then run in slow motion. It is not applied.
+- **Travel hitches.** These are not caused by catching up on physics ticks (see the cap trial below). The final run (`w3-tr`) had three: 53.2 ms in the badlands at (−491, 2293) with one physics tick, and two consecutive frames of 51.4 and 56.5 ms at the ridge colony at (337, −2716) with three ticks each. `w1-tr` and `w2-tr` had hitches at the same two places. The ridge hitch combines a colony spawn with a frame that runs several physics ticks.
+- **Physics step cap, trialled and rejected.** The owner asked for a trial of `Engine.max_physics_steps_per_frame` (default 8). `benchmark_campaign_frames.gd` now takes `--max-physics-steps=N` and prints a `SIM RATE` line with simulation speed against the wall clock. Each case ran three times back to back with no cap, a cap of 3 and a cap of 2 (`cap0-*`, `cap3-*`, `cap2-*`):
+
+  | Case | No cap | Cap 3 | Cap 2 |
+  | --- | --- | --- | --- |
+  | Travel, hitches over 50 ms / max | 2 / 55.1 ms | 4 / 52.9 ms | 2 / 52.2 ms |
+  | Settlement wall median / sim speed | 43.0 ms / 1.00× | 47.1 ms / 0.97× | 39.6 ms / 0.77× |
+  | Battle wall median / sim speed | 18.4 ms / 1.00× | 18.5 ms / 1.00× | 18.1 ms / 1.00× |
+
+  The cap does not remove the travel hitches. Most of them run one or two physics ticks, so they come from a single heavy frame rather than from catching up on ticks. A cap of 2 slows the grown settlement to 77% speed. The default is kept, and the travel hitches need their frame work profiled instead.
 - **Asset lane contract drift.** These checks also fail on `84a8a28`:
   - **Sleeping Hut doorway.** `verify_glb_assets.gd` fails two doorway checks because the O9 hut has no `Mat_DarkWood`.
   - **Watchtower.** `verify_valley_assets.gd` expects `SignalLight*`, but the O9 tower has `TowerBrazierLight` and `FlameMesh_Intact`. Its `ArrowOrigin_Main` also sits at y = 0.

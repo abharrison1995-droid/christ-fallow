@@ -1666,6 +1666,7 @@ The final runs (`w3-*`) used the code as committed.
 - **Pipeline compiles.** A four-frame pipeline warm-up behind the loading screen moves Vulkan pipeline compiles off the first frames of play. It reuses the live meshes and materials, so it adds no GPU buffers during a reload.
 - **Battle against O5.** Battle is slower than O5's 15.0 ms because of the O9 building trees and approved regional dressing. The dressing adds about 2 ms of GPU time.
 - **Settlement.** Frames still run two or three physics ticks of about 12 ms each.
+- **Physics step cap.** A trial cap of 2 or 3 steps per frame left two to four travel hitches over 50 ms and slowed the grown settlement to 77% speed at a cap of 2. The engine default of 8 is kept. [Cap trial](HANDOFF.md#remaining-misses)
 - **Travel.** The remaining hitches are at the same two places in every run. At the ridge colony a colony spawn coincides with frames that run three physics ticks. In the badlands one frame with a single tick reaches about 53 ms.
 
 ## Next queued slice

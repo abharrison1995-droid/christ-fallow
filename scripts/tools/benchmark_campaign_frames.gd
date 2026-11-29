@@ -296,6 +296,8 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 		breakdown.start(sampler, not fixed)
 	var last_tick := Engine.get_physics_frames()
 	var last_time := Time.get_ticks_usec()
+	var first_tick := last_tick
+	var first_time := last_time
 	for i in range(frames):
 		if fixed:
 			await physics_frame
@@ -366,6 +368,12 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 		if sample > 16.7:
 			over_budget += 1
 	print("budget over 16.7 ms: %d/%d" % [over_budget, frames])
+	# Below 60 / max_physics_steps_per_frame fps the simulation falls behind the wall clock.
+	var sim_ticks := last_tick - first_tick
+	var wall_sec := (last_time - first_time) / 1000000.0
+	print("SIM RATE ticks=%d wall=%.2f s speed=%.3f max_physics_steps=%d" % [
+		sim_ticks, wall_sec, sim_ticks / maxf(wall_sec * Engine.physics_ticks_per_second, 0.001),
+		Engine.max_physics_steps_per_frame])
 	if scenario == "travel":
 		var hitches := elapsed.filter(func(sample: float) -> bool: return sample > TRAVEL_HITCH_MS).size()
 		print("TRAVEL distance=%.1f m regions=%s hitches over %.0f ms=%d" % [
@@ -391,6 +399,10 @@ func _run() -> void:
 		quit(1)
 		return
 	var diagnostic := _option("--diagnostic", "")
+	# Trial option: limits how many physics ticks one rendered frame may run.
+	var max_steps := int(_option("--max-physics-steps", "0"))
+	if max_steps > 0:
+		Engine.max_physics_steps_per_frame = max_steps
 	_voice_mode = _option("--battle-voices", "")
 	var scenarios := [selection]
 	if selection == "all":
