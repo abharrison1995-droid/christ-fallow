@@ -879,7 +879,7 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 
 **Exit.** The owner approves G3, and the world performance gate passes.
 
-**Performance follow-up.** The selected Candidate B includes staged distant-colony release at `f5fae58`. Use the combined verification results for the W30 decision. [Combined checks and W30 runs](HANDOFF.md#o10-candidate-b-with-staged-colony-release)
+**Performance follow-up.** The selected Candidate B includes staged distant-colony release at `f5fae58`. W30 profiling and fixes continue on local `codex/o10-candidate-b` through `db0e980`. Travel passes with no hitch over 50 ms. The grown settlement (45.9 ms wall median) and the 30-versus-30 battle (17.8 ms) still miss 60 fps. [W30 status and remaining misses](HANDOFF.md#o10-w30-profiling-and-fixes) · [Earlier combined checks](HANDOFF.md#o10-candidate-b-with-staged-colony-release)
 
 ## O11 — Mounted units
 
@@ -889,6 +889,8 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 
 1. Run a short `/grillme` interview with the owner first. Set the two unlock milestones, choose the flying species, and decide which mounts can carry the chieftain or warriors. Cover training and rank, Food upkeep, squad orders and formation, ground navigation, takeoff and landing, and how charges interact with momentum, zones, and armour.
 2. Implement on top of the O5 combat model and the O4b economy. Record the decisions in the brief.
+
+**Interview status (29 November 2026).** The 12 interview questions and 10 open risks are drafted from the current riding, combat, squad and save code. The draft waits for the owner's answers on local `codex/o11-mounted-units`. [Draft location and coordination](HANDOFF.md#next-actions)
 
 **Exit.** The owner approves the mounted design. Verify the new unlock order, ground riding and flight, and warm and cold load of riders and mounted squads.
 
