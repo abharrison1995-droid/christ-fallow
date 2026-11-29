@@ -476,7 +476,12 @@ static func ensure_rival_leader(state: Node, faction_id: int) -> Node:
 
 
 static func restore_rival_leadership(state: Node) -> void:
+	# A colony that ColonySimulation holds is simplified, or part-way through a staged capture or release. Its
+	# recorded leader is not live then, so promoting a live member would give the colony a second leader.
+	var colony_sim: RefCounted = state.get("colony_simulation")
 	for fid in [1, 2, 3, 4, 6]:
+		if colony_sim != null and colony_sim.colonies.has(fid):
+			continue
 		if not state._conquest_pending_factions.has(fid):
 			ensure_rival_leader(state, fid)
 

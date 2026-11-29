@@ -333,17 +333,25 @@ func _check_staged_capture(sim: ColonySimulation, tg: TravellingGroups, leader: 
 	var ids := _faction_3_ids(sim)
 	var buildings: int = _state.get_faction_buildings(3, "", false).size()
 	var housing: int = int(_state.get_housing_capacity(3))
+	var f3_leader: Node = _state.get_faction_leader(3)
+	var f3_leader_id: int = int(f3_leader.unit_id) if f3_leader != null else -1
 	_begin_staged_capture(sim, leader, home_pos)
 	_check(sim.is_capturing(3) and sim.is_simplified(3) and sim.get_buildings(3).size() == buildings
 		and int(_state.get_housing_capacity(3)) == housing,
 		"Staged hysteresis capture simplifies Faction 3 with every building record at once")
 	var steps := 0
 	var consistent := true
+	var promoted := false
 	while sim.is_capturing(3) and steps < 200:
 		# A deadline already passed removes exactly one live entity per step. No frame passes
 		# between steps, so the campaign tick cannot finish the capture first.
 		sim._step_capture(_state, 3, Time.get_ticks_usec())
 		steps += 1
+		# Another colony finishing its release restores rival leadership while this capture is in progress.
+		_state.restore_rival_leadership()
+		for u in _state.get_faction_units(3, true):
+			if u.get("is_leader") == true and int(u.unit_id) != f3_leader_id:
+				promoted = true
 		var ledger: Dictionary = tg.build_ledger(_state)
 		var where: Dictionary = ledger["where"]
 		for uid in ids:
@@ -363,8 +371,15 @@ func _check_staged_capture(sim: ColonySimulation, tg: TravellingGroups, leader: 
 	_check(not sim.is_capturing(3) and live_units == 0 and _state.get_faction_buildings(3, "", false).is_empty()
 		and sim.get_buildings(3).size() == buildings and _faction_3_ids(sim) == ids and not sim.leader_info(3).is_empty(),
 		"Staged capture records every unit, building and the leader")
+	_check(f3_leader_id >= 0 and not promoted,
+		"Restoring rival leadership mid-capture promotes no second Faction 3 leader")
 
 	await _release_faction_3(sim, leader)
+	var leaders: Array = []
+	for u in _state.get_faction_units(3, true):
+		if u.get("is_leader") == true:
+			leaders.append(int(u.unit_id))
+	_check(leaders == [f3_leader_id], "Faction 3 returns with its original leader and no other")
 	_begin_staged_capture(sim, leader, home_pos)
 	sim._step_capture(_state, 3, Time.get_ticks_usec())
 	var path := "user://distant-colonies-capture.json"

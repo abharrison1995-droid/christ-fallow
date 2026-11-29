@@ -519,7 +519,8 @@ func _step_release(state: Node, fid: int, deadline: int) -> bool:
 	while not members.is_empty():
 		if deadline >= 0 and spawned > 0 and Time.get_ticks_usec() >= deadline:
 			return false
-		if deadline >= 0 and _rig_script != null and _rig_script.has_scene_requests() 				and int(job["load_waits"]) < RELEASE_LOAD_WAIT_FRAMES:
+		if (deadline >= 0 and _rig_script != null and _rig_script.has_scene_requests()
+				and int(job["load_waits"]) < RELEASE_LOAD_WAIT_FRAMES):
 			job["load_waits"] = int(job["load_waits"]) + 1
 			return false
 		var m: RefCounted = members.pop_front()
