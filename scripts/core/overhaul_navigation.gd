@@ -47,6 +47,10 @@ var _requests: Dictionary = {}
 var _queued: Array[int] = []
 var _completed: Dictionary = {}
 var _metrics: Dictionary = {}
+## Test-only. When true, poll() answers every queued route before it returns, so route timing
+## follows the frame count instead of the worker thread's wall-clock speed. Time-scaled
+## verifiers set it because each frame then spans many physics steps.
+var finish_routes_in_poll := false
 
 
 func configure_overhaul(layout: OverhaulLayout, heightfield: Heightfield) -> void:
@@ -172,21 +176,24 @@ func take_path(id: int) -> Variant:
 ## Call from the owning scene's main-thread process loop.
 func poll() -> void:
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not finish_routes_in_poll and not WorkerThreadPool.is_task_completed(_task):
 			return
 		_collect()
-	if not is_ready() or (_queued.is_empty() and _changes.is_empty()):
-		return
-	var work := Work.new()
-	work.graph = _graph
-	work.changes = _changes
-	_changes = {}
-	while not _queued.is_empty() and work.requests.size() < BATCH_SIZE:
-		var id: int = _queued.pop_front()
-		if _requests.has(id):
-			work.requests[id] = _requests[id]
-	if not work.requests.is_empty() or not work.changes.is_empty():
+	while is_ready() and not (_queued.is_empty() and _changes.is_empty()):
+		var work := Work.new()
+		work.graph = _graph
+		work.changes = _changes
+		_changes = {}
+		while not _queued.is_empty() and work.requests.size() < BATCH_SIZE:
+			var id: int = _queued.pop_front()
+			if _requests.has(id):
+				work.requests[id] = _requests[id]
+		if work.requests.is_empty() and work.changes.is_empty():
+			return
 		_launch(work)
+		if not finish_routes_in_poll:
+			return
+		_collect()
 
 
 func _launch(work: Work) -> void:

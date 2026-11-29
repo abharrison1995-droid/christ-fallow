@@ -12,6 +12,7 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const RivalRules = preload("res://scripts/core/rival_colony_rules.gd")
 const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
+const OverhaulNavigation = preload("res://scripts/core/overhaul_navigation.gd")
 const TimeHarness = preload("res://scripts/tools/time_harness.gd")
 
 const SAVE_PATH := "user://distant-colonies-probe.json"
@@ -145,6 +146,7 @@ func _run() -> void:
 		"Release restores exact unit IDs and leader after simplified advancement")
 	sim.step_hysteresis(_state)
 	await _check_staged_release(sim, tg, leader, home_pos)
+	await _check_staged_capture(sim, tg, leader, home_pos)
 
 	# 4. Off-camera abstract battle between simplified F1 and simplified F4
 	_state.bandit_grace_remaining = 0.0
@@ -300,6 +302,109 @@ func _check_staged_release(sim: ColonySimulation, tg: TravellingGroups, leader: 
 	await process_frame
 
 
+func _faction_3_ids(sim: ColonySimulation) -> Array:
+	var ids: Array = []
+	for m in sim.get_members(3):
+		ids.append(int(m.unit_id))
+	for u in _state.get_faction_units(3, true):
+		ids.append(int(u.unit_id))
+	ids.sort()
+	return ids
+
+
+func _release_faction_3(sim: ColonySimulation, leader: Node3D) -> void:
+	var f3_camp: Vector3 = _state.factions[3]["camp_position"]
+	leader.global_position = f3_camp + Vector3(380.0, 0.0, 0.0)
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state)
+	await process_frame
+
+
+func _begin_staged_capture(sim: ColonySimulation, leader: Node3D, home_pos: Vector3) -> void:
+	leader.global_position = home_pos
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state, true)
+
+
+## The campaign tick spreads a capture across frames as well. The colony is simplified with
+## every building record from the first frame, and each member is live or recorded, never both.
+func _check_staged_capture(sim: ColonySimulation, tg: TravellingGroups, leader: Node3D, home_pos: Vector3) -> void:
+	await _release_faction_3(sim, leader)
+	var ids := _faction_3_ids(sim)
+	var buildings: int = _state.get_faction_buildings(3, "", false).size()
+	var housing: int = int(_state.get_housing_capacity(3))
+	_begin_staged_capture(sim, leader, home_pos)
+	_check(sim.is_capturing(3) and sim.is_simplified(3) and sim.get_buildings(3).size() == buildings
+		and int(_state.get_housing_capacity(3)) == housing,
+		"Staged hysteresis capture simplifies Faction 3 with every building record at once")
+	var steps := 0
+	var consistent := true
+	while sim.is_capturing(3) and steps < 200:
+		# A deadline already passed removes exactly one live entity per step. No frame passes
+		# between steps, so the campaign tick cannot finish the capture first.
+		sim._step_capture(_state, 3, Time.get_ticks_usec())
+		steps += 1
+		var ledger: Dictionary = tg.build_ledger(_state)
+		var where: Dictionary = ledger["where"]
+		for uid in ids:
+			if not where.has(uid):
+				consistent = false
+		if not (ledger["dupes"] as Array).is_empty() or _faction_3_ids(sim) != ids:
+			consistent = false
+		if not sim.is_simplified(3) or int(_state.get_housing_capacity(3)) != housing:
+			consistent = false
+	var live_units := 0
+	for u in _state.units_container.get_children():
+		if int(u.get("faction_id")) == 3 and not u.is_queued_for_deletion():
+			live_units += 1
+	print("STAGED CAPTURE members=%d buildings=%d steps=%d" % [ids.size(), buildings, steps])
+	_check(consistent and steps >= ids.size() + buildings - 1,
+		"Every staged capture step keeps each Faction 3 member in one place and housing stable")
+	_check(not sim.is_capturing(3) and live_units == 0 and _state.get_faction_buildings(3, "", false).is_empty()
+		and sim.get_buildings(3).size() == buildings and _faction_3_ids(sim) == ids and not sim.leader_info(3).is_empty(),
+		"Staged capture records every unit, building and the leader")
+
+	await _release_faction_3(sim, leader)
+	_begin_staged_capture(sim, leader, home_pos)
+	sim._step_capture(_state, 3, Time.get_ticks_usec())
+	var path := "user://distant-colonies-capture.json"
+	var saved: bool = _state.save_game(path)
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path)) if saved else {}
+	var saved_ids: Array = []
+	for u in raw.get("units", []):
+		if int((u as Dictionary).get("faction_id", -9)) == 3:
+			saved_ids.append(int((u as Dictionary)["unit_id"]))
+	var colony: Dictionary = (raw.get("colony_simulation", {}) as Dictionary).get("3", {})
+	for m in colony.get("members", []):
+		saved_ids.append(int((m as Dictionary)["unit_id"]))
+	saved_ids.sort()
+	_check(saved and not sim.is_capturing(3) and saved_ids == ids
+		and (colony.get("buildings", []) as Array).size() == buildings and not CampaignSave.unpack(raw).is_empty(),
+		"Saving mid-capture finishes the capture and holds every Faction 3 member once")
+	DirAccess.remove_absolute(path)
+
+	await _release_faction_3(sim, leader)
+	_begin_staged_capture(sim, leader, home_pos)
+	sim._step_capture(_state, 3, Time.get_ticks_usec())
+	var f3_camp: Vector3 = _state.factions[3]["camp_position"]
+	leader.global_position = f3_camp + Vector3(380.0, 0.0, 0.0)
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state)
+	await process_frame
+	var live_ids: Array = []
+	for u in _state.get_faction_units(3, true):
+		live_ids.append(int(u.unit_id))
+	live_ids.sort()
+	_check(not sim.is_capturing(3) and not sim.is_simplified(3) and live_ids == ids
+		and _state.get_faction_buildings(3, "", false).size() == buildings
+		and (tg.build_ledger(_state)["dupes"] as Array).is_empty(),
+		"Returning mid-capture finishes the capture and releases every member and building")
+	leader.global_position = home_pos
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state)
+	await process_frame
+
+
 func _check_distant_victory(sim: ColonySimulation, tg: TravellingGroups) -> void:
 	_state.check_victory_conditions()
 	_check(not _state.campaign_finished and [1, 2, 3, 4].all(func(fid: int): return not _state.factions[fid]["is_defeated"]),
@@ -354,12 +459,16 @@ func _verify_parity(scene: PackedScene, main: Node) -> void:
 		var res_start: float = _total_basic_res(f2["resources"])
 		var start_day := int(_state.day_count)
 		var start_hour := float(_state.time_of_day)
+		# At 16x a frame spans 16 physics steps, so route replies must not depend on how fast the
+		# worker thread runs. Both passes answer every queued route within the frame.
+		_finish_routes_in_poll(true)
 		var _scale := TimeHarness.apply_time_scale(16.0)
 		var guard := 0
 		while TimeHarness.hours_since(_state, start_day, start_hour) < 3.0 and guard < 1200:
 			await process_frame
 			guard += 1
 		TimeHarness.restore_time_scale()
+		_finish_routes_in_poll(false)
 		print("PARITY PASS %d frames=%d hours=%.2f res=%s" % [pass_idx, guard, TimeHarness.hours_since(_state, start_day, start_hour), f2["resources"]])
 		var pop: int = _state.colony_simulation.get_members(2).size() if pass_idx == 1 else (_state.get_faction_units(2, true) as Array).size()
 		var entry := {
@@ -379,6 +488,12 @@ func _verify_parity(scene: PackedScene, main: Node) -> void:
 	print("PARITY LIVE=%s SIM=%s gain_diff=%.3f power_diff=%.3f pop_diff=%d" % [live_res, sim_res, gain_diff, power_diff, pop_diff])
 	_check(gain_diff <= 0.15 and power_diff <= 0.15 and pop_diff <= 2 and int(sim_res["target"]) == int(live_res["target"]),
 		"Full vs Simplified Faction 2 parity holds within +/-15%% resources & power, +/-2 pop, and matching raid target")
+
+
+func _finish_routes_in_poll(enabled: bool) -> void:
+	for nav in [_state.valley_nav, _state.get("_campaign_nav")]:
+		if nav is OverhaulNavigation:
+			nav.finish_routes_in_poll = enabled
 
 
 func _total_basic_res(r: Dictionary) -> float:

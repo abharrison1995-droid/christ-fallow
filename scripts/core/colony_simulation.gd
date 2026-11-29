@@ -21,8 +21,9 @@ const BIRTH_CHECK_INTERVAL := 14.0 * Data.DAILY_INTERVAL_MULT
 const BIRTH_FOOD_COST := 10.0
 const SHAMAN_PRAYER_INTERVAL := 4.0 * Data.DAILY_INTERVAL_MULT
 const SIMPLIFIABLE_FACTIONS := [1, 2, 3, 4, 6]
-## Staged releases spawn entities until this much of a frame is spent, at least one per frame.
-const RELEASE_FRAME_BUDGET_USEC := 6000
+## Staged releases and captures share this much of a frame. Releases go first, and each
+## pending job still makes progress of at least one entity per frame.
+const STAGED_FRAME_BUDGET_USEC := 6000
 ## Rig scenes for a simplified colony start loading in the background inside this radius.
 const RIG_PREFETCH_M := 560.0
 ## A staged release holds member spawns this many frames at most for background rig loads.
@@ -44,11 +45,15 @@ var _releasing: Dictionary = {} # fid -> {"buildings": spawned building records,
 var _building_script: Script = null
 var _unit_script: Script = null
 var _rig_script: Script = null
+var _mesh_builder: Script = null
+## fid -> {"buildings": {building instance id: its record}} while live entities are still leaving.
+var _capturing: Dictionary = {}
 
 
 func reset() -> void:
 	colonies.clear()
 	_releasing.clear()
+	_capturing.clear()
 	last_battle_reports.clear()
 	auto_hysteresis = true
 	_tick_accum = 0.0
@@ -152,8 +157,19 @@ func tick(state: Node, delta: float) -> void:
 	_last_state = state
 	if _rig_script != null and _rig_script.has_scene_requests():
 		_rig_script.poll_scene_requests()
-	if not _releasing.is_empty():
-		_step_pending_releases(state)
+	if _mesh_builder != null:
+		if _mesh_builder.has_building_scene_requests():
+			_mesh_builder.poll_building_scene_requests()
+		if _releasing.is_empty():
+			_prepare_building_templates(state)
+	if not _releasing.is_empty() or not _capturing.is_empty():
+		# One budget for both, so a colony leaving detail and another entering it never stack
+		# their entity work in the same frame.
+		var deadline := Time.get_ticks_usec() + STAGED_FRAME_BUDGET_USEC
+		if not _releasing.is_empty():
+			_step_pending_releases(state, deadline)
+		if not _capturing.is_empty():
+			_step_pending_captures(state, deadline)
 	_campaign_elapsed += delta
 	_tick_accum += delta
 	if _tick_accum < TICK_INTERVAL:
@@ -185,7 +201,7 @@ func step_hysteresis(state: Node, staged: bool = false) -> void:
 			continue
 		var camp: Vector3 = fdata["camp_position"]
 		if colonies.has(fid):
-			if _near(camp, sources, RIG_PREFETCH_M):
+			if _near(camp, sources, RIG_PREFETCH_M) and not _capturing.has(fid):
 				_request_rigs(colonies[fid])
 			if _near(camp, sources, DETAIL_ENTER_M):
 				if staged:
@@ -194,10 +210,26 @@ func step_hysteresis(state: Node, staged: bool = false) -> void:
 					release(state, fid)
 		else:
 			if not _near(camp, sources, DETAIL_EXIT_M) and not _has_hostile_live_unit_near(state, fid, camp, 35.0):
-				capture(state, fid)
+				if staged:
+					begin_capture(state, fid)
+				else:
+					capture(state, fid)
 
 
+## Simplifies a live colony in one call. Tests and direct callers use this path;
+## it also completes a staged capture.
 func capture(state: Node, fid: int) -> bool:
+	if not begin_capture(state, fid):
+		return false
+	_step_capture(state, fid, -1)
+	return true
+
+
+## Starts a staged capture. The colony is simplified at once with a record for every
+## standing building, so has_building() and housing_capacity() stay correct while the
+## building nodes wait their turn. Each member leaves the live world in the same call
+## that records it, so the conservation ledger sees every member exactly once.
+func begin_capture(state: Node, fid: int) -> bool:
 	if fid == 0 or not (fid in SIMPLIFIABLE_FACTIONS) or colonies.has(fid):
 		return false
 	if state == null or not state.factions.has(fid):
@@ -208,45 +240,16 @@ func capture(state: Node, fid: int) -> bool:
 	_last_state = state
 	var camp: Vector3 = fdata["camp_position"]
 	var fc: Node = state.faction_controllers.get(fid)
-
 	var buildings_out := []
-	if state.buildings_container != null:
-		var live_buildings: Array = []
-		for b in state.buildings_container.get_children():
-			if is_instance_valid(b) and not b.is_queued_for_deletion() and int(b.get("faction_id")) == fid:
-				if float(b.get("hp")) <= 0.0 or b.get("is_destroyed") == true:
-					continue
-				live_buildings.append(b)
-		for b in live_buildings:
-			var rec: Dictionary = b.serialize()
-			rec["build_time"] = float(b.build_time)
-			rec["max_hp"] = float(b.max_hp)
-			rec["repro_timer"] = float(b.get("_repro_timer"))
-			rec["outpost_porter_cd"] = float(b.get("_outpost_porter_cd"))
-			buildings_out.append(rec)
-			state.buildings_container.remove_child(b)
-			b.queue_free()
-
-	var members_out := []
-	if state.units_container != null:
-		var live_units: Array = []
-		for u in state.units_container.get_children():
-			if is_instance_valid(u) and not u.is_queued_for_deletion() and int(u.get("faction_id")) == fid:
-				if u.get("is_dead") == true or float(u.get("hp")) <= 0.0:
-					continue
-				if int(u.get("travel_group_id")) >= 0:
-					continue
-				live_units.append(u)
-		for u in live_units:
-			var m: RefCounted = Member.from_unit(state, u)
-			members_out.append(m)
-			state.units_container.remove_child(u)
-			u.queue_free()
-
+	var recorded := {}
+	for b in _live_buildings(state, fid):
+		var rec := _building_record(b)
+		buildings_out.append(rec)
+		recorded[b.get_instance_id()] = rec
 	colonies[fid] = {
 		"fid": fid,
 		"camp": camp,
-		"members": members_out,
+		"members": [],
 		"buildings": buildings_out,
 		"nodes": _measure_nodes(state, camp),
 		"claims": {},
@@ -257,8 +260,119 @@ func capture(state: Node, fid: int) -> bool:
 		"gear_timer": 3.0,
 		"perk_sig": str(fdata.get("perks", {})),
 	}
-	# remove_child() already unregistered each entity from the spatial index and navigation.
+	_capturing[fid] = {"buildings": recorded}
 	return true
+
+
+func is_capturing(fid: int) -> bool:
+	return _capturing.has(fid)
+
+
+## Completes one staged capture immediately, before code that needs the whole record.
+func finish_capture(state: Node, fid: int) -> void:
+	if _capturing.has(fid):
+		_step_capture(state, fid, -1)
+
+
+func _step_pending_captures(state: Node, deadline: int) -> void:
+	for fid: int in _capturing.keys():
+		if not _step_capture(state, fid, deadline):
+			return
+
+
+## Returns true once no live entity of the colony is left. deadline < 0 removes everything now.
+## Live members and buildings are found again on each step, so a unit born or a building
+## raised during the capture is recorded too.
+func _step_capture(state: Node, fid: int, deadline: int) -> bool:
+	if not colonies.has(fid) or not _capturing.has(fid):
+		_capturing.erase(fid)
+		return true
+	var c: Dictionary = colonies[fid]
+	var recorded: Dictionary = _capturing[fid]["buildings"]
+	var removed := 0
+	for u in _live_members(state, fid):
+		if deadline >= 0 and removed > 0 and Time.get_ticks_usec() >= deadline:
+			return false
+		(c["members"] as Array).append(Member.from_unit(state, u))
+		state.units_container.remove_child(u)
+		u.queue_free()
+		removed += 1
+	var buildings: Array = c["buildings"]
+	if state.buildings_container != null:
+		for b in state.buildings_container.get_children():
+			if not is_instance_valid(b) or b.is_queued_for_deletion() or int(b.get("faction_id")) != fid:
+				continue
+			var id: int = b.get_instance_id()
+			var standing: bool = float(b.get("hp")) > 0.0 and b.get("is_destroyed") != true
+			if not standing:
+				# Rubble stays live and finishes collapsing, as it did before the capture.
+				if recorded.has(id):
+					_erase_record(buildings, recorded[id])
+					recorded.erase(id)
+				continue
+			if deadline >= 0 and removed > 0 and Time.get_ticks_usec() >= deadline:
+				return false
+			var rec := _building_record(b)
+			if recorded.has(id):
+				var old: Dictionary = recorded[id]
+				old.clear()
+				old.merge(rec)
+				recorded.erase(id)
+			else:
+				buildings.append(rec)
+			state.buildings_container.remove_child(b)
+			b.queue_free()
+			removed += 1
+	for id: int in recorded:
+		_erase_record(buildings, recorded[id])
+	# remove_child() already unregistered each entity from the spatial index and navigation.
+	_capturing.erase(fid)
+	return true
+
+
+func _live_members(state: Node, fid: int) -> Array:
+	var out: Array = []
+	if state.units_container == null:
+		return out
+	for u in state.units_container.get_children():
+		if is_instance_valid(u) and not u.is_queued_for_deletion() and int(u.get("faction_id")) == fid:
+			if u.get("is_dead") == true or float(u.get("hp")) <= 0.0:
+				continue
+			if int(u.get("travel_group_id")) >= 0:
+				continue
+			if u.get("is_leader") == true:
+				out.push_front(u) # leader_info() answers from the record as soon as possible
+			else:
+				out.append(u)
+	return out
+
+
+func _live_buildings(state: Node, fid: int) -> Array:
+	var out: Array = []
+	if state.buildings_container == null:
+		return out
+	for b in state.buildings_container.get_children():
+		if is_instance_valid(b) and not b.is_queued_for_deletion() and int(b.get("faction_id")) == fid:
+			if float(b.get("hp")) <= 0.0 or b.get("is_destroyed") == true:
+				continue
+			out.append(b)
+	return out
+
+
+static func _building_record(b: Node) -> Dictionary:
+	var rec: Dictionary = b.serialize()
+	rec["build_time"] = float(b.build_time)
+	rec["max_hp"] = float(b.max_hp)
+	rec["repro_timer"] = float(b.get("_repro_timer"))
+	rec["outpost_porter_cd"] = float(b.get("_outpost_porter_cd"))
+	return rec
+
+
+static func _erase_record(records: Array, rec: Dictionary) -> void:
+	for i in range(records.size()):
+		if is_same(records[i], rec):
+			records.remove_at(i)
+			return
 
 
 ## Restores a simplified colony as live buildings and units in one call.
@@ -278,6 +392,7 @@ func begin_release(state: Node, fid: int) -> bool:
 	if not colonies.has(fid) or state == null:
 		return false
 	_last_state = state
+	finish_capture(state, fid)
 	if not _releasing.has(fid):
 		_releasing[fid] = {"buildings": 0, "units": 0, "load_waits": 0}
 		_request_rigs(colonies[fid])
@@ -304,6 +419,59 @@ func _request_rigs(c: Dictionary) -> void:
 			weapon_id = Data.resolve_default_weapon_id(int(m.role), int(m.warrior_class), bool(m.is_leader), bool(m.is_caveman))
 		paths.append_array(_rig_script.rig_scene_paths(lineage, variant, class_key, weapon_id, str(m.equipped_armor_id)))
 	_rig_script.request_scenes(paths)
+	if _mesh_builder == null:
+		_mesh_builder = load("res://scripts/core/world_mesh_builder.gd")
+	var types: Array = []
+	for rec in c["buildings"]:
+		var b_type := str((rec as Dictionary).get("building_type", ""))
+		if not types.has(b_type):
+			types.append(b_type)
+	_mesh_builder.request_building_scenes(types)
+
+
+## Prepares one building appearance per frame for colonies inside the prefetch radius, so
+## their staged release instantiates finished templates instead of tinting GLBs.
+func _prepare_building_templates(state: Node) -> void:
+	for fid: int in colonies:
+		var c: Dictionary = colonies[fid]
+		if c.get("rigs_requested") != true:
+			continue
+		if not c.has("template_queue"):
+			c["template_queue"] = _template_looks(state, fid, c)
+		var queue: Array = c["template_queue"]
+		while not queue.is_empty():
+			var look: Array = queue[0]
+			if not _mesh_builder.is_building_scene_ready(look[0]):
+				return # wait for the background load rather than reading the file here
+			queue.pop_front()
+			if _mesh_builder.has_building_template(look[0], look[1], look[2], look[3]):
+				continue
+			_mesh_builder.prepare_building_template(state.get_node("/root/MeshFactory"), look[0], look[1], look[2], look[3])
+			return
+
+
+## The distinct constructed building appearances one simplified colony will release.
+func _template_looks(state: Node, fid: int, c: Dictionary) -> Array:
+	var looks: Array = []
+	var seen := {}
+	var color: Color = Data.FACTION_COLORS.get(fid, Color.WHITE)
+	var faction: Dictionary = state.factions.get(fid, {})
+	var lineage: int = faction.get("primary_lineage", Data.Lineage.CRAG_BORN)
+	for rec in c["buildings"]:
+		var bd: Dictionary = rec
+		if bd.get("is_constructed") != true or float(bd.get("hp", 0.0)) <= 0.0:
+			continue
+		var raw_pos: Variant = CampaignSave._position(bd.get("pos"))
+		if not raw_pos is Vector3:
+			continue
+		var pos: Vector3 = raw_pos
+		var region: String = state.valley_layout.source.region_at(Vector2(pos.x, pos.z)) if state.valley_layout != null else "home"
+		var look := [str(bd["building_type"]), color, lineage, region]
+		var key := "%s|%s" % [look[0], region]
+		if not seen.has(key):
+			seen[key] = true
+			looks.append(look)
+	return looks
 
 
 func is_releasing(fid: int) -> bool:
@@ -312,19 +480,21 @@ func is_releasing(fid: int) -> bool:
 
 ## Completes one staged release immediately, before code that needs the live colony.
 func finish_release(state: Node, fid: int) -> void:
+	finish_capture(state, fid)
 	if _releasing.has(fid):
 		release(state, fid)
 
 
-## Completes every staged release, as save_game() does before it serializes live entities.
+## Completes every staged capture and release, as save_game() does before it serializes live entities.
 func finish_pending_releases(state: Node) -> void:
+	for fid: int in _capturing.keys():
+		finish_capture(state, fid)
 	for fid: int in _releasing.keys():
 		release(state, fid)
 
 
 ## Spawns staged records until the frame budget is spent, always making progress.
-func _step_pending_releases(state: Node) -> void:
-	var deadline := Time.get_ticks_usec() + RELEASE_FRAME_BUDGET_USEC
+func _step_pending_releases(state: Node, deadline: int) -> void:
 	for fid: int in _releasing.keys():
 		if not _step_release(state, fid, deadline):
 			return
@@ -413,8 +583,8 @@ func advance(state: Node, dt: float) -> void:
 		if not state.factions.has(fid) or state.factions[fid].get("is_defeated") == true:
 			release(state, fid)
 			continue
-		if _releasing.has(fid):
-			continue # members spawn live over the next few frames
+		if _releasing.has(fid) or _capturing.has(fid):
+			continue # members spawn or leave the live world over the next few frames
 		advance_colony(state, colonies[fid], dt)
 
 
@@ -1208,6 +1378,7 @@ func serialize() -> Dictionary:
 func restore(data: Dictionary, state: Node) -> void:
 	colonies.clear()
 	_releasing.clear()
+	_capturing.clear()
 	last_battle_reports.clear()
 	_last_state = state
 	_tick_accum = 0.0
