@@ -20,9 +20,18 @@ const STYLE := {
 	"marsh": [Color("#71845b"), Color("#99a89b"), 120.0, 2300.0],
 }
 
+## Dressed palette. Valley and Forest are the approved Gate GV values. The other six are the O10 Candidate B
+## "Waymarks and Weather" haze: humid lake air, clear highland distance, warm ash, canyon dust, thin cold peak
+## air and close marsh mist.
 const GV_STYLE := {
 	"valley": [Color("#79865b"), Color("#a8a793"), 165.0, 2380.0],
 	"forest": [Color("#4d654b"), Color("#819383"), 65.0, 1380.0],
+	"shore": [Color("#86916a"), Color("#a3b6b6"), 110.0, 2050.0],
+	"highlands": [Color("#7f7d62"), Color("#a9b2bd"), 260.0, 3000.0],
+	"volcanic": [Color("#6e5c50"), Color("#a08474"), 95.0, 1750.0],
+	"canyon": [Color("#9a7550"), Color("#c0a284"), 150.0, 2250.0],
+	"mountain": [Color("#7a807f"), Color("#b4bfca"), 200.0, 2650.0],
+	"marsh": [Color("#667a55"), Color("#92a194"), 55.0, 1250.0],
 }
 
 var _layout: Layout

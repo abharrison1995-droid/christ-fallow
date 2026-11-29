@@ -5,6 +5,9 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
 const SEED := 17394
 const SCENARIOS := ["opening", "settlement", "battle-on", "battle-off"]
+const World = preload("res://scripts/core/overhaul_world_layout.gd")
+const TRAVEL_ROUTES := ["home_ridge_main", "home_badlands_main", "ridge_shore_rim"]
+const TRAVEL_HITCH_MS := 50.0
 const WORK_ROLES := [
 	GameData.Role.FORAGER, GameData.Role.LUMBERJACK, GameData.Role.STONEKNAPPER,
 	GameData.Role.BUILDER_CRAFTER, GameData.Role.FARMER, GameData.Role.HUNTER,
@@ -83,6 +86,7 @@ class EngineBreakdown extends EngineProfiler:
 var _state: Node
 var _voice_mode := ""
 var _battle_fighters: Array[Node] = []
+var _travel: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -135,6 +139,51 @@ func _setup_battle(camp: Vector3) -> void:
 		for other in range(fid):
 			_state.set_diplomatic_state(fid, other, GameData.DiplomaticState.AT_WAR)
 	_state.combat_command_system.issue_player_order(GameData.SquadOrder.GUARD_BASE)
+
+
+## W30 travel: the chieftain moves along authored roads across region boundaries under the campaign camera.
+func _setup_travel() -> void:
+	var source: Resource = _state.valley_layout.source
+	var legs: Array[PackedVector2Array] = []
+	for route_id in TRAVEL_ROUTES:
+		legs.append(source.item_by_id(source.routes, route_id)["line"])
+	var speed := float(_option("--travel-speed", "12"))
+	_travel = {"legs": legs, "leg": 0, "meters": 0.0, "start": 0.0, "speed": speed, "regions": PackedStringArray()}
+	var line: PackedVector2Array = legs[0]
+	# Begin shortly before the first region change so the sample crosses it early.
+	var home: String = source.region_at(line[0])
+	var meters := 0.0
+	while meters < World.line_length(line) and source.region_at(World.point_at_distance(line, meters)) == home:
+		meters += 10.0
+	_travel["meters"] = maxf(0.0, meters - 160.0)
+	_travel["start"] = _travel["meters"]
+	_advance_travel(0.0)
+
+
+func _advance_travel(seconds: float) -> void:
+	var legs: Array = _travel["legs"]
+	var line: PackedVector2Array = legs[_travel["leg"]]
+	var meters := float(_travel["meters"]) + float(_travel["speed"]) * minf(seconds, 0.1)
+	if meters > World.line_length(line) and int(_travel["leg"]) + 1 < legs.size():
+		_travel["leg"] = int(_travel["leg"]) + 1
+		_travel["start"] = float(_travel["start"]) - meters
+		meters = 0.0
+		line = legs[_travel["leg"]]
+	_travel["meters"] = meters
+	var point := World.point_at_distance(line, meters)
+	var ahead := World.point_at_distance(line, meters + 6.0) - point
+	var leader: Node3D = _state.get_faction_leader(0)
+	var pc: Node = _state.player_controller
+	leader.global_position = _state.ground_for_overhaul(Vector3(point.x, 0.0, point.y)) + Vector3.UP * 0.04
+	leader.velocity = Vector3.ZERO
+	_state.spatial_index.update_unit(leader)
+	if ahead.length_squared() > 0.01:
+		pc.cam_yaw = rad_to_deg(atan2(-ahead.x, -ahead.y))
+	var region: String = _state.valley_layout.source.region_at(point)
+	var seen: PackedStringArray = _travel["regions"]
+	if seen.is_empty() or seen[-1] != region:
+		seen.append(region)
+		_travel["regions"] = seen
 
 
 func _counts() -> Array:
@@ -253,6 +302,12 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 			return false
 		var now := Time.get_ticks_usec()
 		var tick := Engine.get_physics_frames()
+		if not _travel.is_empty():
+			if (now - last_time) / 1000.0 > TRAVEL_HITCH_MS:
+				var at: Vector3 = _state.get_faction_leader(0).global_position
+				print("TRAVEL HITCH frame=%d wall=%.1f ms at=(%.0f, %.0f) region=%s leg=%d" % [elapsed.size(),
+					(now - last_time) / 1000.0, at.x, at.z, _state.valley_layout.source.region_at(Vector2(at.x, at.z)), int(_travel["leg"])])
+			_advance_travel((now - last_time) / 1000000.0)
 		elapsed.append((now - last_time) / 1000.0)
 		physics.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 		ticks.append(tick - last_tick)
@@ -299,6 +354,10 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 		if sample > 16.7:
 			over_budget += 1
 	print("budget over 16.7 ms: %d/%d" % [over_budget, frames])
+	if scenario == "travel":
+		var hitches := elapsed.filter(func(sample: float) -> bool: return sample > TRAVEL_HITCH_MS).size()
+		print("TRAVEL distance=%.1f m regions=%s hitches over %.0f ms=%d" % [
+			float(_travel["meters"]) - float(_travel["start"]), ",".join(_travel["regions"]), TRAVEL_HITCH_MS, hitches])
 	var sorted := elapsed.duplicate()
 	sorted.sort()
 	var threshold := _percentile(sorted, 0.95)
@@ -326,7 +385,7 @@ func _run() -> void:
 		scenarios = SCENARIOS
 	elif selection == "battle":
 		scenarios = ["battle-on", "battle-off"]
-	if (selection not in ["all", "battle", "battle-30"] and selection not in SCENARIOS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
+	if (selection not in ["all", "battle", "battle-30", "travel"] and selection not in SCENARIOS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
 		push_error("Use a valid scenario and sample counts. Wall-frame mode requires a display.")
 		quit(1)
 		return
@@ -387,6 +446,8 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 			push_error("Could not stage the rival travelling raid.")
 			return false
 		_battle_30_snapshot("spawned")
+	elif scenario == "travel":
+		_setup_travel()
 	elif scenario.begins_with("battle"):
 		_setup_battle(camp)
 		if int(_counts()[0]) != 171:
@@ -401,7 +462,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	elif diagnostic == "no-sun-shadows":
 		_state.world_node._sun_light.shadow_enabled = false
 		print("DIAGNOSTIC disabled directional shadows")
-	if scenario != "opening":
+	if scenario != "opening" and scenario != "travel":
 		var view_center: Vector3 = _state.ground_for_overhaul(camp + Vector3(130, 0, 55)) if scenario == "battle-off" else camp
 		var camera: Camera3D
 		if voice_probe:

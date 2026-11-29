@@ -443,6 +443,12 @@ func reset_telemetry() -> void:
 	_last_music_state = ""
 
 
+## Supplies a generated stream for a cue that has no imported WAV. An imported file always wins.
+func register_fallback_sfx(cue: String, stream: AudioStream) -> void:
+	if _get_sfx_stream(cue) == null:
+		_sfx_streams[cue] = stream
+
+
 func _get_sfx_stream(cue: String) -> AudioStream:
 	if _sfx_streams.has(cue):
 		return _sfx_streams[cue] as AudioStream

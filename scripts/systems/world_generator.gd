@@ -599,6 +599,10 @@ func flash_shrine(id: String) -> void:
 	_world_sites.flash_shrine(id)
 
 
+func shrine_fanfare(id: String, kind: String, region_id: String) -> Dictionary:
+	return _world_sites.shrine_fanfare(id, kind, region_id)
+
+
 func spawn_shrine_animal(species: String, point: Vector3) -> CharacterBody3D:
 	return _spawn_animal(species, point)
 

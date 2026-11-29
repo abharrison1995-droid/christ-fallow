@@ -48,7 +48,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
 2. **Integrate the approved GV, O8, and O9 runtime assets through the asset lane.** The three asset-only commits are `a7029e5`, `c0049e0`, and `794f85a` on `overhaul-assets`. A merge-tree preflight matched all 136 changed paths without conflicts. Apply the approved asset changes to the gameplay checkout through the asset lane and run the post-integration checks. [GV qualification](#gv-promotion-qualification) · [O9 approval](#gate-gb-art-revisions)
 
-3. **Continue O10 world dressing.** The owner approved the shallow and deep water treatment and asked for a more natural gravel path. The revised ford beds are staged for visual review. Bring the remaining approved terrain props into the eight-region G3 captures. Use stone or timber modules where a route needs support above deeper water. Carry the shrine fanfare audition into live O10 review. Keep O14–O16 queued after O12. [Crossing review](#o10-crossing-readability) · [Six-environment review](#o8-six-environment-terrain-prototypes)
+3. **Choose an O10 Gate G3 candidate.** Two candidates were built from the shared O10 baseline `1896619`. Candidate B, "Waymarks and Weather", is on local `codex/o10-candidate-b`. The owner plays both, chooses one for G3 approval, and merges and tags it. Neither the ridge colony release hitch nor the home-return hitch comes from the dressing, but both still need fixing before the world performance gate passes. Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Crossing review](#o10-crossing-readability)
 
 ### GV promotion and O8 follow-up
 
@@ -193,6 +193,153 @@ The initial crossing pass passed 29 checks. The chieftain walked 1,180 m across 
 | Terrain grounding with the same shingle placements | Exit `0`, 20 checks including first-person and mounted grounding | `gr\godot.log` |
 
 The revised gravel run passed 50 checks in `%TEMP%\cfo10s\r2\godot.log`. All seven beds have continuous gravel and 407–426 embedded stones, with coverage in all 14 shallow intervals and three open wading lanes per ford. The run checks pebble grounding, rejects stones in deep water, and repeats the full chieftain walk and the mounted crossing. The 12 captures are in `%TEMP%\cfo10s\r2\cap`. Use `ford_01-command.png` from each run for the previous and revised gravel comparison. The water shader is identical to the owner-approved version.
+
+### O10 Gate G3 Candidate B
+
+**Status: playable candidate committed locally on `codex/o10-candidate-b`. G3 owner approval is pending the comparison with Candidate A.** The worktree is `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b`. It starts from gameplay commit `d9b1b1b` with the three approved asset commits `a7029e5`, `c0049e0` and `794f85a`, matching the shared O10 baseline `1896619`. Nothing is merged or tagged. The owner selects a candidate.
+
+#### Art direction: "Waymarks and Weather"
+
+Candidate B reads the valley as a travelled land. Roads carry the strongest dressing, and weather and wind shape how the props group.
+
+- **Roads and verges.** Each region lines its roads with its own verge kit. Fine cover sits close to the road and larger silhouettes stand further back. Props gather into clumps with open ground between them, so nothing fills the view evenly. Every roadside POI has a backdrop behind it: one tall prop, one rock and four cover props. Vista POIs also get a stacked waymark cairn.
+- **Camp approaches.** Every road into a colony has paired gateway groups on both sides, 72 m and 99 m out from the camp, with a waymark cairn between them. The player sees the settlement coming before reaching its buildings.
+- **Landmarks and shrines.** Each landmark has a framed vignette sized to its kind, with the side that faces the road left open. Vistas also get a cairn. Shrines sit in a looser ring of regional stones, 9–12.5 m out, which keeps the approach and the interaction area clear. Non-signature landmarks have their grey blockouts re-skinned with regional props. The Splitstone Arch keeps its three colliders.
+- **Regional character.** Each region uses its approved A1–A3 kit and its approved O8 extra props, all of which are placed in the world.
+
+  | Region | Extra props | Grouping and atmosphere |
+  | --- | --- | --- |
+  | Awakening Valley | forked alder, flowering tussock, willow sedge | Oak groves, alder pairs on the verge, sedge along the river. Drifting pollen. |
+  | Sunbough Forest | understory yew, hollow log, split boulder | Dense canopy, logs laid along the road, ferns on the riverbank. Light motes. |
+  | Reedwater Shore | reed fans, cobble shelf | Wind-turned reed fans and cobble shelves on the lake margin. Spray. |
+  | Earthroot Highlands | wind turf, flint scree | Wind-bent pine stands with scree fanned down the slopes. Blowing wind streaks. |
+  | Embercrest Badlands | broken basalt, cooled lava | Basalt clusters and cooled flows beside the lava, with charred alders. Rising ash. |
+  | Splitstone Canyon | layered ochre, sandstone chips | Stacked ochre slabs, ochre-tinted outcrops and chips at the cliff foot. Blowing dust. |
+  | Crown Peaks | frost chert, alpine cushion | Frosted pines, wind-turned chert and cushion plants. Falling snow. |
+  | Siltfen Marsh | root knees, grass hummocks | Drowned alders ringed by root knees, with hummock fields. Low mist. |
+
+- **Ambience.** Valley and Forest play their approved OGG loops. The other six regions use seamless generated loops until their assets are promoted: shore swell and birds, ridge gusts and whistles, badlands rumble and crackle, canyon draft and hawk, peaks wind and settling rock, and marsh insects and frogs. A promoted OGG with the expected name replaces a generated loop without code changes. Ambience crossfades by the chieftain's region and follows the Ambience setting.
+- **Shrine fanfare.** Approaching a shrine and cancelling its card stay quiet. Activation plays a short rising cue with a column of light and a ground ring. Victory plays a separate, brighter payoff with a stronger flash and an expanding ring. A failed or abandoned shrine plays no victory cue. Both cues use the SFX bus, so the Master and SFX volumes apply. Reduced Motion replaces the expanding ring and column with a static glow. The cues use procedural fallbacks that a promoted WAV replaces. The shrine lifecycle and the v5 save record are unchanged. A warm reload replays nothing.
+- **Crossings.** The approved shallow and deep water treatment and the continuous gravel at all seven fords are unchanged. No route sample lies in deep water. Wherever a route passes through water, it is one of the seven fords or a marsh or lake shallow below the 0.8 m wading limit, and the same shader shows the bed. No route needed a bridge or causeway, so none was added.
+
+#### Captures, clip and package
+
+The [G3 manifest](../scripts/tools/o10_g3_manifest.json) is the shared camera table, with six views for each region: command, first person, vista, dusk or night, road or camp approach, and landmark. The Valley and Forest rows match the approved GV cameras exactly. No shared manifest existed when this candidate started, so Candidate A can use this one for matched views.
+
+| Item | Location |
+| --- | --- |
+| Review page, contact sheet and mobile overview | `%TEMP%\cfo10b\review\index.html`, `g3-candidate-b-contact-sheet.jpg`, `g3-candidate-b-mobile-overview.jpg` |
+| 48 manifest captures | `%TEMP%\cfo10b\review\captures` (from `%TEMP%\cfo10b\g3-gallery2\cap`) |
+| Shrine clip with audio | `%TEMP%\cfo10b\review\g3-candidate-b-shrine-clip.mp4`, 16.8 s, H.264 with AAC audio. The 1600×900 source with PCM audio is `%TEMP%\cfo10b\g3-clip\shrine-clip.avi`. |
+| Shrine activation and victory stills | `%TEMP%\cfo10b\g3-final3\cap\shrine-activate.png`, `shrine-victory.png` |
+
+#### Commands
+
+Use the baked tiles from `%TEMP%\cf-o4b-tiles` and a fresh isolated `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for each run. Run Vulkan jobs one at a time. Both candidate workers share the GPU lock file `%TEMP%\cf-vulkan-gpu.lock`.
+
+```powershell
+$project = 'C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b'
+$tiles = Join-Path $env:TEMP 'cf-o4b-tiles'
+$run = New-Item -ItemType Directory -Force -Path (Join-Path $env:TEMP 'cfo10b\g3-checks')
+$env:APPDATA = $run.FullName
+$env:CHRIST_FALLOW_QA_APPDATA = $env:APPDATA
+$fw = @('--rendering-method', 'forward_plus', '--rendering-driver', 'vulkan', '--resolution', '1600x900', '--disable-vsync')
+# G3 checks: dressing, clearance, POI cadence, ambience, atmosphere, shrine fanfare, crossings.
+& $env:GODOT_EXE --path $project @fw --fixed-fps 60 --script res://scripts/tools/build_g3_review.gd --log-file "$run\godot.log" -- "--height-dir=$tiles" "--out-dir=$run\cap"
+# 48 manifest captures.
+& $env:GODOT_EXE --path $project @fw --fixed-fps 60 --script res://scripts/tools/build_g3_review.gd -- "--height-dir=$tiles" "--out-dir=$run\cap" --gallery-only
+# Shrine clip with audio.
+& $env:GODOT_EXE --path $project @fw --fixed-fps 30 --write-movie "$run\shrine-clip.avi" --script res://scripts/tools/build_g3_review.gd -- "--height-dir=$tiles" "--out-dir=$run\cap" --clip
+# W30 travel case at default settings (no --fixed-fps). Each case uses a fresh APPDATA.
+# Settlement: --quit-after 4000 ... --scenario=settlement --warmup=45 --samples=180
+# Battle:     --quit-after 2000 ... --scenario=battle-30 --warmup=45 --samples=300
+& $env:GODOT_EXE --path $project --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 --disable-vsync --max-fps 0 --quit-after 8000 --script res://scripts/tools/benchmark_campaign_frames.gd -- "--height-dir=$tiles" "--out-dir=$run\cap" --scenario=travel --travel-speed=24 --warmup=45 --samples=6000
+```
+
+Play the candidate from the title screen with `& $env:GODOT_EXE --path 'C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b'`. A fresh checkout needs `& $env:GODOT_EXE --headless --editor --path . --import` first.
+
+#### Results
+
+All runs are in `%TEMP%\cfo10b\<run>`, with `console.log`, `stderr.log`, `godot.log` and `exit.txt`. The final code is the committed candidate. Each verifier below ran on it.
+
+| Check on the final code | Result | Run |
+| --- | --- | --- |
+| G3 review: dressing, clearance, POI cadence, ambience, atmosphere, shrine fanfare, v5 save and crossings | Exit `0`, 91 checks, 0 failures | `g3-final3` |
+| G3 gallery | Exit `0`, 58 checks, 48 captures | `g3-gallery3` |
+| G3 shrine clip | Exit `0`, 5 checks, 16.8 s with audio at −19.5 dB RMS | `g3-clip` |
+| O10 crossings | Exit `0`, 50 checks | `reg4-verify_o10_crossings` |
+| O7 world systems, including POI walks at 48.7–49.9 s | Exit `0`, 134 checks | `reg4-verify_world_systems` |
+| Map fog | Exit `0`, 123 checks | `reg4-verify_map_fog` |
+| Warband Rally | Exit `0`, 50 checks | `reg4-verify_warband_rally` |
+| Gameplay grounding | Exit `0`, all checks passed | `reg4-verify_overhaul_grounding` |
+| Audio system | Exit `0`, 93 checks | `reg4-verify_audio_system` |
+| GV review gallery | Exit `0`, 21 checks | `reg4-build_gv_review` |
+
+The G3 review checks these points:
+
+- Every region places its extra props.
+- No dressing has collision except the Splitstone Arch.
+- Nothing stands on a road, ford lane, site or blocking ground.
+- Each roadside feature is within 6.1 m of its road.
+- The main-road POI cadence stays in the 45–60 s window.
+- Each region's ambience and atmosphere switch on in it, follow the Ambience setting and Reduced Motion, and recover.
+- Approaching a shrine and cancelling its card play nothing.
+- Confirming plays the activation cue.
+- Winning plays the victory cue alongside the XP and reward.
+- Leaving the 60 m area fails the trial without a victory cue.
+- With SFX or Master at zero, no cue plays and the visuals remain.
+- Reduced Motion gives a static glow.
+- A v5 save adds no new fields, and a warm reload replays nothing.
+- At each of the seven fords, the visible bed, the collider and the map route agree.
+- The chieftain wades across on foot and rides across on a trained deer, and a three-spearman Rally crosses.
+- Adjacent deep water blocks travel.
+- No route sample lies in deep water.
+
+**W30 at 1600×900, default settings.** Each case ran with Forward+ Vulkan, vsync off and no frame cap. The AMD Ryzen 7 5700U integrated GPU varied by up to 35% between runs, so each candidate run is shown beside a matched baseline run from the same session. The baseline is the shared commit `1896619` in a scratch worktree.
+
+| Case | Candidate B, wall median / p95 / max ms | Matched baseline, wall median / p95 / max ms | Runs |
+| --- | --- | --- | --- |
+| Settlement | 93.2 / 151.0 / 229.1 (536k visible primitives) | 124.5 / 164.0 / 200.6 (403k) | `w30-final5-settlement`, `w30-base2-settlement` |
+| Battle between two colonies (30 v 30) | 31.1 / 52.0 / 135.4 | 23.7 / 49.2 / 117.6 | `w30-final2-battle30`, `w30-base2-battle30` |
+| Travel between regions at 24 m/s, home → peaks → ridge → home | 13.6 / 19.1 / 344.6 over 2,011 m | 12.8 / 18.2 / 385.2 over 2,190 m | `w30-final4-travel`, `w30-base3-travel7000` |
+
+Earlier candidate samples on near-final code:
+
+- Settlement: 88.7 / 144.7 / 158.2 ms (`w30-dress3-settlement`).
+- Battle: 23.9 / 42.2 / 71.4 and 26.2 / 65.3 / 146.9 ms (`w30-dress3-battle30`, `w30-final-battle30`).
+
+The first baseline runs, from the start of the session, gave:
+
+- Settlement: 92.1 / 153.3 / 166.1 ms (`w30-base-settlement-234809`).
+- Battle: 23.7 / 37.6 / 89.7 ms (`w30-base-battle30`).
+- Travel: 11.8 / 16.5 / 387.4 ms over 1,702 m, without the return leg (`w30-base24-travel`).
+
+**Travel hitches over 50 ms.** Candidate B had three and the baseline had six over the same route.
+
+- **Ridge colony release.** Both builds hitch near (180, −2364), at 345 ms in the candidate and 385 ms in the baseline. Here the chieftain comes within 400 m of the ridge colony, and `ColonySimulation.release()` spawns its buildings and units in one frame. The benchmark's per-frame `TRAVEL HITCH` log locates each one.
+- **Return to the home camp.** Both builds also hitch near (111, −85): 93 and 58 ms in the candidate, and 62, 98, 50 and 54 ms in the baseline. The cause was not investigated.
+
+Candidate B removed two hitches of its own during the run:
+
+- **Shader compilation on the road.** A 291 ms hitch came from compiling the dressing and particle shaders the first time they were seen. The dressing now draws each mesh and emitter once in front of the camera while loading.
+- **Particle preprocess.** Hitches of up to 144 ms came from atmosphere emitters preprocessing their whole lifetime when a region changed. Emitters now fade in without preprocess. The gallery tool prewarms only the emitter for the shot, so the captures show the steady state.
+
+#### Failed and unverified criteria
+
+- **60 fps is not met.** Settlement and battle miss 60 fps in both builds on this host. The candidate's travel p95 is 19.1 ms against the 16.7 ms budget, and the baseline's p95 over the same route is 18.2 ms. The extra dressing costs about 0.8 ms of median travel frame time and about 0.9 ms at p95.
+- **The 50 ms hitch limit is not met.** The ridge colony release and the home-return hitch exceed it in both builds. Neither comes from the dressing.
+- **One intermittent check.** One of three runs of the G3 review failed `ford_05: the chieftain wades across`. Two later runs passed, the second with walk diagnostics. That message now records the walked distance and the end position.
+- **Exit crash, fixed.** The first two world systems runs passed all 134 checks but crashed at exit. A reload during the pipeline warm-up left a suspended coroutine holding 68 meshes and 126 materials. The warm-up now uses a frame counter. The world systems run on the final code exits `0` without leaks, matching the baseline.
+- **Weak views.** The Peaks road approach faces a gully wall, and the Badlands and Canyon views are sparser than Valley and Forest. In the activation still, the flash briefly washes out the shrine stones.
+- **Not run.** Neither the full Windows release suite nor the RC2 cases were run.
+
+#### Missing shared inputs
+
+- **G3 QA manifest.** None was shared, so this candidate added `o10_g3_manifest.json`.
+- **Shrine fanfare audio and effects.** No WAVs or effect assets were promoted. The cues are generated at runtime and registered as fallbacks, so a promoted `shrine_activate` or `shrine_victory` WAV replaces them.
+- **Regional ambience.** Only Valley and Forest have approved OGG loops. The other six regions use generated loops.
+- **Landmark models.** Only Valley and Forest have landmark GLBs. Landmarks elsewhere keep their blockout shapes, re-skinned with regional props.
+- **Apex models.** Only two apex GLBs exist.
 
 ### Gate GV review
 

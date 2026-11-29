@@ -3,6 +3,7 @@ extends Node3D
 
 const Placement = preload("res://scripts/core/world_placement.gd")
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
+const ShrineFanfare = preload("res://scripts/systems/shrine_fanfare.gd")
 const STONE := Color("928273")
 const OCHRE := Color("a65d39")
 const BONE := Color("c8bc90")
@@ -13,6 +14,18 @@ const SHRINE_MODELS := {
 	"ritual_site": ["ring", "hearth_monolith", "timber_gate"],
 }
 const TAR_RADIUS := 8.0
+## Region -> [rock model, tree model] for landmark and roadside blockouts without their own GLB.
+const REGIONAL_SKIN := {
+	"home": ["rock_outcrop_temperate_valley", "flora_valley_oak"],
+	"forest": ["rock_forest_split_boulder", "flora_forest_canopy_giant"],
+	"shore": ["moss_limestone", "flora_valley_forked_alder"],
+	"ridge": ["moss_limestone", "windbent_pine"],
+	"badlands": ["rock_badlands_broken_basalt", "flora_valley_forked_alder"],
+	"canyon": ["rock_canyon_layered_ochre", "windbent_pine"],
+	"peaks": ["rock_peaks_frost_chert", "windbent_pine"],
+	"marsh": ["moss_limestone", "flora_valley_forked_alder"],
+}
+const KEEP_TONES := [Color("83b8ba"), Color("df6c2b"), Color("342c2a")]
 
 var landmarks: Dictionary = {}
 var road_features: Dictionary = {}
@@ -20,6 +33,7 @@ var shrine_models: Dictionary = {}
 var _effects: Array[Dictionary] = []
 var _tar_pools: Array[Vector3] = []
 var _shrines: Node3D
+var fanfare: Node3D
 
 
 func build_landmarks(layout: RefCounted) -> void:
@@ -115,6 +129,7 @@ func _landmark(site: Dictionary, layout: RefCounted, effect: String = "", contai
 				for i in range(3):
 					_rock(root, Vector3(i * 2.2 - 2.2, 0.5 + i * 0.18, 0),
 						Vector3(2.0, 1.4 + i * 0.25, 1.5), OCHRE.lerp(STONE, float(i) * 0.4))
+		_regional_skin(root, site.get("region", "home"))
 	root.name = id
 	root.position = layout.at(site["at"])
 	root.set_meta("site_id", id)
@@ -290,16 +305,88 @@ func flash_shrine(id: String) -> void:
 			light.queue_free())
 
 
+## Plays the activation ("activate") or win ("victory") fanfare at a shrine.
+func shrine_fanfare(id: String, kind: String, region_id: String) -> Dictionary:
+	if not is_instance_valid(fanfare):
+		fanfare = ShrineFanfare.new()
+		fanfare.name = "ShrineFanfare"
+		add_child(fanfare)
+	var at: Vector3 = shrine_models[id].global_position if shrine_models.has(id) else Vector3.ZERO
+	return fanfare.play(kind, id, at, region_id)
+
+
 func _rock(parent: Node3D, pos: Vector3, size: Vector3, color: Color, solid: bool = false) -> MeshInstance3D:
 	var rock := PrismMesh.new()
 	rock.size = size
 	rock.left_to_right = 0.65
 	var mesh := MeshFactory.add_mesh(parent, rock, pos, MeshFactory.make_mat(color, 0.94))
+	mesh.set_meta("tone", color)
 	if solid:
 		var body := StaticBody3D.new()
 		mesh.add_child(body)
 		_add_collider(body, size * Vector3(0.72, 0.90, 0.77), Vector3.ZERO)
 	return mesh
+
+
+## Replaces stone, ochre and wood blockout prisms with the region's own rock or tree model fitted to each prism.
+## Colliders stay on the original prisms, so collision, navigation and site positions are unchanged. Bone,
+## water, lava and cave-mouth prisms keep their readable colours.
+func _regional_skin(root: Node3D, region_id: String) -> void:
+	var skin: Array = REGIONAL_SKIN.get(region_id, REGIONAL_SKIN["home"])
+	for child in root.get_children():
+		var prism := child as MeshInstance3D
+		if prism == null or not prism.mesh is PrismMesh or not prism.has_meta("tone"):
+			continue
+		var tone: Color = prism.get_meta("tone")
+		if tone.is_equal_approx(BONE) or tone in KEEP_TONES:
+			continue
+		var wood := tone.is_equal_approx(WOOD)
+		if wood and prism.rotation != Vector3.ZERO:
+			prism.mesh = null
+			continue
+		var model := MeshFactory.build_environment_mesh(skin[1] if wood else skin[0])
+		if model == null:
+			continue
+		for body in model.find_children("*", "CollisionObject3D", true, false):
+			body.get_parent().remove_child(body)
+			body.free()
+		var box := _model_bounds(model)
+		if box.size.x <= 0.0 or box.size.y <= 0.0:
+			model.free()
+			continue
+		var size: Vector3 = (prism.mesh as PrismMesh).size
+		var fit := size / box.size
+		if wood:
+			# Trees keep their proportions and stand a little taller than the trunk blockout.
+			fit = Vector3.ONE * size.y * 1.45 / box.size.y
+		else:
+			var mean := pow(fit.x * fit.y * fit.z, 1.0 / 3.0)
+			fit = fit.clamp(Vector3.ONE * mean * 0.45, Vector3.ONE * mean * 2.2)
+		model.scale = fit
+		model.position = Vector3(-box.get_center().x * fit.x, -size.y * 0.5 - box.position.y * fit.y + 0.05,
+			-box.get_center().z * fit.z)
+		model.name = "RegionalSkin"
+		prism.mesh = null
+		prism.add_child(model)
+
+
+func _model_bounds(model: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for child in model.find_children("*", "MeshInstance3D", true, false) + ([model] if model is MeshInstance3D else []):
+		var mesh := child as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		# Bounds in the model root's own space.
+		var local := Transform3D.IDENTITY
+		var node: Node = mesh
+		while node != model and node is Node3D:
+			local = (node as Node3D).transform * local
+			node = node.get_parent()
+		var part := local * mesh.mesh.get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	return box
 
 
 func _disc(parent: Node3D, radius: float, color: Color, height: float) -> void:

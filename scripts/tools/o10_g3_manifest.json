@@ -1,0 +1,68 @@
+{
+	"name": "O10 Gate G3 matched capture manifest",
+	"note": "No shared G3 QA manifest existed when Candidate B started. This file extends the approved Gate GV camera table (seed 147, Valley and Forest rows unchanged) to the other six regions so both candidates can be captured from the same cameras. Rows are [label, region, kind, from, target, height_m, time_of_day]. kind is command, eye (first person at from), vista, dusk, approach or landmark. A from value of \"camp_approach:<route>\" resolves to the eye point 120 m out on that route, looking at the region's camp.",
+	"campaign": {"seed": 147, "global_seed": 17394, "leader": "Edda", "tribe": "Roadkeepers", "lineage": "CRAG_BORN", "layout": "crown_ridges", "resolution": "1600x900", "fov": 64.0},
+	"scenarios": {
+		"settlement": "benchmark_campaign_frames.gd --scenario=settlement (fully grown home settlement)",
+		"battle": "benchmark_campaign_frames.gd --scenario=battle-30 (two colonies, 30 versus 30)",
+		"travel": "benchmark_campaign_frames.gd --scenario=travel --travel-speed=24 (home_ridge_main, home_badlands_main, ridge_shore_rim)",
+		"shrine": "build_g3_review.gd --clip (nearest armed home shrine to the camp: approach, cancel, confirm, win)"
+	},
+	"shots": [
+		["home-command", "home", "command", [127, -72], [106, -92], 16.0, 9.1],
+		["home-eye", "home", "eye", [33, -80], [-115, -56], 1.68, 10.3],
+		["home-vista", "home", "vista", [-72, 18], [-380, -68], 22.0, 12.5],
+		["home-dusk", "home", "dusk", [119, -69], [110, -90], 4.7, 18.3],
+		["home-approach", "home", "approach", [-150, -35], [-284, -32], 8.5, 15.6],
+		["home-landmark", "home", "landmark", [521, -81], [514, -91], 3.4, 10.5],
+
+		["forest-command", "forest", "command", [-1584, -554], [-1610, -585], 22.0, 9.1],
+		["forest-eye", "forest", "eye", [-1333, -470], [-1455, -523], 1.68, 10.3],
+		["forest-vista", "forest", "vista", [-1164, -409], [-1560, -561], 31.0, 13.8],
+		["forest-dusk", "forest", "dusk", [-1597, -554], [-1611, -585], 4.7, 18.3],
+		["forest-approach", "forest", "approach", [-1469, -535], [-1575, -573], 2.3, 15.6],
+		["forest-landmark", "forest", "landmark", [-1512, -329], [-1520, -351], 4.1, 10.5],
+
+		["shore-command", "shore", "command", [1866, 306], [1840, 280], 22.0, 9.1],
+		["shore-eye", "shore", "eye", [1641, -560], [1654, -501], 1.68, 10.3],
+		["shore-vista", "shore", "vista", [1606, 587], [1921, 102], 18.0, 12.5],
+		["shore-dusk", "shore", "dusk", [1853, 302], [1840, 280], 4.7, 18.3],
+		["shore-approach", "shore", "approach", "camp_approach:home_shore_main", [1840, 280], 2.3, 15.6],
+		["shore-landmark", "shore", "landmark", [1738, -388], [1726, -399], 3.4, 10.5],
+
+		["ridge-command", "ridge", "command", [346, -2704], [320, -2730], 22.0, 9.1],
+		["ridge-eye", "ridge", "eye", [651, -2457], [673, -2436], 1.68, 10.3],
+		["ridge-vista", "ridge", "vista", [785, -2238], [320, -2730], 20.0, 12.5],
+		["ridge-dusk", "ridge", "dusk", [333, -2708], [320, -2730], 4.7, 18.3],
+		["ridge-approach", "ridge", "approach", "camp_approach:home_ridge_main", [320, -2730], 2.3, 15.6],
+		["ridge-landmark", "ridge", "landmark", [881, -2369], [867, -2382], 4.0, 10.5],
+
+		["badlands-command", "badlands", "command", [-584, 2536], [-610, 2510], 22.0, 9.1],
+		["badlands-eye", "badlands", "eye", [-448, 2215], [-475, 2300], 1.68, 10.3],
+		["badlands-vista", "badlands", "vista", [-145, 1891], [-506, 2645], 22.0, 12.5],
+		["badlands-dusk", "badlands", "dusk", [-597, 2532], [-610, 2510], 4.7, 18.3],
+		["badlands-approach", "badlands", "approach", "camp_approach:home_badlands_main", [-610, 2510], 2.3, 15.6],
+		["badlands-landmark", "badlands", "landmark", [-486, 2626], [-506, 2645], 6.0, 10.5],
+
+		["canyon-command", "canyon", "command", [1142, 1307], [1116, 1281], 22.0, 9.1],
+		["canyon-eye", "canyon", "eye", [1060, 1441], [1037, 1460], 1.68, 10.3],
+		["canyon-vista", "canyon", "vista", [820, 793], [1116, 1281], 18.0, 12.5],
+		["canyon-dusk", "canyon", "dusk", [1130, 1295], [1116, 1281], 4.7, 18.3],
+		["canyon-approach", "canyon", "approach", [786, 1656], [736, 1690], 2.3, 15.6],
+		["canyon-landmark", "canyon", "landmark", [590, 1705], [577, 1691], 3.6, 10.5],
+
+		["peaks-command", "peaks", "command", [-83, -1683], [-109, -1709], 22.0, 9.1],
+		["peaks-eye", "peaks", "eye", [-119, -1548], [-112, -1600], 1.68, 10.3],
+		["peaks-vista", "peaks", "vista", [-133, -1446], [-1015, -2078], 20.0, 12.5],
+		["peaks-dusk", "peaks", "dusk", [-96, -1696], [-109, -1709], 4.7, 18.3],
+		["peaks-approach", "peaks", "approach", [-978, -1892], [-940, -1930], 2.3, 15.6],
+		["peaks-landmark", "peaks", "landmark", [-995, -2058], [-1015, -2078], 5.0, 10.5],
+
+		["marsh-command", "marsh", "command", [1636, 897], [1610, 871], 22.0, 9.1],
+		["marsh-eye", "marsh", "eye", [1557, 832], [1541, 858], 1.68, 10.3],
+		["marsh-vista", "marsh", "vista", [1568, 713], [1511, 990], 16.0, 12.5],
+		["marsh-dusk", "marsh", "dusk", [1623, 884], [1610, 871], 4.7, 18.3],
+		["marsh-approach", "marsh", "approach", [1478, 959], [1448, 1001], 2.3, 15.6],
+		["marsh-landmark", "marsh", "landmark", [1525, 1003], [1511, 990], 3.8, 10.5]
+	]
+}

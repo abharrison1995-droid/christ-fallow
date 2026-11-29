@@ -144,6 +144,7 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 		active.clear()
 		return false
 	state.world_node.flash_shrine(id)
+	state.world_node.shrine_fanfare(id, "activate", terms["region"])
 	state.notify_combat_audio(18.0)
 	return true
 
@@ -291,5 +292,6 @@ func _finish(state: Node, won: bool) -> void:
 		var stockpile: Dictionary = state.factions[0]["stockpile"]
 		stockpile[gear] = int(stockpile.get(gear, 0)) + 1
 		state.resources_changed.emit(0)
+	state.world_node.shrine_fanfare(id, "victory", terms["region"])
 	state.award_xp(0, float(terms["xp"]), "Shrine victory")
 	state.push_log("%s complete. +%d Tribal XP · %s" % [terms["title"], terms["xp"], terms["reward_label"]], "success")

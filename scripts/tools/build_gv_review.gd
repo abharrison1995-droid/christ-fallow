@@ -76,8 +76,8 @@ func _run() -> void:
 	print("GV dressing models=%d instances=%d ambience=%d" % [
 		dressing.imported_models, dressing.placed_instances, dressing._ambience.size()])
 	if require_promotion:
-		_check(dressing.imported_models == 6 and dressing.placed_instances > 0,
-			"The campaign places the six imported regional dressing models")
+		_check(dressing.imported_models >= 6 and dressing.placed_instances > 0,
+			"The campaign places the six GV dressing models among %d imported models" % dressing.imported_models)
 		var home_audio: AudioStreamPlayer = dressing._ambience.get("home")
 		var forest_audio: AudioStreamPlayer = dressing._ambience.get("forest")
 		_check(home_audio != null and home_audio.stream.loop and forest_audio != null and forest_audio.stream.loop,
