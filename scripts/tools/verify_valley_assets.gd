@@ -2,6 +2,7 @@ extends SceneTree
 ## Run on a clean Forward+ import with -- --out-dir=<absolute directory>.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const WorldMeshBuilder = preload("res://scripts/core/world_mesh_builder.gd")
 const POST_SHADER = preload("res://scripts/shaders/psx_diablo_post.gdshader")
 const SCENERY := {"windbent_pine": "Wind-bent pine", "moss_limestone": "Moss limestone",
 	"berry_thicket": "Berry thicket", "riverbank_reeds": "Riverbank reeds"}
@@ -205,7 +206,7 @@ func _verify_reedjaw_hit_volume(animal: Node, leader: Node) -> void:
 
 
 func _verify_building(type: String, point: Vector3, target: Node3D) -> void:
-	var path := "res://assets/models/buildings/%s_stages.glb" % type.to_lower()
+	var path := WorldMeshBuilder.building_scene_path(type)
 	var source: Node3D = load(path).instantiate()
 	_check(not source.find_children("Collider*", "StaticBody3D", true, false).is_empty(),
 		"%s imports an authored convex collider" % type)

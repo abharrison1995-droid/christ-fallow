@@ -54,6 +54,8 @@ var _melee_shoulder := -1
 var _melee_reference_clip: StringName
 var _melee_reference := Vector3.ZERO
 static var _merged_mesh_cache: Dictionary = {}
+## Colour-independent merged geometry per source mesh, so a new faction colour only rebuilds vertex colours.
+static var _merged_geometry_cache: Dictionary = {}
 static var _cam_frame := -1
 static var _cached_cam: Camera3D = null
 static var _cached_rect := Rect2()
@@ -612,7 +614,13 @@ static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_c
 		var cache_key := "%s|%s|%d|%d" % [src_id, trim_key, int(preserve_stone_tier), int(bake_rest_custom0)]
 		var cached: Variant = _merged_mesh_cache.get(cache_key)
 		if cached == null:
-			cached = _build_merged_mesh(instance, source, faction_color, preserve_stone_tier, bake_rest_custom0)
+			var geo_key := "%s|%d|%d" % [src_id, int(preserve_stone_tier), int(bake_rest_custom0)]
+			var geometry: Variant = _merged_geometry_cache.get(geo_key)
+			if geometry == null:
+				geometry = _merged_geometry(instance, source, preserve_stone_tier, bake_rest_custom0)
+				if not source.resource_path.is_empty():
+					_merged_geometry_cache[geo_key] = geometry
+			cached = _merged_mesh_for_color(geometry, faction_color)
 			if not source.resource_path.is_empty():
 				_merged_mesh_cache[cache_key] = cached
 		var merged_data: Dictionary = cached
@@ -647,8 +655,8 @@ static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_c
 	return materials
 
 
-static func _build_merged_mesh(instance: MeshInstance3D, source: Mesh, faction_color: Color,
-		preserve_stone_tier: bool, bake_rest_custom0: bool) -> Dictionary:
+static func _merged_geometry(instance: MeshInstance3D, source: Mesh,
+		preserve_stone_tier: bool, bake_rest_custom0: bool) -> Array:
 	var body_indices: Array[int] = []
 	var stone_indices: Array[int] = []
 	var emissive_indices: Array[int] = []
@@ -667,26 +675,74 @@ static func _build_merged_mesh(instance: MeshInstance3D, source: Mesh, faction_c
 		else:
 			body_indices.append(s)
 
-	var merged := ArrayMesh.new()
-	var specs: Array = []
+	var buckets: Array = []
 	if not body_indices.is_empty():
 		var first_mat: StandardMaterial3D = src_mats[body_indices[0]]
-		var spec := _append_merged_bucket(merged, source, body_indices, src_mats, faction_color, bake_rest_custom0, false, first_mat)
-		specs.append(spec)
+		buckets.append(_collect_merged_bucket(source, body_indices, src_mats, bake_rest_custom0, false, first_mat))
 	if not stone_indices.is_empty():
 		var stone_placeholder := StandardMaterial3D.new()
 		stone_placeholder.resource_name = "stone"
-		var spec := _append_merged_bucket(merged, source, stone_indices, src_mats, faction_color, bake_rest_custom0, true, stone_placeholder)
-		specs.append(spec)
+		buckets.append(_collect_merged_bucket(source, stone_indices, src_mats, bake_rest_custom0, true, stone_placeholder))
 	for s in emissive_indices:
 		var em_mat: StandardMaterial3D = src_mats[s]
-		var spec := _append_merged_bucket(merged, source, [s], src_mats, faction_color, bake_rest_custom0, false, em_mat, true)
-		specs.append(spec)
+		var single: Array[int] = [s]
+		buckets.append(_collect_merged_bucket(source, single, src_mats, bake_rest_custom0, false, em_mat, true))
+	return buckets
+
+
+## Builds the merged mesh and material specs for one faction colour from cached geometry.
+static func _merged_mesh_for_color(geometry: Array, faction_color: Color) -> Dictionary:
+	var merged := ArrayMesh.new()
+	var specs: Array = []
+	for geo: Dictionary in geometry:
+		var is_emissive: bool = geo["is_emissive"]
+		var is_stone: bool = geo["is_stone"]
+		var first_tint: Color = faction_color if bool(geo["first_is_trim"]) else geo["first_albedo"]
+		var arrays: Array = geo["arrays"]
+		if not is_emissive:
+			arrays = arrays.duplicate()
+			arrays[Mesh.ARRAY_COLOR] = _merged_colors(geo, faction_color, first_tint.srgb_to_linear())
+		var surf_idx := merged.get_surface_count()
+		merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, int(geo["flags"]))
+		merged.surface_set_material(surf_idx, geo["surface_mat"])
+		specs.append({
+			"use_vertex_color": not is_emissive,
+			"base_color": first_tint if (is_stone or is_emissive) else Color.WHITE,
+			"roughness": geo["roughness"],
+			"tex_kind": geo["tex_kind"],
+			"emission_color": geo["emission_color"],
+			"emission_energy": geo["emission_energy"],
+			"wound_body": geo["wound_body"],
+			"is_stone": is_stone,
+			"has_faction_trim": geo["has_faction_trim"],
+			"faction_tint": faction_color,
+		})
 	return {"mesh": merged, "specs": specs}
 
 
-static func _append_merged_bucket(merged: ArrayMesh, source: Mesh, bucket: Array[int], src_mats: Dictionary,
-		faction_color: Color, bake_rest_custom0: bool, is_stone_bucket: bool,
+static func _merged_colors(geo: Dictionary, faction_color: Color, first_lin: Color) -> PackedColorArray:
+	var colors := PackedColorArray()
+	var is_stone: bool = geo["is_stone"]
+	var segment := PackedColorArray()
+	for r: Array in geo["ranges"]:
+		var tint: Color = faction_color if bool(r[1]) else r[2]
+		var lin: Color = tint.srgb_to_linear()
+		if is_stone:
+			lin = Color(
+				lin.r / first_lin.r if first_lin.r > 0.0001 else 1.0,
+				lin.g / first_lin.g if first_lin.g > 0.0001 else 1.0,
+				lin.b / first_lin.b if first_lin.b > 0.0001 else 1.0,
+				1.0
+			)
+		segment.resize(int(r[0]))
+		segment.fill(Color(lin.r, lin.g, lin.b, float(r[3])))
+		colors.append_array(segment)
+	return colors
+
+
+## Gathers one merged surface's geometry. Vertex colours depend on the faction colour and are built later.
+static func _collect_merged_bucket(source: Mesh, bucket: Array[int], src_mats: Dictionary,
+		bake_rest_custom0: bool, is_stone_bucket: bool,
 		surface_mat: StandardMaterial3D, is_emissive: bool = false) -> Dictionary:
 	var has_bones := false
 	var use_8_weights := false
@@ -703,17 +759,14 @@ static func _append_merged_bucket(merged: ArrayMesh, source: Mesh, bucket: Array
 			has_woundable = true
 
 	var first_src_mat: StandardMaterial3D = src_mats[bucket[0]]
-	var first_tint: Color = faction_color if (first_src_mat.resource_name == "FactionTrim" or first_src_mat.resource_name == "Mat_Trim") else first_src_mat.albedo_color
-	var first_lin: Color = first_tint.srgb_to_linear()
-
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
-	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
 	var bones := PackedInt32Array()
 	var weights := PackedFloat32Array()
 	var custom0 := PackedFloat32Array()
+	var ranges: Array = []
 	var has_faction_trim := false
 
 	for s in bucket:
@@ -741,29 +794,12 @@ static func _append_merged_bucket(merged: ArrayMesh, source: Mesh, bucket: Array
 		var is_trim := smat.resource_name == "FactionTrim" or smat.resource_name == "Mat_Trim"
 		if is_trim:
 			has_faction_trim = true
-		var tint: Color = faction_color if is_trim else smat.albedo_color
-		var lin: Color = tint.srgb_to_linear()
-		if is_stone_bucket:
-			lin = Color(
-				lin.r / first_lin.r if first_lin.r > 0.0001 else 1.0,
-				lin.g / first_lin.g if first_lin.g > 0.0001 else 1.0,
-				lin.b / first_lin.b if first_lin.b > 0.0001 else 1.0,
-				1.0
-			)
 		var resp: int = WoundVisuals._surface_response(smat) if (bake_rest_custom0 and not is_emissive) else -1
-		var alpha_enc: float = float(resp + 1) * 0.25
-		var vcol := Color(lin.r, lin.g, lin.b, alpha_enc)
-		for _k in range(vc):
-			colors.append(vcol)
+		ranges.append([vc, is_trim, smat.albedo_color, float(resp + 1) * 0.25])
 
 		if bake_rest_custom0:
-			var c_base := custom0.size()
-			custom0.resize(c_base + vc * 3)
-			for k in range(vc):
-				var p := sv[k]
-				custom0[c_base + k * 3] = p.x
-				custom0[c_base + k * 3 + 1] = p.y
-				custom0[c_base + k * 3 + 2] = p.z
+			# Rest positions are the vertex positions laid out as consecutive floats.
+			custom0.append_array(sv.to_byte_array().to_float32_array())
 
 		if has_bones:
 			var stride := 8 if use_8_weights else 4
@@ -789,10 +825,13 @@ static func _append_merged_bucket(merged: ArrayMesh, source: Mesh, bucket: Array
 		var si: Variant = arrays[Mesh.ARRAY_INDEX]
 		if si != null and not (si as PackedInt32Array).is_empty():
 			var si_arr: PackedInt32Array = si
-			var i_base := indices.size()
-			indices.resize(i_base + si_arr.size())
-			for k in range(si_arr.size()):
-				indices[i_base + k] = base_v + si_arr[k]
+			if base_v == 0:
+				indices.append_array(si_arr)
+			else:
+				var i_base := indices.size()
+				indices.resize(i_base + si_arr.size())
+				for k in range(si_arr.size()):
+					indices[i_base + k] = base_v + si_arr[k]
 		else:
 			var i_base := indices.size()
 			indices.resize(i_base + vc)
@@ -805,8 +844,6 @@ static func _append_merged_bucket(merged: ArrayMesh, source: Mesh, bucket: Array
 	out_arrays[Mesh.ARRAY_NORMAL] = normals
 	out_arrays[Mesh.ARRAY_TEX_UV] = uvs
 	out_arrays[Mesh.ARRAY_INDEX] = indices
-	if not is_emissive:
-		out_arrays[Mesh.ARRAY_COLOR] = colors
 	if has_bones:
 		out_arrays[Mesh.ARRAY_BONES] = bones
 		out_arrays[Mesh.ARRAY_WEIGHTS] = weights
@@ -817,21 +854,19 @@ static func _append_merged_bucket(merged: ArrayMesh, source: Mesh, bucket: Array
 	if use_8_weights:
 		flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 
-	var surf_idx := merged.get_surface_count()
-	merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out_arrays, [], {}, flags)
-	merged.surface_set_material(surf_idx, surface_mat)
-
-	var tex_kind := "skin" if has_woundable else ("stone" if is_stone_bucket else _resolve_texture_kind(first_src_mat.resource_name))
-	var spec := {
-		"use_vertex_color": not is_emissive,
-		"base_color": first_tint if (is_stone_bucket or is_emissive) else Color.WHITE,
+	return {
+		"arrays": out_arrays,
+		"flags": flags,
+		"surface_mat": surface_mat,
+		"ranges": ranges,
+		"is_emissive": is_emissive,
+		"is_stone": is_stone_bucket,
+		"first_is_trim": first_src_mat.resource_name == "FactionTrim" or first_src_mat.resource_name == "Mat_Trim",
+		"first_albedo": first_src_mat.albedo_color,
 		"roughness": first_src_mat.roughness,
-		"tex_kind": tex_kind,
+		"tex_kind": "skin" if has_woundable else ("stone" if is_stone_bucket else _resolve_texture_kind(first_src_mat.resource_name)),
 		"emission_color": first_src_mat.emission if is_emissive else Color.BLACK,
 		"emission_energy": first_src_mat.emission_energy_multiplier if is_emissive else 0.0,
 		"wound_body": has_woundable,
-		"is_stone": is_stone_bucket,
 		"has_faction_trim": has_faction_trim,
-		"faction_tint": faction_color,
 	}
-	return spec

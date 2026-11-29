@@ -5,7 +5,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const TYPE := "RIVER_FISH_WEIR"
 const SAVE := "user://fish-weir-verification.json"
-const MODEL := "res://assets/models/buildings/river_fish_weir_stages.glb"
+const MODEL := "res://assets/models/buildings/building_river_fish_weir_o9_stages.glb"
 
 var _game: Node
 var _player: Node

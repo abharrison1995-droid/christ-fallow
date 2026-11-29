@@ -56,7 +56,8 @@ func _run() -> void:
 
 func _verify_building(building_type: String, spacing: float) -> void:
 	var slug := building_type.to_lower()
-	var path := "res://assets/models/buildings/%s_stages.glb" % slug
+	# The staged GLB the game loads: the O9 dressed model where one exists.
+	var path := WorldMeshBuilder.building_scene_path(building_type)
 	var source := _load_scene(path)
 	if source == null:
 		return

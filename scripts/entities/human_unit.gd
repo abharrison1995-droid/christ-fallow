@@ -417,6 +417,22 @@ func _get_effective_warrior_class() -> int:
 	return warrior_class
 
 
+## A child starts loading its adult rig this far through growing up, so coming of age
+## does not read the body and kit files on the frame it happens.
+const ADULT_RIG_PREFETCH_PROGRESS := 0.96
+var _adult_rig_requested := false
+
+
+func _request_adult_rig() -> void:
+	var eff_lin := GameData.resolve_effective_lineage(lineage, is_caveman)
+	var class_key := _get_class_key()
+	if not CragBornTrial.supports_lineage(eff_lin) or not CragBornTrial.supports_kit(class_key, false):
+		return
+	var variant := CragBornTrial.select_body_variant(gender, false, unit_id)
+	CragBornTrial.request_scenes(CragBornTrial.rig_scene_paths(eff_lin, variant, class_key,
+		get_equipped_weapon_id(), get_equipped_armor_id()))
+
+
 func _get_class_key() -> String:
 	if is_caveman and archetype == GameData.FLINTMASK_SCOUT:
 		return archetype
@@ -2040,6 +2056,9 @@ func _physics_process(delta: float) -> void:
 
 	if is_child:
 		growth_progress += sim_dt / GameData.CHILD_GROWTH_SECONDS
+		if growth_progress >= ADULT_RIG_PREFETCH_PROGRESS and not _adult_rig_requested:
+			_adult_rig_requested = true
+			_request_adult_rig()
 		if growth_progress >= 1.0:
 			is_child = false
 			_rebuild_visual()

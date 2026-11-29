@@ -24,6 +24,14 @@ const APEX_BLOCKOUTS := {
 }
 const RESOURCE_MODELS := {"TREE": "windbent_pine", "STONE": "moss_limestone", "BERRY_BUSH": "berry_thicket"}
 static var _psx_material_cache: Dictionary = {}
+## Building scenes stay loaded once used, so later spawns do not read the GLB again.
+static var _building_scenes: Dictionary = {} # path -> PackedScene
+static var _building_scene_requests: Dictionary = {} # path -> true while a background load runs
+static var _building_paths: Dictionary = {} # building type -> resolved GLB path, or "" for procedural
+## Constructed building visuals prepared once per type, faction colour, lineage and region.
+## Each spawn instantiates the packed template, which shares its meshes and tinted materials.
+static var _building_templates: Dictionary = {} # key -> PackedScene
+const BUILDING_TEMPLATE_LIMIT := 192
 
 
 static func _instantiate_model(path: String) -> Node3D:
@@ -31,6 +39,77 @@ static func _instantiate_model(path: String) -> Node3D:
 		return null
 	var packed := load(path) as PackedScene
 	return packed.instantiate() as Node3D if packed != null else null
+
+
+## Returns the staged GLB for a building type, or "" when the type uses procedural stages.
+static func building_scene_path(building_type: String) -> String:
+	if _building_paths.has(building_type):
+		return _building_paths[building_type]
+	var slug := building_type.to_lower()
+	var found := ""
+	for file: String in ["building_%s_o9_stages.glb" % slug, "%s_stages.glb" % slug]:
+		var path := "res://assets/models/buildings/" + file
+		if ResourceLoader.exists(path, "PackedScene"):
+			found = path
+			break
+	_building_paths[building_type] = found
+	return found
+
+
+## Starts background loads for building scenes that are not loaded yet. Returns how many started.
+static func request_building_scenes(building_types: Array) -> int:
+	var started := 0
+	for building_type in building_types:
+		var path := building_scene_path(str(building_type))
+		if path.is_empty() or _building_scenes.has(path) or _building_scene_requests.has(path):
+			continue
+		if ResourceLoader.has_cached(path):
+			var cached := load(path) as PackedScene
+			if cached != null:
+				_building_scenes[path] = cached
+			continue
+		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+			_building_scene_requests[path] = true
+			started += 1
+	return started
+
+
+static func has_building_scene_requests() -> bool:
+	return not _building_scene_requests.is_empty()
+
+
+## Moves finished background loads into the scene cache without waiting on the rest.
+static func poll_building_scene_requests() -> void:
+	for path: String in _building_scene_requests.keys():
+		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		_take_building_request(path)
+
+
+static func is_building_scene_ready(building_type: String) -> bool:
+	var path := building_scene_path(building_type)
+	return path.is_empty() or _building_scenes.has(path)
+
+
+static func _take_building_request(path: String) -> void:
+	_building_scene_requests.erase(path)
+	var scene := ResourceLoader.load_threaded_get(path) as PackedScene
+	if scene != null:
+		_building_scenes[path] = scene
+
+
+static func _building_scene(path: String) -> PackedScene:
+	if _building_scenes.has(path):
+		return _building_scenes[path]
+	if _building_scene_requests.has(path):
+		# Waits for the background load already in flight rather than reading the file twice.
+		_take_building_request(path)
+		if _building_scenes.has(path):
+			return _building_scenes[path]
+	var packed := load(path) as PackedScene
+	if packed != null:
+		_building_scenes[path] = packed
+	return packed
 
 
 static func build_environment_mesh(asset: String) -> Node3D:
@@ -46,14 +125,59 @@ static func _make_blueprint_material(mf: Node) -> StandardMaterial3D:
 
 
 static func _instantiate_building_glb(building_type: String) -> Node3D:
-	var slug := building_type.to_lower()
-	for file in ["building_%s_o9_stages.glb" % slug, "%s_stages.glb" % slug]:
-		var inst := _instantiate_model("res://assets/models/buildings/" + file)
-		if inst != null:
-			if has_building_stages(inst):
-				return inst
-			inst.free()
-	return null
+	var path := building_scene_path(building_type)
+	if path.is_empty():
+		return null
+	var packed := _building_scene(path)
+	var inst := packed.instantiate() as Node3D if packed != null else null
+	if inst != null and not has_building_stages(inst):
+		inst.free()
+		return null
+	return inst
+
+
+static func _template_key(building_type: String, faction_color: Color, lineage: int, region: String) -> String:
+	return "%s|%s|%d|%s" % [building_type, faction_color.to_html(), lineage, region]
+
+
+static func has_building_template(building_type: String, faction_color: Color, lineage: int, region: String) -> bool:
+	return _building_templates.has(_template_key(building_type, faction_color, lineage, region))
+
+
+## Builds the shared template for one constructed building appearance ahead of its first spawn.
+## Returns false when the type has no staged GLB.
+static func prepare_building_template(mf: Node, building_type: String, faction_color: Color, lineage: int,
+		region: String) -> bool:
+	return _building_template(mf, building_type, faction_color, lineage, region) != null
+
+
+static func _building_template(mf: Node, building_type: String, faction_color: Color, lineage: int,
+		region: String) -> PackedScene:
+	var key := _template_key(building_type, faction_color, lineage, region)
+	if _building_templates.has(key):
+		return _building_templates[key]
+	var glb_inst := _instantiate_building_glb(building_type)
+	if glb_inst == null:
+		return null
+	var uses_dressing := Dressing.has_kit(glb_inst.get_node("Stage_Intact") as Node3D)
+	glb_inst.set_meta("o9_dressing", uses_dressing)
+	for i in range(BUILDING_STAGE_NAMES.size()):
+		var stage_node := glb_inst.get_node(BUILDING_STAGE_NAMES[i]) as Node3D
+		if uses_dressing:
+			Dressing.select_kit(stage_node, lineage)
+		stage_node.visible = (i == 0)
+	_apply_glb_materials_and_tint(mf, glb_inst, faction_color, uses_dressing, region)
+	# Pack as a plain scene so the removed lineage kits and colliders stay removed.
+	glb_inst.scene_file_path = ""
+	var template := PackedScene.new()
+	var packed_ok := template.pack(glb_inst) == OK
+	glb_inst.free()
+	if not packed_ok:
+		return null
+	if _building_templates.size() >= BUILDING_TEMPLATE_LIMIT:
+		_building_templates.clear()
+	_building_templates[key] = template
+	return template
 
 
 static func build_building_mesh(mf: Node, building_type: String, faction_color: Color, is_blueprint: bool,
@@ -90,7 +214,17 @@ static func build_building_mesh(mf: Node, building_type: String, faction_color: 
 
 static func build_building_stages(mf: Node, building_type: String, faction_color: Color, is_blueprint: bool,
 		lineage: int = Dressing.Data.Lineage.CRAG_BORN, region: String = "home") -> Node3D:
-	var glb_inst := _instantiate_building_glb(building_type)
+	if not is_blueprint:
+		var template := _building_template(mf, building_type, faction_color, lineage, region)
+		if template != null:
+			var inst := template.instantiate() as Node3D
+			# Report the source GLB, as a direct instance would. The template keeps its own copy of the tree.
+			inst.scene_file_path = building_scene_path(building_type)
+			var dressed: bool = inst.get_meta("o9_dressing", false) == true
+			for i in range(3):
+				_add_stage_gameplay_visuals(mf, building_type, inst.get_node(BUILDING_STAGE_NAMES[i]) as Node3D, i, dressed)
+			return inst
+	var glb_inst := _instantiate_building_glb(building_type) if is_blueprint else null
 	if glb_inst != null:
 		var uses_dressing := Dressing.has_kit(glb_inst.get_node("Stage_Intact") as Node3D)
 		glb_inst.set_meta("o9_dressing", uses_dressing)
@@ -99,18 +233,12 @@ static func build_building_stages(mf: Node, building_type: String, faction_color
 			if uses_dressing:
 				Dressing.select_kit(stage_node, lineage)
 			stage_node.visible = (i == 0)
-		if is_blueprint:
-			_strip_non_visual_nodes(glb_inst, true)
-			for stock in ["Stock_Empty", "Stock_Half", "Stock_Full"]:
-				var pile := glb_inst.get_node_or_null(stock) as Node3D
-				if pile != null:
-					pile.hide()
-			_apply_material_recursive(glb_inst, _make_blueprint_material(mf))
-		else:
-			_apply_glb_materials_and_tint(mf, glb_inst, faction_color, uses_dressing, region)
-			for i in range(3):
-				_add_stage_gameplay_visuals(mf, building_type, glb_inst.get_node(BUILDING_STAGE_NAMES[i]) as Node3D,
-					i, uses_dressing)
+		_strip_non_visual_nodes(glb_inst, true)
+		for stock in ["Stock_Empty", "Stock_Half", "Stock_Full"]:
+			var pile := glb_inst.get_node_or_null(stock) as Node3D
+			if pile != null:
+				pile.hide()
+		_apply_material_recursive(glb_inst, _make_blueprint_material(mf))
 		return glb_inst
 
 	var root := Node3D.new()
