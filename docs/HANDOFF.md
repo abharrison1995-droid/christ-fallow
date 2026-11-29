@@ -501,8 +501,10 @@ Run `rg8` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
 
   Inside the AI section, the civilian enemy scan and the wildlife threat check each cost about 0.7 ms per tick. The day-work routines cost about 2.4 ms, spread across Builders, Hunters, gatherers and trainees at 30–60 µs per call. No single search dominates.
 
-  The benchmark reports about 15 ms per frame outside physics: process monitor 14.5–15.8 ms, render CPU 2.8 ms, and GPU 12.8 ms in parallel. Each frame then runs about three 12 ms ticks, so the frame settles near 50 ms. With 15 ms outside physics, a 60 fps frame needs a physics tick under about 2 ms. A 30 fps frame needs a tick under about 9 ms.
-- **Civilian decision stride, trialled and rejected.** Steady civilians made a decision on every other update and passed the skipped time to the next one. A skip counter (`diag-st6`) confirmed that about 26 of 53 decisions per tick were skipped. Matched runs `as0a`/`as1a`/`as0b`/`as1b` showed no gain:
+  These are single runs with timers on, and the timers add their own cost.
+
+  The frame budget is an estimate. The process monitor read 14.5-15.8 ms, but the `TIME_*` monitors are unreliable per frame and may include rendering. The debug engine breakdown (`eb-st2`) put process including rendering at 12.0 ms. GPU time was 12.8 ms. On those figures, a 60 fps frame leaves about 2-5 ms for one physics tick, against the current 12 ms. The work inside process has not been attributed.
+- **Civilian decision stride, trialled and rejected.** Steady civilians made a decision on every other update and passed the skipped time to the next one. A skip counter (`diag-st6`) read about 26 of 53 decisions per tick were skipped. Matched runs `as0a`/`as1a`/`as0b`/`as1b` showed no gain:
 
   | Case | Base a | Stride a | Base b | Stride b |
   | --- | --- | --- | --- | --- |
@@ -510,7 +512,7 @@ Run `rg8` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
   | Settlement wall median | 49.3 ms | 52.6 ms | 52.9 ms | 54.2 ms |
   | Battle wall median | 18.7 ms | 19.2 ms | 21.0 ms | 18.1 ms |
 
-  AI time per tick rose from 4.2 to 5.0 ms, so the cost follows simulation time rather than the number of decisions. The change was reverted.
+  The settlement wall p95 was worse with the stride: 95.5 and 113.4 ms against 68.7 and 68.2 ms. Base always ran first in each pair. In single instrumented runs, AI time per tick read 4.25 ms without the stride (`diag-st4`) and 4.97 ms with it (`diag-st5`). The cause is unknown. Work driven by simulation time, costlier decisions with a longer step, and different villager behaviour between runs are all untested. The skip count comes from one 300-tick window. The change was reverted.
 - **Travel hitches are fixed.** `w3-tr` had three: 53.2 ms in the badlands at (−491, 2293), and 51.4 and 56.5 ms at the ridge at (337, −2716). The badlands frame was a radar tile, and the ridge frames followed the benchmark's 5.3 km route change. `w4-tr` has no travel frame over 40 ms. [Travel hitches](#travel-hitches)
 - **Physics step cap, trialled and rejected.** The owner asked for a trial of `Engine.max_physics_steps_per_frame` (default 8). `benchmark_campaign_frames.gd` now takes `--max-physics-steps=N` and prints a `SIM RATE` line with simulation speed against the wall clock. Each case ran three times back to back with no cap, a cap of 3 and a cap of 2 (`cap0-*`, `cap3-*`, `cap2-*`):
 
