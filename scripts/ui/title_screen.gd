@@ -236,6 +236,9 @@ func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", 
 		_show_main_menu()
 		_status.text = "The campaign could not be loaded. Open Load Game for details." if load_saved else "Crown Ridges could not be prepared. Start New Game to retry."
 		return
+	# Keep the loading status up while the first frames build the world's render pipelines.
+	while GameState.is_pipeline_warmup_pending():
+		await get_tree().process_frame
 	_title.hide()
 	_launching = false
 

@@ -29,6 +29,7 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const SpatialIndex = preload("res://scripts/core/spatial_index.gd")
 const ValleyNavigation = preload("res://scripts/core/valley_navigation.gd")
 const OverhaulNavigation = preload("res://scripts/core/overhaul_navigation.gd")
+const PipelineWarmup = preload("res://scripts/systems/pipeline_warmup.gd")
 const TerrainCache = preload("res://scripts/core/campaign_terrain_cache.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
@@ -159,6 +160,19 @@ func _on_raid_alert_audio(_attacker_fid: int, target_fid: int, _msg: String) -> 
 
 
 var wound_visual_time := 0.0
+var _pipeline_warmup: Node3D = null
+
+
+## Builds the render pipelines for the world's materials during the first frames of a campaign.
+func _start_pipeline_warmup() -> void:
+	if is_instance_valid(_pipeline_warmup):
+		_pipeline_warmup.queue_free()
+	_pipeline_warmup = PipelineWarmup.start(world_node)
+
+
+## True while the pipeline warm-up copies are still drawn. The title keeps its loading screen up until then.
+func is_pipeline_warmup_pending() -> bool:
+	return is_instance_valid(_pipeline_warmup) and _pipeline_warmup.is_pending()
 
 
 func _process(delta: float) -> void:
@@ -341,6 +355,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	world_node.populate_new_world()
 	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
+	_start_pipeline_warmup()
 	AwakeningGuide.advance(self)
 	if is_instance_valid(hud_controller):
 		hud_controller.activate_campaign()
@@ -1356,6 +1371,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	world_node.restore_from_save(parsed, starting_campaign)
 	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
+	_start_pipeline_warmup()
 	if is_instance_valid(combat_command_system):
 		combat_command_system.restore_from_save(parsed.get("combat_commands", {}))
 
