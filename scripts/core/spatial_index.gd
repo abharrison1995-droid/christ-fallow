@@ -19,6 +19,8 @@ var _bld_at: Dictionary = {}
 # faction_id -> Array of nodes
 var _faction_units: Dictionary = {}
 var _faction_buildings: Dictionary = {}
+# faction_id -> building_type -> Array of nodes, so typed queries skip the faction's other buildings
+var _faction_type_buildings: Dictionary = {}
 # faction_id -> leader node
 var _leaders: Dictionary = {}
 
@@ -48,6 +50,7 @@ func clear() -> void:
 	_bld_at.clear()
 	_faction_units.clear()
 	_faction_buildings.clear()
+	_faction_type_buildings.clear()
 	_leaders.clear()
 
 ## Drops everything, then registers every unit/wildlife/building found under world_node.
@@ -329,6 +332,7 @@ func register_building(building: Node3D) -> void:
 	if arr.is_empty():
 		_faction_buildings[fid] = arr
 	arr.append(building)
+	_typed_buildings(fid, building).append(building)
 
 ## Call when a building faction_id changes (old_fid is the previous faction).
 func on_building_faction_changed(building: Node3D, old_fid: int, new_fid: int) -> void:
@@ -337,11 +341,15 @@ func on_building_faction_changed(building: Node3D, old_fid: int, new_fid: int) -
 	if not _bld_at.has(building.get_instance_id()):
 		return
 	_remove_from_faction(_faction_buildings, old_fid, building)
+	_typed_buildings(old_fid, building).erase(building)
 	var arr: Array = _faction_buildings.get(new_fid, [])
 	if arr.is_empty():
 		_faction_buildings[new_fid] = arr
 	if not arr.has(building):
 		arr.append(building)
+	var typed := _typed_buildings(new_fid, building)
+	if not typed.has(building):
+		typed.append(building)
 
 func unregister_building(building: Node3D) -> void:
 	if building == null or not is_instance_valid(building):
@@ -356,6 +364,11 @@ func unregister_building(building: Node3D) -> void:
 		for k in _faction_buildings.keys():
 			if _remove_from_faction(_faction_buildings, int(k), building):
 				break
+	var b_type := String(building.get("building_type"))
+	for k in _faction_type_buildings.keys():
+		var by_type: Dictionary = _faction_type_buildings[k]
+		if by_type.has(b_type):
+			(by_type[b_type] as Array).erase(building)
 
 func query_buildings_in_radius(pos: Vector3, radius: float) -> Array:
 	return _cell_query(_bld_cells, pos, radius, "is_destroyed")
@@ -363,7 +376,12 @@ func query_buildings_in_radius(pos: Vector3, radius: float) -> Array:
 ## Mirrors GameState.get_faction_buildings semantics: destroyed buildings are excluded.
 func get_faction_buildings(faction_id: int, building_type: String = "", constructed_only: bool = false) -> Array:
 	var out: Array = []
-	var arr: Array = _faction_buildings.get(faction_id, [])
+	var arr: Array
+	if building_type != "":
+		var by_type: Dictionary = _faction_type_buildings.get(faction_id, {})
+		arr = by_type.get(building_type, [])
+	else:
+		arr = _faction_buildings.get(faction_id, [])
 	var i: int = arr.size() - 1
 	while i >= 0:
 		var raw_b: Variant = arr[i]
@@ -381,6 +399,16 @@ func get_faction_buildings(faction_id: int, building_type: String = "", construc
 	return out
 
 # ---------- internals ----------
+func _typed_buildings(fid: int, building: Node) -> Array:
+	var by_type: Dictionary = _faction_type_buildings.get(fid, {})
+	if by_type.is_empty():
+		_faction_type_buildings[fid] = by_type
+	var b_type := String(building.get("building_type"))
+	var arr: Array = by_type.get(b_type, [])
+	if arr.is_empty():
+		by_type[b_type] = arr
+	return arr
+
 func _remove_from_faction(reg: Dictionary, fid: int, n: Node3D) -> bool:
 	if not reg.has(fid):
 		return false

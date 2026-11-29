@@ -239,6 +239,8 @@ func line_open(a: Vector2, b: Vector2, obstacles: Dictionary) -> bool:
 	var tz := 1.0 / absf(delta.y) if sz != 0 else INF
 	var next_x := (float(cell.x + (1 if sx > 0 else 0)) - first.x) / delta.x if sx != 0 else INF
 	var next_z := (float(cell.y + (1 if sz > 0 else 0)) - first.y) / delta.y if sz != 0 else INF
+	# The per-cell test below is is_open() written inline: this loop runs for every steering check.
+	var grid := cells
 	while cell != goal:
 		if is_equal_approx(next_x, next_z):
 			if not is_open(cell + Vector2i(sx, 0), obstacles) or not is_open(cell + Vector2i(0, sz), obstacles):
@@ -252,7 +254,8 @@ func line_open(a: Vector2, b: Vector2, obstacles: Dictionary) -> bool:
 		else:
 			cell.y += sz
 			next_z += tz
-		if not is_open(cell, obstacles):
+		if cell.x < 0 or cell.y < 0 or cell.x >= CELL_COUNT or cell.y >= CELL_COUNT \
+				or (grid[cell.y * CELL_COUNT + cell.x] & BLOCKING) != 0 or obstacles.has(cell):
 			return false
 		if cell.x == goal.x:
 			next_x = INF

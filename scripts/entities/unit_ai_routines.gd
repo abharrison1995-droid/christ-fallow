@@ -10,6 +10,7 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 
 enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH, OUTPOST }
 
+const DROPOFF_TYPES: Array[String] = ["CAMPFIRE", "STORAGE_PIT", "FORAGER_LODGE"]
 const FISHING_SEARCH_INTERVAL := 1.0
 const SHAMAN_PRAYER_INTERVAL := 4.0 * GameData.DAILY_INTERVAL_MULT
 const GATHER_CLAIMS := &"gather_claims"
@@ -623,9 +624,9 @@ static func find_wounded_ally(u) -> Node:
 static func get_nearest_dropoff_pos(u) -> Vector3:
 	var best_pos: Vector3 = u._get_home_camp_pos()
 	var best_d: float = (u as Node3D).global_position.distance_to(best_pos)
-	for b in GameState.get_faction_buildings(u.faction_id, "", true):
-		var bt: String = str(b.get("building_type"))
-		if bt == "CAMPFIRE" or bt == "STORAGE_PIT" or bt == "FORAGER_LODGE":
+	# Typed queries read only the drop-off buildings from the spatial index's per-type lists.
+	for bt: String in DROPOFF_TYPES:
+		for b in GameState.get_faction_buildings(u.faction_id, bt, true):
 			var bp: Vector3 = (b as Node3D).global_position
 			var d: float = (u as Node3D).global_position.distance_to(bp)
 			if d < best_d:

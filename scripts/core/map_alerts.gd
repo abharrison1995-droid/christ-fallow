@@ -11,8 +11,14 @@ var _alerts: Array[Dictionary] = []
 var _next_id: int = 1
 
 
+## The camp is checked for hostiles at this interval, not every frame. A camp alert lasts 12 s.
+const CAMP_SCAN_INTERVAL := 0.25
+var _camp_scan_wait := 0.0
+
+
 func clear() -> void:
 	_alerts.clear()
+	_camp_scan_wait = 0.0
 	_next_id = 1
 
 
@@ -58,6 +64,10 @@ func tick(delta: float, state: Node) -> void:
 				alert["age"] = new_age
 	if state == null or state.get("game_active") != true:
 		return
+	_camp_scan_wait -= delta
+	if _camp_scan_wait > 0.0:
+		return
+	_camp_scan_wait = CAMP_SCAN_INTERVAL
 	var factions: Variant = state.get("factions")
 	if not (factions is Dictionary) or not (factions as Dictionary).has(0):
 		return

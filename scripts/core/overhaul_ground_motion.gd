@@ -12,6 +12,8 @@ const TERRAIN_HAZARDS := Terrain.CLIFF | Terrain.DEEP_WATER | Terrain.LAVA | Ter
 const REST_REFRESH_TICKS := 24
 const NPC_MIN_SEP := 0.74
 const NPC_MIN_SEP_SQ := NPC_MIN_SEP * NPC_MIN_SEP
+## Capsule radius plus one step of travel beyond a building collider's reach.
+const BUILDING_CONTACT_MARGIN := 1.2
 
 var _lava_remaining := 0.0
 var _rest_position := Vector3.INF
@@ -70,7 +72,7 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 	if not nav._gates.is_empty() and not nav.has_gate_clearance(from, next):
 		_last_ground_y = NAN
 		return false
-	if spatial_index != null and not spatial_index.query_buildings_in_radius(next, 5.0).is_empty():
+	if spatial_index != null and _near_building_collider(spatial_index, next):
 		_last_ground_y = NAN
 		return false
 	var dest_y: float = nav.ground(next).y
@@ -108,6 +110,20 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 	_lava_remaining = maxf(0.0, _lava_remaining - delta)
 	_last_ground_y = dest_y
 	return true
+
+
+## Walkable fields, pens and the Arena have no collider, so open-ground steps continue over them.
+## Other buildings hand the step to physics once it comes near their collider.
+static func _near_building_collider(spatial_index: RefCounted, at: Vector3) -> bool:
+	for b in spatial_index.query_buildings_in_radius(at, 5.0):
+		var reach: float = b.physics_reach
+		if reach < 0.0:
+			continue
+		var reach_m := reach + BUILDING_CONTACT_MARGIN
+		var offset: Vector3 = at - b.global_position
+		if offset.x * offset.x + offset.z * offset.z < reach_m * reach_m:
+			return true
+	return false
 
 
 func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool = false, velocity_scale: float = 1.0) -> void:

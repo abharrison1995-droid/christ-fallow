@@ -57,6 +57,8 @@ var _outpost_porter_cd: float = 0.0
 var _visual_root: Node3D = null
 var _status_bar_mesh: MeshInstance3D = null
 var _col_shape: CollisionShape3D = null
+## Horizontal reach of the collider from the building origin, or -1 when it has none.
+var physics_reach := -1.0
 var _other_pier: CollisionShape3D
 var _critical_particles: GPUParticles3D = null
 
@@ -171,6 +173,14 @@ func setup(p_type: String, p_faction_id: int, p_pos: Vector3, p_rot_y: float = 0
 	col_shape.disabled = _is_walkable_interior()
 	add_child(col_shape)
 	_col_shape = col_shape
+	if _is_walkable_interior():
+		physics_reach = -1.0
+	elif building_type == Gate.TYPE:
+		physics_reach = Gate.PIER_OFFSET + Vector2(Gate.PIER_SIZE.x, Gate.PIER_SIZE.z).length() * 0.5
+	elif collider_size != Vector3.ZERO:
+		physics_reach = Vector2(collider_size.x, collider_size.z).length() * 0.5
+	else:
+		physics_reach = float(b_info["radius"]) * 0.72
 
 	_rebuild_visual()
 	_create_status_bar()

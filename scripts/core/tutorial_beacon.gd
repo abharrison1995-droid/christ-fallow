@@ -9,6 +9,14 @@ var _leader_pointer: Node3D = null
 var _prompt_label: Label3D = null
 var _anim_time: float = 0.0
 var _prompt_text: String = ""
+## The guide target is looked up again after this long, when the leader moves more than a metre, or on a
+## progress sync (delta 0), or when the last one was inactive or had no position. Between those it is reused,
+## because the lookup scans nearby resources.
+const TARGET_REFRESH_SEC := 0.2
+const TARGET_REFRESH_MOVE_SQ := 1.0
+var _target: Dictionary = {}
+var _target_age := 0.0
+var _target_leader_pos := Vector3.INF
 
 
 func _init() -> void:
@@ -131,7 +139,17 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 		_hide_beacon()
 		return
 
-	var target: Dictionary = AwakeningGuide.get_objective_target(GameState)
+	var leader_now: Vector3 = (leader as Node3D).global_position if is_instance_valid(leader) else Vector3.ZERO
+	_target_age += delta
+	# A target without a position is never reused. The leader is attached while a new world is still being
+	# populated, so the first lookup can find no wanderer, and the leader then waits at the same start.
+	if delta <= 0.0 or not bool(_target.get("active", false)) or not bool(_target.get("has_position", false)) \
+			or _target_age >= TARGET_REFRESH_SEC \
+			or leader_now.distance_squared_to(_target_leader_pos) > TARGET_REFRESH_MOVE_SQ:
+		_target = AwakeningGuide.get_objective_target(GameState)
+		_target_age = 0.0
+		_target_leader_pos = leader_now
+	var target: Dictionary = _target
 	if not bool(target.get("active", false)) or not bool(target.get("has_position", false)):
 		_hide_beacon()
 		return
