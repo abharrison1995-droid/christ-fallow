@@ -51,6 +51,8 @@ const FINE_TILES_PER_DRAW := 4
 
 static var _procedural_paper: Texture2D
 static var _terrain_cache: Dictionary = {}
+static var _stroke_cache: Dictionary = {}
+const STROKE_CACHE_LIMIT := 256
 static var _atlas: Texture2D
 static var _atlas_entries: Dictionary = {}
 
@@ -133,13 +135,14 @@ static func draw_crown_ridges_terrain(surface: CanvasItem, layout: Resource, pro
 	# Slope hatching: one coarse layer for wide views, streamed fine tiles for close views.
 	var hatch_color := Color(0.15, 0.10, 0.07, 0.62) if high_contrast else Color(0.19, 0.13, 0.10, 0.39)
 	var hatch_width := (1.6 if high_contrast else 1.15) * px
+	var layout_id := layout.get_instance_id()
 	var coarse: PackedVector2Array = cache["hatch"]
 	if scale_px_per_m < 0.9 and not coarse.is_empty():
-		surface.draw_multiline(coarse, hatch_color, hatch_width)
+		draw_strokes(surface, coarse, hatch_color, hatch_width, [layout_id, "hatch"])
 	if scale_px_per_m >= 0.45:
-		var fine := _fine_hatches(layout, cache, view)
-		if not fine.is_empty():
-			surface.draw_multiline(fine, hatch_color, hatch_width)
+		var tiles: Dictionary = cache["fine"]
+		for tile: Vector2i in _fine_hatch_tiles(layout, cache, view):
+			draw_strokes(surface, tiles[tile], hatch_color, hatch_width, [layout_id, "fine", tile])
 	# Water and lava.
 	for barrier: Dictionary in layout.barriers:
 		var kind: String = str(barrier.get("kind", ""))
@@ -158,7 +161,7 @@ static func draw_crown_ridges_terrain(surface: CanvasItem, layout: Resource, pro
 				surface.draw_colored_polygon(barrier["outline"], DEEP_WATER)
 				var glints: PackedVector2Array = cache["lake_glints"]
 				if not high_contrast and not glints.is_empty():
-					surface.draw_multiline(glints, Color(0.78, 0.86, 0.80, 0.20), 1.6 * px)
+					draw_strokes(surface, glints, Color(0.78, 0.86, 0.80, 0.20), 1.6 * px, [layout_id, "glints"])
 			"lava":
 				if barrier.has("outline"):
 					var lava_outline: PackedVector2Array = barrier["outline"]
@@ -175,9 +178,9 @@ static func draw_crown_ridges_terrain(surface: CanvasItem, layout: Resource, pro
 	var ticks: PackedVector2Array = cache["escarp_ticks"]
 	var esc_lines: PackedVector2Array = cache["escarp_lines"]
 	if not ticks.is_empty():
-		surface.draw_multiline(ticks, tick_color, (1.6 if high_contrast else 1.3) * px)
+		draw_strokes(surface, ticks, tick_color, (1.6 if high_contrast else 1.3) * px, [layout_id, "ticks"])
 	if not esc_lines.is_empty():
-		surface.draw_multiline(esc_lines, INK, (2.0 if high_contrast else 1.55) * px)
+		draw_strokes(surface, esc_lines, INK, (2.0 if high_contrast else 1.55) * px, [layout_id, "escarp"])
 	surface.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -190,17 +193,80 @@ static func draw_crown_ridges_roads(surface: CanvasItem, layout: Resource, proje
 	var px := 1.0 / scale_px_per_m
 	var view := view_world.grow(maxf(view_world.size.x, view_world.size.y) * 0.05 + 40.0)
 	surface.draw_set_transform_matrix(_affine_from(project_fn))
-	for road: Dictionary in layout.routes:
+	for road_index in range(layout.routes.size()):
+		var road: Dictionary = layout.routes[road_index]
 		var line: PackedVector2Array = road["line"]
 		if line.size() < 2 or not _line_bounds(line).intersects(view):
 			continue
 		if str(road.get("kind", "")) == "alternate":
-			var dashes := _dash_segments(line, 9.0 * px, 1.7)
-			if not dashes.is_empty():
-				surface.draw_multiline(dashes, Color(0.28, 0.20, 0.12, 0.62 if high_contrast else 0.46), (1.6 if high_contrast else 1.2) * px)
+			# The dash pattern depends on the scale, so the cached strokes key on it too.
+			var dash_key := [layout.get_instance_id(), "dash", road_index, snappedf(px, 0.00001)]
+			var dash_width := (1.6 if high_contrast else 1.2) * px
+			var dashes := PackedVector2Array() if has_strokes(dash_key, dash_width) else _dash_segments(line, 9.0 * px, 1.7)
+			draw_strokes(surface, dashes, Color(0.28, 0.20, 0.12, 0.62 if high_contrast else 0.46), dash_width, dash_key)
 		else:
 			surface.draw_polyline(line, Color(0.35, 0.23, 0.13, 0.70 if high_contrast else 0.50), (2.3 if high_contrast else 1.7) * px, true)
 	surface.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Draws segment pairs as one triangle-array command with draw_multiline()'s pixels (unantialiased
+## quads of the same width). Godot 4.3 records each segment of a wide multiline as its own primitive
+## and draw call, which put about 4,000 draw calls on every Valley Radar frame.
+## cache_key, when given, reuses the triangles for the same strokes and width.
+static func draw_strokes(surface: CanvasItem, segments: PackedVector2Array, color: Color, width: float,
+		cache_key: Variant = null) -> void:
+	var mesh: Array
+	var key: Variant = null
+	if cache_key != null:
+		key = [cache_key, snappedf(width, 0.00001)]
+		if _stroke_cache.has(key):
+			mesh = _stroke_cache[key]
+	if mesh.is_empty():
+		if segments.size() < 2:
+			return
+		mesh = _stroke_mesh(segments, width)
+		if key != null:
+			if _stroke_cache.size() >= STROKE_CACHE_LIMIT:
+				_stroke_cache.clear()
+			_stroke_cache[key] = mesh
+	var points: PackedVector2Array = mesh[0]
+	if points.is_empty():
+		return
+	var colors := PackedColorArray()
+	colors.resize(points.size())
+	colors.fill(color)
+	RenderingServer.canvas_item_add_triangle_array(surface.get_canvas_item(), mesh[1], points, colors)
+
+
+static func has_strokes(cache_key: Variant, width: float) -> bool:
+	return _stroke_cache.has([cache_key, snappedf(width, 0.00001)])
+
+
+static func _stroke_mesh(segments: PackedVector2Array, width: float) -> Array:
+	var count := segments.size() >> 1
+	var points := PackedVector2Array()
+	points.resize(count * 4)
+	var indices := PackedInt32Array()
+	indices.resize(count * 6)
+	var half := width * 0.5
+	for i in range(count):
+		var a := segments[i * 2]
+		var b := segments[i * 2 + 1]
+		# Same corners as RenderingServer.canvas_item_add_line() for a wide line.
+		var t := (b - a).orthogonal().normalized() * half
+		var v := i * 4
+		points[v] = a + t
+		points[v + 1] = b + t
+		points[v + 2] = b - t
+		points[v + 3] = a - t
+		var k := i * 6
+		indices[k] = v
+		indices[k + 1] = v + 1
+		indices[k + 2] = v + 2
+		indices[k + 3] = v
+		indices[k + 4] = v + 2
+		indices[k + 5] = v + 3
+	return [points, indices]
 
 
 static func _affine_from(project_fn: Callable) -> Transform2D:
@@ -270,15 +336,16 @@ static func _trace_hatches(layout: Resource, area: Rect2, step: float, probe: fl
 	return strokes
 
 
-static func _fine_hatches(layout: Resource, cache: Dictionary, view: Rect2) -> PackedVector2Array:
+## Returns the keys of the traced fine hatch tiles in view, tracing at most FINE_TILES_PER_DRAW new tiles.
+static func _fine_hatch_tiles(layout: Resource, cache: Dictionary, view: Rect2) -> Array[Vector2i]:
 	var tiles: Dictionary = cache["fine"]
 	var first := Vector2i((view.position / FINE_TILE_M).floor())
 	var last := Vector2i((view.end / FINE_TILE_M).floor())
 	var world: Rect2 = layout.bounds()
 	var built := 0
-	var strokes := PackedVector2Array()
+	var keys: Array[Vector2i] = []
 	if (last.x - first.x + 1) * (last.y - first.y + 1) > 64:
-		return strokes
+		return keys
 	for ty in range(first.y, last.y + 1):
 		for tx in range(first.x, last.x + 1):
 			var key := Vector2i(tx, ty)
@@ -288,8 +355,9 @@ static func _fine_hatches(layout: Resource, cache: Dictionary, view: Rect2) -> P
 				var area := Rect2(Vector2(tx, ty) * FINE_TILE_M, Vector2.ONE * FINE_TILE_M).intersection(world)
 				tiles[key] = _trace_hatches(layout, area, FINE_STEP_M, 20.0, 13.0, 1.0) if area.has_area() else PackedVector2Array()
 				built += 1
-			strokes.append_array(tiles[key])
-	return strokes
+			if (tiles[key] as PackedVector2Array).size() >= 2:
+				keys.append(key)
+	return keys
 
 
 static func _trace_escarpment(layout: Resource, barrier: Dictionary, cache: Dictionary) -> void:
