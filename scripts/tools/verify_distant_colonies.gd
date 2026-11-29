@@ -144,6 +144,7 @@ func _run() -> void:
 		and _state.get_faction_leader(3) != null and (tg.build_ledger(_state)["dupes"] as Array).is_empty(),
 		"Release restores exact unit IDs and leader after simplified advancement")
 	sim.step_hysteresis(_state)
+	await _check_staged_release(sim, tg, leader, home_pos)
 
 	# 4. Off-camera abstract battle between simplified F1 and simplified F4
 	_state.bandit_grace_remaining = 0.0
@@ -226,6 +227,77 @@ func _run() -> void:
 	if _failures == 0:
 		print("DISTANT COLONIES VERIFICATION PASSED")
 	quit(0 if _failures == 0 else 1)
+
+
+## The campaign tick spreads a release across frames. Every intermediate frame keeps
+## each member in exactly one place, and the colony stays simplified until it is whole.
+func _check_staged_release(sim: ColonySimulation, tg: TravellingGroups, leader: Node3D, home_pos: Vector3) -> void:
+	var f3_camp: Vector3 = _state.factions[3]["camp_position"]
+	var ids: Array = []
+	for m in sim.get_members(3):
+		ids.append(int(m.unit_id))
+	ids.sort()
+	var records := sim.get_buildings(3).size()
+	var housing: int = int(_state.get_housing_capacity(3))
+	leader.global_position = f3_camp + Vector3(380.0, 0.0, 0.0)
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state, true)
+	_check(sim.is_releasing(3) and sim.is_simplified(3) and _state.get_faction_units(3, true).is_empty(),
+		"Staged hysteresis release defers Faction 3 spawns to later frames")
+	var steps := 0
+	var consistent := true
+	while sim.is_releasing(3) and steps < 600:
+		sim.tick(_state, 0.0)
+		steps += 1
+		var ledger: Dictionary = tg.build_ledger(_state)
+		var where: Dictionary = ledger["where"]
+		for uid in ids:
+			if not where.has(uid):
+				consistent = false
+		if not (ledger["dupes"] as Array).is_empty():
+			consistent = false
+		if sim.is_releasing(3) and (not sim.is_simplified(3) or _state.get_housing_capacity(3) != housing):
+			consistent = false
+		await process_frame
+	var live_ids: Array = []
+	for u in _state.get_faction_units(3, true):
+		live_ids.append(int(u.unit_id))
+	live_ids.sort()
+	var live_count := 0
+	for u in _state.units_container.get_children():
+		if int(u.get("faction_id")) == 3 and not u.is_queued_for_deletion():
+			live_count += 1
+	print("STAGED RELEASE members=%d buildings=%d steps=%d" % [ids.size(), records, steps])
+	_check(consistent and steps >= 2, "Every staged release frame keeps each Faction 3 member in one place and housing stable")
+	_check(not sim.is_simplified(3) and live_ids == ids and live_count == ids.size()
+		and _state.get_faction_buildings(3, "", false).size() == records and _state.get_faction_leader(3) != null,
+		"Staged release registers every unit, building and the leader without a full spatial rebuild")
+
+	leader.global_position = home_pos
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state)
+	await process_frame
+	leader.global_position = f3_camp + Vector3(380.0, 0.0, 0.0)
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state, true)
+	sim.tick(_state, 0.0)
+	var path := "user://distant-colonies-staged.json"
+	var saved: bool = _state.save_game(path)
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path)) if saved else {}
+	var saved_ids: Array = []
+	for u in raw.get("units", []):
+		if int((u as Dictionary).get("faction_id", -9)) == 3:
+			saved_ids.append(int((u as Dictionary)["unit_id"]))
+	saved_ids.sort()
+	_check(saved and not sim.is_releasing(3) and not (raw.get("colony_simulation", {}) as Dictionary).has("3"),
+		"Saving mid-release finishes the release before live entities are written")
+	_check(saved_ids == ids and not CampaignSave.unpack(raw).is_empty(),
+		"Mid-release save holds every Faction 3 member once and stays schema-valid")
+	DirAccess.remove_absolute(path)
+	leader.global_position = home_pos
+	_state.spatial_index.update_unit(leader)
+	sim.step_hysteresis(_state)
+	await process_frame
 
 
 func _check_distant_victory(sim: ColonySimulation, tg: TravellingGroups) -> void:

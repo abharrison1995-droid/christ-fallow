@@ -21,6 +21,12 @@ const BIRTH_CHECK_INTERVAL := 14.0 * Data.DAILY_INTERVAL_MULT
 const BIRTH_FOOD_COST := 10.0
 const SHAMAN_PRAYER_INTERVAL := 4.0 * Data.DAILY_INTERVAL_MULT
 const SIMPLIFIABLE_FACTIONS := [1, 2, 3, 4, 6]
+## Staged releases spawn entities until this much of a frame is spent, at least one per frame.
+const RELEASE_FRAME_BUDGET_USEC := 6000
+## Rig scenes for a simplified colony start loading in the background inside this radius.
+const RIG_PREFETCH_M := 560.0
+## A staged release holds member spawns this many frames at most for background rig loads.
+const RELEASE_LOAD_WAIT_FRAMES := 90
 
 ## Tunable live-to-simplified calibration parameters (verified via verify_distant_colonies.gd).
 static var trip_overhead: float = 2.4
@@ -33,10 +39,16 @@ var _hyst_accum: float = HYSTERESIS_INTERVAL
 var _campaign_elapsed: float = 0.0
 var _last_state: Node = null
 var last_battle_reports: Array = []
+var _releasing: Dictionary = {} # fid -> {"buildings": spawned building records, "units": spawned members}
+# Loaded on first use; entity scripts reach GameState, which preloads this helper.
+var _building_script: Script = null
+var _unit_script: Script = null
+var _rig_script: Script = null
 
 
 func reset() -> void:
 	colonies.clear()
+	_releasing.clear()
 	last_battle_reports.clear()
 	auto_hysteresis = true
 	_tick_accum = 0.0
@@ -138,6 +150,10 @@ func tick(state: Node, delta: float) -> void:
 	if state == null or not state.game_active or state.is_paused or state.campaign_finished:
 		return
 	_last_state = state
+	if _rig_script != null and _rig_script.has_scene_requests():
+		_rig_script.poll_scene_requests()
+	if not _releasing.is_empty():
+		_step_pending_releases(state)
 	_campaign_elapsed += delta
 	_tick_accum += delta
 	if _tick_accum < TICK_INTERVAL:
@@ -149,12 +165,14 @@ func tick(state: Node, delta: float) -> void:
 		_hyst_accum += dt
 		if _hyst_accum >= HYSTERESIS_INTERVAL:
 			_hyst_accum = 0.0
-			step_hysteresis(state)
+			step_hysteresis(state, true)
 
 	advance(state, dt)
 
 
-func step_hysteresis(state: Node) -> void:
+## staged spreads a release over the next frames, as the campaign tick does.
+## Direct calls release synchronously.
+func step_hysteresis(state: Node, staged: bool = false) -> void:
 	if state == null:
 		return
 	_last_state = state
@@ -167,8 +185,13 @@ func step_hysteresis(state: Node) -> void:
 			continue
 		var camp: Vector3 = fdata["camp_position"]
 		if colonies.has(fid):
+			if _near(camp, sources, RIG_PREFETCH_M):
+				_request_rigs(colonies[fid])
 			if _near(camp, sources, DETAIL_ENTER_M):
-				release(state, fid)
+				if staged:
+					begin_release(state, fid)
+				else:
+					release(state, fid)
 		else:
 			if not _near(camp, sources, DETAIL_EXIT_M) and not _has_hostile_live_unit_near(state, fid, camp, 35.0):
 				capture(state, fid)
@@ -234,58 +257,155 @@ func capture(state: Node, fid: int) -> bool:
 		"gear_timer": 3.0,
 		"perk_sig": str(fdata.get("perks", {})),
 	}
-	state.rebuild_spatial_systems()
+	# remove_child() already unregistered each entity from the spatial index and navigation.
 	return true
 
 
+## Restores a simplified colony as live buildings and units in one call.
+## Conquest, defeat and tests use this path; it also completes a staged release.
 func release(state: Node, fid: int) -> bool:
+	if not begin_release(state, fid):
+		return false
+	_step_release(state, fid, -1)
+	return true
+
+
+## Starts a staged release. The colony stays simplified until every record is live:
+## building records keep answering has_building() and housing_capacity(), and each
+## member leaves the simulated list in the same call that spawns its unit, so the
+## conservation ledger sees every member exactly once on every frame.
+func begin_release(state: Node, fid: int) -> bool:
 	if not colonies.has(fid) or state == null:
 		return false
 	_last_state = state
-	var c: Dictionary = colonies[fid]
-	var camp: Vector3 = c["camp"]
-	var b_script := load("res://scripts/entities/building_entity.gd")
-	for rec in c["buildings"]:
-		var rec_d: Dictionary = rec
-		var b := StaticBody3D.new()
-		b.set_script(b_script)
-		state.buildings_container.add_child(b)
-		var snap: Dictionary = rec_d.duplicate(true)
-		snap.erase("repro_timer")
-		snap.erase("outpost_porter_cd")
-		snap.erase("build_time")
-		snap.erase("max_hp")
-		snap["pos"] = CampaignSave._position(snap["pos"])
-		b.restore_snapshot(snap)
-		b.set("_repro_timer", float(rec_d.get("repro_timer", 0.0)))
-		b.set("_outpost_porter_cd", float(rec_d.get("outpost_porter_cd", 0.0)))
+	if not _releasing.has(fid):
+		_releasing[fid] = {"buildings": 0, "units": 0, "load_waits": 0}
+		_request_rigs(colonies[fid])
+	return true
 
-	var u_script := load("res://scripts/entities/human_unit.gd")
-	var i := 0
+
+## Loads the colony's rig scenes on a background thread so the first unit of
+## each kit does not read its files from disk during a release.
+func _request_rigs(c: Dictionary) -> void:
+	if c.get("rigs_requested") == true:
+		return
+	c["rigs_requested"] = true
+	if _rig_script == null:
+		_rig_script = load("res://scripts/entities/crag_born_trial.gd")
+	var paths := PackedStringArray()
 	for m in c["members"]:
-		var u := CharacterBody3D.new()
-		u.set_script(u_script)
-		state.units_container.add_child(u)
-		var ang := float(i) * 2.399
-		var pos := camp + Vector3(cos(ang), 0.0, sin(ang)) * (3.0 + 0.45 * float(i))
-		pos = state.ground_for_overhaul(pos)
-		var snap: Dictionary = m.to_snapshot(pos)
-		snap.erase("travel_move_speed")
-		CampaignSave._unpack_unit(snap)
-		u.restore_snapshot(snap)
-		i += 1
+		var lineage := Data.resolve_effective_lineage(int(m.lineage), bool(m.is_caveman))
+		var class_key := Data.resolve_class_key(int(m.role), int(m.warrior_class), bool(m.is_leader), bool(m.is_caveman))
+		if bool(m.is_caveman) and str(m.archetype) == Data.FLINTMASK_SCOUT:
+			class_key = Data.FLINTMASK_SCOUT
+		var variant: String = _rig_script.select_body_variant(int(m.gender), bool(m.is_child), int(m.unit_id))
+		var weapon_id: String = str(m.equipped_weapon_id)
+		if weapon_id.is_empty():
+			weapon_id = Data.resolve_default_weapon_id(int(m.role), int(m.warrior_class), bool(m.is_leader), bool(m.is_caveman))
+		paths.append_array(_rig_script.rig_scene_paths(lineage, variant, class_key, weapon_id, str(m.equipped_armor_id)))
+	_rig_script.request_scenes(paths)
 
+
+func is_releasing(fid: int) -> bool:
+	return _releasing.has(fid)
+
+
+## Completes one staged release immediately, before code that needs the live colony.
+func finish_release(state: Node, fid: int) -> void:
+	if _releasing.has(fid):
+		release(state, fid)
+
+
+## Completes every staged release, as save_game() does before it serializes live entities.
+func finish_pending_releases(state: Node) -> void:
+	for fid: int in _releasing.keys():
+		release(state, fid)
+
+
+## Spawns staged records until the frame budget is spent, always making progress.
+func _step_pending_releases(state: Node) -> void:
+	var deadline := Time.get_ticks_usec() + RELEASE_FRAME_BUDGET_USEC
+	for fid: int in _releasing.keys():
+		if not _step_release(state, fid, deadline):
+			return
+
+
+## Returns true once the colony is fully live. deadline < 0 spawns everything now.
+func _step_release(state: Node, fid: int, deadline: int) -> bool:
+	if not colonies.has(fid):
+		_releasing.erase(fid)
+		return true
+	var c: Dictionary = colonies[fid]
+	var job: Dictionary = _releasing[fid]
+	var buildings: Array = c["buildings"]
+	var members: Array = c["members"]
+	var spawned := 0
+	while int(job["buildings"]) < buildings.size():
+		if deadline >= 0 and spawned > 0 and Time.get_ticks_usec() >= deadline:
+			return false
+		_spawn_building(state, buildings[int(job["buildings"])])
+		job["buildings"] = int(job["buildings"]) + 1
+		spawned += 1
+	while not members.is_empty():
+		if deadline >= 0 and spawned > 0 and Time.get_ticks_usec() >= deadline:
+			return false
+		if deadline >= 0 and _rig_script != null and _rig_script.has_scene_requests() 				and int(job["load_waits"]) < RELEASE_LOAD_WAIT_FRAMES:
+			job["load_waits"] = int(job["load_waits"]) + 1
+			return false
+		var m: RefCounted = members.pop_front()
+		_release_claim(c, m)
+		_spawn_member(state, c, m, int(job["units"]))
+		job["units"] = int(job["units"]) + 1
+		spawned += 1
+	_complete_release(state, fid, c)
+	return true
+
+
+func _spawn_building(state: Node, rec_d: Dictionary) -> void:
+	var b := StaticBody3D.new()
+	if _building_script == null:
+		_building_script = load("res://scripts/entities/building_entity.gd")
+	b.set_script(_building_script)
+	state.buildings_container.add_child(b)
+	var snap: Dictionary = rec_d.duplicate(true)
+	snap.erase("repro_timer")
+	snap.erase("outpost_porter_cd")
+	snap.erase("build_time")
+	snap.erase("max_hp")
+	snap["pos"] = CampaignSave._position(snap["pos"])
+	# restore_snapshot() registers the building in the spatial index and navigation.
+	b.restore_snapshot(snap)
+	b.set("_repro_timer", float(rec_d.get("repro_timer", 0.0)))
+	b.set("_outpost_porter_cd", float(rec_d.get("outpost_porter_cd", 0.0)))
+
+
+func _spawn_member(state: Node, c: Dictionary, m: RefCounted, i: int) -> void:
+	var camp: Vector3 = c["camp"]
+	var u := CharacterBody3D.new()
+	if _unit_script == null:
+		_unit_script = load("res://scripts/entities/human_unit.gd")
+	u.set_script(_unit_script)
+	state.units_container.add_child(u)
+	var ang := float(i) * 2.399
+	var pos := camp + Vector3(cos(ang), 0.0, sin(ang)) * (3.0 + 0.45 * float(i))
+	pos = state.ground_for_overhaul(pos)
+	var snap: Dictionary = m.to_snapshot(pos)
+	snap.erase("travel_move_speed")
+	CampaignSave._unpack_unit(snap)
+	# restore_snapshot() registers the unit, including a leader, in the spatial index.
+	u.restore_snapshot(snap)
+
+
+func _complete_release(state: Node, fid: int, c: Dictionary) -> void:
 	var fc: Node = state.faction_controllers.get(fid)
 	if fc != null:
 		fc.set("_ai_timer", float(c["ai_timer"]))
 		fc.set("_raid_cooldown", float(c["raid_cooldown"]))
 		fc.set("_scout_cooldown", float(c["scout_cooldown"]))
 		fc.set("_diplomacy_event_cd", float(c["diplomacy_cd"]))
-
 	colonies.erase(fid)
-	state.rebuild_spatial_systems()
+	_releasing.erase(fid)
 	state.restore_rival_leadership()
-	return true
 
 
 func advance(state: Node, dt: float) -> void:
@@ -293,6 +413,8 @@ func advance(state: Node, dt: float) -> void:
 		if not state.factions.has(fid) or state.factions[fid].get("is_defeated") == true:
 			release(state, fid)
 			continue
+		if _releasing.has(fid):
+			continue # members spawn live over the next few frames
 		advance_colony(state, colonies[fid], dt)
 
 
@@ -1085,6 +1207,7 @@ func serialize() -> Dictionary:
 
 func restore(data: Dictionary, state: Node) -> void:
 	colonies.clear()
+	_releasing.clear()
 	last_battle_reports.clear()
 	_last_state = state
 	_tick_accum = 0.0

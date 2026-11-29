@@ -444,6 +444,9 @@ func _arrive(state: Node, g: Dictionary) -> void:
 					state.modify_opinion(0, tf, 5)
 					state.push_log("Trade porter reached %s and sets out for home with agreed goods." % str(state.factions[tf]["name"]), "info")
 		elif kind == "raid" and tf >= 0:
+			if _colony_sim != null and _colony_sim.has_method("finish_release"):
+				# The battle needs one form of the defenders, so finish a staged release first.
+				_colony_sim.finish_release(state, tf)
 			if _colony_sim != null and _colony_sim.has_method("is_simplified") and _colony_sim.is_simplified(tf):
 				_colony_sim.resolve_abstract_battle(state, g, tf)
 				if (g["members"] as Array).is_empty() and (g["live_ids"] as Array).is_empty():

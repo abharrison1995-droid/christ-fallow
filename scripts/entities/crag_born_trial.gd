@@ -117,6 +117,7 @@ const KIT_ITEMS := {
 
 static var _move_libraries := {}
 static var _scene_cache: Dictionary = {}
+static var _scene_requests: Dictionary = {} # path -> true while a background load runs
 var _armor: Node3D
 var _tier_surfaces: Array[ShaderMaterial] = []
 var _faction_color: Color = Color.WHITE
@@ -132,6 +133,78 @@ static func supports_lineage(lineage: int) -> bool:
 
 static func supports_kit(class_key: String, is_child: bool) -> bool:
 	return class_key == "FORAGER" or (not is_child and (class_key in ["SPEARMAN", "CAVEMAN"] or KIT_ITEMS.has(class_key)))
+
+
+## Scene files that setup_kit() and equip_gear() load for one rig, so callers can load them early.
+static func rig_scene_paths(lineage: int, variant: String, class_key: String,
+		weapon_id: String = "", armor_id: String = "") -> PackedStringArray:
+	var out := PackedStringArray()
+	if not supports_lineage(lineage):
+		return out
+	var key: String = LINEAGE_KEYS[lineage]
+	if class_key == GameData.FLINTMASK_SCOUT:
+		out.append("res://assets/models/characters/archetypes/flintmask_scout.glb")
+	else:
+		out.append("%s/%s/%s_%s.glb" % [BODIES, key, key, variant])
+	var gear: Array = []
+	if KIT_ITEMS.has(class_key):
+		for item in KIT_ITEMS[class_key]:
+			gear.append(item[2])
+		if COMBAT_CLIPS.has(class_key):
+			gear.append("spearman/bone_guard")
+			out.append("%s/combat.glb" % ROLE_MOVES)
+		elif SPECIALIST_CLIPS.has(class_key):
+			out.append("%s/%s.glb" % [ROLE_MOVES, SPECIALIST_CLIPS[class_key][0]])
+	elif class_key == "CAVEMAN":
+		gear.append_array(["caveman/bone_club", "caveman/trophy_pelt"])
+	elif class_key == "SPEARMAN":
+		gear.append_array(["spearman/spear", "spearman/hide_buckler", "spearman/bone_guard"])
+	else:
+		gear.append_array(["forager/flint_sickle", "forager/reed_basket", "forager/workwear"])
+	for item in gear:
+		out.append("%s/%s.glb" % [GEAR, item])
+	if GameData.WEAPON_DEFS.has(weapon_id):
+		var wdef: Dictionary = GameData.WEAPON_DEFS[weapon_id]
+		for field in ["glb_path", "offhand_glb"]:
+			var path: String = str(wdef.get(field, ""))
+			if path != "":
+				out.append(path)
+	if GameData.ARMOR_DEFS.has(armor_id):
+		var a_path: String = str((GameData.ARMOR_DEFS[armor_id] as Dictionary).get("glb_path", ""))
+		if a_path != "":
+			out.append(a_path)
+	return out
+
+
+## Starts background loads for scenes not loaded yet. Returns how many started.
+static func request_scenes(paths: PackedStringArray) -> int:
+	var started := 0
+	for path in paths:
+		if path.is_empty() or _scene_cache.has(path) or _scene_requests.has(path) or ResourceLoader.has_cached(path):
+			continue
+		if not ResourceLoader.exists(path, "PackedScene"):
+			continue
+		if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+			_scene_requests[path] = true
+			started += 1
+	return started
+
+
+static func has_scene_requests() -> bool:
+	return not _scene_requests.is_empty()
+
+
+## Moves finished background loads into the scene cache without waiting on the rest.
+static func poll_scene_requests() -> void:
+	for path: String in _scene_requests.keys():
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		_scene_requests.erase(path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			var scene := ResourceLoader.load_threaded_get(path) as PackedScene
+			if scene != null:
+				_scene_cache[path] = scene
 
 
 static func select_body_variant(gender: int, is_child: bool, unit_id: int) -> String:
@@ -467,6 +540,12 @@ static func _instantiate_model(path: String) -> Node3D:
 	var scene: PackedScene = null
 	if _scene_cache.has(path):
 		scene = _scene_cache[path] as PackedScene
+	elif _scene_requests.has(path):
+		# A background load is still running. Collect it rather than loading the file twice.
+		_scene_requests.erase(path)
+		scene = ResourceLoader.load_threaded_get(path) as PackedScene
+		if scene != null:
+			_scene_cache[path] = scene
 	else:
 		if not ResourceLoader.exists(path, "PackedScene"):
 			return null

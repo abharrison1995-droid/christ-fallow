@@ -1239,6 +1239,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	if not game_active or not is_instance_valid(world_node):
 		push_log("There is no active campaign to save.", "warning")
 		return false
+	# A colony part-way through its staged release is saved as live entities.
+	colony_simulation.finish_pending_releases(self)
 	var units_data := []
 	var player_leader_id := 0
 	if units_container != null:
