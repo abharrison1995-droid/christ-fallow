@@ -83,7 +83,8 @@ func _scan(n: Node) -> void:
 # ---------- generic cell helpers ----------
 func _cell_add(cells: Dictionary, at: Dictionary, n: Node3D, inv_cell: float = INV_CELL) -> void:
 	var id: int = n.get_instance_id()
-	var cell: Vector2i = _cell_for_scale(n.global_position, inv_cell)
+	var p := n.global_position
+	var cell := Vector2i(floori(p.x * inv_cell), floori(p.z * inv_cell))
 	var arr: Array = cells.get(cell, [])
 	if arr.is_empty():
 		cells[cell] = arr
@@ -102,35 +103,47 @@ func _cell_remove(cells: Dictionary, at: Dictionary, id: int, n: Node3D) -> void
 
 func _cell_move(cells: Dictionary, at: Dictionary, n: Node3D, inv_cell: float = INV_CELL) -> void:
 	var id: int = n.get_instance_id()
+	var p := n.global_position
+	var new_cell := Vector2i(floori(p.x * inv_cell), floori(p.z * inv_cell))
 	if not at.has(id):
-		_cell_add(cells, at, n, inv_cell)
+		var arr: Array = cells.get(new_cell, [])
+		if arr.is_empty():
+			cells[new_cell] = arr
+		arr.append(n)
+		at[id] = new_cell
 		return
-	var new_cell: Vector2i = _cell_for_scale(n.global_position, inv_cell)
 	if new_cell == (at[id] as Vector2i):
 		return
 	_cell_remove(cells, at, id, n)
-	_cell_add(cells, at, n, inv_cell)
+	var arr2: Array = cells.get(new_cell, [])
+	if arr2.is_empty():
+		cells[new_cell] = arr2
+	arr2.append(n)
+	at[id] = new_cell
 
 func _cell_query(cells: Dictionary, pos: Vector3, radius: float, dead_flag: String, inv_cell: float = INV_CELL) -> Array:
 	if cells.is_empty():
 		return []
 	var out: Array = []
-	var lo: Vector2i = _cell_for_scale(Vector3(pos.x - radius, 0.0, pos.z - radius), inv_cell)
-	var hi: Vector2i = _cell_for_scale(Vector3(pos.x + radius, 0.0, pos.z + radius), inv_cell)
+	var lo_x := floori((pos.x - radius) * inv_cell)
+	var lo_z := floori((pos.z - radius) * inv_cell)
+	var hi_x := floori((pos.x + radius) * inv_cell)
+	var hi_z := floori((pos.z + radius) * inv_cell)
 	var r2: float = radius * radius
-	var span := hi - lo + Vector2i.ONE
-	if span.x * span.y > maxi(64, cells.size() * 4):
+	var span_x := hi_x - lo_x + 1
+	var span_z := hi_z - lo_z + 1
+	if span_x * span_z > maxi(64, cells.size() * 4):
 		# Wide searches iterate occupied cells. Keep the local traversal order for ties.
 		var keys := cells.keys()
 		keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 			return a.x < b.x or (a.x == b.x and a.y < b.y))
-		var bounds := Rect2i(lo, span)
+		var bounds := Rect2i(lo_x, lo_z, span_x, span_z)
 		for key: Vector2i in keys:
 			if bounds.has_point(key):
 				_collect_cell(out, cells, key, pos, r2, dead_flag)
 		return out
-	for cx in range(lo.x, hi.x + 1):
-		for cz in range(lo.y, hi.y + 1):
+	for cx in range(lo_x, hi_x + 1):
+		for cz in range(lo_z, hi_z + 1):
 			var key := Vector2i(cx, cz)
 			if cells.has(key):
 				_collect_cell(out, cells, key, pos, r2, dead_flag)
@@ -140,12 +153,17 @@ static func _collect_cell(out: Array, cells: Dictionary, key: Vector2i, pos: Vec
 	var members: Array = cells[key]
 	var check_dead := dead_flag == "is_dead"
 	var check_destroyed := dead_flag == "is_destroyed"
+	var px := pos.x
+	var pz := pos.z
 	for i in range(members.size() - 1, -1, -1):
 		var raw_member: Variant = members[i]
-		if raw_member == null or not is_instance_valid(raw_member) or not (raw_member is Node3D) or (raw_member as Node).is_queued_for_deletion():
+		if not is_instance_valid(raw_member):
 			members.remove_at(i)
 			continue
 		var member := raw_member as Node3D
+		if member == null or member.is_queued_for_deletion():
+			members.remove_at(i)
+			continue
 		if check_dead:
 			if member.is_dead:
 				continue
@@ -154,8 +172,10 @@ static func _collect_cell(out: Array, cells: Dictionary, key: Vector2i, pos: Vec
 				continue
 		elif dead_flag != "" and member.get(dead_flag) == true:
 			continue
-		var d: Vector3 = member.global_position - pos
-		if d.x * d.x + d.z * d.z <= r2:
+		var mp := member.global_position
+		var dx := mp.x - px
+		var dz := mp.z - pz
+		if dx * dx + dz * dz <= r2:
 			out.append(member)
 	if members.is_empty():
 		cells.erase(key)
@@ -207,25 +227,27 @@ func resolve_unit_separation(body: CharacterBody3D, next: Vector3, dest_y: float
 	if _unit_cells.is_empty():
 		return next
 	var search_r := min_sep + 0.3
-	var lo: Vector2i = _cell_for_scale(Vector3(next.x - search_r, 0.0, next.z - search_r), INV_UNIT_CELL)
-	var hi: Vector2i = _cell_for_scale(Vector3(next.x + search_r, 0.0, next.z + search_r), INV_UNIT_CELL)
-	var min_sep_sq := min_sep * min_sep
 	var nx := next.x
 	var nz := next.z
+	var lo_x := floori((nx - search_r) * INV_UNIT_CELL)
+	var lo_z := floori((nz - search_r) * INV_UNIT_CELL)
+	var hi_x := floori((nx + search_r) * INV_UNIT_CELL)
+	var hi_z := floori((nz + search_r) * INV_UNIT_CELL)
+	var min_sep_sq := min_sep * min_sep
 	var uid_angle := float(posmod(int(body.get("unit_id")), 12)) * (TAU / 12.0)
 	var mask := body.collision_mask
-	for cx in range(lo.x, hi.x + 1):
-		for cz in range(lo.y, hi.y + 1):
+	for cx in range(lo_x, hi_x + 1):
+		for cz in range(lo_z, hi_z + 1):
 			var key := Vector2i(cx, cz)
 			if not _unit_cells.has(key):
 				continue
 			var members: Array = _unit_cells[key]
 			for i in range(members.size()):
 				var raw: Variant = members[i]
-				if raw == null or not is_instance_valid(raw):
+				if not is_instance_valid(raw):
 					continue
 				var other := raw as Node3D
-				if other == body or (other as Node).is_queued_for_deletion():
+				if other == body or other.is_queued_for_deletion():
 					continue
 				if other.is_dead or (other.collision_layer & mask) == 0:
 					continue
@@ -275,27 +297,32 @@ func on_unit_leader_changed(unit: Node3D) -> void:
 func get_faction_units(faction_id: int) -> Array:
 	var out: Array = []
 	var arr: Array = _faction_units.get(faction_id, [])
-	var i: int = arr.size() - 1
-	while i >= 0:
-		var raw_u: Variant = arr[i]
-		if not _valid(raw_u):
-			arr.remove_at(i)
-		i -= 1
+	var needs_prune := false
 	for raw_u in arr:
+		if not is_instance_valid(raw_u):
+			needs_prune = true
+			continue
 		var n := raw_u as Node3D
-		if n != null and n.get("is_dead") != true and float(n.get("hp")) > 0.0:
+		if n == null or n.is_queued_for_deletion():
+			needs_prune = true
+			continue
+		if not n.is_dead and n.hp > 0.0:
 			out.append(n)
+	if needs_prune:
+		for i in range(arr.size() - 1, -1, -1):
+			if not _valid(arr[i]):
+				arr.remove_at(i)
 	return out
 
 func get_faction_leader(faction_id: int) -> Node3D:
 	var raw_l: Variant = _leaders.get(faction_id)
-	if _valid(raw_l):
+	if is_instance_valid(raw_l):
 		var l := raw_l as Node3D
-		if l != null and l.get("is_dead") != true and l.get("is_leader") == true:
+		if l != null and not l.is_queued_for_deletion() and not l.is_dead and l.is_leader:
 			return l
 	_leaders.erase(faction_id)
 	for n in get_faction_units(faction_id):
-		if n.get("is_leader") == true:
+		if n.is_leader:
 			_leaders[faction_id] = n
 			return n as Node3D
 	return null
@@ -382,20 +409,24 @@ func get_faction_buildings(faction_id: int, building_type: String = "", construc
 		arr = by_type.get(building_type, [])
 	else:
 		arr = _faction_buildings.get(faction_id, [])
-	var i: int = arr.size() - 1
-	while i >= 0:
-		var raw_b: Variant = arr[i]
-		if not _valid(raw_b):
-			arr.remove_at(i)
-		i -= 1
-	for b in arr:
-		if b.get("is_destroyed") == true or float(b.get("hp")) <= 0.0:
+	var needs_prune := false
+	for raw_b in arr:
+		if not is_instance_valid(raw_b):
+			needs_prune = true
 			continue
-		if building_type != "" and String(b.get("building_type")) != building_type:
+		var b := raw_b as Node3D
+		if b == null or b.is_queued_for_deletion():
+			needs_prune = true
 			continue
-		if constructed_only and b.get("is_constructed") != true:
+		if b.is_destroyed or b.hp <= 0.0:
+			continue
+		if constructed_only and not b.is_constructed:
 			continue
 		out.append(b)
+	if needs_prune:
+		for i in range(arr.size() - 1, -1, -1):
+			if not _valid(arr[i]):
+				arr.remove_at(i)
 	return out
 
 # ---------- internals ----------
