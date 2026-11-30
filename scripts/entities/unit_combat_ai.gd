@@ -13,6 +13,7 @@ const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
 const NPC_STAMINA_MAX := 100.0
 const NPC_STAMINA_REGEN := 13.0
+const RANGED_KITE_SPEED_MULT := 0.55
 
 
 static func _npc_exertion(unit: Node, cost: float) -> float:
@@ -367,7 +368,7 @@ static func engage_target(u: Node, target: Node) -> void:
 		away.y = 0.0
 		if away.length() > 0.1:
 			var k_dir: Vector3 = away.normalized()
-			var kite_speed: float = eff_speed * 0.80 * u.hit_movement_multiplier()
+			var kite_speed: float = eff_speed * RANGED_KITE_SPEED_MULT * u.hit_movement_multiplier()
 			u_body.velocity.x = k_dir.x * kite_speed
 			u_body.velocity.z = k_dir.z * kite_speed
 			u._kiting_this_frame = true

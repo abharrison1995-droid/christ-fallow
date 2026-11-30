@@ -271,7 +271,7 @@ func _verify_reactions(leader: Node) -> void:
 	target._attack_cd = 1.0
 	combat.engage_target(target, leader)
 	var kite_speed := Vector2(target.velocity.x, target.velocity.z).length()
-	_check(target._kiting_this_frame and is_equal_approx(kite_speed, target.move_speed * 0.80 * 0.65),
+	_check(target._kiting_this_frame and is_equal_approx(kite_speed, target.move_speed * combat.RANGED_KITE_SPEED_MULT * 0.65),
 		"The stab pin also slows a kiting archer")
 	_place(target, stance_point)
 	target.equip_loadout("STONE_SPEAR", "NONE")

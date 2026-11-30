@@ -2326,6 +2326,13 @@ func _process_tribal_ai(delta: float) -> void:
 		return
 
 	if travel_group_id >= 0 and not is_leader and not is_arena_combatant:
+		var retreating_raid := false
+		if GameState.travelling_groups != null:
+			var tg_dict: Dictionary = GameState.travelling_groups.groups.get(travel_group_id, {})
+			retreating_raid = not tg_dict.is_empty() and str(tg_dict.get("kind", "")) == "raid" and str(tg_dict.get("leg", "")) == "back"
+		if retreating_raid:
+			_steer_toward(travel_target, move_speed, true)
+			return
 		var road_enemy := _find_nearest_enemy_unit(Layout.SCAN_RANGE_COMBAT if is_warrior_mode else 9.0)
 		if not is_instance_valid(road_enemy):
 			road_enemy = null

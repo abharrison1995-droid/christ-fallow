@@ -11,6 +11,7 @@ const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
 const TICK_INTERVAL := 0.25
 const ARRIVAL_TOLERANCE_M := 7.5
+const RAID_ENGAGE_RADIUS_M := 32.0
 const RAID_MAX_DURATION_S := 45.0
 const VALID_KINDS := ["raid", "porter", "tribute", "scout", "trade"]
 const VALID_LEGS := ["out", "back"]
@@ -240,7 +241,10 @@ func step(state: Node, dt: float) -> void:
 			g["progress_m"] = _project_live_progress(state, g)
 			_assign_live_targets(state, g)
 			var leg_dest: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
-			arrived = _all_live_near_xz(state, g, leg_dest, ARRIVAL_TOLERANCE_M)
+			if g["kind"] == "raid" and g["leg"] == "out":
+				arrived = _any_live_near_xz(state, g, leg_dest, RAID_ENGAGE_RADIUS_M)
+			else:
+				arrived = _all_live_near_xz(state, g, leg_dest, ARRIVAL_TOLERANCE_M)
 			if not arrived and int(g["home_fid"]) != 0 and not _near(position_of(g), sources, DETAIL_EXIT_M):
 				dematerialize(state, g)
 
@@ -680,6 +684,23 @@ static func _all_live_near_xz(state: Node, g: Dictionary, dest: Vector3, tol: fl
 		if dx * dx + dz * dz > tol_sq:
 			return false
 	return true
+
+
+static func _any_live_near_xz(state: Node, g: Dictionary, dest: Vector3, tol: float) -> bool:
+	var live: Array = g["live_ids"]
+	if live.is_empty():
+		return false
+	var tol_sq := tol * tol
+	for uid in live:
+		var u: Node = state.travelling_groups._unit(state, int(uid)) if state.travelling_groups != null else null
+		if u == null:
+			continue
+		var p := (u as Node3D).global_position
+		var dx := p.x - dest.x
+		var dz := p.z - dest.z
+		if dx * dx + dz * dz <= tol_sq:
+			return true
+	return false
 
 
 func _project_live_progress(state: Node, g: Dictionary) -> float:

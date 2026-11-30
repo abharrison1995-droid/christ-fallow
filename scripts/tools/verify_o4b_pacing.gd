@@ -258,6 +258,8 @@ func _restore_observations(path: String) -> void:
 
 
 func _play_day(day: int) -> void:
+	if not is_instance_valid(_state.get_faction_leader(0)):
+		return
 	if _ride_start != Vector3.INF:
 		_finish_ride()
 		return
@@ -301,6 +303,9 @@ func _play_day(day: int) -> void:
 				event.keycode = code
 				event.pressed = true
 				root.push_input(event, true)
+	if day >= 2 and (_opening != "guided" or _state.tutorial_completed) \
+			and work.any(func(u: Node): return u.role == Data.Role.WARRIOR and u.squad_order != Data.SquadOrder.GUARD_BASE):
+		_state.combat_command_system.issue_order(Data.SquadOrder.GUARD_BASE, _home)
 	if _contact_index < 2 and _state.time_of_day >= 18.0 + _contact_index * 2 and day == 1:
 		_visit_contact()
 		return
