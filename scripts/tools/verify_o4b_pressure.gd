@@ -33,13 +33,13 @@ func _run() -> void:
 	await process_frame
 	seed(7210)
 	for mode: String in ["live", "distant"]:
-		for level: int in [1, 12]:
+		for level: int in [1, 12, 14]:
 			if not _state.start_new_campaign("Ena", "Pressure probe", Data.Lineage.CRAG_BORN):
 				push_error("Start campaign")
 				quit(1)
 				return
 			_verify_rival(mode, level)
-	for level: int in [1, 3, 5, 8, 11, 12]:
+	for level: int in [1, 3, 5, 8, 11, 12, 14]:
 		if not _state.start_new_campaign("Ena", "Caveman pressure probe", Data.Lineage.CRAG_BORN):
 			push_error("Start campaign")
 			quit(1)

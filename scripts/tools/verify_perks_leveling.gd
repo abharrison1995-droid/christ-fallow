@@ -44,6 +44,62 @@ func _find_tagged_button(scope: Node, key_name: String) -> Button:
 	return null
 
 
+func _mount_line(drawer: Control) -> String:
+	for label in drawer.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree() and " mounts  ·  " in label.text:
+			return label.text
+	return ""
+
+
+func _set_progress(level: int) -> void:
+	_state.factions[0]["level"] = level
+	_state.factions[0]["xp"] = 0.0
+
+
+func _verify_top_levels() -> void:
+	_check(is_equal_approx(PerkSystem.xp_to_reach(12), 4710.0) and is_equal_approx(PerkSystem.xp_to_reach(13), 5590.0)
+		and is_equal_approx(PerkSystem.xp_to_reach(14), 6550.0) and PerkSystem.LEVEL_XP.size() == PerkSystem.MAX_LEVEL - 1,
+		"Levels 12, 13 and 14 need 4,710, 5,590 and 6,550 XP in total")
+	var hud: Control = _state.hud_controller
+	var faction: Dictionary = _state.factions[0]
+	for target in [[8, "Level 9 mounts  ·  %s" % GameData.WILDLIFE_DATA["BOAR"]["name"]],
+			[10, "Level 11 mounts  ·  %s" % GameData.WILDLIFE_DATA["MAMMOTH"]["name"]], [12, ""]]:
+		_set_progress(target[0])
+		_key(KEY_K)
+		await _frames(2)
+		_check(_mount_line(hud._drawer_views["PERKS"]) == target[1], "Perks mount line at Level %d: %s" % target)
+		_key(KEY_ESCAPE)
+		await _frames(2)
+	var points := PerkSystem.get_skill_points(faction)
+	_state.award_xp(0, 879.0, "Cap probe")
+	_check(PerkSystem.get_level(faction) == 12 and is_equal_approx(PerkSystem.get_xp(faction), 879.0)
+		and PerkSystem.get_skill_points(faction) == points, "Level 12 keeps XP towards Level 13")
+	_state.award_xp(0, 1.0, "Cap probe")
+	_check(PerkSystem.get_level(faction) == 13 and PerkSystem.get_skill_points(faction) == points + 1,
+		"880 XP reaches Level 13 for one Skill Point")
+	_state.award_xp(0, 959.0, "Cap probe")
+	_check(PerkSystem.get_level(faction) == 13 and is_equal_approx(PerkSystem.get_xp(faction), 959.0), "Level 13 keeps XP towards Level 14")
+	var path := "user://perks_levels_%d.json" % Time.get_ticks_usec()
+	if _check(_state.save_game(path) and _state.load_game(path), "A Level 13 tribe saves and reloads"):
+		faction = _state.factions[0]
+		_check(PerkSystem.get_level(faction) == 13 and is_equal_approx(PerkSystem.get_xp(faction), 959.0)
+			and PerkSystem.get_skill_points(faction) == points + 1, "Reload restores Level 13 and its XP")
+	DirAccess.remove_absolute(path)
+	_state.award_xp(0, 500.0, "Cap probe")
+	_state.award_xp(0, 500.0, "Cap probe")
+	_check(PerkSystem.get_level(faction) == 14 and is_zero_approx(PerkSystem.get_xp(faction))
+		and PerkSystem.get_skill_points(faction) == points + 2, "Level 14 is the cap and drops overflow XP")
+	_key(KEY_K)
+	await _frames(2)
+	var capped := false
+	for label in hud._drawer_views["PERKS"].find_children("*", "Label", true, false):
+		capped = capped or label.text == "Tribal Level 14  ·  MAX LEVEL"
+	_check(capped, "Perks shows Level 14 as the maximum")
+	_key(KEY_ESCAPE)
+	await _frames(2)
+	_check(hud._pop_label.text.contains("Lv.14"), "The top bar shows Level 14")
+
+
 func _run() -> void:
 	var scratch := OS.get_environment("CHRIST_FALLOW_QA_APPDATA").replace("\\", "/").rstrip("/")
 	if scratch.is_empty() or not OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/"):
@@ -128,6 +184,8 @@ func _run() -> void:
 		if label.text.begins_with("Level 6 buildings") and "Watchtower" in label.text:
 			next_building_visible = true
 	_check(next_building_visible, "Perks shows the next building and its Tribal Level")
+	_check(_mount_line(perks_drawer) == "Level 7 mounts  ·  %s" % GameData.WILDLIFE_DATA["DEER"]["name"],
+		"Perks shows Deer as the next mount at Level 5")
 	var mb_btn: Button = _find_tagged_button(perks_drawer, "perk:MASTER_BUILDERS")
 	_check(mb_btn != null and not mb_btn.disabled and mb_btn.text == "Learn (1 Pt)",
 		"PerksDrawer enables learning Master Builders")
@@ -375,6 +433,9 @@ func _run() -> void:
 	retreat_warrior.queue_free()
 	test_barracks.queue_free()
 	await _frames(2)
+
+	# 10. Levels 13 and 14, and the mount line
+	await _verify_top_levels()
 
 	_state.end_campaign()
 	root.remove_child(main)
