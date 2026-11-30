@@ -96,6 +96,7 @@ var combat_command_system: Node = null
 var hud_controller: Control = null
 
 var _next_unit_id: int = 1
+var _next_livestock_id := 1
 var _conquest_pending_factions: Dictionary = {}
 var _revolt_stagger_cd: float = 0.0
 var _guide_refresh_remaining := 0.0
@@ -278,6 +279,12 @@ func allocate_unit_id() -> int:
 	return id
 
 
+func allocate_livestock_id() -> int:
+	var id := _next_livestock_id
+	_next_livestock_id += 1
+	return id
+
+
 func roll_knockback(chance: float) -> bool:
 	return chance > 0.0 and _knockback_rng.randf() < chance
 
@@ -381,6 +388,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	_paused_before_conquest = false
 	_guide_refresh_remaining = 0.0
 	_next_unit_id = 1
+	_next_livestock_id = 1
 	time_of_day = 7.5
 	day_count = 1
 	current_phase = GameData.SchedulePhase.DAY_WORK
@@ -1440,6 +1448,9 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 				fstock[opt_key] = 0
 	diplomacy = parsed["diplomacy"]
 
+	_next_livestock_id = 1
+	for animal: Dictionary in parsed["wildlife"]:
+		_next_livestock_id = maxi(_next_livestock_id, int(animal.get("livestock_id", 0)) + 1)
 	_next_unit_id = 1
 	for unit in parsed["units"]:
 		_next_unit_id = maxi(_next_unit_id, int(unit.get("unit_id", 0)) + 1)

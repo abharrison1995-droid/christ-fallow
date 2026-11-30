@@ -65,6 +65,8 @@ static func attempt_tame(animal: CharacterBody3D, leader: Node3D) -> bool:
 
 
 static func domesticate(animal: CharacterBody3D, faction: int, destination: Vector3, young_for: float = 0.0) -> void:
+	if animal.livestock_id == 0:
+		animal.livestock_id = GameState.allocate_livestock_id()
 	animal.owner_faction = faction
 	animal.pen_position = destination
 	animal.home_pos = destination
@@ -95,6 +97,10 @@ static func get_mount_shape(animal: CharacterBody3D) -> CapsuleShape3D:
 
 
 static func _setup_rider_seat(animal: CharacterBody3D) -> void:
+	var marker: Marker3D = animal._animal_pivot.get_node_or_null("Seat") as Marker3D
+	if marker != null:
+		animal._seat_offset = marker.position
+		return
 	var seat: Vector3 = animal.mount_profile["seat"]
 	var skeletons: Array[Node] = animal._visual_root.find_children("*", "Skeleton3D", true, false)
 	if not skeletons.is_empty():
@@ -106,7 +112,7 @@ static func _setup_rider_seat(animal: CharacterBody3D) -> void:
 	else:
 		# The procedural meshes have different back heights and move as one pivot.
 		var procedural_heights := {"MAMMOTH": 3.32, "BOAR": 1.12, "DEER": 1.22}
-		seat.y = procedural_heights[animal.animal_type]
+		seat.y = float(procedural_heights.get(animal.animal_type, seat.y))
 		animal._seat_offset = animal._animal_pivot.to_local(animal.to_global(seat))
 
 

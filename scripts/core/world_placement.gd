@@ -32,6 +32,17 @@ const HABITATS := {
 	"canyon": ["SABERTOOTH", "WOLF"], "peaks": ["WOLF", "SLATEBACK_BOAR"], "marsh": ["REEDJAW", "BOAR"],
 }
 const WILD_REGIONS := ["canyon", "peaks", "marsh"]
+const TRICERATOPS_HERDS := {
+	"badlands": Vector2(-385.88, 2105.50),
+	"ridge": Vector2(672, -2410),
+}
+const TRICERATOPS_PER_HERD := 3
+# Ledges near the High Throat and Sky Ladder approaches, and the Painted Wall and Splitstone Gorge.
+# Each anchor is on the corresponding authored rim route.
+const FLYER_NEST_SITES := {
+	"AZHDARCHID": {"region": "peaks", "road": [Vector2(-1059.99, -1818.68), Vector2(-815.06, -2028.97)]},
+	"TERATORN": {"region": "canyon", "road": [Vector2(673.89, 1733.13), Vector2(1241.94, 1263.50)]},
+}
 
 
 static func seeded_rng(campaign_seed: int, stream: String) -> RandomNumberGenerator:
@@ -58,6 +69,30 @@ static func dry_point(nav, layout, center: Vector3, min_radius: float, max_radiu
 
 static func is_dry(nav, point: Vector3) -> bool:
 	return (nav.terrain_flags(nav.world_to_cell(point)) & (Walkability.BLOCKING | Walkability.SHALLOWS)) == 0
+
+
+static func flyer_nests(nav, layout, seed_value: int, interaction_range: float) -> Array[Dictionary]:
+	var rng := seeded_rng(seed_value, "flyer nests")
+	var nests: Array[Dictionary] = []
+	for species: String in FLYER_NEST_SITES:
+		var site: Dictionary = FLYER_NEST_SITES[species]
+		for anchor: Vector2 in site["road"]:
+			var road: Vector3 = layout.at(anchor)
+			# Rotate the short walk from the road with the campaign seed. Check actual height
+			# and dry terrain at both ends so the interaction stays inside its 3D scan radius.
+			var start := rng.randi_range(0, 31)
+			for i in range(32):
+				var step := Vector2.from_angle(TAU * float((start + i) % 32) / 32.0)
+				var at := anchor + step * 23.0
+				var pos: Vector3 = layout.at(at)
+				var approach: Vector3 = layout.at(at - step * 3.0)
+				if layout.source.region_at(at) != site["region"] or not is_dry(nav, pos) or not is_dry(nav, approach):
+					continue
+				if pos.distance_to(approach) <= interaction_range and nav.can_traverse(road, approach) \
+						and nav.can_traverse(approach, pos):
+					nests.append({"species": species, "position": pos, "road": road, "approach": approach})
+					break
+	return nests
 
 
 static func nomad_camp(nav, layout, seed_value: int) -> Vector3:

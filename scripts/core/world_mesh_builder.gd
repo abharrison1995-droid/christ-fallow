@@ -2,6 +2,7 @@ extends RefCounted
 ## Imported and procedural Stone Age buildings, wildlife, resources, and projectiles.
 
 const Dressing = preload("res://scripts/core/building_dressing.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
 const BUILDING_STAGE_NAMES := ["Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"]
 const WILDLIFE_MODELS := {
 	"BOAR": "tusked_boar", "SLATEBACK_BOAR": "slateback_boar",
@@ -1262,6 +1263,9 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 				return root
 			model.free()
 
+	if Farming.BLOCKOUT_SEATS.has(animal_type):
+		_build_mount_blockout(mf, anim_pivot, animal_type)
+		return root
 	if APEX_BLOCKOUTS.has(animal_type):
 		_build_apex_blockout(mf, anim_pivot, animal_type)
 		return root
@@ -1377,6 +1381,77 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 	return root
 
 
+static func _build_mount_blockout(mf: Node, pivot: Node3D, species: String) -> void:
+	var triceratops := species == "TRICERATOPS"
+	var pterosaur := species == "AZHDARCHID"
+	var coat: Material = mf.make_mat(Color("746e50") if triceratops else (Color("876654") if pterosaur else Color("373333")))
+	var trim: Material = mf.make_mat(Color("ad775a") if triceratops else (Color("463633") if pterosaur else Color("726c65")))
+	var ivory: Material = mf.make_mat(Color("cebb91"))
+	var body := Vector3(0, 1.27, 0) if triceratops else (Vector3(0, 1.22, 0) if pterosaur else Vector3(0, 0.86, 0))
+	var body_size := Vector3(1.60, 1.06, 2.65) if triceratops else (Vector3(1.15, 0.94, 1.65) if pterosaur else Vector3(0.86, 0.73, 1.26))
+	var head := Vector3(0, 1.43, 1.51) if triceratops else (Vector3(0, 2.35, 0.86) if pterosaur else Vector3(0, 1.35, 0.55))
+	var head_size := Vector3(1.16, 0.82, 0.93) if triceratops else (Vector3(0.38, 0.40, 0.65) if pterosaur else Vector3(0.31, 0.37, 0.40))
+	_apex_shape(mf, pivot, body, body_size, coat)
+	_apex_shape(mf, pivot, head, head_size, coat if triceratops else trim)
+	_add_zone_marker(pivot, "Body", body_size * 0.92, body)
+	_add_zone_marker(pivot, "Head", head_size, head)
+	for side in [-1.0, 1.0]:
+		var side_name := "L" if side < 0.0 else "R"
+		for row in ([-1.0, 1.0] if triceratops or pterosaur else [0.0]):
+			var leg := Vector3(body_size.x * side * 0.37, body.y * 0.42, float(row) * body_size.z * 0.29)
+			var leg_size := Vector3(body_size.x * 0.27, body.y * 0.88, body_size.x * 0.28)
+			_apex_shape(mf, pivot, leg, leg_size, coat)
+			var limb := ("Fore_" if row > 0.0 else "Hind_") + side_name
+			_add_zone_marker(pivot, "Legs_" + limb, leg_size, leg)
+		if triceratops:
+			_mount_taper(mf, pivot, head + Vector3(side * 0.35, 0.27, 0.26),
+				Vector3(side * 0.38, 1.95, 2.17), 0.15, ivory)
+		else:
+			var wing := _apex_shape(mf, pivot, body + Vector3(side * body_size.x * 0.47, -0.05, -0.14),
+				Vector3(0.31, 0.57, body_size.z * 1.32), trim)
+			wing.rotation_degrees.z = side * 22.0
+	if triceratops:
+		_apex_shape(mf, pivot, Vector3(0, 1.68, 1.06), Vector3(1.66, 1.12, 0.38), trim)
+		_mount_taper(mf, pivot, Vector3(0, 1.36, 1.85), Vector3(0, 1.66, 2.16), 0.13, ivory)
+		_mount_taper(mf, pivot, Vector3(0, 1.20, -1.07), Vector3(0, 0.77, -2.09), 0.31, coat)
+	else:
+		var neck := _apex_shape(mf, pivot, body.lerp(head, 0.64), Vector3(head_size.x, body.distance_to(head), head_size.x), coat)
+		neck.rotation.x = atan2(head.z - body.z, head.y - body.y)
+		var bill := head + Vector3(0, -0.06, head_size.z * 0.32)
+		_mount_taper(mf, pivot, bill, bill + Vector3(0, -0.11, 0.80 if pterosaur else 0.31), 0.17 if pterosaur else 0.10, ivory)
+		if pterosaur:
+			_mount_taper(mf, pivot, head + Vector3(0, 0.10, -0.17), head + Vector3(0, 0.36, -0.59), 0.12, trim)
+	var seat_offset: Vector3 = Farming.BLOCKOUT_SEATS[species]
+	var seat := Marker3D.new()
+	seat.name = "Seat"
+	seat.position = pivot.basis.inverse() * seat_offset
+	pivot.add_child(seat)
+
+
+static func _mount_taper(mf: Node, parent: Node3D, base: Vector3, tip: Vector3, radius: float, material: Material) -> void:
+	var taper := CylinderMesh.new()
+	taper.top_radius = 0.0
+	taper.bottom_radius = radius
+	taper.height = base.distance_to(tip)
+	taper.radial_segments = 6
+	var part: MeshInstance3D = mf.add_mesh(parent, taper, base.lerp(tip, 0.5), material)
+	part.quaternion = Quaternion(Vector3.UP, (tip - base).normalized())
+
+
+static func build_flyer_nest(mf: Node, species: String) -> Node3D:
+	var nest := Node3D.new()
+	nest.name = "Nest"
+	var radius := 1.26 if species == "AZHDARCHID" else 0.87
+	var twigs: Material = mf.make_mat(Color("66533b"))
+	var branch := BoxMesh.new()
+	branch.size = Vector3(radius * 0.91, 0.12, 0.16)
+	for i in range(9):
+		var angle := TAU * float(i) / 9.0
+		mf.add_mesh(nest, branch, Vector3(sin(angle) * radius, 0.12, cos(angle) * radius), twigs,
+			Vector3(0.0, rad_to_deg(angle), 0.0))
+	return nest
+
+
 static func _build_apex_blockout(mf: Node, pivot: Node3D, species: String) -> void:
 	var profile: Array = APEX_BLOCKOUTS[species]
 	var coat: Material = mf.make_mat(profile[0], 0.93)
@@ -1456,13 +1531,18 @@ static func _attach_zone(skeleton: Skeleton3D, index: int, zone: String, size: V
 	var attachment := BoneAttachment3D.new()
 	skeleton.add_child(attachment)
 	attachment.bone_idx = index
+	_add_zone_marker(attachment, zone, size)
+
+
+static func _add_zone_marker(parent: Node3D, zone: String, size: Vector3, center: Vector3 = Vector3.ZERO) -> void:
 	var marker := MeshInstance3D.new()
+	marker.position = center
 	var box := BoxMesh.new()
 	box.size = size
 	marker.mesh = box
 	marker.name = "HitZone_" + zone
 	marker.hide()
-	attachment.add_child(marker)
+	parent.add_child(marker)
 
 
 static func build_resource_node_mesh(mf: Node, node_type: String) -> Node3D:

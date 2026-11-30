@@ -216,7 +216,9 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if not _unpack_colony_simulation(save, seen_unit_ids, valid_sites, claimed_sites, legacy_clock):
 		return {}
 	var restored_rider := false
-	for animal in save.get("wildlife", []):
+	var livestock_ids := {}
+	var unnumbered_livestock: Array[Dictionary] = []
+	for animal in save["wildlife"]:
 		if not _matches(animal, {"animal_type": TYPE_STRING, "hp": TYPE_FLOAT, "rot_y": TYPE_FLOAT}):
 			return {}
 		animal["pos"] = _position(animal.get("pos"))
@@ -226,6 +228,15 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		if not _unpack_livestock(animal, factions, legacy_clock):
 			return {}
+		if int(animal.get("owner_faction", -1)) >= 0:
+			if animal.has("livestock_id"):
+				var id := int(animal["livestock_id"])
+				if livestock_ids.has(id):
+					return {}
+				livestock_ids[id] = true
+				animal["livestock_id"] = id
+			else:
+				unnumbered_livestock.append(animal)
 		var rider := int(animal.get("rider_unit_id", 0))
 		if rider > 0:
 			if restored_rider or rider != expected_leader \
@@ -235,6 +246,12 @@ static func unpack(parsed: Variant) -> Dictionary:
 					or int(animal.get("training_feeds", 0)) < Farming.MOUNT_TRAINING:
 				return {}
 			restored_rider = true
+	var next_id := 1
+	for animal in unnumbered_livestock:
+		while livestock_ids.has(next_id):
+			next_id += 1
+		animal["livestock_id"] = next_id
+		next_id += 1
 	return save
 
 
@@ -348,7 +365,9 @@ static func _unpack_farm_building(building: Dictionary, legacy_clock: bool) -> b
 static func _unpack_livestock(animal: Dictionary, factions: Dictionary, legacy_clock: bool) -> bool:
 	if not _matches(animal, {"owner_faction": TYPE_INT, "maturity_remaining": TYPE_FLOAT,
 		"training_feeds": TYPE_INT, "rider_unit_id": TYPE_INT, "tame_cooldown": TYPE_FLOAT,
-		"ring_scale": TYPE_FLOAT}, false):
+		"ring_scale": TYPE_FLOAT, "livestock_id": TYPE_INT, "bonded_rider_id": TYPE_INT,
+		"missed_rations": TYPE_INT, "mount_stamina": TYPE_FLOAT,
+		"flight_state": TYPE_STRING, "flight_stamina": TYPE_FLOAT}, false):
 		return false
 	if animal.has("ring_scale"):
 		var rscale := float(animal["ring_scale"])
@@ -365,6 +384,24 @@ static func _unpack_livestock(animal: Dictionary, factions: Dictionary, legacy_c
 		return false
 	if owner == -1 and (training != 0 or maturity > 0.0 or rider != 0 or animal.has("pen_position")):
 		return false
+	if owner == -1 and (animal.has("livestock_id") or animal.has("bonded_rider_id")
+			or animal.has("missed_rations") or animal.has("mount_stamina")):
+		return false
+	if animal.has("livestock_id") and (float(animal["livestock_id"]) < 1.0 or float(animal["livestock_id"]) >= 9007199254740991.0):
+		return false
+	# Rider bonds are introduced alongside the unit side of the bond.
+	if int(animal.get("bonded_rider_id", 0)) != 0 or int(animal.get("missed_rations", 0)) not in [0, 1, 2]:
+		return false
+	var stamina := float(animal.get("mount_stamina", 1.0))
+	if stamina < 0.0 or stamina > 1.0:
+		return false
+	if animal.has("flight_state") or animal.has("flight_stamina"):
+		if owner == -1 or not Farming.FLIGHT.has(animal["animal_type"]):
+			return false
+		var flight_stamina := float(animal.get("flight_stamina", 1.0))
+		var flight_state: String = animal.get("flight_state", "grounded")
+		if flight_stamina < 0.0 or flight_stamina > 1.0 or flight_state not in ["grounded", "airborne"]:
+			return false
 	if animal.has("pen_position"):
 		animal["pen_position"] = _position(animal["pen_position"])
 		if animal["pen_position"] == null:

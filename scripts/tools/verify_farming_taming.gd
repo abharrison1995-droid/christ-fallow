@@ -2,8 +2,8 @@ extends SceneTree
 ## Verifies building entry points, crop work, wildlife ownership, husbandry, riding and persistence.
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
-const MOUNT_SPEEDS := {"MAMMOTH": 1.15, "BOAR": 1.32, "DEER": 1.58}
-const MOUNT_LEVELS := {"DEER": 7, "BOAR": 9, "MAMMOTH": 11}
+const MOUNT_SPEEDS := {"MAMMOTH": 1.15, "TRICERATOPS": 1.25, "BOAR": 1.32, "DEER": 1.58}
+const MOUNT_LEVELS := {"DEER": 7, "BOAR": 9, "MAMMOTH": 11, "TRICERATOPS": 12}
 
 var _state: Node
 var _failures := 0
@@ -94,13 +94,13 @@ func _verify_mount_rules() -> void:
 	for species: String in MOUNT_LEVELS:
 		live = live and int(Farming.MOUNTS[species]["min_level"]) == MOUNT_LEVELS[species] \
 			and is_equal_approx(float(Farming.MOUNTS[species]["speed_mult"]), MOUNT_SPEEDS[species])
-	_check(live and Farming.MOUNTS.size() == 3 and Farming.TAME_CHANCES == {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40},
-		"Deer, Boar and Mammoth keep their riding levels, speeds and taming chances")
-	var hidden := true
-	for species: String in ["TRICERATOPS", "TERATORN", "AZHDARCHID"]:
-		hidden = hidden and not GameData.WILDLIFE_DATA.has(species)
-	_check(hidden and not GameData.BUILDINGS.has("SKY_ROOST"),
-		"Species and buildings without a world presence stay unregistered")
+	_check(live and Farming.MOUNTS.size() == 4 \
+		and Farming.TAME_CHANCES == {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40, "TRICERATOPS": 0.35},
+		"The four live mounts have their approved levels, speeds and taming chances")
+	for species: String in ["TERATORN", "AZHDARCHID"]:
+		_check(GameData.WILDLIFE_DATA.has(species) and not Farming.MOUNTS.has(species)
+			and not Farming.TAME_CHANCES.has(species), "%s is wild until the Sky Roost opens" % species)
+	_check(not GameData.BUILDINGS.has("SKY_ROOST"), "The Sky Roost remains locked during ground mount development")
 	var spear := GameData.WarriorClass.SPEARMAN
 	var javelin := GameData.WarriorClass.JAVELINEER
 	var archer := GameData.WarriorClass.ARCHER
@@ -574,11 +574,13 @@ func _verify_mount_roster() -> void:
 
 		if not _out_dir.is_empty():
 			await _capture_mount(player, hud, species)
+		var livestock_id: int = animal.livestock_id
 		if not _check(_state.save_game() and _state.load_game(), "%s round-trips through a campaign save" % species):
 			continue
 		leader = _state.get_faction_leader(0)
 		animal = player._mounted_animal
-		if not _check(player.is_mounted() and animal.animal_type == species and animal.rider_unit_id == leader.unit_id,
+		if not _check(player.is_mounted() and animal.animal_type == species and animal.rider_unit_id == leader.unit_id
+				and livestock_id > 0 and animal.livestock_id == livestock_id,
 			"Campaign load restores the %s and its rider" % species):
 			continue
 		_key(KEY_E, true)

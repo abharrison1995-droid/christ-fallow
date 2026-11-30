@@ -20,15 +20,22 @@ const BREED_COST := 6.0
 const MATURITY_TIME := GameData.DAY_LENGTH_SECONDS * 0.25
 const MOUNT_TRAINING := 2
 const TAME_COST := 8.0
-const TAME_CHANCES := {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40}
+const TAME_CHANCES := {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40, "TRICERATOPS": 0.35}
+# Owner-approved blockout seats are actor-local. The flyers join MOUNTS with the Sky Roost.
+const BLOCKOUT_SEATS := {
+	"TRICERATOPS": Vector3(0.0, 1.82, 0.22),
+	"AZHDARCHID": Vector3(0.0, 1.72, 0.15),
+	"TERATORN": Vector3(0.0, 1.25, 0.10),
+}
 const MOUNTS := {
+	"TRICERATOPS": {"min_level": 12, "speed_mult": 1.25, "seat": BLOCKOUT_SEATS["TRICERATOPS"], "leg_spread": 50.0},
 	"MAMMOTH": {"min_level": 11, "speed_mult": 1.15, "seat": Vector3(0, 2.76, 0.06), "leg_spread": 63.0},
 	"BOAR": {"min_level": 9, "speed_mult": 1.32, "seat": Vector3(0, 1.49, 0.15), "leg_spread": 35.0},
 	"DEER": {"min_level": 7, "speed_mult": 1.58, "seat": Vector3(0, 1.52, 0.12), "leg_spread": 18.0},
 }
 
 ## Approved O11 rules for all six species. A species can be tamed, ridden or saved only once it is
-## in MOUNTS, TAME_CHANCES and GameData.WILDLIFE_DATA, so the last three rows have no live effect yet.
+## in MOUNTS, TAME_CHANCES and GameData.WILDLIFE_DATA. The flyers are wild-only until the Sky Roost.
 enum MountClass { SMALL, LARGE }
 const CAVALRY_CLASSES := [GameData.WarriorClass.SPEARMAN, GameData.WarriorClass.JAVELINEER]
 const SCOUT_CLASSES := [GameData.WarriorClass.ARCHER, GameData.WarriorClass.JAVELINEER]

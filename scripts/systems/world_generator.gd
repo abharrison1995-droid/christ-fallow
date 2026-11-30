@@ -503,6 +503,23 @@ func _spawn_wildlife() -> void:
 				var animal := _spawn_animal(territory[0], point)
 				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
 	_spawn_regional_apexes()
+	_spawn_mount_wildlife()
+
+
+func _spawn_mount_wildlife() -> void:
+	var layout := GameState.valley_layout
+	var nav := GameState.get_overhaul_navigation()
+	var rng := Placement.seeded_rng(GameState.campaign_seed, "triceratops herds")
+	for region: String in Placement.TRICERATOPS_HERDS:
+		var center := layout.at(Placement.TRICERATOPS_HERDS[region])
+		for i in range(Placement.TRICERATOPS_PER_HERD):
+			var point := Placement.dry_point(nav, layout, center, 4.0, 15.0, rng, region)
+			if point != Vector3.INF:
+				var animal := _spawn_animal("TRICERATOPS", point)
+				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
+	for site in Placement.flyer_nests(nav, layout, GameState.campaign_seed, Layout.SCAN_RANGE_LIVESTOCK):
+		var point: Vector3 = site["position"]
+		_spawn_animal(site["species"], point)
 
 
 func _spawn_regional_apexes(include_embercrest: bool = true) -> void:

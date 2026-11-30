@@ -2,7 +2,7 @@
 
 ## Resume development
 
-Continue on local `overhaul` with O11 Step 3. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
+Continue on local `overhaul` with O11 Step 4. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
 
 [Mounted units design](O11_DESIGN.md) · [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Performance](PERFORMANCE.md) · [Full handoff through the O11 merge](archive/HANDOFF_PRE_O11.md)
 
@@ -16,10 +16,38 @@ Continue on local `overhaul` with O11 Step 3. O0–O10 and O13 are complete. The
 3. **O10 is complete and merged.** Candidate B, "Waymarks and Weather", is in `overhaul` (fast-forward from `codex/o10-candidate-b` at `a533860`), with the settlement work from `codex/o10-settlement`. The owner approved G3 and the W30 exception on 30 November 2026. The owner approved the local `overhaul-o10` tag on 30 November 2026 with Rally's driver errors as a known issue. Nothing is pushed. [Overhaul sweep](archive/HANDOFF_PRE_O11.md#overhaul-sweep-after-the-o10-merge)
    - **Travel passes W30.** The merged build (`mg1-tr`, 20,000 samples) measured 11.4 / 16.0 / 42.4 ms (median / p95 / max) with no hitch over 50 ms and 649 samples over 16.7 ms. [Travel hitches](archive/HANDOFF_PRE_O11.md#travel-hitches)
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](archive/HANDOFF_PRE_O11.md#merged-build) · [Remaining misses](archive/HANDOFF_PRE_O11.md#remaining-misses)
-   - **Next:** continue O11 from step 3. Its first two steps are merged. [O11 merge checks](#o11-merge-checks)
+   - **Next:** continue O11 from Step 4, bonds, drill and upkeep. [Step 3 checks](#o11-step-3-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](archive/HANDOFF_PRE_O11.md#o10-gate-g3-candidate-b) · [Combined verification](archive/HANDOFF_PRE_O11.md#o10-candidate-b-with-staged-colony-release) · [Crossing review](archive/HANDOFF_PRE_O11.md#o10-crossing-readability)
-4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. The later steps are not built and no agent is assigned. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid timer, return-leg disengage, ranged kite speed, and guided pacing defense bugs (3/3 Day 2 probe survival, Day 5 guided pacing `pop=64` / `level=5`, and 6/6 regression suites passing). Commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`, fixing the `campaign_ui --large-ui` Inspector/squad-bar overlap and passing all 11 UI/gameplay suites (`verify_campaign_ui` at 90%, 110%, and 1366×768, `opening_tutorial`, `map_fog` at 90%/110%, `warband_rally`, `first_person_pov`, `combat_feedback`, `farming_taming`, `world_systems`). [Details](#o11-merge-checks)
+
+## O11 Step 3 checks
+
+New Crown Ridges campaigns place three Triceratops each in the Badlands and Ridge, two azhdarchids in the Crown Peaks, and two teratorns on the canyon cliffs. Each flyer has a dry approach connected to a rim road. Triceratops uses the Animal Pen and the chieftain's existing `E` interaction at Level 12. The Perks drawer lists it before the unlock. The flyer nests hold grounded wildlife until Step 8 introduces the Sky Roost. Current and older v5 saves retain their wildlife rosters. The validator assigns stable livestock IDs in save order where the ID was absent.
+
+The runs below used Godot 4.3 Forward+ at 1600×900 on the AMD host. The runner stores each exact Godot command and its results under `%TEMP%\cfo10w30\<id>`.
+
+```powershell
+$runner = "$env:TEMP\cfo10w30\run-case.ps1"
+$project = "C:\Users\Typhoon v1\Desktop\christ-fallow"
+powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Id o11s3-farm-final -Project $project -QuitFrames 60000 -Script res://scripts/tools/verify_farming_taming.gd
+powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Id o11s3-save-legacy -Project $project -QuitFrames 60000 -Script res://scripts/tools/verify_campaign_save.gd
+powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Id o11s3-perks90-final -Project $project -QuitFrames 60000 -Script res://scripts/tools/verify_perks_leveling.gd
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& `"$runner`" -Id o11s3-perks110-final -Project `"$project`" -QuitFrames 60000 -Script res://scripts/tools/verify_perks_leveling.gd -CaseArgs @('--large-ui')"
+powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Id o11s3-ui90 -Project $project -QuitFrames 60000 -Script res://scripts/tools/verify_campaign_ui.gd
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& `"$runner`" -Id o11s3-ui110-final -Project `"$project`" -QuitFrames 60000 -Script res://scripts/tools/verify_campaign_ui.gd -CaseArgs @('--large-ui')"
+powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Id o11s3-world-final -Project $project -QuitFrames 60000 -Script res://scripts/tools/verify_world_systems.gd
+```
+
+| Run | Exercised flow |
+| --- | --- |
+| `o11s3-farm-final` | Tame with `E`, feed twice, check the Tribal Level gate, ride with the correct speed and capsule, save and reload mounted, dismount and restore the HUD. |
+| `o11s3-save-legacy` | Cold load current and pre-O11 wildlife rosters, assign missing IDs in order, keep IDs stable through reload, and reject malformed or duplicate livestock fields. |
+| `o11s3-perks90-final`, `o11s3-perks110-final` | Open Perks using `K` and the HUD button. Check the Level 12 Triceratops line and progression through Levels 13 and 14 at both UI scales. |
+| `o11s3-ui90`, `o11s3-ui110-final` | Campaign UI regression at 90% and 110% UI scale. |
+| `o11s3-world-final` | Seeded herds and nest populations, complete ground routes from Awakening, dry taming spots within 4.2 m, blockout seat and projectile zones, and the established world-systems checks. |
+
+All listed runs exited 0 with their pass markers and zero `FAIL`, `SCRIPT ERROR` or `Parse Error` lines. Campaign Save passed 214 checks and World Systems passed 272. The full World Systems run also logged Vulkan buffer allocation and uniform binding errors after repeated loads. The Perks runs logged renderer shader-cache diagnostics. Both are recorded separately in the corresponding `stderr.log` files.
 
 ## O11 merge checks
 

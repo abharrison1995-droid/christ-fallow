@@ -1234,6 +1234,25 @@ const WILDLIFE_DATA := {
 		"is_boss": true,
 		"yield": {"food": 90, "hide": 30, "bone": 32},
 	},
+	"TRICERATOPS": {
+		"name": "Triceratops", "hp": 480.0, "armor": 6.0, "speed": 4.4, "damage": 34.0,
+		"attack_cooldown": 1.6, "attack_reach": 3.1,
+		"capsule_radius": 0.95, "capsule_height": 2.1, "health_bar_height": 2.55,
+		"aggro": false, "flee": false, "is_boss": false,
+		"yield": {"food": 90, "hide": 30, "bone": 32},
+	},
+	"AZHDARCHID": {
+		"name": "Azhdarchid Pterosaur", "hp": 260.0, "armor": 2.0, "speed": 0.0, "damage": 0.0,
+		"capsule_radius": 0.90, "capsule_height": 2.6, "health_bar_height": 2.98,
+		"aggro": false, "flee": false, "is_boss": false,
+		"yield": {"food": 18, "hide": 6, "bone": 4},
+	},
+	"TERATORN": {
+		"name": "Teratorn", "hp": 120.0, "armor": 0.0, "speed": 0.0, "damage": 0.0,
+		"capsule_radius": 0.55, "capsule_height": 1.5, "health_bar_height": 1.90,
+		"aggro": false, "flee": false, "is_boss": false,
+		"yield": {"food": 18, "hide": 6, "bone": 4},
+	},
 	"CAVE_BEAR": {
 		"name": "Giant Cave Bear",
 		"hp": 410.0,

@@ -5,6 +5,8 @@ const Placement = preload("res://scripts/core/world_placement.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const TimeHarness = preload("res://scripts/tools/time_harness.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
+const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const Save = preload("res://scripts/core/campaign_save.gd")
 const MID_EVENT := "user://o7-mid-event.json"
@@ -36,6 +38,8 @@ func _run() -> void:
 	await _mount()
 	var placements := _verify_placement()
 	if not placements.is_empty():
+		_verify_flyer_routes()
+	if not placements.is_empty() and "--mount-wildlife" not in OS.get_cmdline_user_args():
 		await _verify_landmarks_and_apexes()
 		await _verify_shrines(placements)
 		await _verify_road_cadence()
@@ -85,6 +89,7 @@ func _verify_placement() -> Dictionary:
 				return source.awakening_area.has_point(Vector2(point.x, point.z)) and nav.can_traverse(leader.global_position, point)),
 				"Seed %d has six reachable wanderers inside Awakening" % campaign_seed)
 		var herds := _herd_points()
+		var mount_wildlife := _verify_mount_wildlife(campaign_seed)
 		_check(herds.size() >= 40 and herds.all(func(point: Vector3) -> bool: return _in_habitat(point)),
 			"Seed %d herds populate dry ground within their regions and habitat bounds (%d animals)" % [campaign_seed, herds.size()])
 		_check(_verify_scatter(), "Seed %d applies regional node counts on dry terrain" % campaign_seed)
@@ -99,7 +104,7 @@ func _verify_placement() -> Dictionary:
 		_check(valid_sites and Placement.EVENTS.values().all(func(kinds: Array) -> bool: return events.has(kinds[0]) and events.has(kinds[1])),
 			"Seed %d selects %d authored shrines ≥300 m from colonies and offers all four events" % [campaign_seed, sites.size()])
 		var snapshot := {"camp": camp, "wanderers": opening, "resources": _resource_points(),
-			"herds": herds, "shrines": sites.duplicate(true)}
+			"herds": herds, "mount wildlife": mount_wildlife, "shrines": sites.duplicate(true)}
 		if previous.has(campaign_seed):
 			_check(previous[campaign_seed] == snapshot, "Repeated seed reproduces camp, opening recruits, resources, herd homes and shrines")
 		elif not previous.is_empty():
@@ -140,9 +145,78 @@ func _resource_points() -> Array:
 func _herd_points() -> Array:
 	var points: Array = []
 	for animal in _state.wildlife_container.get_children():
-		if not animal.regional_apex:
+		if not animal.regional_apex and not Farming.BLOCKOUT_SEATS.has(animal.animal_type):
 			points.append(animal.home_pos)
 	return points
+
+
+func _verify_mount_wildlife(campaign_seed: int) -> Array:
+	var layout: RefCounted = _state.valley_layout
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	var nests := Placement.flyer_nests(nav, layout, campaign_seed, Layout.SCAN_RANGE_LIVESTOCK)
+	var locations: Array = []
+	var counts := {"ridge": 0, "badlands": 0, "AZHDARCHID": 0, "TERATORN": 0}
+	var checked_profiles := {}
+	for animal in _state.wildlife_container.get_children():
+		var species: String = animal.animal_type
+		if not Farming.BLOCKOUT_SEATS.has(species):
+			continue
+		var point: Vector3 = animal.global_position
+		var region: String = layout.source.region_at(Vector2(point.x, point.z))
+		locations.append([species, point])
+		if species == "TRICERATOPS":
+			_check(Placement.TRICERATOPS_HERDS.has(region) and Placement.is_dry(nav, point),
+				"Triceratops spawns on dry Ridge or Badlands ground")
+			if counts.has(region):
+				counts[region] += 1
+		else:
+			counts[species] += 1
+			var site_matches := nests.any(func(site: Dictionary) -> bool:
+				return site["species"] == species and point.is_equal_approx(site["position"]))
+			_check(site_matches and animal.has_node("Nest") and not animal.can_interact(0),
+				"%s spawns at its grounded nest and cannot be tamed yet" % species)
+		if not checked_profiles.has(species):
+			_verify_mount_blockout(animal, species)
+			checked_profiles[species] = true
+	_check(counts == {"ridge": 3, "badlands": 3, "AZHDARCHID": 2, "TERATORN": 2},
+		"Seed %d populates two Triceratops herds and two nests per flyer (%s)" % [campaign_seed, counts])
+	return locations
+
+
+func _verify_mount_blockout(animal: Node3D, species: String) -> void:
+	var seat := animal.find_child("Seat", true, false) as Marker3D
+	_check(seat != null and animal.to_local(seat.global_position).distance_to(Farming.BLOCKOUT_SEATS[species]) < 0.001,
+		"%s has the approved actor-local saddle position" % species)
+	var hit_zones: RefCounted = animal._hit_zones
+	for zone in [HitZones.Zone.HEAD, HitZones.Zone.BODY, HitZones.Zone.LEGS]:
+		var center: Vector3 = hit_zones.center(zone, Vector3.INF)
+		if not _check(center != Vector3.INF, "%s has a projectile volume for zone %d" % [species, zone]):
+			continue
+		var hit: Dictionary = animal.projectile_contact(center - Vector3.RIGHT * 2.0, center + Vector3.RIGHT * 2.0)
+		_check(hit.get("zone", -1) == zone, "%s resolves projectile zone %d (actual %s at %s)" % [species, zone, hit.get("zone"), center])
+
+
+func _verify_flyer_routes() -> void:
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	var layout: RefCounted = _state.valley_layout
+	var leader: Node3D = _state.get_faction_leader(0)
+	var nests := Placement.flyer_nests(nav, layout, _state.campaign_seed, Layout.SCAN_RANGE_LIVESTOCK)
+	var queries: Array[int] = []
+	for site in nests:
+		var pos: Vector3 = site["position"]
+		var approach: Vector3 = site["approach"]
+		var road: Vector3 = site["road"]
+		_check(pos.distance_to(approach) <= Layout.SCAN_RANGE_LIVESTOCK and Placement.is_dry(nav, approach)
+			and nav.can_traverse(road, approach), "%s has a dry taming spot connected to its rim road" % site["species"])
+		queries.append(nav.request_path(leader.global_position, approach))
+	nav.finish_routes_in_poll = true
+	nav.poll()
+	nav.finish_routes_in_poll = false
+	for i in range(queries.size()):
+		var result: Variant = nav.take_path(queries[i])
+		_check(result != null and not (result["path"] as PackedVector3Array).is_empty()
+			and (result["path"] as PackedVector3Array)[-1].distance_to(nests[i]["approach"]) < 0.1,
+			"%s has a complete ground route from Awakening" % nests[i]["species"])
 
 
 func _in_habitat(point: Vector3) -> bool:

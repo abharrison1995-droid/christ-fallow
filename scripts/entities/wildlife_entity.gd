@@ -33,7 +33,18 @@ var _home_region := ""
 var is_dead: bool = false
 var is_arena_opponent: bool = false
 var home_pos: Vector3 = Vector3.ZERO
-var owner_faction := -1
+var livestock_id := 0
+var owner_faction := -1:
+	set(value):
+		owner_faction = value
+		if value >= 0 and livestock_id == 0:
+			livestock_id = GameState.allocate_livestock_id()
+var bonded_rider_id := 0
+var missed_rations := 0
+var mount_stamina := 1.0
+var flight_state := "grounded"
+var flight_stamina := 1.0
+var _nests_in_wild := false
 var ring_scale: float = 1.0
 var pen_position: Variant = null
 var maturity_remaining := 0.0
@@ -128,6 +139,7 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	flees_when_hit = bool(data["flee"])
 	is_boss = bool(data["is_boss"])
 	regional_apex = data.get("regional_apex") == true
+	_nests_in_wild = Farming.FLIGHT.has(animal_type)
 	_sync_home_range()
 	_attack_cooldown = float(data.get("attack_cooldown", 1.6 if is_boss else 1.25))
 	_attack_reach = float(data.get("attack_reach", 3.1 if is_boss else 1.9))
@@ -165,6 +177,9 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 		_create_interaction_label()
 	if not mount_profile.is_empty():
 		_setup_rider_seat()
+	if _nests_in_wild:
+		var nest := MeshFactory.build_flyer_nest(animal_type)
+		add_child(nest)
 
 
 func _create_hp_bar(h_offset: float) -> void:
@@ -230,7 +245,13 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 	_sync_home_range()
 	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)
 	rotation.y = float(snapshot["rot_y"])
+	livestock_id = int(snapshot.get("livestock_id", 0))
 	owner_faction = int(snapshot.get("owner_faction", -1))
+	bonded_rider_id = int(snapshot.get("bonded_rider_id", 0))
+	missed_rations = int(snapshot.get("missed_rations", 0))
+	mount_stamina = float(snapshot.get("mount_stamina", 1.0))
+	flight_state = String(snapshot.get("flight_state", "grounded"))
+	flight_stamina = float(snapshot.get("flight_stamina", 1.0))
 	pen_position = snapshot.get("pen_position")
 	maturity_remaining = float(snapshot.get("maturity_remaining", 0.0))
 	training_feeds = int(snapshot.get("training_feeds", 0))
@@ -272,7 +293,12 @@ func serialize() -> Dictionary:
 		snapshot["ring_scale"] = ring_scale
 	if owner_faction >= 0:
 		snapshot.merge({"owner_faction": owner_faction, "maturity_remaining": maturity_remaining,
-			"training_feeds": training_feeds, "rider_unit_id": rider_unit_id})
+			"training_feeds": training_feeds, "rider_unit_id": rider_unit_id,
+			"livestock_id": livestock_id, "bonded_rider_id": bonded_rider_id,
+			"missed_rations": missed_rations, "mount_stamina": mount_stamina})
+		if _nests_in_wild:
+			snapshot["flight_state"] = flight_state
+			snapshot["flight_stamina"] = flight_stamina
 		if pen_position is Vector3:
 			snapshot["pen_position"] = CampaignSave.pack_position(pen_position)
 	elif _tame_cooldown > 0.0:
@@ -422,7 +448,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	refresh_health_bar()
 	_hit_flash_timer = 0.14
 	CombatVFX.apply_overlay_recursive(_visual_root, CombatVFX.get_hit_flash_material())
-	if attacker != null and attacker is Node3D:
+	if attacker != null and attacker is Node3D and not (_nests_in_wild and owner_faction < 0):
 		var kb := global_position - (attacker as Node3D).global_position
 		kb.y = 0.0
 		if kb.length_squared() > 0.001:
@@ -451,7 +477,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		var away: Vector3 = global_position - (attacker as Node3D).global_position
 		away.y = 0.0
 		_flee_dir = away.normalized() if away.length() > 0.1 else Vector3(1, 0, 0)
-	elif owner_faction < 0 and attacker != null and is_instance_valid(attacker) and attacker is CharacterBody3D and attacker.get("unit_id") != null:
+	elif owner_faction < 0 and not _nests_in_wild and attacker != null and is_instance_valid(attacker) \
+			and attacker is CharacterBody3D and attacker.get("unit_id") != null:
 		_set_aggro_target(attacker)
 
 	if hp <= 0.0:
@@ -662,7 +689,7 @@ func _physics_process(delta: float) -> void:
 
 	if owner_faction >= 0:
 		desired_vel = _livestock_velocity(delta)
-	elif _bite_remaining > 0.0:
+	elif _nests_in_wild or _bite_remaining > 0.0:
 		desired_vel = Vector3.ZERO
 	elif _flee_timer > 0.0:
 		_flee_timer -= delta

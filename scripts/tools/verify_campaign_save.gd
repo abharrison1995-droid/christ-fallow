@@ -52,9 +52,20 @@ func _run() -> void:
 	damaged.hp = damaged.max_hp * 0.28
 	damaged.sync_visual_from_state()
 	var wildlife_hp := {"SLATEBACK_BOAR": 111.0, "REEDJAW": 106.0}
+	var livestock_ids := {}
 	for animal in _state.wildlife_container.get_children():
-		if wildlife_hp.has(animal.animal_type):
-			animal.hp = wildlife_hp[animal.animal_type]
+		var species: String = animal.animal_type
+		if wildlife_hp.has(species):
+			animal.hp = wildlife_hp[species]
+		if species in ["DEER", "BOAR", "TRICERATOPS"] and not livestock_ids.has(species):
+			animal.domesticate(0, _home(Vector3(76, 0, 0)))
+			livestock_ids[species] = animal.livestock_id
+			if species == "TRICERATOPS":
+				animal.missed_rations = 1
+				animal.mount_stamina = 0.37
+	_check(livestock_ids.size() == 3 and livestock_ids.values().min() > 0
+		and livestock_ids.values().count(1) == 1 and livestock_ids.values().max() == 3,
+		"Domesticating Deer, Boar and Triceratops allocates distinct IDs")
 	colony.spawn_building("CAMPFIRE", _home(Vector3(56, 0, 0)), 0.0, false)
 	_state.tutorial_step = 3
 	_state.tutorial_harvested = true
@@ -70,6 +81,7 @@ func _run() -> void:
 	var current: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	_check(int(current["version"]) == 5 and CampaignSave.VERSION == 5 and current["valley_layout_id"] == Layout.DEFAULT_ID, "The writer emits schema v5")
 	_check(float(current.get("day_length_seconds", 0.0)) == 1200.0, "The v5 save declares its timer units")
+	_check_livestock_fields(current)
 	_unmount()
 	await process_frame
 	_mount()
@@ -89,6 +101,21 @@ func _run() -> void:
 				"%s restores its HP and imported bite" % animal.animal_type)
 			wildlife_hp.erase(animal.animal_type)
 	_check(wildlife_hp.is_empty(), "Both promoted wildlife species survive the save round trip")
+	var restored_livestock := {}
+	var flyer_count := 0
+	for animal in _state.wildlife_container.get_children():
+		if animal.owner_faction == 0:
+			restored_livestock[animal.animal_type] = animal.livestock_id
+			if animal.animal_type == "TRICERATOPS":
+				_check(animal.missed_rations == 1 and is_equal_approx(float(animal.mount_stamina), 0.37)
+					and animal.bonded_rider_id == 0, "Triceratops restores its O11 snapshot fields on a cold load")
+		elif animal.animal_type in ["TERATORN", "AZHDARCHID"]:
+			if animal.has_node("Nest") and animal.flight_state == "grounded" and animal.flight_stamina == 1.0:
+				flyer_count += 1
+	_check(restored_livestock == livestock_ids and flyer_count == 4, "Cold load restores stable livestock IDs and all four grounded nests")
+	var new_livestock: Node = _state.world_node._spawn_animal("DEER", _home(Vector3(76, 0, 4)))
+	new_livestock.domesticate(0, _home(Vector3(76, 0, 0)))
+	_check(new_livestock.livestock_id > livestock_ids.values().max(), "New livestock IDs follow the restored IDs")
 	var buildings: Array = _state.get_faction_buildings(0, "SLEEPING_HUT")
 	_check(buildings.size() == 1 and buildings[0].damage_stage == 2, "Critical stage derives from saved HP")
 	_check(not _state.get_faction_buildings(0, "CAMPFIRE")[0].is_constructed, "Blueprint remains unfinished")
@@ -126,6 +153,12 @@ func _run() -> void:
 	var open_campaign := current.duplicate(true)
 	open_campaign.erase("pending_conquests")
 	open_campaign.erase("day_length_seconds")
+	var old_wildlife: Array = open_campaign["wildlife"]
+	open_campaign["wildlife"] = old_wildlife.filter(func(animal: Dictionary) -> bool:
+		return animal["animal_type"] not in ["TRICERATOPS", "AZHDARCHID", "TERATORN"])
+	for animal: Dictionary in open_campaign["wildlife"]:
+		for field in ["livestock_id", "bonded_rider_id", "missed_rations", "mount_stamina"]:
+			animal.erase(field)
 	open_campaign["bandit_grace_remaining"] = 105.0
 	open_campaign["player_controller"]["blessing_cooldown"] = 8.0
 	for entry in open_campaign["units"]:
@@ -144,6 +177,16 @@ func _run() -> void:
 		and is_equal_approx(float(_state.get_faction_leader(2)._leader_blessing_cd), 60.0),
 		"The previous v5 clock preserves the fraction remaining on peace and both blessing cooldowns")
 	_check(FileAccess.get_file_as_string(path) == legacy_text, "Reading an older v5 save leaves its bytes intact")
+	var migrated_livestock := {}
+	var has_new_species := false
+	for animal in _state.wildlife_container.get_children():
+		has_new_species = has_new_species or animal.animal_type in ["TRICERATOPS", "AZHDARCHID", "TERATORN"]
+		if animal.owner_faction == 0:
+			migrated_livestock[animal.animal_type] = animal.livestock_id
+			_check(animal.bonded_rider_id == 0 and animal.missed_rations == 0 and animal.mount_stamina == 1.0,
+				"%s gets the O11 defaults from an older v5 save" % animal.animal_type)
+	_check(migrated_livestock == {"DEER": 1, "BOAR": 2} and not has_new_species,
+		"An older v5 save preserves its roster and numbers existing livestock")
 	_check_guide_reward()
 	_check_combat()
 	_check_leader_damage()
@@ -172,6 +215,51 @@ func _wait_between_fixtures() -> void:
 
 ## W11: a save this build cannot load is reported as incompatible, never changed by reading,
 ## and kept as a copy when a new campaign saves over it.
+func _check_livestock_fields(current: Dictionary) -> void:
+	var owned: Array[int] = []
+	var wild_flyer := -1
+	for i in current["wildlife"].size():
+		var animal: Dictionary = current["wildlife"][i]
+		if int(animal.get("owner_faction", -1)) == 0:
+			owned.append(i)
+		elif animal["animal_type"] == "AZHDARCHID":
+			wild_flyer = i
+	if owned.size() != 3 or wild_flyer == -1:
+		_check(false, "The save fixture has three owned mounts and a wild pterosaur")
+		return
+	var legacy := current.duplicate(true)
+	for i in owned:
+		var animal: Dictionary = legacy["wildlife"][i]
+		for field in ["livestock_id", "bonded_rider_id", "missed_rations", "mount_stamina"]:
+			animal.erase(field)
+	var parsed := CampaignSave.unpack(legacy)
+	_check(not parsed.is_empty() and parsed["wildlife"][owned[0]]["livestock_id"] == 1
+		and parsed["wildlife"][owned[1]]["livestock_id"] == 2 and parsed["wildlife"][owned[2]]["livestock_id"] == 3,
+		"Older v5 livestock without IDs are numbered in save order")
+	var mixed := current.duplicate(true)
+	mixed["wildlife"][owned[0]].erase("livestock_id")
+	mixed["wildlife"][owned[1]]["livestock_id"] = 1.0
+	mixed["wildlife"][owned[2]]["livestock_id"] = 2.0
+	parsed = CampaignSave.unpack(mixed)
+	_check(not parsed.is_empty() and parsed["wildlife"][owned[0]]["livestock_id"] == 3
+		and typeof(parsed["wildlife"][owned[1]]["livestock_id"]) == TYPE_INT,
+		"Missing IDs skip explicit IDs and JSON numeric IDs normalize to integers")
+	var duplicate := current.duplicate(true)
+	duplicate["wildlife"][owned[1]]["livestock_id"] = duplicate["wildlife"][owned[0]]["livestock_id"]
+	_check(CampaignSave.unpack(duplicate).is_empty(), "Duplicate livestock IDs are rejected")
+	for fixture in [["livestock_id", 0], ["livestock_id", 1.5], ["livestock_id", "4"], ["missed_rations", 3],
+			["missed_rations", -1], ["mount_stamina", -0.01], ["mount_stamina", 1.01], ["mount_stamina", null],
+			["bonded_rider_id", 1], ["flight_state", "airborne"], ["flight_stamina", 1.0]]:
+		var invalid := current.duplicate(true)
+		invalid["wildlife"][owned[0]][fixture[0]] = fixture[1]
+		_check(CampaignSave.unpack(invalid).is_empty(), "Reject invalid livestock %s value %s" % fixture)
+	for field in ["livestock_id", "flight_state", "flight_stamina"]:
+		var invalid := current.duplicate(true)
+		var wild_values := {"livestock_id": 12, "flight_state": "airborne", "flight_stamina": 0.6}
+		invalid["wildlife"][wild_flyer][field] = wild_values[field]
+		_check(CampaignSave.unpack(invalid).is_empty(), "Reject owned-livestock field %s on wild flyers" % field)
+
+
 func _check_version_gate(current: Dictionary) -> void:
 	var gate := "user://version-gate-%d.json" % Time.get_ticks_usec()
 	var newer := CampaignSave.VERSION + 1

@@ -4,7 +4,7 @@ Christ Fallow is a Stone Age 3D civilization game built with Godot 4.3, Forward+
 
 ## Working in this project
 
-Work on the local `overhaul` branch. O0–O10 and O13 are complete, including the approved Crown Ridges blockout, GV and G3, and the O10 tag `overhaul-o10`. O11 Steps 1–2, mount rules and Tribal Levels 13–14, merged at `18d9766`. The Day 2 fix (`373044e`) and UI/UX v2 (`7e79aab`) are also merged. Resume with O11 Step 3, finish O11 and O12 next, and keep proposed O14–O16 after O12. Windows RC2 is parked with five default-settings Vulkan checks outstanding. [Resume handoff](docs/HANDOFF.md#resume-development) · [RC2 qualification](docs/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+Work on the local `overhaul` branch. O0–O10 and O13 are complete, including the approved Crown Ridges blockout, GV and G3, and the O10 tag `overhaul-o10`. O11 Steps 1–2, mount rules and Tribal Levels 13–14, merged at `18d9766`. The Day 2 fix (`373044e`) and UI/UX v2 (`7e79aab`) are also merged. Step 3 added Triceratops herds and wild flyer nests. Resume with O11 Step 4, finish O11 and O12 next, and keep proposed O14–O16 after O12. Windows RC2 is parked with five default-settings Vulkan checks outstanding. [Resume handoff](docs/HANDOFF.md#resume-development) · [RC2 qualification](docs/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
 - Check `git status --short --branch` and require `git merge-base --is-ancestor overhaul-o0 overhaul` to exit `0`. Keep commits local, preserve existing CRLF or LF, and checkpoint before multi-file refactors. Run `git diff --check` and `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check_binary_budget.ps1 -Staged` before committing.
 - Binaries stay in plain Git. Limit each file to 25 MB, new music and ambience to OGG, heightmap tiles to 1.5 MB, and `assets/` to 200 MB. Install the budget hook in a fresh clone with `.\tools\install_git_hooks.ps1`. Commit tracked import sidecars alongside their assets. Keep test saves, probes, logs and captures in scratch. [O0 binary policy](docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes)
@@ -47,7 +47,7 @@ Work on the local `overhaul` branch. O0–O10 and O13 are complete, including th
 - [Human unit visuals](scripts/entities/human_unit_visuals.gd) · [Human unit serialization](scripts/entities/human_unit_serialization.gd) — Rigs, gear, wounds, death presentation and v5 snapshots.
 - [PlayerController](scripts/entities/player_controller.gd) — Chieftain input, movement and combat.
 - [Player build mode](scripts/entities/player_build_mode.gd) · [Player camera rig](scripts/entities/player_camera_rig.gd) — Blueprints, orbit, first-person and Arena spectating.
-- [WildlifeEntity](scripts/entities/wildlife_entity.gd) · [BuildingEntity](scripts/entities/building_entity.gd) — Wildlife, construction and damage stages.
+- [WildlifeEntity](scripts/entities/wildlife_entity.gd) · [BuildingEntity](scripts/entities/building_entity.gd) — Seeded wildlife and livestock identity, construction and damage stages.
 - [Wildlife husbandry](scripts/entities/wildlife_husbandry.gd) — Taming, pen routing, training, harvest and mount eligibility.
 - [CombatVFX](scripts/core/combat_vfx.gd) · [MeshFactory](scripts/core/mesh_factory.gd) — Hit feedback and imported/procedural meshes.
 

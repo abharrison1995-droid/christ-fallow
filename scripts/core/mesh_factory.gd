@@ -130,6 +130,10 @@ func build_building_stages(building_type: String, faction_color: Color, is_bluep
 	return WorldMeshBuilder.build_building_stages(self, building_type, faction_color, is_blueprint, lineage, region)
 
 
+func build_flyer_nest(animal_type: String) -> Node3D:
+	return WorldMeshBuilder.build_flyer_nest(self, animal_type)
+
+
 func build_wildlife_mesh(animal_type: String) -> Node3D:
 	return WorldMeshBuilder.build_wildlife_mesh(self, animal_type)
 

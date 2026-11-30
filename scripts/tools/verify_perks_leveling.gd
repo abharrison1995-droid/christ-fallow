@@ -63,13 +63,22 @@ func _verify_top_levels() -> void:
 	var hud: Control = _state.hud_controller
 	var faction: Dictionary = _state.factions[0]
 	for target in [[8, "Level 9 mounts  ·  %s" % GameData.WILDLIFE_DATA["BOAR"]["name"]],
-			[10, "Level 11 mounts  ·  %s" % GameData.WILDLIFE_DATA["MAMMOTH"]["name"]], [12, ""]]:
+			[10, "Level 11 mounts  ·  %s" % GameData.WILDLIFE_DATA["MAMMOTH"]["name"]],
+			[11, "Level 12 mounts  ·  Triceratops"], [13, ""], [12, ""]]:
 		_set_progress(target[0])
 		_key(KEY_K)
 		await _frames(2)
 		_check(_mount_line(hud._drawer_views["PERKS"]) == target[1], "Perks mount line at Level %d: %s" % target)
 		_key(KEY_ESCAPE)
 		await _frames(2)
+		if target[0] == 11:
+			var button: Button = hud._drawer_links["PERKS"]
+			button.pressed.emit()
+			await _frames(2)
+			_check(hud._active_tab == "PERKS" and _mount_line(hud._drawer_views["PERKS"]) == target[1],
+				"The Perks button shows the Level 12 Triceratops unlock")
+			_key(KEY_ESCAPE)
+			await _frames(2)
 	var points := PerkSystem.get_skill_points(faction)
 	_state.award_xp(0, 879.0, "Cap probe")
 	_check(PerkSystem.get_level(faction) == 12 and is_equal_approx(PerkSystem.get_xp(faction), 879.0)
@@ -109,6 +118,8 @@ func _run() -> void:
 
 	_state = root.get_node("GameState")
 	_data = root.get_node("GameData")
+	var ui_scale := 1.1 if "--large-ui" in OS.get_cmdline_user_args() else 0.9
+	root.get_node("Preferences").set_value("ui_scale", ui_scale)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await _frames(2)
