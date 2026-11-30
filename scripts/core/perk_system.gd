@@ -1,8 +1,8 @@
 extends RefCounted
 ## Tribal level progression, skill points, perks, building unlocks, and stat multipliers.
 
-const MAX_LEVEL := 12
-const LEVEL_XP := [100.0, 150.0, 205.0, 270.0, 320.0, 410.0, 490.0, 570.0, 660.0, 735.0, 800.0]
+const MAX_LEVEL := 14
+const LEVEL_XP := [100.0, 150.0, 205.0, 270.0, 320.0, 410.0, 490.0, 570.0, 660.0, 735.0, 800.0, 880.0, 960.0]
 const BARRACKS_XP_PER_SECOND := 40.0 / GameData.DAY_LENGTH_SECONDS
 const NOMAD_HIRE_LEVEL := 3
 const NOMAD_HIRES_PER_DAY := 8
@@ -190,6 +190,14 @@ const DEFAULT_RIVAL_PRIORITY := [
 
 static func xp_for_next_level(level: int) -> float:
 	return LEVEL_XP[clampi(level, 1, LEVEL_XP.size()) - 1]
+
+
+## Total XP from a fresh start to the given level.
+static func xp_to_reach(level: int) -> float:
+	var total := 0.0
+	for step in range(1, clampi(level, 1, MAX_LEVEL)):
+		total += xp_for_next_level(step)
+	return total
 
 
 static func get_level(faction: Dictionary) -> int:

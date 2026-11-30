@@ -142,6 +142,32 @@ func _verify_save() -> void:
 		and is_equal_approx(float(migrated["factions"][0]["xp"]), PerkSystem.xp_for_next_level(2) * 0.5)
 		and migrated["factions"][0]["xp_by_source"].is_empty(),
 		"An older Crown Ridges v5 save keeps its level and fraction of progress")
+	var credit := func(level: int, xp: float, sources: Variant, fid: String = "0") -> Dictionary:
+		var capped: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var saved: Dictionary = capped["factions"][fid]
+		saved["level"] = level
+		saved["xp"] = xp
+		if sources == null:
+			saved.erase("xp_by_source")
+		else:
+			saved["xp_by_source"] = sources
+		var unpacked := CampaignSave.unpack(capped)
+		return {} if unpacked.is_empty() else unpacked["factions"][fid.to_int()]
+	var cases := [
+		[12, 0.0, {"Combat victory": 4000.0, "Region discovery": 1010.0}, 12, 300.0, "0"],
+		[12, 0.0, {"Combat victory": 5010.0}, 12, 300.0, "1"],
+		[12, 0.0, {"Combat victory": 9000.0}, 12, 879.0, "0"],
+		[12, 0.0, {"Combat victory": 1200.0}, 12, 0.0, "0"],
+		[12, 45.0, {"Combat victory": 9000.0}, 12, 45.0, "0"],
+		[12, 0.0, null, 12, 0.0, "0"],
+		[11, 0.0, {"Combat victory": 9000.0}, 11, 0.0, "0"],
+		[13, 500.0, {"Combat victory": 9000.0}, 13, 500.0, "0"],
+		[14, 500.0, {"Combat victory": 9000.0}, 14, 0.0, "0"],
+	]
+	for case: Array in cases:
+		var faction: Dictionary = credit.call(case[0], case[1], case[2], case[5])
+		_check(not faction.is_empty() and int(faction["level"]) == case[3] and is_equal_approx(float(faction["xp"]), case[4]),
+			"Tribe %s saved at Level %d with %.0f XP and sources %s loads with %.0f XP" % [case[5], case[0], case[1], case[2], case[4]])
 	DirAccess.remove_absolute(path)
 
 

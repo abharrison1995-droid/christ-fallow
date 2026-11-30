@@ -1,6 +1,7 @@
 extends "res://scripts/ui/drawers/feature_drawer.gd"
 
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const FarmingRules = preload("res://scripts/core/farming_rules.gd")
 
 var _branch_filter := "ALL"
 var _prog_sig: Array = []
@@ -61,7 +62,11 @@ func build_content() -> void:
 	)
 	bonus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	svb.add_child(bonus_lbl)
-	_add_next_buildings(svb, lvl)
+	_add_next_unlocks(svb, lvl, "buildings", PerkSystem.BUILDING_LEVELS, GameData.BUILDINGS)
+	var mount_levels := {}
+	for species in FarmingRules.MOUNTS:
+		mount_levels[species] = FarmingRules.MOUNTS[species]["min_level"]
+	_add_next_unlocks(svb, lvl, "mounts", mount_levels, GameData.WILDLIFE_DATA)
 
 	var tabs := HBoxContainer.new()
 	self.add_child(tabs)
@@ -98,19 +103,19 @@ func build_content() -> void:
 			_add_perk_card(grid, f0, perk_id, def)
 
 
-func _add_next_buildings(parent: VBoxContainer, level: int) -> void:
+func _add_next_unlocks(parent: VBoxContainer, level: int, heading: String, levels: Dictionary, definitions: Dictionary) -> void:
 	var next_level := PerkSystem.MAX_LEVEL + 1
 	var names := PackedStringArray()
-	for kind in PerkSystem.BUILDING_LEVELS:
-		var unlock_level: int = PerkSystem.BUILDING_LEVELS[kind]
+	for kind in levels:
+		var unlock_level: int = levels[kind]
 		if unlock_level <= level or unlock_level > next_level:
 			continue
 		if unlock_level < next_level:
 			names.clear()
 			next_level = unlock_level
-		names.append(GameData.BUILDINGS[kind]["name"])
+		names.append(definitions[kind]["name"])
 	if not names.is_empty():
-		var label := Look.label("Level %d buildings  ·  %s" % [next_level, ", ".join(names)], &"QuietLabel", 13)
+		var label := Look.label("Level %d %s  ·  %s" % [next_level, heading, ", ".join(names)], &"QuietLabel", 13)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		parent.add_child(label)
 

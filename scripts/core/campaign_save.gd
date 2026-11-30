@@ -434,6 +434,12 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	if not faction.has("xp_by_source"):
 		var old_threshold := 80.0 + float(level - 1) * 55.0
 		xp *= PerkSystem.xp_for_next_level(level) / old_threshold
+	elif level == 12 and xp == 0.0:
+		# Level 12 was the cap before O11, so those saves kept only the source totals past it.
+		var earned := 0.0
+		for amount in xp_by_source.values():
+			earned += float(amount)
+		xp = clampf(earned - PerkSystem.xp_to_reach(level), 0.0, PerkSystem.xp_for_next_level(level) - 1.0)
 	var milestones: Dictionary = faction.get("xp_milestones", {})
 	for key in milestones:
 		if key is not String or key.is_empty() or typeof(milestones[key]) != TYPE_BOOL or not milestones[key]:

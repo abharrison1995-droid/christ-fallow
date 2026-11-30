@@ -26,7 +26,7 @@ The overhaul is complete when every gate below passes and the owner has approved
 | World performance | 60 fps at 1600×900, default settings, AMD host. Measured in a fully grown home settlement, a battle between two colonies, and travel between regions with no hitch over 50 ms. | W30 |
 | Battle performance | A 30-versus-30 battle at 60 fps, with full contact fidelity within about 25 m of the camera or chieftain. | C6 |
 | Travel | Near rivals about 5 minutes away on foot, far rivals about 8, and rival neighbours 8–10 minutes apart. At least two distinct routes between every pair of colonies. | P9, W7, W18 |
-| Pacing | A starting settlement by the end of day 1, a small warband by days 3–4, the first mount around day 10, and a large army around day 25. Level 12 after about 40 game days (12–15 hours). | P1, P11 |
+| Pacing | A starting settlement by the end of day 1, a small warband by days 3–4, the first mount around day 10, and a large army around day 25. Level 12 after about 40 game days (12–15 hours), and with O11 Level 14 after about 53 (18 hours). | P1, P11 |
 | Map readability | Three timed tasks: find a route, tell explored from unexplored and last-known from live, and tell a waypoint from a rally. Each runs at 90% and 110% UI scale and at 1280×720, 1600×900, and 1920×810. | M25 |
 | Owner approval | Every layout, blockout, dressing, asset, and building gallery has been approved. | W26, W28, P25 |
 
@@ -719,7 +719,7 @@ All three reached Level 2 and completed a Campfire, two Sleeping Huts, and a Sto
 | 3–4 | 2–3 | 70 s | 8 | 0 | 93.75 s | 68.75 s |
 | 5–7 | 2–4 | 52 s | 10 | +15 | 75 s | 55 s |
 | 8–10 | 3–5 | 38 s | 12 | +30 | 60 s | 44 s |
-| 11–12 | 4–6 | 28 s | 14 | +45 | 48.75 s | 35.75 s |
+| 11–14 | 4–6 | 28 s | 14 | +45 | 48.75 s | 35.75 s |
 
 The controlled dispatch probe exercised live and distant opportunists. At neutral opinion the victim score did not trigger a raid at Level 1 and selected the player at Level 12. With valid targets, their measured cooldowns were 88.00 s and 35.75 s in both modes. The Caveman pack samples at Levels 1, 3, 5, 8, 11 and 12 were 2, 2, 3, 5, 4 and 4. The sample uses the production dispatch paths with a staged player level and timer. See [the Vulkan runs](HANDOFF.md#o4b-final-review-verification).
 

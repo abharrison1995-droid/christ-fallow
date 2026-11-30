@@ -9,9 +9,9 @@ const OpeningProbe = preload("res://scripts/tools/overhaul_opening_probe.gd")
 const TimeHarness = preload("res://scripts/tools/time_harness.gd")
 const STARTING_BUILDINGS := ["CAMPFIRE", "SLEEPING_HUT", "SLEEPING_HUT", "STORAGE_PIT"]
 const DEVELOPMENT_BUILDINGS := ["FORAGER_LODGE", "CRAFTING_PIT", "CROP_FIELD", "SACRED_TOTEM", "WEAPON_RACK", "BARRACKS", "ANIMAL_PEN", "ARENA_PIT"]
-const CHECKPOINTS := [1, 3, 4, 8, 10, 20, 25, 40]
+const CHECKPOINTS := [1, 3, 4, 8, 10, 20, 25, 40, 46, 53]
 const MILESTONE_DAYS := {"level_2": 1, "armed_6": 4, "level_5": 8,
-	"first_ride": 10, "level_8": 20, "army_30": 25, "level_12": 40}
+	"first_ride": 10, "level_8": 20, "army_30": 25, "level_12": 40, "level_13": 46, "level_14": 53}
 const CLASSES_BY_RECIPE := {
 	"spears": Data.WarriorClass.SPEARMAN, "knives": Data.WarriorClass.KNIFE_RAIDER,
 	"bows": Data.WarriorClass.ARCHER, "clubs": Data.WarriorClass.BRUTE,
@@ -128,7 +128,7 @@ func _measure_player(event: String) -> void:
 			print("BUILD opening=%s clock=%s type=%s count=%d" % [_opening, _clock(), kind, int(buildings[kind])])
 	_last_counts = buildings
 	var present_at_resume := event == "resume"
-	for target: int in [2, 5, 8, 12]:
+	for target: int in [2, 5, 8, 12, 13, 14]:
 		if level >= target:
 			_record_first("level_%d" % target, present_at_resume)
 	if members.size() in range(6, 9) and int(buildings.get("SLEEPING_HUT", 0)) >= 2 \
@@ -175,7 +175,7 @@ func _run() -> void:
 	_seen_grace = _state.is_raid_grace_active()
 	if not resume.is_empty():
 		_restore_observations(resume)
-	var end_day := clampi(_arg("--through-day=", "40").to_int(), 1, 40)
+	var end_day := clampi(_arg("--through-day=", "40").to_int(), 1, 53)
 	var wall_seconds := _arg("--wall-seconds=", "0").to_int()
 	_started_ms = Time.get_ticks_msec()
 	var scale := TimeHarness.apply_time_scale(TimeHarness.time_scale_from_args(32.0))
@@ -252,7 +252,7 @@ func _restore_observations(path: String) -> void:
 		for fid: int in [2, 4]:
 			if milestones.has("contact:%d" % fid):
 				_contact_index += 1
-		for level: int in [2, 5, 8, 12]:
+		for level: int in [2, 5, 8, 12, 13, 14]:
 			if PerkSystem.get_level(_state.factions[0]) >= level:
 				_first["level_%d" % level] = "before resume"
 
