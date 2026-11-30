@@ -23,6 +23,10 @@ var _faction_buildings: Dictionary = {}
 var _faction_type_buildings: Dictionary = {}
 # faction_id -> leader node
 var _leaders: Dictionary = {}
+# building instance_id -> Vector3(kind, param_a, param_b): 0=cylinder(reach), 1=OBB(half_x, half_z), 2=fallback(reach)
+var _bld_shape_info: Dictionary = {}
+# building instance_id -> true for analytical shapes (0, 1)
+var _bld_analytical: Dictionary = {}
 
 static func cell_of(pos: Vector3) -> Vector2i:
 	return Vector2i(int(floorf(pos.x * INV_CELL)), int(floorf(pos.z * INV_CELL)))
@@ -52,6 +56,8 @@ func clear() -> void:
 	_faction_buildings.clear()
 	_faction_type_buildings.clear()
 	_leaders.clear()
+	_bld_shape_info.clear()
+	_bld_analytical.clear()
 
 ## Drops everything, then registers every unit/wildlife/building found under world_node.
 func rebuild_from_world(world_node: Node) -> void:
@@ -360,6 +366,23 @@ func register_building(building: Node3D) -> void:
 		_faction_buildings[fid] = arr
 	arr.append(building)
 	_typed_buildings(fid, building).append(building)
+	var raw_reach: Variant = building.get("physics_reach")
+	var reach: float = float(raw_reach) if raw_reach != null else -1.0
+	if reach >= 0.0:
+		var other_pier: Variant = building.get("_other_pier")
+		var col_shape: Variant = building.get("_col_shape")
+		if other_pier == null and col_shape is CollisionShape3D and col_shape.shape is CylinderShape3D:
+			_bld_shape_info[id] = Vector3(0.0, reach, 0.0)
+			_bld_analytical[id] = true
+		elif other_pier == null and col_shape is CollisionShape3D and col_shape.shape is BoxShape3D:
+			var half: Vector3 = (col_shape.shape as BoxShape3D).size * 0.5
+			if minf(half.x, half.z) >= 0.7:
+				_bld_shape_info[id] = Vector3(1.0, half.x, half.z)
+				_bld_analytical[id] = true
+			else:
+				_bld_shape_info[id] = Vector3(2.0, reach, 0.0)
+		else:
+			_bld_shape_info[id] = Vector3(2.0, reach, 0.0)
 
 ## Call when a building faction_id changes (old_fid is the previous faction).
 func on_building_faction_changed(building: Node3D, old_fid: int, new_fid: int) -> void:
@@ -383,6 +406,8 @@ func unregister_building(building: Node3D) -> void:
 		_prune_all()
 		return
 	var id: int = building.get_instance_id()
+	_bld_shape_info.erase(id)
+	_bld_analytical.erase(id)
 	if not _bld_at.has(id):
 		return
 	_cell_remove(_bld_cells, _bld_at, id, building)
@@ -399,6 +424,85 @@ func unregister_building(building: Node3D) -> void:
 
 func query_buildings_in_radius(pos: Vector3, radius: float) -> Array:
 	return _cell_query(_bld_cells, pos, radius, "is_destroyed")
+
+
+func is_analytical_building(node: Variant) -> bool:
+	return node != null and is_instance_valid(node) and _bld_analytical.has((node as Object).get_instance_id())
+
+
+func resolve_building_clearance(next: Vector3, capsule_r: float, fallback_margin: float) -> Vector3:
+	if _bld_cells.is_empty():
+		return next
+	var nx := next.x
+	var nz := next.z
+	var lo_x := floori((nx - 5.0) * INV_CELL)
+	var lo_z := floori((nz - 5.0) * INV_CELL)
+	var hi_x := floori((nx + 5.0) * INV_CELL)
+	var hi_z := floori((nz + 5.0) * INV_CELL)
+	var cap_r2 := capsule_r * capsule_r
+	for cx in range(lo_x, hi_x + 1):
+		for cz in range(lo_z, hi_z + 1):
+			var key := Vector2i(cx, cz)
+			if not _bld_cells.has(key):
+				continue
+			var members: Array = _bld_cells[key]
+			for i in range(members.size()):
+				var raw: Variant = members[i]
+				if not is_instance_valid(raw):
+					continue
+				var b := raw as Node3D
+				if b == null or b.is_queued_for_deletion() or b.is_destroyed:
+					continue
+				var info: Variant = _bld_shape_info.get(b.get_instance_id())
+				if info == null:
+					continue
+				var v: Vector3 = info
+				var bp := b.global_position
+				var dx := nx - bp.x
+				var dz := nz - bp.z
+				if v.x == 0.0:
+					var min_r := v.y + capsule_r
+					var d2 := dx * dx + dz * dz
+					if d2 < min_r * min_r:
+						if d2 < 0.0001:
+							nx = bp.x + min_r
+						else:
+							var inv_d := min_r / sqrt(d2)
+							nx = bp.x + dx * inv_d
+							nz = bp.z + dz * inv_d
+				elif v.x == 1.0:
+					var bound := v.y + v.z + capsule_r
+					if absf(dx) >= bound or absf(dz) >= bound:
+						continue
+					var ry: float = b.rotation.y
+					var c := cos(ry)
+					var s := sin(ry)
+					var lx := dx * c - dz * s
+					var lz := dx * s + dz * c
+					var box_x := clampf(lx, -v.y, v.y)
+					var box_z := clampf(lz, -v.z, v.z)
+					var ex := lx - box_x
+					var ez := lz - box_z
+					var e2 := ex * ex + ez * ez
+					if e2 < cap_r2:
+						if e2 < 0.0001:
+							var pen_x := v.y - absf(lx)
+							var pen_z := v.z - absf(lz)
+							if pen_x <= pen_z:
+								lx = (v.y + capsule_r) * (1.0 if lx >= 0.0 else -1.0)
+							else:
+								lz = (v.z + capsule_r) * (1.0 if lz >= 0.0 else -1.0)
+						else:
+							var inv_e := capsule_r / sqrt(e2)
+							lx = box_x + ex * inv_e
+							lz = box_z + ez * inv_e
+						nx = bp.x + lx * c + lz * s
+						nz = bp.z - lx * s + lz * c
+				else:
+					var reach_m := v.y + fallback_margin
+					if dx * dx + dz * dz < reach_m * reach_m:
+						return Vector3.INF
+	return Vector3(nx, next.y, nz)
 
 ## Mirrors GameState.get_faction_buildings semantics: destroyed buildings are excluded.
 func get_faction_buildings(faction_id: int, building_type: String = "", constructed_only: bool = false) -> Array:

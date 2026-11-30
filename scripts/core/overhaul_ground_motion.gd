@@ -12,6 +12,7 @@ const TERRAIN_HAZARDS := Terrain.CLIFF | Terrain.DEEP_WATER | Terrain.LAVA | Ter
 const REST_REFRESH_TICKS := 24
 const NPC_MIN_SEP := 0.74
 const NPC_MIN_SEP_SQ := NPC_MIN_SEP * NPC_MIN_SEP
+const NPC_BLD_CLEARANCE := 0.38
 ## Capsule radius plus one step of travel beyond a building collider's reach.
 const BUILDING_CONTACT_MARGIN := 1.2
 
@@ -72,9 +73,18 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 	if not nav._gates.is_empty() and not nav.has_gate_clearance(from, next):
 		_last_ground_y = NAN
 		return false
-	if spatial_index != null and _near_building_collider(spatial_index, next):
-		_last_ground_y = NAN
-		return false
+	if spatial_index != null:
+		var cleared: Vector3 = spatial_index.resolve_building_clearance(next, NPC_BLD_CLEARANCE, BUILDING_CONTACT_MARGIN)
+		if cleared == Vector3.INF:
+			_last_ground_y = NAN
+			return false
+		if cleared.x != next.x or cleared.z != next.z:
+			var clr_cell := nav.world_to_cell(cleared)
+			if (nav.terrain_flags(clr_cell) != 0 and (nav.contact_flags(cleared) & TERRAIN_HAZARDS) != 0) \
+					or (not nav._block_count.is_empty() and nav.is_cell_blocked(clr_cell)):
+				_last_ground_y = NAN
+				return false
+			next = cleared
 	var dest_y: float = nav.ground(next).y
 	var rise: float = dest_y - surface_y
 	var step_limit: float = tan(deg_to_rad(Terrain.MAX_SLOPE_DEGREES)) * horiz_len * delta + 0.01
@@ -91,13 +101,20 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 		_wall_ray.from = Vector3(from.x, surface_y + 0.9, from.z)
 		_wall_ray.to = Vector3(next.x + dir.x * 1.45, dest_y + 0.9, next.z + dir.z * 1.45)
 		var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(_wall_ray)
-		if not hit.is_empty() and not (hit["collider"] is CharacterBody3D):
+		if not hit.is_empty() and not (hit["collider"] is CharacterBody3D) \
+				and (spatial_index == null or not spatial_index.is_analytical_building(hit["collider"])):
 			_last_ray_pos = Vector3.INF
 			_last_ground_y = NAN
 			return false
 		_last_ray_pos = from
 	var sep: Vector3 = next if spatial_index == null else spatial_index.resolve_unit_separation(body, next, dest_y, NPC_MIN_SEP)
 	if sep.x != next.x or sep.z != next.z:
+		if spatial_index != null:
+			var sep_cleared: Vector3 = spatial_index.resolve_building_clearance(sep, NPC_BLD_CLEARANCE, BUILDING_CONTACT_MARGIN)
+			if sep_cleared == Vector3.INF:
+				_last_ground_y = NAN
+				return false
+			sep = sep_cleared
 		var sep_cell := nav.world_to_cell(sep)
 		if (nav.terrain_flags(sep_cell) != 0 and (nav.contact_flags(sep) & TERRAIN_HAZARDS) != 0) \
 				or (not nav._block_count.is_empty() and nav.is_cell_blocked(sep_cell)):
@@ -110,20 +127,6 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 	_lava_remaining = maxf(0.0, _lava_remaining - delta)
 	_last_ground_y = dest_y
 	return true
-
-
-## Walkable fields, pens and the Arena have no collider, so open-ground steps continue over them.
-## Other buildings hand the step to physics once it comes near their collider.
-static func _near_building_collider(spatial_index: RefCounted, at: Vector3) -> bool:
-	for b in spatial_index.query_buildings_in_radius(at, 5.0):
-		var reach: float = b.physics_reach
-		if reach < 0.0:
-			continue
-		var reach_m := reach + BUILDING_CONTACT_MARGIN
-		var offset: Vector3 = at - b.global_position
-		if offset.x * offset.x + offset.z * offset.z < reach_m * reach_m:
-			return true
-	return false
 
 
 func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool = false, velocity_scale: float = 1.0) -> void:
