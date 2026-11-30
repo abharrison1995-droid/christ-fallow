@@ -229,6 +229,59 @@ func query_units_in_radius(pos: Vector3, radius: float) -> Array:
 	return _cell_query(_unit_cells, pos, radius, "is_dead", INV_UNIT_CELL)
 
 
+func query_hostile_candidates_in_radius(pos: Vector3, radius: float, skip_faction: int) -> Array:
+	if _unit_cells.is_empty():
+		return []
+	var out: Array = []
+	var px := pos.x
+	var pz := pos.z
+	var lo_x := floori((px - radius) * INV_UNIT_CELL)
+	var lo_z := floori((pz - radius) * INV_UNIT_CELL)
+	var hi_x := floori((px + radius) * INV_UNIT_CELL)
+	var hi_z := floori((pz + radius) * INV_UNIT_CELL)
+	var r2 := radius * radius
+	var span_x := hi_x - lo_x + 1
+	var span_z := hi_z - lo_z + 1
+	if span_x * span_z > maxi(64, _unit_cells.size() * 4):
+		var keys := _unit_cells.keys()
+		keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			return a.x < b.x or (a.x == b.x and a.y < b.y))
+		var bounds := Rect2i(lo_x, lo_z, span_x, span_z)
+		for key: Vector2i in keys:
+			if bounds.has_point(key):
+				for raw: Variant in _unit_cells[key]:
+					if not is_instance_valid(raw):
+						continue
+					var m := raw as Node3D
+					if m == null or m.faction_id == skip_faction or m.is_dead or m.is_wounded or m.is_queued_for_deletion():
+						continue
+					var mp := m.global_position
+					var dx := mp.x - px
+					var dz := mp.z - pz
+					if dx * dx + dz * dz <= r2:
+						out.append(m)
+		return out
+	for cx in range(lo_x, hi_x + 1):
+		for cz in range(lo_z, hi_z + 1):
+			var key := Vector2i(cx, cz)
+			if not _unit_cells.has(key):
+				continue
+			var members: Array = _unit_cells[key]
+			for i in range(members.size()):
+				var raw: Variant = members[i]
+				if not is_instance_valid(raw):
+					continue
+				var m := raw as Node3D
+				if m == null or m.faction_id == skip_faction or m.is_dead or m.is_wounded or m.is_queued_for_deletion():
+					continue
+				var mp := m.global_position
+				var dx := mp.x - px
+				var dz := mp.z - pz
+				if dx * dx + dz * dz <= r2:
+					out.append(m)
+	return out
+
+
 func resolve_unit_separation(body: CharacterBody3D, next: Vector3, dest_y: float, min_sep: float) -> Vector3:
 	if _unit_cells.is_empty():
 		return next
@@ -532,6 +585,70 @@ func get_faction_buildings(faction_id: int, building_type: String = "", construc
 			if not _valid(arr[i]):
 				arr.remove_at(i)
 	return out
+
+func find_nearest_blueprint(faction_id: int, origin: Vector3, max_dist: float, weir_max_dist: float) -> Node:
+	var arr: Array = _faction_buildings.get(faction_id, [])
+	if arr.is_empty():
+		return null
+	var best: Node = null
+	var max_d2 := max_dist * max_dist
+	var weir_d2 := weir_max_dist * weir_max_dist
+	var best_d2 := weir_d2
+	for raw_b in arr:
+		if not is_instance_valid(raw_b):
+			continue
+		var b := raw_b as Node3D
+		if b == null or b.is_queued_for_deletion() or b.is_destroyed or b.hp <= 0.0 or b.is_constructed:
+			continue
+		var d2 := origin.distance_squared_to(b.global_position)
+		var limit2 := weir_d2 if b.building_type == "RIVER_FISH_WEIR" else max_d2
+		if d2 < minf(best_d2, limit2):
+			best_d2 = d2
+			best = b
+	return best
+
+
+func find_nearest_dropoff_pos(faction_id: int, types: Array[String], origin: Vector3, fallback_pos: Vector3) -> Vector3:
+	var best_pos := fallback_pos
+	var best_d2 := origin.distance_squared_to(fallback_pos)
+	var by_type: Dictionary = _faction_type_buildings.get(faction_id, {})
+	if by_type.is_empty():
+		return best_pos
+	for bt: String in types:
+		var arr: Array = by_type.get(bt, [])
+		for raw_b in arr:
+			if not is_instance_valid(raw_b):
+				continue
+			var b := raw_b as Node3D
+			if b == null or b.is_queued_for_deletion() or b.is_destroyed or b.hp <= 0.0 or not b.is_constructed:
+				continue
+			var bp := b.global_position
+			var d2 := origin.distance_squared_to(bp)
+			if d2 < best_d2:
+				best_d2 = d2
+				best_pos = bp
+	return best_pos
+
+
+func find_nearest_constructed_building(faction_id: int, building_type: String, origin: Vector3) -> Node3D:
+	var by_type: Dictionary = _faction_type_buildings.get(faction_id, {})
+	if by_type.is_empty():
+		return null
+	var arr: Array = by_type.get(building_type, [])
+	var best: Node3D = null
+	var best_d2 := INF
+	for raw_b in arr:
+		if not is_instance_valid(raw_b):
+			continue
+		var b := raw_b as Node3D
+		if b == null or b.is_queued_for_deletion() or b.is_destroyed or b.hp <= 0.0 or not b.is_constructed:
+			continue
+		var d2 := origin.distance_squared_to(b.global_position)
+		if d2 < best_d2:
+			best_d2 = d2
+			best = b
+	return best
+
 
 # ---------- internals ----------
 func _typed_buildings(fid: int, building: Node) -> Array:
