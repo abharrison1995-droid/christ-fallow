@@ -38,7 +38,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 ### Visual review decisions (26 November 2026)
 
 - **Arena controls.** The owner selected layout B. O5e uses left click to attack, `I` to inspect, right-drag to look, `F` for javelins, and `G` then `1–5` to issue warband orders. Run the planned Arena trials with A as the baseline and teach B in the opening tutorial. [Control spec](CURRENT_FEATURES.md#binding-alternatives-to-prototype)
-- **Map and world art.** The owner liked the map and radar preview, Awakening Valley and Sunbough Forest blockouts, and all eight G3 dressing references. Use the reviewed references. The owner approved the final map zoom-band captures. On 29 November 2026 the owner selected Candidate B for G3. W30 passes for travel. On 30 November 2026 the owner accepted the settlement and battle misses as an exception. [W30 status](#o10-w30-profiling-and-fixes) [O6](OVERHAUL_PLAN.md#o6--map-ui) · [G3](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
+- **Map and world art.** The owner liked the map and radar preview, Awakening Valley and Sunbough Forest blockouts, and all eight G3 dressing references. Use the reviewed references. The owner approved the final map zoom-band captures. On 29 November 2026 the owner selected Candidate B for G3 and approved its captures on 30 November 2026. W30 passes for travel. On 30 November 2026 the owner accepted the settlement and battle misses as an exception. [W30 status](#o10-w30-profiling-and-fixes) [O6](OVERHAUL_PLAN.md#o6--map-ui) · [G3](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
 - **Riding.** The owner liked the current Deer, Boar, and Mammoth rides and asked for Triceratops after Mammoth, then a flying mount. O11 still needs to settle the unlocks, flying species, and rider eligibility. [O11](OVERHAUL_PLAN.md#o11--mounted-units)
 
 ### Next actions
@@ -46,12 +46,12 @@ Read the resume section first. Then read the overhaul plan for the current phase
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Integrate the approved GV, O8, and O9 runtime assets through the asset lane.** The three asset-only commits are `a7029e5`, `c0049e0`, and `794f85a` on `overhaul-assets`. A merge-tree preflight matched all 136 changed paths without conflicts. Apply the approved asset changes to the gameplay checkout through the asset lane and run the post-integration checks. [GV qualification](#gv-promotion-qualification) · [O9 approval](#gate-gb-art-revisions)
+2. **GV, O8 and O9 runtime assets are integrated.** Commits `a7029e5`, `c0049e0` and `794f85a` came into `overhaul` with the O10 merge. [GV qualification](#gv-promotion-qualification) · [O9 approval](#gate-gb-art-revisions)
 
-3. **Qualify the selected O10 build.** The owner selected Candidate B, "Waymarks and Weather", on 29 November 2026. Its W30 work is on local `codex/o10-candidate-b` (worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b`) after `84a8a28`. The settlement work from `codex/o10-settlement` (`0fe48c9`, worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-st`) is merged into it. Nothing is tagged or pushed.
+3. **O10 is merged and its tag is pending.** Candidate B, "Waymarks and Weather", is in `overhaul` (fast-forward from `codex/o10-candidate-b` at `a533860`), with the settlement work from `codex/o10-settlement`. The owner approved G3 and the W30 exception on 30 November 2026. `overhaul-o10` is not tagged. The tag waits on the owner's decision about Rally's driver errors. Nothing is pushed. [Overhaul sweep](#overhaul-sweep-after-the-o10-merge)
    - **Travel passes W30.** The merged build (`mg1-tr`, 20,000 samples) measured 11.4 / 16.0 / 42.4 ms (median / p95 / max) with no hitch over 50 ms and 649 samples over 16.7 ms. [Travel hitches](#travel-hitches)
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](#merged-build) · [Remaining misses](#remaining-misses)
-   - **Remaining for O10:** get the owner's G3 approval of the Candidate B captures, then merge `codex/o10-candidate-b` into `overhaul`, rerun the sweep there, and tag `overhaul-o10`. The branch already contains the approved GV, O8 and O9 asset commits, so this merge also completes action 2.
+   - **Next:** merge the preserved O11 commits (`7199690`, `483dee6`) from `codex/o11-mounted-units`, then continue O11.
    - Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Combined verification](#o10-candidate-b-with-staged-colony-release) · [Crossing review](#o10-crossing-readability)
 4. **Prepare O11 Mounted Units.** The owner approved the design on 30 November 2026, recorded in `docs/O11_DESIGN.md` on local `codex/o11-mounted-units` (worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o11`, from `84a8a28`). Steps 1 and 2 (mount rules and data, and Levels 13-14) are committed at `7199690` and `483dee6` and reviewed. Later steps edit files that O10 also changes and wait for the O10 merge. The long pacing campaign for Levels 13 and 14 has not been run. Run only one Godot Vulkan job at a time across the worktrees. The agreed progression is Deer, Tusked Boar, Woolly Mammoth, Triceratops, then a flying mount. Decide the new unlocks, flying species, and which mounts carry the chieftain or warriors. Cover training and upkeep, squad orders, mounted combat, and takeoff and landing. Use the existing taming and riding path as the starting point. [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 
@@ -201,7 +201,7 @@ The revised gravel run passed 50 checks in `%TEMP%\cfo10s\r2\godot.log`. All sev
 
 ### O10 Gate G3 Candidate B
 
-**Status.** The owner selected Candidate B for O10 art direction on 29 November 2026. The playable commit is `0b410d7` on local `codex/o10-candidate-b`, with worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b`. It starts from gameplay commit `d9b1b1b` with the three approved asset commits `a7029e5`, `c0049e0` and `794f85a`, matching the shared O10 baseline `1896619`. The O10 exit is open pending G3 approval and integration. W30 passes for travel, and the owner accepted the settlement and battle misses as an exception. [W30 status](#o10-w30-profiling-and-fixes)
+**Status.** The owner selected Candidate B for O10 art direction on 29 November 2026. The playable commit is `0b410d7` on local `codex/o10-candidate-b`, with worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b`. It starts from gameplay commit `d9b1b1b` with the three approved asset commits `a7029e5`, `c0049e0` and `794f85a`, matching the shared O10 baseline `1896619`. The owner approved G3 on 30 November 2026 and the build is merged into `overhaul`. W30 passes for travel, and the owner accepted the settlement and battle misses as an exception. [W30 status](#o10-w30-profiling-and-fixes)
 
 #### Art direction: "Waymarks and Weather"
 
@@ -229,7 +229,7 @@ Candidate B reads the valley as a travelled land. Roads carry the strongest dres
 
 #### G3 recheck after W30
 
-On `28847fa`, the G3 review passed 91 checks (`g3w-checks`) and the gallery passed 58 checks and wrote 48 captures (`g3w-gallery`), both in `%TEMP%\cfo10w30`. Compared with the 29 November captures, I saw no change in terrain or dressing in the contact sheet. The four most different pairs showed changed mist, particles, unit positions and the home camp. The scripted opening places the home campfire differently in every gallery run, so the camp differs between runs. The contact sheet is `%TEMP%\cfo10w30\o10-g3-contact-sheet-28847fa.jpg`. The owner has not yet approved these captures.
+On `28847fa`, the G3 review passed 91 checks (`g3w-checks`) and the gallery passed 58 checks and wrote 48 captures (`g3w-gallery`), both in `%TEMP%\cfo10w30`. Compared with the 29 November captures, I saw no change in terrain or dressing in the contact sheet. The four most different pairs showed changed mist, particles, unit positions and the home camp. The scripted opening places the home campfire differently in every gallery run, so the camp differs between runs. The contact sheet is `%TEMP%\cfo10w30\o10-g3-contact-sheet-28847fa.jpg`. The owner approved these captures on 30 November 2026.
 
 #### Captures, clip and package
 
@@ -533,6 +533,14 @@ The merge of `codex/o10-settlement` takes its spatial index, ground motion and r
 These runs have no matched control of their own. The settlement and earlier battle comparisons are in the sections around this one.
 
 In the `mgr` sweep, 20 of 23 verifiers passed. `glb_assets` and `valley_assets` report the same errors as `rg8`. `skinned_lineages` failed "Both adults spawn in the nomadic pack". It passed four reruns unchanged (`sk1` to `sk4`). Below Level 3 a nomad pack can be one male, so two small packs can hold no female. That is the likely cause, but the failing run did not log the pack. The verifier now spawns its pack at Level 3, where packs hold at least two, and passes twice (`skf1`, `skf2`).
+
+#### Overhaul sweep after the O10 merge
+
+The `ov` sweep ran 23 verifiers on `overhaul` at `a533860` after a clean import. 21 passed, including `world_systems` 134, `campaign_save` 190, `campaign_ui` 143, `arena_trials` 135 and `overhaul_progression` 28. `glb_assets` logged the same errors as `mgr`. `valley_assets` logged one fewer (a boar Bite check). Both exit 1, the known asset-lane drift. The import marked 66 `.import` files as changed, but their contents match the commit.
+
+**Driver errors in `warband_rally`.** It exits 0 with all 50 checks, but logs 10,509 engine errors, 2,058 of them failed buffer creations (error -10). They start at its save and reload step. They appear on `cb5f01d`, `mgr` and `a533860`. `84a8a28` and `f989457` log three engine errors each with no error -10 (`rm1-*`), and `db0e980` logs none (`rm2`). Restoring the pre-batch radar on the merged build clears them (`rm3`). The verifier turns the render loop off around that step. With the loop left on, the same build logs none (`rlon`). Six warm and six cold reloads with rendering on also log none with either radar (`wr-*`). The radar change triggers the errors, but the mechanism is not proven. No code or verifier change was kept for this. `regress.ps1` counts only script errors, which is why earlier sweeps did not show it.
+
+A count of every `ov` log found no other Vulkan errors. Ten other verifiers log `f.is_null()` from `_save_to_cache` in `shader_rd.cpp`, up to 34 lines each. Earlier builds, including `base`, log the same line. `valley_assets` logs its asset failures.
 
 #### Battle pass on the merged build
 
