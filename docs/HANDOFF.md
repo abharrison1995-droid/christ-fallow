@@ -553,6 +553,9 @@ A count of every `ov` log found no other Vulkan errors. Ten other verifiers log 
 - **`arena_trials`, intermittent.** "A leader capsule can cross the rotated ring between both entrances" failed 1 of 4 merged runs and 0 of 3 old-build runs. It also failed in `rdk` and `rg4` before O11. The cause was not investigated.
 - **`campaign_ui --large-ui` fails on both builds.** 3 of 3 merged and 2 of 2 old. The leader's Inspector covers 61×14 px of the squad bar at 110% at 1600×900. There is no overlap at 90% or 100% (`insp1`). The 90% run passes 143 checks. Not fixed.
 
+- **Pacing campaign, not measured past Day 2.** The guided run to Day 53 (`o11m-pace-guided`) ended at Day 2 22.26 with the player tribe wiped out. Level 2 came at Day 1 09.55 and six armed warriors at Day 2 08.42. Levels 5 to 14, the first ride and the army of 30 are unmeasured. The settlement-first and combat-first openings were not run. Its four script errors are the opening probe moving a chieftain who no longer exists.
+- **The wipe-out is older than O11.** A scratch copy of the pacing script logged deaths and nearby enemies from one shared Day 2 save (`probes\day2.json`), through Day 3. The tribe was wiped out in 3 of 3 runs on `be10d62` (`pan1` to `pan3`), 3 of 3 on `a533860` (`pao1` to `pao3`) and 2 of 3 on `84a8a28` (`pab1` to `pab3`). The survivor lost 19 people. In the runs read in detail, two faction 3 units reached camp at about Day 2 17.6 and losses followed. The sample is too small to rule out that O10 made it worse. The scripted player issues no defensive orders during a raid. The O4b guided continuation (`cf-o4b-pace-guided-victoryfix-f0c24a`) reached Day 10 with 80 people, before the daily hiring limit. The cause is not known.
+
 #### Battle pass on the merged build
 
 None of these trials was kept. All are wall medians in ms for the 30-versus-30 case at 1600×900 defaults. Repeated runs of one build vary by about 0.7 ms or more.
