@@ -42,16 +42,21 @@ Work on the local `overhaul` branch. O0–O10 and O13 are complete, including th
 - [WorldGenerator](scripts/systems/world_generator.gd) · [WorldPlacement](scripts/core/world_placement.gd) — World population, teardown, terrain and seeded sites.
 - [SpatialIndex](scripts/core/spatial_index.gd) · [ValleyNavigation](scripts/core/valley_navigation.gd) — Spatial caches, obstacles and route queries.
 - [FactionController](scripts/systems/faction_controller.gd) · [ColonySimulation](scripts/core/colony_simulation.gd) · [TravellingGroups](scripts/core/travelling_groups.gd) — Live and distant rivals, physical raids, trade and scouts.
+- [Colony abstract combat](scripts/core/colony_abstract_combat.gd) — Distant military power, raids, scouts and battle outcomes.
 - [HumanUnit](scripts/entities/human_unit.gd) · [UnitCombatAI](scripts/entities/unit_combat_ai.gd) · [UnitAIRoutines](scripts/entities/unit_ai_routines.gd) · [UnitStats](scripts/entities/unit_stats.gd) — Unit lifecycle, tactics, work and derived stats.
-- [PlayerController](scripts/entities/player_controller.gd) — Chieftain input, movement, cameras, placement and combat.
-- [WildlifeEntity](scripts/entities/wildlife_entity.gd) · [BuildingEntity](scripts/entities/building_entity.gd) — Wildlife, taming, mounts, construction and damage stages.
+- [Human unit visuals](scripts/entities/human_unit_visuals.gd) · [Human unit serialization](scripts/entities/human_unit_serialization.gd) — Rigs, gear, wounds, death presentation and v5 snapshots.
+- [PlayerController](scripts/entities/player_controller.gd) — Chieftain input, movement and combat.
+- [Player build mode](scripts/entities/player_build_mode.gd) · [Player camera rig](scripts/entities/player_camera_rig.gd) — Blueprints, orbit, first-person and Arena spectating.
+- [WildlifeEntity](scripts/entities/wildlife_entity.gd) · [BuildingEntity](scripts/entities/building_entity.gd) — Wildlife, construction and damage stages.
+- [Wildlife husbandry](scripts/entities/wildlife_husbandry.gd) — Taming, pen routing, training, harvest and mount eligibility.
 - [CombatVFX](scripts/core/combat_vfx.gd) · [MeshFactory](scripts/core/mesh_factory.gd) — Hit feedback and imported/procedural meshes.
 
 ### UI
 
 - [HUDController](scripts/ui/hud_controller.gd) · [HUDPanels](scripts/ui/hud_panels.gd) — HUD input, panels, guide and world-input blocking.
 - [CampaignOverlays](scripts/ui/campaign_overlays.gd) · [FallowTheme](scripts/ui/fallow_theme.gd) — Pause, conquest, results and Bone Ledger / War Drum presentation.
-- [BuildDrawer](scripts/ui/drawers/build_drawer.gd) · [ColonyDrawer](scripts/ui/drawers/colony_drawer.gd) — Building catalogue and workforce, herds, crafting, outposts and Arena.
+- [BuildDrawer](scripts/ui/drawers/build_drawer.gd) · [ColonyDrawer](scripts/ui/drawers/colony_drawer.gd) — Building catalogue and Colony navigation, roster and crafting.
+- [Colony herds and outposts](scripts/ui/drawers/colony_drawer_herds.gd) · [Colony Arena](scripts/ui/drawers/colony_drawer_arena.gd) — Section builders, workforce readouts and bout controls.
 - [UnitInspector](scripts/ui/unit_inspector.gd) · [World Map](scripts/ui/world_map_overlay.gd) · [Valley Radar](scripts/ui/minimap_widget.gd) — Unit status, routes, fog, Rally and live sight.
 
 ### Verification entry points

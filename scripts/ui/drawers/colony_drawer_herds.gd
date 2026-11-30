@@ -1,0 +1,251 @@
+extends RefCounted
+## Fields & Herds, Outposts, and live workforce job descriptions.
+
+const Look = preload("res://scripts/ui/fallow_theme.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const WorkerAI = preload("res://scripts/entities/unit_ai_routines.gd")
+const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const CROP_ACTIONS := ["Sowing", "Tending", "Harvesting"]
+const CROP_APPROACHES := ["Going to sow", "Going to tend", "Going to harvest"]
+const CROP_READY := ["Ready to sow", "Ready to tend", "Ready to harvest"]
+const CROP_WAITS := {
+	Farming.CropWait.NO_FIELD: "No completed Crop Fields",
+	Farming.CropWait.OUT_OF_RANGE: "Crop Fields out of range",
+	Farming.CropWait.GROWING: "Waiting for crops to grow",
+	Farming.CropWait.CLAIMED: "Nearby field jobs claimed",
+	Farming.CropWait.BLOCKED: "Field approach blocked",
+}
+const WORK_ACTIVITIES := {
+	WorkerAI.WorkActivity.BUILD: "Building",
+	WorkerAI.WorkActivity.CRAFT: "Crafting",
+	WorkerAI.WorkActivity.HUNT: "Hunting",
+	WorkerAI.WorkActivity.FISH: "Fishing at River Fish Weir",
+	WorkerAI.WorkActivity.RESCUE: "Rescuing a wounded ally",
+	WorkerAI.WorkActivity.PRAY: "Praying",
+	WorkerAI.WorkActivity.TRAIN: "Training at Barracks",
+	WorkerAI.WorkActivity.NO_GATHER_TARGET: "Idle · No gathering target nearby",
+	WorkerAI.WorkActivity.NO_BARRACKS: "Idle · No completed Barracks",
+	WorkerAI.WorkActivity.THREAT: "Responding to danger",
+}
+const GATHER_ACTIVITIES := {
+	"BERRY_BUSH": "Foraging berries", "TREE": "Gathering Wood",
+	"FLINT": "Gathering Flint", "STONE": "Gathering Stone",
+}
+
+
+static func _populate_outposts_card(drawer: VBoxContainer) -> void:
+	var outposts: Array = GameState.get_faction_buildings(0, "OUTPOST", false)
+	if outposts.is_empty():
+		var empty_card: PanelContainer = drawer._card(drawer)
+		var lock_reason: String = GameState.get_building_lock_reason(0, "OUTPOST")
+		var msg := "No Regional Outposts built yet. Build one at an authored regional outpost site via [B] Build -> Settlement."
+		if not lock_reason.is_empty():
+			msg = "Regional Outposts unlock at Tribal Level 5 (%s). Place one on an authored regional outpost site." % lock_reason
+		var info_lbl := Look.label(msg, &"QuietLabel")
+		info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_card.add_child(info_lbl)
+		return
+
+	var available := []
+	for u in GameState.get_faction_units(0, true):
+		if u.is_leader or u.is_child or u.role == GameData.Role.WARRIOR or u.role == GameData.Role.TRAINEE:
+			continue
+		if u.get("is_wounded") == true or u.get("is_arena_combatant") == true:
+			continue
+		if u.has_method("is_out_of_commission") and u.is_out_of_commission():
+			continue
+		if str(u.get("assigned_outpost_id")).is_empty() and u.get("_porter_returning") != true:
+			available.append(u)
+
+	for outpost in outposts:
+		var site_id: String = str(outpost.get("outpost_site_id"))
+		var site := OutpostRules.site_by_id(GameState.valley_layout, site_id)
+		var res_key := OutpostRules.site_resource(site)
+		var card: PanelContainer = drawer._card(drawer, Look.GOLD if outpost.is_constructed else Look.EDGE)
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 6)
+		card.add_child(vb)
+
+		var title_txt := OutpostRules.site_label(site)
+		if not outpost.is_constructed:
+			title_txt += " (Blueprint)"
+		vb.add_child(Look.label(title_txt, &"SectionTitle", 18))
+
+		var stored_parts := PackedStringArray()
+		var storage: Dictionary = outpost.outpost_storage
+		for rk: String in storage:
+			var amt := float(storage[rk])
+			if amt > 0.0:
+				stored_parts.append("%.0f %s" % [amt, GameData.resource_label(rk)])
+		var stored_txt := ", ".join(stored_parts) if not stored_parts.is_empty() else "Empty"
+		var status_lbl := Look.label(
+			"Yield: %s  ·  Stored: %.0f / %.0f (%s)" % [
+				GameData.resource_label(res_key) if not res_key.is_empty() else "Regional",
+				OutpostRules.total_stored(storage),
+				GameData.OUTPOST_STORAGE_CAPACITY,
+				stored_txt,
+			],
+			&"QuietLabel",
+			14
+		)
+		status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vb.add_child(status_lbl)
+
+		var workers := OutpostRules.get_outpost_workers(GameState, 0, site_id)
+		var hdr := HBoxContainer.new()
+		hdr.add_theme_constant_override("separation", 10)
+		vb.add_child(hdr)
+		var w_lbl := Look.label("Stationed Workers: %d / %d" % [workers.size(), GameData.OUTPOST_MAX_WORKERS], &"QuietLabel", 14)
+		w_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hdr.add_child(w_lbl)
+		var assign_btn := Look.button("Assign Worker", func():
+			if available.is_empty():
+				return
+			var pick: Node = available[0]
+			if OutpostRules.assign_worker_to_outpost(GameState, pick, outpost):
+				drawer.refresh()
+		)
+		assign_btn.disabled = available.is_empty() or workers.size() >= GameData.OUTPOST_MAX_WORKERS
+		drawer.tag(assign_btn, "outpost-assign:" + site_id)
+		hdr.add_child(assign_btn)
+
+		for w in workers:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			vb.add_child(row)
+			var w_name := str(w.get("unit_name"))
+			if w.get("_porter_returning") == true:
+				w_name += " (Carrying goods home)"
+			var nl := Look.label(w_name, &"QuietLabel", 13)
+			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(nl)
+			var rec_btn := Look.button("Recall", func():
+				OutpostRules.recall_worker_from_outpost(w)
+				drawer.refresh()
+			)
+			drawer.tag(rec_btn, "outpost-recall:%d" % int(w.get("unit_id")))
+			row.add_child(rec_btn)
+
+
+static func _populate_farms(drawer: VBoxContainer) -> void:
+	var card: PanelContainer = drawer._card(drawer)
+	var stack := VBoxContainer.new()
+	card.add_child(stack)
+	drawer._farm_label = Look.label("")
+	drawer._farm_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(drawer._farm_label)
+	var harvest := Button.new()
+	harvest.text = "Harvest surplus livestock"
+	harvest.pressed.connect(func():
+		harvest.release_focus()
+		_harvest_livestock(drawer)
+	)
+	drawer.tag(harvest, "harvest-livestock")
+	stack.add_child(harvest)
+	_update_farm_status(drawer)
+
+
+static func _update_farm_status(drawer: VBoxContainer) -> void:
+	var lines := PackedStringArray()
+	var fields := GameState.get_faction_buildings(0, "CROP_FIELD", true)
+	var blocked_fields := {}
+	for unit in GameState.get_faction_units(0):
+		if unit._crop_retry_remaining > 0.0 and is_instance_valid(unit._crop_blocked_field):
+			blocked_fields[unit._crop_blocked_field] = true
+	for i in range(fields.size()):
+		var field: Node = fields[i]
+		var status: String = ["Fallow", "Growing · %d%%" % roundi(field.crop_progress / Farming.CROP_GROW_TIME * 100.0), "Ripe"][field.crop_stage]
+		var worker: Node = field.get_crop_worker()
+		var job := ""
+		if worker != null:
+			job = "  ·  %s · %s" % [worker.unit_name, _crop_action(field, worker)]
+		elif blocked_fields.has(field):
+			job = "  ·  Approach blocked"
+		elif field.crop_needs_work():
+			job = "  ·  %s" % CROP_READY[field.crop_stage]
+		lines.append("Crop Field %d  ·  %s%s" % [i + 1, status, job])
+	var pens := GameState.get_faction_buildings(0, "ANIMAL_PEN", true)
+	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(0, {}))
+	for i in range(pens.size()):
+		var herd: Array = pens[i].get_herd()
+		var trained := 0
+		for animal in herd:
+			if animal.is_trained_mount(0):
+				trained += 1
+		lines.append("Animal Pen %d  ·  %d/%d animals  ·  %d trained mounts" % [i + 1, herd.size(), pen_cap, trained])
+	drawer._farm_label.text = "\n".join(lines) if not lines.is_empty() else "Build a Crop Field or Animal Pen in [B] Build."
+
+
+static func _crop_action(field: Node, worker: Node) -> String:
+	var actions := CROP_ACTIONS if worker._is_working_this_frame else CROP_APPROACHES
+	return actions[field.crop_stage]
+
+
+static func _update_workforce_jobs(drawer: VBoxContainer, units: Array) -> void:
+	var fields := GameState.get_faction_buildings(0, "CROP_FIELD", true)
+	var lines := PackedStringArray()
+	for unit in units:
+		if unit.is_leader or unit.is_child or unit.role == GameData.Role.WARRIOR:
+			continue
+		lines.append("%s · %s" % [unit.unit_name, _worker_job(unit, fields)])
+	drawer._workforce_jobs_label.text = "\n".join(lines) if not lines.is_empty() else "No adult workers assigned."
+
+
+static func _worker_job(unit: Node, fields: Array) -> String:
+	if unit.is_arena_combatant:
+		return "In an Arena bout"
+	if unit.is_out_of_commission():
+		return "Recovering"
+	if unit._is_warhorn_militia():
+		return "Serving in the militia"
+	if unit._work_activity == WorkerAI.WorkActivity.THREAT:
+		return WORK_ACTIVITIES[WorkerAI.WorkActivity.THREAT]
+	match GameState.current_phase:
+		GameData.SchedulePhase.DUSK_HEARTH:
+			return "Dusk meal"
+		GameData.SchedulePhase.NIGHT_SLEEP:
+			return "Night rest"
+	if unit.get("_porter_returning") == true:
+		return "Carrying outpost goods home"
+	var outpost_id: String = str(unit.get("assigned_outpost_id"))
+	if not outpost_id.is_empty():
+		var site := OutpostRules.site_by_id(GameState.valley_layout, outpost_id)
+		return "Stationed at %s" % OutpostRules.site_label(site)
+	if unit._carry_amount > 0.0:
+		return "Hauling %s %s" % [str(snappedf(float(unit._carry_amount), 0.01)), String(unit._carry_type).capitalize()]
+	var field: Node = unit._crop_field
+	var field_index := fields.find(field) if is_instance_valid(field) else -1
+	if field_index >= 0 and field.get_crop_worker() == unit:
+		return "%s · Crop Field %d" % [_crop_action(field, unit), field_index + 1]
+	var activity: String = WORK_ACTIVITIES.get(unit._work_activity, "Idle")
+	if unit._work_activity == WorkerAI.WorkActivity.GATHER and is_instance_valid(unit._target_node):
+		activity = GATHER_ACTIVITIES.get(unit._target_node.get_meta("node_type", ""), "Gathering")
+	elif unit._work_activity == WorkerAI.WorkActivity.FISH and not unit._is_working_this_frame:
+		activity = "Heading to River Fish Weir"
+	var wait: String = CROP_WAITS.get(unit._crop_wait, "")
+	if unit._crop_wait == Farming.CropWait.BLOCKED and is_instance_valid(unit._crop_blocked_field):
+		var blocked_index := fields.find(unit._crop_blocked_field)
+		if blocked_index >= 0:
+			wait = "Crop Field %d approach blocked" % (blocked_index + 1)
+	return activity if wait.is_empty() else "%s · %s" % [activity, wait]
+
+
+static func _harvest_livestock(drawer: VBoxContainer) -> void:
+	for pen in GameState.get_faction_buildings(0, "ANIMAL_PEN", true):
+		if pen.harvest_surplus_livestock():
+			_update_farm_status(drawer)
+			return
+	GameState.push_log("Keep at least two adults of a species in the pen to breed.", "info")
+
+
+static func _outpost_signature() -> Array:
+	var sig: Array = [GameState.get_building_lock_reason(0, "OUTPOST")]
+	for outpost in GameState.get_faction_buildings(0, "OUTPOST", false):
+		var site_id: String = str(outpost.get("outpost_site_id"))
+		var workers := OutpostRules.get_outpost_workers(GameState, 0, site_id)
+		var worker_sig := []
+		for w in workers:
+			worker_sig.append([int(w.get("unit_id")), w.get("_porter_returning") == true])
+		sig.append([site_id, outpost.is_constructed, OutpostRules.total_stored(outpost.outpost_storage), worker_sig])
+	return sig
