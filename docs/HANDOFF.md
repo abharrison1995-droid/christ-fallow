@@ -39,7 +39,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 - **Arena controls.** The owner selected layout B. O5e uses left click to attack, `I` to inspect, right-drag to look, `F` for javelins, and `G` then `1–5` to issue warband orders. Run the planned Arena trials with A as the baseline and teach B in the opening tutorial. [Control spec](CURRENT_FEATURES.md#binding-alternatives-to-prototype)
 - **Map and world art.** The owner liked the map and radar preview, Awakening Valley and Sunbough Forest blockouts, and all eight G3 dressing references. Use the reviewed references. The owner approved the final map zoom-band captures. On 29 November 2026 the owner selected Candidate B for G3 and approved its captures on 30 November 2026. W30 passes for travel. On 30 November 2026 the owner accepted the settlement and battle misses as an exception. [W30 status](#o10-w30-profiling-and-fixes) [O6](OVERHAUL_PLAN.md#o6--map-ui) · [G3](OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
-- **Riding.** The owner liked the current Deer, Boar, and Mammoth rides and asked for Triceratops after Mammoth, then a flying mount. O11 still needs to settle the unlocks, flying species, and rider eligibility. [O11](OVERHAUL_PLAN.md#o11--mounted-units)
+- **Riding.** The owner liked the current Deer, Boar, and Mammoth rides and asked for Triceratops after Mammoth, then a flying mount. The approved [O11 design](O11_DESIGN.md) settles the unlocks, flying species, and rider eligibility. [O11](OVERHAUL_PLAN.md#o11--mounted-units)
 
 ### Next actions
 
@@ -51,9 +51,9 @@ Read the resume section first. Then read the overhaul plan for the current phase
 3. **O10 is complete and merged.** Candidate B, "Waymarks and Weather", is in `overhaul` (fast-forward from `codex/o10-candidate-b` at `a533860`), with the settlement work from `codex/o10-settlement`. The owner approved G3 and the W30 exception on 30 November 2026. The owner approved the local `overhaul-o10` tag on 30 November 2026 with Rally's driver errors as a known issue. Nothing is pushed. [Overhaul sweep](#overhaul-sweep-after-the-o10-merge)
    - **Travel passes W30.** The merged build (`mg1-tr`, 20,000 samples) measured 11.4 / 16.0 / 42.4 ms (median / p95 / max) with no hitch over 50 ms and 649 samples over 16.7 ms. [Travel hitches](#travel-hitches)
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](#merged-build) · [Remaining misses](#remaining-misses)
-   - **Next:** merge the preserved O11 commits (`7199690`, `483dee6`) from `codex/o11-mounted-units`, then continue O11.
+   - **Next:** continue O11 from step 3. Its first two steps are merged. [O11 merge checks](#o11-merge-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Combined verification](#o10-candidate-b-with-staged-colony-release) · [Crossing review](#o10-crossing-readability)
-4. **Prepare O11 Mounted Units.** The owner approved the design on 30 November 2026, recorded in `docs/O11_DESIGN.md` on local `codex/o11-mounted-units` (worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o11`, from `84a8a28`). Steps 1 and 2 (mount rules and data, and Levels 13-14) are committed at `7199690` and `483dee6` and reviewed. Later steps edit files that O10 also changes and wait for the O10 merge. The long pacing campaign for Levels 13 and 14 has not been run. Run only one Godot Vulkan job at a time across the worktrees. The agreed progression is Deer, Tusked Boar, Woolly Mammoth, Triceratops, then a flying mount. Decide the new unlocks, flying species, and which mounts carry the chieftain or warriors. Cover training and upkeep, squad orders, mounted combat, and takeoff and landing. Use the existing taming and riding path as the starting point. [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. The later steps are not built and no agent is assigned. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 
 ### GV promotion and O8 follow-up
 
@@ -542,6 +542,17 @@ The `ov` sweep ran 23 verifiers on `overhaul` at `a533860` after a clean import.
 
 A count of every `ov` log found no other Vulkan errors. Ten other verifiers log `f.is_null()` from `_save_to_cache` in `shader_rd.cpp`, up to 34 lines each. Earlier builds, including `base`, log the same line. `valley_assets` logs its asset failures.
 
+#### O11 merge checks
+
+`18d9766` merges `codex/o11-mounted-units` into `overhaul` with no conflicts. The `o11m-*` runs in `%TEMP%\cfo10w30` used that build and the launcher above. `regress.ps1` now also counts engine and GPU errors. No run logged a script error.
+
+- **O11 checks pass.** `overhaul_progression` 37, `perks_leveling` 108, `farming_taming`, `campaign_save` 190, `o4b_pressure` 48, `colony_upkeep` 29, `equipment_system` 221 and `world_economy` 57.
+- **Perks captures.** A scratch probe opened the drawer with `K` at 90% and 110% for Levels 1, 8, 12, 13 and 14. All 41 checks pass (`o11m-perkscaps`).
+- **Sweep.** The other gameplay checks pass apart from the items below. `glb_assets` and `valley_assets` still fail. Rally passes its 50 checks and still logs 10,428 engine errors.
+- **`opening_tutorial`, fixed.** It failed 3 of 4 merged runs. Pre-merge code failed 0 of 3 plain runs and 2 of 6 instrumented runs, and the merged code 0 of 6 instrumented. A wanderer within 4.5 m of the chieftain joins without a key press, after the check had saved its recruit count. It now counts when it checks the XP (`2848662`). Six reruns pass 94 checks (`tf1` to `tf6`).
+- **`arena_trials`, intermittent.** "A leader capsule can cross the rotated ring between both entrances" failed 1 of 4 merged runs and 0 of 3 old-build runs. It also failed in `rdk` and `rg4` before O11. The cause was not investigated.
+- **`campaign_ui --large-ui` fails on both builds.** 3 of 3 merged and 2 of 2 old. The leader's Inspector covers 61×14 px of the squad bar at 110% at 1600×900. There is no overlap at 90% or 100% (`insp1`). The 90% run passes 143 checks. Not fixed.
+
 #### Battle pass on the merged build
 
 None of these trials was kept. All are wall medians in ms for the 30-versus-30 case at 1600×900 defaults. Repeated runs of one build vary by about 0.7 ms or more.
@@ -611,7 +622,7 @@ Per-frame script time in steady battle (debug timers, `pt3-bt`, not committed) i
   | Battle wall median / sim speed | 18.4 ms / 1.00× | 18.5 ms / 1.00× | 18.1 ms / 1.00× |
 
   The cap does not remove the travel hitches. Most of them run one or two physics ticks, so they come from a single heavy frame rather than from catching up on ticks. A cap of 2 slows the grown settlement to 77% speed. The default is kept. The travel hitches were then profiled and fixed.
-- **Progression verifier, fixed.** `verify_overhaul_progression.gd` also failed on `84a8a28`, because it looked for a live leader in a rival camp that is now simplified at a distance. It releases the colony first, as three other verifiers do, and passes 28 checks (`rdp-overhaul_progression`). O11 keeps its own copy of this fault until the merge.
+- **Progression verifier, fixed.** `verify_overhaul_progression.gd` also failed on `84a8a28`, because it looked for a live leader in a rival camp that is now simplified at a distance. It releases the colony first, as three other verifiers do, and passes 28 checks (`rdp-overhaul_progression`). The O11 merge (`18d9766`) keeps this fix and passes 37 checks.
 - **Asset lane contract drift.** These checks also fail on `84a8a28`:
   - **Sleeping Hut doorway.** `verify_glb_assets.gd` fails two doorway checks because the O9 hut has no `Mat_DarkWood`.
   - **Watchtower.** `verify_valley_assets.gd` expects `SignalLight*`, but the O9 tower has `TowerBrazierLight` and `FlameMesh_Intact`. Its `ArrowOrigin_Main` also sits at y = 0.
@@ -1532,7 +1543,7 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 
 The [overhaul plan](OVERHAUL_PLAN.md) turns them into phases O0–O12, together with the building, asset and mounted-unit requirements. O13 was added later at the owner's request. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Map UI decisions](CURRENT_FEATURES.md#map-ui-interview-decisions) · [World decisions](CURRENT_FEATURES.md#world-and-environment-interview-decisions) · [Progression decisions](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) · [Combat decisions](CURRENT_FEATURES.md#combat-interview-decisions)
 
-**O11 mounted units** needs its own interview before it starts. Use the [reviewed riding order](OVERHAUL_PLAN.md#o11--mounted-units) as input.
+**O11 mounted units** has its own interview and an approved design. [O11 design](O11_DESIGN.md)
 
 - The owner's `/grillme` request refers to Matt Pocock's `grill-me` skill, which delegates the interview to `grilling`.
 - Both are installed in the local Codex skill directory and, for Claude Code, in `~/.claude/skills`.

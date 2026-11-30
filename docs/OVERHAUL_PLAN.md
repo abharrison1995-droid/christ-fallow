@@ -890,7 +890,7 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 1. Run a short `/grillme` interview with the owner first. Set the two unlock milestones, choose the flying species, and decide which mounts can carry the chieftain or warriors. Cover training and rank, Food upkeep, squad orders and formation, ground navigation, takeoff and landing, and how charges interact with momentum, zones, and armour.
 2. Implement on top of the O5 combat model and the O4b economy. Record the decisions in the brief.
 
-**Interview status (29 November 2026).** The 12 interview questions and 10 open risks are drafted from the current riding, combat, squad and save code. The draft waits for the owner's answers on local `codex/o11-mounted-units`. [Draft location and coordination](HANDOFF.md#next-actions)
+**Status (30 November 2026).** The owner answered the interview and approved the [design](O11_DESIGN.md). Steps 1 and 2 are merged into `overhaul` at `18d9766`. The later steps are not built. [Merge checks](HANDOFF.md#o11-merge-checks)
 
 **Exit.** The owner approves the mounted design. Verify the new unlock order, ground riding and flight, and warm and cold load of riders and mounted squads.
 
