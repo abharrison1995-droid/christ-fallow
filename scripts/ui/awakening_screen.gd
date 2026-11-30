@@ -55,7 +55,7 @@ func _ready() -> void:
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(detail)
 	var showcase := PanelContainer.new()
-	showcase.add_theme_stylebox_override("panel", Look.panel(Color("242c24"), Look.EDGE, 0))
+	showcase.add_theme_stylebox_override("panel", Look.panel(Color("241d17"), Look.LEDGER_EDGE, 0, 4))
 	detail.add_child(showcase)
 	_preview = MeshPreview.new()
 	_preview.custom_minimum_size = Vector2(0, 246)

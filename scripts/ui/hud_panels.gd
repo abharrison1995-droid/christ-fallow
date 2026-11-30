@@ -15,39 +15,100 @@ const DRAWER_LINKS := [
 ]
 
 
-static func make_panel_style(bg: Color = Color(0.08, 0.10, 0.086, 0.96), border: Color = Look.EDGE) -> StyleBoxFlat:
-	return Look.panel(bg, border, 14)
+static func make_panel_style(bg: Color = Color(0.082, 0.067, 0.055, 0.88), border: Color = Look.EDGE, pad: int = 10, radius: int = 5) -> StyleBoxFlat:
+	return Look.panel(bg, border, pad, radius)
+
+
+static func _make_whisper_style(alpha: float = 0.78) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.082, 0.067, 0.055, alpha)
+	st.border_color = Look.GOLD
+	st.border_width_left = 3
+	st.corner_radius_top_right = 4
+	st.corner_radius_bottom_right = 4
+	st.content_margin_left = 10
+	st.content_margin_right = 10
+	st.content_margin_top = 6
+	st.content_margin_bottom = 6
+	return st
+
+
+static func sync_event_panel_style(hud: Control) -> void:
+	if hud._event_panel == null:
+		return
+	if hud._event_expanded:
+		hud._event_panel.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.92), Look.EDGE, 10, 5))
+	else:
+		hud._event_panel.add_theme_stylebox_override("panel", _make_whisper_style(0.42))
 
 
 static func align_upper_hud(hud: Control) -> void:
 	var vp_size: Vector2 = hud.size if (hud.size.x > 0.0 and hud.size.y > 0.0) else hud.get_viewport_rect().size
-	var objective_top: float = (hud._top_bar as Control).get_rect().end.y + 6.0
-	var objective_height: float = maxf(38.0, (hud._objective_panel as Control).get_combined_minimum_size().y)
-	var below_objectives: float = objective_top + objective_height + 10.0
-	hud._objective_panel.offset_top = objective_top
-	hud._objective_panel.offset_bottom = objective_top + objective_height
-	hud._tutorial_panel.offset_top = below_objectives
-	hud._tutorial_panel.offset_bottom = below_objectives + 132.0
-	var build_banner_height: float = maxf(47.0, (hud._build_banner as Control).get_combined_minimum_size().y)
-	hud._build_banner.offset_top = below_objectives
-	hud._build_banner.offset_bottom = below_objectives + build_banner_height
-	var raid_top: float = below_objectives + build_banner_height + 10.0
+	var top_end_y: float = (hud._top_bar as Control).get_rect().end.y
+	if top_end_y <= 0.0:
+		top_end_y = 56.0
+	if is_instance_valid(hud._stockpile_popover):
+		hud._stockpile_popover.offset_top = top_end_y + 6.0
+		hud._stockpile_popover.offset_right = -20.0
+
+	var row2_top: float = top_end_y + 8.0
+	var objective_height: float = maxf(34.0, (hud._objective_panel as Control).get_combined_minimum_size().y)
+	hud._objective_panel.offset_top = row2_top
+	hud._objective_panel.offset_bottom = row2_top + objective_height
+	var objective_end_y: float = row2_top + objective_height
+
+	var tutorial_top: float = objective_end_y + 6.0
+	hud._tutorial_panel.offset_top = tutorial_top
+	hud._tutorial_panel.offset_bottom = tutorial_top + 132.0
+
+	var row3_y: float = maxf(objective_end_y, top_end_y) + 8.0
+	if hud._tutorial_panel.visible and vp_size.x < 1040.0:
+		row3_y = maxf(row3_y, hud._tutorial_panel.offset_bottom + 8.0)
+
+	if is_instance_valid(hud._shrine_ribbon) and hud._shrine_ribbon.visible:
+		var sr_h: float = maxf(40.0, (hud._shrine_ribbon as Control).get_combined_minimum_size().y)
+		hud._shrine_ribbon.offset_top = row3_y
+		hud._shrine_ribbon.offset_bottom = row3_y + sr_h
+		row3_y += sr_h + 6.0
+
+	if is_instance_valid(hud._waypoint_pill) and hud._waypoint_pill.visible:
+		var wp_h: float = maxf(32.0, (hud._waypoint_pill as Control).get_combined_minimum_size().y)
+		hud._waypoint_pill.offset_top = row3_y
+		hud._waypoint_pill.offset_bottom = row3_y + wp_h
+		row3_y += wp_h + 6.0
+
+	var build_banner_height: float = maxf(42.0, (hud._build_banner as Control).get_combined_minimum_size().y)
+	hud._build_banner.offset_top = row3_y
+	hud._build_banner.offset_bottom = row3_y + build_banner_height
+	var raid_top: float = row3_y + build_banner_height + 8.0
 	hud._raid_panel.offset_top = raid_top
 	hud._raid_panel.offset_bottom = raid_top
 
-	var minimap_left: float = minf(hud._minimap_panel.position.x, vp_size.x - 240.0) if hud._minimap_panel.size.x > 0.0 else (vp_size.x - 240.0)
+	var minimap_rect: Rect2 = (hud._minimap_panel as Control).get_rect()
+	var minimap_top: float = minimap_rect.position.y if minimap_rect.size.y > 0.0 else (vp_size.y - 246.0)
+	if is_instance_valid(hud._event_panel):
+		var ev_bottom: float = minimap_top - 8.0
+		var ev_h: float = 186.0 if hud._event_expanded else maxf(68.0, (hud._event_panel as Control).get_combined_minimum_size().y)
+		hud._event_panel.offset_bottom = ev_bottom - vp_size.y
+		hud._event_panel.offset_top = (ev_bottom - ev_h) - vp_size.y
+
+	var minimap_right: float = minimap_rect.end.x if minimap_rect.size.x > 0.0 else 224.0
 	var margin_x := 20.0
-	var right_limit: float = minimap_left - 12.0
-	var max_width: float = maxf(320.0, right_limit - margin_x)
-	var drawer_w: float = minf(1082.0, max_width)
-	var drawer_left: float = clampf((vp_size.x - drawer_w) * 0.5, margin_x, maxf(margin_x, right_limit - drawer_w))
-	var squad_top: float = minf(hud._squad_bar.position.y, vp_size.y - 158.0) if hud._squad_bar.size.y > 0.0 else (vp_size.y - 158.0)
-	var drawer_bottom: float = minf(vp_size.y * 0.82, squad_top - 6.0)
-	drawer_bottom = maxf(drawer_bottom, below_objectives + 120.0)
+	var left_limit: float = maxf(margin_x, minimap_right + 12.0)
+	var right_limit: float = vp_size.x - margin_x
+	var max_width: float = maxf(340.0, right_limit - left_limit)
+	var drawer_w: float = minf(1040.0, max_width)
+	var drawer_left: float = clampf((vp_size.x - drawer_w) * 0.5, left_limit, maxf(left_limit, right_limit - drawer_w))
+	var squad_top: float = minf(hud._squad_bar.position.y, vp_size.y - 160.0) if hud._squad_bar.size.y > 0.0 else (vp_size.y - 160.0)
+	var drawer_top: float = maxf(objective_end_y + 8.0, 96.0)
+	var drawer_bottom: float = maxf(drawer_top + 140.0, squad_top - 8.0)
 	hud._drawer_panel.offset_left = drawer_left
 	hud._drawer_panel.offset_right = drawer_left + drawer_w
-	hud._drawer_panel.offset_top = below_objectives
+	hud._drawer_panel.offset_top = drawer_top
 	hud._drawer_panel.offset_bottom = drawer_bottom
+
+	if is_instance_valid(hud._inspector_panel) and hud._inspector_panel.visible and hud._inspector_panel.has_method("_fit_panel_bounds"):
+		hud._inspector_panel._fit_panel_bounds()
 
 
 static func set_hud_visible(hud: Control, vis: bool) -> void:
@@ -57,97 +118,256 @@ static func set_hud_visible(hud: Control, vis: bool) -> void:
 	hud._minimap_panel.visible = vis
 	hud._event_panel.visible = vis
 	hud._squad_bar.visible = vis
+	if is_instance_valid(hud._shrine_ribbon):
+		hud._shrine_ribbon.visible = vis and hud._shrine_ribbon_timer > 0.0
 	if not vis:
 		hud.close_order_strip()
+		if hud.has_method("close_stockpile_popover"):
+			hud.close_stockpile_popover()
 		hud._world_map.close()
 		hud._build_banner.hide()
 		hud._inspector_panel.close()
 		hud._raid_panel.hide()
+		if is_instance_valid(hud._waypoint_pill):
+			hud._waypoint_pill.hide()
 		clear_hud_highlight(hud)
+	else:
+		sync_waypoint_hud(hud)
 
 
 static func build_top_bar(hud: Control) -> void:
 	hud._top_bar = PanelContainer.new()
-	hud._top_bar.add_theme_stylebox_override("panel", make_panel_style())
+	hud._top_bar.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.90), Look.EDGE, 8, 5))
+	hud._top_bar.anchor_left = 1.0
 	hud._top_bar.anchor_right = 1.0
-	hud._top_bar.offset_left = 20.0
-	hud._top_bar.offset_top = 18.0
-	hud._top_bar.offset_right = -260.0
+	hud._top_bar.anchor_top = 0.0
+	hud._top_bar.anchor_bottom = 0.0
+	hud._top_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hud._top_bar.offset_top = 14.0
+	hud._top_bar.offset_right = -20.0
+	hud._top_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud.add_child(hud._top_bar)
 
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 9)
-	hud._top_bar.add_child(stack)
-	var summary := HBoxContainer.new()
-	summary.add_theme_constant_override("separation", 18)
-	stack.add_child(summary)
-	hud._clock_label = Look.label("", &"SectionTitle", 19)
-	summary.add_child(hud._clock_label)
-	hud._pop_label = Look.label("", &"QuietLabel", 14)
-	hud._pop_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud._pop_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	summary.add_child(hud._pop_label)
-	hud._pause_btn = Look.button("Pause  P", hud._overlays.toggle_pause)
-	summary.add_child(hud._pause_btn)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	hud._top_bar.add_child(bar)
 
-	var resources := HBoxContainer.new()
-	resources.add_theme_constant_override("separation", 8)
-	stack.add_child(resources)
+	hud._clock_label = Look.label("", &"SectionTitle", 14)
+	hud._clock_label.add_theme_color_override("font_color", Look.BONE)
+	hud._clock_label.add_theme_font_override("font", Look.body_bold_font())
+	bar.add_child(hud._clock_label)
+
+	var sep1 := VSeparator.new()
+	sep1.modulate = Look.EDGE
+	bar.add_child(sep1)
+
+	hud._pop_label = Look.label("", &"QuietLabel", 13)
+	hud._pop_label.add_theme_font_override("font", Look.body_bold_font())
+	hud._pop_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	bar.add_child(hud._pop_label)
+
+	var sep2 := VSeparator.new()
+	sep2.modulate = Look.EDGE
+	bar.add_child(sep2)
+
 	for key in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
-		var tile := PanelContainer.new()
-		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("panel", Look.panel(Look.SURFACE, Look.EDGE, 5, 4))
-		resources.add_child(tile)
+		var chip := PanelContainer.new()
+		chip.add_theme_stylebox_override("panel", Look.panel(Color(0.125, 0.098, 0.078, 0.92), Color(0.36, 0.28, 0.20, 0.85), 4, 4))
+		chip.mouse_filter = Control.MOUSE_FILTER_STOP
+		chip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		chip.tooltip_text = "%s — click for Stockpile & Production details" % str(key).capitalize()
+		chip.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				var pc: Node = GameState.player_controller
+				if pc == null or not pc.get("is_build_mode") == true:
+					hud.toggle_stockpile_popover()
+				chip.accept_event()
+		)
+		bar.add_child(chip)
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		tile.add_child(row)
-		row.add_child(Look.label(str(key).capitalize(), &"QuietLabel", 13))
-		var amount: Label = Look.label("0", &"SectionTitle", 18)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip.add_child(row)
+		var tex: Texture2D = Look.icon_texture("res_%s" % key)
+		if tex != null:
+			var ico := TextureRect.new()
+			ico.texture = tex
+			ico.custom_minimum_size = Vector2(18, 18)
+			ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(ico)
+		else:
+			var fallback_lbl := Look.label(str(key).substr(0, 2).to_upper(), &"QuietLabel", 11)
+			fallback_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(fallback_lbl)
+		var amount: Label = Look.label("0", &"QuietLabel", 14)
+		amount.add_theme_font_override("font", Look.body_bold_font())
+		amount.add_theme_color_override("font_color", Look.BONE)
+		amount.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(amount)
 		hud._resource_values[key] = amount
 
-	var navigation := HBoxContainer.new()
-	stack.add_child(navigation)
-	for item in DRAWER_LINKS:
-		var tab: String = str(item[2])
-		var button: Button = Look.button("%s  %s" % [item[0], item[1]], func(): hud.toggle_drawer(tab))
-		button.toggle_mode = true
-		navigation.add_child(button)
-		hud._drawer_links[tab] = button
-	hud._stock_label = Look.label("", &"QuietLabel", 13)
-	hud._stock_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud._stock_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	hud._stock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	navigation.add_child(hud._stock_label)
+	hud._stockpile_toggle_btn = Look.button("Armory ▾", hud.toggle_stockpile_popover)
+	hud._stockpile_toggle_btn.toggle_mode = true
+	hud._stockpile_toggle_btn.tooltip_text = "Show Stockpile, Tech Tier & Tribe Stats"
+	hud._stockpile_toggle_btn.add_theme_font_size_override("font_size", 12)
+	hud._stockpile_toggle_btn.pressed.connect(func(): hud._stockpile_toggle_btn.release_focus())
+	bar.add_child(hud._stockpile_toggle_btn)
 
+	hud._pause_btn = Look.button("Pause  P", hud._overlays.toggle_pause)
+	hud._pause_btn.add_theme_font_size_override("font_size", 12)
+	bar.add_child(hud._pause_btn)
+
+	# Floating Stockpile & Production Popover (hidden by default; keeps Row 1 slim)
+	hud._stockpile_popover = PanelContainer.new()
+	hud._stockpile_popover.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.96), Look.GOLD, 12, 5))
+	hud._stockpile_popover.anchor_left = 1.0
+	hud._stockpile_popover.anchor_right = 1.0
+	hud._stockpile_popover.anchor_top = 0.0
+	hud._stockpile_popover.anchor_bottom = 0.0
+	hud._stockpile_popover.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hud._stockpile_popover.offset_right = -20.0
+	hud._stockpile_popover.offset_top = 62.0
+	hud._stockpile_popover.visible = false
+	hud._stockpile_popover.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud.add_child(hud._stockpile_popover)
+
+	var pop_vb := VBoxContainer.new()
+	pop_vb.add_theme_constant_override("separation", 8)
+	hud._stockpile_popover.add_child(pop_vb)
+	var pop_hdr := HBoxContainer.new()
+	pop_vb.add_child(pop_hdr)
+	var pop_title := Look.label("Stockpile & Tribe Telemetry", &"SectionTitle", 16)
+	pop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pop_hdr.add_child(pop_title)
+	var pop_close := Look.button("Close", hud.close_stockpile_popover)
+	pop_close.add_theme_font_size_override("font_size", 12)
+	pop_hdr.add_child(pop_close)
+	hud._popover_summary_label = Look.label("", &"QuietLabel", 13)
+	pop_vb.add_child(hud._popover_summary_label)
+	hud._stock_label = Look.label("", &"QuietLabel", 13)
+	pop_vb.add_child(hud._stock_label)
+	var pop_grid := GridContainer.new()
+	pop_grid.columns = 4
+	pop_grid.add_theme_constant_override("h_separation", 12)
+	pop_grid.add_theme_constant_override("v_separation", 6)
+	pop_vb.add_child(pop_grid)
+	for key in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
+		var item := HBoxContainer.new()
+		item.add_theme_constant_override("separation", 6)
+		pop_grid.add_child(item)
+		var p_tex: Texture2D = Look.icon_texture("res_%s" % key)
+		if p_tex != null:
+			var p_ico := TextureRect.new()
+			p_ico.texture = p_tex
+			p_ico.custom_minimum_size = Vector2(18, 18)
+			p_ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			p_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			item.add_child(p_ico)
+		item.add_child(Look.label(str(key).capitalize(), &"QuietLabel", 13))
+		var val_lbl := Look.label("0", &"", 14)
+		val_lbl.add_theme_font_override("font", Look.body_bold_font())
+		item.add_child(val_lbl)
+		hud._popover_resource_values[key] = val_lbl
+
+	# Row 2 (Left, below Row 1): Whisper Objective Rail
 	hud._objective_panel = PanelContainer.new()
-	hud._objective_panel.add_theme_stylebox_override("panel", Look.panel(Color(0.09, 0.115, 0.095, 0.93), Look.EDGE, 9))
-	hud._objective_panel.anchor_right = 1.0
-	hud._objective_panel.offset_left = 20
-	hud._objective_panel.offset_top = 157
-	hud._objective_panel.offset_right = -260
+	hud._objective_panel.add_theme_stylebox_override("panel", _make_whisper_style(0.80))
+	hud._objective_panel.anchor_left = 0.0
+	hud._objective_panel.anchor_right = 0.0
+	hud._objective_panel.anchor_top = 0.0
+	hud._objective_panel.anchor_bottom = 0.0
+	hud._objective_panel.offset_left = 20.0
+	hud._objective_panel.offset_top = 64.0
+	hud._objective_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud.add_child(hud._objective_panel)
 	var objectives := HBoxContainer.new()
+	objectives.add_theme_constant_override("separation", 10)
 	hud._objective_panel.add_child(objectives)
-	hud._objective_label = Look.label("", &"QuietLabel", 14)
-	hud._objective_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._objective_label = Look.label("", &"QuietLabel", 13)
+	hud._objective_label.add_theme_color_override("font_color", Look.BONE)
 	hud._objective_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hud._objective_label.custom_minimum_size.x = 340.0
 	objectives.add_child(hud._objective_label)
-	hud._grace_label = Look.label("", &"SectionTitle", 15)
+	hud._grace_label = Look.label("", &"SectionTitle", 13)
+	hud._grace_label.add_theme_font_override("font", Look.body_bold_font())
 	objectives.add_child(hud._grace_label)
+	hud._objective_collapse_btn = Look.button("Hide", hud.toggle_objective_collapsed)
+	hud._objective_collapse_btn.add_theme_font_size_override("font_size", 11)
+	objectives.add_child(hud._objective_collapse_btn)
+
+	# Row 3a (Center, below Row 2): O10 Shrine Victory Ribbon (0 px when hidden)
+	hud._shrine_ribbon = PanelContainer.new()
+	var ribbon_style := Look.panel(Color(0.11, 0.082, 0.058, 0.94), Look.GOLD, 8, 4)
+	ribbon_style.border_width_left = 0
+	ribbon_style.border_width_right = 0
+	ribbon_style.border_width_top = 2
+	ribbon_style.border_width_bottom = 2
+	hud._shrine_ribbon.add_theme_stylebox_override("panel", ribbon_style)
+	hud._shrine_ribbon.anchor_left = 0.5
+	hud._shrine_ribbon.anchor_right = 0.5
+	hud._shrine_ribbon.offset_left = -260.0
+	hud._shrine_ribbon.offset_right = 260.0
+	hud._shrine_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._shrine_ribbon.hide()
+	hud.add_child(hud._shrine_ribbon)
+	var ribbon_vb := VBoxContainer.new()
+	ribbon_vb.add_theme_constant_override("separation", 2)
+	ribbon_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._shrine_ribbon.add_child(ribbon_vb)
+	hud._shrine_title_label = Look.label("Shrine Consecrated", &"SectionTitle", 17)
+	hud._shrine_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud._shrine_title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon_vb.add_child(hud._shrine_title_label)
+	hud._shrine_detail_label = Look.label("", &"QuietLabel", 13)
+	hud._shrine_detail_label.add_theme_color_override("font_color", Look.BONE)
+	hud._shrine_detail_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud._shrine_detail_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon_vb.add_child(hud._shrine_detail_label)
+
+	# Row 3b (Center, below Row 2 / Shrine Ribbon): O6 Waypoint ETA / Auto-Travel Pill
+	hud._waypoint_pill = PanelContainer.new()
+	hud._waypoint_pill.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.88), Look.GOLD, 6, 4))
+	hud._waypoint_pill.anchor_left = 0.5
+	hud._waypoint_pill.anchor_right = 0.5
+	hud._waypoint_pill.offset_left = -180.0
+	hud._waypoint_pill.offset_right = 180.0
+	hud._waypoint_pill.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud._waypoint_pill.hide()
+	hud.add_child(hud._waypoint_pill)
+	hud._waypoint_hud_row = HBoxContainer.new()
+	hud._waypoint_hud_row.add_theme_constant_override("separation", 8)
+	hud._waypoint_hud_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	hud._waypoint_hud_row.visible = false
+	hud._waypoint_pill.add_child(hud._waypoint_hud_row)
+	hud._waypoint_dist_label = Look.label("", &"QuietLabel", 13)
+	hud._waypoint_dist_label.add_theme_color_override("font_color", Look.GOLD)
+	hud._waypoint_dist_label.add_theme_font_override("font", Look.body_bold_font())
+	hud._waypoint_hud_row.add_child(hud._waypoint_dist_label)
+	hud._auto_travel_hud_label = Look.label("Auto-Travel", &"QuietLabel", 12)
+	hud._auto_travel_hud_label.add_theme_color_override("font_color", Look.ICE)
+	hud._auto_travel_hud_label.visible = false
+	hud._waypoint_hud_row.add_child(hud._auto_travel_hud_label)
+	var wp_clear := Look.button("✕", func(): hud.clear_world_waypoint())
+	wp_clear.tooltip_text = "Clear Waypoint"
+	wp_clear.add_theme_font_size_override("font_size", 11)
+	wp_clear.pressed.connect(func(): wp_clear.release_focus())
+	hud._waypoint_hud_row.add_child(wp_clear)
 
 
 static func build_tutorial_panel(hud: Control) -> void:
 	hud._tutorial_panel = PanelContainer.new()
-	hud._tutorial_panel.add_theme_stylebox_override("panel", make_panel_style(Color(0.09, 0.115, 0.09, 0.96), Color("687454")))
+	hud._tutorial_panel.add_theme_stylebox_override("panel", _make_whisper_style(0.88))
 	hud._tutorial_panel.anchor_left = 0.0
 	hud._tutorial_panel.anchor_right = 0.0
 	hud._tutorial_panel.anchor_top = 0.0
 	hud._tutorial_panel.anchor_bottom = 0.0
 	hud._tutorial_panel.offset_left = 20.0
-	hud._tutorial_panel.offset_top = 205.0
-	hud._tutorial_panel.offset_right = 371.0
-	hud._tutorial_panel.offset_bottom = 332.0
+	hud._tutorial_panel.offset_top = 104.0
+	hud._tutorial_panel.offset_right = 372.0
+	hud._tutorial_panel.offset_bottom = 234.0
 	hud.add_child(hud._tutorial_panel)
 
 	var vb := VBoxContainer.new()
@@ -158,9 +378,9 @@ static func build_tutorial_panel(hud: Control) -> void:
 	hdr.add_theme_constant_override("separation", 8)
 	vb.add_child(hdr)
 
-	hud._tutorial_title = Look.label("", &"SectionTitle", 18)
+	hud._tutorial_title = Look.label("", &"SectionTitle", 16)
 	hud._tutorial_title.text = "Awakening Guide (Step 1/5)"
-	hud._tutorial_title.add_theme_color_override("font_color", Look.MOSS)
+	hud._tutorial_title.add_theme_color_override("font_color", Look.GOLD)
 	hud._tutorial_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(hud._tutorial_title)
 
@@ -183,28 +403,28 @@ static func build_tutorial_panel(hud: Control) -> void:
 	hud._tutorial_progress = Label.new()
 	hud._tutorial_progress.text = "[ ] Recruit tribesfolk (0/3)"
 	hud._tutorial_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud._tutorial_progress.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48))
+	hud._tutorial_progress.add_theme_color_override("font_color", Color("f4cc7e"))
 	hud._tutorial_progress.add_theme_font_size_override("font_size", 12)
 	vb.add_child(hud._tutorial_progress)
 
 
 static func build_mode_banner(hud: Control) -> void:
 	hud._build_banner = PanelContainer.new()
-	hud._build_banner.add_theme_stylebox_override("panel", make_panel_style(Look.SURFACE, Look.GOLD))
+	hud._build_banner.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.92), Look.GOLD, 8, 5))
 	hud._build_banner.anchor_left = 0.5
 	hud._build_banner.anchor_right = 0.5
 	hud._build_banner.anchor_top = 0.0
 	hud._build_banner.anchor_bottom = 0.0
-	hud._build_banner.offset_left = -310.0
-	hud._build_banner.offset_right = 310.0
-	hud._build_banner.offset_top = 204.0
+	hud._build_banner.offset_left = -300.0
+	hud._build_banner.offset_right = 300.0
+	hud._build_banner.offset_top = 112.0
 	hud._build_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._build_banner.visible = false
 	hud.add_child(hud._build_banner)
 
 	hud._build_banner_label = Label.new()
 	hud._build_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud._build_banner_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.52))
+	hud._build_banner_label.add_theme_color_override("font_color", Color("f6d48a"))
 	hud._build_banner_label.add_theme_font_size_override("font_size", 13)
 	hud._build_banner.add_child(hud._build_banner_label)
 
@@ -232,18 +452,20 @@ static func sync_build_banner(hud: Control) -> void:
 
 static func build_minimap(hud: Control) -> void:
 	hud._minimap_panel = PanelContainer.new()
-	hud._minimap_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	hud._minimap_panel.offset_left = -240
-	hud._minimap_panel.offset_right = -20
-	hud._minimap_panel.offset_top = 18
+	hud._minimap_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	hud._minimap_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hud._minimap_panel.offset_left = 20.0
+	hud._minimap_panel.offset_right = 224.0
+	hud._minimap_panel.offset_top = -242.0
+	hud._minimap_panel.offset_bottom = -18.0
 	hud._minimap_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud._minimap_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	hud._minimap_panel.tooltip_text = "Open World Map [M]"
 	hud._minimap_panel.gui_input.connect(hud._on_radar_input)
-	hud._minimap_panel.add_theme_stylebox_override("panel", Look.panel(Look.INK, Look.EDGE, 8))
+	hud._minimap_panel.add_theme_stylebox_override("panel", Look.panel(Color(0.082, 0.067, 0.055, 0.92), Look.EDGE, 8, 12))
 	hud.add_child(hud._minimap_panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 3)
+	stack.add_theme_constant_override("separation", 4)
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._minimap_panel.add_child(stack)
 
@@ -251,16 +473,16 @@ static func build_minimap(hud: Control) -> void:
 	header.add_theme_constant_override("separation", 6)
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(header)
-	var title: Label = Look.label("Valley Radar  [M]", &"SectionTitle", 16)
+	var title: Label = Look.label("Radar  [M]", &"SectionTitle", 14)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(title)
 	hud._radar_range_btn = Look.button("150 m", hud._on_radar_range_pressed)
 	hud._radar_range_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud._radar_range_btn.tooltip_text = "Toggle radar range (80 m / 150 m)"
-	hud._radar_range_btn.add_theme_font_size_override("font_size", 12)
+	hud._radar_range_btn.add_theme_font_size_override("font_size", 11)
 	for state_name: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var base_col: Color = Color("252b25") if state_name == "normal" else (Color("3c4033") if state_name == "hover" else Color("614a2e"))
+		var base_col: Color = Color("1f1914") if state_name == "normal" else (Color("342920") if state_name == "hover" else Color("5a2e1d"))
 		var edge_col: Color = Look.EDGE if state_name == "normal" else Look.GOLD
 		var st: StyleBoxFlat = Look.panel(base_col, edge_col, 2, 4)
 		st.content_margin_left = 7
@@ -271,25 +493,9 @@ static func build_minimap(hud: Control) -> void:
 
 	var minimap := Control.new()
 	minimap.set_script(MinimapWidget)
-	minimap.custom_minimum_size = Vector2(180, 166)
+	minimap.custom_minimum_size = Vector2(188, 188)
 	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(minimap)
-
-	hud._waypoint_hud_row = HBoxContainer.new()
-	hud._waypoint_hud_row.add_theme_constant_override("separation", 6)
-	hud._waypoint_hud_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud._waypoint_hud_row.visible = false
-	stack.add_child(hud._waypoint_hud_row)
-	hud._waypoint_dist_label = Look.label("", &"QuietLabel", 12)
-	hud._waypoint_dist_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud._waypoint_dist_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud._waypoint_dist_label.add_theme_color_override("font_color", Look.GOLD)
-	hud._waypoint_hud_row.add_child(hud._waypoint_dist_label)
-	hud._auto_travel_hud_label = Look.label("Auto-Travel", &"QuietLabel", 12)
-	hud._auto_travel_hud_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud._auto_travel_hud_label.add_theme_color_override("font_color", Color("86e2cb"))
-	hud._auto_travel_hud_label.visible = false
-	hud._waypoint_hud_row.add_child(hud._auto_travel_hud_label)
 
 
 static func sync_radar_range_button(hud: Control) -> void:
@@ -307,6 +513,9 @@ static func sync_waypoint_hud(hud: Control) -> void:
 	var wp: Variant = hud.get_world_waypoint()
 	if not GameState.game_active or not (wp is Vector3):
 		hud._waypoint_hud_row.visible = false
+		if is_instance_valid(hud._waypoint_pill) and hud._waypoint_pill.visible:
+			hud._waypoint_pill.hide()
+			hud._align_upper_hud()
 		return
 	var target: Vector3 = wp as Vector3
 	var leader := GameState.get_faction_leader(0) as Node3D
@@ -318,29 +527,41 @@ static func sync_waypoint_hud(hud: Control) -> void:
 	if hud._auto_travel_hud_label != null:
 		hud._auto_travel_hud_label.visible = auto_on
 	hud._waypoint_hud_row.visible = true
+	if is_instance_valid(hud._waypoint_pill) and not hud._waypoint_pill.visible:
+		hud._waypoint_pill.show()
+		hud._align_upper_hud()
 
 
 static func build_log_panel(hud: Control) -> void:
 	hud._event_panel = PanelContainer.new()
 	hud._event_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	hud._event_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hud._event_panel.offset_left = 20
-	hud._event_panel.offset_right = 308
-	hud._event_panel.offset_top = -111
-	hud._event_panel.offset_bottom = -18
+	hud._event_panel.offset_right = 356
+	hud._event_panel.offset_top = -322
+	hud._event_panel.offset_bottom = -250
+	sync_event_panel_style(hud)
 	hud.add_child(hud._event_panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 6)
+	stack.add_theme_constant_override("separation", 4)
 	hud._event_panel.add_child(stack)
 	hud._event_toggle = Look.button("Event Log  +", hud._toggle_event_log)
 	hud._event_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hud._event_toggle.add_theme_font_size_override("font_size", 12)
 	stack.add_child(hud._event_toggle)
+	hud._prev_event = Look.label("", &"QuietLabel", 12)
+	hud._prev_event.custom_minimum_size.y = 18
+	hud._prev_event.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._prev_event.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hud._prev_event.hide()
+	stack.add_child(hud._prev_event)
 	hud._latest_event = Look.label("", &"QuietLabel", 13)
-	hud._latest_event.custom_minimum_size.y = 23
+	hud._latest_event.custom_minimum_size.y = 20
 	hud._latest_event.mouse_filter = Control.MOUSE_FILTER_PASS
 	hud._latest_event.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	stack.add_child(hud._latest_event)
 	hud._log_box = RichTextLabel.new()
-	hud._log_box.add_theme_font_size_override("normal_font_size", 14)
+	hud._log_box.add_theme_font_size_override("normal_font_size", 13)
 	hud._log_box.scroll_following = true
 	hud._log_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hud._log_box.hide()
@@ -349,87 +570,93 @@ static func build_log_panel(hud: Control) -> void:
 
 static func build_squad_bar(hud: Control) -> void:
 	hud._squad_bar = PanelContainer.new()
-	hud._squad_bar.add_theme_stylebox_override("panel", make_panel_style())
-	hud._squad_bar.anchor_left = 0.5
-	hud._squad_bar.anchor_right = 0.5
+	hud._squad_bar.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.90), Look.EDGE, 10, 6))
+	hud._squad_bar.anchor_left = 1.0
+	hud._squad_bar.anchor_right = 1.0
 	hud._squad_bar.anchor_top = 1.0
 	hud._squad_bar.anchor_bottom = 1.0
+	hud._squad_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	hud._squad_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hud._squad_bar.offset_left = -350.0
-	hud._squad_bar.offset_top = -158.0
-	hud._squad_bar.offset_right = 350.0
+	hud._squad_bar.offset_right = -20.0
 	hud._squad_bar.offset_bottom = -18.0
 	hud.add_child(hud._squad_bar)
 
 	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
 	hud._squad_bar.add_child(vb)
 
+	# Row A: Compact Chieftain Vitals + Wound chip + Quick Controls
 	var top_r := HBoxContainer.new()
-	top_r.add_theme_constant_override("separation", 12)
+	top_r.add_theme_constant_override("separation", 10)
 	vb.add_child(top_r)
 
 	var identity := VBoxContainer.new()
-	identity.custom_minimum_size.x = 105
+	identity.custom_minimum_size.x = 104
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	identity.alignment = BoxContainer.ALIGNMENT_CENTER
 	identity.add_theme_constant_override("separation", 0)
 	top_r.add_child(identity)
-	hud._leader_name_label = Look.label("Leader", &"SectionTitle", 18)
+	hud._leader_name_label = Look.label("Leader", &"SectionTitle", 16)
 	hud._leader_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	identity.add_child(hud._leader_name_label)
-	hud._leader_weapon_label = Look.label("", &"QuietLabel", 13)
+	hud._leader_weapon_label = Look.label("", &"QuietLabel", 12)
 	hud._leader_weapon_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	identity.add_child(hud._leader_weapon_label)
 	hud._leader_wound_readout = CombatMarks.add_wound_readout(top_r)
 
 	var meters := VBoxContainer.new()
-	meters.custom_minimum_size.x = 193
+	meters.custom_minimum_size.x = 186
 	meters.alignment = BoxContainer.ALIGNMENT_CENTER
-	meters.add_theme_constant_override("separation", 0)
+	meters.add_theme_constant_override("separation", 2)
 	top_r.add_child(meters)
 	var hp_row := HBoxContainer.new()
+	hp_row.add_theme_constant_override("separation", 6)
 	meters.add_child(hp_row)
 	hud._leader_hp_bar = ProgressBar.new()
-	hud._leader_hp_bar.custom_minimum_size.y = 7
+	hud._leader_hp_bar.custom_minimum_size = Vector2(78, 7)
 	hud._leader_hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._leader_hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hud._leader_hp_bar.show_percentage = false
 	hud._leader_hp_bar.value = 100.0
 	hp_row.add_child(hud._leader_hp_bar)
-	hud._leader_hp_label = Look.label("100 / 100 HP", &"QuietLabel", 15)
-	hud._leader_hp_label.custom_minimum_size.x = 107
+	hud._leader_hp_label = Look.label("100 / 100 HP", &"QuietLabel", 13)
+	hud._leader_hp_label.add_theme_font_override("font", Look.body_bold_font())
+	hud._leader_hp_label.add_theme_color_override("font_color", Look.BONE)
+	hud._leader_hp_label.custom_minimum_size.x = 96
 	hud._leader_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hp_row.add_child(hud._leader_hp_label)
 
 	var stamina_row := HBoxContainer.new()
+	stamina_row.add_theme_constant_override("separation", 6)
 	meters.add_child(stamina_row)
 	hud._leader_stamina_bar = ProgressBar.new()
 	hud._leader_stamina_bar.max_value = ChieftainCombat.MAX_STAMINA
 	hud._leader_stamina_bar.value = ChieftainCombat.MAX_STAMINA
-	hud._leader_stamina_bar.custom_minimum_size.y = 6
+	hud._leader_stamina_bar.custom_minimum_size = Vector2(78, 6)
 	hud._leader_stamina_bar.show_percentage = false
 	hud._leader_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._leader_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud._leader_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#86ae9e"), Color("#86ae9e"), 0, 2))
+	hud._leader_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#7eb5a3"), Color("#7eb5a3"), 0, 2))
 	stamina_row.add_child(hud._leader_stamina_bar)
-	hud._leader_stamina_label = Look.label("100 Stamina", &"QuietLabel", 15)
-	hud._leader_stamina_label.custom_minimum_size.x = 107
+	hud._leader_stamina_label = Look.label("100 Stamina", &"QuietLabel", 13)
+	hud._leader_stamina_label.custom_minimum_size.x = 96
 	hud._leader_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stamina_row.add_child(hud._leader_stamina_label)
 
 	var ability_column := VBoxContainer.new()
 	ability_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	ability_column.add_theme_constant_override("separation", 0)
+	ability_column.add_theme_constant_override("separation", 1)
 	top_r.add_child(ability_column)
-	hud._blessing_label = Look.label("[Q] Blessing Ready", &"QuietLabel", 14)
-	hud._blessing_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.38))
+	hud._blessing_label = Look.label("[Q] Blessing Ready", &"QuietLabel", 13)
+	hud._blessing_label.add_theme_color_override("font_color", Look.GOLD)
 	ability_column.add_child(hud._blessing_label)
-	hud._javelin_label = Look.label("", &"QuietLabel", 14)
+	hud._javelin_label = Look.label("", &"QuietLabel", 12)
 	ability_column.add_child(hud._javelin_label)
 
 	hud._pov_btn = Button.new()
 	hud._pov_btn.text = "POV: 3rd  Z"
 	hud._pov_btn.toggle_mode = true
+	hud._pov_btn.add_theme_font_size_override("font_size", 12)
 	hud._pov_btn.tooltip_text = "Toggle First-Person POV [Z]. Scroll up at close zoom to enter, down to exit."
 	hud._pov_btn.pressed.connect(func():
 		if is_instance_valid(GameState.player_controller) and GameState.player_controller.has_method("toggle_first_person"):
@@ -438,14 +665,16 @@ static func build_squad_bar(hud: Control) -> void:
 	)
 	top_r.add_child(hud._pov_btn)
 
-	var sq_r := HBoxContainer.new()
-	sq_r.add_theme_constant_override("separation", 6)
-	vb.add_child(sq_r)
+	# Progressive Squad Selector Row (visible when Warband disclosure pill or G is expanded)
+	hud._squad_row = HBoxContainer.new()
+	hud._squad_row.add_theme_constant_override("separation", 5)
+	vb.add_child(hud._squad_row)
 
 	for s in HUDDrawers.SQUAD_CLASS_SPECS:
 		var btn := Button.new()
 		btn.text = str(s["short"])
 		btn.toggle_mode = true
+		btn.add_theme_font_size_override("font_size", 12)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var sid: int = int(s["id"])
 		btn.pressed.connect(func():
@@ -453,20 +682,22 @@ static func build_squad_bar(hud: Control) -> void:
 				GameState.combat_command_system.select_squad(sid)
 			btn.release_focus()
 		)
-		sq_r.add_child(btn)
+		hud._squad_row.add_child(btn)
 		hud._squad_btns[sid] = btn
-	hud._squad_status = Look.label("", &"QuietLabel", 14)
+	hud._squad_status = Look.label("", &"QuietLabel", 12)
 	hud._squad_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hud._squad_status.custom_minimum_size.x = 140
-	sq_r.add_child(hud._squad_status)
+	hud._squad_status.custom_minimum_size.x = 120
+	hud._squad_row.add_child(hud._squad_status)
 
+	# Row B: Warband disclosure pill (collapsed) OR Orders 1-5 (expanded) + Fire/Warhorn toggles
 	var ord_r := HBoxContainer.new()
 	ord_r.add_theme_constant_override("separation", 6)
 	vb.add_child(ord_r)
 
 	hud._order_strip_btn = Button.new()
-	hud._order_strip_btn.text = "Orders  G"
-	hud._order_strip_btn.tooltip_text = "Open warband orders [G]"
+	hud._order_strip_btn.text = "Warband  [G] ▾"
+	hud._order_strip_btn.tooltip_text = "Expand Squads & Tactical Orders [G]"
+	hud._order_strip_btn.add_theme_font_size_override("font_size", 12)
 	hud._order_strip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._order_strip_btn.pressed.connect(func():
 		hud._order_strip_btn.release_focus()
@@ -479,6 +710,7 @@ static func build_squad_bar(hud: Control) -> void:
 		var btn := Button.new()
 		btn.text = "%s  %s" % [o["short"], o["direct"]] if hud._combat_layout_a else "%d  %s" % [index + 1, o["short"]]
 		btn.toggle_mode = true
+		btn.add_theme_font_size_override("font_size", 12)
 		btn.tooltip_text = str(o["full"])
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var oid: int = int(o["id"])
@@ -492,6 +724,7 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._fire_btn = Button.new()
 	hud._fire_btn.text = "Fire  F5"
 	hud._fire_btn.toggle_mode = true
+	hud._fire_btn.add_theme_font_size_override("font_size", 12)
 	hud._fire_btn.pressed.connect(func():
 		if GameState.combat_command_system != null:
 			GameState.combat_command_system.toggle_fire_at_will()
@@ -502,18 +735,48 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._warhorn_btn = Button.new()
 	hud._warhorn_btn.text = "Warhorn  H"
 	hud._warhorn_btn.toggle_mode = true
+	hud._warhorn_btn.add_theme_font_size_override("font_size", 12)
 	hud._warhorn_btn.pressed.connect(func():
 		if GameState.combat_command_system != null:
 			GameState.combat_command_system.toggle_warhorn()
 		hud._warhorn_btn.release_focus()
 	)
 	ord_r.add_child(hud._warhorn_btn)
+
+	# Row C: Six Carved Drawer Buttons (Bottom-Right Rail)
+	var drawer_rail := HBoxContainer.new()
+	drawer_rail.add_theme_constant_override("separation", 5)
+	vb.add_child(drawer_rail)
+	var icon_keys := {
+		"BUILD": "drawer_build",
+		"COLONY": "drawer_colony",
+		"PERKS": "drawer_perks",
+		"RELIGION": "drawer_faith",
+		"DIPLOMACY": "drawer_diplomacy",
+		"MENU": "drawer_command",
+	}
+	for item in DRAWER_LINKS:
+		var tab: String = str(item[2])
+		var button: Button = Look.button("%s  %s" % [item[0], item[1]], func(): hud.toggle_drawer(tab))
+		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 12)
+		var d_tex: Texture2D = Look.icon_texture(str(icon_keys.get(tab, "")))
+		if d_tex != null:
+			button.icon = d_tex
+			button.expand_icon = true
+			button.add_theme_constant_override("icon_max_width", 16)
+		drawer_rail.add_child(button)
+		hud._drawer_links[tab] = button
+
 	sync_order_strip(hud)
 
 
 static func sync_order_strip(hud: Control) -> void:
 	var expanded: bool = hud._combat_layout_a or hud._order_strip_open
 	hud._order_strip_btn.visible = not expanded
+	if is_instance_valid(hud._squad_row):
+		hud._squad_row.visible = expanded
 	for button: Button in hud._order_btns.values():
 		button.visible = expanded
 	update_squad_status(hud)
@@ -522,22 +785,22 @@ static func sync_order_strip(hud: Control) -> void:
 static func build_drawer_panel(hud: Control) -> void:
 	hud._drawer_panel = PanelContainer.new()
 	hud._drawer_panel.hide()
-	hud._drawer_panel.add_theme_stylebox_override("panel", Look.panel(Look.INK, Look.GOLD, 16))
+	hud._drawer_panel.add_theme_stylebox_override("panel", Look.panel(Color(0.082, 0.067, 0.055, 0.94), Look.GOLD, 16, 5))
 	hud._drawer_panel.anchor_left = 0.0
 	hud._drawer_panel.anchor_right = 0.0
 	hud._drawer_panel.anchor_top = 0.0
 	hud._drawer_panel.anchor_bottom = 0.0
-	hud._drawer_panel.offset_left = 20.0
-	hud._drawer_panel.offset_top = 215.0
-	hud._drawer_panel.offset_right = 1102.0
-	hud._drawer_panel.offset_bottom = 650.0
+	hud._drawer_panel.offset_left = 236.0
+	hud._drawer_panel.offset_top = 104.0
+	hud._drawer_panel.offset_right = 1276.0
+	hud._drawer_panel.offset_bottom = 660.0
 	hud.add_child(hud._drawer_panel)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 12)
 	hud._drawer_panel.add_child(stack)
 	var header := HBoxContainer.new()
 	stack.add_child(header)
-	hud._drawer_title = Look.label("", &"DisplayTitle", 33)
+	hud._drawer_title = Look.label("", &"DisplayTitle", 30)
 	hud._drawer_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(hud._drawer_title)
 	hud._drawer_close = Look.button("Close  Esc", hud.close_drawer)
@@ -560,15 +823,15 @@ static func build_raid_panel(hud: Control) -> void:
 	hud._raid_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	hud._raid_panel.offset_left = -255
 	hud._raid_panel.offset_right = 255
-	hud._raid_panel.offset_top = 268
-	hud._raid_panel.add_theme_stylebox_override("panel", Look.panel(Color("432721"), Look.DANGER, 12))
+	hud._raid_panel.offset_top = 180
+	hud._raid_panel.add_theme_stylebox_override("panel", Look.panel(Color("3c1d18"), Look.DANGER, 10, 5))
 	hud._raid_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._raid_panel.hide()
 	hud.add_child(hud._raid_panel)
 	var alert := VBoxContainer.new()
 	alert.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._raid_panel.add_child(alert)
-	var title: Label = Look.label("Raid incoming", &"SectionTitle", 21)
+	var title: Label = Look.label("Raid incoming", &"SectionTitle", 19)
 	title.modulate = Look.DANGER
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	alert.add_child(title)
@@ -634,13 +897,20 @@ static func update_top_bar(hud: Control) -> void:
 	var req_xp: float = PerkSystem.xp_for_next_level(lvl)
 	var sp: int = PerkSystem.get_skill_points(f0)
 	var xp_str := "MAX" if lvl >= PerkSystem.MAX_LEVEL else "%d/%d XP" % [int(xp), int(req_xp)]
-	hud._pop_label.text = "Lv.%d (%s)  ·  Pop %d/%d  ·  Morale %d%%  ·  Captives %d" % [
+	var full_summary := "Lv.%d (%s)  ·  Pop %d/%d  ·  Morale %d%%  ·  Captives %d" % [
 		lvl, xp_str, units.size(), GameState.get_housing_capacity(0), int(GameState.get_average_morale(0)), int(f0.get("captured_cavemen", 0)),
 	]
+	hud._pop_label.text = "Lv.%d  ·  Pop %d/%d" % [lvl, units.size(), GameState.get_housing_capacity(0)]
+	hud._pop_label.tooltip_text = full_summary
+	if is_instance_valid(hud._popover_summary_label):
+		hud._popover_summary_label.text = full_summary
 	if hud._drawer_links.has("PERKS"):
 		(hud._drawer_links["PERKS"] as Button).text = ("Perks (+%d)  K" % sp) if sp > 0 else "Perks  K"
 	for key in hud._resource_values:
-		(hud._resource_values[key] as Label).text = str(int(res[key]))
+		var val_text := str(int(res[key]))
+		(hud._resource_values[key] as Label).text = val_text
+		if hud._popover_resource_values.has(key):
+			(hud._popover_resource_values[key] as Label).text = val_text
 
 	hud._stock_label.text = "Tier %d | Spears:%d Knives:%d Bows:%d Clubs:%d Javs:%d Armor:%d" % [
 		int(f0.get("tech_tier", 1)), int(stock.get("spears", 0)), int(stock.get("knives", 0)), int(stock.get("bows", 0)), int(stock.get("clubs", 0)), int(stock.get("javelins", 0)), int(stock.get("armor", 0))
@@ -656,7 +926,7 @@ static func update_clock(hud: Control) -> void:
 		phase = "Dusk"
 	elif GameState.current_phase == GameData.SchedulePhase.NIGHT_SLEEP:
 		phase = "Night"
-	hud._clock_label.text = "Day %d   ·   %02d:%02d   ·   %s" % [GameState.day_count, hour, minute, phase]
+	hud._clock_label.text = "Day %d  ·  %02d:%02d  ·  %s" % [GameState.day_count, hour, minute, phase]
 
 
 static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
@@ -827,14 +1097,22 @@ static func update_squad_status(hud: Control) -> void:
 	if not is_instance_valid(commands):
 		return
 	var report: Dictionary = commands.get_squad_status()
+	var selected_short := "All"
 	for index in HUDDrawers.SQUAD_CLASS_SPECS.size():
 		var spec: Dictionary = HUDDrawers.SQUAD_CLASS_SPECS[index]
 		var button: Button = hud._squad_btns[spec["id"]]
 		var prefix := "" if hud._order_strip_open else "%d  " % (index + 1)
 		button.text = "%s%s %d" % [prefix, spec["short"], report["counts"].get(spec["id"], 0)]
-		button.set_pressed_no_signal(spec["id"] == commands.selected_warrior_class)
+		var is_sel: bool = int(spec["id"]) == commands.selected_warrior_class
+		button.set_pressed_no_signal(is_sel)
+		if is_sel:
+			selected_short = str(spec["short"])
 	for id in hud._order_btns:
 		(hud._order_btns[id] as Button).set_pressed_no_signal(id == report["order"])
+	if is_instance_valid(hud._order_strip_btn):
+		var sel_count: int = int(report.get("selected_count", 0))
+		var caption: String = str(report.get("caption", "Follow"))
+		hud._order_strip_btn.text = "Warband · %s (%d) · %s  [G] ▾" % [selected_short, sel_count, caption]
 	hud._squad_status.text = report["caption"]
 	var rally_point: Variant = report["rally_point"]
 	hud._squad_status.tooltip_text = "Rally near %.0f E, %.0f S" % [rally_point.x, rally_point.z] if rally_point is Vector3 else ""

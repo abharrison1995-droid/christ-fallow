@@ -68,7 +68,8 @@ func _project(point: Vector2) -> Vector2:
 
 
 func _is_on_radar(map_pos: Vector2, margin: float = 0.0) -> bool:
-	return Rect2(Vector2(-margin, -margin), size + Vector2.ONE * (margin * 2.0)).has_point(map_pos)
+	var radius: float = minf(size.x, size.y) * 0.5 - 4.0 + margin
+	return map_pos.distance_squared_to(size * 0.5) <= radius * radius
 
 
 func _draw() -> void:
@@ -85,8 +86,9 @@ func _draw() -> void:
 	_dot_batches_used = 0
 
 	var half_extent: float = get_radar_range_m()
-	var min_side: float = minf(size.x, size.y)
-	_scale_px_per_m = maxf(0.001, min_side / (half_extent * 2.0))
+	var center: Vector2 = size * 0.5
+	var compass_radius: float = minf(size.x, size.y) * 0.5 - 4.0
+	_scale_px_per_m = maxf(0.001, compass_radius / half_extent)
 	var view_world := Rect2(_view_center - size * 0.5 / _scale_px_per_m, size / _scale_px_per_m)
 
 	# 1. Hide ground & high-contrast terrain/roads.
@@ -371,13 +373,45 @@ func _draw() -> void:
 		if not _is_on_radar(hmp, 0.0):
 			_draw_edge_arrow(font, focus, home_pos, Cartography.CLAY, "H")
 
-	# 11. Compass labels & frame border.
+	# 11. Circular obsidian corner mask, bronze compass bezel, and cardinal labels.
+	_draw_circle_corner_mask(center, compass_radius)
+	draw_arc(center, compass_radius, 0.0, TAU, 64, Look.EDGE, 2.5, true)
+	draw_arc(center, maxf(2.0, compass_radius - 2.2), 0.0, TAU, 64, Color(0.91, 0.61, 0.31, 0.42), 1.0, true)
+	for tick_i in 8:
+		var ang: float = float(tick_i) * PI * 0.25
+		var dir_v := Vector2(cos(ang), sin(ang))
+		var inner_len: float = 5.0 if tick_i % 2 == 0 else 3.0
+		draw_line(center + dir_v * (compass_radius - inner_len), center + dir_v * compass_radius, Look.GOLD if tick_i % 2 == 0 else Look.EDGE, 1.3, true)
 	if font != null:
-		_draw_map_tag(font, Vector2(size.x * 0.5 - 4.0, 12.0), "N", 10, Cartography.INK)
-		_draw_map_tag(font, Vector2(size.x * 0.5 - 3.5, size.y - 4.0), "S", 10, Cartography.INK)
-		_draw_map_tag(font, Vector2(4.0, size.y * 0.5 + 4.0), "W", 10, Cartography.INK)
-		_draw_map_tag(font, Vector2(size.x - 13.0, size.y * 0.5 + 4.0), "E", 10, Cartography.INK)
-	draw_rect(Rect2(Vector2.ZERO, size), Look.EDGE, false, 1.5)
+		_draw_map_tag(font, center + Vector2(-4.0, -compass_radius + 14.0), "N", 10, Cartography.INK)
+		_draw_map_tag(font, center + Vector2(-3.5, compass_radius - 6.0), "S", 10, Cartography.INK)
+		_draw_map_tag(font, center + Vector2(-compass_radius + 6.0, 4.0), "W", 10, Cartography.INK)
+		_draw_map_tag(font, center + Vector2(compass_radius - 14.0, 4.0), "E", 10, Cartography.INK)
+
+
+func _draw_circle_corner_mask(center: Vector2, radius: float) -> void:
+	if radius <= 2.0:
+		return
+	var mask_col := Color(0.082, 0.067, 0.055, 1.0)
+	const STEPS := 16
+	var w: float = size.x
+	var h: float = size.y
+	# Four quadrants between control bounds and the circular compass bezel.
+	var q_specs: Array = [
+		[-PI * 0.5, 0.0, Vector2(center.x, 0.0), Vector2(w, 0.0), Vector2(w, center.y)],
+		[0.0, PI * 0.5, Vector2(w, center.y), Vector2(w, h), Vector2(center.x, h)],
+		[PI * 0.5, PI, Vector2(center.x, h), Vector2(0.0, h), Vector2(0.0, center.y)],
+		[PI, PI * 1.5, Vector2(0.0, center.y), Vector2(0.0, 0.0), Vector2(center.x, 0.0)],
+	]
+	for q: Array in q_specs:
+		var pts := PackedVector2Array([q[3] as Vector2, q[2] as Vector2])
+		var a0: float = float(q[0])
+		var a1: float = float(q[1])
+		for s in range(STEPS + 1):
+			var a: float = lerpf(a0, a1, float(s) / float(STEPS))
+			pts.append(center + Vector2(cos(a), sin(a)) * radius)
+		pts.append(q[4] as Vector2)
+		draw_colored_polygon(pts, mask_col)
 
 
 ## Bone caves, rescanned when the world reloads, the resource count changes or a cave is freed.
@@ -478,12 +512,10 @@ func _draw_edge_arrow(font: Font, focus: Vector3, target: Vector3, color: Color,
 	if delta_xz.length_squared() < 0.01:
 		return
 	var dir: Vector2 = delta_xz.normalized()
-	var half: Vector2 = size * 0.5 - Vector2.ONE * 11.0
-	if half.x <= 4.0 or half.y <= 4.0:
+	var compass_r: float = minf(size.x, size.y) * 0.5 - 12.0
+	if compass_r <= 4.0:
 		return
-	var tx: float = half.x / maxf(absf(dir.x), 0.0001)
-	var ty: float = half.y / maxf(absf(dir.y), 0.0001)
-	var edge_pos: Vector2 = size * 0.5 + dir * minf(tx, ty)
+	var edge_pos: Vector2 = size * 0.5 + dir * compass_r
 
 	var perp: Vector2 = Vector2(-dir.y, dir.x)
 	var tip: Vector2 = edge_pos + dir * 6.0

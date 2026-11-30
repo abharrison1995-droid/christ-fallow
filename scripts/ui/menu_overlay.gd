@@ -7,10 +7,13 @@ var footer: HBoxContainer
 var title_label: Label
 
 
-func setup(title: String, bounds: Vector2, shade: Color = Color(0.027, 0.035, 0.031, 0.83)) -> void:
+func setup(title: String, bounds: Vector2, shade: Color = Color(0.03, 0.025, 0.02, 0.80)) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var pre_campaign := not GameState.game_active and not is_instance_valid(GameState.hud_controller)
+	if pre_campaign:
+		theme = Look.create_bone_ledger()
 	var scrim := ColorRect.new()
-	scrim.color = shade
+	scrim.color = Color(0.14, 0.11, 0.075, 0.54) if pre_campaign else shade
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scrim)
 	var frame := PanelContainer.new()
@@ -19,7 +22,11 @@ func setup(title: String, bounds: Vector2, shade: Color = Color(0.027, 0.035, 0.
 	frame.offset_right = bounds.x * 0.5
 	frame.offset_top = -bounds.y * 0.5
 	frame.offset_bottom = bounds.y * 0.5
-	frame.add_theme_stylebox_override("panel", Look.panel(Look.INK, Look.EDGE, 26))
+	var frame_style: StyleBoxFlat = Look.panel(Look.LEDGER_BG, Look.LEDGER_EDGE, 26, 4) if pre_campaign \
+		else Look.panel(Color(0.082, 0.067, 0.055, 0.95), Look.EDGE, 26, 5)
+	if pre_campaign:
+		frame_style.set_border_width_all(2)
+	frame.add_theme_stylebox_override("panel", frame_style)
 	add_child(frame)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 16)

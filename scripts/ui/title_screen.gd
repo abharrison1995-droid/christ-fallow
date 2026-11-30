@@ -6,9 +6,10 @@ const Awakening = preload("res://scripts/ui/awakening_screen.gd")
 const Settings = preload("res://scripts/ui/settings_screen.gd")
 const Embers = preload("res://scripts/ui/title_embers.gd")
 const CampaignSession = preload("res://scripts/systems/campaign_session.gd")
-const ART := "res://assets/ui/valley_dawn.png"
+const ART := "res://assets/ui/title_mammoth.png"
 
 var _title: Control
+var _body: HBoxContainer
 var _stack: VBoxContainer
 var _buttons: VBoxContainer
 var _start: Button
@@ -22,6 +23,21 @@ var _session: Node
 var _launching := false
 var _menu_open := false
 var _quitting := false
+
+
+class TallyEmblem extends Control:
+	func _ready() -> void:
+		custom_minimum_size = Vector2(36, 28)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var ink := Color("211812")
+		draw_line(Vector2(5.0, 23.0), Vector2(7.0, 5.0), ink, 2.2, true)
+		draw_line(Vector2(11.5, 23.0), Vector2(12.5, 5.0), ink, 2.2, true)
+		draw_line(Vector2(18.0, 23.0), Vector2(18.5, 5.0), ink, 2.2, true)
+		draw_line(Vector2(24.5, 23.0), Vector2(24.0, 5.0), ink, 2.2, true)
+		draw_line(Vector2(2.0, 19.0), Vector2(28.0, 8.0), Color("9e3e26"), 2.4, true)
+		draw_circle(Vector2(32.0, 14.0), 2.5, Color("e89b4f"))
 
 
 func _ready() -> void:
@@ -53,55 +69,110 @@ func _quit_game() -> void:
 func _build_title() -> void:
 	_title = Control.new()
 	_title.name = "TitleInterface"
-	_title.theme = Look.create()
+	_title.theme = Look.create_bone_ledger()
 	_title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_title)
+
 	var backdrop := ColorRect.new()
-	backdrop.color = Color("222a24")
+	backdrop.color = Look.LEDGER_BG
 	_fill(backdrop)
-	var art := TextureRect.new()
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	if ResourceLoader.exists(ART):
-		art.texture = load(ART)
-	_fill(art)
-	var shading := TextureRect.new()
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.28, 0.57, 1.0])
-	gradient.colors = PackedColorArray([Color(0.035, 0.054, 0.043, 0.97), Color(0.035, 0.054, 0.043, 0.78), Color(0.035, 0.054, 0.043, 0.15), Color(0.035, 0.054, 0.043, 0.03)])
-	var shade_texture := GradientTexture2D.new()
-	shade_texture.gradient = gradient
-	shade_texture.width = 768
-	shade_texture.height = 2
-	shading.texture = shade_texture
-	shading.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_fill(shading)
-	_fill(Embers.new())
+
+	var vignette := TextureRect.new()
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+	grad.colors = PackedColorArray([Color(0.96, 0.92, 0.84, 0.45), Color(0.89, 0.835, 0.73, 0.0), Color(0.45, 0.35, 0.24, 0.22)])
+	var vignette_tex := GradientTexture2D.new()
+	vignette_tex.gradient = grad
+	vignette_tex.fill = GradientTexture2D.FILL_RADIAL
+	vignette_tex.fill_from = Vector2(0.45, 0.45)
+	vignette_tex.fill_to = Vector2(1.0, 1.0)
+	vignette_tex.width = 256
+	vignette_tex.height = 256
+	vignette.texture = vignette_tex
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fill(vignette)
+
+	var embers := Embers.new()
+	embers.modulate = Color(0.75, 0.45, 0.18, 0.35)
+	_fill(embers)
+
+	for inset_spec: Array in [
+		[38.0, 28.0, 2, Color(0.22, 0.165, 0.114, 0.48)],
+		[46.0, 35.0, 1, Color(0.22, 0.165, 0.114, 0.24)],
+	]:
+		var frame := Panel.new()
+		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		frame.offset_left = float(inset_spec[0])
+		frame.offset_top = float(inset_spec[1])
+		frame.offset_right = -float(inset_spec[0])
+		frame.offset_bottom = -float(inset_spec[1])
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fs := StyleBoxFlat.new()
+		fs.bg_color = Color.TRANSPARENT
+		fs.border_color = inset_spec[3] as Color
+		fs.set_border_width_all(int(inset_spec[2]))
+		frame.add_theme_stylebox_override("panel", fs)
+		_title.add_child(frame)
+
+	_body = HBoxContainer.new()
+	_body.anchor_left = 0.06
+	_body.anchor_right = 0.94
+	_body.anchor_top = 0.09
+	_body.anchor_bottom = 0.91
+	_body.add_theme_constant_override("separation", 36)
+	_title.add_child(_body)
+
+	var left_col := CenterContainer.new()
+	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_stretch_ratio = 0.43
+	_body.add_child(left_col)
 
 	_stack = VBoxContainer.new()
-	_stack.anchor_top = 0.145
-	_stack.offset_left = 106.0
-	_stack.offset_right = 502.0
+	_stack.custom_minimum_size.x = 400.0
 	_stack.add_theme_constant_override("separation", 0)
-	_title.add_child(_stack)
-	var logo := Look.label("CHRIST\nFALLOW", &"DisplayTitle", 100)
-	logo.add_theme_constant_override("line_spacing", -30)
-	logo.add_theme_color_override("font_shadow_color", Color(0.025, 0.03, 0.025, 0.95))
-	logo.add_theme_constant_override("shadow_offset_y", 3)
+	left_col.add_child(_stack)
+
+	var emblem_row := HBoxContainer.new()
+	emblem_row.add_theme_constant_override("separation", 10)
+	emblem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stack.add_child(emblem_row)
+	emblem_row.add_child(TallyEmblem.new())
+	var subtitle := Look.label("STONE AGE TRIBAL CHRONICLE", &"QuietLabel", 12)
+	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	emblem_row.add_child(subtitle)
+
+	var crest_gap := Control.new()
+	crest_gap.custom_minimum_size.y = 8
+	crest_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stack.add_child(crest_gap)
+
+	var logo := Look.label("CHRIST\nFALLOW", &"DisplayTitle", 72)
+	logo.add_theme_constant_override("line_spacing", -14)
+	logo.add_theme_color_override("font_shadow_color", Color(1.0, 0.97, 0.90, 0.65))
+	logo.add_theme_constant_override("shadow_offset_y", 1)
 	_stack.add_child(logo)
+
+	var rule_gap := Control.new()
+	rule_gap.custom_minimum_size.y = 12
+	rule_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stack.add_child(rule_gap)
+
 	var rule := ColorRect.new()
-	rule.color = Look.GOLD
-	rule.custom_minimum_size = Vector2(94, 2)
+	rule.color = Look.LEDGER_EDGE
+	rule.custom_minimum_size = Vector2(132, 2)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(rule)
+
 	var gap := Control.new()
-	gap.custom_minimum_size.y = 30
+	gap.custom_minimum_size.y = 24
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(gap)
+
 	_start = _menu_button("Start", _show_main_menu, _stack, &"PrimaryButton")
 	_buttons = VBoxContainer.new()
-	_buttons.add_theme_constant_override("separation", 8)
+	_buttons.add_theme_constant_override("separation", 9)
 	_stack.add_child(_buttons)
 	_continue = _menu_button("Continue", func(): _begin_campaign(true), _buttons)
 	_new_game = _menu_button("New Game", _show_awakening, _buttons)
@@ -110,10 +181,56 @@ func _build_title() -> void:
 	_menu_button("Quit", _quit_game, _buttons)
 	_save_hint = Look.label("", &"QuietLabel", 14)
 	_save_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_save_hint.add_theme_color_override("font_color", Color("7d3221"))
 	_buttons.add_child(_save_hint)
-	_status = Look.label("")
+	_status = Look.label("", &"", 14)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status)
+
+	var vrule := ColorRect.new()
+	vrule.custom_minimum_size.x = 1
+	vrule.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vrule.color = Color(0.22, 0.165, 0.114, 0.28)
+	vrule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.add_child(vrule)
+
+	var right_col := Control.new()
+	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_col.size_flags_stretch_ratio = 0.57
+	right_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.add_child(right_col)
+
+	var aspect := AspectRatioContainer.new()
+	aspect.ratio = 7.0 / 6.0
+	aspect.stretch_mode = AspectRatioContainer.STRETCH_FIT
+	aspect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	aspect.offset_left = 10.0
+	aspect.offset_top = 18.0
+	aspect.offset_right = -10.0
+	aspect.offset_bottom = -18.0
+	aspect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right_col.add_child(aspect)
+
+	var mat := PanelContainer.new()
+	var mat_style := Look.panel(Look.LEDGER_MAT, Color("3c2d1f"), 10, 2)
+	mat_style.set_border_width_all(2)
+	mat.add_theme_stylebox_override("panel", mat_style)
+	mat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aspect.add_child(mat)
+
+	var well := PanelContainer.new()
+	well.add_theme_stylebox_override("panel", Look.panel(Color("d6c3a0"), Color(0.13, 0.094, 0.07, 0.5), 0, 1))
+	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mat.add_child(well)
+
+	var art := TextureRect.new()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(ART):
+		art.texture = load(ART)
+	well.add_child(art)
 
 
 func _fill(control: Control) -> void:
@@ -126,6 +243,21 @@ func _menu_button(caption: String, action: Callable, parent: VBoxContainer, styl
 	var result := Look.button(caption, action, style)
 	result.custom_minimum_size.y = 49
 	result.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if style == &"MenuButtonRow":
+		result.focus_entered.connect(func():
+			var focus_fill := Look.panel(Look.LEDGER_INK, Look.GOLD, 6, 4)
+			focus_fill.set_border_width_all(2)
+			focus_fill.content_margin_left = 18
+			focus_fill.content_margin_right = 18
+			result.add_theme_stylebox_override("normal", focus_fill)
+			result.add_theme_color_override("font_color", Color("f4ead5"))
+			result.add_theme_color_override("font_focus_color", Color("f4ead5"))
+		)
+		result.focus_exited.connect(func():
+			result.remove_theme_stylebox_override("normal")
+			result.remove_theme_color_override("font_color")
+			result.remove_theme_color_override("font_focus_color")
+		)
 	parent.add_child(result)
 	return result
 
@@ -164,7 +296,7 @@ func _add_page(page: Control) -> void:
 		_title.remove_child(_page)
 		_page.queue_free()
 	_page = page
-	_stack.hide()
+	_body.hide()
 	_title.add_child(_page)
 
 
@@ -172,7 +304,7 @@ func _close_page() -> void:
 	_title.remove_child(_page)
 	_page.queue_free()
 	_page = null
-	_stack.show()
+	_body.show()
 	if is_instance_valid(_page_trigger):
 		_page_trigger.grab_focus()
 

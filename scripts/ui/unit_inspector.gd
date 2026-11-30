@@ -31,13 +31,13 @@ var _armor_sig: Array = []
 
 func _ready() -> void:
 	hide()
-	add_theme_stylebox_override("panel", Look.panel(Color(0.07, 0.06, 0.06, 0.94), Color(0.68, 0.50, 0.24), 14))
+	add_theme_stylebox_override("panel", Look.panel(Color(0.082, 0.067, 0.055, 0.94), Look.GOLD, 14, 5))
 	anchor_left = 1.0
 	anchor_right = 1.0
 	offset_left = -356.0
-	offset_top = 252.0
+	offset_top = 74.0
 	offset_right = -20.0
-	offset_bottom = 545.0
+	offset_bottom = 520.0
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
@@ -455,8 +455,17 @@ func _fit_panel_bounds() -> void:
 		return
 	var vp_rect: Rect2 = get_viewport_rect()
 	var vp_h: float = vp_rect.size.y if vp_rect.size.y > 0.0 else 900.0
-	var top_y: float = 252.0
-	var max_bottom: float = maxf(top_y + 160.0, vp_h - 166.0)
+	var top_y: float = 72.0
+	var max_bottom: float = vp_h - 170.0
+	var hud: Control = GameState.hud_controller
+	if is_instance_valid(hud):
+		var top_bar: Control = hud.get("_top_bar") as Control
+		if is_instance_valid(top_bar) and top_bar.size.y > 0.0:
+			top_y = maxf(top_y, top_bar.get_rect().end.y + 10.0)
+		var squad_bar: Control = hud.get("_squad_bar") as Control
+		if is_instance_valid(squad_bar) and squad_bar.size.y > 0.0:
+			max_bottom = squad_bar.position.y - 10.0
+	max_bottom = maxf(top_y + 140.0, max_bottom)
 	var desired_h: float = _hdr.get_combined_minimum_size().y + _body_vb.get_combined_minimum_size().y + 36.0
 	var next_bottom: float = minf(top_y + desired_h, max_bottom)
 	offset_top = top_y

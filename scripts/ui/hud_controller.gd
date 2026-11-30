@@ -23,9 +23,12 @@ var _overlays: Control
 var _world_map: WorldMap
 var _event_panel: PanelContainer
 var _latest_event: Label
+var _prev_event: Label
+var _event_fade_timer: float = 0.0
 var _event_toggle: Button
 var _event_expanded := false
 var _resource_values: Dictionary = {}
+var _popover_resource_values: Dictionary = {}
 var _drawer_links: Dictionary = {}
 var _drawer_scroll: ScrollContainer
 var _drawer_close: Button
@@ -38,11 +41,21 @@ var _leader_hp_label: Label
 var _top_bar: PanelContainer = null
 var _clock_label: Label = null
 var _pop_label: Label = null
+var _stockpile_popover: PanelContainer = null
+var _stockpile_toggle_btn: Button = null
+var _popover_summary_label: Label = null
 var _stock_label: Label = null
 var _pause_btn: Button = null
 var _objective_panel: PanelContainer = null
 var _objective_label: Label = null
+var _objective_collapse_btn: Button = null
+var _objective_collapsed := false
 var _grace_label: Label = null
+
+var _shrine_ribbon: PanelContainer = null
+var _shrine_title_label: Label = null
+var _shrine_detail_label: Label = null
+var _shrine_ribbon_timer: float = 0.0
 
 var _tutorial_panel: PanelContainer = null
 var _tutorial_title: Label = null
@@ -56,6 +69,7 @@ var _build_banner_label: Label = null
 
 var _minimap_panel: PanelContainer = null
 var _radar_range_btn: Button = null
+var _waypoint_pill: PanelContainer = null
 var _waypoint_hud_row: HBoxContainer = null
 var _waypoint_dist_label: Label = null
 var _auto_travel_hud_label: Label = null
@@ -65,6 +79,7 @@ var _raid_banner_timer: float = 0.0
 
 var _log_box: RichTextLabel = null
 var _squad_bar: PanelContainer = null
+var _squad_row: HBoxContainer = null
 var _combat_layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
 var _order_strip_open := false
 var _order_strip_btn: Button
@@ -120,6 +135,7 @@ func _ready() -> void:
 		Preferences.changed.connect(_on_preferences_changed)
 	_overlays.cover_requested.connect(func():
 		_dismiss_open_popup()
+		close_stockpile_popover()
 		close_drawer()
 		_set_hud_visible(false)
 	)
@@ -130,6 +146,7 @@ func _ready() -> void:
 	_inspector_panel.visibility_changed.connect(sync_pov_state)
 	resized.connect(_align_upper_hud)
 	_top_bar.resized.connect(_align_upper_hud)
+	_objective_panel.resized.connect(_align_upper_hud)
 	_minimap_panel.resized.connect(_align_upper_hud)
 	_squad_bar.resized.connect(_align_upper_hud)
 	_build_banner.resized.connect(_align_upper_hud)
@@ -249,6 +266,8 @@ func _input(event: InputEvent) -> void:
 			close_drawer()
 		elif is_instance_valid(GameState.player_controller) and GameState.player_controller.is_build_mode:
 			GameState.player_controller.exit_build_mode()
+		elif is_instance_valid(_stockpile_popover) and _stockpile_popover.visible:
+			close_stockpile_popover()
 		elif _inspector_panel.visible:
 			_close_inspector()
 		elif is_instance_valid(GameState.player_controller) and GameState.player_controller.is_spectating_arena:
@@ -362,6 +381,7 @@ func toggle_world_map() -> void:
 		return
 	_play_ui_sfx()
 	_dismiss_open_popup()
+	close_stockpile_popover()
 	close_drawer()
 	_close_inspector()
 	_world_map.open()
@@ -539,6 +559,18 @@ func _process(delta: float) -> void:
 		_raid_banner_timer -= delta
 		if _raid_banner_timer <= 0.0:
 			_raid_panel.hide()
+	if _shrine_ribbon_timer > 0.0:
+		_shrine_ribbon_timer -= delta
+		if _shrine_ribbon_timer <= 0.0 and is_instance_valid(_shrine_ribbon):
+			_shrine_ribbon.hide()
+			_align_upper_hud()
+	if not _event_expanded and is_instance_valid(_latest_event):
+		if _event_fade_timer > 0.0:
+			_event_fade_timer = maxf(0.0, _event_fade_timer - delta)
+		elif Preferences.get_value("reduced_motion") != true:
+			_latest_event.self_modulate.a = move_toward(_latest_event.self_modulate.a, 0.42, delta * 0.6)
+			if is_instance_valid(_prev_event):
+				_prev_event.self_modulate.a = move_toward(_prev_event.self_modulate.a, 0.30, delta * 0.6)
 
 	if not GameState.game_active or not _top_bar.visible:
 		return
@@ -633,11 +665,52 @@ func _build_log_panel() -> void:
 
 func _toggle_event_log() -> void:
 	_event_expanded = not _event_expanded
-	_event_panel.offset_top = -240 if _event_expanded else -111
 	_log_box.visible = _event_expanded
 	_latest_event.visible = not _event_expanded
+	if is_instance_valid(_prev_event):
+		_prev_event.visible = not _event_expanded and not _prev_event.text.is_empty()
 	_event_toggle.text = "Event Log  −" if _event_expanded else "Event Log  +"
+	HUDPanels.sync_event_panel_style(self)
+	_align_upper_hud()
 	_event_toggle.release_focus()
+
+
+func toggle_stockpile_popover() -> void:
+	if not is_instance_valid(_stockpile_popover):
+		return
+	_stockpile_popover.visible = not _stockpile_popover.visible
+	if is_instance_valid(_stockpile_toggle_btn):
+		_stockpile_toggle_btn.set_pressed_no_signal(_stockpile_popover.visible)
+	if _stockpile_popover.visible:
+		_update_top_bar()
+		_align_upper_hud()
+
+
+func close_stockpile_popover() -> void:
+	if is_instance_valid(_stockpile_popover):
+		_stockpile_popover.hide()
+	if is_instance_valid(_stockpile_toggle_btn):
+		_stockpile_toggle_btn.set_pressed_no_signal(false)
+
+
+func toggle_objective_collapsed() -> void:
+	_objective_collapsed = not _objective_collapsed
+	if is_instance_valid(_objective_label):
+		_objective_label.visible = not _objective_collapsed
+	if is_instance_valid(_objective_collapse_btn):
+		_objective_collapse_btn.text = "Show" if _objective_collapsed else "Hide"
+		_objective_collapse_btn.release_focus()
+	_align_upper_hud()
+
+
+func show_shrine_victory(title: String, detail: String) -> void:
+	if not is_instance_valid(_shrine_ribbon):
+		return
+	_shrine_title_label.text = title
+	_shrine_detail_label.text = detail
+	_shrine_ribbon.show()
+	_shrine_ribbon_timer = 6.0
+	_align_upper_hud()
 
 
 func _build_squad_bar() -> void:
@@ -705,17 +778,24 @@ func _reset_drawer_views() -> void:
 
 func _on_campaign_loaded() -> void:
 	close_order_strip()
+	close_stockpile_popover()
 	_free_waypoint_beacon()
 	_overlays.reset()
 	_world_map.clear_campaign()
 	HUDPanels.sync_waypoint_hud(self)
 	_raid_panel.hide()
 	_raid_banner_timer = 0.0
+	if is_instance_valid(_shrine_ribbon):
+		_shrine_ribbon.hide()
+	_shrine_ribbon_timer = 0.0
 	_close_inspector()
 	close_drawer()
 	_reset_drawer_views()
 	_log_box.clear()
 	_latest_event.text = ""
+	if is_instance_valid(_prev_event):
+		_prev_event.text = ""
+		_prev_event.hide()
 	activate_campaign()
 
 
@@ -724,6 +804,7 @@ func toggle_drawer(tab_key: String) -> void:
 		return
 	_play_ui_sfx()
 	_dismiss_open_popup()
+	close_stockpile_popover()
 	if _drawer_panel.visible and _active_tab == tab_key:
 		close_drawer()
 		return
@@ -887,9 +968,16 @@ func _on_notification_pushed(message: String, severity: String) -> void:
 		"success": color = Look.MOSS
 		"warning": color = Look.GOLD
 		"danger": color = Look.DANGER
+	if is_instance_valid(_prev_event) and not _latest_event.text.is_empty():
+		_prev_event.text = _latest_event.text
+		_prev_event.modulate = _latest_event.modulate
+		_prev_event.self_modulate.a = 0.78
+		_prev_event.visible = not _event_expanded
 	_latest_event.modulate = color
+	_latest_event.self_modulate.a = 1.0
 	_latest_event.text = message
 	_latest_event.tooltip_text = message
+	_event_fade_timer = 7.0
 	_log_box.push_color(color)
 	_log_box.add_text(message)
 	_log_box.pop()

@@ -293,5 +293,7 @@ func _finish(state: Node, won: bool) -> void:
 		stockpile[gear] = int(stockpile.get(gear, 0)) + 1
 		state.resources_changed.emit(0)
 	state.world_node.shrine_fanfare(id, "victory", terms["region"])
+	if is_instance_valid(state.hud_controller) and state.hud_controller.has_method("show_shrine_victory"):
+		state.hud_controller.show_shrine_victory(str(terms["title"]), "+%d Tribal XP · %s" % [int(terms["xp"]), str(terms["reward_label"])])
 	state.award_xp(0, float(terms["xp"]), "Shrine victory")
 	state.push_log("%s complete. +%d Tribal XP · %s" % [terms["title"], terms["xp"], terms["reward_label"]], "success")
