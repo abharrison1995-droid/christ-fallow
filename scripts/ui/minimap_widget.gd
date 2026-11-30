@@ -19,6 +19,12 @@ const FACTION_TAGS := {
 var _elapsed: float = 0.0
 var _view_center: Vector2 = Vector2.ZERO
 var _scale_px_per_m: float = 1.0
+## Unit dots queued since the last flush: 2D transform rows, then colour, for each disc.
+var _dot_buffer := PackedFloat32Array()
+var _dot_batches: Array[MultiMesh] = []
+var _dot_batches_used := 0
+
+static var _dot_mesh: ArrayMesh
 
 
 
@@ -71,6 +77,8 @@ func _draw() -> void:
 	var leader := GameState.get_faction_leader(0) as Node3D
 	var focus: Vector3 = leader.global_position if is_instance_valid(leader) else geography.camp_position(0)
 	_view_center = Vector2(focus.x, focus.z)
+	_dot_buffer.clear()
+	_dot_batches_used = 0
 
 	var half_extent: float = get_radar_range_m()
 	var min_side: float = minf(size.x, size.y)
@@ -260,40 +268,47 @@ func _draw() -> void:
 				continue
 			var is_arena_fighter: bool = (u.get("is_arena_combatant") == true or u.get("is_arena_opponent") == true)
 			if is_arena_fighter:
+				_flush_dots()
 				_draw_arena_combatant_marker(mp, u.get("is_arena_combatant") == true)
 				if fid == 0 and u.get("is_leader") == true:
+					_flush_dots()
 					_draw_leader_heading(u3d, mp)
 			elif fid == 0 and u.get("is_leader") == true:
+				_flush_dots()
 				_draw_leader_heading(u3d, mp)
 			elif fid == 0:
 				var c := Color(0.20, 0.54, 0.88) if int(u.get("role")) == GameData.Role.WARRIOR else Color(0.24, 0.66, 0.34)
-				draw_circle(mp, 3.1, Cartography.INK)
-				draw_circle(mp, 2.2, c)
+				_queue_dot(mp, 3.1, Cartography.INK)
+				_queue_dot(mp, 2.2, c)
 			elif fid == -1:
-				draw_circle(mp, 2.8, Cartography.INK)
-				draw_circle(mp, 2.0, Color(0.92, 0.82, 0.30))
+				_queue_dot(mp, 2.8, Cartography.INK)
+				_queue_dot(mp, 2.0, Color(0.92, 0.82, 0.30))
 			elif fid == -2:
-				draw_circle(mp, 3.4, Cartography.INK)
-				draw_circle(mp, 2.6, Color(0.95, 0.24, 0.12))
+				_queue_dot(mp, 3.4, Cartography.INK)
+				_queue_dot(mp, 2.6, Color(0.95, 0.24, 0.12))
 				has_threat_pulse = true
+				_flush_dots()
 				_draw_threat_ring(mp, pulse, reduced_motion, font)
 			elif fid == -3:
-				draw_circle(mp, 3.1, Cartography.INK)
-				draw_circle(mp, 2.3, Color(0.92, 0.60, 0.16))
+				_queue_dot(mp, 3.1, Cartography.INK)
+				_queue_dot(mp, 2.3, Color(0.92, 0.60, 0.16))
 			elif fid == 5:
-				draw_circle(mp, 3.3, Cartography.INK)
-				draw_circle(mp, 2.5, Color(0.92, 0.18, 0.18))
+				_queue_dot(mp, 3.3, Cartography.INK)
+				_queue_dot(mp, 2.5, Color(0.92, 0.18, 0.18))
 				if GameState.factions.has(0) and GameState.factions[0].get("is_founded") == true:
 					if u3d.global_position.distance_to(GameState.factions[0]["camp_position"] as Vector3) < 65.0:
 						has_threat_pulse = true
+						_flush_dots()
 						_draw_threat_ring(mp, pulse, reduced_motion, font)
 			else:
 				var col: Color = GameData.FACTION_COLORS.get(fid, Color.RED)
-				draw_circle(mp, 3.2 if u.get("is_leader") == true else 2.6, Cartography.INK)
-				draw_circle(mp, 2.3 if u.get("is_leader") == true else 1.8, col)
+				_queue_dot(mp, 3.2 if u.get("is_leader") == true else 2.6, Cartography.INK)
+				_queue_dot(mp, 2.3 if u.get("is_leader") == true else 1.8, col)
 				if u.get("is_raiding") == true and GameState.is_hostile(0, fid):
 					has_threat_pulse = true
+					_flush_dots()
 					_draw_threat_ring(mp, pulse, reduced_motion, font)
+	_flush_dots()
 
 	# 9b. Active MapAlerts inside radar.
 	if GameState.get("map_alerts") != null and GameState.map_alerts.has_method("get_active_alerts"):
@@ -361,6 +376,53 @@ func _draw() -> void:
 		_draw_map_tag(font, Vector2(4.0, size.y * 0.5 + 4.0), "W", 10, Cartography.INK)
 		_draw_map_tag(font, Vector2(size.x - 13.0, size.y * 0.5 + 4.0), "E", 10, Cartography.INK)
 	draw_rect(Rect2(Vector2.ZERO, size), Look.EDGE, false, 1.5)
+
+
+## Queues a filled disc. Discs paint in queue order, so each coloured dot stays above its ink rim.
+func _queue_dot(at: Vector2, radius: float, color: Color) -> void:
+	_dot_buffer.append_array(PackedFloat32Array([
+		radius, 0.0, 0.0, at.x, 0.0, radius, 0.0, at.y,
+		color.r, color.g, color.b, color.a,
+	]))
+
+
+## Draws the queued discs as one batch. Anything else that overlaps dots flushes first to keep paint order.
+func _flush_dots() -> void:
+	if _dot_buffer.is_empty():
+		return
+	if _dot_mesh == null:
+		_dot_mesh = _build_dot_mesh()
+	if _dot_batches_used == _dot_batches.size():
+		var created := MultiMesh.new()
+		created.transform_format = MultiMesh.TRANSFORM_2D
+		created.use_colors = true
+		created.mesh = _dot_mesh
+		_dot_batches.append(created)
+	var batch := _dot_batches[_dot_batches_used]
+	_dot_batches_used += 1
+	var count := int(_dot_buffer.size() / 12.0)
+	if batch.instance_count != count:
+		batch.instance_count = count
+	batch.buffer = _dot_buffer
+	draw_multimesh(batch, null)
+	_dot_buffer.clear()
+
+
+static func _build_dot_mesh() -> ArrayMesh:
+	const SEGMENTS := 64
+	var points := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for i in SEGMENTS:
+		points.append(Vector2.from_angle(TAU * i / SEGMENTS))
+		if i >= 2:
+			indices.append_array(PackedInt32Array([0, i - 1, i]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	return mesh
 
 
 func _draw_leader_heading(leader: Node3D, mp: Vector2) -> void:

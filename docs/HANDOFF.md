@@ -50,10 +50,10 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 3. **Qualify the selected O10 build.** The owner selected Candidate B, "Waymarks and Weather", on 29 November 2026. Its W30 work is on local `codex/o10-candidate-b` (worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-b`) through `db0e980`, after `84a8a28`. Nothing is tagged or pushed.
    - **Travel passes W30.** The final run measured 11.3 / 16.2 / 35.7 ms with no hitch over 50 ms. [Travel hitches](#travel-hitches)
-   - **Settlement and battle are open.** They measured 45.9 ms and 17.8 ms wall medians against the 16.7 ms budget. Settlement frames each run two or three physics ticks of about 12 ms. Profile the settlement physics tick next, then battle. [Remaining misses](#remaining-misses)
+   - **Settlement and battle are open.** The recorded case measured 45.9 ms and 17.8 ms wall medians against the 16.7 ms budget. Settlement frames each run two or three physics ticks of about 12 ms, and another agent is working on it in `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-st` (`codex/o10-settlement`). Battle medians in the matched runs after the radar batch are 18.4-19.3 ms on a noisier host, against 19.9-21.9 ms before it. [Remaining misses](#remaining-misses)
    - **After W30 passes,** confirm the owner's G3 approval of the Candidate B captures, merge `codex/o10-candidate-b` into `overhaul`, rerun the sweep there, and tag `overhaul-o10`. The branch already contains the approved GV, O8 and O9 asset commits, so this merge also completes action 2.
    - Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Combined verification](#o10-candidate-b-with-staged-colony-release) · [Crossing review](#o10-crossing-readability)
-4. **Prepare O11 Mounted Units.** The O11 agent has read the riding, combat, squad and save code and drafted the interview with 12 questions and 10 open risks. The draft is `docs/O11_INTERVIEW_DRAFT.md` in the worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o11`, on local `codex/o11-mounted-units` from `84a8a28`. It is not committed yet and waits for the owner's answers. O11 will also edit `colony_simulation.gd` and `world_generator.gd`, so coordinate with the O10 branch, and run only one Godot Vulkan job at a time across both worktrees. Implementation starts after the owner approves the design. Start with the owner design interview. The agreed progression is Deer, Tusked Boar, Woolly Mammoth, Triceratops, then a flying mount. Decide the new unlocks, flying species, and which mounts carry the chieftain or warriors. Cover training and upkeep, squad orders, mounted combat, and takeoff and landing. Use the existing taming and riding path as the starting point. [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+4. **Prepare O11 Mounted Units.** The owner approved the design on 30 November 2026, recorded in `docs/O11_DESIGN.md` on local `codex/o11-mounted-units` (worktree `C:\Users\Typhoon v1\Desktop\christ-fallow-o11`, from `84a8a28`). Steps 1 and 2 (mount rules and data, and Levels 13-14) are committed at `7199690` and `483dee6` and reviewed. Later steps edit files that O10 also changes and wait for the O10 merge. The long pacing campaign for Levels 13 and 14 has not been run. Run only one Godot Vulkan job at a time across the worktrees. The agreed progression is Deer, Tusked Boar, Woolly Mammoth, Triceratops, then a flying mount. Decide the new unlocks, flying species, and which mounts carry the chieftain or warriors. Cover training and upkeep, squad orders, mounted combat, and takeoff and landing. Use the existing taming and riding path as the starting point. [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 
 ### GV promotion and O8 follow-up
 
@@ -485,7 +485,7 @@ Run `rg8` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
   - `PlayerController` updates the beacon every sixth physics frame. The verifier read it after fewer frames. It now waits seven physics frames (`beacon_sync()`) before each beacon read.
   - `E` recruits every wanderer in range. The XP check assumed one recruit per press and now uses the recruit count.
   - The new 0.2 s target cache in `TutorialBeacon` could keep a target with no position. On a fresh campaign the first lookup can run before the wanderers spawn. The beacon now looks the target up again whenever the last one was inactive or had no position. This was a regression in the candidate and is fixed.
-- **Arena ring crossing.** One `verify_arena_trials.gd` run failed the ring crossing check. The rerun passed all 135 checks.
+- **Arena ring crossing.** One `verify_arena_trials.gd` run failed the ring crossing check. The rerun passed all 135 checks. It failed once more on 30 November 2026 (`rdk-arena_trials`), then passed four reruns, two with the radar batch and two without (`arn1`, `arn2`, `aro1`, `aro2`). The cause is unknown.
 
 #### Remaining misses
 
@@ -513,6 +513,26 @@ Run `rg8` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
   | Battle wall median | 18.7 ms | 19.2 ms | 21.0 ms | 18.1 ms |
 
   The settlement wall p95 was worse with the stride: 95.5 and 113.4 ms against 68.7 and 68.2 ms. Base always ran first in each pair. In single instrumented runs, AI time per tick read 4.25 ms without the stride (`diag-st4`) and 4.97 ms with it (`diag-st5`). The cause is unknown. Work driven by simulation time, costlier decisions with a longer step, and different villager behaviour between runs are all untested. The skip count comes from one 300-tick window. The change was reverted.
+- **Battle HUD isolation (30 November 2026).** One clean round (`bh0-*`) hid parts of the HUD. Draw calls include the 3D scene:
+
+  | Variant | Wall median | Draw calls |
+  | --- | --- | --- |
+  | Control | 18.76 ms | 1,986 |
+  | No HUD | 17.55 ms | 913 |
+  | No radar | 17.26 ms | 1,581 |
+
+  Each variant ran once. A second round was contaminated by other GPU load. Battle missed 16.7 ms in every variant.
+- **Radar unit dots, batched.** `minimap_widget.gd` draws the dots as one MultiMesh per uninterrupted run, in the original paint order. A frozen-moment comparison of the old and new widgets (46 units in crowded, overlapping spots, with threat rings and arena markers, `radarab2`) was pixel identical. Redrawing the dots in an isolated probe (400 dots, `dots1`) fell from 7.26 to 0.92 ms and from 801 to 2 draw calls, with one pixel different. In the real radar, unit timing fell from about 2.3 to 1.3 ms in battle (`rt-bt` and `rt2-bt`, then `rdt-bt`). The whole redraw is 3.4-3.5 ms in battle and 2.5-2.6 ms in settlement, at 10 Hz (`rdt-st`). Matched battle runs, alternating order:
+
+  | Pair | Old wall median / p95 | New wall median / p95 | Old / new draw calls |
+  | --- | --- | --- | --- |
+  | 1 | 21.89 / 32.5 ms | 19.30 / 31.5 ms | 1,953 / 1,908 |
+  | 2 | 19.86 / 34.3 ms | 18.43 / 31.2 ms | 1,994 / 1,898 |
+  | 3 | 21.82 / 35.3 ms | 18.83 / 31.8 ms | 1,992 / 1,878 |
+
+  The GPU p95 was 12.0-12.8 ms in these runs, against about 10.7 ms in the quiet runs, so compare within a pair only. The physics tick was unchanged. The new code won all three pairs by 1.4-3.0 ms. The saved redraw time is only about 0.2-0.3 ms per frame on average and the draw-call saving is 45-114, so part of that gap may be host noise. Treat the direction as reliable and the size as unproven. Battle still misses. `verify_campaign_ui` (143), `verify_warband_rally` (50), `verify_world_systems` (134) and `verify_map_fog` (123) pass with the batch (`rdk-*`, `rdn-map_fog`).
+- **Wildlife early skip, trialled and rejected.** Resting distant animals returned early from their tick. Across six runs (`wi0a` to `wi1c`) the battle tick averaged 7.55 ms without and 7.39 ms with, inside the run-to-run noise. Reverted.
+- **Remaining radar costs.** Terrain 0.6 ms, guide lookup 0.6 ms (the guide is still active in the benchmark), bone caves 0.4 ms, camps 0.2 ms per redraw.
 - **Travel hitches are fixed.** `w3-tr` had three: 53.2 ms in the badlands at (−491, 2293), and 51.4 and 56.5 ms at the ridge at (337, −2716). The badlands frame was a radar tile, and the ridge frames followed the benchmark's 5.3 km route change. `w4-tr` has no travel frame over 40 ms. [Travel hitches](#travel-hitches)
 - **Physics step cap, trialled and rejected.** The owner asked for a trial of `Engine.max_physics_steps_per_frame` (default 8). `benchmark_campaign_frames.gd` now takes `--max-physics-steps=N` and prints a `SIM RATE` line with simulation speed against the wall clock. Each case ran three times back to back with no cap, a cap of 3 and a cap of 2 (`cap0-*`, `cap3-*`, `cap2-*`):
 
@@ -523,6 +543,7 @@ Run `rg8` used the final code with the full 22-verifier set (`regress.ps1 -Tag r
   | Battle wall median / sim speed | 18.4 ms / 1.00× | 18.5 ms / 1.00× | 18.1 ms / 1.00× |
 
   The cap does not remove the travel hitches. Most of them run one or two physics ticks, so they come from a single heavy frame rather than from catching up on ticks. A cap of 2 slows the grown settlement to 77% speed. The default is kept. The travel hitches were then profiled and fixed.
+- **Progression verifier, fixed.** `verify_overhaul_progression.gd` also failed on `84a8a28`, because it looked for a live leader in a rival camp that is now simplified at a distance. It releases the colony first, as three other verifiers do, and passes 28 checks (`rdp-overhaul_progression`). O11 keeps its own copy of this fault until the merge.
 - **Asset lane contract drift.** These checks also fail on `84a8a28`:
   - **Sleeping Hut doorway.** `verify_glb_assets.gd` fails two doorway checks because the O9 hut has no `Mat_DarkWood`.
   - **Watchtower.** `verify_valley_assets.gd` expects `SignalLight*`, but the O9 tower has `TowerBrazierLight` and `FlameMesh_Intact`. Its `ArrowOrigin_Main` also sits at y = 0.

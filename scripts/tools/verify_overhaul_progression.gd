@@ -102,6 +102,8 @@ func _verify_discovery() -> void:
 	_check(_state.obsidian_cache_claimed and after >= before + 10.0
 		and is_equal_approx(_source_xp("Landmark discovery"), after),
 		"Approaching and then opening the Obsidian Cache awards its discovery once")
+	# A distant rival is simplified. Make it live before meeting its leader.
+	_state.colony_simulation.release(_state, 1)
 	var rival: Node3D = _state.get_faction_leader(1)
 	_place(leader, _state.valley_layout.camp_position(0))
 	_place(rival, leader.global_position + Vector3.RIGHT * 3.0)
@@ -174,6 +176,7 @@ func _verify_rivals() -> void:
 		and is_equal_approx(float(faction["resources"]["food"]), food - rations),
 		"The rival pays rations at midnight and receives no daily XP")
 	_state.bandit_grace_remaining = 0.0
+	_state.colony_simulation.release(_state, RIVAL)
 	controller._run_rival_leader_ai()
 	var lodges: Array = _state.get_faction_buildings(RIVAL, "FORAGER_LODGE", false)
 	_check(faction["xp"] == starting_xp and not _state.has_building(RIVAL, "CROP_FIELD", false),
