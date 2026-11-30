@@ -1,6 +1,6 @@
 # O11 Mounted Units — Design Brief
 
-**Status: approved by the owner on 30 November 2026.** The owner approved the brief at `dda30dd` as proposed, with the eight points it listed and a ninth about forced landings. They are decisions [C1–C9](#confirmed-points). Prepared on `codex/o11-mounted-units` from `84a8a28`. The owner answered the [O11 interview](O11_INTERVIEW_DRAFT.md#owner-interview) on 29 November 2026 and the six follow-up questions on 30 November 2026. Items marked **Decided** restate the owner's answers. Items marked *(proposed)* began as agent proposals and were approved with the brief. The label is kept to show where each came from. Only [steps 1 and 2](#implementation-steps) are cleared to start. [O11 scope](OVERHAUL_PLAN.md#o11--mounted-units) · [Interview findings](O11_INTERVIEW_DRAFT.md#findings) · [P26](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions)
+**Status: approved by the owner on 30 November 2026; Steps 1–2 merged.** The owner approved the brief at `dda30dd` as proposed, with the eight points it listed and a ninth about forced landings. They are decisions [C1–C9](#confirmed-points). Prepared on `codex/o11-mounted-units` from `84a8a28`. The owner answered the [O11 interview](O11_INTERVIEW_DRAFT.md#owner-interview) on 29 November 2026 and the six follow-up questions on 30 November 2026. Items marked **Decided** restate the owner's answers. Items marked *(proposed)* began as agent proposals and were approved with the brief. The label is kept to show where each came from. O10 (`overhaul-o10`), the Day 2 wipe-out fix (`373044e`), and UI/UX v2 (`7e79aab`) are now merged on `overhaul`, along with [steps 1 and 2](#implementation-steps) (`18d9766`), so steps 3–12 are unblocked on `overhaul`. [O11 scope](OVERHAUL_PLAN.md#o11--mounted-units) · [Interview findings](O11_INTERVIEW_DRAFT.md#findings) · [P26](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions)
 
 ## Owner decisions
 
@@ -287,7 +287,7 @@ The asset lane owns these. Gameplay uses procedural placeholders until gallery G
 
 ## Implementation steps
 
-The owner approved the steps on 30 November 2026. The lead has cleared steps 1 and 2 only. Each later step waits for the lead's go-ahead and, where listed, the O10 merge. Each step ends with its focused verifier.
+The owner approved the steps on 30 November 2026. Steps 1 and 2 landed in `overhaul` at `18d9766`, O10 is merged (`overhaul-o10`), and Steps 3–12 proceed directly on `overhaul`. Each step ends with its focused verifier.
 
 1. **Rules and data.** `farming_rules.gd` gains `MOUNT_RULES` for all six species, with levels, mount classes, rider eligibility, bond caps, rations and turn rates. It also gains the drill length, flight parameters and the chieftain's ×1.5 endurance on the bird. The new species and the Roost are registered in the live tables with steps 3 and 8, so that nothing is advertised before it exists. Gallop speeds, mount stamina, seats and first-person eye offsets have no approved values yet. Seats come with the blockouts in step 3, gallop with step 7 and eye offsets with step 8.
 2. **Levels 13 and 14.** `perk_system.gd` sets `MAX_LEVEL := 14` and adds two `LEVEL_XP` steps. `campaign_save.gd` adds the Level 12 XP credit. `perks_drawer.gd` gains the next-mount line. The level-12 verifiers are updated.
@@ -304,7 +304,9 @@ The owner approved the steps on 30 November 2026. The lead has cleared steps 1 a
 
 ## Shared files
 
-The lead is changing these files for O10 or settlement performance. O11 edits them only after the lead's changes land or by agreement. Each edit is listed so the merge can be planned.
+> **Post-merge update (30 November 2026):** O10 (`overhaul-o10`), O11 Steps 1–2 (`18d9766`), the Day 2 wipe-out fix (`373044e`), and UI/UX v2 (`7e79aab`, updating `hud_panels.gd`, `hud_controller.gd`, and `minimap_widget.gd`) are now merged into `overhaul`. Steps 3–12 build directly on top of these files on `overhaul`.
+
+The historical pre-O10 coordination table from `e085871` is kept below for reference.
 
 | File | O11 edits |
 | --- | --- |
@@ -345,12 +347,12 @@ Every run uses Godot 4.3 Forward+ on Vulkan through the shared GPU lock (`%TEMP%
 
 ## Open risks
 
-1. **Frame budget.** The W30 battle and settlement performance gates are still failing on the O10 branch, so the Q6 60 fps case starts over budget. The branch's HANDOFF records wall medians of 17.8 ms for the foot-only 30-versus-30 battle (29.7 ms p95, `w4-bt`) and 45.9 ms for settlement (`w4-st`), against 16.7 ms. O11 has not rerun them. The mounted case adds 20 animated bodies, wider capsules and trample. Passing W30 comes first, and Q6A includes the further optimisation in O11.
+1. **Frame budget.** Even after the O10 settlement pass, merged `overhaul` measures `29.0–31.1 ms` wall median in grown settlement and `17.5–18.0 ms` in foot-only 30-versus-30 battle against `16.7 ms` (owner-accepted W30 exception). The mounted gate case adds 20 animated bodies, wider capsules and trample, so `Q6A` still requires dedicated mounted optimisation work during O11.
 2. **Flight frames.** Travel passes W30 at 24 m/s on the O10 branch but not on `84a8a28`. The view from 50 m is unmeasured, and distant dressing and shadows could cost more than speed does.
 3. **First-person obstruction.** The mount's neck, crest and wings stay in view and could cover the ground ahead. The GA first-person views must pass before the rigs are approved.
 4. **Height.** With the 12–50 m band and today's ranges, a flyer well above 22 m cannot be hit. Interception depends on low flight, takeoff and landing. The scout lap at 14 m keeps 10A meaningful.
 5. **Large-agent routes.** The 30° limit may cut some W7 second routes for Triceratops. The navigation verifier will list them for the owner.
-6. **Shared files.** Many O11 files overlap the O10 branch. Every step except 1 and 2 waits for that merge.
+6. **Shared files (resolved).** O10 (`ca1e266`), the Day 2 wipe-out fix (`373044e`), and UI/UX v2 (`7e79aab`) are now merged on `overhaul`; rebase/apply Steps 3–12 directly against `overhaul`.
 7. **Pacing.** Levels 13 and 14 extend the campaign past the approved Day 40 target, flight discovers regions and landmarks faster, and the first-ride target is still unmeasured after the hiring change.
 8. **Assets.** Two new flyer rigs, a promoted Triceratops, rider clips, six saddles and a Roost family are a large GA and GB load. Placeholders carry gameplay until then.
 9. **Not verified.** This brief comes from reading the code and the recorded results. No Godot run was made.

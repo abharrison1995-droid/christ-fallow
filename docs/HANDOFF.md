@@ -1,4 +1,4 @@
-# Christ Fallow — Engineering Handoff (28 November 2026)
+# Christ Fallow — Engineering Handoff (30 November 2026)
 
 Read the resume section first. Then read the overhaul plan for the current phase, and the engineering guide for runtime rules. [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -54,6 +54,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - **Next:** continue O11 from step 3. Its first two steps are merged. [O11 merge checks](#o11-merge-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Combined verification](#o10-candidate-b-with-staged-colony-release) · [Crossing review](#o10-crossing-readability)
 4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. The later steps are not built and no agent is assigned. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid timer, return-leg disengage, ranged kite speed, and guided pacing defense bugs (3/3 Day 2 probe survival, Day 5 guided pacing `pop=64` / `level=5`, and 6/6 regression suites passing). Commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`, fixing the `campaign_ui --large-ui` Inspector/squad-bar overlap and passing all 11 UI/gameplay suites (`verify_campaign_ui` at 90%, 110%, and 1366×768, `opening_tutorial`, `map_fog` at 90%/110%, `warband_rally`, `first_person_pov`, `combat_feedback`, `farming_taming`, `world_systems`). [Details](#o11-merge-checks)
 
 ### GV promotion and O8 follow-up
 
