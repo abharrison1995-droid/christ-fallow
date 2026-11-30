@@ -1,0 +1,123 @@
+extends RefCounted
+## Live rider bonds, eligibility and saddle transitions.
+
+const Farming = preload("res://scripts/core/farming_rules.gd")
+const Perks = preload("res://scripts/core/perk_system.gd")
+
+const APPROACH_RANGE := 2.8
+
+
+static func warrior_rank(rider) -> int:
+	return rider.ranged_rank if Perks.trains_ranged(rider.warrior_class) else rider.melee_rank
+
+
+static func eligible(rider, animal) -> bool:
+	return not rider.is_dead and not rider.is_leader and not rider.is_child and not rider.is_caveman \
+		and rider.role == GameData.Role.WARRIOR \
+		and (rider.original_faction_id if rider.is_wounded else rider.faction_id) == animal.owner_faction \
+		and Farming.can_bond_warrior(animal.animal_type, Perks.get_level(GameState.factions.get(animal.owner_faction, {})),
+			rider.warrior_class, warrior_rank(rider), 0)
+
+
+static func available(rider) -> bool:
+	return not rider.is_out_of_commission() and not rider.is_wounded and not rider.is_arena_combatant \
+		and not rider.is_arena_opponent and not rider._is_warhorn_militia()
+
+
+static func pen_for(animal) -> Node3D:
+	if not animal.pen_position is Vector3:
+		return null
+	var pens := GameState.get_faction_buildings(animal.owner_faction, "ANIMAL_PEN", true)
+	for pen: Node3D in pens:
+		if pen.global_position.is_equal_approx(animal.pen_position):
+			return pen
+	return null
+
+
+static func can_offer_bond(animal) -> bool:
+	if GameState.wildlife_container == null or not is_instance_valid(animal) or animal.owner_faction != 0 \
+			or not animal.is_trained_mount(0) \
+			or animal.bonded_rider_id != 0 or animal.rider_unit_id != 0:
+		return false
+	var cap := Farming.bond_cap(animal.animal_type)
+	if cap == 0:
+		return false
+	var pen := pen_for(animal)
+	if pen == null or pen.global_position.distance_to(animal.global_position) > Farming.PEN_RADIUS:
+		return false
+	if cap < 0:
+		return true
+	var count := 0
+	for other in GameState.wildlife_container.get_children():
+		if other.owner_faction == 0 and other.animal_type == animal.animal_type and other.bonded_rider_id != 0:
+			count += 1
+	return count < cap
+
+
+static func link(rider, animal) -> void:
+	rider.bonded_mount_id = animal.livestock_id
+	rider._bonded_mount = animal
+	animal.bonded_rider_id = rider.unit_id
+	animal._bonded_rider = rider
+
+
+static func release(rider) -> void:
+	var animal: CharacterBody3D = rider._bonded_mount
+	if is_instance_valid(animal):
+		dismount(rider, animal)
+		animal.bonded_rider_id = 0
+		animal._bonded_rider = null
+		animal._drill_handler = null
+	rider._bonded_mount = null
+	rider.bonded_mount_id = 0
+	rider.riding_drill = 0.0
+
+
+static func mount(rider, animal) -> void:
+	rider.add_collision_exception_with(animal)
+	rider.global_position = animal.global_position
+	rider.velocity = Vector3.ZERO
+	GameState.spatial_index.update_unit(rider)
+	animal._drill_handler = null
+	animal.set_rider(rider.unit_id)
+	rider.set_mounted(animal.get_mount_shape(), animal.mount_profile["leg_spread"])
+	animal.sync_ridden_transform(rider, Vector3.ZERO, 0.0)
+
+
+static func dismount(rider, animal) -> void:
+	if animal.rider_unit_id != rider.unit_id:
+		return
+	var nav := GameState.get_overhaul_navigation()
+	var step: float = maxf(1.4, animal.get_mount_shape().radius + 0.5)
+	var exit_point := Vector3.INF
+	var directions: Array[Vector3] = []
+	if rider.is_inside_tree() and animal.is_inside_tree():
+		var side: Vector3 = rider.global_basis.x
+		var back: Vector3 = rider.global_basis.z
+		directions = [side, -side, back, -back]
+	for direction in directions:
+		var point: Vector3 = animal.global_position + direction * step
+		if nav != null:
+			point = nav.ground(point)
+			if not nav.can_traverse(animal.global_position, point):
+				continue
+			point.y += 0.22
+		if rider.can_stand_at(point, animal.get_rid()):
+			exit_point = point
+			break
+	if exit_point != Vector3.INF:
+		rider.global_position = exit_point
+		GameState.spatial_index.update_unit(rider)
+	rider.velocity = Vector3.ZERO
+	rider.remove_collision_exception_with(animal)
+	rider.set_mounted(null)
+	animal.set_rider(0)
+
+
+static func maintain(rider) -> void:
+	var animal: CharacterBody3D = rider._bonded_mount
+	if not is_instance_valid(animal) or animal.is_dead or not eligible(rider, animal):
+		release(rider)
+	elif not available(rider):
+		dismount(rider, animal)
+		animal._drill_handler = null

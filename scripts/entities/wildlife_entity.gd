@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
@@ -40,6 +41,8 @@ var owner_faction := -1:
 		if value >= 0 and livestock_id == 0:
 			livestock_id = GameState.allocate_livestock_id()
 var bonded_rider_id := 0
+var _bonded_rider: CharacterBody3D
+var _drill_handler: CharacterBody3D
 var missed_rations := 0
 var mount_stamina := 1.0
 var flight_state := "grounded"
@@ -108,6 +111,8 @@ var _last_indexed_pos := Vector3.INF
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_bonded_rider):
+		GroundRiding.release(_bonded_rider)
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
 	_unregister_from_index()
@@ -507,6 +512,8 @@ func _paint_combat_hit(attacker: Node, damage_type: int, zone: HitZones.Zone, co
 
 
 func _die(killer: Node, killer_faction: int) -> void:
+	if is_instance_valid(_bonded_rider):
+		GroundRiding.release(_bonded_rider)
 	is_dead = true
 	if _embedded_projectiles != null:
 		_embedded_projectiles.clear()

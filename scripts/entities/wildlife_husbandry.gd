@@ -17,7 +17,8 @@ static func can_interact(animal: CharacterBody3D, faction_id: int) -> bool:
 
 
 static func can_mount(animal: CharacterBody3D, faction_id: int) -> bool:
-	return is_trained_mount(animal, faction_id) and animal.rider_unit_id == 0 \
+	return is_trained_mount(animal, faction_id) and animal.rider_unit_id == 0 and animal.bonded_rider_id == 0 \
+		and animal.missed_rations < Farming.MISSED_RATION_LIMIT \
 		and PerkSystem.get_level(GameState.factions.get(faction_id, {})) >= int(animal.mount_profile["min_level"])
 
 
@@ -83,6 +84,7 @@ static func domesticate(animal: CharacterBody3D, faction: int, destination: Vect
 
 
 static func feed_livestock(animal: CharacterBody3D) -> void:
+	animal.missed_rations = 0
 	if not animal.mount_profile.is_empty() and animal.maturity_remaining <= 0.0:
 		animal.training_feeds = mini(Farming.MOUNT_TRAINING, animal.training_feeds + 1)
 
@@ -159,7 +161,7 @@ static func _refresh_interaction_label(animal: CharacterBody3D) -> void:
 	elif can_mount(animal, 0):
 		caption += "  ·  [E] Mount (+%d%% speed)" % roundi((float(animal.mount_profile["speed_mult"]) - 1.0) * 100.0)
 	elif is_trained_mount(animal, 0):
-		caption += "  ·  Mount at Tribal Level %d" % int(animal.mount_profile["min_level"])
+		caption += "  ·  " + mount_refusal(animal)
 	elif animal.owner_faction == 0:
 		if animal.maturity_remaining > 0.0:
 			caption += "  ·  Young"
@@ -171,7 +173,30 @@ static func _refresh_interaction_label(animal: CharacterBody3D) -> void:
 		animal._interaction_label.text = caption
 
 
+static func mount_refusal(animal: CharacterBody3D) -> String:
+	if animal.missed_rations >= Farming.MISSED_RATION_LIMIT:
+		return "Needs a feeding at its pen"
+	if animal.bonded_rider_id != 0:
+		return "Bonded to a warrior"
+	return "Mount at Tribal Level %d" % int(animal.mount_profile["min_level"])
+
+
 static func _livestock_velocity(animal: CharacterBody3D, delta: float) -> Vector3:
+	var handler: CharacterBody3D = animal._drill_handler
+	if is_instance_valid(handler) and GameState.current_phase == GameData.SchedulePhase.DAY_WORK \
+			and handler.squad_order in [GameData.SquadOrder.GUARD_BASE, GameData.SquadOrder.RETREAT]:
+		var offset: Vector3 = handler.global_position - animal.global_position
+		offset.y = 0.0
+		if offset.length_squared() <= 2.2 ** 2:
+			return Vector3.ZERO
+		var nav := GameState.get_overhaul_navigation()
+		if nav != null:
+			if animal._overhaul_route == null:
+				animal._overhaul_route = OverhaulRoute.new()
+			var waypoint: Vector3 = animal._overhaul_route.waypoint(nav, animal.global_position, handler.global_position)
+			offset = waypoint - animal.global_position
+			offset.y = 0.0
+		return offset.normalized() * animal.move_speed * 0.64
 	animal._pen_lookup_cd -= delta
 	if animal._pen_lookup_cd <= 0.0:
 		animal._pen_lookup_cd = 1.0

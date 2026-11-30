@@ -6,6 +6,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 
 enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH, OUTPOST }
@@ -558,6 +559,56 @@ static func _food_gather_yield(faction_id: int, faction: Dictionary, base_yield:
 	if faction.get("patron_god") == GameData.PatronGod.GAIA_MAR:
 		base_yield *= 1.25
 	return base_yield
+
+
+static func run_riding_duties(rider, delta: float) -> bool:
+	var animal: CharacterBody3D = rider._bonded_mount
+	if not is_instance_valid(animal) or not GroundRiding.available(rider):
+		return false
+	var mounted: bool = animal.rider_unit_id == rider.unit_id
+	var daylight := GameState.current_phase == GameData.SchedulePhase.DAY_WORK
+	var pen: Node3D = GroundRiding.pen_for(animal)
+	if not daylight:
+		if mounted:
+			if pen != null and rider.global_position.distance_to(pen.global_position) > GroundRiding.APPROACH_RANGE:
+				rider._steer_toward(pen.global_position, rider.move_speed)
+			else:
+				GroundRiding.dismount(rider, animal)
+			return true
+		animal._drill_handler = null
+		return false
+	if mounted or pen == null or animal.missed_rations >= Farming.MISSED_RATION_LIMIT:
+		animal._drill_handler = null
+		return false
+	var origin: Vector3 = rider.global_position
+	var distance := origin.distance_to(animal.global_position)
+	if rider.riding_drill >= Farming.RIDING_DRILL_TIME:
+		if distance > GroundRiding.APPROACH_RANGE:
+			rider._steer_toward(animal.global_position, rider.move_speed)
+		else:
+			GroundRiding.mount(rider, animal)
+		return true
+	var barracks: Node3D = GameState.spatial_index.find_nearest_constructed_building(rider.faction_id, "BARRACKS", origin)
+	if barracks == null:
+		animal._drill_handler = null
+		return false
+	rider._work_activity = WorkActivity.TRAIN
+	if animal._drill_handler != rider:
+		if distance > GroundRiding.APPROACH_RANGE:
+			rider._steer_toward(animal.global_position, rider.move_speed)
+			return true
+		animal._drill_handler = rider
+	var position := barracks.global_position
+	if origin.distance_to(position) > 3.4 and distance < 4.2:
+		rider._steer_toward(position, minf(rider.move_speed, animal.move_speed * 0.58))
+	else:
+		rider.velocity.x = 0.0
+		rider.velocity.z = 0.0
+		if origin.distance_to(position) <= 3.4 and distance <= 4.2:
+			var faction: Dictionary = GameState.factions.get(rider.faction_id, {})
+			rider._is_working_this_frame = true
+			rider.riding_drill = minf(Farming.RIDING_DRILL_TIME, rider.riding_drill + delta * PerkSystem.get_training_xp_mult(faction))
+	return true
 
 
 static func run_train_at_barracks(u, delta: float) -> void:

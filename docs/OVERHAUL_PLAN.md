@@ -177,7 +177,7 @@ Approved “Waymarks and Weather” at G3. Travel passed W30, with owner excepti
 1. Run a short `/grillme` interview with the owner first. Set the two unlock milestones, choose the flying species, and decide which mounts can carry the chieftain or warriors. Cover training and rank, Food upkeep, squad orders and formation, ground navigation, takeoff and landing, and how charges interact with momentum, zones, and armour.
 2. Implement on top of the O5 combat model and the O4b economy. Record the decisions in the brief.
 
-**Status (30 November 2026).** The owner answered the interview and approved the [design](O11_DESIGN.md). Steps 1 and 2 are merged into `overhaul` at `18d9766`. Step 3 adds Triceratops as a Level 12 ground mount, two wild flyer species and v5 livestock IDs. Step 4 is next. [Step 3 checks](HANDOFF.md#o11-step-3-checks)
+**Status (30 November 2026).** The owner answered the interview and approved the [design](O11_DESIGN.md). Steps 1 and 2 are merged into `overhaul` at `18d9766`. Step 3 adds Triceratops as a Level 12 ground mount, two wild flyer species and v5 livestock IDs. Step 4 adds warrior bonds, riding drill and midnight mount rations. Step 5 is next. [Step 3 checks](HANDOFF.md#o11-step-3-checks) · [Step 4 checks](HANDOFF.md#o11-step-4-checks)
 
 **Exit.** The owner approves the mounted design. Verify the new unlock order, ground riding and flight, and warm and cold load of riders and mounted squads.
 

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Daily Food costs for the player and settled rivals.
 
+const Farming = preload("res://scripts/core/farming_rules.gd")
+
 const POPULATION_CEILING := 80
 const CIVILIAN_FOOD := 1.0
 const WARRIOR_FOOD := 2.0
@@ -11,14 +13,30 @@ static func warrior_ration(faction: Dictionary) -> float:
 	return WARRIOR_FOOD * (1.0 - 0.10 * float(clampi(hearth, 0, 3)))
 
 
-static func food_required(faction: Dictionary, members: Array) -> float:
+static func trained_mounts(state: Node, faction_id: int) -> Array[Node]:
+	var mounts: Array[Node] = []
+	if state.wildlife_container != null:
+		for animal in state.wildlife_container.get_children():
+			if animal.is_trained_mount(faction_id):
+				mounts.append(animal)
+	return mounts
+
+
+static func mount_food_required(mounts: Array) -> float:
+	var food := 0.0
+	for animal in mounts:
+		food += Farming.mount_ration(animal.animal_type)
+	return food
+
+
+static func food_required(faction: Dictionary, members: Array, mounts: Array = []) -> float:
 	var warrior_food := warrior_ration(faction)
 	var food := 0.0
 	for member in members:
 		var m_role: int = int(member.get("role")) if member is Dictionary else int(member.role)
 		var m_leader: bool = bool(member.get("is_leader")) if member is Dictionary else bool(member.is_leader)
 		food += warrior_food if m_role == GameData.Role.WARRIOR and not m_leader else CIVILIAN_FOOD
-	return food
+	return food + mount_food_required(mounts)
 
 
 static func charge_day(state: Node, militia_food: float) -> void:
@@ -39,8 +57,6 @@ static func charge_day(state: Node, militia_food: float) -> void:
 					for m in g.get("members", []):
 						all_members.append(m)
 		var required := food_required(faction, all_members) + (militia_food if faction_id == 0 else 0.0)
-		if required <= 0.0:
-			continue
 		var paid := clampf(float(faction["resources"]["food"]), 0.0, required)
 		if paid > 0.0:
 			state.spend_resources(faction_id, {"food": paid})
@@ -51,3 +67,26 @@ static func charge_day(state: Node, militia_food: float) -> void:
 			sm.apply_daily_ration(fed)
 		if not fed and faction_id == 0:
 			state.push_log("Food shortage. Your tribe shared %.1f of the %.1f Food it needed." % [paid, required], "warning")
+		_charge_mounts(state, faction_id, trained_mounts(state, faction_id))
+
+
+static func _charge_mounts(state: Node, faction_id: int, mounts: Array[Node]) -> void:
+	if mounts.is_empty():
+		return
+	mounts.sort_custom(func(a: Node, b: Node) -> bool: return a.livestock_id < b.livestock_id)
+	var paid := 0.0
+	var missed := 0
+	for animal in mounts:
+		var ration := Farming.mount_ration(animal.animal_type)
+		if state.spend_resources(faction_id, {"food": ration}):
+			paid += ration
+			if animal.missed_rations < Farming.MISSED_RATION_LIMIT:
+				animal.missed_rations = 0
+		else:
+			animal.missed_rations = mini(Farming.MISSED_RATION_LIMIT, animal.missed_rations + 1)
+			missed += 1
+	if faction_id == 0:
+		var summary := "Mount rations used %.0f Food." % paid
+		if missed > 0:
+			summary += " Mounts that missed a ration: %d." % missed
+		state.push_log(summary, "warning" if missed > 0 else "info")

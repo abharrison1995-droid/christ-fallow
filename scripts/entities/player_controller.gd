@@ -4,6 +4,7 @@ signal mount_changed
 
 const CameraRig = preload("res://scripts/entities/player_camera_rig.gd")
 const BuildMode = preload("res://scripts/entities/player_build_mode.gd")
+const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 
 var _mounted_animal: Node3D
@@ -1390,7 +1391,7 @@ func _try_livestock_interaction() -> bool:
 	if nearest.can_mount(0):
 		_mount_livestock(nearest)
 	elif nearest.is_trained_mount(0):
-		GameState.push_log("Riding %s requires Tribal Level %d." % [nearest.animal_name, nearest.mount_profile["min_level"]], "info")
+		GameState.push_log("%s · %s." % [nearest.animal_name, Husbandry.mount_refusal(nearest)], "info")
 	elif nearest.attempt_tame(leader_unit):
 		var tame_cue: String = "animal_roar" if nearest.animal_type in ["MAMMOTH", "BOAR", "SLATEBACK_BOAR"] else "blessing_cast"
 		_play_sfx_3d(tame_cue, nearest.global_position, 0.06, -1.0)

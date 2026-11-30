@@ -361,6 +361,7 @@ static func start_bout(game_state, mode: String, tier_id: int, fighter_ids: Arra
 		var z_off := _spread_offset(idx, f_count, 1.35)
 		var spawn_pos := arena_pos + Vector3(-2.6, 0.0, z_off)
 		var fighter_3d := fighter as Node3D
+		fighter.dismount_bonded_mount()
 		fighter_3d.global_position = spawn_pos
 		if fighter is CharacterBody3D:
 			(fighter as CharacterBody3D).velocity = Vector3.ZERO

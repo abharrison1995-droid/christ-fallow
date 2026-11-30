@@ -2,6 +2,7 @@ extends RefCounted
 ## Combat and AI decision routines for tribesfolk, raiders, cavemen, rebels, and wanderers.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
@@ -169,8 +170,12 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 	var is_ranged_unit: bool = u.is_ranged_weapon
 	var order: int = int(u.squad_order)
 
+	if is_instance_valid(u._bonded_mount) and order not in [GameData.SquadOrder.RETREAT, GameData.SquadOrder.GUARD_BASE]:
+		u._bonded_mount._drill_handler = null
 	match order:
 		GameData.SquadOrder.RETREAT:
+			if UnitAIRoutines.run_riding_duties(u, delta):
+				return
 			var can_train_idle: bool = GameState.current_phase == GameData.SchedulePhase.DAY_WORK
 			var nearest_barracks: Node3D = null
 			var home_radius: float = 4.0
@@ -224,7 +229,11 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 			if base_enemy == null:
 				base_enemy = u._find_cached_wildlife_near_point(camp, 28.0)
 			if base_enemy != null and (not is_ranged_unit or fire_will or u_pos.distance_to((base_enemy as Node3D).global_position) < 8.0):
+				if is_instance_valid(u._bonded_mount):
+					u._bonded_mount._drill_handler = null
 				engage_target(u, base_enemy)
+			elif UnitAIRoutines.run_riding_duties(u, delta):
+				return
 			elif GameState.current_phase == GameData.SchedulePhase.DAY_WORK and GameState.has_building(fid, "BARRACKS", true):
 				u._train_at_barracks(delta)
 			else:

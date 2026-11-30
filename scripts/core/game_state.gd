@@ -24,6 +24,7 @@ const DiplomacyConquestRules = preload("res://scripts/core/diplomacy_conquest_ru
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ProgressionRules = preload("res://scripts/core/progression_rules.gd")
 const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const SpatialIndex = preload("res://scripts/core/spatial_index.gd")
@@ -548,7 +549,8 @@ func get_daily_food_cost(faction_id: int) -> float:
 			if g.get("finished") != true and int(g["home_fid"]) == faction_id:
 				for m in g.get("members", []):
 					members.append(m)
-	return ColonyUpkeep.food_required(faction, members) + (_militia_food if faction_id == 0 else 0.0)
+	return ColonyUpkeep.food_required(faction, members, ColonyUpkeep.trained_mounts(self, faction_id)) \
+		+ (_militia_food if faction_id == 0 else 0.0)
 
 
 func _deliver_tribute(faction_id: int) -> void:
@@ -689,6 +691,24 @@ func start_arena_bout(mode: String, tier_id: int, fighter_ids: Array) -> bool:
 
 func forfeit_arena_bout() -> void:
 	ArenaRules.forfeit_bout(self)
+
+
+func assign_player_rider(animal: Node, rider: Node) -> bool:
+	if not game_active or is_paused or campaign_finished or not GroundRiding.can_offer_bond(animal) \
+			or not is_instance_valid(rider) or rider.bonded_mount_id != 0 \
+			or not GroundRiding.eligible(rider, animal) or not GroundRiding.available(rider):
+		return false
+	GroundRiding.link(rider, animal)
+	push_log("%s is bonded to %s." % [rider.unit_name, animal.animal_name], "info")
+	return true
+
+
+func release_player_rider(animal: Node) -> bool:
+	if not game_active or is_paused or campaign_finished or not is_instance_valid(animal) or animal.owner_faction != 0 \
+			or not is_instance_valid(animal._bonded_rider):
+		return false
+	GroundRiding.release(animal._bonded_rider)
+	return true
 
 
 func can_assign_player_role(unit: Node) -> bool:

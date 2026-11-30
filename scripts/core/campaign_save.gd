@@ -55,7 +55,7 @@ const UNIT_FIELDS := {
 	"combat_wounds": TYPE_DICTIONARY, "downed_by_faction": TYPE_INT,
 	"is_arena_champion": TYPE_BOOL, "is_arena_combatant": TYPE_BOOL,
 	"assigned_outpost_id": TYPE_STRING, "porter_cargo": TYPE_DICTIONARY, "porter_returning": TYPE_BOOL,
-	"travel_group_id": TYPE_INT,
+	"travel_group_id": TYPE_INT, "bonded_mount_id": TYPE_INT, "riding_drill": TYPE_FLOAT,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -182,6 +182,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if save.has("player_leader_id") and expected_leader <= 0:
 		return {}
 	var saved_leader: Dictionary = {}
+	var live_units := {}
 	var seen_unit_ids := {}
 	for unit in save["units"]:
 		if not _matches(unit, {"faction_id": TYPE_INT, "is_leader": TYPE_BOOL, "hp": TYPE_FLOAT}):
@@ -192,6 +193,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		if uid <= 0 or seen_unit_ids.has(uid):
 			return {}
 		seen_unit_ids[uid] = true
+		live_units[uid] = unit
 		if legacy_clock:
 			_scale_legacy_blessing_timer(unit, "leader_blessing_cd", 18.0)
 		if int(unit["faction_id"]) == 0 and unit["is_leader"] and int(unit.get("unit_id", 0)) == expected_leader:
@@ -215,7 +217,9 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 	if not _unpack_colony_simulation(save, seen_unit_ids, valid_sites, claimed_sites, legacy_clock):
 		return {}
-	var restored_rider := false
+	var mounted_units := {}
+	var bonded_units := {}
+	var bond_counts := {}
 	var livestock_ids := {}
 	var unnumbered_livestock: Array[Dictionary] = []
 	for animal in save["wildlife"]:
@@ -237,15 +241,40 @@ static func unpack(parsed: Variant) -> Dictionary:
 				animal["livestock_id"] = id
 			else:
 				unnumbered_livestock.append(animal)
+		var owner := int(animal.get("owner_faction", -1))
+		var bonded_rider := int(animal.get("bonded_rider_id", 0))
 		var rider := int(animal.get("rider_unit_id", 0))
-		if rider > 0:
-			if restored_rider or rider != expected_leader \
-					or float(saved_leader.get("hp", 0.0)) <= 0.0 or float(animal["hp"]) <= 0.0 \
-					or int(animal.get("owner_faction", -1)) != 0 or not Farming.MOUNTS.has(animal["animal_type"]) \
-					or float(animal.get("maturity_remaining", 0.0)) > 0.0 \
-					or int(animal.get("training_feeds", 0)) < Farming.MOUNT_TRAINING:
+		if (bonded_rider > 0 or rider > 0) and (float(animal["hp"]) <= 0.0 \
+				or owner < 0 or not Farming.MOUNTS.has(animal["animal_type"]) \
+				or float(animal.get("maturity_remaining", 0.0)) > 0.0 \
+				or int(animal.get("training_feeds", 0)) < Farming.MOUNT_TRAINING):
+			return {}
+		if bonded_rider > 0:
+			var unit: Dictionary = live_units.get(bonded_rider, {})
+			var species: String = animal["animal_type"]
+			var key := "%d:%s" % [owner, species]
+			var count := int(bond_counts.get(key, 0))
+			if bonded_units.has(bonded_rider) or not _valid_mount_bond(unit, animal, factions, count):
 				return {}
-			restored_rider = true
+			bonded_units[bonded_rider] = true
+			bond_counts[key] = count + 1
+			animal["bonded_rider_id"] = bonded_rider
+		if rider > 0:
+			var unit: Dictionary = live_units.get(rider, {})
+			if mounted_units.has(rider) or float(unit.get("hp", 0.0)) <= 0.0 or int(unit.get("faction_id", -1)) != owner:
+				return {}
+			if rider == expected_leader:
+				if owner != 0 or bonded_rider > 0:
+					return {}
+			elif rider != bonded_rider or float(unit.get("riding_drill", 0.0)) < Farming.RIDING_DRILL_TIME \
+					or unit.get("is_wounded") == true or unit.get("is_arena_combatant") == true \
+					or float(unit.get("arena_recovery_remaining", 0.0)) > 0.0:
+				return {}
+			mounted_units[rider] = true
+			animal["rider_unit_id"] = rider
+	for uid in live_units:
+		if int(live_units[uid].get("bonded_mount_id", 0)) > 0 and not bonded_units.has(uid):
+			return {}
 	var next_id := 1
 	for animal in unnumbered_livestock:
 		while livestock_ids.has(next_id):
@@ -253,6 +282,19 @@ static func unpack(parsed: Variant) -> Dictionary:
 		animal["livestock_id"] = next_id
 		next_id += 1
 	return save
+
+
+static func _valid_mount_bond(unit: Dictionary, animal: Dictionary, factions: Dictionary, count: int) -> bool:
+	if float(unit.get("hp", 0.0)) <= 0.0 or unit.get("is_child") == true or unit.get("is_leader") == true \
+			or unit.get("is_caveman") == true or int(unit.get("role", -1)) != GameData.Role.WARRIOR \
+			or int(unit.get("bonded_mount_id", 0)) != int(animal.get("livestock_id", -1)):
+		return false
+	var owner := int(animal["owner_faction"])
+	var fid := int(unit.get("original_faction_id", -1)) if unit.get("is_wounded") == true else int(unit["faction_id"])
+	var warrior_class := int(unit.get("warrior_class", GameData.WarriorClass.SPEARMAN))
+	var rank_key := "ranged_rank" if PerkSystem.trains_ranged(warrior_class) else "melee_rank"
+	return fid == owner and Farming.can_bond_warrior(animal["animal_type"], PerkSystem.get_level(factions[owner]),
+		warrior_class, int(unit.get(rank_key, 0)), count)
 
 
 static func _validate_shrines(records: Dictionary) -> bool:
@@ -389,8 +431,7 @@ static func _unpack_livestock(animal: Dictionary, factions: Dictionary, legacy_c
 		return false
 	if animal.has("livestock_id") and (float(animal["livestock_id"]) < 1.0 or float(animal["livestock_id"]) >= 9007199254740991.0):
 		return false
-	# Rider bonds are introduced alongside the unit side of the bond.
-	if int(animal.get("bonded_rider_id", 0)) != 0 or int(animal.get("missed_rations", 0)) not in [0, 1, 2]:
+	if int(animal.get("bonded_rider_id", 0)) < 0 or int(animal.get("missed_rations", 0)) not in [0, 1, 2]:
 		return false
 	var stamina := float(animal.get("mount_stamina", 1.0))
 	if stamina < 0.0 or stamina > 1.0:
@@ -509,6 +550,15 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 static func _unpack_unit(unit: Dictionary) -> bool:
 	if not _matches(unit, UNIT_FIELDS, false) or not int(unit["faction_id"]) in range(-3, 7):
 		return false
+	var bonded_mount := int(unit.get("bonded_mount_id", 0))
+	var riding_drill := float(unit.get("riding_drill", 0.0))
+	if bonded_mount < 0 or riding_drill < 0.0 or riding_drill > Farming.RIDING_DRILL_TIME \
+			or (bonded_mount == 0 and riding_drill != 0.0):
+		return false
+	if unit.has("bonded_mount_id"):
+		unit["bonded_mount_id"] = bonded_mount
+	if unit.has("riding_drill"):
+		unit["riding_drill"] = riding_drill
 	if not WoundRules.is_valid_snapshot(unit.get("combat_wounds", {})):
 		return false
 	var downed_by := int(unit.get("downed_by_faction", -3))

@@ -975,20 +975,33 @@ func get_herd() -> Array[Node]:
 func _feed_and_breed() -> void:
 	var herd := get_herd()
 	var fed_adults := {}
+	var trained_pairs := {}
 	for animal in herd:
 		if animal.rider_unit_id != 0 or animal.global_position.distance_to(global_position) > Farming.PEN_RADIUS:
 			continue
-		if not GameState.spend_resources(faction_id, {"food": Farming.FEED_COST}):
-			break
-		animal.feed_livestock()
-		if animal.maturity_remaining <= 0.0:
-			var species: String = animal.animal_type
-			fed_adults[species] = int(fed_adults.get(species, 0)) + 1
+		var species: String = animal.animal_type
+		if animal.is_trained_mount(faction_id) and animal.missed_rations < Farming.MISSED_RATION_LIMIT:
+			var trained: Array = trained_pairs.get(species, [])
+			trained.append(animal)
+			trained_pairs[species] = trained
+			continue
+		if GameState.spend_resources(faction_id, {"food": Farming.FEED_COST}):
+			animal.feed_livestock()
+			if animal.maturity_remaining <= 0.0:
+				fed_adults[species] = int(fed_adults.get(species, 0)) + 1
 	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(faction_id, {}))
 	if herd.size() >= pen_cap:
 		return
-	for species in fed_adults:
-		if fed_adults[species] >= 2 and GameState.spend_resources(faction_id, {"food": Farming.BREED_COST}):
+	# Already-fed adults can breed with trained adults that only need feeding for this pair.
+	var candidates := fed_adults.duplicate()
+	candidates.merge(trained_pairs)
+	for species: String in candidates:
+		var needs_feed := maxi(0, 2 - int(fed_adults.get(species, 0)))
+		var cost := Farming.BREED_COST + float(needs_feed) * Farming.FEED_COST
+		var trained: Array = trained_pairs.get(species, [])
+		if trained.size() >= needs_feed and GameState.spend_resources(faction_id, {"food": cost}):
+			for i in range(needs_feed):
+				trained[i].feed_livestock()
 			var offspring: Node = GameState.world_node._spawn_animal(species, global_position + Vector3(0.7, 0.0, 0.7))
 			offspring.domesticate(faction_id, global_position, Farming.MATURITY_TIME)
 			if faction_id == 0:
@@ -1001,7 +1014,7 @@ func harvest_surplus_livestock() -> bool:
 		return false
 	var adults := {}
 	for animal in get_herd():
-		if animal.maturity_remaining <= 0.0 and animal.rider_unit_id == 0 \
+		if animal.maturity_remaining <= 0.0 and animal.rider_unit_id == 0 and animal.bonded_rider_id == 0 \
 				and animal.global_position.distance_to(global_position) <= Farming.PEN_RADIUS:
 			var species: String = animal.animal_type
 			var stock: Array = adults.get(species, [])

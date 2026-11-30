@@ -1,6 +1,7 @@
 extends Node3D
 
 const Wildlife = preload("res://scripts/entities/wildlife_entity.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
@@ -721,6 +722,7 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 
 	var u_script := load("res://scripts/entities/human_unit.gd")
 	var leader: CharacterBody3D = null
+	var bonded_units := {}
 	for ud in save["units"]:
 		var u := CharacterBody3D.new()
 		u.set_script(u_script)
@@ -728,7 +730,15 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		u.restore_snapshot(ud)
 		if u.faction_id == 0 and u.is_leader:
 			leader = u
+		if u.bonded_mount_id > 0:
+			bonded_units[u.unit_id] = u
 	GameState.rebuild_spatial_systems()
+	for animal in GameState.wildlife_container.get_children():
+		if animal.bonded_rider_id > 0:
+			var rider: CharacterBody3D = bonded_units[animal.bonded_rider_id]
+			GroundRiding.link(rider, animal)
+			if animal.rider_unit_id == rider.unit_id:
+				GroundRiding.mount(rider, animal)
 	GameState.travelling_groups.restore(save.get("travelling_groups", {}), GameState)
 	GameState.colony_simulation.restore(save.get("colony_simulation", {}), GameState)
 	GameState.restore_rival_leadership()

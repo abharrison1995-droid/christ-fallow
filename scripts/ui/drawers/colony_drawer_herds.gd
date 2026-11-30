@@ -3,6 +3,8 @@ extends RefCounted
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
+const Upkeep = preload("res://scripts/core/colony_upkeep.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const WorkerAI = preload("res://scripts/entities/unit_ai_routines.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
@@ -143,6 +145,8 @@ static func _populate_farms(drawer: VBoxContainer) -> void:
 	)
 	drawer.tag(harvest, "harvest-livestock")
 	stack.add_child(harvest)
+	drawer._mount_rows = VBoxContainer.new()
+	stack.add_child(drawer._mount_rows)
 	_update_farm_status(drawer)
 
 
@@ -174,7 +178,82 @@ static func _update_farm_status(drawer: VBoxContainer) -> void:
 			if animal.is_trained_mount(0):
 				trained += 1
 		lines.append("Animal Pen %d  ·  %d/%d animals  ·  %d trained mounts" % [i + 1, herd.size(), pen_cap, trained])
+	var mounts := Upkeep.trained_mounts(GameState, 0)
+	if not mounts.is_empty():
+		lines.append("Mount rations · %.0f Food at midnight" % Upkeep.mount_food_required(mounts))
 	drawer._farm_label.text = "\n".join(lines) if not lines.is_empty() else "Build a Crop Field or Animal Pen in [B] Build."
+	_update_mount_rows(drawer, mounts)
+
+
+static func _update_mount_rows(drawer: VBoxContainer, mounts: Array[Node]) -> void:
+	var signature := []
+	var choices := {}
+	var units := GameState.get_faction_units(0)
+	for animal in mounts:
+		var eligible: Array[Node] = []
+		if GroundRiding.can_offer_bond(animal):
+			for rider in units:
+				if rider.bonded_mount_id == 0 and GroundRiding.available(rider) and GroundRiding.eligible(rider, animal):
+					eligible.append(rider)
+		choices[animal.livestock_id] = eligible
+		signature.append([animal.livestock_id, animal.bonded_rider_id, eligible.map(func(u: Node) -> int: return u.unit_id)])
+	var rows: VBoxContainer = drawer._mount_rows
+	if signature != drawer._mount_signature and not drawer._has_open_popup():
+		drawer._mount_signature = signature
+		for child in rows.get_children():
+			rows.remove_child(child)
+			child.queue_free()
+		for animal in mounts:
+			_add_mount_row(drawer, rows, animal, choices[animal.livestock_id])
+	for row in rows.get_children():
+		var animal: Node = row.get_meta("animal")
+		if not is_instance_valid(animal):
+			continue
+		var label := row.get_node("MountStatus") as Label
+		var rider: Node = animal._bonded_rider
+		label.text = animal.animal_name
+		if is_instance_valid(rider):
+			var percent := roundi(100.0 * rider.riding_drill / Farming.RIDING_DRILL_TIME)
+			label.text += " · %s · Riding drill %d%%" % [rider.unit_name, percent]
+		elif Farming.bond_cap(animal.animal_type) == 0:
+			label.text += " · Chieftain"
+		if animal.missed_rations >= Farming.MISSED_RATION_LIMIT:
+			label.text += " · Needs a feeding at its pen"
+		elif animal.missed_rations > 0:
+			label.text += " · Missed a midnight ration"
+
+
+static func _add_mount_row(drawer: VBoxContainer, rows: VBoxContainer, animal: Node, eligible: Array[Node]) -> void:
+	var row := VBoxContainer.new()
+	row.set_meta("animal", animal)
+	rows.add_child(row)
+	var label := Look.label("")
+	label.name = "MountStatus"
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(label)
+	if animal.bonded_rider_id > 0:
+		var release := Button.new()
+		release.text = "Release Rider"
+		drawer.tag(release, "release-rider:%d" % animal.livestock_id)
+		release.pressed.connect(func():
+			if GameState.release_player_rider(animal):
+				_update_farm_status(drawer))
+		row.add_child(release)
+	elif Farming.bond_cap(animal.animal_type) != 0:
+		var picker := OptionButton.new()
+		picker.fit_to_longest_item = false
+		picker.add_item("Assign Rider")
+		picker.set_item_disabled(0, true)
+		for rider in eligible:
+			picker.add_item(rider.unit_name)
+		picker.disabled = eligible.is_empty()
+		drawer.tag(picker, "assign-rider:%d" % animal.livestock_id)
+		picker.item_selected.connect(func(index: int):
+			if index > 0 and index <= eligible.size() and GameState.assign_player_rider(animal, eligible[index - 1]):
+				_update_farm_status(drawer)
+			else:
+				picker.select(0))
+		row.add_child(picker)
 
 
 static func _crop_action(field: Node, worker: Node) -> String:

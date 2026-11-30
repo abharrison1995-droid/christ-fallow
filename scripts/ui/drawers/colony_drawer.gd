@@ -18,6 +18,8 @@ const GATHER_ACTIVITIES = Herds.GATHER_ACTIVITIES
 var _section := "Roster"
 var _queue_label: Label
 var _farm_label: Label
+var _mount_rows: VBoxContainer
+var _mount_signature: Array = []
 var _workforce_jobs_label: Label
 var _roster_state: Array[Array] = []
 var _craft_state: Array = []
@@ -74,6 +76,8 @@ func build_content() -> void:
 	_arena_fighter_rows.clear()
 	_queue_label = null
 	_farm_label = null
+	_mount_rows = null
+	_mount_signature.clear()
 	_workforce_jobs_label = null
 	_arena_status_lbl = null
 	_arena_live_lbl = null

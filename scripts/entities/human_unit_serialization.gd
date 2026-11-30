@@ -41,12 +41,14 @@ static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> voi
 		unit._porter_returning = false
 	unit.travel_group_id = int(snapshot.get("travel_group_id", -1))
 	unit.travel_target = snapshot.get("travel_target", Vector3.ZERO)
+	unit.bonded_mount_id = int(snapshot.get("bonded_mount_id", 0))
+	unit.riding_drill = float(snapshot.get("riding_drill", 0.0))
 	unit.hp = clampf(float(snapshot["hp"]), 0.0, unit.max_hp)
 	unit._update_hp_bar()
 
 
 static func serialize(unit: CharacterBody3D) -> Dictionary:
-	return {
+	var snapshot := {
 		"unit_id": unit.unit_id,
 		"unit_name": unit.unit_name,
 		"faction_id": unit.faction_id,
@@ -107,3 +109,7 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 		"recruit_perks_mult": unit._recruit_perks_mult,
 		"pos": CampaignSave.pack_position(unit.global_position),
 	}
+	if unit.bonded_mount_id > 0:
+		snapshot["bonded_mount_id"] = unit.bonded_mount_id
+		snapshot["riding_drill"] = unit.riding_drill
+	return snapshot

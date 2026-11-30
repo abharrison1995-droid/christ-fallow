@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const Serialization = preload("res://scripts/entities/human_unit_serialization.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const Visuals = preload("res://scripts/entities/human_unit_visuals.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -25,6 +26,8 @@ var faction_id: int = 0:
 		_clear_crop_job()
 		_clear_fishing_job()
 		_clear_gather_job()
+		if bonded_mount_id > 0 and value != original_faction_id and not (is_wounded and value == -3):
+			GroundRiding.release(self)
 		var old_fid: int = faction_id
 		faction_id = value
 		if _index_registered:
@@ -35,12 +38,18 @@ var lineage: int = GameData.Lineage.CRAG_BORN
 var role: int = GameData.Role.FORAGER:
 	set(value):
 		if value != role:
+			if bonded_mount_id > 0:
+				GroundRiding.release(self)
 			_clear_crop_job()
 			_clear_fishing_job()
 			_clear_gather_job()
 			_work_activity = UnitAIRoutines.WorkActivity.IDLE
 		role = value
-var warrior_class: int = GameData.WarriorClass.SPEARMAN
+var warrior_class: int = GameData.WarriorClass.SPEARMAN:
+	set(value):
+		if value != warrior_class and bonded_mount_id > 0:
+			GroundRiding.release(self)
+		warrior_class = value
 
 var is_leader: bool = false:
 	set(value):
@@ -133,6 +142,9 @@ var _visual_root: Node3D = null
 var _skinned_trial: SkinnedTribesmanTrial = null
 var _leader_nameplate: Label3D
 var _mounted := false
+var bonded_mount_id := 0
+var riding_drill := 0.0
+var _bonded_mount: CharacterBody3D
 var _collider: CollisionShape3D
 var _foot_shape: CapsuleShape3D
 var _rider_seat := Vector3.ZERO
@@ -368,6 +380,8 @@ func _unregister_from_index() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_bonded_mount):
+		GroundRiding.release(self)
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
 	_clear_crop_job()
@@ -515,8 +529,14 @@ func set_mounted(mount_shape: CapsuleShape3D, leg_spread: float = 0.0) -> void:
 	_collider.set_deferred("shape", mount_shape if _mounted else _foot_shape)
 	_collider.set_deferred("position", Vector3.UP * mount_shape.height * 0.5 if _mounted else FOOT_CAPSULE_CENTER)
 	_sync_rider_visual()
-	_set_hand_mounts_visible(not _mounted)
+	_set_hand_mounts_visible(not _mounted or not is_player_controlled)
 	_update_hp_bar()
+
+
+func dismount_bonded_mount() -> void:
+	if is_instance_valid(_bonded_mount):
+		GroundRiding.dismount(self, _bonded_mount)
+		_bonded_mount._drill_handler = null
 
 
 func can_stand_at(point: Vector3, mount: RID) -> bool:
@@ -787,6 +807,7 @@ func start_revolt() -> void:
 
 
 func enter_wounded_state(attacker_faction: int = -3) -> void:
+	dismount_bonded_mount()
 	if faction_id >= 0:
 		original_faction_id = faction_id
 	downed_by_faction = attacker_faction
@@ -1125,6 +1146,8 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	_npc_melee_swing = null
 	_ragdoll_requested = violent_death and _skinned_trial != null \
 		and HumanRagdoll.is_near_detail_source(self, GameState.get_faction_leader(0))
+	if bonded_mount_id > 0:
+		GroundRiding.release(self)
 	is_dead = true
 	_refresh_wound_indicator()
 	_clear_embedded_projectiles()
@@ -1256,6 +1279,8 @@ func promote_to_rival_leader() -> void:
 
 
 func _promote_to_leader(player_controlled: bool) -> void:
+	if bonded_mount_id > 0:
+		GroundRiding.release(self)
 	is_leader = true
 	is_player_controlled = player_controlled
 	is_child = false
@@ -1379,6 +1404,8 @@ func _physics_process(delta: float) -> void:
 			_rigid_wound_visuals.expire(GameState.wound_visual_time)
 		_process_dead_corpse(delta)
 		return
+	if bonded_mount_id > 0:
+		GroundRiding.maintain(self)
 	var sim_dt := delta
 	if not is_player_controlled and not is_arena_combatant and not is_arena_opponent \
 			and not _mounted and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
@@ -1623,6 +1650,8 @@ func _physics_process(delta: float) -> void:
 	if _is_working_this_frame:
 		play_work_sound()
 	_update_procedural_animation(sim_dt)
+	if _mounted and is_instance_valid(_bonded_mount):
+		_bonded_mount.sync_ridden_transform(self, velocity, delta)
 	if _npc_melee_swing != null:
 		UnitCombatAI.advance_melee(self, sim_dt if had_swing else delta)
 
@@ -1926,6 +1955,8 @@ func _nav_waypoint(target_pos: Vector3) -> Vector3:
 
 func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) -> void:
 	spd *= hit_movement_multiplier()
+	if _mounted and is_instance_valid(_bonded_mount):
+		spd *= float(_bonded_mount.mount_profile["speed_mult"])
 	var goal := target_pos
 	var raw := target_pos - global_position
 	raw.y = 0.0
