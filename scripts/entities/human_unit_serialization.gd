@@ -1,0 +1,109 @@
+extends RefCounted
+## Version 5 snapshot data for HumanUnit.
+
+const CampaignSave = preload("res://scripts/core/campaign_save.gd")
+const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
+
+
+static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> void:
+	unit._clear_crop_job()
+	unit._clear_fishing_job()
+	unit._clear_gather_job()
+	unit._work_activity = UnitAIRoutines.WorkActivity.IDLE
+	unit.setup(snapshot)
+	unit._dusk_eaten_today = int(snapshot.get("dusk_eaten_today", -1))
+	unit._night_morale_today = int(snapshot.get("night_morale_today", -1))
+	unit._leader_blessing_cd = maxf(0.0, float(snapshot.get("leader_blessing_cd", 0.0)))
+	unit._buff_timer = maxf(0.0, float(snapshot.get("buff_timer", 0.0)))
+	if unit._buff_timer > 0.0:
+		unit._buff_speed_mult = maxf(0.1, float(snapshot.get("buff_speed_mult", 1.0)))
+		unit._buff_armor_bonus = float(snapshot.get("buff_armor_bonus", 0.0))
+	else:
+		unit._buff_speed_mult = 1.0
+		unit._buff_armor_bonus = 0.0
+	unit._carry_type = str(snapshot.get("carry_type", ""))
+	unit._carry_amount = maxf(0.0, float(snapshot.get("carry_amount", 0.0)))
+	if unit._carry_type.is_empty():
+		unit._carry_amount = 0.0
+	var field_aid: Variant = snapshot.get("field_aid_applied", false)
+	unit._field_aid_applied = field_aid != null and bool(field_aid)
+	unit.assigned_outpost_id = str(snapshot.get("assigned_outpost_id", ""))
+	var porter_returning: Variant = snapshot.get("porter_returning", false)
+	unit._porter_returning = porter_returning != null and bool(porter_returning)
+	unit._porter_cargo.clear()
+	var saved_cargo: Variant = snapshot.get("porter_cargo", {})
+	if typeof(saved_cargo) == TYPE_DICTIONARY:
+		for rk in (saved_cargo as Dictionary):
+			var amt := maxf(0.0, float((saved_cargo as Dictionary)[rk]))
+			if amt > 0.0:
+				unit._porter_cargo[str(rk)] = amt
+	if unit._porter_cargo.is_empty():
+		unit._porter_returning = false
+	unit.travel_group_id = int(snapshot.get("travel_group_id", -1))
+	unit.travel_target = snapshot.get("travel_target", Vector3.ZERO)
+	unit.hp = clampf(float(snapshot["hp"]), 0.0, unit.max_hp)
+	unit._update_hp_bar()
+
+
+static func serialize(unit: CharacterBody3D) -> Dictionary:
+	return {
+		"unit_id": unit.unit_id,
+		"unit_name": unit.unit_name,
+		"faction_id": unit.faction_id,
+		"gender": unit.gender,
+		"lineage": unit.lineage,
+		"role": unit.role,
+		"warrior_class": unit.warrior_class,
+		"is_leader": unit.is_leader,
+		"is_player_controlled": unit.is_player_controlled,
+		"is_caveman": unit.is_caveman,
+		"archetype": unit.archetype,
+		"is_child": unit.is_child,
+		"growth_progress": unit.growth_progress,
+		"hungry_days": unit.hungry_days,
+		"original_faction_id": unit.original_faction_id,
+		"base_hp_stat": unit.base_hp_stat,
+		"base_melee_stat": unit.base_melee_stat,
+		"base_ranged_stat": unit.base_ranged_stat,
+		"melee_rank": unit.melee_rank,
+		"ranged_rank": unit.ranged_rank,
+		"training_xp": unit.training_xp,
+		"morale": unit.morale,
+		"is_revolting": unit.is_revolting,
+		"is_wounded": unit.is_wounded,
+		"downed_by_faction": unit.downed_by_faction,
+		"is_healing_in_shack": unit.is_healing_in_shack,
+		"being_rescued": unit.being_rescued,
+		"wounded_timer": unit.wounded_timer,
+		"arena_recovery_remaining": unit.arena_recovery_remaining,
+		"combat_wounds": unit.combat_wounds.duplicate(),
+		"is_arena_champion": unit.is_arena_champion,
+		"is_arena_combatant": unit.is_arena_combatant,
+		"field_aid_applied": unit._field_aid_applied,
+		"has_equipped_weapon": unit.has_equipped_weapon,
+		"weapon_tier": unit.weapon_tier,
+		"has_armor": unit.has_armor,
+		"equipped_weapon_id": unit.equipped_weapon_id,
+		"equipped_armor_id": unit.equipped_armor_id,
+		"hp": unit.hp,
+		"squad_order": unit.squad_order,
+		"hold_position": CampaignSave.pack_position(unit.hold_position),
+		"fire_at_will": unit.fire_at_will,
+		"is_raiding": unit.is_raiding,
+		"raid_target_pos": CampaignSave.pack_position(unit.raid_target_pos),
+		"dusk_eaten_today": unit._dusk_eaten_today,
+		"night_morale_today": unit._night_morale_today,
+		"leader_blessing_cd": unit._leader_blessing_cd,
+		"buff_timer": unit._buff_timer,
+		"buff_speed_mult": unit._buff_speed_mult,
+		"buff_armor_bonus": unit._buff_armor_bonus,
+		"carry_type": unit._carry_type,
+		"carry_amount": unit._carry_amount,
+		"assigned_outpost_id": unit.assigned_outpost_id,
+		"porter_cargo": unit._porter_cargo.duplicate(true),
+		"porter_returning": unit._porter_returning,
+		"travel_group_id": unit.travel_group_id,
+		"travel_target": CampaignSave.pack_position(unit.travel_target),
+		"recruit_perks_mult": unit._recruit_perks_mult,
+		"pos": CampaignSave.pack_position(unit.global_position),
+	}
