@@ -489,8 +489,10 @@ func _run() -> void:
 	insp.inspect_unit(warrior)
 	await frames(3)
 	check(insp.visible, "UnitInspector opens on Warrior")
-	var vp_h: float = root.get_visible_rect().size.y
-	check(insp.offset_bottom <= vp_h - 166.0 + 1.5, "UnitInspector fits cleanly above squad bar (bottom %.1f <= %.1f)" % [insp.offset_bottom, vp_h - 166.0])
+	var insp_rect: Rect2 = insp.get_global_rect()
+	var squad_rect: Rect2 = hud._squad_bar.get_global_rect()
+	check(not insp_rect.intersects(squad_rect) and insp_rect.end.y <= squad_rect.position.y,
+		"UnitInspector fits cleanly above squad bar (bottom %.1f <= squad top %.1f)" % [insp_rect.end.y, squad_rect.position.y])
 
 	var iw_opt: OptionButton = insp.get("_insp_weapon_opt")
 	var ia_opt: OptionButton = insp.get("_insp_armor_opt")
