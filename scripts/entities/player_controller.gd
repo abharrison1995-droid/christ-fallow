@@ -2,6 +2,8 @@ extends Node
 
 signal mount_changed
 
+const CameraRig = preload("res://scripts/entities/player_camera_rig.gd")
+const BuildMode = preload("res://scripts/entities/player_build_mode.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 
 var _mounted_animal: Node3D
@@ -17,7 +19,6 @@ const TutorialBeacon = preload("res://scripts/core/tutorial_beacon.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
-const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
@@ -87,32 +88,7 @@ func _ready() -> void:
 
 
 func setup(p_leader: CharacterBody3D) -> void:
-	if camera_pivot == null:
-		camera_pivot = Node3D.new()
-		camera_pivot.name = "CameraPivot"
-		get_parent().add_child(camera_pivot)
-
-		camera = Camera3D.new()
-		camera.name = "MainCamera"
-		camera.fov = 58.0
-		camera_pivot.add_child(camera)
-		camera.current = true
-
-		# Diablo-style warm Player Light Radius
-		_leader_light = OmniLight3D.new()
-		_leader_light.name = "PlayerLightRadius"
-		_leader_light.light_color = Color(1.0, 0.72, 0.40)
-		_leader_light.omni_range = 24.0
-		_leader_light.light_energy = 2.20
-		_leader_light.position = Vector3(0.0, 1.4, 0.0)
-		_leader_light.visible = false
-		camera_pivot.add_child(_leader_light)
-
-		_fp_viewmodel = FirstPersonViewmodel.new()
-		_fp_viewmodel.name = "FirstPersonViewmodel"
-		_fp_viewmodel.visible = false
-		camera.add_child(_fp_viewmodel)
-	camera.far = GameState.valley_layout.camera_far
+	CameraRig.initialize(self)
 	_ensure_tutorial_beacon()
 	attach_leader(p_leader)
 
@@ -125,10 +101,7 @@ func attach_leader(p_leader: CharacterBody3D) -> void:
 		leader_unit.is_player_controlled = false
 		leader_unit.set_first_person_view(false)
 	reset_cooldowns()
-	_fp_bob_time = 0.0
-	if _fp_viewmodel != null:
-		_fp_viewmodel.reset_pose()
-		_fp_viewmodel.hide()
+	CameraRig.reset_leader_view(self)
 	_ensure_tutorial_beacon()
 	if not GameState.is_arena_bout_active():
 		set_arena_spectate(false)
@@ -145,20 +118,7 @@ func attach_leader(p_leader: CharacterBody3D) -> void:
 
 
 func set_arena_spectate(enabled: bool, center: Vector3 = Vector3.ZERO) -> void:
-	if not enabled:
-		is_spectating_arena = false
-		arena_spectate_center = Vector3.ZERO
-		return
-	if not GameState.is_arena_bout_active() or not _has_live_leader() or camera == null:
-		return
-	is_spectating_arena = true
-	_chieftain_combat.cancel()
-	arena_spectate_center = center if center != Vector3.ZERO else GameState.arena_bout["arena_pos"]
-	if is_first_person:
-		_apply_first_person(false, false)
-	target_cam_distance = maxf(target_cam_distance, 13.5)
-	camera_pivot.global_position = _get_third_person_pivot()
-	_update_camera(0.0)
+	CameraRig.set_arena_spectate(self, enabled, center)
 
 
 func _has_live_leader() -> bool:
@@ -166,64 +126,23 @@ func _has_live_leader() -> bool:
 
 
 func can_toggle_first_person() -> bool:
-	return (camera != null and _has_live_leader() and GameState.game_active
-		and not GameState.campaign_finished and not GameState.is_paused and not _world_input_blocked())
+	return CameraRig.can_toggle_first_person(self)
 
 
 func toggle_first_person() -> void:
-	set_first_person(not is_first_person)
+	CameraRig.toggle_first_person(self)
 
 
 func set_first_person(enabled: bool, from_scroll: bool = false) -> void:
-	if is_first_person == enabled or not can_toggle_first_person():
-		return
-	if enabled:
-		set_arena_spectate(false)
-	_apply_first_person(enabled, from_scroll)
+	CameraRig.set_first_person(self, enabled, from_scroll)
 
 
 func _apply_first_person(enabled: bool, from_scroll: bool) -> void:
-	is_first_person = enabled
-	_fp_bob_time = 0.0
-	_chieftain_combat.cancel()
-	cancel_camera_drag()
-	_fp_viewmodel.reset_pose()
-	leader_unit.set_first_person_view(enabled)
-	if is_mounted():
-		_mounted_animal.refresh_health_bar()
-	if is_first_person:
-		_saved_third_person_dist = clampf(target_cam_distance, 5.5, 42.0)
-		fp_pitch = -6.0
-		camera.fov = 72.0
-		camera.near = 0.08
-		GameState.push_log("First-Person POV active ([Z] or Scroll Down for 3rd-Person).", "info")
-	else:
-		_fp_viewmodel.hide()
-		camera.fov = 58.0
-		camera.near = 0.05
-		target_cam_distance = 5.5 if from_scroll else maxf(5.5, _saved_third_person_dist)
-		cam_distance = target_cam_distance
-		if is_mounted():
-			var seat: Vector3 = _mounted_animal.mount_profile["seat"]
-			cam_distance = maxf(cam_distance, seat.y * 3.7)
-		camera_pivot.global_position = _get_third_person_pivot()
-		GameState.push_log("Third-Person POV restored.", "info")
-	_update_camera(0.0)
-	if is_instance_valid(GameState.hud_controller):
-		GameState.hud_controller.sync_pov_state()
+	CameraRig._apply_first_person(self, enabled, from_scroll)
 
 
 func rotate_first_person_view(yaw_delta_deg: float, pitch_delta_deg: float) -> void:
-	if not is_first_person or not _has_live_leader():
-		return
-	var old_pitch := fp_pitch
-	cam_yaw += yaw_delta_deg
-	fp_pitch = clampf(fp_pitch + pitch_delta_deg, -65.0, 70.0)
-	if yaw_delta_deg == 0.0 and fp_pitch == old_pitch:
-		return
-	var reduced_motion: bool = Preferences.get_value("reduced_motion") == true
-	_fp_viewmodel.notify_look_delta(yaw_delta_deg, fp_pitch - old_pitch, reduced_motion)
-	_update_camera(0.0)
+	CameraRig.rotate_first_person_view(self, yaw_delta_deg, pitch_delta_deg)
 
 
 func get_tutorial_beacon() -> Node3D:
@@ -296,10 +215,7 @@ func interrupt_leader_attack() -> void:
 
 
 func cancel_camera_drag() -> void:
-	_rmb_dragging = false
-	_rmb_drag_dist = 0.0
-	if GameState.is_paused or _world_input_blocked():
-		_chieftain_combat.cancel()
+	CameraRig.cancel_camera_drag(self)
 
 
 func serialize() -> Dictionary:
@@ -318,44 +234,19 @@ func restore_from_save(snapshot: Dictionary) -> void:
 
 
 func enter_build_mode(b_type: String) -> void:
-	_chieftain_combat.cancel()
-	blueprint_type = b_type
-	is_build_mode = true
-	blueprint_rot_y = 0.0
-	_rebuild_blueprint_ghost()
-	GameState.push_log("Blueprint ready: %s. Left-Click ground to place, [T] rotate, Right-Click/Esc cancel." % GameData.BUILDINGS[b_type]["name"], "info")
-	if GameState.game_active:
-		_notify_tutorial_progress()
+	BuildMode.enter_build_mode(self, b_type)
 
 
 func exit_build_mode() -> void:
-	var was_build_mode := is_build_mode
-	is_build_mode = false
-	_clear_blueprint_ghost()
-	if was_build_mode and GameState.game_active:
-		_notify_tutorial_progress()
+	BuildMode.exit_build_mode(self)
 
 
 func _rebuild_blueprint_ghost() -> void:
-	_clear_blueprint_ghost()
-	if not is_build_mode:
-		return
-	var col: Color = GameData.FACTION_COLORS[0]
-	var faction: Dictionary = GameState.factions.get(0, {})
-	var lineage: int = faction.get("primary_lineage", GameData.Lineage.CRAG_BORN)
-	_blueprint_ghost = MeshFactory.build_building_mesh(blueprint_type, col, true, 0, lineage)
-	if GameState.world_node != null:
-		GameState.world_node.add_child(_blueprint_ghost)
+	BuildMode._rebuild_blueprint_ghost(self)
 
 
 func _clear_blueprint_ghost() -> void:
-	if _blueprint_ghost == null:
-		return
-	var parent := _blueprint_ghost.get_parent()
-	if parent != null:
-		parent.remove_child(_blueprint_ghost)
-	_blueprint_ghost.queue_free()
-	_blueprint_ghost = null
+	BuildMode._clear_blueprint_ghost(self)
 
 
 func _input(event: InputEvent) -> void:
@@ -379,18 +270,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			if not _is_pointer_over_ui():
-				if not is_first_person and target_cam_distance <= 5.55:
-					set_first_person(true, true)
-				elif not is_first_person:
-					target_cam_distance = clampf(target_cam_distance - 2.2, 5.5, 42.0)
-		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			if not _is_pointer_over_ui():
-				if is_first_person:
-					set_first_person(false, true)
-				else:
-					target_cam_distance = clampf(target_cam_distance + 2.2, 5.5, 42.0)
+		if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			CameraRig.scroll_zoom(self, mb.button_index == MOUSE_BUTTON_WHEEL_UP)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			if mb.pressed:
 				if _is_pointer_over_ui():
@@ -416,13 +297,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and (_chieftain_combat.windup or _chieftain_combat.guarding):
 		_chieftain_combat.move_mouse(event.relative)
 	elif event is InputEventMouseMotion and _rmb_dragging:
-		var mm := event as InputEventMouseMotion
-		_rmb_drag_dist += mm.relative.length()
-		if is_first_person:
-			rotate_first_person_view(-mm.relative.x * 0.24, -mm.relative.y * 0.20)
-		else:
-			cam_yaw -= mm.relative.x * 0.28
-			cam_pitch = clampf(cam_pitch + mm.relative.y * 0.22, 12.0, 68.0)
+		CameraRig.drag_camera(self, event)
 
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var kc: int = (event as InputEventKey).keycode
@@ -431,7 +306,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif kc == KEY_ESCAPE and is_spectating_arena:
 			set_arena_spectate(false)
 		elif kc == KEY_T and is_build_mode:
-			blueprint_rot_y += deg_to_rad(45.0)
+			BuildMode.rotate_blueprint(self)
 		elif kc == KEY_Z and not GameState.is_paused:
 			if is_spectating_arena:
 				set_arena_spectate(false)
@@ -725,14 +600,7 @@ func _physics_process(delta: float) -> void:
 			var gait := leader_unit.get_real_velocity() if (has_world_input or _auto_travel_active) else Vector3.ZERO
 			_mounted_animal.sync_ridden_transform(leader_unit, gait, delta)
 		_update_camera(delta if sim_running else 0.0)
-		if _leader_light != null:
-			var t_day := GameState.time_of_day
-			var show_torch := t_day < 6.5 or t_day >= 17.5
-			if _leader_light.visible != show_torch:
-				_leader_light.visible = show_torch
-			if show_torch:
-				var t_sec := float(Time.get_ticks_msec()) * 0.001
-				_leader_light.light_energy = 2.20 + sin(t_sec * 11.0) * 0.14 + cos(t_sec * 17.3) * 0.08
+		CameraRig.update_leader_light(self)
 		if has_world_input and is_build_mode and _blueprint_ghost != null:
 			_update_blueprint_ghost()
 	if not is_instance_valid(GameState.world_node):
@@ -843,240 +711,27 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 
 
 func _update_camera(delta: float) -> void:
-	var nav := GameState.get_overhaul_navigation()
-	if is_first_person:
-		var yaw_r := deg_to_rad(cam_yaw)
-		var horiz_fwd := Vector3(-sin(yaw_r), 0.0, -cos(yaw_r))
-		leader_unit.rotation.y = yaw_r
-		var reduced_motion: bool = (Preferences.get_value("reduced_motion") == true)
-		var horiz_speed := Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length()
-		var speed_ratio := horiz_speed / maxf(leader_unit.move_speed, 1.0)
-		var mounted := is_mounted()
-		var bob_y := 0.0
-		if not reduced_motion and not mounted and speed_ratio > 0.05:
-			_fp_bob_time += delta * lerpf(6.5, 11.0, clampf(speed_ratio, 0.0, 1.5))
-			bob_y = sin(_fp_bob_time) * 0.045 * minf(speed_ratio, 1.3)
-		var eye_h: float = leader_unit.get_eye_height()
-		var fwd_offset := -0.24 if mounted else 0.14
-		var eye_pos := leader_unit.global_position + Vector3(0.0, eye_h + bob_y, 0.0) + horiz_fwd * fwd_offset
-		if nav != null:
-			eye_pos.y = maxf(eye_pos.y, nav.ground(eye_pos).y + 0.20)
-		camera_pivot.global_position = eye_pos
-		camera.position = Vector3.ZERO
-		var pitch_r := deg_to_rad(clampf(fp_pitch, -65.0, 70.0))
-		var cp := cos(pitch_r)
-		var look_dir := Vector3(-sin(yaw_r) * cp, sin(pitch_r), -cos(yaw_r) * cp).normalized()
-		camera.look_at(eye_pos + look_dir, Vector3.UP)
-		if _fp_viewmodel.has_stale_gear(leader_unit):
-			_fp_viewmodel.setup_for_leader(leader_unit)
-		_fp_viewmodel.show()
-		_fp_viewmodel.update_viewmodel(delta, speed_ratio, mounted, _javelin_cd, reduced_motion, _chieftain_combat)
-		return
-
-	var distance := target_cam_distance
-	if is_spectating_arena:
-		distance = maxf(distance, 13.5)
-	elif is_mounted():
-		var seat: Vector3 = _mounted_animal.mount_profile["seat"]
-		# Keep the taller mount and its rider in frame at close zoom.
-		distance = maxf(distance, seat.y * 3.7)
-	cam_distance = lerpf(cam_distance, distance, 10.0 * delta)
-	camera_pivot.global_position = camera_pivot.global_position.lerp(_get_third_person_pivot(), 14.0 * delta)
-	if nav != null:
-		var pivot_pos := camera_pivot.global_position
-		pivot_pos.y = maxf(pivot_pos.y, nav.ground(pivot_pos).y + 0.65)
-		camera_pivot.global_position = pivot_pos
-
-	var zoom_t := clampf((cam_distance - 5.5) / (42.0 - 5.5), 0.0, 1.0)
-	var eff_pitch := lerpf(cam_pitch, 64.0, zoom_t * 0.72)
-	var yaw_r := deg_to_rad(cam_yaw)
-	var pitch_r := deg_to_rad(eff_pitch)
-	var offset := Vector3(
-		sin(yaw_r) * cos(pitch_r) * cam_distance,
-		sin(pitch_r) * cam_distance,
-		cos(yaw_r) * cos(pitch_r) * cam_distance
-	)
-	camera.position = offset
-	if nav != null:
-		var pivot_now := camera_pivot.global_position
-		var desired_now := camera.global_position
-		if pivot_now.distance_squared_to(_last_cam_pivot) > 0.000001 or desired_now.distance_squared_to(_last_cam_desired) > 0.000001:
-			_last_cam_pivot = pivot_now
-			_last_cam_desired = desired_now
-			_last_cam_pos = OverhaulMotion.camera_position(nav, pivot_now, desired_now)
-		camera.global_position = _last_cam_pos
-		var line := camera_pivot.global_position - camera.global_position
-		if line.length_squared() < 0.0001:
-			return
-		if Vector2(line.x, line.z).length_squared() < 0.0001:
-			camera.look_at(camera_pivot.global_position, Vector3(-sin(yaw_r), 0.0, -cos(yaw_r)))
-			return
-	camera.look_at(camera_pivot.global_position, Vector3.UP)
+	CameraRig._update_camera(self, delta)
 
 
 func _get_third_person_pivot() -> Vector3:
-	if is_spectating_arena:
-		var center := arena_spectate_center
-		if center == Vector3.ZERO and GameState.arena_bout.has("arena_pos"):
-			center = GameState.arena_bout["arena_pos"]
-		return center + Vector3.UP * 1.4
-	var pivot := leader_unit.global_position + Vector3.UP * 1.4
-	if is_mounted():
-		var seat: Vector3 = _mounted_animal.mount_profile["seat"]
-		pivot.y += seat.y * 0.55
-	return pivot
+	return CameraRig._get_third_person_pivot(self)
 
 
 func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
-	if camera == null or leader_unit == null:
-		return Vector3.ZERO
-	var nav := GameState.get_overhaul_navigation()
-	if is_first_person:
-		var center := get_viewport().get_visible_rect().size * 0.5
-		var c_orig := camera.project_ray_origin(center)
-		var c_dir := camera.project_ray_normal(center)
-		var yaw_r := deg_to_rad(cam_yaw)
-		var horiz_fwd := Vector3(-sin(yaw_r), 0.0, -cos(yaw_r))
-		var raw := leader_unit.global_position + horiz_fwd * 4.5
-		if nav != null:
-			var hit: Variant = nav.ground_ray(c_orig, c_dir, 18.0)
-			if hit is Vector3:
-				raw = hit
-		elif c_dir.y < -0.02:
-			var tc := -c_orig.y / c_dir.y
-			if tc > 0.0 and tc < GameState.valley_layout.camera_ray_length:
-				raw = c_orig + c_dir * tc
-		raw.y = 0.0
-		var offset_xz := Vector3(raw.x - leader_unit.global_position.x, 0.0, raw.z - leader_unit.global_position.z)
-		var d_xz := offset_xz.length()
-		if d_xz < 2.4:
-			raw = leader_unit.global_position + horiz_fwd * 2.4
-			raw.y = 0.0
-		elif d_xz > 14.0:
-			raw = leader_unit.global_position + offset_xz.normalized() * 14.0
-			raw.y = 0.0
-		return nav.ground(raw) if nav != null else raw
-	var m_pos := get_viewport().get_mouse_position() if screen_pos == Vector2.INF else screen_pos
-	var ray_orig := camera.project_ray_origin(m_pos)
-	var ray_dir := camera.project_ray_normal(m_pos)
-	if nav != null:
-		var hit: Variant = nav.ground_ray(ray_orig, ray_dir, GameState.valley_layout.camera_ray_length)
-		return hit if hit is Vector3 else nav.ground(leader_unit.global_position - leader_unit.global_basis.z * 4.0)
-	if absf(ray_dir.y) > 0.001:
-		var t := -ray_orig.y / ray_dir.y
-		if t > 0.0 and t < GameState.valley_layout.camera_ray_length:
-			var hit := ray_orig + ray_dir * t
-			hit.y = 0.0
-			return hit
-	return leader_unit.global_position + (-leader_unit.global_transform.basis.z * 4.0)
+	return CameraRig._get_ground_mouse_pos(self, screen_pos)
 
 
 func _update_blueprint_ghost() -> void:
-	var pos := _get_ground_mouse_pos()
-	pos.x = clampf(pos.x, -GameState.valley_layout.blueprint_half_extent, GameState.valley_layout.blueprint_half_extent)
-	pos.z = clampf(pos.z, -GameState.valley_layout.blueprint_half_extent, GameState.valley_layout.blueprint_half_extent)
-	var grounded := GameState.ground_for_overhaul(pos)
-	if blueprint_type == "OUTPOST":
-		var site := OutpostRules.find_nearest_site(GameState.valley_layout, grounded, GameData.OUTPOST_SITE_SNAP_RADIUS)
-		if not site.is_empty():
-			var snapped := OutpostRules.site_world_pos(GameState, site)
-			if snapped != Vector3.INF:
-				grounded = snapped
-	_blueprint_ghost.global_position = grounded
-	_blueprint_ghost.rotation.y = blueprint_rot_y
+	BuildMode._update_blueprint_ghost(self)
 
 
 func _try_place_blueprint() -> void:
-	if not _has_live_leader() or leader_unit.is_arena_combatant or leader_unit.is_out_of_commission():
-		return
-	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or _blueprint_ghost == null:
-		return
-	var b_info: Dictionary = GameData.BUILDINGS.get(blueprint_type, {})
-	if b_info.is_empty():
-		return
-	var warning := blueprint_placement_message()
-	if not warning.is_empty():
-		GameState.push_log(warning, "warning")
-		return
-	var pos := _blueprint_ghost.global_position
-	GameState.spend_resources(0, b_info["costs"], true)
-
-	var b_script := load("res://scripts/entities/building_entity.gd")
-	var b := StaticBody3D.new()
-	b.set_script(b_script)
-	GameState.buildings_container.add_child(b)
-	# Campfire finishes quickly if player is founding their tribe
-	var instant: bool = (blueprint_type == "CAMPFIRE" and not bool(GameState.factions[0]["is_founded"]))
-	b.setup(blueprint_type, 0, pos, blueprint_rot_y, instant)
-	if blueprint_type == "OUTPOST":
-		var site := OutpostRules.find_nearest_site(GameState.valley_layout, pos, GameData.OUTPOST_SITE_SNAP_RADIUS)
-		b.outpost_site_id = str(site.get("id", ""))
-		b.sync_visual_from_state()
-	if instant:
-		GameState.factions[0]["is_founded"] = true
-		GameState.factions[0]["camp_position"] = pos
-		GameState.award_construction_xp(0, blueprint_type)
-		GameState.push_log("Campfire lit! Your colony is founded. Assign jobs in [C] Colony!", "success")
-		_play_sfx_3d("building_complete", pos, 0.04, 0.0)
-	else:
-		_play_ui_sfx("ui_click", 0.04)
-		if blueprint_type == "CAMPFIRE" and not GameState.has_building(0, "CAMPFIRE", true):
-			GameState.factions[0]["camp_position"] = pos
-		GameState.push_log("Placed %s blueprint. Builders will construct it." % b_info["name"], "info")
-		if not GameState.builder_tip_shown:
-			var has_builder := false
-			for u in GameState.get_faction_units(0, true):
-				if int(u.get("role")) == GameData.Role.BUILDER_CRAFTER:
-					has_builder = true
-					break
-			if not has_builder:
-				GameState.builder_tip_shown = true
-				GameState.push_log("Tip: Assign a Builder/Crafter in [C] Colony, or press [E] near the blueprint to help build it!", "info")
-
-	if not Input.is_key_pressed(KEY_SHIFT):
-		exit_build_mode()
-	_notify_tutorial_progress()
+	BuildMode._try_place_blueprint(self)
 
 
 func blueprint_placement_message() -> String:
-	if not is_instance_valid(_blueprint_ghost) or not GameData.BUILDINGS.has(blueprint_type):
-		return ""
-	var info: Dictionary = GameData.BUILDINGS[blueprint_type]
-	if not GameState.can_afford(0, info["costs"], true):
-		return "Not enough resources for %s." % info["name"]
-	var point := _blueprint_ghost.global_position
-	if blueprint_type == "OUTPOST":
-		var outpost_err := OutpostRules.placement_error(GameState, point)
-		if not outpost_err.is_empty():
-			return outpost_err
-	var is_weir := blueprint_type == "RIVER_FISH_WEIR"
-	if is_weir:
-		match GameState.valley_layout.fish_weir_site(point, blueprint_rot_y, GameState.valley_nav.CELL_SIZE):
-			Layout.FishWeirSite.OFF_BANK:
-				return "Set the weir where the water meets the bank."
-			Layout.FishWeirSite.FORD:
-				return "Move the weir farther from the ford to keep the crossing clear."
-	var radius := float(info["radius"])
-	for beacon in GameState.valley_layout.antler_beacon_positions:
-		if point.distance_squared_to(beacon) < (radius + Layout.ANTLER_BEACON_RADIUS) ** 2:
-			return "Leave room around the Antler Beacon."
-	var cache_site: Variant = GameState.valley_layout.obsidian_cache_position
-	if cache_site != null and not GameState.obsidian_cache_claimed \
-			and point.distance_squared_to(cache_site) < (radius + Layout.OBSIDIAN_CACHE_RADIUS) ** 2:
-		return "Leave the Obsidian Cache accessible."
-	var nav := GameState.get_overhaul_navigation()
-	if nav != null and not is_weir and blueprint_type != "OUTPOST":
-		var terrain_message := OverhaulMotion.placement_message(nav, point, radius, blueprint_rot_y)
-		if not terrain_message.is_empty():
-			return terrain_message
-	var neighbors := GameState.spatial_index.query_buildings_in_radius(point, 12.0) if is_weir else GameState.get_faction_buildings(0)
-	for building in neighbors:
-		var separation := 2.6
-		if is_weir or building.building_type == "RIVER_FISH_WEIR":
-			separation = float(info["radius"]) + float(GameData.BUILDINGS[building.building_type]["radius"])
-		if point.distance_squared_to(building.global_position) < separation * separation:
-			return "Too close to an existing building. Move to open ground."
-	return ""
+	return BuildMode.blueprint_placement_message(self)
 
 func _try_dash() -> void:
 	if _dash_cd > 0.0 or leader_unit == null or leader_unit.is_staggered() or is_mounted():
