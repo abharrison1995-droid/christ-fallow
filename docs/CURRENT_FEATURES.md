@@ -21,7 +21,7 @@ The live gameplay baseline is the `pre-overhaul` tag (`2b29ca4`), with Windows R
 
 ## Overhaul discovery
 
-Use `/grillme` with the project owner once per topic, in the order below. Record the owner's decisions, their reasons, and any unresolved questions after each interview. Use the four interviews to write the formal implementation plan before starting implementation. All four interviews were completed on 24 November 2026. The [overhaul implementation plan](OVERHAUL_PLAN.md) covers them and the plan requirements below, and the owner has reviewed it. [Map UI decisions](#map-ui-interview-decisions) · [World decisions](#world-and-environment-interview-decisions) · [Progression decisions](#progression-and-settlement-interview-decisions) · [Combat decisions](#combat-interview-decisions) · [Interview handoff](HANDOFF.md#overhaul-design-interviews)
+Use `/grillme` with the project owner once per topic, in the order below. Record the owner's decisions, their reasons, and any unresolved questions after each interview. Use the four interviews to write the formal implementation plan before starting implementation. All four interviews were completed on 24 November 2026. The [overhaul implementation plan](OVERHAUL_PLAN.md) covers them and the plan requirements below, and the owner has reviewed it. [Map UI decisions](#map-ui-interview-decisions) · [World decisions](#world-and-environment-interview-decisions) · [Progression decisions](#progression-and-settlement-interview-decisions) · [Combat decisions](#combat-interview-decisions) · [Interview handoff](archive/HANDOFF_PRE_O11.md#overhaul-design-interviews)
 
 | Order | Topic | Direction agreed |
 | --- | --- | --- |

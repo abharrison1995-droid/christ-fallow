@@ -1,6 +1,6 @@
 # O11 Mounted Units — Findings and Owner Interview (Draft)
 
-**Status: answered by the owner on 29 November 2026.** Prepared on `codex/o11-mounted-units` from `84a8a28`. No code has changed. Everything under "Findings" describes the current code. The owner's answers are recorded below and under each question. The [O11 design brief](O11_DESIGN.md) turns them into a proposed design and lists six follow-up questions. [O11 scope](OVERHAUL_PLAN.md#o11--mounted-units) · [Riding review decision](HANDOFF.md#visual-review-decisions-26-november-2026)
+**Status: answered by the owner on 29 November 2026.** Prepared on `codex/o11-mounted-units` from `84a8a28`. No code has changed. Everything under "Findings" describes the current code. The owner's answers are recorded below and under each question. The [O11 design brief](O11_DESIGN.md) turns them into a proposed design and lists six follow-up questions. [O11 scope](OVERHAUL_PLAN.md#o11--mounted-units) · [Riding review decision](archive/HANDOFF_PRE_O11.md#visual-review-decisions-26-november-2026)
 
 ## Owner answers (29 November 2026)
 

@@ -5,7 +5,7 @@
 ## Current progress snapshot (27 November 2026)
 
 ### Shipped & verified
-- **Overhaul.** Work is on the local `overhaul` branch, which starts from `pre-overhaul` (`2b29ca4`). O0 (`overhaul-o0`), O1, O2, O3 (`overhaul-o3`, Gate G2 approved), O13, and O4a (`overhaul-o4a`) are complete. O4b is accepted at `overhaul-o4b`, including trade, reload navigation and the final daily nomad hiring allowance. O5a–O5e (damage zones, wounds, ragdolls, posed NPC melee, Layout B chieftain combat, rendered combat feedback, and Arena controls) are implemented and verified; O5 remains open on the 30-versus-30 60 fps performance gate (204.58 ms median after streamed triangle colliders), retiring `--procedural-roster`, and the final O5 verification sweep. The sections below record the pre-overhaul game. [Overhaul plan](OVERHAUL_PLAN.md) · [O2 verification](OVERHAUL_PLAN.md#o2-navigation-and-movement-verification) · [Resume development](HANDOFF.md#resume-development)
+- **Overhaul.** Work is on the local `overhaul` branch, which starts from `pre-overhaul` (`2b29ca4`). O0 (`overhaul-o0`), O1, O2, O3 (`overhaul-o3`, Gate G2 approved), O13, and O4a (`overhaul-o4a`) are complete. O4b is accepted at `overhaul-o4b`, including trade, reload navigation and the final daily nomad hiring allowance. O5a–O5e (damage zones, wounds, ragdolls, posed NPC melee, Layout B chieftain combat, rendered combat feedback, and Arena controls) are implemented and verified; O5 remains open on the 30-versus-30 60 fps performance gate (204.58 ms median after streamed triangle colliders), retiring `--procedural-roster`, and the final O5 verification sweep. The sections below record the pre-overhaul game. [Overhaul plan](OVERHAUL_PLAN.md) · [O2 verification](archive/OVERHAUL_O0_O10.md#o2-navigation-and-movement-verification) · [Resume development](HANDOFF.md#resume-development)
 - **Current checkpoint.** Phases 0–9, Refactor Pass 2, Phase 10A, the Phase 10B trials, and Phase 10C asset promotions are complete on local `main`. The 10C-4 Windows candidate is packaged and the clean-log release gate remains open. [Resume development](HANDOFF.md#resume-development)
 - **Core Stone Age campaign loop**. Title and Awakening, six playable lineages, a 210 s Peace Buffer, the five-step Awakening Guide, Tribal Levels 1–12 and 12 perks (`K`), gathering, hunting, crafting, three gear tiers, religion, work schedules, training, Tribal Warhorn, diplomacy, conquest, and succession. The campaign writes `v4` JSON saves and accepts versions 1–4. The `overhaul` branch writes and loads Crown Ridges `v5` saves only (older versions and retired valleys are labelled incompatible).
 - **Refactored runtime boundaries**: `CampaignSession` lifecycle ownership, `GameState` campaign rules, `DiplomacyConquestRules`, `CampaignSave`/`CampaignStorage`, `AwakeningGuide`, `PerkSystem`, `UnitStats`, `UnitAIRoutines`, `UnitCombatAI`, `BlessingEffects`, `WorldLayout`, `HUDPanels`, `FeatureDrawer` views, `UnitInspector`, `CampaignOverlays`, and `Preferences`.
@@ -31,7 +31,7 @@
 - **Release packaging.** Windows x64 RC1 exports `ChristFallow.exe` with a separate pack file. [Candidate and verification](#10c-4-windows-release-candidate)
 
 ### Key architectural & hygiene bottlenecks
-- **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m, for explicit path-follow requests, or when a gate obstructs the direct line. The Guard Base trial reproduced stalls against friendly units and kept the existing steering after timing gains failed to repeat. [Valley navigation](../scripts/core/valley_navigation.gd) · [Guard Base trial](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
+- **Navigation**. The active layout defines river crossings and common scan distances. `HumanUnit` steering uses cached paths beyond 6 m, for explicit path-follow requests, or when a gate obstructs the direct line. The Guard Base trial reproduced stalls against friendly units and kept the existing steering after timing gains failed to repeat. [Valley navigation](../scripts/core/valley_navigation.gd) · [Guard Base trial](archive/PERFORMANCE_PRE_O11.md#10b-1-lateral-guard-base-approach)
 - **Repo hygiene**. Keep editor caches, launch artifacts, and test outputs local. Run the project through `project.godot`.
 
 ---
@@ -202,7 +202,7 @@ Verification status: `verify_phase1_nav.gd`, `verify_campaign_save.gd`, `verify_
 
 ### Slice 2C — Pass 3–5 Expansion Assets & Damage Review
 
-> **Completed 21 Nov 2026**. [Asset rollout](../tools/assets/OVERHAUL.md#asset-rollout) · [Handoff](HANDOFF.md#track-a--slice-2c-pass-35-expansion-assets--damage-review)
+> **Completed 21 Nov 2026**. [Asset rollout](../tools/assets/OVERHAUL.md#asset-rollout) · [Handoff](archive/HANDOFF_PRE_O11.md#track-a--slice-2c-pass-35-expansion-assets--damage-review)
 
 - **Slice 2C-1 (Lineage scale extremes), completed 21 Nov 2026.** Six Goliath and Swift-Kin GLBs share the 17-bone Crag-Born rig, nine clips, and role kits. The shared loader applies lineage and age scale, including gear and corpse height. Verified live spawn, work and combat playback, save/load, gear fit and scale, and the roster opt-out. [Forward+ lineage verifier](../scripts/tools/verify_skinned_lineages.gd)
 - **Slice 2C-2 (Buildings, wildlife & damage review), completed 21 Nov 2026.** Reed Granary and Ridge Signal Tower have four-stage models and matching colliders. Tower arrows use the active deck marker. New campaigns include a Slateback Boar with eight armor and a Reedjaw with a dodgeable bite. The campaign verifier locks down cleave, ranged, unarmed, Brute, and blessing damage. The later asset rollout promoted Standing-Stone Gate after traversal checks at all eight rotations. [Damage cases](../scripts/tools/verify_campaign_save.gd) · [Forward+ asset checks](../scripts/tools/verify_valley_assets.gd) · [Gate review](../tools/assets/README.md#standing-stone-gate)
@@ -211,9 +211,9 @@ Verification status: `verify_phase1_nav.gd`, `verify_campaign_save.gd`, `verify_
 
 ## Phase 3: Larger 760×760 m Valley & Full-Screen World Map
 
-> **Completed 21 Nov 2026.** [Gameplay design](FUTURE.md#larger-valley-and-accessible-world-map) · [Handoff](HANDOFF.md#track-b--phase-3-larger-760760-m-valley--full-screen-world-map)
+> **Completed 21 Nov 2026.** [Gameplay design](FUTURE.md#larger-valley-and-accessible-world-map) · [Handoff](archive/HANDOFF_PRE_O11.md#track-b--phase-3-larger-760760-m-valley--full-screen-world-map)
 
-- **Slice 3A (Expanded layout & `v4` saves), completed 21 Nov 2026.** New Game uses `valley_expanded_760`, with five fords, at least 170 m between settled starting camps, a 62 m growth radius, and a 190×190 navigation grid. Layout-specific rivers, cave sites, camps, wildlife territories, and bounds are shared across terrain, movement, camera, and radar. `v4` stores the layout ID, and prior versions restore `valley_classic_380` with their saved coordinates. [Layout data](../scripts/core/world_layout.gd) · [Recorded baseline](PERFORMANCE.md#o0-legacy-baseline)
+- **Slice 3A (Expanded layout & `v4` saves), completed 21 Nov 2026.** New Game uses `valley_expanded_760`, with five fords, at least 170 m between settled starting camps, a 62 m growth radius, and a 190×190 navigation grid. Layout-specific rivers, cave sites, camps, wildlife territories, and bounds are shared across terrain, movement, camera, and radar. `v4` stores the layout ID, and prior versions restore `valley_classic_380` with their saved coordinates. [Layout data](../scripts/core/world_layout.gd) · [Recorded baseline](archive/PERFORMANCE_PRE_O11.md#o0-legacy-baseline)
 - **Slice 3B (Full-screen World Map), completed 21 Nov 2026.** Open with `M` or a Valley Radar click, pan with right mouse, zoom with the wheel, and left-click for a waypoint. `Tab` still opens Tribal Command. Verified all three UI sizes, input capture, layout projection, and waypoint placement. [World Map overlay](../scripts/ui/world_map_overlay.gd) · [UI verifier](../scripts/tools/verify_campaign_ui.gd)
 
 ### Slice 3A benchmark
@@ -226,13 +226,13 @@ Seed `17394`, 1280×720, Godot Forward+, Intel UHD 620, isolated `APPDATA`. The 
 | Developed settlement | 65.336 ms | 43.979 ms | 46.899 ms |
 | Raid | 67.547 ms | 51.360 ms | 48.617 ms |
 
-Both layouts completed 40/40 ford routes. Median query time was 0.123 ms in classic and 0.085 ms in expanded. Short physics samples showed intermittent tail spikes. Units now reuse their paths while progressing and replan when their target moves, a building changes the grid, or their movement stalls. Wider starting building spacing keeps expanded rival camps connected to the valley. [Benchmark](../scripts/tools/benchmark_simulation.gd) · [Recorded baseline](PERFORMANCE.md#o0-legacy-baseline)
+Both layouts completed 40/40 ford routes. Median query time was 0.123 ms in classic and 0.085 ms in expanded. Short physics samples showed intermittent tail spikes. Units now reuse their paths while progressing and replan when their target moves, a building changes the grid, or their movement stalls. Wider starting building spacing keeps expanded rival camps connected to the valley. [Benchmark](../scripts/tools/benchmark_simulation.gd) · [Recorded baseline](archive/PERFORMANCE_PRE_O11.md#o0-legacy-baseline)
 
 ---
 
 ## Phase 4: Tribal Leaders, Diplomacy & Conquest Integration
 
-> **Completed 21 Nov 2026.** [Diplomacy plan](FUTURE.md#tribal-leaders-and-diplomacy) · [Handoff](HANDOFF.md#track-c--phase-4-tribal-leaders-diplomacy--conquest-integration)
+> **Completed 21 Nov 2026.** [Diplomacy plan](FUTURE.md#tribal-leaders-and-diplomacy) · [Handoff](archive/HANDOFF_PRE_O11.md#track-c--phase-4-tribal-leaders-diplomacy--conquest-integration)
 
 - Settled leaders have distinct nameplates. Approach with `E` to open the live representative’s Diplomacy card. Peace blocks strikes, raids and declarations through two day changes. Tributaries send up to eight Food and three Flint from their stock each day. Third-party kills can trigger succession, and unresolved player conquest choices persist through reload. [Campaign rules](../scripts/core/game_state.gd) · [Diplomacy verifier](../scripts/tools/verify_diplomacy_leaders.gd)
 
@@ -240,7 +240,7 @@ Both layouts completed 40/40 ford routes. Median query time was 0.123 ms in clas
 
 ## Phase 5: Taming, Crop Farming, Husbandry & Mounts
 
-> **Completed 21 Nov 2026.** [Player flow](FUTURE.md#taming-farming-and-mounts) · [Handoff](HANDOFF.md#track-d--phase-5-taming-crop-farming-husbandry--mounts)
+> **Completed 21 Nov 2026.** [Player flow](FUTURE.md#taming-farming-and-mounts) · [Handoff](archive/HANDOFF_PRE_O11.md#track-d--phase-5-taming-crop-farming-husbandry--mounts)
 
 - Crop Fields support planting, tending, ripening, harvesting, and delivery to storage by Farmers. Animal Pens accept tamed Deer, Tusked Boars, and Woolly Mammoths, feed them from the faction stockpile, and breed juveniles when there is room. The Colony drawer shows field and herd progress and offers surplus harvest. [Economy rules](../scripts/core/farming_rules.gd) · [Colony drawer](../scripts/ui/drawers/colony_drawer.gd)
 - The leader uses `E` to tame, mount a trained adult, and dismount. Woolly Mammoths, Tusked Boars, and Deer have distinct movement speeds and riding poses. `v4` saves retain crops, pen and wildlife state, and the rider link. The farming probe exercises all three mounts and checks that an invalid rider leaves the live campaign intact. [Campaign validator](../scripts/core/campaign_save.gd) · [Forward+ verifier](../scripts/tools/verify_farming_taming.gd)
@@ -249,7 +249,7 @@ Both layouts completed 40/40 ford routes. Median query time was 0.123 ms in clas
 
 ## Phase 6: Tribal Level, Perks & Skills System & Opening Tutorial Polish (Completed 22 Nov 2026)
 
-> **Completed 22 Nov 2026.** [Future work](FUTURE.md#tribal-leveling-perks-and-skills) · [Handoff](HANDOFF.md#track-e--phase-6-tribal-level-perks--skills-system--tutorial-polish) · [Refactor Pass 2](REFACTOR.md#second-extraction-pass-22-november-2026)
+> **Completed 22 Nov 2026.** [Future work](FUTURE.md#tribal-leveling-perks-and-skills) · [Handoff](archive/HANDOFF_PRE_O11.md#track-e--phase-6-tribal-level-perks--skills-system--tutorial-polish) · [Refactor Pass 2](REFACTOR.md#second-extraction-pass-22-november-2026)
 
 - **Tribal Leveling & Perks (`K`)** ([perk_system.gd](../scripts/core/perk_system.gd), [perks_drawer.gd](../scripts/ui/drawers/perks_drawer.gd), [game_state.gd](../scripts/core/game_state.gd)): Tribes earn XP from recruiting, constructing buildings, drop-offs, crafting, hunting, taming, tech-tier upgrades, and alliances across `Lv.1..12` (`xp_for_next_level = 80 + (lvl - 1) * 55`). Level-ups grant `+1` Skill Point and heal the faction leader `+30 HP`. `PerksDrawer` exposes 12 perks across 3 branches (*Masonry & Settlement*, *Chieftain & Lineage Might*, *Kinship & Warband Mastery*). At Lv.1 with 0 perks, all multipliers are `1.0`, preserving legacy saves and baseline unit tests.
 - **Unlock Gating, Nomad Hiring, Training & Rival Scaling** ([build_drawer.gd](../scripts/ui/drawers/build_drawer.gd), [colony_drawer.gd](../scripts/ui/drawers/colony_drawer.gd), [faction_controller.gd](../scripts/systems/faction_controller.gd), [unit_ai_routines.gd](../scripts/entities/unit_ai_routines.gd)): `BuildDrawer` and rival AI enforce `BUILDING_UNLOCK_RULES` (`STORAGE_PIT`, `CROP_FIELD`, `BARRACKS`, `SHAMAN_SHACK`, `STANDING_STONE_GATE`, `ANIMAL_PEN`, `WATCHTOWER`) while `PlayerController.enter_build_mode()` stays directly callable by low-level tests. *Call of the Hearth* unlocks `Hire Nomad Villager` in `ColonyDrawer` and raises the max population cap (`32 -> 40/48/56`). *Barracks Drillmasters* raises max training rank past V to VI/VII/VIII and lets idle Warriors spar at Barracks; *Battle-Hardened Veterans* awards Training XP on live strikes and auto-equips stockpile gear. Settled rival tribes earn XP and auto-spend Skill Points via personality priority tables.
@@ -356,7 +356,7 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 3. **`10A-3` — Large-Battle Command-Zoom Readability (Completed 22 Nov 2026)** ([Player flow](FUTURE.md#10a-3-large-battle-command-zoom-readability)):
    - Bows release a single mint streak and javelins a double gold streak. Landed heavy hits from clubs and Obsidian Cleavers add an orange ring at the target. The three positional sounds reach command zoom through the existing throttled voice pool.
    - Combat cues share four visual slots per kind. Reduced Motion keeps rings and swing arcs fixed as they fade. Reload clears the active cues.
-   - The four-faction cue verifier passed 25 checks at near and command zoom, including leader `LMB`, `F`, and quick `RMB`, truce protection, Reduced Motion, and reload. The audio (93 checks), equipment (144 checks), and arena (112 checks) suites passed in Godot 4.3 Forward+ Vulkan at `1280×720`. [Verification commands](#verification-gate-commands-windows-powershell) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues)
+   - The four-faction cue verifier passed 25 checks at near and command zoom, including leader `LMB`, `F`, and quick `RMB`, truce protection, Reduced Motion, and reload. The audio (93 checks), equipment (144 checks), and arena (112 checks) suites passed in Godot 4.3 Forward+ Vulkan at `1280×720`. [Verification commands](#verification-gate-commands-windows-powershell) · [Battle frame comparison](archive/PERFORMANCE_PRE_O11.md#command-zoom-combat-cues)
 
 4. **`10A-4` — River Fish Weir Promotion (Completed 23 Nov 2026)** ([Player flow](FUTURE.md#10a-4-river-fish-weir-promotion) · [Asset pipeline](../tools/assets/README.md#river-fish-weir)):
    - Build → Settlement offers the River Fish Weir after founding a Campfire. The rotated footprint must straddle the shore and keep ford approaches clear. Builders and Foragers approach from dry ground. One Forager at a time uses the harvest pose and hauls the catch to storage.
@@ -376,19 +376,19 @@ Invoke-FallowCheck verify_campaign_save.gd -QuitAfter 900
 
 1. **`10B-1` — Lateral Guard Base Approach for Stalled Melee Allies (rolled back).**
    - The F6 and HUD Guard fixtures reproduced the stall and the candidate landed an attack in 37–38 ticks. Retreat, target loss and replacement, truce, archer kiting, knockback, and live ford, rotated gate, and solid-building routes passed.
-   - The candidate cut failed battle movement requests by 27.2%. Native slide and scene tick times moved in opposite directions across the two matched comparisons. The trial stopped at the fixed-step gate. [Matched results and commands](PERFORMANCE.md#10b-1-lateral-guard-base-approach)
+   - The candidate cut failed battle movement requests by 27.2%. Native slide and scene tick times moved in opposite directions across the two matched comparisons. The trial stopped at the fixed-step gate. [Matched results and commands](archive/PERFORMANCE_PRE_O11.md#10b-1-lateral-guard-base-approach)
 
 2. **`10B-2` — Distant Off-Camera `AnimationPlayer` Pose Cadence Sampling (retained).**
    - Trialed staggered sampling for distant off-camera idle and walk loops with immediate resampling on camera return. Benchmarked the fixed-step and rendered battles and checked action poses, off-camera shadows, and both roster paths.
-   - Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. [Matched results and commands](PERFORMANCE.md#10b-2-distant-off-camera-pose-cadence)
+   - Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. [Matched results and commands](archive/PERFORMANCE_PRE_O11.md#10b-2-distant-off-camera-pose-cadence)
 
 3. **`10B-3` — Directional Shadow Distance & Cascade Comparison (kept stock).**
    - Compared 75 m with four cascades and 100 m with two cascades independently against the stock sun using the matched rendered battle cameras. Reviewed time-of-day palettes, both zooms, spear silhouettes, and camera movement.
-   - Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. [Matched results and commands](PERFORMANCE.md#10b-3-directional-shadow-distance-and-cascades)
+   - Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. [Matched results and commands](archive/PERFORMANCE_PRE_O11.md#10b-3-directional-shadow-distance-and-cascades)
 
 4. **`10B-4` — Settlement Gatherer Target Allocation (retained).**
    - Generic resource selection scores worker distance and active claims. Blocked approaches release their assignments and briefly avoid the affected resource. Cargo remains on the existing save and delivery path.
-   - The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food. Opening, expanded valley, campaign save, and specialist work verification are recorded with the matched runs. [Results and verification](PERFORMANCE.md#10b-4-settlement-gatherer-target-allocation)
+   - The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food. Opening, expanded valley, campaign save, and specialist work verification are recorded with the matched runs. [Results and verification](archive/PERFORMANCE_PRE_O11.md#10b-4-settlement-gatherer-target-allocation)
 
 ### Slice 10C — Staged 3D Assets & Release Packaging
 

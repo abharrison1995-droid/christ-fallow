@@ -33,7 +33,7 @@ Both valleys include the Slateback Boar and Reedjaw in layout-specific territori
 - [x] **Add a full-screen World Map.** `M` or a Valley Radar click opens a pannable map with zoom, camps, caves, fords, the player, and the current objective. Left-click places a waypoint on the map and radar. `Tab` opens Tribal Command. [Optional Fog of War](#10a-5-optional-world-map-fog-of-war)
 - [x] **Version the layout in saves.** `v4` records the layout ID. `v1` through `v3` load in `valley_classic_380` with their saved coordinates. Switching layouts regenerates the appropriate terrain and caves.
 
-O0 recorded camp spacing, cross-bank routes, distant colony construction, map projection, waypoints, and layout restore in the expanded valley. O3 ports the live map, route and restore checks to Crown Ridges. [O0 comparison](PERFORMANCE.md#o0-legacy-baseline) · [Crown Ridges verifier](../scripts/tools/verify_crown_ridges.gd) · [Campaign UI verifier](../scripts/tools/verify_campaign_ui.gd)
+O0 recorded camp spacing, cross-bank routes, distant colony construction, map projection, waypoints, and layout restore in the expanded valley. O3 ports the live map, route and restore checks to Crown Ridges. [O0 comparison](archive/PERFORMANCE_PRE_O11.md#o0-legacy-baseline) · [Crown Ridges verifier](../scripts/tools/verify_crown_ridges.gd) · [Campaign UI verifier](../scripts/tools/verify_campaign_ui.gd)
 
 [Terrain and spawning](../scripts/systems/world_generator.gd) · [Camp presets](../scripts/core/game_data.gd) · [Radar](../scripts/ui/minimap_widget.gd) · [HUD keyboard routing](../scripts/ui/hud_controller.gd) · [Save handling](../scripts/core/campaign_save.gd)
 
@@ -102,7 +102,7 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 
 ### 10A-3: Large-Battle Command-Zoom Readability
 - Bow shots show a single mint streak. Javelins show a double gold streak. A Club Brute or Obsidian Cleaver hit marks the target with an orange ground ring. The sounds travel far enough to hear from command zoom. [Projectile releases](../scripts/entities/projectile_3d.gd) · [Combat effects](../scripts/core/combat_vfx.gd) · [Positional audio](../scripts/core/sound_manager.gd)
-- Both zooms passed the four-faction review with Archers, Javelineers, and Club Brutes. The cue verifier also exercises the leader's inputs, Reduced Motion, and reload. [Verification commands](ROADMAP.md#verification-gate-commands-windows-powershell) · [Battle frame comparison](PERFORMANCE.md#command-zoom-combat-cues)
+- Both zooms passed the four-faction review with Archers, Javelineers, and Club Brutes. The cue verifier also exercises the leader's inputs, Reduced Motion, and reload. [Verification commands](ROADMAP.md#verification-gate-commands-windows-powershell) · [Battle frame comparison](archive/PERFORMANCE_PRE_O11.md#command-zoom-combat-cues)
 
 ### 10A-4: River Fish Weir Promotion
 - Open **Build → Settlement → River Fish Weir**. Rotate with `T` and place the woven funnel across either bank, clear of the ford approaches. The build banner explains a rejected site. [Placement rules](../scripts/core/world_layout.gd)
