@@ -1,6 +1,6 @@
 # O11 Mounted Units — Design Brief
 
-**Status: proposed, awaiting owner approval (30 November 2026).** Prepared on `codex/o11-mounted-units` from `84a8a28`. No gameplay code has changed. The owner answered the [O11 interview](O11_INTERVIEW_DRAFT.md#owner-interview) on 29 November 2026 and the six follow-up questions on 30 November 2026. No question is open, but the design as a whole is not approved. Items marked **Decided** restate the owner's answers. Everything else, including every number marked *(proposed)*, is an agent proposal until the owner approves this brief. The readings that need a yes are under [Points to confirm](#points-to-confirm). [O11 scope](OVERHAUL_PLAN.md#o11--mounted-units) · [Interview findings](O11_INTERVIEW_DRAFT.md#findings) · [P26](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions)
+**Status: approved by the owner on 30 November 2026.** The owner approved the brief at `dda30dd` as proposed, with the eight points it listed and a ninth about forced landings. They are decisions [C1–C9](#confirmed-points). Prepared on `codex/o11-mounted-units` from `84a8a28`. The owner answered the [O11 interview](O11_INTERVIEW_DRAFT.md#owner-interview) on 29 November 2026 and the six follow-up questions on 30 November 2026. Items marked **Decided** restate the owner's answers. Items marked *(proposed)* began as agent proposals and were approved with the brief. The label is kept to show where each came from. Only [steps 1 and 2](#implementation-steps) are cleared to start. [O11 scope](OVERHAUL_PLAN.md#o11--mounted-units) · [Interview findings](O11_INTERVIEW_DRAFT.md#findings) · [P26](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions)
 
 ## Owner decisions
 
@@ -14,7 +14,7 @@
 | 6 | A | Mounted warriors form a "Riders" squad selection with the existing five orders. Charge becomes a committed run through the target and a wheel back. Follow trails about 8 m behind. Hold and Rally use a wedge with about 3.5 m spacing. |
 | 7 | A | Small mounts go wherever foot units go. Large mounts wade to 1.2 m, climb at most 30°, route around standing-stone gates and keep clear of hut rows. The Arena stays on foot. |
 | 8 | A | Free flight with a ceiling about 50 m above the ground, at about 14 m/s, limited by flight stamina. |
-| 9 | A | Take off from open dry ground under 12° with no building within 6 m. Land on dry walkable ground, but not inside a hostile camp. At zero stamina or low HP the flyer glides to a forced landing. |
+| 9 | A | Take off from open dry ground under 12° with no building within 6 m. Land on dry walkable ground, but not inside a hostile camp. At zero stamina or low HP the flyer glides to a forced landing. C9 allows one exception to the hostile camp rule. |
 | 10 | A | Flight is for scouting. Airborne sight rises from 60 m to about 150 m. The flyer cannot attack. Hostile arrows and javelins can hit it. |
 | 11 | A | Riders swing and throw from the saddle. Ground speed adds up to about +60% damage and knockback, most for stab weapons. Hits resolve on human zones and armour. Mounts get head, body and leg zones and can be targeted. A dying mount throws and staggers its rider. Large mounts trample small foes at speed. Triceratops has a horn charge. |
 | 12 | A | Ground riders, mounted squads and bonded animals restore exactly after warm and cold loads. Off-camera and travelling riders keep their animal in their record. An airborne flyer restores landed on safe ground below its saved position. Earlier saves load unchanged. |
@@ -24,6 +24,7 @@
 | Q4 | A | Scouts fly on autopilot under the same flight rules. A World Map Scout click sends one in a straight line. It circles the point for about 20 s and flies home, landing to rest if stamina runs out. Rivals send flying scouts through their existing dispatch. Off-camera scouts follow the same line. |
 | Q5 | A | 880 XP to Level 13 and 960 XP to Level 14, for totals of 5,590 and 6,550. |
 | Q6 | A | The 30-versus-30 gate gains a mounted case. Each side fields 4 Triceratops and 6 Deer or Boar riders among its 30, and the battle holds 60 fps. |
+| C1–C9 | Approved | The [confirmed points](#confirmed-points), including the forced-landing exception to 9A. |
 
 The owner's follow-up reply, verbatim: "q1.A But top level chieftan can ride a pterodactyl. / Q2.A / Q3.B, but chieftan can fly for longer and 1st person. / Q4.A / Q5.A / Q6.A". The options are under [Answered follow-up questions](#answered-follow-up-questions).
 
@@ -62,7 +63,7 @@ Every flight system is built once and parameterised by species. These systems ga
 
 ### Triceratops cavalry (3B with 7A)
 
-- **Cap.** *(Proposed reading of 3B)* The cap counts warriors bonded to a Triceratops, whether riding, dismounted, travelling or in a simplified colony. The chieftain's own Triceratops does not count. Trained Triceratops beyond the cap can still serve as the chieftain's mount or as herd animals. Rivals use the same cap.
+- **Cap.** **Decided (C7).** The cap counts warriors bonded to a Triceratops, whether riding, dismounted, travelling or in a simplified colony. The chieftain's own Triceratops does not count. Trained Triceratops beyond the cap can still serve as the chieftain's mount or as herd animals. Rivals use the same cap.
 - **Large-mount rules.** Triceratops is a large mount under 7A, with Mammoth and the pterosaur on the ground. Its proposed 0.95 m capsule radius cannot pass the 1.46 m standing-stone gate gap, so its routes treat the whole gate span as solid. The 30° slope limit removes some steep road grades that foot units use. The implementation must prove that every colony pair keeps at least one large-mount route, and report which W7 second routes do not.
 - **Hut rows.** Navigation ignores agent radius today. A separate large-agent walkability layer inflates building footprints by about 1 m. Its rules are under [Ground navigation](#ground-navigation).
 - **Frame budget.** C6 measured 15.87 ms against the 16.7 ms limit with 60 foot fighters at O5. The later W30 battle case misses that limit. Each mounted fighter adds a second skinned rig, a wider capsule and, today, the full `move_and_slide()` path, because `HumanUnit` excludes `_mounted` units from the open-ground sweep. Up to eight Triceratops in a two-colony battle are the heaviest rigs. **Decided (Q6A):** the gate carries 4 Triceratops and 6 Deer or Boar riders per side, which is 20 more animated bodies. The case starts over budget. See [risk 1](#open-risks). [human_unit.gd:1965, 2170](../scripts/entities/human_unit.gd) · [C6](PERFORMANCE.md#o5-engine-frame-breakdown)
@@ -75,10 +76,10 @@ Every flight system is built once and parameterised by species. These systems ga
 | Tusked Boar (`BOAR`) | 9 | Yes | Cavalry | Small | ×1.32 | 3 |
 | Woolly Mammoth (`MAMMOTH`) | 11 | Yes | No | Large | ×1.15 | 5 |
 | Triceratops (`TRICERATOPS`) | 12 | Yes | Heavy cavalry, at most 4 | Large | ×1.25 *(proposed)* | 5 |
-| Teratorn scout bird (`TERATORN`) | 13 | Yes | Scouts, at most 2 | Small | ×1.0 walking, 14 m/s flying *(proposed)* | 3 *(proposed)* |
+| Teratorn scout bird (`TERATORN`) | 13 | Yes | Scouts, at most 2 | Small | ×1.0 walking *(proposed)*, 14 m/s flying | 3 *(proposed)* |
 | Azhdarchid pterosaur (`AZHDARCHID`) | 14 | Yes | No | Large | ×1.0 walking, 14 m/s flying | 4 |
 
-The levels, the rider columns, the pterosaur's flight speed and every ration except the bird's are **Decided**. The rest is *proposed*.
+The levels, the rider columns, both flight speeds and every ration except the bird's are **Decided**. The rest is *proposed*.
 
 *Proposed species data* for `GameData.WILDLIFE_DATA`:
 
@@ -99,10 +100,10 @@ The levels, the rider columns, the pterosaur's flight speed and every ration exc
 - *(Proposed)* Assignment is made in the Colony drawer's Fields & Herds view, which lists each trained animal with its bonded rider and an **Assign Rider** control. The bond is one rider per animal and one animal per rider. A role or class change, a Rank below III or the rider's death breaks the bond. A new bond restarts drill.
 - **Decided (Q3B, changed).** A scout is an Archer or Javelineer at Rank II or above who has finished one day of Roost drill with a trained, mature bird. A tribe has at most two scouts. The chieftain can also ride the bird.
 - *(Proposed)* Rank II uses the warrior's `ranged_rank`. Roost drill takes the same 600 simulation seconds, at the Roost, and Barracks Drillmasters does not shorten it. The bond follows the cavalry bond rules, and a Javelineer who qualifies for both holds one bond. The two-scout cap counts bonds across live, travelling and simplified records.
-- *(Proposed)* The chieftain needs no drill, as with every other mount, and rides any trained bird that has no bonded scout. The chieftain's bird does not use one of the two scout places.
+- **Decided (C4).** The chieftain needs no drill, as with every other mount, and rides any trained bird that has no bonded scout. The chieftain's bird does not use one of the two scout places.
 - **Decided (3B).** Mammoth and the pterosaur carry only the chieftain. Triceratops carries the chieftain or up to four bonded warriors per tribe.
 - *(Proposed)* Warhorn volunteers never ride. Children, wounded, out-of-commission and Arena units never ride.
-- *(Proposed)* Rivals assign cavalry with the same rules. Rival leaders stay on foot in O11, because the diplomacy `E` card, succession and rival leader AI assume a leader on foot. Rival scouts do fly (**Decided, Q4A**). Only rival leaders' riding and flight are out of scope.
+- **Decided (C8).** Rivals assign cavalry with the same rules. Rival leaders stay on foot in O11, because the diplomacy `E` card, succession and rival leader AI assume a leader on foot. Rival scouts do fly (**Decided, Q4A**). Only rival leaders' riding and flight are out of scope.
 
 ## Upkeep
 
@@ -135,12 +136,12 @@ The levels, the rider columns, the pterosaur's flight speed and every ration exc
 
 ## Flight rules
 
-- **Decided (8A–10A).** Free flight about 50 m above the ground at about 14 m/s, limited by stamina. Takeoff from open, dry ground under 12° with no building within 6 m. Landing on dry walkable ground, but not inside a hostile camp. A forced landing at zero stamina or low HP. Sight about 150 m while airborne. No attacks from the air. Hostile arrows and javelins can hit a flyer.
+- **Decided (8A–10A).** Free flight about 50 m above the ground at about 14 m/s, limited by stamina. Takeoff from open, dry ground under 12° with no building within 6 m. Landing on dry walkable ground, but not inside a hostile camp, apart from the forced-landing exception in C9. A forced landing at zero stamina or low HP. Sight about 150 m while airborne. No attacks from the air. Hostile arrows and javelins can hit a flyer.
 - **Decided (Q3B, changed).** The chieftain flies both species, flies for longer, and flies in first person.
 
 ### Endurance
 
-*(Proposed reading)* "Longer" means longer than a warrior scout on the same bird. The pterosaur then flies longer again, so Level 14 stays a real reward.
+**Decided (C1).** "Longer" means longer than a warrior scout on the same bird. The pterosaur then flies longer again, so Level 14 stays a real reward.
 
 | Rider and flyer *(all values proposed)* | Level | Cruise time | Range at 14 m/s | Reach from Awakening Camp |
 | --- | ---: | ---: | ---: | --- |
@@ -159,7 +160,7 @@ Reach is straight-line distance between the colony sites in [Crown Ridges](../da
 | HP and armour | 120 and 0 | 260 and 2 |
 
 - *(Proposed)* Climbing drains stamina at 1.5 times the cruise rate. Stamina returns on the ground at twice the cruise drain, so a full rest takes 120 s for a scout, 180 s for the chieftain's bird and 240 s for the pterosaur. It is stored as a fraction from 0 to 1, so a bird that changes rider keeps the same share of its time.
-- *(Proposed)* Both flyers cruise at 14 m/s, because 8A and Q4A give one set of flight rules. The first draft of this brief had the bird at 12 m/s. The pterosaur is worth reaching for its range, faster climb, longer glide and more than twice the HP.
+- **Decided (C3).** Both flyers cruise at 14 m/s, because 8A and Q4A give one set of flight rules. The first draft of this brief had the bird at 12 m/s. The pterosaur is worth reaching for its range, faster climb, longer glide and more than twice the HP.
 
 ### Controls and flight movement
 
@@ -173,12 +174,12 @@ Reach is straight-line distance between the colony sites in [Crown Ridges](../da
 - **Panels.** `_move_leader()` does not run while a drawer or the World Map blocks input, unless auto-travel is active, but the simulation keeps running. A flyer would hang in the air. *(Proposed)* The flight step runs on every simulation tick. Without input the flyer glides on its heading, rises over terrain and drains stamina. Pause and conquest still stop it. [player_controller.gd:703-727](../scripts/entities/player_controller.gd)
 - *(Proposed)* A map route and auto-travel in flight use a straight line and an ETA at flight speed. The flyer circles on arrival. Auto-travel stops when stamina falls below 15%.
 - *(Proposed landing rule)* "Inside a hostile camp" means within 80 m of the camp position of a faction at war with the rider's faction. The takeoff and landing checks reuse `BUILD_SLOPE_DEGREES` and the dismount clear-ground test. [overhaul_ground_motion.gd:10](../scripts/core/overhaul_ground_motion.gd) · [player_controller.gd:1774-1797](../scripts/entities/player_controller.gd)
-- *(Proposed forced landing)* At zero stamina, or below 25% mount HP, the flyer glides forward and descends at about 6 m/s to the nearest dry walkable cell within 200 m that is outside hostile camps, found through the walkability grid. Over water or lava it keeps gliding. If no such cell is found, it takes the nearest dry walkable cell anywhere, hostile camp or not, so the glide always ends.
-- *(Proposed)* A flyer cannot die in the air. Damage that would kill it leaves 1 HP and starts a steep forced landing at 12 m/s. It dies on touchdown, and the ground [mount death](#mounted-combat) rule throws the rider. A scout who is downed in the air stays in the saddle until the bird lands. This closes a gap: `WildlifeEntity._die()` calls `dismount_from()`, which only clears the link, so an airborne rider would fall without fall damage or a landing spot. [wildlife_entity.gd:586-591](../scripts/entities/wildlife_entity.gd) · [player_controller.gd:1799](../scripts/entities/player_controller.gd)
+- *(Proposed forced landing)* At zero stamina, or below 25% mount HP, the flyer glides forward and descends at about 6 m/s to the nearest dry walkable cell within 200 m that is outside hostile camps, found through the walkability grid. Over water or lava it keeps gliding. **Decided (C9).** If no other dry walkable cell exists, it may come down inside a hostile camp. This is the one exception to 9A, and it means the glide always ends.
+- **Decided (C6).** A flyer cannot die in the air. Damage that would kill it leaves 1 HP and starts a steep forced landing at 12 m/s. It dies on touchdown, and the ground [mount death](#mounted-combat) rule throws the rider. A scout who is downed in the air stays in the saddle until the bird lands. This closes a gap: `WildlifeEntity._die()` calls `dismount_from()`, which only clears the link, so an airborne rider would fall without fall damage or a landing spot. [wildlife_entity.gd:586-591](../scripts/entities/wildlife_entity.gd) · [player_controller.gd:1799](../scripts/entities/player_controller.gd)
 
 ### First-person flight
 
-First person already works on a ground mount. `can_toggle_first_person()` has no mounted check, and `_update_camera()` has a mounted branch with no head bob, an eye offset of −0.24 m, pitch limits of −65° and 70°, and a 72° field of view. `verify_first_person_pov` covers Deer, Boar and Mammoth. Flight changes the following, all *(proposed)*.
+First person already works on a ground mount. `can_toggle_first_person()` has no mounted check, and `_update_camera()` has a mounted branch with no head bob, an eye offset of −0.24 m, pitch limits of −65° and 70°, and a 72° field of view. `verify_first_person_pov` covers Deer, Boar and Mammoth. **Decided (C2):** first person works on both flyers, and the player can switch POV in flight. Flight changes the following, all *(proposed)*.
 
 - **Heading.** First person sets `leader_unit.rotation.y` from `cam_yaw` in both `_move_leader()` and `_update_camera()`. In flight the look direction stays instant and the body turns toward its heading at the turn rate, so both assignments need an airborne branch. [player_controller.gd:819, 850](../scripts/entities/player_controller.gd)
 - **Eye.** Each flyer gets a first-person eye offset in `FarmingRules.MOUNTS`, because `set_first_person_view()` hides the rider's body but not the mount. The neck and wing roots stay in view as a cockpit. The head and neck must leave the centre of a 1600×900 view clear at the default pitch, and looking down to −65° must show the ground beside the neck. Both are checked at GA.
@@ -197,11 +198,11 @@ First person already works on a ground mount. `can_toggle_first_person()` has no
 ### Scouts
 
 - **Decided (Q4A).** One Scout click sends one scout in a straight line. It circles for about 20 s and flies home. It lands to rest when its stamina runs out.
-- *(Proposed)* A scout lands on valid ground before zero stamina, rests to full and continues. It climbs to 40 m for the journey. At the target it descends to 14 m and flies one lap of about 44 m radius, which takes 20 s at 14 m/s. The 22 m Watchtower range and the 17.5 m bow range reach it at 14 m. Neither reaches it at 40 m.
+- *(Proposed)* A scout lands on valid ground before zero stamina, rests to full and continues. **Decided (C5).** It climbs to 40 m for the journey. At the target it descends to 14 m and flies one lap of about 44 m radius, which takes 20 s at 14 m/s. The 22 m Watchtower range and the 17.5 m bow range reach it at 14 m. Neither reaches it at 40 m.
 - *(Proposed)* A scout whose bird falls below 50% HP turns for home. A new order replaces the current one. Orders are accepted at any hour and refused during a Chieftain's Trial. Fog, last-known camps and alerts work as for any scout.
 - *(Proposed)* Player scouts stay live units, as player travelling groups do, with kinematic flight and no physics sweep.
 - **Decided (Q4A).** Rivals send flying scouts through the existing scout dispatch. *(Proposed)* `FactionController._try_dispatch_rival_scout()` and `ColonySimulation._launch_scout()` choose a bonded scout first and fall back to a foot scout. The travelling group holds the bird and a straight air route. [faction_controller.gd:452](../scripts/systems/faction_controller.gd) · [colony_simulation.gd:1016](../scripts/core/colony_simulation.gd)
-- *(Proposed)* A simplified hostile colony has no live defenders to shoot. While a player scout circles within 60 m of one, each 2 s of the lap applies one volley from its recorded Archers, Javelineers and Watchtowers, using the same reach at 14 m height.
+- **Decided (C5).** A simplified hostile colony has no live defenders to shoot. While a player scout circles within 60 m of one, each 2 s of the lap applies one volley from its recorded Archers, Javelineers and Watchtowers, using the same reach at 14 m height.
 
 ### Sight, targeting and detail range
 
@@ -286,7 +287,7 @@ The asset lane owns these. Gameplay uses procedural placeholders until gallery G
 
 ## Implementation steps
 
-All steps are *proposed*. They start only when the owner approves this brief and the lead gives the go-ahead. Each step ends with its focused verifier.
+The owner approved the steps on 30 November 2026. The lead has cleared steps 1 and 2 only. Each later step waits for the lead's go-ahead and, where listed, the O10 merge. Each step ends with its focused verifier.
 
 1. **Rules and data.** `farming_rules.gd` gains the three species in `MOUNTS` and `TAME_CHANCES`, mount classes, rider eligibility, rations, drill length, the scout cap, turn rates, gallop and flight parameters, first-person eye offsets, and the chieftain's ×1.5 endurance on the bird. `perk_system.gd` sets `MAX_LEVEL := 14`, adds two `LEVEL_XP` steps and adds `SKY_ROOST` to `BUILDING_LEVELS`. `game_data.gd` gains `WILDLIFE_DATA` entries and the `SKY_ROOST` building.
 2. **Levels 13 and 14.** `campaign_save.gd` adds the Level 12 XP credit. `perks_drawer.gd` gains the next-mount line. The level-12 verifiers are updated.
@@ -329,7 +330,7 @@ Every run uses Godot 4.3 Forward+ on Vulkan through the shared GPU lock (`%TEMP%
 | Verifier | Covers |
 | --- | --- |
 | `verify_mounted_units.gd` | Unlock order for the chieftain and warriors at Levels 7, 9, 11 and 12. Class, rank and drill gates. The Triceratops cap across live, travelling and simplified records. Midnight mount rations and the pen-feeding exemption. Riders on key `7` and in the order strip. Follow trail, wedge slots, and Charge run-through and wheel. Large-mount gate avoidance, slope and wade limits. Momentum damage by type. Mount zones from melee and projectiles. Mount-death throw, trample and horn charge. Warm and cold reloads of riders and mounted squads. A pre-O11 save with a mounted leader. |
-| `verify_flight.gd` | Takeoff refusals for slope, water, nearby buildings and hostile camps. The 12–50 m band over a ridge. The three endurance values, with the chieftain outlasting a scout on the same bird. Drain, glide and regeneration. Forced landing at zero stamina and low HP, over water, and with only hostile ground in reach. A flyer reduced to zero HP lands first. 150 m sight. No attacks from the air. Arrow and javelin hits at 14 m and none at 40 m. Opening a drawer and the World Map in flight. Leader death and succession in the air, including a scout as the only successor. Airborne warm and cold reloads over land, water, lava and a building restore the flyer landed. A timed flight between two regions with no frame over 50 ms. Colony detail hysteresis while flying. |
+| `verify_flight.gd` | Takeoff refusals for slope, water, nearby buildings and hostile camps. The 12–50 m band over a ridge. The three endurance values, with the chieftain outlasting a scout on the same bird. Drain, glide and regeneration. Forced landing at zero stamina and low HP, over water, and inside a hostile camp only when no other dry walkable cell exists (C9). A flyer reduced to zero HP lands first. 150 m sight. No attacks from the air. Arrow and javelin hits at 14 m and none at 40 m. Opening a drawer and the World Map in flight. Leader death and succession in the air, including a scout as the only successor. Airborne warm and cold reloads over land, water, lava and a building restore the flyer landed. A timed flight between two regions with no frame over 50 ms. Colony detail hysteresis while flying. |
 | `verify_flight_pov.gd` | First person on both flyers: `Z`, button and scroll on the ground and in the air, heading turn rate, roll and zero roll under Reduced Motion, hidden reticle and weapons, the stamina bar and hints in both POVs at 90% and 110% UI scale, POV through succession and reload, and captures of the neck and wings in glide, bank and dive. |
 | `verify_sky_scouts.gd` | Level 13 and Roost gates, nest taming, class and Rank II gates, Roost drill, the two-scout cap across records, the chieftain on a bird outside the cap, the Scout click and its refusals, the straight line, 20 s circle, rest and return, the low-HP return, no colony materialised by an airborne scout, the distant volley, rival scouts at a Level 13 fixture, abstract air routes, and a reload in each phase. |
 
@@ -354,18 +355,19 @@ Every run uses Godot 4.3 Forward+ on Vulkan through the shared GPU lock (`%TEMP%
 8. **Assets.** Two new flyer rigs, a promoted Triceratops, rider clips, six saddles and a Roost family are a large GA and GB load. Placeholders carry gameplay until then.
 9. **Not verified.** This brief comes from reading the code and the recorded results. No Godot run was made.
 
-## Points to confirm
+## Confirmed points
 
-Approving this brief approves every number marked *(proposed)*. These readings need a clear yes or a change:
+The owner confirmed these on 30 November 2026, along with every number marked *(proposed)*. C9 was put to the owner with the brief.
 
-1. **"Longer" (Q3).** It means longer than a scout on the same bird: 240 s for a scout, 360 s for the chieftain on the bird, and 480 s on the Level 14 pterosaur, which also climbs faster, glides further and has more than twice the HP.
-2. **First person (Q3).** It applies to the pterosaur as well as the bird, and the player can switch POV in flight.
-3. **Speed.** Both flyers cruise at 14 m/s under one set of rules.
-4. **The chieftain's bird.** It does not count toward the two-scout cap, needs no drill, and must be a bird without a bonded scout.
-5. **Scout lap height.** Scouts travel at 40 m and circle at 14 m, so defenders can shoot at them only while they are low. Distant defenders are resolved by a simple volley.
-6. **No deaths in the air.** A flyer at zero HP lands and then dies, so a rider never falls from height.
-7. **Triceratops cap (3B).** The cap of four counts warriors' bonds. The chieftain's own Triceratops is extra.
-8. **Rival leaders stay on foot.** Rival cavalry and rival flying scouts are in. Rival leaders riding or flying are out.
+- **C1. "Longer" (Q3).** It means longer than a scout on the same bird: 240 s for a scout, 360 s for the chieftain on the bird, and 480 s on the Level 14 pterosaur, which also climbs faster, glides further and has more than twice the HP.
+- **C2. First person (Q3).** It applies to the pterosaur as well as the bird, and the player can switch POV in flight.
+- **C3. Speed.** Both flyers cruise at 14 m/s under one set of rules.
+- **C4. The chieftain's bird.** It does not count toward the two-scout cap, needs no drill, and must be a bird without a bonded scout.
+- **C5. Scout lap height.** Scouts travel at 40 m and circle at 14 m, so defenders can shoot at them only while they are low. Distant defenders are resolved by a simple volley.
+- **C6. No deaths in the air.** A flyer at zero HP lands and then dies, so a rider never falls from height.
+- **C7. Triceratops cap (3B).** The cap of four counts warriors' bonds. The chieftain's own Triceratops is extra.
+- **C8. Rival leaders stay on foot.** Rival cavalry and rival flying scouts are in. Rival leaders riding or flying are out.
+- **C9. Forced landings (exception to 9A).** A forced landing avoids hostile camps where it can, and may come down inside one when no other dry walkable cell exists.
 
 ## Answered follow-up questions
 
