@@ -195,8 +195,6 @@ func _run() -> void:
 		await frames(3)
 
 	check(_game.tutorial_step == 2 and AwakeningGuide.recruit_count(_game) >= 3, "Recruiting 3 wanderers advances tutorial to Step 2")
-	# E recruits every wanderer in range, so a press can take two who wandered together.
-	var recruits := AwakeningGuide.recruit_count(_game)
 
 	# --- STEP 2: Found village (Build highlight + Campfire auto-select + placement) ---
 	await frames(2)
@@ -354,6 +352,8 @@ func _run() -> void:
 	key(KEY_1)
 	await frames(3)
 	check(_game.tutorial_ordered and _game.tutorial_completed, "G then 1 practices Follow and completes the guide")
+	# E takes every wanderer in range, and one who comes within 4.5 m joins unprompted at any step.
+	var recruits := AwakeningGuide.recruit_count(_game)
 	var xp_by_source: Dictionary = _game.factions[0]["xp_by_source"]
 	check(int(_game.factions[0]["level"]) == 1 and _game.day_count == 1
 		and is_equal_approx(float(xp_by_source.get("Wanderer recruitment", 0.0)), 5.0 * recruits)
