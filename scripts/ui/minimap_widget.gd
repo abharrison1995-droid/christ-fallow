@@ -16,9 +16,46 @@ const FACTION_TAGS := {
 	6: "REB",
 }
 
+const OCT_X := [1.0, 0.707107, 0.0, -0.707107, -1.0, -0.707107, 0.0, 0.707107]
+const OCT_Y := [0.0, 0.707107, 1.0, 0.707107, 0.0, -0.707107, -1.0, -0.707107]
+
 var _elapsed: float = 0.0
 var _view_center: Vector2 = Vector2.ZERO
 var _scale_px_per_m: float = 1.0
+var _cached_cave_layout: Variant = null
+var _cached_cave_res_count: int = -1
+var _cached_caves: Array[Node3D] = []
+
+
+static func _append_quad(pts: PackedVector2Array, cols: PackedColorArray, idxs: PackedInt32Array, mp: Vector2, half: float, color: Color) -> void:
+	var base := pts.size()
+	pts.append(Vector2(mp.x - half, mp.y - half))
+	pts.append(Vector2(mp.x + half, mp.y - half))
+	pts.append(Vector2(mp.x + half, mp.y + half))
+	pts.append(Vector2(mp.x - half, mp.y + half))
+	cols.append(color)
+	cols.append(color)
+	cols.append(color)
+	cols.append(color)
+	idxs.append(base)
+	idxs.append(base + 1)
+	idxs.append(base + 2)
+	idxs.append(base)
+	idxs.append(base + 2)
+	idxs.append(base + 3)
+
+
+static func _append_oct(pts: PackedVector2Array, cols: PackedColorArray, idxs: PackedInt32Array, mp: Vector2, radius: float, color: Color) -> void:
+	var base := pts.size()
+	pts.append(mp)
+	cols.append(color)
+	for i in range(8):
+		pts.append(Vector2(mp.x + OCT_X[i] * radius, mp.y + OCT_Y[i] * radius))
+		cols.append(color)
+	for i in range(8):
+		idxs.append(base)
+		idxs.append(base + 1 + i)
+		idxs.append(base + 1 + ((i + 1) & 7))
 
 
 
@@ -140,19 +177,22 @@ func _draw() -> void:
 			_draw_map_tag(font, nc_mp + Vector2(9.0, 4.0), nc_label, 10, Cartography.INK)
 
 	# 5. Player buildings & Arena ring.
+	var batch_pts := PackedVector2Array()
+	var batch_cols := PackedColorArray()
+	var batch_idxs := PackedInt32Array()
 	var arena_pos: Vector3 = Vector3.ZERO
 	var has_arena := false
 	var home_campfire_drawn := false
 	if GameState.buildings_container != null:
 		for b in GameState.buildings_container.get_children():
-			if not is_instance_valid(b) or float(b.get("hp")) <= 0.0 or b.get("is_destroyed") == true:
+			if not is_instance_valid(b) or b.hp <= 0.0 or b.is_destroyed:
 				continue
-			var fid: int = int(b.get("faction_id"))
+			var fid: int = int(b.faction_id)
 			if fid != 0:
 				continue
 			var point: Vector3 = (b as Node3D).global_position
 			var mp: Vector2 = _to_map(point)
-			var bt: String = str(b.get("building_type"))
+			var bt: String = str(b.building_type)
 			if bt == "ARENA_PIT":
 				arena_pos = point
 				has_arena = true
@@ -180,8 +220,8 @@ func _draw() -> void:
 				"SACRED_TOTEM":
 					_draw_diamond(mp, 4.2, col)
 				_:
-					draw_rect(Rect2(mp - Vector2(2.6, 2.6), Vector2(5.2, 5.2)), Cartography.INK, true)
-					draw_rect(Rect2(mp - Vector2(1.8, 1.8), Vector2(3.6, 3.6)), col.darkened(0.1), true)
+					_append_quad(batch_pts, batch_cols, batch_idxs, mp, 2.6, Cartography.INK)
+					_append_quad(batch_pts, batch_cols, batch_idxs, mp, 1.8, col.darkened(0.1))
 
 	# 6. Rival camp pictograms & tags ONLY inside radar radius.
 	for fid_v: Variant in FACTION_TAGS.keys():
@@ -214,12 +254,20 @@ func _draw() -> void:
 		Cartography.draw_pictogram(self, "rival_camp", mp, 16.0, col)
 		_draw_map_tag(font, mp + Vector2(-12.0, -9.0), str(FACTION_TAGS[fid]), 10, Cartography.INK)
 
-	# 7. Caveman caves ONLY inside radar radius.
+	# 7. Caveman caves ONLY inside radar radius (cached until resources container changes).
 	if GameState.resources_container != null:
-		for n in GameState.resources_container.get_children():
-			if not is_instance_valid(n) or str(n.get_meta("node_type", "")) != "CAVEMAN_CAVE":
+		var res_count: int = GameState.resources_container.get_child_count()
+		if _cached_cave_layout != geography or _cached_cave_res_count != res_count:
+			_cached_cave_layout = geography
+			_cached_cave_res_count = res_count
+			_cached_caves.clear()
+			for n in GameState.resources_container.get_children():
+				if is_instance_valid(n) and str(n.get_meta("node_type", "")) == "CAVEMAN_CAVE":
+					_cached_caves.append(n as Node3D)
+		for cave in _cached_caves:
+			if not is_instance_valid(cave):
 				continue
-			var cave_pos: Vector3 = (n as Node3D).global_position
+			var cave_pos: Vector3 = cave.global_position
 			if exploration != null and not exploration.is_explored(cave_pos):
 				continue
 			var mp: Vector2 = _to_map(cave_pos)
@@ -231,15 +279,15 @@ func _draw() -> void:
 	# 8. Boss megafauna & Arena wildlife opponents.
 	if GameState.wildlife_container != null:
 		for w in GameState.wildlife_container.get_children():
-			if not is_instance_valid(w) or w.get("is_dead") == true:
+			if not is_instance_valid(w) or w.is_dead:
 				continue
 			var w_pos: Vector3 = (w as Node3D).global_position
 			var mp: Vector2 = _to_map(w_pos)
 			if not _is_on_radar(mp, 8.0):
 				continue
-			if w.get("is_arena_opponent") == true:
+			if w.is_arena_opponent:
 				_draw_arena_combatant_marker(mp, false)
-			elif w.get("is_boss") == true and (exploration == null or exploration.is_visible(w_pos)):
+			elif w.is_boss and (exploration == null or exploration.is_visible(w_pos)):
 				Cartography.draw_pictogram(self, "apex_creature", mp, 15.0)
 
 	# 9. Units, Arena combatants & Raid/Attack pulses.
@@ -247,53 +295,65 @@ func _draw() -> void:
 	if not reduced_motion:
 		pulse += 2.2 * sin(float(Time.get_ticks_msec()) * 0.008)
 	var has_threat_pulse := false
+	var threat_mps: Array[Vector2] = []
+	var arena_markers: Array = []
+	var leader_markers: Array = []
 	if GameState.units_container != null:
+		var player_camp := GameState.factions[0]["camp_position"] as Vector3 if (GameState.factions.has(0) and GameState.factions[0].get("is_founded") == true) else Vector3.ZERO
+		var has_player_camp: bool = GameState.factions.has(0) and GameState.factions[0].get("is_founded") == true
 		for u in GameState.units_container.get_children():
-			if not is_instance_valid(u) or u.get("is_dead") == true:
+			if not is_instance_valid(u) or u.is_dead:
 				continue
 			var u3d := u as Node3D
-			var fid: int = int(u.get("faction_id"))
+			var fid: int = int(u.faction_id)
 			if fid != 0 and exploration != null and not exploration.is_visible(u3d.global_position):
 				continue
 			var mp: Vector2 = _to_map(u3d.global_position)
 			if not _is_on_radar(mp, 8.0):
 				continue
-			var is_arena_fighter: bool = (u.get("is_arena_combatant") == true or u.get("is_arena_opponent") == true)
+			var is_arena_fighter: bool = (u.is_arena_combatant or u.get("is_arena_opponent") == true)
 			if is_arena_fighter:
-				_draw_arena_combatant_marker(mp, u.get("is_arena_combatant") == true)
-				if fid == 0 and u.get("is_leader") == true:
-					_draw_leader_heading(u3d, mp)
-			elif fid == 0 and u.get("is_leader") == true:
-				_draw_leader_heading(u3d, mp)
+				arena_markers.append([mp, u.is_arena_combatant])
+				if fid == 0 and u.is_leader:
+					leader_markers.append([u3d, mp])
+			elif fid == 0 and u.is_leader:
+				leader_markers.append([u3d, mp])
 			elif fid == 0:
-				var c := Color(0.20, 0.54, 0.88) if int(u.get("role")) == GameData.Role.WARRIOR else Color(0.24, 0.66, 0.34)
-				draw_circle(mp, 3.1, Cartography.INK)
-				draw_circle(mp, 2.2, c)
+				var c := Color(0.20, 0.54, 0.88) if int(u.role) == GameData.Role.WARRIOR else Color(0.24, 0.66, 0.34)
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 3.1, Cartography.INK)
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 2.2, c)
 			elif fid == -1:
-				draw_circle(mp, 2.8, Cartography.INK)
-				draw_circle(mp, 2.0, Color(0.92, 0.82, 0.30))
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 2.8, Cartography.INK)
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 2.0, Color(0.92, 0.82, 0.30))
 			elif fid == -2:
-				draw_circle(mp, 3.4, Cartography.INK)
-				draw_circle(mp, 2.6, Color(0.95, 0.24, 0.12))
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 3.4, Cartography.INK)
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 2.6, Color(0.95, 0.24, 0.12))
 				has_threat_pulse = true
-				_draw_threat_ring(mp, pulse, reduced_motion, font)
+				threat_mps.append(mp)
 			elif fid == -3:
-				draw_circle(mp, 3.1, Cartography.INK)
-				draw_circle(mp, 2.3, Color(0.92, 0.60, 0.16))
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 3.1, Cartography.INK)
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 2.3, Color(0.92, 0.60, 0.16))
 			elif fid == 5:
-				draw_circle(mp, 3.3, Cartography.INK)
-				draw_circle(mp, 2.5, Color(0.92, 0.18, 0.18))
-				if GameState.factions.has(0) and GameState.factions[0].get("is_founded") == true:
-					if u3d.global_position.distance_to(GameState.factions[0]["camp_position"] as Vector3) < 65.0:
-						has_threat_pulse = true
-						_draw_threat_ring(mp, pulse, reduced_motion, font)
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 3.3, Cartography.INK)
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 2.5, Color(0.92, 0.18, 0.18))
+				if has_player_camp and u3d.global_position.distance_to(player_camp) < 65.0:
+					has_threat_pulse = true
+					threat_mps.append(mp)
 			else:
 				var col: Color = GameData.FACTION_COLORS.get(fid, Color.RED)
-				draw_circle(mp, 3.2 if u.get("is_leader") == true else 2.6, Cartography.INK)
-				draw_circle(mp, 2.3 if u.get("is_leader") == true else 1.8, col)
-				if u.get("is_raiding") == true and GameState.is_hostile(0, fid):
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 3.2 if u.is_leader else 2.6, Cartography.INK)
+				_append_oct(batch_pts, batch_cols, batch_idxs, mp, 2.3 if u.is_leader else 1.8, col)
+				if u.is_raiding and GameState.is_hostile(0, fid):
 					has_threat_pulse = true
-					_draw_threat_ring(mp, pulse, reduced_motion, font)
+					threat_mps.append(mp)
+	if not batch_pts.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), batch_idxs, batch_pts, batch_cols)
+	for am in arena_markers:
+		_draw_arena_combatant_marker(am[0], am[1])
+	for lm in leader_markers:
+		_draw_leader_heading(lm[0], lm[1])
+	for t_mp in threat_mps:
+		_draw_threat_ring(t_mp, pulse, reduced_motion, font)
 
 	# 9b. Active MapAlerts inside radar.
 	if GameState.get("map_alerts") != null and GameState.map_alerts.has_method("get_active_alerts"):
