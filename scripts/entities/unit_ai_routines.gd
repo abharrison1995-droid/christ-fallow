@@ -355,9 +355,11 @@ static func _try_builder_crafter_work(u, delta: float) -> bool:
 			bp.advance_construction(delta * build_spd)
 		return true
 
-	var pits: Array = GameState.get_faction_buildings(u.faction_id, "CRAFTING_PIT", true)
-	if not pits.is_empty() and GameState.factions.has(u.faction_id) and not GameState.factions[u.faction_id]["craft_queue"].is_empty():
-		var pit := _nearest_building((u as Node3D).global_position, pits)
+	if GameState.factions.has(u.faction_id) and not GameState.factions[u.faction_id]["craft_queue"].is_empty():
+		var origin: Vector3 = (u as Node3D).global_position
+		var pit: Node3D = GameState.spatial_index.find_nearest_constructed_building(u.faction_id, "CRAFTING_PIT", origin) \
+			if GameState.spatial_index.is_populated() \
+			else _nearest_building(origin, GameState.get_faction_buildings(u.faction_id, "CRAFTING_PIT", true))
 		if pit == null:
 			return false
 		u._work_activity = WorkActivity.CRAFT
@@ -559,8 +561,10 @@ static func _food_gather_yield(faction_id: int, faction: Dictionary, base_yield:
 
 
 static func run_train_at_barracks(u, delta: float) -> void:
-	var barracks: Array = GameState.get_faction_buildings(u.faction_id, "BARRACKS", true)
-	var nearest_b := _nearest_building((u as Node3D).global_position, barracks)
+	var origin: Vector3 = (u as Node3D).global_position
+	var nearest_b: Node3D = GameState.spatial_index.find_nearest_constructed_building(u.faction_id, "BARRACKS", origin) \
+		if GameState.spatial_index.is_populated() \
+		else _nearest_building(origin, GameState.get_faction_buildings(u.faction_id, "BARRACKS", true))
 	if nearest_b == null:
 		u._work_activity = WorkActivity.NO_BARRACKS
 		u._patrol_around(u._get_home_camp_pos(), 7.0, delta)
@@ -623,12 +627,14 @@ static func find_wounded_ally(u) -> Node:
 
 static func get_nearest_dropoff_pos(u) -> Vector3:
 	var best_pos: Vector3 = u._get_home_camp_pos()
-	var best_d: float = (u as Node3D).global_position.distance_to(best_pos)
-	# Typed queries read only the drop-off buildings from the spatial index's per-type lists.
+	var origin: Vector3 = (u as Node3D).global_position
+	if GameState.spatial_index.is_populated():
+		return GameState.spatial_index.find_nearest_dropoff_pos(u.faction_id, DROPOFF_TYPES, origin, best_pos)
+	var best_d: float = origin.distance_to(best_pos)
 	for bt: String in DROPOFF_TYPES:
 		for b in GameState.get_faction_buildings(u.faction_id, bt, true):
 			var bp: Vector3 = (b as Node3D).global_position
-			var d: float = (u as Node3D).global_position.distance_to(bp)
+			var d: float = origin.distance_to(bp)
 			if d < best_d:
 				best_d = d
 				best_pos = bp
@@ -636,11 +642,14 @@ static func get_nearest_dropoff_pos(u) -> Vector3:
 
 
 static func find_nearest_blueprint(u) -> Node:
+	var origin: Vector3 = (u as Node3D).global_position
+	if GameState.spatial_index.is_populated():
+		return GameState.spatial_index.find_nearest_blueprint(u.faction_id, origin, Layout.SCAN_RANGE_BLUEPRINT, Layout.SCAN_RANGE_FISH_WEIR)
 	var best: Node = null
 	var best_d := Layout.SCAN_RANGE_FISH_WEIR
 	for b in GameState.get_faction_buildings(u.faction_id, "", false):
 		if not b.get("is_constructed"):
-			var d: float = (u as Node3D).global_position.distance_to((b as Node3D).global_position)
+			var d: float = origin.distance_to((b as Node3D).global_position)
 			var max_dist := Layout.SCAN_RANGE_FISH_WEIR if b.building_type == "RIVER_FISH_WEIR" else Layout.SCAN_RANGE_BLUEPRINT
 			if d < minf(best_d, max_dist):
 				best_d = d
@@ -673,16 +682,17 @@ static func find_nearest_resource_node(types: Array, around: Vector3, max_dist: 
 
 
 static func find_nearest_prey(u, max_dist: float) -> Node:
+	var origin: Vector3 = (u as Node3D).global_position
 	var best: Node = null
-	var best_d := max_dist
-	for w in _wildlife_near((u as Node3D).global_position, max_dist):
-		if not is_instance_valid(w) or w.get("is_dead") or ArenaRules.is_opponent(w):
+	var best_d2 := max_dist * max_dist
+	for w in _wildlife_near(origin, max_dist):
+		if not is_instance_valid(w) or w.is_dead or ArenaRules.is_opponent(w):
 			continue
-		var at: String = str(w.get("animal_type"))
+		var at: String = w.animal_type
 		if w.owner_faction < 0 and (at == "DEER" or at == "BOAR"):
-			var d: float = (u as Node3D).global_position.distance_to((w as Node3D).global_position)
-			if d < best_d:
-				best_d = d
+			var d2: float = origin.distance_squared_to((w as Node3D).global_position)
+			if d2 < best_d2:
+				best_d2 = d2
 				best = w
 	return best
 
@@ -723,15 +733,19 @@ static func find_nearest_hostile_wildlife(u, radius: float) -> Node:
 
 
 static func find_enemy_near_point(u, point: Vector3, radius: float) -> Node:
+	var faction: int = u.faction_id
+	var candidates: Array = GameState.spatial_index.query_hostile_candidates_in_radius(point, radius, faction) \
+		if GameState.spatial_index.is_populated() else _units_near(point, radius)
+	if candidates.is_empty():
+		return null
 	var best: Node = null
 	var best_score := 999999.0
-	var faction: int = u.faction_id
 	var warrior_class: int = u.warrior_class if u.role == GameData.Role.WARRIOR else -1
 	var spear_camp: Vector3 = u._get_home_camp_pos() if warrior_class == GameData.WarriorClass.SPEARMAN else Vector3.ZERO
 	var arena_active: bool = GameState.is_arena_bout_active()
 	var r2: float = radius * radius
 	var hostility := {}
-	for other in _units_near(point, radius):
+	for other in candidates:
 		var other_faction: int = other.faction_id
 		if other_faction == faction:
 			continue
@@ -803,7 +817,7 @@ static func respond_to_civilian_threat(u, enemy: Node) -> bool:
 		if u.global_position.distance_to((u._self_defense_target as Node3D).global_position) <= 6.5:
 			threat = u._self_defense_target
 	if threat == null:
-		var wildlife_threat: Node = find_nearest_hostile_wildlife(u, 7.5)
+		var wildlife_threat: Node = u._find_nearest_hostile_wildlife(7.5)
 		if _is_valid_self_defense_target(wildlife_threat):
 			threat = wildlife_threat
 

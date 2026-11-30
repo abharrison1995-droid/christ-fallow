@@ -26,6 +26,10 @@ var _dot_batches_used := 0
 
 static var _dot_mesh: ArrayMesh
 
+var _caves: Array[Node3D] = []
+var _caves_layout: RefCounted
+var _caves_count := -1
+
 
 
 func _exit_tree() -> void:
@@ -224,10 +228,8 @@ func _draw() -> void:
 
 	# 7. Caveman caves ONLY inside radar radius.
 	if GameState.resources_container != null:
-		for n in GameState.resources_container.get_children():
-			if not is_instance_valid(n) or str(n.get_meta("node_type", "")) != "CAVEMAN_CAVE":
-				continue
-			var cave_pos: Vector3 = (n as Node3D).global_position
+		for cave in _cave_nodes():
+			var cave_pos: Vector3 = cave.global_position
 			if exploration != null and not exploration.is_explored(cave_pos):
 				continue
 			var mp: Vector2 = _to_map(cave_pos)
@@ -376,6 +378,22 @@ func _draw() -> void:
 		_draw_map_tag(font, Vector2(4.0, size.y * 0.5 + 4.0), "W", 10, Cartography.INK)
 		_draw_map_tag(font, Vector2(size.x - 13.0, size.y * 0.5 + 4.0), "E", 10, Cartography.INK)
 	draw_rect(Rect2(Vector2.ZERO, size), Look.EDGE, false, 1.5)
+
+
+## Bone caves, rescanned when the world reloads, the resource count changes or a cave is freed.
+func _cave_nodes() -> Array[Node3D]:
+	var count := GameState.resources_container.get_child_count()
+	var stale := _caves_layout != GameState.valley_layout or _caves_count != count
+	for cave in _caves:
+		stale = stale or not is_instance_valid(cave) or cave.is_queued_for_deletion()
+	if stale:
+		_caves_layout = GameState.valley_layout
+		_caves_count = count
+		_caves.clear()
+		for n in GameState.resources_container.get_children():
+			if str(n.get_meta("node_type", "")) == "CAVEMAN_CAVE":
+				_caves.append(n as Node3D)
+	return _caves
 
 
 ## Queues a filled disc. Discs paint in queue order, so each coloured dot stays above its ink rim.

@@ -23,6 +23,10 @@ var _faction_buildings: Dictionary = {}
 var _faction_type_buildings: Dictionary = {}
 # faction_id -> leader node
 var _leaders: Dictionary = {}
+# building instance_id -> Vector3(kind, param_a, param_b): 0=cylinder(reach), 1=OBB(half_x, half_z), 2=fallback(reach)
+var _bld_shape_info: Dictionary = {}
+# building instance_id -> true for analytical shapes (0, 1)
+var _bld_analytical: Dictionary = {}
 
 static func cell_of(pos: Vector3) -> Vector2i:
 	return Vector2i(int(floorf(pos.x * INV_CELL)), int(floorf(pos.z * INV_CELL)))
@@ -52,6 +56,8 @@ func clear() -> void:
 	_faction_buildings.clear()
 	_faction_type_buildings.clear()
 	_leaders.clear()
+	_bld_shape_info.clear()
+	_bld_analytical.clear()
 
 ## Drops everything, then registers every unit/wildlife/building found under world_node.
 func rebuild_from_world(world_node: Node) -> void:
@@ -83,7 +89,8 @@ func _scan(n: Node) -> void:
 # ---------- generic cell helpers ----------
 func _cell_add(cells: Dictionary, at: Dictionary, n: Node3D, inv_cell: float = INV_CELL) -> void:
 	var id: int = n.get_instance_id()
-	var cell: Vector2i = _cell_for_scale(n.global_position, inv_cell)
+	var p := n.global_position
+	var cell := Vector2i(floori(p.x * inv_cell), floori(p.z * inv_cell))
 	var arr: Array = cells.get(cell, [])
 	if arr.is_empty():
 		cells[cell] = arr
@@ -102,35 +109,47 @@ func _cell_remove(cells: Dictionary, at: Dictionary, id: int, n: Node3D) -> void
 
 func _cell_move(cells: Dictionary, at: Dictionary, n: Node3D, inv_cell: float = INV_CELL) -> void:
 	var id: int = n.get_instance_id()
+	var p := n.global_position
+	var new_cell := Vector2i(floori(p.x * inv_cell), floori(p.z * inv_cell))
 	if not at.has(id):
-		_cell_add(cells, at, n, inv_cell)
+		var arr: Array = cells.get(new_cell, [])
+		if arr.is_empty():
+			cells[new_cell] = arr
+		arr.append(n)
+		at[id] = new_cell
 		return
-	var new_cell: Vector2i = _cell_for_scale(n.global_position, inv_cell)
 	if new_cell == (at[id] as Vector2i):
 		return
 	_cell_remove(cells, at, id, n)
-	_cell_add(cells, at, n, inv_cell)
+	var arr2: Array = cells.get(new_cell, [])
+	if arr2.is_empty():
+		cells[new_cell] = arr2
+	arr2.append(n)
+	at[id] = new_cell
 
 func _cell_query(cells: Dictionary, pos: Vector3, radius: float, dead_flag: String, inv_cell: float = INV_CELL) -> Array:
 	if cells.is_empty():
 		return []
 	var out: Array = []
-	var lo: Vector2i = _cell_for_scale(Vector3(pos.x - radius, 0.0, pos.z - radius), inv_cell)
-	var hi: Vector2i = _cell_for_scale(Vector3(pos.x + radius, 0.0, pos.z + radius), inv_cell)
+	var lo_x := floori((pos.x - radius) * inv_cell)
+	var lo_z := floori((pos.z - radius) * inv_cell)
+	var hi_x := floori((pos.x + radius) * inv_cell)
+	var hi_z := floori((pos.z + radius) * inv_cell)
 	var r2: float = radius * radius
-	var span := hi - lo + Vector2i.ONE
-	if span.x * span.y > maxi(64, cells.size() * 4):
+	var span_x := hi_x - lo_x + 1
+	var span_z := hi_z - lo_z + 1
+	if span_x * span_z > maxi(64, cells.size() * 4):
 		# Wide searches iterate occupied cells. Keep the local traversal order for ties.
 		var keys := cells.keys()
 		keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 			return a.x < b.x or (a.x == b.x and a.y < b.y))
-		var bounds := Rect2i(lo, span)
+		var bounds := Rect2i(lo_x, lo_z, span_x, span_z)
 		for key: Vector2i in keys:
 			if bounds.has_point(key):
 				_collect_cell(out, cells, key, pos, r2, dead_flag)
 		return out
-	for cx in range(lo.x, hi.x + 1):
-		for cz in range(lo.y, hi.y + 1):
+	for cx in range(lo_x, hi_x + 1):
+		for cz in range(lo_z, hi_z + 1):
 			var key := Vector2i(cx, cz)
 			if cells.has(key):
 				_collect_cell(out, cells, key, pos, r2, dead_flag)
@@ -140,12 +159,17 @@ static func _collect_cell(out: Array, cells: Dictionary, key: Vector2i, pos: Vec
 	var members: Array = cells[key]
 	var check_dead := dead_flag == "is_dead"
 	var check_destroyed := dead_flag == "is_destroyed"
+	var px := pos.x
+	var pz := pos.z
 	for i in range(members.size() - 1, -1, -1):
 		var raw_member: Variant = members[i]
-		if raw_member == null or not is_instance_valid(raw_member) or not (raw_member is Node3D) or (raw_member as Node).is_queued_for_deletion():
+		if not is_instance_valid(raw_member):
 			members.remove_at(i)
 			continue
 		var member := raw_member as Node3D
+		if member == null or member.is_queued_for_deletion():
+			members.remove_at(i)
+			continue
 		if check_dead:
 			if member.is_dead:
 				continue
@@ -154,8 +178,10 @@ static func _collect_cell(out: Array, cells: Dictionary, key: Vector2i, pos: Vec
 				continue
 		elif dead_flag != "" and member.get(dead_flag) == true:
 			continue
-		var d: Vector3 = member.global_position - pos
-		if d.x * d.x + d.z * d.z <= r2:
+		var mp := member.global_position
+		var dx := mp.x - px
+		var dz := mp.z - pz
+		if dx * dx + dz * dz <= r2:
 			out.append(member)
 	if members.is_empty():
 		cells.erase(key)
@@ -203,29 +229,84 @@ func query_units_in_radius(pos: Vector3, radius: float) -> Array:
 	return _cell_query(_unit_cells, pos, radius, "is_dead", INV_UNIT_CELL)
 
 
-func resolve_unit_separation(body: CharacterBody3D, next: Vector3, dest_y: float, min_sep: float) -> Vector3:
+func query_hostile_candidates_in_radius(pos: Vector3, radius: float, skip_faction: int) -> Array:
 	if _unit_cells.is_empty():
-		return next
-	var search_r := min_sep + 0.3
-	var lo: Vector2i = _cell_for_scale(Vector3(next.x - search_r, 0.0, next.z - search_r), INV_UNIT_CELL)
-	var hi: Vector2i = _cell_for_scale(Vector3(next.x + search_r, 0.0, next.z + search_r), INV_UNIT_CELL)
-	var min_sep_sq := min_sep * min_sep
-	var nx := next.x
-	var nz := next.z
-	var uid_angle := float(posmod(int(body.get("unit_id")), 12)) * (TAU / 12.0)
-	var mask := body.collision_mask
-	for cx in range(lo.x, hi.x + 1):
-		for cz in range(lo.y, hi.y + 1):
+		return []
+	var out: Array = []
+	var px := pos.x
+	var pz := pos.z
+	var lo_x := floori((px - radius) * INV_UNIT_CELL)
+	var lo_z := floori((pz - radius) * INV_UNIT_CELL)
+	var hi_x := floori((px + radius) * INV_UNIT_CELL)
+	var hi_z := floori((pz + radius) * INV_UNIT_CELL)
+	var r2 := radius * radius
+	var span_x := hi_x - lo_x + 1
+	var span_z := hi_z - lo_z + 1
+	if span_x * span_z > maxi(64, _unit_cells.size() * 4):
+		var keys := _unit_cells.keys()
+		keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			return a.x < b.x or (a.x == b.x and a.y < b.y))
+		var bounds := Rect2i(lo_x, lo_z, span_x, span_z)
+		for key: Vector2i in keys:
+			if bounds.has_point(key):
+				for raw: Variant in _unit_cells[key]:
+					if not is_instance_valid(raw):
+						continue
+					var m := raw as Node3D
+					if m == null or m.faction_id == skip_faction or m.is_dead or m.is_wounded or m.is_queued_for_deletion():
+						continue
+					var mp := m.global_position
+					var dx := mp.x - px
+					var dz := mp.z - pz
+					if dx * dx + dz * dz <= r2:
+						out.append(m)
+		return out
+	for cx in range(lo_x, hi_x + 1):
+		for cz in range(lo_z, hi_z + 1):
 			var key := Vector2i(cx, cz)
 			if not _unit_cells.has(key):
 				continue
 			var members: Array = _unit_cells[key]
 			for i in range(members.size()):
 				var raw: Variant = members[i]
-				if raw == null or not is_instance_valid(raw):
+				if not is_instance_valid(raw):
+					continue
+				var m := raw as Node3D
+				if m == null or m.faction_id == skip_faction or m.is_dead or m.is_wounded or m.is_queued_for_deletion():
+					continue
+				var mp := m.global_position
+				var dx := mp.x - px
+				var dz := mp.z - pz
+				if dx * dx + dz * dz <= r2:
+					out.append(m)
+	return out
+
+
+func resolve_unit_separation(body: CharacterBody3D, next: Vector3, dest_y: float, min_sep: float) -> Vector3:
+	if _unit_cells.is_empty():
+		return next
+	var search_r := min_sep + 0.3
+	var nx := next.x
+	var nz := next.z
+	var lo_x := floori((nx - search_r) * INV_UNIT_CELL)
+	var lo_z := floori((nz - search_r) * INV_UNIT_CELL)
+	var hi_x := floori((nx + search_r) * INV_UNIT_CELL)
+	var hi_z := floori((nz + search_r) * INV_UNIT_CELL)
+	var min_sep_sq := min_sep * min_sep
+	var uid_angle := float(posmod(int(body.get("unit_id")), 12)) * (TAU / 12.0)
+	var mask := body.collision_mask
+	for cx in range(lo_x, hi_x + 1):
+		for cz in range(lo_z, hi_z + 1):
+			var key := Vector2i(cx, cz)
+			if not _unit_cells.has(key):
+				continue
+			var members: Array = _unit_cells[key]
+			for i in range(members.size()):
+				var raw: Variant = members[i]
+				if not is_instance_valid(raw):
 					continue
 				var other := raw as Node3D
-				if other == body or (other as Node).is_queued_for_deletion():
+				if other == body or other.is_queued_for_deletion():
 					continue
 				if other.is_dead or (other.collision_layer & mask) == 0:
 					continue
@@ -275,27 +356,32 @@ func on_unit_leader_changed(unit: Node3D) -> void:
 func get_faction_units(faction_id: int) -> Array:
 	var out: Array = []
 	var arr: Array = _faction_units.get(faction_id, [])
-	var i: int = arr.size() - 1
-	while i >= 0:
-		var raw_u: Variant = arr[i]
-		if not _valid(raw_u):
-			arr.remove_at(i)
-		i -= 1
+	var needs_prune := false
 	for raw_u in arr:
+		if not is_instance_valid(raw_u):
+			needs_prune = true
+			continue
 		var n := raw_u as Node3D
-		if n != null and n.get("is_dead") != true and float(n.get("hp")) > 0.0:
+		if n == null or n.is_queued_for_deletion():
+			needs_prune = true
+			continue
+		if not n.is_dead and n.hp > 0.0:
 			out.append(n)
+	if needs_prune:
+		for i in range(arr.size() - 1, -1, -1):
+			if not _valid(arr[i]):
+				arr.remove_at(i)
 	return out
 
 func get_faction_leader(faction_id: int) -> Node3D:
 	var raw_l: Variant = _leaders.get(faction_id)
-	if _valid(raw_l):
+	if is_instance_valid(raw_l):
 		var l := raw_l as Node3D
-		if l != null and l.get("is_dead") != true and l.get("is_leader") == true:
+		if l != null and not l.is_queued_for_deletion() and not l.is_dead and l.is_leader:
 			return l
 	_leaders.erase(faction_id)
 	for n in get_faction_units(faction_id):
-		if n.get("is_leader") == true:
+		if n.is_leader:
 			_leaders[faction_id] = n
 			return n as Node3D
 	return null
@@ -333,6 +419,23 @@ func register_building(building: Node3D) -> void:
 		_faction_buildings[fid] = arr
 	arr.append(building)
 	_typed_buildings(fid, building).append(building)
+	var raw_reach: Variant = building.get("physics_reach")
+	var reach: float = float(raw_reach) if raw_reach != null else -1.0
+	if reach >= 0.0:
+		var other_pier: Variant = building.get("_other_pier")
+		var col_shape: Variant = building.get("_col_shape")
+		if other_pier == null and col_shape is CollisionShape3D and col_shape.shape is CylinderShape3D:
+			_bld_shape_info[id] = Vector3(0.0, reach, 0.0)
+			_bld_analytical[id] = true
+		elif other_pier == null and col_shape is CollisionShape3D and col_shape.shape is BoxShape3D:
+			var half: Vector3 = (col_shape.shape as BoxShape3D).size * 0.5
+			if minf(half.x, half.z) >= 0.7:
+				_bld_shape_info[id] = Vector3(1.0, half.x, half.z)
+				_bld_analytical[id] = true
+			else:
+				_bld_shape_info[id] = Vector3(2.0, reach, 0.0)
+		else:
+			_bld_shape_info[id] = Vector3(2.0, reach, 0.0)
 
 ## Call when a building faction_id changes (old_fid is the previous faction).
 func on_building_faction_changed(building: Node3D, old_fid: int, new_fid: int) -> void:
@@ -356,6 +459,8 @@ func unregister_building(building: Node3D) -> void:
 		_prune_all()
 		return
 	var id: int = building.get_instance_id()
+	_bld_shape_info.erase(id)
+	_bld_analytical.erase(id)
 	if not _bld_at.has(id):
 		return
 	_cell_remove(_bld_cells, _bld_at, id, building)
@@ -373,6 +478,85 @@ func unregister_building(building: Node3D) -> void:
 func query_buildings_in_radius(pos: Vector3, radius: float) -> Array:
 	return _cell_query(_bld_cells, pos, radius, "is_destroyed")
 
+
+func is_analytical_building(node: Variant) -> bool:
+	return node != null and is_instance_valid(node) and _bld_analytical.has((node as Object).get_instance_id())
+
+
+func resolve_building_clearance(next: Vector3, capsule_r: float, fallback_margin: float) -> Vector3:
+	if _bld_cells.is_empty():
+		return next
+	var nx := next.x
+	var nz := next.z
+	var lo_x := floori((nx - 5.0) * INV_CELL)
+	var lo_z := floori((nz - 5.0) * INV_CELL)
+	var hi_x := floori((nx + 5.0) * INV_CELL)
+	var hi_z := floori((nz + 5.0) * INV_CELL)
+	var cap_r2 := capsule_r * capsule_r
+	for cx in range(lo_x, hi_x + 1):
+		for cz in range(lo_z, hi_z + 1):
+			var key := Vector2i(cx, cz)
+			if not _bld_cells.has(key):
+				continue
+			var members: Array = _bld_cells[key]
+			for i in range(members.size()):
+				var raw: Variant = members[i]
+				if not is_instance_valid(raw):
+					continue
+				var b := raw as Node3D
+				if b == null or b.is_queued_for_deletion() or b.is_destroyed:
+					continue
+				var info: Variant = _bld_shape_info.get(b.get_instance_id())
+				if info == null:
+					continue
+				var v: Vector3 = info
+				var bp := b.global_position
+				var dx := nx - bp.x
+				var dz := nz - bp.z
+				if v.x == 0.0:
+					var min_r := v.y + capsule_r
+					var d2 := dx * dx + dz * dz
+					if d2 < min_r * min_r:
+						if d2 < 0.0001:
+							nx = bp.x + min_r
+						else:
+							var inv_d := min_r / sqrt(d2)
+							nx = bp.x + dx * inv_d
+							nz = bp.z + dz * inv_d
+				elif v.x == 1.0:
+					var bound := v.y + v.z + capsule_r
+					if absf(dx) >= bound or absf(dz) >= bound:
+						continue
+					var ry: float = b.rotation.y
+					var c := cos(ry)
+					var s := sin(ry)
+					var lx := dx * c - dz * s
+					var lz := dx * s + dz * c
+					var box_x := clampf(lx, -v.y, v.y)
+					var box_z := clampf(lz, -v.z, v.z)
+					var ex := lx - box_x
+					var ez := lz - box_z
+					var e2 := ex * ex + ez * ez
+					if e2 < cap_r2:
+						if e2 < 0.0001:
+							var pen_x := v.y - absf(lx)
+							var pen_z := v.z - absf(lz)
+							if pen_x <= pen_z:
+								lx = (v.y + capsule_r) * (1.0 if lx >= 0.0 else -1.0)
+							else:
+								lz = (v.z + capsule_r) * (1.0 if lz >= 0.0 else -1.0)
+						else:
+							var inv_e := capsule_r / sqrt(e2)
+							lx = box_x + ex * inv_e
+							lz = box_z + ez * inv_e
+						nx = bp.x + lx * c + lz * s
+						nz = bp.z - lx * s + lz * c
+				else:
+					var reach_m := v.y + fallback_margin
+					if dx * dx + dz * dz < reach_m * reach_m:
+						return Vector3.INF
+	return Vector3(nx, next.y, nz)
+
 ## Mirrors GameState.get_faction_buildings semantics: destroyed buildings are excluded.
 func get_faction_buildings(faction_id: int, building_type: String = "", constructed_only: bool = false) -> Array:
 	var out: Array = []
@@ -382,21 +566,89 @@ func get_faction_buildings(faction_id: int, building_type: String = "", construc
 		arr = by_type.get(building_type, [])
 	else:
 		arr = _faction_buildings.get(faction_id, [])
-	var i: int = arr.size() - 1
-	while i >= 0:
-		var raw_b: Variant = arr[i]
-		if not _valid(raw_b):
-			arr.remove_at(i)
-		i -= 1
-	for b in arr:
-		if b.get("is_destroyed") == true or float(b.get("hp")) <= 0.0:
+	var needs_prune := false
+	for raw_b in arr:
+		if not is_instance_valid(raw_b):
+			needs_prune = true
 			continue
-		if building_type != "" and String(b.get("building_type")) != building_type:
+		var b := raw_b as Node3D
+		if b == null or b.is_queued_for_deletion():
+			needs_prune = true
 			continue
-		if constructed_only and b.get("is_constructed") != true:
+		if b.is_destroyed or b.hp <= 0.0:
+			continue
+		if constructed_only and not b.is_constructed:
 			continue
 		out.append(b)
+	if needs_prune:
+		for i in range(arr.size() - 1, -1, -1):
+			if not _valid(arr[i]):
+				arr.remove_at(i)
 	return out
+
+func find_nearest_blueprint(faction_id: int, origin: Vector3, max_dist: float, weir_max_dist: float) -> Node:
+	var arr: Array = _faction_buildings.get(faction_id, [])
+	if arr.is_empty():
+		return null
+	var best: Node = null
+	var max_d2 := max_dist * max_dist
+	var weir_d2 := weir_max_dist * weir_max_dist
+	var best_d2 := weir_d2
+	for raw_b in arr:
+		if not is_instance_valid(raw_b):
+			continue
+		var b := raw_b as Node3D
+		if b == null or b.is_queued_for_deletion() or b.is_destroyed or b.hp <= 0.0 or b.is_constructed:
+			continue
+		var d2 := origin.distance_squared_to(b.global_position)
+		var limit2 := weir_d2 if b.building_type == "RIVER_FISH_WEIR" else max_d2
+		if d2 < minf(best_d2, limit2):
+			best_d2 = d2
+			best = b
+	return best
+
+
+func find_nearest_dropoff_pos(faction_id: int, types: Array[String], origin: Vector3, fallback_pos: Vector3) -> Vector3:
+	var best_pos := fallback_pos
+	var best_d2 := origin.distance_squared_to(fallback_pos)
+	var by_type: Dictionary = _faction_type_buildings.get(faction_id, {})
+	if by_type.is_empty():
+		return best_pos
+	for bt: String in types:
+		var arr: Array = by_type.get(bt, [])
+		for raw_b in arr:
+			if not is_instance_valid(raw_b):
+				continue
+			var b := raw_b as Node3D
+			if b == null or b.is_queued_for_deletion() or b.is_destroyed or b.hp <= 0.0 or not b.is_constructed:
+				continue
+			var bp := b.global_position
+			var d2 := origin.distance_squared_to(bp)
+			if d2 < best_d2:
+				best_d2 = d2
+				best_pos = bp
+	return best_pos
+
+
+func find_nearest_constructed_building(faction_id: int, building_type: String, origin: Vector3) -> Node3D:
+	var by_type: Dictionary = _faction_type_buildings.get(faction_id, {})
+	if by_type.is_empty():
+		return null
+	var arr: Array = by_type.get(building_type, [])
+	var best: Node3D = null
+	var best_d2 := INF
+	for raw_b in arr:
+		if not is_instance_valid(raw_b):
+			continue
+		var b := raw_b as Node3D
+		if b == null or b.is_queued_for_deletion() or b.is_destroyed or b.hp <= 0.0 or not b.is_constructed:
+			continue
+		var d2 := origin.distance_squared_to(b.global_position)
+		if d2 < best_d2:
+			best_d2 = d2
+			best = b
+	return best
+
 
 # ---------- internals ----------
 func _typed_buildings(fid: int, building: Node) -> Array:

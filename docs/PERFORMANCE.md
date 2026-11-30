@@ -1651,13 +1651,15 @@ Both runs exited `0`, eliminated the multi-tick physics cascade, and passed alon
 
 ## O10 W30 frame budget
 
-**W30 is still open.** Matched runs compared the clean `84a8a28` worktree with the candidate changes on `codex/o10-candidate-b` at 1600×900 default Forward+ Vulkan settings on the AMD 5700U host, uncapped. [Fixes, commands and run folders](HANDOFF.md#o10-w30-profiling-and-fixes)
+**W30 passes for travel and remains open for settlement and battle.** Matched runs compared the clean `84a8a28` worktree with `codex/o10-candidate-b` (`e085871`) and then the settlement optimization branch `codex/o10-settlement` (`0fe48c9`, in `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-st`) at 1600×900 default Forward+ Vulkan settings on the AMD 5700U host, uncapped. [Fixes, attribution, commands and run folders](HANDOFF.md#o10-w30-profiling-and-fixes)
 
-| Case | `84a8a28` wall median | Candidate wall median | Final run p95 / max | Draw calls, before → after |
-| --- | --- | --- | --- | --- |
-| Grown settlement | 98.4, 90.1 ms | 49.9, 48.6, 49.2, 45.9 ms | 90.4 / 109.1 ms | 6,228 → 2,496 |
-| Battle, 30 versus 30 | 25.5, 23.5 ms | 21.7, 20.0, 18.3, 17.8 ms | 29.7 / 74.9 ms | 5,593 → 1,977 |
-| Travel, 20,000 samples | 10.9 ms, 3–4 hitches over 50 ms, max 75–105 ms | 10.9, 11.1, 11.2, 11.3 ms; final run has no hitch over 50 ms | 16.2 / 35.7 ms | — |
+| Case | `84a8a28` wall median | `e085871` wall median | Final `0fe48c9` (`stl-final4..6`) | Final run p95 / max | Draw calls (`84a8a28` → `e085871` → `0fe48c9`) |
+| --- | --- | --- | --- | --- | --- |
+| Grown settlement (112 units, 18 blds) | 98.4, 90.1 ms | 58.5, 42.8, 47.3 ms (`stl-base1..3`) | **27.3, 33.2, 33.3 ms** (tick `9.7–10.7 ms`) | 33.5–51.3 / 40.5–84.6 ms | 6,228 → 2,485 → **2,210–2,247** |
+| Battle, 30 versus 30 | 25.5, 23.5 ms | 17.8 ms (`w4-bt`) | **17.4 ms** (tick `7.38 ms`, GPU `9.91 ms`) | 30.8 / 78.1 ms | 5,593 → 1,977 → **1,859** |
+| Travel, 20,000 samples | 10.9 ms, 3–4 hitches > 50 ms, max 75–105 ms | 11.3 ms, 0 hitches (`w4-tr`) | **10.6 ms**, `0` hitches > 50 ms (`stl-final4-tr`) | 15.2 / 35.4 ms | — → — → **961** |
+
+- **Settlement attribution (`codex/o10-settlement`, `0fe48c9`, before the merge).** Attribution separated GPU/frame-sync wait (`viewport GPU` `12.6–13.6 ms` at 1600×900; amortized GDScript `_process`+`_draw` only `1.88 ms/frame`, led by `MinimapWidget._draw` `5.01 ms/call` every 6th frame) from the deterministic `11.99 ms` physics tick (`10.26 ms` active humans, `1.29 ms` fallback `move_and_slide()` on only `7.5` calls/tick due to `_near_building_collider` + `_force_full_tick`). Four kept commits (`8f3f624` zero-alloc `SpatialIndex` queries, `b951741` batched radar dot `triangle_array` & cave cache, `3063739` analytical cylinder/OBB building clearance, `0fe48c9` hostile-only unit scan & cached civilian wildlife threat & zero-alloc routine lookups) cut settlement wall median by `~37%` (`49.5 → 31.3 ms` mean, p95 `82.9 → 44.7 ms`, draws `2,485 → 2,224`, SIM `1.00×`) while passing 20/20 gameplay verifiers (`stl-rg2`). Three trials were reverted: Trial 1 (`skinned_tribesman_trial.gd`, `-0.08 ms/tick`, within noise), Trial 5 (`wildlife_entity.gd` early distant-idle gate, `-0.18 ms/tick` / `-0.08 ms` wall, within noise), and Trial 7 (`human_unit.gd` peaceful AI stride + prey cache: `-0.34 ms/tick` / `-2.39 ms` wall in A/B, but shifted `verify_distant_colonies.gd` Faction 2 parity `gain_diff` from `0.084` to `0.280`). The settlement agent estimates that reaching `16.7 ms` on this host would need physics below about 4–5 ms (lower simulation rate with smoothed visuals or GDExtension/C# hot loops) plus GPU/draw savings below the measured `12.6–13.6 ms` GPU time. The merged build measures 29.0, 31.1 and 29.0 ms in settlement and 18.0, 17.9 and 17.5 ms in battle ([merged build](HANDOFF.md#merged-build)). See [O10 W30 settlement pass](HANDOFF.md#o10-w30-settlement-pass-codex-o10-settlement).
 
 The final runs (`w4-*`) used the code as committed. W30 passes for travel and is still open for settlement and battle. From `w4-tr` on, the travel case leaves out the frames that settle each benchmark route change. [Travel hitches](HANDOFF.md#travel-hitches)
 

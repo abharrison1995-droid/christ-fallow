@@ -167,11 +167,16 @@ func _wears_cave_kit(unit: Node) -> bool:
 
 func _verify_cave_captives(faction: Node, leader: Node3D, saved_bodies: Dictionary) -> Dictionary:
 	_state.bandit_grace_remaining = 0.0
+	# Packs of one are always male below Level 3, so spawn this pack at Level 3.
+	var tribe: Dictionary = _state.factions[0]
+	var level: Variant = tribe.get("level", 1)
+	tribe["level"] = 3
 	for _try_spawn in range(4):
 		if _state.get_faction_units(5).size() >= 2:
 			break
 		_state.faction_controllers[5]._caveman_spawn_timer = 0.0
 		_state.faction_controllers[5]._process_caveman_faction(60.0)
+	tribe["level"] = level
 	var pack: Array = _state.get_faction_units(5)
 	var raiders := {}
 	var genders := {}
