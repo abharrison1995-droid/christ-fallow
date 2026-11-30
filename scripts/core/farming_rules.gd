@@ -26,3 +26,82 @@ const MOUNTS := {
 	"BOAR": {"min_level": 9, "speed_mult": 1.32, "seat": Vector3(0, 1.49, 0.15), "leg_spread": 35.0},
 	"DEER": {"min_level": 7, "speed_mult": 1.58, "seat": Vector3(0, 1.52, 0.12), "leg_spread": 18.0},
 }
+
+## Approved O11 rules for all six species. A species can be tamed, ridden or saved only once it is
+## in MOUNTS, TAME_CHANCES and GameData.WILDLIFE_DATA, so the last three rows have no live effect yet.
+enum MountClass { SMALL, LARGE }
+const CAVALRY_CLASSES := [GameData.WarriorClass.SPEARMAN, GameData.WarriorClass.JAVELINEER]
+const SCOUT_CLASSES := [GameData.WarriorClass.ARCHER, GameData.WarriorClass.JAVELINEER]
+const MOUNT_RULES := {
+	"DEER": {"min_level": 7, "class": MountClass.SMALL, "ration": 2.0, "turn_rate": 240.0,
+		"rider_classes": CAVALRY_CLASSES, "rider_rank": 3},
+	"BOAR": {"min_level": 9, "class": MountClass.SMALL, "ration": 3.0, "turn_rate": 200.0,
+		"rider_classes": CAVALRY_CLASSES, "rider_rank": 3},
+	"MAMMOTH": {"min_level": 11, "class": MountClass.LARGE, "ration": 5.0, "turn_rate": 70.0},
+	"TRICERATOPS": {"min_level": 12, "class": MountClass.LARGE, "ration": 5.0, "turn_rate": 90.0,
+		"rider_classes": CAVALRY_CLASSES, "rider_rank": 3, "bond_cap": 4},
+	"TERATORN": {"min_level": 13, "class": MountClass.SMALL, "ration": 3.0, "turn_rate": 80.0,
+		"rider_classes": SCOUT_CLASSES, "rider_rank": 2, "bond_cap": 2},
+	"AZHDARCHID": {"min_level": 14, "class": MountClass.LARGE, "ration": 4.0, "turn_rate": 60.0},
+}
+const MOUNT_ACCELERATION := 6.0
+const RIDING_DRILL_TIME := GameData.DAY_LENGTH_SECONDS * 0.5
+const MISSED_RATION_LIMIT := 2
+const LARGE_MOUNT_SLOPE_DEGREES := 30.0
+const LARGE_MOUNT_WADE_DEPTH := 1.2
+
+## Flyer turn rates are in MOUNT_RULES. Drain and recovery values are multiples of the cruise drain.
+const FLIGHT := {
+	"TERATORN": {"cruise_time": 240.0, "climb_speed": 3.5, "glide_drain": 0.5},
+	"AZHDARCHID": {"cruise_time": 480.0, "climb_speed": 5.0, "glide_drain": 0.25},
+}
+const FLIGHT_SPEED := 14.0
+const FLIGHT_GLIDE_SPEED := 8.0
+const FLIGHT_CLIMB_DRAIN := 1.5
+const FLIGHT_RECOVERY := 2.0
+const FLIGHT_MIN_HEIGHT := 12.0
+const FLIGHT_MAX_HEIGHT := 50.0
+const FLIGHT_LOOK_AHEAD := 2.0
+const FLIGHT_SIGHT := 150.0
+const FLIGHT_TARGET_HEIGHT := 3.0
+const TAKEOFF_BUILDING_CLEARANCE := 6.0
+const LANDING_CAMP_RADIUS := 80.0
+const FORCED_LANDING_HP := 0.25
+const FORCED_LANDING_DESCENT := 6.0
+const FORCED_LANDING_RANGE := 200.0
+const DYING_FLYER_DESCENT := 12.0
+const SCOUT_TRAVEL_HEIGHT := 40.0
+const SCOUT_LAP_HEIGHT := 14.0
+const SCOUT_LAP_TIME := 20.0
+const SCOUT_RETREAT_HP := 0.5
+
+
+static func mount_ration(species: String) -> float:
+	return float(MOUNT_RULES[species]["ration"]) if MOUNT_RULES.has(species) else 0.0
+
+
+static func is_large_mount(species: String) -> bool:
+	return MOUNT_RULES.has(species) and MOUNT_RULES[species]["class"] == MountClass.LARGE
+
+
+## Most warrior bonds a tribe may hold with a species, or -1 without a limit. The chieftain is not counted.
+static func bond_cap(species: String) -> int:
+	var rules: Dictionary = MOUNT_RULES.get(species, {})
+	return int(rules.get("bond_cap", -1)) if rules.has("rider_classes") else 0
+
+
+## Whether a warrior may take a new bond. `bonds` counts live, travelling and simplified members.
+static func can_bond_warrior(species: String, tribe_level: int, warrior_class: int, rank: int, bonds: int) -> bool:
+	var cap := bond_cap(species)
+	if cap == 0 or (cap > 0 and bonds >= cap):
+		return false
+	var rules: Dictionary = MOUNT_RULES[species]
+	return tribe_level >= int(rules["min_level"]) and rank >= int(rules["rider_rank"]) \
+		and warrior_class in rules["rider_classes"]
+
+
+## Cruise seconds on full stamina. The chieftain outlasts a scout on the same bird.
+static func flight_time(species: String, chieftain: bool) -> float:
+	if not FLIGHT.has(species):
+		return 0.0
+	return float(FLIGHT[species]["cruise_time"]) * (1.5 if chieftain and species == "TERATORN" else 1.0)

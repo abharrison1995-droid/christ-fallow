@@ -46,6 +46,7 @@ func _run() -> void:
 			print("CROP JOB VERIFICATION PASSED")
 		quit(0 if _failures == 0 else 1)
 		return
+	_verify_mount_rules()
 	var origin := Vector3(82, 0, 72)
 	_state.factions[0]["level"] = 5
 	var stock: Dictionary = _state.factions[0]["resources"]
@@ -77,6 +78,53 @@ func _run() -> void:
 	if _failures == 0:
 		print("FARMING AND TAMING VERIFICATION PASSED")
 	quit(0 if _failures == 0 else 1)
+
+
+func _verify_mount_rules() -> void:
+	var levels := {}
+	var rations := {}
+	for species: String in Farming.MOUNT_RULES:
+		levels[species] = int(Farming.MOUNT_RULES[species]["min_level"])
+		rations[species] = Farming.mount_ration(species)
+	_check(levels == {"DEER": 7, "BOAR": 9, "MAMMOTH": 11, "TRICERATOPS": 12, "TERATORN": 13, "AZHDARCHID": 14},
+		"Six mount species unlock in the approved order")
+	_check(rations == {"DEER": 2.0, "BOAR": 3.0, "MAMMOTH": 5.0, "TRICERATOPS": 5.0, "TERATORN": 3.0, "AZHDARCHID": 4.0},
+		"Each mount species has its approved midnight ration")
+	var live := true
+	for species: String in MOUNT_LEVELS:
+		live = live and int(Farming.MOUNTS[species]["min_level"]) == MOUNT_LEVELS[species] \
+			and is_equal_approx(float(Farming.MOUNTS[species]["speed_mult"]), MOUNT_SPEEDS[species])
+	_check(live and Farming.MOUNTS.size() == 3 and Farming.TAME_CHANCES == {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40},
+		"Deer, Boar and Mammoth keep their riding levels, speeds and taming chances")
+	var hidden := true
+	for species: String in ["TRICERATOPS", "TERATORN", "AZHDARCHID"]:
+		hidden = hidden and not GameData.WILDLIFE_DATA.has(species)
+	_check(hidden and not GameData.BUILDINGS.has("SKY_ROOST"),
+		"Species and buildings without a world presence stay unregistered")
+	var spear := GameData.WarriorClass.SPEARMAN
+	var javelin := GameData.WarriorClass.JAVELINEER
+	var archer := GameData.WarriorClass.ARCHER
+	_check(Farming.can_bond_warrior("DEER", 7, spear, 3, 40) and Farming.can_bond_warrior("BOAR", 9, javelin, 5, 40)
+		and not Farming.can_bond_warrior("DEER", 6, spear, 3, 0) and not Farming.can_bond_warrior("DEER", 7, spear, 2, 0)
+		and not Farming.can_bond_warrior("DEER", 7, archer, 5, 0)
+		and not Farming.can_bond_warrior("BOAR", 9, GameData.WarriorClass.BRUTE, 5, 0),
+		"Cavalry needs the tribe level, Rank III and a Spearman or Javelineer")
+	_check(Farming.can_bond_warrior("TRICERATOPS", 12, spear, 3, 3)
+		and not Farming.can_bond_warrior("TRICERATOPS", 12, spear, 3, 4)
+		and not Farming.can_bond_warrior("TRICERATOPS", 11, spear, 3, 0),
+		"Triceratops cavalry stops at four warriors")
+	_check(Farming.can_bond_warrior("TERATORN", 13, archer, 2, 1) and Farming.can_bond_warrior("TERATORN", 13, javelin, 2, 0)
+		and not Farming.can_bond_warrior("TERATORN", 13, archer, 2, 2) and not Farming.can_bond_warrior("TERATORN", 13, archer, 1, 0)
+		and not Farming.can_bond_warrior("TERATORN", 13, spear, 5, 0) and not Farming.can_bond_warrior("TERATORN", 12, archer, 2, 0),
+		"Two Rank II Archers or Javelineers can scout on the teratorn")
+	_check(not Farming.can_bond_warrior("MAMMOTH", 14, spear, 5, 0) and not Farming.can_bond_warrior("AZHDARCHID", 14, archer, 5, 0)
+		and not Farming.can_bond_warrior("WOLF", 14, spear, 5, 0), "Only the chieftain rides Mammoth and the pterosaur")
+	_check(not Farming.is_large_mount("DEER") and not Farming.is_large_mount("BOAR") and not Farming.is_large_mount("TERATORN")
+		and Farming.is_large_mount("MAMMOTH") and Farming.is_large_mount("TRICERATOPS") and Farming.is_large_mount("AZHDARCHID"),
+		"Mammoth, Triceratops and the pterosaur use the large mount class")
+	_check(Farming.flight_time("TERATORN", false) == 240.0 and Farming.flight_time("TERATORN", true) == 360.0
+		and Farming.flight_time("AZHDARCHID", true) == 480.0 and Farming.flight_time("DEER", true) == 0.0
+		and Farming.RIDING_DRILL_TIME == 600.0, "Flight endurance and the riding drill use the approved times")
 
 
 func _build(kind: String, point: Vector3) -> Node:
