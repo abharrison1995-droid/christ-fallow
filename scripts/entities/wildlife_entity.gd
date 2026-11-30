@@ -1,10 +1,10 @@
 extends CharacterBody3D
 
+const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
-const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
@@ -281,86 +281,35 @@ func serialize() -> Dictionary:
 
 
 func can_interact(faction_id: int) -> bool:
-	if is_arena_opponent or is_dead or has_meta("shrine_opponent"):
-		return false
-	if is_trained_mount(faction_id):
-		return rider_unit_id == 0
-	return owner_faction < 0 and Farming.TAME_CHANCES.has(animal_type) \
-		and GameState.has_building(faction_id, "ANIMAL_PEN", true)
+	return Husbandry.can_interact(self, faction_id)
 
 
 func can_mount(faction_id: int) -> bool:
-	return is_trained_mount(faction_id) and rider_unit_id == 0 \
-		and PerkSystem.get_level(GameState.factions.get(faction_id, {})) >= int(mount_profile["min_level"])
+	return Husbandry.can_mount(self, faction_id)
 
 
 func is_trained_mount(faction_id: int) -> bool:
-	return not is_dead and owner_faction == faction_id and not mount_profile.is_empty() \
-		and training_feeds >= Farming.MOUNT_TRAINING and maturity_remaining <= 0.0
+	return Husbandry.is_trained_mount(self, faction_id)
 
 
 func is_protected_from(faction_id: int) -> bool:
-	return owner_faction >= 0 and faction_id >= 0 \
-		and (GameState.is_treaty_ally(owner_faction, faction_id) or GameState.has_truce(owner_faction, faction_id))
+	return Husbandry.is_protected_from(self, faction_id)
 
 
 func attempt_tame(leader: Node3D) -> bool:
-	if leader == null or owner_faction >= 0 or is_dead or not Farming.TAME_CHANCES.has(animal_type) \
-			or not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
-		return false
-	if global_position.distance_to(leader.global_position) > Layout.SCAN_RANGE_LIVESTOCK:
-		return false
-	var faction: int = leader.faction_id
-	if _tame_cooldown > 0.0:
-		GameState.push_log("%s needs time to settle." % animal_name, "info")
-		return false
-	var pen := _nearest_available_pen(faction)
-	if pen == null:
-		GameState.push_log("Build an Animal Pen with room before taming wildlife.", "info")
-		return false
-	if not GameState.spend_resources(faction, {"food": Farming.TAME_COST}):
-		GameState.push_log("Taming needs %d Food." % Farming.TAME_COST, "warning")
-		return false
-	if randf() >= float(Farming.TAME_CHANCES[animal_type]):
-		_tame_cooldown = 6.0
-		if flees_when_hit:
-			_flee_timer = 4.0
-			_flee_dir = (global_position - leader.global_position).normalized()
-		else:
-			_set_aggro_target(leader)
-		GameState.push_log("%s rejected the food." % animal_name, "warning")
-		return false
-	domesticate(faction, pen.global_position)
-	_pen = pen
-	GameState.award_xp(faction, 8.0, "Tamed wildlife")
-	GameState.push_log("%s is tamed and heading to its pen." % animal_name, "success")
-	return true
+	return Husbandry.attempt_tame(self, leader)
 
 
 func domesticate(faction: int, destination: Vector3, young_for: float = 0.0) -> void:
-	owner_faction = faction
-	pen_position = destination
-	home_pos = destination
-	_roam_target = home_pos
-	is_aggro = false
-	flees_when_hit = false
-	_set_aggro_target(null)
-	_bite_target = null
-	_bite_remaining = 0.0
-	_flee_timer = 0.0
-	_tame_cooldown = 0.0
-	maturity_remaining = young_for
-	_sync_livestock_size()
+	Husbandry.domesticate(self, faction, destination, young_for)
 
 
 func feed_livestock() -> void:
-	if not mount_profile.is_empty() and maturity_remaining <= 0.0:
-		training_feeds = mini(Farming.MOUNT_TRAINING, training_feeds + 1)
+	Husbandry.feed_livestock(self)
 
 
 func harvest_livestock() -> void:
-	hp = 0.0
-	_die(null, owner_faction)
+	Husbandry.harvest_livestock(self)
 
 
 func set_rider(unit_id: int) -> void:
@@ -374,23 +323,11 @@ func set_rider(unit_id: int) -> void:
 
 
 func get_mount_shape() -> CapsuleShape3D:
-	return _collider.shape as CapsuleShape3D
+	return Husbandry.get_mount_shape(self)
 
 
 func _setup_rider_seat() -> void:
-	var seat: Vector3 = mount_profile["seat"]
-	var skeletons := _visual_root.find_children("*", "Skeleton3D", true, false)
-	if not skeletons.is_empty():
-		_seat_skeleton = skeletons[0] as Skeleton3D
-		_seat_bone = _seat_skeleton.find_bone("Body")
-	if _seat_bone >= 0:
-		var bone_rest := _seat_skeleton.get_bone_global_rest(_seat_bone)
-		_seat_offset = bone_rest.affine_inverse() * _seat_skeleton.to_local(to_global(seat))
-	else:
-		# The procedural meshes have different back heights and move as one pivot.
-		var procedural_heights := {"MAMMOTH": 3.32, "BOAR": 1.12, "DEER": 1.22}
-		seat.y = procedural_heights[animal_type]
-		_seat_offset = _animal_pivot.to_local(to_global(seat))
+	Husbandry._setup_rider_seat(self)
 
 
 func sync_ridden_transform(leader: Node3D, move_velocity: Vector3, delta: float) -> void:
@@ -412,58 +349,19 @@ func sync_ridden_transform(leader: Node3D, move_velocity: Vector3, delta: float)
 
 
 func _sync_livestock_size() -> void:
-	_visual_root.scale = Vector3.ONE * (0.68 if maturity_remaining > 0.0 else 1.0)
+	Husbandry._sync_livestock_size(self)
 
 
 func _nearest_available_pen(faction: int) -> Node:
-	var nearest: Node = null
-	var distance := INF
-	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(faction, {}))
-	for building in GameState.get_faction_buildings(faction, "ANIMAL_PEN", true):
-		var d := global_position.distance_squared_to((building as Node3D).global_position)
-		if d < distance and building.get_herd().size() < pen_cap:
-			nearest = building
-			distance = d
-	return nearest
+	return Husbandry._nearest_available_pen(self, faction)
 
 
 func _create_interaction_label() -> void:
-	var font := preload("res://scripts/ui/fallow_theme.gd").body_font()
-	_interaction_label = Label3D.new()
-	_interaction_label.font = font
-	_interaction_label.font_size = 21
-	_interaction_label.pixel_size = 0.012
-	_interaction_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_interaction_label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_interaction_label.position.y = 3.1 if is_boss else 1.9
-	_interaction_label.hide()
-	add_child(_interaction_label)
+	Husbandry._create_interaction_label(self)
 
 
 func _refresh_interaction_label() -> void:
-	if _interaction_label == null:
-		return
-	var leader := GameState.get_faction_leader(0) as Node3D
-	_interaction_label.visible = leader != null and rider_unit_id == 0 \
-		and global_position.distance_to(leader.global_position) <= Layout.SCAN_RANGE_LIVESTOCK
-	if not _interaction_label.visible:
-		return
-	var caption := animal_name
-	if owner_faction < 0:
-		caption += "  ·  [E] Tame" if GameState.has_building(0, "ANIMAL_PEN", true) else "  ·  Build an Animal Pen"
-	elif can_mount(0):
-		caption += "  ·  [E] Mount (+%d%% speed)" % roundi((float(mount_profile["speed_mult"]) - 1.0) * 100.0)
-	elif is_trained_mount(0):
-		caption += "  ·  Mount at Tribal Level %d" % int(mount_profile["min_level"])
-	elif owner_faction == 0:
-		if maturity_remaining > 0.0:
-			caption += "  ·  Young"
-		elif not mount_profile.is_empty():
-			caption += "  ·  Training %d/%d" % [training_feeds, Farming.MOUNT_TRAINING]
-		else:
-			caption += "  ·  Tamed"
-	if _interaction_label.text != caption:
-		_interaction_label.text = caption
+	Husbandry._refresh_interaction_label(self)
 
 
 func projectile_hit_center() -> Vector3:
@@ -740,11 +638,7 @@ func _physics_process(delta: float) -> void:
 
 	if _overhaul_route != null:
 		_overhaul_route.advance(delta)
-	_tame_cooldown = maxf(0.0, _tame_cooldown - delta)
-	if maturity_remaining > 0.0:
-		maturity_remaining = maxf(0.0, maturity_remaining - delta)
-		if maturity_remaining <= 0.0:
-			_sync_livestock_size()
+	Husbandry.advance_maturity(self, delta)
 	if focus_d2 <= 60.0 * 60.0:
 		_refresh_interaction_label()
 		_update_wildlife_animation(delta)
@@ -875,56 +769,7 @@ func _clamp_to_world_bounds() -> void:
 
 
 func _livestock_velocity(delta: float) -> Vector3:
-	_pen_lookup_cd -= delta
-	if _pen_lookup_cd <= 0.0:
-		_pen_lookup_cd = 1.0
-		if not is_instance_valid(_pen) or _pen.is_destroyed or _pen.faction_id != owner_faction:
-			_pen = null
-			for candidate in GameState.get_faction_buildings(owner_faction, "ANIMAL_PEN", true):
-				if pen_position is Vector3 and candidate.global_position.is_equal_approx(pen_position):
-					_pen = candidate
-					break
-			if _pen == null:
-				_pen = _nearest_available_pen(owner_faction)
-			pen_position = _pen.global_position if _pen != null else null
-			home_pos = _pen.global_position if _pen != null else global_position
-			_roam_target = home_pos
-			_pen_route_cd = 0.0
-	if _pen == null or not is_instance_valid(_pen):
-		return Vector3.ZERO
-	var offset := home_pos - global_position
-	offset.y = 0.0
-	if offset.length() > Farming.PEN_RADIUS:
-		var overhaul := GameState.get_overhaul_navigation()
-		if overhaul != null:
-			if _overhaul_route == null:
-				_overhaul_route = OverhaulRoute.new()
-			var waypoint := _overhaul_route.waypoint(overhaul, global_position, home_pos)
-			offset = waypoint - global_position
-			offset.y = 0.0
-			return offset.normalized() * move_speed * 0.64
-		_pen_route_cd -= delta
-		if _pen_route_cd <= 0.0:
-			_pen_route_cd = 0.75
-			_pen_route = GameState.valley_nav.find_path(global_position, home_pos)
-			_pen_route_idx = 0
-		while _pen_route_idx < _pen_route.size() and global_position.distance_to(_pen_route[_pen_route_idx]) < 1.5:
-			_pen_route_idx += 1
-		if _pen_route_idx < _pen_route.size():
-			offset = _pen_route[_pen_route_idx] - global_position
-			offset.y = 0.0
-		return offset.normalized() * move_speed * 0.64
-	if _overhaul_route != null:
-		_overhaul_route.cancel()
-	offset = _roam_target - global_position
-	offset.y = 0.0
-	if offset.length_squared() > 0.25:
-		return offset.normalized() * move_speed * 0.22
-	_roam_wait -= delta
-	if _roam_wait <= 0.0:
-		_roam_wait = randf_range(2.0, 5.0)
-		_roam_target = home_pos + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5))
-	return Vector3.ZERO
+	return Husbandry._livestock_velocity(self, delta)
 
 
 func _scan_for_prey(radius: float) -> Node:
