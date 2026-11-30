@@ -530,6 +530,18 @@ These runs have no matched control of their own. The settlement and earlier batt
 
 In the `mgr` sweep, 20 of 23 verifiers passed. `glb_assets` and `valley_assets` report the same errors as `rg8`. `skinned_lineages` failed "Both adults spawn in the nomadic pack". It passed four reruns unchanged (`sk1` to `sk4`). Below Level 3 a nomad pack can be one male, so two small packs can hold no female. That is the likely cause, but the failing run did not log the pack. The verifier now spawns its pack at Level 3, where packs hold at least two, and passes twice (`skf1`, `skf2`).
 
+#### Battle pass on the merged build
+
+None of these trials was kept. All are wall medians in ms for the 30-versus-30 case at 1600×900 defaults. Repeated runs of one build vary by about 0.7 ms or more.
+
+| Trial | Base | Trial | Result |
+| --- | --- | --- | --- |
+| Radar unit loop, 0.2 s guide cache, ambience volume and camp alert changes (`pfa1-3`, `pfb1-3`) | 18.8, 17.5, 19.1 | 18.1, 18.5, 17.9 | Within noise. Direct timing of the radar draw fell from 3.2 to 2.6 ms (`mgrt-bt`, `pfrt-bt`), about 0.1 ms per frame. |
+| Whole HUD at zero alpha, scripts still running (`hda1-3`, `hdb1-3`) | 18.1, 17.9, 17.6 | 17.5, 16.4, 16.9 | Upper bound for HUD drawing work, about 0.9 ms. Draws 1,890 to 905. |
+| Physics at 30 ticks per second (`p30_1`, `p30_2`) | 18.0, 17.9, 17.5 (`mg1` to `mg3`) | 17.6, 18.0 | No battle gain. Settlement 23.6 and 25.2, against 29.0, 31.1 and 29.0, still over 16.7. The tick itself rises to 16.4-17.8 ms in settlement and 11.1-11.3 ms in battle, so it does not halve the physics work. Not a matched run. |
+
+Per-frame script time in steady battle (debug timers, `pt3-bt`, not committed) is about 1.4 ms: radar draw 0.57, `GameState._process` 0.45, `WorldGenerator._process` 0.22 and HUD 0.15. Physics per frame is still the largest measured share.
+
 #### Remaining misses
 
 - **Settlement and battle are over 16.7 ms (W30 remains open).** On `codex/o10-settlement` (`0fe48c9`), before the merge, grown settlement measured `27.3–33.3 ms` wall median (`9.7–10.7 ms` physics tick, `12.3–13.4 ms` viewport GPU, `2,210–2,247` draw calls). The settlement agent's view is that script-only changes are unlikely to reach `16.7 ms` on this host without changing behaviour. This has not been tested. The reasons given are: (1) the ~10 ms physics tick still exceeds a 1-tick/frame budget and triggers two ticks on many frames, and (2) viewport GPU alone costs `12.6–13.6 ms` at `1600×900` (`~3–4 ms` headroom under `16.7 ms`), so hitting `16.7 ms` would need physics below about 4–5 ms by its estimate (e.g. a lower civilian simulation rate with smoothed visuals, or GDExtension/C# native hot loops) plus GPU/draw work.
