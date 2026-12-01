@@ -354,6 +354,9 @@ const ROLE_NAMES := {
 	Role.FARMER: "Farmer",
 }
 
+## Squad selection for warriors bonded to a mount. It is never a warrior class.
+const RIDERS_SQUAD := 100
+
 const WARRIOR_CLASS_NAMES := {
 	WarriorClass.SPEARMAN: "Spearman",
 	WarriorClass.KNIFE_RAIDER: "Knife-Raider",

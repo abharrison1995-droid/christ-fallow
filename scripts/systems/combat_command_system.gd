@@ -1,5 +1,7 @@
 extends Node
 
+const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
+
 signal selection_changed(selected_class: int, last_order: int, fire_at_will: bool, warhorn: bool)
 
 const RALLY_COLOR := Color("86e2cb")
@@ -13,6 +15,10 @@ var global_fire_at_will: bool = true
 var _rally_marker: Node3D
 var _reforming_units: Dictionary = {}
 var _rally_remaining := 0.0
+## The chieftain's travel direction, kept while they stand still.
+var follow_heading := Vector3.FORWARD
+var _follow_riders: Array = []
+var _follow_frame := -1
 
 
 func _ready() -> void:
@@ -64,7 +70,9 @@ func select_squad(w_class: int) -> void:
 	selected_warrior_class = w_class
 	_play_ui_sfx("ui_click", 0.04)
 	var label := "All Warriors"
-	if w_class >= 0:
+	if w_class == GameData.RIDERS_SQUAD:
+		label = "Riders"
+	elif w_class >= 0:
 		label = GameData.WARRIOR_CLASS_NAMES.get(w_class, "Warriors") + "s"
 	GameState.push_log("Selected Squad: %s" % label, "info")
 	selection_changed.emit(selected_warrior_class, last_issued_order, global_fire_at_will, GameState.warhorn_active)
@@ -90,7 +98,7 @@ func _command_class(unit: Node) -> int:
 	if unit.is_leader or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission():
 		return -1
 	if unit.role == GameData.Role.WARRIOR:
-		return int(unit.warrior_class)
+		return GameData.RIDERS_SQUAD if unit.bonded_mount_id > 0 else int(unit.warrior_class)
 	return GameData.WarriorClass.SPEARMAN if GameState.warhorn_active else -1
 
 
@@ -121,12 +129,14 @@ func get_squad_status() -> Dictionary:
 func issue_order(order: int, leader_pos: Vector3) -> void:
 	last_issued_order = order
 	var squad := _selected_squad()
+	if order == GameData.SquadOrder.HOLD:
+		_form_hold_wedge(squad, leader_pos)
 	for u in squad:
 		finish_reform(u)
 		u.squad_order = order
 		if order == GameData.SquadOrder.RETREAT:
 			u.clear_combat_target()
-		if order == GameData.SquadOrder.HOLD:
+		if order == GameData.SquadOrder.HOLD and not _is_riding(u):
 			u.hold_position = GameState.ground_for_overhaul(leader_pos + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0)))
 
 	var order_name: String = GameData.SQUAD_ORDER_NAMES.get(order, "Order")
@@ -147,24 +157,22 @@ func issue_rally(point: Vector3) -> String:
 	var squad := _selected_squad().filter(_can_reform)
 	if squad.is_empty():
 		return "The selected squad has no available warriors."
-	var slots := _rally_slots(destination, squad.size())
-	if slots.size() < squad.size():
+	var riders := squad.filter(_is_riding)
+	var walkers := squad.filter(func(u: Node) -> bool: return not _is_riding(u))
+	var slots := _rally_slots(destination, walkers.size())
+	var heading := _direction_from(squad, destination)
+	var wedge := _wedge_slots(_wedge_apex(destination, walkers.size(), heading), heading, riders)
+	if slots.size() < walkers.size() or wedge.size() < riders.size():
 		return "Choose more open ground for this squad."
 
 	_clear_rally()
 	last_issued_order = GameData.SquadOrder.HOLD
+	_assign_slots(walkers, slots)
+	_assign_slots(riders, wedge)
 	for unit in squad:
-		var closest := 0
-		var best_distance := INF
-		var unit_pos: Vector3 = unit.global_position
-		for i in range(slots.size()):
-			var distance := unit_pos.distance_squared_to(slots[i])
-			if distance < best_distance:
-				best_distance = distance
-				closest = i
 		unit.clear_combat_target()
 		unit.squad_order = GameData.SquadOrder.HOLD
-		unit.hold_position = slots.pop_at(closest)
+		unit._hold_heading = heading
 		unit._nav_revision = -1
 		_reforming_units[unit.get_instance_id()] = true
 
@@ -178,6 +186,104 @@ func issue_rally(point: Vector3) -> String:
 	GameState.push_log("Rally ordered for %d warriors." % squad.size(), "info")
 	selection_changed.emit(selected_warrior_class, last_issued_order, global_fire_at_will, GameState.warhorn_active)
 	return ""
+
+
+func _is_riding(unit: Node) -> bool:
+	return unit._mounted and is_instance_valid(unit._bonded_mount)
+
+
+func _assign_slots(units: Array, slots: Array[Vector3]) -> void:
+	for unit in units:
+		var closest := 0
+		var best_distance := INF
+		var unit_pos: Vector3 = unit.global_position
+		for i in range(slots.size()):
+			var distance := unit_pos.distance_squared_to(slots[i])
+			if distance < best_distance:
+				best_distance = distance
+				closest = i
+		unit.hold_position = slots.pop_at(closest)
+
+
+func _direction_from(units: Array, destination: Vector3) -> Vector3:
+	var sum := Vector3.ZERO
+	for unit in units:
+		sum += unit.global_position
+	var offset := destination - sum / maxf(1.0, float(units.size()))
+	offset.y = 0.0
+	return offset.normalized() if offset.length_squared() > 1.0 else follow_heading
+
+
+## Riders form up behind any warriors on foot who share the destination.
+func _wedge_apex(destination: Vector3, walkers: int, heading: Vector3) -> Vector3:
+	if walkers == 0:
+		return destination
+	var rings := ceilf((sqrt(float(walkers)) - 1.0) * 0.5)
+	return GameState.ground_for_overhaul(destination - heading * (rings * RALLY_SLOT_SPACING + MountedSteering.WEDGE_SPACING))
+
+
+## Walkable wedge slots, skipping positions on blocked ground.
+func _wedge_slots(apex: Vector3, heading: Vector3, riders: Array) -> Array[Vector3]:
+	var slots: Array[Vector3] = []
+	if riders.is_empty() or not _is_rally_ground(apex):
+		return slots
+	var spacing := MountedSteering.wedge_spacing(riders)
+	var nav = GameState.valley_nav
+	var apex_cell: Vector2i = nav.world_to_cell(apex)
+	for i in range(riders.size() * 3 + 12):
+		var slot := GameState.ground_for_overhaul(apex + MountedSteering.wedge_offset(i, heading, spacing))
+		if i == 0 or (_is_rally_ground(slot) and nav.has_line_of_sight(apex_cell, nav.world_to_cell(slot)) and nav.has_gate_clearance(apex, slot)):
+			slots.append(slot)
+			if slots.size() == riders.size():
+				break
+	return slots
+
+
+func _form_hold_wedge(squad: Array[Node], leader_pos: Vector3) -> void:
+	var riders := squad.filter(_is_riding)
+	if riders.is_empty():
+		return
+	_track_heading(GameState.get_faction_leader(0))
+	var slots := _wedge_slots(GameState.ground_for_overhaul(leader_pos), follow_heading, riders)
+	if slots.size() < riders.size():
+		for unit in riders:
+			unit.hold_position = GameState.ground_for_overhaul(unit.global_position)
+	else:
+		_assign_slots(riders, slots)
+	for unit in riders:
+		unit._hold_heading = follow_heading
+
+
+func _track_heading(leader: Node3D) -> void:
+	if not is_instance_valid(leader):
+		return
+	var direction: Vector3 = leader.velocity
+	direction.y = 0.0
+	if direction.length_squared() < 0.25:
+		direction = -leader.global_basis.z
+		direction.y = 0.0
+	if direction.length_squared() > 0.01:
+		follow_heading = direction.normalized()
+
+
+## A riding follower's place in the wedge behind the chieftain, or INF when it has none.
+func rider_follow_slot(unit: Node, leader: Node3D) -> Vector3:
+	var frame := Engine.get_physics_frames()
+	if _follow_frame != frame:
+		_follow_frame = frame
+		_track_heading(leader)
+		_follow_riders = GameState.get_faction_units(0, true).filter(func(u: Node) -> bool:
+			return _is_riding(u) and u.squad_order == GameData.SquadOrder.FOLLOW)
+		_follow_riders.sort_custom(func(a: Node, b: Node) -> bool: return a.unit_id < b.unit_id)
+	var index := _follow_riders.find(unit)
+	if index < 0:
+		return Vector3.INF
+	var apex: Vector3 = leader.global_position - follow_heading * MountedSteering.FOLLOW_TRAIL
+	var slot := apex + MountedSteering.wedge_offset(index, follow_heading, MountedSteering.wedge_spacing(_follow_riders))
+	for point: Vector3 in [slot, apex]:
+		if _is_rally_ground(point):
+			return GameState.ground_for_overhaul(point)
+	return Vector3.INF
 
 
 func get_rally_position() -> Variant:
@@ -215,7 +321,10 @@ func _is_rally_ground(point: Vector3) -> bool:
 
 
 func _rally_slots(center: Vector3, count: int) -> Array[Vector3]:
-	var slots: Array[Vector3] = [center]
+	var slots: Array[Vector3] = []
+	if count == 0:
+		return slots
+	slots.append(center)
 	if count == 1:
 		return slots
 	var nav = GameState.valley_nav

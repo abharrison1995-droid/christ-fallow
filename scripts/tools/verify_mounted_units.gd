@@ -4,8 +4,11 @@ extends SceneTree
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Upkeep = preload("res://scripts/core/colony_upkeep.gd")
 const Save = preload("res://scripts/core/campaign_save.gd")
+const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const PROBE := "user://riding-drill-v5.json"
 
+## Loaded at run time, because it compiles against the GameState autoload.
+var _riding: Script
 var _state: Node
 var _main: Node
 var _colony: Node
@@ -24,6 +27,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_state = root.get_node("GameState")
+	_riding = load("res://scripts/entities/ground_riding.gd")
 	var ui_scale := 1.1 if "--large-ui" in OS.get_cmdline_user_args() else 0.9
 	root.get_node("Preferences").set_value("ui_scale", ui_scale)
 	_mount_scene()
@@ -206,6 +210,7 @@ func _verify_bond_and_drill() -> void:
 		"Release Rider clears both sides and resets drill")
 	_colony = _state.faction_controllers[0]
 	await _verify_bond_cap()
+	await _verify_riders()
 	_unmount_scene()
 	for i in range(4):
 		await process_frame
@@ -247,6 +252,216 @@ func _verify_bond_cap() -> void:
 	# Armour absorbs part of the blow.
 	herd[4].take_damage(herd[4].hp * 2.0 + 50.0, null, -1)
 	_check(herd[4].is_dead and warriors[4].bonded_mount_id == 0, "Mount death releases the warrior's bond")
+
+
+func _verify_riders() -> void:
+	var commands: Node = _state.combat_command_system
+	var hud: Node = _state.hud_controller
+	var leader: CharacterBody3D = _state.get_faction_leader(0)
+	if hud.blocks_world_input():
+		_key(KEY_C)
+		await process_frame
+	_check(not hud.blocks_world_input(), "The campaign accepts squad keys")
+	_state.time_of_day = 10.0
+	_state.current_phase = GameData.SchedulePhase.DAY_WORK
+	var field := _open_field(leader.global_position)
+	if not _check(field != Vector3.INF, "An open field has room for the mounted squad"):
+		return
+	_teleport(leader, field)
+	leader.velocity = Vector3.ZERO
+	leader.rotation.y = 0.0
+	var squad: Array[CharacterBody3D] = []
+	var species := ["DEER", "BOAR", "DEER"]
+	for i in range(3):
+		squad.append(_mounted_warrior(species[i], field + Vector3(5.0 * (i - 1), 0, 20)))
+	var walker := _warrior(GameData.WarriorClass.SPEARMAN, 1, field + Vector3(-9, 0, 4))
+	walker.set_physics_process(false)
+	await physics_frame
+
+	_key(KEY_2)
+	_check(commands.selected_warrior_class == GameData.WarriorClass.SPEARMAN and walker in commands._selected_squad()
+		and not squad[0] in commands._selected_squad(), "Key 2 leaves bonded Spearmen out of the Spearmen")
+	_key(KEY_7)
+	var selected: Array = commands._selected_squad()
+	var bonded: Array = _state.get_faction_units(0, true).filter(func(u: Node) -> bool: return u.bonded_mount_id > 0)
+	_check(commands.selected_warrior_class == GameData.RIDERS_SQUAD and selected.size() >= squad.size()
+		and selected.all(func(u: Node) -> bool: return u in bonded)
+		and squad.all(func(u: Node) -> bool: return u in selected), "Key 7 selects the bonded riders")
+	_key(KEY_1)
+	_check(commands._selected_squad().has(squad[0]) and commands._selected_squad().has(walker), "Key 1 includes Riders and warriors on foot")
+	_key(KEY_G)
+	await process_frame
+	await process_frame
+	_key(KEY_7)
+	_check(commands.selected_warrior_class == -1, "7 cannot change the selection while Orders is open")
+	var button: Button = hud._squad_btns[GameData.RIDERS_SQUAD]
+	var screen := Rect2(Vector2.ZERO, hud.get_viewport_rect().size)
+	_check(button.is_visible_in_tree() and screen.encloses(button.get_global_rect())
+		and screen.encloses(hud._squad_bar.get_global_rect()) and button.text == "Riders %d" % selected.size(),
+		"The open order strip shows the Riders count inside the viewport (%s)" % button.text)
+	button.pressed.emit()
+	_check(commands.selected_warrior_class == GameData.RIDERS_SQUAD, "The Riders button selects the squad")
+	_key(KEY_G)
+	await process_frame
+	_key(KEY_1)
+	_key(KEY_M)
+	await process_frame
+	await process_frame
+	_key(KEY_7)
+	_check(hud._world_map.visible and commands.selected_warrior_class == GameData.RIDERS_SQUAD, "7 selects Riders on the open World Map")
+	_key(KEY_M)
+	await process_frame
+
+	for rider in bonded:
+		if not rider in squad:
+			_riding.release(rider)
+	commands.issue_player_order(GameData.SquadOrder.FOLLOW)
+	var turned := 0.0
+	var heading: float = squad[0]._mount_steering.heading
+	for i in range(700):
+		await physics_frame
+		turned = maxf(turned, absf(angle_difference(heading, squad[0]._mount_steering.heading)))
+		heading = squad[0]._mount_steering.heading
+		if _in_wedge(squad, leader, commands):
+			break
+	_check(_in_wedge(squad, leader, commands), "Follow trails the chieftain 8 m back in wedge slots")
+	_check(turned <= deg_to_rad(240.0) / Engine.physics_ticks_per_second * 1.01, "The Deer never exceeds its turn rate")
+	for i in range(90):
+		await physics_frame
+	_check(squad.all(func(u: Node) -> bool: return u._mount_steering.forward().dot(commands.follow_heading) > 0.95),
+		"Waiting riders face the chieftain's heading")
+
+	commands.issue_player_order(GameData.SquadOrder.HOLD)
+	var slots: Array = squad.map(func(u: Node) -> Vector3: return u.hold_position)
+	var apex: Vector3 = leader.global_position
+	_check(slots.any(func(p: Vector3) -> bool: return _flat(p - apex) < 0.1)
+		and slots.filter(func(p: Vector3) -> bool: return absf(_flat(p - apex) - MountedSteering.WEDGE_SPACING) < 0.1).size() == 2,
+		"Hold forms a wedge with 3.5 m spacing on the chieftain")
+	var heavy := _mounted_warrior("TRICERATOPS", field + Vector3(10, 0, 20))
+	var radius: float = heavy._bonded_mount.get_mount_shape().radius
+	_check(is_equal_approx(MountedSteering.wedge_spacing([squad[0], heavy]), maxf(3.5, 2.0 * radius + 1.5)),
+		"A Triceratops widens the wedge to its capsule")
+	heavy.set_physics_process(false)
+	_teleport(heavy, field + Vector3(26, 0, 26))
+
+	var goal: Vector3 = _state.ground_for_overhaul(field + Vector3(0, 0, -16))
+	_riding.release(heavy)
+	_check(commands.issue_rally(goal) == "" and squad.all(func(u: Node) -> bool: return commands.is_reforming(u)), "Rally sends the Riders")
+	for i in range(900):
+		await physics_frame
+		if _rallied(squad, commands):
+			break
+	_check(_rallied(squad, commands), "Riders arrive at their Rally wedge")
+	for i in range(120):
+		await physics_frame
+	_check(squad.all(func(u: Node) -> bool: return u._mount_steering.forward().dot(u._hold_heading) > 0.95),
+		"Rallied riders face the direction of the order")
+
+	for rider: CharacterBody3D in squad.slice(1):
+		rider.set_physics_process(false)
+		_teleport(rider, field + Vector3(30, 0, 24))
+	await _verify_charge(squad[0], leader, field)
+	for rider: CharacterBody3D in squad:
+		var animal: Node3D = rider._bonded_mount
+		_riding.release(rider)
+		animal.queue_free()
+		rider.queue_free()
+	heavy.queue_free()
+	walker.queue_free()
+	await physics_frame
+
+
+func _verify_charge(rider: CharacterBody3D, leader: Node3D, field: Vector3) -> void:
+	_teleport(leader, field + Vector3(-14, 0, 10))
+	_teleport(rider, field + Vector3(0, 0, 18))
+	_state.set_diplomatic_state(0, 1, GameData.DiplomaticState.AT_WAR)
+	var target: CharacterBody3D = _state.faction_controllers[1].spawn_colonist(field + Vector3(0, 0, -2),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+	target.max_hp = 4000.0
+	target.hp = 4000.0
+	target.set_physics_process(false)
+	rider.squad_order = GameData.SquadOrder.CHARGE
+	var passes := 0
+	var beyond := 0.0
+	var peak := 0.0
+	var near := false
+	var landed := 0
+	var last_hp: float = target.hp
+	for i in range(1500):
+		await physics_frame
+		var offset: Vector3 = rider.global_position - target.global_position
+		var distance := _flat(offset)
+		peak = maxf(peak, Vector2(rider.velocity.x, rider.velocity.z).length())
+		if distance < 3.5 and not near:
+			near = true
+			passes += 1
+		elif distance > 8.0:
+			near = false
+		if passes == 1:
+			beyond = maxf(beyond, -offset.z)
+		if target.hp < last_hp:
+			landed += 1
+			last_hp = target.hp
+		if passes >= 3:
+			break
+	print("CHARGE passes %d beyond %.1f m peak %.1f m/s hits %d" % [passes, beyond, peak, landed])
+	_check(beyond > 9.0 and beyond < 18.0, "Charge runs about 12 m past the target")
+	_check(passes >= 3, "The rider wheels and charges again")
+	_check(landed >= 1 and peak > rider.move_speed * 1.2, "A charging rider strikes at mounted speed")
+	target.queue_free()
+	for i in range(3):
+		await physics_frame
+	_check(is_instance_valid(rider) and not rider.is_dead and not is_instance_valid(rider._mount_steering.charge_target),
+		"The rider drops a charge target that is gone")
+
+
+func _mounted_warrior(species: String, point: Vector3) -> CharacterBody3D:
+	var rider := _warrior(GameData.WarriorClass.SPEARMAN, 3, _state.ground_for_overhaul(point))
+	var animal: Node3D = _state.world_node._spawn_animal(species, rider.global_position)
+	animal.domesticate(0, rider.global_position)
+	animal.training_feeds = Farming.MOUNT_TRAINING
+	_riding.link(rider, animal)
+	rider.riding_drill = Farming.RIDING_DRILL_TIME
+	_riding.mount(rider, animal)
+	rider.squad_order = GameData.SquadOrder.HOLD
+	rider.hold_position = rider.global_position
+	return rider
+
+
+func _in_wedge(squad: Array[CharacterBody3D], leader: Node3D, commands: Node) -> bool:
+	var apexes := 0
+	for rider in squad:
+		var slot: Vector3 = commands.rider_follow_slot(rider, leader)
+		if slot == Vector3.INF or _flat(rider.global_position - slot) > MountedSteering.FOLLOW_ARRIVAL + 0.4:
+			return false
+		apexes += int(absf(_flat(slot - leader.global_position) - MountedSteering.FOLLOW_TRAIL) < 0.2)
+	return apexes == 1
+
+
+func _rallied(squad: Array[CharacterBody3D], commands: Node) -> bool:
+	return squad.all(func(u: Node) -> bool:
+		return not commands.is_reforming(u) and _flat(u.global_position - u.hold_position) < 1.5)
+
+
+func _open_field(origin: Vector3) -> Vector3:
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	for ring in range(2, 24):
+		for step in range(16):
+			var at := origin + Vector3.RIGHT.rotated(Vector3.UP, TAU * step / 16.0) * 14.0 * ring
+			var center: Vector3 = _state.ground_for_overhaul(at)
+			var clear := true
+			for i in range(16):
+				var rim: Vector3 = _state.ground_for_overhaul(center + Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 16.0) * 36.0)
+				if absf(rim.y - center.y) > 6.0 or not nav.can_traverse(center, rim):
+					clear = false
+					break
+			if clear and _state.spatial_index.query_buildings_in_radius(center, 40.0).is_empty():
+				return center
+	return Vector3.INF
+
+
+static func _flat(offset: Vector3) -> float:
+	return Vector2(offset.x, offset.z).length()
 
 
 func _rider(id: int) -> CharacterBody3D:

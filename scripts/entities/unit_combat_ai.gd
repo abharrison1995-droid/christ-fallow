@@ -9,6 +9,7 @@ const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
 const MeleeApproach = preload("res://scripts/entities/melee_approach.gd")
+const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -219,11 +220,13 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 				commands.finish_reform(u)
 			if enemy != null and can_shoot_or_reach(u, enemy):
 				engage_target(u, enemy)
-			elif u_pos.distance_to(hold_pos) > 2.5:
+			elif u_pos.distance_to(hold_pos) > (MountedSteering.FOLLOW_ARRIVAL if u._mounted else 2.5):
 				u._steer_toward(hold_pos, eff_speed)
 			else:
 				u_body.velocity.x = 0.0
 				u_body.velocity.z = 0.0
+				if u._mounted and u._hold_heading != Vector3.ZERO:
+					u._face_point(u_pos + u._hold_heading)
 		GameData.SquadOrder.GUARD_BASE:
 			var base_enemy: Node = u._find_cached_enemy_near_point(camp, 28.0)
 			if base_enemy == null:
@@ -242,7 +245,11 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 			var charge_target: Node = enemy
 			if charge_target == null:
 				charge_target = u._find_nearest_enemy_unit(Layout.SCAN_RANGE_CHARGE)
-			if charge_target != null and (not is_ranged_unit or fire_will or u_pos.distance_to((charge_target as Node3D).global_position) < 8.0):
+			if u._mounted:
+				charge_target = _committed_charge_target(u, charge_target)
+			if u._mounted and charge_target != null:
+				run_through(u, charge_target, eff_speed)
+			elif charge_target != null and (not is_ranged_unit or fire_will or u_pos.distance_to((charge_target as Node3D).global_position) < 8.0):
 				engage_target(u, charge_target)
 			else:
 				var b_target: Node = u._find_nearest_enemy_building(Layout.SCAN_RANGE_CHARGE)
@@ -254,9 +261,61 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 			if enemy != null and (fire_will or u_pos.distance_to((enemy as Node3D).global_position) < 8.0):
 				engage_target(u, enemy)
 			elif p_leader != null:
-				u._follow_point((p_leader as Node3D).global_position, 4.5)
+				if not u._mounted or not _follow_in_wedge(u, p_leader, eff_speed):
+					u._follow_point((p_leader as Node3D).global_position, 4.5)
 			else:
 				u._patrol_around(camp, 7.0, delta)
+
+
+## A rider finishes the committed run, then takes whichever enemy is closest for the next one.
+static func _committed_charge_target(u: Node, nearest: Node) -> Node:
+	var ride: RefCounted = u._mount_steering
+	if not is_instance_valid(ride.charge_target):
+		ride.charge_target = null
+		ride.charge_goal = Vector3.INF
+		return nearest
+	var current: Node3D = ride.charge_target
+	if ride.charge_goal == Vector3.INF or current.is_queued_for_deletion() or current.get("is_dead") == true \
+			or current.get("is_wounded") == true:
+		return nearest
+	var target_faction: Variant = current.get("faction_id")
+	if target_faction != null and not GameState.is_hostile(int(u.faction_id), int(target_faction)):
+		return nearest
+	return current
+
+
+static func run_through(u: Node, target: Node, speed: float) -> void:
+	if GameState.is_arena_bout_active() and not ArenaRules.allows_attack(u, target):
+		return
+	var ride: RefCounted = u._mount_steering
+	var target_3d := target as Node3D
+	u._steer_toward(ride.charge_goal_for(u, target_3d, GameState.get_overhaul_navigation()), speed)
+	ride.pass_through(u, GameState.spatial_index.query_units_in_radius(u.global_position, MountedSteering.PASS_RANGE).filter(
+		func(foe: Node3D) -> bool: return foe != u and GameState.is_hostile(int(u.faction_id), int(foe.faction_id))))
+	if float(u._attack_cd) > 0.0 or not ride.faces(u, target_3d.global_position):
+		return
+	var distance: float = u.global_position.distance_to(target_3d.global_position)
+	var reach: float = float(u.attack_range)
+	if not u.is_ranged_weapon:
+		reach += MountedSteering.extra_reach(u._bonded_mount)
+	if distance <= reach and (not u.is_ranged_weapon or u.fire_at_will == true or distance < 8.0):
+		execute_attack_on(u, target)
+
+
+static func _follow_in_wedge(u: Node, leader: Node3D, speed: float) -> bool:
+	var commands := GameState.combat_command_system
+	if not is_instance_valid(commands):
+		return false
+	var slot: Vector3 = commands.rider_follow_slot(u, leader)
+	if slot == Vector3.INF:
+		return false
+	if u.global_position.distance_to(slot) > MountedSteering.FOLLOW_ARRIVAL:
+		u._steer_toward(slot, speed)
+	else:
+		u.velocity.x = 0.0
+		u.velocity.z = 0.0
+		u._face_point(u.global_position + commands.follow_heading)
+	return true
 
 
 static func process_ai_warrior(u: Node, delta: float, enemy: Node) -> void:
@@ -391,9 +450,11 @@ static func engage_target(u: Node, target: Node) -> void:
 			effective_range = float(u._cached_approach_reach)
 		else:
 			effective_range = NpcMeleeSwing.approach_distance(u_body, target, u._cached_melee_action if not u._cached_melee_action.is_empty() else _melee_action(u, _unit_weapon_def(u)))
+	elif u._mounted and not u.is_ranged_weapon:
+		effective_range += MountedSteering.extra_reach(u._bonded_mount)
 	if d > effective_range:
 		if d <= MeleeApproach.MAX_RANGE and d >= MeleeApproach.MIN_RANGE \
-				and u.role == GameData.Role.WARRIOR and not u.is_ranged_weapon \
+				and u.role == GameData.Role.WARRIOR and not u.is_ranged_weapon and not u._mounted \
 				and not u.is_arena_combatant and not u.is_arena_opponent \
 				and (u.faction_id != 0 or u.squad_order == GameData.SquadOrder.CHARGE) \
 				and target_is_human:
@@ -417,7 +478,7 @@ static func engage_target(u: Node, target: Node) -> void:
 		u_body.velocity.x = 0.0
 		u_body.velocity.z = 0.0
 		u._face_point(t_pos)
-		if float(u._attack_cd) <= 0.0:
+		if float(u._attack_cd) <= 0.0 and (not u._mounted or u._mount_steering.faces(u, t_pos)):
 			execute_attack_on(u, target)
 
 

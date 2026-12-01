@@ -145,7 +145,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if not _matches(commands, COMMAND_FIELDS):
 		return {}
 	var selected_class := int(commands.get("selected_warrior_class", -1))
-	if selected_class != -1 and not GameData.WARRIOR_CLASS_NAMES.has(selected_class):
+	if selected_class not in [-1, GameData.RIDERS_SQUAD] and not GameData.WARRIOR_CLASS_NAMES.has(selected_class):
 		return {}
 	if not GameData.SQUAD_ORDER_NAMES.has(int(commands.get("last_issued_order", GameData.SquadOrder.FOLLOW))):
 		return {}

@@ -2,7 +2,7 @@
 
 ## Resume development
 
-Continue on local `overhaul` with O11 Step 5. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
+Continue on local `overhaul` with O11 Step 6. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
 
 [Mounted units design](O11_DESIGN.md) · [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Performance](PERFORMANCE.md) · [Full handoff through the O11 merge](archive/HANDOFF_PRE_O11.md)
 
@@ -16,10 +16,30 @@ Continue on local `overhaul` with O11 Step 5. O0–O10 and O13 are complete. The
 3. **O10 is complete and merged.** Candidate B, "Waymarks and Weather", is in `overhaul` (fast-forward from `codex/o10-candidate-b` at `a533860`), with the settlement work from `codex/o10-settlement`. The owner approved G3 and the W30 exception on 30 November 2026. The owner approved the local `overhaul-o10` tag on 30 November 2026 with Rally's driver errors as a known issue. Nothing is pushed. [Overhaul sweep](archive/HANDOFF_PRE_O11.md#overhaul-sweep-after-the-o10-merge)
    - **Travel passes W30.** The merged build (`mg1-tr`, 20,000 samples) measured 11.4 / 16.0 / 42.4 ms (median / p95 / max) with no hitch over 50 ms and 649 samples over 16.7 ms. [Travel hitches](archive/HANDOFF_PRE_O11.md#travel-hitches)
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](archive/HANDOFF_PRE_O11.md#merged-build) · [Remaining misses](archive/HANDOFF_PRE_O11.md#remaining-misses)
-   - **Next:** continue O11 from Step 5, the Riders squad. [Step 4 checks](#o11-step-4-checks)
+   - **Next:** continue O11 from Step 6, large-mount navigation. [Step 5 checks](#o11-step-5-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](archive/HANDOFF_PRE_O11.md#o10-gate-g3-candidate-b) · [Combined verification](archive/HANDOFF_PRE_O11.md#o10-candidate-b-with-staged-colony-release) · [Crossing review](archive/HANDOFF_PRE_O11.md#o10-crossing-readability)
-4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid timer, return-leg disengage, ranged kite speed, and guided pacing defense bugs (3/3 Day 2 probe survival, Day 5 guided pacing `pop=64` / `level=5`, and 6/6 regression suites passing). Commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`, fixing the `campaign_ui --large-ui` Inspector/squad-bar overlap and passing all 11 UI/gameplay suites (`verify_campaign_ui` at 90%, 110%, and 1366×768, `opening_tutorial`, `map_fog` at 90%/110%, `warband_rally`, `first_person_pov`, `combat_feedback`, `farming_taming`, `world_systems`). [Details](#o11-merge-checks)
+
+## O11 Step 5 checks
+
+Key `7` selects Riders on foot and on the World Map, and the squad bar and order strip list them. A bonded warrior belongs to Riders instead of their class squad. Key `1` still includes them. `7` does nothing while the order strip is open. Riders in the saddle follow in a wedge 8 m behind the chieftain. Hold and Rally use a wedge facing the order's direction, with 3.5 m spacing or twice the widest capsule radius plus 1.5 m for large mounts. A Charge runs through the target to about 12 m beyond, wheels and runs again. Hostile people do not stop a charging mount. Riders attack from the saddle with their class weapon once the mount faces the target. Turn rates come from `MOUNT_RULES`, and acceleration is 6 m/s² for NPC riders and the ridden chieftain. v5 accepts the Riders selection.
+
+| Run (`%TEMP%\cfo10w30`) | Result |
+| --- | --- |
+| `s5d-mounted_units`, `s5b-mounted_units-largeui` | Passed 61 checks at 90% and 110% UI scale |
+| `s5d-farming_taming` | Passed |
+| `s5b-warband_rally` | Passed 50 checks |
+| `s5b-campaign_ui`, `s5b-campaign_ui-largeui` | Passed at 90% and 110% UI scale |
+| `s5b-map_fog` | Passed 123 checks |
+| `s5b-first_person_pov`, `s5b-overhaul_grounding` | Passed |
+| `s5b-campaign_save` | Passed 214 checks |
+| `s5b-npc_melee` | Passed 30 checks |
+| `s5b-equipment_system` | Passed 221 checks |
+| `s5b-o5e_arena_controls` | Passed |
+| `s5b-arena_trials` | Passed 135 checks |
+
+Each listed run exited 0 with its pass marker and zero `FAIL`, `SCRIPT ERROR` or `Parse Error` lines. `stderr.log` holds only the known shader-cache `f.is_null()` diagnostic. The `s5b` runs predate a whitespace fix in `mounted_steering.gd` that the `s5d` runs include. `s5b-farming_taming` failed because its mounted-movement wait was shorter than the new acceleration needs.
 
 ## O11 Step 4 checks
 

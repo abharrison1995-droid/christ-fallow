@@ -24,7 +24,7 @@ const RALLY_TEAL := Color("86e2cb")
 const ROUTE_LINE_COLOR := Color("3b7a80")
 const ROUTE_BORDER_COLOR := Color("f1e9d8")
 const UNKNOWN_LINE_COLOR := Color("7d3a24")
-const MAP_CONTROLS := "Drag RMB to pan  ·  Scroll/+/-/Q/E to zoom  ·  Click to set waypoint  ·  R: rally  ·  1-6: squad  ·  Space: recentre"
+const MAP_CONTROLS := "Drag RMB to pan  ·  Scroll/+/-/Q/E to zoom  ·  Click to set waypoint  ·  R: rally  ·  1-7: squad  ·  Space: recentre"
 
 const BUILDING_PICTOGRAMS := {
 	"ARENA_PIT": "arena",
@@ -39,6 +39,7 @@ const SQUAD_SHORT := {
 	GameData.WarriorClass.ARCHER: "Ar",
 	GameData.WarriorClass.BRUTE: "Br",
 	GameData.WarriorClass.JAVELINEER: "Jv",
+	GameData.RIDERS_SQUAD: "Ri",
 }
 const ALERT_TITLES := {
 	"chieftain_damaged": "Chieftain Under Attack",
@@ -504,7 +505,7 @@ func handle_shortcut(event: InputEventKey) -> bool:
 			else:
 				_rally_button.button_pressed = not _rally_button.button_pressed
 			return true
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
 			_select_squad_index(key - KEY_1)
 			return true
 	return false
@@ -1233,7 +1234,7 @@ func _draw_squads_and_hostiles(exploration: RefCounted, band: String, ui_scale: 
 			continue
 		var w_class := -1
 		if int(u.role) == GameData.Role.WARRIOR:
-			w_class = int(u.warrior_class)
+			w_class = GameData.RIDERS_SQUAD if u.bonded_mount_id > 0 else int(u.warrior_class)
 		elif GameState.warhorn_active:
 			w_class = GameData.WarriorClass.SPEARMAN
 		if w_class < 0:

@@ -62,7 +62,7 @@ static func aimed_bone(rank: int, armour_id: String, roll: float) -> String:
 
 
 static func uses_contact(attacker: Node3D, enemy: Node3D) -> bool:
-	if not is_instance_valid(attacker._skinned_trial) or attacker.is_player_controlled or attacker._is_warhorn_militia():
+	if not is_instance_valid(attacker._skinned_trial) or attacker.is_player_controlled or attacker._mounted or attacker._is_warhorn_militia():
 		return false
 	if enemy.has_method("get_equipped_weapon_id"):
 		if not is_instance_valid(enemy._skinned_trial):

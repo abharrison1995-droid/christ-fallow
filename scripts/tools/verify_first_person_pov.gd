@@ -692,7 +692,7 @@ func _verify_mount_loads(pc: Node, hud: Control, origin: Vector3) -> void:
 		walk.keycode = KEY_W
 		walk.pressed = true
 		Input.parse_input_event(walk)
-		await physics_frames(7)
+		await physics_frames(30)
 		walk = InputEventKey.new()
 		walk.keycode = KEY_W
 		Input.parse_input_event(walk)

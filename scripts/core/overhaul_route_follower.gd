@@ -6,6 +6,9 @@ const LOCAL_DIRECT_M := 64.0
 const REPATH_SECONDS := 0.55
 const REACH_M := 0.18
 
+## Mounts that turn slowly accept a waypoint from further away.
+var reach := REACH_M
+
 var _nav: Navigation
 var _request := 0
 var _target := Vector3.INF
@@ -74,5 +77,5 @@ func waypoint(nav: Navigation, from: Vector3, to: Vector3) -> Vector3:
 	return _path[_index]
 
 
-static func _near(a: Vector3, b: Vector3) -> bool:
-	return Vector2(a.x - b.x, a.z - b.z).length_squared() <= REACH_M * REACH_M
+func _near(a: Vector3, b: Vector3) -> bool:
+	return Vector2(a.x - b.x, a.z - b.z).length_squared() <= reach * reach

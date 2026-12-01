@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 const Serialization = preload("res://scripts/entities/human_unit_serialization.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
+const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const Visuals = preload("res://scripts/entities/human_unit_visuals.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -145,6 +146,8 @@ var _mounted := false
 var bonded_mount_id := 0
 var riding_drill := 0.0
 var _bonded_mount: CharacterBody3D
+var _mount_steering: MountedSteering
+var _hold_heading := Vector3.ZERO
 var _collider: CollisionShape3D
 var _foot_shape: CapsuleShape3D
 var _rider_seat := Vector3.ZERO
@@ -524,6 +527,11 @@ func _apply_first_person_shadow_mode() -> void:
 
 func set_mounted(mount_shape: CapsuleShape3D, leg_spread: float = 0.0) -> void:
 	_mounted = mount_shape != null
+	if _mount_steering != null:
+		_mount_steering.clear_passing(self)
+	_mount_steering = MountedSteering.new(self) if _mounted else null
+	if _overhaul_route != null:
+		_overhaul_route.reach = MountedSteering.WAYPOINT_REACH if _mounted else OverhaulRoute.REACH_M
 	_riding_leg_spread = leg_spread
 	_rider_seat = Vector3.ZERO
 	_collider.set_deferred("shape", mount_shape if _mounted else _foot_shape)
@@ -1576,6 +1584,8 @@ func _physics_process(delta: float) -> void:
 
 	_ai_think_cd -= sim_dt
 	var had_swing := _npc_melee_swing != null
+	if _mounted and is_instance_valid(_bonded_mount):
+		_mount_steering.begin(self)
 	if is_staggered() or _npc_melee_swing != null or _npc_guard_remaining > 0.0:
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -1612,6 +1622,11 @@ func _physics_process(delta: float) -> void:
 
 	if _work_activity != UnitAIRoutines.WorkActivity.GATHER and typeof(_target_node) != TYPE_NIL:
 		_target_node = null
+
+	if _mounted and is_instance_valid(_bonded_mount):
+		if is_staggered():
+			_mount_steering.stop()
+		_mount_steering.finish(self, _bonded_mount.animal_type, sim_dt)
 
 	var nav := GameState.get_overhaul_navigation()
 	var cmds: Node = GameState.combat_command_system
@@ -1922,6 +1937,8 @@ func _nav_waypoint(target_pos: Vector3) -> Vector3:
 	if overhaul != null:
 		if _overhaul_route == null:
 			_overhaul_route = OverhaulRoute.new()
+			if _mounted:
+				_overhaul_route.reach = MountedSteering.WAYPOINT_REACH
 		return _overhaul_route.waypoint(overhaul, global_position, target_pos)
 	var nav = GameState.valley_nav
 	if not nav.is_ready():
@@ -1956,7 +1973,8 @@ func _nav_waypoint(target_pos: Vector3) -> Vector3:
 func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) -> void:
 	spd *= hit_movement_multiplier()
 	if _mounted and is_instance_valid(_bonded_mount):
-		spd *= float(_bonded_mount.mount_profile["speed_mult"])
+		spd = minf(spd * float(_bonded_mount.mount_profile["speed_mult"]),
+			MountedSteering.braking_speed(Vector2(target_pos.x - global_position.x, target_pos.z - global_position.z).length()))
 	var goal := target_pos
 	var raw := target_pos - global_position
 	raw.y = 0.0

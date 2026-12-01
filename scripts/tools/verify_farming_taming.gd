@@ -387,7 +387,7 @@ func _verify_mount_and_reload(field: Node, pen: Node, worker_id: int, path: Stri
 	var mounted: Node = player._mounted_animal
 	var begin: Vector3 = leader.global_position
 	_key(KEY_W, true)
-	for frame in range(8):
+	for frame in range(60):
 		await physics_frame
 	_key(KEY_W, false)
 	_check(leader.global_position.distance_to(begin) > 0.1 and leader.global_position.distance_to(mounted.global_position) < 0.1,
@@ -556,11 +556,20 @@ func _verify_mount_roster() -> void:
 			"The HUD immediately names the active mount and shows its dismount control")
 
 		player.cam_yaw = -90.0
+		leader._mount_steering.heading = deg_to_rad(-90.0)
 		var start: Vector3 = leader.global_position
 		_key(KEY_W, true)
-		for frame in range(12):
+		var early := 0.0
+		for frame in range(150):
 			await physics_frame
+			var pace: Vector3 = leader.get_real_velocity()
+			var pace_speed := Vector2(pace.x, pace.z).length()
+			if frame == 11:
+				early = pace_speed
+			if absf(pace_speed / leader.move_speed - float(MOUNT_SPEEDS[species])) < 0.002:
+				break
 		_key(KEY_W, false)
+		_check(early > 0.6 and early <= Farming.MOUNT_ACCELERATION * 0.25, "%s gathers speed at the mount acceleration" % species)
 		var speed: Vector3 = leader.get_real_velocity()
 		var ground_speed := Vector2(speed.x, speed.z).length()
 		var ratio: float = ground_speed / leader.move_speed

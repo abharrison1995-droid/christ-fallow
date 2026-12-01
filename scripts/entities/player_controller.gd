@@ -345,6 +345,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_select_squad(GameData.WarriorClass.BRUTE)
 		elif kc == KEY_6:
 			_select_squad(GameData.WarriorClass.JAVELINEER)
+		elif kc == KEY_7:
+			_select_squad(GameData.RIDERS_SQUAD)
 		elif kc == KEY_F1 and _layout_a:
 			_issue_order(GameData.SquadOrder.FOLLOW)
 		elif kc == KEY_F2 and _layout_a:
@@ -675,6 +677,10 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 		_dash_timer -= delta
 		leader_unit.velocity.x = _dash_dir.x * spd * 2.6
 		leader_unit.velocity.z = _dash_dir.z * spd * 2.6
+	elif is_mounted():
+		leader_unit._mount_steering.drive(leader_unit, move_dir * spd, _mounted_animal.animal_type, delta)
+		if not is_first_person:
+			leader_unit.rotation.y = leader_unit._mount_steering.heading
 	elif move_dir.length() > 0.05:
 		leader_unit.velocity.x = move_dir.x * spd
 		leader_unit.velocity.z = move_dir.z * spd

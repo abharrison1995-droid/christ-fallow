@@ -43,7 +43,7 @@ func _ready() -> void:
 		["Tribal Command / Pause", "Tab / P or Esc"],
 		["World Map", "M or click Valley Radar"],
 		["Negotiate with a rival leader", "E when nearby"],
-		["Squads / Orders / Fire / Warhorn", "1–6 / %s / F5 / H" % orders],
+		["Squads / Orders / Fire / Warhorn", "1–7 / %s / F5 / H" % orders],
 		["Quick Save / Quick Load", "F9 / F10"],
 	]:
 		_row(binding[0]).add_child(Look.label(binding[1], &"QuietLabel"))

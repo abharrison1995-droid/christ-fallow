@@ -91,7 +91,7 @@ The Forward+ probe covers crop work and hauling, taming success and failure, tra
 > **Completed.** Gameplay slices 10A-1 through 10A-5 are implemented. See the roadmap for the [Phase 10B trial decisions](ROADMAP.md#slice-10b--performance-optimization-trials) and [Phase 10C asset promotions](ROADMAP.md#slice-10c--staged-3d-assets--release-packaging).
 
 ### 10A-1: Warband Rally Marker
-- Select a squad with `1`–`6`, open the World Map, choose **Rally Squad**, and click walkable ground. The [command system](../scripts/systems/combat_command_system.gd) shows one marker and plays a warhorn cue.
+- Select a squad with `1`–`7`, open the World Map, choose **Rally Squad**, and click walkable ground. The [command system](../scripts/systems/combat_command_system.gd) shows one marker and plays a warhorn cue.
 - Warriors route to Hold positions near the marker for up to 45 seconds of unpaused play. They can settle in nearby clear space if another warrior blocks a spot. A replacement order ends regrouping for its recipients. Saving during a rally preserves Hold positions and reload clears the temporary marker.
 - The [rally verifier](../scripts/tools/verify_warband_rally.gd) checks the map controls, ford and rotated gate traversal, truces, replacement orders, pause, expiry and reload.
 

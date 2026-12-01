@@ -235,12 +235,13 @@ func _check_mount() -> void:
 	var deer := _spawn_deer(Vector2(-106.0, -52.5))
 	deer.domesticate(0, deer.global_position)
 	deer.training_feeds = Farming.MOUNT_TRAINING
+	deer.rotation.y = deg_to_rad(90.0)
 	_key(KEY_E, true)
 	_key(KEY_E, false)
 	await _physics_frames(4)
 	_check(_player.is_mounted(), "E mounts trained wildlife on a slope")
 	var before := _leader.global_position
-	await _walk(48)
+	await _walk(96)
 	var after := _leader.global_position
 	_check(absf(after.y - before.y) > 0.4 and after.distance_to(deer.global_position) < 0.08
 		and absf(after.y - _nav.ground(after).y) < 0.20, "ridden movement follows the slope and keeps the deer aligned")
