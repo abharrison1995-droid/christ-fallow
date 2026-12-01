@@ -33,6 +33,7 @@ static var _building_paths: Dictionary = {} # building type -> resolved GLB path
 ## Each spawn instantiates the packed template, which shares its meshes and tinted materials.
 static var _building_templates: Dictionary = {} # key -> PackedScene
 const BUILDING_TEMPLATE_LIMIT := 192
+static var _triceratops_mesh: ArrayMesh = null
 
 
 static func _instantiate_model(path: String) -> Node3D:
@@ -1385,6 +1386,52 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 	return root
 
 
+static func _get_triceratops_mesh(mf: Node, body: Vector3, body_size: Vector3, head: Vector3, head_size: Vector3,
+		coat: Material, trim: Material, ivory: Material) -> ArrayMesh:
+	if _triceratops_mesh != null:
+		return _triceratops_mesh
+	var bulb := SphereMesh.new()
+	bulb.height = 2.0
+	bulb.radius = 1.0
+	bulb.radial_segments = 9
+	bulb.rings = 4
+	var st_coat := SurfaceTool.new()
+	var st_trim := SurfaceTool.new()
+	var st_ivory := SurfaceTool.new()
+	st_coat.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st_trim.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st_ivory.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var add_bulb := func(st: SurfaceTool, at: Vector3, dimensions: Vector3) -> void:
+		st.append_from(bulb, 0, Transform3D(Basis.from_scale(dimensions * 0.5), at))
+	var add_taper := func(st: SurfaceTool, base: Vector3, tip: Vector3, radius: float) -> void:
+		var taper := CylinderMesh.new()
+		taper.top_radius = 0.0
+		taper.bottom_radius = radius
+		taper.height = base.distance_to(tip)
+		taper.radial_segments = 6
+		st.append_from(taper, 0, Transform3D(Basis(Quaternion(Vector3.UP, (tip - base).normalized())), base.lerp(tip, 0.5)))
+	add_bulb.call(st_coat, body, body_size)
+	add_bulb.call(st_coat, head, head_size)
+	for side in [-1.0, 1.0]:
+		for row in [-1.0, 1.0]:
+			var leg := Vector3(body_size.x * side * 0.37, body.y * 0.42, float(row) * body_size.z * 0.29)
+			var leg_size := Vector3(body_size.x * 0.27, body.y * 0.88, body_size.x * 0.28)
+			add_bulb.call(st_coat, leg, leg_size)
+		add_taper.call(st_ivory, head + Vector3(side * 0.35, 0.27, 0.26), Vector3(side * 0.38, 1.95, 2.17), 0.15)
+	add_bulb.call(st_trim, Vector3(0, 1.68, 1.06), Vector3(1.66, 1.12, 0.38))
+	add_taper.call(st_ivory, Vector3(0, 1.36, 1.85), Vector3(0, 1.66, 2.16), 0.13)
+	add_taper.call(st_coat, Vector3(0, 1.20, -1.07), Vector3(0, 0.77, -2.09), 0.31)
+	var mesh := ArrayMesh.new()
+	st_coat.commit(mesh)
+	mesh.surface_set_material(0, coat)
+	st_trim.commit(mesh)
+	mesh.surface_set_material(1, trim)
+	st_ivory.commit(mesh)
+	mesh.surface_set_material(2, ivory)
+	_triceratops_mesh = mesh
+	return _triceratops_mesh
+
+
 static func _build_mount_blockout(mf: Node, pivot: Node3D, species: String) -> void:
 	var triceratops := species == "TRICERATOPS"
 	var pterosaur := species == "AZHDARCHID"
@@ -1395,6 +1442,25 @@ static func _build_mount_blockout(mf: Node, pivot: Node3D, species: String) -> v
 	var body_size := Vector3(1.60, 1.06, 2.65) if triceratops else (Vector3(1.15, 0.94, 1.65) if pterosaur else Vector3(0.86, 0.73, 1.26))
 	var head := Vector3(0, 1.43, 1.51) if triceratops else (Vector3(0, 2.35, 0.86) if pterosaur else Vector3(0, 1.35, 0.55))
 	var head_size := Vector3(1.16, 0.82, 0.93) if triceratops else (Vector3(0.38, 0.40, 0.65) if pterosaur else Vector3(0.31, 0.37, 0.40))
+	if triceratops:
+		var mi := MeshInstance3D.new()
+		mi.name = "TriceratopsBody"
+		mi.mesh = _get_triceratops_mesh(mf, body, body_size, head, head_size, coat, trim, ivory)
+		pivot.add_child(mi)
+		_add_zone_marker(pivot, "Body", body_size * 0.92, body)
+		_add_zone_marker(pivot, "Head", head_size, head)
+		for side in [-1.0, 1.0]:
+			var side_name := "L" if side < 0.0 else "R"
+			for row in [-1.0, 1.0]:
+				var leg := Vector3(body_size.x * side * 0.37, body.y * 0.42, float(row) * body_size.z * 0.29)
+				var leg_size := Vector3(body_size.x * 0.27, body.y * 0.88, body_size.x * 0.28)
+				var limb := ("Fore_" if row > 0.0 else "Hind_") + side_name
+				_add_zone_marker(pivot, "Legs_" + limb, leg_size, leg)
+		var tri_seat := Marker3D.new()
+		tri_seat.name = "Seat"
+		tri_seat.position = pivot.basis.inverse() * (Farming.BLOCKOUT_SEATS[species] as Vector3)
+		pivot.add_child(tri_seat)
+		return
 	_apex_shape(mf, pivot, body, body_size, coat)
 	_add_zone_marker(pivot, "Body", body_size * 0.92, body)
 	# A flyer stretches its neck from this hinge in the air.

@@ -34,7 +34,7 @@ const RELEASE_LOAD_WAIT_FRAMES := 90
 
 ## Tunable live-to-simplified calibration parameters (verified via verify_distant_colonies.gd).
 static var trip_overhead: float = 2.4
-static var food_trip_factor: float = 1.25
+static var food_trip_factor: float = 1.0
 
 var colonies: Dictionary = {}
 var auto_hysteresis: bool = true

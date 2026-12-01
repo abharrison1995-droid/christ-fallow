@@ -169,41 +169,75 @@ static func advance_impacts(rider: CharacterBody3D, animal: CharacterBody3D) -> 
 		return
 	var at := rider.global_position
 	var reach: float = animal.get_mount_shape().radius + TRAMPLE_MARGIN
-	var people: Array = []
+	var reach_sq := reach * reach
+	var rider_fid := int(rider.faction_id)
+	var arena_active := GameState.is_arena_bout_active()
+	var now := Engine.get_physics_frames()
+	var check_horn: bool = animal.animal_type == "TRICERATOPS" and ride.galloping and now >= ride.horn_ready
+	var horn_best: Node3D = null
+	var horn_nearest := HORN_RANGE
 	var hostile := {}
+	var blow := {}
 	for foe: Node3D in GameState.spatial_index.query_units_in_radius(at, MountedSteering.PASS_RANGE):
-		if foe == rider or foe.is_wounded:
+		if foe == rider or foe.is_wounded or foe.is_dead:
 			continue
 		var fid := int(foe.faction_id)
-		if not hostile.has(fid):
-			hostile[fid] = GameState.is_hostile(int(rider.faction_id), fid)
-		if hostile[fid] and ArenaRules.allows_attack(rider, foe):
-			people.append(foe)
-	var now := Engine.get_physics_frames()
-	if animal.animal_type == "TRICERATOPS" and ride.galloping and now >= ride.horn_ready:
-		var victim := _horn_target(rider, animal, forward, people)
-		if victim != null:
-			ride.horn_ready = now + int(HORN_COOLDOWN * Engine.physics_ticks_per_second)
-			_horn_charge(rider, animal, victim, forward, share)
-	var runs_over: Array = people.filter(func(foe: Node3D) -> bool:
-		return is_instance_valid(foe) and not foe.is_dead and not foe.is_wounded and not foe.is_leader and not foe._mounted)
-	for wild: Node3D in GameState.spatial_index.query_wildlife_in_radius(at, MountedSteering.PASS_RANGE):
-		if wild.owner_faction < 0 and not wild.is_dead and not wild.is_boss and not wild._nests_in_wild \
-				and not Farming.is_large_mount(wild.animal_type) and ArenaRules.allows_attack(rider, wild):
-			runs_over.append(wild)
-	ride.pass_through(rider, runs_over)
-	var blow := {"id": "", "name": "Trample", "damage_type": GameData.DamageType.BLUNT,
-		"knockback_chance": 1.0, "knockback_force": Farming.TRAMPLE_KNOCKBACK * share}
-	for victim: Node3D in runs_over:
-		var offset := _flat(victim.global_position - at)
-		var distance := offset.length()
-		if distance > reach or (distance > 0.1 and forward.dot(offset / distance) < TRAMPLE_DOT) \
-				or absf(victim.global_position.y - at.y) > Farming.FLIGHT_TARGET_HEIGHT or not ride.may_trample(victim):
-			continue
-		if victim.has_method("get_equipped_weapon_id"):
-			victim.take_damage(Farming.TRAMPLE_DAMAGE * share, rider, int(rider.faction_id), blow, forward)
+		var is_foe: bool
+		if hostile.has(fid):
+			is_foe = hostile[fid]
 		else:
-			victim.take_damage(Farming.TRAMPLE_DAMAGE * share, rider, int(rider.faction_id), blow)
+			is_foe = GameState.is_hostile(rider_fid, fid)
+			hostile[fid] = is_foe
+		if not is_foe or (arena_active and not ArenaRules.allows_attack(rider, foe)):
+			continue
+		var fp := foe.global_position
+		var dy := absf(fp.y - at.y)
+		var dx := fp.x - at.x
+		var dz := fp.z - at.z
+		var d2 := dx * dx + dz * dz
+		if check_horn and dy <= Farming.FLIGHT_TARGET_HEIGHT and d2 <= horn_nearest * horn_nearest:
+			var dist := sqrt(d2)
+			if dist < 0.1 or (dx * forward.x + dz * forward.z) / dist >= HORN_DOT:
+				horn_best = foe
+				horn_nearest = dist
+		if foe.is_leader or foe._mounted:
+			continue
+		ride.pass_one(rider, foe)
+		if d2 <= reach_sq and dy <= Farming.FLIGHT_TARGET_HEIGHT:
+			var dist := sqrt(d2)
+			if (dist <= 0.1 or (dx * forward.x + dz * forward.z) / dist >= TRAMPLE_DOT) and ride.may_trample(foe):
+				if blow.is_empty():
+					blow = {"id": "", "name": "Trample", "damage_type": GameData.DamageType.BLUNT,
+						"knockback_chance": 1.0, "knockback_force": Farming.TRAMPLE_KNOCKBACK * share}
+				foe.take_damage(Farming.TRAMPLE_DAMAGE * share, rider, rider_fid, blow, forward)
+	for wild: Node3D in GameState.spatial_index.query_wildlife_in_radius(at, MountedSteering.PASS_RANGE):
+		if wild == animal or wild.owner_faction >= 0 or wild.is_dead:
+			continue
+		if arena_active and not ArenaRules.allows_attack(rider, wild):
+			continue
+		var wp := wild.global_position
+		var dy := absf(wp.y - at.y)
+		var dx := wp.x - at.x
+		var dz := wp.z - at.z
+		var d2 := dx * dx + dz * dz
+		if check_horn and (wild.is_aggro or wild.is_boss) and dy <= Farming.FLIGHT_TARGET_HEIGHT and d2 <= horn_nearest * horn_nearest:
+			var dist := sqrt(d2)
+			if dist < 0.1 or (dx * forward.x + dz * forward.z) / dist >= HORN_DOT:
+				horn_best = wild
+				horn_nearest = dist
+		if wild.is_boss or wild._nests_in_wild or Farming.is_large_mount(wild.animal_type):
+			continue
+		ride.pass_one(rider, wild)
+		if d2 <= reach_sq and dy <= Farming.FLIGHT_TARGET_HEIGHT:
+			var dist := sqrt(d2)
+			if (dist <= 0.1 or (dx * forward.x + dz * forward.z) / dist >= TRAMPLE_DOT) and ride.may_trample(wild):
+				if blow.is_empty():
+					blow = {"id": "", "name": "Trample", "damage_type": GameData.DamageType.BLUNT,
+						"knockback_chance": 1.0, "knockback_force": Farming.TRAMPLE_KNOCKBACK * share}
+				wild.take_damage(Farming.TRAMPLE_DAMAGE * share, rider, rider_fid, blow)
+	if check_horn and horn_best != null and is_instance_valid(horn_best) and not horn_best.is_dead:
+		ride.horn_ready = now + int(HORN_COOLDOWN * Engine.physics_ticks_per_second)
+		_horn_charge(rider, animal, horn_best, forward, share)
 
 
 static func _horn_target(rider: Node3D, animal: Node3D, forward: Vector3, people: Array) -> Node3D:

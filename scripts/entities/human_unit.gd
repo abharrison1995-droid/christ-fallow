@@ -1434,26 +1434,40 @@ func _physics_process(delta: float) -> void:
 			_rigid_wound_visuals.expire(GameState.wound_visual_time)
 		_process_dead_corpse(delta)
 		return
-	if bonded_mount_id > 0:
-		GroundRiding.maintain(self)
 	var sim_dt := delta
+	var move_dt := delta
+	var nav_fast := GameState.get_overhaul_navigation()
 	if not is_player_controlled and not is_arena_combatant and not is_arena_opponent \
-			and not _mounted and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
+			and not airborne and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
 			and not _force_full_tick and delta <= 0.025 and is_physics_processing():
 		var cmds_check: Node = GameState.combat_command_system
 		if not (is_instance_valid(cmds_check) and bool(cmds_check.is_reforming(self))):
 			var swing_ok := (_npc_melee_swing == null or not bool(_npc_melee_swing.in_contact_window()))
 			if swing_ok:
 				var frame := Engine.get_physics_frames()
-				if _npc_melee_swing == null and velocity.x == 0.0 and velocity.z == 0.0 and not is_wounded and _attack_cd > 0.10:
+				if _mounted:
+					if is_instance_valid(_bonded_mount) and not _bonded_mount.is_dead \
+							and nav_fast != null and not is_staggered() and _npc_melee_swing == null and _npc_guard_remaining <= 0.0:
+						if ((frame + unit_id) & 1) != 0:
+							_mount_steering.begin(self)
+							_mount_steering.finish(self, _bonded_mount.animal_type, delta)
+							_bonded_mount.rotation.y = rotation.y
+							return
+						sim_dt = delta * 2.0
+						move_dt = sim_dt
+				elif _npc_melee_swing == null and velocity.x == 0.0 and velocity.z == 0.0 and not is_wounded and _attack_cd > 0.10:
 					if ((frame + unit_id) % 3) != 0:
 						return
 					sim_dt = delta * 3.0
+					move_dt = sim_dt
 				else:
 					if ((frame + unit_id) & 1) != 0:
 						return
 					sim_dt = delta * 2.0
+					move_dt = sim_dt
 	_force_full_tick = false
+	if bonded_mount_id > 0:
+		GroundRiding.maintain(self)
 	if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
 		_rigid_wound_visuals.expire(GameState.wound_visual_time)
 	if is_leader and faction_id != 0:
@@ -1642,7 +1656,8 @@ func _physics_process(delta: float) -> void:
 			and _scan_enemy != null and is_instance_valid(_scan_enemy):
 		var strike_r: float = (_cached_approach_reach if _cached_approach_reach > 0.0 else attack_range) + 0.08 \
 			+ MountedCombat.target_reach(_scan_enemy)
-		var out_of_strike: bool = global_position.distance_squared_to((_scan_enemy as Node3D).global_position) > strike_r * strike_r
+		var out_of_strike: bool = global_position.distance_squared_to((_scan_enemy as Node3D).global_position) > strike_r * strike_r \
+			or (_mounted and _mount_steering != null and _mount_steering.charge_goal != Vector3.INF and not _mount_steering.faces(self, (_scan_enemy as Node3D).global_position))
 		var frame := Engine.get_physics_frames()
 		var skip_ai := false
 		if _attack_cd > 0.15:
@@ -1662,7 +1677,7 @@ func _physics_process(delta: float) -> void:
 	if _mounted and is_instance_valid(_bonded_mount):
 		if is_staggered():
 			_mount_steering.stop()
-		_mount_steering.finish(self, _bonded_mount.animal_type, sim_dt)
+		_mount_steering.finish(self, _bonded_mount.animal_type, delta)
 
 	var nav := GameState.get_overhaul_navigation()
 	var cmds: Node = GameState.combat_command_system
@@ -1677,8 +1692,10 @@ func _physics_process(delta: float) -> void:
 			_overhaul_motion = OverhaulMotion.new()
 			floor_max_angle = deg_to_rad(40.0)
 			floor_snap_length = 0.48
-		moved_open = _overhaul_motion.move_open_ground_rider(self, nav, sim_dt, GameState.spatial_index,
+		moved_open = _overhaul_motion.move_open_ground_rider(self, nav, move_dt, GameState.spatial_index,
 			_bonded_mount.get_mount_shape().radius, is_on_large_mount, _mount_steering.passing)
+		if not moved_open:
+			_force_full_tick = true
 	elif use_open_npc:
 		if _overhaul_motion == null:
 			_overhaul_motion = OverhaulMotion.new()
@@ -1697,7 +1714,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = 0.0
 		var moving_horiz := velocity.x != 0.0 or velocity.z != 0.0
 		if nav != null or not (is_on_floor() and not moving_horiz and _knockback_vel == Vector3.ZERO and _last_move_idle):
-			move_on_ground(delta, sim_dt / delta if delta > 0.0001 else 1.0)
+			move_on_ground(delta, move_dt / delta if delta > 0.0001 else 1.0)
 			_clamp_to_world_bounds()
 		_last_move_idle = is_on_floor() and velocity.x == 0.0 and velocity.z == 0.0
 	if global_position != _last_indexed_pos:
@@ -1715,7 +1732,7 @@ func _physics_process(delta: float) -> void:
 		_update_procedural_animation(_ride_anim_dt)
 		_ride_anim_dt = 0.0
 	if _mounted and is_instance_valid(_bonded_mount):
-		_bonded_mount.sync_ridden_transform(self, velocity, delta)
+		_bonded_mount.sync_ridden_transform(self, velocity, sim_dt)
 		MountedCombat.advance_impacts(self, _bonded_mount)
 	if _npc_melee_swing != null:
 		UnitCombatAI.advance_melee(self, sim_dt if had_swing else delta)
@@ -1848,7 +1865,9 @@ func _process_tribal_ai(delta: float) -> void:
 		if retreating_raid:
 			_steer_toward(travel_target, move_speed, true)
 			return
-		var road_enemy := _find_nearest_enemy_unit(Layout.SCAN_RANGE_COMBAT if is_warrior_mode else 9.0)
+		var road_enemy: Node = UnitCombatAI._committed_charge_target(self, null) if (_mounted and is_warrior_mode) else null
+		if road_enemy == null:
+			road_enemy = _find_nearest_enemy_unit(Layout.SCAN_RANGE_COMBAT if is_warrior_mode else 9.0)
 		if not is_instance_valid(road_enemy):
 			road_enemy = null
 		if is_raiding:
@@ -1865,7 +1884,9 @@ func _process_tribal_ai(delta: float) -> void:
 
 	# Enemy detection
 	var scan_radius := Layout.SCAN_RANGE_COMBAT if is_warrior_mode else 9.0
-	var enemy := _find_nearest_enemy_unit(scan_radius)
+	var enemy: Node = UnitCombatAI._committed_charge_target(self, null) if (_mounted and is_warrior_mode and (not player_warrior or squad_order == GameData.SquadOrder.CHARGE)) else null
+	if enemy == null:
+		enemy = _find_nearest_enemy_unit(scan_radius)
 	if not is_instance_valid(enemy):
 		enemy = null
 	if enemy == null and is_warrior_mode:

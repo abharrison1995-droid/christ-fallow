@@ -19,11 +19,14 @@ const REFUSAL_FRAMES := 90
 ## How far beyond its own body a mount looks for units, animals and solid props, and how long that look lasts.
 const RIDER_NEAR_MARGIN := 3.0
 const RIDER_NEAR_TICKS := 6
-const RIDER_PROBE_M := 1.0
-const RIDER_PROBE_MARGIN := 1.3
-const RIDER_PROBE_RESULTS := 32
+const RIDER_PROBE_M := 1.4
+const RIDER_PROBE_MARGIN := 1.6
+const RIDER_PROBE_RESULTS := 64
 ## Capsule radius plus one step of travel beyond a building collider's reach.
 const BUILDING_CONTACT_MARGIN := 1.2
+
+static var _tan_foot_slope := -1.0
+static var _tan_large_slope := -1.0
 
 var _lava_remaining := 0.0
 var _rest_position := Vector3.INF
@@ -151,30 +154,47 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 	if body.velocity.x == 0.0 and body.velocity.z == 0.0:
 		return move_open_ground_npc(body, nav, delta, spatial_index)
 	_open_rest_pos = Vector3.INF
-	_last_ground_y = NAN
 	var from := body.global_position
-	var surface_y: float = nav.ground(from).y
+	var surface_y: float = _last_ground_y if (not is_nan(_last_ground_y) and absf(from.y - _last_ground_y) <= 0.10) else nav.ground(from).y
 	if absf(from.y - surface_y) > 0.28:
+		_last_ground_y = NAN
 		return false
 	var step := Vector3(body.velocity.x, 0.0, body.velocity.z) * delta
 	var length := step.length()
 	var next := from + step
 	var lead := next + step / length * (radius + 0.24)
-	for point: Vector3 in [from, next, lead]:
-		var cell := nav.world_to_cell(point)
-		var flags := nav.terrain_flags(cell)
-		if flags != 0 and (flags & ~Terrain.SLOPE) != 0:
+	var has_blocks := not nav._block_count.is_empty()
+	var c0 := nav.world_to_cell(from)
+	var f0 := nav.terrain_flags(c0)
+	if (f0 != 0 and (f0 & ~Terrain.SLOPE) != 0) or (has_blocks and nav.is_cell_blocked(c0)):
+		_last_ground_y = NAN
+		return false
+	var c1 := nav.world_to_cell(next)
+	if c1 != c0:
+		var f1 := nav.terrain_flags(c1)
+		if (f1 != 0 and (f1 & ~Terrain.SLOPE) != 0) or (has_blocks and nav.is_cell_blocked(c1)):
+			_last_ground_y = NAN
 			return false
-		if not nav._block_count.is_empty() and nav.is_cell_blocked(cell):
+	var c2 := nav.world_to_cell(lead)
+	if c2 != c1 and c2 != c0:
+		var f2 := nav.terrain_flags(c2)
+		if (f2 != 0 and (f2 & ~Terrain.SLOPE) != 0) or (has_blocks and nav.is_cell_blocked(c2)):
+			_last_ground_y = NAN
 			return false
 	if not nav._gates.is_empty() and not nav.has_gate_clearance(from, lead):
+		_last_ground_y = NAN
 		return false
 	var dest_y: float = nav.ground(next).y
-	var limit := Farming.LARGE_MOUNT_SLOPE_DEGREES if large else Terrain.MAX_SLOPE_DEGREES
-	if absf(dest_y - surface_y) > tan(deg_to_rad(limit)) * length + 0.01:
+	if _tan_foot_slope < 0.0:
+		_tan_foot_slope = tan(deg_to_rad(Terrain.MAX_SLOPE_DEGREES))
+		_tan_large_slope = tan(deg_to_rad(Farming.LARGE_MOUNT_SLOPE_DEGREES))
+	var slope_tan := _tan_large_slope if large else _tan_foot_slope
+	if absf(dest_y - surface_y) > slope_tan * length + 0.01:
+		_last_ground_y = NAN
 		return false
 	var cleared: Vector3 = spatial_index.resolve_building_clearance(next, radius, BUILDING_CONTACT_MARGIN + radius)
 	if cleared.x != next.x or cleared.z != next.z:
+		_last_ground_y = NAN
 		return false
 	var frame := Engine.get_physics_frames()
 	if frame >= _near_until:
@@ -184,13 +204,50 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 		for wild: Node3D in spatial_index.query_wildlife_in_radius(from, radius + RIDER_NEAR_MARGIN):
 			if wild.rider_unit_id == 0:
 				_near.append(wild)
+	var pushed := false
 	for other: Variant in _near:
 		if not is_instance_valid(other) or other == body or passing.has(other) or (other.collision_layer & body.collision_mask) == 0:
 			continue
-		var offset: Vector3 = other.global_position - next
+		var other_pos: Vector3 = other.global_position
+		if absf(other_pos.y - next.y) >= 2.5:
+			continue
 		var shape := other._collider.shape as CapsuleShape3D
 		var reach := radius + (shape.radius if shape != null else FOOT_CONTACT_M) + 0.12
-		if absf(offset.y) < 2.5 and offset.x * offset.x + offset.z * offset.z < reach * reach:
+		var dx := next.x - other_pos.x
+		var dz := next.z - other_pos.z
+		var d2 := dx * dx + dz * dz
+		if d2 < reach * reach:
+			if d2 < 0.0001:
+				var ang := float(posmod(int(body.get("unit_id")), 12)) * (TAU / 12.0)
+				next.x = other_pos.x + cos(ang) * reach
+				next.z = other_pos.z + sin(ang) * reach
+			else:
+				var inv_d := reach / sqrt(d2)
+				next.x = other_pos.x + dx * inv_d
+				next.z = other_pos.z + dz * inv_d
+			pushed = true
+	if pushed:
+		var p_dx := next.x - from.x
+		var p_dz := next.z - from.z
+		var p_d2 := p_dx * p_dx + p_dz * p_dz
+		if p_d2 > (length + 0.9) * (length + 0.9):
+			_last_ground_y = NAN
+			return false
+		var pc := nav.world_to_cell(next)
+		var pf := nav.terrain_flags(pc)
+		if (pf != 0 and (pf & ~Terrain.SLOPE) != 0) or (has_blocks and nav.is_cell_blocked(pc)):
+			_last_ground_y = NAN
+			return false
+		if not nav._gates.is_empty() and not nav.has_gate_clearance(from, next):
+			_last_ground_y = NAN
+			return false
+		var p_cleared: Vector3 = spatial_index.resolve_building_clearance(next, radius, BUILDING_CONTACT_MARGIN + radius)
+		if p_cleared.x != next.x or p_cleared.z != next.z:
+			_last_ground_y = NAN
+			return false
+		dest_y = nav.ground(next).y
+		if absf(dest_y - surface_y) > slope_tan * maxf(sqrt(p_d2), 0.05) + 0.01:
+			_last_ground_y = NAN
 			return false
 	if _probed_at == Vector3.INF or from.distance_squared_to(_probed_at) >= RIDER_PROBE_M * RIDER_PROBE_M:
 		_probed_at = Vector3.INF
@@ -204,14 +261,17 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 		_probe.transform.origin = Vector3(from.x, surface_y + 1.1, from.z)
 		var hits := body.get_world_3d().direct_space_state.intersect_shape(_probe, RIDER_PROBE_RESULTS)
 		if hits.size() == RIDER_PROBE_RESULTS:
+			_last_ground_y = NAN
 			return false
 		for hit: Dictionary in hits:
 			if not hit["collider"] is CharacterBody3D and not spatial_index.is_analytical_building(hit["collider"]):
+				_last_ground_y = NAN
 				return false
 		_probed_at = from
 	body.global_position = Vector3(next.x, dest_y, next.z)
 	body.velocity.y = 0.0
 	_lava_remaining = maxf(0.0, _lava_remaining - delta)
+	_last_ground_y = dest_y
 	return true
 
 

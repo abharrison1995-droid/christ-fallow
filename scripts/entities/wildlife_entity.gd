@@ -381,7 +381,7 @@ func sync_ridden_transform(leader: Node3D, move_velocity: Vector3, delta: float)
 	GameState.spatial_index.update_wildlife(self)
 	# A ground mount under an NPC rider poses on alternate ticks, as foot fighters do.
 	_ridden_anim_dt += delta
-	if flight == null and delta > 0.0 and leader.is_player_controlled != true and ((Engine.get_physics_frames() + livestock_id) & 1) != 0:
+	if flight == null and delta > 0.0 and delta <= 0.025 and leader.is_player_controlled != true and ((Engine.get_physics_frames() + livestock_id) & 1) != 0:
 		_tick_ridden_contact(delta)
 		return
 	_update_wildlife_animation(_ridden_anim_dt)

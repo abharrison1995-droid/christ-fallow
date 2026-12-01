@@ -53,6 +53,10 @@ var _melee_hand := -1
 var _melee_shoulder := -1
 var _melee_reference_clip: StringName
 var _melee_reference := Vector3.ZERO
+var _riding_pose_spread := NAN
+var _riding_pose_skel: Skeleton3D = null
+var _riding_pose_bones: PackedInt32Array = PackedInt32Array()
+var _riding_pose_quats: Array[Quaternion] = []
 static var _merged_mesh_cache: Dictionary = {}
 ## Colour-independent merged geometry per source mesh, so a new faction colour only rebuilds vertex colours.
 static var _merged_geometry_cache: Dictionary = {}
@@ -88,19 +92,27 @@ func squash_corpse(height_ratio: float) -> void:
 func apply_riding_pose(leg_spread: float) -> void:
 	if _skeleton == null:
 		return
-	for side in ["L", "R"]:
-		for joint in ["UpperLeg", "LowerLeg"]:
-			var index := _skeleton.find_bone("%s.%s" % [joint, side])
-			if index < 0:
-				continue
-			var to_bone := _skeleton.get_bone_global_rest(index).basis.inverse()
-			var rest := _skeleton.get_bone_rest(index).basis.get_rotation_quaternion()
-			var angle := deg_to_rad(67.0 if joint == "UpperLeg" else -84.0)
-			var pose := Quaternion((to_bone * Vector3.RIGHT).normalized(), angle)
-			if joint == "UpperLeg":
-				var spread := deg_to_rad(-leg_spread if side == "L" else leg_spread)
-				pose = Quaternion((to_bone * Vector3.UP).normalized(), spread) * pose
-			_skeleton.set_bone_pose_rotation(index, rest * pose)
+	if _riding_pose_skel != _skeleton or _riding_pose_spread != leg_spread:
+		_riding_pose_skel = _skeleton
+		_riding_pose_spread = leg_spread
+		_riding_pose_bones.clear()
+		_riding_pose_quats.clear()
+		for side in ["L", "R"]:
+			for joint in ["UpperLeg", "LowerLeg"]:
+				var index := _skeleton.find_bone("%s.%s" % [joint, side])
+				if index < 0:
+					continue
+				var to_bone := _skeleton.get_bone_global_rest(index).basis.inverse()
+				var rest := _skeleton.get_bone_rest(index).basis.get_rotation_quaternion()
+				var angle := deg_to_rad(67.0 if joint == "UpperLeg" else -84.0)
+				var pose := Quaternion((to_bone * Vector3.RIGHT).normalized(), angle)
+				if joint == "UpperLeg":
+					var spread := deg_to_rad(-leg_spread if side == "L" else leg_spread)
+					pose = Quaternion((to_bone * Vector3.UP).normalized(), spread) * pose
+				_riding_pose_bones.append(index)
+				_riding_pose_quats.append(rest * pose)
+	for i in range(_riding_pose_bones.size()):
+		_skeleton.set_bone_pose_rotation(_riding_pose_bones[i], _riding_pose_quats[i])
 
 
 func _flush_deferred_pose() -> void:

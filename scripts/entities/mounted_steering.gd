@@ -35,6 +35,12 @@ var _face := NAN
 ## People and animals this rider rides through, as a set.
 var passing: Dictionary = {}
 var _pass_frame := -1
+var _settle_until := 0
+var _pass_scan_until := 0
+var _approach_goal := Vector3.INF
+var _approach_from_pos := Vector3.INF
+var _approach_target_pos := Vector3.INF
+var _approach_until := 0
 
 
 func _init(rider: Node3D) -> void:
@@ -99,11 +105,27 @@ func pass_through(rider: CharacterBody3D, foes: Array) -> void:
 			passing[foe] = true
 
 
+func pass_one(rider: CharacterBody3D, foe: Node3D) -> void:
+	_pass_frame = Engine.get_physics_frames()
+	if not passing.has(foe):
+		rider.add_collision_exception_with(foe)
+		passing[foe] = true
+
+
+func needs_pass_scan() -> bool:
+	var now := Engine.get_physics_frames()
+	if now < _pass_scan_until:
+		return false
+	_pass_scan_until = now + 4
+	return true
+
+
 func _settle_passing(rider: CharacterBody3D) -> void:
-	var since := Engine.get_physics_frames() - _pass_frame
-	if since % PASS_HOLD_TICKS != 0:
+	var now := Engine.get_physics_frames()
+	if now < _settle_until:
 		return
-	var settled := since >= PASS_HOLD_TICKS
+	_settle_until = now + PASS_HOLD_TICKS
+	var settled := now - _pass_frame >= PASS_HOLD_TICKS
 	for foe: Variant in passing.keys():
 		if not is_instance_valid(foe):
 			passing.erase(foe)
@@ -153,23 +175,37 @@ static func extra_reach(animal: Node3D) -> float:
 func charge_goal_for(rider: Node3D, target: Node3D, nav: RefCounted) -> Vector3:
 	var at := rider.global_position
 	var target_at := target.global_position
+	var now := Engine.get_physics_frames()
 	if charge_target != target:
 		charge_target = target
 		charge_goal = Vector3.INF
+		_approach_goal = Vector3.INF
 	if charge_goal != Vector3.INF:
-		if at.distance_squared_to(charge_goal) > CHARGE_ARRIVAL ** 2 and Engine.get_physics_frames() < _charge_until:
+		if at.distance_squared_to(charge_goal) > CHARGE_ARRIVAL ** 2 and now < _charge_until:
 			return charge_goal
 		charge_goal = Vector3.INF
+		_approach_goal = Vector3.INF
 	var offset := target_at - at
 	offset.y = 0.0
-	var direction := offset.normalized() if offset.length_squared() > 0.01 else forward()
-	if offset.length() <= CHARGE_COMMIT_RANGE:
+	var dist_sq := offset.length_squared()
+	if dist_sq <= CHARGE_COMMIT_RANGE * CHARGE_COMMIT_RANGE:
 		# Too close to turn onto the target: run on and wheel with room.
+		var direction := offset / sqrt(dist_sq) if dist_sq > 0.01 else forward()
 		charge_goal = _run_out(target_at, direction, nav) if faces(rider, target_at) else _run_out(at, forward(), nav)
-		_charge_until = Engine.get_physics_frames() + int(CHARGE_COMMIT_SECONDS * Engine.physics_ticks_per_second)
+		_charge_until = now + int(CHARGE_COMMIT_SECONDS * Engine.physics_ticks_per_second)
+		_approach_goal = Vector3.INF
 		return charge_goal
+	if _approach_goal != Vector3.INF and now < _approach_until \
+			and target_at.distance_squared_to(_approach_target_pos) < 1.0 \
+			and at.distance_squared_to(_approach_from_pos) < 2.25:
+		return _approach_goal
+	var direction := offset / sqrt(dist_sq) if dist_sq > 0.01 else forward()
 	var beyond := _run_out(target_at, direction, nav)
-	return beyond if nav == null or nav.can_traverse(at, beyond) else target_at
+	_approach_goal = beyond if nav == null or nav.can_traverse(at, beyond) else target_at
+	_approach_from_pos = at
+	_approach_target_pos = target_at
+	_approach_until = now + 4
+	return _approach_goal
 
 
 static func _run_out(from: Vector3, direction: Vector3, nav: RefCounted) -> Vector3:

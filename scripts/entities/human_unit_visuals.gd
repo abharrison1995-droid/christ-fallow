@@ -718,13 +718,13 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		anim_state = str(cdef.get("work_anim", "WORK_BUILD"))
 	elif horiz_speed > 0.25 and not unit._mounted:
 		anim_state = "KITE" if unit._kiting_this_frame else "WALK"
-	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled and not unit._mounted else -1
+	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled else -1
 	var animation_delta := delta * float(unit._npc_melee_swing.clip_speed) if unit._npc_melee_swing != null else delta
-	var allow_half_rate: bool = not unit.is_player_controlled and not unit._mounted and not unit.is_arena_combatant and not unit.is_arena_opponent \
+	var allow_half_rate: bool = not unit.is_player_controlled and not unit.is_arena_combatant and not unit.is_arena_opponent \
 		and (unit._npc_melee_swing == null or not bool(unit._npc_melee_swing.in_contact_window()))
 	unit._skinned_trial.update_action(anim_state, horiz_speed, animation_delta, not unit._first_person_hidden and unit._is_psx_jitter_enabled(),
 		unit._hit_flash_ratio(), pose_cadence_id, allow_half_rate)
-	if unit._mounted:
+	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
 		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread)
 
 

@@ -177,7 +177,9 @@ static func nearest_foot_ground(nav: RefCounted, rider, animal) -> Vector3:
 
 static func maintain(rider) -> void:
 	var animal: CharacterBody3D = rider._bonded_mount
-	if not is_instance_valid(animal) or animal.is_dead or (not rider.airborne and not eligible(rider, animal)):
+	if not is_instance_valid(animal) or animal.is_dead:
+		release(rider)
+	elif not rider.airborne and (not rider._mounted or ((Engine.get_physics_frames() + int(rider.unit_id)) & 15) == 0) and not eligible(rider, animal):
 		release(rider)
 	elif not available(rider):
 		dismount(rider, animal)
