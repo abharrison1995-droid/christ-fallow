@@ -294,8 +294,11 @@ static func run_through(u: Node, target: Node, speed: float) -> void:
 	var target_3d := target as Node3D
 	MountedCombat.order_gallop(u)
 	u._steer_toward(ride.charge_goal_for(u, target_3d, u.agent_navigation()), speed)
-	ride.pass_through(u, GameState.spatial_index.query_units_in_radius(u.global_position, MountedSteering.PASS_RANGE).filter(
-		func(other: Node3D) -> bool: return other != u and (not other._mounted or GameState.is_hostile(int(u.faction_id), int(other.faction_id)))))
+	var ridden_through: Array = []
+	for other: Node3D in GameState.spatial_index.query_units_in_radius(u.global_position, MountedSteering.PASS_RANGE):
+		if other != u and not ride.passing.has(other) and (not other._mounted or GameState.is_hostile(int(u.faction_id), int(other.faction_id))):
+			ridden_through.append(other)
+	ride.pass_through(u, ridden_through)
 	if float(u._attack_cd) > 0.0 or not ride.faces(u, target_3d.global_position):
 		return
 	var distance: float = u.global_position.distance_to(target_3d.global_position)

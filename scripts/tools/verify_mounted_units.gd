@@ -567,6 +567,12 @@ func _verify_momentum_and_gallop(field: Vector3) -> void:
 
 
 func _verify_mount_zones(field: Vector3) -> void:
+	# The tribe's own Javelineers would throw at the target rider.
+	var throwers: Array = _state.get_faction_units(0).filter(func(unit: Node) -> bool: return not unit.is_leader and unit.is_physics_processing())
+	for thrower: Node in throwers:
+		thrower.set_physics_process(false)
+	for shot: Node in _state.projectiles_container.get_children():
+		shot.queue_free()
 	for species: String in ["DEER", "TRICERATOPS"]:
 		var rider := _rival_rider(species, field + Vector3(0, 0, 4))
 		var animal: Node3D = rider._bonded_mount
@@ -626,6 +632,9 @@ func _verify_mount_zones(field: Vector3) -> void:
 		wolf.queue_free()
 		_discard(rider)
 		await physics_frame
+	for thrower: Node in throwers:
+		if is_instance_valid(thrower):
+			thrower.set_physics_process(true)
 
 
 func _shoot(from: Vector3, at: Vector3) -> void:
@@ -785,6 +794,10 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		followers[i].set_physics_process(false)
 		_teleport(followers[i], field + Vector3(26, 0, -12 + i * 1.5))
 	for species: String in ["DEER", "MAMMOTH", "TRICERATOPS"]:
+		# So would a wild herd.
+		for wild: Node3D in _state.spatial_index.query_wildlife_in_radius(field, 60.0):
+			if wild.owner_faction < 0:
+				wild.queue_free()
 		_teleport(leader, field)
 		leader.velocity = Vector3.ZERO
 		var animal := _chieftain_mount(species, leader)

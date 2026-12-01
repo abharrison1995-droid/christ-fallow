@@ -16,6 +16,12 @@ const NPC_MIN_SEP_SQ := NPC_MIN_SEP * NPC_MIN_SEP
 const NPC_BLD_CLEARANCE := 0.38
 const STEEP_PROBE_M := 1.0
 const REFUSAL_FRAMES := 90
+## How far beyond its own body a mount looks for units, animals and solid props, and how long that look lasts.
+const RIDER_NEAR_MARGIN := 3.0
+const RIDER_NEAR_TICKS := 6
+const RIDER_PROBE_M := 1.0
+const RIDER_PROBE_MARGIN := 1.3
+const RIDER_PROBE_RESULTS := 32
 ## Capsule radius plus one step of travel beyond a building collider's reach.
 const BUILDING_CONTACT_MARGIN := 1.2
 
@@ -30,6 +36,10 @@ var _last_ray_pos := Vector3.INF
 var _last_ground_y := NAN
 var _refusal := ""
 var _refusal_frame := -REFUSAL_FRAMES
+var _near: Array[Node3D] = []
+var _near_until := -1
+var _probe: PhysicsShapeQueryParameters3D
+var _probed_at := Vector3.INF
 
 
 func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, spatial_index: RefCounted = null) -> bool:
@@ -134,6 +144,77 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 	return true
 
 
+## A mounted NPC on clear, open ground. Returns false to hand the step to move() whenever the mount is near a solid
+## body, a hazard, a steep climb or an edge of the terrain. Bodies in `passing` are ridden through.
+func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float, spatial_index: RefCounted, radius: float,
+		large: bool, passing: Dictionary) -> bool:
+	if body.velocity.x == 0.0 and body.velocity.z == 0.0:
+		return move_open_ground_npc(body, nav, delta, spatial_index)
+	_open_rest_pos = Vector3.INF
+	_last_ground_y = NAN
+	var from := body.global_position
+	var surface_y: float = nav.ground(from).y
+	if absf(from.y - surface_y) > 0.28:
+		return false
+	var step := Vector3(body.velocity.x, 0.0, body.velocity.z) * delta
+	var length := step.length()
+	var next := from + step
+	var lead := next + step / length * (radius + 0.24)
+	for point: Vector3 in [from, next, lead]:
+		var cell := nav.world_to_cell(point)
+		var flags := nav.terrain_flags(cell)
+		if flags != 0 and (flags & ~Terrain.SLOPE) != 0:
+			return false
+		if not nav._block_count.is_empty() and nav.is_cell_blocked(cell):
+			return false
+	if not nav._gates.is_empty() and not nav.has_gate_clearance(from, lead):
+		return false
+	var dest_y: float = nav.ground(next).y
+	var limit := Farming.LARGE_MOUNT_SLOPE_DEGREES if large else Terrain.MAX_SLOPE_DEGREES
+	if absf(dest_y - surface_y) > tan(deg_to_rad(limit)) * length + 0.01:
+		return false
+	var cleared: Vector3 = spatial_index.resolve_building_clearance(next, radius, BUILDING_CONTACT_MARGIN + radius)
+	if cleared.x != next.x or cleared.z != next.z:
+		return false
+	var frame := Engine.get_physics_frames()
+	if frame >= _near_until:
+		_near_until = frame + RIDER_NEAR_TICKS
+		_near.clear()
+		_near.append_array(spatial_index.query_units_in_radius(from, radius + RIDER_NEAR_MARGIN))
+		for wild: Node3D in spatial_index.query_wildlife_in_radius(from, radius + RIDER_NEAR_MARGIN):
+			if wild.rider_unit_id == 0:
+				_near.append(wild)
+	for other: Variant in _near:
+		if not is_instance_valid(other) or other == body or passing.has(other) or (other.collision_layer & body.collision_mask) == 0:
+			continue
+		var offset: Vector3 = other.global_position - next
+		var shape := other._collider.shape as CapsuleShape3D
+		var reach := radius + (shape.radius if shape != null else FOOT_CONTACT_M) + 0.12
+		if absf(offset.y) < 2.5 and offset.x * offset.x + offset.z * offset.z < reach * reach:
+			return false
+	if _probed_at == Vector3.INF or from.distance_squared_to(_probed_at) >= RIDER_PROBE_M * RIDER_PROBE_M:
+		_probed_at = Vector3.INF
+		if _probe == null:
+			_probe = PhysicsShapeQueryParameters3D.new()
+			_probe.shape = CylinderShape3D.new()
+			(_probe.shape as CylinderShape3D).height = 0.8
+		(_probe.shape as CylinderShape3D).radius = radius + RIDER_PROBE_MARGIN
+		_probe.collision_mask = body.collision_mask
+		_probe.exclude = [body.get_rid()]
+		_probe.transform.origin = Vector3(from.x, surface_y + 1.1, from.z)
+		var hits := body.get_world_3d().direct_space_state.intersect_shape(_probe, RIDER_PROBE_RESULTS)
+		if hits.size() == RIDER_PROBE_RESULTS:
+			return false
+		for hit: Dictionary in hits:
+			if not hit["collider"] is CharacterBody3D and not spatial_index.is_analytical_building(hit["collider"]):
+				return false
+		_probed_at = from
+	body.global_position = Vector3(next.x, dest_y, next.z)
+	body.velocity.y = 0.0
+	_lava_remaining = maxf(0.0, _lava_remaining - delta)
+	return true
+
+
 ## Why the ground last stopped a large mount: "steep", "deep" or "" once the rider has moved on.
 func refusal() -> String:
 	return _refusal if Engine.get_physics_frames() - _refusal_frame < REFUSAL_FRAMES else ""
@@ -217,6 +298,9 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 ## A ridden animal is repositioned by its rider instead of running move_and_slide().
 func ridden_contact(body: CharacterBody3D, nav: Navigation, delta: float) -> void:
 	var at := body.global_position
+	if nav.terrain_flags(nav.world_to_cell(at)) == 0:
+		_lava_remaining = maxf(0.0, _lava_remaining - delta)
+		return
 	_tick_lava(body, (nav.contact_flags(at) & Terrain.LAVA) != 0, nav.ground(at).y, delta)
 
 

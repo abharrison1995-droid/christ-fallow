@@ -614,13 +614,7 @@ static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_c
 		var cache_key := "%s|%s|%d|%d" % [src_id, trim_key, int(preserve_stone_tier), int(bake_rest_custom0)]
 		var cached: Variant = _merged_mesh_cache.get(cache_key)
 		if cached == null:
-			var geo_key := "%s|%d|%d" % [src_id, int(preserve_stone_tier), int(bake_rest_custom0)]
-			var geometry: Variant = _merged_geometry_cache.get(geo_key)
-			if geometry == null:
-				geometry = _merged_geometry(instance, source, preserve_stone_tier, bake_rest_custom0)
-				if not source.resource_path.is_empty():
-					_merged_geometry_cache[geo_key] = geometry
-			cached = _merged_mesh_for_color(geometry, faction_color)
+			cached = _merged_mesh_for_color(_cached_geometry(instance, source, preserve_stone_tier, bake_rest_custom0), faction_color)
 			if not source.resource_path.is_empty():
 				_merged_mesh_cache[cache_key] = cached
 		var merged_data: Dictionary = cached
@@ -653,6 +647,17 @@ static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_c
 			instance.set_surface_override_material(s_idx, mat)
 			materials.append(mat)
 	return materials
+
+
+static func _cached_geometry(instance: MeshInstance3D, source: Mesh,
+		preserve_stone_tier: bool, bake_rest_custom0: bool) -> Array:
+	var path := source.resource_path
+	if path.is_empty():
+		return _merged_geometry(instance, source, preserve_stone_tier, bake_rest_custom0)
+	var geo_key := "%s|%d|%d" % [path, int(preserve_stone_tier), int(bake_rest_custom0)]
+	if not _merged_geometry_cache.has(geo_key):
+		_merged_geometry_cache[geo_key] = _merged_geometry(instance, source, preserve_stone_tier, bake_rest_custom0)
+	return _merged_geometry_cache[geo_key]
 
 
 static func _merged_geometry(instance: MeshInstance3D, source: Mesh,
@@ -747,8 +752,11 @@ static func _collect_merged_bucket(source: Mesh, bucket: Array[int], src_mats: D
 	var has_bones := false
 	var use_8_weights := false
 	var has_woundable := false
+	# Each read waits for the GPU, so it is made once per surface.
+	var surface_arrays := {}
 	for s in bucket:
 		var arrays := source.surface_get_arrays(s)
+		surface_arrays[s] = arrays
 		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var b: Variant = arrays[Mesh.ARRAY_BONES]
 		if b != null and not (b as PackedInt32Array).is_empty():
@@ -771,7 +779,7 @@ static func _collect_merged_bucket(source: Mesh, bucket: Array[int], src_mats: D
 
 	for s in bucket:
 		var smat: StandardMaterial3D = src_mats[s]
-		var arrays := source.surface_get_arrays(s)
+		var arrays: Array = surface_arrays[s]
 		var sv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var vc := sv.size()
 		var base_v := verts.size()

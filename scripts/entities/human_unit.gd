@@ -156,6 +156,7 @@ var _scout_spot := Vector3.INF
 var _scout_cd := 0.0
 var _bonded_mount: CharacterBody3D
 var _mount_steering: MountedSteering
+var _ride_anim_dt := 0.0
 var is_on_large_mount := false
 var _hold_heading := Vector3.ZERO
 var _collider: CollisionShape3D
@@ -1668,8 +1669,17 @@ func _physics_process(delta: float) -> void:
 	var use_open_npc: bool = (nav != null and not is_player_controlled and not is_arena_combatant
 		and not is_arena_opponent and not _mounted and _knockback_vel == Vector3.ZERO
 		and not (is_instance_valid(cmds) and bool(cmds.is_reforming(self))))
+	var use_open_rider: bool = (nav != null and _mounted and is_instance_valid(_bonded_mount) and not is_arena_combatant
+		and not is_arena_opponent and _knockback_vel == Vector3.ZERO)
 	var moved_open := false
-	if use_open_npc:
+	if use_open_rider:
+		if _overhaul_motion == null:
+			_overhaul_motion = OverhaulMotion.new()
+			floor_max_angle = deg_to_rad(40.0)
+			floor_snap_length = 0.48
+		moved_open = _overhaul_motion.move_open_ground_rider(self, nav, sim_dt, GameState.spatial_index,
+			_bonded_mount.get_mount_shape().radius, is_on_large_mount, _mount_steering.passing)
+	elif use_open_npc:
 		if _overhaul_motion == null:
 			_overhaul_motion = OverhaulMotion.new()
 			floor_max_angle = deg_to_rad(40.0)
@@ -1699,7 +1709,11 @@ func _physics_process(delta: float) -> void:
 			rotation.y = desired_yaw
 	if _is_working_this_frame:
 		play_work_sound()
-	_update_procedural_animation(sim_dt)
+	# A rider without a swing animates on alternate ticks, as foot fighters do.
+	_ride_anim_dt += sim_dt
+	if not _mounted or had_swing or _npc_melee_swing != null or ((Engine.get_physics_frames() + unit_id) & 1) == 0:
+		_update_procedural_animation(_ride_anim_dt)
+		_ride_anim_dt = 0.0
 	if _mounted and is_instance_valid(_bonded_mount):
 		_bonded_mount.sync_ridden_transform(self, velocity, delta)
 		MountedCombat.advance_impacts(self, _bonded_mount)

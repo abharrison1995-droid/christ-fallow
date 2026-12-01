@@ -159,6 +159,9 @@ static func _flat(offset: Vector3) -> Vector3:
 static func advance_impacts(rider: CharacterBody3D, animal: CharacterBody3D) -> void:
 	if not Farming.is_large_mount(animal.animal_type) or animal.flight != null or rider.is_staggered():
 		return
+	# An NPC rider looks for victims on alternate ticks. At a gallop it covers a fifth of its reach in between.
+	if not rider.is_player_controlled and rider.is_physics_processing() and ((Engine.get_physics_frames() + int(rider.unit_id)) & 1) != 0:
+		return
 	var ride: MountedSteering = rider._mount_steering
 	var forward := ride.forward()
 	var share := clampf(rider.velocity.dot(forward) / gallop_speed(rider, animal), 0.0, 1.0)
@@ -166,8 +169,16 @@ static func advance_impacts(rider: CharacterBody3D, animal: CharacterBody3D) -> 
 		return
 	var at := rider.global_position
 	var reach: float = animal.get_mount_shape().radius + TRAMPLE_MARGIN
-	var people: Array = GameState.spatial_index.query_units_in_radius(at, MountedSteering.PASS_RANGE).filter(
-		func(foe: Node3D) -> bool: return foe != rider and _is_foe(rider, foe))
+	var people: Array = []
+	var hostile := {}
+	for foe: Node3D in GameState.spatial_index.query_units_in_radius(at, MountedSteering.PASS_RANGE):
+		if foe == rider or foe.is_wounded:
+			continue
+		var fid := int(foe.faction_id)
+		if not hostile.has(fid):
+			hostile[fid] = GameState.is_hostile(int(rider.faction_id), fid)
+		if hostile[fid] and ArenaRules.allows_attack(rider, foe):
+			people.append(foe)
 	var now := Engine.get_physics_frames()
 	if animal.animal_type == "TRICERATOPS" and ride.galloping and now >= ride.horn_ready:
 		var victim := _horn_target(rider, animal, forward, people)
@@ -193,11 +204,6 @@ static func advance_impacts(rider: CharacterBody3D, animal: CharacterBody3D) -> 
 			victim.take_damage(Farming.TRAMPLE_DAMAGE * share, rider, int(rider.faction_id), blow, forward)
 		else:
 			victim.take_damage(Farming.TRAMPLE_DAMAGE * share, rider, int(rider.faction_id), blow)
-
-
-static func _is_foe(rider: Node3D, foe: Node3D) -> bool:
-	return not foe.is_dead and not foe.is_wounded and GameState.is_hostile(int(rider.faction_id), int(foe.faction_id)) \
-		and ArenaRules.allows_attack(rider, foe)
 
 
 static func _horn_target(rider: Node3D, animal: Node3D, forward: Vector3, people: Array) -> Node3D:

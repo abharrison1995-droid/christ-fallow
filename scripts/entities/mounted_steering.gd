@@ -18,6 +18,8 @@ const AIM_DOT := 0.5
 const FOOT_RADIUS := 0.45
 const PASS_RANGE := 6.0
 const TRAMPLE_INTERVAL := 0.5
+## Bodies behind the rider become solid again this long after the last pass that named them.
+const PASS_HOLD_TICKS := 8
 
 var heading := 0.0
 var charge_target: Node3D
@@ -30,7 +32,8 @@ var _charge_until := 0
 var _speed := 0.0
 var _desired := Vector3.ZERO
 var _face := NAN
-var _passing: Array = []
+## People and animals this rider rides through, as a set.
+var passing: Dictionary = {}
 var _pass_frame := -1
 
 
@@ -57,7 +60,7 @@ func finish(rider: CharacterBody3D, species: String, delta: float) -> void:
 		_face = rider.rotation.y
 	_advance(rider, _desired, species, delta)
 	rider.rotation.y = heading
-	if not _passing.is_empty():
+	if not passing.is_empty():
 		_settle_passing(rider)
 
 
@@ -66,7 +69,7 @@ func drive(rider: CharacterBody3D, wanted: Vector3, species: String, delta: floa
 	_speed = maxf(0.0, rider.velocity.dot(forward()))
 	_face = NAN
 	_advance(rider, wanted, species, delta)
-	if not _passing.is_empty():
+	if not passing.is_empty():
 		_settle_passing(rider)
 
 
@@ -91,26 +94,29 @@ func stop() -> void:
 func pass_through(rider: CharacterBody3D, foes: Array) -> void:
 	_pass_frame = Engine.get_physics_frames()
 	for foe: Node3D in foes:
-		if not foe in _passing:
+		if not passing.has(foe):
 			rider.add_collision_exception_with(foe)
-			_passing.append(foe)
+			passing[foe] = true
 
 
 func _settle_passing(rider: CharacterBody3D) -> void:
-	for i in range(_passing.size() - 1, -1, -1):
-		var foe: Variant = _passing[i]
+	var since := Engine.get_physics_frames() - _pass_frame
+	if since % PASS_HOLD_TICKS != 0:
+		return
+	var settled := since >= PASS_HOLD_TICKS
+	for foe: Variant in passing.keys():
 		if not is_instance_valid(foe):
-			_passing.remove_at(i)
-		elif _pass_frame != Engine.get_physics_frames() and rider.global_position.distance_to((foe as Node3D).global_position) > CHARGE_COMMIT_RANGE:
+			passing.erase(foe)
+		elif settled and rider.global_position.distance_squared_to((foe as Node3D).global_position) > CHARGE_COMMIT_RANGE ** 2:
 			rider.remove_collision_exception_with(foe)
-			_passing.remove_at(i)
+			passing.erase(foe)
 
 
 func clear_passing(rider: CharacterBody3D) -> void:
-	for foe: Variant in _passing:
+	for foe: Variant in passing:
 		if is_instance_valid(foe):
 			rider.remove_collision_exception_with(foe)
-	_passing.clear()
+	passing.clear()
 
 
 func _advance(rider: CharacterBody3D, wanted: Vector3, species: String, delta: float) -> void:

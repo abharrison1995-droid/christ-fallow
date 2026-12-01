@@ -118,6 +118,7 @@ const KIT_ITEMS := {
 static var _move_libraries := {}
 static var _scene_cache: Dictionary = {}
 static var _scene_requests: Dictionary = {} # path -> true while a background load runs
+static var _gear_warmed := false
 var _armor: Node3D
 var _tier_surfaces: Array[ShaderMaterial] = []
 var _faction_color: Color = Color.WHITE
@@ -177,6 +178,36 @@ static func rig_scene_paths(lineage: int, variant: String, class_key: String,
 
 
 ## Starts background loads for scenes not loaded yet. Returns how many started.
+## Merges every kit and equipment mesh while a campaign loads. The first use of one reads it back from the GPU, which
+## costs up to 30 ms a mesh when it happens during play.
+static func warm_gear() -> void:
+	if _gear_warmed:
+		return
+	_gear_warmed = true
+	var held := {}
+	var worn := {}
+	for kit: Array in KIT_ITEMS.values():
+		for item: Array in kit:
+			(held if item[1] in ["Weapon", "Offhand"] else worn)["%s/%s.glb" % [GEAR, item[2]]] = true
+	held["%s/caveman/bone_club.glb" % GEAR] = true
+	for weapon: Dictionary in GameData.WEAPON_DEFS.values():
+		held[str(weapon.get("glb_path", ""))] = true
+		held[str(weapon.get("offhand_glb", ""))] = true
+	for armor: Dictionary in GameData.ARMOR_DEFS.values():
+		worn[str(armor.get("glb_path", ""))] = true
+	for group: Dictionary in [held, worn]:
+		group.erase("")
+		for path: String in group:
+			var model := _instantiate_model(path)
+			if model == null:
+				continue
+			for node in model.find_children("*", "MeshInstance3D", true, false):
+				var instance := node as MeshInstance3D
+				if instance.mesh != null and not instance.material_override is StandardMaterial3D:
+					_cached_geometry(instance, instance.mesh, is_same(group, held), false)
+			model.free()
+
+
 static func request_scenes(paths: PackedStringArray) -> int:
 	var started := 0
 	for path in paths:

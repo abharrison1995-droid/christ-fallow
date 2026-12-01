@@ -79,6 +79,7 @@ var _death_timer: float = 0.0
 var _death_fall_blend: float = 0.0
 var _knockback_vel: Vector3 = Vector3.ZERO
 var _last_anim_pos: Vector3 = Vector3.ZERO
+var _ridden_anim_dt := 0.0
 var _hp_fill: MeshInstance3D = null
 var _roam_target: Vector3 = Vector3.ZERO
 var _roam_wait: float = 1.5
@@ -378,13 +379,23 @@ func sync_ridden_transform(leader: Node3D, move_velocity: Vector3, delta: float)
 	velocity = move_velocity
 	_knockback_vel = Vector3.ZERO
 	GameState.spatial_index.update_wildlife(self)
-	_update_wildlife_animation(delta)
+	# A ground mount under an NPC rider poses on alternate ticks, as foot fighters do.
+	_ridden_anim_dt += delta
+	if flight == null and delta > 0.0 and leader.is_player_controlled != true and ((Engine.get_physics_frames() + livestock_id) & 1) != 0:
+		_tick_ridden_contact(delta)
+		return
+	_update_wildlife_animation(_ridden_anim_dt)
+	_ridden_anim_dt = 0.0
 	if flight != null and not flight.airborne():
 		Flight.rest(self, leader, delta)
 	var seat_position := _animal_pivot.to_global(_seat_offset)
 	if _seat_bone >= 0:
 		seat_position = _seat_skeleton.to_global(_seat_skeleton.get_bone_global_pose(_seat_bone) * _seat_offset)
 	leader.update_rider_seat(leader.to_local(seat_position))
+	_tick_ridden_contact(delta)
+
+
+func _tick_ridden_contact(delta: float) -> void:
 	var overhaul := GameState.get_overhaul_navigation()
 	if overhaul != null and delta > 0.0 and not Flight.is_airborne(self):
 		if _overhaul_motion == null:

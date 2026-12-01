@@ -3,6 +3,7 @@ extends SceneTree
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
 const SEED := 17394
 const SCENARIOS := ["opening", "settlement", "battle-on", "battle-off"]
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
@@ -13,6 +14,10 @@ const TRAVEL_DETAIL_MS := 40.0
 ## The routes do not join, so each new leg starts with a jump of several kilometres that play never makes. The
 ## chieftain waits at the start of each leg, unsampled, until terrain streaming and colony changes settle.
 const TRAVEL_JOIN_FRAME_LIMIT := 900
+const TRAVEL_MOUNTS := {"gallop": "DEER", "flight": "AZHDARCHID"}
+const TRAVEL_FLIGHT_HEIGHT := 50.0
+## Q6A: each side of the mounted battle has four Triceratops and six Deer or Boar riders among its 30.
+const BATTLE_MOUNTS := ["TRICERATOPS", "DEER", "BOAR", "TRICERATOPS", "DEER", "BOAR", "TRICERATOPS", "DEER", "BOAR", "TRICERATOPS"]
 const WORK_ROLES := [
 	GameData.Role.FORAGER, GameData.Role.LUMBERJACK, GameData.Role.STONEKNAPPER,
 	GameData.Role.BUILDER_CRAFTER, GameData.Role.FARMER, GameData.Role.HUNTER,
@@ -154,8 +159,11 @@ func _setup_travel() -> void:
 	var legs: Array[PackedVector2Array] = []
 	for route_id in TRAVEL_ROUTES:
 		legs.append(source.item_by_id(source.routes, route_id)["line"])
+	var mode := _option("--travel-mode", "foot")
 	var speed := float(_option("--travel-speed", "12"))
-	_travel = {"legs": legs, "leg": 0, "meters": 0.0, "start": 0.0, "speed": speed, "regions": PackedStringArray(),
+	if mode != "foot":
+		speed = _mount_for_travel(mode)
+	_travel = {"mode": mode,"legs": legs, "leg": 0, "meters": 0.0, "start": 0.0, "speed": speed, "regions": PackedStringArray(),
 		"settling": true, "join_frames": 0, "join_max": 0.0}
 	var line: PackedVector2Array = legs[0]
 	# Begin shortly before the first region change so the sample crosses it early.
@@ -166,6 +174,35 @@ func _setup_travel() -> void:
 	_travel["meters"] = maxf(0.0, meters - 160.0)
 	_travel["start"] = _travel["meters"]
 	_advance_travel(0.0)
+	if _option("--travel-pov", "third") == "first":
+		_state.player_controller.set_first_person(true)
+		_travel["first_person"] = true
+
+
+## Seat the chieftain and hold the ride keys, so the mount animates as it does in play. Returns the travel speed.
+func _mount_for_travel(mode: String) -> float:
+	var leader: CharacterBody3D = _state.get_faction_leader(0)
+	var pc: Node = _state.player_controller
+	_state.factions[0]["level"] = 14
+	var animal: CharacterBody3D = _state.world_node._spawn_animal(TRAVEL_MOUNTS[mode], leader.global_position)
+	animal.domesticate(0, leader.global_position)
+	animal.training_feeds = Farming.MOUNT_TRAINING
+	pc._mount_livestock(animal, true)
+	_hold(KEY_W)
+	if mode == "gallop":
+		_hold(KEY_SHIFT)
+		return load("res://scripts/entities/mounted_combat.gd").gallop_speed(leader, animal)
+	animal.flight.take_off(animal, leader)
+	animal.flight.phase = animal.flight.Phase.CRUISE
+	animal.flight.speed = Farming.FLIGHT_SPEED
+	return Farming.FLIGHT_SPEED
+
+
+func _hold(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	Input.parse_input_event(event)
 
 
 func _advance_travel(seconds: float) -> void:
@@ -190,7 +227,16 @@ func _advance_travel(seconds: float) -> void:
 	var leader: Node3D = _state.get_faction_leader(0)
 	var pc: Node = _state.player_controller
 	leader.global_position = _state.ground_for_overhaul(Vector3(point.x, 0.0, point.y)) + Vector3.UP * 0.04
-	leader.velocity = Vector3.ZERO
+	if _travel["mode"] == "foot":
+		leader.velocity = Vector3.ZERO
+	else:
+		# Every frame rides at full stamina. The mount must not stop, land or lose its rider mid-route.
+		var animal: CharacterBody3D = pc._mounted_animal
+		animal.mount_stamina = 1.0
+		if _travel["mode"] == "flight":
+			animal.flight_stamina = 1.0
+			leader.global_position.y += TRAVEL_FLIGHT_HEIGHT
+			animal.flight.heading = atan2(-ahead.x, -ahead.y)
 	_state.spatial_index.update_unit(leader)
 	if ahead.length_squared() > 0.01:
 		pc.cam_yaw = rad_to_deg(atan2(-ahead.x, -ahead.y))
@@ -201,6 +247,15 @@ func _advance_travel(seconds: float) -> void:
 	if seen.is_empty() or seen[-1] != region:
 		seen.append(region)
 		_travel["regions"] = seen
+
+
+func _travel_still_rides() -> bool:
+	var pc: Node = _state.player_controller
+	var leader: Node = _state.get_faction_leader(0)
+	if _travel["mode"] != "foot" and (not is_instance_valid(pc._mounted_animal) or leader._mounted != true
+			or leader.airborne != (_travel["mode"] == "flight")):
+		return false
+	return pc.is_first_person == (_travel.get("first_person") == true)
 
 
 func _counts() -> Array:
@@ -232,6 +287,8 @@ func _setup_battle_30(center: Vector3) -> bool:
 			fighter.is_raiding = fid == 1
 			fighter.raid_target_pos = center
 			_battle_fighters.append(fighter)
+			if "--mounted" in OS.get_cmdline_user_args() and i < BATTLE_MOUNTS.size():
+				_saddle_fighter(fighter, BATTLE_MOUNTS[i], center + Vector3((i - 4.5) * 3.0, 0.0, side * 10.0))
 	var raid_start: Vector3 = _state.ground_for_overhaul(center + Vector3.FORWARD * 4.0)
 	# The raid stays live independently of its distant home colony.
 	var group_id: int = _state.travelling_groups.launch_group(
@@ -239,10 +296,41 @@ func _setup_battle_30(center: Vector3) -> bool:
 	return group_id >= 0
 
 
+## A campaign builds the large-mount route layer once, on a worker, when its first large mount is ridden.
+func _build_large_layer() -> bool:
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	var began := Time.get_ticks_msec()
+	while not nav.agent(true).is_large_layer():
+		if Time.get_ticks_msec() - began > 120000:
+			return false
+		await process_frame
+	print("LARGE LAYER built in %.1f s" % ((Time.get_ticks_msec() - began) / 1000.0))
+	return true
+
+
+## A drilled rider behind the foot line. Both sides charge, so riders run through the melee and wheel.
+func _saddle_fighter(fighter: CharacterBody3D, species: String, point: Vector3) -> void:
+	var riding: Script = load("res://scripts/entities/ground_riding.gd")
+	_state.factions[fighter.faction_id]["level"] = 12
+	fighter.set_role_and_class(GameData.Role.WARRIOR, GameData.WarriorClass.SPEARMAN)
+	fighter.melee_rank = maxi(3, fighter.melee_rank)
+	fighter.recalculate_stats(true)
+	fighter.global_position = _state.ground_for_overhaul(point)
+	fighter.rotation.y = 0.0 if fighter.faction_id == 0 else PI
+	var animal: CharacterBody3D = _state.world_node._spawn_animal(species, fighter.global_position)
+	animal.domesticate(fighter.faction_id, fighter.global_position)
+	animal.training_feeds = Farming.MOUNT_TRAINING
+	riding.link(fighter, animal)
+	fighter.riding_drill = Farming.RIDING_DRILL_TIME
+	riding.mount(fighter, animal)
+	fighter.squad_order = GameData.SquadOrder.CHARGE
+
+
 func _battle_30_snapshot(label: String) -> bool:
 	var standing := [0, 0]
 	var swings := [0, 0]
 	var defenders := [0, 0]
+	var riders := [0, 0]
 	for fighter in _battle_fighters:
 		if not is_instance_valid(fighter) or fighter.is_dead or fighter.is_wounded:
 			continue
@@ -250,7 +338,11 @@ func _battle_30_snapshot(label: String) -> bool:
 		standing[fid] += 1
 		swings[fid] += int(fighter._npc_melee_swing != null)
 		defenders[fid] += int(fighter._npc_guard_remaining > 0.0)
-	print("BATTLE 30 %s standing=%s active contact swings=%s guards=%s" % [label, standing, swings, defenders])
+		riders[fid] += int(fighter._mounted == true)
+	print("BATTLE 30 %s standing=%s active contact swings=%s guards=%s riders=%s" % [label, standing, swings, defenders, riders])
+	if "--mounted" in OS.get_cmdline_user_args() and label != "after samples" and mini(riders[0], riders[1]) < BATTLE_MOUNTS.size() - 2:
+		push_error("The mounted battle must sample with its riders in the saddle.")
+		return false
 	return mini(standing[0], standing[1]) > 0 and swings[0] + swings[1] > 0
 
 
@@ -403,6 +495,9 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 					raw[key] = 0
 			last_objects = objects
 			last_terrain = terrain_now
+			if not _travel_still_rides():
+				push_error("The chieftain left the saddle, the air or the view being measured.")
+				return false
 			_advance_travel((now - last_time) / 1000000.0)
 		elapsed.append((now - last_time) / 1000.0)
 		if _travel.get("done") == true:
@@ -461,6 +556,7 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 		sim_ticks, wall_sec, sim_ticks / maxf(wall_sec * Engine.physics_ticks_per_second, 0.001),
 		Engine.max_physics_steps_per_frame])
 	if scenario == "travel":
+		print("TRAVEL mode=%s speed=%.1f m/s pov=%s" % [_travel["mode"], float(_travel["speed"]), _option("--travel-pov", "third")])
 		var hitches := elapsed.filter(func(sample: float) -> bool: return sample > TRAVEL_HITCH_MS).size()
 		print("TRAVEL distance=%.1f m regions=%s hitches over %.0f ms=%d" % [
 			float(_travel["meters"]) - float(_travel["start"]), ",".join(_travel["regions"]), TRAVEL_HITCH_MS, hitches])
@@ -495,6 +591,10 @@ func _run() -> void:
 		scenarios = SCENARIOS
 	elif selection == "battle":
 		scenarios = ["battle-on", "battle-off"]
+	if _option("--travel-mode", "foot") not in ["foot", "gallop", "flight"] or _option("--travel-pov", "third") not in ["third", "first"]:
+		push_error("Use --travel-mode=foot, gallop or flight and --travel-pov=third or first.")
+		quit(1)
+		return
 	if (selection not in ["all", "battle", "battle-30", "travel"] and selection not in SCENARIOS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
 		push_error("Use a valid scenario and sample counts. Wall-frame mode requires a display.")
 		quit(1)
@@ -552,6 +652,9 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 		_setup_settlement(camp)
 	elif scenario == "battle-30":
 		camp = _state.ground_for_overhaul(camp + Vector3(46.0, 0.0, 31.0))
+		if "--mounted" in OS.get_cmdline_user_args() and not await _build_large_layer():
+			push_error("The large-mount route layer did not finish building.")
+			return false
 		if not _setup_battle_30(camp):
 			push_error("Could not stage the rival travelling raid.")
 			return false

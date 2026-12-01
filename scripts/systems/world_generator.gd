@@ -13,6 +13,7 @@ const Sites = preload("res://scripts/systems/world_sites.gd")
 const RegionalDressing = preload("res://scripts/systems/regional_dressing.gd")
 const FordBed = preload("res://scripts/core/ford_bed.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
+const RIG_SCRIPT := "res://scripts/entities/crag_born_trial.gd"
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
 
@@ -331,6 +332,7 @@ func populate_new_world() -> void:
 	if is_instance_valid(GameState.player_controller):
 		GameState.player_controller.attach_leader(null)
 	_clear_dynamic_world()
+	load(RIG_SCRIPT).warm_gear()
 	_create_faction_controllers()
 	_spawn_resources_and_caves()
 	_spawn_wildlife()
@@ -710,6 +712,7 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 	if GameState.player_controller != null:
 		GameState.player_controller.exit_build_mode()
 		GameState.player_controller.attach_leader(null)
+	load(RIG_SCRIPT).warm_gear()
 	if starting_campaign:
 		_clear_dynamic_world()
 		_create_faction_controllers()

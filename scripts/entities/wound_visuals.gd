@@ -4,6 +4,7 @@ extends RefCounted
 const SHADER := preload("res://scripts/shaders/psx_unit_skinned.gdshader")
 const LIMIT := 8
 const LIFETIME := 60.0
+const REST_MESH := &"wound_rest_mesh"
 
 enum Surface { SKIN, FUR, SCALE, HIDE }
 
@@ -73,17 +74,15 @@ static func _with_rest_positions(source: Mesh) -> Mesh:
 	var cacheable := not source.resource_path.is_empty()
 	if cacheable and _mesh_cache.has(source):
 		return _mesh_cache[source]
+	# Units of a lineage share merged meshes without a path. The copy lives as long as its source.
+	if source.has_meta(REST_MESH):
+		return source.get_meta(REST_MESH)
 	var result := ArrayMesh.new()
 	for surface in source.get_surface_count():
 		var arrays := source.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var positions := PackedFloat32Array()
-		positions.resize(vertices.size() * 3)
-		for i in vertices.size():
-			positions[i * 3] = vertices[i].x
-			positions[i * 3 + 1] = vertices[i].y
-			positions[i * 3 + 2] = vertices[i].z
-		arrays[Mesh.ARRAY_CUSTOM0] = positions
+		# Vertices are three packed floats, which is the CUSTOM0 layout.
+		arrays[Mesh.ARRAY_CUSTOM0] = vertices.to_byte_array().to_float32_array()
 		var flags := Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		var bones: Variant = arrays[Mesh.ARRAY_BONES]
 		if bones != null and bones.size() == vertices.size() * 8:
@@ -92,6 +91,8 @@ static func _with_rest_positions(source: Mesh) -> Mesh:
 		result.surface_set_material(surface, source.surface_get_material(surface))
 	if cacheable:
 		_mesh_cache[source] = result
+	elif source is ArrayMesh:
+		source.set_meta(REST_MESH, result)
 	return result
 
 

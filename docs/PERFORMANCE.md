@@ -85,7 +85,58 @@ Discoveries, level-ups, recruitment and colony captures and releases cost 8–30
 
 ### O11 baseline
 
-O11 Steps 1–2 have gameplay and save regression results. The merged W30 figures above are the recorded frame reference entering O11. The Day 2 fix also re-established the pacing baseline through Day 5. [O11 merge and pacing checks](HANDOFF.md#o11-merge-checks)
+The merged W30 figures above are the recorded frame reference entering O11. The Day 2 fix also re-established the pacing baseline through Day 5. [O11 merge and pacing checks](HANDOFF.md#o11-merge-checks)
+
+## O11 Step 12 mounted battles and travel
+
+**The Q6A battle budget is missed. Travel passes in its latest runs.** The runs used the AMD host, 1600×900, default settings and uncapped wall frames. They use the launcher variables in [Reproduce the measurements](#reproduce-the-measurements).
+
+```powershell
+& $runner -Id q6a-mounted -Project $project -QuitFrames 60000 -Script $script -Realtime -CaseArgs @('--scenario=battle-30', '--warmup=45', '--samples=300', '--mounted')
+& $runner -Id o11-flight -Project $project -QuitFrames 60000 -Script $script -Realtime -CaseArgs @('--scenario=travel', '--warmup=45', '--samples=20000', '--travel-mode=flight', '--travel-pov=first')
+& $runner -Id o11-gallop -Project $project -QuitFrames 60000 -Script $script -Realtime -CaseArgs @('--scenario=travel', '--warmup=45', '--samples=20000', '--travel-mode=gallop', '--travel-pov=third')
+```
+
+### Mounted battle
+
+Each side has 30 fighters. In the mounted case 4 ride Triceratops and 6 ride Deer or Boar. Wall times are median / p95 / max. The other columns are medians.
+
+| Case | Wall ms | Physics tick ms | GPU ms | Draw calls |
+| --- | --- | --- | --- | --- |
+| Foot control before the optimisation (`s12b1-foot`) | 18.8 / 31.2 / 87.6 | 7.74 | 9.8 | 1,953 |
+| Mounted before the optimisation (`s12b1-mounted`) | 44.8 / 119.2 / 183.6 | 11.29 | 11.0 | 2,261 |
+| Foot control, final code (`s12v-foot1`) | 18.5 / 30.2 / 82.7 | 7.96 | 9.6 | 1,960 |
+| Foot control, final code (`s12v-foot2`) | 19.1 / 30.5 / 83.9 | 8.18 | 9.7 | 1,947 |
+| Mounted, final code (`s12v-mounted1`) | 51.9 / 124.8 / 181.9 | 11.11 | 29.4 | 2,233 |
+| Mounted, final code (`s12v-mounted2`) | 33.1 / 46.9 / 60.1 | 10.57 | 10.4 | 2,262 |
+| Mounted, final code (`s12w-mounted3`) | 34.3 / 52.4 / 108.7 | 10.47 | 10.4 | 2,263 |
+| Mounted, final code (`s12w-mounted4`) | 32.1 / 47.4 / 90.2 | 10.22 | 10.4 | 2,235 |
+
+`s12v-mounted1` drew about the same number of calls at nearly three times the GPU time. The cause was not found. Every run held a simulation rate of 1.00 to two decimals. In fixed-step runs the mounted scene tick fell from 12.18 ms to between 9.07 and 9.37 ms, and the foot tick from 6.39 ms to 5.96 ms. The remaining cost over the foot battle is spread over about 20 items, including rider moves, seat updates and neighbour queries.
+
+### Gallop and flight travel
+
+Each run samples 20,000 frames. Flight runs at 14 m/s and 50 m up on the azhdarchid. The gallop runs at 13.8 m/s on a Deer.
+
+| Case | Wall ms (median / p95 / max) | Frames over 50 ms | Distance |
+| --- | --- | --- | --- |
+| Flight, first person (`s12v-flight-first`) | 12.4 / 16.4 / 38.2 | 0 | 3,584 m |
+| Flight, third person (`s12v-flight-third`) | 13.2 / 16.6 / 31.2 | 0 | 3,725 m |
+| Gallop, first person (`s12v-gallop-first`) | 12.6 / 16.8 / 56.3 | 1 | 3,564 m |
+| Gallop, first person, repeated (`s12w-gallop-first`) | 12.2 / 16.4 / 31.0 | 0 | 3,457 m |
+| Gallop, third person (`s12v-gallop-third`) | 11.3 / 15.5 / 38.0 | 0 | 3,178 m |
+| On foot at 24 m/s, W30 (`s12v-travel-foot`) | 11.8 / 16.8 / 34.0 | 0 | 5,856 m |
+
+The 56.3 ms frame had one physics tick, 12.8 ms of GPU time and no new object, terrain mesh or game event. Its cause was not found, and it did not recur in the repeat.
+
+Before the gear warm-up, three first-person flights peaked at 62.9, 46.5 and 53.5 ms, each as the ridge colony finished its staged release. Timing a further run showed its first Hunter and Builder merging three gear meshes for the first time, at 9–30 ms each.
+
+### Changes
+
+- **Riders.** An NPC rider on clear, open ground moves by a swept check in `move_open_ground_rider()`. In a diagnostic battle 82% of rider steps used it. The rest fell back to `move()` near other bodies. Riders and their ground mounts pose on alternate ticks, as foot fighters do. Trample checks for NPC riders also run on alternate ticks.
+- **Charge passes.** The bodies a rider rides through are a set, settled every eighth tick.
+- **Wounds.** Units that share a merged mesh share its wound copy. Before, each unit's first wound rebuilt it with a 2–15 ms readback.
+- **Gear.** `warm_gear()` merges every kit and equipment mesh once per process while a campaign loads. It took 220 ms. Merged meshes now read each source surface once instead of twice.
 
 ## O5 engine frame breakdown
 
