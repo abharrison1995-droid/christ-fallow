@@ -5,6 +5,7 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const Upkeep = preload("res://scripts/core/colony_upkeep.gd")
 const Save = preload("res://scripts/core/campaign_save.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
+const Gate = preload("res://scripts/core/standing_stone_gate.gd")
 const PROBE := "user://riding-drill-v5.json"
 
 ## Loaded at run time, because it compiles against the GameState autoload.
@@ -368,7 +369,56 @@ func _verify_riders() -> void:
 		rider.queue_free()
 	heavy.queue_free()
 	walker.queue_free()
-	await physics_frame
+	await _verify_large_rider(field)
+
+
+func _verify_large_rider(field: Vector3) -> void:
+	var foot: RefCounted = _state.get_overhaul_navigation()
+	var rider := _mounted_warrior("TRICERATOPS", field + Vector3(0, 0, 14))
+	for i in range(3600):
+		if rider.agent_navigation() != foot:
+			break
+		await process_frame
+	var large: RefCounted = rider.agent_navigation()
+	if not _check(large != foot and large.is_large_layer(), "A Triceratops rider gets the large-mount routes"):
+		return
+	var line: Array[Node3D] = [_colony.spawn_building("STANDING_STONE_GATE", _state.ground_for_overhaul(field))]
+	for step in [-3, -2, -1, 1, 2, 3]:
+		line.append(_colony.spawn_building("PALISADE_WALL", _state.ground_for_overhaul(field + Vector3(4.0 * step, 0, 0))))
+	for i in range(4):
+		await physics_frame
+	for i in range(600):
+		if foot.idle() and large.idle():
+			break
+		await process_frame
+	var goal: Vector3 = _state.ground_for_overhaul(field + Vector3(0, 0, -14))
+	_check(not large.can_traverse(rider.global_position, goal), "A live gate blocks the large-mount line")
+	rider.squad_order = GameData.SquadOrder.HOLD
+	rider.hold_position = goal
+	rider._nav_revision = -1
+	var crossed := false
+	var furthest := 0.0
+	var last: Vector3 = rider.global_position
+	for i in range(2400):
+		await physics_frame
+		furthest = maxf(furthest, absf(rider.global_position.x - field.x))
+		crossed = crossed or Gate.crosses_span(line[0], last, rider.global_position)
+		last = rider.global_position
+		if _flat(rider.global_position - goal) < 2.5:
+			break
+	print("LARGE RIDER detour %.1f m, %.1f m from the goal" % [furthest, _flat(rider.global_position - goal)])
+	_check(_flat(rider.global_position - goal) < 2.5 and not crossed and furthest > 10.0,
+		"A Triceratops rider goes around the gate and its walls")
+	var planner: Script = load("res://scripts/core/map_route_planner.gd")
+	_check(planner._rides_large_mount(_state) == false, "World Map routes stay on foot rules while the chieftain walks")
+	var animal: Node3D = rider._bonded_mount
+	_riding.release(rider)
+	animal.queue_free()
+	rider.queue_free()
+	for building in line:
+		building.queue_free()
+	for i in range(3):
+		await physics_frame
 
 
 func _verify_charge(rider: CharacterBody3D, leader: Node3D, field: Vector3) -> void:

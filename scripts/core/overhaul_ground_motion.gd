@@ -3,6 +3,7 @@ extends RefCounted
 
 const Navigation = preload("res://scripts/core/overhaul_navigation.gd")
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
 const LAVA_DAMAGE := 8.0
 const LAVA_TICK := 0.4
 const FOOT_CONTACT_M := 0.42
@@ -13,6 +14,8 @@ const REST_REFRESH_TICKS := 24
 const NPC_MIN_SEP := 0.74
 const NPC_MIN_SEP_SQ := NPC_MIN_SEP * NPC_MIN_SEP
 const NPC_BLD_CLEARANCE := 0.38
+const STEEP_PROBE_M := 1.0
+const REFUSAL_FRAMES := 90
 ## Capsule radius plus one step of travel beyond a building collider's reach.
 const BUILDING_CONTACT_MARGIN := 1.2
 
@@ -25,6 +28,8 @@ var _open_rest_pos := Vector3.INF
 var _open_rest_rev := -1
 var _last_ray_pos := Vector3.INF
 var _last_ground_y := NAN
+var _refusal := ""
+var _refusal_frame := -REFUSAL_FRAMES
 
 
 func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, spatial_index: RefCounted = null) -> bool:
@@ -129,7 +134,23 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 	return true
 
 
-func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool = false, velocity_scale: float = 1.0) -> void:
+## Why the ground last stopped a large mount: "steep", "deep" or "" once the rider has moved on.
+func refusal() -> String:
+	return _refusal if Engine.get_physics_frames() - _refusal_frame < REFUSAL_FRAMES else ""
+
+
+func _refuse(reason: String) -> void:
+	_refusal = reason
+	_refusal_frame = Engine.get_physics_frames()
+
+
+static func climbs_too_steeply(nav: Navigation, from: Vector3, direction: Vector3) -> bool:
+	var rise := nav.ground(from + direction * STEEP_PROBE_M).y - nav.ground(from).y
+	return rise > tan(deg_to_rad(Farming.LARGE_MOUNT_SLOPE_DEGREES)) * STEEP_PROBE_M + 0.01
+
+
+func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool = false, velocity_scale: float = 1.0,
+		large_mount: bool = false) -> void:
 	var from := body.global_position
 	var velocity := body.velocity
 	var resting := allow_rest and velocity.is_zero_approx()
@@ -137,18 +158,25 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 	if resting and from == _rest_position and nav.revision == _rest_revision and frame < _rest_refresh_frame:
 		_lava_remaining = maxf(0.0, _lava_remaining - delta)
 		return
-	var current := nav.contact_flags(from) & TERRAIN_HAZARDS
+	var wade := Farming.LARGE_MOUNT_WADE_DEPTH if large_mount else Terrain.MAX_WADE_DEPTH
+	var current := nav.contact_flags(from, wade) & TERRAIN_HAZARDS
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var touch := current
 	var step_dt := delta * velocity_scale
 	if not horizontal.is_zero_approx():
 		var destination := from + horizontal * step_dt
-		touch |= nav.contact_flags(destination) & TERRAIN_HAZARDS
+		touch |= nav.contact_flags(destination, wade) & TERRAIN_HAZARDS
+		var steep := large_mount and climbs_too_steeply(nav, from, horizontal.normalized())
+		if large_mount:
+			if steep:
+				_refuse("steep")
+			elif (touch & ~current & Terrain.DEEP_WATER) != 0:
+				_refuse("deep")
 		var terrain := nav.terrain_flags(nav.world_to_cell(destination))
 		var surface := nav.ground(from).y
 		var rise := nav.ground(destination).y - surface
 		var step_limit := tan(deg_to_rad(Terrain.MAX_SLOPE_DEGREES)) * horizontal.length() * step_dt + 0.01
-		if (touch & ~current) != 0 or (not body.is_on_floor() and (terrain & Terrain.SLOPE) != 0 and absf(rise) > step_limit):
+		if (touch & ~current) != 0 or steep or (not body.is_on_floor() and (terrain & Terrain.SLOPE) != 0 and absf(rise) > step_limit):
 			velocity.x = 0.0
 			velocity.z = 0.0
 			body.velocity = velocity
@@ -173,7 +201,7 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 		body.global_position = after
 		body.velocity.y = maxf(body.velocity.y, 0.0)
 	if after != from:
-		touch |= nav.contact_flags(after) & TERRAIN_HAZARDS
+		touch |= nav.contact_flags(after, wade) & TERRAIN_HAZARDS
 	_tick_lava(body, (touch & Terrain.LAVA) != 0, floor.y, step_dt)
 	if resting and touch == 0 and body.is_on_floor() \
 			and body.get_platform_velocity().is_zero_approx() and absf(from.y - floor.y) <= 0.06 \

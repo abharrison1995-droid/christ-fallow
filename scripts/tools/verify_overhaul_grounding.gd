@@ -91,6 +91,7 @@ func _run() -> void:
 	await _check_camera_and_walk()
 	await _check_build()
 	await _check_mount()
+	await _check_large_mount_limits()
 	await _check_wildlife_and_hazards()
 	await _check_cached_steering()
 	_finish()
@@ -112,7 +113,7 @@ func _check(ok: bool, label: String) -> void:
 		print("PASS ", label)
 	else:
 		_failures += 1
-		push_error(label)
+		push_error("FAIL " + label)
 
 
 func _ground(at: Vector2) -> Vector3:
@@ -126,6 +127,140 @@ func _spawn_human(at: Vector2, leader: bool) -> CharacterBody3D:
 	actor.setup({"faction_id": 0, "pos": Vector3(at.x, 0.0, at.y), "is_leader": leader,
 		"lineage": GameData.Lineage.CRAG_BORN, "role": GameData.Role.WARRIOR})
 	return actor
+
+
+func _ride(species: String, at: Vector2, direction: Vector2) -> CharacterBody3D:
+	_leader.global_position = _ground(at)
+	_leader.velocity = Vector3.ZERO
+	await _settle()
+	var animal := CharacterBody3D.new()
+	animal.set_script(_wildlife_script)
+	_game.wildlife_container.add_child(animal)
+	animal.setup(species, Vector3(at.x, 0.0, at.y))
+	animal.domesticate(0, animal.global_position)
+	animal.training_feeds = Farming.MOUNT_TRAINING
+	animal.rotation.y = atan2(-direction.x, -direction.y)
+	_leader.global_position = _ground(at - direction * 1.2)
+	_player.cam_yaw = rad_to_deg(atan2(-direction.x, -direction.y))
+	_key(KEY_E, true)
+	_key(KEY_E, false)
+	await _physics_frames(4)
+	_check(_player.is_mounted() and _player._mounted_animal == animal, "E mounts the %s" % species)
+	return animal
+
+
+func _leave(animal: CharacterBody3D) -> void:
+	if _player.is_mounted():
+		_player.dismount_from(animal)
+	animal.free()
+	await _physics_frames(2)
+
+
+## An easy run-up onto a slope a person can climb and a large mount cannot.
+func _steep_approach() -> Dictionary:
+	var tried := [0, 0]
+	for z in range(-2400, 2400, 11):
+		for x in range(-2400, 2400, 11):
+			var at := Vector2(x, z)
+			var rise := Vector2(_ground(at + Vector2(1, 0)).y - _ground(at - Vector2(1, 0)).y,
+				_ground(at + Vector2(0, 1)).y - _ground(at - Vector2(0, 1)).y) * 0.5
+			var slope := rad_to_deg(atan(rise.length()))
+			if slope < 31.0 or slope > 38.0:
+				continue
+			var direction := rise.normalized()
+			tried[0] += 1
+			var run: Array[float] = []
+			for metre in range(0, 18):
+				run.append(rad_to_deg(atan(_ground(at + direction * (metre - 11.0)).y - _ground(at + direction * (metre - 12.0)).y)))
+			for steep in range(4, 14):
+				if run[steep] <= 30.5 or run[steep + 1] <= 30.5 or run[steep + 2] <= 30.5:
+					continue
+				var clear := true
+				for metre in range(steep - 4, steep + 5):
+					var sample := _ground(at + direction * (metre - 12.0))
+					if ((_nav.terrain_flags(_nav.world_to_cell(sample)) | _nav.contact_flags(sample)) & (Walkability.BLOCKING | Walkability.SHALLOWS)) != 0 or (metre <= steep + 3 and run[metre] > 39.0) or (metre < steep and run[metre] > 29.5):
+						clear = false
+						break
+				if clear:
+					var start := at + direction * (steep - 16.0)
+					return {"at": start, "direction": direction, "limit_y": _ground(start + direction * 4.0).y}
+				tried[1] += 1
+				break
+	print("STEEP SEARCH ", tried)
+	return {}
+
+
+func _check_large_mount_limits() -> void:
+	_game.factions[0]["level"] = 12
+	var origin := _leader.global_position
+	var site := _steep_approach()
+	if site.is_empty():
+		_check(false, "Crown Ridges has a 32-38 degree climb with an easy run-up")
+		return
+	var at: Vector2 = site["at"]
+	var direction: Vector2 = site["direction"]
+	print("STEEP SITE ", at, " ", direction)
+	var animal := await _ride("TRICERATOPS", at, direction)
+	_check(_leader.is_on_large_mount, "the rider carries the large mount class")
+	var limit_y: float = site["limit_y"]
+	await _walk(240)
+	var climbed: float = _nav.ground(_leader.global_position).y - limit_y
+	_check(climbed > -1.5 and climbed < 0.6, "a Triceratops stops at a climb over 30 degrees (%.2f m)" % climbed)
+	_check(_player.get_mount_refusal() == "Too steep for a Triceratops", "the refused climb names the reason")
+	await _physics_frames(20)
+	_check(_hud._javelin_label.text == "Too steep for a Triceratops", "the HUD explains the refused climb (%s)" % _hud._javelin_label.text)
+	await _physics_frames(100)
+	_check(_player.get_mount_refusal().is_empty(), "the explanation clears")
+	await _leave(animal)
+	animal = await _ride("DEER", at, direction)
+	await _walk(240)
+	climbed = _nav.ground(_leader.global_position).y - limit_y
+	_check(not _leader.is_on_large_mount and climbed > 0.8, "a Deer climbs the same slope (%.2f m)" % climbed)
+	await _leave(animal)
+
+	var shore := _wade_site()
+	if shore.is_empty():
+		_check(false, "Lake Reedwater has a wading shore")
+	else:
+		print("WADE SITE ", shore)
+		for species: String in ["TRICERATOPS", "DEER"]:
+			animal = await _ride(species, shore["at"], shore["direction"])
+			await _walk(420)
+			var deepest: float = shore["surface"] - _nav.ground(_leader.global_position).y
+			var limit := 1.2 if species == "TRICERATOPS" else 0.8
+			_check(deepest > limit - 0.2 and deepest <= limit + 0.05, "a %s wades to %.1f m (%.2f m)" % [species, limit, deepest])
+			if species == "TRICERATOPS":
+				_check(_player.get_mount_refusal() == "Too deep for a Triceratops", "the refused ford names the reason")
+			await _leave(animal)
+	_leader.global_position = origin
+	_leader.velocity = Vector3.ZERO
+	await _settle()
+
+
+func _wade_site() -> Dictionary:
+	for barrier in _layout.barriers:
+		if barrier["kind"] != "lake":
+			continue
+		var surface := float(barrier["surface_y_m"])
+		for step in range(32):
+			var out := Vector2.RIGHT.rotated(TAU * step / 32.0)
+			var center := Vector2(2480, 80)
+			var direction := -out
+			for metre in range(0, 700):
+				var at := center + out * (700.0 - metre)
+				if surface - _ground(at).y < 0.1 or (_nav.contact_flags(_ground(at)) & Walkability.SHALLOWS) == 0:
+					continue
+				# A gentle bed reaches 1.3 m of water within 40 m.
+				var previous := _ground(at).y
+				for reach in range(1, 41):
+					var bed := _ground(at + direction * float(reach)).y
+					if previous - bed > 0.35 or bed - previous > 0.2:
+						break
+					if surface - bed > 1.35:
+						return {"at": at - direction * 2.0, "direction": direction, "surface": surface}
+					previous = bed
+				break
+	return {}
 
 
 func _spawn_deer(at: Vector2) -> CharacterBody3D:

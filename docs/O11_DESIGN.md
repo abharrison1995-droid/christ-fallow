@@ -1,6 +1,6 @@
 # O11 Mounted Units — Design Brief
 
-**Status: approved by the owner on 30 November 2026; Steps 1–5 implemented.** The owner approved the brief at `dda30dd` as proposed, with the eight points it listed and a ninth about forced landings. They are decisions [C1–C9](#confirmed-points). Prepared on `codex/o11-mounted-units` from `84a8a28`. The owner answered the [O11 interview](O11_INTERVIEW_DRAFT.md#owner-interview) on 29 November 2026 and the six follow-up questions on 30 November 2026. Items marked **Decided** restate the owner's answers. Items marked *(proposed)* began as agent proposals and were approved with the brief. The label is kept to show where each came from. O10 (`overhaul-o10`), the Day 2 wipe-out fix (`373044e`), and UI/UX v2 (`7e79aab`) are now merged on `overhaul`, along with [steps 1 and 2](#implementation-steps) (`18d9766`), and Step 3 adds the live species and blockouts on `overhaul`. [O11 scope](OVERHAUL_PLAN.md#o11--mounted-units) · [Interview findings](O11_INTERVIEW_DRAFT.md#findings) · [P26](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions)
+**Status: approved by the owner on 30 November 2026; Steps 1–6 implemented.** The owner approved the brief at `dda30dd` as proposed, with the eight points it listed and a ninth about forced landings. They are decisions [C1–C9](#confirmed-points). Prepared on `codex/o11-mounted-units` from `84a8a28`. The owner answered the [O11 interview](O11_INTERVIEW_DRAFT.md#owner-interview) on 29 November 2026 and the six follow-up questions on 30 November 2026. Items marked **Decided** restate the owner's answers. Items marked *(proposed)* began as agent proposals and were approved with the brief. The label is kept to show where each came from. O10 (`overhaul-o10`), the Day 2 wipe-out fix (`373044e`), and UI/UX v2 (`7e79aab`) are now merged on `overhaul`, along with [steps 1 and 2](#implementation-steps) (`18d9766`), and Step 3 adds the live species and blockouts on `overhaul`. [O11 scope](OVERHAUL_PLAN.md#o11--mounted-units) · [Interview findings](O11_INTERVIEW_DRAFT.md#findings) · [P26](CURRENT_FEATURES.md#progression-and-settlement-interview-decisions)
 
 ## Owner decisions
 
@@ -25,6 +25,7 @@
 | Q5 | A | 880 XP to Level 13 and 960 XP to Level 14, for totals of 5,590 and 6,550. |
 | Q6 | A | The 30-versus-30 gate gains a mounted case. Each side fields 4 Triceratops and 6 Deer or Boar riders among its 30, and the battle holds 60 fps. |
 | C1–C9 | Approved | The [confirmed points](#confirmed-points), including the forced-landing exception to 9A. |
+| C10–C13 | Approved | The Step 7 gallop, stamina and large-mount damage values, and the Step 8 flyer eye offset. Answered on 1 December 2026. |
 
 The owner's follow-up reply, verbatim: "q1.A But top level chieftan can ride a pterodactyl. / Q2.A / Q3.B, but chieftan can fly for longer and 1st person. / Q4.A / Q5.A / Q6.A". The options are under [Answered follow-up questions](#answered-follow-up-questions).
 
@@ -288,9 +289,9 @@ The asset lane owns these. Gameplay uses procedural placeholders until gallery G
 
 ## Implementation steps
 
-The owner approved the steps on 30 November 2026. Steps 1 and 2 landed in `overhaul` at `18d9766`, O10 is merged (`overhaul-o10`), and Steps 3–12 proceed directly on `overhaul`. Each step ends with its focused verifier. [Step 3](HANDOFF.md#o11-step-3-checks), [Step 4](HANDOFF.md#o11-step-4-checks) and [Step 5](HANDOFF.md#o11-step-5-checks) verification
+The owner approved the steps on 30 November 2026. Steps 1 and 2 landed in `overhaul` at `18d9766`, O10 is merged (`overhaul-o10`), and Steps 3–12 proceed directly on `overhaul`. Each step ends with its focused verifier. [Step 3](HANDOFF.md#o11-step-3-checks), [Step 4](HANDOFF.md#o11-step-4-checks), [Step 5](HANDOFF.md#o11-step-5-checks) and [Step 6](HANDOFF.md#o11-step-6-checks) verification
 
-1. **Rules and data.** `farming_rules.gd` gains `MOUNT_RULES` for all six species, with levels, mount classes, rider eligibility, bond caps, rations and turn rates. It also gains the drill length, flight parameters and the chieftain's ×1.5 endurance on the bird. The new species and the Roost are registered in the live tables with steps 3 and 8, so that nothing is advertised before it exists. Step 3 sets the approved blockout seats and normalized stamina field. Gallop speeds and stamina budgets need owner approval for Step 7. First-person eye offsets need approval for Step 8.
+1. **Rules and data.** `farming_rules.gd` gains `MOUNT_RULES` for all six species, with levels, mount classes, rider eligibility, bond caps, rations and turn rates. It also gains the drill length, flight parameters and the chieftain's ×1.5 endurance on the bird. The new species and the Roost are registered in the live tables with steps 3 and 8, so that nothing is advertised before it exists. Step 3 sets the approved blockout seats and normalized stamina field. The owner approved the Step 7 gallop and stamina values and the Step 8 eye offset as [C10–C13](#confirmed-points).
 2. **Levels 13 and 14.** `perk_system.gd` sets `MAX_LEVEL := 14` and adds two `LEVEL_XP` steps. `campaign_save.gd` adds the Level 12 XP credit. `perks_drawer.gd` gains the next-mount line. The level-12 verifiers are updated.
 3. **Species in the world.** `game_data.gd` gains the three `WILDLIFE_DATA` entries. `farming_rules.gd` adds Triceratops to `MOUNTS` and `TAME_CHANCES`, which shows it in the Perks drawer. The two flyers join those tables with step 8. `world_placement.gd` gains Triceratops herds and the two nest types. `world_generator.gd` spawns them. `world_mesh_builder.gd` adds procedural blockouts with seats and hit-zone fallbacks. `wildlife_entity.gd` gains species profiles, `livestock_id`, the new snapshot fields and flight state.
 4. **Bonds, drill and upkeep.** `human_unit.gd` gains NPC rider mode, visible weapons while mounted and bond and drill fields. `unit_ai_routines.gd` gains riding drill, collecting the mount from the pen and returning it at dusk. `colony_drawer.gd` gains Assign Rider. `colony_upkeep.gd` charges mount rations. `building_entity.gd` exempts trained mounts from pen feeding.
@@ -371,6 +372,13 @@ The owner confirmed these on 30 November 2026, along with every number marked *(
 - **C7. Triceratops cap (3B).** The cap of four counts warriors' bonds. The chieftain's own Triceratops is extra.
 - **C8. Rival leaders stay on foot.** Rival cavalry and rival flying scouts are in. Rival leaders riding or flying are out.
 - **C9. Forced landings (exception to 9A).** A forced landing avoids hostile camps where it can, and may come down inside one when no other dry walkable cell exists.
+
+The owner answered these on 1 December 2026, before Step 7.
+
+- **C10. Gallop speed.** A gallop is 1.40 times the riding speed. At a 6 m/s walk that is Deer 13.3, Boar 11.1, Triceratops 10.5 and Mammoth 9.7 m/s.
+- **C11. Mount stamina.** A full pool lasts 20 s of gallop for Deer, 16 s for Boar, 14 s for Triceratops and 12 s for Mammoth. An empty pool refills in 30 s away from a gallop, and a new gallop needs 15%. NPC riders gallop on Charge orders with the same pool.
+- **C12. Large-mount damage.** At full gallop a trample deals 10 with knockback 5, and the horn charge deals 40 with knockback 11, before armour.
+- **C13. Flyer eye.** Both flyers place the first-person eye 0.10 m above the seated eye and 0.10 m back, checked again at GA.
 
 ## Answered follow-up questions
 

@@ -147,6 +147,7 @@ var bonded_mount_id := 0
 var riding_drill := 0.0
 var _bonded_mount: CharacterBody3D
 var _mount_steering: MountedSteering
+var is_on_large_mount := false
 var _hold_heading := Vector3.ZERO
 var _collider: CollisionShape3D
 var _foot_shape: CapsuleShape3D
@@ -525,8 +526,11 @@ func _apply_first_person_shadow_mode() -> void:
 	Visuals._apply_first_person_shadow_mode(self)
 
 
-func set_mounted(mount_shape: CapsuleShape3D, leg_spread: float = 0.0) -> void:
+func set_mounted(mount_shape: CapsuleShape3D, leg_spread: float = 0.0, species: String = "") -> void:
 	_mounted = mount_shape != null
+	is_on_large_mount = _mounted and Farming.is_large_mount(species)
+	if is_on_large_mount:
+		agent_navigation()
 	if _mount_steering != null:
 		_mount_steering.clear_passing(self)
 	_mount_steering = MountedSteering.new(self) if _mounted else null
@@ -1929,11 +1933,21 @@ func move_on_ground(delta: float, velocity_scale: float = 1.0) -> void:
 		_overhaul_motion = OverhaulMotion.new()
 		floor_max_angle = deg_to_rad(40.0)
 		floor_snap_length = 0.48
-	_overhaul_motion.move(self, nav, delta, not is_player_controlled, velocity_scale)
+	_overhaul_motion.move(self, nav, delta, not is_player_controlled, velocity_scale, is_on_large_mount)
+
+
+## The route layer for this unit on foot or on its current mount.
+func agent_navigation() -> RefCounted:
+	var overhaul := GameState.get_overhaul_navigation()
+	return overhaul.agent(is_on_large_mount) if overhaul != null else null
+
+
+func ground_refusal() -> String:
+	return _overhaul_motion.refusal() if _mounted and _overhaul_motion != null else ""
 
 
 func _nav_waypoint(target_pos: Vector3) -> Vector3:
-	var overhaul := GameState.get_overhaul_navigation()
+	var overhaul := agent_navigation()
 	if overhaul != null:
 		if _overhaul_route == null:
 			_overhaul_route = OverhaulRoute.new()

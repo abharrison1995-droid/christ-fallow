@@ -11,6 +11,7 @@ const CLUSTER_COUNT := (CELL_COUNT + CLUSTER_SIDE - 1) / CLUSTER_SIDE
 const ORIGIN := Heightfield.ORIGIN
 const MAX_SLOPE_DEGREES := 40.0
 const MAX_WADE_DEPTH := 0.8
+const Farming = preload("res://scripts/core/farming_rules.gd")
 const CELL_HALF_DIAGONAL := 2.828427125
 
 enum { SLOPE = 1, CLIFF = 2, DEEP_WATER = 4, LAVA = 8, SHALLOWS = 16, OUTSIDE = 32 }
@@ -33,12 +34,12 @@ class Footprint:
 			return Geometry2D.is_point_in_polygon(point, outline)
 		return point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point, a, b)) < radius_squared
 
-	func flags_at(point: Vector2, surface_y: float) -> int:
+	func flags_at(point: Vector2, surface_y: float, wade: float) -> int:
 		if not covers(point):
 			return 0
 		if flag == DEEP_WATER:
 			var depth := water_y - surface_y
-			return DEEP_WATER if depth > MAX_WADE_DEPTH else (SHALLOWS if depth > 0.0 else 0)
+			return DEEP_WATER if depth > wade else (SHALLOWS if depth > 0.0 else 0)
 		for opening in openings:
 			var radius: float = opening["radius_m"]
 			if point.distance_squared_to(opening["at"]) <= radius * radius:
@@ -70,11 +71,17 @@ class Footprint:
 
 var heightfield: Heightfield
 var cells := PackedByteArray()
+var max_slope_degrees := MAX_SLOPE_DEGREES
+var max_wade := MAX_WADE_DEPTH
+## True for the large-mount layer, whose routes end near a goal the mount cannot stand on.
+var large := false
 var _features: Dictionary = {}
 
 
 func _init(layout: Layout, source: Heightfield) -> void:
 	heightfield = source
+	if layout == null:
+		return
 	for barrier in layout.barriers:
 		var type: String = barrier["kind"]
 		var flag := LAVA if type == "lava" else (DEEP_WATER if type in ["river", "lake"] else CLIFF)
@@ -120,6 +127,16 @@ static func cell_center(cell: Vector2i) -> Vector2:
 	return ORIGIN + (Vector2(cell) + Vector2.ONE * 0.5) * CELL_SIZE
 
 
+## An unbaked copy with the large-mount slope and wade limits, over the same heights and footprints.
+func large_layer() -> RefCounted:
+	var layer: RefCounted = get_script().new(null, heightfield)
+	layer.large = true
+	layer.max_slope_degrees = Farming.LARGE_MOUNT_SLOPE_DEGREES
+	layer.max_wade = Farming.LARGE_MOUNT_WADE_DEPTH
+	layer._features = _features
+	return layer
+
+
 func _register_feature(footprint: Footprint) -> void:
 	# A corner probe can land exactly on the next cluster's first sample.
 	var start := cluster_for(cell_for(footprint.bounds.position - Vector2.ONE * CELL_SIZE)).max(Vector2i.ZERO)
@@ -134,7 +151,7 @@ func _register_feature(footprint: Footprint) -> void:
 
 func bake() -> void:
 	cells.resize(CELL_COUNT * CELL_COUNT)
-	var gradient := tan(deg_to_rad(MAX_SLOPE_DEGREES)) * Heightfield.TILE_SPACING / Heightfield.HEIGHT_UNIT
+	var gradient := tan(deg_to_rad(max_slope_degrees)) * Heightfield.TILE_SPACING / Heightfield.HEIGHT_UNIT
 	var slope_limit := floori(gradient * gradient)
 	var north := heightfield.sample_row(0)
 	var empty: Array = []
@@ -176,7 +193,7 @@ static func _steep(a: int, b: int, c: int, d: int, limit: int) -> bool:
 	return east * east + south * south > limit or west * west + north * north > limit
 
 
-static func _feature_flags(cell: Vector2i, mid: int, lowest: int, features: Array) -> int:
+func _feature_flags(cell: Vector2i, mid: int, lowest: int, features: Array) -> int:
 	var result := 0
 	var corner := ORIGIN + Vector2(cell) * CELL_SIZE
 	var box := Rect2(corner, Vector2.ONE * CELL_SIZE)
@@ -185,10 +202,10 @@ static func _feature_flags(cell: Vector2i, mid: int, lowest: int, features: Arra
 		if not feature.bounds.intersects(box, true) or not feature.reaches_cell(center):
 			continue
 		if feature.flag == DEEP_WATER:
-			if feature.water_y - lowest * Heightfield.HEIGHT_UNIT > MAX_WADE_DEPTH:
+			if feature.water_y - lowest * Heightfield.HEIGHT_UNIT > max_wade:
 				result |= DEEP_WATER
 			else:
-				result |= feature.flags_at(center, mid * Heightfield.HEIGHT_UNIT)
+				result |= feature.flags_at(center, mid * Heightfield.HEIGHT_UNIT, max_wade)
 		elif not feature.opening_covers_cell(center):
 			# A small part of the wall can cut a cell even when its center and corners are
 			# clear. Pad the shape and only remove cells fully inside the authored opening.
@@ -202,7 +219,7 @@ func flags(cell: Vector2i) -> int:
 
 ## Exact water, lava and authored cliff flags at a point. Tile slope and dynamic buildings are
 ## handled by the cell grid and physics, respectively.
-func contact_flags(point: Vector2) -> int:
+func contact_flags(point: Vector2, wade: float = max_wade) -> int:
 	var cell := cell_for(point)
 	if not inside(cell):
 		return OUTSIDE
@@ -215,7 +232,7 @@ func contact_flags(point: Vector2) -> int:
 	for feature: Footprint in features:
 		if feature.bounds.has_point(point):
 			var height := heightfield.height_at(point) if feature.flag == DEEP_WATER else 0.0
-			result |= feature.flags_at(point, height)
+			result |= feature.flags_at(point, height, wade)
 	return result
 
 

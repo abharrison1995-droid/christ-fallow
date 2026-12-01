@@ -11,6 +11,8 @@ static var _cached_path: PackedVector3Array = PackedVector3Array()
 
 static func plan_route(state: Node, from_world: Vector3, to_world: Vector3) -> Dictionary:
 	var nav: Variant = state.get("valley_nav") if state != null else null
+	if nav != null and nav.has_method("agent"):
+		nav = nav.agent(_rides_large_mount(state))
 	var exploration: Variant = state.get("map_exploration") if state != null else null
 	var fog_enabled: bool = exploration != null and exploration.get("enabled") == true
 
@@ -61,9 +63,12 @@ static func _compute_waypoints(nav: Variant, from_world: Vector3, to_world: Vect
 	if graph != null and nav.has_method("world_to_cell"):
 		var key: Array = [nav.get_instance_id(), rev, nav.world_to_cell(from_world), nav.world_to_cell(to_world)]
 		if task_val != null and int(task_val) < 0:
-			var from_xz := Vector2(from_world.x, from_world.z)
+			var start: Vector3 = nav.route_start(from_world) if nav.has_method("route_start") else from_world
+			var from_xz := Vector2(start.x, start.z)
 			var to_xz := Vector2(to_world.x, to_world.z)
 			var routed: PackedVector3Array = graph.route(from_xz, to_xz)
+			if not routed.is_empty() and not start.is_equal_approx(from_world):
+				routed = PackedVector3Array([start]) + routed
 			if not routed.is_empty() and nav.has_method("_with_gate_clearance"):
 				routed = nav._with_gate_clearance(from_world, routed)
 			if not routed.is_empty():
@@ -162,6 +167,11 @@ static func _segments_distance(segments: Array) -> float:
 		for i in range(pts.size() - 1):
 			total += pts[i].distance_to(pts[i + 1])
 	return total
+
+
+static func _rides_large_mount(state: Node) -> bool:
+	var leader: Variant = state.get_faction_leader(0) if state.has_method("get_faction_leader") else null
+	return is_instance_valid(leader) and leader.get("is_on_large_mount") == true
 
 
 static func _chieftain_speed_info(state: Node) -> Dictionary:

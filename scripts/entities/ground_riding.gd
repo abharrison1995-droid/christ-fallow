@@ -80,7 +80,7 @@ static func mount(rider, animal) -> void:
 	GameState.spatial_index.update_unit(rider)
 	animal._drill_handler = null
 	animal.set_rider(rider.unit_id)
-	rider.set_mounted(animal.get_mount_shape(), animal.mount_profile["leg_spread"])
+	rider.set_mounted(animal.get_mount_shape(), animal.mount_profile["leg_spread"], animal.animal_type)
 	animal.sync_ridden_transform(rider, Vector3.ZERO, 0.0)
 
 
@@ -105,6 +105,8 @@ static func dismount(rider, animal) -> void:
 		if rider.can_stand_at(point, animal.get_rid()):
 			exit_point = point
 			break
+	if exit_point == Vector3.INF and nav != null and nav.is_cell_blocked(nav.world_to_cell(rider.global_position)):
+		exit_point = nearest_foot_ground(nav, rider, animal)
 	if exit_point != Vector3.INF:
 		rider.global_position = exit_point
 		GameState.spatial_index.update_unit(rider)
@@ -112,6 +114,25 @@ static func dismount(rider, animal) -> void:
 	rider.remove_collision_exception_with(animal)
 	rider.set_mounted(null)
 	animal.set_rider(0)
+
+
+## A rider set down in water only a large mount can wade needs the closest bank.
+static func nearest_foot_ground(nav: RefCounted, rider, animal) -> Vector3:
+	var cell: Vector2i = nav.world_to_cell(rider.global_position)
+	for radius in range(1, 8):
+		var best := Vector3.INF
+		for z in range(-radius, radius + 1):
+			for x in range(-radius, radius + 1):
+				var other := cell + Vector2i(x, z)
+				if maxi(absi(x), absi(z)) != radius or nav.is_cell_blocked(other):
+					continue
+				var point: Vector3 = nav.cell_to_world(other) + Vector3.UP * 0.22
+				if (best == Vector3.INF or rider.global_position.distance_squared_to(point) < rider.global_position.distance_squared_to(best)) \
+						and rider.can_stand_at(point, animal.get_rid()):
+					best = point
+		if best != Vector3.INF:
+			return best
+	return Vector3.INF
 
 
 static func maintain(rider) -> void:

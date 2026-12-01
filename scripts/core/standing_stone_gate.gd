@@ -27,6 +27,38 @@ static func crosses_pier(gate: Node3D, from_world: Vector3, to_world: Vector3) -
 	return false
 
 
+## The piers and the opening between them, which large mounts cannot use.
+static func span_bounds() -> Rect2:
+	var half := Vector2(PIER_OFFSET + PIER_SIZE.x * 0.5, PIER_SIZE.z * 0.5)
+	return Rect2(-half, half * 2.0)
+
+
+static func crosses_span(gate: Node3D, from_world: Vector3, to_world: Vector3) -> bool:
+	var local_a := gate.to_local(from_world)
+	var local_b := gate.to_local(to_world)
+	var a := Vector2(local_a.x, local_a.z)
+	var b := Vector2(local_b.x, local_b.z)
+	var bounds := span_bounds()
+	if bounds.has_point(a) or bounds.has_point(b):
+		return true
+	var corners := _corners(bounds)
+	for i in range(4):
+		if Geometry2D.segment_intersects_segment(a, b, corners[i], corners[(i + 1) % 4]) != null:
+			return true
+	return false
+
+
+## World points spaced closely enough to touch every navigation cell under the span.
+static func span_points(gate: Node3D) -> PackedVector3Array:
+	var bounds := span_bounds()
+	var points := PackedVector3Array()
+	for ix in range(8):
+		for iz in range(3):
+			var local := bounds.position + bounds.size * Vector2(ix / 7.0, iz / 2.0)
+			points.append(gate.to_global(Vector3(local.x, 0.0, local.y)))
+	return points
+
+
 static func detour_corners(gate: Node3D) -> PackedVector3Array:
 	var corners := PackedVector3Array()
 	for side in [-1.0, 1.0]:

@@ -535,7 +535,7 @@ func _step_auto_travel_dir(delta: float) -> Vector3:
 	if _is_within_waypoint_arrival(leader_unit.global_position, target):
 		_complete_waypoint_arrival()
 		return Vector3.ZERO
-	var nav := GameState.get_overhaul_navigation()
+	var nav: RefCounted = leader_unit.agent_navigation()
 	_auto_travel_replan_cd -= delta
 	var nav_rev: int = GameState.valley_nav.revision if GameState.valley_nav != null else -1
 	if _auto_travel_path.is_empty() or _auto_travel_nav_rev != nav_rev or (_auto_travel_replan_cd <= 0.0 and (nav == null or nav.idle())):
@@ -1412,6 +1412,17 @@ func get_mount_name() -> String:
 	return _mounted_animal.animal_name if is_mounted() else ""
 
 
+## The reason a large mount refused the last step, such as "Too steep for a Triceratops".
+func get_mount_refusal() -> String:
+	if not is_mounted():
+		return ""
+	var reason: String = leader_unit.ground_refusal()
+	if reason.is_empty():
+		return ""
+	var species: String = _mounted_animal.animal_type.capitalize()
+	return "Too %s for %s %s" % [reason, "an" if species.left(1) in "AEIOU" else "a", species]
+
+
 func _mount_livestock(animal: Node3D, silent: bool = false) -> void:
 	_chieftain_combat.cancel()
 	_mounted_animal = animal
@@ -1422,7 +1433,7 @@ func _mount_livestock(animal: Node3D, silent: bool = false) -> void:
 	leader_unit.velocity = Vector3.ZERO
 	GameState.spatial_index.update_unit(leader_unit)
 	animal.set_rider(leader_unit.unit_id)
-	leader_unit.set_mounted(animal.get_mount_shape(), animal.mount_profile["leg_spread"])
+	leader_unit.set_mounted(animal.get_mount_shape(), animal.mount_profile["leg_spread"], animal.animal_type)
 	animal.sync_ridden_transform(leader_unit, Vector3.ZERO, 0.0)
 	if is_first_person:
 		_update_camera(0.0)

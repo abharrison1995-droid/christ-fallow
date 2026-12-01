@@ -2,7 +2,7 @@
 
 ## Resume development
 
-Continue on local `overhaul` with O11 Step 6. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
+Continue on local `overhaul` with O11 Step 7. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
 
 [Mounted units design](O11_DESIGN.md) · [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Performance](PERFORMANCE.md) · [Full handoff through the O11 merge](archive/HANDOFF_PRE_O11.md)
 
@@ -16,10 +16,35 @@ Continue on local `overhaul` with O11 Step 6. O0–O10 and O13 are complete. The
 3. **O10 is complete and merged.** Candidate B, "Waymarks and Weather", is in `overhaul` (fast-forward from `codex/o10-candidate-b` at `a533860`), with the settlement work from `codex/o10-settlement`. The owner approved G3 and the W30 exception on 30 November 2026. The owner approved the local `overhaul-o10` tag on 30 November 2026 with Rally's driver errors as a known issue. Nothing is pushed. [Overhaul sweep](archive/HANDOFF_PRE_O11.md#overhaul-sweep-after-the-o10-merge)
    - **Travel passes W30.** The merged build (`mg1-tr`, 20,000 samples) measured 11.4 / 16.0 / 42.4 ms (median / p95 / max) with no hitch over 50 ms and 649 samples over 16.7 ms. [Travel hitches](archive/HANDOFF_PRE_O11.md#travel-hitches)
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](archive/HANDOFF_PRE_O11.md#merged-build) · [Remaining misses](archive/HANDOFF_PRE_O11.md#remaining-misses)
-   - **Next:** continue O11 from Step 6, large-mount navigation. [Step 5 checks](#o11-step-5-checks)
+   - **Next:** continue O11 from Step 7, mounted combat. [Step 6 checks](#o11-step-6-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](archive/HANDOFF_PRE_O11.md#o10-gate-g3-candidate-b) · [Combined verification](archive/HANDOFF_PRE_O11.md#o10-candidate-b-with-staged-colony-release) · [Crossing review](archive/HANDOFF_PRE_O11.md#o10-crossing-readability)
-4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Step 6 adds large-mount navigation. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid timer, return-leg disengage, ranged kite speed, and guided pacing defense bugs (3/3 Day 2 probe survival, Day 5 guided pacing `pop=64` / `level=5`, and 6/6 regression suites passing). Commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`, fixing the `campaign_ui --large-ui` Inspector/squad-bar overlap and passing all 11 UI/gameplay suites (`verify_campaign_ui` at 90%, 110%, and 1366×768, `opening_tutorial`, `map_fog` at 90%/110%, `warband_rally`, `first_person_pov`, `combat_feedback`, `farming_taming`, `world_systems`). [Details](#o11-merge-checks)
+
+## O11 Step 6 checks
+
+`OverhaulNavigation.agent(true)` returns the large-mount route layer. The first mounted Mammoth or Triceratops starts its build on a worker thread, and those riders use foot routes until it is ready. The layer shares the heightfield and feature footprints, refuses slopes over 30°, opens water to 1.2 m, adds 1 m around registered buildings and treats a Standing-Stone Gate as one solid span. It survives a campaign teardown and is cleared with the world. Building changes update both layers. A large mount standing in a tight spot leaves over foot ground within 8 m, and never through a gate. A route to a goal the mount cannot stand on ends at the closest open point.
+
+`OverhaulGroundMotion` applies the same slope and wade limits to the ridden body. The combat dock names a refusal, for example "Too steep for a Triceratops". Charge runs, Riders wedges, auto-travel and World Map ETAs use the rider's layer. A rider who dismounts in water too deep for a person is placed on the nearest bank.
+
+| Run (`%TEMP%\cfo10w30`) | Result |
+| --- | --- |
+| `s6a-overhaul_navigation` | Passed, with large routes between all 10 colony pairs at 0.97–1.09 of the foot time |
+| `s6c-overhaul_grounding` | Passed, with slope and wade limits on the ridden body |
+| `s6a-mounted_units`, `s6d-mounted_units-largeui` | Passed 65 checks at 90% and 110% UI scale |
+| `s6d-farming_taming` | Passed |
+| `s6d-warband_rally` | Passed 50 checks |
+| `s6d-map_fog` | Passed 123 checks |
+| `s6d-campaign_ui`, `s6e-campaign_ui-largeui` | Passed at 90% and 110% UI scale |
+| `s6e-standing_gate`, `s6e-phase1_nav` | Passed |
+| `s6e-campaign_save` | Passed 214 checks |
+| `s6e-travelling_groups`, `s6e-first_person_pov` | Passed |
+| `s6e-npc_melee` | Passed 30 checks |
+| `s6e-o4b_reload_navigation` | **Failed**, as it did before O11 Step 3 |
+
+Each passing run exited 0 with its pass marker and zero `FAIL`, `SCRIPT ERROR` or `Parse Error` lines. `stderr.log` holds only the known shader-cache `f.is_null()` diagnostic. `s6a-overhaul_grounding` and `s6b-overhaul_grounding` failed because the test found no steep approach. Its site search was rewritten and passed as `s6c`.
+
+`o4b_reload_navigation` exits 1 at "All 4 groups resolved real routes and moved >= 30m mid-outbound". The player porter stays at 1.5 m of 1,580.5 m while the other three groups travel. `base6-o4b_reload_navigation` on `f71ad13` and `pre11b-o4b_reload` on `4874982` fail at the same check with the same porter position. The cause is not diagnosed.
 
 ## O11 Step 5 checks
 

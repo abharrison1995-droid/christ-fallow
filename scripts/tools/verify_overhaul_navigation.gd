@@ -57,6 +57,7 @@ func _run() -> void:
 	await _check_obstacles()
 	await _check_gate()
 	await _check_separate_region()
+	await _check_large_layer()
 	_check_full_world_index()
 	_query_times.sort()
 	if not _query_times.is_empty():
@@ -73,12 +74,13 @@ func _finish() -> void:
 	quit(0 if _failures == 0 else 1)
 
 
-func _check(ok: bool, message: String) -> void:
+func _check(ok: bool, message: String) -> bool:
 	if ok:
 		print("PASS ", message)
 	else:
 		_failures += 1
-		push_error(message)
+		push_error("FAIL " + message)
+	return ok
 
 
 func _wait_for_idle() -> bool:
@@ -289,6 +291,150 @@ func _check_separate_region() -> void:
 	var id := _nav.request_path(_point(Vector2(100, -90)), _point(Vector2(160, -90)))
 	_nav.cancel_path(id)
 	_check(await _wait_for_idle() and _nav.take_path(id) == null, "cancelled work does not publish a route")
+
+
+func _check_large_layer() -> void:
+	var early := _make_obstacle(_point(Vector2(140, -90)), 3.0, "HUT")
+	_check(_nav.agent(true) == _nav and _nav.agent(false) == _nav, "a large mount uses foot routes while its layer builds")
+	var deadline := Time.get_ticks_msec() + 90000
+	var longest := 0.0
+	while _nav.agent(true) == _nav and Time.get_ticks_msec() < deadline:
+		var started := Time.get_ticks_usec()
+		_nav.poll()
+		longest = maxf(longest, (Time.get_ticks_usec() - started) / 1000.0)
+		await process_frame
+	var large: RefCounted = _nav.agent(true)
+	if not _check(large != _nav and large.is_large_layer(), "the large-mount layer becomes ready"):
+		return
+	print("LARGE NAV BUILD ", JSON.stringify(large.metrics()), " longest main-thread poll %.2f ms" % longest)
+	_check(longest < 8.0, "the large layer builds off the scene thread")
+	await _wait_for_large(large)
+	_check(large.is_cell_blocked(large.world_to_cell(early.global_position)), "obstacles registered before the layer are copied to it")
+	_nav.unregister_building_obstacle(early)
+	early.free()
+	await _wait_for_large(large)
+
+	var steeper := 0
+	var waded := 0
+	var mismatched := 0
+	for z in range(3, Terrain.CELL_COUNT, 7):
+		for x in range(3, Terrain.CELL_COUNT, 7):
+			var cell := Vector2i(x, z)
+			var foot: int = _nav.terrain_flags(cell)
+			var heavy: int = large.terrain_flags(cell)
+			var solid := Terrain.CLIFF | Terrain.LAVA
+			if (foot & solid) != (heavy & solid) or ((foot & Terrain.SLOPE) != 0 and (heavy & Terrain.SLOPE) == 0) \
+					or ((heavy & Terrain.DEEP_WATER) != 0 and (foot & Terrain.DEEP_WATER) == 0):
+				mismatched += 1
+			steeper += int((heavy & Terrain.SLOPE) != 0 and (foot & Terrain.SLOPE) == 0)
+			waded += int((heavy & Terrain.DEEP_WATER) == 0 and (foot & Terrain.DEEP_WATER) != 0)
+	_check(mismatched == 0 and steeper > 0 and waded > 0,
+		"the large layer refuses 30-40 degree cells and opens 0.8-1.2 m water (%d steep, %d wadeable samples)" % [steeper, waded])
+
+	var missing := PackedStringArray()
+	var longer := 0.0
+	for pair: Dictionary in LayoutVerifier.inspect(_layout)["pairs"]:
+		var from := _point(_layout.colony(pair["from"])["at"])
+		var target := _point(_layout.colony(pair["to"])["at"])
+		var result := await _receive_large(large, large.request_path(from, target))
+		var path: PackedVector3Array = result["path"]
+		var name := "%s to %s" % [pair["from"], pair["to"]]
+		if path.is_empty() or not _valid_large_path(large, from, path):
+			missing.append(name)
+			continue
+		var foot_time: float = pair["primary"]["times"]["walk"]
+		var ratio := _path_length(from, path) / TravelTime.REFERENCE_WALK_SPEED / foot_time
+		longer = maxf(longer, ratio)
+		print("LARGE ROUTE %s %.2f of the foot time" % [name, ratio])
+	_check(missing.is_empty(), "a large mount has a clear route between every colony pair (missing: %s; longest %.2f)" % [", ".join(missing), longer])
+
+	await _check_large_gate(large)
+	await _check_large_clearance(large)
+	_nav.clear_campaign_obstacles()
+	_check(large._block_count.is_empty() and large._obstacles.is_empty(), "campaign teardown clears the large layer's obstacles")
+	_check(_nav.agent(true) == large, "the built layer is cached for the next campaign")
+
+
+func _check_large_gate(large: RefCounted) -> void:
+	var center := _point(Vector2(110, -90))
+	var gate := _make_obstacle(center, 3.0, Gate.TYPE)
+	var posts: Array[Node3D] = []
+	for step in [-3, -2, -1, 1, 2, 3]:
+		posts.append(_make_obstacle(_point(Vector2(110 + 4.0 * step, -90)), 2.0))
+	var start := _point(Vector2(110, -106))
+	var end := _point(Vector2(110, -74))
+	var foot: PackedVector3Array = (await _receive(_nav.request_path(start, end)))["path"]
+	_check(_valid_path(start, foot) and _crosses_span(gate, start, foot), "people still walk through the gate")
+	_check(not large.can_traverse(start, end), "a gate is a solid span for a large mount")
+	var heavy: PackedVector3Array = (await _receive_large(large, large.request_path(start, end)))["path"]
+	_check(_valid_large_path(large, start, heavy) and not _crosses_span(gate, start, heavy) and heavy[-1].distance_to(end) < 0.5,
+		"a large mount goes around the gate and its walls")
+	var near := _point(Vector2(110, -92.5))
+	_check(not large.can_traverse(near, _point(Vector2(110, -87.5))), "a mount standing at the gate cannot squeeze through it")
+	for node in posts + [gate]:
+		_nav.unregister_building_obstacle(node)
+		node.free()
+	await _wait_for_large(large)
+	_check(large.can_traverse(start, end), "removing the gate reopens the large layer")
+
+
+func _check_large_clearance(large: RefCounted) -> void:
+	var cell: Vector2i = _nav.world_to_cell(_point(Vector2(110, -90)))
+	var center: Vector3 = _nav.cell_to_world(cell)
+	var hut := _make_obstacle(center, 3.2, "HUT")
+	var beside: Vector3 = _nav.cell_to_world(cell + Vector2i(1, 0))
+	_check(not _nav.is_cell_blocked(cell + Vector2i(1, 0)) and large.is_cell_blocked(cell + Vector2i(1, 0)),
+		"a large mount keeps clear of ground beside a hut")
+	var away := _point(Vector2(beside.x + 40.0, beside.z + 6.0))
+	_check(large.route_start(beside) != beside, "a mount beside a hut starts its route from open ground")
+	var out: PackedVector3Array = (await _receive_large(large, large.request_path(beside, away)))["path"]
+	_check(_valid_large_path(large, beside, out), "a mount beside a hut can leave")
+	var opposite: Vector3 = _nav.cell_to_world(cell + Vector2i(-1, 0))
+	_check(not large.can_traverse(beside, opposite), "the squeeze never crosses the hut itself")
+	var approach: PackedVector3Array = (await _receive_large(large, large.request_path(away, center)))["path"]
+	_check(_valid_large_path(large, away, approach), "a route to a hut ends on clear ground nearby")
+	_nav.unregister_building_obstacle(hut)
+	hut.free()
+	await _wait_for_large(large)
+
+
+func _crosses_span(gate: Node3D, from: Vector3, path: PackedVector3Array) -> bool:
+	for point in path:
+		if Gate.crosses_span(gate, from, point):
+			return true
+		from = point
+	return false
+
+
+func _valid_large_path(large: RefCounted, from: Vector3, path: PackedVector3Array) -> bool:
+	if path.is_empty():
+		return false
+	for point in path:
+		if not large.can_traverse(from, point):
+			return false
+		from = point
+	return true
+
+
+func _wait_for_large(large: RefCounted) -> void:
+	var deadline := Time.get_ticks_msec() + 30000
+	while not large.idle() and Time.get_ticks_msec() < deadline:
+		_nav.poll()
+		await process_frame
+	if not large.idle():
+		_check(false, "the large layer settles")
+
+
+func _receive_large(large: RefCounted, id: int) -> Dictionary:
+	var deadline := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < deadline:
+		_nav.poll()
+		var result: Variant = large.take_path(id)
+		if result is Dictionary:
+			return result
+		await process_frame
+	_check(false, "Large navigation request %d completed" % id)
+	return {"path": PackedVector3Array()}
 
 
 func _check_full_world_index() -> void:

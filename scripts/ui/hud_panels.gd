@@ -1059,7 +1059,8 @@ static func sync_leader_action_hint(hud: Control) -> void:
 	var mount_name: String = pc.get_mount_name()
 	if not mount_name.is_empty():
 		hud._blessing_label.text = "%s  ·  [E] Dismount" % mount_name
-		hud._javelin_label.text = "Dismount to throw"
+		var refusal: String = pc.get_mount_refusal()
+		hud._javelin_label.text = "Dismount to throw" if refusal.is_empty() else refusal
 		return
 	if is_instance_valid(pc.leader_unit) and pc.leader_unit.is_out_of_commission():
 		hud._blessing_label.text = "[Out of Commission · %ds]" % ceili(pc.leader_unit.arena_recovery_remaining)

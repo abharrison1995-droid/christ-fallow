@@ -225,14 +225,14 @@ func _wedge_apex(destination: Vector3, walkers: int, heading: Vector3) -> Vector
 ## Walkable wedge slots, skipping positions on blocked ground.
 func _wedge_slots(apex: Vector3, heading: Vector3, riders: Array) -> Array[Vector3]:
 	var slots: Array[Vector3] = []
-	if riders.is_empty() or not _is_rally_ground(apex):
+	var nav = _rider_navigation(riders)
+	if riders.is_empty() or not _is_rally_ground(apex, nav):
 		return slots
 	var spacing := MountedSteering.wedge_spacing(riders)
-	var nav = GameState.valley_nav
 	var apex_cell: Vector2i = nav.world_to_cell(apex)
 	for i in range(riders.size() * 3 + 12):
 		var slot := GameState.ground_for_overhaul(apex + MountedSteering.wedge_offset(i, heading, spacing))
-		if i == 0 or (_is_rally_ground(slot) and nav.has_line_of_sight(apex_cell, nav.world_to_cell(slot)) and nav.has_gate_clearance(apex, slot)):
+		if i == 0 or (_is_rally_ground(slot, nav) and nav.has_line_of_sight(apex_cell, nav.world_to_cell(slot)) and nav.has_gate_clearance(apex, slot)):
 			slots.append(slot)
 			if slots.size() == riders.size():
 				break
@@ -281,7 +281,7 @@ func rider_follow_slot(unit: Node, leader: Node3D) -> Vector3:
 	var apex: Vector3 = leader.global_position - follow_heading * MountedSteering.FOLLOW_TRAIL
 	var slot := apex + MountedSteering.wedge_offset(index, follow_heading, MountedSteering.wedge_spacing(_follow_riders))
 	for point: Vector3 in [slot, apex]:
-		if _is_rally_ground(point):
+		if _is_rally_ground(point, unit.agent_navigation()):
 			return GameState.ground_for_overhaul(point)
 	return Vector3.INF
 
@@ -313,9 +313,16 @@ func _can_reform(unit: Node) -> bool:
 		and (unit.role == GameData.Role.WARRIOR or unit._is_warhorn_militia())
 
 
-func _is_rally_ground(point: Vector3) -> bool:
+## Slots use the strictest layer in the squad, so the wedge keeps its shape.
+func _rider_navigation(riders: Array) -> RefCounted:
+	for rider in riders:
+		if rider.is_on_large_mount:
+			return rider.agent_navigation()
+	return GameState.valley_nav
+
+
+func _is_rally_ground(point: Vector3, nav: RefCounted = GameState.valley_nav) -> bool:
 	var limit := GameState.valley_layout.unit_half_extent
-	var nav = GameState.valley_nav
 	return absf(point.x) <= limit and absf(point.z) <= limit \
 		and not nav.is_cell_blocked(nav.world_to_cell(point)) and nav.has_gate_clearance(point, point)
 

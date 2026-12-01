@@ -68,15 +68,23 @@ func find_path(_from_world: Vector3, to_world: Vector3) -> PackedVector3Array:
 
 
 func register_building_obstacle(building: Node3D, building_type: String, footprint_radius: float) -> void:
-	if not is_ready() or not is_instance_valid(building) or building_type in GameData.WALKABLE_BUILDINGS:
+	if not _accepts_obstacles() or not is_instance_valid(building) or building_type in GameData.WALKABLE_BUILDINGS:
 		return
 	var id: int = building.get_instance_id()
-	if building_type == Gate.TYPE:
+	if building_type == Gate.TYPE and not _blocks_gates():
 		_gates[id] = building
 		revision += 1
 		return
 	if _obstacles.has(id):
 		unregister_building_obstacle(building)
+	if building_type == Gate.TYPE:
+		var span: Array[Vector2i] = []
+		for point in Gate.span_points(building):
+			var span_cell := world_to_cell(point)
+			if not span_cell in span:
+				span.append(span_cell)
+		_block_cells(id, span)
+		return
 	var r: float = maxf(footprint_radius, 0.0)
 	var p: Vector3 = building.global_position
 	var lo: Vector2i = world_to_cell(Vector3(p.x - r, 0, p.z - r))
@@ -90,12 +98,27 @@ func register_building_obstacle(building: Node3D, building_type: String, footpri
 			# include cell if its centre is inside the footprint square (always include the centre cell)
 			if (absf(cp.x - p.x) <= r and absf(cp.z - p.z) <= r) or c == center_cell:
 				cells.append(c)
-				var count := int(_block_count.get(c, 0))
-				_block_count[c] = count + 1
-				if count == 0:
-					_obstacle_cell_changed(c, true)
+	_block_cells(id, cells)
+
+
+func _block_cells(id: int, cells: Array[Vector2i]) -> void:
+	for c in cells:
+		var count := int(_block_count.get(c, 0))
+		_block_count[c] = count + 1
+		if count == 0:
+			_obstacle_cell_changed(c, true)
 	_obstacles[id] = cells
 	revision += 1
+
+
+func _accepts_obstacles() -> bool:
+	return is_ready()
+
+
+## Large mounts treat a whole gate as solid.
+func _blocks_gates() -> bool:
+	return false
+
 
 func _obstacle_cell_changed(_cell: Vector2i, _occupied: bool) -> void:
 	pass

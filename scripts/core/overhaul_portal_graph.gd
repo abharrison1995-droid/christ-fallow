@@ -291,7 +291,7 @@ func route(from: Vector2, to: Vector2) -> PackedVector3Array:
 	var start := Terrain.cell_for(from)
 	var exact_goal := Terrain.cell_for(to)
 	var out := PackedVector3Array()
-	if not terrain.is_open(start, _obstacles) or (terrain.flags(exact_goal) & Terrain.BLOCKING) != 0:
+	if not terrain.is_open(start, _obstacles) or (not terrain.large and (terrain.flags(exact_goal) & Terrain.BLOCKING) != 0):
 		return out
 	var goal := _closest_goal(exact_goal, start, to)
 	if not Terrain.inside(goal):
