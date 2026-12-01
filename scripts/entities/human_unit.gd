@@ -1434,6 +1434,8 @@ func _physics_process(delta: float) -> void:
 			_rigid_wound_visuals.expire(GameState.wound_visual_time)
 		_process_dead_corpse(delta)
 		return
+	if bonded_mount_id > 0:
+		GroundRiding.maintain(self)
 	var sim_dt := delta
 	var move_dt := delta
 	var nav_fast := GameState.get_overhaul_navigation()
@@ -1466,8 +1468,6 @@ func _physics_process(delta: float) -> void:
 					sim_dt = delta * 2.0
 					move_dt = sim_dt
 	_force_full_tick = false
-	if bonded_mount_id > 0:
-		GroundRiding.maintain(self)
 	if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
 		_rigid_wound_visuals.expire(GameState.wound_visual_time)
 	if is_leader and faction_id != 0:
