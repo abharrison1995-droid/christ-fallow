@@ -146,7 +146,9 @@ Once player-vassal and nomadic resettlement gates pass:
 
 ## 10. Phase O16 — The Living Wilderness (`Deferred / Proposed`)
 
-Revisited **only after** Phases `O14` and `O15` pass stability, performance, and save/load gates:
-- Seasonal resource variation and herd/animal migration across Crown Ridges regions.
-- Dynamic predator territories, expanded hunting ecology, and deeper fishing systems (`RIVER_FISH_WEIR` seasonal/biome nuance).
-- Environmental weather/volcanic hazards, rare alpha wildlife, megafauna ecology, and evaluation of staged wildcard assets (`Mossback Ibex`, `Shell Courier Kit`, `Mammoth-Bone Sled` noted in `tools/assets/OVERHAUL.md`).
+Revisited **only after** Phases `O14` and `O15` pass stability, performance, and save/load gates (owner direction added 1 December 2026):
+- **Skittish / Flight Wildlife & Stealth Hunting:** Alert prey species (such as Deer and small/medium game) actively monitor sightlines, approach speed, and sound radii—spooking and bolting away when an upright or sprinting human gets close. Adds **stealth hunting** (chieftain crouch/stalk movement with reduced detection and noise radius, bush/terrain cover, ambush range bonuses, and matching NPC Hunter stalking loops) so hunting feels deliberate rather than chasing static targets.
+- **Passive Grazing & Retaliatory Wildlife:** Herbivores and herd grazers (such as Boars, Mammoths, Triceratops, and peaceful valley wildlife) roam naturally between pastures with believable grazing, foraging, and resting animations. They ignore nearby humans who give them respectful space and **only retaliate when attacked** (or directly provoked), making the wilderness feel inhabited without turning every encounter into instant aggro.
+- **Seasonal Ecology & Migration:** Seasonal resource variation and herd/animal migration across Crown Ridges regions.
+- **Predator Territories & Deeper Fishing:** Dynamic predator hunting grounds, expanded hunting ecology, and deeper fishing systems (`RIVER_FISH_WEIR` seasonal/biome nuance).
+- **Hazards, Rare Megafauna & Wildcards:** Environmental weather/volcanic hazards, rare alpha wildlife, megafauna ecology, and evaluation of staged wildcard assets (`Mossback Ibex`, `Shell Courier Kit`, `Mammoth-Bone Sled` noted in `tools/assets/OVERHAUL.md`).
