@@ -353,6 +353,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif kc == KEY_H and not GameState.is_paused:
 			if GameState.combat_command_system != null:
 				GameState.combat_command_system.toggle_warhorn()
+		elif kc == KEY_CTRL and not is_mounted() and not is_airborne():
+			toggle_crouch()
 		elif kc == KEY_1:
 			_select_squad(-1)
 		elif kc == KEY_2:
@@ -380,6 +382,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				GameState.combat_command_system.toggle_fire_at_will()
 		elif kc == KEY_F6 and _layout_a:
 			_issue_order(GameData.SquadOrder.GUARD_BASE)
+
+
+func toggle_crouch(force_state: Variant = null) -> bool:
+	if not _has_live_leader() or is_mounted() or is_airborne():
+		return false
+	var next_state: bool = (not leader_unit.is_crouching) if force_state == null else bool(force_state)
+	leader_unit.is_crouching = next_state
+	if next_state:
+		GameState.push_log("Stalking crouched (reduced detection & +35% ambush strike).", "info")
+	return leader_unit.is_crouching
 
 
 func _select_squad(w_class: int) -> void:
@@ -804,13 +816,17 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 		and not _chieftain_combat.windup and not _chieftain_combat.active()
 		and _chieftain_combat.stamina >= ChieftainCombat.SPRINT_MIN)
 	if is_mounted():
+		leader_unit.is_crouching = false
 		spd *= float(_mounted_animal.mount_profile["speed_mult"])
 		var wants_gallop: bool = not auto_moving and move_dir != Vector3.ZERO and not leader_unit.is_staggered() and Input.is_key_pressed(KEY_SHIFT)
 		if MountedCombat.advance_gallop(leader_unit, _mounted_animal, wants_gallop, delta):
 			spd *= Farming.GALLOP_MULT
 	elif sprinting:
+		leader_unit.is_crouching = false
 		_chieftain_combat.spend(delta * ChieftainCombat.SPRINT_DRAIN)
 		spd *= GameData.LEADER_SPRINT_MULT
+	elif leader_unit.is_crouching:
+		spd *= 0.58
 	elif _chieftain_combat.guarding or _chieftain_combat.windup:
 		spd *= 0.70
 

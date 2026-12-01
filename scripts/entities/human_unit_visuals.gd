@@ -759,9 +759,11 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		unit._hit_flash_ratio(), pose_cadence_id, allow_half_rate)
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
 		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread)
-	elif not unit._mounted and not unit._skinned_trial.last_update_deferred \
-			and (anim_state.begins_with("RELAX_") or anim_state.begins_with("WORK_") or anim_state == "CARRY_HEAVY"):
-		unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
+	elif not unit._mounted and not unit._skinned_trial.last_update_deferred:
+		if unit.is_crouching and not unit._animator.is_attacking():
+			unit._skinned_trial.apply_living_pose("STALK_CROUCH", GameState.wound_visual_time + float(unit.unit_id) * 0.73)
+		elif anim_state.begins_with("RELAX_") or anim_state.begins_with("WORK_") or anim_state == "CARRY_HEAVY":
+			unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
 
 
 static func animate_dead_corpse(unit: CharacterBody3D, delta: float) -> void:

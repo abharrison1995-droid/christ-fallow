@@ -571,9 +571,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 
 func _on_new_day() -> void:
 	var settled_day: int = maxi(1, day_count - 1)
-	if last_settled_day >= settled_day:
-		return
-	last_settled_day = settled_day
+	last_settled_day = maxi(last_settled_day, settled_day)
 	if is_instance_valid(world_node) and world_node.has_method("spawn_daily_wanderers"):
 		world_node.spawn_daily_wanderers(day_count)
 	for faction: Dictionary in factions.values():
@@ -604,6 +602,15 @@ func continue_after_victory() -> void:
 	campaign_finished = false
 	is_paused = false
 	push_log("Your civilization continues writing its history in the Living Valley!", "success")
+
+
+func get_season_index() -> int:
+	return posmod(int((maxi(1, day_count) - 1) / 3), 4)
+
+
+func get_season_name() -> String:
+	const NAMES := ["Spring", "Summer", "Autumn", "Winter"]
+	return NAMES[get_season_index()]
 
 
 func sleep_until_dawn(autosave_path: String = "") -> Dictionary:

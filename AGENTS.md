@@ -4,7 +4,7 @@ Christ Fallow is a Stone Age 3D civilization game built with Godot 4.3, Forward+
 
 ## Working in this project
 
-Work on the local `overhaul` branch. **O0–O13, O17 (Opening & Feral Recruitment Overhaul), and O18 (Tactical Combat Overhaul) are complete**, including Crown Ridges, GV, G3, `overhaul-o10`, O11 Mounted Units (`20cf8d1`), **O12 Integration and Release** (`O12-rc1`), **O17** (`4518743`), and **O18**. **O14 (The Living Tribe) is next**, followed by **O15–O16 (Living Valley & Living Wilderness)**. [Resume handoff](docs/HANDOFF.md#resume-development) · [O12 release candidate](docs/ROADMAP.md#o12-windows-release-candidate-o12-rc1)
+Work on the local `overhaul` branch. **O0–O18 are complete**, including Crown Ridges, GV, G3, `overhaul-o10`, O11 Mounted Units (`20cf8d1`), **O12 Integration and Release** (`O12-rc1`), **O17** (`4518743`), **O18** (`6af7608`, packaged as `O18-rc1`), **O14 Living Tribe** (`f37e0f1`), **O15 Living Valley** (`4736b88`), and **O16 Living Wilderness**. [Resume handoff](docs/HANDOFF.md#resume-development) · [O12 release candidate](docs/ROADMAP.md#o12-windows-release-candidate-o12-rc1)
 
 - Check `git status --short --branch` and require `git merge-base --is-ancestor overhaul-o0 overhaul` to exit `0`. Keep commits local, preserve existing CRLF or LF, and checkpoint before multi-file refactors. Run `git diff --check` and `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check_binary_budget.ps1 -Staged` before committing.
 - Binaries stay in plain Git. Limit each file to 25 MB, new music and ambience to OGG, heightmap tiles to 1.5 MB, and `assets/` to 200 MB. Install the budget hook in a fresh clone with `.\tools\install_git_hooks.ps1`. Commit tracked import sidecars alongside their assets. Keep test saves, probes, logs and captures in scratch. [O0 binary policy](docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes)
@@ -34,7 +34,9 @@ Work on the local `overhaul` branch. **O0–O13, O17 (Opening & Feral Recruitmen
 - [CampaignSave](scripts/core/campaign_save.gd) · [CampaignStorage](scripts/core/campaign_storage.gd) — v5 validation and atomic save I/O.
 - [PerkSystem](scripts/core/perk_system.gd) · [ProgressionRules](scripts/core/progression_rules.gd) · [ColonyUpkeep](scripts/core/colony_upkeep.gd) · [FeralRecruitment](scripts/core/feral_recruitment.gd) — Tribal levels, milestones, perks, midnight rations, and O17 roaming feral & captive recruitment.
 - [FarmingRules](scripts/core/farming_rules.gd) · [OutpostRules](scripts/core/outpost_rules.gd) — Crops, livestock, mounts and regional storage.
-- [DiplomacyConquestRules](scripts/core/diplomacy_conquest_rules.gd) · [ArenaRules](scripts/core/arena_rules.gd) · [ShrineRules](scripts/core/shrine_rules.gd) — Relations, conquest, bouts and ritual encounters.
+- [DiplomacyConquestRules](scripts/core/diplomacy_conquest_rules.gd) · [VassalageRules](scripts/core/vassalage_rules.gd) · [FactionRegistry](scripts/core/faction_registry.gd) · [SettlementRegistry](scripts/core/settlement_registry.gd) · [MigrationSystem](scripts/systems/migration_system.gd) · [WorldHistory](scripts/core/world_history.gd) — Relations, conquest/disband, persistent ruins, O15 dynamic factions, production % tribute, loyalty rebellions, resettlement and chronicle.
+- [DailyCycle](scripts/core/daily_cycle.gd) · [DailyReport](scripts/core/daily_report.gd) · [ActivityRegistry](scripts/core/activity_registry.gd) · [HousingSystem](scripts/core/housing_system.gd) · [SocialSystem](scripts/core/social_system.gd) — O14 6-band schedule, exhaustion sleep, provenance ledger, slot leases, explicit bed slots and sparse social bonds.
+- [ArenaRules](scripts/core/arena_rules.gd) · [ShrineRules](scripts/core/shrine_rules.gd) — Bouts and ritual encounters.
 - [SoundManager](scripts/core/sound_manager.gd) · [Preferences](scripts/ui/preferences.gd) — Audio, UI, display and accessibility settings.
 
 ### World and actors
@@ -48,7 +50,8 @@ Work on the local `overhaul` branch. **O0–O13, O17 (Opening & Feral Recruitmen
 - [Human unit visuals](scripts/entities/human_unit_visuals.gd) · [Human unit serialization](scripts/entities/human_unit_serialization.gd) — Rigs, gear, wounds, death presentation and v5 snapshots.
 - [PlayerController](scripts/entities/player_controller.gd) — Chieftain input, movement and combat.
 - [Player build mode](scripts/entities/player_build_mode.gd) · [Player camera rig](scripts/entities/player_camera_rig.gd) — Blueprints, orbit, first-person and Arena spectating.
-- [WildlifeEntity](scripts/entities/wildlife_entity.gd) · [BuildingEntity](scripts/entities/building_entity.gd) — Seeded wildlife and livestock identity, construction and damage stages.
+- [WildlifeEntity](scripts/entities/wildlife_entity.gd) · [WildlifeEcology](scripts/entities/wildlife_ecology.gd) · [BuildingEntity](scripts/entities/building_entity.gd) — Seeded wildlife, O16 skittish/stealth/grazing/seasonal ecology, livestock identity, construction and damage stages.
+- [NPCBrain](scripts/entities/npc_brain.gd) — O14 deterministic traits, dynamic needs, evening society and off-duty relaxation.
 - [Wildlife husbandry](scripts/entities/wildlife_husbandry.gd) — Taming, pen routing, training, harvest and mount eligibility.
 - [Ground riding](scripts/entities/ground_riding.gd) — Warrior bond eligibility, caps, links and saddle transitions.
 - [Mounted steering](scripts/entities/mounted_steering.gd) — Turn rates, acceleration, Charge runs and wedge slots.
@@ -75,6 +78,7 @@ Work on the local `overhaul` branch. **O0–O13, O17 (Opening & Feral Recruitmen
 - [Farming and mounts](scripts/tools/verify_farming_taming.gd) · [Mounted units](scripts/tools/verify_mounted_units.gd) · [Flight](scripts/tools/verify_flight.gd) · [Flight POV](scripts/tools/verify_flight_pov.gd) · [Sky scouts](scripts/tools/verify_sky_scouts.gd) · [Rival mounts](scripts/tools/verify_rival_mounts.gd) · [Fish Weir](scripts/tools/verify_river_fish_weir.gd) · [Arena](scripts/tools/verify_arena_trials.gd) · [Equipment](scripts/tools/verify_equipment_system.gd) — Colony features through live entry points.
 - [Distant colonies](scripts/tools/verify_distant_colonies.gd) · [Travelling groups](scripts/tools/verify_travelling_groups.gd) · [Raid pressure](scripts/tools/verify_o4b_pressure.gd) · [Pacing](scripts/tools/verify_o4b_pacing.gd) — Simulation parity, conservation and campaign timing.
 - [World systems](scripts/tools/verify_world_systems.gd) · [Progression](scripts/tools/verify_overhaul_progression.gd) · [Skinned lineages](scripts/tools/verify_skinned_lineages.gd) · [Frame benchmark](scripts/tools/benchmark_campaign_frames.gd) — Seeded world, XP, rigs and rendered/fixed-step timings.
+- [Living Tribe](scripts/tools/verify_living_tribe.gd) · [Living Valley](scripts/tools/verify_living_valley.gd) · [Living Wilderness](scripts/tools/verify_living_wilderness.gd) — O14 daily cycle/social/housing, O15 dynamic factions/vassals/ruins/endless sandbox, and O16 stealth hunting/grazers/seasons.
 
 ## Godot 4.3 & repo engineering conventions
 

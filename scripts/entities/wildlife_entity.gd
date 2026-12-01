@@ -17,6 +17,7 @@ const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
+const WildlifeEcology = preload("res://scripts/entities/wildlife_ecology.gd")
 
 var animal_type: String = "DEER"
 var animal_name: String = "Deer"
@@ -96,6 +97,9 @@ var _projectile_head_offset := Vector3.ZERO
 var _body_resistance: Dictionary
 var _flee_timer: float = 0.0
 var _flee_dir: Vector3 = Vector3.ZERO
+var ecology_state: String = "GRAZE"
+var alert_level: float = 0.0
+var _spook_scan_cd: float = 0.0
 var _index_registered: bool = false
 var _prey_scan_cd: float = 0.0
 var _has_roared_aggro: bool = false
@@ -475,6 +479,10 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 				amount *= 0.80
 			HitZones.Zone.BODY:
 				amount *= 1.0 - float(_body_resistance.get(int(weapon["damage_type"]), 0.0))
+	var ambush_mult := WildlifeEcology.ambush_damage_multiplier(self, attacker)
+	if ambush_mult > 1.0:
+		amount *= ambush_mult
+		CombatVFX.spawn_damage_popup(self, "AMBUSH!", Color(0.98, 0.85, 0.34), 1.15, 2.3)
 	var applied := UnitStats.mitigated_damage(amount, armor) if armor > 0.0 else amount
 	hp -= applied
 	refresh_health_bar()
@@ -654,6 +662,11 @@ func _update_wildlife_animation(delta: float) -> void:
 				_bite_player.play(clip, blend)
 			_bite_player.speed_scale = 1.0 if clip == &"Idle" else clampf(horiz_speed / (move_speed * 0.75), 0.5, 1.5)
 			_bite_player.advance(delta)
+			if clip == &"Idle" and owner_faction < 0 and _target_unit == null and _flee_timer <= 0.0 and ecology_state in ["GRAZE", "REST", "ALERT"]:
+				WildlifeEcology.apply_ecology_pose(self, _animal_pivot, GameState.wound_visual_time + float(get_instance_id() % 97) * 0.13, delta)
+			else:
+				_animal_pivot.rotation_degrees.x = lerpf(_animal_pivot.rotation_degrees.x, 0.0, minf(1.0, 8.0 * delta))
+				_animal_pivot.position.y = lerpf(_animal_pivot.position.y, 0.0, minf(1.0, 8.0 * delta))
 			return
 
 	if _attack_anim_timer > 0.0:
@@ -671,10 +684,15 @@ func _update_wildlife_animation(delta: float) -> void:
 		_animal_pivot.rotation_degrees.x = cos(_anim_walk) * 3.5
 		_animal_pivot.rotation_degrees.z = sin(_anim_walk) * (3.2 if is_boss else 2.2)
 	else:
-		_animal_pivot.position.y = lerpf(_animal_pivot.position.y, 0.0, 8.0 * delta)
-		_animal_pivot.position.z = lerpf(_animal_pivot.position.z, 0.0, 8.0 * delta)
-		_animal_pivot.rotation_degrees.x = lerpf(_animal_pivot.rotation_degrees.x, 0.0, 8.0 * delta)
-		_animal_pivot.rotation_degrees.z = lerpf(_animal_pivot.rotation_degrees.z, 0.0, 8.0 * delta)
+		if owner_faction < 0 and _target_unit == null and _flee_timer <= 0.0 and ecology_state in ["GRAZE", "REST", "ALERT"]:
+			WildlifeEcology.apply_ecology_pose(self, _animal_pivot, GameState.wound_visual_time + float(get_instance_id() % 97) * 0.13, delta)
+			_animal_pivot.position.z = lerpf(_animal_pivot.position.z, 0.0, 8.0 * delta)
+			_animal_pivot.rotation_degrees.z = lerpf(_animal_pivot.rotation_degrees.z, 0.0, 8.0 * delta)
+		else:
+			_animal_pivot.position.y = lerpf(_animal_pivot.position.y, 0.0, 8.0 * delta)
+			_animal_pivot.position.z = lerpf(_animal_pivot.position.z, 0.0, 8.0 * delta)
+			_animal_pivot.rotation_degrees.x = lerpf(_animal_pivot.rotation_degrees.x, 0.0, 8.0 * delta)
+			_animal_pivot.rotation_degrees.z = lerpf(_animal_pivot.rotation_degrees.z, 0.0, 8.0 * delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -784,21 +802,37 @@ func _physics_process(delta: float) -> void:
 			if to_center.length() > 1.5:
 				desired_vel = to_center.normalized() * (move_speed * 0.65)
 		else:
-			# Roam gently around home_pos
-			var to_roam := _roam_target - global_position
-			to_roam.y = 0.0
-			if to_roam.length() > 1.2:
-				desired_vel = to_roam.normalized() * (move_speed * 0.42)
-			else:
-				_roam_wait -= delta
-				if _roam_wait <= 0.0:
-					_roam_wait = randf_range(2.0, 5.5)
-					_roam_target = home_pos + Vector3(randf_range(-_home_range, _home_range), 0.0, randf_range(-_home_range, _home_range))
-					var nav := GameState.get_overhaul_navigation()
-					if not _in_home_range(_roam_target) or (regional_apex and nav != null and not nav.can_traverse(global_position, _roam_target)):
-						_roam_target = home_pos
-					_roam_target.x = clampf(_roam_target.x, -GameState.valley_layout.wildlife_roam_half_extent, GameState.valley_layout.wildlife_roam_half_extent)
-					_roam_target.z = clampf(_roam_target.z, -GameState.valley_layout.wildlife_roam_half_extent, GameState.valley_layout.wildlife_roam_half_extent)
+			# O16: Skittish flight prey monitors approaching humans (crouch/cover reduces detection!)
+			if owner_faction < 0 and WildlifeEcology.is_skittish_prey(animal_type):
+				_spook_scan_cd -= delta
+				if _spook_scan_cd <= 0.0:
+					_spook_scan_cd = 0.18
+					var spook_dir: Vector3 = WildlifeEcology.evaluate_skittish_spook(GameState, self, 0.18)
+					if spook_dir != Vector3.ZERO:
+						_flee_timer = 5.5
+						_flee_dir = spook_dir
+						desired_vel = _flee_dir * move_speed * 1.25
+			if _flee_timer <= 0.0:
+				# Roam gently around seasonally shifted home pasture
+				var to_roam := _roam_target - global_position
+				to_roam.y = 0.0
+				if to_roam.length() > 1.2:
+					ecology_state = "ROAM"
+					desired_vel = to_roam.normalized() * (move_speed * 0.42)
+				else:
+					if ecology_state == "ROAM" or ecology_state == "FLEE":
+						ecology_state = WildlifeEcology.choose_idle_behavior(self, GameState.day_count)
+					_roam_wait -= delta
+					if _roam_wait <= 0.0:
+						_roam_wait = randf_range(2.5, 6.0)
+						var mig_offset: Vector3 = WildlifeEcology.seasonal_migration_offset(animal_type, home_pos, GameState.day_count)
+						var pasture_center := home_pos + mig_offset
+						_roam_target = pasture_center + Vector3(randf_range(-_home_range, _home_range), 0.0, randf_range(-_home_range, _home_range))
+						var nav := GameState.get_overhaul_navigation()
+						if not _in_home_range(_roam_target) or (regional_apex and nav != null and not nav.can_traverse(global_position, _roam_target)):
+							_roam_target = home_pos
+						_roam_target.x = clampf(_roam_target.x, -GameState.valley_layout.wildlife_roam_half_extent, GameState.valley_layout.wildlife_roam_half_extent)
+						_roam_target.z = clampf(_roam_target.z, -GameState.valley_layout.wildlife_roam_half_extent, GameState.valley_layout.wildlife_roam_half_extent)
 
 	velocity.x = desired_vel.x
 	velocity.z = desired_vel.z
@@ -878,7 +912,8 @@ func _scan_for_prey(radius: float) -> Node:
 		if not _in_home_range(u.global_position):
 			continue
 		var d := global_position.distance_to(u.global_position)
-		if d < best_d:
+		var eff_radius := radius if is_arena_opponent else WildlifeEcology.detection_radius_for(GameState, self, u as Node3D, radius)
+		if d <= eff_radius and d < best_d:
 			best_d = d
 			best = u
 	return best

@@ -421,11 +421,15 @@ static func _run_shaman_work(u, camp: Vector3, delta: float) -> void:
 static func _try_hunter_work(u) -> bool:
 	var prey: Node = find_nearest_prey(u, 48.0)
 	if prey == null:
+		u.is_crouching = false
 		return false
 	u._work_activity = WorkActivity.HUNT
 	var prey_pos: Vector3 = (prey as Node3D).global_position
-	if u.global_position.distance_to(prey_pos) > 11.0:
-		u._steer_toward(prey_pos, u.move_speed)
+	var dist: float = u.global_position.distance_to(prey_pos)
+	var stalking: bool = str(prey.get("animal_type")) == "DEER" and dist <= 18.0 and float(prey.get("_flee_timer")) <= 0.0
+	u.is_crouching = stalking
+	if dist > 11.0:
+		u._steer_toward(prey_pos, u.move_speed * (0.62 if stalking else 1.0))
 		return true
 	u.velocity.x = 0.0
 	u.velocity.z = 0.0
@@ -433,7 +437,8 @@ static func _try_hunter_work(u) -> bool:
 	if u._attack_cd <= 0.0:
 		u._attack_cd = 1.1
 		u.play_attack_animation("BOW_SHOT", 0.42)
-		u._fire_arrow_at(prey_pos + Vector3(0.0, 0.7, 0.0), float(u.ranged_attack_damage))
+		var dmg := float(u.ranged_attack_damage) * (1.35 if stalking else 1.0)
+		u._fire_arrow_at(prey_pos + Vector3(0.0, 0.7, 0.0), dmg)
 	return true
 
 

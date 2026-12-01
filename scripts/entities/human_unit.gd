@@ -161,6 +161,7 @@ var relax_activity: String = ""
 var _relax_timer: float = 0.0
 var _social_tick_cd: float = 0.0
 var personal_history: Array[String] = []
+var is_crouching: bool = false
 
 
 func add_history(entry: String) -> void:
@@ -562,7 +563,8 @@ func is_first_person_hidden() -> bool:
 func get_eye_height() -> float:
 	var eff_lin: int = GameData.resolve_effective_lineage(lineage, is_caveman)
 	var h_scale: float = float(GameData.LINEAGE_DATA.get(eff_lin, GameData.LINEAGE_DATA[GameData.Lineage.CRAG_BORN]).get("height_scale", 1.0))
-	return 1.58 * h_scale + _rider_lift
+	var crouch_dip := -0.42 if (is_crouching and not _mounted) else 0.0
+	return 1.58 * h_scale + _rider_lift + crouch_dip
 
 
 func get_voice_position() -> Vector3:

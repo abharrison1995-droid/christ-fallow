@@ -882,7 +882,9 @@ func work_fishing(worker: Node, amount: float) -> float:
 	if _fishing_progress < FISH_CATCH_TIME:
 		return 0.0
 	_clear_fishing_reservation()
-	return FISH_CATCH_YIELD
+	var eco_script := load("res://scripts/entities/wildlife_ecology.gd")
+	var season_mult: float = float(eco_script.seasonal_fish_yield_mult(GameState.day_count)) if eco_script != null else 1.0
+	return snappedf(FISH_CATCH_YIELD * season_mult, 0.5)
 
 
 func release_fishing_reservation(worker: Node) -> void:

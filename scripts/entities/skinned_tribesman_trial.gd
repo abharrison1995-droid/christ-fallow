@@ -245,6 +245,16 @@ func apply_living_pose(anim_state: String, anim_time: float) -> void:
 			_pose_bone("LowerLeg.L", Vector3.RIGHT, -38.0)
 			_pose_bone("UpperLeg.R", Vector3.RIGHT, 18.0)
 			_pose_bone("LowerLeg.R", Vector3.RIGHT, -26.0)
+		"STALK_CROUCH":
+			_pose_bone("Spine", Vector3.RIGHT, 28.0)
+			_pose_bone("Chest", Vector3.RIGHT, 10.0)
+			_pose_bone("Head", Vector3.RIGHT, -22.0)
+			_pose_bone("UpperLeg.L", Vector3.RIGHT, 38.0)
+			_pose_bone("LowerLeg.L", Vector3.RIGHT, -46.0)
+			_pose_bone("UpperLeg.R", Vector3.RIGHT, 38.0)
+			_pose_bone("LowerLeg.R", Vector3.RIGHT, -46.0)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 26.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 28.0)
 
 
 func _flush_deferred_pose() -> void:
