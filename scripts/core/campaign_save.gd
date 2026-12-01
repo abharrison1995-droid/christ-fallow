@@ -110,6 +110,9 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"pending_conquests": TYPE_ARRAY, "player_leader_id": TYPE_INT, "player_controller": TYPE_DICTIONARY,
 		"is_exhausted": TYPE_BOOL, "hours_awake": TYPE_FLOAT, "last_settled_day": TYPE_INT,
 		"daily_report": TYPE_DICTIONARY, "social_relationships": TYPE_DICTIONARY,
+		"faction_registry": TYPE_DICTIONARY, "settlement_registry": TYPE_DICTIONARY,
+		"vassalage": TYPE_DICTIONARY, "migration_system": TYPE_DICTIONARY,
+		"world_history": TYPE_ARRAY, "victory_achieved_once": TYPE_BOOL,
 	}, false):
 		return {}
 	if save.has("hours_awake") and (float(save["hours_awake"]) < 0.0 or float(save["hours_awake"]) > 24.0):
@@ -176,12 +179,24 @@ static func unpack(parsed: Variant) -> Dictionary:
 				and not faction["resources"].has("obsidian"):
 			faction["resources"]["obsidian"] = float(GameData.OBSIDIAN_CACHE_STONE)
 		factions[id] = faction
+	# O15A-0: Unpack any dynamic emergent civilizations (faction_id >= 7)
+	for raw_k in loaded_factions.keys():
+		var k_str: String = str(raw_k)
+		if not k_str.is_valid_int():
+			continue
+		var dyn_id: int = int(k_str)
+		if dyn_id < 7:
+			continue
+		var dyn_faction: Variant = loaded_factions[raw_k]
+		if not _matches(dyn_faction, FACTION_FIELDS) or not _normalize_faction(dyn_faction, dyn_id):
+			return {}
+		factions[dyn_id] = dyn_faction
 	save["factions"] = factions
 	for target_id in save.get("pending_conquests", []):
 		if typeof(target_id) != TYPE_FLOAT and typeof(target_id) != TYPE_INT:
 			return {}
 		var id := int(target_id)
-		if float(target_id) != float(id) or not id in [1, 2, 3, 4, 6] or factions[id]["is_defeated"]:
+		if float(target_id) != float(id) or not factions.has(id) or id <= 0 or id == 5 or factions[id]["is_defeated"]:
 			return {}
 	for relation in save["diplomacy"].values():
 		if not _matches(relation, {"state": TYPE_INT, "opinion_mod": TYPE_INT, "truce_timer": TYPE_FLOAT}):
@@ -201,7 +216,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 	for unit in save["units"]:
 		if not _matches(unit, {"faction_id": TYPE_INT, "is_leader": TYPE_BOOL, "hp": TYPE_FLOAT}):
 			return {}
-		if not _unpack_unit(unit):
+		if not _unpack_unit(unit, factions):
 			return {}
 		var uid := int(unit["unit_id"])
 		if uid <= 0 or seen_unit_ids.has(uid):
@@ -222,8 +237,12 @@ static func unpack(parsed: Variant) -> Dictionary:
 	for building in save["buildings"]:
 		if not _matches(building, BUILDING_FIELDS) or not GameData.BUILDINGS.has(building["building_type"]):
 			return {}
+		if not _matches(building, {"is_persistent_ruin": TYPE_BOOL, "settlement_id": TYPE_STRING}, false):
+			return {}
 		building["pos"] = _position(building.get("pos"))
-		if building["pos"] == null or not factions.has(int(building["faction_id"])):
+		var b_fid: int = int(building["faction_id"])
+		var valid_ruin: bool = b_fid == -1 and building.get("is_persistent_ruin") == true
+		if building["pos"] == null or (not valid_ruin and not factions.has(b_fid)):
 			return {}
 		if not _unpack_farm_building(building, legacy_clock):
 			return {}
@@ -399,7 +418,7 @@ static func _unpack_map_exploration(data: Variant) -> Dictionary:
 			if not fid_str.is_valid_int():
 				return {}
 			var fid: int = int(fid_str)
-			if not (fid in [1, 2, 3, 4, 6]) or str(fid) != fid_str:
+			if fid <= 0 or fid == 5 or str(fid) != fid_str:
 				return {}
 			var entry: Variant = camps_dict[raw_fid]
 			if not _matches(entry, {"day": TYPE_INT, "structures": TYPE_ARRAY, "strength_band": TYPE_STRING}):
@@ -598,8 +617,10 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	return true
 
 
-static func _unpack_unit(unit: Dictionary) -> bool:
-	if not _matches(unit, UNIT_FIELDS, false) or not int(unit["faction_id"]) in range(-3, 7):
+static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
+	var u_fid: int = int(unit["faction_id"])
+	var valid_u_fid: bool = (u_fid in range(-3, 7)) or (u_fid >= 7 and (factions.is_empty() or factions.has(u_fid)))
+	if not _matches(unit, UNIT_FIELDS, false) or not valid_u_fid:
 		return false
 	var bonded_mount := int(unit.get("bonded_mount_id", 0))
 	var riding_drill := float(unit.get("riding_drill", 0.0))

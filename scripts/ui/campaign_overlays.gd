@@ -22,6 +22,7 @@ var _conquest_target_fid: int = -1
 
 var _endgame_panel: Control
 var _endgame_body: Label = null
+var _continue_victory_btn: Button = null
 
 
 func _ready() -> void:
@@ -193,9 +194,9 @@ func _build_conquest_modal() -> void:
 	_conquest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_conquest_panel.content.add_child(_conquest_label)
 	var choices := [
-		["Assimilate Survivors", "Bring their people and buildings into your tribe.", "ASSIMILATE"],
-		["Make a Tributary", "Keep the tribe allied and receive supplies from its stockpile each day.", "TRIBUTARY"],
-		["Raze and Loot", "Destroy the settlement and seize its stockpiles.", "RAZE"],
+		["Disband & Recruit Survivors", "Dissolve the tribe, loot stockpiles, selectively recruit up to 3 survivors, and leave persistent ruins.", "DISBAND"],
+		["Make a Tributary", "Establish an autonomous Vassal Tribe paying % production tribute each day.", "TRIBUTARY"],
+		["Assimilate Survivors", "Bring their remaining people and structures directly into your tribe.", "ASSIMILATE"],
 	]
 	for choice in choices:
 		var key: String = choice[2]
@@ -239,20 +240,33 @@ func _finish_conquest(choice: String) -> void:
 func _build_endgame_modal() -> void:
 	_endgame_panel = Overlay.new()
 	add_child(_endgame_panel)
-	_endgame_panel.setup("", Vector2(640, 310))
+	_endgame_panel.setup("", Vector2(640, 320))
 	_endgame_panel.hide()
 	_endgame_body = Look.label("", &"QuietLabel")
 	_endgame_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_endgame_panel.content.add_child(_endgame_body)
-	_results_action = Look.button("Return to Title", _return_to_title, &"PrimaryButton")
+	_continue_victory_btn = Look.button("Continue Living in the Valley", _on_continue_after_victory, &"PrimaryButton")
+	_continue_victory_btn.hide()
+	_endgame_panel.footer.add_child(_continue_victory_btn)
+	_results_action = Look.button("Return to Title", _return_to_title, &"MenuButtonRow")
 	_endgame_panel.footer.add_child(_results_action)
 
 
+func _on_continue_after_victory() -> void:
+	_endgame_panel.hide()
+	GameState.continue_after_victory()
+	uncover_requested.emit()
+
+
 func _on_victory(reason: String) -> void:
+	if _continue_victory_btn != null:
+		_continue_victory_btn.show()
 	_show_results("The Valley United", reason, Look.GOLD)
 
 
 func _on_defeat(reason: String) -> void:
+	if _continue_victory_btn != null:
+		_continue_victory_btn.hide()
 	_show_results("The Tribe Has Fallen", reason, Look.DANGER)
 
 

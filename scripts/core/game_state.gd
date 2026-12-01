@@ -15,6 +15,7 @@ signal game_started()
 signal campaign_loaded()
 signal title_requested()
 signal arena_state_changed()
+signal vassal_ultimatum_triggered(subject_faction_id: int)
 
 const BANDIT_GRACE_DURATION := GameData.DAY_LENGTH_SECONDS
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -46,12 +47,18 @@ const DailyReport = preload("res://scripts/core/daily_report.gd")
 const ActivityRegistry = preload("res://scripts/core/activity_registry.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
 const SocialSystem = preload("res://scripts/core/social_system.gd")
+const FactionRegistry = preload("res://scripts/core/faction_registry.gd")
+const SettlementRegistry = preload("res://scripts/core/settlement_registry.gd")
+const VassalageRules = preload("res://scripts/core/vassalage_rules.gd")
+const MigrationSystem = preload("res://scripts/systems/migration_system.gd")
+const WorldHistory = preload("res://scripts/core/world_history.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
 
 var game_active: bool = false
 var is_paused: bool = false
 var campaign_finished: bool = false
+var victory_achieved_once: bool = false
 
 var time_of_day: float = 7.5
 var day_count: int = 1
@@ -63,6 +70,11 @@ var last_settled_day: int = 0
 var daily_report: DailyReport = DailyReport.new()
 var activity_registry: ActivityRegistry = ActivityRegistry.new()
 var social_system: SocialSystem = SocialSystem.new()
+var faction_registry: FactionRegistry = FactionRegistry.new()
+var settlement_registry: SettlementRegistry = SettlementRegistry.new()
+var vassalage: VassalageRules = VassalageRules.new()
+var migration_system: MigrationSystem = MigrationSystem.new()
+var world_history: WorldHistory = WorldHistory.new()
 var bandit_grace_remaining: float = 0.0
 var _grace_30s_warned: bool = false
 var _grace_ended_announced: bool = false
@@ -397,6 +409,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	game_active = true
 	is_paused = false
 	campaign_finished = false
+	victory_achieved_once = false
 	warhorn_active = false
 	_combat_music_timer = 0.0
 	arena_bout = {}
@@ -414,6 +427,11 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	daily_report.reset()
 	activity_registry.clear()
 	social_system.clear()
+	faction_registry.reset()
+	settlement_registry.reset()
+	vassalage.reset()
+	migration_system.reset()
+	world_history.reset()
 	bandit_grace_remaining = BANDIT_GRACE_DURATION
 	_militia_food = 0.0
 	_grace_30s_warned = false
@@ -542,6 +560,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 				factions[fid]["resources"][sig_res] = 6.0
 
 	DiplomacyConquestRules.initialize_diplomacy(self)
+	settlement_registry.initialize_from_factions(self)
 
 	if is_instance_valid(combat_command_system):
 		combat_command_system.restore_from_save({})
@@ -563,6 +582,28 @@ func _on_new_day() -> void:
 	ColonyUpkeep.charge_day(self, _militia_food)
 	_militia_food = 0.0
 	daily_report.finalize_day(self, settled_day)
+	migration_system.on_new_day(self)
+
+
+func get_settled_faction_ids(include_player: bool = false, active_only: bool = false) -> Array[int]:
+	return FactionRegistry.get_settled_faction_ids(self, include_player, active_only)
+
+
+func set_vassal_tribute_rate(subject_fid: int, new_rate: float) -> bool:
+	return vassalage.set_tribute_rate(self, subject_fid, new_rate)
+
+
+func resolve_vassal_ultimatum(subject_fid: int, response: String) -> Dictionary:
+	return vassalage.resolve_ultimatum(self, subject_fid, response)
+
+
+func continue_after_victory() -> void:
+	if not game_active:
+		return
+	victory_achieved_once = true
+	campaign_finished = false
+	is_paused = false
+	push_log("Your civilization continues writing its history in the Living Valley!", "success")
 
 
 func sleep_until_dawn(autosave_path: String = "") -> Dictionary:
@@ -1318,8 +1359,8 @@ func _mark_faction_eliminated_by_third_party(target_faction_id: int, attacker_fa
 	DiplomacyConquestRules.mark_faction_eliminated_by_third_party(self, target_faction_id, attacker_faction_id)
 
 
-func resolve_conquest(target_faction_id: int, choice: String) -> void:
-	DiplomacyConquestRules.resolve_conquest(self, target_faction_id, choice)
+func resolve_conquest(target_faction_id: int, choice: String, recruit_unit_ids: Array = []) -> void:
+	DiplomacyConquestRules.resolve_conquest(self, target_faction_id, choice, recruit_unit_ids)
 
 
 func check_victory_conditions() -> void:
@@ -1429,6 +1470,17 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["daily_report"] = dr_data
 	if not social_system.records.is_empty():
 		save_payload["social_relationships"] = social_system.serialize()
+	save_payload["faction_registry"] = faction_registry.serialize()
+	if not settlement_registry.sites.is_empty():
+		save_payload["settlement_registry"] = settlement_registry.serialize()
+	if not vassalage.vassals.is_empty():
+		save_payload["vassalage"] = vassalage.serialize()
+	if migration_system.last_founding_day > -10:
+		save_payload["migration_system"] = migration_system.serialize()
+	if not world_history.entries.is_empty():
+		save_payload["world_history"] = world_history.serialize()
+	if victory_achieved_once:
+		save_payload["victory_achieved_once"] = true
 	_refresh_map_sight()
 	var exploration := map_exploration.serialize()
 	if not exploration.is_empty():
@@ -1515,6 +1567,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	daily_report.restore(parsed.get("daily_report", {}))
 	activity_registry.clear()
 	social_system.restore(parsed.get("social_relationships", {}))
+	victory_achieved_once = bool(parsed.get("victory_achieved_once", false))
 	warhorn_active = bool(parsed.get("warhorn_active", false))
 	bandit_grace_remaining = float(parsed.get("bandit_grace_remaining", 0.0))
 	_grace_30s_warned = bandit_grace_remaining <= 30.0
@@ -1538,6 +1591,11 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 			if not fstock.has(opt_key):
 				fstock[opt_key] = 0
 	diplomacy = parsed["diplomacy"]
+	faction_registry.restore(parsed.get("faction_registry"), factions)
+	settlement_registry.restore(parsed.get("settlement_registry"), self)
+	vassalage.restore(parsed.get("vassalage"))
+	migration_system.restore(parsed.get("migration_system"))
+	world_history.restore(parsed.get("world_history"))
 
 	_next_livestock_id = 1
 	for animal: Dictionary in parsed["wildlife"]:
@@ -1590,6 +1648,12 @@ func end_campaign() -> void:
 	daily_report.reset()
 	activity_registry.clear()
 	social_system.clear()
+	faction_registry.reset()
+	settlement_registry.reset()
+	vassalage.reset()
+	migration_system.reset()
+	world_history.reset()
+	victory_achieved_once = false
 	_map_sight_remaining = 0.0
 	game_active = false
 	is_paused = false

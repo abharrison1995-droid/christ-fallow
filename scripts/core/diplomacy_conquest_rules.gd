@@ -6,6 +6,7 @@ const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
+const FactionRegistry = preload("res://scripts/core/faction_registry.gd")
 
 
 static func initialize_diplomacy(state: Node) -> void:
@@ -57,26 +58,41 @@ static func on_new_day(state: Node) -> void:
 		if float(rel["truce_timer"]) > 0.0:
 			rel["truce_timer"] = maxf(0.0, float(rel["truce_timer"]) - 1.0)
 			treaty_changed = true
-	for faction_id in [1, 2, 3, 4, 6]:
+	for faction_id in FactionRegistry.get_settled_faction_ids(state, false, true):
 		if is_settled_rival(state, faction_id) and get_diplomatic_state(state, 0, faction_id) == GameData.DiplomaticState.TRIBUTARY:
 			deliver_tribute(state, faction_id)
+	if state.get("vassalage") != null:
+		state.vassalage.tick_daily_loyalty(state)
 	if treaty_changed:
 		state.diplomacy_changed.emit()
 
 
 static func deliver_tribute(state: Node, faction_id: int) -> void:
 	var stock: Dictionary = state.factions[faction_id]["resources"]
-	var food := clampf(float(stock["food"]), 0.0, 8.0)
-	var flint := clampf(float(stock["flint"]), 0.0, 3.0)
-	if food <= 0.0 and flint <= 0.0:
+	var cargo := {}
+	var used_ledger := false
+	if state.get("vassalage") != null and state.vassalage.is_vassal(faction_id, 0):
+		var calc: Dictionary = state.vassalage.compute_production_tribute(state, faction_id)
+		used_ledger = bool(calc.get("used_ledger", false))
+		if used_ledger:
+			cargo = (calc.get("cargo", {}) as Dictionary).duplicate()
+			if bool(calc.get("shortfall", false)):
+				state.push_log("%s suffered a tribute shortfall after protecting survival reserves." % str(state.factions[faction_id]["name"]), "info")
+	if not used_ledger:
+		var food := clampf(float(stock["food"]), 0.0, 8.0)
+		var flint := clampf(float(stock["flint"]), 0.0, 3.0)
+		if food > 0.0:
+			cargo["food"] = food
+		if flint > 0.0:
+			cargo["flint"] = flint
+	if cargo.is_empty():
 		return
 	var origin: Vector3 = state.factions[faction_id]["camp_position"]
 	var dest: Vector3 = state.factions[0]["camp_position"]
-	var cargo := {}
-	if food > 0.0:
-		cargo["food"] = food
-	if flint > 0.0:
-		cargo["flint"] = flint
+	var parts := PackedStringArray()
+	for rk in cargo.keys():
+		parts.append("%.0f %s" % [float(cargo[rk]), Data.resource_label(str(rk))])
+	var cargo_desc := ", ".join(parts)
 	if state.get("colony_simulation") != null and state.colony_simulation.is_simplified(faction_id) and state.travelling_groups != null and state.factions.has(0):
 		var snaps: Array = state.colony_simulation.take_members(faction_id, 1, func(m: RefCounted) -> bool:
 			return not bool(m.is_leader) and not bool(m.is_child) and not bool(m.is_wounded) \
@@ -85,7 +101,7 @@ static func deliver_tribute(state: Node, faction_id: int) -> void:
 		if not snaps.is_empty():
 			var sim_gid: int = state.travelling_groups.launch_group(state, "tribute", faction_id, snaps, origin, dest, 0, cargo, "", true)
 			if sim_gid >= 0:
-				state.push_log("%s dispatched a tribute porter bearing %.0f Food and %.0f Flint." % [state.factions[faction_id]["name"], food, flint], "info")
+				state.push_log("%s dispatched a tribute porter bearing %s." % [state.factions[faction_id]["name"], cargo_desc], "info")
 				return
 			state.colony_simulation.add_members(faction_id, snaps)
 	var carrier: Node = null
@@ -100,12 +116,12 @@ static func deliver_tribute(state: Node, faction_id: int) -> void:
 	if carrier != null and state.travelling_groups != null and state.factions.has(0):
 		var gid: int = state.travelling_groups.launch_group(state, "tribute", faction_id, [carrier], origin, dest, 0, cargo, "", true)
 		if gid >= 0:
-			state.push_log("%s dispatched a tribute porter bearing %.0f Food and %.0f Flint." % [state.factions[faction_id]["name"], food, flint], "info")
+			state.push_log("%s dispatched a tribute porter bearing %s." % [state.factions[faction_id]["name"], cargo_desc], "info")
 			return
-	state.spend_resources(faction_id, {"food": food, "flint": flint})
-	state.add_resource(0, "food", food)
-	state.add_resource(0, "flint", flint)
-	state.push_log("%s delivered %.0f Food and %.0f Flint in tribute." % [state.factions[faction_id]["name"], food, flint], "success")
+	state.spend_resources(faction_id, cargo)
+	for rk in cargo.keys():
+		state.add_resource(0, str(rk), float(cargo[rk]), "TRIBUTE")
+	state.push_log("%s delivered %s in tribute." % [state.factions[faction_id]["name"], cargo_desc], "success")
 
 
 static func get_diplomatic_key(a: int, b: int) -> String:
@@ -153,14 +169,16 @@ static func is_treaty_ally(state: Node, a: int, b: int) -> bool:
 
 
 static func is_settled_rival(state: Node, faction_id: int) -> bool:
+	if faction_id <= 0 or faction_id == 5:
+		return false
 	var faction: Dictionary = state.factions.get(faction_id, {})
-	return faction_id in [1, 2, 3, 4, 6] and faction.get("is_founded") == true and faction.get("is_defeated") != true
+	return faction.get("is_founded") == true and faction.get("is_defeated") != true
 
 
 static func nearby_rival_leader(state: Node, origin: Vector3) -> Node:
 	var nearest: Node = null
 	var best_d := Layout.SCAN_RANGE_NEGOTIATE * Layout.SCAN_RANGE_NEGOTIATE
-	for fid in [1, 2, 3, 4, 6]:
+	for fid in FactionRegistry.get_settled_faction_ids(state, false, true):
 		if not is_settled_rival(state, fid):
 			continue
 		var representative: Node = state.get_faction_leader(fid)
@@ -485,7 +503,7 @@ static func restore_rival_leadership(state: Node) -> void:
 	# A colony that ColonySimulation holds is simplified, or part-way through a staged capture or release. Its
 	# recorded leader is not live then, so promoting a live member would give the colony a second leader.
 	var colony_sim: RefCounted = state.get("colony_simulation")
-	for fid in [1, 2, 3, 4, 6]:
+	for fid in FactionRegistry.get_settled_faction_ids(state, false, true):
 		if colony_sim != null and colony_sim.colonies.has(fid):
 			continue
 		if not state._conquest_pending_factions.has(fid):
@@ -495,6 +513,10 @@ static func restore_rival_leadership(state: Node) -> void:
 static func mark_faction_eliminated_by_third_party(state: Node, target_faction_id: int, attacker_faction_id: int) -> void:
 	var target: Dictionary = state.factions[target_faction_id]
 	target["is_defeated"] = true
+	if state.get("vassalage") != null:
+		state.vassalage.release_vassal(target_faction_id)
+	if state.get("settlement_registry") != null:
+		state.settlement_registry.abandon_settlement(state, target_faction_id)
 	Records.settle_conquest(state, target_faction_id, -1)
 	var target_name: String = str(target.get("name", "Rival Tribe"))
 	var killer_name := "the wilderness"
@@ -502,12 +524,14 @@ static func mark_faction_eliminated_by_third_party(state: Node, target_faction_i
 		killer_name = "wild beasts"
 	elif state.factions.has(attacker_faction_id):
 		killer_name = str(state.factions[attacker_faction_id].get("name", "a rival tribe"))
+	if state.get("world_history") != null:
+		state.world_history.record(int(state.day_count), "collapse", "%s fell to %s, leaving abandoned ruins." % [target_name, killer_name])
 	state.push_log("%s was wiped out by %s!" % [target_name, killer_name], "warning")
 	state.diplomacy_changed.emit()
 	check_victory_conditions(state)
 
 
-static func resolve_conquest(state: Node, target_faction_id: int, choice: String) -> void:
+static func resolve_conquest(state: Node, target_faction_id: int, choice: String, recruit_unit_ids: Array = []) -> void:
 	if not state._conquest_pending_factions.has(target_faction_id):
 		return
 	if state.get("colony_simulation") != null and state.colony_simulation.is_simplified(target_faction_id):
@@ -516,8 +540,52 @@ static func resolve_conquest(state: Node, target_faction_id: int, choice: String
 	var survivor_units: Array = state.get_faction_units(target_faction_id, true)
 	var target_name: String = str(target["name"])
 
-	if choice == "ASSIMILATE":
+	if choice == "DISBAND":
 		target["is_defeated"] = true
+		if state.get("vassalage") != null:
+			state.vassalage.release_vassal(target_faction_id)
+		Records.settle_conquest(state, target_faction_id, -1)
+		# Grant 65% of remaining stockpiles & loot
+		for rk in ["food", "wood", "stone", "flint", "hide", "bone"]:
+			var amt: float = float(target["resources"].get(rk, 0.0)) * 0.65
+			if amt > 0.0:
+				state.add_resource(0, rk, amt, "LOOT")
+		# Selective Survivor Recruitment (up to 3 chosen or top eligible survivors, preserving identity/ranks/gear)
+		var max_recruits := 3
+		var free_beds: int = maxi(0, state.get_housing_capacity(0) - state.get_faction_units(0, true).size())
+		var cap: int = mini(max_recruits, maxi(free_beds, 1))
+		var recruited_count := 0
+		var chosen_set := {}
+		for rid in recruit_unit_ids:
+			chosen_set[int(rid)] = true
+		for u in survivor_units:
+			if not is_instance_valid(u) or u.is_dead:
+				continue
+			var wants: bool = chosen_set.has(int(u.unit_id)) if not chosen_set.is_empty() else (not u.is_child)
+			if wants and recruited_count < cap:
+				u.convert_to_faction(0, true)
+				u.morale = maxf(45.0, float(u.morale) - 10.0)
+				u.add_history("Recruited after the disbandment of %s" % target_name)
+				recruited_count += 1
+			else:
+				# Scatter unrecruited survivors into roaming nomads (non-hostile)
+				u.faction_id = -1
+				u.original_faction_id = -1
+				u.is_leader = false
+				u.is_raiding = false
+				u.feral_state = "roaming"
+		# Convert remaining settlement structures into persistent neutral ruins (O15A)
+		if state.get("settlement_registry") != null:
+			state.settlement_registry.abandon_settlement(state, target_faction_id)
+		if state.get("world_history") != null:
+			state.world_history.record(int(state.day_count), "disband", "Disbanded %s (%d recruited); ruins remain open to migrants." % [target_name, recruited_count])
+		state.push_log("Disbanded %s! Recruited %d survivor%s; abandoned ruins remain in the valley." % [
+			target_name, recruited_count, "" if recruited_count == 1 else "s"
+		], "success")
+	elif choice == "ASSIMILATE":
+		target["is_defeated"] = true
+		if state.get("vassalage") != null:
+			state.vassalage.release_vassal(target_faction_id)
 		Records.settle_conquest(state, target_faction_id, 0)
 		for u in survivor_units:
 			u.convert_to_faction(0, true)
@@ -526,26 +594,32 @@ static func resolve_conquest(state: Node, target_faction_id: int, choice: String
 			if b.has_method("recalculate_max_hp"):
 				b.recalculate_max_hp(true)
 			b.refresh_faction_color()
-		state.add_resource(0, "food", float(target["resources"]["food"]) * 0.5)
-		state.add_resource(0, "wood", float(target["resources"]["wood"]) * 0.5)
-		state.add_resource(0, "flint", float(target["resources"]["flint"]) * 0.5)
+		state.add_resource(0, "food", float(target["resources"]["food"]) * 0.5, "LOOT")
+		state.add_resource(0, "wood", float(target["resources"]["wood"]) * 0.5, "LOOT")
+		state.add_resource(0, "flint", float(target["resources"]["flint"]) * 0.5, "LOOT")
 		state.push_log("Assimilated %s! %d survivors and their bloodline joined your tribe." % [target_name, survivor_units.size()], "success")
-	elif choice == "TRIBUTARY":
+	elif choice == "TRIBUTARY" or choice == "VASSAL":
 		if ensure_rival_leader(state, target_faction_id) != null:
 			set_diplomatic_state(state, 0, target_faction_id, GameData.DiplomaticState.TRIBUTARY)
 			modify_opinion(state, 0, target_faction_id, 60)
-			state.push_log("%s became a tributary and will deliver supplies each day." % target_name, "success")
+			if state.get("vassalage") != null:
+				state.vassalage.establish_vassal(state, target_faction_id, 0)
+			state.push_log("%s became a Vassal Tribe and will deliver %% tribute each day." % target_name, "success")
 		else:
 			target["is_defeated"] = true
+			if state.get("settlement_registry") != null:
+				state.settlement_registry.abandon_settlement(state, target_faction_id)
 			state.push_log("%s has no surviving adult to represent the tribe." % target_name, "info")
 	else: # RAZE
 		target["is_defeated"] = true
+		if state.get("vassalage") != null:
+			state.vassalage.release_vassal(target_faction_id)
 		Records.settle_conquest(state, target_faction_id, -1)
-		state.add_resource(0, "food", float(target["resources"]["food"]) + 30.0)
-		state.add_resource(0, "wood", float(target["resources"]["wood"]) + 30.0)
-		state.add_resource(0, "stone", float(target["resources"]["stone"]) + 20.0)
-		state.add_resource(0, "flint", float(target["resources"]["flint"]) + 20.0)
-		state.add_resource(0, "bone", float(target["resources"]["bone"]) + 12.0)
+		state.add_resource(0, "food", float(target["resources"]["food"]) + 30.0, "LOOT")
+		state.add_resource(0, "wood", float(target["resources"]["wood"]) + 30.0, "LOOT")
+		state.add_resource(0, "stone", float(target["resources"]["stone"]) + 20.0, "LOOT")
+		state.add_resource(0, "flint", float(target["resources"]["flint"]) + 20.0, "LOOT")
+		state.add_resource(0, "bone", float(target["resources"]["bone"]) + 12.0, "LOOT")
 		state.factions[0]["stockpile"]["spears"] = int(state.factions[0]["stockpile"]["spears"]) + int(target["stockpile"]["spears"])
 		state.factions[0]["stockpile"]["bows"] = int(state.factions[0]["stockpile"]["bows"]) + int(target["stockpile"]["bows"])
 		for u in survivor_units:
@@ -556,6 +630,8 @@ static func resolve_conquest(state: Node, target_faction_id: int, choice: String
 			if state.buildings_container != null and b.get_parent() == state.buildings_container:
 				state.buildings_container.remove_child(b)
 			b.queue_free()
+		if state.get("settlement_registry") != null:
+			state.settlement_registry.abandon_settlement(state, target_faction_id)
 		state.push_log("Razed %s and looted all tribal stockpiles!" % target_name, "warning")
 
 	state._conquest_pending_factions.erase(target_faction_id)
@@ -599,37 +675,41 @@ static func check_victory_conditions(state: Node) -> void:
 		state.defeat_triggered.emit("Your entire tribe and lineage perished in the Stone Age wilderness.")
 		return
 
-	# Mark any completely wiped rival/rebel faction (no living units or buildings) as defeated
+	# Mark any completely wiped settled rival/rebel/emergent faction (no living units or buildings) as defeated
 	var marked_any_defeated := false
-	for fid in range(1, 5):
-		if state.factions.has(fid) and state.factions[fid].get("is_defeated") != true and not state._conquest_pending_factions.has(fid):
+	for fid in FactionRegistry.get_settled_faction_ids(state, false, false):
+		if state.factions.has(fid) and state.factions[fid].get("is_founded") == true \
+				and state.factions[fid].get("is_defeated") != true and not state._conquest_pending_factions.has(fid):
 			if _rival_is_wiped_out(state, fid):
 				state.factions[fid]["is_defeated"] = true
+				if state.get("vassalage") != null:
+					state.vassalage.release_vassal(fid)
 				marked_any_defeated = true
-	if state.factions.has(6) and state.factions[6].get("is_founded") == true and state.factions[6].get("is_defeated") != true and not state._conquest_pending_factions.has(6):
-		if _rival_is_wiped_out(state, 6):
-			state.factions[6]["is_defeated"] = true
-			marked_any_defeated = true
 	if marked_any_defeated:
 		state.diplomacy_changed.emit()
 
-	# Check victory: every rival tribe (1..4) and any founded rebel faction (6) is defeated or allied
+	# O15F: Valley Victory triggers at most once; Continue Living in the Valley keeps simulation running!
+	if bool(state.get("victory_achieved_once")):
+		return
+
+	# Check victory: every settled rival/rebel/emergent tribe is defeated or allied/vassal
 	var all_united := true
 	var allied_count := 0
 	var defeated_count := 0
-	for fid in range(1, 5):
-		if state.factions[fid].get("is_defeated") == true:
+	for fid in FactionRegistry.get_settled_faction_ids(state, false, false):
+		var fdata: Dictionary = state.factions[fid]
+		if fdata.get("is_defeated") == true:
 			defeated_count += 1
 		elif is_treaty_ally(state, 0, fid):
 			allied_count += 1
 		else:
 			all_united = false
 			break
-	if all_united and state.factions.has(6) and state.factions[6].get("is_founded") == true and state.factions[6].get("is_defeated") != true:
-		if not is_treaty_ally(state, 0, 6):
-			all_united = false
 
 	if all_united:
+		state.victory_achieved_once = true
 		state.campaign_finished = true
-		var summary := "You united the Valley! (%d assimilated/conquered, %d allied tribes)" % [defeated_count, allied_count]
+		var summary := "You united the Valley! (%d conquered/disbanded, %d allied/vassal tribes)" % [defeated_count, allied_count]
+		if state.get("world_history") != null:
+			state.world_history.record(int(state.day_count), "victory", summary)
 		state.victory_achieved.emit(summary)

@@ -1,0 +1,50 @@
+extends RefCounted
+## O15F WorldHistory: bounded rolling valley chronicle of conquests, disbands, vassalage,
+## rebellions, emergent tribe foundings, and Valley Victory for long-running endless campaigns.
+
+const MAX_ENTRIES := 80
+
+var entries: Array[Dictionary] = []
+
+
+func reset() -> void:
+	entries.clear()
+
+
+func record(day: int, kind: String, summary: String) -> void:
+	if summary.is_empty():
+		return
+	entries.append({"day": maxi(1, day), "kind": kind, "summary": summary})
+	if entries.size() > MAX_ENTRIES:
+		# Prune oldest minor entries first while preserving major milestones where possible
+		var drop_idx := 0
+		for i in range(entries.size()):
+			if not (str(entries[i].get("kind", "")) in ["victory", "founding", "rebellion"]):
+				drop_idx = i
+				break
+		entries.remove_at(drop_idx)
+
+
+func recent(limit: int = 8) -> Array[Dictionary]:
+	var count: int = mini(limit, entries.size())
+	var out: Array[Dictionary] = []
+	for i in range(entries.size() - count, entries.size()):
+		out.append(entries[i])
+	return out
+
+
+func serialize() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e in entries:
+		out.append(e.duplicate())
+	return out
+
+
+func restore(data: Variant) -> void:
+	reset()
+	if typeof(data) != TYPE_ARRAY:
+		return
+	for item in (data as Array):
+		if typeof(item) == TYPE_DICTIONARY:
+			var d: Dictionary = item
+			record(int(d.get("day", 1)), str(d.get("kind", "event")), str(d.get("summary", "")))

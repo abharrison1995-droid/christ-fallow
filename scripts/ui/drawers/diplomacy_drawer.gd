@@ -1,6 +1,8 @@
 extends "res://scripts/ui/drawers/feature_drawer.gd"
 
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const FactionRegistry = preload("res://scripts/core/faction_registry.gd")
+const VassalageRules = preload("res://scripts/core/vassalage_rules.gd")
 
 var _selected_faction: int = 1
 var _highlighted_faction: int = -1
@@ -61,14 +63,9 @@ func build_content() -> void:
 	list.custom_minimum_size.x = 235
 	columns.add_child(list)
 
-	var valid_factions: Array[int] = []
-	for fid in range(1, 7):
-		if not GameState.factions.has(fid):
-			continue
-		var fdata: Dictionary = GameState.factions[fid]
-		if fid == 6 and not bool(fdata.get("is_founded", false)):
-			continue
-		valid_factions.append(fid)
+	var valid_factions: Array[int] = GameState.get_settled_faction_ids(false, false)
+	if GameState.factions.has(5):
+		valid_factions.append(5)
 
 	if not valid_factions.has(_selected_faction):
 		_selected_faction = valid_factions[0] if not valid_factions.is_empty() else 1
@@ -77,7 +74,7 @@ func build_content() -> void:
 
 	for fid in valid_factions:
 		var fdata: Dictionary = GameState.factions[fid]
-		var col: Color = GameData.FACTION_COLORS.get(fid, Color.WHITE)
+		var col: Color = FactionRegistry.faction_color(GameState, fid)
 		var target: int = fid
 		var button := Look.button(fdata["name"], func():
 			select_faction(target)
@@ -172,7 +169,7 @@ func _describe_leader(faction_id: int) -> String:
 	if faction_id == 5:
 		return "Nomadic raiders"
 	var representative := GameState.get_faction_leader(faction_id) as Node3D
-	var identity: Array = GameData.LEADER_IDENTITIES[faction_id]
+	var identity: Array = FactionRegistry.leader_identity(GameState, faction_id)
 	var title := ""
 	var rep_pos := Vector3.ZERO
 	if representative != null:
@@ -196,7 +193,7 @@ func _describe_leader(faction_id: int) -> String:
 
 
 func _find_war_enemy(ally_id: int) -> int:
-	for enemy_id in range(1, 5):
+	for enemy_id in GameState.get_settled_faction_ids(false, true):
 		if enemy_id == ally_id or not GameState.factions.has(enemy_id):
 			continue
 		if GameState.is_settled_rival(enemy_id) and GameState.is_hostile(0, enemy_id) and not GameState.has_truce(ally_id, enemy_id):
@@ -205,6 +202,56 @@ func _find_war_enemy(ally_id: int) -> int:
 
 
 func _add_diplomacy_actions(vb: VBoxContainer, target_id: int, fdata: Dictionary, state_val: int) -> void:
+	# O15B/O15C Vassalage management: Loyalty, Tribute Rate (5%-50%), and Independence Ultimatum
+	if state_val == GameData.DiplomaticState.TRIBUTARY and GameState.vassalage != null and GameState.vassalage.is_vassal(target_id, 0):
+		var vrec: Dictionary = GameState.vassalage.get_vassal_record(target_id)
+		var loy: float = float(vrec.get("loyalty", 62.0))
+		var rate: float = float(vrec.get("tribute_rate", 0.20))
+		var band: String = VassalageRules.loyalty_band(loy)
+		var v_lbl := Look.label("Vassal Loyalty: %.0f%% (%s)   ·   Production Tribute: %d%%" % [loy, band, roundi(rate * 100.0)])
+		v_lbl.add_theme_color_override("font_color", Look.DANGER if loy < 30.0 else (Look.GOLD if loy < 60.0 else Look.MOSS))
+		vb.add_child(v_lbl)
+		var rate_row := HBoxContainer.new()
+		rate_row.add_theme_constant_override("separation", 8)
+		vb.add_child(rate_row)
+		var dec_b := Button.new()
+		dec_b.text = "Lower Tribute (-5%)"
+		dec_b.disabled = rate <= VassalageRules.TRIBUTE_RATE_MIN + 0.001
+		dec_b.pressed.connect(func():
+			GameState.set_vassal_tribute_rate(target_id, rate - 0.05)
+			refresh()
+		)
+		rate_row.add_child(dec_b)
+		var inc_b := Button.new()
+		inc_b.text = "Raise Tribute (+5%)"
+		inc_b.disabled = rate >= VassalageRules.TRIBUTE_RATE_MAX - 0.001
+		inc_b.pressed.connect(func():
+			GameState.set_vassal_tribute_rate(target_id, rate + 0.05)
+			refresh()
+		)
+		rate_row.add_child(inc_b)
+		if bool(vrec.get("ultimatum_pending", false)):
+			var ult_lbl := Look.label("INDEPENDENCE ULTIMATUM PENDING — Choose your response:", &"SectionTitle", 15)
+			ult_lbl.add_theme_color_override("font_color", Look.DANGER)
+			vb.add_child(ult_lbl)
+			var ult_row := GridContainer.new()
+			ult_row.columns = 2
+			vb.add_child(ult_row)
+			for resp in [
+				["Lower Tribute (-10%)", "LOWER_TRIBUTE"],
+				["Send Food Relief (25F)", "SEND_GIFT"],
+				["Grant Independence", "GRANT_INDEPENDENCE"],
+				["Refuse & Fight", "REFUSE_AND_FIGHT"],
+			]:
+				var rkey: String = resp[1]
+				var rb := Button.new()
+				rb.text = resp[0]
+				rb.pressed.connect(func():
+					GameState.resolve_vassal_ultimatum(target_id, rkey)
+					refresh()
+				)
+				ult_row.add_child(rb)
+
 	var act_row := GridContainer.new()
 	act_row.columns = 2
 	vb.add_child(act_row)

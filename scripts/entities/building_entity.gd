@@ -40,6 +40,8 @@ var hp: float = 200.0
 var max_hp: float = 200.0
 var damage_stage: int = 0 # 0=INTACT, 1=DAMAGED, 2=CRITICAL, 3=DESTROYED
 var is_destroyed: bool = false
+var is_persistent_ruin: bool = false
+var settlement_id: String = ""
 var crop_stage: int = Farming.CropStage.EMPTY
 var crop_progress := 0.0
 var crop_work := 0.0
@@ -561,6 +563,39 @@ func advance_construction(amount: float) -> void:
 	_update_status_bar()
 
 
+func convert_to_persistent_ruin(p_settlement_id: String) -> void:
+	_clear_crop_reservation()
+	_clear_fishing_reservation()
+	if GameState.activity_registry != null:
+		for lease_kind in ["BLUEPRINT", "CRAFTING_PIT", "HEARTH_SEAT", "TOTEM_PRAY", "CROP_FIELD", "FISH_WEIR", "GUARD_POST"]:
+			GameState.activity_registry.release_target(lease_kind, self)
+	is_persistent_ruin = true
+	settlement_id = p_settlement_id
+	is_destroyed = false
+	is_constructed = true
+	faction_id = -1
+	hp = maxf(1.0, max_hp * 0.25)
+	damage_stage = 2
+	_sink_timer = 0.0
+	_sync_nav_obstacle()
+	_apply_damage_stage()
+	if _status_bar_mesh != null:
+		_status_bar_mesh.visible = false
+
+
+func reclaim_from_ruin(new_faction_id: int) -> void:
+	is_persistent_ruin = false
+	is_destroyed = false
+	is_constructed = true
+	faction_id = new_faction_id
+	hp = max_hp * 0.65
+	damage_stage = 1
+	_sync_nav_obstacle()
+	refresh_faction_color()
+	_apply_damage_stage()
+	_update_status_bar()
+
+
 func repair(amount: float) -> void:
 	if is_destroyed or not is_constructed:
 		return
@@ -570,15 +605,15 @@ func repair(amount: float) -> void:
 
 
 func take_damage(amount: float, attacker_faction: int) -> void:
-	if is_destroyed or GameState.has_truce(faction_id, attacker_faction):
+	if is_destroyed or is_persistent_ruin or GameState.has_truce(faction_id, attacker_faction):
 		return
 
 	hp -= amount
 	_flash_timer = 0.25
 
-	if attacker_faction == 0 and faction_id > 0 and faction_id < 5:
+	if attacker_faction == 0 and faction_id > 0 and faction_id != 5:
 		GameState.set_diplomatic_state(0, faction_id, GameData.DiplomaticState.AT_WAR)
-	elif attacker_faction >= 0 and attacker_faction < 5 and faction_id == 0:
+	elif attacker_faction > 0 and attacker_faction != 5 and faction_id == 0:
 		GameState.set_diplomatic_state(0, attacker_faction, GameData.DiplomaticState.AT_WAR)
 
 	if attacker_faction != faction_id and GameState.is_hostile(faction_id, attacker_faction):
@@ -646,7 +681,7 @@ func _destroy(attacker_faction: int) -> void:
 	if faction_id == 0:
 		var b_name: String = GameData.BUILDINGS[building_type]["name"]
 		GameState.push_log("ALERT: Our %s was destroyed!" % b_name, "danger")
-	elif (faction_id >= 1 and faction_id <= 4) or faction_id == 6:
+	elif faction_id >= 1 and faction_id != 5:
 		if building_type == "CAMPFIRE" or building_type == "SACRED_TOTEM":
 			GameState.trigger_conquest_if_eligible(faction_id, attacker_faction)
 		else:
@@ -669,6 +704,9 @@ func _destroy(attacker_faction: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
+		return
+
+	if is_persistent_ruin:
 		return
 
 	if is_destroyed:
@@ -1201,7 +1239,10 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 			var amt := maxf(0.0, float((saved_storage as Dictionary)[rk]))
 			if amt > 0.0:
 				outpost_storage[str(rk)] = amt
-	if hp <= 0.0:
+	if snapshot.get("is_persistent_ruin") == true:
+		convert_to_persistent_ruin(str(snapshot.get("settlement_id", "")))
+		hp = clampf(float(snapshot["hp"]), 1.0, max_hp)
+	elif hp <= 0.0:
 		is_destroyed = true
 		damage_stage = 3
 		_sync_nav_obstacle()
@@ -1225,6 +1266,9 @@ func serialize() -> Dictionary:
 		"build_progress": build_progress,
 		"hp": hp,
 	}
+	if is_persistent_ruin:
+		snapshot["is_persistent_ruin"] = true
+		snapshot["settlement_id"] = settlement_id
 	if building_type == "CROP_FIELD":
 		snapshot.merge({"crop_stage": crop_stage, "crop_progress": crop_progress, "crop_work": crop_work, "crop_tended": crop_tended})
 	elif building_type in ["ANIMAL_PEN", "SKY_ROOST"]:

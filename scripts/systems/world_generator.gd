@@ -367,7 +367,13 @@ func _clear_dynamic_world() -> void:
 func _create_faction_controllers() -> void:
 	var fc_script := load("res://scripts/systems/faction_controller.gd")
 	var f_node := get_node("Factions")
-	for fid in range(7):
+	var fids: Array[int] = [0, 1, 2, 3, 4, 5, 6]
+	for raw_fid in GameState.factions.keys():
+		var fid_i: int = int(raw_fid)
+		if fid_i >= 0 and not fids.has(fid_i):
+			fids.append(fid_i)
+	fids.sort()
+	for fid in fids:
 		var fc := Node.new()
 		fc.name = "Faction_%d" % fid
 		fc.set_script(fc_script)

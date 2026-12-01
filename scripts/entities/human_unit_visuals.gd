@@ -219,6 +219,9 @@ static func update_rider_seat(unit: CharacterBody3D, seat: Vector3) -> void:
 
 static func _sync_leader_nameplate(unit: CharacterBody3D) -> void:
 	var identity: Array = GameData.LEADER_IDENTITIES.get(unit.faction_id, [])
+	if identity.is_empty() and GameState.factions.has(unit.faction_id) and unit.faction_id >= 7:
+		var fdata: Dictionary = GameState.factions[unit.faction_id]
+		identity = [str(fdata.get("leader_title", "Founder")), str(fdata.get("name", "Emergent Tribe"))]
 	if unit._first_person_hidden or not unit.is_leader or unit.is_dead or unit.is_wounded or identity.is_empty():
 		if unit._leader_nameplate != null:
 			unit._leader_nameplate.hide()
@@ -251,7 +254,12 @@ static func _refresh_negotiation_prompt(unit: CharacterBody3D) -> void:
 	var facing_player := false
 	if player != null and unit.global_position.distance_to((player as Node3D).global_position) < Layout.SCAN_RANGE_NEGOTIATE:
 		facing_player = GameState.nearby_rival_leader((player as Node3D).global_position) == unit
-	var identity: Array = GameData.LEADER_IDENTITIES[unit.faction_id]
+	var identity: Array = GameData.LEADER_IDENTITIES.get(unit.faction_id, [])
+	if identity.is_empty() and GameState.factions.has(unit.faction_id):
+		var fdata: Dictionary = GameState.factions[unit.faction_id]
+		identity = [str(fdata.get("leader_title", "Founder")), str(fdata.get("name", "Emergent Tribe"))]
+	if identity.is_empty():
+		return
 	var suffix: String = "[E] Negotiate" if facing_player else identity[1]
 	var caption := "%s %s\n%s" % [identity[0], unit.unit_name, suffix]
 	if unit._leader_nameplate.text != caption:
