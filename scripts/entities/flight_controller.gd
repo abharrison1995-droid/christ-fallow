@@ -39,6 +39,7 @@ var climb := 0.0
 var bank := 0.0
 
 var _beat := 0.0
+var _flight_clip: StringName = &""
 var _search_cd := 0.0
 var _home_cd := HOME_DELAY
 var _killer: Node
@@ -554,6 +555,7 @@ func pose(animal: CharacterBody3D, delta: float) -> void:
 		var stretch := float(NECK_DEGREES.get(animal.animal_type, 0.0)) if aloft else 0.0
 		animal._flight_neck.rotation_degrees.x = move_toward(animal._flight_neck.rotation_degrees.x, stretch, 40.0 * delta)
 	if not aloft:
+		_flight_clip = &""
 		return
 	var calm := _calm()
 	var effort := 1.0 if phase == Phase.TAKEOFF or climb > 0.5 else (0.55 if speed > Farming.FLIGHT_GLIDE_SPEED + 0.5 else 0.0)
@@ -561,12 +563,33 @@ func pose(animal: CharacterBody3D, delta: float) -> void:
 	var flap := sin(_beat) * (30.0 * effort) if effort > 0.0 else 3.0 * sin(_beat)
 	for node: Node3D in animal._flight_wings:
 		node.rotation_degrees.z = signf(node.position.x) * (8.0 + flap)
+	if animal._bite_player != null:
+		var clip := &"Glide"
+		if phase == Phase.TAKEOFF and animal._bite_player.has_animation(&"TakeOff"):
+			clip = &"TakeOff"
+		elif phase == Phase.LANDING and animal._bite_player.has_animation(&"Land"):
+			clip = &"Land"
+		elif effort > 0.2 and animal._bite_player.has_animation(&"Flap"):
+			clip = &"Flap"
+		elif absf(bank) > 0.25 and animal._bite_player.has_animation(&"Bank"):
+			clip = &"Bank"
+		if animal._bite_player.has_animation(clip) and _flight_clip != clip:
+			var blend := 0.14 if animal._bite_player.is_playing() and delta > 0.0 else 0.0
+			animal._bite_player.play(clip, blend)
+			_flight_clip = clip
+		animal._bite_player.speed_scale = lerpf(0.85, 1.35, effort) if clip == &"Flap" else 1.0
+		if animal._bite_player.is_playing():
+			animal._bite_player.advance(delta)
 	pivot.rotation_degrees = Vector3(clampf(climb / 12.0, -1.0, 1.0) * -PITCH_DEGREES, 180.0, bank * BANK_DEGREES)
 	var sway := 0.0 if calm else sin(_beat + PI) * 0.10 * effort
 	var seat := pivot.get_node_or_null("Seat") as Node3D
 	pivot.position = Vector3.UP * sway
 	if seat != null:
 		pivot.position += Vector3(-seat.position.x, seat.position.y, -seat.position.z) * pivot.scale - pivot.basis * seat.position
+	elif animal.mount_profile.has("seat"):
+		var s: Vector3 = animal.mount_profile["seat"]
+		var seat_local := Vector3(-s.x, s.y, -s.z)
+		pivot.position += s * pivot.scale - pivot.basis * seat_local
 
 
 static func _calm() -> bool:

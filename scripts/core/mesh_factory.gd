@@ -134,8 +134,8 @@ func build_flyer_nest(animal_type: String) -> Node3D:
 	return WorldMeshBuilder.build_flyer_nest(self, animal_type)
 
 
-func build_wildlife_mesh(animal_type: String) -> Node3D:
-	return WorldMeshBuilder.build_wildlife_mesh(self, animal_type)
+func build_wildlife_mesh(animal_type: String, region: String = "") -> Node3D:
+	return WorldMeshBuilder.build_wildlife_mesh(self, animal_type, region)
 
 
 func build_resource_node_mesh(node_type: String) -> Node3D:

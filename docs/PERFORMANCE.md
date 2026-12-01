@@ -89,7 +89,7 @@ The merged W30 figures above are the recorded frame reference entering O11. The 
 
 ## O11 Step 12 mounted battles and travel
 
-**The Q6A battle budget is missed. Travel passes in its latest runs.** The runs used the AMD host, 1600×900, default settings and uncapped wall frames. They use the launcher variables in [Reproduce the measurements](#reproduce-the-measurements).
+**The Q6A battle budget is missed, and the owner accepted `26.0–26.8 ms` as an O11 exception on 1 December 2026 (after the `38864b3` optimization pass). Travel passes in its latest runs.** The runs used the AMD host, 1600×900, default settings and uncapped wall frames. They use the launcher variables in [Reproduce the measurements](#reproduce-the-measurements).
 
 ```powershell
 & $runner -Id q6a-mounted -Project $project -QuitFrames 60000 -Script $script -Realtime -CaseArgs @('--scenario=battle-30', '--warmup=45', '--samples=300', '--mounted')
@@ -110,9 +110,13 @@ Each side has 30 fighters. In the mounted case 4 ride Triceratops and 6 ride Dee
 | Mounted, final code (`s12v-mounted1`) | 51.9 / 124.8 / 181.9 | 11.11 | 29.4 | 2,233 |
 | Mounted, final code (`s12v-mounted2`) | 33.1 / 46.9 / 60.1 | 10.57 | 10.4 | 2,262 |
 | Mounted, final code (`s12w-mounted3`) | 34.3 / 52.4 / 108.7 | 10.47 | 10.4 | 2,263 |
-| Mounted, final code (`s12w-mounted4`) | 32.1 / 47.4 / 90.2 | 10.22 | 10.4 | 2,235 |
+| Mounted, Step 12 final (`s12w-mounted4`) | 32.1 / 47.4 / 90.2 | 10.22 | 10.4 | 2,235 |
+| Foot control, Q6A pass (`q6a-opt3-foot`) | 17.6 / 26.1 / — | 7.84 | 9.8 | 1,971 |
+| Mounted, Q6A baseline (`q6a-base-m1`) | 33.0 / 57.5 / — | 10.46 | 10.9 | 2,243 |
+| Mounted, Q6A pass `38864b3` (`q6a-opt5-m1`) | **26.8 / 37.4 / —** | **8.94** | 10.3 | **2,066** |
+| Mounted, Q6A pass `38864b3` (`q6a-opt5-m2`) | **26.0 / 36.9 / —** | **9.04** | 10.2 | **2,044** |
 
-`s12v-mounted1` drew about the same number of calls at nearly three times the GPU time. The cause was not found. Every run held a simulation rate of 1.00 to two decimals. In fixed-step runs the mounted scene tick fell from 12.18 ms to between 9.07 and 9.37 ms, and the foot tick from 6.39 ms to 5.96 ms. The remaining cost over the foot battle is spread over about 20 items, including rider moves, seat updates and neighbour queries.
+`s12v-mounted1` drew about the same number of calls at nearly three times the GPU time. The cause was not found. Every run held a simulation rate of 1.00 to two decimals (`1.005–1.008` in `q6a-opt5-m1..m2`). In `38864b3`, analytical mounted-vs-mounted separation in `move_open_ground_rider()` cut rider `move_and_slide()` fallbacks by 95% (`473 → 23`, 98.7% open-ground steps), grounded NPC riders run a 4-line 60 Hz steering step on off-cadence frames with 30 Hz movement/AI/impacts (`sim_dt = 2 * delta`), `apply_riding_pose()` caches bone indices/quaternions at half-rate pose cadence, `advance_impacts()` / `charge_goal_for()` eliminate per-tick allocations, and the procedural `TRICERATOPS` blockout was consolidated into one cached 3-surface `ArrayMesh` (saving ~200 draw calls). The owner accepted `26.0–26.8 ms` mounted battle as an O11 exception alongside the W30 settlement (`29–31 ms`) and foot-battle (`17.6 ms`) exceptions. All 8/8 regression suites (`mounted_units`, `rival_mounts`, `distant_colonies`, `flight`, `sky_scouts`, `campaign_save`, `overhaul_grounding`, `npc_melee`) passed with zero errors.
 
 ### Gallop and flight travel
 

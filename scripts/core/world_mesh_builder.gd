@@ -9,8 +9,17 @@ const WILDLIFE_MODELS := {
 	"SABERTOOTH": "sabertooth", "REEDJAW": "reedjaw",
 	"DEER": "deer", "WOLF": "dire_wolf",
 	"MAMMOTH": "mammoth", "CAVE_BEAR": "cave_bear",
+	"TRICERATOPS": "triceratops_ochrefrill",
+	"AZHDARCHID": "azhdarchid",
+	"TERATORN": "teratorn",
 	"EMBERCREST_RAPTOR": "velociraptor_embercrest",
 	"SANDJAW_TYRANNOSAURUS": "tyrannosaurus_sandjaw",
+}
+const TRICERATOPS_REGIONAL_MODELS := {
+	"badlands": "triceratops_redshield",
+	"canyon": "triceratops_redshield",
+	"ridge": "triceratops_ironfrill",
+	"peaks": "triceratops_ironfrill",
 }
 # Coat, body dimensions, body height, and silhouette for procedural regional apexes.
 const APEX_BLOCKOUTS := {
@@ -1245,7 +1254,7 @@ static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String,
 
 
 
-static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
+static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = "") -> Node3D:
 	var root := Node3D.new()
 	root.name = "AnimalVisual"
 
@@ -1254,6 +1263,8 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 	anim_pivot.rotation_degrees.y = 180.0
 	root.add_child(anim_pivot)
 	var model_key: String = WILDLIFE_MODELS.get(animal_type, "apex_" + animal_type.to_lower() if APEX_BLOCKOUTS.has(animal_type) else "")
+	if animal_type == "TRICERATOPS" and TRICERATOPS_REGIONAL_MODELS.has(region):
+		model_key = str(TRICERATOPS_REGIONAL_MODELS[region])
 	if not model_key.is_empty():
 		var model := _instantiate_model("res://assets/models/wildlife/%s.glb" % model_key)
 		if model != null:
@@ -1263,6 +1274,14 @@ static func build_wildlife_mesh(mf: Node, animal_type: String) -> Node3D:
 				_apply_psx_glb_materials(model)
 				model.rotation.y = PI  # The existing procedural pivot turns +Z models around.
 				anim_pivot.add_child(model)
+				if Farming.BLOCKOUT_SEATS.has(animal_type):
+					var glb_seat := model.find_child("Seat", true, false)
+					if glb_seat != null:
+						glb_seat.name = "GlbSeat"
+					var seat := Marker3D.new()
+					seat.name = "Seat"
+					seat.position = anim_pivot.basis.inverse() * (Farming.BLOCKOUT_SEATS[animal_type] as Vector3)
+					anim_pivot.add_child(seat)
 				if APEX_BLOCKOUTS.has(animal_type) and model.find_children("HitZone_*", "MeshInstance3D", true, false).is_empty():
 					_add_imported_apex_zones(model)
 				return root

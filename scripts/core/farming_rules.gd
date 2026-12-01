@@ -32,12 +32,13 @@ const BLOCKOUT_SEATS := {
 }
 # First-person eye offset in the saddle of a flyer: up, then back (C13).
 const FLYER_EYE := Vector3(0.0, 0.10, 0.10)
+const TERATORN_EYE := Vector3(0.0, -0.24, 0.10)
 const MOUNTS := {
 	"TRICERATOPS": {"min_level": 12, "speed_mult": 1.25, "seat": BLOCKOUT_SEATS["TRICERATOPS"], "leg_spread": 50.0},
 	"MAMMOTH": {"min_level": 11, "speed_mult": 1.15, "seat": Vector3(0, 2.76, 0.06), "leg_spread": 63.0},
 	"BOAR": {"min_level": 9, "speed_mult": 1.32, "seat": Vector3(0, 1.49, 0.15), "leg_spread": 35.0},
 	"DEER": {"min_level": 7, "speed_mult": 1.58, "seat": Vector3(0, 1.52, 0.12), "leg_spread": 18.0},
-	"TERATORN": {"min_level": 13, "speed_mult": 1.0, "seat": BLOCKOUT_SEATS["TERATORN"], "leg_spread": 28.0, "fp_eye": FLYER_EYE},
+	"TERATORN": {"min_level": 13, "speed_mult": 1.0, "seat": BLOCKOUT_SEATS["TERATORN"], "leg_spread": 28.0, "fp_eye": TERATORN_EYE},
 	"AZHDARCHID": {"min_level": 14, "speed_mult": 1.0, "seat": BLOCKOUT_SEATS["AZHDARCHID"], "leg_spread": 38.0, "fp_eye": FLYER_EYE},
 }
 

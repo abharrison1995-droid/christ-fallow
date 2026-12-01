@@ -176,7 +176,10 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	add_child(col)
 	_collider = col
 
-	_visual_root = MeshFactory.build_wildlife_mesh(animal_type)
+	var spawn_region := ""
+	if GameState.valley_layout != null and GameState.valley_layout.source != null:
+		spawn_region = str(GameState.valley_layout.source.region_at(Vector2(p_pos.x, p_pos.z)))
+	_visual_root = MeshFactory.build_wildlife_mesh(animal_type, spawn_region)
 	add_child(_visual_root)
 	_animal_pivot = _visual_root.get_node_or_null("AnimalPivot")
 	_hit_zones.bind(_visual_root)
@@ -647,7 +650,8 @@ func _update_wildlife_animation(delta: float) -> void:
 			if horiz_speed >= move_speed * 0.72 and _bite_player.has_animation(&"Run"):
 				clip = &"Run"
 			if _bite_player.current_animation != clip:
-				_bite_player.play(clip, 0.09)
+				var blend := 0.09 if _bite_player.is_playing() and delta > 0.0 else 0.0
+				_bite_player.play(clip, blend)
 			_bite_player.speed_scale = 1.0 if clip == &"Idle" else clampf(horiz_speed / (move_speed * 0.75), 0.5, 1.5)
 			_bite_player.advance(delta)
 			return
