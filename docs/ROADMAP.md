@@ -507,6 +507,15 @@ $env:Path = (Join-Path $mingw 'bin') + ';' + $env:Path
 python -m SCons -C $engineSource -j 12 platform=windows target=template_release arch=x86_64 use_mingw=yes "mingw_prefix=$mingw" production=yes lto=none debug_symbols=no d3d12=yes "mesa_libs=$mesa" use_pix=no
 ```
 
+#### O12 Windows release candidate (`O12-rc1`)
+
+`O12-rc1` packages the completed Crown Ridges overhaul (`O0`–`O13`, including mounted units, flyers, Sky Roost, regional Triceratops palettes, and UI/UX v2) from source `92b0253c276c483541e07422019cb5c37c9641c6` using the verified RC2 Godot `4.3-stable` MinGW GCC 13.2.0 `lto=none` Windows x64 release template (`ChristFallow.exe` SHA-256 `15d0a3fc90cbecc16313016211683aa40a2028a15af78cd41fdbc9e81f1d7765`).
+
+- **Archive:** `Desktop/christ-fallow-releases/ChristFallow-windows-x64-O12-rc1.zip` (`48,588,325` bytes, SHA-256 `d3a3d29bfa4c49a7bbb515bde85f22713691a811761fd93938c0d226478ddc4e`); unpacked candidate in `Desktop/christ-fallow-releases/O12-rc1/`.
+- **Payload:** `ChristFallow.pck` (`22,818,016` bytes, 729 runtime files, SHA-256 `92379904f3631a81807e1a1853aa1c81a8c161f48a59932a7f3845db531a1c95`) excludes local scratch/capture directories via `export_presets.cfg` and bundles `crown_ridges.tres`, `variant_groups.json`, and all promoted O8/O9/O11 assets.
+- **Default-settings 1600×900 Vulkan qualification:** All five previously open RC2 cases (`arena_trials`, `first_person_pov`, `perks_leveling`, `campaign_ui --large-ui`, and `first_person_pov --skinned-tribesman-trial`) now pass at 1600×900 default Forward+ Vulkan on the AMD Radeon host with exit `0` and zero `VK_ERROR_TOO_MANY_OBJECTS` / `Can't create buffer` errors.
+- **Packaged smoke tests (from extracted ZIP outside repo, isolated short `APPDATA`, 1280×720 Forward+ Vulkan):** Unmodified Title launch (`--quit-after 180`), end-to-end `new-game` flow (Awaken in Crown Ridges, PCK load of all 6 O11 GLBs, wanderer recruit, F9 save, F10 quick-load, Return to Title), and `continue` restart flow all exited `0` with `0` stderr lines. [Full O12 verification summary](HANDOFF.md#o12-integration-and-release)
+
 ---
 
 ## Agentic Continuation Protocol

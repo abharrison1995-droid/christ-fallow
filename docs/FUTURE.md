@@ -1,6 +1,6 @@
 # Future development
 
-This file records the gameplay design delivered through Phase 10A. New campaigns use the 760 m valley. `v4` saves preserve their layout and `v1`–`v3` load on the classic 380 m terrain. [Shared layout definitions](../scripts/core/world_layout.gd) · [Remaining work](ROADMAP.md#phase-10-next-execution-queue-slices-10a10c)
+This file records the gameplay design delivered through Phase 10A and the Crown Ridges overhaul (`O0`–`O11`, `O13`). Active campaigns run on the 6 km Crown Ridges world with `v5` saves (older `v1`–`v4` and retired valley layouts are rejected as incompatible). [Overhaul plan](OVERHAUL_PLAN.md) · [O11 Mounted Units](O11_DESIGN.md) · [Resume handoff](HANDOFF.md#resume-development)
 
 ## Playable opening tutorial
 
@@ -128,10 +128,13 @@ All five proposals shipped in Phase 10A. The table preserves their original rank
 
 ---
 
-## Post-Overhaul Living Civilization Proposals *(Proposed)*
+## Post-Overhaul Expansion Queue *(Proposed — O17–O18, then O14–O16)*
 
-> **Status: Proposed (O14–O15) / Deferred (O16)** — Not yet implemented. Formalized onto the end of the [Overhaul Plan](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) following Phase O12:
+> **Status: Proposed** — Prioritized immediately after Phase O12 (`O17`–`O18` first, then `O14`–`O16`):
 
-- **Phase O14 — The Living Tribe:** Player-paced daily schedule & exhaustion checkpoint, Medieval Dynasty-style physical occupations with unified slot reservations, autonomous NPC needs/personality utility AI, evening village recreation & sparse social relationships, explicit housing bed slots, rival settlement life, and households/generations. [Detailed design](LIVING_TRIBE.md)
+- **Phase O17 — Opening & Feral Recruitment Overhaul:** Solo exploration, manual gathering, base founding, and Lv. 1–2 progression before encountering non-fleeing roaming feral tribesmen recruitable via Food offering (% join chance) or combat subdue → Healing Tent recovery → RimWorld-style captive feeding & recruitment. [Detailed design](OPENING_OVERHAUL.md)
+- **Phase O18 — Tactical Combat Overhaul:** Active NPC blocking/parrying & guard breaks, engagement-slot footwork & spacing, small stun/daze chances with anti-stunlock protection, and smarter ranged troop firing lanes/skirmishing within the 25 m fidelity radius. [Detailed design](COMBAT_OVERHAUL.md)
+- **Phase O14 — The Living Tribe:** Player-paced daily schedule & exhaustion checkpoint, Medieval Dynasty-style physical occupations with unified slot reservations & convincing worker/relaxation animations, autonomous NPC needs/personality utility AI, evening village recreation & sparse social relationships, explicit housing bed slots, rival settlement life, and households/generations. [Detailed design](LIVING_TRIBE.md)
 - **Phase O15 — The Living Valley:** Dynamic faction and settlement registries (`O15A-0`), Disband vs. Vassal conquest reformation with selective recruitment and persistent ruins, production-based percentage tribute, loyalty-driven rebellions, nomadic resettlement, rival politics, and Endless Civilization continue mode. [Detailed design](LIVING_VALLEY.md)
+- **Phase O16 — The Living Wilderness *(Deferred)*:** Skittish stealth-hunted wildlife, passive grazing/retaliatory herds, ecological migration, predator territories, and seasonal resources.
 - **Architectural & Verification Plans:** Cross-system dependency graph, 3-tier simulation fidelity, `v5 -> v6` save migration, measurable acceptance gates, and starter slice `O14A-1`. [Simulation Architecture](SIMULATION_ARCHITECTURE.md) · [Verification Plan](VERIFICATION_PLAN.md)

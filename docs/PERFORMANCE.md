@@ -142,6 +142,19 @@ Before the gear warm-up, three first-person flights peaked at 62.9, 46.5 and 53.
 - **Wounds.** Units that share a merged mesh share its wound copy. Before, each unit's first wound rebuilt it with a 2–15 ms readback.
 - **Gear.** `warm_gear()` merges every kit and equipment mesh once per process while a campaign loads. It took 220 ms. Merged meshes now read each source surface once instead of twice.
 
+## O12 release verification benchmarks
+
+Post-promotion O12 matched realtime benchmarks ran on the AMD Radeon host at 1600×900, default Forward+ Vulkan settings, uncapped wall clock (`--disable-vsync --max-fps 0`), with the promoted O11 regional Triceratops, Azhdarchid, Teratorn, and Sky Roost GLBs active (`20cf8d1` + `fc2a932`). All six runs exited `0`, logged `CAMPAIGN FRAME BENCHMARK COMPLETE`, held `SIM RATE` at `1.00`, and recorded **zero travel hitches over 50 ms**.
+
+| Case (`%TEMP%\cfo10w30`) | Wall ms (median / p95 / max) | Physics tick ms | GPU ms | Draw calls | Notes |
+| --- | --- | ---: | ---: | ---: | --- |
+| Grown settlement (`o12-bench-settlement`) | 32.61 / 38.79 / 50.35 | 10.80 | 12.91 | 2,270 | Matches W30 accepted settlement (`27.3–33.3 ms`); `SIM 1.001` |
+| Battle 30v30, foot (`o12-bench-battle`) | 19.92 / 32.12 / 40.33 | 8.44 | 9.90 | 1,948 | Matches W30 accepted foot battle; `SIM 1.000` |
+| Battle 30v30, mounted (`o12-bench-battle-mounted`) | 29.68 / 36.64 / 49.52 | 9.26 | 10.57 | 2,137 | Skinned regional Triceratops GLBs; p95 `36.64 ms`, **0 frames > 50 ms**; `SIM 1.002` |
+| Travel, foot 24 m/s (`o12-bench-travel-foot`) | 11.07 / 16.13 / 31.05 | 4.09 | 8.51 | 1,021 | 20,000 samples, 5,581.6 m, **0 hitches > 50 ms** (W30 PASS) |
+| Travel, gallop 3rd-person (`o12-bench-travel-gallop`) | 10.98 / 15.12 / 27.99 | 4.21 | 8.25 | 1,032 | 20,000 samples, 3,117.2 m, **0 hitches > 50 ms** (W30 PASS) |
+| Travel, flight 1st-person (`o12-bench-travel-flight`) | 11.90 / 15.75 / 29.36 | 3.87 | 9.86 | 1,327 | 20,000 samples, 3,474.0 m, Azhdarchid GLB, **0 hitches > 50 ms** (W30 PASS) |
+
 ## O5 engine frame breakdown
 
 The frame benchmark can collect per-iteration timing from Godot's `EngineProfiler` with the opt-in `--engine-breakdown` argument. It sums the scene physics samples belonging to each finished iteration, then records time before the process phase outside those scene samples. It records the draw signal interval and the surrounding process work for the default renderer. A one-tick iteration also reports the physics time outside the scene sample directly. The first partial iteration is excluded. Physics and render measurements here use different scopes and clocks. For example, `TIME_PHYSICS_PROCESS` publishes the largest physics tick from a recent window. The viewport GPU interval can overlap CPU work. [Godot 4.3 main loop](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/main/main.cpp#L3746-L3864) · [Scene callbacks](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/scene/main/scene_tree.cpp#L450-L503) · [Draw signals](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/servers/rendering/rendering_server_default.cpp#L172-L186)
