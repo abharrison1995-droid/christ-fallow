@@ -2,7 +2,7 @@
 
 ## Resume development
 
-Continue on local `overhaul` with O11 Step 7. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
+Continue on local `overhaul` with O11 Step 8. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
 
 [Mounted units design](O11_DESIGN.md) · [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Performance](PERFORMANCE.md) · [Full handoff through the O11 merge](archive/HANDOFF_PRE_O11.md)
 
@@ -16,10 +16,40 @@ Continue on local `overhaul` with O11 Step 7. O0–O10 and O13 are complete. The
 3. **O10 is complete and merged.** Candidate B, "Waymarks and Weather", is in `overhaul` (fast-forward from `codex/o10-candidate-b` at `a533860`), with the settlement work from `codex/o10-settlement`. The owner approved G3 and the W30 exception on 30 November 2026. The owner approved the local `overhaul-o10` tag on 30 November 2026 with Rally's driver errors as a known issue. Nothing is pushed. [Overhaul sweep](archive/HANDOFF_PRE_O11.md#overhaul-sweep-after-the-o10-merge)
    - **Travel passes W30.** The merged build (`mg1-tr`, 20,000 samples) measured 11.4 / 16.0 / 42.4 ms (median / p95 / max) with no hitch over 50 ms and 649 samples over 16.7 ms. [Travel hitches](archive/HANDOFF_PRE_O11.md#travel-hitches)
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](archive/HANDOFF_PRE_O11.md#merged-build) · [Remaining misses](archive/HANDOFF_PRE_O11.md#remaining-misses)
-   - **Next:** continue O11 from Step 7, mounted combat. [Step 6 checks](#o11-step-6-checks)
+   - **Next:** continue O11 from Step 8, flight and the Roost. [Step 7 checks](#o11-step-7-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](archive/HANDOFF_PRE_O11.md#o10-gate-g3-candidate-b) · [Combined verification](archive/HANDOFF_PRE_O11.md#o10-candidate-b-with-staged-colony-release) · [Crossing review](archive/HANDOFF_PRE_O11.md#o10-crossing-readability)
-4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Step 6 adds large-mount navigation. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Step 6 adds large-mount navigation. Step 7 adds mounted combat. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid timer, return-leg disengage, ranged kite speed, and guided pacing defense bugs (3/3 Day 2 probe survival, Day 5 guided pacing `pop=64` / `level=5`, and 6/6 regression suites passing). Commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`, fixing the `campaign_ui --large-ui` Inspector/squad-bar overlap and passing all 11 UI/gameplay suites (`verify_campaign_ui` at 90%, 110%, and 1366×768, `opening_tutorial`, `map_fog` at 90%/110%, `warband_rally`, `first_person_pov`, `combat_feedback`, `farming_taming`, `world_systems`). [Details](#o11-merge-checks)
+
+## O11 Step 7 checks
+
+[`mounted_combat.gd`](../scripts/entities/mounted_combat.gd) holds the rules and the owner's C10–C12 values. Damage and knockback gain up to 60% from the mount's speed along the strike, weighted 1.0 for stab, 0.8 for blunt and 0.6 for slash. The gain applies to chieftain swings, NPC sweeps, arrows and javelins.
+
+- **Hits.** Animated sweeps and projectiles test the rider's posed bones and the mount's zones, and the nearer surface wins. Riders too far away for a posed rig use chest and head spheres. Attacks with no swept contact (wolf bites, punches and fallback strikes) always hit a large mount. On a small mount they choose rider or mount evenly. That even split is an implementation choice.
+- **Gallop.** The chieftain holds `Shift`. NPC riders gallop on Charge. Both use the mount's saved stamina pool, shown in the dock as a Gallop bar.
+- **Charge.** A run also passes through its own foot soldiers, because a stationary ally could stop a heavy mount for the whole order.
+- **Mount death.** The rider is set on clear ground, loses 8% of maximum HP and is staggered for 1.5 s. The bond and drill are cleared.
+- **Armour.** The C12 damage values apply before armour. The rival Crag-Born spearman in the verifier takes 2.0 from a full trample.
+- **Wounds.** Painting a wound on a procedural body part failed with `surface_get_format` on a primitive mesh. `wound_visuals.gd` now handles those parts.
+- **Open.** The Triceratops row asks for "frill resistance on the head zone" without an amount. It is not implemented and needs an owner value.
+
+| Run (`%TEMP%\cfo10w30`) | Result |
+| --- | --- |
+| `s7k-mounted_units`, `s7k-mounted_units-largeui` | Passed 140 checks at 90% and 110% UI scale |
+| `s7j-first_person_pov` | Passed, with saddle strikes and throws from Deer, Boar and Mammoth |
+| `s7n-farming_taming` | Passed |
+| `s7k-npc_melee`, `s7k-projectile_impacts` | Passed 30 and 13 checks |
+| `s7k-chieftain_combat` | Passed 35 checks |
+| `s7k-campaign_ui`, `s7k-campaign_ui-largeui` | Passed at 90% and 110% UI scale |
+| `s7k-combat_feedback`, `s7k-downed_combat` | Passed 33 and 30 checks |
+| `s7l-arena_trials` | Passed 135 checks |
+| `s7k-campaign_save` | Passed 214 checks |
+| `s7k-overhaul_grounding` | Passed |
+| `s7k-equipment_system` | Passed 221 checks |
+
+Each passing run exited 0 with its pass marker and zero `FAIL`, `SCRIPT ERROR` or `Parse Error` lines. `stderr.log` holds only the known shader-cache `f.is_null()` diagnostic, except in `chieftain_combat`. That suite logs Vulkan buffer errors (`Can't create buffer`, error -10), as it did before O11 Step 3 (`preo11-base-chieftain_combat`). The count rose from 2,379 lines to 4,529, and the cause of the rise is not diagnosed.
+
+`s7k-farming_taming` and `s7l-farming_taming` failed on Triceratops speed, because the suite kills the previous mount under the chieftain and the fall now staggers for 1.5 s. The suite waits for the stagger. `s7k-arena_trials` failed once at "A leader capsule can cross the rotated ring between both entrances", and the rerun `s7l-arena_trials` passed on the same code. The same check failed intermittently before Step 3 (`rdk`, `rg4` and `o11m`).
 
 ## O11 Step 6 checks
 

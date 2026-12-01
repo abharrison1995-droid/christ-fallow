@@ -643,6 +643,24 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._leader_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stamina_row.add_child(hud._leader_stamina_label)
 
+	hud._mount_stamina_row = HBoxContainer.new()
+	hud._mount_stamina_row.add_theme_constant_override("separation", 6)
+	hud._mount_stamina_row.hide()
+	meters.add_child(hud._mount_stamina_row)
+	hud._mount_stamina_bar = ProgressBar.new()
+	hud._mount_stamina_bar.max_value = 1.0
+	hud._mount_stamina_bar.step = 0.01
+	hud._mount_stamina_bar.custom_minimum_size = Vector2(78, 6)
+	hud._mount_stamina_bar.show_percentage = false
+	hud._mount_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._mount_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hud._mount_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#c9a35c"), Color("#c9a35c"), 0, 2))
+	hud._mount_stamina_row.add_child(hud._mount_stamina_bar)
+	hud._mount_stamina_label = Look.label("100% Gallop", &"QuietLabel", 13)
+	hud._mount_stamina_label.custom_minimum_size.x = 96
+	hud._mount_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud._mount_stamina_row.add_child(hud._mount_stamina_label)
+
 	var ability_column := VBoxContainer.new()
 	ability_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	ability_column.add_theme_constant_override("separation", 1)
@@ -1060,7 +1078,8 @@ static func sync_leader_action_hint(hud: Control) -> void:
 	if not mount_name.is_empty():
 		hud._blessing_label.text = "%s  ·  [E] Dismount" % mount_name
 		var refusal: String = pc.get_mount_refusal()
-		hud._javelin_label.text = "Dismount to throw" if refusal.is_empty() else refusal
+		if not refusal.is_empty():
+			hud._javelin_label.text = refusal
 		return
 	if is_instance_valid(pc.leader_unit) and pc.leader_unit.is_out_of_commission():
 		hud._blessing_label.text = "[Out of Commission · %ds]" % ceili(pc.leader_unit.arena_recovery_remaining)
@@ -1087,6 +1106,11 @@ static func update_squad_bar(hud: Control) -> void:
 		var stamina: float = controller.get_stamina()
 		hud._leader_stamina_bar.value = stamina
 		hud._leader_stamina_label.text = "%d Stamina" % ceili(stamina)
+		var gallop: float = controller.get_mount_stamina()
+		hud._mount_stamina_row.visible = gallop >= 0.0
+		if gallop >= 0.0:
+			hud._mount_stamina_bar.value = gallop
+			hud._mount_stamina_label.text = "%d%% Gallop" % ceili(gallop * 100.0)
 
 	sync_leader_action_hint(hud)
 

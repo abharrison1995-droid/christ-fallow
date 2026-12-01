@@ -105,7 +105,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		unit._animator.bind(null, hunch)
 	_restore_wound_marks(unit)
 	_sync_rider_visual(unit)
-	if (unit._mounted and unit.is_player_controlled) or unit._unarmed_punch_vis_timer > 0.0:
+	if unit._unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(unit, false)
 	if unit._first_person_hidden:
 		_rebuild_fp_mesh_cache(unit)
@@ -294,7 +294,7 @@ static func _refresh_gear_visual(unit: CharacterBody3D) -> void:
 		HumanMeshBuilder.update_human_gear(MeshFactory, unit._visual_root, w_str, unit.weapon_tier, unit.has_armor, use_tool, desired_key, eff_weapon_id, eff_armor_id)
 	if unit._skinned_trial is CragBornTrial:
 		unit._skinned_trial.equip_gear(MeshFactory, eff_weapon_id, eff_armor_id, unit.weapon_tier)
-	if (unit._mounted and unit.is_player_controlled) or unit._unarmed_punch_vis_timer > 0.0:
+	if unit._unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(unit, false)
 	if unit._first_person_hidden:
 		_rebuild_fp_mesh_cache(unit)

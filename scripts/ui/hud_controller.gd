@@ -93,6 +93,9 @@ var _fp_reticle: Control = null
 var _leader_hp_bar: ProgressBar = null
 var _leader_stamina_bar: ProgressBar
 var _leader_stamina_label: Label
+var _mount_stamina_row: HBoxContainer
+var _mount_stamina_bar: ProgressBar
+var _mount_stamina_label: Label
 var _leader_wound_readout: TextureRect
 var _blessing_label: Label = null
 var _javelin_label: Label

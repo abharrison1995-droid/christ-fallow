@@ -2,10 +2,13 @@ extends Node3D
 
 const UNIT_HIT_RADIUS := 1.15
 const DOWNED_HIT_RADIUS := 0.65
+const RIDER_CHEST_RADIUS := 0.4
+const RIDER_HEAD_RADIUS := 0.22
 const PROJECTILE_WEAPONS := {"ARROW": "HUNTING_BOW", "JAVELIN": "BARBED_JAVELIN"}
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
+const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 
 var shooter: Node = null
 var faction_id: int = 0
@@ -50,6 +53,9 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 	# Use the same flight time on every axis, including very close and steep shots.
 	var flight_t := maxf(Vector2(diff.x, diff.z).length() / maxf(p_speed, 5.0), 0.05)
 	velocity = diff / flight_t + Vector3.UP * (0.5 * gravity * flight_t)
+	var momentum := MountedCombat.momentum(shooter, diff, _weapon)
+	damage *= momentum
+	_weapon = MountedCombat.with_knockback(_weapon, momentum)
 
 	_orient_along_velocity()
 	CombatVFX.spawn_ranged_release(p_origin, velocity, proj_type)
@@ -144,6 +150,10 @@ func _physics_process(delta: float) -> void:
 		var direction := (next_pos - prev_pos).normalized()
 		var probe_end := impact + direction * (2.0 * UNIT_HIT_RADIUS)
 		var surface: Dictionary = unit_hit.projectile_surface(prev_pos, impact, probe_end)
+		var mount_contact := _mount_contact(unit_hit, surface, prev_pos, probe_end)
+		if not mount_contact.is_empty():
+			_strike_animal(MountedCombat.mount_of(unit_hit), mount_contact, attacker)
+			return
 		var zone: GameData.HitZone = surface["zone"]
 		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone, surface)
 		if unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
@@ -166,14 +176,7 @@ func _physics_process(delta: float) -> void:
 				wild_hit = w
 				wild_contact = contact
 	if wild_hit != null:
-		global_position = wild_contact["point"]
-		_play_impact_sfx()
-		var previous_hp: float = wild_hit.hp
-		wild_hit.take_damage(damage, attacker, faction_id, _weapon, wild_contact["zone"], wild_contact)
-		if wild_hit.hp < previous_hp and not wild_hit.is_dead:
-			wild_hit.embed_projectile(wild_contact, proj_type, tier, global_basis)
-		_award_training(attacker, wild_hit, previous_hp)
-		queue_free()
+		_strike_animal(wild_hit, wild_contact, attacker)
 		return
 
 	# Hit detection against hostile buildings
@@ -195,6 +198,37 @@ func _physics_process(delta: float) -> void:
 	if hit_ground:
 		queue_free()
 		return
+
+
+## The mount's surface wins when the shot reaches it before the rider's body or shield.
+func _mount_contact(rider: Node3D, surface: Dictionary, from: Vector3, to: Vector3) -> Dictionary:
+	var mount := MountedCombat.mount_of(rider)
+	if mount == null or mount.is_protected_from(faction_id):
+		return {}
+	var contact: Dictionary = mount.projectile_contact(from, to)
+	if contact.is_empty():
+		return {}
+	var mount_distance := from.distance_squared_to(contact.get("entry", contact["point"]))
+	var rider_point: Variant = surface["point"] if surface.has("bone") or surface.has("shield") else null
+	if rider_point == null and rider._skinned_trial == null:
+		# Distant riders have no posed bones, so test the seated chest and head.
+		rider_point = ProjectileImpact.sphere_contact(from, to, MountedCombat.chest_point(rider), RIDER_CHEST_RADIUS)
+		if rider_point == null:
+			rider_point = ProjectileImpact.sphere_contact(from, to, rider.global_position + Vector3.UP * rider.get_eye_height(), RIDER_HEAD_RADIUS)
+	if rider_point is Vector3 and from.distance_squared_to(rider_point) <= mount_distance:
+		return {}
+	return contact
+
+
+func _strike_animal(animal: Node3D, contact: Dictionary, attacker: Node) -> void:
+	global_position = contact["point"]
+	_play_impact_sfx()
+	var previous_hp: float = animal.hp
+	animal.take_damage(damage, attacker, faction_id, _weapon, contact["zone"], contact)
+	if animal.hp < previous_hp and not animal.is_dead:
+		animal.embed_projectile(contact, proj_type, tier, global_basis)
+	_award_training(attacker, animal, previous_hp)
+	queue_free()
 
 
 func _award_training(attacker: Node, target: Node3D, previous_hp: float, downed: bool = false) -> void:

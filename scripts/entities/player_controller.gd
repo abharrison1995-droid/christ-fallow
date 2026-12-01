@@ -21,6 +21,9 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
+const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
+const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
 const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const FIRST_PERSON_JAVELIN_RELEASE := 0.22
@@ -328,7 +331,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif kc == GUARD_KEY and _can_use_melee() and not _chieftain_combat.active():
 			if not _chieftain_combat.windup and _dash_timer <= 0.0 and _chieftain_combat.begin_guard(_combat_facing()):
 				cancel_camera_drag()
-				if not is_first_person:
+				if not is_first_person and not is_mounted():
 					leader_unit.global_basis = _chieftain_combat.guard_basis
 		elif kc == KEY_H and not GameState.is_paused:
 			if GameState.combat_command_system != null:
@@ -602,6 +605,7 @@ func _physics_process(delta: float) -> void:
 		if sim_running and is_mounted():
 			var gait := leader_unit.get_real_velocity() if (has_world_input or _auto_travel_active) else Vector3.ZERO
 			_mounted_animal.sync_ridden_transform(leader_unit, gait, delta)
+			MountedCombat.advance_impacts(leader_unit, _mounted_animal)
 		_update_camera(delta if sim_running else 0.0)
 		CameraRig.update_leader_light(self)
 		if has_world_input and is_build_mode and _blueprint_ghost != null:
@@ -664,6 +668,9 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 		and _chieftain_combat.stamina >= ChieftainCombat.SPRINT_MIN)
 	if is_mounted():
 		spd *= float(_mounted_animal.mount_profile["speed_mult"])
+		var wants_gallop: bool = not auto_moving and move_dir != Vector3.ZERO and not leader_unit.is_staggered() and Input.is_key_pressed(KEY_SHIFT)
+		if MountedCombat.advance_gallop(leader_unit, _mounted_animal, wants_gallop, delta):
+			spd *= Farming.GALLOP_MULT
 	elif sprinting:
 		_chieftain_combat.spend(delta * ChieftainCombat.SPRINT_DRAIN)
 		spd *= GameData.LEADER_SPRINT_MULT
@@ -761,7 +768,7 @@ func get_stamina() -> float:
 
 func _can_use_melee() -> bool:
 	return (GameState.game_active and not GameState.is_paused and not GameState.campaign_finished
-		and not _world_input_blocked() and _has_live_leader() and not is_build_mode and not is_mounted()
+		and not _world_input_blocked() and _has_live_leader() and not is_build_mode
 		and not is_spectating_arena and not leader_unit.is_out_of_commission() and not leader_unit.is_staggered())
 
 
@@ -793,7 +800,7 @@ func _begin_directional_attack(screen_pos: Vector2) -> void:
 	var facing := _combat_facing(screen_pos)
 	cancel_camera_drag()
 	_chieftain_combat.begin_windup(facing)
-	if not is_first_person:
+	if not is_first_person and not is_mounted():
 		leader_unit.global_basis = facing
 
 
@@ -806,6 +813,10 @@ func _release_directional_attack() -> void:
 	if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
 		damage *= 1.20
 	_chieftain_combat.release(weapon, damage)
+	if is_mounted():
+		_chieftain_combat.reach += MountedSteering.extra_reach(_mounted_animal)
+		if not is_first_person:
+			_chieftain_combat.swing_basis = MountedCombat.saddle_facing(leader_unit, _chieftain_combat.swing_basis, _chieftain_combat.reach)
 	var swing_time: float = _chieftain_combat.duration
 	var cooldown: float = 0.48 * float(weapon.get("cooldown_mult", 1.0)) * leader_unit.wound_attack_cooldown_multiplier()
 	_attack_cd = maxf(swing_time, cooldown * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})))
@@ -841,7 +852,7 @@ func _update_chieftain_combat(delta: float) -> void:
 	var previous_phase := combat.elapsed / combat.duration
 	combat.elapsed += delta
 	var phase := combat.elapsed / combat.duration
-	var origin: Vector3 = leader_unit.global_position + Vector3.UP * leader_unit.get_eye_height() * 0.76
+	var origin := MountedCombat.chest_point(leader_unit)
 	var next_blade := combat.sample_blade(origin, phase)
 	if leader_unit._skinned_trial != null:
 		var amount := smoothstep(0.0, 0.15, phase) * (1.0 - smoothstep(0.65, 1.0, phase))
@@ -881,24 +892,44 @@ func _try_swing_contact(target: Node3D, origin: Vector3, previous: PackedVector3
 	var id := target.get_instance_id()
 	if combat.hit_ids.has(id):
 		return
-	var contact := _blade_contact(target, current[0], current[1])
+	var contact := _swing_contact(target, previous, current)
 	if contact.is_empty():
-		contact = _blade_contact(target, previous[1], current[1])
-	if contact.is_empty():
-		contact = _blade_contact(target, previous[0].lerp(current[0], 0.5), previous[1].lerp(current[1], 0.5))
-	if contact.is_empty():
+		return
+	# One swing meets a rider or their mount, whichever surface is nearer.
+	var mount := MountedCombat.mount_of(target)
+	var rider: CharacterBody3D = MountedCombat.rider_of(target) if target.has_method("projectile_hit_center") else null
+	if mount != null and not mount.is_protected_from(0):
+		var mount_contact := _swing_contact(mount, previous, current)
+		if not mount_contact.is_empty() and origin.distance_squared_to(mount_contact.get("entry", mount_contact["point"])) < origin.distance_squared_to(contact["point"]):
+			rider = target as CharacterBody3D
+			target = mount
+			contact = mount_contact
+	elif rider != null and combat.hit_ids.has(rider.get_instance_id()):
 		return
 	var query := PhysicsRayQueryParameters3D.create(origin, contact["point"], 1, [leader_unit.get_rid()])
 	var obstacle := leader_unit.get_world_3d().direct_space_state.intersect_ray(query)
-	if not obstacle.is_empty() and obstacle.get("collider") != target:
+	if not obstacle.is_empty() and obstacle.get("collider") != target and (rider == null or obstacle.get("collider") != rider):
 		return
 	combat.hit_ids[id] = true
+	combat.hit_ids[target.get_instance_id()] = true
+	if rider != null:
+		combat.hit_ids[rider.get_instance_id()] = true
 	contact["direction"] = current[1] - previous[1]
+	contact["facing"] = -combat.swing_basis.z
 	var heavy: bool = combat.weapon.get("attack_anim") == "HEAVY_SMASH" or combat.force >= 1.2
 	var damage := UnitCombatAI.resolve_melee_defense(target, leader_unit, combat.damage)
 	if damage > 0.0:
 		UnitCombatAI.apply_melee_damage(leader_unit, target, damage, 0, combat.weapon, heavy, 0.0, contact)
 	GameState.notify_combat_audio(14.0)
+
+
+func _swing_contact(target: Node3D, previous: PackedVector3Array, current: PackedVector3Array) -> Dictionary:
+	var contact := _blade_contact(target, current[0], current[1])
+	if contact.is_empty():
+		contact = _blade_contact(target, previous[1], current[1])
+	if contact.is_empty():
+		contact = _blade_contact(target, previous[0].lerp(current[0], 0.5), previous[1].lerp(current[1], 0.5))
+	return contact
 
 
 func _blade_contact(target: Node3D, from: Vector3, to: Vector3) -> Dictionary:
@@ -937,7 +968,7 @@ func defend_melee(attacker: Node3D, contact: Dictionary) -> float:
 	var incoming := attacker.global_position - leader_unit.global_position
 	if contact.has("point"):
 		var point: Vector3 = contact["point"]
-		incoming.y += clampf(point.y - leader_unit.global_position.y - leader_unit.get_eye_height() * 0.76, -0.5, 0.5)
+		incoming.y += clampf(point.y - MountedCombat.chest_point(leader_unit).y, -0.5, 0.5)
 	var factor := _chieftain_combat.defend(incoming)
 	if factor < 1.0:
 		_play_sfx_3d("shield_block", leader_unit.global_position)
@@ -951,7 +982,7 @@ func defend_melee(attacker: Node3D, contact: Dictionary) -> float:
 func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vector2.INF) -> void:
 	if not _has_live_leader():
 		return
-	if is_mounted() or leader_unit.is_out_of_commission() or leader_unit.is_staggered():
+	if leader_unit.is_out_of_commission() or leader_unit.is_staggered():
 		if inspect_if_clear:
 			_try_inspect_aimed_unit()
 		return
@@ -975,7 +1006,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vec
 		leader_unit.play_attack_animation("BOW_SHOT", 0.36)
 		if is_first_person and _fp_viewmodel != null:
 			_fp_viewmodel.trigger_action("BOW_SHOT", 0.36)
-		var origin := leader_unit.global_position + Vector3(0.0, 1.45, 0.0)
+		var origin := leader_unit.global_position + Vector3(0.0, 1.45 + leader_unit._rider_lift, 0.0)
 		var target_pos: Vector3
 		if is_first_person and camera != null:
 			origin = camera.global_position - camera.global_basis.z * FIRST_PERSON_JAVELIN_RELEASE
@@ -984,7 +1015,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vec
 			var aim := _get_ground_mouse_pos(screen_pos)
 			var dir := aim - leader_unit.global_position
 			dir.y = 0.0
-			if dir.length() > 0.2:
+			if dir.length() > 0.2 and not is_mounted():
 				leader_unit.look_at(leader_unit.global_position + dir.normalized(), Vector3.UP)
 			target_pos = aim + Vector3(0.0, 0.8, 0.0)
 		var tier: int = int(GameState.factions[0].get("tech_tier", 1))
@@ -1000,7 +1031,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vec
 		var aim := _get_ground_mouse_pos(screen_pos)
 		var dir := aim - leader_unit.global_position
 		dir.y = 0.0
-		if dir.length() > 0.2:
+		if dir.length() > 0.2 and not is_mounted():
 			leader_unit.look_at(leader_unit.global_position + dir.normalized(), Vector3.UP)
 	var r_over: float = float(wdef.get("range_override", 2.95))
 	var reach_scale: float = clampf(r_over / 2.95, 0.72, 1.25) if r_over > 0.0 else 1.0
@@ -1129,7 +1160,7 @@ func _get_first_person_aim_point(require_hostile: bool = false) -> Vector3:
 
 
 func _try_throw_javelin() -> void:
-	if _javelin_cd > 0.0 or not _has_live_leader() or leader_unit.is_out_of_commission() or leader_unit.is_staggered() or GameState.projectiles_container == null or is_mounted():
+	if _javelin_cd > 0.0 or not _has_live_leader() or leader_unit.is_out_of_commission() or leader_unit.is_staggered() or GameState.projectiles_container == null:
 		return
 	_javelin_cd = 1.15 * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})) * leader_unit.wound_attack_cooldown_multiplier()
 	GameState.tutorial_thrown = true
@@ -1138,7 +1169,7 @@ func _try_throw_javelin() -> void:
 	if is_first_person and _fp_viewmodel != null:
 		_fp_viewmodel.trigger_action("JAVELIN", 0.36)
 
-	var origin := leader_unit.global_position + Vector3(0.0, 1.5, 0.0)
+	var origin := leader_unit.global_position + Vector3(0.0, 1.5 + leader_unit._rider_lift, 0.0)
 	var target_pos: Vector3
 	if is_first_person and camera != null:
 		origin = camera.global_position - camera.global_basis.z * FIRST_PERSON_JAVELIN_RELEASE
@@ -1147,7 +1178,7 @@ func _try_throw_javelin() -> void:
 		var aim := _get_ground_mouse_pos()
 		var dir := aim - leader_unit.global_position
 		dir.y = 0.0
-		if dir.length() > 0.2:
+		if dir.length() > 0.2 and not is_mounted():
 			leader_unit.look_at(leader_unit.global_position + dir.normalized(), Vector3.UP)
 		target_pos = aim + Vector3(0.0, 0.8, 0.0)
 
@@ -1406,6 +1437,11 @@ func _try_livestock_interaction() -> bool:
 
 func is_mounted() -> bool:
 	return is_instance_valid(_mounted_animal) and not _mounted_animal.is_dead
+
+
+## Share of the mount's gallop pool, or -1 on foot.
+func get_mount_stamina() -> float:
+	return _mounted_animal.mount_stamina if is_mounted() else -1.0
 
 
 func get_mount_name() -> String:

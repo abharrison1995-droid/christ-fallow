@@ -3,6 +3,7 @@ extends CharacterBody3D
 const Serialization = preload("res://scripts/entities/human_unit_serialization.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
+const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Visuals = preload("res://scripts/entities/human_unit_visuals.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -541,7 +542,7 @@ func set_mounted(mount_shape: CapsuleShape3D, leg_spread: float = 0.0, species: 
 	_collider.set_deferred("shape", mount_shape if _mounted else _foot_shape)
 	_collider.set_deferred("position", Vector3.UP * mount_shape.height * 0.5 if _mounted else FOOT_CAPSULE_CENTER)
 	_sync_rider_visual()
-	_set_hand_mounts_visible(not _mounted or not is_player_controlled)
+	_set_hand_mounts_visible(_unarmed_punch_vis_timer <= 0.0)
 	_update_hp_bar()
 
 
@@ -852,7 +853,7 @@ func can_receive_finisher(attacker_faction: int) -> bool:
 
 
 func projectile_aim_point() -> Vector3:
-	return global_position + Vector3.UP * (0.38 if is_wounded else 1.0)
+	return global_position + Vector3.UP * (0.38 if is_wounded else 1.0 + _rider_lift)
 
 
 func claim_rescue(shaman: Node, lease_seconds: float = 1.5) -> void:
@@ -940,7 +941,7 @@ func _clear_embedded_projectiles() -> void:
 
 
 func _upright_hit_zone(world_contact: Vector3) -> GameData.HitZone:
-	var contact := to_local(world_contact)
+	var contact := to_local(world_contact) - Vector3.UP * _rider_lift
 	var eye_height := get_eye_height() - _rider_lift
 	if contact.y >= eye_height * 0.91:
 		return GameData.HitZone.HEAD
@@ -1589,6 +1590,7 @@ func _physics_process(delta: float) -> void:
 	_ai_think_cd -= sim_dt
 	var had_swing := _npc_melee_swing != null
 	if _mounted and is_instance_valid(_bonded_mount):
+		MountedCombat.advance_npc_gallop(self, sim_dt)
 		_mount_steering.begin(self)
 	if is_staggered() or _npc_melee_swing != null or _npc_guard_remaining > 0.0:
 		velocity.x = 0.0
@@ -1609,7 +1611,8 @@ func _physics_process(delta: float) -> void:
 		_process_feral_caveman(sim_dt)
 	elif role == GameData.Role.WARRIOR and not is_leader and not is_arena_combatant and not is_arena_opponent \
 			and _scan_enemy != null and is_instance_valid(_scan_enemy):
-		var strike_r: float = (_cached_approach_reach if _cached_approach_reach > 0.0 else attack_range) + 0.08
+		var strike_r: float = (_cached_approach_reach if _cached_approach_reach > 0.0 else attack_range) + 0.08 \
+			+ MountedCombat.target_reach(_scan_enemy)
 		var out_of_strike: bool = global_position.distance_squared_to((_scan_enemy as Node3D).global_position) > strike_r * strike_r
 		var frame := Engine.get_physics_frames()
 		var skip_ai := false
@@ -1671,6 +1674,7 @@ func _physics_process(delta: float) -> void:
 	_update_procedural_animation(sim_dt)
 	if _mounted and is_instance_valid(_bonded_mount):
 		_bonded_mount.sync_ridden_transform(self, velocity, delta)
+		MountedCombat.advance_impacts(self, _bonded_mount)
 	if _npc_melee_swing != null:
 		UnitCombatAI.advance_melee(self, sim_dt if had_swing else delta)
 
@@ -1987,6 +1991,8 @@ func _nav_waypoint(target_pos: Vector3) -> Vector3:
 func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) -> void:
 	spd *= hit_movement_multiplier()
 	if _mounted and is_instance_valid(_bonded_mount):
+		if _mount_steering.galloping:
+			spd *= Farming.GALLOP_MULT
 		spd = minf(spd * float(_bonded_mount.mount_profile["speed_mult"]),
 			MountedSteering.braking_speed(Vector2(target_pos.x - global_position.x, target_pos.z - global_position.z).length()))
 	var goal := target_pos

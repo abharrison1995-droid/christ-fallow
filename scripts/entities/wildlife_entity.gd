@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
+const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
@@ -512,15 +513,12 @@ func _paint_combat_hit(attacker: Node, damage_type: int, zone: HitZones.Zone, co
 
 
 func _die(killer: Node, killer_faction: int) -> void:
-	if is_instance_valid(_bonded_rider):
-		GroundRiding.release(_bonded_rider)
+	MountedCombat.throw_rider(self, killer, killer_faction)
 	is_dead = true
 	if _embedded_projectiles != null:
 		_embedded_projectiles.clear()
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
-	if rider_unit_id > 0 and is_instance_valid(GameState.player_controller):
-		GameState.player_controller.dismount_from(self)
 	if _interaction_label != null:
 		_interaction_label.hide()
 	var data: Dictionary = GameData.WILDLIFE_DATA.get(animal_type, {})
@@ -609,7 +607,7 @@ func _update_wildlife_animation(delta: float) -> void:
 	if _animal_pivot == null:
 		return
 	if _bite_player != null:
-		if _bite_player.is_playing() and _bite_player.current_animation == _attack_clip:
+		if _bite_player.is_playing() and _bite_player.current_animation in [_attack_clip, &"HeadCharge"]:
 			_bite_player.advance(delta)
 			return
 		if _bite_player.has_animation(&"Walk") and _bite_player.has_animation(&"Idle"):
@@ -673,6 +671,8 @@ func _physics_process(delta: float) -> void:
 	if _overhaul_route != null:
 		_overhaul_route.advance(delta)
 	Husbandry.advance_maturity(self, delta)
+	if owner_faction >= 0 and mount_stamina < 1.0:
+		MountedCombat.rest(self, delta)
 	if focus_d2 <= 60.0 * 60.0:
 		_refresh_interaction_label()
 		_update_wildlife_animation(delta)
@@ -865,9 +865,20 @@ func _perform_attack(target: Node) -> void:
 			for u in stomp_targets:
 				if is_instance_valid(u) and not u.get("is_dead") and not u.get("is_wounded") and ArenaRules.allows_attack(self, u):
 					if global_position.distance_to(u.global_position) <= 4.0:
-						u.take_damage(damage, self, -1)
+						MountedCombat.struck(self, u).take_damage(damage, self, -1)
 	else:
-		target.take_damage(damage, self, -1)
+		MountedCombat.struck(self, target).take_damage(damage, self, -1)
+
+
+func play_horn_charge() -> void:
+	if _bite_player != null and _bite_player.has_animation(&"HeadCharge"):
+		_bite_player.speed_scale = 1.0
+		_bite_player.play(&"HeadCharge")
+	else:
+		_attack_anim_timer = 0.36
+	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
+	if sm != null:
+		sm.play_sfx_3d("animal_roar", global_position, 0.08, 0.0)
 
 
 func _land_bite() -> void:
@@ -881,7 +892,7 @@ func _land_bite() -> void:
 		return
 	if _attack_facing_dot > -1.0 and (-global_basis.z).dot(delta.normalized()) < _attack_facing_dot:
 		return
-	target.take_damage(damage, self, -1)
+	MountedCombat.struck(self, target).take_damage(damage, self, -1)
 
 
 func _play_roar_sfx() -> void:

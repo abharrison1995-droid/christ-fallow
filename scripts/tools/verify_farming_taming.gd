@@ -555,6 +555,11 @@ func _verify_mount_roster() -> void:
 		_check(hud._blessing_label.text == "%s  ·  [E] Dismount" % animal.animal_name,
 			"The HUD immediately names the active mount and shows its dismount control")
 
+		# The last mount died under the chieftain, so let the fall wear off.
+		for frame in range(120):
+			if not leader.is_staggered():
+				break
+			await physics_frame
 		player.cam_yaw = -90.0
 		leader._mount_steering.heading = deg_to_rad(-90.0)
 		var start: Vector3 = leader.global_position

@@ -87,6 +87,14 @@ static func mount(rider, animal) -> void:
 static func dismount(rider, animal) -> void:
 	if animal.rider_unit_id != rider.unit_id:
 		return
+	set_down(rider, animal)
+	rider.remove_collision_exception_with(animal)
+	rider.set_mounted(null)
+	animal.set_rider(0)
+
+
+## Move a rider to clear ground beside the mount.
+static func set_down(rider, animal) -> void:
 	var nav := GameState.get_overhaul_navigation()
 	var step: float = maxf(1.4, animal.get_mount_shape().radius + 0.5)
 	var exit_point := Vector3.INF
@@ -111,9 +119,6 @@ static func dismount(rider, animal) -> void:
 		rider.global_position = exit_point
 		GameState.spatial_index.update_unit(rider)
 	rider.velocity = Vector3.ZERO
-	rider.remove_collision_exception_with(animal)
-	rider.set_mounted(null)
-	animal.set_rider(0)
 
 
 ## A rider set down in water only a large mount can wade needs the closest bank.

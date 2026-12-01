@@ -10,6 +10,7 @@ const PROBE := "user://riding-drill-v5.json"
 
 ## Loaded at run time, because it compiles against the GameState autoload.
 var _riding: Script
+var _combat: Script
 var _state: Node
 var _main: Node
 var _colony: Node
@@ -29,6 +30,7 @@ func _run() -> void:
 		return
 	_state = root.get_node("GameState")
 	_riding = load("res://scripts/entities/ground_riding.gd")
+	_combat = load("res://scripts/entities/mounted_combat.gd")
 	var ui_scale := 1.1 if "--large-ui" in OS.get_cmdline_user_args() else 0.9
 	root.get_node("Preferences").set_value("ui_scale", ui_scale)
 	_mount_scene()
@@ -370,6 +372,11 @@ func _verify_riders() -> void:
 	heavy.queue_free()
 	walker.queue_free()
 	await _verify_large_rider(field)
+	await _verify_momentum_and_gallop(field)
+	await _verify_mount_zones(field)
+	await _verify_mount_death(field)
+	await _verify_impacts(field)
+	await _verify_saddle_combat(field)
 
 
 func _verify_large_rider(field: Vector3) -> void:
@@ -434,6 +441,7 @@ func _verify_charge(rider: CharacterBody3D, leader: Node3D, field: Vector3) -> v
 	var passes := 0
 	var beyond := 0.0
 	var peak := 0.0
+	var lowest := 1.0
 	var near := false
 	var landed := 0
 	var last_hp: float = target.hp
@@ -442,6 +450,7 @@ func _verify_charge(rider: CharacterBody3D, leader: Node3D, field: Vector3) -> v
 		var offset: Vector3 = rider.global_position - target.global_position
 		var distance := _flat(offset)
 		peak = maxf(peak, Vector2(rider.velocity.x, rider.velocity.z).length())
+		lowest = minf(lowest, rider._bonded_mount.mount_stamina)
 		if distance < 3.5 and not near:
 			near = true
 			passes += 1
@@ -458,11 +467,390 @@ func _verify_charge(rider: CharacterBody3D, leader: Node3D, field: Vector3) -> v
 	_check(beyond > 9.0 and beyond < 18.0, "Charge runs about 12 m past the target")
 	_check(passes >= 3, "The rider wheels and charges again")
 	_check(landed >= 1 and peak > rider.move_speed * 1.2, "A charging rider strikes at mounted speed")
+	_check(peak > rider.move_speed * 1.58 * 1.1 and lowest < 0.9, "Charge gallops and drains the mount's pool")
 	target.queue_free()
 	for i in range(3):
 		await physics_frame
 	_check(is_instance_valid(rider) and not rider.is_dead and not is_instance_valid(rider._mount_steering.charge_target),
 		"The rider drops a charge target that is gone")
+
+
+func _foe(point: Vector3, frozen := true) -> CharacterBody3D:
+	var foe: CharacterBody3D = _state.faction_controllers[1].spawn_colonist(_state.ground_for_overhaul(point),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+	foe.set_role_and_class(GameData.Role.WARRIOR, GameData.WarriorClass.SPEARMAN)
+	foe.max_hp = 4000.0
+	foe.hp = 4000.0
+	foe.set_physics_process(not frozen)
+	return foe
+
+
+## A rival rider for the routing checks. Rivals bond through their own rules in a later step.
+func _rival_rider(species: String, point: Vector3) -> CharacterBody3D:
+	var rider := _foe(point)
+	var animal: Node3D = _state.world_node._spawn_animal(species, rider.global_position)
+	animal.domesticate(1, rider.global_position)
+	animal.training_feeds = Farming.MOUNT_TRAINING
+	animal.max_hp = 4000.0
+	animal.hp = 4000.0
+	_riding.link(rider, animal)
+	_riding.mount(rider, animal)
+	return rider
+
+
+func _discard(rider: CharacterBody3D) -> void:
+	var animal: Node3D = rider._bonded_mount
+	if is_instance_valid(animal):
+		_riding.release(rider)
+		animal.queue_free()
+	rider.queue_free()
+
+
+func _verify_momentum_and_gallop(field: Vector3) -> void:
+	var rider := _mounted_warrior("DEER", field + Vector3(20, 0, 0))
+	rider.set_physics_process(false)
+	var animal: Node3D = rider._bonded_mount
+	var ride: RefCounted = rider._mount_steering
+	var gallop: float = _combat.gallop_speed(rider, animal)
+	_check(is_equal_approx(gallop, rider.move_speed * 1.58 * 1.40), "A Deer gallop is 1.40 times its riding speed")
+	var gains := {GameData.DamageType.STAB: 1.6, GameData.DamageType.BLUNT: 1.48, GameData.DamageType.SLASH: 1.36}
+	rider.velocity = Vector3(0, 0, -gallop)
+	for type: int in gains:
+		_check(is_equal_approx(_combat.momentum(rider, Vector3(0, 0.4, -1), {"damage_type": type}), gains[type]),
+			"Damage type %d gains %.2f at a full gallop" % [type, gains[type]])
+	var stab := {"damage_type": GameData.DamageType.STAB, "knockback_force": 6.5}
+	_check(is_equal_approx(_combat.momentum(rider, Vector3(0, 0, 1), stab), 1.0)
+		and is_equal_approx(_combat.momentum(rider, Vector3(1, 0, 0), stab), 1.0), "A strike against or across the run gains nothing")
+	rider.velocity = Vector3(0, 0, -gallop * 0.5)
+	_check(is_equal_approx(_combat.momentum(rider, Vector3(0, 0, -1), stab), 1.3)
+		and is_equal_approx(_combat.with_knockback(stab, 1.3)["knockback_force"], 8.45) and stab["knockback_force"] == 6.5,
+		"Half speed gives half the gain to damage and knockback")
+	var target := _foe(rider.global_position + Vector3(0, 0, -2))
+	var spear: Dictionary = GameData.WEAPON_DEFS["STONE_SPEAR"]
+	var ai: Script = load("res://scripts/entities/unit_combat_ai.gd")
+	rider.velocity = Vector3.ZERO
+	ai.apply_melee_damage(rider, target, 40.0, 0, spear, false, -2.0)
+	var standing: float = 4000.0 - target.hp
+	rider.velocity = Vector3(0, 0, -gallop)
+	var before: float = target.hp
+	ai.apply_melee_damage(rider, target, 40.0, 0, spear, false, -2.0)
+	_check(before - target.hp > standing * 1.35, "A galloping thrust deals more (%.1f against %.1f)" % [before - target.hp, standing])
+	rider.velocity = Vector3(0, 0, -gallop)
+	var shot: Node3D = load("res://scripts/entities/projectile_3d.gd").spawn(rider, 0, rider.global_position + Vector3.UP * 2.0,
+		rider.global_position + Vector3(0, 1, -12), 10.0, 29.0, "JAVELIN")
+	_check(is_equal_approx(shot.damage, 16.0), "A javelin thrown along the gallop carries its speed")
+	shot.free()
+
+	for species: String in Farming.GALLOP_SECONDS:
+		animal.animal_type = species
+		animal.mount_stamina = 1.0
+		ride.galloping = false
+		var ticks := 0
+		while _combat.advance_gallop(rider, animal, true, 0.1) and ticks < 400:
+			ticks += 1
+		_check(absf(ticks * 0.1 - float(Farming.GALLOP_SECONDS[species])) <= 0.2, "A %s gallops for %.0f s" % [species, Farming.GALLOP_SECONDS[species]])
+	for i in range(44):
+		_combat.advance_gallop(rider, animal, false, 0.1)
+	_check(animal.mount_stamina < 0.15 and not _combat.advance_gallop(rider, animal, true, 0.1), "Below 15% the mount refuses a new gallop")
+	for i in range(10):
+		_combat.advance_gallop(rider, animal, false, 0.1)
+	_check(_combat.advance_gallop(rider, animal, true, 0.1), "At 15% it gallops again")
+	animal.mount_stamina = 0.0
+	ride.galloping = false
+	for i in range(300):
+		_combat.advance_gallop(rider, animal, false, 0.1)
+	_check(is_equal_approx(animal.mount_stamina, 1.0), "An empty pool refills in 30 s")
+	animal.animal_type = "DEER"
+	target.queue_free()
+	_discard(rider)
+	await physics_frame
+
+
+func _verify_mount_zones(field: Vector3) -> void:
+	for species: String in ["DEER", "TRICERATOPS"]:
+		var rider := _rival_rider(species, field + Vector3(0, 0, 4))
+		var animal: Node3D = rider._bonded_mount
+		for i in range(3):
+			await physics_frame
+		animal.sync_ridden_transform(rider, Vector3.ZERO, 0.016)
+		_check(rider.projectile_aim_point().y > rider.global_position.y + 1.3, "Shots aim at the %s rider in the saddle" % species)
+		var flank: Vector3 = animal.projectile_hit_center() + animal.global_basis.z * 0.6
+		_shoot(flank + Vector3(5, 0, 0), flank)
+		for i in range(30):
+			await physics_frame
+		print("BODY SHOT %s: mount lost %.1f, rider lost %.1f" % [species, 4000.0 - animal.hp, 4000.0 - rider.hp])
+		_check(animal.hp < 4000.0 and rider.hp == 4000.0, "A shot at the body hits the %s" % species)
+		var mount_hp: float = animal.hp
+		var head: Vector3 = rider.global_position + Vector3.UP * (rider.get_eye_height() + 0.05)
+		if rider._skinned_trial != null:
+			var bones: Skeleton3D = rider._skinned_trial._skeleton
+			head = bones.to_global(bones.get_bone_global_pose(bones.find_bone("Head")).origin)
+		_shoot(head + Vector3(0.0, 4.0, 1.2), head)
+		for i in range(30):
+			await physics_frame
+		print("RIDER SHOT %s: mount lost %.1f, rider lost %.1f" % [species, mount_hp - animal.hp, 4000.0 - rider.hp])
+		_check(rider.hp < 4000.0 and animal.hp == mount_hp, "A shot from above hits the %s rider" % species)
+		_check(animal.is_protected_from(1) and not animal.is_protected_from(0), "Only hostile tribes can strike the ridden %s" % species)
+
+		rider.hp = 4000.0
+		rider.combat_wounds.clear()
+		mount_hp = animal.hp
+		var leader: Node3D = _state.get_faction_leader(0)
+		_teleport(leader, rider.global_position + Vector3(14, 0, 0))
+		var spearman := _warrior(GameData.WarriorClass.SPEARMAN, 3, rider.global_position + Vector3(0, 0, 2.6))
+		spearman.squad_order = GameData.SquadOrder.CHARGE
+		spearman.max_hp = 4000.0
+		spearman.hp = 4000.0
+		var contact := false
+		for i in range(480):
+			await physics_frame
+			contact = contact or spearman._npc_melee_swing != null
+			if animal.hp < mount_hp and (species == "TRICERATOPS" or rider.hp < 4000.0):
+				break
+		print("FOOT MELEE %s: mount lost %.1f, rider lost %.1f, swept %s" % [species, mount_hp - animal.hp, 4000.0 - rider.hp, contact])
+		_check(contact and animal.hp + rider.hp < mount_hp + 4000.0, "A foot spearman's sweep reaches the %s or its rider" % species)
+		if species == "TRICERATOPS":
+			_check(animal.hp < mount_hp, "A sweep from the ground meets the Triceratops body")
+		spearman.queue_free()
+		await physics_frame
+
+		var wolf: Node3D = _state.world_node._spawn_animal("WOLF", rider.global_position + Vector3(1.6, 0, 0))
+		mount_hp = animal.hp
+		var rider_hp: float = rider.hp
+		for i in range(12):
+			wolf._perform_attack(rider)
+			wolf._bite_remaining = 0.0
+			if wolf._bite_target != null:
+				wolf._land_bite()
+		_check(animal.hp < mount_hp and (species == "DEER") == (rider.hp < rider_hp), "Wolf bites reach the ridden %s" % species)
+		wolf.queue_free()
+		_discard(rider)
+		await physics_frame
+
+
+func _shoot(from: Vector3, at: Vector3) -> void:
+	load("res://scripts/entities/projectile_3d.gd").spawn(_state.get_faction_leader(0), 0, from, at, 30.0, 32.0, "JAVELIN")
+
+
+func _verify_mount_death(field: Vector3) -> void:
+	var leader: CharacterBody3D = _state.get_faction_leader(0)
+	var rider := _mounted_warrior("BOAR", field + Vector3(-12, 0, -8))
+	rider.set_physics_process(false)
+	rider.hp = rider.max_hp
+	var animal: Node3D = rider._bonded_mount
+	var commands: Node = _state.combat_command_system
+	commands.select_squad(GameData.WarriorClass.SPEARMAN)
+	_check(not rider in commands._selected_squad(), "The rider starts in Riders")
+	animal.take_damage(5000.0, null, -1)
+	_check(animal.is_dead and not rider._mounted and rider.bonded_mount_id == 0 and rider._bonded_mount == null and rider.riding_drill == 0.0,
+		"A dying mount clears the bond")
+	_check(is_equal_approx(rider.hp, rider.max_hp * 0.92) and rider._stagger_remaining >= 1.5 and rider.is_staggered(),
+		"The fall costs 8% of maximum HP and staggers for 1.5 s")
+	_check(rider in commands._selected_squad(), "The thrown rider rejoins the Spearmen")
+	commands.select_squad(-1)
+	await physics_frame
+	_check(rider.can_stand_at(rider.global_position + Vector3.UP * 0.25, animal.get_rid()), "The rider lands on clear ground")
+
+	_teleport(leader, field + Vector3(-12, 0, 4))
+	leader.velocity = Vector3.ZERO
+	leader.hp = leader.max_hp
+	var player: Node = _state.player_controller
+	animal = _chieftain_mount("DEER", leader)
+	_check(player.is_mounted(), "The chieftain rides a Deer")
+	animal.take_damage(5000.0, null, -1)
+	_check(not player.is_mounted() and not leader._mounted and is_equal_approx(leader.hp, leader.max_hp * 0.92) and leader.is_staggered(),
+		"The chieftain is thrown under the same rule")
+	_check(_flat(leader.global_position - animal.global_position) > 1.0, "The chieftain lands beside the mount")
+	for i in range(100):
+		await physics_frame
+	_check(not leader.is_staggered() and not leader.is_dead, "The chieftain recovers after the fall")
+	leader.hp = leader.max_hp
+	rider.queue_free()
+	await physics_frame
+
+
+func _chieftain_mount(species: String, leader: CharacterBody3D) -> Node3D:
+	var animal: Node3D = _state.world_node._spawn_animal(species, leader.global_position + Vector3(1.2, 0, 0))
+	animal.domesticate(0, leader.global_position)
+	animal.training_feeds = Farming.MOUNT_TRAINING
+	_state.player_controller._mount_livestock(animal, true)
+	return animal
+
+
+func _verify_impacts(field: Vector3) -> void:
+	var leader: Node3D = _state.get_faction_leader(0)
+	var rider := _mounted_warrior("TRICERATOPS", field)
+	rider.set_physics_process(false)
+	_teleport(leader, field + Vector3(12, 0, 6))
+	for i in range(3):
+		await physics_frame
+	var animal: Node3D = rider._bonded_mount
+	var ride: RefCounted = rider._mount_steering
+	ride.heading = 0.0
+	var gallop: float = _combat.gallop_speed(rider, animal)
+	var front := _foe(field + Vector3(0.2, 0, -1.4))
+	var side := _foe(field + Vector3(1.45, 0, -0.3))
+	var far := _foe(field + Vector3(0, 0, -2.4))
+	var chief := _foe(field + Vector3(-0.3, 0, -1.3))
+	chief.is_leader = true
+	rider.velocity = Vector3(0, 0, -gallop * 0.5)
+	_combat.advance_impacts(rider, animal)
+	_check(front.hp == 4000.0, "Half speed does not trample")
+	rider.velocity = Vector3(0, 0, -gallop)
+	_combat.advance_impacts(rider, animal)
+	var lost: float = 4000.0 - front.hp
+	_check(lost > 0.0 and lost <= 10.0 and side.hp == 4000.0 and far.hp == 4000.0 and chief.hp == 4000.0,
+		"A full gallop tramples people in the front cone, not leaders (%.1f)" % lost)
+	_check(front._knockback_vel.length() > 0.5 or front.is_staggered(), "Trampling throws the victim back")
+	_combat.advance_impacts(rider, animal)
+	_check(is_equal_approx(4000.0 - front.hp, lost), "The same victim is not trampled again at once")
+	for i in range(31):
+		await physics_frame
+	_teleport(front, field + Vector3(0.2, 0, -1.4))
+	rider.velocity = Vector3(0, 0, -gallop)
+	_combat.advance_impacts(rider, animal)
+	_check(4000.0 - front.hp > lost, "The victim can be trampled again after 0.5 s")
+	var fallow: Node3D = _state.world_node._spawn_animal("DEER", field + Vector3(0.3, 0, -1.4))
+	fallow.set_physics_process(false)
+	_combat.advance_impacts(rider, animal)
+	_check(fallow.hp < fallow.max_hp, "Small wildlife is trampled")
+	fallow.queue_free()
+	_teleport(leader, field + Vector3(60, 0, 6))
+	var camera: Camera3D = _state.player_controller.camera
+	for i in range(90):
+		await physics_frame
+	if camera.global_position.distance_to(rider.global_position) > 30.0:
+		front.hp = 4000.0
+		_teleport(front, field + Vector3(0.2, 0, -1.4))
+		_combat.advance_impacts(rider, animal)
+		_check(front.hp == 4000.0, "Trample stops outside the detail radius")
+	_teleport(leader, field + Vector3(12, 0, 6))
+
+	ride.galloping = true
+	_teleport(far, field + Vector3(0, 0, -2.4))
+	far.hp = 4000.0
+	for foe: CharacterBody3D in [front, side, chief]:
+		_teleport(foe, field + Vector3(0, 0, 30))
+	rider.velocity = Vector3(0, 0, -gallop)
+	_combat.advance_impacts(rider, animal)
+	var gored: float = 4000.0 - far.hp
+	_check(gored > 20.0 and gored <= 40.0 and (animal._attack_anim_timer > 0.0 or animal._bite_player != null),
+		"A galloping Triceratops gores a hostile within 3 m (%.1f)" % gored)
+	_teleport(far, field + Vector3(0, 0, -2.4))
+	_combat.advance_impacts(rider, animal)
+	_check(is_equal_approx(4000.0 - far.hp, gored), "The horn charge waits out its 6 s cooldown")
+	ride.horn_ready = 0
+	_teleport(far, field + Vector3(1.8, 0, -1.6))
+	_combat.advance_impacts(rider, animal)
+	_check(is_equal_approx(4000.0 - far.hp, gored), "The horns need a target within the 40 degree cone")
+	ride.galloping = false
+	_teleport(far, field + Vector3(0, 0, -2.4))
+	_combat.advance_impacts(rider, animal)
+	_check(is_equal_approx(4000.0 - far.hp, gored), "The horns need a gallop")
+
+	# A live charge runs over a line of enemies.
+	var line: Array[CharacterBody3D] = []
+	for i in range(3):
+		line.append(_foe(field + Vector3(0.2, 0, -14.0 - 2.5 * i)))
+	for foe: CharacterBody3D in [front, side, chief, far]:
+		foe.queue_free()
+	_teleport(rider, field + Vector3(0, 0, 14))
+	rider.velocity = Vector3.ZERO
+	ride.horn_ready = 0
+	rider.squad_order = GameData.SquadOrder.CHARGE
+	rider.set_physics_process(true)
+	var hurt := 0
+	for i in range(900):
+		await physics_frame
+		hurt = line.filter(func(foe: CharacterBody3D) -> bool: return foe.hp < 4000.0).size()
+		if hurt == 3:
+			break
+	print("LIVE TRAMPLE %d hurt, horn ready %d" % [hurt, ride.horn_ready])
+	_check(hurt >= 2 and ride.horn_ready > 0, "A live Triceratops charge gores and tramples a line")
+	for foe: CharacterBody3D in line:
+		foe.queue_free()
+	_discard(rider)
+	for i in range(3):
+		await physics_frame
+
+
+func _verify_saddle_combat(field: Vector3) -> void:
+	var leader: CharacterBody3D = _state.get_faction_leader(0)
+	var player: Node = _state.player_controller
+	var hud: Node = _state.hud_controller
+	_check(not player.is_first_person, "Saddle checks start in third person")
+	# Followers would crowd the gallop.
+	var followers: Array = _state.get_faction_units(0).filter(func(unit: Node) -> bool: return unit != leader and not unit._mounted)
+	for i in range(followers.size()):
+		followers[i].set_physics_process(false)
+		_teleport(followers[i], field + Vector3(26, 0, -12 + i * 1.5))
+	for species: String in ["DEER", "MAMMOTH", "TRICERATOPS"]:
+		_teleport(leader, field)
+		leader.velocity = Vector3.ZERO
+		var animal := _chieftain_mount(species, leader)
+		for i in range(90):
+			await physics_frame
+		var yaw := deg_to_rad(player.cam_yaw)
+		var ahead := Vector3(-sin(yaw), 0.0, -cos(yaw))
+		var target := _foe(leader.global_position + ahead * (animal.get_mount_shape().radius + 0.9))
+		for i in range(2):
+			await physics_frame
+		hud._update_squad_bar()
+		_check(hud._mount_stamina_row.visible and hud._mount_stamina_label.text == "100% Gallop", "The dock shows the %s's gallop pool" % species)
+		var heading: float = leader.rotation.y
+		var aim: Vector2 = player.camera.unproject_position(target.global_position)
+		player._attack_cd = 0.0
+		player._begin_directional_attack(aim)
+		_check(player._chieftain_combat.windup and is_equal_approx(leader.rotation.y, heading), "A saddle swing winds up without turning the %s" % species)
+		for i in range(110):
+			await physics_frame
+			if target.hp < 4000.0:
+				break
+		_check(target.hp < 4000.0, "The chieftain strikes a foot soldier from the %s" % species)
+		player._chieftain_combat.cancel()
+		player._javelin_cd = 0.0
+		var shots: int = _state.projectiles_container.get_child_count()
+		player._try_throw_javelin()
+		_check(_state.projectiles_container.get_child_count() == shots + 1 and player._javelin_cd > 0.0, "The chieftain throws from the %s" % species)
+		_check(player._chieftain_combat.begin_guard(player._combat_facing()) and player._can_use_melee(), "The chieftain guards on the %s" % species)
+		player._chieftain_combat.cancel()
+		target.queue_free()
+		var start: float = animal.mount_stamina
+		player.cam_yaw = 0.0
+		_teleport(leader, field + Vector3(0, 0, 14))
+		_hold(KEY_W, true)
+		var ridden := 0.0
+		for i in range(90):
+			await physics_frame
+			ridden = maxf(ridden, Vector2(leader.velocity.x, leader.velocity.z).length())
+		var resting: float = animal.mount_stamina
+		_hold(KEY_SHIFT, true)
+		var fastest := 0.0
+		for i in range(90):
+			await physics_frame
+			fastest = maxf(fastest, Vector2(leader.velocity.x, leader.velocity.z).length())
+		_hold(KEY_SHIFT, false)
+		_hold(KEY_W, false)
+		print("GALLOP %s %.1f to %.1f m/s, pool %.2f" % [species, ridden, fastest, animal.mount_stamina])
+		_check(start == 1.0 and resting == 1.0 and fastest > ridden * 1.25 and animal.mount_stamina < 0.95, "Shift gallops the %s and spends its pool" % species)
+		player._try_god_blessing()
+		_check(player._blessing_cd == 0.0, "The blessing stays blocked on the %s" % species)
+		player.dismount_from(animal)
+		animal.queue_free()
+		hud._update_squad_bar()
+		_check(not hud._mount_stamina_row.visible, "The gallop pool leaves the dock on foot")
+		for i in range(3):
+			await physics_frame
+	for unit: CharacterBody3D in followers:
+		if is_instance_valid(unit):
+			unit.set_physics_process(true)
+
+
+func _hold(code: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = pressed
+	Input.parse_input_event(event)
 
 
 func _mounted_warrior(species: String, point: Vector3) -> CharacterBody3D:

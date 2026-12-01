@@ -52,6 +52,15 @@ const MOUNT_RULES := {
 	"AZHDARCHID": {"min_level": 14, "class": MountClass.LARGE, "ration": 4.0, "turn_rate": 60.0},
 }
 const MOUNT_ACCELERATION := 6.0
+## Approved gallop and large-mount impact values (C10-C12).
+const GALLOP_MULT := 1.40
+const GALLOP_SECONDS := {"DEER": 20.0, "BOAR": 16.0, "TRICERATOPS": 14.0, "MAMMOTH": 12.0}
+const GALLOP_REFILL_SECONDS := 30.0
+const GALLOP_RESTART := 0.15
+const TRAMPLE_DAMAGE := 10.0
+const TRAMPLE_KNOCKBACK := 5.0
+const HORN_DAMAGE := 40.0
+const HORN_KNOCKBACK := 11.0
 const RIDING_DRILL_TIME := GameData.DAY_LENGTH_SECONDS * 0.5
 const MISSED_RATION_LIMIT := 2
 const LARGE_MOUNT_SLOPE_DEGREES := 30.0

@@ -28,6 +28,9 @@ static func is_trained_mount(animal: CharacterBody3D, faction_id: int) -> bool:
 
 
 static func is_protected_from(animal: CharacterBody3D, faction_id: int) -> bool:
+	if animal.rider_unit_id > 0 and animal.owner_faction >= 0 and faction_id >= 0 \
+			and not GameState.is_hostile(animal.owner_faction, faction_id):
+		return true
 	return animal.owner_faction >= 0 and faction_id >= 0 \
 		and (GameState.is_treaty_ally(animal.owner_faction, faction_id) or GameState.has_truce(animal.owner_faction, faction_id))
 

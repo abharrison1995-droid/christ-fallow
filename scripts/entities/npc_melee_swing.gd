@@ -3,6 +3,8 @@ extends RefCounted
 
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
 
 enum Defense { OPEN, GUARD, PARRY }
 
@@ -78,7 +80,7 @@ static func approach_distance(attacker: Node3D, enemy: Node3D, action: String) -
 	var reach: float = profile.x * attacker._skinned_trial.scale.z
 	if enemy.has_method("projectile_hit_center"):
 		reach += maxf(0.0, float(enemy.projectile_hit_radius) - 0.45)
-	return reach
+	return reach + MountedCombat.target_reach(enemy)
 
 
 func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictionary, force: float, is_heavy: bool) -> bool:
@@ -99,6 +101,10 @@ func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictio
 	if _target_is_human:
 		var bone := aimed_bone(attacker.melee_rank, enemy.get_equipped_armor_id(), randf())
 		_aim = enemy._skinned_trial.melee_zone_aim(bone)
+		# A foot attacker cannot reach over a large mount, and strikes at the animal instead.
+		var mount := MountedCombat.mount_of(enemy)
+		if mount != null and Farming.is_large_mount(mount.animal_type) and not mount.is_protected_from(faction):
+			_aim = mount.projectile_hit_center()
 	else:
 		_aim = enemy.projectile_hit_center()
 	return true
@@ -170,8 +176,31 @@ func _sweep(segment: PackedVector3Array) -> Dictionary:
 		return {}
 	var padding := 0.06 if heavy else 0.035
 	var tpos := target.global_position
-	if tpos.distance_squared_to(segment[0]) > 6.25 and tpos.distance_squared_to(segment[1]) > 6.25:
+	var mount: CharacterBody3D = MountedCombat.mount_of(target) if _target_is_human else null
+	var range_squared := 6.25 if mount == null else 20.25
+	if tpos.distance_squared_to(segment[0]) > range_squared and tpos.distance_squared_to(segment[1]) > range_squared:
 		return {}
+	if mount != null and not mount.is_protected_from(faction):
+		return _first_sweep(rig, mount, segment, padding)
+	return _sweep_body(rig, segment, padding)
+
+
+## The weapon may meet the rider or the mount. The nearer surface stops it.
+func _first_sweep(rig: Node3D, mount: Node3D, segment: PackedVector3Array, padding: float) -> Dictionary:
+	var rider_hit := _sweep_body(rig, segment, padding)
+	var mount_hit: Dictionary = mount.projectile_contact(segment[0], segment[1])
+	if mount_hit.is_empty() and not _previous.is_empty():
+		mount_hit = mount.projectile_contact(_previous[1], segment[1])
+	if mount_hit.is_empty():
+		return rider_hit
+	mount_hit["target"] = mount
+	if rider_hit.is_empty() or segment[0].distance_squared_to(mount_hit.get("entry", mount_hit["point"])) \
+			< segment[0].distance_squared_to(rider_hit["point"]):
+		return mount_hit
+	return rider_hit
+
+
+func _sweep_body(rig: Node3D, segment: PackedVector3Array, padding: float) -> Dictionary:
 	var hit := _contact(rig, segment[0], segment[1], padding)
 	if not hit.is_empty() or _previous.is_empty():
 		return hit

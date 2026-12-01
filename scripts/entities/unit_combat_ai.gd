@@ -10,6 +10,7 @@ const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
 const MeleeApproach = preload("res://scripts/entities/melee_approach.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
+const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -289,15 +290,16 @@ static func run_through(u: Node, target: Node, speed: float) -> void:
 		return
 	var ride: RefCounted = u._mount_steering
 	var target_3d := target as Node3D
+	MountedCombat.order_gallop(u)
 	u._steer_toward(ride.charge_goal_for(u, target_3d, u.agent_navigation()), speed)
 	ride.pass_through(u, GameState.spatial_index.query_units_in_radius(u.global_position, MountedSteering.PASS_RANGE).filter(
-		func(foe: Node3D) -> bool: return foe != u and GameState.is_hostile(int(u.faction_id), int(foe.faction_id))))
+		func(other: Node3D) -> bool: return other != u and (not other._mounted or GameState.is_hostile(int(u.faction_id), int(other.faction_id)))))
 	if float(u._attack_cd) > 0.0 or not ride.faces(u, target_3d.global_position):
 		return
 	var distance: float = u.global_position.distance_to(target_3d.global_position)
 	var reach: float = float(u.attack_range)
 	if not u.is_ranged_weapon:
-		reach += MountedSteering.extra_reach(u._bonded_mount)
+		reach += MountedSteering.extra_reach(u._bonded_mount) + MountedCombat.target_reach(target)
 	if distance <= reach and (not u.is_ranged_weapon or u.fire_at_will == true or distance < 8.0):
 		execute_attack_on(u, target)
 
@@ -447,11 +449,13 @@ static func engage_target(u: Node, target: Node) -> void:
 	var effective_range: float = float(u.attack_range) + (0.8 if target.get("is_boss") == true else 0.0)
 	if (not u.is_ranged_weapon or (proj_type == "JAVELIN" and d <= 3.2)) and NpcMeleeSwing.uses_contact(u_body, target):
 		if target_is_human and float(u._cached_approach_reach) > 0.0:
-			effective_range = float(u._cached_approach_reach)
+			effective_range = float(u._cached_approach_reach) + MountedCombat.target_reach(target)
 		else:
 			effective_range = NpcMeleeSwing.approach_distance(u_body, target, u._cached_melee_action if not u._cached_melee_action.is_empty() else _melee_action(u, _unit_weapon_def(u)))
-	elif u._mounted and not u.is_ranged_weapon:
-		effective_range += MountedSteering.extra_reach(u._bonded_mount)
+	elif not u.is_ranged_weapon:
+		effective_range += MountedCombat.target_reach(target)
+		if u._mounted:
+			effective_range += MountedSteering.extra_reach(u._bonded_mount)
 	if d > effective_range:
 		if d <= MeleeApproach.MAX_RANGE and d >= MeleeApproach.MIN_RANGE \
 				and u.role == GameData.Role.WARRIOR and not u.is_ranged_weapon and not u._mounted \
@@ -550,12 +554,13 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 
 	var u3d := u as Node3D
 	var t_pos: Vector3 = (target as Node3D).global_position
+	var throw_at: Vector3 = target.projectile_aim_point() if target.get("_mounted") == true else t_pos + Vector3.UP
 	if is_ranged_atk and proj_type == "ARROW" and GameState.projectiles_container != null:
 		u.play_attack_animation("", anim_dur)
-		fire_arrow_at(u, t_pos + Vector3(0.0, 1.0, 0.0), dmg)
+		fire_arrow_at(u, throw_at, dmg)
 	elif is_ranged_atk and proj_type == "JAVELIN" and GameState.projectiles_container != null and u3d.global_position.distance_to(t_pos) > 3.2:
 		u.play_attack_animation("", anim_dur)
-		fire_javelin_at(u, t_pos + Vector3(0.0, 1.0, 0.0), dmg)
+		fire_javelin_at(u, throw_at, dmg)
 	else:
 		var heavy := w_anim == "HEAVY_SMASH"
 		var action := _melee_action(u, wdef)
@@ -586,7 +591,7 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 				1.25 if u.is_leader == true else 0.95
 			)
 		if swing == null:
-			apply_melee_damage(u, target as Node3D, dmg, fid, wdef, heavy, -2.0)
+			apply_melee_damage(u, MountedCombat.struck(u, target), dmg, fid, wdef, heavy, -2.0)
 	if fid == 0 and ((target.get("faction_id") != null and int(target.get("faction_id")) != 0 and target.get("is_child") != true) or target.get("is_aggro") == true or target.get("is_boss") == true):
 		GameState.notify_combat_audio(14.0)
 
@@ -600,9 +605,10 @@ static func advance_melee(u: Node3D, delta: float) -> void:
 		var player: Node = GameState.player_controller
 		if is_instance_valid(player) and swing.target == player.leader_unit and player.try_deflect_melee(u, swing.contact_blade()):
 			return
-		var damage := resolve_melee_defense(swing.target, u, swing.damage)
+		var struck: Node3D = contact.get("target", swing.target)
+		var damage := resolve_melee_defense(struck, u, swing.damage)
 		if damage > 0.0:
-			apply_melee_damage(u, swing.target, damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
+			apply_melee_damage(u, struck, damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
 
 
 static func _faces_attacker(defender: Node3D, attacker: Node3D) -> bool:
@@ -615,6 +621,7 @@ static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: 
 	if (not defender.has_method("get_equipped_weapon_id") or defender.is_player_controlled or not defender.is_physics_processing()
 			or defender.role != GameData.Role.WARRIOR or defender.is_ranged_weapon or defender.is_wounded
 			or defender.is_staggered() or defender.is_out_of_commission() or defender._npc_melee_swing != null
+			or (defender._mounted and defender._mount_steering.galloping)
 			or defender._npc_guard_remaining > 0.0 or not _faces_attacker(defender, attacker)):
 		return
 	if defender.faction_id == 0 and defender.squad_order == GameData.SquadOrder.RETREAT:
@@ -651,6 +658,9 @@ static func resolve_melee_defense(defender: Node3D, attacker: Node3D, damage: fl
 
 
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float, contact: Dictionary = {}) -> void:
+	var momentum := MountedCombat.momentum(attacker, _strike_direction(attacker, target, contact), weapon)
+	damage *= momentum
+	weapon = MountedCombat.with_knockback(weapon, momentum)
 	var player: Node = GameState.player_controller
 	if is_instance_valid(player) and target == player.leader_unit and is_instance_valid(attacker) and attacker.has_method("_interrupt_attack_for_stagger"):
 		var defense: float = player.defend_melee(attacker, contact)
@@ -683,16 +693,23 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 			CombatVFX.spawn_heavy_impact(hit_point, volume_db)
 
 
+## A saddle strike gains the mount's speed along the swing, or towards the target when it has no swept facing.
+static func _strike_direction(attacker: Node, target: Node3D, contact: Dictionary) -> Vector3:
+	if contact.has("facing"):
+		return contact["facing"]
+	return target.global_position - (attacker as Node3D).global_position if is_instance_valid(attacker) and attacker is Node3D else Vector3.ZERO
+
+
 static func fire_arrow_at(u: Node, aim_pos: Vector3, dmg: float) -> void:
 	var pos: Vector3 = (u as Node3D).global_position
 	_play_sfx_3d("bow_release", pos, 0.08, -2.0)
-	Projectile3D.spawn(u, int(u.faction_id), pos + Vector3(0.0, 1.35, 0.0), aim_pos, dmg, 26.0, "ARROW", int(u.weapon_tier), false)
+	Projectile3D.spawn(u, int(u.faction_id), pos + Vector3(0.0, 1.35 + float(u._rider_lift), 0.0), aim_pos, dmg, 26.0, "ARROW", int(u.weapon_tier), false)
 
 
 static func fire_javelin_at(u: Node, aim_pos: Vector3, dmg: float) -> void:
 	var pos: Vector3 = (u as Node3D).global_position
 	_play_sfx_3d("javelin_throw", pos, 0.08, -2.0)
-	Projectile3D.spawn(u, int(u.faction_id), pos + Vector3(0.0, 1.45, 0.0), aim_pos, dmg, 29.0, "JAVELIN", int(u.weapon_tier), false)
+	Projectile3D.spawn(u, int(u.faction_id), pos + Vector3(0.0, 1.45 + float(u._rider_lift), 0.0), aim_pos, dmg, 29.0, "JAVELIN", int(u.weapon_tier), false)
 
 
 static func engage_unarmed_self_defense(u: Node, target: Node) -> void:
@@ -719,4 +736,4 @@ static func engage_unarmed_self_defense(u: Node, target: Node) -> void:
 			u._set_hand_mounts_visible(false)
 			u.play_attack_animation("UNARMED_PUNCH", 0.36)
 			_play_sfx_3d("melee_swing", u_body.global_position, 0.08, -4.0)
-			target.take_damage(float(u.unarmed_attack_damage), u, int(u.faction_id))
+			MountedCombat.struck(u, target).take_damage(float(u.unarmed_attack_damage), u, int(u.faction_id))

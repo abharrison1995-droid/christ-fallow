@@ -53,7 +53,7 @@ func bind(visual: Node3D, skeleton: Skeleton3D, wildlife_surface: int = -1) -> v
 				continue
 			overrides[i] = material
 			wounded = true
-			if (source.surface_get_format(i) & Mesh.ARRAY_FORMAT_CUSTOM0) == 0:
+			if not source is ArrayMesh or (source.surface_get_format(i) & Mesh.ARRAY_FORMAT_CUSTOM0) == 0:
 				needs_custom0 = true
 			material.set_shader_parameter("wound_mesh_to_rest", Projection(rest_transform))
 			if not merged_wound:

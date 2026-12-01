@@ -699,6 +699,7 @@ func _verify_mount_loads(pc: Node, hud: Control, origin: Vector3) -> void:
 		await physics_frames(2)
 		check((leader.global_position - before).dot(forward) > 0.30 and animal.global_position.distance_to(leader.global_position) < 0.05,
 			"Mounted first-person W movement follows camera yaw on the %s" % species)
+		await _verify_saddle_strikes(pc, leader, animal)
 		await screenshot("fp_mounted_%s" % species.to_lower())
 		animal.take_damage(animal.hp * 0.15, null, 5)
 		check(not animal._hp_bg.visible and not animal._hp_fill.visible, "The mounted %s health bar stays out of the first-person camera after damage" % species)
@@ -757,6 +758,40 @@ func _verify_mount_loads(pc: Node, hud: Control, origin: Vector3) -> void:
 	leader.take_damage(1000.0, null, 5)
 	check(pc.leader_unit == null and not pc._fp_viewmodel.visible and not _game.hud_controller._fp_reticle.visible and _body_restored(leader),
 		"Losing the leader without a successor clears the viewmodel and reticle and restores the corpse meshes")
+
+
+func _verify_saddle_strikes(pc: Node, leader: CharacterBody3D, animal: Node3D) -> void:
+	await physics_frames(40)
+	var forward: Vector3 = -leader.global_basis.z
+	var foe: Node3D = _game.faction_controllers[5].spawn_colonist(leader.global_position, _data.Lineage.CAVEMAN,
+		_data.Gender.MALE, _data.Role.WARRIOR, false, false, true)
+	foe.set_physics_process(false)
+	foe.max_hp = 2000.0
+	foe.hp = 2000.0
+	for melee: bool in [true, false]:
+		var away: float = animal.get_mount_shape().radius + 1.1 if melee else 7.0
+		_teleport_unit(foe, _game.ground_for_overhaul(leader.global_position + forward * away))
+		var look: Vector3 = (foe.global_position + Vector3.UP - pc.camera.global_position).normalized()
+		pc.cam_yaw = rad_to_deg(atan2(-look.x, -look.z))
+		pc.fp_pitch = rad_to_deg(asin(look.y))
+		await physics_frames(3)
+		var hp: float = foe.hp
+		if melee:
+			pc._attack_cd = 0.0
+			click_at(root.get_visible_rect().size * 0.5)
+			await physics_frames(5)
+			await screenshot("fp_saddle_thrust_%s" % animal.animal_type.to_lower())
+			await physics_frames(45)
+		else:
+			pc._javelin_cd = 0.0
+			key(KEY_F)
+			await physics_frames(40)
+		check(foe.hp < hp, "First-person %s from the %s" % ["click strikes" if melee else "F throws a javelin", animal.animal_type])
+	foe.queue_free()
+	await physics_frames(2)
+	pc.cam_yaw = 14.0
+	pc.fp_pitch = -12.0
+	pc._chieftain_combat.cancel()
 
 
 func _return_to_title(hud: Control) -> void:

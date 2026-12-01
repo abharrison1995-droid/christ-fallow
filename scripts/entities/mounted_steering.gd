@@ -17,10 +17,15 @@ const WAYPOINT_REACH := 1.6
 const AIM_DOT := 0.5
 const FOOT_RADIUS := 0.45
 const PASS_RANGE := 6.0
+const TRAMPLE_INTERVAL := 0.5
 
 var heading := 0.0
 var charge_target: Node3D
 var charge_goal := Vector3.INF
+var galloping := false
+var gallop_until := -1
+var horn_ready := 0
+var _trampled: Dictionary = {}
 var _charge_until := 0
 var _speed := 0.0
 var _desired := Vector3.ZERO
@@ -61,6 +66,20 @@ func drive(rider: CharacterBody3D, wanted: Vector3, species: String, delta: floa
 	_speed = maxf(0.0, rider.velocity.dot(forward()))
 	_face = NAN
 	_advance(rider, wanted, species, delta)
+	if not _passing.is_empty():
+		_settle_passing(rider)
+
+
+## Each victim is run over at most once per interval.
+func may_trample(victim: Node3D) -> bool:
+	var now := Engine.get_physics_frames()
+	var id := victim.get_instance_id()
+	if now < int(_trampled.get(id, 0)):
+		return false
+	if _trampled.size() > 64:
+		_trampled.clear()
+	_trampled[id] = now + int(TRAMPLE_INTERVAL * Engine.physics_ticks_per_second)
+	return true
 
 
 func stop() -> void:
@@ -68,7 +87,7 @@ func stop() -> void:
 	_speed = 0.0
 
 
-## A charge rides through hostile people instead of stopping against them.
+## A charge rides through hostile people and its own foot soldiers instead of stopping against them.
 func pass_through(rider: CharacterBody3D, foes: Array) -> void:
 	_pass_frame = Engine.get_physics_frames()
 	for foe: Node3D in foes:
