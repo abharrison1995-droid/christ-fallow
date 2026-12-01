@@ -1054,7 +1054,7 @@ func _try_swing_contact(target: Node3D, origin: Vector3, previous: PackedVector3
 	contact["direction"] = current[1] - previous[1]
 	contact["facing"] = -combat.swing_basis.z
 	var heavy: bool = combat.weapon.get("attack_anim") == "HEAVY_SMASH" or combat.force >= 1.2
-	var damage := UnitCombatAI.resolve_melee_defense(target, leader_unit, combat.damage)
+	var damage := UnitCombatAI.resolve_melee_defense(target, leader_unit, combat.damage, combat.weapon, heavy)
 	if damage > 0.0:
 		UnitCombatAI.apply_melee_damage(leader_unit, target, damage, 0, combat.weapon, heavy, 0.0, contact)
 	GameState.notify_combat_audio(14.0)

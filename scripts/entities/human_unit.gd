@@ -122,6 +122,7 @@ const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 
 var is_dead: bool = false
 var is_arena_combatant: bool = false
@@ -229,12 +230,21 @@ var _wound_indicator_mask := 0
 var _death_timer: float = 0.0
 var _knockback_vel: Vector3 = Vector3.ZERO
 var _stagger_remaining := 0.0
+var _stun_remaining := 0.0
+var _stun_immunity_remaining := 0.0
 var _pinned_remaining := 0.0
 var _npc_melee_swing: RefCounted
 var _npc_guard_remaining := 0.0
 var _npc_parry_ready := false
 var _npc_stamina := UnitCombatAI.NPC_STAMINA_MAX
 var _npc_rest_delay := 0.0
+var _footwork_timer := 0.0
+var _footwork_strafe_sign := 1.0
+var _tactical_think_cd := 0.0
+var _tactical_slot_goal := Vector3.INF
+var _tactical_move_vel := Vector3.ZERO
+var _ranged_aim_remaining := 0.0
+var _ranged_aim_target: Node = null
 var _ragdoll_requested := false
 var _ragdoll_direction := Vector3.ZERO
 var _ragdoll_bone := "Chest"
@@ -777,6 +787,9 @@ func _process_combat_wounds(delta: float) -> void:
 	var prev_keys := combat_wounds.size()
 	var previous_hp := hp
 	hp = WoundRules.advance(combat_wounds, hp, delta, GameState.day_length_seconds, _wound_recovery_mult)
+	if not is_physics_processing():
+		_stun_remaining = maxf(0.0, _stun_remaining - delta)
+		_stagger_remaining = maxf(0.0, _stagger_remaining - delta)
 	if arm_injured != combat_wounds.has("arm_days") or leg_injured != combat_wounds.has("leg_days"):
 		recalculate_stats(false, true)
 	elif floori(hp) != floori(previous_hp):
@@ -864,6 +877,10 @@ func enter_wounded_state(attacker_faction: int = -3) -> void:
 	velocity = Vector3.ZERO
 	_knockback_vel = Vector3.ZERO
 	_stagger_remaining = 0.0
+	_stun_remaining = 0.0
+	_stun_immunity_remaining = 0.0
+	_ranged_aim_remaining = 0.0
+	_ranged_aim_target = null
 	_pinned_remaining = 0.0
 	clear_combat_target()
 	_rebuild_visual()
@@ -1036,6 +1053,9 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 			var force_multiplier := 1.45 if atk_is_boss or atk_is_brute else 1.0
 			knocked_back = _apply_hit_push(direction, weapon, attacker_faction, force_multiplier, from_creature)
 		_apply_typed_hit_reaction(damage_type, mitigated / maxf(max_hp, 1.0), knocked_back)
+		if not weapon.is_empty() and not hit.has("shield") and not ArenaRules.is_in_bout(self):
+			var stun_heavy: bool = knocked_back or damage_type == GameData.DamageType.BLUNT or atk_is_boss or atk_is_brute
+			TacticalCombat.try_apply_hit_stun(self, weapon, hit_zone, stun_heavy, false)
 
 	var ckey := _get_class_key()
 	var has_shield := ckey in ["SPEARMAN", "JAVELINEER", "LEADER", "TRAINEE"]
@@ -1144,7 +1164,11 @@ func _record_combat_wound(damage_type: int, zone: GameData.HitZone, damage: floa
 
 
 func is_staggered() -> bool:
-	return _stagger_remaining > 0.0 or (combat_wounds.has("daze_seconds") and not ArenaRules.is_in_bout(self))
+	return _stagger_remaining > 0.0 or _stun_remaining > 0.0 or (combat_wounds.has("daze_seconds") and not ArenaRules.is_in_bout(self))
+
+
+func is_stunned() -> bool:
+	return _stun_remaining > 0.0
 
 
 func _interrupt_attack_for_stagger() -> void:
@@ -1244,6 +1268,10 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	velocity = Vector3.ZERO
 	_knockback_vel = Vector3.ZERO
 	_stagger_remaining = 0.0
+	_stun_remaining = 0.0
+	_stun_immunity_remaining = 0.0
+	_ranged_aim_remaining = 0.0
+	_ranged_aim_target = null
 	_pinned_remaining = 0.0
 	_death_timer = 8.0
 	Visuals.start_death_visuals(self, hit_dir_body, hit_zone)
@@ -1518,8 +1546,25 @@ func _physics_process(delta: float) -> void:
 		_npc_rest_delay = maxf(0.0, _npc_rest_delay - sim_dt)
 		_npc_stamina = minf(UnitCombatAI.NPC_STAMINA_MAX, _npc_stamina + recovery * UnitCombatAI.NPC_STAMINA_REGEN)
 	_pinned_remaining = maxf(0.0, _pinned_remaining - sim_dt)
+	_tactical_think_cd = maxf(0.0, _tactical_think_cd - sim_dt)
+	if _stun_remaining > 0.0:
+		_stun_remaining = maxf(0.0, _stun_remaining - sim_dt)
+	if _stun_immunity_remaining > 0.0:
+		_stun_immunity_remaining = maxf(0.0, _stun_immunity_remaining - sim_dt)
 	if is_staggered():
 		_stagger_remaining = maxf(0.0, _stagger_remaining - sim_dt)
+	if _ranged_aim_remaining > 0.0:
+		if is_dead or is_wounded or is_staggered() or not is_instance_valid(_ranged_aim_target) \
+				or _ranged_aim_target.get("is_dead") == true or _ranged_aim_target.get("is_wounded") == true:
+			_ranged_aim_remaining = 0.0
+			_ranged_aim_target = null
+		else:
+			_ranged_aim_remaining = maxf(0.0, _ranged_aim_remaining - sim_dt)
+			_face_point((_ranged_aim_target as Node3D).global_position)
+			if _ranged_aim_remaining == 0.0:
+				var aim_t: Node = _ranged_aim_target
+				_ranged_aim_target = null
+				UnitCombatAI.execute_attack_on(self, aim_t)
 	_work_sfx_cd = maxf(0.0, _work_sfx_cd - sim_dt)
 	_leader_blessing_cd = maxf(0.0, _leader_blessing_cd - sim_dt)
 	_campfire_heal_cd = maxf(0.0, _campfire_heal_cd - sim_dt)

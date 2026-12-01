@@ -1,6 +1,6 @@
 # Phase O18 — Tactical Combat Overhaul (Gameplay Design)
 
-> **Status: Proposed** — Prioritized post-O12 phase (**Phase O18**, ahead of [Phase O14 — The Living Tribe](LIVING_TRIBE.md), [Phase O15 — The Living Valley](LIVING_VALLEY.md), and [Phase O16 — The Living Wilderness](LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed); can run right after or alongside [Phase O17 — Opening & Feral Recruitment Overhaul](OPENING_OVERHAUL.md)). Builds directly atop O5 (hit zones, wounds, ragdolls, Layout B chieftain combat), O11 (mounted combat), and O13 (voices and weapon knockback). Do not begin gameplay implementation until O12 completes (or explicit owner sign-off is given).
+> **Status: Implemented** — Completed on local `overhaul` immediately after [Phase O17 — Opening & Feral Recruitment Overhaul](OPENING_OVERHAUL.md). Next: [Phase O14 — The Living Tribe](LIVING_TRIBE.md) and [Phase O15–O16 — Living Valley](LIVING_VALLEY.md). Builds directly atop O5 (hit zones, wounds, ragdolls, Layout B chieftain combat), O11 (mounted combat), and O13 (voices and weapon knockback).
 
 **Companion specs:** [Opening & Feral Recruitment Overhaul (O17)](OPENING_OVERHAUL.md) · [Overhaul Plan](OVERHAUL_PLAN.md) · [Performance Baseline](PERFORMANCE.md)
 

@@ -155,6 +155,15 @@ Post-promotion O12 matched realtime benchmarks ran on the AMD Radeon host at 160
 | Travel, gallop 3rd-person (`o12-bench-travel-gallop`) | 10.98 / 15.12 / 27.99 | 4.21 | 8.25 | 1,032 | 20,000 samples, 3,117.2 m, **0 hitches > 50 ms** (W30 PASS) |
 | Travel, flight 1st-person (`o12-bench-travel-flight`) | 11.90 / 15.75 / 29.36 | 3.87 | 9.86 | 1,327 | 20,000 samples, 3,474.0 m, Azhdarchid GLB, **0 hitches > 50 ms** (W30 PASS) |
 
+### O18 tactical combat battle checks
+
+Matched 1600×900 realtime `battle-30` benchmarks after O18 tactical blocking, radial engagement slots, staggered 5 Hz footwork, stun immunity, and ranged skirmish tactics:
+
+| Case (`%TEMP%\cfo10w30`) | Wall ms (median / p95 / max) | Physics tick ms | GPU ms | Draw calls | Notes |
+| --- | --- | ---: | ---: | ---: | --- |
+| Battle 30v30, foot (`o18-bench-battle-r2`) | 20.14 / 33.10 / 43.19 | 8.57 | 9.87 | 1,919 | Matches O12 (`19.92 ms` / `8.44 ms` tick / `9.90 ms` GPU); `SIM 1.004` |
+| Battle 30v30, mounted (`o18-bench-battle-mounted-r2`) | 33.32 / 52.80 / 74.18 | 10.01 | 11.49 | 2,148 | Skinned Triceratops + O18 tactical AI; `SIM 1.001` |
+
 ## O5 engine frame breakdown
 
 The frame benchmark can collect per-iteration timing from Godot's `EngineProfiler` with the opt-in `--engine-breakdown` argument. It sums the scene physics samples belonging to each finished iteration, then records time before the process phase outside those scene samples. It records the draw signal interval and the surrounding process work for the default renderer. A one-tick iteration also reports the physics time outside the scene sample directly. The first partial iteration is excluded. Physics and render measurements here use different scopes and clocks. For example, `TIME_PHYSICS_PROCESS` publishes the largest physics tick from a recent window. The viewport GPU interval can overlap CPU work. [Godot 4.3 main loop](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/main/main.cpp#L3746-L3864) · [Scene callbacks](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/scene/main/scene_tree.cpp#L450-L503) · [Draw signals](https://raw.githubusercontent.com/godotengine/godot/77dcf97d8/servers/rendering/rendering_server_default.cpp#L172-L186)

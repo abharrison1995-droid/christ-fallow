@@ -14,6 +14,7 @@ const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -497,9 +498,10 @@ static func engage_target(u: Node, target: Node) -> void:
 	if GameState.is_arena_bout_active() and not ArenaRules.allows_attack(u, target):
 		return
 	var u_body := u as CharacterBody3D
-	if u._npc_melee_swing != null:
+	if u._npc_melee_swing != null or u._ranged_aim_remaining > 0.0:
 		u_body.velocity.x = 0.0
 		u_body.velocity.z = 0.0
+		u._face_point((target as Node3D).global_position)
 		return
 	var u_pos: Vector3 = u_body.global_position
 	var t_pos: Vector3 = (target as Node3D).global_position
@@ -507,16 +509,19 @@ static func engage_target(u: Node, target: Node) -> void:
 	var eff_class: int = int(u._get_effective_warrior_class())
 	var proj_type: String = u.projectile_type
 	var eff_speed: float = float(u.move_speed) * float(u._buff_speed_mult)
-	var is_ranged_kiter: bool = u.is_ranged_weapon and ((proj_type == "ARROW" and d < 6.0) or (proj_type == "JAVELIN" and d < 4.2))
+	var in_fidelity: bool = TacticalCombat.in_fidelity_radius(u_body, target as Node3D)
+	var is_ranged_kiter: bool = u.is_ranged_weapon and ((proj_type == "ARROW" and d < 6.5) or (proj_type == "JAVELIN" and d < 4.4))
 	if is_ranged_kiter and float(u._attack_cd) > 0.15:
-		# Ranged skirmisher/archer kites away from closing melee threats while keeping aim
-		var away: Vector3 = u_pos - t_pos
-		away.y = 0.0
-		if away.length() > 0.1:
-			var k_dir: Vector3 = away.normalized()
-			var kite_speed: float = eff_speed * RANGED_KITE_SPEED_MULT * u.hit_movement_multiplier()
-			u_body.velocity.x = k_dir.x * kite_speed
-			u_body.velocity.z = k_dir.z * kite_speed
+		# O18 Pillar 4: Tactical diagonal/lateral skirmish disengagement toward friendly melee cover
+		var kite_vel: Vector3 = TacticalCombat.ranged_skirmish_velocity(u_body, target as Node3D, eff_speed, RANGED_KITE_SPEED_MULT) if in_fidelity else Vector3.ZERO
+		if kite_vel == Vector3.ZERO:
+			var away: Vector3 = u_pos - t_pos
+			away.y = 0.0
+			if away.length() > 0.1:
+				kite_vel = away.normalized() * (eff_speed * RANGED_KITE_SPEED_MULT * u.hit_movement_multiplier())
+		u_body.velocity.x = kite_vel.x
+		u_body.velocity.z = kite_vel.z
+		if kite_vel.length_squared() > 0.01:
 			u._kiting_this_frame = true
 		u._face_point(t_pos)
 		return
@@ -542,6 +547,14 @@ static func engage_target(u: Node, target: Node) -> void:
 				u._melee_approach = MeleeApproach.new()
 			if u._melee_approach.steer(u_body, target, eff_speed):
 				return
+		# O18 Pillar 2: Radial engagement slots when clear of blocking allies inside 25 m fidelity radius
+		if in_fidelity and target_is_human and d <= 4.5 and not u.is_ranged_weapon and not u._mounted:
+			if float(u._tactical_think_cd) <= 0.0 or u._tactical_slot_goal == Vector3.INF:
+				u._tactical_think_cd = 0.22 + float(int(u.unit_id) % 4) * 0.03
+				u._tactical_slot_goal = TacticalCombat.engagement_slot_goal(u_body, target as Node3D, effective_range)
+			if u._tactical_slot_goal != Vector3.INF and u_pos.distance_squared_to(u._tactical_slot_goal) > 0.25:
+				u._steer_toward(u._tactical_slot_goal, eff_speed)
+				return
 		if eff_class == GameData.WarriorClass.KNIFE_RAIDER and d > effective_range * 1.4:
 			var diff: Vector3 = t_pos - u_pos
 			diff.y = 0.0
@@ -555,11 +568,43 @@ static func engage_target(u: Node, target: Node) -> void:
 		else:
 			u._steer_toward(t_pos, eff_speed)
 	else:
-		u_body.velocity.x = 0.0
-		u_body.velocity.z = 0.0
 		u._face_point(t_pos)
+		if u.is_ranged_weapon and in_fidelity and (u.faction_id != 0 or u.squad_order != GameData.SquadOrder.HOLD):
+			# O18 Pillar 4: Staggered firing-lane check so archers sidestep blocked alleys
+			if float(u._tactical_think_cd) <= 0.0:
+				u._tactical_think_cd = 0.22 + float(int(u.unit_id) % 4) * 0.03
+				var lane_blocker: Node3D = TacticalCombat.ranged_friendly_in_lane(u_body, target as Node3D)
+				u._tactical_move_vel = TacticalCombat.ranged_sidestep_velocity(u_body, target as Node3D, lane_blocker, eff_speed) if lane_blocker != null else Vector3.ZERO
+			if u._tactical_move_vel.length_squared() > 0.01:
+				u_body.velocity.x = u._tactical_move_vel.x
+				u_body.velocity.z = u._tactical_move_vel.z
+				return
 		if float(u._attack_cd) <= 0.0 and (not u._mounted or u._mount_steering.faces(u, t_pos)):
-			execute_attack_on(u, target)
+			u_body.velocity.x = 0.0
+			u_body.velocity.z = 0.0
+			u._tactical_move_vel = Vector3.ZERO
+			if u.is_ranged_weapon and in_fidelity and (proj_type == "ARROW" or (proj_type == "JAVELIN" and d > 3.2)) and not u.is_arena_combatant and not u.is_arena_opponent:
+				# O18 Pillar 4: Legible draw/aim telegraph before volley release
+				u._ranged_aim_remaining = TacticalCombat.RANGED_AIM_TELEGRAPH_SEC
+				u._ranged_aim_target = target
+			else:
+				execute_attack_on(u, target)
+		elif in_fidelity and not u.is_ranged_weapon and not u._mounted and float(u._attack_cd) > 0.25:
+			# O18 Pillar 1 & 2: Staggered 5 Hz active guard between beats OR tactical circling & reach spacing
+			if float(u._tactical_think_cd) <= 0.0:
+				u._tactical_think_cd = 0.22 + float(int(u.unit_id) % 4) * 0.03
+				if TacticalCombat.maybe_raise_active_guard(u, target as Node3D):
+					u._tactical_move_vel = Vector3.ZERO
+					u_body.velocity.x = 0.0
+					u_body.velocity.z = 0.0
+					return
+				u._tactical_move_vel = TacticalCombat.melee_footwork_velocity(u_body, target as Node3D, effective_range, eff_speed, 0.22)
+			u_body.velocity.x = u._tactical_move_vel.x
+			u_body.velocity.z = u._tactical_move_vel.z
+		else:
+			u._tactical_move_vel = Vector3.ZERO
+			u_body.velocity.x = 0.0
+			u_body.velocity.z = 0.0
 
 
 static func engage_building(u: Node, b: Node) -> void:
@@ -682,7 +727,7 @@ static func advance_melee(u: Node3D, delta: float) -> void:
 		if is_instance_valid(player) and swing.target == player.leader_unit and player.try_deflect_melee(u, swing.contact_blade()):
 			return
 		var struck: Node3D = contact.get("target", swing.target)
-		var damage := resolve_melee_defense(struck, u, swing.damage)
+		var damage := resolve_melee_defense(struck, u, swing.damage, swing.weapon, swing.heavy)
 		if damage > 0.0:
 			apply_melee_damage(u, struck, damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
 
@@ -702,7 +747,12 @@ static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: 
 		return
 	if defender.faction_id == 0 and defender.squad_order == GameData.SquadOrder.RETREAT:
 		return
-	var stance := NpcMeleeSwing.defense_for_roll(defender.melee_rank, randf())
+	var roll := randf()
+	var stance := NpcMeleeSwing.defense_for_roll(defender.melee_rank, roll)
+	if stance == NpcMeleeSwing.Defense.OPEN:
+		var bonus := TacticalCombat.guard_chance_modifier(defender)
+		if bonus > 0.0 and NpcMeleeSwing.defense_for_roll(defender.melee_rank, maxf(0.20, roll - bonus)) != NpcMeleeSwing.Defense.OPEN:
+			stance = NpcMeleeSwing.Defense.GUARD
 	if stance == NpcMeleeSwing.Defense.OPEN:
 		return
 	var cost := 11.0 if stance == NpcMeleeSwing.Defense.PARRY else 7.0
@@ -714,23 +764,12 @@ static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: 
 	defender._attack_cd = maxf(defender._attack_cd, duration)
 
 
-static func resolve_melee_defense(defender: Node3D, attacker: Node3D, damage: float) -> float:
+static func resolve_melee_defense(defender: Node3D, attacker: Node3D, damage: float, weapon: Dictionary = {}, heavy: bool = false) -> float:
 	if (not defender.has_method("get_equipped_weapon_id") or defender._npc_guard_remaining <= 0.0
 			or defender.is_wounded or defender.is_staggered() or not _faces_attacker(defender, attacker)):
 		return damage
-	var skill := NpcMeleeSwing.rank_skill(defender.melee_rank)
-	# A successful defense frees the weapon for a faster counter at higher ranks.
-	defender._npc_guard_remaining = 0.0
-	defender._attack_cd = minf(defender._attack_cd, lerpf(0.24, 0.04, skill))
-	if defender._npc_parry_ready:
-		defender._npc_parry_ready = false
-		attacker._stagger_remaining = maxf(attacker._stagger_remaining, lerpf(0.20, 0.42, skill))
-		attacker._interrupt_attack_for_stagger()
-		_play_sfx_3d("shield_block", defender.global_position)
-		CombatVFX.spawn_damage_popup(defender, "PARRY", Color(0.9, 0.85, 0.55), 1.0)
-		return 0.0
-	CombatVFX.spawn_damage_popup(defender, "GUARD", Color(0.8, 0.8, 0.65), 0.95)
-	return damage * lerpf(0.78, 0.50, skill)
+	var res: Dictionary = TacticalCombat.resolve_guard_hit(defender, attacker, damage, weapon, heavy)
+	return float(res.get("damage", damage))
 
 
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float, contact: Dictionary = {}) -> void:

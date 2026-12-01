@@ -2,22 +2,24 @@
 
 ## Resume development
 
-**O0–O13 are complete on local `overhaul`, including O12 (Integration and Release) and the verified Windows x64 release candidate `O12-rc1`.** **O17 (Opening & Feral Recruitment Overhaul) is next**, followed by **O18 (Combat Overhaul)**, then **O14–O16** (Living Tribe & Living Valley). The owner approved Crown Ridges at G2, the GV preview, O10 Candidate B (“Waymarks and Weather”) at G3, and the O11 GA/GB assets and Q6A exception on 1 December 2026. GV, O8, O9 and O11 runtime assets are merged and packaged into `O12-rc1`. The Day 2 fix (`373044e`), UI/UX v2 (`7e79aab`), O4B reload-navigation fix (`2cac190`), Q6A optimization (`38864b3`), O11 gate closure (`20cf8d1`), O12 mount-eligibility fix (`fc2a932`), and O12 export-preset filter fix (`92b0253`) are all committed locally on `overhaul`.
+**O0–O13, O17 (Opening & Feral Recruitment Overhaul), and O18 (Tactical Combat Overhaul) are complete on local `overhaul`, including the verified Windows x64 release candidate `O12-rc1`.** **O14 (The Living Tribe)** is next, followed by **O15–O16 (Living Valley & Living Wilderness)**. The owner approved Crown Ridges at G2, the GV preview, O10 Candidate B (“Waymarks and Weather”) at G3, and the O11 GA/GB assets and Q6A exception on 1 December 2026.
 
-[Opening Overhaul (O17)](OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Performance](PERFORMANCE.md) · [Full handoff through the O11 merge](archive/HANDOFF_PRE_O11.md)
+[Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md) · [Opening Overhaul (O17)](OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Performance](PERFORMANCE.md)
 
 ### Next actions
 
 1. **Check the checkout.**
    - Run `git status --short --branch`. `git merge-base --is-ancestor overhaul-o0 overhaul` should exit `0`.
    - In a fresh clone, install the pre-commit hook with `.\tools\install_git_hooks.ps1`, and run `& $godot --headless --editor --path . --import` before any Forward+ run.
-2. **Start O17 (Opening & Feral Recruitment Overhaul), then O18 (Combat Overhaul), ahead of O14–O16.**
-   - [Opening Overhaul (O17)](OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md)
-3. **O12 Integration and Release is complete (`fc2a932`, `92b0253`).** See [O12 Integration and Release](#o12-integration-and-release) below for the full 42-suite 1600×900 sweep, 10-case multi-resolution sweep (`1280×720` and `1920×810`), 5/5 RC2 default-settings 1600×900 Vulkan qualification pass, 6 matched realtime benchmarks, and `O12-rc1` Windows release candidate verification.
-4. **O10 and O11 baselines remain locked on local `overhaul`.**
-   - `overhaul-o10` tag records Candidate B (“Waymarks and Weather”) plus the owner-accepted W30 settlement/battle exceptions (`29–31 ms` / `17.5–18.0 ms`) and W30 travel pass (`0` hitches > 50 ms).
-   - O11 Mounted Units (Steps 1–12 + all owner gates) landed through `20cf8d1`, including Q6A accepted exception (`26.0–26.8 ms` on `38864b3`), Day 10 pacing (`o11-pacing-d1..d4`), and promoted/verified regional Triceratops palettes, Azhdarchid, Teratorn, and 6-lineage Sky Roost.
-5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid/defense bugs and commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`.
+2. **Start O14 (The Living Tribe), followed by O15–O16 (Living Valley & Living Wilderness).**
+   - [Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md)
+3. **O17 (Opening & Feral Recruitment Overhaul) is complete (`4518743`).**
+   - Solo-first 5-step `AwakeningGuide` (3 manual harvests -> Campfire -> Sleeping Hut + Level 1 `SHAMAN_SHACK` -> Level 2 -> roaming feral discovery -> role/combat/order handover), non-fleeing & non-auto-joining roaming ferals, Path A (`[E]` Food Offering with escalating `%` join chance & cooldown) and Path B (Hostile -> Subdue -> Carry to Healing Shack -> Heal -> RimWorld-style Captive Resistance loop via `[E]` feeding & midnight rations -> Join, plus Manual Release & Shack Destruction edge handling), `v5` save round-trip & malformed-save refusals.
+   - Verified 10/10 Forward+ Vulkan suites (`o17-opening_tutorial-r5` 87 checks, `o17-campaign_save-r4` 327 checks, `o17-campaign_ui-r3` 90% & 110%, `o17-perks_leveling-r2`, `o17-overhaul_progression-r3`, `o17-audio_system-r2` 93 checks, `o17-world_systems-r2` 272 checks, `o17-colony_upkeep-r2`, and guided pacing through Day 4 with 0 errors).
+4. **O18 (Tactical Combat Overhaul) is complete.**
+   - Added [`tactical_combat.gd`](../scripts/entities/tactical_combat.gd) with 25 m fidelity radius: active class/rank-weighted blocking & posture drain with Guard Break stun, parry counter-stun, radial engagement slots (O(1) slot indexing, zero-alloc), staggered 5 Hz lateral footwork/reach spacing respecting `HOLD` and Arena bounds, blunt/heavy/head stun chances with `4.5 s` anti-stunlock immunity, and ranged firing-lane sidestepping, cover-biased diagonal skirmishing, and `0.28 s` legible draw telegraphs.
+   - Verified 9/9 combat suites (`o18-tactical_combat-r3` 24 checks, `o18-npc_melee-r2` 30, `o18-chieftain_combat-r2` 35, `o18-downed_combat` 30, `o18-combat_feedback` 33, `o18-combat_wounds-r3` 32, `o18-projectile_impacts` 13, `o18-arena_trials` 135, `o18-mounted_units` 140) plus matched realtime `battle-30` foot (`20.14 ms`, tick `8.57 ms`, GPU `9.87 ms`, `SIM 1.004`) and mounted (`33.32 ms`, tick `10.01 ms`, GPU `11.49 ms`, `SIM 1.001`) benchmarks.
+5. **O12 Integration and Release (`fc2a932`, `92b0253`, `dc30c91`) & `O12-rc1` remain verified.** See [O12 Integration and Release](#o12-integration-and-release) below.
 
 ## O12 Integration and Release
 

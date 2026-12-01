@@ -159,6 +159,10 @@ func _physics_process(delta: float) -> void:
 		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone, surface)
 		if unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
 			unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
+			if not surface.has("shield") and not ArenaRules.is_in_bout(unit_hit):
+				var tactical: Variant = load("res://scripts/entities/tactical_combat.gd")
+				if tactical != null:
+					tactical.try_apply_hit_stun(unit_hit, _weapon, zone, proj_type == "JAVELIN", true)
 		_award_training(attacker, unit_hit, previous_hp, not was_downed and unit_hit.is_wounded)
 		queue_free()
 		return

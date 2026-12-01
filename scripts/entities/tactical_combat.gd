@@ -1,0 +1,424 @@
+extends RefCounted
+## O18 Tactical Combat rules: active blocking, guard break, engagement slots, footwork, stun, and ranged tactics.
+
+const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
+const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
+
+const FIDELITY_RADIUS := 25.0
+const FIDELITY_RADIUS_SQ := FIDELITY_RADIUS * FIDELITY_RADIUS
+
+# Pillar 1: Active guard & guard break
+const GUARD_STAMINA_STANDARD := 10.0
+const GUARD_STAMINA_HEAVY := 16.0
+const GUARD_BREAK_THRESHOLD := 8.0
+const GUARD_BREAK_STUN_SEC := 1.05
+const ACTIVE_GUARD_MIN_STAMINA := 22.0
+const ACTIVE_GUARD_MIN_DUR := 0.45
+const ACTIVE_GUARD_MAX_DUR := 0.72
+
+# Pillar 2: Engagement slots & footwork
+const MAX_ENGAGEMENT_SLOTS := 6
+const SLOT_SCAN_RADIUS := 4.8
+const HOLD_FOOTWORK_MAX_DRIFT := 1.0
+
+# Pillar 3: Stun & anti-stunlock immunity
+const STUN_BASE_CHANCE := 0.06
+const STUN_BLUNT_BONUS := 0.08
+const STUN_HEAVY_BONUS := 0.05
+const STUN_HEAD_BONUS := 0.10
+const STUN_PROJECTILE_BASE := 0.04
+const STUN_MAX_CHANCE := 0.30
+const STUN_DURATION_MIN := 0.85
+const STUN_DURATION_MAX := 1.15
+const STUN_IMMUNITY_SEC := 4.5
+
+# Pillar 4: Ranged skirmish & draw telegraph
+const RANGED_AIM_TELEGRAPH_SEC := 0.28
+const RANGED_LANE_WIDTH := 0.85
+const RANGED_ALLY_COVER_SCAN := 14.0
+
+
+static var _vfx_script: Variant = null
+static var _last_npc_popup_ms: int = 0
+
+
+static func _popup(target: Node3D, text: String, col: Color, scale: float = 1.05) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var is_player: bool = target.get("is_player_controlled") == true
+	if not is_player:
+		var now_ms := Time.get_ticks_msec()
+		if now_ms - _last_npc_popup_ms < 220:
+			return
+		var leader: Node3D = GameState.get_faction_leader(0) as Node3D
+		if is_instance_valid(leader) and target.global_position.distance_squared_to(leader.global_position) > 16.0 * 16.0:
+			return
+		_last_npc_popup_ms = now_ms
+	if _vfx_script == null:
+		_vfx_script = load("res://scripts/core/combat_vfx.gd")
+	if _vfx_script != null:
+		_vfx_script.spawn_damage_popup(target, text, col, scale)
+
+
+static func _play_sfx(cue: String, pos: Vector3, pitch: float = 0.08, db: float = -1.5) -> void:
+	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
+	if sm != null:
+		sm.play_sfx_3d(cue, pos, pitch, db)
+
+
+static func in_fidelity_radius(unit: Node3D, target: Node3D = null) -> bool:
+	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
+	if not is_instance_valid(leader):
+		return true
+	var lpos: Vector3 = leader.global_position
+	if is_instance_valid(unit) and unit.global_position.distance_squared_to(lpos) <= FIDELITY_RADIUS_SQ:
+		return true
+	if is_instance_valid(target) and target.global_position.distance_squared_to(lpos) <= FIDELITY_RADIUS_SQ:
+		return true
+	return false
+
+
+static func has_shield(unit: Node) -> bool:
+	if not is_instance_valid(unit) or not unit.has_method("get_equipped_weapon_id"):
+		return false
+	var wid: String = str(unit.get_equipped_weapon_id())
+	if wid != "" and GameData.WEAPON_DEFS.has(wid):
+		return str(GameData.WEAPON_DEFS[wid].get("proc_offhand", "")) in ["BUCKLER_SHIELD", "TARGET_SHIELD"]
+	var eff_cls: int = int(unit._get_effective_warrior_class())
+	return unit.is_leader == true or eff_cls in [GameData.WarriorClass.SPEARMAN, GameData.WarriorClass.JAVELINEER]
+
+
+static func guard_chance_modifier(unit: Node) -> float:
+	if not is_instance_valid(unit):
+		return 0.0
+	if unit.get("is_caveman") == true:
+		return -0.10
+	var eff_cls: int = int(unit._get_effective_warrior_class())
+	if eff_cls == GameData.WarriorClass.KNIFE_RAIDER:
+		return -0.10
+	if has_shield(unit):
+		return 0.18
+	return 0.04
+
+
+static func active_guard_chance(unit: Node) -> float:
+	if not is_instance_valid(unit) or unit.get("is_ranged_weapon") == true or unit.get("is_player_controlled") == true:
+		return 0.0
+	if int(unit.get("role")) != GameData.Role.WARRIOR and unit.get("is_leader") != true:
+		return 0.0
+	var skill: float = NpcMeleeSwing.rank_skill(int(unit.get("melee_rank")))
+	return clampf(lerpf(0.24, 0.56, skill) + guard_chance_modifier(unit), 0.08, 0.78)
+
+
+static func maybe_raise_active_guard(unit: Node, target: Node3D, roll: float = -1.0) -> bool:
+	if not is_instance_valid(unit) or not is_instance_valid(target):
+		return false
+	if unit.is_player_controlled or unit.is_ranged_weapon or unit.is_wounded or unit.is_staggered() \
+			or unit.is_out_of_commission() or unit._npc_melee_swing != null or unit._npc_guard_remaining > 0.0 \
+			or unit._mounted or float(unit._npc_stamina) < ACTIVE_GUARD_MIN_STAMINA:
+		return false
+	if unit.faction_id == 0 and unit.squad_order == GameData.SquadOrder.RETREAT:
+		return false
+	if int(unit.role) != GameData.Role.WARRIOR and not unit.is_leader:
+		return false
+	var chance: float = active_guard_chance(unit)
+	var r: float = randf() if roll < 0.0 else roll
+	if r >= chance:
+		return false
+	var skill: float = NpcMeleeSwing.rank_skill(int(unit.melee_rank))
+	unit._npc_guard_remaining = lerpf(ACTIVE_GUARD_MIN_DUR, ACTIVE_GUARD_MAX_DUR, skill)
+	unit._npc_parry_ready = (r < chance * 0.26)
+	unit._face_point(target.global_position)
+	return true
+
+
+static func block_stamina_cost(defender: Node, weapon: Dictionary, heavy: bool) -> float:
+	var dmg_type: int = int(weapon.get("damage_type", -1))
+	var is_heavy_blow: bool = heavy or dmg_type == GameData.DamageType.BLUNT
+	var cost: float = GUARD_STAMINA_HEAVY if is_heavy_blow else GUARD_STAMINA_STANDARD
+	if has_shield(defender):
+		cost *= 0.80
+	return cost
+
+
+static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float, weapon: Dictionary = {}, heavy: bool = false) -> Dictionary:
+	var skill: float = NpcMeleeSwing.rank_skill(int(defender.melee_rank))
+	var dmg_type: int = int(weapon.get("damage_type", -1))
+	var is_heavy_blow: bool = heavy or dmg_type == GameData.DamageType.BLUNT
+
+	# Parry deflects 100% and staggers/stuns the attacker cleanly.
+	if defender._npc_parry_ready:
+		defender._npc_parry_ready = false
+		defender._npc_guard_remaining = 0.0
+		defender._attack_cd = minf(float(defender._attack_cd), lerpf(0.20, 0.04, skill))
+		if is_instance_valid(attacker) and attacker.has_method("_interrupt_attack_for_stagger"):
+			apply_stun(attacker, lerpf(0.55, 0.85, skill), true)
+		_play_sfx("shield_block", defender.global_position, 0.05, 0.0)
+		_popup(defender, "PARRY!", Color(0.96, 0.88, 0.50), 1.1)
+		return {"damage": 0.0, "outcome": "parry"}
+
+	# Standard guard drains posture/stamina; depletion triggers Guard Break.
+	var stam_cost: float = block_stamina_cost(defender, weapon, heavy)
+	defender._npc_stamina = maxf(0.0, float(defender._npc_stamina) - stam_cost)
+	defender._npc_rest_delay = 0.65
+	defender._npc_guard_remaining = 0.0
+
+	if float(defender._npc_stamina) <= GUARD_BREAK_THRESHOLD and (is_heavy_blow or float(defender._npc_stamina) <= 0.01):
+		defender._npc_parry_ready = false
+		apply_stun(defender, GUARD_BREAK_STUN_SEC, true)
+		_play_sfx("club_smash", defender.global_position, 0.06, 0.0)
+		_popup(defender, "GUARD BREAK!", Color(1.0, 0.52, 0.22), 1.18)
+		return {"damage": damage * 0.45, "outcome": "guard_break"}
+
+	defender._attack_cd = minf(float(defender._attack_cd), lerpf(0.24, 0.04, skill))
+	_play_sfx("shield_block", defender.global_position, 0.08, -1.5)
+	_popup(defender, "GUARD", Color(0.82, 0.84, 0.68), 0.95)
+	var pass_ratio: float = lerpf(0.45, 0.25, skill) if is_heavy_blow else lerpf(0.32, 0.14, skill)
+	return {"damage": damage * pass_ratio, "outcome": "guard"}
+
+
+static func compute_stun_chance(weapon: Dictionary, hit_zone: int, heavy: bool, is_projectile: bool = false) -> float:
+	var dmg_type: int = int(weapon.get("damage_type", -1))
+	var chance: float = STUN_PROJECTILE_BASE if is_projectile else STUN_BASE_CHANCE
+	if dmg_type == GameData.DamageType.BLUNT:
+		chance += STUN_BLUNT_BONUS
+	if heavy:
+		chance += STUN_HEAVY_BONUS
+	if hit_zone == GameData.HitZone.HEAD:
+		chance += STUN_HEAD_BONUS
+	return clampf(chance, 0.0, STUN_MAX_CHANCE)
+
+
+static func try_apply_hit_stun(target: Node, weapon: Dictionary, hit_zone: int, heavy: bool, is_projectile: bool = false, rng_roll: float = -1.0) -> bool:
+	if not is_instance_valid(target) or target.get("is_dead") == true or target.get("is_wounded") == true:
+		return false
+	if not target.has_method("get_equipped_weapon_id"):
+		return false
+	if float(target.get("_stun_immunity_remaining")) > 0.0 or float(target.get("_stun_remaining")) > 0.0:
+		return false
+	if target.combat_wounds.has("daze_seconds"):
+		return false
+	var dmg_type: int = int(weapon.get("damage_type", -1))
+	if target.get("is_player_controlled") == true and not heavy and dmg_type != GameData.DamageType.BLUNT and hit_zone != GameData.HitZone.HEAD:
+		return false
+	var chance: float = compute_stun_chance(weapon, hit_zone, heavy, is_projectile)
+	var roll: float = randf() if rng_roll < 0.0 else rng_roll
+	if roll >= chance:
+		return false
+	var dur: float = STUN_DURATION_MAX if (heavy or hit_zone == GameData.HitZone.HEAD) else STUN_DURATION_MIN
+	return apply_stun(target, dur, false)
+
+
+static func apply_stun(target: Node, duration: float, bypass_immunity: bool = false) -> bool:
+	if not is_instance_valid(target) or target.get("is_dead") == true or target.get("is_wounded") == true:
+		return false
+	if not target.has_method("get_equipped_weapon_id"):
+		return false
+	if not bypass_immunity and float(target.get("_stun_immunity_remaining")) > 0.0:
+		return false
+	var dur: float = clampf(duration, 0.35, 1.50)
+	target._stun_remaining = maxf(float(target._stun_remaining), dur)
+	target._stun_immunity_remaining = dur + STUN_IMMUNITY_SEC
+	target._stagger_remaining = maxf(float(target._stagger_remaining), dur)
+	if target.has_method("_interrupt_attack_for_stagger"):
+		target._interrupt_attack_for_stagger()
+	target._ranged_aim_remaining = 0.0
+	target._ranged_aim_target = null
+	_popup(target as Node3D, "STUNNED!", Color(1.0, 0.86, 0.28), 1.15)
+	return true
+
+
+## Pillar 2: Compute radial engagement slot around target so attackers fan out and flank instead of stacking.
+static func engagement_slot_goal(unit: CharacterBody3D, target: Node3D, effective_range: float) -> Vector3:
+	if not is_instance_valid(unit) or not is_instance_valid(target):
+		return Vector3.INF
+	if not in_fidelity_radius(unit, target) or unit._mounted or unit.is_ranged_weapon:
+		return Vector3.INF
+	if unit.faction_id == 0 and unit.squad_order == GameData.SquadOrder.HOLD:
+		return Vector3.INF
+	var t_pos: Vector3 = target.global_position
+	var u_pos: Vector3 = unit.global_position
+	var fid: int = int(unit.faction_id)
+	var my_id: int = int(unit.unit_id)
+	var ally_count := 1
+	var slot_idx := 0
+	for other in GameState.spatial_index.query_units_in_radius(t_pos, SLOT_SCAN_RADIUS):
+		if other == unit or not is_instance_valid(other) or other.is_dead or other.is_wounded:
+			continue
+		if int(other.faction_id) != fid or other.is_ranged_weapon or other._mounted:
+			continue
+		ally_count += 1
+		if int(other.unit_id) < my_id:
+			slot_idx += 1
+	if ally_count <= 1 and float(target.get("_npc_guard_remaining")) <= 0.0:
+		return Vector3.INF
+	# Anchor slot 0 along target's facing; additional attackers fan out to flanks/rear.
+	var fwd := Vector3.ZERO
+	if target.has_method("get_equipped_weapon_id"):
+		fwd = -target.global_basis.z
+	else:
+		fwd = u_pos - t_pos
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length_squared() > 0.01 else Vector3.FORWARD
+	var base_angle: float = atan2(fwd.x, fwd.z)
+	const SLOT_ANGLES := [0.0, 1.13, -1.13, 2.27, -2.27, PI]
+	var ring_radius: float = clampf(effective_range * 0.90, 1.25, 2.35)
+	if slot_idx >= MAX_ENGAGEMENT_SLOTS:
+		ring_radius += 1.25
+	var angle: float = base_angle + SLOT_ANGLES[slot_idx % SLOT_ANGLES.size()]
+	if ally_count == 1 and float(target.get("_npc_guard_remaining")) > 0.0:
+		angle = base_angle + (0.95 if my_id % 2 == 0 else -0.95)
+	var goal: Vector3 = t_pos + Vector3(sin(angle) * ring_radius, 0.0, cos(angle) * ring_radius)
+	if unit.is_arena_combatant or unit.is_arena_opponent:
+		var arena_center: Vector3 = GameState.arena_bout.get("arena_pos", t_pos)
+		var from_c := goal - arena_center
+		from_c.y = 0.0
+		var limit: float = ArenaRules.PIT_LEASH_RADIUS - 0.8
+		if from_c.length() > limit:
+			goal = arena_center + from_c.normalized() * limit
+	var nav: Variant = GameState.get_overhaul_navigation()
+	if nav != null and nav.is_ready() and nav.has_method("is_walkable_world") and not nav.is_walkable_world(goal):
+		return Vector3.INF
+	return goal
+
+
+## Pillar 2: Tactical footwork velocity between swings (circling, reach spacing, stamina breather).
+static func melee_footwork_velocity(unit: CharacterBody3D, target: Node3D, effective_range: float, speed: float, delta: float) -> Vector3:
+	if not is_instance_valid(unit) or not is_instance_valid(target):
+		return Vector3.ZERO
+	if not in_fidelity_radius(unit, target) or unit._mounted or unit.is_ranged_weapon:
+		return Vector3.ZERO
+	if unit.is_staggered() or unit._npc_melee_swing != null or unit._npc_guard_remaining > 0.0:
+		return Vector3.ZERO
+	var u_pos: Vector3 = unit.global_position
+	var t_pos: Vector3 = target.global_position
+	var to_target: Vector3 = t_pos - u_pos
+	to_target.y = 0.0
+	var dist: float = to_target.length()
+	if dist < 0.05:
+		return Vector3.ZERO
+	var fwd: Vector3 = to_target / dist
+	var side: Vector3 = Vector3(-fwd.z, 0.0, fwd.x)
+
+	unit._footwork_timer -= maxf(delta, 0.016)
+	if unit._footwork_timer <= 0.0:
+		unit._footwork_timer = 1.25 + float(int(unit.unit_id) % 5) * 0.14
+		unit._footwork_strafe_sign = -float(unit._footwork_strafe_sign) if float(unit._footwork_strafe_sign) != 0.0 else (1.0 if int(unit.unit_id) % 2 == 0 else -1.0)
+	var strafe_sign: float = float(unit._footwork_strafe_sign)
+	if strafe_sign == 0.0:
+		strafe_sign = 1.0
+
+	var move := side * (strafe_sign * 0.48)
+	var preferred_min: float = maxf(0.95, effective_range * 0.68)
+	if dist < preferred_min or float(unit._npc_stamina) < 28.0:
+		# Step back to weapon reach or recover posture while circling.
+		move -= fwd * 0.42
+	elif dist > effective_range * 0.96:
+		move += fwd * 0.25
+
+	if move.length_squared() < 0.01:
+		return Vector3.ZERO
+	var vel: Vector3 = move.normalized() * (speed * 0.52 * unit.hit_movement_multiplier())
+
+	# Respect HOLD order radius and Arena ring boundary.
+	var step_pos: Vector3 = u_pos + vel * 0.25
+	if unit.faction_id == 0 and unit.squad_order == GameData.SquadOrder.HOLD and unit.hold_position != Vector3.ZERO:
+		if Vector2(step_pos.x - unit.hold_position.x, step_pos.z - unit.hold_position.z).length() > HOLD_FOOTWORK_MAX_DRIFT:
+			return Vector3.ZERO
+	if unit.is_arena_combatant or unit.is_arena_opponent:
+		var arena_center: Vector3 = GameState.arena_bout.get("arena_pos", t_pos)
+		if Vector2(step_pos.x - arena_center.x, step_pos.z - arena_center.z).length() > ArenaRules.PIT_LEASH_RADIUS - 0.8:
+			return Vector3.ZERO
+	var nav: Variant = GameState.get_overhaul_navigation()
+	if nav != null and nav.is_ready() and nav.has_method("is_walkable_world") and not nav.is_walkable_world(step_pos):
+		unit._footwork_strafe_sign = -strafe_sign
+		return Vector3.ZERO
+	return vel
+
+
+## Pillar 4: Ranged firing-lane check and tactical lateral/skirmish repositioning.
+static func ranged_friendly_in_lane(unit: CharacterBody3D, target: Node3D) -> Node3D:
+	if not is_instance_valid(unit) or not is_instance_valid(target):
+		return null
+	var u_pos: Vector3 = unit.global_position
+	var t_pos: Vector3 = target.global_position
+	var to_t: Vector3 = t_pos - u_pos
+	to_t.y = 0.0
+	var dist: float = to_t.length()
+	if dist < 2.2:
+		return null
+	var fwd: Vector3 = to_t / dist
+	var side: Vector3 = Vector3(-fwd.z, 0.0, fwd.x)
+	var fid: int = int(unit.faction_id)
+	var scan_r: float = minf(dist, 12.0)
+	for ally in GameState.spatial_index.query_units_in_radius(u_pos + fwd * (scan_r * 0.5), scan_r * 0.55):
+		if ally == unit or ally == target or not is_instance_valid(ally) or ally.is_dead or ally.is_wounded:
+			continue
+		if int(ally.faction_id) != fid:
+			continue
+		var diff: Vector3 = (ally as Node3D).global_position - u_pos
+		diff.y = 0.0
+		var along: float = diff.dot(fwd)
+		if along > 0.8 and along < dist - 0.8 and absf(diff.dot(side)) < RANGED_LANE_WIDTH:
+			return ally as Node3D
+	return null
+
+
+static func ranged_skirmish_velocity(unit: CharacterBody3D, target: Node3D, eff_speed: float, kite_mult: float) -> Vector3:
+	if not is_instance_valid(unit) or not is_instance_valid(target):
+		return Vector3.ZERO
+	var u_pos: Vector3 = unit.global_position
+	var t_pos: Vector3 = target.global_position
+	var away: Vector3 = u_pos - t_pos
+	away.y = 0.0
+	if away.length_squared() < 0.04:
+		return Vector3.ZERO
+	var back_dir: Vector3 = away.normalized()
+	var side_dir: Vector3 = Vector3(-back_dir.z, 0.0, back_dir.x)
+	var lateral_sign: float = 1.0 if int(unit.unit_id) % 2 == 0 else -1.0
+	# Bias lateral disengagement toward nearby friendly melee cover if available.
+	var best_cover: Node3D = null
+	var best_d2 := RANGED_ALLY_COVER_SCAN * RANGED_ALLY_COVER_SCAN
+	var fid: int = int(unit.faction_id)
+	for ally in GameState.spatial_index.query_units_in_radius(u_pos, RANGED_ALLY_COVER_SCAN):
+		if ally == unit or not is_instance_valid(ally) or ally.is_dead or ally.is_wounded:
+			continue
+		if int(ally.faction_id) != fid or ally.is_ranged_weapon or int(ally.role) != GameData.Role.WARRIOR:
+			continue
+		var d2: float = u_pos.distance_squared_to((ally as Node3D).global_position)
+		if d2 < best_d2:
+			best_d2 = d2
+			best_cover = ally as Node3D
+	if best_cover != null:
+		var to_cover: Vector3 = best_cover.global_position - u_pos
+		to_cover.y = 0.0
+		if to_cover.dot(side_dir) < 0.0:
+			lateral_sign = -1.0
+		else:
+			lateral_sign = 1.0
+	var dir: Vector3 = (back_dir * 0.72 + side_dir * (lateral_sign * 0.68)).normalized()
+	var vel: Vector3 = dir * (eff_speed * kite_mult * unit.hit_movement_multiplier())
+	var nav: Variant = GameState.get_overhaul_navigation()
+	if nav != null and nav.is_ready() and not nav.can_traverse(u_pos, u_pos + vel * 0.3):
+		vel = back_dir * (eff_speed * kite_mult * unit.hit_movement_multiplier())
+	return vel
+
+
+static func ranged_sidestep_velocity(unit: CharacterBody3D, target: Node3D, blocker: Node3D, eff_speed: float) -> Vector3:
+	var u_pos: Vector3 = unit.global_position
+	var to_t: Vector3 = target.global_position - u_pos
+	to_t.y = 0.0
+	if to_t.length_squared() < 0.04:
+		return Vector3.ZERO
+	var fwd: Vector3 = to_t.normalized()
+	var side: Vector3 = Vector3(-fwd.z, 0.0, fwd.x)
+	var b_side: float = (blocker.global_position - u_pos).dot(side)
+	var clear_sign: float = -1.0 if b_side >= 0.0 else 1.0
+	var vel: Vector3 = side * (clear_sign * eff_speed * 0.68 * unit.hit_movement_multiplier())
+	var nav: Variant = GameState.get_overhaul_navigation()
+	if nav != null and nav.is_ready() and not nav.can_traverse(u_pos, u_pos + vel * 0.3):
+		vel = -vel
+		if not nav.can_traverse(u_pos, u_pos + vel * 0.3):
+			return Vector3.ZERO
+	return vel

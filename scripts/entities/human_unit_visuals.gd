@@ -701,8 +701,12 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 
 	unit._animator.advance_action_timers(delta)
 	var anim_state := "IDLE"
-	if unit._animator.is_taking_damage() and (unit._skinned_hit_priority or not unit._animator.is_attacking()):
+	if unit._stun_remaining > 0.0:
 		anim_state = "DAMAGE_HEAVY"
+	elif unit._animator.is_taking_damage() and (unit._skinned_hit_priority or not unit._animator.is_attacking()):
+		anim_state = "DAMAGE_HEAVY"
+	elif unit._ranged_aim_remaining > 0.0:
+		anim_state = "BOW_SHOOT" if unit.projectile_type == "ARROW" else "JAVELIN_THROW"
 	elif unit._animator.is_attacking():
 		if unit._active_attack_anim != "":
 			anim_state = unit._active_attack_anim
