@@ -481,7 +481,7 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 		"xp_milestones": TYPE_DICTIONARY,
 		"skill_points": TYPE_INT,
 		"perks": TYPE_DICTIONARY,
-	}, false):
+	}, false) or float(faction.get("mount_acquire_timer", 0.0)) < 0.0:
 		return false
 	faction["camp_position"] = _position(faction.get("camp_position"))
 	if faction["camp_position"] == null:
@@ -765,7 +765,7 @@ static func _unpack_colony_simulation(save: Dictionary, seen_unit_ids: Dictionar
 			"ai_timer": TYPE_FLOAT, "raid_cooldown": TYPE_FLOAT, "scout_cooldown": TYPE_FLOAT, "diplomacy_cd": TYPE_FLOAT,
 		}):
 			return false
-		if not _matches(raw_c, {"mount_acquire_timer": TYPE_FLOAT}, false):
+		if not _matches(raw_c, {"mount_acquire_timer": TYPE_FLOAT}, false) or float(raw_c.get("mount_acquire_timer", 0.0)) < 0.0:
 			return false
 		var cd: Dictionary = raw_c
 		var fid := int(cd["fid"])

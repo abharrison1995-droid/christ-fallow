@@ -196,12 +196,296 @@ func _run() -> void:
 	await _check_slice_0b()
 	await _wait_between_fixtures()
 	await _check_slice_0c(path)
+	await _wait_between_fixtures()
+	await _check_mounted_save(path)
 	_unmount()
 	DirAccess.remove_absolute(path)
 	await process_frame
 	if _failures == 0:
 		print("CAMPAIGN SAVE VERIFICATION PASSED (%d checks)" % _checks)
 	quit(0 if _failures == 0 else 1)
+
+
+## O11: every mounted record restores exactly, and each broken pair, cap or conservation rule is refused.
+func _check_mounted_save(path: String) -> void:
+	_state.start_new_campaign("Enoch", "Mounted Records", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
+	_state.skip_awakening_guide()
+	_state.bandit_grace_remaining = 100000.0
+	_state.colony_simulation.auto_hysteresis = false
+	var riding: Script = load("res://scripts/entities/ground_riding.gd")
+	for fid in [0, 2]:
+		_state.factions[fid]["level"] = 13
+	var pen: Node3D = _state.faction_controllers[0].spawn_building("ANIMAL_PEN", _home(Vector3(26, 0, 12)), 0.0, true)
+	var roost: Node3D = _state.faction_controllers[0].spawn_building("SKY_ROOST", _home(Vector3(44, 0, 30)), 0.0, true)
+	var riders := {
+		"mounted": _rider(0, "DEER", GameData.WarriorClass.SPEARMAN, pen.global_position, 600.0),
+		"drilling": _rider(0, "TRICERATOPS", GameData.WarriorClass.JAVELINEER, pen.global_position, 212.5),
+		"wounded": _rider(0, "BOAR", GameData.WarriorClass.SPEARMAN, pen.global_position, 600.0),
+		"scout": _rider(0, "TERATORN", GameData.WarriorClass.ARCHER, roost.global_position, 600.0),
+	}
+	var ids := {}
+	for key in riders:
+		ids[key] = [int(riders[key].unit_id), int(riders[key].bonded_mount_id)]
+	riders["mounted"].global_position = riders["mounted"]._bonded_mount.global_position
+	riding.mount(riders["mounted"], riders["mounted"]._bonded_mount)
+	riders["drilling"]._bonded_mount.missed_rations = 2
+	riders["drilling"]._bonded_mount.mount_stamina = 0.25
+	riders["scout"]._bonded_mount.flight_stamina = 0.5
+	var downed: Node = riders["wounded"]
+	downed.hp = 1.0
+	downed.enter_wounded_state(1)
+	var camp: Vector3 = _state.factions[2]["camp_position"]
+	var rival_pen: Node3D = _state.faction_controllers[2].spawn_building("ANIMAL_PEN", _state.ground_for_overhaul(camp + Vector3(26, 0, 10)), 0.0, true)
+	for key in ["recorded", "raider"]:
+		var rider: Node = _rider(2, "TRICERATOPS" if key == "recorded" else "DEER", GameData.WarriorClass.SPEARMAN, rival_pen.global_position, 600.0)
+		ids[key] = [int(rider.unit_id), int(rider.bonded_mount_id)]
+	_state.faction_controllers[2]._mount_acquire_timer = 321.0
+	_state.faction_controllers[3]._mount_acquire_timer = 654.0
+	if _state.colony_simulation.is_simplified(3):
+		_state.colony_simulation.release(_state, 3)
+		_state.faction_controllers[3]._mount_acquire_timer = 654.0
+	if not _state.colony_simulation.is_simplified(2):
+		_state.colony_simulation.capture(_state, 2)
+	var raiders: Array = _state.colony_simulation.take_members(2, 1, func(m: RefCounted) -> bool: return int(m.unit_id) == ids["raider"][0])
+	_state.travelling_groups.launch_abstract_group(_state, "raid", 2, raiders, camp, _state.factions[4]["camp_position"], 4)
+	for i in range(2):
+		await process_frame
+	var ledger: Array = _state.travelling_groups.build_ledger(_state)["mounts"].keys()
+	ledger.sort()
+	_check(_state.save_game(path), "Save a campaign with every kind of mounted record")
+	var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_check(not CampaignSave.unpack(save.duplicate(true)).is_empty(), "Every kind of mounted record is valid")
+	_check(save["factions"]["3"].has("mount_acquire_timer") and save["colony_simulation"]["2"].has("mount_acquire_timer"),
+		"Live and simplified rivals save their wait for another mount")
+	_check_mounted_refusals(save, ids)
+
+	for cold in [false, true]:
+		if cold:
+			_unmount()
+			await process_frame
+			_mount()
+		else:
+			await _wait_between_fixtures()
+		_state.colony_simulation.auto_hysteresis = false
+		_check(_state.load_game(path), "%s load of every kind of mounted record" % ("Cold" if cold else "Warm"))
+		_check_mounted_restore(ids, ledger, cold)
+	await _wait_between_fixtures()
+	var old := save.duplicate(true)
+	for unit in old["units"]:
+		for key in ["bonded_mount_id", "riding_drill", "scout_task"]:
+			unit.erase(key)
+	for animal in old["wildlife"]:
+		for key in ["bonded_rider_id", "missed_rations", "mount_stamina", "flight_state", "flight_stamina", "rider_unit_id"]:
+			animal.erase(key)
+	for member in old["colony_simulation"]["2"]["members"]:
+		for key in ["bonded_mount_id", "riding_drill", "mount"]:
+			member.erase(key)
+	old["colony_simulation"]["2"].erase("mount_acquire_timer")
+	old["travelling_groups"]["groups"] = {}
+	old["factions"]["3"].erase("mount_acquire_timer")
+	_write(path, JSON.stringify(old))
+	_check(_state.load_game(path), "A v5 save without mounted records loads")
+	var clean := true
+	for unit in _state.get_faction_units(0, true):
+		clean = clean and unit.bonded_mount_id == 0 and unit.riding_drill == 0.0 and unit.scout_task.is_empty()
+	for animal in _state.wildlife_container.get_children():
+		if animal.owner_faction == 0:
+			clean = clean and animal.bonded_rider_id == 0 and animal.missed_rations == 0 and animal.mount_stamina == 1.0 \
+				and (animal.flight == null or (animal.flight_state == "grounded" and animal.flight_stamina == 1.0))
+	_check(clean and float(_state.colony_simulation.colonies[2]["mount_acquire_timer"]) > 1190.0,
+		"Absent mounted fields take their defaults")
+	_state.colony_simulation.auto_hysteresis = true
+
+
+func _check_mounted_restore(ids: Dictionary, ledger: Array, cold: bool) -> void:
+	var how := "cold" if cold else "warm"
+	var found := {}
+	for unit in _state.units_container.get_children():
+		if not unit.is_queued_for_deletion():
+			found[int(unit.unit_id)] = unit
+	for key in ["mounted", "drilling", "wounded", "scout"]:
+		var unit: Node = found.get(ids[key][0])
+		_check(unit != null and unit.bonded_mount_id == ids[key][1] and is_instance_valid(unit._bonded_mount)
+			and unit._bonded_mount.livestock_id == ids[key][1] and unit._bonded_mount._bonded_rider == unit,
+			"The %s rider keeps the bond on a %s load" % [key, how])
+		_check(unit != null and (unit._mounted == true) == (key == "mounted"), "The %s rider restores in the right place on a %s load" % [key, how])
+	var drilling: Node = found[ids["drilling"][0]]
+	_check(absf(drilling.riding_drill - 212.5) < 2.0 and drilling._bonded_mount.missed_rations == 2
+		and absf(drilling._bonded_mount.mount_stamina - 0.25) < 0.1, "Drill, rations and stamina restore on a %s load" % how)
+	_check(absf(found[ids["scout"][0]]._bonded_mount.flight_stamina - 0.5) < 0.1, "Flight stamina restores on a %s load" % how)
+	var recorded: Dictionary = {}
+	for rider: Dictionary in load("res://scripts/core/mounted_records.gd").riders(_state):
+		recorded[int(rider["unit_id"])] = int(rider["mount"]["livestock_id"])
+	_check(recorded == {ids["recorded"][0]: ids["recorded"][1], ids["raider"][0]: ids["raider"][1]}, "Recorded mounts restore on a %s load" % how)
+	var now: Dictionary = _state.travelling_groups.build_ledger(_state)
+	var restored: Array = now["mounts"].keys()
+	restored.sort()
+	_check(restored == ledger and (now["dupes"] as Array).is_empty(), "No mount is lost or copied on a %s load" % how)
+	_check(_state.allocate_livestock_id() > ledger.max(), "New livestock IDs follow the recorded mounts on a %s load" % how)
+	_check(absf(float(_state.colony_simulation.colonies[2]["mount_acquire_timer"]) - 321.0) < 3.0
+		and absf(_state.faction_controllers[3]._mount_acquire_timer - 654.0) < 3.0, "Both waits restore on a %s load" % how)
+
+
+func _check_mounted_refusals(save: Dictionary, ids: Dictionary) -> void:
+	var unit := func(s: Dictionary, key: String) -> Dictionary:
+		for u: Dictionary in s["units"]:
+			if int(u["unit_id"]) == ids[key][0]:
+				return u
+		return {}
+	var animal := func(s: Dictionary, key: String) -> Dictionary:
+		for a: Dictionary in s["wildlife"]:
+			if int(a.get("livestock_id", 0)) == ids[key][1]:
+				return a
+		return {}
+	var member := func(s: Dictionary) -> Dictionary:
+		for m: Dictionary in s["colony_simulation"]["2"]["members"]:
+			if int(m["unit_id"]) == ids["recorded"][0]:
+				return m
+		return {}
+	var raider := func(s: Dictionary) -> Dictionary:
+		for g: Dictionary in s["travelling_groups"]["groups"].values():
+			for m: Dictionary in g["members"]:
+				if int(m["unit_id"]) == ids["raider"][0]:
+					return m
+		return {}
+	var cases := {
+		"a unit without its mount's bond": func(s: Dictionary) -> void: animal.call(s, "mounted")["bonded_rider_id"] = 0,
+		"a mount without its rider's bond": func(s: Dictionary) -> void: unit.call(s, "mounted")["bonded_mount_id"] = 0; unit.call(s, "mounted")["riding_drill"] = 0.0,
+		"a bond to a missing unit": func(s: Dictionary) -> void: animal.call(s, "drilling")["bonded_rider_id"] = 999999,
+		"two mounts for one rider": func(s: Dictionary) -> void: animal.call(s, "drilling")["bonded_rider_id"] = ids["mounted"][0],
+		"two riders for one mount": func(s: Dictionary) -> void: unit.call(s, "drilling")["bonded_mount_id"] = ids["mounted"][1],
+		"a forager rider": func(s: Dictionary) -> void: unit.call(s, "mounted")["role"] = GameData.Role.FORAGER,
+		"a Brute rider": func(s: Dictionary) -> void: unit.call(s, "mounted")["warrior_class"] = GameData.WarriorClass.BRUTE,
+		"a Rank II rider": func(s: Dictionary) -> void: unit.call(s, "mounted")["melee_rank"] = 2,
+		"a Rank I scout": func(s: Dictionary) -> void: unit.call(s, "scout")["ranged_rank"] = 1,
+		"a child rider": func(s: Dictionary) -> void: unit.call(s, "drilling")["is_child"] = true,
+		"a Triceratops below Level 12": func(s: Dictionary) -> void: s["factions"]["0"]["level"] = 11,
+		"a rider of another tribe": func(s: Dictionary) -> void: unit.call(s, "mounted")["faction_id"] = 1,
+		"a mount of another tribe": func(s: Dictionary) -> void: animal.call(s, "mounted")["owner_faction"] = 1,
+		"an untrained bonded mount": func(s: Dictionary) -> void: animal.call(s, "drilling")["training_feeds"] = 1,
+		"a young bonded mount": func(s: Dictionary) -> void: animal.call(s, "drilling")["maturity_remaining"] = 5.0,
+		"a dead bonded mount": func(s: Dictionary) -> void: animal.call(s, "drilling")["hp"] = 0.0,
+		"an undrilled rider in the saddle": func(s: Dictionary) -> void: unit.call(s, "mounted")["riding_drill"] = 599.0,
+		"a wounded rider in the saddle": func(s: Dictionary) -> void: animal.call(s, "wounded")["rider_unit_id"] = ids["wounded"][0],
+		"a stranger in the saddle": func(s: Dictionary) -> void: animal.call(s, "drilling")["rider_unit_id"] = ids["scout"][0],
+		"one rider in two saddles": func(s: Dictionary) -> void: animal.call(s, "drilling")["rider_unit_id"] = ids["mounted"][0],
+		"a negative rider": func(s: Dictionary) -> void: animal.call(s, "drilling")["rider_unit_id"] = -1,
+		"a negative bond": func(s: Dictionary) -> void: unit.call(s, "drilling")["bonded_mount_id"] = -1,
+		"drill past its length": func(s: Dictionary) -> void: unit.call(s, "mounted")["riding_drill"] = 600.5,
+		"negative drill": func(s: Dictionary) -> void: unit.call(s, "drilling")["riding_drill"] = -1.0,
+		"drill without a bond": func(s: Dictionary) -> void: _first_free_unit(s)["riding_drill"] = 5.0,
+		"drill as text": func(s: Dictionary) -> void: unit.call(s, "drilling")["riding_drill"] = "long",
+		"flight stamina above one": func(s: Dictionary) -> void: animal.call(s, "scout")["flight_stamina"] = 1.5,
+		"an unknown flight state": func(s: Dictionary) -> void: animal.call(s, "scout")["flight_state"] = "diving",
+		"a live unit that carries a recorded mount": func(s: Dictionary) -> void: unit.call(s, "mounted")["mount"] = member.call(s)["mount"].duplicate(true),
+		"a scout task without drill": func(s: Dictionary) -> void: _give_task(unit.call(s, "scout"), "outbound", 20.0); unit.call(s, "scout")["riding_drill"] = 10.0,
+		"a scout task on a Deer": func(s: Dictionary) -> void: _give_task(unit.call(s, "mounted"), "outbound", 20.0),
+		"an unknown scout phase": func(s: Dictionary) -> void: _give_task(unit.call(s, "scout"), "lost", 20.0),
+		"a scout lap past its length": func(s: Dictionary) -> void: _give_task(unit.call(s, "scout"), "circling", 21.0),
+		"a recorded bond without its mount": func(s: Dictionary) -> void: member.call(s).erase("mount"),
+		"a recorded mount without its bond": func(s: Dictionary) -> void: member.call(s)["bonded_mount_id"] = 0; member.call(s)["riding_drill"] = 0.0,
+		"a recorded mount with another rider": func(s: Dictionary) -> void: member.call(s)["mount"]["bonded_rider_id"] = ids["raider"][0],
+		"a recorded mount ridden by another": func(s: Dictionary) -> void: member.call(s)["mount"]["rider_unit_id"] = ids["raider"][0],
+		"a recorded mount that is also live": func(s: Dictionary) -> void: member.call(s)["bonded_mount_id"] = ids["mounted"][1]; member.call(s)["mount"]["livestock_id"] = ids["mounted"][1],
+		"one recorded mount in two records": func(s: Dictionary) -> void: raider.call(s)["bonded_mount_id"] = ids["recorded"][1]; raider.call(s)["mount"]["livestock_id"] = ids["recorded"][1],
+		"a recorded mount with a position": func(s: Dictionary) -> void: member.call(s)["mount"]["pos"] = [0.0, 0.0, 0.0],
+		"an untrained recorded mount": func(s: Dictionary) -> void: member.call(s)["mount"]["training_feeds"] = 1,
+		"a young recorded mount": func(s: Dictionary) -> void: member.call(s)["mount"]["maturity_remaining"] = 5.0,
+		"a dead recorded mount": func(s: Dictionary) -> void: member.call(s)["mount"]["hp"] = 0.0,
+		"a recorded mount of another tribe": func(s: Dictionary) -> void: member.call(s)["mount"]["owner_faction"] = 3,
+		"a wild recorded mount": func(s: Dictionary) -> void: member.call(s)["mount"]["owner_faction"] = -1,
+		"an unknown recorded species": func(s: Dictionary) -> void: member.call(s)["mount"]["animal_type"] = "UNICORN",
+		"a recorded species nobody rides": func(s: Dictionary) -> void: member.call(s)["mount"]["animal_type"] = "REEDJAW",
+		"recorded rations out of range": func(s: Dictionary) -> void: member.call(s)["mount"]["missed_rations"] = 3,
+		"recorded stamina out of range": func(s: Dictionary) -> void: member.call(s)["mount"]["mount_stamina"] = 1.5,
+		"a recorded pen that is no position": func(s: Dictionary) -> void: member.call(s)["mount"]["pen_position"] = [1.0],
+		"a recorded rider with a scout task": func(s: Dictionary) -> void: _give_task(member.call(s), "outbound", 20.0),
+		"a recorded forager rider": func(s: Dictionary) -> void: member.call(s)["role"] = GameData.Role.FORAGER,
+		"a recorded rival leader on a mount": func(s: Dictionary) -> void: member.call(s)["is_leader"] = true,
+		"a recorded bird in the air": func(s: Dictionary) -> void: _record_bird(raider.call(s), "airborne"),
+		"an air route without a bird": func(s: Dictionary) -> void: _group(s)["air_route"] = true; _group(s)["air_lap"] = 20.0; _group(s)["air_rest"] = 0.0,
+		"a lap without an air route": func(s: Dictionary) -> void: _group(s)["air_lap"] = 20.0,
+		"a negative wait in a faction": func(s: Dictionary) -> void: s["factions"]["3"]["mount_acquire_timer"] = -1.0,
+		"a wait that is text in a faction": func(s: Dictionary) -> void: s["factions"]["3"]["mount_acquire_timer"] = "soon",
+		"a negative wait in a colony": func(s: Dictionary) -> void: s["colony_simulation"]["2"]["mount_acquire_timer"] = -1.0,
+		"a wait that is null in a colony": func(s: Dictionary) -> void: s["colony_simulation"]["2"]["mount_acquire_timer"] = null,
+		"a fifth Triceratops rider": func(s: Dictionary) -> void: _add_pairs(s, ids, "drilling", 4),
+		"a third scout": func(s: Dictionary) -> void: _add_pairs(s, ids, "scout", 2),
+		"a fifth Triceratops across records and live riders": func(s: Dictionary) -> void: _add_recorded(s, member.call(s), 4),
+	}
+	for caption: String in cases:
+		var broken := save.duplicate(true)
+		cases[caption].call(broken)
+		_check(CampaignSave.unpack(broken).is_empty(), "Refuse " + caption)
+	for fixture in [["drilling", 3, "Four Triceratops riders"], ["scout", 1, "Two scouts"]]:
+		var full := save.duplicate(true)
+		_add_pairs(full, ids, fixture[0], fixture[1])
+		_check(not CampaignSave.unpack(full).is_empty(), "%s are the cap" % fixture[2])
+
+
+func _first_free_unit(s: Dictionary) -> Dictionary:
+	for u: Dictionary in s["units"]:
+		if int(u.get("bonded_mount_id", 0)) == 0:
+			return u
+	return {}
+
+
+func _give_task(u: Dictionary, phase: String, lap: float) -> void:
+	u["scout_task"] = {"target": [0.0, 0.0, 0.0], "home": [0.0, 0.0, 0.0], "phase": phase, "lap": lap}
+
+
+func _record_bird(m: Dictionary, flight: String) -> void:
+	m["mount"]["animal_type"] = "TERATORN"
+	m["mount"]["flight_state"] = flight
+	m["warrior_class"] = GameData.WarriorClass.ARCHER
+	m["ranged_rank"] = 3
+
+
+func _group(s: Dictionary) -> Dictionary:
+	return s["travelling_groups"]["groups"].values()[0]
+
+
+## Copy one live pair under new IDs.
+func _add_pairs(s: Dictionary, ids: Dictionary, key: String, count: int) -> void:
+	for i in range(count):
+		for u: Dictionary in s["units"].duplicate():
+			if int(u["unit_id"]) == ids[key][0]:
+				var copy := u.duplicate(true)
+				copy["unit_id"] = 700000 + i
+				copy["bonded_mount_id"] = 600000 + i
+				s["units"].append(copy)
+		for a: Dictionary in s["wildlife"].duplicate():
+			if int(a.get("livestock_id", 0)) == ids[key][1]:
+				var copy := a.duplicate(true)
+				copy["livestock_id"] = 600000 + i
+				copy["bonded_rider_id"] = 700000 + i
+				s["wildlife"].append(copy)
+
+
+func _add_recorded(s: Dictionary, m: Dictionary, count: int) -> void:
+	for i in range(count):
+		var copy := m.duplicate(true)
+		copy["unit_id"] = 700000 + i
+		copy["bonded_mount_id"] = 600000 + i
+		copy["mount"]["livestock_id"] = 600000 + i
+		copy["mount"]["bonded_rider_id"] = 700000 + i
+		copy["mount"]["rider_unit_id"] = 0
+		s["colony_simulation"]["2"]["members"].append(copy)
+
+
+func _rider(fid: int, species: String, cls: int, home: Vector3, drill: float) -> Node:
+	var rider: Node = _state.faction_controllers[fid].spawn_colonist(_state.ground_for_overhaul(home + Vector3(6, 0, 6)),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+	rider.set_role_and_class(GameData.Role.WARRIOR, cls)
+	rider.melee_rank = 3
+	rider.ranged_rank = 3
+	rider.recalculate_stats(true)
+	rider.riding_drill = drill
+	load("res://scripts/core/mounted_records.gd").unstow(_state, rider, {"animal_type": species, "hp": 60.0, "owner_faction": fid,
+		"maturity_remaining": 0.0, "training_feeds": 2, "rider_unit_id": 0, "livestock_id": _state.allocate_livestock_id(),
+		"bonded_rider_id": rider.unit_id, "missed_rations": 0, "mount_stamina": 1.0,
+		"pen_position": CampaignSave.pack_position(home)}, true)
+	return rider
 
 
 func _wait_between_fixtures() -> void:
