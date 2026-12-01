@@ -5,6 +5,7 @@ const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
+const ScoutAutopilot = preload("res://scripts/entities/scout_autopilot.gd")
 const Visuals = preload("res://scripts/entities/human_unit_visuals.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -149,6 +150,10 @@ var _mounted := false
 var airborne := false
 var bonded_mount_id := 0
 var riding_drill := 0.0
+## An ordered scout: target, phase, seconds of the lap left and home. Empty without one.
+var scout_task: Dictionary = {}
+var _scout_spot := Vector3.INF
+var _scout_cd := 0.0
 var _bonded_mount: CharacterBody3D
 var _mount_steering: MountedSteering
 var is_on_large_mount := false
@@ -1702,13 +1707,18 @@ func _physics_process(delta: float) -> void:
 		UnitCombatAI.advance_melee(self, sim_dt if had_swing else delta)
 
 
-## A flying rider without an order returns to the Roost.
+## A flying rider follows the scout order, or returns to the Roost without one.
 func _fly_bonded_mount(delta: float) -> void:
 	if not is_instance_valid(_bonded_mount) or _bonded_mount.is_dead:
 		Flight.drop_body(self)
 		return
 	var animal := _bonded_mount
-	animal.flight.fly_home(animal, self, delta)
+	if not GroundRiding.available(self):
+		scout_task = {}
+	if scout_task.is_empty():
+		animal.flight.fly_home(animal, self, delta)
+	else:
+		ScoutAutopilot.fly(self, animal, delta)
 	if _mounted and is_instance_valid(animal) and not animal.is_dead:
 		animal.sync_ridden_transform(self, velocity, delta)
 
@@ -1806,6 +1816,8 @@ func _process_arena_convalescence(delta: float) -> Vector3:
 
 
 func _process_tribal_ai(delta: float) -> void:
+	if bonded_mount_id > 0 and ScoutAutopilot.think(self, delta):
+		return
 	var is_warrior_mode := (role == GameData.Role.WARRIOR) or is_leader or _is_warhorn_militia() or is_arena_combatant
 	var player_warrior := is_warrior_mode and faction_id == 0 and not is_leader
 	# These orders either search from camp or ignore enemies entirely (unless fighting in the Arena).

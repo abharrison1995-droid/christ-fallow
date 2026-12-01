@@ -43,6 +43,7 @@ static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> voi
 	unit.travel_target = snapshot.get("travel_target", Vector3.ZERO)
 	unit.bonded_mount_id = int(snapshot.get("bonded_mount_id", 0))
 	unit.riding_drill = float(snapshot.get("riding_drill", 0.0))
+	unit.scout_task = (snapshot.get("scout_task", {}) as Dictionary).duplicate()
 	unit.hp = clampf(float(snapshot["hp"]), 0.0, unit.max_hp)
 	unit._update_hp_bar()
 
@@ -112,4 +113,9 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 	if unit.bonded_mount_id > 0:
 		snapshot["bonded_mount_id"] = unit.bonded_mount_id
 		snapshot["riding_drill"] = unit.riding_drill
+	if not unit.scout_task.is_empty():
+		var task: Dictionary = unit.scout_task.duplicate()
+		task["target"] = CampaignSave.pack_position(task["target"])
+		task["home"] = CampaignSave.pack_position(task["home"])
+		snapshot["scout_task"] = task
 	return snapshot

@@ -2,7 +2,7 @@
 
 ## Resume development
 
-Continue on local `overhaul` with O11 Step 9. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
+Continue on local `overhaul` with O11 Step 10. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
 
 [Mounted units design](O11_DESIGN.md) · [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Performance](PERFORMANCE.md) · [Full handoff through the O11 merge](archive/HANDOFF_PRE_O11.md)
 
@@ -16,10 +16,47 @@ Continue on local `overhaul` with O11 Step 9. O0–O10 and O13 are complete. The
 3. **O10 is complete and merged.** Candidate B, "Waymarks and Weather", is in `overhaul` (fast-forward from `codex/o10-candidate-b` at `a533860`), with the settlement work from `codex/o10-settlement`. The owner approved G3 and the W30 exception on 30 November 2026. The owner approved the local `overhaul-o10` tag on 30 November 2026 with Rally's driver errors as a known issue. Nothing is pushed. [Overhaul sweep](archive/HANDOFF_PRE_O11.md#overhaul-sweep-after-the-o10-merge)
    - **Travel passes W30.** The merged build (`mg1-tr`, 20,000 samples) measured 11.4 / 16.0 / 42.4 ms (median / p95 / max) with no hitch over 50 ms and 649 samples over 16.7 ms. [Travel hitches](archive/HANDOFF_PRE_O11.md#travel-hitches)
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](archive/HANDOFF_PRE_O11.md#merged-build) · [Remaining misses](archive/HANDOFF_PRE_O11.md#remaining-misses)
-   - **Next:** continue O11 from Step 9, scouts. [Step 8 checks](#o11-step-8-checks)
+   - **Next:** continue O11 from Step 10, rivals and off-camera mounts. [Step 9 checks](#o11-step-9-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](archive/HANDOFF_PRE_O11.md#o10-gate-g3-candidate-b) · [Combined verification](archive/HANDOFF_PRE_O11.md#o10-candidate-b-with-staged-colony-release) · [Crossing review](archive/HANDOFF_PRE_O11.md#o10-crossing-readability)
-4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Step 6 adds large-mount navigation. Step 7 adds mounted combat. Step 8 adds the Sky Roost and chieftain flight. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Step 6 adds large-mount navigation. Step 7 adds mounted combat. Step 8 adds the Sky Roost and chieftain flight. Step 9 adds sky scouts. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid timer, return-leg disengage, ranged kite speed, and guided pacing defense bugs (3/3 Day 2 probe survival, Day 5 guided pacing `pop=64` / `level=5`, and 6/6 regression suites passing). Commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`, fixing the `campaign_ui --large-ui` Inspector/squad-bar overlap and passing all 11 UI/gameplay suites (`verify_campaign_ui` at 90%, 110%, and 1366×768, `opening_tutorial`, `map_fog` at 90%/110%, `warband_rally`, `first_person_pov`, `combat_feedback`, `farming_taming`, `world_systems`). [Details](#o11-merge-checks)
+
+## O11 Step 9 checks
+
+[`scout_autopilot.gd`](../scripts/entities/scout_autopilot.gd) flies a bonded scout. [`mounted_records.gd`](../scripts/core/mounted_records.gd) keeps a recorded rider's mount inside the rider's snapshot, and [`air_routes.gd`](../scripts/core/air_routes.gd) moves a travelling scout along its straight line. These are the implementation choices:
+
+- **Duties.** Scouts drill beside their bird at the Roost for 600 s of daylight on Guard Base or Retreat, then wait on foot. They stay in their own class squad on foot and leave it while a scout is under way. Only riders of ground mounts join the Riders squad.
+- **Order.** The nearest free scout goes. A busy scout is replaced only when none is free. A refusal names the first scout's drill, missed rations, injury or bird below 50% HP.
+- **Flight.** Travel height settles at 40–44 m over rolling ground. The measured course stays within 4.2 m of its line and the lap takes 20.0 s. The bird comes down from travel height while it enters the lap, so the first few seconds are above 14 m.
+- **Rest.** A scout lands at 20% stamina on the nearest ground that allows both landing and takeoff within 200 m, outside hostile camps. It ignores enemies in the air. On the ground it answers enemies within 12 m while it rests. A new order during a rest starts when the rest is over.
+- **Distant volley.** Every 2 s of the lap within 60 m of a simplified hostile camp, each recorded Archer, Javelineer and Watchtower in reach hits once, without a miss chance. A hit lands on the bird with the small-mount share, otherwise on the rider.
+- **Rivals.** Dispatch prefers a drilled scout on a healthy, fed bird and falls back to a foot scout. The route starts at the Roost. A scout who loses the bird walks home.
+- **Records.** A mount is either live wildlife or inside its rider's record. The scout cap, v5 livestock IDs and bond counts include both. `air_lap` and `air_rest` are two new group fields.
+- **Archer records.** `ColonyMember.recalculate_stats()` read a key that `UnitStats` never returns, so recorded Archers and Javelineers lost their ranged flag on every recalculation and trained melee ranks. It now reads `is_ranged`. The distant volley needs it.
+- **Healing.** C17 applies to every tamed mount at its pen or Roost with no rider. Recorded mounts do not heal until Step 10.
+
+| Run (`%TEMP%\cfo10w30`) | Result |
+| --- | --- |
+| `s9r6-sky_scouts`, `s9r7-sky_scouts-largeui` | Passed 157 checks at 90% and 110% UI scale: gates, drill, order, course, rest, injury, healing, distant volley, rivals and reloads |
+| `s9r6-flight`, `s9r6-flight_pov` | Passed 169 and 89 checks |
+| `s9r8-mounted_units`, `s9r9-mounted_units`, `s9r7-mounted_units-largeui` | Passed 140 checks, twice at 90% and once at 110% UI scale |
+| `s9r7-campaign_save` | Passed 214 checks |
+| `s9r7-travelling_groups`, `s9r10-distant_colonies` | Passed |
+| `s9r10-campaign_ui`, `s9r10-campaign_ui-largeui` | Passed at 90% and 110% UI scale |
+| `s9r10-map_fog`, `s9r7-warband_rally` | Passed 123 and 50 checks |
+| `s9r10-farming_taming`, `s9r10-perks_leveling`, `s9r10-first_person_pov` | Passed |
+| `s9r10-world_systems` | Passed 272 checks, with Vulkan buffer errors |
+| `s9r11-overhaul_navigation`, `s9r11-overhaul_grounding` | Passed |
+| `s9r11-chieftain_combat`, `s9r11-downed_combat`, `s9r11-combat_feedback` | Passed 35, 30 and 33 checks |
+| `s9r11-npc_melee`, `s9r11-projectile_impacts` | Passed 30 and 13 checks |
+| `s9r11-equipment_system`, `s9r11-arena_trials` | Passed 221 and 135 checks |
+| `s9r11-opening_tutorial`, `s9r11-colony_upkeep`, `s9r11-diplomacy_leaders`, `s9r11-o4b_pressure` | Passed |
+
+Measured in `s9r6-sky_scouts`: the 1,510 m abstract route takes 128.0 s out and 331.8 s in all, with one rest. A Watchtower volley at 17.5 m does 10.6 damage to a circling scout.
+
+Each passing run exited 0 with its pass marker and zero `FAIL`, `SCRIPT ERROR` or `Parse Error` lines. `stderr.log` holds the known shader-cache `f.is_null()` diagnostic. `chieftain_combat` (4,802 error lines) and `world_systems` (15,042) also log the Vulkan buffer errors recorded at [Step 8](#o11-step-8-checks), in similar numbers.
+
+`s9r7-mounted_units` failed "A shot at the body hits the TRICERATOPS" because a tribesman nearby also hit the test rider. The same code passed in `s9r8`, `s9r9` and the large-UI run, so the check is intermittent.
 
 ## O11 Step 8 checks
 

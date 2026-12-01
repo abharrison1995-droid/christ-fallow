@@ -1,6 +1,8 @@
 extends Node
 
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
+const ScoutAutopilot = preload("res://scripts/entities/scout_autopilot.gd")
 
 signal selection_changed(selected_class: int, last_order: int, fire_at_will: bool, warhorn: bool)
 
@@ -95,10 +97,10 @@ func _selected_squad() -> Array[Node]:
 
 
 func _command_class(unit: Node) -> int:
-	if unit.is_leader or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission():
+	if unit.is_leader or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission() or not unit.scout_task.is_empty():
 		return -1
 	if unit.role == GameData.Role.WARRIOR:
-		return GameData.RIDERS_SQUAD if unit.bonded_mount_id > 0 else int(unit.warrior_class)
+		return GameData.RIDERS_SQUAD if GroundRiding.rides_ground(unit) else int(unit.warrior_class)
 	return GameData.WarriorClass.SPEARMAN if GameState.warhorn_active else -1
 
 
@@ -188,8 +190,43 @@ func issue_rally(point: Vector3) -> String:
 	return ""
 
 
+## Send the nearest free scout. Returns an empty string on success or a reason to show on the World Map.
+func issue_scout(point: Vector3) -> String:
+	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
+		return "Scout is available during active play."
+	var limit := GameState.valley_layout.unit_half_extent
+	if not point.is_finite() or absf(point.x) > limit or absf(point.z) > limit:
+		return "Choose a point within the valley."
+	if GameState.is_chieftain_trial_active():
+		return "Scout is disabled during a Chieftain's Trial."
+	var reason := ""
+	var best: Node3D
+	var best_score := INF
+	for unit: Node3D in GameState.get_faction_units(0, true):
+		if unit.is_leader or not ScoutAutopilot.has_flyer(unit):
+			continue
+		var problem := ScoutAutopilot.refusal(unit)
+		if not problem.is_empty():
+			reason = problem if reason.is_empty() else reason
+			continue
+		var offset: Vector3 = point - unit.global_position
+		# A scout already out takes the order only when no scout is free.
+		var score := Vector2(offset.x, offset.z).length() + (0.0 if unit.scout_task.is_empty() else 100000.0)
+		if score < best_score:
+			best_score = score
+			best = unit
+	if best == null:
+		return reason if not reason.is_empty() else "No warrior is bonded to a scout bird."
+	ScoutAutopilot.order(best, GameState.ground_for_overhaul(point), ScoutAutopilot.home_point(best._bonded_mount))
+	finish_reform(best)
+	_play_ui_sfx("warhorn", 0.03)
+	GameState.push_log("%s flies out to scout." % best.unit_name, "info")
+	selection_changed.emit(selected_warrior_class, last_issued_order, global_fire_at_will, GameState.warhorn_active)
+	return ""
+
+
 func _is_riding(unit: Node) -> bool:
-	return unit._mounted and is_instance_valid(unit._bonded_mount)
+	return unit._mounted and GroundRiding.rides_ground(unit)
 
 
 func _assign_slots(units: Array, slots: Array[Vector3]) -> void:

@@ -583,6 +583,8 @@ static func run_riding_duties(rider, delta: float) -> bool:
 		return false
 	var origin: Vector3 = rider.global_position
 	var distance := origin.distance_to(animal.global_position)
+	if animal.flight != null:
+		return _run_roost_drill(rider, animal, pen, distance, delta)
 	if rider.riding_drill >= Farming.RIDING_DRILL_TIME:
 		if distance > GroundRiding.APPROACH_RANGE:
 			rider._steer_toward(animal.global_position, rider.move_speed)
@@ -609,6 +611,25 @@ static func run_riding_duties(rider, delta: float) -> bool:
 			var faction: Dictionary = GameState.factions.get(rider.faction_id, {})
 			rider._is_working_this_frame = true
 			rider.riding_drill = minf(Farming.RIDING_DRILL_TIME, rider.riding_drill + delta * PerkSystem.get_training_xp_mult(faction))
+	return true
+
+
+## Scouts drill beside their bird at the Roost and then wait on foot for a Scout order.
+static func _run_roost_drill(rider, animal: CharacterBody3D, roost: Node3D, distance: float, delta: float) -> bool:
+	if rider.riding_drill >= Farming.RIDING_DRILL_TIME or Flight.is_airborne(animal) \
+			or animal.global_position.distance_to(roost.global_position) > Farming.ROOST_RADIUS + 2.0:
+		animal._drill_handler = null
+		return false
+	rider._work_activity = WorkActivity.TRAIN
+	if distance > GroundRiding.APPROACH_RANGE:
+		rider._steer_toward(animal.global_position, rider.move_speed)
+		return true
+	animal._drill_handler = rider
+	rider.velocity.x = 0.0
+	rider.velocity.z = 0.0
+	rider._face_point(animal.global_position)
+	rider._is_working_this_frame = true
+	rider.riding_drill = minf(Farming.RIDING_DRILL_TIME, rider.riding_drill + delta)
 	return true
 
 

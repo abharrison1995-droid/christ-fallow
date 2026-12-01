@@ -1482,11 +1482,13 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 		var g_dict: Dictionary = tg_saved[g_key]
 		for m in g_dict.get("members", []):
 			_next_unit_id = maxi(_next_unit_id, int((m as Dictionary).get("unit_id", 0)) + 1)
+			_next_livestock_id = maxi(_next_livestock_id, int((m as Dictionary).get("bonded_mount_id", 0)) + 1)
 	var cs_saved: Dictionary = parsed.get("colony_simulation", {})
 	for c_key in cs_saved:
 		var c_dict: Dictionary = cs_saved[c_key]
 		for m in c_dict.get("members", []):
 			_next_unit_id = maxi(_next_unit_id, int((m as Dictionary).get("unit_id", 0)) + 1)
+			_next_livestock_id = maxi(_next_livestock_id, int((m as Dictionary).get("bonded_mount_id", 0)) + 1)
 	var restored_ids := {}
 	for unit in parsed["units"]:
 		var id := int(unit.get("unit_id", 0))
@@ -1494,6 +1496,11 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 			id = allocate_unit_id()
 		unit["unit_id"] = id
 		restored_ids[id] = true
+
+
+func is_chieftain_trial_active() -> bool:
+	var status: Dictionary = get_arena_status()
+	return status.get("active", false) == true and str(status.get("mode", "")) == "CHIEFTAIN"
 
 
 func end_campaign() -> void:

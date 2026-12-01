@@ -5,6 +5,7 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
+const Flight = preload("res://scripts/entities/flight_controller.gd")
 
 
 static func can_interact(animal: CharacterBody3D, faction_id: int) -> bool:
@@ -267,6 +268,16 @@ static func advance_maturity(animal: CharacterBody3D, delta: float) -> void:
 		animal.maturity_remaining = maxf(0.0, animal.maturity_remaining - delta)
 		if animal.maturity_remaining <= 0.0:
 			_sync_livestock_size(animal)
+
+
+## A mount without a rider recovers at its pen or Roost, from nothing to full in one game day (C17).
+static func heal_at_home(animal: CharacterBody3D, delta: float) -> void:
+	if animal.mount_profile.is_empty() or animal.rider_unit_id != 0 or Flight.is_airborne(animal) \
+			or not is_instance_valid(animal._pen) or animal._pen.is_destroyed or not animal._pen.is_inside_tree() \
+			or animal.global_position.distance_to(animal._pen.global_position) > Farming.home_radius(animal.animal_type):
+		return
+	animal.hp = minf(animal.max_hp, animal.hp + animal.max_hp * delta / GameData.DAY_LENGTH_SECONDS)
+	animal.refresh_health_bar()
 
 
 ## Keep the link to the pen or Roost, and pick another when it is gone.

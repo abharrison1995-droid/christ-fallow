@@ -137,6 +137,7 @@ func _ready() -> void:
 	add_child(_world_map)
 	_world_map.close_requested.connect(_close_world_map_with_sfx)
 	_world_map.rally_requested.connect(_rally_squad_on_map)
+	_world_map.scout_requested.connect(_scout_on_map)
 	_world_map.waypoint_changed.connect(_on_world_waypoint_changed)
 	_world_map.diplomacy_requested.connect(_on_world_map_diplomacy_requested)
 	_world_map.auto_travel_toggled.connect(_on_world_map_auto_travel_toggled)
@@ -516,6 +517,17 @@ func _rally_squad_on_map(destination: Vector3) -> void:
 	if not is_instance_valid(commands):
 		return
 	var feedback: String = commands.issue_rally(destination)
+	if feedback.is_empty():
+		_world_map.close()
+	else:
+		_world_map.show_rally_error(feedback)
+
+
+func _scout_on_map(destination: Vector3) -> void:
+	var commands := GameState.combat_command_system
+	if not is_instance_valid(commands):
+		return
+	var feedback: String = commands.issue_scout(destination)
 	if feedback.is_empty():
 		_world_map.close()
 	else:

@@ -6,6 +6,8 @@ const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
+const AirRoutes = preload("res://scripts/core/air_routes.gd")
+const Records = preload("res://scripts/core/mounted_records.gd")
 
 const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
@@ -46,7 +48,8 @@ func launch_group(
 	cargo: Dictionary = {},
 	home_site_id: String = "",
 	spend_cargo_from_home: bool = false,
-	return_cargo: Dictionary = {}
+	return_cargo: Dictionary = {},
+	air_route: bool = false
 ) -> int:
 	if state == null or not VALID_KINDS.has(kind):
 		return -1
@@ -93,6 +96,7 @@ func launch_group(
 				s["travel_move_speed"] = float(m.move_speed)
 				s["is_raiding"] = false
 				s["assigned_outpost_id"] = ""
+				Records.stow(state, m, s)
 				snaps.append(s)
 				state.spatial_index.unregister_unit(m)
 				state.units_container.remove_child(m)
@@ -109,6 +113,7 @@ func launch_group(
 				var s: Dictionary = u.serialize()
 				s["travel_group_id"] = id
 				s["travel_move_speed"] = float(u.move_speed)
+				Records.stow(state, u, s)
 				snaps.append(s)
 				state.spatial_index.unregister_unit(u)
 				state.units_container.remove_child(u)
@@ -118,7 +123,7 @@ func launch_group(
 	var route_start := origin
 	if kind == "trade" and group_state == "live":
 		route_start = (_unit(state, live_ids[0]) as Node3D).global_position
-	var route_info := _build_route(state, route_start, destination)
+	var route_info := AirRoutes.route(route_start, destination) if air_route else _build_route(state, route_start, destination)
 	var nav = state.get_overhaul_navigation()
 	var g := {
 		"id": id,
@@ -149,6 +154,9 @@ func launch_group(
 	}
 	g["speed"] = _compute_speed(state, g)
 	groups[id] = g
+	if air_route:
+		AirRoutes.begin(state, self, g)
+		return id
 	if group_state == "live":
 		_assign_live_targets(state, g)
 	return id
@@ -163,9 +171,10 @@ func launch_abstract_group(
 	destination: Vector3,
 	target_fid: int = -1,
 	cargo: Dictionary = {},
-	home_site_id: String = ""
+	home_site_id: String = "",
+	air_route: bool = false
 ) -> int:
-	return launch_group(state, kind, home_fid, snaps, origin, destination, target_fid, cargo, home_site_id, false)
+	return launch_group(state, kind, home_fid, snaps, origin, destination, target_fid, cargo, home_site_id, false, {}, air_route)
 
 
 func tick(state: Node, delta: float) -> void:
@@ -189,6 +198,9 @@ func step(state: Node, dt: float) -> void:
 
 		if dt > 0.0 and g["state"] == "abstract":
 			_advance_abstract_wounds(state, g, dt)
+		if g.get("air_route") == true:
+			AirRoutes.step(state, self, g, dt, sources)
+			continue
 		if g["kind"] == "trade" and nav != null and int(g["route_req_id"]) < 0 and int(g["route_revision"]) != nav.revision:
 			_route_trade_from_carrier(state, g)
 		if int(g.get("route_req_id", -1)) >= 0 and nav != null:
@@ -299,6 +311,7 @@ func materialize(state: Node, g: Dictionary) -> void:
 			pos = found_pos
 		pos = state.ground_for_overhaul(pos)
 		var snap: Dictionary = (s as Dictionary).duplicate(true)
+		var mount := Records.take(snap)
 		snap.erase("travel_move_speed")
 		snap["pos"] = [pos.x, pos.y, pos.z]
 		snap["is_raiding"] = false
@@ -310,11 +323,15 @@ func materialize(state: Node, g: Dictionary) -> void:
 		u.restore_snapshot(snap)
 		u.travel_group_id = int(g["id"])
 		u.travel_target = Vector3(ahead.x, u.global_position.y, ahead.z)
+		var animal := Records.unstow(state, u, mount, false)
+		if g.get("air_route") == true:
+			AirRoutes.place(state, self, g, u, animal)
 		(g["live_ids"] as Array).append(int(snap["unit_id"]))
 		i += 1
 	g["members"] = []
 	g["state"] = "live"
-	_assign_live_targets(state, g)
+	if g.get("air_route") != true:
+		_assign_live_targets(state, g)
 	state.spatial_index.rebuild_from_world(state.world_node)
 
 
@@ -329,6 +346,9 @@ func dematerialize(state: Node, g: Dictionary) -> void:
 		var s: Dictionary = u.serialize()
 		s["travel_move_speed"] = float(u.move_speed)
 		s["travel_group_id"] = int(g["id"])
+		if g.get("air_route") == true:
+			AirRoutes.record(g, u)
+		Records.stow(state, u, s)
 		snaps.append(s)
 		state.spatial_index.unregister_unit(u)
 		state.units_container.remove_child(u)
@@ -600,12 +620,14 @@ func _disband(state: Node, g: Dictionary) -> void:
 			state.units_container.add_child(u)
 			var pos: Vector3 = state.ground_for_overhaul(home_pos + Vector3(2.0 + float(i % 4), 0.0, 2.5 + float(i / 4)))
 			var snap: Dictionary = (s as Dictionary).duplicate(true)
+			var mount := Records.take(snap)
 			snap.erase("travel_move_speed")
 			snap["pos"] = [pos.x, pos.y, pos.z]
 			snap["travel_group_id"] = -1
 			snap["is_raiding"] = false
 			if CampaignSave._unpack_unit(snap):
 				u.restore_snapshot(snap)
+				Records.unstow(state, u, mount, true)
 				if valid_outpost and u.role != Data.Role.WARRIOR and u.role != Data.Role.TRAINEE:
 					OutpostRules.assign_worker_to_outpost(state, u, outpost)
 			else:
@@ -812,6 +834,8 @@ func position_of(g: Dictionary) -> Vector3:
 
 
 func _compute_speed(state: Node, g: Dictionary) -> float:
+	if g.get("air_route") == true:
+		return AirRoutes.Farming.FLIGHT_SPEED
 	var s := INF
 	for m in g["members"]:
 		s = minf(s, float((m as Dictionary).get("travel_move_speed", 5.8)))
@@ -885,13 +909,13 @@ func restore(data: Dictionary, state: Node) -> void:
 		g["route_revision"] = int(nav.revision) if nav != null else -1
 		if g["kind"] == "trade" and g.get("route_pending") == true:
 			_route_trade_from_carrier(state, g)
-		elif int(g.get("route_req_id", -1)) < 0 and (g["route"] as Array).size() <= 2:
+		elif g.get("air_route") != true and int(g.get("route_req_id", -1)) < 0 and (g["route"] as Array).size() <= 2:
 			var from_p: Vector3 = g["origin_pos"] if g["leg"] == "out" else g["target_pos"]
 			var to_p: Vector3 = g["target_pos"] if g["leg"] == "out" else g["origin_pos"]
 			if nav != null and not nav.can_traverse(from_p, to_p):
 				g["route_req_id"] = nav.request_path(from_p, to_p)
 		groups[gid] = g
-		if g["state"] == "live":
+		if g["state"] == "live" and g.get("air_route") != true:
 			_assign_live_targets(state, g, true)
 
 

@@ -222,6 +222,18 @@ static func unpack(parsed: Variant) -> Dictionary:
 	var bond_counts := {}
 	var livestock_ids := {}
 	var unnumbered_livestock: Array[Dictionary] = []
+	for rider in _recorded_riders(save):
+		if not _unpack_recorded_mount(rider, factions, legacy_clock):
+			return {}
+		if not rider.has("mount"):
+			continue
+		var mount: Dictionary = rider["mount"]
+		var key := "%d:%s" % [int(mount["owner_faction"]), mount["animal_type"]]
+		var count := int(bond_counts.get(key, 0))
+		if livestock_ids.has(mount["livestock_id"]) or not _valid_mount_bond(rider, mount, factions, count):
+			return {}
+		livestock_ids[mount["livestock_id"]] = true
+		bond_counts[key] = count + 1
 	for animal in save["wildlife"]:
 		if not _matches(animal, {"animal_type": TYPE_STRING, "hp": TYPE_FLOAT, "rot_y": TYPE_FLOAT}):
 			return {}
@@ -256,6 +268,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 			var count := int(bond_counts.get(key, 0))
 			if bonded_units.has(bonded_rider) or not _valid_mount_bond(unit, animal, factions, count):
 				return {}
+			if unit.has("scout_task") and not Farming.FLIGHT.has(species):
+				return {}
 			bonded_units[bonded_rider] = true
 			bond_counts[key] = count + 1
 			animal["bonded_rider_id"] = bonded_rider
@@ -273,7 +287,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 			mounted_units[rider] = true
 			animal["rider_unit_id"] = rider
 	for uid in live_units:
-		if int(live_units[uid].get("bonded_mount_id", 0)) > 0 and not bonded_units.has(uid):
+		if live_units[uid].has("mount") or (int(live_units[uid].get("bonded_mount_id", 0)) > 0 and not bonded_units.has(uid)):
 			return {}
 	var next_id := 1
 	for animal in unnumbered_livestock:
@@ -559,6 +573,8 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 		unit["bonded_mount_id"] = bonded_mount
 	if unit.has("riding_drill"):
 		unit["riding_drill"] = riding_drill
+	if unit.has("scout_task") and not _unpack_scout_task(unit):
+		return false
 	if not WoundRules.is_valid_snapshot(unit.get("combat_wounds", {})):
 		return false
 	var downed_by := int(unit.get("downed_by_faction", -3))
@@ -606,6 +622,69 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 	if not _is_valid_cargo_dict(unit.get("porter_cargo", {})):
 		return false
 	return unit["pos"] != null and unit["hold_position"] != null and unit["raid_target_pos"] != null and unit["travel_target"] != null
+
+
+static func _unpack_scout_task(unit: Dictionary) -> bool:
+	var task: Variant = unit["scout_task"]
+	if not _matches(task, {"phase": TYPE_STRING, "lap": TYPE_FLOAT}):
+		return false
+	task["target"] = _position(task.get("target"))
+	task["home"] = _position(task.get("home"))
+	task["lap"] = float(task["lap"])
+	return task["target"] != null and task["home"] != null \
+		and task["phase"] in ["outbound", "circling", "resting", "returning"] \
+		and task["lap"] >= 0.0 and task["lap"] <= Farming.SCOUT_LAP_TIME \
+		and int(unit.get("bonded_mount_id", 0)) > 0 and float(unit.get("riding_drill", 0.0)) >= Farming.RIDING_DRILL_TIME
+
+
+## A record keeps its rider's mount inside its own snapshot, without a position.
+static func _unpack_recorded_mount(rider: Dictionary, factions: Dictionary, legacy_clock: bool) -> bool:
+	if rider.has("scout_task"):
+		return false
+	var bonded := int(rider.get("bonded_mount_id", 0))
+	if not rider.has("mount"):
+		return bonded == 0
+	var mount: Variant = rider["mount"]
+	if not _matches(mount, {"animal_type": TYPE_STRING, "hp": TYPE_FLOAT, "owner_faction": TYPE_INT,
+			"livestock_id": TYPE_INT, "bonded_rider_id": TYPE_INT, "training_feeds": TYPE_INT}) \
+			or mount.has("pos") or mount.has("home_pos") or not GameData.WILDLIFE_DATA.has(mount["animal_type"]) \
+			or int(mount["owner_faction"]) < 0 or not _unpack_livestock(mount, factions, legacy_clock):
+		return false
+	if mount.has("pen_position"):
+		mount["pen_position"] = pack_position(mount["pen_position"])
+	var uid := int(rider["unit_id"])
+	mount["livestock_id"] = int(mount["livestock_id"])
+	mount["bonded_rider_id"] = int(mount["bonded_rider_id"])
+	mount["rider_unit_id"] = int(mount.get("rider_unit_id", 0))
+	return bonded == mount["livestock_id"] and mount["bonded_rider_id"] == uid and mount["rider_unit_id"] in [0, uid] \
+		and float(mount["hp"]) > 0.0 and Farming.MOUNTS.has(mount["animal_type"]) \
+		and float(mount.get("maturity_remaining", 0.0)) <= 0.0 and int(mount["training_feeds"]) >= Farming.MOUNT_TRAINING \
+		and mount.get("flight_state", "grounded") == "grounded"
+
+
+static func _recorded_riders(save: Dictionary) -> Array[Dictionary]:
+	var riders: Array[Dictionary] = []
+	for group: Dictionary in (save.get("travelling_groups", {}) as Dictionary).get("groups", {}).values():
+		if group["finished"] == false:
+			riders.append_array(group["members"])
+	for colony: Dictionary in (save.get("colony_simulation", {}) as Dictionary).values():
+		riders.append_array(colony["members"])
+	return riders
+
+
+static func _unpack_air_route(group: Dictionary) -> bool:
+	if not _matches(group, {"air_route": TYPE_BOOL, "air_lap": TYPE_FLOAT, "air_rest": TYPE_FLOAT}, false):
+		return false
+	if group.get("air_route") != true:
+		return not group.has("air_lap") and not group.has("air_rest")
+	var lap := float(group.get("air_lap", -1.0))
+	var rest := float(group.get("air_rest", -1.0))
+	if group["kind"] != "scout" or lap < 0.0 or lap > Farming.SCOUT_LAP_TIME or rest < 0.0 or rest > GameData.DAY_LENGTH_SECONDS:
+		return false
+	if group["state"] == "live":
+		return group["live_ids"].size() <= 1 and group["members"].is_empty()
+	return group["members"].size() == 1 and group["live_ids"].is_empty() \
+		and Farming.FLIGHT.has(group["members"][0].get("mount", {}).get("animal_type", ""))
 
 
 static func _unpack_travelling_groups(save: Dictionary, seen_unit_ids: Dictionary) -> bool:
@@ -666,6 +745,8 @@ static func _unpack_travelling_groups(save: Dictionary, seen_unit_ids: Dictionar
 				if m_uid <= 0 or seen_unit_ids.has(m_uid):
 					return false
 				seen_unit_ids[m_uid] = true
+			if not _unpack_air_route(gd):
+				return false
 	return true
 
 

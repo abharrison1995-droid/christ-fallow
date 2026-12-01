@@ -299,7 +299,7 @@ func step(animal: CharacterBody3D, rider: CharacterBody3D, wanted: Vector3, lift
 		gliding = false
 		pace = Farming.FLIGHT_SPEED
 	elif circle != Vector3.INF:
-		wanted = _orbit(at)
+		wanted = orbit(at, circle, CIRCLE_RADIUS)
 	if phase == Phase.TAKEOFF:
 		pace = minf(pace, climb_speed)
 	var before := heading
@@ -422,15 +422,16 @@ func _edge_course(at: Vector3) -> Vector3:
 	return Vector3.ZERO
 
 
-func _orbit(at: Vector3) -> Vector3:
-	var out := _flat(at - circle)
+## Course that joins and holds a circle, turning the way the flyer already faces.
+func orbit(at: Vector3, center: Vector3, radius: float) -> Vector3:
+	var out := _flat(at - center)
 	if out.length_squared() < 0.01:
 		out = -forward()
 	var radial := out.normalized()
 	var tangent := Vector3(radial.z, 0.0, -radial.x)
 	if tangent.dot(forward()) < 0.0:
 		tangent = -tangent
-	return tangent + radial * clampf((CIRCLE_RADIUS - out.length()) / CIRCLE_RADIUS, -1.0, 1.0) * 1.5
+	return tangent + radial * clampf((radius - out.length()) / radius, -1.0, 1.0) * 1.5
 
 
 static func _ground_ready(point: Vector3) -> bool:

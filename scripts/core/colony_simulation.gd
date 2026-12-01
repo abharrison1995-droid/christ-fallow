@@ -12,6 +12,7 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const DiplomacyConquestRules = preload("res://scripts/core/diplomacy_conquest_rules.gd")
 const Member = preload("res://scripts/core/colony_member.gd")
 const Rules = preload("res://scripts/core/rival_colony_rules.gd")
+const Records = preload("res://scripts/core/mounted_records.gd")
 
 const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
@@ -288,7 +289,9 @@ func _step_capture(state: Node, fid: int, deadline: int) -> bool:
 	for u in _live_members(state, fid):
 		if deadline >= 0 and removed > 0 and Time.get_ticks_usec() >= deadline:
 			return false
-		(c["members"] as Array).append(Member.from_unit(state, u))
+		var member := Member.from_unit(state, u)
+		Records.stow(state, u, member.snapshot)
+		(c["members"] as Array).append(member)
 		state.units_container.remove_child(u)
 		u.queue_free()
 		removed += 1
@@ -552,14 +555,14 @@ func _spawn_member(state: Node, c: Dictionary, m: RefCounted, i: int) -> void:
 		_unit_script = load("res://scripts/entities/human_unit.gd")
 	u.set_script(_unit_script)
 	state.units_container.add_child(u)
-	var ang := float(i) * 2.399
-	var pos := camp + Vector3(cos(ang), 0.0, sin(ang)) * (3.0 + 0.45 * float(i))
-	pos = state.ground_for_overhaul(pos)
+	var pos: Vector3 = state.ground_for_overhaul(member_spot(camp, i))
 	var snap: Dictionary = m.to_snapshot(pos)
 	snap.erase("travel_move_speed")
+	var mount := Records.take(snap)
 	CampaignSave._unpack_unit(snap)
 	# restore_snapshot() registers the unit, including a leader, in the spatial index.
 	u.restore_snapshot(snap)
+	Records.unstow(state, u, mount, true)
 
 
 func _complete_release(state: Node, fid: int, c: Dictionary) -> void:
@@ -1155,6 +1158,17 @@ func _launch_scout(state: Node, c: Dictionary) -> bool:
 
 func resolve_abstract_battle(state: Node, raid_group: Dictionary, defender_fid: int) -> Dictionary:
 	return AbstractCombat.resolve_abstract_battle(self, state, raid_group, defender_fid)
+
+
+## Damage of each recorded defender that reaches a scout circling at this point.
+func scout_volley(state: Node, fid: int, point: Vector3) -> Array[float]:
+	return AbstractCombat.scout_volley(colonies[fid], state, fid, point)
+
+
+## Where a recorded member stands when the colony is released.
+static func member_spot(camp: Vector3, index: int) -> Vector3:
+	var ang := float(index) * 2.399
+	return camp + Vector3(cos(ang), 0.0, sin(ang)) * (3.0 + 0.45 * float(index))
 
 
 func take_members(fid: int, count: int, filter: Callable) -> Array:

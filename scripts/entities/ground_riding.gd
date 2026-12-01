@@ -4,6 +4,7 @@ extends RefCounted
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Perks = preload("res://scripts/core/perk_system.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
+const Records = preload("res://scripts/core/mounted_records.gd")
 
 const APPROACH_RANGE := 2.8
 
@@ -46,13 +47,12 @@ static func can_offer_bond(animal) -> bool:
 	var pen := pen_for(animal)
 	if pen == null or pen.global_position.distance_to(animal.global_position) > Farming.home_radius(animal.animal_type):
 		return false
-	if cap < 0:
-		return true
-	var count := 0
-	for other in GameState.wildlife_container.get_children():
-		if other.owner_faction == 0 and other.animal_type == animal.animal_type and other.bonded_rider_id != 0:
-			count += 1
-	return count < cap
+	return cap < 0 or Records.bond_count(GameState, 0, animal.animal_type) < cap
+
+
+## Riders of ground mounts fight as a squad. Scouts keep their own class on foot.
+static func rides_ground(unit) -> bool:
+	return is_instance_valid(unit._bonded_mount) and unit._bonded_mount.flight == null
 
 
 static func link(rider, animal) -> void:
@@ -68,9 +68,14 @@ static func hand_to_chieftain(rider) -> void:
 	animal.bonded_rider_id = 0
 	animal._bonded_rider = null
 	animal._drill_handler = null
+	_forget(rider)
+
+
+static func _forget(rider) -> void:
 	rider._bonded_mount = null
 	rider.bonded_mount_id = 0
 	rider.riding_drill = 0.0
+	rider.scout_task = {}
 
 
 static func release(rider) -> void:
@@ -82,9 +87,7 @@ static func release(rider) -> void:
 		animal.bonded_rider_id = 0
 		animal._bonded_rider = null
 		animal._drill_handler = null
-	rider._bonded_mount = null
-	rider.bonded_mount_id = 0
-	rider.riding_drill = 0.0
+	_forget(rider)
 
 
 static func mount(rider, animal) -> void:

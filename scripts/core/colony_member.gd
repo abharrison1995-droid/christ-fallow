@@ -48,6 +48,7 @@ var attack_damage: float = 12.0
 var ranged_attack_damage: float = 12.0
 var is_ranged_weapon: bool = false
 var move_speed: float = 5.8
+var attack_range: float = 1.9
 
 # Simplified work state
 var job_progress: float = 0.0
@@ -66,6 +67,7 @@ static func from_unit(state: Node, u: Node) -> RefCounted:
 	m.ranged_attack_damage = float(u.ranged_attack_damage)
 	m.is_ranged_weapon = bool(u.is_ranged_weapon)
 	m.move_speed = float(u.move_speed)
+	m.attack_range = float(u.attack_range)
 	m.outpost_work_timer = float(u.get("_outpost_work_timer"))
 	return m
 
@@ -178,8 +180,9 @@ func recalculate_stats(state: Node, reset_hp: bool = false) -> void:
 	max_hp = float(stats["max_hp"])
 	attack_damage = float(stats["attack_damage"])
 	ranged_attack_damage = float(stats.get("ranged_attack_damage", attack_damage))
-	is_ranged_weapon = bool(stats.get("is_ranged_weapon", false))
+	is_ranged_weapon = stats["is_ranged"] == true
 	move_speed = float(stats["move_speed"])
+	attack_range = float(stats["attack_range"])
 	hp = max_hp if reset_hp else clampf(ratio * max_hp, 1.0, max_hp)
 
 

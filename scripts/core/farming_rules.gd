@@ -102,6 +102,8 @@ const SCOUT_TRAVEL_HEIGHT := 40.0
 const SCOUT_LAP_HEIGHT := 14.0
 const SCOUT_LAP_TIME := 20.0
 const SCOUT_RETREAT_HP := 0.5
+## A scout lands to rest here instead of gliding on to an empty pool.
+const SCOUT_REST_STAMINA := 0.2
 
 
 static func mount_ration(species: String) -> float:
@@ -135,6 +137,11 @@ static func can_bond_warrior(species: String, tribe_level: int, warrior_class: i
 	var rules: Dictionary = MOUNT_RULES[species]
 	return tribe_level >= int(rules["min_level"]) and rank >= int(rules["rider_rank"]) \
 		and warrior_class in rules["rider_classes"]
+
+
+## Share of a scout's stamina that a straight cruise of this length takes, with a small reserve.
+static func flight_cost(species: String, distance: float) -> float:
+	return distance / FLIGHT_SPEED / flight_time(species, false) + 0.02
 
 
 ## Cruise seconds on full stamina. The chieftain outlasts a scout on the same bird.

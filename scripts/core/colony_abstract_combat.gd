@@ -3,6 +3,8 @@ extends RefCounted
 
 const Data = preload("res://scripts/core/game_data.gd")
 const Rules = preload("res://scripts/core/rival_colony_rules.gd")
+const Records = preload("res://scripts/core/mounted_records.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
 
 
 static func military_power(simulation: RefCounted, fid: int) -> float:
@@ -47,16 +49,48 @@ static func _launch_scout(simulation: RefCounted, state: Node, c: Dictionary) ->
 	if candidates.is_empty():
 		return false
 	var pick: Dictionary = candidates[randi() % candidates.size()]
+	var origin: Vector3 = c["camp"]
 	var snaps: Array = simulation.take_members(fid, 1, func(m: RefCounted) -> bool:
-		return int(m.role) == Data.Role.WARRIOR and m.is_leader != true and m.is_wounded != true
+		return int(m.role) == Data.Role.WARRIOR and m.is_leader != true and m.is_wounded != true \
+			and Records.is_ready_scout(m.snapshot, m.snapshot.get("mount", {}))
 	)
+	var flies := not snaps.is_empty()
+	if not flies:
+		snaps = simulation.take_members(fid, 1, func(m: RefCounted) -> bool:
+			return int(m.role) == Data.Role.WARRIOR and m.is_leader != true and m.is_wounded != true
+		)
 	if snaps.is_empty():
 		return false
-	var gid: int = state.travelling_groups.launch_abstract_group(state, "scout", fid, snaps, c["camp"], pick["pos"], int(pick["fid"]))
+	if flies:
+		var roost: Array = snaps[0]["mount"].get("pen_position", [])
+		if roost.size() == 3:
+			origin = Vector3(roost[0], roost[1], roost[2])
+	var gid: int = state.travelling_groups.launch_abstract_group(state, "scout", fid, snaps, origin, pick["pos"], int(pick["fid"]), {}, "", flies)
 	if gid < 0:
 		simulation.add_members(fid, snaps)
 		return false
 	return true
+
+
+## One shot from every recorded Archer, Javelineer and Watchtower that can reach the point.
+static func scout_volley(c: Dictionary, state: Node, fid: int, point: Vector3) -> Array[float]:
+	var hits: Array[float] = []
+	var faction: Dictionary = state.factions[fid]
+	var members: Array = c["members"]
+	for i in range(members.size()):
+		var m: RefCounted = members[i]
+		if int(m.role) != Data.Role.WARRIOR or m.is_wounded or m.is_child or not m.is_ranged_weapon:
+			continue
+		var spot: Vector3 = state.ground_for_overhaul(load("res://scripts/core/colony_simulation.gd").member_spot(c["camp"], i))
+		if spot.distance_to(point) <= m.attack_range:
+			hits.append(m.ranged_attack_damage)
+	for b: Dictionary in c["buildings"]:
+		if b["building_type"] != "WATCHTOWER" or b["is_constructed"] != true or float(b["hp"]) <= 0.0:
+			continue
+		var at: Vector3 = b["pos"] if b["pos"] is Vector3 else Vector3(b["pos"][0], b["pos"][1], b["pos"][2])
+		if at.distance_to(point) <= 22.0 + PerkSystem.get_watchtower_range_bonus(faction):
+			hits.append(20.0 * PerkSystem.get_watchtower_mult(faction) * (1.25 if state.has_tenet(fid, "ANCESTRAL_STONE") else 1.0))
+	return hits
 
 
 static func resolve_abstract_battle(simulation: RefCounted, state: Node, raid_group: Dictionary, defender_fid: int) -> Dictionary:

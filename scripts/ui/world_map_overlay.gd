@@ -2,6 +2,7 @@ extends Control
 
 signal close_requested
 signal rally_requested(destination: Vector3)
+signal scout_requested(destination: Vector3)
 signal waypoint_changed(point: Variant)
 signal diplomacy_requested(faction_id: int)
 signal auto_travel_toggled(enabled: bool)
@@ -12,6 +13,7 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 
 const GRID := Color(0.36, 0.25, 0.15, 0.21)
 const SHROUDED_GRID := Color(0.49, 0.58, 0.51, 0.14)
@@ -24,7 +26,7 @@ const RALLY_TEAL := Color("86e2cb")
 const ROUTE_LINE_COLOR := Color("3b7a80")
 const ROUTE_BORDER_COLOR := Color("f1e9d8")
 const UNKNOWN_LINE_COLOR := Color("7d3a24")
-const MAP_CONTROLS := "Drag RMB to pan  ·  Scroll/+/-/Q/E to zoom  ·  Click to set waypoint  ·  R: rally  ·  1-7: squad  ·  Space: recentre"
+const MAP_CONTROLS := "Drag RMB to pan  ·  Scroll/+/-/Q/E to zoom  ·  Click to set waypoint  ·  R: rally  ·  F: scout  ·  1-7: squad  ·  Space: recentre"
 
 const BUILDING_PICTOGRAMS := {
 	"ARENA_PIT": "arena",
@@ -42,6 +44,7 @@ const SQUAD_SHORT := {
 	GameData.WarriorClass.JAVELINEER: "Jv",
 	GameData.RIDERS_SQUAD: "Ri",
 }
+const SCOUT_HINT := "Arm Scout [F], then click any point to fly over"
 const ALERT_TITLES := {
 	"chieftain_damaged": "Chieftain Under Attack",
 	"camp_hostile": "Hostiles Near Camp",
@@ -101,6 +104,7 @@ var _surface: Control
 var _clear_button: Button
 var _auto_travel_button: Button
 var _rally_button: Button
+var _scout_button: Button
 var _recentre_button: Button
 var _close_button: Button
 var _zoom_label: Label
@@ -205,6 +209,12 @@ func _ready() -> void:
 	_rally_button.tooltip_text = "Arm Rally [R], then click walkable ground"
 	_rally_button.toggled.connect(_on_rally_toggled)
 	toolbar.add_child(_rally_button)
+	_scout_button = Button.new()
+	_scout_button.text = "Scout"
+	_scout_button.toggle_mode = true
+	_scout_button.tooltip_text = SCOUT_HINT
+	_scout_button.toggled.connect(_on_scout_toggled)
+	toolbar.add_child(_scout_button)
 	_close_button = Look.button("Close  [Esc]", func(): close_requested.emit())
 	toolbar.add_child(_close_button)
 
@@ -384,6 +394,7 @@ func open() -> void:
 func close() -> void:
 	_dragging = false
 	_rally_button.button_pressed = false
+	_scout_button.button_pressed = false
 	_hovered_camp_fid = -1
 	_pinned_camp_fid = -1
 	if _camp_card != null:
@@ -506,6 +517,13 @@ func handle_shortcut(event: InputEventKey) -> bool:
 				show_rally_error("Rally is disabled during a Chieftain's Trial.")
 			else:
 				_rally_button.button_pressed = not _rally_button.button_pressed
+			return true
+		KEY_F:
+			if _is_rally_blocked_by_arena():
+				_scout_button.button_pressed = false
+				show_rally_error("Scout is disabled during a Chieftain's Trial.")
+			else:
+				_scout_button.button_pressed = not _scout_button.button_pressed
 			return true
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
 			_select_squad_index(key - KEY_1)
@@ -664,17 +682,19 @@ func _sync_arena_rally_state() -> void:
 		return
 	var blocked := _is_rally_blocked_by_arena()
 	_rally_button.disabled = blocked
+	_scout_button.disabled = blocked
+	_scout_button.tooltip_text = "Scout disabled during Chieftain's Trial" if blocked else SCOUT_HINT
 	if blocked:
 		if _rally_button.button_pressed:
 			_rally_button.set_pressed_no_signal(false)
+		_scout_button.set_pressed_no_signal(false)
 		_rally_button.tooltip_text = "Rally disabled during Chieftain's Trial"
 	else:
 		_rally_button.tooltip_text = "Arm Rally [R], then click walkable ground"
 
 
 func _is_rally_blocked_by_arena() -> bool:
-	var arena_status: Dictionary = GameState.get_arena_status()
-	return bool(arena_status.get("active", false)) and str(arena_status.get("mode", "")) == "CHIEFTAIN"
+	return GameState.is_chieftain_trial_active()
 
 
 func _select_squad_index(index: int) -> void:
@@ -696,7 +716,20 @@ func _on_rally_toggled(enabled: bool) -> void:
 		_rally_button.set_pressed_no_signal(false)
 		show_rally_error("Rally is disabled during a Chieftain's Trial.")
 		return
+	if enabled:
+		_scout_button.set_pressed_no_signal(false)
 	_controls.text = "Click walkable ground to rally the selected squad." if enabled else MAP_CONTROLS
+	_controls.modulate = Look.MUTED
+
+
+func _on_scout_toggled(enabled: bool) -> void:
+	if enabled and _is_rally_blocked_by_arena():
+		_scout_button.set_pressed_no_signal(false)
+		show_rally_error("Scout is disabled during a Chieftain's Trial.")
+		return
+	if enabled:
+		_rally_button.set_pressed_no_signal(false)
+	_controls.text = "Click any point to send a scout." if enabled else MAP_CONTROLS
 	_controls.modulate = Look.MUTED
 
 
@@ -744,6 +777,9 @@ func _handle_left_click(pos: Vector2) -> void:
 	var half: Vector2 = GameState.valley_layout.ground_size * 0.5
 	if _rally_button.button_pressed:
 		rally_requested.emit(point)
+		return
+	if _scout_button.button_pressed:
+		scout_requested.emit(point)
 		return
 	for token: Dictionary in _squad_hitboxes:
 		var center: Vector2 = token["pos"]
@@ -1234,6 +1270,8 @@ func _draw_squads_and_hostiles(exploration: RefCounted, band: String, ui_scale: 
 			continue
 		if u.has_method("is_out_of_commission") and u.is_out_of_commission():
 			continue
+		if not u.scout_task.is_empty():
+			_draw_scout_course(u)
 		if u.get("airborne") == true:
 			var aloft := world_to_map(u.global_position)
 			if _inside_map(aloft, 8.0):
@@ -1243,7 +1281,7 @@ func _draw_squads_and_hostiles(exploration: RefCounted, band: String, ui_scale: 
 			continue
 		var w_class := -1
 		if int(u.role) == GameData.Role.WARRIOR:
-			w_class = GameData.RIDERS_SQUAD if u.bonded_mount_id > 0 else int(u.warrior_class)
+			w_class = GameData.RIDERS_SQUAD if GroundRiding.rides_ground(u) else int(u.warrior_class)
 		elif GameState.warhorn_active:
 			w_class = GameData.WarriorClass.SPEARMAN
 		if w_class < 0:
@@ -1445,6 +1483,16 @@ func _draw_route_and_waypoint(ui_scale: float) -> void:
 	if _inside_map(wp_screen, 6.0):
 		Cartography.draw_pictogram(_surface, "waypoint", wp_screen, 26.0, Cartography.OCHRE)
 		_draw_map_label(wp_screen, "Waypoint", font_sz, Cartography.INK, Vector2(-12, 16), false, true)
+
+
+## The leg a scout is flying, with a ring where it will circle.
+func _draw_scout_course(unit: Node3D) -> void:
+	var task: Dictionary = unit.scout_task
+	var out: bool = float(task["lap"]) > 0.0
+	var goal := world_to_map(task["target"] if out else task["home"])
+	_draw_dotted_line(world_to_map(unit.global_position), goal, Cartography.ALT_INK, 1.8, 9.0)
+	if out and _inside_map(goal, 8.0):
+		_surface.draw_arc(goal, 9.0, 0.0, TAU, 24, Cartography.ALT_INK, 2.0, true)
 
 
 func _draw_dotted_line(a: Vector2, b: Vector2, color: Color, radius: float, spacing: float) -> void:

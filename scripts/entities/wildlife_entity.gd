@@ -696,6 +696,8 @@ func _physics_process(delta: float) -> void:
 	Husbandry.advance_maturity(self, delta)
 	if owner_faction >= 0 and mount_stamina < 1.0:
 		MountedCombat.rest(self, delta)
+	if owner_faction >= 0 and hp < max_hp:
+		Husbandry.heal_at_home(self, delta)
 	if flight != null and owner_faction >= 0:
 		flight.riderless_tick(self, delta)
 		if flight.airborne():

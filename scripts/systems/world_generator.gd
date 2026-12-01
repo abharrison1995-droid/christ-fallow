@@ -693,6 +693,8 @@ func _land_saved_flyers(save: Dictionary) -> void:
 		for unit: Dictionary in save["units"]:
 			if int(unit["unit_id"]) == rider_id:
 				unit["pos"] = spot
+				if unit.has("scout_task"):
+					unit["scout_task"]["phase"] = "resting"
 
 
 func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:

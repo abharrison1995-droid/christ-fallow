@@ -5,6 +5,7 @@ const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const RivalRules = preload("res://scripts/core/rival_colony_rules.gd")
+const ScoutAutopilot = preload("res://scripts/entities/scout_autopilot.gd")
 const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER"]
 
 var faction_id: int = 0
@@ -458,10 +459,14 @@ func _try_dispatch_rival_scout(warriors: Array, camp: Vector3) -> bool:
 	var scout: Node = null
 	for w in warriors:
 		if is_instance_valid(w) and int(w.get("travel_group_id")) < 0 and not w.get("is_wounded") and not w.get("is_raiding"):
-			scout = w
-			break
+			if scout == null:
+				scout = w
+			if ScoutAutopilot.has_flyer(w) and ScoutAutopilot.refusal(w).is_empty():
+				scout = w
+				break
 	if scout == null:
 		return false
+	var flies: bool = ScoutAutopilot.has_flyer(scout) and ScoutAutopilot.refusal(scout).is_empty()
 	var target_pos := Vector3.ZERO
 	var target_fid := -1
 	var candidates: Array = []
@@ -479,8 +484,9 @@ func _try_dispatch_rival_scout(warriors: Array, camp: Vector3) -> bool:
 	target_fid = int(pick["fid"])
 	if camp.distance_squared_to(target_pos) < 400.0:
 		return false
+	var origin: Vector3 = ScoutAutopilot.home_point(scout._bonded_mount) if flies else camp
 	return GameState.travelling_groups.launch_group(
-		GameState, "scout", faction_id, [scout], camp, target_pos, target_fid) >= 0
+		GameState, "scout", faction_id, [scout], origin, target_pos, target_fid, {}, "", false, {}, flies) >= 0
 
 
 func _try_expand_rival_camp(camp: Vector3, population: int) -> void:

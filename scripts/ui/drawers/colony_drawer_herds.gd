@@ -190,6 +190,9 @@ static func _update_farm_status(drawer: VBoxContainer) -> void:
 	_update_mount_rows(drawer, mounts)
 
 
+const SCOUT_STATES := {"outbound": "Flying out", "circling": "Circling", "resting": "Resting", "returning": "Flying home"}
+
+
 static func _update_mount_rows(drawer: VBoxContainer, mounts: Array[Node]) -> void:
 	var signature := []
 	var choices := {}
@@ -218,12 +221,17 @@ static func _update_mount_rows(drawer: VBoxContainer, mounts: Array[Node]) -> vo
 		var rider: Node = animal._bonded_rider
 		label.text = animal.animal_name
 		if is_instance_valid(rider):
-			var percent := roundi(100.0 * rider.riding_drill / Farming.RIDING_DRILL_TIME)
-			label.text += " · %s · Riding drill %d%%" % [rider.unit_name, percent]
+			var percent := floori(100.0 * rider.riding_drill / Farming.RIDING_DRILL_TIME)
+			var state := "%s drill %d%%" % ["Roost" if animal.flight != null else "Riding", percent]
+			if not rider.scout_task.is_empty():
+				state = SCOUT_STATES[rider.scout_task["phase"]]
+			elif animal.flight != null and percent >= 100:
+				state = "Ready to scout"
+			label.text += " · %s · %s" % [rider.unit_name, state]
 		elif Farming.bond_cap(animal.animal_type) == 0:
 			label.text += " · Chieftain"
 		if animal.missed_rations >= Farming.MISSED_RATION_LIMIT:
-			label.text += " · Needs a feeding at its pen"
+			label.text += " · Needs a feeding at its %s" % ("Roost" if animal.flight != null else "pen")
 		elif animal.missed_rations > 0:
 			label.text += " · Missed a midnight ration"
 
