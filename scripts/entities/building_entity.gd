@@ -991,7 +991,8 @@ func _feed_and_breed() -> void:
 			animal.feed_livestock()
 			if animal.maturity_remaining <= 0.0:
 				fed_adults[species] = int(fed_adults.get(species, 0)) + 1
-	if building_type == "SKY_ROOST":
+	# Rival herds grow only through RivalMounts, in detail and off camera.
+	if building_type == "SKY_ROOST" or faction_id != 0:
 		return
 	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(faction_id, {}))
 	if herd.size() >= pen_cap:

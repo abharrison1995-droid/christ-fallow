@@ -2,6 +2,7 @@ extends RefCounted
 ## Daily Food costs for the player and settled rivals.
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const Records = preload("res://scripts/core/mounted_records.gd")
 
 const POPULATION_CEILING := 80
 const CIVILIAN_FOOD := 1.0
@@ -13,19 +14,21 @@ static func warrior_ration(faction: Dictionary) -> float:
 	return WARRIOR_FOOD * (1.0 - 0.10 * float(clampi(hearth, 0, 3)))
 
 
-static func trained_mounts(state: Node, faction_id: int) -> Array[Node]:
-	var mounts: Array[Node] = []
+## Live mounts, and the mount snapshots of recorded riders. Both read the same by key.
+static func trained_mounts(state: Node, faction_id: int) -> Array:
+	var mounts: Array = []
 	if state.wildlife_container != null:
 		for animal in state.wildlife_container.get_children():
 			if animal.is_trained_mount(faction_id):
 				mounts.append(animal)
+	mounts.append_array(Records.trained(state, faction_id))
 	return mounts
 
 
 static func mount_food_required(mounts: Array) -> float:
 	var food := 0.0
 	for animal in mounts:
-		food += Farming.mount_ration(animal.animal_type)
+		food += Farming.mount_ration(animal["animal_type"])
 	return food
 
 
@@ -70,20 +73,20 @@ static func charge_day(state: Node, militia_food: float) -> void:
 		_charge_mounts(state, faction_id, trained_mounts(state, faction_id))
 
 
-static func _charge_mounts(state: Node, faction_id: int, mounts: Array[Node]) -> void:
+static func _charge_mounts(state: Node, faction_id: int, mounts: Array) -> void:
 	if mounts.is_empty():
 		return
-	mounts.sort_custom(func(a: Node, b: Node) -> bool: return a.livestock_id < b.livestock_id)
+	mounts.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a["livestock_id"]) < int(b["livestock_id"]))
 	var paid := 0.0
 	var missed := 0
 	for animal in mounts:
-		var ration := Farming.mount_ration(animal.animal_type)
+		var ration := Farming.mount_ration(animal["animal_type"])
 		if state.spend_resources(faction_id, {"food": ration}):
 			paid += ration
-			if animal.missed_rations < Farming.MISSED_RATION_LIMIT:
-				animal.missed_rations = 0
+			if int(animal["missed_rations"]) < Farming.MISSED_RATION_LIMIT:
+				animal["missed_rations"] = 0
 		else:
-			animal.missed_rations = mini(Farming.MISSED_RATION_LIMIT, animal.missed_rations + 1)
+			animal["missed_rations"] = mini(Farming.MISSED_RATION_LIMIT, int(animal["missed_rations"]) + 1)
 			missed += 1
 	if faction_id == 0:
 		var summary := "Mount rations used %.0f Food." % paid

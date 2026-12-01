@@ -187,13 +187,13 @@ static func _update_farm_status(drawer: VBoxContainer) -> void:
 	if not mounts.is_empty():
 		lines.append("Mount rations · %.0f Food at midnight" % Upkeep.mount_food_required(mounts))
 	drawer._farm_label.text = "\n".join(lines) if not lines.is_empty() else "Build a Crop Field or Animal Pen in [B] Build."
-	_update_mount_rows(drawer, mounts)
+	_update_mount_rows(drawer, mounts.filter(func(animal: Variant) -> bool: return animal is Node))
 
 
 const SCOUT_STATES := {"outbound": "Flying out", "circling": "Circling", "resting": "Resting", "returning": "Flying home"}
 
 
-static func _update_mount_rows(drawer: VBoxContainer, mounts: Array[Node]) -> void:
+static func _update_mount_rows(drawer: VBoxContainer, mounts: Array) -> void:
 	var signature := []
 	var choices := {}
 	var units := GameState.get_faction_units(0)

@@ -5,6 +5,7 @@ const Data = preload("res://scripts/core/game_data.gd")
 const Rules = preload("res://scripts/core/rival_colony_rules.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const RivalMounts = preload("res://scripts/core/rival_mounts.gd")
 
 
 static func military_power(simulation: RefCounted, fid: int) -> float:
@@ -13,8 +14,13 @@ static func military_power(simulation: RefCounted, fid: int) -> float:
 	var power := 0.0
 	for m in simulation.get_members(fid):
 		if int(m.role) == Data.Role.WARRIOR or m.is_leader == true:
-			power += float(m.max_hp) * 0.4 + float(m.attack_damage) * 3.0
+			power += float(m.max_hp) * 0.4 + float(m.attack_damage) * 3.0 + RivalMounts.record_power(m.snapshot, m.attack_damage)
 	return power
+
+
+## A scout and their bird stay home from a raid.
+static func _keeps_bird(m: RefCounted) -> bool:
+	return Records.Farming.FLIGHT.has(m.snapshot.get("mount", {}).get("animal_type", ""))
 
 
 static func launch_raid(simulation: RefCounted, state: Node, fid: int, target_fid: int) -> int:
@@ -22,7 +28,7 @@ static func launch_raid(simulation: RefCounted, state: Node, fid: int, target_fi
 		return -1
 	var c: Dictionary = simulation.colonies[fid]
 	var snaps: Array = simulation.take_members(fid, 5, func(m: RefCounted) -> bool:
-		return int(m.role) == Data.Role.WARRIOR and m.is_leader != true and m.is_wounded != true
+		return int(m.role) == Data.Role.WARRIOR and m.is_leader != true and m.is_wounded != true and not _keeps_bird(m)
 	)
 	if snaps.is_empty() or state.travelling_groups == null:
 		simulation.add_members(fid, snaps)
@@ -57,7 +63,7 @@ static func _launch_scout(simulation: RefCounted, state: Node, c: Dictionary) ->
 	var flies := not snaps.is_empty()
 	if not flies:
 		snaps = simulation.take_members(fid, 1, func(m: RefCounted) -> bool:
-			return int(m.role) == Data.Role.WARRIOR and m.is_leader != true and m.is_wounded != true
+			return int(m.role) == Data.Role.WARRIOR and m.is_leader != true and m.is_wounded != true and not _keeps_bird(m)
 		)
 	if snaps.is_empty():
 		return false
@@ -108,13 +114,13 @@ static func resolve_abstract_battle(simulation: RefCounted, state: Node, raid_gr
 			var u: Node = state.travelling_groups._unit(state, int(uid))
 			if u != null and u.get("is_dead") != true:
 				live_attackers.append(u)
-				atk_power += float(u.max_hp) * 0.4 + float(u.attack_damage) * 3.0
+				atk_power += float(u.max_hp) * 0.4 + float(u.attack_damage) * 3.0 + RivalMounts.unit_power(u)
 	else:
 		for m_s in raid_group["members"]:
 			var sd: Dictionary = m_s
 			var hp_est := float(sd.get("base_hp_stat", 100.0))
 			var dmg_est := float(sd.get("base_melee_stat", 14.0))
-			atk_power += hp_est * 0.4 + dmg_est * 3.0
+			atk_power += hp_est * 0.4 + dmg_est * 3.0 + RivalMounts.record_power(sd, dmg_est)
 
 	# Collect defenders (warriors + leader + watchtower bonus)
 	var def_warriors := []
@@ -126,7 +132,7 @@ static func resolve_abstract_battle(simulation: RefCounted, state: Node, raid_gr
 			def_power += float(m.max_hp) * 0.4 + float(m.attack_damage) * 3.0
 		elif int(m.role) == Data.Role.WARRIOR and m.is_child != true:
 			def_warriors.append(m)
-			def_power += float(m.max_hp) * 0.4 + float(m.attack_damage) * 3.0
+			def_power += float(m.max_hp) * 0.4 + float(m.attack_damage) * 3.0 + RivalMounts.record_power(m.snapshot, m.attack_damage)
 	for b in c["buildings"]:
 		if str((b as Dictionary)["building_type"]) == "WATCHTOWER" and (b as Dictionary)["is_constructed"] == true:
 			def_power += 60.0
@@ -151,6 +157,8 @@ static func resolve_abstract_battle(simulation: RefCounted, state: Node, raid_gr
 			var drop_u: Node = live_attackers.pop_back()
 			if drop_u != null:
 				atk_dead_ids.append(int(drop_u.unit_id))
+				if int(drop_u.bonded_mount_id) > 0:
+					load(RivalMounts.RIDING).release(drop_u)
 				(raid_group["live_ids"] as Array).erase(int(drop_u.unit_id))
 				state.units_container.remove_child(drop_u)
 				drop_u.queue_free()
@@ -163,6 +171,7 @@ static func resolve_abstract_battle(simulation: RefCounted, state: Node, raid_gr
 			var popped: Variant = (raid_group["members"] as Array).pop_back()
 			if popped is Dictionary:
 				atk_dead_ids.append(int((popped as Dictionary).get("unit_id", -1)))
+				Records.release(state, popped)
 		for m_s in raid_group["members"]:
 			var sd: Dictionary = m_s
 			sd["hp"] = maxf(8.0, float(sd.get("hp", 100.0)) * (1.0 - def_share * 0.45))
@@ -173,6 +182,7 @@ static func resolve_abstract_battle(simulation: RefCounted, state: Node, raid_gr
 		if lost != null:
 			def_dead_ids.append(int(lost.unit_id))
 			simulation._release_claim(c, lost)
+			Records.release(state, lost.snapshot)
 			(c["members"] as Array).erase(lost)
 	for dv in def_warriors:
 		dv.hp = maxf(8.0, float(dv.hp) * (1.0 - atk_share * 0.45))

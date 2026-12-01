@@ -208,10 +208,13 @@ static func mount_refusal(animal: CharacterBody3D) -> String:
 	return "Mount at Tribal Level %d" % int(animal.mount_profile["min_level"])
 
 
+const LEAD_RANGE := 12.0
+
+
 static func _livestock_velocity(animal: CharacterBody3D, delta: float) -> Vector3:
 	var handler: CharacterBody3D = animal._drill_handler
 	if is_instance_valid(handler) and GameState.current_phase == GameData.SchedulePhase.DAY_WORK \
-			and handler.squad_order in [GameData.SquadOrder.GUARD_BASE, GameData.SquadOrder.RETREAT]:
+			and (handler.faction_id != 0 or handler.squad_order in [GameData.SquadOrder.GUARD_BASE, GameData.SquadOrder.RETREAT]):
 		var offset: Vector3 = handler.global_position - animal.global_position
 		offset.y = 0.0
 		if offset.length_squared() <= 2.2 ** 2:
@@ -221,8 +224,10 @@ static func _livestock_velocity(animal: CharacterBody3D, delta: float) -> Vector
 			if animal._overhaul_route == null:
 				animal._overhaul_route = OverhaulRoute.new()
 			var waypoint: Vector3 = animal._overhaul_route.waypoint(nav, animal.global_position, handler.global_position)
-			offset = waypoint - animal.global_position
-			offset.y = 0.0
+			# A mount pressed against a building has no route. It walks straight to a handler nearby.
+			if not waypoint.is_equal_approx(animal.global_position) or offset.length() > LEAD_RANGE:
+				offset = waypoint - animal.global_position
+				offset.y = 0.0
 		return offset.normalized() * animal.move_speed * 0.64
 	_find_home(animal, delta)
 	if animal._pen == null or not is_instance_valid(animal._pen) or animal.flight != null:

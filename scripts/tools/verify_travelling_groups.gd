@@ -37,6 +37,16 @@ func _ledger_count(where: Dictionary, fid: int) -> int:
 	return c
 
 
+func _ids(mounts: Dictionary) -> Array:
+	var ids: Array = mounts.keys()
+	ids.sort()
+	return ids
+
+
+func _mount_ids() -> Array:
+	return _ids(_state.travelling_groups.build_ledger(_state)["mounts"])
+
+
 func _find_group(kind: String, home_fid: int) -> Dictionary:
 	for gid: int in _state.travelling_groups.groups:
 		var g: Dictionary = _state.travelling_groups.groups[gid]
@@ -65,6 +75,14 @@ func _run() -> void:
 	_state.bandit_grace_remaining = 0.0
 
 	var tg: TravellingGroups = _state.travelling_groups
+	var mount_records: Script = load("res://scripts/core/mounted_records.gd")
+	for u in _state.get_faction_units(4, true):
+		if u.role == Data.Role.WARRIOR and not u.is_leader and not u.is_wounded:
+			u.riding_drill = 600.0
+			mount_records.unstow(_state, u, {"animal_type": "DEER", "hp": 70.0, "owner_faction": 4, "maturity_remaining": 0.0,
+				"training_feeds": 2, "rider_unit_id": 0, "livestock_id": _state.allocate_livestock_id(), "bonded_rider_id": u.unit_id,
+				"missed_rations": 0, "mount_stamina": 1.0,
+				"pen_position": CampaignSave.pack_position(_state.factions[4]["camp_position"])}, true)
 	var initial_ledger: Dictionary = tg.build_ledger(_state)
 	_check((initial_ledger["dupes"] as Array).is_empty() and not initial_ledger["where"].is_empty(),
 		"Initial conservation ledger has zero duplicate unit IDs")
@@ -86,6 +104,9 @@ func _run() -> void:
 	for m in raid_g["members"]:
 		raid_uids.append(int((m as Dictionary)["unit_id"]))
 	var mid_ledger: Dictionary = tg.build_ledger(_state)
+	_check(raid_g["members"].all(func(m: Dictionary) -> bool: return m.has("mount"))
+		and _ids(mid_ledger["mounts"]) == _ids(initial_ledger["mounts"]),
+		"Each raider carries one mount and no livestock ID is lost")
 	_check((mid_ledger["dupes"] as Array).is_empty() and (raid_uids.size() > 0),
 		"Launching abstract raid preserves strict unit ID uniqueness")
 	for ruid in raid_uids:
@@ -107,6 +128,8 @@ func _run() -> void:
 		"Raid materializes into live units inside 400m enter hysteresis")
 	_check((tg.build_ledger(_state)["dupes"] as Array).is_empty(),
 		"Materializing raid causes zero duplicated unit IDs")
+	_check(raid_uids.all(func(uid: int) -> bool: return tg._unit(_state, uid)._mounted)
+		and _mount_ids() == _ids(initial_ledger["mounts"]), "Raiders materialize in the saddle with every livestock ID once")
 
 	# Push raid back out to > 470m and verify dematerialization hysteresis
 	var far_back := false
@@ -116,6 +139,8 @@ func _run() -> void:
 			lu.global_position = _state.factions[4]["camp_position"]
 	tg.step(_state, 0.25)
 	far_back = raid_g["state"] == "abstract" and (raid_g["live_ids"] as Array).is_empty() and (raid_g["members"] as Array).size() == raid_uids.size()
+	_check(raid_g["members"].all(func(m: Dictionary) -> bool: return m.has("mount")) and _mount_ids() == _ids(initial_ledger["mounts"]),
+		"Dematerialized raiders take their mounts back into the record")
 	_check(far_back and (tg.build_ledger(_state)["dupes"] as Array).is_empty(),
 		"Moving outside 460m exit radius dematerializes raid cleanly with strict ID conservation")
 
@@ -212,7 +237,9 @@ func _run() -> void:
 	_check(CampaignSave.unpack(dup_member).is_empty(),
 		"CampaignSave rejects unit ID duplicated between live units and abstract TravellingGroup")
 
+	var mounts_before_load := _mount_ids()
 	_check(_state.load_game(SAVE_PATH), "Warm reload succeeds with active TravellingGroups")
+	_check(not mounts_before_load.is_empty() and _mount_ids() == mounts_before_load, "Warm reload keeps every livestock ID once")
 	_check(_state._next_unit_id >= next_uid_expected and (tg.build_ledger(_state)["dupes"] as Array).is_empty(),
 		"Warm reload advances _next_unit_id past abstract group IDs with zero duplicates")
 

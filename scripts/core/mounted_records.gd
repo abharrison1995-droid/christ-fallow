@@ -25,14 +25,40 @@ static func stow(state: Node, unit: Node, snapshot: Dictionary) -> void:
 		if animal.is_dead:
 			return
 	else:
-		var mount: Dictionary = animal.serialize()
-		for key in ["pos", "home_pos", "rot_y"]:
-			mount.erase(key)
-		if mount.has("flight_state"):
-			mount["flight_state"] = "grounded"
-		snapshot["mount"] = mount
+		snapshot["mount"] = _pack(animal)
 	state.wildlife_container.remove_child(animal)
 	animal.queue_free()
+
+
+static func _pack(animal: CharacterBody3D) -> Dictionary:
+	var mount: Dictionary = animal.serialize()
+	for key in ["pos", "home_pos", "rot_y"]:
+		mount.erase(key)
+	if mount.has("flight_state"):
+		mount["flight_state"] = "grounded"
+	return mount
+
+
+## Bond a live mount without a rider to a record.
+static func embed(state: Node, snapshot: Dictionary, animal: CharacterBody3D) -> void:
+	var mount := _pack(animal)
+	mount["bonded_rider_id"] = int(snapshot["unit_id"])
+	mount["rider_unit_id"] = 0
+	snapshot["mount"] = mount
+	snapshot["bonded_mount_id"] = int(mount["livestock_id"])
+	snapshot["riding_drill"] = 0.0
+	state.wildlife_container.remove_child(animal)
+	animal.queue_free()
+
+
+## The rider of a record is lost. The mount goes home to its pen or Roost without a bond.
+static func release(state: Node, snapshot: Dictionary) -> void:
+	var mount := take(snapshot)
+	_drop_bond(snapshot)
+	if mount.is_empty():
+		return
+	mount["bonded_rider_id"] = 0
+	spawn(state, mount, state.factions[int(mount["owner_faction"])]["camp_position"], true)
 
 
 static func _drop_bond(snapshot: Dictionary) -> void:
@@ -90,6 +116,46 @@ static func riders(state: Node) -> Array[Dictionary]:
 				if member.snapshot.has("mount"):
 					found.append(member.snapshot)
 	return found
+
+
+## Recorded mounts that eat a midnight ration.
+static func trained(state: Node, fid: int) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for rider in riders(state):
+		var mount: Dictionary = rider["mount"]
+		if int(mount["owner_faction"]) == fid and int(mount["training_feeds"]) >= Farming.MOUNT_TRAINING \
+				and float(mount.get("maturity_remaining", 0.0)) <= 0.0:
+			found.append(mount)
+	return found
+
+
+## Animals that live at one pen or Roost, live and recorded.
+static func herd_size(state: Node, fid: int, home: Vector3) -> int:
+	var count := 0
+	for animal in state.wildlife_container.get_children():
+		if not animal.is_queued_for_deletion() and not animal.is_dead and animal.owner_faction == fid \
+				and animal.pen_position is Vector3 and home.is_equal_approx(animal.pen_position):
+			count += 1
+	for rider in riders(state):
+		var mount: Dictionary = rider["mount"]
+		var pen: Variant = CampaignSave._position(mount.get("pen_position"))
+		if int(mount["owner_faction"]) == fid and pen is Vector3 and home.is_equal_approx(pen):
+			count += 1
+	return count
+
+
+## The live herd of a conquered tribe joins the victor with its pens, or is lost with them.
+static func settle_conquest(state: Node, fid: int, victor: int) -> void:
+	for animal in state.wildlife_container.get_children():
+		if animal.is_queued_for_deletion() or animal.owner_faction != fid:
+			continue
+		if is_instance_valid(animal._bonded_rider):
+			load("res://scripts/entities/ground_riding.gd").release(animal._bonded_rider)
+		if victor < 0:
+			state.wildlife_container.remove_child(animal)
+			animal.queue_free()
+		else:
+			animal.owner_faction = victor
 
 
 ## Warrior bonds of one tribe and species, live and recorded.

@@ -472,6 +472,7 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 		"nomad_hires_today": TYPE_INT,
 		"blessing_cooldown": TYPE_FLOAT,
 		"raid_cooldown": TYPE_FLOAT,
+		"mount_acquire_timer": TYPE_FLOAT,
 		"caveman_spawn_timer": TYPE_FLOAT,
 		"diplomacy_event_cd": TYPE_FLOAT,
 		"level": TYPE_INT,
@@ -763,6 +764,8 @@ static func _unpack_colony_simulation(save: Dictionary, seen_unit_ids: Dictionar
 			"fid": TYPE_INT, "members": TYPE_ARRAY, "buildings": TYPE_ARRAY,
 			"ai_timer": TYPE_FLOAT, "raid_cooldown": TYPE_FLOAT, "scout_cooldown": TYPE_FLOAT, "diplomacy_cd": TYPE_FLOAT,
 		}):
+			return false
+		if not _matches(raw_c, {"mount_acquire_timer": TYPE_FLOAT}, false):
 			return false
 		var cd: Dictionary = raw_c
 		var fid := int(cd["fid"])

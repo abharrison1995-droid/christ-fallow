@@ -13,6 +13,7 @@ const DiplomacyConquestRules = preload("res://scripts/core/diplomacy_conquest_ru
 const Member = preload("res://scripts/core/colony_member.gd")
 const Rules = preload("res://scripts/core/rival_colony_rules.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
+const RivalMounts = preload("res://scripts/core/rival_mounts.gd")
 
 const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
@@ -253,6 +254,7 @@ func begin_capture(state: Node, fid: int) -> bool:
 		"raid_cooldown": float(fc.get("_raid_cooldown")) if fc != null else 55.0,
 		"scout_cooldown": float(fc.get("_scout_cooldown")) if fc != null else 65.0,
 		"diplomacy_cd": float(fc.get("_diplomacy_event_cd")) if fc != null else 45.0,
+		"mount_acquire_timer": float(fc.get("_mount_acquire_timer")) if fc != null else RivalMounts.ACQUIRE_INTERVAL,
 		"gear_timer": 3.0,
 		"perk_sig": str(fdata.get("perks", {})),
 	}
@@ -572,6 +574,7 @@ func _complete_release(state: Node, fid: int, c: Dictionary) -> void:
 		fc.set("_raid_cooldown", float(c["raid_cooldown"]))
 		fc.set("_scout_cooldown", float(c["scout_cooldown"]))
 		fc.set("_diplomacy_event_cd", float(c["diplomacy_cd"]))
+		fc.set("_mount_acquire_timer", float(c["mount_acquire_timer"]))
 	colonies.erase(fid)
 	_releasing.erase(fid)
 	state.restore_rival_leadership()
@@ -599,6 +602,7 @@ func advance_colony(state: Node, c: Dictionary, dt: float) -> void:
 	for m in members:
 		var at_home: bool = m.assigned_outpost_id.is_empty()
 		m.advance_wounds(state, dt, campfire_care and at_home, shack_care and at_home)
+		RivalMounts.rest(self, fid, m, dt, phase == Data.SchedulePhase.DAY_WORK)
 
 	if phase == Data.SchedulePhase.DAY_WORK:
 		for m in members:
@@ -666,6 +670,7 @@ func advance_colony(state: Node, c: Dictionary, dt: float) -> void:
 	c["raid_cooldown"] = maxf(0.0, float(c["raid_cooldown"]) - dt)
 	c["scout_cooldown"] = maxf(0.0, float(c["scout_cooldown"]) - dt)
 	c["diplomacy_cd"] = maxf(0.0, float(c["diplomacy_cd"]) - dt)
+	c["mount_acquire_timer"] = maxf(0.0, float(c["mount_acquire_timer"]) - dt)
 	if float(c["ai_timer"]) <= 0.0:
 		c["ai_timer"] = 5.0
 		_run_ai(state, c)
@@ -700,6 +705,9 @@ func _work_member(state: Node, c: Dictionary, m: RefCounted, delta: float) -> vo
 				storage[res_key] = float(storage.get(res_key, 0.0)) + Data.OUTPOST_EXTRACT_YIELD
 				ob["outpost_storage"] = storage
 			return
+
+	if RivalMounts.drill(self, fdata, fid, m, dt):
+		return
 
 	if role_i == Data.Role.WARRIOR or role_i == Data.Role.TRAINEE:
 		if has_building(fid, "BARRACKS", true):
@@ -909,6 +917,8 @@ func _try_reproduce(state: Node, c: Dictionary) -> void:
 	state.spend_resources(fid, {"food": BIRTH_FOOD_COST})
 	var camp: Vector3 = c["camp"]
 	var snap: Dictionary = dad.to_snapshot(camp)
+	for key in ["mount", "bonded_mount_id", "riding_drill"]:
+		snap.erase(key)
 	snap["unit_id"] = state.allocate_unit_id()
 	snap["unit_name"] = "Child of %s" % str(dad.snapshot.get("unit_name", "Tribesfolk"))
 	snap["gender"] = Data.Gender.MALE if randf() < 0.5 else Data.Gender.FEMALE
@@ -1096,6 +1106,9 @@ func _run_ai(state: Node, c: Dictionary) -> void:
 			state.add_resource(0, "food", 10.0)
 			state.modify_opinion(0, fid, 5)
 
+	RivalMounts.tend(state, self, fid)
+	c["mount_acquire_timer"] = RivalMounts.step(state, fid, float(c["mount_acquire_timer"]))
+
 	AbstractCombat.dispatch_groups(self, state, c, fid, fdata, home_under_attack, warriors)
 
 
@@ -1226,6 +1239,7 @@ func serialize() -> Dictionary:
 			"raid_cooldown": float(c["raid_cooldown"]),
 			"scout_cooldown": float(c["scout_cooldown"]),
 			"diplomacy_cd": float(c["diplomacy_cd"]),
+			"mount_acquire_timer": float(c["mount_acquire_timer"]),
 		}
 	return out
 
@@ -1261,6 +1275,7 @@ func restore(data: Dictionary, state: Node) -> void:
 			"raid_cooldown": float(d.get("raid_cooldown", 55.0)),
 			"scout_cooldown": float(d.get("scout_cooldown", 65.0)),
 			"diplomacy_cd": float(d.get("diplomacy_cd", 45.0)),
+			"mount_acquire_timer": float(d.get("mount_acquire_timer", RivalMounts.ACQUIRE_INTERVAL)),
 			"gear_timer": 3.0,
 			"perk_sig": str(fdata.get("perks", {})),
 		}

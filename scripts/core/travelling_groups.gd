@@ -8,6 +8,7 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const AirRoutes = preload("res://scripts/core/air_routes.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
+const RivalMounts = preload("res://scripts/core/rival_mounts.gd")
 
 const DETAIL_ENTER_M := 400.0
 const DETAIL_EXIT_M := 460.0
@@ -326,6 +327,8 @@ func materialize(state: Node, g: Dictionary) -> void:
 		var animal := Records.unstow(state, u, mount, false)
 		if g.get("air_route") == true:
 			AirRoutes.place(state, self, g, u, animal)
+		elif animal != null and RivalMounts.is_live_cavalry(u):
+			load(RivalMounts.RIDING).mount(u, animal)
 		(g["live_ids"] as Array).append(int(snap["unit_id"]))
 		i += 1
 	g["members"] = []
@@ -838,11 +841,11 @@ func _compute_speed(state: Node, g: Dictionary) -> float:
 		return AirRoutes.Farming.FLIGHT_SPEED
 	var s := INF
 	for m in g["members"]:
-		s = minf(s, float((m as Dictionary).get("travel_move_speed", 5.8)))
+		s = minf(s, RivalMounts.record_speed(m))
 	for uid in g["live_ids"]:
 		var u := _unit(state, int(uid))
 		if u != null:
-			s = minf(s, float(u.move_speed))
+			s = minf(s, RivalMounts.unit_speed(u))
 	return 5.8 if s == INF else maxf(2.5, s)
 
 
@@ -940,4 +943,16 @@ func build_ledger(state: Node, fids: Array = [0, 1, 2, 3, 4, 6]) -> Dictionary:
 			continue
 		for s in g["members"]:
 			add.call(int((s as Dictionary)["unit_id"]), "group:%d" % gid)
-	return {"where": where, "dupes": dupes}
+	var mounts := {}
+	var add_mount := func(id: int, place: String) -> void:
+		if mounts.has(id):
+			dupes.append(["mount", id, mounts[id], place])
+		else:
+			mounts[id] = place
+	if state.wildlife_container != null:
+		for animal in state.wildlife_container.get_children():
+			if not animal.is_queued_for_deletion() and not animal.is_dead and animal.livestock_id > 0:
+				add_mount.call(int(animal.livestock_id), "live")
+	for rider in Records.riders(state):
+		add_mount.call(int(rider["mount"]["livestock_id"]), "rider:%d" % int(rider["unit_id"]))
+	return {"where": where, "dupes": dupes, "mounts": mounts}

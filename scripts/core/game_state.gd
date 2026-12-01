@@ -24,6 +24,7 @@ const DiplomacyConquestRules = preload("res://scripts/core/diplomacy_conquest_ru
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ProgressionRules = preload("res://scripts/core/progression_rules.gd")
 const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
+const RivalMounts = preload("res://scripts/core/rival_mounts.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
@@ -1241,7 +1242,7 @@ func get_faction_military_power(faction_id: int) -> float:
 	var power := colony_simulation.military_power(faction_id) if colony_simulation.is_simplified(faction_id) else 0.0
 	for u in get_faction_units(faction_id, true):
 		if u.get("role") == GameData.Role.WARRIOR or u.get("is_leader"):
-			power += float(u.get("max_hp")) * 0.4 + float(u.get("attack_damage")) * 3.0
+			power += float(u.get("max_hp")) * 0.4 + float(u.get("attack_damage")) * 3.0 + RivalMounts.unit_power(u)
 	if travelling_groups != null:
 		for gid: int in travelling_groups.groups:
 			var g: Dictionary = travelling_groups.groups[gid]
@@ -1249,7 +1250,8 @@ func get_faction_military_power(faction_id: int) -> float:
 				for ms in g.get("members", []):
 					var md: Dictionary = ms
 					if int(md.get("role", 0)) == GameData.Role.WARRIOR or bool(md.get("is_leader", false)):
-						power += float(md.get("base_hp_stat", 100.0)) * 0.4 + float(md.get("base_melee_stat", 14.0)) * 3.0
+						var attack := float(md.get("base_melee_stat", 14.0))
+						power += float(md.get("base_hp_stat", 100.0)) * 0.4 + attack * 3.0 + RivalMounts.record_power(md, attack)
 	return power
 
 

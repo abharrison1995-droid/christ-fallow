@@ -5,8 +5,10 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const Perks = preload("res://scripts/core/perk_system.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
+const RivalMounts = preload("res://scripts/core/rival_mounts.gd")
 
 const APPROACH_RANGE := 2.8
+const MARCH_RANGE := 40.0
 
 
 static func warrior_rank(rider) -> int:
@@ -99,6 +101,21 @@ static func mount(rider, animal) -> void:
 	animal.set_rider(rider.unit_id)
 	rider.set_mounted(animal.get_mount_shape(), animal.mount_profile["leg_spread"], animal.animal_type)
 	animal.sync_ridden_transform(rider, Vector3.ZERO, 0.0)
+
+
+## A drilled rider on foot fetches a mount nearby before the march. Returns true while they do.
+static func saddle_for_march(rider) -> bool:
+	if rider._mounted or not RivalMounts.is_live_cavalry(rider) or not available(rider):
+		return false
+	var animal: CharacterBody3D = rider._bonded_mount
+	var distance: float = rider.global_position.distance_to(animal.global_position)
+	if animal.rider_unit_id != 0 or distance > MARCH_RANGE:
+		return false
+	if distance > APPROACH_RANGE:
+		rider._steer_toward(animal.global_position, rider.move_speed)
+	else:
+		mount(rider, animal)
+	return true
 
 
 static func dismount(rider, animal) -> void:

@@ -5,6 +5,7 @@ extends RefCounted
 const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Data = preload("res://scripts/core/game_data.gd")
+const Records = preload("res://scripts/core/mounted_records.gd")
 
 
 static func initialize_diplomacy(state: Node) -> void:
@@ -78,7 +79,8 @@ static func deliver_tribute(state: Node, faction_id: int) -> void:
 		cargo["flint"] = flint
 	if state.get("colony_simulation") != null and state.colony_simulation.is_simplified(faction_id) and state.travelling_groups != null and state.factions.has(0):
 		var snaps: Array = state.colony_simulation.take_members(faction_id, 1, func(m: RefCounted) -> bool:
-			return not bool(m.is_leader) and not bool(m.is_child) and not bool(m.is_wounded)
+			return not bool(m.is_leader) and not bool(m.is_child) and not bool(m.is_wounded) \
+				and not Records.Farming.FLIGHT.has(m.snapshot.get("mount", {}).get("animal_type", ""))
 		)
 		if not snaps.is_empty():
 			var sim_gid: int = state.travelling_groups.launch_group(state, "tribute", faction_id, snaps, origin, dest, 0, cargo, "", true)
@@ -89,6 +91,8 @@ static func deliver_tribute(state: Node, faction_id: int) -> void:
 	var carrier: Node = null
 	for unit in state.get_faction_units(faction_id, true):
 		if unit.is_leader or unit.is_child or unit.is_wounded or int(unit.get("travel_group_id")) >= 0:
+			continue
+		if is_instance_valid(unit._bonded_mount) and unit._bonded_mount.flight != null:
 			continue
 		carrier = unit
 		if unit.role != GameData.Role.WARRIOR:
@@ -318,6 +322,8 @@ static func execute_trade(state: Node, target_fid: int) -> int:
 			continue
 		if u.has_method("is_out_of_commission") and u.is_out_of_commission():
 			continue
+		if u.airborne or not u.scout_task.is_empty():
+			continue
 		if int(u.get("travel_group_id")) >= 0 or not str(u.get("assigned_outpost_id")).is_empty() or u.get("_porter_returning") == true:
 			continue
 		if int(u.get("role")) != Data.Role.WARRIOR:
@@ -489,6 +495,7 @@ static func restore_rival_leadership(state: Node) -> void:
 static func mark_faction_eliminated_by_third_party(state: Node, target_faction_id: int, attacker_faction_id: int) -> void:
 	var target: Dictionary = state.factions[target_faction_id]
 	target["is_defeated"] = true
+	Records.settle_conquest(state, target_faction_id, -1)
 	var target_name: String = str(target.get("name", "Rival Tribe"))
 	var killer_name := "the wilderness"
 	if attacker_faction_id == -1:
@@ -511,6 +518,7 @@ static func resolve_conquest(state: Node, target_faction_id: int, choice: String
 
 	if choice == "ASSIMILATE":
 		target["is_defeated"] = true
+		Records.settle_conquest(state, target_faction_id, 0)
 		for u in survivor_units:
 			u.convert_to_faction(0, true)
 		for b in state.get_faction_buildings(target_faction_id, "", false):
@@ -532,6 +540,7 @@ static func resolve_conquest(state: Node, target_faction_id: int, choice: String
 			state.push_log("%s has no surviving adult to represent the tribe." % target_name, "info")
 	else: # RAZE
 		target["is_defeated"] = true
+		Records.settle_conquest(state, target_faction_id, -1)
 		state.add_resource(0, "food", float(target["resources"]["food"]) + 30.0)
 		state.add_resource(0, "wood", float(target["resources"]["wood"]) + 30.0)
 		state.add_resource(0, "stone", float(target["resources"]["stone"]) + 20.0)

@@ -7,7 +7,7 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 
 const COLONY_PROJECTS := [
 	"FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD",
-	"CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER",
+	"CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER", "SKY_ROOST",
 ]
 const CAVEMAN_SPAWN_SECONDS := [92.0, 70.0, 52.0, 38.0, 28.0]
 const CAVEMAN_PACK_MIN := [1, 2, 2, 3, 4]

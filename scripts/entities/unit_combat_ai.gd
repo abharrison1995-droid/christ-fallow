@@ -12,6 +12,7 @@ const MeleeApproach = preload("res://scripts/entities/melee_approach.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
+const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -363,7 +364,9 @@ static func process_ai_warrior(u: Node, delta: float, enemy: Node) -> void:
 			cast_rival_leader_blessing(u)
 
 	if enemy != null:
-		engage_target(u, enemy)
+		if is_instance_valid(u._bonded_mount):
+			u._bonded_mount._drill_handler = null
+		fight(u, enemy)
 		return
 
 	if u.is_raiding == true:
@@ -378,11 +381,22 @@ static func process_ai_warrior(u: Node, delta: float, enemy: Node) -> void:
 				u.is_raiding = false
 		return
 
+	if not leader and UnitAIRoutines.run_riding_duties(u, delta):
+		return
+
 	if not leader and GameState.current_phase == GameData.SchedulePhase.DAY_WORK and GameState.has_building(fid, "BARRACKS", true):
 		u._train_at_barracks(delta)
 		return
 
 	u._patrol_around(camp, 9.5, delta)
+
+
+## Rival riders charge through their enemies, as mounted warriors do on a Charge order.
+static func fight(u: Node, enemy: Node) -> void:
+	if u._mounted and GroundRiding.rides_ground(u) and not u.is_arena_opponent:
+		run_through(u, _committed_charge_target(u, enemy), float(u.move_speed) * float(u._buff_speed_mult))
+	else:
+		engage_target(u, enemy)
 
 
 static func cast_rival_leader_blessing(u: Node) -> void:

@@ -6,7 +6,8 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const RivalRules = preload("res://scripts/core/rival_colony_rules.gd")
 const ScoutAutopilot = preload("res://scripts/entities/scout_autopilot.gd")
-const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER"]
+const RivalMounts = preload("res://scripts/core/rival_mounts.gd")
+const COLONY_PROJECTS := ["FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "CRAFTING_PIT", "BARRACKS", "ANIMAL_PEN", "WATCHTOWER", "SKY_ROOST"]
 
 var faction_id: int = 0
 var _ai_timer: float = 0.0
@@ -14,6 +15,7 @@ var _raid_cooldown: float = 45.0
 var _scout_cooldown: float = 65.0
 var _caveman_spawn_timer: float = 28.0
 var _diplomacy_event_cd: float = 35.0
+var _mount_acquire_timer: float = RivalMounts.ACQUIRE_INTERVAL
 
 
 func setup(p_faction_id: int) -> void:
@@ -22,6 +24,7 @@ func setup(p_faction_id: int) -> void:
 	_raid_cooldown = randf_range(50.0, 85.0)
 	_scout_cooldown = randf_range(55.0, 90.0)
 	_diplomacy_event_cd = randf_range(35.0, 65.0)
+	_mount_acquire_timer = RivalMounts.ACQUIRE_INTERVAL
 	_caveman_spawn_timer = 32.0 if faction_id == 5 else 28.0
 
 
@@ -31,6 +34,7 @@ func serialize() -> Dictionary:
 		"scout_cooldown": maxf(0.0, _scout_cooldown),
 		"caveman_spawn_timer": maxf(0.0, _caveman_spawn_timer),
 		"diplomacy_event_cd": maxf(0.0, _diplomacy_event_cd),
+		"mount_acquire_timer": _mount_acquire_timer,
 	}
 
 
@@ -44,6 +48,8 @@ func restore_from_save(data: Dictionary) -> void:
 		_caveman_spawn_timer = maxf(0.0, float(data["caveman_spawn_timer"]))
 	if data.has("diplomacy_event_cd"):
 		_diplomacy_event_cd = maxf(0.0, float(data["diplomacy_event_cd"]))
+	if data.has("mount_acquire_timer"):
+		_mount_acquire_timer = maxf(0.0, float(data["mount_acquire_timer"]))
 
 
 func spawn_colonist(pos: Vector3, lineage: int, gender: int, role: int, is_leader: bool = false, is_child: bool = false, is_caveman: bool = false, custom_name: String = "", archetype: String = "") -> Node:
@@ -203,6 +209,7 @@ func _process(delta: float) -> void:
 	_raid_cooldown = maxf(0.0, _raid_cooldown - delta)
 	_scout_cooldown = maxf(0.0, _scout_cooldown - delta)
 	_diplomacy_event_cd = maxf(0.0, _diplomacy_event_cd - delta)
+	_mount_acquire_timer = maxf(0.0, _mount_acquire_timer - delta)
 	if _ai_timer <= 0.0:
 		_ai_timer = 5.0
 		_run_rival_leader_ai()
@@ -415,6 +422,8 @@ func _run_rival_leader_ai() -> void:
 		elif int(fdata["stockpile"].get(armor_key, 0)) < desired_warriors and GameState.can_afford(faction_id, GameData.CRAFT_RECIPES[armor_key]["costs"]):
 			queue_craft(armor_key)
 
+	_mount_acquire_timer = RivalMounts.step(GameState, faction_id, _mount_acquire_timer)
+
 	# 4. Proactive AI Envoy Events toward Player
 	if _diplomacy_event_cd <= 0.0 and GameState.factions.has(0) and bool(GameState.factions[0]["is_founded"]):
 		_diplomacy_event_cd = randf_range(50.0, 80.0)
@@ -459,7 +468,7 @@ func _try_dispatch_rival_scout(warriors: Array, camp: Vector3) -> bool:
 	var scout: Node = null
 	for w in warriors:
 		if is_instance_valid(w) and int(w.get("travel_group_id")) < 0 and not w.get("is_wounded") and not w.get("is_raiding"):
-			if scout == null:
+			if scout == null and not ScoutAutopilot.has_flyer(w):
 				scout = w
 			if ScoutAutopilot.has_flyer(w) and ScoutAutopilot.refusal(w).is_empty():
 				scout = w
@@ -590,7 +599,7 @@ func launch_raid_against(target_fid: int) -> void:
 	var raiders := []
 	for u in GameState.get_faction_units(faction_id, true):
 		if u.get("role") == GameData.Role.WARRIOR and not u.get("is_leader") \
-				and not u.get("is_wounded") and int(u.get("travel_group_id")) < 0:
+				and not u.get("is_wounded") and int(u.get("travel_group_id")) < 0 and not ScoutAutopilot.has_flyer(u):
 			raiders.append(u)
 			if raiders.size() >= 5:
 				break

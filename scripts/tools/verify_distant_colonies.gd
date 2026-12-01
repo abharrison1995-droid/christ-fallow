@@ -48,6 +48,11 @@ func _run() -> void:
 	await process_frame
 
 	await _verify_parity(scene, main)
+	await _clear_scene()
+	main = scene.instantiate()
+	root.add_child(main)
+	await process_frame
+	await _verify_parity(scene, main, true)
 
 	# Fresh campaign for lifecycle, immunity, battle, and persistence tests
 	_state.end_campaign()
@@ -150,6 +155,16 @@ func _run() -> void:
 
 	# 4. Off-camera abstract battle between simplified F1 and simplified F4
 	_state.bandit_grace_remaining = 0.0
+	for fid in [1, 4]:
+		_state.factions[fid]["level"] = 7
+		for m in sim.get_members(fid):
+			if int(m.role) == Data.Role.WARRIOR and m.is_leader != true:
+				m.warrior_class = Data.WarriorClass.SPEARMAN
+				m.melee_rank = 3
+				m.recalculate_stats(_state, true)
+				m.snapshot["riding_drill"] = 600.0
+				m.snapshot["mount"] = _deer(fid, int(m.unit_id), _state.factions[fid]["camp_position"])
+				m.snapshot["bonded_mount_id"] = m.snapshot["mount"]["livestock_id"]
 	var ledger_pre_battle: Dictionary = tg.build_ledger(_state)
 	var f1_before := sim.get_members(1).size()
 	var f4_before := sim.get_members(4).size()
@@ -175,6 +190,11 @@ func _run() -> void:
 	_check((ledger_post_battle["dupes"] as Array).is_empty()
 		and ledger_post_battle["where"].size() < ledger_pre_battle["where"].size(),
 		"Off-camera battle casualties never resurrect and ledger stays duplicate-free")
+	var mounts_before: Array = ledger_pre_battle["mounts"].keys()
+	var mounts_after: Array = ledger_post_battle["mounts"].keys()
+	mounts_before.sort()
+	mounts_after.sort()
+	_check(not mounts_before.is_empty() and mounts_after == mounts_before, "An off-camera battle keeps every livestock ID once")
 
 	# 5. Simplified tribute launch + warm & cold v5 save/load validation
 	_state.factions[4]["resources"]["food"] = 20.0 + _state.get_daily_food_cost(4)
@@ -448,18 +468,63 @@ func _check_distant_victory(sim: ColonySimulation, tg: TravellingGroups) -> void
 	sim.add_members(2, travellers)
 
 
-func _verify_parity(scene: PackedScene, main: Node) -> void:
+func _clear_scene() -> void:
+	_state.end_campaign()
+	for c in root.get_children():
+		if c != _state and not (c is Node and (c.name in ["GameData", "GameState", "MeshFactory", "SoundManager", "Preferences"])):
+			root.remove_child(c)
+			c.queue_free()
+	await process_frame
+
+
+## A Level 12 colony with a pen, a Barracks and four seasoned warriors: two drilled Deer riders, one
+## Deer rider still drilling, and one warrior whose mount is due within the hour.
+func _raise_cavalry() -> void:
+	_state.factions[2]["level"] = 12
+	_state.factions[2]["resources"]["food"] = 900.0
+	var camp: Vector3 = _state.factions[2]["camp_position"]
+	var fc: Node = _state.faction_controllers[2]
+	var pen: Node = fc.spawn_building("ANIMAL_PEN", _state.ground_for_overhaul(camp + Vector3(26.0, 0.0, 10.0)), 0.0, true)
+	fc.spawn_building("BARRACKS", _state.ground_for_overhaul(camp + Vector3(-26.0, 0.0, 8.0)), 0.0, true)
+	fc._mount_acquire_timer = 40.0
+	for i in range(4):
+		var u: Node = fc.spawn_colonist(_state.ground_for_overhaul(camp + Vector3(6.0 + i * 2.0, 0.0, 6.0)), Data.Lineage.CRAG_BORN, Data.Gender.MALE, Data.Role.WARRIOR)
+		u.set_role_and_class(Data.Role.WARRIOR, Data.WarriorClass.SPEARMAN)
+		u.melee_rank = 3
+		u.recalculate_stats(true)
+		if i < 3:
+			u.riding_drill = 600.0 if i < 2 else 520.0
+			load("res://scripts/core/mounted_records.gd").unstow(_state, u, _deer(2, u.unit_id, pen.global_position), true)
+
+
+func _deer(fid: int, rider_id: int, home: Vector3) -> Dictionary:
+	return {"animal_type": "DEER", "hp": 70.0, "owner_faction": fid, "maturity_remaining": 0.0, "training_feeds": 2,
+		"rider_unit_id": 0, "livestock_id": _state.allocate_livestock_id(), "bonded_rider_id": rider_id,
+		"missed_rations": 0, "mount_stamina": 1.0, "pen_position": CampaignSave.pack_position(home)}
+
+
+## The colony's riders as species and drilled flags, live or recorded.
+func _cavalry(simplified: bool) -> Array:
+	var out := []
+	if simplified:
+		for m in _state.colony_simulation.get_members(2):
+			if m.snapshot.has("mount"):
+				out.append("%s %s" % [m.snapshot["mount"]["animal_type"], float(m.snapshot["riding_drill"]) >= 600.0])
+	else:
+		for u in _state.get_faction_units(2, true):
+			if is_instance_valid(u._bonded_mount):
+				out.append("%s %s" % [u._bonded_mount.animal_type, u.riding_drill >= 600.0])
+	out.sort()
+	return out
+
+
+func _verify_parity(scene: PackedScene, main: Node, mounted: bool = false) -> void:
 	# Run A: Faction 2 fully live for 300s simulated daylight; Run B: Faction 2 simplified over identical window
 	var live_res: Dictionary = {}
 	var sim_res: Dictionary = {}
 	for pass_idx in range(2):
 		if pass_idx == 1:
-			_state.end_campaign()
-			for c in root.get_children():
-				if c != _state and not (c is Node and (c.name in ["GameData", "GameState", "MeshFactory", "SoundManager", "Preferences"])):
-					root.remove_child(c)
-					c.queue_free()
-			await process_frame
+			await _clear_scene()
 			main = scene.instantiate()
 			root.add_child(main)
 			await process_frame
@@ -468,10 +533,12 @@ func _verify_parity(scene: PackedScene, main: Node) -> void:
 		_state.skip_awakening_guide()
 		_state.bandit_grace_remaining = 1200.0
 		_state.colony_simulation.auto_hysteresis = false
+		if mounted:
+			_raise_cavalry()
 		if pass_idx == 1:
 			_state.colony_simulation.capture(_state, 2)
 		var f2: Dictionary = _state.factions[2]
-		var res_start: float = _total_basic_res(f2["resources"])
+		var res_start: float = _held_res(f2["resources"])
 		var start_day := int(_state.day_count)
 		var start_hour := float(_state.time_of_day)
 		# At 16x a frame spans 16 physics steps, so route replies must not depend on how fast the
@@ -487,10 +554,11 @@ func _verify_parity(scene: PackedScene, main: Node) -> void:
 		print("PARITY PASS %d frames=%d hours=%.2f res=%s" % [pass_idx, guard, TimeHarness.hours_since(_state, start_day, start_hour), f2["resources"]])
 		var pop: int = _state.colony_simulation.get_members(2).size() if pass_idx == 1 else (_state.get_faction_units(2, true) as Array).size()
 		var entry := {
-			"gain": _total_basic_res(f2["resources"]) - res_start,
+			"gain": _held_res(f2["resources"]) - res_start,
 			"power": _state.get_faction_military_power(2),
 			"pop": pop,
 			"target": RivalRules.pick_ai_target(_state, 2, int(f2["ai_personality"])),
+			"cavalry": _cavalry(pass_idx == 1),
 		}
 		if pass_idx == 0:
 			live_res = entry
@@ -503,12 +571,29 @@ func _verify_parity(scene: PackedScene, main: Node) -> void:
 	print("PARITY LIVE=%s SIM=%s gain_diff=%.3f power_diff=%.3f pop_diff=%d" % [live_res, sim_res, gain_diff, power_diff, pop_diff])
 	_check(gain_diff <= 0.15 and power_diff <= 0.15 and pop_diff <= 2 and int(sim_res["target"]) == int(live_res["target"]),
 		"Full vs Simplified Faction 2 parity holds within +/-15%% resources & power, +/-2 pop, and matching raid target")
+	if mounted:
+		_check(sim_res["cavalry"] == live_res["cavalry"] and (sim_res["cavalry"] as Array).size() == 4,
+			"The mounted colony acquires and drills the same riders live and simplified: %s" % [sim_res["cavalry"]])
 
 
 func _finish_routes_in_poll(enabled: bool) -> void:
 	for nav in [_state.valley_nav, _state.get("_campaign_nav")]:
 		if nav is OverhaulNavigation:
 			nav.finish_routes_in_poll = enabled
+
+
+## Faction 2's stock, with what its buildings cost, its Outposts hold and its porters carry. A colony that
+## spends most of its income on buildings would otherwise be compared on a small remainder.
+func _held_res(stock: Dictionary) -> float:
+	var total := _total_basic_res(stock)
+	for b in _state.get_faction_buildings(2, "", false):
+		total += _total_basic_res(b.outpost_storage) + _total_basic_res(Data.BUILDINGS[b.building_type]["costs"])
+	for b: Dictionary in _state.colony_simulation.get_buildings(2):
+		total += _total_basic_res(b.get("outpost_storage", {})) + _total_basic_res(Data.BUILDINGS[b["building_type"]]["costs"])
+	for g: Dictionary in _state.travelling_groups.groups.values():
+		if g.get("finished") != true and int(g["home_fid"]) == 2 and g["kind"] == "porter":
+			total += _total_basic_res(g["cargo"])
+	return total
 
 
 func _total_basic_res(r: Dictionary) -> float:

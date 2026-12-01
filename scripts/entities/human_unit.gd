@@ -1840,7 +1840,9 @@ func _process_tribal_ai(delta: float) -> void:
 		if is_raiding:
 			_process_ai_warrior(delta, road_enemy)
 		elif is_warrior_mode and road_enemy != null:
-			UnitCombatAI.engage_target(self, road_enemy)
+			UnitCombatAI.fight(self, road_enemy)
+		elif GroundRiding.saddle_for_march(self):
+			return
 		elif not is_warrior_mode and UnitAIRoutines.respond_to_civilian_threat(self, road_enemy):
 			_work_activity = UnitAIRoutines.WorkActivity.THREAT
 		else:
