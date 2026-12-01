@@ -9,6 +9,7 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
 
 enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH, OUTPOST }
 
@@ -46,42 +47,23 @@ static func _buildings_near(point: Vector3, radius: float) -> Array:
 	return GameState.buildings_container.get_children()
 
 
-static func run_dusk_routine(u, _delta: float) -> void:
-	if _run_outpost_duty(u, _delta, false, true):
+static func run_dusk_routine(u, delta: float) -> void:
+	if _run_outpost_duty(u, delta, false, true):
 		return
+	NPCBrain.run_relaxation_routine(GameState, u, delta, true)
 	var camp: Vector3 = u._get_home_camp_pos()
-	if u.global_position.distance_to(camp) > 5.5:
-		u._steer_toward(camp, u.move_speed)
-		return
-	u.velocity.x = 0.0
-	u.velocity.z = 0.0
-	if u._dusk_eaten_today != GameState.day_count:
+	if u.global_position.distance_to(camp) <= 7.5 and u._dusk_eaten_today != GameState.day_count:
 		u._dusk_eaten_today = GameState.day_count
+		u.hunger = minf(100.0, float(u.hunger) + 45.0)
 		if u.hungry_days == 0:
 			u.heal(15.0)
 			u.modify_morale(12.0)
 
 
-static func run_night_routine(u, _delta: float) -> void:
-	if _run_outpost_duty(u, _delta, false, false):
+static func run_night_routine(u, delta: float) -> void:
+	if _run_outpost_duty(u, delta, false, false):
 		return
-	var huts: Array = GameState.get_faction_buildings(u.faction_id, "SLEEPING_HUT", true)
-	var rest_pos: Vector3 = u._get_home_camp_pos()
-	if not huts.is_empty():
-		rest_pos = (huts[u.unit_id % huts.size()] as Node3D).global_position
-	if u.global_position.distance_to(rest_pos) > 2.8:
-		u._steer_toward(rest_pos, u.move_speed * 0.9)
-		return
-	u.velocity.x = 0.0
-	u.velocity.z = 0.0
-	if u._night_morale_today != GameState.day_count:
-		u._night_morale_today = GameState.day_count
-		if GameState.get_faction_units(u.faction_id, true).size() <= GameState.get_housing_capacity(u.faction_id):
-			u.modify_morale(8.0)
-		else:
-			u.modify_morale(-12.0)
-			if u.faction_id == 0:
-				GameState.push_log("OVERCROWDING: %s had no Sleeping Hut bed (-12 Morale)." % u.unit_name, "warning")
+	NPCBrain.run_sleep_routine(GameState, u, delta)
 
 
 static func run_day_work_routine(u, delta: float) -> void:
@@ -89,6 +71,7 @@ static func run_day_work_routine(u, delta: float) -> void:
 	if u.hungry_days >= 2:
 		delta *= 0.75
 	u._work_activity = WorkActivity.IDLE
+	u.relax_activity = ""
 	if _run_outpost_duty(u, delta, true, false):
 		return
 
@@ -499,7 +482,7 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 
 	if not is_instance_valid(u._target_node):
 		u._work_activity = WorkActivity.NO_GATHER_TARGET
-		u._patrol_around(camp, 7.5, delta)
+		NPCBrain.run_relaxation_routine(GameState, u, delta, false)
 		return
 
 	u._work_activity = WorkActivity.GATHER
@@ -521,7 +504,7 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 	u._face_point(n_pos)
 	u._is_working_this_frame = true
 	var faction_dict: Dictionary = GameState.factions.get(u.faction_id, {})
-	var gather_spd := float(GameData.LINEAGE_DATA[u.lineage]["gather_mult"]) * PerkSystem.get_work_speed_mult(faction_dict)
+	var gather_spd := float(GameData.LINEAGE_DATA[u.lineage]["gather_mult"]) * PerkSystem.get_work_speed_mult(faction_dict) * NPCBrain.work_speed_multiplier(u)
 	u._work_timer += delta * gather_spd
 	if u._work_timer >= 3.2:
 		u._work_timer = 0.0

@@ -57,6 +57,9 @@ var _riding_pose_spread := NAN
 var _riding_pose_skel: Skeleton3D = null
 var _riding_pose_bones: PackedInt32Array = PackedInt32Array()
 var _riding_pose_quats: Array[Quaternion] = []
+var _living_pose_skel: Skeleton3D = null
+var _living_bones: Dictionary = {}
+var last_living_pose: String = ""
 static var _merged_mesh_cache: Dictionary = {}
 ## Colour-independent merged geometry per source mesh, so a new faction colour only rebuilds vertex colours.
 static var _merged_geometry_cache: Dictionary = {}
@@ -113,6 +116,135 @@ func apply_riding_pose(leg_spread: float) -> void:
 				_riding_pose_quats.append(rest * pose)
 	for i in range(_riding_pose_bones.size()):
 		_skeleton.set_bone_pose_rotation(_riding_pose_bones[i], _riding_pose_quats[i])
+
+
+func _ensure_living_bones() -> void:
+	if _living_pose_skel == _skeleton and not _living_bones.is_empty():
+		return
+	_living_pose_skel = _skeleton
+	_living_bones.clear()
+	if _skeleton == null:
+		return
+	for bname in ["Hips", "Spine", "Chest", "Head", "UpperArm.L", "UpperArm.R", "LowerArm.L", "LowerArm.R", "UpperLeg.L", "UpperLeg.R", "LowerLeg.L", "LowerLeg.R"]:
+		var idx := _skeleton.find_bone(bname)
+		if idx >= 0:
+			_living_bones[bname] = {
+				"idx": idx,
+				"to_bone": _skeleton.get_bone_global_rest(idx).basis.inverse(),
+				"rest": _skeleton.get_bone_rest(idx).basis.get_rotation_quaternion(),
+			}
+
+
+func _pose_bone(bname: String, world_axis: Vector3, deg: float, additive_axis: Vector3 = Vector3.ZERO, additive_deg: float = 0.0) -> void:
+	if not _living_bones.has(bname):
+		return
+	var b: Dictionary = _living_bones[bname]
+	var to_bone: Basis = b["to_bone"]
+	var rest: Quaternion = b["rest"]
+	var q := Quaternion((to_bone * world_axis).normalized(), deg_to_rad(deg))
+	if not is_zero_approx(additive_deg) and additive_axis.length_squared() > 0.001:
+		q = Quaternion((to_bone * additive_axis).normalized(), deg_to_rad(additive_deg)) * q
+	_skeleton.set_bone_pose_rotation(int(b["idx"]), rest * q)
+
+
+## O14 occupational work & off-duty relaxation bone-pose modulation layered cleanly on the 17-bone shared rig.
+func apply_living_pose(anim_state: String, anim_time: float) -> void:
+	if _skeleton == null:
+		return
+	_ensure_living_bones()
+	last_living_pose = anim_state
+	var s1 := sin(anim_time * 3.2)
+	var s2 := sin(anim_time * 1.4)
+	match anim_state:
+		"WORK_CHOP":
+			_pose_bone("Spine", Vector3.UP, 14.0 * s1, Vector3.RIGHT, 12.0 + 10.0 * s1)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 55.0 + 48.0 * s1, Vector3.UP, -20.0)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 45.0 + 38.0 * s1, Vector3.UP, 22.0)
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 28.0)
+		"WORK_MINE":
+			_pose_bone("Spine", Vector3.RIGHT, 18.0 + 18.0 * s1)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 78.0 + 52.0 * s1)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 72.0 + 48.0 * s1)
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 22.0)
+			_pose_bone("LowerArm.L", Vector3.RIGHT, 22.0)
+		"WORK_BUILD":
+			_pose_bone("Spine", Vector3.RIGHT, 24.0 + 6.0 * s1)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 48.0 + 34.0 * sin(anim_time * 5.2))
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 42.0)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 30.0)
+		"WORK_FARM":
+			_pose_bone("Spine", Vector3.RIGHT, 32.0 + 8.0 * s1)
+			_pose_bone("UpperLeg.L", Vector3.RIGHT, 18.0)
+			_pose_bone("LowerLeg.L", Vector3.RIGHT, -22.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 42.0 + 20.0 * s1)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 36.0 - 14.0 * s1)
+		"WORK_FORAGE":
+			_pose_bone("Spine", Vector3.RIGHT, 28.0 + 7.0 * s2)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 52.0 + 16.0 * sin(anim_time * 2.6))
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 38.0 - 14.0 * sin(anim_time * 2.6))
+			_pose_bone("Head", Vector3.RIGHT, 18.0)
+		"WORK_CRAFT":
+			_pose_bone("Spine", Vector3.RIGHT, 22.0)
+			_pose_bone("Head", Vector3.RIGHT, 20.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 44.0 + 14.0 * sin(anim_time * 4.5), Vector3.UP, -18.0)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 42.0 - 10.0 * sin(anim_time * 4.5), Vector3.UP, 18.0)
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 52.0)
+			_pose_bone("LowerArm.L", Vector3.RIGHT, 52.0)
+		"WORK_PRAY":
+			_pose_bone("Chest", Vector3.RIGHT, -12.0 + 5.0 * s2)
+			_pose_bone("Head", Vector3.RIGHT, -18.0 + 4.0 * s2)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 62.0 + 10.0 * s2, Vector3.UP, -25.0)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 62.0 + 10.0 * s2, Vector3.UP, 25.0)
+		"CARRY_HEAVY":
+			_pose_bone("Spine", Vector3.RIGHT, 10.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 48.0, Vector3.UP, -16.0)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 48.0, Vector3.UP, 16.0)
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 58.0)
+			_pose_bone("LowerArm.L", Vector3.RIGHT, 58.0)
+		"RELAX_SIT":
+			_pose_bone("UpperLeg.L", Vector3.RIGHT, 74.0, Vector3.UP, -12.0)
+			_pose_bone("UpperLeg.R", Vector3.RIGHT, 74.0, Vector3.UP, 12.0)
+			_pose_bone("LowerLeg.L", Vector3.RIGHT, -86.0)
+			_pose_bone("LowerLeg.R", Vector3.RIGHT, -86.0)
+			_pose_bone("Spine", Vector3.RIGHT, 8.0 + 3.0 * s2)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 28.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 28.0)
+		"RELAX_STRETCH":
+			_pose_bone("Spine", Vector3.RIGHT, -12.0 - 6.0 * s2)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 138.0 + 12.0 * s2, Vector3.UP, 16.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 138.0 + 12.0 * s2, Vector3.UP, -16.0)
+			_pose_bone("Head", Vector3.RIGHT, -12.0)
+		"RELAX_LEAN":
+			_pose_bone("Spine", Vector3.FORWARD, 8.0 + 3.0 * s2)
+			_pose_bone("Head", Vector3.UP, 18.0 * sin(anim_time * 0.7))
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 14.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 24.0)
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 44.0)
+		"RELAX_EAT":
+			_pose_bone("UpperLeg.L", Vector3.RIGHT, 70.0, Vector3.UP, -10.0)
+			_pose_bone("UpperLeg.R", Vector3.RIGHT, 70.0, Vector3.UP, 10.0)
+			_pose_bone("LowerLeg.L", Vector3.RIGHT, -84.0)
+			_pose_bone("LowerLeg.R", Vector3.RIGHT, -84.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 52.0 + 26.0 * sin(anim_time * 2.2), Vector3.UP, -20.0)
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 62.0 + 14.0 * sin(anim_time * 2.2))
+		"RELAX_TALK":
+			_pose_bone("Head", Vector3.UP, 10.0 * sin(anim_time * 1.9), Vector3.RIGHT, 6.0 * sin(anim_time * 3.1))
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 34.0 + 18.0 * sin(anim_time * 2.7), Vector3.UP, -18.0)
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 48.0 + 16.0 * sin(anim_time * 2.7))
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 22.0 + 10.0 * cos(anim_time * 2.3), Vector3.UP, 14.0)
+		"RELAX_LISTEN":
+			_pose_bone("Spine", Vector3.RIGHT, 6.0)
+			_pose_bone("Head", Vector3.RIGHT, 8.0 * maxf(0.0, sin(anim_time * 1.6)))
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 20.0)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 20.0)
+		"RELAX_SLEEP":
+			_pose_bone("Hips", Vector3.RIGHT, -82.0)
+			_pose_bone("Spine", Vector3.RIGHT, 12.0 + 2.0 * s2)
+			_pose_bone("Head", Vector3.RIGHT, 14.0, Vector3.UP, 18.0)
+			_pose_bone("UpperLeg.L", Vector3.RIGHT, 26.0)
+			_pose_bone("LowerLeg.L", Vector3.RIGHT, -38.0)
+			_pose_bone("UpperLeg.R", Vector3.RIGHT, 18.0)
+			_pose_bone("LowerLeg.R", Vector3.RIGHT, -26.0)
 
 
 func _flush_deferred_pose() -> void:

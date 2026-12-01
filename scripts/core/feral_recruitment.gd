@@ -168,6 +168,9 @@ static func offer_food(state: Node, feral: Node, rng_roll: float = -1.0) -> Dict
 	if not can_peaceful_recruit(state):
 		state.push_log("Light your Campfire and reach Tribal Level %d before offering food to roaming ferals." % RECRUIT_MIN_LEVEL, "warning")
 		return {"ok": false, "joined": false, "hostile": false, "reason": "level_gate"}
+	if bool(state.get("is_exhausted")):
+		state.push_log("Exhausted — rest at camp before winning over roaming ferals.", "warning")
+		return {"ok": false, "joined": false, "hostile": false, "reason": "exhausted"}
 	if float(feral.food_offer_cd) > 0.0:
 		state.push_log("%s is still wary (wait %.0fs before offering food again)." % [str(feral.unit_name), ceilf(float(feral.food_offer_cd))], "info")
 		return {"ok": false, "joined": false, "hostile": false, "reason": "cooldown"}

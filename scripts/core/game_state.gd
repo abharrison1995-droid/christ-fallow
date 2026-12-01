@@ -41,6 +41,11 @@ const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const ShrineRules = preload("res://scripts/core/shrine_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const ColonySimulation = preload("res://scripts/core/colony_simulation.gd")
+const DailyCycle = preload("res://scripts/core/daily_cycle.gd")
+const DailyReport = preload("res://scripts/core/daily_report.gd")
+const ActivityRegistry = preload("res://scripts/core/activity_registry.gd")
+const HousingSystem = preload("res://scripts/core/housing_system.gd")
+const SocialSystem = preload("res://scripts/core/social_system.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
 
@@ -52,6 +57,12 @@ var time_of_day: float = 7.5
 var day_count: int = 1
 var day_length_seconds: float = GameData.DAY_LENGTH_SECONDS
 var current_phase: int = GameData.SchedulePhase.DAY_WORK
+var is_exhausted: bool = false
+var hours_awake: float = 0.0
+var last_settled_day: int = 0
+var daily_report: DailyReport = DailyReport.new()
+var activity_registry: ActivityRegistry = ActivityRegistry.new()
+var social_system: SocialSystem = SocialSystem.new()
 var bandit_grace_remaining: float = 0.0
 var _grace_30s_warned: bool = false
 var _grace_ended_announced: bool = false
@@ -193,6 +204,7 @@ func _process(delta: float) -> void:
 	wound_visual_time += delta
 	_combat_music_timer = maxf(0.0, _combat_music_timer - delta)
 	_revolt_stagger_cd = maxf(0.0, _revolt_stagger_cd - delta)
+	activity_registry.tick(delta)
 	ArenaRules.tick_bout(self, delta)
 	shrines.tick(self, delta)
 	travelling_groups.tick(self, delta)
@@ -216,6 +228,7 @@ func _process(delta: float) -> void:
 	var seconds_to_midnight := (24.0 - time_of_day) / hours_per_sec
 	_accrue_militia_food(minf(delta, seconds_to_midnight))
 	time_of_day += delta * hours_per_sec
+	DailyCycle.advance_awake_clock(self, delta * hours_per_sec)
 	if time_of_day >= 24.0:
 		time_of_day -= 24.0
 		day_count += 1
@@ -395,6 +408,12 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	time_of_day = 7.5
 	day_count = 1
 	current_phase = GameData.SchedulePhase.DAY_WORK
+	is_exhausted = false
+	hours_awake = 0.0
+	last_settled_day = 0
+	daily_report.reset()
+	activity_registry.clear()
+	social_system.clear()
 	bandit_grace_remaining = BANDIT_GRACE_DURATION
 	_militia_food = 0.0
 	_grace_30s_warned = false
@@ -532,6 +551,10 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 
 
 func _on_new_day() -> void:
+	var settled_day: int = maxi(1, day_count - 1)
+	if last_settled_day >= settled_day:
+		return
+	last_settled_day = settled_day
 	if is_instance_valid(world_node) and world_node.has_method("spawn_daily_wanderers"):
 		world_node.spawn_daily_wanderers(day_count)
 	for faction: Dictionary in factions.values():
@@ -539,6 +562,11 @@ func _on_new_day() -> void:
 	DiplomacyConquestRules.on_new_day(self)
 	ColonyUpkeep.charge_day(self, _militia_food)
 	_militia_food = 0.0
+	daily_report.finalize_day(self, settled_day)
+
+
+func sleep_until_dawn(autosave_path: String = "") -> Dictionary:
+	return DailyCycle.execute_sleep_transition(self, autosave_path)
 
 
 func get_daily_food_cost(faction_id: int) -> float:
@@ -796,11 +824,15 @@ func set_player_tenet(tenet: String, adopted: bool) -> void:
 	religion_changed.emit(0)
 
 
-func add_resource(faction_id: int, res_key: String, amount: float) -> void:
+func add_resource(faction_id: int, res_key: String, amount: float, provenance: String = "PRODUCTION") -> void:
 	if not factions.has(faction_id):
 		return
 	var res: Dictionary = factions[faction_id]["resources"]
 	res[res_key] = maxf(0.0, float(res.get(res_key, 0.0)) + amount)
+	if amount > 0.0:
+		daily_report.record_gain(faction_id, res_key, amount, provenance)
+	elif amount < 0.0:
+		daily_report.record_spend(faction_id, res_key, -amount)
 	if faction_id == 0:
 		resources_changed.emit(faction_id)
 
@@ -898,6 +930,8 @@ func award_milestone_xp(faction_id: int, milestone: String, amount: float, sourc
 func award_xp(faction_id: int, amount: float, source: String = "Other") -> void:
 	if amount <= 0.0 or not is_finite(amount) or faction_id == 5 or not factions.has(faction_id):
 		return
+	if faction_id == 0 and not DailyCycle.can_perform_progression_action(self, 0):
+		return
 	amount *= DistanceRingRules.xp_multiplier(self, faction_id)
 	if source.is_empty():
 		source = "Other"
@@ -957,6 +991,10 @@ func _auto_spend_rival_perks(faction_id: int) -> void:
 func unlock_perk(faction_id: int, perk_id: String, silent: bool = false) -> bool:
 	if not factions.has(faction_id):
 		return false
+	if faction_id == 0 and not DailyCycle.can_perform_progression_action(self, 0):
+		if not silent:
+			push_log(DailyCycle.exhaustion_message("unlock perks"), "warning")
+		return false
 	var fdata: Dictionary = factions[faction_id]
 	if not PerkSystem.can_unlock_perk(fdata, perk_id):
 		return false
@@ -1012,6 +1050,9 @@ func get_nomad_hires_remaining(faction_id: int = 0) -> int:
 
 func hire_nomad_villager(faction_id: int = 0) -> Node:
 	if not factions.has(faction_id):
+		return null
+	if faction_id == 0 and not DailyCycle.can_perform_progression_action(self, 0):
+		push_log(DailyCycle.exhaustion_message("hire villagers"), "warning")
 		return null
 	var fdata: Dictionary = factions[faction_id]
 	if PerkSystem.get_level(fdata) < PerkSystem.NOMAD_HIRE_LEVEL:
@@ -1146,6 +1187,7 @@ func spend_resources(faction_id: int, costs: Dictionary, is_building: bool = fal
 		if k == "wood" or k == "stone":
 			req = ceilf(req * discount)
 		res[k] = maxf(0.0, float(res.get(k, 0.0)) - req)
+		daily_report.record_spend(faction_id, str(k), req)
 	if faction_id == 0:
 		resources_changed.emit(faction_id)
 	return true
@@ -1376,6 +1418,17 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["travelling_groups"] = travelling_groups.serialize()
 	if not colony_simulation.colonies.is_empty():
 		save_payload["colony_simulation"] = colony_simulation.serialize()
+	if is_exhausted:
+		save_payload["is_exhausted"] = true
+	if hours_awake > 0.0:
+		save_payload["hours_awake"] = snappedf(hours_awake, 0.05)
+	if last_settled_day > 0:
+		save_payload["last_settled_day"] = last_settled_day
+	var dr_data: Dictionary = daily_report.serialize()
+	if not (dr_data.get("latest_report", {}) as Dictionary).is_empty() or not (dr_data.get("history", []) as Array).is_empty():
+		save_payload["daily_report"] = dr_data
+	if not social_system.records.is_empty():
+		save_payload["social_relationships"] = social_system.serialize()
 	_refresh_map_sight()
 	var exploration := map_exploration.serialize()
 	if not exploration.is_empty():
@@ -1456,6 +1509,12 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	day_count = int(parsed.get("day_count", 1))
 	_militia_food = float(parsed.get("militia_food", 0.0))
 	current_phase = get_schedule_phase(time_of_day)
+	is_exhausted = bool(parsed.get("is_exhausted", false))
+	hours_awake = clampf(float(parsed.get("hours_awake", 0.0)), 0.0, 24.0)
+	last_settled_day = maxi(0, int(parsed.get("last_settled_day", maxi(0, day_count - 1))))
+	daily_report.restore(parsed.get("daily_report", {}))
+	activity_registry.clear()
+	social_system.restore(parsed.get("social_relationships", {}))
 	warhorn_active = bool(parsed.get("warhorn_active", false))
 	bandit_grace_remaining = float(parsed.get("bandit_grace_remaining", 0.0))
 	_grace_30s_warned = bandit_grace_remaining <= 30.0
@@ -1525,6 +1584,12 @@ func end_campaign() -> void:
 	shrines.reset()
 	travelling_groups.reset()
 	colony_simulation.reset()
+	is_exhausted = false
+	hours_awake = 0.0
+	last_settled_day = 0
+	daily_report.reset()
+	activity_registry.clear()
+	social_system.clear()
 	_map_sight_remaining = 0.0
 	game_active = false
 	is_paused = false

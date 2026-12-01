@@ -12,6 +12,7 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const Dressing = preload("res://scripts/core/building_dressing.gd")
 const Foundation = preload("res://scripts/core/building_foundation.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const HousingSystem = preload("res://scripts/core/housing_system.gd")
 
 const DUSK_HEAL_INTERVAL := 2.0 * GameData.DAILY_INTERVAL_MULT
 const BIRTH_CHECK_INTERVAL := 14.0 * GameData.DAILY_INTERVAL_MULT
@@ -224,6 +225,9 @@ func _disable_collision() -> void:
 func _exit_tree() -> void:
 	_clear_crop_reservation()
 	_clear_fishing_reservation()
+	if GameState != null and GameState.activity_registry != null:
+		for lease_kind in ["BLUEPRINT", "CRAFTING_PIT", "HEARTH_SEAT", "TOTEM_PRAY", "CROP_FIELD", "FISH_WEIR", "GUARD_POST"]:
+			GameState.activity_registry.release_target(lease_kind, self)
 	if _obstacle_registered:
 		_obstacle_registered = false
 		GameState.valley_nav.unregister_building_obstacle(self)
@@ -602,6 +606,11 @@ func _destroy(attacker_faction: int) -> void:
 	_clear_fishing_reservation()
 	if building_type == "SHAMAN_SHACK" and faction_id == 0:
 		FeralRecruitment.on_shack_destroyed(GameState, self)
+	if building_type == "SLEEPING_HUT":
+		HousingSystem.on_hut_destroyed(GameState, faction_id, self)
+	if GameState.activity_registry != null:
+		for lease_kind in ["BLUEPRINT", "CRAFTING_PIT", "HEARTH_SEAT", "TOTEM_PRAY", "CROP_FIELD", "FISH_WEIR", "GUARD_POST"]:
+			GameState.activity_registry.release_target(lease_kind, self)
 	hp = 0.0
 	damage_stage = 3
 	_sync_nav_obstacle()

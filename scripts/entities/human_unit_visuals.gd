@@ -12,6 +12,7 @@ const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const HumanMeshBuilder = preload("res://scripts/core/human_mesh_builder.gd")
+const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 
 
 static func _request_adult_rig(unit: CharacterBody3D) -> void:
@@ -719,9 +720,29 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	elif unit._npc_guard_remaining > 0.0:
 		anim_state = "NPC_GUARD"
 	elif unit._is_working_this_frame:
-		anim_state = str(cdef.get("work_anim", "WORK_BUILD"))
+		if unit._work_activity == UnitAIRoutines.WorkActivity.PRAY:
+			anim_state = "WORK_PRAY"
+		elif unit._work_activity == UnitAIRoutines.WorkActivity.CRAFT:
+			anim_state = "WORK_CRAFT"
+		elif unit._work_activity == UnitAIRoutines.WorkActivity.BUILD:
+			anim_state = "WORK_BUILD"
+		elif unit.role == GameData.Role.FARMER:
+			anim_state = "WORK_FARM"
+		elif unit.role == GameData.Role.LUMBERJACK:
+			anim_state = "WORK_CHOP"
+		elif unit.role == GameData.Role.STONEKNAPPER:
+			anim_state = "WORK_MINE"
+		elif unit.role == GameData.Role.FORAGER:
+			anim_state = "WORK_FORAGE"
+		else:
+			anim_state = str(cdef.get("work_anim", "WORK_BUILD"))
 	elif horiz_speed > 0.25 and not unit._mounted:
-		anim_state = "KITE" if unit._kiting_this_frame else "WALK"
+		if float(unit._carry_amount) > 0.0:
+			anim_state = "CARRY_HEAVY"
+		else:
+			anim_state = "KITE" if unit._kiting_this_frame else "WALK"
+	elif not str(unit.relax_activity).is_empty() and not unit._mounted:
+		anim_state = str(unit.relax_activity)
 	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled else -1
 	var animation_delta := delta * float(unit._npc_melee_swing.clip_speed) if unit._npc_melee_swing != null else delta
 	var allow_half_rate: bool = not unit.is_player_controlled and not unit.is_arena_combatant and not unit.is_arena_opponent \
@@ -730,6 +751,9 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		unit._hit_flash_ratio(), pose_cadence_id, allow_half_rate)
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
 		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread)
+	elif not unit._mounted and not unit._skinned_trial.last_update_deferred \
+			and (anim_state.begins_with("RELAX_") or anim_state.begins_with("WORK_") or anim_state == "CARRY_HEAVY"):
+		unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
 
 
 static func animate_dead_corpse(unit: CharacterBody3D, delta: float) -> void:

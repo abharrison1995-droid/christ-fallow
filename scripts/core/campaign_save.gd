@@ -59,6 +59,8 @@ const UNIT_FIELDS := {
 	"travel_group_id": TYPE_INT, "bonded_mount_id": TYPE_INT, "riding_drill": TYPE_FLOAT,
 	"feral_state": TYPE_STRING, "captive_resistance": TYPE_FLOAT, "food_offer_cd": TYPE_FLOAT,
 	"food_offer_count": TYPE_INT, "captive_missed_rations": TYPE_INT,
+	"hunger": TYPE_FLOAT, "energy": TYPE_FLOAT, "social": TYPE_FLOAT,
+	"bed_slot_index": TYPE_INT, "personality_traits": TYPE_ARRAY, "personal_history": TYPE_ARRAY,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -106,7 +108,13 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"builder_tip_shown": TYPE_BOOL, "wildlife": TYPE_ARRAY, "combat_commands": TYPE_DICTIONARY,
 		"signature_samples": TYPE_DICTIONARY, "campaign_seed": TYPE_INT, "shrines": TYPE_DICTIONARY,
 		"pending_conquests": TYPE_ARRAY, "player_leader_id": TYPE_INT, "player_controller": TYPE_DICTIONARY,
+		"is_exhausted": TYPE_BOOL, "hours_awake": TYPE_FLOAT, "last_settled_day": TYPE_INT,
+		"daily_report": TYPE_DICTIONARY, "social_relationships": TYPE_DICTIONARY,
 	}, false):
+		return {}
+	if save.has("hours_awake") and (float(save["hours_awake"]) < 0.0 or float(save["hours_awake"]) > 24.0):
+		return {}
+	if save.has("last_settled_day") and int(save["last_settled_day"]) < 0:
 		return {}
 	if save.has("player_controller"):
 		var controller: Dictionary = save["player_controller"]
@@ -677,6 +685,17 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 	unit["hold_position"] = _position(unit.get("hold_position", unit["pos"]))
 	unit["raid_target_pos"] = _position(unit.get("raid_target_pos", Vector3.ZERO))
 	unit["travel_target"] = _position(unit.get("travel_target", Vector3.ZERO))
+	if unit.has("home_hut_pos"):
+		unit["home_hut_pos"] = _position(unit.get("home_hut_pos"))
+		if unit["home_hut_pos"] == null:
+			return false
+	for need_key in ["hunger", "energy", "social"]:
+		if unit.has(need_key):
+			var nv := float(unit[need_key])
+			if not is_finite(nv) or nv < 0.0 or nv > 100.0:
+				return false
+	if unit.has("bed_slot_index") and int(unit["bed_slot_index"]) < -1:
+		return false
 	unit["travel_group_id"] = int(unit.get("travel_group_id", -1))
 	var out_id: String = str(unit.get("assigned_outpost_id", ""))
 	if not out_id.is_empty() and not _valid_outpost_site_ids().has(out_id):

@@ -134,6 +134,9 @@ func handle_player_leader_death(dead_leader: Node) -> void:
 func queue_craft(item_key: String) -> bool:
 	if not GameState.factions.has(faction_id):
 		return false
+	if faction_id == 0 and GameState.is_exhausted:
+		GameState.push_log("Exhausted — rest at your Sleeping Hut or Campfire bedroll ([E]) before crafting.", "warning")
+		return false
 	if not GameState.has_building(faction_id, "CRAFTING_PIT", true):
 		if faction_id == 0:
 			GameState.push_log("Build a Flint-Knapping & Crafting Pit first!", "warning")
@@ -158,6 +161,9 @@ func queue_craft(item_key: String) -> bool:
 
 func upgrade_stone_age_tier() -> bool:
 	if not GameState.factions.has(faction_id):
+		return false
+	if faction_id == 0 and GameState.is_exhausted:
+		GameState.push_log("Exhausted — rest at your Sleeping Hut or Campfire bedroll ([E]) before upgrading gear.", "warning")
 		return false
 	var fdata: Dictionary = GameState.factions[faction_id]
 	var cur_tier := int(fdata.get("tech_tier", 1))

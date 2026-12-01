@@ -123,6 +123,8 @@ const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
+const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
+const HousingSystem = preload("res://scripts/core/housing_system.gd")
 
 var is_dead: bool = false
 var is_arena_combatant: bool = false
@@ -147,6 +149,27 @@ var captive_resistance: float = 0.0
 var food_offer_cd: float = 0.0
 var food_offer_count: int = 0
 var captive_missed_rations: int = 0
+
+# O14 Living Tribe state: dynamic needs, traits, housing bed slot, relaxation, and personal history
+var hunger: float = 85.0
+var energy: float = 90.0
+var social: float = 75.0
+var personality_traits: Array[String] = []
+var home_hut_pos: Vector3 = Vector3.ZERO
+var bed_slot_index: int = -1
+var relax_activity: String = ""
+var _relax_timer: float = 0.0
+var _social_tick_cd: float = 0.0
+var personal_history: Array[String] = []
+
+
+func add_history(entry: String) -> void:
+	if entry.is_empty():
+		return
+	var stamped := "Day %d: %s" % [int(GameState.day_count), entry]
+	personal_history.append(stamped)
+	if personal_history.size() > 8:
+		personal_history.remove_at(0)
 
 
 func is_out_of_commission() -> bool:
@@ -382,6 +405,21 @@ func setup(p_params: Dictionary) -> void:
 	food_offer_count = maxi(0, int(p_params.get("food_offer_count", 0)))
 	captive_missed_rations = clampi(int(p_params.get("captive_missed_rations", 0)), 0, FeralRecruitment.CAPTIVE_MAX_MISSED_RATIONS)
 
+	if p_params.has("personality_traits") and typeof(p_params["personality_traits"]) == TYPE_ARRAY:
+		personality_traits.clear()
+		for tr in p_params["personality_traits"]:
+			personality_traits.append(str(tr))
+	elif personality_traits.is_empty():
+		personality_traits = NPCBrain.generate_traits(GameState.campaign_seed, unit_id)
+	hunger = clampf(float(p_params.get("hunger", 85.0)), 0.0, 100.0)
+	energy = clampf(float(p_params.get("energy", 90.0)), 0.0, 100.0)
+	social = clampf(float(p_params.get("social", 75.0)), 0.0, 100.0)
+	home_hut_pos = p_params.get("home_hut_pos", Vector3.ZERO)
+	bed_slot_index = int(p_params.get("bed_slot_index", -1))
+	relax_activity = ""
+	_relax_timer = 0.0
+	_social_tick_cd = 0.0
+
 	if p_params.has("unit_name") and str(p_params["unit_name"]) != "":
 		unit_name = str(p_params["unit_name"])
 	else:
@@ -426,6 +464,8 @@ func _exit_tree() -> void:
 		GroundRiding.release(self)
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
+	if GameState != null and GameState.activity_registry != null:
+		GameState.activity_registry.release_unit(unit_id)
 	_clear_crop_job()
 	_clear_fishing_job()
 	_clear_gather_job()
@@ -866,6 +906,9 @@ func enter_wounded_state(attacker_faction: int = -3) -> void:
 	downed_by_faction = attacker_faction
 	is_revolting = false
 	is_wounded = true
+	relax_activity = ""
+	if GameState.activity_registry != null:
+		GameState.activity_registry.release_unit(unit_id)
 	is_healing_in_shack = false
 	being_rescued = false
 	_rescue_shaman = null
@@ -1222,6 +1265,10 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	if bonded_mount_id > 0:
 		GroundRiding.release(self)
 	is_dead = true
+	if GameState.activity_registry != null:
+		GameState.activity_registry.release_unit(unit_id)
+	if GameState.social_system != null and not is_arena_opponent and not has_meta("shrine_opponent"):
+		GameState.social_system.on_unit_died(GameState, self)
 	_refresh_wound_indicator()
 	_clear_embedded_projectiles()
 	if _overhaul_route != null:
@@ -1400,6 +1447,9 @@ func set_role_and_class(new_role: int, new_warrior_class: int = -1) -> void:
 	_carry_amount = 0.0
 	_work_timer = 0.0
 	_active_craft_item = ""
+	relax_activity = ""
+	if GameState.activity_registry != null:
+		GameState.activity_registry.release_unit(unit_id)
 	if faction_id == 0 and GameState.game_active and not is_leader:
 		GameState.tutorial_assigned_role = true
 	if role == GameData.Role.WARRIOR:
@@ -1530,6 +1580,8 @@ func _physics_process(delta: float) -> void:
 	if is_leader and faction_id != 0:
 		_refresh_negotiation_prompt()
 	_process_combat_wounds(sim_dt)
+	if not is_wounded and not is_arena_opponent and not has_meta("shrine_opponent") and faction_id >= 0 and faction_id != 5:
+		NPCBrain.tick_needs(self, sim_dt, _is_working_this_frame, not relax_activity.is_empty() and relax_activity != "RELAX_SLEEP", relax_activity == "RELAX_SLEEP")
 
 	_nav_repath_cd = maxf(0.0, _nav_repath_cd - sim_dt)
 	if _overhaul_route != null:

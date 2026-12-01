@@ -44,6 +44,19 @@ static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> voi
 	unit.bonded_mount_id = int(snapshot.get("bonded_mount_id", 0))
 	unit.riding_drill = float(snapshot.get("riding_drill", 0.0))
 	unit.scout_task = (snapshot.get("scout_task", {}) as Dictionary).duplicate()
+	unit.hunger = clampf(float(snapshot.get("hunger", 85.0)), 0.0, 100.0)
+	unit.energy = clampf(float(snapshot.get("energy", 90.0)), 0.0, 100.0)
+	unit.social = clampf(float(snapshot.get("social", 75.0)), 0.0, 100.0)
+	unit.home_hut_pos = snapshot.get("home_hut_pos", Vector3.ZERO)
+	unit.bed_slot_index = int(snapshot.get("bed_slot_index", -1))
+	if snapshot.has("personality_traits") and typeof(snapshot["personality_traits"]) == TYPE_ARRAY:
+		unit.personality_traits.clear()
+		for tr in snapshot["personality_traits"]:
+			unit.personality_traits.append(str(tr))
+	if snapshot.has("personal_history") and typeof(snapshot["personal_history"]) == TYPE_ARRAY:
+		unit.personal_history.clear()
+		for h in snapshot["personal_history"]:
+			unit.personal_history.append(str(h))
 	unit.hp = clampf(float(snapshot["hp"]), 0.0, unit.max_hp)
 	unit._update_hp_bar()
 
@@ -130,4 +143,17 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 			snapshot["captive_missed_rations"] = unit.captive_missed_rations
 		elif unit.feral_state == "subdued":
 			snapshot["captive_resistance"] = unit.captive_resistance
+	if not is_equal_approx(unit.hunger, 85.0):
+		snapshot["hunger"] = snappedf(unit.hunger, 0.1)
+	if not is_equal_approx(unit.energy, 90.0):
+		snapshot["energy"] = snappedf(unit.energy, 0.1)
+	if not is_equal_approx(unit.social, 75.0):
+		snapshot["social"] = snappedf(unit.social, 0.1)
+	if unit.home_hut_pos != Vector3.ZERO and unit.bed_slot_index >= 0:
+		snapshot["home_hut_pos"] = CampaignSave.pack_position(unit.home_hut_pos)
+		snapshot["bed_slot_index"] = unit.bed_slot_index
+	if not unit.personality_traits.is_empty():
+		snapshot["personality_traits"] = unit.personality_traits.duplicate()
+	if not unit.personal_history.is_empty():
+		snapshot["personal_history"] = unit.personal_history.duplicate()
 	return snapshot

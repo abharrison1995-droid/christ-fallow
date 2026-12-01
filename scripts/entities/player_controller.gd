@@ -1485,10 +1485,23 @@ func _try_interact_or_harvest() -> void:
 	if _try_livestock_interaction():
 		return
 
+	# 0.5 Physical Sleep at Sleeping Hut or Campfire bedroll when Exhausted (O14A)
+	var daily_cycle_script := load("res://scripts/core/daily_cycle.gd")
+	if GameState.is_exhausted and daily_cycle_script != null:
+		var sleep_spot: Dictionary = daily_cycle_script.find_sleep_spot(GameState, leader_unit.global_position)
+		if not sleep_spot.is_empty():
+			var sleep_res: Dictionary = GameState.sleep_until_dawn()
+			if bool(sleep_res.get("ok", false)):
+				_play_ui_sfx("ui_click", 0.04)
+			return
+
 	# 1. Direct assist on unfinished blueprint nearby (takes priority over roaming ferals)
 	for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_CONSTRUCTION_ASSIST + 0.5):
 		if int(b.get("faction_id")) == 0 and b.get("is_constructed") != true:
 			if leader_unit.global_position.distance_to((b as Node3D).global_position) <= Layout.SCAN_RANGE_CONSTRUCTION_ASSIST:
+				if daily_cycle_script != null and not daily_cycle_script.can_perform_progression_action(GameState, 0):
+					GameState.push_log(daily_cycle_script.exhaustion_message("build"), "warning")
+					return
 				if _harvest_cd > 0.0:
 					return
 				_harvest_cd = 0.45
@@ -1549,6 +1562,9 @@ func _try_interact_or_harvest() -> void:
 				best_d = d
 				best_node = n
 		if best_node != null:
+			if daily_cycle_script != null and not daily_cycle_script.can_perform_progression_action(GameState, 0):
+				GameState.push_log(daily_cycle_script.exhaustion_message("harvest"), "warning")
+				return
 			_harvest_cd = 0.45
 			GameState.tutorial_harvested = true
 			GameState.tutorial_harvest_count += 1
@@ -1577,6 +1593,19 @@ func _try_interact_or_harvest() -> void:
 				CombatVFX.spawn_damage_popup(leader_unit, str(hy["label"]), hy["col"], 0.95)
 				GameState.push_log("%s %s." % [hy["verb"], hy["label"]], "info")
 			_notify_tutorial_progress()
+			return
+
+	# 3. Evening / Night Sleep at Sleeping Hut or Campfire bedroll (O14A)
+	if daily_cycle_script != null:
+		var evening_spot: Dictionary = daily_cycle_script.find_sleep_spot(GameState, leader_unit.global_position)
+		if not evening_spot.is_empty():
+			var sleep_err: String = daily_cycle_script.can_sleep_now(GameState)
+			if sleep_err.is_empty():
+				var ev_res: Dictionary = GameState.sleep_until_dawn()
+				if bool(ev_res.get("ok", false)):
+					_play_ui_sfx("ui_click", 0.04)
+			elif float(GameState.time_of_day) >= 17.0:
+				GameState.push_log(sleep_err, "info")
 
 
 func _try_livestock_interaction() -> bool:

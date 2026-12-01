@@ -353,8 +353,33 @@ func update_live_values() -> void:
 		arena_extra += "\n[Arena Champion (+15 HP, +10% DMG)]"
 	if is_ooc:
 		arena_extra += "\n[Out of Commission · Recovering (%ds)]" % maxi(1, int(ceilf(rec_rem))) if rec_rem > 0.0 else "\n[Out of Commission · Recovering]"
-	_insp_stats_lbl.text = "Weapon: %s\nArmor Gear: %s\nClose-Quarters Dmg: %.1f (Base %.1f, Rank %d/5)\nRanged Dmg: %.1f (Base %.1f, Rank %d/5)\n%s\nArmor: %.0f | Speed: %.1f | Gear Tier %d%s" % [
-		w_line, a_line, cq_dmg, b_cq, m_rk, rng_dmg, b_rng, r_rk, training_text, arm, spd, w_tier, arena_extra
+	var living_extra := ""
+	var traits_v: Variant = u.get("personality_traits")
+	if traits_v is Array and not (traits_v as Array).is_empty():
+		living_extra += "\nTraits: %s" % ", ".join(PackedStringArray(traits_v))
+	if int(u.get("faction_id")) >= 0:
+		living_extra += "\nNeeds: Food %.0f%% · Energy %.0f%% · Social %.0f%%" % [
+			float(u.get("hunger")), float(u.get("energy")), float(u.get("social")),
+		]
+	if GameState.social_system != null:
+		var rels: Array[Dictionary] = GameState.social_system.top_relationships_for(int(u.get("unit_id")), 2)
+		if not rels.is_empty():
+			var rel_parts: PackedStringArray = PackedStringArray()
+			for r in rels:
+				var oid: int = int(r["other_id"])
+				var oname := "#%d" % oid
+				if GameState.units_container != null:
+					for other_u in GameState.units_container.get_children():
+						if is_instance_valid(other_u) and int(other_u.get("unit_id")) == oid:
+							oname = str(other_u.get("unit_name"))
+							break
+				rel_parts.append("%s (%s)" % [oname, str(r["tier"]).capitalize()])
+			living_extra += "\nBonds: %s" % ", ".join(rel_parts)
+	var hist_v: Variant = u.get("personal_history")
+	if hist_v is Array and not (hist_v as Array).is_empty():
+		living_extra += "\nHistory: %s" % str((hist_v as Array)[-1])
+	_insp_stats_lbl.text = "Weapon: %s\nArmor Gear: %s\nClose-Quarters Dmg: %.1f (Base %.1f, Rank %d/5)\nRanged Dmg: %.1f (Base %.1f, Rank %d/5)\n%s\nArmor: %.0f | Speed: %.1f | Gear Tier %d%s%s" % [
+		w_line, a_line, cq_dmg, b_cq, m_rk, rng_dmg, b_rng, r_rk, training_text, arm, spd, w_tier, arena_extra, living_extra
 	]
 
 	var editable := GameState.can_assign_player_role(u)
