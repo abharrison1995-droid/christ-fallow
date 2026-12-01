@@ -2,6 +2,7 @@ extends Node3D
 
 const Wildlife = preload("res://scripts/entities/wildlife_entity.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
+const Flight = preload("res://scripts/entities/flight_controller.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
@@ -669,7 +670,33 @@ func _spawn_rival_colonies() -> void:
 			fc.spawn_colonist(camp + Vector3(-4.5 + float(c_i) * 2.5, 0.0, -2.5), lin, GameData.Gender.FEMALE if c_i % 2 == 0 else GameData.Gender.MALE, c_role, false)
 
 
+## True when the final descent of a flight has collision to land on.
+func landing_ready(point: Vector3) -> bool:
+	return not is_instance_valid(_terrain) or _terrain.collision_covers(point)
+
+
+## A campaign saved in flight comes back with the flyer landed.
+func _land_saved_flyers(save: Dictionary) -> void:
+	var footprints := []
+	for entry: Dictionary in save.get("wildlife", []):
+		if entry.get("flight_state", "grounded") != "airborne":
+			continue
+		if footprints.is_empty():
+			for building: Dictionary in save["buildings"]:
+				footprints.append([building["pos"], float(GameData.BUILDINGS[building["building_type"]]["radius"]) + 2.0])
+		var spot := Flight.safe_ground(entry["pos"], int(entry["owner_faction"]), footprints)
+		entry["pos"] = spot
+		entry["flight_state"] = "grounded"
+		var rider_id := int(entry.get("rider_unit_id", 0))
+		if rider_id == 0:
+			continue
+		for unit: Dictionary in save["units"]:
+			if int(unit["unit_id"]) == rider_id:
+				unit["pos"] = spot
+
+
 func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
+	_land_saved_flyers(save)
 	var focus := GameState.valley_layout.camp_position(0)
 	for unit in save["units"]:
 		if unit["faction_id"] == 0 and unit.get("is_leader", false):

@@ -189,6 +189,8 @@ func _draw() -> void:
 					Cartography.draw_pictogram(self, "shaman_shack", mp, 15.0)
 				"RIVER_FISH_WEIR":
 					Cartography.draw_pictogram(self, "fish_weir", mp, 15.0)
+				"SKY_ROOST":
+					Cartography.draw_pictogram(self, "sky_roost", mp, 15.0)
 				"OUTPOST":
 					Cartography.draw_pictogram(self, "outpost", mp, 15.0, col)
 				"SACRED_TOTEM":
@@ -284,6 +286,9 @@ func _draw() -> void:
 				var c := Color(0.20, 0.54, 0.88) if int(u.get("role")) == GameData.Role.WARRIOR else Color(0.24, 0.66, 0.34)
 				_queue_dot(mp, 3.1, Cartography.INK)
 				_queue_dot(mp, 2.2, c)
+				if u.get("airborne") == true:
+					_flush_dots()
+					Cartography.draw_wings(self, mp, 7.0)
 			elif fid == -1:
 				_queue_dot(mp, 2.8, Cartography.INK)
 				_queue_dot(mp, 2.0, Color(0.92, 0.82, 0.30))
@@ -490,6 +495,8 @@ func _draw_leader_heading(leader: Node3D, mp: Vector2) -> void:
 	draw_circle(mp, 4.8, Cartography.INK)
 	draw_circle(mp, 3.6, Color(1.0, 0.90, 0.25))
 	draw_circle(mp, 1.8, Color.WHITE)
+	if leader.get("airborne") == true:
+		Cartography.draw_wings(self, mp, 11.0)
 
 
 func _draw_arena_combatant_marker(mp: Vector2, is_ally: bool) -> void:

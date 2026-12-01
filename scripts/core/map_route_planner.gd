@@ -1,6 +1,8 @@
 extends RefCounted
 ## Plans World Map and auto-travel routes from navigation data without revealing unseen passes or fords.
 
+const Farming = preload("res://scripts/core/farming_rules.gd")
+
 const SAMPLE_STEP_M := 10.0
 const REFERENCE_WALK_SPEED := 6.0
 const MIN_ENDPOINT_DIST_SQ := 0.01
@@ -18,7 +20,9 @@ static func plan_route(state: Node, from_world: Vector3, to_world: Vector3) -> D
 
 	var grounded_from: Vector3 = _ground(nav, from_world)
 	var grounded_to: Vector3 = _ground(nav, to_world)
-	var raw_waypoints: PackedVector3Array = _compute_waypoints(nav, grounded_from, grounded_to)
+	var raw_waypoints := PackedVector3Array([grounded_to])
+	if not _chieftain_flies(state):
+		raw_waypoints = _compute_waypoints(nav, grounded_from, grounded_to)
 	var world_path: PackedVector3Array = _build_world_path(grounded_from, raw_waypoints, grounded_to)
 
 	var seg_result: Dictionary = _build_segments(world_path, exploration if fog_enabled else null)
@@ -174,11 +178,18 @@ static func _rides_large_mount(state: Node) -> bool:
 	return is_instance_valid(leader) and leader.get("is_on_large_mount") == true
 
 
+static func _chieftain_flies(state: Node) -> bool:
+	var leader: Variant = state.get_faction_leader(0) if state != null and state.has_method("get_faction_leader") else null
+	return is_instance_valid(leader) and leader.get("airborne") == true
+
+
 static func _chieftain_speed_info(state: Node) -> Dictionary:
 	var speed: float = REFERENCE_WALK_SPEED
 	var mode: String = "foot"
 	if state == null:
 		return {"speed": speed, "mode": mode}
+	if _chieftain_flies(state):
+		return {"speed": Farming.FLIGHT_SPEED, "mode": "flying"}
 	if state.has_method("get_faction_leader"):
 		var leader: Node = state.get_faction_leader(0)
 		if is_instance_valid(leader) and leader.get("move_speed") != null:

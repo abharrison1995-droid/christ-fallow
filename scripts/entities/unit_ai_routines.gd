@@ -7,6 +7,7 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
+const Flight = preload("res://scripts/entities/flight_controller.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 
 enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH, OUTPOST }
@@ -804,7 +805,7 @@ static func find_enemy_near_point(u, point: Vector3, radius: float) -> Node:
 			hostility[other_faction] = GameState.is_hostile(faction, other_faction)
 		if not hostility[other_faction]:
 			continue
-		if other.is_dead or other.is_wounded:
+		if other.is_dead or other.is_wounded or not Flight.may_target(u, other):
 			continue
 		if arena_active and not ArenaRules.allows_attack(u, other):
 			continue
@@ -850,6 +851,8 @@ static func _is_valid_self_defense_target(target: Variant) -> bool:
 		return false
 	var target_node: Node = target as Node
 	if target_node.get("is_dead") == true or target_node.get("is_wounded") == true or target_node.get("is_destroyed") != null:
+		return false
+	if target_node.get("airborne") == true and Flight.out_of_reach(target_node):
 		return false
 	return true
 

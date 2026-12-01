@@ -828,6 +828,10 @@ static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String,
 				trough.size = Vector3(1.46, 0.24, 0.55)
 				mf.add_mesh(root, trough, Vector3(-1.2, 0.17, -1.68), th_mat)
 
+		"SKY_ROOST":
+			_build_sky_roost(mf, root, stage, {"wood": w_mat, "dark": dw_mat, "thatch": th_mat, "hide": hd_mat,
+				"ash": ash_mat, "char": char_mat, "stone": stone_mat, "banner": banner_mat})
+
 		"STORAGE_PIT":
 			if stage == 3:
 				var mound := CylinderMesh.new()
@@ -1392,9 +1396,18 @@ static func _build_mount_blockout(mf: Node, pivot: Node3D, species: String) -> v
 	var head := Vector3(0, 1.43, 1.51) if triceratops else (Vector3(0, 2.35, 0.86) if pterosaur else Vector3(0, 1.35, 0.55))
 	var head_size := Vector3(1.16, 0.82, 0.93) if triceratops else (Vector3(0.38, 0.40, 0.65) if pterosaur else Vector3(0.31, 0.37, 0.40))
 	_apex_shape(mf, pivot, body, body_size, coat)
-	_apex_shape(mf, pivot, head, head_size, coat if triceratops else trim)
 	_add_zone_marker(pivot, "Body", body_size * 0.92, body)
-	_add_zone_marker(pivot, "Head", head_size, head)
+	# A flyer stretches its neck from this hinge in the air.
+	var front := pivot
+	var hinge := Vector3.ZERO
+	if not triceratops:
+		hinge = body.lerp(head, 0.25)
+		front = Node3D.new()
+		front.name = "FlightNeck"
+		front.position = hinge
+		pivot.add_child(front)
+	_apex_shape(mf, front, head - hinge, head_size, coat if triceratops else trim)
+	_add_zone_marker(front, "Head", head_size, head - hinge)
 	for side in [-1.0, 1.0]:
 		var side_name := "L" if side < 0.0 else "R"
 		for row in ([-1.0, 1.0] if triceratops or pterosaur else [0.0]):
@@ -1410,22 +1423,96 @@ static func _build_mount_blockout(mf: Node, pivot: Node3D, species: String) -> v
 			var wing := _apex_shape(mf, pivot, body + Vector3(side * body_size.x * 0.47, -0.05, -0.14),
 				Vector3(0.31, 0.57, body_size.z * 1.32), trim)
 			wing.rotation_degrees.z = side * 22.0
+			wing.name = "FoldedWing_" + side_name
+			_add_spread_wing(mf, pivot, body + Vector3(side * body_size.x * 0.36, body_size.y * 0.16, 0.0),
+				side, 4.3 if pterosaur else 2.4, body_size.z * (0.86 if pterosaur else 0.96), coat, trim)
 	if triceratops:
 		_apex_shape(mf, pivot, Vector3(0, 1.68, 1.06), Vector3(1.66, 1.12, 0.38), trim)
 		_mount_taper(mf, pivot, Vector3(0, 1.36, 1.85), Vector3(0, 1.66, 2.16), 0.13, ivory)
 		_mount_taper(mf, pivot, Vector3(0, 1.20, -1.07), Vector3(0, 0.77, -2.09), 0.31, coat)
 	else:
-		var neck := _apex_shape(mf, pivot, body.lerp(head, 0.64), Vector3(head_size.x, body.distance_to(head), head_size.x), coat)
+		var neck := _apex_shape(mf, front, body.lerp(head, 0.64) - hinge, Vector3(head_size.x, body.distance_to(head), head_size.x), coat)
 		neck.rotation.x = atan2(head.z - body.z, head.y - body.y)
-		var bill := head + Vector3(0, -0.06, head_size.z * 0.32)
-		_mount_taper(mf, pivot, bill, bill + Vector3(0, -0.11, 0.80 if pterosaur else 0.31), 0.17 if pterosaur else 0.10, ivory)
+		var bill := head - hinge + Vector3(0, -0.06, head_size.z * 0.32)
+		_mount_taper(mf, front, bill, bill + Vector3(0, -0.11, 0.80 if pterosaur else 0.31), 0.17 if pterosaur else 0.10, ivory)
 		if pterosaur:
-			_mount_taper(mf, pivot, head + Vector3(0, 0.10, -0.17), head + Vector3(0, 0.36, -0.59), 0.12, trim)
+			_mount_taper(mf, front, head - hinge + Vector3(0, 0.10, -0.17), head - hinge + Vector3(0, 0.36, -0.59), 0.12, trim)
 	var seat_offset: Vector3 = Farming.BLOCKOUT_SEATS[species]
 	var seat := Marker3D.new()
 	seat.name = "Seat"
 	seat.position = pivot.basis.inverse() * seat_offset
 	pivot.add_child(seat)
+
+
+## A wing for flight, hinged at the shoulder and hidden on the ground.
+static func _add_spread_wing(mf: Node, pivot: Node3D, shoulder: Vector3, side: float, span: float, chord: float,
+		arm: Material, membrane: Material) -> void:
+	var wing := Node3D.new()
+	wing.name = "FlightWing_" + ("L" if side < 0.0 else "R")
+	wing.position = shoulder
+	wing.visible = false
+	pivot.add_child(wing)
+	_apex_shape(mf, wing, Vector3(side * span * 0.27, 0.0, 0.0), Vector3(span * 0.62, 0.12, chord), membrane)
+	_apex_shape(mf, wing, Vector3(side * span * 0.71, 0.02, -chord * 0.10), Vector3(span * 0.58, 0.09, chord * 0.62), membrane)
+	_mount_taper(mf, wing, Vector3(0.0, 0.05, chord * 0.30), Vector3(side * span, 0.06, chord * 0.10), 0.11, arm)
+
+
+static func _build_sky_roost(mf: Node, root: Node3D, stage: int, mats: Dictionary) -> void:
+	var base := CylinderMesh.new()
+	base.top_radius = 2.2
+	base.bottom_radius = 2.6
+	base.height = 0.5
+	base.radial_segments = 9
+	mf.add_mesh(root, base, Vector3(0, 0.25, 0), mats["stone"])
+	var mast := CylinderMesh.new()
+	mast.top_radius = 0.20
+	mast.bottom_radius = 0.42
+	mast.height = 1.4 if stage == 3 else 5.2
+	mast.radial_segments = 7
+	mf.add_mesh(root, mast, Vector3(0, 0.5 + mast.height * 0.5, 0), mats["char"] if stage == 3 else mats["dark"])
+	if stage == 3:
+		var fallen := BoxMesh.new()
+		fallen.size = Vector3(3.6, 0.22, 0.24)
+		mf.add_mesh(root, fallen, Vector3(0.8, 0.62, 0.9), mats["char"], Vector3(0, 32, 6))
+		return
+	var arm := CylinderMesh.new()
+	arm.top_radius = 0.10
+	arm.bottom_radius = 0.17
+	arm.height = 2.9
+	arm.radial_segments = 5
+	var rest := BoxMesh.new()
+	rest.size = Vector3(1.5, 0.18, 0.22)
+	var brace := CylinderMesh.new()
+	brace.top_radius = 0.08
+	brace.bottom_radius = 0.11
+	brace.height = 2.5
+	brace.radial_segments = 5
+	var pad := CylinderMesh.new()
+	pad.top_radius = 0.72
+	pad.bottom_radius = 0.80
+	pad.height = 0.16
+	pad.radial_segments = 8
+	# One perch per flyer. A badly damaged Roost has lost two of them.
+	for i in range(4 if stage < 2 else 2):
+		var angle := TAU * (float(i) + 0.5) / 4.0
+		var out := Vector3(sin(angle), 0.0, cos(angle))
+		var level := 2.5 + 0.7 * float(i % 2)
+		var beam: MeshInstance3D = mf.add_mesh(root, arm, out * 1.45 + Vector3.UP * level, mats["wood"])
+		beam.quaternion = Quaternion(Vector3.UP, out)
+		var strut: MeshInstance3D = mf.add_mesh(root, brace, out * 1.15 + Vector3.UP * (level - 1.0), mats["dark"])
+		strut.quaternion = Quaternion(Vector3.UP, (out * 1.8 + Vector3.UP * 1.6).normalized())
+		mf.add_mesh(root, rest, out * 2.8 + Vector3.UP * level, mats["wood"], Vector3(0, rad_to_deg(angle), 0))
+		mf.add_mesh(root, pad, out * 1.5 + Vector3.UP * 0.58, mats["thatch"])
+	var crown := CylinderMesh.new()
+	crown.top_radius = 0.08
+	crown.bottom_radius = 0.62
+	crown.height = 0.9
+	crown.radial_segments = 7
+	if stage < 2:
+		mf.add_mesh(root, crown, Vector3(0, 6.0, 0), mats["thatch"])
+	var banner := BoxMesh.new()
+	banner.size = Vector3(0.06, 1.2, 0.7)
+	mf.add_mesh(root, banner, Vector3(0, 4.6, 0.55), mats["banner"])
 
 
 static func _mount_taper(mf: Node, parent: Node3D, base: Vector3, tip: Vector3, radius: float, material: Material) -> void:

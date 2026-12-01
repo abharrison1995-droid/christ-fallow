@@ -99,7 +99,9 @@ static func _update_camera(controller: Node, delta: float) -> void:
 	if controller.is_first_person:
 		var yaw_r := deg_to_rad(controller.cam_yaw)
 		var horiz_fwd := Vector3(-sin(yaw_r), 0.0, -cos(yaw_r))
-		leader_unit.rotation.y = yaw_r
+		var airborne: bool = controller.is_airborne()
+		if not airborne:
+			leader_unit.rotation.y = yaw_r
 		var reduced_motion: bool = (Preferences.get_value("reduced_motion") == true)
 		var horiz_speed := Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length()
 		var speed_ratio := horiz_speed / maxf(leader_unit.move_speed, 1.0)
@@ -110,6 +112,10 @@ static func _update_camera(controller: Node, delta: float) -> void:
 			bob_y = sin(controller._fp_bob_time) * 0.045 * minf(speed_ratio, 1.3)
 		var eye_h: float = leader_unit.get_eye_height()
 		var fwd_offset := -0.24 if mounted else 0.14
+		if mounted:
+			var eye: Vector3 = controller._mounted_animal.mount_profile.get("fp_eye", Vector3.ZERO)
+			eye_h += eye.y
+			fwd_offset -= eye.z
 		var eye_pos: Vector3 = leader_unit.global_position + Vector3(0.0, eye_h + bob_y, 0.0) + horiz_fwd * fwd_offset
 		if nav != null:
 			eye_pos.y = maxf(eye_pos.y, nav.ground(eye_pos).y + 0.20)
@@ -119,10 +125,13 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		var cp := cos(pitch_r)
 		var look_dir := Vector3(-sin(yaw_r) * cp, sin(pitch_r), -cos(yaw_r) * cp).normalized()
 		camera.look_at(eye_pos + look_dir, Vector3.UP)
+		if airborne:
+			camera.rotate_object_local(Vector3.BACK, controller._mounted_animal.flight.camera_roll())
 		if fp_viewmodel.has_stale_gear(leader_unit):
 			fp_viewmodel.setup_for_leader(leader_unit)
 		fp_viewmodel.show()
-		fp_viewmodel.update_viewmodel(delta, speed_ratio, mounted, controller._javelin_cd, reduced_motion, controller._chieftain_combat)
+		fp_viewmodel.update_viewmodel(delta, 0.0 if airborne else speed_ratio, mounted, controller._javelin_cd, reduced_motion,
+			controller._chieftain_combat, airborne)
 		return
 
 	var distance: float = controller.target_cam_distance

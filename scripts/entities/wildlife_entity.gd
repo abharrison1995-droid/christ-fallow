@@ -3,6 +3,7 @@ extends CharacterBody3D
 const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
+const Flight = preload("res://scripts/entities/flight_controller.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
@@ -48,6 +49,10 @@ var missed_rations := 0
 var mount_stamina := 1.0
 var flight_state := "grounded"
 var flight_stamina := 1.0
+var flight: Flight
+var _flight_wings: Array[Node] = []
+var _folded_wings: Array[Node] = []
+var _flight_neck: Node3D
 var _nests_in_wild := false
 var ring_scale: float = 1.0
 var pen_position: Variant = null
@@ -184,6 +189,10 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	if not mount_profile.is_empty():
 		_setup_rider_seat()
 	if _nests_in_wild:
+		flight = Flight.new()
+		_flight_wings = _animal_pivot.find_children("FlightWing_*", "Node3D", false, false)
+		_folded_wings = _animal_pivot.find_children("FoldedWing_*", "Node3D", false, false)
+		_flight_neck = _animal_pivot.get_node_or_null("FlightNeck") as Node3D
 		var nest := MeshFactory.build_flyer_nest(animal_type)
 		add_child(nest)
 
@@ -266,6 +275,7 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 		is_aggro = false
 		flees_when_hit = false
 		_sync_livestock_size()
+		Husbandry.leave_nest(self)
 	set_rider(int(snapshot.get("rider_unit_id", 0)))
 
 
@@ -369,12 +379,14 @@ func sync_ridden_transform(leader: Node3D, move_velocity: Vector3, delta: float)
 	_knockback_vel = Vector3.ZERO
 	GameState.spatial_index.update_wildlife(self)
 	_update_wildlife_animation(delta)
+	if flight != null and not flight.airborne():
+		Flight.rest(self, leader, delta)
 	var seat_position := _animal_pivot.to_global(_seat_offset)
 	if _seat_bone >= 0:
 		seat_position = _seat_skeleton.to_global(_seat_skeleton.get_bone_global_pose(_seat_bone) * _seat_offset)
 	leader.update_rider_seat(leader.to_local(seat_position))
 	var overhaul := GameState.get_overhaul_navigation()
-	if overhaul != null and delta > 0.0:
+	if overhaul != null and delta > 0.0 and not Flight.is_airborne(self):
 		if _overhaul_motion == null:
 			_overhaul_motion = OverhaulMotion.new()
 		_overhaul_motion.ridden_contact(self, overhaul, delta)
@@ -444,7 +456,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	if weapon.has("damage_type"):
 		match zone:
 			HitZones.Zone.HEAD:
-				amount *= 1.25
+				amount *= Farming.FRILL_HEAD_MULT if animal_type == "TRICERATOPS" else 1.25
 			HitZones.Zone.LEGS:
 				amount *= 0.80
 			HitZones.Zone.BODY:
@@ -487,6 +499,10 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 			and attacker is CharacterBody3D and attacker.get("unit_id") != null:
 		_set_aggro_target(attacker)
 
+	if hp <= 0.0 and Flight.is_airborne(self):
+		hp = 1.0
+		refresh_health_bar()
+		flight.start_dying(attacker, attacker_faction)
 	if hp <= 0.0:
 		_die(attacker, attacker_faction)
 
@@ -591,6 +607,11 @@ func _update_wildlife_animation(delta: float) -> void:
 		_hit_flash_timer -= delta
 		if _hit_flash_timer <= 0.0:
 			CombatVFX.apply_overlay_recursive(_visual_root, null)
+	if flight != null:
+		flight.pose(self, delta)
+		if flight.airborne():
+			_knockback_vel = Vector3.ZERO
+			return
 	if _knockback_vel.length_squared() > 0.04:
 		move_and_collide(_knockback_vel * delta)
 		_clamp_to_world_bounds()
@@ -650,6 +671,8 @@ func _physics_process(delta: float) -> void:
 		_process_dead_wildlife(delta)
 		return
 	if rider_unit_id > 0:
+		if Flight.is_airborne(self):
+			Husbandry._find_home(self, delta)
 		return
 
 	var focus_d2 := HumanRagdoll.focus_distance_squared(self, GameState.get_faction_leader(0))
@@ -673,6 +696,16 @@ func _physics_process(delta: float) -> void:
 	Husbandry.advance_maturity(self, delta)
 	if owner_faction >= 0 and mount_stamina < 1.0:
 		MountedCombat.rest(self, delta)
+	if flight != null and owner_faction >= 0:
+		flight.riderless_tick(self, delta)
+		if flight.airborne():
+			Husbandry._find_home(self, delta)
+			_update_wildlife_animation(delta)
+			return
+		if not is_dead:
+			Flight.rest(self, null, delta)
+	if is_dead:
+		return
 	if focus_d2 <= 60.0 * 60.0:
 		_refresh_interaction_label()
 		_update_wildlife_animation(delta)
@@ -703,7 +736,8 @@ func _physics_process(delta: float) -> void:
 		desired_vel = _flee_dir * move_speed * 1.25
 	else:
 		if typeof(_target_unit) != TYPE_NIL and (not is_instance_valid(_target_unit) or not ArenaRules.allows_attack(self, _target_unit) \
-				or _target_unit.is_dead or _target_unit.is_wounded or not _in_home_range(_target_unit.global_position) \
+				or _target_unit.is_dead or _target_unit.is_wounded or Flight.out_of_reach(_target_unit) \
+				or not _in_home_range(_target_unit.global_position) \
 				or global_position.distance_to(_target_unit.global_position) > 28.0):
 			_set_aggro_target(null)
 
@@ -815,7 +849,8 @@ func _scan_for_prey(radius: float) -> Node:
 	elif GameState.units_container != null:
 		candidates = GameState.units_container.get_children()
 	for u in candidates:
-		if not is_instance_valid(u) or u.get("is_dead") or u.get("is_wounded") or not ArenaRules.allows_attack(self, u):
+		if not is_instance_valid(u) or u.get("is_dead") or u.get("is_wounded") or not ArenaRules.allows_attack(self, u) \
+				or Flight.out_of_reach(u):
 			continue
 		if not is_arena_opponent:
 			var u_fid: int = int(u.get("faction_id"))
@@ -864,7 +899,7 @@ func _perform_attack(target: Node) -> void:
 		if true:
 			for u in stomp_targets:
 				if is_instance_valid(u) and not u.get("is_dead") and not u.get("is_wounded") and ArenaRules.allows_attack(self, u):
-					if global_position.distance_to(u.global_position) <= 4.0:
+					if global_position.distance_to(u.global_position) <= 4.0 and not Flight.out_of_reach(u):
 						MountedCombat.struck(self, u).take_damage(damage, self, -1)
 	else:
 		MountedCombat.struck(self, target).take_damage(damage, self, -1)

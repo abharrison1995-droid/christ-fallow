@@ -7,6 +7,9 @@ const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 
 
 static func enter_build_mode(controller: Node, b_type: String) -> void:
+	if controller.is_airborne():
+		GameState.push_log("Land before placing buildings.", "warning")
+		return
 	controller._chieftain_combat.cancel()
 	controller.blueprint_type = b_type
 	controller.is_build_mode = true

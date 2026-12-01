@@ -157,7 +157,7 @@ static func _flat(offset: Vector3) -> Vector3:
 
 ## Large mounts at speed run over people and small animals. A galloping Triceratops also lowers its horns.
 static func advance_impacts(rider: CharacterBody3D, animal: CharacterBody3D) -> void:
-	if not Farming.is_large_mount(animal.animal_type) or rider.is_staggered():
+	if not Farming.is_large_mount(animal.animal_type) or animal.flight != null or rider.is_staggered():
 		return
 	var ride: MountedSteering = rider._mount_steering
 	var forward := ride.forward()

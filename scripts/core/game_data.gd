@@ -1086,6 +1086,15 @@ const BUILDINGS := {
 		"housing": 0,
 		"radius": 3.2,
 	},
+	"SKY_ROOST": {
+		"name": "Sky Roost",
+		"desc": "Four perches for tamed flyers. Two feedings train a flyer to carry a rider.",
+		"costs": {"wood": 48, "stone": 30, "bone": 12, "heartwood": 4},
+		"build_time": 14.0,
+		"max_hp": 520.0,
+		"housing": 0,
+		"radius": 3.4,
+	},
 	"PALISADE_WALL": {
 		"name": "Log Palisade",
 		"desc": "Sturdy sharpened-log fortification that blocks and slows hostile raiders.",

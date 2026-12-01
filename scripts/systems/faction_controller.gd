@@ -105,7 +105,10 @@ func handle_player_leader_death(dead_leader: Node) -> void:
 		GameState.check_victory_conditions()
 		return
 
-	# Prefer adult warriors, then any adult colonist
+	# Prefer someone on the ground. Then prefer adult warriors, then any adult colonist.
+	var grounded := candidates.filter(func(c: Node) -> bool: return not c.airborne)
+	if not grounded.is_empty():
+		candidates = grounded
 	var successor: Node = candidates[0]
 	for c in candidates:
 		if not c.get("is_child") and c.get("role") == GameData.Role.WARRIOR:

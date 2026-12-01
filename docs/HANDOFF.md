@@ -2,7 +2,7 @@
 
 ## Resume development
 
-Continue on local `overhaul` with O11 Step 8. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
+Continue on local `overhaul` with O11 Step 9. O0–O10 and O13 are complete. The owner approved Crown Ridges at G2, the GV preview, and O10 Candidate B, “Waymarks and Weather,” at G3. GV, O8 and O9 runtime assets are merged. The local `overhaul-o10` tag includes the owner's accepted W30 exception for settlement and battle. O11 Steps 1–2 merged at `18d9766`. Both the Day 2 wipe-out fix (`373044e`) and UI/UX v2 (`7e79aab`) are in the current checkout.
 
 [Mounted units design](O11_DESIGN.md) · [Overhaul plan](OVERHAUL_PLAN.md) · [Agent guide](../AGENTS.md) · [Performance](PERFORMANCE.md) · [Full handoff through the O11 merge](archive/HANDOFF_PRE_O11.md)
 
@@ -16,10 +16,53 @@ Continue on local `overhaul` with O11 Step 8. O0–O10 and O13 are complete. The
 3. **O10 is complete and merged.** Candidate B, "Waymarks and Weather", is in `overhaul` (fast-forward from `codex/o10-candidate-b` at `a533860`), with the settlement work from `codex/o10-settlement`. The owner approved G3 and the W30 exception on 30 November 2026. The owner approved the local `overhaul-o10` tag on 30 November 2026 with Rally's driver errors as a known issue. Nothing is pushed. [Overhaul sweep](archive/HANDOFF_PRE_O11.md#overhaul-sweep-after-the-o10-merge)
    - **Travel passes W30.** The merged build (`mg1-tr`, 20,000 samples) measured 11.4 / 16.0 / 42.4 ms (median / p95 / max) with no hitch over 50 ms and 649 samples over 16.7 ms. [Travel hitches](archive/HANDOFF_PRE_O11.md#travel-hitches)
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](archive/HANDOFF_PRE_O11.md#merged-build) · [Remaining misses](archive/HANDOFF_PRE_O11.md#remaining-misses)
-   - **Next:** continue O11 from Step 8, flight and the Roost. [Step 7 checks](#o11-step-7-checks)
+   - **Next:** continue O11 from Step 9, scouts. [Step 8 checks](#o11-step-8-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](archive/HANDOFF_PRE_O11.md#o10-gate-g3-candidate-b) · [Combined verification](archive/HANDOFF_PRE_O11.md#o10-candidate-b-with-staged-colony-release) · [Crossing review](archive/HANDOFF_PRE_O11.md#o10-crossing-readability)
-4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Step 6 adds large-mount navigation. Step 7 adds mounted combat. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
+4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. Step 3 adds the Level 12 Triceratops, four wild flyer nests and v5 livestock IDs. Step 4 adds warrior bonds, drill and mount rations. Step 5 adds the Riders squad. Step 6 adds large-mount navigation. Step 7 adds mounted combat. Step 8 adds the Sky Roost and chieftain flight. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../scripts/core/farming_rules.gd) · [Current riding verifier](../scripts/tools/verify_farming_taming.gd)
 5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid timer, return-leg disengage, ranged kite speed, and guided pacing defense bugs (3/3 Day 2 probe survival, Day 5 guided pacing `pop=64` / `level=5`, and 6/6 regression suites passing). Commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`, fixing the `campaign_ui --large-ui` Inspector/squad-bar overlap and passing all 11 UI/gameplay suites (`verify_campaign_ui` at 90%, 110%, and 1366×768, `opening_tutorial`, `map_fog` at 90%/110%, `warband_rally`, `first_person_pov`, `combat_feedback`, `farming_taming`, `world_systems`). [Details](#o11-merge-checks)
+
+## O11 Step 8 checks
+
+[`flight_controller.gd`](../scripts/entities/flight_controller.gd) holds one flyer's takeoff, height band, stamina, landing and flight home. It uses the owner's C13–C16 values. These are the implementation choices:
+
+- **Takeoff.** The flyer climbs out at 45° until it reaches 12 m. Building clearance is measured to the building's centre. Takeoff is allowed inside a hostile camp.
+- **Height band.** The flyer rises early for the ground 2 s ahead at any rate it needs, and never goes below 12 m. Above 50 m it comes down by itself. Climbing faster than 0.5 m/s drains stamina at the 1.5 times rate.
+- **Roost.** Perches are four ground spots 6.8 m from the centre. Feeding and the bond reach 8 m. A riderless flyer waits 4 s after a dismount, rests until it has the stamina for the trip and flies to its perch.
+- **Refusals in the air.** Arena entry, bond release and role changes need the rider on the ground. The pterosaur does not trample.
+- **Auto-travel.** The chieftain has arrived within 20 m and then circles.
+- **Reload.** A flyer saved over water, lava or a building restores on the nearest dry ground outside hostile camps. Over the middle of Lake Reedwater that is 521 m away.
+- **Reach.** A Watchtower reaches 22 m and an archer 17.5 m, so both hit a flyer at 14 m. A javelineer's 11.5 m reaches only a flyer that is landing or taking off. Nothing reaches 40 m.
+- **Cockpit.** The body banks and pitches about the saddle. The pterosaur stretches its neck 44° forward in the air, because the upright blockout head covered the horizon in first person.
+- **Detail range.** Airborne player scouts are already left out of both `_detail_sources()` lists, as Step 9 asks.
+- **Healing.** Mount HP does not regenerate yet, so a flyer below 25% HP cannot carry a rider again. The owner chose healing at the pen or Roost (C17), which Step 9 adds.
+
+| Run (`%TEMP%\cfo10w30`) | Result |
+| --- | --- |
+| `s8r1-flight` | Passed 169 checks: Roost, taming, takeoff, height band, stamina, landings, refusals, sight, combat and airborne reload |
+| `s8r1-flight_pov-screens`, `s8r1-flight_pov-largeuiscreens` | Passed 89 checks at 90% and 110% UI scale, with captures of both flyers in both views |
+| `s8r2-mounted_units`, `s8r2-mounted_units-largeui` | Passed 140 checks at 90% and 110% UI scale |
+| `s8r3-farming_taming`, `s8r3-perks_leveling` | Passed, with the flyers in the mount, taming and Perks rows |
+| `s8r2-first_person_pov` | Passed |
+| `s8r2-campaign_save` | Passed 214 checks |
+| `s8r2-campaign_ui`, `s8r2-campaign_ui-largeui` | Passed at 90% and 110% UI scale |
+| `s8r2-world_systems` | Passed 272 checks, with Vulkan buffer errors |
+| `s8r2-map_fog`, `s8r2-warband_rally` | Passed 123 and 50 checks |
+| `s8r2-equipment_system`, `s8r2-arena_trials` | Passed 221 and 135 checks |
+| `s8r2-overhaul_navigation`, `s8r2-overhaul_grounding` | Passed |
+| `s8r2-chieftain_combat`, `s8r2-downed_combat`, `s8r2-combat_feedback` | Passed 35, 30 and 33 checks |
+| `s8r2-npc_melee`, `s8r2-projectile_impacts` | Passed 30 and 13 checks |
+| `s8r2-distant_colonies`, `s8r2-travelling_groups`, `s8r2-opening_tutorial` | Passed |
+
+`s8timed1` ran `verify_flight.gd --timed` with `-Realtime` on the AMD Radeon integrated GPU.
+
+| Pass | Distance | Frames | p50 | p95 | p99 | Max |
+| --- | --- | --- | --- | --- | --- | --- |
+| Third person | 637 m | 3,196 | 14.0 ms | 18.7 ms | 19.6 ms | 31.0 ms |
+| First person | 634 m | 3,683 | 12.3 ms | 16.7 ms | 17.7 ms | 25.9 ms |
+
+Each passing run exited 0 with its pass marker and zero `FAIL`, `SCRIPT ERROR` or `Parse Error` lines. `stderr.log` holds only the known shader-cache `f.is_null()` diagnostic, except in two suites. `chieftain_combat` logs 4,796 error lines, mostly Vulkan buffer errors, against 4,529 in Step 7. `world_systems` logs about 15,100, from the Vulkan buffer failure in its last cold load (`s8r2` and `s8r4`). The Step 7 commit logs 13,796 in the same place (`s7base-world_systems`, run from a copy of `4bd19e5`), so Step 8 is not the cause. Neither is diagnosed.
+
+`s8r2-farming_taming` and `s8r2-perks_leveling` failed on assertions that the flyers were still wild-only. The suites now expect the flyer mounts, taming chances, home building and the Level 13 and 14 Perks lines. `verify_building_interactions.gd` does not exist, so `s8r2-building_interactions` is not a result.
 
 ## O11 Step 7 checks
 
@@ -31,7 +74,7 @@ Continue on local `overhaul` with O11 Step 8. O0–O10 and O13 are complete. The
 - **Mount death.** The rider is set on clear ground, loses 8% of maximum HP and is staggered for 1.5 s. The bond and drill are cleared.
 - **Armour.** The C12 damage values apply before armour. The rival Crag-Born spearman in the verifier takes 2.0 from a full trample.
 - **Wounds.** Painting a wound on a procedural body part failed with `surface_get_format` on a primitive mesh. `wound_visuals.gd` now handles those parts.
-- **Open.** The Triceratops row asks for "frill resistance on the head zone" without an amount. It is not implemented and needs an owner value.
+- **Frill.** Step 8 adds the frill resistance with the owner's C16 value.
 
 | Run (`%TEMP%\cfo10w30`) | Result |
 | --- | --- |

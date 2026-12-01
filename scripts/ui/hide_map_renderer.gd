@@ -35,7 +35,7 @@ const SITE_ICONS := {
 ## Every pictogram kind draw_pictogram() understands. Unknown kinds fall back to "landmark".
 const PICTOGRAM_KINDS := [
 	"home_camp", "rival_camp", "ford", "pass", "bone_cave", "antler_beacon", "obsidian_cache_active",
-	"obsidian_cache_spent", "arena", "watchtower", "shaman_shack", "fish_weir", "outpost", "shrine_armed",
+	"obsidian_cache_spent", "arena", "watchtower", "shaman_shack", "fish_weir", "sky_roost", "outpost", "shrine_armed",
 	"shrine_dormant", "shrine_spent", "apex_creature", "landmark", "waypoint", "rally", "megalith", "vista",
 	"volcano", "tar_pool", "hot_spring", "waterfall", "giant_bones", "petrified_tree", "ochre_cliff", "lake",
 ]
@@ -570,6 +570,11 @@ static func draw_pictogram(surface: CanvasItem, kind: String, point: Vector2, si
 				body.append(p + Vector2(-0.1 + cos(angle) * 0.55, -0.32 + sin(angle) * 0.24) * s)
 			_poly(surface, body, tint if custom else DEEP_WATER)
 			_poly(surface, _pts(p, s, [Vector2(0.42, -0.32), Vector2(0.88, -0.6), Vector2(0.88, -0.04)]), tint if custom else DEEP_WATER)
+		"sky_roost":
+			_ink_line(surface, p + Vector2(0, -0.35) * s, p + Vector2(0, 0.95) * s, 2.2)
+			_ink_line(surface, p + Vector2(-0.4, 0.95) * s, p + Vector2(0.4, 0.95) * s, 1.8)
+			_poly(surface, _pts(p, s, [Vector2(0, -0.45), Vector2(-0.45, -0.8), Vector2(-1.0, -0.4), Vector2(-0.4, -0.35),
+				Vector2(0, 0.05), Vector2(0.4, -0.35), Vector2(1.0, -0.4), Vector2(0.45, -0.8)]), tint if custom else CLAY)
 		"outpost":
 			var wall := _pts(p, s, [Vector2(-0.68, -0.2), Vector2(-0.45, -0.38), Vector2(-0.22, -0.2), Vector2(0.0, -0.38),
 				Vector2(0.22, -0.2), Vector2(0.45, -0.38), Vector2(0.68, -0.2), Vector2(0.68, 0.85), Vector2(-0.68, 0.85)])
@@ -899,3 +904,11 @@ func _inside(point: Vector2, margin: float) -> bool:
 
 static func _time_label(times: Dictionary) -> String:
 	return "%.1f / %.1f / %.1f min" % [float(times["walk"]) / 60.0, float(times["sprint"]) / 60.0, float(times["mount_deer"]) / 60.0]
+
+
+## Spread wings over a map marker that is off the ground.
+static func draw_wings(surface: CanvasItem, at: Vector2, span: float) -> void:
+	var wings := PackedVector2Array([at + Vector2(-span, -span * 0.35), at + Vector2(-span * 0.45, -span * 0.8),
+		at + Vector2(0.0, -span * 0.45), at + Vector2(span * 0.45, -span * 0.8), at + Vector2(span, -span * 0.35)])
+	surface.draw_polyline(wings, PAPER_LIGHT, 4.4, true)
+	surface.draw_polyline(wings, INK, 2.2, true)

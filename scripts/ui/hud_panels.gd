@@ -8,6 +8,7 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 const MinimapWidget = preload("res://scripts/ui/minimap_widget.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
 
 const DRAWER_LINKS := [
 	["Build", "B", "BUILD"], ["Colony", "C", "COLONY"], ["Perks", "K", "PERKS"],
@@ -80,6 +81,9 @@ static func align_upper_hud(hud: Control) -> void:
 	var build_banner_height: float = maxf(42.0, (hud._build_banner as Control).get_combined_minimum_size().y)
 	hud._build_banner.offset_top = row3_y
 	hud._build_banner.offset_bottom = row3_y + build_banner_height
+	# Building is unavailable in flight, so the two banners share a row.
+	hud._flight_banner.offset_top = row3_y
+	hud._flight_banner.offset_bottom = row3_y + hud._flight_banner.get_combined_minimum_size().y
 	var raid_top: float = row3_y + build_banner_height + 8.0
 	hud._raid_panel.offset_top = raid_top
 	hud._raid_panel.offset_bottom = raid_top
@@ -126,6 +130,7 @@ static func set_hud_visible(hud: Control, vis: bool) -> void:
 			hud.close_stockpile_popover()
 		hud._world_map.close()
 		hud._build_banner.hide()
+		hud._flight_banner.hide()
 		hud._inspector_panel.close()
 		hud._raid_panel.hide()
 		if is_instance_valid(hud._waypoint_pill):
@@ -429,6 +434,45 @@ static func build_mode_banner(hud: Control) -> void:
 	hud._build_banner.add_child(hud._build_banner_label)
 
 
+static func build_flight_banner(hud: Control) -> void:
+	hud._flight_banner = PanelContainer.new()
+	hud._flight_banner.anchor_left = 0.5
+	hud._flight_banner.anchor_right = 0.5
+	hud._flight_banner.offset_left = -220.0
+	hud._flight_banner.offset_right = 220.0
+	hud._flight_banner.offset_top = 112.0
+	hud._flight_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._flight_banner.hide()
+	hud.add_child(hud._flight_banner)
+	hud._flight_banner_label = Label.new()
+	hud._flight_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud._flight_banner_label.add_theme_font_size_override("font_size", 14)
+	hud._flight_banner.add_child(hud._flight_banner_label)
+
+
+## The warning and the forced landing carry their own mark as well as their own colour.
+static func sync_flight_banner(hud: Control) -> void:
+	var pc: Node = GameState.player_controller
+	var text := ""
+	var forced := false
+	if is_instance_valid(pc) and pc.is_airborne():
+		var flight: RefCounted = pc._mounted_animal.flight
+		var stamina: float = pc._mounted_animal.flight_stamina
+		forced = flight.forced()
+		if forced:
+			text = "▼  Forced landing  ·  %s" % flight.cause
+		elif stamina < Farming.FLIGHT_LOW_STAMINA:
+			text = "▲  Low flight stamina  ·  %d%%" % ceili(stamina * 100.0)
+	hud._flight_banner.visible = not text.is_empty()
+	if text.is_empty() or hud._flight_banner_label.text == text:
+		return
+	hud._flight_banner_label.text = text
+	hud._flight_banner_label.modulate = Look.DANGER if forced else Look.GOLD
+	hud._flight_banner.add_theme_stylebox_override("panel",
+		make_panel_style(Color(0.082, 0.067, 0.055, 0.94), Look.DANGER if forced else Look.GOLD, 8, 5))
+	hud._align_upper_hud()
+
+
 static func sync_build_banner(hud: Control) -> void:
 	if hud._build_banner == null:
 		return
@@ -660,6 +704,24 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._mount_stamina_label.custom_minimum_size.x = 96
 	hud._mount_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud._mount_stamina_row.add_child(hud._mount_stamina_label)
+
+	hud._flight_row = HBoxContainer.new()
+	hud._flight_row.add_theme_constant_override("separation", 6)
+	hud._flight_row.hide()
+	meters.add_child(hud._flight_row)
+	hud._flight_bar = ProgressBar.new()
+	hud._flight_bar.max_value = 1.0
+	hud._flight_bar.step = 0.01
+	hud._flight_bar.custom_minimum_size = Vector2(78, 6)
+	hud._flight_bar.show_percentage = false
+	hud._flight_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._flight_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hud._flight_bar.add_theme_stylebox_override("fill", Look.panel(Color("#8fb4d8"), Color("#8fb4d8"), 0, 2))
+	hud._flight_row.add_child(hud._flight_bar)
+	hud._flight_label = Look.label("100% Flight", &"QuietLabel", 13)
+	hud._flight_label.custom_minimum_size.x = 118
+	hud._flight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud._flight_row.add_child(hud._flight_label)
 
 	var ability_column := VBoxContainer.new()
 	ability_column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -898,7 +960,7 @@ static func sync_pov_state(hud: Control, can_toggle: bool) -> void:
 		hud._pov_btn.set_pressed_no_signal(fp)
 		hud._pov_btn.disabled = not can_toggle
 	if hud._fp_reticle != null:
-		hud._fp_reticle.visible = fp and can_toggle and hud._top_bar.visible and not hud._inspector_panel.visible
+		hud._fp_reticle.visible = fp and can_toggle and hud._top_bar.visible and not hud._inspector_panel.visible and not pc.is_airborne()
 
 
 static func update_top_bar(hud: Control) -> void:
@@ -1076,6 +1138,10 @@ static func sync_leader_action_hint(hud: Control) -> void:
 	hud._javelin_label.text = "[%s] Javelin Ready" % throw_key if throw_cd <= 0.0 else "[%s] Javelin %.0fs" % [throw_key, ceilf(throw_cd)]
 	var mount_name: String = pc.get_mount_name()
 	if not mount_name.is_empty():
+		var flight: Dictionary = pc.get_flight_status()
+		if not flight.is_empty():
+			_sync_flight_hint(hud, flight, mount_name)
+			return
 		hud._blessing_label.text = "%s  ·  [E] Dismount" % mount_name
 		var refusal: String = pc.get_mount_refusal()
 		if not refusal.is_empty():
@@ -1087,6 +1153,21 @@ static func sync_leader_action_hint(hud: Control) -> void:
 		return
 	var cooldown: float = pc._blessing_cd
 	hud._blessing_label.text = "[Q] Blessing Ready" if cooldown <= 0.0 else "[Q] Blessing (%.0fs)" % cooldown
+
+
+static func _sync_flight_hint(hud: Control, flight: Dictionary, mount_name: String) -> void:
+	var refusal: String = flight["refusal"]
+	if flight["airborne"] != true:
+		hud._blessing_label.text = "%s  ·  [E] Dismount" % mount_name
+		hud._javelin_label.text = refusal if not refusal.is_empty() else "[Space] Take off"
+		return
+	hud._blessing_label.text = "%s  ·  [Space] Climb  [Shift] Descend" % mount_name
+	if not str(flight["cause"]).is_empty():
+		hud._javelin_label.text = "Forced landing"
+	elif flight["landing"] == true:
+		hud._javelin_label.text = "Landing  ·  [Space] Climb away"
+	else:
+		hud._javelin_label.text = refusal if not refusal.is_empty() else "[E] Land"
 
 
 static func update_squad_bar(hud: Control) -> void:
@@ -1111,6 +1192,14 @@ static func update_squad_bar(hud: Control) -> void:
 		if gallop >= 0.0:
 			hud._mount_stamina_bar.value = gallop
 			hud._mount_stamina_label.text = "%d%% Gallop" % ceili(gallop * 100.0)
+		var flight: Dictionary = controller.get_flight_status()
+		hud._flight_row.visible = not flight.is_empty()
+		if not flight.is_empty():
+			var share := float(flight["stamina"])
+			hud._flight_bar.value = share
+			hud._flight_label.text = "%s%d%% Flight" % ["▲ " if share < Farming.FLIGHT_LOW_STAMINA else "", ceili(share * 100.0)]
+			if flight["airborne"] == true:
+				hud._flight_label.text += "  ·  %d m" % roundi(float(flight["height"]))
 
 	sync_leader_action_hint(hud)
 

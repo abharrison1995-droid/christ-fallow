@@ -20,22 +20,29 @@ const BREED_COST := 6.0
 const MATURITY_TIME := GameData.DAY_LENGTH_SECONDS * 0.25
 const MOUNT_TRAINING := 2
 const TAME_COST := 8.0
-const TAME_CHANCES := {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40, "TRICERATOPS": 0.35}
-# Owner-approved blockout seats are actor-local. The flyers join MOUNTS with the Sky Roost.
+const TAME_CHANCES := {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40, "TRICERATOPS": 0.35,
+	"AZHDARCHID": 0.30, "TERATORN": 0.45}
+const ROOST_CAPACITY := 4
+const ROOST_RADIUS := 8.0
+# Owner-approved blockout seats are actor-local.
 const BLOCKOUT_SEATS := {
 	"TRICERATOPS": Vector3(0.0, 1.82, 0.22),
 	"AZHDARCHID": Vector3(0.0, 1.72, 0.15),
 	"TERATORN": Vector3(0.0, 1.25, 0.10),
 }
+# First-person eye offset in the saddle of a flyer: up, then back (C13).
+const FLYER_EYE := Vector3(0.0, 0.10, 0.10)
 const MOUNTS := {
 	"TRICERATOPS": {"min_level": 12, "speed_mult": 1.25, "seat": BLOCKOUT_SEATS["TRICERATOPS"], "leg_spread": 50.0},
 	"MAMMOTH": {"min_level": 11, "speed_mult": 1.15, "seat": Vector3(0, 2.76, 0.06), "leg_spread": 63.0},
 	"BOAR": {"min_level": 9, "speed_mult": 1.32, "seat": Vector3(0, 1.49, 0.15), "leg_spread": 35.0},
 	"DEER": {"min_level": 7, "speed_mult": 1.58, "seat": Vector3(0, 1.52, 0.12), "leg_spread": 18.0},
+	"TERATORN": {"min_level": 13, "speed_mult": 1.0, "seat": BLOCKOUT_SEATS["TERATORN"], "leg_spread": 28.0, "fp_eye": FLYER_EYE},
+	"AZHDARCHID": {"min_level": 14, "speed_mult": 1.0, "seat": BLOCKOUT_SEATS["AZHDARCHID"], "leg_spread": 38.0, "fp_eye": FLYER_EYE},
 }
 
 ## Approved O11 rules for all six species. A species can be tamed, ridden or saved only once it is
-## in MOUNTS, TAME_CHANCES and GameData.WILDLIFE_DATA. The flyers are wild-only until the Sky Roost.
+## in MOUNTS, TAME_CHANCES and GameData.WILDLIFE_DATA. Flyers live at a Sky Roost instead of a pen.
 enum MountClass { SMALL, LARGE }
 const CAVALRY_CLASSES := [GameData.WarriorClass.SPEARMAN, GameData.WarriorClass.JAVELINEER]
 const SCOUT_CLASSES := [GameData.WarriorClass.ARCHER, GameData.WarriorClass.JAVELINEER]
@@ -61,6 +68,8 @@ const TRAMPLE_DAMAGE := 10.0
 const TRAMPLE_KNOCKBACK := 5.0
 const HORN_DAMAGE := 40.0
 const HORN_KNOCKBACK := 11.0
+## Head hits on a Triceratops meet its frill (C16).
+const FRILL_HEAD_MULT := 0.75
 const RIDING_DRILL_TIME := GameData.DAY_LENGTH_SECONDS * 0.5
 const MISSED_RATION_LIMIT := 2
 const LARGE_MOUNT_SLOPE_DEGREES := 30.0
@@ -73,6 +82,9 @@ const FLIGHT := {
 }
 const FLIGHT_SPEED := 14.0
 const FLIGHT_GLIDE_SPEED := 8.0
+const FLIGHT_DESCENT := 6.0
+const FLIGHT_LOW_STAMINA := 0.25
+const FLIGHT_TRAVEL_STAMINA := 0.15
 const FLIGHT_CLIMB_DRAIN := 1.5
 const FLIGHT_RECOVERY := 2.0
 const FLIGHT_MIN_HEIGHT := 12.0
@@ -94,6 +106,15 @@ const SCOUT_RETREAT_HP := 0.5
 
 static func mount_ration(species: String) -> float:
 	return float(MOUNT_RULES[species]["ration"]) if MOUNT_RULES.has(species) else 0.0
+
+
+## The building a tamed animal lives at, and how close it must be to be fed there.
+static func home_building(species: String) -> String:
+	return "SKY_ROOST" if FLIGHT.has(species) else "ANIMAL_PEN"
+
+
+static func home_radius(species: String) -> float:
+	return ROOST_RADIUS if FLIGHT.has(species) else PEN_RADIUS
 
 
 static func is_large_mount(species: String) -> bool:

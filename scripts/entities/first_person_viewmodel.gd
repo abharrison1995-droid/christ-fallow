@@ -5,6 +5,9 @@ const _REST_RIGHT_POS := Vector3(0.42, -0.36, -0.46)
 const _REST_LEFT_POS := Vector3(-0.40, -0.38, -0.44)
 const _REST_RIGHT_ROT := Vector3(-10.0, 8.0, -4.0)
 const _REST_LEFT_ROT := Vector3(-12.0, -10.0, 8.0)
+## Both hands on the saddle strap.
+const _STRAP_POS := Vector3(0.16, -0.28, -0.52)
+const _STRAP_ROT := Vector3(-18.0, 26.0, -6.0)
 
 static var _scene_cache: Dictionary = {}
 
@@ -30,6 +33,7 @@ var _look_sway_pos: Vector3 = Vector3.ZERO
 var _look_sway_rot: Vector3 = Vector3.ZERO
 var _idle_settled: bool = false
 var _last_pose_mounted: bool = false
+var _last_pose_airborne := false
 var _last_pose_jav_hidden: bool = false
 
 
@@ -196,7 +200,7 @@ func trigger_action(action: String, duration: float = 0.38) -> void:
 
 
 func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_cd: float, reduced_motion: bool,
-		melee: RefCounted = null) -> void:
+		melee: RefCounted = null, airborne: bool = false) -> void:
 	if _right_pivot == null or _left_pivot == null:
 		return
 
@@ -208,7 +212,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 		(javelin_cd > 0.28 and _action_name != "JAVELIN")
 		or (_action_name == "JAVELIN" and _action_timer > 0.0 and (1.0 - _action_timer / _action_duration) >= 0.38)
 	))
-	var pose_state_changed := (mounted != _last_pose_mounted) or (hide_javelin != _last_pose_jav_hidden)
+	var pose_state_changed := (mounted != _last_pose_mounted) or (hide_javelin != _last_pose_jav_hidden) or airborne != _last_pose_airborne
 
 	# Zero-work fast path when standing completely idle with no active swings/sway/reload
 	if reduced_motion and not melee_pose and not has_active_action and speed_ratio <= 0.02 and not sway_active and not javelin_reloading and not pose_state_changed and _idle_settled:
@@ -375,6 +379,15 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 	_left_pivot.position = base_l_pos + l_pos_add
 	_left_pivot.rotation_degrees = base_l_rot + l_rot_add
 
+	if airborne:
+		_spear_mount.visible = false
+		_tool_mount.visible = false
+		_javelin_mount.visible = false
+		_right_pivot.position = _STRAP_POS + sway_off
+		_right_pivot.rotation_degrees = _STRAP_ROT + sway_rot
+		_left_pivot.position = _STRAP_POS * Vector3(-1.0, 1.0, 1.0) + sway_off
+		_left_pivot.rotation_degrees = _STRAP_ROT * Vector3(1.0, -1.0, -1.0) + sway_rot
+	_last_pose_airborne = airborne
 	_last_pose_mounted = mounted
 	_last_pose_jav_hidden = hide_javelin
 	_idle_settled = reduced_motion and not melee_pose and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active and not javelin_reloading

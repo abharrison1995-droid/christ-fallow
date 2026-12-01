@@ -241,6 +241,8 @@ static func _check_fighter_eligibility(unit: Node) -> Dictionary:
 		return {"ok": false, "reason": "%s is too young for the Blood-Pit." % uname}
 	if unit.get("is_revolting") == true:
 		return {"ok": false, "reason": "%s is revolting." % uname}
+	if unit.get("airborne") == true:
+		return {"ok": false, "reason": "%s is flying. Land first." % uname}
 	var role_id: int = int(unit.get("role"))
 	if unit.get("is_leader") != true and role_id not in [GameData.Role.WARRIOR, GameData.Role.TRAINEE]:
 		return {"ok": false, "reason": "%s must be a Warrior or Barracks Trainee." % uname}

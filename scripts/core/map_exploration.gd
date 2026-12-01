@@ -1,6 +1,8 @@
 extends RefCounted
 ## Campaign map sight on a shared XZ grid. Current sight is rebuilt from live scouts.
 
+const Farming = preload("res://scripts/core/farming_rules.gd")
+
 const SECTOR_SIZE := 20.0
 const LEADER_SIGHT := 60.0
 const TRIBESMAN_SIGHT := 36.0
@@ -138,7 +140,8 @@ func update_sight(units: Array, towers: Array) -> void:
 	_visible_indices.clear()
 	for unit in units:
 		if unit.hp > 0.0 and not unit.is_wounded:
-			_add_sight(unit.global_position, LEADER_SIGHT if unit.is_leader else TRIBESMAN_SIGHT)
+			var reach := Farming.FLIGHT_SIGHT if unit.get("airborne") == true else (LEADER_SIGHT if unit.is_leader else TRIBESMAN_SIGHT)
+			_add_sight(unit.global_position, reach)
 	for tower in towers:
 		_add_sight(tower.global_position, WATCHTOWER_SIGHT)
 	for id in prev_visible:

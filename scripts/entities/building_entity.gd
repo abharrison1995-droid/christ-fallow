@@ -287,6 +287,8 @@ func _get_bar_height() -> float:
 			return 2.4
 		"WATCHTOWER":
 			return 4.8
+		"SKY_ROOST":
+			return 7.0
 		"SACRED_TOTEM":
 			return 4.4
 		"ARENA_PIT":
@@ -685,7 +687,7 @@ func _physics_process(delta: float) -> void:
 		_tick_crop_reservation(delta)
 		if crop_stage == Farming.CropStage.GROWING:
 			_grow_crop(delta)
-	elif building_type == "ANIMAL_PEN":
+	elif building_type in ["ANIMAL_PEN", "SKY_ROOST"]:
 		_pen_clock += delta
 		if _pen_clock >= Farming.PEN_INTERVAL:
 			_pen_clock = fmod(_pen_clock, Farming.PEN_INTERVAL)
@@ -963,7 +965,7 @@ func _sync_crop_visual() -> void:
 
 func get_herd() -> Array[Node]:
 	var herd: Array[Node] = []
-	if building_type != "ANIMAL_PEN" or is_destroyed or not is_constructed or GameState.wildlife_container == null:
+	if building_type not in ["ANIMAL_PEN", "SKY_ROOST"] or is_destroyed or not is_constructed or GameState.wildlife_container == null:
 		return herd
 	for animal in GameState.wildlife_container.get_children():
 		if not animal.is_dead and animal.owner_faction == faction_id and animal.pen_position is Vector3 \
@@ -977,9 +979,9 @@ func _feed_and_breed() -> void:
 	var fed_adults := {}
 	var trained_pairs := {}
 	for animal in herd:
-		if animal.rider_unit_id != 0 or animal.global_position.distance_to(global_position) > Farming.PEN_RADIUS:
-			continue
 		var species: String = animal.animal_type
+		if animal.rider_unit_id != 0 or animal.global_position.distance_to(global_position) > Farming.home_radius(species):
+			continue
 		if animal.is_trained_mount(faction_id) and animal.missed_rations < Farming.MISSED_RATION_LIMIT:
 			var trained: Array = trained_pairs.get(species, [])
 			trained.append(animal)
@@ -989,6 +991,8 @@ func _feed_and_breed() -> void:
 			animal.feed_livestock()
 			if animal.maturity_remaining <= 0.0:
 				fed_adults[species] = int(fed_adults.get(species, 0)) + 1
+	if building_type == "SKY_ROOST":
+		return
 	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(faction_id, {}))
 	if herd.size() >= pen_cap:
 		return
@@ -1010,7 +1014,7 @@ func _feed_and_breed() -> void:
 
 
 func harvest_surplus_livestock() -> bool:
-	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
+	if building_type != "ANIMAL_PEN" or not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return false
 	var adults := {}
 	for animal in get_herd():
@@ -1133,6 +1137,8 @@ func _fire_watchtower_arrow(target: Node3D) -> void:
 	var aim: Vector3 = target.global_position + Vector3(0.0, 1.0, 0.0)
 	if target.has_method("projectile_hit_center"):
 		aim = target.projectile_hit_center()
+	elif target.airborne:
+		aim = target.projectile_aim_point()
 	var tier := 1
 	if GameState.factions.has(faction_id):
 		tier = int(GameState.factions[faction_id].get("tech_tier", 1))
@@ -1208,7 +1214,7 @@ func serialize() -> Dictionary:
 	}
 	if building_type == "CROP_FIELD":
 		snapshot.merge({"crop_stage": crop_stage, "crop_progress": crop_progress, "crop_work": crop_work, "crop_tended": crop_tended})
-	elif building_type == "ANIMAL_PEN":
+	elif building_type in ["ANIMAL_PEN", "SKY_ROOST"]:
 		snapshot["pen_clock"] = _pen_clock
 	elif building_type == "OUTPOST":
 		snapshot["outpost_site_id"] = outpost_site_id

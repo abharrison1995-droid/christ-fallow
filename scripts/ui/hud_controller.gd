@@ -66,6 +66,8 @@ var _highlight_style: StyleBoxFlat = null
 
 var _build_banner: PanelContainer = null
 var _build_banner_label: Label = null
+var _flight_banner: PanelContainer
+var _flight_banner_label: Label
 
 var _minimap_panel: PanelContainer = null
 var _radar_range_btn: Button = null
@@ -96,6 +98,9 @@ var _leader_stamina_label: Label
 var _mount_stamina_row: HBoxContainer
 var _mount_stamina_bar: ProgressBar
 var _mount_stamina_label: Label
+var _flight_row: HBoxContainer
+var _flight_bar: ProgressBar
+var _flight_label: Label
 var _leader_wound_readout: TextureRect
 var _blessing_label: Label = null
 var _javelin_label: Label
@@ -119,6 +124,7 @@ func _ready() -> void:
 	_build_top_bar()
 	_build_tutorial_panel()
 	_build_mode_banner()
+	HUDPanels.build_flight_banner(self)
 	_build_minimap()
 	_build_log_panel()
 	_build_squad_bar()
@@ -153,6 +159,7 @@ func _ready() -> void:
 	_minimap_panel.resized.connect(_align_upper_hud)
 	_squad_bar.resized.connect(_align_upper_hud)
 	_build_banner.resized.connect(_align_upper_hud)
+	_flight_banner.resized.connect(_align_upper_hud)
 	_align_upper_hud.call_deferred()
 
 	GameState.resources_changed.connect(_on_resources_changed)
@@ -581,6 +588,7 @@ func _process(delta: float) -> void:
 	_sync_waypoint_beacon(delta)
 	HUDPanels.sync_waypoint_hud(self)
 	_sync_build_banner()
+	HUDPanels.sync_flight_banner(self)
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.35:
 		_ui_refresh_timer = 0.0

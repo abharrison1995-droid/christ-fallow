@@ -31,6 +31,7 @@ const BUILDING_PICTOGRAMS := {
 	"WATCHTOWER": "watchtower",
 	"SHAMAN_SHACK": "shaman_shack",
 	"RIVER_FISH_WEIR": "fish_weir",
+	"SKY_ROOST": "sky_roost",
 	"OUTPOST": "outpost",
 }
 const SQUAD_SHORT := {
@@ -68,6 +69,7 @@ const LEGEND_ZOOM_ITEMS := {
 		{"kind": "watchtower", "label": "Tower"},
 		{"kind": "shaman_shack", "label": "Shaman"},
 		{"kind": "fish_weir", "label": "Weir"},
+		{"kind": "sky_roost", "label": "Roost"},
 		{"kind": "outpost", "label": "Outpost"},
 		{"kind": "shrine_armed", "label": "Shrine"},
 	],
@@ -883,7 +885,7 @@ func _refresh_route() -> void:
 	if _route_pill != null and _route_label != null:
 		var dist_m: float = float(_route_cache.get("distance_m", 0.0))
 		var eta_s: float = float(_route_cache.get("eta_seconds", 0.0))
-		var mode_str: String = "Mounted" if str(_route_cache.get("travel_mode", "foot")) == "mounted" else "On foot"
+		var mode_str: String = {"mounted": "Mounted", "flying": "Flying"}.get(str(_route_cache.get("travel_mode", "foot")), "On foot")
 		var unknown_note: String = "  ·  Includes unknown ground" if bool(_route_cache.get("has_unknown", false)) else ""
 		_route_label.text = "Route: %d m  ·  %s (%s)%s" % [roundi(dist_m), _format_eta(eta_s), mode_str, unknown_note]
 		_route_pill.show()
@@ -1232,6 +1234,13 @@ func _draw_squads_and_hostiles(exploration: RefCounted, band: String, ui_scale: 
 			continue
 		if u.has_method("is_out_of_commission") and u.is_out_of_commission():
 			continue
+		if u.get("airborne") == true:
+			var aloft := world_to_map(u.global_position)
+			if _inside_map(aloft, 8.0):
+				_surface.draw_circle(aloft, 4.6, Cartography.INK)
+				_surface.draw_circle(aloft, 3.2, Look.BONE)
+				Cartography.draw_wings(_surface, aloft, 11.0)
+			continue
 		var w_class := -1
 		if int(u.role) == GameData.Role.WARRIOR:
 			w_class = GameData.RIDERS_SQUAD if u.bonded_mount_id > 0 else int(u.warrior_class)
@@ -1378,7 +1387,10 @@ func _draw_objective_and_leader(ui_scale: float) -> void:
 			_surface.draw_circle(l_screen, 7.5, Cartography.INK)
 			_surface.draw_circle(l_screen, 5.2, Color.WHITE)
 			_surface.draw_circle(l_screen, 2.4, Cartography.CLAY)
-			_draw_map_label(l_screen, "You", font_sz, Cartography.INK, Vector2(10, 14))
+			var flying: bool = leader.get("airborne") == true
+			if flying:
+				Cartography.draw_wings(_surface, l_screen, 15.0)
+			_draw_map_label(l_screen, "You · Flying" if flying else "You", font_sz, Cartography.INK, Vector2(10, 14))
 
 
 func _draw_arena_combatants(band: String) -> void:

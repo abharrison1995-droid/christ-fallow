@@ -707,6 +707,9 @@ func release_player_rider(animal: Node) -> bool:
 	if not game_active or is_paused or campaign_finished or not is_instance_valid(animal) or animal.owner_faction != 0 \
 			or not is_instance_valid(animal._bonded_rider):
 		return false
+	if animal._bonded_rider.airborne:
+		push_log("%s must land first." % animal._bonded_rider.unit_name, "warning")
+		return false
 	GroundRiding.release(animal._bonded_rider)
 	return true
 
@@ -719,7 +722,7 @@ func _can_assign_colony_role(unit: Node) -> bool:
 	return (
 		is_instance_valid(unit) and not unit.is_queued_for_deletion() and factions.has(unit.faction_id)
 		and not (unit.is_leader or unit.is_child or unit.is_dead or unit.is_wounded or unit.is_revolting)
-		and not unit.is_arena_combatant and not unit.is_out_of_commission()
+		and not unit.is_arena_combatant and not unit.is_out_of_commission() and not unit.airborne
 	)
 
 

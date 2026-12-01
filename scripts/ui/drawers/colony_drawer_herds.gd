@@ -178,6 +178,11 @@ static func _update_farm_status(drawer: VBoxContainer) -> void:
 			if animal.is_trained_mount(0):
 				trained += 1
 		lines.append("Animal Pen %d  ·  %d/%d animals  ·  %d trained mounts" % [i + 1, herd.size(), pen_cap, trained])
+	var roosts := GameState.get_faction_buildings(0, "SKY_ROOST", true)
+	for i in range(roosts.size()):
+		var flyers: Array = roosts[i].get_herd()
+		var trained := flyers.filter(func(animal: Node) -> bool: return animal.is_trained_mount(0)).size()
+		lines.append("Sky Roost %d  ·  %d/%d flyers  ·  %d trained mounts" % [i + 1, flyers.size(), Farming.ROOST_CAPACITY, trained])
 	var mounts := Upkeep.trained_mounts(GameState, 0)
 	if not mounts.is_empty():
 		lines.append("Mount rations · %.0f Food at midnight" % Upkeep.mount_food_required(mounts))

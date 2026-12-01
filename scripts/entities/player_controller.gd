@@ -22,6 +22,7 @@ const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmo
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
+const Flight = preload("res://scripts/entities/flight_controller.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
@@ -29,6 +30,7 @@ const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const FIRST_PERSON_JAVELIN_RELEASE := 0.22
 const GUARD_KEY := KEY_X
 const WAYPOINT_ARRIVAL_RADIUS := 6.0
+const FLIGHT_ARRIVAL_RADIUS := 20.0
 const AUTO_TRAVEL_HOSTILE_RADIUS := 35.0
 const AUTO_TRAVEL_WAYPOINT_REACH := 2.4
 
@@ -73,6 +75,7 @@ const HARVEST_YIELD_TABLE := {
 }
 var _interaction_prompts_available := false
 var _harvest_cd: float = 0.0
+var _was_airborne := false
 
 var _rmb_dragging: bool = false
 var _rmb_drag_dist: float = 0.0
@@ -112,6 +115,7 @@ func attach_leader(p_leader: CharacterBody3D) -> void:
 	leader_unit = p_leader
 	if _has_live_leader():
 		leader_unit.is_player_controlled = true
+		_adopt_mount()
 		if camera_pivot != null:
 			camera_pivot.global_position = leader_unit.global_position + Vector3(0.0, 1.4, 0.0)
 			_update_camera(0.0)
@@ -119,6 +123,17 @@ func attach_leader(p_leader: CharacterBody3D) -> void:
 	_sync_tutorial_beacon(0.0)
 	if is_instance_valid(GameState.hud_controller):
 		GameState.hud_controller.sync_pov_state()
+
+
+## A rider who becomes chieftain keeps the mount under them.
+func _adopt_mount() -> void:
+	if not leader_unit._mounted or GameState.wildlife_container == null:
+		return
+	for animal in GameState.wildlife_container.get_children():
+		if animal.rider_unit_id == leader_unit.unit_id and not animal.is_dead:
+			_mounted_animal = animal
+			mount_changed.emit()
+			return
 
 
 func set_arena_spectate(enabled: bool, center: Vector3 = Vector3.ZERO) -> void:
@@ -316,7 +331,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				set_arena_spectate(false)
 			toggle_first_person()
 		elif kc == KEY_SPACE and not GameState.is_paused:
-			_try_dash()
+			if not _try_take_off():
+				_try_dash()
 		elif kc == KEY_E and not GameState.is_paused:
 			_try_interact_or_harvest()
 		elif kc == KEY_Q and not GameState.is_paused:
@@ -420,6 +436,10 @@ func set_auto_travel(enabled: bool) -> void:
 	if _is_within_waypoint_arrival(leader_unit.global_position, target):
 		_complete_waypoint_arrival()
 		return
+	if is_airborne() and _mounted_animal.flight_stamina < Farming.FLIGHT_TRAVEL_STAMINA:
+		GameState.push_log("Auto-travel cancelled: low flight stamina.", "warning")
+		_sync_auto_travel_ui()
+		return
 	var danger: String = _auto_travel_danger_reason()
 	if not danger.is_empty():
 		GameState.push_log("Auto-travel cancelled: %s." % danger, "warning")
@@ -448,10 +468,14 @@ func _get_active_waypoint() -> Variant:
 func _is_within_waypoint_arrival(pos: Vector3, waypoint: Vector3) -> bool:
 	var dx: float = pos.x - waypoint.x
 	var dz: float = pos.z - waypoint.z
-	return dx * dx + dz * dz <= WAYPOINT_ARRIVAL_RADIUS * WAYPOINT_ARRIVAL_RADIUS
+	var reach := FLIGHT_ARRIVAL_RADIUS if is_airborne() else WAYPOINT_ARRIVAL_RADIUS
+	return dx * dx + dz * dz <= reach * reach
 
 
 func _complete_waypoint_arrival() -> void:
+	var waypoint: Variant = _get_active_waypoint()
+	if _auto_travel_active and is_airborne() and waypoint is Vector3:
+		_mounted_animal.flight.circle = waypoint
 	_auto_travel_active = false
 	_auto_travel_path.clear()
 	_auto_travel_idx = 0
@@ -594,7 +618,11 @@ func _physics_process(delta: float) -> void:
 			if _auto_travel_active or not _is_world_map_open():
 				_complete_waypoint_arrival()
 	if has_leader:
-		if has_world_input:
+		if is_airborne():
+			if sim_running:
+				_fly_leader(delta, has_world_input, can_auto_travel)
+				_chieftain_combat.recover(delta)
+		elif has_world_input:
 			_move_leader(delta, true)
 			_update_chieftain_combat(delta)
 		elif can_auto_travel and _auto_travel_active:
@@ -604,8 +632,11 @@ func _physics_process(delta: float) -> void:
 			_chieftain_combat.recover(delta)
 		if sim_running and is_mounted():
 			var gait := leader_unit.get_real_velocity() if (has_world_input or _auto_travel_active) else Vector3.ZERO
+			if is_airborne():
+				gait = leader_unit.velocity
 			_mounted_animal.sync_ridden_transform(leader_unit, gait, delta)
 			MountedCombat.advance_impacts(leader_unit, _mounted_animal)
+		_sync_flight_change()
 		_update_camera(delta if sim_running else 0.0)
 		CameraRig.update_leader_light(self)
 		if has_world_input and is_build_mode and _blueprint_ghost != null:
@@ -622,29 +653,135 @@ func _physics_process(delta: float) -> void:
 		GameState.world_node.update_shrine_prompt(prompt_leader)
 
 
-func _move_leader(delta: float, allow_player_input: bool = true) -> void:
+## The held movement keys as a direction relative to the camera.
+func _held_direction() -> Vector3:
 	var input_vec := Vector2.ZERO
-	if allow_player_input:
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-			input_vec.y -= 1.0
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-			input_vec.y += 1.0
-		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-			input_vec.x -= 1.0
-		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-			input_vec.x += 1.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		input_vec.y -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		input_vec.y += 1.0
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		input_vec.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		input_vec.x += 1.0
+	if input_vec.length() <= 0.01:
+		return Vector3.ZERO
+	var yaw_rad := deg_to_rad(cam_yaw)
+	var forward := Vector3(-sin(yaw_rad), 0.0, -cos(yaw_rad))
+	var right := Vector3(cos(yaw_rad), 0.0, -sin(yaw_rad))
+	return (forward * -input_vec.y + right * input_vec.x).normalized()
 
-	var move_dir := Vector3.ZERO
+
+func _turn_view_toward(direction: Vector3, delta: float) -> void:
+	if is_first_person and not _rmb_dragging:
+		var desired_yaw: float = atan2(-direction.x, -direction.z)
+		cam_yaw = rad_to_deg(lerp_angle(deg_to_rad(cam_yaw), desired_yaw, minf(1.0, 6.0 * delta)))
+
+
+func is_airborne() -> bool:
+	return is_mounted() and _has_live_leader() and leader_unit.airborne
+
+
+## One flight tick. It runs while drawers and the World Map hold the input.
+func _fly_leader(delta: float, has_input: bool, can_auto_travel: bool) -> void:
+	var wanted := _held_direction() if has_input else Vector3.ZERO
+	var lift := 0.0
+	if has_input:
+		lift = float(Input.is_key_pressed(KEY_SPACE)) - float(Input.is_key_pressed(KEY_SHIFT))
+	if wanted != Vector3.ZERO:
+		if _auto_travel_active:
+			_stop_auto_travel("movement input")
+	elif _auto_travel_active and can_auto_travel:
+		wanted = _flight_travel_direction()
+		if wanted != Vector3.ZERO:
+			_turn_view_toward(wanted, delta)
+	_mounted_animal.flight.step(_mounted_animal, leader_unit, wanted, lift, delta)
+
+
+func _flight_travel_direction() -> Vector3:
+	var waypoint: Variant = _get_active_waypoint()
+	if not waypoint is Vector3:
+		_stop_auto_travel("")
+		return Vector3.ZERO
+	var reason := _auto_travel_danger_reason()
+	if _mounted_animal.flight.forced():
+		reason = "forced landing"
+	elif _mounted_animal.flight_stamina < Farming.FLIGHT_TRAVEL_STAMINA:
+		reason = "low flight stamina"
+	if not reason.is_empty():
+		_stop_auto_travel(reason)
+		return Vector3.ZERO
+	var target: Vector3 = waypoint
+	return Vector3(target.x - leader_unit.global_position.x, 0.0, target.z - leader_unit.global_position.z).normalized()
+
+
+## True when the key was spent on a flyer, even if it cannot leave the ground here.
+func _try_take_off() -> bool:
+	if not is_mounted() or not Flight.is_flyer(_mounted_animal):
+		return false
+	if is_airborne() or is_spectating_arena or leader_unit.is_staggered() or leader_unit.is_out_of_commission():
+		return true
+	var reason := Flight.takeoff_refusal(_mounted_animal)
+	if not reason.is_empty():
+		GameState.push_log("%s." % reason, "warning")
+		return true
+	if is_build_mode:
+		exit_build_mode()
+	_chieftain_combat.cancel()
+	_mounted_animal.flight.take_off(_mounted_animal, leader_unit)
+	_sync_flight_change()
+	return true
+
+
+func _try_land() -> void:
+	var reason: String = _mounted_animal.flight.request_landing(_mounted_animal, leader_unit)
+	if not reason.is_empty():
+		GameState.push_log("%s." % reason, "warning")
+	elif _auto_travel_active:
+		_stop_auto_travel("landing")
+
+
+## Refresh prompts and the reticle when the flyer leaves or meets the ground.
+func _sync_flight_change() -> void:
+	if is_airborne() == _was_airborne:
+		return
+	_was_airborne = is_airborne()
+	_chieftain_combat.cancel()
+	if _fp_viewmodel != null:
+		_fp_viewmodel.reset_pose()
+	mount_changed.emit()
+	if is_instance_valid(GameState.hud_controller):
+		GameState.hud_controller.sync_pov_state()
+
+
+## The flyer's stamina, height and prompts for the HUD. Empty without a flyer.
+func get_flight_status() -> Dictionary:
+	if not is_mounted() or not _has_live_leader() or not Flight.is_flyer(_mounted_animal):
+		return {}
+	var flight: Flight = _mounted_animal.flight
+	var refusal := ""
+	if not is_airborne():
+		refusal = Flight.takeoff_refusal(_mounted_animal)
+	elif flight.phase == Flight.Phase.CRUISE:
+		refusal = Flight.landing_refusal(_mounted_animal, leader_unit.global_position, leader_unit)
+	return {
+		"airborne": is_airborne(),
+		"stamina": float(_mounted_animal.flight_stamina),
+		"height": Flight.height(leader_unit.global_position),
+		"landing": flight.phase == Flight.Phase.LANDING,
+		"cause": flight.cause,
+		"refusal": refusal,
+	}
+
+
+func _move_leader(delta: float, allow_player_input: bool = true) -> void:
+	var move_dir := _held_direction() if allow_player_input else Vector3.ZERO
 	var auto_moving := false
-	if input_vec.length() > 0.01:
+	if move_dir != Vector3.ZERO:
 		if _auto_travel_active:
 			_stop_auto_travel("movement input")
 		if is_spectating_arena:
 			set_arena_spectate(false)
-		var yaw_rad := deg_to_rad(cam_yaw)
-		var forward := Vector3(-sin(yaw_rad), 0.0, -cos(yaw_rad))
-		var right := Vector3(cos(yaw_rad), 0.0, -sin(yaw_rad))
-		move_dir = (forward * -input_vec.y + right * input_vec.x).normalized()
 	elif _auto_travel_active:
 		if is_build_mode or is_spectating_arena or leader_unit.is_arena_combatant or leader_unit.is_out_of_commission():
 			_stop_auto_travel("interrupted")
@@ -655,9 +792,8 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 			else:
 				move_dir = _step_auto_travel_dir(delta)
 				auto_moving = move_dir.length_squared() > 0.01
-				if auto_moving and is_first_person and not _rmb_dragging:
-					var desired_yaw: float = atan2(-move_dir.x, -move_dir.z)
-					cam_yaw = rad_to_deg(lerp_angle(deg_to_rad(cam_yaw), desired_yaw, minf(1.0, 6.0 * delta)))
+				if auto_moving:
+					_turn_view_toward(move_dir, delta)
 
 	var spd: float = leader_unit.move_speed * leader_unit.hit_movement_multiplier()
 	if is_instance_valid(GameState.world_node) and GameState.world_node.has_method("landmark_movement_multiplier"):
@@ -769,7 +905,7 @@ func get_stamina() -> float:
 func _can_use_melee() -> bool:
 	return (GameState.game_active and not GameState.is_paused and not GameState.campaign_finished
 		and not _world_input_blocked() and _has_live_leader() and not is_build_mode
-		and not is_spectating_arena and not leader_unit.is_out_of_commission() and not leader_unit.is_staggered())
+		and not is_spectating_arena and not leader_unit.is_out_of_commission() and not leader_unit.is_staggered() and not is_airborne())
 
 
 func _fighter_weapon() -> Dictionary:
@@ -982,7 +1118,7 @@ func defend_melee(attacker: Node3D, contact: Dictionary) -> float:
 func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vector2.INF) -> void:
 	if not _has_live_leader():
 		return
-	if leader_unit.is_out_of_commission() or leader_unit.is_staggered():
+	if leader_unit.is_out_of_commission() or leader_unit.is_staggered() or is_airborne():
 		if inspect_if_clear:
 			_try_inspect_aimed_unit()
 		return
@@ -1160,7 +1296,7 @@ func _get_first_person_aim_point(require_hostile: bool = false) -> Vector3:
 
 
 func _try_throw_javelin() -> void:
-	if _javelin_cd > 0.0 or not _has_live_leader() or leader_unit.is_out_of_commission() or leader_unit.is_staggered() or GameState.projectiles_container == null:
+	if _javelin_cd > 0.0 or not _has_live_leader() or leader_unit.is_out_of_commission() or leader_unit.is_staggered() or is_airborne() or GameState.projectiles_container == null:
 		return
 	_javelin_cd = 1.15 * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})) * leader_unit.wound_attack_cooldown_multiplier()
 	GameState.tutorial_thrown = true
@@ -1267,6 +1403,9 @@ func _can_inspect_field_unit(unit: Node, include_rivals: bool) -> bool:
 
 func _try_interact_or_harvest() -> void:
 	if not _has_live_leader():
+		return
+	if is_airborne():
+		_try_land()
 		return
 	if is_mounted():
 		_try_dismount()
@@ -1439,9 +1578,9 @@ func is_mounted() -> bool:
 	return is_instance_valid(_mounted_animal) and not _mounted_animal.is_dead
 
 
-## Share of the mount's gallop pool, or -1 on foot.
+## Share of the mount's gallop pool, or -1 on foot and on a flyer.
 func get_mount_stamina() -> float:
-	return _mounted_animal.mount_stamina if is_mounted() else -1.0
+	return _mounted_animal.mount_stamina if is_mounted() and not Flight.is_flyer(_mounted_animal) else -1.0
 
 
 func get_mount_name() -> String:
@@ -1509,8 +1648,10 @@ func dismount_from(animal: Node3D) -> void:
 	if animal != _mounted_animal:
 		return
 	_mounted_animal = null
+	_was_airborne = false
 	animal.set_rider(0)
 	if is_instance_valid(leader_unit):
+		leader_unit.airborne = false
 		leader_unit.remove_collision_exception_with(animal)
 		leader_unit.set_mounted(null)
 		if is_first_person and _has_live_leader():

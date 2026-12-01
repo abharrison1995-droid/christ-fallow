@@ -11,6 +11,7 @@ const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
 const MeleeApproach = preload("res://scripts/entities/melee_approach.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
+const Flight = preload("res://scripts/entities/flight_controller.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -277,7 +278,7 @@ static func _committed_charge_target(u: Node, nearest: Node) -> Node:
 		return nearest
 	var current: Node3D = ride.charge_target
 	if ride.charge_goal == Vector3.INF or current.is_queued_for_deletion() or current.get("is_dead") == true \
-			or current.get("is_wounded") == true:
+			or current.get("is_wounded") == true or (current.get("airborne") == true and not Flight.may_target(u, current)):
 		return nearest
 	var target_faction: Variant = current.get("faction_id")
 	if target_faction != null and not GameState.is_hostile(int(u.faction_id), int(target_faction)):

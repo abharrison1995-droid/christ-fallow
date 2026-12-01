@@ -4,6 +4,7 @@ const Serialization = preload("res://scripts/entities/human_unit_serialization.g
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
+const Flight = preload("res://scripts/entities/flight_controller.gd")
 const Visuals = preload("res://scripts/entities/human_unit_visuals.gd")
 const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -144,6 +145,8 @@ var _visual_root: Node3D = null
 var _skinned_trial: SkinnedTribesmanTrial = null
 var _leader_nameplate: Label3D
 var _mounted := false
+## In the saddle of a flyer that is off the ground.
+var airborne := false
 var bonded_mount_id := 0
 var riding_drill := 0.0
 var _bonded_mount: CharacterBody3D
@@ -1133,6 +1136,8 @@ func _knockback_resistance() -> float:
 
 
 func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: int, force_multiplier: float, from_creature: bool) -> bool:
+	if airborne:
+		return false
 	var resist := _knockback_resistance()
 	if from_creature:
 		_knockback_vel = direction * HIT_PUSH * (1.0 - resist * 0.7) * force_multiplier
@@ -1159,6 +1164,8 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	_npc_melee_swing = null
 	_ragdoll_requested = violent_death and _skinned_trial != null \
 		and HumanRagdoll.is_near_detail_source(self, GameState.get_faction_leader(0))
+	if airborne:
+		Flight.drop_body(self)
 	if bonded_mount_id > 0:
 		GroundRiding.release(self)
 	is_dead = true
@@ -1239,6 +1246,8 @@ func _update_wounded_animation(delta: float) -> void:
 
 
 func _update_procedural_animation(delta: float) -> void:
+	if airborne:
+		_knockback_vel = Vector3.ZERO
 	if _knockback_vel.length_squared() > 0.04:
 		move_and_collide(_knockback_vel * delta)
 		_clamp_to_world_bounds()
@@ -1292,7 +1301,9 @@ func promote_to_rival_leader() -> void:
 
 
 func _promote_to_leader(player_controlled: bool) -> void:
-	if bonded_mount_id > 0:
+	if player_controlled and _mounted and is_instance_valid(_bonded_mount):
+		GroundRiding.hand_to_chieftain(self)
+	elif bonded_mount_id > 0:
 		GroundRiding.release(self)
 	is_leader = true
 	is_player_controlled = player_controlled
@@ -1511,7 +1522,13 @@ func _physics_process(delta: float) -> void:
 				GameState.push_log("%s has grown into adulthood!" % unit_name, "info")
 
 	if is_wounded:
-		_update_wounded_animation(sim_dt)
+		if airborne:
+			_fly_bonded_mount(delta)
+			if is_dead:
+				return
+			_update_procedural_animation(sim_dt)
+		else:
+			_update_wounded_animation(sim_dt)
 		if is_healing_in_shack:
 			heal(12.0 * sim_dt)
 			if hp >= max_hp:
@@ -1585,6 +1602,12 @@ func _physics_process(delta: float) -> void:
 			_clear_gather_job()
 		# PlayerController drives velocity and attacks directly
 		_update_procedural_animation(sim_dt)
+		return
+
+	if airborne:
+		_fly_bonded_mount(delta)
+		if not is_dead:
+			_update_procedural_animation(sim_dt)
 		return
 
 	_ai_think_cd -= sim_dt
@@ -1677,6 +1700,17 @@ func _physics_process(delta: float) -> void:
 		MountedCombat.advance_impacts(self, _bonded_mount)
 	if _npc_melee_swing != null:
 		UnitCombatAI.advance_melee(self, sim_dt if had_swing else delta)
+
+
+## A flying rider without an order returns to the Roost.
+func _fly_bonded_mount(delta: float) -> void:
+	if not is_instance_valid(_bonded_mount) or _bonded_mount.is_dead:
+		Flight.drop_body(self)
+		return
+	var animal := _bonded_mount
+	animal.flight.fly_home(animal, self, delta)
+	if _mounted and is_instance_valid(animal) and not animal.is_dead:
+		animal.sync_ridden_transform(self, velocity, delta)
 
 
 func play_work_sound() -> void:
@@ -2120,7 +2154,7 @@ func _find_cached_enemy_near_point(point: Vector3, radius: float) -> Node:
 		if typeof(_scan_enemy) == TYPE_NIL:
 			return null
 		if (_cache_alive(_scan_enemy) and not _scan_enemy.is_wounded
-				and GameState.is_hostile(faction_id, _scan_enemy.faction_id)
+				and GameState.is_hostile(faction_id, _scan_enemy.faction_id) and Flight.may_target(self, _scan_enemy)
 				and (not GameState.is_arena_bout_active() or ArenaRules.allows_attack(self, _scan_enemy))):
 			return _scan_enemy
 	_scan_enemy_radius = radius

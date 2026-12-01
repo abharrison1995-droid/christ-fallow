@@ -94,13 +94,13 @@ func _verify_mount_rules() -> void:
 	for species: String in MOUNT_LEVELS:
 		live = live and int(Farming.MOUNTS[species]["min_level"]) == MOUNT_LEVELS[species] \
 			and is_equal_approx(float(Farming.MOUNTS[species]["speed_mult"]), MOUNT_SPEEDS[species])
-	_check(live and Farming.MOUNTS.size() == 4 \
-		and Farming.TAME_CHANCES == {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40, "TRICERATOPS": 0.35},
-		"The four live mounts have their approved levels, speeds and taming chances")
+	_check(live and Farming.MOUNTS.size() == 6 \
+		and Farming.TAME_CHANCES == {"DEER": 0.82, "BOAR": 0.62, "MAMMOTH": 0.40, "TRICERATOPS": 0.35,
+			"AZHDARCHID": 0.30, "TERATORN": 0.45},
+		"The four ground mounts and two flyers have their approved levels, speeds and taming chances")
 	for species: String in ["TERATORN", "AZHDARCHID"]:
-		_check(GameData.WILDLIFE_DATA.has(species) and not Farming.MOUNTS.has(species)
-			and not Farming.TAME_CHANCES.has(species), "%s is wild until the Sky Roost opens" % species)
-	_check(not GameData.BUILDINGS.has("SKY_ROOST"), "The Sky Roost remains locked during ground mount development")
+		_check(Farming.home_building(species) == "SKY_ROOST" and Farming.home_building("DEER") == "ANIMAL_PEN",
+			"%s lives at the Sky Roost" % species)
 	var spear := GameData.WarriorClass.SPEARMAN
 	var javelin := GameData.WarriorClass.JAVELINEER
 	var archer := GameData.WarriorClass.ARCHER

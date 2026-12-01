@@ -3,6 +3,7 @@ extends RefCounted
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Perks = preload("res://scripts/core/perk_system.gd")
+const Flight = preload("res://scripts/entities/flight_controller.gd")
 
 const APPROACH_RANGE := 2.8
 
@@ -27,7 +28,7 @@ static func available(rider) -> bool:
 static func pen_for(animal) -> Node3D:
 	if not animal.pen_position is Vector3:
 		return null
-	var pens := GameState.get_faction_buildings(animal.owner_faction, "ANIMAL_PEN", true)
+	var pens := GameState.get_faction_buildings(animal.owner_faction, Farming.home_building(animal.animal_type), true)
 	for pen: Node3D in pens:
 		if pen.global_position.is_equal_approx(animal.pen_position):
 			return pen
@@ -43,7 +44,7 @@ static func can_offer_bond(animal) -> bool:
 	if cap == 0:
 		return false
 	var pen := pen_for(animal)
-	if pen == null or pen.global_position.distance_to(animal.global_position) > Farming.PEN_RADIUS:
+	if pen == null or pen.global_position.distance_to(animal.global_position) > Farming.home_radius(animal.animal_type):
 		return false
 	if cap < 0:
 		return true
@@ -61,8 +62,21 @@ static func link(rider, animal) -> void:
 	animal._bonded_rider = rider
 
 
+## The bond becomes the chieftain's ride. The rider stays in the saddle.
+static func hand_to_chieftain(rider) -> void:
+	var animal: CharacterBody3D = rider._bonded_mount
+	animal.bonded_rider_id = 0
+	animal._bonded_rider = null
+	animal._drill_handler = null
+	rider._bonded_mount = null
+	rider.bonded_mount_id = 0
+	rider.riding_drill = 0.0
+
+
 static func release(rider) -> void:
 	var animal: CharacterBody3D = rider._bonded_mount
+	if rider.airborne:
+		Flight.drop_body(rider)
 	if is_instance_valid(animal):
 		dismount(rider, animal)
 		animal.bonded_rider_id = 0
@@ -85,9 +99,10 @@ static func mount(rider, animal) -> void:
 
 
 static func dismount(rider, animal) -> void:
-	if animal.rider_unit_id != rider.unit_id:
+	if animal.rider_unit_id != rider.unit_id or rider.airborne:
 		return
-	set_down(rider, animal)
+	if not Flight.is_airborne(animal):
+		set_down(rider, animal)
 	rider.remove_collision_exception_with(animal)
 	rider.set_mounted(null)
 	animal.set_rider(0)
@@ -142,7 +157,7 @@ static func nearest_foot_ground(nav: RefCounted, rider, animal) -> Vector3:
 
 static func maintain(rider) -> void:
 	var animal: CharacterBody3D = rider._bonded_mount
-	if not is_instance_valid(animal) or animal.is_dead or not eligible(rider, animal):
+	if not is_instance_valid(animal) or animal.is_dead or (not rider.airborne and not eligible(rider, animal)):
 		release(rider)
 	elif not available(rider):
 		dismount(rider, animal)

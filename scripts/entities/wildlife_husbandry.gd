@@ -13,7 +13,7 @@ static func can_interact(animal: CharacterBody3D, faction_id: int) -> bool:
 	if is_trained_mount(animal, faction_id):
 		return animal.rider_unit_id == 0
 	return animal.owner_faction < 0 and Farming.TAME_CHANCES.has(animal.animal_type) \
-		and GameState.has_building(faction_id, "ANIMAL_PEN", true)
+		and GameState.has_building(faction_id, Farming.home_building(animal.animal_type), true)
 
 
 static func can_mount(animal: CharacterBody3D, faction_id: int) -> bool:
@@ -47,14 +47,16 @@ static func attempt_tame(animal: CharacterBody3D, leader: Node3D) -> bool:
 		return false
 	var pen := _nearest_available_pen(animal, faction)
 	if pen == null:
-		GameState.push_log("Build an Animal Pen with room before taming wildlife.", "info")
+		GameState.push_log("Build %s with room before taming wildlife." % _home_name(animal), "info")
 		return false
 	if not GameState.spend_resources(faction, {"food": Farming.TAME_COST}):
 		GameState.push_log("Taming needs %d Food." % Farming.TAME_COST, "warning")
 		return false
 	if randf() >= float(Farming.TAME_CHANCES[animal.animal_type]):
 		animal._tame_cooldown = 6.0
-		if animal.flees_when_hit:
+		if animal._nests_in_wild:
+			pass
+		elif animal.flees_when_hit:
 			animal._flee_timer = 4.0
 			animal._flee_dir = (animal.global_position - leader.global_position).normalized()
 		else:
@@ -64,7 +66,7 @@ static func attempt_tame(animal: CharacterBody3D, leader: Node3D) -> bool:
 	domesticate(animal, faction, pen.global_position)
 	animal._pen = pen
 	GameState.award_xp(faction, 8.0, "Tamed wildlife")
-	GameState.push_log("%s is tamed and heading to its pen." % animal.animal_name, "success")
+	GameState.push_log("%s is tamed and heading to its %s." % [animal.animal_name, "Roost" if animal._nests_in_wild else "pen"], "success")
 	return true
 
 
@@ -84,6 +86,24 @@ static func domesticate(animal: CharacterBody3D, faction: int, destination: Vect
 	animal._tame_cooldown = 0.0
 	animal.maturity_remaining = young_for
 	_sync_livestock_size(animal)
+	leave_nest(animal)
+
+
+static func leave_nest(animal: CharacterBody3D) -> void:
+	var nest := animal.get_node_or_null("Nest")
+	if nest != null:
+		animal.remove_child(nest)
+		nest.queue_free()
+
+
+static func _home_name(animal: CharacterBody3D) -> String:
+	return "a Sky Roost" if animal._nests_in_wild else "an Animal Pen"
+
+
+static func _home_capacity(animal: CharacterBody3D, faction: int) -> int:
+	if animal._nests_in_wild:
+		return Farming.ROOST_CAPACITY
+	return Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(faction, {}))
 
 
 static func feed_livestock(animal: CharacterBody3D) -> void:
@@ -128,8 +148,8 @@ static func _sync_livestock_size(animal: CharacterBody3D) -> void:
 static func _nearest_available_pen(animal: CharacterBody3D, faction: int) -> Node:
 	var nearest: Node = null
 	var distance := INF
-	var pen_cap: int = Farming.PEN_CAPACITY + PerkSystem.get_pen_extra_capacity(GameState.factions.get(faction, {}))
-	for building in GameState.get_faction_buildings(faction, "ANIMAL_PEN", true):
+	var pen_cap := _home_capacity(animal, faction)
+	for building in GameState.get_faction_buildings(faction, Farming.home_building(animal.animal_type), true):
 		var d := animal.global_position.distance_squared_to((building as Node3D).global_position)
 		if d < distance and building.get_herd().size() < pen_cap:
 			nearest = building
@@ -160,7 +180,10 @@ static func _refresh_interaction_label(animal: CharacterBody3D) -> void:
 		return
 	var caption: String = animal.animal_name
 	if animal.owner_faction < 0:
-		caption += "  ·  [E] Tame" if GameState.has_building(0, "ANIMAL_PEN", true) else "  ·  Build an Animal Pen"
+		caption += "  ·  [E] Tame" if GameState.has_building(0, Farming.home_building(animal.animal_type), true) \
+			else "  ·  Build " + _home_name(animal)
+	elif can_mount(animal, 0) and animal._nests_in_wild:
+		caption += "  ·  [E] Mount"
 	elif can_mount(animal, 0):
 		caption += "  ·  [E] Mount (+%d%% speed)" % roundi((float(animal.mount_profile["speed_mult"]) - 1.0) * 100.0)
 	elif is_trained_mount(animal, 0):
@@ -178,7 +201,7 @@ static func _refresh_interaction_label(animal: CharacterBody3D) -> void:
 
 static func mount_refusal(animal: CharacterBody3D) -> String:
 	if animal.missed_rations >= Farming.MISSED_RATION_LIMIT:
-		return "Needs a feeding at its pen"
+		return "Needs a feeding at its %s" % ("Roost" if animal._nests_in_wild else "pen")
 	if animal.bonded_rider_id != 0:
 		return "Bonded to a warrior"
 	return "Mount at Tribal Level %d" % int(animal.mount_profile["min_level"])
@@ -200,22 +223,8 @@ static func _livestock_velocity(animal: CharacterBody3D, delta: float) -> Vector
 			offset = waypoint - animal.global_position
 			offset.y = 0.0
 		return offset.normalized() * animal.move_speed * 0.64
-	animal._pen_lookup_cd -= delta
-	if animal._pen_lookup_cd <= 0.0:
-		animal._pen_lookup_cd = 1.0
-		if not is_instance_valid(animal._pen) or animal._pen.is_destroyed or animal._pen.faction_id != animal.owner_faction:
-			animal._pen = null
-			for candidate in GameState.get_faction_buildings(animal.owner_faction, "ANIMAL_PEN", true):
-				if animal.pen_position is Vector3 and candidate.global_position.is_equal_approx(animal.pen_position):
-					animal._pen = candidate
-					break
-			if animal._pen == null:
-				animal._pen = _nearest_available_pen(animal, animal.owner_faction)
-			animal.pen_position = animal._pen.global_position if animal._pen != null else null
-			animal.home_pos = animal._pen.global_position if animal._pen != null else animal.global_position
-			animal._roam_target = animal.home_pos
-			animal._pen_route_cd = 0.0
-	if animal._pen == null or not is_instance_valid(animal._pen):
+	_find_home(animal, delta)
+	if animal._pen == null or not is_instance_valid(animal._pen) or animal.flight != null:
 		return Vector3.ZERO
 	var offset: Vector3 = animal.home_pos - animal.global_position
 	offset.y = 0.0
@@ -258,3 +267,22 @@ static func advance_maturity(animal: CharacterBody3D, delta: float) -> void:
 		animal.maturity_remaining = maxf(0.0, animal.maturity_remaining - delta)
 		if animal.maturity_remaining <= 0.0:
 			_sync_livestock_size(animal)
+
+
+## Keep the link to the pen or Roost, and pick another when it is gone.
+static func _find_home(animal: CharacterBody3D, delta: float) -> void:
+	animal._pen_lookup_cd -= delta
+	if animal._pen_lookup_cd <= 0.0:
+		animal._pen_lookup_cd = 1.0
+		if not is_instance_valid(animal._pen) or animal._pen.is_destroyed or animal._pen.faction_id != animal.owner_faction:
+			animal._pen = null
+			for candidate in GameState.get_faction_buildings(animal.owner_faction, Farming.home_building(animal.animal_type), true):
+				if animal.pen_position is Vector3 and candidate.global_position.is_equal_approx(animal.pen_position):
+					animal._pen = candidate
+					break
+			if animal._pen == null:
+				animal._pen = _nearest_available_pen(animal, animal.owner_faction)
+			animal.pen_position = animal._pen.global_position if animal._pen != null else null
+			animal.home_pos = animal._pen.global_position if animal._pen != null else animal.global_position
+			animal._roam_target = animal.home_pos
+			animal._pen_route_cd = 0.0
