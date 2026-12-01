@@ -261,10 +261,45 @@ func _foot_leg_open(from: Vector3, to: Vector3) -> bool:
 	return true
 
 
-## The nearest point a route can start from. Only a large mount in a tight spot needs another.
+## True when a mover can walk directly from `from` to `to`, including stepping out of a
+## contiguous building obstacle footprint onto open ground without crossing terrain hazards or gates.
+func can_start_leg(from: Vector3, to: Vector3) -> bool:
+	if can_traverse(from, to):
+		return true
+	if _is_large or not is_ready():
+		return false
+	var a := _xz(from)
+	var b := _xz(to)
+	var start_cell := Terrain.cell_for(a)
+	if not _block_count.has(start_cell) or (_terrain.flags(start_cell) & Terrain.BLOCKING) != 0:
+		return false
+	if not _terrain.is_open(Terrain.cell_for(b), _block_count):
+		return false
+	var length := a.distance_to(b)
+	if length > 18.0:
+		return false
+	var exit := a
+	var travelled := 0.0
+	while not _terrain.is_open(Terrain.cell_for(exit), _block_count):
+		var c := Terrain.cell_for(exit)
+		if not _block_count.has(c) or (_terrain.flags(c) & Terrain.BLOCKING) != 0:
+			return false
+		if travelled >= length:
+			return false
+		travelled = minf(travelled + 0.5, length)
+		exit = a.move_toward(b, travelled)
+	return _terrain.line_open(exit, b, _block_count) and has_gate_clearance(from, to)
+
+
+## The nearest point a route can start from when a large mount is in a tight spot or a foot
+## mover or building-centered origin sits inside a building obstacle footprint.
 func route_start(from: Vector3) -> Vector3:
+	if not is_ready():
+		return from
 	var cell := world_to_cell(from)
-	if not _is_large or not is_ready() or _terrain.is_open(cell, _block_count):
+	if _terrain.is_open(cell, _block_count):
+		return from
+	if not _is_large and (not _block_count.has(cell) or (_terrain.flags(cell) & Terrain.BLOCKING) != 0):
 		return from
 	var best := from
 	var nearest := INF
@@ -275,7 +310,7 @@ func route_start(from: Vector3) -> Vector3:
 				continue
 			var point := cell_to_world(other)
 			var distance := _xz(from).distance_squared_to(_xz(point))
-			if distance < nearest and can_traverse(from, point):
+			if distance < nearest and can_start_leg(from, point):
 				nearest = distance
 				best = point
 	return best

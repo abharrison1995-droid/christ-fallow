@@ -64,7 +64,7 @@ func waypoint(nav: Navigation, from: Vector3, to: Vector3) -> Vector3:
 		_request = 0
 		_path = reply["path"]
 		_index = 0
-		if not _path.is_empty() and not nav.can_traverse(from, _path[0]):
+		if not _path.is_empty() and not nav.can_start_leg(from, _path[0]):
 			# The mover may have been pushed away from its request origin.
 			_path.clear()
 			_retry_remaining = 0.0
