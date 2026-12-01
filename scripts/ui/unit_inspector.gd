@@ -4,6 +4,7 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 
 var _inspected_unit: Node = null
 var _insp_title: Label = null
@@ -21,6 +22,8 @@ var _insp_weapon_opt: OptionButton = null
 var _insp_armor_row: HBoxContainer = null
 var _insp_armor_opt: OptionButton = null
 var _insp_rescue_btn: Button = null
+var _insp_feral_btn: Button = null
+var _insp_release_btn: Button = null
 var _scroll: ScrollContainer = null
 var _body_vb: VBoxContainer = null
 var _hdr: HBoxContainer = null
@@ -201,6 +204,34 @@ func _ready() -> void:
 	)
 	_body_vb.add_child(_insp_rescue_btn)
 
+	_insp_feral_btn = Button.new()
+	_insp_feral_btn.visible = false
+	_insp_feral_btn.pressed.connect(func():
+		_insp_feral_btn.release_focus()
+		if _inspected_unit == null or not is_instance_valid(_inspected_unit):
+			return
+		if FeralRecruitment.is_captive(_inspected_unit):
+			FeralRecruitment.feed_captive(GameState, _inspected_unit)
+		elif FeralRecruitment.is_subdued_feral(_inspected_unit):
+			FeralRecruitment.deliver_to_shack(GameState, _inspected_unit)
+		elif FeralRecruitment.is_wild_feral(_inspected_unit) and not FeralRecruitment.is_hostile_feral(_inspected_unit):
+			FeralRecruitment.offer_food(GameState, _inspected_unit)
+		update_live_values()
+	)
+	_body_vb.add_child(_insp_feral_btn)
+
+	_insp_release_btn = Button.new()
+	_insp_release_btn.text = "Release Captive"
+	_insp_release_btn.visible = false
+	_insp_release_btn.pressed.connect(func():
+		_insp_release_btn.release_focus()
+		if _inspected_unit == null or not is_instance_valid(_inspected_unit):
+			return
+		if FeralRecruitment.release_captive(GameState, _inspected_unit):
+			update_live_values()
+	)
+	_body_vb.add_child(_insp_release_btn)
+
 
 func inspect_unit(u: Node) -> void:
 	if u == null or not is_instance_valid(u):
@@ -235,6 +266,23 @@ func update_live_values() -> void:
 	if u.get("is_leader"):
 		status_txt = "Tribal Leader"
 		status_col = Color(1.0, 0.86, 0.35)
+	elif FeralRecruitment.is_captive(u):
+		var heal_lbl := "Healing" if u.get("is_wounded") == true else "Healed"
+		var res_pct := int(roundf(float(u.get("captive_resistance"))))
+		var missed := int(u.get("captive_missed_rations"))
+		status_txt = "Captive (%s · Resistance %d%%%s)" % [heal_lbl, res_pct, " · Hungry!" if missed > 0 else ""]
+		status_col = Color(0.55, 0.88, 1.0)
+	elif FeralRecruitment.is_subdued_feral(u):
+		var wt: float = float(u.get("wounded_timer"))
+		status_txt = "SUBDUED FERAL (%.0fs — Carry to Healing Shack)" % wt
+		status_col = Color(0.98, 0.78, 0.28)
+	elif FeralRecruitment.is_hostile_feral(u):
+		status_txt = "Hostile Feral Tribesman (Subdue to capture)"
+		status_col = Color(1.0, 0.36, 0.26)
+	elif FeralRecruitment.is_wild_feral(u):
+		var ch := int(roundf(FeralRecruitment.peaceful_join_chance(int(u.get("food_offer_count"))) * 100.0))
+		status_txt = "Roaming Feral (Wary · %d%% join chance)" % ch
+		status_col = Color(0.96, 0.84, 0.44)
 	elif u.get("is_wounded"):
 		if u.get("is_healing_in_shack"):
 			status_txt = "Healing in Shaman Shack"
@@ -327,6 +375,27 @@ func update_live_values() -> void:
 		_sync_gear_selectors(u, cur_wid, cur_aid)
 	_insp_syncing = false
 	_insp_rescue_btn.visible = u.is_wounded and not u.is_healing_in_shack and u.original_faction_id == 0
+	if FeralRecruitment.is_captive(u):
+		var cd_f := float(u.get("food_offer_cd"))
+		_insp_feral_btn.visible = true
+		_insp_feral_btn.text = "Feed Captive (%.0f Food%s)" % [FeralRecruitment.CAPTIVE_FEED_COST, " · %.0fs" % ceilf(cd_f) if cd_f > 0.0 else ""]
+		_insp_feral_btn.disabled = cd_f > 0.0
+		_insp_release_btn.visible = true
+	elif FeralRecruitment.is_subdued_feral(u):
+		_insp_feral_btn.visible = true
+		_insp_feral_btn.text = "Carry to Shaman Shack"
+		_insp_feral_btn.disabled = false
+		_insp_release_btn.visible = false
+	elif FeralRecruitment.is_wild_feral(u) and not FeralRecruitment.is_hostile_feral(u):
+		var cost := FeralRecruitment.peaceful_food_cost(GameState)
+		var cd_w := float(u.get("food_offer_cd"))
+		_insp_feral_btn.visible = true
+		_insp_feral_btn.text = "Offer Food (%.0f Food%s)" % [cost, " · %.0fs" % ceilf(cd_w) if cd_w > 0.0 else ""]
+		_insp_feral_btn.disabled = cd_w > 0.0 or not FeralRecruitment.can_peaceful_recruit(GameState)
+		_insp_release_btn.visible = false
+	else:
+		_insp_feral_btn.visible = false
+		_insp_release_btn.visible = false
 	_fit_panel_bounds()
 
 

@@ -27,6 +27,7 @@ const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const FIRST_PERSON_JAVELIN_RELEASE := 0.22
 const GUARD_KEY := KEY_X
 const WAYPOINT_ARRIVAL_RADIUS := 6.0
@@ -1099,7 +1100,9 @@ func try_deflect_melee(attacker: Node3D, enemy_blade: PackedVector3Array) -> boo
 
 
 func defend_melee(attacker: Node3D, contact: Dictionary) -> float:
-	if not _chieftain_combat.guarding or not _can_use_melee() or not GameState.is_hostile(0, int(attacker.faction_id)):
+	if not _chieftain_combat.guarding or not _can_use_melee():
+		return 1.0
+	if not GameState.is_hostile(0, int(attacker.faction_id)) and not FeralRecruitment.is_hostile_feral(attacker):
 		return 1.0
 	var incoming := attacker.global_position - leader_unit.global_position
 	if contact.has("point"):
@@ -1246,7 +1249,9 @@ func _get_cleave_targets(reach_scale: float = 1.0) -> Array[Node3D]:
 
 
 func _can_target_human(unit: Node) -> bool:
-	return unit.can_receive_finisher(0) if unit.is_wounded else GameState.is_hostile(0, unit.faction_id)
+	if unit.is_wounded:
+		return unit.can_receive_finisher(0)
+	return GameState.is_hostile(0, unit.faction_id) or FeralRecruitment.is_wild_feral(unit)
 
 
 func _cleave_reaches(center: Vector3, point: Vector3, radius: float) -> bool:
@@ -1438,56 +1443,49 @@ func _try_interact_or_harvest() -> void:
 		GameState.hud_controller.open_leader_negotiation(representative.faction_id)
 		representative.play_voice("voice_interact")
 		return
-	# 0. Rescue a nearby wounded member of the player tribe
+	# 0. Rescue a nearby wounded member of the player tribe, deliver a subdued feral, or feed a captive
 	var shacks: Array = GameState.get_faction_buildings(0, "SHAMAN_SHACK", true)
 	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_FIELD_AID + 0.5):
+		if leader_unit.global_position.distance_to((u as Node3D).global_position) > Layout.SCAN_RANGE_FIELD_AID:
+			continue
+		if FeralRecruitment.is_subdued_feral(u):
+			var cap_res: Dictionary = FeralRecruitment.deliver_to_shack(GameState, u)
+			if bool(cap_res.get("ok", false)):
+				_play_ui_sfx("ui_click", 0.04)
+			return
+		if FeralRecruitment.is_captive(u):
+			var feed_res: Dictionary = FeralRecruitment.feed_captive(GameState, u)
+			if bool(feed_res.get("ok", false)):
+				_play_ui_sfx("ui_click", 0.04)
+				_notify_tutorial_progress()
+			return
 		if u.is_wounded and not u.is_healing_in_shack and u.original_faction_id == 0:
-			if leader_unit.global_position.distance_to((u as Node3D).global_position) <= Layout.SCAN_RANGE_FIELD_AID:
-				if not shacks.is_empty():
-					var best_shack: Node3D = shacks[0] as Node3D
-					var best_sd: float = (u as Node3D).global_position.distance_squared_to(best_shack.global_position)
-					for s in shacks:
-						var s3d := s as Node3D
-						if s3d != null:
-							var sd: float = (u as Node3D).global_position.distance_squared_to(s3d.global_position)
-							if sd < best_sd:
-								best_sd = sd
-								best_shack = s3d
-					u.send_to_shaman_shack(best_shack.global_position, true)
+			if not shacks.is_empty():
+				var best_shack: Node3D = shacks[0] as Node3D
+				var best_sd: float = (u as Node3D).global_position.distance_squared_to(best_shack.global_position)
+				for s in shacks:
+					var s3d := s as Node3D
+					if s3d != null:
+						var sd: float = (u as Node3D).global_position.distance_squared_to(s3d.global_position)
+						if sd < best_sd:
+							best_sd = sd
+							best_shack = s3d
+				u.send_to_shaman_shack(best_shack.global_position, true)
+				_play_ui_sfx("ui_click", 0.04)
+				GameState.push_log("Sent wounded %s to the Shaman Shack for healing!" % str(u.get("unit_name")), "success")
+			else:
+				if u.has_method("apply_field_aid") and u.apply_field_aid():
+					u.play_voice("voice_interact")
 					_play_ui_sfx("ui_click", 0.04)
-					GameState.push_log("Sent wounded %s to the Shaman Shack for healing!" % str(u.get("unit_name")), "success")
+					GameState.push_log("Applied field aid to %s (+20s). Build a Shaman's Healing Shack ([B]) so they can recover!" % str(u.get("unit_name")), "warning")
 				else:
-					if u.has_method("apply_field_aid") and u.apply_field_aid():
-						u.play_voice("voice_interact")
-						_play_ui_sfx("ui_click", 0.04)
-						GameState.push_log("Applied field aid to %s (+20s). Build a Shaman's Healing Shack ([B]) so they can recover!" % str(u.get("unit_name")), "warning")
-					else:
-						GameState.push_log("%s needs a constructed Shaman's Healing Shack ([B]) to recover!" % str(u.get("unit_name")), "warning")
-				return
-
-	# 1. Recruit nearby wild wanderers
-	var recruited := 0
-	var nearest: Node3D
-	var nearest_distance := INF
-	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_RECRUIT + 0.5):
-		if u.get("is_dead") != true and int(u.get("faction_id")) == -1:
-			var distance := leader_unit.global_position.distance_squared_to((u as Node3D).global_position)
-			if distance <= Layout.SCAN_RANGE_RECRUIT * Layout.SCAN_RANGE_RECRUIT and GameState.recruit_wanderer(u):
-				if distance < nearest_distance:
-					nearest_distance = distance
-					nearest = u
-				recruited += 1
-	if recruited > 0:
-		nearest.play_voice("voice_interact")
-		_play_ui_sfx("ui_click", 0.04)
-		GameState.push_log("Recruited %d wandering tribesfolk!" % recruited, "success")
-		_notify_tutorial_progress()
-		return
+					GameState.push_log("%s needs a constructed Shaman's Healing Shack ([B]) to recover!" % str(u.get("unit_name")), "warning")
+			return
 
 	if _try_livestock_interaction():
 		return
 
-	# 1.5 Direct assist on unfinished blueprint nearby
+	# 1. Direct assist on unfinished blueprint nearby (takes priority over roaming ferals)
 	for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_CONSTRUCTION_ASSIST + 0.5):
 		if int(b.get("faction_id")) == 0 and b.get("is_constructed") != true:
 			if leader_unit.global_position.distance_to((b as Node3D).global_position) <= Layout.SCAN_RANGE_CONSTRUCTION_ASSIST:
@@ -1506,6 +1504,31 @@ func _try_interact_or_harvest() -> void:
 				CombatVFX.spawn_damage_popup(b as Node3D, "+Build", Color(0.55, 0.90, 1.0), 0.95, 2.2)
 				_notify_tutorial_progress()
 				return
+
+	# 1.5 Offer Food to nearest wary/roaming feral tribesman (O17 Path A)
+	var feral_reach: float = 4.2
+	var nearest_feral: Node = null
+	var nearest_distance := INF
+	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, feral_reach + 0.5):
+		if u.get("is_dead") != true and int(u.get("faction_id")) == -1 and str(u.get("feral_state")) in ["", "roaming", "wary"]:
+			var distance := leader_unit.global_position.distance_squared_to((u as Node3D).global_position)
+			if distance <= feral_reach * feral_reach and distance < nearest_distance:
+				nearest_distance = distance
+				nearest_feral = u
+	var closer_resource := false
+	if nearest_feral != null and not FeralRecruitment.can_peaceful_recruit(GameState) and GameState.resources_container != null:
+		for rn in GameState.resources_container.get_children():
+			if is_instance_valid(rn) and str(rn.get_meta("node_type", "")) != "CAVEMAN_CAVE":
+				if leader_unit.global_position.distance_squared_to((rn as Node3D).global_position) < nearest_distance:
+					closer_resource = true
+					break
+	if nearest_feral != null and not closer_resource:
+		var offer_res: Dictionary = FeralRecruitment.offer_food(GameState, nearest_feral)
+		if bool(offer_res.get("ok", false)):
+			_play_ui_sfx("ui_click", 0.04)
+			if bool(offer_res.get("joined", false)):
+				_notify_tutorial_progress()
+		return
 
 	# 2. Direct harvest nearby resource node
 	if _harvest_cd > 0.0:
@@ -1528,6 +1551,9 @@ func _try_interact_or_harvest() -> void:
 		if best_node != null:
 			_harvest_cd = 0.45
 			GameState.tutorial_harvested = true
+			GameState.tutorial_harvest_count += 1
+			if GameState.tutorial_harvest_count <= FeralRecruitment.SOLO_HARVEST_MILESTONES:
+				GameState.award_milestone_xp(0, "solo_harvest:%d" % GameState.tutorial_harvest_count, FeralRecruitment.SOLO_HARVEST_XP, "Solo gathering")
 			var ndir := (best_node as Node3D).global_position - leader_unit.global_position
 			ndir.y = 0.0
 			if ndir.length() > 0.1:

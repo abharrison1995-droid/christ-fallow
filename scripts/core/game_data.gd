@@ -1135,8 +1135,8 @@ const BUILDINGS := {
 	},
 	"SHAMAN_SHACK": {
 		"name": "Shaman's Healing Shack",
-		"desc": "Sacred medicine hut where wounded rebels are healed and restored to loyalty before they defect.",
-		"costs": {"wood": 14, "stone": 8, "hide": 6},
+		"desc": "Sacred medicine tent where wounded tribesfolk recover and subdued feral captives are healed, fed, and won over (2 captive beds).",
+		"costs": {"wood": 12, "stone": 8},
 		"build_time": 8.0,
 		"max_hp": 280.0,
 		"housing": 0,

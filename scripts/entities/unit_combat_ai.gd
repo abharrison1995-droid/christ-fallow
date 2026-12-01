@@ -13,6 +13,7 @@ const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -34,20 +35,75 @@ static func _play_sfx_3d(cue: String, pos: Vector3, pitch_jitter: float = 0.08, 
 		sm.play_sfx_3d(cue, pos, pitch_jitter, volume_db)
 
 
-static func process_wild_wanderer(u: Node, _delta: float) -> void:
-	# Gently face player leader and recruit on proximity
+static func process_wild_wanderer(u: Node, delta: float) -> void:
+	# O17 roaming feral tribesman: never auto-joins on proximity and never flees like wildlife.
+	var u3d := u as Node3D
+	var u_body := u as CharacterBody3D
+	var u_pos: Vector3 = u3d.global_position
+	var state_str: String = str(u.get("feral_state"))
+	if state_str.is_empty():
+		u.feral_state = "roaming"
+		state_str = "roaming"
+
 	var p_leader: Node = GameState.get_faction_leader(0)
-	if p_leader != null:
-		var leader_pos: Vector3 = (p_leader as Node3D).global_position
-		var dist: float = (u as Node3D).global_position.distance_to(leader_pos)
-		if dist < 4.5 and GameState.recruit_wanderer(u):
-			var lin_short: String = str(GameData.LINEAGE_DATA[int(u.lineage)]["short_name"])
-			GameState.push_log("Recruited %s (%s) into your tribe!" % [str(u.unit_name), lin_short], "success")
+	if state_str == "hostile":
+		var target: Node = null
+		var sd: Variant = u.get("_self_defense_target")
+		if sd != null and is_instance_valid(sd) and sd.get("is_dead") != true and sd.get("is_wounded") != true:
+			target = sd
+		elif is_instance_valid(p_leader) and p_leader.get("is_dead") != true and p_leader.get("is_wounded") != true:
+			if u_pos.distance_to((p_leader as Node3D).global_position) <= 22.0:
+				target = p_leader
+		if target != null and u_pos.distance_to((target as Node3D).global_position) <= 28.0:
+			engage_target(u, target)
 			return
-		elif dist < 14.0:
+		# Target escaped or fell; return to wary/roaming posture at home spot.
+		u.feral_state = "wary"
+		u._self_defense_target = null
+		u.clear_combat_target()
+		state_str = "wary"
+
+	if is_instance_valid(p_leader) and p_leader.get("is_dead") != true:
+		var leader_pos: Vector3 = (p_leader as Node3D).global_position
+		var dist: float = u_pos.distance_to(leader_pos)
+		if dist <= FeralRecruitment.WARY_RADIUS:
+			u.feral_state = "wary"
 			u._face_point(leader_pos)
-	(u as CharacterBody3D).velocity.x = 0.0
-	(u as CharacterBody3D).velocity.z = 0.0
+			u_body.velocity.x = 0.0
+			u_body.velocity.z = 0.0
+			return
+		elif dist <= FeralRecruitment.FACE_RADIUS:
+			u._face_point(leader_pos)
+			u_body.velocity.x = 0.0
+			u_body.velocity.z = 0.0
+			return
+
+	u.feral_state = "roaming"
+	var home: Vector3 = u.hold_position if u.hold_position != Vector3.ZERO else u_pos
+	if u.hold_position == Vector3.ZERO:
+		u.hold_position = u_pos
+	u._patrol_angle = fmod(float(u._patrol_angle) + delta * 0.28, TAU)
+	var orbit: Vector3 = home + Vector3(cos(u._patrol_angle), 0.0, sin(u._patrol_angle)) * (FeralRecruitment.PATROL_RADIUS * 0.55)
+	if u_pos.distance_to(orbit) > 1.8:
+		u._steer_toward(orbit, float(u.move_speed) * 0.42)
+	else:
+		u_body.velocity.x = 0.0
+		u_body.velocity.z = 0.0
+
+
+static func process_captive_feral(u: Node, _delta: float) -> void:
+	# Non-hostile captive resting at the Healing Shack while resistance ticks down.
+	var u3d := u as Node3D
+	var u_body := u as CharacterBody3D
+	var anchor: Vector3 = u.hold_position if u.hold_position != Vector3.ZERO else u.captive_shack_pos
+	if anchor != Vector3.ZERO and u3d.global_position.distance_to(anchor) > 2.2:
+		u._steer_toward(anchor, float(u.move_speed) * 0.45)
+	else:
+		u_body.velocity.x = 0.0
+		u_body.velocity.z = 0.0
+		var p_leader: Node = GameState.get_faction_leader(0)
+		if is_instance_valid(p_leader) and u3d.global_position.distance_to((p_leader as Node3D).global_position) <= 8.0:
+			u._face_point((p_leader as Node3D).global_position)
 
 
 static func process_shrine_raider(u: Node) -> void:

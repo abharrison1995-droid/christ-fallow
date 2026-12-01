@@ -613,6 +613,7 @@ func _write(path: String, contents: String) -> void:
 func _check_guide_reward() -> void:
 	_state.hud_controller.hide()
 	_state.tutorial_step = 5
+	_state.tutorial_assigned_role = true
 	_state.tutorial_cleaved = true
 	_state.tutorial_thrown = true
 	_state.tutorial_ordered = true
@@ -1290,17 +1291,20 @@ func _check_slice_0c(path: String) -> void:
 	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide step 2")
 	_check(_state.tutorial_step == 2 and not _state.tutorial_skipped, "AwakeningGuide step 2 persists")
 	await _wait_between_fixtures()
-	_state.tutorial_step = 4
+	_state.tutorial_step = 3
 	_state.tutorial_harvested = true
-	_state.tutorial_assigned_role = true
-	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide step 4")
-	_check(_state.tutorial_step == 4 and _state.tutorial_harvested and _state.tutorial_assigned_role, "AwakeningGuide step 4 persists")
-	var step4_hut: Node = _state.faction_controllers[0].spawn_building("SLEEPING_HUT", Vector3(6.0, 0.0, 56.0), 0.0, false)
+	_state.tutorial_harvest_count = 3
+	_state.factions[0]["is_founded"] = true
+	_state.factions[0]["level"] = 2
+	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide step 3")
+	_check(_state.tutorial_step == 3 and _state.tutorial_harvested and _state.tutorial_harvest_count == 3, "AwakeningGuide step 3 persists")
+	var step3_hut: Node = _state.faction_controllers[0].spawn_building("SLEEPING_HUT", _home(Vector3(6.0, 0.0, 12.0)), 0.0, false)
+	var step3_shack: Node = _state.faction_controllers[0].spawn_building("SHAMAN_SHACK", _home(Vector3(-8.0, 0.0, 12.0)), 0.0, true)
 	_state._process(0.36)
-	_check(_state.tutorial_step == 4 and not step4_hut.is_constructed, "Unfinished Sleeping Hut blueprint keeps AwakeningGuide at step 4")
-	step4_hut.advance_construction(step4_hut.build_time + 1.0)
+	_check(_state.tutorial_step == 3 and not step3_hut.is_constructed and step3_shack.is_constructed, "Unfinished Sleeping Hut blueprint keeps AwakeningGuide at step 3")
+	step3_hut.advance_construction(step3_hut.build_time + 1.0)
 	_state._process(0.36)
-	_check(step4_hut.is_constructed and _state.tutorial_step == 5, "Constructed Sleeping Hut advances AwakeningGuide from step 4 to step 5")
+	_check(step3_hut.is_constructed and _state.tutorial_step == 4, "Constructed Sleeping Hut + Healing Shack at Level 2 advances AwakeningGuide from step 3 to step 4")
 	_state.skip_awakening_guide()
 	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide skip")
 	_check(_state.tutorial_skipped and not _state.tutorial_completed and _state.bandit_grace_remaining > 0.0, "AwakeningGuide skip and Peace Buffer persist")
@@ -1319,3 +1323,85 @@ func _check_slice_0c(path: String) -> void:
 	var succ_snap: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	_check(int(succ_snap.get("player_leader_id", 0)) == heir_id, "Same-frame save records successor as player_leader_id")
 	_check(_state.load_game(path) and int(_state.get_faction_leader(0).unit_id) == heir_id, "Reloading same-frame succession save restores promoted leader")
+
+	await _wait_between_fixtures()
+	# I. O17 Roaming feral, subdued feral, and Healing Shack captive save round-trip + malformed refusals
+	var FeralRec = preload("res://scripts/core/feral_recruitment.gd")
+	_state.start_new_campaign("Enoch", "O17 Feral Save", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
+	var fc_o17: Node = _state.faction_controllers[0]
+	var shack_o17: Node3D = fc_o17.spawn_building("SHAMAN_SHACK", _home(Vector3(10.0, 0.0, 8.0)), 0.0, true) as Node3D
+	var ferals_o17: Array = _state.get_faction_units(-1, true)
+	_check(ferals_o17.size() >= 4, "O17 save fixture has at least 4 roaming ferals")
+	if ferals_o17.size() >= 4 and shack_o17 != null:
+		var f_wary: Node = ferals_o17[0]
+		f_wary.feral_state = "wary"
+		f_wary.food_offer_count = 2
+		f_wary.food_offer_cd = 7.5
+		var f_subdued: Node = ferals_o17[1]
+		FeralRec.subdue_feral(_state, f_subdued, 0)
+		var f_cap_heal: Node = ferals_o17[2]
+		FeralRec.subdue_feral(_state, f_cap_heal, 0)
+		FeralRec.deliver_to_shack(_state, f_cap_heal, shack_o17)
+		f_cap_heal.captive_resistance = 68.0
+		var f_cap_ok: Node = ferals_o17[3]
+		FeralRec.subdue_feral(_state, f_cap_ok, 0)
+		FeralRec.deliver_to_shack(_state, f_cap_ok, shack_o17)
+		f_cap_ok.is_wounded = false
+		f_cap_ok.is_healing_in_shack = false
+		f_cap_ok.being_rescued = false
+		f_cap_ok.hp = f_cap_ok.max_hp
+		f_cap_ok.captive_resistance = 32.0
+		f_cap_ok.captive_missed_rations = 1
+		var id_wary: int = int(f_wary.unit_id)
+		var id_sub: int = int(f_subdued.unit_id)
+		var id_ch: int = int(f_cap_heal.unit_id)
+		var id_co: int = int(f_cap_ok.unit_id)
+		_check(_state.save_game(path), "Save succeeds with O17 wary, subdued, and captive ferals")
+		var o17_raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		# Warm reload
+		_check(_state.load_game(path), "Warm reload restores O17 feral & captive states")
+		var r_wary: Node = _find_unit_by_id(id_wary)
+		var r_sub: Node = _find_unit_by_id(id_sub)
+		var r_ch: Node = _find_unit_by_id(id_ch)
+		var r_co: Node = _find_unit_by_id(id_co)
+		_check(r_wary != null and r_wary.feral_state == "wary" and int(r_wary.food_offer_count) == 2 and is_equal_approx(float(r_wary.food_offer_cd), 7.5),
+			"Warm load preserves wary feral offer count and cooldown")
+		_check(r_sub != null and r_sub.feral_state == "subdued" and r_sub.is_wounded and int(r_sub.faction_id) == -3 and int(r_sub.original_faction_id) == -1,
+			"Warm load preserves subdued feral state")
+		_check(r_ch != null and r_ch.feral_state == "captive" and r_ch.is_wounded and r_ch.is_healing_in_shack and is_equal_approx(float(r_ch.captive_resistance), 68.0),
+			"Warm load preserves healing captive state and resistance")
+		_check(r_co != null and r_co.feral_state == "captive" and not r_co.is_wounded and is_equal_approx(float(r_co.captive_resistance), 32.0) and int(r_co.captive_missed_rations) == 1,
+			"Warm load preserves healed captive state, resistance, and missed rations")
+		# Cold reload
+		_unmount()
+		await process_frame
+		_mount()
+		_check(_state.load_game(path), "Cold reload restores O17 feral & captive states")
+		var c_co: Node = _find_unit_by_id(id_co)
+		_check(c_co != null and c_co.feral_state == "captive" and FeralRec.get_captives(_state).size() == 2,
+			"Cold load preserves both Healing Shack captives")
+		# Malformed O17 save refusals
+		var bad_state: Dictionary = o17_raw.duplicate(true)
+		for u in bad_state["units"]:
+			if int(u["unit_id"]) == id_wary:
+				u["feral_state"] = "tamed_magic"
+				break
+		_check(CampaignSave.unpack(bad_state).is_empty(), "CampaignSave rejects unknown feral_state")
+		var bad_res: Dictionary = o17_raw.duplicate(true)
+		for u in bad_res["units"]:
+			if int(u["unit_id"]) == id_ch:
+				u["captive_resistance"] = -5.0
+				break
+		_check(CampaignSave.unpack(bad_res).is_empty(), "CampaignSave rejects negative captive_resistance")
+		var bad_orphan: Dictionary = o17_raw.duplicate(true)
+		bad_orphan["buildings"] = bad_orphan["buildings"].filter(func(b): return str(b.get("building_type", "")) != "SHAMAN_SHACK")
+		_check(CampaignSave.unpack(bad_orphan).is_empty(), "CampaignSave rejects captive without matching constructed SHAMAN_SHACK")
+		var bad_cap: Dictionary = o17_raw.duplicate(true)
+		var extra_cap: Dictionary = {}
+		for u in bad_cap["units"]:
+			if int(u["unit_id"]) == id_co:
+				extra_cap = u.duplicate(true)
+				extra_cap["unit_id"] = 99991
+				break
+		bad_cap["units"].append(extra_cap)
+		_check(CampaignSave.unpack(bad_cap).is_empty(), "CampaignSave rejects >2 captives bound to one SHAMAN_SHACK")

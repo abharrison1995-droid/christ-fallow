@@ -118,4 +118,16 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 		task["target"] = CampaignSave.pack_position(task["target"])
 		task["home"] = CampaignSave.pack_position(task["home"])
 		snapshot["scout_task"] = task
+	if not unit.feral_state.is_empty():
+		snapshot["feral_state"] = unit.feral_state
+		if unit.food_offer_cd > 0.0:
+			snapshot["food_offer_cd"] = unit.food_offer_cd
+		if unit.food_offer_count > 0:
+			snapshot["food_offer_count"] = unit.food_offer_count
+		if unit.feral_state == "captive":
+			snapshot["captive_shack_pos"] = CampaignSave.pack_position(unit.captive_shack_pos)
+			snapshot["captive_resistance"] = unit.captive_resistance
+			snapshot["captive_missed_rations"] = unit.captive_missed_rations
+		elif unit.feral_state == "subdued":
+			snapshot["captive_resistance"] = unit.captive_resistance
 	return snapshot

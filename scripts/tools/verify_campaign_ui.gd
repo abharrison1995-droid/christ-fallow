@@ -160,13 +160,20 @@ func run() -> void:
 	check(hud._raid_panel.get_index() > hud._drawer_panel.get_index(), "raid panel renders above drawer panel")
 	await screenshot("06-build")
 	key(KEY_ESCAPE)
-	for i in range(3):
-		var wanderers: Array = _game.get_faction_units(-1)
-		pc.leader_unit.global_position = wanderers[0].global_position
-		key(KEY_E)
-		await frames()
-	await frames(23)
-	check(_game.get_faction_units(0).size() >= 4 and _game.tutorial_step >= 2, "E recruitment advances the guide")
+	var res_target: Node3D = null
+	for rn in _game.resources_container.get_children():
+		if is_instance_valid(rn) and str(rn.get_meta("node_type", "")) in ["BERRY_BUSH", "TREE", "STONE", "FLINT"]:
+			res_target = rn as Node3D
+			break
+	if res_target != null:
+		pc.leader_unit.global_position = _game.ground_for_overhaul(res_target.global_position + Vector3(0.0, 0.0, 1.2))
+		_game.spatial_index.update_unit(pc.leader_unit)
+		for _h in range(3):
+			pc._harvest_cd = 0.0
+			key(KEY_E)
+			await frames()
+	await frames(8)
+	check(_game.tutorial_harvest_count >= 3 and _game.tutorial_step >= 2, "E manual harvesting advances the O17 solo opening guide")
 	hud._drawer_links["BUILD"].grab_focus()
 	key(KEY_ENTER)
 	await frames()
@@ -382,7 +389,7 @@ func run() -> void:
 	var valid_save := FileAccess.get_file_as_string(save_path)
 	key(KEY_P)
 	await frames()
-	_game.tutorial_step = 4
+	_game.tutorial_step = 3
 	key(KEY_B)
 	await frames()
 	var build_drawer: Control = hud._drawer_views["BUILD"]
@@ -391,7 +398,7 @@ func run() -> void:
 	if wall_btn != null:
 		wall_btn.pressed.emit()
 		await frames()
-	check(build_drawer._user_picked_step == 4 and build_drawer.get_selected_building() == "PALISADE_WALL", "BuildDrawer records user pick for current step before reload")
+	check(build_drawer._user_picked_step == 3 and build_drawer.get_selected_building() == "PALISADE_WALL", "BuildDrawer records user pick for current step before reload")
 	key(KEY_ESCAPE)
 	await frames()
 	dip._selected_faction = 4
@@ -414,7 +421,7 @@ func run() -> void:
 	check(not _game.is_paused and not hud._overlays._pause_screen.visible and _game.has_building(0, "CAMPFIRE", true), "F10 reloads through the active HUD")
 	check(build_drawer._user_picked_step == -1 and build_drawer.get_selected_building() == "CAMPFIRE" and build_drawer.get_recommended_building() == "" and not build_drawer.is_place_action_highlighted(), "F10 resets BuildDrawer cached selection and picked step")
 	check(dip._selected_faction == 1 and dip._raid_feedback_fid == -1 and dip._raid_feedback_text.is_empty(), "F10 resets DiplomacyDrawer cached selection and raid feedback")
-	_game.tutorial_step = 4
+	_game.tutorial_step = 3
 	key(KEY_B)
 	await frames()
 	check(build_drawer.get_selected_building() == "SLEEPING_HUT" and build_drawer.get_recommended_building() == "SLEEPING_HUT" and build_drawer.is_place_action_highlighted(), "BuildDrawer re-recommends Sleeping Hut cleanly after F10 reset")

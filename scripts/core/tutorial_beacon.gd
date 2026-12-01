@@ -187,14 +187,21 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 		var step: int = int(target.get("step", 0))
 		var pc: Node = GameState.player_controller
 		var in_build_mode: bool = is_instance_valid(pc) and pc.get("is_build_mode") == true
-		if step == 1 and dist <= 6.5:
-			next_prompt = "[E] Recruit"
-		elif step == 3 and not bool(GameState.tutorial_harvested) and dist <= 5.2:
+		if step == 1 and dist <= 5.2:
 			next_prompt = "[E] Harvest"
-		elif step == 4 and AwakeningGuide.find_pending_building(GameState, "SLEEPING_HUT", lpos) != null and dist <= 5.0:
+		elif step == 3 and (AwakeningGuide.find_pending_building(GameState, "SLEEPING_HUT", lpos) != null
+				or AwakeningGuide.find_pending_building(GameState, "SHAMAN_SHACK", lpos) != null) and dist <= 5.0:
 			next_prompt = "[E] Help Build"
-		elif (step == 2 or step == 4) and in_build_mode and dist <= 8.0:
+		elif (step == 2 or step == 3) and in_build_mode and dist <= 8.0:
 			next_prompt = "[LMB] Place Here"
+		elif step == 4 and dist <= 6.5:
+			var hint_str: String = str(target.get("hint", ""))
+			if hint_str.begins_with("Feed your Healing Shack"):
+				next_prompt = "[E] Feed Captive"
+			elif hint_str.contains("subdued feral"):
+				next_prompt = "[E] Carry Captive"
+			else:
+				next_prompt = "[E] Offer Food"
 	elif _leader_pointer != null:
 		_leader_pointer.visible = false
 

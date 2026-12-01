@@ -272,12 +272,14 @@ func _play_day(day: int) -> void:
 		print("OPENING_HUNT clock=%s earned_hunting_xp=%.1f" % [_clock(), float(hunting_xp.get("Hunted wildlife", 0.0))])
 	var members: Array = _state.get_faction_units(0, true)
 	var wanderers: Array = _state.get_faction_units(-1, true)
-	if _opening == "guided" and members.size() < 4 and not wanderers.is_empty():
-		_interact_near(wanderers[0])
-		return
 	if is_instance_valid(_active_bp) and not _active_bp.is_constructed:
 		_interact_near(_active_bp)
 		return
+	if _opening == "guided" and _state.tutorial_harvest_count < 3:
+		var rn: Node3D = _nearest_resource_node()
+		if rn != null:
+			_interact_near(rn)
+			return
 	var huts := 0
 	for kind: String in STARTING_BUILDINGS:
 		var minimum := 1
@@ -287,9 +289,18 @@ func _play_day(day: int) -> void:
 		if _state.get_faction_buildings(0, kind, true).size() < minimum:
 			_build_or_supply(kind)
 			return
-	if not wanderers.is_empty():
-		_interact_near(wanderers[0])
+	if _opening == "guided" and not _state.has_building(0, "SHAMAN_SHACK", true):
+		_build_or_supply("SHAMAN_SHACK")
 		return
+	if not wanderers.is_empty() and bool(_state.factions[0].get("is_founded", false)) and PerkSystem.get_level(_state.factions[0]) >= 2:
+		var ready_feral: Node = null
+		for fw in wanderers:
+			if float(fw.get("food_offer_cd")) <= 0.0 and str(fw.get("feral_state")) in ["", "roaming", "wary"]:
+				ready_feral = fw
+				break
+		if ready_feral != null and float(_state.factions[0]["resources"]["food"]) >= 3.0:
+			_interact_near(ready_feral)
+			return
 	var work: Array = members.filter(func(u: Node): return _state.can_assign_player_role(u))
 	_grow_workforce(work, day)
 	if _opening == "guided" and not _state.tutorial_completed:
@@ -408,6 +419,23 @@ func _build_or_supply(kind: String) -> bool:
 			_active_bp = building
 			return true
 	return false
+
+
+func _nearest_resource_node() -> Node3D:
+	var best: Node3D = null
+	var best_d2 := INF
+	var leader: Node = _state.get_faction_leader(0)
+	var lpos: Vector3 = (leader as Node3D).global_position if is_instance_valid(leader) else _home
+	for node in _state.resources_container.get_children():
+		if not is_instance_valid(node):
+			continue
+		var nt: String = str(node.get_meta("node_type", ""))
+		if nt in ["BERRY_BUSH", "TREE", "STONE", "FLINT"]:
+			var d2: float = lpos.distance_squared_to((node as Node3D).global_position)
+			if d2 < best_d2:
+				best_d2 = d2
+				best = node as Node3D
+	return best
 
 
 func _harvest(key: String) -> bool:

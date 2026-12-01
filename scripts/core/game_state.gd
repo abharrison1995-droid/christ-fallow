@@ -61,6 +61,7 @@ var tutorial_step: int = 1
 var tutorial_completed: bool = false
 var tutorial_skipped: bool = false
 var tutorial_harvested: bool = false
+var tutorial_harvest_count: int = 0
 var tutorial_assigned_role: bool = false
 var tutorial_cleaved: bool = false
 var tutorial_thrown: bool = false
@@ -402,6 +403,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	tutorial_completed = false
 	tutorial_skipped = false
 	tutorial_harvested = false
+	tutorial_harvest_count = 0
 	tutorial_assigned_role = false
 	tutorial_cleaved = false
 	tutorial_thrown = false
@@ -933,6 +935,9 @@ func award_xp(faction_id: int, amount: float, source: String = "Other") -> void:
 		var sm: Node = _get_sound_manager()
 		if sm != null:
 			sm.play_ui_sfx("level_up", 0.02)
+		AwakeningGuide.advance(self)
+		if is_instance_valid(hud_controller):
+			hud_controller.refresh_awakening_guide()
 	if leveled_up and faction_id in [1, 2, 3, 4, 6]:
 		_auto_spend_rival_perks(faction_id)
 	progression_changed.emit(faction_id)
@@ -1343,6 +1348,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		"tutorial_completed": tutorial_completed,
 		"tutorial_skipped": tutorial_skipped,
 		"tutorial_harvested": tutorial_harvested,
+		"tutorial_harvest_count": tutorial_harvest_count,
 		"tutorial_assigned_role": tutorial_assigned_role,
 		"tutorial_cleaved": tutorial_cleaved,
 		"tutorial_thrown": tutorial_thrown,
@@ -1458,6 +1464,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	tutorial_completed = bool(parsed.get("tutorial_completed", false))
 	tutorial_skipped = bool(parsed.get("tutorial_skipped", false))
 	tutorial_harvested = bool(parsed.get("tutorial_harvested", false))
+	tutorial_harvest_count = int(parsed.get("tutorial_harvest_count", 3 if tutorial_harvested else 0))
 	tutorial_assigned_role = bool(parsed.get("tutorial_assigned_role", false))
 	tutorial_cleaved = bool(parsed.get("tutorial_cleaved", false))
 	tutorial_thrown = bool(parsed.get("tutorial_thrown", false))

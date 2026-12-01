@@ -1,7 +1,7 @@
 extends RefCounted
 ## One-time construction and discovery milestones for the campaign.
 
-const FIRST_BUILDING_XP := {"CAMPFIRE": 34.0, "SLEEPING_HUT": 26.0, "STORAGE_PIT": 20.0}
+const FIRST_BUILDING_XP := {"CAMPFIRE": 34.0, "SLEEPING_HUT": 26.0, "STORAGE_PIT": 20.0, "SHAMAN_SHACK": 24.0}
 const LANDMARK_XP := 10.0
 const REGION_XP := 25.0
 const LANDMARK_DISCOVERY_RANGE := 50.0

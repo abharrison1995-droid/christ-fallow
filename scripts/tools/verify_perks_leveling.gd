@@ -139,7 +139,7 @@ func _run() -> void:
 		_check(PerkSystem.get_level(fdata) == 1 and is_zero_approx(PerkSystem.get_xp(fdata)) \
 			and PerkSystem.get_skill_points(fdata) == 0 and fdata["perks"].is_empty(),
 			"Faction %d starts at Lv.1 with 0 XP, 0 Skill Points, and empty perks" % fid)
-	var expected_levels := {"CROP_FIELD": 2, "RIVER_FISH_WEIR": 2, "SACRED_TOTEM": 3, "SHAMAN_SHACK": 4,
+	var expected_levels := {"CROP_FIELD": 2, "RIVER_FISH_WEIR": 2, "SACRED_TOTEM": 3,
 		"WEAPON_RACK": 4, "BARRACKS": 5, "ANIMAL_PEN": 5, "OUTPOST": 5, "WATCHTOWER": 6, "STANDING_STONE_GATE": 7, "ARENA_PIT": 8, "SKY_ROOST": 13}
 	for kind in expected_levels:
 		var required: int = expected_levels[kind]
@@ -160,7 +160,7 @@ func _run() -> void:
 	_check(hud._active_tab == "BUILD", "B opens Build drawer")
 	var build_drawer: Control = hud._drawer_views["BUILD"]
 	var place_btn: Button = _find_tagged_button(build_drawer, "place")
-	for starter in ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CRAFTING_PIT", "PALISADE_WALL"]:
+	for starter in ["CAMPFIRE", "SLEEPING_HUT", "SHAMAN_SHACK", "FORAGER_LODGE", "STORAGE_PIT", "CRAFTING_PIT", "PALISADE_WALL"]:
 		var s_btn: Button = _find_tagged_button(build_drawer, starter)
 		if _check(s_btn != null, "BuildDrawer lists %s" % starter):
 			s_btn.pressed.emit()

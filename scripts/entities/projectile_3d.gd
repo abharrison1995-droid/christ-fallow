@@ -132,7 +132,8 @@ func _physics_process(delta: float) -> void:
 	for unit in unit_candidates:
 		if not is_instance_valid(unit) or unit.is_dead or not ArenaRules.allows_attack(attacker, unit):
 			continue
-		var hostile: bool = unit.can_receive_finisher(faction_id) if unit.is_wounded else GameState.is_hostile(faction_id, unit.faction_id)
+		var feral_wild: bool = faction_id == 0 and unit.faction_id == -1 and str(unit.get("feral_state")) in ["roaming", "wary", "hostile"]
+		var hostile: bool = unit.can_receive_finisher(faction_id) if unit.is_wounded else (GameState.is_hostile(faction_id, unit.faction_id) or feral_wild)
 		if not hostile:
 			continue
 		var radius := DOWNED_HIT_RADIUS if unit.is_wounded else UNIT_HIT_RADIUS

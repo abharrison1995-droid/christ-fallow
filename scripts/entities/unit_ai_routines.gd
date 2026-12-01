@@ -824,7 +824,8 @@ static func find_enemy_near_point(u, point: Vector3, radius: float) -> Node:
 			continue
 		if not hostility.has(other_faction):
 			hostility[other_faction] = GameState.is_hostile(faction, other_faction)
-		if not hostility[other_faction]:
+		var feral_threat: bool = (faction == 0 and other_faction == -1 and str(other.get("feral_state")) == "hostile")
+		if not hostility[other_faction] and not feral_threat:
 			continue
 		if other.is_dead or other.is_wounded or not Flight.may_target(u, other):
 			continue
@@ -886,7 +887,8 @@ static func respond_to_civilian_threat(u, enemy: Node) -> bool:
 			u._self_defense_target = null
 		else:
 			var sd_fid: Variant = u._self_defense_target.get("faction_id")
-			if sd_fid != null and not GameState.is_hostile(u.faction_id, int(sd_fid)):
+			var sd_hostile_feral: bool = (u.faction_id == 0 and sd_fid != null and int(sd_fid) == -1 and str(u._self_defense_target.get("feral_state")) == "hostile")
+			if sd_fid != null and not GameState.is_hostile(u.faction_id, int(sd_fid)) and not sd_hostile_feral:
 				u._self_defense_target = null
 	if threat == null and u._self_defense_target != null:
 		if u.global_position.distance_to((u._self_defense_target as Node3D).global_position) <= 6.5:

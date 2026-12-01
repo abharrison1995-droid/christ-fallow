@@ -593,7 +593,8 @@ func spawn_daily_wanderers(day: int) -> void:
 			var unit := CharacterBody3D.new()
 			unit.set_script(u_script)
 			GameState.units_container.add_child(unit)
-			unit.setup({"faction_id": -1, "pos": point, "gender": GameData.Gender.FEMALE if i % 2 == 0 else GameData.Gender.MALE,
+			unit.setup({"faction_id": -1, "pos": point, "hold_position": point, "feral_state": "roaming",
+				"gender": GameData.Gender.FEMALE if i % 2 == 0 else GameData.Gender.MALE,
 				"lineage": lineages[i], "role": GameData.Role.FORAGER})
 			break
 

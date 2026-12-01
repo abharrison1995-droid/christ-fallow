@@ -1,6 +1,8 @@
 extends RefCounted
 ## Exercises normal placement and interaction with staged chieftain positions for opening checks.
 
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+
 
 static func place_and_build(state: Node, kind: String, site: Vector3) -> Node:
 	if not state.is_building_unlocked(0, kind):
@@ -43,7 +45,10 @@ static func complete_settlement(state: Node) -> bool:
 	for wanderer in state.get_faction_units(-1, true):
 		if wanderer.faction_id == -1:
 			_place_leader(state, wanderer.global_position + Vector3.RIGHT)
-			_interact(state.player_controller)
+			if FeralRecruitment.can_peaceful_recruit(state):
+				FeralRecruitment.offer_food(state, wanderer, 0.0)
+			else:
+				state.recruit_wanderer(wanderer)
 	return state.has_building(0, "CAMPFIRE", true)
 
 

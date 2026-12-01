@@ -434,9 +434,12 @@ func _verify_voices(use_test_tones: bool) -> void:
 		unit.set_physics_process(false)
 
 	var wanderers: Array = _state.get_faction_units(-1)
-	check(wanderers.size() >= 3, "Three wanderers are available for the group recruitment")
+	check(wanderers.size() >= 3, "Three roaming ferals are available for interaction voice test")
 	if wanderers.size() < 3:
 		return
+	_state.factions[0]["is_founded"] = true
+	_state.factions[0]["level"] = 2
+	_state.factions[0]["resources"]["food"] = 50.0
 	_place_voice_unit(wanderers[0], origin + Vector3(0, 0, -2))
 	_place_voice_unit(wanderers[1], origin + Vector3(-3, 0, -3))
 	_place_voice_unit(wanderers[2], origin + Vector3(3, 0, -4))
@@ -445,9 +448,13 @@ func _verify_voices(use_test_tones: bool) -> void:
 	key_press(KEY_E)
 	var nearest: Node = wanderers[0]
 	var voice := _playing_voice(interaction, nearest.get_voice_position())
-	check(_state.get_faction_units(-1).size() == wanderers.size() - 3 and _sound.get_cue_play_count("voice_interact") == 1
+	check(_sound.get_cue_play_count("voice_interact") == 1
 		and voice != null and voice.bus == &"SFX" and voice.volume_db == interaction_gain,
-		"E recruits all three wanderers, and the nearest head plays one SFX voice at %+.0f dB" % interaction_gain)
+		"E offers food to the nearest feral, and its head plays one SFX voice at %+.0f dB" % interaction_gain)
+	if nearest.faction_id != 0:
+		_state.recruit_wanderer(nearest)
+	_state.recruit_wanderer(wanderers[1])
+	_state.recruit_wanderer(wanderers[2])
 	check(nearest._next_interaction_voice_ms - 1500 >= began
 		and nearest._next_interaction_voice_ms - 1500 <= Time.get_ticks_msec(),
 		"A played interaction sets a 1.5-second cooldown on that unit")

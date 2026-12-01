@@ -11,6 +11,7 @@ const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const Dressing = preload("res://scripts/core/building_dressing.gd")
 const Foundation = preload("res://scripts/core/building_foundation.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 
 const DUSK_HEAL_INTERVAL := 2.0 * GameData.DAILY_INTERVAL_MULT
 const BIRTH_CHECK_INTERVAL := 14.0 * GameData.DAILY_INTERVAL_MULT
@@ -599,6 +600,8 @@ func _destroy(attacker_faction: int) -> void:
 	is_destroyed = true
 	_clear_crop_reservation()
 	_clear_fishing_reservation()
+	if building_type == "SHAMAN_SHACK" and faction_id == 0:
+		FeralRecruitment.on_shack_destroyed(GameState, self)
 	hp = 0.0
 	damage_stage = 3
 	_sync_nav_obstacle()

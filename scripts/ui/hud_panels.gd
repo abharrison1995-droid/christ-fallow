@@ -1092,38 +1092,35 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 	var live_hint: String = str(target.get("hint", ""))
 	hud._tutorial_title.text = "Awakening Guide (Step %d/5)" % cur
 	if cur == 1:
-		var rec: int = mini(AwakeningGuide.recruit_count(GameState), 3)
-		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Follow the golden beacon to wandering locals and press [E] to recruit 3 into your tribe."
-		hud._tutorial_progress.text = "[%s] Recruit tribesfolk (%d/3)" % ["x" if rec >= 3 else " ", rec]
+		var gathered: int = mini(int(GameState.tutorial_harvest_count), AwakeningGuide.HARVEST_GOAL)
+		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Explore the clearing and press [E] near resource nodes to gather."
+		hud._tutorial_progress.text = "[%s] Gather resources ([E]) (%d/%d)" % ["x" if gathered >= AwakeningGuide.HARVEST_GOAL else " ", gathered, AwakeningGuide.HARVEST_GOAL]
 	elif cur == 2:
 		var founded: bool = GameState.factions[0].get("is_founded") == true
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Open [B] Build, select Tribal Campfire, then [LMB] click clear ground to light it."
 		hud._tutorial_progress.text = "[%s] Open [B] Build & light Tribal Campfire" % ("x" if founded else " ")
 	elif cur == 3:
-		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Press [E] near a marked resource node to gather, and assign a villager role in [C] Colony."
-		hud._tutorial_progress.text = "%s Harvest resource ([E])\n%s Assign villager role ([C] Colony)" % [
-			"[x]" if GameState.tutorial_harvested else "[ ]",
-			"[x]" if GameState.tutorial_assigned_role else "[ ]",
+		var has_hut: bool = not GameState.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
+		var has_shack: bool = not GameState.get_faction_buildings(0, "SHAMAN_SHACK", true).is_empty()
+		var lvl: int = PerkSystem.get_level(GameState.factions[0])
+		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Build a Sleeping Hut and Shaman's Healing Shack ([B]) and reach Tribal Level 2."
+		hud._tutorial_progress.text = "%s Sleeping Hut  %s Healing Shack\n%s Tribal Level %d/2" % [
+			"[x]" if has_hut else "[ ]",
+			"[x]" if has_shack else "[ ]",
+			"[x]" if lvl >= AwakeningGuide.FERAL_UNLOCK_LEVEL else "[ ]",
+			mini(lvl, 2),
 		]
 	elif cur == 4:
-		var has_hut_bp: bool = not GameState.get_faction_buildings(0, "SLEEPING_HUT", false).is_empty()
-		var has_hut_done: bool = not GameState.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
-		if not live_hint.is_empty():
-			hud._tutorial_body.text = live_hint
-		elif has_hut_bp and not has_hut_done:
-			hud._tutorial_body.text = "Walk to your Sleeping Hut blueprint and press [E] to help finish building it."
-		else:
-			hud._tutorial_body.text = "Open [B] Build to place a Sleeping Hut, then press [E] near it to help build."
-		hud._tutorial_progress.text = "%s Place Sleeping Hut ([B] Build)\n%s Finish Sleeping Hut ([E] to help)" % [
-			"[x]" if (has_hut_bp or has_hut_done) else "[ ]",
-			"[x]" if has_hut_done else "[ ]",
-		]
+		var rec: int = mini(AwakeningGuide.recruit_count(GameState), 1)
+		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Discover a roaming feral: offer Food ([E]) or subdue & heal them as a captive."
+		hud._tutorial_progress.text = "[%s] Win over your first feral tribesman (%d/1)" % ["x" if rec >= 1 else " ", rec]
 	else:
 		hud._tutorial_body.text = live_hint
-		hud._tutorial_progress.text = "%s Directional swing ([LMB])\n%s Throw javelin (%s)\n%s Warband order (%s)" % [
+		hud._tutorial_progress.text = "%s Role ([C])  %s Swing ([LMB])\n%s Javelin (%s)  %s Order (%s)" % [
+			"[x]" if GameState.tutorial_assigned_role else "[ ]",
 			"[x]" if GameState.tutorial_cleaved else "[ ]",
 			"[x]" if GameState.tutorial_thrown else "[ ]",
-			"Right-click" if hud._combat_layout_a else "[F]",
+			"RMB" if hud._combat_layout_a else "[F]",
 			"[x]" if GameState.tutorial_ordered else "[ ]",
 			"[F1]" if hud._combat_layout_a else "[G]",
 		]

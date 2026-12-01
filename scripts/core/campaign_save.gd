@@ -7,6 +7,7 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 ## The version this build writes. Overhaul fields are added to version 5, each with validation
 ## and a missing-field default, so saves taken during the overhaul keep loading (W11).
 const VERSION := 5
@@ -56,6 +57,8 @@ const UNIT_FIELDS := {
 	"is_arena_champion": TYPE_BOOL, "is_arena_combatant": TYPE_BOOL,
 	"assigned_outpost_id": TYPE_STRING, "porter_cargo": TYPE_DICTIONARY, "porter_returning": TYPE_BOOL,
 	"travel_group_id": TYPE_INT, "bonded_mount_id": TYPE_INT, "riding_drill": TYPE_FLOAT,
+	"feral_state": TYPE_STRING, "captive_resistance": TYPE_FLOAT, "food_offer_cd": TYPE_FLOAT,
+	"food_offer_count": TYPE_INT, "captive_missed_rations": TYPE_INT,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -97,6 +100,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"militia_food": TYPE_FLOAT,
 		"bandit_grace_remaining": TYPE_FLOAT, "warhorn_active": TYPE_BOOL, "tutorial_step": TYPE_INT,
 		"tutorial_completed": TYPE_BOOL, "tutorial_skipped": TYPE_BOOL, "tutorial_harvested": TYPE_BOOL,
+		"tutorial_harvest_count": TYPE_INT,
 		"tutorial_assigned_role": TYPE_BOOL, "tutorial_cleaved": TYPE_BOOL, "tutorial_thrown": TYPE_BOOL,
 		"tutorial_ordered": TYPE_BOOL,
 		"builder_tip_shown": TYPE_BOOL, "wildlife": TYPE_ARRAY, "combat_commands": TYPE_DICTIONARY,
@@ -112,6 +116,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 		if not is_finite(stamina) or stamina < 0.0 or stamina > 1.0:
 			return {}
 	if not is_loadable_version(saved_version(save)) or not Layout.has_layout(str(save.get("valley_layout_id", ""))):
+		return {}
+	if save.has("tutorial_harvest_count") and int(save["tutorial_harvest_count"]) < 0:
 		return {}
 	if save.has("campaign_seed") and (int(save["campaign_seed"]) < 0 or int(save["campaign_seed"]) > WorldPlacement.MAX_SEED):
 		return {}
@@ -289,6 +295,28 @@ static func unpack(parsed: Variant) -> Dictionary:
 	for uid in live_units:
 		if live_units[uid].has("mount") or (int(live_units[uid].get("bonded_mount_id", 0)) > 0 and not bonded_units.has(uid)):
 			return {}
+	# Validate O17 captive-to-Healing-Shack bindings and 2-bed capacity per shack.
+	var shack_positions: Array[Vector3] = []
+	for b in save["buildings"]:
+		if int(b["faction_id"]) == 0 and str(b["building_type"]) == "SHAMAN_SHACK" and b["is_constructed"] == true and float(b["hp"]) > 0.0:
+			shack_positions.append(b["pos"] as Vector3)
+	var shack_counts: Dictionary = {}
+	for uid in live_units:
+		var u: Dictionary = live_units[uid]
+		if str(u.get("feral_state", "")) == "captive":
+			var cpos: Vector3 = u["captive_shack_pos"]
+			var matched_idx := -1
+			for si in range(shack_positions.size()):
+				var sp: Vector3 = shack_positions[si]
+				if Vector2(cpos.x - sp.x, cpos.z - sp.z).length_squared() <= 3.5 * 3.5:
+					matched_idx = si
+					break
+			if matched_idx < 0:
+				return {}
+			var cur_cnt := int(shack_counts.get(matched_idx, 0)) + 1
+			if cur_cnt > FeralRecruitment.CAPTIVE_SLOTS_PER_SHACK:
+				return {}
+			shack_counts[matched_idx] = cur_cnt
 	var next_id := 1
 	for animal in unnumbered_livestock:
 		while livestock_ids.has(next_id):
@@ -578,9 +606,42 @@ static func _unpack_unit(unit: Dictionary) -> bool:
 		return false
 	if not WoundRules.is_valid_snapshot(unit.get("combat_wounds", {})):
 		return false
+	var feral_state: String = str(unit.get("feral_state", ""))
+	if not feral_state in FeralRecruitment.VALID_STATES:
+		return false
+	var feral_cd := float(unit.get("food_offer_cd", 0.0))
+	var feral_offers := int(unit.get("food_offer_count", 0))
+	var captive_res := float(unit.get("captive_resistance", 0.0))
+	var captive_missed := int(unit.get("captive_missed_rations", 0))
+	if feral_cd < 0.0 or feral_offers < 0 or captive_res < 0.0 or captive_res > FeralRecruitment.CAPTIVE_RESISTANCE_MAX \
+			or not captive_missed in range(FeralRecruitment.CAPTIVE_MAX_MISSED_RATIONS + 1):
+		return false
+	if feral_state == "":
+		if unit.has("captive_shack_pos") or feral_cd > 0.0 or feral_offers > 0 or captive_res > 0.0 or captive_missed > 0:
+			return false
+	elif feral_state in ["roaming", "wary", "hostile"]:
+		if int(unit["faction_id"]) != -1 or unit.get("is_wounded") == true or unit.has("captive_shack_pos") \
+				or captive_res > 0.0 or captive_missed > 0:
+			return false
+	elif feral_state == "subdued":
+		if int(unit["faction_id"]) != -3 or int(unit.get("original_faction_id", -99)) != -1 \
+				or unit.get("is_wounded") != true or unit.get("is_healing_in_shack") == true \
+				or unit.has("captive_shack_pos") or captive_missed > 0:
+			return false
+	elif feral_state == "captive":
+		var shack_pos: Variant = _position(unit.get("captive_shack_pos"))
+		if int(unit["faction_id"]) != -3 or int(unit.get("original_faction_id", -99)) != -1 or shack_pos == null:
+			return false
+		unit["captive_shack_pos"] = shack_pos
+	if unit.has("food_offer_count"):
+		unit["food_offer_count"] = feral_offers
+	if unit.has("captive_missed_rations"):
+		unit["captive_missed_rations"] = captive_missed
 	var downed_by := int(unit.get("downed_by_faction", -3))
+	var valid_orig_fid: bool = int(unit.get("original_faction_id", -1)) in range(7) \
+		or (feral_state == "subdued" and int(unit.get("original_faction_id", -99)) == -1)
 	if downed_by != -3 and (not downed_by in range(-2, 7) or unit.get("is_wounded") != true or int(unit["faction_id"]) != -3
-			or not int(unit.get("original_faction_id", -1)) in range(7)):
+			or not valid_orig_fid):
 		return false
 	if not int(unit.get("hungry_days", 0)) in range(3):
 		return false

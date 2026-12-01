@@ -3,6 +3,7 @@ extends RefCounted
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Records = preload("res://scripts/core/mounted_records.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 
 const POPULATION_CEILING := 80
 const CIVILIAN_FOOD := 1.0
@@ -71,6 +72,8 @@ static func charge_day(state: Node, militia_food: float) -> void:
 		if not fed and faction_id == 0:
 			state.push_log("Food shortage. Your tribe shared %.1f of the %.1f Food it needed." % [paid, required], "warning")
 		_charge_mounts(state, faction_id, trained_mounts(state, faction_id))
+		if faction_id == 0:
+			FeralRecruitment.apply_daily_captive_upkeep(state)
 
 
 static func _charge_mounts(state: Node, faction_id: int, mounts: Array) -> void:

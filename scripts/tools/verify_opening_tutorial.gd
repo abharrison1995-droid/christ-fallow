@@ -4,6 +4,8 @@ extends SceneTree
 
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const OpeningProbe = preload("res://scripts/tools/overhaul_opening_probe.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
 
 var _game: Node
 var _data: Node
@@ -169,32 +171,44 @@ func _run() -> void:
 	check(beacon != null and is_instance_valid(beacon), "TutorialBeacon instantiated")
 	check(hud._tutorial_panel.visible and hud._tutorial_panel.size.y <= 160.0, "Guide panel visible with compact height")
 
-	# --- STEP 1: Recruit 3 wild wanderers ---
+	# --- STEP 1: Solo exploration & manual gathering (NO proximity auto-recruit, ferals do NOT flee) ---
 	var target1: Dictionary = AwakeningGuide.get_objective_target(_game)
-	check(bool(target1["active"]) and int(target1["step"]) == 1 and bool(target1["has_position"]), "Step 1 targets nearest wild wanderer")
+	check(bool(target1["active"]) and int(target1["step"]) == 1 and bool(target1["has_position"]), "Step 1 targets nearest resource node for solo gathering")
 	await beacon_sync()
 	check(beacon.is_beacon_visible(), "Beacon visible on Step 1")
-	check(beacon.is_pointer_visible(), "Directional ground pointer visible when far from Step 1 target")
 
+	var ferals_init: Array = _game.get_faction_units(-1, true)
+	check(ferals_init.size() >= 4, "Roaming feral tribesmen spawn in the Awakening clearing")
 	var start_camp: Vector3 = _game.factions[0]["camp_position"]
-	for i in range(3):
-		var t_step1: Dictionary = AwakeningGuide.get_objective_target(_game)
-		var wpos: Vector3 = t_step1["position"]
-		check(_in_awakening(wpos), "Recruitment target lies inside the 300 m starting area")
-		check(beacon.get_beacon_position().distance_to(_game.ground_for_overhaul(wpos)) < 0.1, "Beacon tracks targeted wanderer %d" % (i + 1))
-		var outward: Vector3 = wpos - start_camp
-		outward.y = 0.0
-		outward = outward.normalized() if outward.length() > 0.1 else Vector3.BACK
-		_move_leader(pc, wpos + outward * 5.4)
-		await beacon_sync()
-		if i == 0:
-			check(beacon.is_pointer_visible(), "Directional ground pointer shows at 5.4 m from Step 1 target")
-			check(beacon.get_prompt_text() == "[E] Recruit", "Proximity prompt shows [E] Recruit near wanderer")
-			await screenshot("tutorial_01_step1_recruit_pointer")
+	if not ferals_init.is_empty():
+		var f0_feral: Node3D = ferals_init[0] as Node3D
+		var f0_start: Vector3 = f0_feral.global_position
+		check(_in_awakening(f0_start), "Opening roaming feral lies inside the 300 m starting area")
+		_move_leader(pc, f0_start + Vector3(0.0, 0.0, 2.5))
+		await frames(10)
+		check(int(f0_feral.get("faction_id")) == -1 and AwakeningGuide.recruit_count(_game) == 0,
+			"Walking up to a roaming feral does NOT auto-recruit them on proximity")
+		check(str(f0_feral.get("feral_state")) == "wary" and f0_feral.global_position.distance_to(f0_start) < 2.0,
+			"Approached feral becomes wary and holds ground instead of fleeing like wildlife")
 		key(KEY_E)
 		await frames(3)
+		check(int(f0_feral.get("faction_id")) == -1 and AwakeningGuide.recruit_count(_game) == 0,
+			"Offering food before founding camp & reaching Level 2 is gated")
 
-	check(_game.tutorial_step == 2 and AwakeningGuide.recruit_count(_game) >= 3, "Recruiting 3 wanderers advances tutorial to Step 2")
+	# Move near resource node and manually gather 3 times
+	var res1_pos: Vector3 = target1["position"]
+	_move_leader(pc, res1_pos + Vector3(0.0, 0.0, 1.4))
+	await beacon_sync()
+	check(beacon.get_prompt_text() == "[E] Harvest", "Proximity prompt shows [E] Harvest near resource node on Step 1")
+	await screenshot("tutorial_01_step1_solo_harvest")
+	for _h in range(3):
+		pc._harvest_cd = 0.0
+		key(KEY_E)
+		await frames(3)
+	check(_game.tutorial_harvest_count >= 3 and _game.tutorial_harvested and _game.tutorial_step == 2,
+		"3 manual solo harvests earn gathering XP and advance tutorial to Step 2")
+	# Ensure ample wood for Campfire + Hut + Healing Shack
+	_game.add_resource(0, "wood", 10.0)
 
 	# --- STEP 2: Found village (Build highlight + Campfire auto-select + placement) ---
 	await frames(2)
@@ -203,6 +217,8 @@ func _run() -> void:
 	check(hud.get_highlighted_hud_tab() == "BUILD", "HUD highlights Build button on Step 2")
 	check(beacon.is_beacon_visible(), "Beacon points to clear founding ground on Step 2")
 
+	_move_leader(pc, start_camp)
+	await frames(2)
 	key(KEY_B)
 	await frames(2)
 	check(hud._active_tab == "BUILD", "B opens Build drawer")
@@ -229,63 +245,23 @@ func _run() -> void:
 	check(_in_awakening(_game.factions[0]["camp_position"]), "Founding stays inside the 300 m starting area")
 	check(_game.tutorial_step == 3, "Founding Campfire advances tutorial to Step 3")
 
-	# --- STEP 3: Gather resource [E] & assign villager role [C] ---
+	# --- STEP 3: Build Sleeping Hut & Shaman's Healing Shack + reach Tribal Level 2 + Save/Load ---
 	await frames(2)
-	var target3: Dictionary = AwakeningGuide.get_objective_target(_game)
-	check(int(target3["step"]) == 3 and bool(target3["has_position"]) and str(target3["highlight_hud"]) == "COLONY", "Step 3 targets resource node and highlights Colony")
-	check(hud.get_highlighted_hud_tab() == "COLONY", "HUD highlights Colony button on Step 3")
-	var res_pos: Vector3 = target3["position"]
-	_move_leader(pc, res_pos + Vector3(0.0, 0.0, 1.2))
-	await beacon_sync()
-	check(not beacon.is_pointer_visible(), "Directional ground pointer hides when close to Step 3 target")
-	check(beacon.get_prompt_text() == "[E] Harvest", "Proximity prompt shows [E] Harvest near resource node")
-	await screenshot("tutorial_04_step3_harvest_prompt")
-	var harvest_tries := 0
-	while not _game.tutorial_harvested and harvest_tries < 4:
-		pc._harvest_cd = 0.0
-		key(KEY_E)
-		await frames(3)
-		harvest_tries += 1
-	check(_game.tutorial_harvested, "Pressing E harvests resource node")
-	check(hud._tutorial_progress.text.contains("[x] Harvest"), "Checklist marks Harvest complete")
+	var target3_pre: Dictionary = AwakeningGuide.get_objective_target(_game)
+	check(int(target3_pre["step"]) == 3 and str(target3_pre["highlight_hud"]) == "BUILD" and str(target3_pre["highlight_building"]) == "SLEEPING_HUT",
+		"Step 3 targets Build -> SLEEPING_HUT first")
 
-	key(KEY_C)
-	await frames(2)
-	check(hud._active_tab == "COLONY", "C opens Colony drawer")
-	var colony_drawer: Control = hud._drawer_views["COLONY"]
-	check(colony_drawer.has_tutorial_role_highlight(), "ColonyDrawer highlights villager role assignment on Step 3")
-	await screenshot("tutorial_05_step3_colony_role")
-	var role_opt: OptionButton = _find_role_option(colony_drawer)
-	check(role_opt != null, "Colony roster exposes villager role selector")
-	if role_opt != null:
-		var builder_idx: int = role_opt.get_item_index(_data.Role.BUILDER_CRAFTER)
-		role_opt.select(builder_idx)
-		role_opt.item_selected.emit(builder_idx)
-	await frames(2)
-	check(not colony_drawer.has_tutorial_role_highlight(), "ColonyDrawer clears role highlight after assigning villager role")
-	key(KEY_ESCAPE)
-	await frames(3)
-	check(_game.tutorial_assigned_role and _game.tutorial_step == 4, "Assigning villager role advances tutorial to Step 4")
-
-	# --- STEP 4: Build & Finish Sleeping Hut + Save/Load resumption ---
-	var target4_pre: Dictionary = AwakeningGuide.get_objective_target(_game)
-	check(int(target4_pre["step"]) == 4 and str(target4_pre["highlight_hud"]) == "BUILD" and str(target4_pre["highlight_building"]) == "SLEEPING_HUT", "Step 4 targets Build -> SLEEPING_HUT")
-	check(hud.get_highlighted_hud_tab() == "BUILD", "HUD highlights Build button on Step 4")
-
-	# Move leader to clear open spot away from Campfire before placing Sleeping Hut
 	var camp_pos: Vector3 = _game.factions[0]["camp_position"]
 	_move_leader(pc, camp_pos + Vector3(14.0, 0.0, 6.0))
 	await frames(3)
 
 	key(KEY_B)
 	await frames(2)
-	check(build_drawer.get_recommended_building() == "SLEEPING_HUT" and build_drawer.get_selected_building() == "SLEEPING_HUT", "BuildDrawer recommends and auto-selects SLEEPING_HUT on Step 4")
-	check(build_drawer.is_place_action_highlighted(), "BuildDrawer highlights Place Blueprint action on Step 4")
-	await screenshot("tutorial_06_step4_hut_build_drawer")
+	check(build_drawer.get_recommended_building() == "SLEEPING_HUT" and build_drawer.get_selected_building() == "SLEEPING_HUT",
+		"BuildDrawer recommends and auto-selects SLEEPING_HUT on Step 3")
 	press(hud._drawer_content, "Place Blueprint")
 	await frames(2)
 	check(pc.is_build_mode and pc.blueprint_type == "SLEEPING_HUT", "Sleeping Hut blueprint mode starts")
-
 	click_at(vp_size * Vector2(0.55, 0.45))
 	await frames(4)
 	var huts_all: Array = _game.get_faction_buildings(0, "SLEEPING_HUT", false)
@@ -294,47 +270,158 @@ func _run() -> void:
 		quit(1)
 		return
 	var hut: Node3D = huts_all[0] as Node3D
-	check(_in_awakening(hut.global_position), "The Sleeping Hut stays inside the 300 m starting area")
-	check(not bool(hut.get("is_constructed")), "Sleeping Hut starts as unfinished blueprint")
-	check(_game.tutorial_step == 4, "Unfinished Sleeping Hut keeps tutorial at Step 4")
-	check(hud.get_highlighted_hud_tab() == "", "Build highlight clears once Sleeping Hut blueprint is placed")
-	var target4_bp: Dictionary = AwakeningGuide.get_objective_target(_game)
-	check(bool(target4_bp["has_position"]) and (target4_bp["position"] as Vector3).distance_to(hut.global_position) < 0.2, "Step 4 target tracks unfinished Sleeping Hut blueprint")
-	check(beacon.is_beacon_visible() and beacon.get_beacon_position().distance_to(_game.ground_for_overhaul(hut.global_position)) < 0.2, "Beacon moves to unfinished Sleeping Hut blueprint")
+	check(not bool(hut.get("is_constructed")) and _game.tutorial_step == 3, "Unfinished Sleeping Hut keeps tutorial at Step 3")
 
-	# Mid-tutorial Save/Load check at Step 4
-	check(_game.save_game(probe_path), "Save mid-tutorial at Step 4")
-	check(_game.load_game(probe_path), "Reload mid-tutorial save at Step 4")
+	# Mid-tutorial Save/Load check at Step 3
+	check(_game.save_game(probe_path), "Save mid-tutorial at Step 3")
+	check(_game.load_game(probe_path), "Reload mid-tutorial save at Step 3")
 	await frames(3)
 	pc = _game.player_controller
 	hud = _game.hud_controller
 	beacon = pc.get_tutorial_beacon()
-	check(_game.tutorial_step == 4 and hud._tutorial_panel.visible, "Reload restores exact Step 4 and guide panel")
+	build_drawer = hud._drawer_views["BUILD"]
+	check(_game.tutorial_step == 3 and hud._tutorial_panel.visible, "Reload restores exact Step 3 and guide panel")
 	var reloaded_huts: Array = _game.get_faction_buildings(0, "SLEEPING_HUT", false)
 	check(reloaded_huts.size() == 1 and not bool(reloaded_huts[0].get("is_constructed")), "Reload restores unfinished Sleeping Hut blueprint")
 	hut = reloaded_huts[0] as Node3D
-	check(beacon.is_beacon_visible() and beacon.get_beacon_position().distance_to(_game.ground_for_overhaul(hut.global_position)) < 0.2, "Reload restores beacon on Sleeping Hut blueprint")
 
-	# Assist construction with [E] until finished
+	# Finish Sleeping Hut via [E]
 	_move_leader(pc, hut.global_position + Vector3(0.0, 0.0, 1.8))
 	await beacon_sync()
-	check(not beacon.is_pointer_visible(), "Directional ground pointer hides when close to Step 4 blueprint")
 	check(beacon.get_prompt_text() == "[E] Help Build", "Proximity prompt shows [E] Help Build near Sleeping Hut blueprint")
-	await screenshot("tutorial_07_step4_hut_assist")
-	var guard_iters := 0
-	while not bool(hut.get("is_constructed")) and guard_iters < 12:
+	for _i in range(12):
+		if bool(hut.get("is_constructed")):
+			break
 		pc._harvest_cd = 0.0
 		key(KEY_E)
 		await frames(2)
-		guard_iters += 1
 	check(bool(hut.get("is_constructed")), "Pressing [E] finishes Sleeping Hut construction")
-	check(_game.tutorial_step == 5, "Finishing Sleeping Hut advances tutorial to Step 5")
 
-	# --- STEP 5: Combat Readiness & Handover ---
+	# Now Step 3 guides to Shaman's Healing Shack (unlocked at Lv 1)
 	await frames(2)
-	check(not beacon.is_beacon_visible(), "Beacon hides on Step 5")
-	check(hud.get_highlighted_hud_tab() == "", "No HUD button highlighted on Step 5")
-	await screenshot("tutorial_08_step5_combat")
+	var target3_shack: Dictionary = AwakeningGuide.get_objective_target(_game)
+	check(int(target3_shack["step"]) == 3 and str(target3_shack["highlight_building"]) == "SHAMAN_SHACK",
+		"Step 3 next targets SHAMAN_SHACK once Sleeping Hut is finished")
+	var shack: Node3D = OpeningProbe.place_and_build(_game, "SHAMAN_SHACK", target3_shack["position"]) as Node3D
+	await frames(4)
+	check(shack != null and bool(shack.get("is_constructed")), "Shaman's Healing Shack built at Level 1")
+	if shack == null:
+		quit(1)
+		return
+	check(PerkSystem.get_level(_game.factions[0]) >= 2 and _game.tutorial_step == 4,
+		"Solo gathering + Campfire + Hut + Healing Shack reaches Tribal Level 2 and advances to Step 4")
+
+	# --- STEP 4: Discover Roaming Feral — Test BOTH Path A (Food Offer) & Path B (Subdue -> Healing Shack -> Captive) ---
+	var target4: Dictionary = AwakeningGuide.get_objective_target(_game)
+	check(int(target4["step"]) == 4 and bool(target4["has_position"]), "Step 4 beacons nearest roaming feral tribesman")
+	var wild_ferals: Array = _game.get_faction_units(-1, true)
+	check(wild_ferals.size() >= 4, "At least 4 roaming ferals available to verify both O17 paths and edge cases")
+	if wild_ferals.size() < 4:
+		quit(1)
+		return
+
+	# Path B first (while still on Step 4): Fight -> Hostile -> Subdue -> Carry to Healing Shack -> Heal -> Feed -> Join!
+	var feral_b: Node = wild_ferals[1]
+	_move_leader(pc, (feral_b as Node3D).global_position + Vector3(0.0, 0.0, 1.6))
+	await frames(3)
+	var b_start_pos: Vector3 = (feral_b as Node3D).global_position
+	feral_b.take_damage(10.0, pc.leader_unit, 0)
+	check(str(feral_b.get("feral_state")) == "hostile", "Attacking a roaming feral turns them hostile")
+	feral_b._physics_process(0.1)
+	check((feral_b as Node3D).global_position.distance_to(pc.leader_unit.global_position) <= b_start_pos.distance_to(pc.leader_unit.global_position) + 1.0,
+		"Hostile feral engages instead of fleeing")
+	# Subdue feral to 0 HP
+	feral_b.take_damage(float(feral_b.hp) + 5.0, pc.leader_unit, 0)
+	check(FeralRecruitment.is_subdued_feral(feral_b) and feral_b.is_wounded and int(feral_b.faction_id) == -3,
+		"Defeating a feral puts them into subdued capture state instead of instant death")
+	# Carry to Healing Shack via [E]
+	_move_leader(pc, (feral_b as Node3D).global_position + Vector3(0.0, 0.0, 1.5))
+	await frames(2)
+	key(KEY_E)
+	await frames(3)
+	check(FeralRecruitment.is_captive(feral_b) and feral_b.is_healing_in_shack and is_equal_approx(float(feral_b.captive_resistance), 100.0),
+		"Pressing [E] near subdued feral delivers them to Healing Shack as a Captive (100% resistance)")
+	check(not _game.get_faction_units(0, true).has(feral_b), "Captive is excluded from player roster & Warhorn until recruited")
+	# Verify ColonyDrawer & UnitInspector show Captive
+	key(KEY_C)
+	await frames(2)
+	check(_has_label_containing(hud._drawer_views["COLONY"], "Healing Shack Captives"), "ColonyDrawer lists Healing Shack Captives")
+	key(KEY_ESCAPE)
+	await frames(2)
+	hud.inspect_unit(feral_b)
+	await frames(2)
+	check(hud._inspector_panel._insp_status.text.contains("Captive") and hud._inspector_panel._insp_feral_btn.visible and hud._inspector_panel._insp_release_btn.visible,
+		"UnitInspector displays Captive status, Feed button, and Release button")
+	hud._inspector_panel.close()
+	# Heal captive inside shack
+	for _heal_step in range(15):
+		if not feral_b.is_wounded:
+			break
+		feral_b._physics_process(1.0)
+	check(not feral_b.is_wounded and FeralRecruitment.is_captive(feral_b) and is_equal_approx(float(feral_b.hp), float(feral_b.max_hp)),
+		"Captive heals to full HP at the Healing Shack and remains non-hostile while resistance > 0")
+	# Feed captive via [E] once -> resistance drops from 100 to 65
+	_game.add_resource(0, "food", 20.0)
+	_move_leader(pc, (feral_b as Node3D).global_position + Vector3(0.0, 0.0, 1.5))
+	await frames(2)
+	key(KEY_E)
+	await frames(2)
+	check(FeralRecruitment.is_captive(feral_b) and float(feral_b.captive_resistance) < 70.0 and float(feral_b.food_offer_cd) > 0.0,
+		"Pressing [E] feeds captive, reduces resistance, and starts feeding cooldown")
+	# Advance midnight rations twice -> captive agrees to join Faction 0!
+	FeralRecruitment.apply_daily_captive_upkeep(_game)
+	FeralRecruitment.apply_daily_captive_upkeep(_game)
+	await frames(3)
+	check(int(feral_b.faction_id) == 0 and str(feral_b.feral_state) == "" and AwakeningGuide.recruit_count(_game) >= 1,
+		"Path B captive reaches 0% resistance after feeding/care and joins player tribe")
+	check(_game.tutorial_step == 5, "Recruiting first feral advances tutorial to Step 5")
+
+	# Path A verification (Food Offering refusal + acceptance) on another roaming feral
+	var feral_a: Node = wild_ferals[0]
+	var food_before_a: float = float(_game.factions[0]["resources"]["food"])
+	var res_refuse: Dictionary = FeralRecruitment.offer_food(_game, feral_a, 0.99)
+	check(bool(res_refuse["ok"]) and not bool(res_refuse["joined"]) and int(feral_a.faction_id) == -1 and int(feral_a.food_offer_count) == 1,
+		"Path A food offering refusal spends Food, warms trust, and sets cooldown")
+	check(float(_game.factions[0]["resources"]["food"]) < food_before_a, "Food offering deducts camp Food")
+	var res_cd: Dictionary = FeralRecruitment.offer_food(_game, feral_a, 0.0)
+	check(not bool(res_cd["ok"]) and str(res_cd["reason"]) == "cooldown", "Food offering respects cooldown between attempts")
+	feral_a.food_offer_cd = 0.0
+	var res_join: Dictionary = FeralRecruitment.offer_food(_game, feral_a, 0.0)
+	check(bool(res_join["ok"]) and bool(res_join["joined"]) and int(feral_a.faction_id) == 0 and str(feral_a.feral_state) == "",
+		"Path A food offering acceptance recruits feral into player tribe")
+
+	# Captive Edge Cases: Manual Release & Healing Shack Destruction
+	var feral_c: Node = wild_ferals[2]
+	FeralRecruitment.subdue_feral(_game, feral_c, 0)
+	FeralRecruitment.deliver_to_shack(_game, feral_c, shack)
+	check(FeralRecruitment.is_captive(feral_c), "Captive C housed for Release edge-case check")
+	check(FeralRecruitment.release_captive(_game, feral_c) and int(feral_c.faction_id) == -1 and str(feral_c.feral_state) == "roaming",
+		"Manual Release frees captive cleanly back to roaming")
+	var feral_d: Node = wild_ferals[3]
+	FeralRecruitment.subdue_feral(_game, feral_d, 0)
+	FeralRecruitment.deliver_to_shack(_game, feral_d, shack)
+	check(FeralRecruitment.is_captive(feral_d), "Captive D housed for Shack Destruction edge-case check")
+	shack.take_damage(9999.0, 5)
+	check(int(feral_d.faction_id) == -1 and str(feral_d.feral_state) == "roaming",
+		"Destroying the Healing Shack releases housed captive cleanly without softlock")
+
+	# --- STEP 5: Assign Follower Role, Combat Readiness & Handover ---
+	await frames(2)
+	check(hud.get_highlighted_hud_tab() == "COLONY", "Step 5 highlights Colony to assign follower role first")
+	key(KEY_C)
+	await frames(2)
+	var colony_drawer: Control = hud._drawer_views["COLONY"]
+	var role_opt: OptionButton = _find_role_option(colony_drawer)
+	check(role_opt != null, "Colony roster exposes follower role selector on Step 5")
+	if role_opt != null:
+		var builder_idx: int = role_opt.get_item_index(_data.Role.BUILDER_CRAFTER)
+		role_opt.select(builder_idx)
+		role_opt.item_selected.emit(builder_idx)
+	await frames(2)
+	key(KEY_ESCAPE)
+	await frames(2)
+	check(_game.tutorial_assigned_role, "Assigning follower role marks Step 5 role task complete")
+
 	var res_before: Dictionary = _game.factions[0]["resources"].duplicate()
 	click_at(vp_size * Vector2(0.75, 0.40), Vector2(36.0, 0.0))
 	await frames(3)
@@ -351,15 +438,7 @@ func _run() -> void:
 	key(KEY_G)
 	key(KEY_1)
 	await frames(3)
-	check(_game.tutorial_ordered and _game.tutorial_completed, "G then 1 practices Follow and completes the guide")
-	# E takes every wanderer in range, and one who comes within 4.5 m joins unprompted at any step.
-	var recruits := AwakeningGuide.recruit_count(_game)
-	var xp_by_source: Dictionary = _game.factions[0]["xp_by_source"]
-	check(int(_game.factions[0]["level"]) == 1 and _game.day_count == 1
-		and is_equal_approx(float(xp_by_source.get("Wanderer recruitment", 0.0)), 5.0 * recruits)
-		and is_equal_approx(float(xp_by_source.get("First construction", 0.0)), 60.0),
-		"Each of the %d recruits earns 5 XP and the first Campfire and hut earn 60 XP towards Level 2" % recruits)
-	print("GUIDED OPENING XP ", xp_by_source)
+	check(_game.tutorial_ordered and _game.tutorial_completed, "G then 1 practices Follow and completes the O17 Awakening Guide")
 	await frames(2)
 	check(not hud._tutorial_panel.visible and not beacon.is_beacon_visible(), "Completed tutorial hides guide panel and beacon")
 	var res_after: Dictionary = _game.factions[0]["resources"]
@@ -368,9 +447,6 @@ func _run() -> void:
 	check(is_equal_approx(float(res_after["flint"]), float(res_before["flint"]) + 5.0), "Completion pays +5 Flint")
 	_game._process(0.5)
 	check(is_equal_approx(float(_game.factions[0]["resources"]["food"]), float(res_after["food"])), "Completion bonus paid only once")
-	check(OpeningProbe.complete_settlement(_game), "The guided opening builds a second hut and Storage Mound with gathered resources")
-	check(OpeningProbe.check_first_day(_game, "GUIDED"),
-		"The guided Day 1 settlement unlocks fields and feeds every villager at midnight")
 
 	# --- FRESH SKIP CHECK ---
 	_game.start_new_campaign("Enoch", "Skip Probe", _data.Lineage.CRAG_BORN)

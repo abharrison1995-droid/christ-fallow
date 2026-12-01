@@ -7,6 +7,7 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 
 const CROP_ACTIONS = Herds.CROP_ACTIONS
 const CROP_APPROACHES = Herds.CROP_APPROACHES
@@ -667,6 +668,45 @@ func _populate_colony_roster(units: Array) -> void:
 				tag(cls_opt, "unit-class:%d" % unit_ref.unit_id)
 				u_row.add_child(cls_opt)
 
+	var captives: Array = FeralRecruitment.get_captives(GameState)
+	if not captives.is_empty():
+		var cap_hdr := Look.label("Healing Shack Captives (%d)" % captives.size(), &"SectionTitle", 17)
+		_card(self).add_child(cap_hdr)
+		for cap in captives:
+			var c_row := HBoxContainer.new()
+			c_row.add_theme_constant_override("separation", 10)
+			_card(self).add_child(c_row)
+			var lin_short: String = str(GameData.LINEAGE_DATA[int(cap.lineage)]["short_name"])
+			var heal_tag := "Healing" if cap.is_wounded else "Healed"
+			var c_lbl := Label.new()
+			c_lbl.text = "%s (%s · %s · Resistance %d%%)" % [str(cap.unit_name), lin_short, heal_tag, int(roundf(float(cap.captive_resistance)))]
+			c_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			c_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			c_row.add_child(c_lbl)
+
+			var cap_ref: Node = cap
+			var feed_btn := Button.new()
+			var cd_c := float(cap.food_offer_cd)
+			feed_btn.text = "Feed (%.0f Food)" % FeralRecruitment.CAPTIVE_FEED_COST if cd_c <= 0.0 else "Fed (%.0fs)" % ceilf(cd_c)
+			feed_btn.disabled = cd_c > 0.0
+			feed_btn.pressed.connect(func():
+				feed_btn.release_focus()
+				FeralRecruitment.feed_captive(GameState, cap_ref)
+				refresh()
+			)
+			tag(feed_btn, "captive-feed:%d" % cap_ref.unit_id)
+			c_row.add_child(feed_btn)
+
+			var rel_btn := Button.new()
+			rel_btn.text = "Release"
+			rel_btn.pressed.connect(func():
+				rel_btn.release_focus()
+				FeralRecruitment.release_captive(GameState, cap_ref)
+				refresh()
+			)
+			tag(rel_btn, "captive-release:%d" % cap_ref.unit_id)
+			c_row.add_child(rel_btn)
+
 
 func _get_unit_recovery(u: Node) -> float:
 	return Arena._get_unit_recovery(u)
@@ -775,6 +815,13 @@ func _roster_signature(units: Array) -> Array[Array]:
 			GameState.can_assign_player_role(unit),
 			unit.get("is_arena_champion") == true,
 			_is_unit_ooc(unit),
+		])
+	for cap in FeralRecruitment.get_captives(GameState):
+		signature.append([
+			-int(cap.unit_id),
+			int(roundf(float(cap.captive_resistance))),
+			1 if cap.is_wounded else 0,
+			1 if float(cap.food_offer_cd) > 0.0 else 0,
 		])
 	return signature
 

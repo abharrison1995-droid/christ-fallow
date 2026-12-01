@@ -121,6 +121,7 @@ const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
+const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 
 var is_dead: bool = false
 var is_arena_combatant: bool = false
@@ -137,6 +138,14 @@ var _porter_returning: bool = false
 var _outpost_work_timer: float = 0.0
 var travel_group_id: int = -1
 var travel_target: Vector3 = Vector3.ZERO
+
+# O17 roaming feral & captive state
+var feral_state: String = ""
+var captive_shack_pos: Vector3 = Vector3.ZERO
+var captive_resistance: float = 0.0
+var food_offer_cd: float = 0.0
+var food_offer_count: int = 0
+var captive_missed_rations: int = 0
 
 
 func is_out_of_commission() -> bool:
@@ -353,6 +362,15 @@ func setup(p_params: Dictionary) -> void:
 	is_raiding = bool(p_params.get("is_raiding", false))
 	raid_target_pos = p_params.get("raid_target_pos", Vector3.ZERO)
 	_recruit_perks_mult = maxf(1.0, float(p_params.get("recruit_perks_mult", 1.0)))
+	var raw_feral: String = str(p_params.get("feral_state", ""))
+	if raw_feral.is_empty() and faction_id == -1:
+		raw_feral = "roaming"
+	feral_state = raw_feral if raw_feral in FeralRecruitment.VALID_STATES else ""
+	captive_shack_pos = p_params.get("captive_shack_pos", Vector3.ZERO)
+	captive_resistance = clampf(float(p_params.get("captive_resistance", 0.0)), 0.0, FeralRecruitment.CAPTIVE_RESISTANCE_MAX)
+	food_offer_cd = maxf(0.0, float(p_params.get("food_offer_cd", 0.0)))
+	food_offer_count = maxi(0, int(p_params.get("food_offer_count", 0)))
+	captive_missed_rations = clampi(int(p_params.get("captive_missed_rations", 0)), 0, FeralRecruitment.CAPTIVE_MAX_MISSED_RATIONS)
 
 	if p_params.has("unit_name") and str(p_params["unit_name"]) != "":
 		unit_name = str(p_params["unit_name"])
@@ -1062,9 +1080,14 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		GameState.set_diplomatic_state(0, faction_id, GameData.DiplomaticState.AT_WAR)
 	elif ((attacker_faction >= 1 and attacker_faction <= 4) or attacker_faction == 6) and faction_id == 0:
 		GameState.set_diplomatic_state(0, attacker_faction, GameData.DiplomaticState.AT_WAR)
+	elif attacker_faction == 0 and faction_id == -1 and feral_state in ["roaming", "wary"]:
+		FeralRecruitment.provoke_feral(GameState, self, attacker)
 
 	if hp <= 0.0:
 		var overkill := -hp >= max_hp * 0.50
+		if faction_id == -1 and feral_state in ["roaming", "wary", "hostile"] and attacker_faction == 0 and -hp < max_hp * 1.50:
+			FeralRecruitment.subdue_feral(GameState, self, attacker_faction)
+			return
 		if not overkill and is_revolting and original_faction_id == 0:
 			enter_wounded_state()
 		elif not overkill and not is_leader and faction_id >= 0 and not ArenaRules.is_in_bout(self) \
@@ -1275,6 +1298,12 @@ func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> v
 	is_wounded = false
 	is_healing_in_shack = false
 	being_rescued = false
+	feral_state = ""
+	captive_shack_pos = Vector3.ZERO
+	captive_resistance = 0.0
+	food_offer_cd = 0.0
+	food_offer_count = 0
+	captive_missed_rations = 0
 	_rescue_shaman = null
 	_rescue_lease_timer = 0.0
 	_field_aid_applied = false
@@ -1541,6 +1570,9 @@ func _physics_process(delta: float) -> void:
 			if faction_id == 0:
 				GameState.push_log("%s has grown into adulthood!" % unit_name, "info")
 
+	if food_offer_cd > 0.0:
+		food_offer_cd = maxf(0.0, food_offer_cd - sim_dt)
+
 	if is_wounded:
 		if airborne:
 			_fly_bonded_mount(delta)
@@ -1551,7 +1583,18 @@ func _physics_process(delta: float) -> void:
 			_update_wounded_animation(sim_dt)
 		if is_healing_in_shack:
 			heal(12.0 * sim_dt)
-			if hp >= max_hp:
+			if feral_state == "captive":
+				if hp >= max_hp:
+					is_wounded = false
+					is_healing_in_shack = false
+					being_rescued = false
+					combat_wounds.clear()
+					hp = max_hp
+					_rebuild_visual()
+					_update_hp_bar()
+					GameState.push_log("Captive %s is healed at the Healing Shack! Feed them ([E] or daily rations) until resistance reaches 0%%." % unit_name, "info")
+					GameState.resources_changed.emit(0)
+			elif hp >= max_hp:
 				is_wounded = false
 				is_healing_in_shack = false
 				being_rescued = false
@@ -1591,6 +1634,10 @@ func _physics_process(delta: float) -> void:
 			if not being_rescued:
 				wounded_timer -= sim_dt
 				if wounded_timer <= 0.0:
+					if feral_state == "subdued":
+						feral_state = ""
+						_die(null, downed_by_faction)
+						return
 					if downed_by_faction != -3:
 						_die(null, downed_by_faction)
 						return
@@ -1646,6 +1693,8 @@ func _physics_process(delta: float) -> void:
 			velocity.z = 0.0
 	elif has_meta("shrine_opponent"):
 		UnitCombatAI.process_shrine_raider(self)
+	elif feral_state == "captive" and faction_id == -3:
+		UnitCombatAI.process_captive_feral(self, sim_dt)
 	elif faction_id == -1:
 		_process_wild_wanderer(sim_dt)
 	elif faction_id == -2 or is_revolting:

@@ -32,7 +32,7 @@ Work on the local `overhaul` branch. **O0–O13 are complete**, including Crown 
 - [TitleScreen](scripts/ui/title_screen.gd) · [CampaignSession](scripts/systems/campaign_session.gd) — Title menus and campaign mount/teardown.
 - [GameState](scripts/core/game_state.gd) · [GameData](scripts/core/game_data.gd) — Campaign actions/signals and shared enums, balance and content.
 - [CampaignSave](scripts/core/campaign_save.gd) · [CampaignStorage](scripts/core/campaign_storage.gd) — v5 validation and atomic save I/O.
-- [PerkSystem](scripts/core/perk_system.gd) · [ProgressionRules](scripts/core/progression_rules.gd) · [ColonyUpkeep](scripts/core/colony_upkeep.gd) — Tribal levels, milestones, perks and midnight rations.
+- [PerkSystem](scripts/core/perk_system.gd) · [ProgressionRules](scripts/core/progression_rules.gd) · [ColonyUpkeep](scripts/core/colony_upkeep.gd) · [FeralRecruitment](scripts/core/feral_recruitment.gd) — Tribal levels, milestones, perks, midnight rations, and O17 roaming feral & captive recruitment.
 - [FarmingRules](scripts/core/farming_rules.gd) · [OutpostRules](scripts/core/outpost_rules.gd) — Crops, livestock, mounts and regional storage.
 - [DiplomacyConquestRules](scripts/core/diplomacy_conquest_rules.gd) · [ArenaRules](scripts/core/arena_rules.gd) · [ShrineRules](scripts/core/shrine_rules.gd) — Relations, conquest, bouts and ritual encounters.
 - [SoundManager](scripts/core/sound_manager.gd) · [Preferences](scripts/ui/preferences.gd) — Audio, UI, display and accessibility settings.

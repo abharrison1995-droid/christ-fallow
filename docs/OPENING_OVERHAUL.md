@@ -1,6 +1,6 @@
 # Phase O17 — Opening & Feral Recruitment Overhaul (Gameplay Design)
 
-> **Status: Proposed** — Prioritized post-O12 phase (**Phase O17**, ahead of [Phase O14 — The Living Tribe](LIVING_TRIBE.md), [Phase O15 — The Living Valley](LIVING_VALLEY.md), and [Phase O16 — The Living Wilderness](LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed)). Do not begin gameplay implementation until O12 completes (or explicit owner sign-off is given) and open design numbers are reviewed.
+> **Status: Implemented** — Completed on local `overhaul` immediately after O12. Next: [Phase O18 — Tactical Combat Overhaul](COMBAT_OVERHAUL.md), followed by [Phase O14 — The Living Tribe](LIVING_TRIBE.md) and [Phase O15–O16 — Living Valley](LIVING_VALLEY.md).
 
 **Companion specs:** [Tactical Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Overhaul Plan](OVERHAUL_PLAN.md) · [Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md)
 

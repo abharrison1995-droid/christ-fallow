@@ -2,12 +2,16 @@ extends RefCounted
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const GroundMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const PerkSystem = preload("res://scripts/core/perk_system.gd")
+
+const HARVEST_GOAL := 3
+const FERAL_UNLOCK_LEVEL := 2
 
 const STEP_LOGS := {
 	1: "Guide 1/5 complete! Press [B] Build to light your Tribal Campfire.",
-	2: "Guide 2/5 complete! Harvest a resource ([E]) & assign a villager role in [C] Colony.",
-	3: "Guide 3/5 complete! Build a Sleeping Hut ([B]) and press [E] near it to help finish.",
-	4: "Guide 4/5 complete! Practice a swing, a javelin throw and a warband order.",
+	2: "Guide 2/5 complete! Build a Sleeping Hut & Healing Shack ([B]) to establish camp and reach Level 2.",
+	3: "Guide 3/5 complete! Camp established & Level 2 reached — discover a roaming feral nearby!",
+	4: "Guide 4/5 complete! Assign your new follower's role ([C]) and practice combat & warband orders.",
 }
 
 
@@ -29,11 +33,19 @@ static func advance(state) -> void:
 
 static func _reached(state, step: int) -> bool:
 	match step:
-		1: return recruit_count(state) >= 3
-		2: return bool(state.factions[0].get("is_founded", false))
-		3: return bool(state.tutorial_harvested) and bool(state.tutorial_assigned_role)
-		4: return not state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
-		5: return bool(state.tutorial_cleaved) and bool(state.tutorial_thrown) and bool(state.tutorial_ordered)
+		1:
+			return int(state.tutorial_harvest_count) >= HARVEST_GOAL
+		2:
+			return bool(state.factions[0].get("is_founded", false))
+		3:
+			var has_hut: bool = not state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
+			var has_shack: bool = not state.get_faction_buildings(0, "SHAMAN_SHACK", true).is_empty()
+			var reached_lvl: bool = PerkSystem.get_level(state.factions[0]) >= FERAL_UNLOCK_LEVEL
+			return has_hut and has_shack and reached_lvl
+		4:
+			return recruit_count(state) >= 1
+		5:
+			return bool(state.tutorial_assigned_role) and bool(state.tutorial_cleaved) and bool(state.tutorial_thrown) and bool(state.tutorial_ordered)
 	return false
 
 
@@ -114,18 +126,12 @@ static func get_objective_target(state) -> Dictionary:
 
 	match step:
 		1:
-			var wanderer: Node3D = _find_nearest_wanderer(state, ref_pos)
-			var rec_done: int = mini(recruit_count(state), 3)
-			if wanderer != null:
-				result["position"] = wanderer.global_position
+			var gathered: int = mini(int(state.tutorial_harvest_count), HARVEST_GOAL)
+			var res_node: Node3D = _find_nearest_resource(state, ref_pos)
+			if res_node != null:
+				result["position"] = res_node.global_position
 				result["has_position"] = true
-				var d_wand: float = Vector2(ref_pos.x - wanderer.global_position.x, ref_pos.z - wanderer.global_position.z).length()
-				if d_wand <= Layout.SCAN_RANGE_RECRUIT:
-					result["hint"] = "Press [E] to recruit this wanderer into your tribe (%d/3)" % rec_done
-				else:
-					result["hint"] = "Move with [WASD] toward the golden beacon and press [E] to Recruit (%d/3)" % rec_done
-			else:
-				result["hint"] = "Approach wanderer and press [E] to Recruit (%d/3)" % rec_done
+			result["hint"] = "Explore the clearing and press [E] near resource nodes to gather (%d/%d)" % [gathered, HARVEST_GOAL]
 		2:
 			result["position"] = _find_clear_build_spot(state, camp_pos, "CAMPFIRE")
 			result["has_position"] = true
@@ -143,43 +149,71 @@ static func get_objective_target(state) -> Dictionary:
 				result["highlight_place_action"] = true
 				result["hint"] = "Open [B] Build -> Tribal Campfire -> [LMB] Place"
 		3:
-			if not bool(state.tutorial_harvested):
-				var res_node: Node3D = _find_nearest_resource(state, ref_pos)
-				if res_node != null:
-					result["position"] = res_node.global_position
-					result["has_position"] = true
-				result["hint"] = "Follow the golden pointer to a resource node and press [E] to Harvest"
-			elif active_tab == "COLONY":
-				result["hint"] = "Assign a villager as Builder / Crafter (Roster dropdown or Workforce [+])"
-			else:
-				result["hint"] = "Open [C] Colony and assign a villager role (Builder / Crafter recommended)"
-			if not bool(state.tutorial_assigned_role):
-				result["highlight_hud"] = "COLONY"
-				result["highlight_colony_role"] = GameData.Role.BUILDER_CRAFTER
-		4:
 			var pending_hut: Node3D = find_pending_building(state, "SLEEPING_HUT", ref_pos)
+			var pending_shack: Node3D = find_pending_building(state, "SHAMAN_SHACK", ref_pos)
+			var has_hut: bool = not state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
+			var has_shack: bool = not state.get_faction_buildings(0, "SHAMAN_SHACK", true).is_empty()
 			if pending_hut != null:
 				result["position"] = pending_hut.global_position
 				result["has_position"] = true
 				result["hint"] = "Approach your Sleeping Hut blueprint and press [E] to Help Build"
-			elif state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty():
+			elif not has_hut:
 				result["position"] = _find_clear_build_spot(state, camp_pos, "SLEEPING_HUT")
 				result["has_position"] = true
 				result["highlight_building"] = "SLEEPING_HUT"
 				if in_build_mode and bp_type == "SLEEPING_HUT":
-					result["highlight_hud"] = ""
-					result["highlight_place_action"] = false
 					result["hint"] = "Left-click [LMB] clear ground near camp to place the Sleeping Hut"
-				elif active_tab == "BUILD":
-					result["highlight_hud"] = "BUILD"
-					result["highlight_place_action"] = true
-					result["hint"] = "Select Sleeping Hut and click 'Place Blueprint'"
 				else:
 					result["highlight_hud"] = "BUILD"
 					result["highlight_place_action"] = true
 					result["hint"] = "Open [B] Build -> Sleeping Hut -> [LMB] Place near camp"
+			elif pending_shack != null:
+				result["position"] = pending_shack.global_position
+				result["has_position"] = true
+				result["hint"] = "Approach your Healing Shack blueprint and press [E] to Help Build"
+			elif not has_shack:
+				result["position"] = _find_clear_build_spot(state, camp_pos, "SHAMAN_SHACK")
+				result["has_position"] = true
+				result["highlight_building"] = "SHAMAN_SHACK"
+				if in_build_mode and bp_type == "SHAMAN_SHACK":
+					result["hint"] = "Left-click [LMB] clear ground near camp to place the Shaman's Healing Shack"
+				else:
+					result["highlight_hud"] = "BUILD"
+					result["highlight_place_action"] = true
+					result["hint"] = "Open [B] Build -> Shaman's Healing Shack -> [LMB] Place near camp"
+			else:
+				var res_lvl: Node3D = _find_nearest_resource(state, ref_pos)
+				if res_lvl != null:
+					result["position"] = res_lvl.global_position
+					result["has_position"] = true
+				result["hint"] = "Gather resources or explore nearby landmarks to reach Tribal Level 2"
+		4:
+			var captive: Node3D = _find_nearest_feral_by_state(state, ref_pos, -3, "captive")
+			var subdued: Node3D = _find_nearest_feral_by_state(state, ref_pos, -3, "subdued")
+			var feral: Node3D = _find_nearest_wanderer(state, ref_pos)
+			if captive != null:
+				result["position"] = captive.global_position
+				result["has_position"] = true
+				result["hint"] = "Feed your Healing Shack captive ([E] or daily rations) until Resistance hits 0%%"
+			elif subdued != null:
+				result["position"] = subdued.global_position
+				result["has_position"] = true
+				result["hint"] = "Press [E] near the subdued feral to carry them to your Shaman's Healing Shack"
+			elif feral != null:
+				result["position"] = feral.global_position
+				result["has_position"] = true
+				result["hint"] = "Approach the roaming feral: press [E] to Offer Food or subdue & heal them as a captive"
+			else:
+				result["hint"] = "Explore outside camp to discover a roaming feral tribesman"
 		5:
-			if not bool(state.tutorial_cleaved):
+			if not bool(state.tutorial_assigned_role):
+				result["highlight_hud"] = "COLONY"
+				result["highlight_colony_role"] = GameData.Role.BUILDER_CRAFTER
+				if active_tab == "COLONY":
+					result["hint"] = "Assign your new follower a role (Builder / Crafter recommended)"
+				else:
+					result["hint"] = "Open [C] Colony and assign your follower a role"
+			elif not bool(state.tutorial_cleaved):
 				result["hint"] = "Hold [LMB], flick the mouse, then release to swing"
 			elif not bool(state.tutorial_thrown):
 				result["hint"] = "Quick right-click to throw a javelin" if is_instance_valid(pc) and pc._layout_a else "Press [F] to throw a javelin"
@@ -191,7 +225,7 @@ static func get_objective_target(state) -> Dictionary:
 				else:
 					result["hint"] = "Press [G] for Orders, then [1] for Follow"
 			else:
-				result["hint"] = "Combat practice complete"
+				result["hint"] = "Awakening readiness complete"
 		_:
 			result["active"] = false
 
@@ -203,6 +237,22 @@ static func _find_nearest_wanderer(state, from_pos: Vector3) -> Node3D:
 	var best_d2 := INF
 	for u in state.get_faction_units(-1, true):
 		if not is_instance_valid(u):
+			continue
+		var u3d := u as Node3D
+		if u3d == null:
+			continue
+		var d2 := from_pos.distance_squared_to(u3d.global_position)
+		if d2 < best_d2:
+			best_d2 = d2
+			best = u3d
+	return best
+
+
+static func _find_nearest_feral_by_state(state, from_pos: Vector3, fid: int, wanted_state: String) -> Node3D:
+	var best: Node3D = null
+	var best_d2 := INF
+	for u in state.get_faction_units(fid, true):
+		if not is_instance_valid(u) or str(u.get("feral_state")) != wanted_state:
 			continue
 		var u3d := u as Node3D
 		if u3d == null:
