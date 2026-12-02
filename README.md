@@ -35,13 +35,14 @@ For the Windows x64 release candidate (`O16-rc1`), extract the archive, keep `Ch
 | Tribal Perks & Skills | `K` |
 | Tribal Religion (Patron God & Tenets) | `R` (outside build mode) |
 | Diplomacy & Rival Leaders | `V` |
-| Select Warband Squad | With Orders closed, `1` All, `2` Spearmen, `3` Knife-Raiders, `4` Archers, `5` Club Brutes, `6` Javelineers, `7` Riders |
+| Select Warband Squad | With Orders closed, `1` All, `2` Spearmen, `3` Knife-Raiders, `4` Archers, `5` Club Brutes, `6` Javelineers, `7` Riders, `8` Slingers (all customizable in **Settings → Controls**) |
 | Tactical Orders | Press `G`, then `1` Follow, `2` Hold, `3` Charge, `4` Retreat, or `5` Guard Base. `Esc` dismisses the strip. |
 | Fire at Will | `F5` |
 | Emergency Civilian Warhorn | `H` |
 | Tribal Command / Pause / Quick Save / Quick Load | `Tab` / `P` or `Esc` / `F9` / `F10` |
 | World Map | `M` or click Valley Radar. Right-drag to pan, scroll to zoom, and left-click to set a waypoint. |
-| Rally a warband squad | Select with `1`–`7`, open the World Map, choose **Rally Squad**, and click walkable ground. |
+| Rally a warband squad | Select with `1`–`8`, open the World Map, choose **Rally Squad**, and click walkable ground. |
+| Custom Keybindings & Audio Sliders | Title or Pause → **Settings** → **Controls** (interactive key rebinding + Reset Defaults) & **Audio** |
 | Send a scout | Open the World Map, press `F` or choose **Scout**, and click any point. |
 | Negotiate with a rival leader | Approach their nameplate and press `E`. |
 | Open Blood-Pit Arena | Approach a constructed Blood-Pit Arena and press `E` (or open `C` → Arena). |

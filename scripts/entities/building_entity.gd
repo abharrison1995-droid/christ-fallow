@@ -1185,8 +1185,8 @@ func _fire_watchtower_arrow(target: Node3D) -> void:
 	var origin := global_position + Vector3(0.0, 4.2, 0.0)
 	var stage := _get_active_stage_node()
 	if stage != null:
-		var marker := stage.find_child("ArrowOrigin*", false, false) as Node3D
-		if marker != null:
+		var marker := stage.find_child("ArrowOrigin*", true, false) as Node3D
+		if marker != null and marker.global_position.y - global_position.y >= 1.0:
 			origin = marker.global_position
 	var aim: Vector3 = target.global_position + Vector3(0.0, 1.0, 0.0)
 	if target.has_method("projectile_hit_center"):

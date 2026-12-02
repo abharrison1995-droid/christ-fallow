@@ -150,12 +150,23 @@ func _verify_blueprint() -> void:
 		var intact_stage := visual.get_node("Stage_Intact")
 		var expected_forward := hut.global_transform.basis.z
 		var door_faces_preview := false
+		var is_o9: bool = visual.scene_file_path.ends_with("_o9_stages.glb")
 		for mesh in _meshes(intact_stage):
 			if mesh.mesh == null:
 				continue
 			for slot in range(mesh.mesh.get_surface_count()):
 				var material := mesh.mesh.surface_get_material(slot)
-				if material == null or material.resource_name != "Mat_DarkWood":
+				if material == null:
+					continue
+				if is_o9:
+					if material.resource_name == "Mat_Frame":
+						var o9_verts: PackedVector3Array = mesh.mesh.surface_get_arrays(slot)[Mesh.ARRAY_VERTEX]
+						for vertex in o9_verts:
+							if (mesh.to_global(vertex) - hut.global_position).dot(expected_forward) > 0.35:
+								door_faces_preview = true
+								break
+					continue
+				if material.resource_name != "Mat_DarkWood":
 					continue
 				var vertices: PackedVector3Array = mesh.mesh.surface_get_arrays(slot)[Mesh.ARRAY_VERTEX]
 				door_faces_preview = not vertices.is_empty()
