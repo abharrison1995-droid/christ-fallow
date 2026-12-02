@@ -90,6 +90,8 @@ static func detection_radius_for(state: Node, animal: Node3D, human: Node3D, bas
 			r *= COVER_DETECT_MULT
 	elif hspeed >= 5.8:
 		r *= SPRINT_DETECT_MULT
+	if state != null and state.get("weather_system") != null:
+		r *= float(state.weather_system.get_stealth_detect_mult())
 
 	# Animals are less alert to quiet approaches from behind their facing cone
 	var to_human := human.global_position - animal.global_position

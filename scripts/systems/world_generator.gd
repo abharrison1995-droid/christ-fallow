@@ -20,6 +20,9 @@ enum LightPhase { DAWN, DAY, DUSK, NIGHT }
 var _sun_light: DirectionalLight3D = null
 var _world_env: WorldEnvironment = null
 var _sky_mat: ProceduralSkyMaterial = null
+var _rain_particles: GPUParticles3D = null
+var _weather_blend: float = 0.0
+var _last_weather_type: int = -1
 var _psx_layer: CanvasLayer = null
 var _psx_rect: ColorRect = null
 var _brightness_mult: float = 1.25
@@ -147,6 +150,53 @@ func _setup_environment() -> void:
 	_sun_light.light_energy = 1.42
 	_sun_light.rotation_degrees = Vector3(-48.0, 35.0, 0.0)
 	add_child(_sun_light)
+	_setup_rain_particles()
+
+
+func _setup_rain_particles() -> void:
+	_rain_particles = GPUParticles3D.new()
+	_rain_particles.name = "RainParticles"
+	_rain_particles.amount = 180
+	_rain_particles.lifetime = 0.72
+	_rain_particles.emitting = false
+	_rain_particles.visibility_aabb = AABB(Vector3(-22.0, -14.0, -22.0), Vector3(44.0, 28.0, 44.0))
+	var pmat := ParticleProcessMaterial.new()
+	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pmat.emission_box_extents = Vector3(16.0, 1.5, 16.0)
+	pmat.direction = Vector3(0.10, -1.0, 0.05)
+	pmat.spread = 3.5
+	pmat.initial_velocity_min = 24.0
+	pmat.initial_velocity_max = 31.0
+	pmat.gravity = Vector3(0.0, -9.8, 0.0)
+	_rain_particles.process_material = pmat
+	var drop := BoxMesh.new()
+	drop.size = Vector3(0.025, 0.62, 0.025)
+	var dmat := StandardMaterial3D.new()
+	dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dmat.albedo_color = Color(0.76, 0.84, 0.92, 0.42)
+	drop.material = dmat
+	_rain_particles.draw_pass_1 = drop
+	add_child(_rain_particles)
+
+
+func _update_weather_visuals(camera_at: Vector3, delta: float) -> void:
+	var target_rain: float = 0.0
+	var wtype: int = 0
+	if GameState.game_active and GameState.weather_system != null:
+		wtype = int(GameState.weather_system.weather_type)
+		target_rain = float(GameState.weather_system.rain_intensity)
+	_weather_blend = lerpf(_weather_blend, target_rain, clampf(delta * 2.2, 0.0, 1.0))
+	if _rain_particles != null:
+		var reduced: bool = Preferences.get_value("reduced_motion") == true
+		_rain_particles.global_position = camera_at + Vector3(0.0, 14.0, 0.0)
+		_rain_particles.emitting = GameState.game_active and target_rain > 0.05
+		_rain_particles.amount_ratio = clampf((0.45 if reduced else 1.0) * maxf(target_rain, _weather_blend), 0.1, 1.0)
+	if SoundManager != null and SoundManager.has_method("set_rain_intensity"):
+		SoundManager.set_rain_intensity(_weather_blend if (GameState.game_active and not GameState.is_paused) else 0.0)
+	if wtype != _last_weather_type:
+		_last_weather_type = wtype
+		_light_phase = -1 # Refresh sky/sun tint smoothly for new weather band
 
 
 func _process(delta: float) -> void:
@@ -157,6 +207,9 @@ func _process(delta: float) -> void:
 		var camera_at := camera.global_position if camera != null else focus
 		_terrain.stream(camera_at, focus)
 		_appearance.apply_haze(_world_env.environment, Vector2(camera_at.x, camera_at.z), delta)
+		_update_weather_visuals(camera_at, delta)
+		if _world_env != null and _world_env.environment != null and _weather_blend > 0.02:
+			_world_env.environment.fog_density = lerpf(_world_env.environment.fog_density, 0.0068, _weather_blend * 0.45)
 		if GameState.game_active:
 			_regional_dressing.update_ambience(GameState.valley_layout, focus, delta)
 	if freeze_daylight or _sun_light == null or _sky_mat == null:
@@ -199,6 +252,12 @@ func _process(delta: float) -> void:
 			_sun_light.light_energy = 0.58
 			_sky_mat.sky_top_color = Color(0.08, 0.10, 0.18)
 			_sky_mat.sky_horizon_color = Color(0.18, 0.20, 0.30)
+	if GameState.weather_system != null and int(GameState.weather_system.weather_type) > 0:
+		var ov := 0.35 if int(GameState.weather_system.weather_type) == 1 else (0.58 if int(GameState.weather_system.weather_type) == 2 else 0.76)
+		_sun_light.light_color = _sun_light.light_color.lerp(Color(0.68, 0.74, 0.82), ov)
+		_sun_light.light_energy *= (1.0 - ov * 0.42)
+		_sky_mat.sky_top_color = _sky_mat.sky_top_color.lerp(Color(0.24, 0.28, 0.33), ov)
+		_sky_mat.sky_horizon_color = _sky_mat.sky_horizon_color.lerp(Color(0.42, 0.46, 0.50), ov)
 
 
 func _ensure_terrain(focus: Vector3) -> void:

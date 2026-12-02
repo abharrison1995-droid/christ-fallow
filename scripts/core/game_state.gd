@@ -53,6 +53,7 @@ const SettlementRegistry = preload("res://scripts/core/settlement_registry.gd")
 const VassalageRules = preload("res://scripts/core/vassalage_rules.gd")
 const MigrationSystem = preload("res://scripts/systems/migration_system.gd")
 const WorldHistory = preload("res://scripts/core/world_history.gd")
+const WeatherSystem = preload("res://scripts/core/weather_system.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
 
@@ -76,6 +77,7 @@ var settlement_registry: SettlementRegistry = SettlementRegistry.new()
 var vassalage: VassalageRules = VassalageRules.new()
 var migration_system: MigrationSystem = MigrationSystem.new()
 var world_history: WorldHistory = WorldHistory.new()
+var weather_system: WeatherSystem = WeatherSystem.new()
 var bandit_grace_remaining: float = 0.0
 var _grace_30s_warned: bool = false
 var _grace_ended_announced: bool = false
@@ -433,6 +435,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	vassalage.reset()
 	migration_system.reset()
 	world_history.reset()
+	weather_system.reset()
 	bandit_grace_remaining = BANDIT_GRACE_DURATION
 	_militia_food = 0.0
 	_grace_30s_warned = false
@@ -582,6 +585,11 @@ func _on_new_day() -> void:
 	_militia_food = 0.0
 	daily_report.finalize_day(self, settled_day)
 	GenerationsSystem.on_new_day(self)
+	weather_system.roll_for_day(campaign_seed, day_count, get_season_index())
+	if weather_system.is_raining():
+		var wname := weather_system.get_weather_name()
+		daily_report.record_event("%s arrived across the valley (crops grow faster, wet ground aids stealth)." % wname)
+		push_log("Weather: %s rolls over the valley." % wname, "info")
 	migration_system.on_new_day(self)
 
 
@@ -613,6 +621,14 @@ func get_season_index() -> int:
 func get_season_name() -> String:
 	const NAMES := ["Spring", "Summer", "Autumn", "Winter"]
 	return NAMES[get_season_index()]
+
+
+func get_weather_name() -> String:
+	return weather_system.get_weather_name() if weather_system != null else "Clear"
+
+
+func is_raining() -> bool:
+	return weather_system != null and weather_system.is_raining()
 
 
 func sleep_until_dawn(autosave_path: String = "") -> Dictionary:
@@ -1488,6 +1504,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["migration_system"] = migration_system.serialize()
 	if not world_history.entries.is_empty():
 		save_payload["world_history"] = world_history.serialize()
+	if weather_system != null:
+		save_payload["weather"] = weather_system.serialize()
 	if victory_achieved_once:
 		save_payload["victory_achieved_once"] = true
 	_refresh_map_sight()
@@ -1605,6 +1623,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	vassalage.restore(parsed.get("vassalage"))
 	migration_system.restore(parsed.get("migration_system"))
 	world_history.restore(parsed.get("world_history"))
+	weather_system.restore(parsed.get("weather", {}))
 
 	_next_livestock_id = 1
 	for animal: Dictionary in parsed["wildlife"]:
@@ -1662,6 +1681,7 @@ func end_campaign() -> void:
 	vassalage.reset()
 	migration_system.reset()
 	world_history.reset()
+	weather_system.reset()
 	victory_achieved_once = false
 	_map_sight_remaining = 0.0
 	game_active = false

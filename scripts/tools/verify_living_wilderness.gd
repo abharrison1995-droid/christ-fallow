@@ -173,6 +173,43 @@ func _run() -> void:
 	_check(hunter.is_crouching == true, "NPC Hunter automatically enters stealth crouch when stalking skittish Deer within 18m")
 	deer3.queue_free()
 
+	# --- 7. O16 Dynamic Weather (Random Rain Days), Stealth & Crop Modifiers, Hazards & Rare Alphas ---
+	var WeatherSystem := load("res://scripts/core/weather_system.gd")
+	_check(_state.weather_system != null, "GameState initializes WeatherSystem cleanly")
+	_state.weather_system.roll_for_day(_state.campaign_seed, 1, 0)
+	_check(not _state.is_raining() and _state.get_weather_name() == "Clear", "Day 1 always begins with Clear weather")
+	var rain_days := 0
+	for d in range(2, 32):
+		var s_idx: int = posmod(int((d - 1) / 4), 4)
+		_state.weather_system.roll_for_day(_state.campaign_seed, d, s_idx)
+		if _state.is_raining():
+			rain_days += 1
+	_check(rain_days >= 3 and rain_days <= 22, "Deterministic 30-day weather forecast produces natural random Rain days (%d/30)" % rain_days)
+
+	# Rain boosts crop growth and reduces skittish wildlife detection radius
+	_state.weather_system.set_weather(WeatherSystem.WeatherType.CLEAR, 5)
+	var det_clear: float = WildlifeEcology.detection_radius_for(_state, deer, leader, WildlifeEcology.SKITTISH_BASE_DETECT_RADIUS)
+	var crop_clear: float = _state.weather_system.get_crop_growth_mult()
+	_state.weather_system.set_weather(WeatherSystem.WeatherType.RAIN, 5)
+	var det_rain: float = WildlifeEcology.detection_radius_for(_state, deer, leader, WildlifeEcology.SKITTISH_BASE_DETECT_RADIUS)
+	var crop_rain: float = _state.weather_system.get_crop_growth_mult()
+	_check(det_rain < det_clear and crop_rain > crop_clear,
+		"Rain boosts crop growth (%.2fx vs %.2fx) and reduces prey detection (%.1fm vs %.1fm)" % [crop_rain, crop_clear, det_rain, det_clear])
+
+	# Rare Regional Alpha promotion boosts HP & damage cleanly
+	var wolf_hp_before: float = float(wolf.max_hp)
+	var promoted: bool = WeatherSystem.promote_rare_alpha(wolf)
+	_check(promoted and wolf.is_rare_alpha and float(wolf.max_hp) > wolf_hp_before * 1.35,
+		"Rare Regional Alpha promotion scales wildlife HP and trophy status")
+
+	# Weather v5 save/load round-trip
+	_state.weather_system.set_weather(WeatherSystem.WeatherType.STORM, 9)
+	var w_save := "user://qa_o16_weather.json"
+	_check(_state.save_game(w_save), "v5 save succeeds with active Storm weather state")
+	_state.weather_system.reset()
+	_check(_state.load_game(w_save) and _state.get_weather_name() == "Storm" and _state.is_raining(),
+		"v5 load restores active Storm weather state cleanly")
+
 	if _failed:
 		push_error("LIVING WILDERNESS VERIFICATION FAILED")
 		quit(1)

@@ -999,7 +999,8 @@ func work_crop(worker: Node, delta: float) -> float:
 
 
 func _grow_crop(delta: float) -> void:
-	crop_progress = minf(Farming.CROP_GROW_TIME, crop_progress + delta)
+	var rain_mult: float = GameState.weather_system.get_crop_growth_mult() if GameState.weather_system != null else 1.0
+	crop_progress = minf(Farming.CROP_GROW_TIME, crop_progress + delta * rain_mult)
 	if crop_progress >= Farming.CROP_GROW_TIME:
 		crop_stage = Farming.CropStage.RIPE
 		crop_work = 0.0

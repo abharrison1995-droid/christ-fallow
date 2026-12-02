@@ -75,6 +75,8 @@ var _sfx_3d_cursor: int = 0
 
 var _music_a: AudioStreamPlayer
 var _music_b: AudioStreamPlayer
+var _rain_player: AudioStreamPlayer
+var _rain_intensity: float = 0.0
 var _active_music_track: int = 0  # 0 -> _music_a, 1 -> _music_b
 var _music_tween: Tween = null
 var _last_music_state: String = ""
@@ -155,6 +157,58 @@ func _build_pools() -> void:
 	_music_b.name = "MusicTrackB"
 	_music_b.bus = BUS_MUSIC
 	add_child(_music_b)
+
+	_rain_player = AudioStreamPlayer.new()
+	_rain_player.name = "RainAmbience"
+	_rain_player.bus = BUS_SFX
+	_rain_player.volume_db = -60.0
+	add_child(_rain_player)
+	_init_rain_stream()
+
+
+func _init_rain_stream() -> void:
+	const RAIN_OGG := "res://assets/audio/rain_ambience.ogg"
+	if ResourceLoader.exists(RAIN_OGG):
+		var loaded := load(RAIN_OGG) as AudioStream
+		if loaded != null:
+			_rain_player.stream = loaded
+			return
+	# Lightweight synthesized soft rain loop fallback (2.0s 11025 Hz mono 8-bit)
+	var rate := 11025
+	var samples := rate * 2
+	var buf := PackedByteArray()
+	buf.resize(samples)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9016
+	var lp := 0.0
+	for i in range(samples):
+		var white := rng.randf_range(-1.0, 1.0)
+		lp = lp * 0.72 + white * 0.28
+		var v := clampi(int(roundf(lp * 54.0)), -127, 127)
+		buf[i] = v & 0xFF
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_8_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = samples
+	wav.data = buf
+	_rain_player.stream = wav
+
+
+func set_rain_intensity(intensity: float) -> void:
+	if _shutting_down or _rain_player == null or _rain_player.stream == null:
+		return
+	var clamped := clampf(intensity, 0.0, 1.0)
+	_rain_intensity = clamped
+	if clamped <= 0.02 or _is_sfx_muted() or _is_headless_audio():
+		if _rain_player.playing:
+			_rain_player.stop()
+		return
+	_rain_player.volume_db = lerpf(-26.0, -9.0, clamped)
+	if not _rain_player.playing:
+		_rain_player.play()
 
 
 func _preload_audio() -> void:

@@ -116,6 +116,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"faction_registry": TYPE_DICTIONARY, "settlement_registry": TYPE_DICTIONARY,
 		"vassalage": TYPE_DICTIONARY, "migration_system": TYPE_DICTIONARY,
 		"world_history": TYPE_ARRAY, "victory_achieved_once": TYPE_BOOL,
+		"weather": TYPE_DICTIONARY,
 	}, false):
 		return {}
 	if save.has("hours_awake") and (float(save["hours_awake"]) < 0.0 or float(save["hours_awake"]) > 24.0):

@@ -29,6 +29,7 @@ var armor: float = 0.0
 var projectile_hit_radius: float = 1.05
 var projectile_head_radius := 0.0
 var is_aggro: bool = false
+var is_rare_alpha: bool = false
 var flees_when_hit: bool = true
 var is_boss: bool = false
 var regional_apex := false
