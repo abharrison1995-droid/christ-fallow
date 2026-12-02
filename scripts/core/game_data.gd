@@ -343,6 +343,8 @@ const LINEAGE_DATA := {
 	},
 }
 
+const CONSECRATED_STAFF_SCENE := "res://assets/models/gear/shaman/shaman_staff.glb"
+
 const ROLE_NAMES := {
 	Role.FORAGER: "Forager",
 	Role.HUNTER: "Hunter",

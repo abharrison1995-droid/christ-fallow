@@ -43,6 +43,14 @@ static func food_required(faction: Dictionary, members: Array, mounts: Array = [
 	return food + mount_food_required(mounts)
 
 
+static func campaign_food_required(state: Node, faction_id: int, faction: Dictionary, members: Array, mounts: Array, militia_food: float) -> float:
+	var required := food_required(faction, members)
+	if faction_id == 0:
+		var reduction: float = state.festival_buff("harvest", 0.20, 0.30)
+		required = (required + militia_food) * (1.0 - reduction)
+	return required + mount_food_required(mounts)
+
+
 static func charge_day(state: Node, militia_food: float) -> void:
 	for faction_id in [0, 1, 2, 3, 4, 6]:
 		var faction: Dictionary = state.factions.get(faction_id, {})
@@ -60,7 +68,7 @@ static func charge_day(state: Node, militia_food: float) -> void:
 				if g.get("finished") != true and int(g["home_fid"]) == faction_id:
 					for m in g.get("members", []):
 						all_members.append(m)
-		var required := food_required(faction, all_members) + (militia_food if faction_id == 0 else 0.0)
+		var required := campaign_food_required(state, faction_id, faction, all_members, [], militia_food)
 		var paid := clampf(float(faction["resources"]["food"]), 0.0, required)
 		if paid > 0.0:
 			state.spend_resources(faction_id, {"food": paid})

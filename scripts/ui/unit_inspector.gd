@@ -19,6 +19,7 @@ var _insp_morale_bar: ProgressBar = null
 var _insp_morale_lbl: Label = null
 var _insp_stats_lbl: Label = null
 var _insp_role_opt: OptionButton = null
+var _insp_consecrate_btn: Button
 var _insp_cls_opt: OptionButton = null
 var _insp_weapon_row: HBoxContainer = null
 var _insp_weapon_opt: OptionButton = null
@@ -111,6 +112,15 @@ func _ready() -> void:
 	_insp_stats_lbl = Label.new()
 	_insp_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_body_vb.add_child(_insp_stats_lbl)
+
+	_insp_consecrate_btn = Look.button("Consecrate as Shaman", func():
+		_insp_consecrate_btn.release_focus()
+		if GameState.consecrate_shaman(_inspected_unit):
+			update_live_values()
+	, &"PrimaryButton")
+	_insp_consecrate_btn.name = "ConsecrateShaman"
+	_insp_consecrate_btn.hide()
+	_body_vb.add_child(_insp_consecrate_btn)
 
 	var role_row := HBoxContainer.new()
 	role_row.add_theme_constant_override("separation", 6)
@@ -371,7 +381,11 @@ func update_live_values() -> void:
 	var u_lv: int = clampi(int(u.get("unit_level")), 1, Generations.MAX_UNIT_LEVEL)
 	var u_xp: float = float(u.get("unit_xp"))
 	var xp_need: float = Generations.xp_for_next_level(u_lv)
-	var elder_tag := " · Shaman-eligible Elder" if Generations.can_become_shaman(u) else ""
+	var elder_tag := " · Consecrated Shaman" if u.get("is_shaman") == true else ""
+	_insp_consecrate_btn.visible = int(u.get("faction_id")) == 0 and Generations.can_become_shaman(u)
+	if _insp_consecrate_btn.visible:
+		_insp_consecrate_btn.tooltip_text = GameState.consecration_reason(u)
+		_insp_consecrate_btn.disabled = not _insp_consecrate_btn.tooltip_text.is_empty()
 	living_extra += "\nProfile: Age %d (%s)%s · Level %d (XP %.0f/%.0f)" % [age_yrs, stg_name, elder_tag, u_lv, u_xp, xp_need]
 	var fam: Dictionary = Generations.family_summary(GameState, u)
 	var fam_parts: PackedStringArray = PackedStringArray()

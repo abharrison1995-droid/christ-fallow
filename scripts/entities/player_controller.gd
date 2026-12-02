@@ -917,6 +917,10 @@ func _try_dash() -> void:
 		_fp_viewmodel.trigger_action("DASH", 0.24)
 
 
+func recover_festival_stamina(amount: float) -> void:
+	_chieftain_combat.stamina = minf(ChieftainCombat.MAX_STAMINA, _chieftain_combat.stamina + amount)
+
+
 func get_stamina() -> float:
 	return _chieftain_combat.stamina
 
@@ -1451,6 +1455,8 @@ func _try_interact_or_harvest() -> void:
 		], Color(0.86, 0.78, 0.57), 0.95)
 		return
 	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
+		if GameState.can_interact_with_festival(leader_unit) and GameState.hud_controller.begin_festival_ceremony():
+			return
 		if GameState.hud_controller.try_shrine_interaction(leader_unit):
 			return
 	var representative := GameState.nearby_rival_leader(leader_unit.global_position)

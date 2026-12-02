@@ -50,7 +50,7 @@ static func work_speed_multiplier(unit: Node) -> float:
 	return mult
 
 
-static func tick_needs(unit: Node, delta: float, is_working: bool, is_relaxing: bool, is_sleeping: bool) -> void:
+static func tick_needs(unit: Node, delta: float, is_working: bool, is_relaxing: bool, is_sleeping: bool, fatigue_scale: float = 1.0) -> void:
 	if not is_instance_valid(unit) or unit.is_dead or unit.is_wounded:
 		return
 	var dt := maxf(delta, 0.0)
@@ -61,7 +61,7 @@ static func tick_needs(unit: Node, delta: float, is_working: bool, is_relaxing: 
 		unit.energy = clampf(float(unit.energy) + NEED_ENERGY_RECOVER_RELAX * dt, 0.0, 100.0)
 	else:
 		var e_decay := NEED_ENERGY_DECAY_WORK if is_working else NEED_ENERGY_DECAY_IDLE
-		unit.energy = clampf(float(unit.energy) - e_decay * dt, 0.0, 100.0)
+		unit.energy = clampf(float(unit.energy) - e_decay * dt * fatigue_scale, 0.0, 100.0)
 
 	if str(unit.relax_activity) in ["RELAX_TALK", "RELAX_LISTEN", "RELAX_SIT", "RELAX_EAT"]:
 		var s_gain := NEED_SOCIAL_RECOVER_TALK * (1.25 if "Sociable" in unit.personality_traits else 1.0)
@@ -159,6 +159,41 @@ static func run_relaxation_routine(state: Node, unit: Node, delta: float, is_eve
 					var delta_aff: float = 4.0 if not ("ShortTempered" in unit.personality_traits and "ShortTempered" in other.personality_traits) else -3.5
 					state.social_system.modify_affinity(state, int(unit.unit_id), int(other.unit_id), delta_aff, str(unit.unit_name), str(other.unit_name))
 					break
+
+
+static func run_festival_leisure(state: Node, unit: Node, delta: float) -> void:
+	var center: Vector3 = state.festival_center
+	var angle := float(unit.unit_id) * 2.399963
+	var radius := 4.0 + float(int(unit.unit_id) % 4) * 0.52
+	var seat: Vector3 = center
+	for i in range(8):
+		var heading := angle + PI * float(i) / 4.0
+		seat = state.ground_for_overhaul(center + Vector3(cos(heading), 0.0, sin(heading)) * radius)
+		if not state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(seat)):
+			break
+	if unit.global_position.distance_squared_to(seat) > 1.7 ** 2:
+		unit.relax_activity = ""
+		unit._steer_toward(seat, float(unit.move_speed) * 0.76, true)
+		return
+	unit.velocity.x = 0.0
+	unit.velocity.z = 0.0
+	unit._face_point(center)
+	unit.energy = minf(100.0, float(unit.energy) + 4.2 * delta)
+	unit._relax_timer -= delta
+	if str(unit.relax_activity).is_empty() or unit._relax_timer <= 0.0:
+		const ACTIVITIES := ["RELAX_SIT", "RELAX_EAT", "RELAX_TALK", "RELAX_STRETCH", "RELAX_CHEER"]
+		var choice := posmod(int(unit.unit_id) + floori(float(state.time_of_day) * 17.0), ACTIVITIES.size())
+		unit.relax_activity = "RELAX_EAT" if unit.hunger < 42.0 else ACTIVITIES[choice]
+		unit._relax_timer = 4.0 + float(int(unit.unit_id) % 5)
+	if unit.relax_activity == "RELAX_EAT":
+		unit.hunger = minf(100.0, float(unit.hunger) + 9.0 * delta)
+	unit._social_tick_cd -= delta
+	if unit._social_tick_cd <= 0.0:
+		unit._social_tick_cd = 7.0
+		for other: Node3D in state.spatial_index.query_units_in_radius(unit.global_position, 4.5):
+			if other != unit and other.faction_id == 0 and not other.is_dead and not other.is_wounded and str(other.relax_activity).begins_with("RELAX_"):
+				state.social_system.modify_affinity(state, unit.unit_id, other.unit_id, 2.5, unit.unit_name, other.unit_name)
+				break
 
 
 ## Runs Priority 6/Night sleeping using explicit HousingSystem bed slots.

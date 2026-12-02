@@ -275,6 +275,15 @@ static func build_top_bar(hud: Control) -> void:
 	hud._weather_pill_btn.pressed.connect(func(): hud._weather_pill_btn.release_focus())
 	hud._status_pills_bar.add_child(hud._weather_pill_btn)
 
+	hud._festival_ceremony_btn = Look.button("Begin Ceremony", func():
+		hud._festival_ceremony_btn.release_focus()
+		hud.begin_festival_ceremony()
+	, &"PrimaryButton")
+	hud._festival_ceremony_btn.name = "BeginFestivalCeremony"
+	hud._festival_ceremony_btn.add_theme_font_size_override("font_size", 11)
+	hud._festival_ceremony_btn.hide()
+	hud._status_pills_bar.add_child(hud._festival_ceremony_btn)
+
 	# Floating Stockpile & Production Popover (hidden by default; keeps Row 1 slim)
 	hud._stockpile_popover = PanelContainer.new()
 	hud._stockpile_popover.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.96), Look.GOLD, 12, 5))
@@ -1060,7 +1069,10 @@ static func update_clock(hud: Control) -> void:
 	if is_instance_valid(hud._status_pills_bar):
 		hud._status_pills_bar.visible = hud._top_bar.visible and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
 	if is_instance_valid(hud._weather_pill_btn):
-		hud._weather_pill_btn.text = "%s · %s" % [GameState.get_season_name(), GameState.get_weather_name()]
+		if GameState.is_festival_day():
+			hud._weather_pill_btn.text = "%s · %s" % [GameState.festival_day_label(), GameState.festival_name()]
+		else:
+			hud._weather_pill_btn.text = "%s · %s" % [GameState.get_season_name(), GameState.get_weather_name()]
 	if is_instance_valid(hud._exhaustion_pill) and is_instance_valid(hud._exhaustion_pill_lbl):
 		if GameState.is_exhausted:
 			hud._exhaustion_pill.visible = true
@@ -1075,6 +1087,17 @@ static func update_clock(hud: Control) -> void:
 	if is_instance_valid(hud._stealth_pill):
 		var leader: Node = GameState.get_faction_leader(0)
 		hud._stealth_pill.visible = is_instance_valid(leader) and leader.get("is_crouching") == true
+
+
+static func sync_festival_button(hud: Control) -> void:
+	var button: Button = hud._festival_ceremony_btn
+	if not is_instance_valid(button):
+		return
+	button.visible = GameState.is_festival_day() and GameState.festival_state["ceremony_completed"] != true
+	if button.visible:
+		var reason: String = GameState.festival_ceremony_reason()
+		button.disabled = not reason.is_empty()
+		button.tooltip_text = reason if not reason.is_empty() else "Begin the rite at the hearth. You can skip during the ceremony."
 
 
 static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
@@ -1215,6 +1238,9 @@ static func sync_leader_action_hint(hud: Control) -> void:
 	if is_instance_valid(pc.leader_unit) and pc.leader_unit.is_out_of_commission():
 		hud._blessing_label.text = "[Out of Commission · %ds]" % ceili(pc.leader_unit.arena_recovery_remaining)
 		hud._javelin_label.text = "Recovering"
+		return
+	if hud._festival_ceremony_btn.visible and not hud._festival_ceremony_btn.disabled and GameState.can_interact_with_festival(pc.leader_unit):
+		hud._blessing_label.text = "[%s] Begin Ceremony" % OS.get_keycode_string(Preferences.get_keybind("interact"))
 		return
 	var cooldown: float = pc._blessing_cd
 	hud._blessing_label.text = "[Q] Blessing Ready" if cooldown <= 0.0 else "[Q] Blessing (%.0fs)" % cooldown

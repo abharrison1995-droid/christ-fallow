@@ -66,6 +66,28 @@ static func run_night_routine(u, delta: float) -> void:
 	NPCBrain.run_sleep_routine(GameState, u, delta)
 
 
+static func run_festival_routine(u, delta: float) -> void:
+	if not u._festival_attending:
+		u._festival_attending = true
+		u._clear_crop_job()
+		u._clear_fishing_job()
+		u._clear_gather_job()
+		u._target_node = null
+		u.relax_activity = ""
+		GameState.activity_registry.release_unit(u.unit_id)
+	u._work_activity = WorkActivity.IDLE
+	var enemy: Node3D = GameState.festival_threat
+	if is_instance_valid(enemy) and not enemy.is_dead and not enemy.is_wounded:
+		var defender: bool = u.role == GameData.Role.WARRIOR or u._is_warhorn_militia()
+		if defender or respond_to_civilian_threat(u, enemy):
+			u.relax_activity = ""
+			u._work_activity = WorkActivity.THREAT
+			if defender:
+				u.engage_festival_raider(enemy)
+			return
+	NPCBrain.run_festival_leisure(GameState, u, delta)
+
+
 static func run_day_work_routine(u, delta: float) -> void:
 	var camp: Vector3 = u._get_home_camp_pos()
 	if u.hungry_days >= 2:
@@ -411,6 +433,8 @@ static func _run_shaman_work(u, camp: Vector3, delta: float) -> void:
 	u._work_timer += delta
 	if u._work_timer >= SHAMAN_PRAYER_INTERVAL:
 		u._work_timer = 0.0
+		if u.is_shaman:
+			return
 		var faith_gain := 2.5 if not totems.is_empty() else 1.0
 		if GameState.has_tenet(u.faction_id, "PEACEFUL_OFFERING"):
 			faith_gain *= 1.30

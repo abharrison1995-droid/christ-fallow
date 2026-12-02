@@ -22,6 +22,11 @@ const DEFAULT_FADE_SECONDS := 1.2
 const SILENT_DB := -40.0
 
 const SFX_CUES := {
+	"festival_gathering": "res://assets/audio/festivals/gathering.ogg",
+	"festival_chant": "res://assets/audio/festivals/chant.ogg",
+	"festival_bones": "res://assets/audio/festivals/bones.ogg",
+	"festival_harvest": "res://assets/audio/festivals/harvest.ogg",
+	"festival_winter": "res://assets/audio/festivals/winter.ogg",
 	"melee_swing": "res://assets/audio/sfx/melee_swing.wav",
 	"melee_hit": "res://assets/audio/sfx/melee_hit.wav",
 	"club_smash": "res://assets/audio/sfx/club_smash.wav",
@@ -137,6 +142,7 @@ func _build_pools() -> void:
 	for i in range(UI_POOL_SIZE):
 		var p := AudioStreamPlayer.new()
 		p.name = "UI_SFX_%d" % i
+		p.process_mode = Node.PROCESS_MODE_ALWAYS
 		p.bus = BUS_SFX
 		add_child(p)
 		_ui_pool.append(p)

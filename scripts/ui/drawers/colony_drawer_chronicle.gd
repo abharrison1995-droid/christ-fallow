@@ -9,6 +9,7 @@ const FILTERS := [
 	["DIPLOMACY", "Diplomacy"],
 	["GENERATIONS", "Generations"],
 	["TRIBE", "Tribe"],
+	["FESTIVALS", "Festivals"],
 ]
 
 
@@ -113,7 +114,9 @@ static func _matches_filter(kind: String, filter_key: String) -> bool:
 		"DIPLOMACY":
 			return k in ["vassal", "tribute", "alliance", "truce", "founding", "migration"]
 		"GENERATIONS":
-			return k in ["birth", "elder", "graduation", "marriage", "generation"]
+			return k in ["birth", "elder", "graduation", "marriage", "generation", "consecration"]
+		"FESTIVALS":
+			return k in ["festival", "consecration"]
 		"TRIBE":
 			return not (k in ["disband", "conquest", "rebellion", "victory", "vassal", "tribute", "founding"])
 	return true
@@ -121,7 +124,7 @@ static func _matches_filter(kind: String, filter_key: String) -> bool:
 
 static func _kind_color(kind: String) -> Color:
 	match kind.to_lower():
-		"victory", "elder", "birth":
+		"victory", "elder", "birth", "festival", "consecration":
 			return Look.GOLD
 		"rebellion", "disband", "conquest":
 			return Look.DANGER

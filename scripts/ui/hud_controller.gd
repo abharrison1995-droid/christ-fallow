@@ -43,6 +43,7 @@ var _clock_label: Label = null
 var _pop_label: Label = null
 var _status_pills_bar: HBoxContainer = null
 var _weather_pill_btn: Button = null
+var _festival_ceremony_btn: Button = null
 var _exhaustion_pill: PanelContainer = null
 var _exhaustion_pill_lbl: Label = null
 var _stealth_pill: PanelContainer = null
@@ -177,6 +178,7 @@ func _ready() -> void:
 	GameState.progression_changed.connect(_on_progression_changed)
 	GameState.arena_state_changed.connect(_on_arena_state_changed)
 	GameState.campaign_loaded.connect(_on_campaign_loaded)
+	GameState.festival_changed.connect(_on_festival_changed)
 	GameState.game_started.connect(clear_campaign)
 	if is_instance_valid(GameState.player_controller):
 		GameState.player_controller.mount_changed.connect(_sync_leader_action_hint)
@@ -225,6 +227,8 @@ func _input(event: InputEvent) -> void:
 		return
 	var key_event := event as InputEventKey
 	var key: int = key_event.keycode
+	if is_instance_valid(GameState.festival_cutscene):
+		return
 	if _overlays.captures_gameplay_shortcuts():
 		if not key_event.echo and key == KEY_ESCAPE and _overlays.dismiss_confirmation():
 			get_viewport().set_input_as_handled()
@@ -361,6 +365,24 @@ func submit_warband_order(order: int) -> void:
 	close_order_strip()
 
 
+func begin_festival_ceremony() -> bool:
+	if blocks_world_input() or not GameState.festival_ceremony_reason().is_empty():
+		return false
+	var pc: Node = GameState.player_controller
+	if not is_instance_valid(pc) or pc.is_build_mode or pc.is_spectating_arena:
+		return false
+	var host := GameState.festival_host()
+	if host == null:
+		return false
+	var ceremony: Node = preload("res://scripts/systems/festival_cutscene.gd").new()
+	GameState.world_node.add_child(ceremony)
+	if ceremony.start(self, host):
+		return true
+	GameState.world_node.remove_child(ceremony)
+	ceremony.queue_free()
+	return false
+
+
 func try_shrine_interaction(leader: Node3D) -> bool:
 	var id: String = GameState.shrines.nearby_armed(GameState, leader)
 	if id.is_empty():
@@ -370,7 +392,7 @@ func try_shrine_interaction(leader: Node3D) -> bool:
 
 
 func blocks_world_input() -> bool:
-	return _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
+	return is_instance_valid(GameState.festival_cutscene) or _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
 
 
 func _play_ui_sfx(cue: String = "ui_click") -> void:
@@ -608,6 +630,7 @@ func _process(delta: float) -> void:
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.35:
 		_ui_refresh_timer = 0.0
+		HUDPanels.sync_festival_button(self)
 		_update_top_bar()
 		_update_squad_bar()
 		_update_tutorial_and_banners()
@@ -937,6 +960,11 @@ func _on_arena_state_changed() -> void:
 		if is_instance_valid(view) and view.has_method("update_live_values"):
 			view.update_live_values()
 	sync_pov_state()
+
+
+func _on_festival_changed() -> void:
+	HUDPanels.sync_festival_button(self)
+	_update_clock()
 
 
 func _on_time_changed(_t: float, _d: int, _p: int) -> void:

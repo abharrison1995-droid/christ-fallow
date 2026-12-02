@@ -770,6 +770,12 @@ func _has_open_popup() -> bool:
 
 
 func update_live_values() -> void:
+	if _section == "Households":
+		var action := find_child("ConsecrateShaman", true, false) as Button
+		if action != null:
+			var member: Node = action.get_meta("elder", null)
+			action.tooltip_text = GameState.consecration_reason(member)
+			action.disabled = not action.tooltip_text.is_empty()
 	if is_instance_valid(_farm_label):
 		_update_farm_status()
 	if is_instance_valid(_workforce_jobs_label):

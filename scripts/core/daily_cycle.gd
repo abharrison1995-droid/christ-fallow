@@ -11,6 +11,8 @@ enum Band {
 }
 
 const WAKE_HOUR := 6.0
+const DAYS_PER_SEASON := 4
+const DAYS_PER_YEAR := DAYS_PER_SEASON * 4
 const EXHAUSTION_HOURS_AWAKE := 20.0
 const SLEEP_INTERACT_RADIUS := 4.8
 
@@ -22,6 +24,11 @@ const BAND_NAMES := {
 	Band.NIGHT_WATCH: "Night & Watch",
 	Band.EXHAUSTED: "Exhausted (Rest at Camp)",
 }
+
+
+## The settlement observes holidays between dawns, even though accounting closes at midnight.
+static func dawn_day(day: int, hour: float) -> int:
+	return maxi(1, day - (1 if hour < WAKE_HOUR else 0))
 
 
 static func band_for_hour(hour: float, is_exhausted: bool = false) -> int:
@@ -48,7 +55,8 @@ static func advance_awake_clock(state: Node, hours_delta: float) -> void:
 		return
 	if hours_delta <= 0.0:
 		return
-	state.hours_awake = minf(24.0, float(state.hours_awake) + hours_delta)
+	var fatigue: float = 1.0 - state.festival_buff("winter", 0.20, 0.30)
+	state.hours_awake = minf(24.0, float(state.hours_awake) + hours_delta * fatigue)
 	if not bool(state.is_exhausted) and float(state.hours_awake) >= EXHAUSTION_HOURS_AWAKE:
 		state.is_exhausted = true
 		state.push_log("Exhausted (02:00) — rest at your Sleeping Hut or Campfire bedroll ([E]) to begin tomorrow.", "warning")
@@ -146,6 +154,7 @@ static func execute_sleep_transition(state: Node, autosave_path: String = "") ->
 			if is_instance_valid(u) and not u.is_wounded:
 				u.energy = minf(100.0, float(u.energy) + 55.0)
 				u.heal(15.0)
+	state.sync_festival_dawn()
 	state.time_changed.emit(state.time_of_day, state.day_count, state.current_phase)
 	state.push_log("Dawn of Day %d (06:00). Your tribe awakens rested." % int(state.day_count), "success")
 

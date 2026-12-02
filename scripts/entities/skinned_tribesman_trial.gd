@@ -190,6 +190,17 @@ func apply_living_pose(anim_state: String, anim_time: float) -> void:
 			_pose_bone("UpperArm.L", Vector3.RIGHT, 42.0 - 10.0 * sin(anim_time * 4.5), Vector3.UP, 18.0)
 			_pose_bone("LowerArm.R", Vector3.RIGHT, 52.0)
 			_pose_bone("LowerArm.L", Vector3.RIGHT, 52.0)
+		"RITUAL_CHANT":
+			_pose_bone("Chest", Vector3.RIGHT, -10.0 + 4.0 * s2, Vector3.UP, 8.0 * s1)
+			_pose_bone("Head", Vector3.RIGHT, -14.0 + 6.0 * s2)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 34.0 + 12.0 * s2, Vector3.UP, -16.0)
+			_pose_bone("LowerArm.R", Vector3.RIGHT, 35.0 - 5.0 * s2)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 76.0 + 18.0 * s2, Vector3.UP, 25.0)
+			_pose_bone("LowerArm.L", Vector3.RIGHT, 18.0)
+		"RELAX_CHEER":
+			_pose_bone("Chest", Vector3.RIGHT, -12.0 + 5.0 * s1)
+			_pose_bone("UpperArm.R", Vector3.RIGHT, 142.0 + 16.0 * s1, Vector3.UP, -23.0)
+			_pose_bone("UpperArm.L", Vector3.RIGHT, 142.0 - 16.0 * s1, Vector3.UP, 23.0)
 		"WORK_PRAY":
 			_pose_bone("Chest", Vector3.RIGHT, -12.0 + 5.0 * s2)
 			_pose_bone("Head", Vector3.RIGHT, -18.0 + 4.0 * s2)

@@ -989,6 +989,8 @@ func work_crop(worker: Node, delta: float) -> float:
 			_grow_crop(Farming.CROP_TEND_BOOST)
 		Farming.CropStage.RIPE:
 			harvested = (24.0 if crop_tended else 18.0) * PerkSystem.get_lodge_crop_yield_mult(GameState.factions.get(faction_id, {}))
+			if faction_id == 0:
+				harvested *= 1.0 + GameState.festival_buff("harvest", 0.25, 0.40)
 			crop_stage = Farming.CropStage.EMPTY
 			crop_progress = 0.0
 			crop_tended = false

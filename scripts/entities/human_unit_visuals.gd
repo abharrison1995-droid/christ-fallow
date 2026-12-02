@@ -90,11 +90,11 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 						chosen_kit = str(f_kits[posmod(unit.faction_id, f_kits.size())])
 				if not chosen_kit.is_empty():
 					regional_override = CragBornTrial.regional_body_path(chosen_kit, unit.gender, unit.is_child)
-			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override):
+			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override, unit.is_shaman):
 				pilot.name = "SkinnedLineageLeader" if unit.is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
 				unit.add_child(pilot)
 				unit._skinned_trial = pilot
-				var kit_weapon: String = "" if unit._is_warhorn_militia() else unit.get_equipped_weapon_id()
+				var kit_weapon: String = "" if unit._is_warhorn_militia() or unit.is_shaman else unit.get_equipped_weapon_id()
 				pilot.equip_gear(MeshFactory, kit_weapon, unit.get_equipped_armor_id(), unit.weapon_tier)
 				pilot.update_action("WOUNDED" if unit.is_wounded else "IDLE", 0.0, 0.0, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio())
 				_set_trial_visible(unit, true)
@@ -307,7 +307,7 @@ static func _refresh_gear_visual(unit: CharacterBody3D) -> void:
 	else:
 		use_tool = true
 
-	var eff_weapon_id: String = "" if use_tool else unit.get_equipped_weapon_id()
+	var eff_weapon_id: String = "" if use_tool or unit.is_shaman else unit.get_equipped_weapon_id()
 	var eff_armor_id: String = unit.get_equipped_armor_id()
 	if unit._visual_root != null:
 		HumanMeshBuilder.update_human_gear(MeshFactory, unit._visual_root, w_str, unit.weapon_tier, unit.has_armor, use_tool, desired_key, eff_weapon_id, eff_armor_id)
@@ -792,6 +792,14 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 				unit._skinned_trial.last_living_pose = anim_state
 			else:
 				unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
+
+
+static func play_festival_pose(unit: CharacterBody3D, pose: String, elapsed: float) -> void:
+	if unit._skinned_trial != null:
+		unit._skinned_trial.update_action(pose, 0.0, 0.016, unit._is_psx_jitter_enabled())
+		unit._skinned_trial.apply_living_pose(pose, elapsed)
+	else:
+		unit._animator.update(0.016, {"is_working": pose != "IDLE", "work_anim": "WORK_PRAY"})
 
 
 static func animate_dead_corpse(unit: CharacterBody3D, delta: float) -> void:

@@ -158,6 +158,8 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 		snapshot["personal_history"] = unit.personal_history.duplicate()
 	snapshot["age_years"] = unit.age_years
 	snapshot["life_stage"] = unit.life_stage
+	if unit.is_shaman:
+		snapshot["is_shaman"] = true
 	snapshot["unit_level"] = unit.unit_level
 	if unit.unit_xp > 0.0:
 		snapshot["unit_xp"] = snappedf(unit.unit_xp, 0.1)

@@ -283,7 +283,7 @@ static func regional_body_path(outfit_kit: String, gender: int, is_child: bool) 
 
 
 func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_key: String,
-		lineage: int = GameData.Lineage.CRAG_BORN, regional_body_override: String = "") -> bool:
+		lineage: int = GameData.Lineage.CRAG_BORN, regional_body_override: String = "", consecrated: bool = false) -> bool:
 	if not supports_lineage(lineage):
 		return false
 	_faction_color = faction_color
@@ -321,7 +321,10 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 
 	if KIT_ITEMS.has(class_key):
 		for item in KIT_ITEMS[class_key]:
-			if not _mount(skeleton, item[0], item[1], item[2], item[3], Basis.from_euler(item[4])):
+			var asset: String = item[2]
+			if consecrated and item[1] == "Weapon" and ResourceLoader.exists(GameData.CONSECRATED_STAFF_SCENE, "PackedScene"):
+				asset = "shaman/shaman_staff"
+			if not _mount(skeleton, item[0], item[1], asset, item[3], Basis.from_euler(item[4])):
 				return false
 		if COMBAT_CLIPS.has(class_key):
 			if not _mount(skeleton, "Chest", "Armor", "spearman/bone_guard", Vector3.ZERO):

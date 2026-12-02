@@ -108,7 +108,8 @@ static func active_guard_chance(unit: Node) -> float:
 	if int(unit.get("role")) != GameData.Role.WARRIOR and unit.get("is_leader") != true:
 		return 0.0
 	var skill: float = NpcMeleeSwing.rank_skill(int(unit.get("melee_rank")))
-	return clampf(lerpf(0.24, 0.56, skill) + guard_chance_modifier(unit), 0.08, 0.78)
+	var courage := GameState.festival_buff("bones", 0.05, 0.09) if unit.get("faction_id") == 0 else 0.0
+	return clampf(lerpf(0.24, 0.56, skill) + guard_chance_modifier(unit) + courage, 0.08, 0.78)
 
 
 static func maybe_raise_active_guard(unit: Node, target: Node3D, roll: float = -1.0) -> bool:

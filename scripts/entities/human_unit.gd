@@ -32,6 +32,8 @@ var faction_id: int = 0:
 		_clear_gather_job()
 		if bonded_mount_id > 0 and value != original_faction_id and not (is_wounded and value == -3):
 			GroundRiding.release(self)
+		if is_shaman and value != 0 and not (value == -3 and is_wounded and original_faction_id == 0):
+			is_shaman = false
 		var old_fid: int = faction_id
 		faction_id = value
 		if _index_registered:
@@ -39,6 +41,8 @@ var faction_id: int = 0:
 var original_faction_id: int = 0
 var gender: int = GameData.Gender.MALE
 var lineage: int = GameData.Lineage.CRAG_BORN
+var is_shaman := false
+var _festival_attending := false
 var role: int = GameData.Role.FORAGER:
 	set(value):
 		if value != role:
@@ -49,6 +53,8 @@ var role: int = GameData.Role.FORAGER:
 			_clear_gather_job()
 			_work_activity = UnitAIRoutines.WorkActivity.IDLE
 		role = value
+		if value != GameData.Role.SHAMAN:
+			is_shaman = false
 var warrior_class: int = GameData.WarriorClass.SPEARMAN:
 	set(value):
 		if value != warrior_class and bonded_mount_id > 0:
@@ -440,6 +446,8 @@ func setup(p_params: Dictionary) -> void:
 	bed_slot_index = int(p_params.get("bed_slot_index", -1))
 	relax_activity = ""
 	GenerationsSystem.initialize_profile(self, p_params)
+	is_shaman = p_params.get("is_shaman") == true
+	_festival_attending = false
 	_relax_timer = 0.0
 	_social_tick_cd = 0.0
 
@@ -1606,7 +1614,8 @@ func _physics_process(delta: float) -> void:
 		_refresh_negotiation_prompt()
 	_process_combat_wounds(sim_dt)
 	if not is_wounded and not is_arena_opponent and not has_meta("shrine_opponent") and faction_id >= 0 and faction_id != 5:
-		NPCBrain.tick_needs(self, sim_dt, _is_working_this_frame, not relax_activity.is_empty() and relax_activity != "RELAX_SLEEP", relax_activity == "RELAX_SLEEP")
+		var fatigue_scale := 1.0 - GameState.festival_buff("winter", 0.25, 0.40) if faction_id == 0 else 1.0
+		NPCBrain.tick_needs(self, sim_dt, _is_working_this_frame, not relax_activity.is_empty() and relax_activity != "RELAX_SLEEP", relax_activity == "RELAX_SLEEP", fatigue_scale)
 
 	_nav_repath_cd = maxf(0.0, _nav_repath_cd - sim_dt)
 	if _overhaul_route != null:
@@ -1821,6 +1830,8 @@ func _physics_process(delta: float) -> void:
 		_process_wild_wanderer(sim_dt)
 	elif faction_id == -2 or is_revolting:
 		_process_rebel_ai(sim_dt)
+	elif faction_id == 0 and GameState.is_festival_day() and not is_arena_combatant and travel_group_id < 0:
+		UnitAIRoutines.run_festival_routine(self, sim_dt)
 	elif is_caveman:
 		_process_feral_caveman(sim_dt)
 	elif role == GameData.Role.WARRIOR and not is_leader and not is_arena_combatant and not is_arena_opponent \
@@ -2159,10 +2170,27 @@ func _gain_training_xp(xp_gain: float) -> void:
 	UnitAIRoutines.gain_training_xp(self, xp_gain)
 
 
+func engage_festival_raider(enemy: Node3D) -> void:
+	UnitCombatAI.fight(self, enemy)
+
+
+func recover_combat_stamina(amount: float) -> void:
+	if is_player_controlled and is_instance_valid(GameState.player_controller):
+		GameState.player_controller.recover_festival_stamina(amount)
+	else:
+		_npc_stamina = minf(UnitCombatAI.NPC_STAMINA_MAX, _npc_stamina + amount)
+
+
+func play_festival_pose(pose: String, elapsed: float) -> void:
+	Visuals.play_festival_pose(self, pose, elapsed)
+
+
 func award_combat_training() -> void:
 	if is_dead or is_leader or is_child or role != GameData.Role.WARRIOR or not GameState.factions.has(faction_id):
 		return
 	var veteran_bonus := 1.5 if PerkSystem.has_battle_veterans(GameState.factions[faction_id]) else 1.0
+	if faction_id == 0:
+		veteran_bonus *= 1.0 + GameState.festival_buff("bones", 0.20, 0.35)
 	_gain_training_xp(5.0 * PerkSystem.BARRACKS_XP_PER_SECOND * attack_cooldown_max * veteran_bonus)
 
 

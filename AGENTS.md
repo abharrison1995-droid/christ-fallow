@@ -36,11 +36,13 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, and C 
 - [FarmingRules](scripts/core/farming_rules.gd) · [OutpostRules](scripts/core/outpost_rules.gd) — Crops, livestock, mounts and regional storage.
 - [DiplomacyConquestRules](scripts/core/diplomacy_conquest_rules.gd) · [VassalageRules](scripts/core/vassalage_rules.gd) · [FactionRegistry](scripts/core/faction_registry.gd) · [SettlementRegistry](scripts/core/settlement_registry.gd) · [MigrationSystem](scripts/systems/migration_system.gd) · [WorldHistory](scripts/core/world_history.gd) — Relations, conquest/disband, persistent ruins, O15 dynamic factions, production % tribute, loyalty rebellions, resettlement and chronicle.
 - [DailyCycle](scripts/core/daily_cycle.gd) · [DailyReport](scripts/core/daily_report.gd) · [ActivityRegistry](scripts/core/activity_registry.gd) · [HousingSystem](scripts/core/housing_system.gd) · [SocialSystem](scripts/core/social_system.gd) · [GenerationsSystem](scripts/core/generations_system.gd) · [WeatherSystem](scripts/core/weather_system.gd) — O14 6-band schedule, exhaustion sleep, provenance ledger, slot leases, explicit bed slots, sparse social bonds, O14F 4-day seasonal aging/Elders/Households, and O16 dynamic weather & rare alphas.
+- [FestivalSystem](scripts/core/festival_system.gd) — Track D dawn-to-dawn festivals, one consecrated Elder Shaman, raid override, and v5 festival state and boons.
 - [ArenaRules](scripts/core/arena_rules.gd) · [ShrineRules](scripts/core/shrine_rules.gd) — Bouts and ritual encounters.
 - [SoundManager](scripts/core/sound_manager.gd) · [Preferences](scripts/ui/preferences.gd) — Audio, UI, display and accessibility settings.
 
 ### World and actors
 
+- [FestivalDressing](scripts/systems/festival_dressing.gd) · [FestivalCutscene](scripts/systems/festival_cutscene.gd) — Temporary walkable hearth props and the ceremony camera. The HUD starts the same optional scene from Begin Ceremony or the Interact key at the hearth. Esc and Space complete the rite and restore the campaign.
 - [WorldGenerator](scripts/systems/world_generator.gd) · [WorldPlacement](scripts/core/world_placement.gd) — World population, teardown, terrain and seeded sites.
 - [SpatialIndex](scripts/core/spatial_index.gd) · [ValleyNavigation](scripts/core/valley_navigation.gd) — Spatial caches, obstacles and route queries.
 - [Overhaul navigation](scripts/core/overhaul_navigation.gd) · [Ground motion](scripts/core/overhaul_ground_motion.gd) — Foot and large-mount route layers, slope and wade limits.
@@ -72,6 +74,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, and C 
 
 ### Verification entry points
 
+- [Seasonal Festivals](scripts/tools/verify_seasonal_festivals.gd) — Track D calendar, consecration via Households and Inspector, aura, raid safety, both ceremony inputs and hosts, camera restoration, and legacy v5 reload.
 - [Campaign UI](scripts/tools/verify_campaign_ui.gd) · [Opening](scripts/tools/verify_opening_tutorial.gd) · [Save](scripts/tools/verify_campaign_save.gd) — Title, HUD, guide, reload and v5 state.
 - [Map Fog](scripts/tools/verify_map_fog.gd) · [Rally](scripts/tools/verify_warband_rally.gd) · [Grounding](scripts/tools/verify_overhaul_grounding.gd) — Navigation, exploration and tactical input.
 - [POV](scripts/tools/verify_first_person_pov.gd) · [Chieftain combat](scripts/tools/verify_chieftain_combat.gd) · [Tactical combat](scripts/tools/verify_tactical_combat.gd) · [Downed combat](scripts/tools/verify_downed_combat.gd) · [Combat feedback](scripts/tools/verify_combat_feedback.gd) — Camera/input, O18 tactical combat, contact, casualties and wounds.
@@ -89,7 +92,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, and C 
 - Use `get_faction_units()` and `get_faction_buildings()` for faction queries and `FactionController` for standard spawns. Use `get_faction_buildings(faction_id, "", true)` for all completed building types.
 - Save v5 supports Crown Ridges only. Preserve keys, defaults, stable IDs, spawn/restore order, and warm and cold load behavior. Normalize numeric JSON IDs and counters, and encode positions as numeric arrays. Validate every approved new field and handle its absence. Rebuild live fog from actors. Old v5 files without exploration default to fog on.
 - Manual pause is a `GameState` action. Pending conquest owns its pause until resolved. World input and timers must respect campaign start, pause, and campaign end.
-- The 1,200-second day and Peace Buffer start at 07:30. Midnight advances the date, rations, tribute and truces. Skip hides the Awakening Guide while the Peace Buffer continues. Work and crop claims are transient. Save cargo and progress through their existing fields.
+- The 1,200-second day and Peace Buffer start at 07:30. Festival schedules, dressing, and boon expiry change at 06:00 dawn. Midnight advances the date, rations, tribute and truces. Skip hides the Awakening Guide while the Peace Buffer continues. Work and crop claims are transient. Save cargo and progress through their existing fields.
 
 ## Verification on Windows
 

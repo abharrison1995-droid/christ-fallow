@@ -7,6 +7,8 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
+const Festivals = preload("res://scripts/core/festival_system.gd")
+const Generations = preload("res://scripts/core/generations_system.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 ## The version this build writes. Overhaul fields are added to version 5, each with validation
 ## and a missing-field default, so saves taken during the overhaul keep loading (W11).
@@ -40,7 +42,7 @@ const OPTIONAL_STOCKPILE_FIELDS := {
 const UNIT_FIELDS := {
 	"unit_id": TYPE_INT, "unit_name": TYPE_STRING, "original_faction_id": TYPE_INT,
 	"gender": TYPE_INT, "lineage": TYPE_INT, "role": TYPE_INT, "warrior_class": TYPE_INT,
-	"is_player_controlled": TYPE_BOOL, "is_child": TYPE_BOOL, "is_caveman": TYPE_BOOL,
+	"is_player_controlled": TYPE_BOOL, "is_child": TYPE_BOOL, "is_caveman": TYPE_BOOL, "is_shaman": TYPE_BOOL,
 	"growth_progress": TYPE_FLOAT, "base_hp_stat": TYPE_FLOAT, "base_melee_stat": TYPE_FLOAT,
 	"hungry_days": TYPE_INT,
 	"base_ranged_stat": TYPE_FLOAT, "melee_rank": TYPE_INT, "ranged_rank": TYPE_INT,
@@ -115,7 +117,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"daily_report": TYPE_DICTIONARY, "social_relationships": TYPE_DICTIONARY,
 		"faction_registry": TYPE_DICTIONARY, "settlement_registry": TYPE_DICTIONARY,
 		"vassalage": TYPE_DICTIONARY, "migration_system": TYPE_DICTIONARY,
-		"world_history": TYPE_ARRAY, "victory_achieved_once": TYPE_BOOL,
+		"world_history": TYPE_ARRAY, "victory_achieved_once": TYPE_BOOL, "festival_state": TYPE_DICTIONARY,
 		"weather": TYPE_DICTIONARY,
 	}, false):
 		return {}
@@ -217,6 +219,9 @@ static func unpack(parsed: Variant) -> Dictionary:
 	var saved_leader: Dictionary = {}
 	var live_units := {}
 	var seen_unit_ids := {}
+	var has_shaman := false
+	if save.has("festival_state") and not Festivals.validate(save["festival_state"], int(save["day_count"]), float(save["time_of_day"])):
+		return {}
 	for unit in save["units"]:
 		if not _matches(unit, {"faction_id": TYPE_INT, "is_leader": TYPE_BOOL, "hp": TYPE_FLOAT}):
 			return {}
@@ -227,6 +232,10 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		seen_unit_ids[uid] = true
 		live_units[uid] = unit
+		if unit.get("is_shaman") == true:
+			if has_shaman:
+				return {}
+			has_shaman = true
 		if legacy_clock:
 			_scale_legacy_blessing_timer(unit, "leader_blessing_cd", 18.0)
 		if int(unit["faction_id"]) == 0 and unit["is_leader"] and int(unit.get("unit_id", 0)) == expected_leader:
@@ -634,6 +643,12 @@ static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 	var valid_u_fid: bool = (u_fid in range(-3, 7)) or (u_fid >= 7 and (factions.is_empty() or factions.has(u_fid)))
 	if not _matches(unit, UNIT_FIELDS, false) or not valid_u_fid:
 		return false
+	if unit.get("is_shaman") == true:
+		var player_member: bool = u_fid == 0 or (u_fid == -3 and unit.get("is_wounded") == true and int(unit.get("original_faction_id", -1)) == 0)
+		if not player_member or unit["is_leader"] == true or unit.get("is_child") == true \
+				or int(unit.get("role", -1)) != GameData.Role.SHAMAN or int(unit.get("life_stage", -1)) != Generations.LifeStage.ELDER \
+				or int(unit.get("age_years", 0)) < Generations.ELDER_AGE or float(unit["hp"]) <= 0.0:
+			return false
 	var bonded_mount := int(unit.get("bonded_mount_id", 0))
 	var riding_drill := float(unit.get("riding_drill", 0.0))
 	if bonded_mount < 0 or riding_drill < 0.0 or riding_drill > Farming.RIDING_DRILL_TIME \

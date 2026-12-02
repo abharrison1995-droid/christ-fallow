@@ -448,6 +448,28 @@ func open_daily_report(report: Dictionary = {}) -> void:
 	forecast.add_theme_color_override("font_color", Look.GOLD)
 	_daily_report_box.add_child(forecast)
 
+	if GameState.is_festival_day():
+		var festival_card := PanelContainer.new()
+		festival_card.add_theme_stylebox_override("panel", Look.panel(Look.SURFACE, Look.GOLD, 12))
+		_daily_report_box.add_child(festival_card)
+		var festival_text := VBoxContainer.new()
+		festival_card.add_child(festival_text)
+		var festival_title := Look.label(GameState.festival_name(), &"SectionTitle", 18)
+		festival_title.add_theme_color_override("font_color", Look.GOLD)
+		festival_text.add_child(festival_title)
+		var announcement := "Your tribe gathers at the hearth for a day of rest and celebration."
+		var host := GameState.festival_host()
+		if GameState.festival_state["ceremony_completed"] == true:
+			announcement += " The ceremony has been held."
+		elif is_instance_valid(host) and host.get("is_shaman") == true:
+			announcement += " Shaman %s will lead the rite." % str(host.unit_name)
+		else:
+			announcement += " The tribe will lead the rite. Consecrate an Elder Shaman to unlock its full blessing."
+		var festival_detail := Look.label(announcement, &"QuietLabel", 14)
+		festival_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		festival_detail.add_theme_color_override("font_color", Look.BONE)
+		festival_text.add_child(festival_detail)
+
 	if r.is_empty():
 		_daily_report_box.add_child(Look.label("No previous day settled yet. Rest at a Sleeping Hut or Campfire after dusk to settle the day's ledger.", &"QuietLabel", 14))
 	else:

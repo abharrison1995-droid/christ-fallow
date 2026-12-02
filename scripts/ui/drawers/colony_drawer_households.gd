@@ -177,7 +177,7 @@ static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head_vb.add_child(title_lbl)
 
-	var elder_note := " · Shaman-eligible Elder (mentors nearby kin)" if Generations.can_become_shaman(unit) else ""
+	var elder_note := " · Consecrated Shaman" if unit.get("is_shaman") == true else (" · Mentors nearby kin" if Generations.can_become_shaman(unit) else "")
 	var meta_lbl := Look.label("Age: %d yrs (%s) · Lineage: %s%s" % [age, stage_name, lin_name, elder_note], &"QuietLabel", 13)
 	meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head_vb.add_child(meta_lbl)
@@ -248,6 +248,18 @@ static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -
 				drawer.refresh()
 		)
 		actions.add_child(role_opt)
+
+	if Generations.can_become_shaman(unit):
+		var consecrate := Look.button("Consecrate as Shaman", func():
+			if GameState.consecrate_shaman(unit):
+				drawer.refresh()
+		, &"PrimaryButton")
+		consecrate.name = "ConsecrateShaman"
+		consecrate.set_meta("elder", unit)
+		consecrate.tooltip_text = GameState.consecration_reason(unit)
+		consecrate.disabled = not consecrate.tooltip_text.is_empty()
+		drawer.tag(consecrate, "consecrate_shaman")
+		vb.add_child(consecrate)
 
 	var inspect_btn := Button.new()
 	inspect_btn.text = "Inspect & Gear"

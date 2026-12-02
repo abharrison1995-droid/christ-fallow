@@ -1,8 +1,9 @@
 extends RefCounted
 ## O14F GenerationsSystem: 4-day seasonal aging (no old-age death), Child -> Adult -> Elder life stages,
-## Elder mentorship & future Shaman eligibility hook, individual Level/XP, partner pairing,
+## Elder mentorship and Shaman eligibility, individual Level/XP, partner pairing,
 ## parent-linked births, and Household grouping.
 
+const Calendar = preload("res://scripts/core/daily_cycle.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
 const SocialSystem = preload("res://scripts/core/social_system.gd")
 const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
@@ -13,7 +14,7 @@ enum LifeStage {
 	ELDER,
 }
 
-const DAYS_PER_SEASON := 4
+const DAYS_PER_SEASON := Calendar.DAYS_PER_SEASON
 const ADULT_AGE := 16
 const ELDER_AGE := 50
 const MAX_UNIT_LEVEL := 10
@@ -180,7 +181,7 @@ static func award_unit_xp(state: Node, unit: Node, amount: float, reason: String
 
 
 ## Advances all living units by +1 year on every 4-day season boundary.
-## Per owner design: NO villager ever dies of old age; Elders unlock mentorship & future Shaman path.
+## Per owner design: NO villager ever dies of old age; Elders unlock mentorship and consecration.
 static func on_new_day(state: Node) -> Dictionary:
 	var summary := {"aged_season": false, "graduated": 0, "new_elders": 0, "new_partners": 0, "births": 0}
 	if state == null:

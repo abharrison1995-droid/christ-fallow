@@ -15,11 +15,22 @@ func record(day: int, kind: String, summary: String) -> void:
 	if summary.is_empty():
 		return
 	entries.append({"day": maxi(1, day), "kind": kind, "summary": summary})
-	if entries.size() > MAX_ENTRIES:
+	if kind == "festival" or kind == "consecration":
+		return
+	var permanent := 0
+	for e: Dictionary in entries:
+		if e["kind"] in ["festival", "consecration"]:
+			permanent += 1
+	if entries.size() - permanent > MAX_ENTRIES:
 		# Prune oldest minor entries first while preserving major milestones where possible
-		var drop_idx := 0
+		var drop_idx := -1
 		for i in range(entries.size()):
-			if not (str(entries[i].get("kind", "")) in ["victory", "founding", "rebellion"]):
+			var entry_kind: String = entries[i]["kind"]
+			if entry_kind in ["festival", "consecration"]:
+				continue
+			if drop_idx < 0:
+				drop_idx = i
+			if not entry_kind in ["victory", "founding", "rebellion"]:
 				drop_idx = i
 				break
 		entries.remove_at(drop_idx)

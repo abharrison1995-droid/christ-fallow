@@ -17,6 +17,7 @@ signal title_requested()
 signal arena_state_changed()
 signal vassal_ultimatum_triggered(subject_faction_id: int)
 signal daily_report_ready(report: Dictionary)
+signal festival_changed()
 
 const BANDIT_GRACE_DURATION := GameData.DAY_LENGTH_SECONDS
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -44,6 +45,8 @@ const ShrineRules = preload("res://scripts/core/shrine_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const ColonySimulation = preload("res://scripts/core/colony_simulation.gd")
 const DailyCycle = preload("res://scripts/core/daily_cycle.gd")
+const Festivals = preload("res://scripts/core/festival_system.gd")
+const FestivalDressing = preload("res://scripts/systems/festival_dressing.gd")
 const DailyReport = preload("res://scripts/core/daily_report.gd")
 const ActivityRegistry = preload("res://scripts/core/activity_registry.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
@@ -71,6 +74,14 @@ var is_exhausted: bool = false
 var hours_awake: float = 0.0
 var last_settled_day: int = 0
 var daily_report: DailyReport = DailyReport.new()
+var festival_state: Dictionary = Festivals.empty_state()
+var festival_center := Vector3.ZERO
+var festival_threat: Node3D
+var festival_dressing: Node3D
+var festival_cutscene: Node
+var _festival_scan_remaining := 0.0
+var _festival_dawn_day := 0
+var _shaman_blessing_remaining := 0.0
 var activity_registry: ActivityRegistry = ActivityRegistry.new()
 var social_system: SocialSystem = SocialSystem.new()
 var faction_registry: FactionRegistry = FactionRegistry.new()
@@ -251,6 +262,11 @@ func _process(delta: float) -> void:
 		_on_new_day()
 		_accrue_militia_food(delta - seconds_to_midnight)
 
+	var festival_dawn := sync_festival_dawn()
+	_tick_festival(delta)
+	if festival_dawn and is_festival_day():
+		daily_report_ready.emit(daily_report.latest_report)
+
 	var new_phase := get_schedule_phase(time_of_day)
 	if new_phase != current_phase:
 		current_phase = new_phase
@@ -259,7 +275,8 @@ func _process(delta: float) -> void:
 		elif current_phase == GameData.SchedulePhase.NIGHT_SLEEP:
 			push_log("Night has arrived. Families rest in huts; watchtowers guard the dark.", "info")
 		elif current_phase == GameData.SchedulePhase.DAY_WORK:
-			push_log("Dawn breaks on Day %d. Workers return to their duties." % day_count, "info")
+			if not is_festival_day():
+				push_log("Dawn breaks on Day %d. Workers return to their duties." % day_count, "info")
 
 	time_changed.emit(time_of_day, day_count, current_phase)
 	_sync_campaign_music()
@@ -404,6 +421,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 
 
 func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, map_fog: bool = true) -> void:
+	_reset_festival()
 	_knockback_rng.randomize()
 	campaign_seed = WorldPlacement.LEGACY_SEED
 	shrines.reset()
@@ -615,8 +633,117 @@ func continue_after_victory() -> void:
 	push_log("Your civilization continues writing its history in the Living Valley!", "success")
 
 
+func sync_festival_dawn() -> bool:
+	var previous: String = festival_state["active_festival_id"]
+	var date := DailyCycle.dawn_day(day_count, time_of_day)
+	if date == _festival_dawn_day:
+		return false
+	_festival_dawn_day = date
+	festival_state = Festivals.snapshot(self)
+	if previous == str(festival_state["active_festival_id"]):
+		return false
+	festival_threat = null
+	_festival_scan_remaining = 0.0
+	FestivalDressing.refresh(self)
+	if not is_festival_day():
+		for unit: Node in get_faction_units(0, true):
+			if unit._festival_attending:
+				unit._festival_attending = false
+				unit.relax_activity = ""
+	else:
+		push_log("%s begins at the hearth." % festival_name(), "info")
+	festival_changed.emit()
+	return true
+
+
+func _tick_festival(delta: float) -> void:
+	if is_festival_day():
+		_festival_scan_remaining -= delta
+		if _festival_scan_remaining <= 0.0:
+			_festival_scan_remaining = 0.20
+			FestivalDressing.refresh(self)
+			festival_threat = Festivals.nearby_hostile(self, festival_center, Festivals.DEFENSE_RADIUS)
+	_shaman_blessing_remaining -= delta
+	if _shaman_blessing_remaining <= 0.0:
+		_shaman_blessing_remaining = Festivals.BLESSING_INTERVAL
+		Festivals.pulse_blessing(self)
+
+
+func _reset_festival() -> void:
+	if is_instance_valid(festival_cutscene):
+		festival_cutscene.finish(false)
+	FestivalDressing.clear(self)
+	festival_state = Festivals.empty_state()
+	festival_threat = null
+	festival_center = Vector3.ZERO
+	_festival_scan_remaining = 0.0
+	_festival_dawn_day = 0
+	_shaman_blessing_remaining = 0.0
+
+
+func is_festival_day() -> bool:
+	return not str(festival_state["active_festival_id"]).is_empty()
+
+
+func festival_name() -> String:
+	var spec: Dictionary = Festivals.FESTIVALS.get(festival_state["active_festival_id"], {})
+	return str(spec.get("name", ""))
+
+
+func festival_buff(id: String, standard: float, blessed: float) -> float:
+	return Festivals.score(self, id, standard, blessed)
+
+
+func festival_ceremony_reason() -> String:
+	if not game_active or not is_festival_day():
+		return "There is no festival today."
+	if festival_state["ceremony_completed"] == true:
+		return "Today's ceremony has already been held."
+	if is_paused or campaign_finished or is_arena_bout_active() or not shrines.active.is_empty() or not _conquest_pending_factions.is_empty():
+		return "Finish the current event before beginning the ceremony."
+	if Festivals.nearby_hostile(self, festival_center, Festivals.DEFENSE_RADIUS) != null:
+		return "Defend the settlement before beginning the ceremony."
+	if festival_host() == null:
+		return "An adult tribesperson must be available to lead the ceremony."
+	return ""
+
+
+func can_interact_with_festival(leader: Node3D) -> bool:
+	if not is_instance_valid(leader) or not leader.is_leader or leader.faction_id != 0 or not is_festival_day() or festival_state["ceremony_completed"] == true:
+		return false
+	for type in ["SACRED_TOTEM", "CAMPFIRE"]:
+		for building: Node3D in get_faction_buildings(0, type, true):
+			if building.global_position.distance_squared_to(festival_center) <= Festivals.DEFENSE_RADIUS ** 2 \
+					and building.global_position.distance_squared_to(leader.global_position) <= Festivals.INTERACT_RADIUS ** 2:
+				return true
+	return false
+
+
+func festival_host() -> Node3D:
+	return Festivals.host(self)
+
+
+func festival_day_label() -> String:
+	const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
+	var date := DailyCycle.dawn_day(day_count, time_of_day) - 1
+	var season := floori(float(posmod(date, DailyCycle.DAYS_PER_YEAR)) / DailyCycle.DAYS_PER_SEASON)
+	return "%s Day %d" % [SEASONS[season], posmod(date, DailyCycle.DAYS_PER_SEASON) + 1]
+
+
+func consecration_reason(unit: Node) -> String:
+	return Festivals.consecration_reason(self, unit)
+
+
+func can_consecrate_shaman(unit: Node) -> bool:
+	return consecration_reason(unit).is_empty()
+
+
+func consecrate_shaman(unit: Node) -> bool:
+	return Festivals.consecrate(self, unit)
+
+
 func get_season_index() -> int:
-	return posmod(int((maxi(1, day_count) - 1) / 4), 4)
+	return floori(float(posmod(maxi(1, day_count) - 1, DailyCycle.DAYS_PER_YEAR)) / DailyCycle.DAYS_PER_SEASON)
 
 
 func get_season_name() -> String:
@@ -650,8 +777,7 @@ func get_daily_food_cost(faction_id: int) -> float:
 			if g.get("finished") != true and int(g["home_fid"]) == faction_id:
 				for m in g.get("members", []):
 					members.append(m)
-	return ColonyUpkeep.food_required(faction, members, ColonyUpkeep.trained_mounts(self, faction_id)) \
-		+ (_militia_food if faction_id == 0 else 0.0)
+	return ColonyUpkeep.campaign_food_required(self, faction_id, faction, members, ColonyUpkeep.trained_mounts(self, faction_id), _militia_food)
 
 
 func _deliver_tribute(faction_id: int) -> void:
@@ -1003,6 +1129,8 @@ func award_xp(faction_id: int, amount: float, source: String = "Other") -> void:
 	if faction_id == 0 and not DailyCycle.can_perform_progression_action(self, 0):
 		return
 	amount *= DistanceRingRules.xp_multiplier(self, faction_id)
+	if faction_id == 0 and source == "Combat victory":
+		amount *= 1.0 + festival_buff("bones", 0.20, 0.35)
 	if source.is_empty():
 		source = "Other"
 	var fdata: Dictionary = factions[faction_id]
@@ -1401,6 +1529,9 @@ func push_log(msg: String, severity: String = "info") -> void:
 
 
 func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
+	if is_instance_valid(festival_cutscene):
+		push_log("Finish the festival ceremony before saving.", "warning")
+		return false
 	if not game_active or not is_instance_valid(world_node):
 		push_log("There is no active campaign to save.", "warning")
 		return false
@@ -1494,8 +1625,9 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["hours_awake"] = snappedf(hours_awake, 0.05)
 	if last_settled_day > 0:
 		save_payload["last_settled_day"] = last_settled_day
+	save_payload["festival_state"] = Festivals.snapshot(self)
 	var dr_data: Dictionary = daily_report.serialize()
-	if not (dr_data.get("latest_report", {}) as Dictionary).is_empty() or not (dr_data.get("history", []) as Array).is_empty():
+	if not (dr_data.get("latest_report", {}) as Dictionary).is_empty() or not (dr_data.get("events", []) as Array).is_empty():
 		save_payload["daily_report"] = dr_data
 	if not social_system.records.is_empty():
 		save_payload["social_relationships"] = social_system.serialize()
@@ -1541,9 +1673,11 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		return false
 
 	var starting_campaign := not game_active or campaign_finished
+	_reset_festival()
 	_apply_campaign_snapshot(parsed)
 
 	world_node.restore_from_save(parsed, starting_campaign)
+	FestivalDressing.refresh(self)
 	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
 	_start_pipeline_warmup()
@@ -1553,6 +1687,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	if starting_campaign:
 		game_started.emit()
 	campaign_loaded.emit()
+	festival_changed.emit()
 	_sync_campaign_music(0.8)
 	if not _conquest_pending_factions.is_empty():
 		is_paused = true
@@ -1590,6 +1725,8 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	_revolt_stagger_cd = 0.0
 	time_of_day = float(parsed.get("time_of_day", 7.5))
 	day_count = int(parsed.get("day_count", 1))
+	festival_state = parsed.get("festival_state", Festivals.empty_state())
+	festival_state = Festivals.snapshot(self)
 	_militia_food = float(parsed.get("militia_food", 0.0))
 	current_phase = get_schedule_phase(time_of_day)
 	is_exhausted = bool(parsed.get("is_exhausted", false))
@@ -1662,6 +1799,7 @@ func is_chieftain_trial_active() -> bool:
 
 
 func end_campaign() -> void:
+	_reset_festival()
 	clear_spatial_systems()
 	if valley_nav is OverhaulNavigation:
 		valley_nav = ValleyNavigation.new()
