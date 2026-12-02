@@ -60,11 +60,12 @@ static func refresh(state: Node) -> void:
 			prop = themed[posmod(slot, themed.size())].duplicate()
 		if prop == null:
 			continue
+		var module_name: String = prop.name
 		dressing.add_child(prop)
 		prop.global_position = placed
 		prop.rotation.y = -angle + PI * 0.5
-		if prop.name in ["HearthBrazier", "IncenseBowl", "VigilCandles"]:
-			embers(prop, placed + Vector3.UP * 0.65, spec["color"], false, 1.0, prop.name == "IncenseBowl")
+		if module_name in ["HearthBrazier", "IncenseBowl", "VigilCandles"]:
+			embers(prop, placed + Vector3.UP * 0.65, spec["color"], false, 1.0, module_name == "IncenseBowl")
 	for source: Node3D in shared + themed:
 		source.free()
 

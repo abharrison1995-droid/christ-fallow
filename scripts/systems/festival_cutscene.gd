@@ -81,6 +81,7 @@ func _build_caption() -> void:
 	layer.layer = 24
 	add_child(layer)
 	var fullscreen := Control.new()
+	fullscreen.theme = Look.create_bone_ledger()
 	fullscreen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(fullscreen)
 	fullscreen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

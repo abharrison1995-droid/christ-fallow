@@ -149,6 +149,8 @@ func _run() -> void:
 	if _check(is_instance_valid(ceremony), "Interact at the hearth starts the fallback ceremony"):
 		_check(ceremony._host == leader and root.get_camera_3d() != gameplay_camera, "The Chieftain hosts without an Elder Shaman")
 		_check(paused and _state.is_paused and _hud.blocks_world_input(), "The cinematic pauses hazards and captures world input")
+		var caption_layer := ceremony.find_children("*", "CanvasLayer", false, false)
+		_check(not caption_layer.is_empty() and (caption_layer[0].get_child(0) as Control).theme != null, "Cutscene caption bar inherits the Bone Ledger theme")
 		var hour: float = _state.time_of_day
 		await _frames(180)
 		_check(ceremony._last_beat == 1 and leader._skinned_trial.last_living_pose == "RITUAL_CHANT", "The cinematic reaches the ritual chant on the shared rig")
@@ -323,6 +325,8 @@ func _verify_props(id: String, revision: int) -> void:
 		and _state.valley_nav.revision == revision, "Imported festival pieces draw without collision or navigation changes")
 	for child: Node3D in dressing.get_children():
 		_check(Dressing.open_point(_state, child.global_position), "%s stays on unobstructed ground" % child.name)
+		if child.name.begins_with("HearthBrazier") or child.name.begins_with("IncenseBowl") or child.name.begins_with("VigilCandles"):
+			_check(not child.find_children("*", "GPUParticles3D", false, false).is_empty(), "%s emits festival embers" % child.name)
 
 
 func _verify_old_and_invalid_saves(midpoint: String) -> void:
