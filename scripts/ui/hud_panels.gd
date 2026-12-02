@@ -51,6 +51,13 @@ static func align_upper_hud(hud: Control) -> void:
 	if is_instance_valid(hud._stockpile_popover):
 		hud._stockpile_popover.offset_top = top_end_y + 6.0
 		hud._stockpile_popover.offset_right = -20.0
+	var pills_end_y: float = top_end_y
+	if is_instance_valid(hud._status_pills_bar):
+		hud._status_pills_bar.offset_top = top_end_y + 6.0
+		hud._status_pills_bar.offset_right = -20.0
+		var ph: float = maxf(26.0, hud._status_pills_bar.get_combined_minimum_size().y)
+		hud._status_pills_bar.offset_bottom = top_end_y + 6.0 + ph
+		pills_end_y = hud._status_pills_bar.offset_bottom
 
 	var row2_top: float = top_end_y + 8.0
 	var objective_height: float = maxf(34.0, (hud._objective_panel as Control).get_combined_minimum_size().y)
@@ -104,7 +111,7 @@ static func align_upper_hud(hud: Control) -> void:
 	var drawer_w: float = minf(1040.0, max_width)
 	var drawer_left: float = clampf((vp_size.x - drawer_w) * 0.5, left_limit, maxf(left_limit, right_limit - drawer_w))
 	var squad_top: float = minf(hud._squad_bar.position.y, vp_size.y - 160.0) if hud._squad_bar.size.y > 0.0 else (vp_size.y - 160.0)
-	var drawer_top: float = maxf(objective_end_y + 8.0, 96.0)
+	var drawer_top: float = maxf(maxf(objective_end_y, pills_end_y) + 8.0, 96.0)
 	var drawer_bottom: float = maxf(drawer_top + 140.0, squad_top - 8.0)
 	hud._drawer_panel.offset_left = drawer_left
 	hud._drawer_panel.offset_right = drawer_left + drawer_w
@@ -117,6 +124,8 @@ static func align_upper_hud(hud: Control) -> void:
 
 static func set_hud_visible(hud: Control, vis: bool) -> void:
 	hud._top_bar.visible = vis
+	if is_instance_valid(hud._status_pills_bar):
+		hud._status_pills_bar.visible = vis and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
 	hud._objective_panel.visible = vis
 	hud._tutorial_panel.visible = vis and not GameState.tutorial_completed and not GameState.tutorial_skipped
 	hud._minimap_panel.visible = vis
@@ -224,6 +233,47 @@ static func build_top_bar(hud: Control) -> void:
 	hud._pause_btn = Look.button("Pause  P", hud._overlays.toggle_pause)
 	hud._pause_btn.add_theme_font_size_override("font_size", 12)
 	bar.add_child(hud._pause_btn)
+
+	# Compact HUD Status Pills (Season/Weather, Exhaustion/Sleep warning, Stealth Crouch indicator)
+	hud._status_pills_bar = HBoxContainer.new()
+	hud._status_pills_bar.name = "StatusPillsBar"
+	hud._status_pills_bar.add_theme_constant_override("separation", 6)
+	hud._status_pills_bar.anchor_left = 1.0
+	hud._status_pills_bar.anchor_right = 1.0
+	hud._status_pills_bar.anchor_top = 0.0
+	hud._status_pills_bar.anchor_bottom = 0.0
+	hud._status_pills_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hud._status_pills_bar.offset_top = 62.0
+	hud._status_pills_bar.offset_right = -20.0
+	hud._status_pills_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hud._status_pills_bar)
+
+	hud._stealth_pill = PanelContainer.new()
+	hud._stealth_pill.add_theme_stylebox_override("panel", Look.panel(Color(0.12, 0.20, 0.14, 0.90), Color(0.55, 0.78, 0.48), 5, 4))
+	hud._stealth_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._stealth_pill.visible = false
+	var st_lbl := Look.label("Crouched · Ambush +35%", &"QuietLabel", 11)
+	st_lbl.add_theme_color_override("font_color", Color(0.76, 0.94, 0.66))
+	hud._stealth_pill.add_child(st_lbl)
+	hud._status_pills_bar.add_child(hud._stealth_pill)
+
+	hud._exhaustion_pill = PanelContainer.new()
+	hud._exhaustion_pill.add_theme_stylebox_override("panel", Look.panel(Color(0.28, 0.14, 0.10, 0.92), Look.DANGER, 5, 4))
+	hud._exhaustion_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._exhaustion_pill.visible = false
+	hud._exhaustion_pill_lbl = Look.label("Dusk · Rest at Hut [E]", &"QuietLabel", 11)
+	hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.80, 0.42))
+	hud._exhaustion_pill.add_child(hud._exhaustion_pill_lbl)
+	hud._status_pills_bar.add_child(hud._exhaustion_pill)
+
+	hud._weather_pill_btn = Look.button("Spring · Clear", func():
+		if is_instance_valid(hud._overlays) and hud._overlays.has_method("open_daily_report"):
+			hud._overlays.open_daily_report()
+	)
+	hud._weather_pill_btn.add_theme_font_size_override("font_size", 11)
+	hud._weather_pill_btn.tooltip_text = "Season & Weather — Click to open the Morning Tribal Report"
+	hud._weather_pill_btn.pressed.connect(func(): hud._weather_pill_btn.release_focus())
+	hud._status_pills_bar.add_child(hud._weather_pill_btn)
 
 	# Floating Stockpile & Production Popover (hidden by default; keeps Row 1 slim)
 	hud._stockpile_popover = PanelContainer.new()
@@ -1007,6 +1057,24 @@ static func update_clock(hud: Control) -> void:
 	elif GameState.current_phase == GameData.SchedulePhase.NIGHT_SLEEP:
 		phase = "Night"
 	hud._clock_label.text = "Day %d  ·  %02d:%02d  ·  %s" % [GameState.day_count, hour, minute, phase]
+	if is_instance_valid(hud._status_pills_bar):
+		hud._status_pills_bar.visible = hud._top_bar.visible and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
+	if is_instance_valid(hud._weather_pill_btn):
+		hud._weather_pill_btn.text = "%s · %s" % [GameState.get_season_name(), GameState.get_weather_name()]
+	if is_instance_valid(hud._exhaustion_pill) and is_instance_valid(hud._exhaustion_pill_lbl):
+		if GameState.is_exhausted:
+			hud._exhaustion_pill.visible = true
+			hud._exhaustion_pill_lbl.text = "EXHAUSTED · Sleep at Hut [E]"
+			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.36))
+		elif GameState.time_of_day >= 20.0 or GameState.time_of_day < 5.0:
+			hud._exhaustion_pill.visible = true
+			hud._exhaustion_pill_lbl.text = "Night · Rest at Hut [E]"
+			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.80, 0.42))
+		else:
+			hud._exhaustion_pill.visible = false
+	if is_instance_valid(hud._stealth_pill):
+		var leader: Node = GameState.get_faction_leader(0)
+		hud._stealth_pill.visible = is_instance_valid(leader) and leader.get("is_crouching") == true
 
 
 static func update_objective_banner(hud: Control, f0: Dictionary) -> void:

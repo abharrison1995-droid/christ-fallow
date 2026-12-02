@@ -203,6 +203,25 @@ func _run() -> void:
 			restored_ruins += 1
 	_check(restored_ruins > 0, "Reload preserves persistent neutral ruin buildings (%d) at site_4" % restored_ruins)
 
+	# Track C1: Interactive Selective Survivor Recruitment modal on DISBAND
+	var hud: Node = _state.hud_controller
+	if is_instance_valid(hud) and is_instance_valid(hud._overlays) and _state.factions.has(3):
+		var f3_units: Array = _state.get_faction_units(3, true)
+		if f3_units.is_empty() and _state.faction_controllers.has(3):
+			_state.faction_controllers[3].spawn_colonist(_state.factions[3]["camp_position"], _data.Lineage.SWIFT_KIN, _data.Gender.FEMALE, _data.Role.FORAGER)
+			await _frames(1)
+			f3_units = _state.get_faction_units(3, true)
+		_state._conquest_pending_factions[3] = true
+		hud._overlays._on_conquest_triggered(3)
+		hud._overlays._finish_conquest("DISBAND")
+		await _frames(1)
+		_check(hud._overlays._recruit_panel.visible and not hud._overlays._recruit_checks.is_empty(),
+			"Disband choice opens interactive Selective Survivor Recruitment modal with survivor portraits")
+		hud._overlays.confirm_disband_recruit()
+		await _frames(1)
+		_check(not hud._overlays._recruit_panel.visible and bool(_state.factions[3].get("is_defeated", false)),
+			"Confirming Selective Survivor Recruitment modal disbands tribe and recruits chosen survivors")
+
 	if _failed:
 		push_error("LIVING VALLEY VERIFICATION FAILED")
 		quit(1)

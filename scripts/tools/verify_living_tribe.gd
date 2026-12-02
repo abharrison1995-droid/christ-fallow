@@ -266,13 +266,46 @@ func _run() -> void:
 	var groups: Array[Dictionary] = GenerationsSystem.build_household_groups(_state, 0)
 	_check(not groups.is_empty(), "GenerationsSystem groups tribespeople into Households (%d groups)" % groups.size())
 	var hud: Node = _state.hud_controller
-	if is_instance_valid(hud) and hud.has_method("_open_drawer"):
-		hud._open_drawer("Colony")
+	if is_instance_valid(hud) and hud.has_method("toggle_drawer"):
+		hud.toggle_drawer("COLONY")
 		await process_frame
-		if hud._colony_drawer != null and hud._colony_drawer.has_method("select_section"):
-			hud._colony_drawer.select_section("Households")
+		var c_view: Node = hud._drawer_views.get("COLONY")
+		if c_view != null and c_view.has_method("select_section"):
+			c_view.select_section("Households")
 			await process_frame
-			_check(hud._colony_drawer._section == "Households", "Colony -> Households tribespeople directory opens cleanly")
+			_check(c_view._section == "Households", "Colony -> Households tribespeople directory opens cleanly")
+			c_view.select_section("Chronicle")
+			await process_frame
+			_check(c_view._section == "Chronicle", "Colony -> Chronicle WorldHistory tab opens cleanly")
+		hud.close_drawer()
+		# Track C1: Morning Daily Tribal Report modal & Compact HUD Status Pills
+		hud._overlays.open_daily_report()
+		await process_frame
+		_check(hud._overlays._daily_report_panel.visible, "Morning Daily Tribal Report modal opens cleanly")
+		hud._overlays.close_daily_report()
+		_state.is_exhausted = true
+		var cur_leader: Node = _state.get_faction_leader(0)
+		cur_leader.is_crouching = true
+		hud._update_top_bar()
+		_check(is_instance_valid(hud._weather_pill_btn) and "·" in hud._weather_pill_btn.text
+			and is_instance_valid(hud._exhaustion_pill) and hud._exhaustion_pill.visible
+			and is_instance_valid(hud._stealth_pill) and hud._stealth_pill.visible,
+			"Compact HUD Status Pills show Season/Weather, Exhaustion warning, and Stealth Crouch indicator")
+		_state.is_exhausted = false
+		cur_leader.is_crouching = false
+		hud._update_top_bar()
+
+	# Track C1: Custom Keybindings (rebind, conflict swap, persist, reset)
+	var prefs: Node = root.get_node("Preferences")
+	_check(prefs.get_keybind("squad_slinger") == KEY_8, "Default Slinger squad keybind is Key 8")
+	var swapped: String = prefs.set_keybind("squad_slinger", KEY_9)
+	_check(prefs.get_keybind("squad_slinger") == KEY_9 and swapped.is_empty(), "Custom keybind rebinds squad_slinger to Key 9 cleanly")
+	var conflict: String = prefs.set_keybind("crouch", KEY_9)
+	_check(conflict == "squad_slinger" and prefs.get_keybind("crouch") == KEY_9 and prefs.get_keybind("squad_slinger") == KEY_CTRL,
+		"Conflicting keybind cleanly swaps keys instead of leaving an unbound action")
+	prefs.reset_keybinds()
+	_check(prefs.get_keybind("squad_slinger") == KEY_8 and prefs.get_keybind("crouch") == KEY_CTRL,
+		"Reset Default Keys restores all keybindings cleanly")
 
 	# v5 Save/Load persistence of all O14F profile fields
 	var mom_id: int = mom.unit_id

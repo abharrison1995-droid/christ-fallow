@@ -276,7 +276,7 @@ func _input(event: InputEvent) -> void:
 		else:
 			_chieftain_combat.cancel()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.keycode == GUARD_KEY and not event.pressed and _chieftain_combat.guarding:
+	elif event is InputEventKey and event.keycode == Preferences.get_keybind("guard") and not event.pressed and _chieftain_combat.guarding:
 		_chieftain_combat.end_guard()
 		get_viewport().set_input_as_handled()
 
@@ -327,49 +327,49 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_arena_spectate(false)
 		elif kc == KEY_T and is_build_mode:
 			BuildMode.rotate_blueprint(self)
-		elif kc == KEY_Z and not GameState.is_paused:
+		elif kc == Preferences.get_keybind("pov_toggle") and not GameState.is_paused:
 			if is_spectating_arena:
 				set_arena_spectate(false)
 			toggle_first_person()
 		elif kc == KEY_SPACE and not GameState.is_paused:
 			if not _try_take_off():
 				_try_dash()
-		elif kc == KEY_E and not GameState.is_paused:
+		elif kc == Preferences.get_keybind("interact") and not GameState.is_paused:
 			_try_interact_or_harvest()
-		elif kc == KEY_Q and not GameState.is_paused:
+		elif kc == Preferences.get_keybind("blessing") and not GameState.is_paused:
 			_try_god_blessing()
-		elif kc == KEY_F and not GameState.is_paused:
+		elif kc == Preferences.get_keybind("javelin") and not GameState.is_paused:
 			_try_throw_javelin()
-		elif kc == KEY_I and not is_build_mode and not _layout_a:
+		elif kc == Preferences.get_keybind("inspect") and not is_build_mode and not _layout_a:
 			if is_first_person:
 				_try_inspect_aimed_unit(true)
 			else:
 				_try_inspect_clicked_unit(get_viewport().get_mouse_position(), false)
-		elif kc == GUARD_KEY and _can_use_melee() and not _chieftain_combat.active():
+		elif kc == Preferences.get_keybind("guard") and _can_use_melee() and not _chieftain_combat.active():
 			if not _chieftain_combat.windup and _dash_timer <= 0.0 and _chieftain_combat.begin_guard(_combat_facing()):
 				cancel_camera_drag()
 				if not is_first_person and not is_mounted():
 					leader_unit.global_basis = _chieftain_combat.guard_basis
-		elif kc == KEY_H and not GameState.is_paused:
+		elif kc == Preferences.get_keybind("warhorn") and not GameState.is_paused:
 			if GameState.combat_command_system != null:
 				GameState.combat_command_system.toggle_warhorn()
-		elif kc == KEY_CTRL and not is_mounted() and not is_airborne():
+		elif kc == Preferences.get_keybind("crouch") and not is_mounted() and not is_airborne():
 			toggle_crouch()
-		elif kc == KEY_1:
+		elif kc == Preferences.get_keybind("squad_all"):
 			_select_squad(-1)
-		elif kc == KEY_2:
+		elif kc == Preferences.get_keybind("squad_spearman"):
 			_select_squad(GameData.WarriorClass.SPEARMAN)
-		elif kc == KEY_3:
+		elif kc == Preferences.get_keybind("squad_knife"):
 			_select_squad(GameData.WarriorClass.KNIFE_RAIDER)
-		elif kc == KEY_4:
+		elif kc == Preferences.get_keybind("squad_archer"):
 			_select_squad(GameData.WarriorClass.ARCHER)
-		elif kc == KEY_5:
+		elif kc == Preferences.get_keybind("squad_brute"):
 			_select_squad(GameData.WarriorClass.BRUTE)
-		elif kc == KEY_6:
+		elif kc == Preferences.get_keybind("squad_javelin"):
 			_select_squad(GameData.WarriorClass.JAVELINEER)
-		elif kc == KEY_7:
+		elif kc == Preferences.get_keybind("squad_riders"):
 			_select_squad(GameData.RIDERS_SQUAD)
-		elif kc == KEY_8:
+		elif kc == Preferences.get_keybind("squad_slinger"):
 			_select_squad(GameData.WarriorClass.SLINGER)
 		elif kc == KEY_F1 and _layout_a:
 			_issue_order(GameData.SquadOrder.FOLLOW)

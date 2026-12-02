@@ -9,10 +9,71 @@ const DEFAULTS := {
 	"fullscreen": false, "brightness": 1.25, "psx": true,
 	"ui_scale": 1.0, "reduced_motion": false, "master": 0.85, "ambience": 0.65,
 	"music": 0.70, "sfx": 0.80, "new_campaign_map_fog": true, "gore": Gore.REDUCED,
-	"map_legend_collapsed": false, "radar_range_m": 150.0,
+	"map_legend_collapsed": false, "radar_range_m": 150.0, "auto_daily_report": true,
 }
 
+const DEFAULT_KEYBINDS := {
+	"interact": KEY_E,
+	"crouch": KEY_CTRL,
+	"pov_toggle": KEY_Z,
+	"javelin": KEY_F,
+	"blessing": KEY_Q,
+	"guard": KEY_X,
+	"inspect": KEY_I,
+	"warhorn": KEY_H,
+	"orders": KEY_G,
+	"build_drawer": KEY_B,
+	"colony_drawer": KEY_C,
+	"perks_drawer": KEY_K,
+	"faith_drawer": KEY_R,
+	"diplomacy_drawer": KEY_V,
+	"command_drawer": KEY_TAB,
+	"world_map": KEY_M,
+	"pause": KEY_P,
+	"quicksave": KEY_F9,
+	"quickload": KEY_F10,
+	"squad_all": KEY_1,
+	"squad_spearman": KEY_2,
+	"squad_knife": KEY_3,
+	"squad_archer": KEY_4,
+	"squad_brute": KEY_5,
+	"squad_javelin": KEY_6,
+	"squad_riders": KEY_7,
+	"squad_slinger": KEY_8,
+}
+
+const KEYBIND_ORDER := [
+	["interact", "Interact / Harvest / Sleep / Recruit"],
+	["crouch", "Stealth Crouch Toggle"],
+	["pov_toggle", "First-Person POV Toggle"],
+	["javelin", "Throw Javelin"],
+	["blessing", "Cast Patron Blessing"],
+	["guard", "Aim Guard (Hold)"],
+	["inspect", "Inspect Unit"],
+	["orders", "Toggle Warband Orders Strip"],
+	["warhorn", "Sound Tribal Warhorn"],
+	["build_drawer", "Build Drawer"],
+	["colony_drawer", "Colony & Households Drawer"],
+	["perks_drawer", "Perks & Progression Drawer"],
+	["faith_drawer", "Faith & Religion Drawer"],
+	["diplomacy_drawer", "Valley Diplomacy Drawer"],
+	["command_drawer", "Tribal Command Drawer"],
+	["world_map", "World Map Overlay"],
+	["pause", "Pause Campaign"],
+	["quicksave", "Quick Save"],
+	["quickload", "Quick Load"],
+	["squad_all", "Select Squad: All Warriors"],
+	["squad_spearman", "Select Squad: Spearmen"],
+	["squad_knife", "Select Squad: Knife-Raiders"],
+	["squad_archer", "Select Squad: Archers"],
+	["squad_brute", "Select Squad: Club Brutes"],
+	["squad_javelin", "Select Squad: Javelineers"],
+	["squad_riders", "Select Squad: Mounted Riders"],
+	["squad_slinger", "Select Squad: Slingers"],
+]
+
 var _values: Dictionary = DEFAULTS.duplicate()
+var _keybinds: Dictionary = DEFAULT_KEYBINDS.duplicate()
 
 
 func _ready() -> void:
@@ -22,6 +83,10 @@ func _ready() -> void:
 			var value: Variant = config.get_value("interface", key, DEFAULTS[key])
 			if typeof(value) == typeof(DEFAULTS[key]):
 				_values[key] = _normalize(key, value)
+		for action in DEFAULT_KEYBINDS:
+			var kc: Variant = config.get_value("keybinds", action, DEFAULT_KEYBINDS[action])
+			if typeof(kc) == TYPE_INT and int(kc) > 0:
+				_keybinds[action] = int(kc)
 	_apply.call_deferred()
 
 
@@ -34,10 +99,50 @@ func set_value(key: String, value: Variant) -> void:
 	_apply()
 
 
+func get_keybind(action: String) -> int:
+	return int(_keybinds.get(action, DEFAULT_KEYBINDS.get(action, 0)))
+
+
+func keybind_text(action: String) -> String:
+	var kc := get_keybind(action)
+	if kc == KEY_CTRL:
+		return "Ctrl"
+	if kc == KEY_SHIFT:
+		return "Shift"
+	if kc == KEY_ALT:
+		return "Alt"
+	if kc == KEY_TAB:
+		return "Tab"
+	return OS.get_keycode_string(kc)
+
+
+## Rebinds action to keycode; if another action already uses keycode, swaps them and returns the swapped action name.
+func set_keybind(action: String, keycode: int) -> String:
+	if not DEFAULT_KEYBINDS.has(action) or keycode <= 0 or keycode == KEY_ESCAPE:
+		return ""
+	var prev := get_keybind(action)
+	var conflict := ""
+	for other in _keybinds:
+		if other != action and int(_keybinds[other]) == keycode:
+			conflict = str(other)
+			_keybinds[other] = prev
+			break
+	_keybinds[action] = keycode
+	changed.emit()
+	return conflict
+
+
+func reset_keybinds() -> void:
+	_keybinds = DEFAULT_KEYBINDS.duplicate()
+	changed.emit()
+
+
 func save() -> bool:
 	var config := ConfigFile.new()
 	for key in _values:
 		config.set_value("interface", key, _values[key])
+	for action in _keybinds:
+		config.set_value("keybinds", action, int(_keybinds[action]))
 	return config.save(PATH) == OK
 
 

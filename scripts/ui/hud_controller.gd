@@ -41,6 +41,11 @@ var _leader_hp_label: Label
 var _top_bar: PanelContainer = null
 var _clock_label: Label = null
 var _pop_label: Label = null
+var _status_pills_bar: HBoxContainer = null
+var _weather_pill_btn: Button = null
+var _exhaustion_pill: PanelContainer = null
+var _exhaustion_pill_lbl: Label = null
+var _stealth_pill: PanelContainer = null
 var _stockpile_popover: PanelContainer = null
 var _stockpile_toggle_btn: Button = null
 var _popover_summary_label: Label = null
@@ -226,37 +231,34 @@ func _input(event: InputEvent) -> void:
 		return
 	if _world_map.visible:
 		if not key_event.echo:
-			match key:
-				KEY_M, KEY_ESCAPE:
-					_play_ui_sfx()
-					_world_map.close()
-					get_viewport().set_input_as_handled()
-					return
-				KEY_P:
-					_world_map.close()
-					_overlays.toggle_pause()
-					get_viewport().set_input_as_handled()
-					return
-				KEY_F9:
-					_overlays.save_campaign()
-					get_viewport().set_input_as_handled()
-					return
-				KEY_F10:
-					_overlays.quick_load_campaign()
-					get_viewport().set_input_as_handled()
-					return
-				KEY_TAB:
-					if key_event.shift_pressed:
-						return
-					_world_map.close()
-					toggle_drawer("MENU")
-					get_viewport().set_input_as_handled()
-					return
-				KEY_K:
-					_world_map.close()
-					toggle_drawer("PERKS")
-					get_viewport().set_input_as_handled()
-					return
+			if key == KEY_ESCAPE or key == Preferences.get_keybind("world_map"):
+				_play_ui_sfx()
+				_world_map.close()
+				get_viewport().set_input_as_handled()
+				return
+			if key == Preferences.get_keybind("pause"):
+				_world_map.close()
+				_overlays.toggle_pause()
+				get_viewport().set_input_as_handled()
+				return
+			if key == Preferences.get_keybind("quicksave"):
+				_overlays.save_campaign()
+				get_viewport().set_input_as_handled()
+				return
+			if key == Preferences.get_keybind("quickload"):
+				_overlays.quick_load_campaign()
+				get_viewport().set_input_as_handled()
+				return
+			if key == Preferences.get_keybind("command_drawer") and not key_event.shift_pressed:
+				_world_map.close()
+				toggle_drawer("MENU")
+				get_viewport().set_input_as_handled()
+				return
+			if key == Preferences.get_keybind("perks_drawer"):
+				_world_map.close()
+				toggle_drawer("PERKS")
+				get_viewport().set_input_as_handled()
+				return
 		if _world_map.has_method("handle_shortcut") and _world_map.handle_shortcut(key_event):
 			get_viewport().set_input_as_handled()
 		return
@@ -265,7 +267,7 @@ func _input(event: InputEvent) -> void:
 	if _handle_orders_key(key):
 		get_viewport().set_input_as_handled()
 		return
-	if key == KEY_P:
+	if key == Preferences.get_keybind("pause"):
 		_overlays.toggle_pause()
 	elif key == KEY_ESCAPE:
 		if _overlays.is_pause_visible():
@@ -285,27 +287,27 @@ func _input(event: InputEvent) -> void:
 			GameState.player_controller.set_arena_spectate(false)
 		else:
 			_overlays.toggle_pause()
-	elif key == KEY_F9:
+	elif key == Preferences.get_keybind("quicksave"):
 		_overlays.save_campaign()
-	elif key == KEY_F10:
+	elif key == Preferences.get_keybind("quickload"):
 		_overlays.quick_load_campaign()
 	elif _overlays.is_pause_visible():
 		return
-	elif key == KEY_M:
+	elif key == Preferences.get_keybind("world_map"):
 		toggle_world_map()
-	elif key == KEY_TAB and not event.shift_pressed:
+	elif key == Preferences.get_keybind("command_drawer") and not event.shift_pressed:
 		toggle_drawer("MENU")
-	elif key == KEY_B:
+	elif key == Preferences.get_keybind("build_drawer"):
 		toggle_drawer("BUILD")
-	elif key == KEY_C:
+	elif key == Preferences.get_keybind("colony_drawer"):
 		toggle_drawer("COLONY")
-	elif key == KEY_K:
+	elif key == Preferences.get_keybind("perks_drawer"):
 		toggle_drawer("PERKS")
-	elif key == KEY_R:
+	elif key == Preferences.get_keybind("faith_drawer"):
 		if is_instance_valid(GameState.player_controller) and GameState.player_controller.is_build_mode:
 			return
 		toggle_drawer("RELIGION")
-	elif key == KEY_V:
+	elif key == Preferences.get_keybind("diplomacy_drawer"):
 		toggle_drawer("DIPLOMACY")
 	else:
 		return
@@ -315,7 +317,7 @@ func _input(event: InputEvent) -> void:
 func _handle_orders_key(key: int) -> bool:
 	if _combat_layout_a or not _can_open_orders():
 		return false
-	if key == KEY_G:
+	if key == Preferences.get_keybind("orders"):
 		toggle_order_strip()
 		return true
 	if not _order_strip_open:
@@ -384,6 +386,8 @@ func _close_world_map_with_sfx() -> void:
 
 
 func toggle_world_map() -> void:
+	if is_instance_valid(_overlays) and _overlays.has_method("close_daily_report"):
+		_overlays.close_daily_report()
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or _overlays.blocks_world_input():
 		return
 	if _world_map.visible:
@@ -823,6 +827,8 @@ func _on_campaign_loaded() -> void:
 
 
 func toggle_drawer(tab_key: String) -> void:
+	if is_instance_valid(_overlays) and _overlays.has_method("close_daily_report"):
+		_overlays.close_daily_report()
 	if _overlays.blocks_world_input():
 		return
 	_play_ui_sfx()

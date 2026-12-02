@@ -16,6 +16,7 @@ signal campaign_loaded()
 signal title_requested()
 signal arena_state_changed()
 signal vassal_ultimatum_triggered(subject_faction_id: int)
+signal daily_report_ready(report: Dictionary)
 
 const BANDIT_GRACE_DURATION := GameData.DAY_LENGTH_SECONDS
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -632,7 +633,10 @@ func is_raining() -> bool:
 
 
 func sleep_until_dawn(autosave_path: String = "") -> Dictionary:
-	return DailyCycle.execute_sleep_transition(self, autosave_path)
+	var res: Dictionary = DailyCycle.execute_sleep_transition(self, autosave_path)
+	if bool(res.get("ok", false)) and not daily_report.latest_report.is_empty():
+		daily_report_ready.emit(daily_report.latest_report)
+	return res
 
 
 func get_daily_food_cost(faction_id: int) -> float:

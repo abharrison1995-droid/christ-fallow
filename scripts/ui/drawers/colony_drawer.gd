@@ -3,6 +3,7 @@ extends "res://scripts/ui/drawers/feature_drawer.gd"
 const Arena = preload("res://scripts/ui/drawers/colony_drawer_arena.gd")
 const Herds = preload("res://scripts/ui/drawers/colony_drawer_herds.gd")
 const Households = preload("res://scripts/ui/drawers/colony_drawer_households.gd")
+const Chronicle = preload("res://scripts/ui/drawers/colony_drawer_chronicle.gd")
 const Options = preload("res://scripts/ui/hud_drawers.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -100,7 +101,7 @@ func build_content() -> void:
 	_outpost_state = _outpost_signature()
 	var tabs := HBoxContainer.new()
 	self.add_child(tabs)
-	for caption in ["Roster", "Households", "Workforce", "Crafting", "Fields & Herds", "Outposts", "Arena"]:
+	for caption in ["Roster", "Households", "Workforce", "Crafting", "Fields & Herds", "Outposts", "Arena", "Chronicle"]:
 		var sec_name: String = str(caption)
 		var select := Button.new()
 		select.text = sec_name
@@ -128,6 +129,7 @@ func build_content() -> void:
 		"Fields & Herds": _populate_farms()
 		"Outposts": _populate_outposts_card()
 		"Arena": _populate_arena_card(GameState.factions.get(0, {}))
+		"Chronicle": Chronicle.populate(self)
 
 
 func _populate_outposts_card() -> void:
