@@ -2,6 +2,23 @@ extends "res://scripts/entities/skinned_tribesman_trial.gd"
 
 const PILOT_FLAG := "--crag-born-trial"
 const BODIES := "res://assets/models/characters/lineages"
+const REGIONAL_BODIES := "res://assets/models/characters/regional"
+const GA_MOVES_PATH := "res://assets/models/characters/moves/ga_living_and_combat_clips.glb"
+const KIT_TO_REGION_SLUG := {
+	"hearth_weave": "awakening_valley", "meadow_hide": "awakening_valley", "river_clay": "awakening_valley", "split_antler": "awakening_valley",
+	"barkwrap": "sunbough_forest", "feather_stitch": "sunbough_forest", "leaf_fringe": "sunbough_forest", "sun_ochre": "sunbough_forest",
+	"mud_stripe": "reedwater_shore", "net_stitch": "reedwater_shore", "rush_weave": "reedwater_shore", "shell_cord": "reedwater_shore",
+	"fleece_wrap": "earthroot_highlands", "flint_clasp": "earthroot_highlands", "ochre_seam": "earthroot_highlands", "stone_beads": "earthroot_highlands",
+	"chert_flakes": "splitstone_canyon", "ember_beads": "splitstone_canyon", "ochre_lines": "splitstone_canyon", "rim_cloak": "splitstone_canyon",
+	"bone_toggles": "crown_peaks", "grey_pelt": "crown_peaks", "white_stitch": "crown_peaks", "wind_wrap": "crown_peaks",
+	"ash_dust": "embercrest_badlands", "obsidian_cord": "embercrest_badlands", "red_hide": "embercrest_badlands", "tusk_toggle": "embercrest_badlands",
+	"bog_hide": "siltfen_marsh", "reed_cloak": "siltfen_marsh", "shell_scale": "siltfen_marsh", "silt_paint": "siltfen_marsh",
+}
+const SLINGER_TIER_GLBS := {
+	1: "res://assets/models/gear/slinger/sling_fiber.glb",
+	2: "res://assets/models/gear/slinger/sling_rawhide.glb",
+	3: "res://assets/models/gear/slinger/sling_bone.glb",
+}
 const LINEAGE_KEYS := {
 	GameData.Lineage.CRAG_BORN: "crag_born",
 	GameData.Lineage.GOLIATH: "goliath",
@@ -52,6 +69,9 @@ const WEAPON_MOUNT_TRANSFORMS := {
 		"offset": GRIP_R, "rot": Vector3(-0.78, 0.0, 0.21),
 		"offhand_offset": GRIP_L, "offhand_rot": Vector3(-0.70, 0.0, 0.0),
 	},
+	"RAWHIDE_SLING": {
+		"offset": GRIP_R, "rot": Vector3.ZERO,
+	},
 }
 const KIT_ITEMS := {
 	"KNIFE_RAIDER": [
@@ -74,7 +94,8 @@ const KIT_ITEMS := {
 		["Chest", "Back", "javelineer/javelin_bundle", Vector3(0, 0.04, 0.26), Vector3.ZERO],
 	],
 	"SLINGER": [
-		["Hand.R", "Weapon", "forager/workwear", GRIP_R, Vector3.ZERO],
+		["Hand.R", "Weapon", "slinger/sling_rawhide", GRIP_R, Vector3.ZERO],
+		["Hips", "Pouch", "slinger/sling_pouch", Vector3.ZERO, Vector3.ZERO],
 	],
 	"HUNTER": [
 		["Hand.R", "Weapon", "archer/arrow", GRIP_R, Vector3(-1.45, 0, 0)],
@@ -119,6 +140,7 @@ const KIT_ITEMS := {
 }
 
 static var _move_libraries := {}
+static var _base_clips_cache: Dictionary = {}
 static var _scene_cache: Dictionary = {}
 static var _scene_requests: Dictionary = {} # path -> true while a background load runs
 static var _gear_warmed := false
@@ -251,8 +273,17 @@ static func select_body_variant(gender: int, is_child: bool, unit_id: int) -> St
 	return "broad" if male else "braided"
 
 
+static func regional_body_path(outfit_kit: String, gender: int, is_child: bool) -> String:
+	if outfit_kit.is_empty() or not KIT_TO_REGION_SLUG.has(outfit_kit):
+		return ""
+	var region_slug: String = str(KIT_TO_REGION_SLUG[outfit_kit])
+	var age_slug := "child" if is_child else ("woman" if gender == GameData.Gender.FEMALE else "man")
+	var path := "%s/%s/%s_%s.glb" % [REGIONAL_BODIES, region_slug, outfit_kit, age_slug]
+	return path if ResourceLoader.exists(path, "PackedScene") else ""
+
+
 func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_key: String,
-		lineage: int = GameData.Lineage.CRAG_BORN) -> bool:
+		lineage: int = GameData.Lineage.CRAG_BORN, regional_body_override: String = "") -> bool:
 	if not supports_lineage(lineage):
 		return false
 	_faction_color = faction_color
@@ -261,9 +292,14 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	_idle_clip = &"GuardIdle" if guard else &"Idle"
 	_walk_clip = &"GuardWalk" if guard else &"Walk"
 	var key: String = LINEAGE_KEYS[lineage]
-	var body_path := "%s/%s/%s_%s.glb" % [BODIES, key, key, variant]
+	var fallback_body_path := "%s/%s/%s_%s.glb" % [BODIES, key, key, variant]
+	var body_path := fallback_body_path
+	var using_regional := false
 	if class_key == GameData.FLINTMASK_SCOUT:
 		body_path = "res://assets/models/characters/archetypes/flintmask_scout.glb"
+	elif not regional_body_override.is_empty() and ResourceLoader.exists(regional_body_override, "PackedScene"):
+		body_path = regional_body_override
+		using_regional = true
 	var model := _instantiate_model(body_path)
 	if model == null:
 		return false
@@ -273,8 +309,13 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	_animation = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if skeleton == null or _animation == null:
 		return false
+	if using_regional:
+		if skeleton.get_parent() != null:
+			skeleton.get_parent().name = "TribesmanArmature"
+		_ensure_base_clips_from_fallback(fallback_body_path)
 	if not _animation.has_animation(_idle_clip) or not _animation.has_animation(_walk_clip):
 		return false
+	_attach_ga_library()
 
 	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true)
 
@@ -287,7 +328,9 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 				return false
 			_armor = skeleton.get_node("Armor")
 			_armor.hide()
-			if not _set_role_clip(&"combat", COMBAT_CLIPS[class_key]):
+			if class_key == "SLINGER" and _animation.has_animation(&"ga/Combat_SlingRelease"):
+				_attack_clip = &"ga/Combat_SlingRelease"
+			elif not _set_role_clip(&"combat", COMBAT_CLIPS[class_key]):
 				return false
 		elif SPECIALIST_CLIPS.has(class_key):
 			var clips: Array = SPECIALIST_CLIPS[class_key]
@@ -333,7 +376,7 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	var profile: Dictionary = GameData.LINEAGE_DATA[lineage]
 	var reference: Dictionary = GameData.LINEAGE_DATA[GameData.Lineage.CRAG_BORN]
 	var relative_width := float(profile["width_scale"]) / float(reference["width_scale"])
-	var age_scale := CHILD_SCALE if variant in ["child", "boy"] else 1.0
+	var age_scale := 1.0 if using_regional else (CHILD_SCALE if variant in ["child", "boy"] else 1.0)
 	set_rig_scale(Vector3(relative_width, float(profile["height_scale"]), relative_width) * age_scale)
 	_animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	return true
@@ -371,7 +414,8 @@ func _set_role_clip(library_name: StringName, clip: StringName) -> bool:
 static func _get_moves(library_name: StringName) -> AnimationLibrary:
 	if _move_libraries.has(library_name):
 		return _move_libraries[library_name]
-	var model := _instantiate_model("%s/%s.glb" % [ROLE_MOVES, library_name])
+	var glb_path := GA_MOVES_PATH if library_name == &"ga" else ("%s/%s.glb" % [ROLE_MOVES, library_name])
+	var model := _instantiate_model(glb_path)
 	if model == null:
 		return null
 	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -381,6 +425,33 @@ static func _get_moves(library_name: StringName) -> AnimationLibrary:
 		_move_libraries[library_name] = moves
 	model.free()
 	return moves
+
+
+func _attach_ga_library() -> void:
+	if _animation == null or _animation.has_animation_library(&"ga"):
+		return
+	var ga_moves := _get_moves(&"ga")
+	if ga_moves != null:
+		_animation.add_animation_library(&"ga", ga_moves)
+
+
+func _ensure_base_clips_from_fallback(fallback_path: String) -> void:
+	if _animation == null:
+		return
+	var base_lib: AnimationLibrary = _base_clips_cache.get(fallback_path) as AnimationLibrary
+	if base_lib == null:
+		var src := _instantiate_model(fallback_path)
+		if src != null:
+			var src_player := src.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			if src_player != null and src_player.has_animation_library(&""):
+				base_lib = src_player.get_animation_library(&"")
+				_base_clips_cache[fallback_path] = base_lib
+			src.free()
+	if base_lib == null:
+		return
+	if _animation.has_animation_library(&""):
+		_animation.remove_animation_library(&"")
+	_animation.add_animation_library(&"", base_lib)
 
 
 func _collect_tier_surfaces(skeleton: Skeleton3D) -> void:
@@ -442,6 +513,10 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			elif tf.has("rot"):
 				w_basis = Basis.from_euler(tf["rot"])
 			var w_path: String = str(wdef.get("glb_path", ""))
+			if weapon_id == "RAWHIDE_SLING" and SLINGER_TIER_GLBS.has(clampi(weapon_tier, 1, 3)):
+				var tier_path: String = str(SLINGER_TIER_GLBS[clampi(weapon_tier, 1, 3)])
+				if ResourceLoader.exists(tier_path, "PackedScene"):
+					w_path = tier_path
 			if w_path != "" and _mount_glb(_skeleton, "Hand.R", "Weapon", w_path, tf.get("offset", GRIP_R), w_basis):
 				var w_slot := _skeleton.get_node_or_null("Weapon")
 				if w_slot != null:
@@ -529,6 +604,11 @@ func _update_clips_for_weapon(weapon_id: String) -> void:
 			_set_role_clip(&"combat", &"ClubSmash")
 		"BARBED_JAVELIN":
 			_set_role_clip(&"combat", &"JavelinCast")
+		"RAWHIDE_SLING":
+			if _animation.has_animation(&"ga/Combat_SlingRelease"):
+				_attack_clip = &"ga/Combat_SlingRelease"
+			else:
+				_set_role_clip(&"combat", &"JavelinCast")
 
 
 func sync_equipment(tier: int, armored: bool) -> void:

@@ -869,6 +869,8 @@ func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin:
 	pc._javelin_cd = 0.0
 	pc._blessing_cd = 0.0
 	_state._knockback_rng.seed = low_roll
+	leader._stun_remaining = 0.0
+	leader._stun_immunity_remaining = 5.0
 	leader.take_damage(4.0, defender, 5, club)
 	key_press(KEY_F)
 	key_press(KEY_Q)
@@ -885,6 +887,8 @@ func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin:
 	leader._physics_process(1.0 / 60.0)
 	check(not leader.is_staggered(), "The Chieftain recovers after 0.4 seconds")
 	_state._knockback_rng.seed = low_roll
+	leader._stun_remaining = 0.0
+	leader._stun_immunity_remaining = 5.0
 	leader.take_damage(4.0, defender, 5, club)
 	check(leader.is_staggered(), "The Chieftain is staggered immediately before the save")
 	pc.set_first_person(false)

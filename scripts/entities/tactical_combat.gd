@@ -154,7 +154,7 @@ static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float,
 		defender._attack_cd = minf(float(defender._attack_cd), lerpf(0.20, 0.04, skill))
 		if is_instance_valid(attacker) and attacker.has_method("_interrupt_attack_for_stagger"):
 			apply_stun(attacker, lerpf(0.55, 0.85, skill), true)
-		_play_sfx("shield_block", defender.global_position, 0.05, 0.0)
+		_play_sfx("guard_block", defender.global_position, 0.05, 0.0)
 		_popup(defender, "PARRY!", Color(0.96, 0.88, 0.50), 1.1)
 		return {"damage": 0.0, "outcome": "parry"}
 
@@ -167,12 +167,12 @@ static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float,
 	if float(defender._npc_stamina) <= GUARD_BREAK_THRESHOLD and (is_heavy_blow or float(defender._npc_stamina) <= 0.01):
 		defender._npc_parry_ready = false
 		apply_stun(defender, GUARD_BREAK_STUN_SEC, true)
-		_play_sfx("club_smash", defender.global_position, 0.06, 0.0)
+		_play_sfx("guard_break", defender.global_position, 0.06, 0.0)
 		_popup(defender, "GUARD BREAK!", Color(1.0, 0.52, 0.22), 1.18)
 		return {"damage": damage * 0.45, "outcome": "guard_break"}
 
 	defender._attack_cd = minf(float(defender._attack_cd), lerpf(0.24, 0.04, skill))
-	_play_sfx("shield_block", defender.global_position, 0.08, -1.5)
+	_play_sfx("guard_block", defender.global_position, 0.08, -1.5)
 	_popup(defender, "GUARD", Color(0.82, 0.84, 0.68), 0.95)
 	var pass_ratio: float = lerpf(0.45, 0.25, skill) if is_heavy_blow else lerpf(0.32, 0.14, skill)
 	return {"damage": damage * pass_ratio, "outcome": "guard"}
@@ -225,6 +225,7 @@ static func apply_stun(target: Node, duration: float, bypass_immunity: bool = fa
 		target._interrupt_attack_for_stagger()
 	target._ranged_aim_remaining = 0.0
 	target._ranged_aim_target = null
+	_play_sfx("stun_daze", (target as Node3D).global_position, 0.06, -1.5)
 	_popup(target as Node3D, "STUNNED!", Color(1.0, 0.86, 0.28), 1.15)
 	return true
 

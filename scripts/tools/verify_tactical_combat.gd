@@ -231,6 +231,12 @@ func _run() -> void:
 	_state.combat_command_system.select_squad(_data.WarriorClass.SLINGER)
 	_check(_state.combat_command_system.selected_warrior_class == _data.WarriorClass.SLINGER,
 		"CombatCommandSystem selects Slinger squad cleanly (default key 8)")
+	var sm: Node = root.get_node_or_null("SoundManager")
+	var has_track_b_sfx: bool = sm != null and sm.SFX_CUES.has("sling_whiz") and sm.SFX_CUES.has("sling_impact") \
+		and sm.SFX_CUES.has("guard_block") and sm.SFX_CUES.has("guard_break") and sm.SFX_CUES.has("stun_daze")
+	_check(has_track_b_sfx, "SoundManager registers all 5 promoted Track B combat OGG SFX cues")
+	_check(slinger._skinned_trial != null and slinger._skinned_trial.has_ga_clip(&"ga/Combat_SlingRelease") and slinger._skinned_trial.has_ga_clip(&"ga/Combat_Block"),
+		"Slinger rig loads promoted GA-C combat clips (Combat_SlingRelease, Combat_Block)")
 
 	# Live skirmish smoke test (60 physics frames)
 	for _f in range(60):

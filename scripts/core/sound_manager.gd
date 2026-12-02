@@ -11,7 +11,7 @@ const SFX_3D_MAX_DISTANCE := 38.0
 const SFX_3D_UNIT_SIZE := 8.0
 const COMMAND_CUE_DISTANCE := 64.0
 const COMMAND_CUE_UNIT_SIZE := 14.0
-const COMMAND_CUES := ["bow_release", "javelin_throw", "club_smash"]
+const COMMAND_CUES := ["bow_release", "javelin_throw", "club_smash", "sling_whiz"]
 const SFX_DIRECTORY := "res://assets/audio/sfx"
 const VARIANT_MANIFEST := SFX_DIRECTORY + "/variant_groups.json"
 const VOICE_POOL_SIZE := 4
@@ -38,6 +38,11 @@ const SFX_CUES := {
 	"ui_click": "res://assets/audio/sfx/ui_click.wav",
 	"animal_roar": "res://assets/audio/sfx/animal_roar.wav",
 	"footstep_grass": "res://assets/audio/sfx/footstep_grass.wav",
+	"sling_whiz": "res://assets/audio/sfx/sling_whiz.ogg",
+	"sling_impact": "res://assets/audio/sfx/sling_impact.ogg",
+	"guard_block": "res://assets/audio/sfx/guard_block.ogg",
+	"guard_break": "res://assets/audio/sfx/guard_break.ogg",
+	"stun_daze": "res://assets/audio/sfx/stun_daze.ogg",
 }
 
 const CUE_COOLDOWNS_MS := {
@@ -57,6 +62,11 @@ const CUE_COOLDOWNS_MS := {
 	"ui_click": 45,
 	"animal_roar": 90,
 	"footstep_grass": 70,
+	"sling_whiz": 60,
+	"sling_impact": 55,
+	"guard_block": 55,
+	"guard_break": 80,
+	"stun_daze": 90,
 }
 
 const MUSIC_TRACKS := {
@@ -171,7 +181,12 @@ func _init_rain_stream() -> void:
 	if ResourceLoader.exists(RAIN_OGG):
 		var loaded := load(RAIN_OGG) as AudioStream
 		if loaded != null:
-			_rain_player.stream = loaded
+			if loaded is AudioStreamOggVorbis:
+				var ogg := (loaded as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+				ogg.loop = true
+				_rain_player.stream = ogg
+			else:
+				_rain_player.stream = loaded
 			return
 	# Lightweight synthesized soft rain loop fallback (2.0s 11025 Hz mono 8-bit)
 	var rate := 11025

@@ -279,6 +279,14 @@ static func unpack(parsed: Variant) -> Dictionary:
 		if animal["pos"] == null or animal["home_pos"] == null or not GameData.WILDLIFE_DATA.has(animal["animal_type"]) \
 				or animal["animal_type"] == "SANDJAW_TYRANNOSAURUS":
 			return {}
+		if animal.has("regional_species"):
+			if typeof(animal["regional_species"]) != TYPE_STRING:
+				return {}
+			var rspec: String = str(animal["regional_species"])
+			if not rspec.is_empty():
+				var reg_cat: Variant = load("res://scripts/core/regional_wildlife_catalog.gd")
+				if reg_cat != null and not reg_cat.has_species(rspec):
+					return {}
 		if not _unpack_livestock(animal, factions, legacy_clock):
 			return {}
 		if int(animal.get("owner_faction", -1)) >= 0:

@@ -493,7 +493,7 @@ func _overlay_attack_layer(pose: Dictionary, anim_name: String, t: float) -> voi
 				pose["el_r_rot"] = Vector3(lerpf(-10.0, -58.0, rec), 0.0, 0.0)
 				pose["sh_l_rot"] = Vector3(lerpf(12.0, -10.0, rec), 0.0, 16.0)
 
-		"JAVELIN_THROW":
+		"JAVELIN_THROW", "SLING_THROW":
 			if t < 0.38:
 				var w := t / 0.38
 				pose["spine_rot"] = Vector3(_spine_hunch - 14.0 * w, 0.0, 0.0)

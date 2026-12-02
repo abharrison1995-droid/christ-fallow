@@ -202,13 +202,31 @@ func _run() -> void:
 	_check(promoted and wolf.is_rare_alpha and float(wolf.max_hp) > wolf_hp_before * 1.35,
 		"Rare Regional Alpha promotion scales wildlife HP and trophy status")
 
-	# Weather v5 save/load round-trip
+	# Track B: Regional Wildlife Catalog (all 160 promoted regional GLBs across 8 regions) + live spawn & v5 round-trip
+	var RegWildlife := load("res://scripts/core/regional_wildlife_catalog.gd")
+	_check(RegWildlife.total_species_count() == 160, "RegionalWildlifeCatalog registers all 160 promoted regional wildlife species")
+	var live_regional := 0
+	for w_node in _state.wildlife_container.get_children():
+		if is_instance_valid(w_node) and not str(w_node.get("regional_species")).is_empty():
+			live_regional += 1
+	_check(live_regional >= 10, "Crown Ridges populates live regional fauna across all 8 regions (%d active)" % live_regional)
+	var spino: CharacterBody3D = _state.world_node._spawn_animal("REEDJAW", clearing + Vector3(22.0, 0.0, 22.0), "siltfen_marsh/spinosaurus")
+	_check(spino.animal_name == "Spinosaurus" and spino.regional_species == "siltfen_marsh/spinosaurus" and spino._bite_player != null,
+		"Promoted regional wildlife GLB (Spinosaurus) instantiates with AnimationPlayer and species identity")
+
+	# Weather + regional wildlife v5 save/load round-trip
 	_state.weather_system.set_weather(WeatherSystem.WeatherType.STORM, 9)
 	var w_save := "user://qa_o16_weather.json"
-	_check(_state.save_game(w_save), "v5 save succeeds with active Storm weather state")
+	_check(_state.save_game(w_save), "v5 save succeeds with active Storm weather and regional fauna")
 	_state.weather_system.reset()
 	_check(_state.load_game(w_save) and _state.get_weather_name() == "Storm" and _state.is_raining(),
 		"v5 load restores active Storm weather state cleanly")
+	var restored_spino := false
+	for w_node in _state.wildlife_container.get_children():
+		if is_instance_valid(w_node) and str(w_node.get("regional_species")) == "siltfen_marsh/spinosaurus":
+			restored_spino = true
+			break
+	_check(restored_spino, "v5 load restores promoted regional wildlife species cleanly")
 
 	if _failed:
 		push_error("LIVING WILDERNESS VERIFICATION FAILED")

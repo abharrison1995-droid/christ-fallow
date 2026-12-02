@@ -80,7 +80,17 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		if CragBornTrial.supports_kit(trial_kit, unit.is_child):
 			var pilot := CragBornTrial.new()
 			var variant := CragBornTrial.select_body_variant(unit.gender, unit.is_child, unit.unit_id)
-			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin):
+			var regional_override := ""
+			var wants_regional: bool = (not unit.is_leader and not unit.is_caveman and (unit.faction_id in [-1, 1, 2, 3, 4] or unit.faction_id >= 7 or unit.get_meta("use_regional_outfit", false) == true))
+			if wants_regional:
+				var chosen_kit: String = str(unit.outfit_kit)
+				if unit.faction_id > 0 and unit.get_meta("use_regional_outfit", false) != true:
+					var f_kits: Array = load("res://scripts/core/generations_system.gd").LINEAGE_KITS.get(eff_lin, [])
+					if not f_kits.is_empty():
+						chosen_kit = str(f_kits[posmod(unit.faction_id, f_kits.size())])
+				if not chosen_kit.is_empty():
+					regional_override = CragBornTrial.regional_body_path(chosen_kit, unit.gender, unit.is_child)
+			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override):
 				pilot.name = "SkinnedLineageLeader" if unit.is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
 				unit.add_child(pilot)
 				unit._skinned_trial = pilot
@@ -711,11 +721,16 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	unit._animator.advance_action_timers(delta)
 	var anim_state := "IDLE"
 	if unit._stun_remaining > 0.0:
-		anim_state = "DAMAGE_HEAVY"
+		anim_state = "STUNNED"
 	elif unit._animator.is_taking_damage() and (unit._skinned_hit_priority or not unit._animator.is_attacking()):
 		anim_state = "DAMAGE_HEAVY"
 	elif unit._ranged_aim_remaining > 0.0:
-		anim_state = "BOW_SHOOT" if unit.projectile_type == "ARROW" else "JAVELIN_THROW"
+		if unit.projectile_type == "ARROW":
+			anim_state = "BOW_DRAW"
+		elif unit.projectile_type == "SLING_STONE":
+			anim_state = "SLING_SPIN"
+		else:
+			anim_state = "JAVELIN_AIM"
 	elif unit._animator.is_attacking():
 		if unit._active_attack_anim != "":
 			anim_state = unit._active_attack_anim
@@ -728,8 +743,12 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	elif unit._npc_guard_remaining > 0.0:
 		anim_state = "NPC_GUARD"
 	elif unit._is_working_this_frame:
-		if unit._work_activity == UnitAIRoutines.WorkActivity.PRAY:
+		if unit._work_activity == UnitAIRoutines.WorkActivity.IDLE:
+			anim_state = "TOOL_SWING"
+		elif unit._work_activity == UnitAIRoutines.WorkActivity.PRAY:
 			anim_state = "WORK_PRAY"
+		elif unit._work_activity == UnitAIRoutines.WorkActivity.FISH:
+			anim_state = "WORK_FISH"
 		elif unit._work_activity == UnitAIRoutines.WorkActivity.CRAFT:
 			anim_state = "WORK_CRAFT"
 		elif unit._work_activity == UnitAIRoutines.WorkActivity.BUILD:
@@ -744,6 +763,8 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			anim_state = "WORK_FORAGE"
 		else:
 			anim_state = str(cdef.get("work_anim", "WORK_BUILD"))
+	elif unit.is_crouching and not unit._mounted:
+		anim_state = "STALK_CROUCH_WALK" if horiz_speed > 0.25 else "STALK_CROUCH"
 	elif horiz_speed > 0.25 and not unit._mounted:
 		if float(unit._carry_amount) > 0.0:
 			anim_state = "CARRY_HEAVY"
@@ -760,10 +781,17 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
 		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread)
 	elif not unit._mounted and not unit._skinned_trial.last_update_deferred:
+		var playing_ga: bool = String(unit._skinned_trial._current_clip).begins_with("ga/")
 		if unit.is_crouching and not unit._animator.is_attacking():
-			unit._skinned_trial.apply_living_pose("STALK_CROUCH", GameState.wound_visual_time + float(unit.unit_id) * 0.73)
+			if playing_ga:
+				unit._skinned_trial.last_living_pose = "STALK_CROUCH"
+			else:
+				unit._skinned_trial.apply_living_pose("STALK_CROUCH", GameState.wound_visual_time + float(unit.unit_id) * 0.73)
 		elif anim_state.begins_with("RELAX_") or anim_state.begins_with("WORK_") or anim_state == "CARRY_HEAVY":
-			unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
+			if playing_ga:
+				unit._skinned_trial.last_living_pose = anim_state
+			else:
+				unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
 
 
 static func animate_dead_corpse(unit: CharacterBody3D, delta: float) -> void:

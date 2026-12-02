@@ -834,7 +834,7 @@ static func fire_javelin_at(u: Node, aim_pos: Vector3, dmg: float) -> void:
 
 static func fire_sling_stone_at(u: Node, aim_pos: Vector3, dmg: float) -> void:
 	var pos: Vector3 = (u as Node3D).global_position
-	_play_sfx_3d("javelin_throw", pos, 0.14, -3.5)
+	_play_sfx_3d("sling_whiz", pos, 0.10, -2.5)
 	Projectile3D.spawn(u, int(u.faction_id), pos + Vector3(0.0, 1.40 + float(u._rider_lift), 0.0), aim_pos, dmg, 33.0, "SLING_STONE", int(u.weapon_tier), false)
 
 

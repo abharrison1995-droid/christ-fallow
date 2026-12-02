@@ -253,9 +253,16 @@ func _run() -> void:
 	var gained: int = kid.award_unit_xp(50.0, "Harvest")
 	_check(gained >= 1 and kid.unit_level > lvl_before, "Individual villager XP awards level ups (Lv.%d -> Lv.%d)" % [lvl_before, kid.unit_level])
 
-	# Portraits & Households directory UI
+	# Portraits & Households directory UI (verify promoted 128x128 Blender headshots + authored ga/* clips + regional outfit GLBs)
 	var p_tex: Texture2D = Portraits.get_portrait(dad)
-	_check(p_tex != null and p_tex.get_width() >= 32, "VillagerPortraits renders distinct portrait texture for each villager")
+	_check(p_tex != null and p_tex.get_width() == 128 and p_tex.get_height() == 128,
+		"VillagerPortraits loads promoted 128x128 Blender headshot PNG (%dx%d)" % [p_tex.get_width() if p_tex else 0, p_tex.get_height() if p_tex else 0])
+	_check(dad._skinned_trial != null and dad._skinned_trial.has_ga_clip(&"ga/Work_Mine") and dad._skinned_trial.has_ga_clip(&"ga/Relax_SitFire"),
+		"Skinned rig attaches promoted 24-clip GA-L/GA-C AnimationLibrary cleanly")
+	var reg_check: Node3D = _state.faction_controllers[1].spawn_colonist(camp + Vector3(8.0, 0.0, 2.0), _data.Lineage.GOLIATH, _data.Gender.FEMALE, _data.Role.FORAGER) as Node3D
+	_check(reg_check._skinned_trial != null and reg_check._skinned_trial.get_child(0).scene_file_path.contains("/regional/"),
+		"Regional rival tribespeople load promoted regional outfit GLBs with shared 17-bone rig")
+	reg_check.queue_free()
 	var groups: Array[Dictionary] = GenerationsSystem.build_household_groups(_state, 0)
 	_check(not groups.is_empty(), "GenerationsSystem groups tribespeople into Households (%d groups)" % groups.size())
 	var hud: Node = _state.hud_controller

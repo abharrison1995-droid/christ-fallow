@@ -525,18 +525,76 @@ func set_hand_mounts_visible(vis: bool) -> void:
 			slot.visible = vis
 
 
+func _ga_or(ga_clip: StringName, fallback: StringName) -> StringName:
+	if _animation != null and _animation.has_animation(ga_clip):
+		return ga_clip
+	return fallback
+
+
+func has_ga_clip(clip_name: StringName) -> bool:
+	return _animation != null and _animation.has_animation(clip_name)
+
+
 func _resolve_clip(anim_state: String) -> StringName:
 	match anim_state:
 		"WALK", "KITE":
 			return _walk_clip
 		"TOOL_SWING":
 			return &"Work"
+		"WORK_CHOP":
+			return _ga_or(&"ga/Work_Woodchop", &"Work")
+		"WORK_MINE":
+			return _ga_or(&"ga/Work_Mine", &"Work")
+		"WORK_FARM":
+			return _ga_or(&"ga/Work_Hoe", &"Work")
+		"WORK_FORAGE":
+			return _ga_or(&"ga/Work_Harvest", &"Work")
+		"WORK_FISH":
+			return _ga_or(&"ga/Work_Fish", &"Work")
+		"WORK_CRAFT":
+			return _ga_or(&"ga/Work_Craft", &"Work")
+		"WORK_BUILD":
+			return _ga_or(&"ga/Work_Build", &"Work")
+		"CARRY_HEAVY":
+			return _ga_or(&"ga/Work_Carry", _walk_clip)
+		"RELAX_SIT":
+			return _ga_or(&"ga/Relax_SitFire", _idle_clip)
+		"RELAX_SLEEP":
+			return _ga_or(&"ga/Relax_Sleep", _idle_clip)
+		"RELAX_EAT":
+			return _ga_or(&"ga/Relax_Eat", _idle_clip)
+		"RELAX_TALK", "RELAX_LISTEN":
+			return _ga_or(&"ga/Relax_Chat", _idle_clip)
+		"RELAX_STRETCH", "RELAX_LEAN":
+			return _ga_or(&"ga/Relax_Stretch", _idle_clip)
+		"STALK_CROUCH":
+			return _ga_or(&"ga/Stealth_CrouchIdle", _idle_clip)
+		"STALK_CROUCH_WALK":
+			return _ga_or(&"ga/Stealth_CrouchWalk", _walk_clip)
+		"GUARD_BREAK":
+			return _ga_or(&"ga/Combat_GuardBreak", &"Hit")
+		"STUNNED":
+			return _ga_or(&"ga/Combat_Stunned", &"Hit")
+		"STRAFE_L":
+			return _ga_or(&"ga/Combat_StrafeL", _walk_clip)
+		"STRAFE_R":
+			return _ga_or(&"ga/Combat_StrafeR", _walk_clip)
+		"BOW_DRAW":
+			return _ga_or(&"ga/Combat_BowDraw", _attack_clip)
+		"JAVELIN_AIM":
+			return _ga_or(&"ga/Combat_JavelinThrow", _attack_clip)
+		"SLING_SPIN":
+			return _ga_or(&"ga/Combat_SlingSpin", _idle_clip)
+		"SLING_THROW":
+			return _ga_or(&"ga/Combat_SlingRelease", _attack_clip)
 		"SPEAR_THRUST", "DUAL_SLASH", "BOW_SHOT", "HEAVY_SMASH", "JAVELIN_THROW", "LEADER_CLEAVE", "SHAMAN_CAST", "UNARMED_PUNCH":
 			return _attack_clip
 		"WOUNDED":
 			return &"Wounded"
 		"NPC_GUARD":
-			if _animation.has_animation(&"GuardIdle"):
+			if _animation != null and _animation.has_animation(&"ga/Combat_Block"):
+				return &"ga/Combat_Block"
+			if _animation != null and _animation.has_animation(&"GuardIdle"):
 				return &"GuardIdle"
 			return _idle_clip
 	if anim_state.begins_with("WORK_"):
@@ -549,7 +607,9 @@ func _resolve_clip(anim_state: String) -> StringName:
 
 
 func _is_oneshot_clip(clip: StringName) -> bool:
-	return clip == _attack_clip or clip == &"Hit" or clip == &"Death"
+	return clip == _attack_clip or clip == &"Hit" or clip == &"Death" \
+		or clip == &"ga/Combat_GuardBreak" or clip == &"ga/Combat_BowDraw" \
+		or clip == &"ga/Combat_JavelinThrow" or clip == &"ga/Combat_SlingRelease"
 
 
 func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0,
@@ -623,8 +683,8 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 				_animation.advance(dt + _deferred_oneshot_time)
 				_deferred_oneshot_time = 0.0
 	else:
-		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if target_clip == _walk_clip else 1.0
-		var is_loop_deferrable := anim_state in ["IDLE", "WALK", "KITE", "NPC_GUARD", "WOUNDED"] or anim_state.begins_with("WORK_")
+		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if (target_clip == _walk_clip or target_clip == &"ga/Work_Carry" or target_clip == &"ga/Stealth_CrouchWalk") else 1.0
+		var is_loop_deferrable := anim_state in ["IDLE", "WALK", "KITE", "NPC_GUARD", "WOUNDED", "CARRY_HEAVY", "STUNNED", "STALK_CROUCH", "STALK_CROUCH_WALK"] or anim_state.begins_with("WORK_") or anim_state.begins_with("RELAX_")
 		if need_start or _animation.current_animation != target_clip:
 			_loop_blend_remaining = LOOP_BLEND_DURATION if _animation.is_playing() else 0.0
 			_animation.play(target_clip, LOOP_BLEND_DURATION)

@@ -1,0 +1,1648 @@
+{
+  "schema": "christ_fallow.portraits.v1",
+  "pack": "O14F villager headshots",
+  "render": {
+    "engine": "Cycles CPU",
+    "blender": "4.5.16 LTS",
+    "size": 128,
+    "samples": 48,
+    "pose": "Idle-loop frame 1",
+    "view": "three-quarter left, transparent"
+  },
+  "count": 96,
+  "portraits": [
+    {
+      "id": "awakening_valley/hearth_weave_man",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "hearth_weave",
+      "age": "man",
+      "slug": "hearth_weave_man",
+      "portrait": "01-awakening-valley/hearth_weave_man.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/hearth_weave_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/hearth_weave_man.png"
+    },
+    {
+      "id": "awakening_valley/hearth_weave_woman",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "hearth_weave",
+      "age": "woman",
+      "slug": "hearth_weave_woman",
+      "portrait": "01-awakening-valley/hearth_weave_woman.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/hearth_weave_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/hearth_weave_woman.png"
+    },
+    {
+      "id": "awakening_valley/hearth_weave_child",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "hearth_weave",
+      "age": "child",
+      "slug": "hearth_weave_child",
+      "portrait": "01-awakening-valley/hearth_weave_child.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/hearth_weave_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/hearth_weave_child.png"
+    },
+    {
+      "id": "awakening_valley/meadow_hide_man",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "meadow_hide",
+      "age": "man",
+      "slug": "meadow_hide_man",
+      "portrait": "01-awakening-valley/meadow_hide_man.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/meadow_hide_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/meadow_hide_man.png"
+    },
+    {
+      "id": "awakening_valley/meadow_hide_woman",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "meadow_hide",
+      "age": "woman",
+      "slug": "meadow_hide_woman",
+      "portrait": "01-awakening-valley/meadow_hide_woman.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/meadow_hide_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/meadow_hide_woman.png"
+    },
+    {
+      "id": "awakening_valley/meadow_hide_child",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "meadow_hide",
+      "age": "child",
+      "slug": "meadow_hide_child",
+      "portrait": "01-awakening-valley/meadow_hide_child.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/meadow_hide_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/meadow_hide_child.png"
+    },
+    {
+      "id": "awakening_valley/river_clay_man",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "river_clay",
+      "age": "man",
+      "slug": "river_clay_man",
+      "portrait": "01-awakening-valley/river_clay_man.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/river_clay_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/river_clay_man.png"
+    },
+    {
+      "id": "awakening_valley/river_clay_woman",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "river_clay",
+      "age": "woman",
+      "slug": "river_clay_woman",
+      "portrait": "01-awakening-valley/river_clay_woman.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/river_clay_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/river_clay_woman.png"
+    },
+    {
+      "id": "awakening_valley/river_clay_child",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "river_clay",
+      "age": "child",
+      "slug": "river_clay_child",
+      "portrait": "01-awakening-valley/river_clay_child.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/river_clay_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/river_clay_child.png"
+    },
+    {
+      "id": "awakening_valley/split_antler_man",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "split_antler",
+      "age": "man",
+      "slug": "split_antler_man",
+      "portrait": "01-awakening-valley/split_antler_man.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/split_antler_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/split_antler_man.png"
+    },
+    {
+      "id": "awakening_valley/split_antler_woman",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "split_antler",
+      "age": "woman",
+      "slug": "split_antler_woman",
+      "portrait": "01-awakening-valley/split_antler_woman.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/split_antler_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/split_antler_woman.png"
+    },
+    {
+      "id": "awakening_valley/split_antler_child",
+      "region_id": "awakening_valley",
+      "region": "Awakening Valley",
+      "region_folder": "01-awakening-valley",
+      "lineage": "crag_born",
+      "outfit_kit": "split_antler",
+      "age": "child",
+      "slug": "split_antler_child",
+      "portrait": "01-awakening-valley/split_antler_child.png",
+      "source_glb": "01-awakening-valley/models/tribespeople/split_antler_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/01-awakening-valley/split_antler_child.png"
+    },
+    {
+      "id": "sunbough_forest/barkwrap_man",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "barkwrap",
+      "age": "man",
+      "slug": "barkwrap_man",
+      "portrait": "02-sunbough-forest/barkwrap_man.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/barkwrap_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/barkwrap_man.png"
+    },
+    {
+      "id": "sunbough_forest/barkwrap_woman",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "barkwrap",
+      "age": "woman",
+      "slug": "barkwrap_woman",
+      "portrait": "02-sunbough-forest/barkwrap_woman.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/barkwrap_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/barkwrap_woman.png"
+    },
+    {
+      "id": "sunbough_forest/barkwrap_child",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "barkwrap",
+      "age": "child",
+      "slug": "barkwrap_child",
+      "portrait": "02-sunbough-forest/barkwrap_child.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/barkwrap_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/barkwrap_child.png"
+    },
+    {
+      "id": "sunbough_forest/feather_stitch_man",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "feather_stitch",
+      "age": "man",
+      "slug": "feather_stitch_man",
+      "portrait": "02-sunbough-forest/feather_stitch_man.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/feather_stitch_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/feather_stitch_man.png"
+    },
+    {
+      "id": "sunbough_forest/feather_stitch_woman",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "feather_stitch",
+      "age": "woman",
+      "slug": "feather_stitch_woman",
+      "portrait": "02-sunbough-forest/feather_stitch_woman.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/feather_stitch_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/feather_stitch_woman.png"
+    },
+    {
+      "id": "sunbough_forest/feather_stitch_child",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "feather_stitch",
+      "age": "child",
+      "slug": "feather_stitch_child",
+      "portrait": "02-sunbough-forest/feather_stitch_child.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/feather_stitch_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/feather_stitch_child.png"
+    },
+    {
+      "id": "sunbough_forest/leaf_fringe_man",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "leaf_fringe",
+      "age": "man",
+      "slug": "leaf_fringe_man",
+      "portrait": "02-sunbough-forest/leaf_fringe_man.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/leaf_fringe_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/leaf_fringe_man.png"
+    },
+    {
+      "id": "sunbough_forest/leaf_fringe_woman",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "leaf_fringe",
+      "age": "woman",
+      "slug": "leaf_fringe_woman",
+      "portrait": "02-sunbough-forest/leaf_fringe_woman.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/leaf_fringe_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/leaf_fringe_woman.png"
+    },
+    {
+      "id": "sunbough_forest/leaf_fringe_child",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "leaf_fringe",
+      "age": "child",
+      "slug": "leaf_fringe_child",
+      "portrait": "02-sunbough-forest/leaf_fringe_child.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/leaf_fringe_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/leaf_fringe_child.png"
+    },
+    {
+      "id": "sunbough_forest/sun_ochre_man",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "sun_ochre",
+      "age": "man",
+      "slug": "sun_ochre_man",
+      "portrait": "02-sunbough-forest/sun_ochre_man.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/sun_ochre_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/sun_ochre_man.png"
+    },
+    {
+      "id": "sunbough_forest/sun_ochre_woman",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "sun_ochre",
+      "age": "woman",
+      "slug": "sun_ochre_woman",
+      "portrait": "02-sunbough-forest/sun_ochre_woman.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/sun_ochre_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/sun_ochre_woman.png"
+    },
+    {
+      "id": "sunbough_forest/sun_ochre_child",
+      "region_id": "sunbough_forest",
+      "region": "Sunbough Forest",
+      "region_folder": "02-sunbough-forest",
+      "lineage": "stalker",
+      "outfit_kit": "sun_ochre",
+      "age": "child",
+      "slug": "sun_ochre_child",
+      "portrait": "02-sunbough-forest/sun_ochre_child.png",
+      "source_glb": "02-sunbough-forest/models/tribespeople/sun_ochre_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/02-sunbough-forest/sun_ochre_child.png"
+    },
+    {
+      "id": "reedwater_shore/mud_stripe_man",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "mud_stripe",
+      "age": "man",
+      "slug": "mud_stripe_man",
+      "portrait": "03-reedwater-shore/mud_stripe_man.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/mud_stripe_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/mud_stripe_man.png"
+    },
+    {
+      "id": "reedwater_shore/mud_stripe_woman",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "mud_stripe",
+      "age": "woman",
+      "slug": "mud_stripe_woman",
+      "portrait": "03-reedwater-shore/mud_stripe_woman.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/mud_stripe_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/mud_stripe_woman.png"
+    },
+    {
+      "id": "reedwater_shore/mud_stripe_child",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "mud_stripe",
+      "age": "child",
+      "slug": "mud_stripe_child",
+      "portrait": "03-reedwater-shore/mud_stripe_child.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/mud_stripe_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/mud_stripe_child.png"
+    },
+    {
+      "id": "reedwater_shore/net_stitch_man",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "net_stitch",
+      "age": "man",
+      "slug": "net_stitch_man",
+      "portrait": "03-reedwater-shore/net_stitch_man.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/net_stitch_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/net_stitch_man.png"
+    },
+    {
+      "id": "reedwater_shore/net_stitch_woman",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "net_stitch",
+      "age": "woman",
+      "slug": "net_stitch_woman",
+      "portrait": "03-reedwater-shore/net_stitch_woman.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/net_stitch_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/net_stitch_woman.png"
+    },
+    {
+      "id": "reedwater_shore/net_stitch_child",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "net_stitch",
+      "age": "child",
+      "slug": "net_stitch_child",
+      "portrait": "03-reedwater-shore/net_stitch_child.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/net_stitch_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/net_stitch_child.png"
+    },
+    {
+      "id": "reedwater_shore/rush_weave_man",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "rush_weave",
+      "age": "man",
+      "slug": "rush_weave_man",
+      "portrait": "03-reedwater-shore/rush_weave_man.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/rush_weave_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/rush_weave_man.png"
+    },
+    {
+      "id": "reedwater_shore/rush_weave_woman",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "rush_weave",
+      "age": "woman",
+      "slug": "rush_weave_woman",
+      "portrait": "03-reedwater-shore/rush_weave_woman.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/rush_weave_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/rush_weave_woman.png"
+    },
+    {
+      "id": "reedwater_shore/rush_weave_child",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "rush_weave",
+      "age": "child",
+      "slug": "rush_weave_child",
+      "portrait": "03-reedwater-shore/rush_weave_child.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/rush_weave_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/rush_weave_child.png"
+    },
+    {
+      "id": "reedwater_shore/shell_cord_man",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "shell_cord",
+      "age": "man",
+      "slug": "shell_cord_man",
+      "portrait": "03-reedwater-shore/shell_cord_man.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/shell_cord_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/shell_cord_man.png"
+    },
+    {
+      "id": "reedwater_shore/shell_cord_woman",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "shell_cord",
+      "age": "woman",
+      "slug": "shell_cord_woman",
+      "portrait": "03-reedwater-shore/shell_cord_woman.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/shell_cord_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/shell_cord_woman.png"
+    },
+    {
+      "id": "reedwater_shore/shell_cord_child",
+      "region_id": "reedwater_shore",
+      "region": "Reedwater Shore",
+      "region_folder": "03-reedwater-shore",
+      "lineage": "swift_kin",
+      "outfit_kit": "shell_cord",
+      "age": "child",
+      "slug": "shell_cord_child",
+      "portrait": "03-reedwater-shore/shell_cord_child.png",
+      "source_glb": "03-reedwater-shore/models/tribespeople/shell_cord_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/03-reedwater-shore/shell_cord_child.png"
+    },
+    {
+      "id": "earthroot_highlands/fleece_wrap_man",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "fleece_wrap",
+      "age": "man",
+      "slug": "fleece_wrap_man",
+      "portrait": "04-earthroot-highlands/fleece_wrap_man.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/fleece_wrap_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/fleece_wrap_man.png"
+    },
+    {
+      "id": "earthroot_highlands/fleece_wrap_woman",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "fleece_wrap",
+      "age": "woman",
+      "slug": "fleece_wrap_woman",
+      "portrait": "04-earthroot-highlands/fleece_wrap_woman.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/fleece_wrap_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/fleece_wrap_woman.png"
+    },
+    {
+      "id": "earthroot_highlands/fleece_wrap_child",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "fleece_wrap",
+      "age": "child",
+      "slug": "fleece_wrap_child",
+      "portrait": "04-earthroot-highlands/fleece_wrap_child.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/fleece_wrap_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/fleece_wrap_child.png"
+    },
+    {
+      "id": "earthroot_highlands/flint_clasp_man",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "flint_clasp",
+      "age": "man",
+      "slug": "flint_clasp_man",
+      "portrait": "04-earthroot-highlands/flint_clasp_man.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/flint_clasp_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/flint_clasp_man.png"
+    },
+    {
+      "id": "earthroot_highlands/flint_clasp_woman",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "flint_clasp",
+      "age": "woman",
+      "slug": "flint_clasp_woman",
+      "portrait": "04-earthroot-highlands/flint_clasp_woman.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/flint_clasp_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/flint_clasp_woman.png"
+    },
+    {
+      "id": "earthroot_highlands/flint_clasp_child",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "flint_clasp",
+      "age": "child",
+      "slug": "flint_clasp_child",
+      "portrait": "04-earthroot-highlands/flint_clasp_child.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/flint_clasp_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/flint_clasp_child.png"
+    },
+    {
+      "id": "earthroot_highlands/ochre_seam_man",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "ochre_seam",
+      "age": "man",
+      "slug": "ochre_seam_man",
+      "portrait": "04-earthroot-highlands/ochre_seam_man.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/ochre_seam_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/ochre_seam_man.png"
+    },
+    {
+      "id": "earthroot_highlands/ochre_seam_woman",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "ochre_seam",
+      "age": "woman",
+      "slug": "ochre_seam_woman",
+      "portrait": "04-earthroot-highlands/ochre_seam_woman.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/ochre_seam_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/ochre_seam_woman.png"
+    },
+    {
+      "id": "earthroot_highlands/ochre_seam_child",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "ochre_seam",
+      "age": "child",
+      "slug": "ochre_seam_child",
+      "portrait": "04-earthroot-highlands/ochre_seam_child.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/ochre_seam_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/ochre_seam_child.png"
+    },
+    {
+      "id": "earthroot_highlands/stone_beads_man",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "stone_beads",
+      "age": "man",
+      "slug": "stone_beads_man",
+      "portrait": "04-earthroot-highlands/stone_beads_man.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/stone_beads_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/stone_beads_man.png"
+    },
+    {
+      "id": "earthroot_highlands/stone_beads_woman",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "stone_beads",
+      "age": "woman",
+      "slug": "stone_beads_woman",
+      "portrait": "04-earthroot-highlands/stone_beads_woman.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/stone_beads_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/stone_beads_woman.png"
+    },
+    {
+      "id": "earthroot_highlands/stone_beads_child",
+      "region_id": "earthroot_highlands",
+      "region": "Earthroot Highlands",
+      "region_folder": "04-earthroot-highlands",
+      "lineage": "crag_born",
+      "outfit_kit": "stone_beads",
+      "age": "child",
+      "slug": "stone_beads_child",
+      "portrait": "04-earthroot-highlands/stone_beads_child.png",
+      "source_glb": "04-earthroot-highlands/models/tribespeople/stone_beads_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/04-earthroot-highlands/stone_beads_child.png"
+    },
+    {
+      "id": "splitstone_canyon/chert_flakes_man",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "chert_flakes",
+      "age": "man",
+      "slug": "chert_flakes_man",
+      "portrait": "05-splitstone-canyon/chert_flakes_man.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/chert_flakes_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/chert_flakes_man.png"
+    },
+    {
+      "id": "splitstone_canyon/chert_flakes_woman",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "chert_flakes",
+      "age": "woman",
+      "slug": "chert_flakes_woman",
+      "portrait": "05-splitstone-canyon/chert_flakes_woman.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/chert_flakes_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/chert_flakes_woman.png"
+    },
+    {
+      "id": "splitstone_canyon/chert_flakes_child",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "chert_flakes",
+      "age": "child",
+      "slug": "chert_flakes_child",
+      "portrait": "05-splitstone-canyon/chert_flakes_child.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/chert_flakes_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/chert_flakes_child.png"
+    },
+    {
+      "id": "splitstone_canyon/ember_beads_man",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "ember_beads",
+      "age": "man",
+      "slug": "ember_beads_man",
+      "portrait": "05-splitstone-canyon/ember_beads_man.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/ember_beads_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/ember_beads_man.png"
+    },
+    {
+      "id": "splitstone_canyon/ember_beads_woman",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "ember_beads",
+      "age": "woman",
+      "slug": "ember_beads_woman",
+      "portrait": "05-splitstone-canyon/ember_beads_woman.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/ember_beads_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/ember_beads_woman.png"
+    },
+    {
+      "id": "splitstone_canyon/ember_beads_child",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "ember_beads",
+      "age": "child",
+      "slug": "ember_beads_child",
+      "portrait": "05-splitstone-canyon/ember_beads_child.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/ember_beads_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/ember_beads_child.png"
+    },
+    {
+      "id": "splitstone_canyon/ochre_lines_man",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "ochre_lines",
+      "age": "man",
+      "slug": "ochre_lines_man",
+      "portrait": "05-splitstone-canyon/ochre_lines_man.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/ochre_lines_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/ochre_lines_man.png"
+    },
+    {
+      "id": "splitstone_canyon/ochre_lines_woman",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "ochre_lines",
+      "age": "woman",
+      "slug": "ochre_lines_woman",
+      "portrait": "05-splitstone-canyon/ochre_lines_woman.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/ochre_lines_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/ochre_lines_woman.png"
+    },
+    {
+      "id": "splitstone_canyon/ochre_lines_child",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "ochre_lines",
+      "age": "child",
+      "slug": "ochre_lines_child",
+      "portrait": "05-splitstone-canyon/ochre_lines_child.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/ochre_lines_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/ochre_lines_child.png"
+    },
+    {
+      "id": "splitstone_canyon/rim_cloak_man",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "rim_cloak",
+      "age": "man",
+      "slug": "rim_cloak_man",
+      "portrait": "05-splitstone-canyon/rim_cloak_man.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/rim_cloak_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/rim_cloak_man.png"
+    },
+    {
+      "id": "splitstone_canyon/rim_cloak_woman",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "rim_cloak",
+      "age": "woman",
+      "slug": "rim_cloak_woman",
+      "portrait": "05-splitstone-canyon/rim_cloak_woman.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/rim_cloak_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/rim_cloak_woman.png"
+    },
+    {
+      "id": "splitstone_canyon/rim_cloak_child",
+      "region_id": "splitstone_canyon",
+      "region": "Splitstone Canyon",
+      "region_folder": "05-splitstone-canyon",
+      "lineage": "ash_walker",
+      "outfit_kit": "rim_cloak",
+      "age": "child",
+      "slug": "rim_cloak_child",
+      "portrait": "05-splitstone-canyon/rim_cloak_child.png",
+      "source_glb": "05-splitstone-canyon/models/tribespeople/rim_cloak_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/05-splitstone-canyon/rim_cloak_child.png"
+    },
+    {
+      "id": "crown_peaks/bone_toggles_man",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "bone_toggles",
+      "age": "man",
+      "slug": "bone_toggles_man",
+      "portrait": "06-crown-peaks/bone_toggles_man.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/bone_toggles_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/bone_toggles_man.png"
+    },
+    {
+      "id": "crown_peaks/bone_toggles_woman",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "bone_toggles",
+      "age": "woman",
+      "slug": "bone_toggles_woman",
+      "portrait": "06-crown-peaks/bone_toggles_woman.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/bone_toggles_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/bone_toggles_woman.png"
+    },
+    {
+      "id": "crown_peaks/bone_toggles_child",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "bone_toggles",
+      "age": "child",
+      "slug": "bone_toggles_child",
+      "portrait": "06-crown-peaks/bone_toggles_child.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/bone_toggles_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/bone_toggles_child.png"
+    },
+    {
+      "id": "crown_peaks/grey_pelt_man",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "grey_pelt",
+      "age": "man",
+      "slug": "grey_pelt_man",
+      "portrait": "06-crown-peaks/grey_pelt_man.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/grey_pelt_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/grey_pelt_man.png"
+    },
+    {
+      "id": "crown_peaks/grey_pelt_woman",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "grey_pelt",
+      "age": "woman",
+      "slug": "grey_pelt_woman",
+      "portrait": "06-crown-peaks/grey_pelt_woman.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/grey_pelt_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/grey_pelt_woman.png"
+    },
+    {
+      "id": "crown_peaks/grey_pelt_child",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "grey_pelt",
+      "age": "child",
+      "slug": "grey_pelt_child",
+      "portrait": "06-crown-peaks/grey_pelt_child.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/grey_pelt_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/grey_pelt_child.png"
+    },
+    {
+      "id": "crown_peaks/white_stitch_man",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "white_stitch",
+      "age": "man",
+      "slug": "white_stitch_man",
+      "portrait": "06-crown-peaks/white_stitch_man.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/white_stitch_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/white_stitch_man.png"
+    },
+    {
+      "id": "crown_peaks/white_stitch_woman",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "white_stitch",
+      "age": "woman",
+      "slug": "white_stitch_woman",
+      "portrait": "06-crown-peaks/white_stitch_woman.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/white_stitch_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/white_stitch_woman.png"
+    },
+    {
+      "id": "crown_peaks/white_stitch_child",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "white_stitch",
+      "age": "child",
+      "slug": "white_stitch_child",
+      "portrait": "06-crown-peaks/white_stitch_child.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/white_stitch_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/white_stitch_child.png"
+    },
+    {
+      "id": "crown_peaks/wind_wrap_man",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "wind_wrap",
+      "age": "man",
+      "slug": "wind_wrap_man",
+      "portrait": "06-crown-peaks/wind_wrap_man.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/wind_wrap_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/wind_wrap_man.png"
+    },
+    {
+      "id": "crown_peaks/wind_wrap_woman",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "wind_wrap",
+      "age": "woman",
+      "slug": "wind_wrap_woman",
+      "portrait": "06-crown-peaks/wind_wrap_woman.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/wind_wrap_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/wind_wrap_woman.png"
+    },
+    {
+      "id": "crown_peaks/wind_wrap_child",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "06-crown-peaks",
+      "lineage": "caveman",
+      "outfit_kit": "wind_wrap",
+      "age": "child",
+      "slug": "wind_wrap_child",
+      "portrait": "06-crown-peaks/wind_wrap_child.png",
+      "source_glb": "06-crown-peaks/models/tribespeople/wind_wrap_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/06-crown-peaks/wind_wrap_child.png"
+    },
+    {
+      "id": "embercrest_badlands/ash_dust_man",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "ash_dust",
+      "age": "man",
+      "slug": "ash_dust_man",
+      "portrait": "07-embercrest-badlands/ash_dust_man.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/ash_dust_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/ash_dust_man.png"
+    },
+    {
+      "id": "embercrest_badlands/ash_dust_woman",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "ash_dust",
+      "age": "woman",
+      "slug": "ash_dust_woman",
+      "portrait": "07-embercrest-badlands/ash_dust_woman.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/ash_dust_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/ash_dust_woman.png"
+    },
+    {
+      "id": "embercrest_badlands/ash_dust_child",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "ash_dust",
+      "age": "child",
+      "slug": "ash_dust_child",
+      "portrait": "07-embercrest-badlands/ash_dust_child.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/ash_dust_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/ash_dust_child.png"
+    },
+    {
+      "id": "embercrest_badlands/obsidian_cord_man",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "obsidian_cord",
+      "age": "man",
+      "slug": "obsidian_cord_man",
+      "portrait": "07-embercrest-badlands/obsidian_cord_man.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/obsidian_cord_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/obsidian_cord_man.png"
+    },
+    {
+      "id": "embercrest_badlands/obsidian_cord_woman",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "obsidian_cord",
+      "age": "woman",
+      "slug": "obsidian_cord_woman",
+      "portrait": "07-embercrest-badlands/obsidian_cord_woman.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/obsidian_cord_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/obsidian_cord_woman.png"
+    },
+    {
+      "id": "embercrest_badlands/obsidian_cord_child",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "obsidian_cord",
+      "age": "child",
+      "slug": "obsidian_cord_child",
+      "portrait": "07-embercrest-badlands/obsidian_cord_child.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/obsidian_cord_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/obsidian_cord_child.png"
+    },
+    {
+      "id": "embercrest_badlands/red_hide_man",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "red_hide",
+      "age": "man",
+      "slug": "red_hide_man",
+      "portrait": "07-embercrest-badlands/red_hide_man.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/red_hide_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/red_hide_man.png"
+    },
+    {
+      "id": "embercrest_badlands/red_hide_woman",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "red_hide",
+      "age": "woman",
+      "slug": "red_hide_woman",
+      "portrait": "07-embercrest-badlands/red_hide_woman.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/red_hide_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/red_hide_woman.png"
+    },
+    {
+      "id": "embercrest_badlands/red_hide_child",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "red_hide",
+      "age": "child",
+      "slug": "red_hide_child",
+      "portrait": "07-embercrest-badlands/red_hide_child.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/red_hide_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/red_hide_child.png"
+    },
+    {
+      "id": "embercrest_badlands/tusk_toggle_man",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "tusk_toggle",
+      "age": "man",
+      "slug": "tusk_toggle_man",
+      "portrait": "07-embercrest-badlands/tusk_toggle_man.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/tusk_toggle_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/tusk_toggle_man.png"
+    },
+    {
+      "id": "embercrest_badlands/tusk_toggle_woman",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "tusk_toggle",
+      "age": "woman",
+      "slug": "tusk_toggle_woman",
+      "portrait": "07-embercrest-badlands/tusk_toggle_woman.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/tusk_toggle_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/tusk_toggle_woman.png"
+    },
+    {
+      "id": "embercrest_badlands/tusk_toggle_child",
+      "region_id": "embercrest_badlands",
+      "region": "Embercrest Badlands",
+      "region_folder": "07-embercrest-badlands",
+      "lineage": "goliath",
+      "outfit_kit": "tusk_toggle",
+      "age": "child",
+      "slug": "tusk_toggle_child",
+      "portrait": "07-embercrest-badlands/tusk_toggle_child.png",
+      "source_glb": "07-embercrest-badlands/models/tribespeople/tusk_toggle_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/07-embercrest-badlands/tusk_toggle_child.png"
+    },
+    {
+      "id": "siltfen_marsh/bog_hide_man",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "bog_hide",
+      "age": "man",
+      "slug": "bog_hide_man",
+      "portrait": "08-siltfen-marsh/bog_hide_man.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/bog_hide_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/bog_hide_man.png"
+    },
+    {
+      "id": "siltfen_marsh/bog_hide_woman",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "bog_hide",
+      "age": "woman",
+      "slug": "bog_hide_woman",
+      "portrait": "08-siltfen-marsh/bog_hide_woman.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/bog_hide_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/bog_hide_woman.png"
+    },
+    {
+      "id": "siltfen_marsh/bog_hide_child",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "bog_hide",
+      "age": "child",
+      "slug": "bog_hide_child",
+      "portrait": "08-siltfen-marsh/bog_hide_child.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/bog_hide_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/bog_hide_child.png"
+    },
+    {
+      "id": "siltfen_marsh/reed_cloak_man",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "reed_cloak",
+      "age": "man",
+      "slug": "reed_cloak_man",
+      "portrait": "08-siltfen-marsh/reed_cloak_man.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/reed_cloak_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/reed_cloak_man.png"
+    },
+    {
+      "id": "siltfen_marsh/reed_cloak_woman",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "reed_cloak",
+      "age": "woman",
+      "slug": "reed_cloak_woman",
+      "portrait": "08-siltfen-marsh/reed_cloak_woman.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/reed_cloak_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/reed_cloak_woman.png"
+    },
+    {
+      "id": "siltfen_marsh/reed_cloak_child",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "reed_cloak",
+      "age": "child",
+      "slug": "reed_cloak_child",
+      "portrait": "08-siltfen-marsh/reed_cloak_child.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/reed_cloak_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/reed_cloak_child.png"
+    },
+    {
+      "id": "siltfen_marsh/shell_scale_man",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "shell_scale",
+      "age": "man",
+      "slug": "shell_scale_man",
+      "portrait": "08-siltfen-marsh/shell_scale_man.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/shell_scale_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/shell_scale_man.png"
+    },
+    {
+      "id": "siltfen_marsh/shell_scale_woman",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "shell_scale",
+      "age": "woman",
+      "slug": "shell_scale_woman",
+      "portrait": "08-siltfen-marsh/shell_scale_woman.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/shell_scale_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/shell_scale_woman.png"
+    },
+    {
+      "id": "siltfen_marsh/shell_scale_child",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "shell_scale",
+      "age": "child",
+      "slug": "shell_scale_child",
+      "portrait": "08-siltfen-marsh/shell_scale_child.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/shell_scale_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/shell_scale_child.png"
+    },
+    {
+      "id": "siltfen_marsh/silt_paint_man",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "silt_paint",
+      "age": "man",
+      "slug": "silt_paint_man",
+      "portrait": "08-siltfen-marsh/silt_paint_man.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/silt_paint_man.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/silt_paint_man.png"
+    },
+    {
+      "id": "siltfen_marsh/silt_paint_woman",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "silt_paint",
+      "age": "woman",
+      "slug": "silt_paint_woman",
+      "portrait": "08-siltfen-marsh/silt_paint_woman.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/silt_paint_woman.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/silt_paint_woman.png"
+    },
+    {
+      "id": "siltfen_marsh/silt_paint_child",
+      "region_id": "siltfen_marsh",
+      "region": "Siltfen Marsh",
+      "region_folder": "08-siltfen-marsh",
+      "lineage": "fen_tidal",
+      "outfit_kit": "silt_paint",
+      "age": "child",
+      "slug": "silt_paint_child",
+      "portrait": "08-siltfen-marsh/silt_paint_child.png",
+      "source_glb": "08-siltfen-marsh/models/tribespeople/silt_paint_child.glb",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/08-siltfen-marsh/silt_paint_child.png"
+    }
+  ],
+  "layout": "<region_folder>/<outfit_kit>_<age>.png, matching scripts/ui/villager_portraits.gd PORTRAIT_ROOT lookup"
+}

@@ -156,6 +156,8 @@ func _physics_process(delta: float) -> void:
 			_strike_animal(MountedCombat.mount_of(unit_hit), mount_contact, attacker)
 			return
 		var zone: GameData.HitZone = surface["zone"]
+		if proj_type == "SLING_STONE":
+			_play_impact_sfx()
 		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone, surface)
 		if unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
 			unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
@@ -247,4 +249,5 @@ func _award_training(attacker: Node, target: Node3D, previous_hp: float, downed:
 func _play_impact_sfx() -> void:
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
 	if sm != null:
-		sm.play_sfx_3d("melee_hit", global_position, 0.08, -1.0)
+		var cue := "sling_impact" if proj_type == "SLING_STONE" else "melee_hit"
+		sm.play_sfx_3d(cue, global_position, 0.08, -1.0)

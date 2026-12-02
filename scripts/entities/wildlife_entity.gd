@@ -18,9 +18,11 @@ const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const WildlifeEcology = preload("res://scripts/entities/wildlife_ecology.gd")
+const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
 
 var animal_type: String = "DEER"
 var animal_name: String = "Deer"
+var regional_species: String = ""
 var hp: float = 55.0
 var max_hp: float = 55.0
 var move_speed: float = 7.0
@@ -65,8 +67,11 @@ var mount_profile: Dictionary
 
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const ROARING_SPECIES := ["SABERTOOTH", "CAVE_BEAR", "MAMMOTH", "WOLF", "REEDJAW", "EMBERCREST_RAPTOR", "SANDJAW_TYRANNOSAURUS"]
+const REGIONAL_VISUAL_LOAD_DIST_SQ := 210.0 * 210.0
+const REGIONAL_VISUAL_UNLOAD_DIST_SQ := 300.0 * 300.0
 
 var _visual_root: Node3D = null
+var _spawn_region_cached: String = ""
 var _wound_visuals: WoundVisuals
 var _hit_zones := HitZones.new()
 var _embedded_projectiles: ProjectileImpact
@@ -127,6 +132,12 @@ func _exit_tree() -> void:
 		GroundRiding.release(_bonded_rider)
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
+	if _visual_root != null and is_instance_valid(_visual_root):
+		for node in _visual_root.find_children("*", "MeshInstance3D", true, false):
+			var mi := node as MeshInstance3D
+			for s in range(mi.get_surface_override_material_count()):
+				if mi.get_surface_override_material(s) != null:
+					mi.set_surface_override_material(s, null)
 	_unregister_from_index()
 
 
@@ -137,26 +148,33 @@ func _unregister_from_index() -> void:
 	GameState.spatial_index.unregister_wildlife(self)
 
 
-func setup(p_type: String, p_pos: Vector3) -> void:
+func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> void:
 	animal_type = p_type
+	regional_species = p_regional_species if RegionalWildlife.has_species(p_regional_species) else ""
 	p_pos = GameState.ground_for_overhaul(p_pos)
 	global_position = p_pos
 	home_pos = p_pos
 	_roam_target = p_pos
 
 	var data: Dictionary = GameData.WILDLIFE_DATA.get(animal_type, GameData.WILDLIFE_DATA["DEER"])
-	animal_name = data["name"]
+	var reg_entry: Dictionary = RegionalWildlife.get_entry(regional_species)
+	animal_name = str(reg_entry["name"]) if not reg_entry.is_empty() else str(data["name"])
 	max_hp = float(data["hp"])
 	hp = max_hp
 	move_speed = float(data["speed"])
 	damage = float(data["damage"])
 	armor = float(data.get("armor", 0.0))
 	_body_resistance = data.get("body_damage_resistance", {})
-	is_aggro = bool(data["aggro"])
-	flees_when_hit = bool(data["flee"])
-	is_boss = bool(data["is_boss"])
-	regional_apex = data.get("regional_apex") == true
-	_nests_in_wild = Farming.FLIGHT.has(animal_type)
+	if not reg_entry.is_empty():
+		var rtier: String = str(reg_entry.get("tier", ""))
+		is_aggro = (rtier == "TERRITORIAL_PREDATOR")
+		flees_when_hit = (rtier == "SKITTISH_PREY" or rtier == "AMBIENT_FAUNA")
+	else:
+		is_aggro = bool(data["aggro"])
+		flees_when_hit = bool(data["flee"])
+	is_boss = bool(data["is_boss"]) if reg_entry.is_empty() else false
+	regional_apex = (data.get("regional_apex") == true) if reg_entry.is_empty() else false
+	_nests_in_wild = Farming.FLIGHT.has(animal_type) and reg_entry.is_empty()
 	_sync_home_range()
 	_attack_cooldown = float(data.get("attack_cooldown", 1.6 if is_boss else 1.25))
 	_attack_reach = float(data.get("attack_reach", 3.1 if is_boss else 1.9))
@@ -184,16 +202,19 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 	var spawn_region := ""
 	if GameState.valley_layout != null and GameState.valley_layout.source != null:
 		spawn_region = str(GameState.valley_layout.source.region_at(Vector2(p_pos.x, p_pos.z)))
-	_visual_root = MeshFactory.build_wildlife_mesh(animal_type, spawn_region)
-	add_child(_visual_root)
-	_animal_pivot = _visual_root.get_node_or_null("AnimalPivot")
-	_hit_zones.bind(_visual_root)
-	_bite_player = _visual_root.find_child("BiteAnimation", true, false) as AnimationPlayer
-	if _bite_player != null:
-		_bite_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_spawn_region_cached = spawn_region
+	var load_now := regional_species.is_empty()
+	if not load_now:
+		var focus_pos: Vector3 = GameState.valley_layout.camp_position(0) if GameState.valley_layout != null else Vector3.ZERO
+		var leader: Node3D = GameState.get_faction_leader(0) as Node3D
+		if is_instance_valid(leader):
+			focus_pos = leader.global_position
+		load_now = p_pos.distance_squared_to(focus_pos) <= REGIONAL_VISUAL_LOAD_DIST_SQ
+	if load_now:
+		_mount_visual()
 	_create_hp_bar(float(data.get("health_bar_height", 3.6 if is_boss else 2.0)))
-	mount_profile = Farming.MOUNTS.get(animal_type, {})
-	if Farming.TAME_CHANCES.has(animal_type):
+	mount_profile = Farming.MOUNTS.get(animal_type, {}) if regional_species.is_empty() else {}
+	if regional_species.is_empty() and Farming.TAME_CHANCES.has(animal_type):
 		_create_interaction_label()
 	if not mount_profile.is_empty():
 		_setup_rider_seat()
@@ -204,6 +225,44 @@ func setup(p_type: String, p_pos: Vector3) -> void:
 		_flight_neck = _animal_pivot.get_node_or_null("FlightNeck") as Node3D
 		var nest := MeshFactory.build_flyer_nest(animal_type)
 		add_child(nest)
+
+
+func _mount_visual() -> void:
+	if _visual_root != null and is_instance_valid(_visual_root):
+		return
+	_visual_root = MeshFactory.build_wildlife_mesh(animal_type, _spawn_region_cached, regional_species)
+	add_child(_visual_root)
+	_animal_pivot = _visual_root.get_node_or_null("AnimalPivot")
+	_hit_zones.bind(_visual_root)
+	_bite_player = _visual_root.find_child("BiteAnimation", true, false) as AnimationPlayer
+	if _bite_player != null:
+		_bite_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		if not regional_species.is_empty():
+			for loop_clip in [&"Idle", &"Walk", &"Run", &"Slither", &"Swim"]:
+				if _bite_player.has_animation(loop_clip):
+					var anim_res: Animation = _bite_player.get_animation(loop_clip)
+					if anim_res != null:
+						anim_res.loop_mode = Animation.LOOP_LINEAR
+			for sig_clip in _bite_player.get_animation_list():
+				if sig_clip not in ["Idle", "Walk", "Run", "Slither", "Swim", "RESET"]:
+					_attack_clip = StringName(sig_clip)
+					break
+
+
+func _unmount_visual() -> void:
+	if _visual_root == null or not is_instance_valid(_visual_root):
+		return
+	for node in _visual_root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		for s in range(mi.get_surface_override_material_count()):
+			if mi.get_surface_override_material(s) != null:
+				mi.set_surface_override_material(s, null)
+	remove_child(_visual_root)
+	_visual_root.queue_free()
+	_visual_root = null
+	_animal_pivot = null
+	_bite_player = null
+	_wound_visuals = null
 
 
 func _create_hp_bar(h_offset: float) -> void:
@@ -316,6 +375,8 @@ func serialize() -> Dictionary:
 	}
 	if not is_equal_approx(ring_scale, 1.0):
 		snapshot["ring_scale"] = ring_scale
+	if not regional_species.is_empty():
+		snapshot["regional_species"] = regional_species
 	if owner_faction >= 0:
 		snapshot.merge({"owner_faction": owner_faction, "maturity_remaining": maturity_remaining,
 			"training_feeds": training_feeds, "rider_unit_id": rider_unit_id,
@@ -459,6 +520,8 @@ func projectile_contact(from: Vector3, to: Vector3) -> Dictionary:
 
 
 func embed_projectile(hit: Dictionary, kind: String, tier: int, basis: Basis) -> void:
+	if _animal_pivot == null:
+		return
 	var anchor := _hit_zones.attachment_for(hit, _animal_pivot)
 	var point: Vector3 = hit["point"]
 	if not hit.has("marker") and hit["zone"] != HitZones.Zone.HEAD:
@@ -488,7 +551,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	hp -= applied
 	refresh_health_bar()
 	_hit_flash_timer = 0.14
-	CombatVFX.apply_overlay_recursive(_visual_root, CombatVFX.get_hit_flash_material())
+	if _visual_root != null:
+		CombatVFX.apply_overlay_recursive(_visual_root, CombatVFX.get_hit_flash_material())
 	if attacker != null and attacker is Node3D and not (_nests_in_wild and owner_faction < 0):
 		var kb := global_position - (attacker as Node3D).global_position
 		kb.y = 0.0
@@ -531,6 +595,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 
 
 func _paint_combat_hit(attacker: Node, damage_type: int, zone: HitZones.Zone, contact: Dictionary, applied: float) -> void:
+	if _visual_root == null:
+		return
 	var direction := Vector3.FORWARD
 	if is_instance_valid(attacker) and attacker is Node3D:
 		direction = (global_position - attacker.global_position).normalized()
@@ -607,7 +673,7 @@ func _die(killer: Node, killer_faction: int) -> void:
 func _process_dead_wildlife(delta: float) -> void:
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer -= delta
-		if _hit_flash_timer <= 0.0:
+		if _hit_flash_timer <= 0.0 and _visual_root != null:
 			CombatVFX.apply_overlay_recursive(_visual_root, null)
 	_death_fall_blend = minf(1.0, _death_fall_blend + delta * 3.2)
 	var fall_t := 1.0 - pow(1.0 - _death_fall_blend, 2.0)
@@ -628,7 +694,7 @@ func _process_dead_wildlife(delta: float) -> void:
 func _update_wildlife_animation(delta: float) -> void:
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer -= delta
-		if _hit_flash_timer <= 0.0:
+		if _hit_flash_timer <= 0.0 and _visual_root != null:
 			CombatVFX.apply_overlay_recursive(_visual_root, null)
 	if flight != null:
 		flight.pose(self, delta)
@@ -654,8 +720,9 @@ func _update_wildlife_animation(delta: float) -> void:
 		if _bite_player.is_playing() and _bite_player.current_animation in [_attack_clip, &"HeadCharge"]:
 			_bite_player.advance(delta)
 			return
-		if _bite_player.has_animation(&"Walk") and _bite_player.has_animation(&"Idle"):
-			var clip := &"Idle" if horiz_speed <= 0.3 else &"Walk"
+		var move_clip := &"Walk" if _bite_player.has_animation(&"Walk") else (&"Slither" if _bite_player.has_animation(&"Slither") else (&"Swim" if _bite_player.has_animation(&"Swim") else &""))
+		if move_clip != &"" and _bite_player.has_animation(&"Idle"):
+			var clip := &"Idle" if horiz_speed <= 0.3 else move_clip
 			if horiz_speed >= move_speed * 0.72 and _bite_player.has_animation(&"Run"):
 				clip = &"Run"
 			if _bite_player.current_animation != clip:
@@ -710,6 +777,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var focus_d2 := HumanRagdoll.focus_distance_squared(self, GameState.get_faction_leader(0))
+	if not regional_species.is_empty():
+		if _visual_root == null and focus_d2 <= REGIONAL_VISUAL_LOAD_DIST_SQ:
+			_mount_visual()
+		elif _visual_root != null and focus_d2 >= REGIONAL_VISUAL_UNLOAD_DIST_SQ:
+			_unmount_visual()
 	var overhaul_nav := GameState.get_overhaul_navigation()
 	var on_hazard_cell: bool = overhaul_nav != null and (overhaul_nav.terrain_flags(overhaul_nav.world_to_cell(global_position)) & OverhaulMotion.TERRAIN_HAZARDS) != 0
 	var distant_idle: bool = (owner_faction < 0 and not is_arena_opponent and _target_unit == null
@@ -747,7 +819,7 @@ func _physics_process(delta: float) -> void:
 		_update_wildlife_animation(delta)
 	elif _hit_flash_timer > 0.0:
 		_hit_flash_timer -= delta
-		if _hit_flash_timer <= 0.0:
+		if _hit_flash_timer <= 0.0 and _visual_root != null:
 			CombatVFX.apply_overlay_recursive(_visual_root, null)
 	if _bite_remaining > 0.0:
 		_bite_remaining = maxf(0.0, _bite_remaining - delta)

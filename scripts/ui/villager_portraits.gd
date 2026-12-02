@@ -19,6 +19,17 @@ const LINEAGE_REGIONS := {
 	GameData.Lineage.FEN_TIDAL: "08-siltfen-marsh",
 }
 
+const KIT_TO_REGION_FOLDER := {
+	"hearth_weave": "01-awakening-valley", "meadow_hide": "01-awakening-valley", "river_clay": "01-awakening-valley", "split_antler": "01-awakening-valley",
+	"barkwrap": "02-sunbough-forest", "feather_stitch": "02-sunbough-forest", "leaf_fringe": "02-sunbough-forest", "sun_ochre": "02-sunbough-forest",
+	"mud_stripe": "03-reedwater-shore", "net_stitch": "03-reedwater-shore", "rush_weave": "03-reedwater-shore", "shell_cord": "03-reedwater-shore",
+	"fleece_wrap": "04-earthroot-highlands", "flint_clasp": "04-earthroot-highlands", "ochre_seam": "04-earthroot-highlands", "stone_beads": "04-earthroot-highlands",
+	"chert_flakes": "05-splitstone-canyon", "ember_beads": "05-splitstone-canyon", "ochre_lines": "05-splitstone-canyon", "rim_cloak": "05-splitstone-canyon",
+	"bone_toggles": "06-crown-peaks", "grey_pelt": "06-crown-peaks", "white_stitch": "06-crown-peaks", "wind_wrap": "06-crown-peaks",
+	"ash_dust": "07-embercrest-badlands", "obsidian_cord": "07-embercrest-badlands", "red_hide": "07-embercrest-badlands", "tusk_toggle": "07-embercrest-badlands",
+	"bog_hide": "08-siltfen-marsh", "reed_cloak": "08-siltfen-marsh", "shell_scale": "08-siltfen-marsh", "silt_paint": "08-siltfen-marsh",
+}
+
 const LINEAGE_SKIN := {
 	GameData.Lineage.CRAG_BORN: Color("b78663"),
 	GameData.Lineage.GOLIATH: Color("a57d63"),
@@ -89,7 +100,7 @@ static func get_portrait(unit: Node) -> Texture2D:
 	var trim: Color = GameData.FACTION_COLORS.get(fid, Color("c49d5a"))
 
 	var age_slug := "child" if stage == Generations.LifeStage.CHILD else ("woman" if gender == GameData.Gender.FEMALE else "man")
-	var reg_folder: String = "06-crown-peaks" if is_cave else str(LINEAGE_REGIONS.get(lin, "01-awakening-valley"))
+	var reg_folder: String = str(KIT_TO_REGION_FOLDER.get(kit, "06-crown-peaks" if is_cave else str(LINEAGE_REGIONS.get(lin, "01-awakening-valley"))))
 	var disk_path := "%s%s/%s_%s.png" % [PORTRAIT_ROOT, reg_folder, kit, age_slug]
 	if ResourceLoader.exists(disk_path):
 		var loaded := ResourceLoader.load(disk_path) as Texture2D

@@ -3,6 +3,7 @@ extends RefCounted
 
 const Dressing = preload("res://scripts/core/building_dressing.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
 const BUILDING_STAGE_NAMES := ["Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"]
 const WILDLIFE_MODELS := {
 	"BOAR": "tusked_boar", "SLATEBACK_BOAR": "slateback_boar",
@@ -1254,7 +1255,7 @@ static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String,
 
 
 
-static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = "") -> Node3D:
+static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = "", regional_species: String = "") -> Node3D:
 	var root := Node3D.new()
 	root.name = "AnimalVisual"
 
@@ -1262,6 +1263,18 @@ static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = 
 	anim_pivot.name = "AnimalPivot"
 	anim_pivot.rotation_degrees.y = 180.0
 	root.add_child(anim_pivot)
+	if not regional_species.is_empty():
+		var reg_path := RegionalWildlife.glb_path_for(regional_species)
+		if not reg_path.is_empty():
+			var reg_model := _instantiate_model(reg_path)
+			if reg_model != null:
+				var reg_player := reg_model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+				if reg_player != null:
+					reg_player.name = "BiteAnimation"
+				_apply_psx_glb_materials(reg_model)
+				reg_model.rotation.y = PI
+				anim_pivot.add_child(reg_model)
+				return root
 	var model_key: String = WILDLIFE_MODELS.get(animal_type, "apex_" + animal_type.to_lower() if APEX_BLOCKOUTS.has(animal_type) else "")
 	if animal_type == "TRICERATOPS" and TRICERATOPS_REGIONAL_MODELS.has(region):
 		model_key = str(TRICERATOPS_REGIONAL_MODELS[region])
@@ -1813,12 +1826,17 @@ static func build_projectile_mesh(mf: Node, proj_type: String, tier: int) -> Nod
 	var tip_mat: StandardMaterial3D = mf.make_mat(tip_col, 0.3, tip_col * 0.3 if tier >= 3 else Color.BLACK, 0.6 if tier >= 3 else 0.0)
 
 	if proj_type == "SLING_STONE":
-		var stone := SphereMesh.new()
-		stone.radius = 0.085
-		stone.height = 0.17
-		stone.radial_segments = 8
-		stone.rings = 6
-		mf.add_mesh(root, stone, Vector3.ZERO, tip_mat)
+		var glb_stone := _instantiate_model("res://assets/models/gear/slinger/sling_stone.glb")
+		if glb_stone != null:
+			_apply_psx_glb_materials(glb_stone, true)
+			root.add_child(glb_stone)
+		else:
+			var stone := SphereMesh.new()
+			stone.radius = 0.085
+			stone.height = 0.17
+			stone.radial_segments = 8
+			stone.rings = 6
+			mf.add_mesh(root, stone, Vector3.ZERO, tip_mat)
 	elif proj_type == "JAVELIN":
 		var shaft := CylinderMesh.new()
 		shaft.top_radius = 0.04

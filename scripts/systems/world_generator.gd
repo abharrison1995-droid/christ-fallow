@@ -9,6 +9,7 @@ const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
 const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
+const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
 const Sites = preload("res://scripts/systems/world_sites.gd")
 const RegionalDressing = preload("res://scripts/systems/regional_dressing.gd")
 const FordBed = preload("res://scripts/core/ford_bed.gd")
@@ -573,6 +574,24 @@ func _spawn_wildlife() -> void:
 				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
 	_spawn_regional_apexes()
 	_spawn_mount_wildlife()
+	_spawn_regional_fauna()
+
+
+func _spawn_regional_fauna() -> void:
+	var layout := GameState.valley_layout
+	if layout == null or layout.source == null:
+		return
+	var rng := Placement.seeded_rng(GameState.campaign_seed, "regional fauna")
+	for region_data: Dictionary in layout.source.regions:
+		var region_id: String = str(region_data["id"])
+		var center := layout.at(region_data["at"])
+		var picks: Array[Dictionary] = RegionalWildlife.pick_region_fauna(region_id, rng, 2)
+		for pick in picks:
+			var point := Placement.dry_point(GameState.valley_nav, layout, center, 55.0, 230.0, rng, region_id)
+			if point == Vector3.INF:
+				continue
+			var animal := _spawn_animal(str(pick["base_type"]), point, str(pick["key"]))
+			animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
 
 
 func _spawn_mount_wildlife() -> void:
@@ -608,10 +627,10 @@ func _spawn_regional_apexes(include_embercrest: bool = true) -> void:
 		animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, center)))
 
 
-func _spawn_animal(animal_type: String, pos: Vector3) -> CharacterBody3D:
+func _spawn_animal(animal_type: String, pos: Vector3, regional_species: String = "") -> CharacterBody3D:
 	var animal := Wildlife.new()
 	GameState.wildlife_container.add_child(animal)
-	animal.setup(animal_type, pos)
+	animal.setup(animal_type, pos, regional_species)
 	return animal
 
 
@@ -804,7 +823,7 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 
 	if save.has("wildlife"):
 		for entry in save["wildlife"]:
-			var animal := _spawn_animal(entry["animal_type"], entry["pos"])
+			var animal := _spawn_animal(entry["animal_type"], entry["pos"], str(entry.get("regional_species", "")))
 			animal.restore_snapshot(entry)
 		if not save.has("campaign_seed") and not save.has("shrines"):
 			_spawn_regional_apexes(false)
