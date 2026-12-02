@@ -1,6 +1,6 @@
 # Phase O14 — The Living Tribe (Gameplay Design)
 
-> **Status: Proposed** — Planned post-overhaul expansion (**Phase O14**, Slices **O14A–O14F**; mapped from Brief Phase 11 onto the [Overhaul Implementation Plan](OVERHAUL_PLAN.md#o14--the-living-tribe-proposed)). Builds atop O4a (1,200 s day & economy rebalancing), O4b (world economy & distant colony fidelity), O5 (unified skinned rigs & combat model), O9 (lineage-dressed buildings), and O13 (tribesfolk voices). Do not begin gameplay implementation until this plan is reviewed and approved.
+> **Status: Implemented (`O14A–O14E` landed in `f37e0f1`; `O14F` Generations & Household Roster scheduled next)** — Core Living Tribe systems (`DailyCycle`, `DailyReport`, `ActivityRegistry`, `HousingSystem`, `SocialSystem`, `NPCBrain`, procedural occupational & relaxation poses, and `verify_living_tribe.gd`) are shipped and verified on local `overhaul`. Deferred follow-ups: `O14F` Households/Generations/Profile Roster and authored Blender `GA-L` clips.
 
 **Companion specs:** [Living Valley (Phase O15 & O16)](LIVING_VALLEY.md) · [Simulation Architecture](SIMULATION_ARCHITECTURE.md) · [Verification Plan](VERIFICATION_PLAN.md) · [Overhaul Plan](OVERHAUL_PLAN.md)
 

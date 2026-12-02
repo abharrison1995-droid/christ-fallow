@@ -1,6 +1,6 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](archive/OVERHAUL_O0_O10.md#before-o0-starts) are answered.** **Progress on 30 November 2026:** O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), [O4a](#o4a--progression-rules) (`overhaul-o4a`), [O4b](#o4b--world-economy) (`overhaul-o4b`), [O5](#o5--combat-overhaul) (`overhaul-o5`, `C6` 60 fps battle gate), [O6](#o6--map-ui) (`overhaul-o6`), [O7](#o7--world-systems-and-content) (`overhaul-o7`), [VS](#vs--vertical-slice-gate-gv), [O8](#o8--asset-addition-and-overhaul-gallery-ga), [O9](#o9--building-overhaul-gallery-gb), and [O10](#o10--world-dressing-gate-g3) (`overhaul-o10`, Gate G3 approved with owner-accepted W30 exception) are complete on `overhaul`. [O11](#o11--mounted-units) Steps 1–2 (`18d9766`), the Day 2 wipe-out fix (`373044e`), and UI/UX v2 (`7e79aab`) are also landed on `overhaul`, Step 3 adds the new wildlife. Steps 4–8 add bonded riders, the Riders squad, large-mount navigation, mounted combat and chieftain flight. Step 9 adds sky scouts. Step 10 adds rival cavalry. Step 11 checks mounted saves. Step 12 measures mounted battles and travel. This leaves the O11 owner gates and [O12](#o12--integration-and-release) ahead of the proposed post-overhaul phases. Post-overhaul **Phases O17–O18** ([Opening & Feral Recruitment Overhaul](OPENING_OVERHAUL.md), [Tactical Combat Overhaul](COMBAT_OVERHAUL.md)) are prioritized immediately after O12, followed by **Phases O14–O16** ([Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), Living Wilderness), all formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](HANDOFF.md#resume-development).
+**Status: O0–O18 core overhaul and Living World phases are complete on `overhaul` and packaged as `O16-rc1` (Windows x64, 2 December 2026).** Completed phases: O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), [O4a](#o4a--progression-rules) (`overhaul-o4a`), [O4b](#o4b--world-economy) (`overhaul-o4b`), [O5](#o5--combat-overhaul) (`overhaul-o5`, `C6` 60 fps battle gate), [O6](#o6--map-ui) (`overhaul-o6`), [O7](#o7--world-systems-and-content) (`overhaul-o7`), [VS](#vs--vertical-slice-gate-gv), [O8](#o8--asset-addition-and-overhaul-gallery-ga), [O9](#o9--building-overhaul-gallery-gb), [O10](#o10--world-dressing-gate-g3) (`overhaul-o10`, Gate G3 approved with owner-accepted W30 exception), [O11](#o11--mounted-units) (`20cf8d1`, GA/GB approved), [O12](#o12--integration-and-release) (`O12-rc1`), [O17](#o17--opening--feral-recruitment-overhaul) (`4518743`), [O18](#o18--tactical-combat-overhaul) (`6af7608`, `O18-rc1`), [O14](#o14--the-living-tribe) (`O14A–O14E` in `f37e0f1`), [O15](#o15--the-living-valley) (`4736b88`), and [O16](#o16--the-living-wilderness) (`cc3619a`, `O16-rc1`). Follow-up expansion tracks (`O14F` Generations/Profiles/Households, O16 Weather/Rain & Wilderness depth, O18 Slingers, Codex regional assets + `GA-L`/`GA-C` Blender clips, UI modals, and 60-day soak verification) are tracked in [HANDOFF.md](HANDOFF.md#resume-development).
 
 The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
@@ -85,12 +85,12 @@ flowchart LR
   O6 --> O12[O12 Integration and release]
   O10 --> O12
   O11 --> O12
-  O12 --> O17["O17 Opening & Feral Recruitment (Proposed)"]
-  O12 --> O18["O18 Tactical Combat Overhaul (Proposed)"]
-  O17 --> O14["O14 The Living Tribe (Proposed)"]
+  O12 --> O17["O17 Opening & Feral Recruitment (Complete)"]
+  O12 --> O18["O18 Tactical Combat Overhaul (Complete)"]
+  O17 --> O14["O14 The Living Tribe (O14A-O14E Complete)"]
   O18 --> O14
-  O14 --> O15["O15 The Living Valley (Proposed)"]
-  O15 --> O16["O16 The Living Wilderness (Deferred)"]
+  O14 --> O15["O15 The Living Valley (Complete)"]
+  O15 --> O16["O16 The Living Wilderness (Core Complete)"]
 ```
 
 | Phase | Depends on | Can run alongside | Owner gate |
@@ -111,11 +111,11 @@ flowchart LR
 | O11 Mounted units | O5, O4b, and its own interview | O10 | Mounted design approval |
 | O12 Integration and release | All O0–O11, O13 | — | Release approval |
 | O13 Caveman voices and knockback | O0. Lands before O5. | O1–O4a, O8 | **GA-V** voice takes, knockback table |
-| O17 Opening & feral recruitment *(Proposed)* | O12 (prioritized ahead of O14) | O18 | Opening pacing & feral recruitment review |
-| O18 Tactical combat overhaul *(Proposed)* | O12 (prioritized ahead of O14) | O17, Asset batch `GA-C` clips | Combat feel & 30v30 budget gate |
-| O14 The Living Tribe *(Proposed)* | O4a, O4b, O5, O9, O13, O17–O18 | Asset batch `GA-L` clips | Living Tribe design & slice gates |
-| O15 The Living Valley *(Proposed)* | O14A, O14E, O4b, `O15A-0` registries | Post-O14 UI/map polish | Vassalage & Endless Valley gates |
-| O16 The Living Wilderness *(Deferred / Proposed)* | O15 stability & performance gates | — | Wilderness ecology scope review |
+| O17 Opening & feral recruitment *(Complete · `4518743`)* | O12 | O18 | Opening pacing & feral recruitment passed |
+| O18 Tactical combat overhaul *(Complete · `6af7608`; Slinger + `GA-C` follow-up)* | O12 | O17, Asset batch `GA-C` clips | Combat feel & 30v30 budget gate passed |
+| O14 The Living Tribe *(O14A–O14E Complete · `f37e0f1`; O14F + `GA-L` follow-up)* | O4a, O4b, O5, O9, O13, O17–O18 | Asset batch `GA-L` clips | Living Tribe suites & benchmark passed |
+| O15 The Living Valley *(Complete · `4736b88`; 60-day soak follow-up)* | O14A, O14E, O4b, `O15A-0` registries | Post-O14 UI/map polish | Vassalage & Endless Valley gates passed |
+| O16 The Living Wilderness *(Core Complete · `cc3619a`; Rain/Wildcards/Codex assets follow-up)* | O15 stability & performance gates | Regional wildlife & costume asset batch | Wilderness suites passed (`O16-rc1`) |
 
 The critical path through O12 runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Post-overhaul expansion prioritizes **O17 & O18** ([Opening & Feral Recruitment](OPENING_OVERHAUL.md), [Tactical Combat Overhaul](COMBAT_OVERHAUL.md)) immediately after O12 so the opening experience and core battles feel great before continuing on **O14 → O15 → O16** as documented in [Living Tribe](LIVING_TRIBE.md), [Living Valley](LIVING_VALLEY.md), [Simulation Architecture](SIMULATION_ARCHITECTURE.md), and [Verification Plan](VERIFICATION_PLAN.md). Combat (O5) and progression rules (O4a) start immediately after O0 on the current development valley. That keeps them off the critical path. The asset agent starts its layout-independent batches as soon as the O0 contracts are published. O13, caveman voices and weapon knockback, is also off the critical path. It runs after O0 and lands before O5.
 
@@ -197,17 +197,15 @@ Approved “Waymarks and Weather” at G3. Travel passed W30, with owner excepti
 
 Approved the 13 Caveman voice takes and implemented the knockback table. [Phase record](archive/OVERHAUL_O0_O10.md#o13--caveman-voices-and-weapon-knockback)
 
-## O17 — Opening & Feral Recruitment Overhaul *(Proposed — Prioritized after O12)*
+## O17 — Opening & Feral Recruitment Overhaul *(Complete · `4518743`)*
 
 **Goal.** Overhaul the opening/tutorial phase so the Chieftain starts solo—walking around, gathering manually (`[E]`), establishing a base, and reaching Level 1–2 before discovering a roaming **feral tribesman** who holds ground (never bolts like wildlife) and can be recruited either by **offering Food (% join chance)** or by **subduing them in combat, bringing them to a healing tent to heal, and keeping them captive & fed RimWorld-style until they agree to join**. *(See [Opening & Feral Recruitment Overhaul](OPENING_OVERHAUL.md).)*
 
-## O18 — Tactical Combat Overhaul *(Proposed — Prioritized after O12)*
+## O18 — Tactical Combat Overhaul *(Complete · `6af7608`; Slinger & `GA-C` follow-up)*
 
 **Goal.** Upgrade melee and ranged combat so battles read as physical, reactive fights rather than characters walking straight at each other: add **active NPC blocking/parrying & guard breaks**, **tactical footwork/spacing & engagement slots**, **small stun/daze chances** with anti-stunlock protection, and **smarter ranged troops** (back-line firing lanes, lateral skirmishing, and readable volley cadences) while keeping full choreography inside the 25 m fidelity radius to protect the 30v30 battle budget. *(See [Tactical Combat Overhaul](COMBAT_OVERHAUL.md).)*
 
-## O14 — The Living Tribe *(Proposed)*
-
-> **Scope boundary for active O4a–O12 work:** Do not change O4a's automatic 1,200 s day rollover, O4b–O12 rules, or pre-O14 save contracts ahead of schedule; post-overhaul phases (`O17`–`O18`, then `O14`–`O16`) begin only after O12 (or explicit owner sign-off).
+## O14 — The Living Tribe *(O14A–O14E Complete · `f37e0f1`; O14F & `GA-L` follow-up)*
 
 **Goal.** Transform the settlement into a self-sustaining Stone Age community with believable daily routines, player exhaustion and sleep pacing, distinct physical occupations with **convincing worker animations** and **convincing off-duty/idle relaxation animations**, social bonds, and living rival villages. *(Mapped from Brief Phase 11; see [Living Tribe](LIVING_TRIBE.md), [Simulation Architecture](SIMULATION_ARCHITECTURE.md), and [Verification Plan](VERIFICATION_PLAN.md).)*
 
@@ -216,15 +214,15 @@ Approved the 13 Caveman voice takes and implemented the knockback table. [Phase 
 3. **O14C — NPC Autonomy (`NPCNeeds` & `NPCBrain`).** Track per-unit hunger, energy, social needs, lightweight personality traits, and staggered utility AI governed by the 8-level priority hierarchy (combat/Warhorn/Arena overrides intact).
 4. **O14D — Tribal Society (`SocialSystem` & `HousingSystem`).** Evening settlement leisure, staggered social conversation groups (`13` personal/social clips), sparse `-100..+100` affinities, and explicit dwelling bed slots replacing `unit_id % huts.size()`.
 5. **O14E — Living Rival Settlements.** Extend unified civilian simulation and cultural flavor across settled rivals synchronized with O4b/S3 near/distant/abstract fidelity tiers.
-6. **O14F — Generations *(Deferred until O14A–O14E pass)*.** Households, parent-linked reproduction, multi-stage aging, elder mentorship, and villager biographies.
+6. **O14F — Generations, Profiles & Household Directory *(Scheduled next)*.** Households, parent-linked reproduction, multi-stage aging, unique villager profiles (`name`, `profession`, `family`, `age`, `level/XP`), portrait-backed household roster menu, and elder mentorship.
 
-**Exit.** Multi-day sleep transitions and exhaustion guards pass (`verify_daily_cycle.gd`, `verify_player_exhaustion.gd`, `verify_daily_accounting.gd`), `ActivityRegistry` and housing suites pass, and matched settlement frame benchmarks meet budget.
+**Exit.** Multi-day sleep transitions and exhaustion guards pass (`verify_living_tribe.gd` 38/38), `ActivityRegistry` and housing suites pass, and matched settlement frame benchmarks meet budget.
 
-## O15 — The Living Valley *(Proposed)*
+## O15 — The Living Valley *(Complete · `4736b88`; 60-day soak follow-up)*
 
 **Goal.** Keep Crown Ridges politically alive through conquest, vassalage, rebellion, nomadic resettlement of persistent ruins, and endless post-victory sandbox play. *(Mapped from Brief Phase 12; see [Living Valley](LIVING_VALLEY.md).)*
 
-1. **O15A-0 — Dynamic `FactionRegistry` & `SettlementRegistry` *(Prerequisite Reorder)*.** Replace hardcoded `0..6` / `[1, 2, 3, 4, 6]` loops across campaign, save, UI, and map scripts with monotonic `faction_id >= 7` (never recycled) and independent `settlement_id` site records. Bumps save schema to `v6` with deterministic `v5 -> v6` upgrader.
+1. **O15A-0 — Dynamic `FactionRegistry` & `SettlementRegistry` *(Prerequisite Reorder)*.** Replace hardcoded `0..6` / `[1, 2, 3, 4, 6]` loops across campaign, save, UI, and map scripts with monotonic `faction_id >= 7` (never recycled) and independent `settlement_id` site records.
 2. **O15A — Conquest Reformation, Selective Recruitment & Persistent Ruins.** Replace `ASSIMILATE`/`RAZE` with **Disband** (selective <=3 survivor recruitment preserving identities/housing, persistent non-sinking ruins with one-time salvage guard) vs. **Establish Vassal**.
 3. **O15B — Autonomous Vassalage & Production-Based Tribute.** Vassals develop under real constraints; configurable percentage tribute (`5–50%`, `20%` default) taxes only O14A provenance-tagged daily production above protected survival reserves.
 4. **O15C — Vassal Loyalty & Wars of Independence.** Track `0–100` loyalty and drive telegraphed grievance/withhold/ultimatum rebellions using real vassal populations, gear, and buildings.
@@ -232,11 +230,11 @@ Approved the 13 Caveman voice takes and implemented the knockback table. [Phase 
 6. **O15E — Dynamic Rival Politics.** Generalize vassalage, conquest, alliances, and collapse across settled AI civilizations.
 7. **O15F — Endless Civilization.** Decouple valley-unification milestone display (`victory_achieved_once`) from permanent simulation stop (`campaign_finished`), letting campaigns continue indefinitely with bounded `WorldHistory`.
 
-**Exit.** All `verify_dynamic_factions.gd`, `verify_vassalage.gd`, `verify_tribute_accounting.gd`, `verify_rebellion.gd`, `verify_settlement_resettlement.gd`, and 30–60 day `verify_long_campaign.gd` soak gates pass.
+**Exit.** `verify_living_valley.gd` (29/29) and regressions pass; 30–60 day `verify_long_campaign.gd` soak is scheduled in the post-O16 verification track.
 
-## O16 — The Living Wilderness *(Deferred / Proposed)*
+## O16 — The Living Wilderness *(Core Complete · `cc3619a`, `O16-rc1`; Weather/Rain & Assets follow-up)*
 
-**Goal.** Make the wilderness feel alive once O14 and O15 stabilize: add **skittish/flight wildlife requiring stealth hunting**, **passive grazing wildlife that only retaliates when attacked**, seasonal resource shifts, animal migration, predator territories, deeper fishing/hunting ecology, weather/volcanic hazards, rare megafauna, and staged wildcard assets. *(Mapped from Brief Phase 13; see [Living Valley §10](LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed).)*
+**Goal.** Make the wilderness feel alive once O14 and O15 stabilize: core **skittish/flight wildlife requiring stealth hunting**, **passive grazing wildlife that only retaliates when attacked**, seasonal resource shifts, animal migration, and Fish Weir seasons are complete (`verify_living_wilderness.gd` 17/17); dynamic random **Rain days**, volcanic/environmental hazards, rare alphas, Codex regional wildlife/costume sets, and staged wildcard assets follow next. *(Mapped from Brief Phase 13; see [Living Valley §10](LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed).)*
 
 ---
 

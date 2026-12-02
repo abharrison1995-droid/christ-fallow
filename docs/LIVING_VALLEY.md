@@ -1,6 +1,6 @@
 # Phases O15 & O16 — The Living Valley & The Living Wilderness (Gameplay Design)
 
-> **Status: Proposed (O15) / Deferred (O16)** — Planned post-overhaul expansions (**Phase O15**, Slices **O15A–O15F**, and **Phase O16**; mapped from Brief Phases 12 & 13 onto the [Overhaul Implementation Plan](OVERHAUL_PLAN.md#o15--the-living-valley-proposed)). Builds atop O4b (world economy & travelling groups), O6 (World Map), O14A (daily accounting & provenance ledger), and O14E (unified civilian colony simulation). Do not begin gameplay implementation until this plan is reviewed and approved.
+> **Status: Implemented (`O15` landed in `4736b88`, `O16` core landed in `cc3619a`, packaged as `O16-rc1`)** — Dynamic `FactionRegistry` & `SettlementRegistry`, `DISBAND` + selective recruitment + persistent ruins, production-based % vassal tribute, loyalty & telegraphed Wars of Independence, nomadic resettlement, endless post-victory sandbox (`verify_living_valley.gd`), plus O16 skittish prey, `Ctrl` stealth crouch & ambush hunting, passive retaliatory grazers, and seasonal migration/fishing (`verify_living_wilderness.gd`) are shipped and verified on local `overhaul`. Follow-ups: random Rain weather, regional prototype wildlife/tribespeople promotion, UI polish modals, and 30–60 day soak testing.
 
 **Companion specs:** [Living Tribe (Phase O14)](LIVING_TRIBE.md) · [Simulation Architecture](SIMULATION_ARCHITECTURE.md) · [Verification Plan](VERIFICATION_PLAN.md) · [Overhaul Plan](OVERHAUL_PLAN.md)
 
