@@ -10,7 +10,7 @@ enum Season {
 	WINTER,
 }
 
-const DAYS_PER_SEASON := 3
+const DAYS_PER_SEASON := 4
 const SEASON_NAMES := ["Spring", "Summer", "Autumn", "Winter"]
 
 const SKITTISH_PREY := ["DEER"]

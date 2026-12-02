@@ -125,6 +125,7 @@ const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
+const GenerationsSystem = preload("res://scripts/core/generations_system.gd")
 
 var is_dead: bool = false
 var is_arena_combatant: bool = false
@@ -158,6 +159,26 @@ var personality_traits: Array[String] = []
 var home_hut_pos: Vector3 = Vector3.ZERO
 var bed_slot_index: int = -1
 var relax_activity: String = ""
+
+# O14F Generations, Unique Profiles & Household state
+var age_years: int = 22
+var life_stage: int = GenerationsSystem.LifeStage.ADULT
+var unit_level: int = 1
+var unit_xp: float = 0.0
+var partner_id: int = -1
+var parent_ids: Array[int] = []
+var children_ids: Array[int] = []
+var household_id: int = 0
+var outfit_kit: String = ""
+var appearance_seed: int = 1
+
+
+func award_unit_xp(amount: float, reason: String = "") -> int:
+	return GenerationsSystem.award_unit_xp(GameState, self, amount, reason)
+
+
+func can_become_shaman() -> bool:
+	return GenerationsSystem.can_become_shaman(self)
 var _relax_timer: float = 0.0
 var _social_tick_cd: float = 0.0
 var personal_history: Array[String] = []
@@ -418,6 +439,7 @@ func setup(p_params: Dictionary) -> void:
 	home_hut_pos = p_params.get("home_hut_pos", Vector3.ZERO)
 	bed_slot_index = int(p_params.get("bed_slot_index", -1))
 	relax_activity = ""
+	GenerationsSystem.initialize_profile(self, p_params)
 	_relax_timer = 0.0
 	_social_tick_cd = 0.0
 
@@ -747,6 +769,7 @@ func recalculate_stats(reset_hp: bool = false, preserve_hp: bool = false) -> voi
 		"equipped_armor_id": equipped_armor_id,
 		"is_arena_champion": is_arena_champion,
 		"combat_wounds": combat_wounds,
+		"unit_level": unit_level,
 	}, patron, faction_dict)
 	var previous_ratio := hp / maxf(max_hp, 1.0)
 	max_hp = stats["max_hp"]

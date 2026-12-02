@@ -156,11 +156,11 @@ func _run() -> void:
 	var s1_name: String = _state.get_season_name()
 	var mig_spring: Vector3 = WildlifeEcology.seasonal_migration_offset("MAMMOTH", mammoth.home_pos, 1)
 	var fish_spring: float = WildlifeEcology.seasonal_fish_yield_mult(1)
-	_state.day_count = 10
+	_state.day_count = 13
 	var s4_name: String = _state.get_season_name()
-	var mig_winter: Vector3 = WildlifeEcology.seasonal_migration_offset("MAMMOTH", mammoth.home_pos, 10)
-	var fish_winter: float = WildlifeEcology.seasonal_fish_yield_mult(10)
-	_check(s1_name == "Spring" and s4_name == "Winter", "Seasonal calendar cycles deterministically (Day 1 Spring -> Day 10 Winter)")
+	var mig_winter: Vector3 = WildlifeEcology.seasonal_migration_offset("MAMMOTH", mammoth.home_pos, 13)
+	var fish_winter: float = WildlifeEcology.seasonal_fish_yield_mult(13)
+	_check(s1_name == "Spring" and s4_name == "Winter", "Seasonal calendar cycles deterministically (Day 1 Spring -> Day 13 Winter, 4 days/season)")
 	_check(mig_spring.distance_to(mig_winter) > 8.0, "Seasonal herd migration shifts Mammoth grazing pasture across seasons")
 	_check(fish_spring > fish_winter, "Seasonal river ecology modulates Fish Weir catch yield (Spring %.2fx > Winter %.2fx)" % [fish_spring, fish_winter])
 

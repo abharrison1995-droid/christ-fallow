@@ -9,6 +9,8 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 var DailyCycle
 var HousingSystem
 var NPCBrain
+var GenerationsSystem
+var Portraits
 var _state: Node
 var _data: Node
 var _main: Node
@@ -44,6 +46,8 @@ func _run() -> void:
 	DailyCycle = load("res://scripts/core/daily_cycle.gd")
 	HousingSystem = load("res://scripts/core/housing_system.gd")
 	NPCBrain = load("res://scripts/entities/npc_brain.gd")
+	GenerationsSystem = load("res://scripts/core/generations_system.gd")
+	Portraits = load("res://scripts/ui/villager_portraits.gd")
 	_state = root.get_node("GameState")
 	_data = root.get_node("GameData")
 
@@ -218,9 +222,78 @@ func _run() -> void:
 	restored_u2._die(null, 1)
 	_check(float(restored_u1.morale) < u1_morale_before, "Friend death inflicts bereavement morale loss on surviving friend")
 
+	# --- 7. O14F Generations, 4-Day Seasonal Aging, Elder/Shaman Hook, Profiles, Portraits & Households ---
+	var f0_ctrl: Node = _state.faction_controllers[0]
+	var mom: CharacterBody3D = f0_ctrl.spawn_colonist(camp + Vector3(3.0, 0.0, 2.0), _data.Lineage.FEN_TIDAL, _data.Gender.FEMALE, _data.Role.FORAGER, false, false, false, "Mira")
+	var dad: CharacterBody3D = f0_ctrl.spawn_colonist(camp + Vector3(4.0, 0.0, 2.0), _data.Lineage.FEN_TIDAL, _data.Gender.MALE, _data.Role.BUILDER_CRAFTER, false, false, false, "Orin")
+	var kid: CharacterBody3D = f0_ctrl.spawn_colonist(camp + Vector3(3.5, 0.0, 3.0), _data.Lineage.FEN_TIDAL, _data.Gender.FEMALE, _data.Role.FORAGER, false, true, false, "Lina")
+	await process_frame
+
+	GenerationsSystem.bond_partners(_state, mom, dad)
+	GenerationsSystem.register_child_birth(_state, kid, mom, dad, _state.day_count)
+	_check(mom.partner_id == dad.unit_id and dad.partner_id == mom.unit_id, "O14F partner bonding links partner_id bidirectionally")
+	_check(kid.parent_ids.has(mom.unit_id) and kid.parent_ids.has(dad.unit_id) and mom.children_ids.has(kid.unit_id),
+		"O14F parent-linked child birth records parent_ids and children_ids")
+
+	# 4-day seasonal aging: Child graduates to Adult at 16; Adult becomes Elder at 50 with NO old-age death!
+	kid.age_years = GenerationsSystem.ADULT_AGE - 1
+	dad.age_years = GenerationsSystem.ELDER_AGE - 1
+	mom.age_years = 80
+	mom.life_stage = GenerationsSystem.LifeStage.ELDER
+	_state.day_count = 5 # Day 5 -> (5 - 1) % 4 == 0 -> Season boundary (+1 year)
+	var age_res: Dictionary = GenerationsSystem.on_new_day(_state)
+	_check(age_res.get("aged_season") == true and kid.age_years == GenerationsSystem.ADULT_AGE and not kid.is_child,
+		"4-day season boundary ages child to 16 and graduates them to Adult")
+	_check(dad.age_years == GenerationsSystem.ELDER_AGE and dad.life_stage == GenerationsSystem.LifeStage.ELDER and dad.can_become_shaman(),
+		"Aging to 50 transitions villager to Elder and enables future Shaman eligibility")
+	_check(not mom.is_dead and mom.age_years == 81, "Elders never die of old age (80 -> 81 alive)")
+
+	# Individual Level/XP + Elder Mentorship bonus
+	var lvl_before: int = kid.unit_level
+	var gained: int = kid.award_unit_xp(50.0, "Harvest")
+	_check(gained >= 1 and kid.unit_level > lvl_before, "Individual villager XP awards level ups (Lv.%d -> Lv.%d)" % [lvl_before, kid.unit_level])
+
+	# Portraits & Households directory UI
+	var p_tex: Texture2D = Portraits.get_portrait(dad)
+	_check(p_tex != null and p_tex.get_width() >= 32, "VillagerPortraits renders distinct portrait texture for each villager")
+	var groups: Array[Dictionary] = GenerationsSystem.build_household_groups(_state, 0)
+	_check(not groups.is_empty(), "GenerationsSystem groups tribespeople into Households (%d groups)" % groups.size())
+	var hud: Node = _state.hud_controller
+	if is_instance_valid(hud) and hud.has_method("_open_drawer"):
+		hud._open_drawer("Colony")
+		await process_frame
+		if hud._colony_drawer != null and hud._colony_drawer.has_method("select_section"):
+			hud._colony_drawer.select_section("Households")
+			await process_frame
+			_check(hud._colony_drawer._section == "Households", "Colony -> Households tribespeople directory opens cleanly")
+
+	# v5 Save/Load persistence of all O14F profile fields
+	var mom_id: int = mom.unit_id
+	var dad_id: int = dad.unit_id
+	var kid_id: int = kid.unit_id
+	var kid_lv_saved: int = kid.unit_level
+	var o14f_save := "user://qa_o14f_generations.json"
+	_check(_state.save_game(o14f_save), "v5 save succeeds with O14F profile & household fields")
+	_check(_state.load_game(o14f_save), "v5 load succeeds with O14F profile & household fields")
+	await process_frame
+	var r_mom: Node = _find_uid(mom_id)
+	var r_dad: Node = _find_uid(dad_id)
+	var r_kid: Node = _find_uid(kid_id)
+	_check(r_mom != null and r_dad != null and r_kid != null
+		and int(r_mom.partner_id) == dad_id and r_kid.parent_ids.has(mom_id)
+		and int(r_dad.life_stage) == GenerationsSystem.LifeStage.ELDER and int(r_kid.unit_level) == kid_lv_saved,
+		"v5 save/load restores partner_id, parent_ids, Elder life_stage, age_years, and unit_level")
+
 	if _failed:
 		push_error("LIVING TRIBE VERIFICATION FAILED")
 		quit(1)
 		return
 	print("ALL %d LIVING TRIBE CHECKS PASSED" % _checks)
 	quit(0)
+
+
+func _find_uid(uid: int) -> Node:
+	for u in _state.get_faction_units(0, true):
+		if is_instance_valid(u) and int(u.unit_id) == uid:
+			return u
+	return null

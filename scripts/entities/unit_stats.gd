@@ -43,7 +43,8 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		role_hp_mult = 1.15
 
 	var armor_hp_bonus: float = float(adef.get("hp_bonus", 0.0)) if has_armor_def else 0.0
-	var max_hp := base_hp_stat * role_hp_mult * float(l_data["hp_mult"]) + float(melee_rank) * 10.0
+	var unit_lv: int = clampi(int(input.get("unit_level", 1)), 1, 10)
+	var max_hp := base_hp_stat * role_hp_mult * float(l_data["hp_mult"]) + float(melee_rank) * 10.0 + float(unit_lv - 1) * 2.5
 	if is_child:
 		max_hp *= 0.60
 	max_hp *= PerkSystem.get_unit_hp_mult(faction, is_leader)

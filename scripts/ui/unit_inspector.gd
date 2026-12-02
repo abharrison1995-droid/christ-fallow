@@ -5,8 +5,11 @@ const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const Generations = preload("res://scripts/core/generations_system.gd")
+const Portraits = preload("res://scripts/ui/villager_portraits.gd")
 
 var _inspected_unit: Node = null
+var _insp_portrait: TextureRect = null
 var _insp_title: Label = null
 var _insp_status: Label = null
 var _insp_wound_readout: TextureRect
@@ -47,7 +50,14 @@ func _ready() -> void:
 	add_child(vb)
 
 	_hdr = HBoxContainer.new()
+	_hdr.add_theme_constant_override("separation", 8)
 	vb.add_child(_hdr)
+
+	_insp_portrait = TextureRect.new()
+	_insp_portrait.custom_minimum_size = Vector2(44, 44)
+	_insp_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_insp_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_hdr.add_child(_insp_portrait)
 
 	_insp_title = Look.label("Tribesman", &"SectionTitle", 21)
 	_insp_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -255,6 +265,8 @@ func update_live_values() -> void:
 	var l_str: String = GameData.LINEAGE_DATA[eff_lin]["short_name"]
 	var ckey := GameData.resolve_class_key(int(u.get("role")), int(u.get("warrior_class")), bool(u.get("is_leader")), bool(u.get("is_caveman")), false)
 	var c_str: String = GameData.CLASS_DEFINITIONS.get(ckey, {}).get("name", "Tribesman")
+	if _insp_portrait != null:
+		_insp_portrait.texture = Portraits.get_portrait(u)
 	_insp_title.text = "%s (%s %s · %s)" % [str(u.get("unit_name")), g_str, l_str, c_str]
 
 	var status_txt := "Loyal (%s)" % GameData.ROLE_NAMES.get(int(u.get("role")), "Worker")
@@ -354,6 +366,32 @@ func update_live_values() -> void:
 	if is_ooc:
 		arena_extra += "\n[Out of Commission · Recovering (%ds)]" % maxi(1, int(ceilf(rec_rem))) if rec_rem > 0.0 else "\n[Out of Commission · Recovering]"
 	var living_extra := ""
+	var age_yrs: int = int(u.get("age_years"))
+	var stg_name: String = Generations.life_stage_name(int(u.get("life_stage")))
+	var u_lv: int = clampi(int(u.get("unit_level")), 1, Generations.MAX_UNIT_LEVEL)
+	var u_xp: float = float(u.get("unit_xp"))
+	var xp_need: float = Generations.xp_for_next_level(u_lv)
+	var elder_tag := " · Shaman-eligible Elder" if Generations.can_become_shaman(u) else ""
+	living_extra += "\nProfile: Age %d (%s)%s · Level %d (XP %.0f/%.0f)" % [age_yrs, stg_name, elder_tag, u_lv, u_xp, xp_need]
+	var fam: Dictionary = Generations.family_summary(GameState, u)
+	var fam_parts: PackedStringArray = PackedStringArray()
+	var partner_u: Node = fam.get("partner", null)
+	if is_instance_valid(partner_u):
+		fam_parts.append("Partner: %s" % str(partner_u.get("unit_name")))
+	var p_names: PackedStringArray = PackedStringArray()
+	for par in (fam.get("parents", []) as Array):
+		if is_instance_valid(par):
+			p_names.append(str(par.get("unit_name")))
+	if not p_names.is_empty():
+		fam_parts.append("Parents: %s" % ", ".join(p_names))
+	var k_names: PackedStringArray = PackedStringArray()
+	for kid in (fam.get("children", []) as Array):
+		if is_instance_valid(kid):
+			k_names.append(str(kid.get("unit_name")))
+	if not k_names.is_empty():
+		fam_parts.append("Kids: %s" % ", ".join(k_names))
+	if not fam_parts.is_empty():
+		living_extra += "\nFamily: %s" % " | ".join(fam_parts)
 	var traits_v: Variant = u.get("personality_traits")
 	if traits_v is Array and not (traits_v as Array).is_empty():
 		living_extra += "\nTraits: %s" % ", ".join(PackedStringArray(traits_v))

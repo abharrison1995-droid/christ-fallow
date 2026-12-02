@@ -2,6 +2,7 @@ extends "res://scripts/ui/drawers/feature_drawer.gd"
 
 const Arena = preload("res://scripts/ui/drawers/colony_drawer_arena.gd")
 const Herds = preload("res://scripts/ui/drawers/colony_drawer_herds.gd")
+const Households = preload("res://scripts/ui/drawers/colony_drawer_households.gd")
 const Options = preload("res://scripts/ui/hud_drawers.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -17,6 +18,7 @@ const WORK_ACTIVITIES = Herds.WORK_ACTIVITIES
 const GATHER_ACTIVITIES = Herds.GATHER_ACTIVITIES
 
 var _section := "Roster"
+var _selected_profile_unit_id: int = -1
 var _queue_label: Label
 var _farm_label: Label
 var _mount_rows: VBoxContainer
@@ -62,6 +64,7 @@ func _init() -> void:
 
 func reset_campaign_state() -> void:
 	_section = "Roster"
+	_selected_profile_unit_id = -1
 	_arena_mode = ArenaRules.MODE_CHIEFTAIN
 	_arena_tier = 1
 	_arena_fighter_ids.clear()
@@ -97,7 +100,7 @@ func build_content() -> void:
 	_outpost_state = _outpost_signature()
 	var tabs := HBoxContainer.new()
 	self.add_child(tabs)
-	for caption in ["Roster", "Workforce", "Crafting", "Fields & Herds", "Outposts", "Arena"]:
+	for caption in ["Roster", "Households", "Workforce", "Crafting", "Fields & Herds", "Outposts", "Arena"]:
 		var sec_name: String = str(caption)
 		var select := Button.new()
 		select.text = sec_name
@@ -119,6 +122,7 @@ func build_content() -> void:
 
 	match _section:
 		"Roster": _populate_colony_roster(units)
+		"Households": Households.populate(self, units)
 		"Workforce": _populate_colony_alloc_card(units)
 		"Crafting": _populate_colony_craft_card(GameState.factions[0])
 		"Fields & Herds": _populate_farms()

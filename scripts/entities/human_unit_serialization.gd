@@ -156,4 +156,20 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 		snapshot["personality_traits"] = unit.personality_traits.duplicate()
 	if not unit.personal_history.is_empty():
 		snapshot["personal_history"] = unit.personal_history.duplicate()
+	snapshot["age_years"] = unit.age_years
+	snapshot["life_stage"] = unit.life_stage
+	snapshot["unit_level"] = unit.unit_level
+	if unit.unit_xp > 0.0:
+		snapshot["unit_xp"] = snappedf(unit.unit_xp, 0.1)
+	if unit.partner_id > 0:
+		snapshot["partner_id"] = unit.partner_id
+	if not unit.parent_ids.is_empty():
+		snapshot["parent_ids"] = unit.parent_ids.duplicate()
+	if not unit.children_ids.is_empty():
+		snapshot["children_ids"] = unit.children_ids.duplicate()
+	if unit.household_id > 0:
+		snapshot["household_id"] = unit.household_id
+	if not unit.outfit_kit.is_empty():
+		snapshot["outfit_kit"] = unit.outfit_kit
+	snapshot["appearance_seed"] = unit.appearance_seed
 	return snapshot

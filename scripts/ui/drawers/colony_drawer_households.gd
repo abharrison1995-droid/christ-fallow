@@ -1,0 +1,289 @@
+extends RefCounted
+## O14F ColonyDrawer Households & Tribespeople Directory section.
+## Displays all tribe members grouped into Households with small profile portraits, names, ages,
+## life stages, and professions, plus a full individual Profile Card on click.
+
+const Look = preload("res://scripts/ui/fallow_theme.gd")
+const Options = preload("res://scripts/ui/hud_drawers.gd")
+const Generations = preload("res://scripts/core/generations_system.gd")
+const Portraits = preload("res://scripts/ui/villager_portraits.gd")
+
+
+static func populate(drawer: Control, units: Array) -> void:
+	var groups: Array[Dictionary] = Generations.build_household_groups(GameState, 0)
+	var total_people: int = units.size()
+	var elders := 0
+	var kids := 0
+	for u in units:
+		if not is_instance_valid(u):
+			continue
+		if int(u.get("life_stage")) == Generations.LifeStage.ELDER:
+			elders += 1
+		elif u.get("is_child") == true:
+			kids += 1
+
+	var summary := Look.label(
+		"%d Tribespeople · %d Household%s · %d Child%s · %d Elder%s (Season %s · 4 days/yr)" % [
+			total_people, groups.size(), "" if groups.size() == 1 else "s",
+			kids, "" if kids == 1 else "ren",
+			elders, "" if elders == 1 else "s",
+			GameState.get_season_name(),
+		],
+		&"QuietLabel", 14
+	)
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	drawer.add_child(summary)
+
+	# Selected individual profile card at top when a villager is picked
+	var selected_unit := _find_unit(units, int(drawer._selected_profile_unit_id))
+	if selected_unit == null and not units.is_empty():
+		selected_unit = units[0]
+		drawer._selected_profile_unit_id = int(selected_unit.get("unit_id"))
+	if is_instance_valid(selected_unit):
+		_build_profile_card(drawer, selected_unit, units)
+
+	if groups.is_empty():
+		drawer.add_child(Look.label("No tribespeople yet.", &"QuietLabel", 15))
+		return
+
+	# Household-grouped member directory
+	for g in groups:
+		var hid: int = int(g["household_id"])
+		var h_title: String = str(g["title"])
+		var members: Array = g["members"]
+		var is_hut: bool = g["is_hut"] == true
+		var bed_info := " · %d/%d Beds" % [int(g["beds_used"]), int(g["beds_max"])] if is_hut else " · %d Member%s" % [members.size(), "" if members.size() == 1 else "s"]
+
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", Look.panel(Color("1c1814"), Look.EDGE, 10, 4))
+		drawer.add_child(card)
+
+		var cvb := VBoxContainer.new()
+		cvb.add_theme_constant_override("separation", 6)
+		card.add_child(cvb)
+
+		var hdr := HBoxContainer.new()
+		hdr.add_theme_constant_override("separation", 8)
+		cvb.add_child(hdr)
+
+		var title_lbl := Look.label(h_title, &"SectionTitle", 16)
+		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hdr.add_child(title_lbl)
+
+		var cap_lbl := Look.label(bed_info.trim_prefix(" · "), &"QuietLabel", 13)
+		hdr.add_child(cap_lbl)
+
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 8)
+		cvb.add_child(grid)
+
+		for m in members:
+			if not is_instance_valid(m):
+				continue
+			grid.add_child(_build_member_tile(drawer, m, int(m.get("unit_id")) == int(drawer._selected_profile_unit_id)))
+
+
+static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -> PanelContainer:
+	var tile := PanelContainer.new()
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var bg := Color("2e261c") if is_selected else Color("241f1a")
+	var border := Look.GOLD if is_selected else Look.EDGE
+	tile.add_theme_stylebox_override("panel", Look.panel(bg, border, 7, 4))
+
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	tile.add_child(hb)
+
+	var pic := TextureRect.new()
+	pic.texture = Portraits.get_portrait(unit)
+	pic.custom_minimum_size = Vector2(48, 48)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hb.add_child(pic)
+
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 2)
+	hb.add_child(info)
+
+	var uid: int = int(unit.get("unit_id"))
+	var age: int = int(unit.get("age_years"))
+	var stage: int = int(unit.get("life_stage"))
+	var stage_lbl := Generations.life_stage_name(stage)
+	var badge := " [Chieftain]" if unit.get("is_leader") == true else (" [Elder]" if stage == Generations.LifeStage.ELDER else "")
+	var name_btn := Button.new()
+	name_btn.text = "%s%s" % [str(unit.get("unit_name")), badge]
+	name_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name_btn.flat = true
+	name_btn.add_theme_font_size_override("font_size", 14)
+	name_btn.add_theme_color_override("font_color", Look.GOLD if is_selected or unit.get("is_leader") == true else Look.INK)
+	name_btn.pressed.connect(func():
+		name_btn.release_focus()
+		drawer._selected_profile_unit_id = uid
+		drawer.refresh()
+	)
+	drawer.tag(name_btn, "profile_member:%d" % uid)
+	info.add_child(name_btn)
+
+	var prof: String = _profession_label(unit)
+	var lv: int = int(unit.get("unit_level"))
+	var sub := Look.label("Age %d (%s) · %s · Lv.%d" % [age, stage_lbl, prof, lv], &"QuietLabel", 12)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(sub)
+
+	return tile
+
+
+static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -> void:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", Look.panel(Color("262018"), Look.GOLD, 12, 5))
+	drawer.add_child(card)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	card.add_child(vb)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	vb.add_child(top)
+
+	var pic := TextureRect.new()
+	pic.texture = Portraits.get_portrait(unit)
+	pic.custom_minimum_size = Vector2(72, 72)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	top.add_child(pic)
+
+	var head_vb := VBoxContainer.new()
+	head_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_vb.add_theme_constant_override("separation", 3)
+	top.add_child(head_vb)
+
+	var g_str := "Man" if int(unit.get("gender")) == GameData.Gender.MALE else "Woman"
+	if unit.get("is_child") == true:
+		g_str = "Boy" if int(unit.get("gender")) == GameData.Gender.MALE else "Girl"
+	var eff_lin := GameData.resolve_effective_lineage(int(unit.get("lineage")), unit.get("is_caveman") == true)
+	var lin_name: String = str(GameData.LINEAGE_DATA[eff_lin]["name"])
+	var stage: int = int(unit.get("life_stage"))
+	var stage_name := Generations.life_stage_name(stage)
+	var age: int = int(unit.get("age_years"))
+
+	var title_lbl := Look.label("%s — %s (%s)" % [str(unit.get("unit_name")), _profession_label(unit), g_str], &"SectionTitle", 18)
+	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head_vb.add_child(title_lbl)
+
+	var elder_note := " · Shaman-eligible Elder (mentors nearby kin)" if Generations.can_become_shaman(unit) else ""
+	var meta_lbl := Look.label("Age: %d yrs (%s) · Lineage: %s%s" % [age, stage_name, lin_name, elder_note], &"QuietLabel", 13)
+	meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head_vb.add_child(meta_lbl)
+
+	# Level & XP readout + bar
+	var lv: int = clampi(int(unit.get("unit_level")), 1, Generations.MAX_UNIT_LEVEL)
+	var xp: float = float(unit.get("unit_xp"))
+	var xp_need: float = Generations.xp_for_next_level(lv)
+	var xp_row := HBoxContainer.new()
+	xp_row.add_theme_constant_override("separation", 8)
+	head_vb.add_child(xp_row)
+
+	var lv_text := "Level %d / %d (MAX)" % [lv, Generations.MAX_UNIT_LEVEL] if lv >= Generations.MAX_UNIT_LEVEL else "Level %d · XP %.0f / %.0f" % [lv, xp, xp_need]
+	xp_row.add_child(Look.label(lv_text, &"QuietLabel", 13))
+
+	var xp_bar := ProgressBar.new()
+	xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	xp_bar.custom_minimum_size = Vector2(0, 14)
+	xp_bar.max_value = maxf(1.0, xp_need)
+	xp_bar.value = xp_need if lv >= Generations.MAX_UNIT_LEVEL else xp
+	xp_bar.show_percentage = false
+	xp_row.add_child(xp_bar)
+
+	# Family section (Partner, Parents, Children with clickable jump links)
+	var fam: Dictionary = Generations.family_summary(GameState, unit)
+	var fam_row := HBoxContainer.new()
+	fam_row.add_theme_constant_override("separation", 6)
+	vb.add_child(fam_row)
+	fam_row.add_child(Look.label("Family:", &"QuietLabel", 13))
+
+	var any_fam := false
+	var partner: Node = fam.get("partner", null)
+	if is_instance_valid(partner):
+		any_fam = true
+		_add_family_link(drawer, fam_row, "Partner: %s" % str(partner.get("unit_name")), int(partner.get("unit_id")))
+	for par in (fam.get("parents", []) as Array):
+		if is_instance_valid(par):
+			any_fam = true
+			_add_family_link(drawer, fam_row, "Parent: %s" % str(par.get("unit_name")), int(par.get("unit_id")))
+	for kid in (fam.get("children", []) as Array):
+		if is_instance_valid(kid):
+			any_fam = true
+			_add_family_link(drawer, fam_row, "Child: %s" % str(kid.get("unit_name")), int(kid.get("unit_id")))
+	if not any_fam:
+		fam_row.add_child(Look.label("No partner or children yet", &"QuietLabel", 13))
+
+	# Traits & History
+	var traits_v: Variant = unit.get("personality_traits")
+	var trait_str: String = ", ".join(PackedStringArray(traits_v)) if (traits_v is Array and not (traits_v as Array).is_empty()) else "Balanced"
+	var outfit_str: String = str(unit.get("outfit_kit")).replace("_", " ").capitalize()
+	var detail_lbl := Look.label("Traits: %s · Attire: %s" % [trait_str, outfit_str], &"QuietLabel", 13)
+	detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(detail_lbl)
+
+	# Quick actions: Profession selector + Inspect / Focus
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	vb.add_child(actions)
+
+	if GameState.can_assign_player_role(unit):
+		var role_opt := OptionButton.new()
+		Options.fill_role_options(role_opt)
+		role_opt.selected = role_opt.get_item_index(int(unit.get("role")))
+		role_opt.item_selected.connect(func(idx: int):
+			role_opt.release_focus()
+			if is_instance_valid(unit):
+				GameState.assign_player_role(unit, role_opt.get_item_id(idx))
+				drawer.refresh()
+		)
+		actions.add_child(role_opt)
+
+	var inspect_btn := Button.new()
+	inspect_btn.text = "Inspect & Gear"
+	inspect_btn.pressed.connect(func():
+		inspect_btn.release_focus()
+		if is_instance_valid(unit) and is_instance_valid(GameState.hud_controller) and GameState.hud_controller.has_method("inspect_unit"):
+			GameState.hud_controller.inspect_unit(unit)
+	)
+	actions.add_child(inspect_btn)
+
+
+static func _add_family_link(drawer: Control, row: HBoxContainer, label: String, target_uid: int) -> void:
+	var btn := Button.new()
+	btn.text = label
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.pressed.connect(func():
+		btn.release_focus()
+		drawer._selected_profile_unit_id = target_uid
+		drawer.refresh()
+	)
+	row.add_child(btn)
+
+
+static func _find_unit(units: Array, uid: int) -> Node:
+	if uid <= 0:
+		return null
+	for u in units:
+		if is_instance_valid(u) and int(u.get("unit_id")) == uid:
+			return u
+	return null
+
+
+static func _profession_label(unit: Node) -> String:
+	if unit.get("is_leader") == true:
+		return "Chieftain"
+	if unit.get("is_child") == true:
+		return "Child"
+	var r: int = int(unit.get("role"))
+	if r == GameData.Role.WARRIOR:
+		var ckey := GameData.resolve_class_key(r, int(unit.get("warrior_class")), false, unit.get("is_caveman") == true, false)
+		return str(GameData.CLASS_DEFINITIONS.get(ckey, {}).get("name", "Warrior"))
+	return str(GameData.ROLE_NAMES.get(r, "Villager"))

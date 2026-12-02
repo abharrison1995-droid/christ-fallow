@@ -61,6 +61,9 @@ const UNIT_FIELDS := {
 	"food_offer_count": TYPE_INT, "captive_missed_rations": TYPE_INT,
 	"hunger": TYPE_FLOAT, "energy": TYPE_FLOAT, "social": TYPE_FLOAT,
 	"bed_slot_index": TYPE_INT, "personality_traits": TYPE_ARRAY, "personal_history": TYPE_ARRAY,
+	"age_years": TYPE_INT, "life_stage": TYPE_INT, "unit_level": TYPE_INT, "unit_xp": TYPE_FLOAT,
+	"partner_id": TYPE_INT, "parent_ids": TYPE_ARRAY, "children_ids": TYPE_ARRAY,
+	"household_id": TYPE_INT, "outfit_kit": TYPE_STRING, "appearance_seed": TYPE_INT,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -716,6 +719,22 @@ static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 			if not is_finite(nv) or nv < 0.0 or nv > 100.0:
 				return false
 	if unit.has("bed_slot_index") and int(unit["bed_slot_index"]) < -1:
+		return false
+	if unit.has("age_years") and (int(unit["age_years"]) < 0 or int(unit["age_years"]) > 120):
+		return false
+	if unit.has("life_stage") and (int(unit["life_stage"]) < 0 or int(unit["life_stage"]) > 2):
+		return false
+	if unit.has("unit_level") and (int(unit["unit_level"]) < 1 or int(unit["unit_level"]) > 10):
+		return false
+	if unit.has("unit_xp"):
+		var uxp: float = float(unit["unit_xp"])
+		if not is_finite(uxp) or uxp < 0.0:
+			return false
+	if unit.has("partner_id") and int(unit["partner_id"]) < -1:
+		return false
+	if unit.has("household_id") and int(unit["household_id"]) < 0:
+		return false
+	if unit.has("appearance_seed") and int(unit["appearance_seed"]) < 0:
 		return false
 	unit["travel_group_id"] = int(unit.get("travel_group_id", -1))
 	var out_id: String = str(unit.get("assigned_outpost_id", ""))

@@ -1,0 +1,253 @@
+extends RefCounted
+## O14F VillagerPortraits: cached headshot portrait thumbnails for the Household Directory and UnitInspector.
+## Automatically uses promoted Blender headshot PNGs under res://assets/ui/portraits/ when available,
+## and renders distinct stylized lineage/outfit/age/gender bust portraits as an instant zero-hitch fallback.
+
+const Generations = preload("res://scripts/core/generations_system.gd")
+
+const PORTRAIT_SIZE := 64
+const PORTRAIT_ROOT := "res://assets/ui/portraits/"
+
+static var _cache: Dictionary = {}
+
+const LINEAGE_REGIONS := {
+	GameData.Lineage.CRAG_BORN: "04-earthroot-highlands",
+	GameData.Lineage.GOLIATH: "07-embercrest-badlands",
+	GameData.Lineage.SWIFT_KIN: "03-reedwater-shore",
+	GameData.Lineage.STALKER: "02-sunbough-forest",
+	GameData.Lineage.ASH_WALKER: "05-splitstone-canyon",
+	GameData.Lineage.FEN_TIDAL: "08-siltfen-marsh",
+}
+
+const LINEAGE_SKIN := {
+	GameData.Lineage.CRAG_BORN: Color("b78663"),
+	GameData.Lineage.GOLIATH: Color("a57d63"),
+	GameData.Lineage.SWIFT_KIN: Color("c4926c"),
+	GameData.Lineage.STALKER: Color("9c7456"),
+	GameData.Lineage.ASH_WALKER: Color("6c6870"),
+	GameData.Lineage.FEN_TIDAL: Color("5b8571"),
+}
+
+const LINEAGE_HAIR := {
+	GameData.Lineage.CRAG_BORN: Color("423127"),
+	GameData.Lineage.GOLIATH: Color("382923"),
+	GameData.Lineage.SWIFT_KIN: Color("5c4130"),
+	GameData.Lineage.STALKER: Color("2a2925"),
+	GameData.Lineage.ASH_WALKER: Color("c8c3ba"),
+	GameData.Lineage.FEN_TIDAL: Color("224b39"),
+}
+
+const KIT_COLORS := {
+	"reed_cloak": [Color("8c8256"), Color("c4ba86")],
+	"shell_scale": [Color("59635a"), Color("dcd6c6")],
+	"bog_hide": [Color("3a3f34"), Color("6c755d")],
+	"silt_paint": [Color("787766"), Color("d2cbb2")],
+	"obsidian_cord": [Color("3f383a"), Color("b86f54")],
+	"red_hide": [Color("99483d"), Color("c97b65")],
+	"tusk_toggle": [Color("876c52"), Color("d4c1a4")],
+	"ash_dust": [Color("8d887e"), Color("d1c6b0")],
+	"barkwrap": [Color("6b523d"), Color("9d7c58")],
+	"leaf_fringe": [Color("4f6443"), Color("8ca16b")],
+	"sun_ochre": [Color("b07a42"), Color("e2bc78")],
+	"feather_stitch": [Color("584a42"), Color("cf9863")],
+	"rush_weave": [Color("8d8258"), Color("c8be8b")],
+	"shell_cord": [Color("5a6a66"), Color("dfd8c8")],
+	"mud_stripe": [Color("766353"), Color("c2ae92")],
+	"net_stitch": [Color("6b5c49"), Color("bfa67f")],
+	"flint_clasp": [Color("59534c"), Color("a3a7a2")],
+	"fleece_wrap": [Color("8f7d69"), Color("d9cbb7")],
+	"ochre_seam": [Color("8a533c"), Color("d49862")],
+	"stone_beads": [Color("666058"), Color("b8ac98")],
+	"ochre_lines": [Color("6e4c41"), Color("d47948")],
+	"chert_flakes": [Color("5e554e"), Color("b8aa93")],
+	"rim_cloak": [Color("7a5a44"), Color("c69c72")],
+	"ember_beads": [Color("494246"), Color("d66038")],
+	"grey_pelt": [Color("6d6c69"), Color("bab7b0")],
+	"bone_toggles": [Color("5e5045"), Color("dfd1b8")],
+	"wind_wrap": [Color("746f68"), Color("cfc8bc")],
+	"white_stitch": [Color("595552"), Color("e6dfd2")],
+	"river_clay": [Color("9c5b48"), Color("d8b892")],
+	"meadow_hide": [Color("7a5c44"), Color("c6a277")],
+	"split_antler": [Color("664f3e"), Color("e0caa3")],
+	"hearth_weave": [Color("7d6850"), Color("d4b689")],
+}
+
+
+static func get_portrait(unit: Node) -> Texture2D:
+	if not is_instance_valid(unit):
+		return _fallback_portrait(GameData.Lineage.CRAG_BORN, false, GameData.Gender.MALE, Generations.LifeStage.ADULT, "hearth_weave", 1, false, Color("b78663"))
+	var lin: int = int(unit.get("lineage"))
+	var is_cave: bool = unit.get("is_caveman") == true
+	var gender: int = int(unit.get("gender"))
+	var stage: int = int(unit.get("life_stage"))
+	var kit: String = str(unit.get("outfit_kit"))
+	if kit.is_empty():
+		kit = Generations.pick_outfit_kit(lin, is_cave, int(unit.get("appearance_seed")))
+	var seed_val: int = maxi(1, int(unit.get("appearance_seed")))
+	var is_lead: bool = unit.get("is_leader") == true
+	var fid: int = int(unit.get("faction_id"))
+	var trim: Color = GameData.FACTION_COLORS.get(fid, Color("c49d5a"))
+
+	var age_slug := "child" if stage == Generations.LifeStage.CHILD else ("woman" if gender == GameData.Gender.FEMALE else "man")
+	var reg_folder: String = "06-crown-peaks" if is_cave else str(LINEAGE_REGIONS.get(lin, "01-awakening-valley"))
+	var disk_path := "%s%s/%s_%s.png" % [PORTRAIT_ROOT, reg_folder, kit, age_slug]
+	if ResourceLoader.exists(disk_path):
+		var loaded := ResourceLoader.load(disk_path) as Texture2D
+		if loaded != null:
+			return loaded
+
+	return _fallback_portrait(lin, is_cave, gender, stage, kit, seed_val, is_lead, trim)
+
+
+static func _fallback_portrait(
+		lineage: int, is_caveman: bool, gender: int, stage: int, kit: String,
+		seed_val: int, is_leader: bool, faction_trim: Color) -> Texture2D:
+	var key := "%d_%d_%d_%d_%s_%d_%d_%s" % [
+		lineage, 1 if is_caveman else 0, gender, stage, kit, seed_val % 12,
+		1 if is_leader else 0, faction_trim.to_html(false),
+	]
+	if _cache.has(key):
+		return _cache[key] as Texture2D
+
+	var img := Image.create(PORTRAIT_SIZE, PORTRAIT_SIZE, false, Image.FORMAT_RGBA8)
+	var bg_top := Color("2a2621").lerp(faction_trim, 0.14)
+	var bg_bot := Color("191613").lerp(faction_trim, 0.08)
+	for y in range(PORTRAIT_SIZE):
+		var t := float(y) / float(PORTRAIT_SIZE - 1)
+		var row_c := bg_top.lerp(bg_bot, t)
+		for x in range(PORTRAIT_SIZE):
+			img.set_pixel(x, y, row_c)
+
+	var skin: Color = Color("9c6a4a") if is_caveman else LINEAGE_SKIN.get(lineage, Color("b78663"))
+	var shade_delta := (float(posmod(seed_val, 7)) - 3.0) * 0.025
+	skin = Color(clampf(skin.r + shade_delta, 0.12, 0.92), clampf(skin.g + shade_delta * 0.9, 0.12, 0.92), clampf(skin.b + shade_delta * 0.8, 0.12, 0.92), 1.0)
+	var skin_dark := skin.darkened(0.22)
+	var hair: Color = Color("3b281c") if is_caveman else LINEAGE_HAIR.get(lineage, Color("423127"))
+	if stage == Generations.LifeStage.ELDER:
+		hair = hair.lerp(Color("d6d1c6"), 0.72)
+
+	var kc: Array = KIT_COLORS.get(kit, [Color("786049"), Color("cbb387")])
+	var coat_col: Color = kc[0]
+	var trim_col: Color = kc[1]
+
+	var cx := 32.0
+	var is_child := stage == Generations.LifeStage.CHILD
+	var head_y := 30.0 if is_child else 26.0
+	var head_rx := 11.5 if is_child else (13.0 if lineage == GameData.Lineage.GOLIATH else 11.0)
+	var head_ry := 12.5 if is_child else 14.0
+	var shoulder_w := 17.0 if is_child else (24.0 if lineage == GameData.Lineage.GOLIATH else (19.0 if gender == GameData.Gender.FEMALE else 22.0))
+
+	# Shoulders & outfit tunic
+	_fill_ellipse(img, cx, 61.0, shoulder_w, 18.0, coat_col)
+	_fill_ellipse(img, cx, 60.0, shoulder_w * 0.72, 12.0, coat_col.lightened(0.08))
+	# Diagonal strap / trim
+	for y in range(44, PORTRAIT_SIZE):
+		var sx := int(cx - shoulder_w * 0.48 + float(y - 44) * 0.72)
+		for dx in range(-2, 3):
+			_set_px(img, sx + dx, y, trim_col)
+	# Neck
+	_fill_rect(img, int(cx - 4), int(head_y + head_ry - 3), int(cx + 4), 48, skin_dark)
+
+	# Back hair silhouette
+	var hair_style: int = posmod(seed_val, 5)
+	if gender == GameData.Gender.FEMALE or hair_style in [1, 3]:
+		_fill_ellipse(img, cx, head_y + 4.0, head_rx + 3.5, head_ry + 4.0, hair.darkened(0.18))
+
+	# Fen-Tidal cheek fins
+	if lineage == GameData.Lineage.FEN_TIDAL and not is_caveman:
+		var fin_col := Color("499275")
+		for s in [-1.0, 1.0]:
+			_fill_ellipse(img, cx + s * (head_rx + 3.0), head_y - 1.0, 4.2, 6.2, fin_col)
+	else:
+		# Ears
+		for s in [-1.0, 1.0]:
+			_fill_ellipse(img, cx + s * (head_rx + 1.0), head_y + 1.0, 2.2, 3.5, skin_dark)
+
+	# Head & jaw
+	_fill_ellipse(img, cx, head_y, head_rx, head_ry, skin)
+	# Subtle cheek highlight
+	_fill_ellipse(img, cx - 3.0, head_y - 2.0, head_rx * 0.45, head_ry * 0.35, skin.lightened(0.08))
+
+	# Hair cap & style variation
+	_fill_ellipse(img, cx, head_y - head_ry * 0.56, head_rx + 1.2, head_ry * 0.58, hair)
+	if hair_style == 0: # Topknot / bun
+		_fill_ellipse(img, cx, head_y - head_ry - 2.0, 4.5, 4.5, hair)
+		_fill_rect(img, int(cx - 3), int(head_y - head_ry + 1), int(cx + 3), int(head_y - head_ry + 3), trim_col)
+	elif hair_style == 2 and gender == GameData.Gender.MALE and not is_child: # Beard
+		_fill_ellipse(img, cx, head_y + head_ry * 0.72, head_rx * 0.72, 5.2, hair)
+	elif hair_style == 4: # Side braids
+		for s in [-1.0, 1.0]:
+			_fill_rect(img, int(cx + s * (head_rx - 1) - 1), int(head_y), int(cx + s * (head_rx - 1) + 2), int(head_y + 16), hair)
+
+	# Eyes & brows
+	var eye_col := Color("1c1816")
+	if lineage == GameData.Lineage.FEN_TIDAL and not is_caveman:
+		eye_col = Color("e0a33a")
+	elif lineage == GameData.Lineage.ASH_WALKER and not is_caveman:
+		eye_col = Color("eb5a24")
+	var ey := int(head_y + 0.5)
+	for s in [-1, 1]:
+		var ex := int(cx + float(s) * 4.2)
+		_fill_rect(img, ex - 2, ey - 3, ex + 2, ey - 2, hair.darkened(0.2))
+		_fill_rect(img, ex - 1, ey - 1, ex + 1, ey + 1, eye_col)
+
+	# Nose & mouth
+	_fill_rect(img, int(cx) - 1, ey + 2, int(cx) + 1, ey + 5, skin_dark)
+	_fill_rect(img, int(cx) - 3, ey + 7, int(cx) + 3, ey + 8, skin_dark.darkened(0.15))
+
+	# Stalker green warpaint accent
+	if lineage == GameData.Lineage.STALKER and not is_caveman:
+		var wp := Color("436843")
+		for s in [-1, 1]:
+			_fill_rect(img, int(cx + float(s) * 6) - 2, ey + 3, int(cx + float(s) * 6) + 2, ey + 4, wp)
+
+	# Elder golden wisdom headband or Chieftain crown band
+	if is_leader:
+		_fill_rect(img, int(cx - head_rx), int(head_y - head_ry * 0.35), int(cx + head_rx), int(head_y - head_ry * 0.35) + 2, Color("f0c451"))
+	elif stage == Generations.LifeStage.ELDER:
+		_fill_rect(img, int(cx - head_rx), int(head_y - head_ry * 0.32), int(cx + head_rx), int(head_y - head_ry * 0.32) + 2, Color("d8c59e"))
+
+	# Crisp frame border tinted by faction
+	var border := Color("e6bc5c") if is_leader else (Color("c7ba9c") if stage == Generations.LifeStage.ELDER else faction_trim.darkened(0.25))
+	for i in range(PORTRAIT_SIZE):
+		img.set_pixel(i, 0, border)
+		img.set_pixel(i, 1, border)
+		img.set_pixel(i, PORTRAIT_SIZE - 1, border)
+		img.set_pixel(i, PORTRAIT_SIZE - 2, border)
+		img.set_pixel(0, i, border)
+		img.set_pixel(1, i, border)
+		img.set_pixel(PORTRAIT_SIZE - 1, i, border)
+		img.set_pixel(PORTRAIT_SIZE - 2, i, border)
+
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+static func _set_px(img: Image, x: int, y: int, col: Color) -> void:
+	if x >= 0 and x < PORTRAIT_SIZE and y >= 0 and y < PORTRAIT_SIZE:
+		img.set_pixel(x, y, col)
+
+
+static func _fill_rect(img: Image, x0: int, y0: int, x1: int, y1: int, col: Color) -> void:
+	for y in range(maxi(0, y0), mini(PORTRAIT_SIZE - 1, y1) + 1):
+		for x in range(maxi(0, x0), mini(PORTRAIT_SIZE - 1, x1) + 1):
+			img.set_pixel(x, y, col)
+
+
+static func _fill_ellipse(img: Image, cx: float, cy: float, rx: float, ry: float, col: Color) -> void:
+	if rx <= 0.5 or ry <= 0.5:
+		return
+	var x0 := maxi(0, int(floor(cx - rx)))
+	var x1 := mini(PORTRAIT_SIZE - 1, int(ceil(cx + rx)))
+	var y0 := maxi(0, int(floor(cy - ry)))
+	var y1 := mini(PORTRAIT_SIZE - 1, int(ceil(cy + ry)))
+	for y in range(y0, y1 + 1):
+		var dy := (float(y) - cy) / ry
+		var dy2 := dy * dy
+		if dy2 > 1.0:
+			continue
+		for x in range(x0, x1 + 1):
+			var dx := (float(x) - cx) / rx
+			if dx * dx + dy2 <= 1.0:
+				img.set_pixel(x, y, col)

@@ -46,6 +46,7 @@ const DailyCycle = preload("res://scripts/core/daily_cycle.gd")
 const DailyReport = preload("res://scripts/core/daily_report.gd")
 const ActivityRegistry = preload("res://scripts/core/activity_registry.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
+const GenerationsSystem = preload("res://scripts/core/generations_system.gd")
 const SocialSystem = preload("res://scripts/core/social_system.gd")
 const FactionRegistry = preload("res://scripts/core/faction_registry.gd")
 const SettlementRegistry = preload("res://scripts/core/settlement_registry.gd")
@@ -580,6 +581,7 @@ func _on_new_day() -> void:
 	ColonyUpkeep.charge_day(self, _militia_food)
 	_militia_food = 0.0
 	daily_report.finalize_day(self, settled_day)
+	GenerationsSystem.on_new_day(self)
 	migration_system.on_new_day(self)
 
 
@@ -605,7 +607,7 @@ func continue_after_victory() -> void:
 
 
 func get_season_index() -> int:
-	return posmod(int((maxi(1, day_count) - 1) / 3), 4)
+	return posmod(int((maxi(1, day_count) - 1) / 4), 4)
 
 
 func get_season_name() -> String:
