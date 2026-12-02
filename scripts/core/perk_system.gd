@@ -389,7 +389,7 @@ static func training_xp_to_next(rank: int) -> float:
 
 
 static func trains_ranged(warrior_class: int) -> bool:
-	return warrior_class in [GameData.WarriorClass.ARCHER, GameData.WarriorClass.JAVELINEER]
+	return warrior_class in [GameData.WarriorClass.ARCHER, GameData.WarriorClass.JAVELINEER, GameData.WarriorClass.SLINGER]
 
 
 static func has_battle_veterans(faction: Dictionary) -> bool:

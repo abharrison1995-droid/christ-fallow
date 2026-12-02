@@ -369,6 +369,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_select_squad(GameData.WarriorClass.JAVELINEER)
 		elif kc == KEY_7:
 			_select_squad(GameData.RIDERS_SQUAD)
+		elif kc == KEY_8:
+			_select_squad(GameData.WarriorClass.SLINGER)
 		elif kc == KEY_F1 and _layout_a:
 			_issue_order(GameData.SquadOrder.FOLLOW)
 		elif kc == KEY_F2 and _layout_a:

@@ -318,7 +318,7 @@ func apply_recruit_perks(state: Node, mult: float) -> void:
 		var bonus_rank := PerkSystem.get_recruit_starting_rank(state.factions[faction_id])
 		if bonus_rank > 0:
 			var cls_key := Data.resolve_class_key(role, warrior_class, is_leader, is_caveman)
-			if cls_key in ["archer", "javelineer"]:
+			if cls_key in ["archer", "javelineer", "slinger"]:
 				ranged_rank = maxi(ranged_rank, bonus_rank)
 			else:
 				melee_rank = maxi(melee_rank, bonus_rank)

@@ -326,7 +326,7 @@ func _handle_orders_key(key: int) -> bool:
 	if key >= KEY_1 and key <= KEY_5:
 		submit_warband_order(HUDDrawers.TACTICAL_ORDER_SPECS[key - KEY_1]["id"])
 		return true
-	return key == KEY_6 or key == KEY_7
+	return key == KEY_6 or key == KEY_7 or key == KEY_8
 
 
 func _can_open_orders() -> bool:

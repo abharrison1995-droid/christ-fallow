@@ -62,6 +62,7 @@ enum WarriorClass {
 	ARCHER,
 	BRUTE,
 	JAVELINEER,
+	SLINGER,
 }
 
 enum SquadOrder {
@@ -363,6 +364,7 @@ const WARRIOR_CLASS_NAMES := {
 	WarriorClass.ARCHER: "Archer",
 	WarriorClass.BRUTE: "Club Brute",
 	WarriorClass.JAVELINEER: "Javelineer",
+	WarriorClass.SLINGER: "Slinger",
 }
 
 const FLINTMASK_SCOUT := "FLINTMASK_SCOUT"
@@ -441,6 +443,18 @@ const CLASS_DEFINITIONS := {
 		"attack_anim": "JAVELIN_THROW",
 		"idle_stance": "SKIRMISHER",
 		"summary": "Barbed throwing javelin, 3-javelin back bundle, light hide target shield & plumed runner band.",
+	},
+	"SLINGER": {
+		"name": "Slinger",
+		"category": "Warrior",
+		"weapon": "SLING",
+		"offhand": "NONE",
+		"headgear": "PLUME_BAND",
+		"back_gear": "NONE",
+		"has_cape": false,
+		"attack_anim": "JAVELIN_THROW",
+		"idle_stance": "SKIRMISHER",
+		"summary": "Braided rawhide sling and hip stone pouch launching fast blunt river stones with stun chance.",
 	},
 	"SHAMAN": {
 		"name": "Shaman",
@@ -812,6 +826,30 @@ const WEAPON_DEFS := {
 		"projectile_type": "JAVELIN",
 		"desc": "Balanced throwing spear and light target shield for mobile skirmishing.",
 	},
+	"RAWHIDE_SLING": {
+		"id": "RAWHIDE_SLING",
+		"damage_type": DamageType.BLUNT,
+		"name": "Rawhide Sling",
+		"stock_key": "slings",
+		"knockback_chance": 0.14,
+		"knockback_force": 4.8,
+		"warrior_class": WarriorClass.SLINGER,
+		"slot": "RANGED",
+		"min_tier": 1,
+		"dmg_mult": 0.90,
+		"range_override": 14.5,
+		"cooldown_mult": 0.92,
+		"move_mult": 1.08,
+		"armor_bonus": 0.0,
+		"glb_path": "res://assets/models/gear/javelineer/barbed_javelin.glb",
+		"offhand_glb": "",
+		"proc_weapon": "SLING",
+		"proc_offhand": "NONE",
+		"attack_anim": "JAVELIN_THROW",
+		"is_ranged": true,
+		"projectile_type": "SLING_STONE",
+		"desc": "Braided rawhide sling hurling heavy river stones that bruise armor and can stun targets.",
+	},
 	"OBSIDIAN_CLEAVER": {
 		"id": "OBSIDIAN_CLEAVER",
 		"damage_type": DamageType.SLASH,
@@ -945,6 +983,13 @@ const CRAFT_RECIPES := {
 		"costs": {"wood": 4, "flint": 3},
 		"craft_time": 3.8,
 		"weapon_id": "BARBED_JAVELIN",
+		"min_tier": 1,
+	},
+	"slings": {
+		"name": "Rawhide Sling",
+		"costs": {"hide": 2, "stone": 3, "wood": 1},
+		"craft_time": 2.8,
+		"weapon_id": "RAWHIDE_SLING",
 		"min_tier": 1,
 	},
 	"armor": {
@@ -1491,6 +1536,8 @@ static func resolve_class_key(role_id: int, w_class: int, is_leader_flag: bool, 
 				return "BRUTE"
 			WarriorClass.JAVELINEER:
 				return "JAVELINEER"
+			WarriorClass.SLINGER:
+				return "SLINGER"
 			_:
 				return "SPEARMAN"
 	match role_id:
@@ -1533,6 +1580,8 @@ static func resolve_default_weapon_id(role: int, warrior_class: int, is_leader: 
 				return "WAR_CLUB"
 			WarriorClass.JAVELINEER:
 				return "BARBED_JAVELIN"
+			WarriorClass.SLINGER:
+				return "RAWHIDE_SLING"
 			_:
 				return "STONE_SPEAR"
 	return ""

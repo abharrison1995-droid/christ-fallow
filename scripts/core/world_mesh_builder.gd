@@ -1812,7 +1812,14 @@ static func build_projectile_mesh(mf: Node, proj_type: String, tier: int) -> Nod
 	var tip_col := Color(0.75, 0.75, 0.72) if tier == 1 else (Color(0.28, 0.30, 0.35) if tier == 2 else Color(0.2, 0.12, 0.32))
 	var tip_mat: StandardMaterial3D = mf.make_mat(tip_col, 0.3, tip_col * 0.3 if tier >= 3 else Color.BLACK, 0.6 if tier >= 3 else 0.0)
 
-	if proj_type == "JAVELIN":
+	if proj_type == "SLING_STONE":
+		var stone := SphereMesh.new()
+		stone.radius = 0.085
+		stone.height = 0.17
+		stone.radial_segments = 8
+		stone.rings = 6
+		mf.add_mesh(root, stone, Vector3.ZERO, tip_mat)
+	elif proj_type == "JAVELIN":
 		var shaft := CylinderMesh.new()
 		shaft.top_radius = 0.04
 		shaft.bottom_radius = 0.04

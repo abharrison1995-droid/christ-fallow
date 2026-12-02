@@ -10,6 +10,7 @@ const APPROVED_KNOCKBACK := {
 	"GREAT_SPEAR": Vector2(0.15, 7.0),
 	"STONE_SPEAR": Vector2(0.10, 6.5),
 	"BARBED_JAVELIN": Vector2(0.10, 6.0),
+	"RAWHIDE_SLING": Vector2(0.14, 4.8),
 	"FLINT_DIRK": Vector2.ZERO,
 	"HUNTING_BOW": Vector2.ZERO,
 }
@@ -710,6 +711,8 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 	for _i in range(1000):
 		defender.hp = defender.max_hp
 		defender._stagger_remaining = 0.0
+		defender._stun_remaining = 0.0
+		defender._stun_immunity_remaining = 5.0
 		_unit_combat_ai.apply_melee_damage(attacker, defender, 3.0, 0, club, false, -2.0)
 		knockbacks += int(defender.is_staggered())
 	check(knockbacks >= 270 and knockbacks <= 330, "War Club knocks back %d of 1,000 seeded hits" % knockbacks)
@@ -781,6 +784,8 @@ func _reset_hit(defender: Node, roll_seed: int) -> void:
 	defender.hp = defender.max_hp
 	defender._knockback_vel = Vector3.ZERO
 	defender._stagger_remaining = 0.0
+	defender._stun_remaining = 0.0
+	defender._stun_immunity_remaining = 5.0
 	_state._knockback_rng.seed = roll_seed
 
 

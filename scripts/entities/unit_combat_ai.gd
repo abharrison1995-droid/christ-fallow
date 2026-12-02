@@ -639,6 +639,8 @@ static func engage_building(u: Node, b: Node) -> void:
 				fire_arrow_at(u, b_pos + Vector3(0.0, 1.2, 0.0), dmg)
 			elif is_ranged_atk and proj_type == "JAVELIN" and GameState.projectiles_container != null:
 				fire_javelin_at(u, b_pos + Vector3(0.0, 1.2, 0.0), dmg)
+			elif is_ranged_atk and proj_type == "SLING_STONE" and GameState.projectiles_container != null:
+				fire_sling_stone_at(u, b_pos + Vector3(0.0, 1.2, 0.0), dmg)
 			else:
 				var heavy := w_anim == "HEAVY_SMASH"
 				if not heavy:
@@ -682,6 +684,9 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 	elif is_ranged_atk and proj_type == "JAVELIN" and GameState.projectiles_container != null and u3d.global_position.distance_to(t_pos) > 3.2:
 		u.play_attack_animation("", anim_dur)
 		fire_javelin_at(u, throw_at, dmg)
+	elif is_ranged_atk and proj_type == "SLING_STONE" and GameState.projectiles_container != null and u3d.global_position.distance_to(t_pos) > 2.8:
+		u.play_attack_animation("", anim_dur)
+		fire_sling_stone_at(u, throw_at, dmg)
 	else:
 		var heavy := w_anim == "HEAVY_SMASH"
 		var action := _melee_action(u, wdef)
@@ -825,6 +830,12 @@ static func fire_javelin_at(u: Node, aim_pos: Vector3, dmg: float) -> void:
 	var pos: Vector3 = (u as Node3D).global_position
 	_play_sfx_3d("javelin_throw", pos, 0.08, -2.0)
 	Projectile3D.spawn(u, int(u.faction_id), pos + Vector3(0.0, 1.45 + float(u._rider_lift), 0.0), aim_pos, dmg, 29.0, "JAVELIN", int(u.weapon_tier), false)
+
+
+static func fire_sling_stone_at(u: Node, aim_pos: Vector3, dmg: float) -> void:
+	var pos: Vector3 = (u as Node3D).global_position
+	_play_sfx_3d("javelin_throw", pos, 0.14, -3.5)
+	Projectile3D.spawn(u, int(u.faction_id), pos + Vector3(0.0, 1.40 + float(u._rider_lift), 0.0), aim_pos, dmg, 33.0, "SLING_STONE", int(u.weapon_tier), false)
 
 
 static func engage_unarmed_self_defense(u: Node, target: Node) -> void:

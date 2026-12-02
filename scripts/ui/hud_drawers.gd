@@ -9,6 +9,7 @@ const SQUAD_CLASS_SPECS := [
 	{"id": GameData.WarriorClass.BRUTE, "short": "Brutes", "full": "Club Brutes"},
 	{"id": GameData.WarriorClass.JAVELINEER, "short": "Javelins", "full": "Javelineers"},
 	{"id": GameData.RIDERS_SQUAD, "short": "Riders", "full": "Riders"},
+	{"id": GameData.WarriorClass.SLINGER, "short": "Slingers", "full": "Slingers"},
 ]
 
 const TACTICAL_ORDER_SPECS := [

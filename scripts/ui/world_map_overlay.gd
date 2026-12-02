@@ -42,6 +42,7 @@ const SQUAD_SHORT := {
 	GameData.WarriorClass.ARCHER: "Ar",
 	GameData.WarriorClass.BRUTE: "Br",
 	GameData.WarriorClass.JAVELINEER: "Jv",
+	GameData.WarriorClass.SLINGER: "Sl",
 	GameData.RIDERS_SQUAD: "Ri",
 }
 const SCOUT_HINT := "Arm Scout [F], then click any point to fly over"
@@ -525,7 +526,7 @@ func handle_shortcut(event: InputEventKey) -> bool:
 			else:
 				_scout_button.button_pressed = not _scout_button.button_pressed
 			return true
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8:
 			_select_squad_index(key - KEY_1)
 			return true
 	return false

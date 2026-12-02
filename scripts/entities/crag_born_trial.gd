@@ -18,7 +18,7 @@ const GRIP_L := Vector3(0.012, -0.054, -0.006)
 const ROLE_MOVES := "res://assets/models/characters/moves"
 const COMBAT_CLIPS := {
 	"KNIFE_RAIDER": &"KnifeSlash", "ARCHER": &"BowRelease",
-	"BRUTE": &"ClubSmash", "JAVELINEER": &"JavelinCast",
+	"BRUTE": &"ClubSmash", "JAVELINEER": &"JavelinCast", "SLINGER": &"JavelinCast",
 }
 const SPECIALIST_CLIPS := {
 	"HUNTER": [&"combat", &"BowRelease"], "SHAMAN": [&"specialist", &"ShamanCast"],
@@ -72,6 +72,9 @@ const KIT_ITEMS := {
 		["Hand.R", "Weapon", "javelineer/barbed_javelin", GRIP_R, Vector3(-0.78, 0, 0.21)],
 		["Hand.L", "Offhand", "spearman/hide_buckler", GRIP_L, Vector3(-0.70, 0, 0)],
 		["Chest", "Back", "javelineer/javelin_bundle", Vector3(0, 0.04, 0.26), Vector3.ZERO],
+	],
+	"SLINGER": [
+		["Hand.R", "Weapon", "forager/workwear", GRIP_R, Vector3.ZERO],
 	],
 	"HUNTER": [
 		["Hand.R", "Weapon", "archer/arrow", GRIP_R, Vector3(-1.45, 0, 0)],
@@ -350,6 +353,8 @@ static func _default_weapon_for_kit(class_key: String) -> String:
 			return "WAR_CLUB"
 		"JAVELINEER":
 			return "BARBED_JAVELIN"
+		"SLINGER":
+			return "RAWHIDE_SLING"
 	return ""
 
 

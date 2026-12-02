@@ -56,6 +56,8 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 			move_speed *= 1.15
 		elif warrior_class == Data.WarriorClass.JAVELINEER:
 			move_speed *= 1.08
+		elif warrior_class == Data.WarriorClass.SLINGER:
+			move_speed *= 1.08
 		elif warrior_class == Data.WarriorClass.BRUTE:
 			move_speed *= 0.94
 	if is_leader:
@@ -95,6 +97,12 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		attack_cooldown_max = 1.30 / float(l_data["attack_speed_mult"])
 		is_ranged = true
 		projectile_type = "JAVELIN"
+	elif warrior_class == Data.WarriorClass.SLINGER and (role == Data.Role.WARRIOR or is_leader):
+		attack_damage = ranged_attack_damage * 0.88
+		attack_range = 14.5 * (1.15 if lineage == Data.Lineage.STALKER else 1.0)
+		attack_cooldown_max = 0.95 / float(l_data["attack_speed_mult"])
+		is_ranged = true
+		projectile_type = "SLING_STONE"
 	elif warrior_class == Data.WarriorClass.BRUTE and (role == Data.Role.WARRIOR or is_caveman):
 		attack_damage = close_quarters_damage * 1.38
 		attack_range = 2.45
@@ -123,7 +131,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		var w_is_ranged: bool = bool(wdef.get("is_ranged", false))
 		var w_proj: String = str(wdef.get("projectile_type", ""))
 		var w_dmg_mult: float = float(wdef.get("dmg_mult", 1.0))
-		var class_was_ranged: bool = (warrior_class == Data.WarriorClass.ARCHER or warrior_class == Data.WarriorClass.JAVELINEER) and (role == Data.Role.WARRIOR or is_leader)
+		var class_was_ranged: bool = (warrior_class == Data.WarriorClass.ARCHER or warrior_class == Data.WarriorClass.JAVELINEER or warrior_class == Data.WarriorClass.SLINGER) and (role == Data.Role.WARRIOR or is_leader)
 		if w_is_ranged:
 			if w_proj == "JAVELIN":
 				attack_damage = (ranged_attack_damage * 0.72 + close_quarters_damage * 0.42) * w_dmg_mult

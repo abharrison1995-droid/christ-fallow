@@ -211,6 +211,27 @@ func _run() -> void:
 	_check(sk_vel.length() <= 6.0 * UnitCombatAI.RANGED_KITE_SPEED_MULT + 0.05 and sk_vel.x > 0.5,
 		"Ranged skirmisher disengages diagonally toward friendly melee cover within kite speed cap")
 
+	# --- PILLAR 5: O18 Stone Age Slingers (Default Key 8, Blunt Sling Stones & Stun) ---
+	_check(_data.CRAFT_RECIPES.has("slings") and _data.WEAPON_DEFS.has("RAWHIDE_SLING"),
+		"Rawhide Sling crafting recipe and weapon definition registered cleanly")
+	var slinger: Node3D = fc0.spawn_colonist(arena + Vector3(-8.0, 0.0, 8.0), _data.Lineage.SWIFT_KIN, _data.Gender.MALE, _data.Role.WARRIOR) as Node3D
+	slinger.set_role_and_class(_data.Role.WARRIOR, _data.WarriorClass.SLINGER)
+	_place(slinger, arena + Vector3(-8.0, 0.0, 8.0))
+	_check(slinger.is_ranged_weapon and slinger.projectile_type == "SLING_STONE" and slinger.attack_range >= 14.0,
+		"Slinger derives ranged SLING_STONE stats (range %.1fm)" % float(slinger.attack_range))
+	var sling_def: Dictionary = _data.WEAPON_DEFS["RAWHIDE_SLING"]
+	var sling_stun_p: float = TacticalCombat.compute_stun_chance(sling_def, _data.HitZone.TORSO, false, true)
+	var arrow_stun_p: float = TacticalCombat.compute_stun_chance(_data.WEAPON_DEFS["HUNTING_BOW"], _data.HitZone.TORSO, false, true)
+	_check(sling_stun_p > arrow_stun_p,
+		"Blunt Rawhide Sling projectile has higher stun chance than Hunting Bow (%.2f vs %.2f)" % [sling_stun_p, arrow_stun_p])
+	var sp_before: int = _state.projectiles_container.get_child_count()
+	UnitCombatAI.fire_sling_stone_at(slinger, r_target.global_position + Vector3.UP, float(slinger.attack_damage))
+	_check(_state.projectiles_container.get_child_count() > sp_before,
+		"Slinger fires SLING_STONE projectile cleanly")
+	_state.combat_command_system.select_squad(_data.WarriorClass.SLINGER)
+	_check(_state.combat_command_system.selected_warrior_class == _data.WarriorClass.SLINGER,
+		"CombatCommandSystem selects Slinger squad cleanly (default key 8)")
+
 	# Live skirmish smoke test (60 physics frames)
 	for _f in range(60):
 		await physics_frame
