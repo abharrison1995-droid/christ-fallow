@@ -289,15 +289,10 @@ func _build_recruit_modal() -> void:
 	_recruit_count_label.add_theme_color_override("font_color", Look.GOLD)
 	_recruit_panel.content.add_child(_recruit_count_label)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_recruit_panel.content.add_child(scroll)
-
 	_recruit_list = VBoxContainer.new()
 	_recruit_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_recruit_list.add_theme_constant_override("separation", 8)
-	scroll.add_child(_recruit_list)
+	_recruit_panel.content.add_child(_recruit_list)
 
 	var back_btn := Look.button("Back", func():
 		_recruit_panel.hide()
@@ -410,15 +405,10 @@ func _build_daily_report_modal() -> void:
 	_daily_report_panel.setup("Morning Tribal Report", Vector2(680, 520))
 	_daily_report_panel.hide()
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_daily_report_panel.content.add_child(scroll)
-
 	_daily_report_box = VBoxContainer.new()
 	_daily_report_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_daily_report_box.add_theme_constant_override("separation", 8)
-	scroll.add_child(_daily_report_box)
+	_daily_report_panel.content.add_child(_daily_report_box)
 
 	_daily_report_auto_cb = CheckBox.new()
 	_daily_report_auto_cb.text = "Show each morning"

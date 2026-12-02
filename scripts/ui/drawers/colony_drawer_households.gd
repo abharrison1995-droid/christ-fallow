@@ -118,7 +118,10 @@ static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -
 	name_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_btn.flat = true
 	name_btn.add_theme_font_size_override("font_size", 14)
-	name_btn.add_theme_color_override("font_color", Look.GOLD if is_selected or unit.get("is_leader") == true else Look.INK)
+	var name_color: Color = Look.GOLD if is_selected or unit.get("is_leader") == true else Look.BONE
+	name_btn.add_theme_color_override("font_color", name_color)
+	name_btn.add_theme_color_override("font_hover_color", Look.GOLD)
+	name_btn.add_theme_color_override("font_focus_color", Look.GOLD)
 	name_btn.pressed.connect(func():
 		name_btn.release_focus()
 		drawer._selected_profile_unit_id = uid
