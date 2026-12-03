@@ -6,6 +6,7 @@ const Upkeep = preload("res://scripts/core/colony_upkeep.gd")
 const Save = preload("res://scripts/core/campaign_save.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const Gate = preload("res://scripts/core/standing_stone_gate.gd")
+const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const PROBE := "user://riding-drill-v5.json"
 
 ## Loaded at run time, because it compiles against the GameState autoload.
@@ -787,13 +788,14 @@ func _verify_saddle_combat(field: Vector3) -> void:
 	var leader: CharacterBody3D = _state.get_faction_leader(0)
 	var player: Node = _state.player_controller
 	var hud: Node = _state.hud_controller
+	var sound: Node = root.get_node("SoundManager")
 	_check(not player.is_first_person, "Saddle checks start in third person")
 	# Followers would crowd the gallop.
 	var followers: Array = _state.get_faction_units(0).filter(func(unit: Node) -> bool: return unit != leader and not unit._mounted)
 	for i in range(followers.size()):
 		followers[i].set_physics_process(false)
 		_teleport(followers[i], field + Vector3(26, 0, -12 + i * 1.5))
-	for species: String in ["DEER", "MAMMOTH", "TRICERATOPS"]:
+	for species: String in ["DEER", "BOAR", "MAMMOTH", "TRICERATOPS"]:
 		# So would a wild herd.
 		for wild: Node3D in _state.spatial_index.query_wildlife_in_radius(field, 60.0):
 			if wild.owner_faction < 0:
@@ -801,6 +803,9 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		_teleport(leader, field)
 		leader.velocity = Vector3.ZERO
 		var animal := _chieftain_mount(species, leader)
+		_check(hud._mount_stamina_row.visible and hud._mount_stamina_label.text == "100% Gallop"
+			and "[Shift] Gallop  ·  [E] Dismount" in hud._blessing_label.text,
+			"Mounting the %s immediately shows the pool and active bindings" % species)
 		for i in range(90):
 			await physics_frame
 		var yaw := deg_to_rad(player.cam_yaw)
@@ -808,8 +813,15 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		var target := _foe(leader.global_position + ahead * (animal.get_mount_shape().radius + 0.9))
 		for i in range(2):
 			await physics_frame
-		hud._update_squad_bar()
-		_check(hud._mount_stamina_row.visible and hud._mount_stamina_label.text == "100% Gallop", "The dock shows the %s's gallop pool" % species)
+		_verify_weapon_clearance(leader, animal)
+		if species == "TRICERATOPS":
+			var original: String = leader.get_equipped_weapon_id()
+			for weapon: String in ["BARBED_JAVELIN", "WAR_CLUB", "HUNTING_BOW"]:
+				leader.equip_loadout(weapon)
+				for i in range(3):
+					await physics_frame
+				_verify_weapon_clearance(leader, animal)
+			leader.equip_loadout(original)
 		var heading: float = leader.rotation.y
 		var aim: Vector2 = player.camera.unproject_position(target.global_position)
 		player._attack_cd = 0.0
@@ -831,32 +843,147 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		var start: float = animal.mount_stamina
 		player.cam_yaw = 0.0
 		_teleport(leader, field + Vector3(0, 0, 14))
+		sound.reset_telemetry()
 		_hold(KEY_W, true)
 		var ridden := 0.0
 		for i in range(90):
 			await physics_frame
 			ridden = maxf(ridden, Vector2(leader.velocity.x, leader.velocity.z).length())
 		var resting: float = animal.mount_stamina
+		var heavy := Farming.is_large_mount(species)
+		var travel_cue := "mount_stomp_heavy" if heavy else "mount_hoof_light"
+		_check(sound.get_cue_play_count(travel_cue) > 0, "Normal riding plays the %s travel cue" % species)
 		_hold(KEY_SHIFT, true)
 		var fastest := 0.0
 		for i in range(90):
 			await physics_frame
 			fastest = maxf(fastest, Vector2(leader.velocity.x, leader.velocity.z).length())
+		_check("Galloping" in hud._mount_stamina_label.text, "The %s dock shows an active gallop" % species)
+		var gallop_cue := "mount_gallop_heavy" if heavy else "mount_gallop_light"
+		_check(sound.get_cue_play_count(gallop_cue) > 0, "Galloping plays the faster %s cue" % species)
 		_hold(KEY_SHIFT, false)
 		_hold(KEY_W, false)
 		print("GALLOP %s %.1f to %.1f m/s, pool %.2f" % [species, ridden, fastest, animal.mount_stamina])
 		_check(start == 1.0 and resting == 1.0 and fastest > ridden * 1.25 and animal.mount_stamina < 0.95, "Shift gallops the %s and spends its pool" % species)
+		if species == "DEER":
+			await _verify_player_mount_recovery(player, leader, animal, hud, field)
 		player._try_god_blessing()
 		_check(player._blessing_cd == 0.0, "The blessing stays blocked on the %s" % species)
 		player.dismount_from(animal)
 		animal.queue_free()
-		hud._update_squad_bar()
 		_check(not hud._mount_stamina_row.visible, "The gallop pool leaves the dock on foot")
 		for i in range(3):
 			await physics_frame
 	for unit: CharacterBody3D in followers:
 		if is_instance_valid(unit):
 			unit.set_physics_process(true)
+
+
+func _verify_weapon_clearance(leader: CharacterBody3D, animal: Node3D) -> void:
+	var trial: Node3D = leader._skinned_trial
+	var weapon: String = leader.get_equipped_weapon_id()
+	if not _check(trial != null and trial.measure_melee_weapon(), "The mounted %s rider has measurable %s geometry" % [animal.animal_name, weapon]):
+		return
+	var segment: PackedVector3Array = trial.weapon_segment()
+	var head: Vector3 = animal.projectile_head_center()
+	var head_local := animal.to_local(head)
+	var nearest := Geometry3D.get_closest_point_to_segment(head, segment[0], segment[1])
+	var shaft := (segment[1] - segment[0]).normalized()
+	var upper := segment[1] if segment[1].y > segment[0].y else segment[0]
+	var tip := animal.to_local(upper)
+	var contact: Dictionary = animal.projectile_contact(segment[0], segment[1])
+	_check(absf(shaft.dot(Vector3.UP)) > 0.9 and nearest.distance_to(head) > 0.4
+		and (tip.z > head_local.z or absf(tip.x - head_local.x) > 0.5)
+		and int(contact.get("zone", -1)) != HitZones.Zone.HEAD,
+		"%s cants upright and clears the %s head (%.2f m from head center)" % [
+			weapon, animal.animal_name, nearest.distance_to(head)])
+
+
+func _verify_player_mount_recovery(player: Node, leader: CharacterBody3D, animal: Node3D, hud: Node, field: Vector3) -> void:
+	_teleport(leader, field + Vector3(0, 0, 12))
+	var drained: float = animal.mount_stamina
+	var start := leader.global_position
+	_hold(KEY_W, true)
+	for i in range(42):
+		await physics_frame
+	_hold(KEY_W, false)
+	_check(_flat(leader.global_position - start) > 1.0 and animal.mount_stamina > drained + 0.015
+		and "Recovering" in hud._mount_stamina_label.text, "Normal riding moves and refills the gallop pool")
+
+	var pool: float = animal.mount_stamina
+	var colony_button: Button = hud._drawer_links["COLONY"]
+	colony_button.pressed.emit()
+	for i in range(24):
+		await physics_frame
+	_check(hud._drawer_panel.visible and hud.blocks_world_input() and animal.mount_stamina > pool + 0.01,
+		"Opening the Colony drawer with its button keeps mounted recovery active")
+	_key(KEY_C)
+	await process_frame
+	pool = animal.mount_stamina
+	_key(KEY_M)
+	for i in range(24):
+		await physics_frame
+	_check(hud._world_map.visible and hud.blocks_world_input() and animal.mount_stamina > pool + 0.01,
+		"The World Map hotkey opens the map and recovery keeps running")
+	_key(KEY_M)
+	await process_frame
+
+	_teleport(leader, field)
+	leader.velocity = Vector3.ZERO
+	leader._mount_steering.heading = 0.0
+	var wall := StaticBody3D.new()
+	wall.collision_layer = leader.collision_mask
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(12.0, 7.0, 0.6)
+	collider.shape = box
+	wall.add_child(collider)
+	_main.add_child(wall)
+	wall.global_position = leader.global_position + Vector3(0, 2, -2.2)
+	await physics_frame
+	_hold(KEY_W, true)
+	_hold(KEY_SHIFT, true)
+	for i in range(60):
+		await physics_frame
+	start = leader.global_position
+	animal.mount_stamina = 0.60
+	for i in range(36):
+		await physics_frame
+	_hold(KEY_SHIFT, false)
+	_hold(KEY_W, false)
+	_check(_flat(leader.global_position - start) < 0.05 and leader.get_slide_collision_count() > 0
+		and animal.mount_stamina > 0.61 and not player.is_mount_galloping(),
+		"Holding Shift against a solid wall refills stamina without a gallop")
+	_main.remove_child(wall)
+	wall.queue_free()
+
+	var prefs: Node = root.get_node("Preferences")
+	prefs.set_keybind("sprint_gallop", KEY_U)
+	prefs.set_keybind("interact", KEY_Y)
+	_check("[U] Gallop  ·  [Y] Dismount" in hud._blessing_label.text,
+		"The mounted hint updates to the rebound keys immediately")
+	animal.mount_stamina = 0.08
+	_hold(KEY_W, true)
+	_hold(KEY_U, true)
+	for i in range(20):
+		await physics_frame
+	_check("Tired" in hud._mount_stamina_label.text and not player.is_mount_galloping() and animal.mount_stamina > 0.08,
+		"A tired mount recovers while holding the rebound gallop key")
+	_hold(KEY_U, false)
+	animal.mount_stamina = 0.60
+	_hold(KEY_SHIFT, true)
+	for i in range(24):
+		await physics_frame
+	_hold(KEY_SHIFT, false)
+	_check(animal.mount_stamina > 0.61, "Shift no longer gallops after rebinding")
+	pool = animal.mount_stamina
+	_hold(KEY_U, true)
+	for i in range(24):
+		await physics_frame
+	_check(animal.mount_stamina < pool and player.is_mount_galloping(), "The rebound key gallops while riding")
+	_hold(KEY_U, false)
+	_hold(KEY_W, false)
+	prefs.reset_keybinds()
 
 
 func _hold(code: Key, pressed: bool) -> void:

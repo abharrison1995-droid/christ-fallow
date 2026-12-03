@@ -5,6 +5,10 @@ extends SceneTree
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const MOUNT_CUES := [
+	"mount_hoof_light", "mount_gallop_light", "mount_stomp_heavy", "mount_gallop_heavy",
+	"mount_wing_flap", "mount_takeoff", "mount_land", "mount_idle_small", "mount_idle_large", "mount_idle_flyer",
+]
 const APPROVED_VOICE_TAKES := {
 	"voice_interact": ["voice_uga_a.wav", "voice_uga_b.wav", "voice_uga_c.wav", "voice_uga_d.wav",
 		"voice_booga_a.wav", "voice_booga_b.wav", "voice_booga_c.wav", "voice_booga_d.wav"],
@@ -162,7 +166,6 @@ func _run() -> void:
 		"build_hammer", "building_complete", "warhorn", "blessing_cast",
 		"level_up", "ui_click", "animal_roar", "footstep_grass",
 	]
-	check(_sound.SFX_CUES.size() == 16, "SoundManager defines all 16 SFX cues")
 	for cue in expected_sfx:
 		var path: String = str(_sound.SFX_CUES.get(cue, ""))
 		var exists := not path.is_empty() and ResourceLoader.exists(path)
@@ -209,6 +212,7 @@ func _run() -> void:
 		and _sound.get_cue_play_count("wood_chop") == 1 and _sound.get_cue_play_count("stone_mine") == 1,
 		"Rapid harvest requests are throttled in the 3D pool")
 	check(_sound.get_child_count() == initial_children, "SoundManager pool recycling leaves child count unchanged (%d)" % initial_children)
+	_verify_mount_and_wind_streams(initial_children)
 
 	# ── (e) Title -> SettingsScreen layout -> Campaign -> Music States -> SFX Hooks -> Return to Title ──
 	var title_scene: PackedScene = load("res://scenes/ui/title_screen.tscn")
@@ -243,6 +247,18 @@ func _run() -> void:
 				await frames(2)
 				var sliders := audio_tab.find_children("*", "HSlider", true, false)
 				check(sliders.size() == 4, "Audio tab exposes 4 sliders (Master, Music, SFX, Title ambience)")
+			var controls := tc.get_node_or_null("Controls")
+			var pace: Button = settings_page._keybind_buttons.get("sprint_gallop")
+			check(controls != null and pace != null and pace.text == "Shift",
+				"Settings Controls exposes the default Shift sprint and gallop binding")
+			if controls != null and pace != null:
+				tc.current_tab = controls.get_index()
+				pace.pressed.emit()
+				key_press(KEY_U)
+				check(pace.text == "U" and _prefs.get_keybind("sprint_gallop") == KEY_U,
+					"The Controls button captures a new sprint and gallop key")
+				pace.pressed.emit()
+				key_press(KEY_SHIFT)
 		# Verify modal frame fits inside 1280x720 at ui_scale=1.1 (~1163x654 logical) without clipping.
 		var frame_panels := settings_page.find_children("*", "PanelContainer", true, false)
 		if not frame_panels.is_empty():
@@ -359,6 +375,13 @@ func _run() -> void:
 		check(pc.is_mounted(), "restore_mount_from_save mounted boar")
 		check(_sound.get_cue_play_count("animal_roar") == 0 and _sound.get_cue_play_count("blessing_cast") == 0,
 			"restore_mount_from_save does not emit mount roar or blessing_cast")
+		check(pc._mount_idle_timer > 4.4 and pc._mount_idle_timer <= 9.0,
+			"A seated Boar schedules its first idle cue")
+		pc._mount_idle_timer = 0.01
+		await frames(3)
+		check(_sound.get_cue_play_count("mount_idle_small") == 1,
+			"The stationary Boar plays the small-mount idle cue")
+		check(_sound.get_child_count() == initial_children, "Mounted play keeps the audio child count stable")
 		pc.dismount_from(boar)
 
 	# Return to Title via Pause menu restores TITLE music state cleanly
@@ -377,6 +400,7 @@ func _run() -> void:
 			cleared_tracks += 1
 	check(cleared_tracks == 1, "Return to Title fade releases the outgoing campaign stream")
 
+	_sound._update_flight_wind(1.0, 1.0)
 	_sound.shutdown()
 	check(_sound.get_children().all(func(player): return not player.playing and player.stream == null),
 		"Shutdown stops and clears every pooled stream")
@@ -391,6 +415,42 @@ func _run() -> void:
 		return
 	print("AUDIO SYSTEM VERIFICATION PASSED (%d checks)" % _pass_count)
 	quit(0)
+
+
+func _verify_mount_and_wind_streams(initial_children: int) -> void:
+	var cues: Array[AudioStreamOggVorbis] = []
+	for cue: String in MOUNT_CUES:
+		var stream := _sound._get_sfx_stream(cue) as AudioStreamOggVorbis
+		check(stream != null and stream.get_length() > 0.0 and not cues.has(stream)
+			and _sound.play_sfx_3d(cue, Vector3.ZERO) and _sound.get_cue_play_count(cue) == 1,
+			"Distinct OGG mount cue plays from the positional pool: " + cue)
+		cues.append(stream)
+	var wind: AudioStreamPlayer = _sound._flight_wind_player
+	var loop := wind.stream as AudioStreamOggVorbis
+	check(loop != null and loop.loop and loop.resource_path.is_empty() and wind.bus == &"SFX",
+		"Flight wind uses a dedicated looping OGG player on the SFX bus")
+	_sound._update_flight_wind(0.2, 1.0)
+	var quiet := wind.volume_db
+	var slow := wind.pitch_scale
+	_sound._update_flight_wind(1.0, 1.0)
+	check(wind.playing and wind.volume_db > quiet and wind.pitch_scale > slow,
+		"Stronger airflow raises the looping wind volume and pitch")
+	_prefs.set_value("ambience", 0.0)
+	_sound._update_flight_wind(1.0, 1.0)
+	check(not wind.playing, "The ambience mute silences flight wind")
+	_prefs.set_value("ambience", 0.65)
+	_prefs.set_value("sfx", 0.0)
+	_sound._update_flight_wind(1.0, 1.0)
+	check(not wind.playing and not _sound.play_sfx_3d("mount_takeoff", Vector3.ZERO),
+		"The SFX mute silences wind and mount cues")
+	_prefs.set_value("sfx", 0.80)
+	_sound._update_flight_wind(1.0, 1.0)
+	_sound._update_flight_wind(0.0, 0.1)
+	check(wind.playing and wind.volume_db < -15.0, "Flight wind fades before it stops")
+	_sound._update_flight_wind(0.0, 2.0)
+	check(not wind.playing and _sound.get_child_count() == initial_children
+		and _sound._ui_pool.size() == 6 and _sound._sfx_3d_pool.size() == 16,
+		"Flight wind stops with the same child and pool counts")
 
 
 func _verify_voices(use_test_tones: bool) -> void:

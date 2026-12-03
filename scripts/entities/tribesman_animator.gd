@@ -24,6 +24,7 @@ var _hip_r: Node3D = null
 var _knee_r: Node3D = null
 var _cape: Node3D = null
 var _weapon_mount: Node3D = null
+var _offhand_mount: Node3D = null
 
 var _hips_base_pos: Vector3 = Vector3(0.0, 0.64, 0.0)
 var _weapon_base_pos: Vector3 = Vector3.ZERO
@@ -67,6 +68,7 @@ func bind(visual_root: Node3D, spine_hunch: float = 0.0) -> void:
 	_knee_r = null
 	_cape = null
 	_weapon_mount = null
+	_offhand_mount = null
 
 	if visual_root == null:
 		return
@@ -92,6 +94,7 @@ func bind(visual_root: Node3D, spine_hunch: float = 0.0) -> void:
 		_el_l = _sh_l.get_node_or_null("ElbowL") if _sh_l != null else null
 		_sh_r = _chest.get_node_or_null("ShoulderR")
 		_el_r = _sh_r.get_node_or_null("ElbowR") if _sh_r != null else null
+		_offhand_mount = _el_l.get_node_or_null("OffhandMount") if _el_l != null else null
 		_cape = _chest.get_node_or_null("CapePivot")
 		if _el_r != null:
 			_weapon_mount = _el_r.get_node_or_null("WeaponMount")
@@ -171,6 +174,7 @@ func update(delta: float, params: Dictionary) -> void:
 	advance_action_timers(delta)
 
 	var pose := _make_empty_pose()
+	var carry: bool = params.get("resting_arms") == true
 	if params.get("mounted") == true:
 		var spread: float = params["riding_leg_spread"]
 		_apply_idle_layer(pose, "RELAXED", _idle_phase)
@@ -180,6 +184,13 @@ func update(delta: float, params: Dictionary) -> void:
 		pose["knee_r_rot"] = Vector3(84.0, 0.0, 0.0)
 		pose["sh_l_rot"] = Vector3(-28.0, -8.0, 0.0)
 		pose["sh_r_rot"] = Vector3(-28.0, 8.0, 0.0)
+		if carry:
+			pose["sh_r_rot"] = Vector3(-38.0, 0.0, -25.0)
+			pose["el_r_rot"] = Vector3(-40.0, 0.0, -10.0)
+			var bow := _carried_bow()
+			if bow != null:
+				pose["sh_l_rot"] = Vector3(-38.0, 0.0, 25.0)
+				pose["el_l_rot"] = Vector3(-40.0, 0.0, 10.0)
 	elif horiz_speed > 0.35:
 		_walk_phase += delta * clampf(horiz_speed, 2.0, 11.0) * 2.15
 		_apply_walk_layer(pose, _walk_phase, horiz_speed, idle_stance)
@@ -198,6 +209,35 @@ func update(delta: float, params: Dictionary) -> void:
 
 	var blend_spd: float = 24.0 if (_attack_timer > 0.0 or _damage_timer > 0.0) else 14.0
 	_apply_pose(pose, minf(1.0, blend_spd * delta), false)
+	_pose_carry_mount(_weapon_mount, carry, false)
+	_pose_carry_mount(_offhand_mount, carry and _carried_bow() != null, true)
+
+
+func _carried_bow() -> Node3D:
+	if _offhand_mount != null:
+		for name in ["BOW", "SHORT_BOW"]:
+			var bow := _offhand_mount.get_node_or_null(name) as Node3D
+			if bow != null and bow.visible:
+				return bow
+	return null
+
+
+func _pose_carry_mount(mount: Node3D, carry: bool, left: bool) -> void:
+	if mount == null or (not carry and mount.basis.is_equal_approx(Basis.IDENTITY)):
+		return
+	mount.basis = Basis.IDENTITY
+	if not carry:
+		return
+	for weapon: Node3D in mount.get_children():
+		if not weapon.visible:
+			continue
+		var parent := mount.get_parent_node_3d()
+		var up := _visual_root.global_basis.y.normalized()
+		var outward := _visual_root.global_basis.x.normalized() * (1.0 if left else -1.0)
+		var shaft := weapon.global_basis.z.normalized()
+		var rotation := Basis(Quaternion(shaft, (up + outward * 0.23).normalized()))
+		mount.global_basis = rotation * parent.global_basis
+		return
 
 
 ## Sets an exact deterministic pose at normalized time t in [0..1] (for showcase & inspection).

@@ -92,7 +92,7 @@ func squash_corpse(height_ratio: float) -> void:
 	scale = _base_scale * Vector3(1.0, height_ratio, 1.0)
 
 
-func apply_riding_pose(leg_spread: float) -> void:
+func apply_riding_pose(leg_spread: float, resting_arms: bool = true) -> void:
 	if _skeleton == null:
 		return
 	if _riding_pose_skel != _skeleton or _riding_pose_spread != leg_spread:
@@ -116,6 +116,48 @@ func apply_riding_pose(leg_spread: float) -> void:
 				_riding_pose_quats.append(rest * pose)
 	for i in range(_riding_pose_bones.size()):
 		_skeleton.set_bone_pose_rotation(_riding_pose_bones[i], _riding_pose_quats[i])
+	if resting_arms:
+		_pose_mounted_carry()
+
+
+func _pose_mounted_carry() -> void:
+	var hand: int
+	var shoulder: int
+	var shaft: Vector3
+	if measure_melee_weapon():
+		hand = _melee_hand
+		shoulder = _melee_shoulder
+		shaft = _melee_shaft[1] - _melee_shaft[0]
+	else:
+		var trial_spear := _skeleton.get_node_or_null("TrialWeaponHand/TrialSpear") as Node3D
+		if trial_spear == null:
+			return
+		hand = _skeleton.find_bone("Hand.R")
+		shoulder = _skeleton.find_bone("UpperArm.R")
+		shaft = trial_spear.basis.z
+	var elbow := _skeleton.get_bone_parent(hand) if hand >= 0 else -1
+	if shoulder < 0 or elbow < 0 or _skeleton.get_bone_parent(elbow) != shoulder:
+		return
+	var to_skeleton := _skeleton.global_basis.inverse()
+	var up := (to_skeleton * global_basis.y).normalized()
+	var back := (to_skeleton * get_parent_node_3d().global_basis.z).normalized()
+	var shoulder_rest := _skeleton.get_bone_global_rest(shoulder)
+	var center := _skeleton.get_bone_global_rest(_skeleton.get_bone_parent(shoulder))
+	var outward := (shoulder_rest.origin - center.origin).slide(up).slide(back).normalized()
+
+	# Keep the grip beside and behind the saddle, then cant the shaft out of the neck line.
+	_point_carry_bone(shoulder, _skeleton.get_bone_rest(elbow).origin, outward * 0.6 - up + back * 0.7)
+	_point_carry_bone(elbow, _skeleton.get_bone_rest(hand).origin, outward * 0.3 + up * 0.25 + back)
+	if (_skeleton.get_bone_global_rest(hand).basis * shaft).dot(up) < 0.0:
+		shaft = -shaft
+	_point_carry_bone(hand, shaft, up + outward * 0.23)
+
+
+func _point_carry_bone(bone: int, local_axis: Vector3, target: Vector3) -> void:
+	var pose := _skeleton.get_bone_global_pose(bone)
+	var current := (pose.basis * local_axis).normalized()
+	pose.basis = Basis(Quaternion(current, target.normalized())) * pose.basis
+	_skeleton.set_bone_global_pose(bone, pose)
 
 
 func _ensure_living_bones() -> void:

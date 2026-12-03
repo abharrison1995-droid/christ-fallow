@@ -228,6 +228,7 @@ func take_off(animal: CharacterBody3D, rider: CharacterBody3D) -> void:
 	climb = 0.0
 	bank = 0.0
 	_search_cd = 0.0
+	_beat = 0.0
 	heading = (rider if rider != null else animal).rotation.y
 	animal.flight_state = "airborne"
 	animal._drill_handler = null
@@ -236,6 +237,7 @@ func take_off(animal: CharacterBody3D, rider: CharacterBody3D) -> void:
 		rider.airborne = true
 		rider.velocity = Vector3.ZERO
 		rider._knockback_vel = Vector3.ZERO
+	SoundManager.play_sfx_3d("mount_takeoff", animal.global_position, 0.07, -5.0)
 
 
 ## Start a landing at valid ground. Returns the reason when there is none.
@@ -443,6 +445,7 @@ static func _ground_ready(point: Vector3) -> bool:
 func _touch_down(animal: CharacterBody3D, rider: CharacterBody3D, ground: Vector3) -> void:
 	var dying := cause == DYING
 	settle(animal, rider, ground)
+	SoundManager.play_sfx_3d("mount_land", animal.global_position, 0.07, -5.0)
 	if dying:
 		animal.hp = 0.0
 		animal._die(_killer if is_instance_valid(_killer) else null, _killer_faction)
@@ -559,7 +562,11 @@ func pose(animal: CharacterBody3D, delta: float) -> void:
 		return
 	var calm := _calm()
 	var effort := 1.0 if phase == Phase.TAKEOFF or climb > 0.5 else (0.55 if speed > Farming.FLIGHT_GLIDE_SPEED + 0.5 else 0.0)
-	_beat = wrapf(_beat + delta * lerpf(2.6, 6.2, effort), 0.0, TAU)
+	var beat_step := delta * lerpf(2.6, 6.2, effort)
+	if effort > 0.2 and fposmod(PI * 0.5 - _beat, TAU) < beat_step:
+		# Start the whoosh at the top of the stroke. Gliding stays quiet.
+		SoundManager.play_sfx_3d("mount_wing_flap", animal.global_position, 0.06, lerpf(-13.0, -6.0, effort))
+	_beat = wrapf(_beat + beat_step, 0.0, TAU)
 	var flap := sin(_beat) * (30.0 * effort) if effort > 0.0 else 3.0 * sin(_beat)
 	for node: Node3D in animal._flight_wings:
 		node.rotation_degrees.z = signf(node.position.x) * (8.0 + flap)

@@ -48,7 +48,7 @@ func _build_controls_tab(tabs: TabContainer) -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	host.add_child(top)
-	var hint := Look.label("Move: WASD / Arrows  ·  Sprint: Shift  ·  Dodge: Space  ·  Orbit: Right Drag  ·  Click any binding to rebind.", &"QuietLabel", 12)
+	var hint := Look.label("Move with WASD or the arrow keys. Dodge with Space and orbit with right drag. Click a binding to rebind it.", &"QuietLabel", 12)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top.add_child(hint)

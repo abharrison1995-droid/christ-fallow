@@ -52,16 +52,20 @@ static func gallop_speed(rider: Node, animal: Node) -> float:
 	return float(rider.move_speed) * float(animal.mount_profile["speed_mult"]) * Farming.GALLOP_MULT
 
 
+static func can_gallop(rider: Node, animal: Node) -> bool:
+	var ride: MountedSteering = rider._mount_steering
+	return Farming.GALLOP_SECONDS.has(animal.animal_type) \
+		and animal.mount_stamina > (0.0 if ride.galloping else Farming.GALLOP_RESTART)
+
+
 ## Spend or recover the mount's pool and report whether it gallops this tick.
 static func advance_gallop(rider: Node, animal: Node, wanted: bool, delta: float) -> bool:
 	var ride: MountedSteering = rider._mount_steering
-	var seconds := float(Farming.GALLOP_SECONDS.get(animal.animal_type, 0.0))
-	ride.galloping = wanted and seconds > 0.0 \
-		and animal.mount_stamina > (0.0 if ride.galloping else Farming.GALLOP_RESTART)
+	ride.galloping = wanted and can_gallop(rider, animal)
 	if not ride.galloping:
 		rest(animal, delta)
 		return false
-	animal.mount_stamina = maxf(0.0, animal.mount_stamina - delta / seconds)
+	animal.mount_stamina = maxf(0.0, animal.mount_stamina - delta / float(Farming.GALLOP_SECONDS[animal.animal_type]))
 	return true
 
 

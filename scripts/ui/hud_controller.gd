@@ -181,7 +181,7 @@ func _ready() -> void:
 	GameState.festival_changed.connect(_on_festival_changed)
 	GameState.game_started.connect(clear_campaign)
 	if is_instance_valid(GameState.player_controller):
-		GameState.player_controller.mount_changed.connect(_sync_leader_action_hint)
+		GameState.player_controller.mount_changed.connect(_update_squad_bar)
 	if GameState.combat_command_system != null:
 		GameState.combat_command_system.selection_changed.connect(_on_squad_selection_changed)
 
@@ -627,6 +627,7 @@ func _process(delta: float) -> void:
 	HUDPanels.sync_waypoint_hud(self)
 	_sync_build_banner()
 	HUDPanels.sync_flight_banner(self)
+	HUDPanels.sync_mount_stamina(self)
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.35:
 		_ui_refresh_timer = 0.0
@@ -702,6 +703,7 @@ func _on_radar_range_pressed() -> void:
 
 
 func _on_preferences_changed() -> void:
+	_sync_leader_action_hint()
 	HUDPanels.sync_radar_range_button(self)
 	_sync_waypoint_beacon(0.0)
 	var radar := get_radar_widget()

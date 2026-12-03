@@ -680,8 +680,8 @@ func _verify_mount_loads(pc: Node, hud: Control, origin: Vector3) -> void:
 		pc.cam_yaw = 14.0
 		pc.fp_pitch = -12.0
 		key(KEY_E)
-		var mount_hint := "%s  ·  [E] Dismount" % animal.animal_name
-		check(hud._blessing_label.text == mount_hint, "E immediately shows the first-person %s dismount prompt" % species)
+		var mount_hint := "%s  ·  [Shift] Gallop  ·  [E] Dismount" % animal.animal_name
+		check(hud._blessing_label.text == mount_hint, "E immediately shows gallop and dismount for the first-person %s" % species)
 		await physics_frames(3)
 		check(pc._mounted_animal == animal and leader.get_eye_height() > eye_on_foot + 0.10
 			and is_equal_approx(pc.camera.global_position.y, leader.global_position.y + leader.get_eye_height()),

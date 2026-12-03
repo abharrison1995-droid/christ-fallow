@@ -752,7 +752,7 @@ static func build_squad_bar(hud: Control) -> void:
 	meters.add_child(hud._mount_stamina_row)
 	hud._mount_stamina_bar = ProgressBar.new()
 	hud._mount_stamina_bar.max_value = 1.0
-	hud._mount_stamina_bar.step = 0.01
+	hud._mount_stamina_bar.step = 0.0
 	hud._mount_stamina_bar.custom_minimum_size = Vector2(78, 6)
 	hud._mount_stamina_bar.show_percentage = false
 	hud._mount_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -760,7 +760,7 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._mount_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#c9a35c"), Color("#c9a35c"), 0, 2))
 	hud._mount_stamina_row.add_child(hud._mount_stamina_bar)
 	hud._mount_stamina_label = Look.label("100% Gallop", &"QuietLabel", 13)
-	hud._mount_stamina_label.custom_minimum_size.x = 96
+	hud._mount_stamina_label.custom_minimum_size.x = 122
 	hud._mount_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud._mount_stamina_row.add_child(hud._mount_stamina_label)
 
@@ -1230,7 +1230,8 @@ static func sync_leader_action_hint(hud: Control) -> void:
 		if not flight.is_empty():
 			_sync_flight_hint(hud, flight, mount_name)
 			return
-		hud._blessing_label.text = "%s  ·  [E] Dismount" % mount_name
+		hud._blessing_label.text = "%s  ·  [%s] Gallop  ·  [%s] Dismount" % [
+			mount_name, Preferences.keybind_text("sprint_gallop"), Preferences.keybind_text("interact")]
 		var refusal: String = pc.get_mount_refusal()
 		if not refusal.is_empty():
 			hud._javelin_label.text = refusal
@@ -1249,7 +1250,7 @@ static func sync_leader_action_hint(hud: Control) -> void:
 static func _sync_flight_hint(hud: Control, flight: Dictionary, mount_name: String) -> void:
 	var refusal: String = flight["refusal"]
 	if flight["airborne"] != true:
-		hud._blessing_label.text = "%s  ·  [E] Dismount" % mount_name
+		hud._blessing_label.text = "%s  ·  [%s] Dismount" % [mount_name, Preferences.keybind_text("interact")]
 		hud._javelin_label.text = refusal if not refusal.is_empty() else "[Space] Take off"
 		return
 	hud._blessing_label.text = "%s  ·  [Space] Climb  [Shift] Descend" % mount_name
@@ -1258,7 +1259,7 @@ static func _sync_flight_hint(hud: Control, flight: Dictionary, mount_name: Stri
 	elif flight["landing"] == true:
 		hud._javelin_label.text = "Landing  ·  [Space] Climb away"
 	else:
-		hud._javelin_label.text = refusal if not refusal.is_empty() else "[E] Land"
+		hud._javelin_label.text = refusal if not refusal.is_empty() else "[%s] Land" % Preferences.keybind_text("interact")
 
 
 static func update_squad_bar(hud: Control) -> void:
@@ -1278,11 +1279,6 @@ static func update_squad_bar(hud: Control) -> void:
 		var stamina: float = controller.get_stamina()
 		hud._leader_stamina_bar.value = stamina
 		hud._leader_stamina_label.text = "%d Stamina" % ceili(stamina)
-		var gallop: float = controller.get_mount_stamina()
-		hud._mount_stamina_row.visible = gallop >= 0.0
-		if gallop >= 0.0:
-			hud._mount_stamina_bar.value = gallop
-			hud._mount_stamina_label.text = "%d%% Gallop" % ceili(gallop * 100.0)
 		var flight: Dictionary = controller.get_flight_status()
 		hud._flight_row.visible = not flight.is_empty()
 		if not flight.is_empty():
@@ -1292,9 +1288,35 @@ static func update_squad_bar(hud: Control) -> void:
 			if flight["airborne"] == true:
 				hud._flight_label.text += "  ·  %d m" % roundi(float(flight["height"]))
 
+	sync_mount_stamina(hud)
 	sync_leader_action_hint(hud)
-
 	update_squad_status(hud)
+
+
+static func sync_mount_stamina(hud: Control) -> void:
+	var controller: Node = GameState.player_controller
+	var share: float = controller.get_mount_stamina() if is_instance_valid(controller) else -1.0
+	hud._mount_stamina_row.visible = share >= 0.0
+	if share < 0.0:
+		return
+	hud._mount_stamina_bar.value = share
+	var state := "Gallop"
+	var tint := Color("#c9a35c")
+	if controller.is_mount_galloping() and share > 0.0:
+		state = "Galloping"
+		tint = Color("#edc370")
+	elif share <= Farming.GALLOP_RESTART:
+		state = "Tired"
+		tint = Color("#e08471")
+	elif share < 1.0:
+		state = "Recovering"
+		tint = Color("#7eb5a3")
+	var label := "%d%% %s" % [ceili(share * 100.0), state]
+	if hud._mount_stamina_label.text != label:
+		hud._mount_stamina_label.text = label
+	var fill: StyleBoxFlat = hud._mount_stamina_bar.get_theme_stylebox("fill")
+	if fill.bg_color != tint:
+		fill.bg_color = tint
 
 
 static func update_squad_status(hud: Control) -> void:

@@ -116,7 +116,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		unit._animator.bind(null, hunch)
 	_restore_wound_marks(unit)
 	_sync_rider_visual(unit)
-	if unit._unarmed_punch_vis_timer > 0.0:
+	if unit.airborne or unit._unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(unit, false)
 	if unit._first_person_hidden:
 		_rebuild_fp_mesh_cache(unit)
@@ -313,7 +313,7 @@ static func _refresh_gear_visual(unit: CharacterBody3D) -> void:
 		HumanMeshBuilder.update_human_gear(MeshFactory, unit._visual_root, w_str, unit.weapon_tier, unit.has_armor, use_tool, desired_key, eff_weapon_id, eff_armor_id)
 	if unit._skinned_trial is CragBornTrial:
 		unit._skinned_trial.equip_gear(MeshFactory, eff_weapon_id, eff_armor_id, unit.weapon_tier)
-	if unit._unarmed_punch_vis_timer > 0.0:
+	if unit.airborne or unit._unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(unit, false)
 	if unit._first_person_hidden:
 		_rebuild_fp_mesh_cache(unit)
@@ -589,6 +589,7 @@ static func _update_wounded_animation(unit: CharacterBody3D, delta: float) -> vo
 
 
 static func _set_hand_mounts_visible(unit: CharacterBody3D, vis: bool) -> void:
+	vis = vis and not unit.airborne
 	if unit._visual_root != null:
 		HumanMeshBuilder.set_hand_mounts_visible(unit._visual_root, vis)
 	if unit._skinned_trial != null:
@@ -707,11 +708,18 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			unit._fp_anim_idle_time += delta
 
 	var cdef: Dictionary = unit._get_class_def()
+	var resting_arms: bool = unit._mounted and not unit.airborne and not unit._animator.is_attacking() \
+		and unit._ranged_aim_remaining <= 0.0 and unit._npc_guard_remaining <= 0.0
+	var player: Node = GameState.player_controller
+	if resting_arms and unit.is_player_controlled and is_instance_valid(player) and player.leader_unit == unit:
+		var combat: RefCounted = player._chieftain_combat
+		resting_arms = not combat.guarding and not combat.windup and not combat.active()
 	if unit._skinned_trial == null:
 		unit._animator.update(delta, {
 			"horiz_speed": horiz_speed,
 			"mounted": unit._mounted,
 			"riding_leg_spread": unit._riding_leg_spread,
+			"resting_arms": resting_arms,
 			"is_working": unit._is_working_this_frame,
 			"idle_stance": str(cdef.get("idle_stance", "RELAXED")),
 			"work_anim": str(cdef.get("work_anim", "WORK_BUILD")),
@@ -779,7 +787,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	unit._skinned_trial.update_action(anim_state, horiz_speed, animation_delta, not unit._first_person_hidden and unit._is_psx_jitter_enabled(),
 		unit._hit_flash_ratio(), pose_cadence_id, allow_half_rate)
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
-		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread)
+		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread, resting_arms)
 	elif not unit._mounted and not unit._skinned_trial.last_update_deferred:
 		var playing_ga: bool = String(unit._skinned_trial._current_clip).begins_with("ga/")
 		if unit.is_crouching and not unit._animator.is_attacking():

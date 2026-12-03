@@ -22,6 +22,7 @@ var _sun_light: DirectionalLight3D = null
 var _world_env: WorldEnvironment = null
 var _sky_mat: ProceduralSkyMaterial = null
 var _rain_particles: GPUParticles3D = null
+var _flight_wind_particles: GPUParticles3D
 var _weather_blend: float = 0.0
 var _last_weather_type: int = -1
 var _psx_layer: CanvasLayer = null
@@ -152,6 +153,7 @@ func _setup_environment() -> void:
 	_sun_light.rotation_degrees = Vector3(-48.0, 35.0, 0.0)
 	add_child(_sun_light)
 	_setup_rain_particles()
+	_setup_flight_wind_particles()
 
 
 func _setup_rain_particles() -> void:
@@ -179,6 +181,64 @@ func _setup_rain_particles() -> void:
 	drop.material = dmat
 	_rain_particles.draw_pass_1 = drop
 	add_child(_rain_particles)
+
+
+func _setup_flight_wind_particles() -> void:
+	var particles := GPUParticles3D.new()
+	particles.name = "FlightWindParticles"
+	particles.amount = 90
+	particles.amount_ratio = 0.0
+	particles.lifetime = 0.55
+	particles.emitting = false
+	particles.visibility_aabb = AABB(Vector3(-26, -18, -26), Vector3(52, 36, 52))
+	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	particles.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Y_TO_VELOCITY
+
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(8.0, 4.0, 8.0)
+	process.gravity = Vector3.ZERO
+	process.spread = 6.0
+	process.color = Color(0.85, 0.91, 0.97, 0.26)
+	process.scale_min = 0.6
+	process.scale_max = 1.35
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.24, Color.WHITE)
+	fade.add_point(0.62, Color.WHITE)
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	process.color_ramp = ramp
+	particles.process_material = process
+
+	var streak := BoxMesh.new()
+	streak.size = Vector3(0.017, 0.68, 0.017)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	streak.material = material
+	particles.draw_pass_1 = streak
+	_flight_wind_particles = particles
+	add_child(particles)
+
+
+func _update_flight_wind_particles(camera_at: Vector3) -> void:
+	var player: Node = GameState.player_controller
+	var flow: Vector3 = player.flight_airflow() if is_instance_valid(player) else Vector3.ZERO
+	_flight_wind_particles.emitting = not flow.is_zero_approx()
+	if not _flight_wind_particles.emitting:
+		return
+	var direction := flow.normalized()
+	var strength := flow.length()
+	var motion := 0.5 if Preferences.get_value("reduced_motion") == true else 1.0
+	_flight_wind_particles.global_position = camera_at - direction * 5.0
+	_flight_wind_particles.amount_ratio = lerpf(0.28, 1.0, strength) * motion
+	var process: ParticleProcessMaterial = _flight_wind_particles.process_material
+	process.direction = direction
+	process.initial_velocity_min = lerpf(10.0, 19.0, strength) * motion
+	process.initial_velocity_max = lerpf(15.0, 27.0, strength) * motion
 
 
 func _update_weather_visuals(camera_at: Vector3, delta: float) -> void:
@@ -209,6 +269,7 @@ func _process(delta: float) -> void:
 		_terrain.stream(camera_at, focus)
 		_appearance.apply_haze(_world_env.environment, Vector2(camera_at.x, camera_at.z), delta)
 		_update_weather_visuals(camera_at, delta)
+		_update_flight_wind_particles(camera_at)
 		if _world_env != null and _world_env.environment != null and _weather_blend > 0.02:
 			_world_env.environment.fog_density = lerpf(_world_env.environment.fog_density, 0.0068, _weather_blend * 0.45)
 		if GameState.game_active:

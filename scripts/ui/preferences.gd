@@ -13,6 +13,7 @@ const DEFAULTS := {
 }
 
 const DEFAULT_KEYBINDS := {
+	"sprint_gallop": KEY_SHIFT,
 	"interact": KEY_E,
 	"crouch": KEY_CTRL,
 	"pov_toggle": KEY_Z,
@@ -43,6 +44,7 @@ const DEFAULT_KEYBINDS := {
 }
 
 const KEYBIND_ORDER := [
+	["sprint_gallop", "Sprint / Gallop (Hold)"],
 	["interact", "Interact / Harvest / Sleep / Recruit"],
 	["crouch", "Stealth Crouch Toggle"],
 	["pov_toggle", "First-Person POV Toggle"],

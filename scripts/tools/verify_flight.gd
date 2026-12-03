@@ -214,14 +214,23 @@ func _verify_takeoff(field: Vector3) -> void:
 	_player._mount_livestock(animal, true)
 	for i in range(3):
 		await physics_frame
+	var sound: Node = root.get_node("SoundManager")
+	sound.reset_telemetry()
+	var skeleton: Skeleton3D = leader._skinned_trial._skeleton
+	var weapon := skeleton.get_node_or_null("Weapon") as Node3D
+	var offhand := skeleton.get_node_or_null("Offhand") as Node3D
 	_key(KEY_SPACE)
 	_check(leader.airborne and animal.flight_state == "airborne" and animal.flight.phase == TAKEOFF, "Space takes off")
+	_check(weapon != null and offhand != null and not weapon.visible and not offhand.visible,
+		"Takeoff stows the third-person weapon and offhand")
+	_check(sound.get_cue_play_count("mount_takeoff") == 1, "Takeoff plays its positional cue")
 	var start: Vector3 = leader.global_position
 	for i in range(30):
 		await physics_frame
 	var rise: float = leader.global_position.y - start.y
 	_check(rise > 1.0 and rise < 2.2, "The teratorn climbs at 3.5 m/s (%.2f m in half a second)" % rise)
 	_check(leader.global_position.distance_to(animal.global_position) < 0.5, "The bird carries its rider")
+	_check(sound.get_cue_play_count("mount_wing_flap") > 0, "Powered flight plays a wingbeat cue")
 	for i in range(300):
 		await physics_frame
 		if animal.flight.phase == CRUISE:
@@ -260,8 +269,41 @@ func _verify_takeoff(field: Vector3) -> void:
 	for i in range(120):
 		await physics_frame
 	_check(absf(animal.flight.speed - 8.0) < 0.1, "Releasing the keys glides at 8 m/s (%.2f)" % animal.flight.speed)
+	await _verify_flight_wind()
 	_clear_mount()
 	await physics_frame
+
+
+func _verify_flight_wind() -> void:
+	var world: Node = _state.world_node
+	var particles := world.get_node_or_null("FlightWindParticles") as GPUParticles3D
+	if not _check(particles != null and particles.emitting, "Flying emits camera-following wind particles"):
+		return
+	var sound: Node = root.get_node("SoundManager")
+	var wind: AudioStreamPlayer = sound._flight_wind_player
+	_check(wind.playing and particles.global_position.distance_to(_player.camera.global_position) < 6.0,
+		"Live flight starts the wind loop and keeps the streaks near the camera")
+	var prefs: Node = root.get_node("Preferences")
+	var original: bool = prefs.get_value("reduced_motion")
+	_player.set_physics_process(false)
+	prefs.set_value("reduced_motion", false)
+	await process_frame
+	await process_frame
+	var density := particles.amount_ratio
+	var material: ParticleProcessMaterial = particles.process_material
+	var speed := material.initial_velocity_max
+	prefs.set_value("reduced_motion", true)
+	await process_frame
+	await process_frame
+	_check(is_equal_approx(particles.amount_ratio, density * 0.5) and is_equal_approx(material.initial_velocity_max, speed * 0.5),
+		"Reduced Motion halves streak density and speed")
+	prefs.set_value("reduced_motion", original)
+	_state.set_manual_pause(true)
+	for i in range(70):
+		await process_frame
+	_check(not particles.emitting and not wind.playing, "Pausing flight stops streak emission and fades out the loop")
+	_state.set_manual_pause(false)
+	_player.set_physics_process(true)
 
 
 ## Fly a course straight at the steepest ridge on the map.
@@ -393,6 +435,17 @@ func _verify_landings(field: Vector3) -> void:
 			break
 	_check(not leader.airborne and leader._mounted and animal.flight_state == "grounded", "The landing ends on the ground in the saddle %s" % seen)
 	_check(absf(_height()) < 0.4 and _flight.ground_problem(leader.global_position, 1.0) == "", "Touchdown is on dry level ground")
+	var skeleton: Skeleton3D = leader._skinned_trial._skeleton
+	var weapon := skeleton.get_node_or_null("Weapon") as Node3D
+	var offhand := skeleton.get_node_or_null("Offhand") as Node3D
+	var sound: Node = root.get_node("SoundManager")
+	_check(weapon != null and offhand != null and weapon.visible and offhand.visible,
+		"Touchdown restores the third-person hand gear")
+	_check(sound.get_cue_play_count("mount_land") > 0, "Touchdown plays its positional cue")
+	for i in range(70):
+		await process_frame
+	var wind: AudioStreamPlayer = sound._flight_wind_player
+	_check(not wind.playing, "Touchdown fades out the flight wind loop")
 	_clear_mount()
 	await physics_frame
 
@@ -532,6 +585,10 @@ func _verify_interception(field: Vector3) -> void:
 	var spear := _foe(field + Vector3(2, 0, 0), GameData.WarriorClass.SPEARMAN, "STONE_SPEAR")
 	var archer := _foe(field + Vector3(4, 0, 2), GameData.WarriorClass.ARCHER, "HUNTING_BOW")
 	var thrower := _foe(field + Vector3(-4, 0, 2), GameData.WarriorClass.JAVELINEER, "BARBED_JAVELIN")
+	for wild: Node3D in _state.spatial_index.query_wildlife_in_radius(field, 35.0):
+		if wild.owner_faction < 0:
+			wild.get_parent().remove_child(wild)
+			wild.queue_free()
 	var wolf: CharacterBody3D = _state.world_node._spawn_animal("WOLF", field + Vector3(3, 0, -3))
 	wolf.set_physics_process(false)
 	wolf.max_hp = 4000.0
@@ -544,8 +601,7 @@ func _verify_interception(field: Vector3) -> void:
 		_check(not _flight.may_target(spear, leader), "A spearman ignores a flyer %d m up" % high)
 		_check(_flight.out_of_reach(leader), "Wildlife ignores a flyer %d m up" % high)
 		wolf._target_unit = null
-		wolf._prey_scan_cd = 0.0
-		wolf.is_aggro = true
+		wolf.is_aggro = false
 		if high < 20.0:
 			_check(_flight.may_target(archer, leader), "An archer may target a flyer at 14 m")
 		else:
@@ -554,11 +610,11 @@ func _verify_interception(field: Vector3) -> void:
 			foe.hp = foe.max_hp
 			foe.set_physics_process(true)
 		var tower: Node3D = _state.faction_controllers[1].spawn_building("WATCHTOWER", _state.ground_for_overhaul(field + Vector3(9, 0, 0)), 0.0, true)
-		wolf.set_physics_process(true)
 		var chased := false
 		var picked := false
 		archer._scan_enemy = null
 		var shooters := {}
+		var tower_aimed_at_flyer := false
 		for i in range(420):
 			for foe: CharacterBody3D in [spear, archer, thrower]:
 				foe.hp = foe.max_hp
@@ -567,24 +623,48 @@ func _verify_interception(field: Vector3) -> void:
 			picked = picked or archer._scan_enemy == leader
 			for shot in _state.projectiles_container.get_children():
 				shooters[shot.shooter] = true
-			chased = chased or wolf._target_unit == leader or spear._scan_enemy == leader
+				if shot.shooter == tower:
+					var to_rider: Vector3 = leader.projectile_aim_point() - shot.global_position
+					var arrow: Vector3 = shot.velocity
+					tower_aimed_at_flyer = tower_aimed_at_flyer or arrow.normalized().dot(to_rider.normalized()) > 0.95
+			chased = chased or spear._scan_enemy == leader
 		var lost: float = leader.max_hp - leader.hp + animal.max_hp - animal.hp
 		if high < 20.0:
 			_check(lost > 0.0, "Arrows hit at 14 m (%.0f)" % lost)
-			_check(picked and shooters.has(archer) and shooters.has(tower), "The archer and the Watchtower shoot at the flyer")
+			_check(picked and shooters.has(archer) and tower_aimed_at_flyer, "The archer and the Watchtower shoot at the flyer")
 		else:
 			_check(not picked, "An archer does not pick a flyer at 40 m")
 			_check(lost == 0.0, "Nothing hits at 40 m (%.0f)" % lost)
-		_check(not chased, "Spearmen and wolves do not chase a flyer at %d m" % high)
-		_check(tower._find_nearest_hostile(22.0) == leader if high < 20.0 else tower._find_nearest_hostile(22.0) != leader, "The Watchtower reach is 22 m in 3D")
+		var tower_offset: Vector3 = leader.global_position - tower.global_position
+		var within_reach := tower_offset.length() < 22.0
+		_check(_flat(tower_offset) < 22.0 and (within_reach and tower_aimed_at_flyer if high < 20.0
+			else not within_reach and tower._find_nearest_hostile(22.0) != leader and not tower_aimed_at_flyer),
+			"The Watchtower uses its 22 m range in 3D at %d m altitude" % high)
 		for foe: CharacterBody3D in [spear, archer, thrower]:
 			foe.set_physics_process(false)
-		wolf.set_physics_process(false)
+		tower.get_parent().remove_child(tower)
 		tower.queue_free()
 		for shot in _state.projectiles_container.get_children():
 			shot.queue_free()
-		await physics_frame
-	# A javelin reaches a flyer that is taking off.
+
+		# Let the wolf scan the flyer after the tower is gone, so the wolf cannot intercept its shots.
+		wolf.global_position = _state.ground_for_overhaul(field + Vector3(3, 0, -3))
+		_state.spatial_index.update_wildlife(wolf)
+		wolf._prey_scan_cd = 0.0
+		wolf.is_aggro = true
+		wolf.set_physics_process(true)
+		for i in range(30):
+			_hold_at(animal, field, high)
+			await physics_frame
+			chased = chased or wolf._target_unit == leader
+		wolf.set_physics_process(false)
+		_check(not chased, "Spearmen and wolves do not chase a flyer at %d m" % high)
+	# Stage a fresh javelineer within 3D range after the longer interception trials.
+	thrower.get_parent().remove_child(thrower)
+	thrower.queue_free()
+	thrower = _foe(field + Vector3(-4, 0, 2), GameData.WarriorClass.JAVELINEER, "BARBED_JAVELIN")
+	wolf.is_aggro = false
+	wolf._target_unit = null
 	leader.hp = leader.max_hp
 	animal.hp = animal.max_hp
 	_hold_at(animal, field, 8.0)

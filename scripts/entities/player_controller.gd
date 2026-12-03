@@ -65,6 +65,10 @@ var _attack_cd: float = 0.0
 var _javelin_cd: float = 0.0
 var _blessing_cd: float = 0.0
 var _footstep_sfx_timer: float = 0.0
+var _mount_step_distance := 0.0
+var _mount_idle_timer := 0.0
+var _mount_audio_rng := RandomNumberGenerator.new()
+const MOUNT_IDLE_SPEED := 0.35
 var _chieftain_combat := ChieftainCombat.new()
 var _layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
 
@@ -133,6 +137,7 @@ func _adopt_mount() -> void:
 	for animal in GameState.wildlife_container.get_children():
 		if animal.rider_unit_id == leader_unit.unit_id and not animal.is_dead:
 			_mounted_animal = animal
+			_reset_mount_audio()
 			mount_changed.emit()
 			return
 
@@ -633,24 +638,30 @@ func _physics_process(delta: float) -> void:
 			if _auto_travel_active or not _is_world_map_open():
 				_complete_waypoint_arrival()
 	if has_leader:
+		var gait := Vector3.ZERO
 		if is_airborne():
 			if sim_running:
 				_fly_leader(delta, has_world_input, can_auto_travel)
+				gait = leader_unit.velocity
 				_chieftain_combat.recover(delta)
 		elif has_world_input:
-			_move_leader(delta, true)
+			gait = _move_leader(delta, true)
 			_update_chieftain_combat(delta)
 		elif can_auto_travel and _auto_travel_active:
-			_move_leader(delta, false)
+			gait = _move_leader(delta, false)
 			_chieftain_combat.recover(delta)
 		elif sim_running:
 			_chieftain_combat.recover(delta)
+			if is_mounted():
+				leader_unit._mount_steering.stop()
+				leader_unit.velocity = Vector3.ZERO
+				MountedCombat.advance_gallop(leader_unit, _mounted_animal, false, delta)
 		if sim_running and is_mounted():
-			var gait := leader_unit.get_real_velocity() if (has_world_input or _auto_travel_active) else Vector3.ZERO
-			if is_airborne():
-				gait = leader_unit.velocity
 			_mounted_animal.sync_ridden_transform(leader_unit, gait, delta)
-			MountedCombat.advance_impacts(leader_unit, _mounted_animal)
+			if not is_airborne():
+				_update_ground_mount_audio(Vector2(gait.x, gait.z).length(), delta)
+				if gait.length_squared() > 0.0:
+					MountedCombat.advance_impacts(leader_unit, _mounted_animal)
 		_sync_flight_change()
 		_update_camera(delta if sim_running else 0.0)
 		CameraRig.update_leader_light(self)
@@ -761,6 +772,7 @@ func _sync_flight_change() -> void:
 	if is_airborne() == _was_airborne:
 		return
 	_was_airborne = is_airborne()
+	_reset_mount_audio()
 	_chieftain_combat.cancel()
 	if _fp_viewmodel != null:
 		_fp_viewmodel.reset_pose()
@@ -789,7 +801,21 @@ func get_flight_status() -> Dictionary:
 	}
 
 
-func _move_leader(delta: float, allow_player_input: bool = true) -> void:
+## World-space air flow relative to the rider. Length is the relative strength.
+func flight_airflow() -> Vector3:
+	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or not is_airborne():
+		return Vector3.ZERO
+	var flight: Flight = _mounted_animal.flight
+	var airspeed := inverse_lerp(Farming.FLIGHT_GLIDE_SPEED, Farming.FLIGHT_SPEED, flight.speed)
+	var altitude := inverse_lerp(Farming.FLIGHT_MIN_HEIGHT, Farming.FLIGHT_MAX_HEIGHT, Flight.height(leader_unit.global_position))
+	var climb := clampf(flight.climb / Farming.FLIGHT_DESCENT, -1.0, 1.0)
+	var strength := clampf(0.22 + airspeed * 0.47 + clampf(altitude, 0.0, 1.0) * 0.14
+		+ (-climb * 0.20 if climb < 0.0 else climb * 0.08), 0.14, 1.0)
+	var course := flight.forward() * flight.speed + Vector3.UP * flight.climb
+	return -course.normalized() * strength if not course.is_zero_approx() else -flight.forward() * strength
+
+
+func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 	var move_dir := _held_direction() if allow_player_input else Vector3.ZERO
 	var auto_moving := false
 	if move_dir != Vector3.ZERO:
@@ -813,15 +839,17 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 	var spd: float = leader_unit.move_speed * leader_unit.hit_movement_multiplier()
 	if is_instance_valid(GameState.world_node) and GameState.world_node.has_method("landmark_movement_multiplier"):
 		spd *= GameState.world_node.landmark_movement_multiplier(leader_unit)
+	var pace_key := allow_player_input and Input.is_key_pressed(Preferences.get_keybind("sprint_gallop"))
+	var wants_gallop := false
 	var sprinting: bool = (not auto_moving and not is_mounted() and not leader_unit.is_staggered() and _dash_timer <= 0.0
-		and move_dir != Vector3.ZERO and Input.is_key_pressed(KEY_SHIFT) and not _chieftain_combat.guarding
+		and move_dir != Vector3.ZERO and pace_key and not _chieftain_combat.guarding
 		and not _chieftain_combat.windup and not _chieftain_combat.active()
 		and _chieftain_combat.stamina >= ChieftainCombat.SPRINT_MIN)
 	if is_mounted():
 		leader_unit.is_crouching = false
 		spd *= float(_mounted_animal.mount_profile["speed_mult"])
-		var wants_gallop: bool = not auto_moving and move_dir != Vector3.ZERO and not leader_unit.is_staggered() and Input.is_key_pressed(KEY_SHIFT)
-		if MountedCombat.advance_gallop(leader_unit, _mounted_animal, wants_gallop, delta):
+		wants_gallop = pace_key and not auto_moving and move_dir != Vector3.ZERO and not leader_unit.is_staggered()
+		if wants_gallop and MountedCombat.can_gallop(leader_unit, _mounted_animal):
 			spd *= Farming.GALLOP_MULT
 	elif sprinting:
 		leader_unit.is_crouching = false
@@ -864,9 +892,15 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 	if leader_unit.is_on_floor() and _dash_timer <= 0.0 and Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length_squared() < 0.0004:
 		leader_unit.velocity = Vector3.ZERO
 
+	var before := leader_unit.global_position
 	leader_unit.move_on_ground(delta)
 	leader_unit.global_position.x = clampf(leader_unit.global_position.x, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 	leader_unit.global_position.z = clampf(leader_unit.global_position.z, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
+
+	var gait := (leader_unit.global_position - before) / delta if delta > 0.0 else Vector3.ZERO
+	if is_mounted():
+		var moving := Vector2(gait.x, gait.z).length() >= MOUNT_IDLE_SPEED
+		MountedCombat.advance_gallop(leader_unit, _mounted_animal, wants_gallop and moving, delta)
 
 	var horiz_spd := Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length()
 	if not is_mounted() and leader_unit.is_on_floor() and (horiz_spd > 0.8 or _dash_timer > 0.0):
@@ -877,6 +911,41 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> void:
 			_play_sfx_3d("footstep_grass", leader_unit.global_position, 0.10, -10.0)
 	else:
 		_footstep_sfx_timer = minf(_footstep_sfx_timer, 0.05)
+	return gait
+
+
+func _reset_mount_audio() -> void:
+	_mount_step_distance = 0.0
+	_mount_idle_timer = 0.0
+
+
+func _update_ground_mount_audio(speed: float, delta: float) -> void:
+	var species: String = _mounted_animal.animal_type
+	var flyer := Flight.is_flyer(_mounted_animal)
+	var heavy := Farming.is_large_mount(species) and not flyer
+	var at := _mounted_animal.global_position
+	if speed < MOUNT_IDLE_SPEED:
+		_mount_step_distance = 0.0
+		if _mount_idle_timer <= 0.0:
+			_mount_idle_timer = _mount_audio_rng.randf_range(4.5, 9.0)
+		_mount_idle_timer -= delta
+		if _mount_idle_timer <= 0.0:
+			var cue := "mount_idle_flyer" if flyer else ("mount_idle_large" if heavy else "mount_idle_small")
+			_play_sfx_3d(cue, at, 0.08, -8.0)
+		return
+
+	_mount_idle_timer = 0.0
+	var galloping: bool = leader_unit._mount_steering.galloping
+	var stride := 2.85 if heavy else 2.05
+	if galloping:
+		stride *= 1.12
+	_mount_step_distance += speed * delta
+	if _mount_step_distance >= stride:
+		_mount_step_distance = fmod(_mount_step_distance, stride)
+		var cue := "mount_stomp_heavy" if heavy else "mount_hoof_light"
+		if galloping:
+			cue = "mount_gallop_heavy" if heavy else "mount_gallop_light"
+		_play_sfx_3d(cue, at, 0.12, -7.0 if galloping else -10.0)
 
 
 func _update_camera(delta: float) -> void:
@@ -1662,6 +1731,10 @@ func get_mount_stamina() -> float:
 	return _mounted_animal.mount_stamina if is_mounted() and not Flight.is_flyer(_mounted_animal) else -1.0
 
 
+func is_mount_galloping() -> bool:
+	return is_mounted() and _has_live_leader() and leader_unit._mount_steering.galloping
+
+
 func get_mount_name() -> String:
 	return _mounted_animal.animal_name if is_mounted() else ""
 
@@ -1680,6 +1753,7 @@ func get_mount_refusal() -> String:
 func _mount_livestock(animal: Node3D, silent: bool = false) -> void:
 	_chieftain_combat.cancel()
 	_mounted_animal = animal
+	_reset_mount_audio()
 	_dash_timer = 0.0
 	leader_unit.add_collision_exception_with(animal)
 	leader_unit.global_position = animal.global_position
@@ -1727,6 +1801,7 @@ func dismount_from(animal: Node3D) -> void:
 	if animal != _mounted_animal:
 		return
 	_mounted_animal = null
+	_reset_mount_audio()
 	_was_airborne = false
 	animal.set_rider(0)
 	if is_instance_valid(leader_unit):

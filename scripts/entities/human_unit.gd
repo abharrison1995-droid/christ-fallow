@@ -208,7 +208,12 @@ var _skinned_trial: SkinnedTribesmanTrial = null
 var _leader_nameplate: Label3D
 var _mounted := false
 ## In the saddle of a flyer that is off the ground.
-var airborne := false
+var airborne := false:
+	set(value):
+		if airborne == value:
+			return
+		airborne = value
+		_set_hand_mounts_visible(_unarmed_punch_vis_timer <= 0.0)
 var bonded_mount_id := 0
 var riding_drill := 0.0
 ## An ordered scout: target, phase, seconds of the lap left and home. Empty without one.

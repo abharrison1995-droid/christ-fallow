@@ -21,7 +21,19 @@ const VOICE_CUES := ["voice_interact", "voice_hit"]
 const DEFAULT_FADE_SECONDS := 1.2
 const SILENT_DB := -40.0
 
+const FLIGHT_WIND_PATH := "res://assets/audio/flight_wind.ogg"
+
 const SFX_CUES := {
+	"mount_hoof_light": SFX_DIRECTORY + "/mount_hoof_light.ogg",
+	"mount_gallop_light": SFX_DIRECTORY + "/mount_gallop_light.ogg",
+	"mount_stomp_heavy": SFX_DIRECTORY + "/mount_stomp_heavy.ogg",
+	"mount_gallop_heavy": SFX_DIRECTORY + "/mount_gallop_heavy.ogg",
+	"mount_wing_flap": SFX_DIRECTORY + "/mount_wing_flap.ogg",
+	"mount_takeoff": SFX_DIRECTORY + "/mount_takeoff.ogg",
+	"mount_land": SFX_DIRECTORY + "/mount_land.ogg",
+	"mount_idle_small": SFX_DIRECTORY + "/mount_idle_small.ogg",
+	"mount_idle_large": SFX_DIRECTORY + "/mount_idle_large.ogg",
+	"mount_idle_flyer": SFX_DIRECTORY + "/mount_idle_flyer.ogg",
 	"festival_gathering": "res://assets/audio/festivals/gathering.ogg",
 	"festival_chant": "res://assets/audio/festivals/chant.ogg",
 	"festival_bones": "res://assets/audio/festivals/bones.ogg",
@@ -90,6 +102,8 @@ var _sfx_3d_cursor: int = 0
 
 var _music_a: AudioStreamPlayer
 var _music_b: AudioStreamPlayer
+var _flight_wind_player: AudioStreamPlayer
+var _flight_wind_gain := 0.0
 var _rain_player: AudioStreamPlayer
 var _rain_intensity: float = 0.0
 var _active_music_track: int = 0  # 0 -> _music_a, 1 -> _music_b
@@ -180,6 +194,67 @@ func _build_pools() -> void:
 	_rain_player.volume_db = -60.0
 	add_child(_rain_player)
 	_init_rain_stream()
+
+	_flight_wind_player = AudioStreamPlayer.new()
+	_flight_wind_player.name = "FlightWind"
+	_flight_wind_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_flight_wind_player.bus = BUS_SFX
+	_flight_wind_player.volume_db = -60.0
+	_flight_wind_player.stream = _flight_wind_stream()
+	add_child(_flight_wind_player)
+
+
+func _flight_wind_stream() -> AudioStream:
+	if ResourceLoader.exists(FLIGHT_WIND_PATH):
+		var imported := load(FLIGHT_WIND_PATH) as AudioStreamOggVorbis
+		if imported != null:
+			var loop := imported.duplicate() as AudioStreamOggVorbis
+			loop.loop = true
+			return loop
+
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 11025
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_end = wav.mix_rate * 3
+	var samples := PackedByteArray()
+	samples.resize(wav.loop_end * 2)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 4816
+	var filtered := 0.0
+	for i in range(wav.loop_end):
+		filtered = lerpf(filtered, noise.randf_range(-1.0, 1.0), 0.12)
+		var seam := minf(1.0, minf(i, wav.loop_end - 1 - i) / 360.0)
+		samples.encode_s16(i * 2, roundi(filtered * seam * 24500.0))
+	wav.data = samples
+	return wav
+
+
+func _process(delta: float) -> void:
+	if _shutting_down:
+		return
+	var player: Node = GameState.player_controller
+	var airflow: Vector3 = player.flight_airflow() if is_instance_valid(player) else Vector3.ZERO
+	_update_flight_wind(airflow.length(), delta)
+
+
+func _update_flight_wind(strength: float, delta: float) -> void:
+	var ambience: float = Preferences.get_value("ambience")
+	var target := 0.0
+	if strength > 0.0 and not _is_sfx_muted() and ambience > 0.0:
+		target = lerpf(0.045, 0.36, strength) * ambience
+	var blend := 1.0 - exp(-delta * 8.0)
+	_flight_wind_gain = lerpf(_flight_wind_gain, target, blend)
+	if ambience <= 0.0 or _is_sfx_muted():
+		_flight_wind_gain = 0.0
+	if _flight_wind_gain < 0.001:
+		if _flight_wind_player.playing:
+			_flight_wind_player.stop()
+		return
+	_flight_wind_player.volume_db = linear_to_db(_flight_wind_gain)
+	_flight_wind_player.pitch_scale = lerpf(_flight_wind_player.pitch_scale, lerpf(0.82, 1.22, strength), blend)
+	if not _flight_wind_player.playing and not _is_headless_audio():
+		_flight_wind_player.play()
 
 
 func _init_rain_stream() -> void:
@@ -481,6 +556,10 @@ func stop_music(fade_seconds: float = 0.4) -> void:
 
 func shutdown() -> void:
 	_shutting_down = true
+	for ambience: AudioStreamPlayer in [_rain_player, _flight_wind_player]:
+		if is_instance_valid(ambience):
+			ambience.stop()
+			ambience.stream = null
 	stop_voices()
 	if _music_tween != null and is_instance_valid(_music_tween):
 		_music_tween.kill()
