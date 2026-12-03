@@ -515,9 +515,9 @@ func _sync_gear_selectors(u: Node, cur_wid: String, cur_aid: String) -> void:
 				var s_key: String = str(wdef.get("stock_key", ""))
 				var cnt: int = int(stock.get(s_key, 0))
 				var min_tier: int = int(wdef.get("min_tier", 1))
-				if cnt > 0 and tech_tier >= min_tier:
+				if w_key == "UNARMED" or (cnt > 0 and tech_tier >= min_tier):
 					var idx: int = _insp_weapon_opt.item_count
-					_insp_weapon_opt.add_item("%s (%d)" % [str(wdef.get("name", w_key)), cnt])
+					_insp_weapon_opt.add_item(str(wdef["name"]) if s_key.is_empty() else "%s (%d)" % [str(wdef["name"]), cnt])
 					_insp_weapon_opt.set_item_metadata(idx, w_key)
 			_insp_weapon_opt.selected = 0
 			_insp_weapon_opt.disabled = (_insp_weapon_opt.item_count <= 1)

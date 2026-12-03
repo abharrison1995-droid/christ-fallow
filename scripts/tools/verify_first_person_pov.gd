@@ -186,7 +186,31 @@ func _run() -> void:
 	check(leader._cached_fp_meshes.size() > 0, "Leader caches MeshInstance3D nodes for zero-traversal POV switching (%d)" % leader._cached_fp_meshes.size())
 	check(_body_hidden(leader), "Leader body keeps its shadow while accessories leave the camera and shadow pass")
 	check(not leader._hp_bg.visible and not leader._hp_fill.visible and not leader._leader_nameplate.visible, "Leader overhead HP and nameplate hide in First-Person POV")
-	check(pc._fp_viewmodel != null and pc._fp_viewmodel.visible, "First-Person weapon viewmodel is visible")
+	check(pc._fp_viewmodel != null and pc._fp_viewmodel.visible, "First-Person hand viewmodel is visible")
+	var fists: Node3D = pc._fp_viewmodel
+	check(not fists._spear_mount.visible and not fists._javelin_mount.visible
+		and fists._right_pivot.has_node("Fist") and fists._left_pivot.has_node("Fist"),
+		"The unarmed viewmodel shows skin fists and hides both weapon mounts")
+	key_event(KEY_X, true)
+	await physics_frames(2)
+	check(fists._right_pivot.position.y > fists._REST_RIGHT_POS.y + 0.18
+		and fists._left_pivot.position.y > fists._REST_LEFT_POS.y + 0.18, "X raises both bare forearms to guard")
+	key_event(KEY_X, false)
+	var center := root.get_visible_rect().size * 0.5
+	mouse_button(center, MOUSE_BUTTON_LEFT, true)
+	var flick := InputEventMouseMotion.new()
+	flick.relative = Vector2(-45.0, 0.0)
+	flick.position = center
+	flick.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(flick, true)
+	mouse_button(center, MOUSE_BUTTON_LEFT, false)
+	await physics_frames(10)
+	check(fists._left_pivot.position.z < fists._REST_LEFT_POS.z - 0.07
+		and is_equal_approx(float(fists._right_pivot.position.z), float(fists._REST_RIGHT_POS.z)),
+		"A left directional punch extends the left fist")
+	pc.reset_cooldowns()
+	leader.equip_loadout("GREAT_SPEAR")
+	await physics_frames(2)
 	var preferences := root.get_node("Preferences")
 	for scale in [0.9, 1.1]:
 		preferences.set_value("ui_scale", scale)

@@ -1195,7 +1195,8 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		var has_shack: bool = not GameState.get_faction_buildings(0, "SHAMAN_SHACK", true).is_empty()
 		var lvl: int = PerkSystem.get_level(GameState.factions[0])
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Build a Sleeping Hut and Shaman's Healing Shack ([B]) and reach Tribal Level 2."
-		hud._tutorial_progress.text = "%s Sleeping Hut  %s Healing Shack\n%s Tribal Level %d/2" % [
+		hud._tutorial_progress.text = "%s First weapon  %s Sleeping Hut  %s Healing Shack\n%s Tribal Level %d/2" % [
+			"[x]" if AwakeningGuide.has_opening_weapon(GameState) else "[ ]",
 			"[x]" if has_hut else "[ ]",
 			"[x]" if has_shack else "[ ]",
 			"[x]" if lvl >= AwakeningGuide.FERAL_UNLOCK_LEVEL else "[ ]",
@@ -1207,11 +1208,11 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		hud._tutorial_progress.text = "[%s] Win over your first feral tribesman (%d/1)" % ["x" if rec >= 1 else " ", rec]
 	else:
 		hud._tutorial_body.text = live_hint
-		hud._tutorial_progress.text = "%s Role ([C])  %s Swing ([LMB])\n%s Javelin (%s)  %s Order (%s)" % [
+		hud._tutorial_progress.text = "%s Role ([C])  %s Melee ([LMB])\n%s Throw (%s)  %s Order (%s)" % [
 			"[x]" if GameState.tutorial_assigned_role else "[ ]",
 			"[x]" if GameState.tutorial_cleaved else "[ ]",
 			"[x]" if GameState.tutorial_thrown else "[ ]",
-			"RMB" if hud._combat_layout_a else "[F]",
+			"RMB" if hud._combat_layout_a else Preferences.keybind_text("javelin"),
 			"[x]" if GameState.tutorial_ordered else "[ ]",
 			"[F1]" if hud._combat_layout_a else "[G]",
 		]
@@ -1221,9 +1222,15 @@ static func sync_leader_action_hint(hud: Control) -> void:
 	var pc: Node = GameState.player_controller
 	if not is_instance_valid(pc):
 		return
-	var throw_key := "RMB" if hud._combat_layout_a else "F"
+	var throw_key := Preferences.keybind_text("javelin")
+	if hud._combat_layout_a:
+		throw_key += " / RMB"
 	var throw_cd: float = pc._javelin_cd
-	hud._javelin_label.text = "[%s] Javelin Ready" % throw_key if throw_cd <= 0.0 else "[%s] Javelin %.0fs" % [throw_key, ceilf(throw_cd)]
+	var javelin: bool = pc.can_throw_javelin()
+	var action := "Javelin Ready" if javelin else "Throw Rock"
+	if throw_cd > 0.0:
+		action = "%s %.0fs" % ["Javelin" if javelin else "Rock", ceilf(throw_cd)]
+	hud._javelin_label.text = "[%s] %s" % [throw_key, action]
 	var mount_name: String = pc.get_mount_name()
 	if not mount_name.is_empty():
 		var flight: Dictionary = pc.get_flight_status()

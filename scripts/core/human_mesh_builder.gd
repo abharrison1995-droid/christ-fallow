@@ -609,6 +609,9 @@ static func _build_weapon_variants(mf: Node, mount: Node3D, wood_mat: Material, 
 	kblade.size = Vector3(0.07, 0.30, 0.038)
 	mf.add_mesh(knife, kblade, Vector3(0.0, 0.02, 0.24), flint_mat, Vector3(82.0, 0.0, 0.0), "Tip")
 
+	var wooden_club: Node3D = mf.make_pivot(mount, "WOODEN_CLUB", Vector3.ZERO, Vector3(-45.0, 0.0, 0.0))
+	mf.build_wooden_club(wooden_club)
+
 	var club: Node3D = mf.make_pivot(mount, "WAR_CLUB")
 	club.visible = false
 	var chaft := CylinderMesh.new()
@@ -887,6 +890,12 @@ static func update_human_gear(mf: Node, visual_root: Node3D, weapon_type: String
 		c.visible = false
 	for c in o_mount.get_children():
 		c.visible = false
+
+	var armed := weapon_id != "UNARMED"
+	w_mount.visible = armed
+	o_mount.visible = armed
+	if not armed:
+		return
 
 	var eff_w := ""
 	var eff_o := "NONE"

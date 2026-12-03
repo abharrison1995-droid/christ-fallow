@@ -248,10 +248,60 @@ func _run() -> void:
 	# --- STEP 3: Build Sleeping Hut & Shaman's Healing Shack + reach Tribal Level 2 + Save/Load ---
 	await frames(2)
 	var target3_pre: Dictionary = AwakeningGuide.get_objective_target(_game)
-	check(int(target3_pre["step"]) == 3 and str(target3_pre["highlight_hud"]) == "BUILD" and str(target3_pre["highlight_building"]) == "SLEEPING_HUT",
-		"Step 3 targets Build -> SLEEPING_HUT first")
-
+	check(int(target3_pre["step"]) == 3 and str(target3_pre["highlight_hud"]) == "BUILD" and str(target3_pre["highlight_building"]) == "WEAPON_BENCH",
+		"Step 3 points the unarmed Chieftain to the Weapon Crafting Station")
 	var camp_pos: Vector3 = _game.factions[0]["camp_position"]
+	_move_leader(pc, camp_pos + Vector3(-14.0, 0.0, 6.0))
+	await frames(3)
+	key(KEY_B)
+	await frames(2)
+	check(build_drawer.get_recommended_building() == "WEAPON_BENCH" and build_drawer.get_selected_building() == "WEAPON_BENCH",
+		"BuildDrawer recommends and auto-selects the Tier 1 Weapon Crafting Station")
+	press(hud._drawer_content, "Place Blueprint")
+	await frames(2)
+	check(pc.is_build_mode and pc.blueprint_type == "WEAPON_BENCH", "Weapon Crafting Station blueprint mode starts")
+	click_at(vp_size * Vector2(0.55, 0.45))
+	await frames(4)
+	var benches: Array = _game.get_faction_buildings(0, "WEAPON_BENCH")
+	check(benches.size() == 1, "Weapon Crafting Station blueprint placed")
+	if benches.is_empty():
+		quit(1)
+		return
+	var bench: Node3D = benches[0]
+	_move_leader(pc, bench.global_position + Vector3(0, 0, 1.8))
+	for _i in range(12):
+		if bench.is_constructed:
+			break
+		pc._harvest_cd = 0.0
+		key(KEY_E)
+		await frames(2)
+	check(bench.is_constructed and _game.get_faction_units(0).size() == 1, "Solo Chieftain finishes building the station with E")
+	await beacon_sync()
+	check(is_instance_valid(pc._weapon_bench_prompt) and pc._weapon_bench_prompt.visible, "The completed station shows its overhead interaction prompt")
+	key(KEY_E)
+	await frames(2)
+	var crafting: Control = hud._drawer_views.get("COLONY")
+	check(is_instance_valid(crafting) and crafting._section == "Crafting" and crafting._weapon_bench == bench,
+		"E opens Colony Crafting focused on the station")
+	var stock: Dictionary = _game.factions[0]["stockpile"]
+	var resources: Dictionary = _game.factions[0]["resources"]
+	var wood_before: float = resources["wood"]
+	press(crafting, "Craft · 4W")
+	await frames(2)
+	check(int(stock["wooden_clubs"]) == 1 and is_equal_approx(float(resources["wood"]), wood_before - 4.0)
+		and _game.factions[0]["craft_queue"].is_empty(), "Recipe button instantly handcrafts a Wooden Club using four wood")
+	check(pc.leader_unit.get_equipped_weapon_id() == "UNARMED" and AwakeningGuide.has_opening_weapon(_game),
+		"The first crafted weapon advances the objective and stays in stock until equipped")
+	key(KEY_ESCAPE)
+	await frames(2)
+	key(KEY_C)
+	await frames(2)
+	check(crafting._section == "Crafting" and crafting._weapon_bench == null,
+		"Opening Colony normally clears the closed station's crafting focus")
+	key(KEY_ESCAPE)
+	await frames(2)
+	var next_target: Dictionary = AwakeningGuide.get_objective_target(_game)
+	check(next_target["highlight_building"] == "SLEEPING_HUT", "Guide points to the Sleeping Hut after the first weapon")
 	_move_leader(pc, camp_pos + Vector3(14.0, 0.0, 6.0))
 	await frames(3)
 
@@ -372,6 +422,8 @@ func _run() -> void:
 	FeralRecruitment.apply_daily_captive_upkeep(_game)
 	FeralRecruitment.apply_daily_captive_upkeep(_game)
 	await frames(3)
+	check(feral_b.get_equipped_weapon_id() == "UNARMED" and feral_b.get_equipped_armor_id() == "NONE",
+		"The recruited feral joins with fists and no armor")
 	check(int(feral_b.faction_id) == 0 and str(feral_b.feral_state) == "" and AwakeningGuide.recruit_count(_game) >= 1,
 		"Path B captive reaches 0% resistance after feeding/care and joins player tribe")
 	check(_game.tutorial_step == 5, "Recruiting first feral advances tutorial to Step 5")
@@ -429,7 +481,7 @@ func _run() -> void:
 	key(KEY_F)
 	await frames(3)
 	check(_game.tutorial_thrown and not _game.tutorial_completed and hud._tutorial_body.text.contains("[G]"),
-		"F throws the javelin and the guide prompts for Orders")
+		"F throws a rock from the unarmed loadout and the guide prompts for Orders")
 	key(KEY_G)
 	check(hud._order_strip_open and hud._tutorial_body.text.contains("[1]"), "G opens the strip and the guide points to Follow")
 	key(KEY_ESCAPE)

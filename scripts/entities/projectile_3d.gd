@@ -42,6 +42,9 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 	damage = p_damage
 	proj_type = p_type
 	_weapon = GameData.WEAPON_DEFS.get(PROJECTILE_WEAPONS.get(proj_type, ""), {})
+	if proj_type == "PEBBLE":
+		_weapon = GameData.PEBBLE_WEAPON
+		lifetime = GameData.PEBBLE_RANGE / maxf(p_speed, 5.0)
 	tier = p_tier
 	is_crit = p_crit
 	global_position = p_origin
@@ -53,9 +56,10 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 	# Use the same flight time on every axis, including very close and steep shots.
 	var flight_t := maxf(Vector2(diff.x, diff.z).length() / maxf(p_speed, 5.0), 0.05)
 	velocity = diff / flight_t + Vector3.UP * (0.5 * gravity * flight_t)
-	var momentum := MountedCombat.momentum(shooter, diff, _weapon)
-	damage *= momentum
-	_weapon = MountedCombat.with_knockback(_weapon, momentum)
+	if proj_type != "PEBBLE":
+		var momentum := MountedCombat.momentum(shooter, diff, _weapon)
+		damage *= momentum
+		_weapon = MountedCombat.with_knockback(_weapon, momentum)
 
 	_orient_along_velocity()
 	CombatVFX.spawn_ranged_release(p_origin, velocity, proj_type)
@@ -156,10 +160,10 @@ func _physics_process(delta: float) -> void:
 			_strike_animal(MountedCombat.mount_of(unit_hit), mount_contact, attacker)
 			return
 		var zone: GameData.HitZone = surface["zone"]
-		if proj_type == "SLING_STONE":
+		if proj_type in ["SLING_STONE", "PEBBLE"]:
 			_play_impact_sfx()
 		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone, surface)
-		if unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
+		if proj_type != "PEBBLE" and unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
 			unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
 			if not surface.has("shield") and not ArenaRules.is_in_bout(unit_hit):
 				var tactical: Variant = load("res://scripts/entities/tactical_combat.gd")
@@ -232,7 +236,7 @@ func _strike_animal(animal: Node3D, contact: Dictionary, attacker: Node) -> void
 	_play_impact_sfx()
 	var previous_hp: float = animal.hp
 	animal.take_damage(damage, attacker, faction_id, _weapon, contact["zone"], contact)
-	if animal.hp < previous_hp and not animal.is_dead:
+	if proj_type != "PEBBLE" and animal.hp < previous_hp and not animal.is_dead:
 		animal.embed_projectile(contact, proj_type, tier, global_basis)
 	_award_training(attacker, animal, previous_hp)
 	queue_free()
@@ -249,5 +253,5 @@ func _award_training(attacker: Node, target: Node3D, previous_hp: float, downed:
 func _play_impact_sfx() -> void:
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
 	if sm != null:
-		var cue := "sling_impact" if proj_type == "SLING_STONE" else "melee_hit"
+		var cue := "sling_impact" if proj_type in ["SLING_STONE", "PEBBLE"] else "melee_hit"
 		sm.play_sfx_3d(cue, global_position, 0.08, -1.0)

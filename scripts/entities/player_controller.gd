@@ -79,6 +79,7 @@ const HARVEST_YIELD_TABLE := {
 	"FLINT": {"res": "flint", "amount": 4.0, "label": "+4 Flint", "verb": "Knapped", "col": Color(0.65, 0.85, 1.0)},
 }
 var _interaction_prompts_available := false
+var _weapon_bench_prompt: Label3D
 var _harvest_cd: float = 0.0
 var _was_airborne := false
 
@@ -118,6 +119,8 @@ func attach_leader(p_leader: CharacterBody3D) -> void:
 	if not GameState.is_arena_bout_active():
 		set_arena_spectate(false)
 	leader_unit = p_leader
+	if is_instance_valid(_weapon_bench_prompt):
+		_weapon_bench_prompt.hide()
 	if _has_live_leader():
 		leader_unit.is_player_controlled = true
 		_adopt_mount()
@@ -677,6 +680,26 @@ func _physics_process(delta: float) -> void:
 		var prompt_leader: Node3D = leader_unit if can_interact else null
 		GameState.world_node.update_signature_prompts(prompt_leader)
 		GameState.world_node.update_shrine_prompt(prompt_leader)
+		_update_weapon_bench_prompt(prompt_leader)
+
+
+func _update_weapon_bench_prompt(leader: Node3D) -> void:
+	var bench := GameState.nearby_weapon_bench(leader)
+	if bench == null:
+		if is_instance_valid(_weapon_bench_prompt):
+			_weapon_bench_prompt.hide()
+		return
+	if not is_instance_valid(_weapon_bench_prompt):
+		_weapon_bench_prompt = Label3D.new()
+		_weapon_bench_prompt.name = "WeaponBenchPrompt"
+		_weapon_bench_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_weapon_bench_prompt.font_size = 40
+		_weapon_bench_prompt.pixel_size = 0.005
+		_weapon_bench_prompt.outline_size = 9
+		add_child(_weapon_bench_prompt)
+	_weapon_bench_prompt.global_position = bench.global_position + Vector3.UP * 1.9
+	_weapon_bench_prompt.text = "[%s] Weapon Crafting Station" % Preferences.keybind_text("interact")
+	_weapon_bench_prompt.show()
 
 
 ## The held movement keys as a direction relative to the camera.
@@ -1046,7 +1069,8 @@ func _release_directional_attack() -> void:
 		if not is_first_person:
 			_chieftain_combat.swing_basis = MountedCombat.saddle_facing(leader_unit, _chieftain_combat.swing_basis, _chieftain_combat.reach)
 	var swing_time: float = _chieftain_combat.duration
-	var cooldown: float = 0.48 * float(weapon.get("cooldown_mult", 1.0)) * leader_unit.wound_attack_cooldown_multiplier()
+	var cooldown := float(weapon.get("cooldown_override", 0.48 * float(weapon.get("cooldown_mult", 1.0))))
+	cooldown *= leader_unit.wound_attack_cooldown_multiplier()
 	_attack_cd = maxf(swing_time, cooldown * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})))
 	GameState.tutorial_cleaved = true
 	_notify_tutorial_progress()
@@ -1082,7 +1106,7 @@ func _update_chieftain_combat(delta: float) -> void:
 	var phase := combat.elapsed / combat.duration
 	var origin := MountedCombat.chest_point(leader_unit)
 	var next_blade := combat.sample_blade(origin, phase)
-	if leader_unit._skinned_trial != null:
+	if leader_unit._skinned_trial != null and combat.weapon.get("id") != "UNARMED":
 		var amount := smoothstep(0.0, 0.15, phase) * (1.0 - smoothstep(0.65, 1.0, phase))
 		leader_unit._skinned_trial.pose_chieftain_weapon(next_blade[1] - next_blade[0], amount * 0.78)
 	if previous_phase <= ChieftainCombat.CONTACT_END and phase >= ChieftainCombat.CONTACT_START:
@@ -1144,7 +1168,7 @@ func _try_swing_contact(target: Node3D, origin: Vector3, previous: PackedVector3
 		combat.hit_ids[rider.get_instance_id()] = true
 	contact["direction"] = current[1] - previous[1]
 	contact["facing"] = -combat.swing_basis.z
-	var heavy: bool = combat.weapon.get("attack_anim") == "HEAVY_SMASH" or combat.force >= 1.2
+	var heavy: bool = combat.weapon.get("id") != "UNARMED" and (combat.weapon.get("attack_anim") == "HEAVY_SMASH" or combat.force >= 1.2)
 	var damage := UnitCombatAI.resolve_melee_defense(target, leader_unit, combat.damage, combat.weapon, heavy)
 	if damage > 0.0:
 		UnitCombatAI.apply_melee_damage(leader_unit, target, damage, 0, combat.weapon, heavy, 0.0, contact)
@@ -1175,7 +1199,7 @@ func _blade_contact(target: Node3D, from: Vector3, to: Vector3) -> Dictionary:
 
 func try_deflect_melee(attacker: Node3D, enemy_blade: PackedVector3Array) -> bool:
 	var blade := _chieftain_combat.blade
-	if blade.size() != 2 or enemy_blade.size() != 2 or not _can_use_melee():
+	if blade.size() != 2 or enemy_blade.size() != 2 or _chieftain_combat.weapon.get("id") == "UNARMED" or not _can_use_melee():
 		return false
 	var nearest := Geometry3D.get_closest_points_between_segments(blade[0], blade[1], enemy_blade[0], enemy_blade[1])
 	if nearest[0].distance_squared_to(nearest[1]) > 0.14 * 0.14:
@@ -1199,9 +1223,10 @@ func defend_melee(attacker: Node3D, contact: Dictionary) -> float:
 	if contact.has("point"):
 		var point: Vector3 = contact["point"]
 		incoming.y += clampf(point.y - MountedCombat.chest_point(leader_unit).y, -0.5, 0.5)
-	var factor := _chieftain_combat.defend(incoming)
+	var unarmed: bool = leader_unit.get_equipped_weapon_id() == "UNARMED"
+	var factor := _chieftain_combat.defend(incoming, unarmed)
 	if factor < 1.0:
-		_play_sfx_3d("shield_block", leader_unit.global_position)
+		_play_sfx_3d("melee_hit" if unarmed else "shield_block", leader_unit.global_position)
 		CombatVFX.spawn_damage_popup(leader_unit, "PARRY" if factor == 0.0 else "GUARD", Color(0.92, 0.83, 0.57))
 		if factor == 0.0:
 			attacker._stagger_remaining = maxf(attacker._stagger_remaining, 0.48)
@@ -1355,10 +1380,10 @@ func _cleave_reaches(center: Vector3, point: Vector3, radius: float) -> bool:
 	return from_eye.dot(-camera.global_basis.z) >= from_eye.length() * 0.5
 
 
-func _get_first_person_aim_point(require_hostile: bool = false) -> Vector3:
+func _get_first_person_aim_point(require_hostile: bool = false, aim_range: float = 32.0) -> Vector3:
 	var ray_orig := camera.global_position
 	var ray_dir := -camera.global_basis.z
-	var aim_limit := 32.0
+	var aim_limit := aim_range
 	var nav := GameState.get_overhaul_navigation()
 	if nav != null:
 		var terrain_hit: Variant = nav.ground_ray(ray_orig, ray_dir, aim_limit)
@@ -1391,21 +1416,29 @@ func _get_first_person_aim_point(require_hostile: bool = false) -> Vector3:
 	return best_point
 
 
+func can_throw_javelin() -> bool:
+	return _has_live_leader() and leader_unit.get_equipped_weapon_id() in GameData.JAVELIN_THROW_WEAPONS
+
+
 func _try_throw_javelin() -> void:
-	if _javelin_cd > 0.0 or not _has_live_leader() or leader_unit.is_out_of_commission() or leader_unit.is_staggered() or is_airborne() or GameState.projectiles_container == null:
+	if _javelin_cd > 0.0 or not _can_use_melee() or GameState.projectiles_container == null:
 		return
-	_javelin_cd = 1.15 * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})) * leader_unit.wound_attack_cooldown_multiplier()
+	var javelin := can_throw_javelin()
+	_javelin_cd = (1.15 if javelin else 0.68) * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})) * leader_unit.wound_attack_cooldown_multiplier()
 	GameState.tutorial_thrown = true
 	_notify_tutorial_progress()
 	leader_unit.play_attack_animation("JAVELIN_THROW", 0.36)
+	if not javelin:
+		leader_unit._unarmed_punch_vis_timer = 0.36
+		leader_unit._set_hand_mounts_visible(false)
 	if is_first_person and _fp_viewmodel != null:
-		_fp_viewmodel.trigger_action("JAVELIN", 0.36)
+		_fp_viewmodel.trigger_action("JAVELIN" if javelin else "PEBBLE", 0.36)
 
 	var origin := leader_unit.global_position + Vector3(0.0, 1.5 + leader_unit._rider_lift, 0.0)
 	var target_pos: Vector3
 	if is_first_person and camera != null:
 		origin = camera.global_position - camera.global_basis.z * FIRST_PERSON_JAVELIN_RELEASE
-		target_pos = _get_first_person_aim_point()
+		target_pos = _get_first_person_aim_point(false, 32.0 if javelin else GameData.PEBBLE_RANGE)
 	else:
 		var aim := _get_ground_mouse_pos()
 		var dir := aim - leader_unit.global_position
@@ -1413,6 +1446,12 @@ func _try_throw_javelin() -> void:
 		if dir.length() > 0.2 and not is_mounted():
 			leader_unit.look_at(leader_unit.global_position + dir.normalized(), Vector3.UP)
 		target_pos = aim + Vector3(0.0, 0.8, 0.0)
+
+	if not javelin:
+		target_pos = origin + (target_pos - origin).limit_length(GameData.PEBBLE_RANGE)
+		Projectile3D.spawn(leader_unit, 0, origin, target_pos, GameData.PEBBLE_DAMAGE, 20.0, "PEBBLE")
+		_play_sfx_3d("sling_whiz", leader_unit.global_position, 0.08, -5.0)
+		return
 
 	var tier := int(GameState.factions[0].get("tech_tier", 1))
 	var jav_dmg: float = float(leader_unit.ranged_attack_damage) * 1.25
@@ -1506,6 +1545,12 @@ func _try_interact_or_harvest() -> void:
 	if is_mounted():
 		_try_dismount()
 		return
+	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
+		var bench := GameState.nearby_weapon_bench(leader_unit)
+		if bench != null:
+			GameState.hud_controller.open_weapon_bench_drawer(bench)
+			_update_weapon_bench_prompt(null)
+			return
 	var arena := ArenaRules.get_arena_building(GameState)
 	if is_instance_valid(arena) and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
 		GameState.hud_controller.open_arena_drawer()

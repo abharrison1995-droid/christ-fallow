@@ -9,7 +9,7 @@ const FERAL_UNLOCK_LEVEL := 2
 
 const STEP_LOGS := {
 	1: "Guide 1/5 complete! Press [B] Build to light your Tribal Campfire.",
-	2: "Guide 2/5 complete! Build a Sleeping Hut & Healing Shack ([B]) to establish camp and reach Level 2.",
+	2: "Guide 2/5 complete! Build a Weapon Crafting Station to craft your first weapon, then set up camp.",
 	3: "Guide 3/5 complete! Camp established & Level 2 reached — discover a roaming feral nearby!",
 	4: "Guide 4/5 complete! Assign your new follower's role ([C]) and practice combat & warband orders.",
 }
@@ -41,12 +41,20 @@ static func _reached(state, step: int) -> bool:
 			var has_hut: bool = not state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
 			var has_shack: bool = not state.get_faction_buildings(0, "SHAMAN_SHACK", true).is_empty()
 			var reached_lvl: bool = PerkSystem.get_level(state.factions[0]) >= FERAL_UNLOCK_LEVEL
-			return has_hut and has_shack and reached_lvl
+			return has_opening_weapon(state) and has_hut and has_shack and reached_lvl
 		4:
 			return recruit_count(state) >= 1
 		5:
 			return bool(state.tutorial_assigned_role) and bool(state.tutorial_cleaved) and bool(state.tutorial_thrown) and bool(state.tutorial_ordered)
 	return false
+
+
+static func has_opening_weapon(state) -> bool:
+	var leader: Node = state.get_faction_leader(0)
+	if is_instance_valid(leader) and leader.get_equipped_weapon_id() not in ["", "UNARMED"]:
+		return true
+	var stock: Dictionary = state.factions[0]["stockpile"]
+	return int(stock.get("wooden_clubs", 0)) > 0 or int(stock.get("spears", 0)) > 0
 
 
 static func recruit_count(state) -> int:
@@ -101,6 +109,7 @@ static func get_objective_target(state) -> Dictionary:
 
 	var pc: Node = state.player_controller
 	var hud: Node = state.hud_controller
+	var preferences: Node = state.get_node("/root/Preferences")
 	var in_build_mode: bool = is_instance_valid(pc) and pc.get("is_build_mode") == true
 	var bp_val: Variant = pc.get("blueprint_type") if in_build_mode else null
 	var bp_type: String = str(bp_val) if bp_val != null else ""
@@ -131,7 +140,8 @@ static func get_objective_target(state) -> Dictionary:
 			if res_node != null:
 				result["position"] = res_node.global_position
 				result["has_position"] = true
-			result["hint"] = "Explore the clearing and press [E] near resource nodes to gather (%d/%d)" % [gathered, HARVEST_GOAL]
+			result["hint"] = "Gather at resource nodes with [%s] (%d/%d). Use [LMB] to punch or [%s] to throw a rock." % [
+				preferences.keybind_text("interact"), gathered, HARVEST_GOAL, preferences.keybind_text("javelin")]
 		2:
 			result["position"] = _find_clear_build_spot(state, camp_pos, "CAMPFIRE")
 			result["has_position"] = true
@@ -153,7 +163,28 @@ static func get_objective_target(state) -> Dictionary:
 			var pending_shack: Node3D = find_pending_building(state, "SHAMAN_SHACK", ref_pos)
 			var has_hut: bool = not state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
 			var has_shack: bool = not state.get_faction_buildings(0, "SHAMAN_SHACK", true).is_empty()
-			if pending_hut != null:
+			if not has_opening_weapon(state):
+				var benches: Array = state.get_faction_buildings(0, "WEAPON_BENCH", true)
+				var pending_bench := find_pending_building(state, "WEAPON_BENCH", ref_pos)
+				var interact: String = preferences.keybind_text("interact")
+				result["has_position"] = true
+				if not benches.is_empty():
+					var bench: Node3D = benches[0]
+					result["position"] = bench.global_position
+					result["hint"] = "Use [%s] at the Weapon Crafting Station. Craft a Wooden Club or Stone Spear, then equip it in the Armory." % interact
+				elif pending_bench != null:
+					result["position"] = pending_bench.global_position
+					result["hint"] = "Approach the Weapon Crafting Station blueprint and press [%s] to Help Build." % interact
+				else:
+					result["position"] = _find_clear_build_spot(state, camp_pos, "WEAPON_BENCH")
+					result["highlight_building"] = "WEAPON_BENCH"
+					if in_build_mode and bp_type == "WEAPON_BENCH":
+						result["hint"] = "Left-click [LMB] clear ground to place the Weapon Crafting Station."
+					else:
+						result["highlight_hud"] = "BUILD"
+						result["highlight_place_action"] = true
+						result["hint"] = "Open Build [%s], then choose Craft & faith → Weapon Crafting Station." % preferences.keybind_text("build_drawer")
+			elif pending_hut != null:
 				result["position"] = pending_hut.global_position
 				result["has_position"] = true
 				result["hint"] = "Approach your Sleeping Hut blueprint and press [E] to Help Build"
@@ -214,9 +245,13 @@ static func get_objective_target(state) -> Dictionary:
 				else:
 					result["hint"] = "Open [C] Colony and assign your follower a role"
 			elif not bool(state.tutorial_cleaved):
-				result["hint"] = "Hold [LMB], flick the mouse, then release to swing"
+				result["hint"] = "Hold [LMB], flick the mouse, then release to punch or swing."
 			elif not bool(state.tutorial_thrown):
-				result["hint"] = "Quick right-click to throw a javelin" if is_instance_valid(pc) and pc._layout_a else "Press [F] to throw a javelin"
+				var projectile := "a javelin" if is_instance_valid(pc) and pc.can_throw_javelin() else "a rock"
+				var throw_key: String = preferences.keybind_text("javelin")
+				if is_instance_valid(pc) and pc._layout_a:
+					throw_key += " or tap RMB"
+				result["hint"] = "Throw %s with [%s]." % [projectile, throw_key]
 			elif not bool(state.tutorial_ordered):
 				if is_instance_valid(pc) and pc._layout_a:
 					result["hint"] = "Press [F1] to practice Follow"

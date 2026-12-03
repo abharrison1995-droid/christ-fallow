@@ -146,5 +146,15 @@ func build_environment_mesh(asset: String) -> Node3D:
 	return WorldMeshBuilder.build_environment_mesh(asset)
 
 
+func build_wooden_club(parent: Node3D) -> MeshInstance3D:
+	var club := CylinderMesh.new()
+	club.top_radius = 0.105
+	club.bottom_radius = 0.042
+	club.height = 0.83
+	club.radial_segments = 8
+	var wood := make_mat(Color(0.44, 0.29, 0.16), 0.86, Color.BLACK, 0.0, 1.0, "wood")
+	return add_mesh(parent, club, Vector3(0.0, 0.30, 0.0), wood, Vector3.ZERO, "Hardwood")
+
+
 func build_projectile_mesh(proj_type: String, tier: int) -> Node3D:
 	return WorldMeshBuilder.build_projectile_mesh(self, proj_type, tier)

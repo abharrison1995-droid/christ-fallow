@@ -48,7 +48,7 @@ const KEYBIND_ORDER := [
 	["interact", "Interact / Harvest / Sleep / Recruit"],
 	["crouch", "Stealth Crouch Toggle"],
 	["pov_toggle", "First-Person POV Toggle"],
-	["javelin", "Throw Javelin"],
+	["javelin", "Throw Rock / Javelin"],
 	["blessing", "Cast Patron Blessing"],
 	["guard", "Aim Guard (Hold)"],
 	["inspect", "Inspect Unit"],

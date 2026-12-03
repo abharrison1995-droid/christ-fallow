@@ -37,6 +37,7 @@ func _run() -> void:
 	await process_frame
 	_state.start_new_campaign("Enoch", "Flyers", GameData.Lineage.CRAG_BORN)
 	_bind()
+	_leader().equip_loadout("GREAT_SPEAR")
 	_state.factions[0]["level"] = 14
 	for i in range(20):
 		await physics_frame
@@ -229,8 +230,9 @@ func _verify_continuity() -> void:
 	for i in range(5):
 		await physics_frame
 	var fallen := _leader()
-	_state.faction_controllers[0].spawn_colonist(_state.ground_for_overhaul(_field + Vector3(4, 0, 0)),
-		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+	var heir: Node = _state.faction_controllers[0].spawn_colonist(_state.ground_for_overhaul(_field + Vector3(4, 0, 0)),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	heir.equip_loadout("STONE_SPEAR", "NONE")
 	fallen._die(null, -1)
 	for i in range(5):
 		await physics_frame

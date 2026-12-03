@@ -1,6 +1,8 @@
 extends Node3D
 ## First-person weapon, javelin, tool, and forearm viewmodel attached to Camera3D.
 
+const Combat = preload("res://scripts/entities/chieftain_combat.gd")
+
 const _REST_RIGHT_POS := Vector3(0.42, -0.36, -0.46)
 const _REST_LEFT_POS := Vector3(-0.40, -0.38, -0.44)
 const _REST_RIGHT_ROT := Vector3(-10.0, 8.0, -4.0)
@@ -113,7 +115,8 @@ func setup_for_leader(leader: Node) -> void:
 	_right_pivot.position = _REST_RIGHT_POS
 	_right_pivot.rotation_degrees = _REST_RIGHT_ROT
 	add_child(_right_pivot)
-	_build_forearm(_right_pivot, skin_mat, cuff_mat, strap_mat, 1.0, armored)
+	var unarmed := w_id == "UNARMED"
+	_build_forearm(_right_pivot, skin_mat, cuff_mat, strap_mat, 1.0, armored, unarmed)
 
 	var wdef: Dictionary = GameData.resolve_weapon_def(w_id, role_val, wclass_val, true, false)
 	var eff_w_id: String = str(wdef.get("id", "GREAT_SPEAR"))
@@ -122,13 +125,19 @@ func setup_for_leader(leader: Node) -> void:
 		w_glb = str(wdef.get("offhand_glb", "res://assets/models/gear/archer/bow.glb"))
 	var w_tier: int = maxi(tier, 3) if eff_w_id == "OBSIDIAN_CLEAVER" else tier
 	var is_spear_like: bool = eff_w_id in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN", ""]
-	_spear_mount = _load_gear_or_fallback(w_glb, trim_col, w_tier, is_spear_like)
+	if eff_w_id in ["UNARMED", "WOODEN_CLUB"]:
+		_spear_mount = Node3D.new()
+		if eff_w_id == "WOODEN_CLUB":
+			MeshFactory.build_wooden_club(_spear_mount).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		_spear_mount = _load_gear_or_fallback(w_glb, trim_col, w_tier, is_spear_like)
+	_spear_mount.visible = not unarmed
 	match eff_w_id:
 		"HUNTING_BOW":
 			_spear_mount.position = Vector3(-0.04, 0.04, -0.14)
 			_spear_mount.rotation_degrees = Vector3(-12.0, 14.0, -10.0)
 			_spear_mount.scale = Vector3.ONE * 0.65
-		"WAR_CLUB", "OBSIDIAN_CLEAVER":
+		"WOODEN_CLUB", "WAR_CLUB", "OBSIDIAN_CLEAVER":
 			_spear_mount.position = Vector3(-0.01, 0.04, -0.12)
 			_spear_mount.rotation_degrees = Vector3(-42.0, 8.0, 6.0)
 			_spear_mount.scale = Vector3.ONE * 0.64
@@ -158,12 +167,16 @@ func setup_for_leader(leader: Node) -> void:
 	_left_pivot.position = _REST_LEFT_POS
 	_left_pivot.rotation_degrees = _REST_LEFT_ROT
 	add_child(_left_pivot)
-	_build_forearm(_left_pivot, skin_mat, cuff_mat, strap_mat, -1.0, armored)
+	_build_forearm(_left_pivot, skin_mat, cuff_mat, strap_mat, -1.0, armored, unarmed)
 
-	_javelin_mount = _load_gear_or_fallback(
-		"res://assets/models/gear/javelineer/barbed_javelin.glb",
-		trim_col, tier, true
-	)
+	if w_id in GameData.JAVELIN_THROW_WEAPONS:
+		_javelin_mount = _load_gear_or_fallback(
+			"res://assets/models/gear/javelineer/barbed_javelin.glb",
+			trim_col, tier, true
+		)
+	else:
+		_javelin_mount = Node3D.new()
+		_javelin_mount.hide()
 	_jav_base_pos = Vector3(0.01, 0.03, -0.16)
 	_javelin_mount.position = _jav_base_pos
 	_javelin_mount.rotation_degrees = Vector3(-62.0, -6.0, -4.0)
@@ -207,11 +220,12 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 	var has_active_action := _action_timer > 0.0
 	var melee_pose: bool = melee != null and (melee.windup or melee.guarding or melee.active())
 	var sway_active := _look_sway_pos.length_squared() > 0.000004 or _look_sway_rot.length_squared() > 0.01
-	var javelin_reloading := javelin_cd > 0.0 and javelin_cd <= 0.30
-	var hide_javelin := (_javelin_mount != null and (
+	var has_javelin := _built_weapon_id in GameData.JAVELIN_THROW_WEAPONS
+	var javelin_reloading := has_javelin and javelin_cd > 0.0 and javelin_cd <= 0.30
+	var hide_javelin := not has_javelin or (
 		(javelin_cd > 0.28 and _action_name != "JAVELIN")
 		or (_action_name == "JAVELIN" and _action_timer > 0.0 and (1.0 - _action_timer / _action_duration) >= 0.38)
-	))
+	)
 	var pose_state_changed := (mounted != _last_pose_mounted) or (hide_javelin != _last_pose_jav_hidden) or airborne != _last_pose_airborne
 
 	# Zero-work fast path when standing completely idle with no active swings/sway/reload
@@ -258,9 +272,10 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 	var r_rot_add := Vector3.ZERO
 	var l_rot_add := Vector3.ZERO
 
+	var unarmed := _built_weapon_id == "UNARMED"
 	var working := (_action_name == "WORK" and _action_timer > 0.0)
 	if _spear_mount != null:
-		_spear_mount.visible = not working
+		_spear_mount.visible = not unarmed and not working and _action_name != "PEBBLE"
 	if _tool_mount != null:
 		_tool_mount.visible = working
 
@@ -330,6 +345,11 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 					var k := _ease_out((t - 0.46) / 0.54)
 					l_pos_add = Vector3(0.14, 0.05, -0.32).lerp(Vector3.ZERO, k)
 					l_rot_add = Vector3(-10.0, -18.0, 16.0).lerp(Vector3.ZERO, k)
+			"PEBBLE":
+				var wind := smoothstep(0.0, 0.32, t) * (1.0 - smoothstep(0.32, 0.55, t))
+				var release := smoothstep(0.24, 0.56, t) * (1.0 - smoothstep(0.60, 1.0, t))
+				r_pos_add = Vector3(0.05, 0.19, 0.12) * wind + Vector3(-0.09, 0.09, -0.30) * release
+				r_rot_add = Vector3(24.0, -12.0, 6.0) * wind + Vector3(-16.0, 18.0, 10.0) * release
 			"WORK":
 				if t < 0.26:
 					var k := _ease_out(t / 0.26)
@@ -362,10 +382,20 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 			r_pos_add = Vector3(-0.18 + aim.x * 0.18, 0.18 - aim.y * 0.18, -0.11)
 			r_rot_add = Vector3(22.0 - aim.y * 26.0, -aim.x * 32.0, -48.0)
 			l_pos_add = Vector3(0.16, 0.08, -0.11)
+			if unarmed:
+				r_pos_add.y += 0.07
+				l_pos_add += Vector3(0.03 + aim.x * 0.12, 0.17 - aim.y * 0.12, 0.0)
+				r_rot_add.x += 50.0
+				l_rot_add = Vector3(72.0, -aim.x * 24.0, 28.0)
 		elif melee.windup:
 			var aim: Vector2 = melee.windup_gesture()
 			r_pos_add = Vector3(0.06 - aim.x * 0.16, 0.05 + aim.y * 0.14, 0.10)
 			r_rot_add = Vector3(12.0 + aim.y * 22.0, -18.0 + aim.x * 28.0, -9.0)
+			if unarmed and aim.x < 0.0:
+				l_pos_add = r_pos_add * Vector3(-1.0, 1.0, 1.0)
+				l_rot_add = r_rot_add * Vector3(1.0, -1.0, -1.0)
+				r_pos_add = Vector3.ZERO
+				r_rot_add = Vector3.ZERO
 		else:
 			var t: float = melee.elapsed / melee.duration
 			var pose: PackedVector3Array = melee.sample_blade(Vector3.ZERO, t)
@@ -373,6 +403,15 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 			var weight := smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.65, 1.0, t))
 			r_pos_add = Vector3(direction.x * 0.28, direction.y * 0.26, direction.z * 0.27) * weight
 			r_rot_add = Vector3(direction.y * 48.0, -direction.x * 53.0, direction.x * 25.0) * weight
+			if unarmed:
+				var punch_pos := r_pos_add + Vector3(0.0, 0.10, -0.14) * weight
+				if melee.strike == Combat.Strike.SIDE and melee.side < 0.0:
+					l_pos_add = punch_pos + Vector3(0.16, 0.0, 0.0) * weight
+					l_rot_add = r_rot_add
+					r_pos_add = Vector3.ZERO
+					r_rot_add = Vector3.ZERO
+				else:
+					r_pos_add = punch_pos + Vector3(-0.16, 0.0, 0.0) * weight
 
 	_right_pivot.position = base_r_pos + r_pos_add
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
@@ -403,13 +442,25 @@ static func _ease_in_out(t: float) -> float:
 	return c * c * (3.0 - 2.0 * c)
 
 
-func _build_forearm(arm_root: Node3D, skin_mat: Material, cuff_mat: Material, strap_mat: Material, side_sign: float, armored: bool = false) -> void:
+func _build_forearm(arm_root: Node3D, skin_mat: Material, cuff_mat: Material, strap_mat: Material, side_sign: float, armored: bool, bare: bool) -> void:
 	var forearm := CylinderMesh.new()
 	forearm.top_radius = 0.032
 	forearm.bottom_radius = 0.042
 	forearm.height = 0.25
 	var arm_mesh := MeshFactory.add_mesh(arm_root, forearm, Vector3(0.015 * side_sign, -0.03, 0.13), skin_mat, Vector3(-76.0, 10.0 * side_sign, 0.0), "Forearm")
 	arm_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	if bare:
+		var fist := SphereMesh.new()
+		fist.radius = 0.045
+		fist.height = 0.077
+		fist.radial_segments = 8
+		fist.rings = 5
+		var fist_mesh := MeshFactory.add_mesh(arm_root, fist, Vector3(0.0, 0.012, -0.027), skin_mat,
+			Vector3(-12.0, 0.0, 0.0), "Fist")
+		fist_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not armored:
+			return
 
 	var cuff := CylinderMesh.new()
 	cuff.top_radius = 0.042 if armored else 0.038
@@ -418,6 +469,8 @@ func _build_forearm(arm_root: Node3D, skin_mat: Material, cuff_mat: Material, st
 	var cuff_mesh := MeshFactory.add_mesh(arm_root, cuff, Vector3(0.01 * side_sign, -0.015, 0.04), cuff_mat, Vector3(-76.0, 10.0 * side_sign, 0.0), "WristCuff")
 	cuff_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	if bare:
+		return
 	var hand := BoxMesh.new()
 	hand.size = Vector3(0.056, 0.054, 0.072)
 	var hand_mesh := MeshFactory.add_mesh(arm_root, hand, Vector3(0.0, 0.008, -0.02), strap_mat, Vector3(-12.0, 0.0, 0.0), "HandGrip")

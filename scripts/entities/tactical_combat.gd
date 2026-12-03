@@ -83,10 +83,8 @@ static func has_shield(unit: Node) -> bool:
 	if not is_instance_valid(unit) or not unit.has_method("get_equipped_weapon_id"):
 		return false
 	var wid: String = str(unit.get_equipped_weapon_id())
-	if wid != "" and GameData.WEAPON_DEFS.has(wid):
-		return str(GameData.WEAPON_DEFS[wid].get("proc_offhand", "")) in ["BUCKLER_SHIELD", "TARGET_SHIELD"]
-	var eff_cls: int = int(unit._get_effective_warrior_class())
-	return unit.is_leader == true or eff_cls in [GameData.WarriorClass.SPEARMAN, GameData.WarriorClass.JAVELINEER]
+	var weapon: Dictionary = GameData.WEAPON_DEFS.get(wid, {})
+	return str(weapon.get("proc_offhand", "")) in ["BUCKLER_SHIELD", "TARGET_SHIELD"]
 
 
 static func guard_chance_modifier(unit: Node) -> float:
@@ -129,7 +127,7 @@ static func maybe_raise_active_guard(unit: Node, target: Node3D, roll: float = -
 		return false
 	var skill: float = NpcMeleeSwing.rank_skill(int(unit.melee_rank))
 	unit._npc_guard_remaining = lerpf(ACTIVE_GUARD_MIN_DUR, ACTIVE_GUARD_MAX_DUR, skill)
-	unit._npc_parry_ready = (r < chance * 0.26)
+	unit._npc_parry_ready = unit.get_equipped_weapon_id() != "UNARMED" and r < chance * 0.26
 	unit._face_point(target.global_position)
 	return true
 
@@ -149,7 +147,8 @@ static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float,
 	var is_heavy_blow: bool = heavy or dmg_type == GameData.DamageType.BLUNT
 
 	# Parry deflects 100% and staggers/stuns the attacker cleanly.
-	if defender._npc_parry_ready:
+	var unarmed: bool = defender.get_equipped_weapon_id() == "UNARMED"
+	if defender._npc_parry_ready and not unarmed:
 		defender._npc_parry_ready = false
 		defender._npc_guard_remaining = 0.0
 		defender._attack_cd = minf(float(defender._attack_cd), lerpf(0.20, 0.04, skill))
@@ -160,6 +159,7 @@ static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float,
 		return {"damage": 0.0, "outcome": "parry"}
 
 	# Standard guard drains posture/stamina; depletion triggers Guard Break.
+	defender._npc_parry_ready = false
 	var stam_cost: float = block_stamina_cost(defender, weapon, heavy)
 	defender._npc_stamina = maxf(0.0, float(defender._npc_stamina) - stam_cost)
 	defender._npc_rest_delay = 0.65
@@ -170,13 +170,13 @@ static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float,
 		apply_stun(defender, GUARD_BREAK_STUN_SEC, true)
 		_play_sfx("guard_break", defender.global_position, 0.06, 0.0)
 		_popup(defender, "GUARD BREAK!", Color(1.0, 0.52, 0.22), 1.18)
-		return {"damage": damage * 0.45, "outcome": "guard_break"}
+		return {"damage": damage * (0.90 if unarmed else 0.45), "outcome": "guard_break"}
 
 	defender._attack_cd = minf(float(defender._attack_cd), lerpf(0.24, 0.04, skill))
 	_play_sfx("guard_block", defender.global_position, 0.08, -1.5)
 	_popup(defender, "GUARD", Color(0.82, 0.84, 0.68), 0.95)
 	var pass_ratio: float = lerpf(0.45, 0.25, skill) if is_heavy_blow else lerpf(0.32, 0.14, skill)
-	return {"damage": damage * pass_ratio, "outcome": "guard"}
+	return {"damage": damage * (maxf(0.68, pass_ratio) if unarmed else pass_ratio), "outcome": "guard"}
 
 
 static func compute_stun_chance(weapon: Dictionary, hit_zone: int, heavy: bool, is_projectile: bool = false) -> float:

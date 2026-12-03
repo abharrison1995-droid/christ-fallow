@@ -20,7 +20,7 @@ func _check(condition: bool, caption: String) -> void:
 	_checks += 1
 	if not condition:
 		_failures += 1
-		push_error(caption)
+		push_error("FAIL " + caption)
 
 
 func _mount() -> void:
@@ -47,6 +47,8 @@ func _run() -> void:
 	var player: Node = _state.get_faction_leader(0)
 	var leader_id: int = player.unit_id
 	var colony: Node = _state.faction_controllers[0]
+	_state.factions[0]["stockpile"]["wooden_clubs"] = 2
+	colony.spawn_building("WEAPON_BENCH", _home(Vector3(63, 0, 7)), 0.0, true)
 	colony.spawn_colonist(_home(Vector3(66, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
 	var damaged: Node = colony.spawn_building("SLEEPING_HUT", _home(Vector3(62, 0, 0)), 0.5, true)
 	damaged.hp = damaged.max_hp * 0.28
@@ -94,6 +96,10 @@ func _run() -> void:
 	, CONNECT_ONE_SHOT)
 	_state.conquest_triggered.connect(func(_faction: int): events.append("conquest"), CONNECT_ONE_SHOT)
 	_check(_state.load_game(path), "Cold load v5")
+	var loaded_player: Node = _state.get_faction_leader(0)
+	_check(loaded_player.get_equipped_weapon_id() == "UNARMED" and loaded_player.get_equipped_armor_id() == "NONE"
+		and _state.factions[0]["stockpile"]["wooden_clubs"] == 2 and _state.has_building(0, "WEAPON_BENCH", true),
+		"Cold load restores Phase 3 unarmed gear, club stock and the Weapon Crafting Station")
 	_check(events == ["started", "loaded", "conquest"], "Cold-load signals retain their order")
 	for animal in _state.wildlife_container.get_children():
 		if wildlife_hp.has(animal.animal_type):
@@ -151,6 +157,16 @@ func _run() -> void:
 	_check(_state.read_campaign_save(path).has("data"), "A v5 save with no surviving player units remains readable")
 	await _wait_between_fixtures()
 	var open_campaign := current.duplicate(true)
+	var old_buildings: Array = open_campaign["buildings"]
+	open_campaign["buildings"] = old_buildings.filter(func(building: Dictionary) -> bool: return building["building_type"] != "WEAPON_BENCH")
+	for faction: Dictionary in open_campaign["factions"].values():
+		faction["stockpile"].erase("wooden_clubs")
+	for entry: Dictionary in open_campaign["units"]:
+		if entry["equipped_weapon_id"] == "UNARMED":
+			entry["equipped_weapon_id"] = ""
+			entry["equipped_armor_id"] = ""
+			entry["has_equipped_weapon"] = entry["is_leader"]
+			entry["has_armor"] = entry["is_leader"]
 	open_campaign.erase("pending_conquests")
 	open_campaign.erase("day_length_seconds")
 	var old_wildlife: Array = open_campaign["wildlife"]
@@ -170,6 +186,10 @@ func _run() -> void:
 	await process_frame
 	_mount()
 	_check(_state.load_game(path), "Cold load restores a Crown Ridges v5 save from before the new clock")
+	_check(int(_state.factions[0]["stockpile"].get("wooden_clubs", -1)) == 0
+		and _state.get_faction_leader(0).get_equipped_weapon_id() == "GREAT_SPEAR"
+		and _state.get_faction_leader(0).get_equipped_armor_id() == "BONE_GUARD",
+		"Pre-Phase 3 v5 defaults wooden club stock to zero and retains the legacy Chieftain kit")
 	_check(_state.valley_layout.id == Layout.DEFAULT_ID and _state.get_overhaul_navigation() != null,
 		"Cold load mounts Crown Ridges terrain and navigation")
 	_check(is_equal_approx(float(_state.bandit_grace_remaining), 600.0)
@@ -679,6 +699,7 @@ func _check_leader_damage() -> void:
 		GameData.Gender.MALE, GameData.Role.FORAGER)
 	target.armor = 10.0
 	target.hp = 100.0
+	leader.equip_loadout("GREAT_SPEAR")
 	leader.attack_damage = 20.0
 	leader.ranged_attack_damage = 16.0
 	_state.factions[0]["patron_god"] = GameData.PatronGod.SOL_KAR
@@ -736,7 +757,7 @@ func _check_slice_0a() -> void:
 		"AT_WAR opinion breakdown sums to total"
 	)
 
-	# (e) promote_to_player_leader() creates _selection_ring, grants armor/weapon, clears raid & retreat flags
+	# (e) Succession creates the selection ring, preserves gear, and clears raid and retreat flags.
 	var colony: Node = _state.faction_controllers[0]
 	var heir: Node = colony.spawn_colonist(_home(Vector3(12, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.FORAGER)
 	heir.is_raiding = true
@@ -746,7 +767,8 @@ func _check_slice_0a() -> void:
 	_check(heir._selection_ring == null, "Non-leader starts without _selection_ring")
 	heir.promote_to_player_leader()
 	_check(heir._selection_ring != null and is_instance_valid(heir._selection_ring), "promote_to_player_leader creates _selection_ring")
-	_check(heir.has_armor and heir.has_equipped_weapon, "promote_to_player_leader grants armor and equipped weapon")
+	_check(not heir.has_armor and not heir.has_equipped_weapon and heir.get_equipped_weapon_id() == "UNARMED",
+		"Succession preserves the heir's unarmed loadout")
 	_check(not heir.is_raiding and not heir._retreating_to_heal, "promote_to_player_leader clears raiding and retreat state")
 
 	# (f) Replacement Campfire updates camp_position after original Campfire is destroyed
@@ -1304,7 +1326,13 @@ func _check_slice_0c(path: String) -> void:
 	_check(_state.tutorial_step == 3 and not step3_hut.is_constructed and step3_shack.is_constructed, "Unfinished Sleeping Hut blueprint keeps AwakeningGuide at step 3")
 	step3_hut.advance_construction(step3_hut.build_time + 1.0)
 	_state._process(0.36)
-	_check(step3_hut.is_constructed and _state.tutorial_step == 4, "Constructed Sleeping Hut + Healing Shack at Level 2 advances AwakeningGuide from step 3 to step 4")
+	_check(step3_hut.is_constructed and _state.tutorial_step == 3, "Completed housing and healing keep the guide at step 3 until the first weapon")
+	var guide_leader: Node3D = _state.get_faction_leader(0)
+	var guide_faction: Node = _state.faction_controllers[0]
+	var guide_bench: Node3D = guide_faction.spawn_building("WEAPON_BENCH", guide_leader.global_position + Vector3(0.0, 0.0, 2.0), 0.0, true)
+	_check(guide_faction.queue_craft("wooden_clubs", guide_bench), "Craft the guide's first weapon at a completed station")
+	_state._process(0.36)
+	_check(_state.tutorial_step == 4, "At Level 2, a crafted weapon and completed housing and healing advance the guide to step 4")
 	_state.skip_awakening_guide()
 	_check(_state.save_game(path) and _state.load_game(path), "Save/load guide skip")
 	_check(_state.tutorial_skipped and not _state.tutorial_completed and _state.bandit_grace_remaining > 0.0, "AwakeningGuide skip and Peace Buffer persist")

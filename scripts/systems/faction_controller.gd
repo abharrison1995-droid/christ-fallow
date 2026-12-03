@@ -83,6 +83,9 @@ func spawn_colonist(pos: Vector3, lineage: int, gender: int, role: int, is_leade
 		"has_armor": is_leader,
 		"unit_name": custom_name,
 	}
+	if faction_id == 0 and (is_leader or role != GameData.Role.WARRIOR):
+		params["equipped_weapon_id"] = "UNARMED"
+		params["equipped_armor_id"] = "NONE"
 	params.merge(overrides, true)
 	unit.setup(params)
 	return unit
@@ -133,18 +136,26 @@ func handle_player_leader_death(dead_leader: Node) -> void:
 	GameState.push_log("Your Leader fell! %s rises by Tribal Succession to lead the colony." % successor.unit_name, "warning")
 
 
-func queue_craft(item_key: String) -> bool:
+func queue_craft(item_key: String, weapon_bench: Node3D = null) -> bool:
 	if not GameState.factions.has(faction_id):
 		return false
 	if faction_id == 0 and GameState.is_exhausted:
 		GameState.push_log("Exhausted — rest at your Sleeping Hut or Campfire bedroll ([E]) before crafting.", "warning")
 		return false
-	if not GameState.has_building(faction_id, "CRAFTING_PIT", true):
-		if faction_id == 0:
-			GameState.push_log("Build a Flint-Knapping & Crafting Pit first!", "warning")
-		return false
 	var recipe: Dictionary = GameData.CRAFT_RECIPES.get(item_key, {})
 	if recipe.is_empty():
+		return false
+	var at_bench := is_instance_valid(weapon_bench)
+	if at_bench:
+		if faction_id != 0 or recipe.get("weapon_bench") != true \
+				or weapon_bench != GameState.nearby_weapon_bench(GameState.get_faction_leader(0)):
+			return false
+	elif not GameState.has_building(faction_id, "CRAFTING_PIT", true):
+		if faction_id == 0:
+			var message := "Build a Flint-Knapping & Crafting Pit first!"
+			if recipe.get("weapon_bench") == true:
+				message = "Use a completed Weapon Crafting Station or build a Crafting Pit."
+			GameState.push_log(message, "warning")
 		return false
 	var min_tier: int = int(recipe.get("min_tier", 1))
 	if int(GameState.factions[faction_id].get("tech_tier", 1)) < min_tier:
@@ -155,6 +166,12 @@ func queue_craft(item_key: String) -> bool:
 		if faction_id == 0:
 			GameState.push_log("Insufficient materials to craft %s." % recipe["name"], "warning")
 		return false
+	if at_bench:
+		var stock: Dictionary = GameState.factions[0]["stockpile"]
+		stock[item_key] = int(stock.get(item_key, 0)) + 1
+		GameState.resources_changed.emit(0)
+		GameState.push_log("Crafted %s at the Weapon Crafting Station." % recipe["name"], "success")
+		return true
 	GameState.factions[faction_id]["craft_queue"].append(item_key)
 	if faction_id == 0:
 		GameState.push_log("Queued %s at the Crafting Pit." % recipe["name"], "info")

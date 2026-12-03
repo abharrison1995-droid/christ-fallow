@@ -760,6 +760,8 @@ static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: 
 			stance = NpcMeleeSwing.Defense.GUARD
 	if stance == NpcMeleeSwing.Defense.OPEN:
 		return
+	if defender.get_equipped_weapon_id() == "UNARMED":
+		stance = NpcMeleeSwing.Defense.GUARD
 	var cost := 11.0 if stance == NpcMeleeSwing.Defense.PARRY else 7.0
 	if defender._npc_stamina < cost:
 		return

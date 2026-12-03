@@ -94,7 +94,9 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 				pilot.name = "SkinnedLineageLeader" if unit.is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
 				unit.add_child(pilot)
 				unit._skinned_trial = pilot
-				var kit_weapon: String = "" if unit._is_warhorn_militia() or unit.is_shaman else unit.get_equipped_weapon_id()
+				var kit_weapon: String = unit.get_equipped_weapon_id()
+				if kit_weapon.is_empty() or unit._is_warhorn_militia() or unit.is_shaman:
+					kit_weapon = "__KEEP__"
 				pilot.equip_gear(MeshFactory, kit_weapon, unit.get_equipped_armor_id(), unit.weapon_tier)
 				pilot.update_action("WOUNDED" if unit.is_wounded else "IDLE", 0.0, 0.0, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio())
 				_set_trial_visible(unit, true)
@@ -312,7 +314,8 @@ static func _refresh_gear_visual(unit: CharacterBody3D) -> void:
 	if unit._visual_root != null:
 		HumanMeshBuilder.update_human_gear(MeshFactory, unit._visual_root, w_str, unit.weapon_tier, unit.has_armor, use_tool, desired_key, eff_weapon_id, eff_armor_id)
 	if unit._skinned_trial is CragBornTrial:
-		unit._skinned_trial.equip_gear(MeshFactory, eff_weapon_id, eff_armor_id, unit.weapon_tier)
+		var kit_weapon := "__KEEP__" if use_tool or unit.is_shaman or eff_weapon_id.is_empty() else eff_weapon_id
+		unit._skinned_trial.equip_gear(MeshFactory, kit_weapon, eff_armor_id, unit.weapon_tier)
 	if unit.airborne or unit._unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(unit, false)
 	if unit._first_person_hidden:
@@ -591,7 +594,8 @@ static func _update_wounded_animation(unit: CharacterBody3D, delta: float) -> vo
 static func _set_hand_mounts_visible(unit: CharacterBody3D, vis: bool) -> void:
 	vis = vis and not unit.airborne
 	if unit._visual_root != null:
-		HumanMeshBuilder.set_hand_mounts_visible(unit._visual_root, vis)
+		var has_hand_gear: bool = unit.get_equipped_weapon_id() != "UNARMED" or unit.is_shaman or unit._is_warhorn_militia()
+		HumanMeshBuilder.set_hand_mounts_visible(unit._visual_root, vis and has_hand_gear)
 	if unit._skinned_trial != null:
 		unit._skinned_trial.set_hand_mounts_visible(vis)
 

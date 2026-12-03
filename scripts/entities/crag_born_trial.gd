@@ -498,15 +498,18 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		return
 	var materials_dirty := false
 
-	if weapon_id != "" and GameData.WEAPON_DEFS.has(weapon_id):
+	if weapon_id != "__KEEP__":
 		_force_obsidian_weapon = (weapon_id == "OBSIDIAN_CLEAVER")
-		if weapon_id != _equipped_weapon_id:
+		var unequip := weapon_id.is_empty() or weapon_id == "UNARMED"
+		if unequip or weapon_id != _equipped_weapon_id:
 			for slot_name in ["Weapon", "Offhand"]:
 				var old_slot := _skeleton.get_node_or_null(slot_name)
 				if old_slot != null:
 					clear_surface_overrides(old_slot)
 					_skeleton.remove_child(old_slot)
 					old_slot.queue_free()
+					materials_dirty = true
+		if not unequip and weapon_id != _equipped_weapon_id and GameData.WEAPON_DEFS.has(weapon_id):
 			var wdef: Dictionary = GameData.WEAPON_DEFS[weapon_id]
 			var tf: Dictionary = WEAPON_MOUNT_TRANSFORMS.get(weapon_id, {"offset": GRIP_R, "rot": Vector3(-0.37, 0.0, 0.23)})
 			var w_basis := Basis.IDENTITY
@@ -520,7 +523,12 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 				var tier_path: String = str(SLINGER_TIER_GLBS[clampi(weapon_tier, 1, 3)])
 				if ResourceLoader.exists(tier_path, "PackedScene"):
 					w_path = tier_path
-			if w_path != "" and _mount_glb(_skeleton, "Hand.R", "Weapon", w_path, tf.get("offset", GRIP_R), w_basis):
+			if weapon_id == "WOODEN_CLUB":
+				var club := Node3D.new()
+				mesh_factory.build_wooden_club(club)
+				if not _mount_item(_skeleton, "Hand.R", "Weapon", club, GRIP_R, w_basis):
+					club.free()
+			elif w_path != "" and _mount_glb(_skeleton, "Hand.R", "Weapon", w_path, tf.get("offset", GRIP_R), w_basis):
 				var w_slot := _skeleton.get_node_or_null("Weapon")
 				if w_slot != null:
 					merge_and_apply_materials(mesh_factory, w_slot, _faction_color, true, false)
@@ -535,8 +543,10 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			_collect_tier_surfaces(_skeleton)
 			_equipped_weapon_id = weapon_id
 			materials_dirty = true
-	else:
-		_force_obsidian_weapon = false
+		elif unequip and (weapon_id != _equipped_weapon_id or materials_dirty):
+			_update_clips_for_weapon("UNARMED")
+			_collect_tier_surfaces(_skeleton)
+			_equipped_weapon_id = weapon_id
 
 	var eff_armor_id: String = armor_id if (armor_id != "" and GameData.ARMOR_DEFS.has(armor_id)) else "NONE"
 	if eff_armor_id == "NONE":
@@ -595,6 +605,10 @@ func _update_clips_for_weapon(weapon_id: String) -> void:
 	_idle_clip = &"GuardIdle" if (use_guard and _animation.has_animation(&"GuardIdle")) else &"Idle"
 	_walk_clip = &"GuardWalk" if (use_guard and _animation.has_animation(&"GuardWalk")) else &"Walk"
 	match weapon_id:
+		"UNARMED":
+			_attack_clip = &"Attack"
+		"WOODEN_CLUB":
+			_set_role_clip(&"combat", &"ClubSmash")
 		"GREAT_SPEAR":
 			_set_role_clip(&"leader", &"LeaderCleave")
 		"STONE_SPEAR":
@@ -635,13 +649,20 @@ func _mount(skeleton: Skeleton3D, bone_name: String, slot_name: String, asset: S
 
 func _mount_glb(skeleton: Skeleton3D, bone_name: String, slot_name: String, glb_path: String,
 		offset: Vector3, orientation := Basis.IDENTITY) -> bool:
-	var bone := skeleton.find_bone(bone_name)
-	if bone < 0:
-		return false
 	var item := _instantiate_model(glb_path)
 	if item == null:
 		return false
+	if _mount_item(skeleton, bone_name, slot_name, item, offset, orientation):
+		return true
+	item.free()
+	return false
 
+
+func _mount_item(skeleton: Skeleton3D, bone_name: String, slot_name: String, item: Node3D,
+		offset: Vector3, orientation: Basis) -> bool:
+	var bone := skeleton.find_bone(bone_name)
+	if bone < 0:
+		return false
 	var slot := BoneAttachment3D.new()
 	slot.name = slot_name
 	slot.bone_name = bone_name

@@ -17,6 +17,7 @@ const STRIKES := {
 	"JAVELIN_THROW": Vector2(1.04, 0.30),
 	"SHAMAN_CAST": Vector2(0.88, 0.55),
 	"TOOL_SWING": Vector2(0.88, 0.55),
+	"UNARMED_PUNCH": Vector2(1.45, 0.45),
 }
 const MAX_AIM_ANGLE := PI / 3.0
 
@@ -30,6 +31,8 @@ var clip_speed := 1.0
 var finished := false
 var _rig: Node3D
 var _target_is_human := false
+var _fist_reach := 0.0
+var _fist_direction := Vector3.ZERO
 var _originally_hostile: bool
 var _aim: Vector3
 var _reference: Vector3
@@ -85,7 +88,10 @@ static func approach_distance(attacker: Node3D, enemy: Node3D, action: String) -
 
 func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictionary, force: float, is_heavy: bool) -> bool:
 	_rig = attacker._skinned_trial
-	if not _rig.measure_melee_weapon():
+	if definition.get("id") == "UNARMED":
+		_fist_reach = float(definition["range_override"])
+		_fist_direction = -attacker.global_basis.z
+	elif not _rig.measure_melee_weapon():
 		return false
 	target = enemy
 	faction = attacker.faction_id
@@ -94,8 +100,11 @@ func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictio
 	heavy = is_heavy
 	var profile: Vector2 = STRIKES.get(action, STRIKES["TOOL_SWING"])
 	_strike_phase = profile.y
-	duration = _rig.melee_clip_length(action)
-	_reference = _rig.melee_aim_reference(action, _strike_phase)
+	if _fist_reach > 0.0:
+		duration = 0.36
+	else:
+		duration = _rig.melee_clip_length(action)
+		_reference = _rig.melee_aim_reference(action, _strike_phase)
 	_originally_hostile = enemy.get("faction_id") != null and GameState.is_hostile(faction, enemy.faction_id)
 	_target_is_human = enemy.has_method("get_equipped_weapon_id")
 	if _target_is_human:
@@ -115,13 +124,13 @@ func defense_window() -> float:
 
 
 func contact_blade() -> PackedVector3Array:
-	if finished or _elapsed < duration * (_strike_phase - 0.14) or _elapsed > duration * (_strike_phase + 0.16):
+	if _fist_reach > 0.0 or finished or _elapsed < duration * (_strike_phase - 0.14) or _elapsed > duration * (_strike_phase + 0.16):
 		return PackedVector3Array()
 	return _previous
 
 
 func advance(attacker: Node3D, delta: float) -> Dictionary:
-	if (not is_instance_valid(_rig) or _rig != attacker._skinned_trial or not _rig.melee_weapon_is_current()
+	if (not is_instance_valid(_rig) or _rig != attacker._skinned_trial or (_fist_reach <= 0.0 and not _rig.melee_weapon_is_current())
 			or attacker.is_staggered() or attacker.faction_id != faction):
 		finished = true
 		return {}
@@ -136,11 +145,20 @@ func advance(attacker: Node3D, delta: float) -> Dictionary:
 		finished = true
 		return {}
 	var aim_weight := smoothstep(0.08, active_start, phase) * (1.0 - smoothstep(active_end, 0.96, phase))
-	if aim_weight > 0.0 and (in_contact_window() or not _rig.last_update_deferred):
+	if _fist_reach <= 0.0 and aim_weight > 0.0 and (in_contact_window() or not _rig.last_update_deferred):
 		_rig.aim_melee_weapon(_reference, _aim, aim_weight, MAX_AIM_ANGLE)
 	if _connected or phase > active_end or phase < active_start - 0.05:
 		return {}
-	var segment: PackedVector3Array = _rig.weapon_segment()
+	var segment: PackedVector3Array
+	if _fist_reach > 0.0:
+		var chest := MountedCombat.chest_point(attacker)
+		var direction := (_aim - chest).normalized()
+		if _fist_direction.dot(direction) < 0.5:
+			direction = _fist_direction
+		var extension := lerpf(0.5, _fist_reach, 1.0 - clampf(absf(phase - _strike_phase) / 0.20, 0.0, 1.0))
+		segment = PackedVector3Array([chest + direction * 0.30, chest + direction * extension])
+	else:
+		segment = _rig.weapon_segment()
 	var hit := {}
 	if phase >= active_start:
 		hit = _sweep(segment)

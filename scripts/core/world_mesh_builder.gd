@@ -657,6 +657,23 @@ static func _build_stage_geometry(root: Node3D, mf: Node, building_type: String,
 				if stage < 2:
 					mf.add_mesh(root, basket, Vector3(0.6, 0.35, -0.3), banner_mat)
 
+		"WEAPON_BENCH":
+			var slab := BoxMesh.new()
+			slab.size = Vector3(2.10, 0.15, 1.09)
+			var support := BoxMesh.new()
+			support.size = Vector3(0.46, 0.76, 0.92)
+			for x in [-0.67, 0.67]:
+				mf.add_mesh(root, support, Vector3(x, 0.36 if stage < 2 else 0.16, 0.0), stone_mat)
+			var top_y := 0.78 if stage < 2 else 0.34
+			mf.add_mesh(root, slab, Vector3(0.0, top_y, 0.0), w_mat,
+				Vector3(0.0, 0.0, 16.0) if stage >= 2 else Vector3.ZERO)
+			if stage < 2:
+				var cutting_stone := BoxMesh.new()
+				cutting_stone.size = Vector3(0.45, 0.13, 0.33)
+				mf.add_mesh(root, cutting_stone, Vector3(0.58, 0.89, -0.16), stone_mat, Vector3(0.0, -14.0, 0.0))
+				var sample: Node3D = mf.make_pivot(root, "ClubOnBench", Vector3(-0.40, 0.94, 0.04), Vector3(0.0, 21.0, 90.0))
+				mf.build_wooden_club(sample)
+
 		"CRAFTING_PIT":
 			if stage == 3:
 				var rim := CylinderMesh.new()
@@ -1825,7 +1842,9 @@ static func build_projectile_mesh(mf: Node, proj_type: String, tier: int) -> Nod
 	var tip_col := Color(0.75, 0.75, 0.72) if tier == 1 else (Color(0.28, 0.30, 0.35) if tier == 2 else Color(0.2, 0.12, 0.32))
 	var tip_mat: StandardMaterial3D = mf.make_mat(tip_col, 0.3, tip_col * 0.3 if tier >= 3 else Color.BLACK, 0.6 if tier >= 3 else 0.0)
 
-	if proj_type == "SLING_STONE":
+	if proj_type in ["SLING_STONE", "PEBBLE"]:
+		if proj_type == "PEBBLE":
+			root.scale = Vector3.ONE * 0.65
 		var glb_stone := _instantiate_model("res://assets/models/gear/slinger/sling_stone.glb")
 		if glb_stone != null:
 			_apply_psx_glb_materials(glb_stone, true)

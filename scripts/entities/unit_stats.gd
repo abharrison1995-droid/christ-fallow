@@ -30,7 +30,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 	var adef: Dictionary = Data.ARMOR_DEFS[equipped_armor_id] if has_armor_def else {}
 	var default_weapon_id: String = Data.resolve_default_weapon_id(role, warrior_class, is_leader, is_caveman)
 	var is_custom_weapon: bool = has_weapon_def and equipped_weapon_id != default_weapon_id
-	var effective_has_weapon: bool = has_equipped_weapon or has_weapon_def
+	var effective_has_weapon: bool = equipped_weapon_id != "UNARMED" and (has_equipped_weapon or has_weapon_def)
 
 	var eff_lin := Data.resolve_effective_lineage(lineage, is_caveman)
 	var l_data: Dictionary = Data.LINEAGE_DATA.get(eff_lin, Data.LINEAGE_DATA[Data.Lineage.CRAG_BORN])
@@ -148,7 +148,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 				attack_range *= 1.28
 			elif w_proj == "JAVELIN" and lineage == Data.Lineage.STALKER:
 				attack_range *= 1.15
-		attack_cooldown_max *= float(wdef.get("cooldown_mult", 1.0))
+		attack_cooldown_max = float(wdef.get("cooldown_override", attack_cooldown_max * float(wdef.get("cooldown_mult", 1.0))))
 		move_speed *= float(wdef.get("move_mult", 1.0))
 		armor += float(wdef.get("armor_bonus", 0.0))
 		is_ranged = w_is_ranged

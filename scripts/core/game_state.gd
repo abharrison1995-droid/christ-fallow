@@ -523,12 +523,14 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 			"faith": 5.0,
 		},
 		"stockpile": {
-			"spears": 2,
-			"knives": 2,
-			"bows": 1,
-			"clubs": 1,
-			"javelins": 1,
-			"armor": 1,
+			"spears": 0,
+			"knives": 0,
+			"bows": 0,
+			"clubs": 0,
+			"javelins": 0,
+			"armor": 0,
+			"wooden_clubs": 0,
+			"slings": 0,
 			"great_spears": 0,
 			"obsidian_cleavers": 0,
 			"hide_tunic": 0,
@@ -1357,7 +1359,9 @@ func _exchange_gear(faction_id: int, next: Dictionary, previous: Dictionary) -> 
 	if stock_key != "":
 		if int(stock.get(stock_key, 0)) <= 0:
 			if faction_id == 0:
-				push_log("No %s in stockpile. Craft one at the Crafting Pit." % next["name"], "warning")
+				var recipe: Dictionary = GameData.CRAFT_RECIPES.get(stock_key, {})
+				var station := "Weapon Crafting Station or Crafting Pit" if recipe.get("weapon_bench") == true else "Crafting Pit"
+				push_log("No %s in stockpile. Craft one at the %s." % [next["name"], station], "warning")
 			return false
 		stock[stock_key] = int(stock[stock_key]) - 1
 	var old_key: String = previous.get("stock_key", "")
@@ -1423,6 +1427,20 @@ func get_faction_buildings(faction_id: int, building_type: String = "", construc
 			continue
 		result.append(b)
 	return result
+
+
+func nearby_weapon_bench(leader: Node3D) -> Node3D:
+	if not game_active or is_paused or campaign_finished or not is_instance_valid(leader) or not leader.is_leader \
+			or leader.faction_id != 0 or leader._mounted or leader.is_out_of_commission() or leader.is_arena_combatant:
+		return null
+	var nearest: Node3D
+	var best_distance := 4.0 * 4.0
+	for bench: Node3D in get_faction_buildings(0, "WEAPON_BENCH", true):
+		var distance := leader.global_position.distance_squared_to(bench.global_position)
+		if distance <= best_distance:
+			nearest = bench
+			best_distance = distance
+	return nearest
 
 
 func has_building(faction_id: int, building_type: String, constructed_only: bool = true) -> bool:

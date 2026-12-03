@@ -686,7 +686,52 @@ const TIER_UPGRADE_COSTS := {
 enum DamageType { BLUNT, SLASH, STAB }
 enum HitZone { HEAD, TORSO, ARMS, LEGS }
 
+const JAVELIN_THROW_WEAPONS := ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN"]
+const PEBBLE_RANGE := 10.0
+const PEBBLE_DAMAGE := 7.0
+const PEBBLE_WEAPON := {
+	"damage_type": DamageType.BLUNT,
+	"knockback_chance": 0.0,
+	"knockback_force": 0.0,
+}
+
 const WEAPON_DEFS := {
+	"UNARMED": {
+		"id": "UNARMED",
+		"name": "Fists",
+		"damage_type": DamageType.BLUNT,
+		"stock_key": "",
+		"knockback_chance": 0.0,
+		"knockback_force": 0.0,
+		"slot": "MELEE",
+		"min_tier": 1,
+		"dmg_mult": 0.45,
+		"range_override": 1.75,
+		"cooldown_override": 0.62,
+		"proc_weapon": "NONE",
+		"proc_offhand": "NONE",
+		"attack_anim": "UNARMED_PUNCH",
+		"is_ranged": false,
+		"desc": "Short punches and a raised forearm guard.",
+	},
+	"WOODEN_CLUB": {
+		"id": "WOODEN_CLUB",
+		"name": "Wooden Club",
+		"damage_type": DamageType.BLUNT,
+		"stock_key": "wooden_clubs",
+		"knockback_chance": 0.08,
+		"knockback_force": 4.0,
+		"slot": "MELEE",
+		"min_tier": 1,
+		"dmg_mult": 0.85,
+		"range_override": 2.20,
+		"cooldown_mult": 1.12,
+		"proc_weapon": "WOODEN_CLUB",
+		"proc_offhand": "NONE",
+		"attack_anim": "LEADER_CLEAVE",
+		"is_ranged": false,
+		"desc": "A carved hardwood club with a weighted head.",
+	},
 	"GREAT_SPEAR": {
 		"id": "GREAT_SPEAR",
 		"damage_type": DamageType.STAB,
@@ -955,9 +1000,18 @@ const ARMOR_DEFS := {
 }
 
 const CRAFT_RECIPES := {
+	"wooden_clubs": {
+		"name": "Wooden Club",
+		"costs": {"wood": 4},
+		"craft_time": 3.0,
+		"weapon_id": "WOODEN_CLUB",
+		"min_tier": 1,
+		"weapon_bench": true,
+	},
 	"spears": {
 		"name": "Stone Spear",
-		"costs": {"wood": 4, "flint": 2},
+		"costs": {"wood": 5, "stone": 3, "flint": 2},
+		"weapon_bench": true,
 		"craft_time": 4.0,
 		"weapon_id": "STONE_SPEAR",
 		"min_tier": 1,
@@ -1081,9 +1135,19 @@ const BUILDINGS := {
 		"radius": 2.8,
 		"collider_size": Layout.FISH_WEIR_COLLIDER,
 	},
+	"WEAPON_BENCH": {
+		"name": "Weapon Crafting Station",
+		"desc": "Craft Wooden Clubs and Stone Spears by hand. Interact with the completed station to work at it.",
+		"costs": {"wood": 6, "stone": 4},
+		"build_time": 5.0,
+		"max_hp": 170.0,
+		"housing": 0,
+		"radius": 1.4,
+		"collider_size": Vector3(2.2, 0.9, 1.3),
+	},
 	"CRAFTING_PIT": {
 		"name": "Flint-Knapping & Crafting Pit",
-		"desc": "Required to craft Spears, Flint Knives, Bows, and Hide/Bone Armor and upgrade Stone Age Gear Tiers.",
+		"desc": "Queue basic and advanced gear for a Crafter and unlock higher Stone Age Gear Tiers.",
 		"costs": {"wood": 12, "stone": 14, "flint": 4},
 		"build_time": 9.0,
 		"max_hp": 300.0,

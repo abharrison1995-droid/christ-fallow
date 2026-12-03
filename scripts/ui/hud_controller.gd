@@ -575,7 +575,11 @@ func open_outposts_drawer() -> void:
 	_open_colony_section("Outposts")
 
 
-func _open_colony_section(section_name: String) -> void:
+func open_weapon_bench_drawer(bench: Node3D) -> void:
+	_open_colony_section("Crafting", bench)
+
+
+func _open_colony_section(section_name: String, weapon_bench: Node3D = null) -> void:
 	if not GameState.game_active or _overlays.blocks_world_input():
 		return
 	if _world_map.visible:
@@ -593,7 +597,7 @@ func _open_colony_section(section_name: String) -> void:
 	var drawer := _get_or_create_drawer("COLONY")
 	_drawer_title.text = drawer.title
 	drawer.show()
-	drawer.select_section(section_name)
+	drawer.select_section(section_name, weapon_bench)
 	_drawer_scroll.set_deferred("scroll_vertical", 0)
 	_drawer_close.grab_focus()
 	_play_ui_sfx("ui_click")
@@ -885,6 +889,8 @@ func close_drawer() -> void:
 	_drawer_panel.hide()
 	var view: Control = _drawer_views.get(_active_tab)
 	if is_instance_valid(view):
+		if _active_tab == "COLONY":
+			view.clear_weapon_bench_focus()
 		view.hide()
 	for button in _drawer_links.values():
 		button.set_pressed_no_signal(false)

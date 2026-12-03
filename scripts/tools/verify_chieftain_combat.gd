@@ -72,6 +72,11 @@ func _run() -> void:
 	_pc.fp_pitch = 0.0
 	_pc._update_camera(0.0)
 	await _steps(3)
+	await _verify_unarmed_start()
+	_leader.equip_loadout("GREAT_SPEAR")
+	await _steps(2)
+	_state.hud_controller._sync_leader_action_hint()
+	_check(_state.hud_controller._javelin_label.text == "[F] Javelin Ready", "Equipping a spear switches the HUD to a ready javelin")
 	await _verify_swing_input()
 	await _verify_command_swing()
 	await _verify_javelin_reach()
@@ -138,6 +143,73 @@ func _refresh() -> void:
 	_pc.cam_yaw = 0.0
 	_pc.fp_pitch = 0.0
 	_pc._update_camera(0.0)
+
+
+func _verify_unarmed_start() -> void:
+	var stock: Dictionary = _state.factions[0]["stockpile"]
+	_check(_leader.equipped_weapon_id == "UNARMED" and _leader.equipped_armor_id == "NONE"
+		and stock.values().all(func(amount: int) -> bool: return amount == 0), "New Chieftain starts with fists, no armor and empty gear stock")
+	var foe := _spawn(1, _site + Vector3.FORWARD * 1.35)
+	_key(KEY_X)
+	var guard_factor: float = _pc.defend_melee(foe, {})
+	_check(is_equal_approx(guard_factor, 0.68) and not foe.is_staggered(), "An immediate fist guard absorbs 32 percent and cannot shield parry")
+	_key(KEY_X, false)
+	_refresh()
+
+	foe.armor = 0.0
+	var hp: float = foe.hp
+	_mouse(MOUSE_BUTTON_LEFT, true)
+	_mouse(MOUSE_BUTTON_LEFT, false)
+	_check(is_equal_approx(_pc._chieftain_combat.reach, 1.75) and is_equal_approx(_pc._attack_cd, 0.62),
+		"Directional fist combat uses 1.75 m reach and a 0.62 s cooldown")
+	await _steps(24)
+	_check(foe.hp < hp and hp - foe.hp < 18.0, "The fist sweep finds a close target and deals light damage")
+	_refresh()
+
+	_place(foe, _site + Vector3.FORWARD * 5.0)
+	var projectiles: Node = _state.projectiles_container
+	var before := projectiles.get_child_count()
+	_key(KEY_F)
+	_key(KEY_F, false)
+	var pebble: Node = projectiles.get_child(before) if projectiles.get_child_count() > before else null
+	_check(is_instance_valid(pebble) and pebble.proj_type == "PEBBLE" and is_equal_approx(pebble.damage, 7.0)
+		and _pc._javelin_cd < 1.0, "F launches a weak pebble on a short cooldown")
+	hp = foe.hp
+	await _steps(27)
+	_check(foe.hp < hp and hp - foe.hp <= 8.0, "A live pebble deals light damage to the crosshair target")
+	_place(foe, _site + Vector3.FORWARD * 12.5)
+	_refresh()
+	hp = foe.hp
+	_key(KEY_F)
+	_key(KEY_F, false)
+	await _steps(40)
+	_check(is_equal_approx(foe.hp, hp), "A pebble cannot hit a target beyond ten metres")
+
+	_refresh()
+	var prefs := root.get_node("Preferences")
+	var hud: Node = _state.hud_controller
+	prefs.set_keybind("javelin", KEY_Y)
+	hud._sync_leader_action_hint()
+	_check(hud._javelin_label.text == "[Y] Throw Rock", "The throw hint tracks the rebound key")
+	_pc._layout_a = true
+	hud._combat_layout_a = true
+	hud._sync_leader_action_hint()
+	_check(hud._javelin_label.text == "[Y / RMB] Throw Rock", "Layout A advertises the active key and quick right-click")
+	before = projectiles.get_child_count()
+	_mouse(MOUSE_BUTTON_RIGHT, true)
+	_mouse(MOUSE_BUTTON_RIGHT, false)
+	_check(projectiles.get_child_count() == before + 1 and projectiles.get_child(before).proj_type == "PEBBLE",
+		"Layout A quick right-click uses the same pebble path")
+	if projectiles.get_child_count() > before:
+		var test_shot := projectiles.get_child(before)
+		projectiles.remove_child(test_shot)
+		test_shot.queue_free()
+	_pc._layout_a = false
+	hud._combat_layout_a = false
+	prefs.reset_keybinds()
+	foe.queue_free()
+	await _steps(2)
+	_refresh()
 
 
 func _verify_swing_input() -> void:

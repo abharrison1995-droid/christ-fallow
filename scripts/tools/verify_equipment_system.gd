@@ -5,6 +5,8 @@ extends SceneTree
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const APPROVED_KNOCKBACK := {
+	"UNARMED": Vector2.ZERO,
+	"WOODEN_CLUB": Vector2(0.08, 4.0),
 	"WAR_CLUB": Vector2(0.30, 8.5),
 	"OBSIDIAN_CLEAVER": Vector2(0.20, 7.5),
 	"GREAT_SPEAR": Vector2(0.15, 7.0),
@@ -160,7 +162,25 @@ func _run() -> void:
 	var pc: Node = _state.player_controller
 	check(leader != null and fc != null and hud != null and pc != null, "Campaign bootstrapped for equipment suite")
 	var leader_rig: Node3D = leader.get("_skinned_trial")
-	check(leader_rig is CragBornTrial and leader_rig._skeleton.has_node("Offhand"), "The starting skinned Great-Spear kit includes its buckler")
+	check(leader_rig is CragBornTrial and not leader_rig._skeleton.has_node("Weapon") and not leader_rig._skeleton.has_node("Offhand"),
+		"The starting skinned Chieftain has no weapon or offhand")
+	leader.equip_loadout("GREAT_SPEAR")
+	check(leader_rig._skeleton.has_node("Weapon") and leader_rig._skeleton.has_node("Offhand"),
+		"Equipping the Great-Spear adds its weapon and buckler")
+	leader.equip_loadout("UNARMED")
+	check(not leader_rig._skeleton.has_node("Weapon") and not leader_rig._skeleton.has_node("Offhand"),
+		"Switching back to fists removes both skinned attachments immediately")
+	var meshes := root.get_node("MeshFactory")
+	var human_mesh_builder: Script = load("res://scripts/core/human_mesh_builder.gd")
+	var procedural: Node3D = meshes.build_human_mesh(GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, Color.WHITE, true, false)
+	var fallback_chest: Node3D = human_mesh_builder.find_chest(procedural)
+	var fallback_weapon := fallback_chest.get_node("ShoulderR/ElbowR/WeaponMount") as Node3D
+	var fallback_offhand := fallback_chest.get_node("ShoulderL/ElbowL/OffhandMount") as Node3D
+	human_mesh_builder.update_human_gear(meshes, procedural, "SPEAR", 1, false, false, "LEADER", "UNARMED", "NONE")
+	check(not fallback_weapon.visible and not fallback_offhand.visible, "Fists hide both procedural hand mounts")
+	human_mesh_builder.update_human_gear(meshes, procedural, "SPEAR", 1, false, false, "LEADER", "WOODEN_CLUB", "NONE")
+	check(fallback_weapon.visible and fallback_weapon.get_node("WOODEN_CLUB").visible, "The procedural Wooden Club is visible after re-equipping")
+	procedural.free()
 
 	# ------------------------------------------------------------------
 	# (a) Crafting Pit recipes, tier gating, and crafting completion
@@ -168,6 +188,23 @@ func _run() -> void:
 	var f0: Dictionary = _state.factions[0]
 	for res_k in ["food", "wood", "stone", "flint", "hide", "bone"]:
 		f0["resources"][res_k] = 300.0
+	var bench: Node3D = fc.spawn_building("WEAPON_BENCH", leader.global_position + Vector3(-2.0, 0.0, 0.0), 0.0, true)
+	var basic_stock: Dictionary = f0["stockpile"]
+	var materials: Dictionary = f0["resources"]
+	var old_wood: float = materials["wood"]
+	var old_stone: float = materials["stone"]
+	var old_flint: float = materials["flint"]
+	check(fc.queue_craft("spears", bench) and basic_stock["spears"] == 1 and f0["craft_queue"].is_empty()
+		and materials["wood"] == old_wood - 5.0 and materials["stone"] == old_stone - 3.0 and materials["flint"] == old_flint - 2.0,
+		"The solo Chieftain handcrafts a Stone Spear at the bench for 5 wood, 3 stone and 2 flint")
+	check(not fc.queue_craft("knives", bench) and not fc.queue_craft("armor", bench),
+		"The Weapon Crafting Station cannot craft advanced weapons or armor")
+	var bench_pos := bench.global_position
+	_place_combat_unit(leader, bench_pos + Vector3(0.0, 0.0, 7.0))
+	check(not fc.queue_craft("wooden_clubs", bench) and int(basic_stock["wooden_clubs"]) == 0,
+		"The station cannot handcraft for a distant Chieftain")
+	_place_combat_unit(leader, bench_pos + Vector3.RIGHT * 2.0)
+
 	var pit: Node = fc.spawn_building("CRAFTING_PIT", leader.global_position + Vector3(4.0, 0.0, 0.0), 1.0, true)
 	var crafter: Node = fc.spawn_colonist(pit.global_position + Vector3(0.5, 0.0, 0.5), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.BUILDER_CRAFTER)
 	check(pit != null and crafter != null, "Spawned Crafting Pit and Crafter")
@@ -181,6 +218,7 @@ func _run() -> void:
 	check(fc.queue_craft("clubs"), "Tier 1 clubs queues")
 	check(fc.queue_craft("knives"), "Tier 1 knives queues")
 	check(fc.queue_craft("bows"), "Tier 1 bows queues")
+	check(fc.queue_craft("wooden_clubs") and fc.queue_craft("spears"), "The Crafting Pit also queues both basic recipes")
 
 	var stock: Dictionary = f0["stockpile"]
 	stock["obsidian_cleavers"] = 1
@@ -196,6 +234,8 @@ func _run() -> void:
 		"clubs": int(stock.get("clubs", 0)),
 		"knives": int(stock.get("knives", 0)),
 		"bows": int(stock.get("bows", 0)),
+		"wooden_clubs": int(stock.get("wooden_clubs", 0)),
+		"spears": int(stock.get("spears", 0)),
 	}
 	for _step in range(30):
 		if f0["craft_queue"].is_empty():
@@ -249,9 +289,9 @@ func _run() -> void:
 	for sk in ["spears", "great_spears", "clubs", "knives", "bows", "javelins", "obsidian_cleavers", "armor", "hide_tunic", "pelt_mantle", "obsidian_plate"]:
 		stock[sk] = 1
 
-	check(leader.equipped_weapon_id == "" and leader.get_equipped_weapon_id() == "GREAT_SPEAR", "Leader starts with default GREAT_SPEAR (raw empty)")
+	check(leader.equipped_weapon_id == "UNARMED" and not leader.has_equipped_weapon, "Leader begins with an explicit unarmed loadout")
 	check(_state.equip_unit_weapon(leader, "WAR_CLUB"), "Equip WAR_CLUB onto fresh Leader")
-	check(int(stock["clubs"]) == 0 and int(stock["great_spears"]) == 1, "Swapping off default GREAT_SPEAR consumes clubs without duping great_spears")
+	check(int(stock["clubs"]) == 0 and int(stock["great_spears"]) == 1, "Equipping from fists consumes a club without refunding imaginary gear")
 
 	check(_state.equip_unit_weapon(leader, "FLINT_DIRK"), "Equip FLINT_DIRK onto Leader")
 	check(int(stock["knives"]) == 0 and int(stock["clubs"]) == 1, "Swapping WAR_CLUB -> FLINT_DIRK consumes knives and refunds clubs")
@@ -262,9 +302,9 @@ func _run() -> void:
 	check(int(stock["clubs"]) == 0, "Stockpile never goes negative on failed equip")
 
 	# Armor stockpile math & NONE unequip
-	check(leader.equipped_armor_id == "" and leader.get_equipped_armor_id() == "BONE_GUARD", "Leader starts with default BONE_GUARD (raw empty)")
+	check(leader.equipped_armor_id == "NONE" and not leader.has_armor, "Leader begins with an explicit unarmored loadout")
 	check(_state.equip_unit_armor(leader, "HIDE_TUNIC"), "Equip HIDE_TUNIC onto fresh Leader")
-	check(int(stock["hide_tunic"]) == 0 and int(stock["armor"]) == 1, "Swapping off default armor consumes hide_tunic without duping armor")
+	check(int(stock["hide_tunic"]) == 0 and int(stock["armor"]) == 1, "Equipping from NONE consumes a hide tunic without refunding imaginary armor")
 	check(_state.equip_unit_armor(leader, "NONE"), "Unequip Leader armor to NONE")
 	check(int(stock["hide_tunic"]) == 1 and not leader.has_armor and leader.get_equipped_armor_id() == "NONE", "Unequipping HIDE_TUNIC refunds hide_tunic and sets NONE")
 	check(_state.equip_unit_armor(leader, "NONE") and int(stock["hide_tunic"]) == 1, "Re-applying NONE is a no-op with no dupe")
@@ -463,6 +503,12 @@ func _run() -> void:
 		check(root.gui_get_focus_owner() == null, "ColonyDrawer leader-weapon releases focus")
 	check(_has_label(colony_drawer, ["Equipped: Chieftain Great-Spear", "Knockback 15%"]),
 		"Colony loadout lists the equipped weapon's knockback chance")
+	lw_opt = _find_tagged_button(colony_drawer, "leader-weapon") as OptionButton
+	var great_spears_before: int = stock["great_spears"]
+	check(lw_opt != null and _select_option_by_meta(lw_opt, "UNARMED")
+		and leader.get_equipped_weapon_id() == "UNARMED" and stock["great_spears"] == great_spears_before + 1,
+		"Selecting Fists in Colony returns the previously equipped Great-Spear to stock")
+	la_opt = _find_tagged_button(colony_drawer, "leader-armor") as OptionButton
 	var club_recipe := _find_tagged_button(colony_drawer, "craft:clubs")
 	check(club_recipe != null and _has_label(club_recipe.get_parent(), ["Knockback 30%"]),
 		"Crafting lists Knockback 30% on the War Club recipe")
@@ -505,6 +551,8 @@ func _run() -> void:
 		check(root.gui_get_focus_owner() == null, "UnitInspector weapon OptionButton releases focus")
 		check(insp._insp_stats_lbl.text.get_slice("\n", 0).contains("Knockback 30%"),
 			"Unit Inspector lists Knockback 30% on the equipped weapon line")
+		check(_select_option_by_meta(iw_opt, "UNARMED") and warrior.get_equipped_weapon_id() == "UNARMED",
+			"Unit Inspector can switch an armed Warrior back to fists")
 	if ia_opt != null:
 		check(_select_option_by_meta(ia_opt, "NONE"), "UnitInspector unequips Warrior armor to NONE")
 		await frames(2)
@@ -824,14 +872,23 @@ func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin:
 	pc.cam_yaw = -90.0
 	pc.fp_pitch = 0.0
 	pc._update_camera(0.0)
-	leader.equip_loadout("HUNTING_BOW")
+	leader.equip_loadout("WOODEN_CLUB")
 	_reset_hit(defender, low_roll)
 	pc._javelin_cd = 0.0
 	var before: int = _state.projectiles_container.get_child_count()
 	key_press(KEY_F)
 	leader.equip_loadout("GREAT_SPEAR")
 	_fly_new_projectile(before)
-	_check_push(defender, 6.0, true, "F throws a Barbed Javelin even through a weapon swap during flight")
+	_check_push(defender, FLINCH_FORCE, false, "F with the Wooden Club throws a flinching pebble even through a weapon swap")
+	await process_frame
+
+	_reset_hit(defender, low_roll)
+	pc._javelin_cd = 0.0
+	before = _state.projectiles_container.get_child_count()
+	key_press(KEY_F)
+	leader.equip_loadout("WOODEN_CLUB")
+	_fly_new_projectile(before)
+	_check_push(defender, 6.0, true, "F with a spear throws a Barbed Javelin even through a weapon swap during flight")
 	await process_frame
 
 	_place_combat_unit(defender, origin + Vector3.RIGHT * 2.0)

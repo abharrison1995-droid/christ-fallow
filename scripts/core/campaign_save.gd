@@ -36,7 +36,7 @@ const STOCKPILE_FIELDS := {
 	"javelins": TYPE_INT, "armor": TYPE_INT,
 }
 const OPTIONAL_STOCKPILE_FIELDS := {
-	"slings": TYPE_INT, "great_spears": TYPE_INT, "obsidian_cleavers": TYPE_INT, "hide_tunic": TYPE_INT,
+	"slings": TYPE_INT, "wooden_clubs": TYPE_INT, "great_spears": TYPE_INT, "obsidian_cleavers": TYPE_INT, "hide_tunic": TYPE_INT,
 	"pelt_mantle": TYPE_INT, "obsidian_plate": TYPE_INT,
 }
 const UNIT_FIELDS := {

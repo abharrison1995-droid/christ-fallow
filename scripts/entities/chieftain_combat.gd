@@ -149,13 +149,14 @@ func sample_blade(origin: Vector3, t: float) -> PackedVector3Array:
 	var direction := Vector3.FORWARD
 	var sweep := clampf(inverse_lerp(CONTACT_START, CONTACT_END, t), 0.0, 1.0)
 	var extension := reach
+	var arc_scale := 0.62 if weapon.get("id") == "UNARMED" else 1.0
 	match strike:
 		Strike.SIDE:
-			direction = direction.rotated(Vector3.UP, deg_to_rad(lerpf(78.0, -78.0, sweep) * side))
+			direction = direction.rotated(Vector3.UP, deg_to_rad(lerpf(78.0, -78.0, sweep) * side * arc_scale))
 		Strike.OVERHEAD:
-			direction = direction.rotated(Vector3.RIGHT, deg_to_rad(lerpf(65.0, -54.0, sweep)))
+			direction = direction.rotated(Vector3.RIGHT, deg_to_rad(lerpf(65.0, -54.0, sweep) * arc_scale))
 		Strike.RISING:
-			direction = direction.rotated(Vector3.RIGHT, deg_to_rad(lerpf(-58.0, 62.0, sweep)))
+			direction = direction.rotated(Vector3.RIGHT, deg_to_rad(lerpf(-58.0, 62.0, sweep) * arc_scale))
 		Strike.THRUST:
 			extension *= 0.42 + 0.58 * sin(sweep * PI)
 	direction = swing_basis * direction
@@ -189,13 +190,13 @@ func guard_direction() -> Vector3:
 	return guard_basis * Vector3.FORWARD.rotated(Vector3.RIGHT, lift).rotated(Vector3.UP, offset)
 
 
-func defend(direction: Vector3) -> float:
+func defend(direction: Vector3, unarmed: bool = false) -> float:
 	if not guarding or direction.normalized().dot(guard_direction()) < 0.67:
 		return 1.0
-	if guard_age <= PARRY_TIME and spend(PARRY_COST):
+	if not unarmed and guard_age <= PARRY_TIME and spend(PARRY_COST):
 		end_guard()
 		return 0.0
 	if spend(GUARD_COST):
-		return 0.35
+		return 0.68 if unarmed else 0.35
 	end_guard()
 	return 1.0

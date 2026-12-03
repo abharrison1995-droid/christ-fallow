@@ -19,6 +19,7 @@ const WORK_ACTIVITIES = Herds.WORK_ACTIVITIES
 const GATHER_ACTIVITIES = Herds.GATHER_ACTIVITIES
 
 var _section := "Roster"
+var _weapon_bench: Node3D
 var _selected_profile_unit_id: int = -1
 var _queue_label: Label
 var _farm_label: Label
@@ -65,15 +66,21 @@ func _init() -> void:
 
 func reset_campaign_state() -> void:
 	_section = "Roster"
+	_weapon_bench = null
 	_selected_profile_unit_id = -1
 	_arena_mode = ArenaRules.MODE_CHIEFTAIN
 	_arena_tier = 1
 	_arena_fighter_ids.clear()
 
 
-func select_section(sec: String) -> void:
+func select_section(sec: String, weapon_bench: Node3D = null) -> void:
 	_section = sec
+	_weapon_bench = weapon_bench
 	refresh()
+
+
+func clear_weapon_bench_focus() -> void:
+	_weapon_bench = null
 
 
 func build_content() -> void:
@@ -109,13 +116,12 @@ func build_content() -> void:
 		select.button_pressed = _section == sec_name
 		select.pressed.connect(func():
 			select.release_focus()
-			_section = sec_name
-			refresh()
+			select_section(sec_name)
 		)
 		tag(select, "section:" + sec_name)
 		tabs.add_child(select)
 
-	if _tutorial_role_target >= 0:
+	if _tutorial_role_target >= 0 and not is_instance_valid(_weapon_bench):
 		var guide_lbl := Look.label("Guide: Assign a villager to Builder / Crafter (Roster dropdown or Workforce [+]) to construct buildings.", &"QuietLabel", 13)
 		guide_lbl.add_theme_color_override("font_color", Look.GOLD)
 		guide_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -225,9 +231,9 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 			var s_key: String = str(cand_w.get("stock_key", ""))
 			var cnt: int = int(stock.get(s_key, 0))
 			var min_t: int = int(cand_w.get("min_tier", 1))
-			if cnt > 0 and cur_tier >= min_t:
+			if w_key == "UNARMED" or (cnt > 0 and cur_tier >= min_t):
 				var idx: int = lw_opt.item_count
-				lw_opt.add_item("%s (%d)" % [str(cand_w.get("name", w_key)), cnt])
+				lw_opt.add_item(str(cand_w["name"]) if s_key.is_empty() else "%s (%d)" % [str(cand_w["name"]), cnt])
 				lw_opt.set_item_metadata(idx, w_key)
 		lw_opt.selected = 0
 		lw_opt.disabled = (lw_opt.item_count <= 1)
@@ -286,11 +292,19 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 
 	# 2. Gear Quality, Recipes (Weapons & Armor), Crafting Queue & Enlighten Captive
 	var craft_panel: PanelContainer = _card(self)
+	var at_bench := is_instance_valid(_weapon_bench)
+	var has_pit := GameState.has_building(0, "CRAFTING_PIT", true)
+	if at_bench:
+		move_child(craft_panel, armory_panel.get_index())
 	var cvb := VBoxContainer.new()
 	cvb.add_theme_constant_override("separation", 8)
 	craft_panel.add_child(cvb)
 
+	if at_bench:
+		cvb.add_child(Look.label("Weapon Crafting Station", &"SectionTitle", 19))
+
 	var tier_row := HBoxContainer.new()
+	tier_row.visible = not at_bench
 	tier_row.add_theme_constant_override("separation", 12)
 	cvb.add_child(tier_row)
 
@@ -299,7 +313,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	tier_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tier_row.add_child(tier_lbl)
 
-	if cur_tier < 3:
+	if cur_tier < 3 and not at_bench:
 		var next_t := cur_tier + 1
 		var upg_costs: Dictionary = GameData.TIER_UPGRADE_COSTS[next_t]
 		var cp := []
@@ -310,8 +324,8 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		var gear_cost := ", ".join(cp)
 		upg_btn.text = "Advance to Tier %d" % next_t
 		upg_btn.tooltip_text = gear_cost
-		upg_btn.disabled = PerkSystem.get_level(f0) < need_level
-		if upg_btn.disabled:
+		upg_btn.disabled = not has_pit or PerkSystem.get_level(f0) < need_level
+		if PerkSystem.get_level(f0) < need_level:
 			upg_btn.text = "Tier %d requires Tribal Level %d" % [next_t, need_level]
 		upg_btn.pressed.connect(func():
 			upg_btn.release_focus()
@@ -332,13 +346,13 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		var amount := int(resources.get(key, 0.0))
 		if amount > 0:
 			regional_stocks.append("%d %s" % [amount, GameData.resource_label(key)])
-	if not regional_stocks.is_empty():
+	if not at_bench and not regional_stocks.is_empty():
 		var regional_label := Look.label("Regional stock  ·  " + "  ·  ".join(regional_stocks), &"QuietLabel", 14)
 		regional_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cvb.add_child(regional_label)
 
-	if not GameState.has_building(0, "CRAFTING_PIT", true):
-		var pit_lbl := Look.label("Build a Flint-Knapping & Crafting Pit ([B]) to craft gear or advance tiers.", &"QuietLabel", 14)
+	if not at_bench and not has_pit:
+		var pit_lbl := Look.label("Use [%s] at a Weapon Crafting Station for basic weapons. Build a Crafting Pit to queue gear and advance tiers." % Preferences.keybind_text("interact"), &"QuietLabel", 14)
 		pit_lbl.modulate = Look.GOLD
 		pit_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cvb.add_child(pit_lbl)
@@ -348,6 +362,8 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	for item_k in GameData.CRAFT_RECIPES.keys():
 		var ik_str: String = str(item_k)
 		var rec: Dictionary = GameData.CRAFT_RECIPES[ik_str]
+		if at_bench and rec.get("weapon_bench") != true:
+			continue
 		if rec.has("armor_id"):
 			armor_keys.append(ik_str)
 		else:
@@ -397,7 +413,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 			var cbtn := Button.new()
 			cbtn.text = "Craft · %s" % " ".join(r_parts)
 			cbtn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			cbtn.disabled = (cur_tier < min_tier)
+			cbtn.disabled = cur_tier < min_tier or (not at_bench and not has_pit)
 			cbtn.tooltip_text = ", ".join(recipe_cost)
 			if cur_tier < min_tier:
 				cbtn.tooltip_text += "\nRequires Stone Age Gear Tier %d" % min_tier
@@ -405,12 +421,15 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 				cbtn.release_focus()
 				var fc = GameState.faction_controllers.get(0)
 				if fc != null:
-					fc.queue_craft(item_key)
+					if not at_bench or is_instance_valid(_weapon_bench):
+						fc.queue_craft(item_key, _weapon_bench)
 					refresh()
 			)
 			tag(cbtn, "craft:" + item_key)
 			row_box.add_child(cbtn)
 
+	if at_bench:
+		return
 	_queue_label = Label.new()
 	var q_arr: Array = f0.get("craft_queue", [])
 	_queue_label.text = _format_queue_text(q_arr)

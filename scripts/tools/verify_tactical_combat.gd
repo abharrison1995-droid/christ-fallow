@@ -111,6 +111,30 @@ func _run() -> void:
 	_check(str(res_parry["outcome"]) == "parry" and is_zero_approx(float(res_parry["damage"])) and foe1.is_stunned(),
 		"Parry negates 100% damage and counter-stuns the attacker")
 
+	spear0.equip_loadout("UNARMED", "NONE")
+	spear0._npc_stamina = UnitCombatAI.NPC_STAMINA_MAX
+	spear0._npc_guard_remaining = 0.6
+	spear0._npc_parry_ready = true
+	foe1._stun_remaining = 0.0
+	var fist_guard: Dictionary = TacticalCombat.resolve_guard_hit(spear0, foe1, 40.0, _data.WEAPON_DEFS["STONE_SPEAR"], false)
+	_check(not TacticalCombat.has_shield(spear0) and fist_guard["outcome"] == "guard"
+		and is_equal_approx(float(fist_guard["damage"]), 27.2) and not foe1.is_stunned(),
+		"An unarmed NPC forearm guard absorbs less damage and cannot parry")
+	_place(foe1, spear0.global_position + Vector3.FORWARD * 1.30)
+	spear0._face_point(foe1.global_position)
+	foe1._npc_guard_remaining = 0.0
+	foe1.armor = 0.0
+	var before_fist: float = foe1.hp
+	UnitCombatAI.execute_attack_on(spear0, foe1)
+	var punch: RefCounted = spear0._npc_melee_swing
+	_check(punch != null and punch.contact_blade().is_empty(), "An NPC prepares a timed fist sweep without a weapon mesh")
+	for _i in range(16):
+		if spear0._npc_melee_swing == null:
+			break
+		UnitCombatAI.advance_melee(spear0, 1.0 / 60.0)
+	_check(foe1.hp < before_fist, "The NPC fist sweep reaches a nearby target")
+	spear0.equip_loadout("STONE_SPEAR")
+
 	# --- PILLAR 2: Radial Engagement Slots, Flanking, Footwork & 25 m Fidelity Cutoff ---
 	var mob: Array[Node3D] = []
 	for i in range(4):

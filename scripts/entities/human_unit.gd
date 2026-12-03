@@ -410,7 +410,7 @@ func setup(p_params: Dictionary) -> void:
 	equipped_armor_id = raw_a_id if GameData.ARMOR_DEFS.has(raw_a_id) else ""
 	has_equipped_weapon = bool(p_params.get("has_equipped_weapon", is_leader or is_caveman or equipped_weapon_id != ""))
 	if equipped_weapon_id != "":
-		has_equipped_weapon = true
+		has_equipped_weapon = equipped_weapon_id != "UNARMED"
 	weapon_tier = int(p_params.get("weapon_tier", 1))
 	has_armor = bool(p_params.get("has_armor", is_leader or (equipped_armor_id != "" and equipped_armor_id != "NONE")))
 	if equipped_armor_id == "NONE":
@@ -720,7 +720,7 @@ func get_equipped_armor_id() -> String:
 func equip_loadout(weapon_id: String = "__KEEP__", armor_id: String = "__KEEP__") -> void:
 	if weapon_id != "__KEEP__":
 		equipped_weapon_id = weapon_id if (weapon_id == "" or GameData.WEAPON_DEFS.has(weapon_id)) else ""
-		has_equipped_weapon = equipped_weapon_id != ""
+		has_equipped_weapon = equipped_weapon_id != "" and equipped_weapon_id != "UNARMED"
 	if armor_id != "__KEEP__":
 		equipped_armor_id = armor_id if (armor_id == "" or GameData.ARMOR_DEFS.has(armor_id)) else ""
 		has_armor = equipped_armor_id != "" and equipped_armor_id != "NONE"
@@ -1437,6 +1437,11 @@ func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> v
 		_selection_ring.visible = false
 	morale = maxf(morale, 72.0)
 	role = GameData.Role.FORAGER
+	if new_faction_id == 0:
+		equipped_weapon_id = "UNARMED"
+		equipped_armor_id = "NONE"
+		has_equipped_weapon = false
+		has_armor = false
 	squad_order = GameData.SquadOrder.FOLLOW
 	if enlighten_bonus and GameState.has_tenet(new_faction_id, "KINSHIP"):
 		weapon_tier = maxi(weapon_tier, 2)
@@ -1470,7 +1475,7 @@ func _promote_to_leader(player_controlled: bool) -> void:
 	travel_group_id = -1
 	travel_target = Vector3.ZERO
 	role = GameData.Role.WARRIOR
-	has_equipped_weapon = true
+	has_equipped_weapon = equipped_weapon_id != "UNARMED"
 	has_armor = equipped_armor_id != "NONE"
 	if GameState.factions.has(faction_id):
 		GameState.factions[faction_id]["leader_name"] = unit_name
@@ -1483,6 +1488,8 @@ func _promote_to_leader(player_controlled: bool) -> void:
 
 
 func set_role_and_class(new_role: int, new_warrior_class: int = -1) -> void:
+	var outfit_new_warrior := faction_id == 0 and role != GameData.Role.WARRIOR and equipped_weapon_id == "UNARMED" \
+		and PerkSystem.has_battle_veterans(GameState.factions.get(0, {}))
 	role = new_role
 	if new_warrior_class >= 0:
 		warrior_class = new_warrior_class
@@ -1499,7 +1506,7 @@ func set_role_and_class(new_role: int, new_warrior_class: int = -1) -> void:
 		assigned_outpost_id = ""
 		if faction_id == 0 and GameState.combat_command_system != null:
 			fire_at_will = bool(GameState.combat_command_system.global_fire_at_will)
-		try_equip_from_stockpile()
+		try_equip_from_stockpile(outfit_new_warrior)
 	elif role == GameData.Role.TRAINEE:
 		assigned_outpost_id = ""
 	recalculate_stats(false)
@@ -1518,7 +1525,7 @@ static func _armor_rank(armor_id: String) -> int:
 	return 0
 
 
-func try_equip_from_stockpile() -> void:
+func try_equip_from_stockpile(outfit_new_warrior: bool = false) -> void:
 	if is_child or is_dead or is_wounded or is_arena_combatant or is_arena_opponent or is_out_of_commission() or not GameState.factions.has(faction_id):
 		return
 	var fdata: Dictionary = GameState.factions[faction_id]
@@ -1527,7 +1534,7 @@ func try_equip_from_stockpile() -> void:
 	var equipped_any := false
 
 	var target_wid := ""
-	var keep_weapon := faction_id == 0 and equipped_weapon_id != ""
+	var keep_weapon := faction_id == 0 and equipped_weapon_id != "" and not outfit_new_warrior
 	if not keep_weapon and (is_leader or warrior_class == GameData.WarriorClass.BRUTE) and tier >= 3 \
 			and int(stock.get("obsidian_cleavers", 0)) > 0 and equipped_weapon_id != "OBSIDIAN_CLEAVER":
 		target_wid = "OBSIDIAN_CLEAVER"
@@ -1548,7 +1555,7 @@ func try_equip_from_stockpile() -> void:
 			weapon_tier = tier
 			equipped_any = true
 
-	if faction_id != 0 or equipped_armor_id == "":
+	if faction_id != 0 or equipped_armor_id == "" or outfit_new_warrior:
 		var cur_rank: int = _armor_rank(get_equipped_armor_id())
 		var upgrade_aid := ""
 		if tier >= 3 and cur_rank < 4 and int(stock.get("obsidian_plate", 0)) > 0:

@@ -7,7 +7,7 @@ const Dressing = preload("res://scripts/core/building_dressing.gd")
 
 const BUILD_GROUPS := {
 	"Settlement": ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "ANIMAL_PEN", "SKY_ROOST", "RIVER_FISH_WEIR", "OUTPOST"],
-	"Craft & faith": ["CRAFTING_PIT", "WEAPON_RACK", "SACRED_TOTEM", "SHAMAN_SHACK"],
+	"Craft & faith": ["WEAPON_BENCH", "CRAFTING_PIT", "WEAPON_RACK", "SACRED_TOTEM", "SHAMAN_SHACK"],
 	"Defences": ["PALISADE_WALL", "STANDING_STONE_GATE", "WATCHTOWER", "BARRACKS", "ARENA_PIT"],
 }
 
