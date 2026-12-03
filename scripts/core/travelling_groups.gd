@@ -261,8 +261,14 @@ func step(state: Node, dt: float) -> void:
 			if not arrived and int(g["home_fid"]) != 0 and not _near(position_of(g), sources, DETAIL_EXIT_M):
 				dematerialize(state, g)
 
-		if arrived or float(g["progress_m"]) >= maxf(0.0, float(g["route_len"]) - ARRIVAL_TOLERANCE_M):
+		var projected_arrival := float(g["progress_m"]) >= maxf(0.0, float(g["route_len"]) - ARRIVAL_TOLERANCE_M)
+		# A live parley starts at the actual camp perimeter, even if a detour projects to the end of the route.
+		if g["state"] == "live" and needs_parley(state, g):
+			projected_arrival = false
+		if g.get("parley_pending") == true or arrived or projected_arrival:
 			_arrive(state, g)
+			if is_instance_valid(state.raid_parley_cutscene):
+				return
 
 
 func _advance_abstract_wounds(state: Node, g: Dictionary, seconds: float) -> void:
@@ -371,6 +377,7 @@ func turn_back_raids_between(state: Node, a: int, b: int) -> void:
 		var tf := int(g["target_fid"])
 		if (hf == a and tf == b) or (hf == b and tf == a):
 			g["raiding_engaged"] = false
+			g.erase("parley_pending")
 			for uid in g["live_ids"]:
 				var u := _unit(state, int(uid))
 				if u != null:
@@ -421,6 +428,29 @@ func _tick_live_raid_engagement(state: Node, g: Dictionary, dt: float) -> void:
 			if u != null:
 				u.is_raiding = false
 		_flip_to_return_leg(state, g)
+
+
+func needs_parley(state: Node, g: Dictionary) -> bool:
+	return g.get("kind") == "raid" and g.get("leg") == "out" and int(g.get("target_fid", -1)) == 0 \
+		and g.get("parley_done") != true and g.get("raiding_engaged") != true and state.is_settled_rival(int(g["home_fid"])) \
+		and not state.has_truce(0, int(g["home_fid"]))
+
+
+func live_members(state: Node, g: Dictionary) -> Array[Node3D]:
+	var members: Array[Node3D] = []
+	for uid in g["live_ids"]:
+		var unit := _unit(state, int(uid)) as Node3D
+		if is_instance_valid(unit) and not unit.is_dead and not unit.is_wounded:
+			members.append(unit)
+	return members
+
+
+func engage_live_raid(state: Node, g: Dictionary) -> void:
+	g["raiding_engaged"] = true
+	g["raid_elapsed"] = 0.0
+	for unit: Node3D in live_members(state, g):
+		unit.is_raiding = true
+		unit.raid_target_pos = g["target_pos"]
 
 
 func _arrive(state: Node, g: Dictionary) -> void:
@@ -483,13 +513,12 @@ func _arrive(state: Node, g: Dictionary) -> void:
 				if g["state"] == "abstract":
 					materialize(state, g)
 				if not (g["live_ids"] as Array).is_empty():
-					g["raiding_engaged"] = true
-					g["raid_elapsed"] = 0.0
-					for uid in g["live_ids"]:
-						var u := _unit(state, int(uid))
-						if u != null:
-							u.is_raiding = true
-							u.raid_target_pos = g["target_pos"]
+					if needs_parley(state, g):
+						g["parley_pending"] = true
+						if is_instance_valid(state.hud_controller):
+							state.hud_controller.open_raid_parley(g)
+						return
+					engage_live_raid(state, g)
 					return
 		_flip_to_return_leg(state, g)
 		return
@@ -643,6 +672,11 @@ func _disband(state: Node, g: Dictionary) -> void:
 
 
 func _finish(state: Node, g: Dictionary) -> void:
+	# The exchanged mount belongs to the rival even if its escort is lost on the way home.
+	if g.has("tribute_mount") and state.factions.has(int(g["home_fid"])):
+		var camp: Vector3 = state.factions[int(g["home_fid"])]["camp_position"]
+		Records.spawn(state, g["tribute_mount"], state.ground_for_overhaul(camp + Vector3(4.0, 0.0, 2.0)), true)
+		g.erase("tribute_mount")
 	g["finished"] = true
 	g["raiding_engaged"] = false
 	if g["kind"] == "raid":
@@ -955,4 +989,9 @@ func build_ledger(state: Node, fids: Array = [0, 1, 2, 3, 4, 6]) -> Dictionary:
 				add_mount.call(int(animal.livestock_id), "live")
 	for rider in Records.riders(state):
 		add_mount.call(int(rider["mount"]["livestock_id"]), "rider:%d" % int(rider["unit_id"]))
+	for gid: int in groups:
+		var group: Dictionary = groups[gid]
+		if group.get("finished") != true and group.has("tribute_mount"):
+			var mount: Dictionary = group["tribute_mount"]
+			add_mount.call(int(mount["livestock_id"]), "tribute:%d" % gid)
 	return {"where": where, "dupes": dupes, "mounts": mounts}

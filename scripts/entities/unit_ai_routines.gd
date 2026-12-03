@@ -77,7 +77,7 @@ static func run_festival_routine(u, delta: float) -> void:
 		GameState.activity_registry.release_unit(u.unit_id)
 	u._work_activity = WorkActivity.IDLE
 	var enemy: Node3D = GameState.festival_threat
-	if is_instance_valid(enemy) and not enemy.is_dead and not enemy.is_wounded:
+	if is_instance_valid(enemy) and not enemy.is_dead and enemy.get("is_wounded") != true:
 		var defender: bool = u.role == GameData.Role.WARRIOR or u._is_warhorn_militia()
 		if defender or respond_to_civilian_threat(u, enemy):
 			u.relax_activity = ""

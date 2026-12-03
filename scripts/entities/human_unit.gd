@@ -972,7 +972,7 @@ func enter_wounded_state(attacker_faction: int = -3) -> void:
 
 
 func can_receive_finisher(attacker_faction: int) -> bool:
-	return is_wounded and not is_dead and not is_healing_in_shack \
+	return is_wounded and original_faction_id != GameData.NOMADIC_FACTION_ID and not is_dead and not is_healing_in_shack \
 		and GameState.is_hostile(attacker_faction, original_faction_id) \
 		and not GameState.has_truce(attacker_faction, original_faction_id)
 
@@ -1185,6 +1185,11 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		FeralRecruitment.provoke_feral(GameState, self, attacker)
 
 	if hp <= 0.0:
+		if faction_id == GameData.NOMADIC_FACTION_ID:
+			original_faction_id = faction_id
+			is_raiding = false
+			enter_wounded_state(attacker_faction)
+			return
 		var overkill := -hp >= max_hp * 0.50
 		if faction_id == -1 and feral_state in ["roaming", "wary", "hostile"] and attacker_faction == 0 and -hp < max_hp * 1.50:
 			FeralRecruitment.subdue_feral(GameState, self, attacker_faction)
@@ -1192,7 +1197,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		if not overkill and is_revolting and original_faction_id == 0:
 			enter_wounded_state()
 		elif not overkill and not is_leader and faction_id >= 0 and not ArenaRules.is_in_bout(self) \
-				and attacker_faction >= -2 and (attacker != null or (damage_type >= 0 and attacker_faction >= 0)):
+				and (attacker_faction >= -2 or attacker_faction == GameData.NOMADIC_FACTION_ID) and (attacker != null or (damage_type >= 0 and attacker_faction >= 0)):
 			enter_wounded_state(attacker_faction)
 		else:
 			_die(attacker, attacker_faction, hit_dir_body, overkill and not ArenaRules.is_in_bout(self), hit_zone)
@@ -1717,6 +1722,8 @@ func _physics_process(delta: float) -> void:
 			_update_procedural_animation(sim_dt)
 		else:
 			_update_wounded_animation(sim_dt)
+		if original_faction_id == GameData.NOMADIC_FACTION_ID:
+			return
 		if is_healing_in_shack:
 			heal(12.0 * sim_dt)
 			if feral_state == "captive":
@@ -1831,6 +1838,16 @@ func _physics_process(delta: float) -> void:
 		UnitCombatAI.process_shrine_raider(self)
 	elif feral_state == "captive" and faction_id == -3:
 		UnitCombatAI.process_captive_feral(self, sim_dt)
+	elif faction_id == GameData.NOMADIC_FACTION_ID:
+		var target := _find_nearest_enemy_unit(Layout.SCAN_RANGE_COMBAT)
+		if is_instance_valid(target):
+			UnitCombatAI.fight(self, target)
+		elif global_position.distance_to(raid_target_pos) > 5.0:
+			_steer_toward(raid_target_pos, move_speed)
+		else:
+			var building := _find_nearest_enemy_building(25.0)
+			if is_instance_valid(building):
+				_engage_building(building)
 	elif faction_id == -1:
 		_process_wild_wanderer(sim_dt)
 	elif faction_id == -2 or is_revolting:
@@ -1972,8 +1989,13 @@ func _clamp_to_world_bounds() -> void:
 		global_position = Vector3(clampf(point.x, -extent, extent), point.y, clampf(point.z, -extent, extent))
 
 
-func _process_wild_wanderer(_delta: float) -> void:
-	UnitCombatAI.process_wild_wanderer(self, _delta)
+func _process_wild_wanderer(delta: float) -> void:
+	if feral_state == "roaming" and travel_target != Vector3.ZERO:
+		if global_position.distance_squared_to(travel_target) > 3.0 ** 2:
+			_steer_toward(travel_target, move_speed * 0.65)
+			return
+		travel_target = Vector3.ZERO
+	UnitCombatAI.process_wild_wanderer(self, delta)
 
 
 func _process_feral_caveman(_delta: float) -> void:
@@ -2048,7 +2070,8 @@ func _process_tribal_ai(delta: float) -> void:
 		var retreating_raid := false
 		if GameState.travelling_groups != null:
 			var tg_dict: Dictionary = GameState.travelling_groups.groups.get(travel_group_id, {})
-			retreating_raid = not tg_dict.is_empty() and str(tg_dict.get("kind", "")) == "raid" and str(tg_dict.get("leg", "")) == "back"
+			retreating_raid = not tg_dict.is_empty() and (tg_dict.get("kind") == "raid" and tg_dict.get("leg") == "back" \
+				or GameState.travelling_groups.needs_parley(GameState, tg_dict))
 		if retreating_raid:
 			_steer_toward(travel_target, move_speed, true)
 			return

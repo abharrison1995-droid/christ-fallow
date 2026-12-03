@@ -36,6 +36,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 - [FarmingRules](scripts/core/farming_rules.gd) · [OutpostRules](scripts/core/outpost_rules.gd) — Crops, livestock, mounts and regional storage.
 - [DiplomacyConquestRules](scripts/core/diplomacy_conquest_rules.gd) · [VassalageRules](scripts/core/vassalage_rules.gd) · [FactionRegistry](scripts/core/faction_registry.gd) · [SettlementRegistry](scripts/core/settlement_registry.gd) · [MigrationSystem](scripts/systems/migration_system.gd) · [WorldHistory](scripts/core/world_history.gd) — Relations, conquest/disband, persistent ruins, O15 dynamic factions, production % tribute, loyalty rebellions, resettlement and chronicle.
 - [DailyCycle](scripts/core/daily_cycle.gd) · [DailyReport](scripts/core/daily_report.gd) · [ActivityRegistry](scripts/core/activity_registry.gd) · [HousingSystem](scripts/core/housing_system.gd) · [SocialSystem](scripts/core/social_system.gd) · [GenerationsSystem](scripts/core/generations_system.gd) · [WeatherSystem](scripts/core/weather_system.gd) — O14 6-band schedule, exhaustion sleep, provenance ledger, slot leases, explicit bed slots, sparse social bonds, O14F 4-day seasonal aging/Elders/Households, and O16 dynamic weather & rare alphas.
+- [AnimalRaidDirector](scripts/core/animal_raid_director.gd) · [NomadicRaidDirector](scripts/core/nomadic_raid_director.gd) · [RaidParleyRules](scripts/core/raid_parley_rules.gd) — Pack movement and hunt rewards, nomadic survivor state, and one-time tribute for arriving settled raids.
 - [FestivalSystem](scripts/core/festival_system.gd) — Track D dawn-to-dawn festivals, one consecrated Elder Shaman, raid override, and v5 festival state and boons.
 - [ArenaRules](scripts/core/arena_rules.gd) · [ShrineRules](scripts/core/shrine_rules.gd) — Bouts and ritual encounters.
 - [SoundManager](scripts/core/sound_manager.gd) · [Preferences](scripts/ui/preferences.gd) — Audio, UI, display and accessibility settings.
@@ -67,6 +68,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 ### UI
 
 - [HUDController](scripts/ui/hud_controller.gd) · [HUDPanels](scripts/ui/hud_panels.gd) — HUD input, panels, guide and world-input blocking.
+- [RaidParleyCutscene](scripts/systems/raid_parley_cutscene.gd) — Settled raid arrival camera and four choices. Escape and Refuse & Fight resolve through the same action. The nomadic survivor picker opens through CampaignOverlays.
 - [CampaignOverlays](scripts/ui/campaign_overlays.gd) · [FallowTheme](scripts/ui/fallow_theme.gd) — Pause, conquest, results and Bone Ledger / War Drum presentation.
 - [BuildDrawer](scripts/ui/drawers/build_drawer.gd) · [ColonyDrawer](scripts/ui/drawers/colony_drawer.gd) — Building catalogue and Colony navigation, roster and crafting.
 - [Colony herds and outposts](scripts/ui/drawers/colony_drawer_herds.gd) · [Colony Arena](scripts/ui/drawers/colony_drawer_arena.gd) · [Colony Households](scripts/ui/drawers/colony_drawer_households.gd) · [Colony Chronicle](scripts/ui/drawers/colony_drawer_chronicle.gd) · [VillagerPortraits](scripts/ui/villager_portraits.gd) — Section builders, households/profiles/portraits, chronicle ledger, workforce readouts and bout controls.
@@ -74,6 +76,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 
 ### Verification entry points
 
+- [Raid Types](scripts/tools/verify_raid_types.gd) — Animal attacks and alpha rewards, nomadic recruitment and dispersal, settled parley outcomes and v5 round-trips.
 - [Seasonal Festivals](scripts/tools/verify_seasonal_festivals.gd) — Track D calendar, consecration via Households and Inspector, aura, raid safety, both ceremony inputs and hosts, camera restoration, and legacy v5 reload.
 - [Campaign UI](scripts/tools/verify_campaign_ui.gd) · [Opening](scripts/tools/verify_opening_tutorial.gd) · [Save](scripts/tools/verify_campaign_save.gd) — Title, HUD, guide, reload and v5 state.
 - [Map Fog](scripts/tools/verify_map_fog.gd) · [Rally](scripts/tools/verify_warband_rally.gd) · [Grounding](scripts/tools/verify_overhaul_grounding.gd) — Navigation, exploration and tactical input.

@@ -40,6 +40,8 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const MapAlerts = preload("res://scripts/core/map_alerts.gd")
 const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
+const AnimalRaids = preload("res://scripts/core/animal_raid_director.gd")
+const NomadicRaids = preload("res://scripts/core/nomadic_raid_director.gd")
 const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const ShrineRules = preload("res://scripts/core/shrine_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
@@ -79,6 +81,7 @@ var festival_center := Vector3.ZERO
 var festival_threat: Node3D
 var festival_dressing: Node3D
 var festival_cutscene: Node
+var raid_parley_cutscene: Node
 var _festival_scan_remaining := 0.0
 var _festival_dawn_day := 0
 var _shaman_blessing_remaining := 0.0
@@ -127,6 +130,8 @@ var valley_layout := Layout.new()
 var map_exploration := MapExploration.new()
 var map_alerts := MapAlerts.new()
 var travelling_groups := TravellingGroups.new()
+var animal_raids := AnimalRaids.new()
+var nomadic_raids := NomadicRaids.new()
 var colony_simulation := ColonySimulation.new()
 var _terrain_cache := TerrainCache.new()
 var _campaign_nav: OverhaulNavigation
@@ -235,6 +240,12 @@ func _process(delta: float) -> void:
 	ArenaRules.tick_bout(self, delta)
 	shrines.tick(self, delta)
 	travelling_groups.tick(self, delta)
+	if is_paused:
+		return
+	animal_raids.tick(self, delta)
+	nomadic_raids.tick(self, delta)
+	if is_paused:
+		return
 	colony_simulation.tick(self, delta)
 	map_alerts.tick(delta, self)
 	_guide_refresh_remaining -= delta
@@ -472,6 +483,8 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	obsidian_cache_claimed = false
 	signature_samples.clear()
 	travelling_groups.reset()
+	animal_raids.reset()
+	nomadic_raids.reset()
 	colony_simulation.reset()
 	_revolt_stagger_cd = 0.0
 	factions.clear()
@@ -1529,6 +1542,9 @@ func push_log(msg: String, severity: String = "info") -> void:
 
 
 func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
+	if is_instance_valid(raid_parley_cutscene):
+		push_log("Finish the raid parley before saving.", "warning")
+		return false
 	if is_instance_valid(festival_cutscene):
 		push_log("Finish the festival ceremony before saving.", "warning")
 		return false
@@ -1626,6 +1642,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	if last_settled_day > 0:
 		save_payload["last_settled_day"] = last_settled_day
 	save_payload["festival_state"] = Festivals.snapshot(self)
+	save_payload["animal_raid"] = animal_raids.serialize()
+	save_payload["nomadic_raid"] = nomadic_raids.serialize()
 	var dr_data: Dictionary = daily_report.serialize()
 	if not (dr_data.get("latest_report", {}) as Dictionary).is_empty() or not (dr_data.get("events", []) as Array).is_empty():
 		save_payload["daily_report"] = dr_data
@@ -1661,6 +1679,8 @@ func read_campaign_save(path: String = CAMPAIGN_SAVE_PATH) -> Dictionary:
 
 
 func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
+	if is_instance_valid(raid_parley_cutscene):
+		return false
 	var result := read_campaign_save(path)
 	if result.has("error"):
 		push_log(result["error"], "warning" if result.get("missing", false) else "danger")
@@ -1692,6 +1712,8 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	if not _conquest_pending_factions.is_empty():
 		is_paused = true
 		conquest_triggered.emit(_conquest_pending_factions.keys()[0])
+	else:
+		nomadic_raids.show_pending(self)
 	time_changed.emit(time_of_day, day_count, current_phase)
 	resources_changed.emit(0)
 	diplomacy_changed.emit()
@@ -1765,6 +1787,8 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	migration_system.restore(parsed.get("migration_system"))
 	world_history.restore(parsed.get("world_history"))
 	weather_system.restore(parsed.get("weather", {}))
+	animal_raids.restore(parsed.get("animal_raid", {}), parsed["wildlife"])
+	nomadic_raids.restore(parsed.get("nomadic_raid", {}))
 
 	_next_livestock_id = 1
 	for animal: Dictionary in parsed["wildlife"]:
@@ -1775,6 +1799,8 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	var tg_saved: Dictionary = parsed.get("travelling_groups", {}).get("groups", {})
 	for g_key in tg_saved:
 		var g_dict: Dictionary = tg_saved[g_key]
+		var tribute_mount: Dictionary = g_dict.get("tribute_mount", {})
+		_next_livestock_id = maxi(_next_livestock_id, int(tribute_mount.get("livestock_id", 0)) + 1)
 		for m in g_dict.get("members", []):
 			_next_unit_id = maxi(_next_unit_id, int((m as Dictionary).get("unit_id", 0)) + 1)
 			_next_livestock_id = maxi(_next_livestock_id, int((m as Dictionary).get("bonded_mount_id", 0)) + 1)
@@ -1799,6 +1825,8 @@ func is_chieftain_trial_active() -> bool:
 
 
 func end_campaign() -> void:
+	if is_instance_valid(raid_parley_cutscene):
+		raid_parley_cutscene.finish()
 	_reset_festival()
 	clear_spatial_systems()
 	if valley_nav is OverhaulNavigation:
@@ -1811,6 +1839,8 @@ func end_campaign() -> void:
 	campaign_seed = WorldPlacement.LEGACY_SEED
 	shrines.reset()
 	travelling_groups.reset()
+	animal_raids.reset()
+	nomadic_raids.reset()
 	colony_simulation.reset()
 	is_exhausted = false
 	hours_awake = 0.0

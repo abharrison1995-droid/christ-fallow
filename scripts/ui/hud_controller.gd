@@ -227,7 +227,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var key_event := event as InputEventKey
 	var key: int = key_event.keycode
-	if is_instance_valid(GameState.festival_cutscene):
+	if is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene):
 		return
 	if _overlays.captures_gameplay_shortcuts():
 		if not key_event.echo and key == KEY_ESCAPE and _overlays.dismiss_confirmation():
@@ -392,7 +392,7 @@ func try_shrine_interaction(leader: Node3D) -> bool:
 
 
 func blocks_world_input() -> bool:
-	return is_instance_valid(GameState.festival_cutscene) or _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
+	return is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene) or _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
 
 
 func _play_ui_sfx(cue: String = "ui_click") -> void:
@@ -1043,6 +1043,20 @@ func _on_notification_pushed(message: String, severity: String) -> void:
 	_log_box.newline()
 	if _log_box.get_paragraph_count() > 80:
 		_log_box.remove_paragraph(0)
+
+
+func open_raid_parley(group: Dictionary) -> void:
+	if is_instance_valid(GameState.raid_parley_cutscene) or is_instance_valid(GameState.festival_cutscene):
+		return
+	var scene: Node = preload("res://scripts/systems/raid_parley_cutscene.gd").new()
+	GameState.world_node.add_child(scene)
+	if not scene.start(self, group):
+		GameState.world_node.remove_child(scene)
+		scene.queue_free()
+
+
+func open_nomadic_recruitment(survivors: Array) -> void:
+	_overlays.open_nomadic_recruitment(survivors)
 
 
 func _on_raid_alert(_attacker: int, target: int, message: String) -> void:

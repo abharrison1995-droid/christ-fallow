@@ -144,8 +144,8 @@ static func promote_rare_alpha(animal: Node) -> bool:
 		var new_max: float = float(animal.get("max_hp")) * 1.45
 		animal.set("max_hp", new_max)
 		animal.set("hp", new_max)
-	if animal.get("attack_damage") != null:
-		animal.set("attack_damage", float(animal.get("attack_damage")) * 1.30)
+	if animal.get("damage") != null:
+		animal.set("damage", float(animal.get("damage")) * 1.30)
 	if animal is Node3D:
 		(animal as Node3D).scale *= 1.20
 	return true

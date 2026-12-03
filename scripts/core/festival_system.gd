@@ -181,6 +181,11 @@ static func nearby_hostile(state: Node, center: Vector3, radius: float) -> Node3
 		if distance < best:
 			nearest = enemy
 			best = distance
+	for animal: Node3D in state.spatial_index.query_wildlife_in_radius(center, radius):
+		var distance := animal.global_position.distance_squared_to(center)
+		if animal.is_raiding and not animal.is_dead and distance < best:
+			nearest = animal
+			best = distance
 	return nearest
 
 

@@ -173,10 +173,10 @@ static func pick_ai_target(state: Node, faction_id: int, personality: int) -> in
 	var best_target := -1
 	var best_score := -9999.0
 
-	for other_id in range(7):
-		if other_id == faction_id or other_id == 5:
-			continue
-		if not state.factions.has(other_id):
+	var ids: Array = state.factions.keys()
+	ids.sort()
+	for other_id: int in ids:
+		if other_id == faction_id or other_id < 0 or other_id == 5:
 			continue
 		var other: Dictionary = state.factions[other_id]
 		if other["is_defeated"] or not other["is_founded"]:

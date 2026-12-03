@@ -32,6 +32,10 @@ var projectile_hit_radius: float = 1.05
 var projectile_head_radius := 0.0
 var is_aggro: bool = false
 var is_rare_alpha: bool = false
+var is_raiding := false
+var raid_target_pos := Vector3.ZERO
+var _raid_target: Node3D
+var _raid_bite_reach := 0.0
 var flees_when_hit: bool = true
 var is_boss: bool = false
 var regional_apex := false
@@ -323,6 +327,10 @@ func apply_ring_scale(p_scale: float) -> void:
 
 func restore_snapshot(snapshot: Dictionary) -> void:
 	apply_ring_scale(float(snapshot.get("ring_scale", 1.0)))
+	if snapshot.get("is_rare_alpha") == true:
+		GameState.weather_system.promote_rare_alpha(self)
+	if snapshot.get("is_raiding") == true:
+		begin_animal_raid(snapshot["raid_target_pos"])
 	home_pos = snapshot["home_pos"]
 	_roam_target = home_pos
 	_sync_home_range()
@@ -373,6 +381,11 @@ func serialize() -> Dictionary:
 		"home_pos": CampaignSave.pack_position(home_pos),
 		"rot_y": rotation.y,
 	}
+	if is_rare_alpha:
+		snapshot["is_rare_alpha"] = true
+	if is_raiding:
+		snapshot["is_raiding"] = true
+		snapshot["raid_target_pos"] = CampaignSave.pack_position(raid_target_pos)
 	if not is_equal_approx(ring_scale, 1.0):
 		snapshot["ring_scale"] = ring_scale
 	if not regional_species.is_empty():
@@ -409,7 +422,7 @@ func is_protected_from(faction_id: int) -> bool:
 
 
 func attempt_tame(leader: Node3D) -> bool:
-	return Husbandry.attempt_tame(self, leader)
+	return not is_raiding and Husbandry.attempt_tame(self, leader)
 
 
 func domesticate(faction: int, destination: Vector3, young_for: float = 0.0) -> void:
@@ -628,6 +641,7 @@ func _die(killer: Node, killer_faction: int) -> void:
 		_interaction_label.hide()
 	var data: Dictionary = GameData.WILDLIFE_DATA.get(animal_type, {})
 	var yields: Dictionary = data.get("yield", {"food": 12, "hide": 4, "bone": 2})
+	var raid_gains := {}
 
 	if not is_arena_opponent and not has_meta("shrine_opponent") and GameState.factions.has(killer_faction):
 		var mult := 1.0
@@ -637,8 +651,13 @@ func _die(killer: Node, killer_faction: int) -> void:
 			mult += 0.25
 		if GameState.has_tenet(killer_faction, "WILD_HARMONY"):
 			mult += 0.25
-		for res_k in yields.keys():
-			GameState.add_resource(killer_faction, res_k, float(yields[res_k]) * mult)
+		if is_rare_alpha:
+			mult *= 1.35
+		for res_k: String in yields:
+			var amount := float(yields[res_k]) * mult
+			GameState.add_resource(killer_faction, res_k, amount)
+			if killer_faction == 0 and is_raiding:
+				raid_gains[res_k] = amount
 
 		if GameState.has_tenet(killer_faction, "BLOOD_SACRIFICE"):
 			GameState.add_resource(killer_faction, "faith", 8.0)
@@ -652,6 +671,8 @@ func _die(killer: Node, killer_faction: int) -> void:
 			var hunt_xp := 10.0 if is_aggro else 2.0
 			GameState.award_xp(killer_faction, 75.0 if is_boss else hunt_xp, "Defeated an apex creature" if is_boss else "Hunted wildlife")
 
+	if is_raiding:
+		GameState.animal_raids.on_kill(GameState, raid_gains)
 	_unregister_from_index()
 	collision_layer = 0
 	collision_mask = 0
@@ -784,7 +805,7 @@ func _physics_process(delta: float) -> void:
 			_unmount_visual()
 	var overhaul_nav := GameState.get_overhaul_navigation()
 	var on_hazard_cell: bool = overhaul_nav != null and (overhaul_nav.terrain_flags(overhaul_nav.world_to_cell(global_position)) & OverhaulMotion.TERRAIN_HAZARDS) != 0
-	var distant_idle: bool = (owner_faction < 0 and not is_arena_opponent and _target_unit == null
+	var distant_idle: bool = (owner_faction < 0 and not is_raiding and not is_arena_opponent and _target_unit == null
 		and _flee_timer <= 0.0 and _bite_remaining <= 0.0 and _knockback_vel == Vector3.ZERO
 		and not on_hazard_cell and focus_d2 > 45.0 * 45.0)
 	if distant_idle:
@@ -837,6 +858,8 @@ func _physics_process(delta: float) -> void:
 
 	if owner_faction >= 0:
 		desired_vel = _livestock_velocity(delta)
+	elif is_raiding:
+		desired_vel = _animal_raid_velocity()
 	elif _nests_in_wild or _bite_remaining > 0.0:
 		desired_vel = Vector3.ZERO
 	elif _flee_timer > 0.0:
@@ -964,6 +987,87 @@ func _livestock_velocity(delta: float) -> Vector3:
 	return Husbandry._livestock_velocity(self, delta)
 
 
+func begin_animal_raid(target: Vector3) -> void:
+	is_raiding = true
+	is_aggro = true
+	flees_when_hit = false
+	_flee_timer = 0.0
+	raid_target_pos = target
+
+
+func _raid_target_valid(target: Node3D) -> bool:
+	if not is_instance_valid(target) or target.is_queued_for_deletion():
+		return false
+	if target is StaticBody3D:
+		return target.faction_id == 0 and not target.is_destroyed and not target.is_persistent_ruin
+	if target.has_method("get_mount_shape"):
+		return target.owner_faction == 0 and not target.is_dead and not Flight.is_airborne(target)
+	return target.faction_id == 0 and not target.is_dead and not target.is_wounded \
+		and not Flight.out_of_reach(target) and ArenaRules.allows_attack(self, target)
+
+
+func _scan_raid_target() -> Node3D:
+	var nearest: Node3D
+	var best := 18.0 * 18.0
+	for target: Node3D in GameState.spatial_index.query_units_in_radius(global_position, 18.0) \
+			+ GameState.spatial_index.query_wildlife_in_radius(global_position, 18.0):
+		var distance := global_position.distance_squared_to(target.global_position)
+		if distance < best and _raid_target_valid(target):
+			best = distance
+			nearest = target
+	if nearest != null:
+		return nearest
+	best = 32.0 * 32.0
+	for building: Node3D in GameState.spatial_index.query_buildings_in_radius(global_position, 32.0):
+		var distance := global_position.distance_squared_to(building.global_position)
+		if distance < best and _raid_target_valid(building):
+			best = distance
+			nearest = building
+	return nearest
+
+
+func _animal_raid_velocity() -> Vector3:
+	if _bite_remaining > 0.0:
+		return Vector3.ZERO
+	if _prey_scan_cd <= 0.0:
+		_prey_scan_cd = 0.24
+		_raid_target = _scan_raid_target()
+	var destination := raid_target_pos
+	if _raid_target_valid(_raid_target):
+		var offset := _raid_target.global_position - global_position
+		offset.y = 0.0
+		var reach := _attack_reach
+		if _raid_target is StaticBody3D:
+			reach += float(_raid_target.physics_reach)
+		if offset.length() <= reach:
+			if _attack_cd <= 0.0:
+				_raid_bite_reach = reach
+				_perform_attack(_raid_target)
+				_attack_cd = _attack_cooldown
+			return Vector3.ZERO
+		destination = global_position + offset.normalized() * maxf(0.0, offset.length() - reach + 0.3)
+	var nav := GameState.get_overhaul_navigation()
+	if nav != null:
+		if _overhaul_route == null:
+			_overhaul_route = OverhaulRoute.new()
+		destination = _overhaul_route.waypoint(nav, global_position, destination)
+	var direction := destination - global_position
+	direction.y = 0.0
+	return direction.normalized() * move_speed if direction.length_squared() > 0.12 else Vector3.ZERO
+
+
+func _deal_raid_bite(target: Node3D) -> void:
+	if not _raid_target_valid(target):
+		return
+	if target is StaticBody3D:
+		target.take_damage(damage, -1)
+		GameState.notify_combat_audio(8.0)
+	elif target.has_method("get_mount_shape"):
+		target.take_damage(damage, self, -1)
+	else:
+		MountedCombat.struck(self, target).take_damage(damage, self, -1)
+
+
 func _scan_for_prey(radius: float) -> Node:
 	var best: Node = null
 	var best_d := radius
@@ -1013,6 +1117,9 @@ func _perform_attack(target: Node) -> void:
 		_bite_target = target as Node3D
 		_bite_remaining = _attack_windup
 		return
+	if is_raiding:
+		_deal_raid_bite(target)
+		return
 	if is_boss:
 		_play_roar_sfx()
 		# Megafauna AoE stomp/swipe
@@ -1044,6 +1151,13 @@ func play_horn_charge() -> void:
 func _land_bite() -> void:
 	var target := _bite_target
 	_bite_target = null
+	if is_raiding:
+		if _raid_target_valid(target):
+			var offset := target.global_position - global_position
+			offset.y = 0.0
+			if offset.length() <= _raid_bite_reach + 0.2:
+				_deal_raid_bite(target)
+		return
 	if not is_instance_valid(target) or target.get("is_dead") == true or target.get("is_wounded") == true or not ArenaRules.allows_attack(self, target):
 		return
 	var delta := target.global_position - global_position

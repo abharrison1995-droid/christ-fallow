@@ -39,6 +39,14 @@ static func _pack(animal: CharacterBody3D) -> Dictionary:
 	return mount
 
 
+## A negotiated mount travels home as unbonded livestock in the raid ledger.
+static func take_tribute_mount(state: Node, animal: CharacterBody3D) -> Dictionary:
+	var mount := _pack(animal)
+	state.wildlife_container.remove_child(animal)
+	animal.queue_free()
+	return mount
+
+
 ## Bond a live mount without a rider to a record.
 static func embed(state: Node, snapshot: Dictionary, animal: CharacterBody3D) -> void:
 	var mount := _pack(animal)

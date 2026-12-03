@@ -274,6 +274,8 @@ static func get_diplomatic_opinion(state: Node, a: int, b: int) -> int:
 static func is_hostile(state: Node, a: int, b: int) -> bool:
 	if a == b:
 		return false
+	if a == Data.NOMADIC_FACTION_ID or b == Data.NOMADIC_FACTION_ID:
+		return a == 0 or b == 0
 	if a == -3 or b == -3 or a == -1 or b == -1:
 		return false
 	if (a == 0 and b == -2) or (a == -2 and b == 0):

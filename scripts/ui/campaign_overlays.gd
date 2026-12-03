@@ -29,6 +29,8 @@ var _recruit_list: VBoxContainer = null
 var _recruit_target_fid: int = -1
 var _recruit_selected_ids: Array[int] = []
 var _recruit_checks: Dictionary = {}
+var _recruit_back: Button
+var _recruit_confirm: Button
 
 var _daily_report_panel: Control
 var _daily_report_box: VBoxContainer = null
@@ -294,7 +296,7 @@ func _build_recruit_modal() -> void:
 	_recruit_list.add_theme_constant_override("separation", 8)
 	_recruit_panel.content.add_child(_recruit_list)
 
-	var back_btn := Look.button("Back", func():
+	_recruit_back = Look.button("Back", func():
 		_recruit_panel.hide()
 		_conquest_target_fid = _recruit_target_fid
 		_recruit_target_fid = -1
@@ -302,12 +304,22 @@ func _build_recruit_modal() -> void:
 		if _conquest_first_choice != null:
 			_conquest_first_choice.grab_focus()
 	)
-	_recruit_panel.footer.add_child(back_btn)
-	var confirm_btn := Look.button("Confirm Disband & Recruit", confirm_disband_recruit, &"PrimaryButton")
-	_recruit_panel.footer.add_child(confirm_btn)
+	_recruit_panel.footer.add_child(_recruit_back)
+	_recruit_confirm = Look.button("Confirm Disband & Recruit", confirm_disband_recruit, &"PrimaryButton")
+	_recruit_panel.footer.add_child(_recruit_confirm)
+
+
+func open_nomadic_recruitment(survivors: Array) -> void:
+	close_daily_report()
+	cover_requested.emit()
+	_open_recruit_modal(GameData.NOMADIC_FACTION_ID, survivors)
 
 
 func _open_recruit_modal(target_fid: int, survivors: Array) -> void:
+	var nomads := target_fid == GameData.NOMADIC_FACTION_ID
+	_recruit_panel.title_label.text = "Recruit Nomadic Survivors" if nomads else "Recruit Fallen Tribe Survivors"
+	_recruit_back.visible = not nomads
+	_recruit_confirm.text = "Confirm Survivors" if nomads else "Confirm Disband & Recruit"
 	_recruit_target_fid = target_fid
 	_recruit_selected_ids.clear()
 	_recruit_checks.clear()
@@ -317,10 +329,13 @@ func _open_recruit_modal(target_fid: int, survivors: Array) -> void:
 
 	var fname: String = str(GameState.factions.get(target_fid, {}).get("name", "Fallen Tribe"))
 	var free_beds: int = maxi(0, GameState.get_housing_capacity(0) - GameState.get_faction_units(0, true).size())
-	var max_pick: int = mini(3, maxi(free_beds, 1))
-	_recruit_subtitle.text = "%s is disbanding. Choose up to %d survivor%s to join your tribe (unselected survivors scatter as roaming nomads)." % [
-		fname, max_pick, "" if max_pick == 1 else "s",
-	]
+	var max_pick := mini(3, free_beds if nomads else maxi(free_beds, 1))
+	if nomads:
+		_recruit_subtitle.text = "The warband has broken. You can welcome up to %d survivors. Anyone you leave behind will go free." % max_pick
+	else:
+		_recruit_subtitle.text = "%s is disbanding. Choose up to %d survivor%s to join your tribe (unselected survivors scatter as roaming nomads)." % [
+			fname, max_pick, "" if max_pick == 1 else "s",
+		]
 
 	for u in survivors:
 		if not is_instance_valid(u) or u.get("is_dead") == true:
@@ -337,7 +352,7 @@ func _open_recruit_modal(target_fid: int, survivors: Array) -> void:
 		if p_tex != null:
 			var pic := TextureRect.new()
 			pic.texture = p_tex
-			pic.custom_minimum_size = Vector2(48, 48)
+			pic.custom_minimum_size = Vector2(128, 128) if nomads else Vector2(48, 48)
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			row.add_child(pic)
@@ -359,6 +374,7 @@ func _open_recruit_modal(target_fid: int, survivors: Array) -> void:
 		pick_btn.toggle_mode = true
 		pick_btn.custom_minimum_size = Vector2(104, 34)
 		pick_btn.text = "Select"
+		pick_btn.disabled = max_pick == 0
 		pick_btn.toggled.connect(func(on: bool):
 			if on:
 				if _recruit_selected_ids.size() >= max_pick:
@@ -374,11 +390,13 @@ func _open_recruit_modal(target_fid: int, survivors: Array) -> void:
 		)
 		row.add_child(pick_btn)
 		_recruit_checks[uid] = pick_btn
-		if _recruit_selected_ids.size() < max_pick and not (u.get("is_child") == true):
+		if not nomads and _recruit_selected_ids.size() < max_pick and not (u.get("is_child") == true):
 			pick_btn.button_pressed = true
 
 	_recruit_count_label.text = "Selected: %d / %d" % [_recruit_selected_ids.size(), max_pick]
 	_recruit_panel.show()
+	if nomads:
+		_recruit_confirm.grab_focus()
 
 
 func confirm_disband_recruit() -> void:
@@ -388,7 +406,9 @@ func confirm_disband_recruit() -> void:
 	_conquest_target_fid = -1
 	_recruit_selected_ids.clear()
 	_recruit_panel.hide()
-	if target_fid > 0:
+	if target_fid == GameData.NOMADIC_FACTION_ID:
+		GameState.nomadic_raids.resolve(GameState, chosen)
+	elif target_fid > 0:
 		GameState.resolve_conquest(target_fid, "DISBAND", chosen)
 	if GameState.campaign_finished or _conquest_panel.visible:
 		return

@@ -52,7 +52,7 @@ func restore_from_save(data: Dictionary) -> void:
 		_mount_acquire_timer = maxf(0.0, float(data["mount_acquire_timer"]))
 
 
-func spawn_colonist(pos: Vector3, lineage: int, gender: int, role: int, is_leader: bool = false, is_child: bool = false, is_caveman: bool = false, custom_name: String = "", archetype: String = "") -> Node:
+func spawn_colonist(pos: Vector3, lineage: int, gender: int, role: int, is_leader: bool = false, is_child: bool = false, is_caveman: bool = false, custom_name: String = "", archetype: String = "", overrides: Dictionary = {}) -> Node:
 	if GameState.units_container == null:
 		return null
 	var u_script := load("res://scripts/entities/human_unit.gd")
@@ -66,7 +66,7 @@ func spawn_colonist(pos: Vector3, lineage: int, gender: int, role: int, is_leade
 		specialty = int(GameState.factions[faction_id].get("weapon_specialty", GameData.WarriorClass.SPEARMAN))
 		tier = int(GameState.factions[faction_id].get("tech_tier", 1))
 
-	unit.setup({
+	var params := {
 		"faction_id": faction_id,
 		"pos": pos,
 		"lineage": lineage,
@@ -82,7 +82,9 @@ func spawn_colonist(pos: Vector3, lineage: int, gender: int, role: int, is_leade
 		"has_equipped_weapon": (role == GameData.Role.WARRIOR or is_leader or is_caveman),
 		"has_armor": is_leader,
 		"unit_name": custom_name,
-	})
+	}
+	params.merge(overrides, true)
+	unit.setup(params)
 	return unit
 
 

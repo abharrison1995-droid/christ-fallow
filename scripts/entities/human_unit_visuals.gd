@@ -47,7 +47,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		col = Color(0.95, 0.25, 0.14)
 	elif unit.is_wounded or unit.faction_id == -3:
 		col = Color(0.65, 0.45, 0.28)
-	elif unit.faction_id >= 0 and GameData.FACTION_COLORS.has(unit.faction_id):
+	elif GameData.FACTION_COLORS.has(unit.faction_id):
 		col = GameData.FACTION_COLORS[unit.faction_id]
 
 	var eff_role: int = unit.role
@@ -81,7 +81,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 			var pilot := CragBornTrial.new()
 			var variant := CragBornTrial.select_body_variant(unit.gender, unit.is_child, unit.unit_id)
 			var regional_override := ""
-			var wants_regional: bool = (not unit.is_leader and not unit.is_caveman and (unit.faction_id in [-1, 1, 2, 3, 4] or unit.faction_id >= 7 or unit.get_meta("use_regional_outfit", false) == true))
+			var wants_regional: bool = (not unit.is_leader and not unit.is_caveman and (unit.faction_id in [GameData.NOMADIC_FACTION_ID, -1, 1, 2, 3, 4] or unit.faction_id >= 7 or unit.get_meta("use_regional_outfit", false) == true))
 			if wants_regional:
 				var chosen_kit: String = str(unit.outfit_kit)
 				if unit.faction_id > 0 and unit.get_meta("use_regional_outfit", false) != true:

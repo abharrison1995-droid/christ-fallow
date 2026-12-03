@@ -104,7 +104,10 @@ enum DiplomaticState {
 	TRIBUTARY,
 }
 
+const NOMADIC_FACTION_ID := -5
+
 const FACTION_COLORS := {
+	NOMADIC_FACTION_ID: Color("#b8875e"),
 	0: Color(0.95, 0.72, 0.20), # Player: Sun Gold
 	1: Color(0.80, 0.24, 0.22), # Crag-Goliaths: Crimson
 	2: Color(0.92, 0.48, 0.14), # Sun-Stalkers: Ember Orange

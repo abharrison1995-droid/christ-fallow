@@ -119,6 +119,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"vassalage": TYPE_DICTIONARY, "migration_system": TYPE_DICTIONARY,
 		"world_history": TYPE_ARRAY, "victory_achieved_once": TYPE_BOOL, "festival_state": TYPE_DICTIONARY,
 		"weather": TYPE_DICTIONARY,
+		"animal_raid": TYPE_DICTIONARY, "nomadic_raid": TYPE_DICTIONARY,
 	}, false):
 		return {}
 	if save.has("hours_awake") and (float(save["hours_awake"]) < 0.0 or float(save["hours_awake"]) > 24.0):
@@ -243,7 +244,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 	# A snapshot can legitimately have no leader during succession or after defeat.
 	if expected_leader > 0 and saved_leader.is_empty():
 		return {}
-	if not _unpack_travelling_groups(save, seen_unit_ids):
+	if not _unpack_raid_directors(save, live_units) or not _unpack_travelling_groups(save, seen_unit_ids):
 		return {}
 	var valid_sites := _valid_outpost_site_ids()
 	var claimed_sites := {}
@@ -267,6 +268,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 	var bonded_units := {}
 	var bond_counts := {}
 	var livestock_ids := {}
+	if not _unpack_tribute_mounts(save, factions, livestock_ids):
+		return {}
 	var unnumbered_livestock: Array[Dictionary] = []
 	for rider in _recorded_riders(save):
 		if not _unpack_recorded_mount(rider, factions, legacy_clock):
@@ -296,7 +299,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 				var reg_cat: Variant = load("res://scripts/core/regional_wildlife_catalog.gd")
 				if reg_cat != null and not reg_cat.has_species(rspec):
 					return {}
-		if not _unpack_livestock(animal, factions, legacy_clock):
+		if not _unpack_animal_raid(animal) or not _unpack_livestock(animal, factions, legacy_clock):
 			return {}
 		if int(animal.get("owner_faction", -1)) >= 0:
 			if animal.has("livestock_id"):
@@ -494,6 +497,100 @@ static func _unpack_farm_building(building: Dictionary, legacy_clock: bool) -> b
 	return true
 
 
+static func _unpack_raid_directors(save: Dictionary, units: Dictionary) -> bool:
+	var animals: Dictionary = save.get("animal_raid", {})
+	if not _matches(animals, {"remaining": TYPE_FLOAT, "sequence": TYPE_INT, "loot": TYPE_DICTIONARY}, false):
+		return false
+	var beast_loot: Dictionary = animals.get("loot", {})
+	for key in beast_loot:
+		if key not in ["food", "hide", "bone"] or not _matches(beast_loot, {key: TYPE_FLOAT}) or float(beast_loot[key]) < 0.0:
+			return false
+	var nomads: Dictionary = save.get("nomadic_raid", {})
+	if not _matches(nomads, {"remaining": TYPE_FLOAT, "sequence": TYPE_INT, "elapsed": TYPE_FLOAT,
+			"members": TYPE_ARRAY, "pending": TYPE_ARRAY}, false):
+		return false
+	for director: Dictionary in [animals, nomads]:
+		if float(director.get("remaining", 0.0)) < 0.0 or float(director.get("remaining", 0.0)) > 1200.0 \
+				or int(director.get("sequence", 0)) < 0 or float(director.get("sequence", 0)) > 2147483647.0:
+			return false
+	var elapsed := float(nomads.get("elapsed", 0.0))
+	if elapsed < 0.0 or elapsed > 125.0:
+		return false
+	var seen := {}
+	for key: String in ["members", "pending"]:
+		var ids: Array = nomads.get(key, [])
+		if ids.size() > 5:
+			return false
+		var normalized: Array[int] = []
+		for id in ids:
+			if not _matches({"id": id}, {"id": TYPE_INT}) or not units.has(int(id)) or seen.has(int(id)):
+				return false
+			var unit: Dictionary = units[int(id)]
+			var faction := int(unit["faction_id"])
+			var downed: bool = faction == -3 and int(unit.get("original_faction_id", 0)) == GameData.NOMADIC_FACTION_ID \
+				and unit.get("is_wounded") == true
+			if not downed and (key == "pending" or faction != GameData.NOMADIC_FACTION_ID \
+					or unit.get("is_raiding") != true or unit.get("is_wounded") == true):
+				return false
+			if int(unit.get("original_faction_id", 0)) != GameData.NOMADIC_FACTION_ID or float(unit["hp"]) <= 0.0 \
+					or int(unit.get("role", -1)) != GameData.Role.WARRIOR or unit["is_leader"] == true \
+					or unit.get("is_player_controlled") == true or unit.get("is_child") == true or unit.get("is_caveman") == true:
+				return false
+			seen[int(id)] = true
+			normalized.append(int(id))
+		if nomads.has(key):
+			nomads[key] = normalized
+	if not (nomads.get("members", []) as Array).is_empty() and not (nomads.get("pending", []) as Array).is_empty():
+		return false
+	for uid: int in units:
+		var unit: Dictionary = units[uid]
+		var nomad := int(unit["faction_id"]) == GameData.NOMADIC_FACTION_ID \
+			or int(unit.get("original_faction_id", 0)) == GameData.NOMADIC_FACTION_ID
+		if nomad and not seen.has(uid):
+			return false
+	return true
+
+
+static func _unpack_animal_raid(animal: Dictionary) -> bool:
+	if not _matches(animal, {"is_raiding": TYPE_BOOL, "is_rare_alpha": TYPE_BOOL}, false):
+		return false
+	var raiding: bool = animal.get("is_raiding") == true
+	if raiding and (int(animal.get("owner_faction", -1)) != -1 or not animal.has("raid_target_pos")):
+		return false
+	if animal.has("raid_target_pos"):
+		var raw: Variant = animal["raid_target_pos"]
+		if not (raw is Array or raw is Vector3):
+			return false
+		var target: Variant = _position(raw)
+		if not raiding or target == null or not (target as Vector3).is_finite():
+			return false
+		animal["raid_target_pos"] = target
+	return true
+
+
+static func _unpack_tribute_mounts(save: Dictionary, factions: Dictionary, taken: Dictionary) -> bool:
+	for group: Dictionary in (save.get("travelling_groups", {}) as Dictionary).get("groups", {}).values():
+		if not group.has("tribute_mount"):
+			continue
+		var mount: Variant = group["tribute_mount"]
+		if not _matches(mount, {"animal_type": TYPE_STRING, "hp": TYPE_FLOAT, "owner_faction": TYPE_INT,
+				"livestock_id": TYPE_INT, "bonded_rider_id": TYPE_INT, "training_feeds": TYPE_INT}) \
+				or group.get("finished") == true or group.get("parley_done") != true or group["leg"] != "back" \
+				or int(mount["owner_faction"]) != int(group["home_fid"]) or not Farming.MOUNTS.has(mount["animal_type"]) \
+				or not _unpack_livestock(mount, factions, false):
+			return false
+		var id := int(mount["livestock_id"])
+		if taken.has(id) or int(mount["bonded_rider_id"]) != 0 or int(mount.get("rider_unit_id", 0)) != 0 \
+				or float(mount["hp"]) <= 0.0 or float(mount.get("maturity_remaining", 0.0)) != 0.0 \
+				or int(mount["training_feeds"]) != Farming.MOUNT_TRAINING or mount.has("pen_position") \
+				or mount.has("home_pos") or mount.has("pos") or mount.get("flight_state", "grounded") != "grounded" \
+				or not _unpack_animal_raid(mount) or mount.get("is_raiding") == true:
+			return false
+		mount["livestock_id"] = id
+		taken[id] = true
+	return true
+
+
 static func _unpack_livestock(animal: Dictionary, factions: Dictionary, legacy_clock: bool) -> bool:
 	if not _matches(animal, {"owner_faction": TYPE_INT, "maturity_remaining": TYPE_FLOAT,
 		"training_feeds": TYPE_INT, "rider_unit_id": TYPE_INT, "tame_cooldown": TYPE_FLOAT,
@@ -640,7 +737,8 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 
 static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 	var u_fid: int = int(unit["faction_id"])
-	var valid_u_fid: bool = (u_fid in range(-3, 7)) or (u_fid >= 7 and (factions.is_empty() or factions.has(u_fid)))
+	var valid_u_fid: bool = u_fid == GameData.NOMADIC_FACTION_ID or u_fid in range(-3, 7) \
+		or (u_fid >= 7 and (factions.is_empty() or factions.has(u_fid)))
 	if not _matches(unit, UNIT_FIELDS, false) or not valid_u_fid:
 		return false
 	if unit.get("is_shaman") == true:
@@ -694,10 +792,12 @@ static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 	if unit.has("captive_missed_rations"):
 		unit["captive_missed_rations"] = captive_missed
 	var downed_by := int(unit.get("downed_by_faction", -3))
-	var valid_orig_fid: bool = int(unit.get("original_faction_id", -1)) in range(7) \
-		or (feral_state == "subdued" and int(unit.get("original_faction_id", -99)) == -1)
-	if downed_by != -3 and (not downed_by in range(-2, 7) or unit.get("is_wounded") != true or int(unit["faction_id"]) != -3
-			or not valid_orig_fid):
+	var orig := int(unit.get("original_faction_id", -1))
+	var valid_orig_fid := orig in range(7) or (orig >= 7 and (factions.is_empty() or factions.has(orig))) \
+		or orig == GameData.NOMADIC_FACTION_ID or (feral_state == "subdued" and orig == -1)
+	var valid_attacker := downed_by in range(-2, 7) or (downed_by >= 7 and (factions.is_empty() or factions.has(downed_by))) \
+		or downed_by == GameData.NOMADIC_FACTION_ID
+	if downed_by != -3 and (not valid_attacker or unit.get("is_wounded") != true or u_fid != -3 or not valid_orig_fid):
 		return false
 	if not int(unit.get("hungry_days", 0)) in range(3):
 		return false
@@ -855,7 +955,14 @@ static func _unpack_travelling_groups(save: Dictionary, seen_unit_ids: Dictionar
 		if not gd["kind"] in ["raid", "porter", "tribute", "scout", "trade"]:
 			return false
 		if not _matches(gd, {"return_cargo": TYPE_DICTIONARY, "return_delivered": TYPE_BOOL,
-				"trade_exchanged": TYPE_BOOL, "route_pending": TYPE_BOOL}, false):
+				"trade_exchanged": TYPE_BOOL, "route_pending": TYPE_BOOL, "parley_done": TYPE_BOOL,
+				"parley_pending": TYPE_BOOL, "tribute_mount": TYPE_DICTIONARY}, false):
+			return false
+		if (gd.has("parley_done") or gd.has("parley_pending") or gd.has("tribute_mount")) \
+				and (gd["kind"] != "raid" or int(gd["target_fid"]) != 0 or int(gd["home_fid"]) <= 0 or int(gd["home_fid"]) == 5):
+			return false
+		if gd.get("parley_pending") == true and (gd.get("parley_done") == true or gd["leg"] != "out" \
+				or gd["state"] != "live" or gd["finished"] == true or gd.get("raiding_engaged") == true or (gd["live_ids"] as Array).is_empty()):
 			return false
 		if gd.has("return_cargo") and not _is_valid_cargo_dict(gd["return_cargo"]):
 			return false
