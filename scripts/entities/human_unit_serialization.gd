@@ -62,6 +62,9 @@ static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> voi
 
 
 static func serialize(unit: CharacterBody3D) -> Dictionary:
+	var saved_position := unit.global_position
+	if is_instance_valid(unit.carried_by):
+		saved_position = GameState.ground_for_overhaul(saved_position)
 	var snapshot := {
 		"unit_id": unit.unit_id,
 		"unit_name": unit.unit_name,
@@ -126,7 +129,7 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 		"travel_group_id": unit.travel_group_id,
 		"travel_target": CampaignSave.pack_position(unit.travel_target),
 		"recruit_perks_mult": unit._recruit_perks_mult,
-		"pos": CampaignSave.pack_position(unit.global_position),
+		"pos": CampaignSave.pack_position(saved_position),
 	}
 	if unit.bonded_mount_id > 0:
 		snapshot["bonded_mount_id"] = unit.bonded_mount_id
@@ -178,5 +181,7 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 		snapshot["household_id"] = unit.household_id
 	if not unit.outfit_kit.is_empty():
 		snapshot["outfit_kit"] = unit.outfit_kit
+	if not unit.curated_outfit_id.is_empty():
+		snapshot["curated_outfit_id"] = unit.curated_outfit_id
 	snapshot["appearance_seed"] = unit.appearance_seed
 	return snapshot

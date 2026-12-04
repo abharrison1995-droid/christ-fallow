@@ -13,6 +13,9 @@ const _STRAP_ROT := Vector3(-18.0, 26.0, -6.0)
 
 static var _scene_cache: Dictionary = {}
 
+const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
+
+var _bow_arrow: Node3D
 var _right_pivot: Node3D = null
 var _left_pivot: Node3D = null
 var _spear_mount: Node3D = null
@@ -172,6 +175,15 @@ func setup_for_leader(leader: Node) -> void:
 	_left_pivot.rotation_degrees = _REST_LEFT_ROT
 	add_child(_left_pivot)
 	_build_forearm(_left_pivot, skin_mat, cuff_mat, strap_mat, -1.0, armored, unarmed)
+	if eff_w_id == "HUNTING_BOW":
+		_spear_mount.reparent(_left_pivot, false)
+		_spear_mount.position = Vector3(0.0, 0.008, -0.02)
+		_spear_mount.basis = BowPose.bow_basis(Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * 0.54)
+		BowPose.set_string(_spear_mount, BowPose.REST_NOCK)
+		_bow_arrow = _load_gear_or_fallback(wdef["glb_path"], trim_col, tier, false)
+		_bow_arrow.name = "HeldArrow"
+		_right_pivot.add_child(_bow_arrow)
+		_bow_arrow.hide()
 	var offhand: Dictionary = GameData.OFFHAND_DEFS.get(_built_offhand_id, {})
 	var offhand_path: String = wdef["offhand_glb"] if w_id == "FLINT_DIRK" else str(offhand.get("glb_path", ""))
 	if not offhand_path.is_empty():
@@ -447,6 +459,31 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 	_idle_settled = reduced_motion and not melee_pose and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active and not javelin_reloading
 
 
+func pose_hunting_bow(pull: float, recoil: float) -> void:
+	if _bow_arrow == null:
+		return
+	_bow_arrow.visible = pull >= 0.0 and recoil < 0.0
+	if pull < 0.0:
+		_spear_mount.position = Vector3(0.0, 0.008, -0.02)
+		_spear_mount.basis = BowPose.bow_basis(Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * 0.54)
+		BowPose.set_string(_spear_mount, BowPose.REST_NOCK)
+		return
+	var limbs := BowPose.bow_basis(Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * 0.54)
+	var rest := Vector3(-0.075, -0.11, -0.63)
+	var grip := rest - limbs * BowPose.ARROW_REST
+	var nock := rest + Vector3.BACK * lerpf(0.10, 0.35, smoothstep(0.0, 1.0, pull))
+	var hand_grip := Vector3(0.0, 0.008, -0.02)
+	_left_pivot.position = grip - _left_pivot.basis * hand_grip
+	_right_pivot.position = nock - _right_pivot.basis * hand_grip + Vector3.RIGHT * maxf(0.0, recoil) * 0.11
+	var shaft := BowPose.arrow_basis(Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * 0.54)
+	_spear_mount.transform = _left_pivot.transform.affine_inverse() * Transform3D(limbs, grip)
+	_bow_arrow.transform = _right_pivot.transform.affine_inverse() * Transform3D(shaft, nock - shaft * BowPose.ARROW_NOCK)
+	var string_nock := limbs.inverse() * (nock - grip)
+	if recoil >= 0.0:
+		string_nock = string_nock.lerp(BowPose.REST_NOCK, smoothstep(0.0, 0.62, recoil))
+	BowPose.set_string(_spear_mount, string_nock)
+
+
 static func _ease_out(t: float) -> float:
 	var c := clampf(t, 0.0, 1.0)
 	return 1.0 - (1.0 - c) * (1.0 - c)
@@ -568,6 +605,7 @@ func _clear_children() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
+	_bow_arrow = null
 	_right_pivot = null
 	_left_pivot = null
 	_spear_mount = null

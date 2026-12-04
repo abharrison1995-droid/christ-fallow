@@ -143,6 +143,17 @@ func run() -> void:
 	check(not _game.world_node.is_psx_filter_enabled(), "title preferences applied to new world")
 	check(_game.factions[0]["name"] == "QA Fallow" and _game.factions[0]["primary_lineage"] == _data.Lineage.GOLIATH, "setup values reach campaign")
 	await screenshot("05-opening-hud")
+	var icons := {}
+	for state: int in range(4):
+		_game.weather_system.set_weather(state)
+		hud._update_top_bar()
+		var pill: Button = hud._weather_pill_btn
+		check(pill.icon != null and pill.text.contains(_game.get_weather_name()) and pill.size.x < 250.0,
+			"Weather HUD shows a recognized icon and weather label at the selected UI scale")
+		icons[pill.icon] = true
+	check(icons.size() == 4, "The four weather states have distinct shipped-style line icons")
+	await screenshot("05b-storm-hud")
+	_game.weather_system.set_weather(0)
 	var start_time: float = _game.bandit_grace_remaining
 	var initial: int = _game.get_faction_units(0).size()
 	key(KEY_B)

@@ -4,6 +4,11 @@ extends RefCounted
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
+const WEATHER_ICONS := [
+	preload("res://assets/ui/icons/weather_clear.svg"), preload("res://assets/ui/icons/weather_overcast.svg"),
+	preload("res://assets/ui/icons/weather_rain.svg"), preload("res://assets/ui/icons/weather_storm.svg"),
+]
+
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const MinimapWidget = preload("res://scripts/ui/minimap_widget.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
@@ -271,6 +276,8 @@ static func build_top_bar(hud: Control) -> void:
 			hud._overlays.open_daily_report()
 	)
 	hud._weather_pill_btn.add_theme_font_size_override("font_size", 11)
+	hud._weather_pill_btn.add_theme_constant_override("icon_max_width", 15)
+	hud._weather_pill_btn.icon = WEATHER_ICONS[0]
 	hud._weather_pill_btn.tooltip_text = "Season & Weather — Click to open the Morning Tribal Report"
 	hud._weather_pill_btn.pressed.connect(func(): hud._weather_pill_btn.release_focus())
 	hud._status_pills_bar.add_child(hud._weather_pill_btn)
@@ -1070,8 +1077,10 @@ static func update_clock(hud: Control) -> void:
 		hud._status_pills_bar.visible = hud._top_bar.visible and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
 	if is_instance_valid(hud._weather_pill_btn):
 		if GameState.is_festival_day():
+			hud._weather_pill_btn.icon = null
 			hud._weather_pill_btn.text = "%s · %s" % [GameState.festival_day_label(), GameState.festival_name()]
 		else:
+			hud._weather_pill_btn.icon = WEATHER_ICONS[int(GameState.weather_system.weather_type)]
 			hud._weather_pill_btn.text = "%s · %s" % [GameState.get_season_name(), GameState.get_weather_name()]
 	if is_instance_valid(hud._exhaustion_pill) and is_instance_valid(hud._exhaustion_pill_lbl):
 		if GameState.is_exhausted:
@@ -1276,7 +1285,8 @@ static func update_squad_bar(hud: Control) -> void:
 		hud._leader_name_label.tooltip_text = leader.unit_name
 		var weapon := GameData.resolve_weapon_def(leader.get_equipped_weapon_id(), leader.role, leader.warrior_class, true, false)
 		hud._leader_weapon_label.text = str(weapon.get("name", "Unarmed"))
-		hud._leader_weapon_label.tooltip_text = hud._leader_weapon_label.text
+		hud._leader_weapon_label.tooltip_text = ("Hold LMB to draw. Release LMB to shoot. Right-click to cancel."
+			if weapon.get("id") == "HUNTING_BOW" else hud._leader_weapon_label.text)
 		hud._leader_hp_label.text = "%d / %d HP" % [ceili(leader.hp), ceili(leader.max_hp)]
 		hud._leader_hp_bar.max_value = leader.max_hp
 		hud._leader_hp_bar.value = leader.hp

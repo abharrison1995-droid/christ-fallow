@@ -182,6 +182,11 @@ var partner_id: int = -1
 var parent_ids: Array[int] = []
 var children_ids: Array[int] = []
 var household_id: int = 0
+var curated_outfit_id := ""
+var village_emote := ""
+var village_emote_seconds := 0.0
+var carried_child: CharacterBody3D
+var carried_by: CharacterBody3D
 var outfit_kit: String = ""
 var appearance_seed: int = 1
 
@@ -306,6 +311,9 @@ var _footwork_strafe_sign := 1.0
 var _tactical_think_cd := 0.0
 var _tactical_slot_goal := Vector3.INF
 var _tactical_move_vel := Vector3.ZERO
+var bow_aim_point := Vector3.INF
+var bow_draw_ratio := -1.0
+var bow_recoil_time := -1.0
 var _ranged_aim_remaining := 0.0
 var _ranged_aim_target: Node = null
 var _ragdoll_requested := false
@@ -464,7 +472,7 @@ func setup(p_params: Dictionary) -> void:
 	home_hut_pos = p_params.get("home_hut_pos", Vector3.ZERO)
 	bed_slot_index = int(p_params.get("bed_slot_index", -1))
 	relax_activity = ""
-	GenerationsSystem.initialize_profile(self, p_params)
+	GenerationsSystem.initialize_profile(self, p_params, GameState.valley_layout)
 	is_shaman = p_params.get("is_shaman") == true
 	_festival_attending = false
 	_relax_timer = 0.0
@@ -509,7 +517,31 @@ func _unregister_from_index() -> void:
 	GameState.spatial_index.unregister_unit(self)
 
 
+func release_family_carry() -> void:
+	var child := carried_child
+	carried_child = null
+	if village_emote == "CARRY_CHILD":
+		village_emote = ""
+		village_emote_seconds = 0.0
+	if is_instance_valid(child) and child.carried_by == self:
+		child.carried_by = null
+		if child.is_inside_tree() and not child.is_queued_for_deletion():
+			var grounded := GameState.ground_for_overhaul(child.global_position)
+			child.global_position = grounded
+			child.velocity = Vector3.ZERO
+			GameState.spatial_index.update_unit(child)
+	if is_instance_valid(carried_by):
+		var adult := carried_by
+		carried_by = null
+		adult.release_family_carry()
+		if is_inside_tree() and not is_queued_for_deletion():
+			global_position = GameState.ground_for_overhaul(global_position)
+			velocity = Vector3.ZERO
+			GameState.spatial_index.update_unit(self)
+
+
 func _exit_tree() -> void:
+	release_family_carry()
 	if is_instance_valid(_bonded_mount):
 		GroundRiding.release(self)
 	if _overhaul_route != null:
@@ -631,16 +663,17 @@ func get_voice_pitch() -> float:
 	return pitch * lerpf(0.96, 1.04, spread)
 
 
-func play_voice(cue: String) -> void:
+func play_voice(cue: String) -> bool:
 	var now := Time.get_ticks_msec()
 	var interaction := cue == "voice_interact"
 	var next_voice := _next_interaction_voice_ms if interaction else _next_hit_voice_ms
 	if is_dead or now < next_voice or not SoundManager.play_unit_voice(cue, self):
-		return
+		return false
 	if interaction:
 		_next_interaction_voice_ms = now + 1500
 	else:
 		_next_hit_voice_ms = now + 600
+	return true
 
 
 func set_first_person_view(active: bool) -> void:
@@ -1127,6 +1160,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		return
 	if GameState.has_truce(faction_id, attacker_faction):
 		return
+	if amount > 0.0:
+		release_family_carry()
 	var total_armor := armor + _buff_armor_bonus
 	var mitigated := UnitStats.mitigated_damage(amount, total_armor)
 	var damage_type := int(weapon.get("damage_type", -1))
@@ -1339,6 +1374,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		violent_death: bool = false, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead:
 		return
+	release_family_carry()
 	_npc_melee_swing = null
 	_ragdoll_requested = violent_death and _skinned_trial != null \
 		and HumanRagdoll.is_near_detail_source(self, GameState.get_faction_leader(0))
@@ -1637,6 +1673,16 @@ func _physics_process(delta: float) -> void:
 		return
 	if bonded_mount_id > 0:
 		GroundRiding.maintain(self)
+	village_emote_seconds = maxf(0.0, village_emote_seconds - delta)
+	if village_emote_seconds <= 0.0:
+		if carried_child != null:
+			release_family_carry()
+		village_emote = ""
+	if is_instance_valid(carried_by):
+		if is_child and not is_out_of_commission() and not is_staggered():
+			Visuals.present_carried_child(self, delta)
+			return
+		release_family_carry()
 	var sim_dt := delta
 	var move_dt := delta
 	var nav_fast := GameState.get_overhaul_navigation()
@@ -1755,6 +1801,9 @@ func _physics_process(delta: float) -> void:
 			_adult_rig_requested = true
 			_request_adult_rig()
 		if growth_progress >= 1.0:
+			release_family_carry()
+			life_stage = GenerationsSystem.LifeStage.ADULT
+			age_years = maxi(age_years, GenerationsSystem.ADULT_AGE)
 			is_child = false
 			_rebuild_visual()
 			GameState.apply_recruit_perks(faction_id, self)
@@ -1926,6 +1975,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		_process_tribal_ai(sim_dt)
 
+	if carried_child != null and (_work_activity != UnitAIRoutines.WorkActivity.IDLE or _mounted \
+			or is_staggered() or not relax_activity.begins_with("RELAX_")):
+		release_family_carry()
 	if _work_activity != UnitAIRoutines.WorkActivity.GATHER and typeof(_target_node) != TYPE_NIL:
 		_target_node = null
 
@@ -2219,6 +2271,22 @@ func _engage_building(b: Node) -> void:
 
 func _execute_attack_on(target: Node) -> void:
 	UnitCombatAI.execute_attack_on(self, target)
+
+
+func hunting_bow_origin(aim: Vector3, draw: float) -> Vector3:
+	if _skinned_trial is CragBornTrial and get_equipped_weapon_id() == "HUNTING_BOW":
+		var origin: Vector3 = _skinned_trial.pose_hunting_bow(aim, draw, -1.0, _mounted)
+		if origin != Vector3.INF:
+			return origin
+	return global_position + Vector3(0.0, 1.4 + _rider_lift, 0.0)
+
+
+func show_bow_release(aim: Vector3, draw: float) -> void:
+	bow_aim_point = aim
+	bow_draw_ratio = draw
+	bow_recoil_time = 0.0
+	if _skinned_trial is CragBornTrial:
+		_skinned_trial.release_hunting_bow()
 
 
 func _fire_arrow_at(aim_pos: Vector3, dmg: float) -> void:

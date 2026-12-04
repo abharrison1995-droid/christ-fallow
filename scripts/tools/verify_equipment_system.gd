@@ -2,6 +2,7 @@ extends SceneTree
 ## Forward+ verification suite for Phase 7 (Weapons & Armor Equipment System).
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
 
+const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const APPROVED_KNOCKBACK := {
@@ -81,6 +82,135 @@ func _has_label(scope: Node, fragments: Array[String]) -> bool:
 		if label.is_visible_in_tree() and fragments.all(func(part): return label.text.contains(part)):
 			return true
 	return false
+
+
+func _bow_mouse(position: Vector2, button: MouseButton, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	event.position = position
+	event.global_position = position
+	root.push_input(event, true)
+
+
+func _verify_hunting_bow(leader: CharacterBody3D, player: Node, first_person: bool) -> void:
+	var label := "First-person" if first_person else "Third-person"
+	var cursor := root.get_visible_rect().size * 0.5
+	if first_person:
+		player.fp_pitch = 0.0
+		player._update_camera(0.0)
+	else:
+		var ahead: Vector3 = -player.camera.global_basis.z
+		ahead.y = 0.0
+		var ground: Vector3 = _state.ground_for_overhaul(leader.global_position + ahead.normalized() * 8.0)
+		cursor = player.camera.unproject_position(ground)
+	var aim_motion := InputEventMouseMotion.new()
+	aim_motion.position = cursor
+	aim_motion.global_position = cursor
+	root.push_input(aim_motion, true)
+	var trial: Node3D = leader._skinned_trial
+	var sound: Node = root.get_node("SoundManager")
+	var nearby: Array[Node] = []
+	for group: Node in [_state.units_container, _state.wildlife_container]:
+		for body: Node3D in group.get_children():
+			if body != leader and body.global_position.distance_squared_to(leader.global_position) <= 32.0 ** 2 and body.is_physics_processing():
+				nearby.append(body)
+				body.set_physics_process(false)
+	player._attack_cd = 0.0
+	var shots: Array[Node] = _state.projectiles_container.get_children()
+	leader._stun_remaining = 0.0
+	leader._stagger_remaining = 0.0
+	leader._knockback_vel = Vector3.ZERO
+	player._chieftain_combat.cancel()
+	_bow_mouse(cursor, MOUSE_BUTTON_LEFT, true)
+	print("Hunting Bow ", label, " cursor=", cursor, " allow=", player._can_use_melee(), " hover=", player._is_pointer_over_ui(),
+		" drawing=", player._bow_drawing, " dash=", player._dash_timer, " weapon=", leader.get_equipped_weapon_id())
+	for i in range(31):
+		await physics_frame
+	check(player._bow_drawing and leader.bow_draw_ratio >= 0.99 and _new_bow_shots(leader, shots).is_empty(),
+		label + " LMB draws to full tension without spawning a shot")
+	var bow: Node3D = trial._held_bow
+	var arrow: Node3D = trial._held_arrow
+	var string_nock: Vector3 = bow.get_meta("nock", BowPose.REST_NOCK)
+	var world_nock := bow.to_global(string_nock)
+	var left: Vector3 = trial._skeleton.to_global(trial._skeleton.get_bone_global_pose(trial._skeleton.find_bone("Hand.L")).origin)
+	var right: Vector3 = trial._skeleton.to_global(trial._skeleton.get_bone_global_pose(trial._skeleton.find_bone("Hand.R")).origin)
+	var shaft := (arrow.to_global(BowPose.ARROW_TIP) - world_nock).normalized()
+	var desired: Vector3 = (leader.bow_aim_point - world_nock).normalized()
+	print("Hunting Bow ", label, " nock=", world_nock.distance_to(arrow.to_global(BowPose.ARROW_NOCK)),
+		" side=", string_nock.z, " dot=", shaft.dot(desired), " vertical=", bow.global_basis.y.normalized().dot(Vector3.UP))
+	check(world_nock.distance_to(arrow.to_global(BowPose.ARROW_NOCK)) < 0.025 and absf(string_nock.z - BowPose.ARROW_REST.z) < 0.02
+		and absf(string_nock.y - BowPose.ARROW_REST.y) < 0.02
+		and shaft.dot(desired) > 0.98 and bow.global_basis.y.normalized().dot(Vector3.UP) > 0.8,
+		label + " arrow follows the string through the upright bow and along aim")
+	check(left.distance_to(bow.global_position) < 0.025 and right.distance_to(world_nock) < 0.03,
+		label + " world rig keeps the bow grip and string nock in their respective hands")
+	if first_person:
+		var vm: Node3D = player._fp_viewmodel
+		var screen_bow: Node3D = vm._spear_mount
+		var screen_arrow: Node3D = vm._bow_arrow
+		var fp_nock: Vector3 = screen_bow.to_global(screen_bow.get_meta("nock"))
+		check(screen_bow.get_parent() == vm._left_pivot and screen_arrow.get_parent() == vm._right_pivot
+			and vm._right_pivot.to_global(Vector3(0.0, 0.008, -0.02)).distance_to(fp_nock) < 0.02
+			and screen_arrow.to_global(BowPose.ARROW_NOCK).distance_to(fp_nock) < 0.02,
+			"Camera viewmodel places the nocked arrow in the right hand and bow in the left")
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--out-dir="):
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(arg.trim_prefix("--out-dir=").path_join("bow-%s.png" % label.to_lower()))
+			break
+	_bow_mouse(cursor, MOUSE_BUTTON_RIGHT, true)
+	_bow_mouse(cursor, MOUSE_BUTTON_RIGHT, false)
+	_bow_mouse(cursor, MOUSE_BUTTON_LEFT, false)
+	check(not player._bow_drawing and leader.bow_draw_ratio < 0.0 and _new_bow_shots(leader, shots).is_empty(),
+		label + " right-click cancels a full draw without releasing a projectile")
+	_bow_mouse(cursor, MOUSE_BUTTON_LEFT, true)
+	_bow_mouse(cursor, MOUSE_BUTTON_LEFT, false)
+	check(_new_bow_shots(leader, shots).is_empty() and player._bow_release_queued,
+		label + " tap queues a release while the arrow is drawn")
+	sound.reset_telemetry()
+	player._update_hunting_bow(BowPose.MINIMUM_DRAW_SECONDS + 0.01)
+	var after := _new_bow_shots(leader, shots)
+	var projectile: Node3D = after.front() if not after.is_empty() else null
+	print("Hunting Bow ", label, " new shots=", after.size(), " recoil=", leader.bow_recoil_time,
+		" hidden=", not arrow.visible, " sound=", sound.get_cue_play_count("bow_release"),
+		" release offset=", projectile.global_position.distance_to(arrow.global_position) if projectile != null else INF)
+	check(after.size() == 1 and projectile != null and projectile.proj_type == "ARROW" and projectile.shooter == leader
+		and projectile.global_position.distance_to(arrow.global_position) < 0.07
+		and leader.bow_recoil_time == 0.0 and not arrow.visible and sound.get_cue_play_count("bow_release") == 1,
+		label + " release hides the held arrow, spawns it at the shaft and plays one cue on the same frame")
+	player._update_hunting_bow(1.0)
+	check(_new_bow_shots(leader, shots).size() == 1, label + " recovery cannot produce a second shot")
+	if projectile != null:
+		projectile.queue_free()
+	for body: Node in nearby:
+		if is_instance_valid(body):
+			body.set_physics_process(true)
+	await frames(2)
+
+
+func _new_bow_shots(leader: Node, old_shots: Array[Node]) -> Array[Node]:
+	return _state.projectiles_container.get_children().filter(func(projectile: Node) -> bool:
+		return projectile.shooter == leader and projectile.proj_type == "ARROW" and projectile not in old_shots)
+
+
+func _verify_curated_gear() -> void:
+	var ctrl: Node = _state.faction_controllers[0]
+	var camp: Vector3 = _state.valley_layout.camp_position(0)
+	var elder: CharacterBody3D = ctrl.spawn_colonist(camp + Vector3(8, 0, 4), GameData.Lineage.CRAG_BORN,
+		GameData.Gender.MALE, GameData.Role.FORAGER, false, false, false, "Curated Elder", "",
+		{"curated_outfit_id": "cinder_veil", "appearance_seed": 14, "age_years": 64})
+	var rig: Node3D = elder._skinned_trial
+	check(rig != null and rig.get_child(0).scene_file_path.ends_with("cinder_veil_man.glb")
+		and rig._skeleton.has_node("Fringe") and rig._skeleton.has_node("ElderMedallion") and rig._skeleton.has_node("ElderStaff"),
+		"Curated living elder has the authored outfit, fringe and ordinary insignia")
+	elder.is_shaman = true
+	elder.set_role_and_class(GameData.Role.SHAMAN)
+	rig = elder._skinned_trial
+	check(rig != null and not rig._skeleton.has_node("ElderStaff") and not rig._skeleton.has_node("ElderMedallion")
+		and rig._skeleton.has_node("Weapon"), "Consecrated presentation keeps the Shaman's own staff and insignia")
+	elder.get_parent().remove_child(elder)
+	elder.queue_free()
 
 
 func _select_option_by_meta(opt: OptionButton, target_meta: String) -> bool:
@@ -371,15 +501,8 @@ func _run() -> void:
 	check(leader.is_ranged_weapon and leader.projectile_type == "ARROW" and float(leader.attack_range) >= 17.5,
 		"HUNTING_BOW sets ranged ARROW mode with >=17.5m range")
 
-	# Leader fires BOW in 3rd-person
-	pc._attack_cd = 0.0
-	var proj_before: int = _state.projectiles_container.get_child_count()
-	pc._try_melee_cleave(false)
-	var proj_after: int = _state.projectiles_container.get_child_count()
-	check(proj_after == proj_before + 1, "Leader HUNTING_BOW 3rd-person attack spawns projectile")
-	if proj_after > proj_before:
-		var arrow: Node = _state.projectiles_container.get_child(proj_after - 1)
-		check(str(arrow.get("proj_type")) == "ARROW" and arrow.get("shooter") == leader, "Spawned projectile is Leader's ARROW")
+	await _verify_hunting_bow(leader, pc, false)
+	_verify_curated_gear()
 
 	# Warrior fires BOW via UnitCombatAI
 	_state.equip_unit_weapon(leader, "GREAT_SPEAR")
@@ -449,12 +572,7 @@ func _run() -> void:
 	check(vm.get("_built_weapon_id") == "HUNTING_BOW" and vm.get("_built_armor_id") == "OBSIDIAN_PLATE",
 		"FirstPersonViewmodel updates mid-POV to HUNTING_BOW + OBSIDIAN_PLATE")
 	_verify_fp_meshes_hidden(leader, "Mid-POV Bow + Obsidian Plate")
-	pc._attack_cd = 0.0
-	var fp_proj_before: int = _state.projectiles_container.get_child_count()
-	pc._try_melee_cleave(false)
-	var fp_proj_after: int = _state.projectiles_container.get_child_count()
-	check(fp_proj_after == fp_proj_before + 1 and str(_state.projectiles_container.get_child(fp_proj_after - 1).get("proj_type")) == "ARROW",
-		"First-Person HUNTING_BOW fires ARROW projectile")
+	await _verify_hunting_bow(leader, pc, true)
 
 	# Swap mid-POV to WAR_CLUB + NONE, then FLINT_DIRK + PELT_MANTLE, then OBSIDIAN_CLEAVER + HIDE_TUNIC
 	for pair in [["WAR_CLUB", "NONE"], ["FLINT_DIRK", "PELT_MANTLE"], ["OBSIDIAN_CLEAVER", "HIDE_TUNIC"]]:
@@ -854,13 +972,18 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 			var before: int = _state.projectiles_container.get_child_count()
 			var prior_training: float = attacker.training_xp
 			_unit_combat_ai.execute_attack_on(attacker, defender)
+			var impact_direction := Vector3.RIGHT
 			if weapon["is_ranged"]:
+				if weapon_id == "HUNTING_BOW" and _state.projectiles_container.get_child_count() > before:
+					var shot: Node3D = _state.projectiles_container.get_child(before)
+					var flight: Vector3 = shot.velocity
+					impact_direction = Vector3(flight.x, 0.0, flight.z).normalized()
 				check(attacker.training_xp == prior_training, "%s launch leaves Training XP pending" % weapon_id)
 				_fly_new_projectile(before)
 				check(attacker.training_xp > prior_training, "%s contact awards Training XP" % weapon_id)
 			var full_push: bool = roll == low_roll and approved.x > 0.0
 			_check_push(defender, approved.y if full_push else FLINCH_FORCE, full_push,
-				"%s on a %s roll" % [weapon_id, "low" if roll == low_roll else "high"])
+				"%s on a %s roll" % [weapon_id, "low" if roll == low_roll else "high"], impact_direction)
 
 	_place_combat_unit(defender, origin + Vector3.RIGHT * 1.4)
 	_reset_hit(defender, low_roll)
@@ -955,10 +1078,10 @@ func _reset_hit(defender: Node, roll_seed: int) -> void:
 	_state._knockback_rng.seed = roll_seed
 
 
-func _check_push(defender: Node, mps: float, staggered: bool, caption: String) -> void:
+func _check_push(defender: Node, mps: float, staggered: bool, caption: String, direction: Vector3 = Vector3.RIGHT) -> void:
 	var push: Vector3 = defender._knockback_vel
 	var expected_stagger := 0.4 if staggered else 0.0
-	check(defender.hp < defender.max_hp and push.is_equal_approx(Vector3.RIGHT * mps)
+	check(defender.hp < defender.max_hp and push.is_equal_approx(direction * mps)
 		and is_equal_approx(defender._stagger_remaining, expected_stagger),
 		"%s pushes %.3f m/s (expected %.3f) with %.2fs stagger" % [caption, push.length(), mps, defender._stagger_remaining])
 

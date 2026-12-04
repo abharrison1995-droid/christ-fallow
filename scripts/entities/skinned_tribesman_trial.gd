@@ -26,6 +26,28 @@ const PROJECTILE_ZONE_VOLUMES := {
 	"Foot": [GameData.HitZone.LEGS, 0.08, Vector3(0.09, 0.14, 0.07)],
 }
 
+const VILLAGE_CLIPS := {
+	"ELDER_IDLE": &"elder_idle", "ELDER_WALK": &"elder_walk", "CHILD_RUN": &"child_run",
+	"CHILD_PLAY_BALL": &"child_play_mini_max", "CHILD_PLAY_DOLL": &"child_play_muse_spark",
+	"CARRY_CHILD": &"carry_child", "RELAX_CHEER": &"emote_cheer", "MOURN": &"emote_mourn",
+	"RITUAL_CHANT": &"shaman_chant", "RAIN_SHELTER": &"shelter_rain", "SHIVER": &"shiver_cold",
+	"DOWNED_CRAWL": &"downed_crawl", "DEATH_FORWARD": &"death_fall_forward", "DEATH_BACK": &"death_fall_back",
+}
+static var _village_library: AnimationLibrary
+
+
+func _attach_village_library() -> void:
+	if _village_library == null:
+		_village_library = AnimationLibrary.new()
+		for id: StringName in VILLAGE_CLIPS.values():
+			var path := "res://assets/models/characters/moves/village/%s.res" % id
+			var clip := load(path) as Animation
+			if clip != null:
+				_village_library.add_animation(id, clip)
+	if not _animation.has_animation_library(&"village"):
+		_animation.add_animation_library(&"village", _village_library)
+
+
 var _animation: AnimationPlayer
 var _skeleton: Skeleton3D
 var _body_materials: Array[ShaderMaterial] = []
@@ -589,6 +611,10 @@ func has_ga_clip(clip_name: StringName) -> bool:
 
 
 func _resolve_clip(anim_state: String) -> StringName:
+	if VILLAGE_CLIPS.has(anim_state):
+		var village_clip := StringName("village/" + str(VILLAGE_CLIPS[anim_state]))
+		if _animation != null and _animation.has_animation(village_clip):
+			return village_clip
 	match anim_state:
 		"WALK", "KITE":
 			return _walk_clip
@@ -662,7 +688,8 @@ func _resolve_clip(anim_state: String) -> StringName:
 func _is_oneshot_clip(clip: StringName) -> bool:
 	return clip == _attack_clip or clip == &"Hit" or clip == &"Death" \
 		or clip == &"ga/Combat_GuardBreak" or clip == &"ga/Combat_BowDraw" \
-		or clip == &"ga/Combat_JavelinThrow" or clip == &"ga/Combat_SlingRelease"
+		or clip == &"ga/Combat_JavelinThrow" or clip == &"ga/Combat_SlingRelease" \
+		or clip in [&"village/emote_cheer", &"village/death_fall_back", &"village/death_fall_forward"]
 
 
 func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0,
@@ -736,8 +763,8 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 				_animation.advance(dt + _deferred_oneshot_time)
 				_deferred_oneshot_time = 0.0
 	else:
-		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if (target_clip == _walk_clip or target_clip == &"ga/Work_Carry" or target_clip == &"ga/Stealth_CrouchWalk") else 1.0
-		var is_loop_deferrable := anim_state in ["IDLE", "WALK", "KITE", "NPC_GUARD", "WOUNDED", "CARRY_HEAVY", "STUNNED", "STALK_CROUCH", "STALK_CROUCH_WALK"] or anim_state.begins_with("WORK_") or anim_state.begins_with("RELAX_")
+		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if (target_clip == _walk_clip or target_clip in [&"village/elder_walk", &"village/child_run", &"village/carry_child"] or target_clip == &"ga/Work_Carry" or target_clip == &"ga/Stealth_CrouchWalk") else 1.0
+		var is_loop_deferrable := anim_state in ["IDLE", "WALK", "ELDER_IDLE", "ELDER_WALK", "CHILD_RUN", "KITE", "NPC_GUARD", "WOUNDED", "CARRY_HEAVY", "STUNNED", "STALK_CROUCH", "STALK_CROUCH_WALK"] or anim_state.begins_with("WORK_") or anim_state.begins_with("RELAX_")
 		if need_start or _animation.current_animation != target_clip:
 			_loop_blend_remaining = LOOP_BLEND_DURATION if _animation.is_playing() else 0.0
 			_animation.play(target_clip, LOOP_BLEND_DURATION)

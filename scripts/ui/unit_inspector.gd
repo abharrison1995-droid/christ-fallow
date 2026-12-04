@@ -289,7 +289,7 @@ func update_live_values() -> void:
 	var ckey := GameData.resolve_class_key(int(u.get("role")), int(u.get("warrior_class")), bool(u.get("is_leader")), bool(u.get("is_caveman")), false)
 	var c_str: String = GameData.CLASS_DEFINITIONS.get(ckey, {}).get("name", "Tribesman")
 	if _insp_portrait != null:
-		_insp_portrait.texture = Portraits.get_portrait(u)
+		Portraits.set_portrait(_insp_portrait, u)
 	_insp_title.text = "%s (%s %s · %s)" % [str(u.get("unit_name")), g_str, l_str, c_str]
 
 	var status_txt := "Loyal (%s)" % GameData.ROLE_NAMES.get(int(u.get("role")), "Worker")

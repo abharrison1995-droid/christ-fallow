@@ -132,6 +132,8 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		fp_viewmodel.show()
 		fp_viewmodel.update_viewmodel(delta, 0.0 if airborne else speed_ratio, mounted, controller._javelin_cd, reduced_motion,
 			controller._chieftain_combat, airborne)
+		fp_viewmodel.pose_hunting_bow(-1.0 if airborne else leader_unit.bow_draw_ratio,
+			leader_unit.bow_recoil_time / FirstPersonViewmodel.BowPose.RECOIL_SECONDS)
 		return
 
 	var distance: float = controller.target_cam_distance

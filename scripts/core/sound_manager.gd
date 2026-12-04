@@ -15,6 +15,7 @@ const COMMAND_CUES := ["bow_release", "javelin_throw", "club_smash", "sling_whiz
 const SFX_DIRECTORY := "res://assets/audio/sfx"
 const VARIANT_MANIFEST := SFX_DIRECTORY + "/variant_groups.json"
 const VOICE_POOL_SIZE := 4
+const ORDER_VOICE_COOLDOWN_MS := 700
 const COMMAND_VOICE_ZOOM := 25.0
 const COMMAND_GRUNT_RADIUS := 25.0
 const VOICE_CUES := ["voice_interact", "voice_hit"]
@@ -97,6 +98,7 @@ const MUSIC_TRACKS := {
 var _ui_pool: Array[AudioStreamPlayer] = []
 var _sfx_3d_pool: Array[AudioStreamPlayer3D] = []
 var _voice_pool: Array[AudioStreamPlayer3D] = []
+var _next_order_voice_ms := 0
 var _ui_cursor: int = 0
 var _sfx_3d_cursor: int = 0
 
@@ -417,6 +419,27 @@ func play_sfx_3d(cue: String, world_pos: Vector3, pitch_jitter: float = 0.08, vo
 	if not _is_headless_audio():
 		player.play()
 	_record_cue_play(cue, now_ms)
+	return true
+
+
+## One nearby speaker represents a squad order. Impacts share the normal four-player voice pool.
+func play_order_acknowledgement(squad: Array[Node]) -> bool:
+	var now := Time.get_ticks_msec()
+	var camera := get_viewport().get_camera_3d()
+	if now < _next_order_voice_ms or camera == null:
+		return false
+	var nearest: Node
+	var distance := INF
+	for unit: Node in squad:
+		if not is_instance_valid(unit) or unit.is_out_of_commission():
+			continue
+		var candidate := camera.global_position.distance_squared_to(unit.get_voice_position())
+		if candidate < distance:
+			nearest = unit
+			distance = candidate
+	if nearest == null or not nearest.play_voice("voice_interact"):
+		return false
+	_next_order_voice_ms = now + ORDER_VOICE_COOLDOWN_MS
 	return true
 
 

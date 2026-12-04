@@ -153,7 +153,8 @@ func _run() -> void:
 		_check(not caption_layer.is_empty() and (caption_layer[0].get_child(0) as Control).theme != null, "Cutscene caption bar inherits the Bone Ledger theme")
 		var hour: float = _state.time_of_day
 		await _frames(180)
-		_check(ceremony._last_beat == 1 and leader._skinned_trial.last_living_pose == "RITUAL_CHANT", "The cinematic reaches the ritual chant on the shared rig")
+		_check(ceremony._last_beat == 1 and leader._skinned_trial.last_living_pose == "RITUAL_CHANT"
+			and leader._skinned_trial._current_clip == &"village/shaman_chant", "The cinematic reaches the authored ritual chant on the shared rig")
 		_check(is_equal_approx(_state.time_of_day, hour), "The world clock remains frozen throughout the rite")
 		await _frames(160)
 		_check(ceremony._last_beat == 2 and ceremony.get_node_or_null("FestivalEmbers") is GPUParticles3D,

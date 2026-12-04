@@ -21,6 +21,15 @@ const MAX_UNIT_LEVEL := 10
 const ELDER_MENTOR_RADIUS := 12.0
 const ELDER_MENTOR_XP_BONUS := 0.25
 
+const CURATED_BY_REGION := {
+	"forest": ["thorn_weave"], "shore": ["foam_line", "tidecaller"], "ridge": ["frost_mane"],
+	"canyon": ["deep_delve"], "peaks": ["frost_mane"], "badlands": ["ember_brand", "magma_scar"],
+	"marsh": ["tidecaller"], "home": ["cinder_veil"],
+}
+const CURATED_OUTFITS := ["cinder_veil", "deep_delve", "ember_brand", "foam_line", "frost_mane",
+	"magma_scar", "thorn_weave", "tidecaller"]
+
+
 const LINEAGE_KITS := {
 	GameData.Lineage.CRAG_BORN: ["flint_clasp", "fleece_wrap", "ochre_seam", "stone_beads"],
 	GameData.Lineage.GOLIATH: ["obsidian_cord", "red_hide", "tusk_toggle", "ash_dust"],
@@ -66,7 +75,7 @@ static func pick_outfit_kit(lineage: int, is_caveman: bool, seed_val: int) -> St
 	return str(kits[posmod(seed_val, kits.size())])
 
 
-static func initialize_profile(unit: Node, data: Dictionary) -> void:
+static func initialize_profile(unit: Node, data: Dictionary, world: RefCounted) -> void:
 	if not is_instance_valid(unit):
 		return
 	var uid: int = int(unit.get("unit_id"))
@@ -76,6 +85,13 @@ static func initialize_profile(unit: Node, data: Dictionary) -> void:
 	if kit.is_empty():
 		kit = pick_outfit_kit(int(unit.get("lineage")), unit.get("is_caveman") == true, unit.appearance_seed)
 	unit.outfit_kit = kit
+	unit.curated_outfit_id = str(data.get("curated_outfit_id", ""))
+	if not data.has("unit_id") and not data.has("curated_outfit_id") and unit.appearance_seed % 3 == 0 \
+			and not unit.is_leader and not unit.is_caveman and unit.archetype.is_empty():
+		var point: Vector3 = data.get("pos", Vector3.ZERO)
+		var region: String = world.source.region_at(Vector2(point.x, point.z)) if world != null else "home"
+		var options: Array = CURATED_BY_REGION.get(region, CURATED_BY_REGION["home"])
+		unit.curated_outfit_id = options[posmod(floori(float(unit.appearance_seed) / 3.0), options.size())]
 
 	if data.has("age_years"):
 		unit.age_years = clampi(int(data["age_years"]), 0, 120)
@@ -215,6 +231,8 @@ static func on_new_day(state: Node) -> Dictionary:
 						state.push_log("%s has grown into an adult!" % str(u.unit_name), "success")
 				elif prev_stage != LifeStage.ELDER and next_stage == LifeStage.ELDER:
 					u.life_stage = LifeStage.ELDER
+					if u.has_method("_rebuild_visual"):
+						u._rebuild_visual()
 					if u.has_method("add_history"):
 						u.add_history("Became a Tribal Elder at %d yrs (Day %d)" % [u.age_years, day])
 					summary["new_elders"] = int(summary["new_elders"]) + 1

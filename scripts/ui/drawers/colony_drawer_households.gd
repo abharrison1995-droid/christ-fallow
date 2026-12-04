@@ -101,7 +101,7 @@ static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -
 	tile.add_child(hb)
 
 	var pic := TextureRect.new()
-	pic.texture = Portraits.get_portrait(unit)
+	Portraits.set_portrait(pic, unit)
 	pic.custom_minimum_size = Vector2(48, 48)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -157,7 +157,7 @@ static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -
 	vb.add_child(top)
 
 	var pic := TextureRect.new()
-	pic.texture = Portraits.get_portrait(unit)
+	Portraits.set_portrait(pic, unit)
 	pic.custom_minimum_size = Vector2(72, 72)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -231,7 +231,10 @@ static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -
 	# Traits & History
 	var traits_v: Variant = unit.get("personality_traits")
 	var trait_str: String = ", ".join(PackedStringArray(traits_v)) if (traits_v is Array and not (traits_v as Array).is_empty()) else "Balanced"
-	var outfit_str: String = str(unit.get("outfit_kit")).replace("_", " ").capitalize()
+	var outfit_id: String = unit.get("curated_outfit_id")
+	if outfit_id.is_empty():
+		outfit_id = unit.get("outfit_kit")
+	var outfit_str := outfit_id.replace("_", " ").capitalize()
 	var detail_lbl := Look.label("Traits: %s · Attire: %s" % [trait_str, outfit_str], &"QuietLabel", 13)
 	detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(detail_lbl)

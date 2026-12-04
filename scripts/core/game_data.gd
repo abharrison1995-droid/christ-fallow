@@ -818,7 +818,7 @@ const WEAPON_DEFS := {
 		"move_mult": 1.0,
 		"armor_bonus": 0.0,
 		"glb_path": "res://assets/models/gear/archer/arrow.glb",
-		"offhand_glb": "res://assets/models/gear/archer/bow.glb",
+		"offhand_glb": "res://assets/models/gear/archer/bow_draw.glb",
 		"proc_weapon": "ARROW_HAND",
 		"proc_offhand": "BOW",
 		"uses_both_hands": true,

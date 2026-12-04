@@ -72,6 +72,7 @@ const UNIT_FIELDS := {
 	"age_years": TYPE_INT, "life_stage": TYPE_INT, "unit_level": TYPE_INT, "unit_xp": TYPE_FLOAT,
 	"partner_id": TYPE_INT, "parent_ids": TYPE_ARRAY, "children_ids": TYPE_ARRAY,
 	"household_id": TYPE_INT, "outfit_kit": TYPE_STRING, "appearance_seed": TYPE_INT,
+	"curated_outfit_id": TYPE_STRING,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -872,6 +873,8 @@ static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 	if unit.has("partner_id") and int(unit["partner_id"]) < -1:
 		return false
 	if unit.has("household_id") and int(unit["household_id"]) < 0:
+		return false
+	if unit.has("curated_outfit_id") and unit["curated_outfit_id"] != "" and unit["curated_outfit_id"] not in Generations.CURATED_OUTFITS:
 		return false
 	if unit.has("appearance_seed") and int(unit["appearance_seed"]) < 0:
 		return false

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Rig, gear, wound, indicator, and corpse presentation for HumanUnit.
 
+const Generations = preload("res://scripts/core/generations_system.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
@@ -12,6 +13,7 @@ const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const HumanMeshBuilder = preload("res://scripts/core/human_mesh_builder.gd")
+const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 
 
@@ -21,11 +23,16 @@ static func _request_adult_rig(unit: CharacterBody3D) -> void:
 	if not CragBornTrial.supports_lineage(eff_lin) or not CragBornTrial.supports_kit(class_key, false):
 		return
 	var variant := CragBornTrial.select_body_variant(unit.gender, false, unit.unit_id)
-	CragBornTrial.request_scenes(CragBornTrial.rig_scene_paths(eff_lin, variant, class_key,
-		unit.get_equipped_weapon_id(), unit.get_equipped_armor_id()))
+	var paths := CragBornTrial.rig_scene_paths(eff_lin, variant, class_key,
+		unit.get_equipped_weapon_id(), unit.get_equipped_armor_id())
+	var curated := CragBornTrial.curated_body_path(unit.curated_outfit_id, unit.gender, false)
+	if not curated.is_empty():
+		paths.append(curated)
+	CragBornTrial.request_scenes(paths)
 
 
 static func _rebuild_visual(unit: CharacterBody3D) -> void:
+	unit.release_family_carry()
 	_clear_embedded_projectiles(unit)
 	unit._cached_fp_meshes.clear()
 	unit._cached_fp_shadow_modes.clear()
@@ -80,9 +87,9 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		if CragBornTrial.supports_kit(trial_kit, unit.is_child):
 			var pilot := CragBornTrial.new()
 			var variant := CragBornTrial.select_body_variant(unit.gender, unit.is_child, unit.unit_id)
-			var regional_override := ""
+			var regional_override := CragBornTrial.curated_body_path(unit.curated_outfit_id, unit.gender, unit.is_child)
 			var wants_regional: bool = (not unit.is_leader and not unit.is_caveman and (unit.faction_id in [GameData.NOMADIC_FACTION_ID, -1, 1, 2, 3, 4] or unit.faction_id >= 7 or unit.get_meta("use_regional_outfit", false) == true))
-			if wants_regional:
+			if wants_regional and regional_override.is_empty():
 				var chosen_kit: String = str(unit.outfit_kit)
 				if unit.faction_id > 0 and unit.get_meta("use_regional_outfit", false) != true:
 					var f_kits: Array = load("res://scripts/core/generations_system.gd").LINEAGE_KITS.get(eff_lin, [])
@@ -98,6 +105,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 				if kit_weapon.is_empty() or unit._is_warhorn_militia() or unit.is_shaman:
 					kit_weapon = "__KEEP__"
 				pilot.equip_gear(MeshFactory, kit_weapon, unit.get_equipped_armor_id(), unit.weapon_tier, unit.extra_equipment())
+				_sync_village_adornments(unit, pilot)
 				pilot.update_action("WOUNDED" if unit.is_wounded else "IDLE", 0.0, 0.0, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio())
 				_set_trial_visible(unit, true)
 			else:
@@ -316,6 +324,7 @@ static func _refresh_gear_visual(unit: CharacterBody3D) -> void:
 	if unit._skinned_trial is CragBornTrial:
 		var kit_weapon := "__KEEP__" if use_tool or unit.is_shaman or eff_weapon_id.is_empty() else eff_weapon_id
 		unit._skinned_trial.equip_gear(MeshFactory, kit_weapon, eff_armor_id, unit.weapon_tier, unit.extra_equipment())
+		_sync_village_adornments(unit, unit._skinned_trial)
 	if unit.airborne or unit._unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(unit, false)
 	if unit._first_person_hidden:
@@ -562,7 +571,8 @@ static func _update_hit_flash(unit: CharacterBody3D, delta: float) -> void:
 
 
 static func _start_death_clip(unit: CharacterBody3D) -> void:
-	unit._skinned_trial.restart_clip(&"Death")
+	var clip: StringName = unit._skinned_trial._resolve_clip(unit._death_anim_state)
+	unit._skinned_trial.restart_clip(clip)
 	unit._skinned_trial.update_action(unit._death_anim_state, 0.0, 0.0, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio())
 
 
@@ -570,7 +580,8 @@ static func _update_wounded_animation(unit: CharacterBody3D, delta: float) -> vo
 	if unit._skinned_trial == null:
 		unit._animator.update(delta, {"is_wounded": true})
 	else:
-		unit._skinned_trial.update_action("WOUNDED", 0.0, delta, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio(), unit.unit_id, true)
+		var pose := "WOUNDED" if unit.being_rescued or unit.is_healing_in_shack else "DOWNED_CRAWL"
+		unit._skinned_trial.update_action(pose, 0.0, delta, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio(), unit.unit_id, true)
 	if unit._state_label != null:
 		unit._state_label.visible = true
 		unit._state_label.position = Vector3(0.0, 1.35, 0.0)
@@ -675,7 +686,7 @@ static func start_death_visuals(unit: CharacterBody3D, hit_dir_body: Vector3, hi
 		dv = TribesmanAnimator.DeathVariant.BACKWARD_STAGGER
 	unit._animator.trigger_death(dv, hit_dir_body)
 	if dv == TribesmanAnimator.DeathVariant.KNEE_CRUMPLE:
-		unit._death_anim_state = "DEATH_KNEE_CRUMPLE"
+		unit._death_anim_state = "DEATH_FORWARD"
 	elif dv == TribesmanAnimator.DeathVariant.SIDE_COLLAPSE:
 		unit._death_anim_state = "DEATH_SIDE_COLLAPSE"
 	else:
@@ -703,7 +714,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		unit._swing_timer = maxf(0.0, unit._swing_timer - delta)
 
 	if unit._first_person_hidden:
-		if unit._animator.is_attacking() or unit._animator.is_taking_damage() or unit._is_working_this_frame or horiz_speed > 0.15 or unit._mounted:
+		if unit.bow_draw_ratio >= 0.0 or unit._animator.is_attacking() or unit._animator.is_taking_damage() or unit._is_working_this_frame or horiz_speed > 0.15 or unit._mounted:
 			unit._fp_anim_idle_time = 0.0
 		elif unit._fp_anim_idle_time >= 0.24:
 			return
@@ -731,6 +742,16 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		return
 
 	unit._animator.advance_action_timers(delta)
+	if unit.bow_recoil_time >= 0.0:
+		unit.bow_recoil_time += delta
+		if unit.bow_recoil_time >= CragBornTrial.BowPose.RECOIL_SECONDS:
+			unit.bow_recoil_time = -1.0
+			unit.bow_draw_ratio = -1.0
+	var bow_pull: float = unit.bow_draw_ratio
+	var bow_aim: Vector3 = unit.bow_aim_point
+	if unit._ranged_aim_remaining > 0.0 and unit.projectile_type == "ARROW" and is_instance_valid(unit._ranged_aim_target):
+		bow_pull = 1.0 - unit._ranged_aim_remaining / TacticalCombat.RANGED_AIM_TELEGRAPH_SEC
+		bow_aim = unit._ranged_aim_target.projectile_aim_point() if unit._ranged_aim_target.has_method("projectile_aim_point") else unit._ranged_aim_target.global_position + Vector3.UP
 	var anim_state := "IDLE"
 	if unit._stun_remaining > 0.0:
 		anim_state = "STUNNED"
@@ -743,6 +764,8 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			anim_state = "SLING_SPIN"
 		else:
 			anim_state = "JAVELIN_AIM"
+	elif bow_pull >= 0.0 and unit.bow_recoil_time < 0.0 and unit.is_player_controlled:
+		anim_state = "BOW_DRAW"
 	elif unit._animator.is_attacking():
 		if unit._active_attack_anim != "":
 			anim_state = unit._active_attack_anim
@@ -758,7 +781,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		if unit._work_activity == UnitAIRoutines.WorkActivity.IDLE:
 			anim_state = "TOOL_SWING"
 		elif unit._work_activity == UnitAIRoutines.WorkActivity.PRAY:
-			anim_state = "WORK_PRAY"
+			anim_state = "RITUAL_CHANT" if unit.is_shaman else "WORK_PRAY"
 		elif unit._work_activity == UnitAIRoutines.WorkActivity.FISH:
 			anim_state = "WORK_FISH"
 		elif unit._work_activity == UnitAIRoutines.WorkActivity.CRAFT:
@@ -775,6 +798,8 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			anim_state = "WORK_FORAGE"
 		else:
 			anim_state = str(cdef.get("work_anim", "WORK_BUILD"))
+	elif not unit._mounted and unit.village_emote_seconds > 0.0 and not unit.village_emote.is_empty():
+		anim_state = unit.village_emote
 	elif unit.is_crouching and not unit._mounted:
 		anim_state = "STALK_CROUCH_WALK" if horiz_speed > 0.25 else "STALK_CROUCH"
 	elif horiz_speed > 0.25 and not unit._mounted:
@@ -782,8 +807,20 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			anim_state = "CARRY_HEAVY"
 		else:
 			anim_state = "KITE" if unit._kiting_this_frame else "WALK"
+			if unit.is_child:
+				anim_state = "CHILD_RUN"
+			elif unit.life_stage == Generations.LifeStage.ELDER and anim_state == "WALK":
+				anim_state = "ELDER_WALK"
 	elif not str(unit.relax_activity).is_empty() and not unit._mounted:
 		anim_state = str(unit.relax_activity)
+		if anim_state == "CHILD_PLAY":
+			anim_state = "CHILD_PLAY_BALL" if unit.appearance_seed % 2 == 0 else "CHILD_PLAY_DOLL"
+		elif anim_state == "WORK_PRAY" and unit.is_shaman:
+			anim_state = "RITUAL_CHANT"
+	elif unit.life_stage == Generations.LifeStage.ELDER and not unit._mounted:
+		anim_state = "ELDER_IDLE"
+	if unit.is_child and unit._skinned_trial is CragBornTrial:
+		unit._skinned_trial.sync_child_toy(MeshFactory, "CHILD_PLAY" if anim_state.begins_with("CHILD_PLAY_") else "", unit.appearance_seed)
 	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled else -1
 	var animation_delta := delta * float(unit._npc_melee_swing.clip_speed) if unit._npc_melee_swing != null else delta
 	var allow_half_rate: bool = not unit.is_player_controlled and not unit.is_arena_combatant and not unit.is_arena_opponent \
@@ -791,7 +828,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	unit._skinned_trial.update_action(anim_state, horiz_speed, animation_delta, not unit._first_person_hidden and unit._is_psx_jitter_enabled(),
 		unit._hit_flash_ratio(), pose_cadence_id, allow_half_rate)
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
-		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread, resting_arms)
+		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread, resting_arms and bow_pull < 0.0)
 	elif not unit._mounted and not unit._skinned_trial.last_update_deferred:
 		var playing_ga: bool = String(unit._skinned_trial._current_clip).begins_with("ga/")
 		if unit.is_crouching and not unit._animator.is_attacking():
@@ -799,17 +836,51 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 				unit._skinned_trial.last_living_pose = "STALK_CROUCH"
 			else:
 				unit._skinned_trial.apply_living_pose("STALK_CROUCH", GameState.wound_visual_time + float(unit.unit_id) * 0.73)
-		elif anim_state.begins_with("RELAX_") or anim_state.begins_with("WORK_") or anim_state == "CARRY_HEAVY":
+		elif not String(unit._skinned_trial._current_clip).begins_with("village/") and (anim_state.begins_with("RELAX_") or anim_state.begins_with("WORK_") or anim_state == "CARRY_HEAVY"):
 			if playing_ga:
 				unit._skinned_trial.last_living_pose = anim_state
 			else:
 				unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
 
+	if unit._skinned_trial is CragBornTrial and unit.get_equipped_weapon_id() == "HUNTING_BOW":
+		var safe_pull := -1.0 if unit.airborne or unit.is_staggered() else bow_pull
+		var recoil_ratio: float = unit.bow_recoil_time / CragBornTrial.BowPose.RECOIL_SECONDS
+		unit._skinned_trial.pose_hunting_bow(bow_aim, safe_pull, recoil_ratio, unit._mounted)
+
+
+static func _sync_village_adornments(unit: CharacterBody3D, rig: CragBornTrial) -> void:
+	var elder: bool = unit.life_stage == Generations.LifeStage.ELDER
+	var fringe := ""
+	if not unit.is_leader and not unit.is_shaman and unit.appearance_seed % 7 == 0 and unit.get_equipped_armor_id() == "NONE":
+		fringe = "caveman" if unit.is_caveman else CragBornTrial.LINEAGE_KEYS.get(unit.lineage, "")
+	var can_hold_staff: bool = not unit.is_player_controlled and unit.get_equipped_weapon_id() == "UNARMED"
+	rig.sync_village_adornments(MeshFactory, fringe, elder, unit.is_shaman, can_hold_staff)
+
+
+static func present_carried_child(child: CharacterBody3D, delta: float) -> void:
+	var adult: CharacterBody3D = child.carried_by
+	var rig: Node3D = adult._skinned_trial
+	if rig == null or adult.is_out_of_commission() or adult.is_staggered() or adult._mounted:
+		child.release_family_carry()
+		return
+	var skeleton: Skeleton3D = rig._skeleton
+	var chest := skeleton.get_bone_global_pose(skeleton.find_bone("Chest"))
+	var pose := skeleton.global_transform * chest
+	var offset := adult.global_basis * Vector3(-0.25, -0.57, -0.27)
+	child.global_position = pose.origin + offset
+	child.rotation.y = adult.rotation.y - 0.6
+	child.velocity = Vector3.ZERO
+	child._skinned_trial.update_action("RELAX_SIT", 0.0, delta, child._is_psx_jitter_enabled())
+	GameState.spatial_index.update_unit(child)
+
 
 static func play_festival_pose(unit: CharacterBody3D, pose: String, elapsed: float) -> void:
 	if unit._skinned_trial != null:
 		unit._skinned_trial.update_action(pose, 0.0, 0.016, unit._is_psx_jitter_enabled())
-		unit._skinned_trial.apply_living_pose(pose, elapsed)
+		if str(unit._skinned_trial._current_clip).begins_with("village/"):
+			unit._skinned_trial.last_living_pose = pose
+		else:
+			unit._skinned_trial.apply_living_pose(pose, elapsed)
 	else:
 		unit._animator.update(0.016, {"is_working": pose != "IDLE", "work_anim": "WORK_PRAY"})
 

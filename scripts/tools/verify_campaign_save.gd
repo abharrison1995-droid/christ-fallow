@@ -51,6 +51,8 @@ func _run() -> void:
 	colony.spawn_building("WEAPON_BENCH", _home(Vector3(63, 0, 7)), 0.0, true)
 	var geared: Node = colony.spawn_colonist(_home(Vector3(66, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
 	var geared_id: int = geared.unit_id
+	var original_outfit: String = geared.outfit_kit
+	geared.curated_outfit_id = "cinder_veil"
 	var phase4_gear := {"equipped_offhand_id": "BONE_SHIELD", "equipped_head_id": "BONE_HELM",
 		"equipped_legs_id": "BONE_GREAVES", "equipped_feet_id": "PELT_BOOTS"}
 	geared.gear_upgrade_tier = 2
@@ -91,7 +93,7 @@ func _run() -> void:
 	_check(float(current.get("day_length_seconds", 0.0)) == 1200.0, "The v5 save declares its timer units")
 	_check_livestock_fields(current)
 	_unmount()
-	await process_frame
+	await _wait_between_fixtures()
 	_mount()
 	var events: Array[String] = []
 	_state.game_started.connect(func(): events.append("started"))
@@ -114,9 +116,12 @@ func _run() -> void:
 	_check(loaded_geared != null and loaded_geared.extra_equipment() == phase4_gear
 		and loaded_geared.gear_upgrade_tier == 2 and _state.factions[0]["stockpile"]["bone_helms"] == 3,
 		"Cold v5 load restores the four new slots, upgrade tier and crafted gear stock")
+	_check(loaded_geared != null and loaded_geared.curated_outfit_id == "cinder_veil"
+		and loaded_geared.outfit_kit == original_outfit and loaded_geared.carried_by == null,
+		"Cold v5 load restores both visual identities and clears transient carry state")
 	for invalid: Array in [["equipped_offhand_id", "FLINT_DIRK"], ["equipped_head_id", 12],
 			["equipped_legs_id", "BONE_HELM"], ["equipped_feet_id", "BOGUS"],
-			["gear_upgrade_tier", 4], ["gear_upgrade_tier", 1.5]]:
+			["gear_upgrade_tier", 4], ["gear_upgrade_tier", 1.5], ["curated_outfit_id", 1], ["curated_outfit_id", "future_kit"]]:
 		var malformed: Dictionary = current.duplicate(true)
 		malformed["units"][0][invalid[0]] = invalid[1]
 		_check(CampaignSave.unpack(malformed).is_empty(), "Save v5 rejects invalid %s %s" % invalid)
@@ -204,16 +209,21 @@ func _run() -> void:
 	for entry in open_campaign["units"]:
 		if int(entry["faction_id"]) == 2 and entry["is_leader"]:
 			entry["leader_blessing_cd"] = 9.0
+	for entry: Dictionary in open_campaign["units"]:
+		entry.erase("curated_outfit_id")
 	var legacy_text := JSON.stringify(open_campaign)
 	_write(path, legacy_text)
 	_unmount()
-	await process_frame
+	await _wait_between_fixtures()
 	_mount()
 	_check(_state.load_game(path), "Cold load restores a Crown Ridges v5 save from before the new clock")
 	_check(int(_state.factions[0]["stockpile"].get("wooden_clubs", -1)) == 0
 		and _state.get_faction_leader(0).get_equipped_weapon_id() == "GREAT_SPEAR"
 		and _state.get_faction_leader(0).get_equipped_armor_id() == "BONE_GUARD",
 		"Pre-Phase 3 v5 defaults wooden club stock to zero and retains the legacy Chieftain kit")
+	var old_geared := _find_unit_by_id(geared_id)
+	_check(old_geared != null and old_geared.curated_outfit_id.is_empty() and old_geared.outfit_kit == original_outfit,
+		"A v5 save before Phase 5 defaults the curated outfit and keeps the original kit")
 	var old_leader: Node = _state.get_faction_leader(0)
 	_check(old_leader.get_equipped_offhand_id() == "HIDE_BUCKLER" and old_leader.equipped_head_id == "NONE"
 		and old_leader.equipped_feet_id == "NONE" and old_leader.equipped_legs_id == "NONE"
@@ -1316,7 +1326,7 @@ func _check_slice_0c(path: String) -> void:
 	)
 	_check(_state.save_game(path), "Save succeeds with multi-tribe + faction-6 pending_conquests")
 	_unmount()
-	await process_frame
+	await _wait_between_fixtures()
 	_mount()
 	_check(_state.load_game(path), "Cold load restores multi-tribe + faction-6 pending_conquests")
 	_check(

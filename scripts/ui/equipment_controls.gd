@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared controls for the Chieftain's armory and tribesmen's resource upgrades.
 
+const BOW_ICON = preload("res://assets/ui/icons/item_bow.svg")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 
 
@@ -15,6 +16,7 @@ static func add_selector(parent: Control, field: String, selected: Callable) -> 
 	var option := OptionButton.new()
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	option.fit_to_longest_item = false
+	option.add_theme_constant_override("icon_max_width", 16)
 	option.clip_text = true
 	option.add_theme_color_override("font_disabled_color", Look.MUTED)
 	row.add_child(option)
@@ -52,6 +54,8 @@ static func sync_selector(option: OptionButton, unit: Node, field: String, facti
 	var name: String = current_item.get("name", "Unarmed / Tool")
 	option.add_item("%s [Equipped]" % name if not paired else "Used by %s" % weapon["name"])
 	option.set_item_metadata(0, current)
+	if current == "HUNTING_BOW":
+		option.set_item_icon(0, BOW_ICON)
 	for id: String in available:
 		var item: Dictionary = catalog[id]
 		var text: String = item["name"]
@@ -59,6 +63,8 @@ static func sync_selector(option: OptionButton, unit: Node, field: String, facti
 			text += " (%d)" % available[id]
 		option.add_item(text)
 		option.set_item_metadata(option.item_count - 1, id)
+		if id == "HUNTING_BOW":
+			option.set_item_icon(option.item_count - 1, BOW_ICON)
 	option.selected = 0
 	option.disabled = option.item_count <= 1
 	option.tooltip_text = option.get_item_text(0) if paired else ""

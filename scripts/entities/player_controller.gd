@@ -21,6 +21,7 @@ const TutorialBeacon = preload("res://scripts/core/tutorial_beacon.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
@@ -63,6 +64,10 @@ var _dash_timer: float = 0.0
 var _dash_cd: float = 0.0
 var _dash_dir: Vector3 = Vector3.ZERO
 var _attack_cd: float = 0.0
+var _bow_drawing := false
+var _bow_release_queued := false
+var _bow_draw_elapsed := 0.0
+var _bow_screen := Vector2.INF
 var _javelin_cd: float = 0.0
 var _blessing_cd: float = 0.0
 var _footstep_sfx_timer: float = 0.0
@@ -224,6 +229,7 @@ func _play_ui_sfx(cue: String, pitch_jitter: float = 0.05) -> void:
 
 
 func reset_cooldowns() -> void:
+	_cancel_hunting_bow()
 	_chieftain_combat.reset()
 	_dash_timer = 0.0
 	_dash_cd = 0.0
@@ -237,6 +243,7 @@ func reset_cooldowns() -> void:
 
 
 func interrupt_leader_attack() -> void:
+	_cancel_hunting_bow()
 	_chieftain_combat.cancel()
 	_dash_timer = 0.0
 	if is_first_person and _fp_viewmodel != null:
@@ -279,6 +286,22 @@ func _clear_blueprint_ghost() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _bow_drawing:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			if _can_use_melee() and not _is_pointer_over_ui():
+				_bow_screen = event.position
+				_bow_release_queued = true
+			else:
+				_cancel_hunting_bow()
+			get_viewport().set_input_as_handled()
+			return
+		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT) \
+				or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and not event.echo):
+			_cancel_hunting_bow()
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventMouseMotion and not _bow_release_queued:
+			_bow_screen = event.position
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and _chieftain_combat.windup:
 		if _can_use_melee() and not _is_pointer_over_ui():
 			_release_directional_attack()
@@ -633,6 +656,7 @@ func _physics_process(delta: float) -> void:
 	var can_auto_travel := sim_running and not _non_map_ui_blocked()
 	var has_leader := _has_live_leader()
 	if not has_world_input or not has_leader:
+		_cancel_hunting_bow()
 		_chieftain_combat.cancel()
 	if _rmb_dragging and (not has_world_input or not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
 		cancel_camera_drag()
@@ -668,6 +692,7 @@ func _physics_process(delta: float) -> void:
 					MountedCombat.advance_impacts(leader_unit, _mounted_animal)
 		_sync_flight_change()
 		_update_camera(delta if sim_running else 0.0)
+		_update_hunting_bow(delta)
 		CameraRig.update_leader_light(self)
 		if has_world_input and is_build_mode and _blueprint_ghost != null:
 			_update_blueprint_ghost()
@@ -997,6 +1022,7 @@ func blueprint_placement_message() -> String:
 	return BuildMode.blueprint_placement_message(self)
 
 func _try_dash() -> void:
+	_cancel_hunting_bow()
 	if _dash_cd > 0.0 or leader_unit == null or leader_unit.is_staggered() or is_mounted():
 		return
 	if not _chieftain_combat.spend(ChieftainCombat.DASH_COST):
@@ -1044,7 +1070,7 @@ func _begin_directional_attack(screen_pos: Vector2) -> void:
 		return
 	var weapon := _fighter_weapon()
 	if weapon.get("id") == "HUNTING_BOW":
-		_try_melee_cleave(_layout_a and is_first_person, screen_pos)
+		_begin_hunting_bow(_layout_a and is_first_person, screen_pos)
 		return
 	if _layout_a and is_first_person and _get_cleave_targets().is_empty() and _try_inspect_aimed_unit():
 		return
@@ -1055,6 +1081,74 @@ func _begin_directional_attack(screen_pos: Vector2) -> void:
 	_chieftain_combat.begin_windup(facing)
 	if not is_first_person and not is_mounted():
 		leader_unit.global_basis = facing
+
+
+func _begin_hunting_bow(inspect_if_clear: bool, screen_pos: Vector2) -> bool:
+	if _bow_drawing or _attack_cd > 0.0 or _dash_timer > 0.0 or _chieftain_combat.guarding or not _can_use_melee():
+		return false
+	if inspect_if_clear and _get_first_person_aim_point(true) == Vector3.INF and _try_inspect_aimed_unit():
+		return false
+	cancel_camera_drag()
+	_bow_drawing = true
+	_bow_release_queued = false
+	_bow_draw_elapsed = 0.0
+	_bow_screen = screen_pos
+	_update_hunting_bow(0.0)
+	return true
+
+
+func _cancel_hunting_bow() -> void:
+	if not _bow_drawing:
+		return
+	_bow_drawing = false
+	_bow_release_queued = false
+	_bow_draw_elapsed = 0.0
+	if is_instance_valid(leader_unit):
+		leader_unit.bow_draw_ratio = -1.0
+		leader_unit.bow_recoil_time = -1.0
+
+
+func _update_hunting_bow(delta: float) -> void:
+	if not _bow_drawing:
+		return
+	if not _can_use_melee() or _chieftain_combat.guarding or leader_unit.get_equipped_weapon_id() != "HUNTING_BOW":
+		_cancel_hunting_bow()
+		return
+	_bow_draw_elapsed = minf(BowPose.FULL_DRAW_SECONDS, _bow_draw_elapsed + delta)
+	var aim: Vector3
+	if is_first_person:
+		aim = _get_first_person_aim_point()
+	else:
+		aim = _get_ground_mouse_pos(_bow_screen) + Vector3.UP * 0.8
+		if not is_mounted():
+			leader_unit._face_point(aim)
+	var pull := _bow_draw_elapsed / BowPose.FULL_DRAW_SECONDS
+	leader_unit.bow_aim_point = aim
+	leader_unit.bow_draw_ratio = pull
+	leader_unit.bow_recoil_time = -1.0
+	if not _bow_release_queued or _bow_draw_elapsed < BowPose.MINIMUM_DRAW_SECONDS:
+		return
+	_bow_drawing = false
+	_bow_release_queued = false
+	_fire_hunting_bow(aim, pull)
+
+
+func _fire_hunting_bow(aim: Vector3, pull: float) -> void:
+	var cd_mult: float = float(_fighter_weapon().get("cooldown_mult", 1.0)) * leader_unit.wound_attack_cooldown_multiplier()
+	_attack_cd = 0.48 * cd_mult * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {}))
+	GameState.tutorial_cleaved = true
+	_notify_tutorial_progress()
+	var origin: Vector3 = leader_unit.hunting_bow_origin(aim, pull)
+	leader_unit.play_attack_animation("BOW_SHOT", 0.36)
+	leader_unit.show_bow_release(aim, pull)
+	if is_first_person and _fp_viewmodel != null:
+		_fp_viewmodel.pose_hunting_bow(pull, 0.0)
+	var tier: int = int(GameState.factions[0].get("tech_tier", 1))
+	var damage: float = float(leader_unit.attack_damage) * 1.25
+	if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
+		damage *= 1.20
+	if Projectile3D.spawn(leader_unit, 0, origin, aim, damage, 34.0, "ARROW", tier, false) != null:
+		_play_sfx_3d("bow_release", origin, 0.08, 0.0)
 
 
 func _release_directional_attack() -> void:
@@ -1252,36 +1346,8 @@ func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vec
 	var cd_mult: float = float(wdef.get("cooldown_mult", 1.0)) * leader_unit.wound_attack_cooldown_multiplier()
 
 	if eff_wid == "HUNTING_BOW":
-		var hostile_aim := _get_first_person_aim_point(true) if is_first_person and inspect_if_clear else Vector3.INF
-		if inspect_if_clear and hostile_aim == Vector3.INF and _try_inspect_aimed_unit():
-			return
-		if _attack_cd > 0.0:
-			return
-		_attack_cd = 0.48 * cd_mult * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {}))
-		GameState.tutorial_cleaved = true
-		_notify_tutorial_progress()
-		leader_unit.play_attack_animation("BOW_SHOT", 0.36)
-		if is_first_person and _fp_viewmodel != null:
-			_fp_viewmodel.trigger_action("BOW_SHOT", 0.36)
-		var origin := leader_unit.global_position + Vector3(0.0, 1.45 + leader_unit._rider_lift, 0.0)
-		var target_pos: Vector3
-		if is_first_person and camera != null:
-			origin = camera.global_position - camera.global_basis.z * FIRST_PERSON_JAVELIN_RELEASE
-			target_pos = hostile_aim if hostile_aim != Vector3.INF else _get_first_person_aim_point()
-		else:
-			var aim := _get_ground_mouse_pos(screen_pos)
-			var dir := aim - leader_unit.global_position
-			dir.y = 0.0
-			if dir.length() > 0.2 and not is_mounted():
-				leader_unit.look_at(leader_unit.global_position + dir.normalized(), Vector3.UP)
-			target_pos = aim + Vector3(0.0, 0.8, 0.0)
-		var tier: int = int(GameState.factions[0].get("tech_tier", 1))
-		var bow_dmg: float = float(leader_unit.attack_damage) * 1.25
-		if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
-			bow_dmg *= 1.20
-		if GameState.projectiles_container != null:
-			Projectile3D.spawn(leader_unit, 0, origin, target_pos, bow_dmg, 34.0, "ARROW", tier, false)
-		_play_sfx_3d("bow_release", leader_unit.global_position, 0.08, 0.0)
+		if _begin_hunting_bow(inspect_if_clear, screen_pos):
+			_bow_release_queued = true
 		return
 
 	if not is_first_person:
@@ -1425,6 +1491,7 @@ func can_throw_javelin() -> bool:
 func _try_throw_javelin() -> void:
 	if _javelin_cd > 0.0 or not _can_use_melee() or GameState.projectiles_container == null:
 		return
+	_cancel_hunting_bow()
 	var javelin := can_throw_javelin()
 	_javelin_cd = (1.15 if javelin else 0.68) * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})) * leader_unit.wound_attack_cooldown_multiplier()
 	GameState.tutorial_thrown = true
@@ -1798,6 +1865,7 @@ func get_mount_refusal() -> String:
 
 
 func _mount_livestock(animal: Node3D, silent: bool = false) -> void:
+	_cancel_hunting_bow()
 	_chieftain_combat.cancel()
 	_mounted_animal = animal
 	_reset_mount_audio()

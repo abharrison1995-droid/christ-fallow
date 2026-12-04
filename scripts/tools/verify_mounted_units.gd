@@ -821,14 +821,20 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		for i in range(2):
 			await physics_frame
 		_verify_weapon_clearance(leader, animal)
+		var original: String = leader.get_equipped_weapon_id()
+		leader.equip_loadout("HUNTING_BOW")
+		for i in range(3):
+			await physics_frame
 		if species == "TRICERATOPS":
-			var original: String = leader.get_equipped_weapon_id()
-			for weapon: String in ["BARBED_JAVELIN", "WAR_CLUB", "HUNTING_BOW", "STONE_SPEAR", "FLINT_DIRK", "OBSIDIAN_CLEAVER"]:
+			_verify_weapon_clearance(leader, animal)
+		_verify_mounted_bow_clearance(leader, animal)
+		if species == "TRICERATOPS":
+			for weapon: String in ["BARBED_JAVELIN", "WAR_CLUB", "STONE_SPEAR", "FLINT_DIRK", "OBSIDIAN_CLEAVER"]:
 				leader.equip_loadout(weapon)
 				for i in range(3):
 					await physics_frame
 				_verify_weapon_clearance(leader, animal)
-			leader.equip_loadout(original)
+		leader.equip_loadout(original)
 		var heading: float = leader.rotation.y
 		var aim: Vector2 = player.camera.unproject_position(target.global_position)
 		player._attack_cd = 0.0
@@ -884,6 +890,29 @@ func _verify_saddle_combat(field: Vector3) -> void:
 	for unit: CharacterBody3D in followers:
 		if is_instance_valid(unit):
 			unit.set_physics_process(true)
+
+
+func _verify_mounted_bow_clearance(leader: CharacterBody3D, animal: Node3D) -> void:
+	var trial: Node3D = leader._skinned_trial
+	var front := -animal.global_basis.z
+	var aim := animal.global_position + front * 14.0 + Vector3.UP * 2.1
+	var bow: Node3D = trial._held_bow
+	var arrow: Node3D = trial._held_arrow
+	var pose: GDScript = trial.BowPose
+	for pull: float in [0.0, 0.5, 1.0]:
+		trial.pose_hunting_bow(aim, pull, -1.0, true)
+		var upper := bow.to_global(pose.LIMB_TIP)
+		var lower := bow.to_global(pose.LIMB_TIP * Vector3(1, -1, 1))
+		var head: Vector3 = animal.projectile_head_center()
+		var clip := Geometry3D.get_closest_point_to_segment(head, lower, upper)
+		var nock := arrow.to_global(pose.ARROW_NOCK)
+		var tip := arrow.to_global(pose.ARROW_TIP)
+		var arrow_contact: Dictionary = animal.projectile_contact(nock, tip)
+		var clear: bool = int(arrow_contact.get("zone", -1)) != HitZones.Zone.HEAD
+		_check(clip.distance_to(head) > 0.40 and clear,
+			"%s draw %.0f%% clears the mount head (bow %.2f m, shaft %s to %s)" % [
+				animal.animal_name, pull * 100.0, clip.distance_to(head), animal.to_local(nock), animal.to_local(tip)])
+	trial.pose_hunting_bow(aim, -1.0, -1.0, true)
 
 
 func _verify_weapon_clearance(leader: CharacterBody3D, animal: Node3D) -> void:

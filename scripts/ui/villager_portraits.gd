@@ -99,15 +99,42 @@ static func get_portrait(unit: Node) -> Texture2D:
 	var fid: int = int(unit.get("faction_id"))
 	var trim: Color = GameData.FACTION_COLORS.get(fid, Color("c49d5a"))
 
-	var age_slug := "child" if stage == Generations.LifeStage.CHILD else ("woman" if gender == GameData.Gender.FEMALE else "man")
-	var reg_folder: String = str(KIT_TO_REGION_FOLDER.get(kit, "06-crown-peaks" if is_cave else str(LINEAGE_REGIONS.get(lin, "01-awakening-valley"))))
-	var disk_path := "%s%s/%s_%s.png" % [PORTRAIT_ROOT, reg_folder, kit, age_slug]
-	if ResourceLoader.exists(disk_path):
-		var loaded := ResourceLoader.load(disk_path) as Texture2D
-		if loaded != null:
-			return loaded
+	var reg_folder: String = KIT_TO_REGION_FOLDER.get(kit, "06-crown-peaks" if is_cave else LINEAGE_REGIONS.get(lin, "01-awakening-valley"))
+	var loaded := load_age_portrait(reg_folder, kit, gender, stage)
+	if loaded != null:
+		return loaded
 
 	return _fallback_portrait(lin, is_cave, gender, stage, kit, seed_val, is_lead, trim)
+
+
+## A roster with its own portrait directory can use the same age suffixes.
+static func load_age_portrait(folder: String, kit: String, gender: int, stage: int) -> Texture2D:
+	var adult := "woman" if gender == GameData.Gender.FEMALE else "man"
+	var age_slug := adult
+	match stage:
+		Generations.LifeStage.CHILD:
+			age_slug = "child"
+		Generations.LifeStage.ELDER:
+			age_slug = "elder_" + adult
+	var path := "%s%s/%s_%s.png" % [PORTRAIT_ROOT, folder, kit, age_slug]
+	return load(path) as Texture2D if ResourceLoader.exists(path, "Texture2D") else null
+
+
+static func set_portrait(rect: TextureRect, unit: Node) -> void:
+	rect.texture = get_portrait(unit)
+	var overlay := rect.get_node_or_null("ElderFrame") as TextureRect
+	var elder := is_instance_valid(unit) and int(unit.get("life_stage")) == Generations.LifeStage.ELDER
+	if elder and overlay == null:
+		overlay = TextureRect.new()
+		overlay.name = "ElderFrame"
+		overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		overlay.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.texture = load("res://assets/ui/portraits/elder_frame.png") as Texture2D
+		rect.add_child(overlay)
+		overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if overlay != null:
+		overlay.visible = elder
 
 
 static func _fallback_portrait(

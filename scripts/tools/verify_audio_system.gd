@@ -213,6 +213,7 @@ func _run() -> void:
 		"Rapid harvest requests are throttled in the 3D pool")
 	check(_sound.get_child_count() == initial_children, "SoundManager pool recycling leaves child count unchanged (%d)" % initial_children)
 	_verify_mount_and_wind_streams(initial_children)
+	_verify_promoted_action_audio()
 
 	# ── (e) Title -> SettingsScreen layout -> Campaign -> Music States -> SFX Hooks -> Return to Title ──
 	var title_scene: PackedScene = load("res://scenes/ui/title_screen.tscn")
@@ -281,6 +282,8 @@ func _run() -> void:
 	check(_state.game_active and _state.get_faction_leader(0) != null, "Campaign launches from TitleScreen")
 	check(_sound.get_last_music_state() == "PEACE_DAY", "Daytime campaign start selects PEACE_DAY music (got %s)" % _sound.get_last_music_state())
 	check(_sound._music_a.playing and _sound._music_b.playing, "Campaign launch crossfades from title ambience")
+	_verify_regions()
+	_verify_squad_acknowledgement()
 
 	# Night music transition
 	_state.time_of_day = 23.0
@@ -312,6 +315,7 @@ func _run() -> void:
 	# F javelin throw
 	OS.delay_msec(80)
 	pc._javelin_cd = 0.0
+	_state.get_faction_leader(0).equip_loadout("BARBED_JAVELIN")
 	key_press(KEY_F)
 	await frames(2)
 	check(_sound.get_cue_play_count("javelin_throw") >= 1, "KEY_F triggers javelin_throw SFX")
@@ -453,8 +457,107 @@ func _verify_mount_and_wind_streams(initial_children: int) -> void:
 		"Flight wind stops with the same child and pool counts")
 
 
+func _verify_promoted_action_audio() -> void:
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_sound.VARIANT_MANIFEST))
+	var found := {}
+	for cue: String in manifest:
+		var stream := _sound._get_sfx_stream(cue) as AudioStreamRandomizer
+		var files: Array = manifest[cue]["variants"]
+		check(stream != null and stream.streams_count == files.size(), "%s loads every manifest entry" % cue)
+		if stream == null:
+			continue
+		for i in stream.streams_count:
+			var take := stream.get_stream(i)
+			var filename := take.resource_path.get_file()
+			if filename.begins_with("r1_"):
+				var ogg := take as AudioStreamOggVorbis
+				check(ogg != null and ogg.get_length() > 0.0 and not ogg.loop and not found.has(filename),
+					"Playable, unique Round 1 take: " + filename)
+				found[filename] = true
+			elif filename.ends_with(".wav"):
+				check(take is AudioStreamWAV and files.has(filename), "Shipped cue remains: " + filename)
+	check(found.size() == 72, "All 72 approved action takes load")
+	for collision: String in ["voice_booga_d_v3", "voice_uga_b_v2", "voice_uga_d_v2"]:
+		check(found.has("r1_minimax_" + collision + ".ogg") and found.has("r1_opencode_" + collision + ".ogg"),
+			"Both agent takes survive the duplicate source name " + collision)
+	check(_sound._ui_pool.size() == 6 and _sound._sfx_3d_pool.size() == 16 and _sound._voice_pool.size() == 4,
+		"Promotions preserve the 6 UI, 16 positional and 4 voice players")
+
+
+func _verify_regions() -> void:
+	var layout: RefCounted = _state.valley_layout
+	var mixer: Node = _state.world_node._regional_dressing.ambience
+	var points := {}
+	for region: Dictionary in layout.source.regions:
+		var outline: PackedVector2Array = region["outline"]
+		var mid := Vector2.ZERO
+		for point: Vector2 in outline:
+			mid += point
+		mid /= float(outline.size())
+		if layout.source.region_at(mid) != region["id"]:
+			for i in range(1, outline.size() - 1):
+				mid = (outline[0] + outline[i] + outline[i + 1]) / 3.0
+				if layout.source.region_at(mid) == region["id"]:
+					break
+		points[region["id"]] = Vector3(mid.x, 0.0, mid.y)
+	for region: String in mixer.APPROVED:
+		var player: AudioStreamPlayer = mixer.players[region]
+		var ogg := player.stream as AudioStreamOggVorbis
+		var original := load("res://assets/audio/ambience/%s.ogg" % mixer.APPROVED[region]) as AudioStreamOggVorbis
+		check(mixer.sources[region] == "approved" and ogg != null and original != null and ogg.loop
+			and ogg.packet_sequence == original.packet_sequence and ogg.get_length() > 0.0, "%s resolves to its approved looping OGG" % region)
+		mixer.update(layout, points[region], 2.0)
+		check(mixer.current_region == region and player.playing, "Authored %s region starts its source" % region)
+	_prefs.set_value("ambience", 1.0)
+	mixer.update(layout, points["home"], 3.0)
+	# Locate an actual shared home border along a line toward the forest.
+	var inside: Vector3 = points["home"]
+	var outside: Vector3 = points["forest"]
+	for i in range(16):
+		var mid := inside.lerp(outside, 0.5)
+		if layout.source.region_at(Vector2(mid.x, mid.z)) == "home":
+			inside = mid
+		else:
+			outside = mid
+	var after := outside.move_toward(points["forest"], 4.0)
+	var neighbor: String = layout.source.region_at(Vector2(after.x, after.z))
+	mixer.update(layout, after, 0.2)
+	check(neighbor != "" and neighbor != "home" and mixer.current_region == neighbor
+		and mixer.gain("home") > 0.0 and mixer.gain("home") < mixer.LEVEL and mixer.gain(neighbor) > 0.0,
+		"Crossing a real border fades the outgoing bed while the neighboring bed rises")
+	if neighbor != "" and neighbor != "home":
+		_prefs.set_value("ambience", 0.3)
+		mixer.update(layout, after, 3.0)
+		check(is_equal_approx(mixer.gain(neighbor), mixer.LEVEL * 0.3) and not mixer.players["home"].playing,
+			"Ambience slider reduces the active world loop and the outgoing player stops")
+		_prefs.set_value("ambience", 0.0)
+		mixer.update(layout, after, 3.0)
+		check(not mixer.players[neighbor].playing, "Zero Ambience stops the active world loop")
+	_prefs.set_value("ambience", 0.65)
+
+
+func _verify_squad_acknowledgement() -> void:
+	var ctrl: Node = _state.faction_controllers[0]
+	var leader: Node3D = _state.get_faction_leader(0)
+	var squad: Array[Node] = []
+	for i in range(8):
+		var unit: Node = ctrl.spawn_colonist(leader.global_position + Vector3(2.0 + i * 0.35, 0, 0),
+			GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+		squad.append(unit)
+	_sound.stop_voices()
+	_sound.reset_telemetry()
+	_state.combat_command_system.issue_order(GameData.SquadOrder.FOLLOW, leader.global_position)
+	_state.combat_command_system.issue_order(GameData.SquadOrder.FOLLOW, leader.global_position)
+	check(_sound.get_cue_play_count("voice_interact") == 1
+		and _sound._voice_pool.filter(func(player): return player.playing).size() == 1,
+		"Eight warriors respond with one voice across rapid squad order presses")
+	for unit: Node in squad:
+		unit.get_parent().remove_child(unit)
+		unit.queue_free()
+
+
 func _verify_voices(use_test_tones: bool) -> void:
-	var legacy: AudioStream = _sound._get_sfx_stream("ui_click")
+	var legacy: AudioStream = _sound._get_sfx_stream("sling_whiz")
 	if use_test_tones:
 		check(VoiceTestTones.install(_sound), "Load both voice cue groups from the test-tone manifest")
 	var interaction := _sound._get_sfx_stream("voice_interact") as AudioStreamRandomizer
@@ -462,7 +565,7 @@ func _verify_voices(use_test_tones: bool) -> void:
 	check(interaction != null and grunt != null and interaction.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM
 		and grunt.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM
 		and interaction.random_pitch == 1.0 and grunt.random_pitch == 1.0,
-		"The manifest registers all relative WAV paths in random mode with fixed pitch")
+		"The manifest registers local voice takes in random mode with fixed group pitch")
 	if _failed:
 		return
 	if use_test_tones:
@@ -474,7 +577,7 @@ func _verify_voices(use_test_tones: bool) -> void:
 			"The production manifest loads all five approved grunt WAVs")
 	var interaction_gain := 6.0 if use_test_tones else 0.0
 	var grunt_gain := -12.0 if use_test_tones else 0.0
-	check(_sound._get_sfx_stream("ui_click") == legacy and legacy is AudioStreamWAV
+	check(_sound._get_sfx_stream("sling_whiz") == legacy and legacy is AudioStreamOggVorbis
 		and not _sound.play_ui_sfx("o13_missing_test_cue"), "Single-file fallback and silent missing cues still work")
 
 	var main: Node = load("res://scenes/main.tscn").instantiate()
@@ -519,24 +622,24 @@ func _verify_voices(use_test_tones: bool) -> void:
 		and nearest._next_interaction_voice_ms - 1500 <= Time.get_ticks_msec(),
 		"A played interaction sets a 1.5-second cooldown on that unit")
 	await frames(2)
-	click_at(pc.camera.unproject_position(nearest.global_position))
+	await _inspect_at(pc, pc.camera.unproject_position(nearest.global_position))
 	check(hud._inspector_panel._inspected_unit == nearest and _sound.get_cue_play_count("voice_interact") == 1,
-		"Third-person click opens the Inspector while the same unit's voice is throttled")
+		"Third-person inspection opens the Inspector while the same unit's voice is throttled")
 	hud._inspector_panel.close()
 
 	var other: Node = wanderers[1]
-	click_at(pc.camera.unproject_position(other.global_position))
+	await _inspect_at(pc, pc.camera.unproject_position(other.global_position))
 	check(hud._inspector_panel._inspected_unit == other and _playing_voice(interaction, other.get_voice_position()) != null
 		and _sound.get_cue_play_count("voice_interact") == 2,
-		"Third-person click plays an independent interaction from the inspected unit")
+		"Third-person inspection plays an independent voice from the inspected unit")
 	hud._inspector_panel.close()
 	key_press(KEY_Z)
 	await physics_frame
 	pc.camera.look_at(wanderers[2].global_position + Vector3.UP)
-	click_at(root.get_visible_rect().size * 0.5)
+	await _inspect_at(pc, root.get_visible_rect().size * 0.5)
 	check(pc.is_first_person and hud._inspector_panel._inspected_unit == wanderers[2]
 		and _playing_voice(interaction, wanderers[2].get_voice_position()) != null,
-		"First-person LMB opens the aimed ally's Inspector and plays their voice")
+		"First-person inspection opens the aimed ally's Inspector and plays their voice")
 	hud._inspector_panel.close()
 	key_press(KEY_Z)
 
@@ -557,7 +660,7 @@ func _verify_voices(use_test_tones: bool) -> void:
 		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
 	wounded.set_physics_process(false)
 	wounded.enter_wounded_state()
-	click_at(pc.camera.unproject_position(wounded.global_position))
+	await _inspect_at(pc, pc.camera.unproject_position(wounded.global_position))
 	_sound.stop_voices()
 	wounded._next_interaction_voice_ms = Time.get_ticks_msec()
 	before_rescue = wounded.get_voice_position()
@@ -634,10 +737,23 @@ func _verify_voices(use_test_tones: bool) -> void:
 	await frames(2)
 
 
+func _inspect_at(player: Node, position: Vector2) -> void:
+	if player._layout_a:
+		click_at(position)
+		return
+	if not player.is_first_person:
+		root.warp_mouse(position)
+		await process_frame
+	key_press(_prefs.get_keybind("inspect"))
+
+
 func _has_approved_voice_takes(group: AudioStreamRandomizer, filenames: Array) -> bool:
 	var remaining := filenames.duplicate()
 	for i in range(group.streams_count):
-		var wav := group.get_stream(i) as AudioStreamWAV
+		var take: AudioStream = group.get_stream(i)
+		if take is AudioStreamOggVorbis:
+			continue
+		var wav := take as AudioStreamWAV
 		if wav == null or wav.resource_path.get_base_dir() != _sound.SFX_DIRECTORY:
 			return false
 		var filename := wav.resource_path.get_file()
@@ -855,8 +971,10 @@ func _verify_player_combat_cues(pool: MultiMeshInstance3D, center: Vector3, defe
 	leader.equip_loadout("HUNTING_BOW")
 	_sound.reset_telemetry()
 	click_at(aim)
+	player._update_hunting_bow(0.25)
 	check(_cue_count(pool, _combat_vfx.Cue.BOW) == 1 and _sound.get_cue_play_count("bow_release") == 1,
 		"Leader LMB fires an equipped bow with its release cue")
+	leader.equip_loadout("BARBED_JAVELIN")
 	key_press(KEY_F)
 	check(_cue_count(pool, _combat_vfx.Cue.JAVELIN) == 1 and _sound.get_cue_play_count("javelin_throw") == 1,
 		"Leader F throws with its own release cue")

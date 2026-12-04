@@ -95,10 +95,31 @@ func on_unit_died(state: Node, dead_unit: Node) -> int:
 			var hit: float = -18.0 if tier == TIER_PARTNER else (-12.0 if tier == TIER_CLOSE_FRIEND else -7.0)
 			u.modify_morale(hit)
 			u.add_history("Mourned %s" % str(dead_unit.unit_name))
+			u.village_emote = "MOURN"
+			u.village_emote_seconds = 3.2
 			affected += 1
 	if fid == 0 and affected > 0:
 		state.daily_report.record_event("%s's loss grieved %d comrade%s." % [str(dead_unit.unit_name), affected, "" if affected == 1 else "s"])
 	return affected
+
+
+## Household carries are short, transient activities chosen during the evening routine.
+static func try_household_carry(state: Node, adult: CharacterBody3D) -> bool:
+	if adult.is_child or adult.is_leader or adult._skinned_trial == null or adult.is_shaman \
+			or adult.role == GameData.Role.WARRIOR or adult.children_ids.is_empty() or adult._mounted \
+			or adult.is_out_of_commission() or adult.is_staggered() or adult.get_equipped_weapon_id() != "UNARMED":
+		return false
+	var nearby: Array = state.spatial_index.query_units_in_radius(adult.global_position, 1.65)
+	for child: CharacterBody3D in nearby:
+		if child.is_child and child.faction_id == adult.faction_id and child.carried_by == null \
+				and child.household_id == adult.household_id and adult.children_ids.has(child.unit_id) \
+				and not child.is_out_of_commission() and not child.is_staggered() and child._skinned_trial != null:
+			adult.carried_child = child
+			child.carried_by = adult
+			adult.village_emote_seconds = 4.0
+			adult.village_emote = "CARRY_CHILD"
+			return true
+	return false
 
 
 func top_relationships_for(unit_id: int, limit: int = 3) -> Array[Dictionary]:

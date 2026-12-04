@@ -39,7 +39,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 - [AnimalRaidDirector](scripts/core/animal_raid_director.gd) · [NomadicRaidDirector](scripts/core/nomadic_raid_director.gd) · [RaidParleyRules](scripts/core/raid_parley_rules.gd) — Pack movement and hunt rewards, nomadic survivor state, and one-time tribute for arriving settled raids.
 - [FestivalSystem](scripts/core/festival_system.gd) — Track D dawn-to-dawn festivals, one consecrated Elder Shaman, raid override, and v5 festival state and boons.
 - [ArenaRules](scripts/core/arena_rules.gd) · [ShrineRules](scripts/core/shrine_rules.gd) — Bouts and ritual encounters.
-- [SoundManager](scripts/core/sound_manager.gd) · [Preferences](scripts/ui/preferences.gd) — Audio, UI, display and accessibility settings.
+- [SoundManager](scripts/core/sound_manager.gd) · [Regional ambience](scripts/systems/regional_ambience.gd) · [Preferences](scripts/ui/preferences.gd) — Pooled action and order voices, eight crossfading region beds, and audio, UI, display and accessibility settings.
 
 ### World and actors
 
@@ -52,8 +52,8 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 - [HumanUnit](scripts/entities/human_unit.gd) · [UnitCombatAI](scripts/entities/unit_combat_ai.gd) · [TacticalCombat](scripts/entities/tactical_combat.gd) · [UnitAIRoutines](scripts/entities/unit_ai_routines.gd) · [UnitStats](scripts/entities/unit_stats.gd) — Unit lifecycle, O18 tactical combat (blocking, slots, footwork, stun, ranged lanes), work and derived stats.
 - [Equipment controls](scripts/ui/equipment_controls.gd) — Chieftain six-slot armory and tribesman resource upgrades shared by the Inspector, Colony Roster, and Households.
 - [Phase 4 gear generator](tools/assets/overhaul/gen_post_track_d_gear.py) — Blender exports for rigid gear attachments and Weapon Crafting Station stages.
-- [Human unit visuals](scripts/entities/human_unit_visuals.gd) · [Human unit serialization](scripts/entities/human_unit_serialization.gd) — Rigs, gear, wounds, death presentation and v5 snapshots.
-- [PlayerController](scripts/entities/player_controller.gd) — Chieftain input, movement, fists and the equipment-dependent rock or javelin throw. Interact at a completed Weapon Crafting Station to open Colony → Crafting and handcraft Wooden Clubs or Stone Spears.
+- [Human unit visuals](scripts/entities/human_unit_visuals.gd) · [Human unit serialization](scripts/entities/human_unit_serialization.gd) — Rigs, gear, age and household presentation, wounds, death and v5 snapshots.
+- [PlayerController](scripts/entities/player_controller.gd) — Chieftain input, movement, fists, and the equipment-dependent rock or javelin throw. With Hunting Bow equipped, hold the attack button to draw, release to shoot, or right-click to cancel. [Hunting Bow pose](scripts/entities/hunting_bow_pose.gd) shares the string and nock anchors between the world rig and camera viewmodel. Interact at a completed Weapon Crafting Station to open Colony → Crafting and handcraft Wooden Clubs or Stone Spears.
 - [Player build mode](scripts/entities/player_build_mode.gd) · [Player camera rig](scripts/entities/player_camera_rig.gd) — Blueprints, orbit, first-person and Arena spectating.
 - [WildlifeEntity](scripts/entities/wildlife_entity.gd) · [WildlifeEcology](scripts/entities/wildlife_ecology.gd) · [RegionalWildlifeCatalog](scripts/core/regional_wildlife_catalog.gd) · [BuildingEntity](scripts/entities/building_entity.gd) — Seeded wildlife, O16 skittish/stealth/grazing/seasonal ecology, 160-species regional wildlife catalog with proximity visual streaming, livestock identity, construction and damage stages.
 - [NPCBrain](scripts/entities/npc_brain.gd) — O14 deterministic traits, dynamic needs, evening society and off-duty relaxation.

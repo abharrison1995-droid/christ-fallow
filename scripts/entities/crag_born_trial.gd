@@ -1,5 +1,6 @@
 extends "res://scripts/entities/skinned_tribesman_trial.gd"
 
+const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const PILOT_FLAG := "--crag-born-trial"
 const BODIES := "res://assets/models/characters/lineages"
@@ -145,6 +146,11 @@ static var _base_clips_cache: Dictionary = {}
 static var _scene_cache: Dictionary = {}
 static var _scene_requests: Dictionary = {} # path -> true while a background load runs
 static var _gear_warmed := false
+var _held_bow: Node3D
+var _held_arrow: Node3D
+var _bow_rest := Transform3D.IDENTITY
+var _arrow_rest := Transform3D.IDENTITY
+var _bow_was_posed := false
 var _armor: Node3D
 var _tier_surfaces: Array[ShaderMaterial] = []
 var _faction_color: Color = Color.WHITE
@@ -278,6 +284,42 @@ static func select_body_variant(gender: int, is_child: bool, unit_id: int) -> St
 	return "broad" if male else "braided"
 
 
+static func curated_body_path(outfit_id: String, gender: int, is_child: bool) -> String:
+	var suffix := "child" if is_child else ("woman" if gender == GameData.Gender.FEMALE else "man")
+	var path := "%s/curated/%s_%s.glb" % [REGIONAL_BODIES, outfit_id, suffix]
+	return path if not outfit_id.is_empty() and ResourceLoader.exists(path, "PackedScene") else ""
+
+
+func sync_village_adornments(mesh_factory: Node, fringe_key: String, elder: bool, shaman: bool,
+		can_hold_staff: bool) -> void:
+	var fringe := fringe_key + "_fringe" if not fringe_key.is_empty() else ""
+	var medal := "elder_rank_medallion" if elder and not shaman else ""
+	var staff := "elder_staff" if elder and not shaman and can_hold_staff else ""
+	_sync_curated_prop(mesh_factory, "Fringe", "Chest", fringe, Vector3(0.0, 0.0, -0.038))
+	_sync_curated_prop(mesh_factory, "ElderMedallion", "Chest", medal, Vector3(0.0, -0.14, -0.155), 0.58)
+	_sync_curated_prop(mesh_factory, "ElderStaff", "Hand.L", staff, GRIP_L, 0.78,
+		Basis.from_euler(WEAPON_MOUNT_TRANSFORMS["GREAT_SPEAR"]["rot"]))
+
+
+func sync_child_toy(mesh_factory: Node, activity: String, seed_value: int) -> void:
+	var toy := ""
+	if activity == "CHILD_PLAY":
+		toy = "child_hide_ball" if seed_value % 2 == 0 else "child_rag_doll"
+	_sync_curated_prop(mesh_factory, "ChildToy", "Hand.R", toy, GRIP_R,
+		1.0, Basis(Vector3.RIGHT, -PI / 2.0) if toy == "child_rag_doll" else Basis.IDENTITY)
+
+
+func _sync_curated_prop(mesh_factory: Node, slot: String, bone: String, id: String,
+		offset: Vector3, mesh_scale: float = 1.0, pose: Basis = Basis.IDENTITY) -> void:
+	var path := "%s/curated/%s.glb" % [GEAR, id] if not id.is_empty() else ""
+	if _sync_gear_piece(mesh_factory, slot, bone, id, path, offset, pose, Color.WHITE, false):
+		var attachment := _skeleton.get_node_or_null(slot) as BoneAttachment3D
+		if attachment != null and attachment.get_child_count() > 0:
+			var piece := attachment.get_child(0) as Node3D
+			piece.scale *= mesh_scale
+		_rebuild_body_material_list()
+
+
 static func regional_body_path(outfit_kit: String, gender: int, is_child: bool) -> String:
 	if outfit_kit.is_empty() or not KIT_TO_REGION_SLUG.has(outfit_kit):
 		return ""
@@ -312,7 +354,13 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
 	_skeleton = skeleton
 	_animation = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if skeleton == null or _animation == null:
+	if skeleton == null:
+		return false
+	if using_regional and _animation == null:
+		_animation = AnimationPlayer.new()
+		_animation.name = "AnimationPlayer"
+		model.add_child(_animation)
+	if _animation == null:
 		return false
 	if using_regional:
 		if skeleton.get_parent() != null:
@@ -321,6 +369,7 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	if not _animation.has_animation(_idle_clip) or not _animation.has_animation(_walk_clip):
 		return false
 	_attach_ga_library()
+	_attach_village_library()
 
 	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true)
 
@@ -532,6 +581,19 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		else:
 			materials_dirty = _sync_gear_piece(mesh_factory, "Offhand", "Hand.L", offhand_id,
 				offhand.get("glb_path", ""), GRIP_L, Basis(Vector3.RIGHT, -0.70), Color.WHITE, true) or materials_dirty
+		if _equipped_weapon_id == "HUNTING_BOW" and materials_dirty:
+			var bow_mount := _skeleton.get_node_or_null("Offhand")
+			var arrow_mount := _skeleton.get_node_or_null("Weapon")
+			if bow_mount != null and arrow_mount != null:
+				_held_bow = bow_mount.get_child(0) as Node3D
+				_held_arrow = arrow_mount.get_child(0) as Node3D
+				_bow_rest = _held_bow.transform
+				_arrow_rest = _held_arrow.transform
+				BowPose.set_string(_held_bow, BowPose.REST_NOCK)
+		elif _equipped_weapon_id != "HUNTING_BOW":
+			_held_bow = null
+			_held_arrow = null
+			_bow_was_posed = false
 	for mount: Array in [
 		["equipped_head_id", "Headgear", "Head"],
 		["equipped_legs_id", "LegwearL", "LowerLeg.L"], ["equipped_legs_id", "LegwearR", "LowerLeg.R"],
@@ -591,6 +653,86 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		for smat in _body_materials:
 			smat.set_shader_parameter("enable_jitter", _jitter_enabled)
 	sync_equipment(weapon_tier, eff_armor_id != "NONE")
+
+
+func pose_hunting_bow(world_aim: Vector3, pull: float, recoil: float, mounted: bool) -> Vector3:
+	if not is_instance_valid(_held_bow) or not is_instance_valid(_held_arrow):
+		return Vector3.INF
+	if pull < 0.0:
+		if _bow_was_posed:
+			_held_bow.transform = _bow_rest
+			_held_arrow.transform = _arrow_rest
+			_held_arrow.show()
+			BowPose.set_string(_held_bow, BowPose.REST_NOCK)
+			_bow_was_posed = false
+		return Vector3.INF
+
+	var owner := get_parent_node_3d()
+	var left_shoulder := _skeleton.get_bone_global_pose(_skeleton.find_bone("UpperArm.L")).origin
+	var right_shoulder := _skeleton.get_bone_global_pose(_skeleton.find_bone("UpperArm.R")).origin
+	var toward_left := (left_shoulder - right_shoulder).normalized()
+	var up := (_skeleton.global_basis.inverse() * Vector3.UP).normalized()
+	var anchor := left_shoulder.lerp(right_shoulder, 0.5)
+	anchor += toward_left * (0.19 if mounted else 0.06) + up * (0.30 if mounted else 0.06)
+	var line := _skeleton.to_local(world_aim) - anchor
+	var forward := line.normalized() if line.length_squared() > 0.01 else (_skeleton.global_basis.inverse() * -owner.global_basis.z).normalized()
+	var bow_basis := BowPose.bow_basis(forward, up)
+	var rest := anchor + forward * 0.34
+	var grip := rest - bow_basis * BowPose.ARROW_REST
+	var draw_distance := lerpf(0.17, 0.46 if mounted else 0.52, smoothstep(0.0, 1.0, pull))
+	var nock := rest - forward * draw_distance
+	var left_hand := _pose_bow_arm("L", grip, -up + toward_left * 0.25)
+	var right_hand := _pose_bow_arm("R", nock - toward_left * maxf(0.0, recoil) * 0.1, -up - toward_left * 0.3)
+	_skeleton.force_update_all_bone_transforms()
+
+	var arrow_basis := BowPose.arrow_basis(forward, up)
+	var left := _skeleton.get_bone_global_pose(left_hand)
+	var right := _skeleton.get_bone_global_pose(right_hand)
+	var bow_slot := _held_bow.get_parent_node_3d()
+	var arrow_slot := _held_arrow.get_parent_node_3d()
+	# Apply both attachments now. Release can sample the arrow before the next skeleton notification.
+	bow_slot.transform = left
+	arrow_slot.transform = right
+	_held_bow.transform = left.affine_inverse() * Transform3D(bow_basis, grip)
+	_held_arrow.transform = right.affine_inverse() * Transform3D(arrow_basis, nock - arrow_basis * BowPose.ARROW_NOCK)
+	var string_nock := bow_basis.inverse() * (nock - grip)
+	if recoil >= 0.0:
+		string_nock = string_nock.lerp(BowPose.REST_NOCK, smoothstep(0.0, 0.62, recoil))
+	BowPose.set_string(_held_bow, string_nock)
+	_held_arrow.visible = recoil < 0.0
+	_bow_was_posed = true
+	return _held_arrow.global_position
+
+
+func release_hunting_bow() -> void:
+	if is_instance_valid(_held_arrow):
+		_held_arrow.hide()
+
+
+func _pose_bow_arm(side: String, target: Vector3, pole: Vector3) -> int:
+	var shoulder := _skeleton.find_bone("UpperArm." + side)
+	var elbow := _skeleton.find_bone("LowerArm." + side)
+	var hand := _skeleton.find_bone("Hand." + side)
+	var origin := _skeleton.get_bone_global_pose(shoulder).origin
+	var upper := _skeleton.get_bone_pose_position(elbow)
+	var lower := _skeleton.get_bone_pose_position(hand)
+	var a := upper.length()
+	var b := lower.length()
+	var axis := (target - origin).normalized()
+	var reach := clampf(origin.distance_to(target), 0.02, a + b - 0.002)
+	var bend := pole.slide(axis).normalized()
+	var along := (a * a - b * b + reach * reach) / (2.0 * reach)
+	var joint := origin + axis * along + bend * sqrt(maxf(0.0, a * a - along * along))
+	_point_carry_bone(shoulder, upper, joint - origin)
+	var elbow_pose := _skeleton.get_bone_global_pose(elbow)
+	elbow_pose.origin = joint
+	_skeleton.set_bone_global_pose(elbow, elbow_pose)
+	var wrist := origin + axis * reach
+	_point_carry_bone(elbow, lower, wrist - joint)
+	var hand_pose := _skeleton.get_bone_global_pose(hand)
+	hand_pose.origin = wrist
+	_skeleton.set_bone_global_pose(hand, hand_pose)
+	return hand
 
 
 func _sync_gear_piece(mesh_factory: Node, slot: String, bone: String, item_id: String, path: String,

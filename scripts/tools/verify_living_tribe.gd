@@ -221,12 +221,16 @@ func _run() -> void:
 	var u1_morale_before: float = float(restored_u1.morale)
 	restored_u2._die(null, 1)
 	_check(float(restored_u1.morale) < u1_morale_before, "Friend death inflicts bereavement morale loss on surviving friend")
+	_check(restored_u1.village_emote == "MOURN" and restored_u1.village_emote_seconds > 0.0,
+		"Bereavement requests the authored Mourning pose")
+	_check(restored_u2._skinned_trial._current_clip == &"village/death_fall_back",
+		"Ordinary backward deaths play the promoted fall clip")
 
 	# --- 7. O14F Generations, 4-Day Seasonal Aging, Elder/Shaman Hook, Profiles, Portraits & Households ---
 	var f0_ctrl: Node = _state.faction_controllers[0]
 	var mom: CharacterBody3D = f0_ctrl.spawn_colonist(camp + Vector3(3.0, 0.0, 2.0), _data.Lineage.FEN_TIDAL, _data.Gender.FEMALE, _data.Role.FORAGER, false, false, false, "Mira")
-	var dad: CharacterBody3D = f0_ctrl.spawn_colonist(camp + Vector3(4.0, 0.0, 2.0), _data.Lineage.FEN_TIDAL, _data.Gender.MALE, _data.Role.BUILDER_CRAFTER, false, false, false, "Orin")
-	var kid: CharacterBody3D = f0_ctrl.spawn_colonist(camp + Vector3(3.5, 0.0, 3.0), _data.Lineage.FEN_TIDAL, _data.Gender.FEMALE, _data.Role.FORAGER, false, true, false, "Lina")
+	var dad: CharacterBody3D = f0_ctrl.spawn_colonist(camp + Vector3(4.0, 0.0, 2.0), _data.Lineage.FEN_TIDAL, _data.Gender.MALE, _data.Role.BUILDER_CRAFTER, false, false, false, "Orin", "", {"curated_outfit_id": "tidecaller", "appearance_seed": 49})
+	var kid: CharacterBody3D = f0_ctrl.spawn_colonist(camp + Vector3(3.5, 0.0, 3.0), _data.Lineage.FEN_TIDAL, _data.Gender.FEMALE, _data.Role.FORAGER, false, true, false, "Lina", "", {"curated_outfit_id": "tidecaller", "appearance_seed": 42})
 	await process_frame
 
 	GenerationsSystem.bond_partners(_state, mom, dad)
@@ -234,6 +238,9 @@ func _run() -> void:
 	_check(mom.partner_id == dad.unit_id and dad.partner_id == mom.unit_id, "O14F partner bonding links partner_id bidirectionally")
 	_check(kid.parent_ids.has(mom.unit_id) and kid.parent_ids.has(dad.unit_id) and mom.children_ids.has(kid.unit_id),
 		"O14F parent-linked child birth records parent_ids and children_ids")
+
+	_verify_elder_portraits()
+	_verify_family_clips(mom, kid, camp)
 
 	# 4-day seasonal aging: Child graduates to Adult at 16; Adult becomes Elder at 50 with NO old-age death!
 	kid.age_years = GenerationsSystem.ADULT_AGE - 1
@@ -247,6 +254,12 @@ func _run() -> void:
 	_check(dad.age_years == GenerationsSystem.ELDER_AGE and dad.life_stage == GenerationsSystem.LifeStage.ELDER and dad.can_become_shaman(),
 		"Aging to 50 transitions villager to Elder and enables future Shaman eligibility")
 	_check(not mom.is_dead and mom.age_years == 81, "Elders never die of old age (80 -> 81 alive)")
+	_check(kid.curated_outfit_id == "tidecaller" and kid._skinned_trial.get_child(0).scene_file_path.ends_with("tidecaller_woman.glb"),
+		"Child graduation preserves the curated family and selects its adult body")
+	_check(dad.curated_outfit_id == "tidecaller" and dad._skinned_trial.get_child(0).scene_file_path.ends_with("tidecaller_man.glb"),
+		"Becoming an elder preserves the adult kit")
+	_verify_elder_clips(dad)
+	_verify_wound_clips(f0_ctrl, camp)
 
 	# Individual Level/XP + Elder Mentorship bonus
 	var lvl_before: int = kid.unit_level
@@ -308,6 +321,7 @@ func _run() -> void:
 		"Reset Default Keys restores all keybindings cleanly")
 
 	# v5 Save/Load persistence of all O14F profile fields
+	var outfit_before: String = kid.outfit_kit
 	var mom_id: int = mom.unit_id
 	var dad_id: int = dad.unit_id
 	var kid_id: int = kid.unit_id
@@ -323,6 +337,8 @@ func _run() -> void:
 		and int(r_mom.partner_id) == dad_id and r_kid.parent_ids.has(mom_id)
 		and int(r_dad.life_stage) == GenerationsSystem.LifeStage.ELDER and int(r_kid.unit_level) == kid_lv_saved,
 		"v5 save/load restores partner_id, parent_ids, Elder life_stage, age_years, and unit_level")
+	_check(r_kid != null and r_kid.curated_outfit_id == "tidecaller" and r_kid.outfit_kit == outfit_before
+		and r_kid.carried_by == null, "v5 restores curated and original kit identity with a grounded family")
 
 	if _failed:
 		push_error("LIVING TRIBE VERIFICATION FAILED")
@@ -330,6 +346,121 @@ func _run() -> void:
 		return
 	print("ALL %d LIVING TRIBE CHECKS PASSED" % _checks)
 	quit(0)
+
+
+func _verify_elder_portraits() -> void:
+	var approved := 0
+	for kit: String in Portraits.KIT_TO_REGION_FOLDER:
+		var folder: String = Portraits.KIT_TO_REGION_FOLDER[kit]
+		for gender: int in [GameData.Gender.MALE, GameData.Gender.FEMALE]:
+			var elder: Texture2D = Portraits.load_age_portrait(folder, kit, gender, GenerationsSystem.LifeStage.ELDER)
+			var adult: Texture2D = Portraits.load_age_portrait(folder, kit, gender, GenerationsSystem.LifeStage.ADULT)
+			_check(elder != null and adult != null and elder != adult and "_elder_" in elder.resource_path,
+				"%s %s uses its authored elder portrait" % [folder, kit])
+			if elder != null:
+				approved += 1
+	_check(approved == 64, "All 64 elder portraits resolve in the shared lookup")
+	_check(Portraits.load_age_portrait("future-roster", "missing", GameData.Gender.MALE, GenerationsSystem.LifeStage.ELDER) == null,
+		"A missing elder source falls through to the existing generated portrait")
+
+
+func _verify_family_clips(adult: CharacterBody3D, child: CharacterBody3D, camp: Vector3) -> void:
+	var social: Script = load("res://scripts/core/social_system.gd")
+	_place(adult, camp + Vector3(0.0, 0.0, 4.2))
+	_place(child, adult.global_position + Vector3(0.6, 0.0, 0.0))
+	adult.relax_activity = "RELAX_TALK"
+	adult.velocity = Vector3.ZERO
+	child.velocity = Vector3.ZERO
+	child._last_anim_pos = child.global_position
+	child.relax_activity = "CHILD_PLAY"
+	child._update_procedural_animation(0.02)
+	var child_rig: Node3D = child._skinned_trial
+	_check(child_rig != null and child_rig.has_ga_clip(&"village/child_play_muse_spark")
+		and child_rig._current_clip == &"village/child_play_mini_max"
+		and child_rig._skeleton.get_node("ChildToy").get_child(0).scene_file_path.ends_with("child_hide_ball.glb"),
+		"The child play state loads the MiniMax take and attaches the hide ball")
+	child.appearance_seed = 43
+	child._update_procedural_animation(0.02)
+	_check(child_rig._current_clip == &"village/child_play_muse_spark"
+		and child_rig._skeleton.get_node("ChildToy").get_child(0).scene_file_path.ends_with("child_rag_doll.glb"),
+		"The alternate play state loads the Muse Spark take and attaches the rag doll")
+	child.velocity.x = 2.5
+	child._update_procedural_animation(0.02)
+	_check(child_rig._current_clip == &"village/child_run" and not child_rig._skeleton.has_node("ChildToy"),
+		"Child locomotion uses its run clip and clears the play prop")
+	child.velocity = Vector3.ZERO
+	_check(social.try_household_carry(_state, adult), "A nearby parent can start a carry for their own child")
+	adult._update_procedural_animation(0.02)
+	child._physics_process(0.02)
+	_check(adult._skinned_trial._current_clip == &"village/carry_child" and child.carried_by == adult
+		and child.global_position.y > _state.ground_for_overhaul(child.global_position).y + 0.3,
+		"Carry animates the actual parent and holds the child above the ground")
+	var child_pos := child.global_position
+	_place(adult, adult.global_position + Vector3(0.4, 0.0, 0.1))
+	child._physics_process(0.02)
+	_check(child.global_position.distance_to(child_pos) > 0.2 and child.get_parent() == _state.units_container,
+		"The child follows the carrier while retaining its normal campaign parent")
+	child.release_family_carry()
+	_check(child.carried_by == null and adult.carried_child == null
+		and absf(child.global_position.y - _state.ground_for_overhaul(child.global_position).y) < 0.04,
+		"Interrupting a carry releases both references and grounds the child")
+	_state.weather_system.set_weather(2)
+	adult.hunger = 95.0
+	adult.energy = 95.0
+	adult.relax_activity = NPCBrain.choose_relax_activity(_state, adult, true)
+	adult._last_anim_pos = adult.global_position
+	adult._update_procedural_animation(0.02)
+	_check(adult.relax_activity == "RAIN_SHELTER" and adult._skinned_trial._current_clip == &"village/shelter_rain",
+		"Off-duty rain state selects the shelter clip")
+	var old_day: int = _state.day_count
+	var old_time: float = _state.time_of_day
+	_state.day_count = 13
+	_state.time_of_day = 7.0
+	_state.weather_system.set_weather(0)
+	adult.relax_activity = NPCBrain.choose_relax_activity(_state, adult, true)
+	adult._update_procedural_animation(0.02)
+	_check(adult.relax_activity == "SHIVER" and adult._skinned_trial._current_clip == &"village/shiver_cold",
+		"Winter morning selects the shiver clip during downtime")
+	_state.day_count = old_day
+	_state.time_of_day = old_time
+	adult.relax_activity = ""
+
+
+func _verify_wound_clips(controller: Node, camp: Vector3) -> void:
+	var casualty: CharacterBody3D = controller.spawn_colonist(camp + Vector3(4.0, 0.0, 6.0),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	casualty.is_wounded = true
+	casualty.wounded_timer = 19.5
+	var position := casualty.global_position
+	casualty._update_wounded_animation(0.3)
+	_check(casualty._skinned_trial._current_clip == &"village/downed_crawl" and casualty.global_position == position
+		and is_equal_approx(casualty.wounded_timer, 19.5), "Downed crawl animates in place without advancing rescue time")
+	casualty.being_rescued = true
+	casualty._update_wounded_animation(0.02)
+	_check(casualty._skinned_trial._current_clip == &"Wounded", "The rescue pose interrupts the crawl")
+	casualty.is_wounded = false
+	casualty._die(null, 1, Vector3.FORWARD)
+	_check(casualty._skinned_trial._current_clip == &"village/death_fall_forward",
+		"A front collapse triggers the promoted forward fall")
+
+
+func _verify_elder_clips(elder: CharacterBody3D) -> void:
+	var rig: Node3D = elder._skinned_trial
+	elder.relax_activity = ""
+	elder.velocity = Vector3.ZERO
+	elder._last_anim_pos = elder.global_position
+	elder._update_procedural_animation(0.02)
+	_check(rig._current_clip == &"village/elder_idle" and rig._skeleton.has_node("ElderStaff")
+		and rig._skeleton.has_node("ElderMedallion") and rig._skeleton.has_node("Fringe"),
+		"Elder idle keeps the curated fringe, medallion, and ordinary staff on their rigs")
+	elder.velocity.x = 2.0
+	elder._update_procedural_animation(0.02)
+	_check(rig._current_clip == &"village/elder_walk", "Elder locomotion plays the promoted walk")
+	elder.play_festival_pose("RITUAL_CHANT", 0.3)
+	_check(rig._current_clip == &"village/shaman_chant", "Ceremony chant uses the imported clip")
+	elder.play_festival_pose("RELAX_CHEER", 0.4)
+	_check(rig._current_clip == &"village/emote_cheer", "Festival cheer uses the imported clip")
+	elder.velocity = Vector3.ZERO
 
 
 func _find_uid(uid: int) -> Node:

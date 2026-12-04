@@ -4,6 +4,7 @@ extends RefCounted
 
 const DailyCycle = preload("res://scripts/core/daily_cycle.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
+const SocialSystem = preload("res://scripts/core/social_system.gd")
 const ActivityRegistry = preload("res://scripts/core/activity_registry.gd")
 
 const ALL_TRAITS := [
@@ -83,6 +84,12 @@ static func choose_relax_activity(state: Node, unit: Node, is_evening: bool) -> 
 		return "RELAX_EAT"
 	if float(unit.energy) < 35.0:
 		return "RELAX_SIT"
+	if unit.is_child and state.is_raining() == false:
+		return "CHILD_PLAY"
+	if state.is_raining():
+		return "RAIN_SHELTER"
+	if state.get_season_index() == 3 and (state.time_of_day < 9.0 or state.time_of_day >= 18.0):
+		return "SHIVER"
 	if is_evening and ("Devout" in traits or personality == GameData.AIPersonality.ZEALOT) and state.has_building(fid, "SACRED_TOTEM", true):
 		if seed_val % 3 == 0:
 			return "WORK_PRAY"
@@ -109,6 +116,8 @@ static func run_relaxation_routine(state: Node, unit: Node, delta: float, is_eve
 	if str(unit.relax_activity).is_empty() or float(unit._relax_timer) <= 0.0:
 		unit.relax_activity = choose_relax_activity(state, unit, is_evening)
 		unit._relax_timer = lerpf(RELAX_COMMIT_MIN, RELAX_COMMIT_MAX, float(int(unit.unit_id) % 7) / 6.0)
+		if is_evening and unit.relax_activity in ["RELAX_TALK", "RELAX_LISTEN", "RELAX_STRETCH"]:
+			SocialSystem.try_household_carry(state, unit)
 
 	var act: String = str(unit.relax_activity)
 	var fid: int = int(unit.faction_id)
@@ -129,6 +138,11 @@ static func run_relaxation_routine(state: Node, unit: Node, delta: float, is_eve
 			anchor = ActivityRegistry.ring_position(fire.global_position, maxi(slot, 0), 3.1, 6)
 		else:
 			anchor = ActivityRegistry.ring_position(camp, int(unit.unit_id) % 6, 3.2, 6)
+	elif act == "CHILD_PLAY":
+		anchor = ActivityRegistry.ring_position(camp, int(unit.unit_id) % 6, 4.1, 6)
+	elif act == "RAIN_SHELTER":
+		var home: Vector3 = unit.home_hut_pos
+		anchor = home.move_toward(camp, 2.5) if home != Vector3.ZERO else unit.global_position
 	elif act == "RELAX_STROLL":
 		var angle: float = fmod(float(unit._patrol_angle) + delta * 0.35, TAU)
 		unit._patrol_angle = angle

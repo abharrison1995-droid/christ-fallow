@@ -1,6 +1,7 @@
 extends SceneTree
 ## Run with a Forward+ display after importing the project.
 
+const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const WorldMeshBuilder = preload("res://scripts/core/world_mesh_builder.gd")
 const SkinnedTribesmanTrial = preload("res://scripts/entities/skinned_tribesman_trial.gd")
 const BUILDING_SCRIPT := "res://scripts/entities/building_entity.gd"
@@ -47,6 +48,7 @@ func _run() -> void:
 	await _verify_building("WEAPON_BENCH", 4.6)
 	_verify_blueprint()
 	await _verify_character()
+	_verify_curated_assets()
 	_check(_completed_renders == 5, "All five asset views must reach the renderer")
 	if _errors == 0:
 		print("ASSET VERIFICATION PASSED (%d checks, %s rig contract)" % [_checks, "gameplay" if _require_gameplay_rig else "prototype"])
@@ -54,6 +56,33 @@ func _run() -> void:
 	else:
 		printerr("Asset verification failed (%d errors)." % _errors)
 		quit(1)
+
+
+func _verify_curated_assets() -> void:
+	var generations: Script = load("res://scripts/core/generations_system.gd")
+	for outfit: String in generations.CURATED_OUTFITS:
+		for variant: String in ["man", "woman", "child"]:
+			var path := "%s/curated/%s_%s.glb" % [CragBornTrial.REGIONAL_BODIES, outfit, variant]
+			var model := _load_scene(path)
+			if model != null:
+				var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
+				_check(skeleton != null and skeleton.get_bone_count() == BONES.size() and not _meshes(model).is_empty(),
+					outfit + " " + variant + " has the shared skinned body")
+				model.free()
+	var props: Array = CragBornTrial.LINEAGE_KEYS.values()
+	for i in range(props.size()):
+		props[i] += "_fringe"
+	props.append_array(["elder_staff", "elder_portrait_frame", "elder_rank_medallion", "child_hide_ball", "child_rag_doll"])
+	for prop: String in props:
+		var model := _load_scene("%s/curated/%s.glb" % [CragBornTrial.GEAR, prop])
+		if model != null:
+			_check(not _meshes(model).is_empty(), prop + " has rigid geometry")
+			model.free()
+	for id: StringName in SkinnedTribesmanTrial.VILLAGE_CLIPS.values():
+		var anim := load("res://assets/models/characters/moves/village/%s.res" % id) as Animation
+		_check(anim != null and anim.length > 0.5 and anim.get_track_count() > 14
+			and str(anim.track_get_path(0)).begins_with("TribesmanArmature/Skeleton3D:"),
+			str(id) + " individually imports the approved armature motion")
 
 
 func _verify_building(building_type: String, spacing: float) -> void:

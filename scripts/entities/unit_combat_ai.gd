@@ -823,9 +823,10 @@ static func _strike_direction(attacker: Node, target: Node3D, contact: Dictionar
 
 
 static func fire_arrow_at(u: Node, aim_pos: Vector3, dmg: float) -> void:
-	var pos: Vector3 = (u as Node3D).global_position
-	_play_sfx_3d("bow_release", pos, 0.08, -2.0)
-	Projectile3D.spawn(u, int(u.faction_id), pos + Vector3(0.0, 1.35 + float(u._rider_lift), 0.0), aim_pos, dmg, 26.0, "ARROW", int(u.weapon_tier), false)
+	var origin: Vector3 = u.hunting_bow_origin(aim_pos, 1.0)
+	u.show_bow_release(aim_pos, 1.0)
+	Projectile3D.spawn(u, int(u.faction_id), origin, aim_pos, dmg, 26.0, "ARROW", int(u.weapon_tier), false)
+	_play_sfx_3d("bow_release", origin, 0.08, -2.0)
 
 
 static func fire_javelin_at(u: Node, aim_pos: Vector3, dmg: float) -> void:

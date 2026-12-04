@@ -112,6 +112,14 @@ These models live under [the examples directory](examples/README.md) and can be 
 | `wildcard/` | [Six GLBs and proposed uses](examples/WILDCARD.md) | [Gameplay-scale sheet](examples/previews/wildcard-gameplay.png) · [Close views](examples/previews/wildcard-close.png) |
 | `dinosaurs/` | [Eighteen rigged GLBs and animation list](examples/DINOSAURS.md) | [Shared-scale comparison](examples/previews/dinosaurs-scale.png) · [First nine variants](examples/previews/dinosaurs-variants-1.png) · [Second nine variants](examples/previews/dinosaurs-variants-2.png) |
 
+## Round 1/2 regional ambience and village polish
+
+- `assets/audio/ambience/` contains the eight Crown Ridges beds. Crown Peaks, Reedwater Shore and Siltfen Marsh use a 35 ms stereo overlap with short endpoint tapers. `assets/audio/sfx/variant_groups.json` mixes the shipped sounds with 72 agent-prefixed Round 1 one-shots.
+- `assets/ui/portraits/` pairs regional kits with age-aware portrait suffixes. `elder_frame.png` is the UI projection of the carved Elder Portrait Frame.
+- `assets/models/characters/regional/curated/` contains eight kit families in child, man and woman variants. The bodies use the shipped base motion library. `assets/models/gear/curated/` contains the seven Fringe overlays, elder accessories and the two play props.
+- `assets/models/characters/moves/village/` contains 14 individually extracted animation resources. The two Child Play takes are matched to the hide ball and rag doll.
+- `assets/models/gear/archer/bow_draw.glb` keeps the shipped grip and limbs. The world rig and first-person viewmodel animate the string and share the shipped arrow's nock and tip anchors.
+
 ## Overhaul concept galleries
 
 **Concepts reviewed on 24 November 2026; the picks are in [OVERHAUL.md](OVERHAUL.md#owner-verdicts-24-november-2026).** These are concept images and style sketches for the overhaul batches in the [asset brief](OVERHAUL_ASSET_BRIEF.md). Nothing here is in `assets/`, and no GLB, texture or WAV has been exported. Source captures sit under `captures/galleries/` (Git ignores this folder). Generators live in `tools/assets/concepts/` and `tools/audio/concepts/`. The commands and checks are in [OVERHAUL.md](OVERHAUL.md#overhaul-concept-round-1).

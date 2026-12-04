@@ -141,6 +141,7 @@ func issue_order(order: int, leader_pos: Vector3) -> void:
 		if order == GameData.SquadOrder.HOLD and not _is_riding(u):
 			u.hold_position = GameState.ground_for_overhaul(leader_pos + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0)))
 
+	SoundManager.play_order_acknowledgement(squad)
 	var order_name: String = GameData.SQUAD_ORDER_NAMES.get(order, "Order")
 	var message := "%s · %d %s" % [order_name, squad.size(), "warrior" if squad.size() == 1 else "warriors"]
 	if squad.is_empty():

@@ -1,6 +1,6 @@
 # Post-Track D & Round 1/2 Integrated Roadmap
 
-> **Status: Active (Phases 1–2 committed as `c06864d` & `3c5d37b`; Phase 3 committed as `e000ba1` with Phase 4 verified and staged for review)** — Follow-on roadmap on local `overhaul` after Track D (`bff4682`, `TrackD-rc1`), weaving owner Post-Track D gameplay notes (Phases 1–4) together with the 482 promoted Round 1 & 2 assets (Phases 4–8).
+> **Status: Active (Phases 1–2 committed as `c06864d` & `3c5d37b`; Phases 3–4 committed as `e000ba1` & `5860b96` with Phase 5 verified and staged for review)** — Follow-on roadmap on local `overhaul` after Track D (`bff4682`, `TrackD-rc1`), weaving owner Post-Track D gameplay notes (Phases 1–4) together with the 482 promoted Round 1 & 2 assets (Phases 4–8).
 
 **Companion specs:** [Agent Guide](../AGENTS.md) · [Handoff](HANDOFF.md) · [Opening Overhaul (O17)](OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md) · [Asset Pipeline](../tools/assets/README.md)
 
@@ -230,7 +230,7 @@ Run sequentially via `%TEMP%\cfo10w30\run-case.ps1 -Project "C:\Users\Typhoon v1
 - **Age & Identity (`age-and-identity`):** Route the 64 approved regional elder portraits (OpenCode + MiniMax Siltfen) through an age-aware lookup in `scripts/ui/villager_portraits.gd` (with fallback; shared later by Phase 7 Deep-dweller elders). Register the 24 extra outfit pieces, 7 Fringe variants, and elder frame/medallion/staff as curated appearances with stable persistence across aging & reloads.
 - **Village & Combat Animations (`village-and-combat-animations`):** Import the 14 approved Round 1 clips individually (naming the two `Child Play` takes distinctly) and wire `Elder Idle`/`Walk`, `Child Run`/`Play`, `Carry Child` (with safe attach/interrupt release), `Cheer`, `Mourn`, `Shaman Chant`, `Rain Shelter`, `Shiver`, `Downed Crawl`, and the two fall clips into `human_unit_visuals.gd` / `social_system.gd` without changing rescue timing or damage events. Place hide ball and rag doll props in play activities.
 - **HUD Art (`hud-art`) & Hunting Bow Pass:** Redraw priority HUD symbols in the shipped line style using MiniMax icon direction (reserving the torch fuel icon for Phase 7). Execute the standalone **Hunting Bow draw-to-release** animation fix using shipped arrow placement as reference and MiniMax bow as visual direction (`nock`, `bowstring`, both hands, aim, cancel, release frame).
-- **Verification:** `verify_audio_system.gd`, `verify_living_tribe.gd`, `verify_seasonal_festivals.gd`, `verify_equipment_system.gd`, `verify_tactical_combat.gd`, `verify_campaign_ui.gd` (90% & 110%), `verify_campaign_save.gd`, `verify_glb_assets.gd`, `check_binary_budget.ps1`.
+- **Verification:** `verify_audio_system.gd`, `verify_living_tribe.gd`, `verify_seasonal_festivals.gd`, `verify_equipment_system.gd`, `verify_tactical_combat.gd`, `verify_mounted_units.gd`, `verify_campaign_ui.gd` (90% & 110%), `verify_campaign_save.gd`, `verify_glb_assets.gd`, `check_binary_budget.ps1`.
 
 ---
 
