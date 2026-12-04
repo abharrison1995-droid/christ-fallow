@@ -209,6 +209,9 @@ func upgrade_stone_age_tier() -> bool:
 	if leader != null:
 		leader.weapon_tier = next_tier
 		leader.recalculate_stats(false)
+	for worker: Node in GameState.get_faction_units(faction_id, true):
+		if worker != leader and worker.role != GameData.Role.WARRIOR:
+			worker._refresh_gear_visual()
 	GameState.award_xp(faction_id, 35.0, "Advanced Tech Tier")
 	if faction_id == 0:
 		GameState.resources_changed.emit(0)

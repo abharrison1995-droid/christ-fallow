@@ -1,6 +1,6 @@
 # Post-Track D & Round 1/2 Integrated Roadmap
 
-> **Status: Active (Phases 1–2 committed as `c06864d` & `3c5d37b`; Phases 3–4 committed as `e000ba1` & `5860b96` with Phase 5 verified and staged for review)** — Follow-on roadmap on local `overhaul` after Track D (`bff4682`, `TrackD-rc1`), weaving owner Post-Track D gameplay notes (Phases 1–4) together with the 482 promoted Round 1 & 2 assets (Phases 4–8).
+> **Status: Active (Phases 1–2 committed as `c06864d` & `3c5d37b`; Phases 3–5 committed as `e000ba1`, `5860b96` & `08858f5`. Phase 6 and its review follow-up complete and verified)** — Follow-on roadmap on local `overhaul` after Track D (`bff4682`, `TrackD-rc1`), weaving owner Post-Track D gameplay notes (Phases 1–4) together with the 482 promoted Round 1 & 2 assets (Phases 4–8).
 
 **Companion specs:** [Agent Guide](../AGENTS.md) · [Handoff](HANDOFF.md) · [Opening Overhaul (O17)](OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md) · [Asset Pipeline](../tools/assets/README.md)
 
@@ -247,7 +247,19 @@ Run sequentially via `%TEMP%\cfo10w30\run-case.ps1 -Project "C:\Users\Typhoon v1
 - **Herds & Saddles (`herds-and-saddles`):** Fit the 4 approved saddles (Deer, Boar, Flyer, Triceratops) to live mount states and verify rider seating, Phase 1 weapon clearance, takeoff/landing, dismount, and save/load reconstruction. Place approved pen/stable feed troughs and water bucket (reflecting feed state cleanly).
 - **Settlement Dressing & Crafts (`settlement-dressing`, `crafts-food-and-appearance`):** Dress outposts (Gate, Platform, Brazier), shelters, Wattle Hurdle, scarecrow, feast furniture/spit, stilt granary, clothesline, and Bowyer/Fletcher benches + bow/arrow racks beside existing crafting (clear of worker hauling lanes; hold cage Lantern Post & non-period churn pending period revision). Stage beehive row, honey rack, and bake oven as dressing first before any new production chain.
 - **Equipment Tiers & Wear (`equipment-tiers-and-wear`):** Wire approved Tier II sickle, capelet, spirit staff, and sparring spears into existing jobs/trainers (hold Tier III Pelt Capelet & Bone Pick/Arena Brazier rework notes). Wire worn/repaired axe/pick/sickle visuals to meaningful condition states (full durability/repair loop only if explicitly scoped with clear UI/cost/save persistence).
-- **Verification:** `verify_mounted_units.gd`, `verify_flight.gd`, `verify_farming_taming.gd`, `verify_living_wilderness.gd`, `verify_world_systems.gd`, `verify_equipment_system.gd`, `verify_campaign_save.gd`, `verify_glb_assets.gd`, `verify_valley_assets.gd`, `check_binary_budget.ps1`.
+- **Verification:** `verify_mounted_units.gd`, `verify_flight.gd`, `verify_farming_taming.gd`, `verify_living_wilderness.gd`, `verify_world_systems.gd`, `verify_equipment_system.gd`, `verify_audio_system.gd`, `verify_campaign_save.gd`, `verify_glb_assets.gd`, `verify_valley_assets.gd`, `check_binary_budget.ps1`.
+
+### 7.3 Phase 6 review follow-up
+
+The approved follow-up is complete and verified on `overhaul`.
+
+1. **Gathering and the Awakening Guide.** Share harvest eligibility between the guide's resource search and the Chieftain's Interact action. Exclude scenery, hidden or queued-for-deletion nodes, out-of-season deposits and claimed deposits. Make seasonal prompts use the current Interact binding and update when it changes. Verify that an unusable object closer to the Chieftain does not take the guide's target. Rebind Interact while an active prompt is visible and gather with the new key.
+2. **Ground contact and snow footsteps.** Use the same spatial coverage for visible snow on the ground and the snow cue. Preserve contact precedence for wooden decking and shallow water, then use the underlying surface outside snow coverage. Verify a visible snow boundary and bare winter ground in Splitstone Canyon and Embercrest Badlands. Keep the tagged physical deck probe for wood. Verify a shipped wooden crossing when Phase 8 supplies one.
+3. **Hunter capelet across v5 reloads.** Apply Hunter chestwear according to tribal tech tier even when the unit has an equipped weapon. Keep the weapon eligibility check for held work tools. Use the normal tribesman gear upgrade in the fixture, then verify the capelet and equipped weapon through both warm and cold reloads.
+4. **Settlement dressing and later construction.** Recheck affected nearby props after construction registers its footprint and once restored buildings have registered theirs. Keep valid slots and use deterministic alternatives for blocked slots. Hide props with no clear slot. Check the existing worker approach as well as nav clearance. Build a neighbor over a prior prop location, check the approach and hauling route, then verify the arrangement after warm and cold loads.
+5. **Winter v5 restore.** Save while winter foliage and both encounters are active and a seasonal deposit has been claimed. Verify winter presentation, the deposit's saved depletion, stable wildlife records and single-application alpha scaling after warm and cold loads. Check repeated winter refreshes and the next winter for duplicate encounters. Surviving winter animals remain huntable year-round and preserve their saved identity.
+
+**Acceptance.** Keep save schema v5 backward-compatible. Run the targeted checks, then rerun all ten Phase 6 Forward+ Vulkan suites one process at a time. Require exit `0`, a pass marker and clean failure, script, parse and compile scans. Run the headless import before Forward+ and repeat the staged diff and binary-budget checks. Record exact asset bytes, the final commands and logs. The Phase 6 review checkpoint passed before the local commit.
 
 ---
 

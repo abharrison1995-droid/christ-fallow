@@ -1,0 +1,185 @@
+extends RefCounted
+## Visual dressing follows the live building, leaving the front approach open.
+
+const ROOT := "res://assets/models/environment/settlement/"
+const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
+const Farming = preload("res://scripts/core/farming_rules.gd")
+const PROPS := {
+	"OUTPOST": [["outpost_gate", 1.8], ["outpost_platform", 1.15], ["outpost_brazier", 0.55]],
+	"SLEEPING_HUT": [["shelter_leanto", 1.35], ["shelter_windbreak", 1.25], ["clothesline", 1.3]],
+	"CROP_FIELD": [["crop_scarecrow", 0.45], ["wattle_hurdle", 1.2]],
+	"CAMPFIRE": [["feast_table", 1.05], ["feast_bench", 0.95], ["roast_spit", 0.95]],
+	"STORAGE_PIT": [["stilt_granary", 1.30], ["honey_rack", 0.8]],
+	"FORAGER_LODGE": [["beehive_row", 1.4], ["bake_oven", 0.85]],
+	"WEAPON_BENCH": [["bowyer_bench", 0.95], ["bow_rack", 0.70], ["fletcher_bench", 0.95], ["arrow_rack", 0.65]],
+	"CRAFTING_PIT": [["paint_table", 0.8], ["pattern_board", 0.65], ["tattoo_kit", 0.42]],
+	"BARRACKS": [["practice_mask", 0.5]],
+	"ANIMAL_PEN": [["pen_feed_trough", 0.95], ["pen_water_bucket", 0.42]],
+	"SKY_ROOST": [["feed_trough", 0.85], ["pen_water_bucket", 0.42]],
+}
+const PLACEMENT_ANGLES := [3.14, 2.0, 4.29, 1.50, 4.78]
+const FEED_PROPS := ["pen_feed_trough", "feed_trough"]
+
+
+static func mount(building: StaticBody3D, nav: RefCounted) -> Node3D:
+	var props: Array = PROPS.get(building.building_type, [])
+	if props.is_empty() or not building.is_constructed or building.is_destroyed:
+		return null
+	var root := Node3D.new()
+	root.name = "SettlementProps"
+	building._visual_root.add_child(root)
+	var radius := float(GameData.BUILDINGS[building.building_type]["radius"])
+	var occupied: Array[Vector3] = []
+	var sizes: Array[float] = []
+	for entry: Array in props:
+		var id: String = entry[0]
+		var half_width: float = entry[1]
+		var slot := _find_slot(building, nav, radius, half_width, occupied, sizes)
+		if slot == Vector3.INF:
+			continue
+		if _instantiate_prop(root, id, slot, half_width) != null:
+			occupied.append(slot)
+			sizes.append(half_width)
+	sync(building, root, GameState.factions.get(building.faction_id, {}))
+	return root
+
+
+static func remount(building: StaticBody3D, nav: RefCounted, previous: Node3D) -> Node3D:
+	if not is_instance_valid(previous):
+		return mount(building, nav)
+	var props: Array = PROPS.get(building.building_type, [])
+	if props.is_empty() or not building.is_constructed or building.is_destroyed:
+		var parent: Node = previous.get_parent()
+		if parent != null:
+			parent.remove_child(previous)
+		previous.queue_free()
+		return null
+	var radius := float(GameData.BUILDINGS[building.building_type]["radius"])
+	var occupied: Array[Vector3] = []
+	var sizes: Array[float] = []
+	var retained := {}
+	for entry: Array in props:
+		var id: String = entry[0]
+		var half_width: float = entry[1]
+		var prop := previous.get_node_or_null(id) as Node3D
+		if prop == null:
+			continue
+		var old_slot: Vector3 = building.to_local(prop.global_position)
+		var valid_slot := _checked_slot(building, nav, half_width, old_slot, occupied, sizes)
+		if valid_slot == Vector3.INF:
+			previous.remove_child(prop)
+			prop.queue_free()
+			continue
+		prop.position = valid_slot
+		occupied.append(valid_slot)
+		sizes.append(half_width)
+		retained[id] = true
+	for entry: Array in props:
+		var id: String = entry[0]
+		if retained.has(id):
+			continue
+		var half_width: float = entry[1]
+		var slot := _find_slot(building, nav, radius, half_width, occupied, sizes)
+		if slot == Vector3.INF:
+			continue
+		var prop := _instantiate_prop(previous, id, slot, half_width)
+		if prop == null:
+			continue
+		occupied.append(slot)
+		sizes.append(half_width)
+	sync(building, previous, GameState.factions.get(building.faction_id, {}))
+	return previous
+
+
+static func max_slot_radius(building_type: String) -> float:
+	var props: Array = PROPS.get(building_type, [])
+	var largest_prop := 0.0
+	for entry: Array in props:
+		largest_prop = maxf(largest_prop, float(entry[1]))
+	var info: Dictionary = GameData.BUILDINGS.get(building_type, {})
+	return float(info.get("radius", 0.0)) + largest_prop + 0.75
+
+
+static func _find_slot(building: StaticBody3D, nav: RefCounted, radius: float, half_width: float,
+		occupied: Array[Vector3], sizes: Array[float]) -> Vector3:
+	for angle: float in PLACEMENT_ANGLES:
+		var reach := radius + half_width + 0.75
+		var local := Vector3(sin(angle) * reach, 0.0, cos(angle) * reach)
+		var slot := _checked_slot(building, nav, half_width, local, occupied, sizes)
+		if slot != Vector3.INF:
+			return slot
+	return Vector3.INF
+
+
+static func _checked_slot(building: StaticBody3D, nav: RefCounted, half_width: float,
+		local: Vector3, occupied: Array[Vector3], sizes: Array[float]) -> Vector3:
+	for i in occupied.size():
+		if local.distance_to(occupied[i]) < sizes[i] + half_width + 0.45:
+			return Vector3.INF
+	if building.physics_reach >= 0.0 and local.z >= building.physics_reach:
+		return Vector3.INF
+	if nav == null or not nav.is_ready():
+		return local
+	var point := building.to_global(local)
+	var ground: Vector3 = nav.ground(point)
+	if absf(ground.y - building.global_position.y) > 0.8:
+		return Vector3.INF
+	for edge: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+		var sample := ground + edge * half_width
+		if (nav.contact_flags(sample) & (Terrain.BLOCKING | Terrain.SHALLOWS)) != 0 \
+			or nav.is_cell_blocked(nav.world_to_cell(sample)):
+			return Vector3.INF
+	return building.to_local(ground)
+
+
+static func _instantiate_prop(root: Node3D, id: String, slot: Vector3, half_width: float) -> Node3D:
+	var scene := load(ROOT + id + ".glb") as PackedScene
+	if scene == null:
+		return null
+	var prop := scene.instantiate() as Node3D
+	if prop == null:
+		return null
+	prop.name = id
+	prop.position = slot
+	prop.set_meta("dressing_radius", half_width)
+	root.add_child(prop)
+	if id in FEED_PROPS:
+		_add_contents(prop, false)
+	elif id == "pen_water_bucket":
+		_add_contents(prop, true)
+	return prop
+
+
+static func _add_contents(prop: Node3D, water: bool) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Contents"
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("577a7e") if water else Color("b89a52")
+	if water:
+		var disk := CylinderMesh.new()
+		disk.top_radius = 0.14
+		disk.bottom_radius = 0.14
+		disk.height = 0.018
+		mesh.mesh = disk
+		mesh.position.y = 0.21
+	else:
+		var hay := BoxMesh.new()
+		hay.size = Vector3(0.88, 0.05, 0.28)
+		mesh.mesh = hay
+		mesh.position.y = 0.36
+	mesh.material_override = material
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	prop.add_child(mesh)
+
+
+static func sync(building: StaticBody3D, root: Node3D, faction: Dictionary) -> void:
+	if root == null:
+		return
+	root.visible = building.is_constructed and not building.is_destroyed and building.damage_stage < 3
+	if building.building_type not in ["ANIMAL_PEN", "SKY_ROOST"]:
+		return
+	var stock: Dictionary = faction.get("resources", {})
+	for id: String in FEED_PROPS:
+		var feed := root.get_node_or_null(id + "/Contents") as MeshInstance3D
+		if feed != null:
+			feed.visible = float(stock.get("food", 0.0)) >= Farming.FEED_COST

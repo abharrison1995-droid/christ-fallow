@@ -189,5 +189,55 @@
       "r1_opencode_wood_chop_v1.ogg"
     ],
     "gain_db": 0.0
+  },
+  "footstep_mud": {
+    "variants": [
+      "r1_minimax_footstep_mud_1.ogg",
+      "r1_minimax_footstep_mud_2.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "footstep_snow": {
+    "variants": [
+      "r1_minimax_footstep_snow_2.ogg",
+      "r1_minimax_footstep_snow_3.ogg",
+      "r1_minimax_footstep_snow_4.ogg",
+      "r2_minimax_winter_snow_crunch_a.ogg",
+      "r2_minimax_winter_snow_crunch_b.ogg",
+      "r2_minimax_winter_snow_crunch_c.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "footstep_wood": {
+    "variants": [
+      "r1_minimax_footstep_wood_1.ogg",
+      "r1_minimax_footstep_wood_2.ogg",
+      "r1_minimax_footstep_wood_3.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "footstep_dirt": {
+    "variants": [
+      "r1_opencode_footstep_dirt_v1.ogg",
+      "r1_opencode_footstep_dirt_v2.ogg",
+      "r1_opencode_footstep_dirt_v3.ogg",
+      "r1_opencode_footstep_dirt_v4.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "footstep_shallow_water": {
+    "variants": [
+      "r1_opencode_footstep_shallow_water_v1.ogg",
+      "r1_opencode_footstep_shallow_water_v2.ogg",
+      "r1_opencode_footstep_shallow_water_v3.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "footstep_stone": {
+    "variants": [
+      "r1_opencode_footstep_stone_v2.ogg",
+      "r1_opencode_footstep_stone_v3.ogg"
+    ],
+    "gain_db": 0.0
   }
 }

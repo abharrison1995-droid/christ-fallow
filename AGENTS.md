@@ -31,7 +31,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 - [project.godot](project.godot) — Autoloads, renderer, viewport and title entry.
 - [TitleScreen](scripts/ui/title_screen.gd) · [CampaignSession](scripts/systems/campaign_session.gd) — Title menus and campaign mount/teardown.
 - [GameState](scripts/core/game_state.gd) · [GameData](scripts/core/game_data.gd) — Campaign actions/signals and shared enums, balance and content.
-- [CampaignSave](scripts/core/campaign_save.gd) · [CampaignStorage](scripts/core/campaign_storage.gd) — v5 validation and atomic save I/O.
+- [CampaignSave](scripts/core/campaign_save.gd) · [CampaignStorage](scripts/core/campaign_storage.gd) — v5 validation and atomic save I/O, including optional seasonal deposit and winter encounter state.
 - [PerkSystem](scripts/core/perk_system.gd) · [ProgressionRules](scripts/core/progression_rules.gd) · [ColonyUpkeep](scripts/core/colony_upkeep.gd) · [FeralRecruitment](scripts/core/feral_recruitment.gd) — Tribal levels, milestones, perks, midnight rations, and O17 roaming feral & captive recruitment.
 - [FarmingRules](scripts/core/farming_rules.gd) · [OutpostRules](scripts/core/outpost_rules.gd) — Crops, livestock, mounts and regional storage.
 - [DiplomacyConquestRules](scripts/core/diplomacy_conquest_rules.gd) · [VassalageRules](scripts/core/vassalage_rules.gd) · [FactionRegistry](scripts/core/faction_registry.gd) · [SettlementRegistry](scripts/core/settlement_registry.gd) · [MigrationSystem](scripts/systems/migration_system.gd) · [WorldHistory](scripts/core/world_history.gd) — Relations, conquest/disband, persistent ruins, O15 dynamic factions, production % tribute, loyalty rebellions, resettlement and chronicle.
@@ -39,12 +39,15 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 - [AnimalRaidDirector](scripts/core/animal_raid_director.gd) · [NomadicRaidDirector](scripts/core/nomadic_raid_director.gd) · [RaidParleyRules](scripts/core/raid_parley_rules.gd) — Pack movement and hunt rewards, nomadic survivor state, and one-time tribute for arriving settled raids.
 - [FestivalSystem](scripts/core/festival_system.gd) — Track D dawn-to-dawn festivals, one consecrated Elder Shaman, raid override, and v5 festival state and boons.
 - [ArenaRules](scripts/core/arena_rules.gd) · [ShrineRules](scripts/core/shrine_rules.gd) — Bouts and ritual encounters.
-- [SoundManager](scripts/core/sound_manager.gd) · [Regional ambience](scripts/systems/regional_ambience.gd) · [Preferences](scripts/ui/preferences.gd) — Pooled action and order voices, eight crossfading region beds, and audio, UI, display and accessibility settings.
+- [SoundManager](scripts/core/sound_manager.gd) · [Regional ambience](scripts/systems/regional_ambience.gd) · [Preferences](scripts/ui/preferences.gd) — Pooled action and order voices, eight crossfading region beds, calendar ambience and winter storms, and audio, UI, display and accessibility settings.
+- [Terrain footsteps](scripts/core/terrain_footsteps.gd) · [Terrain appearance](scripts/core/overhaul_terrain_appearance.gd) — Chieftain footfall cues from physical decking, wading, roads and the visible winter snow mask.
+- [Gathering rules](scripts/core/gathering_rules.gd) — Shared resource eligibility for Chieftain Interact and Awakening Guide targets.
 
 ### World and actors
 
 - [FestivalDressing](scripts/systems/festival_dressing.gd) · [FestivalCutscene](scripts/systems/festival_cutscene.gd) — Temporary walkable hearth props and the ceremony camera. The HUD starts the same optional scene from Begin Ceremony or the Interact key at the hearth. Esc and Space complete the rite and restore the campaign.
 - [WorldGenerator](scripts/systems/world_generator.gd) · [WorldPlacement](scripts/core/world_placement.gd) — World population, teardown, terrain and seeded sites.
+- [Seasonal surface](scripts/systems/seasonal_surface.gd) · [Settlement props](scripts/systems/settlement_props.gd) — Calendar-swapped harvest art, seeded gathering landmarks and winter encounters, and dressing clearance after construction and restore.
 - [SpatialIndex](scripts/core/spatial_index.gd) · [ValleyNavigation](scripts/core/valley_navigation.gd) — Spatial caches, obstacles and route queries.
 - [Overhaul navigation](scripts/core/overhaul_navigation.gd) · [Ground motion](scripts/core/overhaul_ground_motion.gd) — Foot and large-mount route layers, slope and wade limits.
 - [FactionController](scripts/systems/faction_controller.gd) · [ColonySimulation](scripts/core/colony_simulation.gd) · [TravellingGroups](scripts/core/travelling_groups.gd) — Live and distant rivals, physical raids, trade and scouts.
@@ -57,7 +60,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 - [Player build mode](scripts/entities/player_build_mode.gd) · [Player camera rig](scripts/entities/player_camera_rig.gd) — Blueprints, orbit, first-person and Arena spectating.
 - [WildlifeEntity](scripts/entities/wildlife_entity.gd) · [WildlifeEcology](scripts/entities/wildlife_ecology.gd) · [RegionalWildlifeCatalog](scripts/core/regional_wildlife_catalog.gd) · [BuildingEntity](scripts/entities/building_entity.gd) — Seeded wildlife, O16 skittish/stealth/grazing/seasonal ecology, 160-species regional wildlife catalog with proximity visual streaming, livestock identity, construction and damage stages.
 - [NPCBrain](scripts/entities/npc_brain.gd) — O14 deterministic traits, dynamic needs, evening society and off-duty relaxation.
-- [Wildlife husbandry](scripts/entities/wildlife_husbandry.gd) — Taming, pen routing, training, harvest and mount eligibility.
+- [Wildlife husbandry](scripts/entities/wildlife_husbandry.gd) — Taming, pen routing, training, harvest, mount eligibility and saddle reconstruction from the live seat anchor.
 - [Ground riding](scripts/entities/ground_riding.gd) — Warrior bond eligibility, caps, links and saddle transitions.
 - [Mounted steering](scripts/entities/mounted_steering.gd) — Turn rates, acceleration, Charge runs and wedge slots.
 - [Mounted combat](scripts/entities/mounted_combat.gd) — Gallop, momentum, rider and mount hits, trample, horn charge and mount death.

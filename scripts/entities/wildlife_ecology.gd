@@ -14,7 +14,7 @@ const DAYS_PER_SEASON := 4
 const SEASON_NAMES := ["Spring", "Summer", "Autumn", "Winter"]
 
 const SKITTISH_PREY := ["DEER"]
-const PASSIVE_GRAZERS := ["BOAR", "SLATEBACK_BOAR", "MAMMOTH", "TRICERATOPS"]
+const PASSIVE_GRAZERS := ["BOAR", "SLATEBACK_BOAR", "MAMMOTH", "TRICERATOPS", "WINTER_MAMMOTH_ALPHA", "WOOLLY_RHINOCEROS"]
 const TERRITORIAL_PREDATORS := [
 	"WOLF", "SABERTOOTH", "CAVE_BEAR", "REEDJAW",
 	"EMBERCREST_RAPTOR", "SHADOW_STALKER", "MIRE_LEVIATHAN", "OCHRE_TERRORBIRD",
@@ -173,7 +173,7 @@ static func seasonal_migration_offset(animal_type: String, home_pos: Vector3, da
 	var s_idx := season_index(day_count)
 	var base_ang: float = fmod(absf(home_pos.x * 0.13 + home_pos.z * 0.19), TAU)
 	var angle: float = base_ang + float(s_idx) * (TAU * 0.25)
-	var dist := 9.5 if animal_type in ["MAMMOTH", "TRICERATOPS"] else 7.0
+	var dist := 9.5 if animal_type in ["MAMMOTH", "TRICERATOPS", "WINTER_MAMMOTH_ALPHA", "WOOLLY_RHINOCEROS"] else 7.0
 	return Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
 
 

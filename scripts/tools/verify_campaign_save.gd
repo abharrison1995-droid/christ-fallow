@@ -3,6 +3,7 @@ extends SceneTree
 ## that incompatible save versions are reported and kept rather than changed or lost.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const Placement = preload("res://scripts/core/world_placement.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const CampaignStorage = preload("res://scripts/core/campaign_storage.gd")
 
@@ -10,6 +11,11 @@ var _state: Node
 var _main: Node
 var _failures := 0
 var _checks := 0
+var _hunter_id := 0
+var _dressing_outpost_position := Vector3.INF
+var _dressing_neighbor_position := Vector3.INF
+var _dressing_blocked_slot := Vector3.INF
+var _dressing_prop_positions: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -57,6 +63,25 @@ func _run() -> void:
 		"equipped_legs_id": "BONE_GREAVES", "equipped_feet_id": "PELT_BOOTS"}
 	geared.gear_upgrade_tier = 2
 	geared.equip_loadout("STONE_SPEAR", "BONE_GUARD", phase4_gear)
+	var hunter: Node = colony.spawn_colonist(_home(Vector3(70, 0, 10)), GameData.Lineage.CRAG_BORN,
+		GameData.Gender.FEMALE, GameData.Role.HUNTER)
+	_hunter_id = int(hunter.unit_id)
+	hunter.equip_loadout("STONE_SPEAR")
+	var faction_data: Dictionary = _state.factions[0]
+	var saved_resources: Dictionary = faction_data["resources"].duplicate(true)
+	faction_data["tech_tier"] = 2
+	hunter.melee_rank = 2
+	var gear_upgrade_costs := {"wood": 14, "stone": 5, "hide": 9, "flint": 5, "bone": 6}
+	for resource: String in gear_upgrade_costs:
+		faction_data["resources"][resource] = maxf(float(faction_data["resources"].get(resource, 0.0)),
+			float(gear_upgrade_costs[resource]))
+	var tier_one_upgrade: bool = _state.upgrade_tribesman_gear(hunter)
+	var tier_two_upgrade: bool = tier_one_upgrade and _state.upgrade_tribesman_gear(hunter)
+	hunter.equip_loadout("STONE_SPEAR")
+	_check(tier_one_upgrade and tier_two_upgrade and hunter.gear_upgrade_tier == 2
+		and _hunter_has_capelet_and_weapon(hunter),
+		"Normal tribe gear upgrade equips Hunter capelet while preserving the equipped spear")
+	faction_data["resources"] = saved_resources
 	_state.factions[0]["stockpile"]["bone_helms"] = 3
 	var damaged: Node = colony.spawn_building("SLEEPING_HUT", _home(Vector3(62, 0, 0)), 0.5, true)
 	damaged.hp = damaged.max_hp * 0.28
@@ -81,6 +106,19 @@ func _run() -> void:
 	_state.tutorial_harvested = true
 	_state.warhorn_active = true
 	_state.combat_command_system.issue_order(GameData.SquadOrder.HOLD, player.global_position)
+	_state.day_count = 13
+	_state.world_node._refresh_season()
+	_create_dressing_construction_fixture(colony)
+	var frost: Node3D = _state.world_node._seasonal_deposits["frostcap"]
+	var original_position: Vector3 = player.global_position
+	player.global_position = frost.global_position
+	_check(_state.collect_seasonal_deposit(player, frost), "The v5 fixture gathers a real Winter deposit")
+	player.global_position = original_position
+	var winter_homes := {}
+	for animal: Node in _state.wildlife_container.get_children():
+		if animal.animal_type in ["WINTER_MAMMOTH_ALPHA", "WOOLLY_RHINOCEROS"]:
+			winter_homes[animal.animal_type] = animal.home_pos
+	_check(winter_homes.size() == 2, "The save fixture has both seeded winter encounters")
 	var fallen: Node = _state.get_faction_leader(1)
 	fallen.is_dead = true
 	_state.trigger_conquest_if_eligible(1, 0)
@@ -104,6 +142,8 @@ func _run() -> void:
 	, CONNECT_ONE_SHOT)
 	_state.conquest_triggered.connect(func(_faction: int): events.append("conquest"), CONNECT_ONE_SHOT)
 	_check(_state.load_game(path), "Cold load v5")
+	await process_frame
+	_verify_phase_six_restore(winter_homes, "Cold")
 	var loaded_player: Node = _state.get_faction_leader(0)
 	_check(loaded_player.get_equipped_weapon_id() == "UNARMED" and loaded_player.get_equipped_armor_id() == "NONE"
 		and _state.factions[0]["stockpile"]["wooden_clubs"] == 2 and _state.has_building(0, "WEAPON_BENCH", true),
@@ -165,6 +205,17 @@ func _run() -> void:
 	_check(not _state.load_game(path) and _state.get_faction_leader(0) == live_leader,
 		"An invalid calendar duration is rejected before restoring the world")
 	_check_version_gate(current)
+	for invalid: Array in [["seasonal_deposits_collected", {"future_site": true}],
+			["seasonal_deposits_collected", {"frostcap": false}], ["seasonal_deposits_collected", {"fly_agaric": true}],
+			["winter_encounter_year", -2], ["winter_encounter_year", 1]]:
+		var malformed: Dictionary = current.duplicate(true)
+		malformed[invalid[0]] = invalid[1]
+		_check(CampaignSave.unpack(malformed).is_empty(), "Save v5 rejects invalid seasonal field %s" % invalid[0])
+	_write(path, JSON.stringify(current))
+	_check(_state.load_game(path), "Warm reload restores the seasonal v5")
+	await process_frame
+	_verify_phase_six_restore(winter_homes, "Warm")
+	live_leader = _state.get_faction_leader(0)
 	var units: Array = current["units"]
 	var old_ranks := current.duplicate(true)
 	old_ranks["units"][0]["melee_rank"] = 8
@@ -182,6 +233,7 @@ func _run() -> void:
 	_check(_state.read_campaign_save(path).has("data"), "A v5 save with no surviving player units remains readable")
 	await _wait_between_fixtures()
 	var open_campaign := current.duplicate(true)
+	open_campaign["day_count"] = 9
 	var old_buildings: Array = open_campaign["buildings"]
 	open_campaign["buildings"] = old_buildings.filter(func(building: Dictionary) -> bool: return building["building_type"] != "WEAPON_BENCH")
 	for faction: Dictionary in open_campaign["factions"].values():
@@ -198,9 +250,11 @@ func _run() -> void:
 			entry["has_armor"] = entry["is_leader"]
 	open_campaign.erase("pending_conquests")
 	open_campaign.erase("day_length_seconds")
+	open_campaign.erase("seasonal_deposits_collected")
+	open_campaign.erase("winter_encounter_year")
 	var old_wildlife: Array = open_campaign["wildlife"]
 	open_campaign["wildlife"] = old_wildlife.filter(func(animal: Dictionary) -> bool:
-		return animal["animal_type"] not in ["TRICERATOPS", "AZHDARCHID", "TERATORN"])
+		return animal["animal_type"] not in ["TRICERATOPS", "AZHDARCHID", "TERATORN", "WINTER_MAMMOTH_ALPHA", "WOOLLY_RHINOCEROS"])
 	for animal: Dictionary in open_campaign["wildlife"]:
 		for field in ["livestock_id", "bonded_rider_id", "missed_rations", "mount_stamina"]:
 			animal.erase(field)
@@ -217,6 +271,8 @@ func _run() -> void:
 	await _wait_between_fixtures()
 	_mount()
 	_check(_state.load_game(path), "Cold load restores a Crown Ridges v5 save from before the new clock")
+	_check(_state.seasonal_deposits_collected.is_empty() and _state.winter_encounter_year == -1,
+		"Pre-Phase 6 v5 defaults both optional seasonal fields")
 	_check(int(_state.factions[0]["stockpile"].get("wooden_clubs", -1)) == 0
 		and _state.get_faction_leader(0).get_equipped_weapon_id() == "GREAT_SPEAR"
 		and _state.get_faction_leader(0).get_equipped_armor_id() == "BONE_GUARD",
@@ -266,6 +322,174 @@ func _run() -> void:
 
 
 ## O11: every mounted record restores exactly, and each broken pair, cap or conservation rule is refused.
+func _verify_phase_six_restore(winter_homes: Dictionary, how: String) -> void:
+	_check(_state.seasonal_deposits_collected == {"frostcap": true} and _state.winter_encounter_year == 0,
+		how + " v5 retains the exhausted deposit and winter encounter year")
+	var tree: Node3D
+	var berry: Node3D
+	for resource: Node3D in _state.resources_container.get_children():
+		if resource.get_meta("node_type", "") == "TREE" and tree == null:
+			tree = resource
+		if resource.get_meta("node_type", "") == "BERRY_BUSH" and resource.get_meta("seasonal_pick", 0) % 8 != 0 and berry == null:
+			berry = resource
+	var world: Node = _state.world_node
+	var tree_visual := tree.get_node_or_null("SeasonVisual") as Node3D if tree != null else null
+	var berry_visual := berry.get_node_or_null("SeasonVisual") as Node3D if berry != null else null
+	var snow_enabled := false
+	if world._terrain_material != null:
+		snow_enabled = world._terrain_material.get_shader_parameter("winter_snow_enabled") == true
+	var winter_visible: bool = tree_visual != null and berry_visual != null \
+		and tree_visual.get_meta("id", "").contains("winter") \
+		and berry_visual.get_meta("id", "") == "berry_thicket_snow"
+	_check(_state.get_season_index() == 3 and world._season == 3
+		and snow_enabled and winter_visible,
+		how + " v5 restores Winter terrain presentation and foliage")
+	var frost: Node3D = world._seasonal_deposits.get("frostcap")
+	world.update_signature_prompts(_state.get_faction_leader(0))
+	var frost_prompt := frost.get_node_or_null("Prompt") as Label3D if frost != null else null
+	_check(frost_prompt != null and not frost_prompt.visible,
+		how + " v5 keeps the claimed Winter deposit exhausted")
+	var restored := {}
+	var saddled := 0
+	var winter_count := 0
+	for animal: Node in _state.wildlife_container.get_children():
+		var species: String = animal.animal_type
+		if species in ["DEER", "BOAR", "TRICERATOPS"] and animal.owner_faction == 0 and animal._animal_pivot.has_node("Saddle"):
+			saddled += 1
+		if species in winter_homes:
+			winter_count += 1
+			restored[species] = animal.home_pos
+			if species == "WINTER_MAMMOTH_ALPHA":
+				_check(animal.is_rare_alpha and animal.scale.is_equal_approx(Vector3.ONE * 1.2),
+					how + " v5 applies alpha scale once")
+	_check(restored == winter_homes and winter_count == 2 and saddled == 3,
+		how + " v5 retains both winter records and saddle visuals without duplicates")
+	world._spawn_winter_encounters()
+	_check(_state.wildlife_container.get_children().filter(func(animal: Node) -> bool:
+		return animal.animal_type in ["WINTER_MAMMOTH_ALPHA", "WOOLLY_RHINOCEROS"]).size() == 2,
+		how + " Winter refresh does not duplicate restored encounters")
+	_verify_hunter_restore(how)
+	_verify_phase_six_dressing(how)
+
+
+func _hunter_has_capelet_and_weapon(unit: Node, check_hand_mesh: bool = true) -> bool:
+	if not is_instance_valid(unit):
+		return false
+	var rig: Node = unit.get("_skinned_trial")
+	if not is_instance_valid(rig):
+		return false
+	var skeleton: Node = rig.get("_skeleton")
+	if not is_instance_valid(skeleton):
+		return false
+	var chest := skeleton.get_node_or_null("Chestwear") as Node3D
+	var weapon := skeleton.get_node_or_null("Weapon") as Node3D
+	var chest_item := chest.get_child(0) if chest != null and chest.get_child_count() > 0 else null
+	if unit.get_equipped_weapon_id() != "STONE_SPEAR" or chest_item == null \
+			or not chest_item.scene_file_path.ends_with("/seasonal/pelt_capelet_t2.glb"):
+		return false
+	if not check_hand_mesh:
+		return true
+	var spear := weapon.get_child(0) if weapon != null and weapon.get_child_count() > 0 else null
+	return spear != null and spear.scene_file_path == GameData.WEAPON_DEFS["STONE_SPEAR"]["glb_path"]
+
+
+func _verify_hunter_restore(how: String) -> void:
+	var hunter: Node
+	for unit: Node in _state.get_faction_units(0):
+		if int(unit.get("unit_id")) == _hunter_id:
+			hunter = unit
+			break
+	_check(_hunter_has_capelet_and_weapon(hunter, false),
+		how + " v5 restores the upgraded Hunter capelet and equipped spear while militia is called")
+	if not is_instance_valid(hunter) or not _state.warhorn_active:
+		return
+	_state.combat_command_system.toggle_warhorn()
+	_check(_hunter_has_capelet_and_weapon(hunter),
+		how + " v5 equips the saved spear mesh with the capelet when the Hunter stands down")
+	_state.combat_command_system.toggle_warhorn()
+
+
+func _create_dressing_construction_fixture(colony: Node) -> void:
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 608
+	var point: Vector3 = Placement.dry_point(nav, _state.valley_layout,
+		_state.valley_layout.camp_position(0), 90.0, 145.0, rng)
+	if point == Vector3.INF:
+		_check(false, "Settlement fixture finds a reachable dry outpost site")
+		return
+	var outpost: Node3D = colony.spawn_building("OUTPOST", point, 0.0, true)
+	if outpost == null:
+		_check(false, "Settlement fixture builds a completed outpost")
+		return
+	_check(true, "Settlement fixture builds a completed outpost")
+	var root_props: Node3D = outpost.get("_settlement_props")
+	var gate := root_props.get_node_or_null("outpost_gate") as Node3D if root_props != null else null
+	if gate == null:
+		_check(false, "Settlement fixture begins with an outpost gate in a clear slot")
+		return
+	_check(true, "Settlement fixture begins with an outpost gate in a clear slot")
+	_dressing_outpost_position = outpost.global_position
+	_dressing_blocked_slot = gate.global_position
+	var neighbor: Node3D = colony.spawn_building("PALISADE_WALL", _dressing_blocked_slot, 0.0, false)
+	if neighbor == null:
+		_check(false, "Settlement fixture places a wall blueprint over an earlier prop slot")
+		return
+	_check(true, "Settlement fixture places a wall blueprint over an earlier prop slot")
+	neighbor.call("advance_construction", float(neighbor.get("build_time")))
+	_dressing_neighbor_position = neighbor.global_position
+	for prop: Node3D in outpost._settlement_props.get_children():
+		_dressing_prop_positions[prop.name] = prop.global_position
+	_verify_phase_six_dressing("Later construction")
+
+
+func _verify_phase_six_dressing(how: String) -> void:
+	if _dressing_outpost_position == Vector3.INF or _dressing_neighbor_position == Vector3.INF:
+		return
+	var outpost: Node3D
+	var neighbor: Node3D
+	for building: Node3D in _state.get_faction_buildings(0, "OUTPOST", true):
+		if building.global_position.distance_to(_dressing_outpost_position) < 0.25:
+			outpost = building
+	for candidate: Node3D in _state.get_faction_buildings(0, "PALISADE_WALL", true):
+		if candidate.global_position.distance_to(_dressing_neighbor_position) < 0.25:
+			neighbor = candidate
+	if outpost == null or neighbor == null:
+		_check(false, how + " v5 restores the construction/dressing fixture")
+		return
+	_check(true, how + " v5 restores the construction/dressing fixture")
+	var props: Node3D = outpost.get("_settlement_props")
+	var gate := props.get_node_or_null("outpost_gate") as Node3D if props != null else null
+	_check(gate == null or gate.global_position.distance_to(_dressing_blocked_slot) > 1.0,
+		how + " v5 moves the gate away from the later wall footprint")
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	for id: String in _dressing_prop_positions:
+		var prop := props.get_node_or_null(id) as Node3D if props != null else null
+		if prop == null:
+			_check(false, how + " v5 retains valid outpost prop " + id)
+			continue
+		var cell: Vector2i = nav.world_to_cell(prop.global_position)
+		_check(prop.global_position.distance_to(_dressing_prop_positions[id]) < 0.1
+			and not nav.is_cell_blocked(cell) and prop.position.z < outpost.get("physics_reach"),
+			how + " v5 keeps " + id + " in its clear worker approach slot")
+	var leader: Node3D = _state.get_faction_leader(0)
+	var reach: float = float(neighbor.get("physics_reach")) + 4.0
+	var route_found := false
+	for offset: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		var target: Vector3 = nav.ground(neighbor.global_position + offset * reach)
+		if nav.is_cell_blocked(nav.world_to_cell(target)):
+			continue
+		var request: int = nav.request_path(leader.global_position, target)
+		nav.finish_routes_in_poll = true
+		nav.poll()
+		nav.finish_routes_in_poll = false
+		var result: Variant = nav.take_path(request)
+		if result != null and not (result["path"] as PackedVector3Array).is_empty():
+			route_found = true
+			break
+	_check(route_found, how + " v5 preserves a worker approach and haul route to the later neighbor")
+
+
 func _check_mounted_save(path: String) -> void:
 	_state.start_new_campaign("Enoch", "Mounted Records", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	_state.skip_awakening_guide()

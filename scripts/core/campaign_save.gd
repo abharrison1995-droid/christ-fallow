@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Calendar = preload("res://scripts/core/daily_cycle.gd")
+const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
@@ -118,6 +120,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"tutorial_assigned_role": TYPE_BOOL, "tutorial_cleaved": TYPE_BOOL, "tutorial_thrown": TYPE_BOOL,
 		"tutorial_ordered": TYPE_BOOL,
 		"builder_tip_shown": TYPE_BOOL, "wildlife": TYPE_ARRAY, "combat_commands": TYPE_DICTIONARY,
+		"seasonal_deposits_collected": TYPE_DICTIONARY, "winter_encounter_year": TYPE_INT,
 		"signature_samples": TYPE_DICTIONARY, "campaign_seed": TYPE_INT, "shrines": TYPE_DICTIONARY,
 		"pending_conquests": TYPE_ARRAY, "player_leader_id": TYPE_INT, "player_controller": TYPE_DICTIONARY,
 		"is_exhausted": TYPE_BOOL, "hours_awake": TYPE_FLOAT, "last_settled_day": TYPE_INT,
@@ -168,6 +171,12 @@ static func unpack(parsed: Variant) -> Dictionary:
 		save["map_exploration"] = exploration
 	if save.has("obsidian_cache_claimed") and typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL:
 		return {}
+	var winter_year: int = int(save.get("winter_encounter_year", -1))
+	if winter_year < -1 or winter_year > floori(float(int(save["day_count"]) - 1) / Calendar.DAYS_PER_YEAR):
+		return {}
+	for key: String in save.get("seasonal_deposits_collected", {}):
+		if not Seasonal.DEPOSITS.has(key) or Seasonal.DEPOSITS[key][1] == "" or save["seasonal_deposits_collected"][key] != true:
+			return {}
 	for key in save.get("signature_samples", {}):
 		if not GameData.SIGNATURE_RESOURCES.has(key) or typeof(save["signature_samples"][key]) != TYPE_BOOL \
 				or not save["signature_samples"][key]:

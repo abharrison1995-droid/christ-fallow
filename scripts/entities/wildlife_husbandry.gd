@@ -87,6 +87,7 @@ static func domesticate(animal: CharacterBody3D, faction: int, destination: Vect
 	animal._tame_cooldown = 0.0
 	animal.maturity_remaining = young_for
 	_sync_livestock_size(animal)
+	refresh_saddle(animal)
 	leave_nest(animal)
 
 
@@ -120,6 +121,41 @@ static func harvest_livestock(animal: CharacterBody3D) -> void:
 
 static func get_mount_shape(animal: CharacterBody3D) -> CapsuleShape3D:
 	return animal._collider.shape as CapsuleShape3D
+
+
+const SADDLES := {
+	"DEER": "saddle_deer", "BOAR": "saddle_boar", "TRICERATOPS": "saddle_triceratops",
+	"AZHDARCHID": "saddle_flyer", "TERATORN": "saddle_flyer",
+}
+
+
+static func refresh_saddle(animal: CharacterBody3D) -> void:
+	if animal._animal_pivot == null or not SADDLES.has(animal.animal_type):
+		return
+	var saddle := animal._animal_pivot.get_node_or_null("Saddle") as Node3D
+	var show_saddle: bool = animal.owner_faction >= 0 and animal.maturity_remaining <= 0.0
+	if not show_saddle:
+		if saddle != null:
+			saddle.hide()
+		return
+	if saddle == null:
+		var path := "res://assets/models/gear/mounts/%s.glb" % SADDLES[animal.animal_type]
+		var scene := load(path) as PackedScene
+		if scene == null:
+			return
+		saddle = scene.instantiate() as Node3D
+		saddle.name = "Saddle"
+		animal._animal_pivot.add_child(saddle)
+	saddle.show()
+	var mount_pose := Transform3D(Basis(Vector3.UP, PI), animal._seat_offset)
+	if animal._seat_bone >= 0:
+		var skeleton: Skeleton3D = animal._seat_skeleton
+		var rest: Basis = skeleton.get_bone_global_rest(animal._seat_bone).basis
+		var animated: Transform3D = skeleton.get_bone_global_pose(animal._seat_bone)
+		mount_pose = animal._animal_pivot.global_transform.affine_inverse() * skeleton.global_transform * animated \
+			* Transform3D(rest.inverse(), animal._seat_offset)
+	mount_pose.origin -= mount_pose.basis.y.normalized() * 0.08
+	saddle.transform = mount_pose
 
 
 static func _setup_rider_seat(animal: CharacterBody3D) -> void:

@@ -91,6 +91,14 @@ func _verify_midnight() -> void:
 	var elder := _livestock("DEER", pen, Vector3(1.0, 0, 0))
 	var boar := _livestock("BOAR", pen, Vector3(-1.4, 0, 0))
 	var younger := _livestock("DEER", pen, Vector3(0, 0, 1.8))
+	_verify_saddle(elder, "saddle_deer")
+	_verify_saddle(boar, "saddle_boar")
+	var flyer: Node3D = _state.world_node._spawn_animal("TERATORN", pen.global_position + Vector3(0, 0, 8))
+	_check(not flyer._animal_pivot.has_node("Saddle"), "Wild flyers have no tack")
+	flyer.domesticate(0, pen.global_position)
+	_verify_saddle(flyer, "saddle_flyer")
+	flyer.get_parent().remove_child(flyer)
+	flyer.queue_free()
 	var people: float = _state.get_daily_food_cost(0) - 7.0
 	_check(is_equal_approx(Upkeep.mount_food_required(Upkeep.trained_mounts(_state, 0)), 7.0),
 		"Daily Food includes two Deer and one Boar")
@@ -169,6 +177,7 @@ func _verify_bond_and_drill() -> void:
 	animal = rider._bonded_mount
 	_check(is_equal_approx(rider.riding_drill, spent) and animal.livestock_id == id and animal._bonded_rider == rider,
 		"Warm reload restores the exact progress and live pairing")
+	_verify_saddle(animal, "saddle_triceratops")
 	# Advance only the final drill interval to keep the live movement probe short.
 	rider.riding_drill = Farming.RIDING_DRILL_TIME - 0.01
 	rider.squad_order = GameData.SquadOrder.RETREAT
@@ -181,6 +190,7 @@ func _verify_bond_and_drill() -> void:
 		return
 	_check(rider.global_position.is_equal_approx(animal.global_position) and rider._collider.shape == animal.get_mount_shape(),
 		"Mounted warrior and Triceratops share motion and the mount capsule")
+	_verify_saddle(animal, "saddle_triceratops", rider)
 	var skinned: Node3D = rider._skinned_trial
 	var weapon_slot := (skinned.find_child("Weapon", true, false) if skinned != null
 		else rider._visual_root.find_child("WeaponMount", true, false)) as Node3D
@@ -201,6 +211,7 @@ func _verify_bond_and_drill() -> void:
 		steps += 1
 	_check(not rider._mounted and animal.rider_unit_id == 0 and rider.bonded_mount_id == id,
 		"At dusk Retreat returns the animal to the pen and dismounts with the bond intact")
+	_verify_saddle(animal, "saddle_triceratops")
 	hud = _state.hud_controller
 	var colony_button: Button = hud._drawer_links["COLONY"]
 	colony_button.pressed.emit()
@@ -225,6 +236,20 @@ func _verify_bond_and_drill() -> void:
 	rider = _rider(uid)
 	animal = rider._bonded_mount
 	_check(rider._mounted and animal.rider_unit_id == uid and animal.livestock_id == id, "Cold load restores the live rider and animal")
+	_verify_saddle(animal, "saddle_triceratops", rider)
+
+
+func _verify_saddle(animal: Node3D, id: String, rider: Node3D = null) -> void:
+	var saddle := animal._animal_pivot.get_node_or_null("Saddle") as Node3D
+	if not _check(saddle != null and saddle.is_visible_in_tree() and saddle.scene_file_path.ends_with(id + ".glb"),
+			"The current animal pose carries " + id):
+		return
+	if rider != null:
+		var seat: Vector3 = animal._animal_pivot.to_global(animal._seat_offset)
+		if animal._seat_bone >= 0:
+			seat = animal._seat_skeleton.to_global(animal._seat_skeleton.get_bone_global_pose(animal._seat_bone) * animal._seat_offset)
+		_check(saddle.global_position.distance_to(seat) < 0.18 and rider.global_position.distance_to(seat) < 4.0,
+			"Rider and saddle follow the same seat anchor")
 
 
 func _verify_bond_cap() -> void:
@@ -817,10 +842,12 @@ func _verify_saddle_combat(field: Vector3) -> void:
 			await physics_frame
 		var yaw := deg_to_rad(player.cam_yaw)
 		var ahead := Vector3(-sin(yaw), 0.0, -cos(yaw))
-		var target := _foe(leader.global_position + ahead * (animal.get_mount_shape().radius + 0.9))
+		var target := _foe(leader.global_position + ahead * (animal.get_mount_shape().radius + 0.65))
 		for i in range(2):
 			await physics_frame
 		_verify_weapon_clearance(leader, animal)
+		if species != "MAMMOTH":
+			_verify_saddle(animal, "saddle_" + species.to_lower(), leader)
 		var original: String = leader.get_equipped_weapon_id()
 		leader.equip_loadout("HUNTING_BOW")
 		for i in range(3):
@@ -840,6 +867,8 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		player._attack_cd = 0.0
 		player._begin_directional_attack(aim)
 		_check(player._chieftain_combat.windup and is_equal_approx(leader.rotation.y, heading), "A saddle swing winds up without turning the %s" % species)
+		# Make this a sweeping strike. A stationary cursor defaults to a narrow thrust.
+		player._chieftain_combat.move_mouse(Vector2(55.0, 0.0))
 		for i in range(110):
 			await physics_frame
 			if target.hp < 4000.0:

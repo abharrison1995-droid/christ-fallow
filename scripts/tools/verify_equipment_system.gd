@@ -213,6 +213,39 @@ func _verify_curated_gear() -> void:
 	elder.queue_free()
 
 
+func _verify_profession_gear() -> void:
+	var faction: Node = _state.faction_controllers[0]
+	var camp: Vector3 = _state.valley_layout.camp_position(0)
+	var previous: int = _state.factions[0]["tech_tier"]
+	var fixtures := [
+		[GameData.Role.FORAGER, "Weapon", ["sickle_worn", "flint_sickle_t2", "sickle_repaired"]],
+		[GameData.Role.LUMBERJACK, "Weapon", ["axe_worn", "axe_repaired", "axe_repaired"]],
+		[GameData.Role.STONEKNAPPER, "Weapon", ["pick_worn", "pick_repaired", "pick_repaired"]],
+		[GameData.Role.HUNTER, "Chestwear", ["", "pelt_capelet_t2", "pelt_capelet_t2"]],
+		[GameData.Role.SHAMAN, "Weapon", ["", "spirit_staff_t2", "spirit_staff_t2"]],
+		[GameData.Role.TRAINEE, "Weapon", ["", "sparring_spear_t2", "sparring_spear_t3"]],
+	]
+	for fixture: Array in fixtures:
+		_state.factions[0]["tech_tier"] = 1
+		var worker: CharacterBody3D = faction.spawn_colonist(camp + Vector3(7, 0, 6), GameData.Lineage.CRAG_BORN,
+			GameData.Gender.MALE, fixture[0], false, false, false, "", "", {"appearance_seed": 15, "age_years": 31})
+		for i in range(3):
+			var id: String = fixture[2][i]
+			if id.is_empty():
+				continue
+			_state.factions[0]["tech_tier"] = i + 1
+			worker._refresh_gear_visual()
+			var slot := worker._skinned_trial._skeleton.get_node_or_null(fixture[1]) as Node3D
+			var item := slot.get_child(0) if slot != null and slot.get_child_count() > 0 else null
+			check(item != null and item.scene_file_path.ends_with("/seasonal/" + id + ".glb"),
+				"Tier %d equips the live worker with %s" % [i + 1, id])
+		if fixture[0] == GameData.Role.TRAINEE:
+			check(worker._skinned_trial._skeleton.has_node("PracticeMask"), "A seeded trainee carries the approved practice mask")
+		worker.get_parent().remove_child(worker)
+		worker.queue_free()
+	_state.factions[0]["tech_tier"] = previous
+
+
 func _select_option_by_meta(opt: OptionButton, target_meta: String) -> bool:
 	for i in range(opt.item_count):
 		if str(opt.get_item_metadata(i)) == target_meta:
@@ -503,6 +536,7 @@ func _run() -> void:
 
 	await _verify_hunting_bow(leader, pc, false)
 	_verify_curated_gear()
+	_verify_profession_gear()
 
 	# Warrior fires BOW via UnitCombatAI
 	_state.equip_unit_weapon(leader, "GREAT_SPEAR")

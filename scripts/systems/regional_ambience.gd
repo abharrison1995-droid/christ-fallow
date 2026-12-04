@@ -20,6 +20,19 @@ const APPROVED := {
 	"marsh": "ambience_siltfen_marsh",
 }
 
+const SEASONAL := [
+	["r1_opencode_spring_birds_ambience", "r1_muse_spark_ambience_spring_birds"],
+	["r1_muse_spark_ambience_summer_insects"],
+	["r1_minimax_amb_autumn_wind_leaves", "r1_muse_spark_ambience_autumn_leaves"],
+	["r1_minimax_amb_winter_wind", "r1_opencode_winter_wind_ambience"],
+]
+const BLIZZARD := "r2_minimax_winter_blizzard_loop"
+const SEASON_GAIN := 0.085
+const BLIZZARD_GAIN := 0.10
+
+var seasonal_players: Dictionary = {}
+
+
 ## region -> AudioStreamPlayer
 var players: Dictionary = {}
 ## region -> "approved" or "procedural"
@@ -30,6 +43,10 @@ var _last_probe := Vector2.INF
 
 
 func setup(_layout: RefCounted) -> void:
+	for variants: Array in SEASONAL:
+		for key: String in variants:
+			_mount_seasonal(key)
+	_mount_seasonal(BLIZZARD)
 	var missing: Array[String] = []
 	for region_id: String in APPROVED:
 		var path := "res://assets/audio/ambience/%s.ogg" % APPROVED[region_id]
@@ -85,6 +102,41 @@ func update(layout: RefCounted, focus: Vector3, delta: float) -> void:
 		if gain > 0.0 and not player.playing:
 			player.play()
 		elif gain <= 0.0 and player.playing:
+			player.stop()
+
+
+func _mount_seasonal(key: String) -> void:
+	var path := "res://assets/audio/ambience/seasonal/%s.ogg" % key
+	if not ResourceLoader.exists(path):
+		return
+	var stream := (load(path) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+	stream.loop = true
+	var player := AudioStreamPlayer.new()
+	player.name = key
+	player.stream = stream
+	player.volume_db = -80.0
+	add_child(player)
+	seasonal_players[key] = player
+	_gain[key] = 0.0
+
+
+func update_season(season: int, winter_storm: bool, year: int, delta: float) -> void:
+	var variants: Array = SEASONAL[season]
+	var current: String = variants[posmod(year, variants.size())]
+	var volume := float(Preferences.get_value("ambience"))
+	for key: String in seasonal_players:
+		var target := 0.0
+		if key == current:
+			target = SEASON_GAIN * volume * (0.4 if winter_storm else 1.0)
+		elif key == BLIZZARD and winter_storm and season == 3:
+			target = BLIZZARD_GAIN * volume
+		var player: AudioStreamPlayer = seasonal_players[key]
+		var active_gain := move_toward(float(_gain[key]), target, delta * 0.12)
+		_gain[key] = active_gain
+		player.volume_db = linear_to_db(maxf(active_gain, 0.0001))
+		if active_gain > 0.0 and not player.playing:
+			player.play()
+		elif active_gain <= 0.0 and player.playing:
 			player.stop()
 
 

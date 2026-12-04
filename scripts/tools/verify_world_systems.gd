@@ -1,6 +1,7 @@
 extends SceneTree
 ## O7 acceptance through live Crown Ridges, the confirmation card, and v5 restore.
 
+const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
@@ -43,11 +44,36 @@ func _run() -> void:
 		await _verify_landmarks_and_apexes()
 		await _verify_shrines(placements)
 		await _verify_road_cadence()
+		_verify_seasonal_dressing()
 	_unmount()
 	await process_frame
 	if _failures == 0:
 		print("O7 WORLD SYSTEMS VERIFICATION PASSED (%d checks)" % _passes)
 	quit(0 if _failures == 0 else 1)
+
+
+func _verify_seasonal_dressing() -> void:
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	var point: Vector3 = _state.valley_layout.camp_position(0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 614
+	point = Placement.dry_point(nav, _state.valley_layout, point, 25.0, 40.0, rng)
+	var outpost: StaticBody3D = _state.faction_controllers[0].spawn_building("OUTPOST", point, 0.0, true)
+	var props: Node3D = outpost._settlement_props
+	if not _check(props != null and props.get_child_count() == 3, "A functioning outpost has its three promoted dressing pieces"):
+		return
+	for prop: Node3D in props.get_children():
+		var cell: Vector2i = nav.world_to_cell(prop.global_position)
+		_check(not nav.is_cell_blocked(cell) and prop.position.z < outpost.physics_reach
+			and prop.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			"%s stays clear of the approach and nav obstacles" % prop.name)
+	var before := _resource_points()
+	var day: int = _state.day_count
+	_state.day_count = 9
+	_world._refresh_season()
+	_check(_resource_points() == before, "Autumn keeps authored resource IDs, positions, and facing")
+	_state.day_count = day
+	_world._refresh_season()
 
 
 func _mount() -> void:
@@ -145,7 +171,8 @@ func _resource_points() -> Array:
 func _herd_points() -> Array:
 	var points: Array = []
 	for animal in _state.wildlife_container.get_children():
-		if not animal.regional_apex and not Farming.BLOCKOUT_SEATS.has(animal.animal_type):
+		if not animal.regional_apex and animal.regional_species.is_empty() \
+				and not Farming.BLOCKOUT_SEATS.has(animal.animal_type) and not animal.animal_type in Seasonal.WINTER_TYPES:
 			points.append(animal.home_pos)
 	return points
 

@@ -42,6 +42,8 @@ func _run() -> void:
 	await process_frame
 	_state.start_new_campaign("Enoch", "Flyers", GameData.Lineage.CRAG_BORN)
 	_bind()
+	# New campaigns start unarmed. Equip the hand gear used in the air/ground visibility probe.
+	_leader().equip_loadout("GREAT_SPEAR", "NONE", {"equipped_offhand_id": "HIDE_BUCKLER"})
 	_state.factions[0]["level"] = 14
 	for i in range(10):
 		await physics_frame
@@ -211,6 +213,7 @@ func _verify_takeoff(field: Vector3) -> void:
 	for i in range(3):
 		await physics_frame
 	_check(not leader._mounted, "E dismounts from a landed flyer")
+	_verify_flyer_saddle(animal, "after dismount")
 	_player._mount_livestock(animal, true)
 	for i in range(3):
 		await physics_frame
@@ -227,6 +230,7 @@ func _verify_takeoff(field: Vector3) -> void:
 	var start: Vector3 = leader.global_position
 	for i in range(30):
 		await physics_frame
+	_verify_flyer_saddle(animal, "during powered takeoff")
 	var rise: float = leader.global_position.y - start.y
 	_check(rise > 1.0 and rise < 2.2, "The teratorn climbs at 3.5 m/s (%.2f m in half a second)" % rise)
 	_check(leader.global_position.distance_to(animal.global_position) < 0.5, "The bird carries its rider")
@@ -933,10 +937,17 @@ func _check_landed(id: int, spot: Vector3, where: String) -> void:
 		and animal.flight_state == "grounded" and not animal.flight.airborne(), "The flyer restores landed with its rider %s" % where)
 	_check(_dry(leader.global_position) and absf(_height()) < 0.6, "Rider and flyer stand on dry ground %s (%.0f m away)" % [where, _flat(leader.global_position - spot)])
 	_check(animal != null and absf(animal.flight_stamina - 0.6) < 0.02, "Flight stamina survives %s" % where)
+	_verify_flyer_saddle(animal, where)
 	var inside := false
 	for building: Node3D in _state.spatial_index.query_buildings_in_radius(leader.global_position, 3.0):
 		inside = inside or not building.building_type in ["CROP_FIELD", "ANIMAL_PEN", "ARENA"]
 	_check(not inside, "The landing spot is clear of buildings %s" % where)
+
+
+func _verify_flyer_saddle(animal: CharacterBody3D, stage: String) -> void:
+	var tack := animal._animal_pivot.get_node_or_null("Saddle") as Node3D if animal != null else null
+	_check(tack != null and tack.is_visible_in_tree() and tack.scene_file_path.ends_with("saddle_flyer.glb"),
+		"Flyer saddle stays visible " + stage)
 
 
 ## Straight flight over new terrain. No frame may pass 50 ms.

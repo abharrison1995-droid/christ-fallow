@@ -1,0 +1,71 @@
+extends RefCounted
+## Calendar-driven presentation and stable gathering landmarks for Crown Ridges.
+
+const ROOT := "res://assets/models/environment/seasonal/"
+const PICKS := {
+	"TREE": [
+		["pine_spring", "flora_windbent_pine_spring", "windbent_pine_spring"], [],
+		["windbent_pine_autumn", "flora_windbent_pine_autumn"],
+		["flora_windbent_pine_winter", "windbent_pine_winter"],
+	],
+	"BERRY_BUSH": [
+		["flora_berry_thicket_spring", "berry_thicket_spring"], [],
+		["flora_berry_thicket_autumn", "berry_thicket_autumn"],
+		["berry_thicket_snow", "berry_thicket_winter"],
+	],
+}
+## Label, existing payout, region, availability (-1 is year-round).
+const DEPOSITS := {
+	"ember_berries": ["Ember Berries", "food", "badlands", 2],
+	"frostcap": ["Frostcap", "food", "peaks", 3],
+	"fairy_ring": ["Fairy Ring", "food", "forest", 0],
+	"fly_agaric": ["Fly Agaric", "", "forest", 2],
+	"landmark_flint_outcrop": ["Flint Outcrop", "flint", "ridge", -1],
+	"clay_pit": ["Clay Pit", "river_clay", "marsh", -1],
+	"ochre_seam": ["Ochre Seam", "red_ochre", "canyon", -1],
+	"salt_pan": ["Salt Pan", "stone", "shore", -1],
+}
+const WINTER_TYPES := ["WINTER_MAMMOTH_ALPHA", "WOOLLY_RHINOCEROS"]
+const WINTER_REGIONS := ["ridge", "peaks"]
+
+
+static func model(id: String) -> Node3D:
+	var scene := load(ROOT + id + ".glb") as PackedScene
+	return scene.instantiate() as Node3D if scene != null else null
+
+
+static func swap_resource(node: Node3D, season: int) -> void:
+	var kind: String = node.get_meta("node_type", "")
+	if not PICKS.has(kind):
+		return
+	var pick: int = node.get_meta("seasonal_pick", 0)
+	var variants: Array = PICKS[kind][season]
+	var id := ""
+	if not variants.is_empty():
+		id = variants[0]
+		if pick % 8 == 0 and variants.size() > 1:
+			id = variants[1 + posmod(floori(float(pick) / 8.0), variants.size() - 1)]
+	var prior := node.get_node_or_null("SeasonVisual") as Node3D
+	if prior != null and prior.get_meta("id", "") == id:
+		return
+	if prior != null:
+		node.remove_child(prior)
+		prior.queue_free()
+	var layer: Node3D = model(id) if not id.is_empty() else null
+	for child: Node in node.get_children():
+		if child is Node3D and not child is CollisionObject3D and not child is CollisionShape3D:
+			(child as Node3D).visible = layer == null
+	if layer == null:
+		return
+	layer.name = "SeasonVisual"
+	layer.set_meta("id", id)
+	for part: Node in layer.find_children("*", "MeshInstance3D", true, false):
+		(part as MeshInstance3D).visibility_range_end = 380.0 if kind == "TREE" else 180.0
+		if kind == "BERRY_BUSH":
+			(part as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(layer)
+
+
+static func active(id: String, season: int, collected: Dictionary) -> bool:
+	var data: Array = DEPOSITS.get(id, [])
+	return not data.is_empty() and data[1] != "" and not collected.has(id) and int(data[3]) in [-1, season]

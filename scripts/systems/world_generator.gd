@@ -1,5 +1,8 @@
 extends Node3D
 
+const Calendar = preload("res://scripts/core/daily_cycle.gd")
+const Weather = preload("res://scripts/core/weather_system.gd")
+const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const Wildlife = preload("res://scripts/entities/wildlife_entity.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
@@ -14,6 +17,7 @@ const Sites = preload("res://scripts/systems/world_sites.gd")
 const RegionalDressing = preload("res://scripts/systems/regional_dressing.gd")
 const FordBed = preload("res://scripts/core/ford_bed.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
+const SettlementProps = preload("res://scripts/systems/settlement_props.gd")
 const RIG_SCRIPT := "res://scripts/entities/crag_born_trial.gd"
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
@@ -29,6 +33,7 @@ var _psx_layer: CanvasLayer = null
 var _psx_rect: ColorRect = null
 var _brightness_mult: float = 1.25
 var _terrain: Terrain
+var _terrain_material: ShaderMaterial
 var _appearance: Appearance
 var _world_sites: Sites
 var _regional_dressing: RegionalDressing
@@ -39,6 +44,9 @@ var _light_phase := -1
 var freeze_daylight := false
 var _obsidian_cache: Node3D
 var _obsidian_cache_prompt: Label3D
+var _season := -1
+var _seasonal_props: Dictionary = {}
+var _seasonal_deposits: Dictionary = {}
 var _signature_deposits: Dictionary = {}
 
 
@@ -273,7 +281,12 @@ func _process(delta: float) -> void:
 		if _world_env != null and _world_env.environment != null and _weather_blend > 0.02:
 			_world_env.environment.fog_density = lerpf(_world_env.environment.fog_density, 0.0068, _weather_blend * 0.45)
 		if GameState.game_active:
+			_refresh_season()
 			_regional_dressing.update_ambience(GameState.valley_layout, focus, delta)
+			var season := GameState.get_season_index()
+			_regional_dressing.ambience.update_season(season,
+				GameState.weather_system.weather_type == Weather.WeatherType.STORM,
+				floori(float(GameState.day_count - 1) / Calendar.DAYS_PER_YEAR), delta)
 	if freeze_daylight or _sun_light == null or _sky_mat == null:
 		return
 	var t := GameState.time_of_day
@@ -333,7 +346,8 @@ func _ensure_terrain(focus: Vector3) -> void:
 		_terrain.name = "Chunks"
 		geography.add_child(_terrain)
 		var ford_beds := FordBed.beds(layout)
-		_terrain.start(layout.heightfield, _appearance.surface(MeshFactory.get_gritty_texture("ground"), layout, ford_beds))
+		_terrain_material = _appearance.surface(MeshFactory.get_gritty_texture("ground"), layout, ford_beds)
+		_terrain.start(layout.heightfield, _terrain_material)
 		_appearance.add_water(geography)
 		_add_riverbank_reeds(geography, layout)
 		_add_landmarks(geography, layout)
@@ -435,6 +449,19 @@ func set_obsidian_cache_prompt(show_prompt: bool) -> void:
 
 
 func update_signature_prompts(leader: Node3D) -> void:
+	var interact_key: String = Preferences.keybind_text("interact")
+	for id: String in _seasonal_deposits:
+		var landmark: Node3D = _seasonal_deposits[id]
+		if not is_instance_valid(landmark):
+			continue
+		var prompt := landmark.get_node_or_null("Prompt") as Label3D
+		if prompt == null:
+			continue
+		var gather_text := "[%s] Gather %s" % [interact_key, Seasonal.DEPOSITS[id][0]]
+		if prompt.text != gather_text:
+			prompt.text = gather_text
+		prompt.visible = is_instance_valid(leader) and Seasonal.active(id, GameState.get_season_index(),
+			GameState.seasonal_deposits_collected) and leader.global_position.distance_squared_to(landmark.global_position) < Layout.SCAN_RANGE_HARVEST ** 2
 	for resource: String in _signature_deposits:
 		var deposit: Node3D = _signature_deposits[resource]
 		if not is_instance_valid(deposit):
@@ -442,6 +469,9 @@ func update_signature_prompts(leader: Node3D) -> void:
 		var prompt := deposit.get_node_or_null("Prompt") as Label3D
 		if prompt == null:
 			continue
+		var collect_text := "[%s] Collect %s" % [interact_key, GameData.resource_label(resource)]
+		if prompt.text != collect_text:
+			prompt.text = collect_text
 		prompt.visible = is_instance_valid(leader) and not GameState.signature_samples.has(resource) \
 			and leader.global_position.distance_squared_to(deposit.global_position) < Layout.SCAN_RANGE_HARVEST ** 2
 
@@ -473,6 +503,9 @@ func _clear_containers(containers: Array) -> void:
 func _clear_dynamic_world() -> void:
 	CombatVFX.clear_combat_cues(self)
 	_signature_deposits.clear()
+	_seasonal_deposits.clear()
+	_seasonal_props.clear()
+	_season = -1
 	_clear_containers([
 		GameState.units_container,
 		GameState.buildings_container,
@@ -530,6 +563,127 @@ func _spawn_resources_and_caves() -> void:
 		if site["kind"] == "cave":
 			_world_sites.spawn_cave(site, layout, GameState.resources_container)
 	_spawn_signature_deposits(layout)
+	_spawn_seasonal_sites(layout)
+	_season = -1
+
+
+func _seasonal_anchor(layout: Layout, region_id: String, offset: float = 0.0) -> Vector3:
+	var region: Dictionary = layout.source.item_by_id(layout.source.regions, region_id)
+	var anchor: Vector2 = region["at"]
+	for site: Dictionary in layout.source.outposts:
+		if site["region"] == region_id:
+			anchor = site["at"]
+			break
+	return _signature_ground(layout, anchor + Vector2(offset, 0.0), region_id)
+
+
+func _spawn_seasonal_sites(layout: Layout) -> void:
+	var index := 0
+	for id: String in Seasonal.DEPOSITS:
+		var data: Array = Seasonal.DEPOSITS[id]
+		var position := _seasonal_anchor(layout, data[2], -24.0 - float(index) * 4.0)
+		index += 1
+		if position == Vector3.INF:
+			continue
+		var landmark := Seasonal.model(id)
+		landmark.name = id
+		landmark.position = position
+		landmark.set_meta("node_type", "SEASONAL_DEPOSIT")
+		landmark.set_meta("deposit_id", id)
+		var label := Label3D.new()
+		label.name = "Prompt"
+		label.position.y = 1.55
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size = 26
+		label.outline_size = 6
+		label.pixel_size = 0.009
+		label.text = "[%s] Gather %s" % [Preferences.keybind_text("interact"), data[0]]
+		label.hide()
+		landmark.add_child(label)
+		GameState.resources_container.add_child(landmark)
+		_seasonal_deposits[id] = landmark
+	for entry: Array in [["blossom_thicket", "forest", 0], ["leaf_drift_line", "forest", 2],
+			["snow_drifts", "peaks", 3], ["snow_drifts", "ridge", 3]]:
+		var position := _seasonal_anchor(layout, entry[1], 26.0)
+		if position == Vector3.INF:
+			continue
+		var prop := Seasonal.model(entry[0])
+		prop.position = position
+		prop.set_meta("season", entry[2])
+		prop.set_meta("node_type", "SEASONAL_SCENERY")
+		prop.hide()
+		GameState.resources_container.add_child(prop)
+		_seasonal_props[prop.get_instance_id()] = prop
+
+
+func _refresh_season() -> void:
+	var next := GameState.get_season_index()
+	if next == _season:
+		return
+	_season = next
+	if _terrain_material != null:
+		_terrain_material.set_shader_parameter("winter_snow_enabled", next == 3)
+	for node: Node3D in GameState.resources_container.get_children():
+		Seasonal.swap_resource(node, next)
+	for prop: Node3D in _seasonal_props.values():
+		prop.visible = next == int(prop.get_meta("season"))
+	if next == 3:
+		_spawn_winter_encounters()
+
+
+func refresh_settlement_props_around(changed_building: Node3D) -> void:
+	if not is_instance_valid(changed_building) or GameState.buildings_container == null:
+		return
+	var changed_radius := 0.0
+	if changed_building.has_method("_nav_footprint_radius"):
+		changed_radius = float(changed_building.call("_nav_footprint_radius"))
+	for candidate: Node in GameState.buildings_container.get_children():
+		if not is_instance_valid(candidate) or not candidate.has_method("refresh_settlement_props"):
+			continue
+		if candidate.get("is_constructed") != true or candidate.get("is_destroyed") == true:
+			continue
+		var other := candidate as Node3D
+		if other == null:
+			continue
+		var other_type: String = str(other.get("building_type"))
+		var between := other.global_position - changed_building.global_position
+		between.y = 0.0
+		if other != changed_building:
+			var refresh_radius: float = SettlementProps.max_slot_radius(other_type) + changed_radius + 6.0
+			if between.length() > refresh_radius:
+				continue
+		other.call("refresh_settlement_props")
+
+
+func refresh_all_settlement_props() -> void:
+	if GameState.buildings_container == null:
+		return
+	for candidate: Node in GameState.buildings_container.get_children():
+		if candidate.has_method("refresh_settlement_props") and candidate.get("is_constructed") == true \
+			and candidate.get("is_destroyed") != true:
+			candidate.call("refresh_settlement_props")
+
+
+func _spawn_winter_encounters() -> void:
+	var year := floori(float(GameState.day_count - 1) / Calendar.DAYS_PER_YEAR)
+	if GameState.winter_encounter_year >= year:
+		return
+	var positions: Array[Vector3] = []
+	for region: String in Seasonal.WINTER_REGIONS:
+		var position := _seasonal_anchor(GameState.valley_layout, region, 56.0)
+		if position == Vector3.INF:
+			return
+		positions.append(position)
+	GameState.winter_encounter_year = year
+	for i in Seasonal.WINTER_TYPES.size():
+		var species: String = Seasonal.WINTER_TYPES[i]
+		var existing := GameState.wildlife_container.get_children().any(
+			func(animal: Node) -> bool: return not animal.is_dead and animal.animal_type == species)
+		if existing:
+			continue
+		var animal := _spawn_animal(species, positions[i])
+		if i == 0:
+			GameState.weather_system.promote_rare_alpha(animal)
 
 
 func _spawn_signature_deposits(layout: Layout) -> void:
@@ -613,6 +767,7 @@ func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_resource_models[ntype] = tmpl
 	var n := (_resource_models[ntype] as Node3D).duplicate(0) as Node3D
+	n.set_meta("seasonal_pick", abs(hash(Vector2i(roundi(pos.x), roundi(pos.z)))))
 	n.position = pos
 	n.rotation_degrees.y = _resource_rng.randf_range(0.0, 360.0)
 	n.set_meta("node_type", ntype)
@@ -873,6 +1028,8 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		])
 		if _resource_seed != GameState.campaign_seed:
 			_signature_deposits.clear()
+			_seasonal_deposits.clear()
+			_seasonal_props.clear()
 			_clear_containers([GameState.resources_container])
 			_spawn_resources_and_caves()
 
@@ -882,6 +1039,7 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 			var fdata: Dictionary = GameState.factions.get(int(fid), {})
 			fc.restore_from_save(fdata)
 
+	_season = -1
 	if save.has("wildlife"):
 		for entry in save["wildlife"]:
 			var animal := _spawn_animal(entry["animal_type"], entry["pos"], str(entry.get("regional_species", "")))
@@ -911,6 +1069,7 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		if u.bonded_mount_id > 0:
 			bonded_units[u.unit_id] = u
 	GameState.rebuild_spatial_systems()
+	refresh_all_settlement_props()
 	for animal in GameState.wildlife_container.get_children():
 		if animal.bonded_rider_id > 0:
 			var rider: CharacterBody3D = bonded_units[animal.bonded_rider_id]
@@ -933,3 +1092,4 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		if GameState.player_controller.has_method("restore_from_save"):
 			GameState.player_controller.restore_from_save(pc_data)
 		GameState.player_controller.restore_mount_from_save()
+	_refresh_season()

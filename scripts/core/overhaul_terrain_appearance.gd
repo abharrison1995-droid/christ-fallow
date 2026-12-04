@@ -9,6 +9,11 @@ const TERRAIN_SHADER = preload("res://scripts/shaders/psx_overhaul_terrain.gdsha
 const WATER_SHADER = preload("res://scripts/shaders/overhaul_shallow_water.gdshader")
 const TINT_RESOLUTION := 192
 const ROAD_RESOLUTION := 1000
+const SNOW_RESOLUTION := 512
+const SNOWLINE_START_M := 380.0
+const SNOWLINE_FULL_M := 495.0
+const SNOW_VISIBLE_THRESHOLD := 0.5
+const SNOW_VISIBLE_FULL := 0.75
 const STYLE := {
 	"valley": [Color("#829456"), Color("#aba997"), 180.0, 2450.0],
 	"forest": [Color("#647842"), Color("#889b86"), 135.0, 2250.0],
@@ -37,6 +42,7 @@ const GV_STYLE := {
 var _layout: Layout
 var _dressed_slice := false
 var _region_biomes: Dictionary = {}
+var _snow_biome_image: Image
 var _haze_initialized := false
 var _last_haze_point := Vector2.INF
 var _cached_biome := "valley"
@@ -58,13 +64,26 @@ func surface(grit: Texture2D, layout: CampaignLayout = null, fords: Array[FordBe
 			var point := world.position + Vector2(x + 0.5, z + 0.5) * step
 			var biome := _biome_at(point)
 			var ground: Color = _style_for(biome)[0]
-			ground.a = 1.0 if biome in ["highlands", "mountain"] else 0.0
+			ground.a = 1.0 if has_snow_biome(_layout, point) else 0.0
 			tint.set_pixel(x, z, ground)
+	_snow_biome_image = Image.create(SNOW_RESOLUTION, SNOW_RESOLUTION, false, Image.FORMAT_R8)
+	var snow_step := world.size.x / float(SNOW_RESOLUTION)
+	for z in range(SNOW_RESOLUTION):
+		for x in range(SNOW_RESOLUTION):
+			var point := world.position + Vector2(x + 0.5, z + 0.5) * snow_step
+			_snow_biome_image.set_pixel(x, z, Color.WHITE if has_snow_biome(_layout, point) else Color.BLACK)
 	var material := ShaderMaterial.new()
 	material.shader = TERRAIN_SHADER
 	material.set_shader_parameter("grit", grit)
 	material.set_shader_parameter("regional_ground", ImageTexture.create_from_image(tint))
+	material.set_shader_parameter("snow_biome", ImageTexture.create_from_image(_snow_biome_image))
 	material.set_shader_parameter("feature_mask", _feature_mask(world))
+	material.set_shader_parameter("world_min", world.position)
+	material.set_shader_parameter("world_size", world.size.x)
+	material.set_shader_parameter("snowline_start", SNOWLINE_START_M)
+	material.set_shader_parameter("snowline_full", SNOWLINE_FULL_M)
+	material.set_shader_parameter("snow_visible_threshold", SNOW_VISIBLE_THRESHOLD)
+	material.set_shader_parameter("snow_visible_full", SNOW_VISIBLE_FULL)
 	if layout != null and not fords.is_empty():
 		var gravel := FordBed.gravel_mask(layout, fords)
 		var area: Rect2 = gravel["area"]
@@ -141,6 +160,34 @@ func _style_for(biome: String) -> Array:
 
 func _biome_at(point: Vector2) -> String:
 	return _region_biomes.get(_layout.region_at(point), "valley")
+
+
+static func has_snow_biome(layout, point: Vector2) -> bool:
+	for region: Dictionary in layout.regions:
+		if Geometry2D.is_point_in_polygon(point, region["outline"]):
+			return str(region.get("biome", "")) in ["highlands", "mountain"]
+	return false
+
+
+
+func snow_coverage_at(point: Vector2, elevation: float) -> float:
+	if _snow_biome_image == null:
+		return 0.0
+	var world := _layout.bounds()
+	if not world.has_point(point):
+		return 0.0
+	var uv: Vector2 = (point - world.position) / world.size
+	var pixel := Vector2i(
+		clampi(floori(uv.x * SNOW_RESOLUTION), 0, SNOW_RESOLUTION - 1),
+		clampi(floori(uv.y * SNOW_RESOLUTION), 0, SNOW_RESOLUTION - 1)
+	)
+	if _snow_biome_image.get_pixelv(pixel).r < 0.5:
+		return 0.0
+	return smoothstep(SNOWLINE_START_M, SNOWLINE_FULL_M, elevation)
+
+
+func has_visible_snow_at(point: Vector2, elevation: float) -> bool:
+	return snow_coverage_at(point, elevation) >= SNOW_VISIBLE_THRESHOLD
 
 
 func add_water(parent: Node3D) -> void:

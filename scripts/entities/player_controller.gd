@@ -21,12 +21,15 @@ const TutorialBeacon = preload("res://scripts/core/tutorial_beacon.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
+const TerrainFootsteps = preload("res://scripts/core/terrain_footsteps.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const Gathering = preload("res://scripts/core/gathering_rules.gd")
 const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
@@ -642,6 +645,8 @@ func _physics_process(delta: float) -> void:
 	elif is_instance_valid(_tutorial_beacon) and _tutorial_beacon.visible and (GameState.tutorial_completed or GameState.tutorial_skipped):
 		_sync_tutorial_beacon(0.0)
 	var sim_running := not GameState.is_paused and not GameState.campaign_finished
+	if not sim_running or is_airborne() or is_mounted():
+		_footstep_sfx_timer = 0.0
 	if sim_running:
 		_dash_cd = maxf(0.0, _dash_cd - delta)
 		_attack_cd = maxf(0.0, _attack_cd - delta)
@@ -952,16 +957,29 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 		var moving := Vector2(gait.x, gait.z).length() >= MOUNT_IDLE_SPEED
 		MountedCombat.advance_gallop(leader_unit, _mounted_animal, wants_gallop and moving, delta)
 
-	var horiz_spd := Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length()
-	if not is_mounted() and leader_unit.is_on_floor() and (horiz_spd > 0.8 or _dash_timer > 0.0):
-		_footstep_sfx_timer -= delta
-		if _footstep_sfx_timer <= 0.0:
-			var step_interval := 0.16 if _dash_timer > 0.0 else (0.26 if sprinting else 0.38)
-			_footstep_sfx_timer = step_interval
-			_play_sfx_3d("footstep_grass", leader_unit.global_position, 0.10, -10.0)
-	else:
-		_footstep_sfx_timer = minf(_footstep_sfx_timer, 0.05)
+	_update_footsteps(gait, sprinting, delta)
 	return gait
+
+
+func _update_footsteps(gait: Vector3, sprinting: bool, delta: float) -> void:
+	var moving := Vector2(gait.x, gait.z).length_squared() > 0.8 * 0.8
+	if not moving or is_mounted() or is_airborne() or not leader_unit.is_on_floor():
+		_footstep_sfx_timer = 0.0
+		return
+	_footstep_sfx_timer -= delta
+	if _footstep_sfx_timer > 0.0:
+		return
+	_footstep_sfx_timer = 0.16 if _dash_timer > 0.0 else (0.26 if sprinting else 0.38)
+	var cue := TerrainFootsteps.cue_at(GameState, leader_unit)
+	if not _play_footstep(cue):
+		_play_footstep("footstep_grass")
+
+
+func _play_footstep(cue: String) -> bool:
+	if SoundManager._get_sfx_stream(cue) == null:
+		return false
+	_play_sfx_3d(cue, leader_unit.global_position, 0.10, -10.0)
+	return true
 
 
 func _reset_mount_audio() -> void:
@@ -1605,6 +1623,10 @@ func _can_inspect_field_unit(unit: Node, include_rivals: bool) -> bool:
 		or (unit.is_wounded and unit.original_faction_id == 0))
 
 
+func _can_harvest_node(node: Node3D) -> bool:
+	return Gathering.can_harvest(node, GameState)
+
+
 func _try_interact_or_harvest() -> void:
 	if not _has_live_leader():
 		return
@@ -1738,7 +1760,7 @@ func _try_interact_or_harvest() -> void:
 	var closer_resource := false
 	if nearest_feral != null and not FeralRecruitment.can_peaceful_recruit(GameState) and GameState.resources_container != null:
 		for rn in GameState.resources_container.get_children():
-			if is_instance_valid(rn) and str(rn.get_meta("node_type", "")) != "CAVEMAN_CAVE":
+			if _can_harvest_node(rn):
 				if leader_unit.global_position.distance_squared_to((rn as Node3D).global_position) < nearest_distance:
 					closer_resource = true
 					break
@@ -1757,12 +1779,7 @@ func _try_interact_or_harvest() -> void:
 		var best_node: Node = null
 		var best_d := Layout.SCAN_RANGE_HARVEST
 		for n in GameState.resources_container.get_children():
-			if not is_instance_valid(n):
-				continue
-			var nt_chk: String = n.get_meta("node_type", "")
-			if nt_chk == "CAVEMAN_CAVE":
-				continue
-			if nt_chk == "SIGNATURE_DEPOSIT" and GameState.signature_samples.has(str(n.get_meta("signature_resource", ""))):
+			if not _can_harvest_node(n):
 				continue
 			var d := leader_unit.global_position.distance_to(n.global_position)
 			if d < best_d:
@@ -1792,6 +1809,10 @@ func _try_interact_or_harvest() -> void:
 					CombatVFX.spawn_damage_popup(leader_unit, "+%d %s" % [
 						int(GameData.SIGNATURE_SAMPLE_AMOUNT), GameData.resource_label(resource),
 					], Color(0.86, 0.78, 0.57), 0.95)
+			elif nt == "SEASONAL_DEPOSIT":
+				if GameState.collect_seasonal_deposit(leader_unit, best_node):
+					_play_sfx_3d("stone_mine" if Seasonal.DEPOSITS[best_node.get_meta("deposit_id")][1] != "food" else "wood_chop",
+						best_node.global_position, 0.08, -2.0)
 			elif HARVEST_YIELD_TABLE.has(nt):
 				var hy: Dictionary = HARVEST_YIELD_TABLE[nt]
 				GameState.add_resource(0, str(hy["res"]), float(hy["amount"]))

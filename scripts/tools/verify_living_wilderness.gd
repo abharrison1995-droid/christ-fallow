@@ -1,5 +1,5 @@
 extends SceneTree
-## Forward+ verification suite for Phase O16 — The Living Wilderness.
+## Forward+ verification suite for Phase O16 â€” The Living Wilderness.
 ## Exercises skittish flight prey (Deer) spook vs stealth crouch/cover stalking, Chieftain crouch
 ## toggle/eye-height/pose & +35% ambush damage, passive grazing & retaliatory-only herbivores
 ## (Boar, Mammoth, Triceratops), grazing/resting poses, NPC Hunter stalking, stealth vs predators,
@@ -228,9 +228,143 @@ func _run() -> void:
 			break
 	_check(restored_spino, "v5 load restores promoted regional wildlife species cleanly")
 
+	_verify_phase_six_winter(_state.get_faction_leader(0))
+
 	if _failed:
 		push_error("LIVING WILDERNESS VERIFICATION FAILED")
 		quit(1)
 		return
 	print("ALL %d LIVING WILDERNESS CHECKS PASSED" % _checks)
 	quit(0)
+
+
+func _verify_phase_six_winter(leader: CharacterBody3D) -> void:
+	var seasonal: Script = load("res://scripts/systems/seasonal_surface.gd")
+	var world: Node = _state.world_node
+	var tree: Node3D
+	var berry: Node3D
+	for resource: Node3D in _state.resources_container.get_children():
+		if resource.get_meta("node_type", "") == "TREE" and tree == null:
+			tree = resource
+		if resource.get_meta("node_type", "") == "BERRY_BUSH" and resource.get_meta("seasonal_pick", 0) % 8 != 0 and berry == null:
+			berry = resource
+	if not _check(tree != null and berry != null and leader != null, "Reload restores the leader and authored harvest roots"):
+		return
+	_verify_shared_gather_eligibility()
+	var origin := tree.global_position
+	var base := tree.get_child(0)
+	var frost: Node3D = world._seasonal_deposits["frostcap"]
+	_place(leader, frost.global_position)
+	for day: int in [1, 5, 9, 13]:
+		_state.day_count = day
+		world._refresh_season()
+		var visual := tree.get_node_or_null("SeasonVisual") as Node3D
+		_check(tree.global_position == origin and tree.get_meta("node_type") == "TREE"
+			and tree.get_child(0) == base and ((day == 5 and visual == null) or (day != 5 and visual != null)),
+			"Day %d swaps the pine presentation in place with a stable harvest type" % day)
+		if day == 9:
+			world.update_signature_prompts(leader)
+			_check(not frost.get_node("Prompt").visible, "Frostcap has no gather prompt in Autumn")
+	_check(berry.get_node("SeasonVisual").get_meta("id") == "berry_thicket_snow", "Round 2 snow thicket is the default")
+	_check(world._seasonal_deposits.size() == 8 and world._seasonal_props.size() == 4, "All season and quarry sites are in the live world")
+	world.update_signature_prompts(leader)
+	_check(frost.get_node("Prompt").visible, "Winter Frostcap exposes its gather prompt")
+	var food: float = _state.factions[0]["resources"]["food"]
+	var preferences: Node = root.get_node("Preferences")
+	var interact_key: int = preferences.get_keybind("interact")
+	var prompt: Label3D = frost.get_node("Prompt")
+	_check(prompt.text.contains("[%s]" % preferences.keybind_text("interact")), "Seasonal prompt shows the current Interact binding")
+	preferences.set_keybind("interact", KEY_L)
+	world.update_signature_prompts(leader)
+	_check(prompt.visible and prompt.text.contains("[L]"), "Visible seasonal prompt updates when Interact is rebound")
+	var interact_event := InputEventKey.new()
+	interact_event.keycode = KEY_L
+	interact_event.pressed = true
+	_state.player_controller._unhandled_input(interact_event)
+	_check(_state.factions[0]["resources"]["food"] == food + 5.0
+		and _state.seasonal_deposits_collected.get("frostcap", false), "Rebound Interact gathers Frostcap into the existing food resource")
+	preferences.set_keybind("interact", interact_key)
+	world.update_signature_prompts(leader)
+	_check(not frost.get_node("Prompt").visible and not _state.collect_seasonal_deposit(leader, frost),
+		"An exhausted deposit stops showing a gather prompt and cannot pay twice")
+	var found := {}
+	for animal: Node in _state.wildlife_container.get_children():
+		if animal.animal_type in seasonal.WINTER_TYPES:
+			found[animal.animal_type] = animal
+	_check(found.size() == 2, "Winter starts both encounters on their regional routes")
+	if found.size() == 2:
+		var alpha: Node3D = found["WINTER_MAMMOTH_ALPHA"]
+		var rhino: Node3D = found["WOOLLY_RHINOCEROS"]
+		var alpha_scale := alpha.scale
+		_check(alpha.is_rare_alpha and alpha.scale.is_equal_approx(Vector3.ONE * 1.2) and
+			not _state.weather_system.promote_rare_alpha(alpha) and alpha.scale == alpha_scale, "Winter mammoth applies the rare-alpha scale once")
+		_check(rhino._bite_player != null and rhino._bite_player.has_animation(&"Charge") and not rhino.is_rare_alpha,
+			"Rhino uses its winter rig and ordinary grazer rewards")
+	world._spawn_winter_encounters()
+	_check(_state.wildlife_container.get_children().filter(func(x: Node) -> bool:
+		return x.animal_type in seasonal.WINTER_TYPES).size() == 2, "Repeated winter refresh does not duplicate encounters")
+	var winter_count: int = _state.wildlife_container.get_children().filter(func(x: Node) -> bool:
+		return x.animal_type in seasonal.WINTER_TYPES).size()
+	_state.day_count = 17
+	world._refresh_season()
+	var winter_alpha: Node = found.get("WINTER_MAMMOTH_ALPHA")
+	var alpha_hp: float = winter_alpha.hp if winter_alpha != null else 0.0
+	if winter_alpha != null:
+		winter_alpha.take_damage(1.0, leader, 0)
+	_check(winter_alpha != null and winter_alpha.hp < alpha_hp and not winter_alpha.is_dead,
+		"Surviving winter wildlife remains huntable after the calendar leaves Winter")
+	_state.day_count = 29
+	world._refresh_season()
+	_check(_state.winter_encounter_year == 1 and _state.wildlife_container.get_children().filter(func(x: Node) -> bool:
+		return x.animal_type in seasonal.WINTER_TYPES).size() == winter_count,
+		"Next Winter keeps the same two saved encounters without duplicates")
+
+
+func _verify_shared_gather_eligibility() -> void:
+	var gathering: Script = load("res://scripts/core/gathering_rules.gd")
+	var guide: Script = load("res://scripts/core/awakening_guide.gd")
+	var saved_claims: Dictionary = _state.seasonal_deposits_collected.duplicate(true)
+	_state.day_count = 1
+	_state.world_node._refresh_season()
+	_state.seasonal_deposits_collected["fairy_ring"] = true
+	var origin := Vector3(5000.0, 0.0, 5000.0)
+	var scenery := Node3D.new()
+	scenery.set_meta("node_type", "SEASONAL_SCENERY")
+	scenery.position = origin + Vector3(1.0, 0.0, 0.0)
+	_state.resources_container.add_child(scenery)
+	var hidden := Node3D.new()
+	hidden.set_meta("node_type", "BERRY_BUSH")
+	hidden.position = origin + Vector3(2.0, 0.0, 0.0)
+	_state.resources_container.add_child(hidden)
+	hidden.hide()
+	var out_of_season := Node3D.new()
+	out_of_season.set_meta("node_type", "SEASONAL_DEPOSIT")
+	out_of_season.set_meta("deposit_id", "frostcap")
+	out_of_season.position = origin + Vector3(3.0, 0.0, 0.0)
+	_state.resources_container.add_child(out_of_season)
+	var claimed := Node3D.new()
+	claimed.set_meta("node_type", "SEASONAL_DEPOSIT")
+	claimed.set_meta("deposit_id", "fairy_ring")
+	claimed.position = origin + Vector3(4.0, 0.0, 0.0)
+	_state.resources_container.add_child(claimed)
+	var queued := Node3D.new()
+	queued.set_meta("node_type", "BERRY_BUSH")
+	queued.position = origin + Vector3(5.0, 0.0, 0.0)
+	_state.resources_container.add_child(queued)
+	queued.queue_free()
+	var valid := Node3D.new()
+	valid.set_meta("node_type", "BERRY_BUSH")
+	valid.position = origin + Vector3(8.0, 0.0, 0.0)
+	_state.resources_container.add_child(valid)
+	_check(not gathering.can_harvest(scenery, _state) and not gathering.can_harvest(hidden, _state)
+		and not gathering.can_harvest(out_of_season, _state) and not gathering.can_harvest(claimed, _state)
+		and not gathering.can_harvest(queued, _state),
+		"Shared harvest rules reject scenery, hidden, out-of-season, claimed and queued nodes")
+	_check(guide._find_nearest_resource(_state, origin) == valid,
+		"Awakening Guide skips a closer unusable object for the nearest harvestable resource")
+	_state.seasonal_deposits_collected = saved_claims
+	for node: Node3D in [scenery, hidden, out_of_season, claimed, valid]:
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			if node.get_parent() != null:
+				node.get_parent().remove_child(node)
+			node.queue_free()

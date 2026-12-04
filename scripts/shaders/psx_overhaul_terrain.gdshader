@@ -3,6 +3,7 @@ render_mode cull_back, diffuse_lambert, specular_disabled;
 
 uniform sampler2D grit : filter_nearest_mipmap, repeat_enable;
 uniform sampler2D regional_ground : source_color, filter_linear, repeat_disable;
+uniform sampler2D snow_biome : filter_nearest, repeat_disable;
 uniform sampler2D feature_mask : filter_linear_mipmap, repeat_disable;
 uniform sampler2D ford_gravel : filter_linear_mipmap, repeat_disable, hint_default_black;
 uniform vec2 gravel_origin = vec2(0.0);
@@ -10,6 +11,11 @@ uniform vec2 gravel_extent = vec2(1.0);
 uniform vec2 world_min = vec2(-3000.0);
 uniform float world_size = 6000.0;
 uniform bool enable_jitter = true;
+uniform bool winter_snow_enabled = false;
+uniform float snowline_start = 380.0;
+uniform float snowline_full = 495.0;
+uniform float snow_visible_threshold = 0.5;
+uniform float snow_visible_full = 0.75;
 uniform vec2 snap_resolution = vec2(560.0, 315.0);
 
 varying vec3 world_pos;
@@ -61,6 +67,12 @@ void fragment() {
 	}
 	vec3 lava = mix(vec3(0.34, 0.035, 0.008), vec3(0.85, 0.21, 0.025), coarse);
 	color = mix(color, lava, feature.g);
+	if (winter_snow_enabled) {
+		float snow_coverage = texture(snow_biome, world_uv).r * smoothstep(snowline_start, snowline_full, world_pos.y);
+		float snow = smoothstep(snow_visible_threshold, snow_visible_full, snow_coverage);
+		vec3 winter_snow = mix(vec3(0.67, 0.72, 0.74), vec3(0.86, 0.89, 0.90), grit_sample * 0.35);
+		color = mix(color, winter_snow, snow);
+	}
 	EMISSION = lava * feature.g * 0.32;
 	ALBEDO = color * (0.82 + grit_sample * 0.29);
 	ROUGHNESS = 0.97;

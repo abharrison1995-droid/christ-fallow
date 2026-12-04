@@ -49,6 +49,7 @@ func _run() -> void:
 	_verify_blueprint()
 	await _verify_character()
 	_verify_curated_assets()
+	_verify_phase_six_assets()
 	_check(_completed_renders == 5, "All five asset views must reach the renderer")
 	if _errors == 0:
 		print("ASSET VERIFICATION PASSED (%d checks, %s rig contract)" % [_checks, "gameplay" if _require_gameplay_rig else "prototype"])
@@ -83,6 +84,25 @@ func _verify_curated_assets() -> void:
 		_check(anim != null and anim.length > 0.5 and anim.get_track_count() > 14
 			and str(anim.track_get_path(0)).begins_with("TribesmanArmature/Skeleton3D:"),
 			str(id) + " individually imports the approved armature motion")
+
+
+func _verify_phase_six_assets() -> void:
+	var groups := {"environment/seasonal": 24, "environment/settlement": 26,
+		"gear/mounts": 4, "gear/seasonal": 11, "wildlife/winter": 2}
+	for group: String in groups:
+		var directory := "res://assets/models/" + group
+		var count := 0
+		for file: String in DirAccess.get_files_at(directory):
+			if file.get_extension() != "glb":
+				continue
+			count += 1
+			var art := _load_scene(directory.path_join(file))
+			if art == null:
+				continue
+			_check(not _meshes(art).is_empty() and art.find_children("*", "CollisionObject3D", true, false).is_empty(),
+				file + " imports geometry without gameplay collision")
+			art.free()
+		_check(count == int(groups[group]), "Approved Phase 6 models only in " + group)
 
 
 func _verify_building(building_type: String, spacing: float) -> void:

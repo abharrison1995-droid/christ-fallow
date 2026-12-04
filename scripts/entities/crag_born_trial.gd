@@ -309,6 +309,60 @@ func sync_child_toy(mesh_factory: Node, activity: String, seed_value: int) -> vo
 		1.0, Basis(Vector3.RIGHT, -PI / 2.0) if toy == "child_rag_doll" else Basis.IDENTITY)
 
 
+func sync_profession_gear(mesh_factory: Node, tier: int, consecrated: bool, appearance_seed: int,
+		combat_weapon: String) -> void:
+	if _skeleton == null or _class_key == "LEADER":
+		return
+	var chestwear := _class_key == "HUNTER"
+	if not chestwear and not combat_weapon in ["UNARMED", "__KEEP__"]:
+		return
+	var item := ""
+	var fallback := ""
+	var slot := "Weapon"
+	var bone := "Hand.R"
+	var offset := GRIP_R
+	var pose := Basis.IDENTITY
+	match _class_key:
+		"FORAGER":
+			item = "sickle_worn" if tier == 1 else ("flint_sickle_t2" if tier == 2 else "sickle_repaired")
+			fallback = "forager/flint_sickle"
+			pose = Basis(Vector3.RIGHT, -0.58) * Basis(Vector3.BACK, 0.56)
+		"LUMBERJACK":
+			item = "axe_worn" if tier == 1 else "axe_repaired"
+			fallback = "lumberjack/axe"
+			pose = Basis.from_euler(Vector3(-0.45, 0.0, 0.26))
+		"STONEKNAPPER":
+			item = "pick_worn" if tier == 1 else "pick_repaired"
+			fallback = "stoneknapper/pick"
+			pose = Basis.from_euler(Vector3(-0.39, 0.0, 0.26))
+		"HUNTER":
+			item = "pelt_capelet_t2" if tier >= 2 else ""
+			fallback = "hunter/pelt_capelet"
+			slot = "Chestwear"
+			bone = "Chest"
+			offset = Vector3.ZERO
+		"TRAINEE":
+			item = "sparring_spear_t%d" % tier if tier >= 2 else ""
+			fallback = "trainee/sparring_spear"
+			pose = Basis.from_euler(Vector3(-0.51, 0.0, 0.24))
+		"SHAMAN":
+			if consecrated:
+				return
+			item = "spirit_staff_t2" if tier >= 2 else ""
+			fallback = "shaman/spirit_staff"
+			pose = Basis.from_euler(Vector3(-0.32, 0.0, 0.22))
+		_:
+			return
+	var id := fallback if item.is_empty() else "seasonal/" + item
+	if _sync_gear_piece(mesh_factory, slot, bone, id, "%s/%s.glb" % [GEAR, id], offset, pose, Color.WHITE, slot == "Weapon"):
+		_rebuild_body_material_list()
+	if _class_key == "TRAINEE" and appearance_seed % 5 == 0:
+		var mask := "res://assets/models/environment/settlement/practice_mask.glb"
+		if _sync_gear_piece(mesh_factory, "PracticeMask", "Hips", "practice_mask", mask,
+				Vector3(0.20, -0.07, 0.14), Basis(Vector3.UP, PI), Color.WHITE, false):
+			_rebuild_body_material_list()
+
+
 func _sync_curated_prop(mesh_factory: Node, slot: String, bone: String, id: String,
 		offset: Vector3, mesh_scale: float = 1.0, pose: Basis = Basis.IDENTITY) -> void:
 	var path := "%s/curated/%s.glb" % [GEAR, id] if not id.is_empty() else ""
@@ -537,6 +591,7 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		_force_obsidian_weapon = (weapon_id == "OBSIDIAN_CLEAVER")
 		var unequip := weapon_id.is_empty() or weapon_id == "UNARMED"
 		if weapon_id != _equipped_weapon_id:
+			_extra_gear.erase("Weapon")
 			var old_slot := _skeleton.get_node_or_null("Weapon")
 			if old_slot != null:
 				clear_surface_overrides(old_slot)
@@ -584,7 +639,7 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		if _equipped_weapon_id == "HUNTING_BOW" and materials_dirty:
 			var bow_mount := _skeleton.get_node_or_null("Offhand")
 			var arrow_mount := _skeleton.get_node_or_null("Weapon")
-			if bow_mount != null and arrow_mount != null:
+			if bow_mount != null and bow_mount.get_child_count() > 0 and arrow_mount != null and arrow_mount.get_child_count() > 0:
 				_held_bow = bow_mount.get_child(0) as Node3D
 				_held_arrow = arrow_mount.get_child(0) as Node3D
 				_bow_rest = _held_bow.transform

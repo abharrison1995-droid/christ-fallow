@@ -9,6 +9,7 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const ColonyUpkeep = preload("res://scripts/core/colony_upkeep.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+const SettlementProps = preload("res://scripts/systems/settlement_props.gd")
 const Dressing = preload("res://scripts/core/building_dressing.gd")
 const Foundation = preload("res://scripts/core/building_foundation.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
@@ -58,6 +59,7 @@ var outpost_site_id: String = ""
 var outpost_storage: Dictionary = {}
 var _outpost_porter_cd: float = 0.0
 
+var _settlement_props: Node3D
 var _visual_root: Node3D = null
 var _status_bar_mesh: MeshInstance3D = null
 var _col_shape: CollisionShape3D = null
@@ -208,6 +210,10 @@ func _sync_nav_obstacle() -> void:
 	elif not should_block and _obstacle_registered:
 		_obstacle_registered = false
 		GameState.valley_nav.unregister_building_obstacle(self)
+	if is_constructed and is_inside_tree():
+		var world: Node = GameState.world_node
+		if is_instance_valid(world) and world.has_method("refresh_settlement_props_around"):
+			world.refresh_settlement_props_around(self)
 
 
 func _nav_footprint_radius() -> float:
@@ -249,6 +255,7 @@ func _rebuild_visual() -> void:
 	var region := Dressing.region_at(layout, global_position)
 	_visual_root = MeshFactory.build_building_stages(building_type, col, not is_constructed, lineage, region)
 	add_child(_visual_root)
+	_settlement_props = SettlementProps.mount(self, GameState.get_overhaul_navigation())
 	if is_constructed and _visual_root.get_meta("o9_dressing", false) == true and layout.heightfield != null:
 		_add_terrain_foundation(layout.heightfield.height_at, region)
 	_apply_damage_stage()
@@ -368,7 +375,7 @@ func _sync_damage_stage() -> void:
 func _apply_damage_stage() -> void:
 	if _visual_root == null:
 		return
-
+	SettlementProps.sync(self, _settlement_props, GameState.factions.get(faction_id, {}))
 	var s_intact := _visual_root.get_node_or_null("Stage_Intact")
 	var s_damaged := _visual_root.get_node_or_null("Stage_Damaged")
 	var s_critical := _visual_root.get_node_or_null("Stage_Critical")
@@ -512,6 +519,12 @@ func sync_visual_from_state() -> void:
 	_sync_damage_stage()
 	_sync_outpost_stock_visual()
 	_update_status_bar()
+
+
+func refresh_settlement_props() -> void:
+	if _visual_root == null or not is_constructed or is_destroyed:
+		return
+	_settlement_props = SettlementProps.remount(self, GameState.get_overhaul_navigation(), _settlement_props)
 
 
 func _sync_outpost_stock_visual() -> void:
@@ -728,6 +741,8 @@ func _physics_process(delta: float) -> void:
 	if not is_constructed:
 		return
 	var faction_dict: Dictionary = GameState.factions.get(faction_id, {})
+	if building_type in ["ANIMAL_PEN", "SKY_ROOST"] and Engine.get_physics_frames() % 30 == 0:
+		SettlementProps.sync(self, _settlement_props, faction_dict)
 	if damage_stage < 3 and hp < max_hp and _combat_timer <= 0.0:
 		var regen: float = PerkSystem.get_building_regen_per_sec(faction_dict)
 		if regen > 0.0:

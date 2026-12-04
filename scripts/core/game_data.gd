@@ -1496,6 +1496,20 @@ const WILDLIFE_DATA := {
 		"is_boss": true,
 		"yield": {"food": 90, "hide": 30, "bone": 32},
 	},
+	"WINTER_MAMMOTH_ALPHA": {
+		"name": "Winter Mammoth Alpha", "hp": 520.0, "speed": 4.4, "damage": 34.0,
+		"attack_clip": "Stomp", "attack_reach": 3.0, "projectile_hit_height": 1.4,
+		"capsule_radius": 0.9, "capsule_height": 2.4, "health_bar_height": 3.15,
+		"aggro": false, "flee": false, "is_boss": true,
+		"yield": {"food": 90, "hide": 30, "bone": 32},
+	},
+	"WOOLLY_RHINOCEROS": {
+		"name": "Woolly Rhinoceros", "hp": 310.0, "speed": 5.8, "damage": 24.0,
+		"attack_clip": "Charge", "attack_reach": 2.75, "projectile_hit_height": 1.25,
+		"capsule_radius": 0.75, "capsule_height": 1.95, "health_bar_height": 2.65,
+		"aggro": false, "flee": false, "is_boss": false,
+		"yield": {"food": 58, "hide": 24, "bone": 18},
+	},
 	"TRICERATOPS": {
 		"name": "Triceratops", "hp": 480.0, "armor": 6.0, "speed": 4.4, "damage": 34.0,
 		"attack_cooldown": 1.6, "attack_reach": 3.1,

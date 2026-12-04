@@ -3,6 +3,7 @@ extends RefCounted
 const Layout = preload("res://scripts/core/world_layout.gd")
 const GroundMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const Gathering = preload("res://scripts/core/gathering_rules.gd")
 
 const HARVEST_GOAL := 3
 const FERAL_UNLOCK_LEVEL := 2
@@ -305,9 +306,7 @@ static func _find_nearest_resource(state, from_pos: Vector3) -> Node3D:
 	var best: Node3D = null
 	var best_d2 := INF
 	for n in state.resources_container.get_children():
-		if not is_instance_valid(n):
-			continue
-		if str(n.get_meta("node_type", "")) in ["CAVEMAN_CAVE", "SIGNATURE_DEPOSIT"]:
+		if not Gathering.can_harvest(n, state, false):
 			continue
 		var n3d := n as Node3D
 		if n3d == null:

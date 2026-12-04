@@ -1,12 +1,14 @@
 extends SceneTree
 ## Verifies building entry points, crop work, wildlife ownership, husbandry, riding and persistence.
 
+const Placement = preload("res://scripts/core/world_placement.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const MOUNT_SPEEDS := {"MAMMOTH": 1.15, "TRICERATOPS": 1.25, "BOAR": 1.32, "DEER": 1.58}
 const MOUNT_LEVELS := {"DEER": 7, "BOAR": 9, "MAMMOTH": 11, "TRICERATOPS": 12}
 
 var _state: Node
 var _failures := 0
+var _checks := 0
 var _out_dir := ""
 
 
@@ -60,6 +62,7 @@ func _run() -> void:
 	var field := _build("CROP_FIELD", origin)
 	var pen := _build("ANIMAL_PEN", origin + Vector3(14, 0, 0))
 	if field != null and pen != null:
+		_verify_husbandry_dressing(faction, pen, stock)
 		var worker: Node = faction.spawn_colonist(origin + Vector3(1, 0, 0), GameData.Lineage.CRAG_BORN,
 			GameData.Gender.FEMALE, GameData.Role.FORAGER)
 		_check(_state.assign_player_role(worker, GameData.Role.FARMER), "Colony role assignment makes a Farmer")
@@ -76,8 +79,39 @@ func _run() -> void:
 		await _verify_title_continue()
 	DirAccess.remove_absolute(_state.CAMPAIGN_SAVE_PATH)
 	if _failures == 0:
-		print("FARMING AND TAMING VERIFICATION PASSED")
+		print("FARMING AND TAMING VERIFICATION PASSED (%d checks)" % _checks)
 	quit(0 if _failures == 0 else 1)
+
+
+func _verify_husbandry_dressing(faction: Node, pen: Node3D, stock: Dictionary) -> void:
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 931
+	var roost_site := Placement.dry_point(nav, _state.valley_layout, pen.global_position, 25.0, 35.0, rng)
+	if not _check(roost_site != Vector3.INF, "A dry Sky Roost site clear of the Animal Pen"):
+		return
+	var roost: Node3D = faction.spawn_building("SKY_ROOST", roost_site, 0.0, true)
+	for building: Node3D in [pen, roost]:
+		var props: Node3D = building._settlement_props
+		var feed_id := "pen_feed_trough" if building == pen else "feed_trough"
+		if not _check(props != null and props.has_node(feed_id) and props.has_node("pen_water_bucket"),
+				"%s has its trough and water bucket" % building.building_type):
+			continue
+		var feed := props.get_node(feed_id + "/Contents") as MeshInstance3D
+		var water := props.get_node("pen_water_bucket/Contents") as MeshInstance3D
+		var dressing: Script = load("res://scripts/systems/settlement_props.gd")
+		var original: float = stock["food"]
+		stock["food"] = 0.0
+		dressing.sync(building, props, _state.factions[0])
+		_check(not feed.visible and water.visible, "Feed availability follows Food and water remains ordinary bucket dressing")
+		stock["food"] = original
+		dressing.sync(building, props, _state.factions[0])
+		_check(feed.visible and not nav.is_cell_blocked(nav.world_to_cell(feed.global_position))
+			and not nav.is_cell_blocked(nav.world_to_cell(water.global_position))
+			and props.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			"%s stocked trough and bucket stay off blocked cells and have no collision" % building.building_type)
+	roost.get_parent().remove_child(roost)
+	roost.queue_free()
 
 
 func _verify_mount_rules() -> void:
@@ -552,8 +586,10 @@ func _verify_mount_roster() -> void:
 		if not _check(player.is_mounted() and player._mounted_animal == animal, "E mounts the trained %s" % species):
 			continue
 		var hud: Node = _state.hud_controller
-		_check(hud._blessing_label.text == "%s  ·  [E] Dismount" % animal.animal_name,
-			"The HUD immediately names the active mount and shows its dismount control")
+		var prefs: Node = root.get_node("Preferences")
+		_check(hud._blessing_label.text == "%s  ·  [%s] Gallop  ·  [%s] Dismount" % [
+			animal.animal_name, prefs.keybind_text("sprint_gallop"), prefs.keybind_text("interact")],
+			"The HUD immediately names the active mount and shows its gallop and dismount controls")
 
 		# The last mount died under the chieftain, so let the fall wear off.
 		for frame in range(120):
@@ -671,6 +707,7 @@ func _key(code: Key, down: bool) -> void:
 
 
 func _check(condition: bool, caption: String) -> bool:
+	_checks += 1
 	if not condition:
 		_failures += 1
 		push_error(caption)

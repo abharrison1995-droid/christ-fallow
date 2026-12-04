@@ -353,6 +353,7 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 		_sync_livestock_size()
 		Husbandry.leave_nest(self)
 	set_rider(int(snapshot.get("rider_unit_id", 0)))
+	Husbandry.refresh_saddle(self)
 
 
 func _sync_home_range() -> void:
@@ -470,6 +471,7 @@ func sync_ridden_transform(leader: Node3D, move_velocity: Vector3, delta: float)
 	_ridden_anim_dt = 0.0
 	if flight != null and not flight.airborne():
 		Flight.rest(self, leader, delta)
+	Husbandry.refresh_saddle(self)
 	var seat_position := _animal_pivot.to_global(_seat_offset)
 	if _seat_bone >= 0:
 		seat_position = _seat_skeleton.to_global(_seat_skeleton.get_bone_global_pose(_seat_bone) * _seat_offset)
@@ -713,6 +715,8 @@ func _process_dead_wildlife(delta: float) -> void:
 
 
 func _update_wildlife_animation(delta: float) -> void:
+	if owner_faction >= 0 and rider_unit_id == 0 and not mount_profile.is_empty():
+		Husbandry.refresh_saddle(self)
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer -= delta
 		if _hit_flash_timer <= 0.0 and _visual_root != null:

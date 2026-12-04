@@ -5,6 +5,10 @@ const Dressing = preload("res://scripts/core/building_dressing.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
 const BUILDING_STAGE_NAMES := ["Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"]
+const WINTER_WILDLIFE := {
+	"WINTER_MAMMOTH_ALPHA": "winter/mammoth_alpha",
+	"WOOLLY_RHINOCEROS": "winter/woolly_rhinoceros_winter",
+}
 const WILDLIFE_MODELS := {
 	"BOAR": "tusked_boar", "SLATEBACK_BOAR": "slateback_boar",
 	"SABERTOOTH": "sabertooth", "REEDJAW": "reedjaw",
@@ -1292,7 +1296,7 @@ static func build_wildlife_mesh(mf: Node, animal_type: String, region: String = 
 				reg_model.rotation.y = PI
 				anim_pivot.add_child(reg_model)
 				return root
-	var model_key: String = WILDLIFE_MODELS.get(animal_type, "apex_" + animal_type.to_lower() if APEX_BLOCKOUTS.has(animal_type) else "")
+	var model_key: String = WINTER_WILDLIFE.get(animal_type, WILDLIFE_MODELS.get(animal_type, "apex_" + animal_type.to_lower() if APEX_BLOCKOUTS.has(animal_type) else ""))
 	if animal_type == "TRICERATOPS" and TRICERATOPS_REGIONAL_MODELS.has(region):
 		model_key = str(TRICERATOPS_REGIONAL_MODELS[region])
 	if not model_key.is_empty():

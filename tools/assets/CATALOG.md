@@ -120,6 +120,15 @@ These models live under [the examples directory](examples/README.md) and can be 
 - `assets/models/characters/moves/village/` contains 14 individually extracted animation resources. The two Child Play takes are matched to the hide ball and rag doll.
 - `assets/models/gear/archer/bow_draw.glb` keeps the shipped grip and limbs. The world rig and first-person viewmodel animate the string and share the shipped arrow's nock and tip anchors.
 
+## Round 1/2 seasons, terrain, settlement and equipment
+
+- `assets/models/environment/seasonal/` contains 16 landscape picks and eight gathering landmarks. The visible foliage sits on the existing harvest roots. Winter uses the Round 2 snow thicket with the Muse Spark alternate. Both winter pine meshes have revised snow seating. Fly Agaric is scenery, and the other landmarks award existing resources.
+- `assets/audio/ambience/seasonal/` holds seven calendar beds and one winter-storm blizzard loop. `assets/audio/sfx/` adds 20 surface one-shots through the variant manifest and imports two ice cues for the future crossing. The Chieftain retains the shipped grass fallback.
+- `assets/models/wildlife/winter/` contains Winter Mammoth Alpha and Woolly Rhinoceros. Both reuse the wildlife snapshot and ecology paths.
+- `assets/models/environment/settlement/` contains 26 non-colliding props. Existing completed buildings place the props beside or behind their approaches. Pen and Sky Roost troughs show feed from the existing Food stock and use the same water bucket prop.
+- `assets/models/gear/mounts/` contains four saddles with the same live seat anchor as the rider. `assets/models/gear/seasonal/` contains five profession/training upgrades and six worn/repaired tool variants. The tribe's existing tech tier selects the presentation.
+- The non-period churn, cage lantern, rejected snowcap rocks, Tier III Pelt Capelet and note-only reworks stay in the prototype library.
+
 ## Overhaul concept galleries
 
 **Concepts reviewed on 24 November 2026; the picks are in [OVERHAUL.md](OVERHAUL.md#owner-verdicts-24-november-2026).** These are concept images and style sketches for the overhaul batches in the [asset brief](OVERHAUL_ASSET_BRIEF.md). Nothing here is in `assets/`, and no GLB, texture or WAV has been exported. Source captures sit under `captures/galleries/` (Git ignores this folder). Generators live in `tools/assets/concepts/` and `tools/audio/concepts/`. The commands and checks are in [OVERHAUL.md](OVERHAUL.md#overhaul-concept-round-1).

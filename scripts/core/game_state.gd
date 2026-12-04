@@ -20,6 +20,7 @@ signal daily_report_ready(report: Dictionary)
 signal festival_changed()
 
 const BANDIT_GRACE_DURATION := GameData.DAY_LENGTH_SECONDS
+const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const CampaignStorage = preload("res://scripts/core/campaign_storage.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
@@ -111,6 +112,8 @@ var builder_tip_shown: bool = false
 var obsidian_cache_claimed := false
 var campaign_seed: int = WorldPlacement.LEGACY_SEED
 var shrines := ShrineRules.new()
+var seasonal_deposits_collected: Dictionary = {}
+var winter_encounter_year := -1
 var signature_samples: Dictionary = {}
 
 var factions: Dictionary = {}
@@ -482,6 +485,8 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	builder_tip_shown = false
 	obsidian_cache_claimed = false
 	signature_samples.clear()
+	seasonal_deposits_collected.clear()
+	winter_encounter_year = -1
 	travelling_groups.reset()
 	animal_raids.reset()
 	nomadic_raids.reset()
@@ -1070,6 +1075,21 @@ func claim_obsidian_cache(leader: Node3D) -> bool:
 	push_log("Opened the Obsidian Cache and recovered %d Flint and %d Obsidian." % [
 		GameData.OBSIDIAN_CACHE_FLINT, GameData.OBSIDIAN_CACHE_STONE,
 	], "success")
+	return true
+
+
+func collect_seasonal_deposit(leader: Node3D, deposit: Node3D) -> bool:
+	if not game_active or is_paused or campaign_finished or not is_instance_valid(leader) or leader != get_faction_leader(0) \
+			or not is_instance_valid(deposit) or deposit.get_parent() != resources_container \
+			or leader.global_position.distance_to(deposit.global_position) >= Layout.SCAN_RANGE_HARVEST:
+		return false
+	var id: String = deposit.get_meta("deposit_id", "")
+	if not Seasonal.active(id, get_season_index(), seasonal_deposits_collected):
+		return false
+	var data: Array = Seasonal.DEPOSITS[id]
+	seasonal_deposits_collected[id] = true
+	add_resource(0, data[1], 5.0)
+	push_log("Gathered %s." % data[0], "success")
 	return true
 
 
@@ -1745,6 +1765,10 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["player_leader_id"] = player_leader_id
 	if obsidian_cache_claimed:
 		save_payload["obsidian_cache_claimed"] = true
+	if not seasonal_deposits_collected.is_empty():
+		save_payload["seasonal_deposits_collected"] = seasonal_deposits_collected
+	if winter_encounter_year >= 0:
+		save_payload["winter_encounter_year"] = winter_encounter_year
 	if not signature_samples.is_empty():
 		save_payload["signature_samples"] = signature_samples
 	if not travelling_groups.groups.is_empty():
@@ -1890,6 +1914,8 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	builder_tip_shown = bool(parsed.get("builder_tip_shown", false))
 	obsidian_cache_claimed = bool(parsed.get("obsidian_cache_claimed", false))
 	signature_samples = (parsed.get("signature_samples", {}) as Dictionary).duplicate()
+	seasonal_deposits_collected = (parsed.get("seasonal_deposits_collected", {}) as Dictionary).duplicate()
+	winter_encounter_year = int(parsed.get("winter_encounter_year", -1))
 	factions = parsed["factions"]
 	for fid in factions.keys():
 		var fstock: Dictionary = factions[fid].get("stockpile", {})
@@ -1952,6 +1978,8 @@ func end_campaign() -> void:
 	map_alerts.clear()
 	obsidian_cache_claimed = false
 	signature_samples.clear()
+	seasonal_deposits_collected.clear()
+	winter_encounter_year = -1
 	campaign_seed = WorldPlacement.LEGACY_SEED
 	shrines.reset()
 	travelling_groups.reset()

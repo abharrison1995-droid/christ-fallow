@@ -106,6 +106,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 					kit_weapon = "__KEEP__"
 				pilot.equip_gear(MeshFactory, kit_weapon, unit.get_equipped_armor_id(), unit.weapon_tier, unit.extra_equipment())
 				_sync_village_adornments(unit, pilot)
+				_sync_profession_gear(unit, pilot, kit_weapon)
 				pilot.update_action("WOUNDED" if unit.is_wounded else "IDLE", 0.0, 0.0, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio())
 				_set_trial_visible(unit, true)
 			else:
@@ -325,6 +326,7 @@ static func _refresh_gear_visual(unit: CharacterBody3D) -> void:
 		var kit_weapon := "__KEEP__" if use_tool or unit.is_shaman or eff_weapon_id.is_empty() else eff_weapon_id
 		unit._skinned_trial.equip_gear(MeshFactory, kit_weapon, eff_armor_id, unit.weapon_tier, unit.extra_equipment())
 		_sync_village_adornments(unit, unit._skinned_trial)
+		_sync_profession_gear(unit, unit._skinned_trial, kit_weapon)
 	if unit.airborne or unit._unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(unit, false)
 	if unit._first_person_hidden:
@@ -846,6 +848,15 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		var safe_pull := -1.0 if unit.airborne or unit.is_staggered() else bow_pull
 		var recoil_ratio: float = unit.bow_recoil_time / CragBornTrial.BowPose.RECOIL_SECONDS
 		unit._skinned_trial.pose_hunting_bow(bow_aim, safe_pull, recoil_ratio, unit._mounted)
+
+
+static func _sync_profession_gear(unit: CharacterBody3D, rig: CragBornTrial, kit_weapon: String) -> void:
+	if unit.is_child or unit.is_dead or unit.is_wounded:
+		return
+	if unit._is_warhorn_militia() and unit.role != GameData.Role.HUNTER:
+		return
+	var state: Dictionary = GameState.factions.get(unit.faction_id, {})
+	rig.sync_profession_gear(MeshFactory, int(state.get("tech_tier", 1)), unit.is_shaman, unit.appearance_seed, kit_weapon)
 
 
 static func _sync_village_adornments(unit: CharacterBody3D, rig: CragBornTrial) -> void:

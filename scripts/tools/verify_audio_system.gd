@@ -5,6 +5,7 @@ extends SceneTree
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
 const MOUNT_CUES := [
 	"mount_hoof_light", "mount_gallop_light", "mount_stomp_heavy", "mount_gallop_heavy",
 	"mount_wing_flap", "mount_takeoff", "mount_land", "mount_idle_small", "mount_idle_large", "mount_idle_flyer",
@@ -283,6 +284,7 @@ func _run() -> void:
 	check(_sound.get_last_music_state() == "PEACE_DAY", "Daytime campaign start selects PEACE_DAY music (got %s)" % _sound.get_last_music_state())
 	check(_sound._music_a.playing and _sound._music_b.playing, "Campaign launch crossfades from title ambience")
 	_verify_regions()
+	await _verify_seasonal_audio()
 	_verify_squad_acknowledgement()
 
 	# Night music transition
@@ -388,6 +390,10 @@ func _run() -> void:
 		check(_sound.get_child_count() == initial_children, "Mounted play keeps the audio child count stable")
 		pc.dismount_from(boar)
 
+	var seasonal_mixer: Node = _state.world_node._regional_dressing.ambience
+	var seasonal_player: AudioStreamPlayer = seasonal_mixer.seasonal_players[seasonal_mixer.SEASONAL[_state.get_season_index()][0]]
+	seasonal_mixer.update_season(_state.get_season_index(), false, 0, 2.0)
+	check(seasonal_player.playing, "A live seasonal bed is playing before Return to Title")
 	# Return to Title via Pause menu restores TITLE music state cleanly
 	key_press(KEY_ESCAPE)
 	await frames(3)
@@ -396,6 +402,8 @@ func _run() -> void:
 	press(hud._overlays._confirmation, "Return to Title")
 	await frames(8)
 	check(not _state.game_active and _shell._title.visible, "Return to Title restores TitleScreen")
+	check(not is_instance_valid(seasonal_mixer) and not is_instance_valid(seasonal_player),
+		"Return to Title frees the mixer and its seasonal players")
 	check(_sound.get_active_music_state() == "TITLE", "Return to Title restores active TITLE music")
 	await frames(24)
 	var cleared_tracks := 0
@@ -469,7 +477,7 @@ func _verify_promoted_action_audio() -> void:
 		for i in stream.streams_count:
 			var take := stream.get_stream(i)
 			var filename := take.resource_path.get_file()
-			if filename.begins_with("r1_"):
+			if filename.begins_with("r1_") and (not cue.begins_with("footstep_") or cue == "footstep_grass"):
 				var ogg := take as AudioStreamOggVorbis
 				check(ogg != null and ogg.get_length() > 0.0 and not ogg.loop and not found.has(filename),
 					"Playable, unique Round 1 take: " + filename)
@@ -482,6 +490,121 @@ func _verify_promoted_action_audio() -> void:
 			"Both agent takes survive the duplicate source name " + collision)
 	check(_sound._ui_pool.size() == 6 and _sound._sfx_3d_pool.size() == 16 and _sound._voice_pool.size() == 4,
 		"Promotions preserve the 6 UI, 16 positional and 4 voice players")
+
+
+func _verify_seasonal_audio() -> void:
+	var steps: Script = load("res://scripts/core/terrain_footsteps.gd")
+	var mixer: Node = _state.world_node._regional_dressing.ambience
+	var checks := [
+		[true, 16, "marsh", 3, true, true, 1.0, "wood"],
+		[false, 16, "peaks", 3, false, false, 1.0, "shallow_water"],
+		[false, 0, "ridge", 1, false, false, 1.0, "stone"],
+		[false, 0, "forest", 1, false, true, 1.0, "dirt"],
+		[false, 0, "marsh", 0, true, false, 0.0, "mud"],
+		[false, 0, "peaks", 3, false, false, 1.0, "snow"],
+		[false, 0, "peaks", 3, false, true, 1.0, "snow"],
+		[false, 0, "peaks", 3, false, false, 0.0, "stone"],
+		[false, 0, "canyon", 3, false, false, 0.0, "stone"],
+		[false, 0, "badlands", 3, false, false, 0.0, "dirt"],
+		[false, 0, "home", 1, false, false, 0.0, "grass"],
+	]
+	var surface_takes := {}
+	for row: Array in checks:
+		var cue := "footstep_" + str(row[7])
+		var group := _sound._get_sfx_stream(cue) as AudioStreamRandomizer
+		check(steps.cue_for(row[0], row[1], row[2], row[3], row[4], row[5], float(row[6])) == cue
+			and group != null, "%s resolves to its playable surface group" % cue)
+		if group == null or cue == "footstep_grass":
+			continue
+		for i in group.streams_count:
+			var take := group.get_stream(i) as AudioStreamOggVorbis
+			if take != null and not take.loop and take.get_length() > 0.0:
+				surface_takes[take.resource_path] = true
+	check(surface_takes.size() == 20, "All 20 approved surface takes are unique, playable OGG one-shots")
+	var source: Resource = _state.valley_layout.source
+	var appearance: Variant = _state.world_node.get("_appearance")
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	var old_day: int = _state.day_count
+	_state.day_count = 13
+	_state.world_node._refresh_season()
+	var peaks: Dictionary = source.item_by_id(source.regions, "peaks")
+	var high_point: Vector2 = peaks["at"]
+	var high_ground: Vector3 = nav.ground(Vector3(high_point.x, 0.0, high_point.y))
+	var high_coverage: float = appearance.snow_coverage_at(high_point, high_ground.y)
+	var boundary_point := Vector2.INF
+	for offset: Vector2 in [Vector2(400.0, 0.0), Vector2(500.0, 0.0), Vector2(0.0, 400.0), Vector2(0.0, 500.0), Vector2(-400.0, 0.0)]:
+		var candidate: Vector2 = high_point + offset
+		if source.region_at(candidate) != "peaks":
+			continue
+		var candidate_ground: Vector3 = nav.ground(Vector3(candidate.x, 0.0, candidate.y))
+		if appearance.snow_coverage_at(candidate, candidate_ground.y) < Appearance.SNOW_VISIBLE_THRESHOLD:
+			boundary_point = candidate
+			break
+	var boundary_coverage := 0.0
+	if boundary_point != Vector2.INF:
+		var boundary_ground: Vector3 = nav.ground(Vector3(boundary_point.x, 0.0, boundary_point.y))
+		boundary_coverage = appearance.snow_coverage_at(boundary_point, boundary_ground.y)
+	var snow_mat: ShaderMaterial = _state.world_node.get("_terrain_material")
+	check(high_coverage >= Appearance.SNOW_VISIBLE_THRESHOLD and boundary_point != Vector2.INF
+		and boundary_coverage < Appearance.SNOW_VISIBLE_THRESHOLD
+		and snow_mat.get_shader_parameter("winter_snow_enabled") == true
+		and steps.cue_for(false, 0, "peaks", 3, false, false, high_coverage) == "footstep_snow"
+		and steps.cue_for(false, 0, "peaks", 3, false, false, boundary_coverage) == "footstep_stone",
+		"Winter snow shader and footsteps share the visible highland snowline")
+	for region_id: String in ["canyon", "badlands"]:
+		var region: Dictionary = source.item_by_id(source.regions, region_id)
+		var point: Vector2 = region["at"]
+		var ground: Vector3 = nav.ground(Vector3(point.x, 0.0, point.y))
+		var coverage: float = appearance.snow_coverage_at(point, ground.y)
+		var base_cue := "footstep_stone" if region_id == "canyon" else "footstep_dirt"
+		check(coverage < Appearance.SNOW_VISIBLE_THRESHOLD
+			and steps.cue_for(false, 0, region_id, 3, false, false, coverage) == base_cue,
+			"Winter leaves %s ground visibly bare with its underlying footstep" % region["name"])
+	_state.day_count = old_day
+	_state.world_node._refresh_season()
+	var player: Node = _state.player_controller
+	var leader: CharacterBody3D = _state.get_faction_leader(0)
+	var old_position := leader.global_position
+	var deck := StaticBody3D.new()
+	deck.collision_layer = 1
+	deck.add_to_group("wooden_walk_surface")
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(3.0, 0.2, 3.0)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	deck.add_child(collision)
+	_state.world_node.add_child(deck)
+	deck.global_position = old_position + Vector3.UP * 0.3
+	leader.global_position = old_position + Vector3.UP * 0.45
+	await frames(12)
+	check(leader.is_on_floor() and steps.cue_at(_state, leader) == "footstep_wood",
+		"Standing on a real tagged deck prioritizes the deck collider")
+	var old_cues: int = _sound.get_cue_play_count("footstep_wood")
+	player._footstep_sfx_timer = 0.0
+	player._update_footsteps(Vector3.RIGHT * 2.0, false, 0.02)
+	check(_sound.get_cue_play_count("footstep_wood") == old_cues + 1,
+		"Walking on the deck routes through the live positional footstep pool")
+	_state.world_node.remove_child(deck)
+	deck.queue_free()
+	leader.global_position = old_position
+	player._footstep_sfx_timer = 0.2
+	player._update_footsteps(Vector3.ZERO, false, 0.02)
+	check(player._footstep_sfx_timer == 0.0, "Idle clears the footstep pulse immediately")
+	for i in range(4):
+		mixer.update_season(i, false, 0, 2.0)
+		var key: String = mixer.SEASONAL[i][0]
+		var active: AudioStreamPlayer = mixer.seasonal_players[key]
+		check(active.playing and active.stream.loop and mixer.gain(key) < mixer.LEVEL, "Season %d adds a quiet looping bed" % i)
+	mixer.update_season(3, true, 0, 2.0)
+	var blizzard: AudioStreamPlayer = mixer.seasonal_players[mixer.BLIZZARD]
+	check(blizzard.playing and blizzard.stream.loop, "Winter Storm starts the separate blizzard bed")
+	mixer.update_season(0, true, 0, 2.0)
+	check(not blizzard.playing, "Non-winter storms fade out the blizzard bed")
+	_prefs.set_value("ambience", 0.0)
+	mixer.update_season(3, true, 0, 2.0)
+	check(not blizzard.playing and not mixer.seasonal_players[mixer.SEASONAL[3][0]].playing,
+		"Zero Ambience silences both seasonal and blizzard beds")
+	_prefs.set_value("ambience", 0.65)
 
 
 func _verify_regions() -> void:
