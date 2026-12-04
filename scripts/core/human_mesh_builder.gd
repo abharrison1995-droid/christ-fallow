@@ -767,6 +767,21 @@ static func _build_offhand_variants(mf: Node, mount: Node3D, wood_mat: Material,
 	tboss.height = 0.08
 	mf.add_mesh(target, tboss, Vector3(0.10, 0.12, 0.02), buckler_mat, Vector3(0.0, 0.0, 90.0))
 
+	for material_id: String in ["WOOD_SHIELD", "BONE_SHIELD"]:
+		var shield: Node3D = mf.make_pivot(mount, material_id)
+		shield.visible = false
+		var board := CylinderMesh.new()
+		board.top_radius = 0.29 if material_id == "BONE_SHIELD" else 0.25
+		board.bottom_radius = board.top_radius
+		board.radial_segments = 8
+		board.height = 0.06
+		var plate: MeshInstance3D = mf.add_mesh(shield, board, Vector3(0.08, 0.11, 0.02), wood_mat, Vector3(0, 0, 90))
+		plate.scale.z = 0.82
+		for z in [-0.12, 0.0, 0.12]:
+			var strip := BoxMesh.new()
+			strip.size = Vector3(0.032, 0.36, 0.044)
+			mf.add_mesh(shield, strip, Vector3(0.12, 0.11, z), bone_mat if material_id == "BONE_SHIELD" else hide_mat)
+
 	var dirk: Node3D = mf.make_pivot(mount, "OFFHAND_DIRK")
 	dirk.visible = false
 	var d_h := CylinderMesh.new()
@@ -841,11 +856,12 @@ static func _activate_hand_item(mf: Node, mount: Node, item_name: String, tip_co
 			tip.material_override = mf.make_mat(tip_col, 0.38, tip_col * 0.22 if weapon_tier >= 3 else Color.BLACK, 0.45 if weapon_tier >= 3 else 0.0)
 
 
-static func update_human_gear(mf: Node, visual_root: Node3D, weapon_type: String, weapon_tier: int, has_armor: bool, is_worker_tool: bool, class_key: String = "", weapon_id: String = "", armor_id: String = "") -> void:
+static func update_human_gear(mf: Node, visual_root: Node3D, weapon_type: String, weapon_tier: int, has_armor: bool, is_worker_tool: bool, class_key: String = "", weapon_id: String = "", armor_id: String = "", extra: Dictionary = {}) -> void:
 	var chest := find_chest(visual_root)
 	if chest == null:
 		return
 
+	_sync_worn_pieces(mf, visual_root, chest, extra)
 	var eff_armor_id := armor_id if (armor_id != "" and GameData.ARMOR_DEFS.has(armor_id)) else ("BONE_GUARD" if has_armor else "NONE")
 	var eff_has_armor := has_armor and eff_armor_id != "NONE"
 	var armor_mount := chest.get_node_or_null("ArmorMount")
@@ -891,11 +907,8 @@ static func update_human_gear(mf: Node, visual_root: Node3D, weapon_type: String
 	for c in o_mount.get_children():
 		c.visible = false
 
-	var armed := weapon_id != "UNARMED"
-	w_mount.visible = armed
-	o_mount.visible = armed
-	if not armed:
-		return
+	w_mount.visible = weapon_id != "UNARMED"
+	o_mount.visible = weapon_id != "UNARMED" or extra.get("equipped_offhand_id", "NONE") != "NONE"
 
 	var eff_w := ""
 	var eff_o := "NONE"
@@ -924,6 +937,50 @@ static func update_human_gear(mf: Node, visual_root: Node3D, weapon_type: String
 			eff_w = legacy_map[weapon_type][0]
 			eff_o = legacy_map[weapon_type][1]
 
+	if extra.has("equipped_offhand_id") and (not is_worker_tool or extra["equipped_offhand_id"] != "NONE"):
+		var weapon: Dictionary = GameData.WEAPON_DEFS.get(weapon_id, {})
+		if weapon.get("uses_both_hands") != true:
+			var offhand: Dictionary = GameData.OFFHAND_DEFS.get(extra["equipped_offhand_id"], {})
+			eff_o = offhand.get("proc", "NONE")
 	var tip_col := Color(0.55, 0.52, 0.48) if eff_tier <= 1 else (Color(0.24, 0.28, 0.34) if eff_tier == 2 else Color(0.14, 0.10, 0.24))
 	_activate_hand_item(mf, w_mount, eff_w, tip_col, eff_tier, eff_w != "SHAMAN_STAFF")
 	_activate_hand_item(mf, o_mount, eff_o, tip_col, eff_tier, true)
+
+
+static func _sync_worn_pieces(mf: Node, root: Node3D, chest: Node3D, gear: Dictionary) -> void:
+	var hips := root.get_node_or_null("BodyPivot/HipsPivot")
+	for mount: Array in [
+		[chest.get_node_or_null("NeckPivot/HeadPivot"), "Headgear", gear.get("equipped_head_id", "NONE"), Vector3(0.31, 0.20, 0.30), Vector3(0, 0.15, 0)],
+		[hips.get_node_or_null("HipL/KneeL"), "Legwear", gear.get("equipped_legs_id", "NONE"), Vector3(0.175, 0.23, 0.19), Vector3(0, -0.12, 0)],
+		[hips.get_node_or_null("HipR/KneeR"), "Legwear", gear.get("equipped_legs_id", "NONE"), Vector3(0.175, 0.23, 0.19), Vector3(0, -0.12, 0)],
+		[hips.get_node_or_null("HipL/KneeL"), "Footwear", gear.get("equipped_feet_id", "NONE"), Vector3(0.17, 0.105, 0.24), Vector3(0, -0.29, 0.055)],
+		[hips.get_node_or_null("HipR/KneeR"), "Footwear", gear.get("equipped_feet_id", "NONE"), Vector3(0.17, 0.105, 0.24), Vector3(0, -0.29, 0.055)],
+	]:
+		var parent: Node3D = mount[0]
+		if parent == null:
+			continue
+		var item_id: String = mount[2]
+		var old := parent.get_node_or_null(mount[1])
+		if old != null:
+			if old.get_meta("gear_id") == item_id:
+				continue
+			parent.remove_child(old)
+			old.queue_free()
+		if item_id == "NONE":
+			continue
+		var mesh := SphereMesh.new()
+		mesh.radial_segments = 8
+		mesh.rings = 4
+		mesh.radius = 0.5
+		mesh.height = 1.0
+		var color := Color(0.38, 0.24, 0.14)
+		if item_id.begins_with("BONE_"):
+			color = Color(0.70, 0.63, 0.50)
+		elif item_id.begins_with("OBSIDIAN_"):
+			color = Color(0.23, 0.17, 0.28)
+		elif item_id in ["PELT_BOOTS", "RIDGE_STRIDERS"]:
+			color = Color(0.48, 0.36, 0.25)
+		var piece: MeshInstance3D = mf.add_mesh(parent, mesh, mount[4], mf.make_mat(color, 0.82))
+		piece.name = mount[1]
+		piece.scale = mount[3]
+		piece.set_meta("gear_id", item_id)

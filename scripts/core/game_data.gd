@@ -726,6 +726,7 @@ const WEAPON_DEFS := {
 		"dmg_mult": 0.85,
 		"range_override": 2.20,
 		"cooldown_mult": 1.12,
+		"glb_path": "res://assets/models/gear/wooden_club.glb",
 		"proc_weapon": "WOODEN_CLUB",
 		"proc_offhand": "NONE",
 		"attack_anim": "LEADER_CLEAVE",
@@ -748,9 +749,7 @@ const WEAPON_DEFS := {
 		"move_mult": 0.98,
 		"armor_bonus": 0.0,
 		"glb_path": "res://assets/models/gear/leader/great_spear.glb",
-		"offhand_glb": "res://assets/models/gear/spearman/hide_buckler.glb",
 		"proc_weapon": "GREAT_SPEAR",
-		"proc_offhand": "BUCKLER_SHIELD",
 		"attack_anim": "LEADER_CLEAVE",
 		"is_ranged": false,
 		"projectile_type": "",
@@ -772,13 +771,11 @@ const WEAPON_DEFS := {
 		"move_mult": 1.0,
 		"armor_bonus": 2.0,
 		"glb_path": "res://assets/models/gear/spearman/spear.glb",
-		"offhand_glb": "res://assets/models/gear/spearman/hide_buckler.glb",
 		"proc_weapon": "SPEAR",
-		"proc_offhand": "BUCKLER_SHIELD",
 		"attack_anim": "SPEAR_THRUST",
 		"is_ranged": false,
 		"projectile_type": "",
-		"desc": "Dependable flint-tipped war spear paired with a hide buckler.",
+		"desc": "Dependable flint-tipped war spear for thrusts and formations.",
 	},
 	"FLINT_DIRK": {
 		"id": "FLINT_DIRK",
@@ -799,6 +796,7 @@ const WEAPON_DEFS := {
 		"offhand_glb": "res://assets/models/gear/knife_raider/dirk.glb",
 		"proc_weapon": "KNIFE",
 		"proc_offhand": "OFFHAND_DIRK",
+		"uses_both_hands": true,
 		"attack_anim": "DUAL_SLASH",
 		"is_ranged": false,
 		"projectile_type": "",
@@ -823,6 +821,7 @@ const WEAPON_DEFS := {
 		"offhand_glb": "res://assets/models/gear/archer/bow.glb",
 		"proc_weapon": "ARROW_HAND",
 		"proc_offhand": "BOW",
+		"uses_both_hands": true,
 		"attack_anim": "BOW_SHOT",
 		"is_ranged": true,
 		"projectile_type": "ARROW",
@@ -868,13 +867,11 @@ const WEAPON_DEFS := {
 		"move_mult": 1.06,
 		"armor_bonus": 0.0,
 		"glb_path": "res://assets/models/gear/javelineer/barbed_javelin.glb",
-		"offhand_glb": "res://assets/models/gear/spearman/hide_buckler.glb",
 		"proc_weapon": "JAVELIN",
-		"proc_offhand": "TARGET_SHIELD",
 		"attack_anim": "JAVELIN_THROW",
 		"is_ranged": true,
 		"projectile_type": "JAVELIN",
-		"desc": "Balanced throwing spear and light target shield for mobile skirmishing.",
+		"desc": "Balanced throwing spear for mobile skirmishing.",
 	},
 	"RAWHIDE_SLING": {
 		"id": "RAWHIDE_SLING",
@@ -943,7 +940,7 @@ const ARMOR_DEFS := {
 	},
 	"HIDE_TUNIC": {
 		"id": "HIDE_TUNIC",
-		"coverage": [HitZone.TORSO],
+		"coverage": [HitZone.TORSO, HitZone.ARMS],
 		"resistance": {DamageType.BLUNT: 0.12, DamageType.SLASH: 0.24, DamageType.STAB: 0.08},
 		"name": "Cured Hide Tunic",
 		"stock_key": "hide_tunic",
@@ -999,7 +996,146 @@ const ARMOR_DEFS := {
 	},
 }
 
+const OFFHAND_DEFS := {
+	"NONE": {"id": "NONE", "name": "None", "stock_key": "", "min_tier": 1, "kind": "NONE"},
+	"WOOD_SHIELD": {
+		"id": "WOOD_SHIELD", "name": "Wood Shield", "stock_key": "wood_shields", "min_tier": 1,
+		"armor_bonus": 3.0, "kind": "SHIELD", "guard_chance": 0.13, "block_cost_mult": 0.88, "proc": "WOOD_SHIELD", "glb_path": "res://assets/models/gear/wood_shield.glb",
+	},
+	"HIDE_BUCKLER": {
+		"id": "HIDE_BUCKLER", "name": "Hide Buckler", "stock_key": "hide_bucklers", "min_tier": 1,
+		"armor_bonus": 5.0, "kind": "SHIELD", "guard_chance": 0.18, "block_cost_mult": 0.80, "parry_chance": 0.06, "proc": "BUCKLER_SHIELD", "glb_path": "res://assets/models/gear/spearman/hide_buckler.glb",
+	},
+	"BONE_SHIELD": {
+		"id": "BONE_SHIELD", "name": "Bone Shield", "stock_key": "bone_shields", "min_tier": 2,
+		"armor_bonus": 8.0, "kind": "SHIELD", "guard_chance": 0.20, "block_cost_mult": 0.68, "proc": "BONE_SHIELD", "glb_path": "res://assets/models/gear/bone_shield.glb",
+	},
+}
+
+const HEAD_DEFS := {
+	"NONE": {"id": "NONE", "name": "None", "stock_key": "", "min_tier": 1},
+	"HIDE_HOOD": {
+		"id": "HIDE_HOOD", "name": "Hide Hood", "stock_key": "hide_hoods", "min_tier": 1,
+		"armor_bonus": 3.0, "coverage": [HitZone.HEAD],
+		"resistance": {DamageType.SLASH: 0.16},
+		"glb_path": "res://assets/models/gear/hide_hood.glb",
+	},
+	"BONE_HELM": {
+		"id": "BONE_HELM", "name": "Bone Helm", "stock_key": "bone_helms", "min_tier": 2,
+		"armor_bonus": 6.0, "coverage": [HitZone.HEAD],
+		"resistance": {DamageType.BLUNT: 0.13, DamageType.STAB: 0.20},
+		"glb_path": "res://assets/models/gear/bone_helm.glb",
+	},
+	"OBSIDIAN_HELM": {
+		"id": "OBSIDIAN_HELM", "name": "Obsidian Helm", "stock_key": "obsidian_helms", "min_tier": 3,
+		"armor_bonus": 9.0, "coverage": [HitZone.HEAD],
+		"resistance": {DamageType.BLUNT: 0.16, DamageType.STAB: 0.32}, "hp_bonus": 5.0,
+		"glb_path": "res://assets/models/gear/obsidian_helm.glb",
+	},
+}
+
+const LEGS_DEFS := {
+	"NONE": {"id": "NONE", "name": "None", "stock_key": "", "min_tier": 1},
+	"HIDE_LEGGINGS": {
+		"id": "HIDE_LEGGINGS", "name": "Hide Leggings", "stock_key": "hide_leggings", "min_tier": 1,
+		"armor_bonus": 3.0, "coverage": [HitZone.LEGS],
+		"resistance": {DamageType.SLASH: 0.12},
+		"glb_path": "res://assets/models/gear/hide_leggings.glb",
+	},
+	"BONE_GREAVES": {
+		"id": "BONE_GREAVES", "name": "Bone Greaves", "stock_key": "bone_greaves", "min_tier": 2,
+		"armor_bonus": 6.0, "coverage": [HitZone.LEGS],
+		"resistance": {DamageType.BLUNT: 0.15, DamageType.STAB: 0.18},
+		"glb_path": "res://assets/models/gear/bone_greaves.glb",
+	},
+	"OBSIDIAN_GREAVES": {
+		"id": "OBSIDIAN_GREAVES", "name": "Obsidian Greaves", "stock_key": "obsidian_greaves", "min_tier": 3,
+		"armor_bonus": 9.0, "coverage": [HitZone.LEGS],
+		"resistance": {DamageType.SLASH: 0.21, DamageType.STAB: 0.24}, "glb_path": "res://assets/models/gear/bone_greaves.glb", "tint": Color(0.23, 0.17, 0.28),
+	},
+}
+
+const FEET_DEFS := {
+	"NONE": {"id": "NONE", "name": "None", "stock_key": "", "min_tier": 1},
+	"HIDE_WRAPS": {
+		"id": "HIDE_WRAPS", "name": "Hide Wraps", "stock_key": "hide_wraps", "min_tier": 1,
+		"armor_bonus": 1.0, "coverage": [HitZone.LEGS],
+		"move_mult": 1.04,
+		"glb_path": "res://assets/models/gear/hide_wraps.glb",
+	},
+	"PELT_BOOTS": {
+		"id": "PELT_BOOTS", "name": "Pelt Boots", "stock_key": "pelt_boots", "min_tier": 2,
+		"armor_bonus": 2.0, "coverage": [HitZone.LEGS],
+		"move_mult": 1.06, "sprint_cost_mult": 0.90,
+		"glb_path": "res://assets/models/gear/pelt_boots.glb",
+	},
+	"RIDGE_STRIDERS": {
+		"id": "RIDGE_STRIDERS", "name": "Ridge Striders", "stock_key": "ridge_striders", "min_tier": 3,
+		"armor_bonus": 3.0, "coverage": [HitZone.LEGS],
+		"move_mult": 1.08, "bog_resistance": 0.35, "glb_path": "res://assets/models/gear/pelt_boots.glb", "tint": Color(0.48, 0.31, 0.22),
+	},
+}
+
+const EQUIPMENT_SLOTS := {
+	"equipped_weapon_id": {"label": "Weapon", "defs": WEAPON_DEFS},
+	"equipped_offhand_id": {"label": "Off-hand", "defs": OFFHAND_DEFS},
+	"equipped_head_id": {"label": "Helmet", "defs": HEAD_DEFS},
+	"equipped_armor_id": {"label": "Chest Armor", "defs": ARMOR_DEFS},
+	"equipped_legs_id": {"label": "Legs", "defs": LEGS_DEFS},
+	"equipped_feet_id": {"label": "Foot Wraps", "defs": FEET_DEFS},
+}
+
+const EXTRA_EQUIPMENT_SLOTS := ["equipped_offhand_id", "equipped_head_id", "equipped_legs_id", "equipped_feet_id"]
+
 const CRAFT_RECIPES := {
+	"wood_shields": {
+		"gear_field": "equipped_offhand_id", "gear_id": "WOOD_SHIELD",
+		"name": "Wood Shield", "costs": {"wood": 5, "hide": 1}, "craft_time": 3.0, "min_tier": 1, "weapon_bench": true,
+	},
+	"hide_bucklers": {
+		"gear_field": "equipped_offhand_id", "gear_id": "HIDE_BUCKLER",
+		"name": "Hide Buckler", "costs": {"wood": 3, "hide": 3}, "craft_time": 3.0, "min_tier": 1,
+	},
+	"bone_shields": {
+		"gear_field": "equipped_offhand_id", "gear_id": "BONE_SHIELD",
+		"name": "Bone Shield", "costs": {"wood": 3, "hide": 2, "bone": 6}, "craft_time": 4.0, "min_tier": 2,
+	},
+	"hide_hoods": {
+		"gear_field": "equipped_head_id", "gear_id": "HIDE_HOOD",
+		"name": "Hide Hood", "costs": {"hide": 3}, "craft_time": 3.0, "min_tier": 1,
+	},
+	"bone_helms": {
+		"gear_field": "equipped_head_id", "gear_id": "BONE_HELM",
+		"name": "Bone Helm", "costs": {"hide": 2, "bone": 4}, "craft_time": 4.0, "min_tier": 2,
+	},
+	"obsidian_helms": {
+		"gear_field": "equipped_head_id", "gear_id": "OBSIDIAN_HELM",
+		"name": "Obsidian Helm", "costs": {"hide": 2, "bone": 4, "flint": 4, "obsidian": 1}, "craft_time": 5.0, "min_tier": 3,
+	},
+	"hide_leggings": {
+		"gear_field": "equipped_legs_id", "gear_id": "HIDE_LEGGINGS",
+		"name": "Hide Leggings", "costs": {"hide": 4}, "craft_time": 3.0, "min_tier": 1,
+	},
+	"bone_greaves": {
+		"gear_field": "equipped_legs_id", "gear_id": "BONE_GREAVES",
+		"name": "Bone Greaves", "costs": {"hide": 3, "bone": 4}, "craft_time": 4.0, "min_tier": 2,
+	},
+	"obsidian_greaves": {
+		"gear_field": "equipped_legs_id", "gear_id": "OBSIDIAN_GREAVES",
+		"name": "Obsidian Greaves", "costs": {"hide": 3, "bone": 4, "flint": 4, "obsidian": 1}, "craft_time": 5.0, "min_tier": 3,
+	},
+	"hide_wraps": {
+		"gear_field": "equipped_feet_id", "gear_id": "HIDE_WRAPS",
+		"name": "Hide Wraps", "costs": {"hide": 2}, "craft_time": 3.0, "min_tier": 1, "weapon_bench": true,
+	},
+	"pelt_boots": {
+		"gear_field": "equipped_feet_id", "gear_id": "PELT_BOOTS",
+		"name": "Pelt Boots", "costs": {"hide": 4, "bone": 1}, "craft_time": 4.0, "min_tier": 2,
+	},
+	"ridge_striders": {
+		"gear_field": "equipped_feet_id", "gear_id": "RIDGE_STRIDERS",
+		"name": "Ridge Striders", "costs": {"hide": 5, "bone": 3, "flint": 2}, "craft_time": 5.0, "min_tier": 3,
+	},
 	"wooden_clubs": {
 		"name": "Wooden Club",
 		"costs": {"wood": 4},
@@ -1137,7 +1273,7 @@ const BUILDINGS := {
 	},
 	"WEAPON_BENCH": {
 		"name": "Weapon Crafting Station",
-		"desc": "Craft Wooden Clubs and Stone Spears by hand. Interact with the completed station to work at it.",
+		"desc": "Craft Wooden Clubs, Stone Spears, Wood Shields and Hide Wraps by hand. Interact with the completed station to work at it.",
 		"costs": {"wood": 6, "stone": 4},
 		"build_time": 5.0,
 		"max_hp": 170.0,
@@ -1696,3 +1832,13 @@ static func resolve_armor_def(armor_id: String, has_armor: bool, weapon_tier: in
 		return ARMOR_DEFS[armor_id]
 	var default_id: String = resolve_default_armor_id(has_armor, weapon_tier)
 	return ARMOR_DEFS.get(default_id, ARMOR_DEFS["NONE"])
+
+
+static func resolve_offhand_id(weapon_id: String, offhand_id: String) -> String:
+	var weapon: Dictionary = WEAPON_DEFS.get(weapon_id, {})
+	if weapon.get("uses_both_hands") == true:
+		return "NONE"
+	if offhand_id.is_empty():
+		# v5 units and rival starter kits that predate the explicit slot.
+		return "HIDE_BUCKLER" if weapon_id in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN"] else "NONE"
+	return offhand_id if OFFHAND_DEFS.has(offhand_id) else "NONE"

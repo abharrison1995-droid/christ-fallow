@@ -12,6 +12,7 @@ const BONES := [
 ]
 
 var _errors := 0
+var _checks := 0
 var _completed_renders := 0
 var _out_dir := ""
 var _require_gameplay_rig := false
@@ -43,11 +44,12 @@ func _run() -> void:
 	await _verify_building("SLEEPING_HUT", 5.4)
 	await _verify_building("PALISADE_WALL", 4.6)
 	await _verify_building("ARENA_PIT", 13.0)
+	await _verify_building("WEAPON_BENCH", 4.6)
 	_verify_blueprint()
 	await _verify_character()
-	_check(_completed_renders == 4, "All four asset views must reach the renderer")
+	_check(_completed_renders == 5, "All five asset views must reach the renderer")
 	if _errors == 0:
-		print("ASSET VERIFICATION PASSED (%s rig contract)" % ("gameplay" if _require_gameplay_rig else "prototype"))
+		print("ASSET VERIFICATION PASSED (%d checks, %s rig contract)" % [_checks, "gameplay" if _require_gameplay_rig else "prototype"])
 		quit(0)
 	else:
 		printerr("Asset verification failed (%d errors)." % _errors)
@@ -98,6 +100,12 @@ func _verify_building(building_type: String, spacing: float) -> void:
 			_check(wall_shape != null and wall_shape.size.is_equal_approx(Vector3(3.2, 2.2, 0.5)), "Palisade footprint must match the authored box")
 			await process_frame
 			_check(collider.disabled == (stage_idx == 3), "Only rubble should have collision disabled")
+		elif building_type == "WEAPON_BENCH":
+			var collider: CollisionShape3D = building.get("_col_shape")
+			var box := collider.shape as BoxShape3D
+			_check(box != null and box.size.is_equal_approx(Vector3(2.2, 0.9, 1.3)), "Weapon bench retains the shipped runtime collision box")
+			await process_frame
+			_check(collider.disabled == (stage_idx == 3), "Weapon bench clears its collision in rubble")
 		elif building_type == "ARENA_PIT":
 			var collider: CollisionShape3D = building.get("_col_shape")
 			_check(collider.disabled and visual.find_children("*", "CollisionShape3D", true, false).is_empty(),
@@ -412,6 +420,7 @@ func _clear() -> void:
 
 
 func _check(ok: bool, message: String) -> bool:
+	_checks += 1
 	if not ok:
 		printerr("FAIL: %s" % message)
 		_errors += 1

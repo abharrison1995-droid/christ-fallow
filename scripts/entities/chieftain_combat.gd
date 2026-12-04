@@ -190,13 +190,13 @@ func guard_direction() -> Vector3:
 	return guard_basis * Vector3.FORWARD.rotated(Vector3.RIGHT, lift).rotated(Vector3.UP, offset)
 
 
-func defend(direction: Vector3, unarmed: bool = false) -> float:
+func defend(direction: Vector3, unarmed: bool = false, shield: Dictionary = {}) -> float:
 	if not guarding or direction.normalized().dot(guard_direction()) < 0.67:
 		return 1.0
-	if not unarmed and guard_age <= PARRY_TIME and spend(PARRY_COST):
+	if not unarmed and guard_age <= PARRY_TIME + float(shield.get("parry_chance", 0.0)) and spend(PARRY_COST):
 		end_guard()
 		return 0.0
-	if spend(GUARD_COST):
+	if spend(GUARD_COST * float(shield.get("block_cost_mult", 1.0))):
 		return 0.68 if unarmed else 0.35
 	end_guard()
 	return 1.0

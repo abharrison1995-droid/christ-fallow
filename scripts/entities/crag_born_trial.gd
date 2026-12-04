@@ -1,5 +1,6 @@
 extends "res://scripts/entities/skinned_tribesman_trial.gd"
 
+const Data = preload("res://scripts/core/game_data.gd")
 const PILOT_FLAG := "--crag-born-trial"
 const BODIES := "res://assets/models/characters/lineages"
 const REGIONAL_BODIES := "res://assets/models/characters/regional"
@@ -44,29 +45,29 @@ const SPECIALIST_CLIPS := {
 const WORKFORCE_KITS := ["HUNTER", "LUMBERJACK", "STONEKNAPPER", "BUILDER_CRAFTER", "SHAMAN", "TRAINEE"]
 const WEAPON_MOUNT_TRANSFORMS := {
 	"GREAT_SPEAR": {
-		"offset": GRIP_R, "rot": Vector3(-0.37, 0.0, 0.23),
+		"offset": GRIP_R, "rot": Vector3(0.4448, 0.4657, -2.3273),
 		"offhand_offset": GRIP_L, "offhand_rot": Vector3(-0.70, 0.0, 0.0),
 	},
 	"STONE_SPEAR": {
-		"offset": GRIP_R, "dir": Vector3(-0.085, 0.84, -0.54),
+		"offset": GRIP_R, "rot": Vector3(-2.20, 0.0, 0.0),
 		"offhand_offset": GRIP_L, "offhand_rot": Vector3(-0.70, 0.0, 0.0),
 	},
 	"FLINT_DIRK": {
-		"offset": GRIP_R, "rot": Vector3(-0.47, 0.0, 0.22),
-		"offhand_offset": GRIP_L, "offhand_rot": Vector3(-0.48, 0.0, -0.22),
+		"offset": GRIP_R, "rot": Vector3(-2.40, 0.0, 0.20),
+		"offhand_offset": GRIP_L, "offhand_rot": Vector3(-2.40, 0.0, -0.20),
 	},
 	"HUNTING_BOW": {
 		"offset": GRIP_R, "rot": Vector3(-1.45, 0.0, 0.0),
 		"offhand_offset": GRIP_L, "offhand_rot": Vector3(-0.20, 0.14, -0.26),
 	},
 	"WAR_CLUB": {
-		"offset": GRIP_R, "rot": Vector3(-0.40, 0.0, 0.34),
+		"offset": GRIP_R, "rot": Vector3(-1.92, 0.0, 0.0),
 	},
 	"OBSIDIAN_CLEAVER": {
-		"offset": GRIP_R, "rot": Vector3(-0.40, 0.0, 0.34),
+		"offset": GRIP_R, "rot": Vector3(-1.92, 0.0, 0.0),
 	},
 	"BARBED_JAVELIN": {
-		"offset": GRIP_R, "rot": Vector3(-0.78, 0.0, 0.21),
+		"offset": GRIP_R, "rot": Vector3(-0.0545, -1.1120, 2.6586),
 		"offhand_offset": GRIP_L, "offhand_rot": Vector3(-0.70, 0.0, 0.0),
 	},
 	"RAWHIDE_SLING": {
@@ -150,6 +151,7 @@ var _faction_color: Color = Color.WHITE
 var _class_key: String = ""
 var _equipped_weapon_id: String = ""
 var _equipped_armor_id: String = ""
+var _extra_gear: Dictionary = {}
 var _force_obsidian_weapon: bool = false
 
 
@@ -218,8 +220,11 @@ static func warm_gear() -> void:
 	for weapon: Dictionary in GameData.WEAPON_DEFS.values():
 		held[str(weapon.get("glb_path", ""))] = true
 		held[str(weapon.get("offhand_glb", ""))] = true
-	for armor: Dictionary in GameData.ARMOR_DEFS.values():
-		worn[str(armor.get("glb_path", ""))] = true
+	for offhand: Dictionary in GameData.OFFHAND_DEFS.values():
+		held[str(offhand.get("glb_path", ""))] = true
+	for catalog: Dictionary in [GameData.ARMOR_DEFS, GameData.HEAD_DEFS, GameData.LEGS_DEFS, GameData.FEET_DEFS]:
+		for armor: Dictionary in catalog.values():
+			worn[str(armor.get("glb_path", ""))] = true
 	for group: Dictionary in [held, worn]:
 		group.erase("")
 		for path: String in group:
@@ -367,7 +372,7 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 			var keep_stone := child.name == "Weapon" or child.name == "Offhand"
 			_body_materials.append_array(merge_and_apply_materials(mesh_factory, child, faction_color, keep_stone, false))
 
-	_equipped_weapon_id = _default_weapon_for_kit(class_key)
+	_equipped_weapon_id = ""
 	_equipped_armor_id = "BONE_GUARD" if class_key == "SPEARMAN" else "NONE"
 
 	if _body_materials.is_empty():
@@ -383,25 +388,6 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	set_rig_scale(Vector3(relative_width, float(profile["height_scale"]), relative_width) * age_scale)
 	_animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	return true
-
-
-static func _default_weapon_for_kit(class_key: String) -> String:
-	match class_key:
-		"LEADER":
-			return "GREAT_SPEAR"
-		"SPEARMAN":
-			return "STONE_SPEAR"
-		"KNIFE_RAIDER":
-			return "FLINT_DIRK"
-		"ARCHER":
-			return "HUNTING_BOW"
-		"BRUTE":
-			return "WAR_CLUB"
-		"JAVELINEER":
-			return "BARBED_JAVELIN"
-		"SLINGER":
-			return "RAWHIDE_SLING"
-	return ""
 
 
 func _set_role_clip(library_name: StringName, clip: StringName) -> bool:
@@ -493,7 +479,7 @@ func _rebuild_body_material_list() -> void:
 	_last_hit_flash = -1.0
 
 
-func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_tier: int) -> void:
+func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_tier: int, extra: Dictionary = {}) -> void:
 	if _skeleton == null or mesh_factory == null:
 		return
 	var materials_dirty := false
@@ -501,29 +487,23 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 	if weapon_id != "__KEEP__":
 		_force_obsidian_weapon = (weapon_id == "OBSIDIAN_CLEAVER")
 		var unequip := weapon_id.is_empty() or weapon_id == "UNARMED"
-		if unequip or weapon_id != _equipped_weapon_id:
-			for slot_name in ["Weapon", "Offhand"]:
-				var old_slot := _skeleton.get_node_or_null(slot_name)
-				if old_slot != null:
-					clear_surface_overrides(old_slot)
-					_skeleton.remove_child(old_slot)
-					old_slot.queue_free()
-					materials_dirty = true
+		if weapon_id != _equipped_weapon_id:
+			var old_slot := _skeleton.get_node_or_null("Weapon")
+			if old_slot != null:
+				clear_surface_overrides(old_slot)
+				_skeleton.remove_child(old_slot)
+				old_slot.queue_free()
+				materials_dirty = true
 		if not unequip and weapon_id != _equipped_weapon_id and GameData.WEAPON_DEFS.has(weapon_id):
 			var wdef: Dictionary = GameData.WEAPON_DEFS[weapon_id]
 			var tf: Dictionary = WEAPON_MOUNT_TRANSFORMS.get(weapon_id, {"offset": GRIP_R, "rot": Vector3(-0.37, 0.0, 0.23)})
-			var w_basis := Basis.IDENTITY
-			if tf.has("dir"):
-				var d: Vector3 = tf["dir"]
-				w_basis = Basis(Quaternion(Vector3.UP, d.normalized()))
-			elif tf.has("rot"):
-				w_basis = Basis.from_euler(tf["rot"])
+			var w_basis := Basis.from_euler(tf["rot"])
 			var w_path: String = str(wdef.get("glb_path", ""))
 			if weapon_id == "RAWHIDE_SLING" and SLINGER_TIER_GLBS.has(clampi(weapon_tier, 1, 3)):
 				var tier_path: String = str(SLINGER_TIER_GLBS[clampi(weapon_tier, 1, 3)])
 				if ResourceLoader.exists(tier_path, "PackedScene"):
 					w_path = tier_path
-			if weapon_id == "WOODEN_CLUB":
+			if weapon_id == "WOODEN_CLUB" and not ResourceLoader.exists(w_path, "PackedScene"):
 				var club := Node3D.new()
 				mesh_factory.build_wooden_club(club)
 				if not _mount_item(_skeleton, "Hand.R", "Weapon", club, GRIP_R, w_basis):
@@ -532,21 +512,35 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 				var w_slot := _skeleton.get_node_or_null("Weapon")
 				if w_slot != null:
 					merge_and_apply_materials(mesh_factory, w_slot, _faction_color, true, false)
-			var o_path: String = str(wdef.get("offhand_glb", ""))
-			if o_path != "":
-				var o_basis := Basis.from_euler(tf.get("offhand_rot", Vector3(-0.70, 0.0, 0.0)))
-				if _mount_glb(_skeleton, "Hand.L", "Offhand", o_path, tf.get("offhand_offset", GRIP_L), o_basis):
-					var o_slot := _skeleton.get_node_or_null("Offhand")
-					if o_slot != null:
-						merge_and_apply_materials(mesh_factory, o_slot, _faction_color, true, false)
 			_update_clips_for_weapon(weapon_id)
-			_collect_tier_surfaces(_skeleton)
 			_equipped_weapon_id = weapon_id
 			materials_dirty = true
 		elif unequip and (weapon_id != _equipped_weapon_id or materials_dirty):
 			_update_clips_for_weapon("UNARMED")
-			_collect_tier_surfaces(_skeleton)
 			_equipped_weapon_id = weapon_id
+
+	if weapon_id != "__KEEP__" or extra.get("equipped_offhand_id", "NONE") != "NONE":
+		var wdef: Dictionary = GameData.WEAPON_DEFS.get(_equipped_weapon_id, {})
+		var offhand_id: String = extra.get("equipped_offhand_id", Data.resolve_offhand_id(_equipped_weapon_id, ""))
+		var offhand: Dictionary = GameData.OFFHAND_DEFS.get(offhand_id, {})
+		if wdef.get("uses_both_hands") == true:
+			var mount: Dictionary = WEAPON_MOUNT_TRANSFORMS[_equipped_weapon_id]
+			var paired_path: String = wdef["offhand_glb"]
+			var paired_basis := Basis.from_euler(mount["offhand_rot"])
+			materials_dirty = _sync_gear_piece(mesh_factory, "Offhand", "Hand.L", _equipped_weapon_id,
+				paired_path, GRIP_L, paired_basis, Color.WHITE, true) or materials_dirty
+		else:
+			materials_dirty = _sync_gear_piece(mesh_factory, "Offhand", "Hand.L", offhand_id,
+				offhand.get("glb_path", ""), GRIP_L, Basis(Vector3.RIGHT, -0.70), Color.WHITE, true) or materials_dirty
+	for mount: Array in [
+		["equipped_head_id", "Headgear", "Head"],
+		["equipped_legs_id", "LegwearL", "LowerLeg.L"], ["equipped_legs_id", "LegwearR", "LowerLeg.R"],
+		["equipped_feet_id", "FootwearL", "Foot.L"], ["equipped_feet_id", "FootwearR", "Foot.R"],
+	]:
+		var item_id: String = extra.get(mount[0], "NONE")
+		var def: Dictionary = GameData.EQUIPMENT_SLOTS[mount[0]]["defs"].get(item_id, {})
+		materials_dirty = _sync_gear_piece(mesh_factory, mount[1], mount[2], item_id,
+			def.get("glb_path", ""), Vector3.ZERO, Basis.IDENTITY, def.get("tint", Color.WHITE), false) or materials_dirty
 
 	var eff_armor_id: String = armor_id if (armor_id != "" and GameData.ARMOR_DEFS.has(armor_id)) else "NONE"
 	if eff_armor_id == "NONE":
@@ -592,10 +586,30 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			_armor.visible = true
 
 	if materials_dirty:
+		_collect_tier_surfaces(_skeleton)
 		_rebuild_body_material_list()
 		for smat in _body_materials:
 			smat.set_shader_parameter("enable_jitter", _jitter_enabled)
 	sync_equipment(weapon_tier, eff_armor_id != "NONE")
+
+
+func _sync_gear_piece(mesh_factory: Node, slot: String, bone: String, item_id: String, path: String,
+		offset: Vector3, basis: Basis, tint: Color, held: bool) -> bool:
+	if _extra_gear.get(slot, "") == item_id:
+		return false
+	_extra_gear[slot] = item_id
+	var old := _skeleton.get_node_or_null(slot)
+	if old != null:
+		clear_surface_overrides(old)
+		_skeleton.remove_child(old)
+		old.queue_free()
+	if not path.is_empty() and _mount_glb(_skeleton, bone, slot, path, offset, basis):
+		var materials := merge_and_apply_materials(mesh_factory, _skeleton.get_node(slot), _faction_color, held, false)
+		if tint != Color.WHITE:
+			for material in materials:
+				var base: Color = material.get_shader_parameter("base_color")
+				material.set_shader_parameter("base_color", base.lerp(tint, 0.82))
+	return true
 
 
 func _update_clips_for_weapon(weapon_id: String) -> void:

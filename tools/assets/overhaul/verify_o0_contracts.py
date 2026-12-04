@@ -16,6 +16,7 @@ using pure Python glTF 2.0 binary parsing (zero external deps, deterministic che
       * a3_apex     : Skinned Apex creatures (7 clips, rigid bone-parented HitZone_* <= 32 verts, no -col suffix, <= 3,000 tris)
       * a3_wildlife : Skinned Wildlife (Idle/Walk/Run/Attack/Hit/Death, rigid bone-parented HitZone_* <= 32 verts, no -col suffix, <= 1,600 tris)
       * o9_building : 4 Stage_* + Base_* + 6 Dress_<Lineage>_<Part> (<= 400 tris/stage) + Mat_{Frame,Cover,Stone} + FX_{Smoke,Ember}* (Intact+1 <= 1,600, Total+1 <= 4,500)
+      * phase4_gear: Rigid equipment without colliders or textures (<= 250 held, <= 1,800 worn tris)
       * o9_plinth   : Dry-stone plinths (Stage_Main + Collider-convcolonly, <= 1,600 tris)
 
 Run:
@@ -112,10 +113,16 @@ LIVE_FLORA_ROCK_STEMS = {
 }
 
 
+PHASE4_HELD_GEAR = {"wooden_club", "wood_shield", "bone_shield"}
+PHASE4_WORN_GEAR = {"hide_hood", "bone_helm", "obsidian_helm", "hide_leggings", "bone_greaves", "hide_wraps", "pelt_boots"}
+
+
 def _classify_glb(path: Path) -> str:
     stem = path.stem
     if stem.startswith(("bone_shrine_", "ritual_site_")):
         return "a2_shrine"
+    if stem in PHASE4_HELD_GEAR or stem in PHASE4_WORN_GEAR:
+        return "phase4_gear"
     if stem.startswith("bone_cave_"):
         return "a2_cave"
     if stem == "landmark_volcano_massif" or stem.startswith("landmark_sig_"):
@@ -225,6 +232,13 @@ def validate_glb(path: Path) -> tuple[bool, str, dict]:
     elif kind == "a1_rock":
         if total_tris > 250:
             errors.append(f"rock tris {total_tris} > 250")
+
+    elif kind == "phase4_gear":
+        tri_cap = 250 if path.stem in PHASE4_HELD_GEAR else 1800
+        if not 0 < total_tris <= tri_cap:
+            errors.append(f"gear has {total_tris} tris, expected 1 to {tri_cap}")
+        if gltf.get("skins") or gltf.get("animations") or any(_is_collider_name(n.get("name", "")) for n in nodes):
+            errors.append("bone-attached gear must be rigid and contain no colliders or animation")
 
     elif kind in ("a3_apex", "a3_wildlife"):
         tri_cap = 3000 if kind == "a3_apex" else 1600

@@ -1,8 +1,13 @@
-# Post-Track D Roadmap — Mount Polish, Raid Variety, Unarmed Progression & 6-Slot Gear
+# Post-Track D & Round 1/2 Integrated Roadmap
 
-> **Status: Approved Specification (Ready for Phase 1)** — Follow-on roadmap on local `overhaul` after Track D (`bff4682`, `TrackD-rc1`). Implements owner gameplay notes across four self-contained, review-gated phases.
+> **Status: Active (Phases 1–2 committed as `c06864d` & `3c5d37b`; Phase 3 committed as `e000ba1` with Phase 4 verified and staged for review)** — Follow-on roadmap on local `overhaul` after Track D (`bff4682`, `TrackD-rc1`), weaving owner Post-Track D gameplay notes (Phases 1–4) together with the 482 promoted Round 1 & 2 assets (Phases 4–8).
 
 **Companion specs:** [Agent Guide](../AGENTS.md) · [Handoff](HANDOFF.md) · [Opening Overhaul (O17)](OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md) · [Asset Pipeline](../tools/assets/README.md)
+
+**Round 1 & 2 Prototype Planning Sources (local workspace sibling):**
+- `C:\Users\Typhoon v1\Desktop\Christ Fallow Prototypes\Agent Planning\ROUND1_ROUND2_GAMEPLAY_PLAN.md`
+- `C:\Users\Typhoon v1\Desktop\Christ Fallow Prototypes\Agent Planning\ROUND1_ROUND2_PROMOTION_PLAN.md`
+- `C:\Users\Typhoon v1\Desktop\Christ Fallow Prototypes\Agent Planning\ROUND1_ROUND2_PROMOTION_INDEX.json`
 
 ---
 
@@ -10,24 +15,25 @@
 
 | Area | Locked Owner Decision |
 | :--- | :--- |
-| **Mount Gallop Stamina** | Pressing/holding `Shift` (rebindable in `Preferences`) activates gallop and drains `mount_stamina`. Normal mounted walking/trotting uses **0 stamina** and **continuously regenerates `mount_stamina`** while moving, standing still, or viewing UI drawers/map. |
-| **Established Tribe Parley Fee** | On arrival, an established rival raid triggers an in-world speech cutscene offering four choices: pay **one specific resource** (chosen/scaled for the raid), **hand over a tribesman**, **hand over a mount**, or **refuse & fight**. |
-| **Nomadic Tribe Raids** | Weaker, primitive warbands that **attack on sight** with no speech cutscene. Defeating/breaking the raid opens an immediate post-battle **Recruit Survivors** modal (reusing Track C's portrait/trait picker in `CampaignOverlays`); declined survivors scatter peacefully. |
-| **Animal Raids** | Randomly occurring packs of hostile regional predators/beasts spawn nearby and attack the village (units, livestock, and fallback buildings). Defeating them yields meat (`food`), leather (`hide`), and `bone` loot (plus alpha bonus). |
-| **Unarmed Start & Pebble Throw** | The Chieftain and newly recruited tribesmen begin **unarmed** (fists). Before crafting a spear/javelin, `F` throws a **weak rock/pebble** (short range, low blunt damage, light flinch). Crafting/equipping spears or javelins restores full Javelin Throw. |
-| **Basic Weapon Crafting Station** | Add a Level 1 **Weapon Crafting Station** (`WEAPON_BENCH`) to craft entry-level **Wooden Clubs** and **Basic Spears**, usable directly in-world via `[E]` as well as `[C] Colony -> Crafting`. |
-| **6 Equipment Slots & Tribesman Upgrades** | Expand to 6 explicit slots: **Weapon**, **Off-hand**, **Helmet**, **Chest Armor**, **Legs**, and **Foot Wraps**. The Chieftain crafts/equips items into all 6 slots; **levelled-up tribesmen do not require per-villager item crafting**—paying a direct resource cost upgrades their gear immediately. |
+| **Mount Gallop Stamina (Phase 1 — Done)** | Pressing/holding `Shift` (rebindable in `Preferences`) activates gallop and drains `mount_stamina`. Normal mounted walking/trotting uses **0 stamina** and **continuously regenerates `mount_stamina`** while moving, standing still, or viewing UI drawers/map. |
+| **Established Tribe Parley Fee (Phase 2 — Done)** | On arrival, an established rival raid triggers an in-world speech cutscene offering four choices: pay **one specific resource** (chosen/scaled for the raid), **hand over a tribesman**, **hand over a mount**, or **refuse & fight**. |
+| **Nomadic Tribe Raids (Phase 2 — Done)** | Weaker, primitive warbands that **attack on sight** with no speech cutscene. Defeating/breaking the raid opens an immediate post-battle **Recruit Survivors** modal (reusing Track C's portrait/trait picker in `CampaignOverlays`); declined survivors scatter peacefully. |
+| **Animal Raids (Phase 2 — Done)** | Randomly occurring packs of hostile regional predators/beasts spawn nearby and attack the village (units, livestock, and fallback buildings). Defeating them yields meat (`food`), leather (`hide`), and `bone` loot (plus `+35%` alpha bonus). |
+| **Unarmed Start & Pebble Throw (Phase 3 — Verified)** | The Chieftain and newly recruited tribesmen begin **unarmed** (fists). Before crafting a spear/javelin, `F` throws a **weak rock/pebble** (short range, low blunt damage, light flinch). Crafting/equipping spears or javelins restores full Javelin Throw. |
+| **Basic Weapon Crafting Station (Phase 3 — Verified)** | Level 1 **Weapon Crafting Station** (`WEAPON_BENCH`) crafts entry-level **Wooden Clubs** and **Basic Spears**, usable directly in-world via `[E]` as well as `[C] Colony -> Crafting`. |
+| **6 Equipment Slots & Tribesman Upgrades (Phase 4)** | Expand to 6 explicit slots: **Weapon**, **Off-hand** (architected for shields now and Phase 7's Cave Torch later), **Helmet**, **Chest Armor**, **Legs**, and **Foot Wraps**. Fold in **Round 1/2 Release 02 approved weapon mount rotations** in the same `CragBornTrial` pass. The Chieftain crafts/equips items into all 6 slots; **levelled-up tribesmen do not require per-villager item crafting**—paying a direct resource cost upgrades their gear immediately. |
+| **Round 1 & 2 Integration Order (Phases 5–8)** | Weave Round 1/2 Releases `01–07` in dependency order after Phase 4: **Phase 5** (`01` Regional Ambience + `02` Existing Game polish & Hunting Bow pass) -> **Phase 6** (`05` Seasons/Terrain + `07` Settlement, Saddles & Equipment Tiers) -> **Phase 7** (`03` One Playable Cave -> `04` Cave Encounters & Deep Dwellers) -> **Phase 8** (`06` Outdoor Sites, Routes, Barrows & War Camps in modular drops). |
 
 ### Global Engineering Guardrails (All Phases)
 - **Branch & Commit Hygiene:** Work on local `overhaul` (`git merge-base --is-ancestor overhaul-o0 overhaul` exits `0`). Keep commits local, preserve existing CRLF/LF per file, run `git diff --check` and `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check_binary_budget.ps1 -Staged` before every commit.
-- **Asset Budget:** `assets/` starts at `151.25 MB / 200 MB` (`~48.75 MB` headroom). New audio must be `.ogg` (25 MB per-file max). Commit tracked `.import` sidecars alongside new assets.
+- **Asset Budget (`200 MiB` Cap — Tight Margin!):** After Phase 1–3, `assets/` sits at **`151.36 MiB / 200 MiB`** (`~48.64 MiB` remaining). The 448 distinct Round 1/2 Promote files total **`39.66 MiB`** before sidecars/consolidation, leaving **`~9 MiB`** of total headroom. Keep Phase 4's new GLBs lean (`<= 2.0 MiB` total), deduplicate shared materials/containers, share animation containers where practical, keep new audio `.ogg`, and track actual `assets/` growth after every phase.
 - **Acyclic GDScript Architecture:** Use `const Helper = preload("res://...")` with stateless static functions and no `class_name`. Use explicit types when reading untyped `Dictionary`/`Array`/`node.get(...)` values. Call `container.remove_child(c)` before `c.queue_free()`.
 - **Additive Save v5:** Keep `CampaignSave.VERSION := 5`. Every new save key must be optional with strict validation when present and safe missing-field defaults so pre-existing v5 saves continue loading cleanly.
 - **Verification Discipline:** Run one Forward+ Vulkan process at a time via `%TEMP%\cfo10w30\run-case.ps1` with `-QuitFrames 60000`. Require exit `0`, explicit suite pass marker, and zero `FAIL `, `SCRIPT ERROR`, or `Parse Error` lines.
 
 ---
 
-## 2. Phase 1 — Mount & Flight Polish
+## 2. Phase 1 — Mount & Flight Polish (Committed `c06864d`)
 
 **Goal:** Fix mount gallop stamina drain/regeneration UX and bugs, eliminate weapon clipping into mounts' heads, add distinct seated-idle vs. travel mount audio, and add flight wind particle effects + audio. **Zero Save v5 schema changes.**
 
@@ -162,40 +168,114 @@ Run sequentially via `%TEMP%\cfo10w30\run-case.ps1 -Project "C:\Users\Typhoon v1
 
 ---
 
-## 5. Phase 4 — 6-Slot Equipment System & Resource-Cost Tribesman Upgrades
+## 5. Phase 4 — 6-Slot Equipment, Resource-Cost Tribesman Upgrades & Round 1/2 Weapon Mounts
 
-**Goal:** Expand unit equipment from 2 slots to 6 explicit slots (activating zoned `HEAD` and `LEGS` armor), give the Chieftain full 6-slot crafting/equipping, and give levelled-up tribesmen streamlined direct resource-cost gear upgrades without manual per-villager item crafting.
+**Goal:** Expand unit equipment from 2 slots to 6 explicit slots (activating zoned `HEAD` and `LEGS` armor and designing `Hand.L` to accept Phase 7's Cave Torch cleanly), fold in Round 1/2 Release 02's approved weapon mount rotations in one `CragBornTrial` pass, give the Chieftain full 6-slot crafting/equipping, and give levelled-up tribesmen streamlined direct resource-cost gear upgrades without manual per-villager item crafting.
 
-### 5.1 Six Explicit Equipment Slots & Additive Save v5
-- **Files:** `scripts/core/game_data.gd`, `scripts/entities/human_unit.gd`, `scripts/entities/unit_stats.gd`, `scripts/entities/human_unit_serialization.gd`, `scripts/core/campaign_save.gd`, `scripts/core/game_state.gd`.
+### 5.1 Six Explicit Equipment Slots, Torch-Ready Off-Hand & Additive Save v5
+- **Files:** `scripts/core/game_data.gd`, `scripts/entities/human_unit.gd`, `scripts/entities/unit_stats.gd`, `scripts/entities/human_unit_serialization.gd`, `scripts/entities/tactical_combat.gd`, `scripts/core/campaign_save.gd`, `scripts/core/game_state.gd`.
 - **Slot definitions:**
   1. **Weapon (`equipped_weapon_id`, `Hand.R`):** Unarmed, Wooden Club, Stone Spear, Great Spear, Flint Dirk, War Club, Hunting Bow, Barbed Javelin, Rawhide Sling, Obsidian Cleaver.
-  2. **Off-hand (`equipped_offhand_id`, `Hand.L`):** Decoupled from `WEAPON_DEFS` — `NONE`, `WOOD_SHIELD` (+3 ARM, basic block), `HIDE_BUCKLER` (+5 ARM, parry bonus), `BONE_SHIELD` (+8 ARM, high posture). Two-handed/dual weapons (Bow, Dual Dirks) automatically display their paired off-hand and block manual shield equip.
+  2. **Off-hand (`equipped_offhand_id`, `Hand.L`):** Decoupled from `WEAPON_DEFS` as a general `Hand.L` equipment slot (`OFFHAND_DEFS` with explicit `kind`, e.g. `"SHIELD"` now and extensible to `"TORCH"` in Phase 7 with light/fuel rules without changing the slot schema):
+     - `NONE`, `WOOD_SHIELD` (+3 ARM, basic block), `HIDE_BUCKLER` (+5 ARM, parry bonus), `BONE_SHIELD` (+8 ARM, high posture).
+     - Two-handed/dual weapons (`HUNTING_BOW`, `FLINT_DIRK`) render their paired off-hand and block manual shield equip; legacy pre-Phase 4 v5 saves and default rival spear/javelin kits preserve their shield behavior cleanly so tactical combat & legacy saves do not regress.
   3. **Helmet (`equipped_head_id`, `Head`):** `NONE`, `HIDE_HOOD`, `BONE_HELM`, `OBSIDIAN_HELM` — covers **`HitZone.HEAD`** in `UnitStats.zoned_damage()`.
   4. **Chest Armor (`equipped_armor_id`, `Chest`):** `NONE`, `HIDE_TUNIC`, `BONE_GUARD`, `PELT_MANTLE`, `OBSIDIAN_PLATE` — covers `TORSO`/`ARMS` (retains key name `equipped_armor_id` for zero-friction legacy v5 save migration).
   5. **Legs (`equipped_legs_id`, `UpperLeg/LowerLeg`):** `NONE`, `HIDE_LEGGINGS`, `BONE_GREAVES`, `OBSIDIAN_GREAVES` — covers **`HitZone.LEGS`** in `UnitStats.zoned_damage()`.
   6. **Foot Wraps (`equipped_feet_id`, `Foot`):** `NONE`, `HIDE_WRAPS`, `PELT_BOOTS`, `RIDGE_STRIDERS` — light `LEGS` armor + movement speed (`+4%..+8%`), sprint stamina, or marsh-bog resilience bonuses.
-- **UnitStats derivation:** Aggregate armor/HP/move-speed/block bonuses across all 6 slots and compute per-zone mitigation (`HEAD`, `TORSO`, `ARMS`, `LEGS`) accurately in `UnitStats.derive()` and `UnitStats.zoned_damage()`.
-- **Save v5 fields:** Add optional validated unit fields `equipped_offhand_id`, `equipped_head_id`, `equipped_legs_id`, `equipped_feet_id`, and `gear_upgrade_tier` (default `""` / `0` on legacy v5 saves), plus new stockpile keys in `CampaignSave.OPTIONAL_STOCKPILE_FIELDS`.
+- **UnitStats derivation:** Aggregate armor/HP/move-speed/block bonuses across all 6 slots and compute per-zone mitigation (`HEAD`, `TORSO`, `ARMS`, `LEGS`) accurately in `UnitStats.derive()` and `UnitStats.zoned_damage()`. Update `TacticalCombat.has_shield()` to reflect equipped shield off-hands cleanly.
+- **Save v5 fields:** Add optional validated unit fields `equipped_offhand_id`, `equipped_head_id`, `equipped_legs_id`, `equipped_feet_id`, and `gear_upgrade_tier` (default `""`/`"NONE"`/`0` on legacy v5 saves), plus new stockpile keys in `CampaignSave.OPTIONAL_STOCKPILE_FIELDS`.
 
 ### 5.2 Chieftain 6-Slot Crafting vs. Tribesman Direct Resource Upgrades
 - **Files:** `scripts/core/game_state.gd`, `scripts/ui/drawers/colony_drawer.gd`, `scripts/ui/drawers/colony_drawer_households.gd`, `scripts/ui/unit_inspector.gd`.
-- **Chieftain:** Crafts and swaps individual pieces across all 6 slots via `WEAPON_BENCH`, `CRAFTING_PIT`, `Colony -> Crafting` (updated 6-slot Chieftain Armory section with zoned armor readout), and `UnitInspector`.
+- **Chieftain:** Crafts and swaps individual pieces across all 6 slots via `WEAPON_BENCH` (starter weapons + basic off-hand/wraps if appropriate), `CRAFTING_PIT`, `Colony -> Crafting` (updated 6-slot Chieftain Armory section with zoned `HEAD / TORSO / ARMS / LEGS` readout), and `UnitInspector`.
 - **Tribesmen (Direct Resource Upgrade — No Manual Per-Villager Crafting):**
-  - Add `GameState.can_upgrade_tribesman_gear(unit) -> Dictionary` and `GameState.upgrade_tribesman_gear(unit) -> bool` (plus batch `upgrade_all_eligible_tribesmen()`).
+  - Add `GameState.can_upgrade_tribesman_gear(unit) -> Dictionary`, `GameState.upgrade_tribesman_gear(unit) -> bool`, and batch `GameState.upgrade_all_eligible_tribesmen() -> int`.
+  - Integrates cleanly with Phase 3's explicit `"UNARMED"` starter state (upgrading directly equips class-appropriate gear without requiring stockpile items or conflicting with `try_equip_from_stockpile()`).
   - Progression tiers gated by individual villager level (`unit_level` / combat rank) and tribal tech tier:
-    - **Tier 0 -> Tier 1** (unlocked at `unit_level >= 2` or `melee/ranged_rank >= 1`): pays direct resources (e.g., `wood` + `stone` + `hide`) to equip class-appropriate starter Weapon + Off-hand + Hide Chest/Wraps.
-    - **Tier 1 -> Tier 2** (`unit_level >= 4` / rank >= 2, Tech Tier >= 2): pays `wood` + `flint` + `bone` + `hide` to upgrade weapon tier + Bone Helm, Chest, Leggings, Pelt Boots, and Buckler.
-    - **Tier 2 -> Tier 3** (`unit_level >= 7` / rank >= 4, Tech Tier >= 3): pays `obsidian`/`flint` + `bone` + `hide` to upgrade to Tier 3 Elite/Obsidian kit across all 6 slots.
-  - Surface clear **Upgrade Gear** buttons (with exact resource cost + next-tier preview) in `UnitInspector`, `Colony -> Roster`, and `Colony -> Households` profile cards, plus an **Upgrade All Eligible** action.
+    - **Tier 0 -> Tier 1** (`unit_level >= 2` or `melee/ranged_rank >= 1`): pays direct resources (e.g., `wood` + `stone` + `hide`) to equip class-appropriate starter Weapon + Off-hand (shield if shielded class) + Hide Chest/Wraps.
+    - **Tier 1 -> Tier 2** (`unit_level >= 4` or rank >= 2, Tech Tier >= 2): pays `wood` + `flint` + `bone` + `hide` to upgrade weapon tier + Bone Helm, Chest, Leggings, Pelt Boots, and Hide Buckler/Bone Shield.
+    - **Tier 2 -> Tier 3** (`unit_level >= 7` or rank >= 4, Tech Tier >= 3): pays `flint` + `bone` + `hide` (+ obsidian when applicable) to upgrade to Tier 3 Elite/Obsidian kit across all 6 slots.
+  - Surface clear **Upgrade Gear** buttons (with exact resource cost, next-tier preview, and clear disabled reason when short on level/tier/resources) in `UnitInspector`, `Colony -> Roster`, and `Colony -> Households` profile cards, plus an **Upgrade All Eligible** shortcut.
 
-### 5.3 Blender 4.5 LTS Gear & Weapon Bench Asset Pass
-- **Files:** New generator script under `tools/assets/overhaul/gen_post_track_d_gear.py`, promoted GLBs under `assets/models/buildings/` and `assets/models/gear/`, `scripts/entities/crag_born_trial.gd`, `scripts/core/human_mesh_builder.gd`, `scripts/core/mesh_factory.gd`.
-- **Assets (`~2–4 MB` total, keeping `assets/` well under `200 MB`):**
-  - `building_weapon_bench_o9_stages.glb` (4 O9 construction/damage stages + collider).
-  - `wooden_club.glb`, `wood_shield.glb`, `bone_shield.glb`.
-  - Helmet GLBs (`hide_hood.glb`, `bone_helm.glb`, `obsidian_helm.glb`), Leg GLBs (`hide_leggings.glb`, `bone_greaves.glb`), and Foot Wrap GLBs (`hide_wraps.glb`, `pelt_boots.glb`), mounted via `BoneAttachment3D` on `Head`, `UpperLeg.L/R` / `LowerLeg.L/R`, and `Foot.L/R` in `CragBornTrial` (with matching procedural geometry fallback in `HumanMeshBuilder`).
+### 5.3 Folded-In Round 1/2 Weapon Mounts (`weapon-presentation`) & Lean Blender 4.5 LTS Asset Pass
+- **Round 1/2 Release 02 approved weapon mount rotations** (per `ROUND1_ROUND2_PROMOTION_INDEX.json`, package `weapon-presentation`):
+  - **MiniMax picks** (`C:\Users\Typhoon v1\Desktop\Christ Fallow Prototypes\OpenCode Agent - MiniMax\03-mount-report\MOUNTS.md`): apply `GREAT_SPEAR` (`LeaderCleave` check) and `BARBED_JAVELIN` (`JavelinCast` check — **javelin rotation only; preserve the shipped buckler rotation**).
+  - **Muse Spark picks** (`C:\Users\Typhoon v1\Desktop\Christ Fallow Prototypes\OpenCode Agent - Muse Spark\03-mount-report\proposed_mounts.gd.txt`): apply `STONE_SPEAR` (`Attack` check), `FLINT_DIRK` primary & offhand (`KnifeSlash` check), and `WAR_CLUB` / `OBSIDIAN_CLEAVER` (`ClubSmash` check).
+  - **Keep shipped:** `RAWHIDE_SLING` stays on its single shipped transform; `HIDE_BUCKLER` preserves its shipped rotation.
+  - **Defer `HUNTING_BOW`:** Keep `HUNTING_BOW` unchanged in Phase 4—its continuous nock/draw/release animation pass runs separately in Phase 5.
+  - Verify live hit traces (`measure_melee_weapon()` / `weapon_segment()`), parry/guard alignment, first- and third-person views, and Phase 1's mounted head-clearance checks (`verify_mounted_units.gd`) after applying the updated rotations.
+- **Lean Blender 4.5 LTS Gear & Weapon Bench GLB Pass (`<= 2.0 MiB` total delta to protect Round 1/2's `39.66 MiB` asset margin!):**
+  - Author `tools/assets/overhaul/gen_post_track_d_gear.py` and promote lightweight, shared-material GLBs (with tracked `.import` sidecars after `& $godot --headless --editor --path . --import`):
+    - `assets/models/buildings/building_weapon_bench_o9_stages.glb` (4 O9 construction/damage stages + collider, wired into `WorldMeshBuilder` / building catalog).
+    - `assets/models/gear/` GLBs for `wooden_club.glb`, `wood_shield.glb`, `bone_shield.glb`, helmets (`hide_hood.glb`, `bone_helm.glb`, `obsidian_helm.glb`), legs (`hide_leggings.glb`, `bone_greaves.glb`), and foot wraps (`hide_wraps.glb`, `pelt_boots.glb`).
+  - Mount all 6 slots cleanly via `BoneAttachment3D` (`Hand.R`, `Hand.L`, `Head`, `Chest`, `UpperLeg.L/R` or `LowerLeg.L/R`, `Foot.L/R`) on `CragBornTrial`, with matching procedural fallback geometry in `HumanMeshBuilder` and clean removal (`remove_child` before `queue_free`).
 
 ### Phase 4 Acceptance & Verification
-- Expand `verify_equipment_system.gd` (all 6 slots, zoned `HEAD`/`LEGS` mitigation, Chieftain 6-slot equip, Tribesman level-gated direct resource upgrade + batch upgrade) and `verify_campaign_save.gd` (new v5 slot fields + legacy v5 load).
-- Run `verify_glb_assets.gd`, `verify_valley_assets.gd`, `verify_chieftain_combat.gd`, `verify_tactical_combat.gd`, `verify_campaign_ui.gd` (90% & 110%), `verify_long_campaign.gd`, and `.\tools\check_binary_budget.ps1 -Staged`.
+- Expand `verify_equipment_system.gd` (all 6 slots, zoned `HEAD`/`LEGS` mitigation, Chieftain 6-slot equip, Tribesman level-gated direct resource upgrade + batch upgrade, decoupled shields, updated weapon mount checks) and `verify_campaign_save.gd` (new v5 slot fields + legacy v5 load).
+- Run Forward+ Vulkan suites: `verify_glb_assets.gd`, `verify_valley_assets.gd`, `verify_equipment_system.gd`, `verify_campaign_save.gd`, `verify_chieftain_combat.gd`, `verify_tactical_combat.gd`, `verify_mounted_units.gd` (re-confirm weapon clearance with new Round 1/2 mounts!), `verify_campaign_ui.gd` (90% & 110%), `verify_opening_tutorial.gd`, `verify_long_campaign.gd`, and `.\tools\check_binary_budget.ps1 -Staged` (confirm `assets/` stays `<= 153.5 MiB`).
+
+---
+
+## 6. Phase 5 — Round 1/2 Releases 01 & 02 (Regional Ambience & Existing Game Polish)
+
+**Goal:** Promote the highest-value Round 1/2 assets that drop straight into existing systems (regional ambience, action audio, elder portraits & curated outfits, 14 life-stage/combat animations, HUD art direction, and the standalone Hunting Bow draw-to-release correction).
+
+### 6.1 Phase 5A — Regional Ambience (Round 1/2 Release 01)
+- Promote the 6 approved MiniMax regional ambience OGG loops (`Reedwater Shore`, `Earthroot Highlands`, `Splitstone Canyon`, `Crown Peaks`, `Embercrest Badlands`, `Siltfen Marsh`) into `assets/audio/ambience/` matching `scripts/systems/regional_ambience.gd` filenames alongside Awakening Valley and Sunbough Forest.
+- Audit loop boundaries (especially `Crown Peaks`, `Reedwater Shore`, `Siltfen Marsh`), border crossfades, and Ambience slider response.
+
+### 6.2 Phase 5B — Existing Game Polish (Round 1/2 Release 02)
+- **Action Audio (`action-audio`):** Add approved Round 1 voice takes (with agent prefixes to avoid OpenCode/MiniMax filename collisions for `Booga D`, `Uga B`, `Uga D`), battle cues, blessing/level-up, UI clicks, gathering/building, grass footsteps, and warhorn takes into `SoundManager` / `variant_groups.json`. Level-match against shipped cues (checking the 10 takes > 0.89 peak) and bound squad acknowledgement playback.
+- **Age & Identity (`age-and-identity`):** Route the 64 approved regional elder portraits (OpenCode + MiniMax Siltfen) through an age-aware lookup in `scripts/ui/villager_portraits.gd` (with fallback; shared later by Phase 7 Deep-dweller elders). Register the 24 extra outfit pieces, 7 Fringe variants, and elder frame/medallion/staff as curated appearances with stable persistence across aging & reloads.
+- **Village & Combat Animations (`village-and-combat-animations`):** Import the 14 approved Round 1 clips individually (naming the two `Child Play` takes distinctly) and wire `Elder Idle`/`Walk`, `Child Run`/`Play`, `Carry Child` (with safe attach/interrupt release), `Cheer`, `Mourn`, `Shaman Chant`, `Rain Shelter`, `Shiver`, `Downed Crawl`, and the two fall clips into `human_unit_visuals.gd` / `social_system.gd` without changing rescue timing or damage events. Place hide ball and rag doll props in play activities.
+- **HUD Art (`hud-art`) & Hunting Bow Pass:** Redraw priority HUD symbols in the shipped line style using MiniMax icon direction (reserving the torch fuel icon for Phase 7). Execute the standalone **Hunting Bow draw-to-release** animation fix using shipped arrow placement as reference and MiniMax bow as visual direction (`nock`, `bowstring`, both hands, aim, cancel, release frame).
+- **Verification:** `verify_audio_system.gd`, `verify_living_tribe.gd`, `verify_seasonal_festivals.gd`, `verify_equipment_system.gd`, `verify_tactical_combat.gd`, `verify_campaign_ui.gd` (90% & 110%), `verify_campaign_save.gd`, `verify_glb_assets.gd`, `check_binary_budget.ps1`.
+
+---
+
+## 7. Phase 6 — Round 1/2 Releases 05 & 07 (Seasons/Terrain & Settlement/Saddles/Equipment Tiers)
+
+**Goal:** Deepen seasonal identity, terrain audio, and camp/husbandry/crafting visual & gameplay polish across the overworld before opening the cave interior track.
+
+### 7.1 Phase 6A — Seasons & Terrain (Round 1/2 Release 05)
+- **Seasonal Landscape (`seasonal-landscape`):** Swap approved Spring/Autumn pines & berry thickets (plus blossom thicket, leaf drift, Round 2 snow berry thicket as winter default, Round 1 Muse Spark winter thicket alternate, and snow drifts; seat snow on promoted winter pines before enabling; keep rejected snowcap rocks out). Keep resource IDs, harvest depletion, and collision stable across swaps.
+- **Terrain & Weather Audio (`terrain-and-weather-audio`):** Route surface-aware footsteps (stone, dirt, mud, wood, shallow water, snow — prioritizing bridges & shallow water over biome, grass fallback, stop when idle) in `player_controller.gd`. Layer approved seasonal beds lightly and pair the blizzard loop with winter storms.
+- **Gathering Landmarks & Winter Wildlife (`gathering-landmarks`, `winter-wildlife`):** Place Ember Berries, Frostcap, Fairy Ring, Fly Agaric, Flint Outcrop, Clay Pit, Ochre Seam, and Salt Pan at readable routes/quarries (showing gather prompts only on active nodes, keeping saved deposits stable). Wire Winter Mammoth Alpha and Woolly Rhinoceros along predictable winter routes using Phase 2's single-application alpha scaling.
+
+### 7.2 Phase 6B — Settlement, Saddles & Equipment Tiers (Round 1/2 Release 07)
+- **Herds & Saddles (`herds-and-saddles`):** Fit the 4 approved saddles (Deer, Boar, Flyer, Triceratops) to live mount states and verify rider seating, Phase 1 weapon clearance, takeoff/landing, dismount, and save/load reconstruction. Place approved pen/stable feed troughs and water bucket (reflecting feed state cleanly).
+- **Settlement Dressing & Crafts (`settlement-dressing`, `crafts-food-and-appearance`):** Dress outposts (Gate, Platform, Brazier), shelters, Wattle Hurdle, scarecrow, feast furniture/spit, stilt granary, clothesline, and Bowyer/Fletcher benches + bow/arrow racks beside existing crafting (clear of worker hauling lanes; hold cage Lantern Post & non-period churn pending period revision). Stage beehive row, honey rack, and bake oven as dressing first before any new production chain.
+- **Equipment Tiers & Wear (`equipment-tiers-and-wear`):** Wire approved Tier II sickle, capelet, spirit staff, and sparring spears into existing jobs/trainers (hold Tier III Pelt Capelet & Bone Pick/Arena Brazier rework notes). Wire worn/repaired axe/pick/sickle visuals to meaningful condition states (full durability/repair loop only if explicitly scoped with clear UI/cost/save persistence).
+- **Verification:** `verify_mounted_units.gd`, `verify_flight.gd`, `verify_farming_taming.gd`, `verify_living_wilderness.gd`, `verify_world_systems.gd`, `verify_equipment_system.gd`, `verify_campaign_save.gd`, `verify_glb_assets.gd`, `verify_valley_assets.gd`, `check_binary_budget.ps1`.
+
+---
+
+## 8. Phase 7 — Round 1/2 Releases 03 & 04 (One Playable Cave -> Cave Encounters & Deep Dwellers)
+
+**Goal:** Build and prove one end-to-end playable cave expedition powered by Phase 4's `Hand.L` Torch slot, then expand it with flood cycles, cave traversal, cave creatures, and Deep Dwellers.
+
+### 8.1 Phase 7A — One Playable Cave Pilot (Round 1/2 Release 03)
+- **Cave Entry & Light (`cave-entry-and-light`):**
+  - Grounded on-foot `[E]` entry threshold at one existing bone-cave landmark (`world_sites.gd`, keeping its exterior role; terrain-seated mouth + temporary/approved single passage & chamber).
+  - Plug the starter **Torch** (bone-handle / hide-wrap / pine-resin kit, idle/walk/light/extinguish clips, HUD fuel icon from Release 02) directly into **Phase 4's `equipped_offhand_id` (`Hand.L`) slot** with a simple active fuel drain rule, ember pit/sconce rest light, glow fungus/worms exit markers, and compatible-state entry guards.
+  - Keep overworld clock/alerts coherent; persist cave site, arrival point, torch fuel/lit state, and claimed rewards as optional Save v5 fields with a guaranteed safe exterior arrival fallback on invalid/retired geometry. Test F9/F10 and cold Continue with torch lit and empty.
+- **Cave Sound & Lore (`cave-sound-and-lore`):** Stereo-balanced cave ambience beds crossfading from surface, echo footsteps, drips, underground river, deep rumble, bat flutter/skitter/growl, torch ignition/gutter/death SFX; stalagmites, cave-in debris, fungi, tipped pot, story panels (handprints, founding hearth, mammoth hunt, stars, Great Flood, Deep-dwellers), one Chronicle discovery, and a bounded harvestable flint vein.
+
+### 8.2 Phase 7B — Cave Encounters & Deep Dwellers (Round 1/2 Release 04)
+- **Floods & Traversal (`floods-and-traversal`):** Import approved cave clips individually (omitting rejected `Cover Ears`). Wire crouch tunnels, explicit squeeze/climb interaction points (safe endpoints + cancel), `Startle`, and `Torch Ward`. Connect `Dry`/`Damp`/`Puddled`/`Flooded` room states to one source of truth (collision, route eligibility, warning drips/waterline, saved state) with an alternate high route before flooding blocks the low path.
+- **Cave Wildlife (`cave-wildlife`):** Non-hostile water Salamander (`Idle`/`Walk`), airborne Giant Bat (circling flight loop, telegraphed `Swoop`, `Torch Ward` retreat), then authored Cave Lion Alpha, Den Hyena, and Cave Bear Alpha encounters (reseating hyena/bear scars first; compatible hunt/alpha rewards).
+- **Deep Dwellers (`deep-dwellers`):** Stage `Deeproot` and `Gloomcap` kits (matching adult/child portraits + Phase 5's shared elder lookup, `deep shiv`, `gloom club`) starting with one peaceful-vs-retreat encounter on existing feral/Cave-Kin rules; keep children noncombat and preserve recruited appearance on load.
+- **Verification:** New `verify_cave_expedition.gd` (entry/exit, torch fuel & `Hand.L` swap, save/load inside cave + safe fallback, flood cycle, cave wildlife, Deep Dweller encounter) + `verify_campaign_save.gd`, `verify_audio_system.gd`, `verify_first_person_pov.gd`, `verify_glb_assets.gd`, `check_binary_budget.ps1`.
+
+---
+
+## 9. Phase 8 — Round 1/2 Release 06 (Outdoor Sites, Routes & War Camps — Modular Sub-Releases)
+
+**Goal:** Ship four independent, low-coupling overworld content drops on top of the finished core systems.
+
+- **Phase 8A — Barrows (`barrows`):** One authored barrow (Round 2 earth mound, cairn, clay pot, graverobber hyena, positional bone chimes, dusk wind; leave rejected Round 1 barrow set out) with an optional offering-vs-investigate site event reusing `shrine_rules.gd` discovery & one-time reward persistence.
+- **Phase 8B — Rituals, Festivals & Fishing (`rituals-and-festivals`, `fishing-sites`):** Dress shrine visits, nomad sites, Arena tiers, Track D festivals (Round 1 bone cairn, offering bowls, skull/charm poles, spirit idol, shrine brazier, arena banners, nomad totem/windchimes, bone arch, crown stand, garland, seasonal pole; keep Sundial gated) and Fish Weir sites (woven trap, drying rack, net loft, Game Rail, Stillwater Dock).
+- **Phase 8C — Overland Routes & Winter Ice Crossing (`overland-routes`):** Authored fordposts, bog log walkway, log/rope bridges, trail cairns/waymarks/torches, and marsh bog bubbles. Build **one winter ice shortcut** paired with a permanent detour: audible/visible creaks & cracks from both banks, synchronized ground motion/route planning/collision for Chieftain, NPCs, and allowed mounts, safe exit when closing, and deterministic saved state. Prototype ferry (landing/raft/dock) only if paired with a worthwhile destination.
+- **Phase 8D — War Camps & Surface Wildlife (`war-camps-and-signals`, `surface-wildlife`):** Dress hostile camps with faction banners/pennants/racks/targets/barricades, war-chief & drummer kits (noncombat child outfits), drum/bonfire audio loops, and readable alert/approach choices (keep bell, iron beacon basket, Quintain, Lance Rack behind period revision). Stage approved surface alphas (`Alpha Deer`, `Dire Wolf`, `Tusked Boar`, `Velociraptor`, `Cave Bear`, 4 small-animal alphas), Roost Perch, Beaver Lodge, and bounded nesting/juvenile encounters at validated runtime scales.
+- **Verification:** Focused site/crossing/war-camp assertions + `verify_overhaul_navigation.gd`, `verify_o10_crossings.gd`, `verify_world_systems.gd`, `verify_raid_types.gd`, `verify_seasonal_festivals.gd`, `verify_living_wilderness.gd`, `verify_campaign_save.gd`, `verify_long_campaign.gd`, `verify_glb_assets.gd`, `verify_valley_assets.gd`, `check_binary_budget.ps1` (strictly `<= 200 MiB`).

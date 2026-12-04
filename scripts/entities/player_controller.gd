@@ -10,6 +10,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 var _mounted_animal: Node3D
 
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
+const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
 const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
@@ -876,7 +877,8 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 			spd *= Farming.GALLOP_MULT
 	elif sprinting:
 		leader_unit.is_crouching = false
-		_chieftain_combat.spend(delta * ChieftainCombat.SPRINT_DRAIN)
+		var footwear: Dictionary = GameData.FEET_DEFS[leader_unit.equipped_feet_id]
+		_chieftain_combat.spend(delta * ChieftainCombat.SPRINT_DRAIN * float(footwear.get("sprint_cost_mult", 1.0)))
 		spd *= GameData.LEADER_SPRINT_MULT
 	elif leader_unit.is_crouching:
 		spd *= 0.58
@@ -1224,7 +1226,7 @@ func defend_melee(attacker: Node3D, contact: Dictionary) -> float:
 		var point: Vector3 = contact["point"]
 		incoming.y += clampf(point.y - MountedCombat.chest_point(leader_unit).y, -0.5, 0.5)
 	var unarmed: bool = leader_unit.get_equipped_weapon_id() == "UNARMED"
-	var factor := _chieftain_combat.defend(incoming, unarmed)
+	var factor := _chieftain_combat.defend(incoming, unarmed, TacticalCombat.shield_def(leader_unit))
 	if factor < 1.0:
 		_play_sfx_3d("melee_hit" if unarmed else "shield_block", leader_unit.global_position)
 		CombatVFX.spawn_damage_popup(leader_unit, "PARRY" if factor == 0.0 else "GUARD", Color(0.92, 0.83, 0.57))

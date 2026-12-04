@@ -9,6 +9,7 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
+const GearControls = preload("res://scripts/ui/equipment_controls.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 
 const CROP_ACTIONS = Herds.CROP_ACTIONS
@@ -26,6 +27,7 @@ var _farm_label: Label
 var _mount_rows: VBoxContainer
 var _mount_signature: Array = []
 var _workforce_jobs_label: Label
+
 var _roster_state: Array[Array] = []
 var _craft_state: Array = []
 var _hire_state: Array = []
@@ -170,122 +172,40 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	var stock: Dictionary = f0.get("stockpile", {})
 	var cur_tier: int = int(f0.get("tech_tier", 1))
 
-	# 1. Leader Armory & Tribe Gear card at top of Crafting tab
+	# 1. Chieftain Armory card at top of Crafting tab
 	var armory_panel: PanelContainer = _card(self, Look.GOLD)
 	var avb := VBoxContainer.new()
 	avb.add_theme_constant_override("separation", 8)
 	armory_panel.add_child(avb)
 
-	var armory_hdr := Look.label("Leader Armory & Tribe Gear", &"SectionTitle", 19)
+	var armory_hdr := Look.label("Chieftain Armory", &"SectionTitle", 19)
 	avb.add_child(armory_hdr)
 
 	var leader: Node = GameState.get_faction_leader(0)
 	if is_instance_valid(leader) and not bool(leader.get("is_dead")):
-		var raw_wid: String = str(leader.get_equipped_weapon_id()) if leader.has_method("get_equipped_weapon_id") else str(leader.get("equipped_weapon_id"))
-		var raw_aid: String = str(leader.get_equipped_armor_id()) if leader.has_method("get_equipped_armor_id") else str(leader.get("equipped_armor_id"))
-		var wdef: Dictionary = GameData.resolve_weapon_def(raw_wid, int(leader.get("role")), int(leader.get("warrior_class")), true, false)
-		var adef: Dictionary = GameData.resolve_armor_def(raw_aid, bool(leader.get("has_armor")), int(leader.get("weapon_tier")))
-		var cur_wid: String = str(wdef.get("id", ""))
-		var cur_aid: String = str(adef.get("id", "NONE"))
-		var w_name: String = str(wdef.get("name", "Unarmed / Tool")) if not wdef.is_empty() else "Unarmed / Tool"
-		var a_name: String = str(adef.get("name", "Unarmored"))
-
-		var summary_lbl := Label.new()
-		summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		summary_lbl.text = "%s  ·  DMG %.0f  ·  Reach %.1fm  ·  ARM %.0f\nEquipped: %s  ·  %s  |  %s" % [
-			str(leader.get("unit_name")),
-			float(leader.get("attack_damage")),
-			float(leader.get("attack_range")),
-			float(leader.get("armor")),
-			w_name,
-			Options.format_weapon_knockback(wdef),
-			a_name,
-		]
-		avb.add_child(summary_lbl)
-
-		var gear_row := HBoxContainer.new()
-		gear_row.add_theme_constant_override("separation", 12)
-		avb.add_child(gear_row)
-
-		var w_box := HBoxContainer.new()
-		w_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		w_box.add_theme_constant_override("separation", 6)
-		gear_row.add_child(w_box)
-		w_box.add_child(Look.label("Weapon:", &"QuietLabel", 14))
-
-		var lw_opt := OptionButton.new()
-		lw_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lw_opt.fit_to_longest_item = false
-		lw_opt.clip_text = true
-		if not wdef.is_empty():
-			lw_opt.add_item("%s [Equipped]" % w_name)
-			lw_opt.set_item_metadata(0, cur_wid)
-		else:
-			lw_opt.add_item("Unarmed / Tool [Equipped]")
-			lw_opt.set_item_metadata(0, "")
-		for wid in GameData.WEAPON_DEFS.keys():
-			var w_key: String = str(wid)
-			if w_key == cur_wid:
-				continue
-			var cand_w: Dictionary = GameData.WEAPON_DEFS[w_key]
-			var s_key: String = str(cand_w.get("stock_key", ""))
-			var cnt: int = int(stock.get(s_key, 0))
-			var min_t: int = int(cand_w.get("min_tier", 1))
-			if w_key == "UNARMED" or (cnt > 0 and cur_tier >= min_t):
-				var idx: int = lw_opt.item_count
-				lw_opt.add_item(str(cand_w["name"]) if s_key.is_empty() else "%s (%d)" % [str(cand_w["name"]), cnt])
-				lw_opt.set_item_metadata(idx, w_key)
-		lw_opt.selected = 0
-		lw_opt.disabled = (lw_opt.item_count <= 1)
-		lw_opt.item_selected.connect(func(idx: int):
-			lw_opt.release_focus()
-			var picked_wid: String = str(lw_opt.get_item_metadata(idx))
-			if not picked_wid.is_empty() and is_instance_valid(leader):
-				GameState.equip_unit_weapon(leader, picked_wid)
-			refresh()
-		)
-		tag(lw_opt, "leader-weapon")
-		w_box.add_child(lw_opt)
-
-		var a_box := HBoxContainer.new()
-		a_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		a_box.add_theme_constant_override("separation", 6)
-		gear_row.add_child(a_box)
-		a_box.add_child(Look.label("Armor:", &"QuietLabel", 14))
-
-		var la_opt := OptionButton.new()
-		la_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		la_opt.fit_to_longest_item = false
-		la_opt.clip_text = true
-		la_opt.add_item("%s [Equipped]" % a_name)
-		la_opt.set_item_metadata(0, cur_aid)
-		if cur_aid != "NONE":
-			var none_idx: int = la_opt.item_count
-			la_opt.add_item(str(GameData.ARMOR_DEFS["NONE"]["name"]))
-			la_opt.set_item_metadata(none_idx, "NONE")
-		for aid in GameData.ARMOR_DEFS.keys():
-			var a_key: String = str(aid)
-			if a_key == "NONE" or a_key == cur_aid:
-				continue
-			var cand_a: Dictionary = GameData.ARMOR_DEFS[a_key]
-			var s_key: String = str(cand_a.get("stock_key", ""))
-			var cnt: int = int(stock.get(s_key, 0))
-			var min_t: int = int(cand_a.get("min_tier", 1))
-			if not s_key.is_empty() and cnt > 0 and cur_tier >= min_t:
-				var idx: int = la_opt.item_count
-				la_opt.add_item("%s (%d)" % [str(cand_a.get("name", a_key)), cnt])
-				la_opt.set_item_metadata(idx, a_key)
-		la_opt.selected = 0
-		la_opt.disabled = (la_opt.item_count <= 1)
-		la_opt.item_selected.connect(func(idx: int):
-			la_opt.release_focus()
-			var picked_aid: String = str(la_opt.get_item_metadata(idx))
+		var weapon: Dictionary = GameData.WEAPON_DEFS.get(leader.get_equipped_weapon_id(), {})
+		var summary := Look.label("%s  ·  DMG %.0f  ·  Reach %.1fm  ·  ARM %.0f  ·  %s" % [
+			leader.unit_name, leader.attack_damage, leader.attack_range, leader.armor, Options.format_weapon_knockback(weapon),
+		], &"QuietLabel", 14)
+		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		avb.add_child(summary)
+		var zones := Look.label(GearControls.zone_summary(leader), &"QuietLabel", 14)
+		zones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		avb.add_child(zones)
+		var select := func(field: String, item_id: String):
 			if is_instance_valid(leader):
-				GameState.equip_unit_armor(leader, picked_aid)
+				GameState.equip_unit_item(leader, field, item_id)
 			refresh()
-		)
-		tag(la_opt, "leader-armor")
-		a_box.add_child(la_opt)
+		var slots := GridContainer.new()
+		slots.columns = 2
+		slots.add_theme_constant_override("h_separation", 16)
+		slots.add_theme_constant_override("v_separation", 6)
+		avb.add_child(slots)
+		for field: String in GameData.EQUIPMENT_SLOTS:
+			var option := GearControls.add_selector(slots, field, select)
+			GearControls.sync_selector(option, leader, field, f0)
+			var label: String = GameData.EQUIPMENT_SLOTS[field]["label"]
+			tag(option, "leader-" + ("armor" if field == "equipped_armor_id" else label.to_lower().replace(" ", "-")))
 	else:
 		var no_ldr := Look.label("No active Tribal Leader.", &"QuietLabel", 14)
 		avb.add_child(no_ldr)
@@ -352,7 +272,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		cvb.add_child(regional_label)
 
 	if not at_bench and not has_pit:
-		var pit_lbl := Look.label("Use [%s] at a Weapon Crafting Station for basic weapons. Build a Crafting Pit to queue gear and advance tiers." % Preferences.keybind_text("interact"), &"QuietLabel", 14)
+		var pit_lbl := Look.label("Use [%s] at a Weapon Crafting Station for starter gear. Build a Crafting Pit to queue gear and advance tiers." % Preferences.keybind_text("interact"), &"QuietLabel", 14)
 		pit_lbl.modulate = Look.GOLD
 		pit_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cvb.add_child(pit_lbl)
@@ -364,12 +284,12 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		var rec: Dictionary = GameData.CRAFT_RECIPES[ik_str]
 		if at_bench and rec.get("weapon_bench") != true:
 			continue
-		if rec.has("armor_id"):
-			armor_keys.append(ik_str)
-		else:
+		if rec.has("weapon_id"):
 			weapon_keys.append(ik_str)
+		else:
+			armor_keys.append(ik_str)
 
-	for group in [["Weapons", weapon_keys], ["Armor", armor_keys]]:
+	for group in [["Weapons", weapon_keys], ["Armor & Off-hand", armor_keys]]:
 		var group_name: String = str(group[0])
 		var group_keys: Array = group[1]
 		if group_keys.is_empty():
@@ -478,9 +398,11 @@ func _format_recipe_bonus(rec: Dictionary) -> String:
 			if not is_equal_approx(cdm, 1.0):
 				parts.append("CD x%.2f" % cdm)
 			parts.append(Options.format_weapon_knockback(wdef))
-	elif rec.has("armor_id"):
-		var aid: String = str(rec.get("armor_id", ""))
-		var adef: Dictionary = GameData.ARMOR_DEFS.get(aid, {})
+	else:
+		var field: String = rec.get("gear_field", "equipped_armor_id")
+		var catalog: Dictionary = GameData.EQUIPMENT_SLOTS[field]["defs"]
+		var id: String = rec.get("gear_id", rec.get("armor_id", ""))
+		var adef: Dictionary = catalog.get(id, {})
 		if not adef.is_empty():
 			var arm_b: float = float(adef.get("armor_bonus", 0.0))
 			if arm_b > 0.0:
@@ -636,11 +558,14 @@ func _populate_colony_roster(units: Array) -> void:
 		hire_btn.disabled = not has_food
 	tag(hire_btn, "hire-nomad")
 	recruit_row.add_child(hire_btn)
+	add_gear_batch(self, units)
 
 	for u in units:
 		var u_row := HBoxContainer.new()
 		u_row.add_theme_constant_override("separation", 10)
-		_card(self).add_child(u_row)
+		var card_body := VBoxContainer.new()
+		_card(self).add_child(card_body)
+		card_body.add_child(u_row)
 
 		var info_lbl := Label.new()
 		info_lbl.text = format_colonist_line(u)
@@ -649,7 +574,12 @@ func _populate_colony_roster(units: Array) -> void:
 		u_row.add_child(info_lbl)
 		var wound_icon := CombatMarks.add_wound_readout(u_row)
 		CombatMarks.update_wound_readout(wound_icon, u)
-		_roster_rows[u.unit_id] = {"label": info_lbl, "unit": u, "wounds": wound_icon}
+		var upgrade: VBoxContainer
+		if not u.is_leader and not u.is_child:
+			upgrade = GearControls.add_upgrade(card_body, refresh)
+			GearControls.sync_upgrade(upgrade, u)
+			tag(upgrade.get_node("UpgradeGear"), "upgrade-gear:%d" % u.unit_id)
+		_roster_rows[u.unit_id] = {"label": info_lbl, "unit": u, "wounds": wound_icon, "upgrade": upgrade}
 
 		var unit_ref: Node = u
 		var insp_btn := Button.new()
@@ -788,8 +718,29 @@ func _has_open_popup() -> bool:
 	return false
 
 
+func add_gear_batch(parent: Control, units: Array) -> void:
+	var batch := Button.new()
+	batch.name = "UpgradeAllEligible"
+	batch.text = "Upgrade All Eligible"
+	batch.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	parent.add_child(batch)
+	tag(batch, "upgrade-all-eligible")
+	GearControls.sync_batch(batch, units)
+	batch.pressed.connect(func():
+		batch.release_focus()
+		GameState.upgrade_all_eligible_tribesmen()
+		refresh()
+	)
+
+
 func update_live_values() -> void:
+	var batch := get_node_or_null("UpgradeAllEligible") as Button
+	if batch != null:
+		GearControls.sync_batch(batch, GameState.get_faction_units(0))
 	if _section == "Households":
+		var upgrade := find_child("TribesmanGearUpgrade", true, false) as VBoxContainer
+		if upgrade != null:
+			GearControls.sync_upgrade(upgrade, upgrade.get_meta("unit", null))
 		var action := find_child("ConsecrateShaman", true, false) as Button
 		if action != null:
 			var member: Node = action.get_meta("elder", null)
@@ -830,6 +781,8 @@ func update_live_values() -> void:
 		if is_instance_valid(lbl) and is_instance_valid(u) and not u.get("is_dead"):
 			lbl.text = format_colonist_line(u)
 			CombatMarks.update_wound_readout(entry["wounds"], u)
+			if is_instance_valid(entry["upgrade"]):
+				GearControls.sync_upgrade(entry["upgrade"], u)
 	if _section == "Arena" and bool(GameState.get_arena_status().get("has_arena", false)):
 		var status: Dictionary = GameState.get_arena_status()
 		var check: Dictionary = ArenaRules.can_start_bout(GameState, _arena_mode, _arena_tier, _arena_fighter_ids)
@@ -881,6 +834,7 @@ func _craft_signature() -> Array:
 		ldr_id,
 		ldr_w,
 		ldr_a,
+		leader.extra_equipment() if is_instance_valid(leader) else {},
 	]
 	for item_k in GameData.CRAFT_RECIPES.keys():
 		sig.append(int(stock.get(str(item_k), 0)))

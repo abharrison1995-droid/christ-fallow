@@ -26,8 +26,30 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 	var equipped_armor_id: String = str(input.get("equipped_armor_id", ""))
 	var has_weapon_def: bool = not is_militia and equipped_weapon_id != "" and Data.WEAPON_DEFS.has(equipped_weapon_id)
 	var wdef: Dictionary = Data.WEAPON_DEFS[equipped_weapon_id] if has_weapon_def else {}
-	var has_armor_def: bool = equipped_armor_id != "" and Data.ARMOR_DEFS.has(equipped_armor_id)
-	var adef: Dictionary = Data.ARMOR_DEFS[equipped_armor_id] if has_armor_def else {}
+	var adef: Dictionary = Data.resolve_armor_def(equipped_armor_id, has_armor, weapon_tier)
+	var extra: Dictionary = input.get("extra_equipment", {})
+	var pieces: Array[Dictionary] = [adef]
+	for field: String in Data.EXTRA_EQUIPMENT_SLOTS:
+		var catalog: Dictionary = Data.EQUIPMENT_SLOTS[field]["defs"]
+		pieces.append(catalog.get(extra.get(field, "NONE"), {}))
+	var armor_item_bonus := 0.0
+	var armor_hp_bonus := 0.0
+	var gear_move_mult := 1.0
+	var zone_armor := {}
+	for piece in pieces:
+		var rating := float(piece.get("armor_bonus", 0.0))
+		if piece.get("id") == "BONE_GUARD":
+			rating += float(maxi(0, weapon_tier - 1)) * 4.0
+		armor_item_bonus += rating
+		armor_hp_bonus += float(piece.get("hp_bonus", 0.0))
+		gear_move_mult *= float(piece.get("move_mult", 1.0))
+		for zone: int in piece.get("coverage", []):
+			var entry: Dictionary = zone_armor.get_or_add(zone, {"armor": 0.0, "resistance": {}})
+			entry["armor"] += rating
+			var resistance: Dictionary = entry["resistance"]
+			var piece_resistance: Dictionary = piece.get("resistance", {})
+			for type: int in piece_resistance:
+				resistance[type] = 1.0 - (1.0 - float(resistance.get(type, 0.0))) * (1.0 - float(piece_resistance[type]))
 	var default_weapon_id: String = Data.resolve_default_weapon_id(role, warrior_class, is_leader, is_caveman)
 	var is_custom_weapon: bool = has_weapon_def and equipped_weapon_id != default_weapon_id
 	var effective_has_weapon: bool = equipped_weapon_id != "UNARMED" and (has_equipped_weapon or has_weapon_def)
@@ -42,7 +64,6 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 	elif is_caveman:
 		role_hp_mult = 1.15
 
-	var armor_hp_bonus: float = float(adef.get("hp_bonus", 0.0)) if has_armor_def else 0.0
 	var unit_lv: int = clampi(int(input.get("unit_level", 1)), 1, 10)
 	var max_hp := base_hp_stat * role_hp_mult * float(l_data["hp_mult"]) + float(melee_rank) * 10.0 + float(unit_lv - 1) * 2.5
 	if is_child:
@@ -63,8 +84,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 	if is_leader:
 		move_speed *= 1.12
 	move_speed *= PerkSystem.get_move_speed_mult(faction)
-	if has_armor_def:
-		move_speed *= float(adef.get("move_mult", 1.0))
+	move_speed *= gear_move_mult
 
 	var tier_bonus := 1.0 + float(weapon_tier - 1) * 0.28
 	var role_dmg_mult := 1.0
@@ -117,11 +137,6 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		attack_range = 2.75
 		attack_cooldown_max = 1.02 / float(l_data["attack_speed_mult"])
 
-	var armor_item_bonus := float(adef.get("armor_bonus", 0.0))
-	if equipped_armor_id == "BONE_GUARD":
-		armor_item_bonus += float(maxi(0, weapon_tier - 1)) * 4.0
-	elif not has_armor_def and has_armor:
-		armor_item_bonus = 8.0 + float(weapon_tier - 1) * 4.0
 	var armor := float(l_data["armor_bonus"]) + armor_item_bonus
 	if warrior_class == Data.WarriorClass.SPEARMAN and role == Data.Role.WARRIOR:
 		armor += 3.0
@@ -169,6 +184,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		attack_cooldown_max = Data.FLINTMASK_STATS["cooldown"]
 		armor = Data.FLINTMASK_STATS["armor"]
 		armor_item_bonus = 0.0
+		zone_armor.clear()
 		is_ranged = false
 		projectile_type = ""
 
@@ -207,6 +223,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 		"attack_cooldown_max": attack_cooldown_max,
 		"armor": armor,
 		"armor_item_bonus": armor_item_bonus,
+		"zone_armor": zone_armor,
 		"is_ranged": is_ranged,
 		"projectile_type": projectile_type,
 	}
@@ -225,6 +242,14 @@ static func zoned_damage(raw: float, intrinsic_armor: float, armor_def: Dictiona
 		Data.HitZone.ARMS, Data.HitZone.LEGS:
 			zone_weight = 0.80
 	var resistance := 0.0
-	if zone in armor_def["coverage"]:
-		resistance = float(armor_def["resistance"].get(damage_type, 0.0))
-	return mitigated_damage(raw * zone_weight * (1.0 - resistance), intrinsic_armor)
+	var rating := 0.0
+	if armor_def.has("coverage"):
+		# Single-piece callers supply their base armor separately.
+		if zone in armor_def["coverage"]:
+			resistance = float(armor_def["resistance"].get(damage_type, 0.0))
+	else:
+		var entry: Dictionary = armor_def.get(zone, {})
+		var by_type: Dictionary = entry.get("resistance", {})
+		resistance = float(by_type.get(damage_type, 0.0))
+		rating = float(entry.get("armor", 0.0))
+	return mitigated_damage(raw * zone_weight * (1.0 - resistance), intrinsic_armor + rating)

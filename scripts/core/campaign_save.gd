@@ -38,6 +38,10 @@ const STOCKPILE_FIELDS := {
 const OPTIONAL_STOCKPILE_FIELDS := {
 	"slings": TYPE_INT, "wooden_clubs": TYPE_INT, "great_spears": TYPE_INT, "obsidian_cleavers": TYPE_INT, "hide_tunic": TYPE_INT,
 	"pelt_mantle": TYPE_INT, "obsidian_plate": TYPE_INT,
+	"wood_shields": TYPE_INT, "hide_bucklers": TYPE_INT, "bone_shields": TYPE_INT,
+	"hide_hoods": TYPE_INT, "bone_helms": TYPE_INT, "obsidian_helms": TYPE_INT,
+	"hide_leggings": TYPE_INT, "bone_greaves": TYPE_INT, "obsidian_greaves": TYPE_INT,
+	"hide_wraps": TYPE_INT, "pelt_boots": TYPE_INT, "ridge_striders": TYPE_INT,
 }
 const UNIT_FIELDS := {
 	"unit_id": TYPE_INT, "unit_name": TYPE_STRING, "original_faction_id": TYPE_INT,
@@ -51,6 +55,8 @@ const UNIT_FIELDS := {
 	"wounded_timer": TYPE_FLOAT, "field_aid_applied": TYPE_BOOL, "has_equipped_weapon": TYPE_BOOL,
 	"weapon_tier": TYPE_INT, "has_armor": TYPE_BOOL, "equipped_weapon_id": TYPE_STRING,
 	"equipped_armor_id": TYPE_STRING, "squad_order": TYPE_INT, "fire_at_will": TYPE_BOOL,
+	"equipped_offhand_id": TYPE_STRING, "equipped_head_id": TYPE_STRING,
+	"equipped_legs_id": TYPE_STRING, "equipped_feet_id": TYPE_STRING, "gear_upgrade_tier": TYPE_INT,
 	"is_raiding": TYPE_BOOL, "dusk_eaten_today": TYPE_INT, "night_morale_today": TYPE_INT,
 	"leader_blessing_cd": TYPE_FLOAT, "buff_timer": TYPE_FLOAT, "buff_speed_mult": TYPE_FLOAT,
 	"buff_armor_bonus": TYPE_FLOAT, "carry_type": TYPE_STRING, "carry_amount": TYPE_FLOAT,
@@ -825,6 +831,15 @@ static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 	if equipped_armor_id != "" and not GameData.ARMOR_DEFS.has(equipped_armor_id):
 		return false
 	unit["equipped_armor_id"] = equipped_armor_id
+	for field: String in GameData.EXTRA_EQUIPMENT_SLOTS:
+		var item_id: String = unit.get(field, "" if field == "equipped_offhand_id" else "NONE")
+		if not GameData.EQUIPMENT_SLOTS[field]["defs"].has(item_id) and not (field == "equipped_offhand_id" and item_id.is_empty()):
+			return false
+		unit[field] = item_id
+	var upgrade_tier := int(unit.get("gear_upgrade_tier", 0))
+	if upgrade_tier < 0 or upgrade_tier > 3:
+		return false
+	unit["gear_upgrade_tier"] = upgrade_tier
 	if unit.has("arena_recovery_remaining"):
 		unit["arena_recovery_remaining"] = maxf(0.0, float(unit["arena_recovery_remaining"]))
 	if unit.has("is_arena_combatant"):

@@ -165,8 +165,8 @@ func _run() -> void:
 	check(leader_rig is CragBornTrial and not leader_rig._skeleton.has_node("Weapon") and not leader_rig._skeleton.has_node("Offhand"),
 		"The starting skinned Chieftain has no weapon or offhand")
 	leader.equip_loadout("GREAT_SPEAR")
-	check(leader_rig._skeleton.has_node("Weapon") and leader_rig._skeleton.has_node("Offhand"),
-		"Equipping the Great-Spear adds its weapon and buckler")
+	check(leader_rig._skeleton.has_node("Weapon") and not leader_rig._skeleton.has_node("Offhand"),
+		"Equipping the Great-Spear adds the weapon and leaves the empty off-hand slot available")
 	leader.equip_loadout("UNARMED")
 	check(not leader_rig._skeleton.has_node("Weapon") and not leader_rig._skeleton.has_node("Offhand"),
 		"Switching back to fists removes both skinned attachments immediately")
@@ -199,6 +199,8 @@ func _run() -> void:
 		"The solo Chieftain handcrafts a Stone Spear at the bench for 5 wood, 3 stone and 2 flint")
 	check(not fc.queue_craft("knives", bench) and not fc.queue_craft("armor", bench),
 		"The Weapon Crafting Station cannot craft advanced weapons or armor")
+	check(fc.queue_craft("wood_shields", bench) and fc.queue_craft("hide_wraps", bench),
+		"Weapon Crafting Station handcrafts a Wood Shield and Hide Wraps")
 	var bench_pos := bench.global_position
 	_place_combat_unit(leader, bench_pos + Vector3(0.0, 0.0, 7.0))
 	check(not fc.queue_craft("wooden_clubs", bench) and int(basic_stock["wooden_clubs"]) == 0,
@@ -501,7 +503,7 @@ func _run() -> void:
 		await frames(2)
 		check(leader.get_equipped_weapon_id() == "GREAT_SPEAR", "Leader equipped GREAT_SPEAR via ColonyDrawer")
 		check(root.gui_get_focus_owner() == null, "ColonyDrawer leader-weapon releases focus")
-	check(_has_label(colony_drawer, ["Equipped: Chieftain Great-Spear", "Knockback 15%"]),
+	check(_has_label(colony_drawer, ["Knockback 15%"]),
 		"Colony loadout lists the equipped weapon's knockback chance")
 	lw_opt = _find_tagged_button(colony_drawer, "leader-weapon") as OptionButton
 	var great_spears_before: int = stock["great_spears"]
@@ -616,6 +618,8 @@ func _run() -> void:
 		check(int(c_stock.get(opt_k, -1)) == int(saved_stock.get(opt_k, -2)),
 			"Cold reload preserves stockpile key %s (%d)" % [opt_k, int(c_stock.get(opt_k, -1))])
 
+	_verify_six_slots(c_leader)
+	_verify_tribesman_upgrades(c_leader)
 	DirAccess.remove_absolute(save_path)
 	if _failed:
 		push_error("EQUIPMENT SYSTEM VERIFICATION FAILED (%d passed, %d failed)" % [_pass_count, _fail_count])
@@ -623,6 +627,120 @@ func _run() -> void:
 		return
 	print("EQUIPMENT SYSTEM VERIFICATION PASSED (%d checks)" % _pass_count)
 	quit(0)
+
+
+func _verify_six_slots(leader: Node) -> void:
+	var stats: Script = load("res://scripts/entities/unit_stats.gd")
+	var combat: Script = load("res://scripts/entities/tactical_combat.gd")
+	var stock: Dictionary = _state.factions[0]["stockpile"]
+	var kit := {"equipped_weapon_id": "WOODEN_CLUB", "equipped_offhand_id": "WOOD_SHIELD",
+		"equipped_head_id": "BONE_HELM", "equipped_armor_id": "BONE_GUARD",
+		"equipped_legs_id": "BONE_GREAVES", "equipped_feet_id": "PELT_BOOTS"}
+	for field: String in kit:
+		var item_id: String = kit[field]
+		var def: Dictionary = GameData.EQUIPMENT_SLOTS[field]["defs"][item_id]
+		stock[def["stock_key"]] = 1
+		check(_state.equip_unit_item(leader, field, item_id) and leader.get_equipment_id(field) == item_id,
+			"Chieftain equips %s in %s" % [item_id, field])
+	var skel: Skeleton3D = leader._skinned_trial._skeleton
+	for mount: Array in [["Weapon", "Hand.R"], ["Offhand", "Hand.L"], ["Headgear", "Head"],
+			["Armor", "Chest"], ["LegwearL", "LowerLeg.L"], ["LegwearR", "LowerLeg.R"],
+			["FootwearL", "Foot.L"], ["FootwearR", "Foot.R"]]:
+		var attachment := skel.get_node_or_null(mount[0]) as BoneAttachment3D
+		check(attachment != null and attachment.bone_name == mount[1], "Gear mounts to %s" % mount[1])
+	var armor: Dictionary = leader.zone_armor
+	for zone: int in [GameData.HitZone.HEAD, GameData.HitZone.TORSO, GameData.HitZone.ARMS, GameData.HitZone.LEGS]:
+		check(stats.zoned_damage(42.0, 0.0, armor, GameData.DamageType.STAB, zone)
+			< stats.zoned_damage(42.0, 0.0, {}, GameData.DamageType.STAB, zone),
+			"Equipped pieces reduce damage on %s" % GameData.HitZone.keys()[zone])
+	check(armor[GameData.HitZone.LEGS]["armor"] == 8.0 and combat.has_shield(leader),
+		"Boot and greave protection stack on the legs and a club can carry a shield")
+	stock["bows"] = 1
+	stock["wood_shields"] = 0
+	check(_state.equip_unit_weapon(leader, "HUNTING_BOW") and stock["wood_shields"] == 1
+		and not _state.equip_unit_item(leader, "equipped_offhand_id", "WOOD_SHIELD")
+		and not combat.has_shield(leader) and skel.has_node("Offhand"),
+		"Bow takes both hands, returns the shield and shows its own off-hand mesh")
+	for w_id: String in ["GREAT_SPEAR", "STONE_SPEAR", "FLINT_DIRK", "WAR_CLUB", "OBSIDIAN_CLEAVER", "BARBED_JAVELIN"]:
+		leader.equip_loadout(w_id)
+		var hand := skel.get_node_or_null("Weapon") as BoneAttachment3D
+		var model := hand.get_child(0) as Node3D
+		var rest := skel.get_bone_global_rest(skel.find_bone("Hand.R")).basis
+		var expected: Vector3 = CragBornTrial.WEAPON_MOUNT_TRANSFORMS[w_id]["rot"]
+		check((rest * model.basis).is_equal_approx(Basis.from_euler(expected)), "Live %s mount uses the approved rotation" % w_id)
+		check(leader._skinned_trial.measure_melee_weapon() and leader._skinned_trial.weapon_segment().size() == 2,
+			"%s has measurable live contact geometry" % w_id)
+
+
+func _verify_tribesman_upgrades(leader: Node) -> void:
+	var faction: Dictionary = _state.factions[0]
+	var stock: Dictionary = faction["stockpile"]
+	var held_stock := stock.duplicate()
+	var resources: Dictionary = faction["resources"]
+	for key in ["wood", "stone", "flint", "hide", "bone", "obsidian"]:
+		resources[key] = 0.0
+	var fc: Node = _state.faction_controllers[0]
+	var unit: Node = fc.spawn_colonist(leader.global_position + Vector3(2.0, 0.0, 0.0),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	unit.equip_loadout("UNARMED", "NONE")
+	unit.warrior_class = GameData.WarriorClass.SPEARMAN
+	check(not _state.can_upgrade_tribesman_gear(unit)["ok"] and not _state.upgrade_tribesman_gear(unit),
+		"An untrained tribesman is gated by level or rank")
+	unit.melee_rank = 1
+	check(not _state.upgrade_tribesman_gear(unit) and unit.get_equipped_weapon_id() == "UNARMED",
+		"A resource shortfall leaves the starter kit intact")
+	var tier1: Dictionary = _state.can_upgrade_tribesman_gear(unit)
+	for key: String in tier1["costs"]:
+		resources[key] = tier1["costs"][key]
+	var hud: Node = _state.hud_controller
+	hud.inspect_unit(unit)
+	var inspector: Control = hud._inspector_panel
+	var inspect_action := inspector.find_child("UpgradeGear", true, false) as Button
+	check(inspect_action != null and inspect_action.is_visible_in_tree() and not inspect_action.disabled
+		and inspect_action.tooltip_text.contains("8 Wood"), "Inspector shows the eligible upgrade and exact resource cost")
+	if inspect_action != null:
+		inspect_action.pressed.emit()
+	inspector.close()
+	check(unit.gear_upgrade_tier == 1
+		and unit.get_equipped_weapon_id() == "STONE_SPEAR" and unit.get_equipped_offhand_id() == "WOOD_SHIELD"
+		and unit.equipped_feet_id == "HIDE_WRAPS" and resources["wood"] == 0.0 and stock == held_stock,
+		"A direct rank-gated upgrade spends the exact resources and does not change crafted stock")
+	unit.unit_level = 7
+	faction["tech_tier"] = 1
+	check(not _state.can_upgrade_tribesman_gear(unit)["ok"]
+		and str(_state.can_upgrade_tribesman_gear(unit)["reason"]).contains("tech tier"), "Tier II requires Tier II tribal technology")
+	faction["tech_tier"] = 3
+	for person: Node in _state.get_faction_units(0):
+		if person != unit and person != leader:
+			person.gear_upgrade_tier = 3
+	for key: String in _state.can_upgrade_tribesman_gear(unit)["costs"]:
+		resources[key] = 40.0
+	hud._open_colony_section("Roster")
+	var drawer: Control = hud._drawer_views["COLONY"]
+	var roster_action := _find_tagged_button(drawer, "upgrade-gear:%d" % unit.unit_id)
+	var batch := _find_tagged_button(drawer, "upgrade-all-eligible")
+	check(roster_action != null and not roster_action.disabled and batch != null and not batch.disabled,
+		"Roster exposes a working per-unit action and an eligible batch shortcut")
+	if batch != null:
+		batch.pressed.emit()
+	check(unit.gear_upgrade_tier == 2 and unit.equipped_head_id == "BONE_HELM",
+		"Batch upgrades each eligible tribesman by one tier")
+	resources["obsidian"] = 2.0
+	var household := _find_tagged_button(drawer, "section:Households")
+	if household != null:
+		household.pressed.emit()
+	var profile := _find_tagged_button(drawer, "profile_member:%d" % unit.unit_id)
+	if profile != null:
+		profile.pressed.emit()
+	var household_action := _find_tagged_button(drawer, "upgrade-gear:%d" % unit.unit_id)
+	check(household_action != null and not household_action.disabled and household_action.tooltip_text.contains("Obsidian Greaves"),
+		"Household profile offers the eligible upgrade and lists the next kit")
+	if household_action != null:
+		household_action.pressed.emit()
+	hud.close_drawer()
+	check(unit.gear_upgrade_tier == 3 and unit.equipped_legs_id == "OBSIDIAN_GREAVES"
+		and unit.get_equipped_offhand_id() == "BONE_SHIELD" and not _state.upgrade_tribesman_gear(unit) and stock == held_stock,
+		"Tier III grants the elite kit, keeps crafted stock intact and caps progression")
 
 
 func _has_bow_and_pelt(unit: Node) -> bool:

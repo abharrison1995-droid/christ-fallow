@@ -9,6 +9,9 @@ const Generations = preload("res://scripts/core/generations_system.gd")
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
 
 
+const GearControls = preload("res://scripts/ui/equipment_controls.gd")
+
+
 static func populate(drawer: Control, units: Array) -> void:
 	var groups: Array[Dictionary] = Generations.build_household_groups(GameState, 0)
 	var total_people: int = units.size()
@@ -33,6 +36,7 @@ static func populate(drawer: Control, units: Array) -> void:
 	)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	drawer.add_child(summary)
+	drawer.add_gear_batch(drawer, units)
 
 	# Selected individual profile card at top when a villager is picked
 	var selected_unit := _find_unit(units, int(drawer._selected_profile_unit_id))
@@ -260,6 +264,11 @@ static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -
 		consecrate.disabled = not consecrate.tooltip_text.is_empty()
 		drawer.tag(consecrate, "consecrate_shaman")
 		vb.add_child(consecrate)
+
+	if not unit.is_leader and not unit.is_child:
+		var upgrade := GearControls.add_upgrade(vb, drawer.refresh)
+		GearControls.sync_upgrade(upgrade, unit)
+		drawer.tag(upgrade.get_node("UpgradeGear"), "upgrade-gear:%d" % unit.unit_id)
 
 	var inspect_btn := Button.new()
 	inspect_btn.text = "Inspect & Gear"

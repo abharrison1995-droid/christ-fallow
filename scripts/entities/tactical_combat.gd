@@ -80,11 +80,13 @@ static func in_fidelity_radius(unit: Node3D, target: Node3D = null) -> bool:
 
 
 static func has_shield(unit: Node) -> bool:
-	if not is_instance_valid(unit) or not unit.has_method("get_equipped_weapon_id"):
-		return false
-	var wid: String = str(unit.get_equipped_weapon_id())
-	var weapon: Dictionary = GameData.WEAPON_DEFS.get(wid, {})
-	return str(weapon.get("proc_offhand", "")) in ["BUCKLER_SHIELD", "TARGET_SHIELD"]
+	return shield_def(unit).get("kind") == "SHIELD"
+
+
+static func shield_def(unit: Node) -> Dictionary:
+	if not is_instance_valid(unit) or not unit.has_method("get_equipped_offhand_id"):
+		return {}
+	return GameData.OFFHAND_DEFS.get(unit.get_equipped_offhand_id(), {})
 
 
 static func guard_chance_modifier(unit: Node) -> float:
@@ -95,9 +97,7 @@ static func guard_chance_modifier(unit: Node) -> float:
 	var eff_cls: int = int(unit._get_effective_warrior_class())
 	if eff_cls == GameData.WarriorClass.KNIFE_RAIDER:
 		return -0.10
-	if has_shield(unit):
-		return 0.18
-	return 0.04
+	return float(shield_def(unit).get("guard_chance", 0.04))
 
 
 static func active_guard_chance(unit: Node) -> float:
@@ -127,7 +127,7 @@ static func maybe_raise_active_guard(unit: Node, target: Node3D, roll: float = -
 		return false
 	var skill: float = NpcMeleeSwing.rank_skill(int(unit.melee_rank))
 	unit._npc_guard_remaining = lerpf(ACTIVE_GUARD_MIN_DUR, ACTIVE_GUARD_MAX_DUR, skill)
-	unit._npc_parry_ready = unit.get_equipped_weapon_id() != "UNARMED" and r < chance * 0.26
+	unit._npc_parry_ready = unit.get_equipped_weapon_id() != "UNARMED" and r < chance * (0.26 + float(shield_def(unit).get("parry_chance", 0.0)))
 	unit._face_point(target.global_position)
 	return true
 
@@ -136,9 +136,7 @@ static func block_stamina_cost(defender: Node, weapon: Dictionary, heavy: bool) 
 	var dmg_type: int = int(weapon.get("damage_type", -1))
 	var is_heavy_blow: bool = heavy or dmg_type == GameData.DamageType.BLUNT
 	var cost: float = GUARD_STAMINA_HEAVY if is_heavy_blow else GUARD_STAMINA_STANDARD
-	if has_shield(defender):
-		cost *= 0.80
-	return cost
+	return cost * float(shield_def(defender).get("block_cost_mult", 1.0))
 
 
 static func resolve_guard_hit(defender: Node3D, attacker: Node3D, damage: float, weapon: Dictionary = {}, heavy: bool = false) -> Dictionary:

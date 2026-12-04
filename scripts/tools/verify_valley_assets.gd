@@ -16,6 +16,7 @@ const ACCENT := Color("#d9ad64")
 const MUTED := Color("#b8c1af")
 
 var _fails := 0
+var _checks := 0
 var _state: Node
 var _factory: Node
 var _stage: Node3D
@@ -41,7 +42,7 @@ func _run() -> void:
 	await _render_review(out_dir.path_join("valley-assets.png"))
 	await _render_building_review(out_dir.path_join("valley-buildings.png"))
 	if _fails == 0:
-		print("VALLEY ASSETS PASSED")
+		print("VALLEY ASSETS PASSED (%d checks)" % _checks)
 	quit(0 if _fails == 0 else 1)
 
 
@@ -417,6 +418,7 @@ func _label(parent: Control, value: String, at: Vector2, size: int, color: Color
 
 
 func _check(ok: bool, message: String) -> bool:
+	_checks += 1
 	if not ok:
 		push_error(message)
 		_fails += 1

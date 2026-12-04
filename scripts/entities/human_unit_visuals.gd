@@ -97,7 +97,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 				var kit_weapon: String = unit.get_equipped_weapon_id()
 				if kit_weapon.is_empty() or unit._is_warhorn_militia() or unit.is_shaman:
 					kit_weapon = "__KEEP__"
-				pilot.equip_gear(MeshFactory, kit_weapon, unit.get_equipped_armor_id(), unit.weapon_tier)
+				pilot.equip_gear(MeshFactory, kit_weapon, unit.get_equipped_armor_id(), unit.weapon_tier, unit.extra_equipment())
 				pilot.update_action("WOUNDED" if unit.is_wounded else "IDLE", 0.0, 0.0, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio())
 				_set_trial_visible(unit, true)
 			else:
@@ -312,10 +312,10 @@ static func _refresh_gear_visual(unit: CharacterBody3D) -> void:
 	var eff_weapon_id: String = "" if use_tool or unit.is_shaman else unit.get_equipped_weapon_id()
 	var eff_armor_id: String = unit.get_equipped_armor_id()
 	if unit._visual_root != null:
-		HumanMeshBuilder.update_human_gear(MeshFactory, unit._visual_root, w_str, unit.weapon_tier, unit.has_armor, use_tool, desired_key, eff_weapon_id, eff_armor_id)
+		HumanMeshBuilder.update_human_gear(MeshFactory, unit._visual_root, w_str, unit.weapon_tier, unit.has_armor, use_tool, desired_key, eff_weapon_id, eff_armor_id, unit.extra_equipment())
 	if unit._skinned_trial is CragBornTrial:
 		var kit_weapon := "__KEEP__" if use_tool or unit.is_shaman or eff_weapon_id.is_empty() else eff_weapon_id
-		unit._skinned_trial.equip_gear(MeshFactory, kit_weapon, eff_armor_id, unit.weapon_tier)
+		unit._skinned_trial.equip_gear(MeshFactory, kit_weapon, eff_armor_id, unit.weapon_tier, unit.extra_equipment())
 	if unit.airborne or unit._unarmed_punch_vis_timer > 0.0:
 		_set_hand_mounts_visible(unit, false)
 	if unit._first_person_hidden:
@@ -493,10 +493,10 @@ static func _paint_surface_wound(unit: CharacterBody3D, damage_type: int, zone: 
 
 
 static func _projectile_shield(unit: CharacterBody3D) -> Node3D:
-	var weapon: Dictionary = GameData.WEAPON_DEFS.get(unit.get_equipped_weapon_id(), {})
-	var offhand: String = weapon.get("proc_offhand", "")
-	if offhand not in ["BUCKLER_SHIELD", "TARGET_SHIELD"]:
+	var def: Dictionary = GameData.OFFHAND_DEFS.get(unit.get_equipped_offhand_id(), {})
+	if def.get("kind") != "SHIELD":
 		return null
+	var offhand: String = def["proc"]
 	if unit._skinned_trial is CragBornTrial and unit._skinned_trial.visible:
 		return unit._skinned_trial._skeleton.get_node_or_null("Offhand") as Node3D
 	return unit._visual_root.find_child(offhand, true, false) as Node3D if unit._visual_root != null else null

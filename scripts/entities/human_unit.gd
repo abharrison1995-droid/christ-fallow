@@ -98,6 +98,12 @@ var weapon_tier: int = 1
 var has_armor: bool = false
 var equipped_weapon_id: String = ""
 var equipped_armor_id: String = ""
+var equipped_offhand_id: String = ""
+var equipped_head_id := "NONE"
+var equipped_legs_id := "NONE"
+var equipped_feet_id := "NONE"
+var gear_upgrade_tier := 0
+var zone_armor: Dictionary = {}
 var is_ranged_weapon: bool = false
 var projectile_type: String = ""
 
@@ -128,6 +134,7 @@ const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const WeatherSystem = preload("res://scripts/core/weather_system.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
@@ -406,6 +413,13 @@ func setup(p_params: Dictionary) -> void:
 	is_arena_opponent = false
 	var raw_w_id: String = str(p_params.get("equipped_weapon_id", ""))
 	equipped_weapon_id = raw_w_id if GameData.WEAPON_DEFS.has(raw_w_id) else ""
+	if not p_params.has("equipped_offhand_id") and raw_w_id == "UNARMED":
+		equipped_offhand_id = "NONE"
+	for field: String in GameData.EXTRA_EQUIPMENT_SLOTS:
+		var item_id: String = str(p_params.get(field, "" if field == "equipped_offhand_id" else "NONE"))
+		if GameData.EQUIPMENT_SLOTS[field]["defs"].has(item_id):
+			set(field, item_id)
+	gear_upgrade_tier = clampi(int(p_params.get("gear_upgrade_tier", 0)), 0, 3)
 	var raw_a_id: String = str(p_params.get("equipped_armor_id", ""))
 	equipped_armor_id = raw_a_id if GameData.ARMOR_DEFS.has(raw_a_id) else ""
 	has_equipped_weapon = bool(p_params.get("has_equipped_weapon", is_leader or is_caveman or equipped_weapon_id != ""))
@@ -717,13 +731,36 @@ func get_equipped_armor_id() -> String:
 	return GameData.resolve_default_armor_id(has_armor, weapon_tier, is_leader)
 
 
-func equip_loadout(weapon_id: String = "__KEEP__", armor_id: String = "__KEEP__") -> void:
+func get_equipped_offhand_id() -> String:
+	return GameData.resolve_offhand_id(get_equipped_weapon_id(), equipped_offhand_id)
+
+
+func get_equipment_id(field: String) -> String:
+	match field:
+		"equipped_weapon_id":
+			return get_equipped_weapon_id()
+		"equipped_offhand_id":
+			return get_equipped_offhand_id()
+		"equipped_armor_id":
+			return get_equipped_armor_id()
+	return str(get(field))
+
+
+func extra_equipment() -> Dictionary:
+	return {"equipped_offhand_id": get_equipped_offhand_id(), "equipped_head_id": equipped_head_id,
+		"equipped_legs_id": equipped_legs_id, "equipped_feet_id": equipped_feet_id}
+
+
+func equip_loadout(weapon_id: String = "__KEEP__", armor_id: String = "__KEEP__", extra: Dictionary = {}) -> void:
 	if weapon_id != "__KEEP__":
 		equipped_weapon_id = weapon_id if (weapon_id == "" or GameData.WEAPON_DEFS.has(weapon_id)) else ""
 		has_equipped_weapon = equipped_weapon_id != "" and equipped_weapon_id != "UNARMED"
 	if armor_id != "__KEEP__":
 		equipped_armor_id = armor_id if (armor_id == "" or GameData.ARMOR_DEFS.has(armor_id)) else ""
 		has_armor = equipped_armor_id != "" and equipped_armor_id != "NONE"
+	for field: String in GameData.EXTRA_EQUIPMENT_SLOTS:
+		if extra.has(field) and GameData.EQUIPMENT_SLOTS[field]["defs"].has(extra[field]):
+			set(field, extra[field])
 	recalculate_stats(false)
 
 
@@ -780,6 +817,7 @@ func recalculate_stats(reset_hp: bool = false, preserve_hp: bool = false) -> voi
 		"has_armor": has_armor,
 		"equipped_weapon_id": equipped_weapon_id,
 		"equipped_armor_id": equipped_armor_id,
+		"extra_equipment": extra_equipment(),
 		"is_arena_champion": is_arena_champion,
 		"combat_wounds": combat_wounds,
 		"unit_level": unit_level,
@@ -795,6 +833,7 @@ func recalculate_stats(reset_hp: bool = false, preserve_hp: bool = false) -> voi
 	attack_cooldown_max = stats["attack_cooldown_max"]
 	armor = stats["armor"]
 	_armor_item_bonus = stats["armor_item_bonus"]
+	zone_armor = stats["zone_armor"]
 	is_ranged_weapon = bool(stats.get("is_ranged", false))
 	projectile_type = str(stats.get("projectile_type", ""))
 	if reset_hp:
@@ -1092,8 +1131,11 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	var mitigated := UnitStats.mitigated_damage(amount, total_armor)
 	var damage_type := int(weapon.get("damage_type", -1))
 	if damage_type >= 0:
-		var armor_def: Dictionary = GameData.ARMOR_DEFS[get_equipped_armor_id()]
-		mitigated = UnitStats.zoned_damage(amount, total_armor - _armor_item_bonus, armor_def, damage_type, hit_zone)
+		var intrinsic_armor := maxf(0.0, total_armor - _armor_item_bonus)
+		if hit.has("shield"):
+			var shield := TacticalCombat.shield_def(self)
+			intrinsic_armor += clampf(total_armor - intrinsic_armor, 0.0, float(shield.get("armor_bonus", 0.0)))
+		mitigated = UnitStats.zoned_damage(amount, intrinsic_armor, zone_armor, damage_type, hit_zone)
 	if is_arena_combatant and hp - mitigated <= 0.0:
 		hp = maxf(1.0, max_hp * 0.20)
 		is_arena_combatant = false
@@ -1138,11 +1180,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 			var stun_heavy: bool = knocked_back or damage_type == GameData.DamageType.BLUNT or atk_is_boss or atk_is_brute
 			TacticalCombat.try_apply_hit_stun(self, weapon, hit_zone, stun_heavy, false)
 
-	var ckey := _get_class_key()
-	var has_shield := ckey in ["SPEARMAN", "JAVELINEER", "LEADER", "TRAINEE"]
-	if equipped_weapon_id != "":
-		var equipped: Dictionary = GameData.WEAPON_DEFS[equipped_weapon_id]
-		has_shield = equipped["proc_offhand"] in ["BUCKLER_SHIELD", "TARGET_SHIELD"]
+	var has_shield := TacticalCombat.has_shield(self)
 	var heavy_pose := damage_type < 0 or damage_type == GameData.DamageType.BLUNT
 	var is_heavy: bool = knocked_back or (heavy_pose and mitigated >= max_hp * 0.16) or atk_is_boss or atk_is_brute
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")
@@ -1234,7 +1272,8 @@ func _apply_typed_hit_reaction(damage_type: int, damage_ratio: float, knocked_ba
 
 
 func hit_movement_multiplier() -> float:
-	return 0.65 if _pinned_remaining > 0.0 else 1.0
+	var pin_mult := 0.65 if _pinned_remaining > 0.0 else 1.0
+	return pin_mult * WeatherSystem.terrain_hazard_speed_mult(GameState, self, global_position)
 
 
 func _record_combat_wound(damage_type: int, zone: GameData.HitZone, damage: float) -> void:
@@ -1440,6 +1479,9 @@ func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> v
 	if new_faction_id == 0:
 		equipped_weapon_id = "UNARMED"
 		equipped_armor_id = "NONE"
+		for field: String in GameData.EXTRA_EQUIPMENT_SLOTS:
+			set(field, "NONE")
+		gear_upgrade_tier = 0
 		has_equipped_weapon = false
 		has_armor = false
 	squad_order = GameData.SquadOrder.FOLLOW
@@ -1526,6 +1568,8 @@ static func _armor_rank(armor_id: String) -> int:
 
 
 func try_equip_from_stockpile(outfit_new_warrior: bool = false) -> void:
+	if faction_id == 0 and gear_upgrade_tier > 0:
+		return
 	if is_child or is_dead or is_wounded or is_arena_combatant or is_arena_opponent or is_out_of_commission() or not GameState.factions.has(faction_id):
 		return
 	var fdata: Dictionary = GameState.factions[faction_id]

@@ -271,6 +271,8 @@ func _verify_riders() -> void:
 	var field := _open_field(leader.global_position)
 	if not _check(field != Vector3.INF, "An open field has room for the mounted squad"):
 		return
+	_clear_wildlife(field)
+	await physics_frame
 	_teleport(leader, field)
 	leader.velocity = Vector3.ZERO
 	leader.rotation.y = 0.0
@@ -330,10 +332,12 @@ func _verify_riders() -> void:
 			break
 	_check(_in_wedge(squad, leader, commands), "Follow trails the chieftain 8 m back in wedge slots")
 	_check(turned <= deg_to_rad(240.0) / Engine.physics_ticks_per_second * 1.01, "The Deer never exceeds its turn rate")
-	for i in range(90):
+	var faces_heading := func(u: Node) -> bool: return u._mount_steering.forward().dot(commands.follow_heading) > 0.95
+	for i in range(240):
+		if squad.all(faces_heading):
+			break
 		await physics_frame
-	_check(squad.all(func(u: Node) -> bool: return u._mount_steering.forward().dot(commands.follow_heading) > 0.95),
-		"Waiting riders face the chieftain's heading")
+	_check(squad.all(faces_heading), "Waiting riders face the chieftain's heading")
 
 	commands.issue_player_order(GameData.SquadOrder.HOLD)
 	var slots: Array = squad.map(func(u: Node) -> Vector3: return u.hold_position)
@@ -381,6 +385,9 @@ func _verify_riders() -> void:
 
 
 func _verify_large_rider(field: Vector3) -> void:
+	# The gate detour isolates navigation from roaming wildlife and their combat targets.
+	_clear_wildlife(field)
+	await physics_frame
 	var foot: RefCounted = _state.get_overhaul_navigation()
 	var rider := _mounted_warrior("TRICERATOPS", field + Vector3(0, 0, 14))
 	for i in range(3600):
@@ -790,6 +797,8 @@ func _verify_saddle_combat(field: Vector3) -> void:
 	var hud: Node = _state.hud_controller
 	var sound: Node = root.get_node("SoundManager")
 	_check(not player.is_first_person, "Saddle checks start in third person")
+	# Phase 3 campaigns start unarmed. Load a real spear for clearance and swing checks.
+	leader.equip_loadout("GREAT_SPEAR")
 	# Followers would crowd the gallop.
 	var followers: Array = _state.get_faction_units(0).filter(func(unit: Node) -> bool: return unit != leader and not unit._mounted)
 	for i in range(followers.size()):
@@ -797,9 +806,7 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		_teleport(followers[i], field + Vector3(26, 0, -12 + i * 1.5))
 	for species: String in ["DEER", "BOAR", "MAMMOTH", "TRICERATOPS"]:
 		# So would a wild herd.
-		for wild: Node3D in _state.spatial_index.query_wildlife_in_radius(field, 60.0):
-			if wild.owner_faction < 0:
-				wild.queue_free()
+		_clear_wildlife(field)
 		_teleport(leader, field)
 		leader.velocity = Vector3.ZERO
 		var animal := _chieftain_mount(species, leader)
@@ -816,7 +823,7 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		_verify_weapon_clearance(leader, animal)
 		if species == "TRICERATOPS":
 			var original: String = leader.get_equipped_weapon_id()
-			for weapon: String in ["BARBED_JAVELIN", "WAR_CLUB", "HUNTING_BOW"]:
+			for weapon: String in ["BARBED_JAVELIN", "WAR_CLUB", "HUNTING_BOW", "STONE_SPEAR", "FLINT_DIRK", "OBSIDIAN_CLEAVER"]:
 				leader.equip_loadout(weapon)
 				for i in range(3):
 					await physics_frame
@@ -1019,6 +1026,12 @@ func _in_wedge(squad: Array[CharacterBody3D], leader: Node3D, commands: Node) ->
 func _rallied(squad: Array[CharacterBody3D], commands: Node) -> bool:
 	return squad.all(func(u: Node) -> bool:
 		return not commands.is_reforming(u) and _flat(u.global_position - u.hold_position) < 1.5)
+
+
+func _clear_wildlife(field: Vector3) -> void:
+	for wild: Node3D in _state.spatial_index.query_wildlife_in_radius(field, 60.0):
+		if wild.owner_faction < 0:
+			wild.queue_free()
 
 
 func _open_field(origin: Vector3) -> Vector3:

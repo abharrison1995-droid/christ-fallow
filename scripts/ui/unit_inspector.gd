@@ -6,6 +6,7 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const Generations = preload("res://scripts/core/generations_system.gd")
+const GearControls = preload("res://scripts/ui/equipment_controls.gd")
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
 
 var _inspected_unit: Node = null
@@ -25,6 +26,8 @@ var _insp_weapon_row: HBoxContainer = null
 var _insp_weapon_opt: OptionButton = null
 var _insp_armor_row: HBoxContainer = null
 var _insp_armor_opt: OptionButton = null
+var _extra_selectors: Dictionary = {}
+var _upgrade_control: VBoxContainer
 var _insp_rescue_btn: Button = null
 var _insp_feral_btn: Button = null
 var _insp_release_btn: Button = null
@@ -164,7 +167,7 @@ func _ready() -> void:
 	_body_vb.add_child(_insp_weapon_row)
 
 	var w_lbl := Look.label("Weapon", &"QuietLabel", 14)
-	w_lbl.custom_minimum_size = Vector2(58, 0)
+	w_lbl.custom_minimum_size = Vector2(92, 0)
 	_insp_weapon_row.add_child(w_lbl)
 
 	_insp_weapon_opt = OptionButton.new()
@@ -188,8 +191,8 @@ func _ready() -> void:
 	_insp_armor_row.add_theme_constant_override("separation", 6)
 	_body_vb.add_child(_insp_armor_row)
 
-	var a_lbl := Look.label("Armor", &"QuietLabel", 14)
-	a_lbl.custom_minimum_size = Vector2(58, 0)
+	var a_lbl := Look.label("Chest Armor", &"QuietLabel", 14)
+	a_lbl.custom_minimum_size = Vector2(92, 0)
 	_insp_armor_row.add_child(a_lbl)
 
 	_insp_armor_opt = OptionButton.new()
@@ -207,6 +210,16 @@ func _ready() -> void:
 		update_live_values()
 	)
 	_insp_armor_row.add_child(_insp_armor_opt)
+
+	var choose := func(field: String, item_id: String):
+		if is_instance_valid(_inspected_unit):
+			GameState.equip_unit_item(_inspected_unit, field, item_id)
+			update_live_values()
+	for field: String in GameData.EXTRA_EQUIPMENT_SLOTS:
+		_extra_selectors[field] = GearControls.add_selector(_body_vb, field, choose)
+	var helmet_option: OptionButton = _extra_selectors["equipped_head_id"]
+	_body_vb.move_child(_insp_armor_row, helmet_option.get_parent().get_index())
+	_upgrade_control = GearControls.add_upgrade(_body_vb, update_live_values)
 
 	_insp_rescue_btn = Button.new()
 	_insp_rescue_btn.text = "Send to Shaman Shack"
@@ -445,7 +458,13 @@ func update_live_values() -> void:
 	else:
 		_insp_cls_opt.visible = false
 
-	var gear_editable: bool = _is_gear_editable(u)
+	var gear_editable: bool = _is_gear_editable(u) and (u.is_leader or u.gear_upgrade_tier == 0)
+	for field: String in _extra_selectors:
+		var option: OptionButton = _extra_selectors[field]
+		option.get_parent().visible = gear_editable and u.is_leader
+		if option.get_parent().visible:
+			GearControls.sync_selector(option, u, field, GameState.factions[0])
+	GearControls.sync_upgrade(_upgrade_control, u)
 	_insp_weapon_row.visible = gear_editable
 	_insp_armor_row.visible = gear_editable
 	if gear_editable:

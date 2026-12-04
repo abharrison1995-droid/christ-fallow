@@ -49,7 +49,13 @@ func _run() -> void:
 	var colony: Node = _state.faction_controllers[0]
 	_state.factions[0]["stockpile"]["wooden_clubs"] = 2
 	colony.spawn_building("WEAPON_BENCH", _home(Vector3(63, 0, 7)), 0.0, true)
-	colony.spawn_colonist(_home(Vector3(66, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	var geared: Node = colony.spawn_colonist(_home(Vector3(66, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.FORAGER)
+	var geared_id: int = geared.unit_id
+	var phase4_gear := {"equipped_offhand_id": "BONE_SHIELD", "equipped_head_id": "BONE_HELM",
+		"equipped_legs_id": "BONE_GREAVES", "equipped_feet_id": "PELT_BOOTS"}
+	geared.gear_upgrade_tier = 2
+	geared.equip_loadout("STONE_SPEAR", "BONE_GUARD", phase4_gear)
+	_state.factions[0]["stockpile"]["bone_helms"] = 3
 	var damaged: Node = colony.spawn_building("SLEEPING_HUT", _home(Vector3(62, 0, 0)), 0.5, true)
 	damaged.hp = damaged.max_hp * 0.28
 	damaged.sync_visual_from_state()
@@ -100,6 +106,20 @@ func _run() -> void:
 	_check(loaded_player.get_equipped_weapon_id() == "UNARMED" and loaded_player.get_equipped_armor_id() == "NONE"
 		and _state.factions[0]["stockpile"]["wooden_clubs"] == 2 and _state.has_building(0, "WEAPON_BENCH", true),
 		"Cold load restores Phase 3 unarmed gear, club stock and the Weapon Crafting Station")
+	var loaded_geared: Node
+	for unit: Node in _state.get_faction_units(0):
+		if unit.unit_id == geared_id:
+			loaded_geared = unit
+			break
+	_check(loaded_geared != null and loaded_geared.extra_equipment() == phase4_gear
+		and loaded_geared.gear_upgrade_tier == 2 and _state.factions[0]["stockpile"]["bone_helms"] == 3,
+		"Cold v5 load restores the four new slots, upgrade tier and crafted gear stock")
+	for invalid: Array in [["equipped_offhand_id", "FLINT_DIRK"], ["equipped_head_id", 12],
+			["equipped_legs_id", "BONE_HELM"], ["equipped_feet_id", "BOGUS"],
+			["gear_upgrade_tier", 4], ["gear_upgrade_tier", 1.5]]:
+		var malformed: Dictionary = current.duplicate(true)
+		malformed["units"][0][invalid[0]] = invalid[1]
+		_check(CampaignSave.unpack(malformed).is_empty(), "Save v5 rejects invalid %s %s" % invalid)
 	_check(events == ["started", "loaded", "conquest"], "Cold-load signals retain their order")
 	for animal in _state.wildlife_container.get_children():
 		if wildlife_hp.has(animal.animal_type):
@@ -161,7 +181,11 @@ func _run() -> void:
 	open_campaign["buildings"] = old_buildings.filter(func(building: Dictionary) -> bool: return building["building_type"] != "WEAPON_BENCH")
 	for faction: Dictionary in open_campaign["factions"].values():
 		faction["stockpile"].erase("wooden_clubs")
+		faction["stockpile"].erase("bone_helms")
 	for entry: Dictionary in open_campaign["units"]:
+		for field: String in GameData.EXTRA_EQUIPMENT_SLOTS:
+			entry.erase(field)
+		entry.erase("gear_upgrade_tier")
 		if entry["equipped_weapon_id"] == "UNARMED":
 			entry["equipped_weapon_id"] = ""
 			entry["equipped_armor_id"] = ""
@@ -190,6 +214,11 @@ func _run() -> void:
 		and _state.get_faction_leader(0).get_equipped_weapon_id() == "GREAT_SPEAR"
 		and _state.get_faction_leader(0).get_equipped_armor_id() == "BONE_GUARD",
 		"Pre-Phase 3 v5 defaults wooden club stock to zero and retains the legacy Chieftain kit")
+	var old_leader: Node = _state.get_faction_leader(0)
+	_check(old_leader.get_equipped_offhand_id() == "HIDE_BUCKLER" and old_leader.equipped_head_id == "NONE"
+		and old_leader.equipped_feet_id == "NONE" and old_leader.equipped_legs_id == "NONE"
+		and old_leader.gear_upgrade_tier == 0 and _state.factions[0]["stockpile"]["bone_helms"] == 0,
+		"Legacy v5 retains the spear buckler and defaults all new armor, stock and upgrade fields")
 	_check(_state.valley_layout.id == Layout.DEFAULT_ID and _state.get_overhaul_navigation() != null,
 		"Cold load mounts Crown Ridges terrain and navigation")
 	_check(is_equal_approx(float(_state.bandit_grace_remaining), 600.0)

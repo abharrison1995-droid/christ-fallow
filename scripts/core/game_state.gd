@@ -1317,7 +1317,12 @@ func equip_unit_weapon(unit: Node, weapon_id: String) -> bool:
 	if not _exchange_gear(0, wdef, GameData.WEAPON_DEFS.get(unit.equipped_weapon_id, {})):
 		return false
 	unit.weapon_tier = int(factions[0]["tech_tier"])
-	unit.equip_loadout(weapon_id)
+	var extra := {}
+	if wdef.get("uses_both_hands") == true:
+		var previous: Dictionary = GameData.OFFHAND_DEFS.get(unit.equipped_offhand_id, {})
+		_exchange_gear(0, GameData.OFFHAND_DEFS["NONE"], previous)
+		extra["equipped_offhand_id"] = "NONE"
+	unit.equip_loadout(weapon_id, "__KEEP__", extra)
 	resources_changed.emit(0)
 	push_log("Equipped %s with %s." % [str(unit.get("unit_name")), str(wdef["name"])], "info")
 	return true
@@ -1341,7 +1346,100 @@ func equip_unit_armor(unit: Node, armor_id: String) -> bool:
 	return true
 
 
+func equip_unit_item(unit: Node, field: String, item_id: String) -> bool:
+	if field == "equipped_weapon_id":
+		return equip_unit_weapon(unit, item_id)
+	if field == "equipped_armor_id":
+		return equip_unit_armor(unit, item_id)
+	if not _can_equip_player_unit(unit) or not unit.is_leader or not field in GameData.EXTRA_EQUIPMENT_SLOTS:
+		return false
+	var catalog: Dictionary = GameData.EQUIPMENT_SLOTS[field]["defs"]
+	if not catalog.has(item_id):
+		return false
+	var next: Dictionary = catalog[item_id]
+	var weapon: Dictionary = GameData.WEAPON_DEFS.get(unit.get_equipped_weapon_id(), {})
+	if field == "equipped_offhand_id" and item_id != "NONE" and weapon.get("uses_both_hands") == true:
+		return false
+	var previous_id: String = unit.get(field)
+	if previous_id == item_id:
+		return true
+	if not _exchange_gear(0, next, catalog.get(previous_id, {})):
+		return false
+	unit.equip_loadout("__KEEP__", "__KEEP__", {field: item_id})
+	resources_changed.emit(0)
+	return true
+
+
+func can_upgrade_tribesman_gear(unit: Node) -> Dictionary:
+	if not _is_player_gear_candidate(unit) or unit.is_leader or unit.is_out_of_commission() or unit.is_arena_combatant or unit.is_arena_opponent:
+		return {"ok": false, "reason": "Only available to active adult tribesmen."}
+	var tier: int = unit.gear_upgrade_tier + 1
+	if tier > 3:
+		return {"ok": false, "reason": "Gear is at the highest tier."}
+	var level: int = [2, 4, 7][tier - 1]
+	var rank: int = [1, 2, 4][tier - 1]
+	var costs: Dictionary = [
+		{"wood": 8, "stone": 5, "hide": 4},
+		{"wood": 6, "flint": 5, "bone": 6, "hide": 5},
+		{"flint": 10, "bone": 9, "hide": 8, "obsidian": 2},
+	][tier - 1]
+	var weapon_id := GameData.resolve_default_weapon_id(GameData.Role.WARRIOR, unit.warrior_class, false, false)
+	if unit.warrior_class == GameData.WarriorClass.BRUTE:
+		weapon_id = ["WOODEN_CLUB", "WAR_CLUB", "OBSIDIAN_CLEAVER"][tier - 1]
+	elif unit.warrior_class == GameData.WarriorClass.SPEARMAN and tier == 3:
+		weapon_id = "GREAT_SPEAR"
+	var shielded := GameData.resolve_offhand_id(weapon_id, "") == "HIDE_BUCKLER"
+	var kit := {
+		"equipped_weapon_id": weapon_id,
+		"equipped_offhand_id": ["WOOD_SHIELD", "HIDE_BUCKLER", "BONE_SHIELD"][tier - 1] if shielded else "NONE",
+		"equipped_head_id": ["NONE", "BONE_HELM", "OBSIDIAN_HELM"][tier - 1],
+		"equipped_armor_id": ["HIDE_TUNIC", "BONE_GUARD", "OBSIDIAN_PLATE"][tier - 1],
+		"equipped_legs_id": ["NONE", "HIDE_LEGGINGS", "OBSIDIAN_GREAVES"][tier - 1],
+		"equipped_feet_id": ["HIDE_WRAPS", "PELT_BOOTS", "RIDGE_STRIDERS"][tier - 1],
+	}
+	var reason := ""
+	if unit.unit_level < level and maxi(int(unit.melee_rank), int(unit.ranged_rank)) < rank:
+		reason = "Requires unit level %d or combat rank %d." % [level, rank]
+	elif int(factions[0]["tech_tier"]) < tier:
+		reason = "Requires tribal tech tier %d." % tier
+	elif not can_afford(0, costs):
+		var missing := PackedStringArray()
+		var resources: Dictionary = factions[0]["resources"]
+		for key: String in costs:
+			var shortage := float(costs[key]) - float(resources.get(key, 0.0))
+			if shortage > 0.0:
+				missing.append("%s %s" % [str(snappedf(shortage, 0.01)), key])
+		reason = "Missing %s." % ", ".join(missing)
+	return {"ok": reason.is_empty(), "reason": reason, "tier": tier, "costs": costs, "kit": kit}
+
+
+func upgrade_tribesman_gear(unit: Node) -> bool:
+	var upgrade := can_upgrade_tribesman_gear(unit)
+	if upgrade["ok"] != true or not spend_resources(0, upgrade["costs"], false, false):
+		return false
+	var tier: int = upgrade["tier"]
+	var kit: Dictionary = upgrade["kit"]
+	unit.gear_upgrade_tier = tier
+	unit.weapon_tier = tier
+	unit.equip_loadout(kit["equipped_weapon_id"], kit["equipped_armor_id"], kit)
+	resources_changed.emit(0)
+	push_log("%s equipped a tier %d kit." % [unit.unit_name, tier], "success")
+	return true
+
+
+func upgrade_all_eligible_tribesmen() -> int:
+	var count := 0
+	for unit: Node in get_faction_units(0):
+		if upgrade_tribesman_gear(unit):
+			count += 1
+	return count
+
+
 func _can_equip_player_unit(unit: Node) -> bool:
+	return _is_player_gear_candidate(unit) and (unit.is_leader or unit.gear_upgrade_tier == 0)
+
+
+func _is_player_gear_candidate(unit: Node) -> bool:
 	return (is_instance_valid(unit) and unit.is_inside_tree() and not unit.is_queued_for_deletion()
 		and unit.has_method("equip_loadout") and unit.get("faction_id") == 0 and factions.has(0)
 		and not unit.is_dead and not unit.is_child)
@@ -1388,7 +1486,7 @@ func can_afford(faction_id: int, costs: Dictionary, is_building: bool = false) -
 	return true
 
 
-func spend_resources(faction_id: int, costs: Dictionary, is_building: bool = false) -> bool:
+func spend_resources(faction_id: int, costs: Dictionary, is_building: bool = false, notify: bool = true) -> bool:
 	if not can_afford(faction_id, costs, is_building):
 		return false
 	var res: Dictionary = factions[faction_id]["resources"]
@@ -1403,7 +1501,7 @@ func spend_resources(faction_id: int, costs: Dictionary, is_building: bool = fal
 			req = ceilf(req * discount)
 		res[k] = maxf(0.0, float(res.get(k, 0.0)) - req)
 		daily_report.record_spend(faction_id, str(k), req)
-	if faction_id == 0:
+	if faction_id == 0 and notify:
 		resources_changed.emit(faction_id)
 	return true
 

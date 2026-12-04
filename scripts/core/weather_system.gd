@@ -100,17 +100,14 @@ func roll_for_day(campaign_seed: int, day_count: int, season_idx: int) -> int:
 static func terrain_hazard_speed_mult(state: Node, unit: Node, world_pos: Vector3) -> float:
 	if state == null or state.valley_layout == null or not is_instance_valid(unit):
 		return 1.0
-	var reg: String = state.valley_layout.region_at(Vector2(world_pos.x, world_pos.z))
-	if reg != "marsh":
+	if unit.get("lineage") == GameData.Lineage.FEN_TIDAL and unit.get("is_caveman") != true:
 		return 1.0
-	var lin: int = int(unit.get("lineage"))
-	if lin == GameData.Lineage.FEN_TIDAL and not (unit.get("is_caveman") == true):
-		return 1.0
-	# Only slow inside low-lying wet silt pockets (deterministic spatial patches)
+	# Only slow inside deterministic wet silt pockets in the authored marsh.
 	var patch := sin(world_pos.x * 0.065) * cos(world_pos.z * 0.065)
-	if patch > 0.35:
-		return MARSH_BOG_SLOW_MULT
-	return 1.0
+	if patch <= 0.35 or state.valley_layout.source.region_at(Vector2(world_pos.x, world_pos.z)) != "marsh":
+		return 1.0
+	var footwear: Dictionary = GameData.FEET_DEFS.get(unit.get("equipped_feet_id"), {})
+	return lerpf(MARSH_BOG_SLOW_MULT, 1.0, float(footwear.get("bog_resistance", 0.0)))
 
 
 ## Evaluates whether a world position in Embercrest Badlands is inside an active volcanic ember vent pulse.

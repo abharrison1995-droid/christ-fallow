@@ -248,6 +248,8 @@ func run() -> void:
 	press(hud._drawer_content, "Crafting")
 	await frames()
 	check(hud._drawer_views["COLONY"]._queue_label != null, "crafting queue renders")
+	check(_has_label_containing(hud._drawer_content, "Armor by zone"), "Chieftain armory shows all four armor zones")
+	await screenshot("07b-chieftain-armory")
 	check(button_in(hud._drawer_content, "Enlighten Captive") == null, "Enlighten Captive starts disabled with zero captives")
 	_game.factions[0]["captured_cavemen"] = 1
 	await frames(26)
@@ -271,6 +273,7 @@ func run() -> void:
 	check(not hud._inspector_panel.visible and not _game.is_paused, "Escape closes UnitInspector without pausing")
 	hud.inspect_unit(_game.get_faction_leader(0))
 	await frames()
+	await screenshot("07c-chieftain-inspector")
 	var weapon_option: OptionButton = hud._inspector_panel._insp_weapon_opt
 	var inspector_rect: Rect2 = hud._inspector_panel.get_global_rect()
 	check(weapon_option.is_visible_in_tree() and not inspector_rect.intersects(hud._minimap_panel.get_global_rect())
@@ -424,7 +427,15 @@ func run() -> void:
 	_game.tutorial_step = 3
 	key(KEY_B)
 	await frames()
-	check(build_drawer.get_selected_building() == "SLEEPING_HUT" and build_drawer.get_recommended_building() == "SLEEPING_HUT" and build_drawer.is_place_action_highlighted(), "BuildDrawer re-recommends Sleeping Hut cleanly after F10 reset")
+	check(build_drawer.get_selected_building() == "WEAPON_BENCH" and build_drawer.get_recommended_building() == "WEAPON_BENCH"
+		and build_drawer.is_place_action_highlighted(), "F10 reset recommends the Weapon Crafting Station for an unarmed Chieftain")
+	_game.get_faction_leader(0).equip_loadout("WOODEN_CLUB")
+	key(KEY_ESCAPE)
+	await frames()
+	key(KEY_B)
+	await frames()
+	check(build_drawer.get_selected_building() == "SLEEPING_HUT" and build_drawer.get_recommended_building() == "SLEEPING_HUT"
+		and build_drawer.is_place_action_highlighted(), "BuildDrawer recommends Sleeping Hut after the opening weapon is equipped")
 	key(KEY_ESCAPE)
 	await frames()
 	key(KEY_ESCAPE)

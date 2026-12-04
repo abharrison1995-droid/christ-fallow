@@ -18,6 +18,7 @@ var _left_pivot: Node3D = null
 var _spear_mount: Node3D = null
 var _tool_mount: Node3D = null
 var _javelin_mount: Node3D = null
+var _offhand_mount: Node3D = null
 var _jav_base_pos: Vector3 = Vector3(0.01, 0.03, -0.16)
 
 var _built_faction_id: int = -999
@@ -25,6 +26,7 @@ var _built_lineage: int = -999
 var _built_tier: int = -1
 var _built_weapon_id: String = ""
 var _built_armor_id: String = ""
+var _built_offhand_id: String = ""
 
 var _bob_time: float = 0.0
 var _idle_time: float = 0.0
@@ -62,7 +64,8 @@ func has_stale_gear(leader: Node) -> bool:
 	var tier: int = maxi(1, int(leader.get("weapon_tier")))
 	var w_id: String = leader.get_equipped_weapon_id() if leader.has_method("get_equipped_weapon_id") else str(leader.get("equipped_weapon_id"))
 	var a_id: String = leader.get_equipped_armor_id() if leader.has_method("get_equipped_armor_id") else str(leader.get("equipped_armor_id"))
-	return fid != _built_faction_id or eff_lin != _built_lineage or tier != _built_tier or w_id != _built_weapon_id or a_id != _built_armor_id
+	var offhand_id: String = leader.get_equipped_offhand_id() if leader.has_method("get_equipped_offhand_id") else "NONE"
+	return fid != _built_faction_id or eff_lin != _built_lineage or tier != _built_tier or w_id != _built_weapon_id or a_id != _built_armor_id or offhand_id != _built_offhand_id
 
 
 func setup_for_leader(leader: Node) -> void:
@@ -87,6 +90,7 @@ func setup_for_leader(leader: Node) -> void:
 	_built_tier = tier
 	_built_weapon_id = w_id
 	_built_armor_id = a_id
+	_built_offhand_id = leader.get_equipped_offhand_id() if leader != null and leader.has_method("get_equipped_offhand_id") else "NONE"
 	_idle_settled = false
 	_clear_children()
 
@@ -125,7 +129,7 @@ func setup_for_leader(leader: Node) -> void:
 		w_glb = str(wdef.get("offhand_glb", "res://assets/models/gear/archer/bow.glb"))
 	var w_tier: int = maxi(tier, 3) if eff_w_id == "OBSIDIAN_CLEAVER" else tier
 	var is_spear_like: bool = eff_w_id in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN", ""]
-	if eff_w_id in ["UNARMED", "WOODEN_CLUB"]:
+	if eff_w_id == "UNARMED" or (eff_w_id == "WOODEN_CLUB" and not ResourceLoader.exists(w_glb, "PackedScene")):
 		_spear_mount = Node3D.new()
 		if eff_w_id == "WOODEN_CLUB":
 			MeshFactory.build_wooden_club(_spear_mount).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -168,6 +172,15 @@ func setup_for_leader(leader: Node) -> void:
 	_left_pivot.rotation_degrees = _REST_LEFT_ROT
 	add_child(_left_pivot)
 	_build_forearm(_left_pivot, skin_mat, cuff_mat, strap_mat, -1.0, armored, unarmed)
+	var offhand: Dictionary = GameData.OFFHAND_DEFS.get(_built_offhand_id, {})
+	var offhand_path: String = wdef["offhand_glb"] if w_id == "FLINT_DIRK" else str(offhand.get("glb_path", ""))
+	if not offhand_path.is_empty():
+		_offhand_mount = _load_gear_or_fallback(offhand_path, trim_col, tier, false)
+		_offhand_mount.name = "LeftHandGear"
+		_offhand_mount.position = Vector3(0.01, 0.035, -0.12)
+		_offhand_mount.rotation_degrees = Vector3(-36.0, -10.0, -4.0) if w_id == "FLINT_DIRK" else Vector3(-27.0, -20.0, 12.0)
+		_offhand_mount.scale = Vector3.ONE * (0.78 if w_id == "FLINT_DIRK" else 0.60)
+		_left_pivot.add_child(_offhand_mount)
 
 	if w_id in GameData.JAVELIN_THROW_WEAPONS:
 		_javelin_mount = _load_gear_or_fallback(
@@ -279,6 +292,8 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 	if _tool_mount != null:
 		_tool_mount.visible = working
 
+	if _offhand_mount != null:
+		_offhand_mount.visible = not airborne and not working and (hide_javelin or _action_name != "JAVELIN")
 	if _javelin_mount != null:
 		_javelin_mount.visible = not hide_javelin
 		if javelin_reloading and not hide_javelin:
@@ -558,3 +573,4 @@ func _clear_children() -> void:
 	_spear_mount = null
 	_tool_mount = null
 	_javelin_mount = null
+	_offhand_mount = null
