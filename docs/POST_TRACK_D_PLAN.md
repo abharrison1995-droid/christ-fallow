@@ -280,6 +280,25 @@ The approved follow-up is complete and verified on `overhaul`.
 - **Deep Dwellers (`deep-dwellers`):** Stage `Deeproot` and `Gloomcap` kits (matching adult/child portraits + Phase 5's shared elder lookup, `deep shiv`, `gloom club`) starting with one peaceful-vs-retreat encounter on existing feral/Cave-Kin rules; keep children noncombat and preserve recruited appearance on load.
 - **Verification:** New `verify_cave_expedition.gd` (entry/exit, torch fuel & `Hand.L` swap, save/load inside cave + safe fallback, flood cycle, cave wildlife, Deep Dweller encounter) + `verify_campaign_save.gd`, `verify_audio_system.gd`, `verify_first_person_pov.gd`, `verify_glb_assets.gd`, `check_binary_budget.ps1`.
 
+### 8.3 Approved Hollow Jaw interior redesign
+
+![Approved top-down layout for Hollow Jaw Bone Cave](design/hollow-jaw-approval-map.png)
+
+The overworld entrance remains the entry and retreat point. Rebuild the playable interior around this route:
+
+1. **Entrance descent.** A bending walk-in passage introduces the torch, light enemies, a small flint cache, and return markings.
+2. **Bone Hall.** A tall opening chamber holds the first group fight, the Giant Bat overhead, and an ember pit. The optional Deep Dweller alcove branches off here for a peaceful approach or withdrawal. Children stay outside combat.
+3. **Flood passage.** The floodable low ford and raised rock shelf connect the same banks. The raised crossing remains usable throughout the flood cycle. An optional squeeze rejoins the low route.
+4. **Alpha den.** The cave lion alpha and a few light enemies occupy a chamber with room to retreat.
+5. **Shrine cavern.** The final fight takes place in the largest chamber, with room to circle, a painted shrine, a reward and a Chronicle entry. Winning opens a shortcut back to the existing overworld entrance.
+
+Review a walkable blockout in first and third person before authoring the full art pass. Use the Splitstone palette for new fractured rock meshes, carry approved lights and dressing forward where they fit, and review one finished chamber before dressing the rest. The torch occupies the first-person left hand without displaying the idle spare javelin alongside it. Keep the bat and review the bear's forelegs, paw placement, gait and swipe in game before confirming it as the shrine boss.
+
+### 8.4 Opening tutorial cavern follow-up
+
+Plan a separate cavern for the opening sequence. The player learns basic combat, acquires their first weapons, defeats an introductory boss, levels up from that victory, and then hires their first tribesman. Connect these milestones to the existing Awakening Guide, combat, progression and recruitment systems. Decide the tutorial cavern's layout, boss and transition to the valley during its own design pass.
+
+
 ---
 
 ## 9. Phase 8 — Round 1/2 Release 06 (Outdoor Sites, Routes & War Camps — Modular Sub-Releases)
