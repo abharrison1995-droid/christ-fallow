@@ -8,7 +8,6 @@ const Regions := ["home", "forest", "shore", "ridge", "badlands", "canyon", "pea
 const FACTION_TINT := Color("4e8fab")
 var _factory: Node
 var _style_count := 0
-var _checks := 0
 
 
 func _run() -> void:
@@ -222,7 +221,7 @@ func _render_gallery() -> void:
 
 
 func _check(condition: bool, message: String) -> bool:
-	_checks += 1
+	# The parent counts the check in its shared _checks.
 	if condition:
 		print("PASS ", message)
 	return super._check(condition, message)
