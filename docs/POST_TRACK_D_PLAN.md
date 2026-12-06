@@ -298,7 +298,7 @@ The [Hollow Jaw playtest follow-up](design/HOLLOW_JAW_PLAYTEST_FOLLOWUP.md) deta
 
 ### 8.4 Opening tutorial cavern follow-up
 
-Plan a separate cavern for the opening sequence. The player learns basic combat, acquires their first weapons, defeats an introductory boss, levels up from that victory, and then hires their first tribesman. Connect these milestones to the existing Awakening Guide, combat, progression and recruitment systems. Decide the tutorial cavern's layout, boss and transition to the valley during its own design pass.
+Plan a separate cavern for the opening sequence. The player learns basic combat, acquires their first weapons, defeats an introductory boss, levels up from that victory, and then hires their first tribesman. Connect these milestones to the existing Awakening Guide, combat, progression and recruitment systems. Decide the tutorial cavern's layout, boss and transition to the valley during its own design pass. The [opening cavern design pass](design/OPENING_CAVERN_DESIGN.md) proposes the Waking Hollow route, boss options and transition for owner review.
 
 
 ---

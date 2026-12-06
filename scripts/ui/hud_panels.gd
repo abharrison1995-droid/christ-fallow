@@ -456,6 +456,7 @@ static func build_tutorial_panel(hud: Control) -> void:
 	hdr.add_child(hud._tutorial_title)
 
 	var skip_btn := Button.new()
+	hud._tutorial_skip = skip_btn
 	skip_btn.text = "Skip"
 	skip_btn.tooltip_text = "Hide guide (your early Peace Buffer before bandit attacks remains active)"
 	skip_btn.pressed.connect(func():
@@ -1120,13 +1121,23 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 			var rem: int = ceili(GameState.bandit_grace_remaining)
 			var mins: int = rem / 60
 			var secs: int = rem % 60
-			hud._grace_label.text = "Peace Buffer: %d:%02d" % [mins, secs]
+			hud._grace_label.text = ("Peace Buffer: %d:%02d · waiting" if GameState.is_world_held() else "Peace Buffer: %d:%02d") % [mins, secs]
 			hud._grace_label.add_theme_color_override("font_color", Color(0.49, 0.88, 0.96) if rem > 30 else Color(1.0, 0.72, 0.35))
 		else:
 			hud._grace_label.text = "Raiders Active"
 			hud._grace_label.add_theme_color_override("font_color", Color(0.98, 0.48, 0.40))
 
 	if hud._objective_label == null:
+		return
+	var opening = GameState.opening_cavern()
+	if opening != null and opening.is_pending():
+		# The Waking Hollow owns the opening objective until the tribe founds its home.
+		var next_step := ""
+		for row: Dictionary in opening.objective_rows():
+			if row.get("done") != true:
+				next_step = str(row.get("text", ""))
+				break
+		hud._objective_label.text = "Objective: %s." % next_step if not next_step.is_empty() else "Objective: The Waking Hollow."
 		return
 	var wild_left: int = GameState.get_faction_units(-1, true).size()
 	if f0.get("is_founded") != true:
@@ -1187,6 +1198,21 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 	sync_tutorial_highlights(hud)
 	if hud._tutorial_panel == null or not GameState.factions.has(0):
 		return
+	var cavern: Node = GameState.opening_cavern()
+	if cavern != null and cavern.is_pending() and not GameState.tutorial_skipped:
+		# The opening objective card: five steps that tick off as the player completes them.
+		hud._tutorial_panel.visible = true
+		hud._tutorial_panel.offset_bottom = hud._tutorial_panel.offset_top + 200.0
+		hud._tutorial_title.text = "The Waking Hollow"
+		hud._tutorial_skip.tooltip_text = "Skip the Waking Hollow: move outside with its rewards (asks first)"
+		hud._tutorial_body.text = cavern.current_hint()
+		var lines: PackedStringArray = []
+		for row: Dictionary in cavern.objective_rows():
+			lines.append("[%s] %s" % ["x" if row["done"] == true else " ", str(row["text"])])
+		hud._tutorial_progress.text = "\n".join(lines)
+		return
+	hud._tutorial_panel.offset_bottom = hud._tutorial_panel.offset_top + 130.0
+	hud._tutorial_skip.tooltip_text = "Hide guide (your early Peace Buffer before bandit attacks remains active)"
 	if GameState.tutorial_completed or GameState.tutorial_skipped:
 		hud._tutorial_panel.visible = false
 		return

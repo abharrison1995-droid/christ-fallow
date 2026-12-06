@@ -239,6 +239,9 @@ func _process(delta: float) -> void:
 	wound_visual_time += delta
 	_combat_music_timer = maxf(0.0, _combat_music_timer - delta)
 	_revolt_stagger_cd = maxf(0.0, _revolt_stagger_cd - delta)
+	if is_world_held():
+		_tick_held_opening(delta)
+		return
 	activity_registry.tick(delta)
 	ArenaRules.tick_bout(self, delta)
 	shrines.tick(self, delta)
@@ -294,6 +297,59 @@ func _process(delta: float) -> void:
 
 	time_changed.emit(time_of_day, day_count, current_phase)
 	_sync_campaign_music()
+
+
+## The Waking Hollow holds the clock at 07:30 on Day 1: no time, Peace Buffer, raids, rival
+## timers or colony simulation advance until the chieftain leaves the cave.
+func _tick_held_opening(delta: float) -> void:
+	_guide_refresh_remaining -= delta
+	if _guide_refresh_remaining <= 0.0:
+		_guide_refresh_remaining = 0.35
+		AwakeningGuide.advance(self)
+	if map_exploration.enabled:
+		_map_sight_remaining -= delta
+		if _map_sight_remaining <= 0.0:
+			_refresh_map_sight()
+	time_changed.emit(time_of_day, day_count, current_phase)
+	_sync_campaign_music()
+
+
+func opening_cavern() -> Node:
+	if not is_instance_valid(world_node):
+		return null
+	var cavern: Variant = world_node.get("opening_cavern")
+	return cavern as Node if is_instance_valid(cavern) else null
+
+
+## True while the opening cavern holds the valley clock and simulation.
+func is_world_held() -> bool:
+	var cavern := opening_cavern()
+	return cavern != null and cavern.holds_world()
+
+
+## The isolated interior the chieftain is in (the Waking Hollow or Hollow Jaw), else Hollow Jaw's
+## manager, which reports itself inactive. Null before the world exists.
+func active_interior() -> Node:
+	var cavern := opening_cavern()
+	if cavern != null and cavern.is_active():
+		return cavern
+	if not is_instance_valid(world_node):
+		return null
+	var cave: Variant = world_node.get("cave_expedition")
+	return cave as Node if is_instance_valid(cave) else null
+
+
+## The interior manager that owns a world point, or null when the point is in the valley.
+func interior_at(point: Vector3) -> Node:
+	var cavern := opening_cavern()
+	if cavern != null and cavern.is_cave_position(point):
+		return cavern
+	if not is_instance_valid(world_node):
+		return null
+	var cave: Variant = world_node.get("cave_expedition")
+	if is_instance_valid(cave) and cave.is_cave_position(point):
+		return cave as Node
+	return null
 
 
 func _tick_peace_buffer(delta: float) -> void:
@@ -371,10 +427,9 @@ func notify_map_alert(kind: String, pos: Vector3, label: String = "") -> void:
 func _refresh_map_sight() -> void:
 	if map_exploration.enabled:
 		map_exploration.update_sight(get_faction_units(0), get_faction_buildings(0, "WATCHTOWER", true))
-		if is_instance_valid(world_node):
-			var cave: Variant = world_node.get("cave_expedition")
-			if is_instance_valid(cave) and cave.is_active():
-				map_exploration.update_cave_sight(cave.map_focus())
+		var cave := active_interior()
+		if cave != null and cave.is_active():
+			map_exploration.update_cave_sight(cave.map_focus())
 		map_exploration.update_last_known_camps(self)
 		_map_sight_remaining = MAP_SIGHT_INTERVAL
 
@@ -413,7 +468,7 @@ func _use_campaign_world() -> bool:
 	return true
 
 
-func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = true, seed_value: int = 0) -> bool:
+func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = true, seed_value: int = 0, opening_cavern_start: bool = false) -> bool:
 	if not is_instance_valid(world_node) or not world_node.has_method("populate_new_world"):
 		push_log("The campaign world is unavailable.", "danger")
 		return false
@@ -427,6 +482,8 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	factions[5]["camp_position"] = WorldPlacement.nomad_camp(valley_nav, valley_layout, campaign_seed)
 	shrines.generate(self)
 	world_node.populate_new_world()
+	if opening_cavern_start and opening_cavern() != null:
+		opening_cavern().begin_new_campaign(get_faction_leader(0) as Node3D, player_controller)
 	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
 	_start_pipeline_warmup()
@@ -434,7 +491,8 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	if is_instance_valid(hud_controller):
 		hud_controller.activate_campaign()
 	_sync_campaign_music(0.8)
-	push_log("Approach wanderers and press E to recruit them.", "info")
+	if opening_cavern() == null or not opening_cavern().is_pending():
+		push_log("Approach wanderers and press E to recruit them.", "info")
 	return true
 
 
@@ -905,6 +963,12 @@ func note_awakening_order() -> void:
 
 func skip_awakening_guide() -> void:
 	if not game_active or tutorial_skipped or tutorial_completed:
+		return
+	var cavern := opening_cavern()
+	if cavern != null and cavern.is_pending():
+		cavern.skip_opening()
+		tutorial_skipped = true
+		push_log("Tutorial skipped. The Waking Hollow's spear, shield, Level 2 and first follower are yours; the Peace Buffer starts now.", "info")
 		return
 	tutorial_skipped = true
 	push_log("Tutorial skipped. Peace Buffer remains active until bandits arrive.", "info")
@@ -1609,9 +1673,9 @@ func get_faction_leader(faction_id: int) -> Node:
 
 
 func get_faction_world_anchor(faction_id: int) -> Vector3:
-	if faction_id == 0 and is_instance_valid(world_node):
-		var cave: Variant = world_node.get("cave_expedition")
-		if is_instance_valid(cave) and cave.is_active():
+	if faction_id == 0:
+		var cave := active_interior()
+		if cave != null and cave.is_active():
 			return cave.map_focus()
 	var leader := get_faction_leader(faction_id) as Node3D
 	if is_instance_valid(leader):
@@ -1793,6 +1857,11 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 			var cave_data: Dictionary = cave.serialize()
 			if not cave_data.is_empty():
 				save_payload["cave_expedition"] = cave_data
+		var cavern := opening_cavern()
+		if cavern != null:
+			var opening_data: Dictionary = cavern.serialize()
+			if not opening_data.is_empty():
+				save_payload["opening_cavern"] = opening_data
 	if player_leader_id > 0:
 		save_payload["player_leader_id"] = player_leader_id
 	if obsidian_cache_claimed:

@@ -134,6 +134,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 		return {}
 	if save.has("cave_expedition"):
 		save["cave_expedition"] = _unpack_cave_expedition(save["cave_expedition"])
+	if save.has("opening_cavern"):
+		save["opening_cavern"] = _unpack_opening_cavern(save["opening_cavern"])
 	if save.has("hours_awake") and (float(save["hours_awake"]) < 0.0 or float(save["hours_awake"]) > 24.0):
 		return {}
 	if save.has("last_settled_day") and int(save["last_settled_day"]) < 0:
@@ -444,6 +446,38 @@ static func _unpack_cave_expedition(raw: Variant) -> Dictionary:
 		"room_cycle_elapsed": clampf(float(cave.get("room_cycle_elapsed", 0.0)), 0.0, 86400.0),
 		"defeated_encounters": defeated,
 		"recruited_cave_kin_ids": recruited_kin,
+	}
+
+
+## The optional Waking Hollow block. An unusable block becomes {} (no opening). A pending opening
+## whose mouth position is lost keeps a non-finite mouth, and OpeningCavern treats it as completed.
+static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return {}
+	var cavern: Dictionary = raw
+	if not _matches(cavern, {
+		"state": TYPE_STRING, "active": TYPE_BOOL, "entered": TYPE_BOOL, "cache_taken": TYPE_BOOL,
+		"boss_defeated": TYPE_BOOL, "tribesman_taken": TYPE_BOOL, "left_cave": TYPE_BOOL,
+		"checkpoint": TYPE_INT, "mouth_yaw": TYPE_FLOAT,
+	}, false):
+		return {}
+	var state := str(cavern.get("state", ""))
+	if state not in ["pending", "completed", "skipped"]:
+		return {}
+	var mouth: Variant = _position(cavern.get("mouth_position", []))
+	var yaw := float(cavern.get("mouth_yaw", 0.0))
+	var left: bool = cavern.get("left_cave") == true or state != "pending"
+	return {
+		"state": state,
+		"active": cavern.get("active") == true and not left,
+		"entered": cavern.get("entered") == true or left,
+		"cache_taken": cavern.get("cache_taken") == true,
+		"boss_defeated": cavern.get("boss_defeated") == true,
+		"tribesman_taken": cavern.get("tribesman_taken") == true,
+		"left_cave": left,
+		"checkpoint": clampi(int(cavern.get("checkpoint", 0)), 0, 6),
+		"mouth_position": mouth if mouth is Vector3 else Vector3.INF,
+		"mouth_yaw": yaw if is_finite(yaw) else 0.0,
 	}
 
 

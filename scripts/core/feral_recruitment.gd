@@ -157,9 +157,19 @@ static func find_free_shack(state: Node, from_pos: Vector3) -> Node3D:
 	return best
 
 
+## The Waking Hollow's captive is the only tribesman taken in before the chieftain leaves the cave.
+static func opening_blocks_recruiting(state: Node) -> bool:
+	if state == null or not state.has_method("is_world_held") or not state.is_world_held():
+		return false
+	state.push_log("Others can wait. Take in the Waking Hollow's captive and leave the cave first.", "info")
+	return true
+
+
 static func offer_food(state: Node, feral: Node, rng_roll: float = -1.0) -> Dictionary:
 	if state == null or not is_instance_valid(feral) or feral.get("is_dead") == true:
 		return {"ok": false, "joined": false, "hostile": false, "reason": "invalid"}
+	if opening_blocks_recruiting(state):
+		return {"ok": false, "joined": false, "hostile": false, "reason": "opening"}
 	if not is_wild_feral(feral) or not (str(feral.feral_state) in ["roaming", "wary"]):
 		return {"ok": false, "joined": false, "hostile": false, "reason": "not_wary"}
 	if state.get_faction_units(0, true).size() >= state.get_max_population_cap(0):
@@ -253,6 +263,8 @@ static func subdue_feral(state: Node, feral: Node, attacker_faction: int = 0) ->
 static func deliver_to_shack(state: Node, feral: Node, shack: Node3D = null) -> Dictionary:
 	if state == null or not is_subdued_feral(feral):
 		return {"ok": false, "reason": "not_subdued"}
+	if opening_blocks_recruiting(state):
+		return {"ok": false, "reason": "opening"}
 	var target_shack: Node3D = shack if is_instance_valid(shack) else find_free_shack(state, (feral as Node3D).global_position)
 	if target_shack == null:
 		var any_shacks: Array = state.get_faction_buildings(0, "SHAMAN_SHACK", true)

@@ -99,9 +99,9 @@ func _physics_process(delta: float) -> void:
 	var prev_pos := global_position
 	velocity.y -= gravity * delta
 	var next_pos := prev_pos + velocity * delta
-	var cave: Node = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+	var cave: Node = GameState.interior_at(prev_pos)
 	var hit_ground := false
-	if is_instance_valid(cave) and cave.is_cave_position(prev_pos):
+	if cave != null:
 		if not cave.is_active():
 			queue_free()
 			return

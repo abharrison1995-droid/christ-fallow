@@ -613,8 +613,8 @@ func _reset_view() -> void:
 func _recentre_on_chieftain() -> void:
 	var leader := GameState.get_faction_leader(0) as Node3D
 	var focus_pos: Vector3 = leader.global_position if is_instance_valid(leader) else GameState.valley_layout.camp_position(0)
-	var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
-	if is_instance_valid(cave) and cave.is_active():
+	var cave: Node = GameState.active_interior()
+	if cave != null and cave.is_active():
 		focus_pos = cave.map_focus()
 	center_on_world(focus_pos)
 
@@ -921,8 +921,8 @@ func _refresh_route() -> void:
 		return
 	var leader := GameState.get_faction_leader(0) as Node3D
 	var origin: Vector3 = leader.global_position if is_instance_valid(leader) else GameState.valley_layout.camp_position(0)
-	var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
-	if is_instance_valid(cave) and cave.is_active():
+	var cave: Node = GameState.active_interior()
+	if cave != null and cave.is_active():
 		origin = cave.map_focus()
 	_route_cache = MapRoutePlanner.plan_route(GameState, origin, waypoint)
 	if _route_pill != null and _route_label != null:
@@ -1427,8 +1427,8 @@ func _draw_objective_and_leader(ui_scale: float) -> void:
 			_draw_map_label(o_screen, "Objective", font_sz, Look.GOLD, Vector2(-12, -8), false, true)
 	var leader := GameState.get_faction_leader(0) as Node3D
 	if is_instance_valid(leader):
-		var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
-		var in_cave: bool = is_instance_valid(cave) and cave.is_active()
+		var cave: Node = GameState.active_interior()
+		var in_cave: bool = cave != null and cave.is_active()
 		var leader_position: Vector3 = cave.map_focus() if in_cave else leader.global_position
 		var l_screen := world_to_map(leader_position)
 		if _inside_map(l_screen, 6.0):

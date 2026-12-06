@@ -81,8 +81,8 @@ func _draw() -> void:
 	var exploration := GameState.map_exploration
 	var leader := GameState.get_faction_leader(0) as Node3D
 	var focus: Vector3 = leader.global_position if is_instance_valid(leader) else geography.camp_position(0)
-	var cave_manager: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
-	var in_cave: bool = is_instance_valid(cave_manager) and cave_manager.is_active()
+	var cave_manager: Node = GameState.active_interior()
+	var in_cave: bool = cave_manager != null and cave_manager.is_active()
 	if in_cave:
 		focus = cave_manager.map_focus()
 	_view_center = Vector2(focus.x, focus.z)

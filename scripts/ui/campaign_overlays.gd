@@ -15,6 +15,7 @@ var _confirmation: Control
 var _confirmation_from_pause := false
 var _pause_status: Label
 var _pause_resume: Button
+var _pause_checkpoint: Button
 var _conquest_first_choice: Button
 var _results_action: Button
 
@@ -104,6 +105,8 @@ func _build_pause_screen() -> void:
 	_pause_resume = _pause_action("Resume Campaign", toggle_pause, &"PrimaryButton")
 	_pause_action("Save Campaign   F9", save_campaign)
 	_pause_action("Load Campaign", _confirm_load)
+	_pause_checkpoint = _pause_action("Return to Last Checkpoint", return_to_checkpoint)
+	_pause_checkpoint.hide()
 	_pause_action("Settings", _open_settings)
 	_pause_action("Return to Title", _confirm_title)
 	_pause_status = Look.label("", &"QuietLabel")
@@ -117,6 +120,16 @@ func _pause_action(caption: String, action: Callable, style: StringName = &"Menu
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_pause_screen.content.add_child(button)
 	return button
+
+
+## Waking Hollow only: resume, then put the chieftain back at the start of the furthest room reached.
+func return_to_checkpoint() -> void:
+	var cavern: Node = GameState.opening_cavern()
+	if cavern == null or not cavern.is_active():
+		return
+	if _pause_screen.visible:
+		toggle_pause()
+	cavern.return_to_checkpoint()
 
 
 func save_campaign() -> void:
@@ -180,7 +193,13 @@ func confirm_shrine(id: String, leader: Node3D) -> void:
 	_show_confirmation(offer["title"], message, "Activate Shrine", func(): GameState.shrines.start(GameState, id, leader), 330.0)
 
 
-func _show_confirmation(title: String, message: String, caption: String, action: Callable, height: float = 260.0) -> void:
+func confirm_opening_skip(action: Callable) -> void:
+	_show_confirmation("Skip the Waking Hollow?",
+		"You'll be moved outside with the spear and shield, Level 2 and one follower. This can't be undone.",
+		"Skip the cave", action, 250.0, "Keep playing")
+
+
+func _show_confirmation(title: String, message: String, caption: String, action: Callable, height: float = 260.0, cancel_caption: String = "Cancel") -> void:
 	_confirmation_from_pause = _pause_screen.visible
 	_pause_screen.hide()
 	_confirmation = Overlay.new()
@@ -189,7 +208,7 @@ func _show_confirmation(title: String, message: String, caption: String, action:
 	var description := Look.label(message, &"QuietLabel")
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_confirmation.content.add_child(description)
-	var cancel := Look.button("Cancel", _close_confirmation)
+	var cancel := Look.button(cancel_caption, _close_confirmation)
 	_confirmation.footer.add_child(cancel)
 	_confirmation.footer.add_child(Look.button(caption, func():
 		_close_confirmation()
@@ -640,5 +659,7 @@ func toggle_pause() -> void:
 	else:
 		cover_requested.emit()
 		_pause_status.text = ""
+		var cavern: Node = GameState.opening_cavern()
+		_pause_checkpoint.visible = cavern != null and cavern.is_active()
 		_pause_screen.show()
 		_pause_resume.grab_focus()

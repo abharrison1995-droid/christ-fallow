@@ -267,7 +267,11 @@ static func _sync_leader_nameplate(unit: CharacterBody3D) -> void:
 		unit.add_child(unit._leader_nameplate)
 	var lin: int = GameData.resolve_effective_lineage(unit.lineage, unit.is_caveman)
 	var height := float(GameData.LINEAGE_DATA[lin]["height_scale"])
-	unit._leader_nameplate.position.y = 2.35 * height + 0.6 + unit._rider_lift
+	# The player's own Chieftain is always on screen: a small plate of fixed screen size keeps the view ahead
+	# clear, even with the camera close behind in a cave.
+	unit._leader_nameplate.fixed_size = unit.faction_id == 0
+	unit._leader_nameplate.pixel_size = 0.0016 if unit.faction_id == 0 else 0.014
+	unit._leader_nameplate.position.y = 2.35 * height + (0.45 if unit.faction_id == 0 else 0.6) + unit._rider_lift
 	var tint: Color = GameData.FACTION_COLORS.get(unit.faction_id, Look.GOLD)
 	unit._leader_nameplate.modulate = tint.lightened(0.5)
 	unit._leader_nameplate.text = "%s %s\n%s" % [identity[0], unit.unit_name, identity[1]]

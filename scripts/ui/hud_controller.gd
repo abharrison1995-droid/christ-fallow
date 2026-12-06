@@ -67,6 +67,7 @@ var _tutorial_panel: PanelContainer = null
 var _tutorial_title: Label = null
 var _tutorial_body: Label = null
 var _tutorial_progress: Label = null
+var _tutorial_skip: Button = null
 var _highlighted_hud_tab: String = ""
 var _highlight_style: StyleBoxFlat = null
 
@@ -672,6 +673,14 @@ func _build_tutorial_panel() -> void:
 
 
 func _on_skip_tutorial_pressed() -> void:
+	var cavern: Node = GameState.opening_cavern()
+	if cavern != null and cavern.is_pending() and not GameState.tutorial_skipped:
+		_overlays.confirm_opening_skip(_apply_skip_tutorial)
+		return
+	_apply_skip_tutorial()
+
+
+func _apply_skip_tutorial() -> void:
 	GameState.skip_awakening_guide()
 	_tutorial_panel.hide()
 	_sync_tutorial_highlights()

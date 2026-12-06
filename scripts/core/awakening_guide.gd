@@ -104,6 +104,27 @@ static func get_objective_target(state) -> Dictionary:
 		return empty_result
 
 	var step: int = int(state.tutorial_step)
+	# The Waking Hollow's objective card leads until the chieftain has left the cave and founded a home.
+	var opening: Node = state.opening_cavern() if state.has_method("opening_cavern") else null
+	if opening != null and opening.is_pending():
+		if opening.get("left_cave") != true:
+			var opening_target := empty_result.duplicate()
+			opening_target["active"] = true
+			# Step 0: no Awakening Guide step is live yet, so the beacon never borrows the "[E] Harvest" prompt.
+			opening_target["step"] = 0
+			opening_target["opening"] = true
+			opening_target["hint"] = opening.current_hint()
+			var mouth: Vector3 = opening.mouth_target()
+			if not opening.is_active() and mouth.is_finite():
+				opening_target["position"] = mouth
+				opening_target["has_position"] = true
+			elif opening.is_active():
+				var leader_now: Node = state.get_faction_leader(0)
+				if is_instance_valid(leader_now):
+					opening_target["pointer_position"] = opening.route_waypoint((leader_now as Node3D).global_position)
+			return opening_target
+		if state.factions[0].get("is_founded") != true:
+			step = 2
 	var leader: Node = state.get_faction_leader(0)
 	var camp_pos: Vector3 = state.factions[0].get("camp_position", state.valley_layout.camp_position(0))
 	var ref_pos: Vector3 = (leader as Node3D).global_position if is_instance_valid(leader) else camp_pos

@@ -1171,11 +1171,9 @@ func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
 	return CameraRig._get_ground_mouse_pos(self, screen_pos)
 
 
+## The interior the chieftain is in (Waking Hollow or Hollow Jaw), else Hollow Jaw's inactive manager.
 func _cave_expedition() -> Node:
-	if not is_instance_valid(GameState.world_node):
-		return null
-	var cave: Variant = GameState.world_node.get("cave_expedition")
-	return cave as Node if is_instance_valid(cave) else null
+	return GameState.active_interior()
 
 
 func _update_blueprint_ghost() -> void:
@@ -1920,6 +1918,9 @@ func _try_interact_or_harvest() -> void:
 	if cave != null:
 		if cave.is_active():
 			cave.interact(leader_unit, self)
+			return
+		var opening := GameState.opening_cavern()
+		if opening != null and opening.try_interact_outside(leader_unit, self):
 			return
 		if cave.try_interact_outside(leader_unit, self):
 			return

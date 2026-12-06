@@ -1,0 +1,190 @@
+# Opening tutorial cavern — design
+
+> **Status: Design approved by the owner (6 Dec 2026), with changes. Phase 1 (walkable blockout) is built and awaits Owner playtest A.** This covers [roadmap §8.4](../POST_TRACK_D_PLAN.md#84-opening-tutorial-cavern-follow-up). The owner's decisions are recorded in [§8](#8-owner-decisions).
+
+## 1. Brief
+
+> Plan a separate cavern for the opening sequence. The player learns basic combat, acquires their first weapons, defeats an introductory boss, levels up from that victory, and then hires their first tribesman.
+
+Owner direction (6 Dec 2026):
+
+> New Game starts just outside the cave, with explicit instructions to enter the cave, defeat the Alpha, Bone-Tooth, take in a tribesman, leave the cave, and found your own place wherever you wish. Hiring opens a voiced dialogue with the captive. Once the tribesman is hired, a short tutorial shows the buttons that command them, and it says that not every tribesman is this desperate.
+
+The cavern ties these beats to systems that already exist:
+
+| Beat | Existing system |
+| --- | --- |
+| Gathering | Manual `[E]` harvests (`tutorial_harvest_count`) |
+| Basic combat | Fists, pebble throw, guard and stamina from O18 and Post-Track D Phase 3 |
+| First weapons | The Stone Spear and Wood Shield equipment items |
+| Level-up | `GameState.award_milestone_xp()`. The first threshold is 100 XP (`PerkSystem.LEVEL_XP[0]`). |
+| First tribesman | `FeralRecruitment` captive and join paths, and `VillagerPortraits` for the dialogue |
+| Commanding | Warband orders (`HUDDrawers.TACTICAL_ORDER_SPECS`: Follow, Hold, Charge, Retreat, Guard) and Colony roles |
+| Founding | The Campfire, which can already be placed anywhere valid in the valley |
+
+## 2. The opening
+
+New Game puts the Chieftain **just outside the mouth of the Waking Hollow**, on the edge of the Awakening clearing. An opening objective card lists five steps, and each one ticks off as the player completes it:
+
+1. **Enter the cave**
+2. **Defeat Bone-Tooth, the Alpha of the Hollow**
+3. **Take in a tribesman**
+4. **Leave the cave**
+5. **Found your own place, wherever you wish:** light a Campfire anywhere in the valley
+
+The player leaves the cave armed, at Tribal Level 2, with one follower who already knows how to take orders. There is no fixed place to settle: the Campfire works anywhere the build rules allow, and the guide's text says so.
+
+**The clock:** Day 1 holds at 07:30 from New Game until the player leaves the cave, so the Peace Buffer, rival timers and rations start on emergence. The player can step back outside before finishing; the clock stays held, and the objective card keeps pointing at the cave.
+
+## 3. Route
+
+![Waking Hollow route](opening-cavern-proposal-map.svg)
+
+The route is about 150 m long and takes 8–12 minutes. It is linear, with no flooding and no torch. Embers, glow fungus and daylight cracks light it, so the Hollow Jaw torch loan stays unique to the expedition. It uses the Splitstone rock and shader language from Hollow Jaw.
+
+| # | Room | Teaches | Content |
+| --- | --- | --- | --- |
+| 0 | **Cave Mouth** (outside) | Look, move, the objective card | The New Game spawn. A short pan shows the mouth, and the card says to go in. The first Chronicle entry is "Awoke before the Waking Hollow". |
+| 1 | **Waking Hollow** | Interact, gathering | Cold embers and three gatherables (cave forage, a flint nodule and deadwood). They count toward the guide's harvest goal. |
+| 2 | **Crawl Run** | Crouch, fists, guard, pebble throw | A low lip forces a crouch. One weak foe teaches fists, guard and the pebble throw (`F`). This could be a small cave hyena whelp scaled from the existing rig, or the Giant Bat on a short leash. |
+| 3 | **Fallen Hunter** | Equip, attack, block, javelin throw | A dead hunter's remains hold the first weapons: a **Stone Spear** and a **Wood Shield**. A hide target teaches the javelin throw. The Weapon Crafting Station is later where weapons are *made*. |
+| 4 | **Trial Gallery** | Circling, guard against two foes, stamina | Two light foes attack at once. Across a chasm, the player sees the captive behind a bone fence. |
+| 5 | **Boss Den** | Reading tells, dodging, punishing recovery | Bone-Tooth fights in a round den, with pillars that break his line of approach. Downing him awards a one-time milestone of about 100 XP, which reaches **Tribal Level 2** and shows the existing level-up toast. His **loot bundle** holds 5 Food and a hide. |
+| 6 | **Captive Pen** | Dialogue and hiring, then commanding | A bone gate opens after the boss. Interacting with the captive opens the hiring dialogue ([§5](#5-the-captive-dialogue)). After the hire, the command tutorial runs here ([§6](#6-command-tutorial)). |
+| 7 | **Exit Slope** | Transition | A rising tunnel comes out on the hillside beside the original mouth. A short daylight reveal shows the valley, and a rockfall seals the cavern behind the player. The old mouth stays as a small sealed landmark. |
+
+## 4. The Alpha: Bone-Tooth
+
+Bone-Tooth is a feral exile champion who holds the captive. He teaches block, parry and guard-break, which carry straight into raids and O18 tactical combat. He gives the hiring beat a story reason. He is beaten by being downed (O17 subdue), so the fight never needs a killing blow.
+
+- **Cost:** the existing human rig, gear and tactical AI. No new GLB.
+- **Scripted phases:** a spear-thrust tell, a shield-bash guard break, and a stagger window at low health.
+- **Afterwards:** he flees through a crack once downed, and his loot bundle stays behind for the player to pick up with Interact.
+
+Old Grin (a hyena matriarch) and a young cave bear were considered and set aside. Hyenas already appear five times in Hollow Jaw, and a bear would pre-empt the Hollow Jaw shrine guardian.
+
+## 5. The captive dialogue
+
+Interacting with the captive, by click or the Interact key, opens a dialogue box. The box shows the captive's portrait and name. World input pauses while it is open, and the valley clock is already held.
+
+The captive speaks one voiced caveman line, which is also shown as text:
+
+> "Christ chap, you've caught me in a bit of a predicament."
+
+The player has two replies:
+
+| Reply | Result |
+| --- | --- |
+| **Join me** (3 Food) | Spends the Food, frees the captive and adds them to Faction 0. Acceptance is guaranteed. The button shows the cost and is disabled, with the reason, until the player holds 3 Food from Bone-Tooth's loot. |
+| **Leave them for the velociraptors** | Closes the dialogue. The captive stays bound, and the player can talk to them again before leaving. If the player leaves the cave without them, the rockfall seals the cave, the Chronicle notes it, and the guide's follower step points to roaming ferals instead. The opening never blocks progress. |
+
+**Voice line:** a new short OGG clip of a gruff caveman read, made with the same pipeline as the existing `r1_minimax_voice_*` grunts. It plays through `SoundManager` on the voice bus with Preferences volumes, and the text stays on screen for players with audio off.
+
+## 6. Command tutorial
+
+As soon as the tribesman joins, a short step-by-step card teaches commanding. Every key shown comes from the live Preferences bindings, and each order also works from its HUD button:
+
+1. **Select your tribesman**: click them or open the Inspector.
+2. **Follow** (`F1`): they walk at your heel.
+3. **Hold Position** (`F2`): they stay put. Walk away to see it.
+4. **Charge** (`F3`), **Retreat** (`F4`) and **Guard Base** (`F6`): described, with a note on when each is useful.
+5. **Roles** (`[C]` Colony): once you have founded a camp, you can assign them a job.
+
+The card has to complete Follow and Hold to finish. Those set the guide's existing "ordered" flag.
+
+It ends with this note:
+
+> Not every tribesman is this desperate. Roaming ferals in the valley are wary. Most take several Food offerings before they trust you, or you can subdue them and win them over at a Shaman Shack.
+
+The note matches the current rules: a first offer has a 35% chance, each further offer adds 20%, and the third is guaranteed.
+
+## 7. Awakening Guide changes
+
+The opening objective card covers the cavern. The guide then continues:
+
+- **Step 1 (harvest):** complete from the cavern gathers.
+- **Step 2:** becomes "Found your own place" (light a Campfire anywhere). Its log no longer points at the clearing.
+- **Step 3 (camp):** the weapon and Level 2 gates are already met, so the step keeps the Sleeping Hut and Shaman Shack. The Weapon Crafting Station becomes the next suggested build, for crafting weapons for future followers.
+- **Step 4 (follower):** becomes "Win a second follower" from a roaming feral, by several Food offerings or by subduing one. If the player left the captive behind, it reads "Win your first follower".
+- **Step 5 (orders):** unchanged, but its order requirement is already met by the command tutorial.
+
+`tutorial_step` keeps its numbering, so saves stay compatible.
+
+**O17 change (approved):** O17's "solo start, camp and Level 2 before the first recruit" requirement is replaced. The first recruit now happens in the cavern. The scripted hire bypasses the roaming-feral gate (a Campfire and Level 2). Roaming ferals keep that gate.
+
+## 8. Owner decisions
+
+| # | Decision | Approved |
+| --- | --- | --- |
+| 1 | Where it starts | **Changed:** New Game starts just outside the cave mouth, with explicit objectives: enter, defeat Bone-Tooth, take in a tribesman, leave, and found a place anywhere. |
+| 2 | The boss | Bone-Tooth, the feral exile Alpha, downed rather than killed. |
+| 3 | The first tribesman | The boss's captive, hired with a guaranteed Food offering through a voiced dialogue ([§5](#5-the-captive-dialogue)). The tutorial explains that other tribesmen take several offerings. This replaces O17's "solo until Level 2". |
+| 4 | Level-up | A one-time boss milestone that reaches Tribal Level 2. |
+| 5 | Weapons | A Stone Spear and Wood Shield from the Fallen Hunter. The Weapon Crafting Station stays for crafting weapons for followers. |
+| 6 | The valley clock | Held at 07:30 on Day 1 until the player leaves the cave. |
+| 7 | After leaving | A rockfall seals the cavern. The mouth stays as a small landmark. |
+| 8 | Opting out | New Game offers "Awaken at the Waking Hollow" (the default) or "Awaken in the Valley". The guide's Skip moves the player out and grants everything: spear, shield, Level 2, the follower and the command tutorial's flag. |
+| — | Added | The command tutorial after the hire ([§6](#6-command-tutorial)). |
+
+Details the owner did not specify, decided here and open to change at playtest:
+- Refusing the captive can be undone until the player leaves the cave.
+- "Join me" costs 3 Food, the existing offering cost. Bone-Tooth's loot holds 5.
+- The exit comes out beside the original mouth, so the player does not backtrack.
+
+## 9. Engineering outline
+
+- **Module:** a lean `scripts/systems/opening_cavern.gd`, with `opening_cavern_layout.gd` built on the Hollow Jaw sector and Splitstone builders. The shared pieces move into a stateless helper. `CaveExpedition` (1,670 lines, single-site and torch-driven) is left untouched, and Hollow Jaw save fields are not touched.
+- **Campaign start:** `GameState.start_new_campaign()` populates the valley as today. It then places the Chieftain at the cave-mouth spawn on the clearing edge, holds the clock and shows the objective card. The interior is isolated, like Hollow Jaw, with its origin offset from Hollow Jaw's.
+- **Dialogue:** a small reusable `scripts/ui/dialogue_box.gd`, opened through the HUD. It shows a portrait from `VillagerPortraits`, the line, a voice cue and up to four replies. It blocks world input through `blocks_world_input()`, and Esc picks the last ("leave") reply. Replies work by click and by number keys.
+- **Save v5 (optional):** an `opening_cavern` dictionary. It holds `active`, `objective`, `beat`, `gathered`, `cache_taken`, `loot_taken`, `defeated` (foes and boss), `captive_unit_id` or `captive_state`, `refused`, `command_tutorial`, and `completed`. A load inside the cavern restores the player at the last room checkpoint. A missing or invalid block falls back to "completed", so old v5 saves load unchanged.
+- **Input and HUD:** `PlayerController` and HUD world-input blocking work as they do in Hollow Jaw. Prompts follow the live Preferences bindings. The World Map and Valley Radar show the cave-mouth anchor while the player is inside.
+- **Assets:** target ≤ 1.5 MiB new. Rock is procedural Splitstone, with no GLB. New pieces: the hunter remains, bone fence and gate, hide target, the captive bindings, the loot bundle, and one voice OGG. Every creature and human reuses an existing rig.
+- **Verification:**
+  - A new `verify_opening_cavern.gd` covers:
+    - the objective card ticking through all five steps
+    - every beat with both the button and the hotkey
+    - the boss phases and loot, and the Level 2 toast
+    - both dialogue replies by click and key, Join me disabled without Food, and the voice cue
+    - the command tutorial's orders by button and hotkey
+    - emergence and the clock release, and founding away from the clearing
+    - skip and the New Game choice
+    - warm and cold loads in each room
+  - Re-run the opening tutorial, campaign save, campaign UI, chieftain and tactical combat, First-person POV, O4B pacing and GLB assets suites.
+
+### Phase 1 as built
+
+- **Modules:**
+  - `scripts/systems/cave_shell.gd` holds the stateless sector, wall and Splitstone builders. `hollow_jaw_layout.gd` now uses it, and its geometry stays byte-identical.
+  - `opening_cavern_layout.gd` lays out 16 sectors (the two chasm sectors cannot be walked) at an origin 400 m from Hollow Jaw.
+  - `opening_cavern.gd` owns state, the exterior mouth, the interior, transitions and saves.
+- **Shared interior contract:**
+  - `GameState.active_interior()` returns whichever interior is active, and `interior_at(point)` finds one by position. Player movement, camera, projectiles, knockback, the World Map and the Valley Radar route through these two helpers.
+  - `GameState.is_world_held()` freezes the clock at 07:30 on Day 1, the Peace Buffer, raids, rival processing and the colony simulation until the player leaves the cave.
+- **Stand-ins:**
+  - The Fallen Hunter cache, the Bone-Tooth capsule and the captive capsule are placeholders, each taken with Interact.
+  - Bone-Tooth grants the `opening_cavern_alpha` milestone (Level 2) and opens the bone gate.
+  - The captive follows the player out as a Forager. The fight, the dialogue and the command tutorial arrive in Phases 2–4.
+- **Before playtest A (owner requests, 6 Dec 2026):**
+  - The cave start removes the valley start's Day 1 wanderers, and the log no longer asks for them. Wanderers arrive from Day 2 far out in the valley, as before.
+  - `FeralRecruitment` refuses food offers and Healing Shack deliveries while the world is held, so the captive is the only tribesman taken in before leaving the cave.
+  - The objective card's Skip asks first ("Skip the cave" or "Keep playing", and Esc keeps playing).
+  - Inside the cave the guide beacon shows only a ground arrow. It follows the walking route (`ROUTE` in the layout), room by room, to the current goal: the den, then the Captive Pen, then the Exit Slope.
+  - The pause menu offers **Return to Last Checkpoint** inside the cave.
+  - The player's own Chieftain nameplate has a smaller, fixed screen size everywhere.
+  - The mouth sign has a fixed screen size and is the only prompt at the start.
+- **Phase 1 save block:**
+  - The optional v5 `opening_cavern` block holds `state` (pending, completed or skipped), `active`, `entered`, `cache_taken`, `boss_defeated`, `tribesman_taken`, `left_cave`, `checkpoint` (0–6), `mouth_position` and `mouth_yaw`.
+  - If the block is missing or invalid, the game has no opening and moves a leader saved inside the cave to safety.
+  - Phase 4 extends the block with the fields listed above.
+
+### Delivery phases
+
+| Phase | Deliverable | Checkpoint |
+| --- | --- | --- |
+| 0 | This design approved | **Done:** owner sign-off on 6 Dec 2026 |
+| 1 | Walkable blockout, the cave-mouth start and objective card, emergence and skip | **Built:** `verify_opening_cavern.gd` passes 112 checks. Next: **Owner playtest A**, walking it in first and third person |
+| 2 | Rooms 1–4 tutorial beats, weapon cache and light foes | Every prompt works by button and hotkey |
+| 3 | Bone-Tooth and his loot | **Owner playtest B**: the boss fight |
+| 4 | Captive dialogue and voice line, hiring, command tutorial, Level 2, the guide rework and saves | Warm and cold loads in every room |
+| 5 | Art and dressing pass | Captures in both views |
+| 6 | Integration and sign-off | **Owner playtest C**: New Game to the Campfire |

@@ -2137,9 +2137,9 @@ func _clamp_to_world_bounds() -> void:
 	if absf(point.x) <= extent and absf(point.z) <= extent:
 		return
 	# Cave knockback uses the chamber's physics and the expedition's recovery bounds.
-	if is_player_controlled and is_leader and is_instance_valid(GameState.world_node):
-		var cave: Node = GameState.world_node.get("cave_expedition")
-		if is_instance_valid(cave) and cave.is_active():
+	if is_player_controlled and is_leader:
+		var cave: Node = GameState.active_interior()
+		if cave != null and cave.is_active():
 			return
 	global_position = Vector3(clampf(point.x, -extent, extent), point.y, clampf(point.z, -extent, extent))
 

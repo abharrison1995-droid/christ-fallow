@@ -1,7 +1,7 @@
 extends "res://scripts/ui/menu_overlay.gd"
 
 signal closed
-signal campaign_selected(leader_name: String, tribe_name: String, lineage: int, map_fog: bool)
+signal campaign_selected(leader_name: String, tribe_name: String, lineage: int, map_fog: bool, opening_cavern: bool)
 
 const MeshPreview = preload("res://scripts/ui/mesh_preview.gd")
 
@@ -69,7 +69,12 @@ func _ready() -> void:
 	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(_stats)
 	footer.add_child(Look.button("Back", func(): closed.emit()))
-	footer.add_child(Look.button("Awaken in the Valley", _start, &"PrimaryButton"))
+	var valley := Look.button("Awaken in the Valley", _start)
+	valley.tooltip_text = "Skip the opening cave and begin in the Awakening clearing."
+	footer.add_child(valley)
+	var hollow := Look.button("Awaken at the Waking Hollow", func(): _start(true), &"PrimaryButton")
+	hollow.tooltip_text = "Begin outside the Waking Hollow: enter the cave, defeat Bone-Tooth and take in your first tribesman."
+	footer.add_child(hollow)
 	_select_lineage(_lineage)
 	(_choices[_lineage] as Button).grab_focus()
 
@@ -106,12 +111,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		closed.emit()
 
 
-func _start() -> void:
+func _start(opening_cavern: bool = false) -> void:
 	var leader := _leader.text.strip_edges()
 	var tribe := _tribe.text.strip_edges()
 	campaign_selected.emit(
 		leader if not leader.is_empty() else "Enoch",
 		tribe if not tribe.is_empty() else "Fallow Chosen",
 		_lineage,
-		_fog_toggle.button_pressed
+		_fog_toggle.button_pressed,
+		opening_cavern
 	)

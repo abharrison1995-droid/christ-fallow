@@ -150,9 +150,16 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 		_target_age = 0.0
 		_target_leader_pos = leader_now
 	var target: Dictionary = _target
+	var route_point: Variant = target.get("pointer_position", Vector3.INF)
+	if target.get("opening") == true and route_point is Vector3 and (route_point as Vector3).is_finite() and is_instance_valid(leader):
+		_show_route_pointer(leader, route_point as Vector3, delta)
+		return
 	if not bool(target.get("active", false)) or not bool(target.get("has_position", false)):
 		_hide_beacon()
 		return
+	_ring.visible = true
+	_marker_pivot.visible = true
+	_set_cave_pointer(false)
 
 	var target_pos: Vector3 = target["position"]
 	visible = true
@@ -187,7 +194,9 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 		var step: int = int(target.get("step", 0))
 		var pc: Node = GameState.player_controller
 		var in_build_mode: bool = is_instance_valid(pc) and pc.get("is_build_mode") == true
-		if step == 1 and dist <= 5.2:
+		if target.get("opening") == true:
+			pass  # The Waking Hollow mouth carries its own entry sign.
+		elif step == 1 and dist <= 5.2:
 			next_prompt = "[E] Harvest"
 		elif step == 3 and (AwakeningGuide.find_pending_building(GameState, "SLEEPING_HUT", lpos) != null
 				or AwakeningGuide.find_pending_building(GameState, "SHAMAN_SHACK", lpos) != null) and dist <= 5.0:
@@ -208,6 +217,41 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 	_prompt_text = next_prompt
 	_prompt_label.text = next_prompt
 	_prompt_label.visible = not next_prompt.is_empty()
+
+
+## Inside the Waking Hollow: only the ground arrow, at the leader's own floor, toward the next room on the route.
+func _show_route_pointer(leader: Node, waypoint: Vector3, delta: float) -> void:
+	var lpos: Vector3 = (leader as Node3D).global_position
+	visible = true
+	global_position = lpos
+	_ring.visible = false
+	_marker_pivot.visible = false
+	_prompt_text = ""
+	_prompt_label.visible = false
+	var to_point := Vector3(waypoint.x - lpos.x, 0.0, waypoint.z - lpos.z)
+	var dist := to_point.length()
+	if _leader_pointer == null or leader.get("is_dead") == true or dist <= 3.2:
+		if _leader_pointer != null:
+			_leader_pointer.visible = false
+		return
+	_anim_time += delta
+	_set_cave_pointer(true)
+	var dir: Vector3 = to_point / dist
+	var offset_d: float = 2.7 if bool(Preferences.get_value("reduced_motion")) else (2.7 + sin(_anim_time * 4.5) * 0.2)
+	_leader_pointer.visible = true
+	_leader_pointer.global_position = lpos + dir * offset_d + Vector3.UP * 0.10
+	_leader_pointer.rotation = Vector3(0.0, atan2(dir.x, dir.z), 0.0)
+
+
+## In the cave the third-person camera sits low behind the chieftain, so the arrow grows and draws over his body.
+func _set_cave_pointer(in_cave: bool) -> void:
+	if _leader_pointer == null:
+		return
+	_leader_pointer.scale = Vector3.ONE * (1.6 if in_cave else 1.0)
+	for part: Node in _leader_pointer.get_children():
+		var mat: StandardMaterial3D = (part as MeshInstance3D).material_override as StandardMaterial3D if part is MeshInstance3D else null
+		if mat != null:
+			mat.no_depth_test = in_cave
 
 
 func _hide_beacon() -> void:

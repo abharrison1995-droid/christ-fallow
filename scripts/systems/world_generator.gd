@@ -19,6 +19,7 @@ const FordBed = preload("res://scripts/core/ford_bed.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const SettlementProps = preload("res://scripts/systems/settlement_props.gd")
 const CaveExpedition = preload("res://scripts/systems/cave_expedition.gd")
+const OpeningCavern = preload("res://scripts/systems/opening_cavern.gd")
 const RIG_SCRIPT := "res://scripts/entities/crag_born_trial.gd"
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
@@ -53,6 +54,7 @@ var _seasonal_props: Dictionary = {}
 var _seasonal_deposits: Dictionary = {}
 var _signature_deposits: Dictionary = {}
 var cave_expedition: Node
+var opening_cavern: Node
 
 
 func _ready() -> void:
@@ -61,6 +63,9 @@ func _ready() -> void:
 	cave_expedition = CaveExpedition.new()
 	cave_expedition.name = "CaveExpedition"
 	add_child(cave_expedition)
+	opening_cavern = OpeningCavern.new()
+	opening_cavern.name = "OpeningCavern"
+	add_child(opening_cavern)
 	_setup_environment()
 	_setup_psx_post_process()
 	Preferences.changed.connect(_apply_visual_preferences)
@@ -308,8 +313,9 @@ func _process(delta: float) -> void:
 		var focus := leader.global_position if leader != null else GameState.valley_layout.camp_position(0)
 		var camera := get_viewport().get_camera_3d()
 		var camera_at := camera.global_position if camera != null else focus
-		if is_instance_valid(cave_expedition) and cave_expedition.is_active():
-			focus = cave_expedition.map_focus()
+		var interior: Node = GameState.active_interior()
+		if interior != null and interior.is_active():
+			focus = interior.map_focus()
 			camera_at = focus
 		_terrain.stream(camera_at, focus)
 		if not _cave_lighting_active:
@@ -517,6 +523,8 @@ func update_signature_prompts(leader: Node3D) -> void:
 func populate_new_world() -> void:
 	if is_instance_valid(cave_expedition):
 		cave_expedition.reset()
+	if is_instance_valid(opening_cavern):
+		opening_cavern.reset()
 	_ensure_terrain(GameState.valley_layout.camp_position(0))
 	_world_sites.build_shrines(GameState)
 	sync_obsidian_cache()
@@ -1047,11 +1055,18 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 	_land_saved_flyers(save)
 	var focus := GameState.valley_layout.camp_position(0)
 	var cave_state: Dictionary = save.get("cave_expedition", {})
+	var opening_state: Dictionary = save.get("opening_cavern", {})
+	var opening_mouth: Variant = opening_state.get("mouth_position", Vector3.INF)
 	if cave_state.get("active") == true and is_instance_valid(cave_expedition):
 		focus = cave_expedition.safe_exterior_arrival(str(cave_state.get("site_id", "hollow_jaw_bone_cave")))
+	elif opening_state.get("active") == true and opening_mouth is Vector3 and (opening_mouth as Vector3).is_finite():
+		focus = opening_mouth
 	for unit in save["units"]:
 		if unit["faction_id"] == 0 and unit.get("is_leader", false):
-			if cave_state.get("active") != true:
+			if is_instance_valid(opening_cavern) and opening_cavern.is_cave_position(unit["pos"]):
+				if opening_mouth is Vector3 and (opening_mouth as Vector3).is_finite():
+					focus = opening_mouth
+			elif cave_state.get("active") != true:
 				var saved_leader_pos: Vector3 = unit["pos"]
 				focus = cave_expedition.safe_exterior_arrival() if is_instance_valid(cave_expedition) \
 					and cave_expedition.is_cave_position(saved_leader_pos) else saved_leader_pos
@@ -1126,7 +1141,20 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 	var bonded_units := {}
 	for ud in save["units"]:
 		var unit_snapshot: Dictionary = ud
-		if is_instance_valid(cave_expedition):
+		if is_instance_valid(opening_cavern) and opening_cavern.is_cave_position(ud.get("pos", Vector3.INF)):
+			if ud.get("is_leader") == true:
+				# OpeningCavern validates the raw chamber point and chooses a safe interior or exterior spot.
+				unit_snapshot = ud.duplicate(true)
+				unit_snapshot["_preserve_cave_position"] = true
+			elif int(ud.get("faction_id", -1)) == 0:
+				var outside: Vector3 = opening_state.get("mouth_position", GameState.valley_layout.camp_position(0))
+				unit_snapshot = ud.duplicate(true)
+				unit_snapshot["pos"] = outside if outside.is_finite() else GameState.valley_layout.camp_position(0)
+				unit_snapshot["hold_position"] = unit_snapshot["pos"]
+				unit_snapshot["travel_target"] = Vector3.ZERO
+			else:
+				continue
+		elif is_instance_valid(cave_expedition):
 			var saved_unit_pos: Vector3 = ud.get("pos", Vector3.INF)
 			if cave_expedition.is_cave_position(saved_unit_pos):
 				var kin_id := str(ud.get("cave_kin_id", ""))
@@ -1188,4 +1216,6 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		GameState.player_controller.restore_mount_from_save()
 	if is_instance_valid(cave_expedition):
 		cave_expedition.restore_from_save(cave_state, leader, GameState.player_controller)
+	if is_instance_valid(opening_cavern):
+		opening_cavern.restore_from_save(opening_state, leader, GameState.player_controller)
 	_refresh_season()
