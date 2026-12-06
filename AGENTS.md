@@ -13,7 +13,7 @@ Work on the local `overhaul` branch. **O0–O18 and Post-O16 Tracks A, B, C, and
 ## Planning files
 
 - [Handoff](docs/HANDOFF.md) · [Overhaul plan](docs/OVERHAUL_PLAN.md) · [O11 approved design](docs/O11_DESIGN.md) · [Release and regression commands](docs/ROADMAP.md#verification-gate-commands-windows-powershell)
-- [Performance baseline](docs/PERFORMANCE.md) · [Refactor patterns](docs/REFACTOR.md) · [Historical archive](docs/archive/)
+- [Performance baseline](docs/PERFORMANCE.md) · [Asset space reduction](docs/design/ASSET_SPACE_REDUCTION.md) · [Refactor patterns](docs/REFACTOR.md) · [Historical archive](docs/archive/)
 - [Opening Overhaul (O17)](docs/OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](docs/COMBAT_OVERHAUL.md) · [Living Tribe (O14)](docs/LIVING_TRIBE.md) · [Living Valley (O15–O16)](docs/LIVING_VALLEY.md) · [Simulation architecture](docs/SIMULATION_ARCHITECTURE.md) · [Verification plan](docs/VERIFICATION_PLAN.md)
 - [Player controls](README.md) · [Feature decisions](docs/CURRENT_FEATURES.md) · [Implemented gameplay](docs/FUTURE.md) · [Asset pipeline](tools/assets/README.md) · [Asset catalogue](tools/assets/CATALOG.md)
 
