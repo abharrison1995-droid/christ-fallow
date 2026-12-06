@@ -480,6 +480,10 @@ func _verify_spear_sequence() -> void:
 	_refresh()
 	_place(foe, _site + Vector3.FORWARD * 2.05)
 	foe.heal(foe.max_hp)
+	# The fixture does not tick, so hits in the preceding review captures can leave a stagger or stun armed.
+	foe._stagger_remaining = 0.0
+	foe._stun_remaining = 0.0
+	foe.combat_wounds.clear()
 	_face(foe, _leader.global_position)
 	foe._npc_guard_remaining = 2.0
 	foe._npc_parry_ready = false

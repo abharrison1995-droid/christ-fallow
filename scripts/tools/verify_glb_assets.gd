@@ -51,6 +51,7 @@ func _run() -> void:
 	_verify_curated_assets()
 	_verify_phase_six_assets()
 	_verify_shrine_assets()
+	_verify_expedition_wildlife()
 	_check(_completed_renders == 5, "All five asset views must reach the renderer")
 	if _errors == 0:
 		print("ASSET VERIFICATION PASSED (%d checks, %s rig contract)" % [_checks, "gameplay" if _require_gameplay_rig else "prototype"])
@@ -138,6 +139,37 @@ func _verify_shrine_assets() -> void:
 		_check(bear.find_children("HitZone_*", "MeshInstance3D", true, false).size() == 6,
 			"The shrine bear has six anatomical hit hulls")
 		bear.free()
+
+
+func _verify_expedition_wildlife() -> void:
+	const WILDLIFE_PATH := "res://assets/models/cave/wildlife/"
+	const SPECIES := [
+		["hollow_jaw_cave_lion", 26, 6, &"Pounce", [&"Idle", &"GroundedWalk", &"GroundedRun", &"Pounce", &"Hit", &"Death"]],
+		["hollow_jaw_cave_hyena", 26, 6, &"Snap", [&"Idle", &"GroundedWalk", &"GroundedRun", &"Snap", &"Hit", &"Death"]],
+		["hollow_jaw_giant_bat", 14, 4, &"Swoop", [&"FlightLoop", &"Swoop", &"TorchRecoil", &"Hit", &"Death"]],
+		["hollow_jaw_cave_salamander", 15, 6, &"", [&"Idle", &"Crawl", &"Hit", &"Death"]],
+	]
+	for entry: Array in SPECIES:
+		var label: String = entry[0]
+		var model := _load_scene(WILDLIFE_PATH + label + ".glb")
+		if model == null:
+			continue
+		var rig := model.find_child("Skeleton3D", true, false) as Skeleton3D
+		var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_check(rig != null and rig.get_bone_count() == int(entry[1]) and not _meshes(model).is_empty(),
+			label + " imports its species rig and skinned geometry")
+		_check(model.find_children("HitZone_*", "MeshInstance3D", true, false).size() == int(entry[2]),
+			label + " imports anatomical hit hulls")
+		for clip: StringName in entry[4]:
+			_check(player != null and player.has_animation(clip) and player.get_animation(clip).get_track_count() > 0,
+				label + " imports the " + str(clip) + " clip")
+		if entry[3] != &"":
+			_check(model.find_children("CaveProbe_StrikeTip", "MeshInstance3D", true, false).size() == 1,
+				label + " imports an animated strike tip")
+		if label == "hollow_jaw_giant_bat":
+			_check(model.find_children("CaveProbe_ClearanceWing?", "MeshInstance3D", true, false).size() == 2,
+				label + " imports both wing clearance markers")
+		model.free()
 
 
 func _verify_building(building_type: String, spacing: float) -> void:
@@ -318,6 +350,9 @@ func _verify_character() -> void:
 			_verify_clip(player, skeleton, "Attack", false)
 			_verify_clip(player, skeleton, "Hit", false)
 			_verify_clip(player, skeleton, "Death", false)
+		player.play(&"Idle")
+		player.seek(0.0, true)
+		player.pause()
 	if _require_gameplay_rig:
 		var has_trim := false
 		for mesh in mesh_instances:

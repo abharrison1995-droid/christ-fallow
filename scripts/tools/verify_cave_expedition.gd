@@ -253,7 +253,7 @@ func _verify_cave_play(leader: CharacterBody3D, controller: Node, cave: Node) ->
 	var salamander: Node = roster.get("salamander")
 	_check(is_instance_valid(salamander) and not salamander.is_aggro and not salamander._bite_player.has_animation(&"Lunge"),
 		"The salamander stays non-hostile and its rejected Lunge is absent")
-	var bat: Node3D = roster.get("giant_bat")
+	var bat: CharacterBody3D = roster.get("giant_bat")
 	if is_instance_valid(bat):
 		var before := bat.global_position
 		bat.process_mode = Node.PROCESS_MODE_INHERIT
@@ -283,7 +283,8 @@ func _verify_cave_play(leader: CharacterBody3D, controller: Node, cave: Node) ->
 	await _verify_first_person(leader, controller, cave)
 	_check(await _walk_to(leader, controller, [Vector2(0, 48), Vector2(4, 40), Vector2(0, 30), Vector2(0, 24), Vector2(1, 14.0)]),
 		"Walk through both entrance bends and descend into Bone Hall")
-	await _verify_bat_in_hall(bat, leader)
+	await _verify_bat_in_hall(bat, leader, controller, cave)
+	await _verify_rebuilt_fauna(leader, controller, cave, roster)
 	await _capture_views("bone-hall", leader, controller, Vector3(-5.0, 5.0, 4.0))
 	await _verify_cave_combat(leader, controller, cave, roster.get("hall_hyena"))
 	_check(await _walk_to(leader, controller, [Vector2(12, 11), Vector2(22, 11.2), Vector2(28, 7.5),
@@ -330,6 +331,12 @@ func _verify_cave_play(leader: CharacterBody3D, controller: Node, cave: Node) ->
 		_check(leader.global_position.y > 1.65 and leader.is_on_floor(), "Shelf has stable height during " + stage)
 		_check(await _walk_to(leader, controller, [Vector2(Layout.SHELF_X, -32.4)]), "Raised shelf reaches the north bank during " + stage)
 		if stage != "FLOODED":
+			if stage != "DRY":
+				_place(leader, origin + Layout.FORD_NORTH)
+				_check(await _walk_to(leader, controller, [Vector2(Layout.FORD_X, Layout.FORD_SOUTH.z)]),
+					"Low ford reaches the south bank through " + stage.to_lower() + " water")
+				_check(await _walk_to(leader, controller, [Vector2(Layout.FORD_X, Layout.FORD_NORTH.z)]),
+					"Low ford reaches the north bank through " + stage.to_lower() + " water")
 			_place(leader, origin + Layout.FLOOD_TABLE + Vector3.UP * 0.04)
 			_press(preferences.get_keybind("interact"))
 			await physics_frame
@@ -397,19 +404,28 @@ func _verify_cave_combat(leader: CharacterBody3D, controller: Node, cave: Node, 
 	# contact window.
 	var stand := origin + Vector3(8.0, 0.04, 8.0)
 	var frames := {}
+	var axes := {}
 	for first_person: bool in [false, true]:
 		var label := "first person" if first_person else "third person"
 		controller.set_first_person(first_person)
 		await _combat_reset(leader, controller, stand, Vector3.FORWARD)
 		_place_animal(hyena, stand + Vector3.FORWARD * 2.05)
+		# The third-person cursor aims on the floor. Compare timing along that same horizontal line in first person;
+		# a pitched thrust can hit a different part of the hyena's animated hull at a different distance.
+		if first_person:
+			controller.fp_pitch = 0.0
+			controller._update_camera(0.0)
 		var trace := await _cave_thrust(leader, controller, hyena, first_person)
 		frames[label] = trace["hit_frame"]
+		axes[label] = trace["axis"]
 		_check(trace["impact"] == "HIT" and trace["hit_phase"] >= float(combat.CONTACT_START) and trace["hit_phase"] <= float(combat.CONTACT_END),
 			"The %s torch-and-spear thrust connects in Bone Hall at phase %.2f" % [label, trace["hit_phase"]])
 		_check(cave.is_active() and absf(leader.global_position.y - stand.y) < 0.12,
 			"The %s thrust keeps the chieftain on the cave floor" % label)
 	_check(int(frames["first person"]) >= 0 and absi(int(frames["first person"]) - int(frames["third person"])) <= 1,
 		"Cave contact lands on the same frame in both views (%d and %d)" % [frames["third person"], frames["first person"]])
+	_check((axes["first person"] as Vector3).dot(axes["third person"]) > 0.9999,
+		"The two timing samples swing along the same world-space line")
 	await _capture_cave_thrust(leader, controller, hyena, stand)
 
 	# The torch guard lifts the flame clear of the shaft in first person.
@@ -478,6 +494,7 @@ func _combat_reset(leader: CharacterBody3D, controller: Node, at: Vector3, facin
 	leader._stagger_remaining = 0.0
 	leader.heal(leader.max_hp)
 	_place(leader, at)
+	controller.camera_pivot.global_position = leader.global_position + Vector3.UP * 1.4
 	controller.cam_yaw = rad_to_deg(atan2(-facing.x, -facing.z))
 	controller.cam_pitch = 18.0
 	controller.fp_pitch = -4.0
@@ -518,7 +535,7 @@ func _run_knockback(cave: Node, animal: Node3D) -> float:
 
 func _cave_thrust(leader: CharacterBody3D, controller: Node, target: Node3D, first_person: bool) -> Dictionary:
 	var combat: RefCounted = controller._chieftain_combat
-	var result := {"hit_frame": -1, "hit_phase": -1.0, "impact": "", "closed": false, "recoil": 0.0}
+	var result := {"hit_frame": -1, "hit_phase": -1.0, "impact": "", "closed": false, "recoil": 0.0, "axis": Vector3.ZERO}
 	var point: Vector2 = root.get_visible_rect().size * 0.5
 	if not first_person:
 		point = (controller.camera as Camera3D).unproject_position(target.global_position + Vector3.UP * 0.5)
@@ -531,6 +548,7 @@ func _cave_thrust(leader: CharacterBody3D, controller: Node, target: Node3D, fir
 		frame += 1
 		if not combat.active():
 			break
+		result["axis"] = -combat.swing_basis.z
 		if target.hp < hp and int(result["hit_frame"]) < 0:
 			result["hit_frame"] = frame
 			result["hit_phase"] = combat.phase()
@@ -612,9 +630,13 @@ func _verify_bear_swipe(leader: CharacterBody3D, cave: Node, bear: CharacterBody
 	state.spatial_index.update_wildlife(bear)
 
 
-func _verify_bat_in_hall(bat: Node3D, leader: CharacterBody3D) -> void:
+func _verify_bat_in_hall(bat: CharacterBody3D, leader: CharacterBody3D, controller: Node, cave: Node) -> void:
 	if not is_instance_valid(bat):
 		return
+	var mark := leader.global_position
+	var fauna: GDScript = cave.Fauna
+	var animation: AnimationPlayer = bat.get("_bite_player")
+	var skeleton: Skeleton3D = bat.get("cave_skeleton")
 	bat.global_position = Layout.ORIGIN + Layout.BAT_PERCH
 	bat.set_meta("cave_mode", "ORBIT")
 	bat.set_meta("cave_timer", 0.0)
@@ -623,20 +645,150 @@ func _verify_bat_in_hall(bat: Node3D, leader: CharacterBody3D) -> void:
 	_press(preferences.get_keybind("torch"))
 	var lowest := bat.global_position.y
 	var swooped := false
-	for frame in 50:
+	var wings_clear := true
+	var hp: float = leader.hp
+	var hits := 0
+	var hit_time := -1.0
+	for frame in 82:
 		await physics_frame
 		lowest = minf(lowest, bat.global_position.y)
 		swooped = swooped or bat.get_meta("cave_mode") == "SWOOP"
-	print("Bat flight pose sample: low=", lowest, " saw_swoop=", swooped, " mode=", bat.get_meta("cave_mode"))
+		for label: String in fauna.WING_TIPS:
+			var tip: Vector3 = fauna._posed_probe(skeleton, label)
+			wings_clear = wings_clear and tip.is_finite() and tip.y > 0.25 and cave.rock_hit(bat.global_position, tip).is_empty()
+		if leader.hp < hp:
+			hp = leader.hp
+			hits += 1
+			hit_time = animation.current_animation_position if animation.current_animation == &"Swoop" else -1.0
+	print("Bat flight pose sample: low=", lowest, " saw_swoop=", swooped, " contact=", hit_time)
 	_check(swooped and lowest < 3.5, "The Giant Bat uses Bone Hall's height for a readable diving attack")
+	_check(wings_clear, "Both posed wings stay clear of the floor and rock through the live swoop")
+	_check(hits == 1 and hit_time >= fauna.clip_time(fauna.BAT["begin"]) and hit_time <= fauna.clip_time(fauna.BAT["end"]) + 0.017,
+		"The bat lands one hit during its authored swoop contact frames")
+	_check(await _walk_to(leader, controller, [Vector2(0, 25)]), "Withdraw from the swooping bat through the Bone Hall portal")
+	_place(leader, mark)
+	await physics_frame
 	bat.global_position = leader.global_position + Vector3(-3.8, 4.7, -4.0)
 	bat.set_meta("cave_mode", "ORBIT")
 	_press(preferences.get_keybind("torch"))
 	await physics_frame
 	await physics_frame
-	_check(bat.get_meta("cave_mode") == "WARD", "Relighting the torch wards off the bat at close range")
+	_check(bat.get_meta("cave_mode") == "WARD" and animation.current_animation == &"TorchRecoil",
+		"Relighting the torch wards off the bat and plays the wing recoil at close range")
 	bat.global_position = Layout.ORIGIN + Vector3(-5.0, 5.0, 5.0)
 	bat.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _verify_rebuilt_fauna(leader: CharacterBody3D, controller: Node, cave: Node, roster: Dictionary) -> void:
+	var mark := leader.global_position
+	var fauna: GDScript = cave.Fauna
+	for specimen: Array in [["hall_hyena", fauna.HYENA, 1.48], ["cave_lion_alpha", fauna.LION, 1.86]]:
+		var animal: CharacterBody3D = roster.get(specimen[0])
+		if not _check(is_instance_valid(animal), "Live rebuilt predator " + str(specimen[0])):
+			continue
+		var animation: AnimationPlayer = animal.get("_bite_player")
+		var skeleton: Skeleton3D = animal.get("cave_skeleton")
+		_check(_gait_has_planted_feet(animation, skeleton, fauna), "%s plants all four feet through their walking stances" % animal.animal_name)
+		var home: Vector3 = animal.get("home_pos")
+		var attack: Dictionary = specimen[1]
+		_place(leader, home + Vector3.BACK * float(specimen[2]))
+		_place_animal(animal, home)
+		leader.heal(leader.max_hp)
+		animal.set_meta("cave_attack_cd", 0.0)
+		animal.process_mode = Node.PROCESS_MODE_INHERIT
+		animal.collision_layer = 1
+		var hp: float = leader.hp
+		var hits := 0
+		var hit_time := -1.0
+		var phases := {}
+		for frame in 108:
+			await physics_frame
+			if animation.current_animation == attack["clip"]:
+				phases[fauna.stage(attack, animation.current_animation_position)] = true
+			if leader.hp < hp:
+				hp = leader.hp
+				hits += 1
+				hit_time = animation.current_animation_position if animation.current_animation == attack["clip"] else -1.0
+		_check(phases.size() == 4 and hits == 1 and hit_time >= fauna.clip_time(attack["begin"])
+			and hit_time <= fauna.clip_time(attack["end"]) + 0.017,
+			"%s shows all four attack phases and lands one hit at %.3f s within its contact frames" % [animal.animal_name, hit_time])
+		animal.process_mode = Node.PROCESS_MODE_DISABLED
+		animal.collision_layer = 0
+		_place_animal(animal, home)
+	await _verify_retreats(leader, controller, roster)
+	var salamander: CharacterBody3D = roster.get("salamander")
+	if is_instance_valid(salamander):
+		var position: Vector3 = salamander.get("home_pos")
+		_place(leader, Layout.ORIGIN + Vector3(-12.9, 0.04, -18.5))
+		var phase: float = cave._cave_anim_clock * 0.25
+		_place_animal(salamander, Layout.ORIGIN + Vector3(-14.9, 0.04, -20.0 if cos(phase) > 0.0 else -17.3))
+		var before := salamander.global_position
+		var hp: float = leader.hp
+		salamander.process_mode = Node.PROCESS_MODE_INHERIT
+		await _steps(72)
+		var local := salamander.global_position - Layout.ORIGIN
+		var animation: AnimationPlayer = salamander.get("_bite_player")
+		_check(salamander.global_position.distance_to(before) > 0.10 and animation.current_animation == &"Crawl"
+			and Layout.sector_at(Vector2(local.x, local.z)) == "Ford Inlet" and is_equal_approx(leader.hp, hp),
+			"The non-hostile salamander crawls along the ford edge without attacking the nearby chieftain")
+		salamander.process_mode = Node.PROCESS_MODE_DISABLED
+		_place_animal(salamander, position)
+	leader.heal(leader.max_hp)
+	_place(leader, mark)
+	await physics_frame
+
+
+func _gait_has_planted_feet(animation: AnimationPlayer, skeleton: Skeleton3D, fauna: GDScript) -> bool:
+	animation.play(&"GroundedWalk")
+	animation.advance(0.0)
+	for foot: String in ["Foot_ForeL", "Foot_ForeR", "Foot_HindL", "Foot_HindR"]:
+		var bone := skeleton.find_bone(foot)
+		if bone < 0:
+			return false
+		var base := skeleton.to_global(skeleton.get_bone_global_rest(bone).origin).y
+		var planted := 0
+		var swing := 0.0
+		for frame in 24:
+			animation.seek(fauna.clip_time(frame), true)
+			skeleton.force_update_all_bone_transforms()
+			var height := skeleton.to_global(skeleton.get_bone_global_pose(bone).origin).y - base
+			if height < -0.035:
+				return false
+			if absf(height) <= 0.035:
+				planted += 1
+			swing = maxf(height, swing)
+		if planted < 15 or swing < 0.07:
+			return false
+	return true
+
+
+func _verify_retreats(leader: CharacterBody3D, controller: Node, roster: Dictionary) -> void:
+	var routes := [
+		["entrance_hyena", Vector2(2, 36), Vector2(4, 38.25), Vector2(4.5, 41.0)],
+		["hall_hyena", Vector2(0, 19.5), Vector2(0, 22.0), Vector2(0, 25.0)],
+		["flood_hyena", Vector2(-12, -1.5), Vector2(-12, -4.2), Vector2(-12, -8.4)],
+		["cave_lion_alpha", Vector2(-12, -40), Vector2(-12, -37.6), Vector2(-12, -34.8)],
+	]
+	for route: Array in routes:
+		var animal: CharacterBody3D = roster.get(route[0])
+		if not is_instance_valid(animal):
+			continue
+		var home: Vector3 = animal.get("home_pos")
+		var start: Vector2 = route[1]
+		var bait: Vector2 = route[2]
+		var retreat: Vector2 = route[3]
+		_place(leader, Layout.ORIGIN + Vector3(bait.x, Layout.floor_y(bait) + 0.04, bait.y))
+		_place_animal(animal, Layout.ORIGIN + Vector3(start.x, 0, start.y))
+		animal.set_meta("cave_attack_cd", 0.0)
+		animal.process_mode = Node.PROCESS_MODE_INHERIT
+		animal.collision_layer = 1
+		await _steps(8)
+		_check(await _walk_to(leader, controller, [retreat]), "Withdraw from %s through the chamber boundary" % animal.animal_name)
+		var local := animal.global_position - Layout.ORIGIN
+		_check(Layout.sector_at(Vector2(local.x, local.z)) == Layout.sector_at(start), "%s stays in its encounter area after the retreat" % animal.animal_name)
+		animal.process_mode = Node.PROCESS_MODE_DISABLED
+		animal.collision_layer = 0
+		_place_animal(animal, home)
 
 
 func _verify_first_person(leader: CharacterBody3D, controller: Node, cave: Node) -> void:
@@ -710,6 +862,7 @@ func _walk_to(leader: CharacterBody3D, controller: Node, targets: Array[Vector2]
 func _capture_views(label: String, leader: CharacterBody3D, controller: Node, look_local: Vector3) -> void:
 	var from := leader.global_position - Layout.ORIGIN
 	var direction := look_local - from
+	controller.camera_pivot.global_position = leader.global_position + Vector3.UP * 1.4
 	controller.cam_yaw = rad_to_deg(atan2(-direction.x, -direction.z))
 	controller.cam_pitch = 20.0
 	controller.target_cam_distance = 6.5

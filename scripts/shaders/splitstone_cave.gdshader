@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 
 uniform bool floor_surface = false;
+uniform bool expedition_surface = false;
+uniform bool painted_panel = false;
+uniform sampler2D pigments : source_color, filter_linear_mipmap, repeat_disable;
 varying vec3 stone_pos;
 
 float hash_cell(vec3 p) {
@@ -47,7 +50,29 @@ void fragment() {
 		strata = mix(vec3(0.099, 0.084, 0.067), vec3(0.27, 0.201, 0.132), broad);
 		strata *= mix(0.75, 1.25, chips * 0.65 + grit * 0.35);
 	}
-	ALBEDO = strata * COLOR.rgb * mix(1.0, 0.62, damp);
+	vec3 tint = COLOR.rgb;
+	if (expedition_surface) {
+		tint = clamp(tint * vec3(2.5, 2.85, 3.03), vec3(0.72), vec3(1.4));
+		float flood_gallery = smoothstep(-37.0, -30.0, p.z) * (1.0 - smoothstep(-7.0, -3.0, p.z));
+		damp = flood_gallery * smoothstep(0.36, 0.70, broad * 0.8 + chips * 0.2)
+			* (1.0 - smoothstep(1.6, 4.1, p.y));
+		strata = mix(strata * 1.25, strata * vec3(0.66, 1.03, 1.21), flood_gallery * 0.65);
+	}
+	ALBEDO = strata * tint * mix(1.0, 0.62, damp);
+	if (painted_panel) {
+		vec2 mural_uv = vec2(0.5 + p.x / 3.05, 1.0 - (p.y - 0.30) / 1.48);
+		vec3 pigment = texture(pigments, mural_uv).rgb;
+		float ochre_mask = smoothstep(0.046, 0.088, pigment.r - pigment.g * 1.35);
+		float chalk_mask = smoothstep(0.26, 0.39, pigment.b);
+		float charcoal_mask = 1.0 - smoothstep(0.024, 0.051, pigment.r);
+		float blue_mask = smoothstep(0.008, 0.026, pigment.b - pigment.r);
+		vec2 inset = smoothstep(vec2(0.0), vec2(0.04), mural_uv)
+			* (vec2(1.0) - smoothstep(vec2(0.96), vec2(1.0), mural_uv));
+		float paint = max(max(ochre_mask, chalk_mask), max(charcoal_mask, blue_mask))
+			* inset.x * inset.y * mix(0.82, 1.0, grit);
+		ALBEDO = mix(strata * 1.3, pigment, paint);
+		EMISSION = pigment * paint * 0.08;
+	}
 	ROUGHNESS = mix(0.94, 0.35, damp);
 	SPECULAR = mix(0.24, 0.39, damp);
 }

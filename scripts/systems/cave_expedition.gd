@@ -8,7 +8,9 @@ const WildlifeEntity = preload("res://scripts/entities/wildlife_entity.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const HumanUnitScript = preload("res://scripts/entities/human_unit.gd")
 const Layout = preload("res://scripts/systems/hollow_jaw_layout.gd")
+const Dressing = preload("res://scripts/systems/hollow_jaw_dressing.gd")
 const ShrineBear = preload("res://scripts/systems/hollow_jaw_bear.gd")
+const Fauna = preload("res://scripts/systems/hollow_jaw_fauna.gd")
 const PILOT_SITE_ID := "hollow_jaw_bone_cave"
 const INTERIOR_ORIGIN := Layout.ORIGIN
 const SAFE_INTERIOR_SPAWN := Layout.SPAWN
@@ -25,34 +27,28 @@ const SHRINE_FLINT_REWARD := 20
 
 
 const CAVE_ACTOR_CATALOG := {
-	"salamander": {"path": "res://assets/models/cave/wildlife/blind_cave_salamander.glb", "type": "DEER", "name": "Blind Cave Salamander", "at": Vector3(-15.0, 0.08, -20.0), "health": 48.0, "aggro": false},
-	"giant_bat": {"path": "res://assets/models/cave/wildlife/giant_cave_bat.glb", "type": "WOLF", "name": "Giant Cave Bat", "at": Layout.BAT_PERCH, "health": 88.0, "aggro": true},
-	"cave_lion_alpha": {"path": "res://assets/models/cave/wildlife/cave_lion_alpha.glb", "type": "SABERTOOTH", "name": "Cave Lion Alpha", "at": Vector3(-20.0, 0.08, -48.0), "health": 265.0, "aggro": true, "notice": 13.0,
-		"reach": 2.15, "speed": 4.4, "damage": 16.0, "tell_seconds": 0.55, "tell": &"Snarl", "strike": &"Run"},
-	"cave_hyena_den": {"path": "res://assets/models/cave/wildlife/cave_hyena_den.glb", "type": "WOLF", "name": "Den Hyena", "at": Vector3(0.0, 0.08, 12.0), "health": 220.0, "aggro": true,
-		"reach": 1.85, "speed": 3.8, "damage": 12.0, "tell_seconds": 0.44, "tell": &"Idle", "strike": &"Run"},
+	"salamander": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_salamander.glb", "type": "DEER", "name": "Blind Cave Salamander", "at": Vector3(-15.0, 0.08, -20.0), "health": 48.0, "aggro": false},
+	"giant_bat": {"path": "res://assets/models/cave/wildlife/hollow_jaw_giant_bat.glb", "type": "WOLF", "name": "Giant Cave Bat", "at": Layout.BAT_PERCH, "health": 88.0, "aggro": true},
+	"cave_lion_alpha": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_lion.glb", "type": "SABERTOOTH", "name": "Cave Lion Alpha", "at": Vector3(-20.0, 0.08, -48.0), "health": 265.0, "aggro": true, "notice": 13.0,
+		"reach": 2.15, "speed": 4.4, "damage": 16.0},
+	"cave_hyena_den": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb", "type": "WOLF", "name": "Den Hyena", "at": Vector3(0.0, 0.08, 12.0), "health": 220.0, "aggro": true,
+		"reach": 1.85, "speed": 3.8, "damage": 12.0},
 	"cave_bear_alpha": {"path": "res://assets/models/cave/wildlife/hollow_jaw_brown_bear.glb", "type": "CAVE_BEAR", "name": "Cave Bear Alpha",
 		"at": Vector3(36.0, 0.038, -53.0), "health": 410.0, "aggro": true},
-	"entrance_hyena": {"path": "res://assets/models/cave/wildlife/cave_hyena_den.glb", "type": "WOLF", "name": "Passage Hyena", "at": Vector3(2.0, 0.53, 33.0), "health": 65.0, "aggro": true,
-		"reach": 1.65, "speed": 3.3, "damage": 7.0, "tell_seconds": 0.5, "tell": &"Idle", "strike": &"Run"},
-	"hall_hyena": {"path": "res://assets/models/cave/wildlife/cave_hyena_den.glb", "type": "WOLF", "name": "Bone Hall Hyena", "at": Vector3(-7.8, 0.08, 11.5), "health": 72.0, "aggro": true,
-		"reach": 1.65, "speed": 3.6, "damage": 8.0, "tell_seconds": 0.5, "tell": &"Idle", "strike": &"Run"},
-	"flood_hyena": {"path": "res://assets/models/cave/wildlife/cave_hyena_den.glb", "type": "WOLF", "name": "Bank Hyena", "at": Vector3(-11.0, 0.08, -4.0), "health": 72.0, "aggro": true,
-		"reach": 1.65, "speed": 3.4, "damage": 8.0, "tell_seconds": 0.5, "tell": &"Idle", "strike": &"Run"},
-	"alpha_hyena": {"path": "res://assets/models/cave/wildlife/cave_hyena_den.glb", "type": "WOLF", "name": "Den Scavenger", "at": Vector3(-15.5, 0.08, -45.0), "health": 78.0, "aggro": true,
-		"reach": 1.65, "speed": 3.6, "damage": 8.0, "tell_seconds": 0.5, "tell": &"Idle", "strike": &"Run"},
+	"entrance_hyena": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb", "type": "WOLF", "name": "Passage Hyena", "at": Vector3(2.0, 0.53, 33.0), "health": 65.0, "aggro": true,
+		"reach": 1.65, "speed": 3.3, "damage": 7.0},
+	"hall_hyena": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb", "type": "WOLF", "name": "Bone Hall Hyena", "at": Vector3(-7.8, 0.08, 11.5), "health": 72.0, "aggro": true,
+		"reach": 1.65, "speed": 3.6, "damage": 8.0},
+	"flood_hyena": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb", "type": "WOLF", "name": "Bank Hyena", "at": Vector3(-11.0, 0.08, -4.0), "health": 72.0, "aggro": true,
+		"reach": 1.65, "speed": 3.4, "damage": 8.0},
+	"alpha_hyena": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb", "type": "WOLF", "name": "Den Scavenger", "at": Vector3(-15.5, 0.08, -45.0), "health": 78.0, "aggro": true,
+		"reach": 1.65, "speed": 3.6, "damage": 8.0},
 }
 const AMBIENCE_FADE_RATE := 0.08
 const AMBIENCE := {
 	"deep": ["res://assets/audio/cave/cave_deep_rumble_loop.ogg", 0.15],
 	"drips": ["res://assets/audio/cave/cave_drips_loop.ogg", 0.17],
 	"river": ["res://assets/audio/cave/cave_underground_river_loop.ogg", 0.13],
-}
-const DRESSING := {
-	"lore_handprints_wall": [Vector3(5.6, 2.75, 42.6), 0.67, PI * 0.5, Vector3(4.4, 1.04, 43.4), "Ochre handprints point back to the entrance."],
-	"lore_founding_hearth": [Vector3(-9.0, 1.9, 18.0), 0.68, 0.28, Vector3(-9.0, 0.0, 19.5), "Ash marks a hearth kept warm across many winters."],
-	"lore_great_flood": [Vector3(-18.5, 1.9, -9.3), 0.65, PI * -0.4, Vector3(-17.0, 0.0, -9.0), "A flood line cuts across the old wall paintings."],
-	"lore_deep_dwellers": [Vector3(40.0, 2.2, 4.7), 0.85, 0.0, Vector3(40.0, 0.0, 6.2), "Two tall figures stand beside a smaller one."],
 }
 
 
@@ -640,11 +636,11 @@ func _claim_shrine() -> bool:
 func _nearest_lore(at: Vector3) -> Dictionary:
 	var best := INTERACT_REACH
 	var selected := {}
-	for row: Array in DRESSING.values():
-		var distance := at.distance_to(_local(row[3]))
+	for row: Array in Dressing.MURALS:
+		var distance := at.distance_to(_local(row[5]))
 		if distance <= best:
 			best = distance
-			selected = {"text": row[4]}
+			selected = {"text": row[6]}
 	return selected
 
 
@@ -808,20 +804,7 @@ func _build_interior() -> void:
 	_interior.position = INTERIOR_ORIGIN
 	add_child(_interior)
 	Layout.build(_interior)
-	_add_fixed_light("Entrance", Vector3(0.0, 4.25, 52.0), Color("f5c491"), 1.55, 11.0)
-	_add_fixed_light("Entrance Bend", Vector3(5.4, 3.0, 40.0), Color("ecaa77"), 1.2, 13.0)
-	_add_fixed_light("Hall Approach", Vector3(-1.0, 3.7, 28.0), Color("edba86"), 1.0, 13.0)
-	_add_fixed_light("Bone Hall", Vector3(-5.0, 7.3, 7.0), Color("c5b3a0"), 1.55, 24.0)
-	_add_fixed_light("Bone Hall Rim", Vector3(10.0, 8.0, 0.5), Color("a6b7b5"), 1.1, 16.0)
-	_add_fixed_light("EmberLight", Layout.EMBERS + Vector3.UP * 1.25, Color("fb8b55"), 1.5, 11.0)
-	_add_fixed_light("Alcove Path", Vector3(24.0, 3.0, 11.0), Color("dbb786"), 1.0, 11.0)
-	_add_fixed_light("Alcove Hearth", Vector3(39.0, 4.0, 10.0), Color("e5bc88"), 1.55, 15.0)
-	_add_fixed_light("South Bank", Vector3(-12.5, 3.7, -10.0), Color("a2c6b6"), 1.35, 13.0)
-	_add_fixed_light("Ford", Vector3(-14.0, 2.7, -24.0), Color("86aeb5"), 1.12, 10.5)
-	_add_fixed_light("Shelf Crest", Layout.SHELF_CREST + Vector3.UP * 2.8, Color("bdd6aa"), 1.40, 13.0)
-	_add_fixed_light("North Bank", Vector3(-8.5, 3.5, -33.0), Color("aeccbd"), 1.40, 13.0)
-	_add_fixed_light("Alpha Den", Vector3(-16.0, 6.6, -47.0), Color("cf9d72"), 1.95, 20.0)
-	_add_fixed_light("Shrine Approach", Vector3(7.5, 4.0, -53.5), Color("d69c72"), 1.30, 12.0)
+	Dressing.build(self, _interior)
 	_add_shrine_dressing()
 	_add_shrine_sample()
 	_add_imported_dressing()
@@ -861,25 +844,6 @@ func _add_marker(label: String, at: Vector3, reach: float) -> Label3D:
 	return marker
 
 
-func _add_box(label: String, size: Vector3, at: Vector3, color: Color, collide: bool, yaw: float = 0.0) -> void:
-	var host: Node3D = _interior
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var instance := MeshInstance3D.new()
-	instance.name = label + "Visual"
-	instance.mesh = mesh
-	instance.position = at
-	instance.rotation.y = yaw
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.97
-	material.metallic = 0.0
-	instance.material_override = material
-	host.add_child(instance)
-	if collide:
-		_add_box_collision(label, size, at, yaw)
-
-
 func _add_box_collision(label: String, size: Vector3, at: Vector3, yaw: float = 0.0) -> void:
 	var body := StaticBody3D.new()
 	body.name = label + "Collision"
@@ -893,23 +857,6 @@ func _add_box_collision(label: String, size: Vector3, at: Vector3, yaw: float = 
 	shape.shape = box
 	body.add_child(shape)
 	_interior.add_child(body)
-
-func _add_rock_ribs() -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("6b6153")
-	material.roughness = 1.0
-	for index in range(7):
-		var x := -8.4 + float(index) * 2.8
-		var left := MeshInstance3D.new()
-		left.name = "BoneRib_L_%d" % index
-		var mesh := CapsuleMesh.new()
-		mesh.radius = 0.15
-		mesh.height = 3.7 + float(index % 3) * 0.35
-		left.mesh = mesh
-		left.position = Vector3(x, mesh.height * 0.48, 1.5)
-		left.rotation.z = -0.24
-		left.material_override = material
-		_interior.add_child(left)
 
 
 func _add_fixed_light(label: String, at: Vector3, color: Color, energy: float, radius: float) -> void:
@@ -1040,48 +987,16 @@ static func shrine_wall_inward(a: Vector2, b: Vector2) -> Vector2:
 ## How far the shrine wall surface stands into the chamber from its nominal line, sampled across a piece's width at
 ## each height: x is the most recessed point and y the most protruding one. INF when no wall surface was found.
 static func shrine_wall_relief(faces: PackedVector3Array, a: Vector2, b: Vector2, along: float, width: float, heights: Array) -> Vector2:
-	var direction := (b - a).normalized()
-	var inward := shrine_wall_inward(a, b)
-	var line := a.lerp(b, along)
-	var near := PackedVector3Array()
-	var reach := width * 0.5 + 4.0
-	for i in range(0, faces.size(), 3):
-		var centroid := (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
-		if Vector2(centroid.x, centroid.z).distance_to(line) <= reach:
-			near.append_array([faces[i], faces[i + 1], faces[i + 2]])
-	var relief := Vector2(INF, -INF)
-	for u: float in [-0.45, 0.0, 0.45]:
-		var at := line + direction * width * u
-		for height: float in heights:
-			var from := Vector3(at.x + inward.x * 3.0, height, at.y + inward.y * 3.0)
-			var to := Vector3(at.x - inward.x * 3.0, height, at.y - inward.y * 3.0)
-			var nearest := INF
-			for i in range(0, near.size(), 3):
-				var hit: Variant = Geometry3D.segment_intersects_triangle(from, to, near[i], near[i + 1], near[i + 2])
-				if hit != null:
-					nearest = minf(nearest, from.distance_to(hit as Vector3))
-			if is_finite(nearest):
-				relief = Vector2(minf(relief.x, 3.0 - nearest), maxf(relief.y, 3.0 - nearest))
-	return relief
+	return Dressing.wall_relief(faces, a, b, shrine_wall_inward(a, b), along, width, heights)
 
 
 func _add_imported_dressing() -> void:
-	const LIGHT_MODELS := "res://assets/models/cave/cave_entry_and_light/"
 	const LORE_MODELS := "res://assets/models/cave/cave_sound_and_lore/"
-	_add_asset(LIGHT_MODELS + "cave_light_ember_pit.glb", "EmberPit", Layout.EMBERS, 0.83)
-	_add_asset(LIGHT_MODELS + "cave_light_wall_sconce.glb", "EntrySconce", Vector3(-3.5, 3.0, 51.0), 0.68, -PI * 0.5)
-	_add_asset(LIGHT_MODELS + "cave_light_glow_fungus.glb", "BankFungus", Vector3(-7.7, 0.0, -10.5), 0.85)
-	_add_asset(LIGHT_MODELS + "cave_light_glow_worm_patch.glb", "WormTrail", Vector3(-2.6, 1.54, 51.0), 0.68)
-	_add_asset(LORE_MODELS + "cave_stalagmite_small.glb", "HallStalagmites", Vector3(-17.5, 0.0, 14.0), 2.4)
-	_add_asset(LORE_MODELS + "cave_cavein_debris.glb", "CaveInDebris", Vector3(-28.0, 0.0, -40.0), 1.25)
 	_add_asset(LORE_MODELS + "shroom_inkcap.glb", "Inkcap", Vector3(26.0, 0.0, 9.0), 0.82)
 	_add_asset(LORE_MODELS + "shroom_ochre_bracket.glb", "OchreBracket", Vector3(-11.2, 0.0, 19.0), 0.85)
 	_add_asset(LORE_MODELS + "shroom_shelf_fungus.glb", "ShelfFungus", Vector3(-7.45, 1.8, -23.0), 0.9)
 	_add_asset(LORE_MODELS + "tipped_pot.glb", "TippedPot", Vector3(38.5, 0.0, 11.0), 0.76)
 	_add_asset(LORE_MODELS + "cave_stalagmite_small.glb", "ShrineStalagmites", Vector3(50.6, 0.0, -58.0), 2.5)
-	for key: String in DRESSING:
-		var row: Array = DRESSING[key]
-		_add_asset(LORE_MODELS + key + ".glb", key, row[0], float(row[1]), float(row[2]))
 
 
 func _add_asset(path: String, label: String, at: Vector3, size: float, yaw: float = 0.0, host: Node3D = null) -> Node3D:
@@ -1249,10 +1164,7 @@ func _room_state_visual(state: String) -> void:
 	water.visible = wet_index > 0
 	var gate := _interior.get_node_or_null("FordBlockerCollision") as StaticBody3D
 	if gate == null:
-		_add_box("FordBlocker", Vector3(4.08, 2.6, 0.75),
-			Vector3(Layout.FORD_X, 1.3, Layout.FORD_BARRIER_Z), Color("434b49"), true)
-		gate = _interior.get_node("FordBlockerCollision") as StaticBody3D
-		_add_asset("res://assets/models/cave/traversal/rockfall_scatter.glb", "FordRockfall", Vector3(0.0, 0.14, 0.8), 1.18, 0.0, gate)
+		gate = Dressing.add_ford_barrier(_interior)
 	var blocked := state == "FLOODED"
 	gate.collision_layer = (1 | Layout.ROCK_LAYER) if blocked else 0
 	gate.visible = blocked
@@ -1369,10 +1281,12 @@ func _recruited_cave_kin_ids() -> Array[String]:
 
 
 func process_cave_animal(actor: CharacterBody3D, delta: float) -> void:
+	var actor_id := str(actor.get("cave_actor_id"))
 	if actor.get("is_dead") == true:
+		if actor_id == "giant_bat":
+			actor.global_position.y = move_toward(actor.global_position.y, INTERIOR_ORIGIN.y + 0.35, delta * 11.0)
 		actor._process_dead_wildlife(delta)
 		return
-	var actor_id := str(actor.get("cave_actor_id"))
 	if not CAVE_ACTOR_CATALOG.has(actor_id):
 		return
 	_apply_cave_knockback(actor, actor_id, delta)
@@ -1380,37 +1294,16 @@ func process_cave_animal(actor: CharacterBody3D, delta: float) -> void:
 	var leader: Node3D = GameState.get_faction_leader(0)
 	if not is_instance_valid(leader):
 		return
-	var local := actor.global_position - INTERIOR_ORIGIN
-	var target_local := leader.global_position - INTERIOR_ORIGIN
-	var distance := Vector2(local.x - target_local.x, local.z - target_local.z).length()
 	var cooldown := maxf(0.0, float(actor.get_meta("cave_attack_cd", 1.5)) - delta)
 	actor.set_meta("cave_attack_cd", cooldown)
-	var movement := Vector3.ZERO
 	if actor_id == "salamander":
-		var phase := _cave_anim_clock * 0.20
-		var destination := Vector3(-14.7 + sin(phase) * 0.7, 0.08, -18.7 + cos(phase) * 1.7)
-		movement = destination - local
-		movement.y = 0.0
-		if movement.length() > 0.65:
-			_move_cave_actor_toward(actor, INTERIOR_ORIGIN + destination, delta, 0.4)
-			_cave_play_animation(actor, [&"Walk", &"Walk-loop", &"Idle", &"Idle-loop"], delta)
-		else:
-			_cave_play_animation(actor, [&"Idle", &"Idle-loop", &"Walk", &"Walk-loop"], delta)
+		Fauna.tick_salamander(actor, _cave_anim_clock, delta)
 	elif actor_id == "giant_bat":
-		_process_bat(actor, leader, delta, distance, cooldown)
-		return
+		Fauna.tick_bat(self, actor, leader, delta, cooldown)
 	elif actor_id == SHRINE_BOSS_ID:
 		ShrineBear.tick(self, actor, leader, delta, cooldown)
-		GameState.spatial_index.update_wildlife(actor)
-		return
 	else:
-		_process_ground_predator(actor, leader, entry, delta, cooldown)
-		return
-	if movement.length_squared() > 0.01:
-		var facing := movement
-		facing.y = 0.0
-		if facing.length_squared() > 0.001:
-			actor.rotation.y = atan2(-facing.x, -facing.z)
+		Fauna.tick_predator(self, actor, leader, entry, delta, cooldown)
 	GameState.spatial_index.update_wildlife(actor)
 
 
@@ -1438,62 +1331,6 @@ func _apply_cave_knockback(actor: CharacterBody3D, actor_id: String, delta: floa
 	GameState.spatial_index.update_wildlife(actor)
 
 
-func _process_ground_predator(actor: CharacterBody3D, leader: Node3D, profile: Dictionary, delta: float, cooldown: float) -> void:
-	var offset := leader.global_position - actor.global_position
-	var distance := offset.length()
-	var home: Vector3 = actor.home_pos
-	var local_target := leader.global_position - INTERIOR_ORIGIN
-	var local_home := home - INTERIOR_ORIGIN
-	var target_sector := Layout.sector_at(Vector2(local_target.x, local_target.z))
-	var home_sector := Layout.sector_at(Vector2(local_home.x, local_home.z))
-	var sees_leader := distance < float(profile.get("notice", 10.0)) and target_sector == home_sector \
-			and _has_cave_line_of_sight(actor, leader)
-	var reach := float(profile["reach"])
-	var tell_remaining := float(actor.get_meta("cave_tell_remaining", 0.0))
-	if tell_remaining > 0.0:
-		actor.set_meta("cave_tell_remaining", maxf(0.0, tell_remaining - delta))
-		_cave_play_animation(actor, [profile["tell"]], delta)
-		if tell_remaining <= delta:
-			actor.set_meta("cave_strike_remaining", 0.40)
-			actor.set_meta("cave_attack_cd", 2.1)
-			if distance <= reach + 0.22 and sees_leader:
-				_apply_cave_strike(actor, leader, float(profile["damage"]))
-		return
-	var strike_remaining := float(actor.get_meta("cave_strike_remaining", 0.0))
-	if strike_remaining > 0.0:
-		actor.set_meta("cave_strike_remaining", maxf(0.0, strike_remaining - delta))
-		_cave_play_animation(actor, [profile["strike"]], delta)
-		return
-	if sees_leader and distance <= reach and cooldown <= 0.0:
-		_face_cave_actor(actor, leader.global_position)
-		actor.set_meta("cave_tell_remaining", float(profile["tell_seconds"]))
-		_play_sfx("cave_distant_growl_a", actor.global_position, 0.09, -7.0)
-		GameState.push_log("%s is about to strike. Move clear or guard." % str(profile["name"]), "warning")
-		return
-	if sees_leader and distance > reach:
-		_face_cave_actor(actor, leader.global_position)
-		var target := leader.global_position
-		target.y = actor.global_position.y
-		_move_ground_predator(actor, target, delta, float(profile["speed"]))
-		var walk: StringName = profile.get("walk", &"Run")
-		_cave_play_animation(actor, [walk, &"Walk-loop", &"Walk"], delta)
-	elif not sees_leader and actor.global_position.distance_squared_to(home) > 0.42:
-		_face_cave_actor(actor, home)
-		_move_ground_predator(actor, home, delta, 1.3)
-		_cave_play_animation(actor, [&"Walk", &"Walk-loop"], delta)
-	else:
-		_cave_play_animation(actor, [&"Idle", &"Idle-loop"], delta)
-	GameState.spatial_index.update_wildlife(actor)
-
-
-func _move_ground_predator(actor: CharacterBody3D, target: Vector3, delta: float, speed: float) -> void:
-	var local := actor.global_position - INTERIOR_ORIGIN
-	var delta_xz := Vector2(target.x - actor.global_position.x, target.z - actor.global_position.z)
-	var next := Vector2(local.x, local.z) + delta_xz.limit_length(delta * speed)
-	var height := Layout.floor_y(next) + 0.08
-	_move_cave_actor_toward(actor, _local(Vector3(next.x, height, next.y)), delta, speed * 1.05)
-
-
 func _face_cave_actor(actor: Node3D, point: Vector3) -> void:
 	var flat := point - actor.global_position
 	flat.y = 0.0
@@ -1512,92 +1349,12 @@ func _apply_cave_strike(actor: CharacterBody3D, leader: Node3D, damage: float) -
 	GameState.notify_combat_audio(14.0)
 
 
-func _move_cave_actor_toward(actor: CharacterBody3D, destination: Vector3, delta: float, speed: float) -> void:
-	var motion := destination - actor.global_position
-	if motion.length_squared() <= 0.0001:
-		return
-	var step := motion.normalized() * minf(speed * delta, motion.length())
-	actor.move_and_collide(step)
-	actor.velocity = step / maxf(delta, 0.001)
-
-
 func _has_cave_line_of_sight(actor: Node3D, target: Node3D) -> bool:
 	var space := get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(actor.global_position + Vector3.UP * 0.85,
 		target.global_position + Vector3.UP * 0.85, 1)
 	query.exclude = [actor.get_rid(), target.get_rid()]
 	return space.intersect_ray(query).is_empty()
-
-
-func _process_bat(actor: CharacterBody3D, leader: Node3D, delta: float, distance: float, cooldown: float) -> void:
-	var mode := str(actor.get_meta("cave_mode", "ORBIT"))
-	var timer := float(actor.get_meta("cave_timer", 0.0)) - delta
-	var torch_held := str(leader.get("equipped_offhand_id")) == "TORCH" and torch_lit
-	var leader_local := leader.global_position - INTERIOR_ORIGIN
-	var in_hall := Layout.sector_at(Vector2(leader_local.x, leader_local.z)) == "Bone Hall"
-	if in_hall and torch_held and distance <= 9.0 and mode not in ["WARD", "RETURN"]:
-		mode = "WARD"
-		timer = 2.2
-		_play_cave_movement_clip("Torch_Ward")
-		_play_sfx("cave_bat_flutter_c", actor.global_position, 0.0, -6.0)
-		GameState.push_log("The Giant Bat recoils from your torch (Torch Ward).", "info")
-	elif mode == "WARD" and timer <= 0.0 and (not torch_held or not in_hall):
-		mode = "ORBIT"
-	if mode == "ORBIT" and in_hall and distance < 12.0 and cooldown <= 0.0 and not torch_held:
-		mode = "STARTLE"
-		timer = 0.25
-		actor.set_meta("cave_attack_cd", 5.0)
-		_play_cave_movement_clip("Startle")
-		_play_sfx("cave_bat_flutter_c", actor.global_position, 0.0, -5.0)
-		GameState.push_log("The Giant Bat beats its wings before a low swoop!", "warning")
-	if mode == "STARTLE":
-		_face_cave_actor(actor, leader.global_position)
-		_cave_play_animation(actor, [&"FlightLoop", &"Idle"], delta)
-		if timer <= 0.0:
-			mode = "SWOOP"
-			timer = 0.55
-	elif mode == "SWOOP":
-		var target := _local(Vector3(leader_local.x, 1.35, leader_local.z))
-		if in_hall:
-			_face_cave_actor(actor, target)
-			_move_cave_actor_toward(actor, target, delta, 23.0)
-		_cave_play_animation(actor, [&"Swoop", &"FlightLoop"], delta)
-		if timer <= 0.0 or not in_hall:
-			if in_hall and actor.global_position.distance_to(target) <= 2.8 and not torch_held \
-					and _has_cave_line_of_sight(actor, leader):
-				_apply_cave_strike(actor, leader, 10.0)
-				GameState.push_log("The bat clips you as it dives. Light the torch to ward it off.", "warning")
-			mode = "RETURN"
-			timer = 1.9
-	else:
-		var angle := float(actor.get_meta("cave_orbit_angle", 0.0)) + delta * 0.45
-		actor.set_meta("cave_orbit_angle", angle)
-		var horizon := Vector3(sin(angle) * 6.0, sin(angle * 1.9) * 0.6, cos(angle) * 5.0)
-		var target := _local(Layout.BAT_PERCH + horizon)
-		if mode == "WARD":
-			target = _local(Layout.BAT_PERCH + Vector3(-4.0 + sin(angle), 1.6, -1.0 + cos(angle)))
-		_face_cave_actor(actor, target)
-		_move_cave_actor_toward(actor, target, delta, 3.2 if mode == "WARD" else 6.0)
-		_cave_play_animation(actor, [&"FlightLoop", &"Idle", &"Swoop"], delta)
-		if mode == "RETURN" and timer <= 0.0:
-			mode = "ORBIT"
-	actor.set_meta("cave_mode", mode)
-	actor.set_meta("cave_timer", timer)
-	GameState.spatial_index.update_wildlife(actor)
-
-
-func _cave_play_animation(actor: Node, candidates: Array[StringName], delta: float) -> void:
-	if float(actor.get_meta("cave_hit_anim_remaining", 0.0)) > 0.0 and not candidates.has(&"Hit"):
-		return
-	var player := actor.get("_bite_player") as AnimationPlayer
-	if player == null:
-		return
-	for clip: StringName in candidates:
-		if player.has_animation(clip):
-			if player.current_animation != clip:
-				player.play(clip)
-			player.advance(delta)
-			return
 
 
 func process_cave_kin(unit: CharacterBody3D, delta: float) -> void:

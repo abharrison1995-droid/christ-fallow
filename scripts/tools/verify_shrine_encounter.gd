@@ -11,7 +11,7 @@ const SAVE_PATH := "user://christ_fallow_save.json"
 const APPROACH := Vector3(18.9, 0.04, -54.8)
 const ARENA := Vector3(36.0, 0.038, -53.0)
 const FEET := ["Foot_ForeR", "Foot_ForeL", "Foot_HindR", "Foot_HindL"]
-const SHELLS := ["ShrineVaultCollision", "ShrineFloorCollision", "FracturedBlockoutCollision"]
+const SHELLS := ["ShrineVaultCollision", "ShrineFloorCollision", "ExpeditionStoneCollision", "ExpeditionFloorCollision"]
 
 var state: Node
 var preferences: Node
@@ -522,8 +522,8 @@ func _fight() -> void:
 	_place(Layout.SHORTCUT_GATE - through * 2.6 + Vector3.UP * 0.04)
 	await _steps(4)
 	_check(cave.torch_lit, "The torch is still lit for the return passage")
+	await _capture_view("return-passage-lit", Layout.SHORTCUT + Vector3.UP * 1.2)
 	_check(await _walk(Layout.SHORTCUT, false), "The lit return passage walks through the open gate")
-	await _capture_view("return-passage-lit", Layout.SHORTCUT + through * 3.0 + Vector3.UP * 1.4)
 	_press(preferences.get_keybind("interact"))
 	await _steps(12)
 	var arrival: Vector3 = cave.safe_exterior_arrival()

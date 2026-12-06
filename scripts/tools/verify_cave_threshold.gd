@@ -1,6 +1,6 @@
 extends SceneTree
-## Hollow Jaw mouth threshold: grounded rock, opening, floor and collision on flat, uphill, downhill and cross-slope
-## ground, walked in and out through live movement keys in both camera views, with a grounded and clear return spot.
+## All authored cave mouths have grounded rock, clear openings and terrain-fitted floors. Walk the approaches in both
+## views, including flat, uphill, downhill and cross-slope review placements and the live Hollow Jaw expedition.
 
 const Layout = preload("res://scripts/systems/hollow_jaw_layout.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
@@ -77,7 +77,7 @@ func _run() -> void:
 	var slope := _slope(ground)
 	print("Hollow Jaw approach slope: rise into the mouth %.2f, cross %.2f" % [-slope.y, slope.x])
 	_check_mouth(mouth, ground, "Hollow Jaw", true)
-	_check_landmark(mouth, ground)
+	_check_landmark(mouth, ground, "Hollow Jaw", "canyon")
 	await _capture_threshold("hollow-jaw", leader, controller, mouth)
 	await _capture_approach(leader, controller, mouth)
 	await _check_camera_rock(leader, controller, mouth)
@@ -100,6 +100,7 @@ func _run() -> void:
 	for name: String in SYNTHETIC:
 		_check_synthetic(sites, name, SYNTHETIC[name])
 	await _check_real_placements(leader, controller, sites)
+	await _check_regional_mouths(leader, controller)
 	controller.set_first_person(false)
 	_finish()
 
@@ -111,7 +112,7 @@ func _slope(ground: Callable) -> Vector2:
 	return Vector2(cross, along)
 
 
-func _check_mouth(mouth: Node3D, ground: Callable, label: String, live: bool) -> void:
+func _check_mouth(mouth: Node3D, ground: Callable, label: String, live: bool, region: String = "canyon") -> void:
 	var origin := mouth.global_position
 	# Visible bases: every grounded rock, bone and the opening reach below the lowest ground under their footprint.
 	var worst_gap := -INF
@@ -147,10 +148,9 @@ func _check_mouth(mouth: Node3D, ground: Callable, label: String, live: bool) ->
 		"%s threshold floor meets the walking surface at the left edge, centre and right edge (worst %.3f m)" % [label, worst_floor])
 	# Collision: every rock collider reaches into the ground, the lintel keeps head room, and nothing hovers in the lane.
 	var colliders_ok := true
-	var landmark := mouth.get_node_or_null("HollowJawLandmark")
 	for shape: Node in mouth.find_children("*", "CollisionShape3D", true, false):
 		# Camera occluders are camera-only hulls; movement colliders are the boxes measured here.
-		if (landmark != null and landmark.is_ancestor_of(shape)) or shape.get_parent().name == "CameraOccluder":
+		if shape.get_parent().name == "CameraOccluder" or shape.get_parent().get_parent().has_meta("landmark_kind"):
 			continue
 		var box := (shape as CollisionShape3D).shape as BoxShape3D
 		var center := (shape as Node3D).global_position - origin
@@ -194,26 +194,53 @@ func _check_mouth(mouth: Node3D, ground: Callable, label: String, live: bool) ->
 			var floor_y := float(ground.call(Vector2(x, -1.5)))
 			for t: float in [0.1, 0.4, 0.7, 0.97]:
 				var aim := Vector3(x, lerpf(floor_y + 0.15, lintel_bottom, t), -1.6)
-				var end := eye + (aim - eye).normalized() * (eye.distance_to(aim) + 1.6)
-				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(origin + eye, origin + end, OverhaulMotion.CAMERA_OCCLUDER_LAYER))
-				var part := "" if hit.is_empty() else String((hit["collider"] as Node).get_parent().name)
+				var part := _mouth_surface_hit(space, origin, eye, aim)
 				if part == "CaveOpening":
 					void_hits += 1
 				elif not part in mouth_parts:
 					see_through += 1
-	_check(see_through == 0 and void_hits >= 40,
+	# The regional rock profiles expose different amounts of the void. Preserve Hollow Jaw's approved open area
+	# and ensure a standing or crouched player looking along each site's walking lane sees the dark opening.
+	var lane_sees_void := true
+	for x: float in [-0.5, 0.0, 0.5]:
+		for height: float in [1.0, 1.6]:
+			var eye := Vector3(x, float(ground.call(Vector2(x, 9.0))) + height, 9.0)
+			var aim := Vector3(x, float(ground.call(Vector2(x, -1.5))) + 1.3, -1.5)
+			lane_sees_void = lane_sees_void and _mouth_surface_hit(space, origin, eye, aim) == "CaveOpening"
+	_check(see_through == 0 and lane_sees_void and (region != "canyon" or void_hits >= 40),
 		"%s dark void fills the opening up to the lintel and out to the shoulders (%d sight lines on the void, %d see through)"
 		% [label, void_hits, see_through])
+	# A player close to the apron can look upward under the fractured lintel. Sample its underside and upper
+	# corners from three near positions so the hidden back face closes gaps between the regional rock meshes.
+	var near_sky := 0
+	var back_face: float = Sites.CAVE_VOID_Z + Sites.CAVE_VOID_DEPTH * 0.5
+	for eye_x: float in [-0.55, 0.0, 0.55]:
+		var eye := Vector3(eye_x, float(ground.call(Vector2(eye_x, 3.1))) + 1.6, 3.1)
+		for x: float in [-2.4, -1.8, -1.2, -0.6, 0.0, 0.6, 1.2, 1.8, 2.4]:
+			for lip: float in [0.15, 0.4, 0.7]:
+				var aim := Vector3(x, lintel_bottom + lip, back_face)
+				if not _mouth_surface_hit(space, origin, eye, aim) in mouth_parts:
+					near_sky += 1
+	_check(near_sky == 0, "%s near view sees no sky under the lintel or in the upper corners (%d openings)" % [label, near_sky])
 
 
-## Phase 4 exterior sample: the crag crown, shoulders and boulders widen and raise the silhouette on grounded bases,
-## the scree and turf sit on the ground, and nothing crowds the walking lane, the opening or the return spot.
-func _check_landmark(mouth: Node3D, ground: Callable) -> void:
+func _mouth_surface_hit(space: PhysicsDirectSpaceState3D, origin: Vector3, eye: Vector3, aim: Vector3) -> String:
+	var end := aim + (aim - eye).normalized() * 1.6
+	var query := PhysicsRayQueryParameters3D.create(origin + eye, origin + end, OverhaulMotion.CAMERA_OCCLUDER_LAYER)
+	var hit := space.intersect_ray(query)
+	return "" if hit.is_empty() else String((hit["collider"] as Node).get_parent().name)
+
+
+## The crag crown, shoulders and boulders carry the silhouette on grounded bases, with walk-through dressing on
+## either side of the approach and a clear opening, lane and return spot.
+func _check_landmark(mouth: Node3D, ground: Callable, label: String, region: String) -> void:
 	var origin := mouth.global_position
-	var landmark := mouth.get_node_or_null("HollowJawLandmark") as Node3D
-	if not _check(landmark != null and landmark.get_child_count() == Sites.HOLLOW_JAW_LANDMARK.size(),
-			"Hollow Jaw carries its crag crown, shoulders, boulders, scree, turf and pines (%d pieces)"
-			% (landmark.get_child_count() if landmark != null else 0)):
+	var is_pilot: bool = String(mouth.name) == Sites.HOLLOW_JAW_SITE
+	var landmark := mouth.get_node_or_null("HollowJawLandmark" if is_pilot else "CaveLandmark") as Node3D
+	var plan: Array = Sites.REGIONAL_CAVE_LANDMARKS.get(region, Sites.HOLLOW_JAW_LANDMARK)
+	if not _check(landmark != null and landmark.get_child_count() == plan.size(),
+			"%s carries its crag crown, shoulders, boulders and regional dressing (%d pieces)"
+			% [label, landmark.get_child_count() if landmark != null else 0]):
 		return
 	var worst_base := -INF
 	var worst_bottom := 0.0
@@ -222,6 +249,9 @@ func _check_landmark(mouth: Node3D, ground: Callable) -> void:
 	var lane_clear := true
 	var sight_clear := true
 	var colliders_ok := true
+	var camera_hulls_ok := true
+	var palette_ok := true
+	var palette: Array = Sites.CAVE_CRAG_PALETTES.get(region, [])
 	var width := Vector2(INF, -INF)
 	var crown_top := -INF
 	var lintel_top := _visual_bounds(mouth.get_node("CaveLintel") as Node3D).end.y - origin.y
@@ -241,6 +271,11 @@ func _check_landmark(mouth: Node3D, ground: Callable) -> void:
 				ring_low = minf(ring_low, height)
 				ring_high = maxf(ring_high, height)
 		if kind == "rock":
+			var occluder := piece.get_node_or_null("CameraOccluder") as StaticBody3D
+			camera_hulls_ok = camera_hulls_ok and occluder != null and occluder.get_child_count() > 0 \
+				and occluder.collision_layer == OverhaulMotion.CAMERA_OCCLUDER_LAYER and occluder.collision_mask == 0
+			if not palette.is_empty():
+				palette_ok = palette_ok and _uses_local_rock_palette(piece, palette)
 			worst_base = maxf(worst_base, base - ring_low)
 			worst_bottom = maxf(worst_bottom, absf(bounds.position.y - base))
 			# Boulders may bed into the slope on their uphill side; the crag and shoulders stand a full metre clear.
@@ -278,15 +313,29 @@ func _check_landmark(mouth: Node3D, ground: Callable) -> void:
 				print("  %s collider bottom %.2f ground %.2f reach %s" % [piece.name, at.y - box.size.y * 0.5, floor_low, reach])
 			colliders_ok = colliders_ok and collider_ok
 	_check(worst_base <= -0.2 and worst_bottom <= 0.02,
-		"Hollow Jaw crag, shoulders and boulders bury their bases below the ground at every footprint edge (worst %.2f m)" % worst_base)
+		"%s crag, shoulders and boulders bury their bases below the ground at every footprint edge (worst %.2f m)" % [label, worst_base])
 	_check(worst_rise >= 0.0,
-		"The crag and shoulders stand 1 m and the boulders 0.5 m above their uphill edges (tightest margin %.2f m)" % worst_rise)
-	_check(dressing_gap <= 0.02, "Scree and wind turf sit on the ground (worst lift %.3f m)" % dressing_gap)
-	_check(crown_top - lintel_top >= 1.5 and width.y - width.x >= 15.0,
-		"The crag crown rises %.1f m over the lintel and the rock silhouette spans %.1f m" % [crown_top - lintel_top, width.y - width.x])
-	_check(lane_clear, "Landmark footprints leave the walking lane, the threshold and the return spot clear")
-	_check(sight_clear, "The opening stays in clear view from the approach at standing and crouched eye heights")
-	_check(colliders_ok, "Landmark colliders reach the ground and stay out of the walking lane")
+		"%s crag and shoulders stand 1 m and the boulders 0.5 m above their uphill edges (tightest margin %.2f m)" % [label, worst_rise])
+	_check(dressing_gap <= 0.02, "%s regional dressing sits on the ground (worst lift %.3f m)" % [label, dressing_gap])
+	_check(crown_top - lintel_top >= (1.5 if is_pilot else 0.6) and width.y - width.x >= (15.0 if is_pilot else 12.0),
+		"%s crag crown rises %.1f m over the lintel and the rock silhouette spans %.1f m" % [label, crown_top - lintel_top, width.y - width.x])
+	_check(lane_clear, "%s landmark footprints leave the walking lane, the threshold and the return spot clear" % label)
+	_check(sight_clear, "%s opening stays in clear view from the approach at standing and crouched eye heights" % label)
+	_check(colliders_ok, "%s landmark colliders reach the ground and stay out of the walking lane" % label)
+	_check(camera_hulls_ok, "%s large rocks carry fitted camera-only occluders" % label)
+	if not palette.is_empty():
+		_check(palette_ok, "%s crag, shoulders and boulders use the %s palette" % [label, region])
+
+
+func _uses_local_rock_palette(piece: Node3D, palette: Array) -> bool:
+	var surfaces := 0
+	for mesh: MeshInstance3D in piece.find_children("*", "MeshInstance3D", true, false):
+		for slot in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(slot) as StandardMaterial3D
+			if material == null or not palette.has(material.albedo_color):
+				return false
+			surfaces += 1
+	return surfaces > 0
 
 
 func _check_synthetic(sites: Node, name: String, gradient: Vector2) -> void:
@@ -370,6 +419,38 @@ func _check_real_placements(leader: CharacterBody3D, controller: Node, sites: No
 		await _steps(2)
 	state.world_node.remove_child(host)
 	host.queue_free()
+
+
+func _check_regional_mouths(leader: CharacterBody3D, controller: Node) -> void:
+	var nav: RefCounted = state.get_overhaul_navigation()
+	var layout: RefCounted = state.valley_layout
+	for site: Dictionary in layout.source.landmarks:
+		if site["kind"] != "cave" or site["id"] == Sites.HOLLOW_JAW_SITE:
+			continue
+		var label: String = site["name"]
+		var mouth := (state.resources_container as Node).get_node_or_null(str(site["id"])) as Node3D
+		if not _check(mouth != null and mouth.global_position == layout.at(site["at"]), "%s keeps its authored world position" % label):
+			continue
+		var origin := mouth.global_position
+		var return_at: Vector3 = nav.ground(origin + Vector3(0.0, 0.0, 5.4))
+		_place(leader, return_at + Vector3.UP * 0.04)
+		for frame in 300:
+			await physics_frame
+			if state.world_node.landing_ready(origin) and state.world_node.landing_ready(return_at):
+				break
+		await _steps(2)
+		var ground: Callable = Sites.cave_ground_sampler(layout, origin)
+		_check_mouth(mouth, ground, label, true, site["region"])
+		_check_landmark(mouth, ground, label, site["region"])
+		for view in ["third-person", "first-person"]:
+			controller.set_first_person(view == "first-person")
+			_place(leader, return_at + Vector3.UP * 0.04)
+			_snap_camera(controller, leader)
+			await _steps(8)
+			_check(await _walk(leader, controller, mouth, Vector2(0.0, -1.1), false),
+				"%s %s walk up to the opening has no jump or snag" % [label, view])
+			_check(await _walk(leader, controller, mouth, Vector2(0.0, 5.4), view == "first-person"),
+				"%s %s retreat down the approach has no jump or snag" % [label, view])
 
 
 func _placement_clear(nav: RefCounted, origin: Vector3) -> bool:

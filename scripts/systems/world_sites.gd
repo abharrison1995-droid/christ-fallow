@@ -40,11 +40,12 @@ const CAVE_THRESHOLD_LIFT := 0.03
 const CAVE_VOID_WIDTH := 5.2
 const CAVE_VOID_DEPTH := 0.5
 const CAVE_VOID_Z := -2.3
-const CAVE_VOID_TUCK := 0.3
-## Hollow Jaw's exterior landmark, in metres from the mouth's grounded centre. Each entry is
+## Raise the back face behind the fractured underside of the lintel, including the close standing sightline.
+const CAVE_VOID_TUCK := 1.0
+## Exterior landmarks, in metres from the mouth's grounded centre. Each entry is
 ## [model, centre, yaw in degrees, fitted size, kind]. A "rock" is fitted to its widest footprint, stands on the
-## lowest ground under it, rises over uphill ground and blocks movement. "scree" and "turf" are walk-through
-## dressing. A "tree" is fitted to its height and blocks at the trunk. Everything stays clear of the walking lane,
+## lowest ground under it, rises over uphill ground and blocks movement. Scree, turf and fallen wood can be walked
+## through. A "tree" is fitted to its height and blocks at the trunk. Everything stays clear of the walking lane,
 ## the opening and the return spot.
 const HOLLOW_JAW_SITE := "hollow_jaw_bone_cave"
 const HOLLOW_JAW_LANDMARK := [
@@ -64,9 +65,57 @@ const HOLLOW_JAW_LANDMARK := [
 	["windbent_pine", Vector2(-8.7, -1.6), 20.0, 6.2, "tree"],
 	["windbent_pine", Vector2(9.0, 2.6), 200.0, 5.4, "tree"],
 ]
-const HOLLOW_JAW_ROCK_BURY := 0.35
-## Squat boulders on the steep canyon side stretch further than the crag so they stay visible above the slope.
-const HOLLOW_JAW_MAX_STRETCH := 2.3
+const REGIONAL_CAVE_LANDMARKS := {
+	"forest": [
+		["hollow_jaw_crag_crown", Vector2(-0.75, -5.5), 351.0, 7.5, "rock"],
+		["hollow_jaw_crag_shoulder", Vector2(-5.5, -0.8), 165.0, 3.9, "rock"],
+		["hollow_jaw_crag_shoulder", Vector2(5.9, -1.1), 9.0, 4.6, "rock"],
+		["hollow_jaw_boulder_cluster", Vector2(-4.5, 4.0), 50.0, 2.5, "rock"],
+		["hollow_jaw_boulder_cluster", Vector2(4.6, 4.9), 236.0, 2.1, "rock"],
+		["flora_forest_hollow_log", Vector2(-6.6, 6.4), 36.0, 3.5, "log"],
+		["flora_forest_fern_cluster", Vector2(-3.0, 7.4), 31.0, 1.6, "turf"],
+		["flora_forest_fern_cluster", Vector2(3.6, 7.1), 159.0, 1.7, "turf"],
+		["flora_forest_fern_cluster", Vector2(6.8, 4.5), 100.0, 1.4, "turf"],
+		["flora_forest_understory_yew", Vector2(-9.0, -1.1), 25.0, 5.3, "tree"],
+		["flora_forest_understory_yew", Vector2(8.9, 3.2), 205.0, 4.3, "tree"],
+	],
+	"ridge": [
+		["hollow_jaw_crag_crown", Vector2(-0.6, -5.1), 6.0, 8.1, "rock"],
+		["hollow_jaw_crag_shoulder", Vector2(-5.8, -0.9), 171.0, 4.6, "rock"],
+		["hollow_jaw_crag_shoulder", Vector2(5.4, -1.2), 7.0, 3.7, "rock"],
+		["hollow_jaw_boulder_cluster", Vector2(-4.2, 3.7), 38.0, 2.4, "rock"],
+		["hollow_jaw_boulder_cluster", Vector2(4.9, 5.0), 204.0, 2.7, "rock"],
+		["rock_highlands_flint_scree", Vector2(-3.1, 6.9), 40.0, 1.9, "scree"],
+		["rock_highlands_flint_scree", Vector2(3.2, 7.6), 168.0, 2.1, "scree"],
+		["flora_highlands_wind_turf", Vector2(-3.8, 9.6), 25.0, 1.6, "turf"],
+		["flora_highlands_wind_turf", Vector2(5.4, 8.2), 190.0, 1.7, "turf"],
+		["windbent_pine", Vector2(-8.9, -1.6), 22.0, 6.0, "tree"],
+		["windbent_pine", Vector2(8.8, 2.7), 202.0, 4.9, "tree"],
+	],
+	"peaks": [
+		["hollow_jaw_crag_crown", Vector2(-0.4, -5.7), 5.0, 10.2, "rock"],
+		["hollow_jaw_crag_shoulder", Vector2(-6.0, -1.1), 157.0, 4.9, "rock"],
+		["hollow_jaw_crag_shoulder", Vector2(5.9, -0.7), 19.0, 4.3, "rock"],
+		["hollow_jaw_boulder_cluster", Vector2(-4.5, 4.0), 0.0, 2.7, "rock"],
+		["hollow_jaw_boulder_cluster", Vector2(4.8, 4.6), 180.0, 2.7, "rock"],
+		["rock_peaks_frost_chert", Vector2(-3.6, 6.9), 57.0, 1.45, "scree"],
+		["rock_peaks_frost_chert", Vector2(3.7, 7.1), 172.0, 1.2, "scree"],
+		["flora_peaks_alpine_cushion", Vector2(-4.1, 8.4), 32.0, 1.45, "turf"],
+		["flora_peaks_alpine_cushion", Vector2(4.0, 9.0), 190.0, 1.4, "turf"],
+		["flora_peaks_alpine_cushion", Vector2(6.3, 6.9), 310.0, 1.2, "turf"],
+		["windbent_pine", Vector2(9.0, 2.8), 204.0, 4.2, "tree"],
+	],
+}
+## Keep the imported rock faces and seams, with the colours of the local stone and surface growth.
+const CAVE_CRAG_MATERIALS := ["Sandstone shade", "Ochre seam", "Sandstone bright", "Rust fracture", "Bleached cap", "Grey fracture"]
+const CAVE_CRAG_PALETTES := {
+	"forest": [Color("585f54"), Color("4c5239"), Color("777367"), Color("474b43"), Color("657849"), Color("51584f")],
+	"ridge": [Color("737c79"), Color("626e6c"), Color("8f9183"), Color("565f5d"), Color("a7a590"), Color("687271")],
+	"peaks": [Color("57636c"), Color("3f4a56"), Color("7c898f"), Color("46535f"), Color("a7b2b7"), Color("60727d")],
+}
+const CAVE_LANDMARK_BURY := 0.35
+## Squat boulders on steep ground can stretch farther than the crag to stay visible uphill.
+const CAVE_LANDMARK_MAX_STRETCH := 2.3
 
 var landmarks: Dictionary = {}
 var road_features: Dictionary = {}
@@ -110,10 +159,12 @@ func spawn_cave(site: Dictionary, layout: RefCounted, container: Node3D) -> void
 
 func _landmark(site: Dictionary, layout: RefCounted, effect: String = "", container: Node3D = null) -> Node3D:
 	var id: String = site["id"]
-	var root := MeshFactory.build_environment_mesh("landmark_" + id.replace("-", "_"))
+	var kind: String = site["kind"]
+	var region_id: String = site.get("region", "home")
+	# Every cave uses the terrain-fitted mouth, including sites that had a flat prefab.
+	var root: Node3D = null if kind == "cave" else MeshFactory.build_environment_mesh("landmark_" + id.replace("-", "_"))
 	if root == null:
 		root = Node3D.new()
-		var kind: String = site["kind"]
 		var big := 1.6 if site.get("signature") == true else 1.0
 		match kind:
 			"stones":
@@ -123,9 +174,11 @@ func _landmark(site: Dictionary, layout: RefCounted, effect: String = "", contai
 					_rock(root, Vector3(0, 3.2, 0.14), Vector3(4.9, 0.85, 1.7), STONE, true)
 			"cave":
 				var ground := cave_ground_sampler(layout, layout.at(site["at"]))
-				build_cave_mouth(root, ground)
+				build_cave_mouth(root, ground, region_id)
+				var dressing := build_cave_landmark(ground, region_id)
 				if id == HOLLOW_JAW_SITE:
-					root.add_child(build_hollow_jaw_landmark(ground))
+					dressing.name = "HollowJawLandmark"
+				root.add_child(dressing)
 			"vista":
 				_rock(root, Vector3(0, 0.45, 0), Vector3(1.7, 1.0, 1.4), STONE)
 				_rock(root, Vector3(0.16, 1.03, 0), Vector3(1.26, 0.5, 1.04), OCHRE)
@@ -169,7 +222,8 @@ func _landmark(site: Dictionary, layout: RefCounted, effect: String = "", contai
 				for i in range(3):
 					_rock(root, Vector3(i * 2.2 - 2.2, 0.5 + i * 0.18, 0),
 						Vector3(2.0, 1.4 + i * 0.25, 1.5), OCHRE.lerp(STONE, float(i) * 0.4))
-		_regional_skin(root, site.get("region", "home"))
+		if kind != "cave":
+			_regional_skin(root, region_id)
 	root.name = id
 	root.position = layout.at(site["at"])
 	root.set_meta("site_id", id)
@@ -407,7 +461,8 @@ static func _grounded_piece(ground: Callable, label: String, at: Vector3, size: 
 		"color": color, "solid": solid, "grounded": true}
 
 
-func build_cave_mouth(root: Node3D, ground: Callable) -> void:
+func build_cave_mouth(root: Node3D, ground: Callable, region_id: String = "") -> void:
+	var occluders: Array[MeshInstance3D] = []
 	for piece: Dictionary in cave_mouth_plan(ground):
 		var rock := _rock(root, piece["pos"], piece["size"], piece["color"])
 		rock.name = piece["name"]
@@ -427,15 +482,22 @@ func build_cave_mouth(root: Node3D, ground: Callable) -> void:
 			rock.mesh = null
 			MeshFactory.add_mesh(rock, void_box, piece["void_offset"], MeshFactory.make_mat(piece["color"], 0.94)).name = "Void"
 		if piece["solid"]:
-			_add_camera_occluder(rock, rock)
+			occluders.append(rock)
+	if not region_id.is_empty():
+		_regional_skin(root, region_id)
+	for rock: MeshInstance3D in occluders:
+		_add_camera_occluder(rock, rock)
 	root.add_child(_cave_threshold(ground))
 
 
-## The Hollow Jaw crag, shoulders, boulders, scree and pines around the mouth, each fitted to the ground beneath it.
-func build_hollow_jaw_landmark(ground: Callable) -> Node3D:
+## Fit the approved crag and approach composition to the ground around this mouth.
+func build_cave_landmark(ground: Callable, region_id: String) -> Node3D:
 	var landmark := Node3D.new()
-	landmark.name = "HollowJawLandmark"
-	for entry: Array in HOLLOW_JAW_LANDMARK:
+	landmark.name = "CaveLandmark"
+	var plan: Array = REGIONAL_CAVE_LANDMARKS.get(region_id, HOLLOW_JAW_LANDMARK)
+	var palette: Array = CAVE_CRAG_PALETTES.get(region_id, [])
+	var stone_materials := {}
+	for entry: Array in plan:
 		var model := MeshFactory.build_environment_mesh(entry[0])
 		if model == null:
 			continue
@@ -455,11 +517,13 @@ func build_hollow_jaw_landmark(ground: Callable) -> Node3D:
 			absf(sin(yaw)) * box.size.x + absf(cos(yaw)) * box.size.z) * fit * 0.5
 		var span := cave_ground_span(ground, center, Vector2(0.5, 0.5) if kind == "tree" else half)
 		var height := box.size.y * fit
-		var base := span.x - (HOLLOW_JAW_ROCK_BURY if kind == "rock" else 0.25 if kind == "tree" else 0.06)
+		var base := span.x - (CAVE_LANDMARK_BURY if kind == "rock" else 0.25 if kind == "tree" else 0.06)
 		var stretch := 1.0
 		if kind == "rock":
 			# The uphill side keeps nine tenths of the authored height showing.
-			stretch = clampf((span.y + height * 0.9 - base) / height, 1.0, HOLLOW_JAW_MAX_STRETCH)
+			stretch = clampf((span.y + height * 0.9 - base) / height, 1.0, CAVE_LANDMARK_MAX_STRETCH)
+			if not palette.is_empty():
+				_apply_cave_rock_palette(model, palette, stone_materials)
 		var piece := Node3D.new()
 		piece.name = "%s_%d" % [entry[0], landmark.get_child_count()]
 		piece.position = Vector3(center.x, base, center.y)
@@ -491,6 +555,23 @@ func build_hollow_jaw_landmark(ground: Callable) -> Node3D:
 				(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		landmark.add_child(piece)
 	return landmark
+
+
+func _apply_cave_rock_palette(model: Node3D, palette: Array, stone_materials: Dictionary) -> void:
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for slot in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(slot)
+			# Blender adds a numeric suffix when the generator exports another piece in the same scene.
+			var material_name := material.resource_name.get_slice(".", 0) if material != null else ""
+			var tone := CAVE_CRAG_MATERIALS.find(material_name)
+			if tone < 0:
+				continue
+			var local_stone: StandardMaterial3D = stone_materials.get(tone)
+			if local_stone == null:
+				local_stone = mesh.get_active_material(slot).duplicate() as StandardMaterial3D
+				local_stone.albedo_color = palette[tone]
+				stone_materials[tone] = local_stone
+			mesh.set_surface_override_material(slot, local_stone)
 
 
 ## A worn floor across the mouth that follows the terrain a few centimetres above it and runs under the opening.

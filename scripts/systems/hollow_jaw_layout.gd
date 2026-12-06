@@ -78,22 +78,24 @@ static func build(host: Node3D) -> void:
 			edge_counts[edge] = int(edge_counts.get(edge, 0)) + 1
 			roof_heights[point] = minf(float(row[2]), float(roof_heights.get(point, INF)))
 
-	var blockout := _surface()
+	var expedition_rock := _surface()
+	var expedition_floor := _surface()
 	var shrine_rock := _surface()
 	var shrine_floor := _surface()
 	for row: Array in SECTORS:
 		var outline := PackedVector2Array(row[3])
 		var ceiling: float = row[2]
+		var tint := Color(row[1])
 		if row[0] in ["Shrine Cavern", "Return Passage"]:
-			_add_sector(shrine_rock, outline, Color.WHITE, ceiling, edge_counts, roof_heights, shrine_floor)
+			_add_sector(shrine_rock, shrine_floor, outline, Color.WHITE, ceiling, edge_counts, roof_heights, 1.0)
 		else:
-			_add_sector(blockout, outline, Color(row[1]), ceiling, edge_counts, roof_heights)
+			# The narrow traversal and combat passages get shallow ribs. Use the same
+			# triangles for the visible shell and collision, including the shelf slopes.
+			var relief := 0.58 if ceiling >= 9.0 else 0.27
+			_add_sector(expedition_rock, expedition_floor, outline, tint, ceiling, edge_counts, roof_heights, relief)
 
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.roughness = 0.96
-	_add_shell(host, "FracturedBlockout", blockout, material)
+	_add_shell(host, "ExpeditionStone", expedition_rock, _splitstone_material(false, true))
+	_add_shell(host, "ExpeditionFloor", expedition_floor, _splitstone_material(true, true))
 	_add_shell(host, "ShrineVault", shrine_rock, _splitstone_material(false))
 	_add_shell(host, "ShrineFloor", shrine_floor, _splitstone_material(true))
 
@@ -105,10 +107,11 @@ static func _surface() -> SurfaceTool:
 	return surface
 
 
-static func _splitstone_material(for_floor: bool) -> ShaderMaterial:
+static func _splitstone_material(for_floor: bool, expedition: bool = false) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SPLITSTONE
 	material.set_shader_parameter("floor_surface", for_floor)
+	material.set_shader_parameter("expedition_surface", expedition)
 	return material
 
 
@@ -132,9 +135,8 @@ static func _add_shell(host: Node3D, label: String, surface: SurfaceTool, materi
 	host.add_child(rock)
 
 
-static func _add_sector(surface: SurfaceTool, outline: PackedVector2Array, tint: Color, ceiling: float,
-		edge_counts: Dictionary, roof_heights: Dictionary, finished_floor: SurfaceTool = null) -> void:
-	var floor_surface := finished_floor if finished_floor != null else surface
+static func _add_sector(surface: SurfaceTool, floor_surface: SurfaceTool, outline: PackedVector2Array,
+		tint: Color, ceiling: float, edge_counts: Dictionary, roof_heights: Dictionary, relief: float) -> void:
 	var indices := Geometry2D.triangulate_polygon(outline)
 	for i in range(0, indices.size(), 3):
 		var a := outline[indices[i]]
@@ -169,31 +171,25 @@ static func _add_sector(surface: SurfaceTool, outline: PackedVector2Array, tint:
 		if ceiling >= 12.0:
 			var roof_a := _at(a, floor_y(a) + float(roof_heights[a]))
 			var roof_b := _at(b, floor_y(b) + float(roof_heights[b]))
-			if finished_floor == null:
-				_add_triangle(surface, roof_b, roof_a, vault, tint.darkened(0.2))
-			else:
-				_add_shrine_vault_face(surface, roof_b, roof_a, vault)
+			_add_vault_face(surface, roof_b, roof_a, vault, tint)
 		if int(edge_counts[_edge(a, b)]) == 1:
-			if finished_floor == null:
-				_add_wall(surface, a, b, float(roof_heights[a]), float(roof_heights[b]), tint, clockwise)
-			else:
-				_add_shrine_wall(surface, a, b, float(roof_heights[a]), float(roof_heights[b]), clockwise)
+			_add_wall(surface, a, b, float(roof_heights[a]), float(roof_heights[b]), clockwise, tint, relief)
 
 
-static func _add_shrine_vault_face(surface: SurfaceTool, a: Vector3, b: Vector3, crown: Vector3) -> void:
+static func _add_vault_face(surface: SurfaceTool, a: Vector3, b: Vector3, crown: Vector3, tint: Color) -> void:
 	var break_point := a.lerp(b, 0.5).lerp(crown, 0.46)
 	break_point.y -= 0.65 + absf(sin(a.x * 2.6 + b.z)) * 0.93
 	var a_crease := a.lerp(crown, 0.57)
 	var b_crease := b.lerp(crown, 0.57)
-	_add_triangle(surface, a, b, break_point, Color.WHITE)
-	_add_triangle(surface, b, b_crease, break_point, Color.WHITE)
-	_add_triangle(surface, b_crease, crown, break_point, Color.WHITE)
-	_add_triangle(surface, crown, a_crease, break_point, Color.WHITE)
-	_add_triangle(surface, a_crease, a, break_point, Color.WHITE)
+	_add_triangle(surface, a, b, break_point, tint)
+	_add_triangle(surface, b, b_crease, break_point, tint)
+	_add_triangle(surface, b_crease, crown, break_point, tint)
+	_add_triangle(surface, crown, a_crease, break_point, tint)
+	_add_triangle(surface, a_crease, a, break_point, tint)
 
 
-static func _add_shrine_wall(surface: SurfaceTool, a: Vector2, b: Vector2, height_a: float, height_b: float,
-		clockwise: bool) -> void:
+static func _add_wall(surface: SurfaceTool, a: Vector2, b: Vector2, height_a: float, height_b: float,
+		clockwise: bool, tint: Color, relief: float) -> void:
 	var floor_a := _at(a, floor_y(a))
 	var floor_b := _at(b, floor_y(b))
 	var direction := (b - a).normalized()
@@ -210,33 +206,14 @@ static func _add_shrine_wall(surface: SurfaceTool, a: Vector2, b: Vector2, heigh
 		for ledge in range(1, 6):
 			var seed := bottom.x * 1.74 + bottom.z * 2.13 + float(ledge) * 7.11
 			var level := float(ledge) / 6.0 + 0.052 * taper * sin(seed)
-			var depth := taper * (0.23 + 0.86 * sin(seed * 1.21))
+			var depth := relief * taper * (0.23 + 0.86 * sin(seed * 1.21))
 			rib.append(bottom + _at(outward * depth, height * level))
 		rib.append(bottom + Vector3.UP * height)
 		if not last.is_empty():
 			for i in range(6):
-				_add_triangle(surface, last[i], rib[i + 1], rib[i], Color.WHITE)
-				_add_triangle(surface, last[i], last[i + 1], rib[i + 1], Color.WHITE)
+				_add_triangle(surface, last[i], rib[i + 1], rib[i], tint)
+				_add_triangle(surface, last[i], last[i + 1], rib[i + 1], tint)
 		last = rib
-
-
-static func _add_wall(surface: SurfaceTool, a: Vector2, b: Vector2, height_a: float, height_b: float,
-		tint: Color, clockwise: bool) -> void:
-	var bottom_a := _at(a, floor_y(a))
-	var bottom_b := _at(b, floor_y(b))
-	var roof_a := bottom_a + Vector3.UP * height_a
-	var roof_b := bottom_b + Vector3.UP * height_b
-	var slope := (b - a).normalized()
-	var outward := Vector2(slope.y, -slope.x) * (-1.0 if clockwise else 1.0)
-	var width := minf(a.distance_to(b) * 0.14, 1.6)
-	var ledge := bottom_a.lerp(bottom_b, 0.41) + _at(outward * width, lerpf(height_a, height_b, 0.41) * 0.37)
-	var shoulder := bottom_a.lerp(bottom_b, 0.63) + _at(outward * width * 0.7, lerpf(height_a, height_b, 0.63) * 0.70)
-	_add_triangle(surface, bottom_a, ledge, bottom_b, tint)
-	_add_triangle(surface, bottom_b, ledge, shoulder, tint)
-	_add_triangle(surface, bottom_b, shoulder, roof_b, tint)
-	_add_triangle(surface, roof_b, shoulder, roof_a, tint)
-	_add_triangle(surface, roof_a, shoulder, ledge, tint)
-	_add_triangle(surface, roof_a, ledge, bottom_a, tint)
 
 
 static func _edge(a: Vector2, b: Vector2) -> Vector4:

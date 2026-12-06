@@ -213,7 +213,11 @@ func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> v
 		var flight_body := SphereShape3D.new()
 		flight_body.radius = 0.32
 		col.shape = flight_body
-		col.position = Vector3.UP * 0.20
+		col.position = Vector3.ZERO
+	elif cave_actor_id == "salamander":
+		cap.radius = 0.27
+		cap.height = 0.58
+		col.position = Vector3.UP * 0.29
 	add_child(col)
 	_collider = col
 
@@ -258,16 +262,17 @@ func _mount_visual() -> void:
 			add_child(_visual_root)
 			_animal_pivot = _visual_root
 			_hit_zones.bind(model)
+			for marker: MeshInstance3D in model.find_children("CaveProbe_*", "MeshInstance3D", true, false):
+				marker.hide()
 			cave_skeleton = model.find_child("Skeleton3D", true, false) as Skeleton3D
 			_bite_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 			if _bite_player == null:
 				_bite_player = model.find_child("BiteAnimation", true, false) as AnimationPlayer
 			if _bite_player != null:
 				_bite_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-				if cave_actor_id == "cave_bear_alpha" and _bite_player.has_animation(&"GroundedWalk"):
-					_bite_player.get_animation(&"GroundedWalk").loop_mode = Animation.LOOP_LINEAR
-				if cave_actor_id == "giant_bat":
-					_install_cave_animation(_bite_player, "res://assets/models/cave/clips/FlightLoop.res", &"FlightLoop")
+				for clip: StringName in [&"Idle", &"GroundedWalk", &"GroundedRun", &"FlightLoop", &"Crawl"]:
+					if _bite_player.has_animation(clip):
+						_bite_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 			return
 	_visual_root = MeshFactory.build_wildlife_mesh(animal_type, _spawn_region_cached, regional_species)
 	add_child(_visual_root)
@@ -286,20 +291,6 @@ func _mount_visual() -> void:
 				if sig_clip not in ["Idle", "Walk", "Run", "Slither", "Swim", "RESET"]:
 					_attack_clip = StringName(sig_clip)
 					break
-
-
-func _install_cave_animation(player: AnimationPlayer, resource_path: String, animation_name: StringName) -> void:
-	if not ResourceLoader.exists(resource_path, "Animation"):
-		return
-	var animation := load(resource_path) as Animation
-	if animation == null:
-		return
-	var library := player.get_animation_library("")
-	if library == null:
-		library = AnimationLibrary.new()
-		player.add_animation_library("", library)
-	if not library.has_animation(animation_name):
-		library.add_animation(animation_name, animation)
 
 
 func _unmount_visual() -> void:
@@ -633,8 +624,9 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	hp -= applied
 	refresh_health_bar()
 	_hit_flash_timer = 0.14
-	# A committed boss swipe plays through a flinch, so its windup and contact stay readable.
-	if not cave_actor_id.is_empty() and _bite_player != null and _bite_player.has_animation(&"Hit") 			and _bite_player.current_animation != &"Swipe":
+	# Committed cave strikes keep their authored contact poses. A hit can still interrupt a windup.
+	if not cave_actor_id.is_empty() and _bite_player != null and _bite_player.has_animation(&"Hit") \
+			and _bite_player.current_animation != &"Swipe" and get_meta("cave_attack_committed", false) != true:
 		set_meta("cave_hit_anim_remaining", _bite_player.get_animation(&"Hit").length)
 	if _visual_root != null:
 		CombatVFX.apply_overlay_recursive(_visual_root, CombatVFX.get_hit_flash_material())

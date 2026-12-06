@@ -586,7 +586,7 @@ landmarks = Array[Dictionary]([{
 "region": "peaks",
 "signature": false
 }, {
-"at": Vector2(-894, -1901),
+"at": Vector2(-980, -1812),
 "id": "high_throat_bone_cave",
 "kind": "cave",
 "name": "High Throat Bone Cave",
