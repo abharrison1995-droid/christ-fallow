@@ -38,9 +38,18 @@ static func sync_selector(option: OptionButton, unit: Node, field: String, facti
 	var tier: int = faction.get("tech_tier", 1)
 	var weapon: Dictionary = GameData.WEAPON_DEFS.get(unit.get_equipped_weapon_id(), {})
 	var paired: bool = field == "equipped_offhand_id" and weapon.get("uses_both_hands") == true
+	var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+	var hand_l_loaned: bool = field == "equipped_offhand_id" and unit.is_leader and is_instance_valid(cave) and cave.is_hand_l_loaned(unit)
+	var torch_loan_active: bool = unit.is_leader and is_instance_valid(cave) and cave.is_hand_l_loaned(unit)
 	var available := {}
 	for id: String in catalog:
 		var item: Dictionary = catalog[id]
+		if field == "equipped_weapon_id" and torch_loan_active and GameData.WEAPON_DEFS.get(id, {}).get("uses_both_hands") == true:
+			continue
+		if id == "TORCH" and id != current and (not is_instance_valid(cave) or not cave.is_active()):
+			continue
+		if hand_l_loaned and id != current:
+			continue
 		var key: String = item["stock_key"]
 		var count := int(stock.get(key, 0))
 		if not paired and id != current and (key.is_empty() or (count > 0 and int(item["min_tier"]) <= tier)):
@@ -67,7 +76,7 @@ static func sync_selector(option: OptionButton, unit: Node, field: String, facti
 			option.set_item_icon(option.item_count - 1, BOW_ICON)
 	option.selected = 0
 	option.disabled = option.item_count <= 1
-	option.tooltip_text = option.get_item_text(0) if paired else ""
+	option.tooltip_text = option.get_item_text(0) if paired else ("Hand.L is loaned to the cave torch until you leave." if hand_l_loaned else "")
 
 
 static func zone_summary(unit: Node) -> String:

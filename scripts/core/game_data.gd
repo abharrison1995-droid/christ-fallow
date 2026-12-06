@@ -851,6 +851,24 @@ const WEAPON_DEFS := {
 		"projectile_type": "",
 		"desc": "Heavy jawbone and flint maul built for shattering shields and fortifications.",
 	},
+	"DEEP_SHIV": {
+		"id": "DEEP_SHIV", "damage_type": DamageType.STAB, "name": "Deep Shiv", "stock_key": "knives",
+		"knockback_chance": 0.0, "knockback_force": 0.0, "warrior_class": WarriorClass.KNIFE_RAIDER,
+		"slot": "MELEE", "min_tier": 1, "dmg_mult": 0.88, "range_override": 1.95,
+		"cooldown_mult": 0.74, "move_mult": 1.08, "armor_bonus": 0.0,
+		"glb_path": "res://assets/models/gear/deep_dwellers/deep_shiv.glb", "proc_weapon": "KNIFE",
+		"proc_offhand": "NONE", "attack_anim": "DUAL_SLASH", "is_ranged": false,
+		"desc": "A compact obsidian shiv carried by Deeproot cave scouts.",
+	},
+	"GLOOM_CLUB": {
+		"id": "GLOOM_CLUB", "damage_type": DamageType.BLUNT, "name": "Gloom Club", "stock_key": "clubs",
+		"knockback_chance": 0.18, "knockback_force": 5.5, "warrior_class": WarriorClass.BRUTE,
+		"slot": "MELEE", "min_tier": 1, "dmg_mult": 1.06, "range_override": 2.25,
+		"cooldown_mult": 1.05, "move_mult": 0.98, "armor_bonus": 0.0,
+		"glb_path": "res://assets/models/gear/deep_dwellers/gloom_club.glb", "proc_weapon": "WAR_CLUB",
+		"proc_offhand": "NONE", "attack_anim": "HEAVY_SMASH", "is_ranged": false,
+		"desc": "A knotted gloom-wood cudgel kept close by Gloomcap wardens.",
+	},
 	"BARBED_JAVELIN": {
 		"id": "BARBED_JAVELIN",
 		"damage_type": DamageType.STAB,
@@ -998,6 +1016,11 @@ const ARMOR_DEFS := {
 
 const OFFHAND_DEFS := {
 	"NONE": {"id": "NONE", "name": "None", "stock_key": "", "min_tier": 1, "kind": "NONE"},
+	"TORCH": {
+		"id": "TORCH", "name": "Cave Torch (loaned)", "stock_key": "", "min_tier": 1, "kind": "LIGHT",
+		"glb_path": "res://scenes/gear/cave_torch.tscn",
+		"fp_rot_deg": Vector3(-3.0, -9.0, 3.0), "fp_scale": 0.78,
+	},
 	"WOOD_SHIELD": {
 		"id": "WOOD_SHIELD", "name": "Wood Shield", "stock_key": "wood_shields", "min_tier": 1,
 		"armor_bonus": 3.0, "kind": "SHIELD", "guard_chance": 0.13, "block_cost_mult": 0.88, "proc": "WOOD_SHIELD", "glb_path": "res://assets/models/gear/wood_shield.glb",

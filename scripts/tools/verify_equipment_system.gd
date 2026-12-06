@@ -16,6 +16,8 @@ const APPROVED_KNOCKBACK := {
 	"RAWHIDE_SLING": Vector2(0.14, 4.8),
 	"FLINT_DIRK": Vector2.ZERO,
 	"HUNTING_BOW": Vector2.ZERO,
+	"DEEP_SHIV": Vector2.ZERO,
+	"GLOOM_CLUB": Vector2(0.18, 5.5),
 }
 const FLINCH_FORCE := 6.5 * 0.25
 
@@ -1161,6 +1163,13 @@ func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin:
 	pc._javelin_cd = 0.0
 	before = _state.projectiles_container.get_child_count()
 	key_press(KEY_F)
+	check(pc.is_javelin_held() and _state.projectiles_container.get_child_count() == before,
+		"The spear throw holds its projectile before release")
+	# Step only the release clock so the hit still uses the fixture's exact knockback roll.
+	for frame in 20:
+		if pc._advance_javelin_throw(1.0 / 60.0):
+			pc._release_throw(true)
+			break
 	leader.equip_loadout("WOODEN_CLUB")
 	_fly_new_projectile(before)
 	_check_push(defender, 6.0, true, "F with a spear throws a Barbed Javelin even through a weapon swap during flight")

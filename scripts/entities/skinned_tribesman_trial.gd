@@ -1,5 +1,7 @@
 extends Node3D
 
+const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
+
 const LAUNCH_FLAG := "--skinned-tribesman-trial"
 const MODEL_PATH := "res://assets/models/characters/tribesman_base.glb"
 const SHADER := preload("res://scripts/shaders/psx_unit_skinned.gdshader")
@@ -11,6 +13,9 @@ const DISTANT_POSE_DISTANCE_SQUARED := 48.0 * 48.0
 const POSE_VIEWPORT_MARGIN := 96.0
 const DISTANT_POSE_TICKS := 3
 const LOOP_BLEND_DURATION := 0.14
+const ATTACK_STRIKE_PHASES := {
+	&"Attack": 0.55, &"combat/ClubSmash": 0.40, &"leader/LeaderCleave": 0.30, &"combat/KnifeSlash": 0.34,
+}
 # Zone, centre along the bone, and radii in the shared rig's rest metres.
 const PROJECTILE_ZONE_VOLUMES := {
 	"Head": [GameData.HitZone.HEAD, 0.12, Vector3(0.15, 0.18, 0.15)],
@@ -59,6 +64,8 @@ var _attack_clip: StringName = &"Attack"
 var _current_clip: StringName = &""
 var _pending_restart_clip: StringName = &""
 var _oneshot_elapsed := 0.0
+## The player chieftain's swing phase, or -1. While set, the attack clip follows the shared swing clock.
+var timed_attack_phase := -1.0
 var _deferred_oneshot_time := 0.0
 var _oneshot_held := false
 var last_update_deferred := false
@@ -565,6 +572,11 @@ func _capture_base_emissions() -> void:
 		_base_emissions.append({"color": col, "energy": energy})
 
 
+## Fraction of the current attack clip at its authored strike, matching the NPC strike references.
+func attack_strike_phase() -> float:
+	return float(ATTACK_STRIKE_PHASES.get(_attack_clip, 0.5))
+
+
 func restart_clip(clip_name: StringName) -> void:
 	_pending_restart_clip = _attack_clip if clip_name == &"Attack" else clip_name
 	_oneshot_elapsed = 0.0
@@ -611,6 +623,19 @@ func has_ga_clip(clip_name: StringName) -> bool:
 
 
 func _resolve_clip(anim_state: String) -> StringName:
+	if anim_state.begins_with("cave/"):
+		var cave_clip := StringName(anim_state)
+		if not _animation.has_animation(cave_clip):
+			var clip_name := anim_state.trim_prefix("cave/")
+			var clip := load("res://assets/models/cave/clips/%s.res" % clip_name) as Animation
+			if clip == null:
+				return _idle_clip
+			var library := _animation.get_animation_library(&"cave") if _animation.has_animation_library(&"cave") else null
+			if library == null:
+				library = AnimationLibrary.new()
+				_animation.add_animation_library(&"cave", library)
+			library.add_animation(StringName(clip_name), clip)
+		return cave_clip
 	if VILLAGE_CLIPS.has(anim_state):
 		var village_clip := StringName("village/" + str(VILLAGE_CLIPS[anim_state]))
 		if _animation != null and _animation.has_animation(village_clip):
@@ -660,7 +685,7 @@ func _resolve_clip(anim_state: String) -> StringName:
 			return _ga_or(&"ga/Combat_StrafeR", _walk_clip)
 		"BOW_DRAW":
 			return _ga_or(&"ga/Combat_BowDraw", _attack_clip)
-		"JAVELIN_AIM":
+		"JAVELIN_AIM", ChieftainCombat.JAVELIN_CAST:
 			return _ga_or(&"ga/Combat_JavelinThrow", _attack_clip)
 		"SLING_SPIN":
 			return _ga_or(&"ga/Combat_SlingSpin", _idle_clip)
@@ -686,6 +711,8 @@ func _resolve_clip(anim_state: String) -> StringName:
 
 
 func _is_oneshot_clip(clip: StringName) -> bool:
+	if String(clip).begins_with("cave/"):
+		return _animation.get_animation(clip).loop_mode == Animation.LOOP_NONE
 	return clip == _attack_clip or clip == &"Hit" or clip == &"Death" \
 		or clip == &"ga/Combat_GuardBreak" or clip == &"ga/Combat_BowDraw" \
 		or clip == &"ga/Combat_JavelinThrow" or clip == &"ga/Combat_SlingRelease" \
@@ -735,6 +762,11 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 	if is_oneshot:
 		var clip_res: Animation = _animation.get_animation(target_clip)
 		var clip_len := clip_res.length if clip_res != null else 0.5
+		if anim_state == ChieftainCombat.JAVELIN_CAST:
+			dt *= clip_len / ChieftainCombat.JAVELIN_CAST_SECONDS
+		elif timed_attack_phase >= 0.0 and target_clip == _attack_clip:
+			var timed := clip_len * ChieftainCombat.clip_phase(timed_attack_phase, attack_strike_phase())
+			dt = maxf(0.0, timed - _oneshot_elapsed)
 		var hold_pos := maxf(0.0, clip_len - 0.001)
 		_oneshot_elapsed = minf(_oneshot_elapsed + dt, hold_pos)
 		if _oneshot_elapsed >= hold_pos:

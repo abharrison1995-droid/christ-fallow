@@ -99,14 +99,25 @@ func _physics_process(delta: float) -> void:
 	var prev_pos := global_position
 	velocity.y -= gravity * delta
 	var next_pos := prev_pos + velocity * delta
-	var nav := GameState.get_overhaul_navigation()
-	var floor_y := nav.ground(next_pos).y if nav != null else 0.1
-	var hit_ground := next_pos.y <= floor_y
-	if hit_ground and nav != null:
-		var step := next_pos - prev_pos
-		var hit: Variant = nav.ground_ray(prev_pos, step.normalized(), step.length())
-		if hit is Vector3:
-			next_pos = hit
+	var cave: Node = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+	var hit_ground := false
+	if is_instance_valid(cave) and cave.is_cave_position(prev_pos):
+		if not cave.is_active():
+			queue_free()
+			return
+		var rock: Dictionary = cave.rock_hit(prev_pos, next_pos)
+		if not rock.is_empty():
+			hit_ground = true
+			next_pos = rock["position"]
+	else:
+		var nav := GameState.get_overhaul_navigation()
+		var floor_y := nav.ground(next_pos).y if nav != null else 0.1
+		hit_ground = next_pos.y <= floor_y
+		if hit_ground and nav != null:
+			var step := next_pos - prev_pos
+			var hit: Variant = nav.ground_ray(prev_pos, step.normalized(), step.length())
+			if hit is Vector3:
+				next_pos = hit
 	global_position = next_pos
 	_orient_along_velocity()
 

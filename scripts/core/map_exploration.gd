@@ -150,6 +150,11 @@ func update_sight(units: Array, towers: Array) -> void:
 			_dim_dirty = true
 
 
+func update_cave_sight(point: Vector3) -> void:
+	if enabled:
+		_add_sight(point, LEADER_SIGHT)
+
+
 func reveal_area(point: Vector3, radius: float) -> bool:
 	return _add_sight(point, radius, false) if enabled else false
 

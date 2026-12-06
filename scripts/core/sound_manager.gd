@@ -61,6 +61,16 @@ const SFX_CUES := {
 	"guard_block": "res://assets/audio/sfx/guard_block.ogg",
 	"guard_break": "res://assets/audio/sfx/guard_break.ogg",
 	"stun_daze": "res://assets/audio/sfx/stun_daze.ogg",
+	"cave_bat_flutter_c": "res://assets/audio/cave/cave_bat_flutter_c.ogg",
+	"cave_distant_growl_a": "res://assets/audio/cave/cave_distant_growl_a.ogg",
+	"cave_footstep_stone_echo_b": "res://assets/audio/cave/cave_footstep_stone_echo_b.ogg",
+	"cave_footstep_stone_echo_c": "res://assets/audio/cave/cave_footstep_stone_echo_c.ogg",
+	"cave_rockfall_a": "res://assets/audio/cave/cave_rockfall_a.ogg",
+	"cave_rockfall_c": "res://assets/audio/cave/cave_rockfall_c.ogg",
+	"cave_skitter_b": "res://assets/audio/cave/cave_skitter_b.ogg",
+	"cave_torch_die_b": "res://assets/audio/cave/cave_torch_die_b.ogg",
+	"cave_torch_gutter_a": "res://assets/audio/cave/cave_torch_gutter_a.ogg",
+	"cave_torch_ignite_a": "res://assets/audio/cave/cave_torch_ignite_a.ogg",
 }
 
 const CUE_COOLDOWNS_MS := {
@@ -91,6 +101,16 @@ const CUE_COOLDOWNS_MS := {
 	"guard_block": 55,
 	"guard_break": 80,
 	"stun_daze": 90,
+	"cave_bat_flutter_c": 120,
+	"cave_distant_growl_a": 250,
+	"cave_footstep_stone_echo_b": 75,
+	"cave_footstep_stone_echo_c": 75,
+	"cave_rockfall_a": 220,
+	"cave_rockfall_c": 220,
+	"cave_skitter_b": 150,
+	"cave_torch_die_b": 180,
+	"cave_torch_gutter_a": 140,
+	"cave_torch_ignite_a": 140,
 }
 
 const MUSIC_TRACKS := {

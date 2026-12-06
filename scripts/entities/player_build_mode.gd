@@ -73,6 +73,7 @@ static func _try_place_blueprint(controller: Node) -> void:
 	var b_info: Dictionary = GameData.BUILDINGS.get(controller.blueprint_type, {})
 	if b_info.is_empty():
 		return
+	_update_blueprint_ghost(controller)
 	var warning := blueprint_placement_message(controller)
 	if not warning.is_empty():
 		GameState.push_log(warning, "warning")

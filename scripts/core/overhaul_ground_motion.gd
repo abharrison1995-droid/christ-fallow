@@ -8,6 +8,10 @@ const LAVA_DAMAGE := 8.0
 const LAVA_TICK := 0.4
 const FOOT_CONTACT_M := 0.42
 const CAMERA_CLEARANCE_M := 0.55
+## Camera-only physics layer (bit 4) carried by large landmark rock; no unit, query or projectile mask includes it.
+const CAMERA_OCCLUDER_LAYER := 1 << 3
+const CAMERA_ROCK_PADDING_M := 0.22
+const CAMERA_MIN_BOOM_M := 0.08
 const BUILD_SLOPE_DEGREES := 12.0
 const TERRAIN_HAZARDS := Terrain.CLIFF | Terrain.DEEP_WATER | Terrain.LAVA | Terrain.OUTSIDE
 const REST_REFRESH_TICKS := 24
@@ -385,6 +389,19 @@ static func camera_position(nav: Navigation, pivot: Vector3, desired: Vector3) -
 			desired = (hit as Vector3).move_toward(pivot, CAMERA_CLEARANCE_M)
 	desired.y = maxf(desired.y, nav.ground(desired).y + CAMERA_CLEARANCE_M)
 	return desired
+
+
+## Pulls a terrain-clamped camera in front of landmark rock the pivot-to-camera boom would pass through.
+static func camera_rock_clamp(space: PhysicsDirectSpaceState3D, pivot: Vector3, camera_pos: Vector3) -> Vector3:
+	if space == null or pivot.distance_squared_to(camera_pos) < 0.0001:
+		return camera_pos
+	var query := PhysicsRayQueryParameters3D.create(pivot, camera_pos, CAMERA_OCCLUDER_LAYER)
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		return camera_pos
+	var at: Vector3 = hit["position"]
+	var dir := (camera_pos - pivot).normalized()
+	return pivot + dir * maxf(CAMERA_MIN_BOOM_M, at.distance_to(pivot) - CAMERA_ROCK_PADDING_M)
 
 
 static func placement_message(nav: Navigation, origin: Vector3, radius: float, yaw: float) -> String:

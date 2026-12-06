@@ -7,6 +7,8 @@ const _REST_RIGHT_POS := Vector3(0.42, -0.36, -0.46)
 const _REST_LEFT_POS := Vector3(-0.40, -0.38, -0.44)
 const _REST_RIGHT_ROT := Vector3(-10.0, 8.0, -4.0)
 const _REST_LEFT_ROT := Vector3(-12.0, -10.0, 8.0)
+const _HAND_GRIP := Vector3(0.0, 0.008, -0.02)
+const _TORCH_ARM_OFFSET := Vector3(0.025, 0.075, -0.11)
 ## Both hands on the saddle strap.
 const _STRAP_POS := Vector3(0.16, -0.28, -0.52)
 const _STRAP_ROT := Vector3(-18.0, 26.0, -6.0)
@@ -22,7 +24,8 @@ var _spear_mount: Node3D = null
 var _tool_mount: Node3D = null
 var _javelin_mount: Node3D = null
 var _offhand_mount: Node3D = null
-var _jav_base_pos: Vector3 = Vector3(0.01, 0.03, -0.16)
+var _torch_light: OmniLight3D
+var _torch_flame: MeshInstance3D
 
 var _built_faction_id: int = -999
 var _built_lineage: int = -999
@@ -41,7 +44,7 @@ var _look_sway_rot: Vector3 = Vector3.ZERO
 var _idle_settled: bool = false
 var _last_pose_mounted: bool = false
 var _last_pose_airborne := false
-var _last_pose_jav_hidden: bool = false
+var _last_pose_jav_held: bool = false
 
 
 static func _get_cached_scene(res_path: String) -> PackedScene:
@@ -168,7 +171,7 @@ func setup_for_leader(leader: Node) -> void:
 	_tool_mount.visible = false
 	_right_pivot.add_child(_tool_mount)
 
-	# Left arm + Javelin
+	# Left arm and offhand
 	_left_pivot = Node3D.new()
 	_left_pivot.name = "LeftArmPivot"
 	_left_pivot.position = _REST_LEFT_POS
@@ -189,24 +192,30 @@ func setup_for_leader(leader: Node) -> void:
 	if not offhand_path.is_empty():
 		_offhand_mount = _load_gear_or_fallback(offhand_path, trim_col, tier, false)
 		_offhand_mount.name = "LeftHandGear"
-		_offhand_mount.position = Vector3(0.01, 0.035, -0.12)
-		_offhand_mount.rotation_degrees = Vector3(-36.0, -10.0, -4.0) if w_id == "FLINT_DIRK" else Vector3(-27.0, -20.0, 12.0)
-		_offhand_mount.scale = Vector3.ONE * (0.78 if w_id == "FLINT_DIRK" else 0.60)
+		_offhand_mount.position = offhand.get("fp_offset", Vector3(0.01, 0.035, -0.12))
+		_offhand_mount.rotation_degrees = Vector3(-36.0, -10.0, -4.0) if w_id == "FLINT_DIRK" else offhand.get("fp_rot_deg", Vector3(-27.0, -20.0, 12.0))
+		_offhand_mount.scale = Vector3.ONE * (0.78 if w_id == "FLINT_DIRK" else float(offhand.get("fp_scale", 0.60)))
 		_left_pivot.add_child(_offhand_mount)
+		if _built_offhand_id == "TORCH":
+			var grip := _offhand_mount.find_child("Grip", true, false) as Marker3D
+			if grip != null:
+				_offhand_mount.position = _HAND_GRIP - _offhand_mount.basis * grip.position
+			_build_torch_fx(_offhand_mount)
+			_left_pivot.position += _TORCH_ARM_OFFSET
 
 	if w_id in GameData.JAVELIN_THROW_WEAPONS:
 		_javelin_mount = _load_gear_or_fallback(
 			"res://assets/models/gear/javelineer/barbed_javelin.glb",
 			trim_col, tier, true
 		)
+		_javelin_mount.name = "ThrowJavelin"
+		_javelin_mount.rotation_degrees = Vector3(-78.0, 3.0, 4.0)
+		_javelin_mount.scale = Vector3.ONE * 0.52
+		_javelin_mount.position = _HAND_GRIP - _javelin_mount.basis * Vector3(0.0, 0.08, 0.0)
 	else:
 		_javelin_mount = Node3D.new()
-		_javelin_mount.hide()
-	_jav_base_pos = Vector3(0.01, 0.03, -0.16)
-	_javelin_mount.position = _jav_base_pos
-	_javelin_mount.rotation_degrees = Vector3(-62.0, -6.0, -4.0)
-	_javelin_mount.scale = Vector3.ONE * 0.52
-	_left_pivot.add_child(_javelin_mount)
+	_javelin_mount.hide()
+	_right_pivot.add_child(_javelin_mount)
 
 
 func notify_look_delta(yaw_delta_deg: float, pitch_delta_deg: float, reduced_motion: bool = false) -> void:
@@ -237,24 +246,48 @@ func trigger_action(action: String, duration: float = 0.38) -> void:
 	_idle_settled = false
 
 
-func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_cd: float, reduced_motion: bool,
+func set_torch_lit(lit: bool) -> void:
+	if _built_offhand_id != "TORCH" or not is_instance_valid(_offhand_mount):
+		return
+	if not is_instance_valid(_torch_light):
+		_build_torch_fx(_offhand_mount)
+	_torch_light.visible = lit
+	if is_instance_valid(_torch_flame):
+		_torch_flame.visible = lit
+
+
+func _build_torch_fx(host: Node3D) -> void:
+	_torch_light = OmniLight3D.new()
+	_torch_light.name = "ViewmodelTorchLight"
+	_torch_light.light_color = Color("f1a45b")
+	# Matches the world-rig torch in CaveExpedition, so lit and unlit chambers fall off the same way in both views.
+	_torch_light.light_energy = 1.75
+	_torch_light.omni_range = 9.5
+	_torch_light.shadow_enabled = false
+	_torch_light.visible = false
+	var tip := host.find_child("FlameTip", true, false) as Marker3D
+	if tip != null:
+		tip.add_child(_torch_light)
+	else:
+		host.add_child(_torch_light)
+	_torch_flame = host.find_child("torch_bone_handle_flame", true, false) as MeshInstance3D
+	if is_instance_valid(_torch_flame):
+		_torch_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_held: bool, reduced_motion: bool,
 		melee: RefCounted = null, airborne: bool = false) -> void:
 	if _right_pivot == null or _left_pivot == null:
 		return
 
 	var has_active_action := _action_timer > 0.0
-	var melee_pose: bool = melee != null and (melee.windup or melee.guarding or melee.active())
+	var strike_recoil: float = melee.impact_recoil() if melee != null else 0.0
+	var block_recoil: float = melee.guard_recoil() if melee != null else 0.0
+	var melee_pose: bool = melee != null and (melee.windup or melee.guarding or melee.active() or strike_recoil > 0.0 or block_recoil > 0.0)
 	var sway_active := _look_sway_pos.length_squared() > 0.000004 or _look_sway_rot.length_squared() > 0.01
-	var has_javelin := _built_weapon_id in GameData.JAVELIN_THROW_WEAPONS
-	var javelin_reloading := has_javelin and javelin_cd > 0.0 and javelin_cd <= 0.30
-	var hide_javelin := not has_javelin or (
-		(javelin_cd > 0.28 and _action_name != "JAVELIN")
-		or (_action_name == "JAVELIN" and _action_timer > 0.0 and (1.0 - _action_timer / _action_duration) >= 0.38)
-	)
-	var pose_state_changed := (mounted != _last_pose_mounted) or (hide_javelin != _last_pose_jav_hidden) or airborne != _last_pose_airborne
+	var pose_state_changed := mounted != _last_pose_mounted or javelin_held != _last_pose_jav_held or airborne != _last_pose_airborne
 
-	# Zero-work fast path when standing completely idle with no active swings/sway/reload
-	if reduced_motion and not melee_pose and not has_active_action and speed_ratio <= 0.02 and not sway_active and not javelin_reloading and not pose_state_changed and _idle_settled:
+	if reduced_motion and not melee_pose and not has_active_action and speed_ratio <= 0.02 and not sway_active and not pose_state_changed and _idle_settled:
 		return
 
 	if delta > 0.0:
@@ -289,6 +322,8 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 
 	var base_r_pos := _REST_RIGHT_POS + Vector3(bob_x, idle_y + bob_y + mount_y, 0.0) + sway_off
 	var base_l_pos := _REST_LEFT_POS + Vector3(bob_x * 0.7, idle_y + bob_y * 0.8 + mount_y, 0.0) + sway_off * 0.85
+	if _built_offhand_id == "TORCH":
+		base_l_pos += _TORCH_ARM_OFFSET
 	var base_r_rot := _REST_RIGHT_ROT + Vector3(mount_pitch, 0.0, 0.0) + sway_rot
 	var base_l_rot := _REST_LEFT_ROT + Vector3(mount_pitch, 0.0, 0.0) + sway_rot * 0.85
 
@@ -300,19 +335,14 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 	var unarmed := _built_weapon_id == "UNARMED"
 	var working := (_action_name == "WORK" and _action_timer > 0.0)
 	if _spear_mount != null:
-		_spear_mount.visible = not unarmed and not working and _action_name != "PEBBLE"
+		_spear_mount.visible = not unarmed and not working and not javelin_held and _action_name not in ["PEBBLE", Combat.JAVELIN_CAST]
 	if _tool_mount != null:
-		_tool_mount.visible = working
+		_tool_mount.visible = working and not javelin_held
 
 	if _offhand_mount != null:
-		_offhand_mount.visible = not airborne and not working and (hide_javelin or _action_name != "JAVELIN")
+		_offhand_mount.visible = not airborne and not working
 	if _javelin_mount != null:
-		_javelin_mount.visible = not hide_javelin
-		if javelin_reloading and not hide_javelin:
-			var reload_t: float = clampf(1.0 - (javelin_cd / 0.28), 0.0, 1.0)
-			_javelin_mount.position = _jav_base_pos + Vector3(0.0, lerpf(-0.18, 0.0, reload_t), lerpf(0.14, 0.0, reload_t))
-		else:
-			_javelin_mount.position = _jav_base_pos
+		_javelin_mount.visible = javelin_held and not airborne
 
 	if _action_timer > 0.0:
 		var t: float = clampf(1.0 - _action_timer / _action_duration, 0.0, 1.0)
@@ -357,21 +387,11 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 					r_pos_add = Vector3(-0.26, 0.02, -0.26).lerp(Vector3.ZERO, k)
 					r_rot_add = Vector3(10.0, 42.0, 38.0).lerp(Vector3.ZERO, k)
 					l_pos_add = Vector3(-0.08, -0.04, 0.08).lerp(Vector3.ZERO, k)
-			"JAVELIN":
-				if t < 0.16:
-					var k := _ease_out(t / 0.16)
-					l_pos_add = Vector3(-0.05, 0.11, 0.14) * k
-					l_rot_add = Vector3(15.0, 10.0, -12.0) * k
-					r_pos_add = Vector3(0.05, -0.03, 0.05) * k
-				elif t < 0.46:
-					var k := _ease_out((t - 0.16) / 0.30)
-					l_pos_add = Vector3(-0.05, 0.11, 0.14).lerp(Vector3(0.14, 0.05, -0.32), k)
-					l_rot_add = Vector3(15.0, 10.0, -12.0).lerp(Vector3(-10.0, -18.0, 16.0), k)
-					r_pos_add = Vector3(0.05, -0.03, 0.05).lerp(Vector3.ZERO, k)
-				else:
-					var k := _ease_out((t - 0.46) / 0.54)
-					l_pos_add = Vector3(0.14, 0.05, -0.32).lerp(Vector3.ZERO, k)
-					l_rot_add = Vector3(-10.0, -18.0, 16.0).lerp(Vector3.ZERO, k)
+			Combat.JAVELIN_CAST:
+				var wind := smoothstep(0.0, 0.32, t) * (1.0 - smoothstep(0.32, Combat.JAVELIN_RELEASE_PHASE, t))
+				var release := smoothstep(0.31, Combat.JAVELIN_RELEASE_PHASE, t) * (1.0 - smoothstep(0.60, 1.0, t))
+				r_pos_add = Vector3(-0.045, 0.21, 0.11) * wind + Vector3(-0.14, 0.12, -0.28) * release
+				r_rot_add = Vector3(14.0, -9.0, -12.0) * wind + Vector3(-11.0, 8.0, 13.0) * release
 			"PEBBLE":
 				var wind := smoothstep(0.0, 0.32, t) * (1.0 - smoothstep(0.32, 0.55, t))
 				var release := smoothstep(0.24, 0.56, t) * (1.0 - smoothstep(0.60, 1.0, t))
@@ -403,6 +423,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 				r_rot_add = Vector3(-14.0, 16.0, 10.0) * dash_k
 				l_rot_add = Vector3(-12.0, -14.0, -8.0) * dash_k
 
+	var torch_hand := _built_offhand_id == "TORCH"
 	if melee_pose:
 		if melee.guarding:
 			var aim: Vector2 = melee.guard_aim
@@ -414,22 +435,36 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 				l_pos_add += Vector3(0.03 + aim.x * 0.12, 0.17 - aim.y * 0.12, 0.0)
 				r_rot_add.x += 50.0
 				l_rot_add = Vector3(72.0, -aim.x * 24.0, 28.0)
+			elif torch_hand:
+				# The crossed shaft takes the blow. The torch lifts out to the side, keeping the flame off the face.
+				l_pos_add = Vector3(-0.05, 0.11, -0.03)
+				l_rot_add = Vector3(16.0, 12.0, 16.0)
 		elif melee.windup:
 			var aim: Vector2 = melee.windup_gesture()
-			r_pos_add = Vector3(0.06 - aim.x * 0.16, 0.05 + aim.y * 0.14, 0.10)
-			r_rot_add = Vector3(12.0 + aim.y * 22.0, -18.0 + aim.x * 28.0, -9.0)
+			var cock: float = melee.windup_cock()
+			r_pos_add = Vector3(0.06 - aim.x * 0.16, 0.05 + aim.y * 0.14, 0.10) * cock
+			r_rot_add = Vector3(12.0 + aim.y * 22.0, -18.0 + aim.x * 28.0, -9.0) * cock
 			if unarmed and aim.x < 0.0:
 				l_pos_add = r_pos_add * Vector3(-1.0, 1.0, 1.0)
 				l_rot_add = r_rot_add * Vector3(1.0, -1.0, -1.0)
 				r_pos_add = Vector3.ZERO
 				r_rot_add = Vector3.ZERO
-		else:
-			var t: float = melee.elapsed / melee.duration
+			elif torch_hand:
+				l_pos_add = Vector3(-0.02, 0.02, 0.04) * cock
+		elif melee.active():
+			var t: float = melee.phase()
 			var pose: PackedVector3Array = melee.sample_blade(Vector3.ZERO, t)
 			var direction: Vector3 = melee.swing_basis.inverse() * (pose[1] - pose[0]).normalized()
-			var weight := smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.65, 1.0, t))
-			r_pos_add = Vector3(direction.x * 0.28, direction.y * 0.26, direction.z * 0.27) * weight
-			r_rot_add = Vector3(direction.y * 48.0, -direction.x * 53.0, direction.x * 25.0) * weight
+			# The held windup carries into the commit, which pulls back before the drive reaches full extension at contact.
+			var carry: float = melee.released_cock * (1.0 - smoothstep(0.0, Combat.CONTACT_START, t))
+			var weight := maxf(Combat.pose_weight(t), carry)
+			var draw := maxf(Combat.draw_amount(t), carry)
+			var drive := Combat.drive_amount(t)
+			var push := 0.32 if melee.strike == Combat.Strike.THRUST else 0.24
+			r_pos_add = Vector3(direction.x * 0.28, direction.y * 0.26, 0.0) * weight + direction * push * drive \
+				+ Vector3(0.05, 0.05, 0.11) * draw
+			r_rot_add = Vector3(direction.y * 48.0, -direction.x * 53.0, direction.x * 25.0) * weight \
+				+ Vector3(10.0, -16.0, -8.0) * draw
 			if unarmed:
 				var punch_pos := r_pos_add + Vector3(0.0, 0.10, -0.14) * weight
 				if melee.strike == Combat.Strike.SIDE and melee.side < 0.0:
@@ -439,6 +474,21 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 					r_rot_add = Vector3.ZERO
 				else:
 					r_pos_add = punch_pos + Vector3(-0.16, 0.0, 0.0) * weight
+			elif torch_hand:
+				# The torch arm counterbalances the strike, swinging back and out of the spear's line.
+				l_pos_add = Vector3(-0.08, -0.03, 0.11) * drive + Vector3(-0.02, 0.02, 0.04) * draw
+				l_rot_add = Vector3(-6.0, -14.0, -10.0) * drive
+			else:
+				# The shield tucks forward to cover the extended arm.
+				l_pos_add = Vector3(0.03, 0.0, -0.05) * drive
+		if strike_recoil > 0.0:
+			var shake := sin(melee.impact_age * 95.0) * 0.012 if melee.impact_kind == "ROCK" else 0.0
+			r_pos_add += Vector3(shake, 0.015, 0.075) * strike_recoil
+			r_rot_add += Vector3(-9.0, shake * 300.0, 0.0) * strike_recoil
+		if block_recoil > 0.0:
+			l_pos_add += Vector3(-0.01, -0.035, 0.10) * block_recoil
+			l_rot_add += Vector3(-12.0, 0.0, 0.0) * block_recoil
+			r_pos_add += Vector3(0.0, -0.02, 0.05) * block_recoil
 
 	_right_pivot.position = base_r_pos + r_pos_add
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
@@ -448,15 +498,14 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_c
 	if airborne:
 		_spear_mount.visible = false
 		_tool_mount.visible = false
-		_javelin_mount.visible = false
 		_right_pivot.position = _STRAP_POS + sway_off
 		_right_pivot.rotation_degrees = _STRAP_ROT + sway_rot
 		_left_pivot.position = _STRAP_POS * Vector3(-1.0, 1.0, 1.0) + sway_off
 		_left_pivot.rotation_degrees = _STRAP_ROT * Vector3(1.0, -1.0, -1.0) + sway_rot
 	_last_pose_airborne = airborne
 	_last_pose_mounted = mounted
-	_last_pose_jav_hidden = hide_javelin
-	_idle_settled = reduced_motion and not melee_pose and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active and not javelin_reloading
+	_last_pose_jav_held = javelin_held
+	_idle_settled = reduced_motion and not melee_pose and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active
 
 
 func pose_hunting_bow(pull: float, recoil: float) -> void:
@@ -523,9 +572,12 @@ func _build_forearm(arm_root: Node3D, skin_mat: Material, cuff_mat: Material, st
 
 	if bare:
 		return
-	var hand := BoxMesh.new()
-	hand.size = Vector3(0.056, 0.054, 0.072)
-	var hand_mesh := MeshFactory.add_mesh(arm_root, hand, Vector3(0.0, 0.008, -0.02), strap_mat, Vector3(-12.0, 0.0, 0.0), "HandGrip")
+	var hand := SphereMesh.new()
+	hand.radius = 0.038
+	hand.height = 0.081
+	hand.radial_segments = 7
+	hand.rings = 3
+	var hand_mesh := MeshFactory.add_mesh(arm_root, hand, _HAND_GRIP, skin_mat, Vector3(-12.0, 0.0, 0.0), "HandGrip")
 	hand_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -565,7 +617,7 @@ func _load_gear_or_fallback(glb_path: String, trim_col: Color, tier: int, is_spe
 func _apply_psx_viewmodel_materials(model: Node, trim_col: Color, tier: int) -> void:
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
-		if mi == null or mi.mesh == null:
+		if mi == null or mi.mesh == null or mi.name == "torch_bone_handle_flame":
 			continue
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for surface in range(mi.mesh.get_surface_count()):
@@ -612,3 +664,5 @@ func _clear_children() -> void:
 	_tool_mount = null
 	_javelin_mount = null
 	_offhand_mount = null
+	_torch_light = null
+	_torch_flame = null

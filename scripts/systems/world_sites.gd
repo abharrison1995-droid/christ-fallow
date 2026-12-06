@@ -4,6 +4,7 @@ extends Node3D
 const Placement = preload("res://scripts/core/world_placement.gd")
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const ShrineFanfare = preload("res://scripts/systems/shrine_fanfare.gd")
+const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const STONE := Color("928273")
 const OCHRE := Color("a65d39")
 const BONE := Color("c8bc90")
@@ -26,6 +27,46 @@ const REGIONAL_SKIN := {
 	"marsh": ["moss_limestone", "flora_valley_forked_alder"],
 }
 const KEEP_TONES := [Color("83b8ba"), Color("df6c2b"), Color("342c2a")]
+## Cave mouth fit, in metres from the mouth's grounded centre. The mouth faces +Z.
+const CAVE_BURY := 0.32
+const CAVE_HEAD_ROOM := 2.3
+const CAVE_LANE_HALF_WIDTH := 1.0
+const CAVE_LANE_BACK := -1.3
+const CAVE_THRESHOLD_BACK := -2.2
+const CAVE_THRESHOLD_FRONT := 3.4
+const CAVE_THRESHOLD_LIFT := 0.03
+## The dark void behind the opening: a box that spans the whole gap between the shoulders and tucks up behind the
+## lintel. It sits just behind the rock faces, so the rock hides its edges and nothing behind the mouth shows through.
+const CAVE_VOID_WIDTH := 5.2
+const CAVE_VOID_DEPTH := 0.5
+const CAVE_VOID_Z := -2.3
+const CAVE_VOID_TUCK := 0.3
+## Hollow Jaw's exterior landmark, in metres from the mouth's grounded centre. Each entry is
+## [model, centre, yaw in degrees, fitted size, kind]. A "rock" is fitted to its widest footprint, stands on the
+## lowest ground under it, rises over uphill ground and blocks movement. "scree" and "turf" are walk-through
+## dressing. A "tree" is fitted to its height and blocks at the trunk. Everything stays clear of the walking lane,
+## the opening and the return spot.
+const HOLLOW_JAW_SITE := "hollow_jaw_bone_cave"
+const HOLLOW_JAW_LANDMARK := [
+	["hollow_jaw_crag_crown", Vector2(0.3, -4.8), 0.0, 7.8, "rock"],
+	["hollow_jaw_crag_shoulder", Vector2(-5.75, -1.1), 166.0, 4.4, "rock"],
+	["hollow_jaw_crag_shoulder", Vector2(5.6, -0.6), 12.0, 4.0, "rock"],
+	["hollow_jaw_boulder_cluster", Vector2(-4.3, 3.8), 28.0, 2.4, "rock"],
+	["hollow_jaw_boulder_cluster", Vector2(4.8, 4.6), 206.0, 2.7, "rock"],
+	["rock_canyon_sandstone_chips", Vector2(-3.1, 7.2), 40.0, 1.6, "scree"],
+	["rock_canyon_sandstone_chips", Vector2(3.5, 8.4), 160.0, 1.4, "scree"],
+	["rock_highlands_flint_scree", Vector2(-6.8, 1.9), 75.0, 1.8, "scree"],
+	["rock_highlands_flint_scree", Vector2(7.0, 2.3), 250.0, 1.6, "scree"],
+	["flora_highlands_wind_turf", Vector2(-3.9, 9.6), 0.0, 1.3, "turf"],
+	["flora_highlands_wind_turf", Vector2(4.3, 10.8), 120.0, 1.2, "turf"],
+	["flora_highlands_wind_turf", Vector2(-7.3, 6.1), 210.0, 1.4, "turf"],
+	["flora_highlands_wind_turf", Vector2(7.5, 7.3), 300.0, 1.2, "turf"],
+	["windbent_pine", Vector2(-8.7, -1.6), 20.0, 6.2, "tree"],
+	["windbent_pine", Vector2(9.0, 2.6), 200.0, 5.4, "tree"],
+]
+const HOLLOW_JAW_ROCK_BURY := 0.35
+## Squat boulders on the steep canyon side stretch further than the crag so they stay visible above the slope.
+const HOLLOW_JAW_MAX_STRETCH := 2.3
 
 var landmarks: Dictionary = {}
 var road_features: Dictionary = {}
@@ -81,11 +122,10 @@ func _landmark(site: Dictionary, layout: RefCounted, effect: String = "", contai
 				if site.get("signature") == true:
 					_rock(root, Vector3(0, 3.2, 0.14), Vector3(4.9, 0.85, 1.7), STONE, true)
 			"cave":
-				for side in [-1.0, 1.0]:
-					_rock(root, Vector3(side * 2.6, 1.55, -0.24), Vector3(3.65, 3.5, 4.1), STONE.darkened(0.24), true)
-					_rock(root, Vector3(side * 2.0, 0.38, 2.02), Vector3(1.0, 0.78, 0.9), BONE)
-				_rock(root, Vector3(0, 3.0, -0.28), Vector3(5.3, 1.85, 3.8), STONE.darkened(0.24), true)
-				_rock(root, Vector3(0, 1.3, -2.0), Vector3(4.0, 3.2, 0.95), Color("342c2a"), true)
+				var ground := cave_ground_sampler(layout, layout.at(site["at"]))
+				build_cave_mouth(root, ground)
+				if id == HOLLOW_JAW_SITE:
+					root.add_child(build_hollow_jaw_landmark(ground))
 			"vista":
 				_rock(root, Vector3(0, 0.45, 0), Vector3(1.7, 1.0, 1.4), STONE)
 				_rock(root, Vector3(0.16, 1.03, 0), Vector3(1.26, 0.5, 1.04), OCHRE)
@@ -315,6 +355,179 @@ func shrine_fanfare(id: String, kind: String, region_id: String) -> Dictionary:
 	return fanfare.play(kind, id, at, region_id)
 
 
+## Local terrain height under an XZ offset from a cave mouth's grounded centre.
+static func cave_ground_sampler(layout: RefCounted, origin: Vector3) -> Callable:
+	return func(local: Vector2) -> float:
+		return layout.at(Vector2(origin.x + local.x, origin.z + local.y)).y - origin.y
+
+
+## Lowest and highest local ground across a footprint, sampled on a 5 x 5 grid.
+static func cave_ground_span(ground: Callable, center: Vector2, half: Vector2) -> Vector2:
+	var span := Vector2(INF, -INF)
+	for ix in 5:
+		for iz in 5:
+			var height: float = ground.call(center + Vector2(lerpf(-half.x, half.x, ix / 4.0), lerpf(-half.y, half.y, iz / 4.0)))
+			span = Vector2(minf(span.x, height), maxf(span.y, height))
+	return span
+
+
+## Blockout pieces for a cave mouth that faces +Z, fitted to the ground beneath each piece. Grounded rocks and the
+## dark opening reach below the lowest ground under their footprint, the lintel keeps head room over the highest
+## point of the walking lane, and the side rocks rise to carry the lintel on uphill sites.
+static func cave_mouth_plan(ground: Callable) -> Array[Dictionary]:
+	var lane := cave_ground_span(ground, Vector2(0.0, (CAVE_LANE_BACK + CAVE_THRESHOLD_FRONT) * 0.5),
+		Vector2(CAVE_LANE_HALF_WIDTH, (CAVE_THRESHOLD_FRONT - CAVE_LANE_BACK) * 0.5))
+	var lintel_bottom := maxf(2.075, lane.y + CAVE_HEAD_ROOM)
+	var pieces: Array[Dictionary] = []
+	for side in [-1.0, 1.0]:
+		pieces.append(_grounded_piece(ground, "CaveShoulder" + ("L" if side < 0.0 else "R"), Vector3(side * 2.6, 1.55, -0.24),
+			Vector3(3.65, 3.5, 4.1), lintel_bottom + 0.6, STONE.darkened(0.24), true))
+		pieces.append(_grounded_piece(ground, "CaveBone" + ("L" if side < 0.0 else "R"), Vector3(side * 2.0, 0.38, 2.02),
+			Vector3(1.0, 0.78, 0.9), 0.0, BONE, false))
+	pieces.append({"name": "CaveLintel", "pos": Vector3(0.0, lintel_bottom + 0.925, -0.28), "size": Vector3(5.3, 1.85, 3.8),
+		"color": STONE.darkened(0.24), "solid": true})
+	var opening := _grounded_piece(ground, "CaveOpening", Vector3(0.0, 1.3, -2.0), Vector3(4.0, 3.2, 0.95),
+		lintel_bottom + 0.45, Color("342c2a"), true)
+	# The visible void is wider than the opening's collider, so it is buried below the ground across its own width.
+	var void_bottom := cave_ground_span(ground, Vector2(0.0, CAVE_VOID_Z), Vector2(CAVE_VOID_WIDTH, CAVE_VOID_DEPTH) * 0.5).x - CAVE_BURY
+	var void_top := lintel_bottom + CAVE_VOID_TUCK
+	var opening_pos: Vector3 = opening["pos"]
+	opening["void_size"] = Vector3(CAVE_VOID_WIDTH, void_top - void_bottom, CAVE_VOID_DEPTH)
+	opening["void_offset"] = Vector3(0.0, (void_top + void_bottom) * 0.5 - opening_pos.y, CAVE_VOID_Z - opening_pos.z)
+	pieces.append(opening)
+	return pieces
+
+
+static func _grounded_piece(ground: Callable, label: String, at: Vector3, size: Vector3, min_top: float, color: Color, solid: bool) -> Dictionary:
+	var span := cave_ground_span(ground, Vector2(at.x, at.z), Vector2(size.x, size.z) * 0.5)
+	var bottom := span.x - CAVE_BURY
+	# Keep the authored top, stand at least nine tenths of the authored height above the uphill edge, and meet min_top.
+	var top := maxf(maxf(at.y + size.y * 0.5, span.y + size.y * 0.9), min_top)
+	return {"name": label, "pos": Vector3(at.x, (top + bottom) * 0.5, at.z), "size": Vector3(size.x, top - bottom, size.z),
+		"color": color, "solid": solid, "grounded": true}
+
+
+func build_cave_mouth(root: Node3D, ground: Callable) -> void:
+	for piece: Dictionary in cave_mouth_plan(ground):
+		var rock := _rock(root, piece["pos"], piece["size"], piece["color"])
+		rock.name = piece["name"]
+		if piece.get("grounded", false):
+			rock.set_meta("cave_grounded", true)
+		if piece["solid"]:
+			# Full-height colliders: the base sits under the ground and never floats beside the walking lane.
+			var body := StaticBody3D.new()
+			body.name = "Collision"
+			rock.add_child(body)
+			var size: Vector3 = piece["size"]
+			_add_collider(body, Vector3(size.x * 0.72, size.y, size.z * 0.77), Vector3.ZERO)
+		if piece.has("void_size"):
+			# The opening's collider is unchanged; only its visible face becomes the full-width void.
+			var void_box := BoxMesh.new()
+			void_box.size = piece["void_size"]
+			rock.mesh = null
+			MeshFactory.add_mesh(rock, void_box, piece["void_offset"], MeshFactory.make_mat(piece["color"], 0.94)).name = "Void"
+		if piece["solid"]:
+			_add_camera_occluder(rock, rock)
+	root.add_child(_cave_threshold(ground))
+
+
+## The Hollow Jaw crag, shoulders, boulders, scree and pines around the mouth, each fitted to the ground beneath it.
+func build_hollow_jaw_landmark(ground: Callable) -> Node3D:
+	var landmark := Node3D.new()
+	landmark.name = "HollowJawLandmark"
+	for entry: Array in HOLLOW_JAW_LANDMARK:
+		var model := MeshFactory.build_environment_mesh(entry[0])
+		if model == null:
+			continue
+		for body in model.find_children("*", "CollisionObject3D", true, false):
+			body.get_parent().remove_child(body)
+			body.free()
+		var box := _model_bounds(model)
+		if box.size.x <= 0.0 or box.size.y <= 0.0:
+			model.free()
+			continue
+		var kind: String = entry[4]
+		var center: Vector2 = entry[1]
+		var yaw := deg_to_rad(float(entry[2]))
+		var fit := float(entry[3]) / (box.size.y if kind == "tree" else maxf(box.size.x, box.size.z))
+		# The footprint's half extents in mouth space after the yaw.
+		var half := Vector2(absf(cos(yaw)) * box.size.x + absf(sin(yaw)) * box.size.z,
+			absf(sin(yaw)) * box.size.x + absf(cos(yaw)) * box.size.z) * fit * 0.5
+		var span := cave_ground_span(ground, center, Vector2(0.5, 0.5) if kind == "tree" else half)
+		var height := box.size.y * fit
+		var base := span.x - (HOLLOW_JAW_ROCK_BURY if kind == "rock" else 0.25 if kind == "tree" else 0.06)
+		var stretch := 1.0
+		if kind == "rock":
+			# The uphill side keeps nine tenths of the authored height showing.
+			stretch = clampf((span.y + height * 0.9 - base) / height, 1.0, HOLLOW_JAW_MAX_STRETCH)
+		var piece := Node3D.new()
+		piece.name = "%s_%d" % [entry[0], landmark.get_child_count()]
+		piece.position = Vector3(center.x, base, center.y)
+		piece.rotation.y = yaw
+		model.scale = Vector3(fit, fit * stretch, fit)
+		# Rocks and dressing are centred on their footprint; trees keep their own trunk origin.
+		var pivot := box.get_center() if kind != "tree" else Vector3.ZERO
+		model.position = Vector3(-pivot.x * fit, -box.position.y * fit * stretch, -pivot.z * fit)
+		model.name = "Model"
+		piece.add_child(model)
+		var top := base + height * stretch
+		piece.set_meta("landmark_kind", kind)
+		piece.set_meta("footprint", half)
+		piece.set_meta("base_y", base)
+		piece.set_meta("top_y", top)
+		if kind == "rock" or kind == "tree":
+			var body := StaticBody3D.new()
+			body.name = "Collision"
+			piece.add_child(body)
+			if kind == "rock":
+				_add_collider(body, Vector3(box.size.x * fit * 0.8, top - base, box.size.z * fit * 0.8), Vector3.UP * (top - base) * 0.5)
+			else:
+				_add_collider(body, Vector3(0.62, 3.0, 0.62), Vector3.UP * 1.5)
+			piece.set_meta("collider", true)
+			if kind == "rock":
+				_add_camera_occluder(piece, model)
+		if kind == "scree" or kind == "turf":
+			for mesh in model.find_children("*", "MeshInstance3D", true, false):
+				(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		landmark.add_child(piece)
+	return landmark
+
+
+## A worn floor across the mouth that follows the terrain a few centimetres above it and runs under the opening.
+func _cave_threshold(ground: Callable) -> MeshInstance3D:
+	var columns := 7
+	var rows := 12
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var points: Array[Vector3] = []
+	var colors: Array[Color] = []
+	for row in rows:
+		var v := row / float(rows - 1)
+		var z := lerpf(CAVE_THRESHOLD_BACK, CAVE_THRESHOLD_FRONT, v)
+		for column in columns:
+			var u := column / float(columns - 1)
+			# The apron narrows toward the approach so it reads as a trodden path rather than a slab.
+			var x := lerpf(-1.0, 1.0, u) * lerpf(CAVE_LANE_HALF_WIDTH + 0.25, CAVE_LANE_HALF_WIDTH - 0.35, v)
+			points.append(Vector3(x, float(ground.call(Vector2(x, z))) + CAVE_THRESHOLD_LIFT, z))
+			colors.append(Color("2b221d").lerp(Color("7a6553"), smoothstep(0.0, 0.85, v)))
+	for row in rows - 1:
+		for column in columns - 1:
+			var a := row * columns + column
+			for index: int in [a, a + 1, a + columns, a + 1, a + columns + 1, a + columns]:
+				surface.set_color(colors[index])
+				surface.set_uv(Vector2(points[index].x, points[index].z) * 0.5)
+				surface.add_vertex(points[index])
+	surface.generate_normals()
+	var material := MeshFactory.make_mat(Color.WHITE, 1.0)
+	material.vertex_color_use_as_albedo = true
+	var apron := MeshInstance3D.new()
+	apron.name = "CaveThreshold"
+	apron.mesh = surface.commit()
+	apron.material_override = material
+	apron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return apron
+
+
 func _rock(parent: Node3D, pos: Vector3, size: Vector3, color: Color, solid: bool = false) -> MeshInstance3D:
 	var rock := PrismMesh.new()
 	rock.size = size
@@ -396,6 +609,40 @@ func _disc(parent: Node3D, radius: float, color: Color, height: float) -> void:
 	disc.height = 0.07
 	disc.radial_segments = 18
 	MeshFactory.add_mesh(parent, disc, Vector3.UP * height, MeshFactory.make_mat(color, 0.64))
+
+
+## Camera-only body fitted to the visible mesh: convex hulls on the occluder layer, mask 0, so walking is unchanged.
+func _add_camera_occluder(frame: Node3D, source: Node3D) -> void:
+	var body := StaticBody3D.new()
+	body.name = "CameraOccluder"
+	body.collision_layer = OverhaulMotion.CAMERA_OCCLUDER_LAYER
+	body.collision_mask = 0
+	var meshes: Array = source.find_children("*", "MeshInstance3D", true, false)
+	if source is MeshInstance3D:
+		meshes.append(source)
+	for node: Node in meshes:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		var local := Transform3D.IDENTITY
+		var walk: Node = mesh
+		while walk != frame and walk is Node3D:
+			local = (walk as Node3D).transform * local
+			walk = walk.get_parent()
+		var hull: ConvexPolygonShape3D = mesh.mesh.create_convex_shape(true, false)
+		if hull == null:
+			continue
+		var points := PackedVector3Array()
+		for point: Vector3 in hull.points:
+			points.append(local * point)
+		hull.points = points
+		var collider := CollisionShape3D.new()
+		collider.shape = hull
+		body.add_child(collider)
+	if body.get_child_count() == 0:
+		body.free()
+		return
+	frame.add_child(body)
 
 
 func _add_collider(body: StaticBody3D, size: Vector3, pos: Vector3) -> void:

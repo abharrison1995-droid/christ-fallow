@@ -53,7 +53,8 @@ static func process_wild_wanderer(u: Node, delta: float) -> void:
 		if sd != null and is_instance_valid(sd) and sd.get("is_dead") != true and sd.get("is_wounded") != true:
 			target = sd
 		elif is_instance_valid(p_leader) and p_leader.get("is_dead") != true and p_leader.get("is_wounded") != true:
-			if u_pos.distance_to((p_leader as Node3D).global_position) <= 22.0:
+			var player_anchor := GameState.get_faction_world_anchor(0)
+			if u_pos.distance_to(player_anchor) <= 22.0:
 				target = p_leader
 		if target != null and u_pos.distance_to((target as Node3D).global_position) <= 28.0:
 			engage_target(u, target)
@@ -65,7 +66,7 @@ static func process_wild_wanderer(u: Node, delta: float) -> void:
 		state_str = "wary"
 
 	if is_instance_valid(p_leader) and p_leader.get("is_dead") != true:
-		var leader_pos: Vector3 = (p_leader as Node3D).global_position
+		var leader_pos: Vector3 = GameState.get_faction_world_anchor(0)
 		var dist: float = u_pos.distance_to(leader_pos)
 		if dist <= FeralRecruitment.WARY_RADIUS:
 			u.feral_state = "wary"
@@ -103,8 +104,9 @@ static func process_captive_feral(u: Node, _delta: float) -> void:
 		u_body.velocity.x = 0.0
 		u_body.velocity.z = 0.0
 		var p_leader: Node = GameState.get_faction_leader(0)
-		if is_instance_valid(p_leader) and u3d.global_position.distance_to((p_leader as Node3D).global_position) <= 8.0:
-			u._face_point((p_leader as Node3D).global_position)
+		var player_anchor := GameState.get_faction_world_anchor(0)
+		if is_instance_valid(p_leader) and u3d.global_position.distance_to(player_anchor) <= 8.0:
+			u._face_point(player_anchor)
 
 
 static func process_shrine_raider(u: Node) -> void:
@@ -158,7 +160,7 @@ static func process_feral_caveman(u: Node, _delta: float) -> void:
 		if not found_goal:
 			var p_leader: Node = GameState.get_faction_leader(0)
 			if p_leader != null:
-				march_pos = (p_leader as Node3D).global_position
+				march_pos = GameState.get_faction_world_anchor(0)
 		u._steer_toward(march_pos, spd * 0.85)
 		return
 
@@ -316,13 +318,13 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 				if b_target != null and (not is_ranged_unit or fire_will):
 					engage_building(u, b_target)
 				elif p_leader != null:
-					u._follow_point((p_leader as Node3D).global_position, 4.5)
+					u._follow_point(GameState.get_faction_world_anchor(0), 4.5)
 		_: # FOLLOW
 			if enemy != null and (fire_will or u_pos.distance_to((enemy as Node3D).global_position) < 8.0):
 				engage_target(u, enemy)
 			elif p_leader != null:
 				if not u._mounted or not _follow_in_wedge(u, p_leader, eff_speed):
-					u._follow_point((p_leader as Node3D).global_position, 4.5)
+					u._follow_point(GameState.get_faction_world_anchor(0), 4.5)
 			else:
 				u._patrol_around(camp, 7.0, delta)
 

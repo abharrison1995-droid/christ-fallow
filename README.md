@@ -24,10 +24,11 @@ For the Windows x64 release candidate (`O16-rc1`), extract the archive, keep `Ch
 | Move Leader | `W` `A` `S` `D` / Arrow Keys |
 | Sprint / Dodge Dash | `Shift` (Hold) / `Space` |
 | Stealth Crouch (Ambush Stalk) | `Ctrl` (Hold or Toggle) — lowers wildlife detection radius and grants a `1.45×` ambush first-strike bonus |
-| Camera Orbit / First-Person Look / Zoom | Right-Click Drag / Mouse Wheel |
+| Mouse Look / Settlement Cursor | Move the mouse in first person. Press `J` in third person for combat look. Press `J` again for the cursor. |
+| Camera Orbit / Zoom | Right-drag with the settlement cursor, or scroll to zoom in either view. |
 | First-Person POV Toggle | `Z` or the HUD POV button. Scroll up at close zoom to enter and scroll down to exit. |
-| Melee / Ranged | Hold left mouse and flick to swing, or tap to thrust. With a bow equipped, left click shoots. `F` throws a javelin. |
-| Guard / Inspect | Hold `X` and move the mouse to aim your guard. `I` inspects the unit under the pointer or reticle. |
+| Melee / Ranged | Hold left mouse and flick to swing, or tap to thrust. Hold left mouse to draw a bow, release to shoot, or right-click to cancel. `F` throws a javelin. |
+| Guard / Inspect | Hold `X` to guard toward your aim. `I` inspects the unit under the pointer or reticle. |
 | Divine Blessing / Leader Warcry | `Q` |
 | Recruit Wanderers / Harvest Resource / Help Build / Sleep | `E` (Recruit, harvest, assist construction, or press near a Sleeping Hut / Campfire when drowsy to sleep until dawn) |
 | Begin or skip a festival ceremony | Press `E` at the home Campfire or Sacred Totem, or choose **Begin Ceremony** on the HUD. Press `Esc` or `Space` to skip and claim the blessing. |

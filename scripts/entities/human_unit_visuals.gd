@@ -12,6 +12,7 @@ const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
+const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const HumanMeshBuilder = preload("res://scripts/core/human_mesh_builder.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
@@ -57,6 +58,9 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 	elif GameData.FACTION_COLORS.has(unit.faction_id):
 		col = GameData.FACTION_COLORS[unit.faction_id]
 
+	# The authored rigs put Hand.R on -X while the chieftain faces -Z.
+	# Reflect the visual and its poses together, leaving movement and collision in world axes.
+	var hand_axis := Vector3(-1.0, 1.0, 1.0) if unit.is_leader and unit.faction_id == 0 else Vector3.ONE
 	var eff_role: int = unit.role
 	var eff_class: int = unit.warrior_class
 	unit._active_class_key = unit._get_class_key()
@@ -73,7 +77,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		var lineage_height := float(GameData.LINEAGE_DATA[eff_lin]["height_scale"])
 		if spear != null and trial.setup(MeshFactory, col, spear):
 			trial.name = "SkinnedTribesmanTrial"
-			trial.set_rig_scale(Vector3.ONE * lineage_height)
+			trial.set_rig_scale(hand_axis * lineage_height)
 			unit.add_child(trial)
 			unit._skinned_trial = trial
 			unit._skinned_trial.update_action("WOUNDED" if unit.is_wounded else "IDLE", 0.0, 0.0, unit._is_psx_jitter_enabled(), unit._hit_flash_ratio())
@@ -83,7 +87,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		if spear != null:
 			spear.free()
 	elif not unit.is_dead and CragBornTrial.supports_lineage(eff_lin):
-		var trial_kit: String = unit._active_class_key
+		var trial_kit: String = "FORAGER" if unit.is_child and not unit.cave_kin_id.is_empty() else unit._active_class_key
 		if CragBornTrial.supports_kit(trial_kit, unit.is_child):
 			var pilot := CragBornTrial.new()
 			var variant := CragBornTrial.select_body_variant(unit.gender, unit.is_child, unit.unit_id)
@@ -99,6 +103,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 					regional_override = CragBornTrial.regional_body_path(chosen_kit, unit.gender, unit.is_child)
 			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override, unit.is_shaman):
 				pilot.name = "SkinnedLineageLeader" if unit.is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
+				pilot.set_rig_scale(pilot._base_scale * hand_axis)
 				unit.add_child(pilot)
 				unit._skinned_trial = pilot
 				var kit_weapon: String = unit.get_equipped_weapon_id()
@@ -114,6 +119,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 
 	if unit._skinned_trial == null:
 		unit._visual_root = MeshFactory.build_human_mesh(unit.lineage, unit.gender, col, unit.is_leader, unit.is_caveman, eff_role, eff_class, unit.is_child)
+		unit._visual_root.scale = hand_axis
 		unit.add_child(unit._visual_root)
 		unit._body_pivot = unit._visual_root.get_node_or_null("BodyPivot")
 		unit._animator.bind(unit._visual_root, hunch)
@@ -352,7 +358,9 @@ static func play_attack_animation(unit: CharacterBody3D, anim_name: String = "",
 	unit._animator.trigger_attack(eff_anim, duration)
 	if unit._skinned_trial != null:
 		_set_trial_visible(unit, true)
-		if eff_anim == "TOOL_SWING" or eff_anim.begins_with("WORK_"):
+		if eff_anim == ChieftainCombat.JAVELIN_CAST:
+			unit._skinned_trial.restart_clip(unit._skinned_trial._resolve_clip(eff_anim))
+		elif eff_anim == "TOOL_SWING" or eff_anim.begins_with("WORK_"):
 			unit._skinned_trial.restart_clip(&"Work")
 		else:
 			unit._skinned_trial.restart_clip(&"Attack")
@@ -528,7 +536,9 @@ static func embed_projectile(unit: CharacterBody3D, hit: Dictionary, kind: Strin
 
 
 static func _projectile_fallback_anchor(unit: CharacterBody3D, zone: GameData.HitZone, point: Vector3) -> Node3D:
-	var side := "L" if unit.to_local(point).x > 0.0 else "R"
+	var rig: Node3D = unit._skinned_trial if unit._skinned_trial != null else unit._visual_root
+	var local_point: Vector3 = rig.to_local(point) if is_instance_valid(rig) else unit.to_local(point)
+	var side := "L" if local_point.x > 0.0 else "R"
 	var bone_name := "Chest"
 	var pivot_name := "ChestPivot"
 	match zone:
@@ -821,6 +831,12 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			anim_state = "RITUAL_CHANT"
 	elif unit.life_stage == Generations.LifeStage.ELDER and not unit._mounted:
 		anim_state = "ELDER_IDLE"
+	if unit.is_player_controlled and anim_state in ["IDLE", "WALK", "STALK_CROUCH", "STALK_CROUCH_WALK"] and is_instance_valid(GameState.world_node):
+		var expedition: Node = GameState.world_node.get("cave_expedition")
+		if is_instance_valid(expedition):
+			var cave_animation: String = expedition.player_animation(unit, horiz_speed)
+			if not cave_animation.is_empty():
+				anim_state = cave_animation
 	if unit.is_child and unit._skinned_trial is CragBornTrial:
 		unit._skinned_trial.sync_child_toy(MeshFactory, "CHILD_PLAY" if anim_state.begins_with("CHILD_PLAY_") else "", unit.appearance_seed)
 	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled else -1
@@ -833,7 +849,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread, resting_arms and bow_pull < 0.0)
 	elif not unit._mounted and not unit._skinned_trial.last_update_deferred:
 		var playing_ga: bool = String(unit._skinned_trial._current_clip).begins_with("ga/")
-		if unit.is_crouching and not unit._animator.is_attacking():
+		if unit.is_crouching and not unit._animator.is_attacking() and not anim_state.begins_with("cave/"):
 			if playing_ga:
 				unit._skinned_trial.last_living_pose = "STALK_CROUCH"
 			else:
@@ -913,6 +929,6 @@ static func shrink_corpse(unit: CharacterBody3D) -> void:
 	if unit._death_timer <= 1.0 and unit._ragdoll == null:
 		var s := clampf(unit._death_timer, 0.05, 1.0)
 		if unit._visual_root != null:
-			unit._visual_root.scale = Vector3(1.0, s, 1.0)
+			unit._visual_root.scale = Vector3(-1.0 if unit.is_leader and unit.faction_id == 0 else 1.0, s, 1.0)
 		if unit._skinned_trial != null:
 			unit._skinned_trial.squash_corpse(s)

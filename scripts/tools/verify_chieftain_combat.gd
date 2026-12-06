@@ -85,6 +85,7 @@ func _run() -> void:
 	await _verify_live_parry()
 	await _verify_npc_exhaustion()
 	await _verify_clash()
+	await _verify_spear_sequence()
 	await _verify_stamina()
 	await _verify_layout()
 	await _verify_reload()
@@ -218,8 +219,9 @@ func _verify_swing_input() -> void:
 	var aim: Basis = _pc.camera.global_basis
 	_mouse(MOUSE_BUTTON_LEFT, true)
 	_motion(Vector2(42.0, 0.0))
-	_check(_pc._chieftain_combat.windup and _pc.camera.global_basis.is_equal_approx(aim) and foe.hp == hp,
-		"First-person hold captures a side flick without turning the camera or dealing damage")
+	_check(_pc._chieftain_combat.windup and not _pc.camera.global_basis.is_equal_approx(aim)
+		and _pc._chieftain_combat.swing_basis.is_equal_approx(aim) and foe.hp == hp,
+		"A side flick leaves the camera free while the windup keeps its opening aim")
 	await _steps(9)
 	_check(_pc._chieftain_combat.active() and _pc._chieftain_combat.strike == _combat.Strike.SIDE
 		and _pc._chieftain_combat.force > 1.2,
@@ -328,7 +330,7 @@ func _verify_guard() -> void:
 	_refresh()
 	_place(foe, _site + Vector3.RIGHT * 1.15)
 	_key(KEY_X)
-	_motion(Vector2(55.0, 0.0))
+	_motion(Vector2(375.0, 0.0))
 	_apply_enemy_hit(foe)
 	_check(_leader.hp == hp and _pc.get_stamina() == 88.0,
 		"A directional guard turns a flank hit into a timed parry")
@@ -388,7 +390,10 @@ func _verify_clash() -> void:
 	_mouse(MOUSE_BUTTON_LEFT, true)
 	_motion(Vector2(42.0, 0.0))
 	_mouse(MOUSE_BUTTON_LEFT, false)
-	await _steps(6)
+	for i in 24:
+		await physics_frame
+		if _pc._chieftain_combat.blade.size() == 2:
+			break
 	var blade: PackedVector3Array = _pc._chieftain_combat.blade
 	if blade.size() != 2:
 		_check(false, "A released swing presents a live blade during its contact phase")
@@ -403,6 +408,361 @@ func _verify_clash() -> void:
 	foe.queue_free()
 	await _steps(1)
 	_refresh()
+
+
+## Spear, shield and torch: windup, commit, contact and recovery shared by both views, and swings that respect rock.
+func _verify_spear_sequence() -> void:
+	_leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "WOOD_SHIELD"})
+	_pc.set_first_person(true)
+	_refresh()
+	await _steps(16)
+	var view: Node = _pc._fp_viewmodel
+	_check(view._built_weapon_id == "STONE_SPEAR" and view._built_offhand_id == "WOOD_SHIELD",
+		"The outdoor review loadout holds the spear right and the shield left")
+	var rest_r: Vector3 = view._right_pivot.position
+	var rest_l: Vector3 = view._left_pivot.position
+
+	# Windup cocks the spear back while the button is held, in both views.
+	_mouse(MOUSE_BUTTON_LEFT, true)
+	await _steps(14)
+	var cocked: Vector3 = view._right_pivot.position
+	_check(_pc._chieftain_combat.windup and _pc._chieftain_combat.windup_cock() > 0.99 and cocked.z - rest_r.z > 0.07,
+		"A held attack cocks the first-person spear back %.2f m before release" % (cocked.z - rest_r.z))
+	_pc._chieftain_combat.cancel()
+	_mouse(MOUSE_BUTTON_LEFT, false)
+	await _steps(4)
+
+	# First person: a plain thrust into an open target.
+	var foe := _spawn(1, _site + Vector3.FORWARD * 2.05)
+	_toughen(foe)
+	var fp := await _trace_thrust(foe, true)
+	_check(fp["stages"] == ["COMMIT", "CONTACT", "RECOVERY"],
+		"The first-person thrust runs commit, contact and recovery in order: %s" % str(fp["stages"]))
+	_check(fp["hit_frame"] >= 0 and fp["hit_phase"] >= _combat.CONTACT_START and fp["hit_phase"] <= _combat.CONTACT_END
+		and fp["impact"] == "HIT", "The first-person thrust connects once at phase %.2f inside contact" % fp["hit_phase"])
+	_check(fp["hitstop"], "Contact briefly holds the swing so the hit reads")
+	await _steps(10)
+	_check(view._right_pivot.position.distance_to(rest_r) < 0.03, "Recovery returns the first-person spear to its ready pose")
+
+	# Third person: the same thrust, with the authored clip timed to the shared contact peak.
+	_pc.set_first_person(false)
+	_refresh()
+	_pc.cam_distance = 6.5
+	_pc.target_cam_distance = 6.5
+	_pc._update_camera(0.0)
+	await _steps(3)
+	_place(foe, _site + Vector3.FORWARD * 2.05)
+	foe.heal(foe.max_hp)
+	var tp := await _trace_thrust(foe, false)
+	_check(tp["hit_frame"] >= 0 and tp["hit_phase"] >= _combat.CONTACT_START and tp["hit_phase"] <= _combat.CONTACT_END
+		and tp["impact"] == "HIT", "The third-person thrust connects once at phase %.2f inside contact" % tp["hit_phase"])
+	_check(absi(int(tp["hit_frame"]) - int(fp["hit_frame"])) <= 1,
+		"Both views meet contact on the same physics frame (%d and %d after release)" % [fp["hit_frame"], tp["hit_frame"]])
+	_check(absf(tp["clip_at_peak"] - tp["strike_phase"]) <= 0.07,
+		"The world rig's attack clip reaches its strike frame (%.2f of %.2f) at the shared contact peak" % [tp["clip_at_peak"], tp["strike_phase"]])
+	_check(absf(tp["peak_phase"] - _combat.CONTACT_PEAK) <= 0.12,
+		"The world rig's spear tip reaches furthest at phase %.2f" % tp["peak_phase"])
+	_check(tp["windup_tilt"] > 0.15, "The third-person windup lifts the spear point %.2f before release" % tp["windup_tilt"])
+	await _capture_pair("combat-thrust", foe)
+
+	# A miss spends its stamina, completes its recovery and reports no impact.
+	_pc.set_first_person(true)
+	_refresh()
+	_place(foe, _site + Vector3.FORWARD * (_combat_reach() + 0.95))
+	var hp: float = foe.hp
+	var miss := await _trace_thrust(foe, true)
+	_check(miss["hit_frame"] < 0 and foe.hp == hp and miss["impact"] == "" and is_equal_approx(_pc.get_stamina(), 88.0),
+		"A thrust beyond reach misses, spends 12 stamina and recovers")
+	_check(absf(miss["peak_phase"] - _combat.CONTACT_PEAK) <= 0.09 and miss["draw_back"] > 0.06,
+		"The first-person spear draws back %.2f m and reaches full extension at phase %.2f" % [miss["draw_back"], miss["peak_phase"]])
+
+	# A guarded target absorbs the strike and the spear recoils from the block.
+	_refresh()
+	_place(foe, _site + Vector3.FORWARD * 2.05)
+	foe.heal(foe.max_hp)
+	_face(foe, _leader.global_position)
+	foe._npc_guard_remaining = 2.0
+	foe._npc_parry_ready = false
+	foe._npc_stamina = 100.0
+	hp = foe.hp
+	var guarded := await _trace_thrust(foe, true)
+	_check(guarded["impact"] == "GUARDED" and hp - foe.hp < fp["damage"] * 0.8,
+		"A guarding target blocks the thrust (%.1f of %.1f damage) and the strike reports a guarded impact" % [hp - foe.hp, fp["damage"]])
+	_check(guarded["recoil"] > 0.04, "The guarded strike kicks the first-person spear back %.2f m" % guarded["recoil"])
+	foe._npc_guard_remaining = 0.0
+
+	# Repeated attacks: each thrust waits for the last, hits exactly once and spends its own stamina.
+	_refresh()
+	var hits := 0
+	for attack in 3:
+		_place(foe, _site + Vector3.FORWARD * 2.05)
+		foe.heal(foe.max_hp)
+		var before: float = foe.hp
+		var pressed := false
+		for frame in 60:
+			_mouse(MOUSE_BUTTON_LEFT, true)
+			_mouse(MOUSE_BUTTON_LEFT, false)
+			if _pc._chieftain_combat.active():
+				pressed = true
+				break
+			await physics_frame
+		var counted := 0
+		var previous := before
+		for frame in 50:
+			await physics_frame
+			if foe.hp < previous:
+				counted += 1
+				previous = foe.hp
+			if not _pc._chieftain_combat.active():
+				break
+		hits += 1 if pressed and counted == 1 else 0
+	_check(hits == 3 and _pc.get_stamina() < 70.0, "Three repeated thrusts each wait their turn and hit once (%d of 3)" % hits)
+
+	# Strafing: the committed strike line holds while the chieftain sidesteps.
+	_refresh()
+	_place(foe, _site + Vector3.FORWARD * 2.0 + Vector3.RIGHT * 0.9)
+	foe.heal(foe.max_hp)
+	hp = foe.hp
+	var start := _leader.global_position
+	var strafe := InputEventKey.new()
+	strafe.keycode = KEY_D
+	strafe.physical_keycode = KEY_D
+	strafe.pressed = true
+	Input.parse_input_event(strafe)
+	Input.flush_buffered_events()
+	await _steps(2)
+	_mouse(MOUSE_BUTTON_LEFT, true)
+	_mouse(MOUSE_BUTTON_LEFT, false)
+	var committed: Basis = _pc._chieftain_combat.swing_basis
+	var held := true
+	var moved_at_contact := 0.0
+	for frame in 40:
+		await physics_frame
+		held = held and (not _pc._chieftain_combat.active() or _pc._chieftain_combat.swing_basis.is_equal_approx(committed))
+		if foe.hp < hp and moved_at_contact == 0.0:
+			moved_at_contact = _leader.global_position.distance_to(start)
+		if not _pc._chieftain_combat.active():
+			break
+	strafe.pressed = false
+	Input.parse_input_event(strafe)
+	Input.flush_buffered_events()
+	_check(held and foe.hp < hp and moved_at_contact > 0.4,
+		"A strafing thrust keeps its committed line and lands after a %.2f m sidestep" % moved_at_contact)
+
+	# Guard feedback with the shield: an absorbed blow shoves the guard back in first person.
+	_refresh()
+	_place(foe, _site + Vector3.FORWARD * 1.08)
+	_key(KEY_X)
+	await _steps(24)
+	var guard_l: Vector3 = view._left_pivot.position
+	var leader_hp: float = _leader.hp
+	_apply_enemy_hit(foe)
+	await _steps(3)
+	var shoved: float = view._left_pivot.position.z - guard_l.z
+	_check(_pc._chieftain_combat.guard_impact_kind == "GUARD" and _leader.hp < leader_hp and shoved > 0.04,
+		"A held shield guard absorbs the blow and visibly shoves back %.2f m" % shoved)
+	_key(KEY_X, false)
+	await _steps(4)
+
+	# Torch in the left hand: the same spear timing, with the torch arm fitted around the strike.
+	_leader.equip_loadout("__KEEP__", "__KEEP__", {"equipped_offhand_id": "TORCH"})
+	_refresh()
+	await _steps(4)
+	_check(view._built_offhand_id == "TORCH" and view._built_weapon_id == "STONE_SPEAR",
+		"The torch loadout keeps the spear right and moves the torch to the left hand")
+	var torch_rest: Vector3 = view._left_pivot.position
+	await _capture_pair("combat-torch", foe)
+	_pc.set_first_person(true)
+	_refresh()
+	await _steps(16)
+	torch_rest = view._left_pivot.position
+	_place(foe, _site + Vector3.FORWARD * 2.05)
+	foe.heal(foe.max_hp)
+	var torch := await _trace_thrust(foe, true)
+	_check(torch["impact"] == "HIT" and absi(int(torch["hit_frame"]) - int(fp["hit_frame"])) <= 1,
+		"The torch loadout thrust meets contact on the shield loadout's frame (%d and %d)" % [torch["hit_frame"], fp["hit_frame"]])
+	_check(torch["left_back"] > 0.06 and torch["left_out"] > 0.04,
+		"The torch arm swings back %.2f m and out %.2f m from the extended spear" % [torch["left_back"], torch["left_out"]])
+	_refresh()
+	_key(KEY_X)
+	await _steps(14)
+	var torch_guard: Vector3 = view._left_pivot.position
+	_check(torch_guard.y - torch_rest.y > 0.08 and torch_guard.x < torch_rest.x + 0.02,
+		"Guarding with the torch lifts it out to the side, clear of the crossed shaft")
+	_key(KEY_X, false)
+	_leader.equip_loadout("__KEEP__", "__KEEP__", {"equipped_offhand_id": "WOOD_SHIELD"})
+	await _steps(3)
+
+	# Rock: a wall in the strike line stops the spear, and a target behind it is safe.
+	_refresh()
+	var wall := _wall(_site + Vector3.FORWARD * 1.25, Vector3(3.0, 3.0, 0.4))
+	_place(foe, _site + Vector3.FORWARD * 2.05)
+	foe.heal(foe.max_hp)
+	hp = foe.hp
+	var blocked := await _trace_thrust(foe, true)
+	_check(blocked["impact"] == "ROCK" and foe.hp == hp and blocked["closed"],
+		"A rock face inside reach stops the thrust before the target behind it")
+	_check(blocked["recoil"] > 0.05, "The rock glance jars the spear back %.2f m" % blocked["recoil"])
+	wall.queue_free()
+	await _steps(2)
+	# A wall beside the line leaves a straight thrust free, but a sweep that starts inside the rock is stopped.
+	_refresh()
+	wall = _wall(_site + Vector3.LEFT * 1.05 + Vector3.FORWARD * 0.7, Vector3(0.4, 3.0, 3.2))
+	_place(foe, _site + Vector3.FORWARD * 2.05)
+	foe.heal(foe.max_hp)
+	hp = foe.hp
+	var beside := await _trace_thrust(foe, true)
+	_check(beside["impact"] == "HIT" and foe.hp < hp, "A thrust along a rock face still reaches the target ahead")
+	_refresh()
+	foe.heal(foe.max_hp)
+	hp = foe.hp
+	_mouse(MOUSE_BUTTON_LEFT, true)
+	_motion(Vector2(42.0, 0.0))
+	_mouse(MOUSE_BUTTON_LEFT, false)
+	for frame in 40:
+		await physics_frame
+		if not _pc._chieftain_combat.active():
+			break
+	_check(_pc._chieftain_combat.impact_kind == "ROCK" and foe.hp == hp,
+		"A side sweep that opens into the rock wall glances off before it can reach the target")
+	wall.queue_free()
+	foe.queue_free()
+	await _steps(1)
+	_refresh()
+
+
+func _trace_thrust(foe: Node3D, first_person: bool) -> Dictionary:
+	var view: Node = _pc._fp_viewmodel
+	var rig: Node = _leader._skinned_trial
+	var rest_r: Vector3 = view._right_pivot.position
+	var rest_l: Vector3 = view._left_pivot.position
+	var result := {"stages": [], "hit_frame": -1, "hit_phase": -1.0, "peak_phase": -1.0, "impact": "", "hitstop": false,
+		"draw_back": 0.0, "recoil": 0.0, "left_back": 0.0, "left_out": 0.0, "clip_at_peak": -1.0, "strike_phase": 0.0,
+		"windup_tilt": 0.0, "damage": 0.0, "closed": false}
+	var point := Vector2.INF
+	if not first_person:
+		point = _pc.camera.unproject_position(foe.global_position)
+	var hp: float = foe.hp
+	_mouse(MOUSE_BUTTON_LEFT, true, point)
+	if not first_person:
+		await _steps(12)
+		var segment: PackedVector3Array = rig.weapon_segment()
+		var facing: Basis = _pc._chieftain_combat.swing_basis
+		var forward: Vector3 = -facing.z
+		var tip: Vector3 = segment[0] if (segment[0] - _leader.global_position).dot(forward) > (segment[1] - _leader.global_position).dot(forward) else segment[1]
+		var base: Vector3 = segment[1] if tip == segment[0] else segment[0]
+		result["windup_tilt"] = (tip - base).normalized().y
+	_mouse(MOUSE_BUTTON_LEFT, false, point)
+	var combat: RefCounted = _pc._chieftain_combat
+	var best := INF if first_person else -INF
+	var frame := 0
+	var last_elapsed := 0.0
+	result["strike_phase"] = rig.attack_strike_phase()
+	while combat.active() and frame < 60:
+		await physics_frame
+		frame += 1
+		if not combat.active():
+			break
+		var t: float = combat.phase()
+		var stage: String = _combat.stage(t)
+		if result["stages"].is_empty() or result["stages"].back() != stage:
+			result["stages"].append(stage)
+		if combat.elapsed - last_elapsed < 1.0 / 60.0 * 0.6:
+			result["hitstop"] = true
+		last_elapsed = combat.elapsed
+		if foe.hp < hp and result["hit_frame"] < 0:
+			result["hit_frame"] = frame
+			result["hit_phase"] = t
+			result["damage"] = hp - foe.hp
+		if combat.contact_closed:
+			result["closed"] = true
+		result["draw_back"] = maxf(result["draw_back"], view._right_pivot.position.z - rest_r.z)
+		result["recoil"] = maxf(result["recoil"], combat.impact_recoil() * 0.075)
+		result["left_back"] = maxf(result["left_back"], view._left_pivot.position.z - rest_l.z)
+		result["left_out"] = maxf(result["left_out"], rest_l.x - view._left_pivot.position.x)
+		if first_person:
+			var z: float = view._right_pivot.position.z
+			if z < best:
+				best = z
+				result["peak_phase"] = t
+		else:
+			var segment: PackedVector3Array = rig.weapon_segment()
+			var swing: Basis = combat.swing_basis
+			var forward: Vector3 = -swing.z
+			var reach := maxf((segment[0] - _leader.global_position).dot(forward), (segment[1] - _leader.global_position).dot(forward))
+			if reach > best:
+				best = reach
+				result["peak_phase"] = t
+			if result["clip_at_peak"] < 0.0 and t >= _combat.CONTACT_PEAK:
+				var player: AnimationPlayer = rig._animation
+				result["clip_at_peak"] = player.current_animation_position / player.current_animation_length
+	result["impact"] = combat.impact_kind
+	await _steps(2)
+	return result
+
+
+func _toughen(foe: Node3D) -> void:
+	foe.max_hp = 2000.0
+	foe.hp = 2000.0
+
+
+func _face(unit: Node3D, point: Vector3) -> void:
+	var flat := Vector3(point.x, unit.global_position.y, point.z)
+	unit.look_at(flat, Vector3.UP)
+
+
+func _combat_reach() -> float:
+	return 2.55
+
+
+func _wall(at: Vector3, size: Vector3) -> StaticBody3D:
+	var wall := StaticBody3D.new()
+	wall.name = "ReviewRockWall"
+	wall.collision_layer = 1
+	wall.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	wall.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var cube := BoxMesh.new()
+	cube.size = size
+	mesh.mesh = cube
+	wall.add_child(mesh)
+	_scene.add_child(wall)
+	wall.global_position = _state.ground_for_overhaul(at) + Vector3.UP * size.y * 0.5
+	return wall
+
+
+func _capture_pair(label: String, foe: Node3D) -> void:
+	var directory := ""
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--out-dir="):
+			directory = argument.trim_prefix("--out-dir=")
+	if directory.is_empty() or not "--capture-review" in OS.get_cmdline_user_args():
+		return
+	for first_person in [false, true]:
+		_pc.set_first_person(first_person)
+		_refresh()
+		_place(foe, _site + Vector3.FORWARD * 2.05)
+		foe.heal(foe.max_hp)
+		if not first_person:
+			# A three-quarter view from the spear side shows the draw, the drive and the left hand together.
+			_pc.cam_yaw = -62.0
+			_pc.cam_pitch = 14.0
+			_pc.cam_distance = 5.2
+			_pc.target_cam_distance = 5.2
+			_pc._update_camera(0.0)
+		await _steps(4)
+		var point: Vector2 = Vector2.INF if first_person else _pc.camera.unproject_position(foe.global_position)
+		_mouse(MOUSE_BUTTON_LEFT, true, point)
+		_mouse(MOUSE_BUTTON_LEFT, false, point)
+		while _pc._chieftain_combat.active() and _pc._chieftain_combat.phase() < _combat.CONTACT_PEAK:
+			await physics_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(directory.path_join("%s-%s.png" % [label, "first-person" if first_person else "third-person"]))
+		await _steps(30)
 
 
 func _verify_stamina() -> void:
@@ -468,7 +828,14 @@ func _verify_layout() -> void:
 		"I opens the reticle ally Inspector")
 	_state.hud_controller._close_inspector()
 	_key(KEY_F)
-	_check(_state.projectiles_container.get_child_count() == count + 1, "F still throws a javelin")
+	_check(_pc.is_javelin_held() and _state.projectiles_container.get_child_count() == count,
+		"F winds up the javelin before spawning a projectile")
+	for frame in 20:
+		if not _pc.is_javelin_held():
+			break
+		await physics_frame
+	_check(_state.projectiles_container.get_child_count() == count + 1, "F releases one javelin")
+	await _steps(18)
 	_mouse(MOUSE_BUTTON_LEFT, true)
 	_key(KEY_M)
 	_mouse(MOUSE_BUTTON_LEFT, false)

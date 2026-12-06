@@ -27,7 +27,7 @@ const CURATED_BY_REGION := {
 	"marsh": ["tidecaller"], "home": ["cinder_veil"],
 }
 const CURATED_OUTFITS := ["cinder_veil", "deep_delve", "ember_brand", "foam_line", "frost_mane",
-	"magma_scar", "thorn_weave", "tidecaller"]
+	"magma_scar", "thorn_weave", "tidecaller", "deeproot", "gloomcap"]
 
 
 const LINEAGE_KITS := {

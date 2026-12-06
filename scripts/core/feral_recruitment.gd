@@ -55,7 +55,7 @@ static func is_feral(u: Node) -> bool:
 
 
 static func is_wild_feral(u: Node) -> bool:
-	if not is_instance_valid(u) or u.get("is_dead") == true:
+	if not is_instance_valid(u) or u.get("is_dead") == true or u.get("is_child") == true:
 		return false
 	return int(u.get("faction_id")) == -1 and str(u.get("feral_state")) in ["roaming", "wary", "hostile"]
 
@@ -160,7 +160,7 @@ static func find_free_shack(state: Node, from_pos: Vector3) -> Node3D:
 static func offer_food(state: Node, feral: Node, rng_roll: float = -1.0) -> Dictionary:
 	if state == null or not is_instance_valid(feral) or feral.get("is_dead") == true:
 		return {"ok": false, "joined": false, "hostile": false, "reason": "invalid"}
-	if int(feral.faction_id) != -1 or not (str(feral.feral_state) in ["roaming", "wary"]):
+	if not is_wild_feral(feral) or not (str(feral.feral_state) in ["roaming", "wary"]):
 		return {"ok": false, "joined": false, "hostile": false, "reason": "not_wary"}
 	if state.get_faction_units(0, true).size() >= state.get_max_population_cap(0):
 		state.push_log("Population cap reached. Cannot recruit more tribesfolk.", "warning")
@@ -444,6 +444,10 @@ static func _complete_join(state: Node, feral: Node, xp_amount: float, xp_source
 	feral._update_hp_bar()
 	feral.play_voice("voice_interact")
 	_popup(feral as Node3D, "JOINED TRIBE!", Color(1.0, 0.90, 0.35), 1.3)
+	if is_instance_valid(state.world_node) and not str(feral.get("cave_kin_id")).is_empty():
+		var expedition: Node = state.world_node.get("cave_expedition")
+		if is_instance_valid(expedition):
+			expedition.record_cave_kin_recruitment(feral)
 	state.award_xp(0, xp_amount, xp_source)
 	state.push_log("%s %s" % [str(feral.unit_name), log_suffix], "success")
 	AwakeningGuide.advance(state)

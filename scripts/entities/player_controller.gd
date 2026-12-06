@@ -25,6 +25,9 @@ const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const TerrainFootsteps = preload("res://scripts/core/terrain_footsteps.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
+## World layer 1 and the cave's rock layer 2. A strike that meets a near-vertical static face inside its reach glances.
+const STRIKE_OBSTACLE_MASK := 3
+const STRIKE_WALL_NORMAL_Y := 0.6
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
@@ -53,6 +56,11 @@ var cam_distance: float = 12.0
 var target_cam_distance: float = 12.0
 var is_first_person: bool = false
 var fp_pitch: float = -6.0
+var third_person_combat_look := false
+var _first_person_cursor := false
+var _mouse_look_active := false
+var _window_focused := true
+var _look_needs_resume := false
 var _saved_third_person_dist: float = 12.0
 var _fp_bob_time: float = 0.0
 var is_spectating_arena: bool = false
@@ -72,6 +80,9 @@ var _bow_release_queued := false
 var _bow_draw_elapsed := 0.0
 var _bow_screen := Vector2.INF
 var _javelin_cd: float = 0.0
+var _javelin_time := 0.0
+var _javelin_weapon := ""
+var _javelin_offhand := ""
 var _blessing_cd: float = 0.0
 var _footstep_sfx_timer: float = 0.0
 var _mount_step_distance := 0.0
@@ -107,6 +118,74 @@ var _auto_travel_route_follower: OverhaulRoute = OverhaulRoute.new()
 
 func _ready() -> void:
 	GameState.player_controller = self
+	get_window().focus_exited.connect(_on_window_focus_exited)
+	get_window().focus_entered.connect(_on_window_focus_entered)
+
+
+func _on_window_focus_exited() -> void:
+	_window_focused = false
+	_look_needs_resume = _look_needs_resume or _mouse_look_active
+	cancel_camera_drag()
+	interrupt_leader_attack()
+	_refresh_look_hud()
+
+
+func _on_window_focus_entered() -> void:
+	_window_focused = true
+	_refresh_look_hud()
+
+
+func is_mouse_look_active() -> bool:
+	return _mouse_look_active
+
+
+func _wants_mouse_look() -> bool:
+	return not is_spectating_arena and (not _first_person_cursor if is_first_person else third_person_combat_look)
+
+
+func _camera_pointer_overlay_open() -> bool:
+	var hud: Node = GameState.hud_controller
+	return is_instance_valid(hud) and hud.camera_pointer_overlay_open()
+
+
+func sync_mouse_capture() -> bool:
+	var capture := _wants_mouse_look() and _window_focused and not _look_needs_resume and not is_build_mode \
+		and GameState.game_active and not GameState.is_paused and not GameState.campaign_finished \
+		and _has_live_leader() and not _camera_pointer_overlay_open()
+	if capture == _mouse_look_active:
+		return false
+	_mouse_look_active = capture
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if capture else Input.MOUSE_MODE_VISIBLE
+	cancel_camera_drag()
+	if not capture:
+		interrupt_leader_attack()
+	return true
+
+
+func _refresh_look_hud() -> void:
+	if is_instance_valid(GameState.hud_controller):
+		GameState.hud_controller.sync_pov_state()
+	else:
+		sync_mouse_capture()
+
+
+func _toggle_mouse_look() -> void:
+	if not _window_focused or is_build_mode or _camera_pointer_overlay_open() or is_spectating_arena:
+		return
+	if _look_needs_resume and _wants_mouse_look():
+		_look_needs_resume = false
+	elif is_first_person:
+		_first_person_cursor = not _first_person_cursor
+	else:
+		third_person_combat_look = not third_person_combat_look
+	cancel_camera_drag()
+	interrupt_leader_attack()
+	_refresh_look_hud()
+	var binding: String = Preferences.keybind_text("combat_look")
+	if _mouse_look_active:
+		GameState.push_log("Mouse look active. Press [%s] for the cursor." % binding, "info")
+	else:
+		GameState.push_log("Cursor active. Press [%s] for mouse look." % binding, "info")
 
 
 func setup(p_leader: CharacterBody3D) -> void:
@@ -116,6 +195,9 @@ func setup(p_leader: CharacterBody3D) -> void:
 
 
 func attach_leader(p_leader: CharacterBody3D) -> void:
+	var cave := _cave_expedition()
+	if cave != null and cave.has_method("handle_leader_change"):
+		cave.handle_leader_change(leader_unit, p_leader, self)
 	_stop_auto_travel("")
 	if is_instance_valid(_mounted_animal):
 		dismount_from(_mounted_animal)
@@ -155,6 +237,10 @@ func _adopt_mount() -> void:
 
 
 func set_arena_spectate(enabled: bool, center: Vector3 = Vector3.ZERO) -> void:
+	var cave := _cave_expedition()
+	if enabled and is_instance_valid(cave) and cave.is_active():
+		GameState.push_log("Arena spectating is unavailable until you leave the cave.", "warning")
+		return
 	CameraRig.set_arena_spectate(self, enabled, center)
 
 
@@ -209,6 +295,8 @@ func _notify_tutorial_progress() -> void:
 
 
 func _exit_tree() -> void:
+	if _mouse_look_active:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_auto_travel_active = false
 	_auto_travel_path.clear()
 	_auto_travel_route_follower.cancel()
@@ -233,6 +321,7 @@ func _play_ui_sfx(cue: String, pitch_jitter: float = 0.05) -> void:
 
 func reset_cooldowns() -> void:
 	_cancel_hunting_bow()
+	_cancel_javelin_throw()
 	_chieftain_combat.reset()
 	_dash_timer = 0.0
 	_dash_cd = 0.0
@@ -247,6 +336,7 @@ func reset_cooldowns() -> void:
 
 func interrupt_leader_attack() -> void:
 	_cancel_hunting_bow()
+	_cancel_javelin_throw()
 	_chieftain_combat.cancel()
 	_dash_timer = 0.0
 	if is_first_person and _fp_viewmodel != null:
@@ -266,6 +356,7 @@ func serialize() -> Dictionary:
 
 func restore_from_save(snapshot: Dictionary) -> void:
 	_stop_auto_travel("")
+	_cancel_javelin_throw()
 	_blessing_cd = maxf(0.0, float(snapshot.get("blessing_cooldown", 0.0)))
 	_chieftain_combat.reset()
 	_chieftain_combat.stamina *= clampf(float(snapshot.get("stamina_ratio", 1.0)), 0.0, 1.0)
@@ -273,11 +364,17 @@ func restore_from_save(snapshot: Dictionary) -> void:
 
 
 func enter_build_mode(b_type: String) -> void:
+	var cave := _cave_expedition()
+	if is_instance_valid(cave) and cave.is_active():
+		GameState.push_log("Build mode is unavailable inside the cave.", "warning")
+		return
 	BuildMode.enter_build_mode(self, b_type)
+	_refresh_look_hud()
 
 
 func exit_build_mode() -> void:
 	BuildMode.exit_build_mode(self)
+	_refresh_look_hud()
 
 
 func _rebuild_blueprint_ghost() -> void:
@@ -289,6 +386,20 @@ func _clear_blueprint_ghost() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and _mouse_look_active and _window_focused and not _camera_pointer_overlay_open():
+		var motion := event as InputEventMouseMotion
+		var relative := motion.screen_relative if not motion.screen_relative.is_zero_approx() else motion.relative
+		CameraRig.look(self, relative)
+		if _rmb_dragging:
+			_rmb_drag_dist += relative.length()
+		if _chieftain_combat.windup:
+			_chieftain_combat.move_mouse(relative)
+		elif _chieftain_combat.guarding:
+			_chieftain_combat.guard_basis = _combat_facing()
+			if not is_first_person and not is_mounted():
+				leader_unit.global_basis = _chieftain_combat.guard_basis
+		get_viewport().set_input_as_handled()
+		return
 	if _bow_drawing:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 			if _can_use_melee() and not _is_pointer_over_ui():
@@ -317,13 +428,15 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not GameState.game_active or GameState.campaign_finished or GameState.is_paused or _world_input_blocked():
+	if not _window_focused or not GameState.game_active or GameState.campaign_finished or GameState.is_paused or _world_input_blocked():
 		cancel_camera_drag()
 		return
 	if not _has_live_leader():
 		return
 
 	if event is InputEventMouseButton:
+		if _wants_mouse_look() and not is_build_mode and not _mouse_look_active:
+			return
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			CameraRig.scroll_zoom(self, mb.button_index == MOUSE_BUTTON_WHEEL_UP)
@@ -362,6 +475,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_arena_spectate(false)
 		elif kc == KEY_T and is_build_mode:
 			BuildMode.rotate_blueprint(self)
+		elif kc == Preferences.get_keybind("combat_look"):
+			_toggle_mouse_look()
 		elif kc == Preferences.get_keybind("pov_toggle") and not GameState.is_paused:
 			if is_spectating_arena:
 				set_arena_spectate(false)
@@ -371,6 +486,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_try_dash()
 		elif kc == Preferences.get_keybind("interact") and not GameState.is_paused:
 			_try_interact_or_harvest()
+		elif kc == Preferences.get_keybind("torch") and not GameState.is_paused:
+			var cave := _cave_expedition()
+			if cave != null:
+				cave.toggle_torch(leader_unit)
 		elif kc == Preferences.get_keybind("blessing") and not GameState.is_paused:
 			_try_god_blessing()
 		elif kc == Preferences.get_keybind("javelin") and not GameState.is_paused:
@@ -379,8 +498,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_first_person:
 				_try_inspect_aimed_unit(true)
 			else:
-				_try_inspect_clicked_unit(get_viewport().get_mouse_position(), false)
-		elif kc == Preferences.get_keybind("guard") and _can_use_melee() and not _chieftain_combat.active():
+				_try_inspect_clicked_unit(get_viewport().get_visible_rect().get_center() if _mouse_look_active else get_viewport().get_mouse_position(), false)
+		elif kc == Preferences.get_keybind("guard") and _can_use_melee() and not _chieftain_combat.active() and _javelin_time <= 0.0:
 			if not _chieftain_combat.windup and _dash_timer <= 0.0 and _chieftain_combat.begin_guard(_combat_facing()):
 				cancel_camera_drag()
 				if not is_first_person and not is_mounted():
@@ -443,7 +562,7 @@ func _issue_order(order: int) -> void:
 
 
 func _is_pointer_over_ui() -> bool:
-	return get_viewport().gui_get_hovered_control() != null
+	return not _mouse_look_active and get_viewport().gui_get_hovered_control() != null
 
 
 func _world_input_blocked() -> bool:
@@ -470,6 +589,11 @@ func is_auto_travel_active() -> bool:
 func set_auto_travel(enabled: bool) -> void:
 	if not enabled:
 		_stop_auto_travel("")
+		return
+	var cave := _cave_expedition()
+	if cave != null and cave.is_active():
+		GameState.push_log("Leave the cave before starting a map route.", "warning")
+		_sync_auto_travel_ui()
 		return
 	if not GameState.game_active or GameState.campaign_finished or not _has_live_leader():
 		_sync_auto_travel_ui()
@@ -637,6 +761,8 @@ func _step_auto_travel_dir(delta: float) -> Vector3:
 
 
 func _physics_process(delta: float) -> void:
+	if sync_mouse_capture() and is_instance_valid(GameState.hud_controller):
+		GameState.hud_controller.sync_pov_state()
 	if not GameState.game_active or camera_pivot == null or camera == null:
 		return
 
@@ -657,11 +783,13 @@ func _physics_process(delta: float) -> void:
 	if is_spectating_arena and not GameState.is_arena_bout_active():
 		set_arena_spectate(false)
 
-	var has_world_input := sim_running and not _world_input_blocked()
+	var pointer_modal := _wants_mouse_look() and not is_build_mode and (_look_needs_resume or _camera_pointer_overlay_open())
+	var has_world_input := sim_running and _window_focused and not _world_input_blocked() and not pointer_modal
 	var can_auto_travel := sim_running and not _non_map_ui_blocked()
 	var has_leader := _has_live_leader()
 	if not has_world_input or not has_leader:
 		_cancel_hunting_bow()
+		_cancel_javelin_throw()
 		_chieftain_combat.cancel()
 	if _rmb_dragging and (not has_world_input or not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
 		cancel_camera_drag()
@@ -696,7 +824,10 @@ func _physics_process(delta: float) -> void:
 				if gait.length_squared() > 0.0:
 					MountedCombat.advance_impacts(leader_unit, _mounted_animal)
 		_sync_flight_change()
+		var release_javelin := _advance_javelin_throw(delta)
 		_update_camera(delta if sim_running else 0.0)
+		if release_javelin:
+			_release_throw(true)
 		_update_hunting_bow(delta)
 		CameraRig.update_leader_light(self)
 		if has_world_input and is_build_mode and _blueprint_ghost != null:
@@ -753,7 +884,7 @@ func _held_direction() -> Vector3:
 
 
 func _turn_view_toward(direction: Vector3, delta: float) -> void:
-	if is_first_person and not _rmb_dragging:
+	if is_first_person and not _rmb_dragging and not _mouse_look_active:
 		var desired_yaw: float = atan2(-direction.x, -direction.z)
 		cam_yaw = rad_to_deg(lerp_angle(deg_to_rad(cam_yaw), desired_yaw, minf(1.0, 6.0 * delta)))
 
@@ -870,6 +1001,8 @@ func flight_airflow() -> Vector3:
 
 
 func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
+	var cave := _cave_expedition()
+	var in_cave: bool = is_instance_valid(cave) and cave.is_active()
 	var move_dir := _held_direction() if allow_player_input else Vector3.ZERO
 	var auto_moving := false
 	if move_dir != Vector3.ZERO:
@@ -891,7 +1024,9 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 					_turn_view_toward(move_dir, delta)
 
 	var spd: float = leader_unit.move_speed * leader_unit.hit_movement_multiplier()
-	if is_instance_valid(GameState.world_node) and GameState.world_node.has_method("landmark_movement_multiplier"):
+	if in_cave:
+		spd *= float(cave.movement_multiplier(leader_unit.global_position))
+	elif is_instance_valid(GameState.world_node) and GameState.world_node.has_method("landmark_movement_multiplier"):
 		spd *= GameState.world_node.landmark_movement_multiplier(leader_unit)
 	var pace_key := allow_player_input and Input.is_key_pressed(Preferences.get_keybind("sprint_gallop"))
 	var wants_gallop := false
@@ -929,14 +1064,15 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 	elif move_dir.length() > 0.05:
 		leader_unit.velocity.x = move_dir.x * spd
 		leader_unit.velocity.z = move_dir.z * spd
-		if not is_first_person and not _chieftain_combat.windup and not _chieftain_combat.active() and not _chieftain_combat.guarding:
+		if not is_first_person and not _mouse_look_active and not _chieftain_combat.windup and not _chieftain_combat.active() and not _chieftain_combat.guarding:
 			var look_target := leader_unit.global_position + move_dir
 			leader_unit.look_at(look_target, Vector3.UP)
 	else:
 		leader_unit.velocity.x = lerpf(leader_unit.velocity.x, 0.0, 14.0 * delta)
 		leader_unit.velocity.z = lerpf(leader_unit.velocity.z, 0.0, 14.0 * delta)
 
-	if is_first_person:
+	if is_first_person or (_mouse_look_active and not is_mounted() and not _chieftain_combat.windup
+			and not _chieftain_combat.active() and not _chieftain_combat.guarding and not _bow_drawing):
 		leader_unit.rotation.y = deg_to_rad(cam_yaw)
 
 	if not leader_unit.is_on_floor():
@@ -948,9 +1084,12 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 		leader_unit.velocity = Vector3.ZERO
 
 	var before := leader_unit.global_position
-	leader_unit.move_on_ground(delta)
-	leader_unit.global_position.x = clampf(leader_unit.global_position.x, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
-	leader_unit.global_position.z = clampf(leader_unit.global_position.z, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
+	if in_cave:
+		leader_unit.move_and_slide()
+	else:
+		leader_unit.move_on_ground(delta)
+		leader_unit.global_position.x = clampf(leader_unit.global_position.x, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
+		leader_unit.global_position.z = clampf(leader_unit.global_position.z, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 
 	var gait := (leader_unit.global_position - before) / delta if delta > 0.0 else Vector3.ZERO
 	if is_mounted():
@@ -970,6 +1109,10 @@ func _update_footsteps(gait: Vector3, sprinting: bool, delta: float) -> void:
 	if _footstep_sfx_timer > 0.0:
 		return
 	_footstep_sfx_timer = 0.16 if _dash_timer > 0.0 else (0.26 if sprinting else 0.38)
+	var cave := _cave_expedition()
+	if cave != null and cave.is_active():
+		cave.play_footstep(leader_unit.global_position)
+		return
 	var cue := TerrainFootsteps.cue_at(GameState, leader_unit)
 	if not _play_footstep(cue):
 		_play_footstep("footstep_grass")
@@ -1028,6 +1171,13 @@ func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
 	return CameraRig._get_ground_mouse_pos(self, screen_pos)
 
 
+func _cave_expedition() -> Node:
+	if not is_instance_valid(GameState.world_node):
+		return null
+	var cave: Variant = GameState.world_node.get("cave_expedition")
+	return cave as Node if is_instance_valid(cave) else null
+
+
 func _update_blueprint_ghost() -> void:
 	BuildMode._update_blueprint_ghost(self)
 
@@ -1046,6 +1196,7 @@ func _try_dash() -> void:
 	if not _chieftain_combat.spend(ChieftainCombat.DASH_COST):
 		return
 	_chieftain_combat.cancel()
+	_cancel_javelin_throw()
 	_dash_cd = 2.0 * PerkSystem.get_leader_dash_cd_mult(GameState.factions.get(0, {}))
 	_dash_timer = 0.20
 	var fwd := -leader_unit.global_transform.basis.z
@@ -1065,7 +1216,8 @@ func get_stamina() -> float:
 
 func _can_use_melee() -> bool:
 	return (GameState.game_active and not GameState.is_paused and not GameState.campaign_finished
-		and not _world_input_blocked() and _has_live_leader() and not is_build_mode
+		and _window_focused and not _world_input_blocked() and not (_wants_mouse_look() and (_look_needs_resume or _camera_pointer_overlay_open()))
+		and _has_live_leader() and not is_build_mode
 		and not is_spectating_arena and not leader_unit.is_out_of_commission() and not leader_unit.is_staggered() and not is_airborne())
 
 
@@ -1092,7 +1244,7 @@ func _begin_directional_attack(screen_pos: Vector2) -> void:
 		return
 	if _layout_a and is_first_person and _get_cleave_targets().is_empty() and _try_inspect_aimed_unit():
 		return
-	if _attack_cd > 0.0 or _dash_timer > 0.0 or _chieftain_combat.guarding or _chieftain_combat.windup or _chieftain_combat.active():
+	if _attack_cd > 0.0 or _dash_timer > 0.0 or _javelin_time > 0.0 or _chieftain_combat.guarding or _chieftain_combat.windup or _chieftain_combat.active():
 		return
 	var facing := _combat_facing(screen_pos)
 	cancel_camera_drag()
@@ -1102,7 +1254,7 @@ func _begin_directional_attack(screen_pos: Vector2) -> void:
 
 
 func _begin_hunting_bow(inspect_if_clear: bool, screen_pos: Vector2) -> bool:
-	if _bow_drawing or _attack_cd > 0.0 or _dash_timer > 0.0 or _chieftain_combat.guarding or not _can_use_melee():
+	if _bow_drawing or _attack_cd > 0.0 or _dash_timer > 0.0 or _javelin_time > 0.0 or _chieftain_combat.guarding or not _can_use_melee():
 		return false
 	if inspect_if_clear and _get_first_person_aim_point(true) == Vector3.INF and _try_inspect_aimed_unit():
 		return false
@@ -1199,38 +1351,104 @@ func _release_directional_attack() -> void:
 
 func _update_chieftain_combat(delta: float) -> void:
 	var combat := _chieftain_combat
+	var rig: Node = leader_unit._skinned_trial
+	combat.advance_feedback(delta)
 	if not _can_use_melee():
 		combat.cancel()
 		combat.recover(delta)
+		_set_rig_strike_phase(rig, -1.0)
 		return
 	if combat.guarding:
 		combat.advance_guard(delta)
-		if combat.guarding and leader_unit._skinned_trial != null:
+		if combat.guarding and rig != null:
 			leader_unit._fp_anim_idle_time = 0.0
 			var guard_axis := Vector3.UP.cross(combat.guard_direction()).normalized()
-			leader_unit._skinned_trial.pose_chieftain_weapon(guard_axis + Vector3.UP * 0.35, 0.70)
+			# An absorbed blow shoves the guard back toward the body for a moment.
+			guard_axis = guard_axis.rotated(guard_axis.cross(Vector3.UP).normalized(), deg_to_rad(-16.0 * combat.guard_recoil())) \
+				if guard_axis.length_squared() > 0.01 else guard_axis
+			rig.pose_chieftain_weapon(guard_axis + Vector3.UP * 0.35, 0.70)
 	else:
 		combat.recover(delta)
 	if combat.windup and combat.advance_windup(delta):
 		_release_directional_attack()
+	if combat.windup:
+		_pose_rig_windup(rig, combat)
 	if not combat.active():
+		_set_rig_strike_phase(rig, -1.0)
 		return
 	var previous_phase := combat.elapsed / combat.duration
-	combat.elapsed += delta
-	var phase := combat.elapsed / combat.duration
+	combat.advance_swing(delta)
+	var phase := minf(1.0, combat.elapsed / combat.duration)
 	var origin := MountedCombat.chest_point(leader_unit)
 	var next_blade := combat.sample_blade(origin, phase)
-	if leader_unit._skinned_trial != null and combat.weapon.get("id") != "UNARMED":
-		var amount := smoothstep(0.0, 0.15, phase) * (1.0 - smoothstep(0.65, 1.0, phase))
-		leader_unit._skinned_trial.pose_chieftain_weapon(next_blade[1] - next_blade[0], amount * 0.78)
-	if previous_phase <= ChieftainCombat.CONTACT_END and phase >= ChieftainCombat.CONTACT_START:
+	if rig != null and combat.weapon.get("id") != "UNARMED":
+		_set_rig_strike_phase(rig, phase)
+		var axis := next_blade[1] - next_blade[0]
+		var recoil := combat.impact_recoil()
+		if recoil > 0.0 and axis.length_squared() > 0.0001:
+			# Contact kicks the point up and back, harder off rock than flesh.
+			axis = axis.rotated(axis.cross(Vector3.UP).normalized(), deg_to_rad(14.0 * recoil))
+		rig.pose_chieftain_weapon(axis, ChieftainCombat.pose_weight(phase) * 0.80)
+	if previous_phase <= ChieftainCombat.CONTACT_END and phase >= ChieftainCombat.CONTACT_START and not combat.contact_closed:
 		var before := combat.sample_blade(origin, previous_phase) if combat.blade.is_empty() else combat.blade
 		combat.blade = next_blade
 		_sweep_chieftain_weapon(origin, before, combat.blade)
+		if combat.active() and not combat.contact_closed:
+			_check_blade_glance(before, combat.blade)
 	else:
 		combat.blade.clear()
 	if combat.active() and combat.elapsed >= combat.duration:
 		combat.finish_swing()
+		_set_rig_strike_phase(rig, -1.0)
+
+
+## Time the world rig's authored attack clip from the shared swing clock so both views meet contact together.
+func _set_rig_strike_phase(rig: Node, phase: float) -> void:
+	if rig != null and rig.get("timed_attack_phase") != null:
+		rig.timed_attack_phase = phase
+
+
+## Third-person windup: the weapon cocks back along the opening gesture while the attack is held.
+func _pose_rig_windup(rig: Node, combat: RefCounted) -> void:
+	if rig == null or leader_unit.get_equipped_weapon_id() in ["UNARMED", "HUNTING_BOW"]:
+		return
+	var cock: float = combat.windup_cock()
+	if cock <= 0.0:
+		return
+	leader_unit._fp_anim_idle_time = 0.0
+	var gesture: Vector2 = combat.windup_gesture()
+	var facing: Basis = combat.swing_basis
+	var forward: Vector3 = -facing.z
+	var right: Vector3 = facing.x
+	# The point rises and swings opposite to the coming strike, so the commit direction reads before release.
+	var axis: Vector3 = (forward * 0.75 + Vector3.UP * (0.42 + gesture.y * 0.35) - right * gesture.x * 0.55).normalized()
+	rig.pose_chieftain_weapon(axis, 0.55 * cock)
+
+
+## A blade that meets standing rock inside its reach stops there: contact closes, the arm recoils and stone rings.
+func _check_blade_glance(before: PackedVector3Array, blade: PackedVector3Array) -> void:
+	var hit := _strike_obstacle(blade[0], blade[1])
+	if hit.is_empty() and before.size() == 2:
+		hit = _strike_obstacle(before[1], blade[1])
+	if hit.is_empty():
+		return
+	_chieftain_combat.register_impact("ROCK")
+	_chieftain_combat.blade = PackedVector3Array([blade[0], hit["position"]])
+	_play_sfx_3d("stone_mine", hit["position"], 0.12, -4.0)
+	GameState.notify_combat_audio(10.0)
+
+
+func _strike_obstacle(from: Vector3, to: Vector3) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, to, STRIKE_OBSTACLE_MASK, [leader_unit.get_rid()])
+	query.hit_back_faces = false
+	var hit := leader_unit.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return {}
+	var collider: Object = hit.get("collider")
+	# Units, animals, mounts and damageable buildings are targets, and floors and gentle slopes are not walls.
+	if not collider is StaticBody3D or collider.has_method("take_damage") or absf((hit["normal"] as Vector3).y) > STRIKE_WALL_NORMAL_Y:
+		return {}
+	return hit
 
 
 func _sweep_chieftain_weapon(origin: Vector3, before: PackedVector3Array, blade: PackedVector3Array) -> void:
@@ -1284,6 +1502,7 @@ func _try_swing_contact(target: Node3D, origin: Vector3, previous: PackedVector3
 	contact["facing"] = -combat.swing_basis.z
 	var heavy: bool = combat.weapon.get("id") != "UNARMED" and (combat.weapon.get("attack_anim") == "HEAVY_SMASH" or combat.force >= 1.2)
 	var damage := UnitCombatAI.resolve_melee_defense(target, leader_unit, combat.damage, combat.weapon, heavy)
+	combat.register_impact("GUARDED" if damage < combat.damage * 0.99 else "HIT")
 	if damage > 0.0:
 		UnitCombatAI.apply_melee_damage(leader_unit, target, damage, 0, combat.weapon, heavy, 0.0, contact)
 	GameState.notify_combat_audio(14.0)
@@ -1319,6 +1538,7 @@ func try_deflect_melee(attacker: Node3D, enemy_blade: PackedVector3Array) -> boo
 	if nearest[0].distance_squared_to(nearest[1]) > 0.14 * 0.14:
 		return false
 	_chieftain_combat.spend(minf(_chieftain_combat.stamina, ChieftainCombat.GUARD_COST))
+	_chieftain_combat.register_impact("GUARDED")
 	leader_unit._stagger_remaining = maxf(leader_unit._stagger_remaining, 0.18)
 	leader_unit._interrupt_attack_for_stagger()
 	attacker._stagger_remaining = maxf(attacker._stagger_remaining, 0.22)
@@ -1328,10 +1548,10 @@ func try_deflect_melee(attacker: Node3D, enemy_blade: PackedVector3Array) -> boo
 	return true
 
 
-func defend_melee(attacker: Node3D, contact: Dictionary) -> float:
+func defend_melee(attacker: Node3D, contact: Dictionary, wildlife_attack: bool = false) -> float:
 	if not _chieftain_combat.guarding or not _can_use_melee():
 		return 1.0
-	if not GameState.is_hostile(0, int(attacker.faction_id)) and not FeralRecruitment.is_hostile_feral(attacker):
+	if not wildlife_attack and not GameState.is_hostile(0, int(attacker.faction_id)) and not FeralRecruitment.is_hostile_feral(attacker):
 		return 1.0
 	var incoming := attacker.global_position - leader_unit.global_position
 	if contact.has("point"):
@@ -1342,7 +1562,7 @@ func defend_melee(attacker: Node3D, contact: Dictionary) -> float:
 	if factor < 1.0:
 		_play_sfx_3d("melee_hit" if unarmed else "shield_block", leader_unit.global_position)
 		CombatVFX.spawn_damage_popup(leader_unit, "PARRY" if factor == 0.0 else "GUARD", Color(0.92, 0.83, 0.57))
-		if factor == 0.0:
+		if factor == 0.0 and attacker.has_method("_interrupt_attack_for_stagger"):
 			attacker._stagger_remaining = maxf(attacker._stagger_remaining, 0.48)
 			attacker._interrupt_attack_for_stagger()
 	return factor
@@ -1355,7 +1575,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vec
 		if inspect_if_clear:
 			_try_inspect_aimed_unit()
 		return
-	if _attack_cd > 0.0 and not inspect_if_clear:
+	if _javelin_time > 0.0 or (_attack_cd > 0.0 and not inspect_if_clear):
 		return
 
 	var wid: String = leader_unit.get_equipped_weapon_id() if leader_unit.has_method("get_equipped_weapon_id") else str(leader_unit.get("equipped_weapon_id"))
@@ -1471,7 +1691,12 @@ func _get_first_person_aim_point(require_hostile: bool = false, aim_range: float
 	var ray_dir := -camera.global_basis.z
 	var aim_limit := aim_range
 	var nav := GameState.get_overhaul_navigation()
-	if nav != null:
+	var cave := _cave_expedition()
+	if is_instance_valid(cave) and cave.is_active():
+		var rock: Dictionary = cave.rock_hit(ray_orig, ray_orig + ray_dir * aim_limit)
+		if not rock.is_empty():
+			aim_limit = ray_orig.distance_to(rock["position"])
+	elif nav != null:
 		var terrain_hit: Variant = nav.ground_ray(ray_orig, ray_dir, aim_limit)
 		if terrain_hit is Vector3:
 			aim_limit = ray_orig.distance_to(terrain_hit)
@@ -1507,19 +1732,74 @@ func can_throw_javelin() -> bool:
 
 
 func _try_throw_javelin() -> void:
-	if _javelin_cd > 0.0 or not _can_use_melee() or GameState.projectiles_container == null:
+	if _javelin_cd > 0.0 or _javelin_time > 0.0 or not _can_use_melee() or GameState.projectiles_container == null:
+		return
+	if _dash_timer > 0.0 or _chieftain_combat.guarding or _chieftain_combat.windup or _chieftain_combat.active():
 		return
 	_cancel_hunting_bow()
 	var javelin := can_throw_javelin()
 	_javelin_cd = (1.15 if javelin else 0.68) * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})) * leader_unit.wound_attack_cooldown_multiplier()
+	if javelin:
+		_javelin_weapon = leader_unit.get_equipped_weapon_id()
+		_javelin_offhand = leader_unit.get_equipped_offhand_id()
+		_javelin_time = ChieftainCombat.JAVELIN_CAST_SECONDS
+		if not is_first_person and not is_mounted():
+			leader_unit.global_basis = _combat_facing()
+		leader_unit.pose_player_javelin(true, true)
+		leader_unit.play_attack_animation(ChieftainCombat.JAVELIN_CAST, ChieftainCombat.JAVELIN_CAST_SECONDS)
+		if is_first_person and _fp_viewmodel != null:
+			_fp_viewmodel.trigger_action(ChieftainCombat.JAVELIN_CAST, ChieftainCombat.JAVELIN_CAST_SECONDS)
+		return
+	leader_unit.play_attack_animation("JAVELIN_THROW", 0.36)
+	leader_unit._unarmed_punch_vis_timer = 0.36
+	leader_unit._set_hand_mounts_visible(false)
+	if is_first_person and _fp_viewmodel != null:
+		_fp_viewmodel.trigger_action("PEBBLE", 0.36)
+	_release_throw(false)
+
+
+func is_javelin_held() -> bool:
+	return _javelin_time > ChieftainCombat.JAVELIN_CAST_SECONDS * (1.0 - ChieftainCombat.JAVELIN_RELEASE_PHASE)
+
+
+func _advance_javelin_throw(delta: float) -> bool:
+	if _javelin_time <= 0.0:
+		return false
+	if not _can_use_melee() or GameState.projectiles_container == null or leader_unit.get_equipped_weapon_id() != _javelin_weapon \
+			or leader_unit.get_equipped_offhand_id() != _javelin_offhand:
+		_cancel_javelin_throw()
+		return false
+	var was_held := is_javelin_held()
+	_javelin_time = maxf(0.0, _javelin_time - delta)
+	if _javelin_time <= 0.0:
+		leader_unit.pose_player_javelin(false, false)
+		_javelin_weapon = ""
+		_javelin_offhand = ""
+	elif was_held and not is_javelin_held():
+		leader_unit.pose_player_javelin(true, false)
+	return was_held and not is_javelin_held()
+
+
+func _cancel_javelin_throw() -> void:
+	if _javelin_time <= 0.0:
+		return
+	if is_javelin_held():
+		_javelin_cd = 0.0
+	_javelin_time = 0.0
+	_javelin_weapon = ""
+	_javelin_offhand = ""
+	if is_instance_valid(leader_unit):
+		leader_unit.pose_player_javelin(false, false)
+		if leader_unit._active_attack_anim == ChieftainCombat.JAVELIN_CAST:
+			leader_unit._animator.cancel_attack()
+			leader_unit._swing_timer = 0.0
+	if _fp_viewmodel != null:
+		_fp_viewmodel.reset_pose()
+
+
+func _release_throw(javelin: bool) -> void:
 	GameState.tutorial_thrown = true
 	_notify_tutorial_progress()
-	leader_unit.play_attack_animation("JAVELIN_THROW", 0.36)
-	if not javelin:
-		leader_unit._unarmed_punch_vis_timer = 0.36
-		leader_unit._set_hand_mounts_visible(false)
-	if is_first_person and _fp_viewmodel != null:
-		_fp_viewmodel.trigger_action("JAVELIN" if javelin else "PEBBLE", 0.36)
 
 	var origin := leader_unit.global_position + Vector3(0.0, 1.5 + leader_unit._rider_lift, 0.0)
 	var target_pos: Vector3
@@ -1636,6 +1916,13 @@ func _try_interact_or_harvest() -> void:
 	if is_mounted():
 		_try_dismount()
 		return
+	var cave := _cave_expedition()
+	if cave != null:
+		if cave.is_active():
+			cave.interact(leader_unit, self)
+			return
+		if cave.try_interact_outside(leader_unit, self):
+			return
 	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
 		var bench := GameState.nearby_weapon_bench(leader_unit)
 		if bench != null:
@@ -1733,6 +2020,7 @@ func _try_interact_or_harvest() -> void:
 					return
 				if _harvest_cd > 0.0:
 					return
+				_cancel_javelin_throw()
 				_harvest_cd = 0.45
 				var bdir := (b as Node3D).global_position - leader_unit.global_position
 				bdir.y = 0.0
@@ -1789,6 +2077,7 @@ func _try_interact_or_harvest() -> void:
 			if daily_cycle_script != null and not daily_cycle_script.can_perform_progression_action(GameState, 0):
 				GameState.push_log(daily_cycle_script.exhaustion_message("harvest"), "warning")
 				return
+			_cancel_javelin_throw()
 			_harvest_cd = 0.45
 			GameState.tutorial_harvested = true
 			GameState.tutorial_harvest_count += 1
@@ -1887,6 +2176,7 @@ func get_mount_refusal() -> String:
 
 func _mount_livestock(animal: Node3D, silent: bool = false) -> void:
 	_cancel_hunting_bow()
+	_cancel_javelin_throw()
 	_chieftain_combat.cancel()
 	_mounted_animal = animal
 	_reset_mount_audio()
@@ -1936,6 +2226,7 @@ func _try_dismount() -> void:
 func dismount_from(animal: Node3D) -> void:
 	if animal != _mounted_animal:
 		return
+	_cancel_javelin_throw()
 	_mounted_animal = null
 	_reset_mount_audio()
 	_was_airborne = false
@@ -1968,6 +2259,7 @@ func _try_god_blessing() -> void:
 		if _blessing_cd > 0.0:
 			GameState.push_log("Divine Blessing recharging (%.0fs left)." % _blessing_cd, "warning")
 		return
+	_cancel_javelin_throw()
 	_blessing_cd = BlessingEffects.PLAYER_COOLDOWN * PerkSystem.get_blessing_cd_mult(GameState.factions.get(0, {}))
 	if is_first_person and _fp_viewmodel != null:
 		_fp_viewmodel.trigger_action("BLESSING", 0.45)

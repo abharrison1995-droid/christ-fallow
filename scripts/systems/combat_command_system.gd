@@ -83,7 +83,7 @@ func select_squad(w_class: int) -> void:
 func issue_player_order(order: int) -> void:
 	_play_ui_sfx("ui_click", 0.04)
 	var leader := GameState.get_faction_leader(0)
-	var origin: Vector3 = leader.global_position if leader != null else Vector3.ZERO
+	var origin: Vector3 = GameState.get_faction_world_anchor(0) if leader != null else Vector3.ZERO
 	issue_order(order, origin)
 
 
@@ -316,7 +316,8 @@ func rider_follow_slot(unit: Node, leader: Node3D) -> Vector3:
 	var index := _follow_riders.find(unit)
 	if index < 0:
 		return Vector3.INF
-	var apex: Vector3 = leader.global_position - follow_heading * MountedSteering.FOLLOW_TRAIL
+	var leader_anchor := GameState.get_faction_world_anchor(0)
+	var apex: Vector3 = leader_anchor - follow_heading * MountedSteering.FOLLOW_TRAIL
 	var slot := apex + MountedSteering.wedge_offset(index, follow_heading, MountedSteering.wedge_spacing(_follow_riders))
 	for point: Vector3 in [slot, apex]:
 		if _is_rally_ground(point, unit.agent_navigation()):

@@ -50,6 +50,7 @@ func _run() -> void:
 	await _verify_character()
 	_verify_curated_assets()
 	_verify_phase_six_assets()
+	_verify_shrine_assets()
 	_check(_completed_renders == 5, "All five asset views must reach the renderer")
 	if _errors == 0:
 		print("ASSET VERIFICATION PASSED (%d checks, %s rig contract)" % [_checks, "gameplay" if _require_gameplay_rig else "prototype"])
@@ -63,7 +64,10 @@ func _verify_curated_assets() -> void:
 	var generations: Script = load("res://scripts/core/generations_system.gd")
 	for outfit: String in generations.CURATED_OUTFITS:
 		for variant: String in ["man", "woman", "child"]:
-			var path := "%s/curated/%s_%s.glb" % [CragBornTrial.REGIONAL_BODIES, outfit, variant]
+			var gender := GameData.Gender.FEMALE if variant == "woman" else GameData.Gender.MALE
+			var path := CragBornTrial.curated_body_path(outfit, gender, variant == "child")
+			if not _check(not path.is_empty(), "The active outfit loader resolves %s %s" % [outfit, variant]):
+				continue
 			var model := _load_scene(path)
 			if model != null:
 				var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -103,6 +107,37 @@ func _verify_phase_six_assets() -> void:
 				file + " imports geometry without gameplay collision")
 			art.free()
 		_check(count == int(groups[group]), "Approved Phase 6 models only in " + group)
+
+
+func _verify_shrine_assets() -> void:
+	const PATH := "res://assets/models/cave/"
+	# The Hollow Jaw exterior landmark: fitted and given collision by WorldSites, never by the model.
+	for file: String in ["hollow_jaw_crag_crown", "hollow_jaw_crag_shoulder", "hollow_jaw_boulder_cluster"]:
+		var rock := _load_scene("res://assets/models/environment/%s.glb" % file)
+		if rock != null:
+			_check(not _meshes(rock).is_empty() and rock.find_children("*", "CollisionObject3D", true, false).is_empty(),
+				file + " imports geometry for the separately fitted landmark collision")
+			rock.free()
+	for file: String in ["shrine_altar", "shrine_return_gate", "shrine_splitstone_ledge", "shrine_wall_strata",
+			"shrine_painted_panel", "shrine_wet_patch"]:
+		var model := _load_scene(PATH + "shrine/" + file + ".glb")
+		if model != null:
+			_check(not _meshes(model).is_empty() and model.find_children("*", "CollisionObject3D", true, false).is_empty(),
+				file + " imports geometry for the separately authored shrine collision")
+			if file == "shrine_return_gate":
+				_check(model.find_child("Seal", true, false) != null, "The return gate has a separately removable seal")
+			if file == "shrine_altar":
+				_check(model.find_child("OfferingFlint", true, false) != null, "The altar has a separately collectible offering")
+			model.free()
+	var bear := _load_scene(PATH + "wildlife/hollow_jaw_brown_bear.glb")
+	if bear != null:
+		var animation := bear.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_check(animation != null and animation.has_animation(&"GroundedWalk") and animation.has_animation(&"Swipe")
+			and animation.has_animation(&"Hit") and animation.has_animation(&"Death"),
+			"The shrine bear imports independently keyed gait, swipe, flinch and death clips")
+		_check(bear.find_children("HitZone_*", "MeshInstance3D", true, false).size() == 6,
+			"The shrine bear has six anatomical hit hulls")
+		bear.free()
 
 
 func _verify_building(building_type: String, spacing: float) -> void:

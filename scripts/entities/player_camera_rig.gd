@@ -3,23 +3,26 @@ extends RefCounted
 
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const COMBAT_SHOULDER_M := 0.85
 
 
 static func set_arena_spectate(controller: Node, enabled: bool, center: Vector3 = Vector3.ZERO) -> void:
 	if not enabled:
 		controller.is_spectating_arena = false
 		controller.arena_spectate_center = Vector3.ZERO
+		controller._refresh_look_hud()
 		return
 	if not GameState.is_arena_bout_active() or not controller._has_live_leader() or controller.camera == null:
 		return
 	controller.is_spectating_arena = true
-	controller._chieftain_combat.cancel()
+	controller.interrupt_leader_attack()
 	controller.arena_spectate_center = center if center != Vector3.ZERO else GameState.arena_bout["arena_pos"]
 	if controller.is_first_person:
 		_apply_first_person(controller, false, false)
 	controller.target_cam_distance = maxf(controller.target_cam_distance, 13.5)
 	controller.camera_pivot.global_position = _get_third_person_pivot(controller)
 	_update_camera(controller, 0.0)
+	controller._refresh_look_hud()
 
 
 static func can_toggle_first_person(controller: Node) -> bool:
@@ -41,8 +44,10 @@ static func set_first_person(controller: Node, enabled: bool, from_scroll: bool 
 
 static func _apply_first_person(controller: Node, enabled: bool, from_scroll: bool) -> void:
 	controller.is_first_person = enabled
+	controller._first_person_cursor = false
+	controller._look_needs_resume = false
 	controller._fp_bob_time = 0.0
-	controller._chieftain_combat.cancel()
+	controller.interrupt_leader_attack()
 	cancel_camera_drag(controller)
 	controller._fp_viewmodel.reset_pose()
 	controller.leader_unit.set_first_person_view(enabled)
@@ -53,7 +58,7 @@ static func _apply_first_person(controller: Node, enabled: bool, from_scroll: bo
 		controller.fp_pitch = -6.0
 		controller.camera.fov = 72.0
 		controller.camera.near = 0.08
-		GameState.push_log("First-Person POV active ([Z] or Scroll Down for 3rd-Person).", "info")
+		GameState.push_log("First-person mouse look active. Press [%s] for the cursor." % Preferences.keybind_text("combat_look"), "info")
 	else:
 		controller._fp_viewmodel.hide()
 		controller.camera.fov = 58.0
@@ -66,8 +71,7 @@ static func _apply_first_person(controller: Node, enabled: bool, from_scroll: bo
 		controller.camera_pivot.global_position = _get_third_person_pivot(controller)
 		GameState.push_log("Third-Person POV restored.", "info")
 	_update_camera(controller, 0.0)
-	if is_instance_valid(GameState.hud_controller):
-		GameState.hud_controller.sync_pov_state()
+	controller._refresh_look_hud()
 
 
 static func rotate_first_person_view(controller: Node, yaw_delta_deg: float, pitch_delta_deg: float) -> void:
@@ -96,6 +100,8 @@ static func _update_camera(controller: Node, delta: float) -> void:
 	var leader_unit: CharacterBody3D = controller.leader_unit
 	var fp_viewmodel: FirstPersonViewmodel = controller._fp_viewmodel
 	var nav := GameState.get_overhaul_navigation()
+	var cave: Node = controller._cave_expedition() if controller.has_method("_cave_expedition") else null
+	var in_cave: bool = is_instance_valid(cave) and cave.is_active()
 	if controller.is_first_person:
 		var yaw_r := deg_to_rad(controller.cam_yaw)
 		var horiz_fwd := Vector3(-sin(yaw_r), 0.0, -cos(yaw_r))
@@ -117,7 +123,7 @@ static func _update_camera(controller: Node, delta: float) -> void:
 			eye_h += eye.y
 			fwd_offset -= eye.z
 		var eye_pos: Vector3 = leader_unit.global_position + Vector3(0.0, eye_h + bob_y, 0.0) + horiz_fwd * fwd_offset
-		if nav != null:
+		if nav != null and not in_cave:
 			eye_pos.y = maxf(eye_pos.y, nav.ground(eye_pos).y + 0.20)
 		camera_pivot.global_position = eye_pos
 		camera.position = Vector3.ZERO
@@ -129,14 +135,17 @@ static func _update_camera(controller: Node, delta: float) -> void:
 			camera.rotate_object_local(Vector3.BACK, controller._mounted_animal.flight.camera_roll())
 		if fp_viewmodel.has_stale_gear(leader_unit):
 			fp_viewmodel.setup_for_leader(leader_unit)
+			fp_viewmodel.set_torch_lit(in_cave and cave.torch_lit == true)
 		fp_viewmodel.show()
-		fp_viewmodel.update_viewmodel(delta, 0.0 if airborne else speed_ratio, mounted, controller._javelin_cd, reduced_motion,
+		fp_viewmodel.update_viewmodel(delta, 0.0 if airborne else speed_ratio, mounted, controller.is_javelin_held(), reduced_motion,
 			controller._chieftain_combat, airborne)
 		fp_viewmodel.pose_hunting_bow(-1.0 if airborne else leader_unit.bow_draw_ratio,
 			leader_unit.bow_recoil_time / FirstPersonViewmodel.BowPose.RECOIL_SECONDS)
 		return
 
 	var distance: float = controller.target_cam_distance
+	if in_cave:
+		distance = minf(distance, 6.5)
 	if controller.is_spectating_arena:
 		distance = maxf(distance, 13.5)
 	elif controller.is_mounted():
@@ -144,8 +153,11 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		# Keep the taller mount and its rider in frame at close zoom.
 		distance = maxf(distance, seat.y * 3.7)
 	controller.cam_distance = lerpf(controller.cam_distance, distance, 10.0 * delta)
-	camera_pivot.global_position = camera_pivot.global_position.lerp(_get_third_person_pivot(controller), 14.0 * delta)
-	if nav != null:
+	var pivot_target := _get_third_person_pivot(controller)
+	if in_cave and leader_unit.is_crouching:
+		pivot_target.y -= 0.36
+	camera_pivot.global_position = pivot_target if in_cave else camera_pivot.global_position.lerp(pivot_target, 14.0 * delta)
+	if nav != null and not in_cave:
 		var pivot_pos: Vector3 = camera_pivot.global_position
 		pivot_pos.y = maxf(pivot_pos.y, nav.ground(pivot_pos).y + 0.65)
 		camera_pivot.global_position = pivot_pos
@@ -154,26 +166,48 @@ static func _update_camera(controller: Node, delta: float) -> void:
 	var eff_pitch := lerpf(controller.cam_pitch, 64.0, zoom_t * 0.72)
 	var yaw_r := deg_to_rad(controller.cam_yaw)
 	var pitch_r := deg_to_rad(eff_pitch)
-	var offset := Vector3(
+	var orbit_offset := Vector3(
 		sin(yaw_r) * cos(pitch_r) * controller.cam_distance,
 		sin(pitch_r) * controller.cam_distance,
 		cos(yaw_r) * cos(pitch_r) * controller.cam_distance
 	)
+	var combat_look: bool = controller.third_person_combat_look and not controller.is_spectating_arena and not controller.is_build_mode
+	var shoulder := Vector3(cos(yaw_r), 0.0, -sin(yaw_r))
+	var offset := orbit_offset + (shoulder * COMBAT_SHOULDER_M if combat_look else Vector3.ZERO)
 	camera.position = offset
-	if nav != null:
+	if nav != null and not in_cave:
 		var pivot_now: Vector3 = camera_pivot.global_position
 		var desired_now: Vector3 = camera.global_position
 		if pivot_now.distance_squared_to(controller._last_cam_pivot) > 0.000001 or desired_now.distance_squared_to(controller._last_cam_desired) > 0.000001:
 			controller._last_cam_pivot = pivot_now
 			controller._last_cam_desired = desired_now
-			controller._last_cam_pos = OverhaulMotion.camera_position(nav, pivot_now, desired_now)
+			var clamped := OverhaulMotion.camera_position(nav, pivot_now, desired_now)
+			controller._last_cam_pos = OverhaulMotion.camera_rock_clamp(camera.get_world_3d().direct_space_state, pivot_now, clamped)
 		camera.global_position = controller._last_cam_pos
-		var line: Vector3 = camera_pivot.global_position - camera.global_position
-		if line.length_squared() < 0.0001:
-			return
-		if Vector2(line.x, line.z).length_squared() < 0.0001:
-			camera.look_at(camera_pivot.global_position, Vector3(-sin(yaw_r), 0.0, -cos(yaw_r)))
-			return
+		if not combat_look:
+			var line: Vector3 = camera_pivot.global_position - camera.global_position
+			if line.length_squared() < 0.0001:
+				return
+			if Vector2(line.x, line.z).length_squared() < 0.0001:
+				camera.look_at(camera_pivot.global_position, Vector3(-sin(yaw_r), 0.0, -cos(yaw_r)))
+				return
+	if in_cave:
+		var hit: Dictionary = cave.rock_hit(camera_pivot.global_position, camera.global_position)
+		if not hit.is_empty():
+			var at: Vector3 = hit["position"]
+			var clear_distance := maxf(0.08, at.distance_to(camera_pivot.global_position) - 0.22)
+			camera.global_position = camera_pivot.global_position + offset.normalized() * clear_distance
+			if combat_look:
+				# Retain the lateral view when rock blocks the rear boom but leaves the shoulder clear.
+				var lateral := (camera.global_position - camera_pivot.global_position).dot(shoulder)
+				var shoulder_position := camera.global_position + shoulder * (COMBAT_SHOULDER_M - lateral)
+				if cave.rock_hit(camera.global_position, shoulder_position).is_empty() \
+						and cave.rock_hit(camera_pivot.global_position, shoulder_position).is_empty():
+					camera.global_position = shoulder_position
+	if in_cave or combat_look:
+		# The shoulder shift changes camera position without changing the chosen look direction.
+		camera.global_basis = Basis.looking_at(-orbit_offset.normalized(), Vector3.UP)
+		return
 	camera.look_at(camera_pivot.global_position, Vector3.UP)
 
 
@@ -196,14 +230,18 @@ static func _get_ground_mouse_pos(controller: Node, screen_pos: Vector2 = Vector
 	if camera == null or leader_unit == null:
 		return Vector3.ZERO
 	var nav := GameState.get_overhaul_navigation()
-	if controller.is_first_person:
-		var center: Vector2 = controller.get_viewport().get_visible_rect().size * 0.5
+	var cave: Node = controller._cave_expedition() if controller.has_method("_cave_expedition") else null
+	var in_cave: bool = is_instance_valid(cave) and cave.is_active()
+	if controller.is_first_person and not controller.is_build_mode:
+		var center: Vector2 = controller.get_viewport().get_visible_rect().get_center()
 		var c_orig: Vector3 = camera.project_ray_origin(center)
 		var c_dir: Vector3 = camera.project_ray_normal(center)
 		var yaw_r := deg_to_rad(controller.cam_yaw)
 		var horiz_fwd := Vector3(-sin(yaw_r), 0.0, -cos(yaw_r))
 		var raw: Vector3 = leader_unit.global_position + horiz_fwd * 4.5
-		if nav != null:
+		if in_cave:
+			raw = cave.ground_aim_point(c_orig, c_dir)
+		elif nav != null:
 			var hit: Variant = nav.ground_ray(c_orig, c_dir, 18.0)
 			if hit is Vector3:
 				raw = hit
@@ -220,10 +258,17 @@ static func _get_ground_mouse_pos(controller: Node, screen_pos: Vector2 = Vector
 		elif d_xz > 14.0:
 			raw = leader_unit.global_position + offset_xz.normalized() * 14.0
 			raw.y = 0.0
-		return nav.ground(raw) if nav != null else raw
-	var m_pos := controller.get_viewport().get_mouse_position() if screen_pos == Vector2.INF else screen_pos
+		return raw if in_cave else (nav.ground(raw) if nav != null else raw)
+	var viewport: Viewport = controller.get_viewport()
+	var m_pos := screen_pos
+	if controller.is_mouse_look_active():
+		m_pos = viewport.get_visible_rect().get_center()
+	elif screen_pos == Vector2.INF:
+		m_pos = viewport.get_mouse_position()
 	var ray_orig: Vector3 = camera.project_ray_origin(m_pos)
 	var ray_dir: Vector3 = camera.project_ray_normal(m_pos)
+	if in_cave:
+		return cave.ground_aim_point(ray_orig, ray_dir)
 	if nav != null:
 		var hit: Variant = nav.ground_ray(ray_orig, ray_dir, GameState.valley_layout.camera_ray_length)
 		return hit if hit is Vector3 else nav.ground(leader_unit.global_position - leader_unit.global_basis.z * 4.0)
@@ -286,11 +331,16 @@ static func update_leader_light(controller: Node) -> void:
 static func drag_camera(controller: Node, event: InputEvent) -> void:
 	var mm := event as InputEventMouseMotion
 	controller._rmb_drag_dist += mm.relative.length()
+	look(controller, mm.relative)
+
+
+static func look(controller: Node, relative: Vector2) -> void:
 	if controller.is_first_person:
-		rotate_first_person_view(controller, -mm.relative.x * 0.24, -mm.relative.y * 0.20)
+		rotate_first_person_view(controller, -relative.x * 0.24, -relative.y * 0.20)
 	else:
-		controller.cam_yaw -= mm.relative.x * 0.28
-		controller.cam_pitch = clampf(controller.cam_pitch + mm.relative.y * 0.22, 12.0, 68.0)
+		controller.cam_yaw -= relative.x * 0.28
+		controller.cam_pitch = clampf(controller.cam_pitch + relative.y * 0.22, 12.0, 68.0)
+		_update_camera(controller, 0.0)
 
 
 static func scroll_zoom(controller: Node, zoom_in: bool) -> void:

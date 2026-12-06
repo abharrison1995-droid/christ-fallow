@@ -371,6 +371,10 @@ func notify_map_alert(kind: String, pos: Vector3, label: String = "") -> void:
 func _refresh_map_sight() -> void:
 	if map_exploration.enabled:
 		map_exploration.update_sight(get_faction_units(0), get_faction_buildings(0, "WATCHTOWER", true))
+		if is_instance_valid(world_node):
+			var cave: Variant = world_node.get("cave_expedition")
+			if is_instance_valid(cave) and cave.is_active():
+				map_exploration.update_cave_sight(cave.map_focus())
 		map_exploration.update_last_known_camps(self)
 		_map_sight_remaining = MAP_SIGHT_INTERVAL
 
@@ -1334,6 +1338,10 @@ func equip_unit_weapon(unit: Node, weapon_id: String) -> bool:
 	if weapon_id == unit.get_equipped_weapon_id():
 		return true
 	var wdef: Dictionary = GameData.WEAPON_DEFS[weapon_id]
+	var cave: Variant = world_node.get("cave_expedition") if is_instance_valid(world_node) else null
+	if unit.is_leader and is_instance_valid(cave) and cave.is_hand_l_loaned(unit) and wdef.get("uses_both_hands") == true:
+		push_log("Hand.L is loaned to the cave torch until you leave the chamber.", "warning")
+		return false
 	if not _exchange_gear(0, wdef, GameData.WEAPON_DEFS.get(unit.equipped_weapon_id, {})):
 		return false
 	unit.weapon_tier = int(factions[0]["tech_tier"])
@@ -1377,6 +1385,13 @@ func equip_unit_item(unit: Node, field: String, item_id: String) -> bool:
 	if not catalog.has(item_id):
 		return false
 	var next: Dictionary = catalog[item_id]
+	var cave: Variant = world_node.get("cave_expedition") if is_instance_valid(world_node) else null
+	if field == "equipped_offhand_id" and item_id == "TORCH" and (not is_instance_valid(cave) or not cave.is_active()):
+		push_log("The cave torch is loaned at Hollow Jaw Bone Cave.", "info")
+		return false
+	if field == "equipped_offhand_id" and unit.is_leader and is_instance_valid(cave) and cave.is_hand_l_loaned(unit) and item_id != "TORCH":
+		push_log("Hand.L is loaned to the cave torch until you leave the chamber.", "warning")
+		return false
 	var weapon: Dictionary = GameData.WEAPON_DEFS.get(unit.get_equipped_weapon_id(), {})
 	if field == "equipped_offhand_id" and item_id != "NONE" and weapon.get("uses_both_hands") == true:
 		return false
@@ -1593,6 +1608,17 @@ func get_faction_leader(faction_id: int) -> Node:
 	return null
 
 
+func get_faction_world_anchor(faction_id: int) -> Vector3:
+	if faction_id == 0 and is_instance_valid(world_node):
+		var cave: Variant = world_node.get("cave_expedition")
+		if is_instance_valid(cave) and cave.is_active():
+			return cave.map_focus()
+	var leader := get_faction_leader(faction_id) as Node3D
+	if is_instance_valid(leader):
+		return leader.global_position
+	return valley_layout.camp_position(faction_id) if valley_layout != null and faction_id >= 0 else Vector3.ZERO
+
+
 ## Rebuilds the spatial index and navigation grid from the live world containers.
 func rebuild_spatial_systems() -> void:
 	if not is_instance_valid(world_node):
@@ -1761,6 +1787,12 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	}
 	if not shrines.sites.is_empty():
 		save_payload["shrines"] = shrines.serialize()
+	if is_instance_valid(world_node):
+		var cave: Variant = world_node.get("cave_expedition")
+		if is_instance_valid(cave):
+			var cave_data: Dictionary = cave.serialize()
+			if not cave_data.is_empty():
+				save_payload["cave_expedition"] = cave_data
 	if player_leader_id > 0:
 		save_payload["player_leader_id"] = player_leader_id
 	if obsidian_cache_claimed:

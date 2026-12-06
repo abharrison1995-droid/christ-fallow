@@ -23,6 +23,9 @@ const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.g
 var animal_type: String = "DEER"
 var animal_name: String = "Deer"
 var regional_species: String = ""
+var cave_actor_id := ""
+var cave_visual_path := ""
+var cave_skeleton: Skeleton3D
 var hp: float = 55.0
 var max_hp: float = 55.0
 var move_speed: float = 7.0
@@ -155,7 +158,11 @@ func _unregister_from_index() -> void:
 func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> void:
 	animal_type = p_type
 	regional_species = p_regional_species if RegionalWildlife.has_species(p_regional_species) else ""
-	p_pos = GameState.ground_for_overhaul(p_pos)
+	var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+	var preserve_cave_position: bool = not cave_actor_id.is_empty() and is_instance_valid(cave) \
+			and bool(cave.is_valid_saved_actor_position(p_pos))
+	if not preserve_cave_position:
+		p_pos = GameState.ground_for_overhaul(p_pos)
 	global_position = p_pos
 	home_pos = p_pos
 	_roam_target = p_pos
@@ -200,6 +207,13 @@ func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> v
 	cap.height = float(data.get("capsule_height", 2.4 if is_boss else 1.4))
 	col.shape = cap
 	col.position = Vector3(0.0, cap.height * 0.5, 0.0)
+	if cave_actor_id == "giant_bat":
+		# The ground wolf capsule extends above the bat's body into the cave ceiling.
+		# Authored wing and body hit zones still control projectile contacts.
+		var flight_body := SphereShape3D.new()
+		flight_body.radius = 0.32
+		col.shape = flight_body
+		col.position = Vector3.UP * 0.20
 	add_child(col)
 	_collider = col
 
@@ -234,6 +248,27 @@ func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> v
 func _mount_visual() -> void:
 	if _visual_root != null and is_instance_valid(_visual_root):
 		return
+	if not cave_visual_path.is_empty() and ResourceLoader.exists(cave_visual_path, "PackedScene"):
+		var packed := load(cave_visual_path) as PackedScene
+		var model := packed.instantiate() as Node3D if packed != null else null
+		if model != null:
+			_visual_root = Node3D.new()
+			_visual_root.name = "AnimalPivot"
+			_visual_root.add_child(model)
+			add_child(_visual_root)
+			_animal_pivot = _visual_root
+			_hit_zones.bind(model)
+			cave_skeleton = model.find_child("Skeleton3D", true, false) as Skeleton3D
+			_bite_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			if _bite_player == null:
+				_bite_player = model.find_child("BiteAnimation", true, false) as AnimationPlayer
+			if _bite_player != null:
+				_bite_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+				if cave_actor_id == "cave_bear_alpha" and _bite_player.has_animation(&"GroundedWalk"):
+					_bite_player.get_animation(&"GroundedWalk").loop_mode = Animation.LOOP_LINEAR
+				if cave_actor_id == "giant_bat":
+					_install_cave_animation(_bite_player, "res://assets/models/cave/clips/FlightLoop.res", &"FlightLoop")
+			return
 	_visual_root = MeshFactory.build_wildlife_mesh(animal_type, _spawn_region_cached, regional_species)
 	add_child(_visual_root)
 	_animal_pivot = _visual_root.get_node_or_null("AnimalPivot")
@@ -253,7 +288,22 @@ func _mount_visual() -> void:
 					break
 
 
+func _install_cave_animation(player: AnimationPlayer, resource_path: String, animation_name: StringName) -> void:
+	if not ResourceLoader.exists(resource_path, "Animation"):
+		return
+	var animation := load(resource_path) as Animation
+	if animation == null:
+		return
+	var library := player.get_animation_library("")
+	if library == null:
+		library = AnimationLibrary.new()
+		player.add_animation_library("", library)
+	if not library.has_animation(animation_name):
+		library.add_animation(animation_name, animation)
+
+
 func _unmount_visual() -> void:
+	cave_skeleton = null
 	if _visual_root == null or not is_instance_valid(_visual_root):
 		return
 	for node in _visual_root.find_children("*", "MeshInstance3D", true, false):
@@ -326,7 +376,22 @@ func apply_ring_scale(p_scale: float) -> void:
 
 
 func restore_snapshot(snapshot: Dictionary) -> void:
+	var cave: Variant = null
+	if snapshot.has("cave_actor_id"):
+		cave_actor_id = str(snapshot["cave_actor_id"])
+		cave = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+		cave_visual_path = str(cave.visual_path_for_actor(cave_actor_id)) if is_instance_valid(cave) else ""
+		if is_instance_valid(_visual_root):
+			_unmount_visual()
+			_mount_visual()
 	apply_ring_scale(float(snapshot.get("ring_scale", 1.0)))
+	if not cave_actor_id.is_empty() and is_instance_valid(cave):
+		var profile: Dictionary = cave.actor_profile_for_id(cave_actor_id)
+		if not profile.is_empty():
+			animal_name = str(profile["name"])
+			max_hp = float(profile["health"])
+			is_aggro = bool(profile["aggro"])
+			flees_when_hit = cave_actor_id == "salamander"
 	if snapshot.get("is_rare_alpha") == true:
 		GameState.weather_system.promote_rare_alpha(self)
 	if snapshot.get("is_raiding") == true:
@@ -391,6 +456,8 @@ func serialize() -> Dictionary:
 		snapshot["ring_scale"] = ring_scale
 	if not regional_species.is_empty():
 		snapshot["regional_species"] = regional_species
+	if not cave_actor_id.is_empty():
+		snapshot["cave_actor_id"] = cave_actor_id
 	if owner_faction >= 0:
 		snapshot.merge({"owner_faction": owner_faction, "maturity_remaining": maturity_remaining,
 			"training_feeds": training_feeds, "rider_unit_id": rider_unit_id,
@@ -566,6 +633,9 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	hp -= applied
 	refresh_health_bar()
 	_hit_flash_timer = 0.14
+	# A committed boss swipe plays through a flinch, so its windup and contact stay readable.
+	if not cave_actor_id.is_empty() and _bite_player != null and _bite_player.has_animation(&"Hit") 			and _bite_player.current_animation != &"Swipe":
+		set_meta("cave_hit_anim_remaining", _bite_player.get_animation(&"Hit").length)
 	if _visual_root != null:
 		CombatVFX.apply_overlay_recursive(_visual_root, CombatVFX.get_hit_flash_material())
 	if attacker != null and attacker is Node3D and not (_nests_in_wild and owner_faction < 0):
@@ -635,10 +705,15 @@ func _paint_combat_hit(attacker: Node, damage_type: int, zone: HitZones.Zone, co
 func _die(killer: Node, killer_faction: int) -> void:
 	MountedCombat.throw_rider(self, killer, killer_faction)
 	is_dead = true
+	set_meta("cave_hit_anim_remaining", 0.0)
 	if _embedded_projectiles != null:
 		_embedded_projectiles.clear()
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
+	if not cave_actor_id.is_empty() and is_instance_valid(GameState.world_node):
+		var cave: Variant = GameState.world_node.get("cave_expedition")
+		if is_instance_valid(cave) and cave.has_method("on_wildlife_defeated"):
+			cave.on_wildlife_defeated(cave_actor_id)
 	if _interaction_label != null:
 		_interaction_label.hide()
 	var data: Dictionary = GameData.WILDLIFE_DATA.get(animal_type, {})
@@ -694,13 +769,19 @@ func _die(killer: Node, killer_faction: int) -> void:
 
 
 func _process_dead_wildlife(delta: float) -> void:
+	var authored_death := not cave_actor_id.is_empty() and _bite_player != null and _bite_player.has_animation(&"Death")
+	if authored_death and _death_timer >= 5.10:
+		# A finished Death clip stays assigned, so it holds its last pose instead of starting over.
+		if _bite_player.assigned_animation != &"Death":
+			_bite_player.play(&"Death")
+		_bite_player.advance(delta)
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer -= delta
 		if _hit_flash_timer <= 0.0 and _visual_root != null:
 			CombatVFX.apply_overlay_recursive(_visual_root, null)
 	_death_fall_blend = minf(1.0, _death_fall_blend + delta * 3.2)
 	var fall_t := 1.0 - pow(1.0 - _death_fall_blend, 2.0)
-	if _animal_pivot != null:
+	if _animal_pivot != null and not authored_death:
 		_animal_pivot.rotation_degrees.z = lerpf(0.0, 88.0, fall_t)
 		_animal_pivot.rotation_degrees.x = 0.0
 		_animal_pivot.rotation_degrees.y = 180.0
@@ -788,8 +869,29 @@ func _update_wildlife_animation(delta: float) -> void:
 			_animal_pivot.rotation_degrees.z = lerpf(_animal_pivot.rotation_degrees.z, 0.0, 8.0 * delta)
 
 
+func _process_cave_hit_animation(delta: float) -> void:
+	if is_dead:
+		return
+	var remaining := maxf(0.0, float(get_meta("cave_hit_anim_remaining", 0.0)) - delta)
+	set_meta("cave_hit_anim_remaining", remaining)
+	if remaining > 0.0 and _bite_player != null and _bite_player.has_animation(&"Hit"):
+		if _bite_player.current_animation != &"Hit":
+			_bite_player.play(&"Hit")
+		_bite_player.advance(delta)
+	if _hit_flash_timer > 0.0:
+		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+		if _hit_flash_timer <= 0.0 and _visual_root != null:
+			CombatVFX.apply_overlay_recursive(_visual_root, null)
+
+
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
+		return
+	if not cave_actor_id.is_empty():
+		var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+		if is_instance_valid(cave) and cave.is_active():
+			_process_cave_hit_animation(delta)
+			cave.process_cave_animal(self, delta)
 		return
 	if _wound_visuals != null and _wound_visuals.count > 0:
 		_wound_visuals.expire(GameState.wound_visual_time)

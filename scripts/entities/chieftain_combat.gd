@@ -16,8 +16,19 @@ const REGEN_DELAY := 0.70
 const FLICK_PIXELS := 18.0
 const FLICK_IDLE := 0.066
 const WINDUP_LIMIT := 0.80
-const CONTACT_START := 0.13
-const CONTACT_END := 0.75
+## One swing timeline shared by hit detection, the first-person arms and the world rig, in fractions of the swing.
+## Commit draws the weapon back and drives it out, contact peaks at full extension, and recovery returns to guard.
+const CONTACT_START := 0.20
+const CONTACT_PEAK := 0.40
+const CONTACT_END := 0.62
+const WINDUP_COCK_SECONDS := 0.18
+const HITSTOP_SECONDS := 0.055
+const HITSTOP_RATE := 0.25
+const IMPACT_SECONDS := 0.20
+const GUARD_IMPACT_SECONDS := 0.26
+const JAVELIN_CAST := "PLAYER_JAVELIN_CAST"
+const JAVELIN_CAST_SECONDS := 0.50
+const JAVELIN_RELEASE_PHASE := 0.45
 
 var stamina := MAX_STAMINA
 var windup := false
@@ -36,6 +47,15 @@ var elapsed := 0.0
 var duration := 0.0
 var blade := PackedVector3Array()
 var hit_ids: Dictionary = {}
+## Last strike impact (HIT, GUARDED or ROCK) and the incoming blow last absorbed by the guard (GUARD or PARRY).
+var impact_kind := ""
+var impact_age := INF
+var guard_impact_kind := ""
+var guard_impact_age := INF
+var contact_closed := false
+## How far the weapon was cocked when the attack released, so the strike continues from the held pose.
+var released_cock := 0.0
+var hitstop_remaining := 0.0
 
 var _regen_remaining := 0.0
 var _windup_age := 0.0
@@ -50,6 +70,11 @@ func reset() -> void:
 	cancel()
 	stamina = MAX_STAMINA
 	_regen_remaining = 0.0
+	impact_kind = ""
+	impact_age = INF
+	guard_impact_kind = ""
+	guard_impact_age = INF
+	released_cock = 0.0
 
 
 func cancel() -> void:
@@ -108,6 +133,7 @@ func advance_windup(delta: float) -> bool:
 
 
 func release(definition: Dictionary, base_damage: float) -> void:
+	released_cock = windup_cock()
 	windup = false
 	strike = Strike.THRUST
 	var speed := maxf(_peak_speed, _sample_motion.length() / _sample_delta)
@@ -133,6 +159,10 @@ func release(definition: Dictionary, base_damage: float) -> void:
 	elapsed = 0.0
 	blade.clear()
 	hit_ids.clear()
+	contact_closed = false
+	hitstop_remaining = 0.0
+	impact_kind = ""
+	impact_age = INF
 
 
 func active() -> bool:
@@ -143,6 +173,94 @@ func finish_swing() -> void:
 	duration = 0.0
 	blade.clear()
 	hit_ids.clear()
+	contact_closed = false
+	hitstop_remaining = 0.0
+
+
+## Swing phase in [0, 1], or -1 between swings.
+func phase() -> float:
+	return clampf(elapsed / duration, 0.0, 1.0) if duration > 0.0 else -1.0
+
+
+static func stage(t: float) -> String:
+	if t < 0.0:
+		return ""
+	if t < CONTACT_START:
+		return "COMMIT"
+	return "CONTACT" if t <= CONTACT_END else "RECOVERY"
+
+
+## Pull-back during commit, peaking just before the drive begins.
+static func draw_amount(t: float) -> float:
+	return smoothstep(0.0, CONTACT_START * 0.6, t) * (1.0 - smoothstep(CONTACT_START * 0.6, CONTACT_PEAK, t))
+
+
+## Forward drive: zero at release, full at the contact peak, held briefly, then returned during recovery.
+static func drive_amount(t: float) -> float:
+	return smoothstep(CONTACT_START * 0.6, CONTACT_PEAK, t) * (1.0 - smoothstep(CONTACT_END - 0.06, 1.0, t))
+
+
+## Thrust extension as a fraction of reach. The tip retracts while drawing, peaks at contact and settles to guard.
+static func thrust_extension(t: float) -> float:
+	return 0.42 - 0.12 * draw_amount(t) + 0.58 * drive_amount(t)
+
+
+## Overall weight of the swing pose over the idle or guard stance.
+static func pose_weight(t: float) -> float:
+	return smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(CONTACT_END, 1.0, t))
+
+
+## Map the swing phase onto an authored attack clip so its strike frame lands at CONTACT_PEAK in either view.
+static func clip_phase(t: float, strike_phase: float, from_phase: float = 0.0) -> float:
+	if t <= CONTACT_PEAK:
+		return lerpf(from_phase, strike_phase, t / CONTACT_PEAK)
+	return lerpf(strike_phase, 1.0, (t - CONTACT_PEAK) / (1.0 - CONTACT_PEAK))
+
+
+## Windup cock in [0, 1]: how far the weapon has been drawn back while the attack is held.
+func windup_cock() -> float:
+	return smoothstep(0.0, WINDUP_COCK_SECONDS, _windup_age) if windup else 0.0
+
+
+## Advance the swing clock. A connecting hit briefly slows it so contact reads in both views.
+func advance_swing(delta: float) -> void:
+	if hitstop_remaining > 0.0:
+		var stopped := minf(delta, hitstop_remaining)
+		hitstop_remaining -= stopped
+		elapsed += stopped * HITSTOP_RATE + (delta - stopped)
+	else:
+		elapsed += delta
+
+
+func register_impact(kind: String) -> void:
+	impact_kind = kind
+	impact_age = 0.0
+	if kind == "ROCK":
+		contact_closed = true
+		hitstop_remaining = HITSTOP_SECONDS * 0.6
+	else:
+		hitstop_remaining = HITSTOP_SECONDS
+
+
+func advance_feedback(delta: float) -> void:
+	impact_age += delta
+	guard_impact_age += delta
+
+
+## Strike recoil in [0, 1]: a quick kick back that settles over IMPACT_SECONDS.
+func impact_recoil() -> float:
+	if impact_age >= IMPACT_SECONDS:
+		return 0.0
+	var k := impact_age / IMPACT_SECONDS
+	return sin(minf(1.0, k * 4.0) * PI * 0.5) * (1.0 - k) * (1.6 if impact_kind == "ROCK" else 1.0)
+
+
+## Guard recoil in [0, 1] after an absorbed blow.
+func guard_recoil() -> float:
+	if guard_impact_age >= GUARD_IMPACT_SECONDS:
+		return 0.0
+	var k := guard_impact_age / GUARD_IMPACT_SECONDS
+	return sin(minf(1.0, k * 5.0) * PI * 0.5) * (1.0 - k)
 
 
 func sample_blade(origin: Vector3, t: float) -> PackedVector3Array:
@@ -158,7 +276,7 @@ func sample_blade(origin: Vector3, t: float) -> PackedVector3Array:
 		Strike.RISING:
 			direction = direction.rotated(Vector3.RIGHT, deg_to_rad(lerpf(-58.0, 62.0, sweep) * arc_scale))
 		Strike.THRUST:
-			extension *= 0.42 + 0.58 * sin(sweep * PI)
+			extension *= thrust_extension(t)
 	direction = swing_basis * direction
 	return PackedVector3Array([origin + direction * 0.26, origin + direction * extension])
 
@@ -195,8 +313,12 @@ func defend(direction: Vector3, unarmed: bool = false, shield: Dictionary = {}) 
 		return 1.0
 	if not unarmed and guard_age <= PARRY_TIME + float(shield.get("parry_chance", 0.0)) and spend(PARRY_COST):
 		end_guard()
+		guard_impact_kind = "PARRY"
+		guard_impact_age = 0.0
 		return 0.0
 	if spend(GUARD_COST * float(shield.get("block_cost_mult", 1.0))):
+		guard_impact_kind = "GUARD"
+		guard_impact_age = 0.0
 		return 0.68 if unarmed else 0.35
 	end_guard()
 	return 1.0

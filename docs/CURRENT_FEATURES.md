@@ -231,7 +231,7 @@ The first comparison should answer whether better feedback alone makes the warba
 
 | Action | Current behaviour |
 | --- | --- |
-| Leader movement and view | WASD or arrows move, Shift sprints, and Space dashes. Right-drag orbits or looks. Z, the HUD POV button, and close zoom switch POV. |
+| Leader movement and view | WASD or arrows move, Shift sprints, and Space dashes. First person uses direct mouse look. J switches between mouse look and the cursor. Right-drag orbits with the cursor visible. Z, the HUD POV button, and close zoom switch POV. |
 | Attack and inspect | Left click inspects a friendly or wounded target first in third person. In first person it tries a cleave or bow shot first and can inspect when the attack path is clear. An equipped bow fires on left click. |
 | Javelin and interaction | F or a short right click throws a javelin. The right button also rotates the camera and cancels placement in build mode. Q invokes the blessing. E handles nearby interactions, including dismounting. |
 | Select and command | 1–6 select All, Spearmen, Knife-Raiders, Archers, Club Brutes, and Javelineers. F1 Follow, F2 Hold, F3 Charge, F4 Retreat, and F6 Guard Base have matching HUD buttons. F5 toggles Fire at Will and H toggles the Warhorn. Tab opens Tribal Command. |
@@ -254,7 +254,7 @@ The owner selected layout B on 26 November 2026. Implement it as the campaign co
 
 | | A. Live bindings baseline | B. Selected combat bindings |
 | --- | --- | --- |
-| Core interaction | Keep the live left- and right-click context rules. Reuse the HUD feedback to explain which action is available. | Left click attacks in combat. `I` inspects the pointer or reticle target. Right-drag controls the camera in field play. Press `F` to throw a javelin. Build placement and cancellation keep their current controls in build mode. |
+| Core interaction | Keep the live left- and right-click context rules. Reuse the HUD feedback to explain which action is available. | Left click attacks in combat. `I` inspects the pointer or reticle target. Aim with mouse look or orbit with right-drag in cursor mode. Press `F` to throw a javelin. Build placement and cancellation keep their current controls in build mode. |
 | Warband | Keep the direct F-key orders and matching HUD buttons. | Tap `G` for a compact command strip. While it is open, `1–5` choose Follow, Hold, Charge, Retreat, or Guard Base. The strip closes on selection or Esc. Outside the strip `1–6` select squads. Fire at Will, Warhorn, and map rally keep their respective routes in this trial. |
 | Trade-off to measure | Familiar one-key orders and quick mouse gestures. Check whether the existing click ambiguity persists despite clearer feedback. | Dedicated attack, inspect, and look inputs. Check whether the extra key prompt slows emergency Retreat or makes rotating the camera during command selection harder. |
 

@@ -103,6 +103,14 @@ func drag_look(relative: Vector2, pos: Vector2) -> void:
 	mouse_button(pos, MOUSE_BUTTON_RIGHT, false)
 
 
+func look(relative: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = root.get_visible_rect().get_center()
+	motion.relative = relative
+	motion.screen_relative = relative
+	root.push_input(motion, true)
+
+
 func button_in(scope: Node, label: String) -> Button:
 	for node in scope.find_children("*", "Button", true, false):
 		var btn := node as Button
@@ -174,6 +182,8 @@ func _run() -> void:
 	leader.lineage = orig_lin
 	check(eye_swift < eye_crag and eye_crag < eye_goliath, "Eye height scales cleanly by lineage (%.2f < %.2f < %.2f)" % [eye_swift, eye_crag, eye_goliath])
 
+	await _verify_mouse_capture(pc, hud)
+
 	# 3. Enter First-Person via Z hotkey
 	key(KEY_Z)
 	await physics_frames(2)
@@ -220,7 +230,11 @@ func _run() -> void:
 	preferences.set_value("ui_scale", 1.0)
 
 	# 4. Look rotation, viewmodel look sway, & camera-aligned strafe check
-	pc.rotate_first_person_view(30.0, 8.0)
+	var initial_yaw: float = pc.cam_yaw
+	look(Vector2(-125.0, -40.0))
+	check(pc.is_mouse_look_active() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		and is_equal_approx(pc.cam_yaw, initial_yaw + 30.0) and not pc._rmb_dragging,
+		"First-person look responds to mouse motion with no button held")
 	check(pc._fp_viewmodel._look_sway_rot.length() > 0.2, "First-Person look delta induces angular viewmodel sway")
 	await physics_frames(2)
 	var yaw_rad_before: float = leader.rotation.y
@@ -343,10 +357,15 @@ func _run() -> void:
 	await physics_frames(1)
 	var proj_before: int = _game.projectiles_container.get_child_count()
 	key(KEY_F)
-	await physics_frames(3)
+	await physics_frames(4)
+	var vm: Node3D = pc._fp_viewmodel
+	check(_game.projectiles_container.get_child_count() == proj_before and vm._javelin_mount.visible
+		and vm._javelin_mount.get_parent() == vm._right_pivot and not vm._spear_mount.visible,
+		"The held javelin replaces the right-hand spear before release")
+	await screenshot("fp_03_javelin_throw_pov")
+	await physics_frames(15)
 	check(_game.projectiles_container.get_child_count() > proj_before or float(foe2.hp) < float(foe2.max_hp),
 		"First-Person Javelin throw launches projectile toward crosshair")
-	await screenshot("fp_03_javelin_throw_pov")
 	for p in _game.projectiles_container.get_children():
 		p.queue_free()
 	if is_instance_valid(foe2):
@@ -402,6 +421,7 @@ func _run() -> void:
 	await frames(2)
 	check(pc.is_first_person and is_equal_approx(pc.camera.fov, 72.0), "Scroll Up at 5.5m close zoom re-enters First-Person POV")
 	var first_pivot: Node3D = pc._fp_viewmodel._right_pivot
+	key(KEY_J)
 	click_at(hud._pov_btn.get_global_rect().get_center())
 	await physics_frames(2)
 	await frames(2)
@@ -450,6 +470,58 @@ func _body_restored(leader: Node) -> bool:
 	return true
 
 
+func _verify_mouse_capture(pc: Node, hud: Control) -> void:
+	var center := root.get_visible_rect().get_center()
+	check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Default third-person leaves the settlement cursor available")
+	var start_yaw: float = pc.cam_yaw
+	look(Vector2(50.0, 0.0))
+	check(pc.cam_yaw == start_yaw, "Settlement pointing does not turn the camera")
+	key(KEY_J)
+	look(Vector2(50.0, 0.0))
+	check(not pc.is_first_person and pc.is_mouse_look_active() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		and hud._fp_reticle.visible and is_equal_approx(pc.cam_yaw, start_yaw - 14.0),
+		"J enables third-person combat look, reticle and direct relative motion")
+	var camera: Camera3D = pc.camera
+	var boom: Vector3 = camera.global_position - pc.camera_pivot.global_position
+	check(boom.dot(camera.global_basis.x) > 0.7, "Third-person combat look shifts the camera clear of the chieftain's silhouette")
+	var reticle_aim: Vector3 = pc._get_ground_mouse_pos(center)
+	var offset_aim: Vector3 = pc._get_ground_mouse_pos(center + Vector2(220.0, 70.0))
+	check(reticle_aim.is_equal_approx(offset_aim), "Third-person combat aiming follows the reticle")
+	mouse_button(center, MOUSE_BUTTON_LEFT, true)
+	key(KEY_M)
+	var map_visible: bool = hud._world_map.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
+	key(KEY_M)
+	mouse_button(center, MOUSE_BUTTON_LEFT, false)
+	check(map_visible and pc.is_mouse_look_active() and not pc._chieftain_combat.windup and not pc._chieftain_combat.active(),
+		"Opening the map during a third-person windup cancels the attack and restores look after closing")
+	pc.enter_build_mode("CAMPFIRE")
+	var left_aim: Vector3 = pc._get_ground_mouse_pos(center + Vector2(-220.0, 120.0))
+	var right_aim: Vector3 = pc._get_ground_mouse_pos(center + Vector2(220.0, 120.0))
+	check(pc.is_build_mode and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and left_aim.distance_to(right_aim) > 0.5,
+		"Placing a blueprint uses the visible ground cursor instead of the combat reticle")
+	key(KEY_ESCAPE)
+	check(not pc.is_build_mode and pc.is_mouse_look_active(), "Cancelling a blueprint restores third-person mouse look")
+	root.focus_exited.emit()
+	root.focus_entered.emit()
+	var before: float = pc.cam_yaw
+	look(Vector2(50.0, 0.0))
+	click_at(center)
+	check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and not pc.is_mouse_look_active() and pc.cam_yaw == before
+		and not pc._chieftain_combat.active(), "Refocusing leaves the cursor visible and rejects the focus click")
+	key(KEY_J)
+	check(pc.is_mouse_look_active(), "J explicitly resumes combat look after focus loss")
+	key(KEY_Z)
+	check(pc.is_first_person and pc.is_mouse_look_active(), "Switching to first person keeps direct look")
+	key(KEY_Z)
+	check(not pc.is_first_person and pc.is_mouse_look_active(), "Returning to third person restores the selected combat look")
+	key(KEY_J)
+	check(not pc.third_person_combat_look and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and not hud._fp_reticle.visible,
+		"J returns to the third-person settlement cursor")
+	pc.cam_yaw = start_yaw
+	pc._update_camera(0.0)
+	await physics_frames(2)
+
+
 func _verify_hud_blocking(pc: Node, hud: Control) -> void:
 	for binding: Array in [[KEY_B, "Build"], [KEY_C, "Colony"], [KEY_K, "Perks"], [KEY_R, "Faith"],
 			[KEY_V, "Diplomacy"], [KEY_TAB, "Tribal Command"], [KEY_M, "World Map"], [KEY_P, "Pause"]]:
@@ -459,7 +531,7 @@ func _verify_hud_blocking(pc: Node, hud: Control) -> void:
 			press(hud._world_map, "Close  [Esc]")
 		else:
 			key(KEY_ESCAPE)
-		check(not hud.blocks_world_input() and hud._fp_reticle.visible and not hud._pov_btn.disabled,
+		check(not hud.blocks_world_input() and hud._fp_reticle.visible and not hud._pov_btn.disabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED,
 			"Closing %s restores the reticle and POV button immediately" % binding[1])
 		await frames(1)
 	var center := root.get_visible_rect().size * 0.5
@@ -485,7 +557,7 @@ func _check_blocked_actions(pc: Node, hud: Control, panel: String) -> void:
 	var zoom: float = pc.target_cam_distance
 	pc._attack_cd = 0.0
 	pc._javelin_cd = 0.0
-	check(hud.blocks_world_input() and not hud._fp_reticle.visible and hud._pov_btn.disabled,
+	check(hud.blocks_world_input() and not hud._fp_reticle.visible and hud._pov_btn.disabled and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE,
 		"%s hides the reticle and disables the POV button" % panel)
 	key(KEY_Z)
 	wheel(MOUSE_BUTTON_WHEEL_DOWN, point)
@@ -517,16 +589,16 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	var friend: Node3D = fc0.spawn_colonist(origin + Vector3.BACK * 2.5, _data.Lineage.CRAG_BORN, _data.Gender.FEMALE, _data.Role.FORAGER)
 	friend.set_physics_process(false)
 
-	drag_look(Vector2(0.0, 400.0), center)
-	check(pc.fp_pitch == -65.0 and is_equal_approx(-pc.camera.global_basis.z.y, sin(deg_to_rad(-65.0))), "RMB drag clamps the camera at -65 degrees")
+	look(Vector2(0.0, 400.0))
+	check(pc.fp_pitch == -65.0 and is_equal_approx(-pc.camera.global_basis.z.y, sin(deg_to_rad(-65.0))), "Direct mouse look clamps the camera at -65 degrees")
 	var hp: float = foe.hp
 	pc._attack_cd = 0.0
 	click_at(center)
 	await physics_frames(34)
 	check(foe.hp == hp and not hud._inspector_panel.visible, "A steep downward thrust misses a ground foe ahead and leaves the friendly behind alone")
 
-	drag_look(Vector2(0.0, -800.0), center)
-	check(pc.fp_pitch == 70.0 and is_equal_approx(-pc.camera.global_basis.z.y, sin(deg_to_rad(70.0))), "RMB drag clamps the camera at +70 degrees")
+	look(Vector2(0.0, -800.0))
+	check(pc.fp_pitch == 70.0 and is_equal_approx(-pc.camera.global_basis.z.y, sin(deg_to_rad(70.0))), "Direct mouse look clamps the camera at +70 degrees")
 	_teleport_unit(friend, origin + Vector3.FORWARD * 4.5)
 	hp = foe.hp
 	pc._attack_cd = 0.0
@@ -540,43 +612,52 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	click_at(center)
 	await physics_frames(34)
 	check(foe.hp < hp, "Thrust connects with an elevated target at +70 degrees")
+	# The hit-stop can hold a slow thrust a few frames past 34. F is ignored until the swing ends.
+	for frame in 12:
+		if not pc._chieftain_combat.active():
+			break
+		await physics_frames(1)
 
 	_teleport_unit(foe, pc.camera.global_position + look * 7.0 - Vector3.UP)
 	foe.hp = foe.max_hp
 	hp = foe.hp
 	pc._javelin_cd = 0.0
 	key(KEY_F)
-	await physics_frames(12)
+	await physics_frames(32)
 	check(foe.hp < hp, "F javelin hits an elevated target at +70 degrees")
 	foe.queue_free()
 	await frames(2)
 
-	drag_look(Vector2(0.0, 800.0), center)
+	look(Vector2(0.0, 800.0))
 	var ground_aim: Vector3 = pc._get_first_person_aim_point()
 	check(ground_aim.distance_to(_game.ground_for_overhaul(ground_aim)) < 0.04,
 		"At -65 degrees the unaided aim ray reaches the terrain")
 	pc._javelin_cd = 0.0
+	await physics_frames(3)
 	key(KEY_F)
-	var projectile: Node3D = _game.projectiles_container.get_child(-1)
+	for frame in range(25):
+		if not pc.is_javelin_held():
+			break
+		await physics_frame
+	var projectile := _game.projectiles_container.get_child(-1) as Node3D if _game.projectiles_container.get_child_count() > 0 else null
+	check(projectile != null, "F spawns one projectile on the release frame")
+	if projectile == null:
+		_teleport_unit(friend, origin)
+		return
 	var launch_velocity: Vector3 = projectile.velocity
 	check(launch_velocity.normalized().dot(-pc.camera.global_basis.z) > 0.995, "The steep close-range javelin leaves along the ground aim ray")
-	await physics_frames(8)
+	await physics_frames(20)
 
 	var prey: Node3D = _game.world_node._spawn_animal("REEDJAW", ground_aim)
 	prey.set_physics_process(false)
 	hp = prey.hp
 	pc._javelin_cd = 0.0
 	key(KEY_F)
-	await physics_frames(10)
+	await physics_frames(24)
 	check(prey.hp < hp and not pc._fp_viewmodel._javelin_mount.visible, "F at -65 degrees hits low wildlife and clears the thrown javelin from the hand")
-	for _i in range(75):
-		if pc._javelin_cd <= 0.26:
-			break
-		await physics_frame
-	check(pc._fp_viewmodel._javelin_mount.visible and pc._fp_viewmodel._javelin_mount.position.y < pc._fp_viewmodel._jav_base_pos.y,
-		"The replacement javelin glides up into the hand near cooldown completion")
-	await physics_frames(20)
-	check(pc._fp_viewmodel._javelin_mount.position.is_equal_approx(pc._fp_viewmodel._jav_base_pos), "The reload glide settles at the ready pose")
+	await physics_frames(58)
+	check(not pc._fp_viewmodel._javelin_mount.visible and pc._fp_viewmodel._spear_mount.visible,
+		"Completing cooldown restores the spear and does not put a spare javelin in either hand")
 
 	pc.fp_pitch = -7.0
 	_teleport_unit(friend, origin + Vector3.FORWARD * 3.0)
@@ -590,6 +671,8 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	check(prey.hp < hp and not hud._inspector_panel.visible, "Side swing hits wildlife beside the aimed villager")
 	prey.queue_free()
 	await physics_frames(2)
+	pc.cam_yaw = 0.0
+	pc._update_camera(0.0)
 	key(KEY_I)
 	check(hud._inspector_panel._inspected_unit == friend and not hud._fp_reticle.visible, "I selects the friendly unit under the reticle")
 	press(hud._inspector_panel, "Close")
@@ -807,9 +890,20 @@ func _verify_saddle_strikes(pc: Node, leader: CharacterBody3D, animal: Node3D) -
 			await screenshot("fp_saddle_thrust_%s" % animal.animal_type.to_lower())
 			await physics_frames(45)
 		else:
+			# Re-aim from the settled eye after the saddle's yaw-dependent offset updates.
+			var aim: Vector3 = foe.projectile_aim_point()
+			for adjustment in 2:
+				var eye_ray: Vector3 = (aim - pc.camera.global_position).normalized()
+				pc.cam_yaw = rad_to_deg(atan2(-eye_ray.x, -eye_ray.z))
+				pc.fp_pitch = rad_to_deg(asin(eye_ray.y))
+				pc._update_camera(0.0)
 			pc._javelin_cd = 0.0
+			var sight: Vector3 = pc._get_first_person_aim_point(true)
 			key(KEY_F)
+			var held: bool = pc.is_javelin_held()
 			await physics_frames(40)
+			if foe.hp >= hp:
+				print("SADDLE THROW %s target=%s sight=%s held=%s" % [animal.animal_type, aim, sight, held])
 		check(foe.hp < hp, "First-person %s from the %s" % ["click strikes" if melee else "F throws a javelin", animal.animal_type])
 	foe.queue_free()
 	await physics_frames(2)

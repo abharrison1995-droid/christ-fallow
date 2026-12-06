@@ -18,12 +18,16 @@ const RegionalDressing = preload("res://scripts/systems/regional_dressing.gd")
 const FordBed = preload("res://scripts/core/ford_bed.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const SettlementProps = preload("res://scripts/systems/settlement_props.gd")
+const CaveExpedition = preload("res://scripts/systems/cave_expedition.gd")
 const RIG_SCRIPT := "res://scripts/entities/crag_born_trial.gd"
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
 
 var _sun_light: DirectionalLight3D = null
 var _world_env: WorldEnvironment = null
+var _surface_environment: Environment
+var _cave_environment: Environment
+var _cave_lighting_active := false
 var _sky_mat: ProceduralSkyMaterial = null
 var _rain_particles: GPUParticles3D = null
 var _flight_wind_particles: GPUParticles3D
@@ -48,11 +52,15 @@ var _season := -1
 var _seasonal_props: Dictionary = {}
 var _seasonal_deposits: Dictionary = {}
 var _signature_deposits: Dictionary = {}
+var cave_expedition: Node
 
 
 func _ready() -> void:
 	GameState.world_node = self
 	_setup_containers()
+	cave_expedition = CaveExpedition.new()
+	cave_expedition.name = "CaveExpedition"
+	add_child(cave_expedition)
 	_setup_environment()
 	_setup_psx_post_process()
 	Preferences.changed.connect(_apply_visual_preferences)
@@ -87,12 +95,25 @@ func set_brightness_multiplier(mult: float) -> void:
 	_brightness_mult = clampf(mult, 0.85, 1.85)
 	if _psx_rect != null and _psx_rect.material is ShaderMaterial:
 		(_psx_rect.material as ShaderMaterial).set_shader_parameter("brightness_boost", _brightness_mult)
-	if _world_env != null and _world_env.environment != null:
-		_world_env.environment.ambient_light_energy = 0.68 * (_brightness_mult / 1.25)
+	if _surface_environment != null:
+		_surface_environment.ambient_light_energy = 0.68 * (_brightness_mult / 1.25)
 
 
 func get_brightness_multiplier() -> float:
 	return _brightness_mult
+
+
+func set_cave_lighting(active: bool) -> void:
+	_cave_lighting_active = active
+	if _world_env != null:
+		_world_env.environment = _cave_environment if active else _surface_environment
+	if _sun_light != null:
+		_sun_light.visible = not active
+	if active and _rain_particles != null:
+		_rain_particles.emitting = false
+	if active and _flight_wind_particles != null:
+		_flight_wind_particles.emitting = false
+		_flight_wind_particles.amount_ratio = 0.0
 
 
 func _setup_psx_post_process() -> void:
@@ -149,8 +170,17 @@ func _setup_environment() -> void:
 	env.glow_enabled = false
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.18
+	_surface_environment = env
 	_world_env.environment = env
 	add_child(_world_env)
+	_cave_environment = Environment.new()
+	_cave_environment.background_mode = Environment.BG_COLOR
+	_cave_environment.background_color = Color("07090c")
+	_cave_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_cave_environment.ambient_light_color = Color("52606a")
+	_cave_environment.ambient_light_energy = 0.095
+	_cave_environment.fog_enabled = false
+	_cave_environment.glow_enabled = false
 
 	_sun_light = DirectionalLight3D.new()
 	_sun_light.shadow_enabled = true
@@ -234,6 +264,10 @@ func _setup_flight_wind_particles() -> void:
 
 func _update_flight_wind_particles(camera_at: Vector3) -> void:
 	var player: Node = GameState.player_controller
+	if _cave_lighting_active:
+		_flight_wind_particles.emitting = false
+		_flight_wind_particles.amount_ratio = 0.0
+		return
 	var flow: Vector3 = player.flight_airflow() if is_instance_valid(player) else Vector3.ZERO
 	_flight_wind_particles.emitting = not flow.is_zero_approx()
 	if not _flight_wind_particles.emitting:
@@ -259,10 +293,10 @@ func _update_weather_visuals(camera_at: Vector3, delta: float) -> void:
 	if _rain_particles != null:
 		var reduced: bool = Preferences.get_value("reduced_motion") == true
 		_rain_particles.global_position = camera_at + Vector3(0.0, 14.0, 0.0)
-		_rain_particles.emitting = GameState.game_active and target_rain > 0.05
+		_rain_particles.emitting = GameState.game_active and target_rain > 0.05 and not _cave_lighting_active
 		_rain_particles.amount_ratio = clampf((0.45 if reduced else 1.0) * maxf(target_rain, _weather_blend), 0.1, 1.0)
 	if SoundManager != null and SoundManager.has_method("set_rain_intensity"):
-		SoundManager.set_rain_intensity(_weather_blend if (GameState.game_active and not GameState.is_paused) else 0.0)
+		SoundManager.set_rain_intensity(_weather_blend if (GameState.game_active and not GameState.is_paused and not _cave_lighting_active) else 0.0)
 	if wtype != _last_weather_type:
 		_last_weather_type = wtype
 		_light_phase = -1 # Refresh sky/sun tint smoothly for new weather band
@@ -274,11 +308,15 @@ func _process(delta: float) -> void:
 		var focus := leader.global_position if leader != null else GameState.valley_layout.camp_position(0)
 		var camera := get_viewport().get_camera_3d()
 		var camera_at := camera.global_position if camera != null else focus
+		if is_instance_valid(cave_expedition) and cave_expedition.is_active():
+			focus = cave_expedition.map_focus()
+			camera_at = focus
 		_terrain.stream(camera_at, focus)
-		_appearance.apply_haze(_world_env.environment, Vector2(camera_at.x, camera_at.z), delta)
+		if not _cave_lighting_active:
+			_appearance.apply_haze(_world_env.environment, Vector2(camera_at.x, camera_at.z), delta)
 		_update_weather_visuals(camera_at, delta)
 		_update_flight_wind_particles(camera_at)
-		if _world_env != null and _world_env.environment != null and _weather_blend > 0.02:
+		if not _cave_lighting_active and _world_env != null and _world_env.environment != null and _weather_blend > 0.02:
 			_world_env.environment.fog_density = lerpf(_world_env.environment.fog_density, 0.0068, _weather_blend * 0.45)
 		if GameState.game_active:
 			_refresh_season()
@@ -477,6 +515,8 @@ func update_signature_prompts(leader: Node3D) -> void:
 
 
 func populate_new_world() -> void:
+	if is_instance_valid(cave_expedition):
+		cave_expedition.reset()
 	_ensure_terrain(GameState.valley_layout.camp_position(0))
 	_world_sites.build_shrines(GameState)
 	sync_obsidian_cache()
@@ -843,8 +883,11 @@ func _spawn_regional_apexes(include_embercrest: bool = true) -> void:
 		animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, center)))
 
 
-func _spawn_animal(animal_type: String, pos: Vector3, regional_species: String = "") -> CharacterBody3D:
+func _spawn_animal(animal_type: String, pos: Vector3, regional_species: String = "", cave_actor_id: String = "") -> CharacterBody3D:
 	var animal := Wildlife.new()
+	if not cave_actor_id.is_empty() and CaveExpedition.CAVE_ACTOR_CATALOG.has(cave_actor_id):
+		animal.cave_actor_id = cave_actor_id
+		animal.cave_visual_path = CaveExpedition.visual_path_for_actor(cave_actor_id)
 	GameState.wildlife_container.add_child(animal)
 	animal.setup(animal_type, pos, regional_species)
 	return animal
@@ -1003,9 +1046,15 @@ func _land_saved_flyers(save: Dictionary) -> void:
 func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 	_land_saved_flyers(save)
 	var focus := GameState.valley_layout.camp_position(0)
+	var cave_state: Dictionary = save.get("cave_expedition", {})
+	if cave_state.get("active") == true and is_instance_valid(cave_expedition):
+		focus = cave_expedition.safe_exterior_arrival(str(cave_state.get("site_id", "hollow_jaw_bone_cave")))
 	for unit in save["units"]:
 		if unit["faction_id"] == 0 and unit.get("is_leader", false):
-			focus = unit["pos"]
+			if cave_state.get("active") != true:
+				var saved_leader_pos: Vector3 = unit["pos"]
+				focus = cave_expedition.safe_exterior_arrival() if is_instance_valid(cave_expedition) \
+					and cave_expedition.is_cave_position(saved_leader_pos) else saved_leader_pos
 			break
 	_ensure_terrain(focus)
 	_world_sites.build_shrines(GameState)
@@ -1041,8 +1090,24 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 
 	_season = -1
 	if save.has("wildlife"):
-		for entry in save["wildlife"]:
-			var animal := _spawn_animal(entry["animal_type"], entry["pos"], str(entry.get("regional_species", "")))
+		for raw_entry: Dictionary in save["wildlife"]:
+			var entry := raw_entry
+			var cave_actor_id := str(entry.get("cave_actor_id", ""))
+			if not cave_actor_id.is_empty():
+				var cave_save: Dictionary = save.get("cave_expedition", {})
+				var cave_position: Vector3 = entry.get("pos", Vector3.INF)
+				if cave_save.get("active") != true or not CaveExpedition.CAVE_ACTOR_CATALOG.has(cave_actor_id) \
+						or not is_instance_valid(cave_expedition):
+					continue
+				if cave_expedition.is_legacy_cave_position(cave_position):
+					var profile: Dictionary = cave_expedition.actor_profile_for_id(cave_actor_id)
+					var home: Vector3 = CaveExpedition.INTERIOR_ORIGIN + profile["at"]
+					entry = raw_entry.duplicate()
+					entry["pos"] = home
+					entry["home_pos"] = home
+				elif not cave_expedition.is_valid_saved_actor_position(cave_position):
+					continue
+			var animal := _spawn_animal(entry["animal_type"], entry["pos"], str(entry.get("regional_species", "")), cave_actor_id)
 			animal.restore_snapshot(entry)
 		if not save.has("campaign_seed") and not save.has("shrines"):
 			_spawn_regional_apexes(false)
@@ -1060,10 +1125,39 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 	var leader: CharacterBody3D = null
 	var bonded_units := {}
 	for ud in save["units"]:
+		var unit_snapshot: Dictionary = ud
+		if is_instance_valid(cave_expedition):
+			var saved_unit_pos: Vector3 = ud.get("pos", Vector3.INF)
+			if cave_expedition.is_cave_position(saved_unit_pos):
+				var kin_id := str(ud.get("cave_kin_id", ""))
+				var faction_id := int(ud.get("faction_id", -1))
+				unit_snapshot = ud.duplicate(true)
+				if ud.get("is_leader") == true:
+					# HumanUnit.setup normally grounds XZ against the overworld. Keep the raw chamber
+					# point until CaveExpedition validates it and chooses a safe interior/exterior.
+					unit_snapshot["_preserve_cave_position"] = true
+				elif kin_id in ["deeproot_listener", "gloomcap_tender", "gloomcap_child"]:
+					if cave_state.get("active") == true and cave_expedition.is_valid_saved_actor_position(saved_unit_pos):
+						unit_snapshot["_preserve_cave_position"] = true
+					elif faction_id == 0:
+						var safe_outside: Vector3 = cave_expedition.safe_exterior_arrival()
+						unit_snapshot["pos"] = safe_outside
+						unit_snapshot["hold_position"] = safe_outside
+						unit_snapshot["travel_target"] = Vector3.ZERO
+					else:
+						# Invalid or retired neutral residents are recreated from the fixed cave roster.
+						continue
+				elif faction_id == 0:
+					var safe_outside: Vector3 = cave_expedition.safe_exterior_arrival()
+					unit_snapshot["pos"] = safe_outside
+					unit_snapshot["hold_position"] = safe_outside
+					unit_snapshot["travel_target"] = Vector3.ZERO
+				else:
+					continue
 		var u := CharacterBody3D.new()
 		u.set_script(u_script)
 		GameState.units_container.add_child(u)
-		u.restore_snapshot(ud)
+		u.restore_snapshot(unit_snapshot)
 		if u.faction_id == 0 and u.is_leader:
 			leader = u
 		if u.bonded_mount_id > 0:
@@ -1092,4 +1186,6 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		if GameState.player_controller.has_method("restore_from_save"):
 			GameState.player_controller.restore_from_save(pc_data)
 		GameState.player_controller.restore_mount_from_save()
+	if is_instance_valid(cave_expedition):
+		cave_expedition.restore_from_save(cave_state, leader, GameState.player_controller)
 	_refresh_season()

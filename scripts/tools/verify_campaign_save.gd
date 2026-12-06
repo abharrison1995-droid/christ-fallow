@@ -977,6 +977,13 @@ func _check_leader_damage() -> void:
 	var projectiles: Node = _state.projectiles_container
 	var previous_count := projectiles.get_child_count()
 	player._try_throw_javelin()
+	_check(player.is_javelin_held() and projectiles.get_child_count() == previous_count,
+		"Javelin starts in hand before the release tick")
+	# Step the release clock directly to keep AI and other projectiles out of this damage fixture.
+	for frame in 20:
+		if player._advance_javelin_throw(1.0 / 60.0):
+			player._release_throw(true)
+			break
 	if projectiles.get_child_count() == previous_count + 1:
 		var javelin: Node = projectiles.get_child(previous_count)
 		_check(javelin.proj_type == "JAVELIN" and is_equal_approx(float(javelin.damage), 25.0),

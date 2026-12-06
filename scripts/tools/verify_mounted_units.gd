@@ -878,6 +878,10 @@ func _verify_saddle_combat(field: Vector3) -> void:
 		player._javelin_cd = 0.0
 		var shots: int = _state.projectiles_container.get_child_count()
 		player._try_throw_javelin()
+		for frame in 20:
+			if not player.is_javelin_held():
+				break
+			await physics_frame
 		_check(_state.projectiles_container.get_child_count() == shots + 1 and player._javelin_cd > 0.0, "The chieftain throws from the %s" % species)
 		_check(player._chieftain_combat.begin_guard(player._combat_facing()) and player._can_use_melee(), "The chieftain guards on the %s" % species)
 		player._chieftain_combat.cancel()

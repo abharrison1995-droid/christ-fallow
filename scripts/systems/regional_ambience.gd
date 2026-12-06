@@ -38,6 +38,7 @@ var players: Dictionary = {}
 ## region -> "approved" or "procedural"
 var sources: Dictionary = {}
 var current_region := ""
+var cave_active := false
 var _gain: Dictionary = {}
 var _last_probe := Vector2.INF
 
@@ -95,7 +96,7 @@ func update(layout: RefCounted, focus: Vector3, delta: float) -> void:
 	var volume := float(Preferences.get_value("ambience")) * LEVEL
 	for region_id: String in players:
 		var player: AudioStreamPlayer = players[region_id]
-		var target := volume if region_id == current_region else 0.0
+		var target := volume if region_id == current_region and not cave_active else 0.0
 		var gain := move_toward(float(_gain[region_id]), target, delta * FADE_PER_SECOND)
 		_gain[region_id] = gain
 		player.volume_db = linear_to_db(maxf(gain, 0.0001))
@@ -126,9 +127,9 @@ func update_season(season: int, winter_storm: bool, year: int, delta: float) -> 
 	var volume := float(Preferences.get_value("ambience"))
 	for key: String in seasonal_players:
 		var target := 0.0
-		if key == current:
+		if key == current and not cave_active:
 			target = SEASON_GAIN * volume * (0.4 if winter_storm else 1.0)
-		elif key == BLIZZARD and winter_storm and season == 3:
+		elif key == BLIZZARD and winter_storm and season == 3 and not cave_active:
 			target = BLIZZARD_GAIN * volume
 		var player: AudioStreamPlayer = seasonal_players[key]
 		var active_gain := move_toward(float(_gain[key]), target, delta * 0.12)
@@ -142,6 +143,10 @@ func update_season(season: int, winter_storm: bool, year: int, delta: float) -> 
 
 func gain(region_id: String) -> float:
 	return float(_gain.get(region_id, 0.0))
+
+
+func set_cave_active(value: bool) -> void:
+	cave_active = value
 
 
 # --- synthesis (pure, thread-safe) -------------------------------------------------------------------------

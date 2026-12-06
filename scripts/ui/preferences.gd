@@ -15,8 +15,10 @@ const DEFAULTS := {
 const DEFAULT_KEYBINDS := {
 	"sprint_gallop": KEY_SHIFT,
 	"interact": KEY_E,
+	"torch": KEY_L,
 	"crouch": KEY_CTRL,
 	"pov_toggle": KEY_Z,
+	"combat_look": KEY_J,
 	"javelin": KEY_F,
 	"blessing": KEY_Q,
 	"guard": KEY_X,
@@ -46,8 +48,10 @@ const DEFAULT_KEYBINDS := {
 const KEYBIND_ORDER := [
 	["sprint_gallop", "Sprint / Gallop (Hold)"],
 	["interact", "Interact / Harvest / Sleep / Recruit"],
+	["torch", "Toggle Cave Torch"],
 	["crouch", "Stealth Crouch Toggle"],
 	["pov_toggle", "First-Person POV Toggle"],
+	["combat_look", "Mouse Look / Cursor Toggle"],
 	["javelin", "Throw Rock / Javelin"],
 	["blessing", "Cast Patron Blessing"],
 	["guard", "Aim Guard (Hold)"],
@@ -89,7 +93,23 @@ func _ready() -> void:
 			var kc: Variant = config.get_value("keybinds", action, DEFAULT_KEYBINDS[action])
 			if typeof(kc) == TYPE_INT and int(kc) > 0:
 				_keybinds[action] = int(kc)
+	_resolve_binding("combat_look", [KEY_J, KEY_O, KEY_U, KEY_Y])
+	_resolve_binding("torch", [KEY_L, KEY_J, KEY_O, KEY_U, KEY_Y])
 	_apply.call_deferred()
+
+
+func _resolve_binding(action_id: String, candidates: Array[int]) -> void:
+	var occupied: Dictionary = {}
+	for action: String in _keybinds:
+		if action != action_id:
+			occupied[int(_keybinds[action])] = true
+	var current := get_keybind(action_id)
+	if not occupied.has(current):
+		return
+	for candidate: int in candidates:
+		if not occupied.has(candidate):
+			_keybinds[action_id] = candidate
+			return
 
 
 func get_value(key: String) -> Variant:

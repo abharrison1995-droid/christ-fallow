@@ -129,6 +129,23 @@ These models live under [the examples directory](examples/README.md) and can be 
 - `assets/models/gear/mounts/` contains four saddles with the same live seat anchor as the rider. `assets/models/gear/seasonal/` contains five profession/training upgrades and six worn/repaired tool variants. The tribe's existing tech tier selects the presentation.
 - The non-period churn, cage lantern, rejected snowcap rocks, Tier III Pelt Capelet and note-only reworks stay in the prototype library.
 
+## Round 1/2 Cave Expedition pilot
+
+- `assets/models/cave/cave_entry_and_light/` holds the approved ember pit, wall sconce, glow-fungus and glow-worm picks plus the bone-handle, hide-wrap and pine-resin parts assembled by [`scenes/gear/cave_torch.tscn`](../../scenes/gear/cave_torch.tscn). The cave torch is a zero-stock Hand.L loan that is restored on exit, fallback and leadership succession.
+- `assets/models/cave/cave_sound_and_lore/` holds the selected cave-in debris, flint and ochre seams, stalagmite, mushroom and six lore-wall models. They dress the single terrain-fitted Hollow Jaw Bone Cave pilot; other entrances remain shelved until terrain fit is reviewed.
+- `assets/audio/cave/` holds the approved deep-rumble, drips and underground-river beds and selected torch, stone-footstep, rockfall, skitter, bat and distant-growl cues. Cave mixing fades the regional and seasonal surface beds while leaving the campaign clock and alert systems active.
+- `assets/icons/cave/torch_fuel.svg` is the in-world fuel readout. Imported audio, model and image sources keep their Godot `.import` sidecars; the rejected `Cover_Ears` take and unselected terrestrial creature clips are not promoted.
+- `assets/models/cave/clips/` contains the nine approved player clips as individual compressed resources plus a two-track bat `FlightLoop` derived from the selected Swoop wings. `Cover_Ears` is omitted. Rebuild the extracted resources with `godot --headless --path . --script res://scripts/tools/extract_cave_clips.gd -- --source=<approved-cave-clips.glb>`; this explicit-source command was used for the Phase 7 import.
+- `assets/models/cave/traversal/` contains the Dry, Damp, Puddled and Flooded meshes for both footprints plus Rockfall Scatter. The pilot binds them to one saved flood state, a physically blocked low slot and a continuous two-ramp high shelf.
+- `assets/models/cave/wildlife/` contains the fitted cave lion, den hyena and bear plus the approved salamander and giant bat. Salamander Lunge and the bat's unselected terrestrial Walk/Run tracks are stripped from the playable GLBs; the hyena and bear scar strips are re-seated on their authored rigs.
+- `assets/models/cave/deep_dwellers/`, `assets/models/gear/deep_dwellers/` and `assets/ui/portraits/round2_cave/` contain the Deeproot/Gloomcap adult and child kits, deep shiv, gloom club and matching age portraits. Recruited Cave-Kin retain their stable identity and outfit through save and load.
+
+### Hollow Jaw Shrine Cavern
+
+- [Shrine Cavern GLBs](../../assets/models/cave/shrine) contain the painted outcrop with its collectible flint, fractured ledges, and the return arch with a distinct stone seal. The [Splitstone cave material](../../scripts/shaders/splitstone_cave.gdshader) shades the walkable vault, rock seams, and localized damp stone.
+- The [Hollow Jaw brown bear](../../assets/models/cave/wildlife/hollow_jaw_brown_bear.glb) reuses the Sunbough brown bear skin and adds a grounded walk, authored swipe, and bone-bound hit hulls. It uses the existing shrine encounter ID in v5 saves.
+- Rebuild the GLBs with [gen_hollow_jaw_shrine.py](overhaul/gen_hollow_jaw_shrine.py) and [gen_hollow_jaw_bear.py](overhaul/gen_hollow_jaw_bear.py) using the Blender wrapper and an explicit output directory. The strike is keyed at frame 15 of 24 fps.
+
 ## Overhaul concept galleries
 
 **Concepts reviewed on 24 November 2026; the picks are in [OVERHAUL.md](OVERHAUL.md#owner-verdicts-24-november-2026).** These are concept images and style sketches for the overhaul batches in the [asset brief](OVERHAUL_ASSET_BRIEF.md). Nothing here is in `assets/`, and no GLB, texture or WAV has been exported. Source captures sit under `captures/galleries/` (Git ignores this folder). Generators live in `tools/assets/concepts/` and `tools/audio/concepts/`. The commands and checks are in [OVERHAUL.md](OVERHAUL.md#overhaul-concept-round-1).

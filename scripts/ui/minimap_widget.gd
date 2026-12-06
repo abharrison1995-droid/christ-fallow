@@ -81,6 +81,10 @@ func _draw() -> void:
 	var exploration := GameState.map_exploration
 	var leader := GameState.get_faction_leader(0) as Node3D
 	var focus: Vector3 = leader.global_position if is_instance_valid(leader) else geography.camp_position(0)
+	var cave_manager: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+	var in_cave: bool = is_instance_valid(cave_manager) and cave_manager.is_active()
+	if in_cave:
+		focus = cave_manager.map_focus()
 	_view_center = Vector2(focus.x, focus.z)
 	_dot_buffer.clear()
 	_dot_batches_used = 0
@@ -269,7 +273,10 @@ func _draw() -> void:
 			var fid: int = int(u.get("faction_id"))
 			if fid != 0 and exploration != null and not exploration.is_visible(u3d.global_position):
 				continue
-			var mp: Vector2 = _to_map(u3d.global_position)
+			var map_position := u3d.global_position
+			if in_cave and fid == 0 and u.get("is_leader") == true:
+				map_position = focus
+			var mp: Vector2 = _to_map(map_position)
 			if not _is_on_radar(mp, 8.0):
 				continue
 			var is_arena_fighter: bool = (u.get("is_arena_combatant") == true or u.get("is_arena_opponent") == true)

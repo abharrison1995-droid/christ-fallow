@@ -1020,13 +1020,18 @@ static func build_fp_reticle(hud: Control) -> void:
 
 static func sync_pov_state(hud: Control, can_toggle: bool) -> void:
 	var pc: Node = GameState.player_controller
-	var fp: bool = is_instance_valid(pc) and pc.get("is_first_person") == true
+	var fp: bool = is_instance_valid(pc) and pc.is_first_person
+	var looking: bool = is_instance_valid(pc) and pc.is_mouse_look_active()
 	if hud._pov_btn != null:
-		hud._pov_btn.text = "POV: 1st  Z" if fp else "POV: 3rd  Z"
+		var pov: String = Preferences.keybind_text("pov_toggle")
+		var look: String = Preferences.keybind_text("combat_look")
+		hud._pov_btn.text = ("POV: 1st  %s" if fp else "POV: 3rd  %s") % pov
+		hud._pov_btn.tooltip_text = "[%s] Switch camera. [%s] %s. Scroll to zoom." % [
+			pov, look, "Release cursor" if looking else "Enable mouse look"]
 		hud._pov_btn.set_pressed_no_signal(fp)
 		hud._pov_btn.disabled = not can_toggle
 	if hud._fp_reticle != null:
-		hud._fp_reticle.visible = fp and can_toggle and hud._top_bar.visible and not hud._inspector_panel.visible and not pc.is_airborne()
+		hud._fp_reticle.visible = looking and can_toggle and hud._top_bar.visible and not pc.is_airborne()
 
 
 static func update_top_bar(hud: Control) -> void:

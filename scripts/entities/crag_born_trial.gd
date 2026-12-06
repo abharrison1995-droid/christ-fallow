@@ -64,6 +64,12 @@ const WEAPON_MOUNT_TRANSFORMS := {
 	"WAR_CLUB": {
 		"offset": GRIP_R, "rot": Vector3(-1.92, 0.0, 0.0),
 	},
+	"DEEP_SHIV": {
+		"offset": GRIP_R, "rot": Vector3(-2.35, 0.0, 0.14),
+	},
+	"GLOOM_CLUB": {
+		"offset": GRIP_R, "rot": Vector3(-1.86, 0.0, 0.06),
+	},
 	"OBSIDIAN_CLEAVER": {
 		"offset": GRIP_R, "rot": Vector3(-1.92, 0.0, 0.0),
 	},
@@ -286,6 +292,9 @@ static func select_body_variant(gender: int, is_child: bool, unit_id: int) -> St
 
 static func curated_body_path(outfit_id: String, gender: int, is_child: bool) -> String:
 	var suffix := "child" if is_child else ("woman" if gender == GameData.Gender.FEMALE else "man")
+	if outfit_id in ["deeproot", "gloomcap"]:
+		var cave_path := "res://assets/models/cave/deep_dwellers/%s_%s.glb" % [outfit_id, suffix]
+		return cave_path if ResourceLoader.exists(cave_path, "PackedScene") else ""
 	var path := "%s/curated/%s_%s.glb" % [REGIONAL_BODIES, outfit_id, suffix]
 	return path if not outfit_id.is_empty() and ResourceLoader.exists(path, "PackedScene") else ""
 
@@ -582,6 +591,32 @@ func _rebuild_body_material_list() -> void:
 	_last_hit_flash = -1.0
 
 
+## The throw prop borrows the weapon socket until release. Return true when its meshes are new.
+func pose_player_javelin(mesh_factory: Node, active: bool, held: bool) -> bool:
+	var slot := _skeleton.get_node_or_null("Weapon") as BoneAttachment3D
+	if slot == null or slot.get_child_count() == 0:
+		return false
+	var weapon := slot.get_child(0) as Node3D
+	var javelin := slot.get_node_or_null("ThrowJavelin") as Node3D
+	var added := false
+	if held and javelin == null:
+		javelin = _instantiate_model("%s/javelineer/barbed_javelin.glb" % GEAR)
+		if javelin != null:
+			javelin.name = "ThrowJavelin"
+			slot.add_child(javelin)
+			var rest_inverse := _skeleton.get_bone_global_rest(slot.bone_idx).basis.inverse()
+			var aim := Basis(Vector3.RIGHT, -PI * 0.5)
+			javelin.transform = Transform3D(rest_inverse * aim, rest_inverse * (GRIP_R - aim * Vector3(0.0, 0.08, 0.0)))
+			merge_and_apply_materials(mesh_factory, javelin, _faction_color, true, false)
+			for mesh in javelin.find_children("*", "MeshInstance3D", true, false):
+				(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			added = true
+	if javelin != null:
+		javelin.visible = held
+	weapon.visible = not active or (held and javelin == null)
+	return added
+
+
 func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_tier: int, extra: Dictionary = {}) -> void:
 	if _skeleton == null or mesh_factory == null:
 		return
@@ -634,8 +669,10 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			materials_dirty = _sync_gear_piece(mesh_factory, "Offhand", "Hand.L", _equipped_weapon_id,
 				paired_path, GRIP_L, paired_basis, Color.WHITE, true) or materials_dirty
 		else:
+			var offhand_offset: Vector3 = offhand.get("mount_offset", GRIP_L)
+			var offhand_basis := Basis.from_euler(offhand.get("mount_rot", Vector3(-0.70, 0.0, 0.0)))
 			materials_dirty = _sync_gear_piece(mesh_factory, "Offhand", "Hand.L", offhand_id,
-				offhand.get("glb_path", ""), GRIP_L, Basis(Vector3.RIGHT, -0.70), Color.WHITE, true) or materials_dirty
+				offhand.get("glb_path", ""), offhand_offset, offhand_basis, Color.WHITE, true) or materials_dirty
 		if _equipped_weapon_id == "HUNTING_BOW" and materials_dirty:
 			var bow_mount := _skeleton.get_node_or_null("Offhand")
 			var arrow_mount := _skeleton.get_node_or_null("Weapon")
@@ -824,11 +861,11 @@ func _update_clips_for_weapon(weapon_id: String) -> void:
 			_set_role_clip(&"leader", &"LeaderCleave")
 		"STONE_SPEAR":
 			_attack_clip = &"Attack"
-		"FLINT_DIRK":
+		"FLINT_DIRK", "DEEP_SHIV":
 			_set_role_clip(&"combat", &"KnifeSlash")
 		"HUNTING_BOW":
 			_set_role_clip(&"combat", &"BowRelease")
-		"WAR_CLUB", "OBSIDIAN_CLEAVER":
+		"WAR_CLUB", "OBSIDIAN_CLEAVER", "GLOOM_CLUB":
 			_set_role_clip(&"combat", &"ClubSmash")
 		"BARBED_JAVELIN":
 			_set_role_clip(&"combat", &"JavelinCast")

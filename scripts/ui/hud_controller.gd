@@ -160,6 +160,7 @@ func _ready() -> void:
 	_world_map.visibility_changed.connect(sync_pov_state)
 	_drawer_panel.visibility_changed.connect(sync_pov_state)
 	_inspector_panel.visibility_changed.connect(sync_pov_state)
+	_stockpile_popover.visibility_changed.connect(sync_pov_state)
 	resized.connect(_align_upper_hud)
 	_top_bar.resized.connect(_align_upper_hud)
 	_objective_panel.resized.connect(_align_upper_hud)
@@ -345,6 +346,7 @@ func toggle_order_strip() -> void:
 	if not _combat_layout_a and _can_open_orders():
 		_order_strip_open = not _order_strip_open
 		HUDPanels.sync_order_strip(self)
+		sync_pov_state()
 		_update_tutorial_and_banners()
 
 
@@ -352,6 +354,7 @@ func close_order_strip() -> void:
 	if _order_strip_open:
 		_order_strip_open = false
 		HUDPanels.sync_order_strip(self)
+		sync_pov_state()
 		_update_tutorial_and_banners()
 
 
@@ -393,6 +396,11 @@ func try_shrine_interaction(leader: Node3D) -> bool:
 
 func blocks_world_input() -> bool:
 	return is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene) or _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
+
+
+func camera_pointer_overlay_open() -> bool:
+	return blocks_world_input() or _inspector_panel.visible or _order_strip_open \
+		or (is_instance_valid(_stockpile_popover) and _stockpile_popover.visible)
 
 
 func _play_ui_sfx(cue: String = "ui_click") -> void:
@@ -707,6 +715,7 @@ func _on_radar_range_pressed() -> void:
 
 
 func _on_preferences_changed() -> void:
+	sync_pov_state()
 	_sync_leader_action_hint()
 	HUDPanels.sync_radar_range_button(self)
 	_sync_waypoint_beacon(0.0)
@@ -792,6 +801,7 @@ func sync_pov_state() -> void:
 	var can_toggle := false
 	if is_instance_valid(pc):
 		can_toggle = pc.can_toggle_first_person()
+		pc.sync_mouse_capture()
 		if not can_toggle:
 			pc.cancel_camera_drag()
 	HUDPanels.sync_pov_state(self, can_toggle)

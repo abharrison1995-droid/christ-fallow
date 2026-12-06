@@ -294,6 +294,8 @@ The overworld entrance remains the entry and retreat point. Rebuild the playable
 
 Review a walkable blockout in first and third person before authoring the full art pass. Use the Splitstone palette for new fractured rock meshes, carry approved lights and dressing forward where they fit, and review one finished chamber before dressing the rest. The torch occupies the first-person left hand without displaying the idle spare javelin alongside it. Keep the bat and review the bear's forelegs, paw placement, gait and swipe in game before confirming it as the shrine boss.
 
+The [Hollow Jaw playtest follow-up](design/HOLLOW_JAW_PLAYTEST_FOLLOWUP.md) details the next hands, camera, combat, cave art, and wildlife passes. It also covers the terrain fit at the entrance threshold and larger exterior landmarks.
+
 ### 8.4 Opening tutorial cavern follow-up
 
 Plan a separate cavern for the opening sequence. The player learns basic combat, acquires their first weapons, defeats an introductory boss, levels up from that victory, and then hires their first tribesman. Connect these milestones to the existing Awakening Guide, combat, progression and recruitment systems. Decide the tutorial cavern's layout, boss and transition to the valley during its own design pass.

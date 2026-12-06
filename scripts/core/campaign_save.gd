@@ -46,7 +46,7 @@ const OPTIONAL_STOCKPILE_FIELDS := {
 	"hide_wraps": TYPE_INT, "pelt_boots": TYPE_INT, "ridge_striders": TYPE_INT,
 }
 const UNIT_FIELDS := {
-	"unit_id": TYPE_INT, "unit_name": TYPE_STRING, "original_faction_id": TYPE_INT,
+	"unit_id": TYPE_INT, "unit_name": TYPE_STRING, "cave_kin_id": TYPE_STRING, "original_faction_id": TYPE_INT,
 	"gender": TYPE_INT, "lineage": TYPE_INT, "role": TYPE_INT, "warrior_class": TYPE_INT,
 	"is_player_controlled": TYPE_BOOL, "is_child": TYPE_BOOL, "is_caveman": TYPE_BOOL, "is_shaman": TYPE_BOOL,
 	"growth_progress": TYPE_FLOAT, "base_hp_stat": TYPE_FLOAT, "base_melee_stat": TYPE_FLOAT,
@@ -132,6 +132,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"animal_raid": TYPE_DICTIONARY, "nomadic_raid": TYPE_DICTIONARY,
 	}, false):
 		return {}
+	if save.has("cave_expedition"):
+		save["cave_expedition"] = _unpack_cave_expedition(save["cave_expedition"])
 	if save.has("hours_awake") and (float(save["hours_awake"]) < 0.0 or float(save["hours_awake"]) > 24.0):
 		return {}
 	if save.has("last_settled_day") and int(save["last_settled_day"]) < 0:
@@ -391,6 +393,58 @@ static func unpack(parsed: Variant) -> Dictionary:
 		animal["livestock_id"] = next_id
 		next_id += 1
 	return save
+
+
+static func _unpack_cave_expedition(raw: Variant) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return {}
+	var cave: Dictionary = raw
+	if not _matches(cave, {
+		"active": TYPE_BOOL, "site_id": TYPE_STRING, "torch_fuel": TYPE_FLOAT, "torch_lit": TYPE_BOOL,
+		"prior_offhand_id": TYPE_STRING, "flint_claimed": TYPE_BOOL, "discovery_claimed": TYPE_BOOL,
+		"rest_used": TYPE_BOOL, "shrine_claimed": TYPE_BOOL, "room_state": TYPE_STRING, "room_cycle_elapsed": TYPE_FLOAT,
+		"defeated_encounters": TYPE_ARRAY, "recruited_cave_kin_ids": TYPE_ARRAY,
+	}, false):
+		return {}
+	var packed_position: Array = []
+	if cave.has("arrival_position"):
+		var arrival: Variant = _position(cave["arrival_position"])
+		if arrival is Vector3:
+			packed_position = pack_position(arrival)
+	var prior := str(cave.get("prior_offhand_id", ""))
+	if prior == "TORCH" or not GameData.OFFHAND_DEFS.has(prior):
+		prior = ""
+	var room_state := str(cave.get("room_state", "DRY"))
+	if room_state not in ["DRY", "DAMP", "PUDDLED", "FLOODED"]:
+		room_state = "DRY"
+	var defeated: Array[String] = []
+	for raw_id in cave.get("defeated_encounters", []):
+		var actor_id := str(raw_id)
+		if actor_id in ["salamander", "giant_bat", "cave_lion_alpha", "cave_hyena_den", "cave_bear_alpha",
+				"entrance_hyena", "hall_hyena", "flood_hyena", "alpha_hyena"] \
+				and not defeated.has(actor_id):
+			defeated.append(actor_id)
+	var recruited_kin: Array[String] = []
+	for raw_id in cave.get("recruited_cave_kin_ids", []):
+		var kin_id := str(raw_id)
+		if kin_id in ["deeproot_listener", "gloomcap_tender"] and not recruited_kin.has(kin_id):
+			recruited_kin.append(kin_id)
+	return {
+		"active": cave.get("active") == true,
+		"site_id": str(cave.get("site_id", "hollow_jaw_bone_cave")),
+		"arrival_position": packed_position,
+		"torch_fuel": clampf(float(cave.get("torch_fuel", 180.0)), 0.0, 180.0),
+		"torch_lit": cave.get("torch_lit") == true,
+		"prior_offhand_id": prior,
+		"flint_claimed": cave.get("flint_claimed") == true,
+		"discovery_claimed": cave.get("discovery_claimed") == true,
+		"rest_used": cave.get("rest_used") == true,
+		"shrine_claimed": cave.get("shrine_claimed") == true and defeated.has("cave_bear_alpha"),
+		"room_state": room_state,
+		"room_cycle_elapsed": clampf(float(cave.get("room_cycle_elapsed", 0.0)), 0.0, 86400.0),
+		"defeated_encounters": defeated,
+		"recruited_cave_kin_ids": recruited_kin,
+	}
 
 
 static func _valid_mount_bond(unit: Dictionary, animal: Dictionary, factions: Dictionary, count: int) -> bool:
@@ -775,6 +829,9 @@ static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 	if unit.has("scout_task") and not _unpack_scout_task(unit):
 		return false
 	if not WoundRules.is_valid_snapshot(unit.get("combat_wounds", {})):
+		return false
+	var kin_id := str(unit.get("cave_kin_id", ""))
+	if not kin_id.is_empty() and kin_id not in ["deeproot_listener", "gloomcap_tender", "gloomcap_child"]:
 		return false
 	var feral_state: String = str(unit.get("feral_state", ""))
 	if not feral_state in FeralRecruitment.VALID_STATES:

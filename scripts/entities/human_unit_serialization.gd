@@ -68,6 +68,7 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 	var snapshot := {
 		"unit_id": unit.unit_id,
 		"unit_name": unit.unit_name,
+		"cave_kin_id": unit.cave_kin_id,
 		"faction_id": unit.faction_id,
 		"gender": unit.gender,
 		"lineage": unit.lineage,

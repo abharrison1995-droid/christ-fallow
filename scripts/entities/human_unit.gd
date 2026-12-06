@@ -189,6 +189,7 @@ var carried_child: CharacterBody3D
 var carried_by: CharacterBody3D
 var outfit_kit: String = ""
 var appearance_seed: int = 1
+var cave_kin_id: String = ""
 
 
 func award_unit_xp(amount: float, reason: String = "") -> int:
@@ -200,7 +201,34 @@ func can_become_shaman() -> bool:
 var _relax_timer: float = 0.0
 var _social_tick_cd: float = 0.0
 var personal_history: Array[String] = []
-var is_crouching: bool = false
+var is_crouching: bool = false:
+	set(value):
+		if not value and is_crouching and is_inside_tree() and not _can_expand_crouch_capsule():
+			value = true
+		is_crouching = value
+		if not is_instance_valid(_foot_shape) or _mounted:
+			return
+		_foot_shape.height = 1.05 if value else 1.65
+		if is_instance_valid(_collider):
+			_collider.position = Vector3(0.0, 0.55, 0.0) if value else FOOT_CAPSULE_CENTER
+
+
+func _can_expand_crouch_capsule() -> bool:
+	if _mounted or get_world_3d() == null:
+		return false
+	var standing := CapsuleShape3D.new()
+	standing.radius = 0.36
+	standing.height = 1.65
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = standing
+	query.transform = global_transform
+	# Leave a small floor margin in the standing query. The crouched body can
+	# settle into its support by the collision skin before asking to expand.
+	query.transform.origin += FOOT_CAPSULE_CENTER + Vector3.UP * 0.035
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	query.margin = 0.001
+	return get_world_3d().direct_space_state.intersect_shape(query, 4).is_empty()
 
 
 func add_history(entry: String) -> void:
@@ -392,6 +420,7 @@ func setup(p_params: Dictionary) -> void:
 	warrior_class = int(p_params.get("warrior_class", GameData.WarriorClass.SPEARMAN))
 	is_leader = bool(p_params.get("is_leader", false))
 	is_player_controlled = bool(p_params.get("is_player_controlled", false))
+	cave_kin_id = str(p_params.get("cave_kin_id", ""))
 	is_caveman = bool(p_params.get("is_caveman", false))
 	archetype = str(p_params.get("archetype", ""))
 	is_child = bool(p_params.get("is_child", false))
@@ -484,7 +513,8 @@ func setup(p_params: Dictionary) -> void:
 		unit_name = _pick_random_name()
 
 	if p_params.has("pos"):
-		global_position = GameState.ground_for_overhaul(p_params["pos"])
+		var saved_pos: Vector3 = p_params["pos"]
+		global_position = saved_pos if p_params.get("_preserve_cave_position") == true else GameState.ground_for_overhaul(saved_pos)
 
 	_patrol_angle = randf_range(0.0, TAU)
 	_ai_think_cd = randf_range(0.0, 0.4)
@@ -785,6 +815,10 @@ func extra_equipment() -> Dictionary:
 
 
 func equip_loadout(weapon_id: String = "__KEEP__", armor_id: String = "__KEEP__", extra: Dictionary = {}) -> void:
+	if is_player_controlled and is_instance_valid(GameState.player_controller) and (
+			(weapon_id != "__KEEP__" and weapon_id != equipped_weapon_id)
+			or extra.get("equipped_offhand_id", equipped_offhand_id) != equipped_offhand_id):
+		GameState.player_controller._cancel_javelin_throw()
 	if weapon_id != "__KEEP__":
 		equipped_weapon_id = weapon_id if (weapon_id == "" or GameData.WEAPON_DEFS.has(weapon_id)) else ""
 		has_equipped_weapon = equipped_weapon_id != "" and equipped_weapon_id != "UNARMED"
@@ -799,6 +833,12 @@ func equip_loadout(weapon_id: String = "__KEEP__", armor_id: String = "__KEEP__"
 
 func _refresh_gear_visual() -> void:
 	Visuals._refresh_gear_visual(self)
+
+
+func pose_player_javelin(active: bool, held: bool) -> void:
+	if _skinned_trial is CragBornTrial and _skinned_trial.pose_player_javelin(MeshFactory, active, held) and _first_person_hidden:
+		Visuals._rebuild_fp_mesh_cache(self)
+		Visuals._apply_first_person_shadow_mode(self)
 
 
 func play_attack_animation(anim_name: String = "", duration: float = 0.40) -> void:
@@ -1152,7 +1192,7 @@ func _upright_hit_zone(world_contact: Vector3) -> GameData.HitZone:
 func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {},
 		impact_direction: Vector3 = Vector3.ZERO, hit_zone: GameData.HitZone = GameData.HitZone.TORSO,
 		hit: Dictionary = {}) -> void:
-	if is_dead or not ArenaRules.allows_attack(attacker, self):
+	if is_dead or not ArenaRules.allows_attack(attacker, self) or (is_child and not cave_kin_id.is_empty()):
 		return
 	if is_wounded:
 		if weapon.has("damage_type") and can_receive_finisher(attacker_faction):
@@ -1671,6 +1711,12 @@ func _physics_process(delta: float) -> void:
 			_rigid_wound_visuals.expire(GameState.wound_visual_time)
 		_process_dead_corpse(delta)
 		return
+	if not cave_kin_id.is_empty() and is_instance_valid(GameState.world_node):
+		var cave: Variant = GameState.world_node.get("cave_expedition")
+		if is_instance_valid(cave) and cave.is_cave_position(global_position):
+			if cave.is_active():
+				cave.process_cave_kin(self, delta)
+			return
 	if bonded_mount_id > 0:
 		GroundRiding.maintain(self)
 	village_emote_seconds = maxf(0.0, village_emote_seconds - delta)
@@ -2088,8 +2134,14 @@ func play_work_sound() -> void:
 func _clamp_to_world_bounds() -> void:
 	var extent: float = GameState.valley_layout.unit_half_extent
 	var point := global_position
-	if absf(point.x) > extent or absf(point.z) > extent:
-		global_position = Vector3(clampf(point.x, -extent, extent), point.y, clampf(point.z, -extent, extent))
+	if absf(point.x) <= extent and absf(point.z) <= extent:
+		return
+	# Cave knockback uses the chamber's physics and the expedition's recovery bounds.
+	if is_player_controlled and is_leader and is_instance_valid(GameState.world_node):
+		var cave: Node = GameState.world_node.get("cave_expedition")
+		if is_instance_valid(cave) and cave.is_active():
+			return
+	global_position = Vector3(clampf(point.x, -extent, extent), point.y, clampf(point.z, -extent, extent))
 
 
 func _process_wild_wanderer(delta: float) -> void:

@@ -28,6 +28,7 @@ const KIT_TO_REGION_FOLDER := {
 	"bone_toggles": "06-crown-peaks", "grey_pelt": "06-crown-peaks", "white_stitch": "06-crown-peaks", "wind_wrap": "06-crown-peaks",
 	"ash_dust": "07-embercrest-badlands", "obsidian_cord": "07-embercrest-badlands", "red_hide": "07-embercrest-badlands", "tusk_toggle": "07-embercrest-badlands",
 	"bog_hide": "08-siltfen-marsh", "reed_cloak": "08-siltfen-marsh", "shell_scale": "08-siltfen-marsh", "silt_paint": "08-siltfen-marsh",
+	"deeproot": "round2_cave", "gloomcap": "round2_cave",
 }
 
 const LINEAGE_SKIN := {

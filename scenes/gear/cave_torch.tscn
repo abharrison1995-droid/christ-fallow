@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/cave/cave_entry_and_light/torch_bone_handle.glb" id="1_handle"]
+
+[node name="CaveTorch" type="Node3D"]
+
+[node name="BoneHandle" parent="." instance=ExtResource("1_handle")]
+
+[node name="torch_bone_handle_flame" parent="BoneHandle" index="1"]
+visible = false
+
+[node name="Grip" type="Marker3D" parent="."]
+position = Vector3(0.0, 0.20, 0.0)
+
+[node name="FlameTip" type="Marker3D" parent="."]
+position = Vector3(0.0, 0.60, 0.0)
+
+[editable path="BoneHandle"]
