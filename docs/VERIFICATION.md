@@ -128,6 +128,35 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | `verify_time_harness` | `--time-scale=8` |
 | `benchmark_campaign_frames` | `--scenario=battle`, `battle-30`, `battle-off`, `--fixed-step`, `--warmup=N`, `--samples=N`; run with `-FixedFps 0 -DisableVsync` (or `-Realtime`) for frame times |
 
+## Script catalogue
+
+Every script in [scripts/tools](../scripts/tools/), by how it is used. Names drop the `.gd` suffix.
+
+**Active V1 and core gates.** Run the matching gate set above on every change in their area.
+
+| Area | Scripts |
+|---|---|
+| Gathering and scenery | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate`, `verify_world_economy` |
+| Chieftain and combat | `verify_chieftain_combat`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback`, `verify_combat_wounds`, `verify_npc_melee`, `verify_projectile_impacts`, `verify_first_person_pov`, `verify_equipment_system`, `verify_arena_trials` |
+| Caves | `verify_opening_cavern`, `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence` |
+| Campaign, saves and UI | `verify_campaign_save`, `verify_campaign_ui`, `verify_opening_tutorial` (valley start), `verify_perks_leveling`, `verify_overhaul_progression`, `verify_colony_upkeep`, `verify_diplomacy_leaders`, `verify_audio_system`, `verify_map_fog`, `verify_warband_rally` |
+| Mounts and flight | `verify_mounted_units`, `verify_farming_taming`, `verify_flight`, `verify_flight_pov`, `verify_sky_scouts`, `verify_rival_mounts` |
+| World and simulation | `verify_world_systems`, `verify_travelling_groups`, `verify_distant_colonies`, `verify_raid_types`, `verify_o4b_pacing`, `verify_o4b_pressure`, `verify_overhaul_grounding` |
+| Living systems | `verify_living_tribe`, `verify_living_valley`, `verify_living_wilderness`, `verify_seasonal_festivals`, `verify_long_campaign` |
+
+**Specialized and asset gates.** Run when their system or assets change, or for a release sweep.
+
+| Area | Scripts |
+|---|---|
+| Assets and rigs | `verify_glb_assets`, `verify_valley_assets`, `verify_skinned_lineages`, `verify_crag_born`, `verify_flintmask_scout`, `verify_settlement_assets`, `verify_role_kits`, `verify_o9_building_styles`, `verify_wildcard_promotions` |
+| Terrain, routes and navigation | `verify_crown_ridges`, `verify_phase1_nav`, `verify_overhaul_navigation`, `verify_overhaul_terrain`, `verify_overhaul_layout`, `verify_o4b_reload_navigation`, `verify_o10_crossings`, `verify_river_fish_weir`, `verify_distance_rings` |
+| Input and timing | `verify_o5e_arena_controls`, `verify_time_harness` |
+| Performance and captures | `benchmark_campaign_frames`, `benchmark_simulation`, `capture_overworld_audit`, `capture_hollow_jaw_rollout` |
+
+**Legacy one-off probes and generators.** Kept for reproducing earlier gates; not part of any regression set. `asset_showcase` (scene capture), `audit_river_fords`, `bake_overhaul_heightfield`, `build_g1_gallery`, `build_g2_gallery`, `build_g3_review` (with `o10_g3_manifest.json`), `build_gv_review`, `extract_cave_clips`, `overhaul_layout_drafts`, `overhaul_opening_probe`, and the staged-project lineups `verify_dinosaur_lineup`, `verify_wildcard_models` and `verify_wildlife_lineup`.
+
+**Shared helpers.** Loaded by other scripts and not run directly: `verify_harness` (isolated data check, focus-safe held keys, unit placement and lookup, fixed reaction targets), `time_harness`, `travel_time` and `voice_test_tones`.
+
 ## Known baseline exceptions
 
 These failures reproduce on a clean baseline and are not regressions unless their behaviour changes.

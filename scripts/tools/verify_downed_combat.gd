@@ -4,6 +4,7 @@ extends SceneTree
 const Data = preload("res://scripts/core/game_data.gd")
 const Save = preload("res://scripts/core/campaign_save.gd")
 const Diplomacy = preload("res://scripts/core/diplomacy_conquest_rules.gd")
+const Harness = preload("res://scripts/tools/verify_harness.gd")
 const SLOT := "user://verify_downed_combat.json"
 
 var _state: Node
@@ -39,8 +40,7 @@ func _unmount() -> void:
 
 
 func _run() -> void:
-	var scratch := OS.get_environment("CHRIST_FALLOW_QA_APPDATA").replace("\\", "/").rstrip("/")
-	if scratch.is_empty() or not OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/"):
+	if not Harness.isolated_user_data():
 		push_error("Set APPDATA and CHRIST_FALLOW_QA_APPDATA to isolated campaign data.")
 		quit(1)
 		return
@@ -116,8 +116,7 @@ func _run() -> void:
 
 
 func _place(unit: Node3D, point: Vector3) -> void:
-	unit.global_position = _state.ground_for_overhaul(point)
-	_state.spatial_index.update_unit(unit)
+	Harness.place_unit(_state, unit, point)
 
 
 func _spawn(faction: int, point: Vector3) -> Node:
@@ -140,10 +139,7 @@ func _combat_xp() -> float:
 
 
 func _find(unit_id: int) -> Node:
-	for unit in _state.units_container.get_children():
-		if int(unit.unit_id) == unit_id:
-			return unit
-	return null
+	return Harness.find_unit(_state, unit_id)
 
 
 func _verify_loaded(ally_id: int, enemy_id: int, mode: String) -> void:
@@ -259,9 +255,12 @@ func _verify_rescue_and_expiry(leader: Node, supporter: Node) -> void:
 
 
 func _verify_reactions(leader: Node) -> void:
+	# Fixed stats and controlled damage, with the random hit-stun roll held off so each check sees only the typed
+	# reaction. verify_tactical_combat covers the stun chance with controlled rolls.
 	var target := _spawn(1, _field + Vector3(14.0, 0.0, 5.0))
+	Harness.steady_reaction_target(target)
 	var max_hp: float = target.max_hp
-	_hit(target, leader, "STONE_SPEAR", max_hp * 0.25)
+	_reaction_hit(target, leader, "STONE_SPEAR", max_hp * 0.25)
 	_check(target.hit_movement_multiplier() == 0.65 and not target.is_staggered(),
 		"A clean stab pins movement without a full stagger")
 	var combat := load("res://scripts/entities/unit_combat_ai.gd") as Script
@@ -279,18 +278,26 @@ func _verify_reactions(leader: Node) -> void:
 	_check(target.hit_movement_multiplier() == 1.0, "The transient stab pin expires")
 	target.heal(max_hp)
 	var blunt_force := max_hp * 0.48
-	_hit(target, leader, "WAR_CLUB", blunt_force)
+	_reaction_hit(target, leader, "WAR_CLUB", blunt_force)
 	_check(target.is_staggered() and target._stagger_remaining >= 0.30 and target._animator._damage_heavy,
 		"A heavy blunt blow staggers for %.2fs and uses the heavy reaction" % target._stagger_remaining)
 	target._physics_process(0.65)
 	target.heal(max_hp)
-	_hit(target, leader, "OBSIDIAN_CLEAVER", max_hp * 0.35)
+	_reaction_hit(target, leader, "OBSIDIAN_CLEAVER", max_hp * 0.35)
 	_check(not target.is_staggered() and target._animator.is_taking_damage() and not target._animator._damage_heavy,
 		"A slash with no knockback roll uses the light flinch")
 	target.equip_loadout("STONE_SPEAR", "PELT_MANTLE")
-	target.heal(target.max_hp)
-	_hit(target, leader, "WAR_CLUB", blunt_force)
+	Harness.steady_reaction_target(target)
+	_reaction_hit(target, leader, "WAR_CLUB", blunt_force)
 	_check(not target.is_staggered(), "Pelt Mantle mitigation keeps the same blunt attack below the stagger threshold")
+
+
+func _reaction_hit(target: Node, attacker: Node, weapon_id: String, amount: float) -> void:
+	var before: float = target.hp
+	_hit(target, attacker, weapon_id, amount)
+	print("INFO reaction %s %.1f on max_hp %.1f armor %.1f (%s, %s): lost %.1f, pinned %.2fs, stagger %.2fs, stun %.2fs" % [
+		weapon_id, amount, target.max_hp, target.armor, target.equipped_weapon_id, target.equipped_armor_id,
+		before - target.hp, target._pinned_remaining, target._stagger_remaining, target._stun_remaining])
 
 
 func _verify_training() -> void:

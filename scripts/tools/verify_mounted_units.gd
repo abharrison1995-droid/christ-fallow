@@ -2,6 +2,7 @@ extends SceneTree
 ## O11 live cavalry and husbandry through the Colony drawer, squad AI, midnight and v5.
 
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const Harness = preload("res://scripts/tools/verify_harness.gd")
 const Upkeep = preload("res://scripts/core/colony_upkeep.gd")
 const Save = preload("res://scripts/core/campaign_save.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
@@ -27,9 +28,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var scratch := OS.get_environment("CHRIST_FALLOW_QA_APPDATA").replace("\\", "/").rstrip("/")
-	if not _check(not scratch.is_empty() and OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/")
-			and RenderingServer.get_rendering_device() != null, "Isolated campaign data and Forward+"):
+	if not _check(Harness.isolated_user_data() and RenderingServer.get_rendering_device() != null,
+			"Isolated campaign data and Forward+"):
 		quit(1)
 		return
 	_state = root.get_node("GameState")
@@ -1059,23 +1059,11 @@ func _verify_player_mount_recovery(player: Node, leader: CharacterBody3D, animal
 
 
 func _hold(code: Key, pressed: bool) -> void:
-	if pressed:
-		_held[code] = true
-	else:
-		_held.erase(code)
-	var event := InputEventKey.new()
-	event.keycode = code
-	event.pressed = pressed
-	Input.parse_input_event(event)
+	Harness.hold_key(_held, code, pressed)
 
 
 func _keep_held_keys() -> void:
-	for code: Key in _held:
-		if not Input.is_key_pressed(code):
-			var event := InputEventKey.new()
-			event.keycode = code
-			event.pressed = true
-			Input.parse_input_event(event)
+	Harness.keep_held_keys(_held)
 
 
 func _mounted_warrior(species: String, point: Vector3) -> CharacterBody3D:
