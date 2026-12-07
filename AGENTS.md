@@ -40,18 +40,20 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `animal_raid_director.gd` · `nomadic_raid_director.gd` · `raid_parley_rules.gd` · `festival_system.gd` · `arena_rules.gd` · `shrine_rules.gd` — Raids, parley tribute, festivals, bouts and rituals.
 - `sound_manager.gd` · `systems/regional_ambience.gd` · `ui/preferences.gd` · `terrain_footsteps.gd` · `overhaul_terrain_appearance.gd` — Cues, ambience beds, settings and keybinds, footfalls and the snow mask.
 - `gathering_rules.gd` · `player_gathering.gd` — Interact eligibility; swing-harvested player nodes (`pn:<n>`). `GameState.harvest_player_node()` is the single harvest authority.
-- `systems/solid_props.gd` — The Chieftain-only solid layer (16), streamed dressing bodies, the walker grid (`steer`, `clearance`) and Build footprint checks.
+- `systems/solid_props.gd` — The Chieftain-only solid layer (16), streamed dressing bodies, the walker grid (`steer`, `clearance`), node body registration and standing state, and Build footprint checks (`footprint_obstruction`).
 
 ### World and actors (`systems/`, `core/`, `entities/`)
 
-- `systems/world_generator.gd` · `core/world_placement.gd` · `systems/world_sites.gd` — Population, teardown, terrain, seeded sites and cave mouths.
+- `systems/world_generator.gd` · `systems/world_spawners.gd` · `core/world_placement.gd` · `systems/world_sites.gd` — Population, teardown, terrain, seeded sites and cave mouths; wildlife, apex, winter and daily-wanderer spawns.
 - `systems/cave_expedition.gd` and `systems/hollow_jaw_{layout,bear,dressing,fauna}.gd` — Hollow Jaw: isolated interior, Hand.L torch loan, guardian, dressing, wildlife and v5 restore.
 - `systems/opening_cavern.gd`, `systems/opening_cavern_{layout,foes}.gd` · `systems/cave_shell.gd` — The Waking Hollow and the shared Splitstone shell. `GameState.active_interior()` routes queries to the live interior.
+- `systems/cave_interior_common.gd` — Both interiors' teleport and spatial sync, safe exterior search, rock rays and ground aim.
 - `systems/festival_dressing.gd` · `systems/festival_cutscene.gd` · `systems/seasonal_surface.gd` · `systems/settlement_props.gd` — Festival props and camera, seasonal art, landmarks, winter encounters and dressing clearance.
 - `core/spatial_index.gd` · `core/valley_navigation.gd` · `core/overhaul_navigation.gd` · `core/overhaul_ground_motion.gd` — Spatial caches, obstacles, routes and ground movers.
 - `systems/faction_controller.gd` · `core/colony_simulation.gd` · `core/colony_abstract_combat.gd` · `core/travelling_groups.gd` — Live and distant rivals, raids, trade and scouts.
 - `entities/human_unit.gd` and `unit_combat_ai.gd`, `tactical_combat.gd`, `unit_ai_routines.gd`, `unit_stats.gd`, `npc_brain.gd`, `human_unit_visuals.gd`, `human_unit_serialization.gd` — Unit lifecycle, combat, work, stats, needs, rigs and snapshots.
-- `entities/player_controller.gd` — Chieftain input, movement, cave movement, interactions, melee and harvest sweeps, throws and the Hunting Bow (`hunting_bow_pose.gd`).
+- `entities/player_controller.gd` — Chieftain input, movement, cave movement, mounts, flight, throws and the Hunting Bow (`hunting_bow_pose.gd`).
+- `entities/player_interaction.gd` · `entities/player_combat_sweep.gd` — Interact routing, prompts and unit inspection; melee and harvest sweep contact, cleave targets and the first-person aim point.
 - `entities/player_build_mode.gd` · `entities/player_camera_rig.gd` · `ui/equipment_controls.gd` — Blueprints and footprint refusal; cameras; the six-slot armory.
 - `entities/wildlife_entity.gd` · `wildlife_ecology.gd` · `wildlife_husbandry.gd` · `core/regional_wildlife_catalog.gd` · `entities/building_entity.gd` — Wildlife, taming, the species catalogue, and building stages.
 - `entities/ground_riding.gd` · `mounted_steering.gd` · `mounted_combat.gd` · `flight_controller.gd` · `scout_autopilot.gd` · `core/mounted_records.gd` · `core/air_routes.gd` · `core/rival_mounts.gd` — Saddles, steering, mounted hits, flight, scouting and off-camera mounts.
@@ -66,7 +68,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 ### Verification
 
-Verifiers live in `tools/`. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
+Verifiers live in `tools/`; `tools/verify_harness.gd` holds their shared static helpers. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
 
 ## Godot 4.3 & repo engineering conventions
 

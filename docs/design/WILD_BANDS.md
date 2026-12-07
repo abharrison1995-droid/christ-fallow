@@ -2,32 +2,32 @@
 
 > Regional untamed tribespeople: tickets W0–W5, Jobs 8, 9 and 12. Split from the V1 additions plan on 7 Dec 2026. Order, owners and gates live in the [V1 queue](../V1_QUEUE.md).
 >
-> Line references such as `file.gd:123` were taken at baseline `8b9adb0` and have drifted; search for the named function or constant.
+> Code references name the file and symbol. They were resolved at baseline `8b9adb0` and point to the modules split out before Job 4 (7 Dec 2026).
 
 ## What exists and what's missing
 
 ### 1F. Wild Bands (regional untamed tribespeople)
 
 **What exists:**
-- **Wild tribespeople already work end to end.** They are faction `-1` units with `feral_state` `"roaming"` (`feral_recruitment.gd:15`, `:57`). Food offers (`:168`), subdue (`:231`), captives and joining (`:445`) all work, and v5 saves them (`campaign_save.gd:883`).
-- **Spawner:** `world_generator.gd:916` `spawn_daily_wanderers(day)`.
+- **Wild tribespeople already work end to end.** They are faction `-1` units with `feral_state` `"roaming"` (`feral_recruitment.gd` `VALID_STATES`, `is_wild_feral()`). Food offers (`offer_food()`), subdue (`subdue_feral()`), captives and joining (`_complete_join()`) all work, and v5 saves them (`campaign_save.gd` `_unpack_unit()`).
+- **Spawner:** `world_spawners.gd` `spawn_daily_wanderers(day)`.
   - Day 1 places 6 near camp 0 on the valley start. The Waking Hollow start skips them.
-  - Each later day adds 2 in an outward ring (`world_placement.gd:109`, up to 2450 m), at least 90 m from colonies.
-  - The day-2+ lineage is a uniform random pick from `PLAYABLE_LINEAGES` (`:928`). It ignores the region.
-  - Spawning stops when `get_faction_units(-1)` reaches 24 (`:925`).
+  - Each later day adds 2 in an outward ring (`world_placement.gd` `wanderer_range()`, up to 2450 m), at least 90 m from colonies.
+  - The day-2+ lineage is a uniform random pick from `PLAYABLE_LINEAGES`. It ignores the region.
+  - Spawning stops when `get_faction_units(-1)` reaches 24.
 - **Regional looks already exist,** but they are tied to lineage, not location.
-  - Faction `-1` gets a regional whole-body outfit (`human_unit_visuals.gd:96`).
-  - `outfit_kit` comes from `LINEAGE_KITS[lineage]` (`generations_system.gd:33-42`, `:71`, `:84`). Each lineage's four kits map to one region slug (`crag_born_trial.gd:9-18`): Stalker→Sunbough forest, Swift-Kin→Reedwater shore, Crag-Born→Earthroot highlands, Ash Walker→Splitstone canyon, Goliath→Embercrest badlands, Fen Tidal→Siltfen marsh, `CAVEMAN_KITS`→Crown peaks, `BASELINE_KITS`→Awakening valley.
-  - A third of spawns also get a region-aware curated outfit from their spawn point (`generations_system.gd:24-27`, `:88-93`).
-  - Region IDs come from `overhaul_world_layout.gd:54` `region_at`: `home`, `forest`, `shore`, `ridge`, `canyon`, `peaks`, `badlands`, `marsh`.
-- **Ambient clips already exist.** `relax_activity` drives the animation (`human_unit_visuals.gd:830`).
-  - GA clips: `Relax_Chat`, `Relax_SitFire`, `Relax_Sleep`, `Relax_Eat`, `Relax_Stretch`, `Work_Harvest`, `Stealth_CrouchIdle` (`skinned_tribesman_trial.gd:649-677`).
+  - Faction `-1` gets a regional whole-body outfit (`human_unit_visuals.gd` `_rebuild_visual()`).
+  - `outfit_kit` comes from `LINEAGE_KITS[lineage]` (`generations_system.gd` `LINEAGE_KITS`, `pick_outfit_kit()`, `initialize_profile()`). Each lineage's four kits map to one region slug (`crag_born_trial.gd` `KIT_TO_REGION_SLUG`): Stalker→Sunbough forest, Swift-Kin→Reedwater shore, Crag-Born→Earthroot highlands, Ash Walker→Splitstone canyon, Goliath→Embercrest badlands, Fen Tidal→Siltfen marsh, `CAVEMAN_KITS`→Crown peaks, `BASELINE_KITS`→Awakening valley.
+  - A third of spawns also get a region-aware curated outfit from their spawn point (`generations_system.gd` `CURATED_BY_REGION`, `initialize_profile()`).
+  - Region IDs come from `overhaul_world_layout.gd` `region_at`: `home`, `forest`, `shore`, `ridge`, `canyon`, `peaks`, `badlands`, `marsh`.
+- **Ambient clips already exist.** `relax_activity` drives the animation (`human_unit_visuals.gd` `update_procedural_animation()`).
+  - GA clips: `Relax_Chat`, `Relax_SitFire`, `Relax_Sleep`, `Relax_Eat`, `Relax_Stretch`, `Work_Harvest`, `Stealth_CrouchIdle` (`skinned_tribesman_trial.gd` `_resolve_clip()`).
   - Village clips: `emote_cheer`, `shelter_rain`, `shiver_cold` (`:34-40`).
-  - `NPCBrain` already picks and pairs `RELAX_TALK/LISTEN/SIT/EAT/STRETCH` for faction units (`npc_brain.gd:67-200`).
-- **Proximity streaming exists for wildlife** (`wildlife_entity.gd:77`, 210 m).
+  - `NPCBrain` already picks and pairs `RELAX_TALK/LISTEN/SIT/EAT/STRETCH` for faction units (`npc_brain.gd` `tick_needs()` `choose_relax_activity()` `run_relaxation_routine()`).
+- **Proximity streaming exists for wildlife** (`wildlife_entity.gd` `REGIONAL_VISUAL_LOAD_DIST_SQ`, 210 m).
 
 **What's missing:**
-- **Behaviour is unnatural.** A roaming wild unit only circles its home point 3.85 m out at 42% speed (`unit_combat_ai.gd:83-94`). It stops and faces the leader inside 14 m. It never forages, sits, sleeps, talks or reacts to weather, and never uses `NPCBrain`.
+- **Behaviour is unnatural.** A roaming wild unit only circles its home point 3.85 m out at 42% speed (`unit_combat_ai.gd` `process_wild_wanderer()`). It stops and faces the leader inside 14 m. It never forages, sits, sleeps, talks or reacts to weather, and never uses `NPCBrain`.
 - **No regional natives.** There is no region→lineage table, no Peaksmen lineage, and no seeded per-region band placement.
 - **No group identity.** There is no `band_id`, band home, band fire or member pairing.
 - **The cap counts every faction `-1` unit.** Persistent bands would fill it and stop the daily wanderers entirely.
@@ -57,7 +57,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
   - `LINEAGE_KITS` uses `CAVEMAN_KITS`, the Crown peaks outfits.
   - Until W5 delivers the Peaksmen bodies, `LINEAGE_KEYS` points at the `caveman` bodies.
   - It is not `is_caveman`, so it uses the wanderer AI, not the feral-caveman AI.
-  - A `GameData` flag keeps Peaksmen out of the creator list until W5. The day-2 wanderer draws already range over `PLAYABLE_LINEAGES` (`world_generator.gd:928`). Adding an entry changes only the lineage drawn, not the number of draws, and W0 overrides it by region anyway.
+  - A `GameData` flag keeps Peaksmen out of the creator list until W5. The day-2 wanderer draws already range over `PLAYABLE_LINEAGES` (`world_spawners.gd` `spawn_daily_wanderers()`). Adding an entry changes only the lineage drawn, not the number of draws, and W0 overrides it by region anyway.
   - Check that portraits and the Inspector fall back cleanly.
 - **Band records:** each band is a record in `GameState`: `id`, `region`, `home`, `disposition`, `level`, `target_size`, `members` and `reform_day`.
   - Each member entry holds `unit_id` when live, plus lineage, gender, appearance seed, kit, level and HP.
@@ -125,7 +125,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Files:** `wild_bands.gd`, `game_state.gd` (`_on_new_day`), `colony_simulation.gd`, `faction_controller.gd`, `world_history.gd`.
 - **Lanes:** S, plus R for a takeover in sight.
 
-**W4 — `verify_wild_bands.gd`.**
+**W4 — `verify_wild_bands.gd` (new).**
 - **Placement:** the same seed gives the same sites, natives, kits and dispositions. Every region, home included, has 6 bands at least 150 m apart, one per sector. Home bands have 2–3 members and stay clear of camp 0 and the Waking Hollow mouth. The peaks have Peaksmen. About 20% of the outer bands are hostile across seeds, and no home band is.
 - **Spacing:** placement keeps clear of colonies, sites and deep water.
 - **Materialising:** bands come and go with distance, never duplicate a member, and never send back someone in combat or being offered food.

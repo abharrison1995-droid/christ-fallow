@@ -2,7 +2,7 @@
 
 > Co-op tickets N0–N6 (Jobs 22–26) and combat feel K0–K1 (Job 27). The transport prototype is in [COOP_TRANSPORT_SPIKE.md](COOP_TRANSPORT_SPIKE.md). Split from the V1 additions plan on 7 Dec 2026. Order, owners and gates live in the [V1 queue](../V1_QUEUE.md).
 >
-> Line references such as `file.gd:123` were taken at baseline `8b9adb0` and have drifted; search for the named function or constant.
+> Code references name the file and symbol. They were resolved at baseline `8b9adb0` and point to the modules split out before Job 4 (7 Dec 2026).
 
 ## What exists and what's missing
 
@@ -16,7 +16,7 @@
 - 38 uses of `is_player_controlled`
 - About 118 checks for faction 0
 
-Every squad command selects from all faction-0 warriors (`combat_command_system.gd:90-96`), and Follow, Hold and Rally all anchor on the one leader.
+Every squad command selects from all faction-0 warriors (`combat_command_system.gd` `_selected_squad()`), and Follow, Hold and Rally all anchor on the one leader.
 
 **Missing:** everything. That covers transport, player slots, a commander on each unit, host-authoritative actions, replication, reconnect, and co-op rules.
 
@@ -70,13 +70,13 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 **N1 — Player slots and commander (safe in solo).**
 - **Unit field:** `commander_slot`, default 1.
 - **Faction slots:** faction 0 gets `player_slots`, where slot 2 holds `{unit_id, token_hash, name}`. The client keeps its token in its own Preferences; slots never key on a connection ID.
-- **Commands:** `_selected_squad()` (`combat_command_system.gd:90`) filters by slot. Follow, Hold and Rally anchor on that commander. Warhorn militia stays with slot 1.
+- **Commands:** `_selected_squad()` (`combat_command_system.gd`) filters by slot. Follow, Hold and Rally anchor on that commander. Warhorn militia stays with slot 1.
 - **Transfer:** an explicit Transfer action in the Inspector and Roster.
 - **Save risk:** medium. Optional fields; when missing, everything belongs to slot 1.
 - **Acceptance:** S two-slot solo harness where orders from one slot never reach the other's units.
 
 **N2 — Host-authority seams.**
-- **Interiors per actor:** `GameState.active_interior()` (`game_state.gd:332`) assumes one player. Route per actor through `interior_at()`. The torch loan, cave camera, map focus and `is_world_held()` must handle two players: the world is held only while every player is inside the Waking Hollow.
+- **Interiors per actor:** `GameState.active_interior()` (`game_state.gd` `active_interior()`) assumes one player. Route per actor through `interior_at()`. The torch loan, cave camera, map focus and `is_world_held()` must handle two players: the world is held only while every player is inside the Waking Hollow.
 - **Audit:** sort the 71 `get_faction_leader(0)` calls into "the Chieftain" and "any player character".
 - **Routing:** send world actions (harvest, place, interact, attack intent, orders) through GameState functions that take an actor or slot.
 - **Remote input:** add a remote-input controller on the host for P2.

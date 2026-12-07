@@ -103,9 +103,9 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 
 | Area | Suites |
 |---|---|
-| Controller, combat or Chieftain visuals | `verify_chieftain_combat`, `verify_first_person_pov`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback` |
-| Caves (Hollow Jaw and the Waking Hollow) | `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence`, `verify_opening_cavern` |
-| Gathering, scenery and placement | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate` |
+| Controller, combat or Chieftain visuals (`player_controller.gd`, `player_interaction.gd`, `player_combat_sweep.gd`) | `verify_chieftain_combat`, `verify_first_person_pov`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback` |
+| Caves (Hollow Jaw, the Waking Hollow, `cave_interior_common.gd`) | `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence`, `verify_opening_cavern` |
+| Gathering, scenery and placement (`player_gathering.gd`, `solid_props.gd`, `world_generator.gd`, `world_spawners.gd`) | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate`, plus `verify_world_systems` for spawns |
 | Saves and UI | `verify_campaign_save`, `verify_campaign_ui` (default and `--large-ui`) |
 | Mounts and flight | `verify_mounted_units`, `verify_farming_taming`, `verify_flight`, `verify_flight_pov`, `verify_sky_scouts`, `verify_rival_mounts` |
 | World and simulation | `verify_world_systems`, `verify_world_economy`, `verify_travelling_groups`, `verify_distant_colonies`, `verify_raid_types`, `verify_o4b_pacing` |
@@ -163,7 +163,7 @@ These failures reproduce on a clean baseline and are not regressions unless thei
 
 - **Driver crashes.** Runs that exit `-1073741819` after `error -10` lines in `godot.log` came from the development PC's 2021 AMD Vulkan driver. It was updated on 7 Dec 2026 (31.0.21927.6001, Vulkan 1.3.260). If they return, check the driver before the game code and rerun.
 - **`verify_warband_rally`** exits `0` with all 50 checks and can log Vulkan buffer allocation errors while its render loop is disabled for reload.
-- **`verify_downed_combat`** flaked on its clean-stab movement pin and Pelt Mantle stagger thresholds, which depended on random unit stats (3 of 8 baseline runs failed). See the [downed combat follow-up](REFACTOR.md#downed-combat-follow-up).
+- **`verify_downed_combat`** flaked on its clean-stab movement pin and Pelt Mantle stagger thresholds (3 of 8 runs on `c1c28de`, 2 of 3 on `2c97a60`) because of random spawn stats and the random hit-stun roll. Fixed in the verifier at `9bd0f19`; it passed 3 of 3 since. See the [downed combat follow-up](REFACTOR.md#downed-combat-follow-up).
 - **`verify_world_systems`** "A chieftain Charge order lets the live warband hit a shrine raider" fails intermittently on the clean `c1c28de` baseline.
 - **`verify_living_tribe`** fails "All 64 elder portraits resolve".
 - **`verify_opening_tutorial`** stops at the Shaman Shack step.

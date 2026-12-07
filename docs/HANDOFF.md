@@ -3,7 +3,8 @@
 ## Resume development
 
 - **Branch:** local `overhaul`, ahead of `origin/overhaul`. Commits stay local. `git merge-base --is-ancestor overhaul-o0 overhaul` must exit `0`.
-- **Last feature commits:** V1 Jobs 1–3 (`c126110`, `7f41d45`, `90ac30e`), the large-mount stall fixes (`51af373`, `2fb9179`) and the verifier focus fix (`d9772a2`). The pre-Job 4 cleanup and refactor follows them.
+- **Last feature commits:** V1 Jobs 1–3 (`c126110`, `7f41d45`, `90ac30e`), the large-mount stall fixes (`51af373`, `2fb9179`) and the verifier focus fix (`d9772a2`).
+- **Pre-Job 4 cleanup and refactor (Job 7a, delivered early):** `2c97a60` docs, `9bd0f19` deterministic downed combat and the verifier harness, `45da2be` PlayerController split, `93e0307` world spawners and SolidProps footprints, `d4d0607` shared cave helpers, then the docs reconciliation. Behaviour is unchanged; the full gate is in [REFACTOR.md](REFACTOR.md#v1-refactor-before-wild-bands). Job 7a's post-Job 7 re-check remains.
 - **Active work:** the [V1 queue](V1_QUEUE.md). The next feature job is **Job 4, Cavern Phase 3** (Bone-Tooth and his loot). Each job's brief links its track spec under [design](design/).
 - **Owner actions outside the queue:** playtest the Waking Hollow Phase 2 ([Job 3 review](reviews/JOB_3_WAKING_HOLLOW_REVIEW.md)) and mark the Owner column of the [6R audit matrix](design/6R_AUDIT_MATRIX.md) ([Job 2 review](reviews/JOB_2_OVERWORLD_AUDIT_REVIEW.md)).
 
@@ -32,7 +33,7 @@ O0–O18 and the Post-O16 Tracks A–D are complete: Crown Ridges, GV, G3, O10, 
 
 ## Verified baseline
 
-The current gameplay baseline is the Job 1–3 verification recorded in the [V1 queue](V1_QUEUE.md#delivered-jobs) and the track specs. Known failures that reproduce on a clean checkout are listed in [Known baseline exceptions](VERIFICATION.md#known-baseline-exceptions). O10 frame budgets are in [Performance](PERFORMANCE.md#o10-w30-frame-budget).
+The current gameplay baseline is the Job 1–3 verification recorded in the [V1 queue](V1_QUEUE.md#delivered-jobs) and the track specs, re-run after the refactor on `d4d0607` (16 cases, all green; see [REFACTOR.md](REFACTOR.md#v1-refactor-before-wild-bands)). Known failures that reproduce on a clean checkout are listed in [Known baseline exceptions](VERIFICATION.md#known-baseline-exceptions). O10 frame budgets are in [Performance](PERFORMANCE.md#o10-w30-frame-budget).
 
 ## Continuing on another device
 

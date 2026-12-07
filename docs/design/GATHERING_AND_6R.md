@@ -2,7 +2,7 @@
 
 > Tickets R0–R4 and G0–G5, Jobs 1, 2, 5, 16, 17 and 18. Split from the V1 additions plan on 7 Dec 2026. Order, owners and gates live in the [V1 queue](../V1_QUEUE.md).
 >
-> Line references such as `file.gd:123` were taken at baseline `8b9adb0` and have drifted; search for the named function or constant.
+> Code references name the file and symbol. They were resolved at baseline `8b9adb0` and point to the modules split out before Job 4 (7 Dec 2026).
 
 ## What exists and what's missing
 
@@ -10,11 +10,11 @@
 
 | Exists | Where |
 |---|---|
-| Seasonal tree and berry swaps, 8 seasonal deposits, winter mammoth and rhino | `seasonal_surface.gd:5-29`, `world_generator.gd:628-679`, `:715-734` |
-| Winter encounters placed once per year, 56 m from the ridge and peaks outposts | `world_generator.gd:715-734` (`winter_encounter_year`) |
+| Seasonal tree and berry swaps, 8 seasonal deposits, winter mammoth and rhino | `seasonal_surface.gd` `PICKS` `DEPOSITS` `WINTER_TYPES`, `world_generator.gd` `_spawn_seasonal_sites()` `_refresh_season()`, `world_spawners.gd` `spawn_winter_encounters()` |
+| Winter encounters placed once per year, 56 m from the ridge and peaks outposts | `world_spawners.gd` `spawn_winter_encounters()` (`winter_encounter_year`) |
 | Snow mask and snow footsteps from shared coverage | `overhaul_terrain_appearance.gd`, `terrain_footsteps.gd` (Phase 6 review item 2) |
 | Regional ambience beds and crossfades | `regional_ambience.gd` |
-| Prop clearance rechecked after construction and restore | `world_generator.gd:682-712`, `settlement_props.gd` |
+| Prop clearance rechecked after construction and restore | `world_generator.gd` `refresh_settlement_props_around()` `refresh_all_settlement_props()`, `settlement_props.gd` |
 | Repeatable capture pattern | `capture_hollow_jaw_rollout.gd`, `benchmark_campaign_frames.gd` |
 
 **Missing:** a same-seed overworld audit harness. Nothing captures a settlement, a gather site, a snow boundary and a mounted route in both views and all four seasons, with matched frame times. There is also no keep/rework/remove record for the Phase 6 assets.
@@ -23,15 +23,15 @@
 
 | Exists | Where |
 |---|---|
-| Interact grants yield for TREE, STONE, FLINT and BERRY_BUSH with no depletion, 0.45 s cooldown | `player_controller.gd:2064-2114` |
-| A nearby resource can block the feral food offer through the `closer_resource` check | `player_controller.gd:2049-2056` |
-| Shared eligibility for the guide and Interact | `gathering_rules.gd:5-23` |
-| Resource nodes are anonymous, have no collider, aren't saved and regenerate from the seed | `world_generator.gd:587-614`, `:783-822` |
-| NPC workers, rival factions, colony simulation, wildlife cover and the cave all read the same nodes | `unit_ai_routines.gd:470-506`, `:745-766`, `faction_controller.gd:263`, `colony_simulation.gd:1318`, `wildlife_ecology.gd:63-76`, `cave_expedition.gd:1657` |
-| Swing sweep inside the contact window, with per-swing `hit_ids`, rock glance and line-of-sight ray | `player_controller.gd:1390-1396`, `:1452-1506` |
-| Seasonal swap shows and hides every child of a resource node | `seasonal_surface.gd:55-57` (this would un-hide a felled stage) |
-| Sleep advances the day through `_on_new_day` | `daily_cycle.gd:137-148`, `game_state.gd:677` |
-| Special deposits: one-time signature sample, seasonal claims, obsidian cache | `game_state.gd:1149-1199`, `player_controller.gd:1944` |
+| Interact grants yield for TREE, STONE, FLINT and BERRY_BUSH with no depletion, 0.45 s cooldown | `player_interaction.gd` `try_interact_or_harvest()` |
+| A nearby resource can block the feral food offer through the `closer_resource` check | `player_interaction.gd` `try_interact_or_harvest()` |
+| Shared eligibility for the guide and Interact | `gathering_rules.gd` `HARVESTABLE_NODE_TYPES` `can_harvest()` |
+| Resource nodes are anonymous, have no collider, aren't saved and regenerate from the seed | `world_generator.gd` `_spawn_resources_and_caves()`, `_spawn_resource_cluster()` `_dry_spawn_point()` `_spawn_resource_node()` |
+| NPC workers, rival factions, colony simulation, wildlife cover and the cave all read the same nodes | `unit_ai_routines.gd` `_run_gatherer_work()`, `find_nearest_resource_node()`, `faction_controller.gd` `_process_caveman_faction()`, `colony_simulation.gd` `_measure_nodes()`, `wildlife_ecology.gd` `is_in_cover()`, `cave_expedition.gd` `_pilot_cave()` |
+| Swing sweep inside the contact window, with per-swing `hit_ids`, rock glance and line-of-sight ray | `player_controller.gd` `_update_chieftain_combat()`, `player_combat_sweep.gd` `sweep_chieftain_weapon()` `try_swing_contact()` |
+| Seasonal swap shows and hides every child of a resource node | `seasonal_surface.gd` `swap_resource()` (this would un-hide a felled stage) |
+| Sleep advances the day through `_on_new_day` | `daily_cycle.gd` `execute_sleep_transition()`, `game_state.gd` |
+| Special deposits: one-time signature sample, seasonal claims, obsidian cache | `game_state.gd` `collect_seasonal_deposit()` `collect_signature_sample()` `get_perk_rank()`, `player_interaction.gd` `try_interact_or_harvest()` |
 
 **Missing:**
 - Swing-based harvesting
@@ -80,13 +80,13 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Acceptance:** R (capture sheet) and O (matrix signed off).
 
 **R1 — One route across four seasons.**
-- **Files:** `seasonal_surface.gd`, `overhaul_terrain_appearance.gd`, `terrain_footsteps.gd`, `regional_ambience.gd`, `world_generator.gd:667-679`.
+- **Files:** `seasonal_surface.gd`, `overhaul_terrain_appearance.gd`, `terrain_footsteps.gd`, `regional_ambience.gd`, `world_generator.gd` `_refresh_season()`.
 - **Preserve:** the Phase 6 review item 2 snow and footstep contact precedence.
 - **Save risk:** none.
 - **Acceptance:** S `verify_living_wilderness`, `verify_audio_system`, `verify_overhaul_terrain`. R before/after captures, and frame-time difference within noise.
 
 **R2 — Winter encounters review.**
-- **Files:** `world_generator.gd:715-734`, `seasonal_surface.gd:28-29`, `weather_system.gd` (`promote_rare_alpha`).
+- **Files:** `world_spawners.gd` `spawn_winter_encounters()`, `seasonal_surface.gd` `WINTER_TYPES` `WINTER_REGIONS`, `weather_system.gd` (`promote_rare_alpha`).
 - **Scope:** route predictability, scale, readability and approach.
 - **Save risk:** low. `winter_encounter_year` stays unchanged, and the Phase 6 review item 5 restore must keep working.
 - **Acceptance:** S `verify_living_wilderness` (winter warm and cold restore, no duplicates next winter). R captures.
@@ -105,7 +105,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **New file:** `scripts/core/player_gathering.gd`, a stateless helper. It defines node classes, hits, yields, respawn hours and stable IDs `"pn:<n>"` from the dedicated random stream.
 - **New authority:** `GameState.harvest_player_node(node_id, harvester, tool_id) -> Dictionary`. It decrements and grants atomically, so a second claim on the last yield returns nothing. The co-op slice reuses it later.
 - **World generator:** spawns exactly one player tree and one player rock near camp 0 for the spike, and marks every existing node `npc_only`.
-- **NPC-side exclusions:** player nodes are left out of `unit_ai_routines.gd:745`, `faction_controller.gd:263` and `colony_simulation.gd:1318`. Felled nodes no longer count as cover in `wildlife_ecology.gd:63`.
+- **NPC-side exclusions:** player nodes are left out of `unit_ai_routines.gd` `find_nearest_resource_node()`, `faction_controller.gd` `_process_caveman_faction()` and `colony_simulation.gd` `_measure_nodes()`. Felled nodes no longer count as cover in `wildlife_ecology.gd` `is_in_cover()`.
 - **Save risk: medium.** Adds an optional v5 key `player_resource_nodes` of the form `{id: {hits_left:int, respawn_at_hour:float}}`.
   - Validate ID format and known IDs, and require finite, non-negative numbers.
   - A missing key means every node is full.
@@ -114,7 +114,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Acceptance:** S new checks in `verify_campaign_save` (legacy file loads, malformed key refused).
 
 **G1 — Swing contact for harvesting.**
-- **Hook:** add `_sweep_harvest_nodes(origin, before, blade)` as a sibling pass inside `_sweep_chieftain_weapon` (`player_controller.gd:1452`).
+- **Hook:** add `_sweep_harvest_nodes(origin, before, blade)` as a sibling pass inside `_sweep_chieftain_weapon` (`player_combat_sweep.gd`).
   - Skip it for arena combatants, while the cave is active, and while mounted.
   - Hit-test proxies with Geometry3D: a trunk cylinder for trees and a sphere for rocks. Add no physics bodies and no nav changes.
   - Cast a line-of-sight ray on mask 1 from the chest.
@@ -123,21 +123,21 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Never** route through `UnitCombatAI.apply_melee_damage`.
 - **Tools:** fists harvest at one-third power (12 punches to fell a tree, 15 to break a rock), with a lighter impact and recoil. Clubs, spears and axes harvest at full power.
 - **Gating:** check exhaustion with `DailyCycle.can_perform_progression_action`. Raise `tutorial_harvest_count` and the solo harvest XP only on a granted yield.
-- **Inspect fix:** in layout A first person, `_begin_directional_attack` (`:1245`) inspects a unit when it finds no cleave target. An aimed player node must count as a target there.
+- **Inspect fix:** in layout A first person, `_begin_directional_attack` (`player_controller.gd`) inspects a unit when it finds no cleave target. An aimed player node must count as a target there.
 - **Save risk:** none beyond G0.
 - **Acceptance:** S (in G4). Re-run `verify_chieftain_combat`, `verify_first_person_pov`, `verify_cave_expedition` and `verify_shrine_encounter`.
 
 **G2 — Split Interact and the guide.**
 - **Interact:** remove TREE, STONE and FLINT harvesting from the Interact path (`:2063-2113`) and drop the `closer_resource` check (`:2048-2055`), so a tree can't take Interact away from an NPC.
 - **Eligibility:** split `Gathering.can_harvest` into `can_hand_collect` (berries, loose pickups, signature and seasonal deposits) and `can_swing_harvest`.
-- **Guide:** update `awakening_guide.gd:158-181` targets and hints, for example "Swing at a tree with a club or spear".
-- **Prompts:** update the HUD prompts and fix the stale launch message at `game_state.gd:494`.
+- **Guide:** update `awakening_guide.gd` `get_objective_target()` targets and hints, for example "Swing at a tree with a club or spear".
+- **Prompts:** update the HUD prompts and fix the stale launch message at `game_state.gd` `start_new_campaign()`.
 - **Save risk:** low. Old `tutorial_harvest_count` values are still valid.
 - **Acceptance:** S `verify_opening_tutorial`, `verify_living_wilderness` (eligibility cases), and `verify_campaign_ui`.
 
 **G3 — Felling, depletion and respawn presentation.**
 - **Stages:** a tree shakes, topples and leaves a stump. A rock shrinks through its stages.
-- **Season swap:** `swap_resource` (`seasonal_surface.gd:37-66`) must respect the depleted state, because it currently un-hides children.
+- **Season swap:** `swap_resource` (`seasonal_surface.gd`) must respect the depleted state, because it currently un-hides children.
 - **Respawn timing:** run respawn on the clock tick, on midnight, after `sleep_until_dawn` and on restore.
 - **NPC-only marker:** use the stake and ochre mark, pending the owner's pick.
 - **Assets:** reuse the existing pine and rock GLBs plus one small stump mesh, under 0.3 MiB.

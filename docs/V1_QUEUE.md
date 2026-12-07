@@ -1,6 +1,6 @@
 # Christ Fallow V1 queue
 
-> **Status (7 Dec 2026):** Jobs 1, 2 and 3 are committed (`c126110`, `90ac30e`, `7f41d45`), with the large-mount stall fixes `51af373` and `2fb9179`. A behaviour-preserving cleanup and refactor runs before Job 4. **One agent job at a time.**
+> **Status (7 Dec 2026):** Jobs 1, 2 and 3 are committed (`c126110`, `90ac30e`, `7f41d45`), with the large-mount stall fixes `51af373` and `2fb9179`. The behaviour-preserving cleanup and refactor ran before Job 4 and delivered most of Job 7a (Checkpoints 1–4, see [Job 7a](#job-7a-downed-combat-verification-and-refactor)). Job 4 is next. **One agent job at a time.**
 >
 > **Scope:** five additions:
 > - Phase 6R overworld redo with physical gathering
@@ -30,16 +30,16 @@ Job reviews for the owner are in [reviews](reviews/).
 
 ## Baseline
 
-- **Plan baseline:** the plan was written at `8b9adb0` (Waking Hollow Phase 1, after `68a9185` added the asset space reduction plan and tools). **Line references in the specs are at `8b9adb0`.** `git merge-base --is-ancestor overhaul-o0 overhaul` must return `0`.
+- **Plan baseline:** the plan was written at `8b9adb0` (Waking Hollow Phase 1, after `68a9185` added the asset space reduction plan and tools). **Code references in the specs name the file and symbol**, resolved at `8b9adb0` and mapped to the modules split out in Job 7a. `git merge-base --is-ancestor overhaul-o0 overhaul` must return `0`.
 - **Opening cavern:** Phase 1 is committed and `verify_opening_cavern` passes 112 checks. **Owner playtest A passed (6 Dec):** the layout and flow make sense. Visual polish comes in later phases. The owner's combat feel note is captured as K0–K1 ([combat feel](design/COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec)).
-  - The cave start skips the Day 1 wanderers and holds all recruiting until the Chieftain leaves (`feral_recruitment.gd:161` `opening_blocks_recruiting`).
-  - `GameState.is_world_held()` (`game_state.gd:325`) freezes the clock, Peace Buffer, raids and rivals.
+  - The cave start skips the Day 1 wanderers and holds all recruiting until the Chieftain leaves (`feral_recruitment.gd` `opening_blocks_recruiting`).
+  - `GameState.is_world_held()` (`game_state.gd` `is_world_held()`) freezes the clock, Peace Buffer, raids and rivals.
   - Gathering and Wild Bands must respect all of these.
 - **Assets:** 181.39 MB of the 200 MB cap at HEAD (`check_binary_budget.ps1`), so about 18.6 MB of headroom. The asset space reduction (about −30 MiB) is planned but not yet applied; it is Job 11.
 - **Cave baseline to preserve:**
-  - Spear contact window from 0.20 to 0.62 with a 55 ms hit-stop (`chieftain_combat.gd:21-27`, `register_impact` `:235`). Swings stop on rock (`player_controller.gd:1427-1449`).
+  - Spear contact window from 0.20 to 0.62 with a 55 ms hit-stop (`chieftain_combat.gd` `CONTACT_START` `CONTACT_PEAK` `CONTACT_END`, `register_impact`). Swings stop on rock (`player_combat_sweep.gd` `check_blade_glance()` `strike_obstacle()`).
   - Direct first-person mouse look and the cursor handoff.
-  - The Hand.L torch loan (`cave_expedition.gd:149`), its handover during succession (`:191`), the v5 `cave_expedition` restore, and the v5 `opening_cavern` restore.
+  - The Hand.L torch loan (`cave_expedition.gd` `is_hand_l_loaned()`), its handover during succession (`handle_leader_change()`), the v5 `cave_expedition` restore, and the v5 `opening_cavern` restore.
   - Re-run these after any change to the controller, combat or visuals: `verify_chieftain_combat`, `verify_first_person_pov`, `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence` and `verify_opening_cavern`.
 
 ## Open decisions and owner calls
@@ -68,7 +68,7 @@ B1 points ─► B2 random fill ─┐
 B0 session mode ─────────────┼─► B3 builder UI ─► B4 battlefield/AI ─► B5 results/rematch ─► B6 cap benchmark
 N0 transport spike (scratch project, any time) ─► owner transport choice ─┐
 N1 slots+commander (solo-safe) ─► N2 action seams ─────────────────────────┼─► N3 isolated slice + real internet ─► owner ─► N5 full valley ─► N6 Steam relay
-Job 7 cavern Ph4 ─► Job 7a downed combat verification and refactor ─► Job 8 Wild Bands core
+Job 7a refactor (delivered before Job 4) ··· Job 7 cavern Ph4 ─► Job 7a post-Job 7 re-check ─► Job 8 Wild Bands core
 G0 NPC-only nodes ─► W0 records+natives+Peaksmen ─► W1 materialise/LOD ─► W2 schedule+disposition ─► owner walk ─► W3 band life ─► W4 verifier+soak
 C1 screen + asset reduction ─► W5 Peaksmen look, then Peaksmen open in the creator ─► C2 skin/face covers Peaksmen
 G1 swing harvest + cavern Ph3 boss ─► K0 combat feel spike ─► owner ─► K1 scale-out (re-tune Bone-Tooth and Hollow Jaw guardian)
@@ -78,12 +78,13 @@ G1 swing harvest + cavern Ph3 boss ─► K0 combat feel spike ─► owner ─�
 
 | File | Tickets, in order |
 |---|---|
-| `player_controller.gd` (cave-sensitive) | G1 → G2 → cavern Ph2–Ph4 (interior hooks) → Job 7a refactor → N2 |
+| `player_controller.gd` with `player_interaction.gd` (Interact, prompts, inspection) and `player_combat_sweep.gd` (swing contact, cleave, aim) (cave-sensitive) | G1 → cavern Ph2 → Job 7a refactor (delivered before Job 4) → cavern Ph3 → G2 → cavern Ph4 (interior hooks) → N2 |
+| `cave_expedition.gd`, `opening_cavern*.gd` and `cave_interior_common.gd` (teleport, safe exterior, rock rays) | Job 7a shared helpers (delivered) → cavern Ph3 → cavern Ph4 → N2 (interiors per actor) |
 | `human_unit_visuals.gd`, `crag_born_trial.gd`, `skinned_tribesman_trial.gd` (torch and off-hand baseline) | C0 → W5 (Peaksmen bodies) → C2 → R3 (role gear) |
 | `campaign_save.gd` (each ticket adds optional v5 keys; re-run `verify_campaign_save` legacy loads every time) | G0 → C1 → cavern Ph4 → W0 → W3 → N1 |
 | `game_state.gd` | G0 → C1 → cavern Ph4 → W0 → W3 → B0 → N1 |
 | `awakening_guide.gd` | G2 → cavern Ph4 |
-| `world_generator.gd`, `unit_combat_ai.gd` (wild spawner and roaming AI) | G0 → Job 7a refactor (world generator) → W0–W2 → W3 → R1 |
+| `world_generator.gd`, `world_spawners.gd` (wildlife, winter encounters, daily wanderers), `solid_props.gd` (footprints), `unit_combat_ai.gd` (roaming AI) | G0 → Job 7a refactor (delivered) → W0–W2 → W3 → R1 |
 | `skinned_tribesman_trial.gd` clip tables | C0 → W5 → C2 |
 | `game_data.gd` lineage table and `awakening_screen.gd` (Peaksmen) | C1 (Job 6) → W0 adds the hidden lineage (Job 8) → W5 opens it in the creator (Job 12) |
 
@@ -131,11 +132,11 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 2 | **6R audit harness** (R0): tools only | `capture_overworld_audit.gd` (new) | Owner keep/rework/remove matrix | — |
 | 3 | **Cavern Phase 2**: Rooms 1–4 beats, weapon cache, light foes. Room 1's gatherables follow the hand-collect rule from Job 1 | `opening_cavern*.gd`, `hud_panels.gd` | Every prompt works by button and hotkey | — (playtest A passed 6 Dec) |
 | 4 | **Cavern Phase 3**: Bone-Tooth and his loot | `opening_cavern*.gd`, wildlife rig | **Owner playtest B** | — |
-| 5 | **Gathering completion** (G2+G3+G4): Interact and guide split, felling and respawn visuals (the player tree's season swap, the tribe stakes and the placement block landed with Job 1), full `verify_player_gathering` | `player_controller.gd`, `gathering_rules.gd`, `awakening_guide.gd`, `seasonal_surface.gd` | Owner playtest of felling and respawn | Job 1 decisions |
+| 5 | **Gathering completion** (G2+G3+G4): Interact and guide split, felling and respawn visuals (the player tree's season swap, the tribe stakes and the placement block landed with Job 1), full `verify_player_gathering` | `player_interaction.gd`, `player_combat_sweep.gd`, `player_gathering.gd`, `solid_props.gd`, `gathering_rules.gd`, `awakening_guide.gd`, `seasonal_surface.gd` | Owner playtest of felling and respawn | Job 1 decisions |
 | 6 | **Create Your Chieftain + voices** (C1+C3): keep both "Awaken at…" buttons, add the body choice, the profile plumbing and Voice A/B/C groups | `awakening_screen.gd`, `title_screen.gd`, `campaign_session.gd`, `game_state.gd`, `human_unit*.gd`, `variant_groups.json` | Owner approves the screen and voice groups. A female Chieftain passes the cave and combat suites | — |
 | 7 | **Cavern Phase 4**: captive dialogue (in the chosen voice), hiring, command tutorial, Level 2, guide rework on top of Job 5, saves in every room | `opening_cavern*.gd`, `awakening_guide.gd`, `campaign_save.gd`, `game_state.gd` | Warm and cold loads in every room | Jobs 5 and 6 |
-| 7a | **Refactor and downed combat verification**. First make the combat baseline repeatable, then refactor Chieftain interaction and scenery/resource footprint ownership | [Refactor scope and checks](REFACTOR.md#v1-refactor-before-wild-bands), [downed combat follow-up](REFACTOR.md#downed-combat-follow-up) | Repeatable downed combat checks and matching gathering, placement, cave input, and warm/cold save behavior | Job 7 |
-| 8 | **Wild Bands core** (W0+W1+W2): Peaksmen lineage (hidden from the creator), band records, 6 scattered sites in every region including small home bands, materialising and LOD, ambient schedule, wary/friendly/hostile, `wild_bands` save key, the first `verify_wild_bands` slice | `wild_bands.gd` (new), `game_data.gd`, `generations_system.gd`, `crag_born_trial.gd`, `world_generator.gd`, `world_placement.gd`, `unit_combat_ai.gd`, `npc_brain.gd`, `feral_recruitment.gd`, `campaign_save.gd`, `human_unit_serialization.gd`, `game_state.gd` | Benchmark clean with all 48 bands. Owner walks the regions, the home valley included | Job 5 (NPC-only nodes), Job 7a (after the day-1 wanderers and cavern hire settle in Job 7) |
+| 7a | **Refactor and downed combat verification**. Mostly delivered before Job 4: deterministic downed combat checks, the PlayerController, WorldGenerator and SolidProps splits, and the shared cave helpers. **Remaining:** re-run the gate on the post-Job 7 checkpoint and place any new Job 7 interaction code in the new modules | [Status and remaining work](#job-7a-downed-combat-verification-and-refactor), [refactor scope and checks](REFACTOR.md#v1-refactor-before-wild-bands) | The post-Job 7 gate green, with Job 7's button and hotkey routes and warm and cold loads | Job 7 (remaining re-check only) |
+| 8 | **Wild Bands core** (W0+W1+W2): Peaksmen lineage (hidden from the creator), band records, 6 scattered sites in every region including small home bands, materialising and LOD, ambient schedule, wary/friendly/hostile, `wild_bands` save key, the first `verify_wild_bands` slice | `wild_bands.gd` (new), `game_data.gd`, `generations_system.gd`, `crag_born_trial.gd`, `world_spawners.gd` (daily wanderers), `world_generator.gd`, `world_placement.gd`, `unit_combat_ai.gd`, `npc_brain.gd`, `feral_recruitment.gd`, `campaign_save.gd`, `human_unit_serialization.gd`, `game_state.gd` | Benchmark clean with all 48 bands. Owner walks the regions, the home valley included | Job 5 (NPC-only nodes), Job 7a's post-Job 7 re-check (after the day-1 wanderers and cavern hire settle in Job 7) |
 | 9 | **Wild Bands life** (W3+W4): refill, relevel, rival and band takeovers, re-forming, Chronicle, full `verify_wild_bands` | `wild_bands.gd`, `game_state.gd`, `colony_simulation.gd`, `faction_controller.gd`, `world_history.gd` | 60-day soak (`verify_long_campaign`) keeps each region near 6 bands with population conserved. Owner playtest | Job 8 |
 | 10 | **Uniform spike** (C0): approaches A and B, Crag-Born against Goliath, one with role gear, in play and after reload. Include a wild band member joining | `human_unit_visuals.gd`, `crag_born_trial.gd`, `skinned_tribesman_trial.gd`, `human_unit.gd` | Owner picks A or B | — |
 | 11 | **Asset space reduction Steps 1–2**, about −30 MiB, before any art-heavy job | `tools/assets/space_reduction/*`, GLB re-exports | Zero visual drift (`compare_glb_import.gd`, `verify_glb_assets`) | — |
@@ -151,10 +152,10 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 21 | **Battles results, rematch and cap benchmark** (B5+B6) | results UI, `benchmark_campaign_frames.gd` | Owner sets default and maximum caps from the numbers | — |
 | 22 | **Co-op transport spike** (N0). [Localhost prototype built and verified](design/COOP_TRANSPORT_SPIKE.md) | scratch project | Complete the two-connection ENet test with UPnP, manual forwarding, or an overlay if needed. The owner confirms playtest connectivity. Steam app 480 is optional | Owner's second connection |
 | 23 | **Player slots and commander** (N1) | `combat_command_system.gd`, `human_unit*.gd`, `campaign_save.gd`, Inspector and Roster | Solo two-slot harness passes | — |
-| 24 | **Host-authority seams** (N2), including the band materialise distance and leader proximity checks, which must consider both players | `game_state.gd`, `player_controller.gd`, plus the 71 `get_faction_leader(0)` call sites | Full solo regression suite unchanged. Interiors routed per actor | — |
+| 24 | **Host-authority seams** (N2), including the band materialise distance and leader proximity checks, which must consider both players | `game_state.gd`, `player_controller.gd`, `player_interaction.gd`, `cave_interior_common.gd`, plus the 71 `get_faction_leader(0)` call sites | Full solo regression suite unchanged. Interiors routed per actor | — |
 | 25 | **Co-op slice** (N3) on localhost, then the internet | slice scene, network layer | Owner go or no-go for full valley (N5) | Jobs 1, 22, 23 and 24 |
 | 26 | **Steam relay and invites** (N6), after the owner's co-op playtest | `addons/` GodotSteam, network layer, host and join UI | The N3 tests pass over the Steam relay; owner signs off | Owner co-op playtest, and a Steamworks app ID |
-| 27 | **Combat feel** (K0, then K1 after the owner's verdict): Half Sword-style hold-to-manipulate melee | `player_controller.gd`, `chieftain_combat.gd`, `player_camera_rig.gd`, `human_unit_visuals.gd`, Preferences | Owner verdict on the K0 feel, then the full combat and cave suites green after K1 | Jobs 5 and 4 (gathering and the Bone-Tooth fight land first) |
+| 27 | **Combat feel** (K0, then K1 after the owner's verdict): Half Sword-style hold-to-manipulate melee | `player_controller.gd`, `player_combat_sweep.gd`, `chieftain_combat.gd`, `player_camera_rig.gd`, `human_unit_visuals.gd`, Preferences | Owner verdict on the K0 feel, then the full combat and cave suites green after K1 | Jobs 5 and 4 (gathering and the Bone-Tooth fight land first) |
 
 ### Notes
 
@@ -165,13 +166,13 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Wild Bands placement.** Job 8 follows Job 7a, after Job 7 settles the opening's day-1 camp wanderers and cavern hire. It comes after Job 5, so foraging can target NPC-only nodes. If gathering slips, Job 8 can forage on the current anonymous nodes and switch over in Job 18. Materialising and LOD are part of Job 8, not a later job, because 48 bands (about 165 people) of live skinned units would break the frame budget. The Peaksmen stay out of the creator until Job 12 gives them their own bodies, so nobody founds a Caveman-looking Chieftain. Job 12's clips are small, but it waits for the Job 11 budget check.
 - **Joiners from bands** keep their regional whole-body outfit until the uniform approach (Job 10) lands. After that they follow the base-clothing rule like any other joiner.
 - **Rooms 1–4 and Job 1.** Rooms 1–4 use Interact gathers that count toward guide step 1. Job 1 keeps loose pickups on Interact, so the two don't conflict. Job 5 then carries the hand-collect versus swing split through the guide.
-- **Who writes each shared file is already serial.** The queue order sets who writes `player_controller.gd`, `campaign_save.gd`, `game_state.gd`, `awakening_guide.gd` and the visual rig files.
+- **Who writes each shared file is already serial.** The queue order sets who writes `player_controller.gd` and its helpers, the cave interiors and `cave_interior_common.gd`, `world_generator.gd`, `world_spawners.gd`, `solid_props.gd`, `campaign_save.gd`, `game_state.gd`, `awakening_guide.gd` and the visual rig files.
 
 ## Delivered jobs
 
 1. **Job 1, Gathering spike (G0+G1).** Unblocked now that cavern Phase 1 is committed.
    - **Scope:** one player tree and one rock at camp 0, swing harvesting through the contact window, `GameState.harvest_player_node()`, the optional `player_resource_nodes` save key, the NPC-only marking, and the first slice of `verify_player_gathering`.
-   - **Must pass:** the cave and combat suites, plus `verify_opening_cavern`. `_spawn_resource_cluster` now has an `opening` flag (`world_generator.gd:783`), so cave-start resources must stay as they are.
+   - **Must pass:** the cave and combat suites, plus `verify_opening_cavern`. `_spawn_resource_cluster` now has an `opening` flag (`world_generator.gd`), so cave-start resources must stay as they are.
    - **Status (6 Dec): implemented, with the owner's follow-up (solid props and clear building footprints) folded in.** The owner will playtest after a couple more phases, so Job 3 and Job 2 go ahead first. See the delivery notes below.
 2. **Job 2, 6R audit harness (R0).** Tools only: same-seed captures in both views and all four seasons, with surface, ambience and frame-time logs, and a draft keep/rework/remove matrix.
    - **Status (7 Dec): harness built; matrix drafted for owner sign-off.** `capture_overworld_audit.gd` writes 78 frames from 12 stations, with `audit_log.csv` and `matrix_evidence.md`. The draft verdicts and findings are in the [6R audit matrix](design/6R_AUDIT_MATRIX.md). One finding changes the plan: Splitstone and Embercrest have no snow biome, so the snow stations moved to the Crown Peaks snowline. The audit also fixed a wildlife hit-zone bug after model unload.
@@ -186,6 +187,12 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 
 Job 1 and Job 2 delivery notes are in [GATHERING_AND_6R.md](design/GATHERING_AND_6R.md#delivered).
 
-## Job 7a downed combat verification
+## Job 7a downed combat verification and refactor
 
-Job 7a revisits the intermittent clean-stab and Pelt Mantle reactions recorded during Job 1. Reproduce them with controlled combat inputs and confirm the downed-unit flow before refactoring. [Downed combat follow-up](REFACTOR.md#downed-combat-follow-up)
+Job 7a ran early, before Job 4, as a behaviour-preserving cleanup. Commits, line counts and the full gate are in [REFACTOR.md](REFACTOR.md#v1-refactor-before-wild-bands).
+
+- **Downed combat verification: done** (`9bd0f19`). The clean-stab and Pelt Mantle flakes came from random spawn stats and the random hit-stun roll, not a gameplay defect. The fixtures now use fixed stats and controlled damage, and the suite passed 3 of 3. [Downed combat follow-up](REFACTOR.md#downed-combat-follow-up)
+- **PlayerController refactor: done** (`45da2be`). Interact routing, prompts and inspection are in `player_interaction.gd`; swing contact, cleave and aim are in `player_combat_sweep.gd`.
+- **WorldGenerator and SolidProps refactor: done** (`93e0307`). Spawns are in `world_spawners.gd`; SolidProps owns node footprint registration, standing state, clearing and Build checks.
+- **Shared cave helpers: done** (`d4d0607`). `cave_interior_common.gd` serves both interiors; the torch loan, room states and v5 fields are unchanged.
+- **Remaining:** after Job 7, re-run the Job 7a gate on the post-Job 7 checkpoint. Exercise Job 7's button and hotkey routes and warm and cold loads in every room. Put any new Interact or captive handling in `player_interaction.gd`. This re-check is all Job 8 still waits on from Job 7a.

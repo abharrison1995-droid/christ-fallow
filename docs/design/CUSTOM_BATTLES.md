@@ -2,7 +2,7 @@
 
 > Tickets B0–B6, Jobs 19, 20 and 21. Split from the V1 additions plan on 7 Dec 2026. Order, owners and gates live in the [V1 queue](../V1_QUEUE.md).
 >
-> Line references such as `file.gd:123` were taken at baseline `8b9adb0` and have drifted; search for the named function or constant.
+> Code references name the file and symbol. They were resolved at baseline `8b9adb0` and point to the modules split out before Job 4 (7 Dec 2026).
 
 ## What exists and what's missing
 
@@ -10,8 +10,8 @@
 
 | Exists | Where |
 |---|---|
-| Arena bouts spawn opponents, leash them, resolve, and offer an exhibition spectator camera | `arena_rules.gd:344-411`, `:432-484`, `player_controller.gd:239` |
-| O18 tactical combat, squad orders, 30-a-side benchmark (foot and mounted) | `tactical_combat.gd`, `combat_command_system.gd:131`, `benchmark_campaign_frames.gd:268-345` |
+| Arena bouts spawn opponents, leash them, resolve, and offer an exhibition spectator camera | `arena_rules.gd` `start_bout()`, `_spawn_opponent()`, `player_controller.gd` `set_arena_spectate()` |
+| O18 tactical combat, squad orders, 30-a-side benchmark (foot and mounted) | `tactical_combat.gd`, `combat_command_system.gd` `issue_order()`, `benchmark_campaign_frames.gd` `_setup_battle_30()` `_build_large_layer()` `_saddle_fighter()` |
 | Gear tiers already defined for the tribesman upgrade | `game_state.gd` upgrade API (Phase 4.2) |
 
 **Missing:**
@@ -67,7 +67,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 **B4 — Battlefield and AI.**
 - **Battlefield:** a cleared Crown Ridges clearing with population skipped.
 - **Formations:** two.
-- **CPU side:** an AI Chieftain, driven by the raid pattern behind battle-30 (`benchmark_campaign_frames.gd:268`).
+- **CPU side:** an AI Chieftain, driven by the raid pattern behind battle-30 (`benchmark_campaign_frames.gd` `_setup_battle_30()`).
 - **Player-led battles:** use `PlayerController` and `combat_command_system`.
 - **CPU vs CPU:** uses `set_arena_spectate`.
 
