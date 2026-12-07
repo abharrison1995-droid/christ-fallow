@@ -52,8 +52,12 @@ func forward() -> Vector3:
 
 
 ## Expose the last wanted velocity, so ticks without an AI decision keep the current course.
+## The ground mover may turn the course around a tree or rock or slide it along a wall. The mount keeps the speed
+## that move left it, not only the part still along its heading: a steady sideways correction would otherwise cut
+## the speed on every tick until the mount stood still. Only a course turned back past square stops it.
 func begin(rider: CharacterBody3D) -> void:
-	_speed = maxf(0.0, rider.velocity.dot(forward()))
+	var moved := Vector3(rider.velocity.x, 0.0, rider.velocity.z)
+	_speed = moved.length() if moved.dot(forward()) > 0.0 else 0.0
 	rider.velocity.x = _desired.x
 	rider.velocity.z = _desired.z
 

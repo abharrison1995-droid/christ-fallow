@@ -2502,6 +2502,12 @@ func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) 
 		velocity.x = dir.x * spd
 		velocity.z = dir.z * spd
 		solid_goal_distance = diff.length()
+		if using_overhaul and _mounted and not is_player_controlled and is_instance_valid(_bonded_mount):
+			# A mount turns onto the heading that clears a tree or rock, as the ground mover will steer it, so it
+			# faces where it goes instead of crabbing past the trunk.
+			var clear := SolidProps.steer(global_position, velocity, _bonded_mount.get_mount_shape().radius, diff.length())
+			velocity.x = clear.x
+			velocity.z = clear.z
 	else:
 		velocity.x = 0.0
 		velocity.z = 0.0
