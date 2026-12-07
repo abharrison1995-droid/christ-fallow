@@ -1182,7 +1182,6 @@ func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
 	return CameraRig._get_ground_mouse_pos(self, screen_pos)
 
 
-## The interior the chieftain is in (Waking Hollow or Hollow Jaw), else Hollow Jaw's inactive manager.
 ## Auto-travel follows navigation routes, which do not know about trees and boulders. A knee-high ray on the
 ## solid prop layer turns a head-on approach along the obstacle's face so the Chieftain walks around it.
 func _steer_around_solids(direction: Vector3, in_cave: bool) -> Vector3:
@@ -1204,6 +1203,7 @@ func _steer_around_solids(direction: Vector3, in_cave: bool) -> Vector3:
 	return (along.normalized() + normal * 0.25).normalized()
 
 
+## The interior the chieftain is in (Waking Hollow or Hollow Jaw), else Hollow Jaw's inactive manager.
 func _cave_expedition() -> Node:
 	return GameState.active_interior()
 
@@ -1365,6 +1365,8 @@ func _release_directional_attack() -> void:
 		_chieftain_combat.reach += MountedSteering.extra_reach(_mounted_animal)
 		if not is_first_person:
 			_chieftain_combat.swing_basis = MountedCombat.saddle_facing(leader_unit, _chieftain_combat.swing_basis, _chieftain_combat.reach)
+	elif not is_first_person:
+		_chieftain_combat.swing_basis = MountedCombat.ground_facing(leader_unit, _chieftain_combat.swing_basis, _chieftain_combat)
 	var swing_time: float = _chieftain_combat.duration
 	var cooldown := float(weapon.get("cooldown_override", 0.48 * float(weapon.get("cooldown_mult", 1.0))))
 	cooldown *= leader_unit.wound_attack_cooldown_multiplier()

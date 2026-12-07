@@ -101,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	var next_pos := prev_pos + velocity * delta
 	var cave: Node = GameState.interior_at(prev_pos)
 	var hit_ground := false
+	var rock_contact := {}
 	if cave != null:
 		if not cave.is_active():
 			queue_free()
@@ -109,6 +110,7 @@ func _physics_process(delta: float) -> void:
 		if not rock.is_empty():
 			hit_ground = true
 			next_pos = rock["position"]
+			rock_contact = rock
 	else:
 		var nav := GameState.get_overhaul_navigation()
 		var floor_y := nav.ground(next_pos).y if nav != null else 0.1
@@ -218,6 +220,9 @@ func _physics_process(delta: float) -> void:
 				return
 
 	if hit_ground:
+		# An interior can react to the stone or prop that stopped the shot, such as a practice target.
+		if not rock_contact.is_empty() and cave.has_method("on_projectile_rock"):
+			cave.on_projectile_rock(rock_contact, proj_type, shooter)
 		queue_free()
 		return
 

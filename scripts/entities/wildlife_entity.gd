@@ -151,6 +151,13 @@ func _exit_tree() -> void:
 	_unregister_from_index()
 
 
+## The interior manager that drives this cave actor: the Waking Hollow for its own foes, else Hollow Jaw.
+func _cave_host() -> Variant:
+	if not is_instance_valid(GameState.world_node):
+		return null
+	return GameState.world_node.get("opening_cavern" if cave_actor_id.begins_with("waking_") else "cave_expedition")
+
+
 func _unregister_from_index() -> void:
 	if not _index_registered:
 		return
@@ -161,7 +168,7 @@ func _unregister_from_index() -> void:
 func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> void:
 	animal_type = p_type
 	regional_species = p_regional_species if RegionalWildlife.has_species(p_regional_species) else ""
-	var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+	var cave: Variant = _cave_host()
 	var preserve_cave_position: bool = not cave_actor_id.is_empty() and is_instance_valid(cave) \
 			and bool(cave.is_valid_saved_actor_position(p_pos))
 	if not preserve_cave_position:
@@ -706,7 +713,7 @@ func _die(killer: Node, killer_faction: int) -> void:
 	if _overhaul_route != null:
 		_overhaul_route.cancel()
 	if not cave_actor_id.is_empty() and is_instance_valid(GameState.world_node):
-		var cave: Variant = GameState.world_node.get("cave_expedition")
+		var cave: Variant = _cave_host()
 		if is_instance_valid(cave) and cave.has_method("on_wildlife_defeated"):
 			cave.on_wildlife_defeated(cave_actor_id)
 	if _interaction_label != null:
@@ -715,7 +722,8 @@ func _die(killer: Node, killer_faction: int) -> void:
 	var yields: Dictionary = data.get("yield", {"food": 12, "hide": 4, "bone": 2})
 	var raid_gains := {}
 
-	if not is_arena_opponent and not has_meta("shrine_opponent") and GameState.factions.has(killer_faction):
+	# Arena, shrine and Waking Hollow tutorial foes leave no harvest or hunt XP.
+	if not is_arena_opponent and not has_meta("shrine_opponent") and not has_meta("opening_foe") and GameState.factions.has(killer_faction):
 		var mult := 1.0
 		if GameState.has_building(killer_faction, "FORAGER_LODGE", true):
 			mult += 0.25
@@ -883,7 +891,7 @@ func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return
 	if not cave_actor_id.is_empty():
-		var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
+		var cave: Variant = _cave_host()
 		if is_instance_valid(cave) and cave.is_active():
 			_process_cave_hit_animation(delta)
 			cave.process_cave_animal(self, delta)

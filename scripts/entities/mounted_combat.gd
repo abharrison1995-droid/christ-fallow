@@ -25,6 +25,8 @@ const FALL_STAGGER := 1.5
 const SMALL_MOUNT_SHARE := 0.5
 const AIM_DOWN := Vector2(2.0, 1.0)
 const AIM_CONE := 0.7
+## How far below the chest an animal's body must sit before a strike on foot pitches down to it.
+const LOW_TARGET_DROP := 0.35
 
 
 static func mount_of(unit: Node) -> CharacterBody3D:
@@ -153,6 +155,47 @@ static func saddle_facing(rider: Node3D, facing: Basis, reach: float) -> Basis:
 			aim = point
 	var distance := maxf(0.6, _flat(aim - origin).length())
 	return Basis.looking_at(forward * distance + Vector3.UP * (aim.y - origin.y))
+
+
+## Third person aims on the flat too, so a strike on foot pitches down to meet a small hostile animal in front,
+## such as the Waking Hollow's whelp, whose body would otherwise pass under a chest-high swing. A target the flat
+## swing already meets keeps it, so a third-person blow on a grown hyena follows the same line as first person.
+static func ground_facing(fighter: Node3D, facing: Basis, combat: RefCounted) -> Basis:
+	var reach: float = combat.reach
+	var forward := _flat(-facing.z)
+	if forward.length_squared() < 0.0001:
+		return facing
+	forward = forward.normalized()
+	var origin := chest_point(fighter)
+	var aim := Vector3.INF
+	var target: Node3D = null
+	var nearest := INF
+	for wild: Node3D in GameState.spatial_index.query_wildlife_in_radius(fighter.global_position, reach + 0.8):
+		if wild.owner_faction >= 0 or wild.is_dead or wild.is_protected_from(0) or not ArenaRules.allows_attack(fighter, wild):
+			continue
+		var point: Vector3 = wild.projectile_hit_center()
+		var offset := _flat(point - fighter.global_position)
+		var away := offset.length()
+		if point.y < origin.y - LOW_TARGET_DROP and away < nearest and (away < 0.1 or forward.dot(offset / away) >= AIM_CONE):
+			nearest = away
+			aim = point
+			target = wild
+	if target == null or _flat_swing_meets(combat, origin, target):
+		return facing
+	var distance := maxf(0.6, _flat(aim - origin).length())
+	return Basis.looking_at(forward * distance + Vector3.UP * (aim.y - origin.y))
+
+
+static func _flat_swing_meets(combat: RefCounted, origin: Vector3, target: Node3D) -> bool:
+	var previous := PackedVector3Array()
+	for step in 11:
+		var blade: PackedVector3Array = combat.sample_blade(origin, float(step) / 10.0)
+		if not target.projectile_contact(blade[0], blade[1]).is_empty():
+			return true
+		if previous.size() == 2 and not target.projectile_contact(previous[1], blade[1]).is_empty():
+			return true
+		previous = blade
+	return false
 
 
 static func _flat(offset: Vector3) -> Vector3:

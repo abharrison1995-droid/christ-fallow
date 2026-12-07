@@ -1,8 +1,10 @@
 extends SceneTree
-## Waking Hollow Phase 1: the walkable blockout, the cave-mouth New Game start and objective card, the held
+## Waking Hollow Phases 1-2: the walkable blockout, the cave-mouth New Game start and objective card, the held
 ## clock, emergence, founding anywhere, Skip and the optional v5 state. Drives the live title buttons, the mouth
 ## and in-cave Interact, the crouch key, the HUD Skip button, F9, F10 and title Continue. Walks the whole route
-## on foot, including the low lip, the closed bone gate and the chasm. With --capture-review it also writes
+## on foot, including the low lip, the closed bone gate and the chasm. Phase 2: Room 1's gathers by the card's
+## button and the Interact key, the whelp by the pebble key, the guard key and fists, the Fallen Hunter's spear
+## and shield, the javelin key into the hide target, both gallery hyenas, and their v5 keys on warm and cold loads. With --capture-review it also writes
 ## matched first- and third-person captures of each room for Owner playtest A.
 
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
@@ -147,6 +149,9 @@ func _campaign_full_route() -> void:
 	await _steps(4)
 	_check(cavern.is_active(), "Interact at the mouth goes back in")
 
+	# Room 1: three hand gathers by the embers, by the card's button and by the Interact key.
+	await _room_one_gathers(cavern, leader, controller, hud)
+
 	# Room 1 to the low lip, which needs a crouch.
 	_check(await _walk_to(leader, controller, [Vector2(0, 50), Vector2(0, 44), Vector2(5, 37), Vector2(8, 34.5)]),
 		"Walks from the mouth tunnel through the Waking Hollow into the Crawl Run")
@@ -157,23 +162,44 @@ func _campaign_full_route() -> void:
 	_press(preferences.get_keybind("crouch"))
 	await _steps(2)
 	_check(leader.is_crouching, "The crouch key crouches")
+	# The whelp holds still while the route walk passes the lip; its lesson follows in the nook.
+	var whelp: Node3D = _foe(cavern, "waking_whelp")
+	if whelp != null:
+		whelp.set_physics_process(false)
 	_check(await _walk_to(leader, controller, [Vector2(11.5, 30.5), Vector2(14, 28.5), Vector2(18, 23)]),
 		"Crouched, the chieftain passes the low lip into the Whelp Nook")
 	_press(preferences.get_keybind("crouch"))
 	await _steps(3)
 	_check(not leader.is_crouching, "The chieftain stands again in the Whelp Nook")
+	await _room_two_whelp(cavern, leader, controller, hud)
 
-	# Room 3 and the Fallen Hunter's stand-in cache.
+	# Room 3: the Fallen Hunter's remains, his spear and shield, and the hide target.
 	_check(await _walk_to(leader, controller, [Vector2(19.5, 17), Vector2(19.5, 11), Vector2(20, 5), Vector2(21.5, 5.8)]),
 		"Walks the Hunter Passage into the Fallen Hunter")
+	await _steps(3)
+	var cache_label: Label3D = cavern._labels.get("CacheMarker")
+	_check(cavern._hunter_gear.visible and cache_label.visible and cache_label.text.contains("[%s]" % preferences.keybind_text("interact"))
+		and not cache_label.text.contains("stand-in") and hud._tutorial_body.text.contains("Fallen Hunter"),
+		"The Fallen Hunter's remains hold the spear and shield, with an Interact prompt and the card's coaching")
+	_check(hud._tutorial_action.visible and hud._tutorial_action.text.begins_with("Take the spear and shield"),
+		"Beside the remains the card offers Take the spear and shield")
 	_press(preferences.get_keybind("interact"))
 	await _steps(3)
-	_check(cavern.cache_taken and leader.get_equipped_weapon_id() == "STONE_SPEAR" and leader.get_equipped_offhand_id() == "WOOD_SHIELD",
-		"Interact at the Fallen Hunter's stand-in equips the Stone Spear and Wood Shield")
+	_check(cavern.cache_taken and leader.get_equipped_weapon_id() == "STONE_SPEAR" and leader.get_equipped_offhand_id() == "WOOD_SHIELD"
+		and not cavern._hunter_gear.visible and not hud._tutorial_action.visible,
+		"Interact at the Fallen Hunter's remains equips the Stone Spear and Wood Shield")
+	await _room_three_target(cavern, leader, controller, hud)
 	await _capture_pair("04-fallen-hunter", leader, controller, Layout.ORIGIN + Vector3(19, 1.5, -6))
 
-	# Room 4: the chasm keeps the captive in sight and out of reach.
-	_check(await _walk_to(leader, controller, [Vector2(22.5, -6), Vector2(24, -12), Vector2(26, -21), Vector2(25, -28)]),
+	# Room 4: two gallery hyenas at once, then the chasm keeps the captive in sight and out of reach.
+	for foe_id: String in ["waking_gallery_a", "waking_gallery_b"]:
+		var hyena: Node3D = _foe(cavern, foe_id)
+		if hyena != null:
+			hyena.set_physics_process(false)
+	_check(await _walk_to(leader, controller, [Vector2(20, 2), Vector2(22.5, -6), Vector2(24, -12)]),
+		"Walks into the Gallery Approach")
+	await _room_four_gallery(cavern, leader, controller, hud)
+	_check(await _walk_to(leader, controller, [Vector2(26, -21), Vector2(25, -28)]),
 		"Walks the Gallery Approach into the Trial Gallery")
 	stalled = not await _walk_to(leader, controller, [Vector2(25, -37)], 200)
 	at = leader.global_position - Layout.ORIGIN
@@ -203,8 +229,19 @@ func _campaign_full_route() -> void:
 	var saved: Dictionary = _saved_block()
 	_check(saved.get("active") == true and saved.get("cache_taken") == true and int(saved.get("checkpoint", 0)) >= 3,
 		"F9 inside writes the active cavern, cache and checkpoint")
+	_check(saved.get("gathered") == ["cave_forage", "deadwood", "flint_nodule"]
+		and saved.get("defeated") == ["waking_gallery_a", "waking_gallery_b", "waking_whelp"] and saved.get("target_struck") == true,
+		"F9 inside writes the three gathers, the three defeated foes and the struck target")
+	var foe_wildlife := 0
+	for entry: Variant in _saved_raw().get("wildlife", []):
+		if str((entry as Dictionary).get("cave_actor_id", "")).begins_with("waking_"):
+			foe_wildlife += 1
+	_check(foe_wildlife == 0, "The cavern's foes are never written as wildlife")
 	cavern.cache_taken = false
 	cavern.checkpoint = 0
+	cavern.gathered.clear()
+	cavern.defeated.clear()
+	cavern.target_struck = false
 	cavern._teleport(leader, Layout.ORIGIN + Layout.SPAWN, controller)
 	_press(KEY_F10)
 	await _steps(8)
@@ -212,6 +249,7 @@ func _campaign_full_route() -> void:
 	leader = state.get_faction_leader(0)
 	_check(cavern.is_active() and cavern.cache_taken and _near(leader.global_position, saved_inside, 1.0) and leader.is_on_floor(),
 		"Warm F10 inside resumes in the Trial Gallery with the cache taken")
+	_check(_phase_two_restored(cavern), "Warm F10 keeps the gathers taken, the target struck and every defeated foe gone")
 	if not await _cold_continue("inside the cavern"):
 		return
 	cavern = state.opening_cavern()
@@ -223,6 +261,7 @@ func _campaign_full_route() -> void:
 		"Cold Continue inside resumes in the Trial Gallery, lit, with the clock held")
 	_check(hud._tutorial_title.text == "The Waking Hollow" and hud._tutorial_progress.text.begins_with("[x] Enter the cave"),
 		"Cold Continue restores the objective card")
+	_check(_phase_two_restored(cavern), "Cold Continue keeps the gathers taken, the target struck and every defeated foe gone")
 
 	# Room 5: the bone gate holds until Bone-Tooth falls.
 	_check(await _walk_to(leader, controller, [Vector2(36, -24), Vector2(42, -25), Vector2(47, -27), Vector2(53, -33)]),
@@ -309,6 +348,273 @@ func _campaign_full_route() -> void:
 	await _steps(4)
 	_check(cavern.state == "completed" and not state.hud_controller._tutorial_title.text.begins_with("The Waking Hollow"),
 		"Founding completes the opening and hands over to the Awakening Guide")
+
+
+# ---- Phase 2 room beats -----------------------------------------------------------------------
+
+## Room 1: the forage by the card's button, the flint nodule and deadwood by the Interact key.
+func _room_one_gathers(cavern: Node, leader: CharacterBody3D, controller: Node, hud: Control) -> void:
+	var interact_key := "[%s]" % preferences.keybind_text("interact")
+	var shown := true
+	for gather_id: String in cavern.GATHER_ORDER:
+		var label: Label3D = cavern._labels.get("Gather_" + gather_id)
+		shown = shown and (cavern._gather_props[gather_id] as Node3D).visible and label != null and label.text.contains(interact_key)
+	_check(shown, "Room 1 shows the cave forage, flint nodule and deadwood, each with an Interact prompt")
+	_check(_foe(cavern, "waking_whelp") != null and _foe(cavern, "waking_gallery_a") != null and _foe(cavern, "waking_gallery_b") != null,
+		"The whelp waits in the Whelp Nook and two hyenas in the Trial Gallery")
+	var resources: Dictionary = state.factions[0]["resources"]
+	var harvests: int = state.tutorial_harvest_count
+	var food := float(resources.get("food", 0.0))
+	_check(await _walk_to(leader, controller, [Vector2(0, 50), Vector2(-5.6, 44.2)]), "Walks to the cave forage")
+	await _steps(3)
+	_check(hud._tutorial_body.text.contains("(0/3)") and hud._tutorial_body.text.contains(interact_key) and hud._tutorial_action.visible
+		and hud._tutorial_action.text == "Gather cave forage  %s" % interact_key,
+		"Beside the forage the card coaches the gathers and offers Gather cave forage with the Interact key")
+	hud._tutorial_action.pressed.emit()
+	await _steps(2)
+	_check(cavern.gathered.has("cave_forage") and not (cavern._gather_props["cave_forage"] as Node3D).visible
+		and is_equal_approx(float(resources["food"]), food + 2.0) and state.tutorial_harvest_count == harvests + 1,
+		"The card's button gathers the forage: +2 Food and one harvest credit")
+	var flint := float(resources.get("flint", 0.0))
+	_check(await _walk_to(leader, controller, [Vector2(2.2, 48.0)]), "Walks to the flint nodule")
+	_press(preferences.get_keybind("interact"))
+	await _steps(2)
+	_check(cavern.gathered.has("flint_nodule") and is_equal_approx(float(resources["flint"]), flint + 1.0)
+		and state.tutorial_harvest_count == harvests + 2, "The Interact key picks up the flint nodule: +1 Flint and a second credit")
+	var wood := float(resources.get("wood", 0.0))
+	_check(await _walk_to(leader, controller, [Vector2(-1.3, 40.6)]), "Walks to the deadwood")
+	_press(preferences.get_keybind("interact"))
+	await _steps(3)
+	_check(cavern.gathered_count() == 3 and is_equal_approx(float(resources["wood"]), wood + 2.0)
+		and state.tutorial_harvest_count == harvests + 3 and state.tutorial_harvest_count >= AwakeningGuide.HARVEST_GOAL,
+		"The deadwood completes the three gathers and the guide's harvest goal")
+	_press(preferences.get_keybind("interact"))
+	await _steps(3)
+	_check(state.tutorial_harvest_count == harvests + 3 and not hud._tutorial_action.visible and hud._tutorial_body.text.contains("Follow the glow"),
+		"A spent gather grants nothing more and the card moves on to the route")
+
+
+## Room 2: the whelp notices the chieftain in its nook; the pebble key, the guard key and fists all work on it.
+func _room_two_whelp(cavern: Node, leader: CharacterBody3D, controller: Node, hud: Control) -> void:
+	var whelp: Node3D = _foe(cavern, "waking_whelp")
+	if not _check(whelp != null, "The hyena whelp waits in the Whelp Nook"):
+		return
+	whelp.set_physics_process(true)
+	await _steps(3)
+	_check(hud._tutorial_body.text.contains("whelp") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("javelin"))
+		and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("guard")),
+		"The card coaches fists, guard and the pebble throw with the live keys")
+	var start := _flat(whelp, leader)
+	await _steps(90)
+	_check(_flat(whelp, leader) < start - 0.5, "The whelp notices the chieftain in the nook and closes in")
+
+	var stand := Vector2(16.5, 23.0)
+	controller.set_first_person(true)
+	await _combat_stand(leader, controller, stand, Vector3.RIGHT)
+	_place_foe(whelp, stand + Vector2(5.0, 0.0), leader)
+	whelp.set_meta("cave_attack_cd", 3.0)
+	_aim(leader, controller, whelp.projectile_hit_center())
+	await _steps(2)
+	var hp: float = whelp.hp
+	var shots: int = state.projectiles_container.get_child_count()
+	_press(preferences.get_keybind("javelin"))
+	await _steps(1)
+	var thrown: bool = state.projectiles_container.get_child_count() == shots + 1 and not controller.can_throw_javelin()
+	for frame in 45:
+		if whelp.hp < hp:
+			break
+		await physics_frame
+	_check(thrown and whelp.hp < hp, "The pebble key throws a pebble that strikes the whelp (%.0f -> %.0f)" % [hp, whelp.hp])
+
+	await _combat_stand(leader, controller, stand, Vector3.RIGHT)
+	_place_foe(whelp, stand + Vector2(1.0, 0.0), leader)
+	whelp.set_meta("cave_attack_cd", 0.0)
+	whelp.set_meta("cave_attack_connected", false)
+	whelp.set_meta("cave_hit_anim_remaining", 0.0)
+	(whelp.get("_bite_player") as AnimationPlayer).play(&"Idle")
+	_aim(leader, controller, whelp.projectile_hit_center())
+	await _steps(1)
+	var combat: RefCounted = controller._chieftain_combat
+	_key(preferences.get_keybind("guard"), true)
+	await _steps(2)
+	var guarding: bool = combat.guarding
+	var before_hp: float = leader.hp
+	var connected := false
+	var kind := ""
+	for frame in 150:
+		await physics_frame
+		if (whelp.get("_bite_player") as AnimationPlayer).current_animation == &"Snap" \
+				and whelp.get_meta("cave_attack_connected", false) == true:
+			connected = true
+			kind = str(combat.guard_impact_kind)
+			break
+	_key(preferences.get_keybind("guard"), false)
+	var lost: float = before_hp - leader.hp
+	_check(guarding and connected and kind == "GUARD" and lost > 0.0 and lost < 2.9,
+		"Holding the guard key turns the whelp's bite: %.2f of 3 damage lands" % lost)
+	_check(_log_contains("crouches to snap"), "The whelp's first snap warns the player to guard")
+	controller.set_first_person(false)
+
+	var fists: Dictionary = await _strike_until_down(leader, controller, whelp, stand, Vector3.RIGHT, 18)
+	_check(fists["first_hit"] == true and leader.get_equipped_weapon_id() in ["", "UNARMED"], "Bare fists land on the whelp")
+	await _steps(2)
+	_check(fists["down"] == true and cavern.defeated.has("waking_whelp") and _log_contains("whelp yelps")
+		and not _log_contains("Slain Hyena Whelp"), "Fists finish the whelp; the cavern records it and it leaves no harvest")
+
+
+## Room 3: with the spear in hand, the javelin key throws it into the hide target.
+func _room_three_target(cavern: Node, leader: CharacterBody3D, controller: Node, hud: Control) -> void:
+	await _steps(3)
+	var marker: Label3D = cavern._labels.get("TargetMarker")
+	_check(not cavern.target_struck and marker.visible and marker.text.contains("[%s]" % preferences.keybind_text("javelin"))
+		and hud._tutorial_body.text.contains("hide target"), "With the spear in hand the hide target and the card ask for a javelin throw")
+	var hide_center: Vector3 = Layout.ORIGIN + (cavern.TARGET_POINT as Vector3) + Vector3.UP * 1.3
+	var stand := Vector2(19.0, 3.0)
+	var toward := (hide_center - (Layout.ORIGIN + Vector3(stand.x, 0.0, stand.y))) * Vector3(1, 0, 1)
+	controller.set_first_person(true)
+	await _combat_stand(leader, controller, stand, toward.normalized())
+	_aim(leader, controller, hide_center)
+	await _steps(2)
+	var shots: int = state.projectiles_container.get_child_count()
+	_press(preferences.get_keybind("javelin"))
+	var released := false
+	for frame in 150:
+		await physics_frame
+		released = released or state.projectiles_container.get_child_count() > shots
+		if cavern.target_struck:
+			break
+	await _steps(2)
+	_check(released and cavern.target_struck and _log_contains("strikes the hide target") and not marker.visible,
+		"The javelin key throws the spear into the hide target and completes the lesson")
+	_check(leader.get_equipped_weapon_id() == "STONE_SPEAR", "The thrown spear stays the chieftain's weapon")
+	controller.set_first_person(false)
+
+
+## Room 4: both gallery hyenas close in and snap in the same fight, and the spear downs them.
+func _room_four_gallery(cavern: Node, leader: CharacterBody3D, controller: Node, hud: Control) -> void:
+	var a: Node3D = _foe(cavern, "waking_gallery_a")
+	var b: Node3D = _foe(cavern, "waking_gallery_b")
+	if not _check(a != null and b != null, "Both gallery hyenas wait in the Trial Gallery"):
+		return
+	_check(await _walk_to(leader, controller, [Vector2(25, -16)]), "Steps into the Trial Gallery")
+	a.set_physics_process(true)
+	b.set_physics_process(true)
+	await _steps(3)
+	_check(hud._tutorial_body.text.contains("Two hyenas") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("guard")),
+		"The card warns of two hyenas at once and coaches the guard")
+	var both_close := false
+	for frame in 360:
+		await physics_frame
+		if _flat(a, leader) < 2.4 and _flat(b, leader) < 2.4:
+			both_close = true
+			break
+	_check(both_close, "Both gallery hyenas close on the chieftain together")
+	var snapped := {}
+	for frame in 360:
+		await physics_frame
+		leader.heal(leader.max_hp)
+		for hyena: Node3D in [a, b]:
+			if (hyena.get("_bite_player") as AnimationPlayer).current_animation == &"Snap":
+				snapped[hyena.name] = true
+		if snapped.size() == 2:
+			break
+	_check(snapped.size() == 2, "Both hyenas snap at the chieftain in the same fight")
+	var hits := 0
+	for hyena: Node3D in [a, b]:
+		var other: Node3D = b if hyena == a else a
+		if other.get("is_dead") != true:
+			other.set_physics_process(false)
+		var result: Dictionary = await _strike_until_down(leader, controller, hyena, Vector2(25.0, -17.0), Vector3.FORWARD, 14)
+		hits += 1 if result["down"] == true else 0
+		if is_instance_valid(other):
+			other.set_physics_process(true)
+	await _steps(2)
+	_check(hits == 2 and cavern.gallery_cleared() and _log_contains("Trial Gallery falls quiet") and not _log_contains("Slain Gallery Hyena"),
+		"The spear downs both gallery hyenas; the cavern records them and they leave no harvest")
+
+
+func _phase_two_restored(cavern: Node) -> bool:
+	var ok: bool = cavern.target_struck and cavern.gallery_cleared() and cavern.defeated.has("waking_whelp") \
+		and not (cavern._hunter_gear as Node3D).visible
+	for gather_id: String in cavern.GATHER_ORDER:
+		ok = ok and cavern.gathered.has(gather_id) and not (cavern._gather_props[gather_id] as Node3D).visible
+	for foe_id: String in ["waking_whelp", "waking_gallery_a", "waking_gallery_b"]:
+		ok = ok and cavern._interior.get_node_or_null("WakingFoe_" + foe_id) == null
+	return ok
+
+
+## Swings at a foe held a step in front of the chieftain until it falls or the swings run out.
+func _strike_until_down(leader: CharacterBody3D, controller: Node, foe: Node3D, stand: Vector2, facing: Vector3, swings: int) -> Dictionary:
+	var result := {"first_hit": false, "down": false}
+	var combat: RefCounted = controller._chieftain_combat
+	for swing in swings:
+		if foe.get("is_dead") == true:
+			break
+		await _combat_stand(leader, controller, stand, facing)
+		_place_foe(foe, stand + Vector2(facing.x, facing.z) * 1.05, leader)
+		foe.set_meta("cave_attack_cd", 2.0)
+		# The foe holds still for the swing, so the check measures the strike's reach rather than its footwork.
+		foe.set_physics_process(false)
+		await _steps(2)
+		var hp: float = foe.hp
+		var point: Vector2 = (controller.camera as Camera3D).unproject_position(foe.global_position + Vector3.UP * 0.35)
+		_click(point)
+		for frame in 70:
+			await physics_frame
+			if frame > 4 and not combat.windup and not combat.active():
+				break
+		foe.set_physics_process(true)
+		if foe.hp < hp:
+			result["first_hit"] = true
+		await _steps(4)
+	result["down"] = foe.get("is_dead") == true
+	return result
+
+
+func _combat_stand(leader: CharacterBody3D, controller: Node, stand: Vector2, facing: Vector3) -> void:
+	controller.reset_cooldowns()
+	leader._stagger_remaining = 0.0
+	leader.heal(leader.max_hp)
+	var at := Layout.ORIGIN + Vector3(stand.x, Layout.floor_y(stand) + 0.04, stand.y)
+	leader.global_position = at
+	leader.velocity = Vector3.ZERO
+	leader.rotation.y = atan2(-facing.x, -facing.z)
+	state.spatial_index.update_unit(leader)
+	controller.camera_pivot.global_position = at + Vector3.UP * 1.4
+	controller.cam_yaw = rad_to_deg(atan2(-facing.x, -facing.z))
+	controller.cam_pitch = 18.0
+	controller.fp_pitch = -4.0
+	controller.cam_distance = 5.0
+	controller.target_cam_distance = 5.0
+	controller._update_camera(0.0)
+	await _steps(8)
+
+
+func _aim(leader: CharacterBody3D, controller: Node, point: Vector3) -> void:
+	var direction := point - leader.global_position
+	controller.cam_yaw = rad_to_deg(atan2(-direction.x, -direction.z))
+	controller.fp_pitch = rad_to_deg(atan2(direction.y - leader.get_eye_height(), Vector2(direction.x, direction.z).length()))
+	leader.rotation.y = atan2(-direction.x, -direction.z)
+	controller._update_camera(0.0)
+
+
+func _place_foe(foe: Node3D, local: Vector2, leader: Node3D) -> void:
+	foe.global_position = Layout.ORIGIN + Vector3(local.x, Layout.floor_y(local) + 0.06, local.y)
+	var toward := leader.global_position - foe.global_position
+	foe.rotation.y = atan2(-toward.x, -toward.z)
+	foe.set("_knockback_vel", Vector3.ZERO)
+	state.spatial_index.update_wildlife(foe)
+
+
+func _foe(cavern: Node, foe_id: String) -> Node3D:
+	if not is_instance_valid(cavern._interior):
+		return null
+	var actor := cavern._interior.get_node_or_null("WakingFoe_" + foe_id) as Node3D
+	return actor if actor != null and actor.get("is_dead") != true else null
+
+
+func _flat(a: Node3D, b: Node3D) -> float:
+	return Vector2(a.global_position.x - b.global_position.x, a.global_position.z - b.global_position.z).length()
 
 
 ## Lets the guide beacon settle, then checks that only the ground arrow shows and that it points along the
@@ -406,6 +712,13 @@ func _check_save_rules() -> void:
 	var done: Dictionary = CampaignSave._unpack_opening_cavern({"state": "completed", "active": true, "mouth_position": [1, 2, 3]})
 	_check(done["left_cave"] == true and done["active"] == false and done["mouth_position"] == Vector3(1, 2, 3),
 		"A completed block is never active and keeps its mouth")
+	var legacy: Dictionary = CampaignSave._unpack_opening_cavern({"state": "pending", "mouth_position": [1, 2, 3]})
+	_check(legacy["gathered"] == [] and legacy["defeated"] == [] and legacy["target_struck"] == false,
+		"A Phase 1 block without the Phase 2 keys starts every gather, foe and the target fresh")
+	var messy: Dictionary = CampaignSave._unpack_opening_cavern({"state": "pending", "gathered": "deadwood",
+		"defeated": [3, "waking_whelp", "waking_whelp", ""], "target_struck": "yes"})
+	_check(messy["gathered"] == [] and messy["defeated"] == ["waking_whelp"] and messy["target_struck"] == false,
+		"Malformed Phase 2 keys lose only their bad entries")
 
 
 # ---- Helpers ----------------------------------------------------------------------------------

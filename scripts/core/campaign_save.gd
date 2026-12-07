@@ -482,9 +482,23 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"tribesman_taken": cavern.get("tribesman_taken") == true,
 		"left_cave": left,
 		"checkpoint": clampi(int(cavern.get("checkpoint", 0)), 0, 6),
+		"gathered": _opening_ids(cavern.get("gathered", [])),
+		"defeated": _opening_ids(cavern.get("defeated", [])),
+		"target_struck": cavern.get("target_struck") is bool and cavern.get("target_struck") == true,
 		"mouth_position": mouth if mouth is Vector3 else Vector3.INF,
 		"mouth_yaw": yaw if is_finite(yaw) else 0.0,
 	}
+
+
+## Phase 2 gather and foe ids: optional, and a malformed list loses only its bad entries.
+static func _opening_ids(raw: Variant) -> Array:
+	var ids: Array = []
+	if typeof(raw) != TYPE_ARRAY:
+		return ids
+	for entry: Variant in raw:
+		if typeof(entry) == TYPE_STRING and not str(entry).is_empty() and not ids.has(str(entry)) and ids.size() < 32:
+			ids.append(str(entry))
+	return ids
 
 
 static func _valid_mount_bond(unit: Dictionary, animal: Dictionary, factions: Dictionary, count: int) -> bool:

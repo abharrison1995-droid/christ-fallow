@@ -479,6 +479,19 @@ static func build_tutorial_panel(hud: Control) -> void:
 	hud._tutorial_progress.add_theme_font_size_override("font_size", 12)
 	vb.add_child(hud._tutorial_progress)
 
+	var action_btn := Button.new()
+	hud._tutorial_action = action_btn
+	action_btn.name = "OpeningAction"
+	action_btn.visible = false
+	action_btn.focus_mode = Control.FOCUS_NONE
+	action_btn.pressed.connect(func():
+		var cavern: Node = GameState.opening_cavern()
+		if cavern != null and cavern.has_method("use_context_action"):
+			cavern.use_context_action()
+		update_tutorial_and_banners(hud)
+	)
+	vb.add_child(action_btn)
+
 
 static func build_mode_banner(hud: Control) -> void:
 	hud._build_banner = PanelContainer.new()
@@ -1210,7 +1223,13 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		for row: Dictionary in cavern.objective_rows():
 			lines.append("[%s] %s" % ["x" if row["done"] == true else " ", str(row["text"])])
 		hud._tutorial_progress.text = "\n".join(lines)
+		var action: String = str(cavern.context_action()) if cavern.has_method("context_action") else ""
+		hud._tutorial_action.visible = not action.is_empty()
+		if not action.is_empty():
+			hud._tutorial_action.text = "%s  [%s]" % [action, Preferences.keybind_text("interact")]
+			hud._tutorial_panel.offset_bottom += 38.0
 		return
+	hud._tutorial_action.visible = false
 	hud._tutorial_panel.offset_bottom = hud._tutorial_panel.offset_top + 130.0
 	hud._tutorial_skip.tooltip_text = "Hide guide (your early Peace Buffer before bandit attacks remains active)"
 	if GameState.tutorial_completed or GameState.tutorial_skipped:

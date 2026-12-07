@@ -1,6 +1,6 @@
 # Opening tutorial cavern — design
 
-> **Status: Design approved by the owner (6 Dec 2026), with changes. Phase 1 (walkable blockout) is built and awaits Owner playtest A.** This covers [roadmap §8.4](../POST_TRACK_D_PLAN.md#84-opening-tutorial-cavern-follow-up). The owner's decisions are recorded in [§8](#8-owner-decisions).
+> **Status: Design approved by the owner (6 Dec 2026), with changes. Phase 1 (walkable blockout) passed Owner playtest A. Phase 2 (the Rooms 1–4 tutorial beats) is built.** This covers [roadmap §8.4](../POST_TRACK_D_PLAN.md#84-opening-tutorial-cavern-follow-up). The owner's decisions are recorded in [§8](#8-owner-decisions).
 
 ## 1. Brief
 
@@ -177,13 +177,41 @@ Details the owner did not specify, decided here and open to change at playtest:
   - If the block is missing or invalid, the game has no opening and moves a leader saved inside the cave to safety.
   - Phase 4 extends the block with the fields listed above.
 
+### Phase 2 as built
+
+- **Room 1, gathering:**
+  - Three gatherables stand by the embers: cave forage (2 Food), a flint nodule (1 Flint) and deadwood (2 Wood).
+  - Interact takes each one within 2.4 m. The HUD's action button does the same, labelled with the live Interact binding.
+  - Each gather is booked under `GATHERING` and credits the guide's harvest goal through the same solo-harvest hook as the player nodes.
+- **Room 2, the whelp:**
+  - A Hyena Whelp (30 HP, 3 damage) waits in the Whelp Nook. It is Hollow Jaw's hyena rig at 0.62 scale, with the same Snap stages, strike probe and hit-stop.
+  - Its bite is tested against the chieftain's whole body column, so the small jaws can land. Its first snap logs a warning to guard.
+  - It notices the leader only inside its own sectors and in line of sight. Knockback never carries it out of its room.
+  - Fists, guard and the pebble throw (`F`) all work on it.
+- **Third-person strikes on foot:** a strike pitches down to a hostile animal in front, as saddle strikes already do. This applies only when the animal's body sits more than 0.35 m below the chest and the flat swing would miss it. Before this, a chest-high swing passed over the whelp. People, a grown hyena and anything else a flat swing already meets are unchanged, and first person still aims with the view.
+- **Room 3, the Fallen Hunter:**
+  - A bone skeleton holds the hunter's Stone Spear and Wood Shield. Interact or the action button takes and equips both.
+  - The hide target stands on the rock layer. A javelin that `Projectile3D` stops there sets `target_struck`. A pebble on it only points the player to the spear.
+- **Room 4, the Trial Gallery:** two Gallery Hyenas (0.8 scale, 44 HP, 4 damage) close in from opposite sides, while the captive is visible across the chasm.
+- **Tutorial foes:**
+  - Every foe carries the `opening_foe` meta, so it leaves no harvest and pays no XP. Food stays gated for Phase 4's hire.
+  - Each defeat is recorded by id, and a defeated foe is not rebuilt when the interior is.
+- **Coaching:** the objective card shows a hint for each room. The HUD shows a contextual action button (gather, take the spear and shield, step outside, face Bone-Tooth) that matches the Interact key, and refreshes whenever the action or hint changes.
+- **Save:** the optional block adds three fields:
+  - `gathered`: gather ids.
+  - `defeated`: foe ids.
+  - `target_struck`: a bool.
+
+  The two lists keep only unique, non-empty strings, up to 32. A non-bool `target_struck` reads as false. Older blocks without these keys load unchanged.
+- **Verification:** `verify_opening_cavern.gd` covers every gather by key and by button, the whelp's notice, a pebble hit, a guarded bite, and fists in third person. It also covers the remains and the gear by button, the javelin into the target, both hyenas attacking and falling to the spear, and the Phase 2 state across F9, warm F10 and cold Continue. Legacy and malformed blocks are checked too, for 128 checks in all.
+
 ### Delivery phases
 
 | Phase | Deliverable | Checkpoint |
 | --- | --- | --- |
 | 0 | This design approved | **Done:** owner sign-off on 6 Dec 2026 |
-| 1 | Walkable blockout, the cave-mouth start and objective card, emergence and skip | **Built:** `verify_opening_cavern.gd` passes 112 checks. Next: **Owner playtest A**, walking it in first and third person |
-| 2 | Rooms 1–4 tutorial beats, weapon cache and light foes | Every prompt works by button and hotkey |
+| 1 | Walkable blockout, the cave-mouth start and objective card, emergence and skip | **Done:** 112 checks passed, then Owner playtest A |
+| 2 | Rooms 1–4 tutorial beats, weapon cache and light foes | **Built:** every prompt works by button and hotkey, and `verify_opening_cavern.gd` passes 128 checks |
 | 3 | Bone-Tooth and his loot | **Owner playtest B**: the boss fight |
 | 4 | Captive dialogue and voice line, hiring, command tutorial, Level 2, the guide rework and saves | Warm and cold loads in every room |
 | 5 | Art and dressing pass | Captures in both views |

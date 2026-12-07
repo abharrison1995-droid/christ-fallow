@@ -598,6 +598,13 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
    - **Status (6 Dec): implemented, with the owner's follow-up (solid props and clear building footprints) folded in.** The owner will playtest after a couple more phases, so Job 3 and Job 2 go ahead first. See the delivery notes below.
 2. **Job 2, 6R audit harness (R0).** Tools only: same-seed captures in both views and all four seasons, with surface, ambience and frame-time logs, and a draft keep/rework/remove matrix.
 3. **Job 3, Cavern Phase 2.** Rooms 1–4. Unblocked: playtest A passed with no layout changes. Recommended order is Job 1, then Job 3, then Job 2, because the opening goes first.
+   - **Status (7 Dec): implemented.** The rooms are built as follows:
+     - Room 1: three hand gathers that count toward the harvest goal.
+     - Room 2: a whelp for fists, guard and the pebble throw.
+     - Room 3: the Fallen Hunter's spear and shield, plus a hide target for the javelin.
+     - Room 4: two gallery hyenas.
+
+     Every prompt works by button and by hotkey. Tutorial foes leave no Food or XP. Third-person strikes on foot now pitch down to low animals that a flat swing would miss. `verify_opening_cavern.gd` passes 128 checks. See [Phase 2 as built](OPENING_CAVERN_DESIGN.md#phase-2-as-built).
 
 ### Job 1 delivery notes (6 Dec)
 

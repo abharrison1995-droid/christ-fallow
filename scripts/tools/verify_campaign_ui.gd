@@ -197,6 +197,15 @@ func run() -> void:
 	check(pc.is_build_mode and not _game.has_building(0, "CAMPFIRE"), "Clicking the HUD cannot place the blueprint")
 	key(KEY_ESCAPE)
 	check(not pc.is_build_mode and not _game.is_paused, "Escape cancels the blueprint before opening Pause")
+	# Build refuses trees, rocks and deposits, so the first Campfire goes on open ground, back from the node just harvested.
+	if res_target != null:
+		for step in range(4, 40, 2):
+			var spot: Vector3 = _game.ground_for_overhaul(res_target.global_position + Vector3(0.0, 0.0, float(step)))
+			if _game.world_node.footprint_obstruction(spot + Vector3(0.0, 0.0, -3.5), 3.5).is_empty():
+				pc.leader_unit.global_position = spot
+				_game.spatial_index.update_unit(pc.leader_unit)
+				break
+		await frames(4)
 	key(KEY_B)
 	await frames()
 	press(hud._drawer_content, "Place Campfire")
