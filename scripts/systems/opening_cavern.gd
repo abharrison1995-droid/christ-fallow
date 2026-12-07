@@ -8,9 +8,9 @@ extends Node3D
 
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
-const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
+const CaveCommon = preload("res://scripts/systems/cave_interior_common.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const Foes = preload("res://scripts/systems/opening_cavern_foes.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
@@ -467,14 +467,11 @@ func play_footstep(at: Vector3) -> void:
 
 
 func rock_hit(from: Vector3, to: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, to, Layout.ROCK_LAYER)
-	query.hit_back_faces = true
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	return CaveCommon.rock_hit(self, from, to, Layout.ROCK_LAYER)
 
 
 func ground_aim_point(origin: Vector3, direction: Vector3) -> Vector3:
-	var hit := rock_hit(origin, origin + direction * 80.0)
-	return hit.get("position", origin + direction * 24.0)
+	return CaveCommon.ground_aim_point(self, origin, direction, Layout.ROCK_LAYER)
 
 
 # ---- Save -------------------------------------------------------------------------------------
@@ -610,28 +607,7 @@ func _entry_refusal(leader: Node3D, controller: Node) -> String:
 
 
 func _teleport(leader: Node3D, at: Vector3, controller: Node, face_yaw: float = INF) -> void:
-	if controller != null:
-		controller._stop_auto_travel("cave transition")
-		controller.interrupt_leader_attack()
-		controller._dash_timer = 0.0
-	leader.velocity = Vector3.ZERO
-	leader.global_position = at
-	if is_finite(face_yaw):
-		leader.rotation.y = face_yaw
-		if controller != null:
-			# Units and the camera both look along -Z of their yaw.
-			controller.cam_yaw = rad_to_deg(face_yaw)
-	if leader.has_method("set_first_person_view"):
-		leader.set_first_person_view(controller != null and controller.is_first_person)
-	if GameState.spatial_index != null:
-		GameState.spatial_index.update_unit(leader)
-	if controller != null:
-		if is_instance_valid(controller.camera_pivot):
-			controller.camera_pivot.global_position = at + Vector3(0.0, 1.4, 0.0)
-		controller._last_cam_pivot = Vector3.INF
-		controller._last_cam_desired = Vector3.INF
-		controller._last_cam_pos = Vector3.INF
-		controller._update_camera(0.0)
+	CaveCommon.teleport(leader, at, controller, face_yaw)
 
 
 func _rescue_leader(leader: Node3D, controller: Node) -> void:
@@ -1352,29 +1328,12 @@ func _checkpoint_position() -> Vector3:
 
 
 func _find_safe_world_position(origin: Vector3) -> Vector3:
-	var nav: RefCounted = GameState.get_overhaul_navigation()
-	if nav == null:
-		return GameState.valley_layout.camp_position(0)
-	var offsets: Array[Vector3] = [Vector3.ZERO, Vector3(0, 0, 2.5), Vector3(3.5, 0, 0), Vector3(-3.5, 0, 0),
-		Vector3(0, 0, 5.0), Vector3(5.0, 0, 4.0), Vector3(-5.0, 0, 4.0), Vector3(0, 0, -3.0),
-		Vector3(7.0, 0, 0), Vector3(-7.0, 0, 0)]
-	for offset: Vector3 in offsets:
-		var candidate: Vector3 = nav.ground(origin + offset)
-		if _world_position_is_safe(candidate):
-			return candidate
-	return nav.ground(GameState.valley_layout.camp_position(0))
+	return CaveCommon.find_safe_world_position(origin, false)
 
 
 func _world_position_is_safe(point: Vector3) -> bool:
-	var nav: RefCounted = GameState.get_overhaul_navigation()
-	if nav == null or not point.is_finite():
-		return false
-	var cell: Vector2i = nav.world_to_cell(point)
-	var blocked_flags := Walkability.OUTSIDE | Walkability.SLOPE | Walkability.DEEP_WATER | Walkability.CLIFF | Walkability.LAVA
-	return (nav.terrain_flags(cell) & blocked_flags) == 0 and (nav.contact_flags(point) & blocked_flags) == 0 and not nav.is_cell_blocked(cell)
+	return CaveCommon.world_position_is_safe(point)
 
 
 func _play_sfx(cue: String, at: Vector3, jitter: float = 0.07, volume_db: float = -2.0) -> void:
-	var manager := get_node_or_null("/root/SoundManager")
-	if manager != null and manager.has_method("play_sfx_3d"):
-		manager.play_sfx_3d(cue, at, jitter, volume_db)
+	CaveCommon.play_sfx(self, cue, at, jitter, volume_db)

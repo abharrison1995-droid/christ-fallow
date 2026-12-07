@@ -3,11 +3,11 @@ extends Node3D
 
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
-const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const WildlifeEntity = preload("res://scripts/entities/wildlife_entity.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const HumanUnitScript = preload("res://scripts/entities/human_unit.gd")
 const Layout = preload("res://scripts/systems/hollow_jaw_layout.gd")
+const CaveCommon = preload("res://scripts/systems/cave_interior_common.gd")
 const Dressing = preload("res://scripts/systems/hollow_jaw_dressing.gd")
 const ShrineBear = preload("res://scripts/systems/hollow_jaw_bear.gd")
 const Fauna = preload("res://scripts/systems/hollow_jaw_fauna.gd")
@@ -294,15 +294,11 @@ func play_footstep(at: Vector3) -> void:
 
 
 func rock_hit(from: Vector3, to: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, to, Layout.ROCK_LAYER)
-	query.hit_back_faces = true
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	return CaveCommon.rock_hit(self, from, to, Layout.ROCK_LAYER)
 
 
 func ground_aim_point(origin: Vector3, direction: Vector3) -> Vector3:
-	var end := origin + direction * 80.0
-	var hit := rock_hit(origin, end)
-	return hit.get("position", origin + direction * 24.0)
+	return CaveCommon.ground_aim_point(self, origin, direction, Layout.ROCK_LAYER)
 
 
 func serialize() -> Dictionary:
@@ -483,22 +479,7 @@ func _restore_safe_exterior(saved: Dictionary, leader: Node3D, controller: Node)
 
 
 func _teleport(leader: Node3D, at: Vector3, controller: Node) -> void:
-	if controller != null:
-		controller._stop_auto_travel("cave transition")
-		controller.interrupt_leader_attack()
-		controller._dash_timer = 0.0
-	leader.velocity = Vector3.ZERO
-	leader.global_position = at
-	if leader.has_method("set_first_person_view"):
-		leader.set_first_person_view(controller != null and controller.is_first_person)
-	GameState.spatial_index.update_unit(leader)
-	if controller != null:
-		if is_instance_valid(controller.camera_pivot):
-			controller.camera_pivot.global_position = at + Vector3(0.0, 1.4, 0.0)
-		controller._last_cam_pivot = Vector3.INF
-		controller._last_cam_desired = Vector3.INF
-		controller._last_cam_pos = Vector3.INF
-		controller._update_camera(0.0)
+	CaveCommon.teleport(leader, at, controller)
 
 
 func _update_fuel(delta: float) -> void:
@@ -673,37 +654,11 @@ func _safe_exterior_arrival(cave: Node3D) -> Vector3:
 
 
 func _find_safe_world_position(origin: Vector3) -> Vector3:
-	var nav: RefCounted = GameState.get_overhaul_navigation()
-	if nav == null:
-		return GameState.valley_layout.camp_position(0)
-	var offsets: Array[Vector3] = [Vector3.ZERO, Vector3(0, 0, 2.5), Vector3(3.5, 0, 0), Vector3(-3.5, 0, 0),
-		Vector3(0, 0, 5.0), Vector3(5.0, 0, 4.0), Vector3(-5.0, 0, 4.0), Vector3(0, 0, -3.0),
-		Vector3(7.0, 0, 0), Vector3(-7.0, 0, 0)]
-	for offset: Vector3 in offsets:
-		var candidate: Vector3 = nav.ground(origin + offset)
-		if _world_position_is_safe(candidate, false):
-			return candidate
-	var camp: Vector3 = GameState.valley_layout.camp_position(0)
-	for ring in range(1, 9):
-		for index in 16:
-			var angle := TAU * float(index) / 16.0
-			var candidate: Vector3 = nav.ground(camp + Vector3(cos(angle), 0.0, sin(angle)) * float(ring) * 2.0)
-			if _world_position_is_safe(candidate, false):
-				return candidate
-	return nav.ground(camp)
+	return CaveCommon.find_safe_world_position(origin, true)
 
 
 func _world_position_is_safe(point: Vector3, require_ground_contact: bool) -> bool:
-	var nav: RefCounted = GameState.get_overhaul_navigation()
-	if nav == null or not point.is_finite():
-		return false
-	var cell: Vector2i = nav.world_to_cell(point)
-	var blocked_flags := Walkability.OUTSIDE | Walkability.SLOPE | Walkability.DEEP_WATER | Walkability.CLIFF | Walkability.LAVA
-	if (nav.terrain_flags(cell) & blocked_flags) != 0 or (nav.contact_flags(point) & blocked_flags) != 0 or nav.is_cell_blocked(cell):
-		return false
-	if require_ground_contact:
-		return absf(nav.ground(point).y - point.y) <= 0.42
-	return true
+	return CaveCommon.world_position_is_safe(point, require_ground_contact)
 
 
 func _resnap_safe_arrival(point: Vector3, cave: Node3D) -> Vector3:
@@ -1648,9 +1603,7 @@ func _set_surface_mix_cave(value: bool) -> void:
 
 
 func _play_sfx(cue: String, at: Vector3, jitter: float = 0.07, volume_db: float = -2.0) -> void:
-	var manager := get_node_or_null("/root/SoundManager")
-	if manager != null and manager.has_method("play_sfx_3d"):
-		manager.play_sfx_3d(cue, at, jitter, volume_db)
+	CaveCommon.play_sfx(self, cue, at, jitter, volume_db)
 
 
 func _pilot_cave() -> Node3D:
