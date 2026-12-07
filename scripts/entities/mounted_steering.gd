@@ -20,6 +20,10 @@ const PASS_RANGE := 6.0
 const TRAMPLE_INTERVAL := 0.5
 ## Bodies behind the rider become solid again this long after the last pass that named them.
 const PASS_HOLD_TICKS := 8
+## A rider held up this long by people on foot squeezes past them.
+const SQUEEZE_SECONDS := 0.6
+## How far past its own capsule a held-up rider looks for the people in its way.
+const SQUEEZE_REACH := 1.0
 
 var heading := 0.0
 var charge_target: Node3D
@@ -41,6 +45,7 @@ var _approach_goal := Vector3.INF
 var _approach_from_pos := Vector3.INF
 var _approach_target_pos := Vector3.INF
 var _approach_until := 0
+var _held_for := 0.0
 
 
 func _init(rider: Node3D) -> void:
@@ -136,6 +141,30 @@ func _settle_passing(rider: CharacterBody3D) -> void:
 		elif settled and rider.global_position.distance_squared_to((foe as Node3D).global_position) > CHARGE_COMMIT_RANGE ** 2:
 			rider.remove_collision_exception_with(foe)
 			passing.erase(foe)
+
+
+## Navigation does not know where people stand. True once a rider that wants to move has made no headway for a
+## moment; the rider then lets the people in its way step through it, as a charge's foes do. A tick that wants no
+## speed, such as the one a route replan spends, pauses the count without clearing it; only headway clears it.
+func held_up(moved: float, delta: float) -> bool:
+	var wanted := _desired.length()
+	if wanted < 1.0:
+		return false
+	if moved > wanted * delta * 0.1:
+		_held_for = 0.0
+		return false
+	_held_for += delta
+	if _held_for < SQUEEZE_SECONDS:
+		return false
+	_held_for = 0.0
+	return true
+
+
+## Whether a body at this offset from the rider stands in its way rather than behind it.
+func ahead(offset: Vector3) -> bool:
+	offset.y = 0.0
+	var wanted := _desired.length()
+	return wanted < 0.01 or offset.length_squared() < 0.01 or (_desired / wanted).dot(offset.normalized()) >= -0.2
 
 
 func clear_passing(rider: CharacterBody3D) -> void:

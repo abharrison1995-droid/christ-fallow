@@ -2045,6 +2045,7 @@ func _physics_process(delta: float) -> void:
 	var use_open_rider: bool = (nav != null and _mounted and is_instance_valid(_bonded_mount) and not is_arena_combatant
 		and not is_arena_opponent and _knockback_vel == Vector3.ZERO)
 	var moved_open := false
+	var ride_from := global_position
 	if use_open_rider:
 		if _overhaul_motion == null:
 			_overhaul_motion = OverhaulMotion.new()
@@ -2078,6 +2079,8 @@ func _physics_process(delta: float) -> void:
 	if global_position != _last_indexed_pos:
 		_last_indexed_pos = global_position
 		GameState.spatial_index.update_unit(self)
+	if use_open_rider and _mount_steering.held_up(Vector2(global_position.x - ride_from.x, global_position.z - ride_from.z).length(), move_dt):
+		_squeeze_past_bystanders()
 	if not _kiting_this_frame and (velocity.x * velocity.x + velocity.z * velocity.z) > 0.0625:
 		var desired_yaw := atan2(-velocity.x, -velocity.z)
 		if absf(angle_difference(rotation.y, desired_yaw)) > 0.02:
@@ -2472,6 +2475,18 @@ func _nav_waypoint(target_pos: Vector3) -> Vector3:
 	if _nav_idx < _nav_path.size() - 1:
 		return _nav_path[_nav_idx]
 	return target_pos
+
+
+## Navigation does not know where people stand, so a held-up rider lets the unmounted people it is not at war with,
+## in contact and ahead of it, step through its mount. They are solid again once it is clear of them.
+func _squeeze_past_bystanders() -> void:
+	var reach: float = _bonded_mount.get_mount_shape().radius + MountedSteering.SQUEEZE_REACH + MountedSteering.FOOT_RADIUS
+	for other: Node3D in GameState.spatial_index.query_units_in_radius(global_position, reach):
+		if other == self or _mount_steering.passing.has(other) or other._mounted or other.is_dead:
+			continue
+		if GameState.is_hostile(faction_id, int(other.faction_id)) or not _mount_steering.ahead(other.global_position - global_position):
+			continue
+		_mount_steering.pass_one(self, other)
 
 
 func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) -> void:
