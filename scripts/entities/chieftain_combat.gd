@@ -50,6 +50,7 @@ var hit_ids: Dictionary = {}
 ## Last strike impact (HIT, GUARDED or ROCK) and the incoming blow last absorbed by the guard (GUARD or PARRY).
 var impact_kind := ""
 var impact_age := INF
+var impact_strength := 1.0
 var guard_impact_kind := ""
 var guard_impact_age := INF
 var contact_closed := false
@@ -72,6 +73,7 @@ func reset() -> void:
 	_regen_remaining = 0.0
 	impact_kind = ""
 	impact_age = INF
+	impact_strength = 1.0
 	guard_impact_kind = ""
 	guard_impact_age = INF
 	released_cock = 0.0
@@ -163,6 +165,7 @@ func release(definition: Dictionary, base_damage: float) -> void:
 	hitstop_remaining = 0.0
 	impact_kind = ""
 	impact_age = INF
+	impact_strength = 1.0
 
 
 func active() -> bool:
@@ -232,12 +235,18 @@ func advance_swing(delta: float) -> void:
 		elapsed += delta
 
 
-func register_impact(kind: String) -> void:
+## HIT and GUARDED strike a body. ROCK and WOOD stop the blade: contact closes and the arm recoils.
+## Strength scales the hit-stop and recoil, so a bare fist on a trunk lands lighter than a club.
+func register_impact(kind: String, strength: float = 1.0) -> void:
 	impact_kind = kind
 	impact_age = 0.0
+	impact_strength = clampf(strength, 0.1, 1.5)
 	if kind == "ROCK":
 		contact_closed = true
-		hitstop_remaining = HITSTOP_SECONDS * 0.6
+		hitstop_remaining = HITSTOP_SECONDS * 0.6 * impact_strength
+	elif kind == "WOOD":
+		contact_closed = true
+		hitstop_remaining = HITSTOP_SECONDS * 0.8 * impact_strength
 	else:
 		hitstop_remaining = HITSTOP_SECONDS
 
@@ -252,7 +261,8 @@ func impact_recoil() -> float:
 	if impact_age >= IMPACT_SECONDS:
 		return 0.0
 	var k := impact_age / IMPACT_SECONDS
-	return sin(minf(1.0, k * 4.0) * PI * 0.5) * (1.0 - k) * (1.6 if impact_kind == "ROCK" else 1.0)
+	var kick := 1.6 if impact_kind == "ROCK" else (1.3 if impact_kind == "WOOD" else 1.0)
+	return sin(minf(1.0, k * 4.0) * PI * 0.5) * (1.0 - k) * kick * impact_strength
 
 
 ## Guard recoil in [0, 1] after an absorbed blow.

@@ -14,6 +14,7 @@ const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const SolidProps = preload("res://scripts/systems/solid_props.gd")
 const FOOT_CAPSULE_CENTER := Vector3(0.0, 0.85, 0.0)
 const HIT_PUSH := 6.5
 const KNOCKBACK_STAGGER_SECONDS := 0.4
@@ -266,6 +267,10 @@ var _ride_anim_dt := 0.0
 var is_on_large_mount := false
 var _hold_heading := Vector3.ZERO
 var _collider: CollisionShape3D
+## Distance to the spot this frame's steering heads for; tree and rock avoidance ignores footprints beyond it.
+var solid_goal_distance := INF
+var _solid_target_from := Vector3.INF
+var _solid_target := Vector3.ZERO
 var _foot_shape: CapsuleShape3D
 var _rider_seat := Vector3.ZERO
 var _rider_hip_height := 0.0
@@ -2476,10 +2481,16 @@ func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) 
 			spd *= Farming.GALLOP_MULT
 		spd = minf(spd * float(_bonded_mount.mount_profile["speed_mult"]),
 			MountedSteering.braking_speed(Vector2(target_pos.x - global_position.x, target_pos.z - global_position.z).length()))
+	var using_overhaul := GameState.get_overhaul_navigation() != null
+	if using_overhaul and not is_player_controlled:
+		# A spot inside a tree or rock moves to its edge, so the walker can arrive instead of circling it.
+		if target_pos != _solid_target_from:
+			_solid_target_from = target_pos
+			_solid_target = SolidProps.clearance(target_pos, OverhaulMotion.solid_radius(self))
+		target_pos = _solid_target
 	var goal := target_pos
 	var raw := target_pos - global_position
 	raw.y = 0.0
-	var using_overhaul := GameState.get_overhaul_navigation() != null
 	var gate_clear: bool = true if using_overhaul else GameState.valley_nav.has_gate_clearance(global_position, target_pos)
 	if using_overhaul or follow_route or raw.length_squared() > NAV_DIRECT_RANGE * NAV_DIRECT_RANGE or not gate_clear:
 		goal = _nav_waypoint(target_pos)
@@ -2490,6 +2501,7 @@ func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) 
 		var dir := diff.normalized()
 		velocity.x = dir.x * spd
 		velocity.z = dir.z * spd
+		solid_goal_distance = diff.length()
 	else:
 		velocity.x = 0.0
 		velocity.z = 0.0

@@ -3,6 +3,8 @@ extends RefCounted
 ## Skittish flight prey & stealth crouch/cover detection, passive grazing & retaliatory-only herbivores,
 ## grazing/resting animations, seasonal ecology (Spring/Summer/Autumn/Winter), and herd migration.
 
+const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
+
 enum Season {
 	SPRING,
 	SUMMER,
@@ -67,7 +69,8 @@ static func is_in_cover(state: Node, pos: Vector3) -> bool:
 		if not is_instance_valid(n):
 			continue
 		var nt: String = str(n.get_meta("node_type", ""))
-		if nt in ["BERRY_BUSH", "TREE"]:
+		# A felled player tree leaves only a stump, which hides nobody.
+		if nt in ["BERRY_BUSH", "TREE"] or (nt == "PLAYER_TREE" and not PlayerGathering.is_felled(state, str(n.get_meta("player_node_id", "")))):
 			var p: Vector3 = (n as Node3D).global_position
 			var dx := p.x - pos.x
 			var dz := p.z - pos.z

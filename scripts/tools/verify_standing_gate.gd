@@ -48,6 +48,13 @@ func _run() -> void:
 
 func _check_rotations(gate: Node) -> void:
 	var leader: CharacterBody3D = _state.get_faction_leader(0)
+	# Only the gate's own piers matter here. Seeded trees and rocks beside camp sit on the solid prop layer, and
+	# villagers and wildlife wander through the opening.
+	var mask := leader.collision_mask
+	leader.collision_mask = 1
+	var passers := _passers_by(leader)
+	for passer in passers:
+		leader.add_collision_exception_with(passer)
 	for turn in range(8):
 		gate.rotation.y = deg_to_rad(45.0 * turn)
 		await physics_frame
@@ -68,6 +75,10 @@ func _check_rotations(gate: Node) -> void:
 			for waypoint in path:
 				_check(_state.valley_nav.has_gate_clearance(previous, waypoint), "Detour segment clears both piers")
 				previous = waypoint
+	leader.collision_mask = mask
+	for passer in passers:
+		if is_instance_valid(passer):
+			leader.remove_collision_exception_with(passer)
 
 
 func _walk_unit_through_gate(gate: Node) -> void:
@@ -76,12 +87,27 @@ func _walk_unit_through_gate(gate: Node) -> void:
 	var unit: CharacterBody3D = _state.faction_controllers[0].spawn_colonist(start, GameData.Lineage.CRAG_BORN,
 		GameData.Gender.MALE, GameData.Role.FORAGER)
 	unit.set_physics_process(false)
+	for passer in _passers_by(unit):
+		unit.add_collision_exception_with(passer)
 	await physics_frame
 	for step in range(35):
 		unit._steer_toward(end, 3.5)
 		unit.move_and_collide(unit.velocity * 0.1)
 	_check(unit.global_position.distance_to(end) < 0.4, "A live colonist walks all the way through")
 	_state.spatial_index.update_unit(unit)
+
+
+## Villagers and animals that could be standing in the opening, apart from the body under test.
+func _passers_by(mover: Node) -> Array[PhysicsBody3D]:
+	var bodies: Array[PhysicsBody3D] = []
+	for group in ["Units", "Wildlife"]:
+		var holder: Node = root.get_node_or_null("Main/WorldManager/" + group)
+		if holder == null:
+			continue
+		for child in holder.get_children():
+			if child is PhysicsBody3D and child != mover:
+				bodies.append(child)
+	return bodies
 
 
 func _check_damage_and_restore(gate: Node) -> void:

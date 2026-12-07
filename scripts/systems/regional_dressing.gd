@@ -1,7 +1,8 @@
 extends Node3D
 ## Candidate B regional dressing for all eight Crown Ridges regions, plus shingle at the authored fords.
 ##
-## Props are visual only. Placement runs as deterministic jobs (road verges, regional silhouettes, feature bands
+## Props have no bodies of their own: trees, boulders and logs report solid footprints that SolidProps streams in
+## around the Chieftain. Placement runs as deterministic jobs (road verges, regional silhouettes, feature bands
 ## and hand-composed vignettes) that share one exclusion grid. The grid keeps every road surface, ford lane,
 ## camp, shrine, outpost site, landmark and roadside point of interest clear. Results are batched into
 ## MultiMesh cells with role-based view ranges.
@@ -28,6 +29,18 @@ const LOW_COVER := ["flora_valley_flowering_tussock", "flora_valley_meadow_tuft"
 	"flora_peaks_alpine_cushion", "flora_marsh_grass_hummocks", "flora_marsh_root_knees", "riverbank_reeds",
 	"flora_valley_willow_sedge"]
 const CONTEXT_NAMES := ["road", "field", "band", "camp", "landmark", "poi", "shrine", "ford"]
+## Trees block the Chieftain with a trunk cylinder of this radius in model units.
+const SOLID_TRUNKS := {"flora_forest_canopy_giant": 0.55, "flora_valley_forked_alder": 0.28, "flora_valley_oak": 0.38,
+	"windbent_pine": 0.32, "flora_forest_understory_yew": 0.22}
+## Boulders and logs block with a box fitted to the model below knee height. Scree, chips, shelves and low cover
+## stay walkable.
+const SOLID_BLOCKS := ["flora_forest_hollow_log", "rock_badlands_broken_basalt", "rock_canyon_layered_ochre",
+	"rock_forest_split_boulder", "rock_outcrop_dense_forest", "rock_outcrop_temperate_valley", "rock_peaks_frost_chert",
+	"moss_limestone"]
+const TRUNK_HEIGHT_M := 3.0
+const BLOCK_BAND_M := 0.8
+const BLOCK_FILL := 0.85
+const MIN_SOLID_HEIGHT_M := 0.45
 const LANDMARK_RADIUS := {
 	"cave": 15.0, "volcano": 18.0, "mountain": 15.0, "falls": 9.0, "cliff": 10.0, "spring": 8.5,
 	"tree": 7.0, "bones": 8.0, "stones": 8.0, "vista": 6.0, "lake": 7.0, "apex": 8.0, "cache": 5.0,
@@ -44,6 +57,8 @@ var asset_counts: Dictionary = {}
 var audit := PackedFloat32Array()
 var audit_regions := PackedStringArray()
 var audit_assets := PackedStringArray()
+## Solid footprints for SolidProps, SolidProps.RECORD_STRIDE floats each: kind, x, y, z, yaw, a, b, height.
+var solids := PackedFloat32Array()
 var atmosphere: Node3D
 var ambience: Node
 
@@ -326,7 +341,35 @@ func _load_variants() -> void:
 		for part in parts:
 			box = box.merge(part["aabb"])
 		_variants[key] = {"parts": parts, "radius": maxf(box.size.x, box.size.z) * 0.5,
-			"height": box.size.y, "base": box.position.y}
+			"height": box.size.y, "base": box.position.y, "solid": _solid_profile(asset, parts, box)}
+
+
+## [kind, centre x, centre z, a, b, height] in model units, or [] for walkable dressing.
+func _solid_profile(asset: String, parts: Array[Dictionary], box: AABB) -> Array:
+	if SOLID_TRUNKS.has(asset):
+		return [0, 0.0, 0.0, float(SOLID_TRUNKS[asset]), 0.0, TRUNK_HEIGHT_M]
+	if not asset in SOLID_BLOCKS:
+		return []
+	var band := AABB()
+	var found := false
+	for part in parts:
+		var local: Transform3D = part["transform"]
+		var mesh: Mesh = part["mesh"]
+		for surface in range(mesh.get_surface_count()):
+			var vertices: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for vertex in vertices:
+				var point := local * vertex
+				if point.y > box.position.y + BLOCK_BAND_M:
+					continue
+				if found:
+					band = band.expand(point)
+				else:
+					band = AABB(point, Vector3.ZERO)
+					found = true
+	if not found:
+		return []
+	var center := band.get_center()
+	return [1, center.x, center.z, band.size.x * 0.5 * BLOCK_FILL, band.size.z * 0.5 * BLOCK_FILL, box.end.y]
 
 
 func _mesh_parts(model: Node3D, tint: Color, frost: float) -> Array[Dictionary]:
@@ -806,8 +849,24 @@ func _commit(record: Array, seen: Dictionary) -> void:
 	var context_name: String = CONTEXT_NAMES[context]
 	counts[context_name] = int(counts.get(context_name, 0)) + 1
 	audit.append_array(PackedFloat32Array([transform.origin.x, transform.origin.z, float(record[4]), float(context)]))
+	_add_solid(key, transform)
 	audit_regions.append(region_id)
 	audit_assets.append(asset)
+
+
+func _add_solid(key: String, transform: Transform3D) -> void:
+	var profile: Array = _variants[key].get("solid", [])
+	if profile.is_empty():
+		return
+	var scale := transform.basis.x.length()
+	var height: float = float(profile[5]) * scale
+	if height < MIN_SOLID_HEIGHT_M:
+		return
+	var axis := transform.basis.x
+	var yaw := atan2(-axis.z, axis.x)
+	var center := transform * Vector3(float(profile[1]), 0.0, float(profile[2]))
+	solids.append_array(PackedFloat32Array([float(profile[0]), center.x, transform.origin.y, center.z, yaw,
+		float(profile[3]) * scale, float(profile[4]) * scale, height]))
 
 
 func _emit_batches() -> void:

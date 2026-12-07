@@ -11,6 +11,7 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const SolidProps = preload("res://scripts/systems/solid_props.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const HitZones = preload("res://scripts/entities/wildlife_hit_zones.gd")
 const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
@@ -118,6 +119,8 @@ var _prey_scan_cd: float = 0.0
 var _has_roared_aggro: bool = false
 var _last_move_idle: bool = false
 var _collider: CollisionShape3D
+## Distance to the spot this frame's movement heads for; tree and rock avoidance ignores footprints beyond it.
+var solid_goal_distance := INF
 var _interaction_label: Label3D
 var _seat_skeleton: Skeleton3D
 var _seat_bone := -1
@@ -1013,6 +1016,7 @@ func _physics_process(delta: float) -> void:
 				if to_roam.length() > 1.2:
 					ecology_state = "ROAM"
 					desired_vel = to_roam.normalized() * (move_speed * 0.42)
+					solid_goal_distance = to_roam.length()
 				else:
 					if ecology_state == "ROAM" or ecology_state == "FLEE":
 						ecology_state = WildlifeEcology.choose_idle_behavior(self, GameState.day_count)
@@ -1027,6 +1031,7 @@ func _physics_process(delta: float) -> void:
 							_roam_target = home_pos
 						_roam_target.x = clampf(_roam_target.x, -GameState.valley_layout.wildlife_roam_half_extent, GameState.valley_layout.wildlife_roam_half_extent)
 						_roam_target.z = clampf(_roam_target.z, -GameState.valley_layout.wildlife_roam_half_extent, GameState.valley_layout.wildlife_roam_half_extent)
+						_roam_target = SolidProps.clearance(_roam_target, OverhaulMotion.solid_radius(self))
 
 	velocity.x = desired_vel.x
 	velocity.z = desired_vel.z
@@ -1034,7 +1039,12 @@ func _physics_process(delta: float) -> void:
 		var overhaul := GameState.get_overhaul_navigation()
 		if overhaul != null:
 			if desired_vel.x != 0.0 or desired_vel.z != 0.0:
-				var next_pos := global_position + Vector3(desired_vel.x, 0.0, desired_vel.z) * delta
+				var solid_r := OverhaulMotion.solid_radius(self)
+				desired_vel = SolidProps.steer(global_position, desired_vel, solid_r, solid_goal_distance)
+				solid_goal_distance = INF
+				velocity.x = desired_vel.x
+				velocity.z = desired_vel.z
+				var next_pos := SolidProps.clearance(global_position + Vector3(desired_vel.x, 0.0, desired_vel.z) * delta, solid_r)
 				if (overhaul.contact_flags(next_pos) & OverhaulMotion.TERRAIN_HAZARDS) == 0:
 					global_position = overhaul.ground(next_pos)
 					_clamp_to_world_bounds()

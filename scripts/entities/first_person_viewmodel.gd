@@ -482,7 +482,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 				# The shield tucks forward to cover the extended arm.
 				l_pos_add = Vector3(0.03, 0.0, -0.05) * drive
 		if strike_recoil > 0.0:
-			var shake := sin(melee.impact_age * 95.0) * 0.012 if melee.impact_kind == "ROCK" else 0.0
+			var shake := sin(melee.impact_age * 95.0) * (0.012 if melee.impact_kind == "ROCK" else (0.007 if melee.impact_kind == "WOOD" else 0.0))
 			r_pos_add += Vector3(shake, 0.015, 0.075) * strike_recoil
 			r_rot_add += Vector3(-9.0, shake * 300.0, 0.0) * strike_recoil
 		if block_recoil > 0.0:

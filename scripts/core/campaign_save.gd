@@ -12,6 +12,7 @@ const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const Festivals = preload("res://scripts/core/festival_system.gd")
 const Generations = preload("res://scripts/core/generations_system.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 ## The version this build writes. Overhaul fields are added to version 5, each with validation
 ## and a missing-field default, so saves taken during the overhaul keep loading (W11).
 const VERSION := 5
@@ -175,6 +176,11 @@ static func unpack(parsed: Variant) -> Dictionary:
 		save["map_exploration"] = exploration
 	if save.has("obsidian_cache_claimed") and typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL:
 		return {}
+	if save.has("player_resource_nodes"):
+		var player_nodes: Variant = PlayerGathering.unpack_save(save["player_resource_nodes"])
+		if player_nodes == null:
+			return {}
+		save["player_resource_nodes"] = player_nodes
 	var winter_year: int = int(save.get("winter_encounter_year", -1))
 	if winter_year < -1 or winter_year > floori(float(int(save["day_count"]) - 1) / Calendar.DAYS_PER_YEAR):
 		return {}

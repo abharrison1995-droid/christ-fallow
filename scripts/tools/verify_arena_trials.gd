@@ -148,7 +148,9 @@ func _run() -> void:
 	_state.time_of_day = 12.0
 	_state.bandit_grace_remaining = 300.0
 	var camp_pos: Vector3 = _state.valley_layout.camp_position(0)
-	var camp: Node = fc0.spawn_building("CAMPFIRE", camp_pos, 0.0, true)
+	# The Arena click below lands near the camp centre, so the Campfire stands south of it: Build
+	# refuses an Arena footprint over another building.
+	var camp: Node = fc0.spawn_building("CAMPFIRE", _state.ground_for_overhaul(camp_pos + Vector3(0.0, 0.0, 16.0)), 0.0, true)
 	_state.factions[0]["is_founded"] = true
 	_state.factions[0]["camp_position"] = camp_pos
 	var f0: Dictionary = _state.factions[0]

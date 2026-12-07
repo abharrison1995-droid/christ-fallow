@@ -189,6 +189,9 @@ func begin_new_campaign(leader: Node3D, controller: Node) -> bool:
 	mouth_yaw = site["yaw"]
 	state = "pending"
 	_clear_mouth_ground()
+	# The Chieftain's own tree and rock stand clear of the approach the mouth just cleared.
+	if is_instance_valid(GameState.world_node) and GameState.world_node.has_method("place_player_nodes"):
+		GameState.world_node.place_player_nodes(mouth_position, mouth_yaw)
 	_build_exterior()
 	_teleport(leader, _exterior_spawn(), controller, mouth_yaw)
 	_remove_day_one_wanderers()
@@ -634,7 +637,8 @@ func _clear_mouth_ground() -> void:
 	var basis := Basis(Vector3.UP, mouth_yaw)
 	var removed := 0
 	for child: Node in GameState.resources_container.get_children():
-		if not child is Node3D or str(child.get_meta("node_type", "")) in [""] + PROTECTED_NODE_TYPES:
+		if not child is Node3D or str(child.get_meta("node_type", "")) in [""] + PROTECTED_NODE_TYPES \
+				or child.has_meta("player_node_id"):
 			continue
 		var local := basis.inverse() * ((child as Node3D).global_position - mouth_position)
 		if absf(local.x) <= 9.0 and local.z >= -8.0 and local.z <= SPAWN_DISTANCE + 4.0:

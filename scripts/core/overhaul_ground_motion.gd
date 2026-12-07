@@ -4,6 +4,7 @@ extends RefCounted
 const Navigation = preload("res://scripts/core/overhaul_navigation.gd")
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const SolidProps = preload("res://scripts/systems/solid_props.gd")
 const LAVA_DAMAGE := 8.0
 const LAVA_TICK := 0.4
 const FOOT_CONTACT_M := 0.42
@@ -47,6 +48,8 @@ var _near: Array[Node3D] = []
 var _near_until := -1
 var _probe: PhysicsShapeQueryParameters3D
 var _probed_at := Vector3.INF
+var _solid_shape: Shape3D
+var _solid_r := -1.0
 
 
 func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, spatial_index: RefCounted = null) -> bool:
@@ -73,13 +76,14 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 	if absf(from.y - surface_y) > 0.28:
 		_last_ground_y = NAN
 		return false
-	var horiz := Vector3(body.velocity.x, 0.0, body.velocity.z)
+	var solid_r := _walker_radius(body)
+	var horiz := _steer_around_solids(body, from, solid_r)
 	var horiz_len := horiz.length()
 	if horiz_len <= 0.0001:
 		_last_ground_y = NAN
 		return false
 	var dir := horiz / horiz_len
-	var next := from + horiz * delta
+	var next := _clear_solids(body, from + horiz * delta, solid_r)
 	var from_cell := nav.world_to_cell(from)
 	var next_cell := nav.world_to_cell(next)
 	if nav.terrain_flags(from_cell) != 0 or nav.terrain_flags(next_cell) != 0:
@@ -137,6 +141,7 @@ func move_open_ground_npc(body: CharacterBody3D, nav: Navigation, delta: float, 
 				_last_ground_y = NAN
 				return false
 			sep = sep_cleared
+		sep = _clear_solids(body, sep, solid_r)
 		var sep_cell := nav.world_to_cell(sep)
 		if (nav.terrain_flags(sep_cell) != 0 and (nav.contact_flags(sep) & TERRAIN_HAZARDS) != 0) \
 				or (not nav._block_count.is_empty() and nav.is_cell_blocked(sep_cell)):
@@ -163,9 +168,12 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 	if absf(from.y - surface_y) > 0.28:
 		_last_ground_y = NAN
 		return false
-	var step := Vector3(body.velocity.x, 0.0, body.velocity.z) * delta
+	var step := _steer_around_solids(body, from, radius) * delta
 	var length := step.length()
-	var next := from + step
+	if length <= 0.0001:
+		_last_ground_y = NAN
+		return false
+	var next := _clear_solids(body, from + step, radius)
 	var lead := next + step / length * (radius + 0.24)
 	var has_blocks := not nav._block_count.is_empty()
 	var c0 := nav.world_to_cell(from)
@@ -249,6 +257,7 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 		if p_cleared.x != next.x or p_cleared.z != next.z:
 			_last_ground_y = NAN
 			return false
+		next = _clear_solids(body, next, radius)
 		dest_y = nav.ground(next).y
 		if absf(dest_y - surface_y) > slope_tan * maxf(sqrt(p_d2), 0.05) + 0.01:
 			_last_ground_y = NAN
@@ -279,6 +288,59 @@ func move_open_ground_rider(body: CharacterBody3D, nav: Navigation, delta: float
 	return true
 
 
+## The ground radius a walker keeps from trees and rocks: its own collider's. Units and animals are not scaled.
+static func solid_radius(body: Node) -> float:
+	var collider: Variant = body.get("_collider")
+	if collider is CollisionShape3D and is_instance_valid(collider):
+		return shape_radius((collider as CollisionShape3D).shape)
+	return NPC_BLD_CLEARANCE
+
+
+static func shape_radius(shape: Shape3D) -> float:
+	if shape is CapsuleShape3D:
+		return (shape as CapsuleShape3D).radius
+	if shape is CylinderShape3D:
+		return (shape as CylinderShape3D).radius
+	if shape is SphereShape3D:
+		return (shape as SphereShape3D).radius
+	if shape is BoxShape3D:
+		var size := (shape as BoxShape3D).size
+		return maxf(size.x, size.z) * 0.5
+	return NPC_BLD_CLEARANCE
+
+
+## solid_radius() for the body this mover drives, read again only when its collider's shape changes.
+func _walker_radius(body: CharacterBody3D) -> float:
+	var collider: Variant = body.get("_collider")
+	var shape: Shape3D = (collider as CollisionShape3D).shape if collider is CollisionShape3D and is_instance_valid(collider) else null
+	if shape != _solid_shape or _solid_r < 0.0:
+		_solid_shape = shape
+		_solid_r = shape_radius(shape) if shape != null else NPC_BLD_CLEARANCE
+	return _solid_r
+
+
+## Turns the walker's horizontal velocity around a tree or rock ahead and writes it back, so it also faces its
+## new heading. Returns the horizontal velocity.
+func _steer_around_solids(body: CharacterBody3D, from: Vector3, radius: float) -> Vector3:
+	var horizontal := Vector3(body.velocity.x, 0.0, body.velocity.z)
+	if (body.collision_mask & SolidProps.LAYER) != 0:
+		return horizontal
+	# Walkers name how far their current goal is each frame; a stale value never carries into the next one.
+	var goal: Variant = body.get("solid_goal_distance")
+	if goal != null:
+		body.set("solid_goal_distance", INF)
+	var steered := SolidProps.steer(from, horizontal, radius, float(goal) if goal != null else INF)
+	if steered.x != horizontal.x or steered.z != horizontal.z:
+		body.velocity.x = steered.x
+		body.velocity.z = steered.z
+	return Vector3(steered.x, 0.0, steered.z)
+
+
+## Pushes a walker's next position out of trees and rocks. The Chieftain's own capsule collides with them instead.
+static func _clear_solids(body: CharacterBody3D, point: Vector3, radius: float) -> Vector3:
+	return point if (body.collision_mask & SolidProps.LAYER) != 0 else SolidProps.clearance(point, radius)
+
+
 ## Why the ground last stopped a large mount: "steep", "deep" or "" once the rider has moved on.
 func refusal() -> String:
 	return _refusal if Engine.get_physics_frames() - _refusal_frame < REFUSAL_FRAMES else ""
@@ -303,6 +365,13 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 	if resting and from == _rest_position and nav.revision == _rest_revision and frame < _rest_refresh_frame:
 		_lava_remaining = maxf(0.0, _lava_remaining - delta)
 		return
+	# The Chieftain collides with the streamed solid bodies. Every other walker reads the footprints directly.
+	var analytic_solids := (body.collision_mask & SolidProps.LAYER) == 0
+	var solid_r := _walker_radius(body) if analytic_solids else 0.0
+	if analytic_solids and not resting and (velocity.x != 0.0 or velocity.z != 0.0):
+		var steered := _steer_around_solids(body, from, solid_r)
+		velocity.x = steered.x
+		velocity.z = steered.z
 	var wade := Farming.LARGE_MOUNT_WADE_DEPTH if large_mount else Terrain.MAX_WADE_DEPTH
 	var current := nav.contact_flags(from, wade) & TERRAIN_HAZARDS
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
@@ -340,6 +409,11 @@ func move(body: CharacterBody3D, nav: Navigation, delta: float, allow_rest: bool
 		body.velocity.z /= velocity_scale
 	# Distant actors can stand on the sampled surface while focus-local physics streams in.
 	var after := body.global_position
+	if analytic_solids and after != from:
+		var cleared := SolidProps.clearance(after, solid_r)
+		if cleared.x != after.x or cleared.z != after.z:
+			after = cleared
+			body.global_position = after
 	var floor := nav.ground(after)
 	if floor.y - after.y > 0.06:
 		after.y = floor.y

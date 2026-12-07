@@ -4,6 +4,11 @@ extends RefCounted
 const Layout = preload("res://scripts/core/world_layout.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
+## Share of two footprint radii that must separate buildings; edges may brush without overlapping.
+const FOOTPRINT_SHARE := 0.85
+const MAX_BUILDING_RADIUS := 6.0
+## Walls and gates chain along a line, so they keep the old close spacing between each other.
+const LINE_DEFENCES := ["PALISADE_WALL", "STANDING_STONE_GATE"]
 
 
 static func enter_build_mode(controller: Node, b_type: String) -> void:
@@ -149,13 +154,23 @@ static func blueprint_placement_message(controller: Node) -> String:
 		var terrain_message := OverhaulMotion.placement_message(nav, point, radius, controller.blueprint_rot_y)
 		if not terrain_message.is_empty():
 			return terrain_message
-	var neighbors := GameState.spatial_index.query_buildings_in_radius(point, 12.0) if is_weir else GameState.get_faction_buildings(0)
-	for building in neighbors:
-		var separation := 2.6
+	# Footprints may brush at their edges but never stand inside another building of any tribe.
+	for building in GameState.spatial_index.query_buildings_in_radius(point, radius + MAX_BUILDING_RADIUS):
+		if not is_instance_valid(building) or building.get("is_destroyed") == true:
+			continue
+		var other := float(GameData.BUILDINGS.get(building.building_type, {}).get("radius", 2.0))
+		var separation := maxf(2.6, (radius + other) * FOOTPRINT_SHARE)
+		if controller.blueprint_type in LINE_DEFENCES and building.building_type in LINE_DEFENCES:
+			separation = 2.6
 		if is_weir or building.building_type == "RIVER_FISH_WEIR":
-			separation = float(info["radius"]) + float(GameData.BUILDINGS[building.building_type]["radius"])
-		if point.distance_squared_to(building.global_position) < separation * separation:
+			separation = radius + other
+		var flat := Vector2(point.x - building.global_position.x, point.z - building.global_position.z)
+		if flat.length_squared() < separation * separation:
 			return "Too close to an existing building. Move to open ground."
+	if controller.blueprint_type != "OUTPOST" and GameState.world_node != null:
+		var obstruction: String = GameState.world_node.footprint_obstruction(point, radius * FOOTPRINT_SHARE)
+		if not obstruction.is_empty():
+			return obstruction
 	return ""
 
 

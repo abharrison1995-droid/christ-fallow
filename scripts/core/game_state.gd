@@ -61,6 +61,7 @@ const VassalageRules = preload("res://scripts/core/vassalage_rules.gd")
 const MigrationSystem = preload("res://scripts/systems/migration_system.gd")
 const WorldHistory = preload("res://scripts/core/world_history.gd")
 const WeatherSystem = preload("res://scripts/core/weather_system.gd")
+const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
 
@@ -115,6 +116,8 @@ var shrines := ShrineRules.new()
 var seasonal_deposits_collected: Dictionary = {}
 var winter_encounter_year := -1
 var signature_samples: Dictionary = {}
+## Swing-harvested player node progress, {"pn:<n>": {hits_left, respawn_at_hour}}. A missing id is a full node.
+var player_resource_nodes: Dictionary = {}
 
 var factions: Dictionary = {}
 var diplomacy: Dictionary = {}
@@ -548,6 +551,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	obsidian_cache_claimed = false
 	signature_samples.clear()
 	seasonal_deposits_collected.clear()
+	player_resource_nodes.clear()
 	winter_encounter_year = -1
 	travelling_groups.reset()
 	animal_raids.reset()
@@ -1159,6 +1163,47 @@ func collect_seasonal_deposit(leader: Node3D, deposit: Node3D) -> bool:
 	add_resource(0, data[1], 5.0)
 	push_log("Gathered %s." % data[0], "success")
 	return true
+
+
+## The one authority for swing harvesting: it checks the claim, removes the strike's power and grants the yield together,
+## so a second claim on a felled node returns nothing. Returns {ok, reason} or the strike's outcome.
+func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) -> Dictionary:
+	if not game_active or is_paused or campaign_finished or is_world_held():
+		return {"ok": false, "reason": "inactive"}
+	if not is_instance_valid(harvester) or harvester.get("is_dead") == true or int(harvester.get("faction_id")) != 0:
+		return {"ok": false, "reason": "harvester"}
+	if not PlayerGathering.is_known_id(node_id) or not is_instance_valid(world_node) or not world_node.has_method("player_node"):
+		return {"ok": false, "reason": "unknown"}
+	var node: Node3D = world_node.player_node(node_id)
+	if node == null or not node.is_inside_tree():
+		return {"ok": false, "reason": "unknown"}
+	if harvester.global_position.distance_to(node.global_position) > PlayerGathering.MAX_HARVEST_DISTANCE:
+		return {"ok": false, "reason": "distance"}
+	if not DailyCycle.can_perform_progression_action(self, 0):
+		return {"ok": false, "reason": "exhausted"}
+	for restored: String in PlayerGathering.refresh(self):
+		world_node.sync_player_node(restored)
+	var before := PlayerGathering.hits_left(self, node_id)
+	if before <= 0:
+		return {"ok": false, "reason": "felled"}
+	var node_class := PlayerGathering.node_class(node_id)
+	var data := PlayerGathering.class_data(node_class)
+	var full := PlayerGathering.strength(node_id)
+	var power := PlayerGathering.harvest_power(tool_id)
+	var after := maxi(0, before - power)
+	var yields := PlayerGathering.yields_between(full, before, after)
+	player_resource_nodes[node_id] = {
+		"hits_left": after,
+		"respawn_at_hour": PlayerGathering.absolute_hour(self) + float(data["respawn_hours"]) if after == 0 else 0.0,
+	}
+	var amount := float(data["yield"]) * float(yields)
+	if amount > 0.0:
+		add_resource(0, str(data["resource"]), amount)
+	world_node.sync_player_node(node_id, true, node.global_position - harvester.global_position)
+	return {
+		"ok": true, "node_id": node_id, "node_class": node_class, "power": power, "hits_left": after,
+		"felled": after == 0, "granted": amount > 0.0, "resource": str(data["resource"]), "amount": amount,
+	}
 
 
 func collect_signature_sample(leader: Node3D, deposit: Node3D) -> bool:
@@ -1868,6 +1913,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["obsidian_cache_claimed"] = true
 	if not seasonal_deposits_collected.is_empty():
 		save_payload["seasonal_deposits_collected"] = seasonal_deposits_collected
+	if not player_resource_nodes.is_empty():
+		save_payload["player_resource_nodes"] = player_resource_nodes.duplicate(true)
 	if winter_encounter_year >= 0:
 		save_payload["winter_encounter_year"] = winter_encounter_year
 	if not signature_samples.is_empty():
@@ -2016,6 +2063,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	obsidian_cache_claimed = bool(parsed.get("obsidian_cache_claimed", false))
 	signature_samples = (parsed.get("signature_samples", {}) as Dictionary).duplicate()
 	seasonal_deposits_collected = (parsed.get("seasonal_deposits_collected", {}) as Dictionary).duplicate()
+	player_resource_nodes = (parsed.get("player_resource_nodes", {}) as Dictionary).duplicate(true)
 	winter_encounter_year = int(parsed.get("winter_encounter_year", -1))
 	factions = parsed["factions"]
 	for fid in factions.keys():
@@ -2080,6 +2128,7 @@ func end_campaign() -> void:
 	obsidian_cache_claimed = false
 	signature_samples.clear()
 	seasonal_deposits_collected.clear()
+	player_resource_nodes.clear()
 	winter_encounter_year = -1
 	campaign_seed = WorldPlacement.LEGACY_SEED
 	shrines.reset()

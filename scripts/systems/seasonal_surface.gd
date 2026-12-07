@@ -34,8 +34,11 @@ static func model(id: String) -> Node3D:
 	return scene.instantiate() as Node3D if scene != null else null
 
 
-static func swap_resource(node: Node3D, season: int) -> void:
-	var kind: String = node.get_meta("node_type", "")
+## Shows this season's art for a tree or berry bush. `kind` overrides the node's own type, so a player tree's visual
+## can follow the seeded trees. Children marked "season_keep" (stakes, worked marks) stay visible.
+static func swap_resource(node: Node3D, season: int, kind: String = "") -> void:
+	if kind.is_empty():
+		kind = node.get_meta("node_type", "")
 	if not PICKS.has(kind):
 		return
 	var pick: int = node.get_meta("seasonal_pick", 0)
@@ -53,7 +56,8 @@ static func swap_resource(node: Node3D, season: int) -> void:
 		prior.queue_free()
 	var layer: Node3D = model(id) if not id.is_empty() else null
 	for child: Node in node.get_children():
-		if child is Node3D and not child is CollisionObject3D and not child is CollisionShape3D:
+		if child is Node3D and not child is CollisionObject3D and not child is CollisionShape3D \
+				and not child.has_meta("season_keep"):
 			(child as Node3D).visible = layer == null
 	if layer == null:
 		return

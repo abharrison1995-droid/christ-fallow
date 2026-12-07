@@ -4,6 +4,8 @@ signal mount_changed
 
 const CameraRig = preload("res://scripts/entities/player_camera_rig.gd")
 const BuildMode = preload("res://scripts/entities/player_build_mode.gd")
+const SolidProps = preload("res://scripts/systems/solid_props.gd")
+const SOLID_STEER_REACH := 1.6
 const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 
@@ -33,6 +35,7 @@ const Flight = preload("res://scripts/entities/flight_controller.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Gathering = preload("res://scripts/core/gathering_rules.gd")
+const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
@@ -101,6 +104,8 @@ const HARVEST_YIELD_TABLE := {
 var _interaction_prompts_available := false
 var _weapon_bench_prompt: Label3D
 var _harvest_cd: float = 0.0
+## Seconds until a tired swing at a player node may warn about exhaustion again.
+var _harvest_warn_cd: float = 0.0
 var _was_airborne := false
 
 var _rmb_dragging: bool = false
@@ -779,6 +784,7 @@ func _physics_process(delta: float) -> void:
 		_javelin_cd = maxf(0.0, _javelin_cd - delta)
 		_blessing_cd = maxf(0.0, _blessing_cd - delta)
 		_harvest_cd = maxf(0.0, _harvest_cd - delta)
+		_harvest_warn_cd = maxf(0.0, _harvest_warn_cd - delta)
 
 	if is_spectating_arena and not GameState.is_arena_bout_active():
 		set_arena_spectate(false)
@@ -1018,7 +1024,7 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 			if not danger.is_empty():
 				_stop_auto_travel(danger)
 			else:
-				move_dir = _step_auto_travel_dir(delta)
+				move_dir = _steer_around_solids(_step_auto_travel_dir(delta), in_cave)
 				auto_moving = move_dir.length_squared() > 0.01
 				if auto_moving:
 					_turn_view_toward(move_dir, delta)
@@ -1087,6 +1093,11 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 	if in_cave:
 		leader_unit.move_and_slide()
 	else:
+		# Trees, rocks and logs block the Chieftain on foot and mounted. Their bodies stream in around the leader.
+		if (leader_unit.collision_mask & SolidProps.LAYER) == 0:
+			leader_unit.collision_mask |= SolidProps.LAYER
+		if GameState.world_node != null:
+			GameState.world_node.focus_solid_props(leader_unit.global_position)
 		leader_unit.move_on_ground(delta)
 		leader_unit.global_position.x = clampf(leader_unit.global_position.x, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 		leader_unit.global_position.z = clampf(leader_unit.global_position.z, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
@@ -1172,6 +1183,27 @@ func _get_ground_mouse_pos(screen_pos: Vector2 = Vector2.INF) -> Vector3:
 
 
 ## The interior the chieftain is in (Waking Hollow or Hollow Jaw), else Hollow Jaw's inactive manager.
+## Auto-travel follows navigation routes, which do not know about trees and boulders. A knee-high ray on the
+## solid prop layer turns a head-on approach along the obstacle's face so the Chieftain walks around it.
+func _steer_around_solids(direction: Vector3, in_cave: bool) -> Vector3:
+	if in_cave or direction == Vector3.ZERO or not _has_live_leader():
+		return direction
+	var from := leader_unit.global_position + Vector3.UP * 0.5
+	var query := PhysicsRayQueryParameters3D.create(from, from + direction * SOLID_STEER_REACH, SolidProps.LAYER)
+	var hit := leader_unit.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return direction
+	var normal: Vector3 = hit["normal"]
+	normal.y = 0.0
+	if normal.length_squared() < 0.0001:
+		return direction
+	normal = normal.normalized()
+	var along := direction - normal * direction.dot(normal)
+	if along.length_squared() < 0.04:
+		along = Vector3.UP.cross(normal)
+	return (along.normalized() + normal * 0.25).normalized()
+
+
 func _cave_expedition() -> Node:
 	return GameState.active_interior()
 
@@ -1240,7 +1272,8 @@ func _begin_directional_attack(screen_pos: Vector2) -> void:
 	if weapon.get("id") == "HUNTING_BOW":
 		_begin_hunting_bow(_layout_a and is_first_person, screen_pos)
 		return
-	if _layout_a and is_first_person and _get_cleave_targets().is_empty() and _try_inspect_aimed_unit():
+	if _layout_a and is_first_person and _get_cleave_targets().is_empty() and not _aims_at_player_node() \
+			and _try_inspect_aimed_unit():
 		return
 	if _attack_cd > 0.0 or _dash_timer > 0.0 or _javelin_time > 0.0 or _chieftain_combat.guarding or _chieftain_combat.windup or _chieftain_combat.active():
 		return
@@ -1467,6 +1500,94 @@ func _sweep_chieftain_weapon(origin: Vector3, before: PackedVector3Array, blade:
 	for target: Node3D in GameState.spatial_index.query_buildings_in_radius(origin, reach):
 		if target.hp > 0.0 and GameState.is_hostile(0, target.faction_id):
 			_try_swing_contact(target, origin, before, blade)
+	_sweep_harvest_nodes(origin, before, blade)
+
+
+## Swing harvesting, a sibling of the combat sweep: the blade or fist strikes a player tree or rock through its
+## proxy, never through creature damage. Arena bouts, interiors and saddles do not harvest.
+func _sweep_harvest_nodes(origin: Vector3, before: PackedVector3Array, blade: PackedVector3Array) -> void:
+	var combat := _chieftain_combat
+	if not combat.active() or combat.contact_closed or leader_unit.is_arena_combatant or is_mounted():
+		return
+	var interior := _cave_expedition()
+	if interior != null and interior.is_active():
+		return
+	if not is_instance_valid(GameState.world_node) or not GameState.world_node.has_method("player_nodes"):
+		return
+	var reach: float = combat.reach + 0.8 + PlayerGathering.ROCK_RADIUS
+	for node: Node3D in GameState.world_node.player_nodes():
+		var id := str(node.get_meta("player_node_id"))
+		if combat.hit_ids.has(node.get_instance_id()) or PlayerGathering.is_felled(GameState, id):
+			continue
+		if Vector2(node.global_position.x - origin.x, node.global_position.z - origin.z).length() > reach:
+			continue
+		var point := _harvest_contact(node, before, blade)
+		if point == Vector3.INF:
+			continue
+		var query := PhysicsRayQueryParameters3D.create(origin, point, 1, [leader_unit.get_rid()])
+		if not leader_unit.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			continue
+		# One swing, one credit: the node is spent for this stroke whatever the authority answers.
+		combat.hit_ids[node.get_instance_id()] = true
+		_strike_player_node(node, point)
+		return
+
+
+func _harvest_contact(node: Node3D, previous: PackedVector3Array, current: PackedVector3Array) -> Vector3:
+	var point := PlayerGathering.strike_contact(node, current[0], current[1])
+	if point == Vector3.INF and previous.size() == 2:
+		point = PlayerGathering.strike_contact(node, previous[1], current[1])
+		if point == Vector3.INF:
+			point = PlayerGathering.strike_contact(node, previous[0].lerp(current[0], 0.5), previous[1].lerp(current[1], 0.5))
+	return point
+
+
+func _strike_player_node(node: Node3D, point: Vector3) -> void:
+	var combat := _chieftain_combat
+	var data := PlayerGathering.class_data(str(node.get_meta("player_node_class")))
+	var tool_id := str(combat.weapon.get("id", "UNARMED"))
+	var fist := PlayerGathering.harvest_power(tool_id) == PlayerGathering.FIST_POWER
+	combat.register_impact(str(data["impact"]), 0.55 if fist else 1.0)
+	if combat.blade.size() == 2:
+		combat.blade = PackedVector3Array([combat.blade[0], point])
+	_play_sfx_3d(str(data["cue"]), point, 0.08, -5.0 if fist else -2.0)
+	var result := GameState.harvest_player_node(str(node.get_meta("player_node_id")), leader_unit, tool_id)
+	if result.get("ok") != true:
+		if result.get("reason") == "exhausted" and _harvest_warn_cd <= 0.0:
+			_harvest_warn_cd = 3.0
+			GameState.push_log(load("res://scripts/core/daily_cycle.gd").exhaustion_message("harvest"), "warning")
+		return
+	if result.get("granted") == true:
+		_credit_solo_harvest()
+		var label := "+%d %s" % [int(result["amount"]), str(data["label"])]
+		CombatVFX.spawn_damage_popup(leader_unit, label, data["color"], 0.95)
+		GameState.push_log("%s %s." % [str(data["verb"]), label], "info")
+	if result.get("felled") == true:
+		GameState.push_log("The tree comes down." if result.get("node_class") == "TREE" else "The rock breaks apart.", "success")
+	if result.get("granted") == true:
+		_notify_tutorial_progress()
+
+
+## A granted yield counts toward the first guide step and the early solo-gathering XP, by swing or by hand.
+func _credit_solo_harvest() -> void:
+	GameState.tutorial_harvested = true
+	GameState.tutorial_harvest_count += 1
+	if GameState.tutorial_harvest_count <= FeralRecruitment.SOLO_HARVEST_MILESTONES:
+		GameState.award_milestone_xp(0, "solo_harvest:%d" % GameState.tutorial_harvest_count, FeralRecruitment.SOLO_HARVEST_XP, "Solo gathering")
+
+
+## First-person aim at a standing player node counts as a swing target, so the attack chops instead of inspecting.
+func _aims_at_player_node() -> bool:
+	if camera == null or not is_instance_valid(GameState.world_node) or not GameState.world_node.has_method("player_nodes"):
+		return false
+	var forward := -camera.global_basis.z
+	for node: Node3D in GameState.world_node.player_nodes():
+		if PlayerGathering.is_felled(GameState, str(node.get_meta("player_node_id"))):
+			continue
+		var to_node := PlayerGathering.aim_point(node) - camera.global_position
+		if to_node.length() <= 4.5 and forward.dot(to_node.normalized()) >= 0.82:
+			return true
+	return false
 
 
 func _try_swing_contact(target: Node3D, origin: Vector3, previous: PackedVector3Array, current: PackedVector3Array) -> void:
@@ -2080,10 +2201,7 @@ func _try_interact_or_harvest() -> void:
 				return
 			_cancel_javelin_throw()
 			_harvest_cd = 0.45
-			GameState.tutorial_harvested = true
-			GameState.tutorial_harvest_count += 1
-			if GameState.tutorial_harvest_count <= FeralRecruitment.SOLO_HARVEST_MILESTONES:
-				GameState.award_milestone_xp(0, "solo_harvest:%d" % GameState.tutorial_harvest_count, FeralRecruitment.SOLO_HARVEST_XP, "Solo gathering")
+			_credit_solo_harvest()
 			var ndir := (best_node as Node3D).global_position - leader_unit.global_position
 			ndir.y = 0.0
 			if ndir.length() > 0.1:

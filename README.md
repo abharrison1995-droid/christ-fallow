@@ -31,6 +31,7 @@ For the Windows x64 release candidate (`O16-rc1`), extract the archive, keep `Ch
 | Guard / Inspect | Hold `X` to guard toward your aim. `I` inspects the unit under the pointer or reticle. |
 | Divine Blessing / Leader Warcry | `Q` |
 | Recruit Wanderers / Harvest Resource / Help Build / Sleep | `E` (Recruit, harvest, assist construction, or press near a Sleeping Hut / Campfire when drowsy to sleep until dawn) |
+| Chop and Mine | Swing (left mouse) at the Chieftain's own tree or rock beside camp, marked by a pale blaze or chalk scar. A club or spear pays every swing. Fists work at a third of the rate, so every third punch pays. The tree falls to a stump and the rock breaks into rubble. Both grow back after 36 in-game hours. The tribe's seeded nodes, staked with an ochre-banded post, stay with the workers. Trees, boulders and logs are solid, so walk around them; low plants and berry bushes are not. |
 | Begin or skip a festival ceremony | Press `E` at the home Campfire or Sacred Totem, or choose **Begin Ceremony** on the HUD. Press `Esc` or `Space` to skip and claim the blessing. |
 | Base Building Menu (3D Blueprints) | `B` (`T` to rotate, Left-Click to place, `Shift` + Left-Click to keep placing, `Esc`/RMB cancel) |
 | Colony Roster, Roles, Crafting & Arena | `C` |

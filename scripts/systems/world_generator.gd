@@ -20,6 +20,8 @@ const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const SettlementProps = preload("res://scripts/systems/settlement_props.gd")
 const CaveExpedition = preload("res://scripts/systems/cave_expedition.gd")
 const OpeningCavern = preload("res://scripts/systems/opening_cavern.gd")
+const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
+const SolidProps = preload("res://scripts/systems/solid_props.gd")
 const RIG_SCRIPT := "res://scripts/entities/crag_born_trial.gd"
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
@@ -45,6 +47,10 @@ var _regional_dressing: RegionalDressing
 var _resource_seed := -1
 var _resource_rng := RandomNumberGenerator.new()
 var _resource_models: Dictionary = {}
+## Seeded resource node templates: the visual plus its solid body and the tribe's stake.
+var _seeded_models: Dictionary = {}
+## Streamed solid footprints of the regional dressing, built with the terrain.
+var _solid_props: SolidProps
 var _light_phase := -1
 var freeze_daylight := false
 var _obsidian_cache: Node3D
@@ -53,6 +59,9 @@ var _season := -1
 var _seasonal_props: Dictionary = {}
 var _seasonal_deposits: Dictionary = {}
 var _signature_deposits: Dictionary = {}
+## Live player gathering nodes by stable id, and the respawn check clock.
+var _player_nodes: Dictionary = {}
+var _player_node_refresh := 0.0
 var cave_expedition: Node
 var opening_cavern: Node
 
@@ -318,6 +327,7 @@ func _process(delta: float) -> void:
 			focus = interior.map_focus()
 			camera_at = focus
 		_terrain.stream(camera_at, focus)
+		focus_solid_props(Vector3.INF if interior != null and interior.is_active() else (leader.global_position if leader != null else Vector3.INF))
 		if not _cave_lighting_active:
 			_appearance.apply_haze(_world_env.environment, Vector2(camera_at.x, camera_at.z), delta)
 		_update_weather_visuals(camera_at, delta)
@@ -326,6 +336,7 @@ func _process(delta: float) -> void:
 			_world_env.environment.fog_density = lerpf(_world_env.environment.fog_density, 0.0068, _weather_blend * 0.45)
 		if GameState.game_active:
 			_refresh_season()
+			_refresh_player_nodes(delta)
 			_regional_dressing.update_ambience(GameState.valley_layout, focus, delta)
 			var season := GameState.get_season_index()
 			_regional_dressing.ambience.update_season(season,
@@ -403,6 +414,10 @@ func _ensure_terrain(focus: Vector3) -> void:
 		_regional_dressing.name = "RegionalDressing"
 		geography.add_child(_regional_dressing)
 		_regional_dressing.build(layout, GameState.valley_nav, ford_beds)
+		_solid_props = SolidProps.new()
+		_solid_props.name = "SolidProps"
+		geography.add_child(_solid_props)
+		_solid_props.set_records(_regional_dressing.solids)
 	_terrain.prepare_spawn_floor(focus)
 
 
@@ -553,6 +568,8 @@ func _clear_dynamic_world() -> void:
 	_signature_deposits.clear()
 	_seasonal_deposits.clear()
 	_seasonal_props.clear()
+	_player_nodes.clear()
+	SolidProps.clear_node_obstacles()
 	_season = -1
 	_clear_containers([
 		GameState.units_container,
@@ -612,6 +629,7 @@ func _spawn_resources_and_caves() -> void:
 			_world_sites.spawn_cave(site, layout, GameState.resources_container)
 	_spawn_signature_deposits(layout)
 	_spawn_seasonal_sites(layout)
+	place_player_nodes()
 	_season = -1
 
 
@@ -673,6 +691,8 @@ func _refresh_season() -> void:
 		_terrain_material.set_shader_parameter("winter_snow_enabled", next == 3)
 	for node: Node3D in GameState.resources_container.get_children():
 		Seasonal.swap_resource(node, next)
+	for node in player_nodes():
+		PlayerGathering.sync_season(node, next)
 	for prop: Node3D in _seasonal_props.values():
 		prop.visible = next == int(prop.get_meta("season"))
 	if next == 3:
@@ -801,7 +821,7 @@ func _dry_spawn_point(center: Vector3, min_r: float, max_r: float) -> Vector3:
 	return Vector3.INF
 
 
-func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
+func _resource_template(ntype: String) -> Node3D:
 	if not _resource_models.has(ntype):
 		var tmpl := MeshFactory.build_resource_node_mesh(ntype)
 		var vis_end := 380.0 if ntype == "TREE" else (180.0 if ntype in ["BERRY_BUSH", "FLINT", "STONE"] else 0.0)
@@ -814,12 +834,166 @@ func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
 				if hide_shadow:
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_resource_models[ntype] = tmpl
-	var n := (_resource_models[ntype] as Node3D).duplicate(0) as Node3D
+	return _resource_models[ntype] as Node3D
+
+
+## A seeded node's model with its solid body and, on the tribe's trees, rocks and flint, an ochre-banded stake.
+func _seeded_template(ntype: String) -> Node3D:
+	if not _seeded_models.has(ntype):
+		var tmpl := _resource_template(ntype).duplicate(0) as Node3D
+		var body := SolidProps.node_body(ntype)
+		if body != null:
+			tmpl.add_child(body)
+		if ntype in ["TREE", "STONE", "FLINT"]:
+			tmpl.add_child(_tribe_stake(ntype))
+		_seeded_models[ntype] = tmpl
+	return _seeded_models[ntype] as Node3D
+
+
+## The tribe stakes the trees, rocks and flint its workers keep, so the Chieftain can tell them from player nodes.
+func _tribe_stake(ntype: String) -> Node3D:
+	var stake := Node3D.new()
+	stake.name = "TribeStake"
+	stake.set_meta("season_keep", true)
+	stake.position = {"TREE": Vector3(0.72, 0.0, 0.26), "STONE": Vector3(1.62, 0.0, 0.34), "FLINT": Vector3(1.05, 0.0, 0.22)}[ntype]
+	stake.rotation_degrees = Vector3(0.0, 0.0, -7.0)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.40, 0.28, 0.17)
+	wood.roughness = 0.95
+	var ochre := StandardMaterial3D.new()
+	ochre.albedo_color = Color(0.68, 0.20, 0.10)
+	ochre.roughness = 0.9
+	var hide_mat := StandardMaterial3D.new()
+	hide_mat.albedo_color = Color(0.80, 0.70, 0.52)
+	hide_mat.roughness = 0.95
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.03
+	pole.bottom_radius = 0.05
+	pole.height = 1.0
+	pole.radial_segments = 6
+	pole.material = wood
+	var band := CylinderMesh.new()
+	band.top_radius = 0.055
+	band.bottom_radius = 0.058
+	band.height = 0.16
+	band.radial_segments = 6
+	band.material = ochre
+	var strip := BoxMesh.new()
+	strip.size = Vector3(0.02, 0.32, 0.11)
+	strip.material = hide_mat
+	for part: Array in [[pole, Vector3(0.0, 0.48, 0.0)], [band, Vector3(0.0, 0.78, 0.0)], [strip, Vector3(0.06, 0.62, 0.0)]]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = part[0]
+		piece.position = part[1]
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.visibility_range_end = 120.0
+		stake.add_child(piece)
+	return stake
+
+
+func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
+	var n := _seeded_template(ntype).duplicate(0) as Node3D
 	n.set_meta("seasonal_pick", abs(hash(Vector2i(roundi(pos.x), roundi(pos.z)))))
 	n.position = pos
 	n.rotation_degrees.y = _resource_rng.randf_range(0.0, 360.0)
 	n.set_meta("node_type", ntype)
+	# Seeded trees, rocks and flint feed the tribe's workers and never run out. The Chieftain swings at player nodes.
+	if ntype in ["TREE", "STONE", "FLINT"]:
+		n.set_meta("npc_only", true)
 	GameState.resources_container.add_child(n)
+	# Villagers and animals walk around the node's own body, as the Chieftain does.
+	var body := n.get_node_or_null("SolidBody") as StaticBody3D
+	if body != null:
+		SolidProps.add_node_obstacle(body)
+
+
+## Places the player gathering nodes beside camp 0 from their own seeded stream and shows their saved state.
+## A Waking Hollow mouth keeps them off its cleared approach. Safe to call again: it rebuilds the same nodes.
+func place_player_nodes(mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.0) -> void:
+	for node: Node3D in _player_nodes.values():
+		if is_instance_valid(node):
+			if node.get_parent() != null:
+				node.get_parent().remove_child(node)
+			node.queue_free()
+	_player_nodes.clear()
+	if GameState.resources_container == null or GameState.valley_layout == null:
+		return
+	PlayerGathering.refresh(GameState)
+	var spots: Dictionary = PlayerGathering.positions(GameState, mouth, mouth_yaw)
+	for spec: Dictionary in PlayerGathering.NODES:
+		var id: String = spec["id"]
+		if not spots.has(id):
+			continue
+		var data := PlayerGathering.class_data(str(spec["class"]))
+		var model := _resource_template(str(data["model"])).duplicate(0) as Node3D
+		var yaw := deg_to_rad(float(posmod(("%d:%s" % [GameState.campaign_seed, id]).hash(), 360)))
+		var node := PlayerGathering.build_node(id, model, spots[id], yaw)
+		GameState.resources_container.add_child(node)
+		_player_nodes[id] = node
+		PlayerGathering.sync_visual(node, GameState)
+		PlayerGathering.sync_season(node, GameState.get_season_index())
+	var bodies: Array = []
+	for node: Node3D in _player_nodes.values():
+		bodies.append(node.get_node_or_null("SolidBody"))
+	SolidProps.set_live_nodes(bodies)
+
+
+## Streams the dressing's solid bodies around the Chieftain. Vector3.INF drops them, as inside a cave.
+func focus_solid_props(point: Vector3) -> void:
+	if is_instance_valid(_solid_props):
+		_solid_props.focus(point)
+
+
+func solid_props() -> SolidProps:
+	return _solid_props if is_instance_valid(_solid_props) else null
+
+
+## The reason a building footprint cannot stand here because of trees, rocks or resource nodes, or "".
+func footprint_obstruction(point: Vector3, radius: float) -> String:
+	if is_instance_valid(_solid_props) and _solid_props.overlaps(point, radius):
+		return "Trees or rocks are in the way. Choose open ground."
+	if GameState.resources_container != null:
+		for child: Node in GameState.resources_container.get_children():
+			var node := child as Node3D
+			if node == null or node.is_queued_for_deletion():
+				continue
+			var kind := str(node.get_meta("node_type", ""))
+			if not SolidProps.NODE_PLACEMENT_RADIUS.has(kind):
+				continue
+			var reach: float = radius + float(SolidProps.NODE_PLACEMENT_RADIUS[kind])
+			var flat := Vector2(node.global_position.x - point.x, node.global_position.z - point.z)
+			if flat.length_squared() < reach * reach:
+				return "A tree, rock or deposit is in the way. Choose open ground."
+	return ""
+
+
+func player_node(id: String) -> Node3D:
+	var node: Node3D = _player_nodes.get(id)
+	return node if is_instance_valid(node) and not node.is_queued_for_deletion() else null
+
+
+func player_nodes() -> Array[Node3D]:
+	var nodes: Array[Node3D] = []
+	for id: String in _player_nodes:
+		var node := player_node(id)
+		if node != null:
+			nodes.append(node)
+	return nodes
+
+
+func sync_player_node(id: String, animate: bool = false, away: Vector3 = Vector3.ZERO) -> void:
+	var node := player_node(id)
+	if node != null:
+		PlayerGathering.sync_visual(node, GameState, animate, away)
+
+
+func _refresh_player_nodes(delta: float) -> void:
+	_player_node_refresh -= delta
+	if _player_node_refresh > 0.0 or GameState.player_resource_nodes.is_empty():
+		return
+	_player_node_refresh = 1.0
+	for id: String in PlayerGathering.refresh(GameState):
+		sync_player_node(id)
 
 
 func _spawn_wildlife() -> void:
@@ -1095,7 +1269,12 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 			_seasonal_deposits.clear()
 			_seasonal_props.clear()
 			_clear_containers([GameState.resources_container])
+			_player_nodes.clear()
+			SolidProps.clear_node_obstacles()
 			_spawn_resources_and_caves()
+	# Player nodes keep clear of this campaign's own Waking Hollow approach and show its saved progress.
+	var saved_mouth: Variant = opening_state.get("mouth_position", Vector3.INF)
+	place_player_nodes(saved_mouth if saved_mouth is Vector3 else Vector3.INF, float(opening_state.get("mouth_yaw", 0.0)))
 
 	for fid in GameState.faction_controllers.keys():
 		var fc: Node = GameState.faction_controllers[fid]
