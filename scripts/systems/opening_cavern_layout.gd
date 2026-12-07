@@ -26,6 +26,12 @@ const GATE_B := Vector2(57.0, -41.0)
 const CHASM_NEAR := [Vector2(20.0, -31.0), Vector2(30.0, -32.0)]
 const CHASM_FAR := [Vector2(20.0, -39.0), Vector2(30.0, -40.0)]
 const DEN_PILLARS := [Vector2(51.5, -26.0), Vector2(60.5, -26.5), Vector2(56.5, -35.5)]
+## Phase 3: the pre-boss checkpoint in the Den Approach, the wall crack Bone-Tooth flees through, his loot
+## bundle by the south den fire, and the far side of the bone gate.
+const DEN_THRESHOLD := Vector3(43.5, 0.0, -25.0)
+const DEN_CRACK := Vector3(64.6, 0.0, -28.3)
+const LOOT_POINT := Vector3(58.5, 0.0, -32.0)
+const GATE_THROUGH := Vector3(48.0, 0.0, -42.5)
 
 ## Room order for the objective trail and checkpoints. [label, local point]
 const ROOMS := [

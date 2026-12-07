@@ -1,6 +1,6 @@
 # Christ Fallow V1 queue
 
-> **Status (7 Dec 2026):** Jobs 1, 2 and 3 are committed (`c126110`, `90ac30e`, `7f41d45`), with the large-mount stall fixes `51af373` and `2fb9179`. The behaviour-preserving cleanup and refactor ran before Job 4 and delivered most of Job 7a (Checkpoints 1–4, see [Job 7a](#job-7a-downed-combat-verification-and-refactor)). Job 4 is next. **One agent job at a time.**
+> **Status (7 Dec 2026):** Jobs 1, 2 and 3 are committed (`c126110`, `90ac30e`, `7f41d45`), with the large-mount stall fixes `51af373` and `2fb9179`. The behaviour-preserving cleanup and refactor ran before Job 4 and delivered most of Job 7a (Checkpoints 1–4, see [Job 7a](#job-7a-downed-combat-verification-and-refactor)). Job 4 (Cavern Phase 3, Bone-Tooth) is committed and waits on **Owner playtest B** ([review](reviews/JOB_4_BONE_TOOTH_REVIEW.md)). Job 5 is next. **One agent job at a time.**
 >
 > **Scope:** five additions:
 > - Phase 6R overworld redo with physical gathering
@@ -31,7 +31,7 @@ Job reviews for the owner are in [reviews](reviews/).
 ## Baseline
 
 - **Plan baseline:** the plan was written at `8b9adb0` (Waking Hollow Phase 1, after `68a9185` added the asset space reduction plan and tools). **Code references in the specs name the file and symbol**, resolved at `8b9adb0` and mapped to the modules split out in Job 7a. `git merge-base --is-ancestor overhaul-o0 overhaul` must return `0`.
-- **Opening cavern:** Phase 1 is committed (112 checks) and Phase 2 is built (`7f41d45`, `verify_opening_cavern` passes 128 checks). **Owner playtest A passed (6 Dec):** the layout and flow make sense. Visual polish comes in later phases. The owner's combat feel note is captured as K0–K1 ([combat feel](design/COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec)).
+- **Opening cavern:** Phase 1 is committed (112 checks) and Phase 2 is built (`7f41d45`). Phase 3 (Job 4) adds Bone-Tooth, his loot and the den checkpoint, and `verify_opening_cavern` passes 188 checks. **Owner playtest A passed (6 Dec):** the layout and flow make sense. Visual polish comes in later phases. The owner's combat feel note is captured as K0–K1 ([combat feel](design/COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec)).
   - The cave start skips the Day 1 wanderers and holds all recruiting until the Chieftain leaves (`feral_recruitment.gd` `opening_blocks_recruiting`).
   - `GameState.is_world_held()` (`game_state.gd` `is_world_held()`) freezes the clock, Peace Buffer, raids and rivals.
   - Gathering and Wild Bands must respect all of these.
@@ -79,9 +79,9 @@ G1 swing harvest + cavern Ph3 boss ─► K0 combat feel spike ─► owner ─�
 | File | Tickets, in order |
 |---|---|
 | `player_controller.gd` with `player_interaction.gd` (Interact, prompts, inspection) and `player_combat_sweep.gd` (swing contact, cleave, aim) (cave-sensitive) | G1 → cavern Ph2 → Job 7a refactor (delivered before Job 4) → cavern Ph3 → G2 → cavern Ph4 (interior hooks) → N2 |
-| `cave_expedition.gd`, `opening_cavern*.gd` and `cave_interior_common.gd` (teleport, safe exterior, rock rays) | Job 7a shared helpers (delivered) → cavern Ph3 → cavern Ph4 → N2 (interiors per actor) |
+| `cave_expedition.gd`, `opening_cavern*.gd` (including `opening_cavern_boss.gd`) and `cave_interior_common.gd` (teleport, safe exterior, rock rays) | Job 7a shared helpers (delivered) → cavern Ph3 (delivered) → cavern Ph4 → N2 (interiors per actor) |
 | `human_unit_visuals.gd`, `crag_born_trial.gd`, `skinned_tribesman_trial.gd` (torch and off-hand baseline) | C0 → W5 (Peaksmen bodies) → C2 → R3 (role gear) |
-| `campaign_save.gd` (each ticket adds optional v5 keys; re-run `verify_campaign_save` legacy loads every time) | G0 → C1 → cavern Ph4 → W0 → W3 → N1 |
+| `campaign_save.gd` (each ticket adds optional v5 keys; re-run `verify_campaign_save` legacy loads every time) | G0 → cavern Ph3 (delivered, `loot_taken`) → C1 → cavern Ph4 → W0 → W3 → N1 |
 | `game_state.gd` | G0 → C1 → cavern Ph4 → W0 → W3 → B0 → N1 |
 | `awakening_guide.gd` | G2 → cavern Ph4 |
 | `world_generator.gd`, `world_spawners.gd` (wildlife, winter encounters, daily wanderers), `solid_props.gd` (footprints), `unit_combat_ai.gd` (roaming AI) | G0 → Job 7a refactor (delivered) → W0–W2 → W3 → R1 |
@@ -131,7 +131,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 1 | **Gathering spike** (G0+G1): one player tree and one rock, swing contact, the harvest authority, the `player_resource_nodes` save key, the first verifier slice | `player_gathering.gd` (new), `player_controller.gd`, `world_generator.gd`, `game_state.gd`, `campaign_save.gd`, `unit_ai_routines.gd` | Owner tries chop and mine, with tools and with fists, and confirms or changes the berry, node-layer and respawn defaults | — (implemented 6 Dec; the owner playtests after a couple more phases) |
 | 2 | **6R audit harness** (R0): tools only | `capture_overworld_audit.gd` (new) | Owner keep/rework/remove matrix | — |
 | 3 | **Cavern Phase 2**: Rooms 1–4 beats, weapon cache, light foes. Room 1's gatherables follow the hand-collect rule from Job 1 | `opening_cavern*.gd`, `hud_panels.gd` | Every prompt works by button and hotkey | — (playtest A passed 6 Dec) |
-| 4 | **Cavern Phase 3**: Bone-Tooth and his loot | `opening_cavern*.gd`, wildlife rig | **Owner playtest B** | — |
+| 4 | **Cavern Phase 3**: Bone-Tooth and his loot | `opening_cavern.gd`, `opening_cavern_boss.gd` (new), `opening_cavern_layout.gd`, the boss hooks in `human_unit.gd`, `campaign_save.gd` (`loot_taken`), `verify_opening_cavern.gd`. He uses the human rig, not a wildlife rig | **Owner playtest B** | — (built, awaiting playtest B) |
 | 5 | **Gathering completion** (G2+G3+G4): Interact and guide split, felling and respawn visuals (the player tree's season swap, the tribe stakes and the placement block landed with Job 1), full `verify_player_gathering` | `player_interaction.gd`, `player_combat_sweep.gd`, `player_gathering.gd`, `solid_props.gd`, `gathering_rules.gd`, `awakening_guide.gd`, `seasonal_surface.gd` | Owner playtest of felling and respawn | Job 1 decisions |
 | 6 | **Create Your Chieftain + voices** (C1+C3): keep both "Awaken at…" buttons, add the body choice, the profile plumbing and Voice A/B/C groups | `awakening_screen.gd`, `title_screen.gd`, `campaign_session.gd`, `game_state.gd`, `human_unit*.gd`, `variant_groups.json` | Owner approves the screen and voice groups. A female Chieftain passes the cave and combat suites | — |
 | 7 | **Cavern Phase 4**: captive dialogue (in the chosen voice), hiring, command tutorial, Level 2, guide rework on top of Job 5, saves in every room | `opening_cavern*.gd`, `awakening_guide.gd`, `campaign_save.gd`, `game_state.gd` | Warm and cold loads in every room | Jobs 5 and 6 |
@@ -184,6 +184,15 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
      - Room 4: two gallery hyenas.
 
      Every prompt works by button and by hotkey. Tutorial foes leave no Food or XP. Third-person strikes on foot now pitch down to low animals that a flat swing would miss. `verify_opening_cavern.gd` passes 128 checks. See [Phase 2 as built](design/OPENING_CAVERN_DESIGN.md#phase-2-as-built).
+
+4. **Job 4, Cavern Phase 3.** Bone-Tooth and his loot, following the design's §4: the existing human rig and gear, with O18 combat on his side.
+   - **Status (7 Dec): implemented, awaiting Owner playtest B** ([review](reviews/JOB_4_BONE_TOOTH_REVIEW.md)). The work covers:
+     - the den threshold checkpoint and its retry
+     - his spear-thrust tell and recovery, the shield bash that breaks a guard, and the low-health stagger
+     - his non-lethal defeat, flee and unload, the one-time Level 2, the gate, and the bundle of 5 Food and a hide
+     - the optional `loot_taken` save key
+
+     Interact still reaches the cavern through `player_interaction.gd` unchanged. Hollow Jaw is untouched, and the captive stays a stand-in for Job 7. `verify_opening_cavern.gd` passes 188 checks. See [Phase 3 as built](design/OPENING_CAVERN_DESIGN.md#phase-3-as-built).
 
 Job 1 and Job 2 delivery notes are in [GATHERING_AND_6R.md](design/GATHERING_AND_6R.md#delivered).
 

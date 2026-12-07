@@ -485,6 +485,8 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"gathered": _opening_ids(cavern.get("gathered", [])),
 		"defeated": _opening_ids(cavern.get("defeated", [])),
 		"target_struck": cavern.get("target_struck") is bool and cavern.get("target_struck") == true,
+		# Phase 3: optional, so an older v5 block leaves a defeated Bone-Tooth's bundle waiting.
+		"loot_taken": cavern.get("loot_taken") is bool and cavern.get("loot_taken") == true,
 		"mouth_position": mouth if mouth is Vector3 else Vector3.INF,
 		"mouth_yaw": yaw if is_finite(yaw) else 0.0,
 	}

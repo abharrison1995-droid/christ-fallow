@@ -4,7 +4,8 @@ extends Node3D
 ## until the chieftain leaves through the Exit Slope; a rockfall then seals the cavern.
 ## Phase 2 teaches Rooms 1-4: hand gathers by the embers, a hyena whelp for fists, guard and the pebble
 ## throw, the Fallen Hunter's spear and shield with a hide target for the javelin, and two gallery hyenas.
-## Bone-Tooth and the captive remain labelled stand-ins until Phases 3 and 4.
+## Phase 3 puts Bone-Tooth in Room 5 (OpeningCavernBoss) with a pre-boss checkpoint at the den threshold,
+## his flee beat, the bone gate and his loot bundle. The captive remains a labelled stand-in until Phase 4.
 
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -13,6 +14,7 @@ const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
 const CaveCommon = preload("res://scripts/systems/cave_interior_common.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const Foes = preload("res://scripts/systems/opening_cavern_foes.gd")
+const Boss = preload("res://scripts/systems/opening_cavern_boss.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 
 const INTERIOR_ORIGIN := Layout.ORIGIN
@@ -45,6 +47,13 @@ const GATHER_ORDER := ["cave_forage", "flint_nodule", "deadwood"]
 ## The hide target in the Fallen Hunter's chamber, faced toward his remains, for the javelin lesson.
 const TARGET_POINT := Vector3(13.0, 0.0, 1.5)
 const TARGET_META := "waking_hide_target"
+## Bone-Tooth's loot bundle (Room 5): the Food that pays for the captive in Phase 4, and a hide.
+const LOOT := {"food": 5.0, "hide": 1.0}
+const LOOT_REACH := 2.6
+const GATE_REACH := 2.8
+const BOSS_CHALLENGE_REACH := 3.5
+## Layout.ROOMS index of Bone-Tooth's Den, whose checkpoint is the den threshold.
+const BOSS_ROOM := 4
 const OBJECTIVE_TEXT := [
 	"Enter the cave",
 	"Defeat Bone-Tooth, the Alpha of the Hollow",
@@ -67,6 +76,8 @@ var checkpoint := 0
 var gathered: Dictionary = {}
 var defeated: Dictionary = {}
 var target_struck := false
+## Phase 3: Bone-Tooth's bundle, taken once; optional in the v5 block.
+var loot_taken := false
 var mouth_position := Vector3.INF
 var mouth_yaw := 0.0
 var _interior: Node3D
@@ -75,7 +86,9 @@ var _rubble: Node3D
 var _prompt: Label3D
 var _gate: Node3D
 var _cache_standin: Node3D
-var _boss_standin: Node3D
+## Bone-Tooth while he lives in the den; null once he has fled or the interior is retired.
+var _boss: CharacterBody3D
+var _loot: Node3D
 var _captive_standin: Node3D
 var _hunter_gear: Node3D
 var _target: Node3D
@@ -109,6 +122,8 @@ func _process(_delta: float) -> void:
 			var room := Layout.room_index_at(local)
 			if room > checkpoint:
 				checkpoint = room
+				if room == BOSS_ROOM and not boss_defeated:
+					GameState.push_log("Checkpoint: the threshold of Bone-Tooth's den. If he bests you, you will come to here.", "info")
 			var from_entry := Vector2(local.x - Layout.ENTRY.x, local.z - Layout.ENTRY.z).length()
 			if from_entry > ENTRY_PROMPT_ARM:
 				_entry_prompt_armed = true
@@ -165,8 +180,10 @@ func current_hint() -> String:
 		if not room_hint.is_empty():
 			return room_hint
 		return "Follow the glow through the Hollow to Bone-Tooth's den, past the low lip ([%s] crouch)." % Preferences.keybind_text("crouch")
+	if not loot_taken:
+		return "Bone-Tooth has fled. His bundle lies by the den fire: press [%s] beside it, or the button below. The bone gate stands open beyond." % interact
 	if not tribesman_taken:
-		return "The bone gate is open. Find the captive in the Captive Pen and press [%s]." % interact
+		return "The bone gate is open. Go through to the Captive Pen, find the captive and press [%s]." % interact
 	return "Climb the Exit Slope and press [%s] to step out into daylight." % interact
 
 
@@ -190,7 +207,16 @@ func _room_hint(interact: String) -> String:
 		return "Spear in hand: attack with left click and hold [%s] to block. Throw the spear at the hide target with [%s]." % [guard, throw]
 	if room == 3 and not gallery_cleared():
 		return "Two hyenas at once! Keep both in front of you, hold [%s] to guard their snaps and strike as they recover. The captive waits beyond the chasm." % guard
+	if room == BOSS_ROOM and not boss_defeated:
+		if not boss_engaged():
+			return "Bone-Tooth guards his den. Step in to face him, or press [%s] at the threshold. Pillars break his charge and his line of sight." % interact
+		return "Bone-Tooth! Hold [%s] to guard his spear thrust, or raise it just as he strikes to parry. Step aside or dash ([Space]) from his shield bash. Strike while he recovers." % guard
 	return ""
+
+
+## True once Bone-Tooth has noticed the chieftain or been challenged, until he is reset.
+func boss_engaged() -> bool:
+	return is_instance_valid(_boss) and Boss.state_of(_boss).get("engaged") == true
 
 
 func gathered_count() -> int:
@@ -225,7 +251,11 @@ func context_action() -> String:
 		"cache":
 			return "Take the spear and shield"
 		"boss":
-			return "Face Bone-Tooth"
+			return "Challenge Bone-Tooth"
+		"loot":
+			return "Take Bone-Tooth's bundle"
+		"gate":
+			return "Go through the bone gate"
 		"captive":
 			return "Take in the captive"
 	return ""
@@ -248,11 +278,26 @@ func _interact_target(local: Vector3) -> String:
 			return "gather:" + gather_id
 	if not cache_taken and _near(local, CACHE_POINT, INTERACT_REACH):
 		return "cache"
-	if not boss_defeated and _near(local, Layout.DEN, 3.2):
+	if not boss_defeated and is_instance_valid(_boss) and not boss_engaged() and _near(local, Layout.DEN_THRESHOLD, BOSS_CHALLENGE_REACH):
 		return "boss"
+	if boss_defeated and not loot_taken and _near(local, Layout.LOOT_POINT, LOOT_REACH):
+		return "loot"
+	if boss_defeated and _near(local, _gate_center(), GATE_REACH) and _side_of_gate(local) < 0.0:
+		return "gate"
 	if boss_defeated and not tribesman_taken and _near(local, CAPTIVE_POINT, INTERACT_REACH):
 		return "captive"
 	return ""
+
+
+func _gate_center() -> Vector3:
+	return Vector3((Layout.GATE_A.x + Layout.GATE_B.x) * 0.5, 0.0, (Layout.GATE_A.y + Layout.GATE_B.y) * 0.5)
+
+
+## Signed side of the bone gate line for a local point: negative on the den side.
+func _side_of_gate(local: Vector3) -> float:
+	var along := Layout.GATE_B - Layout.GATE_A
+	var den := Vector2(Layout.DEN.x, Layout.DEN.z) - Layout.GATE_A
+	return along.cross(Vector2(local.x, local.z) - Layout.GATE_A) * -signf(along.cross(den))
 
 
 ## The next route point toward the current objective, in world space, for the in-cave ground pointer.
@@ -285,9 +330,34 @@ func return_to_checkpoint() -> bool:
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	if not active or not is_instance_valid(leader):
 		return false
-	_teleport(leader, _checkpoint_position(), GameState.player_controller)
+	_teleport(leader, _checkpoint_position(), GameState.player_controller, _checkpoint_yaw())
+	# An undefeated Bone-Tooth is back at full health by his fires, waiting, for a clean retry.
+	if not boss_defeated:
+		_reset_boss()
 	GameState.push_log("Back at the last checkpoint: %s." % str(Layout.ROOMS[clampi(checkpoint, 0, Layout.ROOMS.size() - 1)][0]), "info")
+	_refresh_hud()
 	return true
+
+
+## Bone-Tooth's blow would have felled the chieftain: come to at the den threshold, healed, and face him anew.
+func on_chieftain_bested() -> void:
+	var leader: CharacterBody3D = GameState.get_faction_leader(0) as CharacterBody3D
+	if not active or not is_instance_valid(leader):
+		return
+	var controller: Node = GameState.player_controller
+	if is_instance_valid(controller) and controller.leader_unit == leader:
+		controller._chieftain_combat.reset()
+		controller.reset_cooldowns()
+	leader._stagger_remaining = 0.0
+	leader._stun_remaining = 0.0
+	leader.set("_knockback_vel", Vector3.ZERO)
+	leader.heal(leader.max_hp)
+	checkpoint = maxi(checkpoint, BOSS_ROOM)
+	_teleport(leader, _checkpoint_position(), controller, _checkpoint_yaw())
+	_reset_boss()
+	_play_sfx("cave_rockfall_c", leader.global_position, 0.0, -10.0)
+	GameState.push_log("Bone-Tooth's blow knocks you senseless. You come to at the den threshold, and he waits by his fires again.", "warning")
+	_refresh_hud()
 
 
 ## Where the guide beacon should point while the opening is pending outside the cave.
@@ -349,7 +419,16 @@ func interact(leader: Node3D, controller: Node) -> bool:
 		"cache":
 			return _take_hunter_gear(leader)
 		"boss":
-			return _defeat_boss_standin()
+			Boss.engage(self, _boss)
+			return true
+		"loot":
+			return _take_loot(leader)
+		"gate":
+			_teleport(leader, _local(Vector3(Layout.GATE_THROUGH.x, Layout.floor_y(Vector2(Layout.GATE_THROUGH.x, Layout.GATE_THROUGH.z)) + 0.04,
+				Layout.GATE_THROUGH.z)), controller, atan2(-(CAPTIVE_POINT.x - Layout.GATE_THROUGH.x), -(CAPTIVE_POINT.z - Layout.GATE_THROUGH.z)))
+			GameState.push_log("You step through the open bone gate. The Captive Pen lies west.", "info")
+			_refresh_hud()
+			return true
 		"captive":
 			return _take_in_standin()
 	GameState.push_log(current_hint(), "info")
@@ -491,6 +570,7 @@ func serialize() -> Dictionary:
 		"gathered": _sorted_ids(gathered),
 		"defeated": _sorted_ids(defeated),
 		"target_struck": target_struck,
+		"loot_taken": loot_taken,
 		"mouth_position": CampaignSave.pack_position(mouth_position),
 		"mouth_yaw": snappedf(mouth_yaw, 0.0001),
 	}
@@ -525,6 +605,8 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		if Foes.is_foe(str(foe_id)):
 			defeated[str(foe_id)] = true
 	target_struck = saved.get("target_struck") == true
+	# Phase 3's key is optional too: an older v5 block leaves a defeated Bone-Tooth's bundle waiting.
+	loot_taken = saved.get("loot_taken") == true
 	if not mouth_position.is_finite():
 		if state == "pending":
 			state = "completed"
@@ -560,6 +642,7 @@ func reset() -> void:
 	gathered.clear()
 	defeated.clear()
 	target_struck = false
+	loot_taken = false
 	_pebble_hint_given = false
 	mouth_position = Vector3.INF
 	mouth_yaw = 0.0
@@ -732,14 +815,60 @@ func on_projectile_rock(rock: Dictionary, proj_type: String, shooter: Node) -> v
 		GameState.push_log("The pebble thuds off the hide. Take the Fallen Hunter's spear and throw that instead.", "info")
 
 
-func _defeat_boss_standin() -> bool:
+## Called by HumanUnit for Bone-Tooth while the interior is active.
+func process_cave_boss(unit: Node, delta: float) -> void:
+	Boss.tick(self, unit, delta)
+
+
+## HumanUnit's lethal blow on Bone-Tooth lands here instead: he is downed (O17 subdue), never killed.
+## The one-time milestone reaches Tribal Level 2, the bone gate opens and his bundle waits in the den.
+func on_boss_downed(unit: Node) -> void:
+	if not Boss.is_boss(unit) or Boss.phase(unit) in ["DOWNED", "FLEE"]:
+		return
+	Boss.down(self, unit)
+	if boss_defeated:
+		return
 	boss_defeated = true
 	_grant_level_two()
-	if is_instance_valid(_boss_standin):
-		_boss_standin.hide()
 	_open_gate()
-	_play_sfx("cave_rockfall_c", _local(Vector3((Layout.GATE_A.x + Layout.GATE_B.x) * 0.5, 1.0, (Layout.GATE_A.y + Layout.GATE_B.y) * 0.5)), 0.0, -6.0)
-	GameState.push_log("Bone-Tooth is down and the bone gate swings open. (Blockout stand-in for the Phase 3 fight.)", "success")
+	if is_instance_valid(_loot):
+		_loot.visible = not loot_taken
+	_play_sfx("cave_rockfall_c", _local(_gate_center() + Vector3.UP), 0.0, -6.0)
+	GameState.push_log("Bone-Tooth drops to one knee, beaten. The bone gate swings open.", "success")
+	_refresh_hud()
+
+
+## Bone-Tooth has fled through the den crack and unloaded.
+func _boss_gone() -> void:
+	_boss = null
+	_refresh_hud()
+
+
+func _spawn_boss() -> void:
+	if boss_defeated or not is_instance_valid(_interior) or is_instance_valid(_boss):
+		return
+	_boss = Boss.spawn(_interior)
+
+
+## Unloads Bone-Tooth and, while he is undefeated, puts him back at home at full health, not engaged.
+func _reset_boss() -> void:
+	if is_instance_valid(_boss):
+		Boss.unload(_boss)
+	_boss = null
+	_spawn_boss()
+
+
+func _take_loot(leader: Node3D) -> bool:
+	if loot_taken or not boss_defeated:
+		return false
+	loot_taken = true
+	for resource: String in LOOT:
+		GameState.add_resource(0, resource, float(LOOT[resource]), "LOOT")
+	if is_instance_valid(_loot):
+		_loot.hide()
+	CombatVFX.spawn_damage_popup(leader, "+%d Food  +%d Hide" % [roundi(float(LOOT["food"])), roundi(float(LOOT["hide"]))], Color(0.62, 0.86, 0.48), 1.0)
+	_play_sfx("ui_click", leader.global_position, 0.05, -4.0)
+	GameState.push_log("You take Bone-Tooth's bundle: %d Food and a hide. The bone gate stands open; the captive waits beyond." % roundi(float(LOOT["food"])), "success")
 	_refresh_hud()
 	return true
 
@@ -971,6 +1100,7 @@ func _build_interior() -> void:
 	_add_room_labels()
 	_add_props()
 	_spawn_foes()
+	_spawn_boss()
 	_update_interior_labels()
 
 
@@ -992,7 +1122,9 @@ func _retire_interior() -> void:
 	_hunter_gear = null
 	_target = null
 	_gather_props.clear()
-	_boss_standin = null
+	# Bone-Tooth is a child of the interior: freeing it unloads him and his exit leaves the spatial index.
+	_boss = null
+	_loot = null
 	_captive_standin = null
 	_labels.clear()
 
@@ -1041,6 +1173,7 @@ func _add_room_labels() -> void:
 	for gather_id: String in GATHER_ORDER:
 		_label("Gather_" + gather_id, (GATHERABLES[gather_id]["at"] as Vector3) + Vector3.UP * 1.1, 5.5, "")
 	_label("BossMarker", Layout.DEN + Vector3.UP * 3.4, 14.0, "")
+	_label("LootMarker", Layout.LOOT_POINT + Vector3.UP * 1.3, 8.0, "")
 	_label("CaptiveMarker", CAPTIVE_POINT + Vector3.UP * 3.0, 18.0, "")
 	_label("GateMarker", Vector3(53.0, 3.0, -40.0), 12.0, "")
 
@@ -1056,9 +1189,11 @@ func _update_interior_labels() -> void:
 	_set_label("TargetMarker", "" if target_struck else ("Hide target · [%s] throw the spear" % Preferences.keybind_text("javelin") if cache_taken else "Hide target"))
 	for gather_id: String in GATHER_ORDER:
 		_set_label("Gather_" + gather_id, "" if gathered.has(gather_id) else "%s · [%s] gather" % [str(GATHERABLES[gather_id]["label"]), interact])
-	_set_label("BossMarker", "" if boss_defeated else "Bone-Tooth, Alpha of the Hollow · [%s]\n(stand-in: the fight arrives in Phase 3)" % interact)
+	# The den's name plate shows only while Bone-Tooth waits by his fires.
+	_set_label("BossMarker", "Bone-Tooth, Alpha of the Hollow" if not boss_defeated and is_instance_valid(_boss) and not boss_engaged() else "")
+	_set_label("LootMarker", "Bone-Tooth's bundle · [%s] take" % interact if boss_defeated and not loot_taken else "")
 	_set_label("CaptiveMarker", "" if tribesman_taken else ("Captive · [%s] take in\n(stand-in: dialogue arrives in Phase 4)" % interact if boss_defeated else "A captive behind the bone fence"))
-	_set_label("GateMarker", "" if boss_defeated else "Bone gate · opens when Bone-Tooth falls")
+	_set_label("GateMarker", "Bone gate · open" if boss_defeated else "Bone gate · opens when Bone-Tooth falls")
 
 
 func _add_props() -> void:
@@ -1083,8 +1218,8 @@ func _add_props() -> void:
 	_add_gatherables()
 	_add_fallen_hunter()
 	_add_hide_target()
-	_boss_standin = _standin("BoneToothStandIn", Layout.DEN, Color("7a3326"), 1.2)
-	_boss_standin.visible = not boss_defeated
+	_add_den_crack()
+	_add_loot_bundle()
 	_captive_standin = _standin("CaptiveStandIn", CAPTIVE_POINT, Color("b9a07c"), 1.0)
 	_captive_standin.visible = not tribesman_taken
 	# Daylight at both ends of the route.
@@ -1174,6 +1309,32 @@ func _add_hide_target() -> void:
 	shape.shape = box
 	body.add_child(shape)
 	hide.add_child(body)
+
+
+## Room 5: the dark crack in the east den wall that Bone-Tooth flees through once downed.
+func _add_den_crack() -> void:
+	var along := Vector2(64.0 - 66.0, -36.0 + 28.0)
+	var crack := _box(_interior, "DenCrack", Vector3(Layout.DEN_CRACK.x + 1.15, 1.5, Layout.DEN_CRACK.z - 0.2),
+		Vector3(0.2, 3.0, 1.0), Color("15110e"), 0.0)
+	crack.rotation.y = atan2(along.x, along.y)
+	var mat := crack.material_override as StandardMaterial3D
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+
+## Room 5: Bone-Tooth's bundle by the south den fire, a rolled hide tied over a pile of dried meat.
+func _add_loot_bundle() -> void:
+	_loot = Node3D.new()
+	_loot.name = "BoneToothBundle"
+	_loot.position = Vector3(Layout.LOOT_POINT.x, Layout.floor_y(Vector2(Layout.LOOT_POINT.x, Layout.LOOT_POINT.z)), Layout.LOOT_POINT.z)
+	_loot.rotation.y = 0.5
+	_interior.add_child(_loot)
+	_box(_loot, "Meat", Vector3(0.0, 0.11, 0.0), Vector3(0.7, 0.22, 0.5), Color("8a3f2c"), 0.0)
+	_box(_loot, "HideRoll", Vector3(0.0, 0.3, 0.0), Vector3(0.95, 0.22, 0.26), Color("a07a52"), 0.0)
+	for side: float in [-1.0, 1.0]:
+		_box(_loot, "Cord", Vector3(0.28 * side, 0.3, 0.0), Vector3(0.05, 0.25, 0.3), Color("3f2f22"), 0.0)
+	_box(_loot, "BoneToken", Vector3(0.15, 0.44, 0.05), Vector3(0.3, 0.05, 0.06), Color("e3d7bd"), 0.0).rotation.y = 0.7
+	_glow(_box(_loot, "Glint", Vector3(-0.3, 0.42, -0.05), Vector3(0.08, 0.08, 0.08), Color("f3d488"), 0.0), Color("f3c66a"), 1.6)
+	_loot.visible = boss_defeated and not loot_taken
 
 
 func _glow(mesh: MeshInstance3D, color: Color, energy: float) -> void:
@@ -1323,8 +1484,16 @@ func _safe_interior_position(point: Vector3) -> Vector3:
 func _checkpoint_position() -> Vector3:
 	if checkpoint <= 0:
 		return _local(Layout.SPAWN)
-	var anchor: Vector3 = Layout.ROOMS[clampi(checkpoint, 0, Layout.ROOMS.size() - 1)][1]
+	# The den's checkpoint is its threshold, never Bone-Tooth's own spot by the fires.
+	var anchor: Vector3 = Layout.DEN_THRESHOLD if checkpoint == BOSS_ROOM else Layout.ROOMS[clampi(checkpoint, 0, Layout.ROOMS.size() - 1)][1]
 	return _local(Vector3(anchor.x, Layout.floor_y(Vector2(anchor.x, anchor.z)) + 0.04, anchor.z))
+
+
+## At the den threshold the chieftain faces into the den; elsewhere the facing is kept.
+func _checkpoint_yaw() -> float:
+	if checkpoint != BOSS_ROOM:
+		return INF
+	return atan2(-(Layout.DEN.x - Layout.DEN_THRESHOLD.x), -(Layout.DEN.z - Layout.DEN_THRESHOLD.z))
 
 
 func _find_safe_world_position(origin: Vector3) -> Vector3:

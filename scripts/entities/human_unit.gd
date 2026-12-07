@@ -1303,6 +1303,13 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		FeralRecruitment.provoke_feral(GameState, self, attacker)
 
 	if hp <= 0.0:
+		# Bone-Tooth is downed (O17 subdue) and flees; he never dies or leaves a corpse, loot or XP.
+		if has_meta("opening_boss"):
+			hp = 1.0
+			var cavern: Node = GameState.opening_cavern()
+			if cavern != null:
+				cavern.on_boss_downed(self)
+			return
 		if faction_id == GameData.NOMADIC_FACTION_ID:
 			original_faction_id = faction_id
 			is_raiding = false
@@ -1722,6 +1729,12 @@ func _physics_process(delta: float) -> void:
 			if cave.is_active():
 				cave.process_cave_kin(self, delta)
 			return
+	# Bone-Tooth lives under the Waking Hollow's interior, which runs his frames (OpeningCavernBoss).
+	if has_meta("opening_boss"):
+		var cavern: Node = GameState.opening_cavern()
+		if cavern != null and cavern.is_active():
+			cavern.process_cave_boss(self, delta)
+		return
 	if bonded_mount_id > 0:
 		GroundRiding.maintain(self)
 	village_emote_seconds = maxf(0.0, village_emote_seconds - delta)

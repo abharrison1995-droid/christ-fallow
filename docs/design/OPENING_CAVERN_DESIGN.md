@@ -205,6 +205,37 @@ Details the owner did not specify, decided here and open to change at playtest:
   The two lists keep only unique, non-empty strings, up to 32. A non-bool `target_struck` reads as false. Older blocks without these keys load unchanged.
 - **Verification:** `verify_opening_cavern.gd` covers every gather by key and by button, the whelp's notice, a pebble hit, a guarded bite, and fists in third person. It also covers the remains and the gear by button, the javelin into the target, both hyenas attacking and falling to the spear, and the Phase 2 state across F9, warm F10 and cold Continue. Legacy and malformed blocks are checked too, for 128 checks in all.
 
+### Phase 3 as built
+
+- **Module:** `scripts/systems/opening_cavern_boss.gd` is a stateless helper that holds Bone-Tooth's spawn, phases and flee. His state is a Dictionary meta on the unit. `opening_cavern.gd` owns his life cycle, the den checkpoint, the gate, the loot and the save. `HumanUnit` hands his frames to the cavern (`process_cave_boss`), and a lethal blow lands in `on_boss_downed` instead of death.
+- **Bone-Tooth:**
+  - He uses the shared human rig with the Stone Spear and Wood Shield, a Crag-born spearman in bone-toggle pelts. He has 160 HP, and his faction is the opponent (-4), hostile to the player only.
+  - He is a child of the cavern interior, so he is never written as a valley unit. He is in the spatial index while he fights and leaves it when downed or unloaded.
+  - O18 rules apply on his side: the guard, parry and guard break of a defending NPC, hit-stop, and stun. He raises his shield against a Chieftain swing he can see coming, at most once every 1.7 s.
+  - Rock rays decide his sight. Knockback and his own steps slide around the three den pillars and never carry him out of the den. His animation step sees no knockback, because HumanUnit's own knockback step clamps to the valley's bounds, far outside the cave.
+- **His pattern:** thrust, thrust, bash. Below 35% health it becomes thrust, bash, with shorter gaps.
+  - **Spear thrust:** a 0.6 s tell with the spear drawn back to the shoulder, then the shared O18 spear swing played 1.45 times slower, for 12 damage. A held guard takes 35% of it. A guard raised just before contact parries it (or deflects it, blade on blade) and staggers him. Recovery is 1.05 s, or 1.6 s after a parry.
+  - **Shield bash:** a 0.75 s crouched coil, then a 1.7 m lunge behind a raised shield. It breaks a held guard: the guard drops, the Chieftain loses 40 stamina and staggers for 0.95 s, and takes 3 damage. Unguarded it hits for 8 with a chance of knockback. A dash or step aside makes it whiff into a 1.35 s recovery.
+  - **Stagger:** the first time he falls below 35% health he is stunned for 2.6 s, with a popup and a log line.
+- **Checkpoint and retry:**
+  - Reaching the den sets the checkpoint at the den threshold, in the Den Approach, facing in.
+  - At the threshold the card offers **Challenge Bone-Tooth**. He also wakes when the Chieftain enters the den within 12 m and in sight, or strikes him.
+  - Pause → Return to Last Checkpoint, or a blow that would fell the Chieftain, puts the Chieftain at the threshold at full health. An undefeated Bone-Tooth goes back to full health and waits again. The Chieftain never dies in the den.
+- **Defeat:**
+  - A lethal blow downs him (O17 subdue): he kneels at 1 HP and leaves the index and collision. Then he flees to a crack in the east wall and unloads, with no corpse, Food or XP.
+  - The one-time `opening_cavern_alpha` milestone reaches Tribal Level 2 with the existing toast. The bone gate opens and his bundle appears by the south fire.
+  - The objective card points to the bundle, then through the gate, where **Go through the bone gate** steps the Chieftain to the Captive Pen side.
+- **Loot:** Interact or the card's **Take Bone-Tooth's bundle** button gives 5 Food and a hide, once.
+- **Save:** the optional block adds `loot_taken` (a bool; anything else reads false). Older blocks load with the bundle waiting if Bone-Tooth was already defeated. A load before his defeat rebuilds one fresh, waiting Bone-Tooth.
+- **Unchanged:** Skip still grants the spear, shield, Level 2 and the follower, but not the bundle. The captive is still the Phase 1 stand-in until Phase 4.
+- **Verification:** `verify_opening_cavern.gd` covers:
+  - the checkpoint, the Challenge button and Interact key, and the pillars against rays, sight and knockback
+  - a guarded thrust and its punish, his shield, a first-person parry, a guard-breaking bash and a first-person dodge
+  - the stagger, both kinds of retry, the defeat, flee and unload with Level 2 once, the gate, and the bundle by button and by key
+  - F9, warm F10 and cold Continue before his defeat, before the loot and after it, and an older block without `loot_taken`
+
+  With the earlier phases this makes 188 checks.
+
 ### Delivery phases
 
 | Phase | Deliverable | Checkpoint |
@@ -212,7 +243,7 @@ Details the owner did not specify, decided here and open to change at playtest:
 | 0 | This design approved | **Done:** owner sign-off on 6 Dec 2026 |
 | 1 | Walkable blockout, the cave-mouth start and objective card, emergence and skip | **Done:** 112 checks passed, then Owner playtest A |
 | 2 | Rooms 1–4 tutorial beats, weapon cache and light foes | **Built:** every prompt works by button and hotkey, and `verify_opening_cavern.gd` passes 128 checks |
-| 3 | Bone-Tooth and his loot | **Owner playtest B**: the boss fight |
+| 3 | Bone-Tooth and his loot | **Built:** `verify_opening_cavern.gd` passes 188 checks. Next: **Owner playtest B**, the boss fight ([review](../reviews/JOB_4_BONE_TOOTH_REVIEW.md)) |
 | 4 | Captive dialogue and voice line, hiring, command tutorial, Level 2, the guide rework and saves | Warm and cold loads in every room |
 | 5 | Art and dressing pass | Captures in both views |
 | 6 | Integration and sign-off | **Owner playtest C**: New Game to the Campfire |

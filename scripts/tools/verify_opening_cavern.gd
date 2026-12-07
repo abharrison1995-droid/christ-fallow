@@ -4,8 +4,14 @@ extends SceneTree
 ## and in-cave Interact, the crouch key, the HUD Skip button, F9, F10 and title Continue. Walks the whole route
 ## on foot, including the low lip, the closed bone gate and the chasm. Phase 2: Room 1's gathers by the card's
 ## button and the Interact key, the whelp by the pebble key, the guard key and fists, the Fallen Hunter's spear
-## and shield, the javelin key into the hide target, both gallery hyenas, and their v5 keys on warm and cold loads. With --capture-review it also writes
-## matched first- and third-person captures of each room for Owner playtest A.
+## and shield, the javelin key into the hide target, both gallery hyenas, and their v5 keys on warm and cold loads.
+## Phase 3: the den threshold checkpoint and the card's Challenge button, the den pillars against rock rays and
+## Bone-Tooth's approach, his spear-thrust tell turned by the guard key and parried by a timed guard, the shield
+## bash breaking a held guard and missing a dodge, the low-health stagger, Return to Last Checkpoint and a felling
+## blow both resetting him, his non-lethal defeat, flee and unload with the one-time Level 2, the bone gate, his
+## bundle by the card's button and the Interact key, and warm F10 and cold Continue before his defeat, before the
+## loot and after it, plus an older v5 block without loot_taken. With --capture-review it also writes matched
+## first- and third-person captures of each room for the owner playtests.
 
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -14,6 +20,8 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const SAVE_PATH := "user://christ_fallow_save.json"
 
+## Bone-Tooth's helper reads GameState, so it loads once the autoloads exist.
+var Boss
 var state: Node
 var preferences: Node
 var title: Node
@@ -37,6 +45,7 @@ func _run() -> void:
 		if argument.begins_with("--out-dir=") and "--capture-review" in OS.get_cmdline_user_args():
 			out_dir = argument.trim_prefix("--out-dir=")
 	state = root.get_node("GameState")
+	Boss = load("res://scripts/systems/opening_cavern_boss.gd")
 	preferences = root.get_node("Preferences")
 	state.notification_pushed.connect(func(msg: String, _severity: String) -> void: log_lines.append(msg))
 	title = (load("res://scenes/ui/title_screen.tscn") as PackedScene).instantiate()
@@ -263,22 +272,25 @@ func _campaign_full_route() -> void:
 		"Cold Continue restores the objective card")
 	_check(_phase_two_restored(cavern), "Cold Continue keeps the gathers taken, the target struck and every defeated foe gone")
 
-	# Room 5: the bone gate holds until Bone-Tooth falls.
-	_check(await _walk_to(leader, controller, [Vector2(36, -24), Vector2(42, -25), Vector2(47, -27), Vector2(53, -33)]),
-		"Walks the Den Approach into Bone-Tooth's Den")
-	stalled = not await _walk_to(leader, controller, [Vector2(48, -44)], 200)
-	at = leader.global_position - Layout.ORIGIN
-	_check(stalled and _side_of_gate(at) < 0.0, "The closed bone gate blocks the way on")
-	_check(await _walk_to(leader, controller, [Vector2(55, -31)]), "Walks back into the den")
-	await _capture_pair("06-bone-tooth-den", leader, controller, Layout.ORIGIN + Layout.DEN + Vector3.UP * 1.0 + Vector3(-1.0, 0, 0))
-	var level_before: int = PerkSystem.get_level(state.factions[0])
+	# Room 5: Bone-Tooth's den, his tells and phases, the retry checkpoint, his defeat, his bundle and the saves.
+	if not await _room_five_boss():
+		return
+	cavern = state.opening_cavern()
+	leader = state.get_faction_leader(0)
+	controller = state.player_controller
+	hud = state.hud_controller
+	_check(await _walk_to(leader, controller, [Vector2(55, -33.5)]), "Walks back across the den")
+	await _check_route_pointer(cavern, leader, controller, Layout.ROUTE_DEN + 1, "After Bone-Tooth the ground arrow points to the bone gate and the Captive Pen")
+	_check(await _walk_to(leader, controller, [Vector2(53, -37.6)]), "Walks to the open bone gate")
+	await _steps(3)
+	_check(hud._tutorial_action.visible and hud._tutorial_action.text.begins_with("Go through the bone gate")
+		and (cavern._labels.get("GateMarker") as Label3D).text.contains("open"), "At the open bone gate the card offers Go through the bone gate")
 	_press(preferences.get_keybind("interact"))
 	await _steps(3)
-	_check(cavern.boss_defeated and level_before == 1 and PerkSystem.get_level(state.factions[0]) == 2,
-		"Interact at Bone-Tooth's stand-in defeats him and reaches Tribal Level 2")
-	_check(hud._tutorial_progress.text.contains("[x] Defeat Bone-Tooth"), "The card ticks Defeat Bone-Tooth")
-	await _check_route_pointer(cavern, leader, controller, Layout.ROUTE_DEN + 1, "After Bone-Tooth the ground arrow points to the bone gate and the Captive Pen")
-	_check(await _walk_to(leader, controller, [Vector2(53, -38.5), Vector2(48, -44), Vector2(40, -46), Vector2(31, -45.5), Vector2(27, -44)]),
+	at = leader.global_position - Layout.ORIGIN
+	_check(_side_of_gate(at) > 0.0 and _near(leader.global_position - Layout.ORIGIN, Layout.GATE_THROUGH, 0.8) and leader.is_on_floor(),
+		"Interact at the open gate steps through toward the Captive Pen")
+	_check(await _walk_to(leader, controller, [Vector2(45, -43.5), Vector2(40, -46), Vector2(31, -45.5), Vector2(27, -44)]),
 		"The open gate leads through to the Captive Pen")
 	await _capture_pair("07-captive-pen", leader, controller, Layout.ORIGIN + Vector3(25, 1.0, -31))
 	_press(preferences.get_keybind("interact"))
@@ -533,6 +545,468 @@ func _room_four_gallery(cavern: Node, leader: CharacterBody3D, controller: Node,
 		"The spear downs both gallery hyenas; the cavern records them and they leave no harvest")
 
 
+# ---- Phase 3: Bone-Tooth ----------------------------------------------------------------------
+
+## Where the fight beats stand the chieftain: open den floor, clear of all three pillars.
+const FIGHT_STAND := Vector2(52.0, -31.0)
+
+
+## Room 5 from the den threshold through Bone-Tooth's defeat and his bundle, with the three save states.
+## Returns false when a cold Continue fails.
+func _room_five_boss() -> bool:
+	var cavern: Node = state.opening_cavern()
+	var leader: CharacterBody3D = state.get_faction_leader(0)
+	var controller: Node = state.player_controller
+	var hud: Control = state.hud_controller
+	var interact_key := "[%s]" % preferences.keybind_text("interact")
+	var boss: CharacterBody3D = cavern._boss
+	_check(is_instance_valid(boss) and boss.get_parent() == cavern._interior and not state.units_container.is_ancestor_of(boss)
+		and boss.get_equipped_weapon_id() == "STONE_SPEAR" and boss.get_equipped_offhand_id() == "WOOD_SHIELD"
+		and str(boss.get("unit_name")) == "Bone-Tooth" and boss.get("_skinned_trial") != null,
+		"Bone-Tooth stands in his den on the human rig with a Stone Spear and Wood Shield, under the cavern and not the valley units")
+	if not is_instance_valid(boss):
+		return true
+	_check(Boss.phase(boss) == "IDLE" and is_equal_approx(boss.hp, Boss.MAX_HP) and _boss_indexed(boss) and _boss_nodes() == 1,
+		"He waits by his fires at full health, registered in the spatial index")
+	_check(await _walk_to(leader, controller, [Vector2(36, -24), Vector2(42, -25), Vector2(43.5, -25)]),
+		"Walks the Den Approach to the den threshold")
+	await _steps(4)
+	_check(cavern.checkpoint == cavern.BOSS_ROOM and _log_contains("Checkpoint: the threshold of Bone-Tooth's den")
+		and _near(cavern._checkpoint_position() - Layout.ORIGIN, Layout.DEN_THRESHOLD, 0.2), "The den threshold sets the pre-boss checkpoint")
+	_check(Boss.phase(boss) == "IDLE" and not cavern.boss_engaged() and hud._tutorial_body.text.contains("Bone-Tooth guards his den")
+		and hud._tutorial_action.visible and hud._tutorial_action.text == "Challenge Bone-Tooth  %s" % interact_key
+		and (cavern._labels.get("BossMarker") as Label3D).text.contains("Bone-Tooth"),
+		"At the threshold he waits, and the card coaches the den and offers Challenge Bone-Tooth")
+	await _capture_pair("06-bone-tooth-den", leader, controller, boss.global_position + Vector3.UP * 1.2)
+
+	# The den pillars block rock rays and his sight, and neither knockback nor his walk sticks on one.
+	var space: PhysicsDirectSpaceState3D = (cavern as Node3D).get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Layout.ORIGIN + Vector3(49.6, 1.0, -26.0), Layout.ORIGIN + Vector3(53.4, 1.0, -26.0), 1 | Layout.ROCK_LAYER)
+	var threshold_at := leader.global_position
+	leader.global_position = Layout.ORIGIN + Vector3(49.4, 0.04, -26.0)
+	boss.global_position = Layout.ORIGIN + Vector3(53.6, 0.04, -26.0)
+	var hidden: bool = not cavern.has_line_of_sight(boss, leader)
+	leader.global_position = Layout.ORIGIN + Vector3(49.4, 0.04, -30.5)
+	var open_sight: bool = cavern.has_line_of_sight(boss, leader)
+	leader.global_position = threshold_at
+	state.spatial_index.update_unit(leader)
+	_check(not space.intersect_ray(ray).is_empty() and hidden and open_sight, "A den pillar blocks rock rays and Bone-Tooth's line of sight; open floor does not")
+	boss.global_position = Layout.ORIGIN + Vector3(49.8, 0.04, -26.0)
+	boss.set("_knockback_vel", Vector3(12.0, 0.0, 0.0))
+	var pillar: Vector2 = Layout.DEN_PILLARS[0]
+	var pushed_east := 0.0
+	var inside_pillar := false
+	var homed := false
+	for frame in 480:
+		await physics_frame
+		var local: Vector3 = boss.global_position - Layout.ORIGIN
+		pushed_east = maxf(pushed_east, local.x - 49.8)
+		inside_pillar = inside_pillar or (absf(local.x - pillar.x) < 1.0 and absf(local.z - pillar.y) < 1.0)
+		if not Boss.in_den(boss.global_position):
+			break
+		if frame > 30 and _flat_points(boss.global_position, Boss.home()) < 0.6:
+			homed = true
+			break
+	_check(pushed_east > 0.15 and not inside_pillar and homed and Boss.phase(boss) == "IDLE",
+		"Knocked into a pillar he stops at its face, then walks around it back to his fires (pushed %.2f m, in pillar %s, home %s, %s at %s)" % [
+		pushed_east, inside_pillar, homed, Boss.phase(boss), boss.global_position - Layout.ORIGIN])
+
+	# The card's button challenges him.
+	hud._tutorial_action.pressed.emit()
+	await _steps(3)
+	_check(cavern.boss_engaged() and _log_contains("levels the spear") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("guard"))
+		and hud._tutorial_body.text.contains("shield bash") and not (cavern._labels.get("BossMarker") as Label3D).visible,
+		"Challenge Bone-Tooth wakes him, and the card coaches guard, parry, the bash dodge and the punish")
+	_check(_near(leader.global_position, threshold_at, 0.3), "Challenging him leaves the chieftain at the threshold")
+
+	# The spear thrust: a drawn-back tell, then a guarded hit and a punishable recovery.
+	var thrust: Dictionary = await _boss_attack(cavern, boss, leader, controller, "THRUST", 1.7, "guard")
+	_check(thrust["tell_pose"] == true and thrust["phases"].slice(0, 3) == ["THRUST_TELL", "THRUST", "RECOVER"],
+		"The thrust shows its drawn-back tell, strikes, then recovers")
+	_check(thrust["result"] == "GUARD" and thrust["kind"] == "GUARD" and thrust["lost"] > 0.0 and thrust["lost"] < Boss.THRUST_DAMAGE * 0.5
+		and thrust["hitstop"] > 0.0, "The guard key turns the thrust: %.1f of %.0f lands, with hit-stop" % [thrust["lost"], Boss.THRUST_DAMAGE])
+	var recovering: bool = Boss.phase(boss) == "RECOVER"
+	var punish: bool = await _strike_boss(leader, controller, boss)
+	_check(recovering and punish, "A strike in his thrust recovery lands (%.0f health left)" % boss.hp)
+	_check(_boss_indexed(boss) and boss.hp < Boss.MAX_HP, "He stays in the spatial index while he fights")
+	var shield_up: bool = await _strike_boss(leader, controller, boss, true)
+	_check(shield_up, "He raises his shield against a swing he sees coming")
+
+	# A timed guard parries the thrust, staggering him into the longest recovery. Played in first person.
+	controller.set_first_person(true)
+	var parried: Dictionary = {}
+	for delay in range(0, 48, 3):
+		parried = await _boss_attack(cavern, boss, leader, controller, "THRUST", 1.7, "parry:%d" % delay)
+		if parried["result"] in ["PARRY", "DEFLECT"]:
+			break
+	_check(parried["result"] in ["PARRY", "DEFLECT"] and parried["lost"] <= 0.0 and parried["recover"] > Boss.THRUST_RECOVER,
+		"In first person a guard raised as the spear strikes parries it (%s), costing nothing and opening a %.2fs recovery" % [parried["result"], parried["recover"]])
+	_check(_log_contains("Parried! Bone-Tooth reels"), "The first parry tells the player to strike")
+	controller.set_first_person(false)
+
+	# The shield bash: a crouched coil, then a lunge behind the shield that breaks a held guard.
+	var bash: Dictionary = await _boss_attack(cavern, boss, leader, controller, "BASH", 2.0, "guard")
+	_check(bash["crouched"] == true and bash["shield_up"] == true and bash["phases"].slice(0, 3) == ["BASH_TELL", "BASH_LUNGE", "RECOVER"],
+		"The bash crouches behind the shield as its tell, then lunges shield-first")
+	_check(bash["result"] == "GUARD_BREAK" and bash["guarding"] == false and bash["kind"] == "BREAK" and bash["stagger"] > 0.5
+		and bash["lost"] > 0.0 and _log_contains("smashes through your guard"), "A held guard cannot stop the bash: it breaks the guard and staggers the chieftain")
+	controller.set_first_person(true)
+	var dodged: Dictionary = await _boss_attack(cavern, boss, leader, controller, "BASH", 2.0, "dodge")
+	_check(dodged["result"] == "WHIFF" and dodged["lost"] <= 0.0 and dodged["recover"] > Boss.BASH_RECOVER and _log_contains("meets only air"),
+		"In first person a dash aside on the tell makes the bash whiff into a long recovery")
+	controller.set_first_person(false)
+	_check(_boss_nodes() == 1 and Boss.in_den(boss.global_position), "Every beat keeps one Bone-Tooth inside his den")
+
+	# Below a third of his health he staggers once, long and clearly, and strikes land through it.
+	boss.hp = Boss.MAX_HP * Boss.STAGGER_RATIO + 4.0
+	var staggered := false
+	for swing in 6:
+		await _strike_boss(leader, controller, boss)
+		if Boss.phase(boss) == "STAGGER":
+			staggered = true
+			break
+	var data: Dictionary = Boss.state_of(boss)
+	_check(staggered and data["enraged"] == true and float(boss._stun_remaining) > 1.0 and _log_contains("Bone-Tooth staggers, gasping"),
+		"Below a third of his health he staggers, stunned, and the log says to press the attack")
+	await _capture_pair("06b-bone-tooth-staggered", leader, controller, boss.global_position + Vector3.UP * 1.1)
+	var reeling_hp: float = boss.hp
+	await _strike_boss(leader, controller, boss)
+	_check(boss.hp < reeling_hp and Boss.next_attack(data) in Boss.ENRAGED_PATTERN, "A strike lands while he reels, and he comes out of it with the quicker pattern")
+
+	# Return to Last Checkpoint puts the chieftain at the threshold and Bone-Tooth back at full health, waiting.
+	hud._overlays.toggle_pause()
+	await _steps(2)
+	var back_button: Button = hud._overlays._pause_checkpoint
+	_check(back_button.visible, "In the den the pause menu offers Return to Last Checkpoint")
+	back_button.pressed.emit()
+	await _steps(4)
+	var retried: CharacterBody3D = cavern._boss
+	_check(not is_instance_valid(boss) and is_instance_valid(retried) and is_equal_approx(retried.hp, Boss.MAX_HP) and Boss.phase(retried) == "IDLE"
+		and not cavern.boss_engaged() and _boss_indexed(retried) and _boss_nodes() == 1,
+		"Return to Last Checkpoint resets Bone-Tooth to full health and waiting, with no duplicate")
+	_check(_near(leader.global_position - Layout.ORIGIN, Layout.DEN_THRESHOLD, 0.8) and leader.is_on_floor() and not state.is_paused,
+		"...and resumes the chieftain at the den threshold")
+	boss = retried
+	_check(hud._tutorial_action.text.begins_with("Challenge Bone-Tooth"), "The threshold offers the challenge again")
+	_press(preferences.get_keybind("interact"))
+	await _steps(3)
+	_check(cavern.boss_engaged(), "The Interact key challenges him from the threshold")
+
+	# A thrust that would fell the chieftain wakes him at the threshold instead, with Bone-Tooth reset.
+	boss.hp = 70.0
+	var felled: Dictionary = await _boss_attack(cavern, boss, leader, controller, "THRUST", 1.7, "none", 6.0)
+	retried = cavern._boss
+	_check(felled["reset"] == true and is_instance_valid(retried) and retried != boss and is_equal_approx(retried.hp, Boss.MAX_HP)
+		and Boss.phase(retried) == "IDLE" and _boss_nodes() == 1, "A felling blow resets Bone-Tooth to full health and waiting")
+	_check(leader.get("is_dead") != true and is_equal_approx(leader.hp, leader.max_hp) and _near(leader.global_position - Layout.ORIGIN, Layout.DEN_THRESHOLD, 0.8)
+		and _log_contains("knocks you senseless") and leader.is_on_floor(), "...and the chieftain comes to at the den threshold, healed")
+	boss = retried
+
+	# State a: before his defeat. Warm F10 and cold Continue bring back one fresh, waiting Bone-Tooth.
+	_press(KEY_F9)
+	await _steps(2)
+	_export_kit_save("03-bone-tooth-den")
+	var block: Dictionary = _saved_block()
+	_check(block.get("boss_defeated") == false and block.get("loot_taken") == false and int(block.get("checkpoint", 0)) == cavern.BOSS_ROOM
+		and not _saved_units_hold_boss(), "F9 before his defeat writes him undefeated, the bundle untaken and the den checkpoint, and no Bone-Tooth unit")
+	Boss.engage(cavern, boss)
+	boss.hp = 90.0
+	_press(KEY_F10)
+	await _steps(8)
+	cavern = state.opening_cavern()
+	leader = state.get_faction_leader(0)
+	boss = cavern._boss
+	_check(is_instance_valid(boss) and Boss.phase(boss) == "IDLE" and is_equal_approx(boss.hp, Boss.MAX_HP) and not cavern.boss_engaged()
+		and _boss_nodes() == 1 and _boss_indexed(boss) and _near(leader.global_position - Layout.ORIGIN, Layout.DEN_THRESHOLD, 1.0),
+		"Warm F10 before his defeat brings back one fresh, waiting Bone-Tooth and the chieftain at the threshold")
+	if not await _cold_continue("before Bone-Tooth's defeat"):
+		return false
+	cavern = state.opening_cavern()
+	leader = state.get_faction_leader(0)
+	controller = state.player_controller
+	hud = state.hud_controller
+	boss = cavern._boss
+	_check(is_instance_valid(boss) and Boss.phase(boss) == "IDLE" and is_equal_approx(boss.hp, Boss.MAX_HP) and _boss_nodes() == 1
+		and _boss_indexed(boss) and not cavern.boss_defeated and cavern.checkpoint == cavern.BOSS_ROOM
+		and _near(leader.global_position - Layout.ORIGIN, Layout.DEN_THRESHOLD, 1.0),
+		"Cold Continue before his defeat brings back one waiting Bone-Tooth and the den checkpoint")
+	if not is_instance_valid(boss):
+		return true
+
+	# His defeat: downed, never killed; the one-time Level 2, the bone gate and his bundle; then he flees.
+	Boss.engage(cavern, boss)
+	var resources: Dictionary = state.factions[0]["resources"]
+	var food := float(resources.get("food", 0.0))
+	var level_before: int = PerkSystem.get_level(state.factions[0])
+	var level_ups := _log_count("LEVEL UP!")
+	boss.hp = 10.0
+	Boss.state_of(boss)["staggered"] = true
+	var downed := false
+	for swing in 6:
+		await _strike_boss(leader, controller, boss)
+		if Boss.phase(boss) in ["DOWNED", "FLEE"]:
+			downed = true
+			break
+	_check(downed and boss.get("is_dead") != true and is_equal_approx(boss.hp, 1.0) and not _boss_indexed(boss) and boss.collision_layer == 0,
+		"Struck down, Bone-Tooth is subdued, not killed, and leaves the spatial index")
+	var xp_after_down: float = PerkSystem.get_xp(state.factions[0])
+	_check(cavern.boss_defeated and level_before == 1 and PerkSystem.get_level(state.factions[0]) == 2 and _log_count("LEVEL UP!") == level_ups + 1
+		and _log_contains("reached Level 2"), "His defeat reaches Tribal Level 2 once, with the level-up toast")
+	_check(not (cavern._gate as Node3D).visible and (cavern._labels.get("GateMarker") as Label3D).text.contains("open")
+		and _log_contains("The bone gate swings open"), "The bone gate swings open")
+	_check((cavern._loot as Node3D).visible and (cavern._labels.get("LootMarker") as Label3D).text.contains(interact_key)
+		and hud._tutorial_progress.text.contains("[x] Defeat Bone-Tooth"), "His bundle appears by the den fire and the card ticks Defeat Bone-Tooth")
+	var crack := Layout.ORIGIN + Layout.DEN_CRACK
+	var start_gap := _flat_points(boss.global_position, crack)
+	var fled := false
+	var closest := start_gap
+	for frame in 900:
+		await physics_frame
+		if not is_instance_valid(boss) or not boss.is_inside_tree():
+			break
+		fled = fled or Boss.phase(boss) == "FLEE"
+		closest = minf(closest, _flat_points(boss.global_position, crack))
+	await _steps(2)
+	_check(fled and closest < start_gap and cavern._boss == null and _boss_nodes() == 0 and _log_contains("squeezes through a crack"),
+		"He flees to the crack in the den wall and unloads")
+	_check(is_equal_approx(float(state.factions[0]["resources"].get("food", 0.0)), food) and is_equal_approx(PerkSystem.get_xp(state.factions[0]), xp_after_down)
+		and _log_count("LEVEL UP!") == level_ups + 1 and not _log_contains("Slain Bone-Tooth"), "He leaves no corpse, food or hunt XP")
+	_check(hud._tutorial_body.text.contains("bundle"), "The card points to his bundle")
+
+	# State b: defeated, bundle waiting.
+	_check(await _walk_to(leader, controller, [Vector2(57.0, -31.8)]), "Walks to Bone-Tooth's bundle")
+	await _steps(3)
+	_check(hud._tutorial_action.visible and hud._tutorial_action.text == "Take Bone-Tooth's bundle  %s" % interact_key,
+		"Beside the bundle the card offers Take Bone-Tooth's bundle")
+	await _capture_pair("06c-bone-tooth-bundle", leader, controller, Layout.ORIGIN + Layout.LOOT_POINT + Vector3.UP * 0.3)
+	_press(KEY_F9)
+	await _steps(2)
+	_export_kit_save("04-bone-tooth-defeated")
+	block = _saved_block()
+	_check(block.get("boss_defeated") == true and block.get("loot_taken") == false and not _saved_units_hold_boss(),
+		"F9 after his defeat writes him defeated and the bundle untaken, and no Bone-Tooth unit")
+	_press(KEY_F10)
+	await _steps(8)
+	cavern = state.opening_cavern()
+	_check(_defeated_restored(cavern, false) and _log_count("LEVEL UP!") == level_ups + 1, "Warm F10 after his defeat keeps him gone, the gate open, Level 2 once and the bundle waiting")
+	if not await _cold_continue("after Bone-Tooth's defeat"):
+		return false
+	cavern = state.opening_cavern()
+	leader = state.get_faction_leader(0)
+	controller = state.player_controller
+	hud = state.hud_controller
+	_check(_defeated_restored(cavern, false) and _log_count("LEVEL UP!") == level_ups + 1, "Cold Continue after his defeat keeps him gone, the gate open, Level 2 once and the bundle waiting")
+
+	# His bundle by the card's button, then (from the warm save) by the Interact key; each grants once.
+	resources = state.factions[0]["resources"]
+	food = float(resources.get("food", 0.0))
+	var hides := float(resources.get("hide", 0.0))
+	await _steps(3)
+	hud._tutorial_action.pressed.emit()
+	await _steps(3)
+	_check(cavern.loot_taken and is_equal_approx(float(resources["food"]), food + 5.0) and is_equal_approx(float(resources.get("hide", 0.0)), hides + 1.0)
+		and not (cavern._loot as Node3D).visible and _log_contains("You take Bone-Tooth's bundle"), "The card's button takes his bundle: +5 Food and a hide")
+	_press(preferences.get_keybind("interact"))
+	await _steps(3)
+	_check(is_equal_approx(float(resources["food"]), food + 5.0) and is_equal_approx(float(resources.get("hide", 0.0)), hides + 1.0),
+		"A second Interact at the spent bundle grants nothing")
+	_check(hud._tutorial_body.text.contains("Captive Pen"), "The card then points through the bone gate to the Captive Pen")
+	_press(KEY_F10)
+	await _steps(8)
+	cavern = state.opening_cavern()
+	leader = state.get_faction_leader(0)
+	resources = state.factions[0]["resources"]
+	_check(not cavern.loot_taken and (cavern._loot as Node3D).visible and is_equal_approx(float(resources["food"]), food)
+		and is_equal_approx(float(resources.get("hide", 0.0)), hides), "Warm F10 to the save before the loot puts the bundle back and the resources with it")
+	_press(preferences.get_keybind("interact"))
+	await _steps(3)
+	_check(cavern.loot_taken and is_equal_approx(float(resources["food"]), food + 5.0) and is_equal_approx(float(resources.get("hide", 0.0)), hides + 1.0),
+		"The Interact key takes his bundle: +5 Food and a hide")
+	_press(preferences.get_keybind("interact"))
+	await _steps(3)
+	_check(is_equal_approx(float(resources["food"]), food + 5.0), "...once")
+
+	# State c: after the loot.
+	_press(KEY_F9)
+	await _steps(2)
+	_export_kit_save("05-bone-tooth-looted")
+	_check(_saved_block().get("loot_taken") == true and not _saved_units_hold_boss(), "F9 after the loot writes the bundle taken")
+	_press(KEY_F10)
+	await _steps(8)
+	cavern = state.opening_cavern()
+	_check(_defeated_restored(cavern, true) and is_equal_approx(float(state.factions[0]["resources"]["food"]), food + 5.0),
+		"Warm F10 after the loot keeps the bundle taken with no second helping")
+	if not await _cold_continue("after Bone-Tooth's bundle"):
+		return false
+	cavern = state.opening_cavern()
+	_check(_defeated_restored(cavern, true) and is_equal_approx(float(state.factions[0]["resources"]["food"]), food + 5.0)
+		and is_equal_approx(float(state.factions[0]["resources"].get("hide", 0.0)), hides + 1.0) and _log_count("LEVEL UP!") == level_ups + 1,
+		"Cold Continue after the loot keeps the bundle taken, Level 2 once and no duplicate")
+	return true
+
+
+## Starts one of Bone-Tooth's attacks with the chieftain set up in front of him and follows it into his
+## recovery. mode: "guard" holds the guard key throughout; "parry:N" raises it N frames into the strike;
+## "dodge" dashes aside near the end of the tell; "none" leaves the chieftain open.
+func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, controller: Node, attack: String, distance: float,
+		mode: String, leader_hp: float = -1.0) -> Dictionary:
+	var combat: RefCounted = controller._chieftain_combat
+	await _combat_stand(leader, controller, FIGHT_STAND, Vector3.RIGHT)
+	combat.reset()
+	_boss_hold(boss)
+	_place_boss(boss, FIGHT_STAND + Vector2(distance, 0.0), leader)
+	if leader_hp > 0.0:
+		leader.hp = leader_hp
+	var guard_key: Key = preferences.get_keybind("guard")
+	if mode == "guard":
+		_key(guard_key, true)
+		await _steps(2)
+	var hp_before: float = leader.hp
+	var seen := {"phases": [], "tell_pose": false, "crouched": false, "shield_up": false, "hitstop": 0.0, "result": "",
+		"guarding": false, "kind": "", "stagger": 0.0, "lost": 0.0, "recover": 0.0, "reset": false}
+	var data: Dictionary = Boss.state_of(boss)
+	var key := "last_bash" if attack == "BASH" else "last_thrust"
+	var parry_at := int(mode.trim_prefix("parry:")) if mode.begins_with("parry:") else -1
+	var strike_frames := 0
+	var dashed := false
+	Boss.start_attack(cavern, boss, attack)
+	for frame in 300:
+		if not is_instance_valid(boss) or not boss.is_inside_tree() or cavern._boss != boss:
+			seen["reset"] = true
+			break
+		var current: String = Boss.phase(boss)
+		if seen["phases"].is_empty() or seen["phases"].back() != current:
+			seen["phases"].append(current)
+		seen["tell_pose"] = seen["tell_pose"] or (current == "THRUST_TELL" and float(boss._ranged_aim_remaining) > 0.0)
+		seen["crouched"] = seen["crouched"] or (current == "BASH_TELL" and boss.is_crouching)
+		seen["shield_up"] = seen["shield_up"] or (current == "BASH_LUNGE" and float(boss._npc_guard_remaining) > 0.0)
+		if current == "THRUST":
+			if strike_frames == parry_at:
+				_key(guard_key, true)
+			strike_frames += 1
+		if mode == "dodge" and not dashed and current == "BASH_TELL" and float(data["timer"]) <= 0.1:
+			dashed = true
+			leader.rotation.y = 0.0
+			controller.cam_yaw = 0.0
+			_press(KEY_SPACE)
+		if not str(seen["result"]).is_empty() and current == "RECOVER":
+			seen["recover"] = float(data["timer"])
+			break
+		await physics_frame
+		if not is_instance_valid(boss):
+			seen["reset"] = true
+			break
+		seen["hitstop"] = maxf(float(seen["hitstop"]), float(data["hitstop"]))
+		if str(seen["result"]).is_empty() and not str(data[key]).is_empty():
+			seen["result"] = str(data[key])
+			seen["guarding"] = combat.guarding
+			seen["kind"] = str(combat.guard_impact_kind)
+			seen["stagger"] = float(leader._stagger_remaining)
+			seen["lost"] = hp_before - leader.hp
+	_key(guard_key, false)
+	await _steps(2)
+	return seen
+
+
+## Swings at Bone-Tooth a step in front of the chieftain. With watch_guard he may raise his shield, and the
+## result is whether he did; otherwise his guard is held off and the result is whether the strike landed.
+func _strike_boss(leader: CharacterBody3D, controller: Node, boss: CharacterBody3D, watch_guard: bool = false) -> bool:
+	var combat: RefCounted = controller._chieftain_combat
+	await _combat_stand(leader, controller, FIGHT_STAND, Vector3.RIGHT)
+	if not is_instance_valid(boss) or not boss.is_inside_tree():
+		return false
+	var data: Dictionary = Boss.state_of(boss)
+	data["cd"] = 99.0
+	data["guard_cd"] = 0.0 if watch_guard else 99.0
+	if data["phase"] in ["THRUST_TELL", "BASH_TELL", "THRUST", "BASH_LUNGE"]:
+		data["phase"] = "STALK"
+		boss._npc_melee_swing = null
+		boss.is_crouching = false
+	if watch_guard:
+		data["phase"] = "STALK"
+		boss._stagger_remaining = 0.0
+		boss._stun_remaining = 0.0
+	boss._npc_guard_remaining = 0.0
+	_place_boss(boss, FIGHT_STAND + Vector2(1.3, 0.0), leader)
+	await _steps(1)
+	var hp: float = boss.hp
+	var raised := false
+	_click((controller.camera as Camera3D).unproject_position(boss.global_position + Vector3.UP * 1.0))
+	for frame in 70:
+		await physics_frame
+		if not is_instance_valid(boss):
+			break
+		raised = raised or float(boss._npc_guard_remaining) > 0.0
+		if frame > 4 and not combat.windup and not combat.active():
+			break
+	await _steps(2)
+	if watch_guard:
+		return raised
+	return not is_instance_valid(boss) or boss.hp < hp
+
+
+## Holds his own attacks and guard so the verifier can start each beat on demand.
+func _boss_hold(boss: CharacterBody3D) -> void:
+	var data: Dictionary = Boss.state_of(boss)
+	data["cd"] = 99.0
+	data["guard_cd"] = 99.0
+	data["phase"] = "STALK"
+	data["engaged"] = true
+	boss._npc_melee_swing = null
+	boss._npc_guard_remaining = 0.0
+	boss._ranged_aim_remaining = 0.0
+	boss._stun_remaining = 0.0
+	boss._stagger_remaining = 0.0
+	boss.is_crouching = false
+
+
+func _place_boss(boss: CharacterBody3D, local: Vector2, leader: Node3D) -> void:
+	boss.global_position = Layout.ORIGIN + Vector3(local.x, Layout.floor_y(local) + 0.04, local.y)
+	var toward := leader.global_position - boss.global_position
+	boss.rotation.y = atan2(-toward.x, -toward.z)
+	boss.velocity = Vector3.ZERO
+	boss.set("_knockback_vel", Vector3.ZERO)
+	if boss._index_registered:
+		state.spatial_index.update_unit(boss)
+
+
+func _boss_indexed(boss: Node) -> bool:
+	return is_instance_valid(boss) and state.spatial_index._unit_at.has(boss.get_instance_id()) \
+		and state.spatial_index.query_units_in_radius(boss.global_position, 1.0).has(boss)
+
+
+## Live Bone-Tooth nodes anywhere in the tree.
+func _boss_nodes() -> int:
+	var count := 0
+	for node: Node in root.find_children("*", "CharacterBody3D", true, false):
+		if Boss.is_boss(node) and node.is_inside_tree() and not node.is_queued_for_deletion():
+			count += 1
+	return count
+
+
+func _saved_units_hold_boss() -> bool:
+	return JSON.stringify(_saved_raw().get("units", [])).contains("Bone-Tooth")
+
+
+## After his defeat: no Bone-Tooth, the gate open, Level 2 and his bundle waiting or taken.
+func _defeated_restored(cavern: Node, taken: bool) -> bool:
+	return (cavern.is_active() and cavern.boss_defeated and cavern.loot_taken == taken and cavern._boss == null and _boss_nodes() == 0
+		and not (cavern._gate as Node3D).visible and (cavern._loot as Node3D).visible != taken
+		and PerkSystem.get_level(state.factions[0]) == 2 and state.get_faction_leader(0).is_on_floor())
+
+
+func _log_count(text: String) -> int:
+	var count := 0
+	for line: String in log_lines:
+		if line.contains(text):
+			count += 1
+	return count
+
+
+func _flat_points(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
 func _phase_two_restored(cavern: Node) -> bool:
 	var ok: bool = cavern.target_struck and cavern.gallery_cleared() and cavern.defeated.has("waking_whelp") \
 		and not (cavern._hunter_gear as Node3D).visible
@@ -719,6 +1193,13 @@ func _check_save_rules() -> void:
 		"defeated": [3, "waking_whelp", "waking_whelp", ""], "target_struck": "yes"})
 	_check(messy["gathered"] == [] and messy["defeated"] == ["waking_whelp"] and messy["target_struck"] == false,
 		"Malformed Phase 2 keys lose only their bad entries")
+	var phase_two: Dictionary = CampaignSave._unpack_opening_cavern({"state": "pending", "mouth_position": [1, 2, 3], "boss_defeated": true,
+		"gathered": ["deadwood"], "target_struck": true})
+	_check(legacy["loot_taken"] == false and phase_two["loot_taken"] == false and phase_two["boss_defeated"] == true and phase_two["target_struck"] == true,
+		"An older v5 block without loot_taken loads unchanged, leaving a defeated Bone-Tooth's bundle waiting")
+	var looted: Dictionary = CampaignSave._unpack_opening_cavern({"state": "pending", "boss_defeated": true, "loot_taken": true})
+	var odd: Dictionary = CampaignSave._unpack_opening_cavern({"state": "pending", "boss_defeated": true, "loot_taken": "yes"})
+	_check(looted["loot_taken"] == true and odd["loot_taken"] == false, "loot_taken reads true only as a true bool")
 
 
 # ---- Helpers ----------------------------------------------------------------------------------
