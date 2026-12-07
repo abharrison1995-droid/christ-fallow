@@ -128,7 +128,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Acceptance:** S (in G4). Re-run `verify_chieftain_combat`, `verify_first_person_pov`, `verify_cave_expedition` and `verify_shrine_encounter`.
 
 **G2 — Split Interact and the guide.**
-- **Interact:** remove TREE, STONE and FLINT harvesting from the Interact path (`:2063-2113`) and drop the `closer_resource` check (`:2048-2055`), so a tree can't take Interact away from an NPC.
+- **Interact:** remove TREE, STONE and FLINT harvesting from the Interact path and drop the `closer_resource` check in `player_interaction.gd` `try_interact_or_harvest()`, so a tree can't take Interact away from an NPC.
 - **Eligibility:** split `Gathering.can_harvest` into `can_hand_collect` (berries, loose pickups, signature and seasonal deposits) and `can_swing_harvest`.
 - **Guide:** update `awakening_guide.gd` `get_objective_target()` targets and hints, for example "Swing at a tree with a club or spear".
 - **Prompts:** update the HUD prompts and fix the stale launch message at `game_state.gd` `start_new_campaign()`.

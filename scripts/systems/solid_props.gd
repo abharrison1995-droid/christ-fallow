@@ -263,7 +263,7 @@ static func set_live_player_nodes(nodes: Array) -> void:
 ## The reason a building footprint of `radius` at `point` cannot stand, or "". `props` is the world's streamed
 ## SolidProps node or null; `resources` holds the seeded and player resource nodes.
 static func footprint_obstruction(props, resources: Node, point: Vector3, radius: float) -> String:
-	if props != null and props.overlaps(point, radius):
+	if is_instance_valid(props) and props.overlaps(point, radius):
 		return "Trees or rocks are in the way. Choose open ground."
 	if resources != null:
 		for child: Node in resources.get_children():

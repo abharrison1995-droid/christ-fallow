@@ -31,7 +31,7 @@ Job reviews for the owner are in [reviews](reviews/).
 ## Baseline
 
 - **Plan baseline:** the plan was written at `8b9adb0` (Waking Hollow Phase 1, after `68a9185` added the asset space reduction plan and tools). **Code references in the specs name the file and symbol**, resolved at `8b9adb0` and mapped to the modules split out in Job 7a. `git merge-base --is-ancestor overhaul-o0 overhaul` must return `0`.
-- **Opening cavern:** Phase 1 is committed and `verify_opening_cavern` passes 112 checks. **Owner playtest A passed (6 Dec):** the layout and flow make sense. Visual polish comes in later phases. The owner's combat feel note is captured as K0–K1 ([combat feel](design/COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec)).
+- **Opening cavern:** Phase 1 is committed (112 checks) and Phase 2 is built (`7f41d45`, `verify_opening_cavern` passes 128 checks). **Owner playtest A passed (6 Dec):** the layout and flow make sense. Visual polish comes in later phases. The owner's combat feel note is captured as K0–K1 ([combat feel](design/COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec)).
   - The cave start skips the Day 1 wanderers and holds all recruiting until the Chieftain leaves (`feral_recruitment.gd` `opening_blocks_recruiting`).
   - `GameState.is_world_held()` (`game_state.gd` `is_world_held()`) freezes the clock, Peace Buffer, raids and rivals.
   - Gathering and Wild Bands must respect all of these.

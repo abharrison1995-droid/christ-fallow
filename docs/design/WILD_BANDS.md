@@ -22,7 +22,7 @@
   - Region IDs come from `overhaul_world_layout.gd` `region_at`: `home`, `forest`, `shore`, `ridge`, `canyon`, `peaks`, `badlands`, `marsh`.
 - **Ambient clips already exist.** `relax_activity` drives the animation (`human_unit_visuals.gd` `update_procedural_animation()`).
   - GA clips: `Relax_Chat`, `Relax_SitFire`, `Relax_Sleep`, `Relax_Eat`, `Relax_Stretch`, `Work_Harvest`, `Stealth_CrouchIdle` (`skinned_tribesman_trial.gd` `_resolve_clip()`).
-  - Village clips: `emote_cheer`, `shelter_rain`, `shiver_cold` (`:34-40`).
+  - Village clips: `emote_cheer`, `shelter_rain`, `shiver_cold` (`skinned_tribesman_trial.gd` `VILLAGE_CLIPS`).
   - `NPCBrain` already picks and pairs `RELAX_TALK/LISTEN/SIT/EAT/STRETCH` for faction units (`npc_brain.gd` `tick_needs()` `choose_relax_activity()` `run_relaxation_routine()`).
 - **Proximity streaming exists for wildlife** (`wildlife_entity.gd` `REGIONAL_VISUAL_LOAD_DIST_SQ`, 210 m).
 
