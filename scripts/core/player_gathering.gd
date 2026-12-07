@@ -348,9 +348,7 @@ static func sync_visual(node: Node3D, state, animate: bool = false, away: Vector
 		visual.position = Vector3.ZERO
 	var rock_scale := lerpf(ROCK_MIN_SCALE, 1.0, float(left) / float(maxi(1, full))) if cls == "STONE" else 1.0
 	node.set_meta("wear_scale", rock_scale)
-	var body := node.get_node_or_null("SolidBody") as StaticBody3D
-	if body != null:
-		body.collision_layer = 0 if felled else SolidProps.LAYER
+	SolidProps.set_body_standing(SolidProps.body_of(node), not felled)
 	if visual != null and cls == "STONE":
 		visual.scale = Vector3.ONE * rock_scale
 	if not felled:
@@ -400,5 +398,4 @@ static func sync_season(node: Node3D, season: int) -> void:
 
 ## True while the node's solid body blocks movement.
 static func blocks_movement(node: Node3D) -> bool:
-	var body := node.get_node_or_null("SolidBody") as StaticBody3D if node != null else null
-	return body != null and body.collision_layer == SolidProps.LAYER
+	return SolidProps.body_blocks(SolidProps.body_of(node))

@@ -12,7 +12,6 @@ const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
 const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
-const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
 const Sites = preload("res://scripts/systems/world_sites.gd")
 const RegionalDressing = preload("res://scripts/systems/regional_dressing.gd")
 const FordBed = preload("res://scripts/core/ford_bed.gd")
@@ -22,6 +21,7 @@ const CaveExpedition = preload("res://scripts/systems/cave_expedition.gd")
 const OpeningCavern = preload("res://scripts/systems/opening_cavern.gd")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const SolidProps = preload("res://scripts/systems/solid_props.gd")
+const WorldSpawners = preload("res://scripts/systems/world_spawners.gd")
 const RIG_SCRIPT := "res://scripts/entities/crag_born_trial.gd"
 
 enum LightPhase { DAWN, DAY, DUSK, NIGHT }
@@ -565,11 +565,7 @@ func _clear_containers(containers: Array) -> void:
 
 func _clear_dynamic_world() -> void:
 	CombatVFX.clear_combat_cues(self)
-	_signature_deposits.clear()
-	_seasonal_deposits.clear()
-	_seasonal_props.clear()
-	_player_nodes.clear()
-	SolidProps.clear_node_obstacles()
+	_forget_resource_sites()
 	_season = -1
 	_clear_containers([
 		GameState.units_container,
@@ -581,6 +577,16 @@ func _clear_dynamic_world() -> void:
 	])
 	GameState.faction_controllers.clear()
 	GameState.clear_spatial_systems()
+
+
+## Forgets the deposits, seasonal props and player nodes and empties the walker grid's node footprints. The caller
+## clears the resources container itself.
+func _forget_resource_sites() -> void:
+	_signature_deposits.clear()
+	_seasonal_deposits.clear()
+	_seasonal_props.clear()
+	_player_nodes.clear()
+	SolidProps.clear_node_obstacles()
 
 
 func _create_faction_controllers() -> void:
@@ -733,25 +739,7 @@ func refresh_all_settlement_props() -> void:
 
 
 func _spawn_winter_encounters() -> void:
-	var year := floori(float(GameState.day_count - 1) / Calendar.DAYS_PER_YEAR)
-	if GameState.winter_encounter_year >= year:
-		return
-	var positions: Array[Vector3] = []
-	for region: String in Seasonal.WINTER_REGIONS:
-		var position := _seasonal_anchor(GameState.valley_layout, region, 56.0)
-		if position == Vector3.INF:
-			return
-		positions.append(position)
-	GameState.winter_encounter_year = year
-	for i in Seasonal.WINTER_TYPES.size():
-		var species: String = Seasonal.WINTER_TYPES[i]
-		var existing := GameState.wildlife_container.get_children().any(
-			func(animal: Node) -> bool: return not animal.is_dead and animal.animal_type == species)
-		if existing:
-			continue
-		var animal := _spawn_animal(species, positions[i])
-		if i == 0:
-			GameState.weather_system.promote_rare_alpha(animal)
+	WorldSpawners.spawn_winter_encounters(self)
 
 
 func _spawn_signature_deposits(layout: Layout) -> void:
@@ -902,9 +890,7 @@ func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
 		n.set_meta("npc_only", true)
 	GameState.resources_container.add_child(n)
 	# Villagers and animals walk around the node's own body, as the Chieftain does.
-	var body := n.get_node_or_null("SolidBody") as StaticBody3D
-	if body != null:
-		SolidProps.add_node_obstacle(body)
+	SolidProps.register_seeded_node(n)
 
 
 ## Places the player gathering nodes beside camp 0 from their own seeded stream and shows their saved state.
@@ -932,10 +918,7 @@ func place_player_nodes(mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.0) ->
 		_player_nodes[id] = node
 		PlayerGathering.sync_visual(node, GameState)
 		PlayerGathering.sync_season(node, GameState.get_season_index())
-	var bodies: Array = []
-	for node: Node3D in _player_nodes.values():
-		bodies.append(node.get_node_or_null("SolidBody"))
-	SolidProps.set_live_nodes(bodies)
+	SolidProps.set_live_player_nodes(_player_nodes.values())
 
 
 ## Streams the dressing's solid bodies around the Chieftain. Vector3.INF drops them, as inside a cave.
@@ -950,21 +933,7 @@ func solid_props() -> SolidProps:
 
 ## The reason a building footprint cannot stand here because of trees, rocks or resource nodes, or "".
 func footprint_obstruction(point: Vector3, radius: float) -> String:
-	if is_instance_valid(_solid_props) and _solid_props.overlaps(point, radius):
-		return "Trees or rocks are in the way. Choose open ground."
-	if GameState.resources_container != null:
-		for child: Node in GameState.resources_container.get_children():
-			var node := child as Node3D
-			if node == null or node.is_queued_for_deletion():
-				continue
-			var kind := str(node.get_meta("node_type", ""))
-			if not SolidProps.NODE_PLACEMENT_RADIUS.has(kind):
-				continue
-			var reach: float = radius + float(SolidProps.NODE_PLACEMENT_RADIUS[kind])
-			var flat := Vector2(node.global_position.x - point.x, node.global_position.z - point.z)
-			if flat.length_squared() < reach * reach:
-				return "A tree, rock or deposit is in the way. Choose open ground."
-	return ""
+	return SolidProps.footprint_obstruction(solid_props(), GameState.resources_container, point, radius)
 
 
 func player_node(id: String) -> Node3D:
@@ -997,82 +966,15 @@ func _refresh_player_nodes(delta: float) -> void:
 
 
 func _spawn_wildlife() -> void:
-	var layout := GameState.valley_layout
-	var rng := Placement.seeded_rng(GameState.campaign_seed, "herds")
-	for territory in layout.wildlife_territories():
-		var center := layout.at(territory[1])
-		var region := layout.source.region_at(territory[1])
-		var herd := Placement.dry_point(GameState.valley_nav, layout, center, 4.0, 35.0, rng, region)
-		if herd == Vector3.INF:
-			continue
-		for i in range(territory[2]):
-			var point := Placement.dry_point(GameState.valley_nav, layout, herd, 2.0, 13.0, rng, region)
-			if point != Vector3.INF:
-				var animal := _spawn_animal(territory[0], point)
-				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
-	_spawn_regional_apexes()
-	_spawn_mount_wildlife()
-	_spawn_regional_fauna()
-
-
-func _spawn_regional_fauna() -> void:
-	var layout := GameState.valley_layout
-	if layout == null or layout.source == null:
-		return
-	var rng := Placement.seeded_rng(GameState.campaign_seed, "regional fauna")
-	for region_data: Dictionary in layout.source.regions:
-		var region_id: String = str(region_data["id"])
-		var center := layout.at(region_data["at"])
-		var picks: Array[Dictionary] = RegionalWildlife.pick_region_fauna(region_id, rng, 2)
-		for pick in picks:
-			var point := Placement.dry_point(GameState.valley_nav, layout, center, 55.0, 230.0, rng, region_id)
-			if point == Vector3.INF:
-				continue
-			var animal := _spawn_animal(str(pick["base_type"]), point, str(pick["key"]))
-			animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
-
-
-func _spawn_mount_wildlife() -> void:
-	var layout := GameState.valley_layout
-	var nav := GameState.get_overhaul_navigation()
-	var rng := Placement.seeded_rng(GameState.campaign_seed, "triceratops herds")
-	for region: String in Placement.TRICERATOPS_HERDS:
-		var center := layout.at(Placement.TRICERATOPS_HERDS[region])
-		for i in range(Placement.TRICERATOPS_PER_HERD):
-			var point := Placement.dry_point(nav, layout, center, 4.0, 15.0, rng, region)
-			if point != Vector3.INF:
-				var animal := _spawn_animal("TRICERATOPS", point)
-				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))
-	for site in Placement.flyer_nests(nav, layout, GameState.campaign_seed, Layout.SCAN_RANGE_LIVESTOCK):
-		var point: Vector3 = site["position"]
-		_spawn_animal(site["species"], point)
+	WorldSpawners.spawn_wildlife(self)
 
 
 func _spawn_regional_apexes(include_embercrest: bool = true) -> void:
-	var layout := GameState.valley_layout
-	for region: String in Placement.APEXES:
-		var profile: Array = Placement.APEXES[region]
-		if not include_embercrest and profile[0] == "EMBERCREST_RAPTOR":
-			continue
-		var center := layout.at(profile[1])
-		if not Placement.is_dry(GameState.valley_nav, center) or layout.source.region_at(profile[1]) != region:
-			var rng := Placement.seeded_rng(0, region)
-			center = Placement.dry_point(GameState.valley_nav, layout, center, 0.0, 140.0, rng, region)
-		if center == Vector3.INF:
-			push_warning("No dry apex lair in " + region)
-			continue
-		var animal := _spawn_animal(profile[0], center)
-		animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, center)))
+	WorldSpawners.spawn_regional_apexes(self, include_embercrest)
 
 
 func _spawn_animal(animal_type: String, pos: Vector3, regional_species: String = "", cave_actor_id: String = "") -> CharacterBody3D:
-	var animal := Wildlife.new()
-	if not cave_actor_id.is_empty() and CaveExpedition.CAVE_ACTOR_CATALOG.has(cave_actor_id):
-		animal.cave_actor_id = cave_actor_id
-		animal.cave_visual_path = CaveExpedition.visual_path_for_actor(cave_actor_id)
-	GameState.wildlife_container.add_child(animal)
-	animal.setup(animal_type, pos, regional_species)
-	return animal
+	return WorldSpawners.spawn_animal(self, animal_type, pos, regional_species, cave_actor_id)
 
 
 func _spawn_player_awakening() -> void:
@@ -1088,40 +990,7 @@ func _spawn_player_awakening() -> void:
 
 
 func spawn_daily_wanderers(day: int) -> void:
-	var layout := GameState.valley_layout
-	var origin := layout.camp_position(0)
-	var rng := Placement.seeded_rng(GameState.campaign_seed, "wanderers:%d" % day)
-	var spread := Placement.wanderer_range(day)
-	var lineages: Array = [GameState.factions[0]["primary_lineage"], GameState.factions[0]["primary_lineage"],
-		GameData.Lineage.ASH_WALKER, GameData.Lineage.FEN_TIDAL, GameData.Lineage.STALKER, GameData.Lineage.CRAG_BORN]
-	if day > 1:
-		# Keep the wilderness population bounded even in campaigns that never recruit.
-		var waiting := GameState.get_faction_units(-1).size()
-		if waiting >= 24:
-			return
-		lineages = [GameData.PLAYABLE_LINEAGES[rng.randi_range(0, GameData.PLAYABLE_LINEAGES.size() - 1)],
-			GameData.PLAYABLE_LINEAGES[rng.randi_range(0, GameData.PLAYABLE_LINEAGES.size() - 1)]]
-	var picked: Array[Vector3] = []
-	var zone := layout.source.awakening_area if day == 1 else Rect2()
-	var u_script := load("res://scripts/entities/human_unit.gd")
-	for i in range(lineages.size()):
-		for attempt in range(16):
-			var point := Placement.dry_point(GameState.valley_nav, layout, origin, spread.x, spread.y, rng, "", zone)
-			if point == Vector3.INF or not picked.all(func(at: Vector3) -> bool: return at.distance_squared_to(point) > 2.5 ** 2):
-				continue
-			if day == 1 and not GameState.valley_nav.can_traverse(origin, point):
-				continue
-			if day > 1 and layout.source.colonies.any(func(camp: Dictionary) -> bool:
-					return Vector2(point.x, point.z).distance_squared_to(camp["at"]) < 90.0 ** 2):
-				continue
-			picked.append(point)
-			var unit := CharacterBody3D.new()
-			unit.set_script(u_script)
-			GameState.units_container.add_child(unit)
-			unit.setup({"faction_id": -1, "pos": point, "hold_position": point, "feral_state": "roaming",
-				"gender": GameData.Gender.FEMALE if i % 2 == 0 else GameData.Gender.MALE,
-				"lineage": lineages[i], "role": GameData.Role.FORAGER})
-			break
+	WorldSpawners.spawn_daily_wanderers(self, day)
 
 
 func visit_landmarks(delta: float) -> void:
@@ -1265,12 +1134,8 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 			GameState.projectiles_container,
 		])
 		if _resource_seed != GameState.campaign_seed:
-			_signature_deposits.clear()
-			_seasonal_deposits.clear()
-			_seasonal_props.clear()
+			_forget_resource_sites()
 			_clear_containers([GameState.resources_container])
-			_player_nodes.clear()
-			SolidProps.clear_node_obstacles()
 			_spawn_resources_and_caves()
 	# Player nodes keep clear of this campaign's own Waking Hollow approach and show its saved progress.
 	var saved_mouth: Variant = opening_state.get("mouth_position", Vector3.INF)

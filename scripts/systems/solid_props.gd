@@ -15,6 +15,8 @@ extends Node3D
 ## a and b as its half extents along its local x and z.
 
 const LAYER := 1 << 4
+## The child name of every body made by `make_body`.
+const BODY_NAME := "SolidBody"
 const RECORD_STRIDE := 8
 const CYLINDER := 0
 const BOX := 1
@@ -61,7 +63,7 @@ var record_count := 0
 ## A StaticBody3D on LAYER holding one shape. Used by seeded resource nodes and the player nodes.
 static func make_body(kind: int, a: float, b: float, height: float, offset: Vector3 = Vector3.ZERO) -> StaticBody3D:
 	var body := StaticBody3D.new()
-	body.name = "SolidBody"
+	body.name = BODY_NAME
 	body.collision_layer = LAYER
 	body.collision_mask = 0
 	var collider := CollisionShape3D.new()
@@ -88,6 +90,22 @@ static func _new_shape(kind: int, a: float, b: float, height: float) -> Shape3D:
 	var box := BoxShape3D.new()
 	box.size = Vector3(a * 2.0, height, b * 2.0)
 	return box
+
+
+## The solid body a resource or player node carries, or null when it stays walkable.
+static func body_of(node: Node) -> StaticBody3D:
+	return node.get_node_or_null(BODY_NAME) as StaticBody3D if node != null else null
+
+
+## True while a node body blocks movement. A felled player node drops off LAYER and becomes walkable.
+static func body_blocks(body: StaticBody3D) -> bool:
+	return body != null and body.collision_layer == LAYER
+
+
+## Puts a node body on LAYER while it stands and takes it off when felled. The walker grid reads the same layer.
+static func set_body_standing(body: StaticBody3D, standing: bool) -> void:
+	if body != null:
+		body.collision_layer = LAYER if standing else 0
 
 
 static func cell_of(x: float, z: float) -> Vector2i:
@@ -211,6 +229,13 @@ static func add_node_obstacle(body: StaticBody3D) -> void:
 	_index_record(_node_flat, _node_cells, start)
 
 
+## Adds a seeded resource node's body, if it has one, to the walker grid.
+static func register_seeded_node(node: Node) -> void:
+	var body := body_of(node)
+	if body != null:
+		add_node_obstacle(body)
+
+
 static func clear_node_obstacles() -> void:
 	_node_flat = PackedFloat32Array()
 	_node_cells = {}
@@ -225,6 +250,34 @@ static func set_live_nodes(bodies: Array) -> void:
 			var record := record_from_body(body)
 			if not record.is_empty():
 				_live_nodes.append([body, record])
+
+
+## Registers the player nodes' bodies as the walker grid's live entries, replacing any earlier set.
+static func set_live_player_nodes(nodes: Array) -> void:
+	var bodies: Array = []
+	for node: Variant in nodes:
+		bodies.append(body_of(node as Node))
+	set_live_nodes(bodies)
+
+
+## The reason a building footprint of `radius` at `point` cannot stand, or "". `props` is the world's streamed
+## SolidProps node or null; `resources` holds the seeded and player resource nodes.
+static func footprint_obstruction(props, resources: Node, point: Vector3, radius: float) -> String:
+	if props != null and props.overlaps(point, radius):
+		return "Trees or rocks are in the way. Choose open ground."
+	if resources != null:
+		for child: Node in resources.get_children():
+			var node := child as Node3D
+			if node == null or node.is_queued_for_deletion():
+				continue
+			var kind := str(node.get_meta("node_type", ""))
+			if not NODE_PLACEMENT_RADIUS.has(kind):
+				continue
+			var reach: float = radius + float(NODE_PLACEMENT_RADIUS[kind])
+			var flat := Vector2(node.global_position.x - point.x, node.global_position.z - point.z)
+			if flat.length_squared() < reach * reach:
+				return "A tree, rock or deposit is in the way. Choose open ground."
+	return ""
 
 
 ## A footprint record read back from a body made by `make_body`, in world space.
@@ -300,7 +353,7 @@ static func _clear_grid(flat: PackedFloat32Array, cells: Dictionary, lo: Vector2
 
 static func _live_entry_blocks(entry: Array) -> bool:
 	var body: Variant = entry[0]
-	return is_instance_valid(body) and (body as StaticBody3D).collision_layer == LAYER
+	return is_instance_valid(body) and body_blocks(body as StaticBody3D)
 
 
 static func _push_out(flat: PackedFloat32Array, i: int, p: Vector2, radius: float) -> Vector2:
