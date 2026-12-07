@@ -1,6 +1,6 @@
 # Christ Fallow dinosaur lineup
 
-Eighteen rigged GLBs across six dinosaur types. Each row has a compact, standard, and large design in that order. Size, body breadth, and the length of features such as crests, feathers or horns vary alongside the color palette. Heights on the preview are the Godot import dimensions. Phase 10C-1 promoted Embercrest Velociraptor to the expanded valley and compact Sandjaw Tyrannosaurus to Tier V of the Blood-Pit Arena. [Live catalog](../CATALOG.md#valley-scenery-and-wildlife) · [10C-1 decision](../../../docs/ROADMAP.md#10c-1-dinosaur-encounters)
+Eighteen rigged GLBs across six dinosaur types. Each row has a compact, standard, and large design in that order. Size, body breadth, and the length of features such as crests, feathers or horns vary alongside the color palette. Heights on the preview are the Godot import dimensions. Phase 10C-1 promoted Embercrest Velociraptor to the expanded valley and compact Sandjaw Tyrannosaurus to Tier V of the Blood-Pit Arena. [Live catalog](../CATALOG.md#valley-scenery-and-wildlife) · [10C-1 decision](../../../docs/archive/pre-v1/ROADMAP.md#10c-1-dinosaur-encounters)
 
 [Shared-scale comparison](previews/dinosaurs-scale.png) · [Raptors, crests and plates](previews/dinosaurs-variants-1.png) · [Horns, jaws and long necks](previews/dinosaurs-variants-2.png)
 

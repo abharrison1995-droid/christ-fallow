@@ -1,10 +1,10 @@
 # Christ Fallow — Overhaul Implementation Plan
-Historical snapshot from `659a9a5`. [Active document](../OVERHAUL_PLAN.md)
+Historical snapshot from `659a9a5`. [Active document](pre-v1/OVERHAUL_PLAN.md)
 
 
-**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 30 November 2026:** O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), [O4a](#o4a--progression-rules) (`overhaul-o4a`), [O4b](#o4b--world-economy) (`overhaul-o4b`), [O5](#o5--combat-overhaul) (`overhaul-o5`, `C6` 60 fps battle gate), [O6](#o6--map-ui) (`overhaul-o6`), [O7](#o7--world-systems-and-content) (`overhaul-o7`), [VS](#vs--vertical-slice-gate-gv), [O8](#o8--asset-addition-and-overhaul-gallery-ga), [O9](#o9--building-overhaul-gallery-gb), and [O10](#o10--world-dressing-gate-g3) (`overhaul-o10`, Gate G3 approved with owner-accepted W30 exception) are complete on `overhaul`. [O11](#o11--mounted-units) Steps 1–2 (`18d9766`), the Day 2 wipe-out fix (`373044e`), and UI/UX v2 (`7e79aab`) are also landed on `overhaul`, leaving O11 Steps 3–12 and [O12](#o12--integration-and-release) ahead of the proposed post-overhaul phases. Post-overhaul **Phases O14–O16** ([Living Tribe](../LIVING_TRIBE.md), [Living Valley](../LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](../HANDOFF.md#resume-development).
+**Status: drafted and reviewed with the owner on 24 November 2026, then amended after a read-only review. The [pre-O0 questions and review decisions](#before-o0-starts) are answered.** **Progress on 30 November 2026:** O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), [O4a](#o4a--progression-rules) (`overhaul-o4a`), [O4b](#o4b--world-economy) (`overhaul-o4b`), [O5](#o5--combat-overhaul) (`overhaul-o5`, `C6` 60 fps battle gate), [O6](#o6--map-ui) (`overhaul-o6`), [O7](#o7--world-systems-and-content) (`overhaul-o7`), [VS](#vs--vertical-slice-gate-gv), [O8](#o8--asset-addition-and-overhaul-gallery-ga), [O9](#o9--building-overhaul-gallery-gb), and [O10](#o10--world-dressing-gate-g3) (`overhaul-o10`, Gate G3 approved with owner-accepted W30 exception) are complete on `overhaul`. [O11](#o11--mounted-units) Steps 1–2 (`18d9766`), the Day 2 wipe-out fix (`373044e`), and UI/UX v2 (`7e79aab`) are also landed on `overhaul`, leaving O11 Steps 3–12 and [O12](#o12--integration-and-release) ahead of the proposed post-overhaul phases. Post-overhaul **Phases O14–O16** ([Living Tribe](pre-v1/LIVING_TRIBE.md), [Living Valley](pre-v1/LIVING_VALLEY.md), Living Wilderness) are formalized at the end of this plan as **Proposed / Deferred** pending owner review. Record progress against each step here and in the [engineering handoff](../HANDOFF.md#resume-development).
 
-The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](../CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../../AGENTS.md) · [Roadmap](../ROADMAP.md)
+The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](pre-v1/CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../../AGENTS.md) · [Roadmap](pre-v1/ROADMAP.md)
 
 ## Decision references
 
@@ -12,12 +12,12 @@ Decisions are cited by topic letter and number from the brief.
 
 | Prefix | Source | Count |
 | --- | --- | ---: |
-| **M** | [Map UI decisions](../CURRENT_FEATURES.md#map-ui-interview-decisions) | 26 |
-| **W** | [World and environment decisions](../CURRENT_FEATURES.md#world-and-environment-interview-decisions) | 41 |
-| **P** | [Progression and settlement decisions](../CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) | 27 |
-| **C** | [Combat decisions](../CURRENT_FEATURES.md#combat-interview-decisions) | 19 |
+| **M** | [Map UI decisions](pre-v1/CURRENT_FEATURES.md#map-ui-interview-decisions) | 26 |
+| **W** | [World and environment decisions](pre-v1/CURRENT_FEATURES.md#world-and-environment-interview-decisions) | 41 |
+| **P** | [Progression and settlement decisions](pre-v1/CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) | 27 |
+| **C** | [Combat decisions](pre-v1/CURRENT_FEATURES.md#combat-interview-decisions) | 19 |
 
-The owner also required a building overhaul phase (P24), an asset addition and overhaul phase (P25), and a dedicated mounted-units phase (P26). These are listed under [plan requirements](../CURRENT_FEATURES.md#overhaul-discovery).
+The owner also required a building overhaul phase (P24), an asset addition and overhaul phase (P25), and a dedicated mounted-units phase (P26). These are listed under [plan requirements](pre-v1/CURRENT_FEATURES.md#overhaul-discovery).
 
 ## Finish line
 
@@ -34,7 +34,7 @@ The overhaul is complete when every gate below passes and the owner has approved
 
 ## Working rules
 
-- Follow the [continuation protocol](../ROADMAP.md#agentic-continuation-protocol) and the [engineering conventions](../../AGENTS.md#godot-43--repo-engineering-conventions). Use preloaded helpers without `class_name`, explicit types on `Variant` reads, and `remove_child` before `queue_free`.
+- Follow the [continuation protocol](pre-v1/ROADMAP.md#agentic-continuation-protocol) and the [engineering conventions](../../AGENTS.md#godot-43--repo-engineering-conventions). Use preloaded helpers without `class_name`, explicit types on `Variant` reads, and `remove_child` before `queue_free`.
 - Each phase ends with a committed checkpoint, a recorded verification command, and its result. Throwaway spikes stay on their own branches. Only the measured outcome and the decision are recorded in [PERFORMANCE.md](../PERFORMANCE.md).
 - Keep proposed work and verified results visibly separate in every plan document. When a phase changes a player entry point or moves a responsibility, update [AGENTS.md](../../AGENTS.md) in the same change.
 - Use the new save version only. Each new persistent field gets validation in [CampaignSave](../../scripts/core/campaign_save.gd) and a missing-field default, so saves taken during the overhaul keep loading as fields are added. The expected fields are listed under [version 5 save fields](#version-5-save-fields).
@@ -114,7 +114,7 @@ flowchart LR
 | O15 The Living Valley *(Proposed)* | O14A, O14E, O4b, `O15A-0` registries | Post-O14 UI/map polish | Vassalage & Endless Valley gates |
 | O16 The Living Wilderness *(Deferred / Proposed)* | O15 stability & performance gates | — | Wilderness ecology scope review |
 
-The critical path through O12 runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Post-overhaul expansion continues on **O14 → O15 → O16** as documented in [Living Tribe](../LIVING_TRIBE.md), [Living Valley](../LIVING_VALLEY.md), [Simulation Architecture](../SIMULATION_ARCHITECTURE.md), and [Verification Plan](../VERIFICATION_PLAN.md). Combat (O5) and progression rules (O4a) start immediately after O0 on the current development valley. That keeps them off the critical path. The asset agent starts its layout-independent batches as soon as the O0 contracts are published. O13, caveman voices and weapon knockback, is also off the critical path. It runs after O0 and lands before O5.
+The critical path through O12 runs O0 → O1 → O2 → O3 → VS → O7 → O10 → O12. Post-overhaul expansion continues on **O14 → O15 → O16** as documented in [Living Tribe](pre-v1/LIVING_TRIBE.md), [Living Valley](pre-v1/LIVING_VALLEY.md), [Simulation Architecture](pre-v1/SIMULATION_ARCHITECTURE.md), and [Verification Plan](pre-v1/VERIFICATION_PLAN.md). Combat (O5) and progression rules (O4a) start immediately after O0 on the current development valley. That keeps them off the critical path. The asset agent starts its layout-independent batches as soon as the O0 contracts are published. O13, caveman voices and weapon knockback, is also off the critical path. It runs after O0 and lands before O5.
 
 ---
 
@@ -124,7 +124,7 @@ The critical path through O12 runs O0 → O1 → O2 → O3 → VS → O7 → O10
 
 **Status: complete on 24 November 2026, tagged `overhaul-o0`.** Every step is done, and the [exit](#o0-exit) passed. [Next actions](../HANDOFF.md#next-actions)
 
-1. **Release baseline — done 24 November 2026.** RC2 is parked by the owner's decision. `main` is tagged `pre-overhaul` at `2b29ca4`, and the `overhaul` branch starts there. [RC2 status](../ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+1. **Release baseline — done 24 November 2026.** RC2 is parked by the owner's decision. `main` is tagged `pre-overhaul` at `2b29ca4`, and the `overhaul` branch starts there. [RC2 status](pre-v1/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 2. **Legacy baseline record — done 24 November 2026.** Before anything is retired, run the [frame benchmark](../../scripts/tools/benchmark_campaign_frames.gd) and the full verifier suite on the 760 m valley. Record the numbers and the list of passing checks in [PERFORMANCE.md](../PERFORMANCE.md). This keeps a comparison point after O3 removes the old layouts.
    - Every benchmark and every verifier passed except one check in `verify_crag_born.gd`: the Forager offhand after a Colony role change.
    - That check predated the Phase 7 rule that assigned gear follows a unit through role changes. It was updated on 24 November 2026 and all three Crag-Born cases now pass.
@@ -276,7 +276,7 @@ For each draft the checker finds two routes for all ten colony pairs and reports
 
 The elevation source carries the S1 2 m sampling interval and 0–800 m unsigned 16-bit encoding. Its four-by-four grid uses 1,500 m tiles with shared edge samples. A 751 × 751 tile fits in 1,128,002 bytes. The draft resources define the height inputs for O2 terrain baking.
 
-Run commands from the project root. Set fresh scratch directories for `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` on the headless check. The Forward+ launcher isolates them automatically. The optional art path loads the approved A4 map hide and pictograms for the captures. The renderer has a built-in hide and markers for a checkout without that staging pack. [Launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+Run commands from the project root. Set fresh scratch directories for `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` on the headless check. The Forward+ launcher isolates them automatically. The optional art path loads the approved A4 map hide and pictograms for the captures. The renderer has a built-in hide and markers for a checkout without that staging pack. [Launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
 $gallery = Join-Path $project 'captures/galleries/g1'
@@ -322,7 +322,7 @@ The bake emits 16 tiles of 751 × 751 unsigned 16-bit little-endian samples at 2
 
 The two physical crossing checks use a capsule with gravity, a 40° floor limit, and a 6 m/s target speed. The road survey measures the 3D length of the authored centerlines. The timed colony walks below cover the routes selected by the portal navigator.
 
-Run from the project root. Use fresh scratch directories for `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for both headless calls. `Invoke-FallowCheck` creates a separate isolated profile for each Forward+ run. [Launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+Run from the project root. Use fresh scratch directories for `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for both headless calls. `Invoke-FallowCheck` creates a separate isolated profile for each Forward+ run. [Launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
 $terrainTiles = Join-Path $env:TEMP ('cf-o2-tiles-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
@@ -356,7 +356,7 @@ The navigator builds 576 local windows from the 4 m traversal grid and uses conn
 
 The gameplay fixture mounts the Crown Ridges terrain in the campaign scene. It verifies the `Z` and HUD POV controls, movement and reticle height, Campfire rejection and placement, the `E` mount and dismount flow, and live cached AI steering. The foundation limit is 12°. Lava applies 8 damage before armor every 0.4 s while in contact, including to mounted wildlife.
 
-Use the same `$terrainTiles` directory from the terrain bake. The headless run uses fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. The rendered launcher isolates both automatically. The timed walks use 32× game time with unchanged 1/60 s physics steps and a 6 m/s target speed. [Launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+Use the same `$terrainTiles` directory from the terrain bake. The headless run uses fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. The rendered launcher isolates both automatically. The timed walks use 32× game time with unchanged 1/60 s physics steps and a 6 m/s target speed. [Launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
 $navLog = Join-Path $env:APPDATA 'navigation.log'
@@ -430,7 +430,7 @@ The first Highlands-to-Shore walk stalled on a downhill terrain seam. The driver
 
 ### O3 verification
 
-Run Forward+ checks with separate temporary `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for each launch. Use the current [PowerShell launcher](../ROADMAP.md#verification-gate-commands-windows-powershell). The first New Game check runs without `--height-dir` to exercise the cold terrain cache. Subsequent checks may pass the validated Crown Ridges bake to keep renderer and gameplay results comparable. [O2 bake command](#o2-terrain-verification)
+Run Forward+ checks with separate temporary `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for each launch. Use the current [PowerShell launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell). The first New Game check runs without `--height-dir` to exercise the cold terrain cache. Subsequent checks may pass the validated Crown Ridges bake to keep renderer and gameplay results comparable. [O2 bake command](#o2-terrain-verification)
 
 Run the commands below from the project root. Give each row a fresh scratch directory as `$qa` and set both environment variables to it for that launch. Set `$terrainTiles` to the verified 16-tile bake and `$gallery` to `captures/galleries/g2/crown-ridges`. Use `1600x900` for `$resolution` in the first table and the resolution shown in the regression table for its rows.
 
@@ -452,7 +452,7 @@ The 1280×720 cold-start repeat completed the five Awakening steps, v5 reload an
 
 The 1600×900 opening benchmark recorded a 68.44 ms median wall frame, 84.78 ms p95 and 95.49 ms maximum over 120 frames. The median scene physics tick was 10.97 ms. The opening sample exceeded the 16.7 ms frame budget. The W30 gate measures a grown settlement, a colony battle, and regional travel. [Performance targets](#finish-line)
 
-The source-project gameplay and asset verifiers passed on Crown Ridges after the targeted rechecks. Campaign UI and Arena Trials logged native Vulkan buffer errors on this AMD host. The renderer qualification remains in the parked RC2 work. The dinosaur and wildcard model verifiers use staged generator output. [Renderer qualification](../ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Staged verifier scope](PERFORMANCE_PRE_O11.md#o0-legacy-baseline)
+The source-project gameplay and asset verifiers passed on Crown Ridges after the targeted rechecks. Campaign UI and Arena Trials logged native Vulkan buffer errors on this AMD host. The renderer qualification remains in the parked RC2 work. The dinosaur and wildcard model verifiers use staged generator output. [Renderer qualification](pre-v1/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Staged verifier scope](PERFORMANCE_PRE_O11.md#o0-legacy-baseline)
 
 ### O3 data and navigation probes
 
@@ -770,8 +770,8 @@ The first Guided and Combat-first continuations stopped on Day 2 after victory e
    - **Performance gate open.** The 1600×900 default-settings Vulkan 30-versus-30 battle measured 251.15 ms median frame time on AMD Radeon Graphics. All 100 frames exceeded 16.7 ms. Continue O5c in sequence and meet the 60 fps target before the O5 exit. [Benchmark commands and logs](HANDOFF_PRE_O11.md#o5b-30-versus-30-performance)
 3. **O5c — The chieftain's swing.** A directional momentum flick in which the direction picks the strike and the flick speed sets the force (C2). Holding attack locks the camera, and at command zoom the swing is relative to the cursor (C7). Weapons deflect on contact, a directional guard is added, and a well-timed guard parries (C8). One stamina pool covers swings, guarding, sprinting, and dashing (C9).
    - **Verified directional combat and stamina.** Layout B uses left mouse for melee, I for inspection, F for javelins, and hold X for an aimed guard. Player and NPC combat apply exhaustion to force and cadence. The focused Vulkan run passed 35 checks, including warm and cold v5 stamina, a live NPC parry, and weapon deflection with staged blade contact. [Values, commands and evidence](HANDOFF_PRE_O11.md#o5c-chieftain-combat)
-4. **O5d — Feedback.** Bruise, cut, and puncture masks. A gore setting of Off, Reduced, or Full, and static blood spurts under Reduced Motion (C4). Popups carry a damage-type and zone mark, and wound icons appear over units and in the Inspector and Colony roster (C19). The chieftain readout shows stamina and wounds, following the [shared HUD proposal](../CURRENT_FEATURES.md#shared-hud-proposal) (C16).
-5. **O5e — Arena duel and control comparison.** The owner chose [layout B](../CURRENT_FEATURES.md#binding-alternatives-to-prototype) on 26 November 2026. Use B for the shipped controls and the opening tutorial. Duel a single Spearman, a single Club Brute, and three Knife-Raiders in first person and at command zoom, with each damage type, with and without armour (C5). Run A as the comparison baseline and B as the selected layout, both extended for swing, guard, and stamina. Record time-to-action, wrong actions, and order accuracy (C16).
+4. **O5d — Feedback.** Bruise, cut, and puncture masks. A gore setting of Off, Reduced, or Full, and static blood spurts under Reduced Motion (C4). Popups carry a damage-type and zone mark, and wound icons appear over units and in the Inspector and Colony roster (C19). The chieftain readout shows stamina and wounds, following the [shared HUD proposal](pre-v1/CURRENT_FEATURES.md#shared-hud-proposal) (C16).
+5. **O5e — Arena duel and control comparison.** The owner chose [layout B](pre-v1/CURRENT_FEATURES.md#binding-alternatives-to-prototype) on 26 November 2026. Use B for the shipped controls and the opening tutorial. Duel a single Spearman, a single Club Brute, and three Knife-Raiders in first person and at command zoom, with each damage type, with and without armour (C5). Run A as the comparison baseline and B as the selected layout, both extended for swing, guard, and stamina. Record time-to-action, wrong actions, and order accuracy (C16).
 6. **Opening tutorial.** The Awakening guide's step 5 hint and completion check teach the old Cleave on `LMB` and Javelin on `RMB`/`F` ([AwakeningGuide](../../scripts/core/awakening_guide.gd)). Update step 5, the [tutorial beacon](../../scripts/core/tutorial_beacon.gd) prompts, and [verify_opening_tutorial.gd](../../scripts/tools/verify_opening_tutorial.gd) for the momentum swing and the chosen control layout.
 7. **Retire the procedural roster (Done).** Removed the `--procedural-roster` human unit fallback path, launch flag, and verifier branches across [CragBornTrial](../../scripts/entities/crag_born_trial.gd), [HumanUnit](../../scripts/entities/human_unit.gd), and the combat/lineage verifiers so every human unit uses skinned rigs (`HumanMeshBuilder` remains active only for Awakening preview and the asset showcase).
 8. **Verification (Done).** Extended and passed the Arena, equipment, first-person POV, audio, wound, feedback, combat, skinned-lineage, terrain, and save verifiers, and passed the `C6` 30-versus-30 60 fps gate at 1600×900 default Forward+ Vulkan (`15.869 ms` and `14.919 ms` median wall frame). [Performance qualification](../PERFORMANCE.md#o5-c6-60-fps-battle-qualification) · [O5 exit ledger](HANDOFF_PRE_O11.md#o5-exit-verification)
@@ -881,7 +881,7 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 
 **Exit.** The owner approves G3, and the world performance gate passes. The settlement and battle misses are an owner-accepted exception. G3 was approved on 30 November 2026 and Candidate B is merged into `overhaul`. O10 is tagged `overhaul-o10` locally, with Rally's driver errors as a known issue. [Sweep](HANDOFF_PRE_O11.md#overhaul-sweep-after-the-o10-merge)
 
-**Performance follow-up.** Candidate B (`f5fae58`) and the W30 settlement/battle profiling fixes (`codex/o10-candidate-b` + `codex/o10-settlement` `9c57a26`) are merged into `overhaul` (`overhaul-o10`). Travel passes with no hitch over 50 ms. The grown settlement (29.0, 31.1 and 29.0 ms wall medians) and the 30-versus-30 battle (18.0, 17.9 and 17.5 ms) still miss 60 fps. **The owner accepted both misses as an exception on 30 November 2026.** [W30 status and remaining misses](../HANDOFF.md#o10-w30-profiling-and-fixes) · [Earlier combined checks](HANDOFF_PRE_O11.md#o10-candidate-b-with-staged-colony-release)
+**Performance follow-up.** Candidate B (`f5fae58`) and the W30 settlement/battle profiling fixes (`codex/o10-candidate-b` + `codex/o10-settlement` `9c57a26`) are merged into `overhaul` (`overhaul-o10`). Travel passes with no hitch over 50 ms. The grown settlement (29.0, 31.1 and 29.0 ms wall medians) and the 30-versus-30 battle (18.0, 17.9 and 17.5 ms) still miss 60 fps. **The owner accepted both misses as an exception on 30 November 2026.** [W30 status and remaining misses](pre-v1/HANDOFF_O11_O18.md#o10-w30-profiling-and-fixes) · [Earlier combined checks](HANDOFF_PRE_O11.md#o10-candidate-b-with-staged-colony-release)
 
 ## O11 — Mounted units
 
@@ -892,16 +892,16 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 1. Run a short `/grillme` interview with the owner first. Set the two unlock milestones, choose the flying species, and decide which mounts can carry the chieftain or warriors. Cover training and rank, Food upkeep, squad orders and formation, ground navigation, takeoff and landing, and how charges interact with momentum, zones, and armour.
 2. Implement on top of the O5 combat model and the O4b economy. Record the decisions in the brief.
 
-**Status (30 November 2026).** The owner answered the interview and approved the [design](../O11_DESIGN.md). Steps 1 and 2 are merged into `overhaul` at `18d9766`. The later steps are not built. [Merge checks](../HANDOFF.md#o11-merge-checks)
+**Status (30 November 2026).** The owner answered the interview and approved the [design](pre-v1/O11_DESIGN.md). Steps 1 and 2 are merged into `overhaul` at `18d9766`. The later steps are not built. [Merge checks](pre-v1/HANDOFF_O11_O18.md#o11-merge-checks)
 
 **Exit.** The owner approves the mounted design. Verify the new unlock order, ground riding and flight, and warm and cold load of riders and mounted squads.
 
 ## O12 — Integration and release
 
 1. Run the complete verifier suite on the new world in an isolated `APPDATA`, under Forward+, at 1280×720, 1600×900, and 1920×810.
-2. Run every finish-line gate, and record the results in [HANDOFF.md](../HANDOFF.md#2-verified-baseline) and [PERFORMANCE.md](../PERFORMANCE.md).
-3. Update [README.md](../../README.md) controls, [AGENTS.md](../../AGENTS.md) routes and invariants, and [FUTURE.md](../FUTURE.md).
-4. Build and qualify a new Windows release candidate with the process used for RC2. [RC2 process](../ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+2. Run every finish-line gate, and record the results in [HANDOFF.md](pre-v1/HANDOFF_O11_O18.md#2-verified-baseline) and [PERFORMANCE.md](../PERFORMANCE.md).
+3. Update [README.md](../../README.md) controls, [AGENTS.md](../../AGENTS.md) routes and invariants, and [FUTURE.md](pre-v1/FUTURE.md).
+4. Build and qualify a new Windows release candidate with the process used for RC2. [RC2 process](pre-v1/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
 ## O13 — Caveman voices and weapon knockback
 
@@ -996,7 +996,7 @@ Build on the staged Wave 6 outcrops and Wave 8 flora. The owner approved the sup
 
 ### O13 Forward+ verification
 
-The commands below use `Invoke-FallowCheck` from the project root with the default fixed 60 FPS. Each launch used Godot 4.3 stable, Forward+ Vulkan on AMD Radeon Graphics, and a fresh scratch directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Every row exited 0, printed its pass marker, and logged zero errors or warnings. Logs are under `$env:TEMP\<directory>\godot.log`. [PowerShell launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The commands below use `Invoke-FallowCheck` from the project root with the default fixed 60 FPS. Each launch used Godot 4.3 stable, Forward+ Vulkan on AMD Radeon Graphics, and a fresh scratch directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Every row exited 0, printed its pass marker, and logged zero errors or warnings. Logs are under `$env:TEMP\<directory>\godot.log`. [PowerShell launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 The approved WAVs imported with exit 0 and a clean log at `cf-e78e07\import.log`. The command was `& $godot --headless --editor --path $project --log-file $importLog --import` with both user data environment variables set to the isolated directory.
 
@@ -1084,7 +1084,7 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 
 > **Scope boundary for active O4a–O12 work:** Do not change O4a's automatic 1,200 s day rollover, O4b–O12 rules, or pre-O14 save contracts ahead of schedule; O14–O16 begin only after O12 (or explicit owner sign-off).
 
-**Goal.** Transform the settlement into a self-sustaining Stone Age community with believable daily routines, player exhaustion and sleep pacing, distinct physical occupations, social bonds, and living rival villages. *(Mapped from Brief Phase 11; see [Living Tribe](../LIVING_TRIBE.md), [Simulation Architecture](../SIMULATION_ARCHITECTURE.md), and [Verification Plan](../VERIFICATION_PLAN.md).)*
+**Goal.** Transform the settlement into a self-sustaining Stone Age community with believable daily routines, player exhaustion and sleep pacing, distinct physical occupations, social bonds, and living rival villages. *(Mapped from Brief Phase 11; see [Living Tribe](pre-v1/LIVING_TRIBE.md), [Simulation Architecture](pre-v1/SIMULATION_ARCHITECTURE.md), and [Verification Plan](pre-v1/VERIFICATION_PLAN.md).)*
 
 1. **O14A — Daily Life (`DailyCycle`, Exhaustion & Daily Report).** Add the 6-band daily cycle on the 1,200 s O4a clock, `02:00` player exhaustion without forced collapse, authoritative progression locks across every reward/build/recruit/XP path, physical hut or fallback-campfire sleep transition (`10`-step checkpoint), idempotent morning reset, and fog-safe Daily Tribal Report.
 2. **O14B — Medieval Dynasty Workforce (`ActivityRegistry` & Clips `GA-L`).** Unify crop, fishing, and gather leases into `ActivityRegistry` with 7 leak-free release rules across 8 physical occupations, graceful evening cargo preservation, and 17 occupational clips on the unified 17-bone rig.
@@ -1097,7 +1097,7 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 
 ## O15 — The Living Valley *(Proposed)*
 
-**Goal.** Keep Crown Ridges politically alive through conquest, vassalage, rebellion, nomadic resettlement of persistent ruins, and endless post-victory sandbox play. *(Mapped from Brief Phase 12; see [Living Valley](../LIVING_VALLEY.md).)*
+**Goal.** Keep Crown Ridges politically alive through conquest, vassalage, rebellion, nomadic resettlement of persistent ruins, and endless post-victory sandbox play. *(Mapped from Brief Phase 12; see [Living Valley](pre-v1/LIVING_VALLEY.md).)*
 
 1. **O15A-0 — Dynamic `FactionRegistry` & `SettlementRegistry` *(Prerequisite Reorder)*.** Replace hardcoded `0..6` / `[1, 2, 3, 4, 6]` loops across campaign, save, UI, and map scripts with monotonic `faction_id >= 7` (never recycled) and independent `settlement_id` site records. Bumps save schema to `v6` with deterministic `v5 -> v6` upgrader.
 2. **O15A — Conquest Reformation, Selective Recruitment & Persistent Ruins.** Replace `ASSIMILATE`/`RAZE` with **Disband** (selective <=3 survivor recruitment preserving identities/housing, persistent non-sinking ruins with one-time salvage guard) vs. **Establish Vassal**.
@@ -1111,7 +1111,7 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 
 ## O16 — The Living Wilderness *(Deferred / Proposed)*
 
-**Goal.** Revisit seasonal resource shifts, animal migration, predator territories, deeper fishing/hunting ecology, weather/volcanic hazards, rare megafauna, and staged wildcard assets once O14 and O15 stabilize. *(Mapped from Brief Phase 13; see [Living Valley §10](../LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed).)*
+**Goal.** Revisit seasonal resource shifts, animal migration, predator territories, deeper fishing/hunting ecology, weather/volcanic hazards, rare megafauna, and staged wildcard assets once O14 and O15 stabilize. *(Mapped from Brief Phase 13; see [Living Valley §10](pre-v1/LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed).)*
 
 ---
 

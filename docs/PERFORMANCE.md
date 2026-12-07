@@ -14,11 +14,11 @@ $script = 'res://scripts/tools/benchmark_campaign_frames.gd'
 & $runner -Id w30-settlement-fixed -Project $project -QuitFrames 60000 -Script $script -CaseArgs @('--scenario=settlement', '--warmup=45', '--samples=180', '--fixed-step')
 ```
 
-Use defaults at 1600×900 for W30 and report wall median, p95 and max, draw calls, physics tick and viewport GPU times, and `SIM RATE`. Require `CAMPAIGN FRAME BENCHMARK COMPLETE` in `console.log` and exit `0`. For the CPU/renderer split, add `-GodotExtra @('--debug')` and `--engine-breakdown` to the case arguments. Keep debug and release series comparable within their own runs. Travel reports position and region for frames over 50 ms, detailed timing over 40 ms, and `TRAVEL JOIN` for route-change settling frames outside the sample. [Benchmark script](../scripts/tools/benchmark_campaign_frames.gd) · [Historical Phase 10B launcher](PERFORMANCE_HANDOVER.md#benchmark-commands)
+Use defaults at 1600×900 for W30 and report wall median, p95 and max, draw calls, physics tick and viewport GPU times, and `SIM RATE`. Require `CAMPAIGN FRAME BENCHMARK COMPLETE` in `console.log` and exit `0`. For the CPU/renderer split, add `-GodotExtra @('--debug')` and `--engine-breakdown` to the case arguments. Keep debug and release series comparable within their own runs. Travel reports position and region for frames over 50 ms, detailed timing over 40 ms, and `TRAVEL JOIN` for route-change settling frames outside the sample. [Benchmark script](../scripts/tools/benchmark_campaign_frames.gd) · [Historical Phase 10B launcher](archive/pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands)
 
 ## O10 W30 frame budget
 
-**W30 passes for travel. Settlement and battle miss it, and the owner accepted both misses as an exception on 30 November 2026.** Matched runs compared the clean `84a8a28` worktree with `codex/o10-candidate-b` (`e085871`) and then the settlement optimization branch `codex/o10-settlement` (`0fe48c9`, in `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-st`) at 1600×900 default Forward+ Vulkan settings on the AMD 5700U host, uncapped. [Fixes, attribution, commands and run folders](HANDOFF.md#o10-w30-profiling-and-fixes)
+**W30 passes for travel. Settlement and battle miss it, and the owner accepted both misses as an exception on 30 November 2026.** Matched runs compared the clean `84a8a28` worktree with `codex/o10-candidate-b` (`e085871`) and then the settlement optimization branch `codex/o10-settlement` (`0fe48c9`, in `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-st`) at 1600×900 default Forward+ Vulkan settings on the AMD 5700U host, uncapped. [Fixes, attribution, commands and run folders](archive/pre-v1/HANDOFF_O11_O18.md#o10-w30-profiling-and-fixes)
 
 | Case | `84a8a28` wall median | `e085871` wall median | Final `0fe48c9` (`stl-final4..6`) | Final run p95 / max | Draw calls (`84a8a28` → `e085871` → `0fe48c9`) |
 | --- | --- | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Discoveries, level-ups, recruitment and colony captures and releases cost 8–30
 
 ### O11 baseline
 
-The merged W30 figures above are the recorded frame reference entering O11. The Day 2 fix also re-established the pacing baseline through Day 5. [O11 merge and pacing checks](HANDOFF.md#o11-merge-checks)
+The merged W30 figures above are the recorded frame reference entering O11. The Day 2 fix also re-established the pacing baseline through Day 5. [O11 merge and pacing checks](archive/pre-v1/HANDOFF_O11_O18.md#o11-merge-checks)
 
 ## O11 Step 12 mounted battles and travel
 
@@ -239,7 +239,7 @@ Both runs exited `0`, eliminated the multi-tick physics cascade, and passed alon
 
 ## Regression verification
 
-Run the affected gameplay suites through the locked launcher in the [handoff](HANDOFF.md#verification-on-the-current-checkout). Include warm and cold save and load when changing capture/release, mount state or simulation persistence. Keep the same launch flags for baseline and candidate. Track performance improvements together with behavioral checks, especially `gain_diff`, `power_diff` and `pop_diff` from distant colony parity.
+Run the affected gameplay suites through the locked launcher in the [handoff](archive/pre-v1/HANDOFF_O11_O18.md#verification-on-the-current-checkout). Include warm and cold save and load when changing capture/release, mount state or simulation persistence. Keep the same launch flags for baseline and candidate. Track performance improvements together with behavioral checks, especially `gain_diff`, `power_diff` and `pop_diff` from distant colony parity.
 
 ## Historical results
 

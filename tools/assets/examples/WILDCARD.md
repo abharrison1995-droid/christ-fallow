@@ -11,7 +11,7 @@ Six Blender review models. Phase 10A-4 promoted the River Fish Weir, and 10C-2 p
 | 5 | **Shell Courier Kit** | A roll pack with a shell-marked flap for a trader, messenger, or diplomatic escort. | Fit the pack to the shared chest mount and check the gait, crest clearance, and faction trim. [GLB](models/wildcard/shell_courier_kit.glb) |
 | 6 | **Mammoth-Bone Sled** | A load platform with bone runners for hauling stone, timber, or a large carcass. | Add a tow attachment, a turning envelope, and loaded and unloaded movement checks. [GLB](models/wildcard/bone_sled.glb) |
 
-[Production plan](../OVERHAUL.md#wildcard-model-round) · [10C-2 decision and gameplay checks](../../../docs/ROADMAP.md#10c-2-wildcard-landmarks)
+[Production plan](../OVERHAUL.md#wildcard-model-round) · [10C-2 decision and gameplay checks](../../../docs/archive/pre-v1/ROADMAP.md#10c-2-wildcard-landmarks)
 
 ## Regenerate and verify
 

@@ -1,6 +1,6 @@
 # Simulation Architecture — Phases O14–O16
 
-> **Status: Proposed** — Cross-system architectural blueprint for [Living Tribe (Phase O14)](LIVING_TRIBE.md), [Living Valley (Phase O15)](LIVING_VALLEY.md), and [Living Wilderness (Phase O16)](LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed). Built explicitly onto the verified Godot 4.3 (Forward+) module structure and preloaded helper conventions in [AGENTS.md](../AGENTS.md).
+> **Status: Proposed** — Cross-system architectural blueprint for [Living Tribe (Phase O14)](LIVING_TRIBE.md), [Living Valley (Phase O15)](LIVING_VALLEY.md), and [Living Wilderness (Phase O16)](LIVING_VALLEY.md#10-phase-o16--the-living-wilderness-deferred--proposed). Built explicitly onto the verified Godot 4.3 (Forward+) module structure and preloaded helper conventions in [AGENTS.md](../../../AGENTS.md).
 
 ---
 
@@ -8,13 +8,13 @@
 
 | Existing System / File | Current Verified Capability (Reuse Directly) | Architectural Gap for O14–O16 |
 | :--- | :--- | :--- |
-| [`game_state.gd`](../scripts/core/game_state.gd) | Campaign lifecycle, `allocate_unit_id()`, `spatial_index`, `valley_nav`, `map_exploration`, signals, `save_game()`/`load_game()`. Currently holds **uncommitted O4a `1,200 s` day edits**. | Auto-advances `day_count` at midnight (`24:00`) with no exhaustion gate or sleep checkpoint; `add_resource()`/`spend_resources()` lack source/provenance tags; assumes fixed factions `0..6`. |
-| [`diplomacy_conquest_rules.gd`](../scripts/core/diplomacy_conquest_rules.gd) | Opinion breakdown math, truce expiry, succession helper (`ensure_rival_leader()`), conquest trigger/resolve hooks. | Hardcodes `[1, 2, 3, 4, 6]` & Faction `6` single-rebel founding; caps tribute at fixed `8 Food / 3 Flint`; sets `campaign_finished = true` permanently on victory; offers `ASSIMILATE`/`TRIBUTARY`/`RAZE`. |
-| [`campaign_save.gd`](../scripts/core/campaign_save.gd) | Strict `v5` schema validator (`OLDEST_LOADABLE_VERSION = 5`), Crown Ridges validation, 90,000-sector packed fog bitset, legacy `180 s -> 1200 s` clock migration (O4a uncommitted). | Rejects dynamic `faction_id > 6`; lacks fields for exhaustion, daily ledger, needs/personality/relationships, bed slots, settlements, ruins, vassal loyalty, migration groups, or world history. |
-| [`spatial_index.gd`](../scripts/core/spatial_index.gd) & [`overhaul_navigation.gd`](../scripts/core/overhaul_navigation.gd) | `20 m` XZ cell hash, per-faction unit/building/leader caches (`get_faction_*`), 576-cluster 6 km portal navigator & gate pier clearance. | Directly reusable for arbitrary integer `faction_id` keys once `GameState`/`DiplomacyConquestRules`/`CampaignSave` drop `0..6` loops! |
-| [`human_unit.gd`](../scripts/entities/human_unit.gd) & [`unit_ai_routines.gd`](../scripts/entities/unit_ai_routines.gd) | Monotonic `unit_id`, `dusk_eaten_today`/`night_morale_today` idempotency flags, `_carry_type`/`_carry_amount`, `GATHER_CLAIMS` soft claim & blocked-approach retry. | `huts[unit_id % huts.size()]` sleeping modulo; no needs/personality/relationships/bed IDs; three fragmented reservation mechanisms (`CROP_FIELD`, `RIVER_FISH_WEIR`, `GATHER_CLAIMS`). |
-| [`building_entity.gd`](../scripts/entities/building_entity.gd) | Four visual damage stages, construction progress, `CROP_FIELD`/`ANIMAL_PEN`/`RIVER_FISH_WEIR` leases, `_try_reproduce()`. | Rubble sinks and `queue_free()`s after `8.0 s` (`_sink_timer`), erasing abandoned settlements; huts lack individual bed-slot tracking. |
-| [`crag_born_trial.gd`](../scripts/entities/crag_born_trial.gd) & [`skinned_tribesman_trial.gd`](../scripts/entities/skinned_tribesman_trial.gd) | 17-bone shared skeleton across 7 lineages, role kits, 20 Hz distant off-camera loop pose sampling (Phase `10B-2`). | Collapses all `WORK_*` states into single `&"Work"` clip (`_resolve_clip()`); needs occupational/personal clips + library expansion. |
+| [`game_state.gd`](../../../scripts/core/game_state.gd) | Campaign lifecycle, `allocate_unit_id()`, `spatial_index`, `valley_nav`, `map_exploration`, signals, `save_game()`/`load_game()`. Currently holds **uncommitted O4a `1,200 s` day edits**. | Auto-advances `day_count` at midnight (`24:00`) with no exhaustion gate or sleep checkpoint; `add_resource()`/`spend_resources()` lack source/provenance tags; assumes fixed factions `0..6`. |
+| [`diplomacy_conquest_rules.gd`](../../../scripts/core/diplomacy_conquest_rules.gd) | Opinion breakdown math, truce expiry, succession helper (`ensure_rival_leader()`), conquest trigger/resolve hooks. | Hardcodes `[1, 2, 3, 4, 6]` & Faction `6` single-rebel founding; caps tribute at fixed `8 Food / 3 Flint`; sets `campaign_finished = true` permanently on victory; offers `ASSIMILATE`/`TRIBUTARY`/`RAZE`. |
+| [`campaign_save.gd`](../../../scripts/core/campaign_save.gd) | Strict `v5` schema validator (`OLDEST_LOADABLE_VERSION = 5`), Crown Ridges validation, 90,000-sector packed fog bitset, legacy `180 s -> 1200 s` clock migration (O4a uncommitted). | Rejects dynamic `faction_id > 6`; lacks fields for exhaustion, daily ledger, needs/personality/relationships, bed slots, settlements, ruins, vassal loyalty, migration groups, or world history. |
+| [`spatial_index.gd`](../../../scripts/core/spatial_index.gd) & [`overhaul_navigation.gd`](../../../scripts/core/overhaul_navigation.gd) | `20 m` XZ cell hash, per-faction unit/building/leader caches (`get_faction_*`), 576-cluster 6 km portal navigator & gate pier clearance. | Directly reusable for arbitrary integer `faction_id` keys once `GameState`/`DiplomacyConquestRules`/`CampaignSave` drop `0..6` loops! |
+| [`human_unit.gd`](../../../scripts/entities/human_unit.gd) & [`unit_ai_routines.gd`](../../../scripts/entities/unit_ai_routines.gd) | Monotonic `unit_id`, `dusk_eaten_today`/`night_morale_today` idempotency flags, `_carry_type`/`_carry_amount`, `GATHER_CLAIMS` soft claim & blocked-approach retry. | `huts[unit_id % huts.size()]` sleeping modulo; no needs/personality/relationships/bed IDs; three fragmented reservation mechanisms (`CROP_FIELD`, `RIVER_FISH_WEIR`, `GATHER_CLAIMS`). |
+| [`building_entity.gd`](../../../scripts/entities/building_entity.gd) | Four visual damage stages, construction progress, `CROP_FIELD`/`ANIMAL_PEN`/`RIVER_FISH_WEIR` leases, `_try_reproduce()`. | Rubble sinks and `queue_free()`s after `8.0 s` (`_sink_timer`), erasing abandoned settlements; huts lack individual bed-slot tracking. |
+| [`crag_born_trial.gd`](../../../scripts/entities/crag_born_trial.gd) & [`skinned_tribesman_trial.gd`](../../../scripts/entities/skinned_tribesman_trial.gd) | 17-bone shared skeleton across 7 lineages, role kits, 20 Hz distant off-camera loop pose sampling (Phase `10B-2`). | Collapses all `WORK_*` states into single `&"Work"` clip (`_resolve_clip()`); needs occupational/personal clips + library expansion. |
 | **O4b / Spike S3 Design** (`OVERHAUL_PLAN.md`) | Validated simplified distant-colony record simulation & route-agent `TravellingGroups` with strict per-ID conservation ledger (staying on branch `spike/s3-colony` until O4b lands). | Needs to integrate O14 needs/housing/daily ledger fields cleanly so toggling Near <-> Far simulation preserves every villager's identity, needs, and production without duplication. |
 | **O4a Steps 2–7 *(Queued in progress)*** (`OVERHAUL_PLAN.md`) | Once completed, supplies daily Food upkeep, per-source XP logging, warrior bed & weapon prerequisites, 5-rank training cadence, and activity-based rival XP. | Upstream foundation: `O14A`–`O14E` reuse O4a upkeep/XP/bed rules directly; do not implement duplicate O14 upkeep loops until O4a lands. |
 
@@ -22,7 +22,7 @@
 
 ## 2. Component Ownership & Module Boundaries
 
-Christ Fallow enforces strict Godot 4.3 conventions ([`AGENTS.md`](../AGENTS.md)): helper modules are preloaded (`const Helper = preload(...)`) without `class_name`, typed explicitly on `Variant` reads, with no circular dependencies. Rather than mechanically creating 14 standalone files where existing owners already fit, responsibilities divide as follows:
+Christ Fallow enforces strict Godot 4.3 conventions ([`AGENTS.md`](../../../AGENTS.md)): helper modules are preloaded (`const Helper = preload(...)`) without `class_name`, typed explicitly on `Variant` reads, with no circular dependencies. Rather than mechanically creating 14 standalone files where existing owners already fit, responsibilities divide as follows:
 
 | Concept from Brief §32 | Recommended Home in Repo | Ownership Rationale |
 | :--- | :--- | :--- |
@@ -33,7 +33,7 @@ Christ Fallow enforces strict Godot 4.3 conventions ([`AGENTS.md`](../AGENTS.md)
 | **`HousingSystem`** | New preloaded helper `scripts/core/housing_system.gd` (or co-owned with `BuildingEntity` bed metadata) | Owns dwelling capacity, explicit `unit_id <-> bed_slot` mapping, destruction displacement, and homeless fallback. |
 | **`SocialSystem`** | New preloaded helper `scripts/core/social_system.gd` | Owns sparse `minId_maxId` affinity records (`-100..+100`), group conversation formation, and bereavement/friendship events. |
 | **`FactionRegistry` & `SettlementRegistry`** | New preloaded helpers `scripts/core/faction_registry.gd` & `scripts/core/settlement_registry.gd` (**`O15A-0`**) | Decouples monotonic `faction_id >= 7` lifecycles and geographic `settlement_id` ruins/sites from legacy hardcoded `0..6` arrays. |
-| **`VassalageSystem`, `TributeSystem`, `RebellionSystem`** | Extend [`diplomacy_conquest_rules.gd`](../scripts/core/diplomacy_conquest_rules.gd) + extract `scripts/core/vassalage_rules.gd` if >500 lines | Keeps all treaty/tribute/loyalty/ultimatum rules cohesive alongside `DiplomacyConquestRules` without splitting tightly coupled political state. |
+| **`VassalageSystem`, `TributeSystem`, `RebellionSystem`** | Extend [`diplomacy_conquest_rules.gd`](../../../scripts/core/diplomacy_conquest_rules.gd) + extract `scripts/core/vassalage_rules.gd` if >500 lines | Keeps all treaty/tribute/loyalty/ultimatum rules cohesive alongside `DiplomacyConquestRules` without splitting tightly coupled political state. |
 | **`MigrationSystem`** | New preloaded helper `scripts/systems/migration_system.gd` (or inside `FactionController` coordinator) | Manages non-feral nomadic bands, ruin site scoring, camp establishment, and emergent faction creation (`O15D`). |
 | **`WorldHistory`** | Lightweight capped log inside `scripts/core/world_history.gd` | Records major valley milestones (conquests, rebellions, foundings, deaths) with fog-safe filtering for reports & post-victory continuity. |
 
@@ -103,7 +103,7 @@ All daily economic, demographic, and political reconciliation executes through *
 
 ## 5. Performance Architecture & Three-Tier Simulation Fidelity
 
-### Observed Hardware Baseline (`Measured Facts Only`, [PERFORMANCE.md](PERFORMANCE.md))
+### Observed Hardware Baseline (`Measured Facts Only`, [PERFORMANCE.md](../../PERFORMANCE.md))
 - **AMD Ryzen 7 5700U / Radeon Graphics (Godot 4.3 Forward+ Vulkan):**
   - **O0 Legacy 760 m Valley (1280×720):** Opening `19.42 ms` median; Settlement `299.62 ms` median (`27.02 ms` fixed tick, 8 ticks/frame); 171-unit Battle-on `246.20 ms` / Battle-off `257.89 ms`.
   - **O2 Crown Ridges 6 km + Portal Traffic (1600×900):** `9.65 ms` median / `12.05 ms` p95 / `17.51 ms` max (`0` hitches `> 50 ms`).
@@ -137,5 +137,5 @@ Because active development runs across multiple specialized agents/sessions:
 1. **Planner:** Scopes one bounded slice (contract, affected files, save fields, acceptance assertions) before edits begin.
 2. **Implementer:** Modifies only the slice's owned files, preserving Godot 4.3 strictness rules and sibling agents' branches (`overhaul` gameplay vs `overhaul-assets` assets/audio).
 3. **Reviewer:** Independently audits invariants, exhaustion bypasses, reservation leaks, `v5/v6` save edge cases, and diff cleanliness.
-4. **Verifier:** Executes targeted & regression Forward+/headless suites in isolated `APPDATA` / `CHRIST_FALLOW_QA_APPDATA` temp directories and records exact commands, hashes/logs, and pass/fail counts in [`HANDOFF.md`](HANDOFF.md).
-5. **Single Source of Truth:** Only committed checkpoints with recorded verification outputs advance the slice status in [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md) and [`HANDOFF.md`](HANDOFF.md).
+4. **Verifier:** Executes targeted & regression Forward+/headless suites in isolated `APPDATA` / `CHRIST_FALLOW_QA_APPDATA` temp directories and records exact commands, hashes/logs, and pass/fail counts in [`HANDOFF.md`](../../HANDOFF.md).
+5. **Single Source of Truth:** Only committed checkpoints with recorded verification outputs advance the slice status in [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md) and [`HANDOFF.md`](../../HANDOFF.md).

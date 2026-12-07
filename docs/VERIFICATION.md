@@ -1,0 +1,143 @@
+# Verification
+
+How to run the Forward+ verifiers on Windows, what counts as a pass, which suites gate which work, and the known baseline exceptions. The historical phase-by-phase command tables are in the [archived roadmap](archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell).
+
+## Rules
+
+- Use the Godot 4.3 console executable from `GODOT_EXE`, or `%LOCALAPPDATA%\Godot\Godot_v4.3-stable_win64_console.exe`.
+- In a fresh checkout, or after changing a `.glb` or a Blender generator, import first: `& $godot --headless --editor --path . --import`.
+- Run **one Vulkan Forward+ process at a time**. Give every case fresh `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` folders outside the repo, and keep captures, saves and logs in scratch.
+- Use a 60,000-frame limit so title-entry cases can prepare Crown Ridges.
+- **Pass:** exit `0`, the suite's explicit pass marker (`... VERIFICATION PASSED`, `BENCHMARK COMPLETE`), and zero `FAIL `, `SCRIPT ERROR` or `Parse Error` lines. Failure lines go to `stderr.log`, so read it as well as `console.log`.
+- Record the command, case ID and result with the change. Log renderer or driver diagnostics separately from gameplay failures.
+
+## Runner on the development PC
+
+`%TEMP%\cfo10w30\run-case.ps1` is a local runner outside the repo. It waits on the shared `%TEMP%\cf-vulkan-gpu.lock`, isolates both application data variables, runs at 1600×900 with a fixed 60 fps step, and writes `command.txt`, `console.log`, `stderr.log`, `godot.log` and `exit.txt` to `%TEMP%\cfo10w30\<id>\`. Case IDs must be unique.
+
+```powershell
+& "$env:TEMP\cfo10w30\run-case.ps1" -Id <unique-id> `
+  -Project "C:\Users\Typhoon v1\Desktop\christ-fallow" -QuitFrames 60000 `
+  -Script res://scripts/tools/verify_campaign_ui.gd -CaseArgs @('--large-ui')
+```
+
+Long cases take `-TimeoutSec`, for example the pacing sanity run:
+
+```powershell
+& "$env:TEMP\cfo10w30\run-case.ps1" -Id pace-d3 -Project "C:\Users\Typhoon v1\Desktop\christ-fallow" -QuitFrames 60000 `
+  -Script res://scripts/tools/verify_o4b_pacing.gd -CaseArgs @('--opening=guided', '--through-day=3', '--time-scale=32') -TimeoutSec 2400
+```
+
+The pacing run must reach the requested day boundary with a surviving tribe. Record the day, population and level.
+
+## Portable launcher
+
+On another machine, define this launcher in a PowerShell session at the project root. It isolates application data per case but does not take the GPU lock, so run cases one after another.
+
+```powershell
+$godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot\Godot_v4.3-stable_win64_console.exe' }
+$project = (Get-Location).Path
+
+function Invoke-FallowCheck {
+    param(
+        [Parameter(Mandatory)] [string] $Target,
+        [int] $QuitAfter = 60000,
+        [string] $Source = $project,
+        [string] $Resolution = '1600x900',
+        [int] $FixedFps = 60,
+        [string] $Driver = 'vulkan',
+        [switch] $DisableVsync,
+        [switch] $Capture,
+        [string[]] $GameArgs = @()
+    )
+
+    $qa = Join-Path ([IO.Path]::GetTempPath()) ('cf-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+    New-Item -ItemType Directory -Path $qa -ErrorAction Stop | Out-Null
+    $log = Join-Path $qa 'godot.log'
+    $previousAppData = $env:APPDATA
+    $previousQaAppData = $env:CHRIST_FALLOW_QA_APPDATA
+    $engineArgs = @('--path', $Source, '--rendering-method', 'forward_plus',
+        '--rendering-driver', $Driver, '--quit-after', $QuitAfter, '--log-file', $log)
+    if ($Resolution) { $engineArgs += @('--resolution', $Resolution) }
+    if ($FixedFps) { $engineArgs += @('--fixed-fps', $FixedFps) }
+    if ($DisableVsync) { $engineArgs += '--disable-vsync' }
+    if ($Target.EndsWith('.gd')) {
+        $engineArgs += @('-s', "res://scripts/tools/$Target")
+    } else {
+        $engineArgs += $Target
+    }
+    if ($Capture) { $GameArgs += "--out-dir=$qa/captures" }
+    if ($GameArgs.Count) { $engineArgs += @('--') + $GameArgs }
+
+    try {
+        $env:APPDATA = $qa
+        $env:CHRIST_FALLOW_QA_APPDATA = $qa
+        & $godot @engineArgs *> $null
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $env:APPDATA = $previousAppData
+        $env:CHRIST_FALLOW_QA_APPDATA = $previousQaAppData
+    }
+
+    if (-not (Test-Path -LiteralPath $log)) {
+        "EXIT_CODE=$exitCode ENGINE_DIAGNOSTICS=unknown LOG_MISSING=$log"
+        return
+    }
+    $diagnostics = 0
+    foreach ($line in [IO.File]::ReadLines($log)) {
+        if ($line -match 'PASSED|BENCHMARK COMPLETE|PASS action Quit') { $line }
+        if ($line -match '^\s*((USER |SCRIPT |SHADER )?ERROR|WARNING):|Parse Error') { $diagnostics++ }
+    }
+    "EXIT_CODE=$exitCode ENGINE_DIAGNOSTICS=$diagnostics LOG=$log"
+}
+```
+
+```powershell
+Invoke-FallowCheck verify_campaign_save.gd
+Invoke-FallowCheck verify_campaign_ui.gd -Capture -GameArgs @('--large-ui')
+```
+
+## Gate sets
+
+Run the set for every area a change touches. Each name is `scripts/tools/<name>.gd`.
+
+| Area | Suites |
+|---|---|
+| Controller, combat or Chieftain visuals | `verify_chieftain_combat`, `verify_first_person_pov`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback` |
+| Caves (Hollow Jaw and the Waking Hollow) | `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence`, `verify_opening_cavern` |
+| Gathering, scenery and placement | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate` |
+| Saves and UI | `verify_campaign_save`, `verify_campaign_ui` (default and `--large-ui`) |
+| Mounts and flight | `verify_mounted_units`, `verify_farming_taming`, `verify_flight`, `verify_flight_pov`, `verify_sky_scouts`, `verify_rival_mounts` |
+| World and simulation | `verify_world_systems`, `verify_world_economy`, `verify_travelling_groups`, `verify_distant_colonies`, `verify_raid_types`, `verify_o4b_pacing` |
+| Living systems | `verify_living_tribe`, `verify_living_valley`, `verify_living_wilderness`, `verify_seasonal_festivals`, `verify_long_campaign` |
+| Assets and rigs | `verify_glb_assets --require-gameplay-rig`, `verify_valley_assets`, `verify_skinned_lineages`, `verify_crag_born` |
+
+### Suite options
+
+| Suite | Options |
+|---|---|
+| `verify_campaign_ui` | `--large-ui` (110% scale); repeat at 1280×720 and 1920×810 for layout work |
+| `verify_farming_taming` | `--crop-jobs`, `--large-ui`, `--skinned-tribesman-trial`, `--procedural-roster` |
+| `verify_first_person_pov` | `--skinned-tribesman-trial` |
+| `verify_crag_born` | `--check-default-roster`, `--procedural-roster` |
+| `verify_skinned_lineages` | `--procedural-roster` |
+| `verify_map_fog` | `--large-ui` |
+| `verify_audio_system` | `--combat-cues` |
+| `verify_opening_cavern` | `--capture-review` records each room in both views |
+| `verify_o4b_pacing` | `--opening=guided`, `--through-day=N`, `--time-scale=N` |
+| `verify_time_harness` | `--time-scale=8` |
+| `benchmark_campaign_frames` | `--scenario=battle`, `battle-30`, `battle-off`, `--fixed-step`, `--warmup=N`, `--samples=N`; run with `-FixedFps 0 -DisableVsync` (or `-Realtime`) for frame times |
+
+## Known baseline exceptions
+
+These failures reproduce on a clean baseline and are not regressions unless their behaviour changes.
+
+- **Driver crashes.** Runs that exit `-1073741819` after `error -10` lines in `godot.log` came from the development PC's 2021 AMD Vulkan driver. It was updated on 7 Dec 2026 (31.0.21927.6001, Vulkan 1.3.260). If they return, check the driver before the game code and rerun.
+- **`verify_warband_rally`** exits `0` with all 50 checks and can log Vulkan buffer allocation errors while its render loop is disabled for reload.
+- **`verify_downed_combat`** flaked on its clean-stab movement pin and Pelt Mantle stagger thresholds, which depended on random unit stats (3 of 8 baseline runs failed). See the [downed combat follow-up](REFACTOR.md#downed-combat-follow-up).
+- **`verify_world_systems`** "A chieftain Charge order lets the live warband hit a shrine raider" fails intermittently on the clean `c1c28de` baseline.
+- **`verify_living_tribe`** fails "All 64 elder portraits resolve".
+- **`verify_opening_tutorial`** stops at the Shaman Shack step.
+- **`verify_overhaul_grounding`** fails intermittently.
+- **`verify_river_fish_weir`** fails its east-bank LMB placement; **`verify_map_fog`** fails its malformed exploration data case; **`verify_arena_trials`** passes "T and LMB" placement, then its later Arena checks fail and time out.
+- **`benchmark_campaign_frames --scenario=battle-30`** stops before sampling ("no contact attacks").

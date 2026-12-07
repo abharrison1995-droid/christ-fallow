@@ -1,6 +1,6 @@
 # Phase 6R audit: keep, rework or remove
 
-> **Status: draft for owner sign-off (7 Dec 2026).** This is the R0 deliverable from the [V1 additions plan](V1_ADDITIONS_PLAN.md#phase-6r). The verdicts below are recommendations. Nothing in R1–R4 starts until the owner has marked each row.
+> **Status: draft for owner sign-off (7 Dec 2026).** This is the R0 deliverable from the [V1 additions plan](GATHERING_AND_6R.md#phase-6r). The verdicts below are recommendations. Nothing in R1–R4 starts until the owner has marked each row.
 
 ## How the evidence was made
 

@@ -4,7 +4,7 @@ Historical snapshot from `659a9a5`. [Active document](../PERFORMANCE.md)
 
 ## Reproduce the measurements
 
-Use the PowerShell benchmark launcher from the project root. It runs Godot 4.3 with separate temporary campaign data per launch and preserves logs. The measured Phase 10B control below can be reproduced from the checked-in source. [Benchmark launcher](../PERFORMANCE_HANDOVER.md#benchmark-commands)
+Use the PowerShell benchmark launcher from the project root. It runs Godot 4.3 with separate temporary campaign data per launch and preserves logs. The measured Phase 10B control below can be reproduced from the checked-in source. [Benchmark launcher](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands)
 
 ```powershell
 Invoke-FallowBenchmark -Source $project -Name 'all-rendered' -ScenarioArgs @('--scenario=all')
@@ -12,11 +12,11 @@ Invoke-FallowBenchmark -Source $project -Name 'all-fixed' -ScenarioArgs @('--sce
 Invoke-FallowBenchmark -Source $project -Name 'battle-frames' -ScenarioArgs @('--scenario=battle', '--samples=100')
 ```
 
-The frame benchmark defaults to 45 warm-up frames or ticks and 180 samples per scenario. Select one scenario with `--scenario=opening`, `settlement`, `battle-on`, or `battle-off`. The `battle` scenario measures both battle cameras in fresh campaigns within one launch. The launcher pairs `--fixed-fps 60` with `--fixed-step`. For the legacy route benchmark use the roadmap commands. [Frame benchmark](../../scripts/tools/benchmark_campaign_frames.gd) · [Legacy benchmark commands](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The frame benchmark defaults to 45 warm-up frames or ticks and 180 samples per scenario. Select one scenario with `--scenario=opening`, `settlement`, `battle-on`, or `battle-off`. The `battle` scenario measures both battle cameras in fresh campaigns within one launch. The launcher pairs `--fixed-fps 60` with `--fixed-step`. For the legacy route benchmark use the roadmap commands. [Frame benchmark](../../scripts/tools/benchmark_campaign_frames.gd) · [Legacy benchmark commands](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ## O0 legacy baseline
 
-**Status: recorded on 24 November 2026 for [overhaul O0 step 2](../OVERHAUL_PLAN.md#o0--foundations-and-spikes).** This is the comparison point for after O3 removes the old layouts. The game code at `b8e2497` matches `overhaul` at `f7a1319`, whose merge changed only `tools/`.
+**Status: recorded on 24 November 2026 for [overhaul O0 step 2](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes).** This is the comparison point for after O3 removes the old layouts. The game code at `b8e2497` matches `overhaul` at `f7a1319`, whose merge changed only `tools/`.
 
 | Condition | Value |
 | --- | --- |
@@ -27,7 +27,7 @@ The frame benchmark defaults to 45 warm-up frames or ticks and 180 samples per s
 
 ### Frame benchmark
 
-These runs used the [benchmark launcher](../PERFORMANCE_HANDOVER.md#benchmark-commands) with the conditions below:
+These runs used the [benchmark launcher](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands) with the conditions below:
 
 - seed `17394` on `valley_expanded_760`
 - 1280×720, 3D scale 1.0 and 2× MSAA
@@ -59,7 +59,7 @@ Each battle and settlement frame ran eight physics ticks. The rendered battle ca
 
 ### Verifier suite
 
-The runs used the [verification launcher](../ROADMAP.md#verification-gate-commands-windows-powershell) arguments, one isolated launch each. Gameplay suites ran at 1280×720 with `--fixed-fps 60`. Asset and rig suites ran at their documented resolutions with `--fixed-fps 0`. Captures stayed in scratch.
+The runs used the [verification launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell) arguments, one isolated launch each. Gameplay suites ran at 1280×720 with `--fixed-fps 60`. Asset and rig suites ran at their documented resolutions with `--fixed-fps 0`. Captures stayed in scratch.
 
 **Passed with zero engine diagnostics.** Counts in brackets are the suites' own check totals.
 
@@ -79,7 +79,7 @@ The runs used the [verification launcher](../ROADMAP.md#verification-gate-comman
 
 | Case | Result |
 | --- | --- |
-| Arena Trials at 1600×900, default settings | 136 checks passed. Vulkan reported `Can't create buffer of size: 740, error -10`, followed by about 310,000 `Buffer argument is not a valid buffer` lines. The run took about 14 minutes, so the other gameplay cases moved to 1280×720. The 1600×900 default-settings cases stay open from [RC2](../ROADMAP.md#10c-4-rc2-template-and-renderer-qualification). |
+| Arena Trials at 1600×900, default settings | 136 checks passed. Vulkan reported `Can't create buffer of size: 740, error -10`, followed by about 310,000 `Buffer argument is not a valid buffer` lines. The run took about 14 minutes, so the other gameplay cases moved to 1280×720. The 1600×900 default-settings cases stay open from [RC2](pre-v1/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification). |
 | Campaign UI at 1920×810 with `--large-ui` | Passed, with 37,856 renderer diagnostic lines. |
 | Campaign Save at 1280×720 on Direct3D 12 | 210 checks passed, with one diagnostic. The driver's pipeline-cache warning is already known. |
 
@@ -94,7 +94,7 @@ The runs used the [verification launcher](../ROADMAP.md#verification-gate-comman
 
 ## O0 Spike S1 — terrain
 
-**Status: measured on 24 November 2026 for [overhaul O0 step 7](../OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build the custom chunked terrain in O2.** The spike code is on the local branch `spike/s1-terrain` at `d2eafe6` and is never merged. Its README has the reproduction steps.
+**Status: measured on 24 November 2026 for [overhaul O0 step 7](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build the custom chunked terrain in O2.** The spike code is on the local branch `spike/s1-terrain` at `d2eafe6` and is never merged. Its README has the reproduction steps.
 
 ### What was compared
 
@@ -165,7 +165,7 @@ Host and engine as in the [O0 legacy baseline](#o0-legacy-baseline). Each case w
   - Cliff texturing.
   - Region-blended depth haze.
   - Collision built off the main thread when the radius grows for mounts.
-  - Heights stored as 16 bits. 800 m in 16 bits gives 1.2 cm steps, 18.9 MB raw or 15.5 MB compressed, which also sets the heightmap's size under the [binary policy](../OVERHAUL_PLAN.md#o0--foundations-and-spikes).
+  - Heights stored as 16 bits. 800 m in 16 bits gives 1.2 cm steps, 18.9 MB raw or 15.5 MB compressed, which also sets the heightmap's size under the [binary policy](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes).
 - **Reversal condition.** Revisit Terrain3D if the custom terrain can't reach W29 detail and morphing within 10 ms at 1600×900 in O2.
 
 ### Commands
@@ -184,7 +184,7 @@ The variants add `--no-shadows`, `--t3d-no-cast` or `--split=3.0`. Terrain3D's 5
 
 ## O0 Spike S2 — navigation
 
-**Status: measured on 24 November 2026 for [overhaul O0 step 8](../OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build the hierarchical portal navigator in O2, with 64-cell (256 m) clusters.** The spike code is on the local branch `spike/s2-nav` at `f203ebf` and is never merged. Its README has the reproduction steps.
+**Status: measured on 24 November 2026 for [overhaul O0 step 8](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build the hierarchical portal navigator in O2, with 64-cell (256 m) clusters.** The spike code is on the local branch `spike/s2-nav` at `f203ebf` and is never merged. Its README has the reproduction steps.
 
 ### What was compared
 
@@ -288,7 +288,7 @@ The navmesh case took about 15 minutes. Two Godot 4.3 limits affected it:
 
 ## O0 Spike S3 — simplified colonies and travelling groups
 
-**Status: measured on 24 November 2026 for [overhaul O0 step 9](../OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build O4b's distant colony simulation as records driven by the live rules, and build travelling groups as route agents with a per-ID ledger.** The spike code is on the local branch `spike/s3-colony` at `3a61da1` and is never merged. Its README has the reproduction steps.
+**Status: measured on 24 November 2026 for [overhaul O0 step 9](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes). Decision: build O4b's distant colony simulation as records driven by the live rules, and build travelling groups as route agents with a per-ID ledger.** The spike code is on the local branch `spike/s3-colony` at `3a61da1` and is never merged. Its README has the reproduction steps.
 
 ### What was built
 
@@ -402,7 +402,7 @@ Seeds 2 and 3 use the same commands. Calibration used `--seed=4 --days=2` in bot
 
 ## O0 Spike S4 — combat physics
 
-**Status: measured on 24 November 2026 for [overhaul O0 step 10](../OVERHAUL_PLAN.md#o0--foundations-and-spikes).**
+**Status: measured on 24 November 2026 for [overhaul O0 step 10](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes).**
 
 **Decision:**
 
@@ -559,7 +559,7 @@ Zone forms use `--zones=body|static|area|lazy`. The lineage scale check uses `--
 
 ## O0 Spike S5 — wound visuals
 
-**Status: measured on 24 November 2026 for [overhaul O0 step 11](../OVERHAUL_PLAN.md#o0--foundations-and-spikes).**
+**Status: measured on 24 November 2026 for [overhaul O0 step 11](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes).**
 
 **Decision:**
 
@@ -662,7 +662,7 @@ On 23 November 2026, checkpoint `b31218a` ran on Windows with Godot 4.3 stable `
 | `verify_phase1_nav.gd` | `PHASE 1 NAV & SPATIAL VERIFICATION PASSED`. |
 | `verify_expanded_valley.gd` | `EXPANDED VALLEY VERIFICATION PASSED`. |
 
-The seed was `17394` on `valley_expanded_760`. Unit node counts, including corpses, went from 171 to 157, buildings from 37 to 45, and wildlife and resources stayed at 25 and 145. This stock run measured scene tick time. The later 10B-1 comparison added matched instrumentation for failed requests, time to attack, and native slide timing. The original run's commands and logs are in `cf-handoff-b9b93150` under the local temp directory. [Matched results](#10b-1-lateral-guard-base-approach) · [Benchmark launcher](../PERFORMANCE_HANDOVER.md#benchmark-commands)
+The seed was `17394` on `valley_expanded_760`. Unit node counts, including corpses, went from 171 to 157, buildings from 37 to 45, and wildlife and resources stayed at 25 and 145. This stock run measured scene tick time. The later 10B-1 comparison added matched instrumentation for failed requests, time to attack, and native slide timing. The original run's commands and logs are in `cf-handoff-b9b93150` under the local temp directory. [Matched results](#10b-1-lateral-guard-base-approach) · [Benchmark launcher](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands)
 
 ## 10B-1 lateral Guard Base approach
 
@@ -704,7 +704,7 @@ Both variants ended at `[157, 45, 25, 145]` units including corpses, buildings, 
 
 ### Commands and source
 
-The local scratch directory is `$env:TEMP\cf-10b1-1f49cd1a`. It holds the instrumented `control` and `candidate` source copies, `instrument.py` and `guard_probe.gd` for the common probes, and the control and extended fixture scripts. The portable candidate patch is `guard-lateral-approach.patch` with SHA-256 `25cd41d4627875e948d02075e2cef75166800472be00eb310f33541672eda8c0`. [Benchmark launcher](../PERFORMANCE_HANDOVER.md#benchmark-commands) · [Check launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The local scratch directory is `$env:TEMP\cf-10b1-1f49cd1a`. It holds the instrumented `control` and `candidate` source copies, `instrument.py` and `guard_probe.gd` for the common probes, and the control and extended fixture scripts. The portable candidate patch is `guard-lateral-approach.patch` with SHA-256 `25cd41d4627875e948d02075e2cef75166800472be00eb310f33541672eda8c0`. [Benchmark launcher](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands) · [Check launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 From the project root, use the two documented launchers. The scratch copies have the probe scripts and the imported resource cache staged.
 
@@ -773,7 +773,7 @@ The opening and settlement smoke checks on the uninstrumented source completed c
 
 ### Commands and source
 
-The local scratch directory `$env:TEMP\cf-10b2-a434616b` holds the instrumented source copies, `instrument.py` for the common timers, the focused verifier, and the portable `distant-pose-cadence.patch` with SHA-256 `459016452dac9f2484763474eda353c658ecb7c1a884e627c811f3a17816a35d`. Run the launchers from the project root. [Benchmarks](../PERFORMANCE_HANDOVER.md#benchmark-commands) · [Checks](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The local scratch directory `$env:TEMP\cf-10b2-a434616b` holds the instrumented source copies, `instrument.py` for the common timers, the focused verifier, and the portable `distant-pose-cadence.patch` with SHA-256 `459016452dac9f2484763474eda353c658ecb7c1a884e627c811f3a17816a35d`. Run the launchers from the project root. [Benchmarks](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands) · [Checks](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
 $scratch = Join-Path $env:TEMP 'cf-10b2-a434616b'
@@ -829,7 +829,7 @@ The rendered correction repeats used 45 warm-up frames and 100 samples per camer
 
 The default and procedural lineage suites, the first-person POV suite, and all 144 equipment checks passed on the corrected checkout with zero engine diagnostics. The focused replay matched the full-rate clip phase and skeleton within floating-point tolerance. The 10B-3 review confirmed the stock renderer was kept and checked the archived six benchmarks and three visual runs against the decision.
 
-Scratch logs and the batch launchers are under `$env:TEMP\cf-review-f028c5`. The matched verification uses `Invoke-FallowBenchmark` with `--scenario=battle-off --warmup=45 --samples=600` plus `-Fixed`, and `--scenario=battle --warmup=45 --samples=100` for rendered cameras. Run the tracked regression with `Invoke-FallowCheck verify_skinned_lineages.gd -Resolution 1280x720 -QuitAfter 1800 -FixedFps 0 -Capture`. [Benchmark launcher](../PERFORMANCE_HANDOVER.md#benchmark-commands) · [Verification launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+Scratch logs and the batch launchers are under `$env:TEMP\cf-review-f028c5`. The matched verification uses `Invoke-FallowBenchmark` with `--scenario=battle-off --warmup=45 --samples=600` plus `-Fixed`, and `--scenario=battle --warmup=45 --samples=100` for rendered cameras. Run the tracked regression with `Invoke-FallowCheck verify_skinned_lineages.gd -Resolution 1280x720 -QuitAfter 1800 -FixedFps 0 -Capture`. [Benchmark launcher](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands) · [Verification launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 
 ## 10B-3 directional shadow distance and cascades
@@ -871,7 +871,7 @@ The 75 m profile preserved a thin close spear shadow and made the shaft more dis
 
 ### Commands and evidence
 
-The scratch directory `$env:TEMP\cf-10b3-7d16e2a1` contains the shared source, both reversible one-property patches, instrumentation and capture scripts, run pointers, and logs. The patch SHA-256 values are `792fcfa6c0a18b4fe7a370bbffbd4f254da549c2e03eb9fa1b550fae21daa1b8` for `75m.patch` and `9e590ca0e032eff85d9836293c722b2f579f8325e91b9e9085545e953155ec17` for `two-cascades.patch`. The check launcher provides an isolated capture folder for each run. [Benchmark launcher](../PERFORMANCE_HANDOVER.md#benchmark-commands) · [Gameplay check launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The scratch directory `$env:TEMP\cf-10b3-7d16e2a1` contains the shared source, both reversible one-property patches, instrumentation and capture scripts, run pointers, and logs. The patch SHA-256 values are `792fcfa6c0a18b4fe7a370bbffbd4f254da549c2e03eb9fa1b550fae21daa1b8` for `75m.patch` and `9e590ca0e032eff85d9836293c722b2f579f8325e91b9e9085545e953155ec17` for `two-cascades.patch`. The check launcher provides an isolated capture folder for each run. [Benchmark launcher](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands) · [Gameplay check launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
 $scratch = Join-Path $env:TEMP 'cf-10b3-7d16e2a1'
@@ -923,9 +923,9 @@ The delivery probe records actual stock drop-offs during the samples. Total stoc
 
 The focused Forward+ probe split eight Foragers between two bushes, removed targets, exercised role, death, tree exit and Dusk release, switched from a physically blocked bush to a reachable one, and saved with an assignment and Food in transit. Reload cleared the assignment and the restored worker delivered its cargo once. An early probe exposed dereferencing a freed target before validation. The corrected trial handles that state and the tracked campaign-save verifier now covers it. [Campaign save verifier](../../scripts/tools/verify_campaign_save.gd)
 
-Opening tutorial, expanded valley, crop jobs, and the River Fish Weir passed cleanly on the uninstrumented checkout. The save suite passed all 210 assertions under Vulkan, Direct3D 12, and headless, with zero script, parse, or shader errors. The full save suite still produced native Vulkan buffer diagnostics. Direct3D 12 emitted the known pipeline-cache warning and allocator teardown diagnostic. The headless control passed 209 assertions with the same dummy-renderer mesh error as the candidate. The separate focused save/reload probe passed with zero diagnostics. [Existing renderer notes](../HANDOFF.md#2-verified-baseline)
+Opening tutorial, expanded valley, crop jobs, and the River Fish Weir passed cleanly on the uninstrumented checkout. The save suite passed all 210 assertions under Vulkan, Direct3D 12, and headless, with zero script, parse, or shader errors. The full save suite still produced native Vulkan buffer diagnostics. Direct3D 12 emitted the known pipeline-cache warning and allocator teardown diagnostic. The headless control passed 209 assertions with the same dummy-renderer mesh error as the candidate. The separate focused save/reload probe passed with zero diagnostics. [Existing renderer notes](pre-v1/HANDOFF_O11_O18.md#2-verified-baseline)
 
-The scratch directory `$env:TEMP\cf-10b4-aaa614` holds the instrumented sources, focused verifier, run pointers, and archived logs. `gather-claims.patch` SHA-256 is `11974af320c77a98b469d0777172ba360ba38cc1d9bb41b3e78fe375c60be7e6`. [Benchmark launcher](../PERFORMANCE_HANDOVER.md#benchmark-commands) · [Verification launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The scratch directory `$env:TEMP\cf-10b4-aaa614` holds the instrumented sources, focused verifier, run pointers, and archived logs. `gather-claims.patch` SHA-256 is `11974af320c77a98b469d0777172ba360ba38cc1d9bb41b3e78fe375c60be7e6`. [Benchmark launcher](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands) · [Verification launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
 $scratch = Join-Path $env:TEMP 'cf-10b4-aaa614'
@@ -1018,7 +1018,7 @@ The measurements describe this laptop and these scenarios. Some first-pass basel
 
 The 21 November 2026 baseline used the Intel test machine's scratch snapshot `3abde8c`. The benchmark reports Godot's visible 3D and shadow draw counts and primitive counts separately. Shadow counts include repeated submissions across cascades. The total draw counter also includes work outside those two counters. [Frame benchmark](../../scripts/tools/benchmark_campaign_frames.gd) · [Godot 4.3 viewport counters](https://docs.godotengine.org/en/4.3/classes/class_viewport.html#enum-viewport-renderinfotype)
 
-The block records the original commands. The `checkpoint-stock` tree and snapshot are absent from the current checkout. Recreate comparable current-source runs from the checked-in benchmark. [Current launcher](../PERFORMANCE_HANDOVER.md#benchmark-commands)
+The block records the original commands. The `checkpoint-stock` tree and snapshot are absent from the current checkout. Recreate comparable current-source runs from the checked-in benchmark. [Current launcher](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands)
 
 ```powershell
 $review = Join-Path ([IO.Path]::GetTempPath()) 'cf-render-15a8a1aa'
@@ -1175,7 +1175,7 @@ The original control used scratch commit `af1725476e20ba8b443db23f2777010362c429
 
 ### Commands
 
-Godot 4.3 stable `77dcf97d8` used Forward+ and Vulkan 1.3.215 on Intel UHD Graphics 620. The launcher uses `--rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --quit-after 1100` with the scratch copy of `benchmark_campaign_frames.gd`. Each group runs `--scenario=battle-off --warmup=45 --samples=600 --fixed-step` with `--fixed-fps 60`, then `--scenario=battle-on` and `--scenario=battle-off` with `--disable-vsync --warmup=45 --samples=100`. The timed windows use seed `17394`, the expanded valley, stock shadows and PSX, 3D scale 1.0, and 2× MSAA. [Benchmark protocol](../PERFORMANCE_HANDOVER.md#benchmark-commands)
+Godot 4.3 stable `77dcf97d8` used Forward+ and Vulkan 1.3.215 on Intel UHD Graphics 620. The launcher uses `--rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --quit-after 1100` with the scratch copy of `benchmark_campaign_frames.gd`. Each group runs `--scenario=battle-off --warmup=45 --samples=600 --fixed-step` with `--fixed-fps 60`, then `--scenario=battle-on` and `--scenario=battle-off` with `--disable-vsync --warmup=45 --samples=100`. The timed windows use seed `17394`, the expanded valley, stock shadows and PSX, 3D scale 1.0, and 2× MSAA. [Benchmark protocol](pre-v1/PERFORMANCE_HANDOVER.md#benchmark-commands)
 
 The first `--scenario=battle` launch exited with native status `0xc0000005` during its second view. A subsequent launch with nested `APPDATA` logged a shader-cache write error. Both attempts were excluded. The measured series used a fresh process per view and a new short `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` for each launch. All 12 accepted launches passed the active-campaign guard and printed `CAMPAIGN FRAME BENCHMARK COMPLETE` without script or renderer errors.
 
@@ -1300,12 +1300,12 @@ The original summary scripts were `summarize-movement.cjs` for native times and 
 
 ## AI follow-up
 
-- **Warbands.** Phase 10A-1 delivered the World Map Rally Squad order, Hold destinations, and the bounded regroup window. Its regression suite covers ford and rotated gate traversal, a mid-route truce, and order replacement. 10B-1 focuses on melee movement during individual Guard Base engagements. [Rally flow](../FUTURE.md#10a-1-warband-rally-marker) · [Rally verifier](../../scripts/tools/verify_warband_rally.gd)
-- **Workers.** In the historical 540-tick settlement sample, 30 workers shared a gather target, eight workers were hauling, and 15 Wood reached stock. Phase 10A-2 added job visibility and expiring field claims, and Phase 10A-4 added single-worker Fish Weir jobs. 10B-4 revisits generic resource allocation and blocked approaches. Use `--scenario=settlement --fixed-step --warmup=45 --samples=540` to start a matched current-source comparison. [Worker routines](../../scripts/entities/unit_ai_routines.gd) · [Crop job flow](../FUTURE.md#10a-2-colony-job-visibility--crop-reservations) · [Gatherer trial](../PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
+- **Warbands.** Phase 10A-1 delivered the World Map Rally Squad order, Hold destinations, and the bounded regroup window. Its regression suite covers ford and rotated gate traversal, a mid-route truce, and order replacement. 10B-1 focuses on melee movement during individual Guard Base engagements. [Rally flow](pre-v1/FUTURE.md#10a-1-warband-rally-marker) · [Rally verifier](../../scripts/tools/verify_warband_rally.gd)
+- **Workers.** In the historical 540-tick settlement sample, 30 workers shared a gather target, eight workers were hauling, and 15 Wood reached stock. Phase 10A-2 added job visibility and expiring field claims, and Phase 10A-4 added single-worker Fish Weir jobs. 10B-4 revisits generic resource allocation and blocked approaches. Use `--scenario=settlement --fixed-step --warmup=45 --samples=540` to start a matched current-source comparison. [Worker routines](../../scripts/entities/unit_ai_routines.gd) · [Crop job flow](pre-v1/FUTURE.md#10a-2-colony-job-visibility--crop-reservations) · [Gatherer trial](pre-v1/PERFORMANCE_HANDOVER.md#directional-shadows-and-worker-allocation)
 
 ## Command-zoom combat cues
 
-22 November 2026. Compared control `c4715b8` with the 10A-3 source on Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188, and AMD Radeon Graphics driver `30.0.13016.3`. Each view used the stock 171-unit battle, seed `17394`, 45 warm-up frames, and 100 measured frames at 1280×720 with VSync off. Both versions recorded the same start and end counts for units, buildings, wildlife, and resources. Median visible and shadow draw calls were 2,301.5 and 4,501.5 on camera, and 42 and 2,530 off camera. Every sampled frame exceeded 16.7 ms. [Launcher](../ROADMAP.md#verification-gate-commands-windows-powershell) · [Battle fixture](../../scripts/tools/benchmark_campaign_frames.gd)
+22 November 2026. Compared control `c4715b8` with the 10A-3 source on Godot 4.3 stable `77dcf97d8`, Forward+ Vulkan 1.2.188, and AMD Radeon Graphics driver `30.0.13016.3`. Each view used the stock 171-unit battle, seed `17394`, 45 warm-up frames, and 100 measured frames at 1280×720 with VSync off. Both versions recorded the same start and end counts for units, buildings, wildlife, and resources. Median visible and shadow draw calls were 2,301.5 and 4,501.5 on camera, and 42 and 2,530 off camera. Every sampled frame exceeded 16.7 ms. [Launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell) · [Battle fixture](../../scripts/tools/benchmark_campaign_frames.gd)
 
 The first combined control launch logged two shader-cache write errors and was excluded. The split runs used `--scenario=battle-on` and `--scenario=battle-off` in fresh processes, control first. The repeat used `--scenario=battle`, candidate first, then a freshly imported archive of the control. Each recorded run completed without renderer or script errors.
 
@@ -1322,7 +1322,7 @@ Times below are median / p95 / p99 in milliseconds.
 | Repeat control | On | 241.111 / 318.683 / 340.948 | 9.140 / 13.314 / 13.851 | 9.312 / 12.126 / 16.232 |
 | Repeat control | Off | 237.084 / 326.461 / 336.536 | 6.043 / 9.548 / 10.069 | 7.169 / 9.346 / 11.646 |
 
-The reverse-order repeat measured wall-frame medians 0.3% higher on camera and 1.5% higher off camera for the candidate. The initial split comparison moved in the other direction, with much higher GPU times in the control. The repeat provides the closer timing comparison. The slice retained the cues after the four-faction gameplay, audio, equipment, and arena gates passed. [Gameplay and verification](../ROADMAP.md#slice-10a--gameplay--world-map-follow-ups)
+The reverse-order repeat measured wall-frame medians 0.3% higher on camera and 1.5% higher off camera for the candidate. The initial split comparison moved in the other direction, with much higher GPU times in the control. The repeat provides the closer timing comparison. The slice retained the cues after the four-faction gameplay, audio, equipment, and arena gates passed. [Gameplay and verification](pre-v1/ROADMAP.md#slice-10a--gameplay--world-map-follow-ups)
 
 The original machine's scratch directories under `$env:TEMP` contain the commands and metrics in `verification.txt`, plus per-launch logs. Use `cf-combat-baseline-6890d33c` and `cf-combat-verified-c997878a` for the split comparison, `cf-combat-verified-a61cdb02` for the combined repeat, and `cf-combat-verified-a14e5940` for the arena regression. The cue assertions and two PNGs, `captures/combat-near.png` and `captures/combat-command.png`, are in `cf-combat-focused-6c921704`.
 
@@ -1653,7 +1653,7 @@ Both runs exited `0`, eliminated the multi-tick physics cascade, and passed alon
 
 ## O10 W30 frame budget
 
-**W30 passes for travel. Settlement and battle miss it, and the owner accepted both misses as an exception on 30 November 2026.** Matched runs compared the clean `84a8a28` worktree with `codex/o10-candidate-b` (`e085871`) and then the settlement optimization branch `codex/o10-settlement` (`0fe48c9`, in `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-st`) at 1600×900 default Forward+ Vulkan settings on the AMD 5700U host, uncapped. [Fixes, attribution, commands and run folders](../HANDOFF.md#o10-w30-profiling-and-fixes)
+**W30 passes for travel. Settlement and battle miss it, and the owner accepted both misses as an exception on 30 November 2026.** Matched runs compared the clean `84a8a28` worktree with `codex/o10-candidate-b` (`e085871`) and then the settlement optimization branch `codex/o10-settlement` (`0fe48c9`, in `C:\Users\Typhoon v1\Desktop\christ-fallow-o10-st`) at 1600×900 default Forward+ Vulkan settings on the AMD 5700U host, uncapped. [Fixes, attribution, commands and run folders](pre-v1/HANDOFF_O11_O18.md#o10-w30-profiling-and-fixes)
 
 | Case | `84a8a28` wall median | `e085871` wall median | Final `0fe48c9` (`stl-final4..6`) | Final run p95 / max | Draw calls (`84a8a28` → `e085871` → `0fe48c9`) |
 | --- | --- | --- | --- | --- | --- |
@@ -1679,9 +1679,9 @@ Phase 10B is complete. See the engineering handoff for the current overhaul task
 
 ## Regression verification
 
-Use the [roadmap PowerShell launcher and isolation setup](../ROADMAP.md#verification-gate-commands-windows-powershell). Run at 1280×720 with `--fixed-fps 60` and a fresh scratch directory for each command. The recorded suite checks use the normal source project with Forward+. For save, navigation, expanded valley, and diplomacy assertions, add `--disable-render-loop` if only the gameplay assertions are needed.
+Use the [roadmap PowerShell launcher and isolation setup](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell). Run at 1280×720 with `--fixed-fps 60` and a fresh scratch directory for each command. The recorded suite checks use the normal source project with Forward+. For save, navigation, expanded valley, and diplomacy assertions, add `--disable-render-loop` if only the gameplay assertions are needed.
 
-The historical Intel runs below returned exit code 0 with explicit pass markers, including `PASS action Quit` for the UI suite and `CRAG-BORN PILOT PASSED` for the rig. Godot reported startup shader cache initialization errors in that environment. Script, parse, and shader compilation checks remained clear. The legacy expanded benchmark completed with 40/40 ford routes and a 0.081 ms median route query. Use the per-tick and rendered timings above for the stress comparison. [Current verification status](../HANDOFF.md#2-verified-baseline)
+The historical Intel runs below returned exit code 0 with explicit pass markers, including `PASS action Quit` for the UI suite and `CRAG-BORN PILOT PASSED` for the rig. Godot reported startup shader cache initialization errors in that environment. Script, parse, and shader compilation checks remained clear. The legacy expanded benchmark completed with 40/40 ford routes and a 0.081 ms median route query. Use the per-tick and rendered timings above for the stress comparison. [Current verification status](pre-v1/HANDOFF_O11_O18.md#2-verified-baseline)
 
 | Suite | Gameplay path |
 | --- | --- |

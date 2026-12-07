@@ -23,3 +23,6 @@ Desktop.ini
 
 # Local Windows launcher
 /ChristFallow.exe
+
+# NotebookLM exports (local only)
+notebooklm_export/

@@ -6,7 +6,7 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 
 For the Windows x64 release candidate (`O16-rc1`), extract the archive, keep `ChristFallow.exe` and `ChristFallow.pck` together, and run `ChristFallow.exe`. Choose **Start → New Game**, press `F9` to save, and choose **Continue** to return to the campaign. [Release status and handoff](docs/HANDOFF.md#resume-development)
 
-> **Cross-device & CLI setup:** See [Continuing on Another Device & Plan Map](docs/HANDOFF.md#continuing-on-another-device--plan-map) for full PowerShell/Bash environment variables, verification commands, and the repository document directory.
+> **Cross-device & CLI setup:** See [Continuing on another device](docs/HANDOFF.md#continuing-on-another-device) for full PowerShell/Bash environment variables, verification commands, and the repository document directory.
 
 1. Install **Godot Engine 4.3** (Standard GDScript console/editor; optionally **Blender 4.5 LTS** if regenerating `.glb` assets).
 2. On a **fresh checkout**, run one headless import pass before launching Forward+ tests or opening the project:
@@ -15,7 +15,7 @@ For the Windows x64 release candidate (`O16-rc1`), extract the archive, keep `Ch
    & $godot --headless --editor --path . --import
    ```
 3. Run directly from `project.godot` (`& $godot --path .` or **Import** `project.godot` in the Godot Project Manager and press **Run Project (`F5`)**).
-4. The source checkout includes the game assets and their `.import` metadata. Place Windows release artifacts outside this checkout. [Windows export commands](docs/ROADMAP.md#10c-4-windows-release-candidate)
+4. The source checkout includes the game assets and their `.import` metadata. Place Windows release artifacts outside this checkout. [Windows export commands](docs/archive/pre-v1/ROADMAP.md#10c-4-windows-release-candidate)
 5. On the title screen, choose **Start**, then **New Game** to set up your tribe or **Continue** to resume your campaign save.
 
 ## Controls
@@ -87,11 +87,11 @@ For the Windows x64 release candidate (`O16-rc1`), extract the archive, keep `Ch
 
 ## Project guides
 
-- [Engineering handoff and next task](docs/HANDOFF.md#resume-development) · [Cross-device setup](docs/HANDOFF.md#continuing-on-another-device--plan-map)
+- [Engineering handoff and next task](docs/HANDOFF.md#resume-development) · [Cross-device setup](docs/HANDOFF.md#continuing-on-another-device)
 - [Agent guide and codebase map](AGENTS.md)
-- [Master roadmap, Phase 10 queue & verification gates](docs/ROADMAP.md)
-- [Current features and overhaul brief](docs/CURRENT_FEATURES.md) · [Overhaul plan](docs/OVERHAUL_PLAN.md)
-- [Codebase refactor plan](docs/REFACTOR.md) and [future development](docs/FUTURE.md)
-- [Campaign performance review](docs/PERFORMANCE.md) and [performance handover](docs/PERFORMANCE_HANDOVER.md)
+- [V1 queue](docs/V1_QUEUE.md) · [Verification commands and gates](docs/VERIFICATION.md)
+- [Pre-V1 plans and feature records](docs/archive/pre-v1/), including the [roadmap](docs/archive/pre-v1/ROADMAP.md), [current features](docs/archive/pre-v1/CURRENT_FEATURES.md) and [overhaul plan](docs/archive/pre-v1/OVERHAUL_PLAN.md)
+- [Refactor patterns](docs/REFACTOR.md) and [implemented gameplay](docs/archive/pre-v1/FUTURE.md)
+- [Campaign performance review](docs/PERFORMANCE.md) and [performance handover](docs/archive/pre-v1/PERFORMANCE_HANDOVER.md)
 - [Asset pipeline](tools/assets/README.md), [asset rollout](tools/assets/OVERHAUL.md), and [asset catalog](tools/assets/CATALOG.md)
 - [Staged wildcard prototypes](tools/assets/examples/WILDCARD.md) and [dinosaur lineup](tools/assets/examples/DINOSAURS.md)

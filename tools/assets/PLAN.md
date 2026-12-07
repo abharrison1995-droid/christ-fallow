@@ -1,6 +1,6 @@
 # Asset Pipeline Improvement Plan
 
-**Completed.** This is the original tooling, building integration, and single-leader pilot record. The current pipeline guide covers the production roster and stage contracts. Phase 10C contains the queued campaign integrations. [Asset commands](README.md) · [Asset rollout](OVERHAUL.md) · [Phase 10C](../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+**Completed.** This is the original tooling, building integration, and single-leader pilot record. The current pipeline guide covers the production roster and stage contracts. Phase 10C contains the queued campaign integrations. [Asset commands](README.md) · [Asset rollout](OVERHAUL.md) · [Phase 10C](../../docs/archive/pre-v1/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 ## Objective
 

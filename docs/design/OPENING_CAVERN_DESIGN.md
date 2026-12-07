@@ -1,6 +1,6 @@
 # Opening tutorial cavern — design
 
-> **Status: Design approved by the owner (6 Dec 2026), with changes. Phase 1 (walkable blockout) passed Owner playtest A. Phase 2 (the Rooms 1–4 tutorial beats) is built.** This covers [roadmap §8.4](../POST_TRACK_D_PLAN.md#84-opening-tutorial-cavern-follow-up). The owner's decisions are recorded in [§8](#8-owner-decisions).
+> **Status: Design approved by the owner (6 Dec 2026), with changes. Phase 1 (walkable blockout) passed Owner playtest A. Phase 2 (the Rooms 1–4 tutorial beats) is built.** This covers [roadmap §8.4](../archive/pre-v1/POST_TRACK_D_PLAN.md#84-opening-tutorial-cavern-follow-up). The owner's decisions are recorded in [§8](#8-owner-decisions).
 
 ## 1. Brief
 

@@ -2,7 +2,7 @@
 
 > **Status: Active (Phases 1–2 committed as `c06864d` & `3c5d37b`; Phases 3–5 committed as `e000ba1`, `5860b96` & `08858f5`. Phase 6 and its review follow-up complete and verified)** — Follow-on roadmap on local `overhaul` after Track D (`bff4682`, `TrackD-rc1`), weaving owner Post-Track D gameplay notes (Phases 1–4) together with the 482 promoted Round 1 & 2 assets (Phases 4–8).
 
-**Companion specs:** [Agent Guide](../AGENTS.md) · [Handoff](HANDOFF.md) · [Opening Overhaul (O17)](OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md) · [Asset Pipeline](../tools/assets/README.md)
+**Companion specs:** [Agent Guide](../../../AGENTS.md) · [Handoff](../../HANDOFF.md) · [Opening Overhaul (O17)](OPENING_OVERHAUL.md) · [Combat Overhaul (O18)](COMBAT_OVERHAUL.md) · [Living Tribe (O14)](LIVING_TRIBE.md) · [Living Valley (O15–O16)](LIVING_VALLEY.md) · [Asset Pipeline](../../../tools/assets/README.md)
 
 **Round 1 & 2 Prototype Planning Sources (local workspace sibling):**
 - `C:\Users\Typhoon v1\Desktop\Christ Fallow Prototypes\Agent Planning\ROUND1_ROUND2_GAMEPLAY_PLAN.md`
@@ -26,7 +26,7 @@
 
 ### Global Engineering Guardrails (All Phases)
 - **Branch & Commit Hygiene:** Work on local `overhaul` (`git merge-base --is-ancestor overhaul-o0 overhaul` exits `0`). Keep commits local, preserve existing CRLF/LF per file, run `git diff --check` and `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check_binary_budget.ps1 -Staged` before every commit.
-- **Asset Budget (`200 MiB` Cap — Tight Margin!):** After Phase 1–3, `assets/` sits at **`151.36 MiB / 200 MiB`** (`~48.64 MiB` remaining). The 448 distinct Round 1/2 Promote files total **`39.66 MiB`** before sidecars/consolidation, leaving **`~9 MiB`** of total headroom. Keep Phase 4's new GLBs lean (`<= 2.0 MiB` total), deduplicate shared materials/containers, share animation containers where practical, keep new audio `.ogg`, and track actual `assets/` growth after every phase. Verified reductions for when headroom runs short are in the [asset space reduction plan](design/ASSET_SPACE_REDUCTION.md).
+- **Asset Budget (`200 MiB` Cap — Tight Margin!):** After Phase 1–3, `assets/` sits at **`151.36 MiB / 200 MiB`** (`~48.64 MiB` remaining). The 448 distinct Round 1/2 Promote files total **`39.66 MiB`** before sidecars/consolidation, leaving **`~9 MiB`** of total headroom. Keep Phase 4's new GLBs lean (`<= 2.0 MiB` total), deduplicate shared materials/containers, share animation containers where practical, keep new audio `.ogg`, and track actual `assets/` growth after every phase. Verified reductions for when headroom runs short are in the [asset space reduction plan](../../design/ASSET_SPACE_REDUCTION.md).
 - **Acyclic GDScript Architecture:** Use `const Helper = preload("res://...")` with stateless static functions and no `class_name`. Use explicit types when reading untyped `Dictionary`/`Array`/`node.get(...)` values. Call `container.remove_child(c)` before `c.queue_free()`.
 - **Additive Save v5:** Keep `CampaignSave.VERSION := 5`. Every new save key must be optional with strict validation when present and safe missing-field defaults so pre-existing v5 saves continue loading cleanly.
 - **Verification Discipline:** Run one Forward+ Vulkan process at a time via `%TEMP%\cfo10w30\run-case.ps1` with `-QuitFrames 60000`. Require exit `0`, explicit suite pass marker, and zero `FAIL `, `SCRIPT ERROR`, or `Parse Error` lines.
@@ -282,7 +282,7 @@ The approved follow-up is complete and verified on `overhaul`.
 
 ### 8.3 Approved Hollow Jaw interior redesign
 
-![Approved top-down layout for Hollow Jaw Bone Cave](design/hollow-jaw-approval-map.png)
+![Approved top-down layout for Hollow Jaw Bone Cave](hollow-jaw-approval-map.png)
 
 The overworld entrance remains the entry and retreat point. Rebuild the playable interior around this route:
 
@@ -294,11 +294,11 @@ The overworld entrance remains the entry and retreat point. Rebuild the playable
 
 Review a walkable blockout in first and third person before authoring the full art pass. Use the Splitstone palette for new fractured rock meshes, carry approved lights and dressing forward where they fit, and review one finished chamber before dressing the rest. The torch occupies the first-person left hand without displaying the idle spare javelin alongside it. Keep the bat and review the bear's forelegs, paw placement, gait and swipe in game before confirming it as the shrine boss.
 
-The [Hollow Jaw playtest follow-up](design/HOLLOW_JAW_PLAYTEST_FOLLOWUP.md) details the next hands, camera, combat, cave art, and wildlife passes. It also covers the terrain fit at the entrance threshold and larger exterior landmarks.
+The [Hollow Jaw playtest follow-up](HOLLOW_JAW_PLAYTEST_FOLLOWUP.md) details the next hands, camera, combat, cave art, and wildlife passes. It also covers the terrain fit at the entrance threshold and larger exterior landmarks.
 
 ### 8.4 Opening tutorial cavern follow-up
 
-Plan a separate cavern for the opening sequence. The player learns basic combat, acquires their first weapons, defeats an introductory boss, levels up from that victory, and then hires their first tribesman. Connect these milestones to the existing Awakening Guide, combat, progression and recruitment systems. Decide the tutorial cavern's layout, boss and transition to the valley during its own design pass. The [opening cavern design pass](design/OPENING_CAVERN_DESIGN.md) proposes the Waking Hollow route, boss options and transition for owner review.
+Plan a separate cavern for the opening sequence. The player learns basic combat, acquires their first weapons, defeats an introductory boss, levels up from that victory, and then hires their first tribesman. Connect these milestones to the existing Awakening Guide, combat, progression and recruitment systems. Decide the tutorial cavern's layout, boss and transition to the valley during its own design pass. The [opening cavern design pass](../../design/OPENING_CAVERN_DESIGN.md) proposes the Waking Hollow route, boss options and transition for owner review.
 
 
 ---

@@ -14,19 +14,19 @@ Conquering rival tribes must **never empty the world of story or simulation**. I
 
 ## 2. Audit of Current Conquest & Faction Foundations (`Verified in Source`)
 
-Inspecting [`scripts/core/diplomacy_conquest_rules.gd`](../scripts/core/diplomacy_conquest_rules.gd), [`scripts/core/game_state.gd`](../scripts/core/game_state.gd), and [`scripts/core/campaign_save.gd`](../scripts/core/campaign_save.gd) established the current live rules:
+Inspecting [`scripts/core/diplomacy_conquest_rules.gd`](../../../scripts/core/diplomacy_conquest_rules.gd), [`scripts/core/game_state.gd`](../../../scripts/core/game_state.gd), and [`scripts/core/campaign_save.gd`](../../../scripts/core/campaign_save.gd) established the current live rules:
 - **Three conquest choices (`resolve_conquest()`, lines 371–425):**
   - `ASSIMILATE`: Converts all surviving units to Faction `0` directly (`convert_to_faction(0, true)`), transfers all enemy buildings to player control, grants 50% of enemy Food/Wood/Flint.
   - `TRIBUTARY`: Appoints a living adult successor (`ensure_rival_leader()`), sets `DiplomaticState.TRIBUTARY`, grants `+60` opinion, and delivers **fixed flat tribute capped at `8.0` Food and `3.0` Flint per day** (`deliver_tribute()`, lines 66–75).
   - `RAZE`: Frees all survivor units and all buildings immediately (`queue_free()`), awards enemy stockpiles + bonus resources/weapons.
 - **Victory termination (`check_victory_conditions()`, lines 427–476):** Permanently sets `state.campaign_finished = true` when all tribes `1..4` (and founded Rebel `6`) are defeated or `ALLIED`/`TRIBUTARY`, halting physics simulation.
 - **Hardcoded `0..6` Faction Assumptions (`Verified Across 7+ Files`):**
-  - [`campaign_save.gd`](../scripts/core/campaign_save.gd) (`range(7)`, line 130; `id in [1, 2, 3, 4, 6]`, line 142; `range(-3, 7)`, line 329)
-  - [`diplomacy_conquest_rules.gd`](../scripts/core/diplomacy_conquest_rules.gd) (`[1, 2, 3, 4, 6]`, lines 57, 122, 128, 352; `range(1, 5)`, lines 250, 445, 461; single Rebel slot `6`, line 235)
-  - [`faction_controller.gd`](../scripts/systems/faction_controller.gd) (`range(7)`, line 392)
-  - [`world_generator.gd`](../scripts/systems/world_generator.gd) (`range(7)`, line 326; `range(1, 5)`, line 436)
-  - [`diplomacy_drawer.gd`](../scripts/ui/drawers/diplomacy_drawer.gd) (`range(1, 5)`, line 158; fallback `1`, line 48)
-  - [`world_map_overlay.gd`](../scripts/ui/world_map_overlay.gd) (iterates faction IDs directly against `GameState.factions[id]`)
+  - [`campaign_save.gd`](../../../scripts/core/campaign_save.gd) (`range(7)`, line 130; `id in [1, 2, 3, 4, 6]`, line 142; `range(-3, 7)`, line 329)
+  - [`diplomacy_conquest_rules.gd`](../../../scripts/core/diplomacy_conquest_rules.gd) (`[1, 2, 3, 4, 6]`, lines 57, 122, 128, 352; `range(1, 5)`, lines 250, 445, 461; single Rebel slot `6`, line 235)
+  - [`faction_controller.gd`](../../../scripts/systems/faction_controller.gd) (`range(7)`, line 392)
+  - [`world_generator.gd`](../../../scripts/systems/world_generator.gd) (`range(7)`, line 326; `range(1, 5)`, line 436)
+  - [`diplomacy_drawer.gd`](../../../scripts/ui/drawers/diplomacy_drawer.gd) (`range(1, 5)`, line 158; fallback `1`, line 48)
+  - [`world_map_overlay.gd`](../../../scripts/ui/world_map_overlay.gd) (iterates faction IDs directly against `GameState.factions[id]`)
 
 ---
 
@@ -60,7 +60,7 @@ When a settled tribe is defeated (`CAMPFIRE` & `SACRED_TOTEM` lost, leader falle
 
 | Legacy Choice | Disposition Options | Recommendation & Rationale |
 | :--- | :--- | :--- |
-| `ASSIMILATE` | **A:** Retire completely; Disband selectively recruits survivors while player builds new colonies via Outposts (O4b).<br>**B:** Retire by default at conquest, optionally unlock late-game peaceful/kinship annexation of high-loyalty vassals. | **Option A + Optional Future Annexation Note.** Instant full-city annexation bypasses housing limits, floods the UI with distant multi-base micro-management, and contradicts the "lead one living tribe" vision. Selective Recruitment preserves the gratifying part of assimilation without breaking population caps. Update [`verify_diplomacy_leaders.gd`](../scripts/tools/verify_diplomacy_leaders.gd) & [`verify_campaign_save.gd`](../scripts/tools/verify_campaign_save.gd) when transitioning. |
+| `ASSIMILATE` | **A:** Retire completely; Disband selectively recruits survivors while player builds new colonies via Outposts (O4b).<br>**B:** Retire by default at conquest, optionally unlock late-game peaceful/kinship annexation of high-loyalty vassals. | **Option A + Optional Future Annexation Note.** Instant full-city annexation bypasses housing limits, floods the UI with distant multi-base micro-management, and contradicts the "lead one living tribe" vision. Selective Recruitment preserves the gratifying part of assimilation without breaking population caps. Update [`verify_diplomacy_leaders.gd`](../../../scripts/tools/verify_diplomacy_leaders.gd) & [`verify_campaign_save.gd`](../../../scripts/tools/verify_campaign_save.gd) when transitioning. |
 | `RAZE` | **A:** Superseded by **Disband** (which leaves persistent ruins instead of `queue_free()`ing every mesh immediately).<br>**B:** Allow post-disband manual demolition of unwanted ruins cleanly if desired. | **Option A (with ruin decay/salvage).** Preserving ruined shells feeds `O15D` nomadic resettlement directly. |
 
 ### 4.3 Selective Recruitment Modal
@@ -69,7 +69,7 @@ When a settled tribe is defeated (`CAMPFIRE` & `SACRED_TOTEM` lost, leader falle
 - **Identity & Family Integrity:** Recruits move cleanly via existing `unit_id` (zero duplication, preserving gear, ranks, and personal history), start with a brief integration loyalty/morale adjustment (`integration_days`), and surface family ties in the modal so players see dependants or separated kin. Unrecruited survivors transition into wandering nomads/refugees or relocate to friendly neighbors.
 
 ### 4.4 Persistent Abandoned Settlement Sites
-- [`BuildingEntity`](../scripts/entities/building_entity.gd) rubble (`damage_stage == 3`) currently destroys itself after `_sink_timer = 8.0 s`. For `O15A` abandoned sites:
+- [`BuildingEntity`](../../../scripts/entities/building_entity.gd) rubble (`damage_stage == 3`) currently destroys itself after `_sink_timer = 8.0 s`. For `O15A` abandoned sites:
   - Standing & damaged structures remain at `settlement_id` with `faction_id = -1` (neutral ruin ownership), stripped of active craft queues, production ticks, Watchtower hostility, and combat targeting.
   - Persistent ruins retain repairable/salvageable metadata (`salvage_claimed: bool`) to **prevent repeat looting exploits** across saves or visits.
   - Abandoned sites remain visible on the World Map / Radar according to `MapExploration` fog state.
@@ -82,7 +82,7 @@ When a settled tribe is defeated (`CAMPFIRE` & `SACRED_TOTEM` lost, leader falle
 Vassal tribes are real `O14E` settlements: they retain independent leadership, succession, housing, economy, perks, tech tiers, gear crafting, warriors, and social life—running through the same near/distant/abstract 3-tier fidelity model as free rivals. They pay tribute; they are not player-owned puppets.
 
 ### 5.2 Production-Based Percentage Tribute
-Replaces [`diplomacy_conquest_rules.gd`](../scripts/core/diplomacy_conquest_rules.gd) line 66's flat 8 Food / 3 Flint cap:
+Replaces [`diplomacy_conquest_rules.gd`](../../../scripts/core/diplomacy_conquest_rules.gd) line 66's flat 8 Food / 3 Flint cap:
 - **Configurable Rate:** Provisional **5%–50%** range (default **20%**), adjustable per vassal treaty.
 - **Strict Provenance Rule (`Requires O14A`):** Tribute applies **only to eligible gross production newly earned during that campaign day** (Food, Wood, Stone, Flint — optionally Hide/Bone/Faith if balanced). It **never** taxes accumulated stockpile, incoming gifts/transfers, build/craft refunds, or previously taxed balances.
 - **Accounted Edge Rules (Documented Defaults):**

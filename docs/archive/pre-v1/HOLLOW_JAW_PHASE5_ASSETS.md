@@ -16,11 +16,11 @@
 | `hollow_jaw_cave_salamander.glb` | 152,720 |
 | Total binary delta | 1,965,060 |
 
-The four GLBs sit under `assets/models/cave/wildlife/` with their Godot import sidecars, which add another 3,759 bytes. The exterior and interior rollout adds no binary files. [Wildlife generator](../../tools/assets/overhaul/gen_hollow_jaw_fauna.py)
+The four GLBs sit under `assets/models/cave/wildlife/` with their Godot import sidecars, which add another 3,759 bytes. The exterior and interior rollout adds no binary files. [Wildlife generator](../../../tools/assets/overhaul/gen_hollow_jaw_fauna.py)
 
 ## Matched review captures
 
-Run [the capture script](../../scripts/tools/capture_hollow_jaw_rollout.gd) from both the Phase 4 and Phase 5 checkouts with the same seeded campaign and isolated scratch data. The two runs share filenames and camera bookmarks. The exterior pairs use day and night. The interior pairs show the same locations with the torch lit and out. Both use the live first- and third-person cameras.
+Run [the capture script](../../../scripts/tools/capture_hollow_jaw_rollout.gd) from both the Phase 4 and Phase 5 checkouts with the same seeded campaign and isolated scratch data. The two runs share filenames and camera bookmarks. The exterior pairs use day and night. The interior pairs show the same locations with the torch lit and out. Both use the live first- and third-person cameras.
 
 The High Throat pair is framed relative to each version's mouth. Phase 5 moved the entrance about 124 m southwest to a walkable shelf within Crown Peaks. The Phase 4 anchor sat on a cliff too steep for a standing approach.
 

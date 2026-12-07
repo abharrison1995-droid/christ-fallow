@@ -2,7 +2,7 @@
 Historical snapshot from `659a9a5`. [Active document](../HANDOFF.md)
 
 
-Read the resume section first. Then read the overhaul plan for the current phase, and the engineering guide for runtime rules. [Overhaul plan](../OVERHAUL_PLAN.md) · [Agent guide](../../AGENTS.md) · [Roadmap](../ROADMAP.md)
+Read the resume section first. Then read the overhaul plan for the current phase, and the engineering guide for runtime rules. [Overhaul plan](pre-v1/OVERHAUL_PLAN.md) · [Agent guide](../../AGENTS.md) · [Roadmap](pre-v1/ROADMAP.md)
 
 ---
 
@@ -12,14 +12,14 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 - On 28 November 2026, the owner approved the Gate GV staged preview at `20ff98d` and requested future improvements for water crossings, shrine fanfare, and terrain object variation. [GV follow-up work](OVERHAUL_O0_O10.md#gv-follow-up-work)
 - The qualified GV runtime package landed on local `overhaul-assets` at `a7029e5`. Applying that commit’s exact change to `overhaul` passed the integration preflight. [Promotion qualification](#gv-promotion-qualification)
-- The owner approved the first O8 crossing and terrain prototypes on 28 November 2026. O8 must supply extra terrain props for each of the eight Crown Ridges environments, and O10 must show them in the G3 region captures. [O8 review](#gv-promotion-and-o8-follow-up) · [G3 review criteria](../OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
+- The owner approved the first O8 crossing and terrain prototypes on 28 November 2026. O8 must supply extra terrain props for each of the eight Crown Ridges environments, and O10 must show them in the G3 region captures. [O8 review](#gv-promotion-and-o8-follow-up) · [G3 review criteria](pre-v1/OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
 - The owner also approved the remaining six O8 environment sets. The asset lane committed all 18 supplemental terrain props and three crossing meshes at `c0049e0`. [Six-environment review](#o8-six-environment-terrain-prototypes)
 - The owner approved the four revised O9 families and closed Gate GB visual review. The complete 17-building set and import sidecars are committed on local `overhaul-assets` at `794f85a`. [Art revisions](#gate-gb-art-revisions)
 - The owner confirmed the five technology choices.
 - `overhaul-assets` was merged in `09b6d5b`, which brought in the published asset contracts.
-- **Post-overhaul roadmap (O14–O16) documented as Proposed:** Phases [O14 (Living Tribe)](../LIVING_TRIBE.md), [O15 (Living Valley)](../LIVING_VALLEY.md), and O16 (Living Wilderness, deferred) are formalized at the end of [OVERHAUL_PLAN.md](../OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) with architecture and verification specs; queued on the post-overhaul roadmap after O5–O12 (owner noted interest in keeping O14–O16 on the roadmap).
+- **Post-overhaul roadmap (O14–O16) documented as Proposed:** Phases [O14 (Living Tribe)](pre-v1/LIVING_TRIBE.md), [O15 (Living Valley)](pre-v1/LIVING_VALLEY.md), and O16 (Living Wilderness, deferred) are formalized at the end of [OVERHAUL_PLAN.md](pre-v1/OVERHAUL_PLAN.md#o14--the-living-tribe-proposed) with architecture and verification specs; queued on the post-overhaul roadmap after O5–O12 (owner noted interest in keeping O14–O16 on the roadmap).
 
-[O0 steps](../OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [O0 exit](OVERHAUL_O0_O10.md#o0-exit)
+[O0 steps](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [O0 exit](OVERHAUL_O0_O10.md#o0-exit)
 
 ### O0 status
 
@@ -30,7 +30,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
 | 3. Save version 5 | Done. O0 introduced v5 and the read-only incompatible-save label. O3 raised the compatibility floor to v5 Crown Ridges. | [CampaignSave](../../scripts/core/campaign_save.gd) |
 | 4. Test time harness | Done. Verifiers can jump or simulate game days and estimate travel times. | [TimeHarness](../../scripts/tools/time_harness.gd) · [TravelTime](../../scripts/tools/travel_time.gd) |
 | 5. Asset contracts | Done. The asset agent published them on `overhaul-assets`, which was merged into `overhaul` in `09b6d5b`. The contract validator passes 88 of 88 staged exports. | [Gameplay review](OVERHAUL_O0_O10.md#o0-step-5--gameplay-review-of-the-draft-asset-contracts) |
-| 6. Binary policy | Done. The owner chose a size budget in plain Git. A pre-commit hook enforces it. | [Budget rules](../OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [Checker](../../tools/check_binary_budget.ps1) |
+| 6. Binary policy | Done. The owner chose a size budget in plain Git. A pre-commit hook enforces it. | [Budget rules](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes) · [Checker](../../tools/check_binary_budget.ps1) |
 | 7. Spike S1, terrain | Done. Build custom chunked terrain in O2. | [Results](PERFORMANCE_PRE_O11.md#o0-spike-s1--terrain) |
 | 8. Spike S2, navigation | Done. Build a hierarchical portal navigator with 256 m clusters in O2. | [Results](PERFORMANCE_PRE_O11.md#o0-spike-s2--navigation) |
 | 9. Spike S3, distant colonies | Done. Build colony records driven by the live rules, and travelling groups as route agents. | [Results](PERFORMANCE_PRE_O11.md#o0-spike-s3--simplified-colonies-and-travelling-groups) |
@@ -39,9 +39,9 @@ Read the resume section first. Then read the overhaul plan for the current phase
 
 ### Visual review decisions (26 November 2026)
 
-- **Arena controls.** The owner selected layout B. O5e uses left click to attack, `I` to inspect, right-drag to look, `F` for javelins, and `G` then `1–5` to issue warband orders. Run the planned Arena trials with A as the baseline and teach B in the opening tutorial. [Control spec](../CURRENT_FEATURES.md#binding-alternatives-to-prototype)
-- **Map and world art.** The owner liked the map and radar preview, Awakening Valley and Sunbough Forest blockouts, and all eight G3 dressing references. Use the reviewed references. The owner approved the final map zoom-band captures. On 29 November 2026 the owner selected Candidate B for G3 and approved its captures on 30 November 2026. W30 passes for travel. On 30 November 2026 the owner accepted the settlement and battle misses as an exception. [W30 status](#o10-w30-profiling-and-fixes) [O6](../OVERHAUL_PLAN.md#o6--map-ui) · [G3](../OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
-- **Riding.** The owner liked the current Deer, Boar, and Mammoth rides and asked for Triceratops after Mammoth, then a flying mount. The approved [O11 design](../O11_DESIGN.md) settles the unlocks, flying species, and rider eligibility. [O11](../OVERHAUL_PLAN.md#o11--mounted-units)
+- **Arena controls.** The owner selected layout B. O5e uses left click to attack, `I` to inspect, right-drag to look, `F` for javelins, and `G` then `1–5` to issue warband orders. Run the planned Arena trials with A as the baseline and teach B in the opening tutorial. [Control spec](pre-v1/CURRENT_FEATURES.md#binding-alternatives-to-prototype)
+- **Map and world art.** The owner liked the map and radar preview, Awakening Valley and Sunbough Forest blockouts, and all eight G3 dressing references. Use the reviewed references. The owner approved the final map zoom-band captures. On 29 November 2026 the owner selected Candidate B for G3 and approved its captures on 30 November 2026. W30 passes for travel. On 30 November 2026 the owner accepted the settlement and battle misses as an exception. [W30 status](#o10-w30-profiling-and-fixes) [O6](pre-v1/OVERHAUL_PLAN.md#o6--map-ui) · [G3](pre-v1/OVERHAUL_PLAN.md#o10--world-dressing-gate-g3)
+- **Riding.** The owner liked the current Deer, Boar, and Mammoth rides and asked for Triceratops after Mammoth, then a flying mount. The approved [O11 design](pre-v1/O11_DESIGN.md) settles the unlocks, flying species, and rider eligibility. [O11](pre-v1/OVERHAUL_PLAN.md#o11--mounted-units)
 
 ### Next actions
 
@@ -55,7 +55,7 @@ Read the resume section first. Then read the overhaul plan for the current phase
    - **Settlement and battle miss W30, and the owner accepted both misses as an exception on 30 November 2026.** On the merged build, settlement wall medians are 29.0, 31.1 and 29.0 ms, and battle wall medians are 18.0, 17.9 and 17.5 ms, against 16.7 ms (`mg1` to `mg3`). [Merged build](#merged-build) · [Remaining misses](#remaining-misses)
    - **Next:** continue O11 from step 3. Its first two steps are merged. [O11 merge checks](#o11-merge-checks)
    - Keep O14–O16 queued after O12. [Candidate B review](#o10-gate-g3-candidate-b) · [Combined verification](#o10-candidate-b-with-staged-colony-release) · [Crossing review](#o10-crossing-readability)
-4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](../O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. The later steps are not built and no agent is assigned. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](../OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../../scripts/core/farming_rules.gd) · [Current riding verifier](../../scripts/tools/verify_farming_taming.gd)
+4. **Continue O11 Mounted Units.** The owner approved the design on 30 November 2026. [Design](pre-v1/O11_DESIGN.md) Steps 1 and 2 (mount rules and data at `7199690`, Levels 13 and 14 at `483dee6`) merged into `overhaul` at `18d9766`. The later steps are not built and no agent is assigned. Run only one Godot Vulkan job at a time across the worktrees. [Checks](#o11-merge-checks) · [O11 scope and exit](pre-v1/OVERHAUL_PLAN.md#o11--mounted-units) · [Mount rules](../../scripts/core/farming_rules.gd) · [Current riding verifier](../../scripts/tools/verify_farming_taming.gd)
 5. **Day 2 wipe-out fix and UI/UX v2 landed on `overhaul` (30 November 2026).** Commit `373044e` resolved the Day 2 raid timer, return-leg disengage, ranged kite speed, and guided pacing defense bugs (3/3 Day 2 probe survival, Day 5 guided pacing `pop=64` / `level=5`, and 6/6 regression suites passing). Commit `7e79aab` implemented `Bone Ledger v2` and `War Drum Obsidian v2`, fixing the `campaign_ui --large-ui` Inspector/squad-bar overlap and passing all 11 UI/gameplay suites (`verify_campaign_ui` at 90%, 110%, and 1366×768, `opening_tutorial`, `map_fog` at 90%/110%, `warband_rally`, `first_person_pov`, `combat_feedback`, `farming_taming`, `world_systems`). [Details](#o11-merge-checks)
 
 ### GV promotion and O8 follow-up
@@ -1199,7 +1199,7 @@ All runs used the 16-tile Crown Ridges bake (`--height-dir=$terrainTiles`, baked
 
 ### O4a clock verification
 
-The clock starts at 07:30 with 1,200 seconds of opening raid protection. An older Crown Ridges v5 file uses the short calendar to convert its outstanding Peace Buffer, blessing, and farm timer fractions when read. Re-saving writes the 1,200-second calendar. [Time rules](../OVERHAUL_PLAN.md#o4a--progression-rules)
+The clock starts at 07:30 with 1,200 seconds of opening raid protection. An older Crown Ridges v5 file uses the short calendar to convert its outstanding Peace Buffer, blessing, and farm timer fractions when read. Re-saving writes the 1,200-second calendar. [Time rules](pre-v1/OVERHAUL_PLAN.md#o4a--progression-rules)
 
 Run each case with a fresh short temporary directory as `$qa`. Point `$terrainTiles` at the 16-tile Crown Ridges bake. The following launcher uses Godot 4.3 Forward+ on Vulkan.
 
@@ -1347,9 +1347,9 @@ $env:CHRIST_FALLOW_QA_APPDATA = $qa
 
 The 1280×720 cold-start repeat completed the five Awakening steps, v5 reload and Skip with a clean renderer log. Its 16 generated R16 tiles matched the O2 bake file for file by SHA-256. The current gallery renders the darker volcanic ground and the riverbank reeds. [Previous gallery](../../captures/galleries/g2/review-02/index.html) · [Current gallery](../../captures/galleries/g2/crown-ridges/index.html)
 
-The 1600×900 opening benchmark recorded a 68.44 ms median wall frame, 84.78 ms p95 and 95.49 ms maximum over 120 frames. The median scene physics tick was 10.97 ms. The opening sample exceeded the 16.7 ms frame budget. The W30 gate measures a grown settlement, a colony battle, and regional travel. [Performance targets](../OVERHAUL_PLAN.md#finish-line)
+The 1600×900 opening benchmark recorded a 68.44 ms median wall frame, 84.78 ms p95 and 95.49 ms maximum over 120 frames. The median scene physics tick was 10.97 ms. The opening sample exceeded the 16.7 ms frame budget. The W30 gate measures a grown settlement, a colony battle, and regional travel. [Performance targets](pre-v1/OVERHAUL_PLAN.md#finish-line)
 
-The source-project gameplay and asset verifiers passed on Crown Ridges after the targeted rechecks. Campaign UI and Arena Trials logged native Vulkan buffer errors on this AMD host. The renderer qualification remains in the parked RC2 work. The dinosaur and wildcard model verifiers use staged generator output. [Renderer qualification](../ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Staged verifier scope](PERFORMANCE_PRE_O11.md#o0-legacy-baseline)
+The source-project gameplay and asset verifiers passed on Crown Ridges after the targeted rechecks. Campaign UI and Arena Trials logged native Vulkan buffer errors on this AMD host. The renderer qualification remains in the parked RC2 work. The dinosaur and wildcard model verifiers use staged generator output. [Renderer qualification](pre-v1/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Staged verifier scope](PERFORMANCE_PRE_O11.md#o0-legacy-baseline)
 
 ### O3 data and navigation probes
 
@@ -1428,7 +1428,7 @@ Each row uses a separate scratch directory for both `APPDATA` and `CHRIST_FALLOW
 
 The 6 km grid builds 576 portal clusters. Grounded route estimates for all ten colony pairs matched G1 within 10%, and all ten physics walks met the same limit. Their worst deviation was 8.9%, with no collision gaps or hazard damage. Blocking Antler Ford 1 redirected the home-to-forest journey through Antler Ford 2. The campaign-controls fixture verified slope movement, both POV controls, Build placement hints, mounting and dismounting, lava contact, and the cached AI route. [Details and walk times](OVERHAUL_O0_O10.md#o2-navigation-and-movement-verification)
 
-Use the terrain bake's `$terrainTiles` directory. The headless run uses fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. The Forward+ launcher isolates them for each render. [Launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+Use the terrain bake's `$terrainTiles` directory. The headless run uses fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. The Forward+ launcher isolates them for each render. [Launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 | Command | Result and scratch log |
 | --- | --- |
@@ -1446,7 +1446,7 @@ Use the terrain bake's `$terrainTiles` directory. The headless run uses fresh sc
 
 Crown Ridges has a reproducible R16 bake and a Forward+ terrain scene with streamed quadtree meshes, collision, 2 m detail near the camera, and regional depth haze. All 16 tiles matched on their shared edges. Road grades stayed under 36°, and 3D centerline times were within 8% of the G1 estimates. The live capsule walked 108 m at Antler Ford in 18.07 s and 192 m at Crown Pass in 32.07 s. All 216 surface rays matched the heightfield within 1 mm. [Terrain details](OVERHAUL_O0_O10.md#o2-terrain-verification)
 
-The headless commands use fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` directories. The Forward+ launcher isolates both automatically. Logs are under the system temp directory. [Launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The headless commands use fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` directories. The Forward+ launcher isolates both automatically. Logs are under the system temp directory. [Launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 | Command | Result and log |
 | --- | --- |
@@ -1460,7 +1460,7 @@ The headless commands use fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`
 
 Gate G1 has 55 rendered maps and three draft Godot resources. Each draft passes ten colony-pair route checks and the shrine, landmark, POI, region and height-input checks. Estimated primary walks across the drafts are 4.97–5.15 minutes to the near rivals and 7.68–7.84 to the far rivals. The largest fallback is 1.55× the primary route. [Gate G1 gallery](../../captures/galleries/g1/index.html) · [Full O1 results and commands](OVERHAUL_O0_O10.md#g1-review-and-verification)
 
-Run the headless command with fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. `Invoke-FallowCheck` isolates both for every rendered launch. [PowerShell launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+Run the headless command with fresh scratch `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. `Invoke-FallowCheck` isolates both for every rendered launch. [PowerShell launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
 $gallery = Join-Path $project 'captures/galleries/g1'
@@ -1481,7 +1481,7 @@ After approval, the headless checker validated the tracked Crown Ridges resource
 
 ### O13 verification
 
-The commands below use `Invoke-FallowCheck` from the project root with the default fixed 60 FPS. Each launch used Godot 4.3 stable, Forward+ Vulkan on AMD Radeon Graphics, and a fresh scratch directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Every row exited 0, printed its pass marker, and logged zero errors or warnings. Logs are under `$env:TEMP\<directory>\godot.log`. [PowerShell launcher](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The commands below use `Invoke-FallowCheck` from the project root with the default fixed 60 FPS. Each launch used Godot 4.3 stable, Forward+ Vulkan on AMD Radeon Graphics, and a fresh scratch directory for both `APPDATA` and `CHRIST_FALLOW_QA_APPDATA`. Every row exited 0, printed its pass marker, and logged zero errors or warnings. Logs are under `$env:TEMP\<directory>\godot.log`. [PowerShell launcher](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 The approved WAVs imported with exit 0 and a clean log at `cf-e78e07\import.log`. The command was `& $godot --headless --editor --path $project --log-file $importLog --import` with both user data environment variables set to the isolated directory.
 
@@ -1507,7 +1507,7 @@ $povOut = Join-Path $env:TEMP ('cf-o13-pov-' + [guid]::NewGuid().ToString('N').S
 | `verify_audio_system.gd -Resolution 1280x720 -QuitAfter 1100 -GameArgs @('--combat-cues')` | 22 checks | `cf-cffb0d` |
 | `verify_first_person_pov.gd -Resolution 1280x720 -QuitAfter 1400 -GameArgs @("--out-dir=$povOut")` | First-Person POV passed with captures | `cf-087463` |
 
-The voice verifier checks the `E` and Inspector rescue paths, both world inspections, pitches, reload, and the four nearest lines in a 30-versus-30 burst. It uses the approved GA-V clips by default and generated tones in `--voice-test-tones` mode. The equipment verifier checks weapon pushes through melee and projectile contact, the 0.4 s stagger, Valk-Tor and lineage modifiers, and knockback percentages in all three equipment views. [O13 steps](../OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback) · [GA-V listening gallery](../../captures/galleries/ga-v/index.html)
+The voice verifier checks the `E` and Inspector rescue paths, both world inspections, pitches, reload, and the four nearest lines in a 30-versus-30 burst. It uses the approved GA-V clips by default and generated tones in `--voice-test-tones` mode. The equipment verifier checks weapon pushes through melee and projectile contact, the 0.4 s stagger, Valk-Tor and lineage modifiers, and knockback percentages in all three equipment views. [O13 steps](pre-v1/OVERHAUL_PLAN.md#o13--caveman-voices-and-weapon-knockback) · [GA-V listening gallery](../../captures/galleries/ga-v/index.html)
 
 The Windows export pack contained the exact approved manifest and nonempty imported audio for all 13 WAVs. `& $godot --headless --path $project --log-file $packLog --export-pack 'Windows Desktop' $zipPath` exited 0 with a clean log at `cf-12be52\export.log`. The ZIP and both user data environment variables used the isolated directory.
 
@@ -1545,7 +1545,7 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 
 `main` and `pre-overhaul` (`2b29ca4`) contain Phases 0–9, Refactor Pass 2, all five Phase 10A slices, the Phase 10B decisions and the Phase 10C promotions. [10B-1 decision](PERFORMANCE_PRE_O11.md#10b-1-lateral-guard-base-approach) · [10B-2 decision](PERFORMANCE_PRE_O11.md#10b-2-distant-off-camera-pose-cadence) · [Camera-return correction](PERFORMANCE_PRE_O11.md#camera-return-blend-correction) · [10B-3 decision](PERFORMANCE_PRE_O11.md#10b-3-directional-shadow-distance-and-cascades) · [10B-4 decision](PERFORMANCE_PRE_O11.md#10b-4-settlement-gatherer-target-allocation)
 
-**10C-4 RC2 is parked** by the owner as of 24 November 2026. It is built from `507f335` with a Godot 4.3 template built with LTO disabled. The native skeleton probe and the packaged save, quick load, Return to Title and Continue checks passed cleanly. Five 1600×900 Vulkan checks at default graphics settings remain outstanding. On this AMD host, those five passed with the optional MSAA override. [RC2 package, override, and commands](../ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
+**10C-4 RC2 is parked** by the owner as of 24 November 2026. It is built from `507f335` with a Godot 4.3 template built with LTO disabled. The native skeleton probe and the packaged save, quick load, Return to Title and Continue checks passed cleanly. Five 1600×900 Vulkan checks at default graphics settings remain outstanding. On this AMD host, those five passed with the optional MSAA override. [RC2 package, override, and commands](pre-v1/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
 ## Overhaul design interviews
 
@@ -1556,9 +1556,9 @@ An earlier `Invoke-FallowCheck benchmark_campaign_frames.gd -Resolution 1280x720
 - Progression and settlement: 27 decisions.
 - Combat: 19 decisions.
 
-The [overhaul plan](../OVERHAUL_PLAN.md) turns them into phases O0–O12, together with the building, asset and mounted-unit requirements. O13 was added later at the owner's request. [Overhaul brief](../CURRENT_FEATURES.md#overhaul-discovery) · [Map UI decisions](../CURRENT_FEATURES.md#map-ui-interview-decisions) · [World decisions](../CURRENT_FEATURES.md#world-and-environment-interview-decisions) · [Progression decisions](../CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) · [Combat decisions](../CURRENT_FEATURES.md#combat-interview-decisions)
+The [overhaul plan](pre-v1/OVERHAUL_PLAN.md) turns them into phases O0–O12, together with the building, asset and mounted-unit requirements. O13 was added later at the owner's request. [Overhaul brief](pre-v1/CURRENT_FEATURES.md#overhaul-discovery) · [Map UI decisions](pre-v1/CURRENT_FEATURES.md#map-ui-interview-decisions) · [World decisions](pre-v1/CURRENT_FEATURES.md#world-and-environment-interview-decisions) · [Progression decisions](pre-v1/CURRENT_FEATURES.md#progression-and-settlement-interview-decisions) · [Combat decisions](pre-v1/CURRENT_FEATURES.md#combat-interview-decisions)
 
-**O11 mounted units** has its own interview and an approved design. [O11 design](../O11_DESIGN.md)
+**O11 mounted units** has its own interview and an approved design. [O11 design](pre-v1/O11_DESIGN.md)
 
 - The owner's `/grillme` request refers to Matt Pocock's `grill-me` skill, which delegates the interview to `grilling`.
 - Both are installed in the local Codex skill directory and, for Claude Code, in `~/.claude/skills`.
@@ -1589,7 +1589,7 @@ The [overhaul plan](../OVERHAUL_PLAN.md) turns them into phases O0–O12, togeth
    # Bash (from <repo-root>)
    "${GODOT_EXE:-godot4}" --headless --editor --path . --import
    ```
-4. Launch the game from `project.godot` with `& $godot --path .` in PowerShell or `"${GODOT_EXE:-godot4}" --path .` in Bash. [Windows release plan](../ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+4. Launch the game from `project.godot` with `& $godot --path .` in PowerShell or `"${GODOT_EXE:-godot4}" --path .` in Bash. [Windows release plan](pre-v1/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 5. **Repository hygiene:** `.gitignore` excludes `.godot/`, `captures/`, `qa_out/`, `tmp/`, `*.lnk`, and temp/cache files (`*.tmp`, `*.bak`, `*.log`, `__pycache__/`) while tracked `.import` files and `assets/` travel cleanly in Git. Keep test `APPDATA` / `CHRIST_FALLOW_QA_APPDATA` and `--out-dir` captures in OS temp directories outside `<repo-root>`.
 
 ### Master Document & Plan Directory
@@ -1599,17 +1599,17 @@ The [overhaul plan](../OVERHAUL_PLAN.md) turns them into phases O0–O12, togeth
 | [AGENTS.md](../../AGENTS.md) | Runtime flow, Quick File Router, game invariants, Godot 4.3 GDScript strictness rules, and verification commands. |
 | [README.md](../../README.md) | Player-facing overview, controls, implemented systems, fresh-checkout setup, and project guide links. |
 | [docs/HANDOFF.md](#resume-development) | Current overhaul status, next actions, branches, verified baseline, and cross-device setup. |
-| [docs/OVERHAUL_PLAN.md](../OVERHAUL_PLAN.md) | Overhaul phases O0–O13 plus proposed post-overhaul phases O14–O16, owner gates and galleries, per-step status, and save schema evolution. Read the current phase before starting work. |
-| [docs/LIVING_TRIBE.md](../LIVING_TRIBE.md) | **Proposed (O14):** Daily cycle, player exhaustion, sleep report, unified workforce reservations, occupational clips, autonomous NPC needs/personality, recreation, relationships, housing slots, and generations. |
-| [docs/LIVING_VALLEY.md](../LIVING_VALLEY.md) | **Proposed (O15) / Deferred (O16):** Dynamic `O15A-0` registries, Disband vs. Vassal conquest, selective recruitment, persistent ruins, production tribute, rebellions, nomadic resettlement, post-victory sandbox, and O16 wilderness ecology. |
-| [docs/SIMULATION_ARCHITECTURE.md](../SIMULATION_ARCHITECTURE.md) | **Proposed (O14–O16):** Component ownership, `O15A-0` dependency reorder, 12-step sleep boundary, 3-tier simulation fidelity, `v5 -> v6` save migration, and multi-agent review gates. |
-| [docs/VERIFICATION_PLAN.md](../VERIFICATION_PLAN.md) | **Proposed (O14–O16):** Acceptance criteria, existing verifier regression map, 13 proposed test suites, benchmark protocol, and recommended starter slice (`O14A-1`). |
+| [docs/OVERHAUL_PLAN.md](pre-v1/OVERHAUL_PLAN.md) | Overhaul phases O0–O13 plus proposed post-overhaul phases O14–O16, owner gates and galleries, per-step status, and save schema evolution. Read the current phase before starting work. |
+| [docs/LIVING_TRIBE.md](pre-v1/LIVING_TRIBE.md) | **Proposed (O14):** Daily cycle, player exhaustion, sleep report, unified workforce reservations, occupational clips, autonomous NPC needs/personality, recreation, relationships, housing slots, and generations. |
+| [docs/LIVING_VALLEY.md](pre-v1/LIVING_VALLEY.md) | **Proposed (O15) / Deferred (O16):** Dynamic `O15A-0` registries, Disband vs. Vassal conquest, selective recruitment, persistent ruins, production tribute, rebellions, nomadic resettlement, post-victory sandbox, and O16 wilderness ecology. |
+| [docs/SIMULATION_ARCHITECTURE.md](pre-v1/SIMULATION_ARCHITECTURE.md) | **Proposed (O14–O16):** Component ownership, `O15A-0` dependency reorder, 12-step sleep boundary, 3-tier simulation fidelity, `v5 -> v6` save migration, and multi-agent review gates. |
+| [docs/VERIFICATION_PLAN.md](pre-v1/VERIFICATION_PLAN.md) | **Proposed (O14–O16):** Acceptance criteria, existing verifier regression map, 13 proposed test suites, benchmark protocol, and recommended starter slice (`O14A-1`). |
 | [tools/assets/OVERHAUL_ASSET_BRIEF.md](../../tools/assets/OVERHAUL_ASSET_BRIEF.md) | The asset agent's brief, batches and branch ownership for the overhaul. |
-| [docs/ROADMAP.md](../ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
-| [docs/CURRENT_FEATURES.md](../CURRENT_FEATURES.md) | Current feature inventory, the overhaul brief with all four interview decision sets, combat controls comparison, and levelling baseline. |
-| [docs/FUTURE.md](../FUTURE.md) | Gameplay design specs for completed Phases 2–9 and Phase 10A (`10A-1` through `10A-5`). |
+| [docs/ROADMAP.md](pre-v1/ROADMAP.md) | Phase-by-phase engineering history (Phases 0–9), First-Person/Phases 7–9 audit table, formalized Phase 10A–10C slices, and sequential Forward+ verification commands. |
+| [docs/CURRENT_FEATURES.md](pre-v1/CURRENT_FEATURES.md) | Current feature inventory, the overhaul brief with all four interview decision sets, combat controls comparison, and levelling baseline. |
+| [docs/FUTURE.md](pre-v1/FUTURE.md) | Gameplay design specs for completed Phases 2–9 and Phase 10A (`10A-1` through `10A-5`). |
 | [docs/PERFORMANCE.md](../PERFORMANCE.md) | The O0 legacy baseline and Spike S1–S5 reports, then Forward+ rendered and fixed-step frame-time telemetry, bottleneck attribution, and rolled-back or screened experiments. |
-| [docs/PERFORMANCE_HANDOVER.md](../PERFORMANCE_HANDOVER.md) | Ordered Phase 10B performance experiments, benchmark protocol, and pass/rollback criteria. |
+| [docs/PERFORMANCE_HANDOVER.md](pre-v1/PERFORMANCE_HANDOVER.md) | Ordered Phase 10B performance experiments, benchmark protocol, and pass/rollback criteria. |
 | [docs/REFACTOR.md](../REFACTOR.md) | Architecture extraction boundaries from Pass 1 (20 Nov 2026) and Pass 2 (22 Nov 2026). |
 | [tools/assets/OVERHAUL.md](../../tools/assets/OVERHAUL.md) | Blender 4.5 LTS production batches (1–17), asset overhaul design, and combat balance notes. |
 | [tools/assets/CATALOG.md](../../tools/assets/CATALOG.md) | Live `.glb` asset inventory across seven lineages, fourteen kits, sixteen buildings, ten wildlife species, and scenery. |
@@ -1672,31 +1672,31 @@ The [overhaul plan](../OVERHAUL_PLAN.md) turns them into phases O0–O12, togeth
 
 ### Current checkout
 
-On `overhaul`, O0 step 2 reran every benchmark and verifier on the 760 m valley, and all passed after the Crag-Born check was updated. Step 3 passed Campaign Save (219 checks), Map Fog (84) and five other campaign suites on Forward+ Vulkan. Step 4 passed `verify_time_harness.gd`. The five spikes ran on their own branches and changed no game code. [Legacy baseline](PERFORMANCE_PRE_O11.md#o0-legacy-baseline) · [Step 3 and 4 checks](../OVERHAUL_PLAN.md#o0--foundations-and-spikes)
+On `overhaul`, O0 step 2 reran every benchmark and verifier on the 760 m valley, and all passed after the Crag-Born check was updated. Step 3 passed Campaign Save (219 checks), Map Fog (84) and five other campaign suites on Forward+ Vulkan. Step 4 passed `verify_time_harness.gd`. The five spikes ran on their own branches and changed no game code. [Legacy baseline](PERFORMANCE_PRE_O11.md#o0-legacy-baseline) · [Step 3 and 4 checks](pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes)
 
 The paragraphs below describe the pre-overhaul release checkout.
 
-10C-4 RC2 qualified the local Godot 4.3 release template and passed the 1280×720 packaged smoke flow with clean logs. All eleven source audit cases have clean runs. The five affected cases passed cleanly at 1600×900 with 3D MSAA disabled, and their clean default-settings rerun remains open. The Campaign Save verifier passed all 210 checks at default resolution after spacing its fixtures across frames. [RC2 qualification](../ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Earlier audit results](../ROADMAP.md#10c-4-windows-release-candidate)
+10C-4 RC2 qualified the local Godot 4.3 release template and passed the 1280×720 packaged smoke flow with clean logs. All eleven source audit cases have clean runs. The five affected cases passed cleanly at 1600×900 with 3D MSAA disabled, and their clean default-settings rerun remains open. The Campaign Save verifier passed all 210 checks at default resolution after spacing its fixtures across frames. [RC2 qualification](pre-v1/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) · [Earlier audit results](pre-v1/ROADMAP.md#10c-4-windows-release-candidate)
 
-10C-3 promoted the four-stage Blood-Pit Arena. The strict GLB verifier and all 136 Arena Trials checks passed cleanly in Forward+ Vulkan. The Arena checks cover rotated placement, bout lighting, and a damaged ring that stays open to navigation after warm and cold load. Phase 1 Navigation and Crop Jobs also passed cleanly. The full Campaign Save suite passed 210 checks on Direct3D 12 and reproduced the known pipeline-cache warning and allocator teardown error. [10C-3 results and commands](../ROADMAP.md#10c-3-blood-pit-arena)
+10C-3 promoted the four-stage Blood-Pit Arena. The strict GLB verifier and all 136 Arena Trials checks passed cleanly in Forward+ Vulkan. The Arena checks cover rotated placement, bout lighting, and a damaged ring that stays open to navigation after warm and cold load. Phase 1 Navigation and Crop Jobs also passed cleanly. The full Campaign Save suite passed 210 checks on Direct3D 12 and reproduced the known pipeline-cache warning and allocator teardown error. [10C-3 results and commands](pre-v1/ROADMAP.md#10c-3-blood-pit-arena)
 
-10C-2 added the Antler Beacon and Obsidian Cache. The staged wildcard model suite and live landmark regression passed in Godot 4.3 Forward+ Vulkan. The live suite covers solid beacon footprints, the open crossing, cache access and reward, v4 validation, F9/F10, and Continue. Valley Assets, Expanded Valley, Phase 1 Navigation, Warband Rally, and River Fish Weir also passed. [10C-2 checks and reproduction](../ROADMAP.md#10c-2-wildcard-landmarks)
+10C-2 added the Antler Beacon and Obsidian Cache. The staged wildcard model suite and live landmark regression passed in Godot 4.3 Forward+ Vulkan. The live suite covers solid beacon footprints, the open crossing, cache access and reward, v4 validation, F9/F10, and Continue. Valley Assets, Expanded Valley, Phase 1 Navigation, Warband Rally, and River Fish Weir also passed. [10C-2 checks and reproduction](pre-v1/ROADMAP.md#10c-2-wildcard-landmarks)
 
-10C-1 passed the staged dinosaur lineup, Valley Assets, Expanded Valley and Arena Trials suites in Godot 4.3 Forward+ Vulkan with clean logs. The 127 Arena checks include starting Tier V from the HUD, taking and dodging Sandjaw's bite, the projectile head volume, and temporary opponent cleanup. The expanded valley check covers Embercrest's live pounce and v4 reload. The full Campaign Save suite passed 210 checks on both drivers. On this AMD host, Vulkan reproduced the native buffer allocation errors, and Direct3D 12 reproduced the PSO-cache warning and allocator teardown error. [Commands and encounter details](../ROADMAP.md#10c-1-dinosaur-encounters)
+10C-1 passed the staged dinosaur lineup, Valley Assets, Expanded Valley and Arena Trials suites in Godot 4.3 Forward+ Vulkan with clean logs. The 127 Arena checks include starting Tier V from the HUD, taking and dodging Sandjaw's bite, the projectile head volume, and temporary opponent cleanup. The expanded valley check covers Embercrest's live pounce and v4 reload. The full Campaign Save suite passed 210 checks on both drivers. On this AMD host, Vulkan reproduced the native buffer allocation errors, and Direct3D 12 reproduced the PSO-cache warning and allocator teardown error. [Commands and encounter details](pre-v1/ROADMAP.md#10c-1-dinosaur-encounters)
 
 The retained 10B-2 source passed the default and procedural lineage suites, farming and mounts, first-person POV, and the focused camera-return and shadow review. Opening and settlement benchmarks completed on the uninstrumented source. [Matched results and commands](PERFORMANCE_PRE_O11.md#10b-2-distant-off-camera-pose-cadence)
 
 On 23 November 2026 at `b31218a`, Godot 4.3 Forward+ Vulkan at 1280×720 completed the 600-tick off-camera battle control, `verify_phase1_nav.gd`, and `verify_expanded_valley.gd`. Each launch used separate temporary data and exited `0` with its completion marker and a clean engine log. [Control results and commands](PERFORMANCE_PRE_O11.md#phase-10b-starting-control)
 
-The documented launcher also passed the large-interface Campaign UI suite at 1280×720 with a clean log and 16 captures. Both F6 and the HUD Guard button issued Guard Base to the same live warrior. [Verification commands](../ROADMAP.md#verification-gate-commands-windows-powershell)
+The documented launcher also passed the large-interface Campaign UI suite at 1280×720 with a clean log and 16 captures. Both F6 and the HUD Guard button issued Guard Base to the same live warrior. [Verification commands](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 A fresh scratch import and the strict GLB gameplay rig verifier also passed with clean logs and three review captures. The asset staging workflow used the checked-in models. [Asset pipeline](../../tools/assets/README.md#stage-a-source-copy)
 
-Phase 10A recorded a passing Rally suite, the crop job suite at both interface scales, 25 combat cue checks, 35 Fish Weir checks, and 66 map fog checks at each of 90% and 110% scale. See each slice for the exact commands, tested checkpoints, and captures. The latest full Save runs on this AMD host reached 209 passing assertions. Vulkan reported buffer allocation diagnostics, while Direct3D 12 exited `0` with an allocator teardown diagnostic and a pipeline-cache warning. The 1920×810 fog capture and assertions also passed, with Vulkan allocation diagnostics during reload. Use the clean 1280×720 focused gates for day-to-day changes and track native diagnostics when assessing release readiness. [Phase 10A verification](../ROADMAP.md#slice-10a--gameplay--world-map-follow-ups)
+Phase 10A recorded a passing Rally suite, the crop job suite at both interface scales, 25 combat cue checks, 35 Fish Weir checks, and 66 map fog checks at each of 90% and 110% scale. See each slice for the exact commands, tested checkpoints, and captures. The latest full Save runs on this AMD host reached 209 passing assertions. Vulkan reported buffer allocation diagnostics, while Direct3D 12 exited `0` with an allocator teardown diagnostic and a pipeline-cache warning. The 1920×810 fog capture and assertions also passed, with Vulkan allocation diagnostics during reload. Use the clean 1280×720 focused gates for day-to-day changes and track native diagnostics when assessing release readiness. [Phase 10A verification](pre-v1/ROADMAP.md#slice-10a--gameplay--world-map-follow-ups)
 
 ### Earlier suite coverage
 
-The eleven-case follow-up audit at `2a24e60` passed on Intel UHD 620 with isolated campaign data and clean Forward+ logs. The table also records suites from earlier slices. [Audit results and commands](../ROADMAP.md#first-person-and-phases-79-audit)
+The eleven-case follow-up audit at `2a24e60` passed on Intel UHD 620 with isolated campaign data and clean Forward+ logs. The table also records suites from earlier slices. [Audit results and commands](pre-v1/ROADMAP.md#first-person-and-phases-79-audit)
 
 | Suite | Scope Verified |
 | :--- | :--- |
@@ -1722,7 +1722,7 @@ The eleven-case follow-up audit at `2a24e60` passed on Intel UHD 620 with isolat
 
 ## 3. Completed Execution Queue
 
-All gameplay slices through Phase 10A and Codebase Refactor Pass 2 are complete. The asset rollout promoted Standing-Stone Gate in Batch 8 after traversal verification. [Roadmap](../ROADMAP.md) · [Engineering conventions](../../AGENTS.md)
+All gameplay slices through Phase 10A and Codebase Refactor Pass 2 are complete. The asset rollout promoted Standing-Stone Gate in Batch 8 after traversal verification. [Roadmap](pre-v1/ROADMAP.md) · [Engineering conventions](../../AGENTS.md)
 
 Batches 1–14 delivered seven six-body lineups, fourteen kits, Flintmask Scout, fourteen buildings, and eight imported wildlife models. Batch 15 delivered six review GLBs. Gameplay slice 10A-4 promoted the River Fish Weir to the fifteenth imported building. [Production batches](../../tools/assets/OVERHAUL.md#production-batches) · [Wildcard review](../../tools/assets/examples/WILDCARD.md)
 
@@ -1732,49 +1732,49 @@ Reference: [tools/assets/OVERHAUL.md](../../tools/assets/OVERHAUL.md) · [tools/
 2. **Slice 2C-2 completed.** Reed Granary, Ridge Signal Tower, Reedjaw, and Slateback Boar are live. Golden damage fixtures passed before the Slateback armor rule was enabled. Standing-Stone Gate passed navigation traversal in the later asset rollout. [Generation and verification](../../tools/assets/README.md#reed-granary-ridge-signal-tower-and-new-wildlife)
 
 ### Track B — Phase 3: Larger `760×760 m` Valley & Full-Screen World Map
-Reference: [docs/FUTURE.md](../FUTURE.md#larger-valley-and-accessible-world-map)
-1. **Slice 3A completed.** `WorldLayout` now defines `valley_classic_380` and `valley_expanded_760`. New Game uses the expanded layout, and `v4` stores the selected layout ID. `v1` through `v3` load as classic. Compare benchmarks with `--expanded-valley`. [Layout data](../../scripts/core/world_layout.gd) · [Benchmark commands](../ROADMAP.md#verification-gate-commands-windows-powershell)
+Reference: [docs/FUTURE.md](pre-v1/FUTURE.md#larger-valley-and-accessible-world-map)
+1. **Slice 3A completed.** `WorldLayout` now defines `valley_classic_380` and `valley_expanded_760`. New Game uses the expanded layout, and `v4` stores the selected layout ID. `v1` through `v3` load as classic. Compare benchmarks with `--expanded-valley`. [Layout data](../../scripts/core/world_layout.gd) · [Benchmark commands](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 2. **Slice 3B completed.** `M` and Valley Radar open the World Map, with pan, zoom, landmarks, and waypoint placement. `Tab` remains Tribal Command. [Map overlay](../../scripts/ui/world_map_overlay.gd) · [Phase 3 baseline](PERFORMANCE_PRE_O11.md#o0-legacy-baseline)
 
 ### Track C — Phase 4: Tribal Leaders, Diplomacy & Conquest Integration
-Reference: [docs/FUTURE.md](../FUTURE.md#tribal-leaders-and-diplomacy)
+Reference: [docs/FUTURE.md](pre-v1/FUTURE.md#tribal-leaders-and-diplomacy)
 Completed. Each settled tribe has a live nameplate and title. `E` opens negotiation with the approached representative. Truces bar renewed combat through two day changes. Conquest can create a tributary with its own leader and daily delivery. Third-party leader deaths can trigger succession, and pending conquest choices take priority on reload. [Campaign rules](../../scripts/core/game_state.gd) · [Diplomacy verifier](../../scripts/tools/verify_diplomacy_leaders.gd)
 
 ### Track D — Phase 5: Taming, Crop Farming, Husbandry & Mounts
-Reference: [docs/FUTURE.md](../FUTURE.md#taming-farming-and-mounts)
+Reference: [docs/FUTURE.md](pre-v1/FUTURE.md#taming-farming-and-mounts)
 
 Completed. Farmers use `CROP_FIELD` to plant, tend, harvest, and haul food. `ANIMAL_PEN` shelters tamed Deer, Tusked Boars, and Woolly Mammoths, feeds them from the stockpile, and supports breeding and surplus harvest. `E` handles taming, mounting trained adults at species-specific speeds, and dismounting. Saves restore crops, ownership, herd and training state, and a mounted player leader. [Shared rules](../../scripts/core/farming_rules.gd) · [Farming verifier](../../scripts/tools/verify_farming_taming.gd)
 
-Forward+ verification measured 7.17 m/s for the Woolly Mammoth, 8.23 m/s for the Tusked Boar, and 9.85 m/s for the Deer with a Crag-Born leader. The default, trial, and procedural runs each exercised the `E` interaction, `W` movement, in-session load, and Continue from the title screen. [Regression commands](../ROADMAP.md#verification-gate-commands-windows-powershell)
+Forward+ verification measured 7.17 m/s for the Woolly Mammoth, 8.23 m/s for the Tusked Boar, and 9.85 m/s for the Deer with a Crag-Born leader. The default, trial, and procedural runs each exercised the `E` interaction, `W` movement, in-session load, and Continue from the title screen. [Regression commands](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ### Track E — Phase 6: Tribal Level, Perks & Skills System & Tutorial Polish
-Reference: [docs/FUTURE.md](../FUTURE.md#tribal-leveling-perks-and-skills) · [Perk rules](../../scripts/core/perk_system.gd) · [Perks drawer](../../scripts/ui/drawers/perks_drawer.gd)
+Reference: [docs/FUTURE.md](pre-v1/FUTURE.md#tribal-leveling-perks-and-skills) · [Perk rules](../../scripts/core/perk_system.gd) · [Perks drawer](../../scripts/ui/drawers/perks_drawer.gd)
 
 Completed. Tribes advance from Level 1 to 12 (`80 + (lvl - 1) * 55` XP per level) via economy, building, hunting, taming, combat, tech-tier, and alliance actions, earning Skill Points spent across three branches (*Masonry & Settlement*, *Chieftain & Lineage Might*, *Kinship & Warband Mastery* — 12 perks). Perks gate advanced buildings in `BuildDrawer` and rival AI (while direct `PlayerController.enter_build_mode()` remains bypassable by low-level tests), unlock `Hire Nomad Villager` in `ColonyDrawer`, raise Barracks training above Rank V up to Rank VIII, grant combat Training XP and stockpile auto-equip, and scale settled rival tribes via personality priority tables. At Lv.1 with 0 perks, all multipliers are `1.0` so legacy saves and tests remain invariant. Opening tutorial polish adds the 3D directional ground pointer (`_leader_pointer`), `[LMB] Place Here` build-mode proximity prompt, and `BuildDrawer` / `ColonyDrawer` in-drawer action highlights. [Perks verifier](../../scripts/tools/verify_perks_leveling.gd) · [Tutorial verifier](../../scripts/tools/verify_opening_tutorial.gd)
 
 ### Track F — Codebase Refactor Pass 2 (`UnitCombatAI`, `DiplomacyConquestRules`, `HUDPanels`)
-Reference: [docs/REFACTOR.md](../REFACTOR.md#second-extraction-pass-22-november-2026)
+Reference: [docs/REFACTOR.md](pre-v1/REFACTOR_NOV_2026.md#second-extraction-pass-22-november-2026)
 
 Completed. Extracted combat and faction-AI routines from `human_unit.gd` into [unit_combat_ai.gd](../../scripts/entities/unit_combat_ai.gd), diplomacy/tribute/rebel/succession/conquest/victory rules from `game_state.gd` into [diplomacy_conquest_rules.gd](../../scripts/core/diplomacy_conquest_rules.gd), and HUD panel builders/live refreshers from `hud_controller.gd` into [hud_panels.gd](../../scripts/ui/hud_panels.gd). All three are preloaded static-function helpers without `class_name`, with thin forwarding wrappers and preserved properties/signals on the owning classes so existing callers and test suites run unchanged.
 
 ### Track G — Phase 7: Custom Weapons & Armor System
-Reference: [Roadmap](../ROADMAP.md#phases-79-and-verification-gates) · [Equipment verifier](../../scripts/tools/verify_equipment_system.gd)
+Reference: [Roadmap](pre-v1/ROADMAP.md#phases-79-and-verification-gates) · [Equipment verifier](../../scripts/tools/verify_equipment_system.gd)
 
 Completed. Added `GameData.WEAPON_DEFS` (`GREAT_SPEAR`, `STONE_SPEAR`, `FLINT_DIRK`, `HUNTING_BOW`, `WAR_CLUB`, `BARBED_JAVELIN`, `OBSIDIAN_CLEAVER`) and `ARMOR_DEFS` (`HIDE_TUNIC`, `BONE_GUARD`, `PELT_MANTLE`, `OBSIDIAN_PLATE`), expanded `CRAFT_RECIPES`, wired `HumanUnit.equip_loadout()` / `GameState.equip_unit_weapon()` / `equip_unit_armor()` / `UnitStats` / `CampaignSave`, added live 3rd-person & 1st-person gear swaps (`CragBornTrial`, `HumanMeshBuilder`, `FirstPersonViewmodel`), `PlayerController` weapon-driven attacks, and `ColonyDrawer` + `UnitInspector` loadout UI.
 
 ### Track H — Phase 8: Stone Age SFX & Dynamic Music
-Reference: [Roadmap](../ROADMAP.md#phases-79-and-verification-gates) · [Audio verifier](../../scripts/tools/verify_audio_system.gd)
+Reference: [Roadmap](pre-v1/ROADMAP.md#phases-79-and-verification-gates) · [Audio verifier](../../scripts/tools/verify_audio_system.gd)
 
 Completed. Added [generate_stone_age_audio.py](../../tools/audio/generate_stone_age_audio.py) generating Stone Age foley & music loops in `assets/audio/`, pooled `SoundManager` autoload ([sound_manager.gd](../../scripts/core/sound_manager.gd)) with `Master`/`Music`/`SFX` buses, 16 throttled SFX cues, and adaptive `TITLE`/`PEACE_DAY`/`NIGHT`/`COMBAT`/`ARENA` music transitions, `Preferences` & `SettingsScreen` Audio sliders, and gameplay audio hooks.
 
 ### Track I — Phase 9: Blood-Pit Trial Arena
-Reference: [Roadmap](../ROADMAP.md#phases-79-and-verification-gates) · [Arena verifier](../../scripts/tools/verify_arena_trials.gd)
+Reference: [Roadmap](pre-v1/ROADMAP.md#phases-79-and-verification-gates) · [Arena verifier](../../scripts/tools/verify_arena_trials.gd)
 
 Completed. Added `ARENA_PIT` (`Lv.3` + `BARRACKS_DRILLMASTERS` Rank 1 in `BuildDrawer`, 4 visual stages, walkable interior, pulsing braziers), [arena_rules.gd](../../scripts/core/arena_rules.gd) 5-tier bout system (`CHIEFTAIN` in 1st/3rd-person POV & `EXHIBITION` with `Spectate Ring`), `[E]` Arena tab opening, strict bout isolation from Watchtowers/outside units/mid-bout saves, non-lethal KO & `1.75x` `SHAMAN_SHACK`/`CAMPFIRE` convalescence (`arena_recovery_remaining`), `is_arena_champion` (`+15` HP, `1.10x` DMG), Plan 1 gear drops, and `ColonyDrawer` + `UnitInspector` Arena controls/badges.
 
 ### Campaign performance review
 
-Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centered target scans, and Peace invalidates cached hostiles. Lighting submits its palette on phase transitions and uses a smaller sky radiance map. The stress runs improved while remaining above the 16.7 ms rendered-frame budget. Draw and shadow passes, crowded movement, and worker job allocation are the next measured areas. [Results and reproduction](../PERFORMANCE.md) · [Performance plan and handover](../PERFORMANCE_HANDOVER.md) · [Ranked gameplay and asset proposals](../FUTURE.md#ranked-gameplay-and-asset-proposals)
+Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centered target scans, and Peace invalidates cached hostiles. Lighting submits its palette on phase transitions and uses a smaller sky radiance map. The stress runs improved while remaining above the 16.7 ms rendered-frame budget. Draw and shadow passes, crowded movement, and worker job allocation are the next measured areas. [Results and reproduction](../PERFORMANCE.md) · [Performance plan and handover](pre-v1/PERFORMANCE_HANDOVER.md) · [Ranked gameplay and asset proposals](pre-v1/FUTURE.md#ranked-gameplay-and-asset-proposals)
 
 ---
 
@@ -1782,25 +1782,25 @@ Imported human rigs skip hidden procedural poses, Guard Base reuses camp-centere
 
 **Closed.** The overhaul plan is now the execution queue. This section records how Phase 10 ended. [Resume development](#resume-development)
 
-Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](../ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](../FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](../PERFORMANCE_HANDOVER.md).
+Full scope, owned files, acceptance criteria, and verification gates live in [docs/ROADMAP.md](pre-v1/ROADMAP.md#phase-10-next-execution-queue-slices-10a10c), [docs/FUTURE.md](pre-v1/FUTURE.md#phase-10a-gameplay--world-map-follow-ups), and [docs/PERFORMANCE_HANDOVER.md](pre-v1/PERFORMANCE_HANDOVER.md).
 
-Phase 10A, the Phase 10B trials, and the Phase 10C asset promotions are complete. The Windows candidate exists. The 10C-4 sign-off still requires a clean release gate. [Phase 10C](../ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+Phase 10A, the Phase 10B trials, and the Phase 10C asset promotions are complete. The Windows candidate exists. The 10C-4 sign-off still requires a clean release gate. [Phase 10C](pre-v1/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 | Track | Slice | Summary | Primary Spec |
 | :--- | :--- | :--- | :--- |
-| **10A** | `10A-1` | **Completed.** **Rally Squad** on the World Map assigns Hold destinations and a temporary regroup window. Live traversal, truce, replacement, and save/load checks passed. | [Roadmap](../ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Rally verifier](../../scripts/tools/verify_warband_rally.gd) |
-| **10A** | `10A-2` | **Completed.** Fields & Herds shows assignments and blocked approaches. Workforce shows current jobs, waits, and cargo. Farmers take expiring claims, and Food in transit survives reload. | [Roadmap](../ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Crop job verifier](../../scripts/tools/verify_farming_taming.gd) |
-| **10A** | `10A-3` | **Completed.** Bows and javelins have distinct release streaks. Landed heavy strikes show a ground ring. The cues are audible at command zoom. | [Roadmap](../ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Battle frame comparison](PERFORMANCE_PRE_O11.md#command-zoom-combat-cues) |
-| **10A** | `10A-4` | **Completed.** Place the weir across either riverbank with ford clearance. Builders and Foragers work from dry ground. Food hauls and weir damage survive reload. | [Roadmap](../ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Weir verifier](../../scripts/tools/verify_river_fish_weir.gd) |
-| **10A** | `10A-5` | **Completed.** Optional scouting shroud covers the World Map and Valley Radar. Awakening and Pause Settings control it. Discoveries persist across quick load and Continue. | [Roadmap](../ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Fog verifier](../../scripts/tools/verify_map_fog.gd) |
+| **10A** | `10A-1` | **Completed.** **Rally Squad** on the World Map assigns Hold destinations and a temporary regroup window. Live traversal, truce, replacement, and save/load checks passed. | [Roadmap](pre-v1/ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Rally verifier](../../scripts/tools/verify_warband_rally.gd) |
+| **10A** | `10A-2` | **Completed.** Fields & Herds shows assignments and blocked approaches. Workforce shows current jobs, waits, and cargo. Farmers take expiring claims, and Food in transit survives reload. | [Roadmap](pre-v1/ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Crop job verifier](../../scripts/tools/verify_farming_taming.gd) |
+| **10A** | `10A-3` | **Completed.** Bows and javelins have distinct release streaks. Landed heavy strikes show a ground ring. The cues are audible at command zoom. | [Roadmap](pre-v1/ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Battle frame comparison](PERFORMANCE_PRE_O11.md#command-zoom-combat-cues) |
+| **10A** | `10A-4` | **Completed.** Place the weir across either riverbank with ford clearance. Builders and Foragers work from dry ground. Food hauls and weir damage survive reload. | [Roadmap](pre-v1/ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Weir verifier](../../scripts/tools/verify_river_fish_weir.gd) |
+| **10A** | `10A-5` | **Completed.** Optional scouting shroud covers the World Map and Valley Radar. Awakening and Pause Settings control it. Discoveries persist across quick load and Continue. | [Roadmap](pre-v1/ROADMAP.md#slice-10a--gameplay--world-map-follow-ups) · [Fog verifier](../../scripts/tools/verify_map_fog.gd) |
 | **10B** | `10B-1` | **Rolled back.** The lateral approach reduced failed requests and passed the focused gameplay checks. Native movement and scene tick gains failed to repeat. | [Matched results](PERFORMANCE_PRE_O11.md#10b-1-lateral-guard-base-approach) |
 | **10B** | `10B-2` | **Retained.** Distant off-camera `AnimationPlayer` pose cadence trial. Native pose sampling and off-camera frame gains repeated. On-camera frame timing was mixed. The focused playback, visual, and roster checks passed. | [Matched results](PERFORMANCE_PRE_O11.md#10b-2-distant-off-camera-pose-cadence) |
 | **10B** | `10B-3` | **Kept stock.** Both variants missed the off-camera frame-time gate. The 75 m cap removed a visible distant shadow. Two cascades showed detached, blocky silhouettes during camera movement. | [Matched results](PERFORMANCE_PRE_O11.md#10b-3-directional-shadow-distance-and-cascades) |
 | **10B** | `10B-4` | **Retained.** The largest active group fell from 30 workers to seven, and deliveries rose from 10 to 35 Wood and from 0 to 12.5 Food. | [Matched results](PERFORMANCE_PRE_O11.md#10b-4-settlement-gatherer-target-allocation) |
-| **10C** | `10C-1` | **Completed.** Embercrest Velociraptor hunts in the expanded valley and Sandjaw Tyrannosaurus is the Tier V Arena opponent. | [Decision and verification](../ROADMAP.md#10c-1-dinosaur-encounters) |
-| **10C** | `10C-2` | **Completed.** Antler Beacons mark a ford and the Obsidian Cache grants a one-time reward of 16 Flint on the northwestern cave approach. | [Decision and verification](../ROADMAP.md#10c-2-wildcard-landmarks) |
-| **10C** | `10C-3` | **Completed.** Use the imported four-stage Arena, mounted brazier effects, and open navigation through the ring after reload. | [Decision and verification](../ROADMAP.md#10c-3-blood-pit-arena) |
-| **10C** | `10C-4` | **RC2 smoke passed.** The local template cleared skeleton teardown. Five clean 1600×900 reruns at default graphics settings remain open. | [RC2 and release gate](../ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) |
+| **10C** | `10C-1` | **Completed.** Embercrest Velociraptor hunts in the expanded valley and Sandjaw Tyrannosaurus is the Tier V Arena opponent. | [Decision and verification](pre-v1/ROADMAP.md#10c-1-dinosaur-encounters) |
+| **10C** | `10C-2` | **Completed.** Antler Beacons mark a ford and the Obsidian Cache grants a one-time reward of 16 Flint on the northwestern cave approach. | [Decision and verification](pre-v1/ROADMAP.md#10c-2-wildcard-landmarks) |
+| **10C** | `10C-3` | **Completed.** Use the imported four-stage Arena, mounted brazier effects, and open navigation through the ring after reload. | [Decision and verification](pre-v1/ROADMAP.md#10c-3-blood-pit-arena) |
+| **10C** | `10C-4` | **RC2 smoke passed.** The local template cleared skeleton teardown. Five clean 1600×900 reruns at default graphics settings remain open. | [RC2 and release gate](pre-v1/ROADMAP.md#10c-4-rc2-template-and-renderer-qualification) |
 
 ---
 
@@ -1819,6 +1819,6 @@ Phase 10A, the Phase 10B trials, and the Phase 10C asset promotions are complete
    - Always run Godot Forward+ probes with a **fresh isolated temp directory** for `$env:APPDATA` and `$env:CHRIST_FALLOW_QA_APPDATA` (never pollute real user `APPDATA` or write temp files into the repo).
    - Never run multiple Forward+ Godot instances simultaneously on Intel UHD 620 (run sequentially to prevent GPU timeouts/flakes).
    - After modifying any `.glb` or Blender script, run `& $godot --headless --editor --path (Get-Location).Path --import` before running Forward+ checks.
-   - Run the applicable [roadmap verification commands](../ROADMAP.md#verification-gate-commands-windows-powershell). Require exit `0`, explicit pass or completion markers, and zero script, parse or shader errors. Record renderer or teardown diagnostics with the applicable host, driver, and case.
+   - Run the applicable [roadmap verification commands](pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell). Require exit `0`, explicit pass or completion markers, and zero script, parse or shader errors. Record renderer or teardown diagnostics with the applicable host, driver, and case.
 4. **Documentation sync:**
    - Keep `docs/ROADMAP.md`, `docs/FUTURE.md`, `AGENTS.md`, `README.md`, `tools/assets/OVERHAUL.md`, and `tools/assets/CATALOG.md` updated in the same commit as the slice they describe, and verify `0` broken local links or `#heading` anchors.

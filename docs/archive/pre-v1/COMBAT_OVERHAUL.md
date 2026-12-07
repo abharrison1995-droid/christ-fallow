@@ -2,7 +2,7 @@
 
 > **Status: Implemented** — Completed on local `overhaul` immediately after [Phase O17 — Opening & Feral Recruitment Overhaul](OPENING_OVERHAUL.md). Next: [Phase O14 — The Living Tribe](LIVING_TRIBE.md) and [Phase O15–O16 — Living Valley](LIVING_VALLEY.md). Builds directly atop O5 (hit zones, wounds, ragdolls, Layout B chieftain combat), O11 (mounted combat), and O13 (voices and weapon knockback).
 
-**Companion specs:** [Opening & Feral Recruitment Overhaul (O17)](OPENING_OVERHAUL.md) · [Overhaul Plan](OVERHAUL_PLAN.md) · [Performance Baseline](PERFORMANCE.md)
+**Companion specs:** [Opening & Feral Recruitment Overhaul (O17)](OPENING_OVERHAUL.md) · [Overhaul Plan](OVERHAUL_PLAN.md) · [Performance Baseline](../../PERFORMANCE.md)
 
 ---
 
@@ -43,7 +43,7 @@ Phase O5 gave Christ Fallow directional chieftain combat, posed weapon sweeps, a
 
 ## 4. Pillar 2 — Combat Footwork, Spacing & Engagement Slots
 
-Replaces straight-line "walk directly at target center" steering in [`melee_approach.gd`](../scripts/entities/melee_approach.gd) and [`unit_combat_ai.gd`](../scripts/entities/unit_combat_ai.gd):
+Replaces straight-line "walk directly at target center" steering in [`melee_approach.gd`](../../../scripts/entities/melee_approach.gd) and [`unit_combat_ai.gd`](../../../scripts/entities/unit_combat_ai.gd):
 - **Engagement Slots (No Clump Stacking):** Each engaged target exposes radial engagement slots around its perimeter so attackers naturally fan out and flank instead of stacking on one vector. Units waiting for an open slot circle slightly outside reach rather than pushing blindly into allies' backs.
 - **Weapon-Reach Spacing:** Fighters maintain a preferred combat band suited to their weapon (Spearmen hold further out at spear tip range; Club/Knife fighters press inside reach).
 - **Active Exchanges & Micro-Movement:**
@@ -92,5 +92,5 @@ Upgrades Archers and Javelineers so ranged support feels purposeful and readable
 
 - **New / Expanded Verifiers:**
   - `verify_tactical_combat.gd` (new): Tests NPC block activation, stamina drain & guard break, parry counter window, engagement-slot spread (no straight-line stacking), lateral footwork/reach spacing, stun trigger + stun-immunity cooldown, and ranged back-line lane/skirmish behavior.
-  - Regression coverage across [`verify_npc_melee.gd`](../scripts/tools/verify_npc_melee.gd), [`verify_chieftain_combat.gd`](../scripts/tools/verify_chieftain_combat.gd), [`verify_downed_combat.gd`](../scripts/tools/verify_downed_combat.gd), [`verify_combat_feedback.gd`](../scripts/tools/verify_combat_feedback.gd), [`verify_projectile_impacts.gd`](../scripts/tools/verify_projectile_impacts.gd), [`verify_arena_trials.gd`](../scripts/tools/verify_arena_trials.gd), and [`verify_mounted_units.gd`](../scripts/tools/verify_mounted_units.gd).
+  - Regression coverage across [`verify_npc_melee.gd`](../../../scripts/tools/verify_npc_melee.gd), [`verify_chieftain_combat.gd`](../../../scripts/tools/verify_chieftain_combat.gd), [`verify_downed_combat.gd`](../../../scripts/tools/verify_downed_combat.gd), [`verify_combat_feedback.gd`](../../../scripts/tools/verify_combat_feedback.gd), [`verify_projectile_impacts.gd`](../../../scripts/tools/verify_projectile_impacts.gd), [`verify_arena_trials.gd`](../../../scripts/tools/verify_arena_trials.gd), and [`verify_mounted_units.gd`](../../../scripts/tools/verify_mounted_units.gd).
   - Matched `benchmark_campaign_frames.gd` foot and mounted `battle-30` runs confirming no frame-time regression.

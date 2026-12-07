@@ -1,8 +1,8 @@
 # Asset overhaul and combat design
 
-The goal is recognizable silhouettes at normal gameplay zoom, reusable rigs and kits, and consistent rules for how units and structures take damage. [The catalog](CATALOG.md) maps the current assets and sources. The [development notes](../../docs/FUTURE.md) cover the expanded valley, World Map, and farm structures.
+The goal is recognizable silhouettes at normal gameplay zoom, reusable rigs and kits, and consistent rules for how units and structures take damage. [The catalog](CATALOG.md) maps the current assets and sources. The [development notes](../../docs/archive/pre-v1/FUTURE.md) cover the expanded valley, World Map, and farm structures.
 
-**Updated 23 November 2026.** The Blood-Pit Arena is the sixteenth imported building. Phase 10C also promoted two dinosaur rigs and two wildcard landmarks. The Windows release export is next. [Asset integration queue](../../docs/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
+**Updated 23 November 2026.** The Blood-Pit Arena is the sixteenth imported building. Phase 10C also promoted two dinosaur rigs and two wildcard landmarks. The Windows release export is next. [Asset integration queue](../../docs/archive/pre-v1/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
 ## Asset rollout
 
@@ -42,7 +42,7 @@ Batch 4 completed all **42 lineage body GLBs**, up from nine before the rollout.
 
 For Batches 1–4, use the shared 17-bone skeleton, compatible rest transforms, nine clips, and `FactionTrim`. Select the child body from age and gender and use a stable choice based on the saved unit ID for adults. Check that reload and role changes keep the same body, that growing up picks the expected adult body, and that older saves still load. Exercise the normal roster and `--procedural-roster`. Capture each lineup at a shared camera distance with the PSX filter enabled. [Generator](generate_crag_born.py) · [Runtime selection](../../scripts/entities/human_unit.gd) · [Lineage verifier](../../scripts/tools/verify_skinned_lineages.gd)
 
-For every batch, stage the exports with Blender 4.5 LTS, import them into Godot 4.3, run the relevant Forward+ probes with isolated saves, and inspect captures before promoting the batch. Make one verified checkpoint per batch and update the catalog with the production paths. [Generation and review workflow](README.md) · [Verification commands](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell)
+For every batch, stage the exports with Blender 4.5 LTS, import them into Godot 4.3, run the relevant Forward+ probes with isolated saves, and inspect captures before promoting the batch. Make one verified checkpoint per batch and update the catalog with the production paths. [Generation and review workflow](README.md) · [Verification commands](../../docs/archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ### Building batches
 
@@ -75,11 +75,11 @@ Batches 13–14 add **four wildlife GLBs**, completing imported coverage for all
 
 Capture all four at the same gameplay camera distance. Check species spawning and save/load in both valley layouts, then record the live animation and hit-volume probes. [Valley assets verifier](../../scripts/tools/verify_valley_assets.gd) · [Farming verifier](../../scripts/tools/verify_farming_taming.gd) · [Campaign save verifier](../../scripts/tools/verify_campaign_save.gd)
 
-Phase 10C-1 placed one standard Embercrest in the expanded valley and used the compact Sandjaw for Tier V. The compact rig fits the opening lineup when placed 1.55 m from the centre. Both use the original GLBs and their signature clips with species-specific capsules and frontal attack windows. Sandjaw adds a head volume for swept projectiles. [Live wildlife catalog](CATALOG.md#valley-scenery-and-wildlife) · [10C-1 decision](../../docs/ROADMAP.md#10c-1-dinosaur-encounters)
+Phase 10C-1 placed one standard Embercrest in the expanded valley and used the compact Sandjaw for Tier V. The compact rig fits the opening lineup when placed 1.55 m from the centre. Both use the original GLBs and their signature clips with species-specific capsules and frontal attack windows. Sandjaw adds a head volume for swept projectiles. [Live wildlife catalog](CATALOG.md#valley-scenery-and-wildlife) · [10C-1 decision](../../docs/archive/pre-v1/ROADMAP.md#10c-1-dinosaur-encounters)
 
 ### Wildcard model round
 
-The numbered PSX sheets show the six prototypes at gameplay scale and close range. Phase 10A-4 shipped the four-stage Fish Weir and shoreline harvest loop. Phase 10C-2 promoted the original Antler Beacon and Obsidian Cache GLBs as permanent waymarks and a one-use reward in the expanded valley. Mossback Ibex, Shell Courier Kit, and Mammoth-Bone Sled remain staged for future work on animal rigs, diplomatic attachments, and towing. [Wildcard review](examples/WILDCARD.md) · [Weir export](README.md#river-fish-weir) · [10C-2 decision](../../docs/ROADMAP.md#10c-2-wildcard-landmarks)
+The numbered PSX sheets show the six prototypes at gameplay scale and close range. Phase 10A-4 shipped the four-stage Fish Weir and shoreline harvest loop. Phase 10C-2 promoted the original Antler Beacon and Obsidian Cache GLBs as permanent waymarks and a one-use reward in the expanded valley. Mossback Ibex, Shell Courier Kit, and Mammoth-Bone Sled remain staged for future work on animal rigs, diplomatic attachments, and towing. [Wildcard review](examples/WILDCARD.md) · [Weir export](README.md#river-fish-weir) · [10C-2 decision](../../docs/archive/pre-v1/ROADMAP.md#10c-2-wildcard-landmarks)
 
 Author assets against scale and attachment contracts, and stage changes through Blender generation, clean Godot import, Forward+ captures, and a live test scene. Keep appearance choices out of balance calculations. When a visual needs different gameplay bounds, tune the collider and hit volume deliberately.
 
@@ -134,7 +134,7 @@ The Stalker gets additional reach with bows and javelins. Custom weapons can ove
 ### Proposed damage review
 
 1. **Verified.** Golden cases lock down leader cleave, ranged damage and projectile attribution, unarmed self-defense, Brutes against buildings, and blessing damage. The ordinary boar retains full incoming damage. [Campaign save and combat verifier](../../scripts/tools/verify_campaign_save.gd)
-2. **Delivered foundations.** Refactor passes moved stat derivation and attack execution into `UnitStats` and `UnitCombatAI`. Phase 7 added weapon reach, cooldown, projectile, and damage settings. Attack contact and animation timing remain candidates for a later review. [Refactor](../../docs/REFACTOR.md) · [Gear and combat audit](../../docs/ROADMAP.md#first-person-and-phases-79-audit)
+2. **Delivered foundations.** Refactor passes moved stat derivation and attack execution into `UnitStats` and `UnitCombatAI`. Phase 7 added weapon reach, cooldown, projectile, and damage settings. Attack contact and animation timing remain candidates for a later review. [Refactor](../../docs/REFACTOR.md) · [Gear and combat audit](../../docs/archive/pre-v1/ROADMAP.md#first-person-and-phases-79-audit)
 3. Check animation contact and projectile impact against actual hit volumes. Leader javelin now scales off `ranged_attack_damage * 1.25` (with `VALK_TOR` `+25%` or daytime `SOL_KAR` `+20%`), and projectile collision uses swept segment checks against target hit radii. Test small and large bodies, long walls, and attacks through the gate opening before changing hit volumes.
 4. **Slateback armor verified.** Its plates reduce a 12-point hit to 8.4 HP. Reedjaw’s 0.16 s wind-up gives the target time to leave reach, and arrows above its low body can miss. Equal-gear duels, focus fire, and structure break times remain future balance work. [Valley asset verifier](../../scripts/tools/verify_valley_assets.gd)
 

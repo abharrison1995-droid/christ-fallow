@@ -1,6 +1,6 @@
 # Overhaul asset brief
 
-**Status: ready to hand to the asset agent, 24 November 2026.** This brief covers asset batches A1–A8 in the [overhaul plan](../../docs/OVERHAUL_PLAN.md#o8--asset-addition-and-overhaul-gallery-ga), plus the building dressing kits for [O9](../../docs/OVERHAUL_PLAN.md#o9--building-overhaul-gallery-gb). Nothing listed here has been produced yet.
+**Status: ready to hand to the asset agent, 24 November 2026.** This brief covers asset batches A1–A8 in the [overhaul plan](../../docs/archive/pre-v1/OVERHAUL_PLAN.md#o8--asset-addition-and-overhaul-gallery-ga), plus the building dressing kits for [O9](../../docs/archive/pre-v1/OVERHAUL_PLAN.md#o9--building-overhaul-gallery-gb). Nothing listed here has been produced yet.
 
 ## Branch and ownership
 
@@ -13,8 +13,8 @@
 ## Read first
 
 1. [AGENTS.md](../../AGENTS.md), especially the asset toolchain and GLB contract invariants.
-2. The [overhaul plan](../../docs/OVERHAUL_PLAN.md): the working rules, approval galleries, O8, and O9.
-3. The decision records in [CURRENT_FEATURES.md](../../docs/CURRENT_FEATURES.md#overhaul-discovery): World decisions 13, 14, 19, 24, 31, 34, 36, and 41; Progression decisions 14, 24, and 25; and the Combat decisions on wildlife zones, armour, and wounds.
+2. The [overhaul plan](../../docs/archive/pre-v1/OVERHAUL_PLAN.md): the working rules, approval galleries, O8, and O9.
+3. The decision records in [CURRENT_FEATURES.md](../../docs/archive/pre-v1/CURRENT_FEATURES.md#overhaul-discovery): World decisions 13, 14, 19, 24, 31, 34, 36, and 41; Progression decisions 14, 24, and 25; and the Combat decisions on wildlife zones, armour, and wounds.
 4. The [pipeline guide](README.md) and [catalog](CATALOG.md) for the existing generators and coverage.
 
 ## Toolchain

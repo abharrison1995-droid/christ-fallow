@@ -1,8 +1,8 @@
 # Christ Fallow — Overhaul Implementation Plan
 
-**Status: O0–O18 core overhaul and Living World phases are complete on `overhaul` and packaged as `O16-rc1` (Windows x64, 2 December 2026).** Completed phases: O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), [O4a](#o4a--progression-rules) (`overhaul-o4a`), [O4b](#o4b--world-economy) (`overhaul-o4b`), [O5](#o5--combat-overhaul) (`overhaul-o5`, `C6` 60 fps battle gate), [O6](#o6--map-ui) (`overhaul-o6`), [O7](#o7--world-systems-and-content) (`overhaul-o7`), [VS](#vs--vertical-slice-gate-gv), [O8](#o8--asset-addition-and-overhaul-gallery-ga), [O9](#o9--building-overhaul-gallery-gb), [O10](#o10--world-dressing-gate-g3) (`overhaul-o10`, Gate G3 approved with owner-accepted W30 exception), [O11](#o11--mounted-units) (`20cf8d1`, GA/GB approved), [O12](#o12--integration-and-release) (`O12-rc1`), [O17](#o17--opening--feral-recruitment-overhaul) (`4518743`), [O18](#o18--tactical-combat-overhaul) (`6af7608`, `O18-rc1`), [O14](#o14--the-living-tribe) (`O14A–O14E` in `f37e0f1`), [O15](#o15--the-living-valley) (`4736b88`), and [O16](#o16--the-living-wilderness) (`cc3619a`, `O16-rc1`). Follow-up expansion tracks (`O14F` Generations/Profiles/Households, O16 Weather/Rain & Wilderness depth, O18 Slingers, Codex regional assets + `GA-L`/`GA-C` Blender clips, UI modals, and 60-day soak verification) are tracked in [HANDOFF.md](HANDOFF.md#resume-development).
+**Status: O0–O18 core overhaul and Living World phases are complete on `overhaul` and packaged as `O16-rc1` (Windows x64, 2 December 2026).** Completed phases: O0 (`overhaul-o0`), [O1](#o1--world-layout-sketch-gate-g1), [O2](#o2--terrain-navigation-and-camera-engine), [O3](#o3--playable-blockout-gate-g2) (`overhaul-o3`, Gate G2 approved), [O13](#o13--caveman-voices-and-weapon-knockback), [O4a](#o4a--progression-rules) (`overhaul-o4a`), [O4b](#o4b--world-economy) (`overhaul-o4b`), [O5](#o5--combat-overhaul) (`overhaul-o5`, `C6` 60 fps battle gate), [O6](#o6--map-ui) (`overhaul-o6`), [O7](#o7--world-systems-and-content) (`overhaul-o7`), [VS](#vs--vertical-slice-gate-gv), [O8](#o8--asset-addition-and-overhaul-gallery-ga), [O9](#o9--building-overhaul-gallery-gb), [O10](#o10--world-dressing-gate-g3) (`overhaul-o10`, Gate G3 approved with owner-accepted W30 exception), [O11](#o11--mounted-units) (`20cf8d1`, GA/GB approved), [O12](#o12--integration-and-release) (`O12-rc1`), [O17](#o17--opening--feral-recruitment-overhaul) (`4518743`), [O18](#o18--tactical-combat-overhaul) (`6af7608`, `O18-rc1`), [O14](#o14--the-living-tribe) (`O14A–O14E` in `f37e0f1`), [O15](#o15--the-living-valley) (`4736b88`), and [O16](#o16--the-living-wilderness) (`cc3619a`, `O16-rc1`). Follow-up expansion tracks (`O14F` Generations/Profiles/Households, O16 Weather/Rain & Wilderness depth, O18 Slingers, Codex regional assets + `GA-L`/`GA-C` Blender clips, UI modals, and 60-day soak verification) are tracked in [HANDOFF.md](../../HANDOFF.md#resume-development).
 
-The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../AGENTS.md) · [Roadmap](ROADMAP.md)
+The plan turns the four confirmed interviews and three added phase requirements into ordered, verifiable work. [Overhaul brief](CURRENT_FEATURES.md#overhaul-discovery) · [Agent guide](../../../AGENTS.md) · [Roadmap](ROADMAP.md)
 
 ## Decision references
 
@@ -32,11 +32,11 @@ The overhaul is complete when every gate below passes and the owner has approved
 
 ## Working rules
 
-- Follow the [continuation protocol](ROADMAP.md#agentic-continuation-protocol) and the [engineering conventions](../AGENTS.md#godot-43--repo-engineering-conventions). Use preloaded helpers without `class_name`, explicit types on `Variant` reads, and `remove_child` before `queue_free`.
-- Each phase ends with a committed checkpoint, a recorded verification command, and its result. Throwaway spikes stay on their own branches. Only the measured outcome and the decision are recorded in [PERFORMANCE.md](PERFORMANCE.md).
-- Keep proposed work and verified results visibly separate in every plan document. When a phase changes a player entry point or moves a responsibility, update [AGENTS.md](../AGENTS.md) in the same change.
-- Use the new save version only. Each new persistent field gets validation in [CampaignSave](../scripts/core/campaign_save.gd) and a missing-field default, so saves taken during the overhaul keep loading as fields are added. The expected fields are listed under [version 5 save fields](#version-5-save-fields).
-- **Branch ownership.** Gameplay work lands on `overhaul`. A parallel asset agent works on `overhaul-assets`, cut from `overhaul`, and owns `assets/`, `tools/assets/`, `tools/audio/`, and the asset documents. It never edits `scripts/`, scenes, or gameplay data. Owner-approved asset batches merge into `overhaul` at phase checkpoint tags. [Asset brief](../tools/assets/OVERHAUL_ASSET_BRIEF.md)
+- Follow the [continuation protocol](ROADMAP.md#agentic-continuation-protocol) and the [engineering conventions](../../../AGENTS.md#godot-43--repo-engineering-conventions). Use preloaded helpers without `class_name`, explicit types on `Variant` reads, and `remove_child` before `queue_free`.
+- Each phase ends with a committed checkpoint, a recorded verification command, and its result. Throwaway spikes stay on their own branches. Only the measured outcome and the decision are recorded in [PERFORMANCE.md](../../PERFORMANCE.md).
+- Keep proposed work and verified results visibly separate in every plan document. When a phase changes a player entry point or moves a responsibility, update [AGENTS.md](../../../AGENTS.md) in the same change.
+- Use the new save version only. Each new persistent field gets validation in [CampaignSave](../../../scripts/core/campaign_save.gd) and a missing-field default, so saves taken during the overhaul keep loading as fields are added. The expected fields are listed under [version 5 save fields](#version-5-save-fields).
+- **Branch ownership.** Gameplay work lands on `overhaul`. A parallel asset agent works on `overhaul-assets`, cut from `overhaul`, and owns `assets/`, `tools/assets/`, `tools/audio/`, and the asset documents. It never edits `scripts/`, scenes, or gameplay data. Owner-approved asset batches merge into `overhaul` at phase checkpoint tags. [Asset brief](../../../tools/assets/OVERHAUL_ASSET_BRIEF.md)
 - **Test time.** The 20-minute day and long walks make real-time waiting impractical. Verifiers use the O0 time harness to advance game days, and they derive route times from navigation path length. Only a few sample walks run in real time.
 
 ### Approval galleries
@@ -123,79 +123,79 @@ The critical path through O12 runs O0 → O1 → O2 → O3 → VS → O7 → O10
 
 ## O0 — Foundations and spikes
 
-Established the v5 save boundary, time harness, asset contracts, binary budget and five technology spikes. [Phase record](archive/OVERHAUL_O0_O10.md#o0--foundations-and-spikes)
+Established the v5 save boundary, time harness, asset contracts, binary budget and five technology spikes. [Phase record](../OVERHAUL_O0_O10.md#o0--foundations-and-spikes)
 
 ## O1 — World layout sketch (Gate G1)
 
-Approved Crown Ridges at G1 with authored regions, roads, sites and multiple routes. [Phase record](archive/OVERHAUL_O0_O10.md#o1--world-layout-sketch-gate-g1)
+Approved Crown Ridges at G1 with authored regions, roads, sites and multiple routes. [Phase record](../OVERHAUL_O0_O10.md#o1--world-layout-sketch-gate-g1)
 
 ## O2 — Terrain, navigation and camera engine
 
-Delivered the baked heightfield, streamed terrain, portal navigation and live grounding. [Phase record](archive/OVERHAUL_O0_O10.md#o2--terrain-navigation-and-camera-engine)
+Delivered the baked heightfield, streamed terrain, portal navigation and live grounding. [Phase record](../OVERHAUL_O0_O10.md#o2--terrain-navigation-and-camera-engine)
 
 ## O3 — Playable blockout (Gate G2)
 
-Approved the playable Crown Ridges blockout at G2 and measured the timed roads. [Phase record](archive/OVERHAUL_O0_O10.md#o3--playable-blockout-gate-g2)
+Approved the playable Crown Ridges blockout at G2 and measured the timed roads. [Phase record](../OVERHAUL_O0_O10.md#o3--playable-blockout-gate-g2)
 
 ## VS — Vertical slice (Gate GV)
 
-Approved the staged GV review and integrated the qualified runtime assets. [Phase record](archive/OVERHAUL_O0_O10.md#vs--vertical-slice-gate-gv)
+Approved the staged GV review and integrated the qualified runtime assets. [Phase record](../OVERHAUL_O0_O10.md#vs--vertical-slice-gate-gv)
 
 ## O4a — Progression rules
 
-Shipped the campaign clock, XP, building gates, upkeep, growth and riding progression. [Phase record](archive/OVERHAUL_O0_O10.md#o4a--progression-rules)
+Shipped the campaign clock, XP, building gates, upkeep, growth and riding progression. [Phase record](../OVERHAUL_O0_O10.md#o4a--progression-rules)
 
 ## O4b — World economy
 
-Shipped regional resources, outposts, travelling groups, distance rings and distant colony simulation. [Phase record](archive/OVERHAUL_O0_O10.md#o4b--world-economy)
+Shipped regional resources, outposts, travelling groups, distance rings and distant colony simulation. [Phase record](../OVERHAUL_O0_O10.md#o4b--world-economy)
 
 ## O5 — Combat overhaul
 
-Shipped the combat model, wound feedback and Layout B controls and passed the C6 battle gate. [Phase record](archive/OVERHAUL_O0_O10.md#o5--combat-overhaul)
+Shipped the combat model, wound feedback and Layout B controls and passed the C6 battle gate. [Phase record](../OVERHAUL_O0_O10.md#o5--combat-overhaul)
 
 ## O6 — Map UI
 
-Shipped the World Map, Valley Radar, fog, routes, waypoint, auto-travel and Rally integration. [Phase record](archive/OVERHAUL_O0_O10.md#o6--map-ui)
+Shipped the World Map, Valley Radar, fog, routes, waypoint, auto-travel and Rally integration. [Phase record](../OVERHAUL_O0_O10.md#o6--map-ui)
 
 ## O7 — World systems and content
 
-Shipped seeded placements, shrines, landmarks, apexes and road effects. [Phase record](archive/OVERHAUL_O0_O10.md#o7--world-systems-and-content)
+Shipped seeded placements, shrines, landmarks, apexes and road effects. [Phase record](../OVERHAUL_O0_O10.md#o7--world-systems-and-content)
 
 ## O8 — Asset addition and overhaul (Gallery GA)
 
-Approved the O8 terrain prop sets and crossings and integrated them into the eight environments. [Phase record](archive/OVERHAUL_O0_O10.md#o8--asset-addition-and-overhaul-gallery-ga)
+Approved the O8 terrain prop sets and crossings and integrated them into the eight environments. [Phase record](../OVERHAUL_O0_O10.md#o8--asset-addition-and-overhaul-gallery-ga)
 
 ## O9 — Building overhaul (Gallery GB)
 
-Approved the lineage and region variants across all 17 building families at Gate GB. [Phase record](archive/OVERHAUL_O0_O10.md#o9--building-overhaul-gallery-gb)
+Approved the lineage and region variants across all 17 building families at Gate GB. [Phase record](../OVERHAUL_O0_O10.md#o9--building-overhaul-gallery-gb)
 
 ## O10 — World dressing (Gate G3)
 
-Approved “Waymarks and Weather” at G3. Travel passed W30, with owner exceptions for settlement and battle. [Phase record](archive/OVERHAUL_O0_O10.md#o10--world-dressing-gate-g3)
+Approved “Waymarks and Weather” at G3. Travel passed W30, with owner exceptions for settlement and battle. [Phase record](../OVERHAUL_O0_O10.md#o10--world-dressing-gate-g3)
 
 ## O11 — Mounted units
 
 **Goal.** Add mounted warriors and extend the player’s riding progression (P26).
 
-**Owner direction (26 November 2026; Triceratops update 1 December 2026).** Build on the current Deer, Tusked Boar, and Woolly Mammoth rides. Add a Triceratops as the next ground mount after Mammoth, followed by a flying mount. The [Triceratops model examples](../tools/assets/examples/DINOSAURS.md) provide visual reference only—the Triceratops rig, skin weights, and leg articulation must be overhauled for Gallery GA to fix its stiff legs and poor movement.
+**Owner direction (26 November 2026; Triceratops update 1 December 2026).** Build on the current Deer, Tusked Boar, and Woolly Mammoth rides. Add a Triceratops as the next ground mount after Mammoth, followed by a flying mount. The [Triceratops model examples](../../../tools/assets/examples/DINOSAURS.md) provide visual reference only—the Triceratops rig, skin weights, and leg articulation must be overhauled for Gallery GA to fix its stiff legs and poor movement.
 
 1. Run a short `/grillme` interview with the owner first. Set the two unlock milestones, choose the flying species, and decide which mounts can carry the chieftain or warriors. Cover training and rank, Food upkeep, squad orders and formation, ground navigation, takeoff and landing, and how charges interact with momentum, zones, and armour.
 2. Implement on top of the O5 combat model and the O4b economy. Record the decisions in the brief.
 
-**Status (30 November 2026).** The owner answered the interview and approved the [design](O11_DESIGN.md). Steps 1 and 2 are merged into `overhaul` at `18d9766`. Step 3 adds Triceratops as a Level 12 ground mount, two wild flyer species and v5 livestock IDs. Step 4 adds warrior bonds, riding drill and midnight mount rations. Step 5 adds the Riders squad on key `7`, wedge formations, Charge runs and mounted steering. Step 6 adds the large-mount route layer and its slope, wade and gate limits. Step 7 adds saddle combat, gallop, mount hits, mount death, trample and the horn charge. Step 8 adds the Sky Roost and chieftain flight in both points of view. Step 9 adds sky scouts, rival air scouts and mount healing. Step 10 adds rival and off-camera cavalry. Step 11 checks every mounted record on save and load. Step 12 adds the mounted battle and travel benchmarks and the mounted optimisation. Travel passes. The mounted battle misses 60 fps. The owner still decides on that miss, the pacing rerun, the GA and GB reviews and exit approval. [Step 3 checks](HANDOFF.md#o11-step-3-checks) · [Step 4 checks](HANDOFF.md#o11-step-4-checks) · [Step 5 checks](HANDOFF.md#o11-step-5-checks) · [Step 6 checks](HANDOFF.md#o11-step-6-checks) · [Step 7 checks](HANDOFF.md#o11-step-7-checks) · [Step 8 checks](HANDOFF.md#o11-step-8-checks) · [Step 9 checks](HANDOFF.md#o11-step-9-checks) · [Step 10 checks](HANDOFF.md#o11-step-10-checks) · [Step 11 checks](HANDOFF.md#o11-step-11-checks) · [Step 12 checks](HANDOFF.md#o11-step-12-checks)
+**Status (30 November 2026).** The owner answered the interview and approved the [design](O11_DESIGN.md). Steps 1 and 2 are merged into `overhaul` at `18d9766`. Step 3 adds Triceratops as a Level 12 ground mount, two wild flyer species and v5 livestock IDs. Step 4 adds warrior bonds, riding drill and midnight mount rations. Step 5 adds the Riders squad on key `7`, wedge formations, Charge runs and mounted steering. Step 6 adds the large-mount route layer and its slope, wade and gate limits. Step 7 adds saddle combat, gallop, mount hits, mount death, trample and the horn charge. Step 8 adds the Sky Roost and chieftain flight in both points of view. Step 9 adds sky scouts, rival air scouts and mount healing. Step 10 adds rival and off-camera cavalry. Step 11 checks every mounted record on save and load. Step 12 adds the mounted battle and travel benchmarks and the mounted optimisation. Travel passes. The mounted battle misses 60 fps. The owner still decides on that miss, the pacing rerun, the GA and GB reviews and exit approval. [Step 3 checks](HANDOFF_O11_O18.md#o11-step-3-checks) · [Step 4 checks](HANDOFF_O11_O18.md#o11-step-4-checks) · [Step 5 checks](HANDOFF_O11_O18.md#o11-step-5-checks) · [Step 6 checks](HANDOFF_O11_O18.md#o11-step-6-checks) · [Step 7 checks](HANDOFF_O11_O18.md#o11-step-7-checks) · [Step 8 checks](HANDOFF_O11_O18.md#o11-step-8-checks) · [Step 9 checks](HANDOFF_O11_O18.md#o11-step-9-checks) · [Step 10 checks](HANDOFF_O11_O18.md#o11-step-10-checks) · [Step 11 checks](HANDOFF_O11_O18.md#o11-step-11-checks) · [Step 12 checks](HANDOFF_O11_O18.md#o11-step-12-checks)
 
 **Exit.** The owner approves the mounted design. Verify the new unlock order, ground riding and flight, and warm and cold load of riders and mounted squads.
 
 ## O12 — Integration and release
 
 1. Run the complete verifier suite on the new world in an isolated `APPDATA`, under Forward+, at 1280×720, 1600×900, and 1920×810.
-2. Run every finish-line gate, and record the results in [HANDOFF.md](HANDOFF.md#2-verified-baseline) and [PERFORMANCE.md](PERFORMANCE.md).
-3. Update [README.md](../README.md) controls, [AGENTS.md](../AGENTS.md) routes and invariants, and [FUTURE.md](FUTURE.md).
+2. Run every finish-line gate, and record the results in [HANDOFF.md](HANDOFF_O11_O18.md#2-verified-baseline) and [PERFORMANCE.md](../../PERFORMANCE.md).
+3. Update [README.md](../../../README.md) controls, [AGENTS.md](../../../AGENTS.md) routes and invariants, and [FUTURE.md](FUTURE.md).
 4. Build and qualify a new Windows release candidate with the process used for RC2. [RC2 process](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
 ## O13 — Caveman voices and weapon knockback
 
-Approved the 13 Caveman voice takes and implemented the knockback table. [Phase record](archive/OVERHAUL_O0_O10.md#o13--caveman-voices-and-weapon-knockback)
+Approved the 13 Caveman voice takes and implemented the knockback table. [Phase record](../OVERHAUL_O0_O10.md#o13--caveman-voices-and-weapon-knockback)
 
 ## O17 — Opening & Feral Recruitment Overhaul *(Complete · `4518743`)*
 
@@ -279,8 +279,8 @@ These are the fields expected to be added through the phases. Each needs validat
 
 ## O12 qualification sequence
 
-1. Compare the settlement, battle and travel cases to the merged O10 W30 reference with matched settings. Record the current result and the owner's existing exceptions. Revisit the 20-minute campaign pacing with the new Level 13–14 unlocks. [Performance baseline](PERFORMANCE.md#o10-w30-frame-budget) · [O11 verification](O11_DESIGN.md#verification)
+1. Compare the settlement, battle and travel cases to the merged O10 W30 reference with matched settings. Record the current result and the owner's existing exceptions. Revisit the 20-minute campaign pacing with the new Level 13–14 unlocks. [Performance baseline](../../PERFORMANCE.md#o10-w30-frame-budget) · [O11 verification](O11_DESIGN.md#verification)
 2. Exercise New Game, Continue, Load Game, F9/F10 and Pause → Load Campaign at the release resolutions. Cover pre-mount Crown Ridges v5 saves and warm and cold loads with mounted squads and flyer recovery. Keep the active save intact on an invalid load. Use the HUD entry points and shortcuts for building, arena, scouting and orders. [Verification inventory](ROADMAP.md#verification-gate-commands-windows-powershell)
 3. Verify the campaign scenarios and both UI scales before the Windows package. Qualify the release template and retest the five open default-settings RC2 cases. Record case, revision, command, exit, success marker and diagnostics in the handoff. [RC2 qualification](ROADMAP.md#10c-4-rc2-template-and-renderer-qualification)
 
-[Pre-O0 decisions and completed phase records](archive/OVERHAUL_O0_O10.md#before-o0-starts)
+[Pre-O0 decisions and completed phase records](../OVERHAUL_O0_O10.md#before-o0-starts)

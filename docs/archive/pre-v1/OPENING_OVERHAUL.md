@@ -8,7 +8,7 @@
 
 ## 1. Creative Vision & Motivation
 
-Currently, [`AwakeningGuide`](../scripts/core/awakening_guide.gd) opens by sending the Chieftain straight to three passive wild wanderers who automatically join on proximity (`dist < 4.5 m` in [`unit_combat_ai.gd`](../scripts/entities/unit_combat_ai.gd)) before the player has even gathered a resource or lit a Campfire.
+Currently, [`AwakeningGuide`](../../../scripts/core/awakening_guide.gd) opens by sending the Chieftain straight to three passive wild wanderers who automatically join on proximity (`dist < 4.5 m` in [`unit_combat_ai.gd`](../../../scripts/entities/unit_combat_ai.gd)) before the player has even gathered a resource or lit a Campfire.
 
 **Owner Direction (1 December 2026):** Overhaul the beginning and tutorial flow so the opening feels grounded, exploratory, and earned:
 1. **Solo Exploration & Gathering First:** The Chieftain begins alone—walking around the starting clearing, scouting nearby landmarks/resources, and manually harvesting (`[E]`).
@@ -75,16 +75,16 @@ Replaces the legacy 5-step sequence (`Recruit 3 -> Campfire -> Harvest/Role -> S
 ## 5. System, Save & Verification Impact
 
 - **Affected Runtime Systems:**
-  - [`scripts/core/awakening_guide.gd`](../scripts/core/awakening_guide.gd) — New 5-step solo-first guide, objective beacons, and hints.
-  - [`scripts/entities/unit_combat_ai.gd`](../scripts/entities/unit_combat_ai.gd) & [`scripts/entities/human_unit.gd`](../scripts/entities/human_unit.gd) — Feral wary AI (no flee), food-offering cooldown/roll, subdued/downed capture state, captive tent stay, and resistance-to-recruit tick.
-  - [`scripts/entities/player_controller.gd`](../scripts/entities/player_controller.gd) — `[E]` Offer Food, Carry/Deliver Captive, and Feed/Talk to Captive prompts.
-  - [`scripts/entities/building_entity.gd`](../scripts/entities/building_entity.gd) & [`scripts/core/perk_system.gd`](../scripts/core/perk_system.gd) — Healing Tent / Shaman Shack captive bed capacity and Level 1–2 build availability.
-  - [`scripts/core/colony_upkeep.gd`](../scripts/core/colony_upkeep.gd) — Captive Food upkeep accounting and starvation/release edge rules.
-  - [`scripts/ui/unit_inspector.gd`](../scripts/ui/unit_inspector.gd) & [`scripts/ui/drawers/colony_drawer.gd`](../scripts/ui/drawers/colony_drawer.gd) — Captive status, resistance meter, feeding status, and Release control.
+  - [`scripts/core/awakening_guide.gd`](../../../scripts/core/awakening_guide.gd) — New 5-step solo-first guide, objective beacons, and hints.
+  - [`scripts/entities/unit_combat_ai.gd`](../../../scripts/entities/unit_combat_ai.gd) & [`scripts/entities/human_unit.gd`](../../../scripts/entities/human_unit.gd) — Feral wary AI (no flee), food-offering cooldown/roll, subdued/downed capture state, captive tent stay, and resistance-to-recruit tick.
+  - [`scripts/entities/player_controller.gd`](../../../scripts/entities/player_controller.gd) — `[E]` Offer Food, Carry/Deliver Captive, and Feed/Talk to Captive prompts.
+  - [`scripts/entities/building_entity.gd`](../../../scripts/entities/building_entity.gd) & [`scripts/core/perk_system.gd`](../../../scripts/core/perk_system.gd) — Healing Tent / Shaman Shack captive bed capacity and Level 1–2 build availability.
+  - [`scripts/core/colony_upkeep.gd`](../../../scripts/core/colony_upkeep.gd) — Captive Food upkeep accounting and starvation/release edge rules.
+  - [`scripts/ui/unit_inspector.gd`](../../../scripts/ui/unit_inspector.gd) & [`scripts/ui/drawers/colony_drawer.gd`](../../../scripts/ui/drawers/colony_drawer.gd) — Captive status, resistance meter, feeding status, and Release control.
 - **Save Schema (`v5` additive, optional defaults):**
   - Per-unit optional fields: `feral_state` (`"roaming"` / `"wary"` / `"subdued"` / `"captive"`), `captive_building_id`, `captive_resistance` (`0.0–100.0`), `food_offer_cd`, `captive_missed_rations`.
   - Earlier `v5` saves without these fields default to non-captive / normal units and pass `CampaignSave` validation unchanged.
 - **Verification Gates:**
-  - Rewrite/expand [`scripts/tools/verify_opening_tutorial.gd`](../scripts/tools/verify_opening_tutorial.gd) to prove solo gathering -> Campfire -> shelter/healing tent -> Lv. 2 -> feral discovery and **both** Food-offering recruitment and Subdue -> Healing Tent -> Feed -> Join captive recruitment.
-  - Add warm/cold save-reload assertions in [`scripts/tools/verify_campaign_save.gd`](../scripts/tools/verify_campaign_save.gd) covering subdued ferals, captives mid-healing, captives mid-resistance, and malformed captive IDs.
-  - Re-verify early-campaign survival and milestone timing in [`scripts/tools/verify_o4b_pacing.gd`](../scripts/tools/verify_o4b_pacing.gd).
+  - Rewrite/expand [`scripts/tools/verify_opening_tutorial.gd`](../../../scripts/tools/verify_opening_tutorial.gd) to prove solo gathering -> Campfire -> shelter/healing tent -> Lv. 2 -> feral discovery and **both** Food-offering recruitment and Subdue -> Healing Tent -> Feed -> Join captive recruitment.
+  - Add warm/cold save-reload assertions in [`scripts/tools/verify_campaign_save.gd`](../../../scripts/tools/verify_campaign_save.gd) covering subdued ferals, captives mid-healing, captives mid-resistance, and malformed captive IDs.
+  - Re-verify early-campaign survival and milestone timing in [`scripts/tools/verify_o4b_pacing.gd`](../../../scripts/tools/verify_o4b_pacing.gd).

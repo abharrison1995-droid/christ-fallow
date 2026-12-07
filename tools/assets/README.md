@@ -28,7 +28,7 @@ $out = Join-Path ([System.IO.Path]::GetTempPath()) 'christ-fallow-individual-ass
 
 ### Stage a source copy
 
-Run this block before an individual production batch. Define `Invoke-FallowCheck` using the roadmap launcher in the same session. Each verification call sets isolated data and reports its log and capture directory. The generation and import steps point at `$staged`. [Verification launcher](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell)
+Run this block before an individual production batch. Define `Invoke-FallowCheck` using the roadmap launcher in the same session. Each verification call sets isolated data and reports its log and capture directory. The generation and import steps point at `$staged`. [Verification launcher](../../docs/archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ```powershell
 $godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot/Godot_v4.3-stable_win64_console.exe' }
@@ -57,10 +57,10 @@ Use `-RequireGameplayRig` before publishing an updated character. The stricter c
 
 ## Overhaul asset contracts
 
-**Status: published on `overhaul` and `overhaul-assets` (24 November 2026).** The asset agent drafted these contracts for Phase O0 step 5 of the [overhaul plan](../../docs/OVERHAUL_PLAN.md#o0--foundations-and-spikes). The owner confirmed the triangle budgets and the Plain-Git binary size budget (step 6). The gameplay agent reviewed every proposed name and recorded its decisions in `docs/OVERHAUL_PLAN.md`, section "O0 step 5 — gameplay review of the draft asset contracts". Final overhaul exports must pass `tools/assets/overhaul/verify_o0_contracts.py` before promotion to `assets/`. Each rule is marked by where it comes from:
+**Status: published on `overhaul` and `overhaul-assets` (24 November 2026).** The asset agent drafted these contracts for Phase O0 step 5 of the [overhaul plan](../../docs/archive/pre-v1/OVERHAUL_PLAN.md#o0--foundations-and-spikes). The owner confirmed the triangle budgets and the Plain-Git binary size budget (step 6). The gameplay agent reviewed every proposed name and recorded its decisions in `docs/OVERHAUL_PLAN.md`, section "O0 step 5 — gameplay review of the draft asset contracts". Final overhaul exports must pass `tools/assets/overhaul/verify_o0_contracts.py` before promotion to `assets/`. Each rule is marked by where it comes from:
 
 - **Live** rules are already read by game code or checked by a verifier. They don't change.
-- **Decided** rules follow from an owner decision in [CURRENT_FEATURES.md](../../docs/CURRENT_FEATURES.md#overhaul-discovery) or an approved gallery.
+- **Decided** rules follow from an owner decision in [CURRENT_FEATURES.md](../../docs/archive/pre-v1/CURRENT_FEATURES.md#overhaul-discovery) or an approved gallery.
 - **Confirmed** rules were proposed by the asset agent and confirmed or renamed by the gameplay agent on 24 November 2026. Game code will read them, so they change only through the gameplay agent.
 - **Proposed** rules are asset-side conventions that the gameplay review didn't cover. They stay open until the game first reads those files.
 
@@ -419,7 +419,7 @@ The Crop Field and Animal Pen use four imported damage stages. Field rows and pe
 
 Use `--batch farm` in the Blender settlement command and `--batch=farm` in the settlement verifier. It writes `farm-buildings.png`. The farming verifier checks the same models during planting, harvest, husbandry, riding, and reload. [Settlement commands](#settlement-building-batches)
 
-Run the farming verifier with `--out-dir` to capture `mounted-leader.png`. Run it again with `--skinned-tribesman-trial` in a fresh scratch directory to inspect the skinned rider. [Commands](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell) · [Farming verifier](../../scripts/tools/verify_farming_taming.gd)
+Run the farming verifier with `--out-dir` to capture `mounted-leader.png`. Run it again with `--skinned-tribesman-trial` in a fresh scratch directory to inspect the skinned rider. [Commands](../../docs/archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell) · [Farming verifier](../../scripts/tools/verify_farming_taming.gd)
 
 ## River Fish Weir
 
@@ -432,11 +432,11 @@ Invoke-FallowCheck verify_river_fish_weir.gd -Source $staged -Resolution 1280x72
 Invoke-FallowCheck verify_valley_assets.gd -Source $staged -Resolution 1280x720 -QuitAfter 1100 -Capture
 ```
 
-The command exports `buildings/river_fish_weir_stages.glb` under the supplied model directory. Two Blender 4.5.16 exports matched byte for byte. The weir verifier saves `weir-blueprint.png` and `weir-fishing.png`. The valley asset verifier shows all four silhouettes in the last row of `valley-buildings.png`. [Verification commands](../../docs/ROADMAP.md#verification-gate-commands-windows-powershell)
+The command exports `buildings/river_fish_weir_stages.glb` under the supplied model directory. Two Blender 4.5.16 exports matched byte for byte. The weir verifier saves `weir-blueprint.png` and `weir-fishing.png`. The valley asset verifier shows all four silhouettes in the last row of `valley-buildings.png`. [Verification commands](../../docs/archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
 ## Blood-Pit Arena
 
-The Arena uses a 10.5 m rammed-sand floor with entrances on local `+Z` and `−Z`, faction-colored hide bindings, and four corner braziers. Damage bends posts, removes rails, and scorches the central inlay. The critical stage keeps smouldering embers. Rubble shows fallen wood and cold stone. [Production model](../../assets/models/buildings/arena_pit_stages.glb) · [10C-3 result](../../docs/ROADMAP.md#10c-3-blood-pit-arena)
+The Arena uses a 10.5 m rammed-sand floor with entrances on local `+Z` and `−Z`, faction-colored hide bindings, and four corner braziers. Damage bends posts, removes rails, and scorches the central inlay. The critical stage keeps smouldering embers. Rubble shows fallen wood and cold stone. [Production model](../../assets/models/buildings/arena_pit_stages.glb) · [10C-3 result](../../docs/archive/pre-v1/ROADMAP.md#10c-3-blood-pit-arena)
 
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_arena_pit.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
