@@ -49,8 +49,12 @@ func _run() -> void:
 		return
 	var path := "user://probe-%d.json" % Time.get_ticks_usec()
 	_mount()
-	_state.start_new_campaign("Enoch", "Restoration Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
+	# Create Your Chieftain: this probe's Chieftain is female, with the Twin Knots body and Voice C.
+	_state.start_new_campaign("Enoch", "Restoration Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, 0, false,
+		{"body_variant": "twin_knots", "voice_id": "C"})
 	var player: Node = _state.get_faction_leader(0)
+	_check(player.gender == GameData.Gender.FEMALE and player.body_variant == "twin_knots" and player.voice_id == "C",
+		"A Create Your Chieftain profile spawns a female Twin Knots Chieftain with Voice C")
 	var leader_id: int = player.unit_id
 	var colony: Node = _state.faction_controllers[0]
 	_state.factions[0]["stockpile"]["wooden_clubs"] = 2
@@ -159,12 +163,31 @@ func _run() -> void:
 	_check(loaded_geared != null and loaded_geared.curated_outfit_id == "cinder_veil"
 		and loaded_geared.outfit_kit == original_outfit and loaded_geared.carried_by == null,
 		"Cold v5 load restores both visual identities and clears transient carry state")
+	var cold_leader: Node = _state.get_faction_leader(0)
+	_check(cold_leader.gender == GameData.Gender.FEMALE and cold_leader.body_variant == "twin_knots"
+		and cold_leader.voice_id == "C", "Cold v5 load restores the Chieftain's body and voice")
 	for invalid: Array in [["equipped_offhand_id", "FLINT_DIRK"], ["equipped_head_id", 12],
 			["equipped_legs_id", "BONE_HELM"], ["equipped_feet_id", "BOGUS"],
 			["gear_upgrade_tier", 4], ["gear_upgrade_tier", 1.5], ["curated_outfit_id", 1], ["curated_outfit_id", "future_kit"]]:
 		var malformed: Dictionary = current.duplicate(true)
 		malformed["units"][0][invalid[0]] = invalid[1]
 		_check(CampaignSave.unpack(malformed).is_empty(), "Save v5 rejects invalid %s %s" % invalid)
+	var leader_entry := -1
+	for i in current["units"].size():
+		if int(current["units"][i]["unit_id"]) == leader_id:
+			leader_entry = i
+	_check(leader_entry >= 0 and current["units"][leader_entry].get("body_variant") == "twin_knots"
+		and current["units"][leader_entry].get("voice_id") == "C", "The v5 writer saves the Chieftain's body and voice")
+	for invalid: Array in [["body_variant", 7], ["voice_id", 3]]:
+		var mistyped: Dictionary = current.duplicate(true)
+		mistyped["units"][leader_entry][invalid[0]] = invalid[1]
+		_check(CampaignSave.unpack(mistyped).is_empty(), "Save v5 rejects a non-string %s" % invalid[0])
+	for unknown: Array in [["body_variant", "broad"], ["body_variant", "future_body"], ["voice_id", "Z"]]:
+		var odd: Dictionary = current.duplicate(true)
+		odd["units"][leader_entry][unknown[0]] = unknown[1]
+		var kept := CampaignSave.unpack(odd)
+		_check(not kept.is_empty() and not kept["units"][leader_entry].has(unknown[0]),
+			"Save v5 drops an unusable %s %s and keeps the save" % unknown)
 	_check(events == ["started", "loaded", "conquest"], "Cold-load signals retain their order")
 	for animal in _state.wildlife_container.get_children():
 		if wildlife_hp.has(animal.animal_type):
@@ -265,6 +288,8 @@ func _run() -> void:
 			entry["leader_blessing_cd"] = 9.0
 	for entry: Dictionary in open_campaign["units"]:
 		entry.erase("curated_outfit_id")
+		entry.erase("body_variant")
+		entry.erase("voice_id")
 	var legacy_text := JSON.stringify(open_campaign)
 	_write(path, legacy_text)
 	_unmount()
@@ -281,6 +306,8 @@ func _run() -> void:
 	_check(old_geared != null and old_geared.curated_outfit_id.is_empty() and old_geared.outfit_kit == original_outfit,
 		"A v5 save before Phase 5 defaults the curated outfit and keeps the original kit")
 	var old_leader: Node = _state.get_faction_leader(0)
+	_check(old_leader.gender == GameData.Gender.FEMALE and old_leader.body_variant.is_empty() and old_leader.voice_id.is_empty(),
+		"A v5 save before Create Your Chieftain keeps the saved gender, the ID-picked body and the shared voice")
 	_check(old_leader.get_equipped_offhand_id() == "HIDE_BUCKLER" and old_leader.equipped_head_id == "NONE"
 		and old_leader.equipped_feet_id == "NONE" and old_leader.equipped_legs_id == "NONE"
 		and old_leader.gear_upgrade_tier == 0 and _state.factions[0]["stockpile"]["bone_helms"] == 0,

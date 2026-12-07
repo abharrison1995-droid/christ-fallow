@@ -36,6 +36,45 @@
     ],
     "gain_db": 0.0
   },
+  "voice_interact_a": {
+    "variants": [
+      "voice_uga_a.wav",
+      "voice_uga_b.wav",
+      "voice_uga_c.wav",
+      "voice_uga_d.wav",
+      "voice_booga_a.wav",
+      "voice_booga_b.wav",
+      "voice_booga_c.wav",
+      "voice_booga_d.wav"
+    ],
+    "gain_db": 0.0
+  },
+  "voice_interact_b": {
+    "variants": [
+      "r1_minimax_voice_booga_d_v3.ogg",
+      "r1_minimax_voice_uga_a_v3.ogg",
+      "r1_minimax_voice_uga_b_v2.ogg",
+      "r1_minimax_voice_uga_b_v3.ogg",
+      "r1_minimax_voice_uga_c_v2.ogg",
+      "r1_minimax_voice_uga_d_v2.ogg",
+      "r1_minimax_voice_uga_d_v3.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "voice_interact_c": {
+    "variants": [
+      "r1_muse_spark_voice_booga_a_var_a.ogg",
+      "r1_muse_spark_voice_booga_a_var_b.ogg",
+      "r1_muse_spark_voice_booga_a_var_c.ogg",
+      "r1_muse_spark_voice_booga_b_var_b.ogg",
+      "r1_muse_spark_voice_booga_b_var_c.ogg",
+      "r1_muse_spark_voice_booga_c_var_a.ogg",
+      "r1_muse_spark_voice_booga_c_var_c.ogg",
+      "r1_muse_spark_voice_booga_d_var_b.ogg",
+      "r1_muse_spark_voice_uga_c_var_c.ogg"
+    ],
+    "gain_db": 0.0
+  },
   "voice_hit": {
     "variants": [
       "voice_grunt_a.wav",

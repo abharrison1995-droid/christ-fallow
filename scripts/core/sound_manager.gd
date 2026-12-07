@@ -18,7 +18,7 @@ const VOICE_POOL_SIZE := 4
 const ORDER_VOICE_COOLDOWN_MS := 700
 const COMMAND_VOICE_ZOOM := 25.0
 const COMMAND_GRUNT_RADIUS := 25.0
-const VOICE_CUES := ["voice_interact", "voice_hit"]
+const VOICE_CUES := ["voice_interact", "voice_interact_a", "voice_interact_b", "voice_interact_c", "voice_hit"]
 const DEFAULT_FADE_SECONDS := 1.2
 const SILENT_DB := -40.0
 
@@ -499,6 +499,24 @@ func play_unit_voice(cue: String, unit: Node3D) -> bool:
 	player.volume_db = float(_sfx_gains.get(cue, 0.0))
 	player.pitch_scale = unit.get_voice_pitch()
 	player.play()
+	_record_cue_play(cue, Time.get_ticks_msec())
+	return true
+
+
+## Create Your Chieftain's Preview: one take from a voice group, flat on the UI bus at the Chieftain's pitch.
+func play_voice_preview(cue: String, pitch: float) -> bool:
+	if _shutting_down or _is_sfx_muted() or _ui_pool.is_empty():
+		return false
+	var stream := _get_sfx_stream(cue)
+	if stream == null:
+		return false
+	var player := _acquire_ui_player()
+	player.stop()
+	player.stream = stream
+	player.volume_db = float(_sfx_gains.get(cue, 0.0))
+	player.pitch_scale = clampf(pitch, 0.5, 2.0)
+	if not _is_headless_audio():
+		player.play()
 	_record_cue_play(cue, Time.get_ticks_msec())
 	return true
 

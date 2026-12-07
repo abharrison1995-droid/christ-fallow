@@ -56,6 +56,16 @@ func click_at(pos: Vector2) -> void:
 	event.button_index = MOUSE_BUTTON_LEFT
 	root.push_input(event, true)
 
+## The lineage body file a CragBornTrial rig wears, or "" without one.
+func _rig_body(rig: Node) -> String:
+	if rig == null:
+		return ""
+	for child: Node in rig.get_children():
+		if child.scene_file_path.contains("/characters/lineages/"):
+			return child.scene_file_path.get_file()
+	return ""
+
+
 func button_in(scope: Node, label: String) -> Button:
 	for node in scope.find_children("*", "Button", true, false):
 		if node.text == label and node.is_visible_in_tree() and not node.disabled:
@@ -124,12 +134,34 @@ func run() -> void:
 	check(file.load(preferences.PATH) == OK and file.get_value("interface", "ui_scale") == scale, "settings persist to a separate config")
 	press(_shell._title, "New Game")
 	await frames()
-	press(_shell._page, "Goliath")
+	var creator: Control = _shell._page
+	check(creator.title_label.text == "Create Your Chieftain", "New Game opens Create Your Chieftain")
+	check(creator._body == "broad" and creator._voice == "A" and creator._rig != null,
+		"Create Your Chieftain starts on the Broad body and Voice A with the gameplay rig in the preview")
+	press(creator, "Goliath")
 	await frames()
-	check(_shell._page._lineage == _data.Lineage.GOLIATH, "Awakening lineage selection works")
+	check(creator._lineage == _data.Lineage.GOLIATH, "Awakening lineage selection works")
+	press(creator, "Braided (F)")
+	await frames()
+	check(creator._body == "braided" and creator.chieftain_gender() == _data.Gender.FEMALE
+		and _rig_body(creator._rig) == "goliath_braided.glb" and creator._name_label.text.ends_with("Braided"),
+		"The Braided body makes a female Chieftain and the preview rig wears the Goliath braided body")
+	press(creator, "Voice B")
+	await frames()
+	var sound: Node = root.get_node("SoundManager")
+	var previews: int = sound.get_cue_play_count("voice_interact_b")
+	press(creator, "Preview Voice")
+	check(creator._voice == "B" and sound.get_cue_play_count("voice_interact_b") == previews + 1,
+		"Voice B is chosen and Preview Voice plays one take from its group")
+	var frame := creator.get_child(1) as Control
+	var hollow := button_in(creator, "Awaken at the Waking Hollow")
+	check(frame != null and root.get_visible_rect().encloses(frame.get_global_rect())
+		and hollow != null and frame.get_global_rect().encloses(hollow.get_global_rect()),
+		"Create Your Chieftain and both Awaken buttons fit the screen at the selected UI scale")
+	await frames(6)
 	await screenshot("04-awakening")
-	_shell._page._tribe.text = "QA Fallow"
-	press(_shell._page, "Awaken in the Valley")
+	creator._tribe.text = "QA Fallow"
+	press(creator, "Awaken in the Valley")
 	var deadline := Time.get_ticks_msec() + 120000
 	while _shell._launching and Time.get_ticks_msec() < deadline:
 		await process_frame
@@ -142,6 +174,10 @@ func run() -> void:
 	var pc: Node = _game.player_controller
 	check(not _game.world_node.is_psx_filter_enabled(), "title preferences applied to new world")
 	check(_game.factions[0]["name"] == "QA Fallow" and _game.factions[0]["primary_lineage"] == _data.Lineage.GOLIATH, "setup values reach campaign")
+	var chieftain: Node = _game.get_faction_leader(0)
+	check(chieftain.gender == _data.Gender.FEMALE and chieftain.body_variant == "braided" and chieftain.voice_id == "B"
+		and _rig_body(chieftain._skinned_trial) == "goliath_braided.glb",
+		"The chosen body, gender and voice reach the live Chieftain and her rig")
 	await screenshot("05-opening-hud")
 	var icons := {}
 	for state: int in range(4):
@@ -442,6 +478,9 @@ func run() -> void:
 	key(KEY_F10)
 	await frames(5)
 	check(not _game.is_paused and not hud._overlays._pause_screen.visible and _game.has_building(0, "CAMPFIRE", true), "F10 reloads through the active HUD")
+	var reloaded: Node = _game.get_faction_leader(0)
+	check(reloaded.gender == _data.Gender.FEMALE and reloaded.body_variant == "braided" and reloaded.voice_id == "B"
+		and _rig_body(reloaded._skinned_trial) == "goliath_braided.glb", "F10 restores the Chieftain's body and voice")
 	check(build_drawer._user_picked_step == -1 and build_drawer.get_selected_building() == "CAMPFIRE" and build_drawer.get_recommended_building() == "" and not build_drawer.is_place_action_highlighted(), "F10 resets BuildDrawer cached selection and picked step")
 	check(dip._selected_faction == 1 and dip._raid_feedback_fid == -1 and dip._raid_feedback_text.is_empty(), "F10 resets DiplomacyDrawer cached selection and raid feedback")
 	_game.tutorial_step = 3
@@ -535,6 +574,9 @@ func run() -> void:
 	press(_shell._page, "Awaken in the Valley")
 	await frames(12)
 	check(_game.game_active and not _game.factions[0]["is_founded"], "a second new campaign starts cleanly")
+	var second: Node = _game.get_faction_leader(0)
+	check(second.gender == _data.Gender.MALE and second.body_variant == "broad" and second.voice_id == "A",
+		"A fresh Create Your Chieftain starts the next campaign on the default male body and Voice A")
 	var new_hud: Control = _game.hud_controller
 	press(new_hud._tutorial_panel, "Skip")
 	check(_game.tutorial_skipped and _game.is_raid_grace_active(), "Guide Skip leaves the Peace Buffer active")

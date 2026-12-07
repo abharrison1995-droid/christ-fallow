@@ -468,7 +468,10 @@ func _verify_mount_and_wind_streams(initial_children: int) -> void:
 func _verify_promoted_action_audio() -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_sound.VARIANT_MANIFEST))
 	var found := {}
+	_verify_chieftain_voice_groups(manifest)
 	for cue: String in manifest:
+		if cue.begins_with("voice_interact_"):
+			continue
 		var stream := _sound._get_sfx_stream(cue) as AudioStreamRandomizer
 		var files: Array = manifest[cue]["variants"]
 		check(stream != null and stream.streams_count == files.size(), "%s loads every manifest entry" % cue)
@@ -490,6 +493,32 @@ func _verify_promoted_action_audio() -> void:
 			"Both agent takes survive the duplicate source name " + collision)
 	check(_sound._ui_pool.size() == 6 and _sound._sfx_3d_pool.size() == 16 and _sound._voice_pool.size() == 4,
 		"Promotions preserve the 6 UI, 16 positional and 4 voice players")
+
+
+## Create Your Chieftain's Voice A, B and C (CHIEFTAIN_CREATOR.md C3): three take groups cut from the shared
+## voice_interact pool with no new audio.
+func _verify_chieftain_voice_groups(manifest: Dictionary) -> void:
+	var Profile: Script = load("res://scripts/core/chieftain_profile.gd")
+	var pool: Array = manifest["voice_interact"]["variants"]
+	var seen := {}
+	var sizes: Array[int] = []
+	for voice_id: String in Profile.VOICES:
+		var cue: String = Profile.voice_cue(voice_id)
+		var entry: Dictionary = manifest.get(cue, {})
+		var files: Array = entry.get("variants", [])
+		var stream := _sound._get_sfx_stream(cue) as AudioStreamRandomizer
+		var inside := files.all(func(file: String) -> bool: return pool.has(file) and not seen.has(file))
+		for file: String in files:
+			seen[file] = true
+		sizes.append(files.size())
+		check(cue == "voice_interact_" + voice_id.to_lower() and inside and stream != null
+			and stream.streams_count == files.size() and float(entry.get("gain_db", 1.0)) == 0.0,
+			"Voice %s loads %d takes of its own from the shared pool at 0 dB" % [voice_id, files.size()])
+	check(sizes == [8, 7, 9] and Profile.voice_cue("") == "voice_interact",
+		"Voices A, B and C hold the 8 original, 7 MiniMax and 9 Muse Spark takes; no voice keeps the shared pool")
+	var before: int = _sound.get_cue_play_count("voice_interact_c")
+	check(_sound.play_voice_preview("voice_interact_c", 1.15) and _sound.get_cue_play_count("voice_interact_c") == before + 1
+		and not _sound.play_voice_preview("voice_interact_z", 1.0), "Preview plays a chosen group once and stays silent for an unknown one")
 
 
 func _verify_seasonal_audio() -> void:

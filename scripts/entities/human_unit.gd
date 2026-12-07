@@ -140,6 +140,7 @@ const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
 const GenerationsSystem = preload("res://scripts/core/generations_system.gd")
+const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
 
 var is_dead: bool = false
 var is_arena_combatant: bool = false
@@ -184,6 +185,10 @@ var parent_ids: Array[int] = []
 var children_ids: Array[int] = []
 var household_id: int = 0
 var curated_outfit_id := ""
+## Create Your Chieftain: the leader's chosen adult body and voice group. Empty keeps the body the unit ID
+## picks and the shared voice pool.
+var body_variant := ""
+var voice_id := ""
 var village_emote := ""
 var village_emote_seconds := 0.0
 var carried_child: CharacterBody3D
@@ -508,6 +513,10 @@ func setup(p_params: Dictionary) -> void:
 	relax_activity = ""
 	GenerationsSystem.initialize_profile(self, p_params, GameState.valley_layout)
 	is_shaman = p_params.get("is_shaman") == true
+	var chosen_body: String = str(p_params.get("body_variant", ""))
+	body_variant = chosen_body if not is_child and ChieftainProfile.fits(gender, chosen_body) else ""
+	var chosen_voice: String = str(p_params.get("voice_id", ""))
+	voice_id = chosen_voice if ChieftainProfile.is_voice(chosen_voice) else ""
 	_festival_attending = false
 	_relax_timer = 0.0
 	_social_tick_cd = 0.0
@@ -688,12 +697,7 @@ func get_voice_position() -> Vector3:
 
 
 func get_voice_pitch() -> float:
-	var pitch := 1.4 if is_child else (1.15 if gender == GameData.Gender.FEMALE else 0.9)
-	match GameData.resolve_effective_lineage(lineage, is_caveman):
-		GameData.Lineage.GOLIATH:
-			pitch *= 0.90
-		GameData.Lineage.SWIFT_KIN:
-			pitch *= 1.08
+	var pitch := ChieftainProfile.base_pitch(gender, GameData.resolve_effective_lineage(lineage, is_caveman), is_child)
 	var spread := float(posmod(hash(unit_id), 1001)) / 1000.0
 	return pitch * lerpf(0.96, 1.04, spread)
 
@@ -702,7 +706,9 @@ func play_voice(cue: String) -> bool:
 	var now := Time.get_ticks_msec()
 	var interaction := cue == "voice_interact"
 	var next_voice := _next_interaction_voice_ms if interaction else _next_hit_voice_ms
-	if is_dead or now < next_voice or not SoundManager.play_unit_voice(cue, self):
+	# A chosen voice speaks its own take group; everyone else shares the pool.
+	var spoken := ChieftainProfile.voice_cue(voice_id) if interaction else cue
+	if is_dead or now < next_voice or not SoundManager.play_unit_voice(spoken, self):
 		return false
 	if interaction:
 		_next_interaction_voice_ms = now + 1500

@@ -13,6 +13,7 @@ const Festivals = preload("res://scripts/core/festival_system.gd")
 const Generations = preload("res://scripts/core/generations_system.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
+const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
 ## The version this build writes. Overhaul fields are added to version 5, each with validation
 ## and a missing-field default, so saves taken during the overhaul keep loading (W11).
 const VERSION := 5
@@ -75,7 +76,7 @@ const UNIT_FIELDS := {
 	"age_years": TYPE_INT, "life_stage": TYPE_INT, "unit_level": TYPE_INT, "unit_xp": TYPE_FLOAT,
 	"partner_id": TYPE_INT, "parent_ids": TYPE_ARRAY, "children_ids": TYPE_ARRAY,
 	"household_id": TYPE_INT, "outfit_kit": TYPE_STRING, "appearance_seed": TYPE_INT,
-	"curated_outfit_id": TYPE_STRING,
+	"curated_outfit_id": TYPE_STRING, "body_variant": TYPE_STRING, "voice_id": TYPE_STRING,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -1000,6 +1001,12 @@ static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 		return false
 	if unit.has("appearance_seed") and int(unit["appearance_seed"]) < 0:
 		return false
+	# Create Your Chieftain (optional): an unknown body or voice falls back to the ID-picked body and shared voice.
+	if unit.has("body_variant") and (unit.get("is_child") == true
+			or not ChieftainProfile.fits(int(unit.get("gender", GameData.Gender.MALE)), unit["body_variant"])):
+		unit.erase("body_variant")
+	if unit.has("voice_id") and not ChieftainProfile.is_voice(unit["voice_id"]):
+		unit.erase("voice_id")
 	unit["travel_group_id"] = int(unit.get("travel_group_id", -1))
 	var out_id: String = str(unit.get("assigned_outpost_id", ""))
 	if not out_id.is_empty() and not _valid_outpost_site_ids().has(out_id):

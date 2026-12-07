@@ -30,7 +30,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 ### Campaign and rules (`core/`, plus the named `systems/` and `ui/` files)
 
 - [project.godot](project.godot) — Autoloads, renderer, viewport and title entry.
-- `ui/title_screen.gd` · `systems/campaign_session.gd` — Title menus; campaign mount and teardown.
+- `ui/title_screen.gd` · `ui/awakening_screen.gd` · `chieftain_profile.gd` · `systems/campaign_session.gd` — Title menus; Create Your Chieftain and its body and voice rules; campaign mount and teardown.
 - `game_state.gd` · `game_data.gd` — Campaign actions and signals; enums, balance and content.
 - `campaign_save.gd` · `campaign_storage.gd` — v5 validation and normalization; atomic save I/O.
 - `perk_system.gd` · `progression_rules.gd` · `colony_upkeep.gd` · `feral_recruitment.gd` — Levels, perks, rations, feral and captive recruiting.

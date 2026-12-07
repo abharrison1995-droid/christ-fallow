@@ -243,7 +243,7 @@ func _show_route_pointer(leader: Node, waypoint: Vector3, delta: float) -> void:
 	_leader_pointer.rotation = Vector3(0.0, atan2(dir.x, dir.z), 0.0)
 
 
-## In the cave the third-person camera sits low behind the chieftain, so the arrow grows and draws over his body.
+## In the cave the third-person camera sits low behind the chieftain, so the arrow grows and draws over the Chieftain's body.
 func _set_cave_pointer(in_cave: bool) -> void:
 	if _leader_pointer == null:
 		return

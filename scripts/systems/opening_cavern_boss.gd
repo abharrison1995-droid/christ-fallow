@@ -483,7 +483,7 @@ static func _land_bash(cavern, unit: Node, data: Dictionary, leader: CharacterBo
 		_hurt_leader(cavern, unit, leader, BASH_DAMAGE, BASH_WEAPON, contact)
 
 
-## Bone-Tooth never kills the Chieftain: a blow that would wakes him at the den threshold for a clean retry.
+## Bone-Tooth never kills the Chieftain: a blow that would wakes them at the den threshold for a clean retry.
 static func _hurt_leader(cavern, unit: Node, leader: CharacterBody3D, damage: float, weapon: Dictionary, contact: Dictionary) -> void:
 	GameState.notify_combat_audio(14.0)
 	if damage <= 0.0:

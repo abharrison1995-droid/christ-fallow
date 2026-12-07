@@ -1,6 +1,6 @@
 # Christ Fallow V1 queue
 
-> **Status (7 Dec 2026):** Jobs 1, 2 and 3 are committed (`c126110`, `90ac30e`, `7f41d45`), with the large-mount stall fixes `51af373` and `2fb9179`. The behaviour-preserving cleanup and refactor ran before Job 4 and delivered most of Job 7a (Checkpoints 1–4, see [Job 7a](#job-7a-downed-combat-verification-and-refactor)). Job 4 (Cavern Phase 3, Bone-Tooth) is committed and waits on **Owner playtest B** ([review](reviews/JOB_4_BONE_TOOTH_REVIEW.md)). Job 5 is next. **One agent job at a time.**
+> **Status (7 Dec 2026):** Jobs 1, 2 and 3 are committed (`c126110`, `90ac30e`, `7f41d45`), with the large-mount stall fixes `51af373` and `2fb9179`. The behaviour-preserving cleanup and refactor ran before Job 4 and delivered most of Job 7a (Checkpoints 1–4, see [Job 7a](#job-7a-downed-combat-verification-and-refactor)). Job 4 (Cavern Phase 3, Bone-Tooth) is committed and waits on **Owner playtest B** ([review](reviews/JOB_4_BONE_TOOTH_REVIEW.md)). Job 6 (Create Your Chieftain and voices) ran next at the owner's request and is committed. It waits on the owner's approval of the screen and the voice groups ([review](reviews/JOB_6_CREATE_YOUR_CHIEFTAIN_REVIEW.md)). Job 5 starts on the owner's word. **One agent job at a time.**
 >
 > **Scope:** five additions:
 > - Phase 6R overworld redo with physical gathering
@@ -133,7 +133,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 3 | **Cavern Phase 2**: Rooms 1–4 beats, weapon cache, light foes. Room 1's gatherables follow the hand-collect rule from Job 1 | `opening_cavern*.gd`, `hud_panels.gd` | Every prompt works by button and hotkey | — (playtest A passed 6 Dec) |
 | 4 | **Cavern Phase 3**: Bone-Tooth and his loot | `opening_cavern.gd`, `opening_cavern_boss.gd` (new), `opening_cavern_layout.gd`, the boss hooks in `human_unit.gd`, `campaign_save.gd` (`loot_taken`), `verify_opening_cavern.gd`. He uses the human rig, not a wildlife rig | **Owner playtest B** | — (built, awaiting playtest B) |
 | 5 | **Gathering completion** (G2+G3+G4): Interact and guide split, felling and respawn visuals (the player tree's season swap, the tribe stakes and the placement block landed with Job 1), full `verify_player_gathering` | `player_interaction.gd`, `player_combat_sweep.gd`, `player_gathering.gd`, `solid_props.gd`, `gathering_rules.gd`, `awakening_guide.gd`, `seasonal_surface.gd` | Owner playtest of felling and respawn | Job 1 decisions |
-| 6 | **Create Your Chieftain + voices** (C1+C3): keep both "Awaken at…" buttons, add the body choice, the profile plumbing and Voice A/B/C groups | `awakening_screen.gd`, `title_screen.gd`, `campaign_session.gd`, `game_state.gd`, `human_unit*.gd`, `variant_groups.json` | Owner approves the screen and voice groups. A female Chieftain passes the cave and combat suites | — |
+| 6 | **Create Your Chieftain + voices** (C1+C3): keep both "Awaken at…" buttons, add the body choice, the profile plumbing and Voice A/B/C groups | `awakening_screen.gd`, `title_screen.gd`, `campaign_session.gd`, `game_state.gd`, `human_unit*.gd`, `variant_groups.json` | Owner approves the screen and voice groups. A female Chieftain passes the cave and combat suites | — (built 7 Dec, awaiting owner approval) |
 | 7 | **Cavern Phase 4**: captive dialogue (in the chosen voice), hiring, command tutorial, Level 2, guide rework on top of Job 5, saves in every room | `opening_cavern*.gd`, `awakening_guide.gd`, `campaign_save.gd`, `game_state.gd` | Warm and cold loads in every room | Jobs 5 and 6 |
 | 7a | **Refactor and downed combat verification**. Mostly delivered before Job 4: deterministic downed combat checks, the PlayerController, WorldGenerator and SolidProps splits, and the shared cave helpers. **Remaining:** re-run the gate on the post-Job 7 checkpoint and place any new Job 7 interaction code in the new modules | [Status and remaining work](#job-7a-downed-combat-verification-and-refactor), [refactor scope and checks](REFACTOR.md#v1-refactor-before-wild-bands) | The post-Job 7 gate green, with Job 7's button and hotkey routes and warm and cold loads | Job 7 (remaining re-check only) |
 | 8 | **Wild Bands core** (W0+W1+W2): Peaksmen lineage (hidden from the creator), band records, 6 scattered sites in every region including small home bands, materialising and LOD, ambient schedule, wary/friendly/hostile, `wild_bands` save key, the first `verify_wild_bands` slice | `wild_bands.gd` (new), `game_data.gd`, `generations_system.gd`, `crag_born_trial.gd`, `world_spawners.gd` (daily wanderers), `world_generator.gd`, `world_placement.gd`, `unit_combat_ai.gd`, `npc_brain.gd`, `feral_recruitment.gd`, `campaign_save.gd`, `human_unit_serialization.gd`, `game_state.gd` | Benchmark clean with all 48 bands. Owner walks the regions, the home valley included | Job 5 (NPC-only nodes), Job 7a's post-Job 7 re-check (after the day-1 wanderers and cavern hire settle in Job 7) |
@@ -193,6 +193,15 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
      - the optional `loot_taken` save key
 
      Interact still reaches the cavern through `player_interaction.gd` unchanged. Hollow Jaw is untouched, and the captive stays a stand-in for Job 7. `verify_opening_cavern.gd` passes 188 checks. See [Phase 3 as built](design/OPENING_CAVERN_DESIGN.md#phase-3-as-built).
+
+6. **Job 6, Create Your Chieftain and voices (C1 and C3).**
+   - **Status (7 Dec): implemented, awaiting the owner's approval of the screen and the voice groups** ([review](reviews/JOB_6_CREATE_YOUR_CHIEFTAIN_REVIEW.md)). The work covers:
+     - the renamed screen, with lineage, body, voice and Preview Voice, then the names, and the gameplay rig as its preview
+     - the `profile` argument from the screen to `start_new_campaign`, and the leader's chosen gender, body and voice
+     - the optional `body_variant` and `voice_id` unit save fields
+     - the `voice_interact_a`, `_b` and `_c` take groups, and the Chieftain's voice at negotiation and food offers
+
+     Skin tone, face and starter attire wait for Jobs 13 and 10, and the first-hire line for Job 7. See [C1 and C3 as built](design/CHIEFTAIN_CREATOR.md#tickets).
 
 Job 1 and Job 2 delivery notes are in [GATHERING_AND_6R.md](design/GATHERING_AND_6R.md#delivered).
 

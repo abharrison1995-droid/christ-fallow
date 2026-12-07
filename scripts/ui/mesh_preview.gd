@@ -30,7 +30,8 @@ func _ready() -> void:
 	_viewport.add_child(_camera)
 
 
-func show_model(model: Node3D, camera_offset: Vector3, zoom: float = 1.0) -> void:
+## live keeps rendering every frame, for a rig whose idle clip plays. lift raises the framing centre, in metres.
+func show_model(model: Node3D, camera_offset: Vector3, zoom: float = 1.0, live: bool = false, lift: float = 0.0) -> void:
 	if _model != null:
 		_viewport.remove_child(_model)
 		_model.queue_free()
@@ -42,8 +43,8 @@ func show_model(model: Node3D, camera_offset: Vector3, zoom: float = 1.0) -> voi
 			continue
 		var mesh_bounds := mesh.global_transform * mesh.get_aabb()
 		bounds = mesh_bounds if not bounds.has_volume() else bounds.merge(mesh_bounds)
-	var look_at_point := bounds.get_center()
+	var look_at_point := bounds.get_center() + Vector3.UP * lift
 	_camera.position = look_at_point + camera_offset
 	_camera.look_at(look_at_point)
 	_camera.size = maxf(1.0, bounds.size.length() * zoom)
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if live else SubViewport.UPDATE_ONCE

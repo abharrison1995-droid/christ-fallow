@@ -23,7 +23,7 @@ static func _request_adult_rig(unit: CharacterBody3D) -> void:
 	var class_key: String = unit._get_class_key()
 	if not CragBornTrial.supports_lineage(eff_lin) or not CragBornTrial.supports_kit(class_key, false):
 		return
-	var variant := CragBornTrial.select_body_variant(unit.gender, false, unit.unit_id)
+	var variant := CragBornTrial.select_body_variant(unit.gender, false, unit.unit_id, unit.body_variant)
 	var paths := CragBornTrial.rig_scene_paths(eff_lin, variant, class_key,
 		unit.get_equipped_weapon_id(), unit.get_equipped_armor_id())
 	var curated := CragBornTrial.curated_body_path(unit.curated_outfit_id, unit.gender, false)
@@ -90,7 +90,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		var trial_kit: String = "FORAGER" if unit.is_child and not unit.cave_kin_id.is_empty() else unit._active_class_key
 		if CragBornTrial.supports_kit(trial_kit, unit.is_child):
 			var pilot := CragBornTrial.new()
-			var variant := CragBornTrial.select_body_variant(unit.gender, unit.is_child, unit.unit_id)
+			var variant := CragBornTrial.select_body_variant(unit.gender, unit.is_child, unit.unit_id, unit.body_variant)
 			var regional_override := CragBornTrial.curated_body_path(unit.curated_outfit_id, unit.gender, unit.is_child)
 			var wants_regional: bool = (not unit.is_leader and not unit.is_caveman and (unit.faction_id in [GameData.NOMADIC_FACTION_ID, -1, 1, 2, 3, 4] or unit.faction_id >= 7 or unit.get_meta("use_regional_outfit", false) == true))
 			if wants_regional and regional_override.is_empty():

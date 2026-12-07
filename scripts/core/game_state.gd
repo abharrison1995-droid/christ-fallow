@@ -62,6 +62,7 @@ const MigrationSystem = preload("res://scripts/systems/migration_system.gd")
 const WorldHistory = preload("res://scripts/core/world_history.gd")
 const WeatherSystem = preload("res://scripts/core/weather_system.gd")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
+const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
 
@@ -471,7 +472,11 @@ func _use_campaign_world() -> bool:
 	return true
 
 
-func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = true, seed_value: int = 0, opening_cavern_start: bool = false) -> bool:
+## The Chieftain chosen on Create Your Chieftain, read when the world spawns the leader. {} keeps the old leader.
+var new_leader_profile: Dictionary = {}
+
+
+func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = true, seed_value: int = 0, opening_cavern_start: bool = false, profile: Dictionary = {}) -> bool:
 	if not is_instance_valid(world_node) or not world_node.has_method("populate_new_world"):
 		push_log("The campaign world is unavailable.", "danger")
 		return false
@@ -484,7 +489,11 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	campaign_seed = mini(seed_value, WorldPlacement.MAX_SEED) if seed_value > 0 else _placement_seed_rng.randi_range(1, WorldPlacement.MAX_SEED)
 	factions[5]["camp_position"] = WorldPlacement.nomad_camp(valley_nav, valley_layout, campaign_seed)
 	shrines.generate(self)
+	new_leader_profile = ChieftainProfile.with_command_line(profile, OS.get_cmdline_user_args())
 	world_node.populate_new_world()
+	var chieftain: Node = get_faction_leader(0)
+	if ChieftainProfile.has_command_line(OS.get_cmdline_user_args()) and chieftain != null:
+		print("QA Chieftain from the command line: body %s, gender %d, voice %s" % [chieftain.body_variant, chieftain.gender, chieftain.voice_id])
 	if opening_cavern_start and opening_cavern() != null:
 		opening_cavern().begin_new_campaign(get_faction_leader(0) as Node3D, player_controller)
 	ProgressionRules.seed_existing_milestones(self)

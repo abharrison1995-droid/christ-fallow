@@ -981,7 +981,14 @@ func _spawn_player_awakening() -> void:
 	var fc0 = GameState.faction_controllers[0]
 	var f0: Dictionary = GameState.factions[0]
 	var start_pos: Vector3 = f0["camp_position"]
-	var leader = fc0.spawn_colonist(start_pos, f0["primary_lineage"], GameData.Gender.MALE, GameData.Role.WARRIOR, true, false, false, f0["leader_name"])
+	# Create Your Chieftain picks the body, which sets the gender, and the voice. Without one the leader is male.
+	var profile: Dictionary = GameState.new_leader_profile
+	var gender: int = int(profile.get("gender", GameData.Gender.MALE))
+	var chosen := {}
+	for key: String in ["body_variant", "voice_id"]:
+		if profile.has(key):
+			chosen[key] = profile[key]
+	var leader = fc0.spawn_colonist(start_pos, f0["primary_lineage"], gender, GameData.Role.WARRIOR, true, false, false, f0["leader_name"], "", chosen)
 
 	if GameState.player_controller != null:
 		GameState.player_controller.setup(leader)

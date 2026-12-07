@@ -1,0 +1,86 @@
+extends RefCounted
+## Create Your Chieftain's choices (V1 Job 6; docs/design/CHIEFTAIN_CREATOR.md C1 and C3): the leader's body
+## and voice. Stateless. A body is one of the lineage's four adult rigs, and it decides the Chieftain's gender.
+## A voice is one of the three voice_interact take groups. An empty profile keeps the old look: a male leader
+## whose body comes from the unit ID, speaking from the shared pool.
+
+const BODIES := ["broad", "cropped", "braided", "twin_knots"]
+const FEMALE_BODIES := ["braided", "twin_knots"]
+const BODY_LABELS := {"broad": "Broad", "cropped": "Cropped", "braided": "Braided", "twin_knots": "Twin Knots"}
+const DEFAULT_BODY := "broad"
+const VOICES := ["A", "B", "C"]
+const DEFAULT_VOICE := "A"
+const SHARED_VOICE_CUE := "voice_interact"
+## Scripted runs can start every new campaign with a chosen Chieftain, for example the female-leader gate.
+const QA_BODY_ARG := "--chieftain-body="
+const QA_VOICE_ARG := "--chieftain-voice="
+
+
+static func is_body(body_id: Variant) -> bool:
+	return body_id is String and body_id in BODIES
+
+
+static func body_gender(body_id: String) -> int:
+	return GameData.Gender.FEMALE if body_id in FEMALE_BODIES else GameData.Gender.MALE
+
+
+## Whether an adult of this gender can wear this body.
+static func fits(gender: int, body_id: Variant) -> bool:
+	return is_body(body_id) and body_gender(str(body_id)) == gender
+
+
+static func body_label(body_id: String) -> String:
+	return "%s (%s)" % [str(BODY_LABELS.get(body_id, body_id.capitalize())),
+		"F" if body_gender(body_id) == GameData.Gender.FEMALE else "M"]
+
+
+static func is_voice(voice_id: Variant) -> bool:
+	return voice_id is String and voice_id in VOICES
+
+
+## The take group a voice speaks from: voice_interact_a, _b or _c, or the shared pool.
+static func voice_cue(voice_id: String) -> String:
+	return SHARED_VOICE_CUE + "_" + voice_id.to_lower() if is_voice(voice_id) else SHARED_VOICE_CUE
+
+
+## The voice pitch HumanUnit uses, before its small per-unit spread.
+static func base_pitch(gender: int, lineage: int, is_child: bool = false) -> float:
+	var pitch := 1.4 if is_child else (1.15 if gender == GameData.Gender.FEMALE else 0.9)
+	match lineage:
+		GameData.Lineage.GOLIATH:
+			pitch *= 0.90
+		GameData.Lineage.SWIFT_KIN:
+			pitch *= 1.08
+	return pitch
+
+
+## Keeps only a valid body and voice. Returns {} when neither is set, so the leader spawns as before.
+static func normalize(raw: Variant) -> Dictionary:
+	var out := {}
+	if not raw is Dictionary:
+		return out
+	if is_body(raw.get("body_variant")):
+		out["body_variant"] = str(raw["body_variant"])
+		out["gender"] = body_gender(out["body_variant"])
+	if is_voice(raw.get("voice_id")):
+		out["voice_id"] = str(raw["voice_id"])
+	return out
+
+
+## Scripted runs: --chieftain-body= and --chieftain-voice= replace the body or voice, even one chosen on the
+## screen, so suites that start through Create Your Chieftain can run with another Chieftain.
+static func with_command_line(profile: Dictionary, args: PackedStringArray) -> Dictionary:
+	var merged := profile.duplicate()
+	for argument: String in args:
+		if argument.begins_with(QA_BODY_ARG):
+			merged["body_variant"] = argument.trim_prefix(QA_BODY_ARG)
+		elif argument.begins_with(QA_VOICE_ARG):
+			merged["voice_id"] = argument.trim_prefix(QA_VOICE_ARG).to_upper()
+	return normalize(merged)
+
+
+static func has_command_line(args: PackedStringArray) -> bool:
+	for argument: String in args:
+		if argument.begins_with(QA_BODY_ARG) or argument.begins_with(QA_VOICE_ARG):
+			return true
+	return false

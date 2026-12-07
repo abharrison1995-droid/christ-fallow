@@ -1047,7 +1047,12 @@ func _strike_until_down(leader: CharacterBody3D, controller: Node, foe: Node3D, 
 
 func _combat_stand(leader: CharacterBody3D, controller: Node, stand: Vector2, facing: Vector3) -> void:
 	controller.reset_cooldowns()
+	# A blunt blow can stun or daze the chieftain at random, and the daze is saved. Clear both so each beat
+	# starts the same: a leftover stun or daze refuses the dash and every swing.
 	leader._stagger_remaining = 0.0
+	leader._stun_remaining = 0.0
+	leader._stun_immunity_remaining = 0.0
+	leader.combat_wounds.erase("daze_seconds")
 	leader.heal(leader.max_hp)
 	var at := Layout.ORIGIN + Vector3(stand.x, Layout.floor_y(stand) + 0.04, stand.y)
 	leader.global_position = at

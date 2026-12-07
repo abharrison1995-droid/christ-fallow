@@ -280,10 +280,13 @@ static func poll_scene_requests() -> void:
 				_scene_cache[path] = scene
 
 
-static func select_body_variant(gender: int, is_child: bool, unit_id: int) -> String:
+## A chosen adult body (the Chieftain's, from Create Your Chieftain) wins when it fits the gender.
+static func select_body_variant(gender: int, is_child: bool, unit_id: int, chosen: String = "") -> String:
 	var male := gender == GameData.Gender.MALE
 	if is_child:
 		return "boy" if male else "child"
+	if chosen in (["broad", "cropped"] if male else ["braided", "twin_knots"]):
+		return chosen
 	# Use the second ID bit so alternating male and female spawns can both vary.
 	if (unit_id & 2) != 0:
 		return "cropped" if male else "twin_knots"

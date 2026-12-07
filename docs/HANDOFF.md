@@ -3,10 +3,10 @@
 ## Resume development
 
 - **Branch:** local `overhaul`, ahead of `origin/overhaul`. Commits stay local. `git merge-base --is-ancestor overhaul-o0 overhaul` must exit `0`.
-- **Last feature commits:** V1 Job 4, Cavern Phase 3 (Bone-Tooth and his loot, the latest local commit), Jobs 1–3 (`c126110`, `7f41d45`, `90ac30e`), the large-mount stall fixes (`51af373`, `2fb9179`) and the verifier focus fix (`d9772a2`).
+- **Last feature commits:** V1 Job 6, Create Your Chieftain and voices (the latest local commit), Job 4, Cavern Phase 3 (Bone-Tooth and his loot, `f562dfa`), Jobs 1–3 (`c126110`, `7f41d45`, `90ac30e`), the large-mount stall fixes (`51af373`, `2fb9179`) and the verifier focus fix (`d9772a2`).
 - **Pre-Job 4 cleanup and refactor (Job 7a, delivered early):** `2c97a60` docs, `9bd0f19` deterministic downed combat and the verifier harness, `45da2be` PlayerController split, `93e0307` world spawners and SolidProps footprints, `d4d0607` shared cave helpers, then the docs reconciliation. Behaviour is unchanged; the full gate is in [REFACTOR.md](REFACTOR.md#v1-refactor-before-wild-bands). Job 7a's post-Job 7 re-check remains.
-- **Active work:** the [V1 queue](V1_QUEUE.md). Job 4 is built and waits on Owner playtest B. The next feature job is **Job 5**, which starts only on the owner's go-ahead. Each job's brief links its track spec under [design](design/).
-- **Owner actions outside the queue:** playtest Bone-Tooth (Owner playtest B, [Job 4 review](reviews/JOB_4_BONE_TOOTH_REVIEW.md)) and the Waking Hollow Phase 2 ([Job 3 review](reviews/JOB_3_WAKING_HOLLOW_REVIEW.md)), and mark the Owner column of the [6R audit matrix](design/6R_AUDIT_MATRIX.md) ([Job 2 review](reviews/JOB_2_OVERWORLD_AUDIT_REVIEW.md)).
+- **Active work:** the [V1 queue](V1_QUEUE.md). Job 4 is built and waits on Owner playtest B. Job 6 is built and waits on the owner's approval of the screen and voice groups. The next feature job is **Job 5**, which starts only on the owner's go-ahead. Each job's brief links its track spec under [design](design/).
+- **Owner actions outside the queue:** try Create Your Chieftain and the three voices ([Job 6 review](reviews/JOB_6_CREATE_YOUR_CHIEFTAIN_REVIEW.md)), playtest Bone-Tooth (Owner playtest B, [Job 4 review](reviews/JOB_4_BONE_TOOTH_REVIEW.md)) and the Waking Hollow Phase 2 ([Job 3 review](reviews/JOB_3_WAKING_HOLLOW_REVIEW.md)), and mark the Owner column of the [6R audit matrix](design/6R_AUDIT_MATRIX.md) ([Job 2 review](reviews/JOB_2_OVERWORLD_AUDIT_REVIEW.md)).
 
 [Agent guide](../AGENTS.md) · [Verification](VERIFICATION.md) · [Refactor patterns](REFACTOR.md) · [Performance](PERFORMANCE.md)
 
@@ -33,7 +33,7 @@ O0–O18 and the Post-O16 Tracks A–D are complete: Crown Ridges, GV, G3, O10, 
 
 ## Verified baseline
 
-The current gameplay baseline is the Job 1–4 verification recorded in the [V1 queue](V1_QUEUE.md#delivered-jobs) and the track specs. The refactor gate on `d4d0607` had 16 cases, all green (see [REFACTOR.md](REFACTOR.md#v1-refactor-before-wild-bands)). Job 4's gate is in its [review](reviews/JOB_4_BONE_TOOTH_REVIEW.md#what-the-evidence-covers). Known failures that reproduce on a clean checkout are listed in [Known baseline exceptions](VERIFICATION.md#known-baseline-exceptions). O10 frame budgets are in [Performance](PERFORMANCE.md#o10-w30-frame-budget).
+The current gameplay baseline is the Job 1–4 and Job 6 verification recorded in the [V1 queue](V1_QUEUE.md#delivered-jobs) and the track specs. The refactor gate on `d4d0607` had 16 cases, all green (see [REFACTOR.md](REFACTOR.md#v1-refactor-before-wild-bands)). Job 4's gate is in its [review](reviews/JOB_4_BONE_TOOTH_REVIEW.md#what-the-evidence-covers), and Job 6's in [its review](reviews/JOB_6_CREATE_YOUR_CHIEFTAIN_REVIEW.md#what-the-evidence-covers). Known failures that reproduce on a clean checkout are listed in [Known baseline exceptions](VERIFICATION.md#known-baseline-exceptions). O10 frame budgets are in [Performance](PERFORMANCE.md#o10-w30-frame-budget).
 
 ## Continuing on another device
 
