@@ -597,6 +597,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
    - **Must pass:** the cave and combat suites, plus `verify_opening_cavern`. `_spawn_resource_cluster` now has an `opening` flag (`world_generator.gd:783`), so cave-start resources must stay as they are.
    - **Status (6 Dec): implemented, with the owner's follow-up (solid props and clear building footprints) folded in.** The owner will playtest after a couple more phases, so Job 3 and Job 2 go ahead first. See the delivery notes below.
 2. **Job 2, 6R audit harness (R0).** Tools only: same-seed captures in both views and all four seasons, with surface, ambience and frame-time logs, and a draft keep/rework/remove matrix.
+   - **Status (7 Dec): harness built; matrix drafted for owner sign-off.** `capture_overworld_audit.gd` writes 78 frames from 12 stations, with `audit_log.csv` and `matrix_evidence.md`. The draft verdicts and findings are in the [6R audit matrix](6R_AUDIT_MATRIX.md). One finding changes the plan: Splitstone and Embercrest have no snow biome, so the snow stations moved to the Crown Peaks snowline. The audit also fixed a wildlife hit-zone bug after model unload.
 3. **Job 3, Cavern Phase 2.** Rooms 1–4. Unblocked: playtest A passed with no layout changes. Recommended order is Job 1, then Job 3, then Job 2, because the opening goes first.
    - **Status (7 Dec): implemented.** The rooms are built as follows:
      - Room 1: three hand gathers that count toward the harvest goal.

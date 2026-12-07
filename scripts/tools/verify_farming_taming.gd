@@ -168,6 +168,25 @@ func _build(kind: String, point: Vector3) -> Node:
 	var wood: float = stock["wood"]
 	player.enter_build_mode(kind)
 	player._blueprint_ghost.global_position = point
+	# Build refuses trees, rocks and deposits, so a seeded node on the planned spot moves the plot to open ground.
+	var start := point
+	for ring in range(1, 6):
+		if player.blueprint_placement_message().is_empty():
+			break
+		for step in 8:
+			point = start + Vector3(4.0 * ring, 0.0, 0.0).rotated(Vector3.UP, TAU * step / 8.0)
+			player._blueprint_ghost.global_position = point
+			if player.blueprint_placement_message().is_empty():
+				break
+	# Placement follows the cursor, so frame the plot and point the cursor at it as a player would.
+	var ground: Vector3 = _state.ground_for_overhaul(point)
+	var camera: Camera3D = player.camera
+	player.camera_pivot.global_position = ground + Vector3.UP * 1.4
+	player._update_camera(0.0)
+	var cursor := InputEventMouseMotion.new()
+	cursor.position = camera.unproject_position(ground)
+	cursor.global_position = cursor.position
+	root.push_input(cursor)
 	player._try_place_blueprint()
 	var buildings: Array = _state.get_faction_buildings(0, kind)
 	if not _check(buildings.size() == 1, "%s is available to place through Build" % kind):
@@ -539,6 +558,20 @@ func _harvest_and_haul(field: Node, worker_id: int) -> void:
 		"The Farmer hauls the crop to camp and credits the food once")
 
 
+## Moves a mount plot along +Z until the pen, the animal and the ride east are clear of solid trees and rocks.
+func _open_ride_plot(plot: Vector3) -> Vector3:
+	for attempt in range(40):
+		var clear := true
+		for step in range(-3, 10):
+			if not _state.world_node.footprint_obstruction(plot + Vector3(step * 2.0, 0, 0), 2.5).is_empty():
+				clear = false
+				break
+		if clear:
+			return plot
+		plot.z += 4.0
+	return plot
+
+
 func _verify_mount_roster() -> void:
 	var plot := Vector3(99, 0, 100)
 	var previous_speed := 0.0
@@ -552,6 +585,7 @@ func _verify_mount_roster() -> void:
 		var leader: Node = _state.get_faction_leader(0)
 		var player: Node = _state.player_controller
 		var faction: Node = _state.faction_controllers[0]
+		plot = _open_ride_plot(plot)
 		var pen: Node = faction.spawn_building("ANIMAL_PEN", plot)
 		var animal: Node = _state.world_node._spawn_animal(species, plot + Vector3(2.2, 0, 0))
 		plot.z += 16.0

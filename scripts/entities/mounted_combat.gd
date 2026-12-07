@@ -182,6 +182,15 @@ static func ground_facing(fighter: Node3D, facing: Basis, combat: RefCounted) ->
 			target = wild
 	if target == null or _flat_swing_meets(combat, origin, target):
 		return facing
+	# A hostile person in front at least as near keeps the swing on the flat, aimed at them.
+	for unit: Node3D in GameState.spatial_index.query_units_in_radius(fighter.global_position, nearest + 0.01):
+		if unit == fighter or not GameState.is_hostile(int(fighter.faction_id), int(unit.faction_id)) \
+				or unit.get("is_dead") == true or not ArenaRules.allows_attack(fighter, unit):
+			continue
+		var offset := _flat(unit.global_position - fighter.global_position)
+		var away := offset.length()
+		if away <= nearest and (away < 0.1 or forward.dot(offset / away) >= AIM_CONE):
+			return facing
 	var distance := maxf(0.6, _flat(aim - origin).length())
 	return Basis.looking_at(forward * distance + Vector3.UP * (aim.y - origin.y))
 

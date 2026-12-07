@@ -33,6 +33,15 @@ func bind(visual: Node3D) -> void:
 			_markers.append(marker)
 
 
+## Forgets the markers and bones of a visual that is about to be freed, so queries fall back to the capsule.
+func unbind() -> void:
+	_markers.clear()
+	_legs.clear()
+	_skeleton = null
+	_body_bone = -1
+	_head_bone = -1
+
+
 func has_markers() -> bool:
 	return not _markers.is_empty()
 

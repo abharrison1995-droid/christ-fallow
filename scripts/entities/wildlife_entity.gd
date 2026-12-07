@@ -305,6 +305,7 @@ func _mount_visual() -> void:
 
 func _unmount_visual() -> void:
 	cave_skeleton = null
+	_hit_zones.unbind()
 	if _visual_root == null or not is_instance_valid(_visual_root):
 		return
 	for node in _visual_root.find_children("*", "MeshInstance3D", true, false):
