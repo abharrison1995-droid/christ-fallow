@@ -501,8 +501,11 @@ func _verify_mouse_capture(pc: Node, hud: Control) -> void:
 		"Placing a blueprint uses the visible ground cursor instead of the combat reticle")
 	key(KEY_ESCAPE)
 	check(not pc.is_build_mode and pc.is_mouse_look_active(), "Cancelling a blueprint restores third-person mouse look")
+	# Verifier runs ignore desktop focus changes; follow them only for this deliberate focus loss.
+	pc.follow_window_focus = true
 	root.focus_exited.emit()
 	root.focus_entered.emit()
+	pc.follow_window_focus = false
 	var before: float = pc.cam_yaw
 	look(Vector2(50.0, 0.0))
 	click_at(center)

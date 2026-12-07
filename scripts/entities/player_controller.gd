@@ -63,6 +63,9 @@ var third_person_combat_look := false
 var _first_person_cursor := false
 var _mouse_look_active := false
 var _window_focused := true
+## Whether the desktop taking focus from the window pauses world input. A verifier script drives input itself, so
+## focus moving to another desktop window must not drop it; the POV verifier turns this on to check focus handling.
+var follow_window_focus: bool = Engine.get_main_loop().get_script() == null
 var _look_needs_resume := false
 var _saved_third_person_dist: float = 12.0
 var _fp_bob_time: float = 0.0
@@ -128,6 +131,8 @@ func _ready() -> void:
 
 
 func _on_window_focus_exited() -> void:
+	if not follow_window_focus:
+		return
 	_window_focused = false
 	_look_needs_resume = _look_needs_resume or _mouse_look_active
 	cancel_camera_drag()
@@ -136,6 +141,8 @@ func _on_window_focus_exited() -> void:
 
 
 func _on_window_focus_entered() -> void:
+	if not follow_window_focus:
+		return
 	_window_focused = true
 	_refresh_look_hud()
 

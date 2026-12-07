@@ -17,9 +17,12 @@ var _main: Node
 var _colony: Node
 var _failures := 0
 var _checks := 0
+## Keys the run is holding. Godot releases held keys when its window loses desktop focus, so they are pressed again.
+var _held: Dictionary = {}
 
 
 func _initialize() -> void:
+	physics_frame.connect(_keep_held_keys)
 	_run.call_deferred()
 
 
@@ -1056,10 +1059,23 @@ func _verify_player_mount_recovery(player: Node, leader: CharacterBody3D, animal
 
 
 func _hold(code: Key, pressed: bool) -> void:
+	if pressed:
+		_held[code] = true
+	else:
+		_held.erase(code)
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.pressed = pressed
 	Input.parse_input_event(event)
+
+
+func _keep_held_keys() -> void:
+	for code: Key in _held:
+		if not Input.is_key_pressed(code):
+			var event := InputEventKey.new()
+			event.keycode = code
+			event.pressed = true
+			Input.parse_input_event(event)
 
 
 func _mounted_warrior(species: String, point: Vector3) -> CharacterBody3D:
