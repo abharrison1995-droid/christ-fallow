@@ -6,8 +6,6 @@ const CameraRig = preload("res://scripts/entities/player_camera_rig.gd")
 const BuildMode = preload("res://scripts/entities/player_build_mode.gd")
 const SolidProps = preload("res://scripts/systems/solid_props.gd")
 const SOLID_STEER_REACH := 1.6
-const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
-const Layout = preload("res://scripts/core/world_layout.gd")
 
 var _mounted_animal: Node3D
 
@@ -16,30 +14,24 @@ const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
 const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
-const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const TutorialBeacon = preload("res://scripts/core/tutorial_beacon.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
-const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
-const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const TerrainFootsteps = preload("res://scripts/core/terrain_footsteps.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
-## World layer 1 and the cave's rock layer 2. A strike that meets a near-vertical static face inside its reach glances.
-const STRIKE_OBSTACLE_MASK := 3
-const STRIKE_WALL_NORMAL_Y := 0.6
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
-const Gathering = preload("res://scripts/core/gathering_rules.gd")
-const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const MapRoutePlanner = preload("res://scripts/core/map_route_planner.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
-const FIRST_PERSON_JAVELIN_RELEASE := 0.22
+const PlayerInteraction = preload("res://scripts/entities/player_interaction.gd")
+const PlayerCombatSweep = preload("res://scripts/entities/player_combat_sweep.gd")
+const FIRST_PERSON_JAVELIN_RELEASE := PlayerCombatSweep.FIRST_PERSON_JAVELIN_RELEASE
 const GUARD_KEY := KEY_X
 const WAYPOINT_ARRIVAL_RADIUS := 6.0
 const FLIGHT_ARRIVAL_RADIUS := 20.0
@@ -98,12 +90,6 @@ const MOUNT_IDLE_SPEED := 0.35
 var _chieftain_combat := ChieftainCombat.new()
 var _layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
 
-const HARVEST_YIELD_TABLE := {
-	"BERRY_BUSH": {"res": "food", "amount": 5.0, "label": "+5 Food", "verb": "Foraged", "col": Color(0.95, 0.55, 0.65)},
-	"TREE": {"res": "wood", "amount": 5.0, "label": "+5 Wood", "verb": "Chopped", "col": Color(0.82, 0.62, 0.36)},
-	"STONE": {"res": "stone", "amount": 5.0, "label": "+5 Stone", "verb": "Mined", "col": Color(0.78, 0.78, 0.82)},
-	"FLINT": {"res": "flint", "amount": 4.0, "label": "+4 Flint", "verb": "Knapped", "col": Color(0.65, 0.85, 1.0)},
-}
 var _interaction_prompts_available := false
 var _weapon_bench_prompt: Label3D
 var _harvest_cd: float = 0.0
@@ -859,22 +845,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_weapon_bench_prompt(leader: Node3D) -> void:
-	var bench := GameState.nearby_weapon_bench(leader)
-	if bench == null:
-		if is_instance_valid(_weapon_bench_prompt):
-			_weapon_bench_prompt.hide()
-		return
-	if not is_instance_valid(_weapon_bench_prompt):
-		_weapon_bench_prompt = Label3D.new()
-		_weapon_bench_prompt.name = "WeaponBenchPrompt"
-		_weapon_bench_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_weapon_bench_prompt.font_size = 40
-		_weapon_bench_prompt.pixel_size = 0.005
-		_weapon_bench_prompt.outline_size = 9
-		add_child(_weapon_bench_prompt)
-	_weapon_bench_prompt.global_position = bench.global_position + Vector3.UP * 1.9
-	_weapon_bench_prompt.text = "[%s] Weapon Crafting Station" % Preferences.keybind_text("interact")
-	_weapon_bench_prompt.show()
+	PlayerInteraction.update_weapon_bench_prompt(self, leader)
 
 
 ## The held movement keys as a direction relative to the camera.
@@ -1465,197 +1436,24 @@ func _pose_rig_windup(rig: Node, combat: RefCounted) -> void:
 	rig.pose_chieftain_weapon(axis, 0.55 * cock)
 
 
-## A blade that meets standing rock inside its reach stops there: contact closes, the arm recoils and stone rings.
 func _check_blade_glance(before: PackedVector3Array, blade: PackedVector3Array) -> void:
-	var hit := _strike_obstacle(blade[0], blade[1])
-	if hit.is_empty() and before.size() == 2:
-		hit = _strike_obstacle(before[1], blade[1])
-	if hit.is_empty():
-		return
-	_chieftain_combat.register_impact("ROCK")
-	_chieftain_combat.blade = PackedVector3Array([blade[0], hit["position"]])
-	_play_sfx_3d("stone_mine", hit["position"], 0.12, -4.0)
-	GameState.notify_combat_audio(10.0)
-
-
-func _strike_obstacle(from: Vector3, to: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, to, STRIKE_OBSTACLE_MASK, [leader_unit.get_rid()])
-	query.hit_back_faces = false
-	var hit := leader_unit.get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return {}
-	var collider: Object = hit.get("collider")
-	# Units, animals, mounts and damageable buildings are targets, and floors and gentle slopes are not walls.
-	if not collider is StaticBody3D or collider.has_method("take_damage") or absf((hit["normal"] as Vector3).y) > STRIKE_WALL_NORMAL_Y:
-		return {}
-	return hit
+	PlayerCombatSweep.check_blade_glance(self, before, blade)
 
 
 func _sweep_chieftain_weapon(origin: Vector3, before: PackedVector3Array, blade: PackedVector3Array) -> void:
-	var reach: float = _chieftain_combat.reach + 0.8
-	for target: Node3D in GameState.spatial_index.query_units_in_radius(origin, reach):
-		if target != leader_unit and ArenaRules.allows_attack(leader_unit, target) and _can_target_human(target):
-			var enemy_swing: RefCounted = target._npc_melee_swing
-			if enemy_swing != null and not enemy_swing._connected and try_deflect_melee(target, enemy_swing.contact_blade()):
-				return
-			_try_swing_contact(target, origin, before, blade)
-			if not _chieftain_combat.active():
-				return
-	for target: Node3D in GameState.spatial_index.query_wildlife_in_radius(origin, reach + 1.2):
-		if ArenaRules.allows_attack(leader_unit, target) and not target.is_protected_from(0):
-			_try_swing_contact(target, origin, before, blade)
-	if leader_unit.is_arena_combatant:
-		return
-	for target: Node3D in GameState.spatial_index.query_buildings_in_radius(origin, reach):
-		if target.hp > 0.0 and GameState.is_hostile(0, target.faction_id):
-			_try_swing_contact(target, origin, before, blade)
-	_sweep_harvest_nodes(origin, before, blade)
+	PlayerCombatSweep.sweep_chieftain_weapon(self, origin, before, blade)
 
 
-## Swing harvesting, a sibling of the combat sweep: the blade or fist strikes a player tree or rock through its
-## proxy, never through creature damage. Arena bouts, interiors and saddles do not harvest.
-func _sweep_harvest_nodes(origin: Vector3, before: PackedVector3Array, blade: PackedVector3Array) -> void:
-	var combat := _chieftain_combat
-	if not combat.active() or combat.contact_closed or leader_unit.is_arena_combatant or is_mounted():
-		return
-	var interior := _cave_expedition()
-	if interior != null and interior.is_active():
-		return
-	if not is_instance_valid(GameState.world_node) or not GameState.world_node.has_method("player_nodes"):
-		return
-	var reach: float = combat.reach + 0.8 + PlayerGathering.ROCK_RADIUS
-	for node: Node3D in GameState.world_node.player_nodes():
-		var id := str(node.get_meta("player_node_id"))
-		if combat.hit_ids.has(node.get_instance_id()) or PlayerGathering.is_felled(GameState, id):
-			continue
-		if Vector2(node.global_position.x - origin.x, node.global_position.z - origin.z).length() > reach:
-			continue
-		var point := _harvest_contact(node, before, blade)
-		if point == Vector3.INF:
-			continue
-		var query := PhysicsRayQueryParameters3D.create(origin, point, 1, [leader_unit.get_rid()])
-		if not leader_unit.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
-			continue
-		# One swing, one credit: the node is spent for this stroke whatever the authority answers.
-		combat.hit_ids[node.get_instance_id()] = true
-		_strike_player_node(node, point)
-		return
-
-
-func _harvest_contact(node: Node3D, previous: PackedVector3Array, current: PackedVector3Array) -> Vector3:
-	var point := PlayerGathering.strike_contact(node, current[0], current[1])
-	if point == Vector3.INF and previous.size() == 2:
-		point = PlayerGathering.strike_contact(node, previous[1], current[1])
-		if point == Vector3.INF:
-			point = PlayerGathering.strike_contact(node, previous[0].lerp(current[0], 0.5), previous[1].lerp(current[1], 0.5))
-	return point
-
-
-func _strike_player_node(node: Node3D, point: Vector3) -> void:
-	var combat := _chieftain_combat
-	var data := PlayerGathering.class_data(str(node.get_meta("player_node_class")))
-	var tool_id := str(combat.weapon.get("id", "UNARMED"))
-	var fist := PlayerGathering.harvest_power(tool_id) == PlayerGathering.FIST_POWER
-	combat.register_impact(str(data["impact"]), 0.55 if fist else 1.0)
-	if combat.blade.size() == 2:
-		combat.blade = PackedVector3Array([combat.blade[0], point])
-	_play_sfx_3d(str(data["cue"]), point, 0.08, -5.0 if fist else -2.0)
-	var result := GameState.harvest_player_node(str(node.get_meta("player_node_id")), leader_unit, tool_id)
-	if result.get("ok") != true:
-		if result.get("reason") == "exhausted" and _harvest_warn_cd <= 0.0:
-			_harvest_warn_cd = 3.0
-			GameState.push_log(load("res://scripts/core/daily_cycle.gd").exhaustion_message("harvest"), "warning")
-		return
-	if result.get("granted") == true:
-		_credit_solo_harvest()
-		var label := "+%d %s" % [int(result["amount"]), str(data["label"])]
-		CombatVFX.spawn_damage_popup(leader_unit, label, data["color"], 0.95)
-		GameState.push_log("%s %s." % [str(data["verb"]), label], "info")
-	if result.get("felled") == true:
-		GameState.push_log("The tree comes down." if result.get("node_class") == "TREE" else "The rock breaks apart.", "success")
-	if result.get("granted") == true:
-		_notify_tutorial_progress()
-
-
-## A granted yield counts toward the first guide step and the early solo-gathering XP, by swing or by hand.
 func _credit_solo_harvest() -> void:
-	GameState.tutorial_harvested = true
-	GameState.tutorial_harvest_count += 1
-	if GameState.tutorial_harvest_count <= FeralRecruitment.SOLO_HARVEST_MILESTONES:
-		GameState.award_milestone_xp(0, "solo_harvest:%d" % GameState.tutorial_harvest_count, FeralRecruitment.SOLO_HARVEST_XP, "Solo gathering")
+	PlayerCombatSweep.credit_solo_harvest(self)
 
 
-## First-person aim at a standing player node counts as a swing target, so the attack chops instead of inspecting.
 func _aims_at_player_node() -> bool:
-	if camera == null or not is_instance_valid(GameState.world_node) or not GameState.world_node.has_method("player_nodes"):
-		return false
-	var forward := -camera.global_basis.z
-	for node: Node3D in GameState.world_node.player_nodes():
-		if PlayerGathering.is_felled(GameState, str(node.get_meta("player_node_id"))):
-			continue
-		var to_node := PlayerGathering.aim_point(node) - camera.global_position
-		if to_node.length() <= 4.5 and forward.dot(to_node.normalized()) >= 0.82:
-			return true
-	return false
-
-
-func _try_swing_contact(target: Node3D, origin: Vector3, previous: PackedVector3Array, current: PackedVector3Array) -> void:
-	var combat := _chieftain_combat
-	var id := target.get_instance_id()
-	if combat.hit_ids.has(id):
-		return
-	var contact := _swing_contact(target, previous, current)
-	if contact.is_empty():
-		return
-	# One swing meets a rider or their mount, whichever surface is nearer.
-	var mount := MountedCombat.mount_of(target)
-	var rider: CharacterBody3D = MountedCombat.rider_of(target) if target.has_method("projectile_hit_center") else null
-	if mount != null and not mount.is_protected_from(0):
-		var mount_contact := _swing_contact(mount, previous, current)
-		if not mount_contact.is_empty() and origin.distance_squared_to(mount_contact.get("entry", mount_contact["point"])) < origin.distance_squared_to(contact["point"]):
-			rider = target as CharacterBody3D
-			target = mount
-			contact = mount_contact
-	elif rider != null and combat.hit_ids.has(rider.get_instance_id()):
-		return
-	var query := PhysicsRayQueryParameters3D.create(origin, contact["point"], 1, [leader_unit.get_rid()])
-	var obstacle := leader_unit.get_world_3d().direct_space_state.intersect_ray(query)
-	if not obstacle.is_empty() and obstacle.get("collider") != target and (rider == null or obstacle.get("collider") != rider):
-		return
-	combat.hit_ids[id] = true
-	combat.hit_ids[target.get_instance_id()] = true
-	if rider != null:
-		combat.hit_ids[rider.get_instance_id()] = true
-	contact["direction"] = current[1] - previous[1]
-	contact["facing"] = -combat.swing_basis.z
-	var heavy: bool = combat.weapon.get("id") != "UNARMED" and (combat.weapon.get("attack_anim") == "HEAVY_SMASH" or combat.force >= 1.2)
-	var damage := UnitCombatAI.resolve_melee_defense(target, leader_unit, combat.damage, combat.weapon, heavy)
-	combat.register_impact("GUARDED" if damage < combat.damage * 0.99 else "HIT")
-	if damage > 0.0:
-		UnitCombatAI.apply_melee_damage(leader_unit, target, damage, 0, combat.weapon, heavy, 0.0, contact)
-	GameState.notify_combat_audio(14.0)
-
-
-func _swing_contact(target: Node3D, previous: PackedVector3Array, current: PackedVector3Array) -> Dictionary:
-	var contact := _blade_contact(target, current[0], current[1])
-	if contact.is_empty():
-		contact = _blade_contact(target, previous[1], current[1])
-	if contact.is_empty():
-		contact = _blade_contact(target, previous[0].lerp(current[0], 0.5), previous[1].lerp(current[1], 0.5))
-	return contact
+	return PlayerCombatSweep.aims_at_player_node(self)
 
 
 func _blade_contact(target: Node3D, from: Vector3, to: Vector3) -> Dictionary:
-	if target.has_method("projectile_contact"):
-		return target.projectile_contact(from, to)
-	if target is StaticBody3D:
-		var query := PhysicsRayQueryParameters3D.create(from, to, target.collision_layer)
-		var result := target.get_world_3d().direct_space_state.intersect_ray(query)
-		return {"point": result["position"]} if result.get("collider") == target else {}
-	if target._skinned_trial != null:
-		return target._skinned_trial.resolve_body_contact(from, to, 0.06)
-	var point: Variant = ProjectileImpact.sphere_contact(from, to, target.projectile_aim_point(), 0.5)
-	return {"point": point, "zone": target.projectile_hit_zone(point)} if point is Vector3 else {}
+	return PlayerCombatSweep.blade_contact(self, target, from, to)
 
 
 func try_deflect_melee(attacker: Node3D, enemy_blade: PackedVector3Array) -> bool:
@@ -1767,92 +1565,15 @@ func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vec
 
 
 func _get_cleave_targets(reach_scale: float = 1.0) -> Array[Node3D]:
-	var center := leader_unit.global_position - leader_unit.global_basis.z * (1.6 * reach_scale)
-	if is_first_person:
-		center = camera.global_position - camera.global_basis.z * (1.85 * reach_scale)
-	var unit_reach := 3.2 * reach_scale
-	var wild_reach := 3.6 * reach_scale
-	var targets: Array[Node3D] = []
-	for u in GameState.spatial_index.query_units_in_radius(center, unit_reach):
-		if not ArenaRules.allows_attack(leader_unit, u) or u == leader_unit or not _can_target_human(u):
-			continue
-		var point: Vector3 = u.projectile_aim_point() if is_first_person else u.global_position
-		if _cleave_reaches(center, point, unit_reach):
-			targets.append(u)
-
-	for w in GameState.spatial_index.query_wildlife_in_radius(center, wild_reach):
-		if not ArenaRules.allows_attack(leader_unit, w) or w.is_protected_from(0):
-			continue
-		var point: Vector3 = w.projectile_hit_center() if is_first_person else w.global_position
-		if _cleave_reaches(center, point, (3.6 if w.is_boss else 2.8) * reach_scale):
-			targets.append(w)
-	if not targets.is_empty() or leader_unit.is_arena_combatant:
-		return targets
-
-	for b in GameState.spatial_index.query_buildings_in_radius(center, wild_reach):
-		if b.hp <= 0.0 or not GameState.is_hostile(0, b.faction_id):
-			continue
-		var point: Vector3 = b.global_position + (Vector3.UP * 1.2 if is_first_person else Vector3.ZERO)
-		if _cleave_reaches(center, point, wild_reach):
-			targets.append(b)
-	return targets
+	return PlayerCombatSweep.get_cleave_targets(self, reach_scale)
 
 
 func _can_target_human(unit: Node) -> bool:
-	if unit.is_wounded:
-		return unit.can_receive_finisher(0)
-	return GameState.is_hostile(0, unit.faction_id) or FeralRecruitment.is_wild_feral(unit)
-
-
-func _cleave_reaches(center: Vector3, point: Vector3, radius: float) -> bool:
-	if center.distance_squared_to(point) > radius * radius:
-		return false
-	if not is_first_person:
-		return true
-	var from_eye := point - camera.global_position
-	# Limit the swing to 60 degrees on either side of the 3D look direction.
-	return from_eye.dot(-camera.global_basis.z) >= from_eye.length() * 0.5
+	return PlayerCombatSweep.can_target_human(self, unit)
 
 
 func _get_first_person_aim_point(require_hostile: bool = false, aim_range: float = 32.0) -> Vector3:
-	var ray_orig := camera.global_position
-	var ray_dir := -camera.global_basis.z
-	var aim_limit := aim_range
-	var nav := GameState.get_overhaul_navigation()
-	var cave := _cave_expedition()
-	if is_instance_valid(cave) and cave.is_active():
-		var rock: Dictionary = cave.rock_hit(ray_orig, ray_orig + ray_dir * aim_limit)
-		if not rock.is_empty():
-			aim_limit = ray_orig.distance_to(rock["position"])
-	elif nav != null:
-		var terrain_hit: Variant = nav.ground_ray(ray_orig, ray_dir, aim_limit)
-		if terrain_hit is Vector3:
-			aim_limit = ray_orig.distance_to(terrain_hit)
-	elif ray_dir.y < -0.001 and ray_orig.y > 0.0:
-		aim_limit = minf(aim_limit, ray_orig.y / -ray_dir.y)
-	var best_t := aim_limit
-	var best_point := Vector3.INF if require_hostile else ray_orig + ray_dir * minf(24.0, aim_limit)
-	for u in GameState.spatial_index.query_units_in_radius(ray_orig, aim_limit + Projectile3D.UNIT_HIT_RADIUS):
-		if not ArenaRules.allows_attack(leader_unit, u) or u == leader_unit or not _can_target_human(u):
-			continue
-		var tgt: Vector3 = u.projectile_aim_point()
-		var proj := (tgt - ray_orig).dot(ray_dir)
-		var radius := Projectile3D.DOWNED_HIT_RADIUS if u.is_wounded else Projectile3D.UNIT_HIT_RADIUS
-		if proj > FIRST_PERSON_JAVELIN_RELEASE and proj < best_t:
-			if tgt.distance_squared_to(ray_orig + ray_dir * proj) <= radius * radius:
-				best_t = proj
-				best_point = tgt
-	for w in GameState.spatial_index.query_wildlife_in_radius(ray_orig, aim_limit + 2.0):
-		if not ArenaRules.allows_attack(leader_unit, w) or w.is_protected_from(0):
-			continue
-		var tgt_w: Vector3 = w.projectile_hit_center()
-		var proj_w := (tgt_w - ray_orig).dot(ray_dir)
-		if proj_w > FIRST_PERSON_JAVELIN_RELEASE and proj_w < best_t:
-			var radius: float = w.projectile_hit_radius
-			if tgt_w.distance_squared_to(ray_orig + ray_dir * proj_w) <= radius * radius:
-				best_t = proj_w
-				best_point = tgt_w
-	return best_point
+	return PlayerCombatSweep.get_first_person_aim_point(self, require_hostile, aim_range)
 
 
 func can_throw_javelin() -> bool:
@@ -1960,318 +1681,15 @@ func _release_throw(javelin: bool) -> void:
 
 
 func _try_inspect_aimed_unit(include_rivals: bool = false) -> bool:
-	if not is_instance_valid(GameState.hud_controller) or GameState.units_container == null:
-		return false
-	var origin := camera.global_position
-	var end := origin - camera.global_basis.z * 6.0
-	var query := PhysicsRayQueryParameters3D.create(origin, end, 1, [leader_unit.get_rid()])
-	var obstacle := camera.get_world_3d().direct_space_state.intersect_ray(query)
-	if not obstacle.is_empty():
-		var hit_unit := obstacle.get("collider") as Node3D
-		if hit_unit != null and GameState.units_container.is_ancestor_of(hit_unit):
-			if not _can_inspect_field_unit(hit_unit, include_rivals):
-				return false
-			_inspect_field_unit(hit_unit)
-			return true
-		end = obstacle["position"]
-	var nearest: Node3D
-	var best := origin.distance_squared_to(end)
-	for unit: Node3D in GameState.spatial_index.query_units_in_radius(origin, 6.0):
-		if not _can_inspect_field_unit(unit, include_rivals):
-			continue
-		var contact := _blade_contact(unit, origin, end)
-		if not contact.is_empty():
-			var distance := origin.distance_squared_to(contact["point"])
-			if distance < best:
-				best = distance
-				nearest = unit
-	if nearest == null:
-		return false
-	_inspect_field_unit(nearest)
-	return true
+	return PlayerInteraction.try_inspect_aimed_unit(self, include_rivals)
 
 
 func _try_inspect_clicked_unit(screen_pos: Vector2, avoid_combat_targets: bool = true) -> bool:
-	if GameState.units_container == null or GameState.hud_controller == null:
-		return false
-	var click_pos := _get_ground_mouse_pos(screen_pos)
-	# Do not hijack click if enemy hostile or nearby wildlife is right next to cursor
-	for u in GameState.spatial_index.query_units_in_radius(click_pos, Layout.SCAN_RANGE_INSPECT_ENEMY + 0.5) if avoid_combat_targets else []:
-		if _can_target_human(u) and click_pos.distance_to((u as Node3D).global_position) <= Layout.SCAN_RANGE_INSPECT_ENEMY:
-			return false
-	for w in GameState.spatial_index.query_wildlife_in_radius(click_pos, Layout.SCAN_RANGE_INSPECT_BOSS + 0.5) if avoid_combat_targets else []:
-		if w.get("is_dead") != true:
-			var check_r := Layout.SCAN_RANGE_INSPECT_BOSS if w.get("is_boss") == true else Layout.SCAN_RANGE_INSPECT_WILDLIFE
-			if click_pos.distance_to((w as Node3D).global_position) <= check_r:
-				return false
-	var best_u: Node = null
-	var best_d := Layout.SCAN_RANGE_INSPECT
-	for u in GameState.spatial_index.query_units_in_radius(click_pos, Layout.SCAN_RANGE_INSPECT + 0.5):
-		if u.get("is_dead") != true:
-			var u_fid: int = int(u.get("faction_id"))
-			if not avoid_combat_targets or u_fid == 0 or (u.get("is_wounded") and int(u.get("original_faction_id")) == 0):
-				var d := click_pos.distance_to((u as Node3D).global_position)
-				if d < best_d:
-					best_d = d
-					best_u = u
-	if best_u != null and GameState.hud_controller.has_method("inspect_unit"):
-		_inspect_field_unit(best_u)
-		return true
-	return false
-
-
-func _inspect_field_unit(unit: Node) -> void:
-	GameState.hud_controller.inspect_unit(unit)
-	if unit.faction_id == 0:
-		unit.play_voice("voice_interact")
-
-
-func _can_inspect_field_unit(unit: Node, include_rivals: bool) -> bool:
-	return unit != leader_unit and not unit.is_dead and (include_rivals or unit.faction_id == 0
-		or (unit.is_wounded and unit.original_faction_id == 0))
-
-
-func _can_harvest_node(node: Node3D) -> bool:
-	return Gathering.can_harvest(node, GameState)
+	return PlayerInteraction.try_inspect_clicked_unit(self, screen_pos, avoid_combat_targets)
 
 
 func _try_interact_or_harvest() -> void:
-	if not _has_live_leader():
-		return
-	if is_airborne():
-		_try_land()
-		return
-	if is_mounted():
-		_try_dismount()
-		return
-	var cave := _cave_expedition()
-	if cave != null:
-		if cave.is_active():
-			cave.interact(leader_unit, self)
-			return
-		var opening := GameState.opening_cavern()
-		if opening != null and opening.try_interact_outside(leader_unit, self):
-			return
-		if cave.try_interact_outside(leader_unit, self):
-			return
-	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
-		var bench := GameState.nearby_weapon_bench(leader_unit)
-		if bench != null:
-			GameState.hud_controller.open_weapon_bench_drawer(bench)
-			_update_weapon_bench_prompt(null)
-			return
-	var arena := ArenaRules.get_arena_building(GameState)
-	if is_instance_valid(arena) and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
-		GameState.hud_controller.open_arena_drawer()
-		return
-	if is_instance_valid(GameState.hud_controller):
-		for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, 6.5):
-			if int(b.get("faction_id")) == 0 and b.get("building_type") == "OUTPOST" and b.get("is_constructed") == true and b.get("is_destroyed") != true:
-				GameState.hud_controller.open_outposts_drawer()
-				return
-	if leader_unit.is_arena_combatant or leader_unit.is_out_of_commission():
-		return
-	if not is_build_mode and not is_spectating_arena and GameState.claim_obsidian_cache(leader_unit):
-		_play_sfx_3d("stone_mine", leader_unit.global_position, 0.08, -2.0)
-		CombatVFX.spawn_damage_popup(leader_unit, "+%d Flint  ·  +%d Obsidian" % [
-			GameData.OBSIDIAN_CACHE_FLINT, GameData.OBSIDIAN_CACHE_STONE,
-		], Color(0.86, 0.78, 0.57), 0.95)
-		return
-	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
-		if GameState.can_interact_with_festival(leader_unit) and GameState.hud_controller.begin_festival_ceremony():
-			return
-		if GameState.hud_controller.try_shrine_interaction(leader_unit):
-			return
-	var representative := GameState.nearby_rival_leader(leader_unit.global_position)
-	if representative != null and is_instance_valid(GameState.hud_controller):
-		var other: int = representative.faction_id
-		GameState.award_milestone_xp(0, "contact:%d" % other, 36.0, "First contact")
-		GameState.award_milestone_xp(other, "contact:0", 36.0, "First contact")
-		GameState.hud_controller.open_leader_negotiation(representative.faction_id)
-		representative.play_voice("voice_interact")
-		return
-	# 0. Rescue a nearby wounded member of the player tribe, deliver a subdued feral, or feed a captive
-	var shacks: Array = GameState.get_faction_buildings(0, "SHAMAN_SHACK", true)
-	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_FIELD_AID + 0.5):
-		if leader_unit.global_position.distance_to((u as Node3D).global_position) > Layout.SCAN_RANGE_FIELD_AID:
-			continue
-		if FeralRecruitment.is_subdued_feral(u):
-			var cap_res: Dictionary = FeralRecruitment.deliver_to_shack(GameState, u)
-			if bool(cap_res.get("ok", false)):
-				_play_ui_sfx("ui_click", 0.04)
-			return
-		if FeralRecruitment.is_captive(u):
-			var feed_res: Dictionary = FeralRecruitment.feed_captive(GameState, u)
-			if bool(feed_res.get("ok", false)):
-				_play_ui_sfx("ui_click", 0.04)
-				_notify_tutorial_progress()
-			return
-		if u.is_wounded and not u.is_healing_in_shack and u.original_faction_id == 0:
-			if not shacks.is_empty():
-				var best_shack: Node3D = shacks[0] as Node3D
-				var best_sd: float = (u as Node3D).global_position.distance_squared_to(best_shack.global_position)
-				for s in shacks:
-					var s3d := s as Node3D
-					if s3d != null:
-						var sd: float = (u as Node3D).global_position.distance_squared_to(s3d.global_position)
-						if sd < best_sd:
-							best_sd = sd
-							best_shack = s3d
-				u.send_to_shaman_shack(best_shack.global_position, true)
-				_play_ui_sfx("ui_click", 0.04)
-				GameState.push_log("Sent wounded %s to the Shaman Shack for healing!" % str(u.get("unit_name")), "success")
-			else:
-				if u.has_method("apply_field_aid") and u.apply_field_aid():
-					u.play_voice("voice_interact")
-					_play_ui_sfx("ui_click", 0.04)
-					GameState.push_log("Applied field aid to %s (+20s). Build a Shaman's Healing Shack ([B]) so they can recover!" % str(u.get("unit_name")), "warning")
-				else:
-					GameState.push_log("%s needs a constructed Shaman's Healing Shack ([B]) to recover!" % str(u.get("unit_name")), "warning")
-			return
-
-	if _try_livestock_interaction():
-		return
-
-	# 0.5 Physical Sleep at Sleeping Hut or Campfire bedroll when Exhausted (O14A)
-	var daily_cycle_script := load("res://scripts/core/daily_cycle.gd")
-	if GameState.is_exhausted and daily_cycle_script != null:
-		var sleep_spot: Dictionary = daily_cycle_script.find_sleep_spot(GameState, leader_unit.global_position)
-		if not sleep_spot.is_empty():
-			var sleep_res: Dictionary = GameState.sleep_until_dawn()
-			if bool(sleep_res.get("ok", false)):
-				_play_ui_sfx("ui_click", 0.04)
-			return
-
-	# 1. Direct assist on unfinished blueprint nearby (takes priority over roaming ferals)
-	for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_CONSTRUCTION_ASSIST + 0.5):
-		if int(b.get("faction_id")) == 0 and b.get("is_constructed") != true:
-			if leader_unit.global_position.distance_to((b as Node3D).global_position) <= Layout.SCAN_RANGE_CONSTRUCTION_ASSIST:
-				if daily_cycle_script != null and not daily_cycle_script.can_perform_progression_action(GameState, 0):
-					GameState.push_log(daily_cycle_script.exhaustion_message("build"), "warning")
-					return
-				if _harvest_cd > 0.0:
-					return
-				_cancel_javelin_throw()
-				_harvest_cd = 0.45
-				var bdir := (b as Node3D).global_position - leader_unit.global_position
-				bdir.y = 0.0
-				if bdir.length() > 0.1:
-					leader_unit.look_at(leader_unit.global_position + bdir.normalized(), Vector3.UP)
-				leader_unit.play_attack_animation("TOOL_SWING", 0.30)
-				if is_first_person and _fp_viewmodel != null:
-					_fp_viewmodel.trigger_action("WORK", 0.30)
-				b.advance_construction(1.6 * PerkSystem.get_build_speed_mult(GameState.factions.get(0, {})))
-				_play_sfx_3d("build_hammer", (b as Node3D).global_position, 0.08, -2.0)
-				CombatVFX.spawn_damage_popup(b as Node3D, "+Build", Color(0.55, 0.90, 1.0), 0.95, 2.2)
-				_notify_tutorial_progress()
-				return
-
-	# 1.5 Offer Food to nearest wary/roaming feral tribesman (O17 Path A)
-	var feral_reach: float = 4.2
-	var nearest_feral: Node = null
-	var nearest_distance := INF
-	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, feral_reach + 0.5):
-		if u.get("is_dead") != true and int(u.get("faction_id")) == -1 and str(u.get("feral_state")) in ["", "roaming", "wary"]:
-			var distance := leader_unit.global_position.distance_squared_to((u as Node3D).global_position)
-			if distance <= feral_reach * feral_reach and distance < nearest_distance:
-				nearest_distance = distance
-				nearest_feral = u
-	var closer_resource := false
-	if nearest_feral != null and not FeralRecruitment.can_peaceful_recruit(GameState) and GameState.resources_container != null:
-		for rn in GameState.resources_container.get_children():
-			if _can_harvest_node(rn):
-				if leader_unit.global_position.distance_squared_to((rn as Node3D).global_position) < nearest_distance:
-					closer_resource = true
-					break
-	if nearest_feral != null and not closer_resource:
-		var offer_res: Dictionary = FeralRecruitment.offer_food(GameState, nearest_feral)
-		if bool(offer_res.get("ok", false)):
-			_play_ui_sfx("ui_click", 0.04)
-			if bool(offer_res.get("joined", false)):
-				_notify_tutorial_progress()
-		return
-
-	# 2. Direct harvest nearby resource node
-	if _harvest_cd > 0.0:
-		return
-	if GameState.resources_container != null:
-		var best_node: Node = null
-		var best_d := Layout.SCAN_RANGE_HARVEST
-		for n in GameState.resources_container.get_children():
-			if not _can_harvest_node(n):
-				continue
-			var d := leader_unit.global_position.distance_to(n.global_position)
-			if d < best_d:
-				best_d = d
-				best_node = n
-		if best_node != null:
-			if daily_cycle_script != null and not daily_cycle_script.can_perform_progression_action(GameState, 0):
-				GameState.push_log(daily_cycle_script.exhaustion_message("harvest"), "warning")
-				return
-			_cancel_javelin_throw()
-			_harvest_cd = 0.45
-			_credit_solo_harvest()
-			var ndir := (best_node as Node3D).global_position - leader_unit.global_position
-			ndir.y = 0.0
-			if ndir.length() > 0.1:
-				leader_unit.look_at(leader_unit.global_position + ndir.normalized(), Vector3.UP)
-			leader_unit.play_attack_animation("TOOL_SWING", 0.30)
-			if is_first_person and _fp_viewmodel != null:
-				_fp_viewmodel.trigger_action("WORK", 0.30)
-			var nt: String = best_node.get_meta("node_type", "BERRY_BUSH")
-			if nt == "SIGNATURE_DEPOSIT":
-				if GameState.collect_signature_sample(leader_unit, best_node):
-					var resource: String = str(best_node.get_meta("signature_resource", ""))
-					_play_sfx_3d("stone_mine", best_node.global_position, 0.08, -2.0)
-					CombatVFX.spawn_damage_popup(leader_unit, "+%d %s" % [
-						int(GameData.SIGNATURE_SAMPLE_AMOUNT), GameData.resource_label(resource),
-					], Color(0.86, 0.78, 0.57), 0.95)
-			elif nt == "SEASONAL_DEPOSIT":
-				if GameState.collect_seasonal_deposit(leader_unit, best_node):
-					_play_sfx_3d("stone_mine" if Seasonal.DEPOSITS[best_node.get_meta("deposit_id")][1] != "food" else "wood_chop",
-						best_node.global_position, 0.08, -2.0)
-			elif HARVEST_YIELD_TABLE.has(nt):
-				var hy: Dictionary = HARVEST_YIELD_TABLE[nt]
-				GameState.add_resource(0, str(hy["res"]), float(hy["amount"]))
-				var harvest_cue: String = "stone_mine" if (nt == "STONE" or nt == "FLINT") else "wood_chop"
-				_play_sfx_3d(harvest_cue, (best_node as Node3D).global_position, 0.08, -2.0)
-				CombatVFX.spawn_damage_popup(leader_unit, str(hy["label"]), hy["col"], 0.95)
-				GameState.push_log("%s %s." % [hy["verb"], hy["label"]], "info")
-			_notify_tutorial_progress()
-			return
-
-	# 3. Evening / Night Sleep at Sleeping Hut or Campfire bedroll (O14A)
-	if daily_cycle_script != null:
-		var evening_spot: Dictionary = daily_cycle_script.find_sleep_spot(GameState, leader_unit.global_position)
-		if not evening_spot.is_empty():
-			var sleep_err: String = daily_cycle_script.can_sleep_now(GameState)
-			if sleep_err.is_empty():
-				var ev_res: Dictionary = GameState.sleep_until_dawn()
-				if bool(ev_res.get("ok", false)):
-					_play_ui_sfx("ui_click", 0.04)
-			elif float(GameState.time_of_day) >= 17.0:
-				GameState.push_log(sleep_err, "info")
-
-
-func _try_livestock_interaction() -> bool:
-	var nearest: Node = null
-	var best := Layout.SCAN_RANGE_LIVESTOCK
-	for animal in GameState.spatial_index.query_wildlife_in_radius(leader_unit.global_position, best):
-		if animal.can_interact(0):
-			var d: float = leader_unit.global_position.distance_to(animal.global_position)
-			if d < best:
-				nearest = animal
-				best = d
-	if nearest == null:
-		return false
-	if nearest.can_mount(0):
-		_mount_livestock(nearest)
-	elif nearest.is_trained_mount(0):
-		GameState.push_log("%s · %s." % [nearest.animal_name, Husbandry.mount_refusal(nearest)], "info")
-	elif nearest.attempt_tame(leader_unit):
-		var tame_cue: String = "animal_roar" if nearest.animal_type in ["MAMMOTH", "BOAR", "SLATEBACK_BOAR"] else "blessing_cast"
-		_play_sfx_3d(tame_cue, nearest.global_position, 0.06, -1.0)
-	return true
+	PlayerInteraction.try_interact_or_harvest(self)
 
 
 func is_mounted() -> bool:
