@@ -510,6 +510,7 @@ def build_quadruped_fauna(
     detail_fn=None,
     gait_opts: dict | None = None,
     sig_clip: tuple[str, int, object] | None = None,
+    extra_clips: list[tuple[str, int, object]] | None = None,
     death_opts: dict | None = None,
     max_foot_z: float = 0.48,
     hitzone_body: tuple[tuple[float, float, float], tuple[float, float, float]] | None = None,
@@ -622,6 +623,10 @@ def build_quadruped_fauna(
         sc_name, sc_frames, sc_fn = sig_clip
         fv2.add_action(rig, sc_name, sc_frames, sc_fn, loop=False)
         expected.append(sc_name)
+    if extra_clips:
+        for ec_name, ec_frames, ec_fn in extra_clips:
+            fv2.add_action(rig, ec_name, ec_frames, ec_fn, loop=False)
+            expected.append(ec_name)
     fv2.add_action(rig, "Hit", hit_f, hit_fn, loop=False)
     fv2.add_action(rig, "Death", death_f, death_fn, loop=False)
     expected.extend(["Hit", "Death"])
