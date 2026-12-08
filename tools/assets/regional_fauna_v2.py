@@ -389,6 +389,58 @@ def make_snake_anims(n_tail: int = 6):
 
 
 # ==============================================================================
+# FISH RIG & SWIM ANIMATIONS (Sturgeon, Pike, Knightia, Alligator Gar)
+# ==============================================================================
+
+def build_fish_bones(length: float = 1.15, z_mid: float = 0.24):
+    L = length
+    return [
+        ("Body", None, (0.0, 0.0, z_mid), (0.0, L * 0.24, z_mid)),
+        ("Head", "Body", (0.0, L * 0.24, z_mid), (0.0, L * 0.50, z_mid)),
+        ("Tail", "Body", (0.0, -L * 0.06, z_mid), (0.0, -L * 0.28, z_mid)),
+        ("Tail2", "Tail", (0.0, -L * 0.28, z_mid), (0.0, -L * 0.48, z_mid)),
+        ("Fin.L", "Body", (L * 0.08, L * 0.14, z_mid - L * 0.05), (L * 0.22, L * 0.02, z_mid - L * 0.12)),
+        ("Fin.R", "Body", (-L * 0.08, L * 0.14, z_mid - L * 0.05), (-L * 0.22, L * 0.02, z_mid - L * 0.12)),
+    ]
+
+
+def make_fish_anims(z_mid: float = 0.24):
+    def sample_idle(t: float):
+        a = math.tau * t
+        s = math.sin(a)
+        return {
+            "Body": (0.0, 0.02 * s, 0.06 * s),
+            "Head": (0.0, 0.0, -0.05 * s),
+            "Tail": (0.0, 0.0, -0.18 * math.sin(a - 0.6)),
+            "Tail2": (0.0, 0.0, -0.28 * math.sin(a - 1.2)),
+            "Fin.L": (0.0, 0.16 * s, 0.12 * s),
+            "Fin.R": (0.0, -0.16 * s, -0.12 * s),
+        }, (0.0, 0.0, 0.015 * math.sin(a * 0.5))
+
+    def sample_swim(t: float):
+        ph = math.tau * t
+        s = math.sin(ph)
+        return {
+            "Body": (0.0, 0.05 * s, 0.18 * s),
+            "Head": (0.0, 0.0, -0.16 * s),
+            "Tail": (0.0, 0.0, -0.44 * math.sin(ph - 0.7)),
+            "Tail2": (0.0, 0.0, -0.62 * math.sin(ph - 1.4)),
+            "Fin.L": (0.0, 0.28 * s, 0.20 * s),
+            "Fin.R": (0.0, -0.28 * s, -0.20 * s),
+        }, (0.03 * s, 0.0, 0.0)
+
+    def sample_hit(t: float):
+        e = c1_impulse(t, peak=0.22)
+        return {"Body": (0.0, 0.28 * e, 0.26 * e), "Tail": (0.0, 0.0, -0.42 * e), "Tail2": (0.0, 0.0, -0.52 * e)}, (0.0, -0.04 * e, 0.0)
+
+    def sample_death(t: float):
+        r = sm(t)
+        return {"Body": (0.0, 1.48 * r, 0.06 * r), "Tail": (0.0, 0.0, 0.18 * r), "Tail2": (0.0, 0.0, 0.22 * r)}, (0.0, 0.0, -(z_mid - 0.08) * r)
+
+    return sample_idle, sample_swim, sample_hit, sample_death
+
+
+# ==============================================================================
 # HOPPING LAGOMORPH GAIT (Hare / Giant Hare)
 # ==============================================================================
 
