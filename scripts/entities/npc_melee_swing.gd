@@ -11,7 +11,7 @@ enum Defense { OPEN, GUARD, PARRY }
 # Close stance and reference point in each authored strike. Ranges are in rig metres.
 const STRIKES := {
 	"SPEAR_THRUST": Vector2(1.24, 0.55),
-	"LEADER_CLEAVE": Vector2(1.27, 0.30),
+	"LEADER_CLEAVE": Vector2(1.27, 0.48),
 	"DUAL_SLASH": Vector2(0.78, 0.34),
 	"HEAVY_SMASH": Vector2(0.87, 0.40),
 	"JAVELIN_THROW": Vector2(1.04, 0.30),

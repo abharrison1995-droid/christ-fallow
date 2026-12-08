@@ -14,7 +14,7 @@ const POSE_VIEWPORT_MARGIN := 96.0
 const DISTANT_POSE_TICKS := 3
 const LOOP_BLEND_DURATION := 0.14
 const ATTACK_STRIKE_PHASES := {
-	&"Attack": 0.55, &"combat/ClubSmash": 0.40, &"leader/LeaderCleave": 0.30, &"combat/KnifeSlash": 0.34,
+	&"Attack": 0.50, &"combat/ClubSmash": 0.48, &"leader/LeaderCleave": 0.48, &"combat/KnifeSlash": 0.34,
 }
 # Zone, centre along the bone, and radii in the shared rig's rest metres.
 const PROJECTILE_ZONE_VOLUMES := {
@@ -686,7 +686,17 @@ func _resolve_clip(anim_state: String) -> StringName:
 		"BOW_DRAW":
 			return _ga_or(&"ga/Combat_BowDraw", _attack_clip)
 		"JAVELIN_AIM", ChieftainCombat.JAVELIN_CAST:
-			return _ga_or(&"ga/Combat_JavelinThrow", _attack_clip)
+			return _ga_or(&"v2/RangedThrow", _ga_or(&"ga/Combat_JavelinThrow", _attack_clip))
+		"RUN":
+			return _ga_or(&"v2/Run", _walk_clip)
+		"HEAVY_CLEAVE_2H":
+			return _ga_or(&"v2/HeavyCleave", _attack_clip)
+		"HEAVY_CLEAVE_1H":
+			return _ga_or(&"v2/HeavyCleave1H", _attack_clip)
+		"BLOCK_PARRY":
+			return _ga_or(&"v2/BlockParry", &"GuardIdle" if _animation != null and _animation.has_animation(&"GuardIdle") else _idle_clip)
+		"WAR_CRY":
+			return _ga_or(&"v2/Emote_WarCry", _idle_clip)
 		"SLING_SPIN":
 			return _ga_or(&"ga/Combat_SlingSpin", _idle_clip)
 		"SLING_THROW":
@@ -716,6 +726,7 @@ func _is_oneshot_clip(clip: StringName) -> bool:
 	return clip == _attack_clip or clip == &"Hit" or clip == &"Death" \
 		or clip == &"ga/Combat_GuardBreak" or clip == &"ga/Combat_BowDraw" \
 		or clip == &"ga/Combat_JavelinThrow" or clip == &"ga/Combat_SlingRelease" \
+		or clip in [&"v2/RangedThrow", &"v2/HeavyCleave", &"v2/HeavyCleave1H", &"v2/BlockParry", &"v2/Emote_WarCry"] \
 		or clip in [&"village/emote_cheer", &"village/death_fall_back", &"village/death_fall_forward"]
 
 
@@ -909,6 +920,10 @@ static func apply_materials(mesh_factory: Node, model: Node, faction_color: Colo
 			if imported == null:
 				continue
 			var material := _make_skinned_shader_material(mesh_factory, imported, faction_color)
+			var arrays := instance.mesh.surface_get_arrays(surface)
+			var vcol: Variant = arrays[Mesh.ARRAY_COLOR] if arrays.size() > Mesh.ARRAY_COLOR else null
+			if vcol != null and not (vcol as PackedColorArray).is_empty():
+				material.set_shader_parameter("use_vertex_color", true)
 			instance.set_surface_override_material(surface, material)
 			materials.append(material)
 	return materials
@@ -1054,6 +1069,27 @@ static func _merged_mesh_for_color(geometry: Array, faction_color: Color) -> Dic
 static func _merged_colors(geo: Dictionary, faction_color: Color, first_lin: Color) -> PackedColorArray:
 	var colors := PackedColorArray()
 	var is_stone: bool = geo["is_stone"]
+	var has_src: bool = bool(geo.get("has_source_colors", false))
+	var src_cols: PackedColorArray = geo.get("source_colors", PackedColorArray())
+	if has_src and not src_cols.is_empty():
+		var cursor := 0
+		for r: Array in geo["ranges"]:
+			var vc: int = int(r[0])
+			var tint: Color = faction_color if bool(r[1]) else r[2]
+			var lin: Color = tint.srgb_to_linear()
+			if is_stone:
+				lin = Color(
+					lin.r / first_lin.r if first_lin.r > 0.0001 else 1.0,
+					lin.g / first_lin.g if first_lin.g > 0.0001 else 1.0,
+					lin.b / first_lin.b if first_lin.b > 0.0001 else 1.0,
+					1.0
+				)
+			var resp_a := float(r[3])
+			for k in range(vc):
+				var sc := src_cols[cursor + k]
+				colors.append(Color(lin.r * sc.r, lin.g * sc.g, lin.b * sc.b, resp_a))
+			cursor += vc
+		return colors
 	var segment := PackedColorArray()
 	for r: Array in geo["ranges"]:
 		var tint: Color = faction_color if bool(r[1]) else r[2]
@@ -1100,6 +1136,8 @@ static func _collect_merged_bucket(source: Mesh, bucket: Array[int], src_mats: D
 	var bones := PackedInt32Array()
 	var weights := PackedFloat32Array()
 	var custom0 := PackedFloat32Array()
+	var source_colors := PackedColorArray()
+	var has_source_colors := false
 	var ranges: Array = []
 	var has_faction_trim := false
 
@@ -1130,6 +1168,16 @@ static func _collect_merged_bucket(source: Mesh, bucket: Array[int], src_mats: D
 			has_faction_trim = true
 		var resp: int = WoundVisuals._surface_response(smat) if (bake_rest_custom0 and not is_emissive) else -1
 		ranges.append([vc, is_trim, smat.albedo_color, float(resp + 1) * 0.25])
+
+		var sc_var: Variant = arrays[Mesh.ARRAY_COLOR] if arrays.size() > Mesh.ARRAY_COLOR else null
+		if sc_var != null and (sc_var as PackedColorArray).size() == vc:
+			has_source_colors = true
+			source_colors.append_array(sc_var as PackedColorArray)
+		else:
+			var white_cols := PackedColorArray()
+			white_cols.resize(vc)
+			white_cols.fill(Color.WHITE)
+			source_colors.append_array(white_cols)
 
 		if bake_rest_custom0:
 			# Rest positions are the vertex positions laid out as consecutive floats.
@@ -1203,4 +1251,6 @@ static func _collect_merged_bucket(source: Mesh, bucket: Array[int], src_mats: D
 		"emission_energy": first_src_mat.emission_energy_multiplier if is_emissive else 0.0,
 		"wound_body": has_woundable,
 		"has_faction_trim": has_faction_trim,
+		"source_colors": source_colors,
+		"has_source_colors": has_source_colors,
 	}

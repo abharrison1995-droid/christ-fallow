@@ -143,11 +143,33 @@ static func _instantiate_prop(root: Node3D, id: String, slot: Vector3, half_widt
 	prop.position = slot
 	prop.set_meta("dressing_radius", half_width)
 	root.add_child(prop)
+	_apply_prop_materials(prop)
 	if id in FEED_PROPS:
 		_add_contents(prop, false)
 	elif id == "pen_water_bucket":
 		_add_contents(prop, true)
 	return prop
+
+
+static func _apply_prop_materials(node: Node) -> void:
+	if node is MeshInstance3D and node.name != "Contents":
+		var mi := node as MeshInstance3D
+		if mi.mesh != null:
+			for slot in range(mi.mesh.get_surface_count()):
+				var base_mat: Material = mi.get_surface_override_material(slot)
+				if base_mat == null:
+					base_mat = mi.mesh.surface_get_material(slot)
+				if base_mat is StandardMaterial3D:
+					var arrays := mi.mesh.surface_get_arrays(slot)
+					var has_col: bool = arrays.size() > Mesh.ARRAY_COLOR and arrays[Mesh.ARRAY_COLOR] != null and not (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).is_empty()
+					var mat_dup := (base_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+					mat_dup.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+					mat_dup.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+					mat_dup.roughness = maxf(mat_dup.roughness, 0.86)
+					mat_dup.vertex_color_use_as_albedo = has_col
+					mi.set_surface_override_material(slot, mat_dup)
+	for c in node.get_children():
+		_apply_prop_materials(c)
 
 
 static func _add_contents(prop: Node3D, water: bool) -> void:

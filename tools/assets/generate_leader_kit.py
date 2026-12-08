@@ -7,6 +7,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_role_kits import build_gear, build_role_moves
+from generate_tribesman_rig import _anim_heavy_cleave_1h
 
 
 def great_spear(mesh):
@@ -40,9 +41,7 @@ def mantle(mesh):
 
 
 GEAR = {"leader": {"great_spear": great_spear, "bone_crown": crown, "split_mantle": mantle}}
-POSES = {"LeaderCleave": (16, {"Chest": (-0.18, 0.04, -0.56), "Head": (0.08, 0.0, 0.26),
-                              "UpperArm.R": (1.44, -0.30, 0.54), "LowerArm.R": (0.54, 0.17, 0.36),
-                              "UpperArm.L": (0.64, 0.53, -0.38), "LowerArm.L": (0.58, 0.03, -0.29)})}
+POSES = {"LeaderCleave": (22, _anim_heavy_cleave_1h)}
 
 
 if __name__ == "__main__":

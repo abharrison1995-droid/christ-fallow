@@ -6,6 +6,7 @@ const PILOT_FLAG := "--crag-born-trial"
 const BODIES := "res://assets/models/characters/lineages"
 const REGIONAL_BODIES := "res://assets/models/characters/regional"
 const GA_MOVES_PATH := "res://assets/models/characters/moves/ga_living_and_combat_clips.glb"
+const V2_MOVES_PATH := "res://assets/models/characters/moves/tribesman_v2_moves.glb"
 const KIT_TO_REGION_SLUG := {
 	"hearth_weave": "awakening_valley", "meadow_hide": "awakening_valley", "river_clay": "awakening_valley", "split_antler": "awakening_valley",
 	"barkwrap": "sunbough_forest", "feather_stitch": "sunbough_forest", "leaf_fringe": "sunbough_forest", "sun_ochre": "sunbough_forest",
@@ -435,6 +436,7 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	if not _animation.has_animation(_idle_clip) or not _animation.has_animation(_walk_clip):
 		return false
 	_attach_ga_library()
+	_attach_v2_library()
 	_attach_village_library()
 
 	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true)
@@ -518,7 +520,7 @@ func _set_role_clip(library_name: StringName, clip: StringName) -> bool:
 static func _get_moves(library_name: StringName) -> AnimationLibrary:
 	if _move_libraries.has(library_name):
 		return _move_libraries[library_name]
-	var glb_path := GA_MOVES_PATH if library_name == &"ga" else ("%s/%s.glb" % [ROLE_MOVES, library_name])
+	var glb_path := GA_MOVES_PATH if library_name == &"ga" else (V2_MOVES_PATH if library_name == &"v2" else ("%s/%s.glb" % [ROLE_MOVES, library_name]))
 	var model := _instantiate_model(glb_path)
 	if model == null:
 		return null
@@ -537,6 +539,14 @@ func _attach_ga_library() -> void:
 	var ga_moves := _get_moves(&"ga")
 	if ga_moves != null:
 		_animation.add_animation_library(&"ga", ga_moves)
+
+
+func _attach_v2_library() -> void:
+	if _animation == null or _animation.has_animation_library(&"v2"):
+		return
+	var v2_moves := _get_moves(&"v2")
+	if v2_moves != null:
+		_animation.add_animation_library(&"v2", v2_moves)
 
 
 func _ensure_base_clips_from_fallback(fallback_path: String) -> void:

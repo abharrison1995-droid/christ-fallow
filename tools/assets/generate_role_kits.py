@@ -10,7 +10,10 @@ import bpy
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_crag_born import PilotMesh, body, head, limbs, export
-from generate_tribesman_rig import make_armature, pose_rotation, _finalize_action, _insert_frame, _reset_pose
+from generate_tribesman_rig import (
+    _anim_heavy_cleave, _anim_ranged_throw, _bake_clip,
+    make_armature, pose_rotation, _finalize_action, _insert_frame, _reset_pose,
+)
 
 
 def blade(mesh):
@@ -90,7 +93,7 @@ COMBAT_GEAR = {
 }
 
 # The game applies contact or launches a projectile when it starts the action.
-# These poses start at contact and animate the follow-through and recovery.
+# KnifeSlash & BowRelease animate follow-through from contact; ClubSmash & JavelinCast use full V2 IK motion.
 COMBAT_POSES = {
     "KnifeSlash": (12, {"Chest": (-0.12, 0.0, -0.58), "UpperArm.R": (1.25, -0.42, 0.58),
                         "LowerArm.R": (0.56, 0.03, 0.28), "UpperArm.L": (0.58, 0.50, -0.56),
@@ -98,12 +101,8 @@ COMBAT_POSES = {
     "BowRelease": (11, {"Chest": (0.04, -0.06, -0.45), "Head": (0.0, 0.01, 0.38),
                          "UpperArm.L": (1.31, 0.14, -0.18), "LowerArm.L": (0.17, 0.0, 0.04),
                          "UpperArm.R": (1.04, -0.58, 0.46), "LowerArm.R": (1.71, 0.0, 0.16)}),
-    "ClubSmash": (13, {"Chest": (-0.58, 0.0, -0.24), "Head": (0.29, 0.0, 0.0),
-                        "UpperArm.R": (1.49, 0.12, -0.20), "LowerArm.R": (0.36, 0.0, 0.21),
-                        "UpperArm.L": (0.59, -0.14, -0.36), "LowerArm.L": (0.77, 0.0, 0.02)}),
-    "JavelinCast": (12, {"Chest": (-0.27, -0.13, -0.64), "Head": (0.06, 0.04, 0.42),
-                          "UpperArm.R": (1.71, 0.05, 0.27), "LowerArm.R": (0.19, -0.05, 0.29),
-                          "UpperArm.L": (0.81, 0.33, -0.28), "LowerArm.L": (0.83, 0.0, 0.0)}),
+    "ClubSmash": (20, _anim_heavy_cleave),
+    "JavelinCast": (24, _anim_ranged_throw),
 }
 
 
@@ -115,12 +114,15 @@ def build_role_moves(root, filename, poses):
     body(mesh, "broad", "crag_born")
     head(mesh, "broad", "crag_born")
     limbs(mesh, "broad", "crag_born")
-    mesh.build(armature)
+    mesh.build(armature, bake_ao=False)
     bpy.context.scene.render.fps = 30
     bpy.context.scene.frame_end = 61
     data = armature.animation_data_create()
     hips = armature.pose.bones["Hips"]
     for name, (frames, contact) in poses.items():
+        if callable(contact):
+            _bake_clip(armature, name, False, frames, contact, step=1, auto_inherit=True)
+            continue
         data.action = bpy.data.actions.new(name)
         for i in range(frames + 1):
             t = i / frames
@@ -142,7 +144,7 @@ def build_gear(root, kits):
             bpy.ops.wm.read_factory_settings(use_empty=True)
             mesh = PilotMesh()
             build(mesh)
-            mesh.build_mesh(name)
+            mesh.build_mesh(name, bake_ao=True)
             export(root / "gear" / kit / f"{name}.glb", False)
 
 

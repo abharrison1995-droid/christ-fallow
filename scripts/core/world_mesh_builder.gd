@@ -402,6 +402,15 @@ static func _strip_non_visual_nodes(node: Node, strip_lights: bool = false) -> v
 			_strip_non_visual_nodes(c, strip_lights)
 
 
+static func _surface_has_color(mesh: Mesh, slot: int) -> bool:
+	if mesh == null or slot < 0 or slot >= mesh.get_surface_count():
+		return false
+	var arrays := mesh.surface_get_arrays(slot)
+	if arrays.size() <= Mesh.ARRAY_COLOR or arrays[Mesh.ARRAY_COLOR] == null:
+		return false
+	return not (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).is_empty()
+
+
 static func _apply_psx_glb_materials(node: Node, disable_shadows: bool = false) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
@@ -413,13 +422,16 @@ static func _apply_psx_glb_materials(node: Node, disable_shadows: bool = false) 
 				if base_mat == null:
 					base_mat = mi.mesh.surface_get_material(slot)
 				if base_mat is StandardMaterial3D:
-					var mat_dup: StandardMaterial3D = _psx_material_cache.get(base_mat)
+					var has_col := _surface_has_color(mi.mesh, slot)
+					var cache_key: Variant = [base_mat, has_col] if has_col else base_mat
+					var mat_dup: StandardMaterial3D = _psx_material_cache.get(cache_key)
 					if mat_dup == null:
 						mat_dup = (base_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
 						mat_dup.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 						mat_dup.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 						mat_dup.roughness = maxf(mat_dup.roughness, 0.86)
-						_psx_material_cache[base_mat] = mat_dup
+						mat_dup.vertex_color_use_as_albedo = has_col
+						_psx_material_cache[cache_key] = mat_dup
 					mi.set_surface_override_material(slot, mat_dup)
 	for c in node.get_children():
 		_apply_psx_glb_materials(c, disable_shadows)
@@ -464,12 +476,16 @@ static func _apply_glb_materials_and_tint(mf: Node, node: Node, faction_color: C
 				if tint_slot:
 					var banner_mat: StandardMaterial3D = mf.make_mat(faction_color, 0.85, Color.BLACK, 0.0, 1.0, "hide")
 					banner_mat.resource_name = "FactionTrim"
+					if _surface_has_color(mi.mesh, slot):
+						banner_mat = banner_mat.duplicate() as StandardMaterial3D
+						banner_mat.vertex_color_use_as_albedo = true
 					mi.set_surface_override_material(slot, banner_mat)
 				elif base_mat is StandardMaterial3D:
 					var mat_dup := (base_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
 					mat_dup.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 					mat_dup.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 					mat_dup.roughness = maxf(mat_dup.roughness, 0.86)
+					mat_dup.vertex_color_use_as_albedo = _surface_has_color(mi.mesh, slot)
 					if uses_dressing:
 						mat_dup.albedo_color = Dressing.material_color(region, mat_name, mat_dup.albedo_color)
 					mi.set_surface_override_material(slot, mat_dup)

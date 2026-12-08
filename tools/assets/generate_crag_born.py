@@ -9,7 +9,10 @@ import bpy
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_tribesman_rig import SkinnedMesh, animate, animate_action_clips, joint, make_armature, material
+from generate_tribesman_rig import (
+    SkinnedMesh, _head_shape, _limb_shape, _torso_shape,
+    animate, animate_action_clips, joint, make_armature, material,
+)
 
 LINEAGES = ("crag_born", "goliath", "swift_kin", "stalker", "ash_walker", "fen_tidal", "caveman")
 BODY_VARIANTS = ("broad", "braided", "child", "cropped", "twin_knots", "boy")
@@ -26,14 +29,17 @@ class PilotMesh(SkinnedMesh):
             "edge": (0.53, 0.58, 0.55),
             "reed": (0.52, 0.36, 0.14),
             "straw": (0.72, 0.54, 0.25),
+            "ochre": (0.72, 0.34, 0.12),
         }.items():
             self.materials[name] = material(f"Mat_{name.title()}", color, 0.96)
         if lineage == "stalker":
             self.materials["skin"] = material("Mat_StalkerSkin", (0.40, 0.28, 0.20), 0.92)
+            self.materials["skin_shade"] = material("Mat_StalkerSkinShade", (0.31, 0.21, 0.15), 0.93)
             self.materials["hair"] = material("Mat_StalkerHair", (0.044, 0.045, 0.039), 0.98)
             self.materials["paint"] = material("Mat_StalkerSkinPaint", (0.14, 0.23, 0.15), 0.93)
         elif lineage == "ash_walker":
             self.materials["skin"] = material("Mat_AshSkin", (0.29, 0.27, 0.30), 0.92)
+            self.materials["skin_shade"] = material("Mat_AshSkinShade", (0.22, 0.20, 0.23), 0.93)
             self.materials["hair"] = material("Mat_AshHair", (0.69, 0.67, 0.62), 0.98)
             self.materials["auburn"] = material("Mat_AshHairShade", (0.49, 0.48, 0.47), 0.96)
             self.materials["obsidian"] = material("Mat_Obsidian", (0.078, 0.065, 0.088), 0.88)
@@ -44,12 +50,14 @@ class PilotMesh(SkinnedMesh):
             self.materials["ember"] = ember
         elif lineage == "fen_tidal":
             self.materials["skin"] = material("Mat_FenSkin", (0.19, 0.34, 0.27), 0.92)
+            self.materials["skin_shade"] = material("Mat_FenSkinShade", (0.14, 0.25, 0.20), 0.93)
             self.materials["hair"] = material("Mat_KelpHair", (0.033, 0.130, 0.084), 0.96)
             self.materials["auburn"] = material("Mat_DeepKelpHair", (0.049, 0.19, 0.12), 0.94)
             self.materials["fin"] = material("Mat_FinSkin", (0.18, 0.45, 0.33), 0.89)
             self.materials["gold"] = material("Mat_GoldEye", (0.77, 0.47, 0.085), 0.89)
         elif lineage == "caveman":
             self.materials["skin"] = material("Mat_CaveSkin", (0.37, 0.216, 0.13), 0.92)
+            self.materials["skin_shade"] = material("Mat_CaveSkinShade", (0.28, 0.16, 0.095), 0.93)
             self.materials["hair"] = material("Mat_ShagHair", (0.084, 0.045, 0.024), 0.98)
 
     def bar(self, start, end, radius, surface, bone="Chest", sides=6):
@@ -74,35 +82,61 @@ class PilotMesh(SkinnedMesh):
 
 def body(mesh, variant, lineage):
     broad = variant == "broad"
+    male = variant in ("broad", "cropped")
+    female = variant in ("braided", "twin_knots")
     child = variant in ("child", "boy")
-    chest_width = 0.326 if broad else (0.249 if child else 0.274)
-    hip_width = 0.246 if broad else (0.218 if child else 0.257)
-    waist = 0.215 if broad else 0.178
+    chest_width = 0.320 if broad else (0.246 if child else 0.268)
+    hip_width = 0.246 if broad else (0.216 if child else 0.256)
+    waist = 0.212 if broad else (0.172 if female else 0.182)
     if variant == "cropped":
-        chest_width, hip_width, waist = 0.298, 0.236, 0.199
+        chest_width, hip_width, waist = 0.296, 0.236, 0.198
     elif variant == "twin_knots":
-        chest_width, hip_width, waist = 0.288, 0.247, 0.185
+        chest_width, hip_width, waist = 0.282, 0.247, 0.182
     if lineage == "stalker":
-        chest_width *= 0.94
-        hip_width *= 0.94
-        waist *= 0.89
-    tunic = "hide" if variant == "boy" else "skin"
-    mesh.tube([
-        ((0, 0.016, 0.79), hip_width + 0.018, 0.174, "Hips"),
-        ((0, 0.012, 0.94), hip_width, 0.164, "Hips"),
-        ((0, 0.0, 1.04), waist, 0.126, {"Hips": 0.65, "Spine": 0.35}),
-        ((0, 0.0, 1.12), waist, 0.135, {"Hips": 0.18, "Spine": 0.82}),
-        ((0, 0.009, 1.30), chest_width - 0.028, 0.170, {"Spine": 0.35, "Chest": 0.65}),
-        ((0, -0.004, 1.43), chest_width, 0.145, "Chest"),
-        ((0, 0.0, 1.52), 0.111 if broad else 0.098, 0.095, {"Chest": 0.77, "Neck": 0.23}),
+        chest_width *= 0.90
+        hip_width *= 0.90
+        waist *= 0.86
+    tunic = "hide" if variant == "boy" else ("leather" if variant == "child" else "skin")
+    upper_chest = "hide" if female else tunic
+    chest_shelf = 0.15 if male else (0.10 if female else 0.05)
+
+    mesh.loft([
+        ((0, 0.015, 0.67), hip_width + 0.030, 0.190, "Hips", _torso_shape(belly=0.04)),
+        ((0, 0.016, 0.79), hip_width + 0.016, 0.174, "Hips", _torso_shape(belly=0.04)),
+        ((0, 0.012, 0.94), hip_width, 0.164, "Hips", _torso_shape(spine_groove=0.08)),
+        ((0, 0.002, 1.04), waist, 0.128, {"Hips": 0.65, "Spine": 0.35}, _torso_shape(spine_groove=0.08)),
+        ((0, 0.002, 1.12), waist, 0.136, {"Hips": 0.18, "Spine": 0.82}, _torso_shape(spine_groove=0.09)),
+        ((0, 0.009, 1.30), chest_width - 0.026, 0.168, {"Spine": 0.35, "Chest": 0.65}, _torso_shape(chest_shelf=chest_shelf, spine_groove=0.10)),
+        ((0, -0.003, 1.43), chest_width, 0.146, "Chest", _torso_shape(chest_shelf=chest_shelf * 0.85, spine_groove=0.10)),
+        ((0, 0.002, 1.52), 0.114 if broad else 0.100, 0.096, {"Chest": 0.77, "Neck": 0.23}),
         ((0, 0.018, 1.60), 0.080, 0.079, {"Neck": 0.66, "Head": 0.34}),
-    ], ["hide", "leather", "trim", tunic, tunic, "skin", "skin"], sides=10)
-    mesh.tube([
-        ((-0.025, 0.182, 0.755), 0.092, 0.017, "Hips"),
-        ((-0.018, 0.182, 0.91), 0.120, 0.019, "Hips"),
-        ((-0.018, 0.143, 1.089), 0.137, 0.017, {"Hips": 0.40, "Spine": 0.60}),
-    ], ["trim", "trim"], sides=6)
-    mesh.bar((0.10, 0.137, 1.034), (0.10, 0.139, 1.103), 0.048, "bone", "Hips")
+    ], ["hide", "fur_dark", "leather", "trim", tunic, upper_chest, "skin", "skin"], sides=10)
+
+    # Notched FactionTrim front tabard & rear flap + bone buckle.
+    mesh.loft([
+        ((-0.015, 0.195, 0.60), 0.055, 0.015, "Hips"),
+        ((-0.018, 0.190, 0.755), 0.092, 0.017, "Hips"),
+        ((-0.018, 0.174, 0.91), 0.116, 0.019, "Hips"),
+        ((-0.018, 0.142, 1.085), 0.122, 0.017, {"Hips": 0.45, "Spine": 0.55}),
+    ], ["trim", "trim", "trim"], sides=6)
+    mesh.box_prism((0.08, 0.138, 1.068), (0.042, 0.018, 0.036), "bone", "Hips")
+
+    if not child:
+        # Compact hip pouch tucked flush on right hip (safe from back/chestwear mounts).
+        px = -(hip_width - 0.015)
+        mesh.box_prism((px, 0.02, 0.93), (0.036, 0.055, 0.062), "leather", "Hips",
+                       rot_euler=(0.0, 0.10, 0.0), taper_top=(0.82, 0.85))
+    if male:
+        # Diagonal baldric strap flush across torso so worn chestwear/armor still layers cleanly.
+        sx = 0.85 if lineage == "stalker" else 1.0
+        mesh.loft([
+            ((-0.175 * sx, 0.05, 1.09), 0.028, 0.016, {"Spine": 0.6, "Hips": 0.4}),
+            ((-0.03 * sx, 0.168, 1.24), 0.032, 0.016, {"Spine": 0.35, "Chest": 0.65}),
+            ((0.11 * sx, 0.155, 1.41), 0.034, 0.016, "Chest"),
+            ((0.14 * sx, 0.01, 1.50), 0.034, 0.018, "Chest"),
+            ((0.08 * sx, -0.155, 1.40), 0.032, 0.016, "Chest"),
+            ((-0.13 * sx, -0.152, 1.15), 0.030, 0.016, "Spine"),
+        ], ["leather"] * 5, sides=6)
     if lineage == "ash_walker":
         # Set the bead collar high above the shared chestwear and basket mounts.
         for i in range(7):
@@ -115,15 +149,15 @@ def body(mesh, variant, lineage):
 def braid(mesh, start, end, radius, dark):
     for strand, surface in enumerate(("hair", dark, dark)):
         profiles = []
-        for step in range(13):
-            t = step / 12
-            phase = t * 2.35 * math.tau + strand * math.tau / 3
+        for step in range(9):
+            t = step / 8
+            phase = t * 2.25 * math.tau + strand * math.tau / 3
             taper = 1.0 - 0.43 * t
             x = start[0] + (end[0] - start[0]) * t + math.cos(phase) * radius * 0.48 * taper
             y = start[1] + (end[1] - start[1]) * t + math.sin(phase) * radius * 0.48 * taper
             z = start[2] + (end[2] - start[2]) * t
             profiles.append(((x, y, z), radius * 0.59 * taper, radius * 0.59 * taper, "Head"))
-        mesh.tube(profiles, [surface] * 12, sides=5)
+        mesh.loft(profiles, [surface] * 8, sides=5)
     mesh.bar((end[0], end[1], end[2] - 0.005), (end[0], end[1], end[2] + 0.029),
              radius * 0.78, "bone", "Head")
 
@@ -352,33 +386,36 @@ def head(mesh, variant, lineage):
         jaw *= 0.90
     elif lineage == "caveman":
         jaw *= 1.30
-    mesh.tube([
-        ((0, 0.038, 1.566), jaw * 0.84, 0.091, "Head"),
-        ((0, 0.061, 1.637), jaw, 0.112, "Head"),
-        ((0, 0.030, 1.721), width, 0.130, "Head"),
-        ((0, 0.016, 1.801), width, 0.128, "Head"),
-        ((0, -0.004, crown), width * 0.64, 0.097, "Head"),
-    ], ["skin"] * 4, sides=10)
-    mesh.tube([
-        ((0, -0.074, 1.668 if broad else 1.623), width * 0.84, 0.102, "Head"),
-        ((0, -0.040, 1.762), width * 1.10, 0.120, "Head"),
-        ((0, -0.011, crown - 0.023), width * 1.02, 0.139, "Head"),
+    brow_amt = 0.16 if broad or lineage == "caveman" else (0.06 if child else 0.10)
+    jaw_amt = 1.0 if broad or variant == "cropped" or lineage == "caveman" else 0.55
+    mesh.loft([
+        ((0, 0.036, 1.564), jaw * 0.84, 0.090, "Head", _head_shape(jaw_square=jaw_amt * 0.6)),
+        ((0, 0.056, 1.632), jaw, 0.112, "Head", _head_shape(jaw_square=jaw_amt, temple_pinch=0.10)),
+        ((0, 0.034, 1.692), width * 0.94, 0.124, "Head", _head_shape(jaw_square=jaw_amt * 0.5, temple_pinch=0.14)),
+        ((0, 0.030, 1.742), width, 0.130, "Head", _head_shape(brow_push=brow_amt, temple_pinch=0.12)),
+        ((0, 0.015, 1.805), width * 0.96, 0.125, "Head", _head_shape(brow_push=brow_amt * 0.35)),
+        ((0, -0.004, crown), width * 0.64, 0.096, "Head"),
+    ], ["skin_shade", "skin", "skin", "skin", "skin"], sides=10)
+    mesh.loft([
+        ((0, -0.072, 1.668 if broad else 1.623), width * 0.84, 0.102, "Head"),
+        ((0, -0.040, 1.762), width * 1.08, 0.120, "Head"),
+        ((0, -0.011, crown - 0.023), width * 1.00, 0.136, "Head"),
         ((0, -0.030, crown + 0.031), width * 0.66, 0.092, "Head"),
     ], [hair] * 3, sides=9)
-    mesh.tube([
-        ((0, 0.150, 1.649), 0.037, 0.024, "Head"),
-        ((0, 0.165, 1.683), 0.036, 0.035, "Head"),
-        ((0, 0.138, 1.734), 0.021, 0.017, "Head"),
+    mesh.loft([
+        ((0, 0.148, 1.648), 0.032, 0.022, "Head"),
+        ((0, 0.168, 1.682), 0.032, 0.032, "Head"),
+        ((0, 0.140, 1.734), 0.019, 0.018, "Head"),
     ], ["skin", "skin"], sides=5)
     brow = "obsidian" if lineage == "ash_walker" else hair
-    eye = {"ash_walker": "ember", "fen_tidal": "gold"}.get(lineage, "hair")
+    eye = {"ash_walker": "ember", "fen_tidal": "gold"}.get(lineage, "eye")
     for side in (-1, 1):
-        mesh.bar(joint(side, 0.045, 0.149, 1.728), joint(side, 0.105, 0.117, 1.737),
-                 0.020 if broad else 0.015, brow, "Head")
-        mesh.bar(joint(side, 0.046, 0.148, 1.699), joint(side, 0.093, 0.127, 1.703),
+        mesh.bar(joint(side, 0.042, 0.149, 1.728), joint(side, 0.102, 0.117, 1.737),
+                 0.019 if broad else 0.015, brow, "Head")
+        mesh.bar(joint(side, 0.044, 0.146, 1.699), joint(side, 0.090, 0.125, 1.703),
                  0.011, eye, "Head", sides=5)
-        mesh.bar(joint(side, width * 0.91, 0.023, 1.654),
-                 joint(side, width, 0.026, 1.728), 0.027, "skin", "Head")
+        mesh.box_prism(joint(side, width * 0.94, 0.022, 1.690), (0.018, 0.026, 0.040),
+                       "skin_shade", "Head", rot_euler=(0.0, side * 0.16, -side * 0.18))
     if lineage == "goliath":
         goliath_hair(mesh, variant, hair, crown)
     elif lineage == "swift_kin":
@@ -440,43 +477,57 @@ def head(mesh, variant, lineage):
 def limbs(mesh, variant, lineage):
     broad = variant in ("broad", "cropped")
     child = variant in ("child", "boy")
-    shoulder = 0.147 if broad else (0.102 if child else 0.113)
+    shoulder = 0.144 if broad else (0.100 if child else 0.112)
     girth = 1.0 if broad else (0.78 if child else 0.92)
-    limb_girth = girth * (0.93 if lineage == "stalker" else 1.0)
+    limb_girth = girth * (0.90 if lineage == "stalker" else 1.0)
     if lineage == "stalker":
-        shoulder *= 0.92
+        shoulder *= 0.90
     for side, label in [(1, "L"), (-1, "R")]:
         arm, forearm, hand = (f"{part}.{label}" for part in ("UpperArm", "LowerArm", "Hand"))
-        mesh.tube([
-            (joint(side, 0.210, -0.002, 1.480), shoulder * 0.74, shoulder * 0.87, {"Chest": 0.85, arm: 0.15}),
-            (joint(side, 0.263, -0.002, 1.413), shoulder, shoulder, {"Chest": 0.28, arm: 0.72}),
-            (joint(side, 0.310, 0, 1.330), 0.103 * limb_girth, 0.101 * limb_girth, arm),
-            (joint(side, 0.373, 0, 1.199), 0.078 * limb_girth, 0.078 * limb_girth, {arm: 0.51, forearm: 0.49}),
-            (joint(side, 0.400, 0.010, 1.115), 0.100 * limb_girth, 0.093 * limb_girth, forearm),
-            (joint(side, 0.430, 0.017, 1.006), 0.076 * girth, 0.069 * girth, {forearm: 0.88, hand: 0.12}),
-            (joint(side, 0.445, 0.021, 0.94), 0.057 * girth, 0.051 * girth, {forearm: 0.47, hand: 0.53}),
-            (joint(side, 0.455, 0.025, 0.885), 0.063 * girth, 0.057 * girth, hand),
-            (joint(side, 0.475, 0.030, 0.840), 0.049 * girth, 0.045 * girth, hand),
-        ], ["skin"] * 5 + ["leather", "skin", "skin"], sides=8)
+        mesh.loft([
+            (joint(side, 0.205, -0.002, 1.476), shoulder * 0.74, shoulder * 0.86, {"Chest": 0.80, arm: 0.20}),
+            (joint(side, 0.262, -0.002, 1.412), shoulder, shoulder * 0.98, {"Chest": 0.28, arm: 0.72}),
+            (joint(side, 0.312, 0.000, 1.326), 0.102 * limb_girth, 0.100 * limb_girth, arm, _limb_shape(front_bulge=0.10, back_bulge=0.07)),
+            (joint(side, 0.352, 0.000, 1.242), 0.080 * limb_girth, 0.080 * limb_girth, {arm: 0.85, forearm: 0.15}),
+            (joint(side, 0.372, 0.002, 1.198), 0.077 * limb_girth, 0.077 * limb_girth, {arm: 0.50, forearm: 0.50}),
+            (joint(side, 0.394, 0.008, 1.148), 0.094 * limb_girth, 0.089 * limb_girth, {arm: 0.15, forearm: 0.85}),
+            (joint(side, 0.422, 0.015, 1.030), 0.080 * girth, 0.074 * girth, forearm),
+            (joint(side, 0.438, 0.019, 0.972), 0.062 * girth, 0.056 * girth, {forearm: 0.84, hand: 0.16}),
+            (joint(side, 0.445, 0.021, 0.940), 0.055 * girth, 0.049 * girth, {forearm: 0.44, hand: 0.56}),
+        ], ["skin", "skin", "skin", "skin", "skin", "skin", "leather", "trim"], sides=7)
+
+        mesh.box_prism(joint(side, 0.456, 0.026, 0.878), (0.044 * girth, 0.050 * girth, 0.054 * girth),
+                       "skin", hand, rot_euler=(0.05, 0.0, 0.0), taper_top=(0.82, 0.84))
+        mesh.box_prism(joint(side, 0.422, 0.068 * girth, 0.892), (0.018 * girth, 0.022 * girth, 0.032 * girth),
+                       "skin_shade", hand, rot_euler=(-0.55, side * 0.35, 0.0), taper_top=(0.75, 0.75))
+
         if lineage == "ash_walker":
-            mesh.bar(joint(side, 0.384, 0.079 * girth, 1.153),
-                     joint(side, 0.422, 0.081 * girth, 1.062), 0.018, "ember", forearm)
+            mesh.bar(joint(side, 0.384, 0.082 * girth, 1.153),
+                     joint(side, 0.422, 0.084 * girth, 1.062), 0.018, "ember", forearm)
 
         thigh, calf, foot = (f"{part}.{label}" for part in ("UpperLeg", "LowerLeg", "Foot"))
-        mesh.tube([
-            (joint(side, 0.126, 0, 0.959), 0.122, 0.123, {"Hips": 0.60, thigh: 0.40}),
-            (joint(side, 0.131, 0, 0.805), 0.117, 0.116, thigh),
-            (joint(side, 0.144, 0.016, 0.52), 0.079 * limb_girth, 0.077 * limb_girth, {thigh: 0.52, calf: 0.48}),
-            (joint(side, 0.148, 0.0, 0.399), 0.097 * limb_girth, 0.089 * limb_girth, calf),
-            (joint(side, 0.148, -0.011, 0.25), 0.072 * limb_girth, 0.067 * limb_girth, calf),
-            (joint(side, 0.148, -0.015, 0.14), 0.067 * girth, 0.062 * girth, {calf: 0.50, foot: 0.50}),
-            (joint(side, 0.148, -0.013, 0.079), 0.066 * girth, 0.062 * girth, foot),
-        ], ["hide", "skin", "skin", "skin", "leather", "hide"], sides=8)
-        mesh.tube([
-            (joint(side, 0.148, 0.058, 0.018), 0.092 * girth, 0.144, foot),
-            (joint(side, 0.148, 0.049, 0.075), 0.089 * girth, 0.139, foot),
-            (joint(side, 0.148, 0.005, 0.149), 0.070 * girth, 0.079, foot),
-        ], ["hide", "fur"], sides=7)
+        mesh.loft([
+            (joint(side, 0.126, 0.000, 0.955), 0.120 * (0.92 if lineage == "stalker" else 1.0), 0.120, {"Hips": 0.60, thigh: 0.40}),
+            (joint(side, 0.132, 0.002, 0.795), 0.114 * limb_girth, 0.114 * limb_girth, thigh, _limb_shape(front_bulge=0.12)),
+            (joint(side, 0.141, 0.010, 0.575), 0.082 * limb_girth, 0.082 * limb_girth, {thigh: 0.85, calf: 0.15}),
+            (joint(side, 0.144, 0.015, 0.520), 0.078 * limb_girth, 0.078 * limb_girth, {thigh: 0.50, calf: 0.50}, _limb_shape(front_bulge=0.10)),
+            (joint(side, 0.146, 0.009, 0.465), 0.086 * limb_girth, 0.082 * limb_girth, {thigh: 0.15, calf: 0.85}),
+            (joint(side, 0.148, -0.002, 0.385), 0.094 * limb_girth, 0.090 * limb_girth, calf, _limb_shape(back_bulge=0.16)),
+            (joint(side, 0.148, -0.011, 0.250), 0.072 * limb_girth, 0.068 * limb_girth, calf),
+            (joint(side, 0.148, -0.015, 0.140), 0.066 * girth, 0.062 * girth, {calf: 0.50, foot: 0.50}),
+        ], ["hide", "skin", "skin", "skin", "skin", "fur", "leather"], sides=7)
+
+        c8 = math.cos(math.pi / 8.0)
+        mesh.loft([
+            (joint(side, 0.148, -0.048, 0.046 * c8), 0.072 * girth, 0.046, foot),
+            (joint(side, 0.148, 0.025, 0.054 * c8), 0.078 * girth, 0.054, foot),
+            (joint(side, 0.148, 0.115, 0.046 * c8), 0.084 * girth, 0.046, foot),
+            (joint(side, 0.148, 0.185, 0.030 * c8), 0.060 * girth, 0.030, foot),
+        ], ["hide", "hide", "leather"], sides=8, axis=(0, 1, 0))
+        mesh.loft([
+            (joint(side, 0.148, 0.000, 0.075), 0.070 * girth, 0.078, foot),
+            (joint(side, 0.148, -0.014, 0.152), 0.070 * girth, 0.074, foot),
+        ], ["fur"], sides=7)
 
 
 def spear(mesh):
@@ -590,6 +641,7 @@ def export(path, skinned):
         filepath=str(path), export_format="GLB", export_skins=skinned,
         export_animations=skinned, export_animation_mode="NLA_TRACKS",
         export_frame_range=False, export_apply=False,
+        export_vertex_color="ACTIVE", export_all_vertex_colors=False,
     )
 
 
@@ -601,15 +653,15 @@ def build_bodies(models, lineage):
         body(mesh, variant, lineage)
         head(mesh, variant, lineage)
         limbs(mesh, variant, lineage)
-        mesh.build(armature)
+        mesh.build(armature, bake_ao=True)
         bpy.context.scene.render.fps = 30
         bpy.context.scene.frame_end = 61
         armature.animation_data_create()
         hunch = math.radians(-16.0) if lineage == "caveman" else 0.0
         animate(armature, "Idle", 60, hunch=hunch)
-        animate(armature, "Walk", 24, walking=True, hunch=hunch)
-        animate(armature, "GuardIdle", 60, guard=True, hunch=hunch)
-        animate(armature, "GuardWalk", 24, walking=True, guard=True, hunch=hunch)
+        animate(armature, "Walk", 28, walking=True, hunch=hunch)
+        animate(armature, "GuardIdle", 48, guard=True, hunch=hunch)
+        animate(armature, "GuardWalk", 28, walking=True, guard=True, hunch=hunch)
         animate_action_clips(armature, hunch=hunch)
         bpy.context.scene.frame_set(1)
         export(models / "characters" / "lineages" / lineage / f"{lineage}_{variant}.glb", True)
@@ -628,7 +680,7 @@ def build_gear(models, kits):
             bpy.ops.wm.read_factory_settings(use_empty=True)
             mesh = PilotMesh()
             build(mesh)
-            mesh.build_mesh(name)
+            mesh.build_mesh(name, bake_ao=True)
             export(models / "gear" / kit / f"{name}.glb", False)
 
 
