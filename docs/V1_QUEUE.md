@@ -1,10 +1,12 @@
 # Christ Fallow V1 queue
 
-> **Status (7 Dec 2026):** Jobs 1, 2 and 3 are committed (`c126110`, `90ac30e`, `7f41d45`), with the large-mount stall fixes `51af373` and `2fb9179`. The behaviour-preserving cleanup and refactor ran before Job 4 and delivered most of Job 7a (Checkpoints 1–4, see [Job 7a](#job-7a-downed-combat-verification-and-refactor)). Job 4 (Cavern Phase 3, Bone-Tooth) is committed and waits on **Owner playtest B** ([review](reviews/JOB_4_BONE_TOOTH_REVIEW.md)). Job 6 (Create Your Chieftain and voices) ran next at the owner's request and is committed. It waits on the owner's approval of the screen and the voice groups ([review](reviews/JOB_6_CREATE_YOUR_CHIEFTAIN_REVIEW.md)). Job 5 starts on the owner's word. **One agent job at a time.**
+> **Status (8 Dec 2026):** Jobs 1, 2, 3, 4 and 6 are committed (`c126110`, `90ac30e`, `7f41d45`, `f562dfa`, `333b115`), with the large-mount stall fixes `51af373` and `2fb9179`. Checkpoints 1–4 delivered most of [Job 7a](#job-7a-downed-combat-verification-and-refactor). **Owner approvals (8 Dec):** Job 1 gathering defaults approved; Job 6 Create Your Chieftain screen and Voice A/B/C approved. **Job 5 is unblocked and next** (including the first-person fist/arm viewmodel fix). Two new jobs were added to the queue: **Job 7b** (text legibility & floating Interact prompt) and **Job 15a** (multi-phase boss fight mechanics). **One agent job at a time.**
 >
-> **Scope:** five additions:
+> **Scope:** seven V1 additions:
 > - Phase 6R overworld redo with physical gathering
 > - Create Your Chieftain and the opening
+> - In-game text legibility and floating Interact prompt (Job 7b)
+> - Multi-phase boss fight mechanics (Job 15a)
 > - Wild Bands
 > - Custom Battles
 > - two-player co-op
@@ -20,6 +22,8 @@ Each job's brief should link its track spec. The specs keep every locked require
 | Opening cavern | [OPENING_CAVERN_DESIGN.md](design/OPENING_CAVERN_DESIGN.md) | cavern Ph1–Ph6 | 3, 4, 7, 14, 15 |
 | Gathering and 6R | [GATHERING_AND_6R.md](design/GATHERING_AND_6R.md), [6R_AUDIT_MATRIX.md](design/6R_AUDIT_MATRIX.md) | G0–G5, R0–R4 | 1, 2, 5, 16, 17, 18 |
 | Creator and uniform | [CHIEFTAIN_CREATOR.md](design/CHIEFTAIN_CREATOR.md) | C0–C3 | 6, 10, 13 |
+| Text and interact prompts | [TEXT_AND_PROMPTS.md](design/TEXT_AND_PROMPTS.md) | U0–U2 | 7b |
+| Boss fight mechanics | [BOSS_MECHANICS.md](design/BOSS_MECHANICS.md) | M0–M2 | 15a |
 | Wild Bands | [WILD_BANDS.md](design/WILD_BANDS.md) | W0–W5 | 8, 9, 12 |
 | Custom Battles | [CUSTOM_BATTLES.md](design/CUSTOM_BATTLES.md) | B0–B6 | 19, 20, 21 |
 | Co-op and combat feel | [COOP_AND_COMBAT_FEEL.md](design/COOP_AND_COMBAT_FEEL.md), [COOP_TRANSPORT_SPIKE.md](design/COOP_TRANSPORT_SPIKE.md) | N0–N6, K0–K1 | 22–27 |
@@ -44,13 +48,15 @@ Job reviews for the owner are in [reviews](reviews/).
 
 ## Open decisions and owner calls
 
-1. **Gathering:** fists harvest, far slower (decided). Unanswered, so the proposed defaults stand until the Job 1 playtest: berries stay on Interact, a separate player node layer, and respawns after 36 in-game hours (72 for flint).
-2. **Creator:** a body choice (decided), from the four adult bodies per lineage. Face presets are paint plus tint, with no shape keys. Still open: uniform approach A or B (Job 10).
-3. **Opening:** decided in [OPENING_CAVERN_DESIGN.md §8](design/OPENING_CAVERN_DESIGN.md#8-owner-decisions): Bone-Tooth is the boss, the captive in the cave is the companion, and Skip is confirmed. Playtests A–C remain.
+1. **Gathering:** **approved (8 Dec):** berries and loose pickups stay on Interact, trees/rocks use swing harvesting (fists 1/3 speed, tools full), separate player-node layer, 36 h common / 72 h flint respawn. **New follow-up (8 Dec, folded into Job 5):** fix the spherical first-person fists and detached swinging forearm in `first_person_viewmodel.gd`.
+2. **Creator:** **screen and Voice A/B/C approved (8 Dec).** Body choice decided from the four adult bodies per lineage; face presets are paint plus tint, with no shape keys; no screen placeholders needed before Jobs 10/13. Fold ~0.5 s NPC reply delay on negotiation/food offers into Job 7, and add a touch more top headroom for Goliath in the preview during Job 13. Still open: uniform approach A or B (Job 10).
+3. **Opening:** decided in [OPENING_CAVERN_DESIGN.md §8](design/OPENING_CAVERN_DESIGN.md#8-owner-decisions): Bone-Tooth is the boss, the captive in the cave is the companion, and Skip is confirmed. Playtest A passed; Playtests B and C deferred to end-of-queue playtest unless requested earlier.
 4. **Battles:** clearing or authored arena? Does the CPU Chieftain upgrade from the shared cap?
 5. **Co-op:** P2 can use anything P1 can (decided). Steam eventually, with co-op playtested first (decided): ENet plus UPnP for playtests, the Steam relay for release (N0, N6). Still open: the respawn penalty, and when to register the Steamworks app ID (N6 waits for it).
 6. **Wild Bands:** all decided (see the track specs). Fine-tune the counts, spacing and hostility at the Job 8 walk and the Job 9 playtest.
 7. **Combat feel:** Half Sword-style weapon manipulation is wanted as a later polish phase (K0–K1, Job 27). To settle at the K0 spike: how far the camera is damped, and whether mounted combat gets it too.
+8. **Text legibility and Interact prompt (decided 8 Dec, Job 7b):** move world nameplates and prompts to a crisp 2D screen-space overlay above the PSX pixel filter (`world_prompts_overlay.gd`), with tiered visibility (leaders/bosses/landmarks farther out; regular tribesmen/animals at closer proximity) and a floating Interact keycap that fills/glows with a tiny 1–2 word verb on the single active target when in range.
+9. **Boss fight mechanics (decided 8 Dec, Job 15a):** add HP-threshold boss phases (Phase 1/2/3 transitions + HUD boss bar notches) and telegraphed AoE, jump/leap, and ranged boss attacks across Regional Apexes, Winter Rare Alphas, Hollow Jaw Shrine Guardian, Arena champions, and Bone-Tooth phase polish.
 
 ## Dependency map and order
 
@@ -63,23 +69,26 @@ G0 nodes+authority ─► G1 swing contact ─► G2 Interact/guide split ─►
 C0 uniform spike ─► owner ─► C2 skin/face render ─┐
 C1 Create Your Chieftain screen ─────────────────┼─► cavern Ph4 (dialogue, hire, Level 2) ─► Ph5 art ─► Ph6 sign-off ─► owner playtest C
 C3 voices ───────────────────────────────────────┘        ▲
-cavern Ph1 (committed) ─► owner playtest A (passed) ─► Ph2 rooms 1–4 ─► Ph3 Bone-Tooth ─► owner playtest B
+cavern Ph1 (committed) ─► owner playtest A (passed) ─► Ph2 rooms 1–4 ─► Ph3 Bone-Tooth ─► Job 7 cavern Ph4 ─► Ph5 art ─► Ph6 sign-off ─► Job 15a boss phases/AoE/jump/ranged
 B1 points ─► B2 random fill ─┐
 B0 session mode ─────────────┼─► B3 builder UI ─► B4 battlefield/AI ─► B5 results/rematch ─► B6 cap benchmark
 N0 transport spike (scratch project, any time) ─► owner transport choice ─┐
 N1 slots+commander (solo-safe) ─► N2 action seams ─────────────────────────┼─► N3 isolated slice + real internet ─► owner ─► N5 full valley ─► N6 Steam relay
-Job 7a refactor (delivered before Job 4) ··· Job 7 cavern Ph4 ─► Job 7a post-Job 7 re-check ─► Job 8 Wild Bands core
+Job 7a refactor (delivered before Job 4) ··· Job 7 cavern Ph4 ─► Job 7a post-Job 7 re-check ─► Job 7b text legibility & floating E ─► Job 8 Wild Bands core
 G0 NPC-only nodes ─► W0 records+natives+Peaksmen ─► W1 materialise/LOD ─► W2 schedule+disposition ─► owner walk ─► W3 band life ─► W4 verifier+soak
 C1 screen + asset reduction ─► W5 Peaksmen look, then Peaksmen open in the creator ─► C2 skin/face covers Peaksmen
-G1 swing harvest + cavern Ph3 boss ─► K0 combat feel spike ─► owner ─► K1 scale-out (re-tune Bone-Tooth and Hollow Jaw guardian)
+G1 swing harvest + cavern Ph3 boss + Job 15a boss mechanics ─► K0 combat feel spike ─► owner ─► K1 scale-out (re-tune Bone-Tooth and Hollow Jaw guardian)
 ```
 
 **Shared files.** Only one agent writes to each of these at a time:
 
 | File | Tickets, in order |
 |---|---|
-| `player_controller.gd` with `player_interaction.gd` (Interact, prompts, inspection) and `player_combat_sweep.gd` (swing contact, cleave, aim) (cave-sensitive) | G1 → cavern Ph2 → Job 7a refactor (delivered before Job 4) → cavern Ph3 → G2 → cavern Ph4 (interior hooks) → N2 |
-| `cave_expedition.gd`, `opening_cavern*.gd` (including `opening_cavern_boss.gd`) and `cave_interior_common.gd` (teleport, safe exterior, rock rays) | Job 7a shared helpers (delivered) → cavern Ph3 (delivered) → cavern Ph4 → N2 (interiors per actor) |
+| `player_controller.gd` with `player_interaction.gd` (Interact, prompts, inspection) and `player_combat_sweep.gd` (swing contact, cleave, aim) (cave-sensitive) | G1 → cavern Ph2 → Job 7a refactor (delivered before Job 4) → cavern Ph3 → G2 → cavern Ph4 (interior hooks) → U1 (Job 7b target query) → N2 |
+| `first_person_viewmodel.gd` | Job 5 (FP fists & detached swinging arm fix) → K0 |
+| `hud_panels.gd` and `world_prompts_overlay.gd` (new) | cavern Ph2 → U0–U1 (Job 7b) → M0 (Job 15a Boss HUD bar) |
+| `cave_expedition.gd`, `opening_cavern*.gd` (including `opening_cavern_boss.gd`) and `cave_interior_common.gd` (teleport, safe exterior, rock rays) | Job 7a shared helpers (delivered) → cavern Ph3 (delivered) → cavern Ph4 → U1 (Job 7b) → M1 (Job 15a) → N2 (interiors per actor) |
+| `wildlife_entity.gd`, `hollow_jaw_bear.gd`, `boss_mechanics.gd` (new) | M0–M1 (Job 15a boss phases, AoE, jump & ranged) |
 | `human_unit_visuals.gd`, `crag_born_trial.gd`, `skinned_tribesman_trial.gd` (torch and off-hand baseline) | C0 → W5 (Peaksmen bodies) → C2 → R3 (role gear) |
 | `campaign_save.gd` (each ticket adds optional v5 keys; re-run `verify_campaign_save` legacy loads every time) | G0 → cavern Ph3 (delivered, `loot_taken`) → C1 → cavern Ph4 → W0 → W3 → N1 |
 | `game_state.gd` | G0 → C1 → cavern Ph4 → W0 → W3 → B0 → N1 |
@@ -97,7 +106,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **N** — real network test
 - **O** — owner approval
 
-- **Scripted (S):** the Forward+ wrapper, one Vulkan process at a time, `-QuitFrames 60000`. Require exit `0`, the pass marker, and zero `FAIL ` / `SCRIPT ERROR` / `Parse Error`. Run the headless import before the first Forward+ run. Add the new verifiers: `verify_player_gathering`, `verify_opening_cavern`, `verify_custom_battles`, `verify_coop_slots` and `verify_wild_bands`.
+- **Scripted (S):** the Forward+ wrapper, one Vulkan process at a time, `-QuitFrames 60000`. Require exit `0`, the pass marker, and zero `FAIL ` / `SCRIPT ERROR` / `Parse Error`. Run the headless import before the first Forward+ run. Add the new verifiers: `verify_player_gathering`, `verify_opening_cavern`, `verify_world_prompts`, `verify_boss_mechanics`, `verify_custom_battles`, `verify_coop_slots` and `verify_wild_bands`.
 - **Rendered (R):** R0 audit sheets, gathering in both views, the uniform comparison, cavern blockout and boss, a Wild Band per region by day, evening and night, the Peaksmen look, battle spectating. Report frame times next to each.
 - **Network (N):** N0 and N3 only, on two real internet connections, with captured RTT and reconnect logs.
 - **Owner (O):**
@@ -131,12 +140,13 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 1 | **Gathering spike** (G0+G1): one player tree and one rock, swing contact, the harvest authority, the `player_resource_nodes` save key, the first verifier slice | `player_gathering.gd` (new), `player_controller.gd`, `world_generator.gd`, `game_state.gd`, `campaign_save.gd`, `unit_ai_routines.gd` | Owner tries chop and mine, with tools and with fists, and confirms or changes the berry, node-layer and respawn defaults | — (implemented 6 Dec; the owner playtests after a couple more phases) |
 | 2 | **6R audit harness** (R0): tools only | `capture_overworld_audit.gd` (new) | Owner keep/rework/remove matrix | — |
 | 3 | **Cavern Phase 2**: Rooms 1–4 beats, weapon cache, light foes. Room 1's gatherables follow the hand-collect rule from Job 1 | `opening_cavern*.gd`, `hud_panels.gd` | Every prompt works by button and hotkey | — (playtest A passed 6 Dec) |
-| 4 | **Cavern Phase 3**: Bone-Tooth and his loot | `opening_cavern.gd`, `opening_cavern_boss.gd` (new), `opening_cavern_layout.gd`, the boss hooks in `human_unit.gd`, `campaign_save.gd` (`loot_taken`), `verify_opening_cavern.gd`. He uses the human rig, not a wildlife rig | **Owner playtest B** | — (built, awaiting playtest B) |
-| 5 | **Gathering completion** (G2+G3+G4): Interact and guide split, felling and respawn visuals (the player tree's season swap, the tribe stakes and the placement block landed with Job 1), full `verify_player_gathering` | `player_interaction.gd`, `player_combat_sweep.gd`, `player_gathering.gd`, `solid_props.gd`, `gathering_rules.gd`, `awakening_guide.gd`, `seasonal_surface.gd` | Owner playtest of felling and respawn | Job 1 decisions |
-| 6 | **Create Your Chieftain + voices** (C1+C3): keep both "Awaken at…" buttons, add the body choice, the profile plumbing and Voice A/B/C groups | `awakening_screen.gd`, `title_screen.gd`, `campaign_session.gd`, `game_state.gd`, `human_unit*.gd`, `variant_groups.json` | Owner approves the screen and voice groups. A female Chieftain passes the cave and combat suites | — (built 7 Dec, awaiting owner approval) |
-| 7 | **Cavern Phase 4**: captive dialogue (in the chosen voice), hiring, command tutorial, Level 2, guide rework on top of Job 5, saves in every room | `opening_cavern*.gd`, `awakening_guide.gd`, `campaign_save.gd`, `game_state.gd` | Warm and cold loads in every room | Jobs 5 and 6 |
+| 4 | **Cavern Phase 3**: Bone-Tooth and his loot | `opening_cavern.gd`, `opening_cavern_boss.gd` (new), `opening_cavern_layout.gd`, the boss hooks in `human_unit.gd`, `campaign_save.gd` (`loot_taken`), `verify_opening_cavern.gd`. He uses the human rig, not a wildlife rig | **Owner playtest B** | — (built, deferred to end-of-queue playtest) |
+| 5 | **Gathering completion + FP fists/arm fix** (G2+G3+G4): Interact and guide split, loose starter pickups, felling and respawn visuals, sculpted FP fists & elbow/upper-arm extension so swinging never detaches, full `verify_player_gathering` | `player_interaction.gd`, `player_combat_sweep.gd`, `player_gathering.gd`, `solid_props.gd`, `gathering_rules.gd`, `awakening_guide.gd`, `seasonal_surface.gd`, `first_person_viewmodel.gd` | Owner playtest of felling, respawn, and FP unarmed swings | — (Job 1 defaults approved 8 Dec; next job) |
+| 6 | **Create Your Chieftain + voices** (C1+C3): keep both "Awaken at…" buttons, add the body choice, the profile plumbing and Voice A/B/C groups | `awakening_screen.gd`, `title_screen.gd`, `campaign_session.gd`, `game_state.gd`, `human_unit*.gd`, `variant_groups.json` | Owner approves the screen and voice groups. A female Chieftain passes the cave and combat suites | — (built 7 Dec; screen & voices approved 8 Dec) |
+| 7 | **Cavern Phase 4**: captive dialogue (in the chosen voice, with ~0.5 s NPC reply beat on negotiation/food offers), hiring, command tutorial, Level 2, guide rework on top of Job 5, saves in every room | `opening_cavern*.gd`, `awakening_guide.gd`, `campaign_save.gd`, `game_state.gd` | Warm and cold loads in every room | Job 5 |
 | 7a | **Refactor and downed combat verification**. Mostly delivered before Job 4: deterministic downed combat checks, the PlayerController, WorldGenerator and SolidProps splits, and the shared cave helpers. **Remaining:** re-run the gate on the post-Job 7 checkpoint and place any new Job 7 interaction code in the new modules | [Status and remaining work](#job-7a-downed-combat-verification-and-refactor), [refactor scope and checks](REFACTOR.md#v1-refactor-before-wild-bands) | The post-Job 7 gate green, with Job 7's button and hotkey routes and warm and cold loads | Job 7 (remaining re-check only) |
-| 8 | **Wild Bands core** (W0+W1+W2): Peaksmen lineage (hidden from the creator), band records, 6 scattered sites in every region including small home bands, materialising and LOD, ambient schedule, wary/friendly/hostile, `wild_bands` save key, the first `verify_wild_bands` slice | `wild_bands.gd` (new), `game_data.gd`, `generations_system.gd`, `crag_born_trial.gd`, `world_spawners.gd` (daily wanderers), `world_generator.gd`, `world_placement.gd`, `unit_combat_ai.gd`, `npc_brain.gd`, `feral_recruitment.gd`, `campaign_save.gd`, `human_unit_serialization.gd`, `game_state.gd` | Benchmark clean with all 48 bands. Owner walks the regions, the home valley included | Job 5 (NPC-only nodes), Job 7a's post-Job 7 re-check (after the day-1 wanderers and cavern hire settle in Job 7) |
+| 7b | **Text legibility & floating Interact prompt** (U0+U1+U2): crisp screen-space projected nameplates above the PSX pass (tiered distance for leaders/bosses/landmarks vs villagers/animals), unified floating Interact keycap (dimmed at approach, glows/fills + tiny verb on the single active target in range) | `world_prompts_overlay.gd` (new), `player_interaction.gd`, `hud_controller.gd`, `hud_panels.gd`, `human_unit_visuals.gd`, `wildlife_husbandry.gd`, `world_generator.gd`, `world_sites.gd`, `opening_cavern.gd`, `cave_expedition.gd`, `tutorial_beacon.gd`, `verify_world_prompts.gd` (new) | Crisp nameplates & glowing Interact keycap verified in TP/FP, caves, 90%/110% UI, custom keybinds | Jobs 5 and 7 |
+| 8 | **Wild Bands core** (W0+W1+W2): Peaksmen lineage (hidden from the creator), band records, 6 scattered sites in every region including small home bands, materialising and LOD, ambient schedule, wary/friendly/hostile, `wild_bands` save key, the first `verify_wild_bands` slice | `wild_bands.gd` (new), `game_data.gd`, `generations_system.gd`, `crag_born_trial.gd`, `world_spawners.gd` (daily wanderers), `world_generator.gd`, `world_placement.gd`, `unit_combat_ai.gd`, `npc_brain.gd`, `feral_recruitment.gd`, `campaign_save.gd`, `human_unit_serialization.gd`, `game_state.gd` | Benchmark clean with all 48 bands. Owner walks the regions, the home valley included | Job 5 (NPC-only nodes), Job 7a's post-Job 7 re-check, Job 7b (text & prompt overlay) |
 | 9 | **Wild Bands life** (W3+W4): refill, relevel, rival and band takeovers, re-forming, Chronicle, full `verify_wild_bands` | `wild_bands.gd`, `game_state.gd`, `colony_simulation.gd`, `faction_controller.gd`, `world_history.gd` | 60-day soak (`verify_long_campaign`) keeps each region near 6 bands with population conserved. Owner playtest | Job 8 |
 | 10 | **Uniform spike** (C0): approaches A and B, Crag-Born against Goliath, one with role gear, in play and after reload. Include a wild band member joining | `human_unit_visuals.gd`, `crag_born_trial.gd`, `skinned_tribesman_trial.gd`, `human_unit.gd` | Owner picks A or B | — |
 | 11 | **Asset space reduction Steps 1–2**, about −30 MiB, before any art-heavy job | `tools/assets/space_reduction/*`, GLB re-exports | Zero visual drift (`compare_glb_import.gd`, `verify_glb_assets`) | — |
@@ -144,6 +154,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 13 | **Skin, face and portraits** (C2), covering the Peaksmen bodies too | `crag_born_trial.gd`, `skinned_tribesman_trial.gd`, `villager_portraits.gd`, `unit_inspector.gd` | Owner approves the look | Job 10 choice, Job 12 |
 | 14 | **Cavern Phase 5**: art and dressing | cavern layout and dressing, GLBs | Captures in both views | Job 11 |
 | 15 | **Cavern Phase 6**: integration and sign-off | verifiers | **Owner playtest C**: New Game to the Campfire | — |
+| 15a | **Boss fight mechanics & HP phases** (M0+M1+M2): shared HP-threshold phase transitions (`100/65/30%`), Boss HUD bar with phase notches, telegraphed AoE slams, jump/leap slams, ranged rock/spine/spear attacks, and charges across Regional Apexes, Winter Rare Alphas, Hollow Jaw Shrine Guardian, Arena champions, and Bone-Tooth polish | `boss_mechanics.gd` (new), `combat_vfx.gd`, `hud_panels.gd`, `wildlife_entity.gd`, `hollow_jaw_bear.gd`, `arena_rules.gd`, `opening_cavern_boss.gd`, `weather_system.gd`, `verify_boss_mechanics.gd` (new) | Boss phase transitions and AoE/jump/ranged counterplay verified in overworld, caves, and Arena | Jobs 4 and 15 |
 | 16 | **6R route and winter** (R1+R2) | `seasonal_surface.gd`, terrain footsteps and appearance, `regional_ambience.gd`, `world_generator.gd` | Before/after captures and frame times | Job 2 matrix |
 | 17 | **6R settlement and mount sample** (R3) | `settlement_props.gd`, `wildlife_husbandry.gd`, `human_unit_visuals.gd` | Owner approves the sample | Job 2 matrix |
 | 18 | **6R and gathering scale-out** (R4+G5). Include band camps in the dressing pass | dressing, saddles, node counts | Budget check and the full 6R suite list, plus `verify_wild_bands` | Job 17, plus the Job 5 playtest |
@@ -155,7 +166,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 24 | **Host-authority seams** (N2), including the band materialise distance and leader proximity checks, which must consider both players | `game_state.gd`, `player_controller.gd`, `player_interaction.gd`, `cave_interior_common.gd`, plus the 71 `get_faction_leader(0)` call sites | Full solo regression suite unchanged. Interiors routed per actor | — |
 | 25 | **Co-op slice** (N3) on localhost, then the internet | slice scene, network layer | Owner go or no-go for full valley (N5) | Jobs 1, 22, 23 and 24 |
 | 26 | **Steam relay and invites** (N6), after the owner's co-op playtest | `addons/` GodotSteam, network layer, host and join UI | The N3 tests pass over the Steam relay; owner signs off | Owner co-op playtest, and a Steamworks app ID |
-| 27 | **Combat feel** (K0, then K1 after the owner's verdict): Half Sword-style hold-to-manipulate melee | `player_controller.gd`, `player_combat_sweep.gd`, `chieftain_combat.gd`, `player_camera_rig.gd`, `human_unit_visuals.gd`, Preferences | Owner verdict on the K0 feel, then the full combat and cave suites green after K1 | Jobs 5 and 4 (gathering and the Bone-Tooth fight land first) |
+| 27 | **Combat feel** (K0, then K1 after the owner's verdict): Half Sword-style hold-to-manipulate melee | `player_controller.gd`, `player_combat_sweep.gd`, `chieftain_combat.gd`, `player_camera_rig.gd`, `human_unit_visuals.gd`, Preferences | Owner verdict on the K0 feel, then the full combat and cave suites green after K1 | Jobs 4, 5 and 15a (gathering, Bone-Tooth, and boss mechanics land first) |
 
 ### Notes
 

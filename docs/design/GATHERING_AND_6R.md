@@ -44,13 +44,13 @@
 
 ## Locked requirements and proposed defaults
 
-| Locked (from the brief) | Proposed default (needs owner sign-off) |
+| Locked (from the brief) | Approved / proposed default (8 Dec) |
 |---|---|
 | Phase 6R starts with a same-seed audit, then keep, rework or remove | Audit stations: camp 0, its tree and rock cluster, the Splitstone snow edge, and the camp 0 → ridge outpost route |
-| Swing chops trees and mines deposits. Interact does not harvest them. **Owner (6 Dec): fists can harvest, but far slower** | Fists deal one-third harvest power: a tree takes 12 punches against 4 tool swings, and a rock 15 against 5. Same yield per fell, tuned at the Job 1 playtest. Clubs, spears and axes harvest at full rate. Berries and loose sticks, stones and flint stay on Interact. The unarmed start (Post-Track D Phase 3) can therefore gather from the first minute |
-| Loose starter materials are hand-collected | New player-only `LOOSE_STICKS`, `LOOSE_STONES` and `FLINT_NODULE` pickups |
-| Player nodes visibly deplete or fell. Common nodes return in 1–2 days, rarer ones later | Tree: 4 hits, fells on the last. Rock: 5 hits. Common nodes respawn after 36 in-game hours, flint after 72 |
-| NPC-only nodes never run out and the player can't use them, and players can tell them apart | Keep the current seeded nodes exactly as they are and mark them NPC-only (tribal stake and ochre mark, no prompt or aim highlight). Spawn player nodes from a new `"player_nodes"` random stream so existing placement doesn't move |
+| Swing chops trees and mines deposits. Interact does not harvest them. **Owner (6 Dec): fists can harvest, but far slower** | **Approved (8 Dec):** Fists deal one-third harvest power (12 punches per tree, 15 per rock; same yield per fell). Clubs, spears and axes harvest at full rate. Berries and loose sticks, stones and flint stay on Interact. The unarmed start can gather from the first minute |
+| Loose starter materials are hand-collected | **Approved (8 Dec):** New player-only `LOOSE_STICKS`, `LOOSE_STONES` and `FLINT_NODULE` pickups |
+| Player nodes visibly deplete or fell. Common nodes return in 1–2 days, rarer ones later | **Approved (8 Dec):** Tree: 4 tool hits, fells on the last. Rock: 5 tool hits. Common nodes respawn after 36 in-game hours, flint after 72 |
+| NPC-only nodes never run out and the player can't use them, and players can tell them apart | **Approved (8 Dec):** Keep the current seeded nodes as they are and mark them NPC-only (tribal stake and ochre mark, no prompt or aim highlight). Spawn player nodes from `"player_nodes"` so existing placement doesn't move |
 | Special deposits stay as they are unless a change is planned | Signature, seasonal and obsidian deposits stay on Interact |
 | One swing, one credit. Only eligible successful actions grant yield and tutorial progress | Mounted swings don't harvest |
 
@@ -135,13 +135,14 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Save risk:** low. Old `tutorial_harvest_count` values are still valid.
 - **Acceptance:** S `verify_opening_tutorial`, `verify_living_wilderness` (eligibility cases), and `verify_campaign_ui`.
 
-**G3 — Felling, depletion and respawn presentation.**
+**G3 — Felling, depletion, respawn presentation, and first-person fists/arm fix.**
 - **Stages:** a tree shakes, topples and leaves a stump. A rock shrinks through its stages.
 - **Season swap:** `swap_resource` (`seasonal_surface.gd`) must respect the depleted state, because it currently un-hides children.
 - **Respawn timing:** run respawn on the clock tick, on midnight, after `sleep_until_dawn` and on restore.
 - **NPC-only marker:** use the stake and ochre mark, pending the owner's pick.
 - **Assets:** reuse the existing pine and rock GLBs plus one small stump mesh, under 0.3 MiB.
-- **Acceptance:** R (fell and respawn in both views) and S (in G4).
+- **First-person fists & swinging arm fix (owner playtest, 8 Dec):** in `first_person_viewmodel.gd` (`_build_forearm()`), replace the 8-segment `SphereMesh` ball fist with a shaped low-poly clenched fist (palm block, curled finger/knuckle ridge, folded thumb, tapered wrist, using the Chieftain's skin material), and add an elbow joint + upper-arm segment extending back past the camera frustum so forward punches, chops, and wide swings never expose a detached floating forearm.
+- **Acceptance:** R (fell and respawn in both views, plus FP fist/arm swings in `verify_first_person_pov`) and S (in G4).
 
 **G4 — `verify_player_gathering.gd`.**
 - **Cases it covers:**
