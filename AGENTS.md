@@ -7,7 +7,9 @@ Christ Fallow is a Stone Age 3D civilization game built with Godot 4.3, Forward+
 - Work on the local `overhaul` branch. Check `git status --short --branch` and require `git merge-base --is-ancestor overhaul-o0 overhaul` to exit `0`. Keep commits local.
 - Preserve each file's CRLF or LF ([.gitattributes](.gitattributes) records them). Checkpoint before multi-file refactors.
 - Before committing, run `git diff --check` and `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check_binary_budget.ps1 -Staged`.
-- Binaries stay in plain Git: at most 25 MB a file, music and ambience as OGG, heightmap tiles at most 1.5 MB, and `assets/` at most 200 MB. Install the budget hook in a fresh clone with `.\tools\install_git_hooks.ps1`. Commit `.import` sidecars with their assets. Keep test saves, probes, logs and captures in scratch.
+- Binaries stay in plain Git: at most 25 MB a file, music and ambience as OGG, heightmap tiles at most 1.5 MB, and `assets/` at most 300 MB (temporary overhaul cap; trim back to 200 MB before the first functional V1 release). Install the budget hook in a fresh clone with `.\tools\install_git_hooks.ps1`. Commit `.import` sidecars with their assets. Keep test saves, probes, logs and captures in scratch.
+- Settlement and building assets have a hard maximum of **1,300 triangles** per prop or visible building state at the highest detail. Include the heaviest compatible dressing and stock variants in each state. Check new and reworked exports with `tools/assets/verify_settlement_triangles.py` before promotion. The [settlement overhaul plan](docs/design/SETTLEMENT_ASSET_OVERHAUL.md) tracks existing over-budget assets.
+- Include an adult tribesman at gameplay scale in settlement asset review images. Keep the same scale reference for before and after views.
 - Follow an affected action from player input through state and HUD updates, and check both the button and the hotkey where both exist. Record the command, the exercised flow and the outcome. Update this router when an entry point or responsibility moves.
 
 ## Planning files

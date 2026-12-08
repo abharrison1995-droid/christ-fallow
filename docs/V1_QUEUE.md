@@ -32,6 +32,8 @@ Each job's brief should link its track spec. The specs keep every locked require
 
 Job reviews for the owner are in [reviews](reviews/).
 
+The [settlement asset overhaul](design/SETTLEMENT_ASSET_OVERHAUL.md) schedules the 1,300-triangle rollout and the naming reviews by group. Its review of older building fallbacks follows the asset space reduction in Job 11.
+
 ## Baseline
 
 - **Plan baseline:** the plan was written at `8b9adb0` (Waking Hollow Phase 1, after `68a9185` added the asset space reduction plan and tools). **Code references in the specs name the file and symbol**, resolved at `8b9adb0` and mapped to the modules split out in Job 7a. `git merge-base --is-ancestor overhaul-o0 overhaul` must return `0`.
@@ -39,7 +41,7 @@ Job reviews for the owner are in [reviews](reviews/).
   - The cave start skips the Day 1 wanderers and holds all recruiting until the Chieftain leaves (`feral_recruitment.gd` `opening_blocks_recruiting`).
   - `GameState.is_world_held()` (`game_state.gd` `is_world_held()`) freezes the clock, Peace Buffer, raids and rivals.
   - Gathering and Wild Bands must respect all of these.
-- **Assets:** 181.39 MB of the 200 MB cap at HEAD (`check_binary_budget.ps1`), so about 18.6 MB of headroom. The asset space reduction (about −30 MiB) is planned but not yet applied; it is Job 11.
+- **Assets:** Temporarily lifted to **300 MB** during asset overhaul in `check_binary_budget.ps1` (was 181.39 MB / 200 MB at baseline), with explicit intent to trim `assets/` back down to **`<= 200 MB`** before the first functional V1 release (Job 11 applies ~−30 MiB of asset space reduction).
 - **Cave baseline to preserve:**
   - Spear contact window from 0.20 to 0.62 with a 55 ms hit-stop (`chieftain_combat.gd` `CONTACT_START` `CONTACT_PEAK` `CONTACT_END`, `register_impact`). Swings stop on rock (`player_combat_sweep.gd` `check_blade_glance()` `strike_obstacle()`).
   - Direct first-person mouse look and the cursor handoff.
