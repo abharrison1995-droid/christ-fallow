@@ -1,9 +1,9 @@
-"""Generate all 26 Prehistoric / Tribal V2 settlement props under
+"""Generate all 30 Prehistoric / Tribal V2 settlement props under
 assets/models/environment/settlement/*.glb with BVHTree Vertex-AO (COLOR_0)
 and zero embedded textures.
 
 Run via Blender 4.5 LTS:
-  blender.exe --background --python tools/assets/generate_settlement_props_v2.py
+  blender.exe --background --python tools/assets/generate_settlement_props_v2.py [-- slug ...]
 """
 
 from __future__ import annotations
@@ -434,6 +434,145 @@ def prop_outpost_brazier(mats: dict) -> arch.CampMesh:
     return cm
 
 
+def prop_hide_tanning_frame(mats: dict) -> arch.CampMesh:
+    """A-frame of lashed poles with a stretched hide pegged on thongs."""
+    cm = arch.CampMesh(mats)
+    w, h = 0.78, 1.62
+    for sx in (-w, w):
+        cm.knapped_stone((sx, 0.10, 0.07), (0.15, 0.13, 0.10), "stone_dark", seed=1000 + int(sx * 10))
+        cm.gnarled_pole((sx, 0.24, 0.0), (sx * 0.96, -0.02, h), 0.050, 0.038, "frame", seed=1010 + int(sx * 10))
+        cm.gnarled_pole((sx, -0.30, 0.0), (sx * 0.96, -0.02, h * 0.98), 0.040, 0.032, "bark", seed=1020 + int(sx * 10))
+        cm.lashing_collar((sx * 0.96, -0.02, h * 0.94), (0, 1, 0), 0.058, 0.10, "lash")
+    cm.gnarled_pole((-w * 1.10, -0.02, h * 0.96), (w * 1.10, -0.02, h * 0.96), 0.040, 0.036, "frame", seed=1030)
+    cm.gnarled_pole((-w * 0.96, 0.17, 0.22), (w * 0.96, 0.17, 0.22), 0.034, 0.032, "bark", seed=1031)
+    # Stretched hide: irregular pelt outline lofted as a thin double-sided sheet.
+    rng = random.Random(1040)
+    outline = []
+    n = 14
+    for j in range(n):
+        a = j * math.tau / n
+        r = 1.0 + rng.uniform(-0.10, 0.08) + (0.18 if j in (2, 5, 9, 12) else 0.0)  # leg lobes
+        outline.append((math.cos(a) * 0.56 * r, math.sin(a) * 0.58 * r))
+    zc, yc = 0.88, 0.07
+    lean = 0.13  # hide leans back with the A-frame
+    front = [(x, yc - 0.012 - z * lean, zc + z) for x, z in outline]
+    back = [(x, yc + 0.012 - z * lean, zc + z) for x, z in outline]
+    cm.loft([front, back], "hide", cap_bot=True, cap_top=True)
+    # Thongs from hide rim to the frame, plus a few bone pegs.
+    for j in (0, 3, 7, 10):
+        x, z = outline[j]
+        fx = (w * 0.95) if x > 0 else (-w * 0.95)
+        if abs(x) < 0.25:
+            fx, fz = x, (h * 0.95 if z > 0 else 0.22)
+        else:
+            fz = zc + z
+        cm.gnarled_pole((x, yc - z * lean, zc + z), (fx, yc - z * lean * 0.6, fz), 0.010, 0.010, "lash", segs=4, steps=1, bend=0.0)
+    # Painted ochre stripes lying flat on the hide's front face.
+    tilt = math.atan(lean)
+    for k, (dx, dz, sw) in enumerate([(0.0, 0.16, 0.36), (0.0, 0.0, 0.46), (0.0, -0.16, 0.36)]):
+        cm.slab((dx, yc - 0.020 - dz * lean, zc + dz), (sw, 0.006, 0.045), "ochre", rot=(tilt, 0.0, 0.0), seed=1050 + k)
+    cm.slab((0.0, yc - 0.022, zc), (0.05, 0.006, 0.40), "ochre", rot=(tilt, 0.0, 0.0), seed=1055)
+    # Scraper and pelt pile at the foot.
+    cm.knapped_stone((0.48, -0.52, 0.05), (0.09, 0.06, 0.035), "stone", seed=1060, flat_top=True)
+    cm.gnarled_pole((0.48, -0.52, 0.06), (0.30, -0.62, 0.08), 0.022, 0.018, "bone", segs=4, steps=2)
+    cm.knapped_stone((-0.42, -0.50, 0.06), (0.32, 0.24, 0.07), "hide_dark", seed=1070, flat_top=True)
+    return cm
+
+
+def prop_fish_drying_rack(mats: dict) -> arch.CampMesh:
+    """Two forked posts, a ridge pole, and split fish hung on cords."""
+    cm = arch.CampMesh(mats)
+    half, h = 0.92, 1.30
+    for sx in (-half, half):
+        cm.knapped_stone((sx, 0.0, 0.07), (0.16, 0.15, 0.10), "stone_dark", seed=1100 + int(sx * 10))
+        cm.gnarled_pole((sx, 0.0, 0.0), (sx, 0.0, h), 0.055, 0.045, "frame", seed=1110 + int(sx * 10))
+        cm.gnarled_pole((sx, 0.0, h * 0.92), (sx, -0.14, h + 0.16), 0.034, 0.022, "frame", segs=4, steps=2)
+        cm.gnarled_pole((sx, 0.0, h * 0.92), (sx, 0.14, h + 0.16), 0.034, 0.022, "frame", segs=4, steps=2)
+        cm.lashing_collar((sx, 0.0, h * 0.96), (0, 0, 1), 0.060, 0.08, "lash")
+    cm.gnarled_pole((-half * 1.14, 0.0, h + 0.04), (half * 1.14, 0.0, h + 0.04), 0.034, 0.030, "bark", seed=1120)
+    rng = random.Random(1130)
+    for k in range(6):
+        x = -half * 0.78 + k * (half * 1.56 / 5) + rng.uniform(-0.04, 0.04)
+        drop = 0.16 + rng.uniform(0.0, 0.10)
+        top = h + 0.02
+        cm.gnarled_pole((x, 0.0, top), (x, 0.0, top - drop), 0.008, 0.008, "lash", segs=4, steps=1, bend=0.0)
+        # Split fish hung by the tail: V tail fin at the cord, body widening below.
+        L = 0.42 + rng.uniform(-0.04, 0.05)
+        body_mat = "meat" if k % 2 else "clay"
+        cm.slab((x, 0.0, top - drop - 0.035), (0.13, 0.010, 0.07), body_mat, taper=-0.6, seed=1140 + k)
+        z0 = top - drop - 0.06
+        rings = []
+        for s, (u, wv) in enumerate([(0.0, 0.03), (0.18, 0.10), (0.45, 0.12), (0.75, 0.07), (0.92, 0.025)]):
+            z = z0 - u * L
+            rings.append([(x + math.cos(a) * wv, math.sin(a) * 0.018, z) for a in (0, math.pi * 0.5, math.pi, math.pi * 1.5)])
+        cm.loft(rings, body_mat)
+        cm.knapped_stone((x + 0.035, -0.02, z0 - L * 0.80), (0.014, 0.010, 0.014), "hide_dark", seed=1170 + k)  # eye
+    # Smoke pit beneath.
+    for i in range(7):
+        a = i * math.tau / 7
+        cm.knapped_stone((math.cos(a) * 0.30, -0.42 + math.sin(a) * 0.22, 0.06), (0.10, 0.09, 0.08), "stone" if i % 2 else "stone_dark", rot_z=a, seed=1150 + i)
+    for i in range(3):
+        cm.knapped_stone(((i - 1) * 0.11, -0.42, 0.05), (0.08, 0.07, 0.04), "ember", seed=1160 + i)
+    cm.knapped_stone((0.0, -0.42, 0.03), (0.26, 0.18, 0.03), "char", seed=1165, flat_top=True)
+    return cm
+
+
+def prop_grinding_quern(mats: dict) -> arch.CampMesh:
+    """Saddle quern on a hide mat with a hand stone, grain basket and clay bowl."""
+    cm = arch.CampMesh(mats)
+    rng = random.Random(1200)
+    mat = [(math.cos(j * math.tau / 12) * 0.62 * (1 + rng.uniform(-0.08, 0.06)),
+            math.sin(j * math.tau / 12) * 0.44 * (1 + rng.uniform(-0.08, 0.06)), 0.0) for j in range(12)]
+    cm.loft([[(x, y, 0.005) for x, y, _ in mat], [(x, y, 0.025) for x, y, _ in mat]], "hide")
+    # Saddle quern: lofted slab with a dished top.
+    ring_yz = []
+    for x, top, wy in [(-0.34, 0.13, 0.17), (-0.20, 0.17, 0.21), (0.0, 0.14, 0.22), (0.20, 0.17, 0.21), (0.34, 0.12, 0.16)]:
+        ring = []
+        for k in range(8):
+            a = k * math.tau / 8
+            y = math.cos(a) * wy
+            z = 0.03 + (math.sin(a) * 0.5 + 0.5) * top
+            ring.append((x, y, z))
+        ring_yz.append(ring)
+    cm.loft(ring_yz, "stone")
+    cm.knapped_stone((0.04, 0.0, 0.19), (0.11, 0.07, 0.045), "stone_dark", seed=1210)  # hand stone
+    cm.knapped_stone((-0.20, 0.02, 0.165), (0.10, 0.07, 0.012), "bone", seed=1215, flat_top=True)  # meal dust
+    # Woven grain basket.
+    bk = [[(0.40 + math.cos(j * math.tau / 10) * rr, -0.24 + math.sin(j * math.tau / 10) * rr, z) for j in range(10)] for z, rr in [(0.02, 0.10), (0.10, 0.15), (0.20, 0.16)]]
+    cm.loft(bk, "cover", cap_top=False)
+    cm.knapped_stone((0.40, -0.24, 0.18), (0.13, 0.13, 0.04), "honey", seed=1220, flat_top=True)
+    cm.lashing_collar((0.40, -0.24, 0.15), (0, 0, 1), 0.145, 0.03, "lash", segs=10)
+    # Clay bowl.
+    outer = [[(-0.42 + math.cos(j * math.tau / 10) * rr, 0.22 + math.sin(j * math.tau / 10) * rr, z) for j in range(10)] for z, rr in [(0.02, 0.06), (0.07, 0.11), (0.11, 0.12)]]
+    inner = [[(-0.42 + math.cos(j * math.tau / 10) * rr, 0.22 + math.sin(j * math.tau / 10) * rr, z) for j in range(10)] for z, rr in [(0.04, 0.04), (0.08, 0.09), (0.11, 0.10)]]
+    cm.solid_shell(outer, inner, "clay")
+    cm.knapped_stone((-0.42, 0.22, 0.05), (0.07, 0.07, 0.02), "bone", seed=1230, flat_top=True)
+    return cm
+
+
+def prop_knapping_station(mats: dict) -> arch.CampMesh:
+    """Anvil boulder, hammerstones, antler billet, flint cores and a debitage scatter."""
+    cm = arch.CampMesh(mats)
+    cm.knapped_stone((0.0, 0.0, 0.16), (0.34, 0.28, 0.20), "stone_dark", seed=1300, flat_top=True)
+    cm.knapped_stone((0.0, 0.0, 0.32), (0.22, 0.18, 0.03), "stone", seed=1301, flat_top=True)
+    cm.knapped_stone((-0.48, 0.20, 0.09), (0.20, 0.17, 0.11), "bark", seed=1305, flat_top=True)  # log seat
+    cm.knapped_stone((0.05, 0.02, 0.37), (0.08, 0.06, 0.05), "char", seed=1310)  # flint core on anvil
+    cm.knapped_stone((0.30, 0.22, 0.06), (0.07, 0.06, 0.055), "stone", seed=1311)  # hammerstone
+    cm.knapped_stone((0.40, -0.10, 0.05), (0.06, 0.05, 0.045), "stone", seed=1312)
+    cm.curved_horn((0.22, -0.32, 0.03), (1.0, 0.25, 0.08), (0.0, 0.0, 1.0), 0.34, 0.025, 0.012, "bone", tines=1, seed=1315)
+    rng = random.Random(1320)
+    for i in range(16):  # debitage flakes
+        a = rng.uniform(0, math.tau)
+        r = rng.uniform(0.30, 0.62)
+        cm.knapped_stone((math.cos(a) * r, math.sin(a) * r, 0.012), (rng.uniform(0.02, 0.04), rng.uniform(0.015, 0.03), 0.01),
+                         "char" if i % 3 else "stone", rot_z=a, seed=1330 + i, flat_top=True)
+    # Finished blades on a hide scrap.
+    cm.slab((-0.10, -0.40, 0.012), (0.30, 0.20, 0.015), "hide", rot=(0, 0, 0.3), seed=1350)
+    for k in range(3):
+        cm.slab((-0.18 + k * 0.08, -0.40, 0.03), (0.04, 0.14, 0.012), "char", rot=(0, 0, 0.3 + k * 0.1), taper=0.5, seed=1360 + k)
+    return cm
+
+
 PROP_BUILDERS = [
     ("arrow_rack", "ArrowRack", prop_arrow_rack),
     ("bake_oven", "BakeOven", prop_bake_oven),
@@ -445,8 +584,12 @@ PROP_BUILDERS = [
     ("feast_bench", "FeastBench", prop_feast_bench),
     ("feast_table", "FeastTable", prop_feast_table),
     ("feed_trough", "FeedTrough", prop_feed_trough),
+    ("fish_drying_rack", "FishDryingRack", prop_fish_drying_rack),
     ("fletcher_bench", "FletcherBench", prop_fletcher_bench),
+    ("grinding_quern", "GrindingQuern", prop_grinding_quern),
+    ("hide_tanning_frame", "HideTanningFrame", prop_hide_tanning_frame),
     ("honey_rack", "HoneyRack", prop_honey_rack),
+    ("knapping_station", "KnappingStation", prop_knapping_station),
     ("outpost_brazier", "OutpostBrazier", prop_outpost_brazier),
     ("outpost_gate", "OutpostGate", prop_outpost_gate),
     ("outpost_platform", "OutpostPlatform", prop_outpost_platform),
@@ -483,9 +626,14 @@ def verify_prop(path: Path) -> tuple[int, int]:
 
 
 def main() -> None:
+    # Optional slug filter after "--" regenerates only those props, leaving the rest byte-identical.
+    only = set(sys.argv[sys.argv.index("--") + 1 :]) if "--" in sys.argv else set()
+    unknown = only - {slug for slug, _, _ in PROP_BUILDERS}
+    assert not unknown, f"Unknown prop slugs: {sorted(unknown)}"
+    builders = [b for b in PROP_BUILDERS if not only or b[0] in only]
     total_kb = 0
     min_t, max_t = 99999, 0
-    for slug, obj_name, fn in PROP_BUILDERS:
+    for slug, obj_name, fn in builders:
         arch.reset_scene()
         mats = arch.build_palette()
         cm = fn(mats)
@@ -496,7 +644,7 @@ def main() -> None:
         total_kb += kb
         min_t = min(min_t, tris)
         max_t = max(max_t, tris)
-    print(f"Exported & verified {len(PROP_BUILDERS)} settlement props | tris={min_t}..{max_t} | total={total_kb} KB ({total_kb/1024:.2f} MB)")
+    print(f"Exported & verified {len(builders)} settlement props | tris={min_t}..{max_t} | total={total_kb} KB ({total_kb/1024:.2f} MB)")
 
 
 if __name__ == "__main__":
