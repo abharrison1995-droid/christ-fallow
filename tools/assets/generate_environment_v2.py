@@ -2065,6 +2065,468 @@ def build_flora_forest_hollow_log():
     return [m.build_object("flora_forest_hollow_log", max_ao_dist=0.7, ground_ao_height=0.3, ray_count=18, z_floor=-0.06)]
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Phase 5: ground cover. Walkable low cover drawn by the ten thousand, so every triangle is multiplied: ground
+# cover <= 200 a model, the two sparse marsh and valley pieces well under their old counts. Each is fitted to the
+# shipped bounds, because RegionalDressing places by the game's own radius, height and base.
+# ---------------------------------------------------------------------------------------------------------------
+
+COVER_AO = dict(max_ao_dist=0.22, ground_ao_height=0.05, ray_count=14)  # light: blades must not bake black
+STONE_AO = dict(max_ao_dist=0.6, ground_ao_height=0.18, ray_count=14)
+
+
+def cover_object(m, name, keep=0.5):
+    """Build with the light cover AO, then keep only `keep` of its darkening: a tuft's blades crowd each other's
+    rays, and the shipped cover carried no AO at all, so the full bake reads as black stubble."""
+    obj = m.build_object(name, **COVER_AO)
+    col = obj.data.color_attributes.get("Col")
+    if col is not None:
+        for d in col.data:
+            r, g, b, a = d.color
+            d.color = (1.0 - (1.0 - r) * keep, 1.0 - (1.0 - g) * keep, 1.0 - (1.0 - b) * keep, a)
+    return obj
+
+
+def blade(m, root, angle, h, w, lean, mat, tip_mat=None, curl=0.55):
+    """One grass or reed blade from `root`, leaning `lean` x h toward `angle`: 2 triangles, 3 with a tip colour.
+
+    `curl` is how far up the blade's knee sits; the tip leans further than the knee, so blades arch.
+    """
+    dx, dy = math.cos(angle), math.sin(angle)
+    px, py = -dy * w * 0.5, dx * w * 0.5
+    x0, y0, z0 = root
+    kz = z0 + h * curl
+    kx, ky = x0 + dx * lean * h * 0.35, y0 + dy * lean * h * 0.35
+    bl, br = m._add_v((x0 - px, y0 - py, z0)), m._add_v((x0 + px, y0 + py, z0))
+    kl, kr = m._add_v((kx - px * 0.6, ky - py * 0.6, kz)), m._add_v((kx + px * 0.6, ky + py * 0.6, kz))
+    tip = m._add_v((x0 + dx * lean * h, y0 + dy * lean * h, z0 + h * (1.0 - 0.25 * lean * lean)))
+    mi = m._midx(mat)
+    if tip_mat:
+        m._add_f([bl, br, kr, kl], mi)
+        m._add_f([kl, kr, tip], m._midx(tip_mat))
+    else:
+        m._add_f([bl, br, kr], mi)
+        m._add_f([bl, kr, kl], mi)
+        m._add_f([kl, kr, tip], mi)
+
+
+def tuft(m, root, n, h, w, mat, tip_mat=None, lean=0.35, toward=None, spread=1.0, seed=0):
+    """A clump of n blades. With `toward` (an angle), the blades are combed that way by the wind."""
+    rng = random.Random(seed)
+    for b in range(n):
+        if toward is None:
+            a = b * math.tau / n + rng.uniform(-0.4, 0.4)
+        else:
+            a = toward + rng.uniform(-0.6, 0.6) * spread
+        r = (rng.uniform(0.0, 0.05), rng.uniform(0.0, math.tau))
+        base = (root[0] + math.cos(r[1]) * r[0], root[1] + math.sin(r[1]) * r[0], root[2])
+        blade(m, base, a, h * rng.uniform(0.7, 1.1), w * rng.uniform(0.8, 1.2), lean * rng.uniform(0.6, 1.2), mat,
+              tip_mat, curl=rng.uniform(0.45, 0.6))
+
+
+def mound(m, c, rx, ry, h, mat, top_mat=None, sides=7, rot=0.0, peak=(0.0, 0.0), seed=0, skirt=0.06):
+    """A low open-bottomed mound (3 x sides triangles): a sloping band, then a top fan to an apex at c + peak.
+
+    The base ring sits `skirt` below c so the mound beds into sloping ground. Returns (rings, apex) for seating.
+    """
+    rng = random.Random(seed)
+    cx, cy, cz = c
+    cs, sn = math.cos(rot), math.sin(rot)
+    ang = [(j + rng.uniform(-0.2, 0.2)) * math.tau / sides for j in range(sides)]
+    prof = [1.0 + rng.uniform(-0.14, 0.12) for _ in range(sides)]
+
+    def ring(scale, z, shift):
+        pts = []
+        for a, p in zip(ang, prof):
+            x, y = math.cos(a) * rx * p * scale + shift[0], math.sin(a) * ry * p * scale + shift[1]
+            pts.append((cx + x * cs - y * sn, cy + x * sn + y * cs, z + rng.uniform(-0.015, 0.015)))
+        return pts
+
+    base = ring(1.0, cz - skirt, (0.0, 0.0))
+    mid = ring(0.72, cz + h * 0.62, (peak[0] * 0.5, peak[1] * 0.5))
+    apex = (cx + peak[0] * cs - peak[1] * sn, cy + peak[0] * sn + peak[1] * cs, cz + h)
+    gb, gm = [m._add_v(p) for p in base], [m._add_v(p) for p in mid]
+    ga = m._add_v(apex)
+    mi, mt = m._midx(mat), m._midx(top_mat or mat)
+    for j in range(sides):
+        jn = (j + 1) % sides
+        m._add_f([gb[j], gb[jn], gm[jn], gm[j]], mi)
+        m._add_f([gm[j], gm[jn], ga], mt)
+    return mid, apex
+
+
+def on_mound(mid, apex, t, a):
+    """A point on a mound's top fan: `t` 0 at the apex to 1 at the mid ring, toward angle `a` (from the apex)."""
+    ax, ay, az = apex
+    best = max(mid, key=lambda p: math.cos(math.atan2(p[1] - ay, p[0] - ax) - a))
+    return (ax + (best[0] - ax) * t, ay + (best[1] - ay) * t, az + (best[2] - az) * t - 0.01)
+
+
+def stalk(m, p0, p1, w, mat):
+    """A thin stem: one tapering triangle, turned across the line of sight by its own yaw."""
+    a = math.atan2(p1[1] - p0[1], p1[0] - p0[0]) + math.pi / 2 if (p1[0], p1[1]) != (p0[0], p0[1]) else 0.7
+    dx, dy = math.cos(a) * w * 0.5, math.sin(a) * w * 0.5
+    m._add_f([m._add_v((p0[0] - dx, p0[1] - dy, p0[2])), m._add_v((p0[0] + dx, p0[1] + dy, p0[2])), m._add_v(p1)],
+             m._midx(mat))
+
+
+def bipyramid(m, c, r, h, mat, sides=3, rot=0.0, tilt=(0.0, 0.0)):
+    """A seed head, catkin or flower: two pyramids base to base (2 x sides triangles)."""
+    ring = [m._add_v((c[0] + math.cos(rot + j * math.tau / sides) * r, c[1] + math.sin(rot + j * math.tau / sides) * r,
+                      c[2])) for j in range(sides)]
+    top = m._add_v((c[0] + tilt[0] * h, c[1] + tilt[1] * h, c[2] + h * 0.6))
+    bot = m._add_v((c[0] - tilt[0] * h * 0.5, c[1] - tilt[1] * h * 0.5, c[2] - h * 0.4))
+    mi = m._midx(mat)
+    for j in range(sides):
+        jn = (j + 1) % sides
+        m._add_f([ring[j], ring[jn], top], mi)
+        m._add_f([ring[jn], ring[j], bot], mi)
+
+
+def capsule(m, c, r, h, mat, rot=0.0):
+    """A cattail head: a three-sided spindle (12 triangles), blunt at both ends."""
+    lo = [m._add_v((c[0] + math.cos(rot + j * math.tau / 3) * r, c[1] + math.sin(rot + j * math.tau / 3) * r, c[2] - h * 0.4))
+          for j in range(3)]
+    hi = [m._add_v((c[0] + math.cos(rot + 1.0 + j * math.tau / 3) * r, c[1] + math.sin(rot + 1.0 + j * math.tau / 3) * r,
+                    c[2] + h * 0.4)) for j in range(3)]
+    t, b = m._add_v((c[0], c[1], c[2] + h * 0.5)), m._add_v((c[0], c[1], c[2] - h * 0.5))
+    mi = m._midx(mat)
+    for j in range(3):
+        jn = (j + 1) % 3
+        m._add_f([lo[j], lo[jn], hi[j]], mi)
+        m._add_f([lo[jn], hi[jn], hi[j]], mi)
+        m._add_f([hi[j], hi[jn], t], mi)
+        m._add_f([lo[jn], lo[j], b], mi)
+
+
+def frond(m, root, angle, length, rise, width, mat, droop=0.55):
+    """A fern frond arching out from the crown: a folded blade with a raised rib (8 triangles)."""
+    dx, dy = math.cos(angle), math.sin(angle)
+    px, py = -dy, dx
+    pts = []
+    for u, wf in ((0.38, 0.9), (0.72, 0.62)):
+        x, y = root[0] + dx * length * u, root[1] + dy * length * u
+        z = root[2] + rise * math.sin(u * math.pi * 0.9) - droop * rise * u * u
+        half = width * wf * 0.5
+        pts.append((m._add_v((x - px * half, y - py * half, z - half * 0.35)), m._add_v((x, y, z + half * 0.12)),
+                    m._add_v((x + px * half, y + py * half, z - half * 0.35))))
+    r0 = m._add_v(root)
+    tip = m._add_v((root[0] + dx * length, root[1] + dy * length, root[2] + rise * 0.3 - droop * rise * 0.6))
+    mi = m._midx(mat)
+    (a0, a1, a2), (b0, b1, b2) = pts
+    m._add_f([r0, a1, a0], mi)
+    m._add_f([r0, a2, a1], mi)
+    m._add_f([a0, a1, b1, b0], mi)
+    m._add_f([a1, a2, b2, b1], mi)
+    m._add_f([b0, b1, tip], mi)
+    m._add_f([b1, b2, tip], mi)
+
+
+def build_flora_valley_flowering_tussock():
+    """Valley verges: a loose tussock of sedge and broad leaves with orange-gold flowers nodding above it."""
+    mats = env.mats_from_linear({
+        "leaf": ("alder leaf", (0.128, 0.227, 0.06), 0.92),
+        "petals": ("petals", (0.567, 0.364, 0.177), 0.92),
+        "sedge": ("sedge", (0.125, 0.184, 0.049), 0.92),
+        "light": ("alder light", (0.239, 0.32, 0.099), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7000)
+    # One loose tussock: an upright heart of sedge and broad leaves, with blades sprawling out to either side.
+    tuft(m, (0.0, 0.0, 0.0), 14, 0.42, 0.07, "sedge", "light", lean=0.55, seed=7001)
+    tuft(m, (0.04, -0.03, 0.0), 5, 0.28, 0.12, "leaf", lean=0.9, seed=7002)
+    tuft(m, (-0.32, 0.08, 0.0), 5, 0.3, 0.07, "sedge", "light", lean=1.2, toward=math.pi, seed=7003)
+    tuft(m, (0.34, -0.04, 0.0), 5, 0.28, 0.07, "sedge", "light", lean=1.2, toward=0.0, seed=7004)
+    for k in range(9):
+        a = rng.uniform(0, math.tau)
+        x, y = math.cos(a) * rng.uniform(0.04, 0.16), math.sin(a) * rng.uniform(0.03, 0.1)
+        head = (x + math.cos(a) * rng.uniform(0.05, 0.22), y + math.sin(a) * rng.uniform(0.04, 0.14), 0.42 * rng.uniform(0.95, 1.15))
+        stalk(m, (x, y, 0.0), head, 0.025, "sedge")
+        bipyramid(m, head, 0.06, -0.07, "petals", sides=3, rot=a, tilt=(math.cos(a) * 0.3, math.sin(a) * 0.3))
+    fit_box(m, (-0.615, -0.01, -0.374), (0.727, 0.473, 0.46))
+    return [cover_object(m, "flora_valley_flowering_tussock")]
+
+
+def build_flora_valley_meadow_tuft():
+    """The valley's commonest cover (22,508 placements): a grassy hummock with three yellow wildflowers."""
+    mats = env.mats_from_linear({
+        "meadow": ("Mat_Meadow", (0.26, 0.42, 0.16), 0.94),
+        "flower": ("Mat_Wildflower", (0.86, 0.72, 0.18), 0.94),
+    })
+    m = env.EnvMesh(mats)
+    # A thin turf pad, barely proud of the ground: the shipped base sits 4 cm below it, so the skirt beds it in.
+    mound(m, (0.0, 0.0, 0.0), 0.5, 0.44, 0.03, "meadow", sides=8, seed=7020, skirt=0.045)
+    for k, (x, y, h) in enumerate(((-0.15, 0.08, 0.55), (0.16, -0.05, 0.62), (0.02, 0.14, 0.48), (0.08, -0.18, 0.5))):
+        tuft(m, (x, y, 0.02), 5, h, 0.08, "meadow", lean=0.4, seed=7021 + k)
+    for k, (x, y, h) in enumerate(((-0.2, -0.05, 0.56), (0.22, 0.12, 0.62), (0.04, -0.2, 0.5))):
+        stalk(m, (x * 0.4, y * 0.4, 0.02), (x, y, h), 0.03, "meadow")
+        bipyramid(m, (x, y, h), 0.075, -0.09, "flower", sides=3, rot=k * 1.3)
+    # The shipped tuft's bounds: its node is turned 17.2 degrees, so the game reads its radius from the turned box.
+    fit_box(m, (-0.5143, -0.1023, -0.4466), (0.5143, 0.6601, 0.4466))
+    obj = cover_object(m, "flora_valley_meadow_tuft")
+    obj.location = (0.0, 0.0, 0.06)
+    obj.rotation_euler = (0.0, 0.0, math.radians(17.19))
+    return [obj]
+
+
+def build_flora_forest_fern_cluster():
+    """Forest floor: a shuttlecock of arching fronds from a dark crown, half of them catching the light."""
+    mats = env.mats_from_linear({
+        "dark": ("Mat_Bark_Dark", (0.12, 0.09, 0.07), 0.94),
+        "fern": ("Mat_Fern", (0.16, 0.36, 0.13), 0.94),
+        "lit": ("Mat_Canopy_Lit", (0.17, 0.35, 0.14), 0.94),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7030)
+    mound(m, (0.0, 0.0, 0.0), 0.16, 0.15, 0.14, "dark", sides=6, seed=7031, skirt=0.2)
+    for k in range(10):
+        a = k * math.tau / 10 + rng.uniform(-0.2, 0.2)
+        upright = k % 3 == 0
+        frond(m, (math.cos(a) * 0.05, math.sin(a) * 0.05, 0.1), a, rng.uniform(0.7, 0.85) * (0.75 if upright else 1.0),
+              rng.uniform(0.75, 0.85) if upright else rng.uniform(0.4, 0.55), 0.32, "lit" if k % 2 else "fern",
+              droop=0.35 if upright else 0.75)
+    fit_box(m, (-0.871, -0.202, -0.716), (0.811, 0.952, 0.716))
+    return [cover_object(m, "flora_forest_fern_cluster")]
+
+
+def build_flora_shore_reed_fans():
+    """Shore: two reed fans streaming downwind (+x), pale seed plumes standing out of the dark blades."""
+    mats = env.mats_from_linear({
+        "dark": ("reed dark", (0.078, 0.128, 0.056), 0.92),
+        "pale": ("reed pale", (0.476, 0.389, 0.142), 0.92),
+        "blade": ("reed blade", (0.205, 0.255, 0.085), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7040)
+    for k, (x, y, h, n) in enumerate(((-0.7, 0.1, 0.95, 12), (0.5, -0.3, 1.55, 17), (-0.1, 0.15, 0.8, 8))):
+        for b in range(n):
+            # A fan: blades spread along x (the wind line), leaning downwind.
+            upwind = rng.random() < 0.3
+            a = (math.pi if upwind else 0.55) + rng.uniform(-0.6, 0.6)
+            lean = rng.uniform(0.1, 0.25) if upwind else rng.uniform(0.3, 0.65)
+            blade(m, (x + rng.uniform(-0.06, 0.06), y + rng.uniform(-0.05, 0.05), 0.0), a, h * rng.uniform(0.6, 1.0),
+                  0.12, lean, "dark" if b % 3 == 0 else "blade", "blade" if b % 3 == 0 else None)
+        for s in range(4 if k < 2 else 2):
+            top = (x + rng.uniform(0.0, 0.35), y + rng.uniform(-0.12, 0.12), h * rng.uniform(1.0, 1.15))
+            stalk(m, (x, y, 0.0), top, 0.03, "pale")
+            bipyramid(m, top, 0.035, 0.22, "pale", sides=3, rot=rng.uniform(0, 3), tilt=(0.35, 0.0))
+    fit_box(m, (-1.403, -0.045, -0.577), (1.337, 1.587, 0.366))
+    return [cover_object(m, "flora_shore_reed_fans")]
+
+
+def build_flora_highlands_wind_turf():
+    """Ridge: two tongues of turf combed flat by the wind, thick upwind (-x) and trailing out downwind, with grit."""
+    mats = env.mats_from_linear({
+        "turf": ("wind turf", (0.18, 0.22, 0.085), 0.92),
+        "tip": ("turf tip", (0.374, 0.339, 0.119), 0.92),
+        "grit": ("upland grit", (0.247, 0.223, 0.154), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    for k, (x, y, rx, ry, h) in enumerate(((-0.6, 0.12, 0.85, 0.42, 0.3), (0.55, -0.12, 0.8, 0.36, 0.24))):
+        mid, apex = mound(m, (x, y, 0.0), rx, ry, h, "turf", sides=8, peak=(-rx * 0.45, 0.0), seed=7050 + k, skirt=0.14)
+        rng = random.Random(7055 + k)
+        for b in range(14):
+            p = on_mound(mid, apex, rng.uniform(0.15, 0.95), rng.uniform(0, math.tau))
+            blade(m, p, rng.uniform(-0.35, 0.35), rng.uniform(0.16, 0.26), 0.06, rng.uniform(0.9, 1.3), "tip")
+    m.faceted_chunk((-1.05, -0.3, 0.02), (0.16, 0.13, 0.08), "grit", sides=5, bevel=0.4, seed=7058)
+    fit_box(m, (-1.427, -0.163, -0.546), (1.238, 0.328, 0.481))
+    return [cover_object(m, "flora_highlands_wind_turf")]
+
+
+def build_flora_peaks_alpine_cushion():
+    """Peaks: three tight cushion plants hugging the scree, starred with small cream flowers."""
+    mats = env.mats_from_linear({
+        "tips": ("alpine tips", (0.33, 0.394, 0.267), 0.92),
+        "flower": ("alpine flower", (0.673, 0.586, 0.359), 0.92),
+        "green": ("alpine green", (0.122, 0.187, 0.136), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7060)
+    for k, (x, y, rx, ry, h, n) in enumerate(((-0.45, 0.1, 0.55, 0.45, 0.32, 7), (0.45, -0.05, 0.5, 0.4, 0.28, 6),
+                                              (0.0, -0.35, 0.3, 0.25, 0.2, 3))):
+        mid, apex = mound(m, (x, y, 0.0), rx, ry, h, "green", "tips", sides=8, seed=7061 + k, skirt=0.16)
+        for f in range(n):
+            p = on_mound(mid, apex, rng.uniform(0.2, 0.85), rng.uniform(0, math.tau))
+            bipyramid(m, (p[0], p[1], p[2] + 0.015), 0.06, 0.045, "flower", sides=3, rot=f)
+    fit_box(m, (-0.958, -0.166, -0.582), (0.975, 0.255, 0.46))
+    return [cover_object(m, "flora_peaks_alpine_cushion")]
+
+
+def build_flora_marsh_grass_hummocks():
+    """Marsh: three peat hummocks standing out of the wet, each crowned with a tussock of grass and pale sedge."""
+    mats = env.mats_from_linear({
+        "peat": ("black peat", (0.064, 0.062, 0.041), 0.92),
+        "ground": ("marsh ground", (0.139, 0.173, 0.109), 0.92),
+        "grass": ("marsh grass", (0.198, 0.263, 0.076), 0.92),
+        "sedge": ("marsh sedge", (0.399, 0.364, 0.148), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    for k, (x, y, rx, ry, h, n) in enumerate(((-0.75, 0.0, 0.55, 0.5, 0.24, 9), (0.1, -0.1, 0.48, 0.45, 0.2, 8),
+                                              (0.6, 0.2, 0.32, 0.3, 0.17, 6))):
+        _mid, apex = mound(m, (x, y, 0.0), rx, ry, h, "ground", sides=6, seed=7070 + k, skirt=0.1)
+        tuft(m, apex, n + 3, 0.55 - 0.06 * k, 0.12, "grass", "sedge", lean=0.8, seed=7075 + k)
+        tuft(m, (apex[0] + 0.08, apex[1], apex[2]), 2, 0.45 - 0.05 * k, 0.09, "sedge", lean=0.9, seed=7078 + k)
+    # Black peat seeps out round the hummocks' feet.
+    mound(m, (-0.2, 0.02, -0.03), 1.25, 0.72, 0.04, "peat", sides=8, seed=7079, skirt=0.11)
+    fit_box(m, (-1.29, -0.14, -0.653), (0.901, 0.734, 0.583))
+    return [cover_object(m, "flora_marsh_grass_hummocks")]
+
+
+def build_flora_marsh_root_knees():
+    """Marsh: swamp-tree knees thrusting up from black peat, worn pale at their tips, with roots arching between."""
+    mats = env.mats_from_linear({
+        "peat": ("black peat", (0.064, 0.062, 0.041), 0.92),
+        "bark": ("wet bark", (0.125, 0.101, 0.064), 0.92),
+        "tip": ("root highlight", (0.289, 0.227, 0.139), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    mound(m, (0.0, 0.0, 0.0), 0.75, 0.42, 0.1, "peat", sides=7, seed=7080, skirt=0.12)
+    knees = ((-0.25, 0.05, 1.0, 0.2), (0.35, -0.1, 0.75, 0.16), (-0.6, -0.15, 0.55, 0.14), (0.7, 0.18, 0.45, 0.12))
+    for k, (x, y, h, r) in enumerate(knees):
+        rng = random.Random(7081 + k)
+        lean = (rng.uniform(-0.12, 0.12), rng.uniform(-0.08, 0.08))
+        rings = []
+        for u, rr in ((0.0, 1.0), (0.5, 0.82), (0.85, 0.55)):
+            rings.append([m._add_v((x + lean[0] * u * h + math.cos(j * math.tau / 6 + k) * r * rr * rng.uniform(0.85, 1.1),
+                                    y + lean[1] * u * h + math.sin(j * math.tau / 6 + k) * r * rr * rng.uniform(0.85, 1.1),
+                                    u * h - (0.08 if u == 0.0 else 0.0))) for j in range(6)])
+        tip = m._add_v((x + lean[0] * h, y + lean[1] * h, h))
+        mb, mt = m._midx("bark"), m._midx("tip")
+        for a, b in ((rings[0], rings[1]), (rings[1], rings[2])):
+            for j in range(6):
+                m._add_f([a[j], a[(j + 1) % 6], b[(j + 1) % 6], b[j]], mb)
+        for j in range(6):
+            m._add_f([rings[2][j], rings[2][(j + 1) % 6], tip], mt)
+    for k, (p0, c, p1) in enumerate((((-0.25, 0.05, 0.2), (0.05, 0.1, 0.45), (0.35, -0.1, 0.12)),
+                                     ((-0.6, -0.15, 0.15), (-0.45, -0.3, 0.32), (-0.25, -0.05, 0.1)),
+                                     ((0.35, -0.1, 0.1), (0.55, 0.15, 0.3), (0.7, 0.18, 0.08)))):
+        m.arc_tube(p0, c, p1, 0.07, 0.05, "bark", segs=4, steps=3, seed=7090 + k)
+    fit_box(m, (-0.866, -0.122, -0.567), (1.018, 1.155, 0.521))
+    return [cover_object(m, "flora_marsh_root_knees")]
+
+
+def build_riverbank_reeds():
+    """River banks and fords: a stand of bulrushes, brown cattails on straw stems among green leaves."""
+    mats = env.mats_from_linear({
+        "leaf": ("Mat_Leaf", (0.22, 0.34, 0.095), 0.94),
+        "reed": ("Mat_Reed", (0.31, 0.42, 0.115), 0.94),
+        "straw": ("Mat_Straw", (0.56, 0.4, 0.17), 0.94),
+        "cattail": ("Mat_Cattail", (0.3, 0.132, 0.052), 0.94),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7100)
+    tuft(m, (-0.15, 0.05, 0.0), 11, 0.9, 0.11, "leaf", "reed", lean=0.5, seed=7101)
+    tuft(m, (0.3, -0.1, 0.0), 10, 0.8, 0.11, "reed", "leaf", lean=0.55, seed=7102)
+    for k, (x, y, h) in enumerate(((-0.3, 0.0, 1.35), (-0.1, 0.18, 1.2), (0.1, -0.05, 1.45), (0.35, 0.12, 1.15),
+                                   (0.45, -0.2, 1.3), (-0.05, -0.25, 1.05))):
+        top = (x + rng.uniform(-0.06, 0.06), y + rng.uniform(-0.06, 0.06), h)
+        stalk(m, (x, y, 0.0), (top[0], top[1], h + 0.12), 0.035, "straw")
+        capsule(m, (top[0], top[1], h - 0.06), 0.032, 0.3, "cattail", rot=k)
+    fit_box(m, (-0.729, -0.04, -0.534), (0.859, 1.53, 0.658))
+    return [cover_object(m, "riverbank_reeds")]
+
+
+def build_flora_valley_willow_sedge():
+    """Valley wet margins: sedge with tawny seed heads and willow shoots, two slates bedded at its foot."""
+    mats = env.mats_from_linear({
+        "sedge": ("sedge", (0.125, 0.184, 0.049), 0.92),
+        "seed": ("seed head", (0.405, 0.243, 0.068), 0.92),
+        "leaf": ("willow leaf", (0.251, 0.298, 0.074), 0.92),
+        "slate": ("slate", (0.133, 0.16, 0.139), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7110)
+    for k, (x, y) in enumerate(((-0.5, 0.15), (-0.1, -0.05), (0.35, 0.1))):
+        tuft(m, (x, y, 0.0), 6, 0.5, 0.06, "sedge", lean=0.45, seed=7111 + k)
+    for k in range(10):
+        x, y = rng.uniform(-0.7, 0.6), rng.uniform(-0.3, 0.35)
+        h = rng.uniform(0.75, 1.0)
+        top = (x + rng.uniform(-0.12, 0.12), y + rng.uniform(-0.1, 0.1), h)
+        stalk(m, (x, y, 0.0), top, 0.035, "sedge")
+        bipyramid(m, top, 0.045, 0.24, "seed", sides=3, rot=k, tilt=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3)))
+        for s in (-1, 1):
+            a = rng.uniform(0, math.tau)
+            z = h * rng.uniform(0.55, 0.8)
+            q = (x + (top[0] - x) * z / h, y + (top[1] - y) * z / h, z)
+            blade(m, q, a, 0.22, 0.07, 1.4, "leaf", curl=0.4)
+    m.faceted_chunk((-0.75, -0.42, 0.04), (0.2, 0.15, 0.09), "slate", sides=5, bevel=0.4, top_tilt=(0.1, 0.0), seed=7121)
+    m.faceted_chunk((0.55, 0.45, 0.03), (0.16, 0.13, 0.07), "slate", sides=5, bevel=0.4, seed=7122)
+    fit_box(m, (-1.044, -0.056, -0.639), (0.904, 1.159, 0.675))
+    return [cover_object(m, "flora_valley_willow_sedge")]
+
+
+def build_rock_badlands_cooled_lava():
+    """Badlands: a lobe of ropy pahoehoe lava, thickest at its source (-x), its rope crests weathered to rust."""
+    mats = env.mats_from_linear({
+        "lava": ("rope lava", (0.056, 0.048, 0.049), 0.92),
+        "rust": ("oxidized ridge", (0.19, 0.092, 0.062), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7130)
+    sectors, rings = 16, (0.0, 0.22, 0.44, 0.64, 0.83, 1.0)
+    outline = [1.0 + rng.uniform(-0.16, 0.12) for _ in range(sectors)]
+
+    def height(x, y, r):
+        # A sheet thickest at the source, rippled into ropes that bow downstream (+x).
+        # Big rolling folds across the flow, finer ropes riding on them, the sheet thinning to its toes.
+        fold = math.sin((x - 0.4 * y * y) * 7.0 + 0.6)
+        return max(0.0, 0.06 * (1.0 - r ** 3) * (1.0 - 0.4 * x)) + 0.09 * fold * (1.0 - r ** 2.5), fold
+
+    grid = []
+    for ri, r in enumerate(rings):
+        row = []
+        for s in range(sectors if r > 0 else 1):
+            a = (s + (0.5 if ri % 2 else 0.0)) * math.tau / sectors
+            x, y = math.cos(a) * 1.0 * r * outline[s], math.sin(a) * 0.75 * r * outline[s]
+            z, _ = height(x, y, r)
+            row.append(m._add_v((x, y, z - (0.11 if r == 1.0 else 0.0))))
+        grid.append(row)
+
+    def face(ids):
+        pts = [m.verts[i] for i in ids]
+        cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        r = min(1.0, math.hypot(cx, cy / 0.75))
+        _, rope = height(cx, cy, r)
+        m._add_f(ids, m._midx("rust" if rope > 0.55 and r < 0.95 else "lava"))
+
+    for s in range(sectors):
+        face([grid[0][0], grid[1][s], grid[1][(s + 1) % sectors]])
+    for ri in range(1, len(rings) - 1):
+        a, b = grid[ri], grid[ri + 1]
+        for s in range(sectors):
+            sn = (s + 1) % sectors
+            if ri % 2:
+                face([a[s], b[s], b[sn]])
+                face([a[s], b[sn], a[sn]])
+            else:
+                face([a[s], b[s], a[sn]])
+                face([a[sn], b[s], b[sn]])
+    fit_box(m, (-1.45, -0.11, -1.078), (1.45, 0.242, 1.039))
+    return [m.build_object("rock_badlands_cooled_lava", **STONE_AO)]
+
+
+def build_rock_canyon_sandstone_chips():
+    """Canyon: a heap of split sandstone slabs at the foot of a ledge (-x), smaller chips scattered out from it."""
+    mats = env.mats_from_linear({
+        "shade": ("sandstone shade", (0.426, 0.148, 0.056), 0.92),
+        "seam": ("ochre seam", (0.302, 0.092, 0.029), 0.92),
+        "bright": ("sandstone bright", (0.605, 0.289, 0.122), 0.92),
+    })
+    m = env.EnvMesh(mats)
+    for k, (c, r, tilt, mat) in enumerate((((-0.85, 0.05, 0.12), (0.42, 0.34, 0.14), (0.25, -0.1), "shade"),
+                                          ((-0.55, -0.25, 0.1), (0.32, 0.26, 0.11), (-0.2, 0.15), "seam"),
+                                          ((-0.75, 0.1, 0.33), (0.3, 0.24, 0.09), (0.3, 0.1), "shade"),
+                                          ((-0.3, 0.2, 0.08), (0.24, 0.2, 0.08), (-0.25, -0.1), "seam"))):
+        m.faceted_chunk(c, r, mat, top_mat="bright", sides=5, bevel=0.35, jag=0.35, top_tilt=tilt,
+                        rot_z=k * 1.1, seed=7140 + k)
+    for k, (x, y, s) in enumerate(((0.05, -0.2, 0.16), (0.3, 0.15, 0.13), (0.6, -0.05, 0.1), (0.82, 0.25, 0.08),
+                                   (1.0, -0.15, 0.07))):
+        m.faceted_chunk((x, y, s * 0.4), (s, s * 0.8, s * 0.45), "shade", top_mat="bright", sides=4 if k < 2 else 3, bevel=0.3,
+                        jag=0.3, rot_z=k * 0.9, seed=7150 + k)
+    fit_box(m, (-1.4, -0.055, -0.62), (1.101, 0.457, 0.792))
+    return [m.build_object("rock_canyon_sandstone_chips", **STONE_AO)]
+
+
 BUILDERS = {
     "flora_valley_oak": build_flora_valley_oak,
     "rock_peaks_frost_chert": build_rock_peaks_frost_chert,
@@ -2108,6 +2570,19 @@ BUILDERS = {
     "flora_forest_understory_yew": build_flora_forest_understory_yew,
     "flora_forest_hollow_log": build_flora_forest_hollow_log,
     **{slug: (lambda s=slug: build_windbent_pine(s)) for slug in SEASONAL_PINES},
+    # Phase 5
+    "flora_valley_flowering_tussock": build_flora_valley_flowering_tussock,
+    "flora_valley_meadow_tuft": build_flora_valley_meadow_tuft,
+    "flora_forest_fern_cluster": build_flora_forest_fern_cluster,
+    "flora_shore_reed_fans": build_flora_shore_reed_fans,
+    "flora_highlands_wind_turf": build_flora_highlands_wind_turf,
+    "flora_peaks_alpine_cushion": build_flora_peaks_alpine_cushion,
+    "flora_marsh_grass_hummocks": build_flora_marsh_grass_hummocks,
+    "flora_marsh_root_knees": build_flora_marsh_root_knees,
+    "riverbank_reeds": build_riverbank_reeds,
+    "flora_valley_willow_sedge": build_flora_valley_willow_sedge,
+    "rock_badlands_cooled_lava": build_rock_badlands_cooled_lava,
+    "rock_canyon_sandstone_chips": build_rock_canyon_sandstone_chips,
 }
 # The seasonal pines live in environment/seasonal/.
 SUBDIR = {slug: "seasonal" for slug in SEASONAL_PINES}
@@ -2115,7 +2590,8 @@ PHASE0 = ["flora_valley_oak", "rock_peaks_frost_chert", "landmark_ochre_wall"]
 PHASE1 = list(BUILDERS)[3:15]
 PHASE2 = list(BUILDERS)[15:21]
 PHASE3 = list(BUILDERS)[21:32] + ["rock_peaks_frost_chert"]
-PHASE4 = ["flora_valley_oak"] + list(BUILDERS)[32:]
+PHASE4 = ["flora_valley_oak"] + list(BUILDERS)[32:44]
+PHASE5 = list(BUILDERS)[44:]
 
 
 def main() -> None:

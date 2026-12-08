@@ -24,7 +24,7 @@ from pathlib import Path
 GROUND_COVER = {
     "flora_valley_flowering_tussock", "flora_valley_meadow_tuft", "flora_forest_fern_cluster",
     "flora_shore_reed_fans", "flora_highlands_wind_turf", "flora_peaks_alpine_cushion",
-    "flora_marsh_grass_hummocks", "flora_marsh_root_knees", "riverbank_reeds", "flora_valley_willow_sedge",
+    "flora_marsh_grass_hummocks", "riverbank_reeds",
     "rock_badlands_cooled_lava", "rock_canyon_sandstone_chips",
 }
 MASS_ROCKS = {
@@ -34,9 +34,9 @@ MASS_ROCKS = {
 MASS_TREES = {"flora_forest_canopy_giant", "flora_valley_oak", "flora_valley_forked_alder", "windbent_pine"}
 SPARSE = {
     "flora_forest_understory_yew", "berry_thicket", "rock_shore_cobble_shelf", "rock_forest_split_boulder",
-    "moss_limestone", "flora_forest_hollow_log",
+    "moss_limestone", "flora_forest_hollow_log", "flora_marsh_root_knees", "flora_valley_willow_sedge",
 }
-# Low cover in the sparse range still follows the ground-cover cap: it is walkable filler.
+# Root knees (538 placements) and willow sedge (590) are low cover but sparse, so the plan files them under B.
 LIMITS = {"A-cover": 200, "A-rock": 400, "A-tree": 600, "B": 1300, "C": 1300}
 SET_PIECE_MAX_BYTES = 250 * 1024
 
