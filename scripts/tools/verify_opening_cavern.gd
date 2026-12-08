@@ -101,9 +101,9 @@ func _campaign_full_route() -> void:
 	var beacon: Node = controller.get_tutorial_beacon()
 	_check(cavern._prompt.fixed_size and cavern._prompt.no_depth_test
 		and is_instance_valid(beacon) and beacon.is_beacon_visible() and str(beacon.get_prompt_text()).is_empty(),
-		"The large mouth sign is the only prompt at the start: the guide beacon borrows no [E] Harvest")
-	_check(state.get_faction_units(-1, false).is_empty() and not _log_contains("Approach wanderers"),
-		"The cave start places none of the valley start's Day 1 wanderers and the log does not ask for any")
+		"The large mouth sign is the only prompt at the start: the guide beacon borrows no [E] Gather")
+	_check(state.get_faction_units(-1, false).is_empty() and not _log_contains("Pick up loose sticks"),
+		"The cave start places none of the valley start's Day 1 wanderers and skips the valley launch message")
 	_check(FeralRecruitment.opening_blocks_recruiting(state) and _log_contains("Take in the Waking Hollow's captive"),
 		"Recruiting anyone else waits until the chieftain has left the cave")
 	_check(leader._leader_nameplate != null and leader._leader_nameplate.visible and leader._leader_nameplate.fixed_size and leader._leader_nameplate.pixel_size < 0.002,
@@ -1164,8 +1164,8 @@ func _campaign_valley_start() -> void:
 	var leader: CharacterBody3D = state.get_faction_leader(0)
 	_check(cavern.state.is_empty() and not cavern.mouth_position.is_finite() and not is_instance_valid(cavern._exterior)
 		and not state.is_world_held(), "Awaken in the Valley starts with no opening cave and a running clock")
-	_check(state.hud_controller._tutorial_title.text.begins_with("Awakening Guide") and _log_contains("Approach wanderers"),
-		"The valley start shows the Awakening Guide and still asks for wanderers")
+	_check(state.hud_controller._tutorial_title.text.begins_with("Awakening Guide") and _log_contains("Pick up loose sticks"),
+		"The valley start shows the Awakening Guide and the gathering launch message")
 	_press(KEY_F9)
 	await _steps(2)
 	var raw := _saved_raw()

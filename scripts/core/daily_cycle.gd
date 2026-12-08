@@ -155,6 +155,9 @@ static func execute_sleep_transition(state: Node, autosave_path: String = "") ->
 				u.energy = minf(100.0, float(u.energy) + 55.0)
 				u.heal(15.0)
 	state.sync_festival_dawn()
+	# Player nodes due by dawn stand again before the wake-up and its autosave.
+	if state.has_method("refresh_player_nodes"):
+		state.refresh_player_nodes()
 	state.time_changed.emit(state.time_of_day, state.day_count, state.current_phase)
 	state.push_log("Dawn of Day %d (06:00). Your tribe awakens rested." % int(state.day_count), "success")
 

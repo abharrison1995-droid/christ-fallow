@@ -636,7 +636,7 @@ func _start(cave: bool) -> bool:
 	_state.colony_simulation.auto_hysteresis = false
 	_pc.set_first_person(true)
 	await _steps(4)
-	return _check(_leader != null and _state.world_node.player_nodes().size() == 2,
+	return _check(_leader != null and _state.world_node.player_nodes().size() == PlayerGathering.NODES.size(),
 		"The %s start builds the world" % ("Waking Hollow" if cave else "valley"))
 
 

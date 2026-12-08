@@ -195,16 +195,38 @@ func _run() -> void:
 		check(int(f0_feral.get("faction_id")) == -1 and AwakeningGuide.recruit_count(_game) == 0,
 			"Offering food before founding camp & reaching Level 2 is gated")
 
-	# Move near resource node and manually gather 3 times
+	# Gather 3 times by hand: the guide re-targets the next loose pickup or berry bush after each one.
+	check(str(target1.get("gather_mode", "")) == "hand", "Step 1 prefers a loose pickup or berry bush near camp")
 	var res1_pos: Vector3 = target1["position"]
 	_move_leader(pc, res1_pos + Vector3(0.0, 0.0, 1.4))
 	await beacon_sync()
-	check(beacon.get_prompt_text() == "[E] Harvest", "Proximity prompt shows [E] Harvest near resource node on Step 1")
+	check(beacon.get_prompt_text() == "[E] Gather", "Proximity prompt shows [E] Gather near a hand pickup on Step 1")
 	await screenshot("tutorial_01_step1_solo_harvest")
 	for _h in range(3):
+		var gather_target: Dictionary = AwakeningGuide.get_objective_target(_game)
+		if int(gather_target.get("step", 0)) != 1 or not bool(gather_target.get("has_position", false)):
+			break
+		_move_leader(pc, (gather_target["position"] as Vector3) + Vector3(0.0, 0.0, 1.4))
+		# A roaming feral within 4.2 m takes Interact first, as in play; step any that wandered close aside.
+		for fu: Node in _game.get_faction_units(-1, true):
+			var fb := fu as Node3D
+			var away: Vector3 = fb.global_position - pc.leader_unit.global_position
+			away.y = 0.0
+			if away.length() < 6.0:
+				fb.global_position = _game.ground_for_overhaul(pc.leader_unit.global_position + (away.normalized() if away.length() > 0.1 else Vector3.RIGHT) * 9.0)
+				_game.spatial_index.update_unit(fb)
+		await frames(2)
 		pc._harvest_cd = 0.0
+		var before_count: int = _game.tutorial_harvest_count
 		key(KEY_E)
 		await frames(3)
+		if _game.tutorial_harvest_count == before_count:
+			var gnode: Node = AwakeningGuide.find_gather_target(_game, pc.leader_unit.global_position).get("node") as Node
+			var feral_d := INF
+			for fu: Node in _game.get_faction_units(-1, true):
+				feral_d = minf(feral_d, (fu as Node3D).global_position.distance_to(pc.leader_unit.global_position))
+			print("  gather miss mode=%s type=%s nearest_feral=%.2f" % [gather_target.get("gather_mode", ""),
+				str(gnode.get_meta("node_type", "")) if gnode != null else "?", feral_d])
 	check(_game.tutorial_harvest_count >= 3 and _game.tutorial_harvested and _game.tutorial_step == 2,
 		"3 manual solo harvests earn gathering XP and advance tutorial to Step 2")
 	# Ensure ample wood for Campfire + Hut + Healing Shack
@@ -478,6 +500,12 @@ func _run() -> void:
 	click_at(vp_size * Vector2(0.75, 0.40), Vector2(36.0, 0.0))
 	await frames(3)
 	check(_game.tutorial_cleaved, "LMB release practices the directional melee attack")
+	# F is refused while the swing is still in its windup or contact window; let it finish first.
+	for _wait in range(90):
+		if not pc._chieftain_combat.active() and not pc._chieftain_combat.windup:
+			break
+		await physics_frame
+	pc._javelin_cd = 0.0
 	key(KEY_F)
 	await frames(3)
 	check(_game.tutorial_thrown and not _game.tutorial_completed and hud._tutorial_body.text.contains("[G]"),

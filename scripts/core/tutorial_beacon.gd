@@ -197,7 +197,11 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 		if target.get("opening") == true:
 			pass  # The Waking Hollow mouth carries its own entry sign.
 		elif step == 1 and dist <= 5.2:
-			next_prompt = "[E] Harvest"
+			# Loose pickups and berries are gathered by hand; the player tree and rock take a swing.
+			if str(target.get("gather_mode", "")) == "swing":
+				next_prompt = "[LMB] Swing"
+			else:
+				next_prompt = "[%s] Gather" % Preferences.keybind_text("interact")
 		elif step == 3 and (AwakeningGuide.find_pending_building(GameState, "SLEEPING_HUT", lpos) != null
 				or AwakeningGuide.find_pending_building(GameState, "SHAMAN_SHACK", lpos) != null) and dist <= 5.0:
 			next_prompt = "[E] Help Build"

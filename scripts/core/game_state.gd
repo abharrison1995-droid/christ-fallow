@@ -504,7 +504,9 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 		hud_controller.activate_campaign()
 	_sync_campaign_music(0.8)
 	if opening_cavern() == null or not opening_cavern().is_pending():
-		push_log("Approach wanderers and press E to recruit them.", "info")
+		var prefs: Node = get_node_or_null("/root/Preferences")
+		var interact_key: String = prefs.keybind_text("interact") if prefs != null else "E"
+		push_log("Pick up loose sticks, stones, flint and berries with [%s]. Swing [LMB] at the blazed tree or chalk-marked rock to fell it: fists work, a club or spear works faster." % interact_key, "info")
 	return true
 
 
@@ -692,6 +694,7 @@ func _on_new_day() -> void:
 	last_settled_day = maxi(last_settled_day, settled_day)
 	if is_instance_valid(world_node) and world_node.has_method("spawn_daily_wanderers"):
 		world_node.spawn_daily_wanderers(day_count)
+	refresh_player_nodes()
 	for faction: Dictionary in factions.values():
 		faction.erase("nomad_hires_today")
 	DiplomacyConquestRules.on_new_day(self)
@@ -1174,8 +1177,19 @@ func collect_seasonal_deposit(leader: Node3D, deposit: Node3D) -> bool:
 	return true
 
 
-## The one authority for swing harvesting: it checks the claim, removes the strike's power and grants the yield together,
-## so a second claim on a felled node returns nothing. Returns {ok, reason} or the strike's outcome.
+## Restores every player node whose respawn hour has passed, with its standing body and a grow-in. The clock tick,
+## midnight, sleeping until dawn and the harvest authority call it; a restore rebuilds the nodes from the same state.
+func refresh_player_nodes() -> Array[String]:
+	var restored := PlayerGathering.refresh(self)
+	if is_instance_valid(world_node) and world_node.has_method("sync_player_node"):
+		for id: String in restored:
+			world_node.sync_player_node(id, false, Vector3.ZERO, true)
+	return restored
+
+
+## The one authority for player node harvesting, by swing or by hand: it checks the claim, removes the action's power
+## and grants the yield together, so a second claim on a felled or picked-up node returns nothing. Trees and rocks take
+## a weapon or fists; loose pickups take PlayerGathering.HAND_TOOL. Returns {ok, reason} or the action's outcome.
 func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) -> Dictionary:
 	if not game_active or is_paused or campaign_finished or is_world_held():
 		return {"ok": false, "reason": "inactive"}
@@ -1188,17 +1202,18 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 		return {"ok": false, "reason": "unknown"}
 	if harvester.global_position.distance_to(node.global_position) > PlayerGathering.MAX_HARVEST_DISTANCE:
 		return {"ok": false, "reason": "distance"}
+	var power := PlayerGathering.strike_power(node_id, tool_id)
+	if power <= 0:
+		return {"ok": false, "reason": "method"}
 	if not DailyCycle.can_perform_progression_action(self, 0):
 		return {"ok": false, "reason": "exhausted"}
-	for restored: String in PlayerGathering.refresh(self):
-		world_node.sync_player_node(restored)
+	refresh_player_nodes()
 	var before := PlayerGathering.hits_left(self, node_id)
 	if before <= 0:
 		return {"ok": false, "reason": "felled"}
 	var node_class := PlayerGathering.node_class(node_id)
 	var data := PlayerGathering.class_data(node_class)
 	var full := PlayerGathering.strength(node_id)
-	var power := PlayerGathering.harvest_power(tool_id)
 	var after := maxi(0, before - power)
 	var yields := PlayerGathering.yields_between(full, before, after)
 	player_resource_nodes[node_id] = {

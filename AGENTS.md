@@ -39,7 +39,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `daily_cycle.gd` · `daily_report.gd` · `activity_registry.gd` · `housing_system.gd` · `social_system.gd` · `generations_system.gd` · `weather_system.gd` — Schedule, sleep, ledger, beds, bonds, aging and weather.
 - `animal_raid_director.gd` · `nomadic_raid_director.gd` · `raid_parley_rules.gd` · `festival_system.gd` · `arena_rules.gd` · `shrine_rules.gd` — Raids, parley tribute, festivals, bouts and rituals.
 - `sound_manager.gd` · `systems/regional_ambience.gd` · `ui/preferences.gd` · `terrain_footsteps.gd` · `overhaul_terrain_appearance.gd` — Cues, ambience beds, settings and keybinds, footfalls and the snow mask.
-- `gathering_rules.gd` · `player_gathering.gd` — Interact eligibility; swing-harvested player nodes (`pn:<n>`). `GameState.harvest_player_node()` is the single harvest authority.
+- `gathering_rules.gd` · `player_gathering.gd` — Hand-collect and swing eligibility; player nodes (`pn:<n>`: the swung tree and rock, the hand pickups). `GameState.harvest_player_node()` is the single harvest authority.
 - `systems/solid_props.gd` — The Chieftain-only solid layer (16), streamed dressing bodies, the walker grid (`steer`, `clearance`), node body registration and standing state, and Build footprint checks (`footprint_obstruction`).
 
 ### World and actors (`systems/`, `core/`, `entities/`)

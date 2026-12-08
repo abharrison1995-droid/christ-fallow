@@ -158,12 +158,19 @@ static func get_objective_target(state) -> Dictionary:
 	match step:
 		1:
 			var gathered: int = mini(int(state.tutorial_harvest_count), HARVEST_GOAL)
-			var res_node: Node3D = _find_nearest_resource(state, ref_pos)
-			if res_node != null:
-				result["position"] = res_node.global_position
+			var gather: Dictionary = find_gather_target(state, ref_pos)
+			var gather_node: Node3D = gather.get("node") as Node3D
+			result["gather_mode"] = str(gather.get("mode", ""))
+			if gather_node != null:
+				result["position"] = gather_node.global_position
 				result["has_position"] = true
-			result["hint"] = "Gather at resource nodes with [%s] (%d/%d). Use [LMB] to punch or [%s] to throw a rock." % [
-				preferences.keybind_text("interact"), gathered, HARVEST_GOAL, preferences.keybind_text("javelin")]
+			var interact_key: String = preferences.keybind_text("interact")
+			if result["gather_mode"] == "swing":
+				result["hint"] = "Swing [LMB] at the blazed tree or chalk-marked rock (%d/%d). Fists work; a club or spear is faster." % [
+					gathered, HARVEST_GOAL]
+			else:
+				result["hint"] = "Pick up loose sticks, stones or berries with [%s] (%d/%d), or swing [LMB] at the blazed tree." % [
+					interact_key, gathered, HARVEST_GOAL]
 		2:
 			result["position"] = _find_clear_build_spot(state, camp_pos, "CAMPFIRE")
 			result["has_position"] = true
@@ -235,7 +242,9 @@ static func get_objective_target(state) -> Dictionary:
 					result["highlight_place_action"] = true
 					result["hint"] = "Open [B] Build -> Shaman's Healing Shack -> [LMB] Place near camp"
 			else:
-				var res_lvl: Node3D = _find_nearest_resource(state, ref_pos)
+				var gather_lvl: Dictionary = find_gather_target(state, ref_pos)
+				var res_lvl: Node3D = gather_lvl.get("node") as Node3D
+				result["gather_mode"] = str(gather_lvl.get("mode", ""))
 				if res_lvl != null:
 					result["position"] = res_lvl.global_position
 					result["has_position"] = true
@@ -321,13 +330,47 @@ static func _find_nearest_feral_by_state(state, from_pos: Vector3, fid: int, wan
 	return best
 
 
+## Where step 1 sends the Chieftain: the nearest thing to pick up by hand, or, with nothing to pick up within
+## HAND_PREFERENCE_M, the nearest standing player tree or rock to swing at when that is closer.
+## Returns {node, mode} with mode "hand" or "swing", or {} when there is nothing to gather.
+const HAND_PREFERENCE_M := 40.0
+
+
+static func find_gather_target(state, from_pos: Vector3) -> Dictionary:
+	var hand: Node3D = _find_nearest_resource(state, from_pos)
+	var swing: Node3D = _find_nearest_swing_node(state, from_pos)
+	var hand_d := from_pos.distance_to(hand.global_position) if hand != null else INF
+	var swing_d := from_pos.distance_to(swing.global_position) if swing != null else INF
+	if hand != null and (hand_d <= HAND_PREFERENCE_M or hand_d <= swing_d):
+		return {"node": hand, "mode": "hand"}
+	if swing != null:
+		return {"node": swing, "mode": "swing"}
+	return {}
+
+
+static func _find_nearest_swing_node(state, from_pos: Vector3) -> Node3D:
+	if state.resources_container == null:
+		return null
+	var best: Node3D = null
+	var best_d2 := INF
+	for n in state.resources_container.get_children():
+		if not Gathering.can_swing_harvest(n, state):
+			continue
+		var d2 := from_pos.distance_squared_to((n as Node3D).global_position)
+		if d2 < best_d2:
+			best_d2 = d2
+			best = n as Node3D
+	return best
+
+
+## The nearest node Interact collects by hand (berries and loose pickups; deposits too, except signature samples).
 static func _find_nearest_resource(state, from_pos: Vector3) -> Node3D:
 	if state.resources_container == null:
 		return null
 	var best: Node3D = null
 	var best_d2 := INF
 	for n in state.resources_container.get_children():
-		if not Gathering.can_harvest(n, state, false):
+		if not Gathering.can_hand_collect(n, state, false):
 			continue
 		var n3d := n as Node3D
 		if n3d == null:

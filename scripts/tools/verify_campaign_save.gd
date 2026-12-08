@@ -126,6 +126,14 @@ func _run() -> void:
 	var fallen: Node = _state.get_faction_leader(1)
 	fallen.is_dead = true
 	_state.trigger_conquest_if_eligible(1, 0)
+	# Job 5: a worn player tree, a picked-up stone pile (pn:5) and a picked-up flint nodule (pn:6).
+	var hour_now: float = (float(_state.day_count) - 1.0) * 24.0 + float(_state.time_of_day)
+	var worn_nodes := {
+		"pn:0": {"hits_left": 7, "respawn_at_hour": 0.0},
+		"pn:5": {"hits_left": 0, "respawn_at_hour": hour_now + 30.0},
+		"pn:6": {"hits_left": 0, "respawn_at_hour": hour_now + 60.0},
+	}
+	_state.player_resource_nodes = worn_nodes.duplicate(true)
 	if not _state.save_game(path):
 		push_error("Could not write the v5 fixture.")
 		quit(1)
@@ -147,6 +155,7 @@ func _run() -> void:
 	_state.conquest_triggered.connect(func(_faction: int): events.append("conquest"), CONNECT_ONE_SHOT)
 	_check(_state.load_game(path), "Cold load v5")
 	await process_frame
+	_check(_same_player_nodes(worn_nodes), "Cold load keeps the worn player tree and the picked-up pn:5 and pn:6 pickups")
 	_verify_phase_six_restore(winter_homes, "Cold")
 	var loaded_player: Node = _state.get_faction_leader(0)
 	_check(loaded_player.get_equipped_weapon_id() == "UNARMED" and loaded_player.get_equipped_armor_id() == "NONE"
@@ -900,11 +909,29 @@ func _check_version_gate(current: Dictionary) -> void:
 		_check(_state.save_game(gate) and FileAccess.get_file_as_string(old_copy) == old_text,
 			"Explicit save keeps a named copy of the retired layout")
 		DirAccess.remove_absolute(old_copy)
+	for bad: Dictionary in [{"pn:7": {"hits_left": 0, "respawn_at_hour": 0.0}}, {"pn:5": {"hits_left": 2, "respawn_at_hour": 0.0}}]:
+		var broken := current.duplicate(true)
+		broken["player_resource_nodes"] = bad
+		var broken_text := JSON.stringify(broken)
+		_write(gate, broken_text)
+		_check(not _state.load_game(gate) and FileAccess.get_file_as_string(gate) == broken_text,
+			"A player_resource_nodes block with an unknown id or an oversized pickup is refused: %s" % JSON.stringify(bad))
 	_check(not CampaignSave.is_loadable_version(0) and CampaignSave.is_loadable_version(CampaignSave.OLDEST_LOADABLE_VERSION)
 		and CampaignSave.saved_version({"version": 4.5}) == -1 and CampaignSave.saved_version([]) == -1,
 		"Version gate rejects invalid version numbers")
 	DirAccess.remove_absolute(gate)
 	DirAccess.remove_absolute(keep)
+
+
+func _same_player_nodes(expected: Dictionary) -> bool:
+	if _state.player_resource_nodes.size() != expected.size():
+		return false
+	for id: String in expected:
+		var got: Dictionary = _state.player_resource_nodes.get(id, {})
+		var hits_differ: bool = int(got.get("hits_left", -1)) != int(expected[id]["hits_left"])
+		if hits_differ or absf(float(got.get("respawn_at_hour", -1.0)) - float(expected[id]["respawn_at_hour"])) > 0.01:
+			return false
+	return true
 
 
 func _home(offset: Vector3) -> Vector3:

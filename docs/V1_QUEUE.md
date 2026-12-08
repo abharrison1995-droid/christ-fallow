@@ -1,6 +1,6 @@
 # Christ Fallow V1 queue
 
-> **Status (8 Dec 2026):** Jobs 1, 2, 3, 4 and 6 are committed (`c126110`, `90ac30e`, `7f41d45`, `f562dfa`, `333b115`), with the large-mount stall fixes `51af373` and `2fb9179`. Checkpoints 1–4 delivered most of [Job 7a](#job-7a-downed-combat-verification-and-refactor). **Owner approvals (8 Dec):** Job 1 gathering defaults approved; Job 6 Create Your Chieftain screen and Voice A/B/C approved. **Job 5 is unblocked and next** (including the first-person fist/arm viewmodel fix). Two new jobs were added to the queue: **Job 7b** (text legibility & floating Interact prompt) and **Job 15a** (multi-phase boss fight mechanics). **One agent job at a time.**
+> **Status (8 Dec 2026):** Jobs 1, 2, 3, 4 and 6 are committed (`c126110`, `90ac30e`, `7f41d45`, `f562dfa`, `333b115`), with the large-mount stall fixes `51af373` and `2fb9179`. Checkpoints 1–4 delivered most of [Job 7a](#job-7a-downed-combat-verification-and-refactor). **Owner approvals (8 Dec):** Job 1 gathering defaults approved; Job 6 Create Your Chieftain screen and Voice A/B/C approved. **Job 5 is implemented (8 Dec) and awaits the owner playtest** of felling, respawn and first-person unarmed swings ([review](reviews/JOB_5_GATHERING_AND_FP_FISTS_REVIEW.md)). Job 7 is next, on the owner's word. Two new jobs were added to the queue: **Job 7b** (text legibility & floating Interact prompt) and **Job 15a** (multi-phase boss fight mechanics). **One agent job at a time.**
 >
 > **Scope:** seven V1 additions:
 > - Phase 6R overworld redo with physical gathering
@@ -141,7 +141,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 2 | **6R audit harness** (R0): tools only | `capture_overworld_audit.gd` (new) | Owner keep/rework/remove matrix | — |
 | 3 | **Cavern Phase 2**: Rooms 1–4 beats, weapon cache, light foes. Room 1's gatherables follow the hand-collect rule from Job 1 | `opening_cavern*.gd`, `hud_panels.gd` | Every prompt works by button and hotkey | — (playtest A passed 6 Dec) |
 | 4 | **Cavern Phase 3**: Bone-Tooth and his loot | `opening_cavern.gd`, `opening_cavern_boss.gd` (new), `opening_cavern_layout.gd`, the boss hooks in `human_unit.gd`, `campaign_save.gd` (`loot_taken`), `verify_opening_cavern.gd`. He uses the human rig, not a wildlife rig | **Owner playtest B** | — (built, deferred to end-of-queue playtest) |
-| 5 | **Gathering completion + FP fists/arm fix** (G2+G3+G4): Interact and guide split, loose starter pickups, felling and respawn visuals, sculpted FP fists & elbow/upper-arm extension so swinging never detaches, full `verify_player_gathering` | `player_interaction.gd`, `player_combat_sweep.gd`, `player_gathering.gd`, `solid_props.gd`, `gathering_rules.gd`, `awakening_guide.gd`, `seasonal_surface.gd`, `first_person_viewmodel.gd` | Owner playtest of felling, respawn, and FP unarmed swings | — (Job 1 defaults approved 8 Dec; next job) |
+| 5 | **Gathering completion + FP fists/arm fix** (G2+G3+G4): Interact and guide split, loose starter pickups, felling and respawn visuals, sculpted FP fists & elbow/upper-arm extension so swinging never detaches, full `verify_player_gathering` | `player_interaction.gd`, `player_combat_sweep.gd`, `player_gathering.gd`, `solid_props.gd`, `gathering_rules.gd`, `awakening_guide.gd`, `seasonal_surface.gd`, `first_person_viewmodel.gd` | Owner playtest of felling, respawn, and FP unarmed swings | — (built 8 Dec; [review](reviews/JOB_5_GATHERING_AND_FP_FISTS_REVIEW.md)) |
 | 6 | **Create Your Chieftain + voices** (C1+C3): keep both "Awaken at…" buttons, add the body choice, the profile plumbing and Voice A/B/C groups | `awakening_screen.gd`, `title_screen.gd`, `campaign_session.gd`, `game_state.gd`, `human_unit*.gd`, `variant_groups.json` | Owner approves the screen and voice groups. A female Chieftain passes the cave and combat suites | — (built 7 Dec; screen & voices approved 8 Dec) |
 | 7 | **Cavern Phase 4**: captive dialogue (in the chosen voice, answered after the `ChieftainProfile` reply beat), hiring, command tutorial, Level 2, guide rework on top of Job 5, saves in every room | `opening_cavern*.gd`, `awakening_guide.gd`, `campaign_save.gd`, `game_state.gd` | Warm and cold loads in every room | Job 5 |
 | 7a | **Refactor and downed combat verification**. Mostly delivered before Job 4: deterministic downed combat checks, the PlayerController, WorldGenerator and SolidProps splits, and the shared cave helpers. **Remaining:** re-run the gate on the post-Job 7 checkpoint and place any new Job 7 interaction code in the new modules | [Status and remaining work](#job-7a-downed-combat-verification-and-refactor), [refactor scope and checks](REFACTOR.md#v1-refactor-before-wild-bands) | The post-Job 7 gate green, with Job 7's button and hotkey routes and warm and cold loads | Job 7 (remaining re-check only) |
@@ -205,6 +205,17 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 
      Interact still reaches the cavern through `player_interaction.gd` unchanged. Hollow Jaw is untouched, and the captive stays a stand-in for Job 7. `verify_opening_cavern.gd` passes 188 checks. See [Phase 3 as built](design/OPENING_CAVERN_DESIGN.md#phase-3-as-built).
 
+5. **Job 5, Gathering completion and first-person fists (G2, G3 and G4).**
+   - **Status (8 Dec): implemented, awaiting the owner playtest** ([review](reviews/JOB_5_GATHERING_AND_FP_FISTS_REVIEW.md)). The work covers:
+     - the Interact split: `can_hand_collect` and `can_swing_harvest`, no more Interact harvesting of seeded trees, rocks and flint, and no `closer_resource` steal from a feral
+     - five loose pickups at camp 0 (pn:2–pn:6: sticks, stones, a flint nodule), collected by hand through the harvest authority and respawning after 36 or 72 hours
+     - the guide's hand-or-swing target, the `[E] Gather` and `[LMB] Swing` prompts and the launch message
+     - the tree's shake, notch, topple and stump, the rock's chips and rubble, the regrow, felled art kept through season swaps, and respawn on the clock, at midnight, after sleep and on restore
+     - sculpted first-person fists and an upper arm from each elbow back past the camera
+     - `verify_player_gathering` at 88 checks, a `verify_campaign_save` round trip for the new ids, fist and arm checks in `verify_first_person_pov`, and the opening verifiers moved to the new gathering
+
+     See the [Job 5 delivery notes](design/GATHERING_AND_6R.md#job-5-delivery-notes-8-dec-g2-g3-and-g4).
+
 6. **Job 6, Create Your Chieftain and voices (C1 and C3).**
    - **Status (8 Dec): committed (`333b115`); the owner approved the screen and the voice groups.** A follow-up commit makes the other party answer 0.5 s after the Chieftain ([review](reviews/JOB_6_CREATE_YOUR_CHIEFTAIN_REVIEW.md)). The work covers:
      - the renamed screen, with lineage, body, voice and Preview Voice, then the names, and the gameplay rig as its preview
@@ -214,7 +225,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 
      Skin tone, face and starter attire wait for Jobs 13 and 10, and the first-hire line for Job 7. See [C1 and C3 as built](design/CHIEFTAIN_CREATOR.md#tickets).
 
-Job 1 and Job 2 delivery notes are in [GATHERING_AND_6R.md](design/GATHERING_AND_6R.md#delivered).
+Job 1, Job 2 and Job 5 delivery notes are in [GATHERING_AND_6R.md](design/GATHERING_AND_6R.md#delivered).
 
 ## Job 7a downed combat verification and refactor
 

@@ -86,7 +86,9 @@ static func sweep_harvest_nodes(p, origin: Vector3, before: PackedVector3Array, 
 	var reach: float = combat.reach + 0.8 + PlayerGathering.ROCK_RADIUS
 	for node: Node3D in GameState.world_node.player_nodes():
 		var id := str(node.get_meta("player_node_id"))
-		if combat.hit_ids.has(node.get_instance_id()) or PlayerGathering.is_felled(GameState, id):
+		# Loose pickups are collected by hand, never struck.
+		if not PlayerGathering.is_swing_node(node) or combat.hit_ids.has(node.get_instance_id()) \
+				or PlayerGathering.is_felled(GameState, id):
 			continue
 		if Vector2(node.global_position.x - origin.x, node.global_position.z - origin.z).length() > reach:
 			continue
@@ -154,7 +156,7 @@ static func aims_at_player_node(p) -> bool:
 		return false
 	var forward := -camera.global_basis.z
 	for node: Node3D in GameState.world_node.player_nodes():
-		if PlayerGathering.is_felled(GameState, str(node.get_meta("player_node_id"))):
+		if not PlayerGathering.is_swing_node(node) or PlayerGathering.is_felled(GameState, str(node.get_meta("player_node_id"))):
 			continue
 		var to_node := PlayerGathering.aim_point(node) - camera.global_position
 		if to_node.length() <= 4.5 and forward.dot(to_node.normalized()) >= 0.82:

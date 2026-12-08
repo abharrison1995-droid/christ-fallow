@@ -12,14 +12,26 @@ const _TORCH_ARM_OFFSET := Vector3(0.025, 0.075, -0.11)
 ## Both hands on the saddle strap.
 const _STRAP_POS := Vector3(0.16, -0.28, -0.52)
 const _STRAP_ROT := Vector3(-18.0, 26.0, -6.0)
+## The forearm runs back from the hand to the elbow. The upper arm joins the elbow to a shoulder behind the camera
+## (camera space; the 0.08 m near plane and 72 degree view keep both shoulders well out of frame).
+const FOREARM_LENGTH := 0.25
+const ELBOW_RADIUS := 0.044
+const _SHOULDER_RIGHT := Vector3(0.24, -0.34, 0.12)
+const _SHOULDER_LEFT := Vector3(-0.24, -0.34, 0.12)
+## The clenched fist sits just ahead of the wrist, tilted like the old ball fist so weapon mounts keep their grip.
+const _FIST_POS := Vector3(0.0, 0.010, -0.030)
+const _FIST_ROT := Vector3(-12.0, 0.0, 0.0)
 
 static var _scene_cache: Dictionary = {}
+static var _fist_meshes: Dictionary = {} # side (1 or -1) -> ArrayMesh
 
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 
 var _bow_arrow: Node3D
 var _right_pivot: Node3D = null
 var _left_pivot: Node3D = null
+var _right_upper: MeshInstance3D = null
+var _left_upper: MeshInstance3D = null
 var _spear_mount: Node3D = null
 var _tool_mount: Node3D = null
 var _javelin_mount: Node3D = null
@@ -178,6 +190,11 @@ func setup_for_leader(leader: Node) -> void:
 	_left_pivot.rotation_degrees = _REST_LEFT_ROT
 	add_child(_left_pivot)
 	_build_forearm(_left_pivot, skin_mat, cuff_mat, strap_mat, -1.0, armored, unarmed)
+	# Bare upper arms, or a sleeve of the worn armour's material.
+	var upper_mat: StandardMaterial3D = cuff_mat if armored else skin_mat
+	_right_upper = _build_upper_arm(upper_mat, "RightUpperArm")
+	_left_upper = _build_upper_arm(upper_mat, "LeftUpperArm")
+	_sync_upper_arms()
 	if eff_w_id == "HUNTING_BOW":
 		_spear_mount.reparent(_left_pivot, false)
 		_spear_mount.position = Vector3(0.0, 0.008, -0.02)
@@ -502,6 +519,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 		_right_pivot.rotation_degrees = _STRAP_ROT + sway_rot
 		_left_pivot.position = _STRAP_POS * Vector3(-1.0, 1.0, 1.0) + sway_off
 		_left_pivot.rotation_degrees = _STRAP_ROT * Vector3(1.0, -1.0, -1.0) + sway_rot
+	_sync_upper_arms()
 	_last_pose_airborne = airborne
 	_last_pose_mounted = mounted
 	_last_pose_jav_held = javelin_held
@@ -531,6 +549,7 @@ func pose_hunting_bow(pull: float, recoil: float) -> void:
 	if recoil >= 0.0:
 		string_nock = string_nock.lerp(BowPose.REST_NOCK, smoothstep(0.0, 0.62, recoil))
 	BowPose.set_string(_spear_mount, string_nock)
+	_sync_upper_arms()
 
 
 static func _ease_out(t: float) -> float:
@@ -547,19 +566,20 @@ func _build_forearm(arm_root: Node3D, skin_mat: Material, cuff_mat: Material, st
 	var forearm := CylinderMesh.new()
 	forearm.top_radius = 0.032
 	forearm.bottom_radius = 0.042
-	forearm.height = 0.25
+	forearm.height = FOREARM_LENGTH
 	var arm_mesh := MeshFactory.add_mesh(arm_root, forearm, Vector3(0.015 * side_sign, -0.03, 0.13), skin_mat, Vector3(-76.0, 10.0 * side_sign, 0.0), "Forearm")
 	arm_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The elbow is the forearm's back end. The upper arm runs from it to a shoulder behind the camera, so the arm stays
+	# joined however far a punch or swing carries the hand.
+	arm_root.set_meta("elbow_local", arm_mesh.transform * Vector3(0.0, -FOREARM_LENGTH * 0.5, 0.0))
+	var elbow := SphereMesh.new()
+	elbow.radius = ELBOW_RADIUS
+	elbow.height = ELBOW_RADIUS * 2.0
+	var elbow_mesh := MeshFactory.add_mesh(arm_root, elbow, arm_root.get_meta("elbow_local"), skin_mat, Vector3.ZERO, "Elbow")
+	elbow_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	if bare:
-		var fist := SphereMesh.new()
-		fist.radius = 0.045
-		fist.height = 0.077
-		fist.radial_segments = 8
-		fist.rings = 5
-		var fist_mesh := MeshFactory.add_mesh(arm_root, fist, Vector3(0.0, 0.012, -0.027), skin_mat,
-			Vector3(-12.0, 0.0, 0.0), "Fist")
-		fist_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_build_fist(arm_root, skin_mat, side_sign, "Fist")
 		if not armored:
 			return
 
@@ -572,13 +592,95 @@ func _build_forearm(arm_root: Node3D, skin_mat: Material, cuff_mat: Material, st
 
 	if bare:
 		return
-	var hand := SphereMesh.new()
-	hand.radius = 0.038
-	hand.height = 0.081
-	hand.radial_segments = 7
-	hand.rings = 3
-	var hand_mesh := MeshFactory.add_mesh(arm_root, hand, _HAND_GRIP, skin_mat, Vector3(-12.0, 0.0, 0.0), "HandGrip")
-	hand_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The gripping hand is the same clenched fist, closed around the shaft at the grip point.
+	_build_fist(arm_root, skin_mat, side_sign, "HandGrip")
+
+
+## A clenched low-poly fist: palm block, four curled fingers with a knuckle ridge, the thumb folded across the front
+## and a tapered wrist. One merged mesh per side, built once and shared, in the Chieftain's skin material.
+func _build_fist(arm_root: Node3D, skin_mat: Material, side_sign: float, node_name: String) -> MeshInstance3D:
+	var fist := MeshFactory.add_mesh(arm_root, fist_mesh(side_sign), _FIST_POS, skin_mat, _FIST_ROT, node_name)
+	fist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return fist
+
+
+static func fist_mesh(side_sign: float) -> ArrayMesh:
+	var key := 1 if side_sign >= 0.0 else -1
+	if _fist_meshes.has(key):
+		return _fist_meshes[key] as ArrayMesh
+	var s := float(key)
+	var tool := SurfaceTool.new()
+	var box := func(size: Vector3, at: Vector3, rot_deg: Vector3 = Vector3.ZERO) -> void:
+		var part := BoxMesh.new()
+		part.size = size
+		tool.append_from(part, 0, Transform3D(Basis.from_euler(rot_deg * (PI / 180.0)), at))
+	# Back of the hand and palm.
+	box.call(Vector3(0.070, 0.046, 0.060), Vector3(0.0, 0.0, 0.006))
+	# Four fingers curled under, index nearest the thumb; the pinky sits shorter and lower.
+	var finger_x: Array[float] = [-0.0265, -0.0088, 0.0088, 0.0265]
+	var finger_reach: Array[float] = [0.004, 0.006, 0.004, 0.0]
+	for i in 4:
+		var small := 0.86 if i == 3 else 1.0
+		var drop := 1.0 if i == 3 else 0.0
+		box.call(Vector3(0.0165, 0.040 * small, 0.026), Vector3(finger_x[i] * s, -0.006 - 0.003 * drop, -0.034 - finger_reach[i]), Vector3(8.0, 0.0, 0.0))
+		# The knuckle ridge: a diamond-set block along the top front edge of each finger.
+		box.call(Vector3(0.0155, 0.015, 0.015) * small, Vector3(finger_x[i] * s, 0.019 - 0.002 * drop, -0.027 - finger_reach[i] * 0.5), Vector3(45.0, 0.0, 0.0))
+	# The thumb: a pad at the palm's inner side and a folded tip lying across the front of the first two fingers.
+	box.call(Vector3(0.022, 0.030, 0.034), Vector3(-0.036 * s, -0.006, 0.002), Vector3(0.0, 0.0, 14.0 * s))
+	box.call(Vector3(0.040, 0.017, 0.019), Vector3(-0.013 * s, -0.024, -0.043), Vector3(0.0, 14.0 * s, 0.0))
+	# A tapered wrist, narrow at the hand, meeting the forearm.
+	var wrist := CylinderMesh.new()
+	wrist.top_radius = 0.028
+	wrist.bottom_radius = 0.033
+	wrist.height = 0.05
+	wrist.radial_segments = 6
+	wrist.rings = 1
+	tool.append_from(wrist, 0, Transform3D(Basis.from_euler(Vector3(-PI * 0.5, 0.0, 0.0)), Vector3(0.0, -0.004, 0.052)))
+	var mesh := tool.commit()
+	_fist_meshes[key] = mesh
+	return mesh
+
+
+## Upper arms hang from shoulders behind the camera and end at each forearm's elbow, so a punch, chop or wide swing
+## always shows an arm running back out of view, never a forearm floating on its own.
+func _build_upper_arm(mat: Material, node_name: String) -> MeshInstance3D:
+	var upper := CylinderMesh.new()
+	upper.top_radius = 0.041
+	upper.bottom_radius = 0.056
+	upper.height = 1.0
+	var arm := MeshFactory.add_mesh(self, upper, Vector3.ZERO, mat, Vector3.ZERO, node_name)
+	arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return arm
+
+
+## Stretches each upper arm from its shoulder to the current elbow. Call after the pivots take their pose.
+func _sync_upper_arms() -> void:
+	_fit_upper_arm(_right_upper, _right_pivot, _SHOULDER_RIGHT)
+	_fit_upper_arm(_left_upper, _left_pivot, _SHOULDER_LEFT)
+
+
+func _fit_upper_arm(arm: MeshInstance3D, pivot: Node3D, shoulder: Vector3) -> void:
+	if arm == null or pivot == null or not pivot.has_meta("elbow_local"):
+		return
+	var elbow: Vector3 = pivot.transform * (pivot.get_meta("elbow_local") as Vector3)
+	var along := elbow - shoulder
+	var length := along.length()
+	if length < 0.01:
+		return
+	var up := along / length
+	var side := up.cross(Vector3.FORWARD)
+	if side.length_squared() < 0.0001:
+		side = up.cross(Vector3.RIGHT)
+	side = side.normalized()
+	arm.transform = Transform3D(Basis(side, up * length, side.cross(up)), (elbow + shoulder) * 0.5)
+
+
+## The elbow in viewmodel space, for checks and captures.
+func elbow_position(right: bool = true) -> Vector3:
+	var pivot := _right_pivot if right else _left_pivot
+	if pivot == null or not pivot.has_meta("elbow_local"):
+		return Vector3.INF
+	return pivot.transform * (pivot.get_meta("elbow_local") as Vector3)
 
 
 func _load_gear_or_fallback(glb_path: String, trim_col: Color, tier: int, is_spear_like: bool) -> Node3D:
@@ -660,6 +762,8 @@ func _clear_children() -> void:
 	_bow_arrow = null
 	_right_pivot = null
 	_left_pivot = null
+	_right_upper = null
+	_left_upper = null
 	_spear_mount = null
 	_tool_mount = null
 	_javelin_mount = null

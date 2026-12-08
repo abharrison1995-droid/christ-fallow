@@ -201,10 +201,17 @@ func _run() -> void:
 	check(not fists._spear_mount.visible and not fists._javelin_mount.visible
 		and fists._right_pivot.has_node("Fist") and fists._left_pivot.has_node("Fist"),
 		"The unarmed viewmodel shows skin fists and hides both weapon mounts")
+	var fist_mesh: MeshInstance3D = fists._right_pivot.get_node("Fist") as MeshInstance3D
+	check(fist_mesh != null and fist_mesh.mesh is ArrayMesh and fist_mesh.mesh.get_faces().size() >= 36 * 9
+		and fist_mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"Bare hands are sculpted clenched fists, not spheres, with shadows off")
+	check(_arms_attached(fists), "Each bare forearm meets an upper arm at the elbow that runs back past the camera")
+	await screenshot("fp_00a_fists_rest_pov")
 	key_event(KEY_X, true)
 	await physics_frames(2)
 	check(fists._right_pivot.position.y > fists._REST_RIGHT_POS.y + 0.18
 		and fists._left_pivot.position.y > fists._REST_LEFT_POS.y + 0.18, "X raises both bare forearms to guard")
+	check(_arms_attached(fists), "The guard keeps both upper arms joined at the elbow")
 	key_event(KEY_X, false)
 	var center := root.get_visible_rect().size * 0.5
 	mouse_button(center, MOUSE_BUTTON_LEFT, true)
@@ -218,6 +225,8 @@ func _run() -> void:
 	check(fists._left_pivot.position.z < fists._REST_LEFT_POS.z - 0.07
 		and is_equal_approx(float(fists._right_pivot.position.z), float(fists._REST_RIGHT_POS.z)),
 		"A left directional punch extends the left fist")
+	check(_arms_attached(fists), "The extended punch keeps the upper arm joined at the elbow")
+	await screenshot("fp_00b_fist_punch_pov")
 	pc.reset_cooldowns()
 	leader.equip_loadout("GREAT_SPEAR")
 	await physics_frames(2)
@@ -442,6 +451,21 @@ func _run() -> void:
 		return
 	print("FIRST PERSON POV VERIFICATION PASSED")
 	quit(0)
+
+
+## Job 5: the upper arm runs from the forearm's elbow back past the camera, so no forearm floats free in any pose.
+func _arms_attached(vm: Node3D) -> bool:
+	for right: bool in [true, false]:
+		var arm: MeshInstance3D = vm._right_upper if right else vm._left_upper
+		var elbow: Vector3 = vm.elbow_position(right)
+		if arm == null or not arm.visible or not elbow.is_finite():
+			return false
+		var lower: Vector3 = arm.transform * Vector3(0.0, 0.5, 0.0)
+		var upper: Vector3 = arm.transform * Vector3(0.0, -0.5, 0.0)
+		if lower.distance_to(elbow) > 0.01 or upper.z < 0.08:
+			print("  arm right=%s elbow=%s lower=%s upper=%s" % [right, elbow, lower, upper])
+			return false
+	return true
 
 
 func _body_hidden(leader: Node) -> bool:

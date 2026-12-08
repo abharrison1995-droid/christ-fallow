@@ -1243,8 +1243,10 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 	hud._tutorial_title.text = "Awakening Guide (Step %d/5)" % cur
 	if cur == 1:
 		var gathered: int = mini(int(GameState.tutorial_harvest_count), AwakeningGuide.HARVEST_GOAL)
-		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Explore the clearing and press [E] near resource nodes to gather."
-		hud._tutorial_progress.text = "[%s] Gather resources ([E]) (%d/%d)" % ["x" if gathered >= AwakeningGuide.HARVEST_GOAL else " ", gathered, AwakeningGuide.HARVEST_GOAL]
+		var interact_key: String = Preferences.keybind_text("interact")
+		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Pick up loose sticks, stones or berries with [%s], or swing [LMB] at the blazed tree or chalk-marked rock." % interact_key
+		hud._tutorial_progress.text = "[%s] Gather by hand ([%s]) or swing ([LMB]) (%d/%d)" % [
+			"x" if gathered >= AwakeningGuide.HARVEST_GOAL else " ", interact_key, gathered, AwakeningGuide.HARVEST_GOAL]
 	elif cur == 2:
 		var founded: bool = GameState.factions[0].get("is_founded") == true
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Open [B] Build, select Tribal Campfire, then [LMB] click clear ground to light it."

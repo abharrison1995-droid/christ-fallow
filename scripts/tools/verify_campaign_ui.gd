@@ -209,7 +209,7 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	var res_target: Node3D = null
 	for rn in _game.resources_container.get_children():
-		if is_instance_valid(rn) and str(rn.get_meta("node_type", "")) in ["BERRY_BUSH", "TREE", "STONE", "FLINT"]:
+		if is_instance_valid(rn) and str(rn.get_meta("node_type", "")) == "BERRY_BUSH":
 			res_target = rn as Node3D
 			break
 	if res_target != null:

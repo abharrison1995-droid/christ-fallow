@@ -911,7 +911,10 @@ func place_player_nodes(mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.0) ->
 		if not spots.has(id):
 			continue
 		var data := PlayerGathering.class_data(str(spec["class"]))
-		var model := _resource_template(str(data["model"])).duplicate(0) as Node3D
+		# Hand pickups build their own small pile; trees and rocks wear the seeded models.
+		var model: Node3D = null
+		if data.has("model"):
+			model = _resource_template(str(data["model"])).duplicate(0) as Node3D
 		var yaw := deg_to_rad(float(posmod(("%d:%s" % [GameState.campaign_seed, id]).hash(), 360)))
 		var node := PlayerGathering.build_node(id, model, spots[id], yaw)
 		GameState.resources_container.add_child(node)
@@ -950,19 +953,19 @@ func player_nodes() -> Array[Node3D]:
 	return nodes
 
 
-func sync_player_node(id: String, animate: bool = false, away: Vector3 = Vector3.ZERO) -> void:
+func sync_player_node(id: String, animate: bool = false, away: Vector3 = Vector3.ZERO, regrow: bool = false) -> void:
 	var node := player_node(id)
 	if node != null:
-		PlayerGathering.sync_visual(node, GameState, animate, away)
+		PlayerGathering.sync_visual(node, GameState, animate, away, regrow)
 
 
+## The clock tick's respawn check, once a second. Midnight, sleep and restore also refresh the nodes.
 func _refresh_player_nodes(delta: float) -> void:
 	_player_node_refresh -= delta
 	if _player_node_refresh > 0.0 or GameState.player_resource_nodes.is_empty():
 		return
 	_player_node_refresh = 1.0
-	for id: String in PlayerGathering.refresh(GameState):
-		sync_player_node(id)
+	GameState.refresh_player_nodes()
 
 
 func _spawn_wildlife() -> void:

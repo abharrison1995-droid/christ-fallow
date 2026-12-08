@@ -34,8 +34,13 @@ static func model(id: String) -> Node3D:
 	return scene.instantiate() as Node3D if scene != null else null
 
 
+## A node carrying this meta as true is felled or depleted: its art stays hidden through every season swap.
+const FELLED_META := "resource_felled"
+
+
 ## Shows this season's art for a tree or berry bush. `kind` overrides the node's own type, so a player tree's visual
-## can follow the seeded trees. Children marked "season_keep" (stakes, worked marks) stay visible.
+## can follow the seeded trees. Children marked "season_keep" (stakes, worked marks) are never toggled here.
+## A felled node still swaps which art it will wear when it regrows, but none of it shows until then.
 static func swap_resource(node: Node3D, season: int, kind: String = "") -> void:
 	if kind.is_empty():
 		kind = node.get_meta("node_type", "")
@@ -50,24 +55,39 @@ static func swap_resource(node: Node3D, season: int, kind: String = "") -> void:
 			id = variants[1 + posmod(floori(float(pick) / 8.0), variants.size() - 1)]
 	var prior := node.get_node_or_null("SeasonVisual") as Node3D
 	if prior != null and prior.get_meta("id", "") == id:
+		if node.has_meta(FELLED_META):
+			apply_visibility(node)
 		return
 	if prior != null:
 		node.remove_child(prior)
 		prior.queue_free()
 	var layer: Node3D = model(id) if not id.is_empty() else null
+	if layer != null:
+		layer.name = "SeasonVisual"
+		layer.set_meta("id", id)
+		for part: Node in layer.find_children("*", "MeshInstance3D", true, false):
+			(part as MeshInstance3D).visibility_range_end = 380.0 if kind == "TREE" else 180.0
+			if kind == "BERRY_BUSH":
+				(part as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(layer)
+	apply_visibility(node)
+
+
+## Shows the season layer, or the base model when the season has none, unless the node is felled. Bodies and
+## children marked "season_keep" keep their own visibility.
+static func apply_visibility(node: Node3D) -> void:
+	var felled: bool = node.get_meta(FELLED_META, false) == true
+	var layer := node.get_node_or_null("SeasonVisual") as Node3D
+	if layer != null and layer.is_queued_for_deletion():
+		layer = null
 	for child: Node in node.get_children():
-		if child is Node3D and not child is CollisionObject3D and not child is CollisionShape3D \
-				and not child.has_meta("season_keep"):
-			(child as Node3D).visible = layer == null
-	if layer == null:
-		return
-	layer.name = "SeasonVisual"
-	layer.set_meta("id", id)
-	for part: Node in layer.find_children("*", "MeshInstance3D", true, false):
-		(part as MeshInstance3D).visibility_range_end = 380.0 if kind == "TREE" else 180.0
-		if kind == "BERRY_BUSH":
-			(part as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.add_child(layer)
+		if not child is Node3D or child is CollisionObject3D or child is CollisionShape3D \
+				or child.has_meta("season_keep") or child.is_queued_for_deletion():
+			continue
+		if child == layer:
+			layer.visible = not felled
+		else:
+			(child as Node3D).visible = layer == null and not felled
 
 
 static func active(id: String, season: int, collected: Dictionary) -> bool:

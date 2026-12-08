@@ -2,6 +2,7 @@ extends RefCounted
 ## Exercises normal placement and interaction with staged chieftain positions for opening checks.
 
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 
 
 static func place_and_build(state: Node, kind: String, site: Vector3) -> Node:
@@ -67,19 +68,41 @@ static func check_first_day(state: Node, opening: String) -> bool:
 		and members.all(func(member: Node): return member.hungry_days == 0)
 
 
+## Seeded trees no longer answer Interact (Job 5), so the Chieftain gathers wood the player's way: loose sticks by
+## hand through Interact, then swings at the player tree through GameState.harvest_player_node() until it falls.
 static func _gather_wood(state: Node, target: float) -> void:
 	var stock: Dictionary = state.factions[0]["resources"]
-	var home: Vector3 = state.factions[0]["camp_position"]
-	var trees: Array = state.resources_container.get_children().filter(func(node: Node3D):
-		return node.get_meta("node_type", "") == "TREE" and node.global_position.distance_to(home) < 140.0)
-	trees.sort_custom(func(a: Node3D, b: Node3D):
-		return a.global_position.distance_squared_to(home) < b.global_position.distance_squared_to(home))
-	for tree in trees:
-		_place_leader(state, tree.global_position + Vector3.RIGHT * 0.4)
-		for _interaction in range(8):
-			if float(stock["wood"]) >= target:
-				return
-			_interact(state.player_controller)
+	var player: Node = state.player_controller
+	for _round in range(24):
+		if float(stock["wood"]) >= target:
+			return
+		var node := _player_wood_node(state)
+		if node == null:
+			return
+		_place_leader(state, node.global_position + Vector3.BACK * 1.8)
+		if PlayerGathering.is_hand_node(node):
+			_interact(player)
+			continue
+		var tool_id := "UNARMED"
+		var combat = player.get("_chieftain_combat")
+		if combat != null and combat.weapon is Dictionary:
+			tool_id = str(combat.weapon.get("id", "UNARMED"))
+		var result: Dictionary = state.harvest_player_node(str(node.get_meta("player_node_id")), state.get_faction_leader(0), tool_id)
+		if result.get("ok") != true:
+			return
+		if result.get("granted") == true:
+			player._credit_solo_harvest()
+
+
+static func _player_wood_node(state: Node) -> Node3D:
+	var best: Node3D = null
+	for node: Node3D in state.world_node.player_nodes():
+		var data := PlayerGathering.class_data(str(node.get_meta("player_node_class", "")))
+		if str(data.get("resource", "")) != "wood" or PlayerGathering.hits_left(state, str(node.get_meta("player_node_id"))) <= 0:
+			continue
+		if best == null or PlayerGathering.is_hand_node(node) and not PlayerGathering.is_hand_node(best):
+			best = node
+	return best
 
 
 static func _place_leader(state: Node, point: Vector3) -> void:

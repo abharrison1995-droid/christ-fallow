@@ -7,6 +7,8 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const OpeningProbe = preload("res://scripts/tools/overhaul_opening_probe.gd")
 const TimeHarness = preload("res://scripts/tools/time_harness.gd")
+const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
+const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const STARTING_BUILDINGS := ["CAMPFIRE", "SLEEPING_HUT", "SLEEPING_HUT", "STORAGE_PIT"]
 const DEVELOPMENT_BUILDINGS := ["FORAGER_LODGE", "CRAFTING_PIT", "CROP_FIELD", "SACRED_TOTEM", "WEAPON_RACK", "BARRACKS", "ANIMAL_PEN", "ARENA_PIT"]
 const CHECKPOINTS := [1, 3, 4, 8, 10, 20, 25, 40, 46, 53]
@@ -17,7 +19,7 @@ const CLASSES_BY_RECIPE := {
 	"bows": Data.WarriorClass.ARCHER, "clubs": Data.WarriorClass.BRUTE,
 	"javelins": Data.WarriorClass.JAVELINEER,
 }
-const HARVEST_TYPES := {"wood": "TREE", "stone": "STONE", "flint": "FLINT", "food": "BERRY_BUSH"}
+const HARVEST_TYPES := {"food": "BERRY_BUSH"}
 
 var _state: Node
 var _player: Node
@@ -276,9 +278,7 @@ func _play_day(day: int) -> void:
 		_interact_near(_active_bp)
 		return
 	if _opening == "guided" and _state.tutorial_harvest_count < 3:
-		var rn: Node3D = _nearest_resource_node()
-		if rn != null:
-			_interact_near(rn)
+		if _gather_for_guide():
 			return
 	var huts := 0
 	for kind: String in STARTING_BUILDINGS:
@@ -393,7 +393,7 @@ func _build_or_supply(kind: String) -> bool:
 			if float(res.get(key, 0.0)) < float(costs[key]):
 				if key == "hide" or key == "bone":
 					return _hunt()
-				if HARVEST_TYPES.has(key):
+				if key in ["wood", "stone", "flint", "food"]:
 					return _harvest(key)
 				return _sample(key)
 		return false
@@ -421,29 +421,54 @@ func _build_or_supply(kind: String) -> bool:
 	return false
 
 
-func _nearest_resource_node() -> Node3D:
-	var best: Node3D = null
-	var best_d2 := INF
-	var leader: Node = _state.get_faction_leader(0)
-	var lpos: Vector3 = (leader as Node3D).global_position if is_instance_valid(leader) else _home
-	for node in _state.resources_container.get_children():
-		if not is_instance_valid(node):
-			continue
-		var nt: String = str(node.get_meta("node_type", ""))
-		if nt in ["BERRY_BUSH", "TREE", "STONE", "FLINT"]:
-			var d2: float = lpos.distance_squared_to((node as Node3D).global_position)
-			if d2 < best_d2:
-				best_d2 = d2
-				best = node as Node3D
-	return best
+## Step 1 of the guide: the target AwakeningGuide picks, gathered by hand with Interact or by a swing.
+func _gather_for_guide() -> bool:
+	var leader: Node3D = _state.get_faction_leader(0)
+	var lpos: Vector3 = leader.global_position if is_instance_valid(leader) else _home
+	var gather: Dictionary = AwakeningGuide.find_gather_target(_state, lpos)
+	if gather.is_empty():
+		return false
+	var node: Node3D = gather["node"] as Node3D
+	if str(gather["mode"]) == "swing":
+		return _swing_at(node)
+	_interact_near(node)
+	return true
 
 
+## Seeded trees, rocks and flint no longer answer Interact (Job 5). The Chieftain picks up loose sticks, stones and flint
+## by hand, then swings at the player tree or rock with the equipped weapon. Berries still come by Interact.
 func _harvest(key: String) -> bool:
+	if key != "food":
+		var pickup: Node3D = _player_node_for(key, true)
+		if pickup != null:
+			_interact_near(pickup)
+			return true
+		var swing: Node3D = _player_node_for(key, false)
+		return swing != null and _swing_at(swing)
 	for node: Node3D in _state.resources_container.get_children():
 		if node.get_meta("node_type", "") == HARVEST_TYPES[key] and node.global_position.distance_to(_home) < 350.0:
 			_interact_near(node)
 			return true
 	return false
+
+
+func _player_node_for(resource: String, by_hand: bool) -> Node3D:
+	for node: Node3D in _state.world_node.player_nodes():
+		var data: Dictionary = PlayerGathering.class_data(str(node.get_meta("player_node_class", "")))
+		if str(data.get("resource", "")) != resource or PlayerGathering.is_hand_node(node) != by_hand:
+			continue
+		if PlayerGathering.hits_left(_state, str(node.get_meta("player_node_id"))) > 0:
+			return node
+	return null
+
+
+func _swing_at(node: Node3D) -> bool:
+	OpeningProbe._place_leader(_state, node.global_position + Vector3.BACK * 1.8)
+	var tool_id: String = str(_player._chieftain_combat.weapon.get("id", "UNARMED"))
+	var result: Dictionary = _state.harvest_player_node(str(node.get_meta("player_node_id")), _state.get_faction_leader(0), tool_id)
+	if result.get("granted") == true:
+		_player._credit_solo_harvest()
+	return result.get("ok") == true
 
 
 func _sample(resource: String) -> bool:

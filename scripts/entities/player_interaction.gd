@@ -14,11 +14,11 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 
+const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
+
+## Seeded nodes Interact collects by hand. Trees, rocks and flint are NPC-only: the Chieftain swings at player nodes.
 const HARVEST_YIELD_TABLE := {
 	"BERRY_BUSH": {"res": "food", "amount": 5.0, "label": "+5 Food", "verb": "Foraged", "col": Color(0.95, 0.55, 0.65)},
-	"TREE": {"res": "wood", "amount": 5.0, "label": "+5 Wood", "verb": "Chopped", "col": Color(0.82, 0.62, 0.36)},
-	"STONE": {"res": "stone", "amount": 5.0, "label": "+5 Stone", "verb": "Mined", "col": Color(0.78, 0.78, 0.82)},
-	"FLINT": {"res": "flint", "amount": 4.0, "label": "+4 Flint", "verb": "Knapped", "col": Color(0.65, 0.85, 1.0)},
 }
 
 
@@ -116,8 +116,9 @@ static func can_inspect_field_unit(p, unit: Node, include_rivals: bool) -> bool:
 		or (unit.is_wounded and unit.original_faction_id == 0))
 
 
+## Interact collects by hand only: berries, loose pickups and deposits. Trees and rocks take a swing.
 static func can_harvest_node(_p, node: Node3D) -> bool:
-	return Gathering.can_harvest(node, GameState)
+	return Gathering.can_hand_collect(node, GameState)
 
 
 static func try_interact_or_harvest(p) -> void:
@@ -266,14 +267,8 @@ static func try_interact_or_harvest(p) -> void:
 			if distance <= feral_reach * feral_reach and distance < nearest_distance:
 				nearest_distance = distance
 				nearest_feral = u
-	var closer_resource := false
-	if nearest_feral != null and not FeralRecruitment.can_peaceful_recruit(GameState) and GameState.resources_container != null:
-		for rn in GameState.resources_container.get_children():
-			if can_harvest_node(p, rn):
-				if leader_unit.global_position.distance_squared_to((rn as Node3D).global_position) < nearest_distance:
-					closer_resource = true
-					break
-	if nearest_feral != null and not closer_resource:
+	# A roaming feral in reach always takes Interact. No tree, rock or pickup beside them can steal it.
+	if nearest_feral != null:
 		var offer_res: Dictionary = FeralRecruitment.offer_food(GameState, nearest_feral)
 		if bool(offer_res.get("ok", false)):
 			p._play_ui_sfx("ui_click", 0.04)
@@ -281,7 +276,7 @@ static func try_interact_or_harvest(p) -> void:
 				p._notify_tutorial_progress()
 		return
 
-	# 2. Direct harvest nearby resource node
+	# 2. Hand-collect the nearest berry bush, loose pickup or deposit. Trees and rocks are felled by swinging.
 	if p._harvest_cd > 0.0:
 		return
 	if GameState.resources_container != null:
@@ -291,6 +286,8 @@ static func try_interact_or_harvest(p) -> void:
 			if not can_harvest_node(p, n):
 				continue
 			var d := leader_unit.global_position.distance_to(n.global_position)
+			if PlayerGathering.is_player_node(n) and d > PlayerGathering.MAX_HARVEST_DISTANCE:
+				continue
 			if d < best_d:
 				best_d = d
 				best_node = n
@@ -300,7 +297,6 @@ static func try_interact_or_harvest(p) -> void:
 				return
 			p._cancel_javelin_throw()
 			p._harvest_cd = 0.45
-			p._credit_solo_harvest()
 			var ndir := (best_node as Node3D).global_position - leader_unit.global_position
 			ndir.y = 0.0
 			if ndir.length() > 0.1:
@@ -309,6 +305,11 @@ static func try_interact_or_harvest(p) -> void:
 			if is_first_person and fp_viewmodel != null:
 				fp_viewmodel.trigger_action("WORK", 0.30)
 			var nt: String = best_node.get_meta("node_type", "BERRY_BUSH")
+			if PlayerGathering.is_hand_node(best_node):
+				# Loose pickups go through the same authority as swings, so two claims on one pile pay once.
+				collect_loose_pickup(p, best_node as Node3D)
+				return
+			p._credit_solo_harvest()
 			if nt == "SIGNATURE_DEPOSIT":
 				if GameState.collect_signature_sample(leader_unit, best_node):
 					var resource: String = str(best_node.get_meta("signature_resource", ""))
@@ -341,6 +342,26 @@ static func try_interact_or_harvest(p) -> void:
 					p._play_ui_sfx("ui_click", 0.04)
 			elif float(GameState.time_of_day) >= 17.0:
 				GameState.push_log(sleep_err, "info")
+
+
+## Picks up a loose stick, stone or flint pile through GameState.harvest_player_node(). Only a granted yield counts
+## toward the guide and the early solo-gathering XP.
+static func collect_loose_pickup(p, node: Node3D) -> bool:
+	var leader_unit: CharacterBody3D = p.leader_unit if is_instance_valid(p.leader_unit) else null
+	if leader_unit == null or not is_instance_valid(node):
+		return false
+	var id := str(node.get_meta("player_node_id", ""))
+	var data := PlayerGathering.class_data(PlayerGathering.node_class(id))
+	var result := GameState.harvest_player_node(id, leader_unit, PlayerGathering.HAND_TOOL)
+	if result.get("ok") != true or result.get("granted") != true:
+		return false
+	p._credit_solo_harvest()
+	var label := "+%d %s" % [int(result["amount"]), str(data["label"])]
+	p._play_sfx_3d(str(data["cue"]), node.global_position, 0.08, -4.0)
+	CombatVFX.spawn_damage_popup(leader_unit, label, data["color"], 0.95)
+	GameState.push_log("%s %s from %s." % [str(data["verb"]), label, str(data["name"])], "info")
+	p._notify_tutorial_progress()
+	return true
 
 
 static func try_livestock_interaction(p) -> bool:
