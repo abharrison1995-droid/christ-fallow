@@ -62,6 +62,9 @@ def _multiply_vertex_color(mat, done):
     bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
     if bsdf is None:
         return
+    # Blender's glTF importer already multiplies COLOR_0 into the base colour; a second multiply squares it.
+    if any(n.type in ("VERTEX_COLOR", "ATTRIBUTE") for n in nt.nodes):
+        return
     base = bsdf.inputs["Base Color"]
     vc = nt.nodes.new("ShaderNodeVertexColor")
     mul = nt.nodes.new("ShaderNodeMix")

@@ -5,6 +5,9 @@ assets/models/environment/. Pass slugs to build only those assets.
 
   blender.exe --background --factory-startup --python tools/assets/generate_environment_v2.py -- [--install] [--out DIR] [slug ...]
 
+Phase 7 cave pieces (7a light and lore, 7b shrine) install into assets/models/cave/<group>/ (staged under
+cave/<group>/).
+
 Phase 0 pilots: flora_valley_oak (mass tree), rock_peaks_frost_chert (mass rock), landmark_ochre_wall (set piece).
 Each builder keeps the shipped asset's name, scale, footprint, material names (so regional tint and frost rules
 still apply) and draw-surface count; dressing exports stay a single node named after the asset.
@@ -22,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import bmesh  # noqa: E402
 import bpy  # noqa: E402
 import prehistoric_env_v2 as env  # noqa: E402
 from mathutils import Vector  # noqa: E402
@@ -3017,6 +3021,589 @@ def build_leaf_drift_line():
     return [cover_object(m, "leaf_drift_line", keep=0.6)]
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Phase 7a: Hollow Jaw cave dressing (light, lore and floor pieces). CaveExpedition and HollowJawDressing place each
+# a handful of times, so they are set pieces (Class C). Each is fitted to its shipped bounds, so the placements, the
+# wall offsets, the fixed lights and the mesh-built collision of the cave-in debris keep working.
+# ---------------------------------------------------------------------------------------------------------------
+
+CAVE_AO = dict(max_ao_dist=0.6, ground_ao_height=0.2, ray_count=14)
+CAVE_ROCK = {"chalk": ("Mat_Chalk", (0.46, 0.45, 0.37), 0.94), "slate": ("Mat_Slate", (0.26, 0.3, 0.31), 0.94)}
+# The shipped glow materials emitted plain white; these glow in their own colour.
+EMBER = ("Mat_Ember", (0.72, 0.16, 0.02), 0.94, (1.0, 0.32, 0.06), 2.4)
+CAVE_DIRS = {
+    "cave_entry_and_light": ["cave_light_ember_pit", "cave_light_glow_fungus", "cave_light_glow_worm_patch",
+                             "cave_light_wall_sconce", "torch_bone_handle"],
+    "cave_sound_and_lore": ["cave_cavein_debris", "cave_flint_vein", "cave_ochre_vein", "cave_stalagmite_small",
+                            "shroom_inkcap", "shroom_ochre_bracket", "shroom_shelf_fungus", "tipped_pot"],
+}
+CAVE_SUBDIR = {slug: group for group, slugs in CAVE_DIRS.items() for slug in slugs}
+
+
+def ring_at(c, r, z, sides, rot=0.0, rng=None, jit=0.0, squash=1.0):
+    """A horizontal ring of `sides` points around c at height z (radius jittered by `jit` when rng is given)."""
+    out = []
+    for j in range(sides):
+        a = rot + j * math.tau / sides
+        k = 1.0 + (rng.uniform(-jit, jit) if rng else 0.0)
+        out.append((c[0] + math.cos(a) * r * k, c[1] + math.sin(a) * r * k * squash, z))
+    return out
+
+
+def fan(m, rim, apex, mat, flip=False):
+    """Close a ring with a fan to one point (len(rim) triangles)."""
+    gr = [m._add_v(p) for p in rim]
+    ga = m._add_v(apex)
+    mi = m._midx(mat)
+    for j in range(len(rim)):
+        jn = (j + 1) % len(rim)
+        m._add_f([gr[jn], gr[j], ga] if flip else [gr[j], gr[jn], ga], mi)
+
+
+def shelf(m, c, r, a, mat, under_mat, n=5, droop=0.25, thick=0.035, span=2.6):
+    """A bracket or shelf fungus: a half-disc plate jutting from c toward azimuth `a`, its rim dipping (4 x n tris)."""
+    pts = []
+    for j in range(n + 1):
+        t = a - span / 2 + span * j / n
+        edge = 1.0 if 0 < j < n else 0.55
+        pts.append((c[0] + math.cos(t) * r * edge, c[1] + math.sin(t) * r * edge, c[2] - droop * r * edge))
+    top = [m._add_v((p[0], p[1], p[2] + thick * 0.5)) for p in pts]
+    bot = [m._add_v((p[0], p[1], p[2] - thick * 0.5)) for p in pts]
+    ct, cb = m._add_v((c[0], c[1], c[2] + thick * 0.7)), m._add_v((c[0], c[1], c[2] - thick * 0.3))
+    mt, mu = m._midx(mat), m._midx(under_mat)
+    for j in range(n):
+        m._add_f([top[j], top[j + 1], ct], mt)
+        m._add_f([bot[j + 1], bot[j], cb], mu)
+        m._add_f([bot[j], bot[j + 1], top[j + 1], top[j]], mt)
+
+
+def build_cave_light_ember_pit():
+    """A hearth ring of split slate, a few chalk-capped, round a low bed of pale ash, charred sticks burnt down to
+    glowing ends and a heap of live coals."""
+    mats = env.mats_from_linear({**CAVE_ROCK, "ember": EMBER})
+    m = env.EnvMesh(mats)
+    rng = random.Random(7700)
+    for k in range(9):
+        a = k * math.tau / 9 + rng.uniform(-0.1, 0.1)
+        d = 0.44 + rng.uniform(-0.03, 0.03)
+        r = rng.uniform(0.1, 0.14)
+        m.faceted_chunk((math.cos(a) * d, math.sin(a) * d, r * 0.5), (r * 1.15, r * 0.85, r * 0.55), "slate",
+                        top_mat="chalk" if k % 3 == 0 else "slate", sides=5, bevel=0.35, jag=0.3, rot_z=a + math.pi / 2,
+                        top_tilt=(rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2)), seed=7701 + k)
+    mound(m, (0.0, 0.0, 0.0), 0.36, 0.34, 0.05, "chalk", sides=9, seed=7711, skirt=0.02)
+    for k in range(4):
+        a = k * math.tau / 4 + 0.5
+        limb(m, (math.cos(a) * 0.4, math.sin(a) * 0.4, 0.04), (math.cos(a + 0.3) * 0.08, math.sin(a + 0.3) * 0.08, 0.09),
+             0.032, 0.026, "slate", segs=4, end_mat="ember", seed=7712 + k)
+    for k in range(9):
+        a, d = rng.uniform(0, math.tau), rng.uniform(0.0, 0.2)
+        s = rng.uniform(0.045, 0.07)
+        m.faceted_chunk((math.cos(a) * d, math.sin(a) * d, 0.05 + s * 0.3), (s, s * 0.8, s * 0.5),
+                        "ember" if k % 3 else "slate", top_mat="ember", sides=4, bevel=0.4, jag=0.3, rot_z=a, seed=7720 + k)
+    fit_box(m, (-0.552, 0.0, -0.537), (0.524, 0.18, 0.559))
+    return [m.build_object("cave_light_ember_pit", **CAVE_AO)]
+
+
+def build_cave_light_glow_fungus():
+    """A clutch of slender bonnet mushrooms on a damp chalk stone, their bell caps glowing sea-green."""
+    mats = env.mats_from_linear({
+        "chalk": CAVE_ROCK["chalk"],
+        "glow": ("Mat_GlowFungus", (0.3, 0.62, 0.42), 0.94, (0.36, 0.86, 0.55), 3.2),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7730)
+    m.faceted_chunk((0.0, 0.02, 0.012), (0.15, 0.21, 0.018), "chalk", sides=6, bevel=0.45, jag=0.3, rot_z=0.3, seed=7731)
+    spec = [((0.02, 0.0), 0.2), ((-0.07, 0.08), 0.16), ((0.08, 0.09), 0.13), ((0.07, -0.1), 0.15), ((-0.06, -0.09), 0.11),
+            ((-0.11, 0.0), 0.08), ((0.12, 0.0), 0.07), ((0.0, 0.17), 0.09)]
+    for k, ((x, y), h) in enumerate(spec):
+        mushroom(m, (x, y, 0.02), h, 0.026 + h * 0.15, 0.036 + h * 0.13, 0.006 + h * 0.025, "glow", "chalk", sides=5,
+                 lean=(x * 0.9 + rng.uniform(-0.06, 0.06), y * 0.9 + rng.uniform(-0.06, 0.06)), rot=rng.uniform(0, 1),
+                 dome=0.92)
+    for k in range(3):
+        a = rng.uniform(0, math.tau)
+        bipyramid(m, (math.cos(a) * 0.13, math.sin(a) * 0.17, 0.05), 0.018, 0.04, "glow", sides=3, rot=a)
+    fit_box(m, (-0.169, 0.0, -0.245), (0.185, 0.222, 0.239))
+    return [m.build_object("cave_light_glow_fungus", **CAVE_AO)]
+
+
+def build_cave_light_glow_worm_patch():
+    """Glow-worm larvae crawling in three loose trails over the damp floor, with beads of glowing silk among them."""
+    mats = env.mats_from_linear({"glow": ("Mat_GlowWorm", (0.45, 0.62, 0.7), 0.94, (0.55, 0.85, 1.0), 3.6)})
+    m = env.EnvMesh(mats)
+    rng = random.Random(7740)
+    trails = [((-0.38, -0.2), (0.35, 0.05), 0.15), ((-0.25, 0.28), (0.3, 0.3), -0.12), ((-0.05, -0.32), (0.18, -0.05), 0.2)]
+    for t, ((x0, y0), (x1, y1), bow) in enumerate(trails):
+        n = 7 if t < 2 else 5
+        for k in range(n):
+            u = (k + rng.uniform(-0.2, 0.2)) / (n - 1)
+            x = x0 + (x1 - x0) * u - (y1 - y0) * bow * math.sin(u * math.pi)
+            y = y0 + (y1 - y0) * u + (x1 - x0) * bow * math.sin(u * math.pi)
+            a = math.atan2(y1 - y0, x1 - x0) + rng.uniform(-0.8, 0.8)
+            ln = rng.uniform(0.05, 0.07)
+            limb(m, (x, y, 0.016), (x + math.cos(a) * ln, y + math.sin(a) * ln, 0.018), 0.017, 0.011, "glow", segs=4,
+                 steps=2, bend=0.25, seed=7741 + t * 10 + k)
+    for k in range(10):
+        a, d = rng.uniform(0, math.tau), math.sqrt(rng.uniform(0, 1))
+        bipyramid(m, (math.cos(a) * d * 0.38, math.sin(a) * d * 0.32, 0.02), 0.008, rng.uniform(0.02, 0.05), "glow",
+                  sides=3, rot=a)
+    fit_box(m, (-0.403, -0.02, -0.337), (0.399, 0.073, 0.354))
+    return [m.build_object("cave_light_glow_worm_patch", **CAVE_AO)]
+
+
+def build_cave_light_wall_sconce():
+    """A slate shelf wedged into the wall on two driven bone pegs, carrying a hollowed stone fat lamp whose wick
+    burns low. The back (glTF z 0) meets the wall; it juts into the chamber."""
+    mats = env.mats_from_linear({
+        "bone": ("Mat_Bone", (0.77, 0.66, 0.44), 0.94), "slate": CAVE_ROCK["slate"], "ember": EMBER,
+    })
+    m = env.EnvMesh(mats)
+    for k, x in enumerate((-0.09, 0.09)):
+        limb(m, (x, -0.02, 0.05), (x * 0.8, 0.2, 0.15), 0.02, 0.015, "bone", segs=4, seed=7750 + k)
+    m.faceted_chunk((0.0, 0.13, 0.17), (0.15, 0.14, 0.03), "slate", sides=5, bevel=0.3, jag=0.2, rot_z=0.2,
+                    top_tilt=(0.0, -0.05), seed=7752)
+    c = (0.0, 0.16)
+    outer = [ring_at(c, 0.06, 0.19, 7), ring_at(c, 0.095, 0.24, 7, 0.2), ring_at(c, 0.085, 0.265, 7, 0.4)]
+    m.loft(outer + [ring_at(c, 0.06, 0.25, 7, 0.4)], "slate", cap_bot=True, cap_top=False)
+    fan(m, ring_at(c, 0.06, 0.25, 7, 0.4), (c[0], c[1], 0.252), "ember")
+    rings = []
+    for t, sc in ((0.0, 0.8), (0.4, 1.0), (0.75, 0.45), (1.0, 0.04)):
+        rings.append(ring_at((c[0] + 0.01 * t, c[1] - 0.01 * t), 0.022 * sc, 0.255 + 0.125 * t, 4, t * 1.3))
+    m.loft(rings, "ember", cap_bot=False, cap_top=False)
+    fit_box(m, (-0.16, 0.0, -0.3), (0.16, 0.38, 0.0))
+    return [m.build_object("cave_light_wall_sconce", **DETAIL_AO)]
+
+
+def build_torch_bone_handle():
+    """The loaned cave torch: a deer femur handle, knuckle down, bound to split pine sticks whose head is packed in
+    resin and charred; the flame is its own node (torch_bone_handle_flame), second, for CaveTorch and the hand."""
+    mats = env.mats_from_linear({
+        "bone": ("Mat_Bone", (0.77, 0.66, 0.44), 0.93), "wood": ("Mat_Wood", (0.29, 0.135, 0.054), 0.96),
+        "resin": ("Mat_Resin", (0.34, 0.21, 0.05), 0.42), "char": ("Mat_Charcoal", (0.055, 0.048, 0.044), 0.98),
+    })
+    m = env.EnvMesh(mats)
+    m.faceted_chunk((0.0, 0.0, -0.015), (0.03, 0.025, 0.025), "bone", sides=6, bevel=0.45, jag=0.15, seed=7760)
+    m.loft([ring_at((0, 0), 0.02, 0.0, 6), ring_at((0, 0), 0.016, 0.16, 6, 0.2), ring_at((0, 0), 0.019, 0.32, 6, 0.4),
+            ring_at((0, 0), 0.023, 0.37, 6, 0.6)], "bone", cap_bot=False, cap_top=True)
+    m.loft([ring_at((0, 0), 0.024, 0.2, 6, 0.1), ring_at((0, 0), 0.024, 0.235, 6, 0.1)], "wood", cap_bot=False, cap_top=False)
+    for k in range(3):
+        a = k * math.tau / 3
+        limb(m, (math.cos(a) * 0.01, math.sin(a) * 0.01, 0.33), (math.cos(a) * 0.018, math.sin(a) * 0.018, 0.5),
+             0.01, 0.009, "wood", segs=4, bend=0.0, seed=7761 + k)
+    m.loft([ring_at((0, 0), 0.024, 0.38, 7), ring_at((0, 0), 0.031, 0.43, 7, 0.3), ring_at((0, 0), 0.029, 0.49, 7, 0.6)],
+           "resin", cap_bot=True, cap_top=False)
+    m.loft([ring_at((0, 0), 0.029, 0.49, 7, 0.6), ring_at((0, 0), 0.022, 0.525, 7, 0.9)], "char", cap_bot=False,
+           cap_top=False)
+    fan(m, ring_at((0, 0), 0.022, 0.525, 7, 0.9), (0.0, 0.0, 0.54), "char")
+    fit_box(m, (-0.032, -0.04, -0.031), (0.029, 0.54, 0.031))
+    handle = m.build_object("torch_bone_handle", **DETAIL_AO)
+
+    fm = env.EnvMesh(env.mats_from_linear({
+        "flame": ("Mat_Flame.001", (1.0, 0.48, 0.1), 0.3, (1.0, 0.52, 0.13), 3.2)}))
+    rng = random.Random(7765)
+    for k in range(3):
+        a = k * math.tau / 3 + 0.4
+        off = 0.0 if k == 0 else 0.012
+        hh = 0.21 if k == 0 else rng.uniform(0.11, 0.15)
+        rr = 0.026 if k == 0 else 0.016
+        lean = (rng.uniform(-0.1, 0.1) * hh, rng.uniform(-0.1, 0.1) * hh)
+        rings = []
+        for t, sc in ((0.0, 0.85), (0.3, 1.0), (0.65, 0.5), (1.0, 0.03)):
+            rings.append(ring_at((math.cos(a) * off + lean[0] * t * t, math.sin(a) * off + lean[1] * t * t), rr * sc,
+                                 0.53 + hh * t, 4, t * 1.4 + k))
+        fm.loft(rings, "flame", cap_bot=True, cap_top=False)
+    fit_box(fm, (-0.029, 0.53, -0.028), (0.026, 0.74, 0.028))
+    flame_obj = fm.build_object("torch_bone_handle_flame", **DETAIL_AO)
+    return [handle, flame_obj]
+
+
+def build_cave_cavein_debris():
+    """A fallen roof: a low rubble dome of grit and chalk dust, broken ceiling slabs lying tilted on it, boulders and
+    gravel at its foot. Its mesh is its collision, so its profile follows the shipped dome."""
+    mats = env.mats_from_linear(dict(CAVE_ROCK))
+    m = env.EnvMesh(mats)
+    rng = random.Random(7770)
+    sides = 14
+    prof = [(3.0, -0.03), (2.45, 0.27), (1.85, 0.5), (1.2, 0.64), (0.55, 0.73)]
+
+    def height(r):
+        for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+            if r1 <= r <= r0:
+                return z0 + (z1 - z0) * (r0 - r) / (r0 - r1)
+        return 0.76 if r < 0.55 else -0.03
+
+    ang = [(j + rng.uniform(-0.25, 0.25)) * math.tau / sides for j in range(sides)]
+    grid = [[m._add_v((math.cos(a) * r * rng.uniform(0.9, 1.08), math.sin(a) * r * rng.uniform(0.9, 1.08),
+                       z + rng.uniform(-0.03, 0.03))) for a in ang] for r, z in prof]
+    apex = m._add_v((0.05, -0.04, 0.76))
+    for s in range(len(prof) - 1):
+        for j in range(sides):
+            jn = (j + 1) % sides
+            mat = "chalk" if rng.random() < 0.35 else "slate"
+            m._add_f([grid[s][j], grid[s][jn], grid[s + 1][jn], grid[s + 1][j]], m._midx(mat))
+    for j in range(sides):
+        m._add_f([grid[-1][j], grid[-1][(j + 1) % sides], apex], m._midx("chalk"))
+    for k in range(10):
+        a, r = rng.uniform(0, math.tau), rng.uniform(0.4, 2.3)
+        rx, ry, rz = rng.uniform(0.38, 0.62), rng.uniform(0.28, 0.45), rng.uniform(0.06, 0.1)
+        m.faceted_chunk((math.cos(a) * r, math.sin(a) * r, height(r) + rz * 0.2), (rx, ry, rz), "slate",
+                        top_mat="chalk" if k % 3 == 0 else "slate", sides=5, bevel=0.25, jag=0.35, rot_z=rng.uniform(0, 3),
+                        top_tilt=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3)), seed=7771 + k)
+    for k in range(6):
+        a, r = rng.uniform(0, math.tau), rng.uniform(2.2, 2.8)
+        s = rng.uniform(0.2, 0.32)
+        m.faceted_chunk((math.cos(a) * r, math.sin(a) * r, height(r) + s * 0.3), (s, s * 0.8, s * 0.6), "chalk",
+                        top_mat="chalk", sides=6, bevel=0.4, jag=0.3, rot_z=a, seed=7790 + k)
+    for k in range(14):
+        a, r = rng.uniform(0, math.tau), rng.uniform(0.3, 2.9)
+        s = rng.uniform(0.07, 0.13)
+        m.faceted_chunk((math.cos(a) * r, math.sin(a) * r, height(r) + s * 0.2), (s, s * 0.8, s * 0.5),
+                        "slate" if k % 2 else "chalk", sides=4, bevel=0.4, jag=0.3, rot_z=a, seed=7800 + k)
+    fit_box(m, (-3.0, 0.0, -3.0), (3.0, 0.769, 3.0))
+    return [m.build_object("cave_cavein_debris", max_ao_dist=1.0, ground_ao_height=0.25, ray_count=16)]
+
+
+def build_cave_flint_vein():
+    """A chalk boss in the passage wall studded with black flint nodules, a seam of flint running through it and some
+    nodules knapped open to grey glassy faces, struck flakes at its foot."""
+    mats = env.mats_from_linear({
+        "face": ("flint face", (0.08, 0.076, 0.068), 0.6), "glint": ("flint glint", (0.201, 0.194, 0.177), 0.45),
+        "rind": ("flint rind", (0.33, 0.298, 0.187), 0.94),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7810)
+    m.faceted_chunk((0.07, 0.0, 0.2), (0.62, 0.27, 0.2), "rind", sides=8, bevel=0.3, jag=0.25, seed=7811)
+    m.faceted_chunk((0.1, 0.02, 0.62), (0.54, 0.24, 0.2), "rind", sides=7, bevel=0.35, jag=0.28, rot_z=0.1,
+                    top_tilt=(-0.06, 0.04), seed=7814)
+    m.faceted_chunk((-0.4, 0.04, 0.24), (0.28, 0.22, 0.24), "rind", sides=6, bevel=0.4, jag=0.3, rot_z=0.6, seed=7812)
+    m.faceted_chunk((0.08, 0.01, 0.42), (0.5, 0.22, 0.045), "face", sides=8, bevel=0.3, jag=0.15, seed=7813)
+    for k in range(9):
+        a = -math.pi / 2 + (k - 4) * 0.42 + rng.uniform(-0.15, 0.15)
+        e = (0.1, 0.55, -0.15, 0.35, 0.75, 0.2, -0.1, 0.5, 0.05)[k]
+        c = (0.07 + math.cos(a) * math.cos(e) * 0.56, math.sin(a) * math.cos(e) * 0.25, 0.42 + math.sin(e) * 0.34)
+        s = rng.uniform(0.08, 0.13)
+        m.faceted_chunk(c, (s, s * 0.8, s * 0.65), "face", top_mat="glint" if k % 3 == 0 else "face", sides=5, bevel=0.45,
+                        jag=0.35, rot_z=a, seed=7820 + k)
+    for k in range(5):
+        a = rng.uniform(-1.0, 1.0) - math.pi / 2
+        bipyramid(m, (math.cos(a) * 0.55, math.sin(a) * 0.32, 0.02), 0.07, 0.03, "glint" if k % 2 else "face", sides=3,
+                  rot=rng.uniform(0, 3))
+    fit_box(m, (-0.604, 0.126, -0.277), (0.754, 0.986, 0.31))
+    return [m.build_object("cave_flint_vein", **CAVE_AO)]
+
+
+def build_cave_ochre_vein():
+    """A sandstone boss split along a deep red ochre seam, crumbs of pigment and sandstone spalls fallen below."""
+    mats = env.mats_from_linear({
+        "seam": ("ochre seam", (0.302, 0.091, 0.029), 0.96), "bright": ("sandstone bright", (0.605, 0.289, 0.122), 0.94),
+        "shade": ("sandstone shade", (0.426, 0.148, 0.056), 0.94),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7830)
+    m.faceted_chunk((0.05, 0.0, 0.2), (0.66, 0.28, 0.2), "shade", sides=8, bevel=0.25, jag=0.25, seed=7831)
+    m.faceted_chunk((0.06, 0.0, 0.44), (0.62, 0.27, 0.06), "seam", sides=8, bevel=0.3, jag=0.2, seed=7832)
+    m.faceted_chunk((0.1, 0.02, 0.64), (0.52, 0.23, 0.16), "shade", top_mat="bright", sides=7, bevel=0.3, jag=0.28,
+                    rot_z=0.15, top_tilt=(-0.08, 0.05), seed=7833)
+    m.faceted_chunk((-0.45, 0.02, 0.5), (0.18, 0.15, 0.1), "seam", sides=5, bevel=0.4, jag=0.35, rot_z=0.4, seed=7834)
+    for k in range(6):
+        a = -math.pi / 2 + rng.uniform(-1.1, 1.1)
+        s = rng.uniform(0.05, 0.09)
+        m.faceted_chunk((math.cos(a) * rng.uniform(0.4, 0.62), math.sin(a) * 0.3, 0.02), (s, s * 0.8, s * 0.5),
+                        "seam" if k % 2 else "bright", sides=4, bevel=0.45, jag=0.35, rot_z=a, seed=7840 + k)
+    fit_box(m, (-0.676, 0.135, -0.323), (0.786, 0.92, 0.266))
+    return [m.build_object("cave_ochre_vein", **CAVE_AO)]
+
+
+def build_cave_stalagmite_small():
+    """A calcite stalagmite with rippled flowstone collars over a dark slate pool rim, two younger ones beside it."""
+    mats = env.mats_from_linear(dict(CAVE_ROCK))
+    m = env.EnvMesh(mats)
+    rng = random.Random(7850)
+    mound(m, (0.0, 0.0, 0.0), 0.17, 0.19, 0.05, "slate", sides=8, seed=7851, skirt=0.02)
+    rings = [ring_at((0.0, 0.0), r, z, 6, z * 2.0, rng, 0.1) for r, z in
+             ((0.15, 0.02), (0.12, 0.12), (0.115, 0.17), (0.09, 0.27), (0.08, 0.33), (0.05, 0.45))]
+    m.loft(rings, "chalk", cap_bot=False, cap_top=False)
+    fan(m, rings[-1], (0.01, -0.005, 0.55), "chalk")
+    for k, (x, y, h, r) in enumerate(((0.12, 0.1, 0.24, 0.06), (-0.11, -0.11, 0.16, 0.05))):
+        rr = [ring_at((x, y), r * s, h * t, 5, t + k, rng, 0.1) for s, t in ((1.0, 0.0), (0.65, 0.4), (0.35, 0.75))]
+        m.loft(rr, "chalk", cap_bot=False, cap_top=False)
+        fan(m, rr[-1], (x, y, h), "chalk")
+    fit_box(m, (-0.169, 0.0, -0.199), (0.183, 0.55, 0.191))
+    return [m.build_object("cave_stalagmite_small", **CAVE_AO)]
+
+
+def inkcap(m, base, h, r, lean, rot, open_=0.0):
+    """A shaggy ink cap: a pale stem under a tall bell cap whose rim is dissolving into black ink (~52 tris)."""
+    bx, by, bz = base
+    tx, ty = bx + lean[0] * h, by + lean[1] * h
+    ch = h * (0.55 - 0.15 * open_)
+    z0 = bz + h - ch
+    m.loft([ring_at((bx, by), r * 0.3, bz - 0.02, 5, rot), ring_at((tx, ty), r * 0.22, z0 + ch * 0.4, 5, rot)], "stem",
+           cap_bot=False, cap_top=False)
+    rim = ring_at((tx, ty), r * (1.0 + 0.35 * open_), z0 - 0.01, 6, rot + 0.3)
+    band = ring_at((tx, ty), r * (0.95 + 0.15 * open_), z0 + ch * 0.18, 6, rot + 0.3)
+    mid = ring_at((tx, ty), r * 0.9, z0 + ch * 0.6, 6, rot + 0.3)
+    top = ring_at((tx, ty), r * 0.55, z0 + ch * 0.92, 6, rot + 0.3)
+    m.loft([rim, band], "ink", cap_bot=False, cap_top=False)
+    m.loft([band, mid, top], "cap", cap_bot=False, cap_top=False)
+    fan(m, top, (tx, ty, z0 + ch), "cap")
+    fan(m, rim, (tx, ty, z0 + ch * 0.3), "ink", flip=True)
+
+
+def build_shroom_inkcap():
+    """Shaggy ink caps pushing up through a hump of dark litter: tall closed bells, the older ones opening and
+    their rims melting into black ink."""
+    mats = env.mats_from_linear({
+        "stem": ("Mat_InkcapStem", (0.7, 0.66, 0.58), 0.95), "cap": ("Mat_InkcapCap", (0.5, 0.47, 0.42), 0.92),
+        "ink": ("Mat_InkcapInk", (0.05, 0.045, 0.045), 0.6), "soil": ("Mat_Litter", (0.12, 0.08, 0.05), 0.98),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7860)
+    mound(m, (0.0, 0.0, 0.0), 0.4, 0.4, 0.05, "soil", sides=9, seed=7861, skirt=0.02)
+    spec = [((-0.3, 0.3), 0.5, 0.075, 0.5), ((0.24, 0.35), 0.43, 0.07, 0.8), ((-0.03, -0.07), 0.46, 0.08, 0.2),
+            ((0.17, -0.25), 0.47, 0.075, 0.0), ((-0.2, 0.1), 0.49, 0.08, 0.4), ((-0.3, 0.14), 0.34, 0.06, 0.0),
+            ((0.1, 0.12), 0.28, 0.055, 0.0)]
+    for k, ((x, y), h, r, op) in enumerate(spec):
+        inkcap(m, (x, y, 0.02), h, r, (rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08)), rng.uniform(0, 1), op)
+    for k in range(3):
+        a, d = rng.uniform(0, math.tau), rng.uniform(0.1, 0.3)
+        bipyramid(m, (math.cos(a) * d, math.sin(a) * d, 0.04), 0.03, 0.02, "ink", sides=4, rot=a)
+    fit_box(m, (-0.42, 0.0, -0.442), (0.34, 0.554, 0.428))
+    return [m.build_object("shroom_inkcap", **CAVE_AO)]
+
+
+def build_shroom_ochre_bracket():
+    """A rotten log end on the cave floor, tiered with ochre bracket fungi along its flank, a few young ones on the
+    ground beside it."""
+    mats = env.mats_from_linear({
+        "wood": ("Mat_RotWood", (0.2, 0.13, 0.08), 0.98), "cap": ("Mat_OchreBracket", (0.72, 0.42, 0.18), 0.9),
+        "under": ("Mat_BracketGill", (0.45, 0.35, 0.24), 0.95),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7870)
+    rings = []
+    for k, x in enumerate((-0.36, -0.1, 0.18, 0.42)):
+        r = (0.12, 0.125, 0.115, 0.1)[k]
+        rings.append([(x + rng.uniform(-0.015, 0.015), math.cos(j * math.tau / 7 + 0.3) * r * rng.uniform(0.9, 1.1),
+                       0.1 + math.sin(j * math.tau / 7 + 0.3) * r * rng.uniform(0.85, 1.05)) for j in range(7)])
+    m.loft(rings, "wood", cap_bot=True, cap_top=True)
+    for k in range(8):
+        x = -0.3 + k * 0.09 + rng.uniform(-0.02, 0.02)
+        side = 1 if k % 2 else -1
+        z = rng.uniform(0.08, 0.17)
+        shelf(m, (x, side * 0.11, z), rng.uniform(0.08, 0.12), side * math.pi / 2 + rng.uniform(-0.3, 0.3), "cap", "under",
+              droop=0.2)
+    for k, (x, y) in enumerate(((0.2, -0.36), (-0.25, 0.3), (0.4, 0.22))):
+        shelf(m, (x, y, 0.04), 0.06, rng.uniform(0, math.tau), "cap", "under", span=math.tau * 0.9, droop=0.1)
+    fit_box(m, (-0.39, 0.0, -0.531), (0.505, 0.256, 0.343))
+    return [m.build_object("shroom_ochre_bracket", **CAVE_AO)]
+
+
+def build_shroom_shelf_fungus():
+    """A damp stone tiered with pale shelf fungi, the lowest fans spreading onto the floor."""
+    mats = env.mats_from_linear({
+        "stone": ("Mat_DampStone", (0.22, 0.22, 0.2), 0.96), "cap": ("Mat_ShelfFungus", (0.55, 0.48, 0.36), 0.9),
+        "under": ("Mat_ShelfGill", (0.42, 0.35, 0.26), 0.95),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7880)
+    m.faceted_chunk((-0.06, 0.05, 0.17), (0.27, 0.11, 0.17), "stone", sides=6, bevel=0.35, jag=0.3, rot_z=0.05,
+                    top_tilt=(0.1, 0.0), seed=7881)
+    for k, (x, z, r) in enumerate(((-0.22, 0.28, 0.09), (-0.08, 0.31, 0.1), (0.07, 0.24, 0.085), (-0.15, 0.17, 0.11),
+                                   (0.02, 0.13, 0.1), (0.15, 0.1, 0.08), (-0.28, 0.08, 0.08))):
+        shelf(m, (x, -0.04, z), r, -math.pi / 2 + rng.uniform(-0.35, 0.35), "cap", "under", droop=0.15, thick=0.03)
+    for k, x in enumerate((-0.3, 0.12)):
+        shelf(m, (x, -0.07, 0.02), 0.07, -math.pi / 2 + rng.uniform(-0.5, 0.5), "cap", "under", droop=0.05, thick=0.025)
+    fit_box(m, (-0.413, 0.0, -0.09), (0.226, 0.377, 0.241))
+    return [m.build_object("shroom_shelf_fungus", **CAVE_AO)]
+
+
+def build_tipped_pot():
+    """A round-bellied cord-marked pot tipped on its side, mouth out, its sooted inside showing, a sherd beside it."""
+    mats = env.mats_from_linear({
+        "clay": ("Mat_Clay", (0.55, 0.3, 0.17), 0.9), "soot": ("Mat_ClaySoot", (0.14, 0.08, 0.05), 0.95),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7890)
+    ax = Vector((0.0, -1.0, 0.0))
+    ex, ez = Vector((1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0))
+    c0 = Vector((0.0, 0.0, 0.2))
+
+    def ring(t, r, rot=0.0, jit=0.03):
+        c = c0 + ax * t
+        return [tuple(c + (ex * math.cos(rot + j * math.tau / 8) + ez * math.sin(rot + j * math.tau / 8)) * r *
+                      (1 + rng.uniform(-jit, jit))) for j in range(8)]
+
+    body = [ring(-0.17, 0.08), ring(-0.11, 0.165), ring(0.0, 0.198), ring(0.09, 0.18), ring(0.15, 0.13), ring(0.19, 0.15),
+            ring(0.2, 0.162, 0.0, 0.0)]
+    m.loft(body[:4], "clay", cap_bot=False, cap_top=False)
+    m.loft(body[3:5], "soot", cap_bot=False, cap_top=False)
+    m.loft(body[4:], "clay", cap_bot=False, cap_top=False)
+    fan(m, body[0], tuple(c0 + ax * -0.2), "clay", flip=True)
+    inner = [ring(0.19, 0.14, 0.0, 0.0), ring(0.1, 0.15, 0.0, 0.0)]
+    m.loft([body[-1]] + inner, "soot", cap_bot=False, cap_top=False)
+    fan(m, inner[-1], tuple(c0 + ax * -0.12), "soot")
+    m.faceted_chunk((0.16, -0.17, 0.015), (0.05, 0.035, 0.015), "clay", top_mat="soot", sides=4, bevel=0.2, jag=0.3,
+                    rot_z=0.7, seed=7891)
+    fit_box(m, (-0.117, 0.026, -0.044), (0.278, 0.423, 0.375))
+    return [m.build_object("tipped_pot", **DETAIL_AO)]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Phase 7b: Shrine Cavern pieces. The shapes stay exactly those of tools/assets/overhaul/gen_hollow_jaw_shrine.py
+# (hand-sized colliders, wall fitting and the mesh-built ledge collision depend on them). Each piece's meshes are
+# joined per group, the rock facets' colours move into vertex colours over one rock material, and the V2 AO is baked.
+# Kept apart: the OfferingFlint and Seal groups (taken and opened at runtime), the painted panel's face, whose
+# "Pale strata" surface HollowJawDressing repaints, its "Panel foot" meshes, and the paint strokes it hides.
+# ---------------------------------------------------------------------------------------------------------------
+
+SHRINE_ROCKS = {"Ochre chalk", "Dark rust", "Grey fracture", "Red silt", "Soot", "Pale strata"}
+SHRINE_GLOWS = {"Crushed ochre", "Iron oxide wash", "Chalk and ash", "Hot charcoal"}
+SHRINE_AO_KEEP = 0.5
+# shrine_wet_patch stays as shipped: it already draws two surfaces, and verify_shrine_encounter reads its water as
+# surface 0 of its own mesh.
+CAVE_DIRS["shrine"] = ["shrine_altar", "shrine_painted_panel", "shrine_return_gate", "shrine_splitstone_ledge",
+                       "shrine_wall_strata"]
+CAVE_SUBDIR.update({slug: "shrine" for slug in CAVE_DIRS["shrine"]})
+
+
+def _shrine_forge():
+    overhaul = str(HERE / "overhaul")
+    if overhaul not in sys.path:
+        sys.path.insert(0, overhaul)
+    import gen_hollow_jaw_shrine as shrine  # noqa: E402  (bpy-only module; its main() is guarded)
+
+    return shrine.ShrineStone()
+
+
+def _base_linear(mat):
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    return tuple(bsdf.inputs["Base Color"].default_value)[:3]
+
+
+def _join(objs, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    obj = bpy.context.view_layer.objects.active
+    obj.name = name
+    obj.data.name = name
+    return obj
+
+
+def _resurface(obj, rock, keep=()):
+    """Bake the V2 AO, then fold every rock facet's colour into its corners and point it at the one rock material.
+    Materials named in `keep`, the paint and ember glows, the water and the silt keep their own surface."""
+    mesh = obj.data
+    # The shipped builder winds some faces inward (its materials are double-sided); face them out so the AO rays
+    # leave the rock instead of firing into it.
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    env.arch.bake_ao_on_mesh(mesh, max_ao_dist=1.2, ground_ao_height=0.4, ray_count=20, world_mat=obj.matrix_world)
+    old = list(mesh.materials)
+    col = mesh.color_attributes.get("Col")
+    if col is not None:
+        for d in col.data:  # keep half the darkening: the blocks interpenetrate
+            r, g, b, a = d.color
+            d.color = (1.0 - (1.0 - r) * SHRINE_AO_KEEP, 1.0 - (1.0 - g) * SHRINE_AO_KEEP, 1.0 - (1.0 - b) * SHRINE_AO_KEEP, a)
+    order = []
+    remap = {}
+    slots = []
+    for poly in mesh.polygons:
+        mat = old[poly.material_index]
+        if mat is not None and mat.name in SHRINE_ROCKS and mat.name not in keep:
+            if col is not None:
+                base = _base_linear(mat)
+                for li in poly.loop_indices:
+                    r, g, b, a = col.data[li].color
+                    col.data[li].color = (r * base[0], g * base[1], b * base[2], a)
+            mat = rock
+        if mat.name not in remap:
+            remap[mat.name] = len(order)
+            order.append(mat)
+        slots.append(remap[mat.name])
+    # Clearing the slots resets every face to slot 0, so the faces are pointed at their slots afterwards.
+    mesh.materials.clear()
+    for mat in order:
+        mesh.materials.append(mat)
+    for poly, slot in zip(mesh.polygons, slots):
+        poly.material_index = slot
+    return obj
+
+
+def shrine_piece(build, groups):
+    """Run the shipped shrine builder `build`, then join its meshes into `groups`: a list of
+    (output name, parent group name or None, test(obj) -> bool, kept rock materials). Returns the export roots."""
+    env.arch.EMISSIVE_MAT_NAMES.update(SHRINE_GLOWS)
+    forge = _shrine_forge()
+    getattr(forge, build)()
+    rock = env.make_mat("Mat_Shrine_Rock", (1.0, 1.0, 1.0), 0.96)
+    rock.use_backface_culling = False
+    # The shipped rock materials kept Blender's default specular, which gives the cave stone its damp sheen.
+    bsdf = next(n for n in rock.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Specular IOR Level"].default_value = 0.5
+    done = set()
+    for name, parent, test, keep in groups:
+        objs = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in done
+                and (o.parent.name if o.parent else None) == parent and test(o)]
+        if not objs:
+            continue
+        done.add(_resurface(_join(objs, name), rock, keep).name)
+    left = [o.name for o in bpy.data.objects if o.type == "MESH" and o.name not in done]
+    assert not left, f"{build}: meshes not grouped: {left}"
+    return [o for o in bpy.data.objects if o.parent is None]
+
+
+def _paint(obj):
+    return all(m is not None and m.name in SHRINE_GLOWS - {"Hot charcoal"} for m in obj.data.materials)
+
+
+def _any(obj):
+    return True
+
+
+def build_shrine_altar():
+    """The painted outcrop: fault blocks round a bedrock face painted with a mammoth hunt, and the offering
+    pedestal; the OfferingFlint blades stay their own group."""
+    return shrine_piece("altar", [
+        ("Altar paint", None, _paint, ()),
+        ("Painted outcrop", None, _any, ()),
+        ("Offering blades", "OfferingFlint", _any, ()),
+    ])
+
+
+def build_shrine_return_gate():
+    """The sealed return passage: jambs, lintel, cap, ochre markers with their coals, and the Seal group."""
+    return shrine_piece("gate", [
+        ("Return gate", None, _any, ()),
+        ("Wedged seal", "Seal", _any, ()),
+    ])
+
+
+def build_shrine_splitstone_ledge():
+    return shrine_piece("ledges", [("Splitstone ledge", None, _any, ())])
+
+
+def build_shrine_wall_strata():
+    return shrine_piece("strata", [("Strata courses", None, _any, ())])
+
+
+def build_shrine_painted_panel():
+    """The painted wall outcrop. HollowJawDressing keeps `panel_foot*`, repaints the `Pale strata` surface of
+    `painted_panel_face*` and hides everything else, so the face, the feet and the paint stay three meshes."""
+    return shrine_piece("panel", [
+        ("Painted panel face", None, lambda o: o.name.startswith("Painted panel face"), ("Pale strata",)),
+        ("Panel foot", None, lambda o: o.name.startswith("Panel foot"), ()),
+        ("Panel paint", None, _paint, ()),
+    ])
+
+
+
 BUILDERS = {
     "flora_valley_oak": build_flora_valley_oak,
     "rock_peaks_frost_chert": build_rock_peaks_frost_chert,
@@ -3087,6 +3674,8 @@ BUILDERS = {
     "blossom_thicket": build_blossom_thicket,
     "snow_drifts": build_snow_drifts,
     "leaf_drift_line": build_leaf_drift_line,
+    # Phase 7a and 7b (assets/models/cave/<group>/, see CAVE_DIRS)
+    **{slug: globals()["build_" + slug] for slugs in CAVE_DIRS.values() for slug in slugs},
 }
 # The seasonal pines live in environment/seasonal/.
 SUBDIR = {slug: "seasonal" for slug in SEASONAL_PINES}
@@ -3096,7 +3685,8 @@ PHASE2 = list(BUILDERS)[15:21]
 PHASE3 = list(BUILDERS)[21:32] + ["rock_peaks_frost_chert"]
 PHASE4 = ["flora_valley_oak"] + list(BUILDERS)[32:44]
 PHASE5 = list(BUILDERS)[44:56]
-PHASE6 = list(BUILDERS)[56:]
+PHASE6 = list(BUILDERS)[56:74]
+PHASE7 = list(CAVE_SUBDIR)
 SUBDIR.update({slug: "seasonal" for slug in PHASE6 if slug != "berry_thicket"})
 
 
@@ -3106,14 +3696,18 @@ def main() -> None:
     out = STAGING_DIR
     if "--out" in args:
         out = Path(args[args.index("--out") + 1])
-    slugs = [a for a in args if not a.startswith("--") and (("--out" not in args) or a != str(out))]
+    skip = args.index("--out") + 1 if "--out" in args else -1
+    slugs = [a for i, a in enumerate(args) if not a.startswith("--") and i != skip]
     unknown = set(slugs) - set(BUILDERS)
     assert not unknown, f"Unknown environment slugs: {sorted(unknown)}"
     out_dir = INSTALL_DIR if install else out
     for slug in slugs or list(BUILDERS):
         env.reset_scene()
         objs = BUILDERS[slug]()
-        path = out_dir / SUBDIR.get(slug, "") / f"{slug}.glb"
+        if slug in CAVE_SUBDIR:
+            path = (REPO_ROOT / "assets" / "models" / "cave" if install else out / "cave") / CAVE_SUBDIR[slug] / f"{slug}.glb"
+        else:
+            path = out_dir / SUBDIR.get(slug, "") / f"{slug}.glb"
         env.export_glb(objs, path)
         print(f"ENV V2 exported {slug} -> {path}")
 
