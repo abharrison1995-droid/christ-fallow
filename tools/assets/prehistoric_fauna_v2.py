@@ -766,9 +766,13 @@ def export_fauna_glb(
     bpy.context.view_layer.update()
     bpy.context.scene.frame_set(1)
 
+    import os
+    import time
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = out_path.with_suffix(".tmp.glb")
     bpy.ops.export_scene.gltf(
-        filepath=str(out_path),
+        filepath=str(tmp_path),
         export_format="GLB",
         export_yup=True,
         export_apply=False,
@@ -783,6 +787,14 @@ def export_fauna_glb(
         export_frame_range=False,
         export_image_format="NONE",
     )
+    for attempt in range(6):
+        try:
+            os.replace(tmp_path, out_path)
+            break
+        except OSError:
+            if attempt == 5:
+                raise
+            time.sleep(0.15 * (attempt + 1))
 
     raw = out_path.read_bytes()
     g = json.loads(raw[20 : 20 + struct.unpack("<I", raw[12:16])[0]])
