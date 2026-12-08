@@ -215,6 +215,7 @@ func _run() -> void:
 	check(_sound.get_child_count() == initial_children, "SoundManager pool recycling leaves child count unchanged (%d)" % initial_children)
 	_verify_mount_and_wind_streams(initial_children)
 	_verify_promoted_action_audio()
+	await _verify_chieftain_reply_beat()
 
 	# ── (e) Title -> SettingsScreen layout -> Campaign -> Music States -> SFX Hooks -> Return to Title ──
 	var title_scene: PackedScene = load("res://scenes/ui/title_screen.tscn")
@@ -519,6 +520,35 @@ func _verify_chieftain_voice_groups(manifest: Dictionary) -> void:
 	var before: int = _sound.get_cue_play_count("voice_interact_c")
 	check(_sound.play_voice_preview("voice_interact_c", 1.15) and _sound.get_cue_play_count("voice_interact_c") == before + 1
 		and not _sound.play_voice_preview("voice_interact_z", 1.0), "Preview plays a chosen group once and stays silent for an unknown one")
+
+
+## Owner, 8 Dec: when the Chieftain speaks at negotiation or a food offer, the other party answers a beat later.
+func _verify_chieftain_reply_beat() -> void:
+	var Profile: Script = load("res://scripts/core/chieftain_profile.gd")
+	var speaker := GDScript.new()
+	speaker.source_code = "extends Node\nvar voice_id := \"\"\nvar spoken: Array[String] = []\n\nfunc play_voice(cue: String) -> bool:\n\tspoken.append(cue)\n\treturn true\n"
+	speaker.reload()
+	var chieftain: Node = speaker.new()
+	var other: Node = speaker.new()
+	root.add_child(chieftain)
+	root.add_child(other)
+	chieftain.voice_id = "B"
+	var delay: float = Profile.chieftain_speaks(chieftain)
+	Profile.reply(other, delay)
+	check(delay == Profile.REPLY_DELAY and chieftain.spoken == ["voice_interact"] and other.spoken.is_empty(),
+		"A Chieftain with a chosen voice speaks first and the reply waits %.1fs" % delay)
+	await create_timer(delay * 0.5).timeout
+	check(other.spoken.is_empty(), "The reply is still waiting halfway through the beat")
+	await create_timer(delay * 0.5 + 0.1).timeout
+	check(other.spoken == ["voice_interact"], "The other party answers once after the beat")
+	chieftain.voice_id = ""
+	chieftain.spoken.clear()
+	other.spoken.clear()
+	Profile.reply(other, Profile.chieftain_speaks(chieftain))
+	check(chieftain.spoken.is_empty() and other.spoken == ["voice_interact"],
+		"A leader without a chosen voice stays quiet and the reply comes at once, as before")
+	chieftain.queue_free()
+	other.queue_free()
 
 
 func _verify_seasonal_audio() -> void:

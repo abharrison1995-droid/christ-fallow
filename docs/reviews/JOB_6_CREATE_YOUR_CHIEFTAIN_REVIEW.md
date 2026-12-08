@@ -1,6 +1,6 @@
 # Job 6 owner review — Create Your Chieftain and voices
 
-Create Your Chieftain (C1) and the Chieftain's voice (C3) are built. Two owner calls are needed: approve the screen, and approve the three voice groups. Skin tone, face and starter attire are not on the screen yet: they need the skin and face render (C2, Job 13) and the shared uniform (C0, Job 10). [C1 and C3 as built](../design/CHIEFTAIN_CREATOR.md#tickets)
+Create Your Chieftain (C1) and the Chieftain's voice (C3) are built. **Owner decisions (8 Dec):** the screen and the three voice groups are approved, the OpenCode takes stay in the shared pool for now, and the other party's reply now waits a beat (see Overlap below). Skin tone, face and starter attire are not on the screen yet: they need the skin and face render (C2, Job 13) and the shared uniform (C0, Job 10). [C1 and C3 as built](../design/CHIEFTAIN_CREATOR.md#tickets)
 
 ## Try it
 
@@ -12,7 +12,7 @@ Run the project and choose **Start → New Game**. The screen now opens as **Cre
 4. **Names.** The Chieftain and tribe names, then the World Map fog toggle.
 5. **Start.** **Awaken in the Valley** or **Awaken at the Waking Hollow**, as before.
 
-In play, your Chieftain speaks in the chosen voice when you open talks with a rival leader (E beside them) and when a roaming feral accepts your food offer. The first hire's line belongs to Cavern Phase 4 (Job 7). F9 and F10 keep the body and voice. Saves from before Job 6 load with the old look: a male or female body picked from the unit ID, and the shared voice pool.
+In play, your Chieftain speaks in the chosen voice when you open talks with a rival leader (E beside them) and when you offer a roaming feral food; they answer a beat later. The first hire's line belongs to Cavern Phase 4 (Job 7). F9 and F10 keep the body and voice. Saves from before Job 6 load with the old look: a male or female body picked from the unit ID, and the shared voice pool.
 
 ## Acceptance and feedback
 
@@ -22,7 +22,7 @@ In play, your Chieftain speaks in the chosen voice when you open talks with a ri
   - **Voice B:** the seven MiniMax takes.
   - **Voice C:** the nine Muse Spark takes.
   - The eight OpenCode takes stay only in the shared pool that other villagers use. Say if you'd rather fold them into a group or swap any take.
-- **Overlap.** At negotiation and on a food offer, your Chieftain's line and the other party's reply start together. Tell me if the reply should wait a beat.
+- **Overlap.** Decided 8 Dec: the reply waits a beat. At negotiation and on a food offer, your Chieftain speaks first and the rival leader or feral answers 0.5 s later (`ChieftainProfile.REPLY_DELAY`). A leader without a chosen voice stays quiet, and the reply comes at once as before. `verify_audio_system` checks the order, the beat and the single reply.
 - **Later sections.** Skin tone, face presets and starter attire will slot in between Body and Voice once Jobs 10 and 13 land. Say if you want placeholders on the screen before then.
 
 ## What the evidence covers
@@ -68,6 +68,11 @@ Both remaining failures are the same check: "A strike in his thrust recovery lan
 **Screenshot stalls.** One female `first_person_pov` run and one default `campaign_ui` run (`j6nc`) stopped at a screenshot, waiting on `frame_post_draw`, until the 60,000-frame limit, and exited 0 with no pass marker. The same stall shows in `campaign_ui` runs from 30 Nov (`ui2-cui90`, `ui2-cui110`). Each rerun passed.
 
 **Captures.** The screen at 90% and 110% UI, after the last framing change, is in the scratch folder, from the passing `j6qc` and `j6ql` runs: `C:\Users\TYPHOO~1\AppData\Local\Temp\claude\s\170378739623\scratchpad\j6-capture\q90\04-awakening.png` and `C:\Users\TYPHOO~1\AppData\Local\Temp\claude\s\170378739623\scratchpad\j6-capture\q110\04-awakening.png`.
+
+**Reply beat (follow-up commit, 8 Dec).**
+- `j6u-audio_system` passes the four beat checks at 0.5 s; its only failure is the javelin baseline.
+- `j6uv-audio_system --voices` passed 36 checks, `j6t-campaign_ui` and `j6t-cave_persistence` passed, and `j6u-opening_cavern` (188) and `j6u-cave_expedition` (161) passed.
+- Their first runs (`j6tv`, `j6t`) hit the intermittent checks now listed in [Known baseline exceptions](../VERIFICATION.md#known-baseline-exceptions). None of those checks reaches the negotiation or food-offer code.
 
 **Log text.** No player-facing line calls the Chieftain "he" or "his". The gendered lines found are about Bone-Tooth and the Fallen Hunter. Two code comments were made neutral.
 

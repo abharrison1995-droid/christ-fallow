@@ -3,6 +3,7 @@ extends RefCounted
 
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
+const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
 
 
 static func _popup(target: Node3D, text: String, col: Color, scale: float = 1.1) -> void:
@@ -194,8 +195,10 @@ static func offer_food(state: Node, feral: Node, rng_roll: float = -1.0) -> Dict
 	feral.food_offer_count = int(feral.food_offer_count) + 1
 	feral.food_offer_cd = FOOD_OFFER_COOLDOWN
 
+	# The Chieftain makes the offer aloud; the feral answers a beat later.
+	var reply_delay := ChieftainProfile.chieftain_speaks(state.get_faction_leader(0))
 	if roll < chance:
-		_complete_join(state, feral, PEACEFUL_RECRUIT_XP, "Wanderer recruitment", "accepted your food offering and joined your tribe!")
+		_complete_join(state, feral, PEACEFUL_RECRUIT_XP, "Wanderer recruitment", "accepted your food offering and joined your tribe!", reply_delay)
 		return {"ok": true, "joined": true, "hostile": false, "reason": "joined"}
 
 	feral.feral_state = "wary"
@@ -206,7 +209,7 @@ static func offer_food(state: Node, feral: Node, rng_roll: float = -1.0) -> Dict
 		provoke_feral(state, feral, leader)
 		return {"ok": true, "joined": false, "hostile": true, "reason": "provoked"}
 
-	feral.play_voice("voice_interact")
+	ChieftainProfile.reply(feral, reply_delay)
 	_popup(feral as Node3D, "Wary (Next: %d%%)" % int(roundf(peaceful_join_chance(int(feral.food_offer_count)) * 100.0)), Color(0.95, 0.86, 0.42), 1.05)
 	state.push_log("%s took the %.0f Food warily (%d%% chance on next offering)." % [str(feral.unit_name), cost, int(roundf(peaceful_join_chance(int(feral.food_offer_count)) * 100.0))], "info")
 	return {"ok": true, "joined": false, "hostile": false, "reason": "refused"}
@@ -442,7 +445,7 @@ static func on_shack_destroyed(state: Node, shack: Node3D) -> void:
 			release_captive(state, c, "shack_destroyed")
 
 
-static func _complete_join(state: Node, feral: Node, xp_amount: float, xp_source: String, log_suffix: String) -> void:
+static func _complete_join(state: Node, feral: Node, xp_amount: float, xp_source: String, log_suffix: String, voice_delay: float = 0.0) -> void:
 	feral.feral_state = ""
 	feral.captive_shack_pos = Vector3.ZERO
 	feral.captive_resistance = 0.0
@@ -454,7 +457,7 @@ static func _complete_join(state: Node, feral: Node, xp_amount: float, xp_source
 	feral.convert_to_faction(0, false)
 	feral.hp = feral.max_hp
 	feral._update_hp_bar()
-	feral.play_voice("voice_interact")
+	ChieftainProfile.reply(feral, voice_delay)
 	_popup(feral as Node3D, "JOINED TRIBE!", Color(1.0, 0.90, 0.35), 1.3)
 	if is_instance_valid(state.world_node) and not str(feral.get("cave_kin_id")).is_empty():
 		var expedition: Node = state.world_node.get("cave_expedition")

@@ -4,6 +4,7 @@ extends RefCounted
 ## controller as `p`, and the controller keeps the state and the methods verifiers call.
 
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
@@ -177,8 +178,7 @@ static func try_interact_or_harvest(p) -> void:
 		GameState.award_milestone_xp(0, "contact:%d" % other, 36.0, "First contact")
 		GameState.award_milestone_xp(other, "contact:0", 36.0, "First contact")
 		GameState.hud_controller.open_leader_negotiation(representative.faction_id)
-		_chieftain_speaks(leader_unit)
-		representative.play_voice("voice_interact")
+		ChieftainProfile.reply(representative, ChieftainProfile.chieftain_speaks(leader_unit))
 		return
 	# 0. Rescue a nearby wounded member of the player tribe, deliver a subdued feral, or feed a captive
 	var shacks: Array = GameState.get_faction_buildings(0, "SHAMAN_SHACK", true)
@@ -277,7 +277,6 @@ static func try_interact_or_harvest(p) -> void:
 		var offer_res: Dictionary = FeralRecruitment.offer_food(GameState, nearest_feral)
 		if bool(offer_res.get("ok", false)):
 			p._play_ui_sfx("ui_click", 0.04)
-			_chieftain_speaks(leader_unit)
 			if bool(offer_res.get("joined", false)):
 				p._notify_tutorial_progress()
 		return
@@ -364,10 +363,3 @@ static func try_livestock_interaction(p) -> bool:
 		var tame_cue: String = "animal_roar" if nearest.animal_type in ["MAMMOTH", "BOAR", "SLATEBACK_BOAR"] else "blessing_cast"
 		p._play_sfx_3d(tame_cue, nearest.global_position, 0.06, -1.0)
 	return true
-
-
-## A Chieftain made on Create Your Chieftain speaks in their chosen voice when they open talks or offer food.
-## Without a chosen voice the leader stays quiet there, as before.
-static func _chieftain_speaks(leader_unit: Node) -> void:
-	if is_instance_valid(leader_unit) and str(leader_unit.get("voice_id")) != "":
-		leader_unit.play_voice("voice_interact")

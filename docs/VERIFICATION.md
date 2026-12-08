@@ -168,7 +168,9 @@ These failures reproduce on a clean baseline and are not regressions unless thei
 - **`verify_living_tribe`** fails "All 64 elder portraits resolve".
 - **`verify_opening_tutorial`** stops at the Shaman Shack step.
 - **`verify_audio_system`** fails "KEY_F triggers javelin_throw SFX" (1 of 295 checks) on the clean `f562dfa` checkout and in all three Job 6 runs (7 Dec 2026).
-- **`verify_opening_cavern`** intermittently fails "A strike in his thrust recovery lands" (2 of 11 runs after the Job 6 stun and daze fix, both with `--chieftain-body=braided`). The cause is not yet found. See the [Job 6 review](reviews/JOB_6_CREATE_YOUR_CHIEFTAIN_REVIEW.md#what-the-evidence-covers).
+- **`verify_opening_cavern`** intermittently fails "A strike in his thrust recovery lands" (2 of 11 runs after the Job 6 stun and daze fix, both with `--chieftain-body=braided`). The cause is not yet found. See the [Job 6 review](reviews/JOB_6_CREATE_YOUR_CHIEFTAIN_REVIEW.md#what-the-evidence-covers). On 8 Dec one default run found no parry delay that turned the first-person thrust (every try a HIT), and five later Bone-Tooth checks failed with it; the rerun passed 188 checks.
+- **`verify_audio_system --voices`** intermittently fails the third-person inspection clicks and the Inspector's "Send to Shaman Shack" button (4 December at `5860b96`, 8 Dec); the reruns passed.
+- **`verify_cave_expedition`** intermittently fails "Raised shelf crest is reachable" and "Shelf has stable height" for one water stage (8 Dec, DAMP); the rerun passed 161 checks.
 - **Screenshot stalls.** A capture run can wait on `frame_post_draw` until the frame limit and exit `0` without its pass marker (seen in `verify_campaign_ui` on 30 Nov and 7 Dec, and `verify_first_person_pov` on 7 Dec). Treat a missing pass marker as a failed run, and rerun it.
 - **`verify_overhaul_grounding`** fails intermittently.
 - **`verify_river_fish_weir`** fails its east-bank LMB placement; **`verify_map_fog`** fails its malformed exploration data case; **`verify_arena_trials`** passes "T and LMB" placement, then its later Arena checks fail and time out.

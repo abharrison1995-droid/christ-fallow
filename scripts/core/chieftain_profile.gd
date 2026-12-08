@@ -11,6 +11,8 @@ const DEFAULT_BODY := "broad"
 const VOICES := ["A", "B", "C"]
 const DEFAULT_VOICE := "A"
 const SHARED_VOICE_CUE := "voice_interact"
+## The other party answers the Chieftain's line after this beat (owner, 8 Dec 2026).
+const REPLY_DELAY := 0.5
 ## Scripted runs can start every new campaign with a chosen Chieftain, for example the female-leader gate.
 const QA_BODY_ARG := "--chieftain-body="
 const QA_VOICE_ARG := "--chieftain-voice="
@@ -41,6 +43,27 @@ static func is_voice(voice_id: Variant) -> bool:
 ## The take group a voice speaks from: voice_interact_a, _b or _c, or the shared pool.
 static func voice_cue(voice_id: String) -> String:
 	return SHARED_VOICE_CUE + "_" + voice_id.to_lower() if is_voice(voice_id) else SHARED_VOICE_CUE
+
+
+## A Chieftain with a chosen voice speaks first. Returns how long the other party waits before answering:
+## REPLY_DELAY, or 0 for a leader without a chosen voice, who stays quiet as before.
+static func chieftain_speaks(chieftain: Node) -> float:
+	if not is_instance_valid(chieftain) or not is_voice(chieftain.get("voice_id")):
+		return 0.0
+	chieftain.play_voice(SHARED_VOICE_CUE)
+	return REPLY_DELAY
+
+
+## The other party's answer, now or after the Chieftain's beat.
+static func reply(other: Node, delay: float, cue: String = SHARED_VOICE_CUE) -> void:
+	if not is_instance_valid(other):
+		return
+	if delay <= 0.0 or not other.is_inside_tree():
+		other.play_voice(cue)
+		return
+	other.get_tree().create_timer(delay).timeout.connect(func() -> void:
+		if is_instance_valid(other):
+			other.play_voice(cue))
 
 
 ## The voice pitch HumanUnit uses, before its small per-unit spread.
