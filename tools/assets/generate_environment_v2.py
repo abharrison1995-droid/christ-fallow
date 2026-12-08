@@ -2527,6 +2527,496 @@ def build_rock_canyon_sandstone_chips():
     return [m.build_object("rock_canyon_sandstone_chips", **STONE_AO)]
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Phase 6: the berry thicket and its seasons, the seasonal deposits and the seasonal scenery
+# ---------------------------------------------------------------------------------------------------------------------
+
+BUSH_AO = dict(max_ao_dist=0.9, ground_ao_height=0.3, ray_count=16)
+
+
+def fit_map(m, lo, hi):
+    """fit_box that also returns its mapping, so parts added afterwards land where they would have been fitted to."""
+    xs, ys, zs = zip(*m.verts)
+    src = ((min(xs), max(xs)), (min(ys), max(ys)), (min(zs), max(zs)))
+    dst = ((lo[0], hi[0]), (-hi[2], -lo[2]), (lo[1], hi[1]))
+
+    def f(v):
+        return tuple(d[0] + (c - s[0]) * (d[1] - d[0]) / (s[1] - s[0]) for c, s, d in zip(v, src, dst))
+
+    m.verts = [f(v) for v in m.verts]
+    return f
+
+
+def mushroom(m, base, h, cap_r, cap_h, stem_r, cap_mat, stem_mat, sides=6, lean=(0.0, 0.0), rot=0.0, dome=0.65):
+    """A toadstool: a tapering stem under a domed cap with a pale gill underside (6 x sides triangles).
+
+    Returns (rim, shoulder, apex) so warts can be seated on the cap.
+    """
+    bx, by, bz = base
+    tx, ty, tz = bx + lean[0] * h, by + lean[1] * h, bz + h
+
+    def ring(cx, cy, r, z, twist=0.0):
+        return [(cx + math.cos(rot + twist + j * math.tau / sides) * r, cy + math.sin(rot + twist + j * math.tau / sides) * r, z)
+                for j in range(sides)]
+
+    zr = tz - cap_h * 0.2
+    m.loft([ring(bx, by, stem_r * 1.2, bz - 0.02), ring(tx, ty, stem_r * 0.85, zr + cap_h * 0.1)], stem_mat,
+           cap_bot=False, cap_top=False)
+    rim = ring(tx, ty, cap_r, zr, 0.3)
+    shoulder = ring(tx, ty, cap_r * 0.72, zr + cap_h * dome, 0.3)
+    apex = (tx, ty, zr + cap_h)
+    gr, gs = [m._add_v(p) for p in rim], [m._add_v(p) for p in shoulder]
+    ga, gu = m._add_v(apex), m._add_v((tx, ty, zr + cap_h * 0.12))
+    mc, ms = m._midx(cap_mat), m._midx(stem_mat)
+    for j in range(sides):
+        jn = (j + 1) % sides
+        m._add_f([gr[j], gr[jn], gs[jn], gs[j]], mc)
+        m._add_f([gs[j], gs[jn], ga], mc)
+        m._add_f([gr[jn], gr[j], gu], ms)
+    return rim, shoulder, apex
+
+
+def wart(m, p, r, mat, rot=0.0):
+    """A cap wart or crystal stud: a three-sided pyramid (3 triangles)."""
+    ring = [m._add_v((p[0] + math.cos(rot + j * math.tau / 3) * r, p[1] + math.sin(rot + j * math.tau / 3) * r, p[2] - r * 0.2))
+            for j in range(3)]
+    top = m._add_v((p[0], p[1], p[2] + r * 0.7))
+    mi = m._midx(mat)
+    for j in range(3):
+        m._add_f([ring[j], ring[(j + 1) % 3], top], mi)
+
+
+def leaf(m, c, size, a, mat, tilt=0.15):
+    """One fallen leaf lying flat: a diamond of 2 triangles, its tip lifted a little."""
+    dx, dy = math.cos(a), math.sin(a)
+    px, py = -dy, dx
+    tip = m._add_v((c[0] + dx * size, c[1] + dy * size, c[2] + tilt * size))
+    back = m._add_v((c[0] - dx * size * 0.7, c[1] - dy * size * 0.7, c[2] - tilt * size * 0.3))
+    lft = m._add_v((c[0] + px * size * 0.42, c[1] + py * size * 0.42, c[2] + 0.008))
+    rgt = m._add_v((c[0] - px * size * 0.42, c[1] - py * size * 0.42, c[2] + 0.008))
+    mi = m._midx(mat)
+    m._add_f([back, rgt, tip], mi)
+    m._add_f([back, tip, lft], mi)
+
+
+def on_clump(c, r, a, e, flatten=0.72, out=1.05):
+    """A point on a leaf clump's ideal ellipsoid, toward azimuth `a` and elevation `e` (for snow and sprays above it)."""
+    return (c[0] + math.cos(a) * math.cos(e) * r * out, c[1] + math.sin(a) * math.cos(e) * r * out,
+            c[2] + math.sin(e) * r * flatten * out)
+
+
+def clump(m, c, r, mat, lit_mat, flatten=0.72, seed=0):
+    """leaf_clump that returns its own triangles, so fruit can be seated on the facets actually built."""
+    start = len(m.faces)
+    m.leaf_clump(c, r, mat, lit_mat, flatten=flatten, seed=seed)
+    tris = []
+    for idxs, _mi in m.faces[start:]:
+        pts = [Vector(m.verts[i]) for i in idxs]
+        tris += [(pts[0], pts[k], pts[k + 1]) for k in range(1, len(pts) - 1)]
+    return (Vector(c), tris)
+
+
+def seat(cl, a, e, sink, flatten=0.72):
+    """Where a ray from the clump's centre toward (`a`, `e`) leaves its facets, pulled `sink` back inside, so a berry
+    or flower set there is part-buried in the leaves instead of floating off them."""
+    c, tris = cl
+    d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e) * flatten)).normalized()
+    best = 0.0
+    for p0, p1, p2 in tris:
+        e1, e2 = p1 - p0, p2 - p0
+        h = d.cross(e2)
+        det = e1.dot(h)
+        if abs(det) < 1e-9:
+            continue
+        inv = 1.0 / det
+        sv = c - p0
+        u = sv.dot(h) * inv
+        if u < 0.0 or u > 1.0:
+            continue
+        q = sv.cross(e1)
+        v = d.dot(q) * inv
+        if v < 0.0 or u + v > 1.0:
+            continue
+        t = e2.dot(q) * inv
+        if t > best:
+            best = t
+    p = c + d * max(best - sink, 0.0)
+    return (p.x, p.y, p.z)
+
+
+BERRY_BOUNDS = ((-1.0759, -0.0199, -1.0022), (1.0044, 1.28, 0.9942))
+# slug: leaf, leaf lit, berry, berry lit, bark, wood (the shipped linear colours), material suffix, extra material,
+# and what the berry sites carry. Spring sites flower; winter frosts the whole bush; the snow variant keeps red berries.
+BERRY_SEASONS = {
+    "berry_thicket": ((0.22, 0.34, 0.095), (0.37, 0.46, 0.16), (0.5, 0.025, 0.046), (0.74, 0.082, 0.054),
+                      (0.2, 0.105, 0.056), (0.44, 0.25, 0.12), "", None, "berries"),
+    "berry_thicket_spring": ((0.3, 0.44, 0.14), (0.45, 0.55, 0.22), (0.85, 0.8, 0.82), (0.93, 0.72, 0.78),
+                             (0.2, 0.105, 0.056), (0.44, 0.25, 0.12), "", None, "flowers"),
+    "flora_berry_thicket_spring": ((0.26, 0.42, 0.11), (0.44, 0.56, 0.16), (0.86, 0.56, 0.62), (0.96, 0.74, 0.76),
+                                   (0.2, 0.105, 0.056), (0.44, 0.25, 0.12), "",
+                                   ("Mat_Blossom", (0.86, 0.56, 0.62), 0.88), "flowers"),
+    "berry_thicket_autumn": ((0.55, 0.28, 0.07), (0.72, 0.42, 0.12), (0.45, 0.05, 0.05), (0.68, 0.1, 0.08),
+                             (0.2, 0.105, 0.056), (0.44, 0.25, 0.12), "", None, "berries"),
+    "flora_berry_thicket_autumn": ((0.52, 0.24, 0.06), (0.74, 0.38, 0.08), (0.42, 0.1, 0.05), (0.66, 0.2, 0.07),
+                                   (0.2, 0.105, 0.056), (0.44, 0.25, 0.12), "", None, "berries"),
+    "berry_thicket_winter": ((0.72, 0.75, 0.8), (0.84, 0.86, 0.89), (0.78, 0.8, 0.84), (0.87, 0.88, 0.9),
+                             (0.16, 0.1, 0.07), (0.44, 0.25, 0.12), "", ("Mat_Snow", (0.86, 0.88, 0.91), 0.94), "berries"),
+    "berry_thicket_snow": ((0.454, 0.538, 0.366), (0.559, 0.622, 0.412), (0.65, 0.317, 0.332), (0.818, 0.357, 0.338),
+                           (0.44, 0.373, 0.339), (0.608, 0.475, 0.384), ".001_snow",
+                           ("Mat_Snow", (0.88, 0.9, 0.93), 0.85), "berries"),
+}
+
+
+def build_berry_thicket(slug="berry_thicket"):
+    """The BERRY_BUSH resource and sparse dressing: a rounded bramble of leaf masses on a crown of woody stems, hung
+    with clusters of berries the Chieftain picks by hand.
+
+    Every season is this same bush, fitted to the base thicket's bounds so the season layer covers it exactly; only
+    the colours change, spring sites flower, and winter adds snow on the upper masses (blossom sprays in
+    flora_berry_thicket_spring).
+    """
+    leaf_c, lit_c, berry_c, berry_lit_c, bark_c, wood_c, sfx, extra, slots = BERRY_SEASONS[slug]
+    table = {
+        "bark": ("Mat_Bark" + sfx, bark_c, 0.94), "wood": ("Mat_Wood" + sfx, wood_c, 0.94),
+        "leaf": ("Mat_Leaf" + sfx, leaf_c, 0.94), "lit": ("Mat_Leaf_Lit" + sfx, lit_c, 0.94),
+        "berry": ("Mat_Berry" + sfx, berry_c, 0.94), "berry_lit": ("Mat_Berry_Lit" + sfx, berry_lit_c, 0.94),
+    }
+    if extra:
+        table["extra"] = extra
+    m = env.EnvMesh(env.mats_from_linear(table))
+    rng = random.Random(7400)
+    for k in range(5):
+        a = k * math.tau / 5 + 0.3
+        limb(m, (0.0, 0.0, -0.04), (math.cos(a) * 0.55, math.sin(a) * 0.5, 0.42), 0.075, 0.035, "bark", segs=3,
+             end_mat="wood", seed=7401 + k)
+    clumps = []
+    for k in range(6):
+        a = k * math.tau / 6 + rng.uniform(-0.2, 0.2)
+        clumps.append(((math.cos(a) * 0.62, math.sin(a) * 0.6, 0.5 + rng.uniform(-0.05, 0.05)), 0.46 * rng.uniform(0.9, 1.1)))
+    for k in range(3):
+        a = k * math.tau / 3 + 0.5
+        clumps.append(((math.cos(a) * 0.3, math.sin(a) * 0.28, 0.86), 0.42 * rng.uniform(0.9, 1.05)))
+    clumps.append(((0.04, 0.02, 1.06), 0.36))
+    built = [clump(m, c, r, "leaf", "lit", seed=7410 + k) for k, (c, r) in enumerate(clumps)]
+    # Berry sites on the outward, upper skin of each mass: two on the low ring, one on each upper mass. Every berry is
+    # seated where its own ray leaves the mass's facets (owner review: berries set on an ideal sphere floated).
+    sites = []
+    for k, (c, r) in enumerate(clumps):
+        out = math.atan2(c[1], c[0]) if k < 9 else 2.0
+        for j in range(2 if k < 6 else 1):
+            a = out + ((j - 0.5) * 1.1 if k < 6 else 0.0) + rng.uniform(-0.25, 0.25)
+            sites.append((k, a, rng.uniform(0.1, 0.55)))
+    srng = random.Random(7420)
+    for k, a, e in sites:
+        if slots == "berries":
+            for j, (da, de) in enumerate(((0.0, 0.14), (0.2, -0.06), (-0.2, -0.08))):
+                q = seat(built[k], a + da, e + de, 0.02)
+                bipyramid(m, q, 0.1, 0.19, "berry_lit" if j == 0 else "berry", sides=4, rot=srng.uniform(0, 3))
+        else:
+            for j in range(2):
+                q = seat(built[k], a + srng.uniform(-0.25, 0.25), e + 0.1 + j * 0.15, 0.015)
+                bipyramid(m, q, 0.12, 0.06, "berry_lit" if j == 0 else "berry", sides=5, rot=srng.uniform(0, 3))
+    f = fit_map(m, *BERRY_BOUNDS)
+    erng = random.Random(7450)
+    if extra and extra[0] == "Mat_Snow":
+        deep = slug == "berry_thicket_snow"
+        for k in (6, 7, 8, 9, 0, 2, 4):
+            c, r = clumps[k]
+            m.leaf_clump(f((c[0], c[1], c[2] + r * 0.5)), r * (0.95 if deep else 0.8), "extra", "extra",
+                         flatten=0.3 if deep else 0.22, seed=7450 + k, jitter=0.2)
+    elif extra:
+        for k in range(10):
+            a = erng.uniform(0, math.tau)
+            q = f(seat(built[6 + k % 4], a, erng.uniform(0.6, 1.0), 0.015))
+            bipyramid(m, q, 0.12, 0.08, "extra", sides=5, rot=erng.uniform(0, 3))
+    return [m.build_object(slug, **BUSH_AO)]
+
+
+def build_ember_berries():
+    """Badlands, autumn: a low, domed desert shrub on a short twisted trunk, studded with clusters of ember-red
+    berries whose ripest fruit glows orange."""
+    mats = env.mats_from_linear({
+        "bark": ("Mat_Bark", (0.2, 0.105, 0.056), 0.94), "wood": ("Mat_Wood", (0.44, 0.25, 0.12), 0.94),
+        "leaf": ("Mat_Leaf", (0.22, 0.34, 0.095), 0.94),
+        "red": ("Mat_EmberRed", (0.75, 0.1, 0.03), 0.9), "hot": ("Mat_EmberHot", (0.95, 0.32, 0.08), 0.9),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7500)
+    limb(m, (0.0, 0.0, -0.05), (0.04, 0.02, 0.2), 0.11, 0.085, "bark", segs=5, seed=7501)
+    clumps = []
+    for k in range(5):
+        a = k * math.tau / 5 + 0.2
+        end = (math.cos(a) * 0.42, math.sin(a) * 0.4, 0.38)
+        limb(m, (0.04, 0.02, 0.16), end, 0.06, 0.03, "wood", segs=3, steps=2, bend=0.12, seed=7502 + k)
+        clumps.append(((end[0] * 1.05, end[1] * 1.05, 0.5 + 0.06 * (k % 2)), 0.32))
+    clumps += [((0.12, 0.08, 0.78), 0.33), ((-0.14, -0.06, 0.74), 0.3)]
+    built = [clump(m, c, r, "leaf", "leaf", flatten=0.66, seed=7510 + k) for k, (c, r) in enumerate(clumps)]
+    for k, (c, r) in enumerate(clumps):
+        out = math.atan2(c[1], c[0])
+        for j in range(2):
+            a = out + (j - 0.5) * 1.2 + rng.uniform(-0.3, 0.3)
+            e = rng.uniform(0.0, 0.6)
+            for n, (da, de) in enumerate(((0.0, 0.15), (0.22, -0.06), (-0.22, -0.08))):
+                bipyramid(m, seat(built[k], a + da, e + de, 0.018, flatten=0.66), 0.085, 0.16, "hot" if n == 0 else "red",
+                          sides=3, rot=rng.uniform(0, 3))
+    fit_box(m, (-0.6784, -0.0075, -0.663), (0.7341, 1.0093, 0.663))
+    return [m.build_object("ember_berries", **BUSH_AO)]
+
+
+def build_frostcap():
+    """Peaks, winter: frost-split slate slabs crusted with pale reindeer lichen (the food), rimed with ice needles
+    growing out of the cracks between them."""
+    mats = env.mats_from_linear({
+        "slate": ("Mat_Slate", (0.26, 0.3, 0.31), 0.94), "ice": ("Mat_Ice", (0.55, 0.72, 0.85), 0.55),
+        "lichen": ("Mat_Lichen", (0.62, 0.66, 0.58), 0.95),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7520)
+    slabs = [((-0.35, 0.25, 0.1), (0.42, 0.32, 0.12), 0.4), ((0.35, 0.18, 0.12), (0.38, 0.3, 0.14), 1.6),
+             ((0.05, -0.32, 0.09), (0.46, 0.3, 0.11), 2.6), ((-0.45, -0.32, 0.06), (0.26, 0.22, 0.08), 0.9)]
+    for k, (c, r, rot) in enumerate(slabs):
+        top = m.faceted_chunk(c, r, "slate", sides=6, rot_z=rot, bevel=0.35, jag=0.3,
+                              top_tilt=(rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15)), seed=7521 + k)
+        if k < 3:
+            tz = sum(p[2] for p in top) / len(top)
+            mound(m, (c[0] + rng.uniform(-0.08, 0.08), c[1] + rng.uniform(-0.06, 0.06), tz), r[0] * 0.62, r[1] * 0.62,
+                  0.1, "lichen", sides=6, rot=rot, seed=7530 + k, skirt=0.03)
+    for k in range(9):
+        a, d = rng.uniform(0, math.tau), rng.uniform(0.0, 0.28)
+        h = rng.uniform(0.3, 0.75) if k else 0.8
+        bipyramid(m, (math.cos(a) * d - 0.02, math.sin(a) * d + 0.02, h * 0.4 + 0.12), 0.05, h, "ice", sides=3,
+                  rot=rng.uniform(0, 3), tilt=(rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15)))
+    fit_box(m, (-0.726, -0.03, -0.6734), (0.7002, 0.8499, 0.5967))
+    return [m.build_object("frostcap", **STONE_AO)]
+
+
+def build_fairy_ring():
+    """Forest, spring: a ring of brown field mushrooms on a mossy patch, a tall parasol standing inside it."""
+    mats = env.mats_from_linear({
+        "moss": ("Mat_Moss.001", (0.25, 0.35, 0.16), 0.98), "stem": ("Mat_Stem", (0.85, 0.82, 0.7), 0.9),
+        "cap": ("Mat_BrownCap", (0.45, 0.3, 0.16), 0.9),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7540)
+    mound(m, (0.0, 0.0, 0.0), 0.95, 0.9, 0.025, "moss", sides=10, seed=7541, skirt=0.03)
+    n = 14
+    for k in range(n):
+        a = k * math.tau / n + rng.uniform(-0.12, 0.12)
+        d = 0.68 + rng.uniform(-0.06, 0.06)
+        h = rng.uniform(0.15, 0.28)
+        mushroom(m, (math.cos(a) * d, math.sin(a) * d * 0.95, 0.01), h, h * rng.uniform(0.6, 0.75), h * 0.4,
+                 0.018 + h * 0.05, "cap", "stem", sides=5, lean=(rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1)),
+                 rot=rng.uniform(0, 1))
+    mushroom(m, (0.12, -0.05, 0.01), 0.6, 0.3, 0.1, 0.035, "cap", "stem", sides=7, lean=(0.04, 0.02), dome=0.4)
+    fit_box(m, (-1.0, -0.03, -0.9262), (0.9276, 0.6215, 0.9262))
+    return [cover_object(m, "fairy_ring", keep=0.6)]
+
+
+def build_fly_agaric():
+    """Forest, autumn (no payout: it is poison): a clutch of fly agarics on a mossy hump, scarlet caps flecked with
+    white warts, from a broad old cap down to a fresh button."""
+    mats = env.mats_from_linear({
+        "moss": ("Mat_Moss.001", (0.25, 0.35, 0.16), 0.98), "stem": ("Mat_Stem", (0.85, 0.82, 0.7), 0.9),
+        "cap": ("Mat_Agaric", (0.75, 0.12, 0.08), 0.7), "wart": ("Mat_Wart", (0.9, 0.88, 0.8), 0.9),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7560)
+    mound(m, (0.0, 0.0, 0.0), 0.75, 0.72, 0.03, "moss", sides=9, seed=7561, skirt=0.03)
+    spec = [((-0.15, 0.1), 0.7, 0.3, 0.15, 0.05, 8, 10), ((0.3, -0.22), 0.5, 0.24, 0.13, 0.04, 7, 7),
+            ((0.38, 0.32), 0.34, 0.18, 0.11, 0.032, 6, 5), ((-0.45, -0.32), 0.24, 0.13, 0.09, 0.025, 6, 3),
+            ((-0.5, 0.42), 0.12, 0.08, 0.09, 0.02, 5, 2)]
+    for k, ((x, y), h, cr, ch, sr, sides, warts) in enumerate(spec):
+        rim, shoulder, apex = mushroom(m, (x, y, 0.01), h, cr, ch, sr, "cap", "stem", sides=sides,
+                                       lean=(rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08)), rot=rng.uniform(0, 1),
+                                       dome=0.75 if k < 4 else 0.95)
+        for w in range(warts):
+            j = rng.randrange(sides)
+            if w % 3 == 2:
+                a, b, t = shoulder[j], rim[j], rng.uniform(0.2, 0.5)
+            else:
+                a, b, t = apex, shoulder[j], rng.uniform(0.35, 0.95)
+            p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + 0.005)
+            wart(m, p, cr * 0.09, "wart", rot=rng.uniform(0, 3))
+    fit_box(m, (-0.8, -0.04, -0.7312), (0.7208, 0.716, 0.7312))
+    return [cover_object(m, "fly_agaric", keep=0.6)]
+
+
+def build_landmark_flint_outcrop():
+    """Ridge quarry: a weathered chalk boulder studded with black flint nodules, some knapped open to glassy edges,
+    with struck flakes in the grass. Interact stays at the origin."""
+    mats = env.mats_from_linear({
+        "rock": ("Mat_FlintRock", (0.34, 0.32, 0.29), 0.97), "dark": ("Mat_FlintRockDark", (0.22, 0.21, 0.2), 0.98),
+        "nodule": ("Mat_FlintNodule", (0.18, 0.2, 0.23), 0.62), "edge": ("Mat_FlintEdge", (0.62, 0.7, 0.72), 0.45),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7580)
+    m.faceted_chunk((0.1, 0.05, -0.2), (0.82, 0.44, 0.2), "dark", sides=7, bevel=0.4, jag=0.25, seed=7581)
+    m.faceted_chunk((-0.05, 0.0, 0.08), (0.76, 0.42, 0.34), "rock", sides=8, bevel=0.48, jag=0.28, rot_z=0.15,
+                    top_tilt=(0.08, 0.0), seed=7582)
+    for k in range(7):
+        a = k * math.tau / 7 + rng.uniform(-0.3, 0.3)
+        e = rng.uniform(0.15, 0.7)
+        c = (-0.05 + math.cos(a) * math.cos(e) * 0.6, math.sin(a) * math.cos(e) * 0.33, 0.1 + math.sin(e) * 0.3)
+        m.faceted_chunk(c, (rng.uniform(0.15, 0.22), rng.uniform(0.12, 0.17), rng.uniform(0.09, 0.13)), "nodule",
+                        top_mat="edge" if k % 2 == 0 else "nodule", sides=5, bevel=0.45, jag=0.35, rot_z=a, seed=7590 + k)
+    for k in range(5):
+        a, d = rng.uniform(0, math.tau), rng.uniform(0.85, 1.05)
+        bipyramid(m, (math.cos(a) * d * 0.8, math.sin(a) * d * 0.5, 0.0), 0.12, 0.05, "edge" if k % 2 else "nodule",
+                  sides=3, rot=rng.uniform(0, 3))
+    fit_box(m, (-0.8, -0.34, -0.42), (0.74, 0.52, 0.42))
+    return [m.build_object("landmark_flint_outcrop", **STONE_AO), env.add_empty("Interact", gltf_point((0.0, 0.0, 0.0)))]
+
+
+def build_clay_pit():
+    """Marsh: a shallow pit dug into the bank, its rim trampled mud, its floor wet clay with a seep of water, and cut
+    clay blocks stacked at the lip ready to carry."""
+    mats = env.mats_from_linear({
+        "clay": ("Mat_Clay", (0.55, 0.28, 0.16), 0.98), "mud": ("Mat_Mud", (0.32, 0.22, 0.14), 0.98),
+        "water": ("Mat_Water", (0.3, 0.38, 0.4), 0.4),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7600)
+    sides = 10
+    ang = [(j + rng.uniform(-0.2, 0.2)) * math.tau / sides for j in range(sides)]
+    prof = [1.0 + rng.uniform(-0.1, 0.08) for _ in ang]
+
+    def ring(r, z, jit=0.0):
+        return [(math.cos(a) * r * p, math.sin(a) * r * p * 0.95, z + rng.uniform(-jit, jit)) for a, p in zip(ang, prof)]
+
+    inner = ring(0.56, -0.01, 0.01)
+    m.loft([ring(0.92, -0.04), ring(0.74, 0.07, 0.015), inner], "mud", cap_bot=False, cap_top=False)
+    floor = [m._add_v(p) for p in inner]
+    centre = m._add_v((0.05, 0.0, -0.06))
+    for j in range(sides):
+        m._add_f([floor[j], floor[(j + 1) % sides], centre], m._midx("clay"))
+    seep = [m._add_v((-0.2 + math.cos(j * math.tau / 6) * 0.17, 0.15 + math.sin(j * math.tau / 6) * 0.13, -0.03))
+            for j in range(6)]
+    sc = m._add_v((-0.2, 0.15, -0.03))
+    for j in range(6):
+        m._add_f([seep[j], seep[(j + 1) % 6], sc], m._midx("water"))
+    for k, (c, r, rot) in enumerate((((0.56, -0.36, 0.12), (0.17, 0.12, 0.1), 0.4), ((0.68, -0.12, 0.11), (0.16, 0.12, 0.09), 1.2),
+                                      ((0.6, -0.25, 0.31), (0.15, 0.11, 0.09), 0.9), ((-0.05, -0.2, -0.02), (0.18, 0.13, 0.05), 2.0),
+                                      ((0.15, 0.28, -0.02), (0.14, 0.1, 0.04), 0.3))):
+        m.faceted_chunk(c, r, "clay", sides=5, bevel=0.18 if k < 3 else 0.4, jag=0.12, rot_z=rot, seed=7610 + k)
+    fit_box(m, (-0.95, -0.03, -0.8774), (0.8559, 0.4, 0.8774))
+    return [m.build_object("clay_pit", **STONE_AO)]
+
+
+def build_ochre_seam():
+    """Canyon quarry: a dark slate boulder split along a seam of red ochre, with crumbly pigment spilled at its foot."""
+    mats = env.mats_from_linear({
+        "slate": ("Mat_Slate", (0.26, 0.3, 0.31), 0.94), "ochre": ("Mat_Ochre.001", (0.8, 0.45, 0.12), 0.95),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7620)
+    m.faceted_chunk((0.0, 0.0, 0.3), (0.74, 0.58, 0.32), "slate", sides=7, bevel=0.22, jag=0.25, top_tilt=(0.05, -0.04),
+                    seed=7621)
+    m.faceted_chunk((0.03, 0.01, 0.66), (0.62, 0.5, 0.07), "ochre", sides=7, bevel=0.3, jag=0.2, seed=7622)
+    m.faceted_chunk((0.06, 0.03, 0.9), (0.5, 0.4, 0.2), "slate", top_mat="ochre", sides=6, bevel=0.25, jag=0.25,
+                    rot_z=0.3, top_tilt=(-0.1, 0.06), seed=7623)
+    for k in range(5):
+        a = -0.6 + k * 0.45 + rng.uniform(-0.1, 0.1)
+        m.faceted_chunk((math.cos(a) * 0.82, math.sin(a) * 0.68, 0.04), (0.11, 0.09, 0.06), "ochre", sides=5, bevel=0.5,
+                        jag=0.35, rot_z=rng.uniform(0, 3), seed=7630 + k)
+    for k in range(3):
+        a = 2.2 + k * 0.9
+        m.faceted_chunk((math.cos(a) * 0.85, math.sin(a) * 0.7, 0.03), (0.12, 0.08, 0.04), "slate", sides=5, bevel=0.5,
+                        seed=7640 + k)
+    fit_box(m, (-0.9609, 0.0, -0.7297), (0.8158, 1.13, 0.7194))
+    return [m.build_object("ochre_seam", **STONE_AO)]
+
+
+def build_salt_pan():
+    """Shore: a dried brine flat inside a mud rim, its crust cracked into raised salt plates around a last pool of
+    brine, with salt pinnacles where it dried first."""
+    mats = env.mats_from_linear({
+        "salt": ("Mat_Salt", (0.92, 0.9, 0.86), 0.9), "brine": ("Mat_Brine", (0.55, 0.65, 0.66), 0.4),
+        "mud": ("Mat_Mud", (0.32, 0.22, 0.14), 0.98),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7650)
+    mound(m, (0.0, 0.0, 0.0), 0.95, 0.9, 0.035, "mud", sides=9, seed=7651, skirt=0.03)
+    crust = [m._add_v((math.cos(j * math.tau / 11) * 0.78 * (1.0 + rng.uniform(-0.08, 0.06)),
+                       math.sin(j * math.tau / 11) * 0.74 * (1.0 + rng.uniform(-0.08, 0.06)), 0.03)) for j in range(11)]
+    cc = m._add_v((0.0, 0.0, 0.04))
+    for j in range(11):
+        m._add_f([crust[j], crust[(j + 1) % 11], cc], m._midx("salt"))
+    plates = scatter(7652, 7, 0.55, 0.52, 0.36, avoid=[(0.05, -0.05)])
+    for k, (x, y) in enumerate(plates):
+        m.faceted_chunk((x, y, 0.05), (rng.uniform(0.2, 0.26), rng.uniform(0.17, 0.22), 0.022), "salt", sides=5,
+                        bevel=0.55, jag=0.25, rot_z=rng.uniform(0, 3), seed=7660 + k)
+    pool = [m._add_v((0.05 + math.cos(j * math.tau / 7) * 0.2 * (1.0 + rng.uniform(-0.15, 0.1)),
+                      -0.05 + math.sin(j * math.tau / 7) * 0.17, 0.05)) for j in range(7)]
+    pc = m._add_v((0.05, -0.05, 0.05))
+    for j in range(7):
+        m._add_f([pool[j], pool[(j + 1) % 7], pc], m._midx("brine"))
+    for k, (x, y) in enumerate(plates[:3]):
+        m.faceted_chunk((x + 0.04, y, 0.17), (0.06, 0.05, 0.17), "salt", sides=4, bevel=0.5, jag=0.4, rot_z=k,
+                        seed=7680 + k)
+    fit_box(m, (-1.0, -0.02, -0.9262), (0.901, 0.374, 0.9262))
+    return [cover_object(m, "salt_pan", keep=0.6)]
+
+
+def build_blossom_thicket():
+    """Forest, spring: a blackthorn in flower, three dark stems lifting a crown of pink and white blossom over a few
+    leaves."""
+    mats = env.mats_from_linear({
+        "blossom": ("Mat_Blossom", (0.84, 0.58, 0.64), 0.95), "light": ("Mat_BlossomLight", (0.94, 0.8, 0.84), 0.94),
+        "leaf": ("Mat_ShrubLeaf", (0.24, 0.4, 0.17), 0.96), "branch": ("Mat_BlossomBranch", (0.26, 0.16, 0.09), 0.97),
+    })
+    m = env.EnvMesh(mats)
+    rng = random.Random(7700)
+    tops = [(-0.3, 0.05, 1.05), (0.1, -0.05, 1.25), (0.35, 0.08, 0.95)]
+    for k, t in enumerate(tops):
+        limb(m, (0.02 * k, 0.0, -0.05), t, 0.055, 0.025, "branch", segs=3, steps=2, bend=0.08, seed=7701 + k)
+    m.leaf_clump((-0.25, 0.08, 0.72), 0.22, "leaf", "leaf", flatten=0.7, seed=7710)
+    m.leaf_clump((0.3, -0.06, 0.66), 0.2, "leaf", "leaf", flatten=0.7, seed=7711)
+    built = [clump(m, (t[0], t[1], t[2] + 0.05), 0.3 if k == 1 else 0.26, "blossom", "light", flatten=0.75, seed=7720 + k)
+             for k, t in enumerate(tops)]
+    for k in range(8):
+        q = seat(built[k % 3], rng.uniform(0, math.tau), rng.uniform(-0.2, 0.7), 0.012, flatten=0.75)
+        bipyramid(m, q, 0.06, 0.05, "light", sides=5, rot=rng.uniform(0, 3))
+    fit_box(m, (-0.46, -0.0536, -0.2735), (0.4786, 1.455, 0.234))
+    return [m.build_object("blossom_thicket", **BUSH_AO)]
+
+
+def build_snow_drifts():
+    """Peaks and ridge, winter: wind-packed drifts, each a long whaleback whose crest leans to a steep lee face."""
+    m = env.EnvMesh(env.mats_from_linear({"snow": ("Mat_Snow", (0.88, 0.9, 0.93), 0.85)}))
+    for k, (x, y, rx, ry, h, rot) in enumerate(((-1.6, -0.25, 1.15, 0.72, 0.6, 0.1), (0.05, 0.38, 1.25, 0.8, 0.68, -0.08),
+                                               (1.65, 0.15, 1.1, 0.7, 0.62, 0.05), (-0.75, 0.75, 0.5, 0.3, 0.25, 0.3),
+                                               (0.9, -0.75, 0.45, 0.28, 0.2, -0.2))):
+        mound(m, (x, y, 0.0), rx, ry, h, "snow", sides=10 if k < 3 else 7, rot=rot, peak=(rx * 0.35, 0.0),
+              seed=7740 + k, skirt=0.05)
+    fit_box(m, (-2.701, 0.0, -1.1969), (2.8227, 0.6923, 1.1598))
+    return [cover_object(m, "snow_drifts", keep=0.5)]
+
+
+def build_leaf_drift_line():
+    """Forest, autumn: fallen leaves banked by the wind into a low windrow, loose leaves strewn along its crest."""
+    m = env.EnvMesh(env.mats_from_linear({
+        "litter": ("Mat_LeafLitter", (0.42, 0.22, 0.07), 0.97), "light": ("Mat_LeafLight", (0.6, 0.34, 0.1), 0.96),
+        "dark": ("Mat_LeafDark", (0.28, 0.14, 0.06), 0.98),
+    }))
+    rng = random.Random(7760)
+
+    def section(u):
+        w = 0.2 * math.sin(math.pi * (0.08 + 0.84 * u)) + 0.03
+        return -0.9 + 1.8 * u, 0.04 * math.sin(u * 5.0), w, 0.09 * math.sin(math.pi * (0.05 + 0.9 * u)) + 0.01
+
+    rings = []
+    for i in range(8):
+        x, yc, w, h = section(i / 7)
+        rings.append([(x, yc - w, -0.03), (x, yc - w * 0.4, h * 0.85), (x, yc + w * 0.3, h), (x, yc + w, -0.03)])
+    m.loft(rings, "litter", cap_bot=False, cap_top=False, closed_ring=False)
+    for k in range(24):
+        x, yc, w, h = section(rng.uniform(0.06, 0.94))
+        y, z = yc + rng.uniform(-0.5, 0.4) * w, h * 0.9 + 0.012
+        leaf(m, (x, y, z), rng.uniform(0.08, 0.12), rng.uniform(0, math.tau), "light" if k % 3 else "dark")
+    fit_box(m, (-0.9009, -0.0406, -0.2), (0.9012, 0.0993, 0.2))
+    return [cover_object(m, "leaf_drift_line", keep=0.6)]
+
+
 BUILDERS = {
     "flora_valley_oak": build_flora_valley_oak,
     "rock_peaks_frost_chert": build_rock_peaks_frost_chert,
@@ -2583,6 +3073,20 @@ BUILDERS = {
     "flora_valley_willow_sedge": build_flora_valley_willow_sedge,
     "rock_badlands_cooled_lava": build_rock_badlands_cooled_lava,
     "rock_canyon_sandstone_chips": build_rock_canyon_sandstone_chips,
+    # Phase 6 (all but the base thicket live in environment/seasonal/)
+    "berry_thicket": build_berry_thicket,
+    **{slug: (lambda s=slug: build_berry_thicket(s)) for slug in BERRY_SEASONS if slug != "berry_thicket"},
+    "ember_berries": build_ember_berries,
+    "frostcap": build_frostcap,
+    "fairy_ring": build_fairy_ring,
+    "fly_agaric": build_fly_agaric,
+    "landmark_flint_outcrop": build_landmark_flint_outcrop,
+    "clay_pit": build_clay_pit,
+    "ochre_seam": build_ochre_seam,
+    "salt_pan": build_salt_pan,
+    "blossom_thicket": build_blossom_thicket,
+    "snow_drifts": build_snow_drifts,
+    "leaf_drift_line": build_leaf_drift_line,
 }
 # The seasonal pines live in environment/seasonal/.
 SUBDIR = {slug: "seasonal" for slug in SEASONAL_PINES}
@@ -2591,7 +3095,9 @@ PHASE1 = list(BUILDERS)[3:15]
 PHASE2 = list(BUILDERS)[15:21]
 PHASE3 = list(BUILDERS)[21:32] + ["rock_peaks_frost_chert"]
 PHASE4 = ["flora_valley_oak"] + list(BUILDERS)[32:44]
-PHASE5 = list(BUILDERS)[44:]
+PHASE5 = list(BUILDERS)[44:56]
+PHASE6 = list(BUILDERS)[56:]
+SUBDIR.update({slug: "seasonal" for slug in PHASE6 if slug != "berry_thicket"})
 
 
 def main() -> None:
