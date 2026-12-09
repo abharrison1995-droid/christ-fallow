@@ -1295,7 +1295,7 @@ const BUILDINGS := {
 		"collider_size": Layout.FISH_WEIR_COLLIDER,
 	},
 	"WEAPON_BENCH": {
-		"name": "Weapon Crafting Station",
+		"name": "Weapon Bench",
 		"desc": "Craft Wooden Clubs, Stone Spears, Wood Shields and Hide Wraps by hand. Interact with the completed station to work at it.",
 		"costs": {"wood": 6, "stone": 4},
 		"build_time": 5.0,
@@ -1305,7 +1305,7 @@ const BUILDINGS := {
 		"collider_size": Vector3(2.2, 0.9, 1.3),
 	},
 	"CRAFTING_PIT": {
-		"name": "Flint-Knapping & Crafting Pit",
+		"name": "Crafting Pit",
 		"desc": "Queue basic and advanced gear for a Crafter and unlock higher Stone Age Gear Tiers.",
 		"costs": {"wood": 12, "stone": 14, "flint": 4},
 		"build_time": 9.0,
@@ -1314,7 +1314,7 @@ const BUILDINGS := {
 		"radius": 2.3,
 	},
 	"WEAPON_RACK": {
-		"name": "Weapon & Armor Rack",
+		"name": "Gear Rack",
 		"desc": "Warriors visit here to automatically equip the best crafted gear for their class.",
 		"costs": {"wood": 10, "stone": 4},
 		"build_time": 5.0,
@@ -1369,7 +1369,7 @@ const BUILDINGS := {
 		"radius": 3.4,
 	},
 	"PALISADE_WALL": {
-		"name": "Log Palisade",
+		"name": "Palisade",
 		"desc": "Sturdy sharpened-log fortification that blocks and slows hostile raiders.",
 		"costs": {"wood": 10, "stone": 4},
 		"build_time": 4.5,
@@ -1379,7 +1379,7 @@ const BUILDINGS := {
 		"collider_size": Vector3(3.2, 2.2, 0.5),
 	},
 	"STANDING_STONE_GATE": {
-		"name": "Standing-Stone Gate",
+		"name": "Stone Gate",
 		"desc": "Two standing stones define a walkable opening in your defences.",
 		"costs": {"stone": 18, "wood": 4, "highland_stone": 1},
 		"build_time": 11.0,
@@ -1388,7 +1388,7 @@ const BUILDINGS := {
 		"radius": 2.1,
 	},
 	"WATCHTOWER": {
-		"name": "Lookout Watchtower",
+		"name": "Watchtower",
 		"desc": "Elevated wooden tower that automatically fires Stone Age arrows at nearby enemies.",
 		"costs": {"wood": 20, "stone": 10, "flint": 6, "highland_stone": 1},
 		"build_time": 11.0,
@@ -1398,7 +1398,7 @@ const BUILDINGS := {
 		"collider_size": Vector3(2.65, 3.02, 2.28),
 	},
 	"BARRACKS": {
-		"name": "Tribal Barracks",
+		"name": "Training Hall",
 		"desc": "Training grounds where Trainees and idle Guards practice Close-Quarters & Ranged skills (up to Rank V).",
 		"costs": {"wood": 18, "stone": 12, "hide": 4},
 		"build_time": 9.0,
@@ -1407,7 +1407,7 @@ const BUILDINGS := {
 		"radius": 2.5,
 	},
 	"SHAMAN_SHACK": {
-		"name": "Shaman's Healing Shack",
+		"name": "Healing Shack",
 		"desc": "Sacred medicine tent where wounded tribesfolk recover and subdued feral captives are healed, fed, and won over (2 captive beds).",
 		"costs": {"wood": 12, "stone": 8},
 		"build_time": 8.0,
@@ -1416,7 +1416,7 @@ const BUILDINGS := {
 		"radius": 2.2,
 	},
 	"ARENA_PIT": {
-		"name": "Blood-Pit Arena",
+		"name": "Trial Arena",
 		"desc": "Sunken fighting pit where your Chieftain or chosen tribesfolk battle beasts and champions for XP, resources, and masterwork gear. Defeated tribesfolk are knocked out and must recover.",
 		"costs": {"wood": 24, "stone": 20, "bone": 8, "heartwood": 2},
 		"build_time": 10.0,
@@ -1425,7 +1425,7 @@ const BUILDINGS := {
 		"radius": 5.8,
 	},
 	"OUTPOST": {
-		"name": "Regional Outpost",
+		"name": "Outpost",
 		"desc": "Built at an authored outpost site to store regional goods and dispatch porters home. Raiders destroy stored goods if it falls.",
 		"costs": {"wood": 28, "stone": 14},
 		"build_time": 10.0,

@@ -37,7 +37,7 @@ static func update_weapon_bench_prompt(p, leader: Node3D) -> void:
 		p._weapon_bench_prompt.outline_size = 9
 		p.add_child(p._weapon_bench_prompt)
 	p._weapon_bench_prompt.global_position = bench.global_position + Vector3.UP * 1.9
-	p._weapon_bench_prompt.text = "[%s] Weapon Crafting Station" % Preferences.keybind_text("interact")
+	p._weapon_bench_prompt.text = "[%s] Weapon Bench" % Preferences.keybind_text("interact")
 	p._weapon_bench_prompt.show()
 
 
@@ -215,9 +215,9 @@ static func try_interact_or_harvest(p) -> void:
 				if u.has_method("apply_field_aid") and u.apply_field_aid():
 					u.play_voice("voice_interact")
 					p._play_ui_sfx("ui_click", 0.04)
-					GameState.push_log("Applied field aid to %s (+20s). Build a Shaman's Healing Shack ([B]) so they can recover!" % str(u.get("unit_name")), "warning")
+					GameState.push_log("Applied field aid to %s (+20s). Build a Healing Shack ([B]) so they can recover!" % str(u.get("unit_name")), "warning")
 				else:
-					GameState.push_log("%s needs a constructed Shaman's Healing Shack ([B]) to recover!" % str(u.get("unit_name")), "warning")
+					GameState.push_log("%s needs a constructed Healing Shack ([B]) to recover!" % str(u.get("unit_name")), "warning")
 			return
 
 	if try_livestock_interaction(p):

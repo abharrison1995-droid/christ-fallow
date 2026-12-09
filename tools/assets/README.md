@@ -40,12 +40,20 @@ foreach ($entry in 'project.godot', 'icon.svg', 'icon.svg.import', 'assets', 'sc
 }
 ```
 
+### Rebuild the starter buildings
+
+Use the approved starter generator for the Sleeping Hut, Storage Mound and Tribal Campfire. Give it the directory containing the existing four-stage GLBs and a separate output directory. The generator carries the stage hierarchy, dressing kits and runtime anchors into the rebuilt files.
+
+```powershell
+.\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_starter_buildings.py -ScriptArgs @('--source', $stagedBuildings, '--output', $out)
+```
+
 ## Settlement triangle cap
 
 The owner set a hard maximum of **1,300 triangles**, inclusive, for new and reworked settlement and building assets. Measure the highest-detail mesh as follows.
 
 - For a settlement prop or independently spawned festival module, count all renderable triangles in one instance.
-- For a building, count the active damage stage and any shared geometry, plus the heaviest lineage dressing kit and the largest stock state that can appear at the same time. Check Intact, Damaged, Critical and Rubble independently.
+- For a building, count the active damage stage and any shared geometry, plus the heaviest lineage dressing kit and the largest stock state that can appear at the same time. Include geometry the game adds to the building, such as crops, smoke, terrain skirts and status bars. Check Intact, Damaged, Critical and Rubble independently.
 - Count renderable meshes that also supply collision. Exclude collision-only shapes and empty marker nodes. Record the full-file triangle count and file size alongside the visible count for load planning.
 
 Before promoting staged exports, run the strict checker with the appropriate option. Pass an option once per file when checking a batch.
@@ -98,7 +106,7 @@ The budgets come from the published GLBs in `assets/models/` and the approved bl
 
 ### Triangle budgets
 
-**Confirmed by the owner on 24 November 2026**, including the 6,000-triangle ceiling for signature landmarks. Counts are for the whole GLB unless the row says otherwise. Godot generates distance LODs on import. Hand-made LODs are only added if the S1 spike shows they are needed.
+**Historical O0 budgets confirmed on 24 November 2026**, including the 6,000-triangle ceiling for signature landmarks. For settlement and building production exports, apply the [current 1,300-triangle cap](#settlement-triangle-cap). Counts are for the whole GLB unless the row says otherwise. Godot generates distance LODs on import. Hand-made LODs are only added if the S1 spike shows they are needed.
 
 | Asset | Budget | Measured today |
 | --- | --- | --- |
@@ -451,9 +459,9 @@ Invoke-FallowCheck verify_valley_assets.gd -Source $staged -Resolution 1280x720 
 
 The command exports `buildings/river_fish_weir_stages.glb` under the supplied model directory. Two Blender 4.5.16 exports matched byte for byte. The weir verifier saves `weir-blueprint.png` and `weir-fishing.png`. The valley asset verifier shows all four silhouettes in the last row of `valley-buildings.png`. [Verification commands](../../docs/archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
-## Blood-Pit Arena
+## Trial Arena
 
-The Arena uses a 10.5 m rammed-sand floor with entrances on local `+Z` and `−Z`, faction-colored hide bindings, and four corner braziers. Damage bends posts, removes rails, and scorches the central inlay. The critical stage keeps smouldering embers. Rubble shows fallen wood and cold stone. [Production model](../../assets/models/buildings/arena_pit_stages.glb) · [10C-3 result](../../docs/archive/pre-v1/ROADMAP.md#10c-3-blood-pit-arena)
+The Arena uses a 10.5 m rammed-sand floor with entrances on local `+Z` and `−Z`, faction-colored hide bindings, and four corner braziers. Damage lowers posts and removes rails. The critical stage keeps smouldering embers. Rubble shows fallen wood and cold stone. [Production model](../../assets/models/buildings/building_arena_pit_o9_stages.glb) · [Fallback model](../../assets/models/buildings/arena_pit_stages.glb) · [10C-3 result](../../docs/archive/pre-v1/ROADMAP.md#10c-3-blood-pit-arena)
 
 ```powershell
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_arena_pit.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
@@ -462,4 +470,4 @@ Invoke-FallowCheck verify_glb_assets.gd -Source $staged -Resolution 1600x900 -Qu
 Invoke-FallowCheck verify_arena_trials.gd -Source $staged -Resolution 1280x720 -QuitAfter 1800
 ```
 
-Two Blender 4.5.16 exports matched byte for byte. Review `arena_pit.png` for all four stages. The Arena verifier places the rotated model via the Build drawer, starts a bout via the Arena drawer, and checks the entrance, brazier pulse, and damaged ring after warm and cold loads. [Generator](generate_arena_pit.py) · [Arena verifier](../../scripts/tools/verify_arena_trials.gd)
+The commands above reproduce the original export and review. The approved Prehistoric V2 revision peaks at 1,260 triangles with all four flames. The Batch 5 fixture checks Build placement, both Arena entrances, bout start and end, brazier pulses and warm reload. [Batch 5 review](../../docs/design/SETTLEMENT_ASSET_OVERHAUL.md#batch-5-ritual-arena-and-flight-review) · [Original generator](generate_arena_pit.py) · [Arena verifier](../../scripts/tools/verify_arena_trials.gd)

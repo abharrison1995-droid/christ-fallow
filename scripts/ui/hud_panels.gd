@@ -1252,13 +1252,14 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Open [B] Build, select Tribal Campfire, then [LMB] click clear ground to light it."
 		hud._tutorial_progress.text = "[%s] Open [B] Build & light Tribal Campfire" % ("x" if founded else " ")
 	elif cur == 3:
+		var hut_name: String = GameData.BUILDINGS["SLEEPING_HUT"]["name"]
 		var has_hut: bool = not GameState.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
 		var has_shack: bool = not GameState.get_faction_buildings(0, "SHAMAN_SHACK", true).is_empty()
 		var lvl: int = PerkSystem.get_level(GameState.factions[0])
-		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Build a Sleeping Hut and Shaman's Healing Shack ([B]) and reach Tribal Level 2."
-		hud._tutorial_progress.text = "%s First weapon  %s Sleeping Hut  %s Healing Shack\n%s Tribal Level %d/2" % [
+		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Build a %s and Healing Shack ([B]) and reach Tribal Level 2." % hut_name
+		hud._tutorial_progress.text = "%s First weapon  %s %s  %s Healing Shack\n%s Tribal Level %d/2" % [
 			"[x]" if AwakeningGuide.has_opening_weapon(GameState) else "[ ]",
-			"[x]" if has_hut else "[ ]",
+			"[x]" if has_hut else "[ ]", hut_name,
 			"[x]" if has_shack else "[ ]",
 			"[x]" if lvl >= AwakeningGuide.FERAL_UNLOCK_LEVEL else "[ ]",
 			mini(lvl, 2),

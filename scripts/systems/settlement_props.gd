@@ -184,6 +184,8 @@ static func _add_contents(prop: Node3D, water: bool) -> void:
 		disk.top_radius = 0.14
 		disk.bottom_radius = 0.14
 		disk.height = 0.018
+		disk.radial_segments = 10
+		disk.rings = 0
 		mesh.mesh = disk
 		mesh.position.y = 0.21
 	else:

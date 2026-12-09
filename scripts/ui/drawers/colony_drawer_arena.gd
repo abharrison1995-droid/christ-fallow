@@ -41,12 +41,12 @@ static func _populate_arena_card(drawer: VBoxContainer, _f0: Dictionary) -> void
 		vb.add_theme_constant_override("separation", 8)
 		card.add_child(vb)
 
-		var hdr := Look.label("Blood-Pit Arena", &"SectionTitle", 20)
+		var hdr := Look.label("Trial Arena", &"SectionTitle", 20)
 		vb.add_child(hdr)
 
 		var lock_reason: String = GameState.get_building_lock_reason(0, "ARENA_PIT")
 		var desc := Look.label(
-			"Unlock the Blood-Pit Arena at Tribal Level 3 + Barracks Drillmasters ([K] Perks) and build it in [B] Build (Defences) to host Chieftain Trials and Warband Exhibitions.",
+			"Unlock the Trial Arena at Tribal Level 3 + Barracks Drillmasters ([K] Perks) and build it in [B] Build (Defences) to host Chieftain Trials and Warband Exhibitions.",
 			&"QuietLabel",
 			14
 		)
@@ -106,7 +106,7 @@ static func _populate_arena_card(drawer: VBoxContainer, _f0: Dictionary) -> void
 	setup_vb.add_theme_constant_override("separation", 8)
 	setup_card.add_child(setup_vb)
 
-	var setup_hdr := Look.label("Blood-Pit Arena · Bout Setup", &"SectionTitle", 19)
+	var setup_hdr := Look.label("Trial Arena · Bout Setup", &"SectionTitle", 19)
 	setup_vb.add_child(setup_hdr)
 
 	var mode_row := HBoxContainer.new()

@@ -118,7 +118,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 3,
 		"min_level": 2,
 		"requires": "CALL_OF_THE_HEARTH",
-		"desc": "Barracks training XP rises by 50%/100%/150%.",
+		"desc": "Training Hall XP rises by 50%/100%/150%.",
 	},
 	"BATTLE_VETERANS": {
 		"branch": "KINSHIP",

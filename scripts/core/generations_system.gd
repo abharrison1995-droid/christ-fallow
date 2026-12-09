@@ -555,7 +555,7 @@ static func _household_title(hid: int, hut_num: int, members: Array) -> String:
 		var head: Node = members[0]
 		var prefix := ("Hut %d · " % hut_num) if hut_num > 0 else "Kin · "
 		return "%s%s's Household" % [prefix, str(head.unit_name)]
-	return "Sleeping Hut %d" % maxi(1, hut_num)
+	return "%s %d" % [GameData.BUILDINGS["SLEEPING_HUT"]["name"], maxi(1, hut_num)]
 
 
 static func family_summary(state: Node, unit: Node) -> Dictionary:

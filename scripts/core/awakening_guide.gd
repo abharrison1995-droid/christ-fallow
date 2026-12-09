@@ -10,7 +10,7 @@ const FERAL_UNLOCK_LEVEL := 2
 
 const STEP_LOGS := {
 	1: "Guide 1/5 complete! Press [B] Build to light your Tribal Campfire.",
-	2: "Guide 2/5 complete! Build a Weapon Crafting Station to craft your first weapon, then set up camp.",
+	2: "Guide 2/5 complete! Build a Weapon Bench to craft your first weapon, then set up camp.",
 	3: "Guide 3/5 complete! Camp established & Level 2 reached — discover a roaming feral nearby!",
 	4: "Guide 4/5 complete! Assign your new follower's role ([C]) and practice combat & warband orders.",
 }
@@ -188,6 +188,7 @@ static func get_objective_target(state) -> Dictionary:
 				result["highlight_place_action"] = true
 				result["hint"] = "Open [B] Build -> Tribal Campfire -> [LMB] Place"
 		3:
+			var hut_name: String = GameData.BUILDINGS["SLEEPING_HUT"]["name"]
 			var pending_hut: Node3D = find_pending_building(state, "SLEEPING_HUT", ref_pos)
 			var pending_shack: Node3D = find_pending_building(state, "SHAMAN_SHACK", ref_pos)
 			var has_hut: bool = not state.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
@@ -200,33 +201,33 @@ static func get_objective_target(state) -> Dictionary:
 				if not benches.is_empty():
 					var bench: Node3D = benches[0]
 					result["position"] = bench.global_position
-					result["hint"] = "Use [%s] at the Weapon Crafting Station. Craft a Wooden Club or Stone Spear, then equip it in the Armory." % interact
+					result["hint"] = "Use [%s] at the Weapon Bench. Craft a Wooden Club or Stone Spear, then equip it in the Armory." % interact
 				elif pending_bench != null:
 					result["position"] = pending_bench.global_position
-					result["hint"] = "Approach the Weapon Crafting Station blueprint and press [%s] to Help Build." % interact
+					result["hint"] = "Approach the Weapon Bench blueprint and press [%s] to Help Build." % interact
 				else:
 					result["position"] = _find_clear_build_spot(state, camp_pos, "WEAPON_BENCH")
 					result["highlight_building"] = "WEAPON_BENCH"
 					if in_build_mode and bp_type == "WEAPON_BENCH":
-						result["hint"] = "Left-click [LMB] clear ground to place the Weapon Crafting Station."
+						result["hint"] = "Left-click [LMB] clear ground to place the Weapon Bench."
 					else:
 						result["highlight_hud"] = "BUILD"
 						result["highlight_place_action"] = true
-						result["hint"] = "Open Build [%s], then choose Craft & faith → Weapon Crafting Station." % preferences.keybind_text("build_drawer")
+						result["hint"] = "Open Build [%s], then choose Craft & faith → Weapon Bench." % preferences.keybind_text("build_drawer")
 			elif pending_hut != null:
 				result["position"] = pending_hut.global_position
 				result["has_position"] = true
-				result["hint"] = "Approach your Sleeping Hut blueprint and press [E] to Help Build"
+				result["hint"] = "Approach your %s blueprint and press [E] to Help Build" % hut_name
 			elif not has_hut:
 				result["position"] = _find_clear_build_spot(state, camp_pos, "SLEEPING_HUT")
 				result["has_position"] = true
 				result["highlight_building"] = "SLEEPING_HUT"
 				if in_build_mode and bp_type == "SLEEPING_HUT":
-					result["hint"] = "Left-click [LMB] clear ground near camp to place the Sleeping Hut"
+					result["hint"] = "Left-click [LMB] clear ground near camp to place the %s" % hut_name
 				else:
 					result["highlight_hud"] = "BUILD"
 					result["highlight_place_action"] = true
-					result["hint"] = "Open [B] Build -> Sleeping Hut -> [LMB] Place near camp"
+					result["hint"] = "Open [B] Build -> %s -> [LMB] Place near camp" % hut_name
 			elif pending_shack != null:
 				result["position"] = pending_shack.global_position
 				result["has_position"] = true
@@ -236,11 +237,11 @@ static func get_objective_target(state) -> Dictionary:
 				result["has_position"] = true
 				result["highlight_building"] = "SHAMAN_SHACK"
 				if in_build_mode and bp_type == "SHAMAN_SHACK":
-					result["hint"] = "Left-click [LMB] clear ground near camp to place the Shaman's Healing Shack"
+					result["hint"] = "Left-click [LMB] clear ground near camp to place the Healing Shack"
 				else:
 					result["highlight_hud"] = "BUILD"
 					result["highlight_place_action"] = true
-					result["hint"] = "Open [B] Build -> Shaman's Healing Shack -> [LMB] Place near camp"
+					result["hint"] = "Open [B] Build -> Healing Shack -> [LMB] Place near camp"
 			else:
 				var gather_lvl: Dictionary = find_gather_target(state, ref_pos)
 				var res_lvl: Node3D = gather_lvl.get("node") as Node3D
@@ -260,7 +261,7 @@ static func get_objective_target(state) -> Dictionary:
 			elif subdued != null:
 				result["position"] = subdued.global_position
 				result["has_position"] = true
-				result["hint"] = "Press [E] near the subdued feral to carry them to your Shaman's Healing Shack"
+				result["hint"] = "Press [E] near the subdued feral to carry them to your Healing Shack"
 			elif feral != null:
 				result["position"] = feral.global_position
 				result["has_position"] = true

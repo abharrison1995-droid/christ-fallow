@@ -465,8 +465,8 @@ func _ensure_critical_particles() -> void:
 		var sm := SphereMesh.new()
 		sm.radius = 0.12
 		sm.height = 0.24
-		sm.radial_segments = 5
-		sm.rings = 2
+		sm.radial_segments = 4
+		sm.rings = 1
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.2, 0.2, 0.2, 0.7)
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -475,7 +475,7 @@ func _ensure_critical_particles() -> void:
 
 		p.process_material = pmat
 		p.draw_pass_1 = sm
-		p.amount = 12
+		p.amount = 7
 		p.lifetime = 1.6
 		p.position = Vector3(0.0, 1.8, 0.0)
 		add_child(p)

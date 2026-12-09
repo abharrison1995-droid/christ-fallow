@@ -230,7 +230,7 @@ func _ready() -> void:
 			return
 		var shacks: Array = GameState.get_faction_buildings(0, "SHAMAN_SHACK", true)
 		if shacks.is_empty():
-			GameState.push_log("Build a Shaman's Healing Shack ([B]) first!", "warning")
+			GameState.push_log("Build a Healing Shack ([B]) first!", "warning")
 			return
 		_inspected_unit.send_to_shaman_shack((shacks[0] as Node3D).global_position, true)
 		update_live_values()
@@ -334,7 +334,7 @@ func update_live_values() -> void:
 		status_txt = "[Out of Commission · Recovering (%ds)]" % maxi(1, int(ceilf(rec_rem))) if rec_rem > 0.0 else "[Out of Commission · Recovering]"
 		status_col = Color(0.95, 0.72, 0.35)
 	elif int(u.get("role")) == GameData.Role.TRAINEE:
-		status_txt = "Training at Barracks"
+		status_txt = "Drilling at the Training Hall"
 		status_col = Color(0.65, 0.88, 1.0)
 	if is_ooc and (u.get("is_leader") or u.get("is_wounded") or u.get("is_revolting")):
 		status_txt += "  [Out of Commission · Recovering (%ds)]" % maxi(1, int(ceilf(rec_rem))) if rec_rem > 0.0 else "  [Out of Commission · Recovering]"

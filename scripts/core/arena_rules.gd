@@ -1,5 +1,5 @@
 extends RefCounted
-## Blood-Pit Arena rules, bout tiers, eligibility checks, spawning, leashing, and rewards.
+## Trial Arena rules, bout tiers, eligibility checks, spawning, leashing, and rewards.
 
 const MODE_CHIEFTAIN := "CHIEFTAIN"
 const MODE_EXHIBITION := "EXHIBITION"
@@ -238,7 +238,7 @@ static func _check_fighter_eligibility(unit: Node) -> Dictionary:
 	if unit.get("is_wounded") == true:
 		return {"ok": false, "reason": "%s is wounded." % uname}
 	if unit.get("is_child") == true:
-		return {"ok": false, "reason": "%s is too young for the Blood-Pit." % uname}
+		return {"ok": false, "reason": "%s is too young for the Trial Arena." % uname}
 	if unit.get("is_revolting") == true:
 		return {"ok": false, "reason": "%s is revolting." % uname}
 	if unit.get("airborne") == true:
@@ -262,9 +262,9 @@ static func _resolve_fighters(game_state, mode: String, tier_id: int, fighter_id
 	if not game_state.shrines.active.is_empty():
 		return {"ok": false, "reason": "Finish the shrine encounter first.", "fighters": []}
 	if float(game_state.arena_cooldown) > 0.0:
-		return {"ok": false, "reason": "Blood-Pit Arena is cooling down (%.0fs)." % ceilf(float(game_state.arena_cooldown)), "fighters": []}
+		return {"ok": false, "reason": "Trial Arena is cooling down (%.0fs)." % ceilf(float(game_state.arena_cooldown)), "fighters": []}
 	if get_arena_building(game_state) == null:
-		return {"ok": false, "reason": "Build a Blood-Pit Arena first.", "fighters": []}
+		return {"ok": false, "reason": "Build a Trial Arena first.", "fighters": []}
 	if not BOUT_TIERS.has(tier_id):
 		return {"ok": false, "reason": "Unknown arena bout tier.", "fighters": []}
 	if mode != MODE_CHIEFTAIN and mode != MODE_EXHIBITION:
@@ -406,7 +406,7 @@ static func start_bout(game_state, mode: String, tier_id: int, fighter_ids: Arra
 		sm.set_music_state("ARENA", 0.6)
 
 	var tier_name: String = str(BOUT_TIERS[tier_id]["name"])
-	game_state.push_log("Blood-Pit Arena bout begun: %s!" % tier_name, "info")
+	game_state.push_log("Trial Arena bout begun: %s!" % tier_name, "info")
 	game_state.arena_state_changed.emit()
 	return true
 
@@ -668,12 +668,12 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 				stock[gk] = int(stock.get(gk, 0)) + 1
 			game_state.resources_changed.emit(0)
 		var tier_name: String = str(tier_data.get("name", "Arena Bout"))
-		game_state.push_log("Victory in Blood-Pit Arena (%s)! +%d Tribal XP." % [tier_name, int(xp_amt)], "success")
+		game_state.push_log("Victory in Trial Arena (%s)! +%d Tribal XP." % [tier_name, int(xp_amt)], "success")
 	else:
 		if forfeited:
-			game_state.push_log("Blood-Pit Arena bout forfeited.", "warning")
+			game_state.push_log("Trial Arena bout forfeited.", "warning")
 		else:
-			game_state.push_log("Your fighters were knocked out in the Blood-Pit Arena!", "warning")
+			game_state.push_log("Your fighters were knocked out in the Trial Arena!", "warning")
 
 	game_state.arena_cooldown = BOUT_COOLDOWN
 	game_state._combat_music_timer = 0.0

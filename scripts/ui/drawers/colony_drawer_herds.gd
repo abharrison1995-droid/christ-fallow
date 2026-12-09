@@ -25,9 +25,9 @@ const WORK_ACTIVITIES := {
 	WorkerAI.WorkActivity.FISH: "Fishing at River Fish Weir",
 	WorkerAI.WorkActivity.RESCUE: "Rescuing a wounded ally",
 	WorkerAI.WorkActivity.PRAY: "Praying",
-	WorkerAI.WorkActivity.TRAIN: "Training at Barracks",
+	WorkerAI.WorkActivity.TRAIN: "Drilling at the Training Hall",
 	WorkerAI.WorkActivity.NO_GATHER_TARGET: "Idle · No gathering target nearby",
-	WorkerAI.WorkActivity.NO_BARRACKS: "Idle · No completed Barracks",
+	WorkerAI.WorkActivity.NO_BARRACKS: "Idle · No completed Training Hall",
 	WorkerAI.WorkActivity.THREAT: "Responding to danger",
 }
 const GATHER_ACTIVITIES := {
@@ -41,9 +41,9 @@ static func _populate_outposts_card(drawer: VBoxContainer) -> void:
 	if outposts.is_empty():
 		var empty_card: PanelContainer = drawer._card(drawer)
 		var lock_reason: String = GameState.get_building_lock_reason(0, "OUTPOST")
-		var msg := "No Regional Outposts built yet. Build one at an authored regional outpost site via [B] Build -> Settlement."
+		var msg := "No Outposts built yet. Build one at an authored regional outpost site via [B] Build -> Settlement."
 		if not lock_reason.is_empty():
-			msg = "Regional Outposts unlock at Tribal Level 5 (%s). Place one on an authored regional outpost site." % lock_reason
+			msg = "Outposts unlock at Tribal Level 5 (%s). Place one on an authored regional outpost site." % lock_reason
 		var info_lbl := Look.label(msg, &"QuietLabel")
 		info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_card.add_child(info_lbl)

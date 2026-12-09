@@ -1626,7 +1626,7 @@ func _exchange_gear(faction_id: int, next: Dictionary, previous: Dictionary) -> 
 		if int(stock.get(stock_key, 0)) <= 0:
 			if faction_id == 0:
 				var recipe: Dictionary = GameData.CRAFT_RECIPES.get(stock_key, {})
-				var station := "Weapon Crafting Station or Crafting Pit" if recipe.get("weapon_bench") == true else "Crafting Pit"
+				var station := "Weapon Bench or Crafting Pit" if recipe.get("weapon_bench") == true else "Crafting Pit"
 				push_log("No %s in stockpile. Craft one at the %s." % [next["name"], station], "warning")
 			return false
 		stock[stock_key] = int(stock[stock_key]) - 1

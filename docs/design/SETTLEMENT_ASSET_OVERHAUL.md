@@ -1,12 +1,12 @@
 # Settlement asset overhaul
 
-**Status on 8 December 2026.** The owner set a maximum of 1,300 triangles for settlement and building assets after reviewing the 1,282-triangle hide-drying rack. Each batch pairs an art review with a naming review.
+**Status on 9 December 2026.** The owner set a maximum of 1,300 triangles for settlement and building assets after reviewing the 1,282-triangle hide-drying rack. Each batch pairs an art review with a naming review.
 
-**Batch 1 accepted.** The Living Hut peaks at 1,158 triangles, the Storage Shack at 1,150 and the Tribal Campfire at 841. The owner selected Living Hut and Storage Shack and kept Tribal Campfire. The Storage Shack received 22 cm of additional height in its upper structure within the existing placement footprint. All nine starter props pass the cap.
+**Batch 1 accepted.** The Sleeping Hut peaks at 1,158 triangles, the Storage Mound at 1,150 and the Tribal Campfire at 841. The owner selected Sleeping Hut and Storage Mound and kept Tribal Campfire. The Storage Mound received 22 cm of additional height in its upper structure within the existing placement footprint. All nine starter props pass the cap.
 
 **Batch 2 preview.** The staged Forager & Hunter Lodge peaks at 940 authored triangles, the Crop Field at 616, the Animal Pen at 1,084 and the River Fish Weir at 784. All seven companion props pass the cap. The review includes an adult Crag-Born at gameplay scale.
 
-**Batch 2 art review accepted.** The owner approved the food and husbandry designs, the four species-specific ground pens and both revised Roosts with raised perches. The mount housing models are staged for gameplay integration.
+**Batch 2 accepted.** The four food and husbandry buildings use the approved models at their existing production paths. The owner also approved four species-specific ground pens and both Roosts with raised perches. The mount housing models are staged for gameplay integration.
 
 **Batch 3 accepted.** The owner approved the four revised models and the names Crafting Pit, Gear Rack, Weapon Bench and Training Hall. All four models and ten companion props passed the 1,300-triangle cap. The review includes an adult Crag-Born at gameplay scale.
 
@@ -15,6 +15,8 @@
 **Batch 5 accepted.** The owner approved Sacred Totem, Healing Shack, Trial Arena and Sky Roost. The revised ritual buildings, both Arena exports, the Roost trough and the lighter water surface are installed.
 
 **Batch 6 accepted.** The owner approved the five revised modules and the twelve catalogue names. The Harvest and Winter packs are installed and all four packs meet the module cap, including ambient embers and smoke. The Wild Bands layout remains a W5 preview.
+
+**Batch 7 complete.** All 69 production GLBs pass the strict budget audit. The highest assembled production building reaches 1,296 triangles. The final sweep also applies the approved Sleeping Hut and Storage Mound names.
 
 ## Budget and starting inventory
 
@@ -36,7 +38,7 @@ Keep the Prehistoric V2 palette, irregular timber, layered hide and thatch, and 
 | Phase | Buildings and their baseline peak triangles | Settlement objects | Review and gameplay checks |
 | --- | --- | --- | --- |
 | **0. Baseline and pilot setup** | Capture the current starter settlement at ground and command distance. Record peak and full-file counts before re-export. | Use the 1,282-triangle hide-drying rack as the style sample. Review its Wild Bands role alongside the existing Crafting Pit hide-tanning frame. | Establish a repeatable same-seed density scene. Present the first label options with the pilot captures. |
-| **1. Starter settlement** | Tribal Campfire 1,152, Living Hut 2,396, Storage Shack 2,296 | Feast table, feast bench, roast spit, hide lean-to, windbreak, clothesline, stilt granary, honey rack, grinding quern | Start with the hut to prove the largest required cut. Verify the Build drawer, placement and rotation, hut doorway and sleep access, campfire light and healing, storage access, damage stages and save/load. |
+| **1. Starter settlement** | Tribal Campfire 1,152, Sleeping Hut 2,396, Storage Mound 2,296 | Feast table, feast bench, roast spit, hide lean-to, windbreak, clothesline, stilt granary, honey rack, grinding quern | Start with the hut to prove the largest required cut. Verify the Build drawer, placement and rotation, hut doorway and sleep access, campfire light and healing, storage access, damage stages and save/load. |
 | **2. Food and husbandry** | Forager & Hunter Lodge 1,396, Crop Field 1,468, Animal Pen 1,984, River Fish Weir 876 | Beehive row, bake oven, scarecrow, wattle hurdle, pen feed trough, water bucket, fish drying rack | Check crop growth visibility and harvest, walkable fields and pens, feeding and taming, and weir snap, flow and fishing. Check water and feed fill in their heaviest visible states. Check the shared bucket once for both Pen and Roost. |
 | **3. Crafting and training** | Flint-Knapping & Crafting Pit 2,088, Weapon & Armor Rack 1,772, Weapon Crafting Station 1,548, Tribal Barracks 1,352 | Paint table, pattern board, tattoo kit, hide-tanning frame, knapping station, bowyer bench, bow rack, fletcher bench, arrow rack, practice mask | Verify Build, crafting and training menus, equipment access, training, and prop clearance. Give the storage rack and crafting station clearly distinct names. |
 | **4. Defences and outposts** | Log Palisade 824, Standing-Stone Gate 760, Lookout Watchtower 1,340, Regional Outpost 748 | Outpost gate, platform and brazier | Check adjoining walls, split gate colliders and passage, tower firing and brazier anchors, regional placement, and Outpost empty, half-full and full stock states. Verify rival and distant settlement visuals as well. |
@@ -53,8 +55,8 @@ The first naming review recorded these decisions.
 | Original name | Approved name | Saved key |
 | --- | --- | --- |
 | Tribal Campfire | Tribal Campfire | `CAMPFIRE` |
-| Sleeping Hut | Living Hut | `SLEEPING_HUT` |
-| Storage Mound | Storage Shack | `STORAGE_PIT` |
+| Living Hut | Sleeping Hut | `SLEEPING_HUT` |
+| Storage Shack | Storage Mound | `STORAGE_PIT` |
 
 ## Batch 3 crafting and training review
 
@@ -139,6 +141,45 @@ The reference views reuse the approved campfire, hut and settlement props in the
 The Batch 6 review passed 188 Forward+ checks with `run-case.ps1 -Id b6-festival-review -Project <review-project> -QuitFrames 60000 -Script res://scripts/tools/verify_festival_pack_review.gd`. It exercised all twelve module imports, the three festival dates, clear approaches, hearth interaction and the Begin Ceremony button, both skip keys, active and completed festivals through warm and cold reload, and dressing removal at dawn and on campaign teardown. It recorded 6,020, 7,970 and 6,108 triangles for the fully populated Bones, Harvest and Winter rings with ambient effects. The run exited 0. Godot reported resource cleanup errors on exit.
 
 The installed GLBs match the reviewed hashes. A clean Blender 4.5 build via `generate_festival_kits.py --props-out <directory>` reproduced the approved module counts and scene hierarchy. The installed Winter GLB comes from the review export, which retains the imported Antler Chimes mesh.
+
+## Batch 7 final settlement sweep
+
+| Asset | Imported peak before → after | Assembled production peak |
+| --- | ---: | ---: |
+| Forager & Hunter Lodge | 1,396 → 940 | 966 |
+| Crop Field | 1,468 → 616 | 970 |
+| Animal Pen | 1,984 → 1,084 | 1,086 |
+| River Fish Weir | 876 → 784 | 786 |
+| Retained Crop Field fallback | 1,372 → 1,019 | — |
+
+The four production names follow the existing Build catalogue. The replacement assets preserve the stage, kit, collision and interaction contracts. The Crop Field's intact stage renders at 940 triangles with ripe rows. The critical stage peaks at 970 with smoke and the status bar. Two instanced meshes render the stalks and grain heads where the intact field previously used 40 individual meshes. Critical smoke uses seven low-poly puffs. The fallback keeps its authored crop nodes and original stage, collision and interaction transforms.
+
+`python tools/assets/verify_settlement_triangles.py` passed all 19 primary building GLBs, 16 retained building fallbacks, 30 regular props and four festival packs with 12 modules. The sweep reduced authored geometry across all stages and kits from 160,851 to 132,109 triangles (17.9%) and GLB payload from 15,661,768 to 13,685,788 bytes (12.6%). The Godot assembly probe counted each production stage across the six playable lineage kits, full compatible stock, procedural crops and Arena flames. It also allowed for the maximum terrain skirt, status bar and overlapping smoke and collapse debris. The highest result was the critical Sleeping Hut at 1,296 triangles. Separately spawned props and festival modules have their own budgets and contribute to the scene totals below.
+
+### Crowded settlement performance
+
+Both Forward+ comparisons used Crown Ridges seed 17394, the same overhead camera, 1600×900 and 112 units. The standard case ran 18 buildings for 100 sampled frames after 45 warmup frames. The dense case ran 28 buildings, 31 companion props and ten active Harvest modules for 125 sampled frames after 65 warmup frames. Each used one run per version on the same AMD Radeon device.
+
+| Metric | 18 buildings before → after | 28 buildings with Harvest before → after |
+| --- | ---: | ---: |
+| Median frame time | 182.5 → 165.7 ms | 157.4 → 114.9 ms |
+| 95th-percentile frame time | 300.7 → 197.4 ms | 245.7 → 142.9 ms |
+| Median draw calls | 2,609 → 2,495 | 3,256 → 3,074 |
+| Median visible primitives | 628,831 → 613,812 | 673,827 → 649,669 |
+| Median shadow primitives | 476,887 → 462,653 | 560,850 → 539,098 |
+| Reported video resource bytes | 278,087,698 → 277,354,046 | 284,547,902 → 282,027,038 |
+
+The dense runs exceeded 16.7 ms on every sampled frame. The timing differences describe these captures on the verification host. Godot emitted renderer cleanup diagnostics in both versions and shader-cache diagnostics in some runs.
+
+The separate first-view probe assembled the four food and husbandry buildings in a fresh process and then repeated assembly three times. First assembly took 583 → 277 ms and the elapsed time from assembly to the first drawn frame took 329 → 299 ms. Repeated assembly ranged from 4.2–5.1 → 1.2–2.4 ms. The repeated first frames ranged from 14.2–50.2 → 14.2–21.4 ms.
+
+The performance and first-view cases used `run-case.ps1 -Id <case> -Project <before-or-after> -QuitFrames 60000 -Script res://scripts/tools/benchmark_settlement_sweep.gd` with the benchmark flags preserved in the case logs.
+
+### Campaign and save checks
+
+`run-case.ps1 -Id b7-assembled-final -Project <after> -QuitFrames 60000 -Script res://scripts/tools/verify_assembled_settlement_cap.gd` exited 0 with the assembled budget pass marker for all 19 production buildings.
+
+`run-case.ps1 -Id b7-gameplay-shore -Project <after> -QuitFrames 60000 -Script res://scripts/tools/verify_final_settlement_sweep.gd -CaseArgs @("--old-save=<historical-v5>")` exited 0 with the gameplay pass marker. The fresh Crown Ridges campaign confirmed Sleeping Hut, Storage Mound and Tribal Campfire in Build. It opened Build from the HUD and with B, rotated and placed all four food and husbandry buildings using T and a world click, and exercised the Lodge bonus, sowing, tending, harvest, E taming, feeding, the Fields & Herds summary and dry-bank fishing. Warm reload restored all four damaged buildings and the replanted crop rows. A separate fresh campaign scene loaded a 30 November v5 save and matched all 39 saved buildings by faction, type and position. Godot reported rendering resource cleanup diagnostics at shutdown.
 
 ## Mount housing
 

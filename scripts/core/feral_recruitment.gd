@@ -260,7 +260,7 @@ static func subdue_feral(state: Node, feral: Node, attacker_faction: int = 0) ->
 	feral._update_hp_bar()
 	_popup(feral as Node3D, "SUBDUED!", Color(0.98, 0.78, 0.28), 1.25)
 	if state != null:
-		state.push_log("Subdued feral %s! Press [E] near them to carry them to a Shaman's Healing Shack (%.0fs)." % [str(feral.unit_name), SUBDUED_BLEEDOUT_SEC], "success")
+		state.push_log("Subdued feral %s! Press [E] near them to carry them to a Healing Shack (%.0fs)." % [str(feral.unit_name), SUBDUED_BLEEDOUT_SEC], "success")
 
 
 static func deliver_to_shack(state: Node, feral: Node, shack: Node3D = null) -> Dictionary:
@@ -274,11 +274,11 @@ static func deliver_to_shack(state: Node, feral: Node, shack: Node3D = null) -> 
 		if any_shacks.is_empty():
 			if feral.has_method("apply_field_aid") and feral.apply_field_aid():
 				feral.play_voice("voice_interact")
-				state.push_log("Stabilized subdued %s (+20s). Build a Shaman's Healing Shack ([B]) to house them as a captive!" % str(feral.unit_name), "warning")
+				state.push_log("Stabilized subdued %s (+20s). Build a Healing Shack ([B]) to house them as a captive!" % str(feral.unit_name), "warning")
 			else:
-				state.push_log("Build a Shaman's Healing Shack ([B]) first to house captive %s!" % str(feral.unit_name), "warning")
+				state.push_log("Build a Healing Shack ([B]) first to house captive %s!" % str(feral.unit_name), "warning")
 			return {"ok": false, "reason": "no_shack"}
-		state.push_log("All Shaman's Healing Shack captive beds are full (%d per shack). Build another shack or recruit/release a captive." % CAPTIVE_SLOTS_PER_SHACK, "warning")
+		state.push_log("All Healing Shack captive beds are full (%d per shack). Build another shack or recruit/release a captive." % CAPTIVE_SLOTS_PER_SHACK, "warning")
 		return {"ok": false, "reason": "beds_full"}
 
 	var slot_idx: int = captives_at_shack(state, target_shack).size()
@@ -440,7 +440,7 @@ static func on_shack_destroyed(state: Node, shack: Node3D) -> void:
 			c.global_position = spot
 			c.hold_position = spot
 			state.spatial_index.update_unit(c)
-			state.push_log("Moved captive %s to another Shaman's Healing Shack." % str(c.unit_name), "info")
+			state.push_log("Moved captive %s to another Healing Shack." % str(c.unit_name), "info")
 		else:
 			release_captive(state, c, "shack_destroyed")
 

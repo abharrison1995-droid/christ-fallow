@@ -221,7 +221,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	craft_panel.add_child(cvb)
 
 	if at_bench:
-		cvb.add_child(Look.label("Weapon Crafting Station", &"SectionTitle", 19))
+		cvb.add_child(Look.label("Weapon Bench", &"SectionTitle", 19))
 
 	var tier_row := HBoxContainer.new()
 	tier_row.visible = not at_bench
@@ -272,7 +272,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		cvb.add_child(regional_label)
 
 	if not at_bench and not has_pit:
-		var pit_lbl := Look.label("Use [%s] at a Weapon Crafting Station for starter gear. Build a Crafting Pit to queue gear and advance tiers." % Preferences.keybind_text("interact"), &"QuietLabel", 14)
+		var pit_lbl := Look.label("Use [%s] at a Weapon Bench for starter gear. Build a Crafting Pit to queue gear and advance tiers." % Preferences.keybind_text("interact"), &"QuietLabel", 14)
 		pit_lbl.modulate = Look.GOLD
 		pit_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cvb.add_child(pit_lbl)

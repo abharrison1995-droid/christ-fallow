@@ -152,9 +152,9 @@ func queue_craft(item_key: String, weapon_bench: Node3D = null) -> bool:
 			return false
 	elif not GameState.has_building(faction_id, "CRAFTING_PIT", true):
 		if faction_id == 0:
-			var message := "Build a Flint-Knapping & Crafting Pit first!"
+			var message := "Build a Crafting Pit first!"
 			if recipe.get("weapon_bench") == true:
-				message = "Use a completed Weapon Crafting Station or build a Crafting Pit."
+				message = "Use a completed Weapon Bench or build a Crafting Pit."
 			GameState.push_log(message, "warning")
 		return false
 	var min_tier: int = int(recipe.get("min_tier", 1))
@@ -170,7 +170,7 @@ func queue_craft(item_key: String, weapon_bench: Node3D = null) -> bool:
 		var stock: Dictionary = GameState.factions[0]["stockpile"]
 		stock[item_key] = int(stock.get(item_key, 0)) + 1
 		GameState.resources_changed.emit(0)
-		GameState.push_log("Crafted %s at the Weapon Crafting Station." % recipe["name"], "success")
+		GameState.push_log("Crafted %s at the Weapon Bench." % recipe["name"], "success")
 		return true
 	GameState.factions[faction_id]["craft_queue"].append(item_key)
 	if faction_id == 0:

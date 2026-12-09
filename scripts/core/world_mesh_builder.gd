@@ -314,14 +314,26 @@ static func _add_crop_rows(mf: Node, stage: Node3D, index: int) -> void:
 	grain.bottom_radius = 0.10
 	grain.height = 0.20
 	grain.radial_segments = 4
-	var leaf: StandardMaterial3D = mf.make_mat(Color(0.55, 0.67, 0.27))
-	var seed: StandardMaterial3D = mf.make_mat(Color(0.56, 0.45, 0.24), 0.96, Color.BLACK, 0.0, 1.0, "hide")
-	for row in range(4 if index < 2 else 2):
-		var x := -1.62 + float(row) * 1.08
-		for patch in range(5):
-			var z := -1.5 + float(patch) * 0.75
-			mf.add_mesh(crops, stalk, Vector3(x, 0.32, z), leaf)
-			mf.add_mesh(crops, grain, Vector3(x, 0.67, z), seed)
+	grain.rings = 0
+	stalk.material = mf.make_mat(Color(0.55, 0.67, 0.27))
+	grain.material = mf.make_mat(Color(0.56, 0.45, 0.24), 0.96, Color.BLACK, 0.0, 1.0, "hide")
+	var rows := 4 if index < 2 else 2
+	var meshes: Array[PrimitiveMesh] = [stalk, grain]
+	var heights := [0.32, 0.67]
+	for part in meshes.size():
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = meshes[part]
+		batch.instance_count = rows * 5
+		for row in rows:
+			var x := -1.62 + float(row) * 1.08
+			for patch in range(5):
+				var z := -1.5 + float(patch) * 0.75
+				batch.set_instance_transform(row * 5 + patch, Transform3D(Basis.IDENTITY, Vector3(x, heights[part], z)))
+		var plants := MultiMeshInstance3D.new()
+		plants.name = "Stalks" if part == 0 else "Grain"
+		plants.multimesh = batch
+		crops.add_child(plants)
 
 
 static func _add_outpost_stock_nodes(root: Node3D, mf: Node) -> void:
