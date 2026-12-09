@@ -152,8 +152,16 @@ func _verify_warband(buildings: Dictionary) -> void:
 	var guard := _worker(rack.global_position + Vector3(1.8, 0, 0), GameData.Role.WARRIOR)
 	guard.has_equipped_weapon = false
 	guard.has_armor = false
+	# The tribe starts with an empty stockpile (unarmed start), so stock one crafted spear and bone guard.
+	var gear: Dictionary = _state.factions[0]["stockpile"]
+	var spear_key: String = GameData.WEAPON_DEFS["STONE_SPEAR"]["stock_key"]
+	var armor_key: String = GameData.ARMOR_DEFS["BONE_GUARD"]["stock_key"]
+	gear[spear_key] = 1
+	gear[armor_key] = 1
 	guard.try_equip_from_stockpile()
-	_check(rack.is_constructed and guard.has_equipped_weapon and guard.has_armor, "Warrior collects the available rack equipment")
+	_check(rack.is_constructed and guard.has_equipped_weapon and guard.has_armor
+		and guard.equipped_weapon_id == "STONE_SPEAR" and guard.equipped_armor_id == "BONE_GUARD"
+		and int(gear[spear_key]) == 0 and int(gear[armor_key]) == 0, "Warrior collects the available rack equipment")
 
 
 func _verify_damage_and_reload(buildings: Dictionary) -> void:

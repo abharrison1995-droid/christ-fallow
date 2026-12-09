@@ -10,6 +10,9 @@ const BUILDINGS := ["STORAGE_PIT", "WATCHTOWER", "RIVER_FISH_WEIR"]
 const STAGES := ["Stage_Intact", "Stage_Damaged", "Stage_Critical", "Stage_Rubble"]
 const IMPORTED_WILDLIFE := {"BOAR": "Tusked Boar", "SABERTOOTH": "Sabertooth", "SLATEBACK_BOAR": "Slateback Boar", "REEDJAW": "Reedjaw"}
 const ENCOUNTERS := ["BOAR", "SABERTOOTH", "WOLF", "SLATEBACK_BOAR", "REEDJAW"]
+# Widest jaw opening each Bite must reach, in radians. The V2 boars gore with the head and tusks, so
+# their jaw opens about 0.27 rad; the predators open past 0.5 rad.
+const JAW_OPENING := {"BOAR": 0.2, "SLATEBACK_BOAR": 0.2, "SABERTOOTH": 0.35, "REEDJAW": 0.35}
 const FRAME := Rect2i(0, 0, 1320, 824)
 const INK := Color("#f1e7d0")
 const ACCENT := Color("#d9ad64")
@@ -158,9 +161,13 @@ func _verify_animal(animal: Node, leader: CharacterBody3D) -> void:
 	var rig := animal._visual_root.find_child("Skeleton3D", true, false) as Skeleton3D
 	if not _check(rig != null and rig.find_bone("Jaw") >= 0, "%s has an articulated jaw" % kind):
 		return
-	var model_mesh := animal._visual_root.find_child("WildlifeMesh", true, false) as MeshInstance3D
-	_check(model_mesh != null and model_mesh.skin != null
-		and model_mesh.get_node_or_null(model_mesh.skeleton) == rig, "%s has a bound skin" % kind)
+	# V2 exports name the skinned body after the species (SabertoothMesh), V1 used WildlifeMesh.
+	var model_mesh: MeshInstance3D = null
+	for candidate in animal._visual_root.find_children("*", "MeshInstance3D", true, false):
+		if (candidate as MeshInstance3D).skin != null:
+			model_mesh = candidate as MeshInstance3D
+			break
+	_check(model_mesh != null and model_mesh.get_node_or_null(model_mesh.skeleton) == rig, "%s has a bound skin" % kind)
 	var jaw := rig.find_bone("Jaw")
 	var closed_jaw := rig.get_bone_pose_rotation(jaw)
 	_state.is_paused = true
@@ -168,27 +175,43 @@ func _verify_animal(animal: Node, leader: CharacterBody3D) -> void:
 	_check(player.current_animation_position == 0.0, "%s bite pauses with the campaign" % kind)
 	_state.is_paused = false
 	animal._physics_process(0.09)
-	_check(closed_jaw.angle_to(rig.get_bone_pose_rotation(jaw)) > 0.35, "%s opens its jaw" % kind)
+	# Each clip sets its own timing: V1 bites opened within 0.1 s and lasted 0.3 s, while the V2 exports
+	# wind up for up to 0.4 s and last 0.63 s. Follow the clip to its end and keep the widest opening.
+	var widest := closed_jaw.angle_to(rig.get_bone_pose_rotation(jaw))
 	if delayed:
 		_check(is_equal_approx(leader.hp, hp), "Reedjaw telegraphs the bite before it connects")
 		animal._physics_process(0.075)
+		widest = maxf(widest, closed_jaw.angle_to(rig.get_bone_pose_rotation(jaw)))
 		_check(is_equal_approx(hp - leader.hp, expected_damage), "Reedjaw deals one hit when the bite closes")
-	for i in range(10):
+	var steps := ceili((clip.length + 0.1) / 0.05)
+	for i in range(steps):
+		if not player.is_playing() or player.current_animation != &"Bite":
+			break
 		animal._physics_process(0.05)
+		widest = maxf(widest, closed_jaw.angle_to(rig.get_bone_pose_rotation(jaw)))
+	print("%s bite: %.2f s, jaw opens %.2f rad" % [kind, clip.length, widest])
+	_check(widest > JAW_OPENING[kind], "%s opens its jaw" % kind)
 	var finished_bite: bool = (not player.is_playing() or player.current_animation != &"Bite")
 	_check(finished_bite, "%s closes its jaw and finishes the one-shot" % kind)
 	animal._attack_cd = 0.0
 	leader.global_position = animal.global_position - Vector3(1.6, 0, 0)
 	_state.spatial_index.update_unit(leader)
 	animal._physics_process(1.0 / 60.0)
-	animal._physics_process(0.09)
-	_check(player.is_playing() and closed_jaw.angle_to(rig.get_bone_pose_rotation(jaw)) > 0.35,
+	_check(player.is_playing() and player.current_animation == &"Bite"
+		and player.current_animation_position < clip.length * 0.5,
 		"%s can start the bite again on the next attack" % kind)
 	if delayed:
 		hp = leader.hp
 		leader.global_position = animal.global_position - Vector3(6, 0, 0)
 		_state.spatial_index.update_unit(leader)
-		animal._physics_process(0.10)
+	widest = 0.0
+	for i in range(steps):
+		if not player.is_playing() or player.current_animation != &"Bite":
+			break
+		animal._physics_process(0.05)
+		widest = maxf(widest, closed_jaw.angle_to(rig.get_bone_pose_rotation(jaw)))
+	_check(widest > JAW_OPENING[kind], "%s opens its jaw again on the repeat bite" % kind)
+	if delayed:
 		_check(is_equal_approx(leader.hp, hp), "Leaving Reedjaw's reach during the wind-up avoids the bite")
 		_verify_reedjaw_hit_volume(animal, leader)
 

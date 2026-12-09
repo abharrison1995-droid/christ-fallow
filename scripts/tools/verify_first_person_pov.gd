@@ -688,6 +688,11 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 
 	pc.fp_pitch = -7.0
 	_teleport_unit(friend, origin + Vector3.FORWARD * 3.0)
+	# A chest-high swing passes over the V2 Reedjaw, whose hit zones stay below 0.64 m. Use a deer, whose body
+	# zone spans the arc's height, for the side reach.
+	prey.queue_free()
+	prey = _game.world_node._spawn_animal("DEER", origin + Vector3(1.3, 0.0, -2.4))
+	prey.set_physics_process(false)
 	prey.global_position = origin + Vector3(1.3, 0.0, -2.4)
 	_game.spatial_index.update_wildlife(prey)
 	await physics_frames(2)

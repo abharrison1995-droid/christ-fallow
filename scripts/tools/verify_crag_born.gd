@@ -10,6 +10,8 @@ const SIX_VARIANTS := ["broad", "cropped", "boy", "braided", "twin_knots", "chil
 const KITS := ["SPEARMAN", "FORAGER"]
 
 var _issues: Array[String] = []
+## Children spawned by _spawn_body_variants, all of whom must grow up after the reload.
+var _roster_children := 0
 var _stage: Node3D
 var _camera: Camera3D
 var _data: Node
@@ -94,8 +96,8 @@ func _verify_gameplay() -> void:
 		unit._day_work_routine(3.2)
 		unit._update_procedural_animation(0.1)
 		_check(unit._is_working_this_frame and forager.visible and unit._visual_root == null
-			and forager._animation.current_animation == &"Work",
-			"Berry harvesting stays on the skinned rig with the Work clip")
+			and forager._animation.current_animation == &"ga/Work_Harvest",
+			"Berry harvesting stays on the skinned rig with the GA harvest clip")
 		forager.update_action("WORK_GATHER", 0.0, 0.05, true, 0.0)
 		_check(forager.visible and unit._visual_root == null and forager._animation.current_animation == &"Work",
 			"WORK_GATHER maps to the skinned Work clip without swapping")
@@ -119,15 +121,26 @@ func _verify_gameplay() -> void:
 		if _check(unit.role == _data.Role.WARRIOR and guard != null and guard != forager,
 				"Inspector switches the same colonist from Forager to Spearman"):
 			_check(forager.get_parent() == null, "Role change detaches the previous kit immediately")
-			_check(guard.find_child("Back", true, false) == null
-				and guard.find_child("Offhand", true, false) != null, "Role change replaces basket with buckler")
+			_check(guard.find_child("Back", true, false) == null and unit.get_equipped_weapon_id() == "UNARMED",
+				"Role change drops the basket and the new Spearman starts unarmed")
+			# Since the unarmed start, the armory equips a new warrior from crafted stock.
+			var gear: Dictionary = _state.factions[0]["stockpile"]
+			gear[_data.WEAPON_DEFS["STONE_SPEAR"]["stock_key"]] = 1
+			gear[_data.ARMOR_DEFS["BONE_GUARD"]["stock_key"]] = 1
+			_check(_state.equip_unit_weapon(unit, "STONE_SPEAR") and _state.equip_unit_armor(unit, "BONE_GUARD"),
+				"The armory equips the Spearman with a stocked spear and bone guard")
+			guard = unit.get_node_or_null("CragBornTrial") as Trial
+			# A villager's offhand stays NONE from its unarmed spawn, and only the leader can equip an offhand.
+			_check(guard != null and guard.find_child("Weapon", true, false) != null
+				and guard.find_child("Offhand", true, false) == null and unit.get_equipped_offhand_id() == "NONE",
+				"The armory spear mounts without a buckler")
 			_check(_state.tutorial_assigned_role, "Role change still updates the Awakening guide")
 			_check(unit.serialize()["unit_id"] == unit.unit_id, "Role change preserves the serialized unit ID")
 			_check(_body_file(unit) == initial_body, "Inspector role change keeps the same adult body")
 			_check(unit.has_equipped_weapon and unit.has_armor and unit.weapon_tier == 1
 				and is_equal_approx(unit.max_hp, unit.base_hp_stat * 1.15 * 1.25)
 				and is_equal_approx(unit.attack_range, 2.75) and is_equal_approx(unit.armor, 17.0),
-				"Crag-Born Spearman equips starter stock and keeps existing HP, reach and armor formulas")
+				"The equipped Crag-Born Spearman keeps the existing HP, reach and armor formulas")
 			unit.velocity = Vector3(4.3, 0, 0)
 			unit._update_procedural_animation(0.10)
 			_check(guard.visible and unit._visual_root == null and guard._animation.current_animation == &"GuardWalk",
@@ -138,7 +151,11 @@ func _verify_gameplay() -> void:
 				unit.global_position + Vector3(0, 0, -1.1), _data.Lineage.CRAG_BORN,
 				_data.Gender.FEMALE, _data.Role.FORAGER)
 			enemy.set_physics_process(false)
+			# The thrust's random hit-stun roll would replace the Hit clip with STUNNED; keep this hit deterministic.
+			enemy._stun_immunity_remaining = 5.0
 			var prior_hp: float = enemy.hp
+			# NpcMeleeSwing.aimed_bone rolls a head aim (6% at rank 0) that changes the zone damage; fix the roll.
+			seed(20261209)
 			unit._engage_target(enemy)
 			unit._update_procedural_animation(0.12)
 			_check(unit._animator.is_attacking() and guard.visible and unit._visual_root == null
@@ -188,8 +205,8 @@ func _verify_gameplay() -> void:
 			wounded_unit._update_wounded_animation(0.1)
 			var wounded_trial := wounded_unit.get_node_or_null("CragBornTrial") as Trial
 			_check(wounded_trial != null and wounded_trial.visible and wounded_unit._visual_root == null
-				and wounded_trial._animation.current_animation == &"Wounded",
-				"WOUNDED state stays on the skinned rig with the Wounded clip")
+				and wounded_trial._animation.current_animation == &"village/downed_crawl",
+				"WOUNDED state stays on the skinned rig with the downed crawl clip")
 
 			# Verify Death state stays on the skinned rig and clamps cleanly at fallen pose.
 			enemy._die(unit, 0, Vector3(0.0, 0.0, 1.0))
@@ -198,8 +215,8 @@ func _verify_gameplay() -> void:
 			var enemy_skel := enemy_trial.find_child("Skeleton3D", true, false) as Skeleton3D
 			var enemy_hips := enemy_skel.get_bone_global_pose(enemy_skel.find_bone("Hips")).origin.y
 			_check(enemy_trial.visible and enemy._visual_root == null
-				and enemy_trial._animation.current_animation == &"Death" and enemy_hips < 0.45,
-				"DEATH_BACK plays skinned Death clip, clamps fallen pose, and never swaps to procedural")
+				and enemy_trial._animation.current_animation == &"village/death_fall_back" and enemy_hips < 0.45,
+				"DEATH_BACK plays the skinned fall-back clip, clamps fallen pose, and never swaps to procedural")
 
 			# Exercise the Colony hotkey and its roster dropdown on the return to Forager.
 			hud._inspector_panel.hide()
@@ -223,8 +240,12 @@ func _verify_gameplay() -> void:
 					var restored := unit.get_node_or_null("CragBornTrial") as Trial
 					# Assigned gear follows the unit through role changes (Phase 7), so the
 					# Forager keeps the spear and that weapon's own offhand, if it has one.
-					var kept_weapon: Dictionary = _data.WEAPON_DEFS.get(str(unit.equipped_weapon_id), {})
-					var expects_offhand: bool = str(kept_weapon.get("offhand_glb", "")) != ""
+					var kept_id := str(unit.equipped_weapon_id)
+					var kept_weapon: Dictionary = _data.WEAPON_DEFS.get(kept_id, {})
+					var kept_offhand: Dictionary = _data.OFFHAND_DEFS.get(
+						_data.resolve_offhand_id(kept_id, str(unit.equipped_offhand_id)), {})
+					var expects_offhand: bool = str(kept_weapon.get("offhand_glb", "")) != "" \
+						if kept_weapon.get("uses_both_hands") == true else str(kept_offhand.get("glb_path", "")) != ""
 					_check(unit.role == _data.Role.FORAGER and restored != null and restored != guard
 						and restored.find_child("Back", true, false) != null
 						and not kept_weapon.is_empty()
@@ -233,7 +254,7 @@ func _verify_gameplay() -> void:
 						"Colony roster returns to Forager with its basket and keeps the assigned weapon kit")
 					_check(_body_file(unit) == initial_body, "Colony role change keeps the same adult body")
 	var saved_bodies := _spawn_body_variants(faction, base_pos + Vector3(12, 0, 6), _data.Lineage.CRAG_BORN)
-	_verify_body_reload(saved_bodies, 2)
+	_verify_body_reload(saved_bodies, _roster_children)
 	main.free()
 	await process_frame
 	print("Campaign path checked from Awakening through role selection, harvest, thrust and hit.")
@@ -246,16 +267,34 @@ func _spawn_body_variants(faction: Node, origin: Vector3, lineage: int) -> Dicti
 		faction.spawn_building("SLEEPING_HUT", origin + Vector3(0, 0, 12.0 + i * 8.0))
 	_state.factions[0]["stockpile"]["spears"] = 8
 	var lineage_key: String = Trial.LINEAGE_KEYS[lineage]
-	for i in range(10):
+	# About a third of colonists wear a curated outfit body instead of a lineage body. Keep spawning, four adults
+	# and two children a round, until all six lineage bodies have appeared.
+	for i in range(36):
+		var seen := 0
+		for variant in SIX_VARIANTS:
+			seen += 1 if body_files.has("%s_%s.glb" % [lineage_key, variant]) else 0
+		if seen == SIX_VARIANTS.size():
+			break
+		if i >= 12 and i % 4 == 0:
+			faction.spawn_building("SLEEPING_HUT", origin + Vector3(14, 0, 12.0 + i * 2.0))
 		var gender: int = _data.Gender.MALE if i % 2 == 0 else _data.Gender.FEMALE
-		var unit: Node = faction.spawn_colonist(origin + Vector3((i % 5) * 2.0, 0, floorf(i / 5.0) * 2.0),
-			lineage, gender, _data.Role.FORAGER, false, i >= 8)
+		var is_child := i % 6 >= 4
+		var unit: Node = faction.spawn_colonist(origin + Vector3((i % 6) * 2.0, 0, floorf(i / 6.0) * 2.0),
+			lineage, gender, _data.Role.FORAGER, false, is_child)
 		unit.set_physics_process(false)
 		var body_file := _body_file(unit)
 		var variant := Trial.select_body_variant(gender, unit.is_child, unit.unit_id)
-		var expected := "%s_%s.glb" % [lineage_key, variant]
+		var expected := Trial.curated_body_path(unit.curated_outfit_id, gender, unit.is_child).get_file()
+		if expected.is_empty():
+			expected = "%s_%s.glb" % [lineage_key, variant]
 		_check(body_file == expected and unit._visual_root == null, "The live roster loads %s" % expected)
-		if not unit.is_child and not body_files.has(body_file):
+		if body_files.has(body_file):
+			# A repeat body adds no coverage; release it so six lineages stay under the 80-person ceiling.
+			unit.get_parent().remove_child(unit)
+			unit.queue_free()
+			continue
+		_roster_children += 1 if unit.is_child else 0
+		if not unit.is_child:
 			_check(_state.assign_player_role(unit, _data.Role.WARRIOR, _data.WarriorClass.SPEARMAN)
 				and _body_file(unit) == body_file, "%s stays on the same body as a Spearman" % expected)
 		saved_bodies[unit.unit_id] = body_file
@@ -282,11 +321,13 @@ func _verify_body_reload(saved_bodies: Dictionary, expected_children: int) -> vo
 			saved_bodies.erase(unit.unit_id)
 			if unit.is_child:
 				var lineage_key: String = Trial.LINEAGE_KEYS[unit.lineage]
-				var adult := Trial.select_body_variant(unit.gender, false, unit.unit_id)
+				var adult := "%s_%s.glb" % [lineage_key, Trial.select_body_variant(unit.gender, false, unit.unit_id)]
+				var curated := Trial.curated_body_path(unit.curated_outfit_id, unit.gender, false).get_file()
+				if not curated.is_empty():
+					adult = curated
 				unit.growth_progress = 1.0 - 0.05 / GameData.CHILD_GROWTH_SECONDS
 				unit._physics_process(0.1)
-				_check(not unit.is_child and _body_file(unit) == "%s_%s.glb" % [lineage_key, adult],
-					"Growing up selects the stable %s %s body" % [lineage_key, adult])
+				_check(not unit.is_child and _body_file(unit) == adult, "Growing up selects the stable %s body" % adult)
 				grown += 1
 		_check(saved_bodies.is_empty() and grown == expected_children, "All roster variants return and the children grow up")
 	DirAccess.remove_absolute(path)

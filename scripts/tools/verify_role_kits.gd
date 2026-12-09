@@ -1,6 +1,19 @@
 extends "res://scripts/tools/verify_crag_born.gd"
 ## Review mounted gear and the clips used by live role actions.
 
+# Since the unarmed start, a role change leaves the hands empty: warriors, hunters and the Chieftain take their
+# weapon from the stockpile through the armory, and other workers carry their trade's Stone Age (tier 1) tool.
+const TRADE_TOOLS := {
+	"FORAGER": "seasonal/sickle_worn", "LUMBERJACK": "seasonal/axe_worn", "STONEKNAPPER": "seasonal/pick_worn",
+	"TRAINEE": "trainee/sparring_spear", "SHAMAN": "shaman/spirit_staff",
+}
+# Work actions with an imported GA clip; other work actions use the kit's Work clip.
+const GA_WORK_CLIPS := {
+	"WORK_CHOP": &"ga/Work_Woodchop", "WORK_MINE": &"ga/Work_Mine", "WORK_FARM": &"ga/Work_Hoe",
+	"WORK_FORAGE": &"ga/Work_Harvest", "WORK_FISH": &"ga/Work_Fish", "WORK_CRAFT": &"ga/Work_Craft",
+	"WORK_BUILD": &"ga/Work_Build",
+}
+
 
 func _run() -> void:
 	_data = root.get_node("GameData")
@@ -32,8 +45,11 @@ func _verify_live_kits() -> void:
 	for _h in range(3):
 		faction.spawn_building("SLEEPING_HUT", origin + Vector3(-10, 0, float(_h) * 8.0))
 	var stock: Dictionary = _state.factions[0]["stockpile"]
-	for sk in ["knives", "bows", "clubs", "javelins", "spears"]:
-		stock[sk] = maxi(int(stock.get(sk, 0)), 4)
+	for weapon_id in ["FLINT_DIRK", "HUNTING_BOW", "WAR_CLUB", "BARBED_JAVELIN", "STONE_SPEAR", "GREAT_SPEAR"]:
+		var key: String = _data.WEAPON_DEFS[weapon_id]["stock_key"]
+		stock[key] = maxi(int(stock.get(key, 0)), 4)
+	var armor_key: String = _data.ARMOR_DEFS["BONE_GUARD"]["stock_key"]
+	stock[armor_key] = maxi(int(stock.get(armor_key, 0)), 4)
 	var combat_ai: Script = load("res://scripts/entities/unit_combat_ai.gd")
 	for warrior_class in [_data.WarriorClass.KNIFE_RAIDER, _data.WarriorClass.ARCHER,
 			_data.WarriorClass.BRUTE, _data.WarriorClass.JAVELINEER]:
@@ -42,14 +58,18 @@ func _verify_live_kits() -> void:
 		var body := _body_file(unit)
 		_check(_state.assign_player_role(unit, _data.Role.WARRIOR, warrior_class), "Select Warrior class through GameState")
 		var class_key: String = unit._get_class_key()
+		var weapon_id: String = _data.resolve_default_weapon_id(_data.Role.WARRIOR, warrior_class, false, false)
+		_check(unit.get_equipped_weapon_id() == "UNARMED", "%s starts its new role unarmed" % class_key)
+		_check(_state.equip_unit_weapon(unit, weapon_id) and _state.equip_unit_armor(unit, "BONE_GUARD"),
+			"%s equips its class weapon and armor from the stockpile" % class_key)
 		var rig := unit._skinned_trial as Trial
 		if not _check(rig != null and _body_file(unit) == body, "%s keeps the assigned lineage body" % class_key):
 			continue
-		_verify_mounts(rig, class_key)
+		_verify_mounts(rig, class_key, _held_items(unit))
 		unit.weapon_tier = 3
-		unit.has_armor = true
 		unit._refresh_gear_visual()
-		_check(rig._armor.visible and not rig._tier_surfaces.is_empty(), "%s shows equipped armor and edged surfaces" % class_key)
+		_check(rig._armor != null and rig._armor.visible and not rig._tier_surfaces.is_empty(),
+			"%s shows equipped armor and edged surfaces" % class_key)
 		for surface in rig._tier_surfaces:
 			_check(surface.get_shader_parameter("base_color") != surface.get_meta("base_tint"), "%s updates its tier finish" % class_key)
 		var ranged := class_key in ["ARCHER", "JAVELINEER"]
@@ -62,6 +82,16 @@ func _verify_live_kits() -> void:
 		unit._engage_target(target)
 		unit._update_procedural_animation(0.1)
 		var clip := StringName("combat/" + String(Trial.COMBAT_CLIPS[class_key]))
+		if ranged:
+			# Ranged warriors hold a draw or aim telegraph (RANGED_AIM_TELEGRAPH_SEC) before they release.
+			var draw: StringName = &"ga/Combat_BowDraw" if class_key == "ARCHER" else &"v2/RangedThrow"
+			_check(unit._ranged_aim_remaining > 0.0 and rig._animation.current_animation == draw
+				and _state.projectiles_container.get_child_count() == projectiles, "%s draws and aims before it releases" % class_key)
+			for _step in range(60):
+				if _state.projectiles_container.get_child_count() > projectiles:
+					break
+				unit._physics_process(1.0 / 60.0)
+			unit._update_procedural_animation(0.02)
 		_check(rig._animation.current_animation == clip, "%s plays its own live attack" % class_key)
 		var skeleton := rig.find_child("Skeleton3D", true, false) as Skeleton3D
 		var index := skeleton.find_bone("UpperArm.R")
@@ -76,7 +106,7 @@ func _verify_live_kits() -> void:
 				unit._update_procedural_animation(1.0 / 60.0)
 				combat_ai.advance_melee(unit, 1.0 / 60.0)
 		_check(_state.projectiles_container.get_child_count() > projectiles if ranged else target.hp < hp,
-			"%s launches or hits at action start" % class_key)
+			"%s launches at its release or hits at action start" % class_key)
 		origin.x += 4.0
 	_verify_workforce(faction, origin)
 	_verify_leaders(leader)
@@ -93,7 +123,9 @@ func _verify_leaders(leader: Node) -> void:
 	_check(is_instance_valid(leader._leader_nameplate) and is_instance_valid(rival._leader_nameplate),
 		"Player and rival retain their named crests")
 	if player_rig != null:
-		_verify_mounts(player_rig, "LEADER")
+		_check(_state.equip_unit_weapon(leader, "GREAT_SPEAR"), "The Chieftain equips the great spear from the stockpile")
+		player_rig = leader._skinned_trial as Trial
+		_verify_mounts(player_rig, "LEADER", _held_items(leader))
 		leader.play_attack_animation("LEADER_CLEAVE", 0.55)
 		leader._update_procedural_animation(0.16)
 		_check(player_rig._animation.current_animation == &"leader/LeaderCleave", "Leader plays the promoted cleave clip")
@@ -117,17 +149,21 @@ func _verify_workforce(faction: Node, origin: Vector3) -> void:
 		var class_key: String = unit._get_class_key()
 		if not _check(rig != null and _body_file(unit) == body, "%s preserves the lineage body" % class_key):
 			continue
+		if role == _data.Role.HUNTER:
+			_check(_state.equip_unit_weapon(unit, "HUNTING_BOW"), "The Hunter equips a bow from the stockpile")
+			rig = unit._skinned_trial as Trial
+		var hands := _held_items(unit)
 		if role == _data.Role.FARMER:
 			var sickle := rig.find_child("Weapon", true, false)
-			_check(sickle != null and sickle.get_child(0).scene_file_path.ends_with("flint_sickle.glb"),
-				"Farmer uses the Forager sickle")
+			_check(sickle != null and sickle.get_child(0).scene_file_path == hands["Weapon"][1],
+				"Farmer carries the Forager's worn sickle")
 		else:
-			_verify_mounts(rig, class_key)
+			_verify_mounts(rig, class_key, hands)
 		var work_anim: String = unit._get_class_def().get("work_anim", "WORK_FORAGE")
 		unit.play_attack_animation(work_anim, 0.45)
 		unit._update_procedural_animation(0.12)
-		var expected := &"combat/BowRelease" if role == _data.Role.HUNTER else &"Work"
-		_check(rig._animation.current_animation == expected and unit._visual_root == null,
+		var expected: StringName = &"combat/BowRelease" if role == _data.Role.HUNTER else GA_WORK_CLIPS.get(work_anim, &"Work")
+		_check(rig._animation.has_animation(expected) and rig._animation.current_animation == expected and unit._visual_root == null,
 			"%s plays the intended skinned work clip" % class_key)
 		if role == _data.Role.SHAMAN:
 			unit.play_attack_animation("SHAMAN_CAST", 0.5)
@@ -136,13 +172,39 @@ func _verify_workforce(faction: Node, origin: Vector3) -> void:
 		origin.z += 3.0
 
 
-func _verify_mounts(rig: Trial, class_key: String) -> void:
+## What each hand should hold: the equipped weapon and its offhand, or the trade tool of an unarmed worker.
+func _held_items(unit: Node) -> Dictionary:
+	var hands := {}
+	var weapon_id: String = unit.get_equipped_weapon_id()
+	if _data.WEAPON_DEFS.has(weapon_id) and weapon_id != "UNARMED":
+		var wdef: Dictionary = _data.WEAPON_DEFS[weapon_id]
+		hands["Weapon"] = ["Hand.R", str(wdef["glb_path"])]
+		var offhand_path := str(wdef.get("offhand_glb", "")) if wdef.get("uses_both_hands") == true else str(
+			_data.OFFHAND_DEFS.get(_data.resolve_offhand_id(weapon_id, str(unit.equipped_offhand_id)), {}).get("glb_path", ""))
+		if offhand_path != "":
+			hands["Offhand"] = ["Hand.L", offhand_path]
+	elif TRADE_TOOLS.has(unit._get_class_key()):
+		hands["Weapon"] = ["Hand.R", "%s/%s.glb" % [Trial.GEAR, TRADE_TOOLS[unit._get_class_key()]]]
+	return hands
+
+
+func _verify_mounts(rig: Trial, class_key: String, hands: Dictionary) -> void:
 	var skeleton := rig.find_child("Skeleton3D", true, false) as Skeleton3D
+	var expected := hands.duplicate()
 	for item in Trial.KIT_ITEMS[class_key]:
-		var attachment := skeleton.get_node_or_null(item[1]) as BoneAttachment3D
-		_check(attachment != null and attachment.bone_name == item[0]
-			and attachment.get_child(0).scene_file_path.ends_with(String(item[2]) + ".glb"),
-			"%s mounts %s on %s" % [class_key, item[2], item[0]])
+		if not item[1] in ["Weapon", "Offhand"]:
+			expected[item[1]] = [item[0], "%s/%s.glb" % [Trial.GEAR, item[2]]]
+	for slot in ["Weapon", "Offhand"]:
+		if not expected.has(slot):
+			var empty := skeleton.get_node_or_null(slot) as BoneAttachment3D
+			_check(empty == null or empty.get_child_count() == 0, "%s leaves the %s slot empty" % [class_key, slot])
+	for slot: String in expected:
+		var bone: String = expected[slot][0]
+		var path: String = expected[slot][1]
+		var attachment := skeleton.get_node_or_null(slot) as BoneAttachment3D
+		_check(attachment != null and attachment.bone_name == bone and attachment.get_child_count() > 0
+			and attachment.get_child(0).scene_file_path == path,
+			"%s mounts %s on %s" % [class_key, path.get_file(), bone])
 
 
 func _capture_kits(out_dir: String, class_keys: Array, filename: String) -> void:

@@ -867,7 +867,9 @@ func _update_clips_for_weapon(weapon_id: String) -> void:
 	_walk_clip = &"GuardWalk" if (use_guard and _animation.has_animation(&"GuardWalk")) else &"Walk"
 	match weapon_id:
 		"UNARMED":
-			_attack_clip = &"Attack"
+			# An unarmed Shaman still fights with the spirit staff's cast (the class attack is SHAMAN_CAST).
+			if not (_class_key == "SHAMAN" and _set_role_clip(&"specialist", &"ShamanCast")):
+				_attack_clip = &"Attack"
 		"WOODEN_CLUB":
 			_set_role_clip(&"combat", &"ClubSmash")
 		"GREAT_SPEAR":

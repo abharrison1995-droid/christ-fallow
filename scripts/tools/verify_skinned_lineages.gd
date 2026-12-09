@@ -59,7 +59,10 @@ func _verify_lineage_gameplay(lineages: Array[int]) -> void:
 		var guard_rig: Trial = guard._skinned_trial
 		var worker_rig: Trial = forager._skinned_trial
 		var child_rig: Trial = child._skinned_trial
-		_check(child_rig.scale.is_equal_approx(worker_rig.scale * Trial.CHILD_SCALE),
+		# Lineage child bodies share adult proportions and are scaled down; curated child bodies are modelled at
+		# child size. Both share the lineage's width and height profile.
+		var lineage_child := _body_file(child).begins_with(str(Trial.LINEAGE_KEYS[lineage]) + "_")
+		_check(child_rig.scale.is_equal_approx(worker_rig.scale * (Trial.CHILD_SCALE if lineage_child else 1.0)),
 			"Lineage %d child has its own body and age scale" % lineage)
 		guard.velocity = Vector3(4.3, 0, 0)
 		guard._update_procedural_animation(0.1)
@@ -77,7 +80,7 @@ func _verify_lineage_gameplay(lineages: Array[int]) -> void:
 			"Taking damage flashes the imported rig")
 		forager._die(null, 5)
 		forager._process_dead_corpse(1.0)
-		_check_action(forager, worker_rig, &"Death")
+		_check_action(forager, worker_rig, &"village/death_fall_back")
 		var alive_scale := worker_rig.scale
 		forager._death_timer = 1.0
 		forager._process_dead_corpse(0.25)
@@ -87,10 +90,11 @@ func _verify_lineage_gameplay(lineages: Array[int]) -> void:
 		child._update_wounded_animation(0.1)
 		_check(child._skinned_trial != null, "Wounding keeps the child on a skinned rig")
 		if child._skinned_trial != null:
-			_check_action(child, child._skinned_trial, &"Wounded")
+			# An unrescued casualty crawls; WOUNDED plays only while carried or in the Healing Shack.
+			_check_action(child, child._skinned_trial, &"village/downed_crawl")
 		saved_bodies[guard.unit_id] = _body_file(guard)
 	var saved_raiders := _verify_cave_captives(faction, leader, saved_bodies)
-	_verify_body_reload(saved_bodies, lineages.size() * 2)
+	_verify_body_reload(saved_bodies, _roster_children)
 	for raider in _state.get_faction_units(5):
 		if saved_raiders.has(raider.unit_id):
 			_check(_body_file(raider) == saved_raiders[raider.unit_id] and _wears_cave_kit(raider),
