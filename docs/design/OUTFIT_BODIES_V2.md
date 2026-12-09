@@ -1,6 +1,6 @@
 # Outfit bodies V2: Cave-Kin first, then the regional tribes
 
-**Status on 9 December 2026.** Planned, not started. Each phase needs the owner's approval before anything is installed. This plan comes after the [environment overhaul](ENVIRONMENT_ASSET_OVERHAUL.md) and runs alongside the settlement pass Codex is finishing, without touching its files.
+**Status on 9 December 2026.** Phase A is installed with the owner's approval: see the [Phase A review](../reviews/OUTFIT_V2_PHASE_A_REVIEW.md). Phases B to D are not started. Each phase needs the owner's approval before anything is installed. This plan comes after the [environment overhaul](ENVIRONMENT_ASSET_OVERHAUL.md) and runs alongside the settlement pass Codex is finishing, without touching its files.
 
 ## Why
 
