@@ -40,6 +40,23 @@ foreach ($entry in 'project.godot', 'icon.svg', 'icon.svg.import', 'assets', 'sc
 }
 ```
 
+## Settlement triangle cap
+
+The owner set a hard maximum of **1,300 triangles**, inclusive, for new and reworked settlement and building assets. Measure the highest-detail mesh as follows.
+
+- For a settlement prop or independently spawned festival module, count all renderable triangles in one instance.
+- For a building, count the active damage stage and any shared geometry, plus the heaviest lineage dressing kit and the largest stock state that can appear at the same time. Check Intact, Damaged, Critical and Rubble independently.
+- Count renderable meshes that also supply collision. Exclude collision-only shapes and empty marker nodes. Record the full-file triangle count and file size alongside the visible count for load planning.
+
+Before promoting staged exports, run the strict checker with the appropriate option. Pass an option once per file when checking a batch.
+
+```powershell
+python tools/assets/verify_settlement_triangles.py --building $stagedBuilding --prop $stagedProp
+python tools/assets/verify_settlement_triangles.py --pack $stagedFestivalPack
+```
+
+Run `python tools/assets/verify_settlement_triangles.py --audit` to report the full current library while existing overages are being worked down. Run it without options for the strict full-library gate. The [settlement asset overhaul](../../docs/design/SETTLEMENT_ASSET_OVERHAUL.md) records the starting inventory, phases and naming reviews.
+
 ## Building contract
 
 - Put `Stage_Intact`, `Stage_Damaged`, `Stage_Critical`, and `Stage_Rubble` directly under the imported scene root. Each stage needs renderable mesh geometry.

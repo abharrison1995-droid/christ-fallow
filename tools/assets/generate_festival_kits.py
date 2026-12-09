@@ -1,5 +1,7 @@
 """Build the festival GLBs and original Vorbis cues with Blender 4.5 LTS."""
 
+import argparse
+import sys
 from math import cos, pi, sin, tau
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +13,12 @@ import numpy as np
 from mathutils import Vector
 
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import festival_props_v2 as festival_v2
+from prehistoric_arch_v2 import export_glb
+
+
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
 GEAR = ASSETS / "models" / "gear" / "shaman"
 PROPS = ASSETS / "models" / "props" / "festivals"
@@ -20,9 +28,7 @@ PALETTE = {
     "Hide Ochre": (0.60, 0.20, 0.073), "Hide Linen": (0.74, 0.54, 0.26),
     "Fiber": (0.38, 0.27, 0.13), "Bone": (0.75, 0.67, 0.47),
     "Shell": (0.19, 0.47, 0.44), "Stone": (0.23, 0.23, 0.21),
-    "Flint": (0.068, 0.078, 0.073), "Evergreen": (0.092, 0.23, 0.15),
-    "Frost": (0.66, 0.74, 0.72), "Berries": (0.48, 0.069, 0.085),
-    "Grain": (0.68, 0.42, 0.13), "Ember": (1.0, 0.31, 0.066),
+    "Flint": (0.068, 0.078, 0.073), "Ember": (1.0, 0.31, 0.066),
 }
 materials = {}
 parent = None
@@ -165,63 +171,17 @@ def ancestors():
 
 
 def feasting():
-    module("FeastPlatter")
-    for x in (-0.34, 0.34):
-        branch("Trestle", (x, 0, -0.02), (x, 0, 0.27), 0.09, 0.07, "Wood Charred")
-    ring("Carved serving platter", (0, 0, 0.28), [0.01, 0.58, 0.59, 0.51, 0.01],
-         [0, 0, 0.075, 0.085, 0.045], "Wood Honey", 16)
-    for i in range(22):
-        angle = i * 2.4
-        radius = 0.085 * i**0.5
-        pebble("Feast berries and nuts", (radius*cos(angle), radius*sin(angle), 0.36),
-               (0.059, 0.046, 0.041), "Berries" if i % 3 else "Grain", 2)
-
-    module("HarvestBaskets")
-    for x, y, scale in [(-0.38, 0.08, 1), (0.28, -0.10, 0.75)]:
-        for i in range(8):
-            z = i*0.054*scale
-            r = (0.21 + 0.011*i)*scale
-            ring("Woven basket coil", (x, y, z), [r, r+0.025, r+0.024, r],
-                 [0, 0.015, 0.05, 0.054], "Fiber" if i % 2 else "Hide Linen", 14)
-        fill = "Berries" if x < 0 else "Grain"
-        for i in range(13):
-            angle = i * 2.4
-            pebble("Basket produce", (x+cos(angle)*0.055*i**0.5, y+sin(angle)*0.055*i**0.5, scale*0.43),
-                   (0.075, 0.068, 0.068), fill, 2)
-    module("GrainSheaf")
-    for i in range(26):
-        angle = i * 2.4
-        z = 0.80 + i % 5 * 0.10
-        upper = (cos(angle)*(0.13 + i%4*0.043), sin(angle)*(0.13 + i%4*0.043), z)
-        branch("Bound grain stalk", (cos(angle)*0.13, sin(angle)*0.13, 0), upper,
-               0.012, 0.006, "Grain", 5)
-        pebble("Grain ear", upper, (0.035, 0.035, 0.081), "Hide Linen", 2)
-    ring("Sheaf tie", (0, 0, 0.37), [0.17, 0.17], [0, 0.073], "Hide Ochre")
+    materials = festival_v2.palette()
+    for name in ("FeastPlatter", "HarvestBaskets", "GrainSheaf"):
+        module(name)
+        festival_v2.build_module(parent, materials)
 
 
 def solstice():
-    module("EvergreenBoughs")
-    for index in range(5):
-        angle = index * tau / 5
-        end = (0.83*cos(angle), 0.83*sin(angle), 0.21)
-        branch("Evergreen bough", (0, 0, 0.10), end, 0.042, 0.017, "Wood Honey")
-        for j in range(1, 6):
-            t = j / 6
-            x, y = end[0]*t, end[1]*t
-            leaf = pebble("Fir foliage", (x, y, 0.15+t*0.13), (0.26-t*0.09, 0.17, 0.065), "Evergreen", 2)
-            leaf.rotation_euler.z = angle
-            frost = pebble("Frost dusting", (x, y, 0.19+t*0.13), (0.14-t*0.055, 0.09, 0.032), "Frost")
-            frost.rotation_euler.z = angle
-
-    module("VigilCandles")
-    for i in range(7):
-        angle = tau*i/7
-        x, y = cos(angle)*0.38, sin(angle)*0.38
-        z = 0.20 + 0.10*(i % 3)
-        ring("Carved vigil cup", (x, y, 0), [0.10, 0.14, 0.16, 0.11, 0.01],
-             [0, 0.09, 0.15, 0.15, 0.11], "Stone")
-        branch("Tallow candle", (x, y, 0.12), (x, y, z), 0.056, 0.043, "Bone")
-        pebble("Candle flame", (x, y, z+0.049), (0.028, 0.027, 0.067), "Ember", 2)
+    materials = festival_v2.palette()
+    for name in ("EvergreenBoughs", "VigilCandles"):
+        module(name)
+        festival_v2.build_module(parent, materials)
 
     module("AntlerChimes")
     branch("Chime stand", (-0.42, 0, 0), (-0.36, 0, 2.02), 0.087, 0.049, "Wood Charred")
@@ -267,14 +227,18 @@ def join_module_meshes():
         for mesh in meshes:
             mesh.select_set(True)
         bpy.context.view_layer.objects.active = meshes[0]
-        bpy.ops.object.join()
+        if len(meshes) > 1:
+            bpy.ops.object.join()
         mesh = bpy.context.object
         mesh.name = group.name + " Mesh" if group else "Antler Staff"
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
 
-def export(path):
+def export(path, *, baked_colors=False):
     join_module_meshes()
+    if baked_colors:
+        export_glb([node for node in bpy.context.scene.objects if node.parent is None], path)
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_materials="EXPORT")
 
@@ -320,15 +284,24 @@ def make_cues():
                                  aud.FORMAT_FLOAT32, aud.CONTAINER_OGG, aud.CODEC_VORBIS, 96000, 4096)
 
 
-if __name__ == "__main__":
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--props-out", type=Path, help="Export only the four festival packs to this directory.")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     for name, author in [
         ("shared", lambda: (banner(), garland(), fire_bowl("HearthBrazier"))),
         ("bones", ancestors), ("harvest", feasting), ("winter", solstice),
     ]:
         reset()
         author()
-        export(PROPS / (name + ".glb"))
+        export((args.props_out or PROPS) / (name + ".glb"), baked_colors=name in ("harvest", "winter"))
+    if args.props_out is not None:
+        return
     reset()
     staff()
     export(GEAR / "shaman_staff.glb")
     make_cues()
+
+
+if __name__ == "__main__":
+    main()

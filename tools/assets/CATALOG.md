@@ -52,6 +52,17 @@ Approved exports keep their existing model paths. New imports should follow the 
 
 [Building batches](OVERHAUL.md#building-batches) · [Wildlife batches](OVERHAUL.md#wildlife-batches) · [Pending integrations](../../docs/archive/pre-v1/ROADMAP.md#slice-10c--staged-3d-assets--release-packaging)
 
+## Festival props
+
+| Pack | Approved catalogue names |
+| --- | --- |
+| [Shared](../../assets/models/props/festivals/shared.glb) | Painted Banner, Shell Garland, Hearth Brazier |
+| [Bones](../../assets/models/props/festivals/bones.glb) | Ancestor Post, Bone Cairn, Incense Bowl |
+| [Harvest](../../assets/models/props/festivals/harvest.glb) | Feast Tray, Harvest Baskets, Grain Bundle |
+| [Winter](../../assets/models/props/festivals/winter.glb) | Fir Boughs, Vigil Candles, Antler Chimes |
+
+The generator's `--props-out` option writes the four packs to a review directory. The game loads the original module names as scene keys. [Festival generator](generate_festival_kits.py) · [Batch 6 review](../../docs/design/SETTLEMENT_ASSET_OVERHAUL.md#batch-6-festivals-and-camp-review)
+
 ## Skinned lineage bodies and gear
 
 | Asset | GLBs |
