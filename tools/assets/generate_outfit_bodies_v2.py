@@ -1,6 +1,7 @@
 """Generate the Prehistoric V2 outfit bodies (docs/design/OUTFIT_BODIES_V2.md).
 
-Phase A covers the six Cave-Kin bodies in assets/models/cave/deep_dwellers/. Each body is the
+Phase A covers the six Cave-Kin bodies in assets/models/cave/deep_dwellers/ and their two
+weapons in assets/models/gear/deep_dwellers/. Each body is the
 Crag-Born V2 base (body, Cave-Kin head and limbs from generate_crag_born.py) with the kit's
 dressing, a baked AO pass in COLOR_0 and exactly one FactionTrim material. Bodies are exported
 skinned with no clips: the game takes clips from the fallback lineage body at runtime.
@@ -12,10 +13,12 @@ armature node (man 1.06, woman 0.9964). Children use the same rig squashed to 0.
   blender.exe --background --factory-startup --python tools/assets/generate_outfit_bodies_v2.py -- \
       --out <dir> [slug ...]
 
-Slugs are <kit>_<age>, for example deeproot_man; with none given, all six are built.
+Slugs are <kit>_<age> for a body, for example deeproot_man, or deep_shiv and gloom_club for the
+weapons (unskinned, grip at the origin). With none given, all eight are built.
 """
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -225,6 +228,22 @@ def shape_child(mesh, squash):
         mesh.vertices[i] = Vector((x, y, z * squash + raise_z))
 
 
+def quiet_tabard(mesh):
+    """Draw the base body's all-trim tabard and rear flap in dark leather.
+
+    An unrecruited dweller shows the pale neutral on FactionTrim. Keeping only the waist
+    band and wrist cuffs as trim leaves that pale small, as on the shipped bodies.
+    """
+    base_loft = mesh.loft
+
+    def loft(profiles, surfaces, *args, **kwargs):
+        if list(surfaces) and all(s == "trim" for s in surfaces):
+            surfaces = ["leather"] * len(surfaces)
+        return base_loft(profiles, surfaces, *args, **kwargs)
+
+    mesh.loft = loft
+
+
 def build_body(kit, age, out_dir):
     variant, node_scale, squash = AGES[age]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -232,7 +251,9 @@ def build_body(kit, age, out_dir):
     if squash != 1.0:
         squash_child_armature(armature, squash)
     mesh = kit_mesh(kit)
+    quiet_tabard(mesh)
     body(mesh, variant, None)
+    del mesh.loft  # back to the class method for the head, limbs and dressing
     head(mesh, variant, "caveman")
     limbs(mesh, variant, None)
     DRESSING[kit](mesh, variant)
@@ -251,16 +272,88 @@ def build_body(kit, age, out_dir):
     print(f"BUILT {path}")
 
 
+def gear_mesh():
+    mesh = PilotMesh()
+    mesh.materials["obsidian"] = material("Mat_Obsidian", (0.078, 0.065, 0.088), 0.88)
+    mesh.materials["sinew"] = material("Mat_Sinew", (0.78, 0.70, 0.55), 0.95)
+    mesh.materials["gloomwood"] = material("Mat_GloomWood", (0.17, 0.15, 0.11), 0.96)
+    return mesh
+
+
+def deep_shiv(mesh):
+    """Obsidian shiv on a bone handle. The grip is at the origin and the blade runs up +Z."""
+    mesh.tube([
+        ((0, 0, -0.092), 0.016, 0.014, "Chest"), ((0, 0, -0.050), 0.020, 0.017, "Chest"),
+        ((0, 0, 0.050), 0.019, 0.016, "Chest"), ((0, 0, 0.074), 0.024, 0.018, "Chest"),
+    ], ["bone", "sinew", "bone"], sides=6)
+    mesh.box_prism((0, 0, -0.098), (0.021, 0.018, 0.010), "bone", "Chest", taper_top=(1.2, 1.15))
+    for z in (-0.030, 0.000, 0.030):
+        mesh.bar((-0.022, 0, z - 0.008), (0.022, 0, z + 0.008), 0.0065, "sinew", sides=3)
+    mesh.plate([(-0.026, 0, 0.074), (0.026, 0, 0.074), (0.033, 0, 0.170),
+                (0.018, 0, 0.275), (0.004, 0, 0.358), (-0.016, 0, 0.262), (-0.028, 0, 0.160)],
+               0.0085, "obsidian", "edge")
+
+
+def gloom_club(mesh):
+    """Knotted gloom-wood cudgel with flint shards wedged into its head. Grip at the origin."""
+    mesh.tube([
+        ((0, 0, -0.112), 0.029, 0.027, "Chest"), ((0, 0, 0.080), 0.031, 0.029, "Chest"),
+        ((0.006, 0, 0.270), 0.037, 0.035, "Chest"), ((0.016, 0.002, 0.400), 0.052, 0.048, "Chest"),
+        ((0.026, 0.005, 0.500), 0.084, 0.076, "Chest"), ((0.022, 0.002, 0.585), 0.074, 0.068, "Chest"),
+        ((0.012, 0, 0.632), 0.036, 0.034, "Chest"),
+    ], ["leather", "gloomwood", "gloomwood", "gloomwood", "gloomwood", "gloomwood"], sides=7)
+    # Bone butt knob and a sinew lashing where the grip ends.
+    mesh.box_prism((0, 0, -0.128), (0.030, 0.028, 0.018), "bone", "Chest", taper_top=(1.15, 1.15))
+    mesh.loft([((0, 0, 0.072), 0.035, 0.033, "Chest"), ((0, 0, 0.096), 0.035, 0.033, "Chest")],
+              ["sinew"], sides=7)
+    # Burls break the head's symmetry so it reads as a root knot.
+    for deg, z in ((140, 0.470), (320, 0.565)):
+        a = math.radians(deg)
+        mesh.box_prism((0.026 + math.cos(a) * 0.064, 0.004 + math.sin(a) * 0.058, z),
+                       (0.024, 0.022, 0.020), "gloomwood", "Chest",
+                       rot_euler=(0.0, math.radians(80), a), taper_top=(0.55, 0.55))
+    # Flat flint shards wedged into the head, pointing out and slightly up.
+    for deg, z, length in ((20, 0.530, 0.044), (95, 0.495, 0.038), (190, 0.545, 0.042),
+                           (250, 0.490, 0.040)):
+        a = math.radians(deg)
+        reach = 0.066 + length * 0.55
+        centre = (0.026 + math.cos(a) * reach, 0.004 + math.sin(a) * reach, z + 0.010)
+        mesh.box_prism(centre, (0.019, 0.007, length), "flint", "Chest",
+                       rot_euler=(0.0, math.radians(68), a), taper_top=(0.12, 0.35))
+
+
+GEAR = {"deep_shiv": deep_shiv, "gloom_club": gloom_club}
+
+
+def build_gear(slug, out_dir):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    mesh = gear_mesh()
+    GEAR[slug](mesh)
+    mesh.build_mesh(slug, bake_ao=True)
+    path = out_dir / f"{slug}.glb"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(path), export_format="GLB", export_skins=False,
+        export_animations=False, export_apply=False,
+        export_vertex_color="ACTIVE", export_all_vertex_colors=False,
+    )
+    print(f"BUILT {path}")
+
+
 ALL_SLUGS = tuple(f"{kit}_{age}" for kit in KITS for age in AGES)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("slugs", nargs="*",
-                        help="Bodies to build, as <kit>_<age>. Defaults to all six.")
+                        help="Bodies (<kit>_<age>) or weapons to build. Defaults to all eight.")
     parser.add_argument("--out", required=True, type=Path, help="Output directory for the GLBs.")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
-    for slug in args.slugs or ALL_SLUGS:
-        if slug not in ALL_SLUGS:
-            parser.error(f"unknown slug {slug!r}; choose from {', '.join(ALL_SLUGS)}")
-        kit, age = slug.split("_", 1)
-        build_body(kit, age, args.out.resolve())
+    choices = ALL_SLUGS + tuple(GEAR)
+    for slug in args.slugs or choices:
+        if slug not in choices:
+            parser.error(f"unknown slug {slug!r}; choose from {', '.join(choices)}")
+        if slug in GEAR:
+            build_gear(slug, args.out.resolve())
+        else:
+            kit, age = slug.split("_", 1)
+            build_body(kit, age, args.out.resolve())

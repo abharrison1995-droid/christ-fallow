@@ -96,3 +96,29 @@ Each sheet shows the shipped body on the left and the candidate on the right, wi
 3. **Unrecruited trim colour.** The pale neutral trim is accepted, as long as it stays quiet on an unrecruited dweller rather than reading as a faction colour.
 4. **Cave weapons.** Approved for a V2 rebuild: `gear/deep_dwellers/deep_shiv.glb` and `gloom_club.glb`, keeping their grip origins. It gets its own staging and review before install.
 5. **Phase B.** Not started. When it goes ahead, the 24 curated kits can reuse this generator's base, skeleton matching and probe, each with its own table entry and child measurements.
+
+## Follow-up: quieter trim and the cave weapons
+
+**Status: installed on 9 December 2026 with the owner's approval, not committed.** The six bodies in `assets/models/cave/deep_dwellers/` and the two weapons in `assets/models/gear/deep_dwellers/` match the gated SHA-256 hashes in `tmp/outfit_v2/gated2.sha`. The main checkout was reimported headless (exit 0) with no errors, and the `.import` sidecars did not change.
+
+- **Quieter trim.** The V2 base draws its front tabard and rear flap all in trim. That made `FactionTrim` about 5.5% of each body's surface, against about 1.2% on the old bodies. The generator now draws that panel in the kit's dark boot leather. Only the waist band and wrist cuffs keep `FactionTrim`, so the trim falls to 1.9–2.2% of the surface. An unrecruited dweller's pale trim stays small, and a recruit still shows the tribe colour. Triangles, surfaces, skeletons and heights are unchanged.
+- **Cave weapons.** `generate_outfit_bodies_v2.py` now also builds `gear/deep_dwellers/deep_shiv.glb` and `gloom_club.glb` in the V2 style, with AO in `COLOR_0`. Each keeps the grip at the origin with its length up the same axis, so the mount rotations in `crag_born_trial.gd` still apply. Each also keeps its stone surface (`Mat_Obsidian` and `Mat_Flint`), which the obsidian weapon tier lightens.
+
+| Weapon | Triangles (old → new) | Surfaces | Bytes (old → new) | Look |
+| --- | --- | ---: | --- | --- |
+| deep_shiv | 80 → 104 | 4 | 9,392 → 13,744 | Obsidian leaf blade with an edge rim, bone handle and pommel, sinew wraps |
+| gloom_club | 164 → 202 | 5 | 13,924 → 23,016 | Knotted gloom-wood shaft swelling to a heavy head with two burls, four flat flint shards wedged in, leather grip, sinew lashing and a bone butt knob |
+
+Gates ran on these eight files in a fresh test worktree from `583962f` (`%TEMP%/cf-outfit-v2b`):
+
+| Case | Result |
+| --- | --- |
+| `outfitv2b-probe-1` | Outfit probe passed, 72 checks; rest worst 0.00 mm, tint on all six |
+| `outfitv2b-glb-1` | `verify_glb_assets` passed, 673 checks |
+| `outfitv2b-cave-1` | `verify_cave_expedition` passed, 161 checks, including the held shiv and club |
+| `outfitv2b-equip-1` | `verify_equipment_system` passed, 332 checks |
+| `outfitv2b-ui-1` | `verify_campaign_ui --large-ui` passed |
+
+All five exited 0 with no `FAIL`, `SCRIPT ERROR`, `Parse Error` or `error -10` lines. Sheets: `tmp/outfit_v2_review2/cave_weapons_compare.png` and `cave_kin_quiet_trim_front.png` (new on the left).
+
+**Gloom club, second pass.** The owner found the first club odd. Its jawbone floated beside the head like a separate stick, and its two head bands made the head look like a canister. The club was redrawn as above, without the jawbone. The rebuilt file was gated again in the same worktree: `outfitv2c-glb-1` (673 checks), `outfitv2c-cave-1` (161) and `outfitv2c-equip-1` (332) all passed, exited 0 and had no failure lines. The bodies and the shiv did not change, and a rebuild reproduces all three files byte for byte. Close-up: `tmp/outfit_v2_review2/club_closeup_v3.png` (old on top, new below, three angles).
