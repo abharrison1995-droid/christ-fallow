@@ -17,8 +17,6 @@ $stagedProject = Join-Path $work 'project'
 $renders = Join-Path $work 'renders'
 $stagedModels = Join-Path $stagedProject 'assets/models'
 $modelFiles = @(
-    'buildings/sleeping_hut_stages.glb'
-    'buildings/palisade_wall_stages.glb'
     'characters/tribesman_base.glb'
 )
 
@@ -108,14 +106,15 @@ foreach ($model in $modelFiles) {
 }
 
 $runner = Join-Path $PSScriptRoot 'run_blender.ps1'
-& $runner -ScriptPath (Join-Path $PSScriptRoot 'generate_village_building.py') -ScriptArgs @('--out-dir', (Join-Path $stagedModels 'buildings'))
-if ($LASTEXITCODE -ne 0) { throw 'Building generation failed.' }
 & $runner -ScriptPath (Join-Path $PSScriptRoot 'generate_tribesman_rig.py') -ScriptArgs @('--out-dir', (Join-Path $stagedModels 'characters'))
 if ($LASTEXITCODE -ne 0) { throw 'Character generation failed.' }
 foreach ($model in $modelFiles) {
     $file = Get-Item -LiteralPath (Join-Path $stagedModels $model)
     if ($file.Length -le 20) { throw "Invalid GLB output: $($file.FullName)" }
 }
+# Blender writes float weights and UVs; store them at 16 bits like the rest of assets/models.
+& python -I (Join-Path $PSScriptRoot 'space_reduction/quantize_glb.py') @($modelFiles | ForEach-Object { Join-Path $stagedModels $_ })
+if ($LASTEXITCODE -ne 0) { throw 'GLB quantization failed.' }
 
 Invoke-Godot @('--headless', '--editor', '--path', $stagedProject, '--import', '--log-file', (Join-Path $work 'import.log'))
 $verifyArguments = @('--path', $stagedProject, '--resolution', '1280x720', '--quit-after', '600',

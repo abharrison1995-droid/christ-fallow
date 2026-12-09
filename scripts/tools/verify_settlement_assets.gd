@@ -59,7 +59,7 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 
 
 func _place(kind: String, point: Vector3) -> Node:
-	var model_file := "res://assets/models/buildings/%s_stages.glb" % kind.to_lower()
+	var model_file := "res://assets/models/buildings/building_%s_o9_stages.glb" % kind.to_lower()
 	var packed := load(model_file) as PackedScene
 	if not _check(packed != null, "%s has a production GLB" % kind):
 		return null

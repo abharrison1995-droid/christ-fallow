@@ -4,9 +4,12 @@ Godot keeps imported bone weights at 16-bit and, with mesh compression on, UVs a
 matches the precision the game already renders with. Positions, normals, indices, animation and
 materials are copied byte for byte.
 
-Prototype for docs/design/ASSET_SPACE_REDUCTION.md (Step 1). Not applied to assets/ yet.
+Step 1 of docs/design/ASSET_SPACE_REDUCTION.md, applied to assets/models in Job 11. Run it on every new or
+re-exported GLB, because Blender writes float weights and UVs.
 
-usage: quantize_glb.py [--check] <file-or-dir>...
+usage: quantize_glb.py [--check | --list] <file-or-dir>...
+  --check  report the saving without writing
+  --list   print each GLB that still holds float weights or 0-1 UVs, without writing
 """
 import json, os, struct, sys
 
@@ -114,9 +117,10 @@ def convert(path, check=False):
 
 
 def main(argv):
-    check = '--check' in argv
+    listing = '--list' in argv
+    check = '--check' in argv or listing
     paths = []
-    for p in [a for a in argv if a != '--check']:
+    for p in [a for a in argv if a not in ('--check', '--list')]:
         if os.path.isdir(p):
             for dp, _, fn in os.walk(p):
                 paths += [os.path.join(dp, f) for f in fn if f.endswith('.glb')]
@@ -127,6 +131,10 @@ def main(argv):
         b, a = convert(p, check)
         before += b
         after += a
+        if listing and a != b:
+            print(p)
+    if listing:
+        return
     print('%d files: %.2f MiB -> %.2f MiB (saved %.2f MiB)%s' % (len(paths), before / 1048576, after / 1048576,
           (before - after) / 1048576, ' [check only]' if check else ''))
 

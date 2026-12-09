@@ -1,6 +1,8 @@
-# Future asset space reduction plan
+# Asset space reduction plan
 
-> **Status: Planned, not applied.** Reviewed on 6 Dec 2026 at `00cdbb7`. Nothing below has changed the game or its assets yet. Apply it when the 200 MiB `assets/` budget gets tight.
+> **Status: Steps 1 and 2 applied in Job 11 (9 Dec 2026).** By then the V2 rebuilds had already cut the GLBs to 99.98 MiB, so the steps saved 11.68 MiB, not the 30 MiB estimated below: Step 1 saved 7.71 MiB on 504 GLBs and Step 2 saved 3.97 MiB. `assets/` went from 124.60 to 112.92 MiB. The older cave wildlife files were left in place. [Job 11 review](../reviews/JOB_11_ASSET_SPACE_REDUCTION_REVIEW.md)
+>
+> The figures below are from the 6 Dec 2026 review at `00cdbb7`.
 
 ## Baseline
 

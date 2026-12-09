@@ -5,8 +5,7 @@ extends SceneTree
 const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
-const ARENA_MODEL := "res://assets/models/buildings/arena_pit_stages.glb"
-const O9_ARENA_MODEL := "res://assets/models/buildings/building_arena_pit_o9_stages.glb"
+const ARENA_MODEL := "res://assets/models/buildings/building_arena_pit_o9_stages.glb"
 
 var _state: Node
 var _main: Node
@@ -21,7 +20,7 @@ func _initialize() -> void:
 
 
 func _arena_model_path() -> String:
-	return O9_ARENA_MODEL if ResourceLoader.exists(O9_ARENA_MODEL, "PackedScene") else ARENA_MODEL
+	return ARENA_MODEL
 
 
 func check(condition: bool, caption: String) -> bool:

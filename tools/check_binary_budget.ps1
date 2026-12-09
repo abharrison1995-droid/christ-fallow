@@ -15,6 +15,8 @@
     - The current assets/ tree may total at most 300 MB (temporary overhaul headroom; trim back to 200 MB for the first functional V1 release).
     - The packed size of all history should stay under 500 MB. Past that, the owner switches to
       Git LFS. The script reports this as a warning, not a failure.
+    - With -Staged, GLBs that still store float weights or 0-1 UVs are noted, with the quantizer
+      command (docs/design/ASSET_SPACE_REDUCTION.md, Step 1). This is a note, not a failure.
 
   With -Staged it checks the files added or modified in the index, for a pre-commit hook or a
   batch review. Otherwise it checks the tree at -Ref (default HEAD) and reports history size.
@@ -99,6 +101,21 @@ if ($Staged) {
 
 foreach ($entry in $entries) {
 	Test-File $entry.Path $entry.Size
+}
+
+if ($Staged) {
+	# Reads the working copy, which matches the index unless a staged GLB was changed again.
+	$glbs = @($entries | Where-Object { $_.Path.ToLowerInvariant().EndsWith(".glb") -and (Test-Path -LiteralPath $_.Path) } | ForEach-Object { $_.Path })
+	$python = Get-Command python -CommandType Application -ErrorAction SilentlyContinue
+	if ($glbs.Count -gt 0 -and $null -ne $python) {
+		$quantizer = Join-Path $PSScriptRoot "assets/space_reduction/quantize_glb.py"
+		$float = @(& $python.Source -I $quantizer --list @glbs)
+		foreach ($path in $float) {
+			if (-not [string]::IsNullOrWhiteSpace($path)) {
+				$notes.Add("$path still stores float weights or UVs. Run: python -I tools/assets/space_reduction/quantize_glb.py $path")
+			}
+		}
+	}
 }
 
 if (-not $Staged) {

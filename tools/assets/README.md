@@ -6,7 +6,7 @@ Use the [asset catalog](CATALOG.md) to find lineage bodies, kits, and other asse
 
 ## Build and review
 
-Run from PowerShell in the project root with the Godot console executable available. This wrapper builds the Sleeping Hut, Palisade, and base tribesman. Use the separate Crag-Born and valley commands below for those batches.
+Run from PowerShell in the project root with the Godot console executable available. This wrapper builds the base tribesman and stores its weights and UVs at 16 bits. Use the separate Crag-Born and valley commands below for those batches.
 
 ```powershell
 # Generate, import, and review the gameplay rig in isolation.
@@ -22,9 +22,20 @@ The low-level generators accept an explicit output directory. Run them through `
 
 ```powershell
 $out = Join-Path ([System.IO.Path]::GetTempPath()) 'christ-fallow-individual-assets'
-.\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_village_building.py -ScriptArgs @('--out-dir', $out)
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_tribesman_rig.py -ScriptArgs @('--out-dir', $out)
 ```
+
+### 16-bit weights and UVs
+
+Every GLB in `assets/models` stores its skin weights and its 0–1 UVs as normalized 16-bit values, the precision Godot already imports them at. Blender exports them as 32-bit floats, so run the quantizer on each new or re-exported GLB before committing it. Positions, normals, indices, animation and materials stay byte for byte. The pre-commit budget check lists staged GLBs that still hold float weights or UVs. [Space reduction plan](../../docs/design/ASSET_SPACE_REDUCTION.md)
+
+```powershell
+python -I .\tools\assets\space_reduction\quantize_glb.py <file-or-folder>...
+```
+
+### Retired building files
+
+The game loads each building from `building_<type>_o9_stages.glb`. Job 11 removed the sixteen older `<type>_stages.glb` files it never loaded; only `outpost_stages.glb` remains. `generate_village_building.py`, `generate_settlement_assets.py`, `generate_arena_pit.py` and `generate_wildcard_models.py --weir-stages` still write those older files into the folder you pass. Run them into a staged copy only, as the sections below do, and don't commit their building output.
 
 ### Stage a source copy
 
