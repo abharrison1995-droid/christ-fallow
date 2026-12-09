@@ -115,6 +115,24 @@ func _move_leader(pc: Node, pos: Vector3) -> void:
 		pc.camera_pivot.global_position = pos + Vector3(0.0, 1.4, 0.0)
 
 
+## The screen point nearest `preferred` whose ground the open blueprint accepts. World dressing can stand on a
+## fixed point, so the suite looks for open ground there and then clicks it through the real input path.
+func _open_ground_screen(pc: Node, vp_size: Vector2, preferred: Vector2) -> Vector2:
+	var candidates: Array[Vector2] = []
+	for ix in range(-4, 5):
+		for iy in range(-4, 5):
+			candidates.append(preferred + Vector2(ix, iy) * 0.04)
+	candidates.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+		return a.distance_squared_to(preferred) < b.distance_squared_to(preferred))
+	var ghost: Node3D = pc._blueprint_ghost
+	for fraction in candidates:
+		var screen := vp_size * fraction
+		ghost.global_position = _game.ground_for_overhaul(pc._get_ground_mouse_pos(screen))
+		if pc.blueprint_placement_message().is_empty():
+			return screen
+	return vp_size * preferred
+
+
 func _in_awakening(point: Vector3) -> bool:
 	var area: Rect2 = _game.valley_layout.source.awakening_area
 	return area.get_center().distance_to(Vector2(point.x, point.z)) <= area.size.x * 0.5
@@ -261,7 +279,7 @@ func _run() -> void:
 	root.push_input(ghost_motion, true)
 	await frames(2)
 	await screenshot("tutorial_03_step2_campfire_ghost")
-	click_at(vp_size * Vector2(0.54, 0.45))
+	click_at(_open_ground_screen(pc, vp_size, Vector2(0.54, 0.45)))
 	await frames(4)
 	check(bool(_game.factions[0]["is_founded"]) and _game.has_building(0, "CAMPFIRE", true), "Campfire placed and village founded")
 	check(_in_awakening(_game.factions[0]["camp_position"]), "Founding stays inside the 300 m starting area")
@@ -282,7 +300,7 @@ func _run() -> void:
 	press(hud._drawer_content, "Place Blueprint")
 	await frames(2)
 	check(pc.is_build_mode and pc.blueprint_type == "WEAPON_BENCH", "Weapon Crafting Station blueprint mode starts")
-	click_at(vp_size * Vector2(0.55, 0.45))
+	click_at(_open_ground_screen(pc, vp_size, Vector2(0.55, 0.45)))
 	await frames(4)
 	var benches: Array = _game.get_faction_buildings(0, "WEAPON_BENCH")
 	check(benches.size() == 1, "Weapon Crafting Station blueprint placed")
@@ -334,7 +352,7 @@ func _run() -> void:
 	press(hud._drawer_content, "Place Blueprint")
 	await frames(2)
 	check(pc.is_build_mode and pc.blueprint_type == "SLEEPING_HUT", "Sleeping Hut blueprint mode starts")
-	click_at(vp_size * Vector2(0.55, 0.45))
+	click_at(_open_ground_screen(pc, vp_size, Vector2(0.55, 0.45)))
 	await frames(4)
 	var huts_all: Array = _game.get_faction_buildings(0, "SLEEPING_HUT", false)
 	check(huts_all.size() >= 1, "Sleeping Hut blueprint placed")

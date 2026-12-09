@@ -55,8 +55,8 @@ static func _clear_blueprint_ghost(controller: Node) -> void:
 	controller._blueprint_ghost = null
 
 
-static func _update_blueprint_ghost(controller: Node) -> void:
-	var pos: Vector3 = controller._get_ground_mouse_pos()
+static func _update_blueprint_ghost(controller: Node, screen_pos: Vector2 = Vector2.INF) -> void:
+	var pos: Vector3 = controller._get_ground_mouse_pos(screen_pos)
 	pos.x = clampf(pos.x, -GameState.valley_layout.blueprint_half_extent, GameState.valley_layout.blueprint_half_extent)
 	pos.z = clampf(pos.z, -GameState.valley_layout.blueprint_half_extent, GameState.valley_layout.blueprint_half_extent)
 	var grounded := GameState.ground_for_overhaul(pos)
@@ -70,7 +70,10 @@ static func _update_blueprint_ghost(controller: Node) -> void:
 	controller._blueprint_ghost.rotation.y = controller.blueprint_rot_y
 
 
-static func _try_place_blueprint(controller: Node) -> void:
+## A click passes its own screen position: the root viewport's mouse position is the OS cursor, which can
+## differ from the clicked point (and does under scripted input). With no position, the ghost already stands
+## where it was drawn this frame, or where a caller put it.
+static func _try_place_blueprint(controller: Node, screen_pos: Vector2 = Vector2.INF) -> void:
 	if not controller._has_live_leader() or controller.leader_unit.is_arena_combatant or controller.leader_unit.is_out_of_commission():
 		return
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or controller._blueprint_ghost == null:
@@ -78,7 +81,8 @@ static func _try_place_blueprint(controller: Node) -> void:
 	var b_info: Dictionary = GameData.BUILDINGS.get(controller.blueprint_type, {})
 	if b_info.is_empty():
 		return
-	_update_blueprint_ghost(controller)
+	if screen_pos.is_finite():
+		_update_blueprint_ghost(controller, screen_pos)
 	var warning := blueprint_placement_message(controller)
 	if not warning.is_empty():
 		GameState.push_log(warning, "warning")

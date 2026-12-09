@@ -59,6 +59,8 @@ func _check_rotations(gate: Node) -> void:
 		gate.rotation.y = deg_to_rad(45.0 * turn)
 		await physics_frame
 		await physics_frame
+		# The controller restores the solid prop layer on the leader every physics frame.
+		leader.collision_mask = 1
 		var start: Vector3 = gate.to_global(Vector3(0, 0, -4))
 		var end: Vector3 = gate.to_global(Vector3(0, 0, 4))
 		var probe := Transform3D(Basis.IDENTITY, start + Vector3.UP * 0.04)

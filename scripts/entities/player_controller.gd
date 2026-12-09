@@ -456,7 +456,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _is_pointer_over_ui():
 				return
 			if is_build_mode:
-				_try_place_blueprint()
+				_try_place_blueprint(mb.position)
 			elif not _layout_a or is_first_person or not _try_inspect_clicked_unit(mb.position):
 				_begin_directional_attack(mb.position)
 
@@ -1190,8 +1190,9 @@ func _update_blueprint_ghost() -> void:
 	BuildMode._update_blueprint_ghost(self)
 
 
-func _try_place_blueprint() -> void:
-	BuildMode._try_place_blueprint(self)
+## Places the blueprint at the clicked screen point, or where the ghost stands when none is given.
+func _try_place_blueprint(screen_pos: Vector2 = Vector2.INF) -> void:
+	BuildMode._try_place_blueprint(self, screen_pos)
 
 
 func blueprint_placement_message() -> String:
