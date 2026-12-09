@@ -13,8 +13,12 @@ armature node (man 1.06, woman 0.9964). Children use the same rig squashed to 0.
   blender.exe --background --factory-startup --python tools/assets/generate_outfit_bodies_v2.py -- \
       --out <dir> [slug ...]
 
+Phase B covers the 24 curated bodies in characters/regional/curated/, and Phase C the 48 regional
+bodies of Awakening Valley, Sunbough Forest, Reedwater Shore and Earthroot Highlands, which are
+written to <out>/<region>/. Each keeps its shipped armature node scale and top.
+
 Slugs are <kit>_<age> for a body, for example deeproot_man, or deep_shiv and gloom_club for the
-weapons (unskinned, grip at the origin). With none given, all eight are built.
+weapons (unskinned, grip at the origin). With none given, everything is built.
 """
 
 import argparse
@@ -328,18 +332,21 @@ def _across(mesh):
     return profiles[6][1] / 0.320
 
 
-def baldric(mesh, variant, surface="leather"):
-    s = _across(mesh)
+def baldric(mesh, variant, surface="leather", width=STRAP_WIDTH, mirror=False):
+    """The strap from the left hip over the right shoulder (mirror: right hip, left shoulder)."""
+    s = _across(mesh) * (-1.0 if mirror else 1.0)
     lift = 0.707 * STRAP_DEPTH + 0.004
     rows = []
     for x, z in BALDRIC_FRONT:
         y, weights = torso_surface(mesh, x * s, z)
-        rows.append(((x * s, y + lift, z), STRAP_WIDTH, STRAP_DEPTH, weights))
+        rows.append(((x * s, y + lift, z), width, STRAP_DEPTH, weights))
     shoulder = (-0.14, 0.01, 1.50) if variant == "broad" else (-0.13, 0.010, 1.47)
-    rows.append((shoulder, STRAP_WIDTH, STRAP_DEPTH * 1.15, "Chest"))
+    if mirror:
+        shoulder = (-shoulder[0], shoulder[1], shoulder[2])
+    rows.append((shoulder, width, STRAP_DEPTH * 1.15, "Chest"))
     for x, z in BALDRIC_BACK:
         y, weights = torso_surface(mesh, x * s, z, back=True)
-        rows.append(((x * s, y - lift, z), STRAP_WIDTH, STRAP_DEPTH, weights))
+        rows.append(((x * s, y - lift, z), width, STRAP_DEPTH, weights))
     mesh.loft(rows, [surface] * (len(rows) - 1), sides=4)
 
 
@@ -634,6 +641,585 @@ def build_curated(kit, age, armature):
     return mesh
 
 
+# ---------------------------------------------------------------------------------------------
+# Phase C: the 48 regional bodies in characters/regional/<region>/ for Awakening Valley,
+# Sunbough Forest, Reedwater Shore and Earthroot Highlands.
+#
+# Each kit wears its people's V2 head: the bare head with the kit's own crop in the Valley, the
+# Stalker head in Sunbough, the Swift-Kin head at Reedwater, and in Earthroot the bare head with
+# a crop, the men's beard and chin braid and the women's crown knots (the Crag-Born braids would
+# take the bodies over budget). Colours are the shipped ones, per body where the man, woman and child
+# differ (skin always does). The signature pieces follow the shipped kits and portraits. As in
+# Phase B the trim is one small FactionTrim, and each body keeps its shipped node scale and top.
+
+def _ring_point(profile, angle):
+    (cx, cy, _), width, depth = profile[0], profile[1], profile[2]
+    lx, ly = width * math.cos(angle), depth * math.sin(angle)
+    if len(profile) > 4 and profile[4] is not None:
+        mod = profile[4](angle)
+        lx, ly = lx * mod[0] + mod[2], ly * mod[1] + mod[3]
+    return cx + lx, cy + ly
+
+
+def torso_ring(mesh, z, grow=0.0):
+    """A loft profile that follows the torso surface at height z, pushed out by grow."""
+    profiles, _ = mesh.torso_rings
+    zs = [row[0][2] for row in profiles]
+    i = 0
+    while i < len(zs) - 2 and z > zs[i + 1]:
+        i += 1
+    t = min(1.0, max(0.0, (z - zs[i]) / (zs[i + 1] - zs[i])))
+    a, b = profiles[i], profiles[i + 1]
+    cx = a[0][0] + (b[0][0] - a[0][0]) * t
+    cy = a[0][1] + (b[0][1] - a[0][1]) * t
+
+    def shape(angle):
+        ax, ay = _ring_point(a, angle)
+        bx, by = _ring_point(b, angle)
+        x, y = ax + (bx - ax) * t - cx, ay + (by - ay) * t - cy
+        r = math.hypot(x, y) or 1.0
+        return (0.0, 0.0, x + x / r * grow, y + y / r * grow)
+
+    return ((cx, cy, z), 1.0, 1.0, (a if t < 0.5 else b)[3], shape)
+
+
+def torso_band(mesh, z0, z1, surface, grow=0.010):
+    """A band of cloth or fleece wrapped round the torso between z0 and z1."""
+    _, sides = mesh.torso_rings
+    mesh.loft([torso_ring(mesh, z0, grow), torso_ring(mesh, z1, grow)], [surface], sides=sides)
+
+
+def on_torso(mesh, x, z, lift, back=False):
+    y, weights = torso_surface(mesh, x, z, back)
+    return (x, y - lift if back else y + lift, z), weights
+
+
+def strap(mesh, front, surface, width=STRAP_WIDTH, depth=STRAP_DEPTH, shoulder=None, back=()):
+    """A strap laid on the torso through front (x, z) points, over a shoulder, down the back."""
+    s = _across(mesh)
+    lift = 0.707 * depth + 0.004
+    rows = []
+    for x, z in front:
+        point, weights = on_torso(mesh, x * s, z, lift)
+        rows.append((point, width, depth, weights))
+    if shoulder is not None:
+        rows.append(((shoulder[0] * s, shoulder[1], shoulder[2]), width, depth * 1.15, "Chest"))
+    for x, z in back:
+        point, weights = on_torso(mesh, x * s, z, lift, back=True)
+        rows.append((point, width, depth, weights))
+    mesh.loft(rows, [surface] * (len(rows) - 1), sides=4)
+
+
+def disc(mesh, x, z, size, surface, back=False, sides=6):
+    """A round bead, button or shell set flat on the torso at (x, z)."""
+    inner, weights = on_torso(mesh, x, z, -0.006, back)
+    outer, _ = on_torso(mesh, x, z, 0.012, back)
+    mesh.bar(inner, outer, size, surface, weights, sides=sides)
+
+
+def plate_on(mesh, points, depth, surface, weights):
+    start = len(mesh.vertices)
+    mesh.plate(points, depth, surface, surface)
+    mesh.vertices[start:] = [Vector(v) for v in mesh.vertices[start:]]
+    if isinstance(weights, str):
+        weights = {weights: 1.0}
+    total = sum(weights.values())
+    mesh.weights[start:] = [{k: v / total for k, v in weights.items()} for _ in mesh.weights[start:]]
+
+
+def zigzag(mesh, z0, z1, surface, count=11, span=0.17, grow=0.012, radius=0.0055):
+    """A stitched zigzag across the chest front, over a band of the given grow."""
+    s = _across(mesh)
+    rows = []
+    for i in range(count):
+        x = (-span + 2.0 * span * i / (count - 1)) * s
+        point, weights = on_torso(mesh, x, z0 if i % 2 == 0 else z1, grow + radius)
+        rows.append((point, radius, radius, weights))
+    mesh.tube(rows, [surface] * (count - 1), sides=3)
+
+
+def fringe(mesh, z, surface, count=7, length=0.07, span=0.20, grow=0.014, back=False):
+    """Pointed tabs hanging from z across the front (or back)."""
+    s = _across(mesh)
+    half = span * s / count
+    for i in range(count):
+        x = (-span + span * (2 * i + 1) / count) * s
+        drop = length * (1.0 if i % 2 == 0 else 0.76)
+        (_, y, _), weights = on_torso(mesh, x, z, grow, back)
+        (_, yt, _), _ = on_torso(mesh, x, z - drop, grow + 0.004, back)
+        points = [(x - half * 0.92, y, z), (x, yt, z - drop), (x + half * 0.92, y, z)]
+        plate_on(mesh, points, 0.0035, surface, weights)
+
+
+def suspenders(mesh, variant, surface, studs=None):
+    for side in (-1, 1):
+        x = side * 0.090
+        strap(mesh, [(x, 1.110), (x, 1.250), (x * 1.08, 1.380)], surface, width=0.028,
+              shoulder=(side * 0.118, 0.010, 1.492), back=[(x * 1.08, 1.380), (x, 1.180)])
+        if studs:
+            s = _across(mesh)
+            for z in (1.170, 1.300):
+                disc(mesh, x * s, z, 0.013, studs)
+
+
+def necklace(mesh, surfaces, count, size, top=1.442, sag=0.080, span=0.115, cord=None, sides=6):
+    s = _across(mesh)
+    rows = []
+    for i in range(count):
+        u = -1.0 + 2.0 * (i + 0.5) / count
+        x, z = u * span * s, top - sag * (1.0 - u * u)
+        disc(mesh, x, z, size, surfaces[i % len(surfaces)], sides=sides)
+        if cord:
+            point, weights = on_torso(mesh, x, z, 0.004)
+            rows.append((point, 0.004, 0.004, "Chest"))
+    if cord:
+        mesh.tube(rows, [cord] * (len(rows) - 1), sides=3)
+
+
+def toggles(mesh, surface, count=3, x=-0.070, z=1.372):
+    """Antler toggles fastening the tunic, set across one side of the chest."""
+    s = _across(mesh)
+    for i in range(count):
+        zi = z - i * 0.046
+        (px, py, pz), weights = on_torso(mesh, x * s, zi, 0.012)
+        mesh.bar((px - 0.030, py, pz - 0.004), (px + 0.030, py, pz + 0.006), 0.0085, surface,
+                 weights, sides=4)
+
+
+def pouch(mesh, x, surface, z=1.012):
+    s = _across(mesh)
+    (px, py, pz), weights = on_torso(mesh, x * s, z, 0.018)
+    mesh.box_prism((px, py, pz), (0.032, 0.016, 0.034), surface, weights, taper_top=(0.78, 0.86))
+
+
+def front_panel(mesh, surface, marks):
+    """A pale bark panel down the chest front with two columns of dark marks."""
+    strap(mesh, [(0.0, 1.150), (0.0, 1.280), (0.0, 1.405)], surface, width=0.064, depth=0.007)
+    s = _across(mesh)
+    for dx in (-0.036, 0.036):
+        for z in (1.190, 1.260, 1.330):
+            (px, py, pz), weights = on_torso(mesh, dx * s, z, 0.016)
+            mesh.box_prism((px, py, pz), (0.009, 0.004, 0.014), marks, weights)
+
+
+def kilt_seams(mesh, surface, beads, xs=(-0.180, -0.110, 0.110, 0.180), z0=1.000, z1=0.700):
+    """Beaded seams sewn down the kilt."""
+    s = _across(mesh)
+    for x in xs:
+        rows = []
+        for z in (z0, (z0 + z1) * 0.5, z1):
+            point, weights = on_torso(mesh, x * s, z, 0.010)
+            rows.append((point, 0.013, 0.006, weights))
+        mesh.loft(rows, [surface] * 2, sides=4)
+        for z in (z0 - 0.07, z0 - 0.16, z0 - 0.25):
+            disc(mesh, x * s, z, 0.010, beads)
+
+
+def fleece_collar(mesh, surfaces, count=12, z=1.395):
+    """A fleece yoke round the shoulders, edged with tufts."""
+    torso_band(mesh, z - 0.065, z + 0.035, surfaces[0], grow=0.020)
+    ring = torso_ring(mesh, z - 0.030, 0.044)
+    for i in range(count):
+        angle = (i + 0.5) * math.tau / count
+        dx, dy = ring[4](angle)[2:4]
+        centre = (ring[0][0] + dx, ring[0][1] + dy, z - 0.040)
+        mesh.box_prism(centre, (0.046, 0.034, 0.040), surfaces[1 + i % (len(surfaces) - 1)],
+                       ring[3], rot_euler=(0.0, 0.0, angle + math.pi * 0.5),
+                       taper_top=(0.62, 0.70))
+
+
+def short_beard(mesh, surface="hair"):
+    mesh.tube([
+        ((0, 0.128, 1.556), 0.070, 0.040, "Head"),
+        ((0, 0.124, 1.603), 0.106, 0.060, "Head"),
+        ((0, 0.112, 1.650), 0.104, 0.058, "Head"),
+    ], [surface, surface], sides=8)
+
+
+def plait(mesh, start, end, radius, tip="bone"):
+    """A light braid: a tube that pinches between plaits, ending in a bead."""
+    rows = []
+    for k in range(6):
+        t = k / 5
+        point = tuple(start[i] + (end[i] - start[i]) * t for i in range(3))
+        r = radius * (1.0 - 0.35 * t) * (1.0 if k % 2 == 0 else 0.72)
+        rows.append((point, r, r, "Head"))
+    mesh.tube(rows, ["hair", "auburn", "hair", "auburn", "hair"], sides=5)
+    if tip:
+        mesh.bar(end, (end[0], end[1], end[2] - 0.030), radius * 0.62, tip, "Head", sides=5)
+
+
+def side_plaits(mesh, variant, tip="bone"):
+    width = HEAD_WIDTH[variant]
+    for side in (-1, 1):
+        plait(mesh, joint(side, width * 0.86, -0.010, 1.790), joint(side, width * 0.98, 0.030, 1.520),
+              0.026, tip)
+
+
+def bun(mesh, variant, surface="hair"):
+    crown = crown_of(variant)
+    mesh.tube([
+        ((0, -0.030, crown + 0.000), 0.040, 0.040, "Head"),
+        ((0, -0.034, crown + 0.040), 0.056, 0.054, "Head"),
+        ((0, -0.034, crown + 0.082), 0.020, 0.020, "Head"),
+    ], [surface, "auburn"], sides=7)
+
+
+def earthroot_hair(mesh, variant, knots=False):
+    """The Earthroot crop, with the men's full beard and chin braid, or the women's crown knots."""
+    cropped_hair(mesh, variant)
+    if variant == "broad":
+        short_beard(mesh)
+        plait(mesh, (0.0, 0.150, 1.560), (0.0, 0.172, 1.420), 0.030)
+    elif variant == "braided" and knots:
+        crown = crown_of(variant)
+        for side in (-1, 1):
+            mesh.tube([
+                (joint(side, 0.074, -0.020, crown - 0.020), 0.036, 0.036, "Head"),
+                (joint(side, 0.088, -0.024, crown + 0.022), 0.046, 0.044, "Head"),
+                (joint(side, 0.092, -0.026, crown + 0.054), 0.016, 0.016, "Head"),
+            ], ["hair", "auburn"], sides=6)
+
+
+def ear_shells(mesh, variant, surface):
+    width = HEAD_WIDTH[variant]
+    for side in (-1, 1):
+        mesh.bar(joint(side, width * 0.98, 0.020, 1.616), joint(side, width * 0.98 + 0.012, 0.020, 1.616),
+                 0.014, surface, "Head", sides=5)
+
+
+# --- the sixteen kits -------------------------------------------------------------------------
+
+def hearth_weave_dressing(mesh, variant):
+    cropped_hair(mesh, variant)
+    if variant == "broad":
+        short_beard(mesh)
+    elif variant == "child":
+        head_band(mesh, variant, "collar")
+    torso_band(mesh, 1.318, 1.425, "collar", grow=0.012)
+    zigzag(mesh, 1.338, 1.402, "cream", grow=0.012)
+    torso_band(mesh, 1.196, 1.226, "band", grow=0.008)
+
+
+def meadow_hide_dressing(mesh, variant):
+    cropped_hair(mesh, variant)
+    suspenders(mesh, variant, "strap", studs="beads")
+    if variant == "braided":
+        necklace(mesh, ["beads"], 1, 0.030, top=1.330, sag=0.0)
+    elif variant == "child":
+        for x in (-0.120, 0.120):
+            pouch(mesh, x, "pouch")
+
+
+def river_clay_dressing(mesh, variant):
+    cropped_hair(mesh, variant)
+    if variant != "broad":
+        side_plaits(mesh, variant, tip="beads" if variant == "braided" else "bone")
+    width = 0.048 if variant == "braided" else STRAP_WIDTH
+    baldric(mesh, variant, "sash", width=width)
+    baldric_beads(mesh, ["beads", "cream"], 6, 0.015, disc=True)
+
+
+def split_antler_dressing(mesh, variant):
+    cropped_hair(mesh, variant)
+    if variant == "braided":
+        baldric(mesh, variant, "sash")
+        baldric_beads(mesh, ["cream"], 7, 0.0085)
+        return
+    if variant == "child":
+        bun(mesh, variant)
+    toggles(mesh, "antler", count=3 if variant == "broad" else 2)
+
+
+def barkwrap_dressing(mesh, variant):
+    if variant == "braided":
+        baldric(mesh, variant, "deep")
+        baldric_beads(mesh, ["stitch"], 6, 0.009)
+    else:
+        front_panel(mesh, "pale", "deep")
+    if variant == "child":
+        pouch(mesh, -0.120, "deep")
+
+
+def feather_stitch_dressing(mesh, variant):
+    torso_band(mesh, 1.338, 1.430, "blue", grow=0.012)
+    for back in (False, True):
+        fringe(mesh, 0.700, "cream", count=5 if variant == "braided" else 7, length=0.066,
+               span=0.20, back=back)
+    if variant == "braided":
+        baldric(mesh, variant, "blue")
+        baldric_beads(mesh, ["cream"], 5, 0.0085)
+
+
+def leaf_fringe_dressing(mesh, variant):
+    torso_band(mesh, 1.318, 1.432, "leaf", grow=0.016)
+    for back in (False, True):
+        fringe(mesh, 1.330, "dry", count=7, length=0.080, span=0.21, grow=0.018, back=back)
+
+
+def sun_ochre_dressing(mesh, variant):
+    baldric(mesh, variant, "bright")
+    baldric_beads(mesh, ["deep"], 8, 0.0085)
+    if variant == "braided":
+        bun(mesh, variant)
+        necklace(mesh, ["bright", "amber"], 9, 0.0125, cord="deep", sides=4)
+
+
+def mud_stripe_dressing(mesh, variant):
+    if variant == "braided":
+        head_band(mesh, variant, "warm")
+        baldric(mesh, variant, "dark")
+        baldric_beads(mesh, ["stitch"], 7, 0.0085)
+    else:
+        for z in (1.200, 1.285):
+            torso_band(mesh, z, z + 0.034, "dark", grow=0.008)
+
+
+def net_stitch_dressing(mesh, variant):
+    baldric(mesh, variant, "net", width=0.040)
+    baldric_beads(mesh, ["float"], 5, 0.016, disc=True)
+
+
+def rush_weave_dressing(mesh, variant):
+    if variant == "broad":
+        baldric(mesh, variant, "rush")
+        baldric_beads(mesh, ["dark"], 7, 0.0085)
+    for back in (False, True):
+        fringe(mesh, 0.700, "warm", count=8, length=0.070, span=0.21, back=back)
+
+
+def shell_cord_dressing(mesh, variant):
+    if variant == "braided":
+        baldric(mesh, variant, "cord")
+        baldric(mesh, variant, "cord", mirror=True)
+        baldric_beads(mesh, ["shell"], 4, 0.016, disc=True)
+        ear_shells(mesh, variant, "shell")
+        return
+    for z in ((1.360, 1.280, 1.200) if variant == "broad" else (1.300,)):
+        disc(mesh, 0.0, z, 0.019, "shell")
+
+
+def fleece_wrap_dressing(mesh, variant):
+    earthroot_hair(mesh, variant, knots=True)
+    fleece_collar(mesh, ["tip", "tip", "fleece", "tip"], count=11)
+
+
+def flint_clasp_dressing(mesh, variant):
+    earthroot_hair(mesh, variant, knots=True)
+    baldric(mesh, variant, "deep")
+    baldric_beads(mesh, ["flint", "light"], 4, 0.019)
+
+
+def ochre_seam_dressing(mesh, variant):
+    earthroot_hair(mesh, variant)
+    kilt_seams(mesh, "sew", "edge")
+    if variant == "braided":
+        head_band(mesh, variant, "edge", z=1.792)
+
+
+def stone_beads_dressing(mesh, variant):
+    if variant != "child":
+        earthroot_hair(mesh, variant)
+    necklace(mesh, ["light"], 9, 0.0155, cord="deep")
+    if variant == "braided":
+        baldric(mesh, variant, "deep")
+        baldric_beads(mesh, ["light"], 6, 0.018, disc=True)
+    elif variant == "child":
+        cropped_hair(mesh, variant, top="light", crest="light")
+    pouch(mesh, 0.130, "grain")
+
+
+def _kit(region, head, band, scales, tops, skins, materials, dressing, ages=None, limbs=None,
+         no_braid=()):
+    spec = {"region": region, "head": head, "limbs": limbs, "band": band, "scales": scales,
+            "no_braid": no_braid,
+            "tops": tops, "materials": materials, "dressing": dressing,
+            "skins": dict(zip(AGES, skins)),
+            "ages": {age: dict((ages or {}).get(age, {})) for age in AGES}}
+    return spec
+
+
+AV, SF, RS, EH = "awakening_valley", "sunbough_forest", "reedwater_shore", "earthroot_highlands"
+OCHRE = ("Mat_OchreHide", (0.503, 0.235, 0.084))
+LINEN = ("Mat_LinenCloth", (0.42, 0.33, 0.20))
+CLAY = ("Mat_ClayHide", (0.418, 0.095, 0.060))
+INDIGO = ("Mat_IndigoCloth", (0.093, 0.114, 0.100))
+FOREST = ("Mat_ForestCloth", (0.156, 0.175, 0.093))
+REED = ("Mat_ReedCloth", (0.262, 0.198, 0.080))
+FLEECE = ("Mat_FleeceHide", (0.381, 0.246, 0.138))
+SPLIT_HIDE = ("Mat_SplitHide", (0.24, 0.12, 0.06))
+CREAM = ("Mat_CreamBead", (0.776, 0.597, 0.347))
+DEEP_BARK = ("Mat_DeepBark", (0.08, 0.05, 0.03))
+SB_STITCH = ("Mat_Stitch", (0.67, 0.47, 0.25))
+RW_STITCH = ("Mat_Stitch", (0.56, 0.41, 0.22))
+ER_STITCH = ("Mat_Stitch", (0.738, 0.491, 0.238))
+HIDE_DEEP = ("Mat_DeepHide", (0.098, 0.061, 0.036))
+GRAIN = ("Mat_GrainHide", (0.27, 0.156, 0.084))
+STONE_DARK = ("Mat_StoneDarkCloth", (0.054, 0.089, 0.084))
+STONE_LIGHT = ("Mat_StoneBead", (0.397, 0.429, 0.352))
+LAKE_DEEP = ("Mat_LakeDeepCloth", (0.04, 0.08, 0.09))
+RUSH_WARM = ("Mat_RushWarm", (0.60, 0.44, 0.18))
+
+
+def _hair(prefix, hair, shade_):
+    return {"hair": (f"Mat_{prefix}Hair", hair), "auburn": (f"Mat_{prefix}HairShade", shade_)}
+
+
+SUNBOUGH_HAIR = (0.102, 0.063, 0.034)
+REEDWATER_HAIR = _hair("Reedwater", (0.05, 0.034, 0.026), (0.13, 0.08, 0.063))
+EARTHROOT_HAIR = _hair("Earthroot", (0.056, 0.033, 0.022), (0.13, 0.06, 0.036))
+
+# Kit -> region, head lineage ("bare" for the bare V2 head with the kit's own hair),
+# kilt band, the shipped node scales and tops (man, woman, child), skins, shared materials,
+# per-age material overrides and the dressing.
+REGIONAL = {
+    "hearth_weave": _kit(
+        AV, "bare", "band", (0.98, 0.98, 0.7), (1.8914, 1.8909, 1.3533),
+        ((0.27, 0.114, 0.067), (0.515, 0.25, 0.136), (0.246, 0.109, 0.06)),
+        {**_hair("Hearth", (0.078, 0.041, 0.025), (0.098, 0.051, 0.032)),
+         "tunic": OCHRE, "band": UMBER, "cream": CREAM},
+        hearth_weave_dressing,
+        ages={"man": {"collar": LINEN}, "woman": {"collar": CLAY}, "child": {"collar": INDIGO}}),
+    "meadow_hide": _kit(
+        AV, "bare", "band", (1.025, 0.985, 0.69), (1.9783, 1.9005, 1.3255),
+        ((0.413, 0.188, 0.12), (0.205, 0.082, 0.047), (0.565, 0.27, 0.144)),
+        {**_hair("Meadow", (0.122, 0.063, 0.038), (0.181, 0.089, 0.053)),
+         "band": FLEECE, "strap": UMBER, "beads": FIBER, "pouch": OCHRE},
+        meadow_hide_dressing,
+        ages={"man": {"tunic": OCHRE}, "woman": {"tunic": FOREST}, "child": {"tunic": REED}}),
+    "river_clay": _kit(
+        AV, "bare", "band", (1.0, 0.94, 0.72), (1.9400, 1.8130, 1.3610),
+        ((0.283, 0.125, 0.065), (0.474, 0.223, 0.105), (0.356, 0.159, 0.08)),
+        {**_hair("River", (0.054, 0.031, 0.02), (0.098, 0.051, 0.032)),
+         "tunic": LINEN, "band": CLAY, "sash": CLAY, "beads": FIBER, "cream": CREAM},
+        river_clay_dressing),
+    "split_antler": _kit(
+        AV, "bare", "band", (1.035, 0.93, 0.735), (1.9976, 1.7938, 1.4743),
+        ((0.539, 0.242, 0.13), (0.342, 0.144, 0.082), (0.418, 0.198, 0.105)),
+        {**_hair("Split", (0.034, 0.024, 0.019), (0.098, 0.051, 0.032)),
+         "band": FLEECE, "antler": ("Mat_AntlerHorn", (0.768, 0.597, 0.356)), "sash": FOREST,
+         "cream": CREAM},
+        split_antler_dressing,
+        ages={"man": {"tunic": SPLIT_HIDE}, "woman": {"tunic": INDIGO}, "child": {"tunic": SPLIT_HIDE}}),
+    "barkwrap": _kit(
+        SF, "stalker", "band", (1.1055, 1.0615, 0.803), (2.2355, 2.0200, 1.5541),
+        ((0.314, 0.162, 0.084), (0.445, 0.216, 0.109), (0.361, 0.188, 0.112)),
+        {**_hair("Barkwrap", (0.041, 0.028, 0.021), SUNBOUGH_HAIR),
+         "tunic": ("Mat_BarkCloth", (0.212, 0.138, 0.065)), "band": DEEP_BARK, "deep": DEEP_BARK,
+         "pale": ("Mat_PaleBark", (0.47, 0.33, 0.14)), "stitch": SB_STITCH},
+        barkwrap_dressing, limbs="stalker"),
+    "feather_stitch": _kit(
+        SF, "stalker", "band", (1.1385, 1.078, 0.77), (2.3023, 2.0514, 1.4617),
+        ((0.242, 0.12, 0.076), (0.468, 0.235, 0.12), (0.342, 0.181, 0.098)),
+        {**_hair("Feather", (0.027, 0.03, 0.022), SUNBOUGH_HAIR),
+         "tunic": ("Mat_FeatherDark", (0.047, 0.067, 0.053)),
+         "blue": ("Mat_FeatherBlue", (0.09, 0.13, 0.11)), "band": ("Mat_FeatherBlue", (0.09, 0.13, 0.11)),
+         "cream": ("Mat_FeatherCream", (0.64, 0.51, 0.31))},
+        feather_stitch_dressing, limbs="stalker"),
+    "leaf_fringe": _kit(
+        SF, "stalker", "band", (1.133, 1.0725, 0.792), (2.1561, 2.0410, 1.5034),
+        ((0.402, 0.191, 0.098), (0.231, 0.114, 0.08), (0.515, 0.242, 0.13)),
+        {**_hair("Leaf", (0.027, 0.03, 0.022), SUNBOUGH_HAIR),
+         "tunic": ("Mat_LeafDeep", (0.053, 0.089, 0.047)), "leaf": ("Mat_Leaf", (0.14, 0.20, 0.07)),
+         "dry": ("Mat_LeafDry", (0.27, 0.26, 0.09)), "band": ("Mat_LeafDry", (0.27, 0.26, 0.09))},
+        leaf_fringe_dressing, limbs="stalker"),
+    "sun_ochre": _kit(
+        SF, "stalker", "band", (1.111, 1.0615, 0.803), (2.1142, 2.1308, 1.5095),
+        ((0.485, 0.235, 0.107), (0.283, 0.147, 0.091), (0.44, 0.209, 0.1)),
+        {**_hair("Sun", (0.045, 0.028, 0.021), SUNBOUGH_HAIR),
+         "tunic": ("Mat_SunCloth", (0.552, 0.227, 0.056)), "band": DEEP_BARK, "deep": DEEP_BARK,
+         "bright": ("Mat_SunBright", (0.67, 0.38, 0.10)), "amber": ("Mat_AmberBead", (0.56, 0.26, 0.07)),
+         "paint": ("Mat_SunBright", (0.67, 0.38, 0.10))},
+        sun_ochre_dressing, limbs="stalker", no_braid=("woman",)),
+    "mud_stripe": _kit(
+        RS, "swift_kin", "band", (0.74632, 0.76608, 0.551), (1.4179, 1.5213, 1.0546),
+        ((0.468, 0.205, 0.1), (0.258, 0.13, 0.089), (0.413, 0.205, 0.117)),
+        {**REEDWATER_HAIR, "tunic": ("Mat_MudCloth", (0.14, 0.13, 0.12)),
+         "dark": ("Mat_MudDark", (0.04, 0.04, 0.04)), "band": ("Mat_MudDark", (0.04, 0.04, 0.04)),
+         "warm": ("Mat_MudWarm", (0.25, 0.21, 0.15)), "stitch": RW_STITCH},
+        mud_stripe_dressing),
+    "net_stitch": _kit(
+        RS, "swift_kin", "band", (0.77368, 0.73568, 0.5586), (1.5333, 1.4069, 1.0838),
+        ((0.275, 0.141, 0.08), (0.509, 0.254, 0.125), (0.328, 0.165, 0.098)),
+        {**REEDWATER_HAIR, "tunic": LAKE_DEEP, "net": ("Mat_NetCord", (0.31, 0.20, 0.09)),
+         "band": ("Mat_TarHide", (0.10, 0.07, 0.04)), "float": RUSH_WARM},
+        net_stitch_dressing),
+    "rush_weave": _kit(
+        RS, "swift_kin", "band", (0.7866, 0.74176, 0.56848), (1.5353, 1.4485, 1.1330),
+        ((0.314, 0.165, 0.105), (0.456, 0.216, 0.114), (0.429, 0.22, 0.141)),
+        {**_hair("Rush", (0.054, 0.031, 0.021), (0.13, 0.08, 0.063)),
+         "tunic": ("Mat_ReedWeave", (0.18, 0.21, 0.10)), "band": ("Mat_Rush", (0.42, 0.30, 0.12)),
+         "rush": ("Mat_Rush", (0.42, 0.30, 0.12)), "warm": RUSH_WARM,
+         "dark": ("Mat_RushDark", (0.18, 0.13, 0.06))},
+        rush_weave_dressing),
+    "shell_cord": _kit(
+        RS, "swift_kin", "band", (0.76, 0.7486, 0.55632), (1.4728, 1.4222, 1.0518),
+        ((0.266, 0.127, 0.076), (0.314, 0.165, 0.105), (0.539, 0.246, 0.122)),
+        {**REEDWATER_HAIR, "tunic": ("Mat_LakeCloth", (0.09, 0.16, 0.15)), "band": LAKE_DEEP,
+         "cord": ("Mat_LakeLight", (0.21, 0.29, 0.23)), "shell": ("Mat_ShellBead", (0.76, 0.61, 0.44))},
+        shell_cord_dressing),
+    "fleece_wrap": _kit(
+        EH, "bare", "band", (1.05, 0.999, 0.714), (2.0094, 1.9381, 1.3442),
+        ((0.407, 0.188, 0.089), (0.296, 0.127, 0.072), (0.497, 0.235, 0.117)),
+        {**EARTHROOT_HAIR, "tunic": HIDE_DEEP, "band": ("Mat_FleeceShadow", (0.287, 0.188, 0.109)),
+         "fleece": ("Mat_Fleece", (0.451, 0.328, 0.184)), "tip": ("Mat_FleeceTip", (0.708, 0.558, 0.328))},
+        fleece_wrap_dressing),
+    "flint_clasp": _kit(
+        EH, "bare", "band", (1.025, 0.985, 0.717), (1.9615, 1.8851, 1.3415),
+        ((0.296, 0.136, 0.063), (0.468, 0.246, 0.127), (0.386, 0.168, 0.082)),
+        {**EARTHROOT_HAIR, "tunic": GRAIN, "band": STONE_DARK, "deep": HIDE_DEEP,
+         "flint": ("Mat_FlintClasp", (0.13, 0.181, 0.175), 0.9), "light": STONE_LIGHT},
+        flint_clasp_dressing),
+    "ochre_seam": _kit(
+        EH, "bare", "band", (0.999, 0.97, 0.728), (1.9232, 1.8563, 1.3715),
+        ((0.361, 0.165, 0.078), (0.397, 0.205, 0.093), (0.381, 0.198, 0.12)),
+        {**EARTHROOT_HAIR, "tunic": ("Mat_RustCloth", (0.392, 0.125, 0.038)), "band": GRAIN,
+         "sew": ("Mat_OchreSew", (0.651, 0.258, 0.07)), "edge": ("Mat_HideEdge", (0.445, 0.258, 0.114))},
+        ochre_seam_dressing),
+    "stone_beads": _kit(
+        EH, "bare", "band", (1.012, 0.987, 0.735), (1.9366, 1.9001, 1.4005),
+        ((0.231, 0.102, 0.061), (0.533, 0.246, 0.13), (0.314, 0.153, 0.08)),
+        {**EARTHROOT_HAIR, "tunic": STONE_DARK, "band": HIDE_DEEP, "deep": HIDE_DEEP,
+         "light": STONE_LIGHT, "grain": GRAIN},
+        stone_beads_dressing),
+}
+
+
+def build_regional(kit, age):
+    spec = REGIONAL[kit]
+    variant = AGES[age][0]
+    lineage = spec["head"] if spec["head"] not in ("bare",) else None
+    mesh = PilotMesh(lineage)
+    trim = mesh.materials["trim"]
+    trim.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (*NEUTRAL_TRIM, 1.0)
+    prefix = kit.title().replace("_", "") + age.title()
+    made = {}
+    for key, value in {"hide": BASE_HIDE, "leather": BOOT, **spec["materials"],
+                       **spec["ages"][age], **skin_pair(prefix, spec["skins"][age])}.items():
+        if value[0] not in made:
+            made[value[0]] = material(value[0], value[1], value[2] if len(value) > 2 else 0.95)
+        mesh.materials[key] = made[value[0]]
+    if lineage == "stalker" and "paint" not in spec["materials"]:
+        mesh.materials["paint"] = mesh.materials["skin_shade"]
+    dress_torso(mesh, spec["band"])
+    body(mesh, variant, None)
+    del mesh.loft
+    if spec["head"] == "bare":
+        bare_head(mesh, variant)
+    elif age in spec["no_braid"]:
+        saved = crag.braid
+        crag.braid = lambda *args, **kwargs: None
+        try:
+            head(mesh, variant, lineage)
+        finally:
+            crag.braid = saved
+    else:
+        head(mesh, variant, lineage)
+    limbs(mesh, variant, spec["limbs"])
+    spec["dressing"](mesh, variant)
+    return mesh
+
+
 def squash_child_armature(armature, squash):
     bpy.context.view_layer.objects.active = armature
     bpy.ops.object.mode_set(mode="EDIT")
@@ -709,6 +1295,9 @@ def build_body(kit, age, out_dir):
     if kit in CURATED:
         node_scale = CURATED_SCALES[kit][tuple(AGES).index(age)]
         mesh = build_curated(kit, age, armature)
+    elif kit in REGIONAL:
+        node_scale = REGIONAL[kit]["scales"][tuple(AGES).index(age)]
+        mesh = build_regional(kit, age)
     else:
         mesh = kit_mesh(kit)
         quiet_tabard(mesh)
@@ -721,10 +1310,12 @@ def build_body(kit, age, out_dir):
         shape_child(mesh, squash)
     if kit in CURATED:
         fit_top(mesh, variant, squash, CURATED_TOPS[kit][tuple(AGES).index(age)] / node_scale)
+    elif kit in REGIONAL:
+        fit_top(mesh, variant, squash, REGIONAL[kit]["tops"][tuple(AGES).index(age)] / node_scale)
     mesh.build(armature, bake_ao=True)
     armature.scale = (node_scale, node_scale, node_scale)
     bpy.context.view_layer.update()
-    path = out_dir / f"{kit}_{age}.glb"
+    path = out_dir / (REGIONAL[kit]["region"] if kit in REGIONAL else "") / f"{kit}_{age}.glb"
     path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=str(path), export_format="GLB", export_skins=True,
@@ -802,12 +1393,12 @@ def build_gear(slug, out_dir):
     print(f"BUILT {path}")
 
 
-ALL_SLUGS = tuple(f"{kit}_{age}" for kit in (*KITS, *CURATED) for age in AGES)
+ALL_SLUGS = tuple(f"{kit}_{age}" for kit in (*KITS, *CURATED, *REGIONAL) for age in AGES)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("slugs", nargs="*",
-                        help="Bodies (<kit>_<age>) or weapons to build. Defaults to all eight.")
+                        help="Bodies (<kit>_<age>) or weapons to build. Defaults to all of them.")
     parser.add_argument("--out", required=True, type=Path, help="Output directory for the GLBs.")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     choices = ALL_SLUGS + tuple(GEAR)
