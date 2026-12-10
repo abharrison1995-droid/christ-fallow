@@ -20,6 +20,7 @@ func _run() -> void:
 	var lineages: Array[int] = [
 		_data.Lineage.GOLIATH, _data.Lineage.CRAG_BORN, _data.Lineage.SWIFT_KIN,
 		_data.Lineage.STALKER, _data.Lineage.ASH_WALKER, _data.Lineage.FEN_TIDAL, _data.Lineage.CAVEMAN,
+		_data.Lineage.PEAKSMEN,
 	]
 	await _verify_lineage_gameplay(lineages)
 	if _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK,

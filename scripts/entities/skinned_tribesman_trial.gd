@@ -37,6 +37,8 @@ const VILLAGE_CLIPS := {
 	"CARRY_CHILD": &"carry_child", "RELAX_CHEER": &"emote_cheer", "MOURN": &"emote_mourn",
 	"RITUAL_CHANT": &"shaman_chant", "RAIN_SHELTER": &"shelter_rain", "SHIVER": &"shiver_cold",
 	"DOWNED_CRAWL": &"downed_crawl", "DEATH_FORWARD": &"death_fall_forward", "DEATH_BACK": &"death_fall_back",
+	"RELAX_GESTURE": &"emote_gesticulate", "RELAX_LOUNGE": &"lounge_recline", "WORK_FORAGE_SQUAT": &"forage_squat",
+	"RELAX_SCAN": &"scan_horizon",
 }
 static var _village_library: AnimationLibrary
 
@@ -656,7 +658,7 @@ func _resolve_clip(anim_state: String) -> StringName:
 			return _ga_or(&"ga/Work_Mine", &"Work")
 		"WORK_FARM":
 			return _ga_or(&"ga/Work_Hoe", &"Work")
-		"WORK_FORAGE":
+		"WORK_FORAGE", "WORK_FORAGE_SQUAT":
 			return _ga_or(&"ga/Work_Harvest", &"Work")
 		"WORK_FISH":
 			return _ga_or(&"ga/Work_Fish", &"Work")
@@ -666,13 +668,13 @@ func _resolve_clip(anim_state: String) -> StringName:
 			return _ga_or(&"ga/Work_Build", &"Work")
 		"CARRY_HEAVY":
 			return _ga_or(&"ga/Work_Carry", _walk_clip)
-		"RELAX_SIT":
+		"RELAX_SIT", "RELAX_LOUNGE":
 			return _ga_or(&"ga/Relax_SitFire", _idle_clip)
 		"RELAX_SLEEP":
 			return _ga_or(&"ga/Relax_Sleep", _idle_clip)
 		"RELAX_EAT":
 			return _ga_or(&"ga/Relax_Eat", _idle_clip)
-		"RELAX_TALK", "RELAX_LISTEN":
+		"RELAX_TALK", "RELAX_LISTEN", "RELAX_GESTURE":
 			return _ga_or(&"ga/Relax_Chat", _idle_clip)
 		"RELAX_STRETCH", "RELAX_LEAN":
 			return _ga_or(&"ga/Relax_Stretch", _idle_clip)

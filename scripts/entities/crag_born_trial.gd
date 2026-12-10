@@ -32,7 +32,7 @@ const LINEAGE_KEYS := {
 	GameData.Lineage.ASH_WALKER: "ash_walker",
 	GameData.Lineage.FEN_TIDAL: "fen_tidal",
 	GameData.Lineage.CAVEMAN: "caveman",
-	GameData.Lineage.PEAKSMEN: "caveman",
+	GameData.Lineage.PEAKSMEN: "peaksmen",
 }
 const GEAR := "res://assets/models/gear"
 const CHILD_SCALE := 0.68

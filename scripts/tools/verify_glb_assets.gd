@@ -92,7 +92,7 @@ func _verify_curated_assets() -> void:
 
 
 func _verify_phase_six_assets() -> void:
-	var groups := {"environment/seasonal": 24, "environment/settlement": 30,
+	var groups := {"environment/seasonal": 24, "environment/settlement": 31,
 		"gear/mounts": 4, "gear/seasonal": 11, "wildlife/winter": 2}
 	for group: String in groups:
 		var directory := "res://assets/models/" + group

@@ -209,3 +209,63 @@ static func sync(building: StaticBody3D, root: Node3D, faction: Dictionary) -> v
 		var feed := root.get_node_or_null(id + "/Contents") as MeshInstance3D
 		if feed != null:
 			feed.visible = float(stock.get("food", 0.0)) >= Farming.FEED_COST
+
+
+## Job 12 Wild Bands camp: a fire at the band home with a hide lean-to and a drying frame round it.
+## Visual only: no colliders and no navigation obstacles, so the camp stays walkable.
+const BAND_CAMP := [["band_hearth", 0.0, 0.0, 0.70], ["shelter_leanto", 4.6, 0.0, 1.35], ["hide_tanning_frame", 4.0, 2.3, 0.95]]
+
+
+static func mount_band_camp(holder: Node3D, band_id: String, home: Vector3, nav: RefCounted) -> Node3D:
+	var root := Node3D.new()
+	root.name = "BandCamp"
+	root.set_meta("band_id", band_id)
+	root.set_meta("home", home)
+	holder.add_child(root)
+	var centre: Vector3 = nav.ground(home) if nav != null and nav.is_ready() else home
+	root.global_position = centre
+	var base_angle := TAU * float(posmod(hash(band_id), 997)) / 997.0
+	for entry: Array in BAND_CAMP:
+		var id: String = entry[0]
+		var reach: float = entry[1]
+		var half_width: float = entry[3]
+		var slot := Vector3.ZERO
+		if reach > 0.0:
+			slot = Vector3.INF
+			for attempt in 6:
+				var angle: float = base_angle + float(entry[2]) + float(attempt) * 0.9
+				slot = _band_camp_slot(nav, centre, Vector3(cos(angle), 0.0, sin(angle)) * reach, half_width)
+				if slot != Vector3.INF:
+					break
+			if slot == Vector3.INF:
+				continue
+		var prop := _instantiate_prop(root, id, slot, half_width)
+		if prop != null and reach > 0.0:
+			# Each piece opens towards the fire.
+			prop.rotation.y = atan2(-slot.x, -slot.z)
+	var light := OmniLight3D.new()
+	light.name = "FireLight"
+	light.light_color = Color(1.0, 0.62, 0.30)
+	light.light_energy = 1.4
+	light.omni_range = 7.0
+	light.shadow_enabled = false
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 70.0
+	light.distance_fade_length = 20.0
+	light.position = Vector3(0.0, 0.7, 0.0)
+	root.add_child(light)
+	return root
+
+
+static func _band_camp_slot(nav: RefCounted, centre: Vector3, local: Vector3, half_width: float) -> Vector3:
+	if nav == null or not nav.is_ready():
+		return local
+	var ground: Vector3 = nav.ground(centre + local)
+	if absf(ground.y - centre.y) > 0.8:
+		return Vector3.INF
+	for edge: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+		var sample := ground + edge * half_width
+		if (nav.contact_flags(sample) & (Terrain.BLOCKING | Terrain.SHALLOWS)) != 0 \
+			or nav.is_cell_blocked(nav.world_to_cell(sample)):
+			return Vector3.INF
+	return ground - centre

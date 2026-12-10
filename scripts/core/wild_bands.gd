@@ -20,6 +20,9 @@ const HOME_AGGRESSION_CLEARANCE := 150.0
 const DEFENCE_RADIUS := 20.0
 const MAX_MEMBERS := 6
 const FRIENDLY_FIRST_OFFER_BONUS := 0.15
+## Camp dressing lives under this world child. settlement_props.gd loads lazily: it reads GameState.
+const CAMP_HOLDER := "WildBandCamps"
+const SETTLEMENT_PROPS := "res://scripts/systems/settlement_props.gd"
 
 
 static func native_lineage(region: String, home_lineage: int) -> int:
@@ -135,6 +138,8 @@ static func tick(state: Node) -> void:
 	var view := camera.global_position if camera != null else focus
 	var interior: Node = state.active_interior()
 	_unload_distant(state, focus, view)
+	if Engine.get_process_frames() % 15 == 0:
+		sync_camps(state, focus, view)
 	if interior != null and interior.is_active():
 		return
 	if Rig.has_scene_requests():
@@ -160,6 +165,39 @@ static func tick(state: Node) -> void:
 	# Spreading setup over frames keeps the same approach cadence and avoids a burst of rig creation.
 	if not next_member.is_empty():
 		_materialise(state, next_band, next_member)
+
+
+## Camps follow the band records: one appears as a band comes in range, and it goes when the band
+## leaves range, empties, or moves home after a takeover. A load reconciles the same way.
+static func sync_camps(state: Node, focus: Vector3, view: Vector3) -> void:
+	var world := state.world_node as Node3D
+	if not is_instance_valid(world):
+		return
+	var holder := world.get_node_or_null(CAMP_HOLDER) as Node3D
+	if holder == null:
+		holder = Node3D.new()
+		holder.name = CAMP_HOLDER
+		world.add_child(holder)
+	var mounted := {}
+	for camp: Node in holder.get_children():
+		var band: Dictionary = state.wild_bands.get(str(camp.get_meta("band_id", "")), {})
+		var keep: bool = not band.is_empty() and not (band["members"] as Array).is_empty() and camp.get_meta("home") == band["home"]
+		if keep:
+			var home: Vector3 = band["home"]
+			keep = minf(focus.distance_squared_to(home), view.distance_squared_to(home)) <= UNLOAD_RADIUS ** 2
+		if keep:
+			mounted[band["id"]] = true
+		else:
+			holder.remove_child(camp)
+			camp.queue_free()
+	for band: Dictionary in state.wild_bands.values():
+		var home: Vector3 = band["home"]
+		if mounted.has(band["id"]) or (band["members"] as Array).is_empty() \
+				or minf(focus.distance_squared_to(home), view.distance_squared_to(home)) > LOAD_RADIUS ** 2:
+			continue
+		load(SETTLEMENT_PROPS).mount_band_camp(holder, band["id"], home, state.valley_nav)
+		# One camp per pass keeps the approach smooth.
+		return
 
 
 static func _unload_distant(state: Node, focus: Vector3, view: Vector3) -> void:

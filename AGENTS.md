@@ -32,7 +32,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 ### Campaign and rules (`core/`, plus the named `systems/` and `ui/` files)
 
 - [project.godot](project.godot) — Autoloads, renderer, viewport and title entry.
-- `ui/title_screen.gd` · `ui/awakening_screen.gd` · `chieftain_profile.gd` · `systems/campaign_session.gd` — Title menus; Create Your Chieftain and its body and voice rules; campaign mount and teardown.
+- `ui/title_screen.gd` · `ui/awakening_screen.gd` · `chieftain_profile.gd` · `systems/campaign_session.gd` — Title menus; Create Your Chieftain (Peaksmen behind `GameData.SHOW_PEAKSMEN_IN_CREATOR`) and its body and voice rules, plus the QA `--chieftain-lineage=` arg; campaign mount and teardown.
 - `game_state.gd` · `game_data.gd` — Campaign actions and signals; enums, balance and content.
 - `campaign_save.gd` · `campaign_storage.gd` — v5 validation and normalization; atomic save I/O.
 - `perk_system.gd` · `progression_rules.gd` · `colony_upkeep.gd` · `feral_recruitment.gd` — Levels, perks, rations, feral and captive recruiting.
@@ -42,7 +42,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `animal_raid_director.gd` · `nomadic_raid_director.gd` · `raid_parley_rules.gd` · `festival_system.gd` · `arena_rules.gd` · `shrine_rules.gd` — Raids, parley tribute, festivals, bouts and rituals.
 - `sound_manager.gd` · `systems/regional_ambience.gd` · `ui/preferences.gd` · `terrain_footsteps.gd` · `overhaul_terrain_appearance.gd` — Cues, ambience beds, settings and keybinds, footfalls and the snow mask.
 - `gathering_rules.gd` · `player_gathering.gd` — Hand-collect and swing eligibility; player nodes (`pn:<n>`: the swung tree and rock, the hand pickups). `GameState.harvest_player_node()` is the single harvest authority.
-- `wild_bands.gd` · `wild_band_placement.gd` · `wild_band_life.gd` · `entities/wild_band_activity.gd` — Campaign band records, seeded homes and reserves, distance streaming, disposition, the midnight band life (refill, relevel, takeovers, re-forming) and the exterior feral schedule. `world_generator.gd` restores linked actors and places the NPC-only forage patches.
+- `wild_bands.gd` · `wild_band_placement.gd` · `wild_band_life.gd` · `entities/wild_band_activity.gd` — Campaign band records, seeded homes and reserves, distance streaming (members and the `WildBandCamps` camp dressing), disposition, the midnight band life (refill, relevel, takeovers, re-forming) and the exterior feral schedule. `world_generator.gd` restores linked actors and places the NPC-only forage patches.
 - `systems/solid_props.gd` — The Chieftain-only solid layer (16), streamed dressing bodies, the walker grid (`steer`, `clearance`), node body registration and standing state, and Build footprint checks (`footprint_obstruction`).
 
 ### World and actors (`systems/`, `core/`, `entities/`)
@@ -51,7 +51,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `systems/cave_expedition.gd` and `systems/hollow_jaw_{layout,bear,dressing,fauna}.gd` — Hollow Jaw: isolated interior, Hand.L torch loan, guardian, dressing, wildlife and v5 restore.
 - `systems/opening_cavern.gd`, `systems/opening_cavern_{layout,foes,boss}.gd` · `systems/cave_shell.gd` — The Waking Hollow, Bone-Tooth (frames handed over by `HumanUnit`) and the shared Splitstone shell. `GameState.active_interior()` routes queries to the live interior.
 - `systems/cave_interior_common.gd` — Both interiors' teleport and spatial sync, safe exterior search, rock rays and ground aim.
-- `systems/festival_dressing.gd` · `systems/festival_cutscene.gd` · `systems/seasonal_surface.gd` · `systems/settlement_props.gd` — Festival props and camera, seasonal art, landmarks, winter encounters and dressing clearance.
+- `systems/festival_dressing.gd` · `systems/festival_cutscene.gd` · `systems/seasonal_surface.gd` · `systems/settlement_props.gd` — Festival props and camera, seasonal art, landmarks, winter encounters, dressing clearance and the walkable band camp (`mount_band_camp`).
 - `core/spatial_index.gd` · `core/valley_navigation.gd` · `core/overhaul_navigation.gd` · `core/overhaul_ground_motion.gd` — Spatial caches, obstacles, routes and ground movers.
 - `systems/faction_controller.gd` · `core/colony_simulation.gd` · `core/colony_abstract_combat.gd` · `core/travelling_groups.gd` — Live and distant rivals, raids, trade and scouts.
 - `entities/human_unit.gd` and `unit_combat_ai.gd`, `tactical_combat.gd`, `unit_ai_routines.gd`, `unit_stats.gd`, `npc_brain.gd`, `human_unit_visuals.gd`, `human_unit_serialization.gd` — Unit lifecycle, combat, work, stats, needs, rigs and snapshots.

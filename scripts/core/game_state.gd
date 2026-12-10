@@ -494,6 +494,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 		return false
 	if not _use_campaign_world():
 		return false
+	lineage = ChieftainProfile.command_line_lineage(OS.get_cmdline_user_args(), lineage)
 	initialize_new_campaign(leader_name, tribe_name, lineage, map_fog)
 	campaign_seed = mini(seed_value, WorldPlacement.MAX_SEED) if seed_value > 0 else _placement_seed_rng.randi_range(1, WorldPlacement.MAX_SEED)
 	factions[5]["camp_position"] = WorldPlacement.nomad_camp(valley_nav, valley_layout, campaign_seed)
@@ -502,7 +503,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	world_node.populate_new_world()
 	var chieftain: Node = get_faction_leader(0)
 	if ChieftainProfile.has_command_line(OS.get_cmdline_user_args()) and chieftain != null:
-		print("QA Chieftain from the command line: body %s, gender %d, voice %s" % [chieftain.body_variant, chieftain.gender, chieftain.voice_id])
+		print("QA Chieftain from the command line: body %s, gender %d, voice %s, lineage %s" % [chieftain.body_variant, chieftain.gender, chieftain.voice_id, GameData.Lineage.keys()[int(chieftain.lineage)]])
 	if opening_cavern_start and opening_cavern() != null:
 		opening_cavern().begin_new_campaign(get_faction_leader(0) as Node3D, player_controller)
 	WildBands.seed_bands(self)

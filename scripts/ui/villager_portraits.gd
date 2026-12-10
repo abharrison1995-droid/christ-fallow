@@ -18,6 +18,9 @@ const LINEAGE_REGIONS := {
 	GameData.Lineage.ASH_WALKER: "05-splitstone-canyon",
 	GameData.Lineage.FEN_TIDAL: "08-siltfen-marsh",
 }
+## Job 12: Peaksmen have lineage headshots of their own, whatever kit they wear.
+const PEAKSMEN_FOLDER := "09-peaksmen"
+const PEAKSMEN_KIT := "peaksmen"
 
 const KIT_TO_REGION_FOLDER := {
 	"hearth_weave": "01-awakening-valley", "meadow_hide": "01-awakening-valley", "river_clay": "01-awakening-valley", "split_antler": "01-awakening-valley",
@@ -38,6 +41,7 @@ const LINEAGE_SKIN := {
 	GameData.Lineage.STALKER: Color("9c7456"),
 	GameData.Lineage.ASH_WALKER: Color("6c6870"),
 	GameData.Lineage.FEN_TIDAL: Color("5b8571"),
+	GameData.Lineage.PEAKSMEN: Color("9a6a52"),
 }
 
 const LINEAGE_HAIR := {
@@ -47,6 +51,7 @@ const LINEAGE_HAIR := {
 	GameData.Lineage.STALKER: Color("2a2925"),
 	GameData.Lineage.ASH_WALKER: Color("c8c3ba"),
 	GameData.Lineage.FEN_TIDAL: Color("224b39"),
+	GameData.Lineage.PEAKSMEN: Color("2a2b2e"),
 }
 
 const KIT_COLORS := {
@@ -100,6 +105,10 @@ static func get_portrait(unit: Node) -> Texture2D:
 	var fid: int = int(unit.get("faction_id"))
 	var trim: Color = GameData.FACTION_COLORS.get(fid, Color("c49d5a"))
 
+	if lin == GameData.Lineage.PEAKSMEN and not is_cave:
+		var peak := load_age_portrait(PEAKSMEN_FOLDER, PEAKSMEN_KIT, gender, stage)
+		if peak != null:
+			return peak
 	var reg_folder: String = KIT_TO_REGION_FOLDER.get(kit, "06-crown-peaks" if is_cave else LINEAGE_REGIONS.get(lin, "01-awakening-valley"))
 	var loaded := load_age_portrait(reg_folder, kit, gender, stage)
 	if loaded != null:

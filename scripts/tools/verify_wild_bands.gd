@@ -13,6 +13,7 @@ const Harness = preload("res://scripts/tools/verify_harness.gd")
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
 const Life = preload("res://scripts/core/wild_band_life.gd")
 const Rings = preload("res://scripts/core/distance_ring_rules.gd")
+const Rig = preload("res://scripts/entities/crag_born_trial.gd")
 const SEED := 17394
 const SAVE_PATH := "user://christ_fallow_save.json"
 const LEGACY_PATH := "user://legacy-wild-bands.json"
@@ -55,6 +56,8 @@ func _run() -> void:
 	await _check_disposition()
 	await _check_band_life()
 	await _check_saves()
+	if not out_dir.is_empty() and DisplayServer.get_name() != "headless":
+		await _capture_camps()
 	_finish()
 
 
@@ -103,8 +106,9 @@ func _check_placement() -> void:
 				and not Gathering.can_hand_collect(bush, state):
 			protected_foraging += 1
 	_check(protected_foraging == 48, "All bands have nearby foraging patches reserved for NPCs")
-	_check(not GameData.SHOW_PEAKSMEN_IN_CREATOR and GameData.PLAYABLE_LINEAGES.has(GameData.Lineage.PEAKSMEN),
-		"Peaksmen retain a playable appended lineage ID while the creator keeps it hidden")
+	_check(GameData.SHOW_PEAKSMEN_IN_CREATOR and GameData.PLAYABLE_LINEAGES.has(GameData.Lineage.PEAKSMEN)
+		and Rig.LINEAGE_KEYS[GameData.Lineage.PEAKSMEN] == "peaksmen",
+		"Peaksmen are playable in the creator and wear their own lineage bodies (W5)")
 	if not out_dir.is_empty():
 		var file := FileAccess.open(out_dir.path_join("wild-band-sites.json"), FileAccess.WRITE)
 		if file != null:
@@ -140,6 +144,9 @@ func _check_streaming() -> void:
 		and Portraits.get_portrait(member) != null, "A Peaksman uses an adult rig, portrait and wanderer AI")
 	_check(member in state.spatial_index.query_units_in_radius(member.global_position, 3.0),
 		"A materialised member registers in the live spatial index")
+	await _steps(20)
+	_check_camp(band)
+	_check_village_clips(member)
 	var level: int = member.unit_level
 	var hp: float = member.hp * 0.73
 	var point: Vector3 = member.global_position
@@ -153,6 +160,8 @@ func _check_streaming() -> void:
 		"A quiet distant member despawns with its stable ID in the record")
 	_check(state.spatial_index.query_units_in_radius(point, 3.0).all(func(unit: Node) -> bool: return unit.unit_id != id),
 		"Dematerialisation removes the member from the spatial index")
+	await _steps(20)
+	_check(_camp_node(band) == null, "The band camp is freed when the band leaves range")
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.global_position = home + Vector3.UP * 4.0
@@ -327,6 +336,9 @@ func _check_peaksman_join() -> void:
 	_check(str(member.curated_outfit_id).is_empty() and not member.has_meta("use_regional_outfit")
 		and member._skinned_trial._attire == state.tribal_attire(),
 		"The joined Peaksman drops the band's outfit and wears the tribal uniform")
+	_check(_rig_file(member._skinned_trial).begins_with("peaksmen_"), "The joined Peaksman wears a Peaksmen lineage body (%s)" % _rig_file(member._skinned_trial))
+	if not out_dir.is_empty() and DisplayServer.get_name() != "headless":
+		await _capture_joined(member)
 
 
 func _check_band_takeover(day: int) -> void:
@@ -585,6 +597,123 @@ func _capture_band(member: Node3D) -> void:
 	state.player_controller.camera.make_current()
 	root.remove_child(review_camera)
 	review_camera.queue_free()
+
+
+func _camp_node(band: Dictionary) -> Node3D:
+	var holder: Node = state.world_node.get_node_or_null(WildBands.CAMP_HOLDER)
+	if holder == null:
+		return null
+	for camp: Node in holder.get_children():
+		if camp.get_meta("band_id", "") == band["id"] and not camp.is_queued_for_deletion():
+			return camp as Node3D
+	return null
+
+
+func _check_camp(band: Dictionary) -> void:
+	var camp := _camp_node(band)
+	if not _check(camp != null, "A band camp mounts at the home of a band in range"):
+		return
+	var home: Vector3 = band["home"]
+	var pieces: Array = ["band_hearth", "shelter_leanto", "hide_tanning_frame"].filter(func(id: String) -> bool:
+		return camp.get_node_or_null(id) != null)
+	_check(pieces.size() == 3 and camp.global_position.distance_to(state.valley_nav.ground(home)) < 0.05,
+		"The camp has a fire at the home with a hide lean-to and a drying frame (%s)" % str(pieces))
+	var walkable: bool = camp.find_children("*", "CollisionObject3D", true, false).is_empty() \
+		and camp.find_children("*", "NavigationObstacle3D", true, false).is_empty()
+	for id: String in pieces:
+		var piece := camp.get_node(id) as Node3D
+		walkable = walkable and not state.valley_nav.is_cell_blocked(state.valley_nav.world_to_cell(piece.global_position)) \
+			and state.valley_nav.can_traverse(home, piece.global_position)
+	_check(walkable, "The band camp has no colliders or navigation obstacles and stays walkable")
+	_check(camp.get_node_or_null("FireLight") is OmniLight3D, "The band fire carries a small warm light")
+
+
+func _check_village_clips(member: Node) -> void:
+	var rig: Node = member.get("_skinned_trial")
+	var resolved := []
+	for anim_state: String in ["RELAX_GESTURE", "RELAX_LOUNGE", "WORK_FORAGE_SQUAT", "RELAX_SCAN"]:
+		resolved.append(str(rig._resolve_clip(anim_state)))
+	_check(resolved == ["village/emote_gesticulate", "village/lounge_recline", "village/forage_squat", "village/scan_horizon"],
+		"The four Job 12 ambient clips resolve on a band member's rig (%s)" % str(resolved))
+
+
+func _rig_file(rig: Node) -> String:
+	if rig == null:
+		return ""
+	for child: Node in rig.get_children():
+		if child.scene_file_path.contains("/characters/lineages/"):
+			return child.scene_file_path.get_file()
+	return ""
+
+
+func _capture_joined(member: Node3D) -> void:
+	var focus: Vector3 = state.valley_nav.ground(member.global_position)
+	var beside: Vector3 = state.valley_nav.ground(focus + Vector3(1.3, 0.0, 0.0))
+	var center := focus.lerp(beside, 0.5)
+	# Shoot side-on to the pair from the lower side so the slope never hides them.
+	var eye := center
+	var lowest := INF
+	for side: float in [-1.0, 1.0]:
+		var spot: Vector3 = state.valley_nav.ground(center + Vector3(0.0, 0.0, side * 5.6))
+		if spot.y < lowest:
+			lowest = spot.y
+			eye = Vector3(spot.x, maxf(spot.y, center.y) + 1.35, spot.z)
+	var review_camera := Camera3D.new()
+	root.add_child(review_camera)
+	review_camera.fov = 44.0
+	review_camera.global_position = eye
+	review_camera.look_at(center + Vector3.UP * 0.95)
+	review_camera.make_current()
+	for frame in 40:
+		state.time_of_day = 13.0
+		Harness.place_unit(state, member, focus)
+		Harness.place_unit(state, _leader(), beside)
+		member._face_point(eye)
+		_leader()._face_point(eye)
+		await process_frame
+	await RenderingServer.frame_post_draw
+	_check(root.get_texture().get_image().save_png(out_dir.path_join("peaksman-joined-uniform.png")) == OK,
+		"Captures a joined Peaksman in uniform beside the Crag-Born Chieftain for scale")
+	state.player_controller.camera.make_current()
+	root.remove_child(review_camera)
+	review_camera.queue_free()
+
+
+## Every region's first band camp by day, evening and night, with the Chieftain beside the fire for scale.
+func _capture_camps() -> void:
+	var regions := {}
+	for band: Dictionary in state.wild_bands.values():
+		if not band["members"].is_empty() and not regions.has(band["region"]):
+			regions[band["region"]] = band
+	var names: Array = regions.keys()
+	names.sort()
+	var captured := 0
+	for region: String in names:
+		var band: Dictionary = regions[region]
+		var home: Vector3 = state.valley_nav.ground(band["home"])
+		await _visit(home + Vector3(2.4, 0.0, 1.2))
+		for frame in 240:
+			await process_frame
+			if _camp_node(band) != null and state.world_node.landing_ready(home) and frame > 90:
+				break
+		var review_camera := Camera3D.new()
+		root.add_child(review_camera)
+		review_camera.fov = 52.0
+		review_camera.global_position = state.valley_nav.ground(home + Vector3(6.5, 0.0, 6.5)) + Vector3.UP * 2.6
+		review_camera.look_at(home + Vector3.UP * 0.8)
+		review_camera.make_current()
+		for shot: Array in [["day", 13.0], ["evening", 19.0], ["night", 23.0]]:
+			for frame in 30:
+				state.time_of_day = float(shot[1])
+				await process_frame
+			await RenderingServer.frame_post_draw
+			if root.get_texture().get_image().save_png(out_dir.path_join("camp-%s-%s.png" % [region, shot[0]])) == OK:
+				captured += 1
+		state.player_controller.camera.make_current()
+		root.remove_child(review_camera)
+		review_camera.queue_free()
+	_check(captured == names.size() * 3 and names.size() == 8,
+		"Captures every region's band camp by day, evening and night (%d images, %d regions)" % [captured, names.size()])
 
 
 func _band_with(disposition: String) -> Dictionary:

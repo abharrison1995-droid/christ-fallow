@@ -63,6 +63,33 @@ def prop_roast_spit(mats: dict) -> arch.CampMesh:
     return cm
 
 
+def prop_band_hearth(mats: dict) -> arch.CampMesh:
+    """Job 12 Wild Bands camp fire: a round stone ring, a tepee of charred logs, low flames, two sitting logs."""
+    cm = arch.CampMesh(mats)
+    cm.knapped_stone((0.0, 0.0, 0.015), (0.62, 0.62, 0.05), "earth", seed=1200, flat_top=True)
+    for i in range(9):
+        a = i * math.tau / 9
+        cm.knapped_stone((math.cos(a) * 0.50, math.sin(a) * 0.50, 0.07), (0.14, 0.12, 0.10),
+                         "stone" if i % 3 else "stone_dark", rot_z=a, seed=1210 + i)
+    for i in range(5):
+        a = i * math.tau / 5 + 0.3
+        cm.knapped_stone((math.cos(a) * 0.16, math.sin(a) * 0.16, 0.05), (0.10, 0.08, 0.05), "ember", seed=1220 + i)
+    for i in range(5):
+        a = i * math.tau / 5
+        cm.gnarled_pole((math.cos(a) * 0.36, math.sin(a) * 0.36, 0.03), (math.cos(a) * 0.04, math.sin(a) * 0.04, 0.46),
+                        0.040, 0.026, "char", seed=1230 + i, segs=5, steps=2)
+    for i, (r, h, a0) in enumerate([(0.13, 0.42, 0.0), (0.09, 0.30, 2.1), (0.08, 0.26, 4.2)]):
+        ox, oy = math.cos(a0) * 0.06 * (i > 0), math.sin(a0) * 0.06 * (i > 0)
+        rings = []
+        for k, (t, s) in enumerate([(0.0, 1.0), (0.45, 0.72), (0.80, 0.34), (1.0, 0.04)]):
+            rings.append([(ox + math.cos(j * math.tau / 6 + k * 0.4) * r * s,
+                           oy + math.sin(j * math.tau / 6 + k * 0.4) * r * s, 0.06 + t * h) for j in range(6)])
+        cm.loft(rings, "flame", cap_bot=True, cap_top=False)
+    for sx, rot in ((-1.15, 0.25), (1.10, -0.35)):
+        cm.gnarled_pole((sx, -0.55, 0.13), (sx + 0.10, 0.55, 0.13), 0.13, 0.12, "bark", seed=1240 + int(sx * 10), segs=6, steps=3)
+    return cm
+
+
 def prop_bake_oven(mats: dict) -> arch.CampMesh:
     cm = arch.CampMesh(mats)
     rng = random.Random(601)
@@ -575,6 +602,7 @@ def prop_knapping_station(mats: dict) -> arch.CampMesh:
 
 PROP_BUILDERS = [
     ("arrow_rack", "ArrowRack", prop_arrow_rack),
+    ("band_hearth", "BandHearth", prop_band_hearth),
     ("bake_oven", "BakeOven", prop_bake_oven),
     ("beehive_row", "BeehiveRow", prop_beehive_row),
     ("bow_rack", "BowRack", prop_bow_rack),

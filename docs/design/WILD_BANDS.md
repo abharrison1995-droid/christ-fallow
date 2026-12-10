@@ -55,9 +55,9 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Native table:** a new stateless `wild_bands.gd` (preload, no `class_name`) holding the region→lineage and region→kit-pool table.
 - **Peaksmen:** append `Lineage.PEAKSMEN` to `GameData.Lineage` and `PLAYABLE_LINEAGES`, with a lineage entry (name "Peaksmen", stats near Crag-Born, cold-hardy). Saved lineage numbers don't move.
   - `LINEAGE_KITS` uses `CAVEMAN_KITS`, the Crown peaks outfits.
-  - Until W5 delivers the Peaksmen bodies, `LINEAGE_KEYS` points at the `caveman` bodies.
+  - W5 (Job 12) delivered the Peaksmen bodies: `LINEAGE_KEYS` now points at `peaksmen`. Before that it pointed at the `caveman` bodies.
   - It is not `is_caveman`, so it uses the wanderer AI, not the feral-caveman AI.
-  - A `GameData` flag keeps Peaksmen out of the creator list until W5. The day-2 wanderer draws already range over `PLAYABLE_LINEAGES` (`world_spawners.gd` `spawn_daily_wanderers()`). Adding an entry changes only the lineage drawn, not the number of draws, and W0 overrides it by region anyway.
+  - `GameData.SHOW_PEAKSMEN_IN_CREATOR` kept Peaksmen out of the creator list until W5; Job 12 turned it on. The day-2 wanderer draws already range over `PLAYABLE_LINEAGES` (`world_spawners.gd` `spawn_daily_wanderers()`). Adding an entry changes only the lineage drawn, not the number of draws, and W0 overrides it by region anyway.
   - Check that portraits and the Inspector fall back cleanly.
 - **Band records:** each band is a record in `GameState`: `id`, `region`, `home`, `disposition`, `level`, `target_size`, `members` and `reform_day`.
   - Each member entry holds `unit_id` when live, plus lineage, gender, appearance seed, kit, level and HP.

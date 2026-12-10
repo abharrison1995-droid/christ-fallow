@@ -16,6 +16,7 @@ const REPLY_DELAY := 0.5
 ## Scripted runs can start every new campaign with a chosen Chieftain, for example the female-leader gate.
 const QA_BODY_ARG := "--chieftain-body="
 const QA_VOICE_ARG := "--chieftain-voice="
+const QA_LINEAGE_ARG := "--chieftain-lineage="
 
 
 static func is_body(body_id: Variant) -> bool:
@@ -107,6 +108,17 @@ static func with_command_line(profile: Dictionary, args: PackedStringArray) -> D
 
 static func has_command_line(args: PackedStringArray) -> bool:
 	for argument: String in args:
-		if argument.begins_with(QA_BODY_ARG) or argument.begins_with(QA_VOICE_ARG):
+		if argument.begins_with(QA_BODY_ARG) or argument.begins_with(QA_VOICE_ARG) or argument.begins_with(QA_LINEAGE_ARG):
 			return true
 	return false
+
+
+## A QA run can start as any playable lineage, for example --chieftain-lineage=peaksmen.
+static func command_line_lineage(args: PackedStringArray, fallback: int) -> int:
+	for argument: String in args:
+		if argument.begins_with(QA_LINEAGE_ARG):
+			var key := argument.trim_prefix(QA_LINEAGE_ARG).to_upper().replace("-", "_")
+			if GameData.Lineage.has(key) and int(GameData.Lineage[key]) in GameData.PLAYABLE_LINEAGES:
+				return int(GameData.Lineage[key])
+			push_warning("Unknown or unplayable QA lineage: " + key)
+	return fallback

@@ -134,7 +134,7 @@ const TRIBAL_ATTIRES := {
 ## (assets/models/characters/uniform). The value here is the provisional pick in docs/PLAYTESTS.md.
 const UNIFORM_APPROACH := "B"
 
-const SHOW_PEAKSMEN_IN_CREATOR := false
+const SHOW_PEAKSMEN_IN_CREATOR := true
 
 const PLAYABLE_LINEAGES := [
 	Lineage.GOLIATH,
@@ -338,10 +338,10 @@ const LINEAGE_DATA := {
 		"short_name": "Peaksmen",
 		"playable": true,
 		"description": "Cold-hardy hunters from the high passes of Crown Ridges.",
-		"visual_summary": "Pale pelts and wind-worn braids suited to the high peaks.",
-		"height_scale": 1.02,
-		"width_scale": 1.14,
-		"shoulder_scale": 1.15,
+		"visual_summary": "Tall and upright, slate hair with frost streaks, white fur headbands and ruffs, frost-marked cheeks.",
+		"height_scale": 1.06,
+		"width_scale": 1.10,
+		"shoulder_scale": 1.08,
 		"chest_depth": 1.10,
 		"limb_thick": 1.09,
 		"head_scale": 1.02,
@@ -349,7 +349,7 @@ const LINEAGE_DATA := {
 		"brow_depth": 1.05,
 		"ear_style": "human",
 		"hair_style": "braided_beard",
-		"spine_hunch": 2.0,
+		"spine_hunch": 0.0,
 		"hp_mult": 1.12,
 		"melee_mult": 1.05,
 		"ranged_mult": 1.04,

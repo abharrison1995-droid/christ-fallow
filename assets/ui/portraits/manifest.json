@@ -9,7 +9,7 @@
     "pose": "Idle-loop frame 1",
     "view": "three-quarter left, transparent"
   },
-  "count": 96,
+  "count": 101,
   "portraits": [
     {
       "id": "awakening_valley/hearth_weave_man",
@@ -1642,6 +1642,91 @@
         128
       ],
       "game_path": "res://assets/ui/portraits/08-siltfen-marsh/silt_paint_child.png"
+    },
+    {
+      "id": "peaksmen/peaksmen_man",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "09-peaksmen",
+      "lineage": "peaksmen",
+      "outfit_kit": "peaksmen",
+      "age": "man",
+      "slug": "peaksmen_man",
+      "portrait": "09-peaksmen/peaksmen_man.png",
+      "source_glb": "tools/assets/generate_peaksmen.py --portraits",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/09-peaksmen/peaksmen_man.png"
+    },
+    {
+      "id": "peaksmen/peaksmen_woman",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "09-peaksmen",
+      "lineage": "peaksmen",
+      "outfit_kit": "peaksmen",
+      "age": "woman",
+      "slug": "peaksmen_woman",
+      "portrait": "09-peaksmen/peaksmen_woman.png",
+      "source_glb": "tools/assets/generate_peaksmen.py --portraits",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/09-peaksmen/peaksmen_woman.png"
+    },
+    {
+      "id": "peaksmen/peaksmen_child",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "09-peaksmen",
+      "lineage": "peaksmen",
+      "outfit_kit": "peaksmen",
+      "age": "child",
+      "slug": "peaksmen_child",
+      "portrait": "09-peaksmen/peaksmen_child.png",
+      "source_glb": "tools/assets/generate_peaksmen.py --portraits",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/09-peaksmen/peaksmen_child.png"
+    },
+    {
+      "id": "peaksmen/peaksmen_elder_man",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "09-peaksmen",
+      "lineage": "peaksmen",
+      "outfit_kit": "peaksmen",
+      "age": "elder_man",
+      "slug": "peaksmen_elder_man",
+      "portrait": "09-peaksmen/peaksmen_elder_man.png",
+      "source_glb": "tools/assets/generate_peaksmen.py --portraits",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/09-peaksmen/peaksmen_elder_man.png"
+    },
+    {
+      "id": "peaksmen/peaksmen_elder_woman",
+      "region_id": "crown_peaks",
+      "region": "Crown Peaks",
+      "region_folder": "09-peaksmen",
+      "lineage": "peaksmen",
+      "outfit_kit": "peaksmen",
+      "age": "elder_woman",
+      "slug": "peaksmen_elder_woman",
+      "portrait": "09-peaksmen/peaksmen_elder_woman.png",
+      "source_glb": "tools/assets/generate_peaksmen.py --portraits",
+      "size": [
+        128,
+        128
+      ],
+      "game_path": "res://assets/ui/portraits/09-peaksmen/peaksmen_elder_woman.png"
     }
   ],
   "layout": "<region_folder>/<outfit_kit>_<age>.png, matching scripts/ui/villager_portraits.gd PORTRAIT_ROOT lookup"

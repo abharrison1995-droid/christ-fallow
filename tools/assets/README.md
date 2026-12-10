@@ -336,6 +336,31 @@ Fen-Tidal bodies use moss-teal skin, gold eyes, ear fins, and variant-specific d
 
 Use the same isolated import and Forward+ commands as for Goliath and Swift-Kin. The lineage verifier adds `fen-tidal-six-variants.png`, `caveman-six-variants.png`, and `cave-kin-kit.png`. It exercises both adult genders in a live nomadic pack, then capture, enlightenment, and reload of the convert and surviving nomads. [Import and test commands](#goliath-and-swift-kin) · [Lineage verifier](../../scripts/tools/verify_skinned_lineages.gd)
 
+## Peaksmen (Job 12)
+
+The Peaksmen are the Crown Peaks natives and the eighth playable lineage. [`generate_peaksmen.py`](generate_peaksmen.py) builds six bodies on the shared 17-joint rig and torso, so the Job 10 tunic fits unchanged. It imports the Crag-Born and rig helpers and does not modify `generate_crag_born.py` or `generate_tribesman_rig.py`. The bodies read differently from the Cave-Kin foes in three ways:
+
+- **Stature:** upright with no spine hunch, a long narrow face and high cheekbones.
+- **Hair:** slate hair with frost streaks, white fur headbands, braids and fur-bound knots, and fur caps for the children.
+- **Palette:** ruddy grey-brown skin with frost cheek marks, ice-grey eyes, a snow-pelt ruff and boots.
+
+```powershell
+$blender = "$env:LOCALAPPDATA/Blender/blender-4.5.16-windows-x64/blender.exe"
+& $blender --background --factory-startup --python tools/assets/generate_peaksmen.py -- --bodies --fringe
+& $blender --background --factory-startup --python tools/assets/generate_peaksmen.py -- --portraits assets/ui/portraits/09-peaksmen
+& $blender --background --factory-startup --python tools/assets/generate_peaksmen.py -- --clips <scratch>/village_clips.glb
+python -I tools/assets/space_reduction/quantize_glb.py assets/models/characters/lineages/peaksmen assets/models/gear/curated/peaksmen_fringe.glb
+& $godot --headless --editor --path . --import
+& $godot --headless --path . --script res://scripts/tools/extract_village_clips.gd -- --source=<scratch>/village_clips.glb
+```
+
+- `--bodies` writes `characters/lineages/peaksmen/peaksmen_*.glb` (1,518 to 2,074 triangles; the Cave-Kin set is 1,380 to 1,670). Quantized, the six total 2.2 MiB.
+- `--fringe` recolours `crag_born_fringe.glb` into `gear/curated/peaksmen_fringe.glb`.
+- `--clips` bakes `emote_gesticulate`, `lounge_recline`, `forage_squat` and `scan_horizon` into one container GLB. The extract script keeps only the skeleton tracks and saves looping `.res` clips under `moves/village/`.
+- `--preview <dir>` writes Workbench stills of the bodies, heads and clips.
+
+`verify_skinned_lineages` writes `peaksmen-six-variants.png`, and `verify_tribal_uniform` dresses a Peaksman, a Peakswoman and a Peaksmen child under both uniform approaches. [Review](../../docs/reviews/JOB_12_PEAKSMEN_LOOK_REVIEW.md)
+
 ## Tribal uniform
 
 Faction-0 members wear one tribal uniform over their lineage body (Job 10, approach B). The generator lofts a tunic, belt and knee-length kilt from the shared torso rings, skins it to the 17-joint rig and exports one GLB per adult gender. At runtime the `TribalUniform` mesh moves under the body's skeleton, and its slots take the colours from `GameData.TRIBAL_ATTIRES`. [Generator](generate_tribal_uniform.py) · [Runtime mount](../../scripts/entities/crag_born_trial.gd) · [Review](../../docs/reviews/JOB_10_UNIFORM_SPIKE_REVIEW.md)

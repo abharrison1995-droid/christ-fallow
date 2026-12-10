@@ -9,6 +9,8 @@ const WildBands = preload("res://scripts/core/wild_bands.gd")
 const GREETING_SECONDS := 0.55
 const RANGE := 18.0
 const CONVERSATION_TASKS := ["WORK_FORAGE", "RELAX_SIT", "RELAX_EAT", "RELAX_STRETCH"]
+## Job 12 village clips: the speaker gesticulates, idlers lounge or keep watch, foragers squat at the patch.
+const WORKDAY_IDLE := ["RELAX_SIT", "RELAX_LOUNGE", "RELAX_EAT", "RELAX_SCAN", "RELAX_STRETCH"]
 
 
 static func hostile_target(state: Node, unit: Node, leader: Node3D) -> Node3D:
@@ -65,7 +67,7 @@ static func run(state: Node, unit: Node) -> void:
 		peer = _chat_partner(state, unit, chat_slot)
 	if peer != null:
 		var goes_first: bool = unit.unit_id < peer.unit_id
-		task = "RELAX_TALK" if goes_first == (chat_slot % 2 == 0) else "RELAX_LISTEN"
+		task = "RELAX_GESTURE" if goes_first == (chat_slot % 2 == 0) else "RELAX_LISTEN"
 	var task_key := "%s:%d" % [task, pulse]
 	if task_key != unit._wild_task:
 		unit._wild_task = task_key
@@ -82,11 +84,15 @@ static func run(state: Node, unit: Node) -> void:
 	stop(unit)
 	if task == "WORK_FORAGE" and goal == home:
 		task = "RELAX_STRETCH"
+	elif task == "WORK_FORAGE" and posmod(int(unit.appearance_seed) + pulse, 2) == 1:
+		task = "WORK_FORAGE_SQUAT"
 	unit.relax_activity = task
 	if peer != null:
 		unit._face_point(peer.global_position)
-	elif task == "RELAX_SIT":
+	elif task in ["RELAX_SIT", "RELAX_LOUNGE"]:
 		unit._face_point(home)
+	elif task == "RELAX_SCAN" and pos.distance_squared_to(home) > 1.0:
+		unit._face_point(pos + (pos - home))
 
 
 static func _member_hour(state: Node, unit: Node) -> float:
@@ -105,13 +111,13 @@ static func _task(state: Node, unit: Node, hour: float) -> String:
 		DailyCycle.Band.NIGHT_WATCH:
 			return "RELAX_SLEEP" if choice < 10 else "RELAX_SIT"
 		DailyCycle.Band.MORNING_AWAKE:
-			return "WORK_FORAGE" if choice < 10 else "RELAX_STRETCH"
+			return "WORK_FORAGE" if choice < 10 else ("RELAX_STRETCH" if choice == 10 else "RELAX_SCAN")
 		DailyCycle.Band.WORKDAY:
 			if hour < 11.0 and choice < 8:
 				return "WORK_FORAGE"
-			return ["RELAX_SIT", "RELAX_STRETCH", "RELAX_EAT"][choice % 3]
+			return WORKDAY_IDLE[choice % WORKDAY_IDLE.size()]
 		_:
-			return "RELAX_SIT" if choice < 9 else "RELAX_EAT"
+			return "RELAX_SIT" if choice < 8 else ("RELAX_EAT" if choice < 10 else "RELAX_LOUNGE")
 
 
 static func _chat_partner(state: Node, unit: Node, slot: int) -> Node3D:
@@ -144,7 +150,7 @@ static func _destination(state: Node, unit: Node, home: Vector3, task: String, p
 				return point
 		return home
 	var angle := TAU * float(posmod(int(unit.appearance_seed) * 31 + pulse * 7, 997)) / 997.0
-	var radius := 3.0 if task == "RELAX_SIT" else (7.0 if task == "RELAX_SLEEP" else 5.0)
+	var radius := 3.0 if task in ["RELAX_SIT", "RELAX_LOUNGE"] else (7.0 if task in ["RELAX_SLEEP", "RELAX_SCAN"] else 5.0)
 	var point: Vector3 = state.ground_for_overhaul(home + Vector3(cos(angle), 0.0, sin(angle)) * radius)
 	if Placement.is_dry(state.valley_nav, point) and state.valley_nav.can_traverse(home, point):
 		return point

@@ -138,6 +138,10 @@ func run() -> void:
 	check(creator.title_label.text == "Create Your Chieftain", "New Game opens Create Your Chieftain")
 	check(creator._body == "broad" and creator._voice == "A" and creator._rig != null,
 		"Create Your Chieftain starts on the Broad body and Voice A with the gameplay rig in the preview")
+	press(creator, "Peaksmen")
+	await frames()
+	check(creator._lineage == _data.Lineage.PEAKSMEN and _rig_body(creator._rig) == "peaksmen_broad.glb",
+		"Peaksmen are in the creator and the preview rig wears the Peaksmen broad body")
 	press(creator, "Goliath")
 	await frames()
 	check(creator._lineage == _data.Lineage.GOLIATH, "Awakening lineage selection works")

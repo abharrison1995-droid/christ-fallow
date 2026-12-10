@@ -74,6 +74,10 @@ func _verify_campaign() -> void:
 	var crag: Node = _spawn(faction, origin, _data.Lineage.CRAG_BORN, _data.Gender.MALE, "broad")
 	var goliath: Node = _spawn(faction, origin + Vector3(2, 0, 0), _data.Lineage.GOLIATH, _data.Gender.FEMALE, "braided")
 	var child: Node = _spawn(faction, origin + Vector3(4, 0, 0), _data.Lineage.GOLIATH, _data.Gender.FEMALE, "", true)
+	# Job 12: the Peaksmen bodies share the torso, so the tunic must fit them too.
+	var peaks: Array[Node] = [_spawn(faction, origin + Vector3(6, 0, 0), _data.Lineage.PEAKSMEN, _data.Gender.MALE, "broad"),
+		_spawn(faction, origin + Vector3(8, 0, 0), _data.Lineage.PEAKSMEN, _data.Gender.FEMALE, "braided"),
+		_spawn(faction, origin + Vector3(10, 0, 0), _data.Lineage.PEAKSMEN, _data.Gender.MALE, "", true)]
 	_check(_state.assign_player_role(crag, _data.Role.WARRIOR, _data.WarriorClass.SPEARMAN), "Make the Crag-Born a Spearman")
 	_check(_state.equip_unit_weapon(crag, "STONE_SPEAR") and _state.equip_unit_armor(crag, "BONE_GUARD"),
 		"The Spearman takes a spear and the bone guard")
@@ -81,9 +85,12 @@ func _verify_campaign() -> void:
 		"Make the Goliath a Hunter with a bow")
 	for approach in ["A", "B"]:
 		Trial.uniform_approach = approach
-		for unit in [leader, crag, goliath, child]:
+		for unit in [leader, crag, goliath, child] + peaks:
 			unit._rebuild_visual()
 		_check_dressed(leader, "the Chieftain")
+		_check_dressed(peaks[0], "a Peaksman")
+		_check_dressed(peaks[1], "a Peakswoman")
+		_check_dressed(peaks[2], "a Peaksmen child")
 		_check_dressed(crag, "a Crag-Born Spearman")
 		_check_dressed(goliath, "a Goliath Hunter")
 		_check_dressed(child, "a Goliath child")
@@ -93,7 +100,7 @@ func _verify_campaign() -> void:
 		_report_triangles(goliath, approach)
 		_check_hit_flash(crag, approach)
 	Trial.uniform_approach = "B"
-	for unit in [leader, crag, goliath, child]:
+	for unit in [leader, crag, goliath, child] + peaks:
 		unit._rebuild_visual()
 	_check_overlay_cache(crag, faction, origin)
 	_check_first_person(leader)
