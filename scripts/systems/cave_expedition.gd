@@ -226,6 +226,94 @@ func can_enter(leader: Node3D, controller: Node = null) -> bool:
 	return not bool(Data.WEAPON_DEFS.get(weapon_id, {}).get("uses_both_hands", false))
 
 
+func get_outside_interact_target(leader: Node3D, controller: Node) -> Dictionary:
+	if not _has_pilot_cave() or not is_instance_valid(leader):
+		return {}
+	var cave := _pilot_cave()
+	if cave == null or leader.global_position.distance_squared_to(cave.global_position + Vector3(0.0, 0.0, 4.0)) > 5.5 * 5.5:
+		return {}
+	if not can_enter(leader, controller):
+		return {}
+	return {
+		"id": "outside:hollow_jaw",
+		"target": cave,
+		"position": cave.to_global(Vector3(0.0, 2.6, 4.6)),
+		"verb": "Enter",
+		"label": "Hollow Jaw",
+		"kind": "hollow_jaw_entry",
+	}
+
+
+func get_active_interact_target(leader: Node3D, _controller: Node) -> Dictionary:
+	if not active or not is_instance_valid(leader):
+		return {}
+	if not traversal_state.is_empty():
+		return {"id": "hj:cancel", "target": null, "position": leader.global_position + Vector3.UP * 2.1, "verb": "Cancel", "label": "Squeeze", "kind": "hollow_jaw_cancel"}
+	var local := leader.global_position - INTERIOR_ORIGIN
+	if local.distance_to(Layout.EXIT) <= EXIT_REACH:
+		return {"id": "hj:exit", "target": null, "position": INTERIOR_ORIGIN + Layout.EXIT + Vector3.UP * 2.2, "verb": "Exit", "label": "Return to Splitstone", "kind": "hollow_jaw_exit"}
+	if local.distance_to(Layout.SHORTCUT) <= EXIT_REACH and defeated_encounters.has(SHRINE_BOSS_ID):
+		return {"id": "hj:shortcut", "target": null, "position": INTERIOR_ORIGIN + Layout.SHORTCUT + Vector3.UP * 2.3, "verb": "Exit", "label": "Return Passage", "kind": "hollow_jaw_exit"}
+	if local.distance_to(Layout.SHRINE) <= INTERACT_REACH:
+		return {"id": "hj:shrine", "target": null, "position": INTERIOR_ORIGIN + Layout.SHRINE + Vector3.UP * 3.0, "verb": "Claim" if not shrine_claimed else "Inspect", "label": "Painted Shrine", "kind": "hollow_jaw_shrine"}
+	if local.distance_to(Layout.FLOOD_TABLE) <= INTERACT_REACH:
+		return {"id": "hj:flood", "target": null, "position": INTERIOR_ORIGIN + Layout.FLOOD_TABLE + Vector3.UP * 1.8, "verb": "Inspect", "label": "Flood Table", "kind": "hollow_jaw_flood"}
+	if local.distance_to(Layout.EMBERS) <= INTERACT_REACH:
+		return {"id": "hj:embers", "target": null, "position": INTERIOR_ORIGIN + Layout.EMBERS + Vector3.UP * 1.9, "verb": "Rest", "label": "Ember Pit", "kind": "hollow_jaw_embers"}
+	if local.distance_to(Layout.FLINT) <= INTERACT_REACH and not flint_claimed:
+		return {"id": "hj:flint", "target": null, "position": INTERIOR_ORIGIN + Layout.FLINT + Vector3.UP * 1.6, "verb": "Gather", "label": "Flint Cache", "kind": "hollow_jaw_flint"}
+	if local.distance_to(Layout.SQUEEZE_NEAR) <= 1.25:
+		return {"id": "hj:squeeze_near", "target": null, "position": INTERIOR_ORIGIN + Layout.SQUEEZE_NEAR + Vector3.UP * 1.9, "verb": "Squeeze", "label": "Narrow Squeeze", "kind": "hollow_jaw_squeeze"}
+	if local.distance_to(Layout.SQUEEZE_FAR) <= 1.25:
+		return {"id": "hj:squeeze_far", "target": null, "position": INTERIOR_ORIGIN + Layout.SQUEEZE_FAR + Vector3(0.0, 1.75, -0.5), "verb": "Squeeze", "label": "Narrow Squeeze", "kind": "hollow_jaw_squeeze"}
+	var lore := _nearest_lore(leader.global_position)
+	if not lore.is_empty():
+		return {"id": "hj:lore", "target": null, "position": leader.global_position + Vector3.UP * 2.0, "verb": "Inspect", "label": "Cave Painting", "kind": "hollow_jaw_lore"}
+	return {}
+
+
+func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not active or not is_instance_valid(_interior):
+		return out
+	var unlocked := defeated_encounters.has(SHRINE_BOSS_ID)
+	var crouch_key := Preferences.keybind_text("crouch")
+	out.append({"id": "hj:exit_lbl", "interact_id": "hj:exit", "position": INTERIOR_ORIGIN + Layout.EXIT + Vector3.UP * 2.0, "title": "Return to Splitstone", "subtitle": "", "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 14.0, "interactable": true, "approach_dist": EXIT_REACH + 4.5})
+	out.append({"id": "hj:embers_lbl", "interact_id": "hj:embers", "position": INTERIOR_ORIGIN + Layout.EMBERS + Vector3.UP * 1.85, "title": "Ember Pit", "subtitle": "Relight torch · Rest", "tier": "landmark", "color": Color(1.0, 0.85, 0.55), "max_dist": 12.0, "interactable": true, "approach_dist": INTERACT_REACH + 4.5})
+	out.append({"id": "hj:flint_lbl", "interact_id": "hj:flint", "position": INTERIOR_ORIGIN + Layout.FLINT + Vector3.UP * 1.45, "title": "Flint Seam" if flint_claimed else "Flint Cache", "subtitle": "Worked" if flint_claimed else "", "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 10.0, "interactable": not flint_claimed, "approach_dist": INTERACT_REACH + 4.0})
+	out.append({"id": "hj:flood_lbl", "interact_id": "hj:flood", "position": INTERIOR_ORIGIN + Layout.FLOOD_TABLE + Vector3.UP * 1.6, "title": "Flood Table", "subtitle": room_state.capitalize(), "tier": "landmark", "color": Color("9fd6cf"), "max_dist": 11.0, "interactable": true, "approach_dist": INTERACT_REACH + 4.0})
+	var ford_sub := "Flooded" if room_state == "FLOODED" else "Passable"
+	out.append({"id": "hj:ford_s", "position": INTERIOR_ORIGIN + Layout.FORD_SOUTH + Vector3.UP * 2.45, "title": "Low Ford", "subtitle": ford_sub, "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 12.0, "interactable": false})
+	out.append({"id": "hj:ford_n", "position": INTERIOR_ORIGIN + Layout.FORD_NORTH + Vector3.UP * 2.4, "title": "Low Ford", "subtitle": ford_sub, "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 11.0, "interactable": false})
+	out.append({"id": "hj:shelf_s", "position": INTERIOR_ORIGIN + Layout.SHELF_SOUTH + Vector3.UP * 2.65, "title": "Raised Shelf", "subtitle": "", "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 12.0, "interactable": false})
+	out.append({"id": "hj:shelf_n", "position": INTERIOR_ORIGIN + Layout.SHELF_NORTH + Vector3.UP * 2.65, "title": "Raised Shelf", "subtitle": "", "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 11.0, "interactable": false})
+	out.append({"id": "hj:squeeze_n", "interact_id": "hj:squeeze_near", "position": INTERIOR_ORIGIN + Layout.SQUEEZE_NEAR + Vector3.UP * 1.95, "title": "Narrow Squeeze", "subtitle": "[%s] Crouch" % crouch_key, "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 9.0, "interactable": true, "approach_dist": 5.0})
+	out.append({"id": "hj:squeeze_f", "interact_id": "hj:squeeze_far", "position": INTERIOR_ORIGIN + Layout.SQUEEZE_FAR + Vector3(0.0, 1.75, -0.5), "title": "Narrow Squeeze", "subtitle": "[%s] Crouch" % crouch_key, "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 8.0, "interactable": true, "approach_dist": 5.0})
+	out.append({"id": "hj:alcove", "position": INTERIOR_ORIGIN + Vector3(33.5, 2.45, 11.3), "title": "Deep Dweller Hearth", "subtitle": "", "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 10.0, "interactable": false})
+	out.append({"id": "hj:shrine_lbl", "interact_id": "hj:shrine", "position": INTERIOR_ORIGIN + Layout.SHRINE + Vector3.UP * 3.4, "title": "Painted Shrine", "subtitle": "Offering collected" if shrine_claimed else ("Offering ready" if unlocked else "Guarded"), "tier": "boss", "color": Color(1.0, 0.93, 0.48), "max_dist": 18.0, "interactable": not shrine_claimed, "approach_dist": INTERACT_REACH + 5.0})
+	out.append({"id": "hj:shortcut_lbl", "interact_id": "hj:shortcut", "position": INTERIOR_ORIGIN + (Layout.SHORTCUT if unlocked else Layout.SHORTCUT_GATE) + Vector3.UP * 2.2, "title": "Return Passage", "subtitle": "Open" if unlocked else "Sealed", "tier": "landmark", "color": Color("b6dbbf") if unlocked else Color("e1b598"), "max_dist": 14.0, "interactable": unlocked, "approach_dist": EXIT_REACH + 4.5})
+	# Cave wildlife bosses (e.g. Shrine Guardian)
+	if GameState.wildlife_container != null:
+		for w_node: Node in GameState.wildlife_container.get_children():
+			var w := w_node as Node3D
+			if not is_instance_valid(w) or not w.visible or w.get("is_dead") == true:
+				continue
+			if str(w.get("cave_actor_id")).is_empty():
+				continue
+			var is_boss: bool = w.get("is_boss") == true
+			out.append({
+				"id": "hj:fauna:%d" % w.get_instance_id(),
+				"position": w.global_position + Vector3.UP * (2.9 if is_boss else 1.7),
+				"title": str(w.get("animal_name")),
+				"subtitle": "Guardian" if is_boss else "",
+				"tier": "boss" if is_boss else "regular",
+				"color": Color(0.96, 0.56, 0.42) if is_boss else Color("f1ddbf"),
+				"max_dist": 24.0 if is_boss else 9.0,
+				"interactable": false,
+			})
+	return out
+
+
 func try_interact_outside(leader: Node3D, controller: Node) -> bool:
 	if not _has_pilot_cave() or not is_instance_valid(leader):
 		return false
@@ -795,6 +883,7 @@ func _add_marker(label: String, at: Vector3, reach: float) -> Label3D:
 	marker.modulate = Color("f1ddbf")
 	marker.visibility_range_end = reach
 	marker.visibility_range_end_margin = 1.0
+	marker.layers = 0
 	_interior.add_child(marker)
 	return marker
 
@@ -1545,6 +1634,7 @@ func _update_prompt() -> void:
 		_prompt.outline_size = 8
 		_prompt.modulate = Color("f3ead7")
 		_prompt.position = Vector3(0.0, 4.5, 4.6)
+		_prompt.layers = 0
 		cave.add_child(_prompt)
 	var can := can_enter(leader, GameState.player_controller)
 	_prompt.text = "[%s] Enter · Torch %d%%" % [Preferences.keybind_text("interact"), roundi(torch_fuel / STARTER_FUEL * 100.0)] \

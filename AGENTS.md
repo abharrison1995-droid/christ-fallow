@@ -63,7 +63,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 ### UI (`ui/`)
 
-- `hud_controller.gd` · `hud_panels.gd` — HUD input, panels, guide and world-input blocking.
+- `hud_controller.gd` · `hud_panels.gd` · `ui/world_prompts_overlay.gd` — HUD input, panels, guide, world-input blocking, and crisp 2D projected world nameplates + floating Interact keycap (layer 2, above PSX and below `UILayer` layer 3).
 - `campaign_overlays.gd` · `fallow_theme.gd` · `systems/raid_parley_cutscene.gd` — Pause, conquest, results, theme and raid parley.
 - `ui/drawers/build_drawer.gd` · `ui/drawers/colony_drawer.gd` and its `_herds`, `_arena`, `_households` and `_chronicle` sections · `villager_portraits.gd`.
 - `unit_inspector.gd` · `world_map_overlay.gd` · `minimap_widget.gd` — Unit status, map, fog, Rally and radar.

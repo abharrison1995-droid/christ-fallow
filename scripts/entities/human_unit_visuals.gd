@@ -264,6 +264,7 @@ static func _sync_leader_nameplate(unit: CharacterBody3D) -> void:
 		unit._leader_nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		unit._leader_nameplate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		unit._leader_nameplate.visibility_range_end = 44.0
+		unit._leader_nameplate.layers = 0
 		unit.add_child(unit._leader_nameplate)
 	var lin: int = GameData.resolve_effective_lineage(unit.lineage, unit.is_caveman)
 	var height := float(GameData.LINEAGE_DATA[lin]["height_scale"])
@@ -291,7 +292,7 @@ static func _refresh_negotiation_prompt(unit: CharacterBody3D) -> void:
 		identity = [str(fdata.get("leader_title", "Founder")), str(fdata.get("name", "Emergent Tribe"))]
 	if identity.is_empty():
 		return
-	var suffix: String = "[E] Negotiate" if facing_player else identity[1]
+	var suffix: String = "[%s] Negotiate" % Preferences.keybind_text("interact") if facing_player else identity[1]
 	var caption := "%s %s\n%s" % [identity[0], unit.unit_name, suffix]
 	if unit._leader_nameplate.text != caption:
 		unit._leader_nameplate.text = caption
@@ -447,7 +448,7 @@ static func _update_hp_bar(unit: CharacterBody3D) -> void:
 		elif unit.faction_id == -1:
 			unit._state_label.visible = true
 			unit._state_label.position.y = 2.45 * visual_height
-			unit._state_label.text = "Wanderer  ·  E Recruit"
+			unit._state_label.text = "Wanderer  ·  [%s] Offer Food" % Preferences.keybind_text("interact")
 			unit._state_label.modulate = Look.GOLD
 		else:
 			unit._state_label.visible = false
@@ -610,7 +611,7 @@ static func _update_wounded_animation(unit: CharacterBody3D, delta: float) -> vo
 			wl_text = "Rescue in progress"
 			wl_col = Color(0.55, 0.85, 1.0)
 		else:
-			var aid := "  ·  E Aid" if unit.original_faction_id == 0 else ""
+			var aid := "  ·  [%s] Aid" % Preferences.keybind_text("interact") if unit.original_faction_id == 0 else ""
 			wl_text = "Wounded%s  ·  %ds" % [aid, ceili(maxf(unit.wounded_timer, 0.0))]
 		if wl_text != unit._last_label_text:
 			unit._last_label_text = wl_text
@@ -663,6 +664,7 @@ static func create_hp_bar(unit: CharacterBody3D, hp_bg_mesh: BoxMesh, hp_fill_me
 	lbl.outline_modulate = Look.INK
 	lbl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lbl.position = Vector3(0.0, 2.70, 0.0)
+	lbl.layers = 0
 	lbl.visible = false
 	unit.add_child(lbl)
 	unit._state_label = lbl

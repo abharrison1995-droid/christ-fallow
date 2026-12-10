@@ -7,6 +7,7 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 const CampaignOverlays = preload("res://scripts/ui/campaign_overlays.gd")
 const Inspector = preload("res://scripts/ui/unit_inspector.gd")
 const WorldMap = preload("res://scripts/ui/world_map_overlay.gd")
+const WorldPromptsOverlay = preload("res://scripts/ui/world_prompts_overlay.gd")
 const WaypointBeacon = preload("res://scripts/core/waypoint_beacon.gd")
 const DRAWERS := {
 	"BUILD": preload("res://scripts/ui/drawers/build_drawer.gd"),
@@ -21,6 +22,7 @@ const DRAWER_LINKS := HUDPanels.DRAWER_LINKS
 
 var _overlays: Control
 var _world_map: WorldMap
+var _world_prompts: CanvasLayer = null
 var _event_panel: PanelContainer
 var _latest_event: Label
 var _prev_event: Label
@@ -129,6 +131,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = Look.create()
 	_overlays = CampaignOverlays.new()
+	_world_prompts = WorldPromptsOverlay.new()
+	_world_prompts.bind_hud(self)
+	add_child(_world_prompts)
 
 	_build_top_bar()
 	_build_tutorial_panel()
@@ -750,6 +755,12 @@ func _on_preferences_changed() -> void:
 	var radar := get_radar_widget()
 	if radar != null:
 		radar.queue_redraw()
+	if is_instance_valid(_world_prompts):
+		_world_prompts.refresh_now()
+
+
+func get_world_prompts_overlay() -> CanvasLayer:
+	return _world_prompts
 
 
 func _build_log_panel() -> void:

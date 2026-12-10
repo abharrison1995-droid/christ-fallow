@@ -35,6 +35,7 @@ static func update_weapon_bench_prompt(p, leader: Node3D) -> void:
 		p._weapon_bench_prompt.font_size = 40
 		p._weapon_bench_prompt.pixel_size = 0.005
 		p._weapon_bench_prompt.outline_size = 9
+		p._weapon_bench_prompt.layers = 0
 		p.add_child(p._weapon_bench_prompt)
 	p._weapon_bench_prompt.global_position = bench.global_position + Vector3.UP * 1.9
 	p._weapon_bench_prompt.text = "[%s] Weapon Bench" % Preferences.keybind_text("interact")
@@ -119,6 +120,276 @@ static func can_inspect_field_unit(p, unit: Node, include_rivals: bool) -> bool:
 ## Interact collects by hand only: berries, loose pickups and deposits. Trees and rocks take a swing.
 static func can_harvest_node(_p, node: Node3D) -> bool:
 	return Gathering.can_hand_collect(node, GameState)
+
+
+## Single target authority for the floating Interact keycap: returns the exact target, anchor position,
+## and 1-2 word verb that try_interact_or_harvest(p) will execute right now, or {} if nothing is in reach.
+static func get_active_interact_target(p) -> Dictionary:
+	if p == null or not p._has_live_leader():
+		return {}
+	if p.is_airborne() or p.is_mounted():
+		return {}
+	var is_build_mode: bool = p.is_build_mode
+	var is_spectating_arena: bool = p.is_spectating_arena
+	var leader_unit: CharacterBody3D = p.leader_unit if is_instance_valid(p.leader_unit) else null
+	if leader_unit == null:
+		return {}
+
+	var cave: Node = p._cave_expedition()
+	if cave != null:
+		if cave.is_active():
+			if cave.has_method("get_active_interact_target"):
+				return cave.get_active_interact_target(leader_unit, p)
+			return {}
+		var opening: Node = GameState.opening_cavern()
+		if opening != null and opening.has_method("get_outside_interact_target"):
+			var open_out: Dictionary = opening.get_outside_interact_target(leader_unit, p)
+			if not open_out.is_empty():
+				return open_out
+		if cave.has_method("get_outside_interact_target"):
+			var cave_out: Dictionary = cave.get_outside_interact_target(leader_unit, p)
+			if not cave_out.is_empty():
+				return cave_out
+
+	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
+		var bench := GameState.nearby_weapon_bench(leader_unit)
+		if bench != null:
+			return {
+				"id": "weapon_bench:%d" % bench.get_instance_id(),
+				"target": bench,
+				"position": bench.global_position + Vector3.UP * 2.35,
+				"verb": "Craft",
+				"label": "Weapon Bench",
+				"kind": "weapon_bench",
+			}
+
+	var arena := ArenaRules.get_arena_building(GameState)
+	if is_instance_valid(arena) and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
+		return {
+			"id": "arena:%d" % arena.get_instance_id(),
+			"target": arena,
+			"position": arena.global_position + Vector3.UP * 2.4,
+			"verb": "Arena",
+			"label": "Tribal Arena",
+			"kind": "arena",
+		}
+
+	if is_instance_valid(GameState.hud_controller):
+		for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, 6.5):
+			if int(b.get("faction_id")) == 0 and b.get("building_type") == "OUTPOST" and b.get("is_constructed") == true and b.get("is_destroyed") != true:
+				var b3 := b as Node3D
+				return {
+					"id": "outpost:%d" % b3.get_instance_id(),
+					"target": b3,
+					"position": b3.global_position + Vector3.UP * 2.4,
+					"verb": "Outpost",
+					"label": "Outpost",
+					"kind": "outpost",
+				}
+
+	if leader_unit.is_arena_combatant or leader_unit.is_out_of_commission():
+		return {}
+
+	if not is_build_mode and not is_spectating_arena and GameState.can_claim_obsidian_cache(leader_unit):
+		var cache_pos: Vector3 = GameState.valley_layout.obsidian_cache_position
+		return {
+			"id": "obsidian_cache",
+			"target": GameState.world_node.get("_obsidian_cache") as Node3D if is_instance_valid(GameState.world_node) else null,
+			"position": cache_pos + Vector3.UP * 1.55,
+			"verb": "Loot",
+			"label": "Obsidian Cache",
+			"kind": "obsidian_cache",
+		}
+
+	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
+		if GameState.can_interact_with_festival(leader_unit):
+			var camp_pos: Vector3 = GameState.valley_layout.camp_position(0)
+			return {
+				"id": "festival:ceremony",
+				"target": null,
+				"position": camp_pos + Vector3.UP * 2.2,
+				"verb": "Celebrate",
+				"label": GameState.festival_name(),
+				"kind": "festival",
+			}
+		var armed_shrine: String = GameState.shrines.nearby_armed(GameState, leader_unit) if GameState.shrines != null else ""
+		if not armed_shrine.is_empty():
+			var s_pos: Vector3 = leader_unit.global_position + Vector3.UP * 2.5
+			if is_instance_valid(GameState.world_node):
+				var sites: Node = GameState.world_node.get("_world_sites") as Node
+				if sites != null and sites.has_method("interact_position"):
+					var sp: Vector3 = sites.interact_position(armed_shrine)
+					if sp.is_finite():
+						s_pos = sp + Vector3.UP * 2.5
+			return {
+				"id": "shrine:" + armed_shrine,
+				"target": null,
+				"position": s_pos,
+				"verb": "Approach",
+				"label": "Shrine",
+				"kind": "shrine",
+			}
+
+	var representative := GameState.nearby_rival_leader(leader_unit.global_position)
+	if representative != null and is_instance_valid(GameState.hud_controller):
+		var rep3 := representative as Node3D
+		return {
+			"id": "rival:%d" % int(representative.get("unit_id")),
+			"target": rep3,
+			"position": rep3.global_position + Vector3.UP * 3.1,
+			"verb": "Negotiate",
+			"label": str(representative.get("unit_name")),
+			"kind": "rival_leader",
+		}
+
+	# 0. Rescue a nearby wounded member, deliver a subdued feral, or feed a captive
+	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_FIELD_AID + 0.5):
+		var u3 := u as Node3D
+		if leader_unit.global_position.distance_to(u3.global_position) > Layout.SCAN_RANGE_FIELD_AID:
+			continue
+		if FeralRecruitment.is_subdued_feral(u):
+			return {
+				"id": "subdued:%d" % int(u.get("unit_id")),
+				"target": u3,
+				"position": u3.global_position + Vector3.UP * 1.85,
+				"verb": "Carry",
+				"label": str(u.get("unit_name")),
+				"kind": "subdued_feral",
+			}
+		if FeralRecruitment.is_captive(u):
+			return {
+				"id": "captive:%d" % int(u.get("unit_id")),
+				"target": u3,
+				"position": u3.global_position + Vector3.UP * 2.35,
+				"verb": "Feed",
+				"label": str(u.get("unit_name")),
+				"kind": "captive",
+			}
+		if u.is_wounded and not u.is_healing_in_shack and u.original_faction_id == 0:
+			return {
+				"id": "wounded:%d" % int(u.get("unit_id")),
+				"target": u3,
+				"position": u3.global_position + Vector3.UP * 1.85,
+				"verb": "Aid",
+				"label": str(u.get("unit_name")),
+				"kind": "wounded",
+			}
+
+	# Livestock: Mount or Tame
+	var nearest_animal: Node = null
+	var best_animal_d := Layout.SCAN_RANGE_LIVESTOCK
+	for animal in GameState.spatial_index.query_wildlife_in_radius(leader_unit.global_position, best_animal_d):
+		if animal.can_interact(0):
+			var d_a: float = leader_unit.global_position.distance_to((animal as Node3D).global_position)
+			if d_a < best_animal_d:
+				nearest_animal = animal
+				best_animal_d = d_a
+	if nearest_animal != null:
+		var a3 := nearest_animal as Node3D
+		var a_verb := "Mount" if nearest_animal.can_mount(0) else ("Mount" if nearest_animal.is_trained_mount(0) else "Tame")
+		var a_y := 3.4 if nearest_animal.get("is_boss") == true else 2.25
+		return {
+			"id": "wildlife:%d" % a3.get_instance_id(),
+			"target": a3,
+			"position": a3.global_position + Vector3.UP * a_y,
+			"verb": a_verb,
+			"label": str(nearest_animal.get("animal_name")),
+			"kind": "livestock",
+		}
+
+	# 0.5 Physical Sleep when Exhausted
+	var daily_cycle_script := load("res://scripts/core/daily_cycle.gd")
+	if GameState.is_exhausted and daily_cycle_script != null:
+		var sleep_spot: Dictionary = daily_cycle_script.find_sleep_spot(GameState, leader_unit.global_position)
+		if not sleep_spot.is_empty():
+			var s_node: Node3D = sleep_spot.get("node") as Node3D
+			var sp_pos: Vector3 = s_node.global_position + Vector3.UP * 2.0 if is_instance_valid(s_node) else leader_unit.global_position + Vector3.UP * 2.0
+			return {
+				"id": "sleep:exhausted",
+				"target": s_node,
+				"position": sp_pos,
+				"verb": "Sleep",
+				"label": "Rest",
+				"kind": "sleep",
+			}
+
+	# 1. Direct assist on unfinished blueprint nearby
+	for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_CONSTRUCTION_ASSIST + 0.5):
+		if int(b.get("faction_id")) == 0 and b.get("is_constructed") != true:
+			var b3 := b as Node3D
+			if leader_unit.global_position.distance_to(b3.global_position) <= Layout.SCAN_RANGE_CONSTRUCTION_ASSIST:
+				return {
+					"id": "blueprint:%d" % b3.get_instance_id(),
+					"target": b3,
+					"position": b3.global_position + Vector3.UP * 2.1,
+					"verb": "Build",
+					"label": str(b.get("building_type")),
+					"kind": "blueprint",
+				}
+
+	# 1.5 Offer Food to nearest wary/roaming feral tribesman
+	var feral_reach: float = 4.2
+	var nearest_feral: Node = null
+	var nearest_distance := INF
+	for u in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, feral_reach + 0.5):
+		if u.get("is_dead") != true and int(u.get("faction_id")) == -1 and str(u.get("feral_state")) in ["", "roaming", "wary"]:
+			var distance := leader_unit.global_position.distance_squared_to((u as Node3D).global_position)
+			if distance <= feral_reach * feral_reach and distance < nearest_distance:
+				nearest_distance = distance
+				nearest_feral = u
+	if nearest_feral != null:
+		var f3 := nearest_feral as Node3D
+		return {
+			"id": "feral:%d" % int(nearest_feral.get("unit_id")),
+			"target": f3,
+			"position": f3.global_position + Vector3.UP * 2.65,
+			"verb": "Offer Food",
+			"label": str(nearest_feral.get("unit_name")),
+			"kind": "feral",
+		}
+
+	# 2. Hand-collect the nearest berry bush, loose pickup or deposit
+	if GameState.resources_container != null:
+		var best_node: Node3D = null
+		var best_d := Layout.SCAN_RANGE_HARVEST
+		for n in GameState.resources_container.get_children():
+			if not can_harvest_node(p, n):
+				continue
+			var n3 := n as Node3D
+			var d := leader_unit.global_position.distance_to(n3.global_position)
+			if PlayerGathering.is_player_node(n) and d > PlayerGathering.MAX_HARVEST_DISTANCE:
+				continue
+			if d < best_d:
+				best_d = d
+				best_node = n3
+		if best_node != null:
+			return {
+				"id": "gather:%d" % best_node.get_instance_id(),
+				"target": best_node,
+				"position": best_node.global_position + Vector3.UP * 1.25,
+				"verb": "Gather",
+				"label": str(best_node.get_meta("node_type", "Resource")),
+				"kind": "gather",
+			}
+
+	# 3. Evening / Night Sleep
+	if daily_cycle_script != null:
+		var evening_spot: Dictionary = daily_cycle_script.find_sleep_spot(GameState, leader_unit.global_position)
+		if not evening_spot.is_empty():
+			var sleep_err: String = daily_cycle_script.can_sleep_now(GameState)
+			if sleep_err.is_empty():
+				var es_node: Node3D = evening_spot.get("node") as Node3D
+				var esp_pos: Vector3 = es_node.global_position + Vector3.UP * 2.0 if is_instance_valid(es_node) else leader_unit.global_position + Vector3.UP * 2.0
+				return {
+					"id": "sleep:evening",
+					"target": es_node,
+					"position": esp_pos,
+					"verb": "Sleep",
+					"label": "Rest",
+					"kind": "sleep",
+				}
+
+	return {}
 
 
 static func try_interact_or_harvest(p) -> void:

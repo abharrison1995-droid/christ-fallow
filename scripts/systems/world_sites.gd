@@ -288,6 +288,7 @@ func build_shrines(state: Node) -> void:
 		prompt.font_size = 30
 		prompt.outline_size = 7
 		prompt.position.y = 2.5
+		prompt.layers = 0
 		prompt.hide()
 		root.get_node("Interact").add_child(prompt)
 		_shrines.add_child(root)
@@ -371,7 +372,7 @@ func update_shrines(state: Node, leader: Node3D) -> void:
 				prompt.text += " · Wave %d" % int(active["wave"])
 			prompt.show()
 		elif id == nearest:
-			prompt.text = "[E] Approach " + ("Bone Shrine" if Placement.EVENTS["bone_shrine"].has(state.shrines.sites[id]["event"]) else "Ritual Site")
+			prompt.text = "[%s] Approach %s" % [Preferences.keybind_text("interact"), "Bone Shrine" if Placement.EVENTS["bone_shrine"].has(state.shrines.sites[id]["event"]) else "Ritual Site"]
 			prompt.show()
 		else:
 			prompt.hide()

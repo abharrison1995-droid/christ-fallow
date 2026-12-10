@@ -416,6 +416,7 @@ func _build_rally_marker() -> void:
 	label.pixel_size = 0.018
 	label.outline_size = 8
 	label.position.y = 2.6
+	label.layers = 0
 	_rally_marker.add_child(label)
 
 

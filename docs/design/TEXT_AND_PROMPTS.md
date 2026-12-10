@@ -2,6 +2,8 @@
 
 > Tickets U0–U2, Job 7b. Added 8 Dec 2026 to run right after Cavern Phase 4 (Job 7) and before Wild Bands core (Job 8). Order, owners and gates live in the [V1 queue](../V1_QUEUE.md).
 >
+> **Status (10 Dec 2026):** Implemented (U0–U2), uncommitted, awaiting owner visual approval ([review](../reviews/JOB_7B_TEXT_AND_PROMPTS_REVIEW.md)). `verify_world_prompts.gd` passes 63 checks.
+>
 > Code references name the file and symbol at `333b115`.
 
 ## What exists and why it looks grainy

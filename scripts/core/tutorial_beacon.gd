@@ -96,6 +96,7 @@ func _build_visuals() -> void:
 	_prompt_label.outline_size = 6
 	_prompt_label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_prompt_label.position = Vector3(0.0, 2.05, 0.0)
+	_prompt_label.layers = 0
 	_prompt_label.visible = false
 	add_child(_prompt_label)
 
@@ -204,17 +205,18 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 				next_prompt = "[%s] Gather" % Preferences.keybind_text("interact")
 		elif step == 3 and (AwakeningGuide.find_pending_building(GameState, "SLEEPING_HUT", lpos) != null
 				or AwakeningGuide.find_pending_building(GameState, "SHAMAN_SHACK", lpos) != null) and dist <= 5.0:
-			next_prompt = "[E] Help Build"
+			next_prompt = "[%s] Help Build" % Preferences.keybind_text("interact")
 		elif (step == 2 or step == 3) and in_build_mode and dist <= 8.0:
 			next_prompt = "[LMB] Place Here"
 		elif step == 4 and dist <= 6.5:
+			var ikey: String = Preferences.keybind_text("interact")
 			var hint_str: String = str(target.get("hint", ""))
 			if hint_str.begins_with("Feed your Healing Shack"):
-				next_prompt = "[E] Feed Captive"
+				next_prompt = "[%s] Feed Captive" % ikey
 			elif hint_str.contains("subdued feral"):
-				next_prompt = "[E] Carry Captive"
+				next_prompt = "[%s] Carry Captive" % ikey
 			else:
-				next_prompt = "[E] Offer Food"
+				next_prompt = "[%s] Offer Food" % ikey
 	elif _leader_pointer != null:
 		_leader_pointer.visible = false
 

@@ -266,7 +266,7 @@ static func build_top_bar(hud: Control) -> void:
 	hud._exhaustion_pill.add_theme_stylebox_override("panel", Look.panel(Color(0.28, 0.14, 0.10, 0.92), Look.DANGER, 5, 4))
 	hud._exhaustion_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._exhaustion_pill.visible = false
-	hud._exhaustion_pill_lbl = Look.label("Dusk · Rest at Hut [E]", &"QuietLabel", 11)
+	hud._exhaustion_pill_lbl = Look.label("Dusk · Rest at Hut [%s]" % Preferences.keybind_text("interact"), &"QuietLabel", 11)
 	hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.80, 0.42))
 	hud._exhaustion_pill.add_child(hud._exhaustion_pill_lbl)
 	hud._status_pills_bar.add_child(hud._exhaustion_pill)
@@ -466,7 +466,7 @@ static func build_tutorial_panel(hud: Control) -> void:
 	hdr.add_child(skip_btn)
 
 	hud._tutorial_body = Label.new()
-	hud._tutorial_body.text = "Walk near 3 wandering locals and press [E] to recruit them into your tribe."
+	hud._tutorial_body.text = "Walk near 3 wandering locals and press [%s] to recruit them into your tribe." % Preferences.keybind_text("interact")
 	hud._tutorial_body.add_theme_font_size_override("font_size", 13)
 	hud._tutorial_body.autowrap_mode = TextServer.AUTOWRAP_WORD
 	hud._tutorial_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1102,13 +1102,14 @@ static func update_clock(hud: Control) -> void:
 			hud._weather_pill_btn.icon = WEATHER_ICONS[int(GameState.weather_system.weather_type)]
 			hud._weather_pill_btn.text = "%s · %s" % [GameState.get_season_name(), GameState.get_weather_name()]
 	if is_instance_valid(hud._exhaustion_pill) and is_instance_valid(hud._exhaustion_pill_lbl):
+		var ikey: String = Preferences.keybind_text("interact")
 		if GameState.is_exhausted:
 			hud._exhaustion_pill.visible = true
-			hud._exhaustion_pill_lbl.text = "EXHAUSTED · Sleep at Hut [E]"
+			hud._exhaustion_pill_lbl.text = "EXHAUSTED · Sleep at Hut [%s]" % ikey
 			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.36))
 		elif GameState.time_of_day >= 20.0 or GameState.time_of_day < 5.0:
 			hud._exhaustion_pill.visible = true
-			hud._exhaustion_pill_lbl.text = "Night · Rest at Hut [E]"
+			hud._exhaustion_pill_lbl.text = "Night · Rest at Hut [%s]" % ikey
 			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.80, 0.42))
 		else:
 			hud._exhaustion_pill.visible = false
@@ -1155,7 +1156,7 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 	var wild_left: int = GameState.get_faction_units(-1, true).size()
 	if f0.get("is_founded") != true:
 		if wild_left > 0:
-			hud._objective_label.text = "Objective: Recruit wanderers (%d left, [E]) & press [B] Build to light Campfire." % wild_left
+			hud._objective_label.text = "Objective: Recruit wanderers (%d left, [%s]) & press [B] Build to light Campfire." % [wild_left, Preferences.keybind_text("interact")]
 		else:
 			hud._objective_label.text = "Objective: Press [B] Build to place your Tribal Campfire."
 	elif not GameState.has_building(0, "SACRED_TOTEM", true) or not GameState.has_building(0, "CRAFTING_PIT", true):
@@ -1271,7 +1272,7 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		var goal: int = AwakeningGuide.recruit_goal(GameState)
 		var rec: int = mini(AwakeningGuide.recruit_count(GameState), goal)
 		var goal_text: String = AwakeningGuide.follower_goal_text(GameState)
-		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Discover a roaming feral: offer Food ([E]) or subdue & heal them as a captive."
+		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Discover a roaming feral: offer Food ([%s]) or subdue & heal them as a captive." % Preferences.keybind_text("interact")
 		hud._tutorial_progress.text = "[%s] %s (%d/%d)" % ["x" if rec >= goal else " ",
 			goal_text if not goal_text.is_empty() else "Win over your first feral tribesman", rec, goal]
 	else:

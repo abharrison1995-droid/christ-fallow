@@ -446,6 +446,103 @@ func begin_new_campaign(leader: Node3D, controller: Node) -> bool:
 	return true
 
 
+func get_outside_interact_target(leader: Node3D, controller: Node) -> Dictionary:
+	if state.is_empty() or active or not is_instance_valid(leader) or not is_instance_valid(_exterior):
+		return {}
+	if leader.global_position.distance_squared_to(mouth_target()) > MOUTH_REACH * MOUTH_REACH:
+		return {}
+	if state != "pending" or left_cave:
+		return {}
+	if not _entry_refusal(leader, controller).is_empty():
+		return {}
+	return {
+		"id": "outside:waking_hollow",
+		"target": _exterior,
+		"position": _exterior.to_global(Vector3(0.0, 4.4, 1.2)) + Vector3.UP * 0.45,
+		"verb": "Enter",
+		"label": "The Waking Hollow",
+		"kind": "cavern_entry",
+	}
+
+
+func get_active_interact_target(leader: Node3D, _controller: Node) -> Dictionary:
+	if not active or not is_instance_valid(leader):
+		return {}
+	var target := _interact_target(leader.global_position - INTERIOR_ORIGIN)
+	if target.is_empty():
+		return {}
+	if target.begins_with("gather:"):
+		var gid: String = target.trim_prefix("gather:")
+		var pos: Vector3 = _local((GATHERABLES[gid]["at"] as Vector3) + Vector3.UP * 1.15)
+		return {
+			"id": "cavern:" + target,
+			"target": null,
+			"position": pos,
+			"verb": "Gather",
+			"label": str(GATHERABLES[gid]["label"]),
+			"kind": "cavern_gather",
+		}
+	match target:
+		"entry":
+			return {"id": "cavern:entry", "target": null, "position": _local(Layout.ENTRY + Vector3(0.0, 2.5, -0.4)), "verb": "Exit", "label": "Step Outside", "kind": "cavern_entry"}
+		"exit":
+			return {"id": "cavern:exit", "target": null, "position": _local(Layout.EXIT + Vector3.UP * 2.8), "verb": "Climb Out", "label": "Daylight", "kind": "cavern_exit"}
+		"cache":
+			return {"id": "cavern:cache", "target": null, "position": _local(CACHE_POINT + Vector3.UP * 1.6), "verb": "Take", "label": "Fallen Hunter", "kind": "cavern_cache"}
+		"boss":
+			return {"id": "cavern:boss", "target": _boss if is_instance_valid(_boss) else null, "position": _local(Layout.DEN + Vector3.UP * 2.9), "verb": "Challenge", "label": "Bone-Tooth", "kind": "cavern_boss"}
+		"loot":
+			return {"id": "cavern:loot", "target": null, "position": _local(Layout.LOOT_POINT + Vector3.UP * 1.45), "verb": "Loot", "label": "Bone-Tooth's Bundle", "kind": "cavern_loot"}
+		"gate":
+			return {"id": "cavern:gate", "target": null, "position": _local(Vector3(53.0, 2.5, -40.0)), "verb": "Pass", "label": "Bone Gate", "kind": "cavern_gate"}
+		"captive":
+			return {"id": "cavern:captive", "target": _captive if is_instance_valid(_captive) else null, "position": _local(CAPTIVE_POINT + Vector3.UP * 1.85), "verb": "Talk", "label": Captive.DISPLAY_NAME, "kind": "cavern_captive"}
+	return {}
+
+
+func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not active or not is_instance_valid(_interior):
+		return out
+	# Room headers
+	for i in Layout.ROOMS.size():
+		var room_marker: Label3D = _labels.get("Room%d" % (i + 1)) as Label3D
+		if is_instance_valid(room_marker) and room_marker.visible and not room_marker.text.is_empty():
+			out.append({
+				"id": "cavern:room_%d" % (i + 1),
+				"position": room_marker.global_position,
+				"title": room_marker.text,
+				"subtitle": "",
+				"tier": "landmark",
+				"color": Color("d9c4a3"),
+				"max_dist": 18.0,
+				"interactable": false,
+			})
+	var entry_m: Label3D = _labels.get("EntryPrompt") as Label3D
+	if is_instance_valid(entry_m) and entry_m.visible:
+		out.append({"id": "cavern:entry_lbl", "interact_id": "cavern:entry", "position": entry_m.global_position, "title": "Cave Mouth", "subtitle": "Step back outside", "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 9.0, "interactable": true, "approach_dist": 6.5})
+	out.append({"id": "cavern:exit_lbl", "interact_id": "cavern:exit", "position": _local(Layout.EXIT + Vector3.UP * 3.1), "title": "Daylight Exit", "subtitle": "Climb out", "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 14.0, "interactable": true, "approach_dist": 7.5})
+	out.append({"id": "cavern:lip", "position": _local(Layout.LIP + Vector3.UP * 1.6), "title": "Low Lip", "subtitle": "[%s] Crouch" % Preferences.keybind_text("crouch"), "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 9.0, "interactable": false})
+	if not cache_taken:
+		out.append({"id": "cavern:cache_lbl", "interact_id": "cavern:cache", "position": _local(CACHE_POINT + Vector3.UP * 1.35), "title": "Fallen Hunter's Remains", "subtitle": "Spear & Shield", "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 10.0, "interactable": true, "approach_dist": 7.0})
+	if not target_struck:
+		var t_sub := "[%s] Throw Spear" % Preferences.keybind_text("javelin") if cache_taken else ""
+		out.append({"id": "cavern:target", "position": _local(TARGET_POINT + Vector3.UP * 2.5), "title": "Hide Target", "subtitle": t_sub, "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 14.0, "interactable": false})
+	for gather_id: String in GATHER_ORDER:
+		if not gathered.has(gather_id):
+			out.append({"id": "cavern:gather_lbl_" + gather_id, "interact_id": "cavern:gather:" + gather_id, "position": _local((GATHERABLES[gather_id]["at"] as Vector3) + Vector3.UP * 1.05), "title": str(GATHERABLES[gather_id]["label"]), "subtitle": "", "tier": "regular", "color": Color("f1ddbf"), "max_dist": 8.5, "interactable": true, "approach_dist": 6.0})
+	if not boss_defeated and is_instance_valid(_boss):
+		var b_pos: Vector3 = (_boss as Node3D).global_position + Vector3.UP * 2.85
+		out.append({"id": "cavern:boss_lbl", "interact_id": "cavern:boss", "position": b_pos, "title": "Bone-Tooth", "subtitle": "Alpha of the Hollow", "tier": "boss", "color": Color(0.96, 0.56, 0.42), "max_dist": 26.0, "interactable": not boss_engaged(), "approach_dist": BOSS_CHALLENGE_REACH + 4.5})
+	if boss_defeated and not loot_taken:
+		out.append({"id": "cavern:loot_lbl", "interact_id": "cavern:loot", "position": _local(Layout.LOOT_POINT + Vector3.UP * 1.25), "title": "Bone-Tooth's Bundle", "subtitle": "5 Food · Hide", "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 12.0, "interactable": true, "approach_dist": 7.5})
+	if not tribesman_taken:
+		var c_title := "%s, a captive" % Captive.DISPLAY_NAME if boss_defeated else "A captive behind the bone fence"
+		out.append({"id": "cavern:captive_lbl", "interact_id": "cavern:captive", "position": _local(CAPTIVE_POINT + Vector3.UP * 2.25), "title": c_title, "subtitle": "", "tier": "leader", "color": Color(1.0, 0.93, 0.48), "max_dist": 20.0, "interactable": boss_defeated, "approach_dist": INTERACT_REACH + 4.5})
+	out.append({"id": "cavern:gate_lbl", "interact_id": "cavern:gate", "position": _local(Vector3(53.0, 2.8, -40.0)), "title": "Bone Gate", "subtitle": "Open" if boss_defeated else "Opens when Bone-Tooth falls", "tier": "landmark", "color": Color("b6dbbf") if boss_defeated else Color("e1b598"), "max_dist": 14.0, "interactable": boss_defeated, "approach_dist": GATE_REACH + 4.0})
+	return out
+
+
 func try_interact_outside(leader: Node3D, controller: Node) -> bool:
 	if state.is_empty() or active or not is_instance_valid(leader) or not is_instance_valid(_exterior):
 		return false
@@ -1342,6 +1439,7 @@ func _update_exterior_prompt(leader: Node3D) -> void:
 		_prompt.render_priority = 3
 		_prompt.modulate = Color(1.0, 0.93, 0.48)
 		_prompt.position = Vector3(0.0, 4.4, 1.2)
+		_prompt.layers = 0
 		_exterior.add_child(_prompt)
 	if state != "pending" or left_cave:
 		_prompt.text = "The Waking Hollow · sealed by rockfall"
@@ -1702,6 +1800,7 @@ func _label(key: String, at: Vector3, reach: float, text: String) -> Label3D:
 	marker.visibility_range_end = reach
 	marker.visibility_range_end_margin = 1.0
 	marker.text = text
+	marker.layers = 0
 	_interior.add_child(marker)
 	_labels[key] = marker
 	return marker

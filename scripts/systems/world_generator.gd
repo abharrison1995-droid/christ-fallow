@@ -461,12 +461,13 @@ func _add_landmarks(terrain: Node3D, layout: Layout) -> void:
 	_obsidian_cache.add_child(cache_model)
 	_obsidian_cache_prompt = Label3D.new()
 	_obsidian_cache_prompt.name = "Prompt"
-	_obsidian_cache_prompt.text = "[E] Open Obsidian Cache"
+	_obsidian_cache_prompt.text = "[%s] Open Obsidian Cache" % Preferences.keybind_text("interact")
 	_obsidian_cache_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_obsidian_cache_prompt.font_size = 32
 	_obsidian_cache_prompt.outline_size = 6
 	_obsidian_cache_prompt.pixel_size = 0.009
 	_obsidian_cache_prompt.position.y = 0.95
+	_obsidian_cache_prompt.layers = 0
 	_obsidian_cache_prompt.hide()
 	_obsidian_cache.add_child(_obsidian_cache_prompt)
 	landmarks.add_child(_obsidian_cache)
@@ -503,8 +504,12 @@ func sync_obsidian_cache() -> void:
 
 
 func set_obsidian_cache_prompt(show_prompt: bool) -> void:
-	if is_instance_valid(_obsidian_cache_prompt) and _obsidian_cache_prompt.visible != show_prompt:
-		_obsidian_cache_prompt.visible = show_prompt
+	if is_instance_valid(_obsidian_cache_prompt):
+		var expected := "[%s] Open Obsidian Cache" % Preferences.keybind_text("interact")
+		if _obsidian_cache_prompt.text != expected:
+			_obsidian_cache_prompt.text = expected
+		if _obsidian_cache_prompt.visible != show_prompt:
+			_obsidian_cache_prompt.visible = show_prompt
 
 
 func update_signature_prompts(leader: Node3D) -> void:
@@ -670,6 +675,7 @@ func _spawn_seasonal_sites(layout: Layout) -> void:
 		label.outline_size = 6
 		label.pixel_size = 0.009
 		label.text = "[%s] Gather %s" % [Preferences.keybind_text("interact"), data[0]]
+		label.layers = 0
 		label.hide()
 		landmark.add_child(label)
 		GameState.resources_container.add_child(landmark)
@@ -763,12 +769,13 @@ func _spawn_signature_deposits(layout: Layout) -> void:
 		deposit.set_meta("signature_resource", resource)
 		var prompt := Label3D.new()
 		prompt.name = "Prompt"
-		prompt.text = "[E] Collect %s" % GameData.resource_label(resource)
+		prompt.text = "[%s] Collect %s" % [Preferences.keybind_text("interact"), GameData.resource_label(resource)]
 		prompt.position.y = 2.15
 		prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		prompt.font_size = 28
 		prompt.outline_size = 6
 		prompt.pixel_size = 0.009
+		prompt.layers = 0
 		prompt.hide()
 		deposit.add_child(prompt)
 		GameState.resources_container.add_child(deposit)

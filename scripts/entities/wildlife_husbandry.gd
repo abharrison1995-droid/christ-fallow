@@ -203,6 +203,7 @@ static func _create_interaction_label(animal: CharacterBody3D) -> void:
 	animal._interaction_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	animal._interaction_label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	animal._interaction_label.position.y = 3.1 if animal.is_boss else 1.9
+	animal._interaction_label.layers = 0
 	animal._interaction_label.hide()
 	animal.add_child(animal._interaction_label)
 
@@ -216,13 +217,14 @@ static func _refresh_interaction_label(animal: CharacterBody3D) -> void:
 	if not animal._interaction_label.visible:
 		return
 	var caption: String = animal.animal_name
+	var ikey: String = Preferences.keybind_text("interact")
 	if animal.owner_faction < 0:
-		caption += "  ·  [E] Tame" if GameState.has_building(0, Farming.home_building(animal.animal_type), true) \
+		caption += "  ·  [%s] Tame" % ikey if GameState.has_building(0, Farming.home_building(animal.animal_type), true) \
 			else "  ·  Build " + _home_name(animal)
 	elif can_mount(animal, 0) and animal._nests_in_wild:
-		caption += "  ·  [E] Mount"
+		caption += "  ·  [%s] Mount" % ikey
 	elif can_mount(animal, 0):
-		caption += "  ·  [E] Mount (+%d%% speed)" % roundi((float(animal.mount_profile["speed_mult"]) - 1.0) * 100.0)
+		caption += "  ·  [%s] Mount (+%d%% speed)" % [ikey, roundi((float(animal.mount_profile["speed_mult"]) - 1.0) * 100.0)]
 	elif is_trained_mount(animal, 0):
 		caption += "  ·  " + mount_refusal(animal)
 	elif animal.owner_faction == 0:
