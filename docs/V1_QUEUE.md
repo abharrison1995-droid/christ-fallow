@@ -24,6 +24,7 @@ Each job's brief should link its track spec. The specs keep every locked require
 | Creator and uniform | [CHIEFTAIN_CREATOR.md](design/CHIEFTAIN_CREATOR.md) | C0–C3 | 6, 10, 13 |
 | Text and interact prompts | [TEXT_AND_PROMPTS.md](design/TEXT_AND_PROMPTS.md) | U0–U2 | 7b |
 | Boss fight mechanics | [BOSS_MECHANICS.md](design/BOSS_MECHANICS.md) | M0–M2 | 15a |
+| Combat mobility & NPC parity | [COMBAT_MOBILITY.md](design/COMBAT_MOBILITY.md) | D0–D2 | 15b |
 | Wild Bands | [WILD_BANDS.md](design/WILD_BANDS.md) | W0–W5 | 8, 9, 12 |
 | Custom Battles | [CUSTOM_BATTLES.md](design/CUSTOM_BATTLES.md) | B0–B6 | 19, 20, 21 |
 | Co-op and combat feel | [COOP_AND_COMBAT_FEEL.md](design/COOP_AND_COMBAT_FEEL.md), [COOP_TRANSPORT_SPIKE.md](design/COOP_TRANSPORT_SPIKE.md) | N0–N6, K0–K1 | 22–27 |
@@ -71,7 +72,7 @@ G0 nodes+authority ─► G1 swing contact ─► G2 Interact/guide split ─►
 C0 uniform spike ─► owner ─► C2 skin/face render ─┐
 C1 Create Your Chieftain screen ─────────────────┼─► cavern Ph4 (dialogue, hire, Level 2) ─► Ph5 art ─► Ph6 sign-off ─► owner playtest C
 C3 voices ───────────────────────────────────────┘        ▲
-cavern Ph1 (committed) ─► owner playtest A (passed) ─► Ph2 rooms 1–4 ─► Ph3 Bone-Tooth ─► Job 7 cavern Ph4 ─► Ph5 art ─► Ph6 sign-off ─► Job 15a boss phases/AoE/jump/ranged
+cavern Ph1 (committed) ─► owner playtest A (passed) ─► Ph2 rooms 1–4 ─► Ph3 Bone-Tooth ─► Job 7 cavern Ph4 ─► Ph5 art ─► Ph6 sign-off ─► Job 15a boss phases/AoE/jump/ranged ─► Job 15b roll/double-jump/air-attack + NPC parity
 B1 points ─► B2 random fill ─┐
 B0 session mode ─────────────┼─► B3 builder UI ─► B4 battlefield/AI ─► B5 results/rematch ─► B6 cap benchmark
 N0 transport spike (scratch project, any time) ─► owner transport choice ─┐
@@ -86,17 +87,17 @@ G1 swing harvest + cavern Ph3 boss + Job 15a boss mechanics ─► K0 combat fee
 
 | File | Tickets, in order |
 |---|---|
-| `player_controller.gd` with `player_interaction.gd` (Interact, prompts, inspection) and `player_combat_sweep.gd` (swing contact, cleave, aim) (cave-sensitive) | G1 → cavern Ph2 → Job 7a refactor (delivered before Job 4) → cavern Ph3 → G2 → cavern Ph4 (interior hooks) → U1 (Job 7b target query) → N2 |
-| `first_person_viewmodel.gd` | Job 5 (FP fists & detached swinging arm fix) → K0 |
+| `player_controller.gd` with `player_interaction.gd` (Interact, prompts, inspection) and `player_combat_sweep.gd` (swing contact, cleave, aim) (cave-sensitive) | G1 → cavern Ph2 → Job 7a refactor (delivered before Job 4) → cavern Ph3 → G2 → cavern Ph4 (interior hooks) → U1 (Job 7b target query) → D0–D1 (Job 15b roll, double jump, air attack) → N2 |
+| `first_person_viewmodel.gd` | Job 5 (FP fists & detached swinging arm fix) → D0 (Job 15b roll feedback) → K0 |
 | `hud_panels.gd` and `world_prompts_overlay.gd` (new) | cavern Ph2 → U0–U1 (Job 7b) → M0 (Job 15a Boss HUD bar) |
-| `cave_expedition.gd`, `opening_cavern*.gd` (including `opening_cavern_boss.gd`) and `cave_interior_common.gd` (teleport, safe exterior, rock rays) | Job 7a shared helpers (delivered) → cavern Ph3 (delivered) → cavern Ph4 → U1 (Job 7b) → M1 (Job 15a) → N2 (interiors per actor) |
+| `cave_expedition.gd`, `opening_cavern*.gd` (including `opening_cavern_boss.gd`) and `cave_interior_common.gd` (teleport, safe exterior, rock rays) | Job 7a shared helpers (delivered) → cavern Ph3 (delivered) → cavern Ph4 → U1 (Job 7b) → M1 (Job 15a) → D2 (Job 15b bounds) → N2 (interiors per actor) |
 | `wildlife_entity.gd`, `hollow_jaw_bear.gd`, `boss_mechanics.gd` (new) | M0–M1 (Job 15a boss phases, AoE, jump & ranged) |
-| `human_unit_visuals.gd`, `crag_born_trial.gd`, `skinned_tribesman_trial.gd` (torch and off-hand baseline) | C0 → W5 (Peaksmen bodies) → C2 → R3 (role gear) |
+| `human_unit_visuals.gd`, `crag_born_trial.gd`, `skinned_tribesman_trial.gd` (torch and off-hand baseline) | C0 → W5 (Peaksmen bodies) → C2 → D0–D1 (Job 15b roll, jump, air-attack clips) → R3 (role gear) |
 | `campaign_save.gd` (each ticket adds optional v5 keys; re-run `verify_campaign_save` legacy loads every time) | G0 → cavern Ph3 (delivered, `loot_taken`) → C1 → cavern Ph4 → W0 → W3 → N1 |
 | `game_state.gd` | G0 → C1 → cavern Ph4 → W0 → W3 → B0 → N1 |
 | `awakening_guide.gd` | G2 → cavern Ph4 |
-| `world_generator.gd`, `world_spawners.gd` (wildlife, winter encounters, daily wanderers), `solid_props.gd` (footprints), `unit_combat_ai.gd` (roaming AI) | G0 → Job 7a refactor (delivered) → W0–W2 → W3 → R1 |
-| `skinned_tribesman_trial.gd` clip tables | C0 → W5 → C2 |
+| `world_generator.gd`, `world_spawners.gd` (wildlife, winter encounters, daily wanderers), `solid_props.gd` (footprints), `unit_combat_ai.gd` (roaming AI) | G0 → Job 7a refactor (delivered) → W0–W2 → W3 → D2 (Job 15b NPC roll/jump/air-attack) → R1 |
+| `skinned_tribesman_trial.gd` clip tables | C0 → W5 → C2 → D0–D1 (Job 15b) |
 | `game_data.gd` lineage table and `awakening_screen.gd` (Peaksmen) | C1 (Job 6) → W0 adds the hidden lineage (Job 8) → W5 opens it in the creator (Job 12) |
 
 ## Verification lanes
@@ -108,7 +109,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **N** — real network test
 - **O** — owner approval
 
-- **Scripted (S):** the Forward+ wrapper, one Vulkan process at a time, `-QuitFrames 60000`. Require exit `0`, the pass marker, and zero `FAIL ` / `SCRIPT ERROR` / `Parse Error`. Run the headless import before the first Forward+ run. Add the new verifiers: `verify_player_gathering`, `verify_opening_cavern`, `verify_world_prompts`, `verify_boss_mechanics`, `verify_custom_battles`, `verify_coop_slots` and `verify_wild_bands`.
+- **Scripted (S):** the Forward+ wrapper, one Vulkan process at a time, `-QuitFrames 60000`. Require exit `0`, the pass marker, and zero `FAIL ` / `SCRIPT ERROR` / `Parse Error`. Run the headless import before the first Forward+ run. Add the new verifiers: `verify_player_gathering`, `verify_opening_cavern`, `verify_world_prompts`, `verify_boss_mechanics`, `verify_combat_mobility`, `verify_custom_battles`, `verify_coop_slots` and `verify_wild_bands`.
 - **Rendered (R):** R0 audit sheets, gathering in both views, the uniform comparison, cavern blockout and boss, a Wild Band per region by day, evening and night, the Peaksmen look, battle spectating. Report frame times next to each.
 - **Network (N):** N0 and N3 only, on two real internet connections, with captured RTT and reconnect logs.
 - **Owner (O):**
@@ -156,7 +157,8 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 | 13 | **Skin, face and portraits** (C2), covering the Peaksmen bodies too | `crag_born_trial.gd`, `skinned_tribesman_trial.gd`, `villager_portraits.gd`, `unit_inspector.gd` | Owner approves the look | Job 10 choice, Job 12 |
 | 14 | **Cavern Phase 5**: art and dressing | cavern layout and dressing, GLBs | Captures in both views | Job 11 |
 | 15 | **Cavern Phase 6**: integration and sign-off | verifiers | **Owner playtest C**: New Game to the Campfire | — |
-| 15a | **Boss fight mechanics & HP phases** (M0+M1+M2): shared HP-threshold phase transitions (`100/65/30%`), Boss HUD bar with phase notches, telegraphed AoE slams, jump/leap slams, ranged rock/spine/spear attacks, and charges across Regional Apexes, Winter Rare Alphas, Hollow Jaw Shrine Guardian, Arena champions, and Bone-Tooth polish | `boss_mechanics.gd` (new), `combat_vfx.gd`, `hud_panels.gd`, `wildlife_entity.gd`, `hollow_jaw_bear.gd`, `arena_rules.gd`, `opening_cavern_boss.gd`, `weather_system.gd`, `verify_boss_mechanics.gd` (new) | Boss phase transitions and AoE/jump/ranged counterplay verified in overworld, caves, and Arena | Jobs 4 and 15 |
+| 15a | **Boss fight mechanics & HP phases** (M0+M1+M2): shared HP-threshold phase transitions (`100/65/30%`), top-of-screen Dark Souls-style Boss HUD bar with phase notches, telegraphed AoE slams, jump/leap slams, ranged rock/spine/spear attacks, and charges across Regional Apexes, Winter Rare Alphas, Hollow Jaw Shrine Guardian, Arena champions, and Bone-Tooth polish | `boss_mechanics.gd` (new), `combat_vfx.gd`, `hud_panels.gd`, `wildlife_entity.gd`, `hollow_jaw_bear.gd`, `arena_rules.gd`, `opening_cavern_boss.gd`, `weather_system.gd`, `verify_boss_mechanics.gd` (new) | Boss phase transitions and AoE/jump/ranged counterplay verified in overworld, caves, and Arena | Jobs 4 and 15 |
+| 15b | **Combat mobility & NPC parity** (D0+D1+D2): dodge cooldown with third-person roll animation (and FP feedback), on-foot jump & double jump, air attacks, and NPC combat AI parity for rolling, jumping, and air attacking within nav/cave bounds | `player_controller.gd`, `player_combat_sweep.gd`, `chieftain_combat.gd`, `first_person_viewmodel.gd`, `unit_combat_ai.gd`, `tactical_combat.gd`, `human_unit_visuals.gd`, `skinned_tribesman_trial.gd`, `cave_interior_common.gd`, `moves/village/`, `verify_combat_mobility.gd` (new) | Player & NPC dodge roll, double jump, and air attacks verified in TP/FP and caves | Jobs 13 (clip tables) and 15a |
 | 16 | **6R route and winter** (R1+R2) | `seasonal_surface.gd`, terrain footsteps and appearance, `regional_ambience.gd`, `world_generator.gd` | Before/after captures and frame times | Job 2 matrix |
 | 17 | **6R settlement and mount sample** (R3) | `settlement_props.gd`, `wildlife_husbandry.gd`, `human_unit_visuals.gd` | Owner approves the sample | Job 2 matrix |
 | 18 | **6R and gathering scale-out** (R4+G5). Include band camps in the dressing pass | dressing, saddles, node counts | Budget check and the full 6R suite list, plus `verify_wild_bands` | Job 17, plus the Job 5 playtest |

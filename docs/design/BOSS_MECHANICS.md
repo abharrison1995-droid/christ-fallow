@@ -18,7 +18,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **New stateless helper:** `scripts/core/boss_mechanics.gd` (`extends RefCounted`, no `class_name`) managing HP-threshold phase resolution, phase-transition triggers, special-attack cooldowns, and telegraph timing/damage geometry.
 - **Ground & HUD telegraphs:**
   - Reusable ground warning markers (expanding ring for AoE/leap landing, directional lane/cone for charges and ranged throws) in `combat_vfx.gd` that respect both overworld terrain height and isolated cave floors (`CaveInteriorCommon`).
-  - HUD Boss Health Bar in `hud_panels.gd` showing the active boss name, current phase label/state, and **HP-threshold notch ticks** (e.g. `65%`, `30%`) when engaging an active boss.
+  - HUD Boss Health Bar in `hud_panels.gd` anchored at the **top of the screen** (Dark Souls style), showing the active boss name, current phase label/state, and **HP-threshold notch ticks** (e.g. `65%`, `30%`) when engaging an active boss.
 - **Attack archetypes:**
   - **AoE slam / shockwave:** radial windup telegraph → circular hit check (`Geometry3D` / ground ring) with knockback, guardable/dashable.
   - **Jump / leap slam:** crouched windup → parabolic leap arc toward target with a visible landing ring telegraph → ground impact + brief recovery window.
