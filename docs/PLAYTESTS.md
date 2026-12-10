@@ -1,0 +1,151 @@
+# End-of-queue playtest series
+
+> **Owner decision (10 Dec 2026):** every owner playtest and approval in the [V1 queue](V1_QUEUE.md) moves here. The agent finishes the jobs one after another without waiting for owner gates, and posts each job's proof in chat. Once the queue is done, the owner plays these sessions in order and gives all the feedback at once. That feedback becomes one fix plan.
+
+## How it works
+
+- **During the queue.** Each job ends with its verifiers green, its review in [docs/reviews](reviews/), and proof in chat: the suite pass lines and check counts, plus captures for anything visual. Where a job would wait on an owner choice, the agent takes the provisional pick listed [below](#provisional-picks-to-confirm) and keeps going.
+- **At the end.** Play the sessions in order. Each takes 15–40 minutes. Note anything wrong, ugly or unclear in the feedback block at the end of the session. A short note is enough: what you did, what happened, what you expected.
+- **After.** The agent turns all the notes into one fix plan, grouped by track, for you to approve.
+
+Start every session from the title screen. [Controls](../README.md#controls)
+
+## Sessions
+
+### 1. Create Your Chieftain
+
+**Covers:** Job 6 (approved 8 Dec, recheck only), Job 10 uniform, Job 12 Peaksman Chieftain, Job 13 skin, face and portraits.
+
+1. **Start → New Game.** Step through every lineage, the Peaksmen included, and all four bodies of each.
+2. Check skin tone, face and starter attire in the preview, then **Preview Voice** for A, B and C.
+3. Start a run as a Peaksman and as one other lineage. Compare the Chieftain in play with the preview, in both views (**Z**).
+4. Press **I** on a tribesman for the Unit Inspector, and open the Colony drawer, to see portraits.
+
+**Look for:** a look that matches between the screen, play and portraits; the uniform approach (A or B) reading well beside role gear.
+
+**Decide:** uniform approach A or B (provisional pick below). Approve or change the Peaksmen look and the skin and face render.
+
+### 2. The Waking Hollow, rooms 1–4
+
+**Covers:** Job 3 (cavern Phase 2), Job 7b prompts in the cave, Job 14 cavern art.
+
+Choose **Awaken at the Waking Hollow**. Follow the [Job 3 review](reviews/JOB_3_WAKING_HOLLOW_REVIEW.md).
+
+**Look for:** the gathering, combat and weapon lessons landing in order; the floating Interact keycap and nameplates readable in the dark; the cave dressing in both views.
+
+### 3. Bone-Tooth
+
+**Covers:** Job 4 (Owner playtest B), Job 15a boss bar and phases on Bone-Tooth, Job 15b roll and jumps in a boss fight.
+
+Fight him at least three times: once guarding and parrying, once rolling, once with jump and air attacks. Follow the [Job 4 review](reviews/JOB_4_BONE_TOOTH_REVIEW.md).
+
+**Look for:** readable windups, fair damage, the top-of-screen boss bar and its phase notches, his phase changes, the defeat, gate and loot flow.
+
+### 4. The Captive Pen and the way out (Owner playtest C)
+
+**Covers:** Job 7 (cavern Phase 4), Job 15 (cavern Phase 6 sign-off), the §5 captive voice clip.
+
+Talk to Brok, refuse him, come back, hire him, try **Follow** and **Hold**, climb out with him, and play on to the Campfire. Do it once in each view. Save and load in two rooms on the way. [Job 7 review](reviews/JOB_7_CAVERN_PHASE_4_REVIEW.md)
+
+**Look for:** dialogue in your chosen voice with the reply a beat later, the command tutorial, Level 2, and a clean hand-off from cave to valley.
+
+### 5. Gathering in the valley
+
+**Covers:** Job 1 defaults (approved 8 Dec, recheck only), Job 5 gathering completion and first-person fists.
+
+Choose **Awaken in the Valley** and follow the nine steps in the [Job 5 review](reviews/JOB_5_GATHERING_AND_FP_FISTS_REVIEW.md#try-it): pickups, the guide, felling, breaking the rock, seeded nodes, respawn, seasons, first-person fists, saves.
+
+**Look for:** a forearm that never floats free in first person; swings that feel worth the yield.
+
+### 6. Text and prompts across the world
+
+**Covers:** Job 7b (visual sign-off).
+
+In the valley, walk past the settlement, a gather site, a mount and a rival leader in both views. Then set the UI scale to 90 % and 110 % and rebind Interact under Settings → Controls. Compare with the before and after pairs in `scratch/job7b_captures/`. [Job 7b review](reviews/JOB_7B_TEXT_AND_PROMPTS_REVIEW.md)
+
+**Look for:** crisp nameplates at every distance tier (the villager plates looked faint in the captures); one glowing keycap on the single target in reach, showing the rebound key.
+
+### 7. Bosses and combat mobility in the open
+
+**Covers:** Job 15a (bosses beyond the cave), Job 15b (dodge roll, double jump, air attacks, NPC parity).
+
+1. Roll, jump, double jump and attack from the air in both views. Check the roll cooldown.
+2. Fight a Regional Apex, a Winter Rare Alpha, the Hollow Jaw Shrine Guardian and an Arena champion. Watch for AoE slams, leap slams, ranged throws and charges, each with its ground warning.
+3. Start a fight between your warriors and hostile tribesmen and watch them roll, jump and strike from the air.
+
+**Look for:** telegraphs you can read and dodge; NPCs that never roll off cliffs, into deep water or out of caves.
+
+### 8. Wild Bands
+
+**Covers:** Job 8 (the walk through the regions), Job 9 (band life), Job 12 band camps and new clips.
+
+1. Walk the home valley and at least three other regions by day, evening and night. Find bands and their camps, and meet a wary, a friendly and a hostile one.
+2. Recruit a band member, and fight a hostile band.
+3. Let ten or more days run (sleep or wait). Revisit: bands refill, relevel, get taken over or re-form, and the Chronicle records it.
+
+**Look for:** about 6 bands in each region, small ones at home; gesticulate, recline, squat-forage and scan clips; frame times that hold up near bands.
+
+### 9. The overworld redo (6R)
+
+**Covers:** Job 2 audit matrix, Job 16 route and winter, Job 17 settlement and mount sample, Job 18 scale-out.
+
+1. Read the [audit matrix](design/6R_AUDIT_MATRIX.md) and mark its Owner column. The agent will have followed the draft recommendations.
+2. Travel the main routes in each season, winter included. Listen to footsteps and regional ambience.
+3. Look over the settlement props and mounts, then the dressing and node counts across the regions.
+
+**Look for:** anything the redo kept that you'd remove, or removed that you'd keep.
+
+### 10. Custom Battles
+
+**Covers:** Jobs 19–21.
+
+Set up a player-versus-CPU battle and a CPU-versus-CPU battle from the builder. Spend points, use random fill, play to the results screen, then rematch. Try the largest army cap.
+
+**Look for:** a builder that's easy to read, battles that run smoothly at the cap, results that make sense.
+
+**Decide:** the default and maximum army caps (provisional picks below).
+
+### 11. Combat feel (K0)
+
+**Covers:** Job 27's first step, the Half Sword-style hold-to-manipulate melee spike.
+
+Try the K0 spike against a sparring tribesman and Bone-Tooth.
+
+**Decide:** go, change or drop. K1, the full version, waits on this verdict.
+
+### Later, on two connections: co-op
+
+Jobs 22, 25 and 26 need a real two-connection test and a Steamworks app ID, so they wait until you can play with a second person. Jobs 23 and 24, the slots and the host-authority seams, run in the queue and are checked by the solo suites.
+
+## Provisional picks to confirm
+
+The agent uses these so the queue never stops. Confirm or change each one during the matching session.
+
+| Gate | Provisional pick | Session |
+|---|---|---|
+| Job 10: uniform approach A or B | The approach that keeps the 1,300-triangle budget with role gear and reads better in the captures, with both kept in the review | 1 |
+| Jobs 16–18: the 6R audit matrix's Owner column | The draft keep, rework and remove recommendations | 9 |
+| Job 18: the Job 5 playtest | Proceed as built | 5 |
+| Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |
+| Job 7 §5: the captive's voice clip | The shared grunt until a clip is made in Phase 5 | 4 |
+
+## Hard stops
+
+The queue skips these and carries on:
+
+- **Job 22, the co-op transport spike:** needs your second internet connection.
+- **Job 25, the co-op slice:** needs Job 22.
+- **Job 26, Steam relay and invites:** needs your co-op playtest and a Steamworks app ID.
+- **Job 27's second step (K1):** needs your verdict on K0 in session 11.
+
+## Feedback
+
+Copy this block once per session:
+
+```text
+Session N — <name>
+Worked:
+Broken:
+Ugly or unclear:
+Decisions:
+```

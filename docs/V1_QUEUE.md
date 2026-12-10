@@ -1,6 +1,6 @@
 # Christ Fallow V1 queue
 
-> **Status (10 Dec 2026):** Jobs 1, 2, 3, 4 and 6 are committed (`c126110`, `90ac30e`, `7f41d45`, `f562dfa`, `333b115`), with the large-mount stall fixes `51af373` and `2fb9179`. Checkpoints 1–4 delivered most of [Job 7a](#job-7a-downed-combat-verification-and-refactor). **Owner approvals (8 Dec):** Job 1 gathering defaults approved; Job 6 Create Your Chieftain screen and Voice A/B/C approved. **Job 5 is implemented (8 Dec) and awaits the owner playtest** of felling, respawn and first-person unarmed swings ([review](reviews/JOB_5_GATHERING_AND_FP_FISTS_REVIEW.md)). **Job 7 (cavern Phase 4) is implemented (9 Dec) and awaits the owner's review and playtest** of the Captive Pen ([review](reviews/JOB_7_CAVERN_PHASE_4_REVIEW.md)); its Job 7a post-Job 7 re-check is green. **Job 7b (text legibility & floating Interact prompt, U0–U2) is implemented (10 Dec, uncommitted) and awaits owner visual approval** ([review](reviews/JOB_7B_TEXT_AND_PROMPTS_REVIEW.md)). Two new jobs were added to the queue: **Job 7b** and **Job 15a** (multi-phase boss fight mechanics). **One agent job at a time.**
+> **Status (10 Dec 2026):** Jobs 1–7, 7a, 7b and 11 are committed and pushed (Job 5 `fc950b1`, Job 7 `99e3862`, Job 7b `92112b6`, Job 11 `a34026b`); the Job 7a post-Job 7 re-check is green on `d60e339`. Job 8 (Wild Bands core) is next, and Jobs 15a and 15b are queued after cavern Phase 6. **Owner decision (10 Dec):** jobs run one after another without owner gates, each posting its proof in chat, and every playtest and approval moves to the [end-of-queue playtest series](PLAYTESTS.md). Approvals already given: Job 1 gathering defaults, and the Job 6 screen and Voice A/B/C (8 Dec). **One agent job at a time.**
 >
 > **Scope:** seven V1 additions:
 > - Phase 6R overworld redo with physical gathering
@@ -132,7 +132,7 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
   - the cave and combat regressions it touches
   - a diff ready for a local checkpoint commit once the owner approves
 - **Fewer, larger jobs.** Each new agent starts cold, so tickets are bundled into self-contained jobs and every brief carries its own context.
-- **Owner time is free.** Playtests and approvals happen while the next agent job runs. When a job is waiting on an owner gate, run the next job that doesn't depend on it. The "Waits on" column shows which jobs are gated.
+- **Playtests come at the end (owner, 10 Dec).** Jobs run one after another without waiting for owner gates, and each posts its proof in chat: suite pass lines, check counts and captures. Every owner playtest and approval in the "Ends with" and "Waits on" columns moves to the [end-of-queue playtest series](PLAYTESTS.md). Where a job waits on an owner choice, take that file's provisional pick and carry on. Skip its hard stops (Jobs 22, 25, 26 and K1).
 - **Fold in fixes.** A finding after a playtest goes into the next job on that track, not a new parallel job.
 - **Cavern Phase 1 is committed** (`8b9adb0`), so Job 1 starts from a clean tree.
 

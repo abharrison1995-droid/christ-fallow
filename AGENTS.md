@@ -14,7 +14,7 @@ Christ Fallow is a Stone Age 3D civilization game built with Godot 4.3, Forward+
 
 ## Planning files
 
-- [Handoff](docs/HANDOFF.md) · [V1 queue](docs/V1_QUEUE.md) · [Verification](docs/VERIFICATION.md) · [Refactor patterns](docs/REFACTOR.md) · [Performance](docs/PERFORMANCE.md)
+- [Handoff](docs/HANDOFF.md) · [V1 queue](docs/V1_QUEUE.md) · [Playtests](docs/PLAYTESTS.md) · [Verification](docs/VERIFICATION.md) · [Refactor patterns](docs/REFACTOR.md) · [Performance](docs/PERFORMANCE.md)
 - Track specs are under [docs/design](docs/design/); the queue's track table says which spec each job uses.
 - [Player controls](README.md) · [Asset pipeline](tools/assets/README.md) · [Asset catalogue](tools/assets/CATALOG.md) · [Job reviews](docs/reviews/) · [Pre-V1 archive](docs/archive/pre-v1/) · [Older archive](docs/archive/)
 
