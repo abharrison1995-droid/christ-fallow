@@ -190,4 +190,8 @@ These failures reproduce on a clean baseline and are not regressions unless thei
   - The Gear Rack (`WEAPON_RACK`) description says warriors visit it to equip crafted gear, but no unit behaviour uses the rack. Gear comes from the armory and `try_equip_from_stockpile`.
   - `verify_role_kits` logs `shrine_rules.gd::leader_fell: Cannot convert argument 2` (a deferred call) and still passes.
 - **`verify_river_fish_weir`** fails its east-bank LMB placement; **`verify_map_fog`** fails its malformed exploration data case; **`verify_arena_trials`** passes "T and LMB" placement, then its later Arena checks fail and time out.
+- **Found 10 Dec at `d60e339`, cause not yet traced.** Each fails the same way with and without `41e8ffb`. The suites were not run between their last pass on 1 Dec and 10 Dec, so the breaking commit is somewhere in that range.
+  - **`verify_o4b_reload_navigation`** fails 8 WARM checks: "four groups finished via production movement and campaign updates", group 1's return leg and delivery by leg, defenders #30 and #36 reconciled, survivor #48 returned and its outpost work resumed, and survivor #49 returned. It last passed at `20cf8d1`.
+  - **`verify_overhaul_progression`** fails "Harvest and build the second hut and Storage Mound". It last passed at `6af7608`.
+  - **`verify_world_systems`** sometimes stalls a "Walked <road> POI gap" check at the 61 s cap: forest on 29 Nov, ridge twice on 30 Nov, badlands on 10 Dec, about 1 run in 20. A rerun passes.
 - **`benchmark_campaign_frames --scenario=battle-30`** stops before sampling ("no contact attacks").
