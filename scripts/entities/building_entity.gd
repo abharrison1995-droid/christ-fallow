@@ -201,8 +201,16 @@ func _is_walkable_interior() -> bool:
 	return building_type in GameData.WALKABLE_BUILDINGS
 
 
-## Constructed, intact buildings block pathing; blueprints and rubble do not.
 func _sync_nav_obstacle() -> void:
+	_sync_nav_registration()
+	if is_constructed and is_inside_tree():
+		var world: Node = GameState.world_node
+		if is_instance_valid(world) and world.has_method("refresh_settlement_props_around"):
+			world.refresh_settlement_props_around(self)
+
+
+## Constructed, intact buildings block pathing; blueprints and rubble do not.
+func _sync_nav_registration() -> void:
 	var should_block: bool = is_constructed and not is_destroyed and is_inside_tree() and not _is_walkable_interior()
 	if should_block and not _obstacle_registered:
 		_obstacle_registered = true
@@ -210,10 +218,6 @@ func _sync_nav_obstacle() -> void:
 	elif not should_block and _obstacle_registered:
 		_obstacle_registered = false
 		GameState.valley_nav.unregister_building_obstacle(self)
-	if is_constructed and is_inside_tree():
-		var world: Node = GameState.world_node
-		if is_instance_valid(world) and world.has_method("refresh_settlement_props_around"):
-			world.refresh_settlement_props_around(self)
 
 
 func _nav_footprint_radius() -> float:
@@ -255,6 +259,9 @@ func _rebuild_visual() -> void:
 	var region := Dressing.region_at(layout, global_position)
 	_visual_root = MeshFactory.build_building_stages(building_type, col, not is_constructed, lineage, region)
 	add_child(_visual_root)
+	# Block the footprint first. A prop placed in its own building's footprint would be
+	# dropped and rebuilt by the neighbour refresh in the frame it was made.
+	_sync_nav_registration()
 	_settlement_props = SettlementProps.mount(self, GameState.get_overhaul_navigation())
 	if is_constructed and _visual_root.get_meta("o9_dressing", false) == true and layout.heightfield != null:
 		_add_terrain_foundation(layout.heightfield.height_at, region)
