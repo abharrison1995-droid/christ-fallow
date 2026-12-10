@@ -20,7 +20,7 @@ static func _usable(node: Node, state) -> bool:
 ## True when Interact can collect this node by hand: a berry bush, a standing loose pickup, an unclaimed signature
 ## sample (unless excluded) or a seasonal deposit in season.
 static func can_hand_collect(node: Node, state, include_signature_deposits: bool = true) -> bool:
-	if not _usable(node, state):
+	if not _usable(node, state) or node.get_meta("npc_only", false) == true:
 		return false
 	if PlayerGathering.is_player_node(node):
 		return PlayerGathering.is_hand_node(node) \

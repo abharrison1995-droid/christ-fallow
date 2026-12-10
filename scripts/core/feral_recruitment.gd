@@ -1,6 +1,7 @@
 extends RefCounted
 ## O17 roaming feral tribesmen and RimWorld-style captive recruitment rules.
 
+const WildBands = preload("res://scripts/core/wild_bands.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
@@ -191,6 +192,8 @@ static func offer_food(state: Node, feral: Node, rng_roll: float = -1.0) -> Dict
 		return {"ok": false, "joined": false, "hostile": false, "reason": "no_food"}
 
 	var chance := peaceful_join_chance(int(feral.food_offer_count))
+	if int(feral.food_offer_count) == 0 and WildBands.disposition(state, feral) == "friendly":
+		chance += WildBands.FRIENDLY_FIRST_OFFER_BONUS
 	var roll := randf() if rng_roll < 0.0 else clampf(rng_roll, 0.0, 1.0)
 	feral.food_offer_count = int(feral.food_offer_count) + 1
 	feral.food_offer_cd = FOOD_OFFER_COOLDOWN
@@ -224,6 +227,8 @@ static func provoke_feral(state: Node, feral: Node, attacker: Node = null) -> vo
 	feral.feral_state = "hostile"
 	if attacker != null and is_instance_valid(attacker) and attacker is CharacterBody3D and attacker.get("is_dead") != true:
 		feral._self_defense_target = attacker
+	if state != null:
+		WildBands.provoke(state, feral, attacker)
 	if not was_hostile:
 		feral.play_voice("voice_attack")
 		_popup(feral as Node3D, "HOSTILE!", Color(1.0, 0.35, 0.25), 1.15)
@@ -286,6 +291,7 @@ static func deliver_to_shack(state: Node, feral: Node, shack: Node3D = null) -> 
 	var spot: Vector3 = target_shack.global_position + Vector3(cos(angle) * 1.45, 0.0, sin(angle) * 1.45)
 	spot = state.ground_for_overhaul(spot)
 
+	WildBands.detach(state, feral)
 	feral.feral_state = "captive"
 	feral.faction_id = -3
 	feral.original_faction_id = -1

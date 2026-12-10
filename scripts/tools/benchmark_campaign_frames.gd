@@ -2,6 +2,8 @@ extends SceneTree
 ## Rendered frame intervals and fixed-step simulation timings for seed 17394.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
+const WildBands = preload("res://scripts/core/wild_bands.gd")
+const Harness = preload("res://scripts/tools/verify_harness.gd")
 const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const SEED := 17394
@@ -97,6 +99,7 @@ var _state: Node
 var _voice_mode := ""
 var _battle_fighters: Array[Node] = []
 var _travel: Dictionary = {}
+var _band_crossing: Dictionary = {}
 ## GameState signals and distant colony changes since the last sampled travel frame.
 var _frame_events: PackedStringArray = []
 
@@ -196,6 +199,72 @@ func _mount_for_travel(mode: String) -> float:
 	animal.flight.phase = animal.flight.Phase.CRUISE
 	animal.flight.speed = Farming.FLIGHT_SPEED
 	return Farming.FLIGHT_SPEED
+
+
+## Pick a walkable stretch that crosses both streaming thresholds during one sample window.
+func _prepare_band_crossing() -> bool:
+	var bands: Dictionary = _state.wild_bands
+	if bands.size() != 48:
+		push_error("Wild Bands benchmark requires all 48 records, found %d." % bands.size())
+		return false
+	var nav: RefCounted = _state.valley_nav
+	var closest := INF
+	for a: Dictionary in bands.values():
+		for b: Dictionary in bands.values():
+			if a["id"] == b["id"]:
+				continue
+			var origin: Vector3 = a["home"]
+			var destination: Vector3 = b["home"]
+			var offset := destination - origin
+			offset.y = 0.0
+			var length := offset.length()
+			var toward := offset.normalized()
+			var incoming := length - WildBands.LOAD_RADIUS
+			var outgoing := WildBands.UNLOAD_RADIUS
+			var score := absf(incoming - outgoing) + absf(destination.y - origin.y) * 0.5
+			if score >= closest:
+				continue
+			var start: Vector3 = nav.ground(origin + toward * (minf(incoming, outgoing) - 10.0))
+			var end: Vector3 = nav.ground(origin + toward * (maxf(incoming, outgoing) + 12.0))
+			var warm: Vector3 = nav.ground(origin + toward * (WildBands.LOAD_RADIUS - 12.0))
+			if not nav.can_traverse(start, end) or warm.distance_to(origin) >= WildBands.LOAD_RADIUS \
+					or start.distance_to(origin) >= WildBands.UNLOAD_RADIUS or start.distance_to(destination) < WildBands.LOAD_RADIUS + 5.0 \
+					or end.distance_to(origin) < WildBands.UNLOAD_RADIUS + 6.0 or end.distance_to(destination) >= WildBands.LOAD_RADIUS:
+				continue
+			closest = score
+			_band_crossing = {"first": a, "second": b, "start": start, "end": end, "warm": warm, "toward": toward}
+	if _band_crossing.is_empty():
+		push_error("Could not find a walkable Wild Bands streaming crossing.")
+		return false
+	var pc: Node = _state.player_controller
+	var toward: Vector3 = _band_crossing["toward"]
+	pc.cam_yaw = rad_to_deg(atan2(-toward.x, -toward.z))
+	_place_band_crossing_point(_band_crossing["warm"])
+	for frame in 900:
+		await process_frame
+		if _live_band_members(_band_crossing["first"]) > 0 and _state.world_node.landing_ready(_band_crossing["warm"]):
+			break
+	_place_band_crossing_point(_band_crossing["start"])
+	for frame in 900:
+		await process_frame
+		if _state.world_node.landing_ready(_band_crossing["start"]):
+			break
+	return true
+
+
+func _place_band_crossing_point(point: Vector3) -> void:
+	var leader: Node3D = _state.get_faction_leader(0)
+	Harness.place_unit(_state, leader, point)
+	var toward: Vector3 = _band_crossing["toward"]
+	leader.rotation.y = atan2(-toward.x, -toward.z)
+
+
+func _live_band_members(band: Dictionary) -> int:
+	var count := 0
+	for member: Dictionary in band["members"]:
+		if _state.wild_band_units.has(int(member["unit_id"])):
+			count += 1
+	return count
 
 
 func _hold(code: Key) -> void:
@@ -499,6 +568,10 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 				push_error("The chieftain left the saddle, the air or the view being measured.")
 				return false
 			_advance_travel((now - last_time) / 1000000.0)
+		if scenario == "wild-bands":
+			var start: Vector3 = _band_crossing["start"]
+			var end: Vector3 = _band_crossing["end"]
+			_place_band_crossing_point(start.lerp(end, minf(float(sample_index + 1) / maxf(1.0, frames - 12.0), 1.0)))
 		elapsed.append((now - last_time) / 1000.0)
 		if _travel.get("done") == true:
 			frames = sample_index + 1
@@ -549,6 +622,8 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 		if sample > 16.7:
 			over_budget += 1
 	print("budget over 16.7 ms: %d/%d" % [over_budget, frames])
+	if scenario == "wild-bands":
+		_band_crossing["over_budget"] = over_budget
 	# Below 60 / max_physics_steps_per_frame fps the simulation falls behind the wall clock.
 	var sim_ticks := last_tick - first_tick
 	var wall_sec := (last_time - first_time) / 1000000.0
@@ -595,7 +670,7 @@ func _run() -> void:
 		push_error("Use --travel-mode=foot, gallop or flight and --travel-pov=third or first.")
 		quit(1)
 		return
-	if (selection not in ["all", "battle", "battle-30", "travel"] and selection not in SCENARIOS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
+	if (selection not in ["all", "battle", "battle-30", "travel", "wild-bands"] and selection not in SCENARIOS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
 		push_error("Use a valid scenario and sample counts. Wall-frame mode requires a display.")
 		quit(1)
 		return
@@ -640,7 +715,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	root.add_child(sampler)
 	await process_frame
 	seed(SEED)
-	if not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID):
+	if not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, SEED if scenario == "wild-bands" else 0):
 		return false
 	_state._knockback_rng.seed = SEED
 	var voice_probe := not _voice_mode.is_empty() and scenario.begins_with("battle")
@@ -648,7 +723,10 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	if voice_probe:
 		sound.reset_telemetry()
 	var camp: Vector3 = _state.factions[0]["camp_position"]
-	if scenario == "settlement":
+	if scenario == "wild-bands":
+		if not await _prepare_band_crossing():
+			return false
+	elif scenario == "settlement":
 		_setup_settlement(camp)
 	elif scenario == "battle-30":
 		camp = _state.ground_for_overhaul(camp + Vector3(46.0, 0.0, 31.0))
@@ -683,7 +761,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	elif diagnostic == "no-hud":
 		main.get_node("UILayer").visible = false
 		print("DIAGNOSTIC hidden HUD layer")
-	if scenario != "opening" and scenario != "travel":
+	if scenario not in ["opening", "travel", "wild-bands"]:
 		var view_center: Vector3 = _state.ground_for_overhaul(camp + Vector3(130, 0, 55)) if scenario == "battle-off" else camp
 		var camera: Camera3D
 		if voice_probe:
@@ -719,9 +797,32 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	if scenario == "battle-30" and not _battle_30_snapshot("before samples"):
 		push_error("The battle must have live fighters on both sides exchanging contact attacks before sampling.")
 		return false
+	if scenario == "wild-bands":
+		var first: Dictionary = _band_crossing["first"]
+		var second: Dictionary = _band_crossing["second"]
+		var first_live := _live_band_members(first)
+		var second_live := _live_band_members(second)
+		print("WILD BANDS start departing=%s live=%d arriving=%s live=%d" % [first["id"], first_live, second["id"], second_live])
+		if first_live == 0 or second_live != 0:
+			push_error("Band crossing did not start with only the departing band's members materialised.")
+			return false
 	var warmup_grunts: int = sound.get_cue_play_count("voice_hit") if voice_probe else 0
 	if not await _measure(scenario, frames, fixed, sampler):
 		return false
+	if scenario == "wild-bands":
+		var departing := _live_band_members(_band_crossing["first"])
+		var arriving := _live_band_members(_band_crossing["second"])
+		var start: Vector3 = _band_crossing["start"]
+		var end: Vector3 = _band_crossing["end"]
+		print("WILD BANDS records=%d distance=%.1f m departing=%s live=%d arriving=%s live=%d" % [
+			_state.wild_bands.size(), start.distance_to(end), _band_crossing["first"]["id"], departing,
+			_band_crossing["second"]["id"], arriving])
+		if departing != 0 or arriving == 0:
+			push_error("Band crossing must unload the first band and load the second during measurement.")
+			return false
+		if not fixed and int(_band_crossing["over_budget"]) != 0:
+			push_error("Wild Bands exceeded the 16.7 ms frame budget.")
+			return false
 	if scenario == "battle-30":
 		_battle_30_snapshot("after samples")
 	if voice_probe:

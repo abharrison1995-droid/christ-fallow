@@ -30,6 +30,7 @@ const LINEAGE_KEYS := {
 	GameData.Lineage.ASH_WALKER: "ash_walker",
 	GameData.Lineage.FEN_TIDAL: "fen_tidal",
 	GameData.Lineage.CAVEMAN: "caveman",
+	GameData.Lineage.PEAKSMEN: "caveman",
 }
 const GEAR := "res://assets/models/gear"
 const CHILD_SCALE := 0.68
@@ -152,6 +153,7 @@ static var _move_libraries := {}
 static var _base_clips_cache: Dictionary = {}
 static var _scene_cache: Dictionary = {}
 static var _scene_requests: Dictionary = {} # path -> true while a background load runs
+static var _warmed_regional_bodies: Dictionary = {}
 static var _gear_warmed := false
 var _held_bow: Node3D
 var _held_arrow: Node3D
@@ -264,8 +266,29 @@ static func request_scenes(paths: PackedStringArray) -> int:
 	return started
 
 
+## Merge regional body surfaces while the campaign loads. Fetching source arrays from the GPU
+## on the first live rig creation otherwise stalls the same frame as streaming the member.
+static func warm_regional_bodies(mesh_factory: Node, paths: Dictionary, trim_color: Color) -> void:
+	for path: String in paths:
+		if _warmed_regional_bodies.has(path):
+			continue
+		var model := _instantiate_model(path)
+		if model == null:
+			continue
+		merge_and_apply_materials(mesh_factory, model, trim_color, false, true)
+		model.free()
+		_warmed_regional_bodies[path] = true
+
+
 static func has_scene_requests() -> bool:
 	return not _scene_requests.is_empty()
+
+
+static func scene_requests_pending(paths: PackedStringArray) -> bool:
+	for path: String in paths:
+		if _scene_requests.has(path) and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return true
+	return false
 
 
 ## Moves finished background loads into the scene cache without waiting on the rest.

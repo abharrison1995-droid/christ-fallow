@@ -37,6 +37,7 @@ enum Lineage {
 	ASH_WALKER,
 	FEN_TIDAL,
 	CAVEMAN,
+	PEAKSMEN,
 }
 
 enum Gender {
@@ -106,6 +107,7 @@ enum DiplomaticState {
 
 const NOMADIC_FACTION_ID := -5
 
+const NEUTRAL_UNIT_COLOR := Color(0.75, 0.72, 0.65)
 const FACTION_COLORS := {
 	NOMADIC_FACTION_ID: Color("#b8875e"),
 	0: Color(0.95, 0.72, 0.20), # Player: Sun Gold
@@ -117,6 +119,8 @@ const FACTION_COLORS := {
 	6: Color(0.92, 0.18, 0.36), # The Outcast Rebels: Rebel Crimson
 }
 
+const SHOW_PEAKSMEN_IN_CREATOR := false
+
 const PLAYABLE_LINEAGES := [
 	Lineage.GOLIATH,
 	Lineage.SWIFT_KIN,
@@ -124,6 +128,7 @@ const PLAYABLE_LINEAGES := [
 	Lineage.CRAG_BORN,
 	Lineage.ASH_WALKER,
 	Lineage.FEN_TIDAL,
+	Lineage.PEAKSMEN,
 ]
 
 const LINEAGE_DATA := {
@@ -312,6 +317,38 @@ const LINEAGE_DATA := {
 		"hair_color": Color(0.14, 0.28, 0.20),
 		"warpaint_color": Color(0.42, 0.90, 0.78),
 		"accent_color": Color(0.76, 0.72, 0.52),
+	},
+	Lineage.PEAKSMEN: {
+		"name": "Peaksmen",
+		"short_name": "Peaksmen",
+		"playable": true,
+		"description": "Cold-hardy hunters from the high passes of Crown Ridges.",
+		"visual_summary": "Pale pelts and wind-worn braids suited to the high peaks.",
+		"height_scale": 1.02,
+		"width_scale": 1.14,
+		"shoulder_scale": 1.15,
+		"chest_depth": 1.10,
+		"limb_thick": 1.09,
+		"head_scale": 1.02,
+		"jaw_width": 1.10,
+		"brow_depth": 1.05,
+		"ear_style": "human",
+		"hair_style": "braided_beard",
+		"spine_hunch": 2.0,
+		"hp_mult": 1.12,
+		"melee_mult": 1.05,
+		"ranged_mult": 1.04,
+		"speed_mult": 0.98,
+		"attack_speed_mult": 1.00,
+		"repro_mult": 1.02,
+		"gather_mult": 1.15,
+		"armor_bonus": 5.0,
+		"knockback_resist": 0.25,
+		"cold_hardy": true,
+		"skin_color": Color(0.66, 0.52, 0.45),
+		"hair_color": Color(0.24, 0.20, 0.18),
+		"warpaint_color": Color(0.76, 0.86, 0.90),
+		"accent_color": Color(0.52, 0.64, 0.70),
 	},
 	Lineage.CAVEMAN: {
 		"name": "Feral Caveman (Cave-Kin)",

@@ -742,14 +742,15 @@ static func find_nearest_blueprint(u) -> Node:
 	return best
 
 
-static func find_nearest_resource_node(types: Array, around: Vector3, max_dist: float, worker: Node3D = null) -> Node:
+static func find_nearest_resource_node(types: Array, around: Vector3, max_dist: float, worker: Node3D = null, npc_only: bool = false) -> Node:
 	if GameState.resources_container == null:
 		return null
 	var best: Node = null
 	var best_cost := INF
 	var origin := worker.global_position if worker != null else around
 	for node in GameState.resources_container.get_children():
-		if node.is_queued_for_deletion() or not types.has(node.get_meta("node_type", "")):
+		if node.is_queued_for_deletion() or not types.has(node.get_meta("node_type", "")) \
+				or (npc_only and node.get_meta("npc_only", false) != true):
 			continue
 		var point: Vector3 = node.global_position
 		var camp_distance := around.distance_to(point)

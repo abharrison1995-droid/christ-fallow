@@ -61,7 +61,8 @@ func _verify_gameplay() -> void:
 	var leader: Node = _state.get_faction_leader(0)
 	var base_pos: Vector3 = leader.global_position
 	var unit: Node = faction.spawn_colonist(base_pos + Vector3(6, 0, 0), _data.Lineage.CRAG_BORN,
-		_data.Gender.MALE, _data.Role.FORAGER, false, false, false, "Pilot")
+		_data.Gender.MALE, _data.Role.FORAGER, false, false, false, "Pilot", "",
+		{"body_variant": "broad", "curated_outfit_id": ""})
 	var child: Node = faction.spawn_colonist(base_pos + Vector3(7, 0, 2), _data.Lineage.CRAG_BORN,
 		_data.Gender.FEMALE, _data.Role.FORAGER, false, true, false, "Child fit")
 	unit.set_physics_process(false)
@@ -73,7 +74,9 @@ func _verify_gameplay() -> void:
 		"The leader still respects the --skinned-tribesman-trial flag")
 	if _check(forager != null and child_model != null and unit._visual_root == null and child._visual_root == null, "Default Crag-Born adults and children spawn the promoted skinned rig"):
 		var initial_body := _body_file(unit)
-		_check(child_model.scale.is_equal_approx(Vector3.ONE * Trial.CHILD_SCALE), "Child scale is applied")
+		var lineage_child := _body_file(child).begins_with("crag_born_")
+		var expected_scale := Trial.CHILD_SCALE if lineage_child else 1.0
+		_check(child_model.scale.is_equal_approx(Vector3.ONE * expected_scale), "Child uses the scale of its authored body")
 		_check(leader.get_node_or_null("CragBornTrial") == null, "Crag-Born promotion does not replace the leader slot")
 		_check(world.is_psx_filter_enabled(), "Campaign PSX filter is enabled")
 		world.toggle_psx_filter()
@@ -149,7 +152,8 @@ func _verify_gameplay() -> void:
 			var combat_ai: Script = load("res://scripts/entities/unit_combat_ai.gd")
 			var enemy: Node = _state.faction_controllers[1].spawn_colonist(
 				unit.global_position + Vector3(0, 0, -1.1), _data.Lineage.CRAG_BORN,
-				_data.Gender.FEMALE, _data.Role.FORAGER)
+				_data.Gender.FEMALE, _data.Role.FORAGER, false, false, false, "", "",
+				{"body_variant": "braided", "curated_outfit_id": ""})
 			enemy.set_physics_process(false)
 			# The thrust's random hit-stun roll would replace the Hit clip with STUNNED; keep this hit deterministic.
 			enemy._stun_immunity_remaining = 5.0
@@ -166,8 +170,9 @@ func _verify_gameplay() -> void:
 					break
 				unit._update_procedural_animation(1.0 / 60.0)
 				combat_ai.advance_melee(unit, 1.0 / 60.0)
-			_check(is_equal_approx(prior_hp - enemy.hp, maxf(2.0, unit.attack_damage - enemy.armor * 0.45)),
-				"Thrust applies normal human armor mitigation")
+			var expected_damage := maxf(2.0, float(unit.attack_damage) - float(enemy.armor) * 0.45)
+			_check(is_equal_approx(prior_hp - float(enemy.hp), expected_damage),
+				"Thrust applies normal human armor mitigation (%.2f expected, %.2f dealt)" % [expected_damage, prior_hp - float(enemy.hp)])
 			enemy._update_procedural_animation(0.05)
 			var enemy_trial := enemy.get_node_or_null("CragBornTrial") as Trial
 			var hit_energy_v: Variant = enemy_trial._body_materials[0].get_shader_parameter("emission_energy") if enemy_trial != null else 0.0

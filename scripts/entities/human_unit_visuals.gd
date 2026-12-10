@@ -50,7 +50,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		unit._visual_root.queue_free()
 		unit._visual_root = null
 	unit._body_pivot = null
-	var col: Color = Color(0.75, 0.72, 0.65)
+	var col := GameData.NEUTRAL_UNIT_COLOR
 	if unit.is_revolting or unit.faction_id == -2:
 		col = Color(0.95, 0.25, 0.14)
 	elif unit.is_wounded or unit.faction_id == -3:
@@ -854,6 +854,8 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
 		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread, resting_arms and bow_pull < 0.0)
 	elif not unit._mounted and not unit._skinned_trial.last_update_deferred:
+		if float(unit._wild_greeting_remaining) > 0.0:
+			unit._skinned_trial.apply_greeting_nod(float(unit._wild_greeting_remaining))
 		var playing_ga: bool = String(unit._skinned_trial._current_clip).begins_with("ga/")
 		if unit.is_crouching and not unit._animator.is_attacking() and not anim_state.begins_with("cave/"):
 			if playing_ga:

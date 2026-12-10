@@ -43,6 +43,7 @@ const MapAlerts = preload("res://scripts/core/map_alerts.gd")
 const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
 const AnimalRaids = preload("res://scripts/core/animal_raid_director.gd")
 const NomadicRaids = preload("res://scripts/core/nomadic_raid_director.gd")
+const WildBands = preload("res://scripts/core/wild_bands.gd")
 const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const ShrineRules = preload("res://scripts/core/shrine_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
@@ -148,6 +149,10 @@ var player_controller: Node = null
 var combat_command_system: Node = null
 var hud_controller: Control = null
 
+var wild_bands: Dictionary = {}
+var wild_band_reserves: Dictionary = {}
+var wild_band_units: Dictionary = {}
+var wild_band_rig_requests: Dictionary = {}
 var _next_unit_id: int = 1
 var _next_livestock_id := 1
 var _conquest_pending_factions: Dictionary = {}
@@ -246,6 +251,7 @@ func _process(delta: float) -> void:
 	if is_world_held():
 		_tick_held_opening(delta)
 		return
+	WildBands.tick(self)
 	activity_registry.tick(delta)
 	ArenaRules.tick_bout(self, delta)
 	shrines.tick(self, delta)
@@ -496,6 +502,9 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 		print("QA Chieftain from the command line: body %s, gender %d, voice %s" % [chieftain.body_variant, chieftain.gender, chieftain.voice_id])
 	if opening_cavern_start and opening_cavern() != null:
 		opening_cavern().begin_new_campaign(get_faction_leader(0) as Node3D, player_controller)
+	WildBands.seed_bands(self)
+	WildBands.warm_models(self)
+	world_node.sync_wild_band_forage()
 	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
 	_start_pipeline_warmup()
@@ -511,6 +520,10 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 
 
 func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: int, map_fog: bool = true) -> void:
+	wild_bands.clear()
+	wild_band_reserves.clear()
+	wild_band_units.clear()
+	wild_band_rig_requests.clear()
 	_reset_festival()
 	_knockback_rng.randomize()
 	campaign_seed = WorldPlacement.LEGACY_SEED
@@ -1921,6 +1934,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		"units": units_data,
 		"buildings": buildings_data,
 		"wildlife": wildlife_data,
+		"wild_bands": WildBands.pack(self),
 	}
 	if not shrines.sites.is_empty():
 		save_payload["shrines"] = shrines.serialize()
@@ -2013,6 +2027,10 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	_apply_campaign_snapshot(parsed)
 
 	world_node.restore_from_save(parsed, starting_campaign)
+	if not parsed.has("wild_bands"):
+		WildBands.seed_bands(self)
+	WildBands.warm_models(self)
+	world_node.sync_wild_band_forage()
 	FestivalDressing.refresh(self)
 	ProgressionRules.seed_existing_milestones(self)
 	_refresh_map_sight()
@@ -2112,7 +2130,15 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	_next_livestock_id = 1
 	for animal: Dictionary in parsed["wildlife"]:
 		_next_livestock_id = maxi(_next_livestock_id, int(animal.get("livestock_id", 0)) + 1)
+	wild_band_units.clear()
+	wild_band_rig_requests.clear()
+	var band_save: Dictionary = parsed.get("wild_bands", {})
+	wild_bands = band_save.get("bands", {})
+	wild_band_reserves = band_save.get("reserves", {})
 	_next_unit_id = 1
+	for band: Dictionary in wild_bands.values():
+		for member: Dictionary in band["members"]:
+			_next_unit_id = maxi(_next_unit_id, int(member["unit_id"]) + 1)
 	for unit in parsed["units"]:
 		_next_unit_id = maxi(_next_unit_id, int(unit.get("unit_id", 0)) + 1)
 	var tg_saved: Dictionary = parsed.get("travelling_groups", {}).get("groups", {})
@@ -2193,6 +2219,10 @@ func end_campaign() -> void:
 	diplomacy.clear()
 	faction_controllers.clear()
 	_conquest_pending_factions.clear()
+	wild_bands.clear()
+	wild_band_reserves.clear()
+	wild_band_units.clear()
+	wild_band_rig_requests.clear()
 	world_node = null
 	units_container = null
 	buildings_container = null

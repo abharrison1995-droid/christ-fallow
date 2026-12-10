@@ -350,16 +350,18 @@ func _run() -> void:
 
 func _verify_elder_portraits() -> void:
 	var approved := 0
+	var genders: Array[int] = [GameData.Gender.MALE, GameData.Gender.FEMALE]
 	for kit: String in Portraits.KIT_TO_REGION_FOLDER:
 		var folder: String = Portraits.KIT_TO_REGION_FOLDER[kit]
-		for gender: int in [GameData.Gender.MALE, GameData.Gender.FEMALE]:
+		for gender: int in genders:
 			var elder: Texture2D = Portraits.load_age_portrait(folder, kit, gender, GenerationsSystem.LifeStage.ELDER)
 			var adult: Texture2D = Portraits.load_age_portrait(folder, kit, gender, GenerationsSystem.LifeStage.ADULT)
 			_check(elder != null and adult != null and elder != adult and "_elder_" in elder.resource_path,
 				"%s %s uses its authored elder portrait" % [folder, kit])
 			if elder != null:
 				approved += 1
-	_check(approved == 64, "All 64 elder portraits resolve in the shared lookup")
+	var expected: int = (Portraits.KIT_TO_REGION_FOLDER as Dictionary).size() * genders.size()
+	_check(approved == expected, "All %d elder portraits resolve in the shared lookup" % expected)
 	_check(Portraits.load_age_portrait("future-roster", "missing", GameData.Gender.MALE, GenerationsSystem.LifeStage.ELDER) == null,
 		"A missing elder source falls through to the existing generated portrait")
 

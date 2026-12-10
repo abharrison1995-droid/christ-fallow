@@ -106,6 +106,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | Controller, combat or Chieftain visuals (`player_controller.gd`, `player_interaction.gd`, `player_combat_sweep.gd`) | `verify_chieftain_combat`, `verify_first_person_pov`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback` |
 | Caves (Hollow Jaw, the Waking Hollow, `cave_interior_common.gd`) | `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence`, `verify_opening_cavern` |
 | Gathering, scenery and placement (`player_gathering.gd`, `solid_props.gd`, `world_generator.gd`, `world_spawners.gd`) | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate`, plus `verify_world_systems` for spawns |
+| Wild Bands | `verify_wild_bands`, `benchmark_campaign_frames --scenario=wild-bands --samples=180`, `verify_opening_tutorial`, plus Gathering, Saves and UI, World and simulation, Living systems and the cave or combat gates touched by the change |
 | Saves and UI | `verify_campaign_save`, `verify_campaign_ui` (default and `--large-ui`) |
 | Mounts and flight | `verify_mounted_units`, `verify_farming_taming`, `verify_flight`, `verify_flight_pov`, `verify_sky_scouts`, `verify_rival_mounts` |
 | World and simulation | `verify_world_systems`, `verify_world_economy`, `verify_travelling_groups`, `verify_distant_colonies`, `verify_raid_types`, `verify_o4b_pacing` |
@@ -124,9 +125,10 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | `verify_map_fog` | `--large-ui` |
 | `verify_audio_system` | `--combat-cues` |
 | `verify_opening_cavern` | `--capture-review` records each room in both views |
+| `verify_wild_bands` | `--capture-review` records a Peaksmen encounter and exports the seeded site data |
 | `verify_o4b_pacing` | `--opening=guided`, `--through-day=N`, `--time-scale=N` |
 | `verify_time_harness` | `--time-scale=8` |
-| `benchmark_campaign_frames` | `--scenario=battle`, `battle-30`, `battle-off`, `--fixed-step`, `--warmup=N`, `--samples=N`; run with `-FixedFps 0 -DisableVsync` (or `-Realtime`) for frame times |
+| `benchmark_campaign_frames` | `--scenario=battle`, `battle-30`, `battle-off`, `wild-bands`, `--fixed-step`, `--warmup=N`, `--samples=N`; run with `-FixedFps 0 -DisableVsync` (or `-Realtime`) for frame times |
 
 ## Script catalogue
 
@@ -161,12 +163,13 @@ Every script in [scripts/tools](../scripts/tools/), by how it is used. Names dro
 
 These failures reproduce on a clean baseline and are not regressions unless their behaviour changes.
 
+- **Job 8 Wild Bands frame target.** The matched Crown Peaks result is a provisional Job 8 baseline exception, for the owner to confirm in [playtest Session 8](PLAYTESTS.md#8-wild-bands). At 1600×900 Forward+ Vulkan, both clean `d92ac9e` and Job 8 exceeded 16.7 ms on 38/180 frames. The benchmark retains its 0/180 threshold and raw exit status. [Job 8 review](reviews/JOB_8_WILD_BANDS_CORE_REVIEW.md#verification)
 - **Driver crashes.** Runs that exit `-1073741819` after `error -10` lines in `godot.log` came from the development PC's 2021 AMD Vulkan driver. It was updated on 7 Dec 2026 (31.0.21927.6001, Vulkan 1.3.260). If they return, check the driver before the game code and rerun.
 - **`verify_warband_rally`** exits `0` with all 50 checks and can log Vulkan buffer allocation errors while its render loop is disabled for reload.
 - **`verify_downed_combat`** flaked on its clean-stab movement pin and Pelt Mantle stagger thresholds (3 of 8 runs on `c1c28de`, 2 of 3 on `2c97a60`) because of random spawn stats and the random hit-stun roll. Fixed in the verifier at `9bd0f19`; it passed 3 of 3 since. See the [downed combat follow-up](REFACTOR.md#downed-combat-follow-up).
 - **`verify_world_systems`** "A chieftain Charge order lets the live warband hit a shrine raider" fails intermittently on the clean `c1c28de` baseline.
-- **`verify_living_tribe`** fails "All 64 elder portraits resolve".
-- **`verify_opening_tutorial`** stopped at the Shaman Shack step up to Job 4. Job 5 rewrote the wood gathering in `overhaul_opening_probe.gd`, which builds the Shack, and let the verifier's F press wait for the swing to finish. Since then the suite passes all 101 checks. The old stop's exact cause was not isolated.
+- **`verify_living_tribe`** on `d92ac9e` expected 64 elder portraits after the catalog grew to 68. Job 8 verifies both genders for every catalog entry and derives the expected total from that catalog.
+- **`verify_opening_tutorial`** stopped at the Shaman Shack step up to Job 4. Job 5 rewrote the wood gathering in `overhaul_opening_probe.gd`, which builds the Shack, and let the verifier's F press wait for the swing to finish. The old stop's exact cause was not isolated, and it still happens. On 10 Dec "Shaman's Healing Shack built at Level 1" failed in 1 of 3 runs on clean `d92ac9e` and 3 of 11 on Job 8; a probe showed no Shack blueprint was placed at all. A full pass is 101 checks. Job 8 also failed once, in 1 of 11 runs, at "Pressing [E] near subdued feral delivers them to Healing Shack" with every earlier check passing. It did not recur in 8 probe runs that would have dumped the scene, and its cause is unknown.
 - **`verify_audio_system`** fails "KEY_F triggers javelin_throw SFX" (1 of 295 checks) on the clean `f562dfa` checkout and in all three Job 6 runs (7 Dec 2026).
 - **`verify_opening_cavern`** Bone-Tooth checks failed at random from Job 4 to Job 7b (10 Dec). Two causes, both fixed in the verifier:
   - "The guard key turns the thrust" (7.1 of 12 lands; 5 of 40 recorded runs, clustered in time). In third person a raised guard faces the ground point under the real mouse cursor, and mouse motion swings its aim. A cursor resting on the wrong side of the test window turned the guard away, so the full thrust landed. A probe that turned the guard away reproduced 7.1 exactly. `_pin_guard` now faces a raised guard at him. This is also the likely cause of the 8 Dec run where every parry delay was a HIT.
@@ -194,4 +197,5 @@ These failures reproduce on a clean baseline and are not regressions unless thei
   - **`verify_o4b_reload_navigation`** fails 8 WARM checks: "four groups finished via production movement and campaign updates", group 1's return leg and delivery by leg, defenders #30 and #36 reconciled, survivor #48 returned and its outpost work resumed, and survivor #49 returned. It last passed at `20cf8d1`.
   - **`verify_overhaul_progression`** fails "Harvest and build the second hut and Storage Mound". It last passed at `6af7608`.
   - **`verify_world_systems`** sometimes stalls a "Walked <road> POI gap" check at the 61 s cap: forest on 29 Nov, ridge twice on 30 Nov, badlands on 10 Dec, about 1 run in 20. A rerun passes.
+- **`verify_o4b_pacing --opening=guided`** stalls after Day 1 on `d92ac9e` and Job 8 alike. Its guided player never sleeps, so the Chieftain is exhausted by mid-afternoon on Day 1 (`hours_awake` 24). Gathering is refused from then on, and the harness presses Interact on the same loose pickup every few game seconds. The tribe stays at Level 1 with 98 XP and one member. The run exits `0` only if the idle Chieftain survives the Day 2 animal raid. Traced on 10 Dec with campaign seed 1071741608: `d92ac9e` and Job 8 both lost the Chieftain to a boar and wolf at that pickup on Day 2. An unseeded `d92ac9e` run reached Day 4 on the same seed, and an unseeded Job 8 run (seed 803255835) died at 01:17 on Day 3. Its milestones mean nothing until the harness sleeps.
 - **`benchmark_campaign_frames --scenario=battle-30`** stops before sampling ("no contact attacks").

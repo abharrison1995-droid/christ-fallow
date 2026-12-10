@@ -30,7 +30,9 @@ const CURATED_OUTFITS := ["cinder_veil", "deep_delve", "ember_brand", "foam_line
 	"magma_scar", "thorn_weave", "tidecaller", "deeproot", "gloomcap"]
 
 
+const CAVEMAN_KITS := ["grey_pelt", "bone_toggles", "wind_wrap", "white_stitch"]
 const LINEAGE_KITS := {
+	GameData.Lineage.PEAKSMEN: CAVEMAN_KITS,
 	GameData.Lineage.CRAG_BORN: ["flint_clasp", "fleece_wrap", "ochre_seam", "stone_beads"],
 	GameData.Lineage.GOLIATH: ["obsidian_cord", "red_hide", "tusk_toggle", "ash_dust"],
 	GameData.Lineage.SWIFT_KIN: ["rush_weave", "shell_cord", "mud_stripe", "net_stitch"],
@@ -38,7 +40,6 @@ const LINEAGE_KITS := {
 	GameData.Lineage.ASH_WALKER: ["ochre_lines", "chert_flakes", "rim_cloak", "ember_beads"],
 	GameData.Lineage.FEN_TIDAL: ["reed_cloak", "shell_scale", "bog_hide", "silt_paint"],
 }
-const CAVEMAN_KITS := ["grey_pelt", "bone_toggles", "wind_wrap", "white_stitch"]
 const BASELINE_KITS := ["river_clay", "meadow_hide", "split_antler", "hearth_weave"]
 
 

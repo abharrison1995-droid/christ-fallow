@@ -11,6 +11,8 @@ const MapExploration = preload("res://scripts/core/map_exploration.gd")
 const WoundRules = preload("res://scripts/core/wound_rules.gd")
 const Festivals = preload("res://scripts/core/festival_system.gd")
 const Generations = preload("res://scripts/core/generations_system.gd")
+const WildBands = preload("res://scripts/core/wild_bands.gd")
+const WildBandPlacement = preload("res://scripts/core/wild_band_placement.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
@@ -69,7 +71,7 @@ const UNIT_FIELDS := {
 	"is_arena_champion": TYPE_BOOL, "is_arena_combatant": TYPE_BOOL,
 	"assigned_outpost_id": TYPE_STRING, "porter_cargo": TYPE_DICTIONARY, "porter_returning": TYPE_BOOL,
 	"travel_group_id": TYPE_INT, "bonded_mount_id": TYPE_INT, "riding_drill": TYPE_FLOAT,
-	"feral_state": TYPE_STRING, "captive_resistance": TYPE_FLOAT, "food_offer_cd": TYPE_FLOAT,
+	"band_id": TYPE_STRING, "feral_state": TYPE_STRING, "captive_resistance": TYPE_FLOAT, "food_offer_cd": TYPE_FLOAT,
 	"food_offer_count": TYPE_INT, "captive_missed_rations": TYPE_INT,
 	"hunger": TYPE_FLOAT, "energy": TYPE_FLOAT, "social": TYPE_FLOAT,
 	"bed_slot_index": TYPE_INT, "personality_traits": TYPE_ARRAY, "personal_history": TYPE_ARRAY,
@@ -131,7 +133,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"vassalage": TYPE_DICTIONARY, "migration_system": TYPE_DICTIONARY,
 		"world_history": TYPE_ARRAY, "victory_achieved_once": TYPE_BOOL, "festival_state": TYPE_DICTIONARY,
 		"weather": TYPE_DICTIONARY,
-		"animal_raid": TYPE_DICTIONARY, "nomadic_raid": TYPE_DICTIONARY,
+		"animal_raid": TYPE_DICTIONARY, "nomadic_raid": TYPE_DICTIONARY, "wild_bands": TYPE_DICTIONARY,
 	}, false):
 		return {}
 	if save.has("cave_expedition"):
@@ -290,6 +292,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 		if not _unpack_outpost_building(building, valid_sites, claimed_sites):
 			return {}
 	if not _unpack_colony_simulation(save, seen_unit_ids, valid_sites, claimed_sites, legacy_clock):
+		return {}
+	if not _unpack_wild_bands(save, live_units, seen_unit_ids):
 		return {}
 	var mounted_units := {}
 	var bonded_units := {}
@@ -874,6 +878,100 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 				clean_perks[perk_id] = rank_i
 	faction["perks"] = clean_perks
 	return true
+
+
+static func _unpack_wild_bands(save: Dictionary, live_units: Dictionary, seen_unit_ids: Dictionary) -> bool:
+	var matching_members := {}
+	if save.has("wild_bands"):
+		var snapshot: Dictionary = save["wild_bands"]
+		if not _matches(snapshot, {"bands": TYPE_DICTIONARY, "reserves": TYPE_DICTIONARY}):
+			return false
+		var source: Resource = load(Layout.SOURCE_PATH)
+		var bands: Dictionary = snapshot["bands"]
+		if bands.size() > source.regions.size() * WildBandPlacement.SECTORS:
+			return false
+		for id: Variant in bands:
+			if not _unpack_wild_band(id, bands[id], source, live_units, seen_unit_ids, matching_members):
+				return false
+		var reserves: Dictionary = snapshot["reserves"]
+		if reserves.size() > source.regions.size():
+			return false
+		for region: Variant in reserves:
+			if not region is String or (region != "home" and not WildBands.NATIVES.has(region)) \
+					or not reserves[region] is Array or reserves[region].size() > WildBandPlacement.SPARE_SITES:
+				return false
+			var points: Array = reserves[region]
+			for i in points.size():
+				var point := _wild_band_position(points[i], source, region)
+				if point == Vector3.INF:
+					return false
+				points[i] = point
+	for uid: int in live_units:
+		var unit: Dictionary = live_units[uid]
+		if unit.get("band_id", "") != matching_members.get(uid, ""):
+			return false
+	return true
+
+
+static func _unpack_wild_band(id: Variant, band: Variant, source: Resource, live_units: Dictionary,
+		seen_unit_ids: Dictionary, matching_members: Dictionary) -> bool:
+	if not id is String or not _matches(band, {"id": TYPE_STRING, "region": TYPE_STRING,
+			"disposition": TYPE_STRING, "provoked": TYPE_BOOL, "level": TYPE_INT, "target_size": TYPE_INT,
+			"members": TYPE_ARRAY, "reform_day": TYPE_INT}):
+		return false
+	var region: String = band["region"]
+	var sector := str(id).get_slice(":", 1).to_int()
+	if id != band["id"] or id != "%s:%d" % [region, sector] or sector not in range(1, WildBandPlacement.SECTORS + 1) \
+			or band["disposition"] not in WildBands.DISPOSITIONS or (region == "home" and band["disposition"] == "hostile") \
+			or int(band["level"]) not in range(1, Generations.MAX_UNIT_LEVEL + 1) or int(band["reform_day"]) < 0 \
+			or int(band["target_size"]) not in range(2, WildBands.MAX_MEMBERS + 1) \
+			or band["members"].size() > WildBands.MAX_MEMBERS or (region != "home" and not WildBands.NATIVES.has(region)):
+		return false
+	var home := _wild_band_position(band.get("home"), source, region)
+	if home == Vector3.INF:
+		return false
+	band["home"] = home
+	for member: Variant in band["members"]:
+		if not _matches(member, {"unit_id": TYPE_INT, "lineage": TYPE_INT, "gender": TYPE_INT,
+				"appearance_seed": TYPE_INT, "outfit_kit": TYPE_STRING, "unit_level": TYPE_INT, "hp": TYPE_FLOAT,
+				"unit_name": TYPE_STRING, "base_hp_stat": TYPE_FLOAT, "base_melee_stat": TYPE_FLOAT,
+				"base_ranged_stat": TYPE_FLOAT, "food_offer_count": TYPE_INT, "unit_xp": TYPE_FLOAT}):
+			return false
+		var uid := int(member["unit_id"])
+		var lineage := int(member["lineage"])
+		if uid <= 0 or uid >= 0x7fffffff or matching_members.has(uid) or lineage not in GameData.PLAYABLE_LINEAGES \
+				or int(member["gender"]) not in GameData.Gender.values() or int(member["appearance_seed"]) <= 0 \
+				or int(member["unit_level"]) not in range(1, Generations.MAX_UNIT_LEVEL + 1) \
+				or float(member["hp"]) < 0.0 or float(member["hp"]) > 1000.0 or float(member["unit_xp"]) < 0.0 \
+				or float(member["base_hp_stat"]) <= 0.0 or float(member["base_melee_stat"]) <= 0.0 \
+				or float(member["base_ranged_stat"]) <= 0.0 or int(member["food_offer_count"]) < 0:
+			return false
+		# Takeovers can mix the member's original lineage and kit into a different band's records.
+		var kit: String = member["outfit_kit"]
+		if kit not in Generations.BASELINE_KITS and kit not in Generations.LINEAGE_KITS[lineage]:
+			return false
+		if live_units.has(uid):
+			var live: Dictionary = live_units[uid]
+			if live.get("band_id", "") != id or live.get("is_leader") == true or live.get("is_child") == true \
+					or live.get("is_caveman") == true or live.get("feral_state", "") not in ["roaming", "wary", "hostile", "subdued"]:
+				return false
+			for field: String in ["lineage", "gender", "appearance_seed", "outfit_kit", "unit_level", "hp"]:
+				if live.get(field) != member[field]:
+					return false
+		elif seen_unit_ids.has(uid):
+			return false
+		matching_members[uid] = id
+		seen_unit_ids[uid] = true
+	return true
+
+
+static func _wild_band_position(raw: Variant, source: Resource, region: String) -> Vector3:
+	var unpacked: Variant = _position(raw)
+	if not unpacked is Vector3 or not unpacked.is_finite() or unpacked.y < 0.0 or unpacked.y > World.HEIGHTMAP_MAX_M:
+		return Vector3.INF
+	if source.region_at(Vector2(unpacked.x, unpacked.z)) != region:
+		return Vector3.INF
+	return unpacked
 
 
 static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:

@@ -7,6 +7,7 @@ const Calendar = preload("res://scripts/core/daily_cycle.gd")
 const CaveExpedition = preload("res://scripts/systems/cave_expedition.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
+const WildBands = preload("res://scripts/core/wild_bands.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
@@ -121,17 +122,21 @@ static func spawn_daily_wanderers(_p, day: int) -> void:
 	var spread := Placement.wanderer_range(day)
 	var lineages: Array = [GameState.factions[0]["primary_lineage"], GameState.factions[0]["primary_lineage"],
 		GameData.Lineage.ASH_WALKER, GameData.Lineage.FEN_TIDAL, GameData.Lineage.STALKER, GameData.Lineage.CRAG_BORN]
+	var remaining := lineages.size()
 	if day > 1:
 		# Keep the wilderness population bounded even in campaigns that never recruit.
-		var waiting := GameState.get_faction_units(-1).size()
-		if waiting >= 24:
-			return
-		lineages = [GameData.PLAYABLE_LINEAGES[rng.randi_range(0, GameData.PLAYABLE_LINEAGES.size() - 1)],
-			GameData.PLAYABLE_LINEAGES[rng.randi_range(0, GameData.PLAYABLE_LINEAGES.size() - 1)]]
+		var waiting := 0
+		for unit: Node in GameState.get_faction_units(-1):
+			if str(unit.band_id).is_empty():
+				waiting += 1
+		remaining = mini(2, 24 - waiting)
+		# Consume the two original lineage draws so existing placements retain their stream.
+		rng.randi_range(0, 5)
+		rng.randi_range(0, 5)
 	var picked: Array[Vector3] = []
 	var zone := layout.source.awakening_area if day == 1 else Rect2()
 	var u_script := load("res://scripts/entities/human_unit.gd")
-	for i in range(lineages.size()):
+	for i in range(remaining):
 		for attempt in range(16):
 			var point := Placement.dry_point(GameState.valley_nav, layout, origin, spread.x, spread.y, rng, "", zone)
 			if point == Vector3.INF or not picked.all(func(at: Vector3) -> bool: return at.distance_squared_to(point) > 2.5 ** 2):
@@ -142,10 +147,14 @@ static func spawn_daily_wanderers(_p, day: int) -> void:
 					return Vector2(point.x, point.z).distance_squared_to(camp["at"]) < 90.0 ** 2):
 				continue
 			picked.append(point)
+			var lineage: int = lineages[i]
+			if day > 1:
+				var region: String = layout.source.region_at(Vector2(point.x, point.z))
+				lineage = WildBands.native_lineage(region, int(GameState.factions[0]["primary_lineage"]))
 			var unit := CharacterBody3D.new()
 			unit.set_script(u_script)
 			GameState.units_container.add_child(unit)
 			unit.setup({"faction_id": -1, "pos": point, "hold_position": point, "feral_state": "roaming",
 				"gender": GameData.Gender.FEMALE if i % 2 == 0 else GameData.Gender.MALE,
-				"lineage": lineages[i], "role": GameData.Role.FORAGER})
+				"lineage": lineage, "role": GameData.Role.FORAGER})
 			break

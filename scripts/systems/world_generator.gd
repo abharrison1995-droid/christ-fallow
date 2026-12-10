@@ -11,6 +11,7 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const Terrain = preload("res://scripts/core/overhaul_chunked_terrain.gd")
 const Appearance = preload("res://scripts/core/overhaul_terrain_appearance.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
+const WildBands = preload("res://scripts/core/wild_bands.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const Sites = preload("res://scripts/systems/world_sites.gd")
 const RegionalDressing = preload("res://scripts/systems/regional_dressing.gd")
@@ -886,6 +887,35 @@ func _tribe_stake(ntype: String) -> Node3D:
 	return stake
 
 
+## The band’s foraging patch uses the existing bush mesh and follows its home on restore.
+func sync_wild_band_forage() -> void:
+	for node: Node in GameState.resources_container.get_children():
+		if node.has_meta("wild_band_forage"):
+			GameState.resources_container.remove_child(node)
+			node.queue_free()
+	var band_ids := GameState.wild_bands.keys()
+	# JSON keys are sorted on disk. Use the same order when generating a fresh campaign.
+	band_ids.sort()
+	for band_id: String in band_ids:
+		var band: Dictionary = GameState.wild_bands[band_id]
+		var home: Vector3 = band["home"]
+		var rng := Placement.seeded_rng(GameState.campaign_seed, "band forage:" + band_id)
+		var start := rng.randf_range(0.0, TAU)
+		for side in 6:
+			var angle := start + TAU * float(side) / 6.0
+			var point := GameState.ground_for_overhaul(home + Vector3(cos(angle), 0.0, sin(angle)) * 8.0)
+			if not Placement.is_dry(GameState.valley_nav, point) or not GameState.valley_nav.can_traverse(home, point):
+				continue
+			var bush := _resource_template("BERRY_BUSH").duplicate(0) as Node3D
+			bush.position = point
+			bush.rotation.y = angle
+			bush.set_meta("node_type", "BERRY_BUSH")
+			bush.set_meta("npc_only", true)
+			bush.set_meta("wild_band_forage", band_id)
+			GameState.resources_container.add_child(bush)
+			break
+
+
 func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
 	var n := _seeded_template(ntype).duplicate(0) as Node3D
 	n.set_meta("seasonal_pick", abs(hash(Vector2i(roundi(pos.x), roundi(pos.z)))))
@@ -1247,6 +1277,8 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 		u.set_script(u_script)
 		GameState.units_container.add_child(u)
 		u.restore_snapshot(unit_snapshot)
+		if not u.band_id.is_empty():
+			WildBands.register_live(GameState, u)
 		if u.faction_id == 0 and u.is_leader:
 			leader = u
 		if u.bonded_mount_id > 0:

@@ -168,11 +168,15 @@ static func run_relaxation_routine(state: Node, unit: Node, delta: float, is_eve
 		if float(unit._social_tick_cd) <= 0.0:
 			unit._social_tick_cd = 6.0
 			for other in state.spatial_index.query_units_in_radius(unit.global_position, 4.5):
-				if other != unit and is_instance_valid(other) and not other.is_dead and not other.is_wounded \
-						and int(other.faction_id) == fid and str(other.relax_activity) in ["RELAX_TALK", "RELAX_LISTEN", "RELAX_SIT", "RELAX_EAT"]:
+				if can_converse(unit, other) and str(other.relax_activity) in ["RELAX_TALK", "RELAX_LISTEN", "RELAX_SIT", "RELAX_EAT"]:
 					var delta_aff: float = 4.0 if not ("ShortTempered" in unit.personality_traits and "ShortTempered" in other.personality_traits) else -3.5
 					state.social_system.modify_affinity(state, int(unit.unit_id), int(other.unit_id), delta_aff, str(unit.unit_name), str(other.unit_name))
 					break
+
+
+static func can_converse(unit: Node, partner: Node) -> bool:
+	return partner != unit and is_instance_valid(partner) and not partner.is_dead \
+		and not partner.is_wounded and int(partner.faction_id) == int(unit.faction_id)
 
 
 static func run_festival_leisure(state: Node, unit: Node, delta: float) -> void:

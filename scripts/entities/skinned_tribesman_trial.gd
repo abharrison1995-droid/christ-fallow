@@ -218,6 +218,11 @@ func _pose_bone(bname: String, world_axis: Vector3, deg: float, additive_axis: V
 	_skeleton.set_bone_pose_rotation(int(b["idx"]), rest * q)
 
 
+func apply_greeting_nod(remaining: float) -> void:
+	_ensure_living_bones()
+	_pose_bone("Head", Vector3.RIGHT, 16.0 * sin(PI * clampf(remaining / 0.55, 0.0, 1.0)))
+
+
 ## O14 occupational work & off-duty relaxation bone-pose modulation layered cleanly on the 17-bone shared rig.
 func apply_living_pose(anim_state: String, anim_time: float) -> void:
 	if _skeleton == null:

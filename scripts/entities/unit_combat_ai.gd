@@ -14,6 +14,8 @@ const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
+const WildBands = preload("res://scripts/core/wild_bands.gd")
+const WildActivity = preload("res://scripts/entities/wild_band_activity.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
@@ -37,60 +39,49 @@ static func _play_sfx_3d(cue: String, pos: Vector3, pitch_jitter: float = 0.08, 
 
 
 static func process_wild_wanderer(u: Node, delta: float) -> void:
-	# O17 roaming feral tribesman: never auto-joins on proximity and never flees like wildlife.
-	var u3d := u as Node3D
-	var u_body := u as CharacterBody3D
-	var u_pos: Vector3 = u3d.global_position
-	var state_str: String = str(u.get("feral_state"))
-	if state_str.is_empty():
-		u.feral_state = "roaming"
-		state_str = "roaming"
+	var pos: Vector3 = u.global_position
+	var band_member: bool = not str(u.band_id).is_empty()
+	var leader := GameState.get_faction_leader(0) as Node3D
+	var disposition := WildBands.disposition(GameState, u)
 
-	var p_leader: Node = GameState.get_faction_leader(0)
-	if state_str == "hostile":
-		var target: Node = null
-		var sd: Variant = u.get("_self_defense_target")
-		if sd != null and is_instance_valid(sd) and sd.get("is_dead") != true and sd.get("is_wounded") != true:
-			target = sd
-		elif is_instance_valid(p_leader) and p_leader.get("is_dead") != true and p_leader.get("is_wounded") != true:
-			var player_anchor := GameState.get_faction_world_anchor(0)
-			if u_pos.distance_to(player_anchor) <= 22.0:
-				target = p_leader
-		if target != null and u_pos.distance_to((target as Node3D).global_position) <= 28.0:
+	if band_member and disposition == "hostile":
+		u.feral_state = "hostile"
+		var target := WildActivity.hostile_target(GameState, u, leader)
+		u._band_engaged = target != null
+		if target != null:
+			u.relax_activity = ""
 			engage_target(u, target)
 			return
-		# Target escaped or fell; return to wary/roaming posture at home spot.
-		u.feral_state = "wary"
-		u._self_defense_target = null
 		u.clear_combat_target()
-		state_str = "wary"
-
-	if is_instance_valid(p_leader) and p_leader.get("is_dead") != true:
-		var leader_pos: Vector3 = GameState.get_faction_world_anchor(0)
-		var dist: float = u_pos.distance_to(leader_pos)
-		if dist <= FeralRecruitment.WARY_RADIUS:
-			u.feral_state = "wary"
-			u._face_point(leader_pos)
-			u_body.velocity.x = 0.0
-			u_body.velocity.z = 0.0
+	elif not band_member and u.feral_state == "hostile":
+		var target := u._self_defense_target as Node3D
+		if not is_instance_valid(target) or target.get("is_dead") == true or target.get("is_wounded") == true:
+			if pos.distance_squared_to(GameState.get_faction_world_anchor(0)) <= 22.0 ** 2:
+				target = leader
+		if is_instance_valid(target) and target.get("is_dead") != true and target.get("is_wounded") != true \
+				and pos.distance_squared_to(target.global_position) <= 28.0 ** 2:
+			u.relax_activity = ""
+			engage_target(u, target)
 			return
-		elif dist <= FeralRecruitment.FACE_RADIUS:
-			u._face_point(leader_pos)
-			u_body.velocity.x = 0.0
-			u_body.velocity.z = 0.0
+		u.clear_combat_target()
+		u.feral_state = "wary"
+
+	if is_instance_valid(leader) and leader.get("is_dead") != true and disposition != "hostile":
+		var anchor := GameState.get_faction_world_anchor(0)
+		var distance := pos.distance_to(anchor)
+		if disposition == "friendly":
+			if WildActivity.greet(u, anchor, distance, delta):
+				return
+		elif distance <= FeralRecruitment.FACE_RADIUS:
+			if distance <= FeralRecruitment.WARY_RADIUS:
+				u.feral_state = "wary"
+			WildActivity.stop(u)
+			u._face_point(anchor)
 			return
 
-	u.feral_state = "roaming"
-	var home: Vector3 = u.hold_position if u.hold_position != Vector3.ZERO else u_pos
-	if u.hold_position == Vector3.ZERO:
-		u.hold_position = u_pos
-	u._patrol_angle = fmod(float(u._patrol_angle) + delta * 0.28, TAU)
-	var orbit: Vector3 = home + Vector3(cos(u._patrol_angle), 0.0, sin(u._patrol_angle)) * (FeralRecruitment.PATROL_RADIUS * 0.55)
-	if u_pos.distance_to(orbit) > 1.8:
-		u._steer_toward(orbit, float(u.move_speed) * 0.42)
-	else:
-		u_body.velocity.x = 0.0
-		u_body.velocity.z = 0.0
+	if disposition != "hostile":
+		u.feral_state = "roaming"
+	WildActivity.run(GameState, u)
 
 
 static func process_captive_feral(u: Node, _delta: float) -> void:

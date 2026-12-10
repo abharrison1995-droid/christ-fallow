@@ -134,6 +134,7 @@ const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
+const WildBands = preload("res://scripts/core/wild_bands.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const WeatherSystem = preload("res://scripts/core/weather_system.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
@@ -159,6 +160,12 @@ var travel_group_id: int = -1
 var travel_target: Vector3 = Vector3.ZERO
 
 # O17 roaming feral & captive state
+var band_id: String = ""
+var _band_engaged := false
+var _wild_task := ""
+var _wild_goal := Vector3.INF
+var _wild_greeted := false
+var _wild_greeting_remaining := 0.0
 var feral_state: String = ""
 var captive_shack_pos: Vector3 = Vector3.ZERO
 var captive_resistance: float = 0.0
@@ -489,6 +496,7 @@ func setup(p_params: Dictionary) -> void:
 	is_raiding = bool(p_params.get("is_raiding", false))
 	raid_target_pos = p_params.get("raid_target_pos", Vector3.ZERO)
 	_recruit_perks_mult = maxf(1.0, float(p_params.get("recruit_perks_mult", 1.0)))
+	band_id = str(p_params.get("band_id", ""))
 	var raw_feral: String = str(p_params.get("feral_state", ""))
 	if raw_feral.is_empty() and faction_id == -1:
 		raw_feral = "roaming"
@@ -1441,6 +1449,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	if bonded_mount_id > 0:
 		GroundRiding.release(self)
 	is_dead = true
+	WildBands.detach(GameState, self)
 	if GameState.activity_registry != null:
 		GameState.activity_registry.release_unit(unit_id)
 	if GameState.social_system != null and not is_arena_opponent and not has_meta("shrine_opponent"):
@@ -1539,6 +1548,7 @@ func _update_procedural_animation(delta: float) -> void:
 
 
 func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> void:
+	WildBands.detach(GameState, self)
 	faction_id = new_faction_id
 	original_faction_id = new_faction_id
 	is_leader = false

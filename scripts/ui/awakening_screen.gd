@@ -44,6 +44,8 @@ func _ready() -> void:
 	form.add_child(Look.label("Lineage", &"SectionTitle"))
 	var lineages := _grid(form)
 	for id in GameData.PLAYABLE_LINEAGES:
+		if id == GameData.Lineage.PEAKSMEN and not GameData.SHOW_PEAKSMEN_IN_CREATOR:
+			continue
 		var lineage_id: int = id
 		var entry: Dictionary = GameData.LINEAGE_DATA[lineage_id]
 		_choices[lineage_id] = _toggle(lineages, entry["short_name"], func(): _select_lineage(lineage_id))
