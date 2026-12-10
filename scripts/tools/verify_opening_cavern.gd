@@ -675,7 +675,8 @@ func _room_five_boss() -> bool:
 	_check(thrust["tell_pose"] == true and thrust["phases"].slice(0, 3) == ["THRUST_TELL", "THRUST", "RECOVER"],
 		"The thrust shows its drawn-back tell, strikes, then recovers")
 	_check(thrust["result"] == "GUARD" and thrust["kind"] == "GUARD" and thrust["lost"] > 0.0 and thrust["lost"] < Boss.THRUST_DAMAGE * 0.5
-		and thrust["hitstop"] > 0.0, "The guard key turns the thrust: %.1f of %.0f lands, with hit-stop" % [thrust["lost"], Boss.THRUST_DAMAGE])
+		and thrust["hitstop"] > 0.0, "The guard key turns the thrust: %.1f of %.0f lands, with hit-stop (result %s, guard %s)"
+		% [thrust["lost"], Boss.THRUST_DAMAGE, thrust["result"], thrust["kind"]])
 	var recovering: bool = Boss.phase(boss) == "RECOVER"
 	var punish: bool = await _strike_boss(leader, controller, boss)
 	_check(recovering and punish, "A strike in his thrust recovery lands (%.0f health left)" % boss.hp)
@@ -911,6 +912,7 @@ func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, 
 	var guard_key: Key = preferences.get_keybind("guard")
 	if mode == "guard":
 		_key(guard_key, true)
+		_pin_guard(leader, combat, boss)
 		await _steps(2)
 	var hp_before: float = leader.hp
 	var seen := {"phases": [], "tell_pose": false, "crouched": false, "shield_up": false, "hitstop": 0.0, "result": "",
@@ -940,6 +942,7 @@ func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, 
 			leader.rotation.y = 0.0
 			controller.cam_yaw = 0.0
 			_press(KEY_SPACE)
+		_pin_guard(leader, combat, boss)
 		if not str(seen["result"]).is_empty() and current == "RECOVER":
 			seen["recover"] = float(data["timer"])
 			break
@@ -957,6 +960,21 @@ func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, 
 	_key(guard_key, false)
 	await _steps(2)
 	return seen
+
+
+## In third person a raised guard faces the ground point under the real mouse cursor, and mouse motion swings
+## its aim. A scripted run does not own the cursor, so a cursor resting on the wrong side of the test window
+## turned the guard away and let a full thrust land (7.1 of 12). Face a raised guard at the foe instead.
+func _pin_guard(leader: CharacterBody3D, combat: RefCounted, foe: Node3D) -> void:
+	if not combat.guarding or not is_instance_valid(foe):
+		return
+	var toward := foe.global_position - leader.global_position
+	toward.y = 0.0
+	if toward.length_squared() < 0.0001:
+		return
+	combat.guard_basis = Basis.looking_at(toward.normalized())
+	combat.guard_aim = Vector2.ZERO
+	leader.global_basis = combat.guard_basis
 
 
 ## Swings at Bone-Tooth a step in front of the chieftain. With watch_guard he may raise his shield, and the
@@ -982,14 +1000,24 @@ func _strike_boss(leader: CharacterBody3D, controller: Node, boss: CharacterBody
 	await _steps(1)
 	var hp: float = boss.hp
 	var raised := false
+	# The swing's release also lets a facing warrior roll an open, guard or parry stance
+	# (UnitCombatAI.prepare_melee_defense), apart from his scripted guard. A parry roll left him untouched
+	# (160 health) in 5 of 40 recorded runs. Both stances cost stamina, so hold his at zero while the guard is held off.
+	var stamina: float = boss._npc_stamina
+	if not watch_guard:
+		boss._npc_stamina = 0.0
 	_click((controller.camera as Camera3D).unproject_position(boss.global_position + Vector3.UP * 1.0))
 	for frame in 70:
 		await physics_frame
 		if not is_instance_valid(boss):
 			break
+		if not watch_guard:
+			boss._npc_stamina = 0.0
 		raised = raised or float(boss._npc_guard_remaining) > 0.0
 		if frame > 4 and not combat.windup and not combat.active():
 			break
+	if not watch_guard and is_instance_valid(boss):
+		boss._npc_stamina = stamina
 	await _steps(2)
 	if watch_guard:
 		return raised
