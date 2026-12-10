@@ -272,8 +272,8 @@ func _spawn_body_variants(faction: Node, origin: Vector3, lineage: int) -> Dicti
 		faction.spawn_building("SLEEPING_HUT", origin + Vector3(0, 0, 12.0 + i * 8.0))
 	_state.factions[0]["stockpile"]["spears"] = 8
 	var lineage_key: String = Trial.LINEAGE_KEYS[lineage]
-	# About a third of colonists wear a curated outfit body instead of a lineage body. Keep spawning, four adults
-	# and two children a round, until all six lineage bodies have appeared.
+	# Members wear the tribal uniform on their lineage body. Keep spawning, four adults and two children a round,
+	# until all six lineage bodies have appeared.
 	for i in range(36):
 		var seen := 0
 		for variant in SIX_VARIANTS:
@@ -289,7 +289,8 @@ func _spawn_body_variants(faction: Node, origin: Vector3, lineage: int) -> Dicti
 		unit.set_physics_process(false)
 		var body_file := _body_file(unit)
 		var variant := Trial.select_body_variant(gender, unit.is_child, unit.unit_id)
-		var expected := Trial.curated_body_path(unit.curated_outfit_id, gender, unit.is_child).get_file()
+		# Members wear the tribal uniform on their lineage body, so a curated outfit only shows outside the tribe.
+		var expected := "" if not _state.tribal_attire_for(unit).is_empty() 			else Trial.curated_body_path(unit.curated_outfit_id, gender, unit.is_child).get_file()
 		if expected.is_empty():
 			expected = "%s_%s.glb" % [lineage_key, variant]
 		_check(body_file == expected and unit._visual_root == null, "The live roster loads %s" % expected)
@@ -327,7 +328,7 @@ func _verify_body_reload(saved_bodies: Dictionary, expected_children: int) -> vo
 			if unit.is_child:
 				var lineage_key: String = Trial.LINEAGE_KEYS[unit.lineage]
 				var adult := "%s_%s.glb" % [lineage_key, Trial.select_body_variant(unit.gender, false, unit.unit_id)]
-				var curated := Trial.curated_body_path(unit.curated_outfit_id, unit.gender, false).get_file()
+				var curated := "" if not _state.tribal_attire_for(unit).is_empty() 					else Trial.curated_body_path(unit.curated_outfit_id, unit.gender, false).get_file()
 				if not curated.is_empty():
 					adult = curated
 				unit.growth_progress = 1.0 - 0.05 / GameData.CHILD_GROWTH_SECONDS

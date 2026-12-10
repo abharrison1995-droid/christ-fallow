@@ -126,7 +126,7 @@ The agent uses these so the queue never stops. Confirm or change each one during
 
 | Gate | Provisional pick | Session |
 |---|---|---|
-| Job 10: uniform approach A or B | The approach that keeps the 1,300-triangle budget with role gear and reads better in the captures, with both kept in the review | 1 |
+| Job 10: uniform approach A or B | **B**, the skinned tunic overlay: 160 triangles, 858 with the Hunter's gear, and it reads as one tribe where A only recolours the loincloth. Both are kept; `GameData.UNIFORM_APPROACH` switches. [Review](reviews/JOB_10_UNIFORM_SPIKE_REVIEW.md) | 1 |
 | Jobs 16–18: the 6R audit matrix's Owner column | The draft keep, rework and remove recommendations | 9 |
 | Job 18: the Job 5 playtest | Proceed as built | 5 |
 | Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |

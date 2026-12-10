@@ -55,6 +55,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `core/spatial_index.gd` · `core/valley_navigation.gd` · `core/overhaul_navigation.gd` · `core/overhaul_ground_motion.gd` — Spatial caches, obstacles, routes and ground movers.
 - `systems/faction_controller.gd` · `core/colony_simulation.gd` · `core/colony_abstract_combat.gd` · `core/travelling_groups.gd` — Live and distant rivals, raids, trade and scouts.
 - `entities/human_unit.gd` and `unit_combat_ai.gd`, `tactical_combat.gd`, `unit_ai_routines.gd`, `unit_stats.gd`, `npc_brain.gd`, `human_unit_visuals.gd`, `human_unit_serialization.gd` — Unit lifecycle, combat, work, stats, needs, rigs and snapshots.
+- `entities/crag_born_trial.gd` · `entities/skinned_tribesman_trial.gd` — The shared skinned rig: lineage, curated and regional bodies, role gear, merged materials and the tribal uniform overlay. `GameState.tribal_attire_for()` decides who wears the uniform; `tools/assets/generate_tribal_uniform.py` builds it.
 - `entities/player_controller.gd` — Chieftain input, movement, cave movement, mounts, flight, throws and the Hunting Bow (`hunting_bow_pose.gd`).
 - `entities/player_interaction.gd` · `entities/player_combat_sweep.gd` — Interact routing, prompts and unit inspection; melee and harvest sweep contact, cleave targets and the first-person aim point.
 - `entities/player_build_mode.gd` · `entities/player_camera_rig.gd` · `ui/equipment_controls.gd` — Blueprints and footprint refusal; cameras; the six-slot armory.

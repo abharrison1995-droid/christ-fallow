@@ -254,10 +254,13 @@ func _run() -> void:
 	_check(dad.age_years == GenerationsSystem.ELDER_AGE and dad.life_stage == GenerationsSystem.LifeStage.ELDER and dad.can_become_shaman(),
 		"Aging to 50 transitions villager to Elder and enables future Shaman eligibility")
 	_check(not mom.is_dead and mom.age_years == 81, "Elders never die of old age (80 -> 81 alive)")
-	_check(kid.curated_outfit_id == "tidecaller" and kid._skinned_trial.get_child(0).scene_file_path.ends_with("tidecaller_woman.glb"),
-		"Child graduation preserves the curated family and selects its adult body")
-	_check(dad.curated_outfit_id == "tidecaller" and dad._skinned_trial.get_child(0).scene_file_path.ends_with("tidecaller_man.glb"),
-		"Becoming an elder preserves the adult kit")
+	# Members wear the tribal uniform on their lineage body (Job 10); the curated family stays on record.
+	var kid_body: String = kid._skinned_trial.get_child(0).scene_file_path.get_file()
+	_check(kid.curated_outfit_id == "tidecaller" and kid_body.begins_with("fen_tidal_")
+		and kid_body not in ["fen_tidal_child.glb", "fen_tidal_boy.glb"] and kid._skinned_trial._attire == _state.tribal_attire(),
+		"Child graduation preserves the curated family and dresses the adult body in the tribal uniform")
+	_check(dad.curated_outfit_id == "tidecaller" and dad._skinned_trial.get_child(0).scene_file_path.get_file().begins_with("fen_tidal_")
+		and dad._skinned_trial._attire == _state.tribal_attire(), "Becoming an elder keeps the tribal uniform")
 	_verify_elder_clips(dad)
 	_verify_wound_clips(f0_ctrl, camp)
 

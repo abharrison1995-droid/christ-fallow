@@ -804,6 +804,12 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	faction["camp_position"] = _position(faction.get("camp_position"))
 	if faction["camp_position"] == null:
 		return false
+	# Optional tribal attire (C0, Job 10): a non-string rejects the save; an unknown one falls back to the default.
+	if faction.has("tribal_attire"):
+		if faction["tribal_attire"] is not String:
+			return false
+		if not GameData.TRIBAL_ATTIRES.has(faction["tribal_attire"]):
+			faction.erase("tribal_attire")
 	faction["id"] = id
 	for key in ["ai_personality", "primary_lineage", "weapon_specialty", "patron_god", "tech_tier"]:
 		faction[key] = int(faction[key])

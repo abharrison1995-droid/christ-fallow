@@ -324,6 +324,9 @@ func _check_peaksman_join() -> void:
 	_check(result.get("joined") == true and int(member.faction_id) == 0 and int(member.lineage) == GameData.Lineage.PEAKSMEN
 		and member._skinned_trial != null and int(member.unit_level) == level and str(member.band_id).is_empty(),
 		"A Peaksman joins the tribe, keeps level %d and still renders on the adult rig" % level)
+	_check(str(member.curated_outfit_id).is_empty() and not member.has_meta("use_regional_outfit")
+		and member._skinned_trial._attire == state.tribal_attire(),
+		"The joined Peaksman drops the band's outfit and wears the tribal uniform")
 
 
 func _check_band_takeover(day: int) -> void:

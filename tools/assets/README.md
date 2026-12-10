@@ -336,6 +336,17 @@ Fen-Tidal bodies use moss-teal skin, gold eyes, ear fins, and variant-specific d
 
 Use the same isolated import and Forward+ commands as for Goliath and Swift-Kin. The lineage verifier adds `fen-tidal-six-variants.png`, `caveman-six-variants.png`, and `cave-kin-kit.png`. It exercises both adult genders in a live nomadic pack, then capture, enlightenment, and reload of the convert and surviving nomads. [Import and test commands](#goliath-and-swift-kin) · [Lineage verifier](../../scripts/tools/verify_skinned_lineages.gd)
 
+## Tribal uniform
+
+Faction-0 members wear one tribal uniform over their lineage body (Job 10, approach B). The generator lofts a tunic, belt and knee-length kilt from the shared torso rings, skins it to the 17-joint rig and exports one GLB per adult gender. At runtime the `TribalUniform` mesh moves under the body's skeleton, and its slots take the colours from `GameData.TRIBAL_ATTIRES`. [Generator](generate_tribal_uniform.py) · [Runtime mount](../../scripts/entities/crag_born_trial.gd) · [Review](../../docs/reviews/JOB_10_UNIFORM_SPIKE_REVIEW.md)
+
+```powershell
+.\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_tribal_uniform.py -ScriptArgs @('--out', (Join-Path $staged 'assets/models/characters/uniform'))
+& $godot --headless --editor --path $staged --import
+```
+
+`verify_tribal_uniform` with `--out-dir` checks both approaches and writes the A/B sheets. [Uniform verifier](../../scripts/tools/verify_tribal_uniform.gd)
+
 ## Combat kits
 
 The Knife-Raider carries twin dirks and sheaths, the Archer carries a bow and quiver, the Brute carries a flint maul and trophy rack, and the Javelineer carries a barbed javelin, back bundle, and shared buckler. Their attack clips start at the combat event and animate follow-through. Armor visibility and weapon finishes follow equipped armor and weapon tier. [Gear and motion generator](generate_role_kits.py) · [Runtime mounts](../../scripts/entities/crag_born_trial.gd)

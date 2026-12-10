@@ -119,6 +119,21 @@ const FACTION_COLORS := {
 	6: Color(0.92, 0.18, 0.36), # The Outcast Rebels: Rebel Crimson
 }
 
+## Tribal base attire (C0, Job 10). Faction 0 keeps its choice in the optional `tribal_attire` key, and
+## members derive their look from it. Colours are sRGB. "tunic" is the dominant dyed hide.
+const DEFAULT_TRIBAL_ATTIRE := "hearth_ochre"
+const TRIBAL_ATTIRES := {
+	"hearth_ochre": {"name": "Hearth Ochre", "tunic": Color("#9a4a24"), "hide": Color("#5c3522"),
+		"leather": Color("#38241a"), "fur": Color("#c4ab84")},
+	"ash_grey": {"name": "Ash Grey", "tunic": Color("#8a857a"), "hide": Color("#4c4842"),
+		"leather": Color("#2e2a27"), "fur": Color("#b9b3a6")},
+	"moss_wrap": {"name": "Moss Wrap", "tunic": Color("#5f6b3b"), "hide": Color("#403b25"),
+		"leather": Color("#33271b"), "fur": Color("#a99b71")},
+}
+## "A" recolours the lineage body's clothing slots (0 bytes); "B" adds a skinned tunic overlay
+## (assets/models/characters/uniform). The value here is the provisional pick in docs/PLAYTESTS.md.
+const UNIFORM_APPROACH := "B"
+
 const SHOW_PEAKSMEN_IN_CREATOR := false
 
 const PLAYABLE_LINEAGES := [

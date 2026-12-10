@@ -199,7 +199,8 @@ func _refresh_preview() -> void:
 	var data: Dictionary = GameData.LINEAGE_DATA[_lineage]
 	_name_label.text = "%s  ·  %s" % [data["name"], str(ChieftainProfile.BODY_LABELS[_body])]
 	var rig := CragBornTrial.new()
-	if CragBornTrial.supports_lineage(_lineage) and rig.setup_kit(MeshFactory, Look.GOLD, _body, "LEADER", _lineage):
+	if CragBornTrial.supports_lineage(_lineage) and rig.setup_kit(MeshFactory, Look.GOLD, _body, "LEADER", _lineage, "", false,
+			GameData.DEFAULT_TRIBAL_ATTIRE):
 		rig.set_rig_scale(rig._base_scale * LEADER_HAND_AXIS)
 		rig.equip_gear(MeshFactory, "UNARMED", "NONE", 1)
 		_preview.show_model(rig, Vector3(2.0, 0.45, -4.8), RIG_ZOOM, true, RIG_LIFT)

@@ -18,16 +18,22 @@ const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 
 
+## The tribal attire a unit wears (C0, Job 10). GameState owns the rule.
+static func tribal_attire_for(unit: CharacterBody3D) -> String:
+	return GameState.tribal_attire_for(unit)
+
+
 static func _request_adult_rig(unit: CharacterBody3D) -> void:
 	var eff_lin := GameData.resolve_effective_lineage(unit.lineage, unit.is_caveman)
 	var class_key: String = unit._get_class_key()
 	if not CragBornTrial.supports_lineage(eff_lin) or not CragBornTrial.supports_kit(class_key, false):
 		return
 	var variant := CragBornTrial.select_body_variant(unit.gender, false, unit.unit_id, unit.body_variant)
+	var attire := tribal_attire_for(unit)
 	var paths := CragBornTrial.rig_scene_paths(eff_lin, variant, class_key,
-		unit.get_equipped_weapon_id(), unit.get_equipped_armor_id())
+		unit.get_equipped_weapon_id(), unit.get_equipped_armor_id(), attire)
 	var curated := CragBornTrial.curated_body_path(unit.curated_outfit_id, unit.gender, false)
-	if not curated.is_empty():
+	if not curated.is_empty() and attire.is_empty():
 		paths.append(curated)
 	CragBornTrial.request_scenes(paths)
 
@@ -91,7 +97,9 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		if CragBornTrial.supports_kit(trial_kit, unit.is_child):
 			var pilot := CragBornTrial.new()
 			var variant := CragBornTrial.select_body_variant(unit.gender, unit.is_child, unit.unit_id, unit.body_variant)
-			var regional_override := CragBornTrial.curated_body_path(unit.curated_outfit_id, unit.gender, unit.is_child)
+			var attire := tribal_attire_for(unit)
+			# Members wear the tribal uniform over their lineage body, so a curated whole-body outfit gives way.
+			var regional_override := "" if not attire.is_empty() else CragBornTrial.curated_body_path(unit.curated_outfit_id, unit.gender, unit.is_child)
 			var wants_regional: bool = (not unit.is_leader and not unit.is_caveman and (unit.faction_id in [GameData.NOMADIC_FACTION_ID, -1, 1, 2, 3, 4] or unit.faction_id >= 7 or unit.get_meta("use_regional_outfit", false) == true))
 			if wants_regional and regional_override.is_empty():
 				var chosen_kit: String = str(unit.outfit_kit)
@@ -101,7 +109,7 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 						chosen_kit = str(f_kits[posmod(unit.faction_id, f_kits.size())])
 				if not chosen_kit.is_empty():
 					regional_override = CragBornTrial.regional_body_path(chosen_kit, unit.gender, unit.is_child)
-			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override, unit.is_shaman):
+			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override, unit.is_shaman, attire):
 				pilot.name = "SkinnedLineageLeader" if unit.is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
 				pilot.set_rig_scale(pilot._base_scale * hand_axis)
 				unit.add_child(pilot)

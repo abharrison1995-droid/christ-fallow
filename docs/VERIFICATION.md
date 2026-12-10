@@ -112,6 +112,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | World and simulation | `verify_world_systems`, `verify_world_economy`, `verify_travelling_groups`, `verify_distant_colonies`, `verify_raid_types`, `verify_o4b_pacing` |
 | Living systems | `verify_living_tribe`, `verify_living_valley`, `verify_living_wilderness`, `verify_seasonal_festivals`, `verify_long_campaign` |
 | Assets and rigs | `verify_glb_assets --require-gameplay-rig`, `verify_valley_assets`, `verify_skinned_lineages`, `verify_crag_born` |
+| Tribal uniform and attire (`crag_born_trial.gd` uniform, `GameState.tribal_attire_for()`, `convert_to_faction()`) | `verify_tribal_uniform --out-dir=<dir>`, `verify_skinned_lineages`, `verify_role_kits`, `verify_equipment_system`, `verify_living_tribe`, `verify_crag_born`, `verify_wild_bands`, plus Saves and UI |
 
 ### Suite options
 
@@ -126,6 +127,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | `verify_audio_system` | `--combat-cues` |
 | `verify_opening_cavern` | `--capture-review` records each room in both views |
 | `verify_wild_bands` | `--capture-review` records a Peaksmen encounter and exports the seeded site data |
+| `verify_tribal_uniform` | `--out-dir=<absolute dir>` (required) writes the A/B gameplay, close and attire sheets |
 | `verify_o4b_pacing` | `--opening=guided`, `--through-day=N`, `--time-scale=N` |
 | `verify_time_harness` | `--time-scale=8` |
 | `benchmark_campaign_frames` | `--scenario=battle`, `battle-30`, `battle-off`, `wild-bands`, `--fixed-step`, `--warmup=N`, `--samples=N`; run with `-FixedFps 0 -DisableVsync` (or `-Realtime`) for frame times |
@@ -150,7 +152,7 @@ Every script in [scripts/tools](../scripts/tools/), by how it is used. Names dro
 
 | Area | Scripts |
 |---|---|
-| Assets and rigs | `verify_glb_assets`, `verify_valley_assets`, `verify_skinned_lineages`, `verify_crag_born`, `verify_flintmask_scout`, `verify_settlement_assets`, `verify_role_kits`, `verify_o9_building_styles`, `verify_wildcard_promotions` |
+| Assets and rigs | `verify_glb_assets`, `verify_valley_assets`, `verify_skinned_lineages`, `verify_crag_born`, `verify_flintmask_scout`, `verify_settlement_assets`, `verify_role_kits`, `verify_o9_building_styles`, `verify_wildcard_promotions`, `verify_tribal_uniform` |
 | Terrain, routes and navigation | `verify_crown_ridges`, `verify_phase1_nav`, `verify_overhaul_navigation`, `verify_overhaul_terrain`, `verify_overhaul_layout`, `verify_o4b_reload_navigation`, `verify_o10_crossings`, `verify_river_fish_weir`, `verify_distance_rings` |
 | Input and timing | `verify_o5e_arena_controls`, `verify_time_harness` |
 | Performance and captures | `benchmark_campaign_frames`, `benchmark_simulation`, `capture_overworld_audit`, `capture_hollow_jaw_rollout` |

@@ -934,8 +934,10 @@ static func apply_materials(mesh_factory: Node, model: Node, faction_color: Colo
 	return materials
 
 
+## palette maps source material names to sRGB colours (the tribal uniform); palette_key names it in the cache.
 static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_color: Color,
-		preserve_stone_tier: bool = false, bake_rest_custom0: bool = false) -> Array[ShaderMaterial]:
+		preserve_stone_tier: bool = false, bake_rest_custom0: bool = false,
+		palette: Dictionary = {}, palette_key: String = "") -> Array[ShaderMaterial]:
 	var materials: Array[ShaderMaterial] = []
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var instance := node as MeshInstance3D
@@ -957,10 +959,12 @@ static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_c
 				break
 		var trim_key := faction_color.to_html(false) if has_trim else "none"
 		var src_id := source.resource_path if not source.resource_path.is_empty() else str(source.get_instance_id())
-		var cache_key := "%s|%s|%d|%d" % [src_id, trim_key, int(preserve_stone_tier), int(bake_rest_custom0)]
+		var cache_key := "%s|%s|%d|%d|%s" % [src_id, trim_key, int(preserve_stone_tier), int(bake_rest_custom0),
+			palette_key if not palette.is_empty() else ""]
 		var cached: Variant = _merged_mesh_cache.get(cache_key)
 		if cached == null:
-			cached = _merged_mesh_for_color(_cached_geometry(instance, source, preserve_stone_tier, bake_rest_custom0), faction_color)
+			cached = _merged_mesh_for_color(_cached_geometry(instance, source, preserve_stone_tier, bake_rest_custom0),
+				faction_color, palette)
 			if not source.resource_path.is_empty():
 				_merged_mesh_cache[cache_key] = cached
 		var merged_data: Dictionary = cached
@@ -1042,7 +1046,7 @@ static func _merged_geometry(instance: MeshInstance3D, source: Mesh,
 
 
 ## Builds the merged mesh and material specs for one faction colour from cached geometry.
-static func _merged_mesh_for_color(geometry: Array, faction_color: Color) -> Dictionary:
+static func _merged_mesh_for_color(geometry: Array, faction_color: Color, palette: Dictionary = {}) -> Dictionary:
 	var merged := ArrayMesh.new()
 	var specs: Array = []
 	for geo: Dictionary in geometry:
@@ -1052,7 +1056,7 @@ static func _merged_mesh_for_color(geometry: Array, faction_color: Color) -> Dic
 		var arrays: Array = geo["arrays"]
 		if not is_emissive:
 			arrays = arrays.duplicate()
-			arrays[Mesh.ARRAY_COLOR] = _merged_colors(geo, faction_color, first_tint.srgb_to_linear())
+			arrays[Mesh.ARRAY_COLOR] = _merged_colors(geo, faction_color, first_tint.srgb_to_linear(), palette)
 		var surf_idx := merged.get_surface_count()
 		merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, int(geo["flags"]))
 		merged.surface_set_material(surf_idx, geo["surface_mat"])
@@ -1071,7 +1075,14 @@ static func _merged_mesh_for_color(geometry: Array, faction_color: Color) -> Dic
 	return {"mesh": merged, "specs": specs}
 
 
-static func _merged_colors(geo: Dictionary, faction_color: Color, first_lin: Color) -> PackedColorArray:
+static func _range_tint(r: Array, faction_color: Color, palette: Dictionary) -> Color:
+	if bool(r[1]):
+		return faction_color
+	return palette.get(r[4], r[2]) if r.size() > 4 and not palette.is_empty() else r[2]
+
+
+static func _merged_colors(geo: Dictionary, faction_color: Color, first_lin: Color,
+		palette: Dictionary = {}) -> PackedColorArray:
 	var colors := PackedColorArray()
 	var is_stone: bool = geo["is_stone"]
 	var has_src: bool = bool(geo.get("has_source_colors", false))
@@ -1080,7 +1091,7 @@ static func _merged_colors(geo: Dictionary, faction_color: Color, first_lin: Col
 		var cursor := 0
 		for r: Array in geo["ranges"]:
 			var vc: int = int(r[0])
-			var tint: Color = faction_color if bool(r[1]) else r[2]
+			var tint: Color = _range_tint(r, faction_color, palette)
 			var lin: Color = tint.srgb_to_linear()
 			if is_stone:
 				lin = Color(
@@ -1097,7 +1108,7 @@ static func _merged_colors(geo: Dictionary, faction_color: Color, first_lin: Col
 		return colors
 	var segment := PackedColorArray()
 	for r: Array in geo["ranges"]:
-		var tint: Color = faction_color if bool(r[1]) else r[2]
+		var tint: Color = _range_tint(r, faction_color, palette)
 		var lin: Color = tint.srgb_to_linear()
 		if is_stone:
 			lin = Color(
@@ -1172,7 +1183,7 @@ static func _collect_merged_bucket(source: Mesh, bucket: Array[int], src_mats: D
 		if is_trim:
 			has_faction_trim = true
 		var resp: int = WoundVisuals._surface_response(smat) if (bake_rest_custom0 and not is_emissive) else -1
-		ranges.append([vc, is_trim, smat.albedo_color, float(resp + 1) * 0.25])
+		ranges.append([vc, is_trim, smat.albedo_color, float(resp + 1) * 0.25, smat.resource_name])
 
 		var sc_var: Variant = arrays[Mesh.ARRAY_COLOR] if arrays.size() > Mesh.ARRAY_COLOR else null
 		if sc_var != null and (sc_var as PackedColorArray).size() == vc:

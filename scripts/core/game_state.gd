@@ -610,6 +610,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 		"is_founded": false,
 		"is_defeated": false,
 		"camp_position": valley_layout.camp_position(0),
+		"tribal_attire": GameData.DEFAULT_TRIBAL_ATTIRE,
 		"captured_cavemen": 0,
 		"blessing_cooldown": 0.0,
 		"resources": {
@@ -979,6 +980,34 @@ func get_average_morale(faction_id: int = 0) -> float:
 
 func found_rebel_faction(defector: Node) -> void:
 	DiplomacyConquestRules.found_rebel_faction(self, defector)
+
+
+## The player tribe's attire (C0, Job 10). Saves from before Job 10 have no key and take the default.
+func tribal_attire() -> String:
+	var tribe: Dictionary = factions.get(0, {})
+	var attire: Variant = tribe.get("tribal_attire", GameData.DEFAULT_TRIBAL_ATTIRE)
+	return attire if attire is String and GameData.TRIBAL_ATTIRES.has(attire) else GameData.DEFAULT_TRIBAL_ATTIRE
+
+
+## The attire a unit wears: every member of the player's tribe, Chieftain included. Captives (faction -3),
+## outsiders and Cave-Kin, whose curated body is their lineage look, keep their own clothes.
+func tribal_attire_for(unit: Node) -> String:
+	if not is_instance_valid(unit) or int(unit.get("faction_id")) != 0 or not str(unit.get("cave_kin_id")).is_empty() 			or not str(unit.get("archetype")).is_empty():
+		return ""
+	return tribal_attire()
+
+
+## Changes the tribe's attire and redresses every member. Returns false for an unknown attire.
+func set_tribal_attire(attire: String) -> bool:
+	if not GameData.TRIBAL_ATTIRES.has(attire) or not factions.has(0):
+		return false
+	if factions[0].get("tribal_attire") == attire:
+		return true
+	factions[0]["tribal_attire"] = attire
+	for unit in get_faction_units(0):
+		if is_instance_valid(unit) and not unit.is_dead:
+			unit._rebuild_visual()
+	return true
 
 
 func has_tenet(faction_id: int, tenet_id: String) -> bool:

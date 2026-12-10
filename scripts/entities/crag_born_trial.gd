@@ -5,6 +5,8 @@ const Data = preload("res://scripts/core/game_data.gd")
 const PILOT_FLAG := "--crag-born-trial"
 const BODIES := "res://assets/models/characters/lineages"
 const REGIONAL_BODIES := "res://assets/models/characters/regional"
+const UNIFORM_BODIES := "res://assets/models/characters/uniform"
+const UNIFORM_NODE := "TribalUniform"
 const GA_MOVES_PATH := "res://assets/models/characters/moves/ga_living_and_combat_clips.glb"
 const V2_MOVES_PATH := "res://assets/models/characters/moves/tribesman_v2_moves.glb"
 const KIT_TO_REGION_SLUG := {
@@ -155,6 +157,8 @@ static var _scene_cache: Dictionary = {}
 static var _scene_requests: Dictionary = {} # path -> true while a background load runs
 static var _warmed_regional_bodies: Dictionary = {}
 static var _gear_warmed := false
+## The shared uniform approach (C0, Job 10). The review captures and verifiers switch it.
+static var uniform_approach: String = Data.UNIFORM_APPROACH
 var _held_bow: Node3D
 var _held_arrow: Node3D
 var _bow_rest := Transform3D.IDENTITY
@@ -168,6 +172,8 @@ var _equipped_weapon_id: String = ""
 var _equipped_armor_id: String = ""
 var _extra_gear: Dictionary = {}
 var _force_obsidian_weapon: bool = false
+## The tribal attire this rig wears, or "" when it wears its own clothes.
+var _attire: String = ""
 
 
 static func supports_lineage(lineage: int) -> bool:
@@ -180,7 +186,7 @@ static func supports_kit(class_key: String, is_child: bool) -> bool:
 
 ## Scene files that setup_kit() and equip_gear() load for one rig, so callers can load them early.
 static func rig_scene_paths(lineage: int, variant: String, class_key: String,
-		weapon_id: String = "", armor_id: String = "") -> PackedStringArray:
+		weapon_id: String = "", armor_id: String = "", attire: String = "") -> PackedStringArray:
 	var out := PackedStringArray()
 	if not supports_lineage(lineage):
 		return out
@@ -189,6 +195,8 @@ static func rig_scene_paths(lineage: int, variant: String, class_key: String,
 		out.append("res://assets/models/characters/archetypes/flintmask_scout.glb")
 	else:
 		out.append("%s/%s/%s_%s.glb" % [BODIES, key, key, variant])
+		if uniform_palette(attire, variant).has("Mat_UniformTunic"):
+			out.append(uniform_garment_path(variant))
 	var gear: Array = []
 	if KIT_ITEMS.has(class_key):
 		for item in KIT_ITEMS[class_key]:
@@ -251,6 +259,15 @@ static func warm_gear() -> void:
 				if instance.mesh != null and not instance.material_override is StandardMaterial3D:
 					_cached_geometry(instance, instance.mesh, is_same(group, held), false)
 			model.free()
+	for variant: String in ["broad", "braided"]:
+		var garment := _instantiate_model(uniform_garment_path(variant))
+		if garment == null:
+			continue
+		for node in garment.find_children("*", "MeshInstance3D", true, false):
+			var instance := node as MeshInstance3D
+			if instance.mesh != null:
+				_cached_geometry(instance, instance.mesh, false, true)
+		garment.free()
 
 
 static func request_scenes(paths: PackedStringArray) -> int:
@@ -410,6 +427,45 @@ func _sync_curated_prop(mesh_factory: Node, slot: String, bone: String, id: Stri
 		_rebuild_body_material_list()
 
 
+## The tunic overlay for an adult body variant, or "" for children (approach B has no child garment).
+static func uniform_garment_path(variant: String) -> String:
+	if variant in ["broad", "cropped"]:
+		return "%s/tribal_tunic_man.glb" % UNIFORM_BODIES
+	if variant in ["braided", "twin_knots"]:
+		return "%s/tribal_tunic_woman.glb" % UNIFORM_BODIES
+	return ""
+
+
+## Source material name to sRGB colour for one attire under the current approach. Approach A recolours the
+## lineage body's clothing; B colours the overlay and leaves the body alone. Children fall back to A under B.
+## Empty when the attire is unknown.
+static func uniform_palette(attire: String, variant: String) -> Dictionary:
+	var spec: Dictionary = Data.TRIBAL_ATTIRES.get(attire, {})
+	if spec.is_empty():
+		return {}
+	if uniform_approach == "B" and not uniform_garment_path(variant).is_empty():
+		return {"Mat_UniformTunic": spec["tunic"], "Mat_UniformKilt": spec["hide"], "Mat_UniformBelt": spec["leather"]}
+	var fur: Color = spec["fur"]
+	return {"Mat_Hide": spec["tunic"], "Mat_FurDark": spec["hide"], "Mat_Leather": spec["leather"], "Mat_Fur": fur}
+
+
+## Moves the overlay's skinned mesh under this body's skeleton. Both share the 17-joint rig at node scale 1.
+func _mount_uniform(skeleton: Skeleton3D, path: String) -> bool:
+	var garment := _instantiate_model(path)
+	if garment == null:
+		return false
+	var mesh := garment.find_child(UNIFORM_NODE, true, false) as MeshInstance3D
+	if mesh == null or mesh.skin == null:
+		garment.free()
+		return false
+	mesh.get_parent().remove_child(mesh)
+	garment.free()
+	mesh.owner = null
+	skeleton.add_child(mesh)
+	mesh.skeleton = NodePath("..")
+	return true
+
+
 static func regional_body_path(outfit_kit: String, gender: int, is_child: bool) -> String:
 	if outfit_kit.is_empty() or not KIT_TO_REGION_SLUG.has(outfit_kit):
 		return ""
@@ -420,7 +476,8 @@ static func regional_body_path(outfit_kit: String, gender: int, is_child: bool) 
 
 
 func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_key: String,
-		lineage: int = GameData.Lineage.CRAG_BORN, regional_body_override: String = "", consecrated: bool = false) -> bool:
+		lineage: int = GameData.Lineage.CRAG_BORN, regional_body_override: String = "", consecrated: bool = false,
+		attire: String = "") -> bool:
 	if not supports_lineage(lineage):
 		return false
 	_faction_color = faction_color
@@ -462,7 +519,17 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	_attach_v2_library()
 	_attach_village_library()
 
-	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true)
+	# The tribal uniform dresses only the lineage body: regional, curated and scout bodies keep their own clothes.
+	var palette := {}
+	_attire = ""
+	if not attire.is_empty() and not using_regional and class_key != GameData.FLINTMASK_SCOUT:
+		palette = uniform_palette(attire, variant)
+		if not palette.is_empty():
+			_attire = attire
+			if palette.has("Mat_UniformTunic") and not _mount_uniform(skeleton, uniform_garment_path(variant)):
+				return false
+	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true,
+		palette, "%s:%s" % [uniform_approach, attire])
 
 	if KIT_ITEMS.has(class_key):
 		for item in KIT_ITEMS[class_key]:

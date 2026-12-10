@@ -235,6 +235,9 @@ static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -
 	if outfit_id.is_empty():
 		outfit_id = unit.get("outfit_kit")
 	var outfit_str := outfit_id.replace("_", " ").capitalize()
+	var attire := GameState.tribal_attire_for(unit)
+	if not attire.is_empty():
+		outfit_str = str(GameData.TRIBAL_ATTIRES[attire]["name"])
 	var detail_lbl := Look.label("Traits: %s · Attire: %s" % [trait_str, outfit_str], &"QuietLabel", 13)
 	detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(detail_lbl)

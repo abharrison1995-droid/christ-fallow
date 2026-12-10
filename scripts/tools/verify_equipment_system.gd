@@ -203,9 +203,11 @@ func _verify_curated_gear() -> void:
 		GameData.Gender.MALE, GameData.Role.FORAGER, false, false, false, "Curated Elder", "",
 		{"curated_outfit_id": "cinder_veil", "appearance_seed": 14, "age_years": 64})
 	var rig: Node3D = elder._skinned_trial
-	check(rig != null and rig.get_child(0).scene_file_path.ends_with("cinder_veil_man.glb")
+	# Members wear the tribal uniform on their lineage body (Job 10); the curated family stays on record.
+	check(rig != null and elder.curated_outfit_id == "cinder_veil" and rig.get_child(0).scene_file_path.get_file().begins_with("crag_born_")
+		and rig._attire == _state.tribal_attire()
 		and rig._skeleton.has_node("Fringe") and rig._skeleton.has_node("ElderMedallion") and rig._skeleton.has_node("ElderStaff"),
-		"Curated living elder has the authored outfit, fringe and ordinary insignia")
+		"Curated living elder wears the tribal uniform with the fringe and ordinary insignia")
 	elder.is_shaman = true
 	elder.set_role_and_class(GameData.Role.SHAMAN)
 	rig = elder._skinned_trial

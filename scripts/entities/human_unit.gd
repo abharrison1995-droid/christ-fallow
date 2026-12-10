@@ -1584,6 +1584,11 @@ func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> v
 	morale = maxf(morale, 72.0)
 	role = GameData.Role.FORAGER
 	if new_faction_id == 0:
+		# Joiners wear the tribal uniform over their lineage body (C0, Job 10). Cave-Kin keep the body
+		# that carries their lineage look.
+		if cave_kin_id.is_empty():
+			curated_outfit_id = ""
+		remove_meta("use_regional_outfit")
 		equipped_weapon_id = "UNARMED"
 		equipped_armor_id = "NONE"
 		for field: String in GameData.EXTRA_EQUIPMENT_SLOTS:
