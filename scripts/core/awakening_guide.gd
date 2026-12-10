@@ -14,6 +14,13 @@ const STEP_LOGS := {
 	3: "Guide 3/5 complete! Camp established & Level 2 reached — discover a roaming feral nearby!",
 	4: "Guide 4/5 complete! Assign your new follower's role ([C]) and practice combat & warband orders.",
 }
+## The Waking Hollow route (docs/design/OPENING_CAVERN_DESIGN.md §7): the cave already taught gathering, armed
+## the chieftain, reached Level 2 and gave the first follower, so steps 1-3 point onward instead of at the clearing.
+const OPENING_STEP_LOGS := {
+	1: "Guide 1/5 complete! Your hands know the work. Leave the cave and found your own place.",
+	2: "Guide 2/5 complete! You have founded your own place. Raise a Sleeping Hut and a Healing Shack ([B]).",
+	3: "Guide 3/5 complete! Camp established. A Weapon Bench is the next build, to arm future followers. Now win a follower from the roaming ferals.",
+}
 
 
 static func advance(state) -> void:
@@ -29,7 +36,7 @@ static func advance(state) -> void:
 			state.push_log("Awakening Guide complete! Readiness Bonus: +10 Food, +10 Wood, +5 Flint.", "success")
 			return
 		state.tutorial_step += 1
-		state.push_log(STEP_LOGS[step], "success")
+		state.push_log(str(OPENING_STEP_LOGS.get(step, STEP_LOGS[step]) if opening_route(state) else STEP_LOGS[step]), "success")
 
 
 static func _reached(state, step: int) -> bool:
@@ -44,7 +51,7 @@ static func _reached(state, step: int) -> bool:
 			var reached_lvl: bool = PerkSystem.get_level(state.factions[0]) >= FERAL_UNLOCK_LEVEL
 			return has_opening_weapon(state) and has_hut and has_shack and reached_lvl
 		4:
-			return recruit_count(state) >= 1
+			return recruit_count(state) >= recruit_goal(state)
 		5:
 			return bool(state.tutorial_assigned_role) and bool(state.tutorial_cleaved) and bool(state.tutorial_thrown) and bool(state.tutorial_ordered)
 	return false
@@ -56,6 +63,27 @@ static func has_opening_weapon(state) -> bool:
 		return true
 	var stock: Dictionary = state.factions[0]["stockpile"]
 	return int(stock.get("wooden_clubs", 0)) > 0 or int(stock.get("spears", 0)) > 0
+
+
+## True when the campaign began at the Waking Hollow (pending, completed or skipped).
+static func opening_route(state) -> bool:
+	var opening: Node = state.opening_cavern() if state != null and state.has_method("opening_cavern") else null
+	return opening != null and not str(opening.get("state")).is_empty()
+
+
+## Step 4's goal: a second follower after the cave's captive, else the first.
+static func recruit_goal(state) -> int:
+	if not opening_route(state):
+		return 1
+	var opening: Node = state.opening_cavern()
+	return 2 if opening.get("tribesman_taken") == true else 1
+
+
+## Step 4's name on the Waking Hollow route, or "" on the valley route.
+static func follower_goal_text(state) -> String:
+	if not opening_route(state):
+		return ""
+	return "Win a second follower" if recruit_goal(state) >= 2 else "Win your first follower"
 
 
 static func recruit_count(state) -> int:
@@ -268,6 +296,10 @@ static func get_objective_target(state) -> Dictionary:
 				result["hint"] = "Approach the roaming feral: press [E] to Offer Food or subdue & heal them as a captive"
 			else:
 				result["hint"] = "Explore outside camp to discover a roaming feral tribesman"
+			var goal_text := follower_goal_text(state)
+			if not goal_text.is_empty() and captive == null and subdued == null:
+				result["hint"] = "%s: %s. Most take several Food offerings, or subdue one and heal them at your Healing Shack." % [
+					goal_text, "approach the roaming feral and press [E] to Offer Food" if feral != null else "explore beyond camp to find a roaming feral"]
 		5:
 			if not bool(state.tutorial_assigned_role):
 				result["highlight_hud"] = "COLONY"

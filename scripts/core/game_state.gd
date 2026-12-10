@@ -970,6 +970,10 @@ func has_tenet(faction_id: int, tenet_id: String) -> bool:
 
 
 func note_awakening_order() -> void:
+	# The Waking Hollow's command tutorial watches the same orders (Follow, then Hold).
+	var cavern := opening_cavern()
+	if cavern != null and is_instance_valid(combat_command_system):
+		cavern.note_order(int(combat_command_system.last_issued_order))
 	if tutorial_step == 5 and not tutorial_completed and not tutorial_skipped:
 		tutorial_ordered = true
 		AwakeningGuide.advance(self)

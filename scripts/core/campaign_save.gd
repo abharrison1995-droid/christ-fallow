@@ -488,9 +488,23 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"target_struck": cavern.get("target_struck") is bool and cavern.get("target_struck") == true,
 		# Phase 3: optional, so an older v5 block leaves a defeated Bone-Tooth's bundle waiting.
 		"loot_taken": cavern.get("loot_taken") is bool and cavern.get("loot_taken") == true,
+		# Phase 4: optional. A malformed value falls back to its default rather than dropping the block.
+		"captive_unit_id": _opening_int(cavern.get("captive_unit_id", 0), 0, 0x7fffffff),
+		"refused": cavern.get("refused") is bool and cavern.get("refused") == true,
+		"command_tutorial": _opening_int(cavern.get("command_tutorial", 0), 0, 3),
 		"mouth_position": mouth if mouth is Vector3 else Vector3.INF,
 		"mouth_yaw": yaw if is_finite(yaw) else 0.0,
 	}
+
+
+## A whole number within [low, high] (JSON may hand it over as a float), else 0.
+static func _opening_int(raw: Variant, low: int, high: int) -> int:
+	if typeof(raw) == TYPE_INT:
+		return int(raw) if int(raw) >= low and int(raw) <= high else 0
+	if typeof(raw) == TYPE_FLOAT and is_finite(float(raw)) and float(raw) == floorf(float(raw)) \
+			and float(raw) >= float(low) and float(raw) <= float(high):
+		return int(raw)
+	return 0
 
 
 ## Phase 2 gather and foe ids: optional, and a malformed list loses only its bad entries.

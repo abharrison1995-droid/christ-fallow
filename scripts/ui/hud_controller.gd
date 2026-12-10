@@ -234,6 +234,9 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene):
 		return
 	if _overlays.captures_gameplay_shortcuts():
+		if _overlays.handle_dialogue_key(key_event):
+			get_viewport().set_input_as_handled()
+			return
 		if not key_event.echo and key == KEY_ESCAPE and _overlays.dismiss_confirmation():
 			get_viewport().set_input_as_handled()
 		return
@@ -399,6 +402,20 @@ func try_shrine_interaction(leader: Node3D) -> bool:
 
 func blocks_world_input() -> bool:
 	return is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene) or _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
+
+
+## A DialogueBox over the HUD (the Waking Hollow's captive). Returns the box, or null without overlays.
+func open_dialogue(spec: Dictionary) -> Control:
+	return _overlays.open_dialogue(spec) if is_instance_valid(_overlays) else null
+
+
+func dialogue() -> Control:
+	return _overlays.dialogue() if is_instance_valid(_overlays) else null
+
+
+func close_dialogue() -> void:
+	if is_instance_valid(_overlays):
+		_overlays.close_dialogue()
 
 
 func camera_pointer_overlay_open() -> bool:

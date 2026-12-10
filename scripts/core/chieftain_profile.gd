@@ -61,9 +61,12 @@ static func reply(other: Node, delay: float, cue: String = SHARED_VOICE_CUE) -> 
 	if delay <= 0.0 or not other.is_inside_tree():
 		other.play_voice(cue)
 		return
+	# The timer holds the id, not the node: a speaker freed during the beat (an unloaded cave) answers no one.
+	var other_id := other.get_instance_id()
 	other.get_tree().create_timer(delay).timeout.connect(func() -> void:
-		if is_instance_valid(other):
-			other.play_voice(cue))
+		var speaker := instance_from_id(other_id) as Node
+		if is_instance_valid(speaker):
+			speaker.play_voice(cue))
 
 
 ## The voice pitch HumanUnit uses, before its small per-unit spread.

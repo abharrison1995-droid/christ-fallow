@@ -8,10 +8,12 @@ const Overlay = preload("res://scripts/ui/menu_overlay.gd")
 const Settings = preload("res://scripts/ui/settings_screen.gd")
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
 const Generations = preload("res://scripts/core/generations_system.gd")
+const DialogueBox = preload("res://scripts/ui/dialogue_box.gd")
 
 var _pause_screen: Control
 var _settings: Control
 var _confirmation: Control
+var _dialogue: Control
 var _confirmation_from_pause := false
 var _pause_status: Label
 var _pause_resume: Button
@@ -62,7 +64,7 @@ func blocks_world_input() -> bool:
 
 
 func captures_gameplay_shortcuts() -> bool:
-	return _settings != null or _confirmation != null or _conquest_panel.visible \
+	return _settings != null or _confirmation != null or is_instance_valid(_dialogue) or _conquest_panel.visible \
 		or (_recruit_panel != null and _recruit_panel.visible) \
 		or (_daily_report_panel != null and _daily_report_panel.visible) \
 		or _endgame_panel.visible
@@ -78,6 +80,36 @@ func dismiss_confirmation() -> bool:
 	return true
 
 
+## The open dialogue box, or null.
+func dialogue() -> Control:
+	return _dialogue if is_instance_valid(_dialogue) else null
+
+
+## Opens a dialogue box (DialogueBox spec). Any earlier box is closed first.
+func open_dialogue(spec: Dictionary) -> Control:
+	close_dialogue()
+	_dialogue = DialogueBox.new()
+	add_child(_dialogue)
+	_dialogue.open(spec)
+	_dialogue.closed.connect(close_dialogue)
+	return _dialogue
+
+
+func close_dialogue() -> void:
+	if not is_instance_valid(_dialogue):
+		_dialogue = null
+		return
+	var box := _dialogue
+	_dialogue = null
+	remove_child(box)
+	box.queue_free()
+
+
+## Number keys and Esc for an open dialogue box.
+func handle_dialogue_key(event: InputEventKey) -> bool:
+	return is_instance_valid(_dialogue) and _dialogue.handle_key(event)
+
+
 func is_pause_visible() -> bool:
 	return _pause_screen.visible
 
@@ -85,6 +117,7 @@ func is_pause_visible() -> bool:
 func reset() -> void:
 	_clear_settings()
 	_close_confirmation()
+	close_dialogue()
 	_pause_screen.hide()
 	_endgame_panel.hide()
 	_conquest_panel.hide()

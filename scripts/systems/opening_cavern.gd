@@ -5,7 +5,9 @@ extends Node3D
 ## Phase 2 teaches Rooms 1-4: hand gathers by the embers, a hyena whelp for fists, guard and the pebble
 ## throw, the Fallen Hunter's spear and shield with a hide target for the javelin, and two gallery hyenas.
 ## Phase 3 puts Bone-Tooth in Room 5 (OpeningCavernBoss) with a pre-boss checkpoint at the den threshold,
-## his flee beat, the bone gate and his loot bundle. The captive remains a labelled stand-in until Phase 4.
+## his flee beat, the bone gate and his loot bundle. Phase 4 binds his captive in the Captive Pen
+## (OpeningCavernCaptive): a voiced dialogue hires him for 3 Food once the bundle is taken, and the command
+## tutorial teaches Follow and Hold before the Exit Slope. The follower crosses every transition with the chieftain.
 
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -16,6 +18,9 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 const Foes = preload("res://scripts/systems/opening_cavern_foes.gd")
 const Boss = preload("res://scripts/systems/opening_cavern_boss.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
+const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
+const Captive = preload("res://scripts/systems/opening_cavern_captive.gd")
+const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
 
 const INTERIOR_ORIGIN := Layout.ORIGIN
 const STATES := ["", "pending", "completed", "skipped"]
@@ -54,6 +59,14 @@ const GATE_REACH := 2.8
 const BOSS_CHALLENGE_REACH := 3.5
 ## Layout.ROOMS index of Bone-Tooth's Den, whose checkpoint is the den threshold.
 const BOSS_ROOM := 4
+## "Join me" costs the existing food offering, paid once Bone-Tooth's bundle is in hand (§5).
+const JOIN_COST := 3.0
+## The command tutorial (§6): nothing before the hire, then Follow, then Hold, then done.
+const COMMAND_NONE := 0
+const COMMAND_FOLLOW := 1
+const COMMAND_HOLD := 2
+const COMMAND_DONE := 3
+const DESPERATE_NOTE := "Not every tribesman is this desperate. Roaming ferals in the valley are wary. Most take several Food offerings before they trust you, or you can subdue them and win them over at a Shaman Shack."
 const OBJECTIVE_TEXT := [
 	"Enter the cave",
 	"Defeat Bone-Tooth, the Alpha of the Hollow",
@@ -78,6 +91,13 @@ var defeated: Dictionary = {}
 var target_struck := false
 ## Phase 3: Bone-Tooth's bundle, taken once; optional in the v5 block.
 var loot_taken := false
+## Phase 4, optional in the v5 block: the hired follower's unit id (0 before the hire), a refused dialogue
+## (the captive can still be asked again before the exit) and the command tutorial's progress.
+var captive_unit_id := 0
+var refused := false
+var command_tutorial := COMMAND_NONE
+## Who spoke when the dialogue opened, for the verifier: "chieftain:<voice>" or "chieftain:silent", then the captive's beat.
+var voice_log: Array[String] = []
 var mouth_position := Vector3.INF
 var mouth_yaw := 0.0
 var _interior: Node3D
@@ -89,7 +109,10 @@ var _cache_standin: Node3D
 ## Bone-Tooth while he lives in the den; null once he has fled or the interior is retired.
 var _boss: CharacterBody3D
 var _loot: Node3D
-var _captive_standin: Node3D
+## The bound captive while he waits in the pen; null once hired or with the interior retired.
+var _captive: CharacterBody3D
+## The chieftain's recent footholds inside the cave, which the follower walks on Follow.
+var _leader_trail: Array = []
 var _hunter_gear: Node3D
 var _target: Node3D
 var _gather_props: Dictionary = {}
@@ -119,6 +142,7 @@ func _process(_delta: float) -> void:
 		if local.y < Layout.CHASM_DEPTH - 1.5 or local.y > 20.0 or not is_cave_position(leader.global_position):
 			_teleport(leader, _checkpoint_position(), GameState.player_controller)
 		else:
+			_note_trail(leader.global_position)
 			var room := Layout.room_index_at(local)
 			if room > checkpoint:
 				checkpoint = room
@@ -169,6 +193,9 @@ func objective_rows() -> Array[Dictionary]:
 
 func current_hint() -> String:
 	var interact := Preferences.keybind_text("interact")
+	var lesson := command_hint()
+	if left_cave and not lesson.is_empty():
+		return lesson
 	if left_cave:
 		return "Open [%s] Build and light a Campfire anywhere you choose. This is your tribe's home." % Preferences.keybind_text("build_drawer")
 	if not active:
@@ -183,8 +210,37 @@ func current_hint() -> String:
 	if not loot_taken:
 		return "Bone-Tooth has fled. His bundle lies by the den fire: press [%s] beside it, or the button below. The bone gate stands open beyond." % interact
 	if not tribesman_taken:
-		return "The bone gate is open. Go through to the Captive Pen, find the captive and press [%s]." % interact
+		if refused:
+			return "You left %s bound. Press [%s] beside him to talk again, or climb the Exit Slope and press [%s] to leave without him." % [
+				Captive.DISPLAY_NAME, interact, interact]
+		return "The bone gate is open. Go through to the Captive Pen, find the captive and press [%s] to talk." % interact
+	if not lesson.is_empty():
+		return lesson
 	return "Climb the Exit Slope and press [%s] to step out into daylight." % interact
+
+
+## The command tutorial's card text while it runs, or "". Keys follow the live bindings and layout.
+func command_hint() -> String:
+	match command_tutorial:
+		COMMAND_FOLLOW:
+			return "%s is yours to command. Click him to inspect him, then order Follow: %s, or the Follow button. He walks at your heel." % [
+				Captive.DISPLAY_NAME, order_keys(Data.SquadOrder.FOLLOW)]
+		COMMAND_HOLD:
+			return "Now order Hold Position: %s, or the Hold button, then walk away. He stays put until you call him with Follow." % \
+				order_keys(Data.SquadOrder.HOLD)
+	return ""
+
+
+## How to give an order with the live controls: [G] then a number on the order strip, or F1-F6 in layout A.
+static func order_keys(order: int) -> String:
+	var row := 0
+	for spec: Dictionary in HUDDrawers.TACTICAL_ORDER_SPECS:
+		if int(spec["id"]) == order:
+			if "--combat-layout-a" in OS.get_cmdline_user_args():
+				return "[%s]" % str(spec["direct"])
+			return "[%s] then [%d]" % [Preferences.keybind_text("orders"), row + 1]
+		row += 1
+	return "[%s]" % Preferences.keybind_text("orders")
 
 
 ## Phase 2 coaching for the room the chieftain stands in, or "" once that room's lesson is done.
@@ -257,7 +313,7 @@ func context_action() -> String:
 		"gate":
 			return "Go through the bone gate"
 		"captive":
-			return "Take in the captive"
+			return "Talk to the captive"
 	return ""
 
 
@@ -430,7 +486,7 @@ func interact(leader: Node3D, controller: Node) -> bool:
 			_refresh_hud()
 			return true
 		"captive":
-			return _take_in_standin()
+			return open_captive_dialogue(leader)
 	GameState.push_log(current_hint(), "info")
 	return true
 
@@ -442,6 +498,7 @@ func step_outside(leader: Node3D, controller: Node) -> bool:
 	_set_cave_mode(false)
 	_teleport(leader, _exterior_spawn(), controller, mouth_yaw + PI)
 	_retire_interior()
+	_bring_follower_out(leader.global_position)
 	GameState.push_log("You step back into the clearing. The Waking Hollow waits behind you.", "info")
 	_refresh_hud()
 	return true
@@ -460,7 +517,9 @@ func emerge(leader: Node3D, controller: Node) -> bool:
 	_apply_seal()
 	_play_sfx("cave_rockfall_a", mouth_target(), 0.0, -4.0)
 	if tribesman_taken:
-		_spawn_follower(outside)
+		_bring_follower_out(outside)
+	else:
+		_chronicle_left_behind()
 	GameState.push_log("Daylight! A rockfall seals the Waking Hollow behind you. Found your own place: light a Campfire anywhere you choose.", "success")
 	_refresh_hud()
 	return true
@@ -478,7 +537,7 @@ func skip_opening() -> void:
 		if is_instance_valid(leader):
 			_teleport(leader, _emerge_position(), controller, mouth_yaw + PI)
 		_retire_interior()
-	var needs_follower := not left_cave or not tribesman_taken
+	var needs_follower := not tribesman_taken or (not left_cave and follower_unit() == null)
 	entered = true
 	left_cave = true
 	if not cache_taken and is_instance_valid(leader):
@@ -487,9 +546,15 @@ func skip_opening() -> void:
 	if not boss_defeated:
 		boss_defeated = true
 		_grant_level_two()
-	if needs_follower and is_instance_valid(leader):
-		tribesman_taken = true
-		_spawn_follower(leader.global_position)
+	if is_instance_valid(leader):
+		if needs_follower:
+			tribesman_taken = true
+			_spawn_follower(leader.global_position)
+		else:
+			_bring_follower_out(leader.global_position)
+	refused = false
+	if command_tutorial != COMMAND_DONE:
+		command_tutorial = COMMAND_DONE
 	GameState.tutorial_harvest_count = maxi(int(GameState.tutorial_harvest_count), 3)
 	GameState.tutorial_ordered = true
 	state = "skipped"
@@ -571,6 +636,9 @@ func serialize() -> Dictionary:
 		"defeated": _sorted_ids(defeated),
 		"target_struck": target_struck,
 		"loot_taken": loot_taken,
+		"captive_unit_id": captive_unit_id,
+		"refused": refused,
+		"command_tutorial": command_tutorial,
 		"mouth_position": CampaignSave.pack_position(mouth_position),
 		"mouth_yaw": snappedf(mouth_yaw, 0.0001),
 	}
@@ -607,6 +675,14 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 	target_struck = saved.get("target_struck") == true
 	# Phase 3's key is optional too: an older v5 block leaves a defeated Bone-Tooth's bundle waiting.
 	loot_taken = saved.get("loot_taken") == true
+	# Phase 4's keys are optional: an older block has no follower id, no refusal and no tutorial to run.
+	captive_unit_id = maxi(0, int(saved.get("captive_unit_id", 0))) if tribesman_taken else 0
+	refused = saved.get("refused") == true and not tribesman_taken
+	command_tutorial = clampi(int(saved.get("command_tutorial", COMMAND_NONE)), COMMAND_NONE, COMMAND_DONE)
+	if not tribesman_taken:
+		command_tutorial = COMMAND_NONE
+	elif command_tutorial == COMMAND_NONE:
+		command_tutorial = COMMAND_DONE
 	if not mouth_position.is_finite():
 		if state == "pending":
 			state = "completed"
@@ -625,6 +701,7 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		_teleport(leader, _safe_interior_position(point), controller)
 	else:
 		_rescue_leader(leader, controller)
+	_restore_follower(leader)
 	_refresh_hud()
 
 
@@ -643,6 +720,11 @@ func reset() -> void:
 	defeated.clear()
 	target_struck = false
 	loot_taken = false
+	captive_unit_id = 0
+	refused = false
+	command_tutorial = COMMAND_NONE
+	voice_log.clear()
+	_leader_trail.clear()
 	_pebble_hint_given = false
 	mouth_position = Vector3.INF
 	mouth_yaw = 0.0
@@ -669,6 +751,7 @@ func _enter(leader: Node3D, controller: Node) -> bool:
 	entered = true
 	_set_cave_mode(true)
 	_teleport(leader, _local(Layout.SPAWN), controller, 0.0)
+	_bring_follower_in(leader)
 	GameState.push_log("The Waking Hollow · Embers and glow fungus light the way north to Bone-Tooth's den.", "info")
 	_refresh_hud()
 	return true
@@ -873,13 +956,198 @@ func _take_loot(leader: Node3D) -> bool:
 	return true
 
 
-func _take_in_standin() -> bool:
+# ---- Phase 4: the captive, the hire and the command tutorial --------------------------------------
+
+## Opens the hiring dialogue (§5). The Chieftain's chosen voice speaks first and the captive answers after the beat.
+func open_captive_dialogue(leader: Node3D) -> bool:
+	if tribesman_taken or not is_instance_valid(_captive):
+		return false
+	var delay := ChieftainProfile.chieftain_speaks(leader)
+	voice_log.append("chieftain:%s" % str(leader.get("voice_id")) if delay > 0.0 else "chieftain:silent")
+	ChieftainProfile.reply(_captive, delay)
+	voice_log.append("captive:%.2f" % delay)
+	Captive._face(_captive, leader.global_position)
+	var hud: Node = GameState.hud_controller
+	if not is_instance_valid(hud) or not hud.has_method("open_dialogue"):
+		GameState.push_log("%s: \"%s\"" % [Captive.DISPLAY_NAME, Captive.PLEA], "info")
+		return true
+	hud.open_dialogue({
+		"title": "The Captive Pen",
+		"speaker": _captive,
+		"name": "%s · Bone-Tooth's captive" % Captive.DISPLAY_NAME,
+		"line": Captive.PLEA,
+		"replies": [
+			{"text": "Join me (%d Food)" % roundi(JOIN_COST), "action": hire_captive, "disabled_reason": join_refusal()},
+			{"text": "Leave them for the velociraptors", "action": refuse_captive},
+		],
+	})
+	return true
+
+
+## Why "Join me" is unavailable, or "" when the hire can go ahead.
+func join_refusal() -> String:
+	if tribesman_taken:
+		return "He is already yours."
+	if not loot_taken:
+		return "Needs %d Food. Bone-Tooth's bundle by the den fire holds some." % roundi(JOIN_COST)
+	if not GameState.can_afford(0, {"food": JOIN_COST}):
+		return "Needs %d Food. You hold %d." % [roundi(JOIN_COST), floori(_food_held())]
+	return ""
+
+
+func _food_held() -> float:
+	if not GameState.factions.has(0):
+		return 0.0
+	return float((GameState.factions[0].get("resources", {}) as Dictionary).get("food", 0.0))
+
+
+## "Join me": spends the Food, frees the captive and adds him to Faction 0 as a warrior. Acceptance is certain.
+func hire_captive() -> bool:
+	if not join_refusal().is_empty() or not is_instance_valid(_captive):
+		return false
+	if not GameState.spend_resources(0, {"food": JOIN_COST}):
+		return false
+	var at := _captive.global_position
+	var follower := Captive.spawn_follower(at)
+	if follower == null:
+		GameState.add_resource(0, "food", JOIN_COST, "REFUND")
+		return false
+	_retire_captive()
 	tribesman_taken = true
-	if is_instance_valid(_captive_standin):
-		_captive_standin.hide()
-	GameState.push_log("The captive is freed and will follow you out of the cave. (Blockout stand-in for the Phase 4 dialogue.)", "success")
+	refused = false
+	captive_unit_id = int(follower.get("unit_id"))
+	command_tutorial = COMMAND_FOLLOW
+	_leader_trail.clear()
+	_play_sfx("ui_click", at, 0.05, -4.0)
+	CombatVFX.spawn_damage_popup(follower, "-%d Food" % roundi(JOIN_COST), Color(0.62, 0.86, 0.48), 0.95)
+	GameState.world_history.record(int(GameState.day_count), "recruit",
+		"%s, Bone-Tooth's captive, joined the tribe in the Waking Hollow." % Captive.DISPLAY_NAME)
+	GameState.push_log("You cut %s free. He joins your tribe for %d Food and waits for your orders." % [Captive.DISPLAY_NAME, roundi(JOIN_COST)], "success")
 	_refresh_hud()
 	return true
+
+
+## "Leave them for the velociraptors": the captive stays bound and can be asked again before the exit.
+func refuse_captive() -> void:
+	if tribesman_taken:
+		return
+	if not refused:
+		GameState.push_log("You leave %s bound. You can still talk to him before you leave the cave." % Captive.DISPLAY_NAME, "info")
+	refused = true
+	_refresh_hud()
+
+
+## GameState.note_awakening_order() reports every warband order; Follow then Hold finish the lesson.
+func note_order(order: int) -> void:
+	if command_tutorial == COMMAND_FOLLOW and order == Data.SquadOrder.FOLLOW:
+		command_tutorial = COMMAND_HOLD
+		GameState.push_log("%s falls in at your heel." % Captive.DISPLAY_NAME, "success")
+		_refresh_hud()
+	elif command_tutorial == COMMAND_HOLD and order == Data.SquadOrder.HOLD:
+		command_tutorial = COMMAND_DONE
+		GameState.tutorial_ordered = true
+		GameState.push_log("%s holds his ground. Charge (%s) sends him at foes, Retreat (%s) pulls him back to camp and Guard Base (%s) keeps him there. Once you found a camp, [%s] Colony gives him a job." % [
+			Captive.DISPLAY_NAME, order_keys(Data.SquadOrder.CHARGE), order_keys(Data.SquadOrder.RETREAT),
+			order_keys(Data.SquadOrder.GUARD_BASE), Preferences.keybind_text("colony_drawer")], "success")
+		GameState.push_log(DESPERATE_NOTE, "info")
+		_refresh_hud()
+
+
+## The hired follower, wherever he stands, or null (never hired, an older save, or lost).
+func follower_unit() -> Node3D:
+	if captive_unit_id <= 0 or GameState.units_container == null:
+		return null
+	for unit: Node in GameState.units_container.get_children():
+		if unit is Node3D and int(unit.get("unit_id")) == captive_unit_id and unit.get("is_dead") != true \
+				and int(unit.get("faction_id")) == 0:
+			return unit as Node3D
+	return null
+
+
+## Called by HumanUnit for the bound captive while the interior is active.
+func process_cave_captive(unit: Node, delta: float) -> void:
+	Captive.tick_bound(unit, GameState.get_faction_leader(0) as Node3D, delta)
+
+
+## Called by HumanUnit for the hired follower while he stands in the active cave.
+func process_cave_follower(unit: Node, delta: float) -> void:
+	Captive.tick_follower(self, unit, GameState.get_faction_leader(0) as Node3D, delta)
+
+
+func _note_trail(point: Vector3) -> void:
+	if _leader_trail.is_empty() or Captive._flat(_leader_trail.back(), point) >= Captive.TRAIL_SPACING:
+		_leader_trail.append(point)
+		while _leader_trail.size() > Captive.TRAIL_LIMIT:
+			_leader_trail.pop_front()
+
+
+func _spawn_captive() -> void:
+	if tribesman_taken or not is_instance_valid(_interior) or is_instance_valid(_captive):
+		return
+	_captive = Captive.spawn_bound(_interior, CAPTIVE_POINT)
+
+
+func _retire_captive() -> void:
+	if is_instance_valid(_captive):
+		_captive.get_parent().remove_child(_captive)
+		_captive.queue_free()
+	_captive = null
+	var stake: Node3D = _interior.get_node_or_null("CaptiveStake") if is_instance_valid(_interior) else null
+	if is_instance_valid(stake):
+		stake.hide()
+
+
+## The follower leaves the cave with the chieftain, on Follow at his side.
+func _bring_follower_out(near: Vector3) -> void:
+	var follower := follower_unit()
+	if follower == null:
+		# A Phase 1-3 block recorded a hire without a unit: he joins now, as he did then.
+		if tribesman_taken and captive_unit_id <= 0 and left_cave:
+			_spawn_follower(near)
+		return
+	if not is_cave_position(follower.global_position):
+		return
+	var spot := _find_safe_world_position(near + Basis(Vector3.UP, mouth_yaw) * Vector3(1.8, 0.0, 1.2))
+	follower.global_position = spot
+	follower.set("velocity", Vector3.ZERO)
+	follower.set("hold_position", spot)
+	follower.set("travel_target", Vector3.ZERO)
+	follower.set("squad_order", Data.SquadOrder.FOLLOW)
+	if follower.has_meta(Captive.FOLLOWER_META):
+		follower.remove_meta(Captive.FOLLOWER_META)
+	if GameState.spatial_index != null:
+		GameState.spatial_index.update_unit(follower)
+
+
+## Going back in through the mouth, the follower comes along and stands behind the chieftain.
+func _bring_follower_in(leader: Node3D) -> void:
+	var follower := follower_unit()
+	if follower == null or not is_instance_valid(leader):
+		return
+	follower.set_meta(Captive.FOLLOWER_META, true)
+	Captive.snap_behind(follower, leader)
+	follower.set("squad_order", Data.SquadOrder.FOLLOW)
+	_leader_trail.clear()
+
+
+## After a load: the follower stands behind a chieftain restored inside, or outside by the mouth.
+func _restore_follower(leader: Node3D) -> void:
+	var follower := follower_unit()
+	if follower == null:
+		return
+	if active and is_instance_valid(leader) and is_cave_position(leader.global_position):
+		_bring_follower_in(leader)
+	elif is_cave_position(follower.global_position):
+		_bring_follower_out(_exterior_spawn() if mouth_position.is_finite() else leader.global_position)
+
+
+## Leaving through the Exit Slope without the captive: the rockfall seals him in and the Chronicle remembers.
+func _chronicle_left_behind() -> void:
+	if not boss_defeated:
+		return
+	GameState.world_history.record(int(GameState.day_count), "opening",
+		"The chieftain left %s bound in the Waking Hollow; the rockfall sealed him in." % Captive.DISPLAY_NAME)
+	GameState.push_log("You left %s behind. The rockfall seals him in. Roaming ferals in the valley can be won with Food offerings." % Captive.DISPLAY_NAME, "warning")
 
 
 func _equip_cache(leader: Node3D) -> void:
@@ -898,14 +1166,12 @@ func _grant_level_two() -> void:
 
 
 func _spawn_follower(near: Vector3) -> void:
-	var controllers: Dictionary = GameState.faction_controllers
-	var fc0: Node = controllers.get(0)
-	if not is_instance_valid(fc0) or not fc0.has_method("spawn_colonist"):
-		return
 	var spot := _find_safe_world_position(near + Basis(Vector3.UP, mouth_yaw) * Vector3(1.8, 0.0, 1.2))
-	var lineage := int(GameState.factions[0].get("primary_lineage", Data.Lineage.CRAG_BORN))
-	var unit: Node = fc0.spawn_colonist(spot, lineage, Data.Gender.FEMALE, Data.Role.FORAGER)
+	var unit := Captive.spawn_follower(spot)
 	if is_instance_valid(unit):
+		unit.remove_meta(Captive.FOLLOWER_META)
+		unit.set("squad_order", Data.SquadOrder.FOLLOW)
+		captive_unit_id = int(unit.get("unit_id"))
 		GameState.push_log("%s joins your tribe and follows you into the valley." % str(unit.get("unit_name")), "success")
 
 
@@ -1125,7 +1391,8 @@ func _retire_interior() -> void:
 	# Bone-Tooth is a child of the interior: freeing it unloads him and his exit leaves the spatial index.
 	_boss = null
 	_loot = null
-	_captive_standin = null
+	# The bound captive is a child of the interior too; a hired follower lives in the units container.
+	_captive = null
 	_labels.clear()
 
 
@@ -1192,7 +1459,7 @@ func _update_interior_labels() -> void:
 	# The den's name plate shows only while Bone-Tooth waits by his fires.
 	_set_label("BossMarker", "Bone-Tooth, Alpha of the Hollow" if not boss_defeated and is_instance_valid(_boss) and not boss_engaged() else "")
 	_set_label("LootMarker", "Bone-Tooth's bundle · [%s] take" % interact if boss_defeated and not loot_taken else "")
-	_set_label("CaptiveMarker", "" if tribesman_taken else ("Captive · [%s] take in\n(stand-in: dialogue arrives in Phase 4)" % interact if boss_defeated else "A captive behind the bone fence"))
+	_set_label("CaptiveMarker", "" if tribesman_taken else ("%s, a captive · [%s] talk" % [Captive.DISPLAY_NAME, interact] if boss_defeated else "A captive behind the bone fence"))
 	_set_label("GateMarker", "Bone gate · open" if boss_defeated else "Bone gate · opens when Bone-Tooth falls")
 
 
@@ -1220,8 +1487,8 @@ func _add_props() -> void:
 	_add_hide_target()
 	_add_den_crack()
 	_add_loot_bundle()
-	_captive_standin = _standin("CaptiveStandIn", CAPTIVE_POINT, Color("b9a07c"), 1.0)
-	_captive_standin.visible = not tribesman_taken
+	_add_captive_stake()
+	_spawn_captive()
 	# Daylight at both ends of the route.
 	for row: Array in [[Layout.ENTRY + Vector3(0.0, 1.6, 1.3), Vector3(4.6, 3.6, 0.1)], [Layout.EXIT + Vector3(0.0, 1.4, -1.3), Vector3(7.0, 3.6, 0.1)]]:
 		var daylight := _box(_interior, "Daylight", row[0], row[1], Color("eef3f7"), 0.0)
@@ -1230,6 +1497,18 @@ func _add_props() -> void:
 		mat.emission_enabled = true
 		mat.emission = Color("f4f7fa")
 		mat.emission_energy_multiplier = 1.6
+
+
+## Room 6: the post the captive is tied to, with a coil of cord at its foot. Hidden once he is freed.
+func _add_captive_stake() -> void:
+	var stake := Node3D.new()
+	stake.name = "CaptiveStake"
+	stake.position = Vector3(CAPTIVE_POINT.x + 0.45, Layout.floor_y(Vector2(CAPTIVE_POINT.x, CAPTIVE_POINT.z)), CAPTIVE_POINT.z + 0.35)
+	_interior.add_child(stake)
+	_box(stake, "Post", Vector3(0.0, 0.9, 0.0), Vector3(0.16, 1.8, 0.16), Color("6b4a2f"), 0.0)
+	_box(stake, "Cord", Vector3(0.0, 1.0, 0.0), Vector3(0.24, 0.08, 0.24), Color("3f2f22"), 0.0)
+	_box(stake, "Coil", Vector3(0.15, 0.04, 0.2), Vector3(0.3, 0.06, 0.3), Color("3f2f22"), 0.0)
+	stake.visible = not tribesman_taken
 
 
 ## Room 1: a cluster of glow-cap forage, a chalky flint nodule and a fallen limb of deadwood.
@@ -1381,24 +1660,6 @@ func _barrier(label: String, a: Vector2, b: Vector2, height: float, color: Color
 	box.size = Vector3(0.5, 3.2, along.length() + 0.6)
 	shape.shape = box
 	body.add_child(shape)
-	root.add_child(body)
-	return root
-
-
-func _standin(label: String, at: Vector3, color: Color, scale_factor: float) -> Node3D:
-	var root := Node3D.new()
-	root.name = label
-	root.position = at
-	_interior.add_child(root)
-	var body := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.38 * scale_factor
-	capsule.height = 1.8 * scale_factor
-	body.mesh = capsule
-	body.position = Vector3(0.0, 0.9 * scale_factor, 0.0)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	body.material_override = mat
 	root.add_child(body)
 	return root
 

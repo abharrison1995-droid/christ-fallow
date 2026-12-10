@@ -1741,6 +1741,18 @@ func _physics_process(delta: float) -> void:
 		if cavern != null and cavern.is_active():
 			cavern.process_cave_boss(self, delta)
 		return
+	# The Waking Hollow's bound captive, and the follower he becomes while he stands in the cave.
+	if has_meta("opening_captive") or has_meta("opening_follower"):
+		var hollow: Node = GameState.opening_cavern()
+		if hollow != null and hollow.is_cave_position(global_position):
+			if hollow.is_active():
+				if has_meta("opening_captive"):
+					hollow.process_cave_captive(self, delta)
+				else:
+					hollow.process_cave_follower(self, delta)
+			return
+		if has_meta("opening_captive"):
+			return
 	if bonded_mount_id > 0:
 		GroundRiding.maintain(self)
 	village_emote_seconds = maxf(0.0, village_emote_seconds - delta)

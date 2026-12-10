@@ -227,7 +227,7 @@ Details the owner did not specify, decided here and open to change at playtest:
   - The objective card points to the bundle, then through the gate, where **Go through the bone gate** steps the Chieftain to the Captive Pen side.
 - **Loot:** Interact or the card's **Take Bone-Tooth's bundle** button gives 5 Food and a hide, once.
 - **Save:** the optional block adds `loot_taken` (a bool; anything else reads false). Older blocks load with the bundle waiting if Bone-Tooth was already defeated. A load before his defeat rebuilds one fresh, waiting Bone-Tooth.
-- **Unchanged:** Skip still grants the spear, shield, Level 2 and the follower, but not the bundle. The captive is still the Phase 1 stand-in until Phase 4.
+- **Unchanged:** Skip still grants the spear, shield, Level 2 and the follower, but not the bundle. Phase 4 replaced the Phase 1 captive stand-in.
 - **Verification:** `verify_opening_cavern.gd` covers:
   - the checkpoint, the Challenge button and Interact key, and the pillars against rays, sight and knockback
   - a guarded thrust and its punish, his shield, a first-person parry, a guard-breaking bash and a first-person dodge
@@ -235,6 +235,47 @@ Details the owner did not specify, decided here and open to change at playtest:
   - F9, warm F10 and cold Continue before his defeat, before the loot and after it, and an older block without `loot_taken`
 
   With the earlier phases this makes 188 checks.
+
+### Phase 4 as built
+
+- **Modules:**
+  - `scripts/systems/opening_cavern_captive.gd` is a stateless helper that holds the bound captive's spawn, the follower's spawn and both one's frames.
+  - `scripts/ui/dialogue_box.gd` is the dialogue box. `campaign_overlays.gd` hosts it, and `hud_controller.gd` routes its keys.
+  - `opening_cavern.gd` owns the dialogue, the hire, the command tutorial and the save.
+  - `HumanUnit` hands the captive's and follower's frames to the cavern through the `opening_captive` and `opening_follower` metas.
+  - Interact still goes through `player_interaction.gd` and the interior's `interact()`.
+- **The captive:**
+  - Brok, a Crag-born `HumanUnit` on the shared rig, is tied to a stake in the Captive Pen. He is a child of the interior, with faction -1 and no collision, and stays outside the spatial index.
+  - The card offers **Talk to the captive**, and his label shows the live Interact key.
+- **The dialogue:**
+  - It shows his portrait, his name and the §5 line, and blocks world input.
+  - The Chieftain speaks first in the chosen voice through `ChieftainProfile.chieftain_speaks()`, and Brok answers after the `reply()` beat.
+  - **Join me (3 Food)** is chosen by `1` or a click. It is disabled, with the reason shown, until Bone-Tooth's bundle is taken and 3 Food is held.
+  - **Leave them for the velociraptors** is chosen by `2`, Esc or a click.
+  - **Gap:** there is no new voice clip. Brok answers from the shared `voice_interact` cue, and the §5 clip moves to Phase 5.
+- **Hiring:**
+  - Join me spends 3 Food. Brok joins Faction 0 as a warrior where he was tied, the card ticks, and the Chronicle records it.
+  - In the cave, Follow and Charge walk him at heel, with a breadcrumb trail around corners and a snap behind the Chieftain after a stall. Other orders hold him in place.
+  - On the climb out or on Skip, he steps out beside the Chieftain on Follow as an ordinary colonist.
+- **Refusing:** he stays bound and can be asked again. Leaving without him seals the cave, writes a Chronicle entry, and turns the guide's step 4 into "Win your first follower".
+- **Command tutorial:**
+  - The card asks for **Follow**, then **Hold Position**, by the live `[G]` then number keys (or `[F1]`/`[F2]` under `--combat-layout-a`), or by the order strip's buttons.
+  - Hold completes the lesson and sets `tutorial_ordered`. The log then describes Charge, Retreat, Guard Base and `[C]` roles, and ends with the §6 note.
+  - An unfinished lesson stays on the card after the exit.
+- **Guide:**
+  - On the Waking Hollow route, steps 1–3 have their own logs, and step 3 names the Weapon Bench next.
+  - Step 4 needs a second recruit after a hire ("Win a second follower"), or the first after a refusal ("Win your first follower").
+- **Save:**
+  - The optional block adds `captive_unit_id` (a whole number), `refused` (a bool) and `command_tutorial` (0–3), each validated with a default.
+  - A follower saved in the cave is moved back to the Chieftain's heel on load.
+- **Verification:** `verify_opening_cavern.gd` adds:
+  - F9, warm F10 and cold Continue in every room
+  - the dialogue by button and by key, the voiced beat, both disabled reasons and every reply route
+  - the hire, Follow by button and Hold by key, with the heel walk and the hold
+  - Brok leaving with the Chieftain
+  - the Phase 4 save keys
+
+  This makes 251 checks. [Review](../reviews/JOB_7_CAVERN_PHASE_4_REVIEW.md)
 
 ### Delivery phases
 
@@ -244,6 +285,6 @@ Details the owner did not specify, decided here and open to change at playtest:
 | 1 | Walkable blockout, the cave-mouth start and objective card, emergence and skip | **Done:** 112 checks passed, then Owner playtest A |
 | 2 | Rooms 1–4 tutorial beats, weapon cache and light foes | **Built:** every prompt works by button and hotkey, and `verify_opening_cavern.gd` passes 128 checks |
 | 3 | Bone-Tooth and his loot | **Built:** `verify_opening_cavern.gd` passes 188 checks. Next: **Owner playtest B**, the boss fight ([review](../reviews/JOB_4_BONE_TOOTH_REVIEW.md)) |
-| 4 | Captive dialogue and voice line, hiring, command tutorial, Level 2, the guide rework and saves | Warm and cold loads in every room |
+| 4 | Captive dialogue and voice line, hiring, command tutorial, Level 2, the guide rework and saves | **Built:** warm and cold loads in every room, and `verify_opening_cavern.gd` passes 251 checks. The voice clip moves to Phase 5 ([review](../reviews/JOB_7_CAVERN_PHASE_4_REVIEW.md)) |
 | 5 | Art and dressing pass | Captures in both views |
 | 6 | Integration and sign-off | **Owner playtest C**: New Game to the Campfire |

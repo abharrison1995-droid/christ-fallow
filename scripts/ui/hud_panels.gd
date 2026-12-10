@@ -1223,6 +1223,9 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		for row: Dictionary in cavern.objective_rows():
 			lines.append("[%s] %s" % ["x" if row["done"] == true else " ", str(row["text"])])
 		hud._tutorial_progress.text = "\n".join(lines)
+		# The command tutorial's card carries a longer lesson.
+		if not str(cavern.command_hint()).is_empty():
+			hud._tutorial_panel.offset_bottom += 40.0
 		var action: String = str(cavern.context_action()) if cavern.has_method("context_action") else ""
 		hud._tutorial_action.visible = not action.is_empty()
 		if not action.is_empty():
@@ -1265,9 +1268,12 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 			mini(lvl, 2),
 		]
 	elif cur == 4:
-		var rec: int = mini(AwakeningGuide.recruit_count(GameState), 1)
+		var goal: int = AwakeningGuide.recruit_goal(GameState)
+		var rec: int = mini(AwakeningGuide.recruit_count(GameState), goal)
+		var goal_text: String = AwakeningGuide.follower_goal_text(GameState)
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Discover a roaming feral: offer Food ([E]) or subdue & heal them as a captive."
-		hud._tutorial_progress.text = "[%s] Win over your first feral tribesman (%d/1)" % ["x" if rec >= 1 else " ", rec]
+		hud._tutorial_progress.text = "[%s] %s (%d/%d)" % ["x" if rec >= goal else " ",
+			goal_text if not goal_text.is_empty() else "Win over your first feral tribesman", rec, goal]
 	else:
 		hud._tutorial_body.text = live_hint
 		hud._tutorial_progress.text = "%s Role ([C])  %s Melee ([LMB])\n%s Throw (%s)  %s Order (%s)" % [
