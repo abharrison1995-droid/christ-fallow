@@ -927,6 +927,9 @@ static func _unpack_wild_band(id: Variant, band: Variant, source: Resource, live
 			or int(band["target_size"]) not in range(2, WildBands.MAX_MEMBERS + 1) \
 			or band["members"].size() > WildBands.MAX_MEMBERS or (region != "home" and not WildBands.NATIVES.has(region)):
 		return false
+	# Job 9 adds the next refill day. Job 8 saves lack it, so a band may refill on its first midnight.
+	if not _matches(band, {"next_refill_day": TYPE_INT}, false) or int(band.get("next_refill_day", 0)) < 0:
+		return false
 	var home := _wild_band_position(band.get("home"), source, region)
 	if home == Vector3.INF:
 		return false

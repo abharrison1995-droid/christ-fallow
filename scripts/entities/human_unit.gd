@@ -161,6 +161,9 @@ var travel_target: Vector3 = Vector3.ZERO
 
 # O17 roaming feral & captive state
 var band_id: String = ""
+## Job 9: a band takeover in sight. The member talks until the first time, then walks to its new band, pinned until the second.
+var _band_talk_until: int = 0
+var _band_moving_until: int = 0
 var _band_engaged := false
 var _wild_task := ""
 var _wild_goal := Vector3.INF
@@ -1449,7 +1452,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	if bonded_mount_id > 0:
 		GroundRiding.release(self)
 	is_dead = true
-	WildBands.detach(GameState, self)
+	WildBands.detach(GameState, self, "died")
 	if GameState.activity_registry != null:
 		GameState.activity_registry.release_unit(unit_id)
 	if GameState.social_system != null and not is_arena_opponent and not has_meta("shrine_opponent"):
@@ -1548,7 +1551,7 @@ func _update_procedural_animation(delta: float) -> void:
 
 
 func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> void:
-	WildBands.detach(GameState, self)
+	WildBands.detach(GameState, self, "recruited" if new_faction_id == 0 else "rival")
 	faction_id = new_faction_id
 	original_faction_id = new_faction_id
 	is_leader = false

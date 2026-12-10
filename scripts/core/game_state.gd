@@ -44,6 +44,7 @@ const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
 const AnimalRaids = preload("res://scripts/core/animal_raid_director.gd")
 const NomadicRaids = preload("res://scripts/core/nomadic_raid_director.gd")
 const WildBands = preload("res://scripts/core/wild_bands.gd")
+const WildBandLife = preload("res://scripts/core/wild_band_life.gd")
 const WorldPlacement = preload("res://scripts/core/world_placement.gd")
 const ShrineRules = preload("res://scripts/core/shrine_rules.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
@@ -153,6 +154,8 @@ var wild_bands: Dictionary = {}
 var wild_band_reserves: Dictionary = {}
 var wild_band_units: Dictionary = {}
 var wild_band_rig_requests: Dictionary = {}
+## Transient count of members who joined or left the band records since this campaign was started or loaded.
+var wild_band_ledger: Dictionary = {}
 var _next_unit_id: int = 1
 var _next_livestock_id := 1
 var _conquest_pending_factions: Dictionary = {}
@@ -524,6 +527,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	wild_band_reserves.clear()
 	wild_band_units.clear()
 	wild_band_rig_requests.clear()
+	wild_band_ledger.clear()
 	_reset_festival()
 	_knockback_rng.randomize()
 	campaign_seed = WorldPlacement.LEGACY_SEED
@@ -721,6 +725,7 @@ func _on_new_day() -> void:
 		daily_report.record_event("%s arrived across the valley (crops grow faster, wet ground aids stealth)." % wname)
 		push_log("Weather: %s rolls over the valley." % wname, "info")
 	migration_system.on_new_day(self)
+	WildBandLife.on_new_day(self)
 
 
 func get_settled_faction_ids(include_player: bool = false, active_only: bool = false) -> Array[int]:
@@ -2132,6 +2137,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 		_next_livestock_id = maxi(_next_livestock_id, int(animal.get("livestock_id", 0)) + 1)
 	wild_band_units.clear()
 	wild_band_rig_requests.clear()
+	wild_band_ledger.clear()
 	var band_save: Dictionary = parsed.get("wild_bands", {})
 	wild_bands = band_save.get("bands", {})
 	wild_band_reserves = band_save.get("reserves", {})
@@ -2223,6 +2229,7 @@ func end_campaign() -> void:
 	wild_band_reserves.clear()
 	wild_band_units.clear()
 	wild_band_rig_requests.clear()
+	wild_band_ledger.clear()
 	world_node = null
 	units_container = null
 	buildings_container = null

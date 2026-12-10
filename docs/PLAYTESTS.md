@@ -82,11 +82,11 @@ In the valley, walk past the settlement, a gather site, a mount and a rival lead
 1. Leave the Waking Hollow and walk the home valley and at least three other regions by day, evening and night. Look for bands beyond the starting camp. Approach and then leave one camp to check that its members return on a second visit.
 2. Watch a wary member stop and face you and a friendly member nod. Use Interact to offer food after lighting a Campfire and reaching Tribal Level 2. Save with F9 beside a band, reload with F10, then try Continue from the title after a save away from camps.
 3. Meet a hostile band during the Peace Buffer and again after it has expired. Fight it, subdue a member and bring them to a Healing Shack.
-4. Let ten or more days run (sleep or wait). Revisit: bands refill, relevel, get taken over or re-form, and the Chronicle records it.
+4. Let ten or more days run (sleep or wait). Revisit: bands refill, relevel, get taken over or re-form, and the Chronicle records it. Wait at a band at midnight to catch a takeover in sight: the members talk, then walk to their new band.
 
 **Look for:** about 6 bands in each region, small ones at home; gesticulate, recline, squat-forage and scan clips; frame times that hold up near bands.
 
-**Decide:** whether the band-crossing frame miss stands as a baseline exception (provisional pick below).
+**Decide:** whether the band-crossing frame miss stands as a baseline exception, and whether the band-life rates feel right (provisional picks below).
 
 ### 9. The overworld redo (6R)
 
@@ -132,6 +132,7 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |
 | Job 7 §5: the captive's voice clip | The shared grunt until a clip is made in Phase 5 | 4 |
 | Job 8: the band-crossing frame target | Accept the miss as a baseline exception: `d92ac9e` and Job 8 both exceed 16.7 ms on 38 of 180 frames | 8 |
+| Job 9: band-life rates | As built: a refill every 2 to 3 days, a band level every 6 days, a 3% nightly rival takeover within 450 m, a 2.5% nightly neighbour takeover within 400 m, and re-forming after 7 days | 8 |
 
 ## Hard stops
 

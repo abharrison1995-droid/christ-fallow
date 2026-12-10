@@ -81,7 +81,10 @@ static func warm_models(state: Node) -> void:
 
 
 static func disposition(state: Node, unit: Node) -> String:
-	var band: Dictionary = state.wild_bands.get(unit.get("band_id"), {})
+	return band_disposition(state.wild_bands.get(unit.get("band_id"), {}))
+
+
+static func band_disposition(band: Dictionary) -> String:
 	return "hostile" if band.get("provoked") == true else str(band.get("disposition", "wary"))
 
 
@@ -90,7 +93,8 @@ static func register_live(state: Node, unit: Node) -> void:
 	state.wild_band_units[id] = unit
 
 
-static func detach(state: Node, unit: Node) -> void:
+## The reason feeds the transient ledger the band-life checks use to prove population is conserved.
+static func detach(state: Node, unit: Node, reason: String = "left") -> void:
 	var band_id: String = unit.band_id
 	if band_id.is_empty():
 		return
@@ -101,6 +105,8 @@ static func detach(state: Node, unit: Node) -> void:
 		for i in members.size():
 			if int(members[i]["unit_id"]) == id:
 				members.remove_at(i)
+				state.wild_band_ledger["left"] = int(state.wild_band_ledger.get("left", 0)) + 1
+				state.wild_band_ledger[reason] = int(state.wild_band_ledger.get(reason, 0)) + 1
 				break
 	state.wild_band_units.erase(id)
 	state.wild_band_rig_requests.erase(id)
@@ -189,7 +195,8 @@ static func _request_rig(state: Node, member: Dictionary) -> void:
 
 static func _pinned(unit: Node, leader_pos: Vector3) -> bool:
 	var unit_pos: Vector3 = unit.global_position
-	return unit.is_wounded or float(unit.food_offer_cd) > 0.0 or unit._npc_melee_swing != null or unit._band_engaged \
+	return Time.get_ticks_msec() < int(unit._band_moving_until) \
+		or unit.is_wounded or float(unit.food_offer_cd) > 0.0 or unit._npc_melee_swing != null or unit._band_engaged \
 		or (unit.feral_state == "wary" and unit_pos.distance_squared_to(leader_pos) <= 14.0 ** 2)
 
 

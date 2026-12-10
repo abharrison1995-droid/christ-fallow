@@ -291,7 +291,7 @@ static func deliver_to_shack(state: Node, feral: Node, shack: Node3D = null) -> 
 	var spot: Vector3 = target_shack.global_position + Vector3(cos(angle) * 1.45, 0.0, sin(angle) * 1.45)
 	spot = state.ground_for_overhaul(spot)
 
-	WildBands.detach(state, feral)
+	WildBands.detach(state, feral, "captured")
 	feral.feral_state = "captive"
 	feral.faction_id = -3
 	feral.original_faction_id = -1

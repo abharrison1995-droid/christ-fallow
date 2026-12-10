@@ -950,6 +950,61 @@ func _try_reproduce(state: Node, c: Dictionary) -> void:
 	state.award_xp(fid, 3.0, "Birth")
 
 
+## Job 9: a wild band member joins this distant colony on its record. An adult member supplies the
+## colony-side fields. Identity, stats and looks come from the band record; family links are dropped.
+func adopt_wild_member(state: Node, fid: int, record: Dictionary) -> bool:
+	if not colonies.has(fid):
+		return false
+	var c: Dictionary = colonies[fid]
+	var members: Array = c["members"]
+	var hcap := mini(housing_capacity(state, fid), state.get_max_population_cap(fid))
+	if members.size() + _travelling_member_count(state, fid) >= hcap:
+		return false
+	var template: RefCounted = null
+	for m in members:
+		if not bool(m.is_child) and not bool(m.is_leader) and not bool(m.is_caveman):
+			template = m
+			break
+	if template == null:
+		return false
+	var snap: Dictionary = template.to_snapshot(c["camp"])
+	for key: String in ["mount", "bonded_mount_id", "riding_drill", "partner_id", "parent_ids", "children_ids",
+			"household_id", "home_hut_pos", "bed_slot_index", "personal_history", "personality_traits",
+			"curated_outfit_id", "body_variant", "voice_id", "is_shaman", "archetype", "cave_kin_id",
+			"is_arena_champion", "combat_wounds"]:
+		snap.erase(key)
+	for key: String in ["unit_id", "lineage", "gender", "appearance_seed", "outfit_kit", "unit_level", "unit_xp",
+			"base_hp_stat", "base_melee_stat", "base_ranged_stat"]:
+		snap[key] = record[key]
+	var names: Array = Data.FIRST_NAMES_MALE if int(record["gender"]) == Data.Gender.MALE else Data.FIRST_NAMES_FEMALE
+	snap["unit_name"] = str(record["unit_name"]) if not str(record["unit_name"]).is_empty() \
+		else str(names[posmod(int(record["appearance_seed"]), names.size())])
+	snap["role"] = Data.Role.FORAGER
+	snap["is_leader"] = false
+	snap["is_child"] = false
+	snap["life_stage"] = 1 # GenerationsSystem.LifeStage.ADULT
+	snap["age_years"] = 18 + posmod(int(record["appearance_seed"]), 17)
+	snap["growth_progress"] = 1.0
+	snap["is_wounded"] = false
+	snap["hungry_days"] = 0
+	snap["melee_rank"] = 0
+	snap["ranged_rank"] = 0
+	snap["training_xp"] = 0.0
+	snap["has_equipped_weapon"] = false
+	snap["has_armor"] = false
+	snap["equipped_weapon_id"] = ""
+	snap["equipped_armor_id"] = ""
+	snap["weapon_tier"] = 1
+	snap["morale"] = 70.0
+	snap["recruit_perks_mult"] = 1.0
+	snap["assigned_outpost_id"] = ""
+	var member := Member.new()
+	member.load_snapshot(state, snap)
+	member.recalculate_stats(state, true)
+	members.append(member)
+	return true
+
+
 func _tick_outpost_porter(state: Node, c: Dictionary, bd: Dictionary, dt: float) -> void:
 	bd["outpost_porter_cd"] = maxf(0.0, float(bd.get("outpost_porter_cd", 0.0)) - dt)
 	if float(bd["outpost_porter_cd"]) > 0.0:

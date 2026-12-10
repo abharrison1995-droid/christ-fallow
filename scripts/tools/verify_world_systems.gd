@@ -158,6 +158,8 @@ func _verify_placement() -> Dictionary:
 		new_recruits.append(sum / maxf(1.0, daily_count))
 		_check(correct and daily_count == 2, "Day %d places two recruits in the %.0f–%.0f m band" % [day, band.x, band.y])
 	_check(new_recruits[0] < new_recruits[1] and new_recruits[1] < new_recruits[2], "Later-day recruits spread farther from Awakening")
+	# A band emptied during these midnights can re-form at a spare site, and its forage patch moves with it.
+	previous[147]["resources"] = _resource_points()
 	return previous[147]
 
 

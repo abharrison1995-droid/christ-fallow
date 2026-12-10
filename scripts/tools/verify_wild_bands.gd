@@ -1,5 +1,5 @@
 extends SceneTree
-## W0–W2 placement, streaming, encounters and live/dormant v5 restore.
+## W0–W4 placement, streaming, encounters, band life and live/dormant v5 restore.
 
 const WildBands = preload("res://scripts/core/wild_bands.gd")
 const Sites = preload("res://scripts/core/wild_band_placement.gd")
@@ -11,6 +11,8 @@ const Feral = preload("res://scripts/core/feral_recruitment.gd")
 const Gathering = preload("res://scripts/core/gathering_rules.gd")
 const Harness = preload("res://scripts/tools/verify_harness.gd")
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
+const Life = preload("res://scripts/core/wild_band_life.gd")
+const Rings = preload("res://scripts/core/distance_ring_rules.gd")
 const SEED := 17394
 const SAVE_PATH := "user://christ_fallow_save.json"
 const LEGACY_PATH := "user://legacy-wild-bands.json"
@@ -51,6 +53,7 @@ func _run() -> void:
 	await _check_opening_hold()
 	await _check_streaming()
 	await _check_disposition()
+	await _check_band_life()
 	await _check_saves()
 	_finish()
 
@@ -227,6 +230,278 @@ func _check_disposition() -> void:
 	_check(state.wild_band_units.get(id) == member and Feral.is_subdued_feral(member), "Subdued members remain available beyond the unload radius")
 
 
+## W3 band life: relevel, refill, takeovers by rivals and stronger bands, re-forming and the Chronicle.
+## The checks leave peaks:1 alone, because the save checks below revisit it.
+func _check_band_life() -> void:
+	var day: int = state.day_count
+	var start_total := _population()
+	var ledger_start: Dictionary = state.wild_band_ledger.duplicate()
+	var entries_start := _band_entries()
+	await _check_peaksman_join()
+	start_total = _population()
+	ledger_start = state.wild_band_ledger.duplicate()
+
+	var by_ring := {}
+	for band: Dictionary in state.wild_bands.values():
+		var ring := Rings.ring_at_pos(state, band["home"])
+		if band["id"] != "peaks:1" and not by_ring.has(ring) and not band["members"].is_empty():
+			by_ring[ring] = band
+	var caps_ok := by_ring.size() == 3
+	for ring: String in by_ring:
+		var band: Dictionary = by_ring[ring]
+		var target: int = band["target_size"]
+		Life.relevel(state, band, 61)
+		caps_ok = caps_ok and int(band["level"]) == int(Life.LEVEL_CAPS[ring]) \
+			and int(band["target_size"]) == mini(Life.MAX_TARGET_SIZE, target + int(band["level"]) - 1)
+	_check(caps_ok, "Bands relevel with the day up to their ring caps (home 3, middle 6, outer 10) and grow toward 5 members")
+
+	var outer: Dictionary = by_ring.get("outer", {})
+	var climbed := 0
+	var held := 0
+	if not outer.is_empty():
+		var before := {}
+		for member: Dictionary in outer["members"]:
+			before[int(member["unit_id"])] = int(member["unit_level"])
+		Life.relevel(state, outer, 62)
+		for member: Dictionary in outer["members"]:
+			var uid := int(member["unit_id"])
+			var due := posmod(62 + uid, Life.MEMBER_CATCH_UP_DAYS) == 0 and int(before[uid]) < int(outer["level"])
+			if int(member["unit_level"]) == int(before[uid]) + (1 if due else 0):
+				if due:
+					climbed += 1
+				else:
+					held += 1
+	_check(climbed + held == outer.get("members", []).size() and climbed + held > 0,
+		"Members climb one level toward their band on their catch-up day only (%d climbed, %d held)" % [climbed, held])
+
+	var refill_band := _band_where(func(band: Dictionary) -> bool:
+		return band["id"] != "peaks:1" and not band["members"].is_empty() and band["members"].size() < int(band["target_size"]))
+	if _check(not refill_band.is_empty(), "A band below its target size is available to refill"):
+		var size: int = refill_band["members"].size()
+		var rng := Placement.seeded_rng(SEED, "verify refill")
+		var added := Life.refill(state, refill_band, day, rng, GameData.Lineage.CRAG_BORN)
+		var newest: Dictionary = refill_band["members"][-1]
+		var lineage := WildBands.native_lineage(refill_band["region"], GameData.Lineage.CRAG_BORN)
+		_check(added and refill_band["members"].size() == size + 1 and int(newest["lineage"]) == lineage
+			and int(newest["unit_level"]) == maxi(1, int(refill_band["level"]) - 1)
+			and int(refill_band["next_refill_day"]) in [day + 2, day + 3],
+			"Refill adds one native a level below the band and waits 2 to 3 days")
+		_check(not Life.refill(state, refill_band, day, rng, GameData.Lineage.CRAG_BORN), "A band refills at most once per wait")
+
+	await _check_band_takeover(day)
+	await _check_rival_takeovers(day)
+	await _check_reform(day)
+
+	var ledger: Dictionary = state.wild_band_ledger
+	var joined := 0
+	var left := 0
+	for key: String in ["refilled", "reformed"]:
+		joined += int(ledger.get(key, 0)) - int(ledger_start.get(key, 0))
+	left = int(ledger.get("left", 0)) - int(ledger_start.get("left", 0))
+	_check(_population() == start_total + joined - left,
+		"The ledger accounts for every member: %d + %d joined - %d left = %d" % [start_total, joined, left, _population()])
+	_check(_band_entries() >= entries_start + 4, "Takeovers and re-forming write Chronicle entries (%d new)" % (_band_entries() - entries_start))
+	state.day_count = day
+
+
+func _check_peaksman_join() -> void:
+	var band := _band_where(func(candidate: Dictionary) -> bool:
+		return candidate["region"] == "peaks" and candidate["id"] != "peaks:1" and not candidate["members"].is_empty() and WildBands.band_disposition(candidate) != "hostile")
+	if not _check(not band.is_empty(), "A second Peaksmen band is available to recruit from"):
+		return
+	await _visit(band["home"])
+	await _steps(30)
+	var record: Dictionary = band["members"][0]
+	var level := int(record["unit_level"])
+	var member: Node = state.wild_band_units.get(int(record["unit_id"]))
+	if not _check(is_instance_valid(member), "The Peaksmen band materialises for the join"):
+		return
+	state.bandit_grace_remaining = 100.0
+	state.factions[0]["resources"]["food"] = 25.0
+	member.food_offer_count = Feral.FOOD_OFFER_GUARANTEE_OFFERS
+	var result := Feral.offer_food(state, member, 0.0)
+	await _steps(4)
+	_check(result.get("joined") == true and int(member.faction_id) == 0 and int(member.lineage) == GameData.Lineage.PEAKSMEN
+		and member._skinned_trial != null and int(member.unit_level) == level and str(member.band_id).is_empty(),
+		"A Peaksman joins the tribe, keeps level %d and still renders on the adult rig" % level)
+
+
+func _check_band_takeover(day: int) -> void:
+	var pair := _neighbour_pair()
+	if not _check(not pair.is_empty(), "Two bands in one region lie within 400 m for a takeover"):
+		return
+	var strong: Dictionary = pair["strong"]
+	var weak: Dictionary = pair["weak"]
+	# Stand outside the wary and greeting radii so the members run their band schedule.
+	await _visit(weak["home"] + Vector3(30.0, 0.0, 0.0))
+	await _steps(40)
+	var actor: Node = state.wild_band_units.get(int(weak["members"][0]["unit_id"]))
+	if not _check(is_instance_valid(actor), "The weaker band is live for a takeover in sight"):
+		return
+	var total := _population()
+	var expected := mini(weak["members"].size(), WildBands.MAX_MEMBERS - strong["members"].size())
+	var strong_size: int = strong["members"].size()
+	var start_gap: float = actor.global_position.distance_to(strong["home"])
+	var moved := Life.absorb_band(state, strong, weak, day)
+	await _steps(3)
+	_check(moved == expected and strong["members"].size() == strong_size + moved and _population() == total
+		and actor.band_id == strong["id"] and actor.hold_position == strong["home"],
+		"A stronger band takes in %d members up to the cap of 6 and keeps the population" % moved)
+	_check(actor.relax_activity == "RELAX_TALK", "Members talk over a takeover in sight before they leave")
+	if weak["members"].is_empty():
+		_check(int(weak["reform_day"]) == day + Life.REFORM_DAYS, "An emptied band schedules its re-forming 7 days out")
+	var until := Time.get_ticks_msec() + Life.TALK_MSEC + 4000
+	while Time.get_ticks_msec() < until:
+		await physics_frame
+	_check(is_instance_valid(actor) and state.wild_band_units.get(int(actor.unit_id)) == actor
+		and actor.global_position.distance_to(strong["home"]) < start_gap - 2.0,
+		"The joined member stays pinned and walks toward its new band (%.1f m from %.1f m)" % [
+			actor.global_position.distance_to(strong["home"]) if is_instance_valid(actor) else -1.0, start_gap])
+
+
+func _check_rival_takeovers(day: int) -> void:
+	var pairs := _rival_pairs()
+	if not _check(pairs.size() >= 2, "At least two bands lie within a rival's reach (%d)" % pairs.size()):
+		return
+	var live_pair: Dictionary = pairs[0]
+	var fid: int = live_pair["fid"]
+	var band: Dictionary = live_pair["band"]
+	var camp: Vector3 = state.factions[fid]["camp_position"]
+	await _visit(camp.lerp(band["home"], 0.5))
+	if state.colony_simulation.is_simplified(fid):
+		state.colony_simulation.release(state, fid)
+	await _steps(60)
+	var ids: Array = band["members"].map(func(member: Dictionary) -> int: return int(member["unit_id"]))
+	var actors: Array = ids.map(func(id: int) -> Node: return state.wild_band_units.get(id))
+	var live := actors.filter(func(unit: Variant) -> bool: return is_instance_valid(unit))
+	if _check(not state.colony_simulation.is_simplified(fid) and not live.is_empty(),
+			"A live rival and a live band meet for a takeover in sight (%d of %d members live)" % [live.size(), ids.size()]):
+		var rival_before: int = state.get_faction_units(fid, true).size()
+		var joined := Life.absorb_into_rival(state, band, fid, day)
+		var converted := live.all(func(unit: Node) -> bool:
+			return int(unit.faction_id) == fid and str(unit.band_id).is_empty() and unit.hold_position == camp)
+		var kept_ids := 0
+		for id: int in ids:
+			var unit: Node = Harness.find_unit(state, id)
+			if unit != null and int(unit.faction_id) == fid:
+				kept_ids += 1
+		_check(joined > 0 and converted and state.get_faction_units(fid, true).size() == rival_before + joined
+			and kept_ids == joined,
+			"%s takes in %d band members through the live join path, keeping their IDs" % [state.factions[fid]["name"], joined])
+	var far_pair: Dictionary = pairs[1]
+	var far_fid: int = far_pair["fid"]
+	var far_band: Dictionary = far_pair["band"]
+	await _visit(state.valley_layout.camp_position(0))
+	await _steps(20)
+	if not state.colony_simulation.is_simplified(far_fid):
+		state.colony_simulation.capture(state, far_fid)
+	if not _check(state.colony_simulation.is_simplified(far_fid), "A distant rival runs on its colony record"):
+		return
+	var record_ids: Array = far_band["members"].map(func(member: Dictionary) -> int: return int(member["unit_id"]))
+	var members_before: int = state.colony_simulation.get_members(far_fid).size()
+	var taken := Life.absorb_into_rival(state, far_band, far_fid, day)
+	var adopted: Array = state.colony_simulation.get_members(far_fid).map(func(member: RefCounted) -> int: return int(member.unit_id))
+	_check(taken > 0 and adopted.size() == members_before + taken
+		and record_ids.filter(func(id: int) -> bool: return adopted.has(id)).size() == taken,
+		"A distant rival adds %d band records to its colony counts with the same IDs" % taken)
+
+
+func _check_reform(day: int) -> void:
+	var band := _band_where(func(candidate: Dictionary) -> bool:
+		return candidate["id"] != "peaks:1" and candidate["members"].is_empty())
+	if band.is_empty():
+		band = _band_where(_dormant_outer_band)
+		for member: Dictionary in band["members"].duplicate():
+			Life._remove_record(state, band, member, "verifier")
+	band["reform_day"] = 0
+	var old_home: Vector3 = band["home"]
+	var reserves: Array = state.wild_band_reserves[band["region"]]
+	var spare_homes := reserves.duplicate()
+	state.day_count = day + 1
+	Life.on_new_day(state)
+	_check(band["members"].is_empty() and int(band["reform_day"]) == day + 1 + Life.REFORM_DAYS,
+		"Midnight schedules an empty band to re-form 7 days later")
+	state.day_count = int(band["reform_day"])
+	Life.on_new_day(state)
+	var home: Vector3 = band["home"]
+	var separated := true
+	for other: Dictionary in state.wild_bands.values():
+		if other != band:
+			separated = separated and Sites.flat(other["home"]).distance_to(Sites.flat(home)) >= Sites.SEPARATION
+	var lineage := WildBands.native_lineage(band["region"], GameData.Lineage.CRAG_BORN)
+	_check(not band["members"].is_empty() and int(band["reform_day"]) == 0 and spare_homes.has(home)
+		and reserves.has(old_home) and reserves.size() == Sites.SPARE_SITES and separated
+		and band["members"].all(func(member: Dictionary) -> bool: return int(member["lineage"]) == lineage),
+		"%s re-forms with %d natives at a spare site, 150 m clear, and frees its old home as a spare" % [band["id"], band["members"].size()])
+	var forage := false
+	for bush: Node in state.resources_container.get_children():
+		if bush.get_meta("wild_band_forage", "") == band["id"] and (bush as Node3D).global_position.distance_to(home) < 10.0:
+			forage = true
+	_check(forage, "The re-formed band gets its NPC foraging patch at the new home")
+
+
+func _dormant_outer_band(candidate: Dictionary) -> bool:
+	if candidate["id"] == "peaks:1" or candidate["region"] == "home" or candidate["members"].is_empty():
+		return false
+	for member: Dictionary in candidate["members"]:
+		if state.wild_band_units.has(int(member["unit_id"])):
+			return false
+	return true
+
+
+func _neighbour_pair() -> Dictionary:
+	var best := {}
+	for weak: Dictionary in state.wild_bands.values():
+		for strong: Dictionary in state.wild_bands.values():
+			if weak == strong or weak["region"] != strong["region"] or "peaks:1" in [weak["id"], strong["id"]] \
+					or weak["members"].is_empty() or strong["members"].is_empty() \
+					or strong["members"].size() >= WildBands.MAX_MEMBERS \
+					or Sites.flat(weak["home"]).distance_to(Sites.flat(strong["home"])) > Life.NEIGHBOUR_REACH:
+				continue
+			var fits: bool = weak["members"].size() + strong["members"].size() <= WildBands.MAX_MEMBERS
+			if best.is_empty() or (fits and not best["fits"]):
+				best = {"strong": strong, "weak": weak, "fits": fits}
+	return best
+
+
+func _rival_pairs() -> Array:
+	var pairs := []
+	for fid: int in state.get_settled_faction_ids(false, true):
+		if not fid in state.colony_simulation.SIMPLIFIABLE_FACTIONS:
+			continue
+		var camp: Vector3 = state.factions[fid]["camp_position"]
+		for band: Dictionary in state.wild_bands.values():
+			if band["id"] != "peaks:1" and not band["members"].is_empty() \
+					and Sites.flat(camp).distance_to(Sites.flat(band["home"])) <= Life.RIVAL_REACH:
+				pairs.append({"fid": fid, "band": band, "gap": Sites.flat(camp).distance_to(Sites.flat(band["home"]))})
+	pairs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["gap"]) < float(b["gap"]))
+	# The second pair needs a different rival and band, so it can stay distant while the first is live.
+	for i in range(1, pairs.size()):
+		if pairs[i]["fid"] != pairs[0]["fid"] and pairs[i]["band"] != pairs[0]["band"]:
+			return [pairs[0], pairs[i]]
+	return pairs.slice(0, 1)
+
+
+func _band_where(test: Callable) -> Dictionary:
+	var ids: Array = state.wild_bands.keys()
+	ids.sort()
+	for id: String in ids:
+		if test.call(state.wild_bands[id]):
+			return state.wild_bands[id]
+	return {}
+
+
+func _population() -> int:
+	var total := 0
+	for band: Dictionary in state.wild_bands.values():
+		total += band["members"].size()
+	return total
+
+
+func _band_entries() -> int:
+	return state.world_history.entries.filter(func(entry: Dictionary) -> bool: return entry["kind"] == "band").size()
+
+
 func _check_saves() -> void:
 	await _visit((state.wild_bands["peaks:1"] as Dictionary)["home"])
 	var peak_band: Dictionary = state.wild_bands["peaks:1"]
@@ -241,11 +516,16 @@ func _check_saves() -> void:
 	var malformed := snapshot.duplicate(true)
 	malformed["wild_bands"]["bands"]["peaks:1"]["members"][0]["gender"] = 99
 	_check(CampaignSave.unpack(malformed).is_empty(), "Malformed member attributes are rejected before restoring the campaign")
+	var bad_refill := snapshot.duplicate(true)
+	bad_refill["wild_bands"]["bands"]["peaks:1"]["next_refill_day"] = -3
+	_check(CampaignSave.unpack(bad_refill).is_empty(), "A negative band refill day is rejected")
 	var expected := _member_ids()
+	var life := _life_fields()
 	_press(KEY_F10)
 	await _steps(25)
 	_check(_member_ids() == expected and Harness.find_unit(state, peak_id) != null,
 		"Warm F10 keeps all records, IDs and the nearby Peaksmen actor")
+	_check(_life_fields() == life, "Warm F10 keeps band levels, sizes, homes and refill and re-forming days")
 	await _visit(state.valley_layout.camp_position(0))
 	_press(KEY_F9)
 	await _steps(12)
@@ -268,6 +548,7 @@ func _check_saves() -> void:
 		await _steps(12)
 		_check(state.game_active and _member_ids() == expected and Harness.find_unit(state, peak_id) == null,
 			"Cold Continue from afar keeps the same dormant Peaksmen IDs")
+		_check(_life_fields() == life, "Cold Continue keeps the band-life fields and spare sites")
 		if _check(state.load_game(LEGACY_PATH) and state.wild_bands.size() == 48, "Legacy v5 load seeds the bands once"):
 			var seeded := _member_ids()
 			_check(state.save_game(LEGACY_PATH) and state.load_game(LEGACY_PATH) and _member_ids() == seeded,
@@ -318,6 +599,17 @@ func _member_ids() -> Dictionary:
 	var result := {}
 	for band: Dictionary in state.wild_bands.values():
 		result[band["id"]] = band["members"].map(func(member: Dictionary) -> int: return int(member["unit_id"]))
+	return result
+
+
+func _life_fields() -> Dictionary:
+	var regions: Array = state.wild_band_reserves.keys()
+	regions.sort()
+	var result := {"reserves": str(regions.map(func(region: String) -> String: return str(state.wild_band_reserves[region])))}
+	for band: Dictionary in state.wild_bands.values():
+		result[band["id"]] = [int(band["level"]), int(band["target_size"]), int(band.get("next_refill_day", 0)),
+			int(band["reform_day"]), str(band["home"]), band["members"].map(func(member: Dictionary) -> int:
+				return int(member["unit_level"]))]
 	return result
 
 

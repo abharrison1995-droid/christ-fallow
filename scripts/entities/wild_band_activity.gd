@@ -46,6 +46,12 @@ static func greet(unit: Node, leader_pos: Vector3, distance: float, delta: float
 
 
 static func run(state: Node, unit: Node) -> void:
+	if Time.get_ticks_msec() < int(unit._band_talk_until):
+		# A takeover in sight: talk it over facing the new home, then walk there through the home pull below.
+		stop(unit)
+		unit.relax_activity = "RELAX_TALK"
+		unit._face_point(unit.hold_position)
+		return
 	var pos: Vector3 = unit.global_position
 	if unit.hold_position == Vector3.ZERO:
 		unit.hold_position = pos
