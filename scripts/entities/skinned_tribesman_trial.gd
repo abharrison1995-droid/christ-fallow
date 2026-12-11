@@ -40,6 +40,7 @@ const VILLAGE_CLIPS := {
 	"DOWNED_CRAWL": &"downed_crawl", "DEATH_FORWARD": &"death_fall_forward", "DEATH_BACK": &"death_fall_back",
 	"RELAX_GESTURE": &"emote_gesticulate", "RELAX_LOUNGE": &"lounge_recline", "WORK_FORAGE_SQUAT": &"forage_squat",
 	"RELAX_SCAN": &"scan_horizon",
+	"ROLL": &"Roll", "JUMP": &"Jump", "DOUBLE_JUMP": &"DoubleJump", "AIR_ATTACK": &"AirAttack",
 }
 static var _village_library: AnimationLibrary
 
@@ -48,7 +49,8 @@ func _attach_village_library() -> void:
 	if _village_library == null:
 		_village_library = AnimationLibrary.new()
 		for id: StringName in VILLAGE_CLIPS.values():
-			var path := "res://assets/models/characters/moves/village/%s.res" % id
+			var extension := "tres" if id in [&"Roll", &"Jump", &"DoubleJump", &"AirAttack"] else "res"
+			var path := "res://assets/models/characters/moves/village/%s.%s" % [id, extension]
 			var clip := load(path) as Animation
 			if clip != null:
 				_village_library.add_animation(id, clip)
@@ -735,7 +737,8 @@ func _is_oneshot_clip(clip: StringName) -> bool:
 		or clip == &"ga/Combat_GuardBreak" or clip == &"ga/Combat_BowDraw" \
 		or clip == &"ga/Combat_JavelinThrow" or clip == &"ga/Combat_SlingRelease" \
 		or clip in [&"v2/RangedThrow", &"v2/HeavyCleave", &"v2/HeavyCleave1H", &"v2/BlockParry", &"v2/Emote_WarCry"] \
-		or clip in [&"village/emote_cheer", &"village/death_fall_back", &"village/death_fall_forward"]
+		or clip in [&"village/emote_cheer", &"village/death_fall_back", &"village/death_fall_forward",
+			&"village/Roll", &"village/Jump", &"village/DoubleJump", &"village/AirAttack"]
 
 
 func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0,
@@ -783,6 +786,8 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 		var clip_len := clip_res.length if clip_res != null else 0.5
 		if anim_state == ChieftainCombat.JAVELIN_CAST:
 			dt *= clip_len / ChieftainCombat.JAVELIN_CAST_SECONDS
+		elif timed_attack_phase >= 0.0 and target_clip == &"village/AirAttack":
+			dt = maxf(0.0, clip_len * timed_attack_phase - _oneshot_elapsed)
 		elif timed_attack_phase >= 0.0 and target_clip == _attack_clip:
 			var timed := clip_len * ChieftainCombat.clip_phase(timed_attack_phase, attack_strike_phase())
 			dt = maxf(0.0, timed - _oneshot_elapsed)

@@ -18,6 +18,7 @@ const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const TutorialBeacon = preload("res://scripts/core/tutorial_beacon.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
+const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const TerrainFootsteps = preload("res://scripts/core/terrain_footsteps.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
@@ -72,6 +73,7 @@ var _blueprint_ghost: Node3D = null
 var _dash_timer: float = 0.0
 var _dash_cd: float = 0.0
 var _dash_dir: Vector3 = Vector3.ZERO
+var _foot_jumps := 0
 var _attack_cd: float = 0.0
 var _bow_drawing := false
 var _bow_release_queued := false
@@ -324,6 +326,7 @@ func reset_cooldowns() -> void:
 	_dash_timer = 0.0
 	_dash_cd = 0.0
 	_dash_dir = Vector3.ZERO
+	_foot_jumps = 0
 	_attack_cd = 0.0
 	_javelin_cd = 0.0
 	_blessing_cd = 0.0
@@ -353,6 +356,8 @@ func serialize() -> Dictionary:
 
 
 func restore_from_save(snapshot: Dictionary) -> void:
+	clear_foot_mobility()
+	_dash_cd = 0.0
 	_stop_auto_travel("")
 	_cancel_javelin_throw()
 	_blessing_cd = maxf(0.0, float(snapshot.get("blessing_cooldown", 0.0)))
@@ -479,9 +484,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_spectating_arena:
 				set_arena_spectate(false)
 			toggle_first_person()
-		elif kc == KEY_SPACE and not GameState.is_paused:
-			if not _try_take_off():
-				_try_dash()
+		elif kc == KEY_SPACE and is_mounted():
+			_try_take_off()
+		elif kc == Preferences.get_keybind("roll"):
+			_try_dash()
+		elif kc == Preferences.get_keybind("jump"):
+			_try_jump()
 		elif kc == Preferences.get_keybind("interact") and not GameState.is_paused:
 			_try_interact_or_harvest()
 		elif kc == Preferences.get_keybind("torch") and not GameState.is_paused:
@@ -498,7 +506,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				_try_inspect_clicked_unit(get_viewport().get_visible_rect().get_center() if _mouse_look_active else get_viewport().get_mouse_position(), false)
 		elif kc == Preferences.get_keybind("guard") and _can_use_melee() and not _chieftain_combat.active() and _javelin_time <= 0.0:
-			if not _chieftain_combat.windup and _dash_timer <= 0.0 and _chieftain_combat.begin_guard(_combat_facing()):
+			if not is_foot_airborne() and not _chieftain_combat.windup and _dash_timer <= 0.0 and _chieftain_combat.begin_guard(_combat_facing()):
 				cancel_camera_drag()
 				if not is_first_person and not is_mounted():
 					leader_unit.global_basis = _chieftain_combat.guard_basis
@@ -812,6 +820,8 @@ func _physics_process(delta: float) -> void:
 			_chieftain_combat.recover(delta)
 		elif sim_running:
 			_chieftain_combat.recover(delta)
+			if _foot_jumps > 0 or _dash_timer > 0.0:
+				gait = _move_leader(delta, false)
 			if is_mounted():
 				leader_unit._mount_steering.stop()
 				leader_unit.velocity = Vector3.ZERO
@@ -1038,9 +1048,10 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 		leader_unit.velocity.x = 0.0
 		leader_unit.velocity.z = 0.0
 	elif _dash_timer > 0.0:
-		_dash_timer -= delta
-		leader_unit.velocity.x = _dash_dir.x * spd * 2.6
-		leader_unit.velocity.z = _dash_dir.z * spd * 2.6
+		var burst := Mobility.ROLL_SPEED_MULT if _dash_timer > Mobility.ROLL_RECOVERY else 0.0
+		leader_unit.velocity.x = _dash_dir.x * spd * burst
+		leader_unit.velocity.z = _dash_dir.z * spd * burst
+		_dash_timer = maxf(0.0, _dash_timer - delta)
 	elif is_mounted():
 		leader_unit._mount_steering.drive(leader_unit, move_dir * spd, _mounted_animal.animal_type, delta)
 		if not is_first_person:
@@ -1057,14 +1068,15 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 
 	if is_first_person or (_mouse_look_active and not is_mounted() and not _chieftain_combat.windup
 			and not _chieftain_combat.active() and not _chieftain_combat.guarding and not _bow_drawing):
-		leader_unit.rotation.y = deg_to_rad(cam_yaw)
+		if is_first_person or _dash_timer <= 0.0:
+			leader_unit.rotation.y = deg_to_rad(cam_yaw)
 
-	if not leader_unit.is_on_floor():
-		leader_unit.velocity.y -= 24.0 * delta
+	if not leader_unit.is_on_floor() or _foot_jumps > 0:
+		leader_unit.velocity.y -= Mobility.GRAVITY * delta
 	else:
 		leader_unit.velocity.y = 0.0
 
-	if leader_unit.is_on_floor() and _dash_timer <= 0.0 and Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length_squared() < 0.0004:
+	if leader_unit.is_on_floor() and _foot_jumps == 0 and _dash_timer <= 0.0 and Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length_squared() < 0.0004:
 		leader_unit.velocity = Vector3.ZERO
 
 	var before := leader_unit.global_position
@@ -1080,6 +1092,8 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 		leader_unit.global_position.x = clampf(leader_unit.global_position.x, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 		leader_unit.global_position.z = clampf(leader_unit.global_position.z, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 
+	if leader_unit.is_on_floor():
+		_foot_jumps = 0
 	var gait := (leader_unit.global_position - before) / delta if delta > 0.0 else Vector3.ZERO
 	if is_mounted():
 		var moving := Vector2(gait.x, gait.z).length() >= MOUNT_IDLE_SPEED
@@ -1199,20 +1213,47 @@ func blueprint_placement_message() -> String:
 	return BuildMode.blueprint_placement_message(self)
 
 func _try_dash() -> void:
-	_cancel_hunting_bow()
-	if _dash_cd > 0.0 or leader_unit == null or leader_unit.is_staggered() or is_mounted():
+	if _dash_cd > 0.0 or not _can_use_melee() or is_mounted() or is_foot_airborne():
 		return
 	if not _chieftain_combat.spend(ChieftainCombat.DASH_COST):
 		return
+	_stop_auto_travel("rolled")
+	_cancel_hunting_bow()
 	_chieftain_combat.cancel()
 	_cancel_javelin_throw()
-	_dash_cd = 2.0 * PerkSystem.get_leader_dash_cd_mult(GameState.factions.get(0, {}))
-	_dash_timer = 0.20
-	var fwd := -leader_unit.global_transform.basis.z
-	fwd.y = 0.0
-	_dash_dir = fwd.normalized() if fwd.length() > 0.05 else Vector3.FORWARD
-	if is_first_person and _fp_viewmodel != null:
-		_fp_viewmodel.trigger_action("DASH", 0.24)
+	if _fp_viewmodel != null:
+		_fp_viewmodel.reset_pose()
+	_dash_cd = Mobility.ROLL_COOLDOWN * PerkSystem.get_leader_dash_cd_mult(GameState.factions.get(0, {}))
+	_dash_timer = Mobility.ROLL_DURATION
+	_dash_dir = _held_direction()
+	if _dash_dir.is_zero_approx():
+		_dash_dir = Mobility.flat_forward(leader_unit.global_basis)
+	leader_unit.is_crouching = false
+	if not is_first_person:
+		leader_unit.look_at(leader_unit.global_position + _dash_dir)
+
+
+func is_dodge_evading() -> bool:
+	return _dash_timer > Mobility.ROLL_DURATION - Mobility.EVADE_SECONDS
+
+
+func is_foot_airborne() -> bool:
+	return not is_mounted() and (_foot_jumps > 0 or not Mobility.grounded(leader_unit, _cave_expedition(), GameState.get_overhaul_navigation()))
+
+
+func _try_jump() -> void:
+	if not _can_use_melee() or is_mounted() or _dash_timer > 0.0 or _foot_jumps >= 2:
+		return
+	_foot_jumps = 2 if is_foot_airborne() else 1
+	_stop_auto_travel("jumped")
+	_chieftain_combat.end_guard()
+	leader_unit.is_crouching = false
+	leader_unit.velocity.y = Mobility.JUMP_SPEED if _foot_jumps == 1 else Mobility.AIR_JUMP_SPEED
+
+
+func clear_foot_mobility() -> void:
+	_foot_jumps = 0
+	_dash_timer = 0.0
 
 
 func recover_festival_stamina(amount: float) -> void:
@@ -1251,7 +1292,7 @@ func _begin_directional_attack(screen_pos: Vector2) -> void:
 	if weapon.get("id") == "HUNTING_BOW":
 		_begin_hunting_bow(_layout_a and is_first_person, screen_pos)
 		return
-	if _layout_a and is_first_person and _get_cleave_targets().is_empty() and not _aims_at_player_node() \
+	if _layout_a and is_first_person and not is_foot_airborne() and _get_cleave_targets().is_empty() and not _aims_at_player_node() \
 			and _try_inspect_aimed_unit():
 		return
 	if _attack_cd > 0.0 or _dash_timer > 0.0 or _javelin_time > 0.0 or _chieftain_combat.guarding or _chieftain_combat.windup or _chieftain_combat.active():
@@ -1346,19 +1387,25 @@ func _release_directional_attack() -> void:
 			_chieftain_combat.swing_basis = MountedCombat.saddle_facing(leader_unit, _chieftain_combat.swing_basis, _chieftain_combat.reach)
 	elif not is_first_person:
 		_chieftain_combat.swing_basis = MountedCombat.ground_facing(leader_unit, _chieftain_combat.swing_basis, _chieftain_combat)
+	if is_foot_airborne():
+		_chieftain_combat.aerial = true
+		_chieftain_combat.strike = ChieftainCombat.Strike.OVERHEAD
+		_chieftain_combat.swing_basis = Basis.looking_at(Mobility.flat_forward(_chieftain_combat.swing_basis))
+		_chieftain_combat.reach += Mobility.PLUNGE_EXTRA_REACH
 	var swing_time: float = _chieftain_combat.duration
 	var cooldown := float(weapon.get("cooldown_override", 0.48 * float(weapon.get("cooldown_mult", 1.0))))
 	cooldown *= leader_unit.wound_attack_cooldown_multiplier()
 	_attack_cd = maxf(swing_time, cooldown * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})))
 	GameState.tutorial_cleaved = true
 	_notify_tutorial_progress()
-	leader_unit.play_attack_animation(str(weapon.get("attack_anim", "LEADER_CLEAVE")), swing_time)
+	leader_unit.play_attack_animation("AIR_ATTACK" if _chieftain_combat.aerial else str(weapon.get("attack_anim", "LEADER_CLEAVE")), swing_time)
 	_play_sfx_3d("melee_swing", leader_unit.global_position, 0.08, 0.0)
 	var forward := -_chieftain_combat.swing_basis.z
+	var heavy: bool = weapon.get("id") != "UNARMED" and (weapon.get("attack_anim") == "HEAVY_SMASH" or _chieftain_combat.force >= 1.2)
 	for target: Node3D in GameState.spatial_index.query_units_in_radius(leader_unit.global_position, _chieftain_combat.reach + 0.8):
 		if (target != leader_unit and forward.dot(target.global_position - leader_unit.global_position) > 0.0
 				and ArenaRules.allows_attack(leader_unit, target) and _can_target_human(target)):
-			UnitCombatAI.prepare_melee_defense(target, leader_unit, swing_time * ChieftainCombat.CONTACT_END + 0.04)
+			UnitCombatAI.prepare_melee_defense(target, leader_unit, swing_time * ChieftainCombat.CONTACT_END + 0.04, heavy)
 
 
 func _update_chieftain_combat(delta: float) -> void:
@@ -1727,7 +1774,7 @@ func _mount_livestock(animal: Node3D, silent: bool = false) -> void:
 	_chieftain_combat.cancel()
 	_mounted_animal = animal
 	_reset_mount_audio()
-	_dash_timer = 0.0
+	clear_foot_mobility()
 	leader_unit.add_collision_exception_with(animal)
 	leader_unit.global_position = animal.global_position
 	leader_unit.rotation.y = deg_to_rad(cam_yaw) if is_first_person else animal.rotation.y

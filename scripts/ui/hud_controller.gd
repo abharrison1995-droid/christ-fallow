@@ -116,6 +116,7 @@ var _flight_label: Label
 var _leader_wound_readout: TextureRect
 var _blessing_label: Label = null
 var _javelin_label: Label
+var _mobility_label: Label
 
 var _drawer_panel: PanelContainer = null
 var _drawer_title: Label = null

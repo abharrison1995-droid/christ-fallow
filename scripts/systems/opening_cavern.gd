@@ -293,7 +293,7 @@ func _room_hint(interact: String) -> String:
 	if room == BOSS_ROOM and not boss_defeated:
 		if not boss_engaged():
 			return "Bone-Tooth guards his den. Step in to face him, or press [%s] at the threshold. Pillars break his charge and his line of sight." % interact
-		return "Bone-Tooth! Hold [%s] to guard his spear thrust, or raise it just as he strikes to parry. Step aside or dash ([Space]) from his shield bash. Strike while he recovers." % guard
+		return "Bone-Tooth! Hold [%s] to guard his spear thrust, or raise it just as he strikes to parry. Step aside or roll ([%s]) from his shield bash. Strike while he recovers." % [guard, Preferences.keybind_text("roll")]
 	return ""
 
 
@@ -1263,6 +1263,7 @@ func _bring_follower_out(near: Vector3) -> void:
 	if not is_cave_position(follower.global_position):
 		return
 	var spot := _find_safe_world_position(near + Basis(Vector3.UP, mouth_yaw) * Vector3(1.8, 0.0, 1.2))
+	Captive.clear_mobility(follower)
 	follower.global_position = spot
 	follower.set("velocity", Vector3.ZERO)
 	follower.set("hold_position", spot)

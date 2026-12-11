@@ -99,6 +99,31 @@ static func active_tell(actor: Node) -> String:
 	return str(MOVES[data["move"]]["label"]) if data.get("mode") == "windup" else ""
 
 
+static func is_recovering(actor: Node) -> bool:
+	var data: Dictionary = actor.get_meta(META, {})
+	return data.get("mode") == "recover"
+
+
+## The nearest escape direction from a live warning, for the combat AI's response to the final beat.
+static func mobility_escape(actor: Node3D, position: Vector3) -> Vector3:
+	var data: Dictionary = actor.get_meta(META, {})
+	if data.get("mode") != "windup" or float(data["timer"]) > 0.23:
+		return Vector3.ZERO
+	var spec: Dictionary = MOVES[data["move"]]
+	var end: Vector3 = data["destination"]
+	var start: Vector3 = data["start"] if spec["shape"] == "lane" else end
+	var here := Vector2(position.x, position.z)
+	var edge := Geometry2D.get_closest_point_to_segment(here, Vector2(start.x, start.z), Vector2(end.x, end.z))
+	var away := here - edge
+	if away.length() > float(spec["width"]) + 0.15:
+		return Vector3.ZERO
+	if away.length_squared() < 0.01:
+		away = Vector2(end.z - start.z, start.x - end.x).normalized()
+		if away.is_zero_approx():
+			away = Vector2.RIGHT
+	return Vector3(away.x, 0.0, away.y).normalized()
+
+
 static func busy(actor: Node) -> bool:
 	var data: Dictionary = actor.get_meta(META, {})
 	return not str(data.get("mode", "")).is_empty()
@@ -328,6 +353,8 @@ static func _attacker_faction(actor: Node) -> int:
 
 
 static func apply_hit(actor: Node3D, target: Node3D, damage: float, weapon: Dictionary, direction: Vector3) -> void:
+	if target.has_method("is_dodge_evading") and target.is_dodge_evading():
+		return
 	var controller: Node = GameState.player_controller
 	if is_instance_valid(controller) and controller.leader_unit == target:
 		damage *= controller.defend_melee(actor, {"point": target.global_position + Vector3.UP}, true)

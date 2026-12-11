@@ -6,6 +6,7 @@ extends RefCounted
 ## frames here: Follow walks the chieftain's trail, every other order stays put. OpeningCavern owns all state.
 
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
+const UnitCombatAI = preload("res://scripts/entities/unit_combat_ai.gd")
 const HumanUnitScript = preload("res://scripts/entities/human_unit.gd")
 
 const CAPTIVE_META := "opening_captive"
@@ -103,6 +104,9 @@ static func tick_bound(unit: Node, leader: Node3D, delta: float) -> void:
 static func tick_follower(cavern, unit: Node, leader: Node3D, delta: float) -> void:
 	if unit.get("is_dead") == true or not is_instance_valid(leader):
 		return
+	UnitCombatAI.tick_mobility_cooldowns(unit, delta)
+	if UnitCombatAI.advance_mobility(unit, delta):
+		return
 	unit.velocity = Vector3.ZERO
 	var order := int(unit.get("squad_order"))
 	var trail: Array = cavern._leader_trail
@@ -118,6 +122,8 @@ static func tick_follower(cavern, unit: Node, leader: Node3D, delta: float) -> v
 		if distance > SNAP_DISTANCE:
 			snap_behind(unit, leader)
 			trail.clear()
+		elif _react_to_threat(cavern, unit):
+			return
 		elif distance > HEEL_DISTANCE:
 			var goal := leader.global_position
 			if not cavern.has_line_of_sight(unit, leader):
@@ -145,6 +151,24 @@ static func tick_follower(cavern, unit: Node, leader: Node3D, delta: float) -> v
 		GameState.spatial_index.update_unit(unit)
 
 
+## Follow and Charge allow a reaction to a nearby fight while the follower stays on the cavern path.
+static func _react_to_threat(cavern, unit: CharacterBody3D) -> bool:
+	var target: Node3D
+	var distance := 8.0
+	for other: Node3D in GameState.spatial_index.query_units_in_radius(unit.global_position, distance):
+		var gap := unit.global_position.distance_to(other.global_position)
+		if (gap < distance and not other.is_dead and not other.is_wounded and GameState.is_hostile(unit.faction_id, other.faction_id)
+				and cavern.has_line_of_sight(unit, other)):
+			target = other
+			distance = gap
+	for animal: Node3D in GameState.spatial_index.query_wildlife_in_radius(unit.global_position, distance):
+		var gap := unit.global_position.distance_to(animal.global_position)
+		if gap < distance and animal.is_aggro and not animal.is_dead and cavern.has_line_of_sight(unit, animal):
+			target = animal
+			distance = gap
+	return target != null and UnitCombatAI.try_combat_mobility(unit, target)
+
+
 ## Puts a unit on walkable floor just behind the chieftain (or beside, or on his spot when walls are close).
 static func snap_behind(unit: Node, leader: Node3D) -> void:
 	var back := leader.global_transform.basis.z
@@ -166,12 +190,20 @@ static func place(unit: Node, point: Vector3) -> void:
 	var at := Layout.ORIGIN + Vector3(local.x, Layout.floor_y(Vector2(local.x, local.z)) + 0.04, local.z)
 	(unit as Node3D).global_position = at
 	unit.velocity = Vector3.ZERO
+	clear_mobility(unit)
 	unit.set("hold_position", at)
 	unit.set("travel_target", Vector3.ZERO)
 	if unit.has_meta("opening_hold_at"):
 		unit.set_meta("opening_hold_at", at)
 	if GameState.spatial_index != null and not is_captive(unit):
 		GameState.spatial_index.update_unit(unit as Node3D)
+
+
+static func clear_mobility(unit: Node) -> void:
+	unit._npc_jumps = 0
+	unit._npc_roll_remaining = 0.0
+	unit._npc_air_attack_age = -1.0
+	unit._npc_air_target = null
 
 
 static func _step(unit: Node, goal: Vector3, speed: float, delta: float) -> float:

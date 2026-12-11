@@ -215,7 +215,7 @@ Details the owner did not specify, decided here and open to change at playtest:
   - Rock rays decide his sight. Knockback and his own steps slide around the three den pillars and never carry him out of the den. His animation step sees no knockback, because HumanUnit's own knockback step clamps to the valley's bounds, far outside the cave.
 - **His pattern:** thrust, thrust, bash. Below 35% health it becomes thrust, bash, with shorter gaps.
   - **Spear thrust:** a 0.6 s tell with the spear drawn back to the shoulder, then the shared O18 spear swing played 1.45 times slower, for 12 damage. A held guard takes 35% of it. A guard raised just before contact parries it (or deflects it, blade on blade) and staggers him. Recovery is 1.05 s, or 1.6 s after a parry.
-  - **Shield bash:** a 0.75 s crouched coil, then a 1.7 m lunge behind a raised shield. It breaks a held guard: the guard drops, the Chieftain loses 40 stamina and staggers for 0.95 s, and takes 3 damage. Unguarded it hits for 8 with a chance of knockback. A dash or step aside makes it whiff into a 1.35 s recovery.
+  - **Shield bash:** a 0.75 s crouched coil, then a 1.7 m lunge behind a raised shield. It breaks a held guard: the guard drops, the Chieftain loses 40 stamina and staggers for 0.95 s, and takes 3 damage. Unguarded it hits for 8 with a chance of knockback. A dodge roll or step aside makes it whiff into a 1.35 s recovery. [Job 15b mobility](COMBAT_MOBILITY.md#job-15b-as-built)
   - **Stagger:** the first time he falls below 35% health he is stunned for 2.6 s, with a popup and a log line.
 - **Checkpoint and retry:**
   - Reaching the den sets the checkpoint at the den threshold, in the Den Approach, facing in.

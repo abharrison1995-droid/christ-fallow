@@ -12,13 +12,13 @@ const SAFE_OFFSETS := [Vector3.ZERO, Vector3(0, 0, 2.5), Vector3(3.5, 0, 0), Vec
 	Vector3(7.0, 0, 0), Vector3(-7.0, 0, 0)]
 
 
-## Moves the Chieftain to `at`, stops travel, attacks and dashes, and snaps the camera after it. A finite `face_yaw`
+## Moves the Chieftain to `at`, stops travel, attacks and foot mobility, and snaps the camera after it. A finite `face_yaw`
 ## turns the leader and the camera to that yaw.
 static func teleport(leader: Node3D, at: Vector3, controller: Node, face_yaw: float = INF) -> void:
 	if controller != null:
 		controller._stop_auto_travel("cave transition")
 		controller.interrupt_leader_attack()
-		controller._dash_timer = 0.0
+		controller.clear_foot_mobility()
 	leader.velocity = Vector3.ZERO
 	leader.global_position = at
 	if is_finite(face_yaw):
@@ -85,6 +85,15 @@ static func find_safe_world_position(origin: Vector3, search_camp_rings: bool) -
 				if world_position_is_safe(candidate):
 					return candidate
 	return nav.ground(camp)
+
+
+## Check the floor path and the rock ray before a fighter commits to a move.
+static func mobility_leg_is_clear(interior: Node, from: Vector3, to: Vector3) -> bool:
+	var steps := maxi(1, ceili(from.distance_to(to) / 0.25))
+	for step in range(1, steps + 1):
+		if not interior.is_valid_saved_actor_position(from.lerp(to, float(step) / steps)):
+			return false
+	return from.is_equal_approx(to) or interior.rock_hit(from + Vector3.UP * 0.55, to + Vector3.UP * 0.55).is_empty()
 
 
 ## Plays a positional cue through the SoundManager autoload when it is present.

@@ -86,7 +86,7 @@ const PERK_DEFINITIONS := {
 		"max_rank": 2,
 		"min_level": 3,
 		"requires": "PRIMAL_VIGOR",
-		"desc": "Tribe-wide +10%/+20% Move Speed and +20%/+40% Gather & Craft speed; Leader Dash cooldown -30%/-50%.",
+		"desc": "Tribe-wide +10%/+20% Move Speed and +20%/+40% Gather & Craft speed; Chieftain roll cooldown -30%/-50%.",
 	},
 	"DIVINE_CONDUIT": {
 		"branch": "MIGHT",

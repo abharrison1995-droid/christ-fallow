@@ -16,6 +16,10 @@ const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const WildBands = preload("res://scripts/core/wild_bands.gd")
 const WildActivity = preload("res://scripts/entities/wild_band_activity.gd")
+const Boss = preload("res://scripts/core/boss_mechanics.gd")
+const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
+const Mobility = preload("res://scripts/entities/combat_mobility.gd")
+const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
@@ -23,6 +27,9 @@ const RALLY_BLOCKED_SLOT_RANGE := 5.0
 const NPC_STAMINA_MAX := 100.0
 const NPC_STAMINA_REGEN := 13.0
 const RANGED_KITE_SPEED_MULT := 0.55
+const NPC_ROLL_SPEED := 10.5
+const NPC_JUMP_SPEED := 4.8
+const NPC_PLUNGE_SECONDS := 0.36
 
 
 static func _npc_exertion(unit: Node, cost: float) -> float:
@@ -491,6 +498,8 @@ static func engage_target(u: Node, target: Node) -> void:
 	if GameState.is_arena_bout_active() and not ArenaRules.allows_attack(u, target):
 		return
 	var u_body := u as CharacterBody3D
+	if try_combat_mobility(u_body, target as Node3D):
+		return
 	if u._npc_melee_swing != null or u._ranged_aim_remaining > 0.0:
 		u_body.velocity.x = 0.0
 		u_body.velocity.z = 0.0
@@ -600,6 +609,150 @@ static func engage_target(u: Node, target: Node) -> void:
 			u_body.velocity.z = 0.0
 
 
+static func mobility_active(u: Node) -> bool:
+	return u._npc_roll_remaining > 0.0 or u._npc_jumps > 0 or u._npc_air_attack_age >= 0.0
+
+
+static func tick_mobility_cooldowns(u: Node, delta: float) -> void:
+	u._npc_roll_cd = maxf(0.0, u._npc_roll_cd - delta)
+	u._npc_jump_cd = maxf(0.0, u._npc_jump_cd - delta)
+
+
+static func try_combat_mobility(u: CharacterBody3D, target: Node3D) -> bool:
+	if not is_instance_valid(target) or target.get("is_dead") == true or not ArenaRules.allows_attack(u, target):
+		return false
+	var warning := Boss.mobility_escape(target, u.global_position)
+	var shooting: bool = target.get("_ranged_aim_target") == u and float(target.get("_ranged_aim_remaining")) <= 0.22
+	if (warning != Vector3.ZERO or shooting) and try_dodge_roll(u, target, warning if not shooting else Vector3.ZERO):
+		return true
+	var offset := target.global_position - u.global_position
+	var gap := Vector2(offset.x, offset.z).length()
+	var reach := minf(float(u.attack_range), 3.2)
+	if (u._npc_jump_cd > 0.0 or u._attack_cd > 0.0 or u.is_ranged_weapon or u._npc_stamina < 18.0
+			or gap <= reach + 0.30 or gap > reach + 2.1 or absf(offset.y) > 0.6
+			or not (target.get("is_ranged_weapon") == true or Boss.is_recovering(target))
+			or not TacticalCombat.can_start_mobility(u)):
+		return false
+	var direction := Vector3(offset.x, 0.0, offset.z).normalized()
+	var landing := u.global_position + direction * (gap - reach * 0.65)
+	if not TacticalCombat.mobility_destination_is_clear(u, landing) \
+			or not Boss.line_clear(u, u.global_position + Vector3.UP, target.global_position + Vector3.UP, target):
+		return false
+	u._npc_air_target = target
+	u._npc_mobility_dir = direction
+	u._npc_jumps = 1
+	u._npc_air_time = 0.0
+	u._npc_jump_cd = Mobility.NPC_JUMP_COOLDOWN
+	u.is_crouching = false
+	u.velocity.y = Mobility.JUMP_SPEED
+	u._face_point(target.global_position)
+	return true
+
+
+static func try_dodge_roll(u: CharacterBody3D, threat: Node3D, escape: Vector3 = Vector3.ZERO) -> bool:
+	if u._npc_roll_cd > 0.0 or u._npc_stamina < ChieftainCombat.DASH_COST or not TacticalCombat.can_start_mobility(u):
+		return false
+	var direction := TacticalCombat.roll_direction(u, threat,
+		NPC_ROLL_SPEED * (Mobility.ROLL_DURATION - Mobility.ROLL_RECOVERY), escape)
+	if direction.is_zero_approx():
+		return false
+	_npc_exertion(u, ChieftainCombat.DASH_COST)
+	u._npc_roll_cd = Mobility.ROLL_COOLDOWN
+	u._npc_roll_remaining = Mobility.ROLL_DURATION
+	u._npc_mobility_dir = direction
+	u.is_crouching = false
+	u._face_point(u.global_position + direction)
+	return true
+
+
+static func advance_mobility(u: CharacterBody3D, delta: float) -> bool:
+	if not mobility_active(u):
+		return false
+	var target: Node3D = u._npc_air_target if is_instance_valid(u._npc_air_target) else null
+	var horizontal := Vector3.ZERO
+	if u._npc_roll_remaining > 0.0:
+		if u._npc_roll_remaining > Mobility.ROLL_RECOVERY:
+			horizontal = u._npc_mobility_dir * NPC_ROLL_SPEED
+		u._npc_roll_remaining = maxf(0.0, u._npc_roll_remaining - delta)
+	elif u._npc_jumps > 0:
+		u._npc_air_time += delta
+		if is_instance_valid(target) and target.get("is_dead") != true and not u.is_staggered():
+			var forward := (target.global_position - u.global_position) * Vector3(1, 0, 1)
+			if forward.length() > 1.35:
+				horizontal = u._npc_mobility_dir * NPC_JUMP_SPEED
+			if u._npc_jumps == 1 and u._npc_air_time >= 0.19 and forward.length() > 1.75 \
+					and TacticalCombat.mobility_destination_is_clear(u, u.global_position + horizontal * 0.35):
+				u._npc_jumps = 2
+				u.velocity.y = Mobility.AIR_JUMP_SPEED
+			u._face_point(target.global_position)
+		if u.is_staggered():
+			horizontal = Vector3.ZERO
+	if not horizontal.is_zero_approx() and not TacticalCombat.mobility_destination_is_clear(u, u.global_position + horizontal * delta):
+		horizontal = Vector3.ZERO
+	u.velocity.x = horizontal.x
+	u.velocity.z = horizontal.z
+	u.velocity.y -= Mobility.GRAVITY * delta
+	# Use the capsule for vertical and dynamic contact. Roll and plunge legs cannot slide around a rejected edge.
+	var from := u.global_position
+	if GameState.interior_at(from) == null:
+		u.move_on_ground(delta)
+	else:
+		u.move_and_slide()
+	if not horizontal.is_zero_approx() and not TacticalCombat.mobility_destination_is_clear(u, from):
+		u.global_position.x = from.x
+		u.global_position.z = from.z
+	if u.is_on_floor() and u._npc_jumps > 0:
+		u._npc_jumps = 0
+	if u._npc_jumps > 0 and u.velocity.y <= 0.0 and u._npc_air_attack_age < 0.0 and is_instance_valid(target) \
+			and not u.is_staggered() and u.global_position.distance_to(target.global_position) < 2.7:
+		u._npc_air_attack_age = 0.0
+		u._npc_air_hit = false
+		_npc_exertion(u, 18.0)
+		u._attack_cd = maxf(u._attack_cd, u.attack_cooldown_max)
+		u.play_attack_animation("AIR_ATTACK", NPC_PLUNGE_SECONDS)
+		_play_sfx_3d("melee_swing", u.global_position)
+	if u._npc_air_attack_age >= 0.0:
+		_advance_npc_plunge(u, target, delta)
+	if u._npc_jumps == 0 and u._npc_air_attack_age < 0.0:
+		u._npc_air_target = null
+	u._update_procedural_animation(delta)
+	GameState.spatial_index.update_unit(u)
+	return true
+
+
+static func _advance_npc_plunge(u: CharacterBody3D, target: Node3D, delta: float) -> void:
+	u._npc_air_attack_age += delta
+	if u._npc_air_attack_age >= NPC_PLUNGE_SECONDS:
+		u._npc_air_attack_age = -1.0
+		u._npc_air_target = null
+		return
+	if (u._npc_air_hit or u._npc_air_attack_age < 0.07 or u._npc_air_attack_age > 0.25
+			or not ArenaRules.allows_attack(u, target) or target.get("is_dead") == true or target.get("is_wounded") == true
+			or (target.has_method("is_dodge_evading") and target.is_dodge_evading())):
+		return
+	var origin := MountedCombat.chest_point(u)
+	var sweep := inverse_lerp(0.07, 0.25, u._npc_air_attack_age)
+	var reach := clampf(u.attack_range, 1.7, 2.6) + Mobility.PLUNGE_EXTRA_REACH
+	var blade := Mobility.plunge_blade(origin, u.global_basis, reach, sweep)
+	var contact: Dictionary
+	if target.has_method("projectile_contact"):
+		contact = target.projectile_contact(blade[0], blade[1])
+	elif is_instance_valid(target.get("_skinned_trial")):
+		contact = target._skinned_trial.resolve_body_contact(blade[0], blade[1], 0.09)
+	elif target.has_method("projectile_aim_point"):
+		var point: Variant = ProjectileImpact.sphere_contact(blade[0], blade[1], target.projectile_aim_point(), 0.50)
+		if point is Vector3:
+			contact = {"point": point, "zone": GameData.HitZone.TORSO}
+	if contact.is_empty() or not Boss.line_clear(u, origin, contact["point"], target):
+		return
+	u._npc_air_hit = true
+	contact["direction"] = blade[1] - blade[0]
+	var weapon := _unit_weapon_def(u)
+	var damage := resolve_melee_defense(target, u, u.attack_damage, weapon, false)
+	if damage > 0.0:
+		apply_melee_damage(u, target, damage, u.faction_id, weapon, false, -2.0, contact)
+
+
 static func engage_building(u: Node, b: Node) -> void:
 	if not is_instance_valid(u) or not ArenaRules.allows_attack(u, b):
 		return
@@ -698,7 +851,7 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 				swing.clip_speed = swing_speed
 				swing.duration /= swing_speed
 				anim_dur = swing.duration
-				prepare_melee_defense(target, u3d, swing.defense_window())
+				prepare_melee_defense(target, u3d, swing.defense_window(), heavy)
 		u.play_attack_animation("", anim_dur)
 		if not heavy:
 			_play_sfx_3d("melee_swing", u3d.global_position, 0.08, -2.0)
@@ -736,7 +889,7 @@ static func _faces_attacker(defender: Node3D, attacker: Node3D) -> bool:
 	return -defender.global_basis.z.dot(direction.normalized()) >= 0.45
 
 
-static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: float) -> void:
+static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: float, heavy: bool = false) -> void:
 	if (not defender.has_method("get_equipped_weapon_id") or defender.is_player_controlled or not defender.is_physics_processing()
 			or defender.role != GameData.Role.WARRIOR or defender.is_ranged_weapon or defender.is_wounded
 			or defender.is_staggered() or defender.is_out_of_commission() or defender._npc_melee_swing != null
@@ -744,6 +897,8 @@ static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: 
 			or defender._npc_guard_remaining > 0.0 or not _faces_attacker(defender, attacker)):
 		return
 	if defender.faction_id == 0 and defender.squad_order == GameData.SquadOrder.RETREAT:
+		return
+	if heavy and _faces_attacker(defender, attacker) and try_dodge_roll(defender as CharacterBody3D, attacker):
 		return
 	var roll := randf()
 	var stance := NpcMeleeSwing.defense_for_roll(defender.melee_rank, roll)
@@ -773,6 +928,8 @@ static func resolve_melee_defense(defender: Node3D, attacker: Node3D, damage: fl
 
 
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float, contact: Dictionary = {}) -> void:
+	if target.has_method("is_dodge_evading") and target.is_dodge_evading():
+		return
 	var momentum := MountedCombat.momentum(attacker, _strike_direction(attacker, target, contact), weapon)
 	damage *= momentum
 	weapon = MountedCombat.with_knockback(weapon, momentum)

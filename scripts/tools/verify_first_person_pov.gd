@@ -336,16 +336,24 @@ func _run() -> void:
 		foe1.queue_free()
 	await physics_frames(2)
 
-	# Verify WORK, DASH, BLESSING viewmodel animations update pivot transforms cleanly
+	# Check the work pose, live dodge-roll input and blessing pose.
 	var rest_r: Vector3 = pc._fp_viewmodel._right_pivot.position
+	var rest_l: Vector3 = pc._fp_viewmodel._left_pivot.position
 	pc._fp_viewmodel.trigger_action("WORK", 0.30)
 	await physics_frames(4)
 	check(pc._fp_viewmodel._tool_mount.visible and not pc._fp_viewmodel._spear_mount.visible and pc._fp_viewmodel._right_pivot.position != rest_r,
 		"First-Person WORK action swaps spear for mallet and animates strike")
-	pc._fp_viewmodel.trigger_action("DASH", 0.24)
-	await physics_frames(4)
-	check(pc._fp_viewmodel._right_pivot.position.z < rest_r.z - 0.04,
-		"First-Person DASH action tucks arms forward during dash")
+	var roll_origin: Vector3 = leader.global_position
+	if is_instance_valid(hud._inspector_panel):
+		hud._inspector_panel.close()
+	pc.recover_festival_stamina(26.0)
+	key(KEY_SPACE)
+	await physics_frames(10)
+	check(pc.is_dodge_evading() and pc._fp_viewmodel._right_pivot.position.y < rest_r.y - 0.05
+		and pc._fp_viewmodel._left_pivot.position.y < rest_l.y - 0.04 and absf(pc.camera.global_rotation.z) > 0.04, "Space tucks the first-person arms and dips the camera during a dodge roll")
+	await physics_frames(17)
+	_teleport_unit(leader, roll_origin)
+	leader.velocity = Vector3.ZERO
 	pc._fp_viewmodel.trigger_action("BLESSING", 0.40)
 	await physics_frames(6)
 	check(pc._fp_viewmodel._right_pivot.position.y > rest_r.y + 0.04 and pc._fp_viewmodel._left_pivot.position.y > pc._fp_viewmodel._REST_LEFT_POS.y + 0.04,

@@ -372,7 +372,7 @@ static func play_attack_animation(unit: CharacterBody3D, anim_name: String = "",
 	unit._animator.trigger_attack(eff_anim, duration)
 	if unit._skinned_trial != null:
 		_set_trial_visible(unit, true)
-		if eff_anim == ChieftainCombat.JAVELIN_CAST:
+		if eff_anim in [ChieftainCombat.JAVELIN_CAST, "AIR_ATTACK"]:
 			unit._skinned_trial.restart_clip(unit._skinned_trial._resolve_clip(eff_anim))
 		elif eff_anim == "TOOL_SWING" or eff_anim.begins_with("WORK_"):
 			unit._skinned_trial.restart_clip(&"Work")
@@ -740,8 +740,12 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			play_attack_animation(unit, "", unit._swing_duration)
 		unit._swing_timer = maxf(0.0, unit._swing_timer - delta)
 
+	var player: Node = GameState.player_controller
+	var player_pose: bool = unit.is_player_controlled and is_instance_valid(player) and player.leader_unit == unit
+	var rolling: bool = player._dash_timer > 0.0 if player_pose else unit._npc_roll_remaining > 0.0
+	var jumps: int = player._foot_jumps if player_pose else unit._npc_jumps
 	if unit._first_person_hidden:
-		if unit.bow_draw_ratio >= 0.0 or unit._animator.is_attacking() or unit._animator.is_taking_damage() or unit._is_working_this_frame or horiz_speed > 0.15 or unit._mounted:
+		if rolling or jumps > 0 or unit.bow_draw_ratio >= 0.0 or unit._animator.is_attacking() or unit._animator.is_taking_damage() or unit._is_working_this_frame or horiz_speed > 0.15 or unit._mounted:
 			unit._fp_anim_idle_time = 0.0
 		elif unit._fp_anim_idle_time >= 0.24:
 			return
@@ -752,7 +756,6 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	var cdef: Dictionary = unit._get_class_def()
 	var resting_arms: bool = unit._mounted and not unit.airborne and not unit._animator.is_attacking() \
 		and unit._ranged_aim_remaining <= 0.0 and unit._npc_guard_remaining <= 0.0
-	var player: Node = GameState.player_controller
 	if resting_arms and unit.is_player_controlled and is_instance_valid(player) and player.leader_unit == unit:
 		var combat: RefCounted = player._chieftain_combat
 		resting_arms = not combat.guarding and not combat.windup and not combat.active()
@@ -782,6 +785,8 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	var anim_state := "IDLE"
 	if unit._stun_remaining > 0.0:
 		anim_state = "STUNNED"
+	elif rolling:
+		anim_state = "ROLL"
 	elif unit._animator.is_taking_damage() and (unit._skinned_hit_priority or not unit._animator.is_attacking()):
 		anim_state = "DAMAGE_HEAVY"
 	elif unit._ranged_aim_remaining > 0.0:
@@ -802,6 +807,8 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 				anim_state = str(GameData.WEAPON_DEFS[eff_wid].get("attack_anim", cdef.get("attack_anim", "TOOL_SWING")))
 			else:
 				anim_state = str(cdef.get("attack_anim", "TOOL_SWING"))
+	elif jumps > 0:
+		anim_state = "DOUBLE_JUMP" if jumps == 2 else "JUMP"
 	elif unit._npc_guard_remaining > 0.0:
 		anim_state = "NPC_GUARD"
 	elif unit._is_working_this_frame:

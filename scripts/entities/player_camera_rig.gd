@@ -3,6 +3,7 @@ extends RefCounted
 
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
+const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const COMBAT_SHOULDER_M := 0.85
 
 
@@ -116,7 +117,8 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		if not reduced_motion and not mounted and speed_ratio > 0.05:
 			controller._fp_bob_time += delta * lerpf(6.5, 11.0, clampf(speed_ratio, 0.0, 1.5))
 			bob_y = sin(controller._fp_bob_time) * 0.045 * minf(speed_ratio, 1.3)
-		var eye_h: float = leader_unit.get_eye_height()
+		var roll: float = sin(PI * clampf(controller._dash_timer / Mobility.ROLL_DURATION, 0.0, 1.0))
+		var eye_h: float = leader_unit.get_eye_height() - roll * (0.16 if reduced_motion else 0.55)
 		var fwd_offset := -0.24 if mounted else 0.14
 		if mounted:
 			var eye: Vector3 = controller._mounted_animal.mount_profile.get("fp_eye", Vector3.ZERO)
@@ -133,12 +135,14 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		camera.look_at(eye_pos + look_dir, Vector3.UP)
 		if airborne:
 			camera.rotate_object_local(Vector3.BACK, controller._mounted_animal.flight.camera_roll())
+		elif roll > 0.0 and not reduced_motion:
+			camera.rotate_object_local(Vector3.BACK, roll * 0.13)
 		if fp_viewmodel.has_stale_gear(leader_unit):
 			fp_viewmodel.setup_for_leader(leader_unit)
 			fp_viewmodel.set_torch_lit(in_cave and cave.torch_lit == true)
 		fp_viewmodel.show()
 		fp_viewmodel.update_viewmodel(delta, 0.0 if airborne else speed_ratio, mounted, controller.is_javelin_held(), reduced_motion,
-			controller._chieftain_combat, airborne)
+			controller._chieftain_combat, airborne, roll)
 		fp_viewmodel.pose_hunting_bow(-1.0 if airborne else leader_unit.bow_draw_ratio,
 			leader_unit.bow_recoil_time / FirstPersonViewmodel.BowPose.RECOIL_SECONDS)
 		return

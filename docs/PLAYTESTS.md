@@ -69,7 +69,7 @@ In the valley, walk past the settlement, a gather site, a mount and a rival lead
 
 **Covers:** Job 15a (bosses beyond the cave), Job 15b (dodge roll, double jump, air attacks, NPC parity).
 
-1. Roll, jump, double jump and attack from the air in both views. Check the roll cooldown.
+1. Roll with **Space**. Press **Alt** to jump and **Alt** again in the air. Release a melee swing in the air. Try both views and check the roll cooldown in the HUD.
 2. Fight a Regional Apex, a Winter Rare Alpha, the Hollow Jaw Shrine Guardian and an Arena champion. Watch for AoE slams, leap slams, ranged throws and charges, each with its ground warning.
 3. Start a fight between your warriors and hostile tribesmen and watch them roll, jump and strike from the air.
 
@@ -136,6 +136,7 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Job 15: the Waking Hollow integration | Keep the short chase boom and opened-up nook ceiling, faceted den pillars, stronger room tints and the cave-rumble to valley-music hand-off. After a refusal, show the route out and allow a return to Brok before the seal. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
 | Job 15 §5: the captive's voice clip | Use the provisional offline OGG reading for Brok. Judge the delivery against the Chieftain takes during playtest C. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
 | Job 15a: boss phases and attacks | Use 65% and 30% HP transitions, the species-specific move sets, and the existing close-range thrust and bash lesson for Bone-Tooth. Judge the visibility of the rings and lanes, phase cadence and recovery windows. [Review](reviews/JOB_15A_BOSS_MECHANICS_REVIEW.md) | 3, 7 |
+| Job 15b: roll, jump and NPC mobility | Use Space to roll and Alt to jump, with both keys rebindable. Keep the 2 s base cooldown, 26 stamina cost, 0.24 s evasion, reduced-motion eye dip and one additional jump. Try the archer counter, boss recovery and plunge timing in the cave and valley. [Review](reviews/JOB_15B_COMBAT_MOBILITY_REVIEW.md) | 3, 7 |
 | Job 8: the band-crossing frame target | Accept the miss as a baseline exception: `d92ac9e` and Job 8 both exceed 16.7 ms on 38 of 180 frames | 8 |
 | Job 9: band-life rates | As built: a refill every 2 to 3 days, a band level every 6 days, a 3% nightly rival takeover within 450 m, a 2.5% nightly neighbour takeover within 400 m, and re-forming after 7 days | 8 |
 | Job 12: the Peaksmen look | **As built**: tall and upright (height 1.06, no hunch), slate hair with frost streaks, white fur headbands and ruffs, frost-marked cheeks and a cold grey-brown skin, against the Cave-Kin's stooped, dark-maned look. Six bodies, five portraits and a Peaksman Chieftain in the creator. [Review](reviews/JOB_12_PEAKSMEN_LOOK_REVIEW.md) | 1 |

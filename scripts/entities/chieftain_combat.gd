@@ -3,6 +3,8 @@ extends RefCounted
 
 enum Strike { THRUST, SIDE, OVERHEAD, RISING }
 
+const Mobility = preload("res://scripts/entities/combat_mobility.gd")
+
 const MAX_STAMINA := 100.0
 const DASH_COST := 26.0
 const SPRINT_DRAIN := 18.0
@@ -54,6 +56,7 @@ var impact_strength := 1.0
 var guard_impact_kind := ""
 var guard_impact_age := INF
 var contact_closed := false
+var aerial := false
 ## How far the weapon was cocked when the attack released, so the strike continues from the held pose.
 var released_cock := 0.0
 var hitstop_remaining := 0.0
@@ -174,6 +177,7 @@ func active() -> bool:
 
 func finish_swing() -> void:
 	duration = 0.0
+	aerial = false
 	blade.clear()
 	hit_ids.clear()
 	contact_closed = false
@@ -276,6 +280,8 @@ func guard_recoil() -> float:
 func sample_blade(origin: Vector3, t: float) -> PackedVector3Array:
 	var direction := Vector3.FORWARD
 	var sweep := clampf(inverse_lerp(CONTACT_START, CONTACT_END, t), 0.0, 1.0)
+	if aerial:
+		return Mobility.plunge_blade(origin, swing_basis, reach, sweep)
 	var extension := reach
 	var arc_scale := 0.62 if weapon.get("id") == "UNARMED" else 1.0
 	match strike:

@@ -67,7 +67,8 @@ static func sweep_chieftain_weapon(p, origin: Vector3, before: PackedVector3Arra
 	for target: Node3D in GameState.spatial_index.query_buildings_in_radius(origin, reach):
 		if target.hp > 0.0 and GameState.is_hostile(0, target.faction_id):
 			try_swing_contact(p, target, origin, before, blade)
-	sweep_harvest_nodes(p, origin, before, blade)
+	if not chieftain_combat.aerial:
+		sweep_harvest_nodes(p, origin, before, blade)
 
 
 ## Swing harvesting, a sibling of the combat sweep: the blade or fist strikes a player tree or rock through its
@@ -169,7 +170,7 @@ static func try_swing_contact(p, target: Node3D, origin: Vector3, previous: Pack
 	var leader_unit: CharacterBody3D = p.leader_unit if is_instance_valid(p.leader_unit) else null
 	var combat := chieftain_combat
 	var id := target.get_instance_id()
-	if combat.hit_ids.has(id):
+	if combat.hit_ids.has(id) or (target.has_method("is_dodge_evading") and target.is_dodge_evading()):
 		return
 	var contact := swing_contact(p, target, previous, current)
 	if contact.is_empty():
@@ -185,7 +186,11 @@ static func try_swing_contact(p, target: Node3D, origin: Vector3, previous: Pack
 			contact = mount_contact
 	elif rider != null and combat.hit_ids.has(rider.get_instance_id()):
 		return
-	var query := PhysicsRayQueryParameters3D.create(origin, contact["point"], 1, [leader_unit.get_rid()])
+	var obstacle_mask := 1
+	var cave: Node = GameState.active_interior()
+	if combat.aerial and is_instance_valid(cave) and cave.is_cave_position(origin):
+		obstacle_mask |= 2
+	var query := PhysicsRayQueryParameters3D.create(origin, contact["point"], obstacle_mask, [leader_unit.get_rid()])
 	var obstacle := leader_unit.get_world_3d().direct_space_state.intersect_ray(query)
 	if not obstacle.is_empty() and obstacle.get("collider") != target and (rider == null or obstacle.get("collider") != rider):
 		return

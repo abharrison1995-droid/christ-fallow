@@ -332,7 +332,7 @@ static func start_attack(cavern, unit: Node, attack: String) -> void:
 		cavern._play_sfx("guard_block", unit.global_position, 0.04, -3.0)
 		if data["told_bash"] != true:
 			data["told_bash"] = true
-			GameState.push_log("Bone-Tooth crouches behind his shield to charge. A held guard will not stop a bash: step aside or dash with [Space].", "warning")
+			GameState.push_log("Bone-Tooth crouches behind his shield to charge. A held guard will not stop a bash: step aside or roll with [%s]." % Preferences.keybind_text("roll"), "warning")
 	else:
 		data["phase"] = "THRUST_TELL"
 		data["timer"] = THRUST_TELL
@@ -461,7 +461,7 @@ static func _tick_lunge(cavern, unit: Node, data: Dictionary, leader: CharacterB
 		var toward: Vector3 = leader.global_position - unit.global_position
 		toward.y = 0.0
 		if toward.length() <= BASH_REACH and toward.normalized().dot(direction) >= 0.4 and not _leader_down(leader) \
-				and cavern.has_line_of_sight(unit, leader):
+				and not leader.is_dodge_evading() and cavern.has_line_of_sight(unit, leader):
 			_land_bash(cavern, unit, data, leader, toward.normalized())
 	if float(data["timer"]) > 0.0:
 		return
@@ -495,7 +495,7 @@ static func _land_bash(cavern, unit: Node, data: Dictionary, leader: CharacterBo
 		CombatVFX.spawn_damage_popup(leader, "GUARD BREAK!", BASH_COLOR, 1.2, 1.8)
 		if data["told_break"] != true:
 			data["told_break"] = true
-			GameState.push_log("The bash smashes through your guard! Holding guard will not stop it: step aside or dash with [Space].", "warning")
+			GameState.push_log("The bash smashes through your guard! Holding guard will not stop it: step aside or roll with [%s]." % Preferences.keybind_text("roll"), "warning")
 		var weapon := BASH_WEAPON.duplicate()
 		weapon["knockback_chance"] = 0.0
 		_hurt_leader(cavern, unit, leader, BASH_GUARD_BREAK_DAMAGE, weapon, contact)
@@ -508,7 +508,7 @@ static func _land_bash(cavern, unit: Node, data: Dictionary, leader: CharacterBo
 ## Bone-Tooth never kills the Chieftain: a blow that would wakes them at the den threshold for a clean retry.
 static func _hurt_leader(cavern, unit: Node, leader: CharacterBody3D, damage: float, weapon: Dictionary, contact: Dictionary) -> void:
 	GameState.notify_combat_audio(14.0)
-	if damage <= 0.0:
+	if damage <= 0.0 or leader.is_dodge_evading():
 		return
 	if float(leader.hp) - damage <= 1.0:
 		cavern.on_chieftain_bested()

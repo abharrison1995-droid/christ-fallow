@@ -3,6 +3,8 @@ extends RefCounted
 
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const Mobility = preload("res://scripts/entities/combat_mobility.gd")
+const InteriorCommon = preload("res://scripts/systems/cave_interior_common.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
 
 const FIDELITY_RADIUS := 25.0
@@ -77,6 +79,41 @@ static func in_fidelity_radius(unit: Node3D, target: Node3D = null) -> bool:
 	if is_instance_valid(target) and target.global_position.distance_squared_to(lpos) <= FIDELITY_RADIUS_SQ:
 		return true
 	return false
+
+
+static func can_start_mobility(unit: CharacterBody3D) -> bool:
+	return (unit.is_physics_processing() and in_fidelity_radius(unit) and unit.role == GameData.Role.WARRIOR
+		and not unit.is_player_controlled and not unit._mounted and not unit.is_child
+		and not unit.is_out_of_commission() and not unit.is_staggered() and not unit.has_meta("opening_boss")
+		and unit._npc_jumps == 0 and unit._npc_roll_remaining == 0.0 and unit._npc_air_attack_age < 0.0
+		and unit._npc_melee_swing == null and unit._ranged_aim_remaining <= 0.0 and unit._npc_guard_remaining <= 0.0
+		and unit._knockback_vel.length_squared() < 0.04 and unit.squad_order != GameData.SquadOrder.RETREAT
+		and Mobility.grounded(unit, GameState.active_interior(), GameState.get_overhaul_navigation()))
+
+
+static func roll_direction(unit: CharacterBody3D, threat: Node3D, travel: float, escape: Vector3 = Vector3.ZERO) -> Vector3:
+	var back := (unit.global_position - threat.global_position) * Vector3(1, 0, 1)
+	back = back.normalized() if back.length_squared() > 0.01 else Mobility.flat_forward(unit.global_basis)
+	var lateral := back.cross(Vector3.UP) * (1.0 if int(unit.unit_id) % 2 == 0 else -1.0)
+	var first := escape if not escape.is_zero_approx() else (back + lateral).normalized()
+	for direction: Vector3 in [first, (back - lateral).normalized(), lateral, -lateral, back]:
+		var motion := direction * travel
+		if mobility_destination_is_clear(unit, unit.global_position + motion) and not unit.test_move(unit.global_transform, motion):
+			return direction
+	return Vector3.ZERO
+
+
+static func mobility_destination_is_clear(unit: CharacterBody3D, destination: Vector3) -> bool:
+	if ArenaRules.is_in_bout(unit):
+		var center: Vector3 = GameState.arena_bout.get("arena_pos", Vector3.INF)
+		if Vector2(destination.x - center.x, destination.z - center.z).length() > ArenaRules.PIT_LEASH_RADIUS:
+			return false
+	var from := unit.global_position
+	var cave: Node = GameState.active_interior()
+	if is_instance_valid(cave) and cave.is_cave_position(from):
+		return InteriorCommon.mobility_leg_is_clear(cave, from, destination)
+	var nav := GameState.get_overhaul_navigation()
+	return nav != null and nav.can_traverse(from, destination) and InteriorCommon.world_position_is_safe(destination)
 
 
 static func has_shield(unit: Node) -> bool:

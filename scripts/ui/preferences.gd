@@ -14,6 +14,8 @@ const DEFAULTS := {
 
 const DEFAULT_KEYBINDS := {
 	"sprint_gallop": KEY_SHIFT,
+	"roll": KEY_SPACE,
+	"jump": KEY_ALT,
 	"interact": KEY_E,
 	"torch": KEY_L,
 	"crouch": KEY_CTRL,
@@ -47,6 +49,8 @@ const DEFAULT_KEYBINDS := {
 
 const KEYBIND_ORDER := [
 	["sprint_gallop", "Sprint / Gallop (Hold)"],
+	["roll", "Dodge Roll"],
+	["jump", "Jump / Double Jump"],
 	["interact", "Interact / Harvest / Sleep / Recruit"],
 	["torch", "Toggle Cave Torch"],
 	["crouch", "Stealth Crouch Toggle"],
@@ -95,6 +99,8 @@ func _ready() -> void:
 				_keybinds[action] = int(kc)
 	_resolve_binding("combat_look", [KEY_J, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("torch", [KEY_L, KEY_J, KEY_O, KEY_U, KEY_Y])
+	_resolve_binding("roll", [KEY_SPACE, KEY_O, KEY_U, KEY_Y])
+	_resolve_binding("jump", [KEY_ALT, KEY_O, KEY_U, KEY_Y])
 	_apply.call_deferred()
 
 

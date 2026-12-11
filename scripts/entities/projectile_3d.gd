@@ -157,7 +157,7 @@ func _physics_process(delta: float) -> void:
 	var impact := Vector3.ZERO
 	var contact_distance := INF
 	for unit in unit_candidates:
-		if not is_instance_valid(unit) or unit.is_dead or not ArenaRules.allows_attack(attacker, unit):
+		if not is_instance_valid(unit) or unit.is_dead or unit.is_dodge_evading() or not ArenaRules.allows_attack(attacker, unit):
 			continue
 		var feral_wild: bool = faction_id == 0 and unit.faction_id == -1 and str(unit.get("feral_state")) in ["roaming", "wary", "hostile"]
 		var hostile: bool = unit.can_receive_finisher(faction_id) if unit.is_wounded else (GameState.is_hostile(faction_id, unit.faction_id) or feral_wild)

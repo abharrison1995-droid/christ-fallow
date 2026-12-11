@@ -844,6 +844,8 @@ static func build_squad_bar(hud: Control) -> void:
 	ability_column.add_child(hud._blessing_label)
 	hud._javelin_label = Look.label("", &"QuietLabel", 12)
 	ability_column.add_child(hud._javelin_label)
+	hud._mobility_label = Look.label("", &"QuietLabel", 12)
+	ability_column.add_child(hud._mobility_label)
 
 	hud._pov_btn = Button.new()
 	hud._pov_btn.text = "POV: 3rd  Z"
@@ -1334,6 +1336,11 @@ static func sync_leader_action_hint(hud: Control) -> void:
 		action = "%s %.0fs" % ["Javelin" if javelin else "Rock", ceilf(throw_cd)]
 	hud._javelin_label.text = "[%s] %s" % [throw_key, action]
 	var mount_name: String = pc.get_mount_name()
+	hud._mobility_label.visible = mount_name.is_empty() and is_instance_valid(pc.leader_unit) and not pc.leader_unit.is_out_of_commission()
+	if hud._mobility_label.visible:
+		var roll_cd: float = pc._dash_cd
+		var roll := "Roll %.1fs" % roll_cd if roll_cd > 0.0 else "Roll"
+		hud._mobility_label.text = "[%s] %s · [%s] Jump" % [Preferences.keybind_text("roll"), roll, Preferences.keybind_text("jump")]
 	if not mount_name.is_empty():
 		var flight: Dictionary = pc.get_flight_status()
 		if not flight.is_empty():

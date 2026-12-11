@@ -38,3 +38,10 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Regressions:** `verify_chieftain_combat`, `verify_tactical_combat`, `verify_downed_combat`, `verify_first_person_pov`, `verify_opening_cavern`, `verify_cave_expedition`, `verify_boss_mechanics`.
 - **Save risk:** none (runtime combat state only; no new required save fields).
 - **Acceptance:** S, R, and O playtest.
+
+## Job 15b as built
+
+- **Space** rolls along held movement or the Chieftain's facing. It spends 26 stamina and uses the existing two-second cooldown and perk multiplier. The 0.42-second action includes 0.24 seconds of evasion and 0.17 seconds of recovery. The HUD shows the cooldown. First person lowers the eye line and tucks the arms, with a smaller dip and level horizon in Reduced Motion.
+- **Alt** jumps and a second press gives one additional jump until landing. Both foot bindings are configurable in Settings → Controls. Mounted Space input still takes off or climbs. Releasing a melee windup while on foot in the air uses a downward swept strike with 0.45 m extra reach.
+- Warriors near the Chieftain can roll on a heavy tell, ranged aim or boss warning. A melee warrior can jump to close on an archer or strike into boss recovery. A second jump carries them across a remaining gap, and a descending strike uses the same blade arc as the Chieftain. Navigation and cave rock and sectors bound the planned and actual move. Brok can react when following or charging inside the hollow.
+- The movement clocks and air-jump counter are runtime state. No campaign save fields were added. Tuning is provisional for [Sessions 3 and 7](../PLAYTESTS.md).

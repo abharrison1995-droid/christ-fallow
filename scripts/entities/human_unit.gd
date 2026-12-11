@@ -358,6 +358,15 @@ var _npc_melee_swing: RefCounted
 var _npc_guard_remaining := 0.0
 var _npc_parry_ready := false
 var _npc_stamina := UnitCombatAI.NPC_STAMINA_MAX
+var _npc_roll_cd := 0.0
+var _npc_roll_remaining := 0.0
+var _npc_mobility_dir := Vector3.ZERO
+var _npc_jump_cd := 0.0
+var _npc_jumps := 0
+var _npc_air_target: Node3D
+var _npc_air_time := 0.0
+var _npc_air_attack_age := -1.0
+var _npc_air_hit := false
 var _npc_rest_delay := 0.0
 var _footwork_timer := 0.0
 var _footwork_strafe_sign := 1.0
@@ -1220,6 +1229,13 @@ func _upright_hit_zone(world_contact: Vector3) -> GameData.HitZone:
 	return GameData.HitZone.TORSO
 
 
+func is_dodge_evading() -> bool:
+	if is_player_controlled:
+		var player: Node = GameState.player_controller
+		return is_instance_valid(player) and player.leader_unit == self and player.is_dodge_evading()
+	return _npc_roll_remaining > UnitCombatAI.Mobility.ROLL_DURATION - UnitCombatAI.Mobility.EVADE_SECONDS
+
+
 func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {},
 		impact_direction: Vector3 = Vector3.ZERO, hit_zone: GameData.HitZone = GameData.HitZone.TORSO,
 		hit: Dictionary = {}) -> void:
@@ -1229,7 +1245,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		if weapon.has("damage_type") and can_receive_finisher(attacker_faction):
 			_die(attacker, attacker_faction, _body_hit_direction(attacker, impact_direction), true, hit_zone)
 		return
-	if GameState.has_truce(faction_id, attacker_faction):
+	if GameState.has_truce(faction_id, attacker_faction) or (is_instance_valid(attacker) and is_dodge_evading()):
 		return
 	if amount > 0.0:
 		release_family_carry()
@@ -1413,6 +1429,9 @@ func _interrupt_attack_for_stagger() -> void:
 	_npc_melee_swing = null
 	_npc_guard_remaining = 0.0
 	_npc_parry_ready = false
+	_npc_roll_remaining = 0.0
+	_npc_air_target = null
+	_npc_air_attack_age = -1.0
 	velocity.x = 0.0
 	velocity.z = 0.0
 	_swing_timer = 0.0
@@ -1797,7 +1816,7 @@ func _physics_process(delta: float) -> void:
 	var move_dt := delta
 	var nav_fast := GameState.get_overhaul_navigation()
 	if not is_player_controlled and not is_arena_combatant and not is_arena_opponent \
-			and not airborne and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
+			and not UnitCombatAI.mobility_active(self) and not airborne and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
 			and not _force_full_tick and delta <= 0.025 and is_physics_processing():
 		var cmds_check: Node = GameState.combat_command_system
 		if not (is_instance_valid(cmds_check) and bool(cmds_check.is_reforming(self))):
@@ -1841,6 +1860,7 @@ func _physics_process(delta: float) -> void:
 	_scan_wild_cd -= sim_dt
 	_scan_bld_cd -= sim_dt
 	_attack_cd = maxf(0.0, _attack_cd - sim_dt)
+	UnitCombatAI.tick_mobility_cooldowns(self, sim_dt)
 	_npc_guard_remaining = maxf(0.0, _npc_guard_remaining - sim_dt)
 	if _npc_guard_remaining == 0.0:
 		_npc_parry_ready = false
@@ -2030,6 +2050,9 @@ func _physics_process(delta: float) -> void:
 			_update_procedural_animation(sim_dt)
 		return
 
+	if UnitCombatAI.advance_mobility(self, delta):
+		return
+
 	if is_arena_champion and is_arena_opponent:
 		var opponent := _find_nearest_enemy_unit(Layout.SCAN_RANGE_COMBAT) as Node3D
 		var can_special := _npc_melee_swing == null and not is_staggered() and _npc_guard_remaining <= 0.0
@@ -2106,6 +2129,8 @@ func _physics_process(delta: float) -> void:
 
 	var nav := GameState.get_overhaul_navigation()
 	var cmds: Node = GameState.combat_command_system
+	if UnitCombatAI.advance_mobility(self, delta):
+		return
 	var use_open_npc: bool = (nav != null and not is_player_controlled and not is_arena_combatant
 		and not is_arena_opponent and not _mounted and _knockback_vel == Vector3.ZERO
 		and not (is_instance_valid(cmds) and bool(cmds.is_reforming(self))))

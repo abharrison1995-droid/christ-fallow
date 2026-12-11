@@ -304,7 +304,7 @@ func _build_torch_fx(host: Node3D) -> void:
 
 
 func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_held: bool, reduced_motion: bool,
-		melee: RefCounted = null, airborne: bool = false) -> void:
+		melee: RefCounted = null, airborne: bool = false, roll: float = 0.0) -> void:
 	if _right_pivot == null or _left_pivot == null:
 		return
 
@@ -315,7 +315,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	var sway_active := _look_sway_pos.length_squared() > 0.000004 or _look_sway_rot.length_squared() > 0.01
 	var pose_state_changed := mounted != _last_pose_mounted or javelin_held != _last_pose_jav_held or airborne != _last_pose_airborne
 
-	if reduced_motion and not melee_pose and not has_active_action and speed_ratio <= 0.02 and not sway_active and not pose_state_changed and _idle_settled:
+	if reduced_motion and not melee_pose and not has_active_action and roll <= 0.0 and speed_ratio <= 0.02 and not sway_active and not pose_state_changed and _idle_settled:
 		return
 
 	if delta > 0.0:
@@ -444,12 +444,11 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 				l_pos_add = Vector3(0.05, 0.16, -0.09) * lift
 				r_rot_add = Vector3(26.0, 8.0, 12.0) * lift
 				l_rot_add = Vector3(26.0, -8.0, -12.0) * lift
-			"DASH":
-				var dash_k := sin(t * PI)
-				r_pos_add = Vector3(-0.06, -0.06, -0.14) * dash_k
-				l_pos_add = Vector3(0.05, -0.05, -0.12) * dash_k
-				r_rot_add = Vector3(-14.0, 16.0, 10.0) * dash_k
-				l_rot_add = Vector3(-12.0, -14.0, -8.0) * dash_k
+	if roll > 0.0:
+		r_pos_add = Vector3(-0.09, -0.17, 0.12) * roll
+		l_pos_add = Vector3(0.11, -0.15, 0.08) * roll
+		r_rot_add = Vector3(28.0, -12.0, 30.0) * roll
+		l_rot_add = Vector3(22.0, 18.0, -24.0) * roll
 
 	var torch_hand := _built_offhand_id == "TORCH"
 	if melee_pose:
