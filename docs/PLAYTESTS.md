@@ -128,6 +128,7 @@ The agent uses these so the queue never stops. Confirm or change each one during
 |---|---|---|
 | Job 10: uniform approach A or B | **B**, the skinned tunic overlay: 160 triangles, 858 with the Hunter's gear, and it reads as one tribe where A only recolours the loincloth. Both are kept; `GameData.UNIFORM_APPROACH` switches. [Review](reviews/JOB_10_UNIFORM_SPIKE_REVIEW.md) | 1 |
 | Jobs 16–18: the 6R audit matrix's Owner column | The draft keep, rework and remove recommendations | 9 |
+| Job 17: the 6R settlement and mount sample (R3) | **As built**, and R4 scales it out: camp 0's dressing keeps its whole footprint 0.45 m outside each building's worker band (drop-offs 3.2 m, Crafting Pit 3.0 m, Training Hall 3.4 m, hearth seats 3.1 m). The Deer wears a fitted felt pad, seat and girth (472 triangles, against the old 124-triangle disc), and the village fringe gives way to the Hunter's capelet and the Shaman's trophy pelt. [Review](reviews/JOB_17_6R_SETTLEMENT_MOUNT_SAMPLE_REVIEW.md) | 9 |
 | Job 18: the Job 5 playtest | Proceed as built | 5 |
 | Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |
 | Job 15: the Waking Hollow integration | Keep the short chase boom and opened-up nook ceiling, faceted den pillars, stronger room tints and the cave-rumble to valley-music hand-off. After a refusal, show the route out and allow a return to Brok before the seal. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |

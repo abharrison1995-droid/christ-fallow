@@ -97,6 +97,12 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Save risk:** low.
 - **Acceptance:** S `verify_settlement_assets`, `verify_mounted_units`, `verify_flight`, `verify_farming_taming`, `verify_equipment_system`. R and O approve the sample before R4.
 
+**R3 as built (Job 17, 11 Dec).** The sample is camp 0's working settlement (Campfire, Storage Mound, Forager Lodge, Crafting Pit, two Sleeping Huts, Crop Field) and the Deer, with the Azhdarchid and Teratorn for flyer fit. The owner is away, so it is a provisional pick ([review](../reviews/JOB_17_6R_SETTLEMENT_MOUNT_SAMPLE_REVIEW.md)).
+- **Worker approaches.** `SettlementProps.WORK_REACH` records where workers stop at each building: 3.2 m for the drop-offs, 3.0 m at the Crafting Pit, 3.4 m at the Training Hall. The Campfire's 3.1 m hearth seats sit inside that band. A prop's whole footprint, plus a 0.45 m worker body, must stay outside the band on every side, not only in the front lane. Before the change, 7 of 13 props broke the band, including all three of the Campfire's, which sat on the hearth seats. After it, none do, and two more props fit.
+- **Saddle.** `saddle_deer.glb` is rebuilt by `tools/assets/generate_mount_saddle_r3.py` from the Deer's own rest-pose mesh. It has a felt pad and skirts, a leather seat with a pommel and cantle, and a girth round the barrel: 472 triangles, against 124 for the old flat disc. The seat anchor and material names are unchanged.
+- **Role gear.** The village fringe no longer hangs over the Hunter's capelet or the Shaman's trophy pelt, as armour already did. The capelet still follows the tech tier (Phase 6 item 3), and props after later construction still pass `verify_campaign_save` (item 4).
+- **Capture.** `scripts/tools/capture_r3_sample.gd --capture-review` writes the sample's stills, `approach_report.csv`, `frame_times.csv` and the role lineup.
+
 **R4 — Scale dressing and saddles.** Only after R3 is approved. Count removed assets as reclaimed budget. S `verify_glb_assets`, `verify_valley_assets` and `check_binary_budget.ps1`.
 
 ### Physical gathering

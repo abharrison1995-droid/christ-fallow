@@ -65,9 +65,9 @@ Separately, while the audit was teleporting across the map it found an existing 
 | **Winter mammoth** | Mammoth captures | **Keep** the model and **rework** the spawn | The model and scale read well in both views. Its spawn sits on bare ground (finding 4). Move it onto snow, or give the ridge snow. | |
 | **Woolly rhino** | Rhino captures | **Rework** the spawn | It spawns tilted on a steep slope, inside a boulder (finding 5). Pick gentle ground near the anchor. | |
 | **Dressing** | Settlement and route captures | **Keep** | Settlement props, rocks and region dressing read well along the route. The frame budget holds (see below). | |
-| **Saddles** | Route captures on the deer | **Keep**, owner to check | The rider sits over the withers in both views. At these distances the strap fit cannot be judged closely, so R3's close sample is the place to look again. | |
-| **Flyer fit** | Flyer captures | **Keep** | The rider is seated on the Azhdarchid's back without visible clipping. This pose has the highest frame times (34 ms median). | |
-| **Role-gear layering** | Settlement captures | **Inconclusive** | The colonists are too small in the camp frames to judge layering. Add a close role lineup station when R3 starts. | |
+| **Saddles** | Route captures on the deer | **Keep**, owner to check. **R3: reworked the Deer** | The rider sits over the withers in both views. At these distances the strap fit cannot be judged closely, so R3's close sample is the place to look again. **R3 (Job 17):** the close sample showed a flat disc with no straps, half sunk into the coat. The Deer now has a fitted pad, seat and girth (472 triangles). R4 repeats the recipe for the Boar and Triceratops ([review](../reviews/JOB_17_6R_SETTLEMENT_MOUNT_SAMPLE_REVIEW.md)). | |
+| **Flyer fit** | Flyer captures | **Keep** | The rider is seated on the Azhdarchid's back without visible clipping. This pose has the highest frame times (34 ms median). **R3:** the close Azhdarchid and Teratorn views confirm the seat. `saddle_flyer` is unchanged. | |
+| **Role-gear layering** | Settlement captures; R3's role lineup | **R3: resolved** | The colonists are too small in the camp frames to judge layering, so R3 added a close lineup of 9 roles over the uniform at tiers 1 and 2. The tools, packs and armour sit cleanly. The village fringe hung over the Hunter's capelet and the Shaman's trophy pelt, and now gives way to them. | |
 
 ## Frame times
 

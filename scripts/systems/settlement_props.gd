@@ -21,6 +21,27 @@ const PROPS := {
 }
 const PLACEMENT_ANGLES := [3.14, 2.0, 4.29, 1.50, 4.78]
 const FEED_PROPS := ["pen_feed_trough", "feed_trough"]
+## R3 (Job 17): how far from a building's centre its workers stop (unit_ai_routines.gd). Drop-offs at the Campfire,
+## Storage Mound and Lodge stop at 3.2 m, the Crafting Pit at 3.0 m and the Training Hall at 3.4 m, and the
+## Campfire's hearth seats (npc_brain.gd) sit on a 3.1 m ring inside that band. Workers reach these buildings from
+## every side, not only the front lane, so dressing keeps its whole footprint and a worker's body outside the band.
+const WORK_REACH := {"CAMPFIRE": 3.2, "STORAGE_PIT": 3.2, "FORAGER_LODGE": 3.2, "CRAFTING_PIT": 3.0, "BARRACKS": 3.4}
+const WORKER_CLEARANCE := 0.45
+## The gap kept between a prop and its building's footprint when no worker band applies.
+const FOOTPRINT_GAP := 0.75
+
+
+## How far out a prop of `half_width` is first tried: past the footprint, and past the worker band where one applies.
+static func slot_reach(building_type: String, half_width: float) -> float:
+	var info: Dictionary = GameData.BUILDINGS.get(building_type, {})
+	var reach := float(info.get("radius", 0.0)) + half_width + FOOTPRINT_GAP
+	return maxf(reach, float(WORK_REACH.get(building_type, 0.0)) + WORKER_CLEARANCE + half_width)
+
+
+## True when a prop footprint at `local` stays outside the building's worker band.
+static func clears_worker_band(building_type: String, local: Vector3, half_width: float) -> bool:
+	var band := float(WORK_REACH.get(building_type, 0.0))
+	return band <= 0.0 or Vector2(local.x, local.z).length() - half_width >= band + WORKER_CLEARANCE - 0.01
 
 
 static func mount(building: StaticBody3D, nav: RefCounted) -> Node3D:
@@ -95,17 +116,17 @@ static func remount(building: StaticBody3D, nav: RefCounted, previous: Node3D) -
 
 static func max_slot_radius(building_type: String) -> float:
 	var props: Array = PROPS.get(building_type, [])
-	var largest_prop := 0.0
+	var farthest := 0.0
 	for entry: Array in props:
-		largest_prop = maxf(largest_prop, float(entry[1]))
+		farthest = maxf(farthest, slot_reach(building_type, float(entry[1])))
 	var info: Dictionary = GameData.BUILDINGS.get(building_type, {})
-	return float(info.get("radius", 0.0)) + largest_prop + 0.75
+	return maxf(farthest, float(info.get("radius", 0.0)) + FOOTPRINT_GAP)
 
 
 static func _find_slot(building: StaticBody3D, nav: RefCounted, radius: float, half_width: float,
 		occupied: Array[Vector3], sizes: Array[float]) -> Vector3:
+	var reach := maxf(radius + half_width + FOOTPRINT_GAP, slot_reach(building.building_type, half_width))
 	for angle: float in PLACEMENT_ANGLES:
-		var reach := radius + half_width + 0.75
 		var local := Vector3(sin(angle) * reach, 0.0, cos(angle) * reach)
 		var slot := _checked_slot(building, nav, half_width, local, occupied, sizes)
 		if slot != Vector3.INF:
@@ -119,6 +140,8 @@ static func _checked_slot(building: StaticBody3D, nav: RefCounted, half_width: f
 		if local.distance_to(occupied[i]) < sizes[i] + half_width + 0.45:
 			return Vector3.INF
 	if building.physics_reach >= 0.0 and local.z >= building.physics_reach:
+		return Vector3.INF
+	if not clears_worker_band(building.building_type, local, half_width):
 		return Vector3.INF
 	if nav == null or not nav.is_ready():
 		return local

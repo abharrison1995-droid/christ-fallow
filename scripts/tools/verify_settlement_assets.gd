@@ -48,6 +48,7 @@ func _verify_campaign_buildings(kinds: Array, group: String) -> void:
 		var placed := _place(kind, _state.ground_for_overhaul(point))
 		if placed != null:
 			buildings[kind] = placed
+			_verify_worker_band(placed)
 	if buildings.size() == kinds.size():
 		if group == "settlement":
 			_verify_settlement(buildings)
@@ -85,6 +86,25 @@ func _place(kind: String, point: Vector3) -> Node:
 	if kind in ["CROP_FIELD", "ANIMAL_PEN"]:
 		_check(building._col_shape.disabled, "%s remains walkable" % kind)
 	return building
+
+
+## R3 (Job 17): dressing keeps out of the ring where workers stop to drop off, craft and sit at the hearth.
+func _verify_worker_band(building: Node) -> void:
+	# Loaded at run time: a preload would compile before the GameState autoload exists.
+	var props_script: GDScript = load("res://scripts/systems/settlement_props.gd")
+	var kind: String = building.building_type
+	if not props_script.WORK_REACH.has(kind):
+		return
+	var root := building._visual_root.get_node_or_null("SettlementProps") as Node3D
+	if not _check(root != null and root.get_child_count() > 0, "%s mounts its dressing" % kind):
+		return
+	var band: float = float(props_script.WORK_REACH[kind]) + float(props_script.WORKER_CLEARANCE)
+	for prop: Node in root.get_children():
+		var local: Vector3 = building.to_local((prop as Node3D).global_position)
+		var half: float = prop.get_meta("dressing_radius", 0.0)
+		_check(Vector2(local.x, local.z).length() - half >= band - 0.02,
+			"%s keeps %s outside the %.2f m worker band" % [kind, prop.name, band])
+	print("R3 WORKER BAND %s props=%d band=%.2f" % [kind, root.get_child_count(), band])
 
 
 func _worker(point: Vector3, role: int) -> Node:

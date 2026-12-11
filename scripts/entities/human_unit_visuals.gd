@@ -895,7 +895,11 @@ static func _sync_profession_gear(unit: CharacterBody3D, rig: CragBornTrial, kit
 static func _sync_village_adornments(unit: CharacterBody3D, rig: CragBornTrial) -> void:
 	var elder: bool = unit.life_stage == Generations.LifeStage.ELDER
 	var fringe := ""
-	if not unit.is_leader and not unit.is_shaman and unit.appearance_seed % 7 == 0 and unit.get_equipped_armor_id() == "NONE":
+	# R3 (Job 17): the Hunter's capelet and the Shaman's trophy pelt drape over the chest where the fringe hangs,
+	# so they go without it, as armour already does.
+	var pelt_over_chest: bool = unit._get_class_key() in ["HUNTER", "SHAMAN"]
+	if not unit.is_leader and not unit.is_shaman and not pelt_over_chest and unit.appearance_seed % 7 == 0 \
+			and unit.get_equipped_armor_id() == "NONE":
 		fringe = "caveman" if unit.is_caveman else CragBornTrial.LINEAGE_KEYS.get(unit.lineage, "")
 	var can_hold_staff: bool = not unit.is_player_controlled and unit.get_equipped_weapon_id() == "UNARMED"
 	rig.sync_village_adornments(MeshFactory, fringe, elder, unit.is_shaman, can_hold_staff)

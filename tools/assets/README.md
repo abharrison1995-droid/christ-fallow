@@ -67,6 +67,14 @@ Use the approved starter generator for the Sleeping Hut, Storage Mound and Triba
 & $blender --background --factory-startup --python tools/assets/generate_waking_hollow_dressing.py -- --out-dir assets/models/cave/waking_hollow
 ```
 
+### Fit a ground-mount saddle (6R R3)
+
+`tools/assets/generate_mount_saddle_r3.py` builds a saddle from the mount's own rest-pose mesh (Job 17). It slices the body to drape a felt pad and skirts, lays a leather seat with a wooden pommel and cantle on top, and rings the barrel with a girth. It keeps `Mat_Leather`, `Mat_Wood` and `Mat_SaddleFelt`. The origin is the live seat anchor, which `capture_r3_sample.gd` prints as `R3 SADDLE ... origin=` in skeleton space. Run the headless import and `verify_settlement_triangles.py --prop` before committing. [Review](../../docs/reviews/JOB_17_6R_SETTLEMENT_MOUNT_SAMPLE_REVIEW.md#the-r4-recipe)
+
+```powershell
+& $blender --background --factory-startup --python tools/assets/generate_mount_saddle_r3.py -- assets/models/wildlife/deer.glb DeerMesh assets/models/gear/mounts/saddle_deer.glb 0 1.44 0.12 --name saddle_deer
+```
+
 ## Settlement triangle cap
 
 The owner set a hard maximum of **1,300 triangles**, inclusive, for new and reworked settlement and building assets. Measure the highest-detail mesh as follows.
