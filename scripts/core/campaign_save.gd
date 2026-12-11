@@ -79,6 +79,7 @@ const UNIT_FIELDS := {
 	"partner_id": TYPE_INT, "parent_ids": TYPE_ARRAY, "children_ids": TYPE_ARRAY,
 	"household_id": TYPE_INT, "outfit_kit": TYPE_STRING, "appearance_seed": TYPE_INT,
 	"curated_outfit_id": TYPE_STRING, "body_variant": TYPE_STRING, "voice_id": TYPE_STRING,
+	"skin_tone": TYPE_STRING, "face_preset": TYPE_STRING,
 }
 const BUILDING_FIELDS := {
 	"building_type": TYPE_STRING, "faction_id": TYPE_INT, "rot_y": TYPE_FLOAT,
@@ -1128,6 +1129,11 @@ static func _unpack_unit(unit: Dictionary, factions: Dictionary = {}) -> bool:
 		unit.erase("body_variant")
 	if unit.has("voice_id") and not ChieftainProfile.is_voice(unit["voice_id"]):
 		unit.erase("voice_id")
+	# C2 (Job 13, optional): an unknown skin tone or face falls back to the lineage's own skin and a bare face.
+	if unit.has("skin_tone") and not ChieftainProfile.UnitLook.is_skin_tone(unit["skin_tone"]):
+		unit.erase("skin_tone")
+	if unit.has("face_preset") and not ChieftainProfile.UnitLook.is_face_preset(unit["face_preset"]):
+		unit.erase("face_preset")
 	unit["travel_group_id"] = int(unit.get("travel_group_id", -1))
 	var out_id: String = str(unit.get("assigned_outpost_id", ""))
 	if not out_id.is_empty() and not _valid_outpost_site_ids().has(out_id):

@@ -190,5 +190,9 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 		snapshot["body_variant"] = unit.body_variant
 	if not unit.voice_id.is_empty():
 		snapshot["voice_id"] = unit.voice_id
+	if not unit.skin_tone.is_empty():
+		snapshot["skin_tone"] = unit.skin_tone
+	if not unit.face_preset.is_empty():
+		snapshot["face_preset"] = unit.face_preset
 	snapshot["appearance_seed"] = unit.appearance_seed
 	return snapshot

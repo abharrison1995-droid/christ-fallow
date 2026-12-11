@@ -6,6 +6,7 @@ const LAUNCH_FLAG := "--skinned-tribesman-trial"
 const MODEL_PATH := "res://assets/models/characters/tribesman_base.glb"
 const SHADER := preload("res://scripts/shaders/psx_unit_skinned.gdshader")
 const WoundVisuals = preload("res://scripts/entities/wound_visuals.gd")
+const UnitLook = preload("res://scripts/entities/unit_look.gd")
 # Fine snapping matches psx_diablo_post.gdshader and keeps thin tools/braids intact at 12 m.
 const DEFAULT_SNAP_RESOLUTION := Vector2(560.0, 315.0)
 const DEFAULT_JITTER_INTENSITY := 0.13
@@ -936,7 +937,8 @@ static func apply_materials(mesh_factory: Node, model: Node, faction_color: Colo
 	return materials
 
 
-## palette maps source material names to sRGB colours (the tribal uniform); palette_key names it in the cache.
+## palette maps source material names to sRGB colours (the tribal uniform, a unit's skin tone and hair tint) and can
+## carry a face preset under UnitLook.PAINT_KEY; palette_key names it in the cache.
 static func merge_and_apply_materials(mesh_factory: Node, model: Node, faction_color: Color,
 		preserve_stone_tier: bool = false, bake_rest_custom0: bool = false,
 		palette: Dictionary = {}, palette_key: String = "") -> Array[ShaderMaterial]:
@@ -1051,6 +1053,7 @@ static func _merged_geometry(instance: MeshInstance3D, source: Mesh,
 static func _merged_mesh_for_color(geometry: Array, faction_color: Color, palette: Dictionary = {}) -> Dictionary:
 	var merged := ArrayMesh.new()
 	var specs: Array = []
+	var painted := 0
 	for geo: Dictionary in geometry:
 		var is_emissive: bool = geo["is_emissive"]
 		var is_stone: bool = geo["is_stone"]
@@ -1059,6 +1062,8 @@ static func _merged_mesh_for_color(geometry: Array, faction_color: Color, palett
 		if not is_emissive:
 			arrays = arrays.duplicate()
 			arrays[Mesh.ARRAY_COLOR] = _merged_colors(geo, faction_color, first_tint.srgb_to_linear(), palette)
+			if not is_stone and palette.has(UnitLook.PAINT_KEY):
+				painted += UnitLook.paint_face(arrays, geo, palette[UnitLook.PAINT_KEY])
 		var surf_idx := merged.get_surface_count()
 		merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, int(geo["flags"]))
 		merged.surface_set_material(surf_idx, geo["surface_mat"])
@@ -1074,6 +1079,8 @@ static func _merged_mesh_for_color(geometry: Array, faction_color: Color, palett
 			"has_faction_trim": geo["has_faction_trim"],
 			"faction_tint": faction_color,
 		})
+	# Verifiers and the review read how many face triangles a preset painted.
+	merged.set_meta("face_paint_triangles", painted)
 	return {"mesh": merged, "specs": specs}
 
 

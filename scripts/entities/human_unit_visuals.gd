@@ -109,7 +109,8 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 						chosen_kit = str(f_kits[posmod(unit.faction_id, f_kits.size())])
 				if not chosen_kit.is_empty():
 					regional_override = CragBornTrial.regional_body_path(chosen_kit, unit.gender, unit.is_child)
-			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override, unit.is_shaman, attire):
+			if pilot.setup_kit(MeshFactory, col, variant, trial_kit, eff_lin, regional_override, unit.is_shaman, attire,
+					unit.skin_tone, unit.face_preset):
 				pilot.name = "SkinnedLineageLeader" if unit.is_leader else ("CragBornTrial" if eff_lin == GameData.Lineage.CRAG_BORN else "SkinnedLineageRig")
 				pilot.set_rig_scale(pilot._base_scale * hand_axis)
 				unit.add_child(pilot)

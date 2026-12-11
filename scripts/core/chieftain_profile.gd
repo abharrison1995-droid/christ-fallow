@@ -1,8 +1,12 @@
 extends RefCounted
-## Create Your Chieftain's choices (V1 Job 6; docs/design/CHIEFTAIN_CREATOR.md C1 and C3): the leader's body
-## and voice. Stateless. A body is one of the lineage's four adult rigs, and it decides the Chieftain's gender.
-## A voice is one of the three voice_interact take groups. An empty profile keeps the old look: a male leader
-## whose body comes from the unit ID, speaking from the shared pool.
+## Create Your Chieftain's choices (V1 Jobs 6 and 13; docs/design/CHIEFTAIN_CREATOR.md C1 to C3): the leader's
+## body, skin tone, face, starter attire and voice. Stateless. A body is one of the lineage's four adult rigs, and
+## it decides the Chieftain's gender. Skin tones and faces are UnitLook's. The starter attire is the tribe's
+## GameData.TRIBAL_ATTIRES choice. A voice is one of the three voice_interact take groups. An empty profile keeps
+## the old look: a male leader whose body comes from the unit ID, in the lineage's own skin, speaking from the
+## shared pool.
+
+const UnitLook = preload("res://scripts/entities/unit_look.gd")
 
 const BODIES := ["broad", "cropped", "braided", "twin_knots"]
 const FEMALE_BODIES := ["braided", "twin_knots"]
@@ -17,6 +21,10 @@ const REPLY_DELAY := 0.5
 const QA_BODY_ARG := "--chieftain-body="
 const QA_VOICE_ARG := "--chieftain-voice="
 const QA_LINEAGE_ARG := "--chieftain-lineage="
+const QA_SKIN_ARG := "--chieftain-skin="
+const QA_FACE_ARG := "--chieftain-face="
+const QA_ATTIRE_ARG := "--chieftain-attire="
+const QA_ARGS := [QA_BODY_ARG, QA_VOICE_ARG, QA_LINEAGE_ARG, QA_SKIN_ARG, QA_FACE_ARG, QA_ATTIRE_ARG]
 
 
 static func is_body(body_id: Variant) -> bool:
@@ -81,7 +89,12 @@ static func base_pitch(gender: int, lineage: int, is_child: bool = false) -> flo
 	return pitch
 
 
-## Keeps only a valid body and voice. Returns {} when neither is set, so the leader spawns as before.
+static func is_attire(attire: Variant) -> bool:
+	return attire is String and GameData.TRIBAL_ATTIRES.has(attire)
+
+
+## Keeps only a valid body, skin tone, face, starter attire and voice. Returns {} when none is set, so the leader
+## spawns as before.
 static func normalize(raw: Variant) -> Dictionary:
 	var out := {}
 	if not raw is Dictionary:
@@ -89,13 +102,20 @@ static func normalize(raw: Variant) -> Dictionary:
 	if is_body(raw.get("body_variant")):
 		out["body_variant"] = str(raw["body_variant"])
 		out["gender"] = body_gender(out["body_variant"])
+	if UnitLook.is_skin_tone(raw.get("skin_tone")):
+		out["skin_tone"] = str(raw["skin_tone"])
+	if UnitLook.is_face_preset(raw.get("face_preset")):
+		out["face_preset"] = str(raw["face_preset"])
+	if is_attire(raw.get("tribal_attire")):
+		out["tribal_attire"] = str(raw["tribal_attire"])
 	if is_voice(raw.get("voice_id")):
 		out["voice_id"] = str(raw["voice_id"])
 	return out
 
 
-## Scripted runs: --chieftain-body= and --chieftain-voice= replace the body or voice, even one chosen on the
-## screen, so suites that start through Create Your Chieftain can run with another Chieftain.
+## Scripted runs: --chieftain-body=, --chieftain-skin=, --chieftain-face=, --chieftain-attire= and
+## --chieftain-voice= replace that choice, even one made on the screen, so suites that start through Create Your
+## Chieftain can run with another Chieftain.
 static func with_command_line(profile: Dictionary, args: PackedStringArray) -> Dictionary:
 	var merged := profile.duplicate()
 	for argument: String in args:
@@ -103,13 +123,20 @@ static func with_command_line(profile: Dictionary, args: PackedStringArray) -> D
 			merged["body_variant"] = argument.trim_prefix(QA_BODY_ARG)
 		elif argument.begins_with(QA_VOICE_ARG):
 			merged["voice_id"] = argument.trim_prefix(QA_VOICE_ARG).to_upper()
+		elif argument.begins_with(QA_SKIN_ARG):
+			merged["skin_tone"] = argument.trim_prefix(QA_SKIN_ARG).to_lower()
+		elif argument.begins_with(QA_FACE_ARG):
+			merged["face_preset"] = argument.trim_prefix(QA_FACE_ARG).to_lower().replace("-", "_")
+		elif argument.begins_with(QA_ATTIRE_ARG):
+			merged["tribal_attire"] = argument.trim_prefix(QA_ATTIRE_ARG).to_lower().replace("-", "_")
 	return normalize(merged)
 
 
 static func has_command_line(args: PackedStringArray) -> bool:
 	for argument: String in args:
-		if argument.begins_with(QA_BODY_ARG) or argument.begins_with(QA_VOICE_ARG) or argument.begins_with(QA_LINEAGE_ARG):
-			return true
+		for prefix: String in QA_ARGS:
+			if argument.begins_with(prefix):
+				return true
 	return false
 
 

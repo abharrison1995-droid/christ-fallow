@@ -500,10 +500,13 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	factions[5]["camp_position"] = WorldPlacement.nomad_camp(valley_nav, valley_layout, campaign_seed)
 	shrines.generate(self)
 	new_leader_profile = ChieftainProfile.with_command_line(profile, OS.get_cmdline_user_args())
+	# The starter attire chosen on Create Your Chieftain dresses the tribe from the first spawn.
+	if new_leader_profile.has("tribal_attire"):
+		factions[0]["tribal_attire"] = str(new_leader_profile["tribal_attire"])
 	world_node.populate_new_world()
 	var chieftain: Node = get_faction_leader(0)
 	if ChieftainProfile.has_command_line(OS.get_cmdline_user_args()) and chieftain != null:
-		print("QA Chieftain from the command line: body %s, gender %d, voice %s, lineage %s" % [chieftain.body_variant, chieftain.gender, chieftain.voice_id, GameData.Lineage.keys()[int(chieftain.lineage)]])
+		print("QA Chieftain from the command line: body %s, gender %d, voice %s, lineage %s, skin %s, face %s, attire %s" % [chieftain.body_variant, chieftain.gender, chieftain.voice_id, GameData.Lineage.keys()[int(chieftain.lineage)], chieftain.skin_tone, chieftain.face_preset, tribal_attire()])
 	if opening_cavern_start and opening_cavern() != null:
 		opening_cavern().begin_new_campaign(get_faction_leader(0) as Node3D, player_controller)
 	WildBands.seed_bands(self)

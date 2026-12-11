@@ -174,6 +174,8 @@ var _extra_gear: Dictionary = {}
 var _force_obsidian_weapon: bool = false
 ## The tribal attire this rig wears, or "" when it wears its own clothes.
 var _attire: String = ""
+## The unit's own skin tone and face preset (C2, Job 13) as UnitLook.key() names them, or "" for the lineage look.
+var look_key: String = ""
 
 
 static func supports_lineage(lineage: int) -> bool:
@@ -477,7 +479,7 @@ static func regional_body_path(outfit_kit: String, gender: int, is_child: bool) 
 
 func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_key: String,
 		lineage: int = GameData.Lineage.CRAG_BORN, regional_body_override: String = "", consecrated: bool = false,
-		attire: String = "") -> bool:
+		attire: String = "", skin_tone: String = "", face_preset: String = "") -> bool:
 	if not supports_lineage(lineage):
 		return false
 	_faction_color = faction_color
@@ -528,8 +530,13 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 			_attire = attire
 			if palette.has("Mat_UniformTunic") and not _mount_uniform(skeleton, uniform_garment_path(variant)):
 				return false
+	# The unit's own skin tone, hair tint and face paint ride the same palette, on any body it wears.
+	look_key = ""
+	if class_key != GameData.FLINTMASK_SCOUT:
+		look_key = UnitLook.key(skin_tone, face_preset)
+		palette.merge(UnitLook.palette_for(model, skin_tone, face_preset), true)
 	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true,
-		palette, "%s:%s" % [uniform_approach, attire])
+		palette, "%s:%s:%s" % [uniform_approach, attire, look_key])
 
 	if KIT_ITEMS.has(class_key):
 		for item in KIT_ITEMS[class_key]:

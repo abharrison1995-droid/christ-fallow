@@ -2,13 +2,21 @@ extends RefCounted
 ## O14F VillagerPortraits: cached headshot portrait thumbnails for the Household Directory and UnitInspector.
 ## Automatically uses promoted Blender headshot PNGs under res://assets/ui/portraits/ when available,
 ## and renders distinct stylized lineage/outfit/age/gender bust portraits as an instant zero-hitch fallback.
+## The player's Chieftain gets a cached live render of their own rig instead (C2, Job 13): skin tone, face paint,
+## body and attire. It renders once per look, and the stock portrait shows until it is ready.
 
 const Generations = preload("res://scripts/core/generations_system.gd")
+## Loaded on first use: the studio calls autoloads, which main-loop verifiers that preload this script lack at compile time.
+const LIVE_PORTRAIT_PATH := "res://scripts/ui/live_portrait.gd"
+const UnitLook = preload("res://scripts/entities/unit_look.gd")
 
 const PORTRAIT_SIZE := 64
 const PORTRAIT_ROOT := "res://assets/ui/portraits/"
 
 static var _cache: Dictionary = {}
+## Live renders by live_portrait_key(), and the keys whose render has started (true) or cannot run (false).
+static var _live: Dictionary = {}
+static var _live_requests: Dictionary = {}
 
 const LINEAGE_REGIONS := {
 	GameData.Lineage.CRAG_BORN: "04-earthroot-highlands",
@@ -104,6 +112,10 @@ static func get_portrait(unit: Node) -> Texture2D:
 	var is_lead: bool = unit.get("is_leader") == true
 	var fid: int = int(unit.get("faction_id"))
 	var trim: Color = GameData.FACTION_COLORS.get(fid, Color("c49d5a"))
+	if wants_live_portrait(unit):
+		var live := live_portrait(unit)
+		if live != null:
+			return live
 
 	if lin == GameData.Lineage.PEAKSMEN and not is_cave:
 		var peak := load_age_portrait(PEAKSMEN_FOLDER, PEAKSMEN_KIT, gender, stage)
@@ -115,6 +127,35 @@ static func get_portrait(unit: Node) -> Texture2D:
 		return loaded
 
 	return _fallback_portrait(lin, is_cave, gender, stage, kit, seed_val, is_lead, trim)
+
+
+## The player's living Chieftain on a gameplay rig. A successor qualifies as soon as they lead.
+static func wants_live_portrait(unit: Node) -> bool:
+	return unit.get("is_leader") == true and int(unit.get("faction_id")) == 0 and unit.get("is_dead") != true and unit.get("_skinned_trial") != null
+
+
+## Everything a live portrait shows: the unit, its lineage, body, age, attire and own look.
+static func live_portrait_key(unit: Node) -> String:
+	var lineage: int = (Engine.get_main_loop() as SceneTree).root.get_node("GameData").resolve_effective_lineage(int(unit.get("lineage")), unit.get("is_caveman") == true)
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("GameState")
+	return "%d|%d|%d|%d|%s|%s|%s" % [int(unit.get("unit_id")), lineage, int(unit.get("gender")), int(unit.get("life_stage")),
+		str(unit.get("body_variant")), gs.tribal_attire_for(unit) if gs != null else "",
+		UnitLook.key(str(unit.get("skin_tone")), str(unit.get("face_preset")))]
+
+
+## The cached live render, or null while it renders (the first call starts it) or where it cannot.
+static func live_portrait(unit: Node) -> Texture2D:
+	var key := live_portrait_key(unit)
+	if _live.has(key):
+		return _live[key] as Texture2D
+	if not _live_requests.has(key):
+		var live_script: GDScript = load(LIVE_PORTRAIT_PATH)
+		var studio = live_script.new()
+		var trim: Color = GameData.FACTION_COLORS.get(int(unit.get("faction_id")), Color("c49d5a"))
+		_live_requests[key] = studio.begin(live_script.build_rig(unit), key, _live, Color("2a2621").lerp(trim, 0.14))
+		if not _live_requests[key]:
+			studio.free()
+	return null
 
 
 ## A roster with its own portrait directory can use the same age suffixes.

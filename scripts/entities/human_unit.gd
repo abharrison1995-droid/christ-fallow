@@ -199,6 +199,10 @@ var curated_outfit_id := ""
 ## picks and the shared voice pool.
 var body_variant := ""
 var voice_id := ""
+## C2 (Job 13): the unit's own skin tone and face preset (UnitLook). Empty keeps the lineage's own skin and a bare
+## face. The look belongs to the unit, so a successor keeps theirs.
+var skin_tone := ""
+var face_preset := ""
 var village_emote := ""
 var village_emote_seconds := 0.0
 var carried_child: CharacterBody3D
@@ -528,6 +532,10 @@ func setup(p_params: Dictionary) -> void:
 	body_variant = chosen_body if not is_child and ChieftainProfile.fits(gender, chosen_body) else ""
 	var chosen_voice: String = str(p_params.get("voice_id", ""))
 	voice_id = chosen_voice if ChieftainProfile.is_voice(chosen_voice) else ""
+	var chosen_skin: Variant = p_params.get("skin_tone", "")
+	skin_tone = str(chosen_skin) if ChieftainProfile.UnitLook.is_skin_tone(chosen_skin) else ""
+	var chosen_face: Variant = p_params.get("face_preset", "")
+	face_preset = str(chosen_face) if ChieftainProfile.UnitLook.is_face_preset(chosen_face) else ""
 	_festival_attending = false
 	_relax_timer = 0.0
 	_social_tick_cd = 0.0

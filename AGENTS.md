@@ -32,7 +32,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 ### Campaign and rules (`core/`, plus the named `systems/` and `ui/` files)
 
 - [project.godot](project.godot) — Autoloads, renderer, viewport and title entry.
-- `ui/title_screen.gd` · `ui/awakening_screen.gd` · `chieftain_profile.gd` · `systems/campaign_session.gd` — Title menus; Create Your Chieftain (Peaksmen behind `GameData.SHOW_PEAKSMEN_IN_CREATOR`) and its body and voice rules, plus the QA `--chieftain-lineage=` arg; campaign mount and teardown.
+- `ui/title_screen.gd` · `ui/awakening_screen.gd` · `chieftain_profile.gd` · `entities/unit_look.gd` · `systems/campaign_session.gd` — Title menus; Create Your Chieftain (Peaksmen behind `GameData.SHOW_PEAKSMEN_IN_CREATOR`) and its body, skin tone, face, starter attire and voice rules, plus the QA `--chieftain-lineage=`, `--chieftain-skin=`, `--chieftain-face=` and `--chieftain-attire=` args; skin tones and face paint on the merged mesh; campaign mount and teardown.
 - `game_state.gd` · `game_data.gd` — Campaign actions and signals; enums, balance and content.
 - `campaign_save.gd` · `campaign_storage.gd` — v5 validation and normalization; atomic save I/O.
 - `perk_system.gd` · `progression_rules.gd` · `colony_upkeep.gd` · `feral_recruitment.gd` — Levels, perks, rations, feral and captive recruiting.
@@ -67,7 +67,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 - `hud_controller.gd` · `hud_panels.gd` · `ui/world_prompts_overlay.gd` — HUD input, panels, guide, world-input blocking, and crisp 2D projected world nameplates + floating Interact keycap (layer 2, above PSX and below `UILayer` layer 3).
 - `campaign_overlays.gd` · `fallow_theme.gd` · `systems/raid_parley_cutscene.gd` — Pause, conquest, results, theme and raid parley.
-- `ui/drawers/build_drawer.gd` · `ui/drawers/colony_drawer.gd` and its `_herds`, `_arena`, `_households` and `_chronicle` sections · `villager_portraits.gd`.
+- `ui/drawers/build_drawer.gd` · `ui/drawers/colony_drawer.gd` and its `_herds`, `_arena`, `_households` and `_chronicle` sections · `villager_portraits.gd` · `ui/live_portrait.gd` — Drawers; stock portraits and the Chieftain's cached live render.
 - `unit_inspector.gd` · `world_map_overlay.gd` · `minimap_widget.gd` — Unit status, map, fog, Rally and radar.
 
 ### Verification

@@ -49,12 +49,14 @@ func _run() -> void:
 		return
 	var path := "user://probe-%d.json" % Time.get_ticks_usec()
 	_mount()
-	# Create Your Chieftain: this probe's Chieftain is female, with the Twin Knots body and Voice C.
+	# Create Your Chieftain: this probe's Chieftain is female, with the Twin Knots body, Deep skin, the Ash Brow face
+	# and Voice C.
 	_state.start_new_campaign("Enoch", "Restoration Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, 0, false,
-		{"body_variant": "twin_knots", "voice_id": "C"})
+		{"body_variant": "twin_knots", "voice_id": "C", "skin_tone": "deep", "face_preset": "ash_brow"})
 	var player: Node = _state.get_faction_leader(0)
-	_check(player.gender == GameData.Gender.FEMALE and player.body_variant == "twin_knots" and player.voice_id == "C",
-		"A Create Your Chieftain profile spawns a female Twin Knots Chieftain with Voice C")
+	_check(player.gender == GameData.Gender.FEMALE and player.body_variant == "twin_knots" and player.voice_id == "C"
+		and player.skin_tone == "deep" and player.face_preset == "ash_brow",
+		"A Create Your Chieftain profile spawns a female Twin Knots Chieftain with Deep skin, the Ash Brow face and Voice C")
 	var leader_id: int = player.unit_id
 	var colony: Node = _state.faction_controllers[0]
 	_state.factions[0]["stockpile"]["wooden_clubs"] = 2
@@ -175,6 +177,9 @@ func _run() -> void:
 	var cold_leader: Node = _state.get_faction_leader(0)
 	_check(cold_leader.gender == GameData.Gender.FEMALE and cold_leader.body_variant == "twin_knots"
 		and cold_leader.voice_id == "C", "Cold v5 load restores the Chieftain's body and voice")
+	_check(cold_leader.skin_tone == "deep" and cold_leader.face_preset == "ash_brow"
+		and cold_leader._skinned_trial != null and cold_leader._skinned_trial.look_key == "deep/ash_brow",
+		"Cold v5 load restores the Chieftain's skin tone and face on the rig")
 	for invalid: Array in [["equipped_offhand_id", "FLINT_DIRK"], ["equipped_head_id", 12],
 			["equipped_legs_id", "BONE_HELM"], ["equipped_feet_id", "BOGUS"],
 			["gear_upgrade_tier", 4], ["gear_upgrade_tier", 1.5], ["curated_outfit_id", 1], ["curated_outfit_id", "future_kit"]]:
@@ -187,11 +192,19 @@ func _run() -> void:
 			leader_entry = i
 	_check(leader_entry >= 0 and current["units"][leader_entry].get("body_variant") == "twin_knots"
 		and current["units"][leader_entry].get("voice_id") == "C", "The v5 writer saves the Chieftain's body and voice")
-	for invalid: Array in [["body_variant", 7], ["voice_id", 3]]:
+	_check(leader_entry >= 0 and current["units"][leader_entry].get("skin_tone") == "deep"
+		and current["units"][leader_entry].get("face_preset") == "ash_brow", "The v5 writer saves the Chieftain's skin tone and face")
+	var plain_entries := 0
+	for entry: Dictionary in current["units"]:
+		if int(entry["unit_id"]) != leader_id and not entry.has("skin_tone") and not entry.has("face_preset"):
+			plain_entries += 1
+	_check(plain_entries == current["units"].size() - 1, "Units without a chosen look write neither key")
+	for invalid: Array in [["body_variant", 7], ["voice_id", 3], ["skin_tone", 2], ["face_preset", ["ochre_mask"]]]:
 		var mistyped: Dictionary = current.duplicate(true)
 		mistyped["units"][leader_entry][invalid[0]] = invalid[1]
 		_check(CampaignSave.unpack(mistyped).is_empty(), "Save v5 rejects a non-string %s" % invalid[0])
-	for unknown: Array in [["body_variant", "broad"], ["body_variant", "future_body"], ["voice_id", "Z"]]:
+	for unknown: Array in [["body_variant", "broad"], ["body_variant", "future_body"], ["voice_id", "Z"],
+			["skin_tone", "future_tone"], ["face_preset", "future_face"]]:
 		var odd: Dictionary = current.duplicate(true)
 		odd["units"][leader_entry][unknown[0]] = unknown[1]
 		var kept := CampaignSave.unpack(odd)
@@ -299,6 +312,8 @@ func _run() -> void:
 		entry.erase("curated_outfit_id")
 		entry.erase("body_variant")
 		entry.erase("voice_id")
+		entry.erase("skin_tone")
+		entry.erase("face_preset")
 	var legacy_text := JSON.stringify(open_campaign)
 	_write(path, legacy_text)
 	_unmount()
@@ -317,6 +332,8 @@ func _run() -> void:
 	var old_leader: Node = _state.get_faction_leader(0)
 	_check(old_leader.gender == GameData.Gender.FEMALE and old_leader.body_variant.is_empty() and old_leader.voice_id.is_empty(),
 		"A v5 save before Create Your Chieftain keeps the saved gender, the ID-picked body and the shared voice")
+	_check(old_leader.skin_tone.is_empty() and old_leader.face_preset.is_empty() and old_leader._skinned_trial != null
+		and old_leader._skinned_trial.look_key.is_empty(), "A v5 save before C2 keeps the lineage's own skin and a bare face")
 	_check(old_leader.get_equipped_offhand_id() == "HIDE_BUCKLER" and old_leader.equipped_head_id == "NONE"
 		and old_leader.equipped_feet_id == "NONE" and old_leader.equipped_legs_id == "NONE"
 		and old_leader.gear_upgrade_tier == 0 and _state.factions[0]["stockpile"]["bone_helms"] == 0,
@@ -1665,16 +1682,23 @@ func _check_slice_0c(path: String) -> void:
 	# H. Synchronous player leader succession prevents 1-frame leaderless save window
 	_state.start_new_campaign("Enoch", "Succession Sync", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 	var old_leader: Node = _state.get_faction_leader(0)
-	var heir: Node = _state.faction_controllers[0].spawn_colonist(_home(Vector3(6.0, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.WARRIOR)
+	var heir: Node = _state.faction_controllers[0].spawn_colonist(_home(Vector3(6.0, 0, 0)), GameData.Lineage.CRAG_BORN, GameData.Gender.FEMALE, GameData.Role.WARRIOR,
+		false, false, false, "", "", {"skin_tone": "pale", "face_preset": "clay_split"})
 	var heir_id: int = int(heir.unit_id)
+	old_leader.skin_tone = "dark"
+	old_leader.face_preset = "ochre_mask"
 	old_leader.take_damage(9999.0, null, 5)
 	_check(old_leader.is_dead, "Old player leader dies on lethal hit")
 	_check(_state.get_faction_leader(0) == heir and heir.is_leader and heir.is_player_controlled, "Successor is promoted synchronously with zero leaderless frame")
+	_check(heir.skin_tone == "pale" and heir.face_preset == "clay_split" and heir._skinned_trial != null
+		and heir._skinned_trial.look_key == "pale/clay_split", "The successor keeps their own skin tone and face, not the fallen Chieftain's")
 	_check(_state.player_controller.leader_unit == heir, "PlayerController attaches promoted successor synchronously")
 	_check(_state.save_game(path), "Immediate same-frame save after leader death succeeds")
 	var succ_snap: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	_check(int(succ_snap.get("player_leader_id", 0)) == heir_id, "Same-frame save records successor as player_leader_id")
 	_check(_state.load_game(path) and int(_state.get_faction_leader(0).unit_id) == heir_id, "Reloading same-frame succession save restores promoted leader")
+	_check(_state.get_faction_leader(0).skin_tone == "pale" and _state.get_faction_leader(0).face_preset == "clay_split",
+		"A warm load keeps the successor's own look")
 
 	await _wait_between_fixtures()
 	# I. O17 Roaming feral, subdued feral, and Healing Shack captive save round-trip + malformed refusals

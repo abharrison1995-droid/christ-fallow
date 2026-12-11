@@ -150,6 +150,29 @@ func run() -> void:
 	check(creator._body == "braided" and creator.chieftain_gender() == _data.Gender.FEMALE
 		and _rig_body(creator._rig) == "goliath_braided.glb" and creator._name_label.text.ends_with("Braided"),
 		"The Braided body makes a female Chieftain and the preview rig wears the Goliath braided body")
+	# C2 (Job 13): skin tone, face and starter attire sit between Body and Voice and dress the preview rig.
+	var defaults: Dictionary = creator.profile()
+	check(defaults.get("skin_tone") == "natural" and defaults.get("face_preset") == "bare"
+		and defaults.get("tribal_attire") == _data.DEFAULT_TRIBAL_ATTIRE and creator._rig.look_key.is_empty(),
+		"Create Your Chieftain starts on Natural skin, a bare face and the default attire")
+	var dark := button_in(creator, "Dark")
+	check(dark != null and dark.icon != null and button_in(creator, "Pale") != null and button_in(creator, "Charcoal Jaw") != null
+		and button_in(creator, "Moss Wrap") != null and button_in(creator, "Moss Wrap").icon != null,
+		"The Skin Tone, Face and Starter Attire choices show with colour swatches")
+	press(creator, "Dark")
+	await frames()
+	press(creator, "Ochre Mask")
+	await frames()
+	press(creator, "Moss Wrap")
+	await frames()
+	check(creator._skin == "dark" and creator._face == "ochre_mask" and creator._attire == "moss_wrap"
+		and creator._rig.look_key == "dark/ochre_mask" and creator._rig._attire == "moss_wrap"
+		and (creator._skins["dark"] as Button).button_pressed and not (creator._skins["natural"] as Button).button_pressed
+		and creator._look_label.text.contains("Dark") and creator._look_label.text.contains("Ochre Mask"),
+		"Dark skin, the Ochre Mask and Moss Wrap dress the preview rig and show as chosen")
+	var chosen: Dictionary = creator.profile()
+	check(chosen.get("skin_tone") == "dark" and chosen.get("face_preset") == "ochre_mask" and chosen.get("tribal_attire") == "moss_wrap",
+		"The profile carries the chosen skin tone, face and starter attire")
 	press(creator, "Voice B")
 	await frames()
 	var sound: Node = root.get_node("SoundManager")
@@ -182,6 +205,9 @@ func run() -> void:
 	check(chieftain.gender == _data.Gender.FEMALE and chieftain.body_variant == "braided" and chieftain.voice_id == "B"
 		and _rig_body(chieftain._skinned_trial) == "goliath_braided.glb",
 		"The chosen body, gender and voice reach the live Chieftain and her rig")
+	check(chieftain.skin_tone == "dark" and chieftain.face_preset == "ochre_mask" and _game.tribal_attire() == "moss_wrap"
+		and chieftain._skinned_trial.look_key == "dark/ochre_mask" and chieftain._skinned_trial._attire == "moss_wrap",
+		"The chosen skin tone, face and starter attire reach the live Chieftain, her rig and the tribe")
 	await screenshot("05-opening-hud")
 	var icons := {}
 	for state: int in range(4):
@@ -333,6 +359,17 @@ func run() -> void:
 	check(not hud._inspector_panel.visible and not _game.is_paused, "Escape closes UnitInspector without pausing")
 	hud.inspect_unit(_game.get_faction_leader(0))
 	await frames()
+	# C2 (Job 13): the inspector swaps the stock portrait for the Chieftain's cached live render once it is ready.
+	var portraits: GDScript = load("res://scripts/ui/villager_portraits.gd")
+	var portrait_rect: TextureRect = hud._inspector_panel._insp_portrait
+	var live_portrait: Texture2D = null
+	for _i in range(120):
+		live_portrait = portraits.live_portrait(_game.get_faction_leader(0))
+		if live_portrait != null and portrait_rect.texture == live_portrait:
+			break
+		await process_frame
+	check(live_portrait != null and portrait_rect.texture == live_portrait,
+		"The Chieftain inspector shows the leader's live portrait")
 	await screenshot("07c-chieftain-inspector")
 	var weapon_option: OptionButton = hud._inspector_panel._insp_weapon_opt
 	var inspector_rect: Rect2 = hud._inspector_panel.get_global_rect()
@@ -485,6 +522,8 @@ func run() -> void:
 	var reloaded: Node = _game.get_faction_leader(0)
 	check(reloaded.gender == _data.Gender.FEMALE and reloaded.body_variant == "braided" and reloaded.voice_id == "B"
 		and _rig_body(reloaded._skinned_trial) == "goliath_braided.glb", "F10 restores the Chieftain's body and voice")
+	check(reloaded.skin_tone == "dark" and reloaded.face_preset == "ochre_mask" and reloaded._skinned_trial.look_key == "dark/ochre_mask"
+		and _game.tribal_attire() == "moss_wrap", "F10 restores the Chieftain's skin tone and face and the tribe's attire")
 	check(build_drawer._user_picked_step == -1 and build_drawer.get_selected_building() == "CAMPFIRE" and build_drawer.get_recommended_building() == "" and not build_drawer.is_place_action_highlighted(), "F10 resets BuildDrawer cached selection and picked step")
 	check(dip._selected_faction == 1 and dip._raid_feedback_fid == -1 and dip._raid_feedback_text.is_empty(), "F10 resets DiplomacyDrawer cached selection and raid feedback")
 	_game.tutorial_step = 3
@@ -581,6 +620,9 @@ func run() -> void:
 	var second: Node = _game.get_faction_leader(0)
 	check(second.gender == _data.Gender.MALE and second.body_variant == "broad" and second.voice_id == "A",
 		"A fresh Create Your Chieftain starts the next campaign on the default male body and Voice A")
+	check(second.skin_tone == "natural" and second.face_preset == "bare" and second._skinned_trial.look_key.is_empty()
+		and _game.tribal_attire() == _data.DEFAULT_TRIBAL_ATTIRE,
+		"The next campaign starts on Natural skin, a bare face and the default attire")
 	var new_hud: Control = _game.hud_controller
 	press(new_hud._tutorial_panel, "Skip")
 	check(_game.tutorial_skipped and _game.is_raid_grace_active(), "Guide Skip leaves the Peace Buffer active")

@@ -113,6 +113,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | Living systems | `verify_living_tribe`, `verify_living_valley`, `verify_living_wilderness`, `verify_seasonal_festivals`, `verify_long_campaign` |
 | Assets and rigs | `verify_glb_assets --require-gameplay-rig`, `verify_valley_assets`, `verify_skinned_lineages`, `verify_crag_born` |
 | Lineage bodies and the creator (a new lineage set, `LINEAGE_KEYS`, portraits, `SHOW_PEAKSMEN_IN_CREATOR`) | `verify_skinned_lineages`, `verify_crag_born`, `verify_tribal_uniform --out-dir=<dir>`, `verify_glb_assets --require-gameplay-rig`, `verify_campaign_ui` (default and `--large-ui`), and the Caves set with `--chieftain-lineage=<key>` for the new lineage |
+| Skin, face and portraits (`unit_look.gd`, the merged-mesh palette, `live_portrait.gd`, `villager_portraits.gd`, the creator's look controls) | `verify_chieftain_look --out-dir=<dir>`, `verify_living_tribe`, `verify_skinned_lineages`, `verify_crag_born` (with `--out-dir` and `--check-default-roster`), `verify_tribal_uniform --out-dir=<dir>`, `verify_role_kits`, `verify_glb_assets --require-gameplay-rig`, `verify_first_person_pov`, `verify_equipment_system`, `verify_opening_tutorial`, `verify_wild_bands`, Saves and UI, Living systems, `verify_valley_assets`, and `verify_cave_expedition` and `verify_opening_cavern` with `--chieftain-skin=dark --chieftain-face=ochre_mask` |
 | Tribal uniform and attire (`crag_born_trial.gd` uniform, `GameState.tribal_attire_for()`, `convert_to_faction()`) | `verify_tribal_uniform --out-dir=<dir>`, `verify_skinned_lineages`, `verify_role_kits`, `verify_equipment_system`, `verify_living_tribe`, `verify_crag_born`, `verify_wild_bands`, plus Saves and UI |
 
 ### Suite options
@@ -128,7 +129,8 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | `verify_audio_system` | `--combat-cues` |
 | `verify_opening_cavern` | `--capture-review` records each room in both views |
 | `verify_wild_bands` | `--capture-review` records a Peaksmen encounter and exports the seeded site data; with `--out-dir=<absolute dir>` it also writes a joined Peaksman in uniform and every region's first band camp by day, evening and night (24 images) |
-| Any New Game suite | `--chieftain-lineage=<key>` (for example `peaksmen`) sets the QA Chieftain's lineage; only `PLAYABLE_LINEAGES` are accepted, and the `QA Chieftain` line names it |
+| Any New Game suite | `--chieftain-lineage=<key>` (for example `peaksmen`) sets the QA Chieftain's lineage; only `PLAYABLE_LINEAGES` are accepted, and the `QA Chieftain` line names it. `--chieftain-skin=<tone>`, `--chieftain-face=<preset>` and `--chieftain-attire=<id>` set the Chieftain's look and the starter attire the same way |
+| `verify_chieftain_look` | `--out-dir=<absolute dir>` (required) writes the lineage look sheets at 12 m and head height, the in-play Chieftain in both views, the live portraits and the stock-and-live portrait sheet |
 | `verify_tribal_uniform` | `--out-dir=<absolute dir>` (required) writes the A/B gameplay, close and attire sheets |
 | `verify_o4b_pacing` | `--opening=guided`, `--through-day=N`, `--time-scale=N` |
 | `verify_time_harness` | `--time-scale=8` |
@@ -154,7 +156,7 @@ Every script in [scripts/tools](../scripts/tools/), by how it is used. Names dro
 
 | Area | Scripts |
 |---|---|
-| Assets and rigs | `verify_glb_assets`, `verify_valley_assets`, `verify_skinned_lineages`, `verify_crag_born`, `verify_flintmask_scout`, `verify_settlement_assets`, `verify_role_kits`, `verify_o9_building_styles`, `verify_wildcard_promotions`, `verify_tribal_uniform` |
+| Assets and rigs | `verify_glb_assets`, `verify_valley_assets`, `verify_skinned_lineages`, `verify_crag_born`, `verify_flintmask_scout`, `verify_settlement_assets`, `verify_role_kits`, `verify_o9_building_styles`, `verify_wildcard_promotions`, `verify_tribal_uniform`, `verify_chieftain_look` |
 | Terrain, routes and navigation | `verify_crown_ridges`, `verify_phase1_nav`, `verify_overhaul_navigation`, `verify_overhaul_terrain`, `verify_overhaul_layout`, `verify_o4b_reload_navigation`, `verify_o10_crossings`, `verify_river_fish_weir`, `verify_distance_rings` |
 | Input and timing | `verify_o5e_arena_controls`, `verify_time_harness` |
 | Performance and captures | `benchmark_campaign_frames`, `benchmark_simulation`, `capture_overworld_audit`, `capture_hollow_jaw_rollout` |

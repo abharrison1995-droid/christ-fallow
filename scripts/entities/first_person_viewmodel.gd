@@ -26,6 +26,7 @@ static var _scene_cache: Dictionary = {}
 static var _fist_meshes: Dictionary = {} # side (1 or -1) -> ArrayMesh
 
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
+const UnitLook = preload("res://scripts/entities/unit_look.gd")
 
 var _bow_arrow: Node3D
 var _right_pivot: Node3D = null
@@ -45,6 +46,8 @@ var _built_tier: int = -1
 var _built_weapon_id: String = ""
 var _built_armor_id: String = ""
 var _built_offhand_id: String = ""
+## The skin tone and face preset the forearms were built in (C2, Job 13).
+var _built_look: String = "-"
 
 var _bob_time: float = 0.0
 var _idle_time: float = 0.0
@@ -83,7 +86,12 @@ func has_stale_gear(leader: Node) -> bool:
 	var w_id: String = leader.get_equipped_weapon_id() if leader.has_method("get_equipped_weapon_id") else str(leader.get("equipped_weapon_id"))
 	var a_id: String = leader.get_equipped_armor_id() if leader.has_method("get_equipped_armor_id") else str(leader.get("equipped_armor_id"))
 	var offhand_id: String = leader.get_equipped_offhand_id() if leader.has_method("get_equipped_offhand_id") else "NONE"
-	return fid != _built_faction_id or eff_lin != _built_lineage or tier != _built_tier or w_id != _built_weapon_id or a_id != _built_armor_id or offhand_id != _built_offhand_id
+	return fid != _built_faction_id or eff_lin != _built_lineage or tier != _built_tier or w_id != _built_weapon_id or a_id != _built_armor_id or offhand_id != _built_offhand_id or _look_of(leader) != _built_look
+
+
+## The leader's skin tone and face preset, which tint the bare forearms like the body.
+static func _look_of(leader: Node) -> String:
+	return "%s/%s" % [str(leader.get("skin_tone")), str(leader.get("face_preset"))] if leader != null else "/"
 
 
 func setup_for_leader(leader: Node) -> void:
@@ -109,11 +117,14 @@ func setup_for_leader(leader: Node) -> void:
 	_built_weapon_id = w_id
 	_built_armor_id = a_id
 	_built_offhand_id = leader.get_equipped_offhand_id() if leader != null and leader.has_method("get_equipped_offhand_id") else "NONE"
+	_built_look = _look_of(leader)
 	_idle_settled = false
 	_clear_children()
 
 	var ldata: Dictionary = GameData.LINEAGE_DATA.get(eff_lin, GameData.LINEAGE_DATA[GameData.Lineage.CRAG_BORN])
 	var skin_col: Color = ldata.get("skin_color", Color(0.68, 0.50, 0.36))
+	if leader != null:
+		skin_col = UnitLook.skin_color(skin_col, str(leader.get("skin_tone")), str(leader.get("face_preset")))
 	var trim_col: Color = GameData.FACTION_COLORS.get(fid, Color(0.82, 0.64, 0.25))
 	var cuff_col: Color = trim_col
 	var armored := (a_id != "" and a_id != "NONE")

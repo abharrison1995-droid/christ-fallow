@@ -240,6 +240,7 @@ func _run() -> void:
 		"O14F parent-linked child birth records parent_ids and children_ids")
 
 	_verify_elder_portraits()
+	await _verify_leader_portrait(_state.get_faction_leader(0))
 	_verify_family_clips(mom, kid, camp)
 
 	# 4-day seasonal aging: Child graduates to Adult at 16; Adult becomes Elder at 50 with NO old-age death!
@@ -349,6 +350,37 @@ func _run() -> void:
 		return
 	print("ALL %d LIVING TRIBE CHECKS PASSED" % _checks)
 	quit(0)
+
+
+## C2 (Job 13): the player's Chieftain gets a cached live render of their own rig, keyed by their look.
+func _verify_leader_portrait(chief: Node) -> void:
+	_check(chief != null and Portraits.wants_live_portrait(chief), "The player's Chieftain asks for a live portrait")
+	if chief == null:
+		return
+	var stock: Texture2D = Portraits.get_portrait(chief)
+	_check(stock != null, "The stock portrait shows while the live render runs")
+	var key: String = Portraits.live_portrait_key(chief)
+	var live: Texture2D = null
+	for _i in range(40):
+		await process_frame
+		live = Portraits.live_portrait(chief)
+		if live != null:
+			break
+	_check(live != null and live.get_width() == 128 and live.get_height() == 128 and Portraits.get_portrait(chief) == live,
+		"The Chieftain's live portrait renders at 128 px and replaces the stock one")
+	var image: Image = live.get_image() if live != null else null
+	var centre := image.get_pixel(64, 52) if image != null else Color.BLACK
+	var corner := image.get_pixel(8, 8) if image != null else Color.BLACK
+	_check(image != null and absf(centre.r - corner.r) + absf(centre.g - corner.g) + absf(centre.b - corner.b) > 0.06,
+		"The live portrait shows the Chieftain's head against the studio backdrop")
+	_check(Portraits.live_portrait(chief) == live and root.find_child("LivePortraitStudio", true, false) == null,
+		"The live portrait is cached and its studio is freed")
+	var old_tone: String = chief.skin_tone
+	chief.skin_tone = "dark" if old_tone != "dark" else "pale"
+	_check(Portraits.live_portrait_key(chief) != key, "A different skin tone keys a separate live portrait")
+	chief.skin_tone = old_tone
+	_check(not Portraits.wants_live_portrait(_state.faction_controllers[0].spawn_colonist(chief.global_position + Vector3(2, 0, 0),
+		_data.Lineage.CRAG_BORN, _data.Gender.MALE, _data.Role.FORAGER)), "Ordinary villagers keep their stock portraits")
 
 
 func _verify_elder_portraits() -> void:

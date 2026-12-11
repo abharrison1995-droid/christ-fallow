@@ -1,6 +1,6 @@
 extends "res://scripts/ui/menu_overlay.gd"
-## Create Your Chieftain (docs/design/CHIEFTAIN_CREATOR.md C1): lineage, body, voice and names, with the
-## gameplay rig as the preview. Skin tone, face and starter attire join between body and voice in later jobs.
+## Create Your Chieftain (docs/design/CHIEFTAIN_CREATOR.md C1 and C2): lineage, body, skin tone, face, starter
+## attire, voice and names, with the gameplay rig as the preview.
 
 signal closed
 signal campaign_selected(leader_name: String, tribe_name: String, lineage: int, map_fog: bool, opening_cavern: bool, profile: Dictionary)
@@ -8,6 +8,7 @@ signal campaign_selected(leader_name: String, tribe_name: String, lineage: int, 
 const MeshPreview = preload("res://scripts/ui/mesh_preview.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
+const UnitLook = preload("res://scripts/entities/unit_look.gd")
 const TITLE := "Create Your Chieftain"
 ## The leader's rig, mirrored the way HumanUnitVisuals mirrors the player's Chieftain.
 const LEADER_HAND_AXIS := Vector3(-1.0, 1.0, 1.0)
@@ -15,17 +16,28 @@ const LEADER_HAND_AXIS := Vector3(-1.0, 1.0, 1.0)
 const RIG_ZOOM := 0.92
 ## Its bounds sit low on the body, so the framing centre rises to keep the head and headdress in view.
 const RIG_LIFT := 0.22
+## Goliath stand a third taller: frame a little wider and lower so the crown keeps some headroom (owner, 8 Dec).
+const TALL_RIG_ZOOM := 1.08
+const TALL_RIG_LIFT := 0.12
+const SWATCH_SIZE := 14
 
 var _lineage: int = GameData.Lineage.CRAG_BORN
 var _body: String = ChieftainProfile.DEFAULT_BODY
+var _skin: String = UnitLook.DEFAULT_SKIN_TONE
+var _face: String = UnitLook.DEFAULT_FACE
+var _attire: String = GameData.DEFAULT_TRIBAL_ATTIRE
 var _voice: String = ChieftainProfile.DEFAULT_VOICE
 var _choices: Dictionary = {}
 var _bodies: Dictionary = {}
+var _skins: Dictionary = {}
+var _faces: Dictionary = {}
+var _attires: Dictionary = {}
 var _voices: Dictionary = {}
 var _leader: LineEdit
 var _tribe: LineEdit
 var _fog_toggle: Button
 var _name_label: Label
+var _look_label: Label
 var _description: Label
 var _stats: Label
 var _preview: SubViewportContainer
@@ -34,13 +46,11 @@ var _rig = null
 
 
 func _ready() -> void:
-	setup(TITLE, Vector2(1080, 720))
+	setup(TITLE, Vector2(1240, 720))
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 28)
+	columns.add_theme_constant_override("separation", 24)
 	content.add_child(columns)
-	var form := VBoxContainer.new()
-	form.custom_minimum_size.x = 345
-	columns.add_child(form)
+	var form := _column(columns)
 	form.add_child(Look.label("Lineage", &"SectionTitle"))
 	var lineages := _grid(form)
 	for id in GameData.PLAYABLE_LINEAGES:
@@ -56,15 +66,41 @@ func _ready() -> void:
 		var choice := _toggle(bodies, ChieftainProfile.body_label(body_id), func(): _select_body(body_id))
 		choice.tooltip_text = "A %s Chieftain." % ("female" if ChieftainProfile.body_gender(body_id) == GameData.Gender.FEMALE else "male")
 		_bodies[body_id] = choice
-	form.add_child(Look.label("Voice", &"SectionTitle"))
+	form.add_child(Look.label("Skin Tone", &"SectionTitle"))
+	var skins := _grid(form, 3)
+	for id: String in UnitLook.SKIN_TONES:
+		var tone := id
+		var choice := _toggle(skins, UnitLook.skin_tone_label(tone), func(): _select_skin(tone))
+		choice.tooltip_text = "Natural is the lineage's own skin; the others run lighter or darker."
+		_skins[tone] = choice
+
+	var looks := _column(columns)
+	looks.add_child(Look.label("Face", &"SectionTitle"))
+	var faces := _grid(looks)
+	for id: String in UnitLook.FACE_PRESETS:
+		var face := id
+		var choice := _toggle(faces, UnitLook.face_label(face), func(): _select_face(face))
+		choice.tooltip_text = "Face paint with a touch of ash, ochre or soot in the hair." if face != UnitLook.DEFAULT_FACE \
+			else "No paint."
+		_faces[face] = choice
+	looks.add_child(Look.label("Starter Attire", &"SectionTitle"))
+	var attires := _grid(looks)
+	for id: String in GameData.TRIBAL_ATTIRES:
+		var attire := id
+		var spec: Dictionary = GameData.TRIBAL_ATTIRES[attire]
+		var choice := _toggle(attires, str(spec["name"]), func(): _select_attire(attire))
+		choice.icon = _swatch(spec["tunic"])
+		choice.tooltip_text = "The whole tribe wears this dyed tunic."
+		_attires[attire] = choice
+	looks.add_child(Look.label("Voice", &"SectionTitle"))
 	var voices := HBoxContainer.new()
-	form.add_child(voices)
+	looks.add_child(voices)
 	for id: String in ChieftainProfile.VOICES:
 		var voice_id := id
 		_voices[voice_id] = _toggle(voices, "Voice " + voice_id, func(): _select_voice(voice_id))
 	var preview_voice := Look.button("Preview Voice", preview_voice_take)
 	preview_voice.tooltip_text = "Hear one take of the chosen voice at this Chieftain's pitch."
-	form.add_child(preview_voice)
+	looks.add_child(preview_voice)
 
 	var detail := VBoxContainer.new()
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -77,6 +113,8 @@ func _ready() -> void:
 	showcase.add_child(_preview)
 	_name_label = Look.label("", &"SectionTitle")
 	detail.add_child(_name_label)
+	_look_label = Look.label("", &"QuietLabel")
+	detail.add_child(_look_label)
 	_description = Look.label("", &"QuietLabel")
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(_description)
@@ -88,8 +126,9 @@ func _ready() -> void:
 	detail.add_child(names)
 	_leader = _name_field(names, "Chieftain name", "Enoch")
 	_tribe = _name_field(names, "Tribe name", "Fallow Chosen")
+	# The map option sits under the voice so the preview column keeps its full height.
 	var map_option := HBoxContainer.new()
-	detail.add_child(map_option)
+	looks.add_child(map_option)
 	var map_caption := Look.label("World Map Fog of War")
 	map_caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map_option.add_child(map_caption)
@@ -111,6 +150,9 @@ func _ready() -> void:
 	footer.add_child(hollow)
 	_select_voice(_voice)
 	_press_only(_bodies, _body)
+	_press_only(_skins, _skin)
+	_press_only(_faces, _face)
+	_press_only(_attires, _attire)
 	_select_lineage(_lineage)
 	(_choices[_lineage] as Button).grab_focus()
 
@@ -121,9 +163,16 @@ func _process(delta: float) -> void:
 		_rig.update_action("IDLE", 0.0, delta, false)
 
 
-func _grid(parent: VBoxContainer) -> GridContainer:
+func _column(parent: HBoxContainer) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = 300
+	parent.add_child(column)
+	return column
+
+
+func _grid(parent: VBoxContainer, columns: int = 2) -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = columns
 	parent.add_child(grid)
 	return grid
 
@@ -134,6 +183,14 @@ func _toggle(parent: Container, text: String, action: Callable) -> Button:
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(choice)
 	return choice
+
+
+## A small square of colour for a choice button.
+func _swatch(color: Color) -> ImageTexture:
+	var image := Image.create(SWATCH_SIZE, SWATCH_SIZE, false, Image.FORMAT_RGBA8)
+	image.fill(Color("1a1410"))
+	image.fill_rect(Rect2i(1, 1, SWATCH_SIZE - 2, SWATCH_SIZE - 2), color)
+	return ImageTexture.create_from_image(image)
 
 
 func _name_field(parent: HBoxContainer, caption: String, initial_value: String) -> LineEdit:
@@ -159,12 +216,34 @@ func _select_lineage(lineage_id: int) -> void:
 		roundi(data["ranged_mult"] * 100.0), roundi(data["speed_mult"] * 100.0),
 		roundi(data["gather_mult"] * 100.0),
 	]
+	# Each tone swatch shows this lineage's own skin in that tone.
+	var skin: Color = data.get("skin_color", Color(0.68, 0.50, 0.36))
+	for tone: String in _skins:
+		(_skins[tone] as Button).icon = _swatch(UnitLook.skin_color(skin, tone))
 	_refresh_preview()
 
 
 func _select_body(body_id: String) -> void:
 	_body = body_id
 	_press_only(_bodies, _body)
+	_refresh_preview()
+
+
+func _select_skin(tone: String) -> void:
+	_skin = tone
+	_press_only(_skins, _skin)
+	_refresh_preview()
+
+
+func _select_face(face: String) -> void:
+	_face = face
+	_press_only(_faces, _face)
+	_refresh_preview()
+
+
+func _select_attire(attire: String) -> void:
+	_attire = attire
+	_press_only(_attires, _attire)
 	_refresh_preview()
 
 
@@ -184,7 +263,7 @@ func chieftain_gender() -> int:
 
 
 func profile() -> Dictionary:
-	return {"body_variant": _body, "voice_id": _voice}
+	return {"body_variant": _body, "skin_tone": _skin, "face_preset": _face, "tribal_attire": _attire, "voice_id": _voice}
 
 
 ## Plays one take from the chosen voice group at the pitch this Chieftain will speak with in the world.
@@ -198,12 +277,16 @@ func _refresh_preview() -> void:
 		return
 	var data: Dictionary = GameData.LINEAGE_DATA[_lineage]
 	_name_label.text = "%s  ·  %s" % [data["name"], str(ChieftainProfile.BODY_LABELS[_body])]
+	_look_label.text = "%s skin  ·  %s  ·  %s" % [UnitLook.skin_tone_label(_skin), UnitLook.face_label(_face),
+		str(GameData.TRIBAL_ATTIRES[_attire]["name"])]
 	var rig := CragBornTrial.new()
 	if CragBornTrial.supports_lineage(_lineage) and rig.setup_kit(MeshFactory, Look.GOLD, _body, "LEADER", _lineage, "", false,
-			GameData.DEFAULT_TRIBAL_ATTIRE):
+			_attire, _skin, _face):
 		rig.set_rig_scale(rig._base_scale * LEADER_HAND_AXIS)
 		rig.equip_gear(MeshFactory, "UNARMED", "NONE", 1)
-		_preview.show_model(rig, Vector3(2.0, 0.45, -4.8), RIG_ZOOM, true, RIG_LIFT)
+		var tall := _lineage == GameData.Lineage.GOLIATH
+		_preview.show_model(rig, Vector3(2.0, 0.45, -4.8), TALL_RIG_ZOOM if tall else RIG_ZOOM, true,
+			TALL_RIG_LIFT if tall else RIG_LIFT)
 		rig.update_action("IDLE", 0.0, 0.0, false)
 		_rig = rig
 		return

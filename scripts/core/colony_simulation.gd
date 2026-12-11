@@ -970,7 +970,7 @@ func adopt_wild_member(state: Node, fid: int, record: Dictionary) -> bool:
 	var snap: Dictionary = template.to_snapshot(c["camp"])
 	for key: String in ["mount", "bonded_mount_id", "riding_drill", "partner_id", "parent_ids", "children_ids",
 			"household_id", "home_hut_pos", "bed_slot_index", "personal_history", "personality_traits",
-			"curated_outfit_id", "body_variant", "voice_id", "is_shaman", "archetype", "cave_kin_id",
+			"curated_outfit_id", "body_variant", "voice_id", "skin_tone", "face_preset", "is_shaman", "archetype", "cave_kin_id",
 			"is_arena_champion", "combat_wounds"]:
 		snap.erase(key)
 	for key: String in ["unit_id", "lineage", "gender", "appearance_seed", "outfit_kit", "unit_level", "unit_xp",
