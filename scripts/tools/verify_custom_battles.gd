@@ -1,5 +1,5 @@
 extends SceneTree
-## Job 19 gate (Custom Battles B0-B2): the session mode, the points model and random fill.
+## Jobs 19–20 (B0–B4). Real title, builder, combat, spectator and campaign round trips.
 ## Forward+ with isolated APPDATA. Run through run-case.ps1; pass --out-dir for the captures.
 ##
 ## B0: a real campaign save and the Preferences file keep their bytes through two custom battles
@@ -528,6 +528,8 @@ func _check_session() -> void:
 	var prefs_path: String = _prefs.PATH
 	_prefs.set_value("reduced_motion", true)
 	_prefs.set_value("psx", false)
+	if "--large-ui" in OS.get_cmdline_user_args():
+		_prefs.set_value("ui_scale", 1.1)
 	check(_prefs.save() and FileAccess.file_exists(prefs_path), "the Preferences file exists before the battles")
 	var title: PackedScene = load("res://scenes/ui/title_screen.tscn")
 	_shell = title.instantiate()
@@ -575,10 +577,47 @@ func _check_session() -> void:
 	check(root.gui_get_focus_owner() == custom, "the Down key moves focus from Load Game to Custom Battle")
 	key(KEY_ENTER)
 	await frames()
-	check(_shell._launching, "Enter on Custom Battle starts the battle")
+	var builder: Control = _shell._page
+	check(builder != null and builder.setup.cap == 600, "Enter opens the builder at 600")
+	await screenshot("02-builder-large" if "--large-ui" in OS.get_cmdline_user_args() else "02-builder")
+	var col: Dictionary = builder._columns.player
+	var cpu_col: Dictionary = builder._columns.cpu
+	press(cpu_col.tier.get_parent(), "Clear")
+	cpu_col.tier.select(2)
+	cpu_col.tier.item_selected.emit(2)
+	cpu_col.rows.ARCHER_T1.plus.grab_focus()
+	key(KEY_ENTER)
+	check(builder.setup.cpu.chieftain_tier == 2 and builder.setup.cpu.counts.get("ARCHER_T1") == 1,
+		"CPU accepts manual tier and archer picks")
+	press(cpu_col.tier.get_parent(), "Clear")
+	builder._cap.value = 5000
+	for i in range(31):
+		cpu_col.rows.SLINGER_T0.plus.pressed.emit()
+	check(builder.setup.cap == 3000 and builder.setup.cpu.units == 30 and cpu_col.rows.SLINGER_T0.plus.disabled,
+		"maximum cap and warrior limit enforced even on direct button signal")
+	press(builder, "Clear")
+	(col.rows.SPEARMAN_T0.plus as Button).grab_focus()
+	key(KEY_ENTER)
+	check(builder.setup.player.spent == 50, "keyboard adds one Spearman")
+	col.rows.SPEARMAN_T0.minus.grab_focus()
+	key(KEY_ENTER)
+	check(builder.setup.player.spent == 0, "keyboard removes one Spearman")
+	builder._cap.value = 49
+	check(col.rows.SPEARMAN_T0.plus.disabled and builder.setup.cpu.spent == 0, "lower cap blocks overspend and clears expensive army")
+	builder._cap.value = 600
+	seed(20196)
+	press(builder, "Random Fill")
+	var first := _key(builder.setup.player)
+	press(builder, "Reroll")
+	press(cpu_col.tier.get_parent(), "Random Fill")
+	check(first != _key(builder.setup.player) and builder.setup.player.remaining == 0, "reroll changes a full army")
+	await frames(4)
+	check(builder.get_global_rect().end.y <= root.get_visible_rect().end.y + 1.0 and builder.size.x <= root.get_visible_rect().size.x + 1.0,
+		"builder fits viewport")
+	await screenshot("03-filled")
+	press(builder, "Start")
 	await wait_launch()
-	await screenshot("02-placeholder-battle")
-	await _check_battle("keyboard", save_path, save_before, prefs_path, prefs_before)
+	await screenshot("04-field")
 	var hud := _hud()
 	if hud != null:
 		key(KEY_ESCAPE)
@@ -587,23 +626,52 @@ func _check_session() -> void:
 		var load_button := hud._overlays._pause_load as Button
 		check(hud._overlays.is_pause_visible() and save_button.disabled and load_button.disabled and _game.is_paused,
 			"the battle's pause menu shows Save and Load Campaign disabled")
+		check(not hud._overlays._pause_settings.visible, "battle pause cannot persist Settings")
 		await screenshot("03-battle-pause")
 		key(KEY_ESCAPE)
 		await frames(3)
 		check(not _game.is_paused, "Escape resumes the battle")
-	await _return_to_title("battle 1")
+	await _check_battle("keyboard", save_path, save_before, prefs_path, prefs_before)
+	await _finish_fight(false)
+	press(_shell._battle_session, "Back to Builder")
+	await frames(6)
+	check(_shell._page != null and not _game.game_active and _shell._page.setup.player.remaining == 0, "Back to Builder retains the armies")
+	press(_shell._page, "Back to Title")
+	await frames(4)
 	_check_clean_return("battle 1", save_path, save_before, prefs_path, prefs_before)
 
 	# Battle 2 by mouse.
+	seed(20201)
 	var rect := custom.get_global_rect()
 	click_at(rect.get_center())
 	await frames()
-	check(_shell._launching or _game.is_custom_battle(), "a click on Custom Battle starts the battle")
+	builder = _shell._page
+	check(builder != null, "a click opens the builder")
+	builder._mode.grab_focus()
+	key(KEY_ENTER)
+	await frames(3)
+	check(builder.setup.get("spectate") == true, "keyboard selects CPU vs CPU")
+	click_at(button_in(builder, "Start").get_global_rect().get_center())
 	await wait_launch()
 	check(_game.is_custom_battle() and _game.game_active and not _shell._title.visible, "the clicked battle is live")
 	check(int(_game.custom_battle.get("seed", 0)) > 0 and _game.custom_battle.has("player") and _game.custom_battle.has("cpu"),
 		"the second battle has its own seeded setup")
-	await _return_to_title("battle 2")
+	var pc: Node = _game.player_controller
+	key(KEY_ESCAPE)
+	await frames()
+	check(_game.is_paused and pc.is_spectating_arena, "Escape pauses the spectator without leaving the camera")
+	key(KEY_ESCAPE)
+	await frames()
+	check(pc.is_spectating_arena and not pc.leader_unit.is_player_controlled, "AI commands the first army under the spectator camera")
+	key(KEY_Z)
+	key(_prefs.get_keybind("world_map"))
+	key(_prefs.get_keybind("orders"))
+	await frames()
+	check(pc.is_spectating_arena and not pc.is_first_person and not _hud()._world_map.visible and not _hud()._order_strip_open, "spectators cannot take control")
+	await screenshot("09-spectator")
+	await _finish_fight(true)
+	press(_shell._battle_session, "Back to Title")
+	await frames(8)
 	_check_clean_return("battle 2", save_path, save_before, prefs_path, prefs_before)
 	check(FileAccess.get_modified_time(save_path) == save_time_before and FileAccess.get_modified_time(prefs_path) == prefs_time_before,
 		"the save and Preferences modification times are unchanged")
@@ -627,6 +695,8 @@ func _check_session() -> void:
 
 	# A battle, then a fresh New Game must start exactly like the first one.
 	press(_shell._title, "Custom Battle")
+	await frames()
+	press(_shell._page, "Start")
 	await wait_launch()
 	check(_game.is_custom_battle(), "a third battle starts from the title")
 	await _return_to_title("battle 3")
@@ -663,17 +733,38 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 	var cpu_army: Dictionary = setup.get("cpu", {})
 	check(int(setup.get("cap", -1)) == _BP.DEFAULT_CAP and int(player_army.get("spent", -1)) == _BP.DEFAULT_CAP
 		and int(cpu_army.get("spent", -1)) == _BP.DEFAULT_CAP and int(cpu_army.get("seed", 0)) != int(player_army.get("seed", 0)),
-		"the placeholder setup random-fills both sides to the default cap (%s / %s)" % [_Fill.summary(player_army), _Fill.summary(cpu_army)])
-	var banner: Node = _shell._battle_session.get_node_or_null("CustomBattleBanner")
-	var banner_text := ""
-	if banner != null:
-		for label: Node in banner.find_children("*", "Label", true, false):
-			banner_text += (label as Label).text + "\n"
-	check(banner != null and banner_text.contains("CUSTOM BATTLE") and banner_text.contains(_Fill.summary(player_army)),
-		"the placeholder banner names both armies and their spend")
-	check(_game.get_faction_units(0).size() == 1 and _game.wildlife_container.get_child_count() == 0
-		and _game.buildings_container.get_child_count() == 0 and _game.get_faction_units(5).is_empty(),
-		"the field skips population: only the Chieftain stands on it")
+		"the builder random-fills both sides to the default cap (%s / %s)" % [_Fill.summary(player_army), _Fill.summary(cpu_army)])
+	for fid in [0, 1]:
+		var army: Dictionary = player_army if fid == 0 else cpu_army
+		var matches := true
+		var expected: Array = [_BP.chieftain_preset(army.chieftain_tier)]
+		for preset in _BP.roster():
+			for i in range(army.counts.get(preset.id, 0)):
+				expected.append(preset)
+		for unit in _game.get_faction_units(fid):
+			if expected.is_empty():
+				matches = false
+				break
+			var preset: Dictionary = expected.pop_front()
+			matches = matches and unit.warrior_class == preset.warrior_class and unit.unit_level == preset.level
+			matches = matches and unit.melee_rank == preset.rank and unit.ranged_rank == preset.rank
+			for slot in _BP.SLOTS:
+				matches = matches and unit.get(slot) == preset.kit[slot]
+		check(matches and expected.is_empty(), "army %d spawns preset class, level, ranks and six slots" % fid)
+	var pc: Node = _game.player_controller
+	var view := _hud()
+	check(_game.get_faction_leader(1) != null and _game.is_hostile(0, 1) and pc.leader_unit == leader, "opposing Chieftains at war and player attached")
+	check(_game.get_faction_units(0).size() == player_army.units + 1 and _game.get_faction_units(1).size() == cpu_army.units + 1
+		and _game.wildlife_container.get_child_count() == 0 and _game.buildings_container.get_child_count() == 0, "only the two armies populate the clearing")
+	for action in ["build_drawer", "colony_drawer", "perks_drawer", "faith_drawer", "diplomacy_drawer", "command_drawer"]:
+		key(_prefs.get_keybind(action))
+		check(not view._drawer_panel.visible, action + " blocked")
+	view.inspect_unit(leader)
+	check(not view._inspector_panel.visible, "campaign inspector cannot change battle equipment")
+	view._drawer_links.BUILD.pressed.emit()
+	pc.enter_build_mode("CAMPFIRE")
+	check(not view._drawer_links.BUILD.is_visible_in_tree() and not view._stockpile_toggle_btn.is_visible_in_tree()
+		and not pc.is_build_mode and not view._drawer_panel.visible, "Build button and direct build blocked, stockpile hidden")
 
 	# Refused by API.
 	_logs.clear()
@@ -720,13 +811,43 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 	_game.daily_report.record_event("QA report event")
 	_game.daily_report.record_gain(0, "food", 5.0)
 	_game.time_of_day = 23.95
-	await frames(900)
+	key(KEY_Z)
+	await frames(3)
+	check(pc.is_first_person, "Z enters first person")
+	await screenshot("05-first")
+	key(KEY_Z)
+	key(_prefs.get_keybind("world_map"))
+	await frames(4)
+	view._radar_range_btn.pressed.emit()
+	view._world_map._legend_toggle.button_pressed = not view._world_map._legend_toggle.button_pressed
+	key(KEY_R)
+	var map: Control = view._world_map
+	check(map.visible and map._rally_button.button_pressed, "map enables Rally")
+	click_at(map._map_area.get_global_rect().position + map.world_to_map(leader.global_position))
+	await frames(3)
+	check(_game.combat_command_system.get_rally_position() != null, "map click issues Rally")
+	if map.visible:
+		key(KEY_ESCAPE)
+	key(_prefs.get_keybind("orders"))
+	key(KEY_3)
+	check(_game.combat_command_system.last_issued_order == _data.SquadOrder.CHARGE, "orders strip issues Charge")
+	var start_us := Time.get_ticks_usec()
+	await frames(90)
+	print("600 points/side, 90 process frames, ", DisplayServer.get_name(), " mean wall ms/frame ",
+		(Time.get_ticks_usec() - start_us) / 90000.0)
+	await screenshot("06-melee")
+	key(KEY_Z)
+	await frames()
+	await screenshot("07-melee-first")
+	key(KEY_Z)
+	for tick in range(900):
+		await physics_frame
 	var hud := _hud()
 	check(is_equal_approx(_game.time_of_day, 23.95) and _game.day_count == 1 and _game.last_settled_day == 0,
-		"the clock stays still through 15 s of play, even a minute before midnight")
+		"the clock stays still through 15 s of physics frames, even a minute before midnight")
 	_game.time_of_day = _game.CUSTOM_BATTLE_HOUR
 	check(JSON.stringify([_game.animal_raids.serialize(), _game.nomadic_raids.serialize()], "", true) == raids_before
-		and not _game.is_raid_grace_active() and _game.get_faction_units(0).size() == 1 and _game.get_faction_units(5).is_empty()
+		and not _game.is_raid_grace_active() and _game.get_faction_units(5).is_empty()
 		and _game.travelling_groups.groups.is_empty() and _game.wildlife_container.get_child_count() == 0,
 		"raids stay off: no raid timers move, no ferals, rival scouts or beasts arrive")
 	check(_game.colony_simulation.colonies.is_empty(), "colony simulation stays off")
@@ -747,7 +868,29 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 	check(_game.world_history.suspended and _game.world_history.entries.is_empty(), "the Chronicle stays off")
 
 
+func _finish_fight(spectate: bool) -> void:
+	var damaged := false
+	for frame in range(10800):
+		if frame % 1200 == 0:
+			for fid in [0, 1]:
+				var leader: Node = _game.get_faction_leader(fid)
+				if leader != null:
+					print("Battle frame ", frame, " army ", fid, " chief HP ", leader.hp, " at ", leader.global_position)
+		for unit in _game.get_faction_units(0):
+			if unit.hp < unit.max_hp:
+				damaged = true
+		if _game.custom_battle.has("winner"):
+			break
+		await physics_frame
+	check(damaged or _game.custom_battle.get("winner") == 1, "CPU inflicted damage")
+	check(_game.custom_battle.has("winner") and _game.is_paused and button_in(_shell._battle_session, "Back to Builder") != null,
+		"natural Chieftain fall freezes " + ("CPU vs CPU" if spectate else "Player vs CPU"))
+	await screenshot("10-end" if spectate else "08-end")
+
+
 func _check_clean_return(label: String, save_path: String, save_before: PackedByteArray, prefs_path: String, prefs_before: PackedByteArray) -> void:
+	check(not _game.spatial_index.is_populated() and _game.valley_nav._obstacles.is_empty()
+		and _shell._battle_session.get_child_count() == 0 and _game.travelling_groups.groups.is_empty(), label + ": no battle nodes, timers, groups or obstacles")
 	check(not _game.game_active and _game.world_node == null and _game.hud_controller == null and _game.player_controller == null
 		and _game.session_kind == "campaign" and not _game.is_custom_battle() and _game.custom_battle.is_empty()
 		and not _game.world_history.suspended and not _game.daily_report.suspended and not _game.tutorial_skipped

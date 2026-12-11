@@ -367,6 +367,8 @@ func restore_from_save(snapshot: Dictionary) -> void:
 
 
 func enter_build_mode(b_type: String) -> void:
+	if GameState.is_custom_battle():
+		return
 	var cave := _cave_expedition()
 	if is_instance_valid(cave) and cave.is_active():
 		GameState.push_log("Build mode is unavailable inside the cave.", "warning")
@@ -389,6 +391,8 @@ func _clear_blueprint_ghost() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if GameState.spectating_battle():
+		return
 	if event is InputEventMouseMotion and _mouse_look_active and _window_focused and not _camera_pointer_overlay_open():
 		var motion := event as InputEventMouseMotion
 		var relative := motion.screen_relative if not motion.screen_relative.is_zero_approx() else motion.relative
@@ -431,6 +435,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameState.spectating_battle():
+		return
 	if not _window_focused or not GameState.game_active or GameState.campaign_finished or GameState.is_paused or _world_input_blocked():
 		cancel_camera_drag()
 		return
@@ -767,6 +773,8 @@ func _step_auto_travel_dir(delta: float) -> Vector3:
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.spectating_battle():
+		return
 	if sync_mouse_capture() and is_instance_valid(GameState.hud_controller):
 		GameState.hud_controller.sync_pov_state()
 	if not GameState.game_active or camera_pivot == null or camera == null:

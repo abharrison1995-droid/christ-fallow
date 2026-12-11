@@ -94,4 +94,10 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 
 **B2, random fill.** `scripts/core/battle_fill.gd`: a bounded knapsack in 5-point steps over the roster, a Chieftain tier and at most 30 warriors. A layered DP counts armies per (warriors, spend) with saturation at 2; the best spend is the largest reachable one. A seeded walk back through the layers picks uniformly among the valid moves, so every optimal army can come up. `reroll()` takes the next seed and leaves the previous army's walk at a random branch point, so it always differs when another optimal army exists. Results carry `spent`, `remaining`, `counts`, the Chieftain tier and `alternatives`, and `summary()` gives "Spent 600 of 600 · 0 left".
 
-**Left for Job 20:** the builder UI (manual picks, the CPU side, the Chieftain choice), spawning both armies and the CPU Chieftain, formations, the AI and CPU vs CPU.
+## B3–B4 as built (Job 20)
+
+The builder and field replace the placeholder. The title opens two scrollable army lists, initially filled. Each has a tier selector, preset counts, spend and remainder. The builder reprices manual edits and caps each side at 30 warriors. Start checks both armies again.
+
+On Crown Ridges, BattleField places centered ranks of up to ten with a Chieftain behind each. The two sides start at war. Raid objectives follow the opposing Chieftain every half second without starting campaign travel or parley. The ordinary warrior AI owns target selection, attacks, rolls, jumps and plunges. Player orders and map Rally remain available. In spectator mode the camera looks across midfield while both Chieftains fight under AI control.
+
+A Chieftain fall ends combat before campaign succession. The in-memory setup records `winner` (0, 1 or −1 for a draw). Back to Builder drops that field and retains the setup. See the [Job 20 review](../reviews/JOB_20_BATTLES_PLAYABLE_REVIEW.md) for tests and remaining work.

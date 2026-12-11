@@ -141,11 +141,16 @@ static func set_hud_visible(hud: Control, vis: bool) -> void:
 	hud._top_bar.visible = vis
 	if is_instance_valid(hud._status_pills_bar):
 		hud._status_pills_bar.visible = vis and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
-	hud._objective_panel.visible = vis
+	hud._objective_panel.visible = vis and not GameState.is_custom_battle()
+	if GameState.is_custom_battle():
+		for child in hud._pause_btn.get_parent().get_children():
+			child.visible = child == hud._pause_btn
+		for link: Button in hud._drawer_links.values():
+			link.hide()
 	hud._tutorial_panel.visible = vis and not GameState.tutorial_completed and not GameState.tutorial_skipped
 	hud._minimap_panel.visible = vis
 	hud._event_panel.visible = vis
-	hud._squad_bar.visible = vis
+	hud._squad_bar.visible = vis and not GameState.spectating_battle()
 	if is_instance_valid(hud._shrine_ribbon):
 		hud._shrine_ribbon.visible = vis and hud._shrine_ribbon_timer > 0.0
 	if not vis:

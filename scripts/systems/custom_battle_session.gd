@@ -2,12 +2,11 @@ extends Node
 ## Owns a mounted custom battle underneath the title scene (B0, Job 19). It mirrors CampaignSession
 ## but never reads or writes the campaign save: GameState.session_kind is "custom_battle" while it is
 ## mounted, and Return to Title tears it down through GameState.end_campaign().
-##
-## B0 placeholder: the battle is the cleared Crown Ridges field with the player's Chieftain and a
-## banner listing both sides' random-filled armies. Job 20 adds the builder, the armies and the AI.
 
+signal builder_requested(setup: Dictionary)
 signal title_restored
 
+const Field = preload("res://scripts/systems/battle_field.gd")
 const Battlefield := preload("res://scenes/main.tscn")
 const BattlePoints = preload("res://scripts/core/battle_points.gd")
 const BattleFill = preload("res://scripts/core/battle_fill.gd")
@@ -15,6 +14,7 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 ## Offsets the CPU side's fill seed from the player's so the two armies differ.
 const CPU_SEED_OFFSET := 7919
 
+var _raid_refresh := 0.0
 var _battle: Node
 var _banner: CanvasLayer
 var _returning := false
@@ -49,6 +49,10 @@ func launch(setup: Dictionary = {}) -> bool:
 	if is_instance_valid(_battle) or _returning or GameState.game_active:
 		return false
 	var battle_setup := default_setup(setup)
+	for side in ["player", "cpu"]:
+		var cost := BattlePoints.army_cost(battle_setup[side])
+		if cost < 0 or cost > battle_setup.cap:
+			return false
 	GameState.begin_campaign_preparation()
 	while GameState.campaign_preparation_pending():
 		await get_tree().process_frame
@@ -57,7 +61,7 @@ func launch(setup: Dictionary = {}) -> bool:
 	if not GameState.start_custom_battle(battle_setup):
 		_dispose()
 		return false
-	_show_banner()
+	_raid_refresh = 0.0
 	return true
 
 
@@ -90,60 +94,59 @@ func _exit_tree() -> void:
 		GameState.end_campaign()
 
 
-## Placeholder until Job 20: a ledger card with both armies and the way back to the title.
-func _show_banner() -> void:
+func _physics_process(delta: float) -> void:
+	if not is_mounted() or _returning or _banner != null or not GameState.is_custom_battle():
+		return
+	var left := GameState.get_faction_leader(0)
+	var right := GameState.get_faction_leader(1)
+	if left == null or right == null:
+		var winner := -1 if left == right else (1 if left == null else 0)
+		GameState.custom_battle["winner"] = winner
+		GameState.set_manual_pause(true)
+		_battle.process_mode = Node.PROCESS_MODE_DISABLED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_show_banner(winner)
+		return
+	if not GameState.is_paused:
+		_raid_refresh -= delta
+		if _raid_refresh <= 0.0:
+			Field.direct_raids()
+			_raid_refresh = 0.5
+
+
+func _show_banner(winner: int) -> void:
 	_banner = CanvasLayer.new()
 	_banner.name = "CustomBattleBanner"
-	# Under the HUD's UILayer (3) so the pause menu covers it.
-	_banner.layer = 2
+	_banner.layer = 10
 	add_child(_banner)
+	var center := CenterContainer.new()
+	_banner.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var card := PanelContainer.new()
-	card.name = "Card"
 	card.theme = Look.create_bone_ledger()
-	card.add_theme_stylebox_override("panel", Look.panel(Look.LEDGER_MAT, Color("3c2d1f"), 8, 2))
-	card.anchor_left = 0.5
-	card.anchor_right = 0.5
-	card.offset_left = -300.0
-	card.offset_right = 300.0
-	card.offset_top = 96.0
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner.add_child(card)
+	center.add_child(card)
 	var stack := VBoxContainer.new()
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_theme_constant_override("separation", 4)
 	card.add_child(stack)
-	stack.add_child(Look.label("CUSTOM BATTLE", &"SectionTitle", 22))
-	stack.add_child(Look.label("Placeholder field: the armies, the CPU Chieftain and the fight arrive in Job 20.", &"QuietLabel", 14))
-	var setup: Dictionary = GameState.custom_battle
-	for side: Array in [["Your army", "player"], ["CPU army", "cpu"]]:
-		var army: Dictionary = setup.get(side[1], {})
-		var line := Look.label("%s: %s" % [side[0], army_line(army)], &"", 15)
-		line.name = "%sLine" % str(side[1]).capitalize()
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		stack.add_child(line)
-	stack.add_child(Look.label("Saving, loading and sleep are off. Pause (Esc) → Return to Title ends the battle.", &"QuietLabel", 13))
-	_hide_campaign_objective()
+	var sides := ["First army", "Second army"] if GameState.spectating_battle() else ["Player", "CPU"]
+	var title := "Draw" if winner < 0 else "%s wins" % sides[winner]
+	stack.add_child(Look.label(title, &"SectionTitle", 32))
+	stack.add_child(Look.label("Chieftain fallen", &"QuietLabel", 18))
+	var builder := Look.button("Back to Builder", _return_to_builder)
+	stack.add_child(builder)
+	stack.add_child(Look.button("Back to Title", return_to_title))
+	builder.grab_focus()
 
 
-## The campaign objective bar ("place your Tribal Campfire", "Raiders Active") means nothing on a
-## battlefield. Hide it here, and again whenever a HUD toggle shows it, without touching the HUD.
-## The HUD and this connection are freed together when the battle scene goes.
-func _hide_campaign_objective() -> void:
-	var hud: Control = GameState.hud_controller
-	if hud == null:
+func _return_to_builder() -> void:
+	if _returning:
 		return
-	var panel: Variant = hud.get("_objective_panel")
-	if not (panel is Control):
-		return
-	var objective: Control = panel
-	objective.visible = false
-	objective.visibility_changed.connect(func() -> void:
-		if GameState.is_custom_battle() and is_instance_valid(objective) and objective.visible:
-			objective.set_deferred("visible", false))
+	_returning = true
+	_finish_builder.call_deferred()
 
 
-## "Chieftain T1 · 7 warriors · Spent 595 of 600 · 5 left".
-static func army_line(army: Dictionary) -> String:
-	if army.is_empty():
-		return "none"
-	return "Chieftain T%d · %d warriors · %s" % [int(army.get("chieftain_tier", 0)), int(army.get("units", 0)), BattleFill.summary(army)]
+func _finish_builder() -> void:
+	var setup := GameState.custom_battle.duplicate(true)
+	setup.erase("winner")
+	_dispose()
+	_returning = false
+	builder_requested.emit(setup)

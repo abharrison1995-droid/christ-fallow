@@ -16,6 +16,7 @@ var _confirmation: Control
 var _dialogue: Control
 var _confirmation_from_pause := false
 var _pause_status: Label
+var _pause_settings: Button
 var _pause_resume: Button
 var _pause_checkpoint: Button
 var _pause_save: Button
@@ -142,7 +143,7 @@ func _build_pause_screen() -> void:
 	_pause_load = _pause_action("Load Campaign", _confirm_load)
 	_pause_checkpoint = _pause_action("Return to Last Checkpoint", return_to_checkpoint)
 	_pause_checkpoint.hide()
-	_pause_action("Settings", _open_settings)
+	_pause_settings = _pause_action("Settings", _open_settings)
 	_pause_action("Return to Title", _confirm_title)
 	_pause_status = Look.label("", &"QuietLabel")
 	_pause_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -182,7 +183,7 @@ func set_pause_status(message: String) -> void:
 func quick_load_campaign() -> bool:
 	if GameState.load_game():
 		return true
-	if is_pause_visible():
+	if is_pause_visible() and not GameState.is_custom_battle():
 		var result: Dictionary = GameState.read_campaign_save()
 		set_pause_status(str(result.get("error", "The campaign could not be loaded.")))
 	return false
@@ -218,7 +219,8 @@ func _confirm_load() -> void:
 
 
 func _confirm_title() -> void:
-	_show_confirmation("Return to Title", "Progress since your last save will be lost.", "Return to Title", _return_to_title)
+	var warning := "End this battle? Your campaign save will stay unchanged." if GameState.is_custom_battle() else "Progress since your last save will be lost."
+	_show_confirmation("Return to Title", warning, "Return to Title", _return_to_title)
 
 
 func confirm_shrine(id: String, leader: Node3D) -> void:
@@ -697,6 +699,9 @@ func toggle_pause() -> void:
 		var cavern: Node = GameState.opening_cavern()
 		_pause_checkpoint.visible = cavern != null and cavern.is_active()
 		# Custom battles (B0) never save or load; GameState refuses the F9 and F10 routes too.
+		_pause_settings.visible = not GameState.is_custom_battle()
+		_pause_screen.title_label.text = "Battle Paused" if GameState.is_custom_battle() else "Campaign Paused"
+		_pause_resume.text = "Resume Battle" if GameState.is_custom_battle() else "Resume Campaign"
 		_pause_save.disabled = GameState.is_custom_battle()
 		_pause_load.disabled = GameState.is_custom_battle()
 		_pause_screen.show()

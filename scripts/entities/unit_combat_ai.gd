@@ -408,7 +408,7 @@ static func process_ai_warrior(u: Node, delta: float, enemy: Node) -> void:
 		return
 
 	# Tactical Low-HP retreat toward Campfire healing aura
-	if not leader:
+	if not leader and not GameState.is_custom_battle():
 		var u_hp: float = float(u.hp)
 		var u_max_hp: float = float(u.max_hp)
 		if u_hp < u_max_hp * 0.22:

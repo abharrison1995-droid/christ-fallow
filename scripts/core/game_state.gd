@@ -361,12 +361,15 @@ func _tick_custom_battle() -> void:
 	_sync_campaign_music()
 
 
+func spectating_battle() -> bool:
+	return is_custom_battle() and custom_battle.get("spectate") == true
+
+
 func is_custom_battle() -> bool:
 	return session_kind == SESSION_CUSTOM_BATTLE
 
 
 ## Mounts a custom battle in the campaign scene that the caller has already added (CustomBattleSession).
-## B0 placeholder: the cleared Crown Ridges field holds only the player's Chieftain. Job 20 spawns the armies.
 func start_custom_battle(setup: Dictionary) -> bool:
 	if game_active:
 		push_log("Return to the title before starting a custom battle.", "warning")

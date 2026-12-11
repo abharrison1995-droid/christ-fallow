@@ -651,6 +651,8 @@ func _on_legend_toggled(expanded: bool) -> void:
 	if _legend_panel != null:
 		_legend_panel.visible = expanded
 	_legend_toggle.text = "Legend ▲" if collapsed else "Legend ▼"
+	if GameState.is_custom_battle():
+		return
 	Preferences.set_value("map_legend_collapsed", collapsed)
 	Preferences.save()
 

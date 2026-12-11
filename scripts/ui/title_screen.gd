@@ -6,6 +6,7 @@ const Awakening = preload("res://scripts/ui/awakening_screen.gd")
 const Settings = preload("res://scripts/ui/settings_screen.gd")
 const Embers = preload("res://scripts/ui/title_embers.gd")
 const CampaignSession = preload("res://scripts/systems/campaign_session.gd")
+const Builder = preload("res://scripts/ui/battle_builder.gd")
 const CustomBattleSession = preload("res://scripts/systems/custom_battle_session.gd")
 const ART := "res://assets/ui/title_mammoth.png"
 
@@ -49,6 +50,7 @@ func _ready() -> void:
 	add_child(_session)
 	_battle_session = CustomBattleSession.new()
 	_battle_session.title_restored.connect(_return_to_title)
+	_battle_session.builder_requested.connect(_show_builder)
 	add_child(_battle_session)
 	get_tree().auto_accept_quit = false
 	_build_title()
@@ -183,7 +185,7 @@ func _build_title() -> void:
 	_continue = _menu_button("Continue", func(): _begin_campaign(true), _buttons)
 	_new_game = _menu_button("New Game", _show_awakening, _buttons)
 	_menu_button("Load Game", _show_load, _buttons)
-	_custom_battle = _menu_button("Custom Battle", _begin_custom_battle, _buttons)
+	_custom_battle = _menu_button("Custom Battle", _show_builder, _buttons)
 	_menu_button("Settings", _show_settings, _buttons)
 	_menu_button("Quit", _quit_game, _buttons)
 	_save_hint = Look.label("", &"QuietLabel", 14)
@@ -382,7 +384,17 @@ func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", 
 	_launching = false
 
 
-## Custom Battles (B0): mounts the battle session. It never reads or writes the campaign save.
+func _show_builder(setup: Dictionary = {}) -> void:
+	_title.show()
+	_show_main_menu()
+	var builder := Builder.new()
+	builder.setup = CustomBattleSession.default_setup(setup)
+	builder.closed.connect(_close_page)
+	builder.started.connect(_begin_custom_battle)
+	_add_page(builder)
+
+
+## The battle session never reads or writes the campaign save.
 func _begin_custom_battle(setup: Dictionary = {}) -> void:
 	if _launching or _quitting:
 		return
@@ -417,7 +429,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if is_instance_valid(_page):
 		# Settings owns Escape because it needs to persist its changes first.
-		if _page.get_script() == Overlay:
+		if _page.get_script() in [Overlay, Builder]:
 			_close_page()
 	elif _menu_open:
 		_show_start()

@@ -1515,7 +1515,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		GameState.push_log("Captured Nomadic Caveman %s! Enlighten them in [C] Colony." % unit_name, "success")
 
 	# Tribal Succession if Player Leader falls (synchronous so there is no leaderless save window)
-	if faction_id == 0 and is_leader:
+	if faction_id == 0 and is_leader and not GameState.is_custom_battle():
 		GameState.shrines.leader_fell.call_deferred(GameState, self)
 		is_player_controlled = false
 		var fc = GameState.faction_controllers.get(0)
@@ -2314,7 +2314,7 @@ func _process_tribal_ai(delta: float) -> void:
 	if bonded_mount_id > 0 and ScoutAutopilot.think(self, delta):
 		return
 	var is_warrior_mode := (role == GameData.Role.WARRIOR) or is_leader or _is_warhorn_militia() or is_arena_combatant
-	var player_warrior := is_warrior_mode and faction_id == 0 and not is_leader
+	var player_warrior := is_warrior_mode and faction_id == 0 and not is_leader and not GameState.spectating_battle()
 	# These orders either search from camp or ignore enemies entirely (unless fighting in the Arena).
 	if travel_group_id < 0 and not is_arena_combatant and player_warrior \
 			and (squad_order == GameData.SquadOrder.GUARD_BASE or squad_order == GameData.SquadOrder.RETREAT):

@@ -13,7 +13,7 @@ static func set_arena_spectate(controller: Node, enabled: bool, center: Vector3 
 		controller.arena_spectate_center = Vector3.ZERO
 		controller._refresh_look_hud()
 		return
-	if not GameState.is_arena_bout_active() or not controller._has_live_leader() or controller.camera == null:
+	if not (GameState.is_arena_bout_active() or GameState.spectating_battle()) or not controller._has_live_leader() or controller.camera == null:
 		return
 	controller.is_spectating_arena = true
 	controller.interrupt_leader_attack()

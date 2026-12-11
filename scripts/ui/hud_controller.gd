@@ -302,7 +302,7 @@ func _input(event: InputEvent) -> void:
 			close_stockpile_popover()
 		elif _inspector_panel.visible:
 			_close_inspector()
-		elif is_instance_valid(GameState.player_controller) and GameState.player_controller.is_spectating_arena:
+		elif not GameState.is_custom_battle() and is_instance_valid(GameState.player_controller) and GameState.player_controller.is_spectating_arena:
 			GameState.player_controller.set_arena_spectate(false)
 		else:
 			_overlays.toggle_pause()
@@ -351,6 +351,8 @@ func _handle_orders_key(key: int) -> bool:
 
 
 func _can_open_orders() -> bool:
+	if GameState.spectating_battle():
+		return false
 	var player: Node = GameState.player_controller
 	return GameState.game_active and not GameState.is_paused and not GameState.campaign_finished \
 		and not blocks_world_input() and is_instance_valid(player) and not player.is_build_mode
@@ -444,6 +446,8 @@ func _close_world_map_with_sfx() -> void:
 
 
 func toggle_world_map() -> void:
+	if GameState.spectating_battle():
+		return
 	if is_instance_valid(_overlays) and _overlays.has_method("close_daily_report"):
 		_overlays.close_daily_report()
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or _overlays.blocks_world_input():
@@ -509,6 +513,8 @@ func _on_world_map_auto_travel_toggled(enabled: bool) -> void:
 
 
 func _on_world_map_diplomacy_requested(faction_id: int) -> void:
+	if GameState.is_custom_battle():
+		return
 	if not GameState.game_active or _overlays.blocks_world_input():
 		return
 	if _world_map.visible:
@@ -597,6 +603,8 @@ func _scout_on_map(destination: Vector3) -> void:
 
 
 func open_leader_negotiation(faction_id: int) -> void:
+	if GameState.is_custom_battle():
+		return
 	if GameState.is_settled_rival(faction_id) and not blocks_world_input():
 		var drawer := _get_or_create_drawer("DIPLOMACY")
 		drawer.select_faction(faction_id)
@@ -735,6 +743,8 @@ func _on_radar_input(event: InputEvent) -> void:
 
 
 func _on_radar_range_pressed() -> void:
+	if GameState.is_custom_battle():
+		return
 	var cur: float = 150.0
 	if Preferences != null and Preferences.DEFAULTS.has("radar_range_m"):
 		cur = float(Preferences.get_value("radar_range_m"))
@@ -834,6 +844,9 @@ func _build_raid_panel() -> void:
 
 
 func inspect_unit(unit: Node) -> void:
+	if GameState.is_custom_battle():
+		GameState.push_log("Choose roles and equipment in the battle builder.", "info")
+		return
 	_inspector_panel.inspect_unit(unit)
 
 
@@ -855,6 +868,7 @@ func _sync_leader_action_hint() -> void:
 
 
 func activate_campaign() -> void:
+	_radar_range_btn.visible = not GameState.is_custom_battle()
 	_set_hud_visible(true)
 	_update_top_bar()
 	_update_squad_bar()
@@ -909,6 +923,8 @@ func _on_campaign_loaded() -> void:
 
 
 func toggle_drawer(tab_key: String) -> void:
+	if GameState.is_custom_battle():
+		return
 	if is_instance_valid(_overlays) and _overlays.has_method("close_daily_report"):
 		_overlays.close_daily_report()
 	if _overlays.blocks_world_input():
