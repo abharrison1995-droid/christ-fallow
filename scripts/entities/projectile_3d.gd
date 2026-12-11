@@ -9,6 +9,7 @@ const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
+const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 
 var shooter: Node = null
 var faction_id: int = 0
@@ -87,6 +88,10 @@ func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished or is_queued_for_deletion():
 		return
 	var attacker: Node = shooter if is_instance_valid(shooter) and shooter.is_inside_tree() and not shooter.is_queued_for_deletion() else null
+	var boss_shot := has_meta("boss_target_faction")
+	if boss_shot and (attacker == null or attacker.get("is_dead") == true):
+		queue_free()
+		return
 	# A shot stays on the side of the arena boundary where it was fired.
 	if is_arena_shot != ArenaRules.is_in_bout(attacker):
 		queue_free()
@@ -120,6 +125,11 @@ func _physics_process(delta: float) -> void:
 			var hit: Variant = nav.ground_ray(prev_pos, step.normalized(), step.length())
 			if hit is Vector3:
 				next_pos = hit
+	if boss_shot:
+		var cover := BossMechanics.cover_hit(attacker, prev_pos, next_pos)
+		if not cover.is_empty():
+			hit_ground = true
+			next_pos = cover["position"]
 	global_position = next_pos
 	_orient_along_velocity()
 
@@ -151,6 +161,9 @@ func _physics_process(delta: float) -> void:
 			continue
 		var feral_wild: bool = faction_id == 0 and unit.faction_id == -1 and str(unit.get("feral_state")) in ["roaming", "wary", "hostile"]
 		var hostile: bool = unit.can_receive_finisher(faction_id) if unit.is_wounded else (GameState.is_hostile(faction_id, unit.faction_id) or feral_wild)
+		if boss_shot:
+			hostile = unit.faction_id == int(get_meta("boss_target_faction")) and BossMechanics.valid_target(attacker, unit) \
+				and BossMechanics.line_clear(attacker, prev_pos, unit.projectile_aim_point(), unit)
 		if not hostile:
 			continue
 		var radius := DOWNED_HIT_RADIUS if unit.is_wounded else UNIT_HIT_RADIUS
@@ -162,6 +175,10 @@ func _physics_process(delta: float) -> void:
 				impact = contact
 				contact_distance = distance
 	if unit_hit != null:
+		if boss_shot:
+			BossMechanics.apply_hit(attacker, unit_hit, damage, _weapon, velocity.normalized())
+			queue_free()
+			return
 		var previous_hp: float = unit_hit.hp
 		var was_downed: bool = unit_hit.is_wounded
 		# Probe through the body from the surface where the sweep registered the hit.
@@ -184,6 +201,12 @@ func _physics_process(delta: float) -> void:
 					tactical.try_apply_hit_stun(unit_hit, _weapon, zone, proj_type == "JAVELIN", true)
 		_award_training(attacker, unit_hit, previous_hp, not was_downed and unit_hit.is_wounded)
 		queue_free()
+		return
+
+	if boss_shot:
+		if hit_ground:
+			_play_impact_sfx()
+			queue_free()
 		return
 
 	var wild_hit: Node3D

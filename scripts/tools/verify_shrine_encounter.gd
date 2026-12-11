@@ -611,6 +611,9 @@ func _dodge_swipe(backpedal: bool) -> Dictionary:
 
 func _reset_fight(offset: Vector3) -> void:
 	_freeze_bear(false)
+	var boss: Script = load("res://scripts/core/boss_mechanics.gd")
+	boss.stop(bear)
+	bear.set_meta("shrine_swiped", false)
 	bear.global_position = origin + ARENA
 	bear.rotation.y = 0.0
 	bear.velocity = Vector3.ZERO

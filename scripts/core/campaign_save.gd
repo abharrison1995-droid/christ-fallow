@@ -479,7 +479,8 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 	var mouth: Variant = _position(cavern.get("mouth_position", []))
 	var yaw := float(cavern.get("mouth_yaw", 0.0))
 	var left: bool = cavern.get("left_cave") == true or state != "pending"
-	return {
+	var raw_hp: Variant = cavern.get("boss_hp")
+	var result := {
 		"state": state,
 		"active": cavern.get("active") == true and not left,
 		"entered": cavern.get("entered") == true or left,
@@ -500,6 +501,9 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"mouth_position": mouth if mouth is Vector3 else Vector3.INF,
 		"mouth_yaw": yaw if is_finite(yaw) else 0.0,
 	}
+	if (raw_hp is float or raw_hp is int) and is_finite(float(raw_hp)) and float(raw_hp) > 0.0:
+		result["boss_hp"] = float(raw_hp)
+	return result
 
 
 ## A whole number within [low, high] (JSON may hand it over as a float), else 0.

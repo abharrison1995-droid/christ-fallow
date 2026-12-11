@@ -26,7 +26,7 @@ const SWIPE_COOLDOWN := 2.25
 const WALK_METERS_PER_SECOND := 2.11
 
 
-static func tick(expedition, bear: CharacterBody3D, leader: Node3D, delta: float, cooldown: float) -> void:
+static func tick(expedition, bear: CharacterBody3D, leader: Node3D, delta: float, cooldown: float, boss: Script) -> void:
 	var player: AnimationPlayer = bear.get("_bite_player")
 	if not is_instance_valid(player):
 		return
@@ -39,6 +39,10 @@ static func tick(expedition, bear: CharacterBody3D, leader: Node3D, delta: float
 	if player.current_animation == SWIPE:
 		_advance_swipe(expedition, bear, leader, player, delta, sees_leader)
 		return
+	if boss.tick(bear, leader if in_shrine else null, delta,
+			sees_leader and cooldown <= 0.0 and bear.get_meta("shrine_swiped", false) == true):
+		_play(player, &"Idle", 0.0)
+		return
 	if float(bear.get_meta("cave_hit_anim_remaining", 0.0)) > 0.0:
 		# The wildlife entity plays the flinch. The bear holds its ground until it ends.
 		bear.velocity = Vector3.ZERO
@@ -47,6 +51,7 @@ static func tick(expedition, bear: CharacterBody3D, leader: Node3D, delta: float
 		expedition._face_cave_actor(bear, destination)
 		bear.velocity = Vector3.ZERO
 		bear.set_meta("shrine_swipe_hit", false)
+		bear.set_meta("shrine_swiped", true)
 		bear.set_meta("shrine_hitstop", 0.0)
 		bear.set_meta("cave_attack_cd", SWIPE_COOLDOWN)
 		player.play(SWIPE, 0.09)

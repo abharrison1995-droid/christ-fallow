@@ -46,3 +46,11 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
   - Warm F9/F10 and cold Continue preserve boss HP and correct active phase.
 - **Regressions:** `verify_shrine_encounter`, `verify_cave_expedition`, `verify_opening_cavern`, `verify_arena_trials`, `verify_chieftain_combat`, `verify_tactical_combat`, `verify_downed_combat`, `verify_living_wilderness`, `verify_campaign_save`.
 - **Acceptance:** S, R, and O playtest.
+
+## Job 15a as built
+
+- Active encounters use one HP bar below the top HUD, with notches at 65% and 30%. Phase transitions announce the new phase with a roar and a popup. Subsequent specials come sooner at lower HP, with recovery after every attack.
+- Ground slams and shockwaves expand across a projected ring. Leap slams lock a landing ring before the actor leaves the ground. Charges lock a lane and sweep to their reached endpoint. Rocks, spines and spears use live projectiles along the warned lane, with cover and guarded impacts. Arena attacks observe the pit leash, and cave attackers stay in their own rooms.
+- Ranked wildlife uses its existing spawn and ownership records. The winter mammoth is promoted through the existing winter path. The shrine guardian introduces its authored swipe first, then adds a slam, leap and late charge. Arena champions gain shared moves during the bout. Bone-Tooth retains spear thrust, guard-breaking bash and the third-phase stagger, with a ranged spear in Phase 2 and a leap in Phase 3 when the Chieftain keeps their distance.
+- v5 saves derive phase from live HP. Bone-Tooth gains optional `boss_hp`, which restores a waiting boss with the saved health. Earlier saves start him at full health, and retrying the den still resets the fight. Arena opponents retain their existing temporary lifecycle.
+- Provisional tuning and owner playtests are in [Sessions 3 and 7](../PLAYTESTS.md). [Implementation review](../reviews/JOB_15A_BOSS_MECHANICS_REVIEW.md)

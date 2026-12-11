@@ -762,6 +762,7 @@ func serialize() -> Dictionary:
 	return {
 		"state": state,
 		"active": active,
+		"boss_hp": float(_boss.hp) if is_instance_valid(_boss) and not boss_defeated else Boss.MAX_HP,
 		"entered": entered,
 		"cache_taken": cache_taken,
 		"boss_defeated": boss_defeated,
@@ -830,6 +831,10 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		_apply_seal()
 	if saved.get("active") == true and state == "pending" and not left_cave and is_instance_valid(leader):
 		_build_interior()
+		if is_instance_valid(_boss):
+			_boss.hp = minf(float(saved.get("boss_hp", Boss.MAX_HP)), _boss.max_hp)
+			_boss._update_hp_bar()
+			Boss.restore_hp_phase(_boss)
 		active = true
 		entered = true
 		_set_cave_mode(true)

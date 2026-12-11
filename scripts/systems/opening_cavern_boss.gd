@@ -15,6 +15,7 @@ const HumanUnitScript = preload("res://scripts/entities/human_unit.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
+const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 
 ## The meta HumanUnit routes on, and the key of his state Dictionary.
@@ -62,7 +63,7 @@ const GUARD_BREAK_STAMINA := 40.0
 const BASH_WEAPON := {"id": "WOOD_SHIELD", "damage_type": GameData.DamageType.BLUNT, "knockback_chance": 0.55, "knockback_force": 5.5}
 
 ## The low-health stagger window, once per fight.
-const STAGGER_RATIO := 0.35
+const STAGGER_RATIO := BossMechanics.LOW
 const STAGGER_SECONDS := 2.6
 const DOWN_SECONDS := 1.6
 
@@ -132,6 +133,14 @@ static func in_den(point: Vector3) -> bool:
 	return Layout.walkable_sector_at(Vector2(point.x - Layout.ORIGIN.x, point.z - Layout.ORIGIN.z)) in DEN_SECTORS
 
 
+static func restore_hp_phase(unit: Node) -> void:
+	BossMechanics.restore_phase(unit)
+	if BossMechanics.hp_phase(unit) == 3:
+		var data := state_of(unit)
+		data["enraged"] = true
+		data["staggered"] = true
+
+
 ## Wakes him for the fight: from the den's notice range, a hit, or the card's Challenge button.
 static func engage(cavern, unit: Node) -> void:
 	var data := state_of(unit)
@@ -163,6 +172,13 @@ static func tick(cavern, unit: Node, delta: float) -> void:
 	if current not in ["DOWNED", "FLEE"] and data["staggered"] != true and float(unit.hp) <= MAX_HP * STAGGER_RATIO:
 		_begin_stagger(cavern, unit, data)
 		current = data["phase"]
+	if data["engaged"] == true and current not in ["DOWNED", "FLEE"]:
+		var can_start: bool = current == "STALK" and _flat(unit.global_position, leader.global_position) >= 3.0 \
+			and not unit.is_staggered() and float(unit._npc_guard_remaining) <= 0.0
+		if BossMechanics.tick(unit, leader, delta, can_start):
+			_animate(unit, delta)
+			GameState.spatial_index.update_unit(unit)
+			return
 	match current:
 		"IDLE":
 			_tick_idle(cavern, unit, data, leader, delta)
@@ -308,6 +324,10 @@ static func start_attack(cavern, unit: Node, attack: String) -> void:
 		data["timer"] = BASH_TELL
 		data["last_bash"] = ""
 		unit.is_crouching = true
+		var start: Vector3 = unit.global_position
+		var finish := start - (unit as Node3D).global_basis.z * (BASH_LUNGE_DISTANCE + BASH_REACH)
+		data["bash_warning"] = CombatVFX.spawn_boss_warning(unit, start, finish, BASH_REACH * 0.66, "lane",
+			func(at: Vector3) -> Vector3: return BossMechanics._warning_point(unit, start, at))
 		CombatVFX.spawn_damage_popup(unit, "Shield bash!", BASH_COLOR, 1.15, 1.6)
 		cavern._play_sfx("guard_block", unit.global_position, 0.04, -3.0)
 		if data["told_bash"] != true:
@@ -332,9 +352,11 @@ static func _tick_tell(cavern, unit: Node, data: Dictionary, leader: CharacterBo
 		data["cd"] = 0.6
 		return
 	var bash: bool = data["phase"] == "BASH_TELL"
-	if float(data["timer"]) > (0.12 if bash else 0.2):
+	if not bash and float(data["timer"]) > 0.2:
 		_face(unit, leader.global_position)
 	data["timer"] = float(data["timer"]) - delta
+	if bash:
+		CombatVFX.update_boss_warning(data.get("bash_warning"), 1.0 - float(data["timer"]) / BASH_TELL)
 	if float(data["timer"]) > 0.0:
 		return
 	if bash:
@@ -560,6 +582,8 @@ static func unload(unit: Node) -> void:
 
 
 static func _cancel_attack(unit: Node) -> void:
+	BossMechanics.stop(unit)
+	_clear_bash_warning(state_of(unit))
 	unit._npc_melee_swing = null
 	unit._ranged_aim_remaining = 0.0
 	unit._npc_guard_remaining = 0.0
@@ -568,10 +592,19 @@ static func _cancel_attack(unit: Node) -> void:
 
 
 static func _recover(data: Dictionary, seconds: float) -> void:
+	_clear_bash_warning(data)
 	data["phase"] = "RECOVER"
 	data["timer"] = seconds
 	data["cd"] = seconds + (ENRAGED_GAP if data["enraged"] == true else ATTACK_GAP) * 0.5
 	data["guard_cd"] = maxf(float(data["guard_cd"]), seconds)
+
+
+static func _clear_bash_warning(data: Dictionary) -> void:
+	var warning: Variant = data.get("bash_warning")
+	if is_instance_valid(warning):
+		warning.hide()
+		warning.queue_free()
+	data.erase("bash_warning")
 
 
 ## Strike knockback slides against the rock and pillars and never carries him out of the den.

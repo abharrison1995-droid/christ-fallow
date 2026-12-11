@@ -10,6 +10,7 @@ const Layout = preload("res://scripts/systems/hollow_jaw_layout.gd")
 const CaveCommon = preload("res://scripts/systems/cave_interior_common.gd")
 const Dressing = preload("res://scripts/systems/hollow_jaw_dressing.gd")
 const ShrineBear = preload("res://scripts/systems/hollow_jaw_bear.gd")
+const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 const Fauna = preload("res://scripts/systems/hollow_jaw_fauna.gd")
 const PILOT_SITE_ID := "hollow_jaw_bone_cave"
 const INTERIOR_ORIGIN := Layout.ORIGIN
@@ -1345,7 +1346,7 @@ func process_cave_animal(actor: CharacterBody3D, delta: float) -> void:
 	elif actor_id == "giant_bat":
 		Fauna.tick_bat(self, actor, leader, delta, cooldown)
 	elif actor_id == SHRINE_BOSS_ID:
-		ShrineBear.tick(self, actor, leader, delta, cooldown)
+		ShrineBear.tick(self, actor, leader, delta, cooldown, BossMechanics)
 	else:
 		Fauna.tick_predator(self, actor, leader, entry, delta, cooldown)
 	GameState.spatial_index.update_wildlife(actor)

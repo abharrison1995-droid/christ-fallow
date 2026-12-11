@@ -11,6 +11,7 @@ const UnitStats = preload("res://scripts/entities/unit_stats.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
+const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const OverhaulRoute = preload("res://scripts/core/overhaul_route_follower.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
@@ -1451,6 +1452,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		violent_death: bool = false, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead:
 		return
+	BossMechanics.stop(self)
 	release_family_carry()
 	_npc_melee_swing = null
 	_ragdoll_requested = violent_death and _skinned_trial != null \
@@ -2028,6 +2030,14 @@ func _physics_process(delta: float) -> void:
 			_update_procedural_animation(sim_dt)
 		return
 
+	if is_arena_champion and is_arena_opponent:
+		var opponent := _find_nearest_enemy_unit(Layout.SCAN_RANGE_COMBAT) as Node3D
+		var can_special := _npc_melee_swing == null and not is_staggered() and _npc_guard_remaining <= 0.0
+		if BossMechanics.tick(self, opponent, sim_dt, can_special):
+			_knockback_vel = Vector3.ZERO
+			_update_procedural_animation(sim_dt)
+			GameState.spatial_index.update_unit(self)
+			return
 	_ai_think_cd -= sim_dt
 	var had_swing := _npc_melee_swing != null
 	if _mounted and is_instance_valid(_bonded_mount):

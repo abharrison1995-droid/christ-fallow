@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared procedural combat VFX helpers (hit flashes, damage popups, blood pools, slash arcs).
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
+const BOSS_WARNING_SHADER = preload("res://scripts/shaders/boss_warning.gdshader")
 
 enum Cue { BOW, JAVELIN, HEAVY_IMPACT }
 
@@ -127,6 +128,65 @@ static func spawn_ranged_release(origin: Vector3, velocity: Vector3, projectile_
 	var z := -axis
 	var pose := Transform3D(Basis(right * width, z.cross(right), z * length), center)
 	_add_cue(Cue.JAVELIN if is_javelin else Cue.BOW, pose)
+
+
+## Ground-projected radial and lane surfaces. Drop triangles across rock or out of the encounter.
+static func spawn_boss_warning(owner: Node3D, from: Vector3, to: Vector3, width: float,
+		shape: String, project: Callable) -> MeshInstance3D:
+	var ring := shape == "ring"
+	var along := 6 if ring else maxi(4, ceili(from.distance_to(to) * 2.0))
+	var across := 28 if ring else 4
+	var side := (to - from).cross(Vector3.UP).normalized()
+	var points := PackedVector3Array()
+	for u in range(along + 1):
+		for v in range(across + 1):
+			var x := float(u) / along
+			var y := float(v) / across
+			var sample := from.lerp(to, x) + side * (y * 2.0 - 1.0) * width
+			if ring:
+				sample = to + Vector3(cos(y * TAU), 0.0, sin(y * TAU)) * (x * width)
+			var at: Vector3 = project.call(sample)
+			points.append(at + Vector3.UP * 0.045)
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var surfaces := 0
+	for u in along:
+		for v in across:
+			var i := u * (across + 1) + v
+			var j := i + across + 1
+			surfaces += int(_boss_warning_triangle(mesh, points, [i, j, i + 1], along, across))
+			surfaces += int(_boss_warning_triangle(mesh, points, [i + 1, j, j + 1], along, across))
+	if surfaces == 0:
+		return null
+	var warning := MeshInstance3D.new()
+	warning.name = "BossWarning"
+	warning.top_level = true
+	warning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	warning.mesh = mesh.commit()
+	warning.set_meta("shape", shape)
+	var mat := ShaderMaterial.new()
+	mat.shader = BOSS_WARNING_SHADER
+	mat.set_shader_parameter("ring", ring)
+	warning.material_override = mat
+	owner.add_child(warning)
+	warning.global_transform = Transform3D.IDENTITY
+	return warning
+
+
+static func _boss_warning_triangle(mesh: SurfaceTool, points: PackedVector3Array, ids: Array,
+		along: int, across: int) -> bool:
+	for i: int in ids:
+		if not points[i].is_finite():
+			return false
+	for i: int in ids:
+		mesh.set_uv(Vector2(floorf(float(i) / (across + 1)) / along, float(i % (across + 1)) / across))
+		mesh.add_vertex(points[i])
+	return true
+
+
+static func update_boss_warning(warning: Variant, progress: float) -> void:
+	if is_instance_valid(warning):
+		warning.material_override.set_shader_parameter("progress", clampf(progress, 0.0, 1.0))
 
 
 static func spawn_heavy_impact(point: Vector3, volume_db: float) -> void:

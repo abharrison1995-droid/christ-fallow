@@ -61,11 +61,11 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `entities/player_build_mode.gd` · `entities/player_camera_rig.gd` · `ui/equipment_controls.gd` — Blueprints and footprint refusal; cameras; the six-slot armory.
 - `entities/wildlife_entity.gd` · `wildlife_ecology.gd` · `wildlife_husbandry.gd` · `core/regional_wildlife_catalog.gd` · `entities/building_entity.gd` — Wildlife, taming, the species catalogue, and building stages.
 - `entities/ground_riding.gd` · `mounted_steering.gd` · `mounted_combat.gd` · `flight_controller.gd` · `scout_autopilot.gd` · `core/mounted_records.gd` · `core/air_routes.gd` · `core/rival_mounts.gd` — Saddles, steering, mounted hits, flight, scouting and off-camera mounts.
-- `core/combat_vfx.gd` · `core/mesh_factory.gd` — Hit feedback and meshes.
+- `core/boss_mechanics.gd` · `core/combat_vfx.gd` · `core/mesh_factory.gd` — Boss HP phases, committed attacks, terrain-shaped warnings, projectile cover, hit feedback and meshes. Wildlife, the shrine bear, Bone-Tooth and Arena champions keep their encounter rules and tick the shared attacks.
 
 ### UI (`ui/`)
 
-- `hud_controller.gd` · `hud_panels.gd` · `ui/world_prompts_overlay.gd` — HUD input, panels, guide, world-input blocking, and crisp 2D projected world nameplates + floating Interact keycap (layer 2, above PSX and below `UILayer` layer 3).
+- `hud_controller.gd` · `hud_panels.gd` · `boss_health_bar.gd` · `ui/world_prompts_overlay.gd` — HUD input, panels, guide, encounter health and phase display, world-input blocking, and crisp 2D projected world nameplates + floating Interact keycap (layer 2, above PSX and below `UILayer` layer 3).
 - `campaign_overlays.gd` · `fallow_theme.gd` · `systems/raid_parley_cutscene.gd` — Pause, conquest, results, theme and raid parley.
 - `ui/drawers/build_drawer.gd` · `ui/drawers/colony_drawer.gd` and its `_herds`, `_arena`, `_households` and `_chronicle` sections · `villager_portraits.gd` · `ui/live_portrait.gd` — Drawers; stock portraits and the Chieftain's cached live render.
 - `unit_inspector.gd` · `world_map_overlay.gd` · `minimap_widget.gd` — Unit status, map, fog, Rally and radar.

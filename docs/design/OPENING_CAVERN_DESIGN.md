@@ -226,7 +226,7 @@ Details the owner did not specify, decided here and open to change at playtest:
   - The one-time `opening_cavern_alpha` milestone reaches Tribal Level 2 with the existing toast. The bone gate opens and his bundle appears by the south fire.
   - The objective card points to the bundle, then through the gate, where **Go through the bone gate** steps the Chieftain to the Captive Pen side.
 - **Loot:** Interact or the card's **Take Bone-Tooth's bundle** button gives 5 Food and a hide, once.
-- **Save:** the optional block adds `loot_taken` (a bool; anything else reads false). Older blocks load with the bundle waiting if Bone-Tooth was already defeated. A load before his defeat rebuilds one fresh, waiting Bone-Tooth.
+- **Save:** the optional block adds `loot_taken` (a bool; anything else reads false). Older blocks load with the bundle waiting if Bone-Tooth was already defeated. A load before his defeat rebuilds one waiting Bone-Tooth. Job 15a preserves his saved HP through the optional `boss_hp` field. [Boss mechanics](BOSS_MECHANICS.md#job-15a-as-built)
 - **Unchanged:** Skip still grants the spear, shield, Level 2 and the follower, but not the bundle. Phase 4 replaced the Phase 1 captive stand-in.
 - **Verification:** `verify_opening_cavern.gd` covers:
   - the checkpoint, the Challenge button and Interact key, and the pillars against rays, sight and knockback

@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
+
 const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
@@ -402,6 +404,7 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 	_roam_target = home_pos
 	_sync_home_range()
 	hp = clampf(float(snapshot["hp"]), 0.0, max_hp)
+	BossMechanics.restore_phase(self)
 	rotation.y = float(snapshot["rot_y"])
 	livestock_id = int(snapshot.get("livestock_id", 0))
 	owner_faction = int(snapshot.get("owner_faction", -1))
@@ -706,6 +709,7 @@ func _paint_combat_hit(attacker: Node, damage_type: int, zone: HitZones.Zone, co
 
 
 func _die(killer: Node, killer_faction: int) -> void:
+	BossMechanics.stop(self)
 	MountedCombat.throw_rider(self, killer, killer_faction)
 	is_dead = true
 	set_meta("cave_hit_anim_remaining", 0.0)
@@ -987,6 +991,11 @@ func _physics_process(delta: float) -> void:
 			var scan_r := 18.0 if is_arena_opponent else (16.0 if is_boss else 14.0)
 			_set_aggro_target(_scan_for_prey(scan_r))
 
+		if (regional_apex or is_rare_alpha or is_arena_opponent and is_boss) \
+				and BossMechanics.tick(self, _target_unit as Node3D, delta, _attack_cd <= 0.0):
+			_knockback_vel = Vector3.ZERO
+			GameState.spatial_index.update_wildlife(self)
+			return
 		if _target_unit != null:
 			var diff: Vector3 = _target_unit.global_position - global_position
 			diff.y = 0.0
@@ -1237,7 +1246,7 @@ func _perform_attack(target: Node) -> void:
 	if is_raiding:
 		_deal_raid_bite(target)
 		return
-	if is_boss:
+	if is_boss and BossMechanics.profile(self).is_empty():
 		_play_roar_sfx()
 		# Megafauna AoE stomp/swipe
 		var stomp_targets: Array = []

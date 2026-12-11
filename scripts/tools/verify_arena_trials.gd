@@ -74,6 +74,32 @@ func click_at(pos: Vector2, button_index: MouseButton = MOUSE_BUTTON_LEFT) -> vo
 	root.push_input(ev, true)
 
 
+func _arena_build_cursor(pc: Node, ghost: Node3D, near: Vector3) -> Vector2:
+	var view: Rect2 = root.get_visible_rect().grow(-80.0)
+	var camera: Camera3D = pc.camera
+	var entry := Basis(Vector3.UP, ghost.rotation.y).z * 6.2
+	var best_cursor := Vector2.INF
+	var best_relief := INF
+	for z in range(-5, 6):
+		for x in range(-5, 6):
+			var target: Vector3 = _state.ground_for_overhaul(near + Vector3(x * 2.0, 0, z * 2.0))
+			var cursor := camera.unproject_position(target)
+			if not view.has_point(cursor):
+				continue
+			var point: Vector3 = _state.ground_for_overhaul(pc._get_ground_mouse_pos(cursor))
+			ghost.global_position = point
+			if not pc.blueprint_placement_message().is_empty():
+				continue
+			var relief := 0.0
+			for i in range(-4, 5):
+				var along: Vector3 = _state.ground_for_overhaul(point + entry * (float(i) / 4.0))
+				relief = maxf(relief, absf(along.y - point.y))
+			if relief < best_relief:
+				best_relief = relief
+				best_cursor = cursor
+	return best_cursor
+
+
 func _mount() -> void:
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
@@ -198,9 +224,15 @@ func _run() -> void:
 	_state.award_xp(0, arena_unlock_xp, "Arena Tier Unlock")
 	check(PerkSystem.get_level(f0) == 8 and f0["perks"].is_empty(), "The tribe reaches Level 8 with all points unspent")
 
+	var arena_pos: Vector3 = _state.ground_for_overhaul(camp_pos + Vector3(14, 0, 0))
+	leader.global_position = arena_pos
+	_state.spatial_index.update_unit(leader)
+	pc.cam_yaw = 0.0
+	pc.cam_pitch = 60.0
+	pc.target_cam_distance = 26.0
+	await physics_frames(18)
 	key_press(KEY_B)
 	await frames(2)
-	var arena_pos: Vector3 = _state.ground_for_overhaul(camp_pos + Vector3(14, 0, 0))
 	arena_build_btn = _find_tagged_button(build_drawer, "ARENA_PIT")
 	place_btn = _find_tagged_button(build_drawer, "place")
 	if check(arena_build_btn != null, "BuildDrawer still lists ARENA_PIT after unlock"):
@@ -215,9 +247,11 @@ func _run() -> void:
 			if check(is_instance_valid(ghost) and ghost.get_node_or_null("Stage_Intact/ArenaBrazierMount0_0") != null
 					and ghost.find_children("*", "Light3D", true, false).is_empty(), "Arena placement ghost uses unlit imported geometry"):
 				key_press(KEY_T)
-				ghost.global_position = arena_pos
-				click_at(root.get_visible_rect().size * 0.5)
-				await frames(1)
+				ghost.rotation.y = pc.blueprint_rot_y
+				var cursor := _arena_build_cursor(pc, ghost, arena_pos)
+				if check(cursor.is_finite(), "The camera can aim the rotated Arena at a flat, clear footprint"):
+					click_at(cursor)
+					await frames(1)
 
 	# Place & complete ARENA_PIT and inspect 4 stages + walkable interior
 	var placed := _state.get_faction_buildings(0, "ARENA_PIT") as Array
@@ -227,6 +261,8 @@ func _run() -> void:
 		quit(1)
 		return
 	var arena_bld: Node = placed[0]
+	# The click resolves its own ground point. Use the built pit for subsequent interactions.
+	arena_pos = arena_bld.global_position
 	check(not bool(_state.get_arena_status().get("has_arena", false)), "Blueprint ARENA_PIT does not activate Arena bouts yet")
 	if arena_bld != null:
 		var vr: Node = arena_bld.get("_visual_root")
@@ -263,8 +299,9 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	# (b) Approaching ARENA_PIT with [E] opens Arena tab
 	# ------------------------------------------------------------------
-	leader.global_position = arena_pos + Vector3(0.0, 0.0, 6.2)
-	await frames(2)
+	leader.global_position = _state.ground_for_overhaul(arena_pos + Vector3(0.0, 0.0, 6.2))
+	_state.spatial_index.update_unit(leader)
+	await physics_frames(3)
 	key_press(KEY_E)
 	await frames(3)
 	check(hud._drawer_panel.visible and hud._active_tab == "COLONY" and colony_drawer._section == "Arena",
@@ -339,7 +376,10 @@ func _run() -> void:
 
 	# Fight Tier I opponents in First-Person POV using the player thrust
 	var opp_list: Array = _state.arena_bout.get("opponent_nodes", []).duplicate()
-	check(opp_list.size() == 3, "Tier I spawned 3 beasts (%d)" % opp_list.size())
+	if not check(opp_list.size() == 3, "Tier I spawned 3 beasts (%d)" % opp_list.size()):
+		_unmount()
+		quit(1)
+		return
 	var projectile_script: Script = load("res://scripts/entities/projectile_3d.gd")
 	var beast: Node3D = opp_list[0]
 	var beast_hp: float = beast.hp
@@ -355,9 +395,15 @@ func _run() -> void:
 	wild_predator._perform_attack(leader)
 	check(is_equal_approx(leader.hp, leader_hp), "Outside predators cannot attack the trial leader")
 	var predator_center: Vector3 = wild_predator.projectile_hit_center()
-	var ring_shot: Node3D = projectile_script.spawn(leader, 0, predator_center + Vector3(0.0, 0.0, 2.0), predator_center, 9999.0)
-	ring_shot._physics_process(0.08)
-	check(not wild_predator.is_dead and not ring_shot.is_queued_for_deletion(), "Arena shots pass through wildlife outside the bout")
+	# Sweep down through the wolf and end clear of the terrain, even on a slope.
+	var shot_start := predator_center + Vector3.UP
+	check(not wild_predator.projectile_contact(shot_start, predator_center).is_empty(), "Isolation shot crosses the wolf hit volume")
+	var predator_hp: float = wild_predator.hp
+	var ring_shot: Node3D = projectile_script.spawn(leader, 0, shot_start, predator_center, 9999.0)
+	ring_shot._physics_process(0.05)
+	check(ring_shot.is_arena_shot and ring_shot.global_position.distance_to(shot_start) > 0.5
+		and is_equal_approx(wild_predator.hp, predator_hp),
+		"A live Arena shot crosses a wolf hit volume without damaging the outside animal")
 	ring_shot.queue_free()
 	_state.wildlife_container.remove_child(wild_predator)
 	wild_predator.queue_free()

@@ -1,4 +1,7 @@
 extends RefCounted
+
+const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
+const BossHealthBar = preload("res://scripts/ui/boss_health_bar.gd")
 ## HUD panel construction, alignment, and live status refresh helpers for HUDController.
 
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
@@ -63,6 +66,13 @@ static func align_upper_hud(hud: Control) -> void:
 		var ph: float = maxf(26.0, hud._status_pills_bar.get_combined_minimum_size().y)
 		hud._status_pills_bar.offset_bottom = top_end_y + 6.0 + ph
 		pills_end_y = hud._status_pills_bar.offset_bottom
+
+	if is_instance_valid(hud._boss_bar):
+		var half_width := clampf(vp_size.x * 0.16, 140.0, 270.0)
+		hud._boss_bar.offset_left = -half_width
+		hud._boss_bar.offset_right = half_width
+		hud._boss_bar.offset_top = pills_end_y + (46.0 if vp_size.x < 1280.0 else 8.0)
+		hud._boss_bar.offset_bottom = hud._boss_bar.offset_top + 60.0
 
 	var row2_top: float = top_end_y + 8.0
 	var objective_height: float = maxf(34.0, (hud._objective_panel as Control).get_combined_minimum_size().y)
@@ -139,6 +149,7 @@ static func set_hud_visible(hud: Control, vis: bool) -> void:
 	if is_instance_valid(hud._shrine_ribbon):
 		hud._shrine_ribbon.visible = vis and hud._shrine_ribbon_timer > 0.0
 	if not vis:
+		hud._boss_bar.hide()
 		hud.close_order_strip()
 		if hud.has_method("close_stockpile_popover"):
 			hud.close_stockpile_popover()
@@ -152,6 +163,27 @@ static func set_hud_visible(hud: Control, vis: bool) -> void:
 		clear_hud_highlight(hud)
 	else:
 		sync_waypoint_hud(hud)
+
+
+static func build_boss_bar(hud: Control) -> void:
+	var bar := BossHealthBar.new()
+	bar.anchor_left = 0.5
+	bar.anchor_right = 0.5
+	bar.add_theme_stylebox_override("panel", make_panel_style(Color("1c1511e8"), Look.EDGE, 10, 6))
+	hud.add_child(bar)
+	bar.add_notch(BossMechanics.HIGH)
+	bar.add_notch(BossMechanics.LOW)
+	hud._boss_bar = bar
+
+
+static func sync_boss_bar(hud: Control) -> void:
+	var leader: Node3D = GameState.get_faction_leader(0)
+	var actor := BossMechanics.active_boss(leader) if is_instance_valid(leader) else null
+	if actor == null:
+		hud._boss_bar.hide()
+		return
+	var ratio := clampf(float(actor.get("hp")) / maxf(float(actor.get("max_hp")), 1.0), 0.0, 1.0)
+	hud._boss_bar.present(BossMechanics.display_name(actor), BossMechanics.hp_phase(actor), ratio, BossMechanics.active_tell(actor))
 
 
 static func build_top_bar(hud: Control) -> void:

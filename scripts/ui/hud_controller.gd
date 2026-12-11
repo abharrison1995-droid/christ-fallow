@@ -41,6 +41,7 @@ var _leader_weapon_label: Label
 var _leader_hp_label: Label
 
 var _top_bar: PanelContainer = null
+var _boss_bar: PanelContainer = null
 var _clock_label: Label = null
 var _pop_label: Label = null
 var _status_pills_bar: HBoxContainer = null
@@ -136,6 +137,7 @@ func _ready() -> void:
 	add_child(_world_prompts)
 
 	_build_top_bar()
+	HUDPanels.build_boss_bar(self)
 	_build_tutorial_panel()
 	_build_mode_banner()
 	HUDPanels.build_flight_banner(self)
@@ -669,6 +671,7 @@ func _process(delta: float) -> void:
 	if _ui_refresh_timer >= 0.35:
 		_ui_refresh_timer = 0.0
 		HUDPanels.sync_festival_button(self)
+		HUDPanels.sync_boss_bar(self)
 		_update_top_bar()
 		_update_squad_bar()
 		_update_tutorial_and_banners()
