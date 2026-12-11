@@ -31,7 +31,7 @@ Start every session from the title screen. [Controls](../README.md#controls)
 
 Choose **Awaken at the Waking Hollow**. Follow the [Job 3 review](reviews/JOB_3_WAKING_HOLLOW_REVIEW.md).
 
-**Look for:** the gathering, combat and weapon lessons landing in order; the floating Interact keycap and nameplates readable in the dark; the cave dressing in both views.
+**Look for:** the gathering, combat and weapon lessons landing in order; the floating Interact keycap and nameplates readable in the dark; the cave dressing in both views, each room telling itself apart from the last ([Job 14 review](reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)), through the den and pen too.
 
 ### 3. Bone-Tooth
 
@@ -130,11 +130,12 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Jobs 16–18: the 6R audit matrix's Owner column | The draft keep, rework and remove recommendations | 9 |
 | Job 18: the Job 5 playtest | Proceed as built | 5 |
 | Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |
-| Job 7 §5: the captive's voice clip | The shared grunt until a clip is made in Phase 5 | 4 |
+| Job 7 §5: the captive's voice clip | The shared grunt until a clip is made in Phase 6 (Job 14 could not make one locally) | 4 |
 | Job 8: the band-crossing frame target | Accept the miss as a baseline exception: `d92ac9e` and Job 8 both exceed 16.7 ms on 38 of 180 frames | 8 |
 | Job 9: band-life rates | As built: a refill every 2 to 3 days, a band level every 6 days, a 3% nightly rival takeover within 450 m, a 2.5% nightly neighbour takeover within 400 m, and re-forming after 7 days | 8 |
 | Job 12: the Peaksmen look | **As built**: tall and upright (height 1.06, no hunch), slate hair with frost streaks, white fur headbands and ruffs, frost-marked cheeks and a cold grey-brown skin, against the Cave-Kin's stooped, dark-maned look. Six bodies, five portraits and a Peaksman Chieftain in the creator. [Review](reviews/JOB_12_PEAKSMEN_LOOK_REVIEW.md) | 1 |
 | Job 13: skin tones, face presets and the live portrait | **As built**: five tones relative to each lineage's own skin (Pale, Light, Natural, Deep, Dark), five faces (Bare, Ochre Mask, Ash Brow, Charcoal Jaw, Clay Split) painted on the face's own triangles with a small hair and skin tint, 0 added triangles. Only the player's Chieftain gets the cached live portrait; other units keep the stock portraits. [Review](reviews/JOB_13_SKIN_FACE_PORTRAITS_REVIEW.md) | 1 |
+| Job 14: the Waking Hollow's art and dressing | **As built**: a distinct palette per room (daylit mouth, warm camp, damp green crawl and nook, pale hunter's chamber, cold grey gallery, iron-red sooty den, ochre pen, bleached exit), 12 new props of 64 to 880 triangles, 19 shadowless lights with flickering fires and torches, and four daylight shafts. [Review](reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md) | 2 |
 | Job 12: band camps and clips | **As built**: each band home gets a fire with a 7 m light, a hide lean-to and the existing hide tanning frame as the drying rack, with no colliders or nav obstacles. Idle members gesticulate, recline, squat to forage and scan the horizon. [Review](reviews/JOB_12_PEAKSMEN_LOOK_REVIEW.md) | 8 |
 
 ## Hard stops

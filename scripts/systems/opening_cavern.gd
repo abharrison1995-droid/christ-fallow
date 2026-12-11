@@ -21,6 +21,13 @@ const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const Captive = preload("res://scripts/systems/opening_cavern_captive.gd")
 const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
+const Dressing = preload("res://scripts/systems/opening_cavern_dressing.gd")
+const SPEAR_MODEL := "res://assets/models/gear/spearman/spear.glb"
+const SHIELD_MODEL := "res://assets/models/gear/wood_shield.glb"
+const FENCE_MODEL := Dressing.HOLLOW + "hollow_bone_fence.glb"
+## The bone fence section's length and post height, in metres.
+const FENCE_SECTION := 2.0
+const FENCE_HEIGHT := 1.5
 
 const INTERIOR_ORIGIN := Layout.ORIGIN
 const STATES := ["", "pending", "completed", "skipped"]
@@ -117,6 +124,8 @@ var _hunter_gear: Node3D
 var _target: Node3D
 var _gather_props: Dictionary = {}
 var _labels: Dictionary = {}
+## Fire and torch lights the art pass flickers while the interior is live.
+var _flames: Array[OmniLight3D] = []
 var _pebble_hint_given := false
 var _card_signature := ""
 ## The entry prompt appears only on the way back, once the leader has walked into the Hollow.
@@ -137,6 +146,8 @@ func _process(_delta: float) -> void:
 	if state.is_empty():
 		return
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
+	if active and not _flames.is_empty():
+		Dressing.flicker(_flames, float(Time.get_ticks_msec()) * 0.001)
 	if active and is_instance_valid(leader):
 		var local := leader.global_position - INTERIOR_ORIGIN
 		if local.y < Layout.CHASM_DEPTH - 1.5 or local.y > 20.0 or not is_cave_position(leader.global_position):
@@ -1492,32 +1503,12 @@ func _retire_interior() -> void:
 	# The bound captive is a child of the interior too; a hired follower lives in the units container.
 	_captive = null
 	_labels.clear()
+	_flames.clear()
 
 
+## Job 14: the art pass's dressing, wall pieces, torches, room lights and daylight shafts.
 func _add_lights() -> void:
-	for row: Array in [
-			["MouthDaylight", Vector3(0.0, 3.0, 61.5), "dfe8f2", 2.2, 12.0],
-			["HollowEmbers", Layout.EMBERS + Vector3(0.0, 0.7, 0.0), "ff9a4f", 2.6, 13.0],
-			["HollowFill", Vector3(4.0, 5.0, 41.0), "d9a476", 0.9, 14.0],
-			["CrawlGlow", Vector3(8.0, 1.0, 33.5), "b9cfae", 1.2, 8.0],
-			["LipGlow", Layout.LIP + Vector3(0.0, 0.6, 0.0), "c8d6b0", 0.9, 5.5],
-			["NookGlow", Layout.NOOK + Vector3(0.0, 2.0, 0.0), "c2d4b4", 1.4, 11.0],
-			["HunterCrack", Layout.HUNTER + Vector3(0.0, 5.5, 0.0), "cfe0ef", 1.9, 15.0],
-			["ApproachGlow", Vector3(23.0, 2.0, -9.0), "c2d4b4", 1.1, 9.0],
-			["GalleryFill", Layout.GALLERY + Vector3(0.0, 7.0, 0.0), "c9b49a", 1.7, 21.0],
-			["ChasmGlow", Vector3(25.0, -3.0, -35.7), "6fd6e0", 1.6, 10.0],
-			["DenFireA", Vector3(51.0, 1.2, -23.5), "ff9a4f", 2.5, 14.0],
-			["DenFireB", Vector3(61.0, 1.2, -34.5), "ff8a3f", 2.5, 14.0],
-			["PenGlow", Layout.PEN + Vector3(0.0, 3.5, 0.0), "e2b07c", 1.5, 14.0],
-			["ExitDaylight", Layout.EXIT + Vector3(0.0, 2.2, 0.0), "eef3f7", 3.2, 16.0]]:
-		var light := OmniLight3D.new()
-		light.name = row[0]
-		light.position = row[1]
-		light.light_color = Color(row[2])
-		light.light_energy = row[3]
-		light.omni_range = row[4]
-		light.shadow_enabled = false
-		_interior.add_child(light)
+	_flames = Dressing.build(_interior)
 
 
 func _add_room_labels() -> void:
@@ -1564,18 +1555,13 @@ func _update_interior_labels() -> void:
 func _add_props() -> void:
 	var stone := Color("5d5146")
 	var bone := Color("d8cdb4")
-	# Ember pit in the Waking Hollow.
-	_box(_interior, "EmberPit", Layout.EMBERS + Vector3(0.0, 0.06, 0.0), Vector3(1.6, 0.12, 1.6), Color("3a2a22"), 0.0)
-	var glow := _box(_interior, "Embers", Layout.EMBERS + Vector3(0.0, 0.16, 0.0), Vector3(0.9, 0.1, 0.9), Color("ff7a2a"), 0.0)
-	var glow_mat := glow.material_override as StandardMaterial3D
-	glow_mat.emission_enabled = true
-	glow_mat.emission = Color("ff6a1f")
-	glow_mat.emission_energy_multiplier = 2.0
-	# Den pillars break Bone-Tooth's line of approach.
+	# Den pillars break Bone-Tooth's line of approach. Job 14: Splitstone rock, soot-dark like the den walls.
 	for at: Vector2 in Layout.DEN_PILLARS:
-		_box(_interior, "DenPillar", Vector3(at.x, 4.0, at.y), Vector3(1.8, 8.0, 1.8), stone, 1.0)
+		var pillar := _box(_interior, "DenPillar", Vector3(at.x, 4.0, at.y), Vector3(1.8, 8.0, 1.8), stone, 1.0)
+		pillar.material_override = Layout.hollow_material(false)
 	# The chasm keeps the captive in sight but out of reach until the gate opens.
-	_barrier("ChasmLipNear", Layout.CHASM_NEAR[0], Layout.CHASM_NEAR[1], 0.55, stone.darkened(0.15), true)
+	var lip := _barrier("ChasmLipNear", Layout.CHASM_NEAR[0], Layout.CHASM_NEAR[1], 0.55, stone.darkened(0.15), true)
+	(lip.get_node("Lip") as MeshInstance3D).material_override = Layout.hollow_material(false)
 	_barrier("BoneFence", Layout.CHASM_FAR[0], Layout.CHASM_FAR[1], 1.5, bone, false)
 	_gate = _barrier("BoneGate", Layout.GATE_A, Layout.GATE_B, 3.4, bone, false)
 	if boss_defeated:
@@ -1598,18 +1584,29 @@ func _add_props() -> void:
 
 
 ## Room 6: the post the captive is tied to, with a coil of cord at its foot. Hidden once he is freed.
+## Job 14: the post, its bowl and straw mat stay ("CaptivePost"); only the bindings go when he is freed.
 func _add_captive_stake() -> void:
-	var stake := Node3D.new()
-	stake.name = "CaptiveStake"
-	stake.position = Vector3(CAPTIVE_POINT.x + 0.45, Layout.floor_y(Vector2(CAPTIVE_POINT.x, CAPTIVE_POINT.z)), CAPTIVE_POINT.z + 0.35)
-	_interior.add_child(stake)
-	_box(stake, "Post", Vector3(0.0, 0.9, 0.0), Vector3(0.16, 1.8, 0.16), Color("6b4a2f"), 0.0)
-	_box(stake, "Cord", Vector3(0.0, 1.0, 0.0), Vector3(0.24, 0.08, 0.24), Color("3f2f22"), 0.0)
-	_box(stake, "Coil", Vector3(0.15, 0.04, 0.2), Vector3(0.3, 0.06, 0.3), Color("3f2f22"), 0.0)
+	var at := Vector3(CAPTIVE_POINT.x + 0.45, Layout.floor_y(Vector2(CAPTIVE_POINT.x, CAPTIVE_POINT.z)), CAPTIVE_POINT.z + 0.35)
+	if Dressing.add_asset(_interior, Dressing.HOLLOW + "hollow_captive_stake.glb", "CaptivePost", at, 1.0, 0.6) == null:
+		_box(_interior, "CaptivePost", at + Vector3.UP * 0.9, Vector3(0.16, 1.8, 0.16), Color("6b4a2f"), 0.0)
+	var stake := Dressing.add_asset(_interior, Dressing.HOLLOW + "hollow_captive_bindings.glb", "CaptiveStake", at, 1.0, 0.6)
+	if stake == null:
+		stake = Node3D.new()
+		stake.name = "CaptiveStake"
+		stake.position = at
+		_interior.add_child(stake)
+		_box(stake, "Cord", Vector3(0.0, 1.0, 0.0), Vector3(0.24, 0.08, 0.24), Color("3f2f22"), 0.0)
 	stake.visible = not tribesman_taken
 
 
 ## Room 1: a cluster of glow-cap forage, a chalky flint nodule and a fallen limb of deadwood.
+const GATHER_MODELS := {
+	"cave_forage": "res://assets/models/cave/cave_sound_and_lore/shroom_inkcap.glb",
+	"flint_nodule": Dressing.HOLLOW + "hollow_flint_nodule.glb",
+	"deadwood": Dressing.HOLLOW + "hollow_deadwood.glb",
+}
+
+
 func _add_gatherables() -> void:
 	for gather_id: String in GATHER_ORDER:
 		var at: Vector3 = GATHERABLES[gather_id]["at"]
@@ -1617,20 +1614,14 @@ func _add_gatherables() -> void:
 		root.name = "Gather_" + gather_id
 		root.position = Vector3(at.x, Layout.floor_y(Vector2(at.x, at.z)), at.z)
 		_interior.add_child(root)
-		match gather_id:
-			"cave_forage":
-				for cap: Array in [[Vector3(0.0, 0.0, 0.0), 0.16], [Vector3(0.22, 0.0, 0.1), 0.11], [Vector3(-0.15, 0.0, 0.18), 0.09]]:
-					var base: Vector3 = cap[0]
-					var radius: float = cap[1]
-					_box(root, "Stem", base + Vector3.UP * 0.07, Vector3(0.05, 0.14, 0.05), Color("cfc4a8"), 0.0)
-					var head := _box(root, "Cap", base + Vector3.UP * 0.16, Vector3(radius * 2.0, 0.06, radius * 2.0), Color("9fd38a"), 0.0)
-					_glow(head, Color("8fe07a"), 0.9)
-			"flint_nodule":
-				_box(root, "Nodule", Vector3.UP * 0.12, Vector3(0.34, 0.24, 0.28), Color("6e6a66"), 0.0).rotation = Vector3(0.3, 0.7, 0.2)
-				_box(root, "Cortex", Vector3(0.0, 0.2, 0.06), Vector3(0.26, 0.08, 0.18), Color("e8e1cf"), 0.0).rotation.y = 0.7
-			"deadwood":
-				_box(root, "Limb", Vector3.UP * 0.09, Vector3(1.5, 0.16, 0.18), Color("6b4a2f"), 0.0).rotation.y = 0.6
-				_box(root, "Twig", Vector3(0.3, 0.12, 0.22), Vector3(0.6, 0.07, 0.07), Color("7a573a"), 0.0).rotation.y = -0.4
+		# Job 14: a glowing inkcap cluster, a chalk-crusted flint nodule and a dry fallen limb.
+		var model: String = GATHER_MODELS[gather_id]
+		var piece := Dressing.add_asset(root, model, "Art", Vector3.ZERO, 1.0, float(gather_id.length()) * 0.7)
+		if piece == null:
+			_box(root, "Art", Vector3.UP * 0.1, Vector3(0.4, 0.2, 0.3), Color("6e6a66"), 0.0)
+		elif gather_id == "cave_forage":
+			piece.scale = Vector3.ONE * 1.25
+			Dressing.add_asset(root, Dressing.FUNGUS, "Glow", Vector3(0.28, 0.0, -0.18), 0.8, 1.1)
 		root.visible = not gathered.has(gather_id)
 		_gather_props[gather_id] = root
 
@@ -1643,20 +1634,20 @@ func _add_fallen_hunter() -> void:
 	root.position = CACHE_POINT
 	root.rotation.y = 0.4
 	_interior.add_child(root)
-	_box(root, "Skull", Vector3(-0.75, 0.12, 0.0), Vector3(0.22, 0.2, 0.26), bone, 0.0)
-	_box(root, "Spine", Vector3(-0.2, 0.05, 0.0), Vector3(0.8, 0.07, 0.07), bone.darkened(0.05), 0.0)
-	for i in 4:
-		_box(root, "Rib", Vector3(-0.42 + 0.14 * float(i), 0.07, 0.0), Vector3(0.05, 0.05, 0.42), bone, 0.0)
-	_box(root, "Pelvis", Vector3(0.25, 0.06, 0.0), Vector3(0.18, 0.1, 0.3), bone.darkened(0.08), 0.0)
-	for side: float in [-1.0, 1.0]:
-		_box(root, "Leg", Vector3(0.62, 0.04, 0.1 * side), Vector3(0.7, 0.06, 0.06), bone, 0.0)
-	_box(root, "Hide", Vector3(-0.1, 0.015, 0.0), Vector3(1.9, 0.03, 0.9), Color("5b4330"), 0.0)
+	# Job 14: the skeleton on its rotted hide, skull to the west (local -X).
+	if Dressing.add_asset(root, Dressing.HOLLOW + "hollow_hunter_remains.glb", "Remains", Vector3.ZERO) == null:
+		_box(root, "Remains", Vector3(-0.1, 0.05, 0.0), Vector3(1.9, 0.1, 0.9), bone, 0.0)
 	_hunter_gear = Node3D.new()
 	_hunter_gear.name = "HunterGear"
 	root.add_child(_hunter_gear)
-	_box(_hunter_gear, "SpearShaft", Vector3(0.0, 0.08, 0.62), Vector3(2.0, 0.05, 0.05), Color("8a6440"), 0.0).rotation.y = 0.12
-	_box(_hunter_gear, "SpearTip", Vector3(1.08, 0.08, 0.75), Vector3(0.22, 0.04, 0.09), Color("5b5a58"), 0.0).rotation.y = 0.12
-	_box(_hunter_gear, "Shield", Vector3(-0.35, 0.36, -0.62), Vector3(0.75, 0.75, 0.08), Color("7d5a38"), 0.0).rotation.x = -0.35
+	# The Stone Spear lies along his right side, point to his feet; the Wood Shield leans by his skull.
+	var spear := Dressing.add_asset(_hunter_gear, SPEAR_MODEL, "Spear", Vector3(0.05, 0.06, 0.62))
+	if spear != null:
+		spear.rotation = Vector3(0.0, 0.12, -PI / 2.0)
+	var shield := Dressing.add_asset(_hunter_gear, SHIELD_MODEL, "Shield", Vector3(-0.35, 0.34, -0.66))
+	if shield != null:
+		shield.rotation = Vector3(-0.35, 0.0, 0.08)
+		shield.scale = Vector3.ONE * 1.4
 	_hunter_gear.visible = not cache_taken
 	_cache_standin = root
 
@@ -1670,11 +1661,13 @@ func _add_hide_target() -> void:
 	var toward := Vector2(CACHE_POINT.x - TARGET_POINT.x, CACHE_POINT.z - TARGET_POINT.z)
 	_target.rotation.y = atan2(toward.x, toward.y)
 	_interior.add_child(_target)
-	for side: float in [-1.0, 1.0]:
-		_box(_target, "Post", Vector3(0.78 * side, 1.05, 0.0), Vector3(0.12, 2.1, 0.12), Color("6b4a2f"), 0.0)
-	_box(_target, "Crossbar", Vector3(0.0, 2.0, 0.0), Vector3(1.75, 0.1, 0.1), Color("6b4a2f"), 0.0)
-	var hide := _box(_target, "Hide", Vector3(0.0, 1.3, 0.0), Vector3(1.35, 1.25, 0.06), Color("a07a52"), 0.0)
-	_box(_target, "Mark", Vector3(0.0, 1.35, 0.04), Vector3(0.32, 0.32, 0.02), Color("7a2e22"), 0.0)
+	# Job 14: the lashed frame with its ochre-ringed hide facing the remains (local +Z).
+	if Dressing.add_asset(_target, Dressing.HOLLOW + "hollow_hide_target.glb", "Frame", Vector3.ZERO) == null:
+		_box(_target, "Frame", Vector3(0.0, 1.3, 0.0), Vector3(1.35, 1.25, 0.06), Color("a07a52"), 0.0)
+	var hide := Node3D.new()
+	hide.name = "Hide"
+	hide.position = Vector3(0.0, 1.3, 0.0)
+	_target.add_child(hide)
 	var body := StaticBody3D.new()
 	body.name = "Collision"
 	body.collision_layer = 1 | Layout.ROCK_LAYER
@@ -1705,11 +1698,8 @@ func _add_loot_bundle() -> void:
 	_loot.position = Vector3(Layout.LOOT_POINT.x, Layout.floor_y(Vector2(Layout.LOOT_POINT.x, Layout.LOOT_POINT.z)), Layout.LOOT_POINT.z)
 	_loot.rotation.y = 0.5
 	_interior.add_child(_loot)
-	_box(_loot, "Meat", Vector3(0.0, 0.11, 0.0), Vector3(0.7, 0.22, 0.5), Color("8a3f2c"), 0.0)
-	_box(_loot, "HideRoll", Vector3(0.0, 0.3, 0.0), Vector3(0.95, 0.22, 0.26), Color("a07a52"), 0.0)
-	for side: float in [-1.0, 1.0]:
-		_box(_loot, "Cord", Vector3(0.28 * side, 0.3, 0.0), Vector3(0.05, 0.25, 0.3), Color("3f2f22"), 0.0)
-	_box(_loot, "BoneToken", Vector3(0.15, 0.44, 0.05), Vector3(0.3, 0.05, 0.06), Color("e3d7bd"), 0.0).rotation.y = 0.7
+	if Dressing.add_asset(_loot, Dressing.HOLLOW + "hollow_loot_bundle.glb", "Bundle", Vector3.ZERO) == null:
+		_box(_loot, "Bundle", Vector3(0.0, 0.2, 0.0), Vector3(0.95, 0.4, 0.5), Color("a07a52"), 0.0)
 	_glow(_box(_loot, "Glint", Vector3(-0.3, 0.42, -0.05), Vector3(0.08, 0.08, 0.08), Color("f3d488"), 0.0), Color("f3c66a"), 1.6)
 	_loot.visible = boss_defeated and not loot_taken
 
@@ -1741,11 +1731,18 @@ func _barrier(label: String, a: Vector2, b: Vector2, height: float, color: Color
 	if solid_lip:
 		_box(root, "Lip", Vector3(mid.x, base_y + height * 0.5, mid.y), Vector3(0.6, height, along.length()), color, 0.0).rotation.y = yaw
 	else:
-		var posts := maxi(3, ceili(along.length() / 0.8))
-		for i in posts + 1:
-			var t := float(i) / float(posts)
-			var at := a.lerp(b, t)
-			_box(root, "Post", Vector3(at.x, base_y + height * 0.5, at.y), Vector3(0.18, height * (0.85 + 0.15 * sin(float(i) * 2.3)), 0.18), color, 0.0)
+		# Job 14: lashed bone fence sections (2 m each, along their local X), stretched to the portal's length
+		# and height. The tall gate sections stand inside the tusk frame the dressing leaves behind.
+		var sections := maxi(1, roundi(along.length() / FENCE_SECTION))
+		var stretch := along.length() / (FENCE_SECTION * float(sections))
+		var section_yaw := atan2(-along.y, along.x)
+		for i in sections:
+			var at := a.lerp(b, (float(i) + 0.5) / float(sections))
+			var section := Dressing.add_asset(root, FENCE_MODEL, "Post%d" % i, Vector3(at.x, Layout.floor_y(at), at.y), 1.0, section_yaw)
+			if section == null:
+				_box(root, "Post", Vector3(at.x, base_y + height * 0.5, at.y), Vector3(0.18, height, 0.18), color, 0.0)
+				continue
+			section.scale = Vector3(stretch, height / FENCE_HEIGHT, 1.0 + 0.04 * float(i % 2))
 	# One invisible collider spans the whole portal, tall enough that nothing climbs over it.
 	var body := StaticBody3D.new()
 	body.name = "Collision"

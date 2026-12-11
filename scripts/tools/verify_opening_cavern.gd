@@ -18,6 +18,7 @@ extends SceneTree
 ## it also writes matched first- and third-person captures of each room for the owner playtests.
 
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
+const Dressing = preload("res://scripts/systems/opening_cavern_dressing.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
@@ -413,10 +414,106 @@ func _campaign_full_route() -> void:
 		"Founding completes the opening and hands over to the Awakening Guide")
 
 
+# ---- Phase 5 art pass --------------------------------------------------------------------------
+
+## Job 14: every dressing GLB loads, the lights stay in budget and nothing solid stands on the route.
+func _check_dressing(cavern: Node) -> void:
+	var interior: Node3D = cavern._interior
+	var dressing := interior.get_node_or_null("Dressing") as Node3D
+	var expected := Dressing.PROPS.size() + Dressing.WALL_PIECES.size() + Dressing.SCONCES.size() + Dressing.CEILING_WORMS.size()
+	var pieces: Array[Node3D] = []
+	var loaded := dressing != null
+	if dressing != null:
+		for child in dressing.get_children():
+			if child.has_meta(Dressing.DRESSING_META):
+				pieces.append(child as Node3D)
+				loaded = loaded and not child.find_children("*", "MeshInstance3D", true, false).is_empty()
+	_check(loaded and pieces.size() == expected,
+		"Phase 5 dressing loads every room piece, wall vein, torch and glow-worm patch as GLB art (%d of %d)" % [pieces.size(), expected])
+	var gameplay_art := true
+	var missing_art := ""
+	for path: String in ["FallenHunter/Remains", "FallenHunter/HunterGear/Spear", "FallenHunter/HunterGear/Shield", "HideTarget/Frame",
+			"CaptivePost", "CaptiveStake", "Dressing/GateTusks", "BoneToothBundle/Bundle"]:
+		var node := interior.get_node_or_null(path)
+		if node == null or (not node is MeshInstance3D and node.find_children("*", "MeshInstance3D", true, false).is_empty()):
+			gameplay_art = false
+			missing_art += " " + path
+	# The gatherables' roots share their names with their labels, so they are read from the cavern.
+	for gather_id: String in cavern.GATHER_ORDER:
+		var root: Node3D = cavern._gather_props.get(gather_id)
+		if root == null or root.get_node_or_null("Art") == null or root.get_node("Art").find_children("*", "MeshInstance3D", true, false).is_empty():
+			gameplay_art = false
+			missing_art += " gather:" + gather_id
+	var fence := interior.get_node_or_null("BoneFence")
+	var gate := interior.get_node_or_null("BoneGate")
+	var fence_art := fence.find_children("Post*", "Node3D", false, false).size() if fence != null else 0
+	var gate_art := gate.find_children("Post*", "Node3D", false, false).size() if gate != null else 0
+	if fence_art < 5 or gate_art < 4:
+		gameplay_art = false
+		missing_art += " fence=%d gate=%d" % [fence_art, gate_art]
+	_check(gameplay_art, "The hunter's remains and gear, the hide target, stake, fences, gate, bundle and gatherables use the new GLB art%s" % missing_art)
+	var lights: Array[Node] = interior.find_children("*", "Light3D", true, false)
+	var shadowless := true
+	for light: Node in lights:
+		shadowless = shadowless and not (light as Light3D).shadow_enabled
+	_check(lights.size() >= 14 and lights.size() <= Dressing.LIGHT_BUDGET and shadowless and cavern._flames.size() >= 4,
+		"The interior holds %d shadowless lights (budget %d) with %d flickering fires and torches" % [lights.size(), Dressing.LIGHT_BUDGET, cavern._flames.size()])
+	var crowded := ""
+	for row: Array in [[Vector3(0, 0, 59.5), "mouth"], [Vector3(4, 0, 51), "hollow"], [Vector3(13.5, 0, 27.5), "nook"], [Vector3(19.5, 0, 12.5), "hunter"],
+			[Vector3(23.5, 0, -11), "gallery"], [Vector3(43.5, 0, -25), "den"], [Vector3(37, 0, -45.5), "pen"], [Vector3(25, 0, -49), "exit"]]:
+		var near := 0
+		for light: Node in lights:
+			var omni := light as OmniLight3D
+			if omni != null and Vector2(omni.position.x - row[0].x, omni.position.z - row[0].z).length() <= omni.omni_range + 6.0:
+				near += 1
+		if near > Dressing.NEAR_LIGHT_BUDGET:
+			crowded += " %s=%d" % [row[1], near]
+	_check(crowded.is_empty(), "No room station is reached by more than %d lights%s" % [Dressing.NEAR_LIGHT_BUDGET, crowded])
+	var shafts := 0
+	for row: Array in Dressing.SHAFTS:
+		shafts += 1 if interior.get_node_or_null(str(row[0])) is MeshInstance3D else 0
+	_check(shafts == Dressing.SHAFTS.size(), "Daylight shafts fall at the mouth, the Fallen Hunter's crack, the gallery roof and the exit")
+	var anchors: Array[Vector3] = [Layout.ENTRY, Layout.EXIT, Layout.DEN_THRESHOLD, Layout.LOOT_POINT, Layout.GATE_THROUGH,
+		cavern.CACHE_POINT, cavern.TARGET_POINT, cavern.CAPTIVE_POINT]
+	for gather_id: String in cavern.GATHER_ORDER:
+		anchors.append(cavern.GATHERABLES[gather_id]["at"])
+	var blocking := ""
+	var outside := ""
+	for piece: Node3D in pieces:
+		var flat := Vector2(piece.position.x, piece.position.z)
+		var radius := float(piece.get_meta(Dressing.DRESSING_META))
+		var solid := not piece.find_children("*", "CollisionObject3D", true, false).is_empty()
+		if solid != (radius > 0.0):
+			blocking += " %s(collider)" % piece.name
+		if solid:
+			var gap := _route_gap(flat) - radius
+			for anchor: Vector3 in anchors:
+				gap = minf(gap, Vector2(anchor.x, anchor.z).distance_to(flat) - radius)
+			if gap < Dressing.SOLID_CLEARANCE:
+				blocking += " %s(%.2f)" % [piece.name, gap]
+		var on_floor := absf(piece.position.y - Layout.floor_y(flat)) < 0.05
+		if on_floor and Layout.walkable_sector_at(flat).is_empty() and Layout.sector_at(flat).is_empty():
+			outside += " " + str(piece.name)
+	_check(blocking.is_empty(), "Solid dressing stands at least %.1f m off the walking route and every prompt%s" % [Dressing.SOLID_CLEARANCE, blocking])
+	_check(outside.is_empty(), "Every floor piece stands inside a cavern room%s" % outside)
+
+
+## Flat distance from a local point to the nearest leg of the walking route.
+func _route_gap(point: Vector2) -> float:
+	var best := INF
+	for i in Layout.ROUTE.size() - 1:
+		var a: Vector3 = Layout.ROUTE[i]
+		var b: Vector3 = Layout.ROUTE[i + 1]
+		var closest := Geometry2D.get_closest_point_to_segment(point, Vector2(a.x, a.z), Vector2(b.x, b.z))
+		best = minf(best, closest.distance_to(point))
+	return best
+
+
 # ---- Phase 2 room beats -----------------------------------------------------------------------
 
 ## Room 1: the forage by the card's button, the flint nodule and deadwood by the Interact key.
 func _room_one_gathers(cavern: Node, leader: CharacterBody3D, controller: Node, hud: Control) -> void:
+	_check_dressing(cavern)
 	var interact_key := "[%s]" % preferences.keybind_text("interact")
 	var shown := true
 	for gather_id: String in cavern.GATHER_ORDER:

@@ -120,5 +120,13 @@ static func build(host: Node3D) -> void:
 		var ceiling: float = row[2]
 		Shell.add_sector(rock, ground, PackedVector2Array(row[3]), Color(row[1]), ceiling, edges,
 			0.58 if ceiling >= 9.0 else 0.27, floor_fn)
-	Shell.add_shell(host, "HollowStone", rock, Shell.splitstone_material(false, true), ROCK_LAYER)
-	Shell.add_shell(host, "HollowFloor", ground, Shell.splitstone_material(true, true), ROCK_LAYER)
+	Shell.add_shell(host, "HollowStone", rock, hollow_material(false), ROCK_LAYER)
+	Shell.add_shell(host, "HollowFloor", ground, hollow_material(true), ROCK_LAYER)
+
+
+## Splitstone with the Waking Hollow's per-room zones (soot, damp, den iron, bleached exit) instead of
+## Hollow Jaw's flood gallery.
+static func hollow_material(for_floor: bool) -> ShaderMaterial:
+	var material := Shell.splitstone_material(for_floor, true)
+	material.set_shader_parameter("hollow_surface", true)
+	return material

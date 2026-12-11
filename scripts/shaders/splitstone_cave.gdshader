@@ -4,6 +4,9 @@ render_mode cull_disabled, specular_schlick_ggx;
 uniform bool floor_surface = false;
 uniform bool expedition_surface = false;
 uniform bool painted_panel = false;
+// The Waking Hollow (Job 14): per-room stone in place of Hollow Jaw's flood gallery. Positions are the
+// opening cavern's local metres (scripts/systems/opening_cavern_layout.gd).
+uniform bool hollow_surface = false;
 uniform sampler2D pigments : source_color, filter_linear_mipmap, repeat_disable;
 varying vec3 stone_pos;
 
@@ -51,7 +54,42 @@ void fragment() {
 		strata *= mix(0.75, 1.25, chips * 0.65 + grit * 0.35);
 	}
 	vec3 tint = COLOR.rgb;
-	if (expedition_surface) {
+	if (expedition_surface && hollow_surface) {
+		tint = clamp(tint * vec3(2.5, 2.85, 3.03), vec3(0.72), vec3(1.4));
+		// Room zones: damp green-grey crawl and nook, pale limestone around the Fallen Hunter, cold blue-grey
+		// gallery, iron-red den, warm ochre pen and a daylight-bleached exit slope.
+		float crawl = smoothstep(3.0, 6.0, p.x) * (1.0 - smoothstep(23.0, 26.0, p.x))
+			* smoothstep(15.0, 18.0, p.z) * (1.0 - smoothstep(36.0, 39.0, p.z));
+		float hunter = smoothstep(8.0, 11.0, p.x) * (1.0 - smoothstep(29.0, 31.0, p.x))
+			* smoothstep(-9.0, -6.0, p.z) * (1.0 - smoothstep(12.0, 16.0, p.z));
+		float gallery = smoothstep(12.0, 15.0, p.x) * (1.0 - smoothstep(39.0, 42.0, p.x))
+			* smoothstep(-34.0, -31.0, p.z) * (1.0 - smoothstep(-10.0, -7.0, p.z));
+		float den = smoothstep(39.0, 44.0, p.x) * smoothstep(-44.0, -39.0, p.z);
+		float pen = (1.0 - smoothstep(42.0, 46.0, p.x)) * (1.0 - smoothstep(-40.0, -37.0, p.z))
+			* smoothstep(-53.0, -50.0, p.z);
+		float exit_slope = 1.0 - smoothstep(-55.0, -50.0, p.z);
+		vec3 zone = vec3(1.0);
+		zone = mix(zone, vec3(0.86, 0.98, 0.9), crawl);
+		zone = mix(zone, vec3(1.16, 1.12, 1.03), hunter);
+		zone = mix(zone, vec3(0.86, 0.93, 1.06), gallery);
+		zone = mix(zone, vec3(1.16, 0.86, 0.74), den);
+		zone = mix(zone, vec3(1.12, 0.98, 0.82), pen);
+		zone = mix(zone, vec3(1.08, 1.06, 1.0), exit_slope);
+		strata *= zone;
+		damp = smoothstep(0.42, 0.72, broad * 0.8 + chips * 0.2) * (1.0 - smoothstep(0.8, 3.6, p.y))
+			* max(crawl, 0.55 * (1.0 - smoothstep(-41.0, -38.0, p.z)) * smoothstep(-37.0, -33.0, p.z) * gallery);
+		// Soot climbs the rock above the ember pit and Bone-Tooth's two fires.
+		float soot = 1.0 - smoothstep(1.5, 6.5, distance(p.xz, vec2(-3.0, 46.0)));
+		soot = max(soot, 1.0 - smoothstep(2.0, 8.0, distance(p.xz, vec2(51.0, -22.6))));
+		soot = max(soot, 1.0 - smoothstep(2.0, 8.0, distance(p.xz, vec2(61.2, -35.0))));
+		soot *= smoothstep(1.2, 4.5, p.y) * (floor_surface ? 0.0 : 1.0);
+		strata *= mix(1.0, 0.45, soot * (0.6 + 0.4 * chips));
+		if (floor_surface) {
+			// Trodden bone dust and grit pale the den and pen floors.
+			float dust = smoothstep(0.78, 0.92, grit) * max(den, pen * 0.6);
+			strata = mix(strata, vec3(0.52, 0.47, 0.38), dust * 0.55);
+		}
+	} else if (expedition_surface) {
 		tint = clamp(tint * vec3(2.5, 2.85, 3.03), vec3(0.72), vec3(1.4));
 		float flood_gallery = smoothstep(-37.0, -30.0, p.z) * (1.0 - smoothstep(-7.0, -3.0, p.z));
 		damp = flood_gallery * smoothstep(0.36, 0.70, broad * 0.8 + chips * 0.2)

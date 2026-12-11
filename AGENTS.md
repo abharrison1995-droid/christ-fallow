@@ -49,7 +49,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 - `systems/world_generator.gd` · `systems/world_spawners.gd` · `core/world_placement.gd` · `systems/world_sites.gd` — Population, teardown, terrain, seeded sites and cave mouths; wildlife, apex, winter and daily-wanderer spawns.
 - `systems/cave_expedition.gd` and `systems/hollow_jaw_{layout,bear,dressing,fauna}.gd` — Hollow Jaw: isolated interior, Hand.L torch loan, guardian, dressing, wildlife and v5 restore.
-- `systems/opening_cavern.gd`, `systems/opening_cavern_{layout,foes,boss}.gd` · `systems/cave_shell.gd` — The Waking Hollow, Bone-Tooth (frames handed over by `HumanUnit`) and the shared Splitstone shell. `GameState.active_interior()` routes queries to the live interior.
+- `systems/opening_cavern.gd`, `systems/opening_cavern_{layout,foes,boss,dressing}.gd` · `systems/cave_shell.gd` — The Waking Hollow, Bone-Tooth (frames handed over by `HumanUnit`), its room dressing, lights and daylight shafts (`tools/capture_waking_hollow_rooms.gd` tours the rooms for captures and frame times) and the shared Splitstone shell. `GameState.active_interior()` routes queries to the live interior.
 - `systems/cave_interior_common.gd` — Both interiors' teleport and spatial sync, safe exterior search, rock rays and ground aim.
 - `systems/festival_dressing.gd` · `systems/festival_cutscene.gd` · `systems/seasonal_surface.gd` · `systems/settlement_props.gd` — Festival props and camera, seasonal art, landmarks, winter encounters, dressing clearance and the walkable band camp (`mount_band_camp`).
 - `core/spatial_index.gd` · `core/valley_navigation.gd` · `core/overhaul_navigation.gd` · `core/overhaul_ground_motion.gd` — Spatial caches, obstacles, routes and ground movers.

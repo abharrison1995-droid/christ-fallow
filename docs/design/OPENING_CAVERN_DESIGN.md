@@ -277,6 +277,28 @@ Details the owner did not specify, decided here and open to change at playtest:
 
   This makes 251 checks. [Review](../reviews/JOB_7_CAVERN_PHASE_4_REVIEW.md)
 
+### Phase 5 as built
+
+- **Modules:**
+  - `scripts/systems/opening_cavern_dressing.gd` is a stateless helper. It places the room dressing, fits wall veins, torches and glow worms to the Splitstone shell, and adds the room lights and the daylight shafts. `opening_cavern.gd` calls it from `_add_lights()` and flickers its fire lights in `_process`.
+  - The gameplay props stay on `opening_cavern.gd` and keep their node names and verifier-read references. Only their visuals changed: the gatherables, the Fallen Hunter with his Stone Spear and Wood Shield, the hide target (its box collider is unchanged), the chasm fence, the bone gate, the loot bundle and the captive's stake.
+  - Twelve new GLBs live in `assets/models/cave/waking_hollow/`, built by `tools/assets/generate_waking_hollow_dressing.py`. The rest reuse the cave, lore and settlement GLBs.
+  - `splitstone_cave.gdshader` gains a `hollow_surface` switch, which `Layout.hollow_material()` sets on both shells. Hollow Jaw is unchanged.
+- **Rooms:**
+  - Mouth Tunnel: a daylight shaft, fallen rock and shelf fungus.
+  - Waking Hollow: the ember pit, a sleeping pelt, a tipped pot, three stalagmites, glow fungus and an ochre vein. Soot darkens the rock above the embers.
+  - Crawl Run, Low Lip and Whelp Nook: damp green-grey stone, glow fungus and glow worms on the roof, and the whelp's gnawed bones.
+  - Fallen Hunter: pale stone under a daylight crack, the skeleton on his hide with the spear and shield, the ochre-ringed hide target, a flint vein and stalagmites.
+  - Trial Gallery: cold blue-grey stone, tall stalagmites, old kills and rubble, fungus on the chasm rim and five lashed bone-fence sections across the far side.
+  - Den Approach: two skull totems and a torch.
+  - Bone-Tooth's Den: iron-red stone with soot, his hearth and roast spit as the two fires, a pelt bed, a tanning frame, bone piles, a totem and two torches. The bone gate is four tall fence sections inside a tusk frame; the frame stays after the gate opens.
+  - Captive Pen: warm ochre stone, a brazier, a torch, a warning totem and bones. The captive's post, bowl and mat stay; only the bindings (`CaptiveStake`) go when he is freed.
+  - Exit Slope: a daylight shaft, rubble and fungus.
+- **Lights:** 19 shadowless OmniLights (budget 20), at most 7 reaching any room's station. The ember pit, both den fires, the brazier and five torches flicker.
+- **Collision:** most dressing can be walked through. Stalagmites, three totems and the brazier have small posts on the world layer only, at least 1.4 m off the walking route and every prompt. The den pillars keep their box colliders and take the Splitstone material.
+- **Voice clip (gap):** Brok still answers from the shared `voice_interact` cue. The Phase 4 voice takes came from an external service with no local generator, so a matching clip cannot be made here. The clip moves to Phase 6.
+- **Verification:** `verify_opening_cavern.gd` checks that the dressing GLBs load, the light budget holds, the shafts are present and no solid piece stands on the route or by a prompt. `capture_waking_hollow_rooms.gd` tours ten stations in both views and records frame times. [Review](../reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)
+
 ### Delivery phases
 
 | Phase | Deliverable | Checkpoint |
@@ -286,5 +308,5 @@ Details the owner did not specify, decided here and open to change at playtest:
 | 2 | Rooms 1–4 tutorial beats, weapon cache and light foes | **Built:** every prompt works by button and hotkey, and `verify_opening_cavern.gd` passes 128 checks |
 | 3 | Bone-Tooth and his loot | **Built:** `verify_opening_cavern.gd` passes 188 checks. Next: **Owner playtest B**, the boss fight ([review](../reviews/JOB_4_BONE_TOOTH_REVIEW.md)) |
 | 4 | Captive dialogue and voice line, hiring, command tutorial, Level 2, the guide rework and saves | **Built:** warm and cold loads in every room, and `verify_opening_cavern.gd` passes 251 checks. The voice clip moves to Phase 5 ([review](../reviews/JOB_7_CAVERN_PHASE_4_REVIEW.md)) |
-| 5 | Art and dressing pass | Captures in both views |
-| 6 | Integration and sign-off | **Owner playtest C**: New Game to the Campfire |
+| 5 | Art and dressing pass | **Built:** captures of every room in both views and per-room frame times; `verify_opening_cavern.gd` passes 285 checks with `--capture-review`. The voice clip moves to Phase 6 ([review](../reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)) |
+| 6 | Integration and sign-off, and Brok's voice clip | **Owner playtest C**: New Game to the Campfire |

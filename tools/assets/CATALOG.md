@@ -159,6 +159,12 @@ These models live under [the examples directory](examples/README.md) and can be 
 - The [Hollow Jaw brown bear](../../assets/models/cave/wildlife/hollow_jaw_brown_bear.glb) reuses the Sunbough brown bear skin and adds a grounded walk, authored swipe, and bone-bound hit hulls. It uses the existing shrine encounter ID in v5 saves.
 - Rebuild the GLBs with [gen_hollow_jaw_shrine.py](overhaul/gen_hollow_jaw_shrine.py) and [gen_hollow_jaw_bear.py](overhaul/gen_hollow_jaw_bear.py) using the Blender wrapper and an explicit output directory. The strike is keyed at frame 15 of 24 fps.
 
+### Waking Hollow dressing (Job 14)
+
+- [Waking Hollow GLBs](../../assets/models/cave/waking_hollow) dress the opening cavern: the Fallen Hunter's remains, the hide target, the lashed bone fence section, Bone-Tooth's gate tusks, the captive's stake and its separate bindings, his loot bundle, sleeping pelts, skull totems, bone piles and the room-one flint nodule and deadwood. Twelve props, 64 to 880 triangles each, 0.39 MiB in all. Vertex colours carry the baked AO; there are no textures.
+- `scripts/systems/opening_cavern_dressing.gd` places them with reused cave, lore and settlement GLBs (ember pit, glow fungus, glow worms, wall sconces, stalagmites, veins, band hearth, roast spit, tanning frame, brazier). [Job 14 review](../../docs/reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)
+- Rebuild with `blender --background --factory-startup --python tools/assets/generate_waking_hollow_dressing.py -- --out-dir <dir> [slugs]`, then quantize and check each with `verify_settlement_triangles.py --prop`.
+
 ## Overhaul concept galleries
 
 **Concepts reviewed on 24 November 2026; the picks are in [OVERHAUL.md](OVERHAUL.md#owner-verdicts-24-november-2026).** These are concept images and style sketches for the overhaul batches in the [asset brief](OVERHAUL_ASSET_BRIEF.md). Nothing here is in `assets/`, and no GLB, texture or WAV has been exported. Source captures sit under `captures/galleries/` (Git ignores this folder). Generators live in `tools/assets/concepts/` and `tools/audio/concepts/`. The commands and checks are in [OVERHAUL.md](OVERHAUL.md#overhaul-concept-round-1).

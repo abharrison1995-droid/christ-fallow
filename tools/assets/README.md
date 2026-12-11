@@ -59,6 +59,14 @@ Use the approved starter generator for the Sleeping Hut, Storage Mound and Triba
 .\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_starter_buildings.py -ScriptArgs @('--source', $stagedBuildings, '--output', $out)
 ```
 
+### Rebuild the Waking Hollow dressing
+
+`tools/assets/generate_waking_hollow_dressing.py` builds the opening cavern's twelve props into `assets/models/cave/waking_hollow/` (or `--out-dir`). Pass slugs to rebuild only some. Run the 16-bit quantizer, the headless import and `verify_settlement_triangles.py --prop` on each before committing. [Catalog](CATALOG.md#waking-hollow-dressing-job-14)
+
+```powershell
+& $blender --background --factory-startup --python tools/assets/generate_waking_hollow_dressing.py -- --out-dir assets/models/cave/waking_hollow
+```
+
 ## Settlement triangle cap
 
 The owner set a hard maximum of **1,300 triangles**, inclusive, for new and reworked settlement and building assets. Measure the highest-detail mesh as follows.
