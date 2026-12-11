@@ -84,11 +84,16 @@ func _verify_curated_assets() -> void:
 		if model != null:
 			_check(not _meshes(model).is_empty(), prop + " has rigid geometry")
 			model.free()
+	# Job 15b hand-authors its short mobility clips as .tres; the rest are imported .res.
+	var authored := [&"Roll", &"Jump", &"DoubleJump", &"AirAttack"]
 	for id: StringName in SkinnedTribesmanTrial.VILLAGE_CLIPS.values():
-		var anim := load("res://assets/models/characters/moves/village/%s.res" % id) as Animation
-		_check(anim != null and anim.length > 0.5 and anim.get_track_count() > 14
+		var is_authored := id in authored
+		var anim := load("res://assets/models/characters/moves/village/%s.%s"
+			% [id, "tres" if is_authored else "res"]) as Animation
+		_check(anim != null and anim.length > (0.3 if is_authored else 0.5) and anim.get_track_count() > 14
 			and str(anim.track_get_path(0)).begins_with("TribesmanArmature/Skeleton3D:"),
-			str(id) + " individually imports the approved armature motion")
+			str(id) + (" carries the authored armature motion" if is_authored
+				else " individually imports the approved armature motion"))
 
 
 func _verify_phase_six_assets() -> void:
