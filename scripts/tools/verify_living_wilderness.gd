@@ -300,6 +300,8 @@ func _verify_phase_six_winter(leader: CharacterBody3D) -> void:
 			not _state.weather_system.promote_rare_alpha(alpha) and alpha.scale == alpha_scale, "Winter mammoth applies the rare-alpha scale once")
 		_check(rhino._bite_player != null and rhino._bite_player.has_animation(&"Charge") and not rhino.is_rare_alpha,
 			"Rhino uses its winter rig and ordinary grazer rewards")
+		_verify_r2_winter_ground(found)
+	_verify_r1_seasons()
 	world._spawn_winter_encounters()
 	_check(_state.wildlife_container.get_children().filter(func(x: Node) -> bool:
 		return x.animal_type in seasonal.WINTER_TYPES).size() == 2, "Repeated winter refresh does not duplicate encounters")
@@ -318,6 +320,66 @@ func _verify_phase_six_winter(leader: CharacterBody3D) -> void:
 	_check(_state.winter_encounter_year == 1 and _state.wildlife_container.get_children().filter(func(x: Node) -> bool:
 		return x.animal_type in seasonal.WINTER_TYPES).size() == winter_count,
 		"Next Winter keeps the same two saved encounters without duplicates")
+
+
+## 6R R2: each winter encounter waits on visible snow beside its road, on gentle ground clear of dressing, at the
+## same seeded spot every time it is asked for.
+func _verify_r2_winter_ground(found: Dictionary) -> void:
+	var seasonal: Script = load("res://scripts/systems/seasonal_surface.gd")
+	var spawners: Script = load("res://scripts/systems/world_spawners.gd")
+	var world: Node = _state.world_node
+	var appearance: Variant = world.get("_appearance")
+	var source: Resource = _state.valley_layout.source
+	for i in seasonal.WINTER_TYPES.size():
+		var species: String = seasonal.WINTER_TYPES[i]
+		var animal: Node3D = found[species]
+		var spot: Vector3 = spawners.winter_encounter_ground(world, i)
+		var again: Vector3 = spawners.winter_encounter_ground(world, i)
+		var xz := Vector2(spot.x, spot.z)
+		var line: PackedVector2Array = source.item_by_id(source.routes, seasonal.WINTER_ROUTES[i])["line"]
+		var road := INF
+		for j in range(1, line.size()):
+			road = minf(road, Geometry2D.get_closest_point_to_segment(xz, line[j - 1], line[j]).distance_to(xz))
+		_check(spot.is_finite() and spot == again and source.region_at(xz) == seasonal.WINTER_REGIONS[i]
+			and appearance.snow_coverage_at(xz, spot.y) >= seasonal.WINTER_SNOW_COVERAGE and road <= 40.0
+			and str(world.footprint_obstruction(spot, seasonal.WINTER_CLEAR_M)).is_empty(),
+			"%s waits on visible snow %.0f m from %s, clear of dressing, at a repeatable spot" % [species, road, seasonal.WINTER_ROUTES[i]])
+		var at := Vector2(animal.global_position.x, animal.global_position.z)
+		_check(at.distance_to(xz) < 30.0, "%s was restored near its winter spot (%.1f m)" % [species, at.distance_to(xz)])
+
+
+## 6R R1: the terrain ground, the broadleaf dressing and the snowline follow the calendar.
+func _verify_r1_seasons() -> void:
+	var world: Node = _state.world_node
+	var dressing: Node = world.get("_regional_dressing")
+	var material: ShaderMaterial = world.get("_terrain_material")
+	var appearance: Variant = world.get("_appearance")
+	var saved_day: int = _state.day_count
+	var colours := []
+	for day: int in [1, 5, 9, 13]:
+		_state.day_count = day
+		world._refresh_season()
+		var ground: Vector4 = material.get_shader_parameter("season_ground")
+		colours.append([dressing.season, ground, float(material.get_shader_parameter("season_rime")),
+			material.get_shader_parameter("winter_snow_enabled") == true])
+	_check(colours[0][0] == 0 and colours[3][0] == 3 and colours[1][1] == Vector4(1, 1, 1, 0) and colours[3][1].w > 0.4
+		and colours[3][2] > 0.0 and colours[2][2] == 0.0 and colours[3][3] and not colours[2][3],
+		"Seasonal ground, rime and snow follow the calendar on the terrain material")
+	var summer := Color(0.18, 0.36, 0.13)
+	var autumn: Color = dressing.season_color(summer, "oak", 2)
+	var winter: Color = dressing.season_color(summer, "oak", 3)
+	_check(dressing.seasonal_material_count() >= 6 and autumn.r > autumn.g and winter.r > winter.g
+		and winter.get_luminance() < 0.35 and dressing.season_color(summer, "oak", 1) == summer,
+		"Broadleaf canopies turn russet in autumn and dull brown, never pale, in winter (%d materials)" % dressing.seasonal_material_count())
+	var source: Resource = _state.valley_layout.source
+	var nav: RefCounted = _state.get_overhaul_navigation()
+	var line: PackedVector2Array = source.item_by_id(source.routes, "home_ridge_main")["line"]
+	var end: Vector2 = line[line.size() - 1]
+	var end_ground: Vector3 = nav.ground(Vector3(end.x, 0.0, end.y))
+	_check(appearance.snow_coverage_at(end, end_ground.y) >= 0.5,
+		"Winter snow reaches the end of the camp-to-ridge road (%.0f m)" % end_ground.y)
+	_state.day_count = saved_day
+	world._refresh_season()
 
 
 func _verify_shared_gather_eligibility() -> void:

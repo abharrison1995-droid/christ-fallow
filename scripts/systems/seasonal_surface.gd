@@ -27,6 +27,14 @@ const DEPOSITS := {
 }
 const WINTER_TYPES := ["WINTER_MAMMOTH_ALPHA", "WOOLLY_RHINOCEROS"]
 const WINTER_REGIONS := ["ridge", "peaks"]
+## 6R R2: the road each encounter waits beside, and how its spot is chosen (WorldSpawners.winter_encounter_ground).
+const WINTER_ROUTES := ["home_ridge_main", "forest_ridge_rim"]
+const WINTER_ROUTE_STEP_M := 20.0
+const WINTER_ROAD_OFFSETS_M := [26.0, -26.0, 36.0, -36.0, 18.0, -18.0, 12.0, -12.0]
+const WINTER_CAMP_CLEAR_M := 120.0
+const WINTER_SNOW_COVERAGE := 0.75
+const WINTER_MAX_RISE_M := 1.05
+const WINTER_CLEAR_M := 4.5
 
 
 static func model(id: String) -> Node3D:

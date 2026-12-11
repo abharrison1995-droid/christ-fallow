@@ -37,6 +37,23 @@ const SOLID_TRUNKS := {"flora_forest_canopy_giant": 0.55, "flora_valley_forked_a
 const SOLID_BLOCKS := ["flora_forest_hollow_log", "rock_badlands_broken_basalt", "rock_canyon_layered_ochre",
 	"rock_forest_split_boulder", "rock_outcrop_dense_forest", "rock_outcrop_temperate_valley", "rock_peaks_frost_chert",
 	"moss_limestone"]
+## 6R R1: broadleaf canopies and green ground cover follow the calendar by material colour alone. Each named
+## material's season colour is its own luminance times a hue, so lit and shaded leaf sets keep their contrast.
+## Summer (index 1) is the shipped colour. Pines, yews and every non-green material keep their art.
+const SEASON_LEAVES := {
+	"Mat_OakLeaf": "oak", "Mat_OakLeaf_Lit": "oak", "alder leaf": "alder", "alder light": "alder",
+	"Mat_Canopy": "canopy", "Mat_Canopy_Lit": "canopy",
+	"Mat_Meadow": "grass", "sedge": "grass", "willow leaf": "grass", "wind turf": "grass", "Mat_Fern": "grass",
+	"marsh grass": "grass", "reed blade": "grass",
+}
+## Per role: spring multiplier on the shipped colour, then autumn and winter hues applied to its luminance.
+## Winter broadleaves keep dull brown dead leaves (no frost or pale shapes on the boughs); grass goes to straw.
+const SEASON_HUES := {
+	"oak": [Color(1.06, 1.16, 0.92), Color(1.60, 0.80, 0.30), Color(1.05, 0.80, 0.55)],
+	"alder": [Color(1.06, 1.16, 0.92), Color(1.45, 1.10, 0.30), Color(0.98, 0.84, 0.58)],
+	"canopy": [Color(1.06, 1.16, 0.92), Color(1.62, 0.95, 0.26), Color(1.02, 0.80, 0.56)],
+	"grass": [Color(1.04, 1.12, 0.94), Color(1.28, 1.06, 0.48), Color(1.22, 1.10, 0.80)],
+}
 const TRUNK_HEIGHT_M := 3.0
 const BLOCK_BAND_M := 0.8
 const BLOCK_FILL := 0.85
@@ -77,6 +94,9 @@ var _wind: Dictionary = {}
 const WARM_FRAMES := 4
 var _warm_node: Node3D = null
 var _warm_frames := 0
+## [StandardMaterial3D, shipped albedo, role] for every seasonal leaf and grass material in the dressing.
+var _season_materials: Array[Array] = []
+var season := 1
 
 
 static func has_visuals() -> bool:
@@ -206,6 +226,28 @@ func update_ambience(layout: RefCounted, focus: Vector3, delta: float) -> void:
 	if atmosphere != null:
 		var camera := get_viewport().get_camera_3d()
 		atmosphere.update(layout, focus, camera.global_position if camera != null else focus, delta)
+
+
+## Recolours the broadleaf canopies and green ground cover for the season (0 spring .. 3 winter).
+func apply_season(next: int) -> void:
+	season = clampi(next, 0, 3)
+	for entry: Array in _season_materials:
+		(entry[0] as StandardMaterial3D).albedo_color = season_color(entry[1], str(entry[2]), season)
+
+
+static func season_color(shipped: Color, role: String, for_season: int) -> Color:
+	var hues: Array = SEASON_HUES.get(role, [])
+	if hues.is_empty() or for_season == 1:
+		return shipped
+	var hue: Color = hues[0 if for_season == 0 else for_season - 1]
+	if for_season == 0:
+		return Color(shipped.r * hue.r, shipped.g * hue.g, shipped.b * hue.b, shipped.a)
+	var luminance := shipped.r * 0.30 + shipped.g * 0.59 + shipped.b * 0.11
+	return Color(luminance * hue.r, luminance * hue.g, luminance * hue.b, shipped.a)
+
+
+func seasonal_material_count() -> int:
+	return _season_materials.size()
 
 
 ## Exposes the mounted ambience players to verifiers that predate the regional ambience mixer.
@@ -393,6 +435,11 @@ func _mesh_parts(model: Node3D, tint: Color, frost: float) -> Array[Dictionary]:
 				var shaded := (material as StandardMaterial3D).duplicate() as StandardMaterial3D
 				shaded.albedo_color = (shaded.albedo_color * tint).lerp(Color("e9eef2"), frost)
 				material = shaded
+			if material is StandardMaterial3D and SEASON_LEAVES.has(material.resource_name):
+				# Own copy, so the season never edits the imported resource other scenes share.
+				var seasonal := (material as StandardMaterial3D).duplicate() as StandardMaterial3D
+				_season_materials.append([seasonal, seasonal.albedo_color, SEASON_LEAVES[material.resource_name]])
+				material = seasonal
 			mesh.surface_set_material(surface, material)
 		parts.append({"mesh": mesh, "transform": local, "aabb": local * source.mesh.get_aabb()})
 	return parts

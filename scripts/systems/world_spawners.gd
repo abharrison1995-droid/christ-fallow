@@ -12,6 +12,7 @@ const Placement = preload("res://scripts/core/world_placement.gd")
 const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const Wildlife = preload("res://scripts/entities/wildlife_entity.gd")
+const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
 
 
 static func spawn_winter_encounters(p) -> void:
@@ -19,8 +20,8 @@ static func spawn_winter_encounters(p) -> void:
 	if GameState.winter_encounter_year >= year:
 		return
 	var positions: Array[Vector3] = []
-	for region: String in Seasonal.WINTER_REGIONS:
-		var position: Vector3 = p._seasonal_anchor(GameState.valley_layout, region, 56.0)
+	for i in Seasonal.WINTER_REGIONS.size():
+		var position := winter_encounter_ground(p, i)
 		if position == Vector3.INF:
 			return
 		positions.append(position)
@@ -34,6 +35,64 @@ static func spawn_winter_encounters(p) -> void:
 		var animal := spawn_animal(p, species, positions[i])
 		if i == 0:
 			GameState.weather_system.promote_rare_alpha(animal)
+
+
+## 6R R2: where encounter `index` of Seasonal.WINTER_TYPES stands. It walks its region's stretch of its road from
+## the highest point down and takes the first spot beside the road that is gentle, dry, clear of dressing, well away
+## from any camp or outpost and on visible winter snow. Each animal therefore waits on snow, in view of the road, at
+## the same place every winter on a seed. With no snowy spot it takes the first gentle one, and with none of those
+## the old outpost anchor.
+static func winter_encounter_ground(p, index: int) -> Vector3:
+	var layout := GameState.valley_layout
+	var region: String = Seasonal.WINTER_REGIONS[index]
+	var fallback: Vector3 = p._seasonal_anchor(layout, region, 56.0)
+	var route: Dictionary = layout.source.item_by_id(layout.source.routes, Seasonal.WINTER_ROUTES[index])
+	var nav := GameState.get_overhaul_navigation()
+	if route.is_empty() or nav == null:
+		return fallback
+	var camps: Array[Vector2] = []
+	for site: Dictionary in layout.source.outposts + layout.source.colonies:
+		camps.append(site["at"])
+	var line: PackedVector2Array = route["line"]
+	var stations: Array[Array] = []
+	for i in range(1, line.size()):
+		var a := line[i - 1]
+		var b := line[i]
+		var steps := maxi(1, ceili(a.distance_to(b) / Seasonal.WINTER_ROUTE_STEP_M))
+		for step in steps:
+			var at := a.lerp(b, float(step) / steps)
+			if layout.source.region_at(at) == region:
+				stations.append([nav.ground(Vector3(at.x, 0.0, at.y)).y, stations.size(), at, (b - a).normalized()])
+	# Highest first; ties keep road order, so the pick never depends on sort stability.
+	stations.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0] or (x[0] == y[0] and x[1] < y[1]))
+	var appearance: Variant = p.get("_appearance")
+	var gentle := Vector3.INF
+	for station: Array in stations:
+		var side: Vector2 = (station[3] as Vector2).orthogonal()
+		for offset: float in Seasonal.WINTER_ROAD_OFFSETS_M:
+			var xz: Vector2 = station[2] + side * offset
+			if layout.source.region_at(xz) != region or camps.any(func(camp: Vector2) -> bool:
+					return camp.distance_to(xz) < Seasonal.WINTER_CAMP_CLEAR_M) or not _winter_footing(p, nav, xz):
+				continue
+			var ground: Vector3 = nav.ground(Vector3(xz.x, 0.0, xz.y))
+			if appearance != null and appearance.snow_coverage_at(xz, ground.y) >= Seasonal.WINTER_SNOW_COVERAGE:
+				return ground
+			if gentle == Vector3.INF:
+				gentle = ground
+	return gentle if gentle != Vector3.INF else fallback
+
+
+## Gentle (every corner of a 4 m square within WINTER_MAX_RISE_M), dry, walkable and clear of solid dressing.
+static func _winter_footing(p, nav: RefCounted, xz: Vector2) -> bool:
+	var centre: Vector3 = nav.ground(Vector3(xz.x, 0.0, xz.y))
+	for corner: Vector2 in [Vector2(2.0, 2.0), Vector2(-2.0, 2.0), Vector2(2.0, -2.0), Vector2(-2.0, -2.0), Vector2(4.0, 0.0),
+			Vector2(-4.0, 0.0), Vector2(0.0, 4.0), Vector2(0.0, -4.0)]:
+		var at: Vector3 = nav.ground(Vector3(xz.x + corner.x, 0.0, xz.y + corner.y))
+		if absf(at.y - centre.y) > Seasonal.WINTER_MAX_RISE_M * corner.length() / 4.0:
+			return false
+		if (nav.terrain_flags(nav.world_to_cell(at)) & (Walkability.BLOCKING | Walkability.SHALLOWS)) != 0:
+			return false
+	return str(p.footprint_obstruction(centre, Seasonal.WINTER_CLEAR_M)).is_empty()
 
 
 static func spawn_wildlife(p) -> void:

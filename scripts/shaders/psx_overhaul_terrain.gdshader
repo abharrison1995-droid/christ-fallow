@@ -16,6 +16,11 @@ uniform float snowline_start = 380.0;
 uniform float snowline_full = 495.0;
 uniform float snow_visible_threshold = 0.5;
 uniform float snow_visible_full = 0.75;
+// 6R R1: the snow mask's green channel lowers the snowline by up to this much (the Earthroot ridge).
+uniform float snowline_drop = 0.0;
+// Seasonal ground on green biomes: rgb multiplies, alpha desaturates. Winter adds patchy rime.
+uniform vec4 season_ground = vec4(1.0, 1.0, 1.0, 0.0);
+uniform float season_rime = 0.0;
 uniform vec2 snap_resolution = vec2(560.0, 315.0);
 
 varying vec3 world_pos;
@@ -49,6 +54,11 @@ void fragment() {
 	vec4 regional = texture(regional_ground, world_uv);
 	vec3 stone = mix(vec3(0.24, 0.19, 0.14), vec3(0.42, 0.35, 0.26), coarse);
 	vec3 color = mix(regional.rgb * (0.84 + coarse * 0.38), stone, smoothstep(0.19, 0.43, slope));
+	float green = clamp((regional.g - max(regional.r, regional.b)) * 14.0, 0.0, 1.0) * (1.0 - smoothstep(0.19, 0.43, slope));
+	float luminance = dot(color, vec3(0.30, 0.59, 0.11));
+	color = mix(color, vec3(luminance), season_ground.a * green);
+	color *= mix(vec3(1.0), season_ground.rgb, green);
+	color = mix(color, vec3(0.62, 0.65, 0.64), season_rime * green * smoothstep(0.40, 0.80, coarse));
 	float high = smoothstep(380.0, 495.0, world_pos.y + coarse * 23.0) * (1.0 - smoothstep(0.16, 0.43, slope));
 	color = mix(color, vec3(0.63, 0.66, 0.67), high * regional.a);
 	vec2 feature = texture(feature_mask, world_uv).rg;
@@ -68,9 +78,13 @@ void fragment() {
 	vec3 lava = mix(vec3(0.34, 0.035, 0.008), vec3(0.85, 0.21, 0.025), coarse);
 	color = mix(color, lava, feature.g);
 	if (winter_snow_enabled) {
-		float snow_coverage = texture(snow_biome, world_uv).r * smoothstep(snowline_start, snowline_full, world_pos.y);
-		float snow = smoothstep(snow_visible_threshold, snow_visible_full, snow_coverage);
-		vec3 winter_snow = mix(vec3(0.67, 0.72, 0.74), vec3(0.86, 0.89, 0.90), grit_sample * 0.35);
+		vec2 snow_mask = texture(snow_biome, world_uv).rg;
+		float drop = snow_mask.g * snowline_drop;
+		float snow_coverage = snow_mask.r * smoothstep(snowline_start - drop, snowline_full - drop, world_pos.y);
+		// Rock shows through only past the 40 degree walking limit, so every walkable cell keeps the shared
+		// coverage the snow footstep reads.
+		float snow = smoothstep(snow_visible_threshold, snow_visible_full, snow_coverage) * (1.0 - smoothstep(0.234, 0.38, slope));
+		vec3 winter_snow = mix(vec3(0.57, 0.62, 0.68), vec3(0.85, 0.88, 0.90), clamp(grit_sample * 0.55 + coarse * 0.45, 0.0, 1.0));
 		color = mix(color, winter_snow, snow);
 	}
 	EMISSION = lava * feature.g * 0.32;

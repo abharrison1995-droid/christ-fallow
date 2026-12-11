@@ -14,6 +14,23 @@ const SNOWLINE_START_M := 380.0
 const SNOWLINE_FULL_M := 495.0
 const SNOW_VISIBLE_THRESHOLD := 0.5
 const SNOW_VISIBLE_FULL := 0.75
+## 6R R1: the Earthroot highlands hold snow lower than Crown Peaks, so winter reaches the camp-to-ridge road.
+## The mask's green channel carries the drop per pixel; shader and footsteps read the same mask.
+const SNOWLINE_DROP_M := {"highlands": 130.0, "mountain": 0.0}
+const SNOWLINE_DROP_MAX_M := 160.0
+## Seasonal ground on green biomes: [rgb multiplier, desaturation, rime]. Summer is the shipped ground.
+const SEASON_GROUND := [
+	[Color(0.98, 1.04, 0.95), -0.08, 0.0],
+	[Color(1.0, 1.0, 1.0), 0.0, 0.0],
+	[Color(1.10, 1.0, 0.80), 0.22, 0.0],
+	[Color(1.05, 0.99, 0.88), 0.52, 0.22],
+]
+## Winter haze over the snow biomes: cooler and darker than the summer peak air, so the snow, the haze and the
+## sky no longer merge into one white.
+const WINTER_SNOW_HAZE := {
+	"highlands": [Color("#7f7d62"), Color("#8f99a4"), 280.0, 3000.0],
+	"mountain": [Color("#7a807f"), Color("#86919e"), 260.0, 3000.0],
+}
 const STYLE := {
 	"valley": [Color("#829456"), Color("#aba997"), 180.0, 2450.0],
 	"forest": [Color("#647842"), Color("#889b86"), 135.0, 2250.0],
@@ -46,6 +63,7 @@ var _snow_biome_image: Image
 var _haze_initialized := false
 var _last_haze_point := Vector2.INF
 var _cached_biome := "valley"
+var _season := 1
 
 
 func _init(layout: Layout, dressed_slice: bool = false) -> void:
@@ -66,12 +84,13 @@ func surface(grit: Texture2D, layout: CampaignLayout = null, fords: Array[FordBe
 			var ground: Color = _style_for(biome)[0]
 			ground.a = 1.0 if has_snow_biome(_layout, point) else 0.0
 			tint.set_pixel(x, z, ground)
-	_snow_biome_image = Image.create(SNOW_RESOLUTION, SNOW_RESOLUTION, false, Image.FORMAT_R8)
+	_snow_biome_image = Image.create(SNOW_RESOLUTION, SNOW_RESOLUTION, false, Image.FORMAT_RG8)
 	var snow_step := world.size.x / float(SNOW_RESOLUTION)
 	for z in range(SNOW_RESOLUTION):
 		for x in range(SNOW_RESOLUTION):
 			var point := world.position + Vector2(x + 0.5, z + 0.5) * snow_step
-			_snow_biome_image.set_pixel(x, z, Color.WHITE if has_snow_biome(_layout, point) else Color.BLACK)
+			var drop := snowline_drop_at(_layout, point)
+			_snow_biome_image.set_pixel(x, z, Color(1.0, drop / SNOWLINE_DROP_MAX_M, 0.0) if has_snow_biome(_layout, point) else Color.BLACK)
 	var material := ShaderMaterial.new()
 	material.shader = TERRAIN_SHADER
 	material.set_shader_parameter("grit", grit)
@@ -84,6 +103,7 @@ func surface(grit: Texture2D, layout: CampaignLayout = null, fords: Array[FordBe
 	material.set_shader_parameter("snowline_full", SNOWLINE_FULL_M)
 	material.set_shader_parameter("snow_visible_threshold", SNOW_VISIBLE_THRESHOLD)
 	material.set_shader_parameter("snow_visible_full", SNOW_VISIBLE_FULL)
+	material.set_shader_parameter("snowline_drop", SNOWLINE_DROP_MAX_M)
 	if layout != null and not fords.is_empty():
 		var gravel := FordBed.gravel_mask(layout, fords)
 		var area: Rect2 = gravel["area"]
@@ -155,7 +175,21 @@ func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:
 
 
 func _style_for(biome: String) -> Array:
+	if _season == 3 and WINTER_SNOW_HAZE.has(biome):
+		return WINTER_SNOW_HAZE[biome]
 	return GV_STYLE.get(biome, STYLE[biome]) if _dressed_slice else STYLE[biome]
+
+
+## Sets the calendar season (0 spring .. 3 winter) for the haze and the terrain material's seasonal ground.
+func apply_season(season: int, material: ShaderMaterial) -> void:
+	_season = clampi(season, 0, 3)
+	if material == null:
+		return
+	var ground: Array = SEASON_GROUND[_season]
+	var tint: Color = ground[0]
+	material.set_shader_parameter("season_ground", Vector4(tint.r, tint.g, tint.b, float(ground[1])))
+	material.set_shader_parameter("season_rime", float(ground[2]))
+	material.set_shader_parameter("winter_snow_enabled", _season == 3)
 
 
 func _biome_at(point: Vector2) -> String:
@@ -167,6 +201,13 @@ static func has_snow_biome(layout, point: Vector2) -> bool:
 		if Geometry2D.is_point_in_polygon(point, region["outline"]):
 			return str(region.get("biome", "")) in ["highlands", "mountain"]
 	return false
+
+
+static func snowline_drop_at(layout, point: Vector2) -> float:
+	for region: Dictionary in layout.regions:
+		if Geometry2D.is_point_in_polygon(point, region["outline"]):
+			return float(SNOWLINE_DROP_M.get(str(region.get("biome", "")), 0.0))
+	return 0.0
 
 
 
@@ -181,9 +222,11 @@ func snow_coverage_at(point: Vector2, elevation: float) -> float:
 		clampi(floori(uv.x * SNOW_RESOLUTION), 0, SNOW_RESOLUTION - 1),
 		clampi(floori(uv.y * SNOW_RESOLUTION), 0, SNOW_RESOLUTION - 1)
 	)
-	if _snow_biome_image.get_pixelv(pixel).r < 0.5:
+	var mask := _snow_biome_image.get_pixelv(pixel)
+	if mask.r < 0.5:
 		return 0.0
-	return smoothstep(SNOWLINE_START_M, SNOWLINE_FULL_M, elevation)
+	var drop := mask.g * SNOWLINE_DROP_MAX_M
+	return smoothstep(SNOWLINE_START_M - drop, SNOWLINE_FULL_M - drop, elevation)
 
 
 func has_visible_snow_at(point: Vector2, elevation: float) -> bool:

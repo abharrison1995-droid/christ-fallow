@@ -91,6 +91,25 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Save risk:** low. `winter_encounter_year` stays unchanged, and the Phase 6 review item 5 restore must keep working.
 - **Acceptance:** S `verify_living_wilderness` (winter warm and cold restore, no duplicates next winter). R captures.
 
+**R1 as built (Job 16, 11 Dec).** These are provisional picks; the owner is away ([review](../reviews/JOB_16_6R_ROUTE_WINTER_REVIEW.md)).
+- **Snow.** The snow mask's green channel lowers the Earthroot snowline by 130 m, to 250–365 m (`OverhaulTerrainAppearance.SNOWLINE_DROP_M`). The end of `home_ridge_main` and the ridge camp turn white in winter. Crown Peaks keeps 380–495 m, and Splitstone and Embercrest stay bare (Phase 6 item 2). The shader and `snow_coverage_at()` read the same mask.
+- **Whiteout.** The winter snow is cooler and darker, with more grit variation. Rock shows only past the 40° walking limit. The winter haze over the snow biomes is a darker blue-grey.
+- **Green ground.** `season_ground` and `season_rime` tint green walkable ground: autumn is warm, and winter is desaturated with patchy grey rime. The rime is colour only, so footfalls stay grass.
+- **Broadleaf.** `RegionalDressing.apply_season()` recolours the broadleaf and green ground-cover materials. Autumn is russet and amber, and winter is dull brown, never pale. Pines and berry bushes keep their existing art swaps.
+- **Footsteps.** Unchanged, and contact precedence is kept.
+- **Ambience.** Crown Peaks plays only the winter seasonal bed (`RegionalAmbience.WINTER_ONLY_REGIONS`).
+- **Entry point.** `WorldGenerator._refresh_season()` drives the appearance, the terrain material and the dressing.
+
+**R2 as built (Job 16, 11 Dec).** This is a provisional pick.
+- **Placement.** `WorldSpawners.winter_encounter_ground(p, index)` walks each encounter's road (`Seasonal.WINTER_ROUTES`: `home_ridge_main` for the mammoth, `forest_ridge_rim` for the rhino) through its region, from the highest point down. It takes the first spot 12 to 36 m off the road that meets all of these:
+  - gentle: at most 1.05 m of rise within 4 m
+  - dry
+  - clear of dressing (a 4.5 m footprint)
+  - at least 120 m from any outpost or camp
+  - on visible snow (coverage 0.75 or more)
+- **Result.** On seed 17394 the mammoth waits about 36 m off its road at about 360 m, and the rhino about 18 m off its road at about 485 m.
+- **Unchanged.** `winter_encounter_year`, the duplicate check and the single 1.2× alpha scale.
+
 **R3 — One settlement and one ground-mount sample.**
 - **Files:** `settlement_props.gd`, `building_entity.gd` (`refresh_settlement_props`), `wildlife_husbandry.gd` (saddle reconstruction), `human_unit_visuals.gd` (`_sync_profession_gear`).
 - **Scope:** keep worker approaches clear, check flyer fit and role-gear layering, and keep Phase 6 review items 3 and 4 (Hunter capelet, props after later construction).

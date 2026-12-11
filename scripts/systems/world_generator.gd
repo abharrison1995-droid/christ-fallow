@@ -723,8 +723,12 @@ func _refresh_season() -> void:
 	if next == _season:
 		return
 	_season = next
-	if _terrain_material != null:
+	if _appearance != null:
+		_appearance.apply_season(next, _terrain_material)
+	elif _terrain_material != null:
 		_terrain_material.set_shader_parameter("winter_snow_enabled", next == 3)
+	if is_instance_valid(_regional_dressing):
+		_regional_dressing.apply_season(next)
 	for node: Node3D in GameState.resources_container.get_children():
 		Seasonal.swap_resource(node, next)
 	for node in player_nodes():

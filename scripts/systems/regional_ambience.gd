@@ -28,6 +28,9 @@ const SEASONAL := [
 ]
 const BLIZZARD := "r2_minimax_winter_blizzard_loop"
 const SEASON_GAIN := 0.085
+## 6R R1: regions where only the winter bed belongs. Spring birds, summer insects and autumn leaves fade out on the
+## bare Crown Peaks, where the region's own wind bed carries the ambience.
+const WINTER_ONLY_REGIONS := ["peaks"]
 const BLIZZARD_GAIN := 0.10
 
 var seasonal_players: Dictionary = {}
@@ -127,7 +130,7 @@ func update_season(season: int, winter_storm: bool, year: int, delta: float) -> 
 	var volume := float(Preferences.get_value("ambience"))
 	for key: String in seasonal_players:
 		var target := 0.0
-		if key == current and not cave_active:
+		if key == current and not cave_active and (season == 3 or not current_region in WINTER_ONLY_REGIONS):
 			target = SEASON_GAIN * volume * (0.4 if winter_storm else 1.0)
 		elif key == BLIZZARD and winter_storm and season == 3 and not cave_active:
 			target = BLIZZARD_GAIN * volume

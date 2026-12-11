@@ -654,6 +654,15 @@ func _verify_seasonal_audio() -> void:
 		var key: String = mixer.SEASONAL[i][0]
 		var active: AudioStreamPlayer = mixer.seasonal_players[key]
 		check(active.playing and active.stream.loop and mixer.gain(key) < mixer.LEVEL, "Season %d adds a quiet looping bed" % i)
+	var home_region: String = mixer.current_region
+	mixer.current_region = "peaks"
+	mixer.update_season(0, false, 0, 2.0)
+	var spring_birds: AudioStreamPlayer = mixer.seasonal_players[mixer.SEASONAL[0][0]]
+	var peaks_spring_silent: bool = not spring_birds.playing
+	mixer.update_season(3, false, 0, 2.0)
+	check(peaks_spring_silent and mixer.seasonal_players[mixer.SEASONAL[3][0]].playing,
+		"Crown Peaks keeps only the winter seasonal bed (no spring birds in the snow)")
+	mixer.current_region = home_region
 	mixer.update_season(3, true, 0, 2.0)
 	var blizzard: AudioStreamPlayer = mixer.seasonal_players[mixer.BLIZZARD]
 	check(blizzard.playing and blizzard.stream.loop, "Winter Storm starts the separate blizzard bed")

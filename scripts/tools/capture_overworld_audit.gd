@@ -7,6 +7,8 @@ extends SceneTree
 ## & "$env:TEMP\cfo10w30\run-case.ps1" -Id <id> -Project <checkout> -QuitFrames 60000 -TimeoutSec 1800 `
 ##   -Script res://scripts/tools/capture_overworld_audit.gd -CaseArgs @('--capture-review')
 ## Optional: --seasons=0,3 limits the seasons, --hold-frames=<n> changes the timed sample (default 90).
+## --stations-file=<path> replays the station poses from an earlier run's stations.json, so a before and an after
+## run frame the same ground. A planned station that has moved more than 3 m is also kept under "<id>-moved".
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
@@ -57,6 +59,8 @@ var _findings: PackedStringArray = []
 ## station id -> {"stand": Vector3, "aim": Vector3, "distance": float, "mounted": String, "note": String}
 var _stations: Dictionary = {}
 var _station_order: Array[String] = []
+## station id -> {"stand": Vector3, "aim": Vector3} read from --stations-file.
+var _pinned: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -70,6 +74,8 @@ func _run() -> void:
 			_out_dir = argument.trim_prefix("--out-dir=")
 		elif argument.begins_with("--hold-frames="):
 			_hold_frames = maxi(10, int(argument.trim_prefix("--hold-frames=")))
+		elif argument.begins_with("--stations-file="):
+			_load_pinned(argument.trim_prefix("--stations-file="))
 		elif argument.begins_with("--seasons="):
 			_seasons.clear()
 			for part: String in argument.trim_prefix("--seasons=").split(","):
@@ -191,13 +197,46 @@ func _plan_stations() -> void:
 		var station := _add_station(str(stop[0]), stand, aim, 7.5, "%s at %.0f m of %.0f m (%s)" % [
 			MOUNTED_ROUTE, meters, length, source.region_at(point)])
 		station["mounted"] = MOUNT
+	_add_unplanned_pins()
 
 
 func _add_station(id: String, stand: Vector3, aim: Vector3, distance: float, note: String) -> Dictionary:
 	var station := {"stand": stand + Vector3.UP * 0.04, "aim": aim, "distance": distance, "mounted": "", "note": note}
+	if _pinned.has(id) and not id.begins_with("winter-"):
+		var pin: Dictionary = _pinned[id]
+		if (pin["stand"] as Vector3).distance_to(station["stand"]) > 3.0:
+			_add_station(id + "-moved", stand, aim, distance, note + " (planned on this build)")
+		station["stand"] = pin["stand"]
+		station["aim"] = pin["aim"]
+		station["note"] = note + " (pose replayed)"
 	_stations[id] = station
 	_station_order.append(id)
 	return station
+
+
+func _load_pinned(path: String) -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		_fail_soft("Could not read stations file " + path)
+		return
+	for id: String in parsed:
+		var entry: Dictionary = parsed[id]
+		var stand: Array = entry.get("stand", [])
+		var aim: Array = entry.get("aim", [])
+		if stand.size() == 3 and aim.size() == 3:
+			_pinned[id] = {"stand": Vector3(stand[0], stand[1], stand[2]), "aim": Vector3(aim[0], aim[1], aim[2]),
+				"distance": float(entry.get("distance", 7.0)), "mounted": str(entry.get("mounted", "")),
+				"note": str(entry.get("note", ""))}
+
+
+## Replayed stations the current build did not plan (a snowline that no longer exists, say) keep their old pose.
+func _add_unplanned_pins() -> void:
+	for id: String in _pinned:
+		if _stations.has(id) or id.begins_with("winter-") or id == "flyer-fit":
+			continue
+		var pin: Dictionary = _pinned[id]
+		var station := _add_station(id, pin["stand"] - Vector3.UP * 0.04, pin["aim"], pin["distance"], str(pin["note"]))
+		station["mounted"] = pin["mounted"]
 
 
 ## The pair of grid samples nearest the region's centre where the visible snow threshold is crossed on gentle
@@ -438,6 +477,17 @@ func _set_mounted(species: String) -> void:
 
 
 func _write_outputs() -> void:
+	var poses := {}
+	for id: String in _station_order:
+		var station: Dictionary = _stations[id]
+		var stand: Vector3 = station["stand"]
+		var aim: Vector3 = station["aim"]
+		poses[id] = {"stand": [stand.x, stand.y, stand.z], "aim": [aim.x, aim.y, aim.z], "distance": station["distance"],
+			"mounted": station["mounted"], "note": station["note"]}
+	var pose_file := FileAccess.open(_out_dir.path_join("stations.json"), FileAccess.WRITE)
+	if pose_file != null:
+		pose_file.store_string(JSON.stringify(poses, "\t") + "\n")
+		pose_file.close()
 	var log := FileAccess.open(_out_dir.path_join("audit_log.csv"), FileAccess.WRITE)
 	if log == null:
 		_fail_soft("Could not write audit_log.csv")

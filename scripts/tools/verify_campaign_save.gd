@@ -394,9 +394,13 @@ func _verify_phase_six_restore(winter_homes: Dictionary, how: String) -> void:
 	var winter_visible: bool = tree_visual != null and berry_visual != null \
 		and tree_visual.get_meta("id", "").contains("winter") \
 		and berry_visual.get_meta("id", "") == "berry_thicket_snow"
+	var winter_ground := false
+	if world._terrain_material != null:
+		var ground: Vector4 = world._terrain_material.get_shader_parameter("season_ground")
+		winter_ground = ground.w > 0.4 and is_instance_valid(world._regional_dressing) and world._regional_dressing.season == 3
 	_check(_state.get_season_index() == 3 and world._season == 3
-		and snow_enabled and winter_visible,
-		how + " v5 restores Winter terrain presentation and foliage")
+		and snow_enabled and winter_visible and winter_ground,
+		how + " v5 restores Winter terrain presentation, ground and foliage")
 	var frost: Node3D = world._seasonal_deposits.get("frostcap")
 	world.update_signature_prompts(_state.get_faction_leader(0))
 	var frost_prompt := frost.get_node_or_null("Prompt") as Label3D if frost != null else null
