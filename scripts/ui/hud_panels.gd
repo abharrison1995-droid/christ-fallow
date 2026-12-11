@@ -1148,7 +1148,7 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 		# The Waking Hollow owns the opening objective until the tribe founds its home.
 		var next_step := ""
 		for row: Dictionary in opening.objective_rows():
-			if row.get("done") != true:
+			if row.get("done") != true and row.get("bypassed") != true:
 				next_step = str(row.get("text", ""))
 				break
 		hud._objective_label.text = "Objective: %s." % next_step if not next_step.is_empty() else "Objective: The Waking Hollow."
@@ -1222,7 +1222,8 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		hud._tutorial_body.text = cavern.current_hint()
 		var lines: PackedStringArray = []
 		for row: Dictionary in cavern.objective_rows():
-			lines.append("[%s] %s" % ["x" if row["done"] == true else " ", str(row["text"])])
+			var marker := "-" if row.get("bypassed") == true else ("x" if row["done"] == true else " ")
+			lines.append("[%s] %s" % [marker, str(row["text"])])
 		hud._tutorial_progress.text = "\n".join(lines)
 		# The command tutorial's card carries a longer lesson.
 		if not str(cavern.command_hint()).is_empty():

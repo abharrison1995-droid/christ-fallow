@@ -17,7 +17,7 @@ const STEP_LOGS := {
 ## The Waking Hollow route (docs/design/OPENING_CAVERN_DESIGN.md §7): the cave already taught gathering, armed
 ## the chieftain, reached Level 2 and gave the first follower, so steps 1-3 point onward instead of at the clearing.
 const OPENING_STEP_LOGS := {
-	1: "Guide 1/5 complete! Your hands know the work. Leave the cave and found your own place.",
+	1: "Guide 1/5 complete! Your hands know the work. Next, light a Campfire in the valley to found your own place.",
 	2: "Guide 2/5 complete! You have founded your own place. Raise a Sleeping Hut and a Healing Shack ([B]).",
 	3: "Guide 3/5 complete! Camp established. A Weapon Bench is the next build, to arm future followers. Now win a follower from the roaming ferals.",
 }

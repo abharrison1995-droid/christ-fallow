@@ -1,6 +1,6 @@
 # Opening tutorial cavern — design
 
-> **Status: Design approved by the owner (6 Dec 2026), with changes. Phase 1 (walkable blockout) passed Owner playtest A. Phase 2 (the Rooms 1–4 tutorial beats) is built.** This covers [roadmap §8.4](../archive/pre-v1/POST_TRACK_D_PLAN.md#84-opening-tutorial-cavern-follow-up). The owner's decisions are recorded in [§8](#8-owner-decisions).
+> **Status: Design approved by the owner (6 Dec 2026), with changes. Phases 1–6 are built.** Phase 1 passed Owner playtest A. Owner playtest C is in the [end-of-queue series](../PLAYTESTS.md#4-new-game-to-the-campfire-owner-playtest-c). This covers [roadmap §8.4](../archive/pre-v1/POST_TRACK_D_PLAN.md#84-opening-tutorial-cavern-follow-up). The owner's decisions are recorded in [§8](#8-owner-decisions).
 
 ## 1. Brief
 
@@ -78,7 +78,7 @@ The player has two replies:
 | **Join me** (3 Food) | Spends the Food, frees the captive and adds them to Faction 0. Acceptance is guaranteed. The button shows the cost and is disabled, with the reason, until the player holds 3 Food from Bone-Tooth's loot. |
 | **Leave them for the velociraptors** | Closes the dialogue. The captive stays bound, and the player can talk to them again before leaving. If the player leaves the cave without them, the rockfall seals the cave, the Chronicle notes it, and the guide's follower step points to roaming ferals instead. The opening never blocks progress. |
 
-**Voice line:** a new short OGG clip of a gruff caveman read, made with the same pipeline as the existing `r1_minimax_voice_*` grunts. It plays through `SoundManager` on the voice bus with Preferences volumes, and the text stays on screen for players with audio off.
+**Voice line:** a short OGG of Brok's line plays through the `SoundManager` positional voice pool with the Master and SFX preferences. The text stays on screen for players with audio off. Phase 6 uses an offline provisional reading for [Owner playtest C](../PLAYTESTS.md#4-new-game-to-the-campfire-owner-playtest-c).
 
 ## 6. Command tutorial
 
@@ -296,8 +296,17 @@ Details the owner did not specify, decided here and open to change at playtest:
   - Exit Slope: a daylight shaft, rubble and fungus.
 - **Lights:** 19 shadowless OmniLights (budget 20), at most 7 reaching any room's station. The ember pit, both den fires, the brazier and five torches flicker.
 - **Collision:** most dressing can be walked through. Stalagmites, three totems and the brazier have small posts on the world layer only, at least 1.4 m off the walking route and every prompt. The den pillars keep their box colliders and take the Splitstone material.
-- **Voice clip (gap):** Brok still answers from the shared `voice_interact` cue. The Phase 4 voice takes came from an external service with no local generator, so a matching clip cannot be made here. The clip moves to Phase 6.
+- **Voice clip at Phase 5:** Brok answered from the shared `voice_interact` cue. The Phase 4 takes used an external service and the custom clip was deferred to Phase 6.
 - **Verification:** `verify_opening_cavern.gd` checks that the dressing GLBs load, the light budget holds, the shafts are present and no solid piece stands on the route or by a prompt. `capture_waking_hollow_rooms.gd` tours ten stations in both views and records frame times. [Review](../reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)
+
+### Phase 6 as built
+
+- The cave-mouth card offers Enter within the same reach as Interact. After the boss the beacon leads to his bundle, then the pen. Refusing Brok leaves the dialogue available and directs the player to the Exit Slope. The banner, card and guide carry the refusal into the valley and point to the Campfire.
+- Brok keeps his Hold order and post across warm and title loads. Following Brok is restored at the Chieftain's heel. At emergence the same warrior steps out on Follow beside the Chieftain.
+- A cave rumble fades in using the ambience preference. Surface ambience and peaceful music return on stepping back out, emergence or Skip. Cavern combat music gives way to valley music even on a quick exit.
+- A short chase boom and a shorter ceiling transition clear the Whelp Nook. The den pillars have faceted Splitstone surfaces over the original box colliders. Pale limestone and blue-grey rock read more clearly in the hunter's chamber and gallery.
+- Brok's line uses a provisional offline OGG take. The Chieftain speaks in their chosen voice and Brok replies through the same positional voice pool, controlled by the Master and SFX preferences. The line remains visible in the dialogue.
+- The extended `verify_opening_cavern` runs through the creator to Campfire placement via the Build drawer, alternates card and key routes with `--capture-review`, and forks the saved pen to check refusing Brok through founding. It also checks Skip and the Valley start. [Job 15 review](../reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md)
 
 ### Delivery phases
 
@@ -309,4 +318,4 @@ Details the owner did not specify, decided here and open to change at playtest:
 | 3 | Bone-Tooth and his loot | **Built:** `verify_opening_cavern.gd` passes 188 checks. Next: **Owner playtest B**, the boss fight ([review](../reviews/JOB_4_BONE_TOOTH_REVIEW.md)) |
 | 4 | Captive dialogue and voice line, hiring, command tutorial, Level 2, the guide rework and saves | **Built:** warm and cold loads in every room, and `verify_opening_cavern.gd` passes 251 checks. The voice clip moves to Phase 5 ([review](../reviews/JOB_7_CAVERN_PHASE_4_REVIEW.md)) |
 | 5 | Art and dressing pass | **Built:** captures of every room in both views and per-room frame times; `verify_opening_cavern.gd` passes 285 checks with `--capture-review`. The voice clip moves to Phase 6 ([review](../reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)) |
-| 6 | Integration and sign-off, and Brok's voice clip | **Owner playtest C**: New Game to the Campfire |
+| 6 | Integration and sign-off, and Brok's voice clip | **Built:** New Game to the Campfire, with Skip and refusal branches and a provisional offline voice take. [Review](../reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md). Owner playtest C moves to the [end-of-queue series](../PLAYTESTS.md#4-new-game-to-the-campfire-owner-playtest-c). |

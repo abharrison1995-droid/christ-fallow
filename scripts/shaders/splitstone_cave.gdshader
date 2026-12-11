@@ -7,6 +7,8 @@ uniform bool painted_panel = false;
 // The Waking Hollow (Job 14): per-room stone in place of Hollow Jaw's flood gallery. Positions are the
 // opening cavern's local metres (scripts/systems/opening_cavern_layout.gd).
 uniform bool hollow_surface = false;
+uniform bool pillar_surface = false;
+uniform vec3 stone_offset = vec3(0.0);
 uniform sampler2D pigments : source_color, filter_linear_mipmap, repeat_disable;
 varying vec3 stone_pos;
 
@@ -26,7 +28,7 @@ float stone_noise(vec3 p) {
 }
 
 void vertex() {
-	stone_pos = VERTEX;
+	stone_pos = VERTEX + stone_offset;
 }
 
 void fragment() {
@@ -70,8 +72,8 @@ void fragment() {
 		float exit_slope = 1.0 - smoothstep(-55.0, -50.0, p.z);
 		vec3 zone = vec3(1.0);
 		zone = mix(zone, vec3(0.86, 0.98, 0.9), crawl);
-		zone = mix(zone, vec3(1.16, 1.12, 1.03), hunter);
-		zone = mix(zone, vec3(0.86, 0.93, 1.06), gallery);
+		zone = mix(zone, vec3(1.42, 1.52, 1.53), hunter);
+		zone = mix(zone, vec3(0.66, 0.97, 1.41), gallery);
 		zone = mix(zone, vec3(1.16, 0.86, 0.74), den);
 		zone = mix(zone, vec3(1.12, 0.98, 0.82), pen);
 		zone = mix(zone, vec3(1.08, 1.06, 1.0), exit_slope);
@@ -97,6 +99,9 @@ void fragment() {
 		strata = mix(strata * 1.25, strata * vec3(0.66, 1.03, 1.21), flood_gallery * 0.65);
 	}
 	ALBEDO = strata * tint * mix(1.0, 0.62, damp);
+	if (pillar_surface) {
+		EMISSION = ALBEDO * 0.14;
+	}
 	if (painted_panel) {
 		vec2 mural_uv = vec2(0.5 + p.x / 3.05, 1.0 - (p.y - 0.30) / 1.48);
 		vec3 pigment = texture(pigments, mural_uv).rgb;

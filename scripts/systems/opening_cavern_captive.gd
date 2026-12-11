@@ -120,11 +120,15 @@ static func tick_follower(cavern, unit: Node, leader: Node3D, delta: float) -> v
 			trail.clear()
 		elif distance > HEEL_DISTANCE:
 			var goal := leader.global_position
-			# Walk the trail where the chieftain cannot be seen directly (around a corner, through a doorway).
-			while not trail.is_empty() and _flat(unit.global_position, trail[0]) < 0.6:
-				trail.pop_front()
-			if not trail.is_empty() and not cavern.has_line_of_sight(unit, leader):
-				goal = trail[0]
+			if not cavern.has_line_of_sight(unit, leader):
+				# Take the furthest visible step along the trail. Old steps can be behind Brok,
+				# especially when Hold was lifted after the chieftain doubled back.
+				var eye: Vector3 = unit.global_position + Vector3.UP * 0.9
+				for i in range(trail.size() - 1, -1, -1):
+					var point: Vector3 = trail[i]
+					if _flat(unit.global_position, point) > 0.6 and cavern.rock_hit(eye, point + Vector3.UP * 0.9).is_empty():
+						goal = point
+						break
 			var speed := CATCH_UP_SPEED if distance > CATCH_UP_DISTANCE else WALK_SPEED
 			var moved := _step(unit, goal, speed, delta)
 			var stalled := float(unit.get_meta("opening_stalled", 0.0))

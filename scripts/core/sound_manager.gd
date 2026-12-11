@@ -71,6 +71,7 @@ const SFX_CUES := {
 	"cave_torch_die_b": "res://assets/audio/cave/cave_torch_die_b.ogg",
 	"cave_torch_gutter_a": "res://assets/audio/cave/cave_torch_gutter_a.ogg",
 	"cave_torch_ignite_a": "res://assets/audio/cave/cave_torch_ignite_a.ogg",
+	"waking_hollow_brok_plea": "res://assets/audio/cave/waking_hollow_brok_plea.ogg",
 }
 
 const CUE_COOLDOWNS_MS := {

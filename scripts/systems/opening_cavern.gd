@@ -25,6 +25,8 @@ const Dressing = preload("res://scripts/systems/opening_cavern_dressing.gd")
 const SPEAR_MODEL := "res://assets/models/gear/spearman/spear.glb"
 const SHIELD_MODEL := "res://assets/models/gear/wood_shield.glb"
 const FENCE_MODEL := Dressing.HOLLOW + "hollow_bone_fence.glb"
+const AMBIENCE := preload("res://assets/audio/cave/cave_deep_rumble_loop.ogg")
+const AMBIENCE_GAIN := 0.15
 ## The bone fence section's length and post height, in metres.
 const FENCE_SECTION := 2.0
 const FENCE_HEIGHT := 1.5
@@ -126,6 +128,8 @@ var _gather_props: Dictionary = {}
 var _labels: Dictionary = {}
 ## Fire and torch lights the art pass flickers while the interior is live.
 var _flames: Array[OmniLight3D] = []
+var _ambience: AudioStreamPlayer
+var _ambience_gain := 0.0
 var _pebble_hint_given := false
 var _card_signature := ""
 ## The entry prompt appears only on the way back, once the leader has walked into the Hollow.
@@ -134,6 +138,14 @@ var _step_index := 0
 
 
 func _ready() -> void:
+	_ambience = AudioStreamPlayer.new()
+	_ambience.name = "WakingHollowAmbience"
+	_ambience.bus = SoundManager.BUS_SFX
+	var bed := AMBIENCE.duplicate() as AudioStreamOggVorbis
+	bed.loop = true
+	_ambience.stream = bed
+	_ambience.volume_db = -80.0
+	add_child(_ambience)
 	set_process(true)
 
 
@@ -142,7 +154,8 @@ func _exit_tree() -> void:
 		_set_cave_mode(false)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_ambience(delta)
 	if state.is_empty():
 		return
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
@@ -166,7 +179,8 @@ func _process(_delta: float) -> void:
 			if is_instance_valid(entry_label):
 				entry_label.visible = _entry_prompt_armed and from_entry <= ENTRY_PROMPT_REACH
 		_update_interior_labels()
-		# The objective card follows the room hint and the contextual action as the chieftain walks.
+	if is_pending():
+		# The card follows the contextual action on both sides of the mouth.
 		var card := context_action() + "|" + current_hint()
 		if card != _card_signature:
 			_card_signature = card
@@ -199,6 +213,8 @@ func objective_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for i in OBJECTIVE_TEXT.size():
 		rows.append({"text": OBJECTIVE_TEXT[i], "done": bool(done[i])})
+	if (refused or left_cave) and not tribesman_taken:
+		rows[2] = {"text": "Brok stayed behind" if left_cave else "Brok remains bound", "done": false, "bypassed": true}
 	return rows
 
 
@@ -218,12 +234,12 @@ func current_hint() -> String:
 		if not room_hint.is_empty():
 			return room_hint
 		return "Follow the glow through the Hollow to Bone-Tooth's den, past the low lip ([%s] crouch)." % Preferences.keybind_text("crouch")
+	if refused:
+		return "You left %s bound. Press [%s] beside him to talk again, or climb the Exit Slope and press [%s] to leave without him." % [
+			Captive.DISPLAY_NAME, interact, interact]
 	if not loot_taken:
-		return "Bone-Tooth has fled. His bundle lies by the den fire: press [%s] beside it, or the button below. The bone gate stands open beyond." % interact
+		return "Bone-Tooth's bundle lies by the den fire: press [%s] beside it, or the button below. The bone gate stands open beyond." % interact
 	if not tribesman_taken:
-		if refused:
-			return "You left %s bound. Press [%s] beside him to talk again, or climb the Exit Slope and press [%s] to leave without him." % [
-				Captive.DISPLAY_NAME, interact, interact]
 		return "The bone gate is open. Go through to the Captive Pen, find the captive and press [%s] to talk." % interact
 	if not lesson.is_empty():
 		return lesson
@@ -305,8 +321,10 @@ func gallery_cleared() -> bool:
 ## button, or "" when there is nothing to use. The button and the Interact key share interact().
 func context_action() -> String:
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
-	if not active or not is_instance_valid(leader):
+	if not is_instance_valid(leader):
 		return ""
+	if not active:
+		return "Enter the Waking Hollow" if not get_outside_interact_target(leader, GameState.player_controller).is_empty() else ""
 	var target := _interact_target(leader.global_position - INTERIOR_ORIGIN)
 	if target.begins_with("gather:"):
 		return "Gather %s" % str(GATHERABLES[target.trim_prefix("gather:")]["label"]).to_lower()
@@ -332,7 +350,7 @@ func use_context_action() -> bool:
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	if context_action().is_empty() or not is_instance_valid(leader):
 		return false
-	return interact(leader, GameState.player_controller)
+	return interact(leader, GameState.player_controller) if active else try_interact_outside(leader, GameState.player_controller)
 
 
 func _interact_target(local: Vector3) -> String:
@@ -372,8 +390,12 @@ func _side_of_gate(local: Vector3) -> float:
 func route_waypoint(from_world: Vector3) -> Vector3:
 	if not active or state != "pending":
 		return Vector3.INF
-	var goal := Layout.ROUTE_DEN if not boss_defeated else (Layout.ROUTE_PEN if not tribesman_taken else Layout.ROUTE_EXIT)
 	var here := from_world - INTERIOR_ORIGIN
+	if boss_defeated and not loot_taken and not refused and Layout.room_index_at(here) == BOSS_ROOM:
+		return _local(Layout.LOOT_POINT)
+	var goal := Layout.ROUTE_DEN if not boss_defeated or not loot_taken else Layout.ROUTE_PEN
+	if boss_defeated and (tribesman_taken or refused):
+		goal = Layout.ROUTE_EXIT
 	var flat := Vector2(here.x, here.z)
 	# The leg the leader is nearest to; head for its far end, or the goal if that lies behind.
 	var best_leg := 0
@@ -702,6 +724,12 @@ func movement_multiplier(_point: Vector3) -> float:
 	return 1.0
 
 
+func third_person_boom_limit(point: Vector3) -> float:
+	var local := point - INTERIOR_ORIGIN
+	var sector := Layout.sector_at(Vector2(local.x, local.z))
+	return 2.5 if sector in ["Low Lip", "Nook Entry", "Whelp Nook"] else 6.5
+
+
 func player_animation(_leader: Node3D, _speed: float) -> String:
 	return ""
 
@@ -898,6 +926,20 @@ func _set_cave_mode(value: bool) -> void:
 	var mixer := GameState.world_node.find_child("RegionalAmbience", true, false)
 	if mixer != null and mixer.has_method("set_cave_active"):
 		mixer.set_cave_active(value)
+	if not value:
+		GameState.clear_opening_combat_music()
+
+
+func _update_ambience(delta: float) -> void:
+	var target := AMBIENCE_GAIN * float(Preferences.get_value("ambience")) if active else 0.0
+	_ambience_gain = move_toward(_ambience_gain, target, delta * AMBIENCE_GAIN)
+	if _ambience_gain <= 0.001:
+		if _ambience.playing:
+			_ambience.stop()
+		return
+	_ambience.volume_db = linear_to_db(_ambience_gain)
+	if not _ambience.playing:
+		_ambience.play()
 
 
 func _refresh_hud() -> void:
@@ -1072,7 +1114,7 @@ func open_captive_dialogue(leader: Node3D) -> bool:
 		return false
 	var delay := ChieftainProfile.chieftain_speaks(leader)
 	voice_log.append("chieftain:%s" % str(leader.get("voice_id")) if delay > 0.0 else "chieftain:silent")
-	ChieftainProfile.reply(_captive, delay)
+	ChieftainProfile.reply(_captive, delay, "waking_hollow_brok_plea")
 	voice_log.append("captive:%.2f" % delay)
 	Captive._face(_captive, leader.global_position)
 	var hud: Node = GameState.hud_controller
@@ -1244,7 +1286,12 @@ func _restore_follower(leader: Node3D) -> void:
 	if follower == null:
 		return
 	if active and is_instance_valid(leader) and is_cave_position(leader.global_position):
-		_bring_follower_in(leader)
+		var order: int = follower.get("squad_order")
+		if order == Data.SquadOrder.FOLLOW or order == Data.SquadOrder.CHARGE or not is_valid_saved_actor_position(follower.global_position):
+			_bring_follower_in(leader)
+			follower.set("squad_order", order)
+		else:
+			follower.set_meta(Captive.FOLLOWER_META, true)
 	elif is_cave_position(follower.global_position):
 		_bring_follower_out(_exterior_spawn() if mouth_position.is_finite() else leader.global_position)
 
@@ -1555,10 +1602,20 @@ func _update_interior_labels() -> void:
 func _add_props() -> void:
 	var stone := Color("5d5146")
 	var bone := Color("d8cdb4")
-	# Den pillars break Bone-Tooth's line of approach. Job 14: Splitstone rock, soot-dark like the den walls.
+	# Keep the authored box colliders for the boss's knockback and walk-back.
 	for at: Vector2 in Layout.DEN_PILLARS:
 		var pillar := _box(_interior, "DenPillar", Vector3(at.x, 4.0, at.y), Vector3(1.8, 8.0, 1.8), stone, 1.0)
-		pillar.material_override = Layout.hollow_material(false)
+		var rock := CylinderMesh.new()
+		rock.top_radius = 0.82
+		rock.bottom_radius = 0.9
+		rock.height = 8.0
+		rock.radial_segments = 8
+		rock.rings = 0
+		pillar.mesh = rock
+		var material := Layout.hollow_material(false)
+		material.set_shader_parameter("stone_offset", pillar.position)
+		material.set_shader_parameter("pillar_surface", true)
+		pillar.material_override = material
 	# The chasm keeps the captive in sight but out of reach until the gate opens.
 	var lip := _barrier("ChasmLipNear", Layout.CHASM_NEAR[0], Layout.CHASM_NEAR[1], 0.55, stone.darkened(0.15), true)
 	(lip.get_node("Lip") as MeshInstance3D).material_override = Layout.hollow_material(false)

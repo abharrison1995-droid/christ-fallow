@@ -41,13 +41,13 @@ Fight him at least three times: once guarding and parrying, once rolling, once w
 
 **Look for:** readable windups, fair damage, the top-of-screen boss bar and its phase notches, his phase changes, the defeat, gate and loot flow.
 
-### 4. The Captive Pen and the way out (Owner playtest C)
+### 4. New Game to the Campfire (Owner playtest C)
 
 **Covers:** Job 7 (cavern Phase 4), Job 15 (cavern Phase 6 sign-off), the §5 captive voice clip.
 
-Talk to Brok, refuse him, come back, hire him, try **Follow** and **Hold**, climb out with him, and play on to the Campfire. Do it once in each view. Save and load in two rooms on the way. [Job 7 review](reviews/JOB_7_CAVERN_PHASE_4_REVIEW.md)
+Start at **New Game → Create Your Chieftain → Awaken at the Waking Hollow**. Go through the room lessons and defeat Bone-Tooth. Talk to Brok, refuse him, come back, hire him, try **Follow** and **Hold**, climb out with him, and light a Campfire in the valley. Try both views with **Z**, and save and load in two rooms on the way. From a pen save, also climb out without Brok and check the Campfire and first-recruit guidance. [Job 15 review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md)
 
-**Look for:** dialogue in your chosen voice with the reply a beat later, the command tutorial, Level 2, and a clean hand-off from cave to valley.
+**Look for:** the Chieftain's chosen voice with Brok's spoken reply a beat later, the command tutorial, Level 2, Brok beside you at emergence, and the valley music and Campfire prompt. Confirm whether the provisional Brok take suits the character or needs a new performance.
 
 ### 5. Gathering in the valley
 
@@ -130,7 +130,8 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Jobs 16–18: the 6R audit matrix's Owner column | The draft keep, rework and remove recommendations | 9 |
 | Job 18: the Job 5 playtest | Proceed as built | 5 |
 | Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |
-| Job 7 §5: the captive's voice clip | The shared grunt until a clip is made in Phase 6 (Job 14 could not make one locally) | 4 |
+| Job 15: the Waking Hollow integration | Keep the short chase boom and opened-up nook ceiling, faceted den pillars, stronger room tints and the cave-rumble to valley-music hand-off. After a refusal, show the route out and allow a return to Brok before the seal. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
+| Job 15 §5: the captive's voice clip | Use the provisional offline OGG reading for Brok. Judge the delivery against the Chieftain takes during playtest C. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
 | Job 8: the band-crossing frame target | Accept the miss as a baseline exception: `d92ac9e` and Job 8 both exceed 16.7 ms on 38 of 180 frames | 8 |
 | Job 9: band-life rates | As built: a refill every 2 to 3 days, a band level every 6 days, a 3% nightly rival takeover within 450 m, a 2.5% nightly neighbour takeover within 400 m, and re-forming after 7 days | 8 |
 | Job 12: the Peaksmen look | **As built**: tall and upright (height 1.06, no hunch), slate hair with frost streaks, white fur headbands and ruffs, frost-marked cheeks and a cold grey-brown skin, against the Cave-Kin's stooped, dark-maned look. Six bodies, five portraits and a Peaksman Chieftain in the creator. [Review](reviews/JOB_12_PEAKSMEN_LOOK_REVIEW.md) | 1 |

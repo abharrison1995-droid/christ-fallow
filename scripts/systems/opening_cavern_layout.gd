@@ -62,7 +62,9 @@ const SECTORS := [
 	["Waking Hollow", "735a4b", 7.0, [Vector2(-2.5, 54), Vector2(2.5, 54), Vector2(7, 52), Vector2(10, 45), Vector2(8, 38), Vector2(4, 35), Vector2(-2, 35), Vector2(-8, 38), Vector2(-10, 45), Vector2(-7, 52)]],
 	["Crawl Run", "6b5749", 3.0, [Vector2(4, 35), Vector2(8, 38), Vector2(13, 32), Vector2(10, 29)]],
 	["Low Lip", "605247", 1.3, [Vector2(10, 29), Vector2(13, 32), Vector2(15, 30), Vector2(12, 27)]],
-	["Whelp Nook", "6c584a", 5.0, [Vector2(12, 27), Vector2(15, 30), Vector2(20, 29), Vector2(24, 24), Vector2(22, 18), Vector2(17, 17), Vector2(13, 21)]],
+	# Short rising ceiling between the low lip and the nook. The lip's height and outline still force a crouch.
+	["Nook Entry", "6c584a", 5.0, [Vector2(12, 27), Vector2(15, 30), Vector2(16.75, 29.65), Vector2(12.35, 24.9)]],
+	["Whelp Nook", "6c584a", 5.0, [Vector2(12.35, 24.9), Vector2(16.75, 29.65), Vector2(20, 29), Vector2(24, 24), Vector2(22, 18), Vector2(17, 17), Vector2(13, 21)]],
 	["Hunter Passage", "66564a", 3.8, [Vector2(17, 17), Vector2(22, 18), Vector2(22, 11), Vector2(17, 11)]],
 	["Fallen Hunter", "70594a", 6.5, [Vector2(17, 11), Vector2(22, 11), Vector2(27, 8), Vector2(29, 1), Vector2(26, -5), Vector2(19, -7), Vector2(12, -4), Vector2(10, 3), Vector2(13, 9)]],
 	["Gallery Approach", "675649", 4.2, [Vector2(19, -7), Vector2(26, -5), Vector2(27, -12), Vector2(21, -13)]],

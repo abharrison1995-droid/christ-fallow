@@ -16,6 +16,8 @@ extends SceneTree
 ## hire; the command tutorial's Follow by the order strip's button and Hold by [G] then [2]; the follower walking
 ## at heel and holding; the follower leaving with the chieftain; and the Phase 4 save keys. With --capture-review
 ## it also writes matched first- and third-person captures of each room for the owner playtests.
+## Phase 6: runs the creator-to-Campfire flow across both views, alternates prompt routes in the capture run,
+## and forks a real pen save to check the refused-Brok route through founding.
 
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
 const Dressing = preload("res://scripts/systems/opening_cavern_dressing.gd")
@@ -29,11 +31,14 @@ const SAVE_PATH := "user://christ_fallow_save.json"
 var Boss
 var state: Node
 var preferences: Node
+var sound: Node
 var title: Node
 var out_dir := ""
 var checks := 0
 var failures := 0
 var log_lines: PackedStringArray = []
+var pen_save: PackedByteArray
+var use_buttons := false
 
 
 func _initialize() -> void:
@@ -49,7 +54,9 @@ func _run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out-dir=") and "--capture-review" in OS.get_cmdline_user_args():
 			out_dir = argument.trim_prefix("--out-dir=")
+	use_buttons = "--capture-review" in OS.get_cmdline_user_args()
 	state = root.get_node("GameState")
+	sound = root.get_node("SoundManager")
 	Boss = load("res://scripts/systems/opening_cavern_boss.gd")
 	preferences = root.get_node("Preferences")
 	state.notification_pushed.connect(func(msg: String, _severity: String) -> void: log_lines.append(msg))
@@ -59,6 +66,8 @@ func _run() -> void:
 	_check_save_rules()
 	if await _new_game("Awaken at the Waking Hollow"):
 		await _campaign_full_route()
+	if not pen_save.is_empty():
+		await _campaign_refuse_brok()
 	if await _return_and_new_game("Awaken at the Waking Hollow"):
 		await _campaign_skip_inside()
 	if await _return_and_new_game("Awaken in the Valley"):
@@ -94,6 +103,8 @@ func _campaign_full_route() -> void:
 		"The card says to enter the cave with the live Interact key")
 	_check(hud._objective_label.text == "Objective: Enter the cave." and hud._grace_label.text.ends_with("waiting"),
 		"The top banner names the first opening step and shows the waiting Peace Buffer")
+	_check(hud._tutorial_action.visible and hud._tutorial_action.text.begins_with("Enter the Waking Hollow"),
+		"The mouth offers the same Enter action on the objective card")
 	var target: Dictionary = AwakeningGuide.get_objective_target(state)
 	_check(target["has_position"] == true and _near(target["position"], cavern.mouth_target(), 0.1), "The guide beacon points at the cave mouth")
 	var clock: float = state.time_of_day
@@ -136,13 +147,25 @@ func _campaign_full_route() -> void:
 	_check(cavern.is_pending() and not cavern.entered and _near(cavern.mouth_position, mouth, 0.01)
 		and _near(leader.global_position, spawn, 1.0) and absf(state.time_of_day - 7.5) < 0.01, "Warm F10 outside keeps the mouth, objectives and held clock")
 
-	# Enter by Interact at the mouth.
-	_press(preferences.get_keybind("interact"))
+	# Enter with the key in first person, or by clicking the objective card in the capture run.
+	if not use_buttons:
+		_press(preferences.get_keybind("pov_toggle"))
+		await _steps(2)
+		_check(controller.is_first_person, "Z toggles first person at the Waking Hollow mouth")
+	_prompt(hud, use_buttons)
 	await _steps(4)
 	_check(cavern.is_active() and _near(leader.global_position - Layout.ORIGIN, Layout.SPAWN, 0.8) and cavern.entered,
 		"Interact at the mouth enters the Waking Hollow")
 	_check(state.world_node._cave_lighting_active and state.active_interior() == cavern, "The cave lighting is on and the cavern is the active interior")
 	_check(hud._tutorial_progress.text.begins_with("[x] Enter the cave"), "The card ticks Enter the cave")
+	if controller.is_first_person:
+		_press(preferences.get_keybind("pov_toggle"))
+		await _steps(2)
+		_check(not controller.is_first_person, "Z returns to the chase view inside the Hollow")
+	await _steps(65)
+	var ambience: Node = state.world_node.find_child("RegionalAmbience", true, false)
+	_check(ambience.cave_active and cavern._ambience.playing and sound.get_active_music_state().is_empty(),
+		"The cave bed replaces surface ambience and the peace score during the quiet opening")
 	_check(_near(state.get_faction_world_anchor(0), cavern.mouth_target(), 0.1), "The map anchor stays at the cave mouth while inside")
 	controller.enter_build_mode("CAMPFIRE")
 	_check(not controller.is_build_mode, "Build mode is refused inside the cave")
@@ -154,11 +177,14 @@ func _campaign_full_route() -> void:
 
 	# Step back outside and return.
 	if await _walk_to(leader, controller, [Vector2(0, 61.6)]):
-		_press(preferences.get_keybind("interact"))
+		await _steps(3)
+		_prompt(hud, use_buttons)
 		await _steps(4)
 	_check(not cavern.is_active() and _near(leader.global_position, cavern._exterior_spawn(), 1.0)
 		and not state.world_node._cave_lighting_active and absf(state.time_of_day - 7.5) < 0.01,
 		"Interact at the entry steps back outside with the clock still held")
+	_check(not ambience.cave_active and sound.get_active_music_state() == "PEACE_DAY",
+		"Stepping back outside restores the surface ambience and peace score")
 	_press(preferences.get_keybind("interact"))
 	await _steps(4)
 	_check(cavern.is_active(), "Interact at the mouth goes back in")
@@ -179,6 +205,9 @@ func _campaign_full_route() -> void:
 	var at := leader.global_position - Layout.ORIGIN
 	_check(stalled and at.z > 29.0, "Standing, the chieftain cannot pass under the low lip")
 	await _capture_pair("03-crawl-run-lip", leader, controller, Layout.ORIGIN + Layout.LIP + Vector3.UP * 0.8)
+	_press(preferences.get_keybind("pov_toggle"))
+	await _steps(2)
+	_check(controller.is_first_person, "Z switches to first person for the crawl")
 	_press(preferences.get_keybind("crouch"))
 	await _steps(2)
 	_check(leader.is_crouching, "The crouch key crouches")
@@ -188,6 +217,7 @@ func _campaign_full_route() -> void:
 		whelp.set_physics_process(false)
 	_check(await _walk_to(leader, controller, [Vector2(11.5, 30.5), Vector2(14, 28.5), Vector2(18, 23)]),
 		"Crouched, the chieftain passes the low lip into the Whelp Nook")
+	_press(preferences.get_keybind("pov_toggle"))
 	_press(preferences.get_keybind("crouch"))
 	await _steps(3)
 	_check(not leader.is_crouching, "The chieftain stands again in the Whelp Nook")
@@ -212,11 +242,11 @@ func _campaign_full_route() -> void:
 		"The Fallen Hunter's remains hold the spear and shield, with an Interact prompt and the card's coaching")
 	_check(hud._tutorial_action.visible and hud._tutorial_action.text.begins_with("Take the spear and shield"),
 		"Beside the remains the card offers Take the spear and shield")
-	_press(preferences.get_keybind("interact"))
+	_prompt(hud, use_buttons)
 	await _steps(3)
 	_check(cavern.cache_taken and leader.get_equipped_weapon_id() == "STONE_SPEAR" and leader.get_equipped_offhand_id() == "WOOD_SHIELD"
 		and not cavern._hunter_gear.visible and not hud._tutorial_action.visible,
-		"Interact at the Fallen Hunter's remains equips the Stone Spear and Wood Shield")
+		"The remains prompt equips the Stone Spear and Wood Shield via %s" % _input_route(use_buttons))
 	await _room_three_target(cavern, leader, controller, hud)
 	await _capture_pair("04-fallen-hunter", leader, controller, Layout.ORIGIN + Vector3(19, 1.5, -6))
 	var armed := func() -> bool:
@@ -314,14 +344,17 @@ func _campaign_full_route() -> void:
 	await _steps(3)
 	_check(hud._tutorial_action.visible and hud._tutorial_action.text.begins_with("Go through the bone gate")
 		and (cavern._labels.get("GateMarker") as Label3D).text.contains("open"), "At the open bone gate the card offers Go through the bone gate")
-	_press(preferences.get_keybind("interact"))
+	_prompt(hud, use_buttons)
 	await _steps(3)
 	at = leader.global_position - Layout.ORIGIN
 	_check(_side_of_gate(at) > 0.0 and _near(leader.global_position - Layout.ORIGIN, Layout.GATE_THROUGH, 0.8) and leader.is_on_floor(),
-		"Interact at the open gate steps through toward the Captive Pen")
+		"The open gate prompt steps through toward the Captive Pen via %s" % _input_route(use_buttons))
 	_check(await _walk_to(leader, controller, [Vector2(45, -43.5), Vector2(40, -46), Vector2(31, -45.5), Vector2(27, -44)]),
 		"The open gate leads through to the Captive Pen")
 	await _capture_pair("07-captive-pen", leader, controller, Layout.ORIGIN + Vector3(25, 1.0, -31))
+	_press(KEY_F9)
+	await _steps(2)
+	pen_save = FileAccess.get_file_as_bytes(SAVE_PATH)
 	if not await _captive_pen():
 		return
 	cavern = state.opening_cavern()
@@ -333,10 +366,14 @@ func _campaign_full_route() -> void:
 	_check(await _walk_to(leader, controller, [Vector2(24, -50), Vector2(23, -57), Vector2(23, -60.6)]),
 		"Climbs the Exit Slope")
 	await _capture_pair("08-exit-slope", leader, controller, Layout.ORIGIN + Layout.EXIT + Vector3(0, 1.4, -1.5))
-	await _steps(45)
 	var follower: Node3D = cavern.follower_unit()
+	# Brok starts from his restored Hold post. Give him time to round the corner on foot.
+	for frame in 120:
+		if follower != null and follower.global_position.distance_to(leader.global_position) < 5.0:
+			break
+		await physics_frame
 	_check(follower != null and follower.global_position.distance_to(leader.global_position) < 5.0,
-		"On Follow, Brok climbs the Exit Slope at the chieftain's heel")
+		"On Follow, Brok climbs the Exit Slope at the chieftain's heel (gap %.2f m)" % _flat(follower, leader) if follower != null else "Brok climbs the Exit Slope")
 	var with_follower := func() -> bool:
 		var hollow: Node = state.opening_cavern()
 		var kin: Node3D = hollow.follower_unit()
@@ -348,10 +385,12 @@ func _campaign_full_route() -> void:
 	controller = state.player_controller
 	hud = state.hud_controller
 	var units_before: int = state.get_faction_units(0).size()
-	_press(preferences.get_keybind("interact"))
+	# Force a recent combat cue, as when sprinting from the boss straight to the exit.
+	state.notify_combat_audio()
+	_prompt(hud, use_buttons)
 	await _steps(6)
 	_check(not cavern.is_active() and cavern.left_cave and not cavern.is_cave_position(leader.global_position)
-		and not state.world_node._cave_lighting_active and cavern._rubble.visible, "Interact at the exit climbs out and a rockfall seals the mouth")
+		and not state.world_node._cave_lighting_active and cavern._rubble.visible, "The exit prompt seals the mouth via %s" % _input_route(use_buttons))
 	follower = cavern.follower_unit()
 	_check(state.get_faction_units(0).size() == units_before and follower != null and not cavern.is_cave_position(follower.global_position)
 		and follower.global_position.distance_to(leader.global_position) < 6.0 and not follower.has_meta("opening_follower")
@@ -366,6 +405,9 @@ func _campaign_full_route() -> void:
 	grace = state.bandit_grace_remaining
 	await _steps(120)
 	_check(state.time_of_day > clock and state.bandit_grace_remaining < grace, "The clock and Peace Buffer run after emergence")
+	ambience = state.world_node.find_child("RegionalAmbience", true, false)
+	_check(not ambience.cave_active and not cavern._ambience.playing and sound.get_active_music_state() == "PEACE_DAY",
+		"Emergence releases the valley bed and peace music even with a recent cavern combat cue")
 	_check(not FeralRecruitment.opening_blocks_recruiting(state), "Recruiting opens up once the chieftain has left the cave")
 	await _capture_pair("09-emergence-sealed", leader, controller, cavern.mouth_target() + Vector3.UP * 1.2)
 	await _stand(leader, cavern._exterior_spawn())
@@ -386,8 +428,16 @@ func _campaign_full_route() -> void:
 		"Cold Continue after emergence keeps the seal, the follower and a running clock")
 	_check(AwakeningGuide.recruit_goal(state) == 2 and AwakeningGuide.follower_goal_text(state) == "Win a second follower",
 		"With Brok hired, the guide's follower step asks for a second follower")
+	await _found_campfire(true)
 
-	# Found a home well away from the Awakening clearing.
+
+func _found_campfire(use_build_button: bool) -> void:
+	var cavern: Node = state.opening_cavern()
+	var leader: CharacterBody3D = state.get_faction_leader(0)
+	var controller: Node = state.player_controller
+	var hud: Control = state.hud_controller
+	_check(state.tutorial_step == 2 and hud._tutorial_body.text.contains("Campfire anywhere")
+		and hud._objective_label.text.contains("Found your own place"), "The guide, card and banner agree on the Campfire step")
 	var camp: Vector3 = state.valley_layout.camp_position(0)
 	var away := (leader.global_position - camp) * Vector3(1, 0, 1)
 	var far_spot: Vector3 = cavern._find_safe_world_position(camp + (away.normalized() if away.length() > 1.0 else Vector3.RIGHT) * 40.0)
@@ -395,9 +445,17 @@ func _campaign_full_route() -> void:
 	controller.target_cam_distance = 10.0
 	controller.cam_pitch = 35.0
 	await _steps(10)
-	state.factions[0]["resources"]["wood"] = maxf(float(state.factions[0]["resources"]["wood"]), 20.0)
-	controller.enter_build_mode("CAMPFIRE")
-	await _steps(2)
+	if use_build_button:
+		_click_button(hud._drawer_links["BUILD"])
+	else:
+		_press(preferences.get_keybind("build_drawer"))
+	await _steps(4)
+	var place := _button_in(hud._drawer_content, "Place Campfire")
+	if not _check(hud._active_tab == "BUILD" and place != null, "Build via %s offers Place Campfire" % _input_route(use_build_button)):
+		return
+	_click_button(place)
+	await _steps(4)
+	_check(controller.is_build_mode and controller.blueprint_type == "CAMPFIRE", "Place Campfire starts the live blueprint")
 	var view: Vector2 = root.get_visible_rect().size
 	var motion := InputEventMouseMotion.new()
 	motion.position = view * Vector2(0.5, 0.62)
@@ -409,9 +467,49 @@ func _campaign_full_route() -> void:
 	var founded_at: Vector3 = state.factions[0].get("camp_position", camp)
 	_check(state.factions[0]["is_founded"] == true and founded_at.distance_to(camp) > 25.0,
 		"A Campfire founds the tribe well away from the Awakening clearing")
-	await _steps(4)
-	_check(cavern.state == "completed" and not state.hud_controller._tutorial_title.text.begins_with("The Waking Hollow"),
-		"Founding completes the opening and hands over to the Awakening Guide")
+	await _steps(25)
+	_check(cavern.state == "completed" and state.tutorial_step == 3 and hud._tutorial_title.text.begins_with("Awakening Guide")
+		and hud._tutorial_progress.text.contains("Healing Shack") and PerkSystem.get_level(state.factions[0]) == 2,
+		"Founding completes the opening and hands over to the camp-building step at Level 2")
+
+
+func _campaign_refuse_brok() -> void:
+	var slot := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	slot.store_buffer(pen_save)
+	slot.close()
+	if not await _cold_continue("from the pre-dialogue branch save"):
+		return
+	var cavern: Node = state.opening_cavern()
+	var leader: CharacterBody3D = state.get_faction_leader(0)
+	var controller: Node = state.player_controller
+	var hud: Control = state.hud_controller
+	_press(preferences.get_keybind("pov_toggle"))
+	await _steps(2)
+	_check(controller.is_first_person, "The refusal branch runs in first person")
+	_prompt(hud, false)
+	await _steps(3)
+	_press(KEY_2)
+	await _steps(3)
+	_check(cavern.refused and hud.dialogue() == null and cavern.follower_unit() == null,
+		"2 refuses the hire and leaves Brok bound")
+	_check(await _walk_to(leader, controller, [Vector2(24, -50)]), "Walks away from Brok towards the Exit Slope")
+	await _check_route_pointer(cavern, leader, controller, Layout.ROUTE_EXIT - 1, "The beacon points out after refusing Brok")
+	_check(await _walk_to(leader, controller, [Vector2(23, -57), Vector2(23, -60.6)]), "Climbs the Exit Slope after the refusal")
+	_prompt(hud, false)
+	await _steps(6)
+	var remembered := false
+	for entry: Dictionary in state.world_history.entries:
+		remembered = remembered or str(entry.get("summary", "")).contains("left Brok bound")
+	_check(cavern.left_cave and cavern.refused and cavern._rubble.visible and not state.is_world_held()
+		and cavern.follower_unit() == null and state.get_faction_units(0).size() == 1 and remembered,
+		"Leaving Brok seals the cave, runs the clock, and records the choice without granting a follower")
+	_check(hud._tutorial_progress.text.contains("[-] Brok stayed behind")
+		and hud._objective_label.text.contains("Found your own place")
+		and AwakeningGuide.follower_goal_text(state) == "Win your first follower",
+		"The card closes the captive objective and the guide asks for the first valley recruit")
+	_press(preferences.get_keybind("pov_toggle"))
+	await _steps(2)
+	await _found_campfire(false)
 
 
 # ---- Phase 5 art pass --------------------------------------------------------------------------
@@ -530,20 +628,22 @@ func _room_one_gathers(cavern: Node, leader: CharacterBody3D, controller: Node, 
 	_check(hud._tutorial_body.text.contains("(0/3)") and hud._tutorial_body.text.contains(interact_key) and hud._tutorial_action.visible
 		and hud._tutorial_action.text == "Gather cave forage  %s" % interact_key,
 		"Beside the forage the card coaches the gathers and offers Gather cave forage with the Interact key")
-	hud._tutorial_action.pressed.emit()
+	_prompt(hud, not use_buttons)
 	await _steps(2)
 	_check(cavern.gathered.has("cave_forage") and not (cavern._gather_props["cave_forage"] as Node3D).visible
 		and is_equal_approx(float(resources["food"]), food + 2.0) and state.tutorial_harvest_count == harvests + 1,
-		"The card's button gathers the forage: +2 Food and one harvest credit")
+		"The forage prompt grants +2 Food and a harvest via %s" % _input_route(not use_buttons))
 	var flint := float(resources.get("flint", 0.0))
 	_check(await _walk_to(leader, controller, [Vector2(2.2, 48.0)]), "Walks to the flint nodule")
-	_press(preferences.get_keybind("interact"))
+	await _steps(3)
+	_prompt(hud, use_buttons)
 	await _steps(2)
 	_check(cavern.gathered.has("flint_nodule") and is_equal_approx(float(resources["flint"]), flint + 1.0)
-		and state.tutorial_harvest_count == harvests + 2, "The Interact key picks up the flint nodule: +1 Flint and a second credit")
+		and state.tutorial_harvest_count == harvests + 2, "The flint prompt grants +1 Flint and a harvest via %s" % _input_route(use_buttons))
 	var wood := float(resources.get("wood", 0.0))
 	_check(await _walk_to(leader, controller, [Vector2(-1.3, 40.6)]), "Walks to the deadwood")
-	_press(preferences.get_keybind("interact"))
+	await _steps(3)
+	_prompt(hud, use_buttons)
 	await _steps(3)
 	_check(cavern.gathered_count() == 3 and is_equal_approx(float(resources["wood"]), wood + 2.0)
 		and state.tutorial_harvest_count == harvests + 3 and state.tutorial_harvest_count >= AwakeningGuide.HARVEST_GOAL,
@@ -760,7 +860,7 @@ func _room_five_boss() -> bool:
 		pushed_east, inside_pillar, homed, Boss.phase(boss), boss.global_position - Layout.ORIGIN])
 
 	# The card's button challenges him.
-	hud._tutorial_action.pressed.emit()
+	_prompt(hud, true)
 	await _steps(3)
 	_check(cavern.boss_engaged() and _log_contains("levels the spear") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("guard"))
 		and hud._tutorial_body.text.contains("shield bash") and not (cavern._labels.get("BossMarker") as Label3D).visible,
@@ -951,7 +1051,7 @@ func _room_five_boss() -> bool:
 	food = float(resources.get("food", 0.0))
 	var hides := float(resources.get("hide", 0.0))
 	await _steps(3)
-	hud._tutorial_action.pressed.emit()
+	_prompt(hud, true)
 	await _steps(3)
 	_check(cavern.loot_taken and is_equal_approx(float(resources["food"]), food + 5.0) and is_equal_approx(float(resources.get("hide", 0.0)), hides + 1.0)
 		and not (cavern._loot as Node3D).visible and _log_contains("You take Bone-Tooth's bundle"), "The card's button takes his bundle: +5 Food and a hide")
@@ -1304,7 +1404,7 @@ func _campaign_skip_inside() -> void:
 	var skip := _button_in(hud._tutorial_panel, "Skip")
 	_check(skip != null and skip.tooltip_text.begins_with("Skip the Waking Hollow"), "The objective card offers Skip and says what it does")
 	if skip != null:
-		skip.pressed.emit()
+		_click_button(skip)
 	await _steps(3)
 	var confirm: Control = hud._overlays._confirmation
 	_check(confirm != null and confirm.title_label.text == "Skip the Waking Hollow?" and _button_in(confirm, "Skip the cave") != null
@@ -1315,11 +1415,11 @@ func _campaign_skip_inside() -> void:
 	_check(hud._overlays._confirmation == null and cavern.is_active() and cavern.state == "pending" and not state.tutorial_skipped,
 		"Esc keeps playing in the cave")
 	if skip != null:
-		skip.pressed.emit()
+		_click_button(skip)
 	await _steps(3)
 	var confirm_skip: Button = _button_in(hud._overlays._confirmation, "Skip the cave") if hud._overlays._confirmation != null else null
 	if confirm_skip != null:
-		confirm_skip.pressed.emit()
+		_click_button(confirm_skip)
 	await _steps(6)
 	leader = state.get_faction_leader(0)
 	_check(cavern.state == "skipped" and not cavern.is_active() and not cavern.is_cave_position(leader.global_position)
@@ -1430,12 +1530,13 @@ func _captive_pen() -> bool:
 	hud = state.hud_controller
 	var food_key := "food"
 	var resources: Dictionary = state.factions[0]["resources"]
+	var plea_before: int = sound.get_cue_play_count("waking_hollow_brok_plea")
 
 	# Without the bundle the card's button opens the dialogue with Join me disabled, and Esc leaves him.
 	cavern.loot_taken = false
 	leader.voice_id = "B"
 	await _steps(3)
-	hud._tutorial_action.pressed.emit()
+	_prompt(hud, true)
 	await _steps(3)
 	var box: Control = hud.dialogue()
 	_check(box != null and box.title_label.text == "The Captive Pen" and box.line_label.text.contains("predicament")
@@ -1443,6 +1544,9 @@ func _captive_pen() -> bool:
 		"The card's button opens the dialogue: Brok's portrait, name and voiced line, with world input blocked")
 	_check(cavern.voice_log == ["chieftain:B", "captive:0.50"],
 		"The Chieftain's chosen voice speaks first and Brok answers after the 0.5 s beat")
+	await _steps(34)
+	_check(sound.get_cue_play_count("waking_hollow_brok_plea") == plea_before + 1,
+		"Brok's voiced plea plays through the unit voice pool")
 	var join: Button = box.reply_buttons[0] if box != null else null
 	var reason: Label = box.find_child("Reason1", true, false) if box != null else null
 	_check(join != null and join.disabled and join.text.contains("Join me (3 Food)") and reason != null and reason.text.contains("bundle")
@@ -1483,7 +1587,7 @@ func _captive_pen() -> bool:
 	_check(cavern.voice_log.slice(-2) == ["chieftain:silent", "captive:0.00"],
 		"A Chieftain without a chosen voice stays quiet and Brok answers at once")
 	if box != null:
-		box.reply_buttons[1].pressed.emit()
+		_click_button(box.reply_buttons[1])
 	await _steps(3)
 	_check(hud.dialogue() == null and cavern.refused and not cavern.tribesman_taken, "Clicking Leave them for the velociraptors closes the dialogue")
 
@@ -1495,12 +1599,15 @@ func _captive_pen() -> bool:
 	_check(box != null and not box.reply_buttons[0].disabled and box.find_child("Reason1", true, false) == null,
 		"Holding the bundle's Food, Join me is enabled")
 	var units_before: int = state.get_faction_units(0).size()
-	_press(KEY_1)
+	if use_buttons and box != null:
+		_click_button(box.reply_buttons[0])
+	else:
+		_press(KEY_1)
 	await _steps(4)
 	var follower: Node3D = cavern.follower_unit()
 	_check(hud.dialogue() == null and cavern.tribesman_taken and not cavern.refused and follower != null
 		and is_equal_approx(float(resources[food_key]), food - 3.0) and state.get_faction_units(0).size() == units_before + 1,
-		"The 1 key picks Join me: 3 Food is spent and Brok joins Faction 0")
+		"Join me spends 3 Food and recruits Brok via %s" % _input_route(use_buttons))
 	_check(follower != null and str(follower.get("unit_name")) == "Brok" and int(follower.get("role")) == GameData.Role.WARRIOR
 		and cavern.captive_unit_id == int(follower.get("unit_id"))
 		and int(follower.get("squad_order")) == GameData.SquadOrder.HOLD and follower.has_meta("opening_follower")
@@ -1530,12 +1637,14 @@ func _captive_pen() -> bool:
 	await _steps(2)
 	var follow_button: Button = hud._order_btns.get(GameData.SquadOrder.FOLLOW)
 	_check(hud._order_strip_open and follow_button != null and follow_button.is_visible_in_tree(), "[G] opens the order strip with its Follow button")
-	if follow_button != null:
-		follow_button.pressed.emit()
+	if use_buttons:
+		_press(KEY_1)
+	elif follow_button != null:
+		_click_button(follow_button)
 	await _steps(3)
 	_check(cavern.command_tutorial == cavern.COMMAND_HOLD and int(follower.get("squad_order")) == GameData.SquadOrder.FOLLOW
 		and hud._tutorial_body.text.contains("[%s] then [2]" % preferences.keybind_text("orders")),
-		"The strip's Follow button orders Brok to follow and the card moves on to Hold")
+		"Follow moves the card on to Hold via %s" % _input_route(not use_buttons))
 	_check(await _walk_to(leader, controller, [Vector2(31, -45.5), Vector2(35, -45.5)]), "Walks across the Captive Pen")
 	await _steps(90)
 	_check(follower.global_position.distance_to(leader.global_position) < 3.6 and leader.is_on_floor(), "On Follow, Brok walks at the chieftain's heel")
@@ -1543,20 +1652,26 @@ func _captive_pen() -> bool:
 	# Hold by [G] then [2]: he stays put while the chieftain walks away.
 	_press(preferences.get_keybind("orders"))
 	await _steps(2)
-	_press(KEY_2)
+	var hold_button: Button = hud._order_btns.get(GameData.SquadOrder.HOLD)
+	if use_buttons and hold_button != null:
+		_click_button(hold_button)
+	else:
+		_press(KEY_2)
 	await _steps(3)
 	var held_at := follower.global_position
 	_check(cavern.command_tutorial == cavern.COMMAND_DONE and int(follower.get("squad_order")) == GameData.SquadOrder.HOLD
 		and state.tutorial_ordered and _log_contains("holds his ground") and _log_contains("Not every tribesman is this desperate"),
-		"[G] then [2] orders Hold: the lesson ends with the order flag set and the note on wary ferals")
+		"Hold finishes the lesson with the order flag and the note on wary ferals via %s" % _input_route(use_buttons))
 	_check(await _walk_to(leader, controller, [Vector2(30, -50)]), "Walks away from Brok")
 	await _steps(60)
 	_check(follower.global_position.distance_to(held_at) < 0.3 and follower.global_position.distance_to(leader.global_position) > 4.5,
 		"On Hold, Brok stays put as the chieftain walks away")
 	var lesson_done := func() -> bool:
 		var hollow: Node = state.opening_cavern()
-		return hollow.command_tutorial == hollow.COMMAND_DONE and hollow.follower_unit() != null and state.tutorial_ordered
-	if not await _room_loads("the Captive Pen after the lesson", lesson_done, false):
+		var kin: Node3D = hollow.follower_unit()
+		return hollow.command_tutorial == hollow.COMMAND_DONE and state.tutorial_ordered and kin != null \
+			and int(kin.get("squad_order")) == GameData.SquadOrder.HOLD and kin.global_position.distance_to(held_at) < 0.3
+	if not await _room_loads("the Captive Pen with Brok holding at his post", lesson_done):
 		return false
 	cavern = state.opening_cavern()
 	controller = state.player_controller
@@ -1608,6 +1723,10 @@ func _new_game(label: String) -> bool:
 		return false
 	await process_frame
 	var page: Node = title._page
+	var creator_visible := false
+	for heading: Label in page.find_children("*", "Label", true, false):
+		creator_visible = creator_visible or (heading.is_visible_in_tree() and heading.text == "Create Your Chieftain")
+	_check(creator_visible, "New Game opens Create Your Chieftain")
 	_check(_button_in(page, "Awaken in the Valley") != null and _button_in(page, "Awaken at the Waking Hollow") != null,
 		"New Game offers the Waking Hollow and the valley starts")
 	var hollow := _button_in(page, "Awaken at the Waking Hollow")
@@ -1767,6 +1886,27 @@ func _press_button(scope: Node, label: String) -> bool:
 		return false
 	button.pressed.emit()
 	return true
+
+
+func _input_route(button: bool) -> String:
+	return "button" if button else "hotkey"
+
+
+func _prompt(hud: Control, button: bool) -> void:
+	if button:
+		if _check(hud._tutorial_action.is_visible_in_tree(), "The contextual action button is visible"):
+			_click_button(hud._tutorial_action)
+	else:
+		_press(preferences.get_keybind("interact"))
+
+
+func _click_button(button: Button) -> void:
+	var at := button.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	motion.global_position = at
+	root.push_input(motion, true)
+	_click(at)
 
 
 func _click(at: Vector2) -> void:

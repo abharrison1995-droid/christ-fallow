@@ -72,7 +72,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 ### Verification
 
-Verifiers live in `tools/`; `tools/verify_harness.gd` holds their shared static helpers. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
+Verifiers live in `tools/`; `tools/verify_harness.gd` holds their shared static helpers. `tools/verify_opening_cavern.gd` covers New Game through the Campfire, save and reload, Skip and refusing Brok. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
 
 ## Godot 4.3 & repo engineering conventions
 

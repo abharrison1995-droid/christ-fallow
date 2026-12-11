@@ -105,6 +105,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 |---|---|
 | Controller, combat or Chieftain visuals (`player_controller.gd`, `player_interaction.gd`, `player_combat_sweep.gd`) | `verify_chieftain_combat`, `verify_first_person_pov`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback` |
 | Caves (Hollow Jaw, the Waking Hollow, `cave_interior_common.gd`) | `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence`, `verify_opening_cavern` |
+| Waking Hollow integration | `verify_opening_cavern` (default, `--capture-review`, `--chieftain-lineage=peaksmen`, and `--chieftain-body=braided --chieftain-skin=dark --chieftain-face=ochre_mask`), the other Caves suites, `verify_opening_tutorial`, `verify_chieftain_combat`, `verify_first_person_pov`, `verify_world_prompts`, Saves and UI, `verify_chieftain_look`, and matched `capture_waking_hollow_rooms` tours |
 | Gathering, scenery and placement (`player_gathering.gd`, `solid_props.gd`, `world_generator.gd`, `world_spawners.gd`) | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate`, plus `verify_world_systems` for spawns |
 | Wild Bands (band records, life, camps and village clips) | `verify_wild_bands`, `benchmark_campaign_frames --scenario=wild-bands --samples=180`, `verify_opening_tutorial`, `verify_glb_assets --require-gameplay-rig`, plus Gathering, Saves and UI, World and simulation, Living systems and the cave or combat gates touched by the change |
 | Saves and UI | `verify_campaign_save`, `verify_campaign_ui` (default and `--large-ui`) |
@@ -127,7 +128,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | `verify_skinned_lineages` | `--procedural-roster` |
 | `verify_map_fog` | `--large-ui` |
 | `verify_audio_system` | `--combat-cues` |
-| `verify_opening_cavern` | `--capture-review` records each room in both views; the Job 14 dressing checks (GLB art, light budget, solid pieces off the route) always run |
+| `verify_opening_cavern` | All runs drive New Game through the creator, room lessons, F9/F10/Continue, hire and orders, emergence and the Campfire via Build. The script resumes the saved pen to refuse Brok and found without him, and starts fresh campaigns for Skip and the Valley choice. `--capture-review` records both views and alternates the contextual button and key routes. |
 | `capture_waking_hollow_rooms` | Run with `-Realtime`. `--frames=N` (default 120) measured frames per view at each of the ten stations; writes `<room>-<view>.png` and `room_tour.json` (wall, GPU and render-CPU ms, draw calls, primitives, near lights) to the run's `cap` folder |
 | `verify_wild_bands` | `--capture-review` records a Peaksmen encounter and exports the seeded site data; with `--out-dir=<absolute dir>` it also writes a joined Peaksman in uniform and every region's first band camp by day, evening and night (24 images) |
 | Any New Game suite | `--chieftain-lineage=<key>` (for example `peaksmen`) sets the QA Chieftain's lineage; only `PLAYABLE_LINEAGES` are accepted, and the `QA Chieftain` line names it. `--chieftain-skin=<tone>`, `--chieftain-face=<preset>` and `--chieftain-attire=<id>` set the Chieftain's look and the starter attire the same way |

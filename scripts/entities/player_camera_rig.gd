@@ -144,8 +144,11 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		return
 
 	var distance: float = controller.target_cam_distance
+	var low_boom := false
 	if in_cave:
-		distance = minf(distance, 6.5)
+		var cave_limit: float = cave.third_person_boom_limit(leader_unit.global_position) if cave.has_method("third_person_boom_limit") else 6.5
+		distance = minf(distance, cave_limit)
+		low_boom = cave_limit < 5.5
 	if controller.is_spectating_arena:
 		distance = maxf(distance, 13.5)
 	elif controller.is_mounted():
@@ -164,6 +167,8 @@ static func _update_camera(controller: Node, delta: float) -> void:
 
 	var zoom_t := clampf((controller.cam_distance - 5.5) / (42.0 - 5.5), 0.0, 1.0)
 	var eff_pitch := lerpf(controller.cam_pitch, 64.0, zoom_t * 0.72)
+	if low_boom:
+		eff_pitch = minf(eff_pitch, 13.0)
 	var yaw_r := deg_to_rad(controller.cam_yaw)
 	var pitch_r := deg_to_rad(eff_pitch)
 	var orbit_offset := Vector3(

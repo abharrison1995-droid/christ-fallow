@@ -1238,6 +1238,11 @@ func restore_from_save(save: Dictionary, starting_campaign: bool) -> void:
 				# OpeningCavern validates the raw chamber point and chooses a safe interior or exterior spot.
 				unit_snapshot = ud.duplicate(true)
 				unit_snapshot["_preserve_cave_position"] = true
+			elif ud.get("faction_id") == 0 and opening_state.get("active") == true \
+					and int(ud.get("unit_id", 0)) == int(opening_state.get("captive_unit_id", 0)) \
+					and opening_cavern.is_valid_saved_actor_position(ud["pos"]):
+				unit_snapshot = ud.duplicate(true)
+				unit_snapshot["_preserve_cave_position"] = true
 			elif int(ud.get("faction_id", -1)) == 0:
 				var outside: Vector3 = opening_state.get("mouth_position", GameState.valley_layout.camp_position(0))
 				unit_snapshot = ud.duplicate(true)

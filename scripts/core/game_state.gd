@@ -193,8 +193,11 @@ func _get_sound_manager() -> Node:
 func _desired_campaign_music_state() -> String:
 	if is_arena_bout_active():
 		return "ARENA"
-	if _combat_music_timer > 0.0:
+	var opening := opening_cavern()
+	if _combat_music_timer > 0.0 or (opening != null and opening.is_active() and opening.boss_engaged()):
 		return "COMBAT"
+	if opening != null and opening.is_active():
+		return ""
 	return "PEACE_DAY" if is_daytime() else "NIGHT"
 
 
@@ -206,7 +209,14 @@ func _sync_campaign_music(fade_seconds: float = 1.2) -> void:
 		return
 	var desired := _desired_campaign_music_state()
 	if sm.get_active_music_state() != desired:
-		sm.set_music_state(desired, fade_seconds)
+		if desired.is_empty():
+			sm.stop_music(fade_seconds)
+		else:
+			sm.set_music_state(desired, fade_seconds)
+
+
+func clear_opening_combat_music() -> void:
+	_combat_music_timer = 0.0
 
 
 func notify_combat_audio(duration: float = 14.0) -> void:
