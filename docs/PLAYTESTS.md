@@ -100,7 +100,7 @@ In the valley, walk past the settlement, a gather site, a mount and a rival lead
 
 ### 10. Custom Battles
 
-**Covers:** Jobs 19–21.
+**Covers:** Jobs 19–21. Job 19 built the session, the points model and random fill behind a placeholder battlefield.
 
 Set up a player-versus-CPU battle and a CPU-versus-CPU battle from the builder. Spend points, use random fill, play to the results screen, then rematch. Try the largest army cap.
 
@@ -131,6 +131,8 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Job 17: the 6R settlement and mount sample (R3) | **As built**, and R4 scales it out: camp 0's dressing keeps its whole footprint 0.45 m outside each building's worker band (drop-offs 3.2 m, Crafting Pit 3.0 m, Training Hall 3.4 m, hearth seats 3.1 m). The Deer wears a fitted felt pad, seat and girth (472 triangles, against the old 124-triangle disc), and the village fringe gives way to the Hunter's capelet and the Shaman's trophy pelt. [Review](reviews/JOB_17_6R_SETTLEMENT_MOUNT_SAMPLE_REVIEW.md) | 9 |
 | Job 18: the Job 5 playtest | Proceed as built | 5 |
 | Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |
+| Job 19: unit costs and presets (B1) | **As built**: class base cost (Spearman, Knife-Raider and Javelineer 30, Archer and Brute 35, Slinger 25) × (100% + 10% a level above 1 + 10% a rank), plus each gear slot's crafting cost (obsidian 8, bone 2, hide and flint 1.5, other materials 1, rounded to 5, at least 5). Presets T0–T3 are level 1/2/4/7 and rank 0/1/2/4, with T1–T3 the tribesman upgrade kits: warriors cost 30–50 at T0 and 150–190 at T3. The basic Chieftain is free; Chieftain upgrades cost 20/55/155. [Review](reviews/JOB_19_BATTLES_CORE_REVIEW.md#cost-table) | 10 |
+| Job 19: battle caps until Job 21 (B2) | Default cap **600** points a side, maximum **3,000**, at most **30** warriors a side plus the Chieftain. Job 21's benchmark replaces the cap picks. [Review](reviews/JOB_19_BATTLES_CORE_REVIEW.md) | 10 |
 | Job 15: the Waking Hollow integration | Keep the short chase boom and opened-up nook ceiling, faceted den pillars, stronger room tints and the cave-rumble to valley-music hand-off. After a refusal, show the route out and allow a return to Brok before the seal. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
 | Job 15 §5: the captive's voice clip | Use the provisional offline OGG reading for Brok. Judge the delivery against the Chieftain takes during playtest C. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
 | Job 15a: boss phases and attacks | Use 65% and 30% HP transitions, the species-specific move sets, and the existing close-range thrust and bash lesson for Bone-Tooth. Judge the visibility of the rings and lanes, phase cadence and recovery windows. [Review](reviews/JOB_15A_BOSS_MECHANICS_REVIEW.md) | 3, 7 |

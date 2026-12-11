@@ -110,6 +110,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | Gathering, scenery and placement (`player_gathering.gd`, `solid_props.gd`, `world_generator.gd`, `world_spawners.gd`) | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate`, plus `verify_world_systems` for spawns |
 | Wild Bands (band records, life, camps and village clips) | `verify_wild_bands`, `benchmark_campaign_frames --scenario=wild-bands --samples=180`, `verify_opening_tutorial`, `verify_glb_assets --require-gameplay-rig`, plus Gathering, Saves and UI, World and simulation, Living systems and the cave or combat gates touched by the change |
 | Saves and UI | `verify_campaign_save`, `verify_campaign_ui` (default and `--large-ui`) |
+| Custom Battles (`custom_battle_session.gd`, `battle_points.gd`, `battle_fill.gd`, the `GameState` session guards) | `verify_custom_battles` (with `--out-dir=<absolute dir>` for the title and placeholder captures), Saves and UI, `verify_opening_cavern`, `verify_opening_tutorial`, `verify_world_prompts`, `verify_equipment_system` (the shared tier kits), and Living systems |
 | Mounts and flight | `verify_mounted_units`, `verify_farming_taming`, `verify_flight`, `verify_flight_pov`, `verify_sky_scouts`, `verify_rival_mounts` |
 | World and simulation | `verify_world_systems`, `verify_world_economy`, `verify_travelling_groups`, `verify_distant_colonies`, `verify_raid_types`, `verify_o4b_pacing` |
 | Living systems | `verify_living_tribe`, `verify_living_valley`, `verify_living_wilderness`, `verify_seasonal_festivals`, `verify_long_campaign` |
@@ -137,6 +138,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | Any New Game suite | `--chieftain-lineage=<key>` (for example `peaksmen`) sets the QA Chieftain's lineage; only `PLAYABLE_LINEAGES` are accepted, and the `QA Chieftain` line names it. `--chieftain-skin=<tone>`, `--chieftain-face=<preset>` and `--chieftain-attire=<id>` set the Chieftain's look and the starter attire the same way |
 | `verify_chieftain_look` | `--out-dir=<absolute dir>` (required) writes the lineage look sheets at 12 m and head height, the in-play Chieftain in both views, the live portraits and the stock-and-live portrait sheet |
 | `verify_tribal_uniform` | `--out-dir=<absolute dir>` (required) writes the A/B gameplay, close and attire sheets |
+| `verify_custom_battles` | Needs an empty campaign slot (run-case's fresh data). `--out-dir=<absolute dir>` writes `01-title-custom-battle`, `02-placeholder-battle` and `03-battle-pause`. Pass marker `VERIFICATION PASSED (N checks)` |
 | `verify_o4b_pacing` | `--opening=guided`, `--through-day=N`, `--time-scale=N` |
 | `verify_time_harness` | `--time-scale=8` |
 | `benchmark_campaign_frames` | `--scenario=battle`, `battle-30`, `battle-off`, `wild-bands`, `--fixed-step`, `--warmup=N`, `--samples=N`; run with `-FixedFps 0 -DisableVsync` (or `-Realtime`) for frame times |
@@ -152,7 +154,7 @@ Every script in [scripts/tools](../scripts/tools/), by how it is used. Names dro
 | Gathering and scenery | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate`, `verify_world_economy` |
 | Chieftain and combat | `verify_chieftain_combat`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback`, `verify_combat_wounds`, `verify_npc_melee`, `verify_projectile_impacts`, `verify_first_person_pov`, `verify_equipment_system`, `verify_arena_trials` |
 | Caves | `verify_opening_cavern`, `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence` |
-| Campaign, saves and UI | `verify_campaign_save`, `verify_campaign_ui`, `verify_opening_tutorial` (valley start), `verify_perks_leveling`, `verify_overhaul_progression`, `verify_colony_upkeep`, `verify_diplomacy_leaders`, `verify_audio_system`, `verify_map_fog`, `verify_warband_rally` |
+| Campaign, saves and UI | `verify_campaign_save`, `verify_campaign_ui`, `verify_custom_battles`, `verify_opening_tutorial` (valley start), `verify_perks_leveling`, `verify_overhaul_progression`, `verify_colony_upkeep`, `verify_diplomacy_leaders`, `verify_audio_system`, `verify_map_fog`, `verify_warband_rally` |
 | Mounts and flight | `verify_mounted_units`, `verify_farming_taming`, `verify_flight`, `verify_flight_pov`, `verify_sky_scouts`, `verify_rival_mounts` |
 | World and simulation | `verify_world_systems`, `verify_travelling_groups`, `verify_distant_colonies`, `verify_raid_types`, `verify_o4b_pacing`, `verify_o4b_pressure`, `verify_overhaul_grounding` |
 | Living systems | `verify_living_tribe`, `verify_living_valley`, `verify_living_wilderness`, `verify_seasonal_festivals`, `verify_long_campaign` |

@@ -65,8 +65,19 @@ const WorldHistory = preload("res://scripts/core/world_history.gd")
 const WeatherSystem = preload("res://scripts/core/weather_system.gd")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
+const BattlePoints = preload("res://scripts/core/battle_points.gd")
 const CAMPAIGN_SAVE_PATH := "user://christ_fallow_save.json"
 const MAP_SIGHT_INTERVAL := 0.25
+const SESSION_CAMPAIGN := "campaign"
+const SESSION_CUSTOM_BATTLE := "custom_battle"
+const CUSTOM_BATTLE_HOUR := 12.0
+const CUSTOM_BATTLE_REFUSAL := "Custom battles are never saved, loaded or slept through."
+
+## "campaign" or "custom_battle" (B0). A custom battle never reads or writes campaign saves, and its
+## clock, raids, colony simulation, guide, daily reports, festivals and Chronicle stay off.
+var session_kind: String = SESSION_CAMPAIGN
+## The live custom battle's setup (cap, seed and both sides' armies), or {} outside one.
+var custom_battle: Dictionary = {}
 
 var game_active: bool = false
 var is_paused: bool = false
@@ -261,6 +272,9 @@ func _process(delta: float) -> void:
 	wound_visual_time += delta
 	_combat_music_timer = maxf(0.0, _combat_music_timer - delta)
 	_revolt_stagger_cd = maxf(0.0, _revolt_stagger_cd - delta)
+	if is_custom_battle():
+		_tick_custom_battle()
+		return
 	if is_world_held():
 		_tick_held_opening(delta)
 		return
@@ -335,6 +349,62 @@ func _tick_held_opening(delta: float) -> void:
 			_refresh_map_sight()
 	time_changed.emit(time_of_day, day_count, current_phase)
 	_sync_campaign_music()
+
+
+## Custom battles run no clock, Peace Buffer, raids, rival or band timers, colony simulation, guide,
+## landmarks, festivals or daily accounting. Only the battle's own combat runs.
+func _tick_custom_battle() -> void:
+	if map_exploration.enabled:
+		_map_sight_remaining -= get_process_delta_time()
+		if _map_sight_remaining <= 0.0:
+			_refresh_map_sight()
+	_sync_campaign_music()
+
+
+func is_custom_battle() -> bool:
+	return session_kind == SESSION_CUSTOM_BATTLE
+
+
+## Mounts a custom battle in the campaign scene that the caller has already added (CustomBattleSession).
+## B0 placeholder: the cleared Crown Ridges field holds only the player's Chieftain. Job 20 spawns the armies.
+func start_custom_battle(setup: Dictionary) -> bool:
+	if game_active:
+		push_log("Return to the title before starting a custom battle.", "warning")
+		return false
+	if not is_instance_valid(world_node) or not world_node.has_method("populate_custom_battle"):
+		push_log("The battlefield is unavailable.", "danger")
+		return false
+	if not _use_campaign_world():
+		return false
+	session_kind = SESSION_CUSTOM_BATTLE
+	custom_battle = setup.duplicate(true)
+	new_leader_profile = {}
+	initialize_new_campaign("Chieftain", "Custom Battle", int(setup.get("lineage", GameData.Lineage.CRAG_BORN)), false)
+	# The Chronicle and daily reports record nothing until the battle ends.
+	world_history.suspended = true
+	daily_report.suspended = true
+	tutorial_skipped = true
+	bandit_grace_remaining = 0.0
+	_grace_30s_warned = true
+	_grace_ended_announced = true
+	time_of_day = CUSTOM_BATTLE_HOUR
+	current_phase = get_schedule_phase(time_of_day)
+	campaign_seed = maxi(1, int(setup.get("seed", 1)) % WorldPlacement.MAX_SEED)
+	# Keeps the valley's Obsidian Cache out of the field; end_campaign() clears it again.
+	obsidian_cache_claimed = true
+	world_node.populate_custom_battle(valley_layout.camp_position(0))
+	_refresh_map_sight()
+	_start_pipeline_warmup()
+	if is_instance_valid(hud_controller):
+		hud_controller.activate_campaign()
+	time_changed.emit(time_of_day, day_count, current_phase)
+	_sync_campaign_music(0.8)
+	return true
+
+
+## Why an action is refused in the current session, or "" when it is allowed.
+func custom_battle_refusal() -> String:
+	return CUSTOM_BATTLE_REFUSAL if is_custom_battle() else ""
 
 
 func opening_cavern() -> Node:
@@ -496,6 +566,9 @@ var new_leader_profile: Dictionary = {}
 
 
 func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, layout_id: String = Layout.DEFAULT_ID, map_fog: bool = true, seed_value: int = 0, opening_cavern_start: bool = false, profile: Dictionary = {}) -> bool:
+	if is_custom_battle():
+		push_log("Return to the title before starting a campaign.", "warning")
+		return false
 	if not is_instance_valid(world_node) or not world_node.has_method("populate_new_world"):
 		push_log("The campaign world is unavailable.", "danger")
 		return false
@@ -891,6 +964,9 @@ func is_raining() -> bool:
 
 
 func sleep_until_dawn(autosave_path: String = "") -> Dictionary:
+	if is_custom_battle():
+		push_log(CUSTOM_BATTLE_REFUSAL, "warning")
+		return {"ok": false, "reason": CUSTOM_BATTLE_REFUSAL}
 	var res: Dictionary = DailyCycle.execute_sleep_transition(self, autosave_path)
 	if bool(res.get("ok", false)) and not daily_report.latest_report.is_empty():
 		daily_report_ready.emit(daily_report.latest_report)
@@ -1609,27 +1685,15 @@ func can_upgrade_tribesman_gear(unit: Node) -> Dictionary:
 	var tier: int = unit.gear_upgrade_tier + 1
 	if tier > 3:
 		return {"ok": false, "reason": "Gear is at the highest tier."}
-	var level: int = [2, 4, 7][tier - 1]
-	var rank: int = [1, 2, 4][tier - 1]
+	var level: int = BattlePoints.TIER_LEVELS[tier]
+	var rank: int = BattlePoints.TIER_RANKS[tier]
 	var costs: Dictionary = [
 		{"wood": 8, "stone": 5, "hide": 4},
 		{"wood": 6, "flint": 5, "bone": 6, "hide": 5},
 		{"flint": 10, "bone": 9, "hide": 8, "obsidian": 2},
 	][tier - 1]
-	var weapon_id := GameData.resolve_default_weapon_id(GameData.Role.WARRIOR, unit.warrior_class, false, false)
-	if unit.warrior_class == GameData.WarriorClass.BRUTE:
-		weapon_id = ["WOODEN_CLUB", "WAR_CLUB", "OBSIDIAN_CLEAVER"][tier - 1]
-	elif unit.warrior_class == GameData.WarriorClass.SPEARMAN and tier == 3:
-		weapon_id = "GREAT_SPEAR"
-	var shielded := GameData.resolve_offhand_id(weapon_id, "") == "HIDE_BUCKLER"
-	var kit := {
-		"equipped_weapon_id": weapon_id,
-		"equipped_offhand_id": ["WOOD_SHIELD", "HIDE_BUCKLER", "BONE_SHIELD"][tier - 1] if shielded else "NONE",
-		"equipped_head_id": ["NONE", "BONE_HELM", "OBSIDIAN_HELM"][tier - 1],
-		"equipped_armor_id": ["HIDE_TUNIC", "BONE_GUARD", "OBSIDIAN_PLATE"][tier - 1],
-		"equipped_legs_id": ["NONE", "HIDE_LEGGINGS", "OBSIDIAN_GREAVES"][tier - 1],
-		"equipped_feet_id": ["HIDE_WRAPS", "PELT_BOOTS", "RIDGE_STRIDERS"][tier - 1],
-	}
+	# The same kits are the Custom Battles presets T1-T3.
+	var kit := BattlePoints.tier_kit(int(unit.warrior_class), tier)
 	var reason := ""
 	if unit.unit_level < level and maxi(int(unit.melee_rank), int(unit.ranged_rank)) < rank:
 		reason = "Requires unit level %d or combat rank %d." % [level, rank]
@@ -1874,6 +1938,9 @@ func get_faction_military_power(faction_id: int) -> float:
 
 
 func trigger_conquest_if_eligible(target_faction_id: int, attacker_faction_id: int) -> void:
+	# Custom battles have no conquest; B5 (Job 20) owns their result.
+	if is_custom_battle():
+		return
 	DiplomacyConquestRules.trigger_conquest_if_eligible(self, target_faction_id, attacker_faction_id)
 
 
@@ -1894,6 +1961,8 @@ func resolve_conquest(target_faction_id: int, choice: String, recruit_unit_ids: 
 
 
 func check_victory_conditions() -> void:
+	if is_custom_battle():
+		return
 	DiplomacyConquestRules.check_victory_conditions(self)
 
 
@@ -1902,6 +1971,9 @@ func push_log(msg: String, severity: String = "info") -> void:
 
 
 func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
+	if is_custom_battle():
+		push_log(CUSTOM_BATTLE_REFUSAL, "warning")
+		return false
 	if is_instance_valid(raid_parley_cutscene):
 		push_log("Finish the raid parley before saving.", "warning")
 		return false
@@ -2057,6 +2129,9 @@ func read_campaign_save(path: String = CAMPAIGN_SAVE_PATH) -> Dictionary:
 
 
 func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
+	if is_custom_battle():
+		push_log(CUSTOM_BATTLE_REFUSAL, "warning")
+		return false
 	if is_instance_valid(raid_parley_cutscene):
 		return false
 	var result := read_campaign_save(path)
@@ -2273,6 +2348,13 @@ func end_campaign() -> void:
 	wild_band_units.clear()
 	wild_band_rig_requests.clear()
 	wild_band_ledger.clear()
+	session_kind = SESSION_CAMPAIGN
+	custom_battle = {}
+	tutorial_skipped = false
+	bandit_grace_remaining = 0.0
+	time_of_day = 7.5
+	day_count = 1
+	current_phase = GameData.SchedulePhase.DAY_WORK
 	world_node = null
 	units_container = null
 	buildings_container = null

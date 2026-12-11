@@ -15,9 +15,12 @@ var _events: Array[String] = []
 var latest_report: Dictionary = {}
 var history: Array[Dictionary] = []
 const MAX_HISTORY := 14
+## True during a custom battle (B0): no gains, spends or events are recorded. reset() clears it.
+var suspended := false
 
 
 func reset() -> void:
+	suspended = false
 	_ledgers.clear()
 	_events.clear()
 	latest_report.clear()
@@ -38,7 +41,7 @@ func _ensure_faction(fid: int) -> Dictionary:
 
 
 func record_gain(fid: int, res_key: String, amount: float, provenance: String = PROVENANCE_PRODUCTION) -> void:
-	if amount <= 0.0 or not (res_key in TRACKED_RESOURCES):
+	if suspended or amount <= 0.0 or not (res_key in TRACKED_RESOURCES):
 		return
 	var entry: Dictionary = _ensure_faction(fid)
 	if provenance == PROVENANCE_PRODUCTION:
@@ -48,14 +51,14 @@ func record_gain(fid: int, res_key: String, amount: float, provenance: String = 
 
 
 func record_spend(fid: int, res_key: String, amount: float) -> void:
-	if amount <= 0.0 or not (res_key in TRACKED_RESOURCES):
+	if suspended or amount <= 0.0 or not (res_key in TRACKED_RESOURCES):
 		return
 	var entry: Dictionary = _ensure_faction(fid)
 	entry["consumed"][res_key] = float(entry["consumed"][res_key]) + amount
 
 
 func record_event(summary: String) -> void:
-	if summary.is_empty():
+	if suspended or summary.is_empty():
 		return
 	_events.append(summary)
 	if _events.size() > 24:

@@ -18,6 +18,8 @@ var _confirmation_from_pause := false
 var _pause_status: Label
 var _pause_resume: Button
 var _pause_checkpoint: Button
+var _pause_save: Button
+var _pause_load: Button
 var _conquest_first_choice: Button
 var _results_action: Button
 
@@ -136,8 +138,8 @@ func _build_pause_screen() -> void:
 	_pause_screen.setup("Campaign Paused", Vector2(530, 495))
 	_pause_screen.hide()
 	_pause_resume = _pause_action("Resume Campaign", toggle_pause, &"PrimaryButton")
-	_pause_action("Save Campaign   F9", save_campaign)
-	_pause_action("Load Campaign", _confirm_load)
+	_pause_save = _pause_action("Save Campaign   F9", save_campaign)
+	_pause_load = _pause_action("Load Campaign", _confirm_load)
 	_pause_checkpoint = _pause_action("Return to Last Checkpoint", return_to_checkpoint)
 	_pause_checkpoint.hide()
 	_pause_action("Settings", _open_settings)
@@ -694,5 +696,8 @@ func toggle_pause() -> void:
 		_pause_status.text = ""
 		var cavern: Node = GameState.opening_cavern()
 		_pause_checkpoint.visible = cavern != null and cavern.is_active()
+		# Custom battles (B0) never save or load; GameState refuses the F9 and F10 routes too.
+		_pause_save.disabled = GameState.is_custom_battle()
+		_pause_load.disabled = GameState.is_custom_battle()
 		_pause_screen.show()
 		_pause_resume.grab_focus()

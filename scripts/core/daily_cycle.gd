@@ -107,6 +107,8 @@ static func find_sleep_spot(state: Node, from_pos: Vector3) -> Dictionary:
 static func can_sleep_now(state: Node) -> String:
 	if state == null or not state.game_active or state.campaign_finished:
 		return "Campaign not active."
+	if state.has_method("custom_battle_refusal") and not str(state.custom_battle_refusal()).is_empty():
+		return str(state.custom_battle_refusal())
 	if state.is_arena_bout_active():
 		return "Finish the Trial Arena bout before sleeping."
 	if not state._conquest_pending_factions.is_empty():

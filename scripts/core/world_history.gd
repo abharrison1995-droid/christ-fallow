@@ -5,14 +5,17 @@ extends RefCounted
 const MAX_ENTRIES := 80
 
 var entries: Array[Dictionary] = []
+## True during a custom battle (B0): nothing is recorded. reset() clears it.
+var suspended := false
 
 
 func reset() -> void:
 	entries.clear()
+	suspended = false
 
 
 func record(day: int, kind: String, summary: String) -> void:
-	if summary.is_empty():
+	if summary.is_empty() or suspended:
 		return
 	entries.append({"day": maxi(1, day), "kind": kind, "summary": summary})
 	if kind == "festival" or kind == "consecration":

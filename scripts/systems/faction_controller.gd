@@ -222,7 +222,8 @@ func upgrade_stone_age_tier() -> bool:
 func _process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return
-	if faction_id == 0 or GameState.is_world_held():
+	# Custom battles run no rival economy, raids or feral spawns; Job 20 drives the CPU side itself.
+	if faction_id == 0 or GameState.is_world_held() or GameState.is_custom_battle():
 		return
 	if not GameState.factions.has(faction_id) or GameState.factions[faction_id]["is_defeated"]:
 		return

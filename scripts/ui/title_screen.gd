@@ -6,6 +6,7 @@ const Awakening = preload("res://scripts/ui/awakening_screen.gd")
 const Settings = preload("res://scripts/ui/settings_screen.gd")
 const Embers = preload("res://scripts/ui/title_embers.gd")
 const CampaignSession = preload("res://scripts/systems/campaign_session.gd")
+const CustomBattleSession = preload("res://scripts/systems/custom_battle_session.gd")
 const ART := "res://assets/ui/title_mammoth.png"
 
 var _title: Control
@@ -15,6 +16,8 @@ var _buttons: VBoxContainer
 var _start: Button
 var _continue: Button
 var _new_game: Button
+var _custom_battle: Button
+var _battle_session: Node
 var _save_hint: Label
 var _status: Label
 var _page: Control
@@ -44,6 +47,9 @@ func _ready() -> void:
 	_session = CampaignSession.new()
 	_session.title_restored.connect(_return_to_title)
 	add_child(_session)
+	_battle_session = CustomBattleSession.new()
+	_battle_session.title_restored.connect(_return_to_title)
+	add_child(_battle_session)
 	get_tree().auto_accept_quit = false
 	_build_title()
 	_show_start()
@@ -177,6 +183,7 @@ func _build_title() -> void:
 	_continue = _menu_button("Continue", func(): _begin_campaign(true), _buttons)
 	_new_game = _menu_button("New Game", _show_awakening, _buttons)
 	_menu_button("Load Game", _show_load, _buttons)
+	_custom_battle = _menu_button("Custom Battle", _begin_custom_battle, _buttons)
 	_menu_button("Settings", _show_settings, _buttons)
 	_menu_button("Quit", _quit_game, _buttons)
 	_save_hint = Look.label("", &"QuietLabel", 14)
@@ -369,6 +376,30 @@ func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", 
 		_status.text = "The campaign could not be loaded. Open Load Game for details." if load_saved else "Crown Ridges could not be prepared. Start New Game to retry."
 		return
 	# Keep the loading status up while the first frames build the world's render pipelines.
+	while GameState.is_pipeline_warmup_pending():
+		await get_tree().process_frame
+	_title.hide()
+	_launching = false
+
+
+## Custom Battles (B0): mounts the battle session. It never reads or writes the campaign save.
+func _begin_custom_battle(setup: Dictionary = {}) -> void:
+	if _launching or _quitting:
+		return
+	_launching = true
+	if is_instance_valid(_page):
+		_close_page()
+	_buttons.hide()
+	_status.text = "Clearing the battlefield…"
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if _quitting:
+		return
+	if not await _battle_session.launch(setup):
+		_launching = false
+		_show_main_menu()
+		_status.text = "The battlefield could not be prepared. Choose Custom Battle to retry."
+		return
 	while GameState.is_pipeline_warmup_pending():
 		await get_tree().process_frame
 	_title.hide()

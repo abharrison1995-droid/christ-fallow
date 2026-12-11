@@ -561,6 +561,29 @@ func populate_new_world() -> void:
 	GameState.rebuild_spatial_systems()
 
 
+## Custom battles (B0 placeholder): the Crown Ridges terrain with population skipped, and only the
+## player's free Chieftain at the field's centre. Job 20 clears the field and spawns both armies.
+func populate_custom_battle(center: Vector3) -> Node3D:
+	if is_instance_valid(cave_expedition):
+		cave_expedition.reset()
+	if is_instance_valid(opening_cavern):
+		opening_cavern.reset()
+	_ensure_terrain(center)
+	sync_obsidian_cache()
+	if is_instance_valid(GameState.player_controller):
+		GameState.player_controller.attach_leader(null)
+	_clear_dynamic_world()
+	load(RIG_SCRIPT).warm_gear()
+	_create_faction_controllers()
+	var f0: Dictionary = GameState.factions[0]
+	var leader: Node3D = GameState.faction_controllers[0].spawn_colonist(center, f0["primary_lineage"], GameData.Gender.MALE,
+		GameData.Role.WARRIOR, true, false, false, f0["leader_name"], "", {})
+	if GameState.player_controller != null:
+		GameState.player_controller.setup(leader)
+	GameState.rebuild_spatial_systems()
+	return leader
+
+
 func _clear_containers(containers: Array) -> void:
 	for container in containers:
 		if container != null:

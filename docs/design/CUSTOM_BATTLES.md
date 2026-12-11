@@ -74,3 +74,24 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 **B5 — Results and rematch.** Casualties, survivors and KOs. Rematch runs the same armies with the same seed. Back to the builder, or to the title.
 
 **B6 — Cap benchmark.** Add custom-battle caps to `benchmark_campaign_frames.gd`, then set the default and maximum cap from measured frame times. Make no promises about size in advance.
+
+## B0–B2 as built (Job 19)
+
+[Job 19 review](../reviews/JOB_19_BATTLES_CORE_REVIEW.md) has the cost table, the fill proof and the verification.
+
+**B0, the session.**
+- `GameState.session_kind` is `"campaign"` or `"custom_battle"`, with `custom_battle` holding the setup (cap, seed, both random-filled armies). `start_custom_battle()` sets them; `end_campaign()` puts back the campaign session.
+- `save_game()`, `load_game()`, `sleep_until_dawn()` (and so its autosave) and `start_new_campaign()` refuse first, with the event-log line "Custom battles are never saved, loaded or slept through." `DailyCycle.can_sleep_now()` gives the same reason at a bed. F9, F10 and the Pause menu go through these calls; the Pause menu's Save and Load buttons are disabled too.
+- `GameState._process()` runs only map sight and music in a battle, so the clock (held at 12:00), midnight, raids, the Peace Buffer, colony simulation, travelling groups and festivals never tick. `FactionController` skips rival AI. The guide is skipped, `WorldHistory.suspended` and `DailyReport.suspended` drop records, and conquest and victory checks return early.
+- `CustomBattleSession` (`scripts/systems/custom_battle_session.gd`) mirrors `CampaignSession`: it mounts `scenes/main.tscn`, calls `start_custom_battle()` and tears down on `title_requested`. The title lists **Custom Battle** between Load Game and Settings.
+- The placeholder field: `world_generator.populate_custom_battle()` loads the Crown Ridges terrain around camp 0 and spawns only the player's Chieftain, with no wildlife, wanderers, bands, sites or rivals. A ledger card names both armies and their spend, and the campaign objective bar is hidden.
+
+**B1, points.** `scripts/core/battle_points.gd`, pure static, no `class_name`.
+- Unit cost = round to 5 of (class base × (100% + 10% a level above 1 + 10% a rank)) + the six slots' gear costs. Gear cost is the item's crafting recipe weighted by material (obsidian 8, bone 2, hide and flint 1.5, wood, stone and food 1), rounded to 5 with a minimum of 5. The torch, fists and uncraftable rival gear are not for sale.
+- A warrior's weapon must be his class's or the classless Wooden Club; two-handed weapons take no off-hand.
+- Presets `<CLASS>_T0`–`T3`: T0 is level 1 with the class's default weapon and off-hand; T1–T3 are levels 2/4/7, ranks 1/2/4 and exactly the tribesman upgrade kits, which `GameState.can_upgrade_tribesman_gear()` now reads from `BattlePoints.tier_kit()`.
+- The basic Chieftain (level 1, Great-Spear and Hide Buckler) is free. Levels cost 40 × the factor's excess, and only slots changed from the basic kit pay.
+
+**B2, random fill.** `scripts/core/battle_fill.gd`: a bounded knapsack in 5-point steps over the roster, a Chieftain tier and at most 30 warriors. A layered DP counts armies per (warriors, spend) with saturation at 2; the best spend is the largest reachable one. A seeded walk back through the layers picks uniformly among the valid moves, so every optimal army can come up. `reroll()` takes the next seed and leaves the previous army's walk at a random branch point, so it always differs when another optimal army exists. Results carry `spent`, `remaining`, `counts`, the Chieftain tier and `alternatives`, and `summary()` gives "Spent 600 of 600 · 0 left".
+
+**Left for Job 20:** the builder UI (manual picks, the CPU side, the Chieftain choice), spawning both armies and the CPU Chieftain, formations, the AI and CPU vs CPU.
