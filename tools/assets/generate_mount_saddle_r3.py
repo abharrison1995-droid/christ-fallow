@@ -1,4 +1,4 @@
-"""Phase 6R R3 (Job 17): a body-fitted ground-mount saddle, authored against the animal's own mesh.
+"""Phase 6R R3/R4 (Jobs 17/18): a body-fitted ground-mount saddle, authored against the animal's own mesh.
 
 The saddle is built in the animal's rest pose. Every band is cut from the body itself (a bmesh bisect of the
 skinned mesh at rest), so the pad, the skirts and the girth follow the coat instead of floating off it:
@@ -8,9 +8,13 @@ skinned mesh at rest), so the pad, the skirts and the girth follow the coat inst
 - a leather girth that rings the barrel ahead of the seat, under the belly and back up.
 
 The export is in the saddle's own frame: the origin is the point `refresh_saddle` puts the saddle at (the seat
-anchor 8 cm down the Body bone, read from capture_r3_sample.gd's `R3 SADDLE ... skeleton_origin=` line, given here
-in Godot skeleton space). The material names stay `Mat_Leather`, `Mat_Wood` and `Mat_SaddleFelt`, so nothing in the
-game changes but the file. R4 runs it once per ground mount with that mount's mesh and origin.
+anchor lowered by 8 cm in the animal model's rest frame). All three saddles use the Deer's Mat_Leather,
+Mat_Wood and Mat_SaddleFelt. Use the unanimated Body for Boar. For Triceratops, undo the pivot's half-turn
+on the Seat marker.
+
+R4 arguments from the project root (Blender 4.5.3, one invocation per line after --):
+  assets/models/wildlife/tusked_boar.glb TuskedBoarMesh assets/models/gear/mounts/saddle_boar.glb 0 1.41 0.15 --name saddle_boar
+  assets/models/wildlife/triceratops_ochrefrill.glb TriceratopsMesh assets/models/gear/mounts/saddle_triceratops.glb 0 1.74 0.22 --name saddle_triceratops
 
   blender.exe --background --factory-startup --python tools/assets/generate_mount_saddle_r3.py -- \
       <animal.glb> <body_mesh_name> <out.glb> <godot_origin_x> <godot_origin_y> <godot_origin_z> [--name saddle_deer]
@@ -20,6 +24,7 @@ from __future__ import annotations
 
 import math
 import sys
+from dataclasses import dataclass
 
 import bmesh
 import bpy
@@ -30,15 +35,32 @@ FELT = (0.26, 0.058, 0.014, 1.0)    # ochre-red woven blanket, reads against a b
 LEATHER = (0.074, 0.025, 0.0085, 1.0)  # dark tanned hide
 WOOD = (0.26, 0.12, 0.034, 1.0)     # paler worked wood, so the pommel and cantle read
 
-ARC_POINTS = 9          # points across the back, flank to flank
-PAD_ROWS = 6            # rows along the back
-PAD_DROP = 0.24         # how far down the flanks the pad hangs (m below the top of the back)
-PAD_SPAN = (-0.30, 0.24)  # along the spine, behind (-) and ahead (+) of the origin
+
+@dataclass(frozen=True)
+class Fit:
+    pad_span: tuple[float, float]  # along the spine, behind (-) and ahead (+) of the origin
+    pad_drop: float
+    girth_ahead: float
+    girth_width: float
+    arc_points: int = 13
+    ring_points: int = 32
+    seat_points: int = 11
+    skirt_extra: float = 0.0
+
+
+DEER = Fit((-0.30, 0.24), 0.24, 0.17, 0.055, 9, 16, 7)
+# Ring counts keep the band clear of the faceted barrel at both edges.
+FITS = {
+    "saddle_deer": DEER,
+    "saddle_boar": Fit((-0.34, 0.29), 0.32, 0.20, 0.065),
+    # The fixed Seat marker does not follow the breathing flanks. Thicken only
+    # the outer felt at the shoulders, leaving the leather seat height alone.
+    "saddle_triceratops": Fit((-0.44, 0.42), 0.50, 0.29, 0.09, arc_points=23,
+                              ring_points=52, skirt_extra=0.024),
+}
+PAD_ROWS = 6
 SEAT_DROP = 0.11
 SEAT_SPAN = (-0.20, 0.14)
-GIRTH_AHEAD = 0.17      # the girth's distance ahead of the origin, just behind the forelegs
-GIRTH_WIDTH = 0.055
-RING_POINTS = 16
 
 
 def _args():
@@ -103,9 +125,9 @@ def _centroid(hull):
     return (sum(p[0] for p in hull) / len(hull), sum(p[1] for p in hull) / len(hull))
 
 
-def _ray(hull, angle: float, offset: float):
+def _ray(section, angle: float, offset: float):
     """Where a ray from the section's centre at `angle` (0 = straight up, + = towards +x) leaves the hull, pushed out."""
-    cx, cz = _centroid(hull)
+    hull, (cx, cz) = section
     d = (math.sin(angle), math.cos(angle))
     best = None
     for i in range(len(hull)):
@@ -123,20 +145,24 @@ def _ray(hull, angle: float, offset: float):
     return cx + d[0] * (best + offset), cz + d[1] * (best + offset)
 
 
-def _drape(hull, drop: float, offset: float, count: int):
+def _drape(section, drop: float, offset: float, count: int, skirt_extra=0.0):
     """`count` points over the top of the section, flank to flank, down to `drop` below its highest point."""
-    top = max(p[1] for p in hull)
-    cx, cz = _centroid(hull)
+    top = max(p[1] for p in section[0])
     # Find the angle at which the outline falls to top - drop on the +x side.
     lo, hi = 0.0, math.pi
     for _ in range(40):
         mid = (lo + hi) * 0.5
-        if _ray(hull, mid, 0.0)[1] > top - drop:
+        if _ray(section, mid, 0.0)[1] > top - drop:
             lo = mid
         else:
             hi = mid
     limit = lo
-    return [_ray(hull, -limit + 2.0 * limit * i / (count - 1), offset) for i in range(count)]
+    points = []
+    for i in range(count):
+        angle = -limit + 2.0 * limit * i / (count - 1)
+        thickness = offset + skirt_extra * min(1.0, (angle / 0.85) ** 2)
+        points.append(_ray(section, angle, thickness))
+    return points
 
 
 class Builder:
@@ -179,28 +205,41 @@ def _row(points, y, origin):
 
 def build(glb, mesh_name, out, origin, name):
     bm = _rest_mesh(glb, mesh_name)
+    fit = FITS.get(name, DEER)
     builder = Builder()
+
+    def section(y):
+        hull = _section(bm, y)
+        if fit is DEER:
+            return hull, _centroid(hull)
+        # Extra cut vertices on one side bias the vertex average. Centre the rays
+        # on the spine and ignore the legs below the rear corners of the skirt.
+        top = max(z for x, z in hull)
+        centre = top - min((top - min(z for x, z in hull)) / 2, max(x for x, z in hull))
+        return hull, (0.0, centre)
+
     felt, leather, wood = 0, 1, 2
 
-    def drape_rows(span, drop, offset, count, rows):
+    def drape_rows(span, drop, offset, count, rows, skirt_extra=0.0):
         out_rows = []
         for r in range(rows):
             y = origin.y + span[0] + (span[1] - span[0]) * r / (rows - 1)
             # The skirt rounds off at the front and back corners.
             edge = 1.0 - 0.35 * abs(2.0 * r / (rows - 1) - 1.0) ** 3
-            out_rows.append(_row(_drape(_section(bm, y), drop * edge, offset, count), y, origin))
+            out_rows.append(_row(_drape(section(y), drop * edge, offset, count, skirt_extra), y, origin))
         return out_rows
 
-    # Felt pad: a 2.5 cm slab draped over the back and down the flanks.
-    builder.slab(drape_rows(PAD_SPAN, PAD_DROP, 0.030, ARC_POINTS, PAD_ROWS),
-                 drape_rows(PAD_SPAN, PAD_DROP, 0.006, ARC_POINTS, PAD_ROWS), felt)
+    # Felt pad: 24 mm at the spine, with extra clearance on the Triceratops flanks.
+    builder.slab(drape_rows(fit.pad_span, fit.pad_drop, 0.030, fit.arc_points, PAD_ROWS, fit.skirt_extra),
+                 drape_rows(fit.pad_span, fit.pad_drop, 0.006, fit.arc_points, PAD_ROWS), felt)
     # Leather seat on the pad.
-    builder.slab(drape_rows(SEAT_SPAN, SEAT_DROP, 0.058, 7, 4), drape_rows(SEAT_SPAN, SEAT_DROP, 0.031, 7, 4), leather)
+    builder.slab(drape_rows(SEAT_SPAN, SEAT_DROP, 0.058, fit.seat_points, 4),
+                 drape_rows(SEAT_SPAN, SEAT_DROP, 0.031, fit.seat_points, 4), leather)
 
     # Pommel and cantle: wooden arches rising from the seat's front and back edges.
     for y_off, rise, thick in ((SEAT_SPAN[1] - 0.015, 0.055, 0.03), (SEAT_SPAN[0] + 0.02, 0.085, 0.034)):
         y = origin.y + y_off
-        base = _drape(_section(bm, y), SEAT_DROP * 0.7, 0.058, 5)
+        base = _drape(section(y), SEAT_DROP * 0.7, 0.058, 5)
         top = [(x, z + rise * (1.0 - (2.0 * i / 4 - 1.0) ** 2) + 0.012) for i, (x, z) in enumerate(base)]
         rows_out = [_row(base, y + thick * 0.5, origin), _row(top, y + thick * 0.5, origin)]
         rows_in = [_row(base, y - thick * 0.5, origin), _row(top, y - thick * 0.5, origin)]
@@ -213,13 +252,13 @@ def build(glb, mesh_name, out, origin, name):
 
     # Girth: a leather band right round the barrel, 1.2 cm proud of the coat, closed by its two edge lips.
     def ring(y, offset):
-        hull = _section(bm, y)
+        outline = section(y)
         return [Vector((x, y, z)) - origin for x, z in
-                (_ray(hull, math.tau * i / RING_POINTS, offset) for i in range(RING_POINTS + 1))]
+                (_ray(outline, math.tau * i / fit.ring_points, offset) for i in range(fit.ring_points + 1))]
 
-    gy = origin.y + GIRTH_AHEAD
-    front_out, back_out = ring(gy + GIRTH_WIDTH * 0.5, 0.012), ring(gy - GIRTH_WIDTH * 0.5, 0.012)
-    front_in, back_in = ring(gy + GIRTH_WIDTH * 0.5, 0.0), ring(gy - GIRTH_WIDTH * 0.5, 0.0)
+    gy = origin.y + fit.girth_ahead
+    front_out, back_out = ring(gy + fit.girth_width * 0.5, 0.012), ring(gy - fit.girth_width * 0.5, 0.012)
+    front_in, back_in = ring(gy + fit.girth_width * 0.5, 0.0), ring(gy - fit.girth_width * 0.5, 0.0)
     builder.sheet([back_out, front_out], leather)
     builder.sheet([front_in, front_out][::-1], leather)
     builder.sheet([back_out, back_in][::-1], leather)
