@@ -15,6 +15,9 @@ const SAFE_OFFSETS := [Vector3.ZERO, Vector3(0, 0, 2.5), Vector3(3.5, 0, 0), Vec
 ## Moves the Chieftain to `at`, stops travel, attacks and foot mobility, and snaps the camera after it. A finite `face_yaw`
 ## turns the leader and the camera to that yaw.
 static func teleport(leader: Node3D, at: Vector3, controller: Node, face_yaw: float = INF) -> void:
+	# Never reset another actor's view or attack on an interior transition.
+	if controller != null and is_instance_valid(controller.leader_unit) and controller.leader_unit != leader:
+		controller = null
 	if controller != null:
 		controller._stop_auto_travel("cave transition")
 		controller.interrupt_leader_attack()

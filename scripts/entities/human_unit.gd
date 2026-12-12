@@ -1484,7 +1484,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	release_family_carry()
 	_npc_melee_swing = null
 	_ragdoll_requested = violent_death and _skinned_trial != null \
-		and HumanRagdoll.is_near_detail_source(self, GameState.get_faction_leader(0))
+		and HumanRagdoll.is_near_detail_source(self, GameState.nearest_player(global_position))
 	if airborne:
 		Flight.drop_body(self)
 	if bonded_mount_id > 0:
@@ -2258,7 +2258,7 @@ func _clamp_to_world_bounds() -> void:
 		return
 	# Cave knockback uses the chamber's physics and the expedition's recovery bounds.
 	if is_player_controlled and is_leader:
-		var cave: Node = GameState.active_interior()
+		var cave: Node = GameState.interior_at(global_position)
 		if cave != null and cave.is_active():
 			return
 	global_position = Vector3(clampf(point.x, -extent, extent), point.y, clampf(point.z, -extent, extent))

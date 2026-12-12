@@ -236,7 +236,12 @@ func _landmark(site: Dictionary, layout: RefCounted, effect: String = "", contai
 
 
 func visit_landmarks(state: Node, delta: float) -> void:
-	var leader: Node3D = state.get_faction_leader(0)
+	_visit_at(state, state.get_faction_leader(0), delta)
+	if state.second_player_id() > 0:
+		_visit_at(state, state.commander(2), delta)
+
+
+func _visit_at(state: Node, leader: Node3D, delta: float) -> void:
 	if not is_instance_valid(leader) or leader.is_dead or leader.is_wounded or leader.is_arena_combatant:
 		return
 	var pos := leader.global_position

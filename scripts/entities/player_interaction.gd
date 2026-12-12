@@ -393,6 +393,7 @@ static func get_active_interact_target(p) -> Dictionary:
 
 
 static func try_interact_or_harvest(p) -> void:
+	var local: bool = p == GameState.player_controller
 	var fp_viewmodel: FirstPersonViewmodel = p._fp_viewmodel if is_instance_valid(p._fp_viewmodel) else null
 	var is_build_mode: bool = p.is_build_mode
 	var is_first_person: bool = p.is_first_person
@@ -416,17 +417,17 @@ static func try_interact_or_harvest(p) -> void:
 			return
 		if cave.try_interact_outside(leader_unit, p):
 			return
-	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
+	if not is_build_mode and not is_spectating_arena and local and is_instance_valid(GameState.hud_controller):
 		var bench := GameState.nearby_weapon_bench(leader_unit)
 		if bench != null:
 			GameState.hud_controller.open_weapon_bench_drawer(bench)
 			update_weapon_bench_prompt(p, null)
 			return
 	var arena := ArenaRules.get_arena_building(GameState)
-	if is_instance_valid(arena) and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
+	if is_instance_valid(arena) and local and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
 		GameState.hud_controller.open_arena_drawer()
 		return
-	if is_instance_valid(GameState.hud_controller):
+	if local and is_instance_valid(GameState.hud_controller):
 		for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, 6.5):
 			if int(b.get("faction_id")) == 0 and b.get("building_type") == "OUTPOST" and b.get("is_constructed") == true and b.get("is_destroyed") != true:
 				GameState.hud_controller.open_outposts_drawer()
@@ -439,13 +440,13 @@ static func try_interact_or_harvest(p) -> void:
 			GameData.OBSIDIAN_CACHE_FLINT, GameData.OBSIDIAN_CACHE_STONE,
 		], Color(0.86, 0.78, 0.57), 0.95)
 		return
-	if not is_build_mode and not is_spectating_arena and is_instance_valid(GameState.hud_controller):
+	if not is_build_mode and not is_spectating_arena and local and is_instance_valid(GameState.hud_controller):
 		if GameState.can_interact_with_festival(leader_unit) and GameState.hud_controller.begin_festival_ceremony():
 			return
 		if GameState.hud_controller.try_shrine_interaction(leader_unit):
 			return
 	var representative := GameState.nearby_rival_leader(leader_unit.global_position)
-	if representative != null and is_instance_valid(GameState.hud_controller):
+	if representative != null and local and is_instance_valid(GameState.hud_controller):
 		var other: int = representative.faction_id
 		GameState.award_milestone_xp(0, "contact:%d" % other, 36.0, "First contact")
 		GameState.award_milestone_xp(other, "contact:0", 36.0, "First contact")
@@ -603,7 +604,7 @@ static func try_interact_or_harvest(p) -> void:
 			return
 
 	# 3. Evening / Night Sleep at Sleeping Hut or Campfire bedroll (O14A)
-	if daily_cycle_script != null:
+	if local and daily_cycle_script != null:
 		var evening_spot: Dictionary = daily_cycle_script.find_sleep_spot(GameState, leader_unit.global_position)
 		if not evening_spot.is_empty():
 			var sleep_err: String = daily_cycle_script.can_sleep_now(GameState)

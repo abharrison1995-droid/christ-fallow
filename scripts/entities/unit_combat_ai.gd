@@ -48,7 +48,7 @@ static func _play_sfx_3d(cue: String, pos: Vector3, pitch_jitter: float = 0.08, 
 static func process_wild_wanderer(u: Node, delta: float) -> void:
 	var pos: Vector3 = u.global_position
 	var band_member: bool = not str(u.band_id).is_empty()
-	var leader := GameState.get_faction_leader(0) as Node3D
+	var leader := GameState.nearest_player(pos)
 	var disposition := WildBands.disposition(GameState, u)
 
 	if band_member and disposition == "hostile":
@@ -63,7 +63,7 @@ static func process_wild_wanderer(u: Node, delta: float) -> void:
 	elif not band_member and u.feral_state == "hostile":
 		var target := u._self_defense_target as Node3D
 		if not is_instance_valid(target) or target.get("is_dead") == true or target.get("is_wounded") == true:
-			if pos.distance_squared_to(GameState.get_faction_world_anchor(0)) <= 22.0 ** 2:
+			if leader != null and pos.distance_squared_to(GameState.actor_focus(leader)) <= 22.0 ** 2:
 				target = leader
 		if is_instance_valid(target) and target.get("is_dead") != true and target.get("is_wounded") != true \
 				and pos.distance_squared_to(target.global_position) <= 28.0 ** 2:
@@ -74,7 +74,7 @@ static func process_wild_wanderer(u: Node, delta: float) -> void:
 		u.feral_state = "wary"
 
 	if is_instance_valid(leader) and leader.get("is_dead") != true and disposition != "hostile":
-		var anchor := GameState.get_faction_world_anchor(0)
+		var anchor := GameState.actor_focus(leader)
 		var distance := pos.distance_to(anchor)
 		if disposition == "friendly":
 			if WildActivity.greet(u, anchor, distance, delta):
@@ -101,8 +101,8 @@ static func process_captive_feral(u: Node, _delta: float) -> void:
 	else:
 		u_body.velocity.x = 0.0
 		u_body.velocity.z = 0.0
-		var p_leader: Node = GameState.get_faction_leader(0)
-		var player_anchor := GameState.get_faction_world_anchor(0)
+		var p_leader := GameState.nearest_player(u3d.global_position)
+		var player_anchor := GameState.actor_focus(p_leader) if p_leader != null else Vector3.ZERO
 		if is_instance_valid(p_leader) and u3d.global_position.distance_to(player_anchor) <= 8.0:
 			u._face_point(player_anchor)
 
@@ -316,13 +316,13 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 				if b_target != null and (not is_ranged_unit or fire_will):
 					engage_building(u, b_target)
 				elif p_leader != null:
-					u._follow_point(GameState.get_faction_world_anchor(0) if u.commander_slot == 1 else p_leader.global_position, 4.5)
+					u._follow_point(GameState.actor_focus(p_leader), 4.5)
 		_: # FOLLOW
 			if enemy != null and (fire_will or u_pos.distance_to((enemy as Node3D).global_position) < 8.0):
 				engage_target(u, enemy)
 			elif p_leader != null:
 				if not u._mounted or not _follow_in_wedge(u, p_leader, eff_speed):
-					u._follow_point(GameState.get_faction_world_anchor(0) if u.commander_slot == 1 else p_leader.global_position, 4.5)
+					u._follow_point(GameState.actor_focus(p_leader), 4.5)
 			else:
 				u._patrol_around(camp, 7.0, delta)
 

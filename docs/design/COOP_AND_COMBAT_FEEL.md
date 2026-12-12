@@ -86,6 +86,8 @@ Each commander owns a separate command context for selection, rider formation, R
 - **Remote input:** add a remote-input controller on the host for P2.
 - **Acceptance:** S, with solo behaviour unchanged across the full Forward+ regression set.
 
+**N2 cloud checkpoint (Job 24).** The host routes inputs through GameState for the bound character. `RemoteInputController` reuses the on-foot controller without registering as the host camera. Proximity, band streaming and solid physics cells include both actors. Interior location resolves by actor position. Hollow Jaw retains one expedition at a time and loans its torch to the entrant. Guest entry blocks saving until they exit because v5 describes a Chieftain expedition. Waking Hollow story transitions stay with the Chieftain. The world runs while a guest remains outside. See the [scope, test results and open work](../reviews/JOB_24_HOST_ACTIONS_REVIEW.md).
+
 **N3 — Isolated slice.**
 - **Scene:** one camp, one shared node, one warrior per player, with host-authoritative replication.
 - **Tests:**

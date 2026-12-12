@@ -425,7 +425,7 @@ func _input(event: InputEvent) -> void:
 			_bow_screen = event.position
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and _chieftain_combat.windup:
 		if _can_use_melee() and not _is_pointer_over_ui():
-			_release_directional_attack()
+			GameState.actor_attack(self, "release")
 		else:
 			_chieftain_combat.cancel()
 		get_viewport().set_input_as_handled()
@@ -462,14 +462,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					if is_build_mode:
 						exit_build_mode()
 					elif _layout_a and not _chieftain_combat.windup and not _chieftain_combat.guarding:
-						_try_throw_javelin()
+						GameState.actor_attack(self, "throw")
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			if _is_pointer_over_ui():
 				return
 			if is_build_mode:
 				_try_place_blueprint(mb.position)
 			elif not _layout_a or is_first_person or not _try_inspect_clicked_unit(mb.position):
-				_begin_directional_attack(mb.position)
+				GameState.actor_attack(self, "press", mb.position)
 
 	elif event is InputEventMouseMotion and (_chieftain_combat.windup or _chieftain_combat.guarding):
 		_chieftain_combat.move_mouse(event.relative)
@@ -505,7 +505,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif kc == Preferences.get_keybind("blessing") and not GameState.is_paused:
 			_try_god_blessing()
 		elif kc == Preferences.get_keybind("javelin") and not GameState.is_paused:
-			_try_throw_javelin()
+			GameState.actor_attack(self, "throw")
 		elif kc == Preferences.get_keybind("inspect") and not is_build_mode and not _layout_a:
 			if is_first_person:
 				_try_inspect_aimed_unit(true)
@@ -569,8 +569,7 @@ func _select_squad(w_class: int) -> void:
 
 func _issue_order(order: int) -> void:
 	if GameState.combat_command_system != null and leader_unit != null:
-		GameState.combat_command_system.issue_player_order(order)
-		GameState.note_awakening_order()
+		GameState.order_for_slot(GameState.actor_slot(leader_unit), order)
 
 
 func _is_pointer_over_ui() -> bool:
@@ -867,6 +866,10 @@ func _update_weapon_bench_prompt(leader: Node3D) -> void:
 
 
 ## The held movement keys as a direction relative to the camera.
+func _sprint_held() -> bool:
+	return Input.is_key_pressed(Preferences.get_keybind("sprint_gallop"))
+
+
 func _held_direction() -> Vector3:
 	var input_vec := Vector2.ZERO
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
@@ -1030,7 +1033,7 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 		spd *= float(cave.movement_multiplier(leader_unit.global_position))
 	elif is_instance_valid(GameState.world_node) and GameState.world_node.has_method("landmark_movement_multiplier"):
 		spd *= GameState.world_node.landmark_movement_multiplier(leader_unit)
-	var pace_key := allow_player_input and Input.is_key_pressed(Preferences.get_keybind("sprint_gallop"))
+	var pace_key := allow_player_input and _sprint_held()
 	var wants_gallop := false
 	var sprinting: bool = (not auto_moving and not is_mounted() and not leader_unit.is_staggered() and _dash_timer <= 0.0
 		and move_dir != Vector3.ZERO and pace_key and not _chieftain_combat.guarding
@@ -1205,7 +1208,7 @@ func _steer_around_solids(direction: Vector3, in_cave: bool) -> Vector3:
 
 ## The interior the chieftain is in (Waking Hollow or Hollow Jaw), else Hollow Jaw's inactive manager.
 func _cave_expedition() -> Node:
-	return GameState.active_interior()
+	return GameState.active_interior(leader_unit)
 
 
 func _update_blueprint_ghost() -> void:
@@ -1214,6 +1217,10 @@ func _update_blueprint_ghost() -> void:
 
 ## Places the blueprint at the clicked screen point, or where the ghost stands when none is given.
 func _try_place_blueprint(screen_pos: Vector2 = Vector2.INF) -> void:
+	GameState.actor_place(self, screen_pos)
+
+
+func resolve_placement(screen_pos: Vector2) -> void:
 	BuildMode._try_place_blueprint(self, screen_pos)
 
 
@@ -1745,6 +1752,10 @@ func _try_inspect_clicked_unit(screen_pos: Vector2, avoid_combat_targets: bool =
 
 
 func _try_interact_or_harvest() -> void:
+	GameState.actor_interact(self)
+
+
+func resolve_interaction() -> void:
 	PlayerInteraction.try_interact_or_harvest(self)
 
 

@@ -56,6 +56,7 @@ static var _live_nodes: Array = [] # [StaticBody3D, PackedFloat32Array record] f
 var _records: Dictionary = {} # Vector2i -> PackedFloat32Array
 var _bodies: Dictionary = {} # Vector2i -> StaticBody3D
 var _shapes: Dictionary = {} # quantized size key -> Shape3D
+var _guest_cell := Vector2i(2147483647, 2147483647)
 var _focus_cell := Vector2i(2147483647, 2147483647)
 var record_count := 0
 
@@ -131,20 +132,32 @@ func set_records(records: PackedFloat32Array) -> void:
 
 
 ## Keeps bodies built in the cells around `point`. Pass Vector3.INF to drop them all, as in a cave interior.
-func focus(point: Vector3) -> void:
+func focus(point: Vector3, guest: Vector3 = Vector3.INF) -> void:
+	if not point.is_finite():
+		point = guest
 	if not point.is_finite():
 		clear_bodies()
 		return
 	var center := cell_of(point.x, point.z)
-	if center == _focus_cell and not _bodies.is_empty():
+	var secondary := cell_of(guest.x, guest.z) if guest.is_finite() else center
+	if center == _focus_cell and secondary == _guest_cell and not _bodies.is_empty():
 		return
 	_focus_cell = center
+	_guest_cell = secondary
 	for cell: Vector2i in _bodies.keys():
+		if absi(cell.x - secondary.x) <= KEEP_CELLS and absi(cell.y - secondary.y) <= KEEP_CELLS:
+			continue
 		if absi(cell.x - center.x) > KEEP_CELLS or absi(cell.y - center.y) > KEEP_CELLS:
 			var body: StaticBody3D = _bodies[cell]
 			_bodies.erase(cell)
 			remove_child(body)
 			body.queue_free()
+	_stream_cells(center)
+	if secondary != center:
+		_stream_cells(secondary)
+
+
+func _stream_cells(center: Vector2i) -> void:
 	for z in range(center.y - STREAM_CELLS, center.y + STREAM_CELLS + 1):
 		for x in range(center.x - STREAM_CELLS, center.x + STREAM_CELLS + 1):
 			var cell := Vector2i(x, z)

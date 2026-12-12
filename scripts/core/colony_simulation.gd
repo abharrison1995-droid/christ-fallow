@@ -1343,7 +1343,7 @@ func _detail_sources(state: Node) -> Array[Vector3]:
 		sources.append(leader.global_position)
 	for u in state.get_faction_units(0, true):
 		# A scout in the air reveals the map without bringing colonies into detail.
-		if is_instance_valid(u) and (not u.airborne or u.is_leader):
+		if is_instance_valid(u) and (not u.airborne or u.is_leader or u.unit_id == state.second_player_id()):
 			sources.append((u as Node3D).global_position)
 	for tower in state.get_faction_buildings(0, "WATCHTOWER", true):
 		if is_instance_valid(tower):

@@ -187,7 +187,7 @@ static func try_swing_contact(p, target: Node3D, origin: Vector3, previous: Pack
 	elif rider != null and combat.hit_ids.has(rider.get_instance_id()):
 		return
 	var obstacle_mask := 1
-	var cave: Node = GameState.active_interior()
+	var cave: Node = GameState.interior_at(origin)
 	if combat.aerial and is_instance_valid(cave) and cave.is_cave_position(origin):
 		obstacle_mask |= 2
 	var query := PhysicsRayQueryParameters3D.create(origin, contact["point"], obstacle_mask, [leader_unit.get_rid()])

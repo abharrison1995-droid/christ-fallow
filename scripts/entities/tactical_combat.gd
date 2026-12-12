@@ -53,7 +53,7 @@ static func _popup(target: Node3D, text: String, col: Color, scale: float = 1.05
 		var now_ms := Time.get_ticks_msec()
 		if now_ms - _last_npc_popup_ms < 220:
 			return
-		var leader: Node3D = GameState.get_faction_leader(0) as Node3D
+		var leader := GameState.nearest_player(target.global_position)
 		if is_instance_valid(leader) and target.global_position.distance_squared_to(leader.global_position) > 16.0 * 16.0:
 			return
 		_last_npc_popup_ms = now_ms
@@ -70,6 +70,11 @@ static func _play_sfx(cue: String, pos: Vector3, pitch: float = 0.08, db: float 
 
 
 static func in_fidelity_radius(unit: Node3D, target: Node3D = null) -> bool:
+	var guest := GameState.commander(2)
+	if guest != null:
+		for actor in [unit, target]:
+			if is_instance_valid(actor) and guest.global_position.distance_squared_to(actor.global_position) <= FIDELITY_RADIUS_SQ:
+				return true
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	if not is_instance_valid(leader):
 		return true
@@ -88,7 +93,7 @@ static func can_start_mobility(unit: CharacterBody3D) -> bool:
 		and unit._npc_jumps == 0 and unit._npc_roll_remaining == 0.0 and unit._npc_air_attack_age < 0.0
 		and unit._npc_melee_swing == null and unit._ranged_aim_remaining <= 0.0 and unit._npc_guard_remaining <= 0.0
 		and unit._knockback_vel.length_squared() < 0.04 and unit.squad_order != GameData.SquadOrder.RETREAT
-		and Mobility.grounded(unit, GameState.active_interior(), GameState.get_overhaul_navigation()))
+		and Mobility.grounded(unit, GameState.interior_at(unit.global_position), GameState.get_overhaul_navigation()))
 
 
 static func roll_direction(unit: CharacterBody3D, threat: Node3D, travel: float, escape: Vector3 = Vector3.ZERO) -> Vector3:
@@ -109,7 +114,7 @@ static func mobility_destination_is_clear(unit: CharacterBody3D, destination: Ve
 		if Vector2(destination.x - center.x, destination.z - center.z).length() > ArenaRules.PIT_LEASH_RADIUS:
 			return false
 	var from := unit.global_position
-	var cave: Node = GameState.active_interior()
+	var cave: Node = GameState.interior_at(from)
 	if is_instance_valid(cave) and cave.is_cave_position(from):
 		return InteriorCommon.mobility_leg_is_clear(cave, from, destination)
 	var nav := GameState.get_overhaul_navigation()

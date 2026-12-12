@@ -205,7 +205,7 @@ static func offer_food(state: Node, feral: Node, rng_roll: float = -1.0) -> Dict
 		return {"ok": true, "joined": true, "hostile": false, "reason": "joined"}
 
 	feral.feral_state = "wary"
-	var leader: Node3D = state.get_faction_leader(0) as Node3D
+	var leader: Node3D = state.nearest_player(feral.global_position)
 	var crowded := leader != null and is_instance_valid(leader) \
 		and leader.global_position.distance_to((feral as Node3D).global_position) < FOOD_OFFER_CROWD_DIST
 	if rng_roll < 0.0 and crowded and int(feral.food_offer_count) == 1 and randf() < FOOD_OFFER_HOSTILE_CHANCE:

@@ -418,22 +418,107 @@ func opening_cavern() -> Node:
 	return cavern as Node if is_instance_valid(cavern) else null
 
 
+## Slot binding happens on the host. Actions never accept a client-supplied unit.
+func actor_slot(actor: Node) -> int:
+	if not is_instance_valid(actor):
+		return 0
+	if actor == commander(1):
+		return 1
+	return 2 if actor == commander(2) else 0
+
+
+func nearest_player(point: Vector3) -> Node3D:
+	var host := commander(1)
+	if second_player_id() < 0:
+		return host
+	var guest := commander(2)
+	if guest != null and (host == null or point.distance_squared_to(guest.global_position) < point.distance_squared_to(host.global_position)):
+		return guest
+	return host
+
+
+func actor_focus(actor: Node3D) -> Vector3:
+	var interior := interior_at(actor.global_position)
+	if interior != null and interior.is_active():
+		return interior.map_focus()
+	return actor.global_position
+
+
+func action_allowed(actor: Node) -> bool:
+	return (game_active and not is_paused and not campaign_finished and actor_slot(actor) > 0
+		and not actor.is_dead and not actor.is_wounded and not actor.is_out_of_commission())
+
+
+func rally_for_slot(slot: int, destination: Vector3) -> String:
+	if not action_allowed(commander(slot)) or spectating_battle():
+		return "Commander unavailable."
+	return combat_command_system.for_slot(slot).issue_rally(destination)
+
+
+func order_for_slot(slot: int, order: int) -> bool:
+	var actor := commander(slot)
+	if not is_instance_valid(actor) or not game_active or campaign_finished or not GameData.SQUAD_ORDER_NAMES.has(order) or spectating_battle():
+		return false
+	combat_command_system.for_slot(slot).issue_player_order(order)
+	if slot == 1:
+		note_awakening_order()
+	return true
+
+
+func actor_interact(controller: Node) -> void:
+	if not action_allowed(controller.leader_unit):
+		return
+	if is_custom_battle():
+		push_log(CUSTOM_BATTLE_REFUSAL, "warning")
+		return
+	controller.resolve_interaction()
+
+
+func actor_place(controller: Node, screen_pos: Vector2) -> void:
+	var actor: Node3D = controller.leader_unit
+	if action_allowed(actor) and not is_custom_battle() and interior_at(actor.global_position) == null:
+		controller.resolve_placement(screen_pos)
+
+
+func actor_attack(controller: Node, intent: String, aim: Vector2 = Vector2.INF) -> void:
+	if not action_allowed(controller.leader_unit) or spectating_battle():
+		return
+	match intent:
+		"press": controller._begin_directional_attack(aim)
+		"release": controller._release_directional_attack()
+		"throw": controller._try_throw_javelin()
+		"strike": controller._try_melee_cleave()
+
+
 ## True while the opening cavern holds the valley clock and simulation.
 func is_world_held() -> bool:
 	var cavern := opening_cavern()
-	return cavern != null and cavern.holds_world()
+	if cavern == null or not cavern.holds_world():
+		return false
+	if second_player_id() < 0:
+		return true
+	for slot in [1, 2]:
+		var actor := commander(slot)
+		if actor != null and interior_at(actor.global_position) != cavern:
+			return false
+	return true
 
 
 ## The isolated interior the chieftain is in (the Waking Hollow or Hollow Jaw), else Hollow Jaw's
 ## manager, which reports itself inactive. Null before the world exists.
-func active_interior() -> Node:
-	var cavern := opening_cavern()
-	if cavern != null and cavern.is_active():
-		return cavern
+func active_interior(actor: Node3D = null) -> Node:
+	if not is_instance_valid(actor):
+		actor = commander(1)
+	if is_instance_valid(actor):
+		var inside := interior_at(actor.global_position)
+		if inside != null:
+			return inside
+	elif opening_cavern() != null and opening_cavern().is_active():
+		return opening_cavern()
 	if not is_instance_valid(world_node):
 		return null
 	var cave: Variant = world_node.get("cave_expedition")
-	return cave as Node if is_instance_valid(cave) else null
+	return cave as Node if is_instance_valid(cave) and not cave.is_active() else null
 
 
 ## The interior manager that owns a world point, or null when the point is in the valley.
@@ -528,6 +613,9 @@ func _refresh_map_sight() -> void:
 		if cave != null and cave.is_active():
 			map_exploration.update_cave_sight(cave.map_focus())
 		map_exploration.update_last_known_camps(self)
+		var guest := commander(2)
+		if guest != null and interior_at(guest.global_position) != null:
+			map_exploration.update_cave_sight(actor_focus(guest))
 		_map_sight_remaining = MAP_SIGHT_INTERVAL
 
 
@@ -1364,7 +1452,7 @@ func claim_obsidian_cache(leader: Node3D) -> bool:
 
 
 func collect_seasonal_deposit(leader: Node3D, deposit: Node3D) -> bool:
-	if not game_active or is_paused or campaign_finished or not is_instance_valid(leader) or leader != get_faction_leader(0) \
+	if not game_active or is_paused or campaign_finished or not is_instance_valid(leader) or actor_slot(leader) == 0 \
 			or not is_instance_valid(deposit) or deposit.get_parent() != resources_container \
 			or leader.global_position.distance_to(deposit.global_position) >= Layout.SCAN_RANGE_HARVEST:
 		return false
@@ -1395,6 +1483,8 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 	if not game_active or is_paused or campaign_finished or is_world_held():
 		return {"ok": false, "reason": "inactive"}
 	if not is_instance_valid(harvester) or harvester.get("is_dead") == true or int(harvester.get("faction_id")) != 0:
+		return {"ok": false, "reason": "harvester"}
+	if second_player_id() > 0 and (actor_slot(harvester) == 0 or interior_at(harvester.global_position) != null):
 		return {"ok": false, "reason": "harvester"}
 	if not PlayerGathering.is_known_id(node_id) or not is_instance_valid(world_node) or not world_node.has_method("player_node"):
 		return {"ok": false, "reason": "unknown"}
@@ -1432,7 +1522,7 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 
 
 func collect_signature_sample(leader: Node3D, deposit: Node3D) -> bool:
-	if not game_active or is_paused or campaign_finished or not is_instance_valid(leader) or leader != get_faction_leader(0):
+	if not game_active or is_paused or campaign_finished or not is_instance_valid(leader) or actor_slot(leader) == 0:
 		return false
 	if not is_instance_valid(deposit) or deposit.get_parent() != resources_container \
 			or leader.global_position.distance_to(deposit.global_position) >= Layout.SCAN_RANGE_HARVEST:
@@ -1673,7 +1763,7 @@ func equip_unit_weapon(unit: Node, weapon_id: String) -> bool:
 		return true
 	var wdef: Dictionary = GameData.WEAPON_DEFS[weapon_id]
 	var cave: Variant = world_node.get("cave_expedition") if is_instance_valid(world_node) else null
-	if unit.is_leader and is_instance_valid(cave) and cave.is_hand_l_loaned(unit) and wdef.get("uses_both_hands") == true:
+	if is_instance_valid(cave) and cave.is_hand_l_loaned(unit) and wdef.get("uses_both_hands") == true:
 		push_log("Hand.L is loaned to the cave torch until you leave the chamber.", "warning")
 		return false
 	if not _exchange_gear(0, wdef, GameData.WEAPON_DEFS.get(unit.equipped_weapon_id, {})):
@@ -1723,7 +1813,7 @@ func equip_unit_item(unit: Node, field: String, item_id: String) -> bool:
 	if field == "equipped_offhand_id" and item_id == "TORCH" and (not is_instance_valid(cave) or not cave.is_active()):
 		push_log("The cave torch is loaned at Hollow Jaw Bone Cave.", "info")
 		return false
-	if field == "equipped_offhand_id" and unit.is_leader and is_instance_valid(cave) and cave.is_hand_l_loaned(unit) and item_id != "TORCH":
+	if field == "equipped_offhand_id" and is_instance_valid(cave) and cave.is_hand_l_loaned(unit) and item_id != "TORCH":
 		push_log("Hand.L is loaned to the cave torch until you leave the chamber.", "warning")
 		return false
 	var weapon: Dictionary = GameData.WEAPON_DEFS.get(unit.get_equipped_weapon_id(), {})
@@ -2031,6 +2121,10 @@ func push_log(msg: String, severity: String = "info") -> void:
 
 
 func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
+	var guest := commander(2)
+	if guest != null and interior_at(guest.global_position) != null:
+		push_log("Wait for the second player to return outside before saving.", "warning")
+		return false
 	if is_custom_battle():
 		push_log(CUSTOM_BATTLE_REFUSAL, "warning")
 		return false

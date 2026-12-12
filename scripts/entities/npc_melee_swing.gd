@@ -74,8 +74,8 @@ static func uses_contact(attacker: Node3D, enemy: Node3D) -> bool:
 			return false
 	elif not enemy.has_method("projectile_contact"):
 		return false
-	var leader: Node3D = GameState.get_faction_leader(0)
-	return HumanRagdoll.is_near_detail_source(attacker, leader) or HumanRagdoll.is_near_detail_source(enemy, leader)
+	var leader := GameState.nearest_player(attacker.global_position)
+	return HumanRagdoll.is_near_detail_source(attacker, leader) or HumanRagdoll.is_near_detail_source(enemy, GameState.nearest_player(enemy.global_position))
 
 
 static func approach_distance(attacker: Node3D, enemy: Node3D, action: String) -> float:

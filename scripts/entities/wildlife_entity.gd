@@ -240,7 +240,7 @@ func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> v
 	var load_now := regional_species.is_empty()
 	if not load_now:
 		var focus_pos: Vector3 = GameState.valley_layout.camp_position(0) if GameState.valley_layout != null else Vector3.ZERO
-		var leader: Node3D = GameState.get_faction_leader(0) as Node3D
+		var leader: Node3D = GameState.nearest_player(p_pos)
 		if is_instance_valid(leader):
 			focus_pos = leader.global_position
 		load_now = p_pos.distance_squared_to(focus_pos) <= REGIONAL_VISUAL_LOAD_DIST_SQ
@@ -911,7 +911,7 @@ func _physics_process(delta: float) -> void:
 			Husbandry._find_home(self, delta)
 		return
 
-	var focus_d2 := HumanRagdoll.focus_distance_squared(self, GameState.get_faction_leader(0))
+	var focus_d2 := HumanRagdoll.focus_distance_squared(self, GameState.nearest_player(global_position))
 	if not regional_species.is_empty():
 		if _visual_root == null and focus_d2 <= REGIONAL_VISUAL_LOAD_DIST_SQ:
 			_mount_visual()
@@ -1006,7 +1006,7 @@ func _physics_process(delta: float) -> void:
 				_perform_attack(_target_unit)
 				_attack_cd = _attack_cooldown
 		elif has_meta("shrine_opponent"):
-			var leader: Node3D = GameState.get_faction_leader(0)
+			var leader: Node3D = GameState.nearest_player(global_position)
 			if is_instance_valid(leader):
 				var to_leader := leader.global_position - global_position
 				to_leader.y = 0.0

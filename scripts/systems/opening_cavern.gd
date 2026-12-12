@@ -899,6 +899,8 @@ func _enter(leader: Node3D, controller: Node) -> bool:
 
 
 func _entry_refusal(leader: Node3D, controller: Node) -> String:
+	if GameState.actor_slot(leader) == 2:
+		return "The Chieftain leads the opening story."
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return "The cave is closed while the campaign is paused."
 	if controller != null and controller.is_mounted():

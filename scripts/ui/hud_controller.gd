@@ -379,8 +379,7 @@ func submit_warband_order(order: int) -> void:
 		return
 	var commands := GameState.combat_command_system
 	if is_instance_valid(commands):
-		commands.issue_player_order(order)
-		GameState.note_awakening_order()
+		GameState.order_for_slot(1, order)
 	close_order_strip()
 
 
@@ -584,7 +583,7 @@ func _rally_squad_on_map(destination: Vector3) -> void:
 	var commands := GameState.combat_command_system
 	if not is_instance_valid(commands):
 		return
-	var feedback: String = commands.issue_rally(destination)
+	var feedback: String = GameState.rally_for_slot(1, destination)
 	if feedback.is_empty():
 		_world_map.close()
 	else:

@@ -221,7 +221,7 @@ static func advance_impacts(rider: CharacterBody3D, animal: CharacterBody3D) -> 
 	var ride: MountedSteering = rider._mount_steering
 	var forward := ride.forward()
 	var share := clampf(rider.velocity.dot(forward) / gallop_speed(rider, animal), 0.0, 1.0)
-	if share <= IMPACT_SHARE or not HumanRagdoll.is_near_detail_source(rider, GameState.get_faction_leader(0)):
+	if share <= IMPACT_SHARE or not HumanRagdoll.is_near_detail_source(rider, GameState.nearest_player(rider.global_position)):
 		return
 	var at := rider.global_position
 	var reach: float = animal.get_mount_shape().radius + TRAMPLE_MARGIN

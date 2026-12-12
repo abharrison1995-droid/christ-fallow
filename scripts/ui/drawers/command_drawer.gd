@@ -76,7 +76,7 @@ func _populate_menu_warband_card() -> void:
 		var oid: int = int(o["id"])
 		btn.pressed.connect(func():
 			if GameState.combat_command_system != null:
-				GameState.combat_command_system.issue_player_order(oid)
+				GameState.order_for_slot(1, oid)
 		)
 		tag(btn, "order:%d" % oid)
 		ord_row.add_child(btn)

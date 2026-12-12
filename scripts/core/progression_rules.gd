@@ -25,7 +25,12 @@ static func seed_existing_milestones(state: Node) -> void:
 
 
 static func discover_places(state: Node) -> void:
-	var leader: Node3D = state.get_faction_leader(0)
+	_discover_at(state, state.get_faction_leader(0))
+	if state.second_player_id() > 0:
+		_discover_at(state, state.commander(2))
+
+
+static func _discover_at(state: Node, leader: Node3D) -> void:
 	if not is_instance_valid(leader) or leader.get("is_arena_combatant") == true:
 		return
 	var point := Vector2(leader.global_position.x, leader.global_position.z)

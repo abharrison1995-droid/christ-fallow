@@ -120,7 +120,7 @@ func issue_player_order(order: int) -> void:
 	var leader := GameState.commander(slot)
 	if leader == null:
 		return
-	var origin: Vector3 = GameState.get_faction_world_anchor(0) if slot == 1 else leader.global_position
+	var origin: Vector3 = GameState.get_faction_world_anchor(0) if slot == 1 else GameState.actor_focus(leader)
 	issue_order(order, origin)
 
 
@@ -359,7 +359,7 @@ func rider_follow_slot(unit: Node, leader: Node3D) -> Vector3:
 	var index := _follow_riders.find(unit)
 	if index < 0:
 		return Vector3.INF
-	var leader_anchor := GameState.get_faction_world_anchor(0) if slot == 1 else leader.global_position
+	var leader_anchor := GameState.get_faction_world_anchor(0) if slot == 1 else GameState.actor_focus(leader)
 	var apex: Vector3 = leader_anchor - follow_heading * MountedSteering.FOLLOW_TRAIL
 	var slot := apex + MountedSteering.wedge_offset(index, follow_heading, MountedSteering.wedge_spacing(_follow_riders))
 	for point: Vector3 in [slot, apex]:

@@ -131,16 +131,19 @@ static func provoke(state: Node, unit: Node, attacker: Node) -> void:
 
 static func tick(state: Node) -> void:
 	var leader: Node3D = state.get_faction_leader(0)
+	var guest: Node3D = state.commander(2)
+	if not is_instance_valid(leader):
+		leader = guest
 	if not is_instance_valid(leader):
 		return
 	var focus: Vector3 = leader.global_position
 	var camera: Camera3D = leader.get_viewport().get_camera_3d()
 	var view := camera.global_position if camera != null else focus
-	var interior: Node = state.active_interior()
+	var interior: Node = state.interior_at(focus)
 	_unload_distant(state, focus, view)
 	if Engine.get_process_frames() % 15 == 0:
 		sync_camps(state, focus, view)
-	if interior != null and interior.is_active():
+	if interior != null and interior.is_active() and (guest == null or state.interior_at(guest.global_position) != null):
 		return
 	if Rig.has_scene_requests():
 		Rig.poll_scene_requests()
@@ -149,7 +152,7 @@ static func tick(state: Node) -> void:
 	var closest := LOAD_RADIUS ** 2
 	for band: Dictionary in state.wild_bands.values():
 		var home: Vector3 = band["home"]
-		var distance := minf(focus.distance_squared_to(home), view.distance_squared_to(home))
+		var distance := _distance_sq(state, home, focus, view)
 		if distance >= PREFETCH_RADIUS ** 2:
 			continue
 		for member: Dictionary in band["members"]:
@@ -169,6 +172,14 @@ static func tick(state: Node) -> void:
 
 ## Camps follow the band records: one appears as a band comes in range, and it goes when the band
 ## leaves range, empties, or moves home after a takeover. A load reconciles the same way.
+static func _distance_sq(state: Node, home: Vector3, focus: Vector3, view: Vector3) -> float:
+	var distance := minf(focus.distance_squared_to(home), view.distance_squared_to(home))
+	var guest: Node3D = state.commander(2)
+	if guest != null:
+		distance = minf(distance, guest.global_position.distance_squared_to(home))
+	return distance
+
+
 static func sync_camps(state: Node, focus: Vector3, view: Vector3) -> void:
 	var world := state.world_node as Node3D
 	if not is_instance_valid(world):
@@ -184,7 +195,7 @@ static func sync_camps(state: Node, focus: Vector3, view: Vector3) -> void:
 		var keep: bool = not band.is_empty() and not (band["members"] as Array).is_empty() and camp.get_meta("home") == band["home"]
 		if keep:
 			var home: Vector3 = band["home"]
-			keep = minf(focus.distance_squared_to(home), view.distance_squared_to(home)) <= UNLOAD_RADIUS ** 2
+			keep = _distance_sq(state, home, focus, view) <= UNLOAD_RADIUS ** 2
 		if keep:
 			mounted[band["id"]] = true
 		else:
@@ -193,7 +204,7 @@ static func sync_camps(state: Node, focus: Vector3, view: Vector3) -> void:
 	for band: Dictionary in state.wild_bands.values():
 		var home: Vector3 = band["home"]
 		if mounted.has(band["id"]) or (band["members"] as Array).is_empty() \
-				or minf(focus.distance_squared_to(home), view.distance_squared_to(home)) > LOAD_RADIUS ** 2:
+				or _distance_sq(state, home, focus, view) > LOAD_RADIUS ** 2:
 			continue
 		load(SETTLEMENT_PROPS).mount_band_camp(holder, band["id"], home, state.valley_nav)
 		# One camp per pass keeps the approach smooth.
@@ -208,7 +219,7 @@ static func _unload_distant(state: Node, focus: Vector3, view: Vector3) -> void:
 			continue
 		var band: Dictionary = state.wild_bands[unit.band_id]
 		var home: Vector3 = band["home"]
-		if minf(focus.distance_squared_to(home), view.distance_squared_to(home)) <= UNLOAD_RADIUS ** 2 or _pinned(unit, focus):
+		if _distance_sq(state, home, focus, view) <= UNLOAD_RADIUS ** 2 or _pinned(unit, focus):
 			continue
 		for member: Dictionary in band["members"]:
 			if int(member["unit_id"]) == id:

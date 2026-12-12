@@ -448,7 +448,7 @@ static func _landing(actor: Node3D, start: Vector3, delta: Vector3) -> Vector3:
 	var landing := start
 	var count := maxi(1, ceili(delta.length() / 0.35))
 	var nav := GameState.get_overhaul_navigation()
-	var interior := GameState.active_interior()
+	var interior := GameState.interior_at(start)
 	var in_cave: bool = is_instance_valid(interior) and interior.is_cave_position(start)
 	for index in range(1, count + 1):
 		var at := _ground(actor, start + delta * (float(index) / count))

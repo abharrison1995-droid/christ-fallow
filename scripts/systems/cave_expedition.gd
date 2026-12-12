@@ -54,6 +54,14 @@ const AMBIENCE := {
 
 
 var active := false
+var occupant_slot := 1
+var _guest_controller: Node
+
+
+func _occupant_controller() -> Node:
+	if occupant_slot == 1:
+		return GameState.player_controller
+	return _guest_controller if is_instance_valid(_guest_controller) else null
 var initialized := false
 var site_id := PILOT_SITE_ID
 var arrival_position := Vector3.INF
@@ -104,11 +112,11 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if active:
-		var leader: Node3D = GameState.get_faction_leader(0)
+		var leader: Node3D = GameState.commander(occupant_slot)
 		if is_instance_valid(leader):
 			var local := leader.global_position - INTERIOR_ORIGIN
 			if local.y < -2.0 or local.y > 24.0 or Vector2(local.x, local.z).length() >= 90.0:
-				exit(leader, GameState.player_controller, true)
+				exit(leader, _occupant_controller(), true)
 		if active and not GameState.is_paused and GameState.game_active and not GameState.campaign_finished:
 			_cave_anim_clock += delta
 			_player_cave_action_remaining = maxf(0.0, _player_cave_action_remaining - delta)
@@ -150,8 +158,8 @@ func is_active() -> bool:
 func is_hand_l_loaned(unit: Node = null) -> bool:
 	if not active:
 		return false
-	var leader: Node = unit if unit != null else GameState.get_faction_leader(0)
-	return is_instance_valid(leader) and leader == GameState.get_faction_leader(0)
+	var occupant := GameState.commander(occupant_slot)
+	return is_instance_valid(occupant) and (unit == null or unit == occupant)
 
 
 func map_focus() -> Vector3:
@@ -190,7 +198,7 @@ func on_wildlife_defeated(actor_id: String) -> void:
 
 
 func handle_leader_change(old_leader: Node3D, new_leader: Node3D, controller: Node) -> void:
-	if not active or old_leader == new_leader:
+	if not active or occupant_slot != 1 or old_leader == new_leader:
 		return
 	if is_instance_valid(old_leader):
 		_set_torch_lit(false, old_leader, false)
@@ -210,7 +218,7 @@ func handle_leader_change(old_leader: Node3D, new_leader: Node3D, controller: No
 func can_enter(leader: Node3D, controller: Node = null) -> bool:
 	if active or not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return false
-	if not is_instance_valid(leader) or leader.get("is_leader") != true or leader.get("faction_id") != 0 \
+	if not is_instance_valid(leader) or GameState.actor_slot(leader) == 0 or leader.get("faction_id") != 0 \
 			or leader.get("is_dead") == true or leader.get("is_wounded") == true \
 			or leader.get("is_arena_combatant") == true or leader.has_method("is_out_of_commission") and leader.is_out_of_commission():
 		return false
@@ -246,7 +254,7 @@ func get_outside_interact_target(leader: Node3D, controller: Node) -> Dictionary
 
 
 func get_active_interact_target(leader: Node3D, _controller: Node) -> Dictionary:
-	if not active or not is_instance_valid(leader):
+	if not is_instance_valid(leader) or not is_hand_l_loaned(leader):
 		return {}
 	if not traversal_state.is_empty():
 		return {"id": "hj:cancel", "target": null, "position": leader.global_position + Vector3.UP * 2.1, "verb": "Cancel", "label": "Squeeze", "kind": "hollow_jaw_cancel"}
@@ -328,7 +336,7 @@ func try_interact_outside(leader: Node3D, controller: Node) -> bool:
 
 
 func interact(leader: Node3D, controller: Node) -> bool:
-	if not active or not is_instance_valid(leader):
+	if not is_instance_valid(leader) or not is_hand_l_loaned(leader):
 		return false
 	if not traversal_state.is_empty():
 		_cancel_traversal(leader)
@@ -364,7 +372,7 @@ func interact(leader: Node3D, controller: Node) -> bool:
 
 
 func toggle_torch(leader: Node3D) -> bool:
-	if not active or not is_instance_valid(leader):
+	if not is_instance_valid(leader) or not is_hand_l_loaned(leader):
 		return false
 	if str(leader.get("equipped_offhand_id")) != "TORCH":
 		GameState.push_log("Equip the torch in Hand.L to carry its light.", "warning")
@@ -412,6 +420,8 @@ func serialize() -> Dictionary:
 
 
 func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> void:
+	occupant_slot = 1
+	_guest_controller = null
 	if saved.is_empty():
 		if is_instance_valid(leader) and _is_cave_space(leader.global_position):
 			_restore_safe_exterior({}, leader, controller)
@@ -462,7 +472,7 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 	arrival_position = _resnap_safe_arrival(arrival_position, cave)
 	_build_interior()
 	active = true
-	_set_surface_mix_cave(true)
+	_set_surface_mix_cave(occupant_slot == 1)
 	_ensure_cave_actors()
 	_set_cave_actors_enabled(true)
 	_ensure_cave_kin()
@@ -475,6 +485,8 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 
 
 func reset() -> void:
+	occupant_slot = 1
+	_guest_controller = null
 	_set_cave_actors_enabled(false)
 	_unload_cave_kin()
 	active = false
@@ -513,6 +525,10 @@ func safe_exterior_arrival(site: String = PILOT_SITE_ID) -> Vector3:
 
 
 func _enter(leader: Node3D, controller: Node, cave: Node3D) -> bool:
+	if active or GameState.actor_slot(leader) == 0:
+		return false
+	occupant_slot = GameState.actor_slot(leader)
+	_guest_controller = controller if occupant_slot == 2 else null
 	initialized = true
 	site_id = PILOT_SITE_ID
 	arrival_position = _safe_exterior_arrival(cave)
@@ -522,7 +538,7 @@ func _enter(leader: Node3D, controller: Node, cave: Node3D) -> bool:
 	leader.is_crouching = false
 	_build_interior()
 	active = true
-	_set_surface_mix_cave(true)
+	_set_surface_mix_cave(occupant_slot == 1)
 	_ensure_cave_actors()
 	_set_cave_actors_enabled(true)
 	_ensure_cave_kin()
@@ -533,7 +549,7 @@ func _enter(leader: Node3D, controller: Node, cave: Node3D) -> bool:
 
 
 func exit(leader: Node3D, controller: Node, use_saved_arrival: bool = true) -> bool:
-	if not active or not is_instance_valid(leader):
+	if not is_instance_valid(leader) or not is_hand_l_loaned(leader):
 		return false
 	_set_torch_lit(false, leader, false)
 	var outside := _resnap_safe_arrival(arrival_position, _pilot_cave()) if use_saved_arrival else _safe_exterior_arrival(_pilot_cave())
@@ -576,7 +592,7 @@ func _update_fuel(delta: float) -> void:
 		return
 	torch_fuel = maxf(0.0, torch_fuel - delta * FUEL_RATE)
 	if torch_fuel <= 0.0:
-		var leader: Node3D = GameState.get_faction_leader(0)
+		var leader: Node3D = GameState.commander(occupant_slot)
 		_set_torch_lit(false, leader, true)
 		_play_sfx("cave_torch_die_b", leader.global_position if is_instance_valid(leader) else INTERIOR_ORIGIN)
 		GameState.push_log("The pine resin gives out. The pale glow-worms still lead back to the entrance.", "warning")
@@ -590,8 +606,8 @@ func _set_torch_lit(value: bool, leader: Node3D, play_sound: bool) -> void:
 		_held_light.visible = torch_lit
 	if is_instance_valid(_held_flame):
 		_held_flame.visible = torch_lit
-	if is_instance_valid(GameState.player_controller) and GameState.player_controller._fp_viewmodel != null:
-		GameState.player_controller._fp_viewmodel.set_torch_lit(torch_lit)
+	if is_instance_valid(_occupant_controller()) and _occupant_controller()._fp_viewmodel != null:
+		_occupant_controller()._fp_viewmodel.set_torch_lit(torch_lit)
 	if changed and play_sound and is_instance_valid(leader):
 		_play_cave_movement_clip("Torch_Light" if torch_lit else "Torch_Out")
 		_play_sfx("cave_torch_ignite_a" if torch_lit else "cave_torch_gutter_a", leader.global_position)
@@ -601,7 +617,7 @@ func _sync_torch_light() -> void:
 	if not active:
 		_clear_held_effects()
 		return
-	var leader: Node3D = GameState.get_faction_leader(0)
+	var leader: Node3D = GameState.commander(occupant_slot)
 	if not is_instance_valid(leader) or str(leader.get("equipped_offhand_id")) != "TORCH":
 		if torch_lit:
 			_set_torch_lit(false, leader, true)
@@ -1098,11 +1114,11 @@ func _advance_room_state(from_interaction: bool) -> void:
 	if next_state == "PUDDLED":
 		_play_sfx("cave_rockfall_a", ford, 0.0, -12.0)
 	elif next_state == "FLOODED":
-		var leader: Node3D = GameState.get_faction_leader(0)
+		var leader: Node3D = GameState.commander(occupant_slot)
 		if is_instance_valid(leader):
 			var local := leader.global_position - INTERIOR_ORIGIN
 			if _overlaps_flood_gate(local):
-				_teleport(leader, _local(_ford_safe_bank(local)), GameState.player_controller)
+				_teleport(leader, _local(_ford_safe_bank(local)), _occupant_controller())
 		_play_sfx("cave_rockfall_c", ford, 0.0, -7.0)
 	var source := "The flood table" if from_interaction else "The cave flood cycle"
 	var route := "Water blocks the ford. Take the raised shelf." if next_state == "FLOODED" else "Both crossings are open."
@@ -1125,7 +1141,7 @@ func _begin_squeeze(leader: Node3D, near_bank: bool) -> bool:
 func _process_traversal(delta: float) -> void:
 	if traversal_state.is_empty():
 		return
-	var leader: Node3D = GameState.get_faction_leader(0)
+	var leader: Node3D = GameState.commander(occupant_slot)
 	if not is_instance_valid(leader):
 		traversal_state = ""
 		traversal_elapsed = 0.0
@@ -1151,7 +1167,7 @@ func _cancel_traversal(leader: Node3D) -> void:
 		return
 	var at := leader.global_position
 	var return_point := _traversal_to if at.distance_squared_to(_traversal_to) < at.distance_squared_to(_traversal_from) else _traversal_from
-	_teleport(leader, return_point, GameState.player_controller)
+	_teleport(leader, return_point, _occupant_controller())
 	leader.set("is_crouching", false)
 	GameState.push_log("Traversal cancelled at the nearest safe ledge.", "info")
 
@@ -1336,7 +1352,7 @@ func process_cave_animal(actor: CharacterBody3D, delta: float) -> void:
 		return
 	_apply_cave_knockback(actor, actor_id, delta)
 	var entry: Dictionary = CAVE_ACTOR_CATALOG[actor_id]
-	var leader: Node3D = GameState.get_faction_leader(0)
+	var leader: Node3D = GameState.commander(occupant_slot)
 	if not is_instance_valid(leader):
 		return
 	var cooldown := maxf(0.0, float(actor.get_meta("cave_attack_cd", 1.5)) - delta)
@@ -1385,7 +1401,7 @@ func _face_cave_actor(actor: Node3D, point: Vector3) -> void:
 
 func _apply_cave_strike(actor: CharacterBody3D, leader: Node3D, damage: float) -> void:
 	var direction := (leader.global_position - actor.global_position).normalized()
-	var controller: Node = GameState.player_controller
+	var controller: Node = _occupant_controller()
 	var scale := 1.0
 	if is_instance_valid(controller):
 		scale = controller.defend_melee(actor, {"point": leader.global_position + Vector3.UP, "direction": direction}, true)
@@ -1492,7 +1508,7 @@ func record_cave_kin_recruitment(unit: Node3D) -> void:
 
 
 func _sync_cave_kin_retreat() -> void:
-	var leader: Node3D = GameState.get_faction_leader(0)
+	var leader: Node3D = GameState.commander(occupant_slot)
 	if not is_instance_valid(leader) or GameState.units_container == null:
 		return
 	for unit: Node in GameState.units_container.get_children():
@@ -1571,7 +1587,7 @@ func _update_hud() -> void:
 		return
 	_dock_hud_badge()
 	var status_bar := _status_pills_bar()
-	_hud_panel.visible = active and is_instance_valid(status_bar) and status_bar.visible \
+	_hud_panel.visible = active and occupant_slot == 1 and is_instance_valid(status_bar) and status_bar.visible \
 			and not GameState.is_paused and not GameState.campaign_finished
 	var percent := roundi(clampf(torch_fuel / STARTER_FUEL, 0.0, 1.0) * 100.0)
 	var state := "LIT" if torch_lit else "OUT"

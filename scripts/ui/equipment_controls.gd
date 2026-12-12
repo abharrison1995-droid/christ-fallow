@@ -39,8 +39,8 @@ static func sync_selector(option: OptionButton, unit: Node, field: String, facti
 	var weapon: Dictionary = GameData.WEAPON_DEFS.get(unit.get_equipped_weapon_id(), {})
 	var paired: bool = field == "equipped_offhand_id" and weapon.get("uses_both_hands") == true
 	var cave: Variant = GameState.world_node.get("cave_expedition") if is_instance_valid(GameState.world_node) else null
-	var hand_l_loaned: bool = field == "equipped_offhand_id" and unit.is_leader and is_instance_valid(cave) and cave.is_hand_l_loaned(unit)
-	var torch_loan_active: bool = unit.is_leader and is_instance_valid(cave) and cave.is_hand_l_loaned(unit)
+	var hand_l_loaned: bool = field == "equipped_offhand_id" and is_instance_valid(cave) and cave.is_hand_l_loaned(unit)
+	var torch_loan_active: bool = is_instance_valid(cave) and cave.is_hand_l_loaned(unit)
 	var available := {}
 	for id: String in catalog:
 		var item: Dictionary = catalog[id]

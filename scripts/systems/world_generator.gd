@@ -984,7 +984,14 @@ func place_player_nodes(mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.0) ->
 ## Streams the dressing's solid bodies around the Chieftain. Vector3.INF drops them, as inside a cave.
 func focus_solid_props(point: Vector3) -> void:
 	if is_instance_valid(_solid_props):
-		_solid_props.focus(point)
+		var guest := GameState.commander(2)
+		if guest == null:
+			_solid_props.focus(point)
+			return
+		var host := GameState.commander(1)
+		var host_at := host.global_position if host != null and GameState.interior_at(host.global_position) == null else Vector3.INF
+		var guest_at := guest.global_position if GameState.interior_at(guest.global_position) == null else Vector3.INF
+		_solid_props.focus(host_at, guest_at)
 
 
 func solid_props() -> SolidProps:
