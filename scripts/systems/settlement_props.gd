@@ -23,6 +23,8 @@ const PROPS := {
 	"SKY_ROOST": [["feed_trough", 0.85], ["pen_water_bucket", 0.42]],
 }
 const PLACEMENT_ANGLES := [3.14, 2.0, 4.29, 1.50, 4.78, 2.57, 3.71, 1.05, 5.23]
+## Outposts also reserve the extraction lane. Try intermediate rear and side slots if the usual ones are occupied.
+const EXTRA_OUTPOST_ANGLES := [PI * 1.25, PI * 0.75, PI * 1.125, PI * 0.875, PI * 1.375, PI * 0.625]
 const FEED_PROPS := ["pen_feed_trough", "feed_trough"]
 ## Stopping distances in unit_ai_routines.gd. The hearth's six 3.1 m seats fit inside
 ## the fallback prayer band. Include prayer, dusk at outposts, and returning bonded riders.
@@ -135,7 +137,8 @@ static func max_slot_radius(building_type: String) -> float:
 static func _find_slot(building: StaticBody3D, nav: RefCounted, radius: float, half_width: float,
 		occupied: Array[Vector3], sizes: Array[float]) -> Vector3:
 	var reach := maxf(radius + half_width + FOOTPRINT_GAP, slot_reach(building.building_type, half_width))
-	for angle: float in PLACEMENT_ANGLES:
+	var angles: Array = PLACEMENT_ANGLES + EXTRA_OUTPOST_ANGLES if building.building_type == "OUTPOST" else PLACEMENT_ANGLES
+	for angle: float in angles:
 		var local := Vector3(sin(angle) * reach, 0.0, cos(angle) * reach)
 		var slot := _checked_slot(building, nav, half_width, local, occupied, sizes)
 		if slot != Vector3.INF:
