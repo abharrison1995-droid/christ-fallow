@@ -159,6 +159,7 @@ var _campaign_nav: OverhaulNavigation
 var faction_controllers: Dictionary = {}
 var player_controller: Node = null
 var combat_command_system: Node = null
+var _guest_unit: Node3D
 var hud_controller: Control = null
 
 var wild_bands: Dictionary = {}
@@ -688,6 +689,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 		"ai_personality": GameData.AIPersonality.PLAYER,
 		"personality_name": "Enlightened Leader",
 		"primary_lineage": lineage,
+		"player_slots": {},
 		"weapon_specialty": GameData.WarriorClass.SPEARMAN,
 		"patron_god": GameData.PatronGod.NONE,
 		"tenets": [],
@@ -1189,8 +1191,63 @@ func release_player_rider(animal: Node) -> bool:
 	return true
 
 
+## Slot 1 follows succession. Slot 2 is a stable campaign unit, never a peer ID.
+func second_player_id() -> int:
+	return int(factions.get(0, {}).get("player_slots", {}).get("2", {}).get("unit_id", -1))
+
+
+func commander(slot: int) -> Node3D:
+	if slot == 1:
+		return get_faction_leader(0)
+	if slot == 2 and second_player_id() > 0:
+		if not is_instance_valid(_guest_unit) or _guest_unit.unit_id != second_player_id() or _guest_unit.get_parent() != units_container:
+			_guest_unit = null
+			for unit in get_faction_units(0):
+				if unit.unit_id == second_player_id():
+					_guest_unit = unit
+					break
+		if is_instance_valid(_guest_unit) and _guest_unit.faction_id == 0 and not (_guest_unit.is_wounded or _guest_unit.is_dead or _guest_unit.is_leader):
+			return _guest_unit
+	return null
+
+
+func register_second_player(unit: Node, token_hash: String) -> bool:
+	if not game_active or is_custom_battle() or second_player_id() > 0 or not can_assign_player_role(unit):
+		return false
+	if unit.role != GameData.Role.WARRIOR or token_hash.length() != 64 or not token_hash.is_valid_hex_number(false):
+		return false
+	if not unit.scout_task.is_empty() or unit.get_parent() != units_container:
+		return false
+	combat_command_system.finish_reform(unit)
+	unit.squad_order = GameData.SquadOrder.HOLD
+	unit.hold_position = unit.global_position
+	factions[0].player_slots = {"2": {"unit_id": unit.unit_id, "token_hash": token_hash, "name": unit.unit_name}}
+	return true
+
+
+func can_transfer_warrior(unit: Node) -> bool:
+	return (second_player_id() > 0 and not is_custom_battle() and can_assign_player_role(unit)
+		and unit.get_parent() == units_container and unit.role == GameData.Role.WARRIOR and unit.scout_task.is_empty())
+
+
+func transfer_warrior(unit: Node, slot: int) -> bool:
+	if not can_transfer_warrior(unit) or unit.commander_slot == slot or commander(slot) == null:
+		return false
+	var old: Node = combat_command_system.for_slot(unit.commander_slot)
+	var target: Node = combat_command_system.for_slot(slot)
+	old.finish_reform(unit)
+	old._follow_frame = -1
+	target._follow_frame = -1
+	unit.clear_combat_target()
+	unit.commander_slot = slot
+	unit.squad_order = GameData.SquadOrder.FOLLOW
+	unit.fire_at_will = target.global_fire_at_will
+	unit._nav_revision = -1
+	return true
+
+
 func can_assign_player_role(unit: Node) -> bool:
-	return _can_assign_colony_role(unit) and unit.faction_id == 0
+	return _can_assign_colony_role(unit) and unit.faction_id == 0 and unit.unit_id != second_player_id()
 
 
 func _can_assign_colony_role(unit: Node) -> bool:
@@ -1215,7 +1272,7 @@ func assign_player_role(unit: Node, role: int, warrior_class: int = -1) -> bool:
 
 
 func assign_colony_role(unit: Node, role: int, warrior_class: int = -1) -> bool:
-	if not _can_assign_colony_role(unit):
+	if not _can_assign_colony_role(unit) or (unit.faction_id == 0 and unit.unit_id == second_player_id()):
 		return false
 	var faction_id: int = unit.faction_id
 	var armed := false
@@ -2364,6 +2421,7 @@ func end_campaign() -> void:
 	resources_container = null
 	wildlife_container = null
 	projectiles_container = null
+	_guest_unit = null
 	combat_command_system = null
 	player_controller = null
 	hud_controller = null

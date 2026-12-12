@@ -20,6 +20,7 @@ var _insp_morale_bar: ProgressBar = null
 var _insp_morale_lbl: Label = null
 var _insp_stats_lbl: Label = null
 var _insp_role_opt: OptionButton = null
+var _transfer: Button
 var _insp_consecrate_btn: Button
 var _insp_cls_opt: OptionButton = null
 var _insp_weapon_row: HBoxContainer = null
@@ -115,6 +116,14 @@ func _ready() -> void:
 	_insp_stats_lbl = Label.new()
 	_insp_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_body_vb.add_child(_insp_stats_lbl)
+
+	_transfer = Look.button("", func():
+		if is_instance_valid(_inspected_unit):
+			GameState.transfer_warrior(_inspected_unit, 3 - _inspected_unit.commander_slot)
+			update_live_values()
+	)
+	_transfer.name = "TransferWarrior"
+	_body_vb.add_child(_transfer)
 
 	_insp_consecrate_btn = Look.button("Consecrate as Shaman", func():
 		_insp_consecrate_btn.release_focus()
@@ -283,6 +292,10 @@ func update_live_values() -> void:
 		close()
 		return
 	var u: Node = _inspected_unit
+	_transfer.visible = GameState.can_transfer_warrior(u)
+	if _transfer.visible:
+		_transfer.text = "P%d · Transfer to P%d" % [u.commander_slot, 3 - u.commander_slot]
+		_transfer.disabled = GameState.commander(3 - u.commander_slot) == null
 	var g_str := "M" if int(u.get("gender")) == GameData.Gender.MALE else "F"
 	var eff_lin := GameData.resolve_effective_lineage(int(u.get("lineage")), bool(u.get("is_caveman")))
 	var l_str: String = GameData.LINEAGE_DATA[eff_lin]["short_name"]

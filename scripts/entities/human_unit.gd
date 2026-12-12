@@ -56,6 +56,8 @@ var role: int = GameData.Role.FORAGER:
 			_clear_fishing_job()
 			_clear_gather_job()
 			_work_activity = UnitAIRoutines.WorkActivity.IDLE
+		if value != GameData.Role.WARRIOR:
+			commander_slot = 1
 		role = value
 		if value != GameData.Role.SHAMAN:
 			is_shaman = false
@@ -120,6 +122,7 @@ var attack_cooldown_max: float = 1.0
 var armor: float = 0.0
 var _armor_item_bonus := 0.0
 
+var commander_slot := 1
 var squad_order: int = GameData.SquadOrder.FOLLOW
 var hold_position: Vector3 = Vector3.ZERO
 var fire_at_will: bool = true
@@ -504,12 +507,14 @@ func setup(p_params: Dictionary) -> void:
 		has_armor = false
 	elif equipped_armor_id != "":
 		has_armor = true
+	if role == GameData.Role.WARRIOR and not is_leader and faction_id in [0, -3]:
+		commander_slot = int(p_params.get("commander_slot", 1))
 	squad_order = int(p_params.get("squad_order", GameData.SquadOrder.FOLLOW))
 	hold_position = p_params.get("hold_position", Vector3.ZERO)
 	if p_params.has("fire_at_will"):
 		fire_at_will = bool(p_params["fire_at_will"])
 	elif faction_id == 0 and GameState.combat_command_system != null:
-		fire_at_will = bool(GameState.combat_command_system.global_fire_at_will)
+		fire_at_will = bool(squad_commands().global_fire_at_will)
 	else:
 		fire_at_will = true
 	is_raiding = bool(p_params.get("is_raiding", false))
@@ -1321,7 +1326,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		if is_leader:
 			GameState.notify_map_alert("chieftain_damaged", global_position, "Chieftain under attack")
 		else:
-			var rally_commands: Node = GameState.combat_command_system
+			var rally_commands: Node = squad_commands()
 			if is_instance_valid(rally_commands) and (rally_commands.is_reforming(self) or (squad_order == GameData.SquadOrder.HOLD and rally_commands.get_rally_position() != null)):
 				GameState.notify_map_alert("rally_engaged", global_position, "Rallying squad engaged")
 	_animator.trigger_damage(hit_dir_body, is_heavy, has_shield)
@@ -1587,6 +1592,7 @@ func _update_procedural_animation(delta: float) -> void:
 
 func convert_to_faction(new_faction_id: int, enlighten_bonus: bool = false) -> void:
 	WildBands.detach(GameState, self, "recruited" if new_faction_id == 0 else "rival")
+	commander_slot = 1
 	faction_id = new_faction_id
 	original_faction_id = new_faction_id
 	is_leader = false
@@ -1648,6 +1654,7 @@ func promote_to_rival_leader() -> void:
 
 
 func _promote_to_leader(player_controlled: bool) -> void:
+	commander_slot = 1
 	if player_controlled and _mounted and is_instance_valid(_bonded_mount):
 		GroundRiding.hand_to_chieftain(self)
 	elif bonded_mount_id > 0:
@@ -1676,6 +1683,13 @@ func _promote_to_leader(player_controlled: bool) -> void:
 	_update_hp_bar()
 
 
+func squad_commands() -> Node:
+	var commands := GameState.combat_command_system
+	if commander_slot == 2 and is_instance_valid(commands):
+		return commands.for_slot(2)
+	return commands
+
+
 func set_role_and_class(new_role: int, new_warrior_class: int = -1) -> void:
 	var outfit_new_warrior := faction_id == 0 and role != GameData.Role.WARRIOR and equipped_weapon_id == "UNARMED" \
 		and PerkSystem.has_battle_veterans(GameState.factions.get(0, {}))
@@ -1694,7 +1708,7 @@ func set_role_and_class(new_role: int, new_warrior_class: int = -1) -> void:
 	if role == GameData.Role.WARRIOR:
 		assigned_outpost_id = ""
 		if faction_id == 0 and GameState.combat_command_system != null:
-			fire_at_will = bool(GameState.combat_command_system.global_fire_at_will)
+			fire_at_will = bool(squad_commands().global_fire_at_will)
 		try_equip_from_stockpile(outfit_new_warrior)
 	elif role == GameData.Role.TRAINEE:
 		assigned_outpost_id = ""
@@ -1824,7 +1838,7 @@ func _physics_process(delta: float) -> void:
 	if not is_player_controlled and not is_arena_combatant and not is_arena_opponent \
 			and not UnitCombatAI.mobility_active(self) and not airborne and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
 			and not _force_full_tick and delta <= 0.025 and is_physics_processing():
-		var cmds_check: Node = GameState.combat_command_system
+		var cmds_check: Node = squad_commands()
 		if not (is_instance_valid(cmds_check) and bool(cmds_check.is_reforming(self))):
 			var swing_ok := (_npc_melee_swing == null or not bool(_npc_melee_swing.in_contact_window()))
 			if swing_ok:
@@ -2134,7 +2148,7 @@ func _physics_process(delta: float) -> void:
 		_mount_steering.finish(self, _bonded_mount.animal_type, delta)
 
 	var nav := GameState.get_overhaul_navigation()
-	var cmds: Node = GameState.combat_command_system
+	var cmds: Node = squad_commands()
 	if UnitCombatAI.advance_mobility(self, delta):
 		return
 	var use_open_npc: bool = (nav != null and not is_player_controlled and not is_arena_combatant
@@ -2392,7 +2406,7 @@ func _process_tribal_ai(delta: float) -> void:
 
 func _process_player_warrior(delta: float, enemy: Node) -> void:
 	if enemy != null and is_instance_valid(enemy):
-		var rally_commands: Node = GameState.combat_command_system
+		var rally_commands: Node = squad_commands()
 		if is_instance_valid(rally_commands) and (
 			(rally_commands.is_reforming(self) and global_position.distance_to((enemy as Node3D).global_position) <= 12.0)
 			or (squad_order == GameData.SquadOrder.HOLD and rally_commands.get_rally_position() != null and UnitCombatAI.can_shoot_or_reach(self, enemy))

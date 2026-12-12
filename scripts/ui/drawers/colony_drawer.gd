@@ -590,6 +590,13 @@ func _populate_colony_roster(units: Array) -> void:
 		)
 		tag(insp_btn, "inspect:%d" % unit_ref.unit_id)
 		u_row.add_child(insp_btn)
+		if GameState.can_transfer_warrior(u):
+			var destination: int = 3 - u.commander_slot
+			var transfer := Look.button("P%d · Transfer to P%d" % [u.commander_slot, destination],
+				GameState.transfer_warrior.bind(unit_ref, destination))
+			transfer.disabled = GameState.commander(destination) == null
+			tag(transfer, "transfer:%d" % u.unit_id)
+			card_body.add_child(transfer)
 
 		if GameState.can_assign_player_role(u):
 			var role_opt := OptionButton.new()
@@ -796,6 +803,8 @@ func _roster_signature(units: Array) -> Array[Array]:
 			unit.unit_id,
 			unit.role,
 			unit.warrior_class,
+			unit.commander_slot,
+			GameState.can_transfer_warrior(unit),
 			GameState.can_assign_player_role(unit),
 			unit.get("is_arena_champion") == true,
 			_is_unit_ooc(unit),

@@ -107,7 +107,7 @@ func handle_player_leader_death(dead_leader: Node) -> void:
 		return
 	var candidates := []
 	for u in GameState.get_faction_units(0, true):
-		if u == dead_leader or u.get("is_dead"):
+		if u == dead_leader or u.get("is_dead") or u.unit_id == GameState.second_player_id():
 			continue
 		candidates.append(u)
 

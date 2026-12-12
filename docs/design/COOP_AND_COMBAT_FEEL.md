@@ -16,9 +16,9 @@
 - 38 uses of `is_player_controlled`
 - About 118 checks for faction 0
 
-Every squad command selects from all faction-0 warriors (`combat_command_system.gd` `_selected_squad()`), and Follow, Hold and Rally all anchor on the one leader.
+Before N1 every squad command selected from all faction-0 warriors (`combat_command_system.gd` `_selected_squad()`), and Follow, Hold and Rally all anchor on the one leader.
 
-**Missing:** everything. That covers transport, player slots, a commander on each unit, host-authoritative actions, replication, reconnect, and co-op rules.
+**Still open after N1:** two-connection transport verification, host-authoritative world actions, replication, reconnect and co-op rules.
 
 ## Locked requirements and proposed defaults
 
@@ -74,6 +74,10 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 - **Transfer:** an explicit Transfer action in the Inspector and Roster.
 - **Save risk:** medium. Optional fields; when missing, everything belongs to slot 1.
 - **Acceptance:** S two-slot solo harness where orders from one slot never reach the other's units.
+
+**N1 as built locally (Job 23).** The latest queue and playtest plan allow the solo harness independently of the N0 internet test. Slot 1 resolves the current Chieftain. Faction zero stores a string key `"2"` for JSON stability. Registration takes a digest and an adult warrior. The joining client's Preferences generate and persist the token on demand. The solo harness simulates this locally. Transport and reconnect authentication stay open.
+
+Each commander owns a separate command context for selection, rider formation, Rally, orders and fire discipline. The Inspector and Roster explicitly move warriors between squads and reset them to Follow. Warhorn belongs to the host. Old saves default to slot 1. See the [review](../reviews/JOB_23_PLAYER_SLOTS_REVIEW.md).
 
 **N2 — Host-authority seams.**
 - **Interiors per actor:** `GameState.active_interior()` (`game_state.gd` `active_interior()`) assumes one player. Route per actor through `interior_at()`. The torch loan, cave camera, map focus and `is_world_held()` must handle two players: the world is held only while every player is inside the Waking Hollow.

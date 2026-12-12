@@ -190,7 +190,7 @@ static func _melee_action(u: Node, weapon: Dictionary) -> String:
 
 
 static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
-	var p_leader: Node = GameState.get_faction_leader(0)
+	var p_leader: Node = GameState.commander(u.commander_slot)
 	var camp: Vector3 = u._get_home_camp_pos()
 	# Look for crafted replacements between bouts without changing the player's selected loadout.
 	var fid: int = int(u.faction_id)
@@ -265,7 +265,7 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 				u_body.velocity.z = 0.0
 		GameData.SquadOrder.HOLD:
 			var hold_pos: Vector3 = u.hold_position
-			var commands := GameState.combat_command_system
+			var commands: Node = u.squad_commands()
 			if is_instance_valid(commands) and commands.is_reforming(u):
 				var remaining := hold_pos - u_pos
 				remaining.y = 0.0
@@ -316,13 +316,13 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 				if b_target != null and (not is_ranged_unit or fire_will):
 					engage_building(u, b_target)
 				elif p_leader != null:
-					u._follow_point(GameState.get_faction_world_anchor(0), 4.5)
+					u._follow_point(GameState.get_faction_world_anchor(0) if u.commander_slot == 1 else p_leader.global_position, 4.5)
 		_: # FOLLOW
 			if enemy != null and (fire_will or u_pos.distance_to((enemy as Node3D).global_position) < 8.0):
 				engage_target(u, enemy)
 			elif p_leader != null:
 				if not u._mounted or not _follow_in_wedge(u, p_leader, eff_speed):
-					u._follow_point(GameState.get_faction_world_anchor(0), 4.5)
+					u._follow_point(GameState.get_faction_world_anchor(0) if u.commander_slot == 1 else p_leader.global_position, 4.5)
 			else:
 				u._patrol_around(camp, 7.0, delta)
 
@@ -369,7 +369,7 @@ static func run_through(u: Node, target: Node, speed: float) -> void:
 
 
 static func _follow_in_wedge(u: Node, leader: Node3D, speed: float) -> bool:
-	var commands := GameState.combat_command_system
+	var commands: Node = u.squad_commands()
 	if not is_instance_valid(commands):
 		return false
 	var slot: Vector3 = commands.rider_follow_slot(u, leader)

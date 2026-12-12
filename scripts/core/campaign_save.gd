@@ -196,13 +196,14 @@ static func unpack(parsed: Variant) -> Dictionary:
 				or not save["signature_samples"][key]:
 			return {}
 	var commands: Dictionary = save.get("combat_commands", {})
-	if not _matches(commands, COMMAND_FIELDS):
-		return {}
-	var selected_class := int(commands.get("selected_warrior_class", -1))
-	if selected_class not in [-1, GameData.RIDERS_SQUAD] and not GameData.WARRIOR_CLASS_NAMES.has(selected_class):
-		return {}
-	if not GameData.SQUAD_ORDER_NAMES.has(int(commands.get("last_issued_order", GameData.SquadOrder.FOLLOW))):
-		return {}
+	for context in [commands, commands.get("second", commands)]:
+		if not _matches(context, COMMAND_FIELDS):
+			return {}
+		var selected_class := int(context.get("selected_warrior_class", -1))
+		if selected_class not in [-1, GameData.RIDERS_SQUAD] and not GameData.WARRIOR_CLASS_NAMES.has(selected_class):
+			return {}
+		if not GameData.SQUAD_ORDER_NAMES.has(int(context.get("last_issued_order", GameData.SquadOrder.FOLLOW))):
+			return {}
 
 	var loaded_factions: Dictionary = save["factions"]
 	var factions := {}
@@ -271,6 +272,24 @@ static func unpack(parsed: Variant) -> Dictionary:
 			_scale_legacy_blessing_timer(unit, "leader_blessing_cd", 18.0)
 		if int(unit["faction_id"]) == 0 and unit["is_leader"] and int(unit.get("unit_id", 0)) == expected_leader:
 			saved_leader = unit
+	var slots: Variant = factions[0].get("player_slots", {})
+	if not slots is Dictionary:
+		return {}
+	if not slots.is_empty():
+		var second: Variant = slots.get("2")
+		if slots.size() != 1 or not _matches(second, {"unit_id": TYPE_INT, "token_hash": TYPE_STRING, "name": TYPE_STRING}):
+			return {}
+		if second.size() != 3 or second.token_hash.length() != 64 or not second.token_hash.is_valid_hex_number(false) or int(second.unit_id) <= 0:
+			return {}
+		var player: Dictionary = live_units.get(int(second.unit_id), {})
+		if not player.is_empty() and (player.is_leader or int(player.faction_id) not in [0, -3]):
+			return {}
+	factions[0]["player_slots"] = slots
+	for unit in live_units.values():
+		if not _matches(unit, {"commander_slot": TYPE_INT}, false) or int(unit.get("commander_slot", 1)) not in [1, 2]:
+			return {}
+		if slots.is_empty():
+			unit.erase("commander_slot")
 	# A snapshot can legitimately have no leader during succession or after defeat.
 	if expected_leader > 0 and saved_leader.is_empty():
 		return {}

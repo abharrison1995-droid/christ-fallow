@@ -23,8 +23,31 @@ var _follow_riders: Array = []
 var _follow_frame := -1
 
 
+## One order context per commander, including independent Rally and rider caches.
+var slot := 1
+var _second: Node
+
+
+func for_slot(requested: int) -> Node:
+	if requested == slot:
+		return self
+	if slot != 1 or requested != 2 or GameState.second_player_id() <= 0:
+		return null
+	if not is_instance_valid(_second):
+		_second = get_script().new()
+		_second.slot = 2
+		_second.name = "SecondCommander"
+		add_child(_second)
+	return _second
+
+
+func _owns(unit: Node) -> bool:
+	return unit.commander_slot == slot and unit.unit_id != GameState.second_player_id() and not unit.is_leader
+
+
 func _ready() -> void:
-	GameState.combat_command_system = self
+	if slot == 1:
+		GameState.combat_command_system = self
 	set_physics_process(false)
 
 
@@ -53,14 +76,26 @@ func _play_ui_sfx(cue: String, pitch_jitter: float = 0.04) -> void:
 
 
 func serialize() -> Dictionary:
-	return {
+	var state := {
 		"selected_warrior_class": selected_warrior_class,
 		"last_issued_order": last_issued_order,
 		"global_fire_at_will": global_fire_at_will,
 	}
+	if is_instance_valid(_second):
+		state["second"] = _second.serialize()
+	return state
 
 
 func restore_from_save(saved: Dictionary) -> void:
+	_follow_frame = -1
+	_follow_riders.clear()
+	if slot == 1:
+		if GameState.second_player_id() > 0:
+			for_slot(2).restore_from_save(saved.get("second", {}))
+		elif is_instance_valid(_second):
+			remove_child(_second)
+			_second.queue_free()
+			_second = null
 	_clear_rally()
 	selected_warrior_class = int(saved.get("selected_warrior_class", -1))
 	last_issued_order = int(saved.get("last_issued_order", GameData.SquadOrder.FOLLOW))
@@ -82,13 +117,17 @@ func select_squad(w_class: int) -> void:
 
 func issue_player_order(order: int) -> void:
 	_play_ui_sfx("ui_click", 0.04)
-	var leader := GameState.get_faction_leader(0)
-	var origin: Vector3 = GameState.get_faction_world_anchor(0) if leader != null else Vector3.ZERO
+	var leader := GameState.commander(slot)
+	if leader == null:
+		return
+	var origin: Vector3 = GameState.get_faction_world_anchor(0) if slot == 1 else leader.global_position
 	issue_order(order, origin)
 
 
 func _selected_squad() -> Array[Node]:
 	var squad: Array[Node] = []
+	if slot == 2 and GameState.commander(slot) == null:
+		return squad
 	for u in GameState.get_faction_units(0, true):
 		var warrior_class := _command_class(u)
 		if warrior_class >= 0 and (selected_warrior_class < 0 or warrior_class == selected_warrior_class):
@@ -97,7 +136,7 @@ func _selected_squad() -> Array[Node]:
 
 
 func _command_class(unit: Node) -> int:
-	if unit.is_leader or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission() or not unit.scout_task.is_empty():
+	if not _owns(unit) or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission() or not unit.scout_task.is_empty():
 		return -1
 	if unit.role == GameData.Role.WARRIOR:
 		return GameData.RIDERS_SQUAD if GroundRiding.rides_ground(unit) else int(unit.warrior_class)
@@ -164,6 +203,8 @@ func issue_rally(point: Vector3) -> String:
 	var walkers := squad.filter(func(u: Node) -> bool: return not _is_riding(u))
 	var slots := _rally_slots(destination, walkers.size())
 	var heading := _direction_from(squad, destination)
+	if slot == 2:
+		heading = _direction_from([GameState.commander(slot)], destination)
 	var wedge := _wedge_slots(_wedge_apex(destination, walkers.size(), heading), heading, riders)
 	if slots.size() < walkers.size() or wedge.size() < riders.size():
 		return "Choose more open ground for this squad."
@@ -193,6 +234,8 @@ func issue_rally(point: Vector3) -> String:
 
 ## Send the nearest free scout. Returns an empty string on success or a reason to show on the World Map.
 func issue_scout(point: Vector3) -> String:
+	if slot == 2 and GameState.commander(slot) == null:
+		return "Commander unavailable."
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return "Scout is available during active play."
 	var limit := GameState.valley_layout.unit_half_extent
@@ -204,7 +247,7 @@ func issue_scout(point: Vector3) -> String:
 	var best: Node3D
 	var best_score := INF
 	for unit: Node3D in GameState.get_faction_units(0, true):
-		if unit.is_leader or not ScoutAutopilot.has_flyer(unit):
+		if not _owns(unit) or not ScoutAutopilot.has_flyer(unit):
 			continue
 		var problem := ScoutAutopilot.refusal(unit)
 		if not problem.is_empty():
@@ -281,7 +324,7 @@ func _form_hold_wedge(squad: Array[Node], leader_pos: Vector3) -> void:
 	var riders := squad.filter(_is_riding)
 	if riders.is_empty():
 		return
-	_track_heading(GameState.get_faction_leader(0))
+	_track_heading(GameState.commander(slot))
 	var slots := _wedge_slots(GameState.ground_for_overhaul(leader_pos), follow_heading, riders)
 	if slots.size() < riders.size():
 		for unit in riders:
@@ -311,12 +354,12 @@ func rider_follow_slot(unit: Node, leader: Node3D) -> Vector3:
 		_follow_frame = frame
 		_track_heading(leader)
 		_follow_riders = GameState.get_faction_units(0, true).filter(func(u: Node) -> bool:
-			return _is_riding(u) and u.squad_order == GameData.SquadOrder.FOLLOW)
+			return _owns(u) and _is_riding(u) and u.squad_order == GameData.SquadOrder.FOLLOW)
 		_follow_riders.sort_custom(func(a: Node, b: Node) -> bool: return a.unit_id < b.unit_id)
 	var index := _follow_riders.find(unit)
 	if index < 0:
 		return Vector3.INF
-	var leader_anchor := GameState.get_faction_world_anchor(0)
+	var leader_anchor := GameState.get_faction_world_anchor(0) if slot == 1 else leader.global_position
 	var apex: Vector3 = leader_anchor - follow_heading * MountedSteering.FOLLOW_TRAIL
 	var slot := apex + MountedSteering.wedge_offset(index, follow_heading, MountedSteering.wedge_spacing(_follow_riders))
 	for point: Vector3 in [slot, apex]:
@@ -348,7 +391,7 @@ func _clear_rally() -> void:
 
 func _can_reform(unit: Node) -> bool:
 	return is_instance_valid(unit) and not unit.is_queued_for_deletion() and unit.faction_id == 0 \
-		and not (unit.is_dead or unit.is_wounded or unit.is_leader or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission()) \
+		and _owns(unit) and not (unit.is_dead or unit.is_wounded or unit.is_leader or unit.is_child or unit.is_arena_combatant or unit.is_out_of_commission()) \
 		and (unit.role == GameData.Role.WARRIOR or unit._is_warhorn_militia())
 
 
@@ -421,16 +464,20 @@ func _build_rally_marker() -> void:
 
 
 func toggle_fire_at_will() -> void:
+	if slot == 2 and GameState.commander(slot) == null:
+		return
 	global_fire_at_will = not global_fire_at_will
 	_play_ui_sfx("ui_click", 0.04)
 	for u in GameState.get_faction_units(0, true):
-		if u.get("is_leader") != true:
+		if _owns(u):
 			u.fire_at_will = global_fire_at_will
 	GameState.push_log("Archers: %s" % ("Fire at Will" if global_fire_at_will else "Hold Fire"), "info")
 	selection_changed.emit(selected_warrior_class, last_issued_order, global_fire_at_will, GameState.warhorn_active)
 
 
 func toggle_warhorn() -> void:
+	if slot != 1:
+		return
 	GameState.warhorn_active = not GameState.warhorn_active
 	for u in GameState.get_faction_units(0, true):
 		if u.role != GameData.Role.WARRIOR and not u.is_leader and not u.is_caveman and not u.is_child:

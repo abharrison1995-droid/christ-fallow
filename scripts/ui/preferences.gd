@@ -6,6 +6,7 @@ enum Gore { OFF, REDUCED, FULL }
 
 const PATH := "user://ui_preferences.cfg"
 const DEFAULTS := {
+	"coop_token": "",
 	"fullscreen": false, "brightness": 1.25, "psx": true,
 	"ui_scale": 1.0, "reduced_motion": false, "master": 0.85, "ambience": 0.65,
 	"music": 0.70, "sfx": 0.80, "new_campaign_map_fog": true, "gore": Gore.REDUCED,
@@ -163,6 +164,17 @@ func set_keybind(action: String, keycode: int) -> String:
 func reset_keybinds() -> void:
 	_keybinds = DEFAULT_KEYBINDS.duplicate()
 	changed.emit()
+
+
+## Called only by the joining client. Campaign state receives the digest.
+func client_token() -> String:
+	if GameState.is_custom_battle():
+		return ""
+	if _values.coop_token.is_empty():
+		_values.coop_token = Crypto.new().generate_random_bytes(32).hex_encode()
+		if not save():
+			_values.coop_token = ""
+	return _values.coop_token
 
 
 func save() -> bool:

@@ -120,6 +120,8 @@ Try the K0 spike against a sparring tribesman and Bone-Tooth.
 
 Jobs 22, 25 and 26 need a real two-connection test and a Steamworks app ID, so they wait until you can play with a second person. Jobs 23 and 24, the slots and the host-authority seams, run in the queue and are checked by the solo suites.
 
+In the eventual two-player test, use Transfer in both the Inspector and Roster. Check that each squad follows its own commander, two simultaneous Rally markers persist independently, and the host alone calls militia.
+
 ## Provisional picks to confirm
 
 The agent uses these so the queue never stops. Confirm or change each one during the matching session.

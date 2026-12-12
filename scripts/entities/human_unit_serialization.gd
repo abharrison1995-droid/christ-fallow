@@ -111,6 +111,7 @@ static func serialize(unit: CharacterBody3D) -> Dictionary:
 		"equipped_feet_id": unit.equipped_feet_id,
 		"gear_upgrade_tier": unit.gear_upgrade_tier,
 		"hp": unit.hp,
+		"commander_slot": unit.commander_slot,
 		"squad_order": unit.squad_order,
 		"hold_position": CampaignSave.pack_position(unit.hold_position),
 		"fire_at_will": unit.fire_at_will,
