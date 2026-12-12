@@ -1,5 +1,5 @@
 extends SceneTree
-## Jobs 19–20 (B0–B4). Real title, builder, combat, spectator and campaign round trips.
+## Jobs 19–21 (B0–B5). Real title, builder, combat, spectator and campaign round trips.
 ## Forward+ with isolated APPDATA. Run through run-case.ps1; pass --out-dir for the captures.
 ##
 ## B0: a real campaign save and the Preferences file keep their bytes through two custom battles
@@ -615,6 +615,7 @@ func _check_session() -> void:
 	check(builder.get_global_rect().end.y <= root.get_visible_rect().end.y + 1.0 and builder.size.x <= root.get_visible_rect().size.x + 1.0,
 		"builder fits viewport")
 	await screenshot("03-filled")
+	var initial: Dictionary = builder.setup.duplicate(true)
 	press(builder, "Start")
 	await wait_launch()
 	await screenshot("04-field")
@@ -635,7 +636,7 @@ func _check_session() -> void:
 	await _finish_fight(false)
 	press(_shell._battle_session, "Back to Builder")
 	await frames(6)
-	check(_shell._page != null and not _game.game_active and _shell._page.setup.player.remaining == 0, "Back to Builder retains the armies")
+	check(_shell._page != null and not _game.game_active and _shell._page.setup == initial, "Back to Builder retains the armies")
 	press(_shell._page, "Back to Title")
 	await frames(4)
 	_check_clean_return("battle 1", save_path, save_before, prefs_path, prefs_before)
@@ -651,11 +652,13 @@ func _check_session() -> void:
 	key(KEY_ENTER)
 	await frames(3)
 	check(builder.setup.get("spectate") == true, "keyboard selects CPU vs CPU")
+	initial = builder.setup.duplicate(true)
 	click_at(button_in(builder, "Start").get_global_rect().get_center())
 	await wait_launch()
 	check(_game.is_custom_battle() and _game.game_active and not _shell._title.visible, "the clicked battle is live")
 	check(int(_game.custom_battle.get("seed", 0)) > 0 and _game.custom_battle.has("player") and _game.custom_battle.has("cpu"),
 		"the second battle has its own seeded setup")
+	var fighters := _fighters()
 	var pc: Node = _game.player_controller
 	key(KEY_ESCAPE)
 	await frames()
@@ -670,6 +673,23 @@ func _check_session() -> void:
 	check(pc.is_spectating_arena and not pc.is_first_person and not _hud()._world_map.visible and not _hud()._order_strip_open, "spectators cannot take control")
 	await screenshot("09-spectator")
 	await _finish_fight(true)
+	var session: Node = _shell._battle_session
+	var previous: WeakRef = weakref(session._battle)
+	var snapshot: Dictionary = session.results.duplicate(true)
+	check(session.outcome(true, true) == -1 and session.outcome(false, true) == 0 and session.outcome(true, false) == 1,
+		"simultaneous falls draw and single falls name the opposing winner")
+	check(root.gui_get_focus_owner() == button_in(session, "Rematch"), "Rematch has keyboard focus")
+	key(KEY_ENTER)
+	await frames(3)
+	await wait_launch()
+	check(previous.get_ref() == null and session.is_mounted() and session.results.is_empty() and session._casualties.is_empty(),
+		"rematch replaces the field and clears prior losses")
+	check(_fighters() == fighters, "rematch spawns identical fighters including ranks, stats and equipment")
+	check(_game.custom_battle == initial and _game.player_controller.is_spectating_arena,
+		"rematch keeps the exact seed, cap, rosters and spectator mode")
+	check(bytes_of(save_path) == save_before and bytes_of(prefs_path) == prefs_before, "rematch leaves campaign and preferences untouched")
+	await _finish_fight(true)
+	check(snapshot.has("armies") and snapshot.armies.size() == 2, "previous result survives teardown as data")
 	press(_shell._battle_session, "Back to Title")
 	await frames(8)
 	_check_clean_return("battle 2", save_path, save_before, prefs_path, prefs_before)
@@ -868,6 +888,17 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 	check(_game.world_history.suspended and _game.world_history.entries.is_empty(), "the Chronicle stays off")
 
 
+func _fighters() -> Array:
+	var fighters := []
+	for fid in [0, 1]:
+		for unit in _game.get_faction_units(fid, false):
+			fighters.append([fid, unit.is_leader, unit.lineage, unit.warrior_class, unit.unit_level,
+				unit.melee_rank, unit.ranged_rank, unit.base_hp_stat, unit.base_melee_stat, unit.base_ranged_stat,
+				unit.equipped_weapon_id, unit.equipped_offhand_id, unit.equipped_head_id, unit.equipped_armor_id,
+				unit.equipped_legs_id, unit.equipped_feet_id])
+	return fighters
+
+
 func _finish_fight(spectate: bool) -> void:
 	var damaged := false
 	for frame in range(10800):
@@ -885,12 +916,32 @@ func _finish_fight(spectate: bool) -> void:
 	check(damaged or _game.custom_battle.get("winner") == 1, "CPU inflicted damage")
 	check(_game.custom_battle.has("winner") and _game.is_paused and button_in(_shell._battle_session, "Back to Builder") != null,
 		"natural Chieftain fall freezes " + ("CPU vs CPU" if spectate else "Player vs CPU"))
+	var session: Node = _shell._battle_session
+	var score: Dictionary = session.results
+	if score.is_empty():
+		check(false, "missing results")
+		return
+	check(score.winner == _game.custom_battle.winner and _game.get_faction_leader(1 - score.winner) == null,
+		"result identifies the fallen side")
+	for fid in [0, 1]:
+		var army: Dictionary = _game.custom_battle["player" if fid == 0 else "cpu"]
+		var row: Dictionary = score.armies[fid]
+		var standing := 0
+		for unit in _game.get_faction_units(fid, false):
+			if not unit.is_dead and not unit.is_wounded:
+				standing += 1
+		check(row.survivors == standing and row.casualties == army.units + 1 - standing,
+			"side %d casualties and survivors match the field including chief" % fid)
+		check(row.kos == score.armies[1 - fid].casualties, "side %d credited with opposing losses in this fight" % fid)
+	var card: Control = session._banner.get_child(0).get_child(0)
+	await frames(3)
+	check(root.get_visible_rect().encloses(card.get_global_rect()), "results fit the viewport")
 	await screenshot("10-end" if spectate else "08-end")
 
 
 func _check_clean_return(label: String, save_path: String, save_before: PackedByteArray, prefs_path: String, prefs_before: PackedByteArray) -> void:
 	check(not _game.spatial_index.is_populated() and _game.valley_nav._obstacles.is_empty()
-		and _shell._battle_session.get_child_count() == 0 and _game.travelling_groups.groups.is_empty(), label + ": no battle nodes, timers, groups or obstacles")
+		and _shell._battle_session.get_child_count() == 0 and _shell._battle_session.results.is_empty() and _game.travelling_groups.groups.is_empty(), label + ": no battle nodes, timers, groups or obstacles")
 	check(not _game.game_active and _game.world_node == null and _game.hud_controller == null and _game.player_controller == null
 		and _game.session_kind == "campaign" and not _game.is_custom_battle() and _game.custom_battle.is_empty()
 		and not _game.world_history.suspended and not _game.daily_report.suspended and not _game.tutorial_skipped

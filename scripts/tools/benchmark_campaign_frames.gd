@@ -7,6 +7,7 @@ const Harness = preload("res://scripts/tools/verify_harness.gd")
 const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const SEED := 17394
+const CUSTOM_CAPS := ["custom-600", "custom-1500", "custom-3000"]
 const SCENARIOS := ["opening", "settlement", "battle-on", "battle-off"]
 const World = preload("res://scripts/core/overhaul_world_layout.gd")
 const TRAVEL_ROUTES := ["home_ridge_main", "home_badlands_main", "ridge_shore_rim"]
@@ -662,7 +663,9 @@ func _run() -> void:
 		Engine.max_physics_steps_per_frame = max_steps
 	_voice_mode = _option("--battle-voices", "")
 	var scenarios := [selection]
-	if selection == "all":
+	if selection == "custom-caps":
+		scenarios = CUSTOM_CAPS
+	elif selection == "all":
 		scenarios = SCENARIOS
 	elif selection == "battle":
 		scenarios = ["battle-on", "battle-off"]
@@ -670,7 +673,8 @@ func _run() -> void:
 		push_error("Use --travel-mode=foot, gallop or flight and --travel-pov=third or first.")
 		quit(1)
 		return
-	if (selection not in ["all", "battle", "battle-30", "travel", "wild-bands"] and selection not in SCENARIOS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
+	if (selection not in ["all", "battle", "battle-30", "travel", "wild-bands"] and selection not in SCENARIOS
+			and selection != "custom-caps" and selection not in CUSTOM_CAPS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
 		push_error("Use a valid scenario and sample counts. Wall-frame mode requires a display.")
 		quit(1)
 		return
@@ -707,15 +711,36 @@ func _prepare_voice_benchmark() -> bool:
 
 
 func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diagnostic: String) -> bool:
-	var main: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
+	var session: Node
+	var main: Node
+	if scenario in CUSTOM_CAPS:
+		session = load("res://scripts/systems/custom_battle_session.gd").new()
+		root.add_child(session)
+	else:
+		main = load("res://scenes/main.tscn").instantiate()
+		root.add_child(main)
 	var sampler := TickSampler.new()
 	sampler.process_physics_priority = 1000
 	physics_frame.connect(sampler.begin)
 	root.add_child(sampler)
 	await process_frame
 	seed(SEED)
-	if not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, SEED if scenario == "wild-bands" else 0):
+	if session != null:
+		# Finish off-thread preparation before fixed-step sampling can outrun it.
+		if not _state._use_campaign_world():
+			return false
+		var cap := int(scenario.get_slice("-", 1))
+		if not await session.launch({"cap": cap, "seed": SEED, "spectate": true}):
+			return false
+		main = session._battle
+		for fid in [0, 1]:
+			var army: Dictionary = _state.custom_battle["player" if fid == 0 else "cpu"]
+			print("CUSTOM cap=%d side=%d spent=%d warriors=%d chief=T%d" % [
+				cap, fid, army.spent, army.units, army.chieftain_tier])
+			if army.cap != cap or army.units + 1 != _state.get_faction_units(fid).size():
+				push_error("Custom army does not match benchmark setup.")
+				return false
+	elif not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, SEED if scenario == "wild-bands" else 0):
 		return false
 	_state._knockback_rng.seed = SEED
 	var voice_probe := not _voice_mode.is_empty() and scenario.begins_with("battle")
@@ -761,7 +786,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	elif diagnostic == "no-hud":
 		main.get_node("UILayer").visible = false
 		print("DIAGNOSTIC hidden HUD layer")
-	if scenario not in ["opening", "travel", "wild-bands"]:
+	if session == null and scenario not in ["opening", "travel", "wild-bands"]:
 		var view_center: Vector3 = _state.ground_for_overhaul(camp + Vector3(130, 0, 55)) if scenario == "battle-off" else camp
 		var camera: Camera3D
 		if voice_probe:
@@ -832,10 +857,25 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 			push_error("No voices played in the sampled on-camera battle.")
 			return false
 	await process_frame
-	_state.end_campaign()
+	if session != null:
+		var hurt := 0
+		for fid in [0, 1]:
+			for fighter in _state.get_faction_units(fid):
+				if fighter.hp < fighter.max_hp:
+					hurt += 1
+		print("CUSTOM contact damaged=%d casualties=%d" % [hurt, session._casualties.size()])
+		if hurt == 0 and session._casualties.is_empty():
+			push_error("No custom battle contact. Increase warmup or samples.")
+			return false
+		session.return_to_title()
+		await process_frame
+		root.remove_child(session)
+		session.queue_free()
+	else:
+		_state.end_campaign()
+		root.remove_child(main)
+		main.queue_free()
 	root.remove_child(sampler)
 	sampler.queue_free()
-	root.remove_child(main)
-	main.queue_free()
 	await process_frame
 	return true

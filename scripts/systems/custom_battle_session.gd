@@ -4,6 +4,7 @@ extends Node
 ## mounted, and Return to Title tears it down through GameState.end_campaign().
 
 signal builder_requested(setup: Dictionary)
+signal rematch_requested(setup: Dictionary)
 signal title_restored
 
 const Field = preload("res://scripts/systems/battle_field.gd")
@@ -14,6 +15,9 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 ## Offsets the CPU side's fill seed from the player's so the two armies differ.
 const CPU_SEED_OFFSET := 7919
 
+var results: Dictionary = {}
+var _setup: Dictionary
+var _casualties: Dictionary = {}
 var _raid_refresh := 0.0
 var _battle: Node
 var _banner: CanvasLayer
@@ -61,6 +65,10 @@ func launch(setup: Dictionary = {}) -> bool:
 	if not GameState.start_custom_battle(battle_setup):
 		_dispose()
 		return false
+	_setup = battle_setup.duplicate(true)
+	for fid in [0, 1]:
+		for unit in GameState.get_faction_units(fid):
+			unit.battle_casualty.connect(_record_loss.bind(fid, unit.get_instance_id()))
 	_raid_refresh = 0.0
 	return true
 
@@ -79,6 +87,9 @@ func _finish_return() -> void:
 
 
 func _dispose() -> void:
+	_setup = {}
+	_casualties.clear()
+	results = {}
 	if is_instance_valid(_banner):
 		remove_child(_banner)
 		_banner.queue_free()
@@ -100,7 +111,8 @@ func _physics_process(delta: float) -> void:
 	var left := GameState.get_faction_leader(0)
 	var right := GameState.get_faction_leader(1)
 	if left == null or right == null:
-		var winner := -1 if left == right else (1 if left == null else 0)
+		var winner := outcome(left == null, right == null)
+		results = _snapshot(winner)
 		GameState.custom_battle["winner"] = winner
 		GameState.set_manual_pause(true)
 		_battle.process_mode = Node.PROCESS_MODE_DISABLED
@@ -112,6 +124,29 @@ func _physics_process(delta: float) -> void:
 		if _raid_refresh <= 0.0:
 			Field.direct_raids()
 			_raid_refresh = 0.5
+
+
+## Called only once at least one Chieftain has fallen.
+static func outcome(first_fell: bool, second_fell: bool) -> int:
+	return -1 if first_fell and second_fell else (1 if first_fell else 0)
+
+
+## Wounding followed by bleed-out counts once, even if the body disappears.
+func _record_loss(attacker: int, fid: int, instance: int) -> void:
+	if results.is_empty() and not _casualties.has(instance):
+		_casualties[instance] = {"side": fid, "attacker": attacker}
+
+
+func _snapshot(winner: int) -> Dictionary:
+	var armies := []
+	for side in ["player", "cpu"]:
+		armies.append({"casualties": 0, "survivors": int(_setup[side].units) + 1, "kos": 0})
+	for loss in _casualties.values():
+		armies[loss.side].casualties += 1
+		armies[loss.side].survivors -= 1
+		if loss.attacker == 1 - loss.side:
+			armies[loss.attacker].kos += 1
+	return {"winner": winner, "armies": armies}
 
 
 func _show_banner(winner: int) -> void:
@@ -130,23 +165,36 @@ func _show_banner(winner: int) -> void:
 	var sides := ["First army", "Second army"] if GameState.spectating_battle() else ["Player", "CPU"]
 	var title := "Draw" if winner < 0 else "%s wins" % sides[winner]
 	stack.add_child(Look.label(title, &"SectionTitle", 32))
-	stack.add_child(Look.label("Chieftain fallen", &"QuietLabel", 18))
-	var builder := Look.button("Back to Builder", _return_to_builder)
-	stack.add_child(builder)
+	var table := GridContainer.new()
+	table.columns = 4
+	table.add_theme_constant_override("h_separation", 28)
+	stack.add_child(table)
+	for header in ["Army", "Casualties", "Survivors", "KOs"]:
+		table.add_child(Look.label(header, &"QuietLabel", 20))
+	for fid in [0, 1]:
+		var row: Dictionary = results.armies[fid]
+		for value in [sides[fid], row.casualties, row.survivors, row.kos]:
+			table.add_child(Look.label(str(value), &"SectionTitle", 22))
+	stack.add_child(Look.label("Includes Chieftains. KOs count enemies downed.", &"QuietLabel", 17))
+	var rematch := Look.button("Rematch", _restart.bind(true))
+	stack.add_child(rematch)
+	stack.add_child(Look.button("Back to Builder", _restart.bind(false)))
 	stack.add_child(Look.button("Back to Title", return_to_title))
-	builder.grab_focus()
+	rematch.grab_focus()
 
 
-func _return_to_builder() -> void:
+func _restart(rematch: bool) -> void:
 	if _returning:
 		return
 	_returning = true
-	_finish_builder.call_deferred()
+	_finish_restart.call_deferred(rematch)
 
 
-func _finish_builder() -> void:
-	var setup := GameState.custom_battle.duplicate(true)
-	setup.erase("winner")
+func _finish_restart(rematch: bool) -> void:
+	var setup := _setup.duplicate(true)
 	_dispose()
 	_returning = false
-	builder_requested.emit(setup)
+	if rematch:
+		rematch_requested.emit(setup)
+	else:
+		builder_requested.emit(setup)

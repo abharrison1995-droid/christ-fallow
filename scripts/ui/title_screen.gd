@@ -51,6 +51,7 @@ func _ready() -> void:
 	_battle_session = CustomBattleSession.new()
 	_battle_session.title_restored.connect(_return_to_title)
 	_battle_session.builder_requested.connect(_show_builder)
+	_battle_session.rematch_requested.connect(_begin_custom_battle)
 	add_child(_battle_session)
 	get_tree().auto_accept_quit = false
 	_build_title()
@@ -401,6 +402,7 @@ func _begin_custom_battle(setup: Dictionary = {}) -> void:
 	_launching = true
 	if is_instance_valid(_page):
 		_close_page()
+	_title.show()
 	_buttons.hide()
 	_status.text = "Clearing the battlefield…"
 	await get_tree().process_frame

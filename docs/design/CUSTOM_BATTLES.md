@@ -101,3 +101,11 @@ The builder and field replace the placeholder. The title opens two scrollable ar
 On Crown Ridges, BattleField places centered ranks of up to ten with a Chieftain behind each. The two sides start at war. Raid objectives follow the opposing Chieftain every half second without starting campaign travel or parley. The ordinary warrior AI owns target selection, attacks, rolls, jumps and plunges. Player orders and map Rally remain available. In spectator mode the camera looks across midfield while both Chieftains fight under AI control.
 
 A Chieftain fall ends combat before campaign succession. The in-memory setup records `winner` (0, 1 or −1 for a draw). Back to Builder drops that field and retains the setup. See the [Job 20 review](../reviews/JOB_20_BATTLES_PLAYABLE_REVIEW.md) for tests and remaining work.
+
+## B5–B6 as built (Job 21)
+
+The session tracks first incapacitations by fighter instance. A wound or immediate death counts once. A later bleed-out adds nothing. Enemy credit requires the opposing faction as attacker. Survivors are the remaining fighters including any standing Chieftain. The session snapshots both rows and the winner before showing results and discards its data on exit. No save fields change.
+
+Rematch uses a deep copy of the original setup through the title launch path. The seed, cap, mode, kits and roster counts persist. Combat timing and outcomes can change. Back to Builder opens that same setup for edits.
+
+The cap scenarios mount seeded spectator battles through the same session and measure the opening exchange. See the [review](../reviews/JOB_21_BATTLES_RESULTS_REVIEW.md) for limits and measurements.

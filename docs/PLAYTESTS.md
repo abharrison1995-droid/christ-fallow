@@ -134,6 +134,8 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Job 20 formation | Two centered lines up to ten across, with extra ranks as needed at 1.45 m spacing. Chiefs start 8 m from midfield. | 10 |
 | Job 20 win rule | First Chieftain down loses, both down in the same physics tick draw. | 10 |
 | Job 20 builder | Two scrollable ledgers, prefilled and independently editable, with shared cap and mode. | 10 |
+| Job 21 results | Include both chiefs. Count each fighter down once and credit only enemy KOs. Try Enter for Rematch, then return to the builder and compare rosters. | 10 |
+| Job 21 caps | Retain 600 default, 3,000 maximum and 30 warriors per side until the owner reviews rendered timings at 600, 1,500 and 3,000. | 10 |
 | Job 20 spectator | Fixed side view centered on midfield with a 21 m camera boom. | 10 |
 | Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |
 | Job 19: unit costs and presets (B1) | **As built**: class base cost (Spearman, Knife-Raider and Javelineer 30, Archer and Brute 35, Slinger 25) × (100% + 10% a level above 1 + 10% a rank), plus each gear slot's crafting cost (obsidian 8, bone 2, hide and flint 1.5, other materials 1, rounded to 5, at least 5). Presets T0–T3 are level 1/2/4/7 and rank 0/1/2/4, with T1–T3 the tribesman upgrade kits: warriors cost 30–50 at T0 and 150–190 at T3. The basic Chieftain is free; Chieftain upgrades cost 20/55/155. [Review](reviews/JOB_19_BATTLES_CORE_REVIEW.md#cost-table) | 10 |

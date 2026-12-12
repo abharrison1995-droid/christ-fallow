@@ -24,7 +24,7 @@ From **Start → Custom Battle**, set a shared budget (600 by default, up to 3,0
 
 - **Player vs CPU** puts you in command. Use the regular combat controls below, **Z** for first person, **G** then **1–5** for orders, or open the World Map and press **R** before clicking walkable ground to rally a squad.
 - Select the mode button to switch to **CPU vs CPU** and watch both armies from above.
-- The first Chieftain to fall loses. Go back to the builder with both armies intact or return to the title. **Esc** pauses a live battle. Building and campaign drawers are unavailable. Battles never replace your campaign save.
+- The first Chieftain to fall loses. If both fall together, the battle ends in a draw. Results include both Chieftains and count enemy fighters downed as KOs. Press **Enter** on **Rematch** to fight again with the same armies, seed and mode. The fight can play out differently. Go back to the builder with both armies intact or return to the title. **Esc** pauses a live battle. Building and campaign drawers are unavailable. Battles never replace your campaign save.
 
 ## Controls
 | Action | Key / Input |

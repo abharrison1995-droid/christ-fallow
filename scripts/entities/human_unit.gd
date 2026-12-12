@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal battle_casualty(attacker_faction: int)
+
 const Serialization = preload("res://scripts/entities/human_unit_serialization.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
@@ -1093,6 +1095,8 @@ func enter_wounded_state(attacker_faction: int = -3) -> void:
 	dismount_bonded_mount()
 	if faction_id >= 0:
 		original_faction_id = faction_id
+	if GameState.is_custom_battle() and not is_wounded:
+		battle_casualty.emit(attacker_faction)
 	downed_by_faction = attacker_faction
 	is_revolting = false
 	is_wounded = true
@@ -1480,6 +1484,8 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		Flight.drop_body(self)
 	if bonded_mount_id > 0:
 		GroundRiding.release(self)
+	if GameState.is_custom_battle() and not is_wounded:
+		battle_casualty.emit(killer_faction)
 	is_dead = true
 	WildBands.detach(GameState, self, "died")
 	if GameState.activity_registry != null:
