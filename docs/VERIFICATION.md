@@ -104,6 +104,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | Area | Suites |
 |---|---|
 | Controller, combat or Chieftain visuals (`player_controller.gd`, `player_interaction.gd`, `player_combat_sweep.gd`) | `verify_chieftain_combat`, `verify_first_person_pov`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback` |
+| K0 held melee | `verify_held_melee` (default camp and `--cave`, both with `--out-dir` for matched captures), Controller, Caves and `verify_player_gathering`. The [interactive comparison](reviews/JOB_27_K0_REVIEW.md) adds `--play` and runs in real time. |
 | Caves (Hollow Jaw, the Waking Hollow, `cave_interior_common.gd`) | `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence`, `verify_opening_cavern` |
 | Boss mechanics and HP phases | `verify_boss_mechanics`, `verify_shrine_encounter`, `verify_cave_expedition`, `verify_opening_cavern`, `verify_arena_trials`, `verify_chieftain_combat`, `verify_tactical_combat`, `verify_downed_combat`, `verify_living_wilderness`, `verify_campaign_save`. Changes to the boss HUD also exercise Campaign UI at both scales. |
 | Combat mobility and NPC parity | `verify_combat_mobility`, `verify_chieftain_combat`, `verify_tactical_combat`, `verify_downed_combat`, `verify_first_person_pov`, `verify_opening_cavern`, `verify_cave_expedition`, `verify_boss_mechanics` |

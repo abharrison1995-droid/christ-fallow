@@ -466,6 +466,11 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 				# The crossed shaft takes the blow. The torch lifts out to the side, keeping the flame off the face.
 				l_pos_add = Vector3(-0.05, 0.11, -0.03)
 				l_rot_add = Vector3(16.0, 12.0, 16.0)
+		elif melee.held != null:
+			var axis: Vector3 = melee.held.direction(melee.held.aim)
+			var hand := Vector3(0.105, -0.17, -0.30) + axis * (0.42 if unarmed else 0.32)
+			r_pos_add = hand - base_r_pos
+			r_rot_add = Vector3(axis.y * 37.0, -axis.x * 42.0, axis.x * 12.0) - base_r_rot
 		elif melee.windup:
 			var aim: Vector2 = melee.windup_gesture()
 			var cock: float = melee.windup_cock()
@@ -519,6 +524,14 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 
 	_right_pivot.position = base_r_pos + r_pos_add
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
+	if _built_weapon_id == "STONE_SPEAR":
+		if melee != null and melee.held != null:
+			var axis: Vector3 = melee.held.direction(melee.held.aim)
+			_spear_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, axis)) * 0.54
+			_spear_mount.position = _HAND_GRIP - _spear_mount.basis * Vector3.UP * 0.08
+		else:
+			_spear_mount.position = Vector3(-0.02, 0.03, -0.18)
+			_spear_mount.rotation_degrees = Vector3(-58.0, 6.0, 4.0)
 	_left_pivot.position = base_l_pos + l_pos_add
 	_left_pivot.rotation_degrees = base_l_rot + l_rot_add
 

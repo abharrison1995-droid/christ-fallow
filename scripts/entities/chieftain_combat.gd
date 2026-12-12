@@ -33,6 +33,7 @@ const JAVELIN_CAST_SECONDS := 0.50
 const JAVELIN_RELEASE_PHASE := 0.45
 
 var stamina := MAX_STAMINA
+var held: RefCounted
 var windup := false
 var guarding := false
 var guard_age := 0.0
@@ -172,10 +173,11 @@ func release(definition: Dictionary, base_damage: float) -> void:
 
 
 func active() -> bool:
-	return duration > 0.0
+	return held != null or duration > 0.0
 
 
 func finish_swing() -> void:
+	held = null
 	duration = 0.0
 	aerial = false
 	blade.clear()

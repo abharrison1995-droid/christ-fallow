@@ -113,7 +113,7 @@ Set up a player-versus-CPU battle and a CPU-versus-CPU battle from the builder. 
 
 **Covers:** Job 27's first step, the Half Sword-style hold-to-manipulate melee spike.
 
-Try the K0 spike against a sparring tribesman and Bone-Tooth.
+Run the [K0 comparison](reviews/JOB_27_K0_REVIEW.md) at the starter camp and in the Waking Hollow. Start with a leftward sweep. Compare F6 classic and held attacks against the same stationary tribesman, then switch gear with F7 and camera with Z. Try a gentle push, a committed sweep and a return stroke. Judge the grip, reach and camera damping separately for each view.
 
 **Decide:** go, change or drop. K1, the full version, waits on this verdict.
 

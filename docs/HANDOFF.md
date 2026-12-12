@@ -2,7 +2,7 @@
 
 ## Resume development
 
-- **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. The next solo trial is Job 27 K0, one weapon and one opponent in each camera view. K1 awaits the owner’s verdict.
+- **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. [Job 27 K0](reviews/JOB_27_K0_REVIEW.md) is ready for the Session 11 comparison with fists and the Stone Spear. K1 awaits the owner’s verdict.
 
 - **Branch:** local `overhaul`, ahead of `origin/overhaul`. Commits stay local. `git merge-base --is-ancestor overhaul-o0 overhaul` must exit `0`.
 - **Last feature commits:** V1 Job 5, gathering completion and first-person fists (the commit after `fbf0a4c`), Job 6, Create Your Chieftain and voices (`333b115`), Job 4, Cavern Phase 3 (Bone-Tooth and his loot, `f562dfa`), Jobs 1–3 (`c126110`, `7f41d45`, `90ac30e`), the large-mount stall fixes (`51af373`, `2fb9179`) and the verifier focus fix (`d9772a2`).

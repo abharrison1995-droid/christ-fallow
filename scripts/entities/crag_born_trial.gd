@@ -883,8 +883,8 @@ func pose_hunting_bow(world_aim: Vector3, pull: float, recoil: float, mounted: b
 	var grip := rest - bow_basis * BowPose.ARROW_REST
 	var draw_distance := lerpf(0.17, 0.46 if mounted else 0.52, smoothstep(0.0, 1.0, pull))
 	var nock := rest - forward * draw_distance
-	var left_hand := _pose_bow_arm("L", grip, -up + toward_left * 0.25)
-	var right_hand := _pose_bow_arm("R", nock - toward_left * maxf(0.0, recoil) * 0.1, -up - toward_left * 0.3)
+	var left_hand := _pose_arm("L", grip, -up + toward_left * 0.25)
+	var right_hand := _pose_arm("R", nock - toward_left * maxf(0.0, recoil) * 0.1, -up - toward_left * 0.3)
 	_skeleton.force_update_all_bone_transforms()
 
 	var arrow_basis := BowPose.arrow_basis(forward, up)
@@ -911,7 +911,23 @@ func release_hunting_bow() -> void:
 		_held_arrow.hide()
 
 
-func _pose_bow_arm(side: String, target: Vector3, pole: Vector3) -> int:
+## Use the same two-link reach as the bow, with the right elbow out and down.
+## Rotate the hand around the grip. The weapon and Hand.L attachments stay on their bones.
+func pose_held_melee(combat: RefCounted) -> void:
+	var shoulder := _skeleton.find_bone("UpperArm.R")
+	var elbow := _skeleton.find_bone("LowerArm.R")
+	var wrist := _skeleton.find_bone("Hand.R")
+	var origin := _skeleton.get_bone_global_pose(shoulder).origin
+	var length := _skeleton.get_bone_pose_position(elbow).length() + _skeleton.get_bone_pose_position(wrist).length()
+	var local: Basis = _skeleton.global_basis.inverse() * combat.swing_basis
+	var axis: Vector3 = (local * combat.held.direction(combat.held.aim)).normalized()
+	var extension: float = 0.94 - 0.13 * combat.impact_recoil()
+	_pose_arm("R", origin + axis * length * extension, local * Vector3(0.7, -1.0, 0.0))
+	if combat.weapon.id == "STONE_SPEAR" and measure_melee_weapon():
+		_point_carry_bone(wrist, _melee_shaft[1] - _melee_shaft[0], axis)
+
+
+func _pose_arm(side: String, target: Vector3, pole: Vector3) -> int:
 	var shoulder := _skeleton.find_bone("UpperArm." + side)
 	var elbow := _skeleton.find_bone("LowerArm." + side)
 	var hand := _skeleton.find_bone("Hand." + side)

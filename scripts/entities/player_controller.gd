@@ -89,6 +89,9 @@ var _mount_step_distance := 0.0
 var _mount_idle_timer := 0.0
 var _mount_audio_rng := RandomNumberGenerator.new()
 const MOUNT_IDLE_SPEED := 0.35
+const HeldMelee = preload("res://scripts/entities/held_melee.gd")
+## Temporary K0 comparison. The isolated trial enables it only on the local controller.
+var k0_enabled := false
 var _chieftain_combat := ChieftainCombat.new()
 var _layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
 
@@ -149,6 +152,8 @@ func _camera_pointer_overlay_open() -> bool:
 
 
 func sync_mouse_capture() -> bool:
+	if _chieftain_combat.held != null and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		_look_needs_resume = true
 	var capture := _wants_mouse_look() and _window_focused and not _look_needs_resume and not is_build_mode \
 		and GameState.game_active and not GameState.is_paused and not GameState.campaign_finished \
 		and _has_live_leader() and not _camera_pointer_overlay_open()
@@ -396,7 +401,14 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _mouse_look_active and _window_focused and not _camera_pointer_overlay_open():
 		var motion := event as InputEventMouseMotion
 		var relative := motion.screen_relative if not motion.screen_relative.is_zero_approx() else motion.relative
-		CameraRig.look(self, relative)
+		if _chieftain_combat.held != null:
+			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+				sync_mouse_capture()
+				return
+			_chieftain_combat.held.drag(relative)
+			CameraRig.look(self, relative * HeldMelee.LOOK_SCALE)
+		else:
+			CameraRig.look(self, relative)
 		if _rmb_dragging:
 			_rmb_drag_dist += relative.length()
 		if _chieftain_combat.windup:
@@ -405,6 +417,10 @@ func _input(event: InputEvent) -> void:
 			_chieftain_combat.guard_basis = _combat_facing()
 			if not is_first_person and not is_mounted():
 				leader_unit.global_basis = _chieftain_combat.guard_basis
+		get_viewport().set_input_as_handled()
+		return
+	if _chieftain_combat.held != null and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_chieftain_combat.cancel()
 		get_viewport().set_input_as_handled()
 		return
 	if _bow_drawing:
@@ -1314,6 +1330,16 @@ func _begin_directional_attack(screen_pos: Vector2) -> void:
 		return
 	var facing := _combat_facing(screen_pos)
 	cancel_camera_drag()
+	if k0_enabled and _mouse_look_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
+			and not is_mounted() and not is_foot_airborne() and weapon.id in ["UNARMED", "STONE_SPEAR"]:
+		var combat := _chieftain_combat
+		combat.held = HeldMelee.new()
+		combat.swing_basis = facing
+		combat.weapon = weapon.duplicate()
+		combat.reach = 1.75 if weapon.id == "UNARMED" else 2.55
+		combat.impact_age = INF
+		combat.impact_kind = ""
+		return
 	_chieftain_combat.begin_windup(facing)
 	if not is_first_person and not is_mounted():
 		leader_unit.global_basis = facing
@@ -1392,10 +1418,7 @@ func _release_directional_attack() -> void:
 	if weapon.get("id") == "HUNTING_BOW":
 		_chieftain_combat.cancel()
 		return
-	var damage: float = leader_unit.attack_damage * 1.25
-	if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
-		damage *= 1.20
-	_chieftain_combat.release(weapon, damage)
+	_chieftain_combat.release(weapon, _melee_base_damage())
 	if is_mounted():
 		_chieftain_combat.reach += MountedSteering.extra_reach(_mounted_animal)
 		if not is_first_person:
@@ -1407,13 +1430,24 @@ func _release_directional_attack() -> void:
 		_chieftain_combat.strike = ChieftainCombat.Strike.OVERHEAD
 		_chieftain_combat.swing_basis = Basis.looking_at(Mobility.flat_forward(_chieftain_combat.swing_basis))
 		_chieftain_combat.reach += Mobility.PLUNGE_EXTRA_REACH
-	var swing_time: float = _chieftain_combat.duration
+	_commit_melee(weapon, _chieftain_combat.duration, true)
+
+
+func _melee_base_damage() -> float:
+	var damage: float = leader_unit.attack_damage * 1.25
+	if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
+		damage *= 1.20
+	return damage
+
+
+func _commit_melee(weapon: Dictionary, swing_time: float, play_clip: bool) -> void:
 	var cooldown := float(weapon.get("cooldown_override", 0.48 * float(weapon.get("cooldown_mult", 1.0))))
 	cooldown *= leader_unit.wound_attack_cooldown_multiplier()
 	_attack_cd = maxf(swing_time, cooldown * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})))
 	GameState.tutorial_cleaved = true
 	_notify_tutorial_progress()
-	leader_unit.play_attack_animation("AIR_ATTACK" if _chieftain_combat.aerial else str(weapon.get("attack_anim", "LEADER_CLEAVE")), swing_time)
+	if play_clip:
+		leader_unit.play_attack_animation("AIR_ATTACK" if _chieftain_combat.aerial else str(weapon.get("attack_anim", "LEADER_CLEAVE")), swing_time)
 	_play_sfx_3d("melee_swing", leader_unit.global_position, 0.08, 0.0)
 	var forward := -_chieftain_combat.swing_basis.z
 	var heavy: bool = weapon.get("id") != "UNARMED" and (weapon.get("attack_anim") == "HEAVY_SMASH" or _chieftain_combat.force >= 1.2)
@@ -1443,6 +1477,14 @@ func _update_chieftain_combat(delta: float) -> void:
 			rig.pose_chieftain_weapon(guard_axis + Vector3.UP * 0.35, 0.70)
 	else:
 		combat.recover(delta)
+	if combat.held != null:
+		if is_mounted() or is_foot_airborne() or not k0_enabled or leader_unit.get_equipped_weapon_id() != combat.weapon.id:
+			combat.cancel()
+			return
+		combat.held.advance(self, combat, delta)
+		if combat.held != null and not is_first_person and rig != null and rig.has_method("pose_held_melee"):
+			rig.pose_held_melee(combat)
+		return
 	if combat.windup and combat.advance_windup(delta):
 		_release_directional_attack()
 	if combat.windup:

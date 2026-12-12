@@ -1467,7 +1467,7 @@ func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: i
 		and faction.get("patron_god") == GameData.PatronGod.VALK_TOR
 	var chance: float = float(weapon.get("knockback_chance", 0.0)) + (0.10 if valk_spear else 0.0)
 	var knocked_back := GameState.roll_knockback(chance * (1.0 - resist))
-	var force := HIT_PUSH * 0.25
+	var force := HIT_PUSH * 0.25 * float(weapon.get("push_scale", 1.0))
 	if knocked_back:
 		force = float(weapon["knockback_force"]) * (1.25 if valk_spear else 1.0)
 		_stagger_remaining = KNOCKBACK_STAGGER_SECONDS
