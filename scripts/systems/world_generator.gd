@@ -950,7 +950,7 @@ func _spawn_resource_node(ntype: String, pos: Vector3) -> void:
 	SolidProps.register_seeded_node(n)
 
 
-## Places the player gathering nodes beside camp 0 from their own seeded stream and shows their saved state.
+## Places the player gathering nodes beside camp 0 and at roadside resource sites from their own seeded stream and shows their saved state.
 ## A Waking Hollow mouth keeps them off its cleared approach. Safe to call again: it rebuilds the same nodes.
 func place_player_nodes(mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.0) -> void:
 	for node: Node3D in _player_nodes.values():
@@ -1001,6 +1001,11 @@ func solid_props() -> SolidProps:
 ## The reason a building footprint cannot stand here because of trees, rocks or resource nodes, or "".
 func footprint_obstruction(point: Vector3, radius: float) -> String:
 	return SolidProps.footprint_obstruction(solid_props(), GameState.resources_container, point, radius)
+
+
+## Keep new roadside gathering spots reachable beside the road and outside solid scenery.
+func roadside_gathering_clear(point: Vector3, radius: float) -> bool:
+	return not _regional_dressing.touches_road(Vector2(point.x, point.z), radius) and not _solid_props.overlaps(point, radius)
 
 
 func player_node(id: String) -> Node3D:

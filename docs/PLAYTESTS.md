@@ -94,7 +94,8 @@ In the valley, walk past the settlement, a gather site, a mount and a rival lead
 
 1. Read the [audit matrix](design/6R_AUDIT_MATRIX.md) and mark its Owner column. The agent will have followed the draft recommendations.
 2. Travel the main routes in each season, winter included. Listen to footsteps and regional ambience. Job 16's route is camp 0 to the Earthroot ridge: check the autumn and winter leaves, the winter rime in camp, the ridge snow, Crown Peaks' contrast, and both winter animals beside their roads.
-3. Look over the settlement props and mounts, then the dressing and node counts across the regions.
+3. Ride the Boar and a regional Triceratops through turns and a gallop. Check the girth and the rider’s legs from both sides. Walk through busy drop-offs, hearth seats and Wild Band activity rings.
+4. Follow the forest, shore, ridge and badlands roads from camp. Compare the first and second resource sites on each road. Check whether pickups are easy to spot and whether finding three more flint nodules feels right.
 
 **Look for:** anything the redo kept that you'd remove, or removed that you'd keep.
 

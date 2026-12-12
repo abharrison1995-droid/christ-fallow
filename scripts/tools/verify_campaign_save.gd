@@ -930,7 +930,7 @@ func _check_version_gate(current: Dictionary) -> void:
 		_check(_state.save_game(gate) and FileAccess.get_file_as_string(old_copy) == old_text,
 			"Explicit save keeps a named copy of the retired layout")
 		DirAccess.remove_absolute(old_copy)
-	for bad: Dictionary in [{"pn:7": {"hits_left": 0, "respawn_at_hour": 0.0}}, {"pn:5": {"hits_left": 2, "respawn_at_hour": 0.0}}]:
+	for bad: Dictionary in [{"pn:999": {"hits_left": 0, "respawn_at_hour": 0.0}}, {"pn:5": {"hits_left": 2, "respawn_at_hour": 0.0}}]:
 		var broken := current.duplicate(true)
 		broken["player_resource_nodes"] = bad
 		var broken_text := JSON.stringify(broken)

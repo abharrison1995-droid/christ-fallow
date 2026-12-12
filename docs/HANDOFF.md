@@ -2,6 +2,8 @@
 
 ## Resume development
 
+- **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. The next solo trial is Job 27 K0, one weapon and one opponent in each camera view. K1 awaits the owner’s verdict.
+
 - **Branch:** local `overhaul`, ahead of `origin/overhaul`. Commits stay local. `git merge-base --is-ancestor overhaul-o0 overhaul` must exit `0`.
 - **Last feature commits:** V1 Job 5, gathering completion and first-person fists (the commit after `fbf0a4c`), Job 6, Create Your Chieftain and voices (`333b115`), Job 4, Cavern Phase 3 (Bone-Tooth and his loot, `f562dfa`), Jobs 1–3 (`c126110`, `7f41d45`, `90ac30e`), the large-mount stall fixes (`51af373`, `2fb9179`) and the verifier focus fix (`d9772a2`).
 - **Pre-Job 4 cleanup and refactor (Job 7a, delivered early):** `2c97a60` docs, `9bd0f19` deterministic downed combat and the verifier harness, `45da2be` PlayerController split, `93e0307` world spawners and SolidProps footprints, `d4d0607` shared cave helpers, `c3894e6` docs reconciliation, and `16dc8db` review nits. Behaviour is unchanged; the full gate is in [REFACTOR.md](REFACTOR.md#v1-refactor-before-wild-bands). Job 7a's post-Job 7 re-check remains.

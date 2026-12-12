@@ -54,6 +54,22 @@ const NODES := [
 	{"id": "pn:4", "class": "LOOSE_STONES"},
 	{"id": "pn:5", "class": "LOOSE_STONES"},
 	{"id": "pn:6", "class": "FLINT_NODULE"},
+	{"id": "pn:7", "class": "TREE", "site": "home_forest_main_01"},
+	{"id": "pn:8", "class": "LOOSE_STICKS", "site": "home_forest_main_01"},
+	{"id": "pn:9", "class": "STONE", "site": "home_shore_main_01"},
+	{"id": "pn:10", "class": "LOOSE_STONES", "site": "home_shore_main_01"},
+	{"id": "pn:11", "class": "STONE", "site": "home_ridge_main_01"},
+	{"id": "pn:12", "class": "FLINT_NODULE", "site": "home_ridge_main_01"},
+	{"id": "pn:13", "class": "TREE", "site": "home_badlands_main_01"},
+	{"id": "pn:14", "class": "LOOSE_STICKS", "site": "home_badlands_main_01"},
+	{"id": "pn:15", "class": "TREE", "site": "home_forest_main_04"},
+	{"id": "pn:16", "class": "LOOSE_STICKS", "site": "home_forest_main_04"},
+	{"id": "pn:17", "class": "STONE", "site": "home_shore_main_04"},
+	{"id": "pn:18", "class": "LOOSE_STONES", "site": "home_shore_main_04"},
+	{"id": "pn:19", "class": "STONE", "site": "home_ridge_main_04"},
+	{"id": "pn:20", "class": "FLINT_NODULE", "site": "home_ridge_main_04"},
+	{"id": "pn:21", "class": "TREE", "site": "home_badlands_main_04"},
+	{"id": "pn:22", "class": "FLINT_NODULE", "site": "home_badlands_main_04"},
 ]
 const PLACE_MIN := 12.0
 const PLACE_MAX := 20.0
@@ -210,7 +226,7 @@ static func unpack_save(raw: Variant) -> Variant:
 	return result
 
 
-## Seeded camp 0 positions for every node. The stream is separate, so existing placement never moves.
+## Seeded positions around camp 0 and resource sites on the four roads out of camp. The stream is separate, so existing placement never moves.
 ## A Waking Hollow mouth, when given, keeps the nodes off its cleared approach. Each class may set its own ring and
 ## spacing; the tree and rock keep the Job 1 ring, 12–20 m out.
 static func positions(state, mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.0) -> Dictionary:
@@ -226,18 +242,25 @@ static func positions(state, mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.
 		for child: Node in state.resources_container.get_children():
 			if child is Node3D and not is_player_node(child) and not child.is_queued_for_deletion():
 				var at: Vector3 = (child as Node3D).global_position if (child as Node3D).is_inside_tree() else (child as Node3D).position
-				if Vector2(at.x - camp.x, at.z - camp.z).length() <= PLACE_MAX + NEIGHBOUR_CLEARANCE + 1.0:
-					neighbours.append(at)
+				neighbours.append(at)
 	var placed: Array[Vector3] = []
 	for spec: Dictionary in NODES:
 		var data := class_data(str(spec["class"]))
 		var ring_min := float(data.get("place_min", PLACE_MIN))
 		var ring_max := float(data.get("place_max", PLACE_MAX))
+		var center := camp
+		if spec.has("site"):
+			var site: Dictionary = layout.source.item_by_id(layout.source.points_of_interest, spec["site"])
+			if site.is_empty():
+				continue
+			center = layout.at(site["at"])
 		var spacing := float(data.get("spacing", NODE_SPACING))
 		var chosen := Vector3.INF
 		for attempt in PLACE_ATTEMPTS:
-			var point: Vector3 = WorldPlacement.dry_point(nav, layout, camp, ring_min, ring_max, rng)
+			var point: Vector3 = WorldPlacement.dry_point(nav, layout, center, ring_min, ring_max, rng)
 			if point == Vector3.INF or (mouth.is_finite() and in_mouth_lane(point, mouth, mouth_yaw)):
+				continue
+			if spec.has("site") and not state.world_node.roadside_gathering_clear(point, NEIGHBOUR_CLEARANCE):
 				continue
 			if _near_any(point, neighbours, NEIGHBOUR_CLEARANCE) or _near_any(point, placed, spacing):
 				continue

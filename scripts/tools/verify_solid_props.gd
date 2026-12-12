@@ -204,8 +204,8 @@ func _check_player_node_walls() -> void:
 func _check_walkers() -> void:
 	var props: SolidProps = _state.world_node.solid_props()
 	var seeded := SolidProps._node_flat.size() / SolidProps.RECORD_STRIDE
-	_check(not SolidProps._dressing_cells.is_empty() and seeded > 100 and SolidProps._live_nodes.size() == 2,
-		"The walker grid holds the dressing, %d seeded nodes and both player nodes" % seeded)
+	_check(not SolidProps._dressing_cells.is_empty() and seeded > 100 and SolidProps._live_nodes.size() == 10,
+		"The walker grid holds the dressing, %d seeded nodes and all ten player trees and rocks" % seeded)
 	var trunk := _find_open_record(props, SolidProps.CYLINDER, true)
 	if _check(not trunk.is_empty(), "Found a dressing tree with open ground on both sides"):
 		var at: Vector3 = trunk["at"]

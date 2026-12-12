@@ -92,7 +92,7 @@ func _check_rules() -> void:
 	var ids: Array[String] = []
 	for spec: Dictionary in PlayerGathering.NODES:
 		ids.append(str(spec["id"]))
-	_check(ids == ["pn:0", "pn:1", "pn:2", "pn:3", "pn:4", "pn:5", "pn:6"] and PlayerGathering.node_class("pn:0") == "TREE"
+	_check(ids.slice(0, 7) == ["pn:0", "pn:1", "pn:2", "pn:3", "pn:4", "pn:5", "pn:6"] and PlayerGathering.node_class("pn:0") == "TREE"
 		and PlayerGathering.node_class("pn:1") == "STONE", "Stable ids pn:0–pn:6 keep the Job 1 tree and rock first")
 	var classes := LOOSE_IDS.map(func(id: String) -> String: return PlayerGathering.node_class(id))
 	_check(classes == ["LOOSE_STICKS", "LOOSE_STICKS", "LOOSE_STONES", "LOOSE_STONES", "FLINT_NODULE"]
@@ -109,7 +109,7 @@ func _check_rules() -> void:
 	_check(good is Dictionary and (good as Dictionary)["pn:0"]["hits_left"] == 3 and typeof((good as Dictionary)["pn:0"]["hits_left"]) == TYPE_INT
 		and (good as Dictionary).has("pn:6"), "A valid player node block, with a collected pickup, loads with integer hits")
 	var bad_blocks: Array = [
-		"nodes", {"pn:9": {"hits_left": 1, "respawn_at_hour": 0.0}}, {"tree": {"hits_left": 1, "respawn_at_hour": 0.0}},
+		"nodes", {"pn:999": {"hits_left": 1, "respawn_at_hour": 0.0}}, {"tree": {"hits_left": 1, "respawn_at_hour": 0.0}},
 		{"pn:0": {"hits_left": -1, "respawn_at_hour": 0.0}}, {"pn:0": {"hits_left": 1.5, "respawn_at_hour": 0.0}},
 		{"pn:0": {"hits_left": 13, "respawn_at_hour": 0.0}}, {"pn:0": {"hits_left": 1, "respawn_at_hour": -2.0}},
 		{"pn:0": {"hits_left": 1, "respawn_at_hour": INF}}, {"pn:0": {"hits_left": 1}}, {"pn:0": {"hits_left": "1", "respawn_at_hour": 0.0}},
@@ -128,8 +128,17 @@ func _check_layer() -> void:
 	var nodes := _player_nodes()
 	var camp: Vector3 = _state.valley_layout.camp_position(0)
 	var ids := nodes.map(func(node: Node3D) -> String: return str(node.get_meta("player_node_id")))
-	ids.sort()
-	_check(ids == ["pn:0", "pn:1", "pn:2", "pn:3", "pn:4", "pn:5", "pn:6"] and _node("pn:0").get_meta("node_type") == "PLAYER_TREE"
+	var route_nodes := 0
+	for spec: Dictionary in PlayerGathering.NODES:
+		if not spec.has("site"):
+			continue
+		var site: Dictionary = _state.valley_layout.source.item_by_id(_state.valley_layout.source.points_of_interest, spec["site"])
+		var node := _node(spec["id"])
+		if node != null and _flat(node.global_position, _state.valley_layout.at(site["at"])) <= 20.1 \
+				and _flat(node.global_position, camp) > 200.0 and _state.world_node.roadside_gathering_clear(node.global_position, 2.5):
+			route_nodes += 1
+	_check(route_nodes == 16, "Sixteen player nodes stand at eight resource sites along the four roads from camp")
+	_check(ids.size() == 23 and _node("pn:0").get_meta("node_type") == "PLAYER_TREE"
 		and _node("pn:1").get_meta("node_type") == "PLAYER_STONE" and _node("pn:2").get_meta("node_type") == "LOOSE_STICKS"
 		and _node("pn:4").get_meta("node_type") == "LOOSE_STONES" and _node("pn:6").get_meta("node_type") == "FLINT_NODULE",
 		"Camp 0 has one player tree, one player rock and five loose pickups")
@@ -495,7 +504,7 @@ func _check_gates() -> void:
 		and second.get("ok") == false and second.get("reason") == "felled" and is_equal_approx(_stock("wood") - wood, 5.0),
 		"Two harvesters claiming the last yield in one frame: exactly one is paid")
 	_despawn(helper)
-	_check(_state.harvest_player_node("pn:7", _leader, "UNARMED").get("ok") == false
+	_check(_state.harvest_player_node("pn:999", _leader, "UNARMED").get("ok") == false
 		and _state.harvest_player_node("pn:1", null, "UNARMED").get("ok") == false, "Unknown nodes and missing harvesters are refused")
 
 
@@ -586,6 +595,15 @@ func _check_saves() -> void:
 	_state.player_resource_nodes["pn:5"] = {"hits_left": 0, "respawn_at_hour": PlayerGathering.absolute_hour(_state) + 20.0}
 	for id in ["pn:0", "pn:1", "pn:5"]:
 		_state.world_node.sync_player_node(id)
+	var flint := _node("pn:22")
+	var flint_at := flint.global_position
+	_place(_leader, flint_at + Vector3.RIGHT)
+	var stock := _stock("flint")
+	_interact()
+	var flint_state: Dictionary = _state.player_resource_nodes.get("pn:22", {})
+	_check(is_equal_approx(_stock("flint") - stock, 3.0) and flint_state.get("hits_left") == 0
+		and is_equal_approx(float(flint_state.get("respawn_at_hour", 0.0)), PlayerGathering.absolute_hour(_state) + 72.0),
+		"Interact collects roadside flint and starts its 72-hour respawn")
 	var tree_at: Vector3 = _node("pn:0").global_position
 	var saved: Dictionary = _state.player_resource_nodes.duplicate(true)
 	_check(_state.save_game(SLOT), "Save a v5 snapshot with a worked tree, a broken rock and a picked-up pile")
@@ -595,7 +613,7 @@ func _check_saves() -> void:
 	legacy.erase("player_resource_nodes")
 	_check(not Save.unpack(legacy.duplicate(true)).is_empty(), "A v5 file without the key still loads")
 	for broken: Variant in [{"pn:5": {"hits_left": 2, "respawn_at_hour": 0.0}}, {"pn:0": {"hits_left": -3, "respawn_at_hour": 0.0}}, [],
-			{"pn:7": {"hits_left": 0, "respawn_at_hour": 0.0}}]:
+			{"pn:999": {"hits_left": 0, "respawn_at_hour": 0.0}}]:
 		var bad := raw.duplicate(true)
 		bad["player_resource_nodes"] = broken
 		_check(Save.unpack(bad).is_empty(), "A malformed player_resource_nodes block refuses the file: %s" % JSON.stringify(broken))
@@ -626,7 +644,7 @@ func _check_saves() -> void:
 	_mount()
 	await process_frame
 	var cold: bool = _state.load_game()
-	_check(cold and _same_nodes(saved) and _near(_node("pn:0").global_position, tree_at, 0.01) and _shows_saved_state(),
+	_check(cold and _near(_node("pn:22").global_position, flint_at, 0.01) and not _node("pn:22").get_node("Pivot").visible and _same_nodes(saved) and _near(_node("pn:0").global_position, tree_at, 0.01) and _shows_saved_state(),
 		"Cold Continue restores the same nodes from disk")
 	if not cold or not _same_nodes(saved):
 		print("  cold=", cold, " nodes=", _state.player_resource_nodes, " saved=", saved, " tree=", _node("pn:0").global_position, " was=", tree_at)
