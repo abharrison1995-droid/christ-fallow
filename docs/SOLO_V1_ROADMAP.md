@@ -65,8 +65,10 @@ New IDs start at **28**, so nothing collides with Jobs 1–27, 7a, 7b, 15a or 15
 - **Out of scope:** deleting Faith code or data; rival AI religion (later).
 
 ### Job 30 (P1): map board and first route
-- **Goal:** an editable Crown Ridges planning board with world coordinates, and the first authored route: **Waking Hollow exit → first camp → wildlife spot → raider encounter**.
-- **Board (settled: Job 30 builds it):** step one builds an editable page or file from the live layout (roads, camps, cave mouths, band homes, player nodes, crossings), with each pin in world metres. It starts from `data/world/crown_ridges.tres` and `scripts/tools/render_job8_band_map.py`. Side job A4 waits for its coordinates.
+- **Goal:** bring the owner's Crown Ridges map board up to the current HEAD and use it to plan the first authored route: **Waking Hollow exit → first camp → wildlife spot → raider encounter**.
+- **Board (supplied by the owner, 12 Dec):** [crown_ridges_map_board.html](design/crown_ridges_map_board.html). It is a 6 × 6 km atlas of the authored layout at `87b6bb7`, north up. It has layers for regions, roads, settlements, crossings, landmarks, outposts, route markers and shrine candidates. Planning pins (Add, Rework, Remove, Investigate) show world X/Z in metres, are kept in browser storage, and export to `crown-ridges-planning-pins.json`. The Awakening Camp anchor is at X 110, Z −90.
+  - **Gaps Job 30 fills first:** the board has no Waking Hollow mouth (it's placed at runtime, from `opening_cavern.gd` `mouth_position`), no Wild Band homes, no Job 18 player nodes, and nothing from after `87b6bb7`. Job 30 reads these from a seeded run, adds them as a layer, and refreshes the layout to the current HEAD.
+  - **Hand-off:** you mark the route on the board and export the pins JSON. Job 30 commits it next to the board and works from it. Side job A4 waits for those coordinates.
 - **Each change records:** its coordinate, and what it does for the player. For example: "ford at (x, z) lets the player see camp smoke from the cave exit", "ridge sightline frames the wildlife spot before the raider approach".
 - **Note:** the cave mouth position is chosen at runtime (`opening_cavern.gd` `mouth_position`, emergence offset `(6.5, 0, 4.5)`), so the board reads it from a seeded run, not from a constant.
 - **Pilot:** walk the four beats on one seed in both views. Each beat is visible from the one before, with no dead time.
@@ -250,7 +252,7 @@ These run **outside the checkout** while the main jobs proceed. Each one ends in
 
 ## Settled (12 Dec)
 
-- **The Crown Ridges board:** none exists. Job 30 builds it first.
+- **The Crown Ridges board:** the owner supplied it on 12 Dec ([crown_ridges_map_board.html](design/crown_ridges_map_board.html)). Job 30 refreshes it to the current HEAD and adds the missing layers.
 - **The POV toggle stays** on the HUD (Job 36, A7).
 
 ## Open question
