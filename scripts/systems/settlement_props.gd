@@ -4,28 +4,37 @@ extends RefCounted
 const ROOT := "res://assets/models/environment/settlement/"
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
+const Layout = preload("res://scripts/core/world_layout.gd")
+const Outposts = preload("res://scripts/core/outpost_rules.gd")
+## Horizontal radii include the outermost mesh vertices, even when the prop is rotated.
 const PROPS := {
-	"OUTPOST": [["outpost_gate", 1.8], ["outpost_platform", 1.15], ["outpost_brazier", 0.55]],
+	"OUTPOST": [["outpost_gate", 1.8], ["outpost_platform", 1.23], ["outpost_brazier", 0.55]],
 	"SLEEPING_HUT": [["shelter_leanto", 1.35], ["shelter_windbreak", 1.25], ["clothesline", 1.3]],
-	"CROP_FIELD": [["crop_scarecrow", 0.45], ["wattle_hurdle", 1.2]],
+	"CROP_FIELD": [["crop_scarecrow", 0.57], ["wattle_hurdle", 1.2]],
 	"CAMPFIRE": [["feast_table", 1.05], ["feast_bench", 0.95], ["roast_spit", 0.95]],
-	"STORAGE_PIT": [["stilt_granary", 1.30], ["honey_rack", 0.8], ["grinding_quern", 0.65]],
-	"FORAGER_LODGE": [["beehive_row", 1.4], ["bake_oven", 0.85]],
+	"STORAGE_PIT": [["stilt_granary", 1.30], ["honey_rack", 0.8], ["grinding_quern", 0.66]],
+	"FORAGER_LODGE": [["beehive_row", 1.4], ["bake_oven", 0.91]],
 	"RIVER_FISH_WEIR": [["fish_drying_rack", 1.1]],
 	"WEAPON_BENCH": [["bowyer_bench", 0.95], ["bow_rack", 0.70], ["fletcher_bench", 0.95], ["arrow_rack", 0.65]],
-	"WEAPON_RACK": [["knapping_station", 0.65]],
-	"CRAFTING_PIT": [["paint_table", 0.8], ["pattern_board", 0.65], ["tattoo_kit", 0.42], ["hide_tanning_frame", 0.95]],
+	"WEAPON_RACK": [["knapping_station", 0.69]],
+	"CRAFTING_PIT": [["paint_table", 0.8], ["pattern_board", 0.65], ["tattoo_kit", 0.47], ["hide_tanning_frame", 0.95]],
 	"BARRACKS": [["practice_mask", 0.5]],
 	"ANIMAL_PEN": [["pen_feed_trough", 0.95], ["pen_water_bucket", 0.42]],
 	"SKY_ROOST": [["feed_trough", 0.85], ["pen_water_bucket", 0.42]],
 }
-const PLACEMENT_ANGLES := [3.14, 2.0, 4.29, 1.50, 4.78]
+const PLACEMENT_ANGLES := [3.14, 2.0, 4.29, 1.50, 4.78, 2.57, 3.71, 1.05, 5.23]
 const FEED_PROPS := ["pen_feed_trough", "feed_trough"]
-## R3 (Job 17): how far from a building's centre its workers stop (unit_ai_routines.gd). Drop-offs at the Campfire,
-## Storage Mound and Lodge stop at 3.2 m, the Crafting Pit at 3.0 m and the Training Hall at 3.4 m, and the
-## Campfire's hearth seats (npc_brain.gd) sit on a 3.1 m ring inside that band. Workers reach these buildings from
-## every side, not only the front lane, so dressing keeps its whole footprint and a worker's body outside the band.
-const WORK_REACH := {"CAMPFIRE": 3.2, "STORAGE_PIT": 3.2, "FORAGER_LODGE": 3.2, "CRAFTING_PIT": 3.0, "BARRACKS": 3.4}
+## Stopping distances in unit_ai_routines.gd. The hearth's six 3.1 m seats fit inside
+## the fallback prayer band. Include prayer, dusk at outposts, and returning bonded riders.
+## The weir worker stops on the bank, offset from the building in world space.
+const WORK_REACH := {
+	"CAMPFIRE": 3.5, "STORAGE_PIT": 3.2, "FORAGER_LODGE": 3.2,
+	"CRAFTING_PIT": 3.0, "BARRACKS": 3.4,
+	"OUTPOST": 4.0, "CROP_FIELD": Farming.CROP_WORK_RADIUS,
+	"ANIMAL_PEN": 2.8, "SKY_ROOST": 2.8,
+	"RIVER_FISH_WEIR": Layout.FISH_WEIR_BANK_STEP + Layout.FISH_WEIR_WORK_REACH,
+}
+const LANE_LENGTH := 6.0
 const WORKER_CLEARANCE := 0.45
 ## The gap kept between a prop and its building's footprint when no worker band applies.
 const FOOTPRINT_GAP := 0.75
@@ -134,18 +143,30 @@ static func _find_slot(building: StaticBody3D, nav: RefCounted, radius: float, h
 	return Vector3.INF
 
 
+static func _clears_props(local: Vector3, half_width: float, occupied: Array[Vector3], sizes: Array[float]) -> bool:
+	for i in occupied.size():
+		var delta := local - occupied[i]
+		if Vector2(delta.x, delta.z).length() < sizes[i] + half_width + WORKER_CLEARANCE:
+			return false
+	return true
+
+
 static func _checked_slot(building: StaticBody3D, nav: RefCounted, half_width: float,
 		local: Vector3, occupied: Array[Vector3], sizes: Array[float]) -> Vector3:
-	for i in occupied.size():
-		if local.distance_to(occupied[i]) < sizes[i] + half_width + 0.45:
-			return Vector3.INF
+	if not _clears_props(local, half_width, occupied, sizes):
+		return Vector3.INF
 	if building.physics_reach >= 0.0 and local.z >= building.physics_reach:
 		return Vector3.INF
-	if not clears_worker_band(building.building_type, local, half_width):
+	var point := building.to_global(local)
+	if not _clears_access(building, point, half_width):
 		return Vector3.INF
+	# A clear slot on one building can still cover another's seats or approach.
+	# Include the footprint in the query so a prop centre beyond the lane counts.
+	for other: Node3D in GameState.spatial_index.query_buildings_in_radius(point, LANE_LENGTH + half_width + WORKER_CLEARANCE):
+		if other != building and other.is_constructed and not _clears_access(other, point, half_width):
+			return Vector3.INF
 	if nav == null or not nav.is_ready():
 		return local
-	var point := building.to_global(local)
 	var ground: Vector3 = nav.ground(point)
 	if absf(ground.y - building.global_position.y) > 0.8:
 		return Vector3.INF
@@ -155,6 +176,52 @@ static func _checked_slot(building: StaticBody3D, nav: RefCounted, half_width: f
 			or nav.is_cell_blocked(nav.world_to_cell(sample)):
 			return Vector3.INF
 	return building.to_local(ground)
+
+
+static func _blocks_lane(offset: Vector3, end: Vector3, margin: float) -> bool:
+	if end.length_squared() <= 0.01:
+		return false
+	var closest := Geometry3D.get_closest_point_to_segment(offset, Vector3.ZERO, end)
+	return offset.distance_to(closest) < margin
+
+
+## Reserve the front lane and the last stretch of the walk from camp, including
+## walkable fields and pens. Test in plan view so slopes cannot shrink clearance.
+static func _clears_access(building: Node3D, point: Vector3, half_width: float) -> bool:
+	var kind: String = building.building_type
+	var offset := point - building.global_position
+	offset.y = 0.0
+	if not clears_worker_band(kind, offset, half_width):
+		return false
+	var margin := half_width + WORKER_CLEARANCE
+	# Totems carry no dressing of their own. Keep neighbours off their prayer ring.
+	if kind == "SACRED_TOTEM" and offset.length() < 3.5 + margin:
+		return false
+	var front := building.global_basis.z.normalized() * LANE_LENGTH
+	if _blocks_lane(offset, front, margin):
+		return false
+	var faction: Dictionary = GameState.factions.get(building.faction_id, {})
+	var camp: Vector3 = faction.get("camp_position", building.global_position)
+	# A camp without a built hearth is still the fallback drop-off and prayer site.
+	if faction.has("camp_position") and Vector2(point.x - camp.x, point.z - camp.z).length() < 3.5 + margin - 0.01:
+		return false
+	var lane := camp - building.global_position
+	lane.y = 0.0
+	if _blocks_lane(offset, lane.limit_length(LANE_LENGTH), margin):
+		return false
+	if kind == "OUTPOST":
+		# Preserve the extraction route and its endpoint, including the fallback work spot.
+		var site := Outposts.site_by_id(GameState.valley_layout, building.outpost_site_id)
+		var deposit := Outposts.find_outpost_deposit(GameState, Outposts.site_resource(site))
+		var work := Vector3.RIGHT * 2.4
+		if deposit != null and deposit.global_position.distance_to(building.global_position) <= 45.0:
+			work = deposit.global_position - building.global_position
+			work.y = 0.0
+		if offset.distance_to(work) < 2.8 + margin:
+			return false
+		if _blocks_lane(offset, work, margin):
+			return false
+	return true
 
 
 static func _instantiate_prop(root: Node3D, id: String, slot: Vector3, half_width: float) -> Node3D:
@@ -236,7 +303,10 @@ static func sync(building: StaticBody3D, root: Node3D, faction: Dictionary) -> v
 
 ## Job 12 Wild Bands camp: a fire at the band home with a hide lean-to and a drying frame round it.
 ## Visual only: no colliders and no navigation obstacles, so the camp stays walkable.
-const BAND_CAMP := [["band_hearth", 0.0, 0.0, 0.70], ["shelter_leanto", 4.6, 0.0, 1.35], ["hide_tanning_frame", 4.0, 2.3, 0.95]]
+## wild_band_activity.gd chooses 3, 5 and 7 m destinations and stops within
+## 0.9 m. Leave those rings clear while retaining the central fire at home.
+const BAND_REACH := 7.0 + 0.9 + WORKER_CLEARANCE
+const BAND_CAMP := [["shelter_leanto", 0.0, 1.35], ["hide_tanning_frame", 2.3, 0.95]]
 
 
 static func mount_band_camp(holder: Node3D, band_id: String, home: Vector3, nav: RefCounted) -> Node3D:
@@ -248,24 +318,25 @@ static func mount_band_camp(holder: Node3D, band_id: String, home: Vector3, nav:
 	var centre: Vector3 = nav.ground(home) if nav != null and nav.is_ready() else home
 	root.global_position = centre
 	var base_angle := TAU * float(posmod(hash(band_id), 997)) / 997.0
+	_instantiate_prop(root, "band_hearth", Vector3.ZERO, 1.42)
+	var occupied: Array[Vector3] = []
+	var sizes: Array[float] = []
 	for entry: Array in BAND_CAMP:
-		var id: String = entry[0]
-		var reach: float = entry[1]
-		var half_width: float = entry[3]
-		var slot := Vector3.ZERO
-		if reach > 0.0:
-			slot = Vector3.INF
-			for attempt in 6:
-				var angle: float = base_angle + float(entry[2]) + float(attempt) * 0.9
-				slot = _band_camp_slot(nav, centre, Vector3(cos(angle), 0.0, sin(angle)) * reach, half_width)
-				if slot != Vector3.INF:
-					break
+		var half_width: float = entry[2]
+		for attempt in 32:
+			var angle: float = base_angle + float(entry[1]) + TAU * attempt / 32.0
+			var local := Vector3(cos(angle), 0.0, sin(angle)) * (BAND_REACH + half_width)
+			if not _clears_props(local, half_width, occupied, sizes):
+				continue
+			var slot := _band_camp_slot(nav, centre, local, half_width)
 			if slot == Vector3.INF:
 				continue
-		var prop := _instantiate_prop(root, id, slot, half_width)
-		if prop != null and reach > 0.0:
-			# Each piece opens towards the fire.
-			prop.rotation.y = atan2(-slot.x, -slot.z)
+			var prop := _instantiate_prop(root, entry[0], slot, half_width)
+			if prop != null:
+				prop.rotation.y = atan2(-slot.x, -slot.z)
+				occupied.append(slot)
+				sizes.append(half_width)
+			break
 	var light := OmniLight3D.new()
 	light.name = "FireLight"
 	light.light_color = Color(1.0, 0.62, 0.30)
@@ -284,7 +355,7 @@ static func _band_camp_slot(nav: RefCounted, centre: Vector3, local: Vector3, ha
 	if nav == null or not nav.is_ready():
 		return local
 	var ground: Vector3 = nav.ground(centre + local)
-	if absf(ground.y - centre.y) > 0.8:
+	if absf(ground.y - centre.y) > 0.8 or not nav.can_traverse(centre, ground):
 		return Vector3.INF
 	for edge: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 		var sample := ground + edge * half_width
