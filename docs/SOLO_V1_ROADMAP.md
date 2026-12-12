@@ -1,6 +1,6 @@
 # Solo V1 roadmap (Jobs 28–36 and asset side jobs)
 
-**Approved by the owner on 12 Dec 2026.** Work starts after Job 27 K0 is committed. The jobs, the extended Sessions 4, 10 and 11, and a handoff note are then folded into [V1_QUEUE.md](V1_QUEUE.md), [PLAYTESTS.md](PLAYTESTS.md) and [HANDOFF.md](HANDOFF.md).
+**Approved by the owner on 12 Dec 2026.** Job 27 K0 is committed (`3edb190`) and Job 28 is done (`31ed7a3`). The jobs, the extended Sessions 4 and 10, and a handoff note are folded into [V1_QUEUE.md](V1_QUEUE.md), [PLAYTESTS.md](PLAYTESTS.md) and [HANDOFF.md](HANDOFF.md). Session 11 came with K0. The queue is now the live status; this page keeps the full job specs, lanes and side jobs.
 
 **Drafted 12 Dec 2026** on local `overhaul` at `88fe41f`. At the time, the working tree held the uncommitted Job 27 K0 edits (`held_melee.gd` plus changes to `player_controller.gd`, `chieftain_combat.gd`, `first_person_viewmodel.gd`, `player_combat_sweep.gd` and `human_unit.gd`).
 
@@ -254,7 +254,4 @@ These run **outside the checkout** while the main jobs proceed. Each one ends in
 
 - **The Crown Ridges board:** the owner supplied it on 12 Dec ([crown_ridges_map_board.html](design/crown_ridges_map_board.html)). Job 30 refreshes it to the current HEAD and adds the missing layers.
 - **The POV toggle stays** on the HUD (Job 36, A7).
-
-## Open question
-
-- **Job IDs 28–36** in this order. OK, or should Faith (29) and the Windows closeout (28) swap?
+- **Job order:** 28–36 as numbered (owner, 12 Dec).

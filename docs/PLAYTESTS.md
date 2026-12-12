@@ -49,6 +49,8 @@ Start at **New Game → Create Your Chieftain → Awaken at the Waking Hollow**.
 
 **Look for:** the Chieftain's chosen voice with Brok's spoken reply a beat later, the command tutorial, Level 2, Brok beside you at emergence, and the valley music and Campfire prompt. Confirm whether the provisional Brok take suits the character or needs a new performance.
 
+**Extended (solo V1 roadmap, 12 Dec):** after the Campfire, recruit your **first valley follower**. Then save with **F9**, quit to the title, choose **Continue**, and load once more with **F10**. Check that Brok, the new recruit, the Campfire and the guide step all come back as you left them. [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md#4--opening-cavern-campaign-ui-and-saves) automated this route on Windows (293 opening cavern checks, 410 save checks). This session judges how it feels.
+
 ### 5. Gathering in the valley
 
 **Covers:** Job 1 defaults (approved 8 Dec, recheck only), Job 5 gathering completion and first-person fists.
@@ -107,7 +109,19 @@ Set up a player-versus-CPU battle and a CPU-versus-CPU battle from the builder. 
 
 **Look for:** a builder that's easy to read, battles that run smoothly at the cap, results that make sense.
 
-**Decide:** the default and maximum army caps (provisional picks below).
+**Extended (solo V1 roadmap, 12 Dec):**
+- After the results screen, press **Enter** for Rematch, then go **Back to Builder** and check both rosters are as you left them.
+- Play one Player vs CPU battle at **1,500** and one at **3,000** points. Job 28 only spectated those sizes.
+- **Army-size performance:** on your target desktop, note the frame rate at 600, 1,500 and 3,000 points once the armies meet. Or ask the agent to run the `custom-600`, `custom-1500` and `custom-3000` benchmarks there.
+
+  For comparison, on the laptop's integrated GPU, [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md#2--cap-benchmarks) measured median frame times of:
+  - 14–18 ms at 600 points (21 fighters)
+  - about 57 ms at 1,500 points (52 fighters, the worst case)
+  - about 30 ms at 3,000 points (41 fighters)
+
+  The cost follows the number of fighters in melee, not the points.
+
+**Decide:** the default and maximum army caps, and whether to lower the 30-warrior limit (Job 28 suggests trying about 20 a side). See the provisional picks below.
 
 ### 11. Combat feel (K0)
 
@@ -138,7 +152,7 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Job 20 win rule | First Chieftain down loses, both down in the same physics tick draw. | 10 |
 | Job 20 builder | Two scrollable ledgers, prefilled and independently editable, with shared cap and mode. | 10 |
 | Job 21 results | Include both chiefs. Count each fighter down once and credit only enemy KOs. Try Enter for Rematch, then return to the builder and compare rosters. | 10 |
-| Job 21 caps | Retain 600 default, 3,000 maximum and 30 warriors per side until the owner reviews rendered timings at 600, 1,500 and 3,000. | 10 |
+| Job 21 caps | Retain 600 default, 3,000 maximum and 30 warriors per side until the owner reviews rendered timings at 600, 1,500 and 3,000. Job 28's laptop timings are in; desktop timings are still owed. | 10 |
 | Job 20 spectator | Fixed side view centered on midfield with a 21 m camera boom. | 10 |
 | Job 21: default and maximum army caps | Set from the benchmark numbers: the largest size that holds the frame-time target, and a default a step below | 10 |
 | Job 19: unit costs and presets (B1) | **As built**: class base cost (Spearman, Knife-Raider and Javelineer 30, Archer and Brute 35, Slinger 25) × (100% + 10% a level above 1 + 10% a rank), plus each gear slot's crafting cost (obsidian 8, bone 2, hide and flint 1.5, other materials 1, rounded to 5, at least 5). Presets T0–T3 are level 1/2/4/7 and rank 0/1/2/4, with T1–T3 the tribesman upgrade kits: warriors cost 30–50 at T0 and 150–190 at T3. The basic Chieftain is free; Chieftain upgrades cost 20/55/155. [Review](reviews/JOB_19_BATTLES_CORE_REVIEW.md#cost-table) | 10 |
