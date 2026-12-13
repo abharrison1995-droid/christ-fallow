@@ -6,6 +6,13 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const Dressing = preload("res://scripts/core/building_dressing.gd")
 
+const RING = preload("res://assets/ui/ochre_build/accent_ritual_ring_dotted.png")
+const PLACE_SKINS := {
+	"normal": preload("res://assets/ui/ochre_build/btn_primary_ochre_default.png"),
+	"hover": preload("res://assets/ui/ochre_build/btn_primary_ochre_hover.png"),
+	"pressed": preload("res://assets/ui/ochre_build/btn_primary_ochre_pressed.png"),
+}
+
 const BUILD_GROUPS := {
 	"Settlement": ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "ANIMAL_PEN", "SKY_ROOST", "RIVER_FISH_WEIR", "OUTPOST"],
 	"Craft & faith": ["WEAPON_BENCH", "CRAFTING_PIT", "WEAPON_RACK", "SACRED_TOTEM", "SHAMAN_SHACK"],
@@ -18,7 +25,6 @@ var _recommended_building := ""
 var _recommended_badge: Label = null
 var _place_button: Button = null
 var _place_highlighted: bool = false
-var _place_highlight_style: StyleBoxFlat = null
 var _refresh_requirements: Callable
 
 
@@ -83,9 +89,26 @@ func build_content() -> void:
 	var preview_panel := PanelContainer.new()
 	preview_panel.add_theme_stylebox_override("panel", Look.panel(Color("181f1a"), Look.EDGE, 0))
 	detail.add_child(preview_panel)
+	var stage := Control.new()
+	stage.custom_minimum_size.y = 214
+	preview_panel.add_child(stage)
+	var ring := TextureRect.new()
+	ring.texture = RING
+	ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ring.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(ring)
+	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ring.anchor_top = 0.53
 	var preview := Preview.new()
-	preview.custom_minimum_size.y = 124
-	preview_panel.add_child(preview)
+	preview.name = "BuildingPreview"
+	stage.add_child(preview)
+	preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Raid alerts can briefly resize the viewport as the drawer scrollbar changes.
+	# Redraw the static model once after layout invalidates its render target.
+	preview.resized.connect(func():
+		preview._viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	)
 
 	var description := Look.label("", &"QuietLabel")
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -98,9 +121,31 @@ func build_content() -> void:
 		if is_instance_valid(GameState.player_controller):
 			GameState.player_controller.enter_build_mode(_selected_building)
 	, &"PrimaryButton")
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 14)
+	detail.add_child(actions)
+	var shortage := Look.label("", &"QuietLabel", 16)
+	shortage.name = "Shortage"
+	shortage.add_theme_color_override("font_color", Color("ffae88"))
+	shortage.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shortage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(shortage)
+	for state in PLACE_SKINS:
+		var style := StyleBoxTexture.new()
+		style.texture = PLACE_SKINS[state]
+		style.texture_margin_left = 24
+		style.texture_margin_right = 24
+		style.texture_margin_top = 18
+		style.texture_margin_bottom = 18
+		style.content_margin_top = 10
+		style.content_margin_bottom = 10
+		place.add_theme_stylebox_override(state, style)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		place.add_theme_color_override(state, Color("fff3d4"))
+	place.custom_minimum_size = Vector2(238, 48)
 	_place_button = place
 	tag(place, "place")
-	detail.add_child(place)
+	actions.add_child(place)
 
 	_refresh_requirements = func():
 		var key: String = _selected_building
@@ -112,12 +157,19 @@ func build_content() -> void:
 		var locked := not founded and key != "CAMPFIRE"
 		var discount: float = (0.8 if GameState.has_tenet(0, "ANCESTRAL_STONE") else 1.0) * PerkSystem.get_building_cost_mult(f0)
 		var materials := PackedStringArray()
+		var missing := PackedStringArray()
 		var costs: Dictionary = info["costs"]
 		for resource in costs:
 			var amt: float = float(costs[resource])
 			if resource == "wood" or resource == "stone":
 				amt = ceilf(amt * discount)
 			materials.append("%d %s" % [int(amt), GameData.resource_label(resource)])
+			var have := floori(float(f0["resources"].get(resource, 0)))
+			if have < amt:
+				missing.append("%d %s (%d/%d)" % [ceili(amt - have), GameData.resource_label(resource), have, int(amt)])
+		shortage.visible = not missing.is_empty()
+		shortage.text = "Short: " + "  ·  ".join(missing) if shortage.visible else ""
+		place.size_flags_horizontal = Control.SIZE_SHRINK_END if shortage.visible else Control.SIZE_EXPAND_FILL
 		var hp_mult: float = (1.25 if Data.patron_of(f0) == GameData.PatronGod.KRAG_UL else 1.0) * PerkSystem.get_building_hp_mult(f0)
 		var effective_hp: int = roundi(float(info["max_hp"]) * hp_mult)
 		price.text = "   ·   ".join(materials) + "     /     %d HP" % effective_hp
@@ -127,27 +179,13 @@ func build_content() -> void:
 			place.text = lock_reason
 		elif locked:
 			place.text = "Requires a Campfire"
-		elif not can_buy:
-			place.text = "Insufficient Resources"
 		elif not founded and key == "CAMPFIRE":
 			place.text = "Place Campfire"
 		else:
 			place.text = "Place Blueprint"
 		var should_highlight_place: bool = (not _recommended_building.is_empty() and key == _recommended_building and not place.disabled)
 		_place_highlighted = should_highlight_place
-		if should_highlight_place:
-			if _place_highlight_style == null:
-				_place_highlight_style = Look.panel(Color("3d3320"), Look.GOLD, 4, 4)
-				_place_highlight_style.set_border_width_all(2)
-				_place_highlight_style.content_margin_left = 11
-				_place_highlight_style.content_margin_right = 11
-			place.add_theme_stylebox_override("normal", _place_highlight_style)
-			place.add_theme_color_override("font_color", Look.GOLD)
-			place.add_theme_color_override("font_focus_color", Look.GOLD)
-		else:
-			place.remove_theme_stylebox_override("normal")
-			place.remove_theme_color_override("font_color")
-			place.remove_theme_color_override("font_focus_color")
+		place.self_modulate = Look.GOLD if should_highlight_place else Color.WHITE
 
 	var options: Dictionary = {}
 	var select_building := func(key: String, by_user: bool = false):

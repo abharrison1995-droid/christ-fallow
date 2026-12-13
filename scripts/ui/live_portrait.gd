@@ -40,7 +40,8 @@ static func build_rig(unit: Node) -> Node3D:
 	if not CragBornTrial.supports_kit(kit, is_child):
 		kit = "FORAGER"
 	if not rig.setup_kit(MeshFactory, trim, variant, kit, lineage, "", false, attire,
-			str(unit.get("skin_tone")), str(unit.get("face_preset"))):
+			str(unit.get("skin_tone")), str(unit.get("face_preset")),
+			CragBornTrial.pilot_body(lineage, variant, unit.get("is_leader") == true, int(unit.get("unit_id"))) if unit.get("faction_id") == 0 else ""):
 		rig.free()
 		return null
 	if unit.get("is_leader") == true:

@@ -477,9 +477,37 @@ static func regional_body_path(outfit_kit: String, gender: int, is_child: bool) 
 	return path if ResourceLoader.exists(path, "PackedScene") else ""
 
 
+## Opt-in art review. The saved unit ID scopes Brine to a single recruit.
+## Reuse the live rig, skin, gameplay clips and gear. Only the mesh changes.
+static func pilot_body(lineage: int, variant: String, leader: bool, unit_id: int = 0) -> String:
+	var args := OS.get_cmdline_user_args()
+	if not args.has("--ember-brine"):
+		return ""
+	if leader and lineage == Data.Lineage.CRAG_BORN and variant == "broad":
+		return "EmberChief"
+	if not leader and lineage == Data.Lineage.FEN_TIDAL and variant == "twin_knots" \
+			and unit_id > 0 and args.has("--brine-id=%d" % unit_id):
+		return "Brine"
+	return ""
+
+
+static func _apply_pilot_mesh(model: Node, body: String) -> void:
+	var target := model.find_child("TribesmanMesh", true, false) as MeshInstance3D
+	if target == null or target.skin == null:
+		return
+	var source := _instantiate_model("res://assets/models/characters/pilot/%s.glb" % body)
+	if source == null:
+		return
+	var donor := source.find_child("TribesmanMesh", true, false) as MeshInstance3D
+	if donor != null and donor.mesh != null and donor.skin != null and donor.skin.get_bind_count() == target.skin.get_bind_count():
+		target.mesh = donor.mesh
+		target.set_meta("pilot_body", body)
+	source.free()
+
+
 func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_key: String,
 		lineage: int = GameData.Lineage.CRAG_BORN, regional_body_override: String = "", consecrated: bool = false,
-		attire: String = "", skin_tone: String = "", face_preset: String = "") -> bool:
+		attire: String = "", skin_tone: String = "", face_preset: String = "", pilot: String = "") -> bool:
 	if not supports_lineage(lineage):
 		return false
 	_faction_color = faction_color
@@ -520,6 +548,9 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	_attach_ga_library()
 	_attach_v2_library()
 	_attach_village_library()
+
+	if not pilot.is_empty() and body_path == fallback_body_path:
+		_apply_pilot_mesh(model, pilot)
 
 	# The tribal uniform dresses only the lineage body: regional, curated and scout bodies keep their own clothes.
 	var palette := {}
