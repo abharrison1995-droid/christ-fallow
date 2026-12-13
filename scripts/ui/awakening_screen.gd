@@ -281,7 +281,7 @@ func _refresh_preview() -> void:
 		str(GameData.TRIBAL_ATTIRES[_attire]["name"])]
 	var rig := CragBornTrial.new()
 	if CragBornTrial.supports_lineage(_lineage) and rig.setup_kit(MeshFactory, Look.GOLD, _body, "LEADER", _lineage, "", false,
-			_attire, _skin, _face):
+			_attire, _skin, _face, CragBornTrial.pilot_body(_lineage, _body, true)):
 		rig.set_rig_scale(rig._base_scale * LEADER_HAND_AXIS)
 		rig.equip_gear(MeshFactory, "UNARMED", "NONE", 1)
 		var tall := _lineage == GameData.Lineage.GOLIATH
