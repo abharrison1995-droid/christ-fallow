@@ -2,6 +2,7 @@ extends RefCounted
 ## Visual dressing follows the live building, leaving the front approach open.
 
 const ROOT := "res://assets/models/environment/settlement/"
+const FIRST_CAMP := "res://assets/models/environment/first_camp/"
 const Terrain = preload("res://scripts/core/overhaul_walkability.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
@@ -53,6 +54,51 @@ static func slot_reach(building_type: String, half_width: float) -> float:
 static func clears_worker_band(building_type: String, local: Vector3, half_width: float) -> bool:
 	var band := float(WORK_REACH.get(building_type, 0.0))
 	return band <= 0.0 or Vector2(local.x, local.z).length() - half_width >= band + WORKER_CLEARANCE - 0.01
+
+
+## Job 30 pins are walking targets. These A4 offsets belong to the clearing,
+## independent of where the player eventually builds the hearth.
+static func mount_first_camp(world: Node3D, nav: RefCounted) -> Node3D:
+	var root := Node3D.new()
+	root.name = "FirstCamp"
+	world.add_child(root)
+	# Model, world X/Z, yaw in degrees, enclosing radius in metres.
+	for item: Array in [
+		["hearth_billet", 112.4, -96.5, 18.0, 0.974],
+		["forked_hide", 115.0, -98.0, -65.0, 0.874],
+	]:
+		var point: Vector3 = nav.ground(Vector3(item[1], 0, item[2]))
+		var prop := _instantiate_prop(root, item[0], root.to_local(point), item[4], FIRST_CAMP)
+		if prop != null:
+			prop.rotation_degrees.y = item[3]
+	return root
+
+
+## Yield to the actual founding position, orientation and seeded pickups.
+static func refresh_first_camp(root: Node3D, pickups: Array[Node3D]) -> void:
+	for prop: Node3D in root.get_children():
+		var point := prop.global_position
+		var radius: float = prop.get_meta("dressing_radius")
+		prop.visible = _camp_slot_clear(point, radius, pickups)
+
+
+static func _camp_slot_clear(point: Vector3, radius: float, pickups: Array[Node3D]) -> bool:
+	for pickup in pickups:
+		var delta := pickup.global_position - point
+		if Vector2(delta.x, delta.z).length() < radius + 2.5:
+			return false
+	# Include distant centres whose outer dressing can extend beyond the front lane.
+	for building: Node3D in GameState.spatial_index.query_buildings_in_radius(point, 2.0 * LANE_LENGTH + radius):
+		var delta := building.global_position - point
+		var distance := Vector2(delta.x, delta.z).length()
+		if distance < slot_reach(building.building_type, radius) or not _clears_access(building, point, radius):
+			return false
+		if is_instance_valid(building._settlement_props):
+			for other: Node3D in building._settlement_props.get_children():
+				var gap := other.global_position - point
+				if Vector2(gap.x, gap.z).length() < radius + float(other.get_meta("dressing_radius")) + WORKER_CLEARANCE:
+					return false
+	return true
 
 
 static func mount(building: StaticBody3D, nav: RefCounted) -> Node3D:
@@ -227,8 +273,9 @@ static func _clears_access(building: Node3D, point: Vector3, half_width: float) 
 	return true
 
 
-static func _instantiate_prop(root: Node3D, id: String, slot: Vector3, half_width: float) -> Node3D:
-	var scene := load(ROOT + id + ".glb") as PackedScene
+static func _instantiate_prop(root: Node3D, id: String, slot: Vector3, half_width: float,
+		directory: String = ROOT) -> Node3D:
+	var scene := load(directory + id + ".glb") as PackedScene
 	if scene == null:
 		return null
 	var prop := scene.instantiate() as Node3D
