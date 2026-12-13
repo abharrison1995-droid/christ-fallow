@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 signal battle_casualty(attacker_faction: int)
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Serialization = preload("res://scripts/entities/human_unit_serialization.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
@@ -917,7 +918,7 @@ func _ensure_selection_ring() -> void:
 func recalculate_stats(reset_hp: bool = false, preserve_hp: bool = false) -> void:
 	var effective_faction := original_faction_id if faction_id < 0 else faction_id
 	var faction_dict: Dictionary = GameState.factions.get(effective_faction, {})
-	var patron: int = faction_dict.get("patron_god", GameData.PatronGod.NONE)
+	var patron: int = Data.patron_of(faction_dict)
 	var stats := UnitStats.derive({
 		"lineage": lineage,
 		"archetype": archetype,
@@ -1464,7 +1465,7 @@ func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: i
 
 	var faction: Dictionary = GameState.factions.get(attacker_faction, {})
 	var valk_spear: bool = weapon.get("id", "") in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN"] \
-		and faction.get("patron_god") == GameData.PatronGod.VALK_TOR
+		and Data.patron_of(faction) == GameData.PatronGod.VALK_TOR
 	var chance: float = float(weapon.get("knockback_chance", 0.0)) + (0.10 if valk_spear else 0.0)
 	var knocked_back := GameState.roll_knockback(chance * (1.0 - resist))
 	var force := HIT_PUSH * 0.25 * float(weapon.get("push_scale", 1.0))

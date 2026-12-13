@@ -2,6 +2,7 @@ extends SceneTree
 ## Forward+ verification suite for Phase 7 (Weapons & Armor Equipment System).
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
@@ -1084,7 +1085,7 @@ func _verify_knockback(leader: Node, pc: Node) -> void:
 			faction["patron_god"] = god
 			_reset_hit(defender, valk_roll)
 			_unit_combat_ai.execute_attack_on(attacker, defender)
-			var full_push: bool = god == GameData.PatronGod.VALK_TOR and weapon_id != "FLINT_DIRK"
+			var full_push: bool = Data.FAITH_ENABLED and god == GameData.PatronGod.VALK_TOR and weapon_id != "FLINT_DIRK"
 			_check_push(defender, APPROVED_KNOCKBACK[weapon_id].y * 1.25 if full_push else FLINCH_FORCE, full_push,
 				"%s with %s" % [weapon_id, "Valk-Tor" if god == GameData.PatronGod.VALK_TOR else "no patron"])
 	faction["patron_god"] = patron

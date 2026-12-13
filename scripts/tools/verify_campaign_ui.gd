@@ -386,16 +386,32 @@ func run() -> void:
 	await frames()
 	key(KEY_R)
 	await frames()
-	check(hud._active_tab == "RELIGION", "R opens Faith")
-	press(hud._drawer_content, "Worship")
-	check(_game.factions[0]["patron_god"] != _data.PatronGod.NONE, "Worship changes patron")
-	press(hud._drawer_content, "Adopt")
-	check(_game.factions[0]["tenets"].size() == 1, "Faith can adopt a tenet through the shared action")
-	var tenet_focus := root.gui_get_focus_owner() as Button
-	check(tenet_focus != null and tenet_focus.text == "Remove", "Faith refresh retains focus by tenet identity when the caption changes")
-	key(KEY_ENTER)
-	check(_game.factions[0]["tenets"].is_empty(), "The focused tenet can be removed")
-	await screenshot("08-faith")
+	if _data.FAITH_ENABLED:
+		check(hud._active_tab == "RELIGION", "R opens Faith")
+		press(hud._drawer_content, "Worship")
+		check(_game.factions[0]["patron_god"] != _data.PatronGod.NONE, "Worship changes patron")
+		press(hud._drawer_content, "Adopt")
+		check(_game.factions[0]["tenets"].size() == 1, "Faith can adopt a tenet through the shared action")
+		var tenet_focus := root.gui_get_focus_owner() as Button
+		check(tenet_focus != null and tenet_focus.text == "Remove", "Faith refresh retains focus by tenet identity when the caption changes")
+		key(KEY_ENTER)
+		check(_game.factions[0]["tenets"].is_empty(), "The focused tenet can be removed")
+		await screenshot("08-faith")
+	else:
+		# Job 29: Faith is deferred, so R, the rail, the resource bar and the Command drawer carry no Faith.
+		check(not hud._drawer_panel.visible and hud._active_tab != "RELIGION", "R opens no Faith drawer while Faith is deferred")
+		hud.toggle_drawer("RELIGION")
+		await frames()
+		check(not hud._drawer_panel.visible, "The Faith drawer refuses to open while Faith is deferred")
+		check(not hud._drawer_links.has("RELIGION") and not hud._resource_values.has("faith")
+			and not hud._popover_resource_values.has("faith"), "The HUD rail and stockpile show no Faith")
+		key(KEY_TAB)
+		await frames()
+		check(hud._active_tab == "MENU" and button_in(hud._drawer_content, "Faith   R") == null
+			and button_in(hud._drawer_content, "Diplomacy   V") != null, "The Command drawer lists no Faith entry")
+		await screenshot("08-no-faith")
+		key(KEY_ESCAPE)
+		await frames()
 	key(KEY_V)
 	await frames()
 	check(hud._active_tab == "DIPLOMACY", "V opens Diplomacy")
@@ -410,8 +426,17 @@ func run() -> void:
 		var op4: int = _game.get_diplomatic_opinion(0, 4)
 		var bd4: Dictionary = _game.get_diplomatic_opinion_breakdown(0, 4)
 		var bd4_sum: int = int(bd4.get("god", 0)) + int(bd4.get("tenets", 0)) + int(bd4.get("peaceful_offering", 0)) + int(bd4.get("actions", 0)) + int(bd4.get("state_bound", 0))
-		check(int(bd4.get("peaceful_offering", 0)) == 15 and int(bd4.get("total", 0)) == op4 and bd4_sum == op4, "Earth-Root opinion breakdown reconciles with GameState")
-		check(_has_label_containing(dip, "Peaceful Offering: +15") and _has_label_containing(dip, "Opinion %+d" % op4), "DiplomacyDrawer displays Peaceful Offering and matching opinion")
+		if _data.FAITH_ENABLED:
+			check(int(bd4.get("peaceful_offering", 0)) == 15 and int(bd4.get("total", 0)) == op4 and bd4_sum == op4, "Earth-Root opinion breakdown reconciles with GameState")
+			check(_has_label_containing(dip, "Peaceful Offering: +15") and _has_label_containing(dip, "Opinion %+d" % op4), "DiplomacyDrawer displays Peaceful Offering and matching opinion")
+		else:
+			check(int(bd4.get("peaceful_offering", 0)) == 0 and int(bd4.get("god", 0)) == 0 and int(bd4.get("tenets", 0)) == 0
+				and int(bd4.get("total", 0)) == op4 and bd4_sum == op4, "Earth-Root opinion breakdown reconciles with GameState and has no religious terms")
+			check(not _has_label_containing(dip, "Peaceful Offering") and not _has_label_containing(dip, "God:")
+				and not _has_label_containing(dip, "Tenets:") and _has_label_containing(dip, "Opinion %+d" % op4),
+				"DiplomacyDrawer shows matching opinion and no god, tenet or offering terms")
+			var preach: Button = _find_tagged_button(dip, "preach")
+			check(preach == null or not preach.is_visible_in_tree(), "DiplomacyDrawer offers no Preach Faith action")
 	dip._selected_faction = 6
 	dip.refresh()
 	await frames()

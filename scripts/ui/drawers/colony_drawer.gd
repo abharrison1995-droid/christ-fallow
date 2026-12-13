@@ -1,5 +1,6 @@
 extends "res://scripts/ui/drawers/feature_drawer.gd"
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Arena = preload("res://scripts/ui/drawers/colony_drawer_arena.gd")
 const Herds = preload("res://scripts/ui/drawers/colony_drawer_herds.gd")
 const Households = preload("res://scripts/ui/drawers/colony_drawer_households.gd")
@@ -363,7 +364,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	cvb.add_child(cap_row)
 
 	var cap_lbl := Label.new()
-	cap_lbl.text = "Captured Nomadic Cavemen: %d (Enlighten for 8 Food + 5 Faith)" % cap_count
+	cap_lbl.text = ("Captured Nomadic Cavemen: %d (Enlighten for 8 Food + 5 Faith)" if Data.FAITH_ENABLED else "Captured Nomadic Cavemen: %d (Enlighten for 8 Food)") % cap_count
 	cap_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cap_row.add_child(cap_lbl)
 

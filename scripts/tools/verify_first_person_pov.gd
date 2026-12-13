@@ -558,7 +558,9 @@ func _verify_mouse_capture(pc: Node, hud: Control) -> void:
 
 
 func _verify_hud_blocking(pc: Node, hud: Control) -> void:
-	for binding: Array in [[KEY_B, "Build"], [KEY_C, "Colony"], [KEY_K, "Perks"], [KEY_R, "Faith"],
+	# Job 29: R opens Faith only while the Faith switch is on.
+	var faith_binding: Array = [[KEY_R, "Faith"]] if root.get_node("GameData").FAITH_ENABLED else []
+	for binding: Array in [[KEY_B, "Build"], [KEY_C, "Colony"], [KEY_K, "Perks"]] + faith_binding + [
 			[KEY_V, "Diplomacy"], [KEY_TAB, "Tribal Command"], [KEY_M, "World Map"], [KEY_P, "Pause"]]:
 		key(binding[0])
 		_check_blocked_actions(pc, hud, binding[1])

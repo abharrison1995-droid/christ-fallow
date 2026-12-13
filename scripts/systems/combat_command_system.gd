@@ -1,5 +1,6 @@
 extends Node
 
+const Data = preload("res://scripts/core/game_data.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const ScoutAutopilot = preload("res://scripts/entities/scout_autopilot.gd")
@@ -506,9 +507,9 @@ func enlighten_captured_caveman() -> bool:
 	if not GameState.has_building(0, "CAMPFIRE", true) and not GameState.has_building(0, "SACRED_TOTEM", true):
 		GameState.push_log("Build a Campfire or Sacred Totem first to enlighten captives!", "warning")
 		return false
-	var cost := {"food": 8, "faith": 5}
+	var cost := Data.without_deferred_costs({"food": 8, "faith": 5})
 	if not GameState.spend_resources(0, cost):
-		GameState.push_log("Need 8 Food and 5 Faith to enlighten a captured caveman.", "warning")
+		GameState.push_log("Need 8 Food and 5 Faith to enlighten a captured caveman." if Data.FAITH_ENABLED else "Need 8 Food to enlighten a captured caveman.", "warning")
 		return false
 
 	f0["captured_cavemen"] = int(f0["captured_cavemen"]) - 1
@@ -542,6 +543,8 @@ func propose_trade(target_fid: int) -> int:
 
 
 func preach_religion(target_fid: int) -> void:
+	if not Data.FAITH_ENABLED:
+		return
 	if GameState.factions[0]["patron_god"] == GameData.PatronGod.NONE:
 		GameState.push_log("Choose a Patron God in [R] Religion before preaching to rivals!", "warning")
 		return

@@ -28,6 +28,60 @@ const DAILY_INTERVAL_MULT := DAY_LENGTH_SECONDS / LEGACY_DAY_LENGTH_SECONDS
 const CHILD_GROWTH_SECONDS := 3.0 * DAY_LENGTH_SECONDS
 ## Shift multiplies the chieftain's walk speed. PlayerController and the travel-time calculator share it.
 const LEADER_SPRINT_MULT := 1.38
+## Job 29: the one switch for Faith. Off (the solo V1 default) hides the Faith counter, drawer and
+## hotkey, stops Faith income and costs, and makes patron gods and tenets neutral. Saves still read
+## and write the `faith` resource, `patron_god` and `tenets` unchanged, so setting this back to true
+## restores everything. QA runs can turn it on with the `--faith-enabled` user argument.
+static var FAITH_ENABLED := false
+## Every stockpile resource, Faith included, in display order.
+const ALL_RESOURCE_KEYS := ["food", "wood", "stone", "flint", "hide", "bone", "faith"]
+
+
+func _init() -> void:
+	if OS.get_cmdline_user_args().has("--faith-enabled"):
+		FAITH_ENABLED = true
+
+
+## The resources the player sees and trades: Faith drops out while it is deferred.
+static func active_resource_keys() -> Array:
+	if FAITH_ENABLED:
+		return ALL_RESOURCE_KEYS.duplicate()
+	return ALL_RESOURCE_KEYS.filter(func(key: String) -> bool: return key != "faith")
+
+
+## The patron god whose effects apply to this faction. The stored `patron_god` is kept either way.
+static func patron_of(faction: Dictionary) -> int:
+	if not FAITH_ENABLED:
+		return PatronGod.NONE
+	return int(faction.get("patron_god", PatronGod.NONE))
+
+
+## The tenets whose effects apply to this faction. The stored `tenets` are kept either way.
+static func tenets_of(faction: Dictionary) -> Array:
+	if not FAITH_ENABLED:
+		return []
+	return faction.get("tenets", [])
+
+
+## The Build drawer's heading for crafting and totems, shared with the guide's hints.
+static func craft_group_label() -> String:
+	return "Craft & faith" if FAITH_ENABLED else "Craft & ritual"
+
+
+## A building's description, without its Faith promises while Faith is deferred.
+static func building_desc(key: String) -> String:
+	if not FAITH_ENABLED and key == "SACRED_TOTEM":
+		return "A carved ancestor totem that marks the camp's sacred ground and lets you enlighten captured Cavemen."
+	return str(BUILDINGS[key]["desc"])
+
+
+## A copy of `costs` without its Faith part while Faith is deferred.
+static func without_deferred_costs(costs: Dictionary) -> Dictionary:
+	if FAITH_ENABLED or not costs.has("faith"):
+		return costs
+	var trimmed := costs.duplicate()
+	trimmed.erase("faith")
+	return trimmed
 
 enum Lineage {
 	GOLIATH,

@@ -1,5 +1,6 @@
 extends "res://scripts/tools/verify_crag_born.gd"
 
+const Data = preload("res://scripts/core/game_data.gd")
 const GROUPS := {
 	"settlement": ["CAMPFIRE", "FORAGER_LODGE", "CRAFTING_PIT"],
 	"warband": ["SACRED_TOTEM", "SHAMAN_SHACK", "WEAPON_RACK", "BARRACKS"],
@@ -156,7 +157,10 @@ func _verify_warband(buildings: Dictionary) -> void:
 	var stock: Dictionary = _state.factions[0]["resources"]
 	var faith: float = stock["faith"]
 	shaman._day_work_routine(4.1 * GameData.DAILY_INTERVAL_MULT)
-	_check(is_equal_approx(float(stock["faith"]) - faith, 2.5), "Shaman draws the totem Faith bonus")
+	if Data.FAITH_ENABLED:
+		_check(is_equal_approx(float(stock["faith"]) - faith, 2.5), "Shaman draws the totem Faith bonus")
+	else:
+		_check(is_equal_approx(float(stock["faith"]), faith), "Totem prayer draws no Faith while it is deferred")
 	_state.factions[0]["captured_cavemen"] = 1
 	_check(_state.combat_command_system.enlighten_captured_caveman(), "Sacred Totem enables captive enlightenment")
 	var casualty := _worker(shaman.global_position + Vector3(1.7, 0, 0), GameData.Role.FORAGER)

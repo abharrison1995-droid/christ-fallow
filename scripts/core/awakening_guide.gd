@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const GroundMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -241,7 +242,7 @@ static func get_objective_target(state) -> Dictionary:
 					else:
 						result["highlight_hud"] = "BUILD"
 						result["highlight_place_action"] = true
-						result["hint"] = "Open Build [%s], then choose Craft & faith → Weapon Bench." % preferences.keybind_text("build_drawer")
+						result["hint"] = "Open Build [%s], then choose %s → Weapon Bench." % [preferences.keybind_text("build_drawer"), Data.craft_group_label()]
 			elif pending_hut != null:
 				result["position"] = pending_hut.global_position
 				result["has_position"] = true

@@ -2,6 +2,7 @@ extends SceneTree
 ## Builds temporary v1, v2, v4 and v5 fixtures through the real campaign save path, and checks
 ## that incompatible save versions are reported and kept rather than changed or lost.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -357,7 +358,14 @@ func _run() -> void:
 		"An older v5 save preserves its roster and numbers existing livestock")
 	_check_guide_reward()
 	_check_combat()
+	# Job 29: these figures are patron maths (Sol-Kar daylight, Valk-Tor javelin and blessing), so the
+	# fixture turns the Faith switch on for itself; _check_faith_deferral covers the neutral default.
+	var faith_was: bool = Data.FAITH_ENABLED
+	Data.FAITH_ENABLED = true
 	_check_leader_damage()
+	Data.FAITH_ENABLED = faith_was
+	await _wait_between_fixtures()
+	await _check_faith_deferral()
 	await _wait_between_fixtures()
 	await _check_slice_0a()
 	await _wait_between_fixtures()
@@ -1081,6 +1089,60 @@ func _check_leader_damage() -> void:
 		"Valk-Tor blessing applies 42 raw, 37.5 after human armor, and 42 to ordinary wildlife")
 
 
+## Job 29: deferred Faith (the default) keeps a save's Faith, patron and tenets but applies none of them.
+func _check_faith_deferral() -> void:
+	if Data.FAITH_ENABLED:
+		_check(Data.patron_of({"patron_god": GameData.PatronGod.SOL_KAR}) == GameData.PatronGod.SOL_KAR
+			and Data.active_resource_keys().has("faith") and Data.tenets_of({"tenets": ["KINSHIP"]}) == ["KINSHIP"],
+			"Faith switch on: patrons and tenets apply and Faith is a live resource")
+		return
+	_state.start_new_campaign("Enoch", "Faith Deferral Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
+	var f0: Dictionary = _state.factions[0]
+	f0["resources"]["faith"] = 42.0
+	f0["patron_god"] = GameData.PatronGod.KRAG_UL
+	f0["tenets"] = ["ANCESTRAL_STONE", "KINSHIP"]
+	_check(Data.patron_of(f0) == GameData.PatronGod.NONE and not _state.has_tenet(0, "ANCESTRAL_STONE")
+		and not Data.active_resource_keys().has("faith"),
+		"Deferred Faith keeps a stored patron and tenets but applies neither")
+	_state.add_resource(0, "faith", 10.0, "BLESSING")
+	_state.add_resource(0, "faith", -5.0)
+	_check(is_equal_approx(float(f0["resources"]["faith"]), 42.0), "Deferred Faith neither grows nor drains")
+	_state.select_player_patron(GameData.PatronGod.SOL_KAR)
+	_state.set_player_tenet("KINSHIP", false)
+	_check(int(f0["patron_god"]) == GameData.PatronGod.KRAG_UL and (f0["tenets"] as Array).size() == 2,
+		"Patron and tenet choices are refused while Faith is deferred")
+	f0["resources"]["wood"] = 10.0
+	f0["resources"]["stone"] = 10.0
+	_check(not _state.can_afford(0, {"wood": 12, "stone": 12}, true), "A stored Ancestral Stone gives no building discount")
+	_check(Data.without_deferred_costs({"food": 8, "faith": 5}) == {"food": 8}, "Captive enlightenment drops its Faith cost")
+	var wall: Node = _state.faction_controllers[0].spawn_building("PALISADE_WALL", _home(Vector3(32.0, 0, 0)), 0.0, true)
+	_check(is_equal_approx(float(wall.max_hp), float(GameData.BUILDINGS["PALISADE_WALL"]["max_hp"])),
+		"A stored Krag-Ul adds no building HP")
+	f0["patron_god"] = int(_state.factions[4]["patron_god"])
+	f0["tenets"] = ["PEACEFUL_OFFERING"]
+	var bd: Dictionary = _state.get_diplomatic_opinion_breakdown(0, 4)
+	_check(int(bd["god"]) == 0 and int(bd["tenets"]) == 0 and int(bd["peaceful_offering"]) == 0,
+		"Shared gods and tenets add no opinion while Faith is deferred")
+	var zealot := -1
+	for fid: int in _state.factions:
+		if int(_state.factions[fid].get("ai_personality", -1)) == GameData.AIPersonality.ZEALOT:
+			zealot = fid
+	var faith_demands := 0
+	for raid_id in 40:
+		if str(load("res://scripts/core/raid_parley_rules.gd").offer(_state, {"home_fid": zealot, "id": raid_id})["resource"]) == "faith":
+			faith_demands += 1
+	_check(zealot > 0 and faith_demands == 0, "Raiders never demand Faith while it is deferred, even from a Zealot tribe")
+	f0["patron_god"] = GameData.PatronGod.KRAG_UL
+	f0["tenets"] = ["ANCESTRAL_STONE", "KINSHIP"]
+	var path := "user://faith-deferral-%d.json" % Time.get_ticks_usec()
+	_check(_state.save_game(path) and _state.load_game(path), "Save and load with deferred Faith")
+	f0 = _state.factions[0]
+	_check(is_equal_approx(float(f0["resources"]["faith"]), 42.0) and int(f0["patron_god"]) == GameData.PatronGod.KRAG_UL
+		and (f0["tenets"] as Array) == ["ANCESTRAL_STONE", "KINSHIP"],
+		"A save keeps the faith key, patron and tenets unchanged while Faith is deferred")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 func _check_slice_0a() -> void:
 	_state.start_new_campaign("Enoch", "Slice0A Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
 
@@ -1093,7 +1155,10 @@ func _check_slice_0a() -> void:
 		_check(expected_sum == int(bd["total"]), "Opinion breakdown sums cleanly to total for faction %d" % fid)
 		_check(int(bd["total"]) == _state.get_diplomatic_opinion(0, fid), "Opinion breakdown total matches get_diplomatic_opinion for faction %d" % fid)
 	var neutral_bd: Dictionary = _state.get_diplomatic_opinion_breakdown(0, 4)
-	_check(int(neutral_bd["god"]) == 30 and int(neutral_bd["peaceful_offering"]) == 15, "Breakdown exposes god and peaceful_offering bonuses")
+	if Data.FAITH_ENABLED:
+		_check(int(neutral_bd["god"]) == 30 and int(neutral_bd["peaceful_offering"]) == 15, "Breakdown exposes god and peaceful_offering bonuses")
+	else:
+		_check(int(neutral_bd["god"]) == 0 and int(neutral_bd["peaceful_offering"]) == 0, "Breakdown keeps god and peaceful_offering at zero while Faith is deferred")
 	_state.set_diplomatic_state(0, 4, GameData.DiplomaticState.AT_WAR)
 	var war_bd: Dictionary = _state.get_diplomatic_opinion_breakdown(0, 4)
 	_check(int(war_bd["total"]) == -35 and int(war_bd["state_bound"]) < 0, "AT_WAR opinion cap is captured in state_bound")
@@ -1360,7 +1425,10 @@ func _check_slice_0b() -> void:
 	_state.factions[0]["tenets"] = ["ANCESTRAL_STONE"]
 	_state.factions[0]["resources"]["wood"] = 10.0
 	_state.factions[0]["resources"]["stone"] = 10.0
-	_check(_state.can_afford(0, {"wood": 12, "stone": 12}, true), "ANCESTRAL_STONE discounts building wood/stone cost (-20%)")
+	if Data.FAITH_ENABLED:
+		_check(_state.can_afford(0, {"wood": 12, "stone": 12}, true), "ANCESTRAL_STONE discounts building wood/stone cost (-20%)")
+	else:
+		_check(not _state.can_afford(0, {"wood": 12, "stone": 12}, true), "A stored ANCESTRAL_STONE gives no building discount while Faith is deferred")
 	_check(not _state.can_afford(0, {"wood": 12, "stone": 12}, false), "ANCESTRAL_STONE does NOT discount non-building wood/stone costs")
 	_check(not _state.can_afford(0, {"wood": 12, "stone": 12}), "Default can_afford does NOT apply building discount")
 
@@ -1427,7 +1495,10 @@ func _check_slice_0b() -> void:
 	shaman._day_work_routine(interval - 0.1)
 	_check(float(_state.factions[0]["resources"]["faith"]) == faith_before, "Faith waits for a full prayer interval")
 	shaman._day_work_routine(0.2)
-	_check(float(_state.factions[0]["resources"]["faith"]) > faith_before, "A completed prayer accrues Faith")
+	if Data.FAITH_ENABLED:
+		_check(float(_state.factions[0]["resources"]["faith"]) > faith_before, "A completed prayer accrues Faith")
+	else:
+		_check(float(_state.factions[0]["resources"]["faith"]) == faith_before, "A completed prayer accrues no Faith while it is deferred")
 
 	child.growth_progress = 1.0 - 1.0 / 3600.0
 	child._physics_process(0.5)
@@ -1479,21 +1550,37 @@ func _check_slice_0c(path: String) -> void:
 	var wall_half: Node = colony.spawn_building("PALISADE_WALL", _home(Vector3(32.0, 0, 0)), 0.0, true)
 	wall_half.hp = wall_half.max_hp * 0.5
 	wall_half.sync_visual_from_state()
-	_state.select_player_patron(GameData.PatronGod.KRAG_UL)
-	_check(is_equal_approx(float(wall_full.max_hp), base_wall_hp * 1.25) and is_equal_approx(float(wall_full.hp), base_wall_hp * 1.25), "KRAG_UL scales existing full-HP building max_hp and hp by 1.25x")
-	_check(is_equal_approx(float(wall_half.max_hp), base_wall_hp * 1.25) and is_equal_approx(float(wall_half.hp), base_wall_hp * 1.25 * 0.5), "KRAG_UL preserves damaged building HP ratio")
-	_state.select_player_patron(GameData.PatronGod.VALK_TOR)
-	_check(is_equal_approx(float(wall_full.max_hp), base_wall_hp) and float(wall_full.hp) <= float(wall_full.max_hp) + 0.001, "Switching away from KRAG_UL reverts building max_hp and clamps hp")
-	_check(is_equal_approx(float(wall_half.max_hp), base_wall_hp) and is_equal_approx(float(wall_half.hp), base_wall_hp * 0.5), "Switching away from KRAG_UL preserves damaged building ratio")
-	_state.select_player_patron(GameData.PatronGod.KRAG_UL)
-	_state.set_player_tenet("ANCESTRAL_STONE", true)
-	_state.set_player_tenet("KINSHIP", true)
-	_check(_state.save_game(path) and _state.load_game(path), "Save/load PatronGod and Tenets")
-	_check(int(_state.factions[0]["patron_god"]) == GameData.PatronGod.KRAG_UL, "KRAG_UL patron persists across save/load")
-	var loaded_tenets: Array = _state.factions[0]["tenets"]
-	_check(loaded_tenets.has("ANCESTRAL_STONE") and loaded_tenets.has("KINSHIP") and loaded_tenets.size() == 2, "Adopted tenets persist across save/load")
-	for wb in _state.get_faction_buildings(0, "PALISADE_WALL", true):
-		_check(is_equal_approx(float(wb.max_hp), base_wall_hp * 1.25) and float(wb.hp) <= float(wb.max_hp) + 0.001, "KRAG_UL building max_hp and hp clamp hold after reload")
+	if not Data.FAITH_ENABLED:
+		# Job 29: a stored Krag-Ul and tenets survive a save but leave building HP alone.
+		_state.factions[0]["patron_god"] = GameData.PatronGod.KRAG_UL
+		_state.factions[0]["tenets"] = ["ANCESTRAL_STONE", "KINSHIP"]
+		for b in _state.get_faction_buildings(0):
+			if b.has_method("recalculate_max_hp"):
+				b.recalculate_max_hp(true)
+		_check(is_equal_approx(float(wall_full.max_hp), base_wall_hp) and is_equal_approx(float(wall_half.hp), base_wall_hp * 0.5),
+			"A stored KRAG_UL leaves building max_hp and hp unchanged while Faith is deferred")
+		_check(_state.save_game(path) and _state.load_game(path), "Save/load a stored PatronGod and Tenets while Faith is deferred")
+		_check(int(_state.factions[0]["patron_god"]) == GameData.PatronGod.KRAG_UL
+			and (_state.factions[0]["tenets"] as Array) == ["ANCESTRAL_STONE", "KINSHIP"],
+			"A stored patron and tenets persist across save/load while Faith is deferred")
+		for wb in _state.get_faction_buildings(0, "PALISADE_WALL", true):
+			_check(is_equal_approx(float(wb.max_hp), base_wall_hp), "Building max_hp stays at base after reload while Faith is deferred")
+	else:
+		_state.select_player_patron(GameData.PatronGod.KRAG_UL)
+		_check(is_equal_approx(float(wall_full.max_hp), base_wall_hp * 1.25) and is_equal_approx(float(wall_full.hp), base_wall_hp * 1.25), "KRAG_UL scales existing full-HP building max_hp and hp by 1.25x")
+		_check(is_equal_approx(float(wall_half.max_hp), base_wall_hp * 1.25) and is_equal_approx(float(wall_half.hp), base_wall_hp * 1.25 * 0.5), "KRAG_UL preserves damaged building HP ratio")
+		_state.select_player_patron(GameData.PatronGod.VALK_TOR)
+		_check(is_equal_approx(float(wall_full.max_hp), base_wall_hp) and float(wall_full.hp) <= float(wall_full.max_hp) + 0.001, "Switching away from KRAG_UL reverts building max_hp and clamps hp")
+		_check(is_equal_approx(float(wall_half.max_hp), base_wall_hp) and is_equal_approx(float(wall_half.hp), base_wall_hp * 0.5), "Switching away from KRAG_UL preserves damaged building ratio")
+		_state.select_player_patron(GameData.PatronGod.KRAG_UL)
+		_state.set_player_tenet("ANCESTRAL_STONE", true)
+		_state.set_player_tenet("KINSHIP", true)
+		_check(_state.save_game(path) and _state.load_game(path), "Save/load PatronGod and Tenets")
+		_check(int(_state.factions[0]["patron_god"]) == GameData.PatronGod.KRAG_UL, "KRAG_UL patron persists across save/load")
+		var loaded_tenets: Array = _state.factions[0]["tenets"]
+		_check(loaded_tenets.has("ANCESTRAL_STONE") and loaded_tenets.has("KINSHIP") and loaded_tenets.size() == 2, "Adopted tenets persist across save/load")
+		for wb in _state.get_faction_buildings(0, "PALISADE_WALL", true):
+			_check(is_equal_approx(float(wb.max_hp), base_wall_hp * 1.25) and float(wb.hp) <= float(wb.max_hp) + 0.001, "KRAG_UL building max_hp and hp clamp hold after reload")
 
 	await _wait_between_fixtures()
 	# C. captured_cavemen, craft_queue, blessing_cooldown, transient cooldown resets, unit buffs/carry/daily flags, and faction AI timers

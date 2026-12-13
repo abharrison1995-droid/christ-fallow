@@ -1,5 +1,6 @@
 extends "res://scripts/ui/drawers/feature_drawer.gd"
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Preview = preload("res://scripts/ui/mesh_preview.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -117,7 +118,7 @@ func build_content() -> void:
 			if resource == "wood" or resource == "stone":
 				amt = ceilf(amt * discount)
 			materials.append("%d %s" % [int(amt), GameData.resource_label(resource)])
-		var hp_mult: float = (1.25 if int(f0.get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.KRAG_UL else 1.0) * PerkSystem.get_building_hp_mult(f0)
+		var hp_mult: float = (1.25 if Data.patron_of(f0) == GameData.PatronGod.KRAG_UL else 1.0) * PerkSystem.get_building_hp_mult(f0)
 		var effective_hp: int = roundi(float(info["max_hp"]) * hp_mult)
 		price.text = "   ·   ".join(materials) + "     /     %d HP" % effective_hp
 		price.modulate = Look.BONE if can_buy else Look.DANGER
@@ -159,7 +160,7 @@ func build_content() -> void:
 		name_label.text = info["name"]
 		if _recommended_badge != null:
 			_recommended_badge.visible = (not _recommended_building.is_empty() and key == _recommended_building)
-		description.text = info["desc"]
+		description.text = Data.building_desc(key)
 		var model := _build_preview_model(key)
 		preview.show_model(model, Vector3(4.2, 3.6, 5.5), 0.98)
 		_refresh_requirements.call()
@@ -172,7 +173,7 @@ func build_content() -> void:
 		rec_style.content_margin_right = 11
 
 	for group in BUILD_GROUPS:
-		list.add_child(Look.label(group, &"SectionTitle", 18))
+		list.add_child(Look.label(Data.craft_group_label() if group == "Craft & faith" else group, &"SectionTitle", 18))
 		for key in BUILD_GROUPS[group]:
 			var is_rec: bool = (not rec_key.is_empty() and key == rec_key)
 			var caption: String = "%s  [RECOMMENDED]" % GameData.BUILDINGS[key]["name"] if is_rec else str(GameData.BUILDINGS[key]["name"])

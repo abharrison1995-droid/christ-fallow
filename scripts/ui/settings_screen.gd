@@ -74,7 +74,7 @@ func _build_controls_tab(tabs: TabContainer) -> void:
 	_rows = list
 	_keybind_buttons.clear()
 
-	for item: Array in Preferences.KEYBIND_ORDER:
+	for item: Array in Preferences.keybind_order():
 		var action_key: String = str(item[0])
 		var caption: String = str(item[1])
 		var row := _row(caption)

@@ -1,5 +1,6 @@
 extends "res://scripts/ui/drawers/feature_drawer.gd"
 
+const Data = preload("res://scripts/core/game_data.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FactionRegistry = preload("res://scripts/core/faction_registry.gd")
 const VassalageRules = preload("res://scripts/core/vassalage_rules.gd")
@@ -115,7 +116,10 @@ func build_content() -> void:
 		var leadership := Look.label(_describe_leader(fid), &"QuietLabel")
 		leadership.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(leadership)
-		vb.add_child(Look.label("%s   ·   %s   ·   Lv. %d (%d Perks)" % [lin_name, god_name, PerkSystem.get_level(fdata), PerkSystem.get_total_perk_ranks(fdata)], &"QuietLabel"))
+		if Data.FAITH_ENABLED:
+			vb.add_child(Look.label("%s   ·   %s   ·   Lv. %d (%d Perks)" % [lin_name, god_name, PerkSystem.get_level(fdata), PerkSystem.get_total_perk_ranks(fdata)], &"QuietLabel"))
+		else:
+			vb.add_child(Look.label("%s   ·   Lv. %d (%d Perks)" % [lin_name, PerkSystem.get_level(fdata), PerkSystem.get_total_perk_ranks(fdata)], &"QuietLabel"))
 
 		var spec_lbl := Label.new()
 		var preset: Dictionary = GameData.RIVAL_PRESETS.get(fid, {})
@@ -127,10 +131,10 @@ func build_content() -> void:
 			var rel_mod: int = int(breakdown.get("actions", 0))
 			var bound_mod: int = int(breakdown.get("state_bound", 0))
 			var total_op: int = int(breakdown.get("total", opinion))
-			var parts := PackedStringArray([
-				"God: %+d" % god_mod,
-				"Tenets: %+d" % tenet_mod,
-			])
+			var parts := PackedStringArray()
+			if Data.FAITH_ENABLED:
+				parts.append("God: %+d" % god_mod)
+				parts.append("Tenets: %+d" % tenet_mod)
 			if offering_mod != 0:
 				parts.append("Peaceful Offering: %+d" % offering_mod)
 			parts.append("Gifts/Actions: %+d" % rel_mod)
@@ -288,6 +292,7 @@ func _add_diplomacy_actions(vb: VBoxContainer, target_id: int, fdata: Dictionary
 			GameState.combat_command_system.preach_religion(target_id)
 	)
 	tag(preach_b, "preach")
+	preach_b.visible = Data.FAITH_ENABLED
 	act_row.add_child(preach_b)
 
 	var raid_feedback_lbl: Label = null

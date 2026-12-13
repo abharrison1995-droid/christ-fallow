@@ -5,7 +5,8 @@
 - **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. [Job 27 K0](reviews/JOB_27_K0_REVIEW.md) is ready for the Session 11 comparison with fists and the Stone Spear. K1 awaits the owner’s verdict.
 - **Solo V1 roadmap, 12 Dec.** The owner approved [Jobs 28–36 and side jobs A1–A9](SOLO_V1_ROADMAP.md). They're now in the [V1 queue](V1_QUEUE.md#jobs), with extended playtest Sessions 4 and 10.
   - [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md) (`31ed7a3`) gives Jobs 20, 21, 23 and 24 their Windows evidence and records the laptop cap benchmarks. The army caps still wait on desktop timings in Session 10.
-  - **Next is Job 29**, the reversible Faith deferral. Then Job 30 starts from the owner's [Crown Ridges map board](design/crown_ridges_map_board.html) and the route pins they export.
+  - [Job 29](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md) defers Faith behind `GameData.FAITH_ENABLED` (off; `--faith-enabled` restores it). Read patrons and tenets through `GameData.patron_of()` and `tenets_of()`.
+  - **Next is Job 30**, which starts from the owner's [Crown Ridges map board](design/crown_ridges_map_board.html) and the route pins they export.
   - Asset side jobs run outside the checkout. The job that owns a file integrates the asset, and only after the owner approves its review.
   - Co-op (Jobs 22, 25 and 26) waits until after solo V1.
 

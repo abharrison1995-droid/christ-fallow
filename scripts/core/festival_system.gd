@@ -1,6 +1,7 @@
 extends RefCounted
 ## Track D calendar, consecration, shared settlement safety, and persistent festival rewards.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Calendar = preload("res://scripts/core/daily_cycle.gd")
 const Generations = preload("res://scripts/core/generations_system.gd")
 const Perks = preload("res://scripts/core/perk_system.gd")
@@ -126,7 +127,11 @@ static func consecration_reason(state: Node, unit: Node) -> String:
 	if not state.has_building(0, "SACRED_TOTEM", true):
 		return "Complete a Sacred Totem to consecrate a Shaman."
 	var faction: Dictionary = state.factions[0]
-	if Perks.get_level(faction) < CONSECRATION_LEVEL or float(faction["resources"]["faith"]) < CONSECRATION_FAITH:
+	# Job 29: while Faith is deferred, consecration keeps only its Tribe Level condition.
+	if not Data.FAITH_ENABLED:
+		if Perks.get_level(faction) < CONSECRATION_LEVEL:
+			return "Requires Tribe Level %d." % CONSECRATION_LEVEL
+	elif Perks.get_level(faction) < CONSECRATION_LEVEL or float(faction["resources"]["faith"]) < CONSECRATION_FAITH:
 		return "Requires Tribe Level %d and %d Faith." % [CONSECRATION_LEVEL, int(CONSECRATION_FAITH)]
 	return ""
 

@@ -19,6 +19,7 @@ signal vassal_ultimatum_triggered(subject_faction_id: int)
 signal daily_report_ready(report: Dictionary)
 signal festival_changed()
 
+const Data = preload("res://scripts/core/game_data.gd")
 const BANDIT_GRACE_DURATION := GameData.DAY_LENGTH_SECONDS
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -1196,7 +1197,7 @@ func set_tribal_attire(attire: String) -> bool:
 func has_tenet(faction_id: int, tenet_id: String) -> bool:
 	if not factions.has(faction_id):
 		return false
-	return factions[faction_id]["tenets"].has(tenet_id)
+	return Data.tenets_of(factions[faction_id]).has(tenet_id)
 
 
 func note_awakening_order() -> void:
@@ -1384,7 +1385,7 @@ func assign_colony_role(unit: Node, role: int, warrior_class: int = -1) -> bool:
 
 
 func select_player_patron(patron: int) -> void:
-	if not factions.has(0) or not GameData.GOD_DATA.has(patron) or patron == GameData.PatronGod.NONE:
+	if not Data.FAITH_ENABLED or not factions.has(0) or not GameData.GOD_DATA.has(patron) or patron == GameData.PatronGod.NONE:
 		return
 	var prev_patron: int = int(factions[0].get("patron_god", GameData.PatronGod.NONE))
 	factions[0]["patron_god"] = patron
@@ -1399,7 +1400,7 @@ func select_player_patron(patron: int) -> void:
 
 
 func set_player_tenet(tenet: String, adopted: bool) -> void:
-	if not factions.has(0) or not GameData.TENET_DATA.has(tenet):
+	if not Data.FAITH_ENABLED or not factions.has(0) or not GameData.TENET_DATA.has(tenet):
 		return
 	var tenets: Array = factions[0]["tenets"]
 	if adopted and not tenets.has(tenet):
@@ -1415,6 +1416,9 @@ func set_player_tenet(tenet: String, adopted: bool) -> void:
 
 func add_resource(faction_id: int, res_key: String, amount: float, provenance: String = "PRODUCTION") -> void:
 	if not factions.has(faction_id):
+		return
+	# Job 29: deferred Faith neither grows nor drains; a save's stored value waits unchanged.
+	if res_key == "faith" and not Data.FAITH_ENABLED:
 		return
 	var res: Dictionary = factions[faction_id]["resources"]
 	res[res_key] = maxf(0.0, float(res.get(res_key, 0.0)) + amount)

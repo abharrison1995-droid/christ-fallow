@@ -2,6 +2,7 @@ extends RefCounted
 ## Civilian work routines, Barracks training, and spatial target queries for tribesfolk.
 ## Target queries read GameState.spatial_index and fall back to container scans while it is empty.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
@@ -545,7 +546,7 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 		var base_yield := 5.0
 		if res_out == "food":
 			base_yield = _food_gather_yield(u.faction_id, faction_dict, base_yield)
-		if (res_out == "stone" or res_out == "flint") and GameState.factions[u.faction_id].get("patron_god") == GameData.PatronGod.KRAG_UL:
+		if (res_out == "stone" or res_out == "flint") and Data.patron_of(GameState.factions[u.faction_id]) == GameData.PatronGod.KRAG_UL:
 			base_yield *= 1.20
 		u._carry_type = res_out
 		u._carry_amount = base_yield
@@ -569,7 +570,7 @@ static func _gather_approach_stalled(u, delta: float) -> bool:
 static func _food_gather_yield(faction_id: int, faction: Dictionary, base_yield: float) -> float:
 	if GameState.has_building(faction_id, "FORAGER_LODGE", true):
 		base_yield *= 1.25 * PerkSystem.get_lodge_crop_yield_mult(faction)
-	if faction.get("patron_god") == GameData.PatronGod.GAIA_MAR:
+	if Data.patron_of(faction) == GameData.PatronGod.GAIA_MAR:
 		base_yield *= 1.25
 	return base_yield
 

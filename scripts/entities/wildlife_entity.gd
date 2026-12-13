@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const Data = preload("res://scripts/core/game_data.gd")
 const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 
 const Husbandry = preload("res://scripts/entities/wildlife_husbandry.gd")
@@ -649,7 +650,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		kb.y = 0.0
 		if kb.length_squared() > 0.001:
 			var kb_str := 2.4 if is_boss else 5.5
-			if GameState.factions.has(attacker_faction) and int(GameState.factions[attacker_faction].get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.VALK_TOR:
+			if GameState.factions.has(attacker_faction) and Data.patron_of(GameState.factions[attacker_faction]) == GameData.PatronGod.VALK_TOR:
 				var atk_is_spear := false
 				if attacker.get("is_leader") == true:
 					atk_is_spear = true
@@ -732,7 +733,7 @@ func _die(killer: Node, killer_faction: int) -> void:
 		var mult := 1.0
 		if GameState.has_building(killer_faction, "FORAGER_LODGE", true):
 			mult += 0.25
-		if GameState.factions[killer_faction].get("patron_god") == GameData.PatronGod.FEN_ROR:
+		if Data.patron_of(GameState.factions[killer_faction]) == GameData.PatronGod.FEN_ROR:
 			mult += 0.25
 		if GameState.has_tenet(killer_faction, "WILD_HARMONY"):
 			mult += 0.25

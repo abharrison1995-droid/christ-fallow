@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared Patron God blessing and area-of-effect combat helpers for leaders.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 
@@ -13,7 +14,7 @@ static func trigger_leader_blessing(caster: Node, faction_id: int, hit_wildlife:
 		return
 	var faction_dict: Dictionary = GameState.factions[faction_id]
 	var power_mult: float = PerkSystem.get_blessing_power_mult(faction_dict)
-	var god: int = int(faction_dict.get("patron_god", GameData.PatronGod.NONE))
+	var god: int = Data.patron_of(faction_dict)
 	var god_info: Dictionary = GameData.GOD_DATA.get(god, GameData.GOD_DATA[GameData.PatronGod.NONE])
 	var is_player: bool = (faction_id == 0)
 	var sm: Node = GameState.get_node_or_null("/root/SoundManager")

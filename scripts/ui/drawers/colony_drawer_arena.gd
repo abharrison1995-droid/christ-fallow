@@ -1,6 +1,7 @@
 extends RefCounted
 ## Arena setup, fighter selection and live bout UI for the Colony drawer.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 
@@ -378,6 +379,8 @@ static func _format_arena_tier_preview(tier_data: Dictionary, mode: String) -> S
 	var reward_parts := PackedStringArray()
 	var res_dict: Dictionary = rewards.get("resources", {})
 	for rk in res_dict.keys():
+		if not (str(rk) in Data.active_resource_keys()):
+			continue
 		reward_parts.append("%d %s" % [int(res_dict[rk]), str(rk).capitalize()])
 	var xp_amt: int = int(rewards.get("xp", 0))
 	if xp_amt > 0:

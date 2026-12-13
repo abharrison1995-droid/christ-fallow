@@ -3,6 +3,7 @@ extends Control
 signal cover_requested
 signal uncover_requested
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const Overlay = preload("res://scripts/ui/menu_overlay.gd")
 const Settings = preload("res://scripts/ui/settings_screen.gd")
@@ -565,7 +566,7 @@ func open_daily_report(report: Dictionary = {}) -> void:
 		evb.add_theme_constant_override("separation", 4)
 		eco_card.add_child(evb)
 		evb.add_child(Look.label("Production vs. Upkeep", &"SectionTitle", 14))
-		for rk in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
+		for rk in Data.active_resource_keys():
 			var item: Dictionary = eco.get(rk, {"produced": 0.0, "consumed": 0.0, "net": 0.0})
 			var prod: float = float(item.get("produced", 0.0))
 			var cons: float = float(item.get("consumed", 0.0))

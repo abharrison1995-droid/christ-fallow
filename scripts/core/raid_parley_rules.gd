@@ -1,6 +1,7 @@
 extends RefCounted
 ## Validates and applies a single settlement for an arrived, unresolved raid.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
@@ -20,6 +21,8 @@ static func offer(state: Node, group: Dictionary) -> Dictionary:
 	var rival: Dictionary = state.factions[int(group["home_fid"])]
 	var personality := int(rival.get("ai_personality", GameData.AIPersonality.WARLORD))
 	var choices: Array = RESOURCES + (PREFERENCES_BY_PERSONALITY.get(personality, []) as Array)
+	if not Data.FAITH_ENABLED:
+		choices = choices.filter(func(key: String) -> bool: return key != "faith")
 	var rng := Placement.seeded_rng(int(state.campaign_seed), "parley %d:%d" % [int(group["home_fid"]), int(group["id"])])
 	var resource: String = choices[rng.randi_range(0, choices.size() - 1)]
 	var level := maxi(1, int(rival.get("level", 1)))

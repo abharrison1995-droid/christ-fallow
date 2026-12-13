@@ -1,5 +1,6 @@
 extends Control
 
+const Data = preload("res://scripts/core/game_data.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const HUDPanels = preload("res://scripts/ui/hud_panels.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
@@ -322,7 +323,7 @@ func _input(event: InputEvent) -> void:
 		toggle_drawer("COLONY")
 	elif key == Preferences.get_keybind("perks_drawer"):
 		toggle_drawer("PERKS")
-	elif key == Preferences.get_keybind("faith_drawer"):
+	elif key == Preferences.get_keybind("faith_drawer") and Data.FAITH_ENABLED:
 		if is_instance_valid(GameState.player_controller) and GameState.player_controller.is_build_mode:
 			return
 		toggle_drawer("RELIGION")
@@ -923,6 +924,8 @@ func _on_campaign_loaded() -> void:
 
 func toggle_drawer(tab_key: String) -> void:
 	if GameState.is_custom_battle():
+		return
+	if tab_key == "RELIGION" and not Data.FAITH_ENABLED:
 		return
 	if is_instance_valid(_overlays) and _overlays.has_method("close_daily_report"):
 		_overlays.close_daily_report()

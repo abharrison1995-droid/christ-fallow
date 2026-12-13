@@ -1,5 +1,6 @@
 extends "res://scripts/ui/drawers/feature_drawer.gd"
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Options = preload("res://scripts/ui/hud_drawers.gd")
 
 var _squad_buttons: Dictionary = {}
@@ -19,7 +20,7 @@ func build_content() -> void:
 		["Build   B", "Found your settlement and place structures.", "BUILD"],
 		["Colony   C", "Manage your roster, workforce, and crafting queue.", "COLONY"],
 		["Perks   K", "Spend skill points on Masonry, Might, and Kinship perks.", "PERKS"],
-		["Faith   R", "Choose a patron and sacred tenets.", "RELIGION"],
+	] + ([["Faith   R", "Choose a patron and sacred tenets.", "RELIGION"]] if Data.FAITH_ENABLED else []) + [
 		["Diplomacy   V", "Read relations and send envoys to rival tribes.", "DIPLOMACY"],
 	]:
 		var tab: String = entry[2]

@@ -1,5 +1,6 @@
 extends StaticBody3D
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
@@ -145,7 +146,7 @@ func setup(p_type: String, p_faction_id: int, p_pos: Vector3, p_rot_y: float = 0
 	build_time = float(b_info["build_time"])
 	var hp_mult := 1.0
 	var faction_dict: Dictionary = GameState.factions.get(faction_id, {})
-	if int(faction_dict.get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.KRAG_UL:
+	if Data.patron_of(faction_dict) == GameData.PatronGod.KRAG_UL:
 		hp_mult = 1.25
 	hp_mult *= PerkSystem.get_building_hp_mult(faction_dict)
 	max_hp = float(b_info["max_hp"]) * hp_mult
@@ -576,9 +577,9 @@ func advance_construction(amount: float) -> void:
 			if building_type == "CAMPFIRE" and not GameState.factions[0]["is_founded"]:
 				GameState.factions[0]["is_founded"] = true
 				GameState.factions[0]["camp_position"] = global_position
-				GameState.push_log("Your tribal colony is founded! Open [C] Colony & [R] Religion.", "success")
+				GameState.push_log("Your tribal colony is founded! Open [C] Colony & [R] Religion." if Data.FAITH_ENABLED else "Your tribal colony is founded! Open [C] Colony.", "success")
 			elif building_type == "SACRED_TOTEM":
-				GameState.push_log("Sacred Totem raised! Open [R] Religion to choose your Patron God.", "success")
+				GameState.push_log("Sacred Totem raised! Open [R] Religion to choose your Patron God." if Data.FAITH_ENABLED else "Sacred Totem raised!", "success")
 		GameState.award_construction_xp(faction_id, building_type)
 	_update_status_bar()
 
@@ -809,7 +810,7 @@ func _physics_process(delta: float) -> void:
 			if _dusk_heal_timer >= DUSK_HEAL_INTERVAL:
 				_dusk_heal_timer = 0.0
 				var heal_amt := 5.0
-				if faction_dict.get("patron_god") == GameData.PatronGod.SOL_KAR:
+				if Data.patron_of(faction_dict) == GameData.PatronGod.SOL_KAR:
 					heal_amt = 8.5
 				heal_amt *= PerkSystem.get_campfire_heal_mult(faction_dict)
 				for u in GameState.get_faction_units(faction_id, true):
@@ -1135,7 +1136,7 @@ func _try_reproduce() -> void:
 	var dad: Node = males[randi() % males.size()]
 	var mom: Node = females[randi() % females.size()]
 	var repro_mult := (float(GameData.LINEAGE_DATA[dad.lineage]["repro_mult"]) + float(GameData.LINEAGE_DATA[mom.lineage]["repro_mult"])) * 0.5
-	if fdata.get("patron_god") == GameData.PatronGod.GAIA_MAR:
+	if Data.patron_of(fdata) == GameData.PatronGod.GAIA_MAR:
 		repro_mult *= 1.35
 	repro_mult *= PerkSystem.get_repro_chance_mult(fdata)
 
@@ -1232,7 +1233,7 @@ func recalculate_max_hp(preserve_ratio: bool = true) -> void:
 	var b_info: Dictionary = GameData.BUILDINGS.get(building_type, GameData.BUILDINGS["CAMPFIRE"])
 	var hp_mult := 1.0
 	var faction_dict: Dictionary = GameState.factions.get(faction_id, {})
-	if int(faction_dict.get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.KRAG_UL:
+	if Data.patron_of(faction_dict) == GameData.PatronGod.KRAG_UL:
 		hp_mult = 1.25
 	hp_mult *= PerkSystem.get_building_hp_mult(faction_dict)
 	var new_max: float = float(b_info["max_hp"]) * hp_mult

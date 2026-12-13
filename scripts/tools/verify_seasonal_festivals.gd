@@ -1,6 +1,7 @@
 extends SceneTree
 ## Forward+ Track D regression. Exercises the live campaign, profile controls, E and HUD entry points.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Festivals = preload("res://scripts/core/festival_system.gd")
 const Dressing = preload("res://scripts/systems/festival_dressing.gd")
 const Save = preload("res://scripts/core/campaign_save.gd")
@@ -181,8 +182,12 @@ func _run() -> void:
 	_hud.inspect_unit(elder)
 	var inspector: Control = _hud._inspector_panel
 	var consecrate: Button = inspector._insp_consecrate_btn
-	_check(consecrate.visible and consecrate.disabled and "Level 7" in consecrate.tooltip_text and "60 Faith" in consecrate.tooltip_text,
-		"Inspector explains late-game level and Faith requirements")
+	if Data.FAITH_ENABLED:
+		_check(consecrate.visible and consecrate.disabled and "Level 7" in consecrate.tooltip_text and "60 Faith" in consecrate.tooltip_text,
+			"Inspector explains late-game level and Faith requirements")
+	else:
+		_check(consecrate.visible and consecrate.disabled and "Level 7" in consecrate.tooltip_text and not ("Faith" in consecrate.tooltip_text),
+			"Inspector explains the late-game level requirement, with no Faith while it is deferred")
 	_state.factions[0]["level"] = Festivals.CONSECRATION_LEVEL
 	_state.add_resource(0, "faith", Festivals.CONSECRATION_FAITH)
 	_hud._open_colony_section("Households")
@@ -221,8 +226,12 @@ func _run() -> void:
 	var faith := _faith()
 	_state._shaman_blessing_remaining = 0.0
 	await _frames(3)
-	_check(_faith() >= faith + 0.79 and guard.hp >= before_hp + 1.99 and guard.morale > 51.0 and guard.energy > 33.0,
-		"The hearth blessing grants Faith, morale, healing and recovery to nearby allies")
+	if Data.FAITH_ENABLED:
+		_check(_faith() >= faith + 0.79 and guard.hp >= before_hp + 1.99 and guard.morale > 51.0 and guard.energy > 33.0,
+			"The hearth blessing grants Faith, morale, healing and recovery to nearby allies")
+	else:
+		_check(is_equal_approx(_faith(), faith) and guard.hp >= before_hp + 1.99 and guard.morale > 51.0 and guard.energy > 33.0,
+			"The hearth blessing grants morale, healing and recovery to nearby allies, and no Faith while it is deferred")
 
 	# Harvest: verify a saved holiday before and after a reduced-motion ceremony.
 	_preferences.set_value("auto_daily_report", false)
@@ -269,9 +278,10 @@ func _run() -> void:
 		_press(KEY_ESCAPE)
 		await _frames(3)
 	_check(not paused and root.get_camera_3d() == gameplay_camera and not _hud.blocks_world_input(), "Esc skips and restores camera and input")
-	_check(_recorded("festival", "Shaman Orin led the Harvest Festival") and _faith() >= faith + 7.49
+	_check(_recorded("festival", "Shaman Orin led the Harvest Festival")
+		and (_faith() >= faith + 7.49 if Data.FAITH_ENABLED else is_equal_approx(_faith(), faith))
 		and _state.festival_buff("harvest", 0.20, 0.30) == 0.30 and _state.get_daily_food_cost(0) < normal_food_cost
-		and worker.energy >= 99.0 and not _state.is_exhausted, "Shaman-Blessed feast restores exhaustion and grants stronger Faith and upkeep benefits")
+		and worker.energy >= 99.0 and not _state.is_exhausted, "Shaman-Blessed feast restores exhaustion and grants upkeep benefits (and stronger Faith when Faith is on)")
 	var completed := "user://track-d-completed.json"
 	_check(_state.save_game(completed) and _state.load_game(completed) and _state.festival_state["ceremony_completed"] == true
 		and _state.festival_buff("harvest", 0.20, 0.30) == 0.30 and not _hud._festival_ceremony_btn.visible,

@@ -131,6 +131,16 @@ Run the [K0 comparison](reviews/JOB_27_K0_REVIEW.md) at the starter camp and in 
 
 **Decide:** go, change or drop. K1, the full version, waits on this verdict.
 
+### 12. Without Faith (Job 29)
+
+**Covers:** Job 29, the reversible Faith deferral ([review](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md)).
+
+Start a valley campaign and play to the first festival. Open every drawer (Tab, B, C, K, V), press R, and check Settings → Controls. Load a save from before Job 29 if you have one.
+
+**Look for:** no Faith counter, drawer, hotkey or Faith wording anywhere; the Sacred Totem objective, "Cast Patron Blessing" and the "Patron Blessing" perk still reading sensibly now that Q acts as Leader's Rally.
+
+**Decide:** keep Faith deferred for solo V1, and whether those labels should change.
+
 ### Later, on two connections: co-op
 
 Jobs 22, 25 and 26 need a real two-connection test and a Steamworks app ID, so they wait until you can play with a second person. Jobs 23 and 24, the slots and the host-authority seams, run in the queue and are checked by the solo suites.

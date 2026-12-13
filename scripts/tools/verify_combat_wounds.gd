@@ -214,6 +214,9 @@ func _verify_treatments(patient: Node, attacker: Node, field: Vector3, base_spee
 
 	var leader: Node = _state.get_faction_leader(0)
 	_place(leader, field + Vector3.BACK * 3.0)
+	# Job 29: this fixture compares two patron blessings, so it turns the Faith switch on for itself.
+	var faith_was: bool = Data.FAITH_ENABLED
+	Data.FAITH_ENABLED = true
 	_state.factions[0]["patron_god"] = Data.PatronGod.FEN_ROR
 	_hit(patient, attacker, "STONE_SPEAR", Data.HitZone.TORSO, 0.30)
 	var player: Node = _state.player_controller
@@ -226,6 +229,7 @@ func _verify_treatments(patient: Node, attacker: Node, field: Vector3, base_spee
 	player._try_god_blessing()
 	_check(patient.hp > hp_before and not patient.combat_wounds.has("bleeding"),
 		"The chieftain's healing blessing restores HP and stops bleeding")
+	Data.FAITH_ENABLED = faith_was
 
 	var days_before: float = patient.combat_wounds["leg_days"]
 	patient._process_combat_wounds(_state.day_length_seconds * 0.25)

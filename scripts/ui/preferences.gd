@@ -4,6 +4,7 @@ signal changed
 
 enum Gore { OFF, REDUCED, FULL }
 
+const Data = preload("res://scripts/core/game_data.gd")
 const PATH := "user://ui_preferences.cfg"
 const DEFAULTS := {
 	"coop_token": "",
@@ -47,6 +48,11 @@ const DEFAULT_KEYBINDS := {
 	"squad_riders": KEY_7,
 	"squad_slinger": KEY_8,
 }
+
+## The rebindable actions Settings lists. The Faith drawer drops out while Faith is deferred (Job 29).
+static func keybind_order() -> Array:
+	return KEYBIND_ORDER.filter(func(item: Array) -> bool: return Data.FAITH_ENABLED or str(item[0]) != "faith_drawer")
+
 
 const KEYBIND_ORDER := [
 	["sprint_gallop", "Sprint / Gallop (Hold)"],

@@ -857,9 +857,9 @@ func _work_gatherer(state: Node, c: Dictionary, m: RefCounted, dt: float, lin: D
 		if res_out == "food":
 			if has_building(fid, "FORAGER_LODGE", true):
 				amt *= 1.25 * PerkSystem.get_lodge_crop_yield_mult(fdata)
-			if int(fdata.get("patron_god", Data.PatronGod.NONE)) == Data.PatronGod.GAIA_MAR:
+			if Data.patron_of(fdata) == Data.PatronGod.GAIA_MAR:
 				amt *= 1.25
-		elif (res_out == "stone" or res_out == "flint") and int(fdata.get("patron_god", Data.PatronGod.NONE)) == Data.PatronGod.KRAG_UL:
+		elif (res_out == "stone" or res_out == "flint") and Data.patron_of(fdata) == Data.PatronGod.KRAG_UL:
 			amt *= 1.20
 		state.add_resource(fid, res_out, amt)
 
@@ -909,7 +909,7 @@ func _try_reproduce(state: Node, c: Dictionary) -> void:
 	var dad: RefCounted = males[randi() % males.size()]
 	var mom: RefCounted = females[randi() % females.size()]
 	var mult := (float(Data.LINEAGE_DATA[int(dad.lineage)]["repro_mult"]) + float(Data.LINEAGE_DATA[int(mom.lineage)]["repro_mult"])) * 0.5
-	if int(fdata.get("patron_god", Data.PatronGod.NONE)) == Data.PatronGod.GAIA_MAR:
+	if Data.patron_of(fdata) == Data.PatronGod.GAIA_MAR:
 		mult *= 1.35
 	mult *= PerkSystem.get_repro_chance_mult(fdata)
 	if randf() > clampf(0.28 * mult, 0.10, 0.85):

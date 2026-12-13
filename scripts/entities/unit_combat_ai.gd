@@ -1,6 +1,7 @@
 extends RefCounted
 ## Combat and AI decision routines for tribesfolk, raiders, cavemen, rebels, and wanderers.
 
+const Data = preload("res://scripts/core/game_data.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
@@ -812,7 +813,7 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 
 	# Patron God & Tenet modifiers
 	if GameState.factions.has(fid):
-		var god: int = int(GameState.factions[fid].get("patron_god", GameData.PatronGod.NONE))
+		var god: int = Data.patron_of(GameState.factions[fid])
 		if god == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
 			dmg *= 1.20
 		if god == GameData.PatronGod.FEN_ROR and (eff_class == GameData.WarriorClass.KNIFE_RAIDER or eff_class == GameData.WarriorClass.ARCHER or proj_type == "ARROW" or str(wdef.get("id", "")) == "FLINT_DIRK"):

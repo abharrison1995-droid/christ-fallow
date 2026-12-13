@@ -175,7 +175,7 @@ func recalculate_stats(state: Node, reset_hp: bool = false) -> void:
 		"has_equipped_weapon": has_equipped_weapon, "has_armor": has_armor,
 		"equipped_weapon_id": equipped_weapon_id, "equipped_armor_id": equipped_armor_id,
 		"is_arena_champion": is_arena_champion, "combat_wounds": combat_wounds,
-	}, faction.get("patron_god", Data.PatronGod.NONE), faction)
+	}, Data.patron_of(faction), faction)
 	var ratio := hp / maxf(max_hp, 1.0)
 	max_hp = float(stats["max_hp"])
 	attack_damage = float(stats["attack_damage"])

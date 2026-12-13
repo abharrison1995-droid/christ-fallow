@@ -228,14 +228,14 @@ static func get_diplomatic_opinion_breakdown(state: Node, fid_a: int, fid_b: int
 
 	# Religious alignment scoring
 	var god: int = 0
-	var god_a: int = int(fa.get("patron_god", GameData.PatronGod.NONE))
-	var god_b: int = int(fb.get("patron_god", GameData.PatronGod.NONE))
+	var god_a: int = Data.patron_of(fa)
+	var god_b: int = Data.patron_of(fb)
 	if god_a != GameData.PatronGod.NONE and god_b != GameData.PatronGod.NONE and god_a == god_b:
 		god = 30
 
 	var tenets: int = 0
-	var tenets_a: Array = fa.get("tenets", [])
-	var tenets_b: Array = fb.get("tenets", [])
+	var tenets_a: Array = Data.tenets_of(fa)
+	var tenets_b: Array = Data.tenets_of(fb)
 	for t in tenets_a:
 		if tenets_b.has(t):
 			tenets += 20

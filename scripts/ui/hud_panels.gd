@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Data = preload("res://scripts/core/game_data.gd")
 const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 const BossHealthBar = preload("res://scripts/ui/boss_health_bar.gd")
 ## HUD panel construction, alignment, and live status refresh helpers for HUDController.
@@ -22,6 +23,11 @@ const DRAWER_LINKS := [
 	["Build", "B", "BUILD"], ["Colony", "C", "COLONY"], ["Perks", "K", "PERKS"],
 	["Faith", "R", "RELIGION"], ["Diplomacy", "V", "DIPLOMACY"], ["Command", "Tab", "MENU"],
 ]
+
+
+## The drawer links on the HUD rail. Faith drops out while it is deferred (Job 29).
+static func drawer_links() -> Array:
+	return DRAWER_LINKS.filter(func(item: Array) -> bool: return Data.FAITH_ENABLED or str(item[2]) != "RELIGION")
 
 
 static func make_panel_style(bg: Color = Color(0.082, 0.067, 0.055, 0.88), border: Color = Look.EDGE, pad: int = 10, radius: int = 5) -> StyleBoxFlat:
@@ -226,7 +232,7 @@ static func build_top_bar(hud: Control) -> void:
 	sep2.modulate = Look.EDGE
 	bar.add_child(sep2)
 
-	for key in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
+	for key in Data.active_resource_keys():
 		var chip := PanelContainer.new()
 		chip.add_theme_stylebox_override("panel", Look.panel(Color(0.125, 0.098, 0.078, 0.92), Color(0.36, 0.28, 0.20, 0.85), 4, 4))
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -362,7 +368,7 @@ static func build_top_bar(hud: Control) -> void:
 	pop_grid.add_theme_constant_override("h_separation", 12)
 	pop_grid.add_theme_constant_override("v_separation", 6)
 	pop_vb.add_child(pop_grid)
-	for key in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
+	for key in Data.active_resource_keys():
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override("separation", 6)
 		pop_grid.add_child(item)
@@ -954,7 +960,7 @@ static func build_squad_bar(hud: Control) -> void:
 		"DIPLOMACY": "drawer_diplomacy",
 		"MENU": "drawer_command",
 	}
-	for item in DRAWER_LINKS:
+	for item in drawer_links():
 		var tab: String = str(item[2])
 		var button: Button = Look.button("%s  %s" % [item[0], item[1]], func(): hud.toggle_drawer(tab))
 		button.toggle_mode = true
@@ -1200,7 +1206,7 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 			hud._objective_label.text = "Objective: Press [B] Build to place your Tribal Campfire."
 	elif not GameState.has_building(0, "SACRED_TOTEM", true) or not GameState.has_building(0, "CRAFTING_PIT", true):
 		hud._objective_label.text = "Objective: Press [B] Build for Sacred Totem & Crafting Pit, and assign workers in [C] Colony."
-	elif int(f0.get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.NONE:
+	elif Data.FAITH_ENABLED and int(f0.get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.NONE:
 		hud._objective_label.text = "Objective: Press [R] Faith & Religion to choose your Patron God & Tenets."
 	else:
 		var united := 0

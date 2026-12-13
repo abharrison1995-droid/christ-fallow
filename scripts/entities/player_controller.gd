@@ -2,6 +2,7 @@ extends Node
 
 signal mount_changed
 
+const Data = preload("res://scripts/core/game_data.gd")
 const CameraRig = preload("res://scripts/entities/player_camera_rig.gd")
 const BuildMode = preload("res://scripts/entities/player_build_mode.gd")
 const SolidProps = preload("res://scripts/systems/solid_props.gd")
@@ -1407,7 +1408,7 @@ func _fire_hunting_bow(aim: Vector3, pull: float) -> void:
 		_fp_viewmodel.pose_hunting_bow(pull, 0.0)
 	var tier: int = int(GameState.factions[0].get("tech_tier", 1))
 	var damage: float = float(leader_unit.attack_damage) * 1.25
-	if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
+	if Data.patron_of(GameState.factions[0]) == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
 		damage *= 1.20
 	if Projectile3D.spawn(leader_unit, 0, origin, aim, damage, 34.0, "ARROW", tier, false) != null:
 		_play_sfx_3d("bow_release", origin, 0.08, 0.0)
@@ -1435,7 +1436,7 @@ func _release_directional_attack() -> void:
 
 func _melee_base_damage() -> float:
 	var damage: float = leader_unit.attack_damage * 1.25
-	if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
+	if Data.patron_of(GameState.factions[0]) == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
 		damage *= 1.20
 	return damage
 
@@ -1658,7 +1659,7 @@ func _try_melee_cleave(inspect_if_clear: bool = false, screen_pos: Vector2 = Vec
 		)
 
 	var dmg: float = float(leader_unit.attack_damage) * 1.25
-	if GameState.factions[0].get("patron_god") == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
+	if Data.patron_of(GameState.factions[0]) == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
 		dmg *= 1.20
 	for target in targets:
 		var is_building := target is StaticBody3D
@@ -1776,7 +1777,7 @@ func _release_throw(javelin: bool) -> void:
 
 	var tier := int(GameState.factions[0].get("tech_tier", 1))
 	var jav_dmg: float = float(leader_unit.ranged_attack_damage) * 1.25
-	var patron: int = int(GameState.factions[0].get("patron_god", GameData.PatronGod.NONE))
+	var patron: int = Data.patron_of(GameState.factions[0])
 	if patron == GameData.PatronGod.VALK_TOR:
 		jav_dmg *= 1.25
 	elif patron == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
