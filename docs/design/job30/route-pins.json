@@ -1,0 +1,48 @@
+{
+  "format": "christ-fallow-map-pins-v1",
+  "revision": "02732a9",
+  "layout": "crown_ridges",
+  "seed": 3012,
+  "pins": [
+    {
+      "id": "job30-3012-1",
+      "title": "1 · Waking Hollow exit",
+      "category": "Investigate",
+      "note": "Measured emergence after the exit transition. Proposed view: turn ENE toward the founding clearing. Keep the mouth and rockfall silhouette open; use the existing opening.",
+      "x": 516.9201749165853,
+      "y": 485.5917803446452,
+      "world_x_m": 101.521049499512,
+      "world_z_m": -86.4493179321289
+    },
+    {
+      "id": "job30-3012-2",
+      "title": "2 · First camp",
+      "category": "Rework",
+      "note": "Authored camp 0 anchor; no founded hearth at emergence. Proposed sightline: read a future Campfire here, then turn SSE toward the boar meadow. Keep the worker ring and front approach open.",
+      "x": 518.3333333333334,
+      "y": 485.0,
+      "world_x_m": 110,
+      "world_z_m": -90
+    },
+    {
+      "id": "job30-3012-3",
+      "title": "3 · Wildlife spot",
+      "category": "Rework",
+      "note": "Proposed viewing position. Look SE toward the surveyed Tusked Boar at (124.96, -62.14). Keep the animal silhouette above low cover. Wildlife moves; this is a viewing point.",
+      "x": 519.8333333333334,
+      "y": 488.6666666666667,
+      "world_x_m": 119,
+      "world_z_m": -68
+    },
+    {
+      "id": "job30-3012-4",
+      "title": "4 · Raider approach",
+      "category": "Rework",
+      "note": "Proposed future raid sightline on the east approach to camp. From the wildlife stop look SE for raider silhouettes, then back west to the hearth. Keep the lane open; no raid was triggered.",
+      "x": 523.5,
+      "y": 486.0,
+      "world_x_m": 141,
+      "world_z_m": -84
+    }
+  ]
+}
