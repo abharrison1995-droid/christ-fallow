@@ -6,7 +6,9 @@
 - **Solo V1 roadmap, 12 Dec.** The owner approved [Jobs 28–36 and side jobs A1–A9](SOLO_V1_ROADMAP.md). They're now in the [V1 queue](V1_QUEUE.md#jobs), with extended playtest Sessions 4 and 10.
   - [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md) (`31ed7a3`) gives Jobs 20, 21, 23 and 24 their Windows evidence and records the laptop cap benchmarks. The army caps still wait on desktop timings in Session 10.
   - [Job 29](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md) defers Faith behind `GameData.FAITH_ENABLED` (off; `--faith-enabled` restores it). Read patrons and tenets through `GameData.patron_of()` and `tenets_of()`.
-  - **Next is Job 30**, which starts from the owner's [Crown Ridges map board](design/crown_ridges_map_board.html) and the route pins they export.
+  - [Job 29](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md) is committed as `02732a9`.
+  - **13 Dec:** Job 30's board and the four approved route pins are in `9ef8166` ([A4 handoff](design/job30/A4-handoff.md)). First slices of Job 32 (Ember and Brine pilot, behind `--ember-brine`), Job 33 (camp 0 dressing and exit framing) and Job 36 (the Build menu) are merged as `2383572` and `a96e240`, with Windows evidence in the [V1 queue](V1_QUEUE.md) status. `verify_world_prompts` can fail 16/63 once as a cascade after the Weapon Bench drawer step; rerun before treating it as a regression.
+  - **Next:** owner review of the Build menu and the pilot; the rest of Job 33; asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, First Light after Session 11).
   - Asset side jobs run outside the checkout. The job that owns a file integrates the asset, and only after the owner approves its review.
   - Co-op (Jobs 22, 25 and 26) waits until after solo V1.
 
