@@ -104,6 +104,11 @@ func build_content() -> void:
 	preview.name = "BuildingPreview"
 	stage.add_child(preview)
 	preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Raid alerts can briefly resize the viewport as the drawer scrollbar changes.
+	# Redraw the static model once after layout invalidates its render target.
+	preview.resized.connect(func():
+		preview._viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	)
 
 	var description := Look.label("", &"QuietLabel")
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
