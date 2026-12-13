@@ -119,6 +119,7 @@ var _blessing_label: Label = null
 var _javelin_label: Label
 var _mobility_label: Label
 
+var _build_hidden: Array[Control] = []
 var _drawer_panel: PanelContainer = null
 var _drawer_title: Label = null
 var _drawer_content: VBoxContainer = null
@@ -175,6 +176,9 @@ func _ready() -> void:
 	_stockpile_popover.visibility_changed.connect(sync_pov_state)
 	resized.connect(_align_upper_hud)
 	_top_bar.resized.connect(_align_upper_hud)
+	_raid_panel.minimum_size_changed.connect(_align_build_alert)
+	_raid_panel.visibility_changed.connect(_align_build_alert)
+	_boss_bar.visibility_changed.connect(_align_build_alert)
 	_objective_panel.resized.connect(_align_upper_hud)
 	_minimap_panel.resized.connect(_align_upper_hud)
 	_squad_bar.resized.connect(_align_upper_hud)
@@ -199,6 +203,11 @@ func _ready() -> void:
 		GameState.combat_command_system.selection_changed.connect(_on_squad_selection_changed)
 
 	_set_hud_visible(false)
+
+
+func _align_build_alert() -> void:
+	if _active_tab == "BUILD":
+		_align_upper_hud.call_deferred()
 
 
 func _align_upper_hud() -> void:
@@ -940,6 +949,8 @@ func toggle_drawer(tab_key: String) -> void:
 	_close_inspector()
 	close_drawer()
 	_active_tab = tab_key
+	if tab_key == "BUILD":
+		_set_build_focus(true)
 	_align_upper_hud()
 	_drawer_panel.show()
 	_refresh_open_drawer()
@@ -949,6 +960,25 @@ func toggle_drawer(tab_key: String) -> void:
 	_drawer_close.grab_focus()
 	if GameState.game_active:
 		_update_tutorial_and_banners()
+
+
+## The top bar, raid strip and boss health stay live while choosing a blueprint.
+func _set_build_focus(active: bool) -> void:
+	if active:
+		for panel in [_objective_panel, _minimap_panel, _event_panel, _squad_bar, _status_pills_bar, _stockpile_toggle_btn]:
+			if panel.visible:
+				_build_hidden.append(panel)
+				panel.hide()
+		_tutorial_panel.hide()
+		_build_banner.hide()
+		if is_instance_valid(_waypoint_pill):
+			_waypoint_pill.hide()
+	else:
+		for panel in _build_hidden:
+			panel.visible = _top_bar.visible
+		_build_hidden.clear()
+		HUDPanels.sync_waypoint_hud(self)
+		_align_upper_hud()
 
 
 func close_drawer() -> void:
@@ -965,7 +995,10 @@ func close_drawer() -> void:
 		view.hide()
 	for button in _drawer_links.values():
 		button.set_pressed_no_signal(false)
+	var was_build := _active_tab == "BUILD"
 	_active_tab = ""
+	if was_build:
+		_set_build_focus(false)
 	if GameState.game_active:
 		AwakeningGuide.advance(GameState)
 		_update_tutorial_and_banners()

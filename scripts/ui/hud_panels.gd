@@ -113,6 +113,10 @@ static func align_upper_hud(hud: Control) -> void:
 	hud._flight_banner.offset_top = row3_y
 	hud._flight_banner.offset_bottom = row3_y + hud._flight_banner.get_combined_minimum_size().y
 	var raid_top: float = row3_y + build_banner_height + 8.0
+	if hud._active_tab == "BUILD":
+		raid_top = top_end_y + 6.0
+		if hud._boss_bar.visible:
+			raid_top = maxf(raid_top, hud._boss_bar.offset_bottom + 6.0)
 	hud._raid_panel.offset_top = raid_top
 	hud._raid_panel.offset_bottom = raid_top
 
@@ -134,6 +138,13 @@ static func align_upper_hud(hud: Control) -> void:
 	var squad_top: float = minf(hud._squad_bar.position.y, vp_size.y - 160.0) if hud._squad_bar.size.y > 0.0 else (vp_size.y - 160.0)
 	var drawer_top: float = maxf(maxf(objective_end_y, pills_end_y) + 8.0, 96.0)
 	var drawer_bottom: float = maxf(drawer_top + 140.0, squad_top - 8.0)
+	if hud._active_tab == "BUILD":
+		drawer_top = raid_top + 6.0
+		if hud._raid_panel.visible:
+			drawer_top += hud._raid_panel.get_combined_minimum_size().y
+		if hud._raid_panel.visible or hud._boss_bar.visible:
+			# With an urgent strip, use the space normally reserved for the hidden squad bar.
+			drawer_bottom = vp_size.y - 20.0
 	hud._drawer_panel.offset_left = drawer_left
 	hud._drawer_panel.offset_right = drawer_left + drawer_w
 	hud._drawer_panel.offset_top = drawer_top
@@ -600,7 +611,7 @@ static func sync_build_banner(hud: Control) -> void:
 	if hud._build_banner == null:
 		return
 	var pc: Node = GameState.player_controller
-	var active: bool = pc != null and pc.is_build_mode
+	var active: bool = hud._active_tab != "BUILD" and pc != null and pc.is_build_mode
 	hud._build_banner.visible = active
 	if active and hud._build_banner_label != null:
 		var bp_type: String = str(pc.blueprint_type)
@@ -678,7 +689,7 @@ static func sync_waypoint_hud(hud: Control) -> void:
 	if hud._waypoint_hud_row == null or hud._waypoint_dist_label == null:
 		return
 	var wp: Variant = hud.get_world_waypoint()
-	if not GameState.game_active or not (wp is Vector3):
+	if hud._active_tab == "BUILD" or not GameState.game_active or not (wp is Vector3):
 		hud._waypoint_hud_row.visible = false
 		if is_instance_valid(hud._waypoint_pill) and hud._waypoint_pill.visible:
 			hud._waypoint_pill.hide()
@@ -1138,7 +1149,7 @@ static func update_clock(hud: Control) -> void:
 		phase = "Night"
 	hud._clock_label.text = "Day %d  ·  %02d:%02d  ·  %s" % [GameState.day_count, hour, minute, phase]
 	if is_instance_valid(hud._status_pills_bar):
-		hud._status_pills_bar.visible = hud._top_bar.visible and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
+		hud._status_pills_bar.visible = hud._active_tab != "BUILD" and hud._top_bar.visible and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
 	if is_instance_valid(hud._weather_pill_btn):
 		if GameState.is_festival_day():
 			hud._weather_pill_btn.icon = null
@@ -1255,6 +1266,8 @@ static func sync_tutorial_highlights(hud: Control) -> void:
 static func update_tutorial_and_banners(hud: Control) -> void:
 	sync_build_banner(hud)
 	sync_tutorial_highlights(hud)
+	if hud._active_tab == "BUILD":
+		return
 	if hud._tutorial_panel == null or not GameState.factions.has(0):
 		return
 	var cavern: Node = GameState.opening_cavern()
