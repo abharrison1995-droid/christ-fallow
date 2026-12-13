@@ -60,6 +60,7 @@ var _season := -1
 var _seasonal_props: Dictionary = {}
 var _seasonal_deposits: Dictionary = {}
 var _signature_deposits: Dictionary = {}
+var _first_camp: Node3D
 ## Live player gathering nodes by stable id, and the respawn check clock.
 var _player_nodes: Dictionary = {}
 var _player_node_refresh := 0.0
@@ -604,6 +605,10 @@ func _clear_dynamic_world() -> void:
 ## Forgets the deposits, seasonal props and player nodes and empties the walker grid's node footprints. The caller
 ## clears the resources container itself.
 func _forget_resource_sites() -> void:
+	if is_instance_valid(_first_camp):
+		remove_child(_first_camp)
+		_first_camp.queue_free()
+		_first_camp = null
 	_signature_deposits.clear()
 	_seasonal_deposits.clear()
 	_seasonal_props.clear()
@@ -754,6 +759,7 @@ func refresh_settlement_props_around(changed_building: Node3D) -> void:
 			if between.length() > refresh_radius:
 				continue
 		other.call("refresh_settlement_props")
+	_refresh_first_camp()
 
 
 func refresh_all_settlement_props() -> void:
@@ -763,6 +769,7 @@ func refresh_all_settlement_props() -> void:
 		if candidate.has_method("refresh_settlement_props") and candidate.get("is_constructed") == true \
 			and candidate.get("is_destroyed") != true:
 			candidate.call("refresh_settlement_props")
+	_refresh_first_camp()
 
 
 func _spawn_winter_encounters() -> void:
@@ -979,6 +986,14 @@ func place_player_nodes(mouth: Vector3 = Vector3.INF, mouth_yaw: float = 0.0) ->
 		PlayerGathering.sync_visual(node, GameState)
 		PlayerGathering.sync_season(node, GameState.get_season_index())
 	SolidProps.set_live_player_nodes(_player_nodes.values())
+	if not is_instance_valid(_first_camp):
+		_first_camp = SettlementProps.mount_first_camp(self, GameState.get_overhaul_navigation())
+	_refresh_first_camp()
+
+
+func _refresh_first_camp() -> void:
+	if is_instance_valid(_first_camp):
+		SettlementProps.refresh_first_camp(_first_camp, player_nodes())
 
 
 ## Streams the dressing's solid bodies around the Chieftain. Vector3.INF drops them, as inside a cave.
