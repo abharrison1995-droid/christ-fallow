@@ -111,6 +111,7 @@ var mouth_position := Vector3.INF
 var mouth_yaw := 0.0
 var _interior: Node3D
 var _exterior: Node3D
+var _exit_yew: MeshInstance3D
 var _rubble: Node3D
 var _prompt: Label3D
 var _gate: Node3D
@@ -186,6 +187,8 @@ func _process(delta: float) -> void:
 			_card_signature = card
 			_refresh_hud()
 	_update_exterior_prompt(leader)
+	if left_cave:
+		_update_exit_sightline(leader)
 	if state == "pending" and left_cave and GameState.factions.has(0) and GameState.factions[0].get("is_founded") == true:
 		state = "completed"
 		GameState.push_log("Your tribe has a home of its own. The Awakening Guide continues.", "success")
@@ -641,8 +644,7 @@ func emerge(leader: Node3D, controller: Node) -> bool:
 	_set_cave_mode(false)
 	left_cave = true
 	entered = true
-	var outside := _emerge_position()
-	_teleport(leader, outside, controller, mouth_yaw + PI)
+	var outside := _exit_to_camp(leader, controller)
 	_retire_interior()
 	_apply_seal()
 	_play_sfx("cave_rockfall_a", mouth_target(), 0.0, -4.0)
@@ -665,7 +667,7 @@ func skip_opening() -> void:
 		active = false
 		_set_cave_mode(false)
 		if is_instance_valid(leader):
-			_teleport(leader, _emerge_position(), controller, mouth_yaw + PI)
+			_exit_to_camp(leader, controller)
 		_retire_interior()
 	var needs_follower := not tribesman_taken or (not left_cave and follower_unit() == null)
 	entered = true
@@ -1348,6 +1350,16 @@ func _exterior_spawn() -> Vector3:
 	return _find_safe_world_position(mouth_position + _facing() * SPAWN_DISTANCE)
 
 
+## The exit is offset from the mouth axis. Face the clearing from the actual
+## landing point, keeping the player's zoom and pitch.
+func _exit_to_camp(leader: Node3D, controller: Node) -> Vector3:
+	var outside := _emerge_position()
+	var toward: Vector3 = GameState.valley_layout.camp_position(0) - outside
+	_teleport(leader, outside, controller, atan2(-toward.x, -toward.z))
+	_update_exit_sightline(leader)
+	return outside
+
+
 func _emerge_position() -> Vector3:
 	return _find_safe_world_position(mouth_position + Basis(Vector3.UP, mouth_yaw) * Vector3(6.5, 0.0, 4.5))
 
@@ -1453,6 +1465,12 @@ func _build_exterior() -> void:
 		var landmark: Node3D = sites.build_cave_landmark(ground, "forest")
 		landmark.name = "WakingHollowLandmark"
 		_exterior.add_child(landmark)
+		for piece: Node3D in landmark.get_children():
+			if piece.get_meta("landmark_kind", "") == "tree" and piece.position.x > 0.0:
+				var meshes := piece.find_children("*", "MeshInstance3D", true, false)
+				if not meshes.is_empty():
+					_exit_yew = meshes[0] as MeshInstance3D
+				break
 	_rubble = Node3D.new()
 	_rubble.name = "Rockfall"
 	_rubble.visible = false
@@ -1469,7 +1487,30 @@ func _apply_seal() -> void:
 		_rubble.visible = true
 
 
+## Fade only the exit-side canopy between the chase camera and the Chieftain.
+## The trunk collider, mouth occluders and first-person view stay intact.
+func _update_exit_sightline(leader: Node3D) -> void:
+	if not is_instance_valid(_exit_yew):
+		return
+	var controller: Node = GameState.player_controller
+	var fade := 0.0
+	if is_instance_valid(leader) and is_instance_valid(controller) and not controller.is_first_person \
+			and is_instance_valid(controller.camera) and controller.leader_unit == leader \
+			and leader.global_position.distance_squared_to(mouth_position) < 60.0 * 60.0:
+		var eye: Vector3 = controller.camera.global_position
+		var focus := leader.global_position + Vector3.UP * 1.4
+		var crown := _exit_yew.global_transform * _exit_yew.get_aabb().get_center()
+		# At full zoom the camera can be 42 m back. Limit the fade to the
+		# visible side of the camera and blend across the 1.7 m canopy edge.
+		if (crown - focus).dot(eye - focus) > 0.0 and (crown - eye).dot(focus - eye) > 0.0:
+			var closest := Geometry3D.get_closest_point_to_segment(crown, eye, focus)
+			fade = 0.98 * (1.0 - smoothstep(1.65, 2.35, crown.distance_to(closest)))
+	if not is_equal_approx(_exit_yew.transparency, fade):
+		_exit_yew.transparency = fade
+
+
 func _retire_exterior() -> void:
+	_exit_yew = null
 	if is_instance_valid(_exterior):
 		remove_child(_exterior)
 		_exterior.queue_free()
