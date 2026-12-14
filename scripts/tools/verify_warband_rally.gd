@@ -101,7 +101,7 @@ func _verify_ford() -> Array[Node]:
 	_check(_commands.get_rally_position() == null and _map.waypoint is Vector3,
 		"Waypoint placed while Rally is armed awaits walkable ground click")
 	_click_map(layout.river_point(float(marker["distance"]) - float(layout.river_length) * 0.5 + 105.0))
-	_check(_commands.get_rally_position() == null and _map.visible and _map._controls.modulate == _map.Look.DANGER,
+	_check(_commands.get_rally_position() == null and _map.visible and _map._controls.modulate == _map.Look.OCHRE_RED,
 		"Rally rejects deep water and keeps the map open with feedback")
 	var sound := root.get_node("SoundManager")
 	var horn_count: int = sound.get_cue_play_count("warhorn")
@@ -281,7 +281,7 @@ func _verify_arena_map_and_rally() -> void:
 		_check(_map._rally_button.disabled, "Rally button is disabled during Chieftain's Trial")
 		_key(KEY_R)
 		await process_frame
-		_check(not _map._rally_button.button_pressed and _map._controls.modulate == _map.Look.DANGER,
+		_check(not _map._rally_button.button_pressed and _map._controls.modulate == _map.Look.OCHRE_RED,
 			"Pressing R during Chieftain's Trial refuses to arm Rally")
 		await _capture("rally-arena-trial")
 		_key(KEY_M)

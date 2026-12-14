@@ -8,6 +8,10 @@ const BossHealthBar = preload("res://scripts/ui/boss_health_bar.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
+const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
+const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
+## Every drawer but Build (which keeps the mockup's slab size) opens this wide.
+const DRAWER_WIDTH := 1080.0
 const WEATHER_ICONS := [
 	preload("res://assets/ui/icons/weather_clear.svg"), preload("res://assets/ui/icons/weather_overcast.svg"),
 	preload("res://assets/ui/icons/weather_rain.svg"), preload("res://assets/ui/icons/weather_storm.svg"),
@@ -34,6 +38,13 @@ static func make_panel_style(bg: Color = Color(0.082, 0.067, 0.055, 0.88), borde
 	return Look.panel(bg, border, pad, radius)
 
 
+## The radar's bone compass ring, in base pixels.
+const RADAR_SIZE := 204.0
+## The top-left objective strip and guide card share the top-right strips' 18 px side margin.
+const CORNER_MARGIN := 18.0
+const TUTORIAL_WIDTH := 352.0
+
+
 static func _make_whisper_style(alpha: float = 0.78) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.082, 0.067, 0.055, alpha)
@@ -51,10 +62,14 @@ static func _make_whisper_style(alpha: float = 0.78) -> StyleBoxFlat:
 static func sync_event_panel_style(hud: Control) -> void:
 	if hud._event_panel == null:
 		return
+	# Collapsed, the log is a quiet line over the world; opened, it reads on the limestone card.
 	if hud._event_expanded:
-		hud._event_panel.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.92), Look.EDGE, 10, 5))
+		hud._event_panel.add_theme_stylebox_override("panel", OchreHud.card_style([16, 10, 14, 12]))
 	else:
-		hud._event_panel.add_theme_stylebox_override("panel", _make_whisper_style(0.42))
+		var quiet := StyleBoxEmpty.new()
+		quiet.content_margin_top = 4
+		quiet.content_margin_bottom = 4
+		hud._event_panel.add_theme_stylebox_override("panel", quiet)
 
 
 static func align_upper_hud(hud: Control) -> void:
@@ -80,13 +95,22 @@ static func align_upper_hud(hud: Control) -> void:
 		hud._boss_bar.offset_top = pills_end_y + (46.0 if vp_size.x < 1280.0 else 8.0)
 		hud._boss_bar.offset_bottom = hud._boss_bar.offset_top + 60.0
 
-	var row2_top: float = top_end_y + 8.0
-	var objective_height: float = maxf(34.0, (hud._objective_panel as Control).get_combined_minimum_size().y)
+	# The objective strip sits level with the top-right strips, tucked into the top-left corner with the same
+	# 12 px top and 18 px side margins. Only a screen too narrow for both on one row drops it below the strips.
+	var top_bar_rect: Rect2 = (hud._top_bar as Control).get_rect()
+	var corner_top: float = top_bar_rect.position.y if top_bar_rect.size.y > 0.0 else 12.0
+	var objective_min: Vector2 = (hud._objective_panel as Control).get_combined_minimum_size()
+	var fits_beside: bool = top_bar_rect.size.x <= 0.0 or CORNER_MARGIN + objective_min.x + 16.0 <= top_bar_rect.position.x
+	var row2_top: float = corner_top if fits_beside else top_end_y + 8.0
+	hud._objective_panel.offset_left = CORNER_MARGIN
+	hud._tutorial_panel.offset_left = CORNER_MARGIN
+	hud._tutorial_panel.offset_right = CORNER_MARGIN + TUTORIAL_WIDTH
+	var objective_height: float = maxf(34.0, objective_min.y)
 	hud._objective_panel.offset_top = row2_top
 	hud._objective_panel.offset_bottom = row2_top + objective_height
 	var objective_end_y: float = row2_top + objective_height
 
-	var tutorial_top: float = objective_end_y + 6.0
+	var tutorial_top: float = objective_end_y + 5.0
 	hud._tutorial_panel.offset_top = tutorial_top
 	hud._tutorial_panel.offset_bottom = tutorial_top + 132.0
 
@@ -113,7 +137,7 @@ static func align_upper_hud(hud: Control) -> void:
 	hud._flight_banner.offset_top = row3_y
 	hud._flight_banner.offset_bottom = row3_y + hud._flight_banner.get_combined_minimum_size().y
 	var raid_top: float = row3_y + build_banner_height + 8.0
-	if hud._active_tab == "BUILD":
+	if not hud._active_tab.is_empty():
 		raid_top = top_end_y + 6.0
 		if hud._boss_bar.visible:
 			raid_top = maxf(raid_top, hud._boss_bar.offset_bottom + 6.0)
@@ -138,13 +162,31 @@ static func align_upper_hud(hud: Control) -> void:
 	var squad_top: float = minf(hud._squad_bar.position.y, vp_size.y - 160.0) if hud._squad_bar.size.y > 0.0 else (vp_size.y - 160.0)
 	var drawer_top: float = maxf(maxf(objective_end_y, pills_end_y) + 8.0, 96.0)
 	var drawer_bottom: float = maxf(drawer_top + 140.0, squad_top - 8.0)
-	if hud._active_tab == "BUILD":
+	if not hud._active_tab.is_empty():
 		drawer_top = raid_top + 6.0
 		if hud._raid_panel.visible:
 			drawer_top += hud._raid_panel.get_combined_minimum_size().y
 		if hud._raid_panel.visible or hud._boss_bar.visible:
 			# With an urgent strip, use the space normally reserved for the hidden squad bar.
 			drawer_bottom = vp_size.y - 20.0
+	if not hud._active_tab.is_empty() and hud._active_tab != "BUILD":
+		# The other drawers hide the radar and the Chieftain panel too, so they take the screen down to its margin.
+		drawer_w = minf(DRAWER_WIDTH, vp_size.x - margin_x * 2.0)
+		drawer_left = (vp_size.x - drawer_w) * 0.5
+		drawer_bottom = vp_size.y - margin_x
+	if hud._active_tab == "BUILD":
+		var floor_y: float = drawer_top
+		drawer_w = minf(BuildSkin.PANEL_SIZE.x, max_width)
+		drawer_left = clampf((vp_size.x - drawer_w) * 0.5, left_limit, maxf(left_limit, right_limit - drawer_w))
+		# Stay inside the band set above: clear of the squad bar's spot, or down to the screen edge under a raid strip.
+		var bottom_limit: float = drawer_bottom
+		var drawer_h: float = minf(BuildSkin.PANEL_SIZE.y, bottom_limit - floor_y)
+		drawer_top = clampf((vp_size.y - drawer_h) * 0.5, floor_y, bottom_limit - drawer_h)
+		drawer_bottom = drawer_top + drawer_h
+		hud._build_stage_height = BuildSkin.stage_height(drawer_h)
+		var stage: Control = hud._drawer_content.find_child("PreviewStage", true, false) as Control if is_instance_valid(hud._drawer_content) else null
+		if stage != null:
+			stage.custom_minimum_size.y = hud._build_stage_height
 	hud._drawer_panel.offset_left = drawer_left
 	hud._drawer_panel.offset_right = drawer_left + drawer_w
 	hud._drawer_panel.offset_top = drawer_top
@@ -210,42 +252,51 @@ static func sync_boss_bar(hud: Control) -> void:
 
 static func build_top_bar(hud: Control) -> void:
 	hud._top_bar = PanelContainer.new()
-	hud._top_bar.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.90), Look.EDGE, 8, 5))
+	hud._top_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	hud._top_bar.anchor_left = 1.0
 	hud._top_bar.anchor_right = 1.0
 	hud._top_bar.anchor_top = 0.0
 	hud._top_bar.anchor_bottom = 0.0
 	hud._top_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	hud._top_bar.offset_top = 14.0
-	hud._top_bar.offset_right = -20.0
-	hud._top_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud._top_bar.offset_top = 12.0
+	hud._top_bar.offset_right = -18.0
+	hud._top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(hud._top_bar)
 
+	# Two Ochre & Bone strips, right-aligned: resources above, the world status below.
+	var strips := VBoxContainer.new()
+	strips.add_theme_constant_override("separation", 5)
+	strips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._top_bar.add_child(strips)
+	var resource_strip := PanelContainer.new()
+	resource_strip.name = "ResourceStrip"
+	resource_strip.size_flags_horizontal = Control.SIZE_SHRINK_END
+	resource_strip.add_theme_stylebox_override("panel", OchreHud.resource_strip_style())
+	resource_strip.mouse_filter = Control.MOUSE_FILTER_STOP
+	strips.add_child(resource_strip)
+	var resource_row := HBoxContainer.new()
+	resource_row.add_theme_constant_override("separation", 16)
+	resource_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resource_strip.add_child(resource_row)
+	var status_strip := PanelContainer.new()
+	status_strip.name = "StatusStrip"
+	status_strip.size_flags_horizontal = Control.SIZE_SHRINK_END
+	status_strip.add_theme_stylebox_override("panel", OchreHud.status_strip_style())
+	status_strip.mouse_filter = Control.MOUSE_FILTER_STOP
+	strips.add_child(status_strip)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
-	hud._top_bar.add_child(bar)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_strip.add_child(bar)
 
-	hud._clock_label = Look.label("", &"SectionTitle", 14)
-	hud._clock_label.add_theme_color_override("font_color", Look.BONE)
-	hud._clock_label.add_theme_font_override("font", Look.body_bold_font())
-	bar.add_child(hud._clock_label)
-
-	var sep1 := VSeparator.new()
-	sep1.modulate = Look.EDGE
-	bar.add_child(sep1)
-
-	hud._pop_label = Look.label("", &"QuietLabel", 13)
-	hud._pop_label.add_theme_font_override("font", Look.body_bold_font())
+	hud._pop_label = OchreHud.ink_label("", 15)
 	hud._pop_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	bar.add_child(hud._pop_label)
-
-	var sep2 := VSeparator.new()
-	sep2.modulate = Look.EDGE
-	bar.add_child(sep2)
+	bar.add_child(OchreHud.separator())
 
 	for key in Data.active_resource_keys():
 		var chip := PanelContainer.new()
-		chip.add_theme_stylebox_override("panel", Look.panel(Color(0.125, 0.098, 0.078, 0.92), Color(0.36, 0.28, 0.20, 0.85), 4, 4))
+		chip.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
 		chip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		chip.tooltip_text = "%s — click for Stockpile & Production details" % str(key).capitalize()
@@ -256,41 +307,48 @@ static func build_top_bar(hud: Control) -> void:
 					hud.toggle_stockpile_popover()
 				chip.accept_event()
 		)
-		bar.add_child(chip)
+		resource_row.add_child(chip)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
+		row.add_theme_constant_override("separation", 5)
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chip.add_child(row)
-		var tex: Texture2D = Look.icon_texture("res_%s" % key)
+		var tex: Texture2D = OchreHud.resource_icon(str(key))
 		if tex != null:
 			var ico := TextureRect.new()
 			ico.texture = tex
-			ico.custom_minimum_size = Vector2(18, 18)
+			ico.custom_minimum_size = Vector2(24, 24)
 			ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(ico)
 		else:
-			var fallback_lbl := Look.label(str(key).substr(0, 2).to_upper(), &"QuietLabel", 11)
-			fallback_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(fallback_lbl)
-		var amount: Label = Look.label("0", &"QuietLabel", 14)
-		amount.add_theme_font_override("font", Look.body_bold_font())
-		amount.add_theme_color_override("font_color", Look.BONE)
+			row.add_child(OchreHud.ink_label(str(key).substr(0, 2).to_upper(), 12))
+		var amount: Label = OchreHud.ink_label("0", 18, OchreHud.tabular_bold())
 		amount.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(amount)
 		hud._resource_values[key] = amount
 
-	hud._stockpile_toggle_btn = Look.button("Armory ▾", hud.toggle_stockpile_popover)
+	# The date closes the resource strip; the time of day belongs to the bone clock, not here.
+	resource_row.add_child(OchreHud.separator())
+	hud._clock_label = OchreHud.ink_label("", 16)
+	resource_row.add_child(hud._clock_label)
+	resource_row.add_child(OchreHud.ink_label("·", 16, Look.body_font(), OchreHud.SEPARATOR))
+	# The season and weather button joins here when it is built below.
+
+	hud._stockpile_toggle_btn = Look.button("Armory", hud.toggle_stockpile_popover)
 	hud._stockpile_toggle_btn.toggle_mode = true
 	hud._stockpile_toggle_btn.tooltip_text = "Show Stockpile, Tech Tier & Tribe Stats"
-	hud._stockpile_toggle_btn.add_theme_font_size_override("font_size", 12)
+	OchreHud.strip_button(hud._stockpile_toggle_btn)
 	hud._stockpile_toggle_btn.pressed.connect(func(): hud._stockpile_toggle_btn.release_focus())
 	bar.add_child(hud._stockpile_toggle_btn)
+	var armory_separator := OchreHud.separator()
+	bar.add_child(armory_separator)
+	# Build focus hides Armory; its separator goes with it.
+	hud._stockpile_toggle_btn.visibility_changed.connect(func(): armory_separator.visible = hud._stockpile_toggle_btn.visible)
 
-	hud._pause_btn = Look.button("Pause  P", hud._overlays.toggle_pause)
-	hud._pause_btn.add_theme_font_size_override("font_size", 12)
+	hud._pause_btn = Look.button("Pause [P]", hud._overlays.toggle_pause)
+	OchreHud.strip_button(hud._pause_btn)
 	bar.add_child(hud._pause_btn)
 
 	# Compact HUD Status Pills (Season/Weather, Exhaustion/Sleep warning, Stealth Crouch indicator)
@@ -308,20 +366,20 @@ static func build_top_bar(hud: Control) -> void:
 	hud.add_child(hud._status_pills_bar)
 
 	hud._stealth_pill = PanelContainer.new()
-	hud._stealth_pill.add_theme_stylebox_override("panel", Look.panel(Color(0.12, 0.20, 0.14, 0.90), Color(0.55, 0.78, 0.48), 5, 4))
+	hud._stealth_pill.add_theme_stylebox_override("panel", OchreHud.pill_style())
 	hud._stealth_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._stealth_pill.visible = false
 	var st_lbl := Look.label("Crouched · Ambush +35%", &"QuietLabel", 11)
-	st_lbl.add_theme_color_override("font_color", Color(0.76, 0.94, 0.66))
+	OchreHud.inkify(st_lbl, 13, Look.body_bold_font(), OchreHud.STEALTH_INK)
 	hud._stealth_pill.add_child(st_lbl)
 	hud._status_pills_bar.add_child(hud._stealth_pill)
 
 	hud._exhaustion_pill = PanelContainer.new()
-	hud._exhaustion_pill.add_theme_stylebox_override("panel", Look.panel(Color(0.28, 0.14, 0.10, 0.92), Look.DANGER, 5, 4))
+	hud._exhaustion_pill.add_theme_stylebox_override("panel", OchreHud.pill_style())
 	hud._exhaustion_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._exhaustion_pill.visible = false
 	hud._exhaustion_pill_lbl = Look.label("Dusk · Rest at Hut [%s]" % Preferences.keybind_text("interact"), &"QuietLabel", 11)
-	hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.80, 0.42))
+	OchreHud.inkify(hud._exhaustion_pill_lbl, 13, Look.body_bold_font(), OchreHud.NIGHT_INK)
 	hud._exhaustion_pill.add_child(hud._exhaustion_pill_lbl)
 	hud._status_pills_bar.add_child(hud._exhaustion_pill)
 
@@ -329,12 +387,12 @@ static func build_top_bar(hud: Control) -> void:
 		if is_instance_valid(hud._overlays) and hud._overlays.has_method("open_daily_report"):
 			hud._overlays.open_daily_report()
 	)
-	hud._weather_pill_btn.add_theme_font_size_override("font_size", 11)
-	hud._weather_pill_btn.add_theme_constant_override("icon_max_width", 15)
+	OchreHud.strip_button(hud._weather_pill_btn)
+	hud._weather_pill_btn.add_theme_constant_override("icon_max_width", 17)
 	hud._weather_pill_btn.icon = WEATHER_ICONS[0]
 	hud._weather_pill_btn.tooltip_text = "Season & Weather — Click to open the Morning Tribal Report"
 	hud._weather_pill_btn.pressed.connect(func(): hud._weather_pill_btn.release_focus())
-	hud._status_pills_bar.add_child(hud._weather_pill_btn)
+	resource_row.add_child(hud._weather_pill_btn)
 
 	hud._festival_ceremony_btn = Look.button("Begin Ceremony", func():
 		hud._festival_ceremony_btn.release_focus()
@@ -399,7 +457,7 @@ static func build_top_bar(hud: Control) -> void:
 
 	# Row 2 (Left, below Row 1): Whisper Objective Rail
 	hud._objective_panel = PanelContainer.new()
-	hud._objective_panel.add_theme_stylebox_override("panel", _make_whisper_style(0.80))
+	hud._objective_panel.add_theme_stylebox_override("panel", OchreHud.calm_strip_style())
 	hud._objective_panel.anchor_left = 0.0
 	hud._objective_panel.anchor_right = 0.0
 	hud._objective_panel.anchor_top = 0.0
@@ -411,16 +469,22 @@ static func build_top_bar(hud: Control) -> void:
 	var objectives := HBoxContainer.new()
 	objectives.add_theme_constant_override("separation", 10)
 	hud._objective_panel.add_child(objectives)
-	hud._objective_label = Look.label("", &"QuietLabel", 13)
-	hud._objective_label.add_theme_color_override("font_color", Look.BONE)
+	var tally := TextureRect.new()
+	tally.texture = BuildSkin.TALLY
+	tally.custom_minimum_size = Vector2(22, 20)
+	tally.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tally.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	objectives.add_child(tally)
+	hud._objective_label = OchreHud.ink_label("", 15, Look.body_bold_font())
 	hud._objective_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	hud._objective_label.custom_minimum_size.x = 340.0
+	hud._objective_label.custom_minimum_size.x = 360.0
+	hud._objective_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	objectives.add_child(hud._objective_label)
-	hud._grace_label = Look.label("", &"SectionTitle", 13)
-	hud._grace_label.add_theme_font_override("font", Look.body_bold_font())
+	hud._grace_label = OchreHud.ink_label("", 14, OchreHud.tabular_bold(), OchreHud.UMBER)
 	objectives.add_child(hud._grace_label)
 	hud._objective_collapse_btn = Look.button("Hide", hud.toggle_objective_collapsed)
-	hud._objective_collapse_btn.add_theme_font_size_override("font_size", 11)
+	OchreHud.strip_button(hud._objective_collapse_btn, 14)
 	objectives.add_child(hud._objective_collapse_btn)
 
 	# Row 3a (Center, below Row 2): O10 Shrine Victory Ribbon (0 px when hidden)
@@ -484,7 +548,7 @@ static func build_top_bar(hud: Control) -> void:
 
 static func build_tutorial_panel(hud: Control) -> void:
 	hud._tutorial_panel = PanelContainer.new()
-	hud._tutorial_panel.add_theme_stylebox_override("panel", _make_whisper_style(0.88))
+	hud._tutorial_panel.add_theme_stylebox_override("panel", OchreHud.guide_card_style())
 	hud._tutorial_panel.anchor_left = 0.0
 	hud._tutorial_panel.anchor_right = 0.0
 	hud._tutorial_panel.anchor_top = 0.0
@@ -503,9 +567,8 @@ static func build_tutorial_panel(hud: Control) -> void:
 	hdr.add_theme_constant_override("separation", 8)
 	vb.add_child(hdr)
 
-	hud._tutorial_title = Look.label("", &"SectionTitle", 16)
-	hud._tutorial_title.text = "Awakening Guide (Step 1/5)"
-	hud._tutorial_title.add_theme_color_override("font_color", Look.GOLD)
+	hud._tutorial_title = OchreHud.ink_label("Awakening Guide (Step 1/5)", 18, BuildSkin.display_font(true), BuildSkin.HEADING_INK)
+	hud._tutorial_title.uppercase = true
 	hud._tutorial_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(hud._tutorial_title)
 
@@ -517,11 +580,15 @@ static func build_tutorial_panel(hud: Control) -> void:
 		skip_btn.release_focus()
 		hud._on_skip_tutorial_pressed()
 	)
+	OchreHud.strip_button(skip_btn, 14)
 	hdr.add_child(skip_btn)
 
 	hud._tutorial_body = Label.new()
 	hud._tutorial_body.text = "Walk near 3 wandering locals and press [%s] to recruit them into your tribe." % Preferences.keybind_text("interact")
-	hud._tutorial_body.add_theme_font_size_override("font_size", 13)
+	hud._tutorial_body.add_theme_font_size_override("font_size", 14)
+	hud._tutorial_body.add_theme_font_override("font", Look.body_font())
+	hud._tutorial_body.add_theme_color_override("font_color", OchreHud.INK)
+	hud._tutorial_body.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	hud._tutorial_body.autowrap_mode = TextServer.AUTOWRAP_WORD
 	hud._tutorial_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(hud._tutorial_body)
@@ -529,7 +596,9 @@ static func build_tutorial_panel(hud: Control) -> void:
 	hud._tutorial_progress = Label.new()
 	hud._tutorial_progress.text = "[ ] Recruit tribesfolk (0/3)"
 	hud._tutorial_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud._tutorial_progress.add_theme_color_override("font_color", Color("f4cc7e"))
+	hud._tutorial_progress.add_theme_color_override("font_color", OchreHud.UMBER)
+	hud._tutorial_progress.add_theme_font_override("font", Look.body_bold_font())
+	hud._tutorial_progress.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	hud._tutorial_progress.add_theme_font_size_override("font_size", 12)
 	vb.add_child(hud._tutorial_progress)
 
@@ -538,6 +607,10 @@ static func build_tutorial_panel(hud: Control) -> void:
 	action_btn.name = "OpeningAction"
 	action_btn.visible = false
 	action_btn.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		action_btn.add_theme_stylebox_override(state, BuildSkin.button_style(BuildSkin.SOOT_BUTTON if state == "normal" else BuildSkin.SOOT_BUTTON_ALT))
+	for slot in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		action_btn.add_theme_color_override(slot, Look.BONE_INK)
 	action_btn.pressed.connect(func():
 		var cavern: Node = GameState.opening_cavern()
 		if cavern != null and cavern.has_method("use_context_action"):
@@ -634,46 +707,74 @@ static func build_minimap(hud: Control) -> void:
 	hud._minimap_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hud._minimap_panel.offset_left = 20.0
 	hud._minimap_panel.offset_right = 224.0
-	hud._minimap_panel.offset_top = -242.0
+	hud._minimap_panel.offset_top = -18.0 - RADAR_SIZE
 	hud._minimap_panel.offset_bottom = -18.0
 	hud._minimap_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud._minimap_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	hud._minimap_panel.tooltip_text = "Open World Map [M]"
 	hud._minimap_panel.gui_input.connect(hud._on_radar_input)
-	hud._minimap_panel.add_theme_stylebox_override("panel", Look.panel(Color(0.082, 0.067, 0.055, 0.92), Look.EDGE, 8, 12))
+	hud._minimap_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	hud.add_child(hud._minimap_panel)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 4)
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud._minimap_panel.add_child(stack)
+	# The live map is clipped to a disc that runs just under the bone compass ring's inner edge.
+	var dial := Control.new()
+	dial.custom_minimum_size = Vector2(RADAR_SIZE, RADAR_SIZE)
+	dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._minimap_panel.add_child(dial)
+	var map_radius: float = RADAR_SIZE * 0.5 * OchreHud.RADAR_BEZEL_INNER + 2.5
+	# The widget draws its map out to its half-size less 4 px.
+	var map_side: float = (map_radius + 4.0) * 2.0
+	var disc_gradient := Gradient.new()
+	disc_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	disc_gradient.offsets = PackedFloat32Array([0.0, map_radius / (map_side * 0.5)])
+	disc_gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	var disc := GradientTexture2D.new()
+	disc.gradient = disc_gradient
+	disc.fill = GradientTexture2D.FILL_RADIAL
+	disc.fill_from = Vector2(0.5, 0.5)
+	disc.fill_to = Vector2(1.0, 0.5)
+	disc.width = int(map_side)
+	disc.height = int(map_side)
+	var mask := TextureRect.new()
+	mask.texture = disc
+	mask.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mask.position = Vector2.ONE * (RADAR_SIZE - map_side) * 0.5
+	mask.size = Vector2(map_side, map_side)
+	dial.add_child(mask)
+	var minimap := Control.new()
+	minimap.name = "RadarWidget"
+	minimap.set_script(MinimapWidget)
+	minimap.set("bone_bezel", true)
+	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mask.add_child(minimap)
+	var bezel := TextureRect.new()
+	bezel.texture = OchreHud.RADAR_BEZEL
+	bezel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bezel.stretch_mode = TextureRect.STRETCH_SCALE
+	bezel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bezel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dial.add_child(bezel)
 
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 6)
-	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(header)
-	var title: Label = Look.label("Radar  [M]", &"SectionTitle", 14)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header.add_child(title)
-	hud._radar_range_btn = Look.button("150 m", hud._on_radar_range_pressed)
+	# [M] opens the World Map; the range chip toggles 80 m and 150 m.
+	var map_key := PanelContainer.new()
+	map_key.add_theme_stylebox_override("panel", OchreHud.chip_style())
+	map_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_key.position = Vector2(RADAR_SIZE - 30.0, 6.0)
+	map_key.add_child(OchreHud.ink_label("M", 13, BuildSkin.display_font()))
+	dial.add_child(map_key)
+	hud._radar_range_btn = Button.new()
+	hud._radar_range_btn.text = "150 m"
+	hud._radar_range_btn.pressed.connect(hud._on_radar_range_pressed)
+	hud._radar_range_btn.focus_mode = Control.FOCUS_NONE
 	hud._radar_range_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud._radar_range_btn.tooltip_text = "Toggle radar range (80 m / 150 m)"
-	hud._radar_range_btn.add_theme_font_size_override("font_size", 11)
-	for state_name: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var base_col: Color = Color("1f1914") if state_name == "normal" else (Color("342920") if state_name == "hover" else Color("5a2e1d"))
-		var edge_col: Color = Look.EDGE if state_name == "normal" else Look.GOLD
-		var st: StyleBoxFlat = Look.panel(base_col, edge_col, 2, 4)
-		st.content_margin_left = 7
-		st.content_margin_right = 7
-		hud._radar_range_btn.add_theme_stylebox_override(state_name, st)
-	header.add_child(hud._radar_range_btn)
+	OchreHud.strip_button(hud._radar_range_btn, 11)
+	for state_name: String in ["normal", "disabled"]:
+		hud._radar_range_btn.add_theme_stylebox_override(state_name, OchreHud.chip_style())
+	hud._radar_range_btn.position = Vector2(RADAR_SIZE - 48.0, RADAR_SIZE - 26.0)
+	dial.add_child(hud._radar_range_btn)
 	sync_radar_range_button(hud)
-
-	var minimap := Control.new()
-	minimap.set_script(MinimapWidget)
-	minimap.custom_minimum_size = Vector2(188, 188)
-	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(minimap)
 
 
 static func sync_radar_range_button(hud: Control) -> void:
@@ -689,7 +790,7 @@ static func sync_waypoint_hud(hud: Control) -> void:
 	if hud._waypoint_hud_row == null or hud._waypoint_dist_label == null:
 		return
 	var wp: Variant = hud.get_world_waypoint()
-	if hud._active_tab == "BUILD" or not GameState.game_active or not (wp is Vector3):
+	if hud.full_panel_open() or not GameState.game_active or not (wp is Vector3):
 		hud._waypoint_hud_row.visible = false
 		if is_instance_valid(hud._waypoint_pill) and hud._waypoint_pill.visible:
 			hud._waypoint_pill.hide()
@@ -725,30 +826,51 @@ static func build_log_panel(hud: Control) -> void:
 	hud._event_panel.add_child(stack)
 	hud._event_toggle = Look.button("Event Log  +", hud._toggle_event_log)
 	hud._event_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	hud._event_toggle.add_theme_font_size_override("font_size", 12)
+	OchreHud.strip_button(hud._event_toggle, 12)
+	hud._event_toggle.add_theme_stylebox_override("normal", OchreHud.chip_style())
+	hud._event_toggle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	stack.add_child(hud._event_toggle)
 	hud._prev_event = Look.label("", &"QuietLabel", 12)
+	_whisper_text(hud._prev_event, 12)
 	hud._prev_event.custom_minimum_size.y = 18
 	hud._prev_event.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._prev_event.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hud._prev_event.hide()
 	stack.add_child(hud._prev_event)
 	hud._latest_event = Look.label("", &"QuietLabel", 13)
+	_whisper_text(hud._latest_event, 14)
 	hud._latest_event.custom_minimum_size.y = 20
 	hud._latest_event.mouse_filter = Control.MOUSE_FILTER_PASS
 	hud._latest_event.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	stack.add_child(hud._latest_event)
 	hud._log_box = RichTextLabel.new()
 	hud._log_box.add_theme_font_size_override("normal_font_size", 13)
+	hud._log_box.add_theme_font_override("normal_font", Look.body_font())
+	hud._log_box.add_theme_color_override("default_color", OchreHud.INK)
+	hud._log_box.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	hud._log_box.add_theme_constant_override("outline_size", 0)
 	hud._log_box.scroll_following = true
 	hud._log_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hud._log_box.hide()
 	stack.add_child(hud._log_box)
 
 
+## A quiet line over the world: pale text with a soft soot shadow. Its severity tint comes from modulate.
+static func _whisper_text(label: Label, size: int) -> void:
+	label.add_theme_font_override("font", Look.body_font())
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_shadow_color", Color(0.06, 0.045, 0.035, 0.75))
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.add_theme_constant_override("shadow_outline_size", 0)
+	label.add_theme_color_override("font_outline_color", Color(0.06, 0.045, 0.035, 0.35))
+	label.add_theme_constant_override("outline_size", 2)
+
+
 static func build_squad_bar(hud: Control) -> void:
 	hud._squad_bar = PanelContainer.new()
-	hud._squad_bar.add_theme_stylebox_override("panel", make_panel_style(Color(0.082, 0.067, 0.055, 0.90), Look.EDGE, 10, 6))
+	hud._squad_bar.add_theme_stylebox_override("panel", OchreHud.card_style([18, 12, 16, 12]))
 	hud._squad_bar.anchor_left = 1.0
 	hud._squad_bar.anchor_right = 1.0
 	hud._squad_bar.anchor_top = 1.0
@@ -776,9 +898,12 @@ static func build_squad_bar(hud: Control) -> void:
 	top_r.add_child(identity)
 	hud._leader_name_label = Look.label("Leader", &"SectionTitle", 16)
 	hud._leader_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	OchreHud.inkify(hud._leader_name_label, 19, BuildSkin.display_font())
+	hud._leader_name_label.uppercase = true
 	identity.add_child(hud._leader_name_label)
 	hud._leader_weapon_label = Look.label("", &"QuietLabel", 12)
 	hud._leader_weapon_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	OchreHud.inkify(hud._leader_weapon_label, 13, Look.body_font(), OchreHud.UMBER)
 	identity.add_child(hud._leader_weapon_label)
 	hud._leader_wound_readout = CombatMarks.add_wound_readout(top_r)
 
@@ -796,11 +921,10 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._leader_hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hud._leader_hp_bar.show_percentage = false
 	hud._leader_hp_bar.value = 100.0
-	hud._leader_hp_bar.add_theme_stylebox_override("fill", Look.panel(Color("c8432e"), Color("c8432e"), 0, 2))
+	OchreHud.style_meter(hud._leader_hp_bar, OchreHud.HEALTH_FILL, 10.0)
 	hp_row.add_child(hud._leader_hp_bar)
 	hud._leader_hp_label = Look.label("100 / 100 HP", &"QuietLabel", 13)
-	hud._leader_hp_label.add_theme_font_override("font", Look.body_bold_font())
-	hud._leader_hp_label.add_theme_color_override("font_color", Look.BONE)
+	OchreHud.inkify(hud._leader_hp_label, 14, OchreHud.tabular_bold())
 	hud._leader_hp_label.custom_minimum_size.x = 96
 	hud._leader_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hp_row.add_child(hud._leader_hp_label)
@@ -815,9 +939,10 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._leader_stamina_bar.show_percentage = false
 	hud._leader_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._leader_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud._leader_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("c89b4b"), Color("c89b4b"), 0, 2))
+	OchreHud.style_meter(hud._leader_stamina_bar, OchreHud.STAMINA_FILL, 9.0)
 	stamina_row.add_child(hud._leader_stamina_bar)
 	hud._leader_stamina_label = Look.label("100 Stamina", &"QuietLabel", 13)
+	OchreHud.inkify(hud._leader_stamina_label, 14, OchreHud.tabular_bold())
 	hud._leader_stamina_label.custom_minimum_size.x = 96
 	hud._leader_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stamina_row.add_child(hud._leader_stamina_label)
@@ -834,9 +959,10 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._mount_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._mount_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# The Chieftain's stamina took the sand colour, so the mount's keeps a colour of its own.
-	hud._mount_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#7eb5a3"), Color("#7eb5a3"), 0, 2))
+	OchreHud.style_meter(hud._mount_stamina_bar, Color("#5f9c88"), 9.0)
 	hud._mount_stamina_row.add_child(hud._mount_stamina_bar)
 	hud._mount_stamina_label = Look.label("100% Gallop", &"QuietLabel", 13)
+	OchreHud.inkify(hud._mount_stamina_label, 14, OchreHud.tabular_bold())
 	hud._mount_stamina_label.custom_minimum_size.x = 122
 	hud._mount_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud._mount_stamina_row.add_child(hud._mount_stamina_label)
@@ -852,9 +978,10 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._flight_bar.show_percentage = false
 	hud._flight_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._flight_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud._flight_bar.add_theme_stylebox_override("fill", Look.panel(Color("#8fb4d8"), Color("#8fb4d8"), 0, 2))
+	OchreHud.style_meter(hud._flight_bar, Color("#6f97bf"), 9.0)
 	hud._flight_row.add_child(hud._flight_bar)
 	hud._flight_label = Look.label("100% Flight", &"QuietLabel", 13)
+	OchreHud.inkify(hud._flight_label, 14, OchreHud.tabular_bold())
 	hud._flight_label.custom_minimum_size.x = 118
 	hud._flight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud._flight_row.add_child(hud._flight_label)
@@ -864,17 +991,19 @@ static func build_squad_bar(hud: Control) -> void:
 	ability_column.add_theme_constant_override("separation", 1)
 	top_r.add_child(ability_column)
 	hud._blessing_label = Look.label("[Q] Blessing Ready", &"QuietLabel", 13)
-	hud._blessing_label.add_theme_color_override("font_color", Look.GOLD)
+	OchreHud.inkify(hud._blessing_label, 14, Look.body_bold_font(), BuildSkin.HEADING_INK)
 	ability_column.add_child(hud._blessing_label)
 	hud._javelin_label = Look.label("", &"QuietLabel", 12)
+	OchreHud.inkify(hud._javelin_label, 13)
 	ability_column.add_child(hud._javelin_label)
 	hud._mobility_label = Look.label("", &"QuietLabel", 12)
+	OchreHud.inkify(hud._mobility_label, 13, Look.body_font(), OchreHud.UMBER)
 	ability_column.add_child(hud._mobility_label)
 
 	hud._pov_btn = Button.new()
 	hud._pov_btn.text = "POV: 3rd  Z"
 	hud._pov_btn.toggle_mode = true
-	hud._pov_btn.add_theme_font_size_override("font_size", 12)
+	OchreHud.strip_button(hud._pov_btn, 13)
 	hud._pov_btn.tooltip_text = "Toggle First-Person POV [Z]. Scroll up at close zoom to enter, down to exit."
 	hud._pov_btn.pressed.connect(func():
 		if is_instance_valid(GameState.player_controller) and GameState.player_controller.has_method("toggle_first_person"):
@@ -892,7 +1021,7 @@ static func build_squad_bar(hud: Control) -> void:
 		var btn := Button.new()
 		btn.text = str(s["short"])
 		btn.toggle_mode = true
-		btn.add_theme_font_size_override("font_size", 12)
+		OchreHud.strip_button(btn, 13)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var sid: int = int(s["id"])
 		btn.pressed.connect(func():
@@ -903,6 +1032,7 @@ static func build_squad_bar(hud: Control) -> void:
 		hud._squad_row.add_child(btn)
 		hud._squad_btns[sid] = btn
 	hud._squad_status = Look.label("", &"QuietLabel", 12)
+	OchreHud.inkify(hud._squad_status, 13, Look.body_font(), OchreHud.UMBER)
 	hud._squad_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud._squad_status.custom_minimum_size.x = 120
 	hud._squad_row.add_child(hud._squad_status)
@@ -915,7 +1045,7 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._order_strip_btn = Button.new()
 	hud._order_strip_btn.text = "Warband  [G] ▾"
 	hud._order_strip_btn.tooltip_text = "Expand Squads & Tactical Orders [G]"
-	hud._order_strip_btn.add_theme_font_size_override("font_size", 12)
+	OchreHud.strip_button(hud._order_strip_btn, 13)
 	hud._order_strip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._order_strip_btn.pressed.connect(func():
 		hud._order_strip_btn.release_focus()
@@ -928,7 +1058,7 @@ static func build_squad_bar(hud: Control) -> void:
 		var btn := Button.new()
 		btn.text = "%s  %s" % [o["short"], o["direct"]] if hud._combat_layout_a else "%d  %s" % [index + 1, o["short"]]
 		btn.toggle_mode = true
-		btn.add_theme_font_size_override("font_size", 12)
+		OchreHud.strip_button(btn, 13)
 		btn.tooltip_text = str(o["full"])
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var oid: int = int(o["id"])
@@ -942,7 +1072,7 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._fire_btn = Button.new()
 	hud._fire_btn.text = "Fire  F5"
 	hud._fire_btn.toggle_mode = true
-	hud._fire_btn.add_theme_font_size_override("font_size", 12)
+	OchreHud.strip_button(hud._fire_btn, 13)
 	hud._fire_btn.pressed.connect(func():
 		if GameState.combat_command_system != null:
 			GameState.combat_command_system.toggle_fire_at_will()
@@ -953,7 +1083,7 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._warhorn_btn = Button.new()
 	hud._warhorn_btn.text = "Warhorn  H"
 	hud._warhorn_btn.toggle_mode = true
-	hud._warhorn_btn.add_theme_font_size_override("font_size", 12)
+	OchreHud.strip_button(hud._warhorn_btn, 13)
 	hud._warhorn_btn.pressed.connect(func():
 		if GameState.combat_command_system != null:
 			GameState.combat_command_system.toggle_warhorn()
@@ -980,10 +1110,8 @@ static func build_squad_bar(hud: Control) -> void:
 			&"PrimaryButton" if tab == "BUILD" else &"RailLink")
 		button.toggle_mode = true
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 12)
-		if tab == "BUILD":
-			# Dark ink on ochre needs the heavier cut to read at 12 px.
-			button.add_theme_font_override("font", Look.body_bold_font())
+		# Build is the ochre primary from the Build menu; the other drawers are ink links on the card.
+		OchreHud.style_drawer_link(button, tab, false)
 		var d_tex: Texture2D = Look.icon_texture(str(icon_keys.get(tab, "")))
 		if d_tex != null:
 			button.icon = d_tex
@@ -1008,7 +1136,10 @@ static func sync_order_strip(hud: Control) -> void:
 static func build_drawer_panel(hud: Control) -> void:
 	hud._drawer_panel = PanelContainer.new()
 	hud._drawer_panel.hide()
-	hud._drawer_panel.add_theme_stylebox_override("panel", Look.panel(Color(0.082, 0.067, 0.055, 0.94), Look.GOLD, 16, 5))
+	hud._drawer_panel_style = Look.panel(Color(0.082, 0.067, 0.055, 0.94), Look.GOLD, 16, 5)
+	hud._drawer_panel.add_theme_stylebox_override("panel", hud._drawer_panel_style)
+	# Every drawer's content draws on limestone: soot ink, red ochre primary, soot secondary (Job 36).
+	hud._drawer_panel.theme = Look.create_ochre()
 	hud._drawer_panel.anchor_left = 0.0
 	hud._drawer_panel.anchor_right = 0.0
 	hud._drawer_panel.anchor_top = 0.0
@@ -1022,14 +1153,42 @@ static func build_drawer_panel(hud: Control) -> void:
 	stack.add_theme_constant_override("separation", 12)
 	hud._drawer_panel.add_child(stack)
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 14)
 	stack.add_child(header)
+	# Build shows the tally mark and a subtitle under its title (build_skin.gd); other drawers keep the title alone.
+	hud._drawer_mark = TextureRect.new()
+	hud._drawer_mark.texture = BuildSkin.TALLY
+	hud._drawer_mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hud._drawer_mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hud._drawer_mark.custom_minimum_size = Vector2(50, 46)
+	hud._drawer_mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hud._drawer_mark.hide()
+	header.add_child(hud._drawer_mark)
+	var title_box := VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_theme_constant_override("separation", -4)
+	header.add_child(title_box)
 	hud._drawer_title = Look.label("", &"DisplayTitle", 30)
 	hud._drawer_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(hud._drawer_title)
+	title_box.add_child(hud._drawer_title)
+	hud._drawer_subtitle = Look.label(BuildSkin.SUBTITLE, &"", 18)
+	hud._drawer_subtitle.uppercase = true
+	BuildSkin.style_text(hud._drawer_subtitle, BuildSkin.display_font(false), 20, BuildSkin.HEADING_INK)
+	hud._drawer_subtitle.hide()
+	title_box.add_child(hud._drawer_subtitle)
 	hud._drawer_close = Look.button("Close  Esc", hud.close_drawer)
 	hud._drawer_close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(hud._drawer_close)
-	stack.add_child(HSeparator.new())
+	hud._drawer_separator = HSeparator.new()
+	stack.add_child(hud._drawer_separator)
+	hud._drawer_rule = TextureRect.new()
+	hud._drawer_rule.texture = BuildSkin.DIVIDER
+	hud._drawer_rule.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hud._drawer_rule.stretch_mode = TextureRect.STRETCH_SCALE
+	hud._drawer_rule.custom_minimum_size.y = 5
+	hud._drawer_rule.modulate = Color(1, 1, 1, 0.42)
+	hud._drawer_rule.hide()
+	stack.add_child(hud._drawer_rule)
 	hud._drawer_scroll = ScrollContainer.new()
 	hud._drawer_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	hud._drawer_scroll.follow_focus = true
@@ -1042,25 +1201,34 @@ static func build_drawer_panel(hud: Control) -> void:
 
 
 static func build_raid_panel(hud: Control) -> void:
+	# The Ochre & Bone urgent strip: flame, red ochre call and the alert in soot ink.
 	hud._raid_panel = PanelContainer.new()
+	hud._raid_panel.name = "UrgentStrip"
 	hud._raid_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	hud._raid_panel.offset_left = -255
-	hud._raid_panel.offset_right = 255
+	hud._raid_panel.offset_left = -265
+	hud._raid_panel.offset_right = 265
 	hud._raid_panel.offset_top = 180
-	hud._raid_panel.add_theme_stylebox_override("panel", Look.panel(Color("3c1d18"), Look.DANGER, 10, 5))
+	hud._raid_panel.add_theme_stylebox_override("panel", OchreHud.urgent_strip_style())
 	hud._raid_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._raid_panel.hide()
 	hud.add_child(hud._raid_panel)
-	var alert := VBoxContainer.new()
+	var alert := HBoxContainer.new()
+	alert.add_theme_constant_override("separation", 9)
+	alert.alignment = BoxContainer.ALIGNMENT_CENTER
 	alert.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud._raid_panel.add_child(alert)
-	var title: Label = Look.label("Raid incoming", &"SectionTitle", 19)
-	title.modulate = Look.DANGER
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var flame := TextureRect.new()
+	flame.texture = OchreHud.URGENT_FLAME
+	flame.custom_minimum_size = Vector2(20, 26)
+	flame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	alert.add_child(flame)
+	var title: Label = OchreHud.ink_label("RAID INCOMING:", 19, BuildSkin.display_font(true), Look.OCHRE_RED)
 	alert.add_child(title)
-	hud._raid_banner = Look.label("")
+	hud._raid_banner = OchreHud.ink_label("", 18, Look.body_font())
 	hud._raid_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud._raid_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud._raid_banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	alert.add_child(hud._raid_banner)
 
 
@@ -1128,7 +1296,7 @@ static func update_top_bar(hud: Control) -> void:
 	var full_summary := "Lv.%d (%s)  ·  Pop %d/%d  ·  Morale %d%%  ·  Captives %d" % [
 		lvl, xp_str, units.size(), GameState.get_housing_capacity(0), int(GameState.get_average_morale(0)), int(f0.get("captured_cavemen", 0)),
 	]
-	hud._pop_label.text = "Lv.%d  ·  Pop %d/%d" % [lvl, units.size(), GameState.get_housing_capacity(0)]
+	hud._pop_label.text = "Pop %d/%d  ·  Lv.%d" % [units.size(), GameState.get_housing_capacity(0), lvl]
 	hud._pop_label.tooltip_text = full_summary
 	if is_instance_valid(hud._popover_summary_label):
 		hud._popover_summary_label.text = full_summary
@@ -1154,9 +1322,10 @@ static func update_clock(hud: Control) -> void:
 		phase = "Dusk"
 	elif GameState.current_phase == GameData.SchedulePhase.NIGHT_SLEEP:
 		phase = "Night"
-	hud._clock_label.text = "Day %d  ·  %02d:%02d  ·  %s" % [GameState.day_count, hour, minute, phase]
+	hud._clock_label.text = "Day %d" % GameState.day_count
+	hud._clock_label.tooltip_text = "%02d:%02d · %s" % [hour, minute, phase]
 	if is_instance_valid(hud._status_pills_bar):
-		hud._status_pills_bar.visible = hud._active_tab != "BUILD" and hud._top_bar.visible and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
+		hud._status_pills_bar.visible = not hud.full_panel_open() and hud._top_bar.visible and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
 	if is_instance_valid(hud._weather_pill_btn):
 		if GameState.is_festival_day():
 			hud._weather_pill_btn.icon = null
@@ -1169,11 +1338,11 @@ static func update_clock(hud: Control) -> void:
 		if GameState.is_exhausted:
 			hud._exhaustion_pill.visible = true
 			hud._exhaustion_pill_lbl.text = "EXHAUSTED · Sleep at Hut [%s]" % ikey
-			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.36))
+			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Look.OCHRE_RED)
 		elif GameState.time_of_day >= 20.0 or GameState.time_of_day < 5.0:
 			hud._exhaustion_pill.visible = true
 			hud._exhaustion_pill_lbl.text = "Night · Rest at Hut [%s]" % ikey
-			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Color(1.0, 0.80, 0.42))
+			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", OchreHud.NIGHT_INK)
 		else:
 			hud._exhaustion_pill.visible = false
 	if is_instance_valid(hud._stealth_pill):
@@ -1199,10 +1368,10 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 			var mins: int = rem / 60
 			var secs: int = rem % 60
 			hud._grace_label.text = ("Peace Buffer: %d:%02d · waiting" if GameState.is_world_held() else "Peace Buffer: %d:%02d") % [mins, secs]
-			hud._grace_label.add_theme_color_override("font_color", Color(0.49, 0.88, 0.96) if rem > 30 else Color(1.0, 0.72, 0.35))
+			hud._grace_label.add_theme_color_override("font_color", OchreHud.UMBER if rem > 30 else Look.OCHRE_RED)
 		else:
 			hud._grace_label.text = "Raiders Active"
-			hud._grace_label.add_theme_color_override("font_color", Color(0.98, 0.48, 0.40))
+			hud._grace_label.add_theme_color_override("font_color", Look.OCHRE_RED)
 
 	if hud._objective_label == null:
 		return
@@ -1237,11 +1406,10 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 
 static func clear_hud_highlight(hud: Control) -> void:
 	hud._highlighted_hud_tab = ""
-	for btn in hud._drawer_links.values():
-		var button: Button = btn as Button
+	for key in hud._drawer_links.keys():
+		var button: Button = hud._drawer_links[key] as Button
 		if button != null:
-			button.remove_theme_stylebox_override("normal")
-			button.remove_theme_color_override("font_color")
+			OchreHud.style_drawer_link(button, str(key), false)
 
 
 static func sync_tutorial_highlights(hud: Control) -> void:
@@ -1257,23 +1425,13 @@ static func sync_tutorial_highlights(hud: Control) -> void:
 		var button: Button = hud._drawer_links[key] as Button
 		if button == null:
 			continue
-		if str(key) == hud._highlighted_hud_tab:
-			if hud._highlight_style == null:
-				hud._highlight_style = Look.panel(Color("3d3320"), Look.GOLD, 6, 4)
-				hud._highlight_style.set_border_width_all(2)
-				hud._highlight_style.content_margin_left = 11
-				hud._highlight_style.content_margin_right = 11
-			button.add_theme_stylebox_override("normal", hud._highlight_style)
-			button.add_theme_color_override("font_color", Look.GOLD)
-		else:
-			button.remove_theme_stylebox_override("normal")
-			button.remove_theme_color_override("font_color")
+		OchreHud.style_drawer_link(button, str(key), str(key) == hud._highlighted_hud_tab)
 
 
 static func update_tutorial_and_banners(hud: Control) -> void:
 	sync_build_banner(hud)
 	sync_tutorial_highlights(hud)
-	if hud._active_tab == "BUILD":
+	if hud.full_panel_open():
 		return
 	if hud._tutorial_panel == null or not GameState.factions.has(0):
 		return

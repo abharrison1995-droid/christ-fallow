@@ -18,7 +18,7 @@ static func add_selector(parent: Control, field: String, selected: Callable) -> 
 	option.fit_to_longest_item = false
 	option.add_theme_constant_override("icon_max_width", 16)
 	option.clip_text = true
-	option.add_theme_color_override("font_disabled_color", Look.MUTED)
+	option.add_theme_color_override("font_disabled_color", Look.OCHRE_DISABLED_INK)
 	row.add_child(option)
 	option.get_popup().popup_hide.connect(option.release_focus)
 	option.item_selected.connect(func(index: int):

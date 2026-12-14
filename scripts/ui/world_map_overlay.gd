@@ -8,6 +8,7 @@ signal diplomacy_requested(faction_id: int)
 signal auto_travel_toggled(enabled: bool)
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
+const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const Cartography = preload("res://scripts/ui/hide_map_renderer.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
@@ -157,9 +158,11 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
+	# The chrome is Ochre & Bone limestone; the cartography inside the frame keeps its dark field (Job 36).
+	theme = Look.create_ochre()
 
 	var backdrop := ColorRect.new()
-	backdrop.color = Color("141b18")
+	backdrop.color = Color("e9dfcc")
 	backdrop.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -173,8 +176,16 @@ func _ready() -> void:
 	layout.offset_bottom = -14.0
 
 	var toolbar := HBoxContainer.new()
+	toolbar.add_theme_constant_override("separation", 8)
 	layout.add_child(toolbar)
-	var title := Look.label("World Map", &"SectionTitle", 28)
+	var mark := TextureRect.new()
+	mark.texture = BuildSkin.TALLY
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.custom_minimum_size = Vector2(36, 32)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	toolbar.add_child(mark)
+	var title := Look.label("WORLD MAP", &"DisplayTitle", 30)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	toolbar.add_child(title)
 	var zoom_out := Look.button("−", func(): _zoom_at(_map_area.size * 0.5, 0.8))
@@ -220,7 +231,9 @@ func _ready() -> void:
 	toolbar.add_child(_close_button)
 
 	var map_frame := PanelContainer.new()
-	map_frame.add_theme_stylebox_override("panel", Look.panel(Color("19241e"), Look.EDGE, 1, 0))
+	var frame_style := Look.panel(Color("19241e"), Look.SLAB_INK, 2, 0)
+	frame_style.set_border_width_all(2)
+	map_frame.add_theme_stylebox_override("panel", frame_style)
 	map_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(map_frame)
 	_map_area = Control.new()
@@ -255,6 +268,7 @@ func _ready() -> void:
 	_route_pill.offset_right = 190.0
 	_map_area.add_child(_route_pill)
 	_route_label = Look.label("", &"", 14)
+	_route_label.add_theme_color_override("font_color", Look.BONE)
 	_route_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_route_pill.add_child(_route_label)
 
@@ -266,7 +280,9 @@ func _ready() -> void:
 	var footer_top := HBoxContainer.new()
 	footer.add_child(footer_top)
 	_controls = Look.label(MAP_CONTROLS, &"", 14)
-	_controls.modulate = Look.MUTED
+	# The hint's colour comes from modulate (verifiers read the DANGER tint), so its own ink is white.
+	_controls.add_theme_color_override("font_color", Color.WHITE)
+	_controls.modulate = Look.UMBER_INK
 	_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer_top.add_child(_controls)
 	_legend_toggle = Button.new()
@@ -284,7 +300,9 @@ func _build_camp_card() -> void:
 	_camp_card.visible = false
 	_camp_card.mouse_filter = MOUSE_FILTER_STOP
 	_camp_card.custom_minimum_size = Vector2(270.0, 0.0)
-	_camp_card.add_theme_stylebox_override("panel", Look.panel(Color(0.09, 0.11, 0.10, 0.94), Look.GOLD, 12, 6))
+	var camp_style := Look.card_style(true, 12)
+	camp_style.bg_color = Look.CARD_SAND
+	_camp_card.add_theme_stylebox_override("panel", camp_style)
 	_map_area.add_child(_camp_card)
 
 	var vb := VBoxContainer.new()
@@ -316,7 +334,7 @@ func _build_camp_card() -> void:
 
 func _build_legend_panel(parent: Control) -> void:
 	_legend_panel = PanelContainer.new()
-	_legend_panel.add_theme_stylebox_override("panel", Look.panel(Color(0.11, 0.14, 0.12, 0.92), Look.EDGE, 8, 4))
+	_legend_panel.add_theme_stylebox_override("panel", Look.card_style(false, 8))
 	parent.add_child(_legend_panel)
 
 	var rows := VBoxContainer.new()
@@ -725,7 +743,7 @@ func _on_rally_toggled(enabled: bool) -> void:
 	if enabled:
 		_scout_button.set_pressed_no_signal(false)
 	_controls.text = "Click walkable ground to rally the selected squad." if enabled else MAP_CONTROLS
-	_controls.modulate = Look.MUTED
+	_controls.modulate = Look.UMBER_INK
 
 
 func _on_scout_toggled(enabled: bool) -> void:
@@ -736,12 +754,12 @@ func _on_scout_toggled(enabled: bool) -> void:
 	if enabled:
 		_rally_button.set_pressed_no_signal(false)
 	_controls.text = "Click any point to send a scout." if enabled else MAP_CONTROLS
-	_controls.modulate = Look.MUTED
+	_controls.modulate = Look.UMBER_INK
 
 
 func show_rally_error(message: String) -> void:
 	_controls.text = message
-	_controls.modulate = Look.DANGER
+	_controls.modulate = Look.OCHRE_RED
 
 
 func _on_map_mouse_exited() -> void:
@@ -842,7 +860,7 @@ func _refresh_camp_card(fid: int) -> void:
 	var fdata: Dictionary = GameState.factions[fid]
 	var col: Color = GameData.FACTION_COLORS.get(fid, Look.BONE)
 	_camp_title_label.text = str(fdata.get("name", "Rival Tribe"))
-	_camp_title_label.add_theme_color_override("font_color", col.lightened(0.25))
+	_camp_title_label.add_theme_color_override("font_color", Look.ink(col))
 
 	var state_val: int = GameState.get_diplomatic_state(0, fid)
 	var state_text := "Defeated" if bool(fdata.get("is_defeated", false)) else _diplomacy_state_label(state_val)
@@ -971,6 +989,8 @@ func _refresh_alert_banners() -> void:
 		var style := Look.panel(Color(0.32, 0.11, 0.09, 0.94), Look.DANGER, 6, 4)
 		btn.add_theme_stylebox_override("normal", style)
 		btn.add_theme_stylebox_override("hover", Look.panel(Color(0.45, 0.16, 0.12, 0.96), Look.GOLD, 6, 4))
+		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			btn.add_theme_color_override(state, Look.BONE)
 		var target_pos := alert_pos
 		btn.pressed.connect(func(): center_on_world(target_pos))
 		_alert_banner_box.add_child(btn)

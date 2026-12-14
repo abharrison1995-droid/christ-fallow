@@ -43,7 +43,7 @@ func _populate_menu_warband_card() -> void:
 
 	var w_hdr := Label.new()
 	w_hdr.text = "Warband Squads & Combat Orders"
-	w_hdr.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+	w_hdr.add_theme_color_override("font_color", Look.GOLD_INK)
 	wvb.add_child(w_hdr)
 
 	var ccs: Node = GameState.combat_command_system
@@ -54,6 +54,7 @@ func _populate_menu_warband_card() -> void:
 	wvb.add_child(sq_row)
 	for sq in Options.SQUAD_CLASS_SPECS:
 		var btn := Button.new()
+		btn.theme_type_variation = &"ChipButton"
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var sid: int = int(sq["id"])
 		btn.pressed.connect(func():
@@ -90,7 +91,7 @@ func _populate_menu_warband_card() -> void:
 	var faw_btn := Button.new()
 	faw_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	faw_btn.text = "Archers: Fire at Will" if is_faw else "Archers: Hold Fire"
-	faw_btn.modulate = Color(0.75, 0.95, 0.75) if is_faw else Color(0.95, 0.75, 0.55)
+	faw_btn.add_theme_color_override("font_color", Color(0.75, 0.95, 0.75) if is_faw else Color(0.95, 0.75, 0.55))
 	faw_btn.pressed.connect(func():
 		if GameState.combat_command_system != null:
 			GameState.combat_command_system.toggle_fire_at_will()
@@ -101,7 +102,7 @@ func _populate_menu_warband_card() -> void:
 	var horn_btn := Button.new()
 	horn_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	horn_btn.text = "Tribal Warhorn: ON (Militia Raised)" if GameState.warhorn_active else "Tribal Warhorn: OFF ([H])"
-	horn_btn.modulate = Color(1.0, 0.52, 0.42) if GameState.warhorn_active else Color.WHITE
+	horn_btn.add_theme_color_override("font_color", Color(1.0, 0.52, 0.42) if GameState.warhorn_active else Look.BONE_INK)
 	horn_btn.pressed.connect(func():
 		if GameState.combat_command_system != null:
 			GameState.combat_command_system.toggle_warhorn()
@@ -120,9 +121,14 @@ func update_live_values() -> void:
 		var id: int = spec["id"]
 		var button: Button = _squad_buttons[id]
 		button.text = "%s (%d)" % [spec["full"], report["counts"].get(id, 0)]
-		button.modulate = Look.GOLD if id == commands.selected_warrior_class else Color.WHITE
+		var chosen: bool = id == commands.selected_warrior_class
+		button.add_theme_color_override("font_color", Look.OCHRE_RED if chosen else Look.SLAB_INK)
+		# The chosen squad's chip wears the pressed chip face.
+		button.remove_theme_stylebox_override("normal")
+		if chosen:
+			button.add_theme_stylebox_override("normal", button.get_theme_stylebox("pressed"))
 	for id in _order_buttons:
-		(_order_buttons[id] as Button).modulate = Look.MOSS if id == report["order"] else Color.WHITE
+		(_order_buttons[id] as Button).add_theme_color_override("font_color", Look.MOSS if id == report["order"] else Look.BONE_INK)
 	_orders_status.text = report["caption"]
 	if report["rally_point"] is Vector3:
 		var point: Vector3 = report["rally_point"]

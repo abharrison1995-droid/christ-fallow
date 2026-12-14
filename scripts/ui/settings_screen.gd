@@ -57,7 +57,7 @@ func _build_controls_tab(tabs: TabContainer) -> void:
 		Preferences.reset_keybinds()
 		_refresh_keybind_buttons()
 		_feedback.text = "Keybindings restored to defaults."
-		_feedback.modulate = Look.BONE
+		_tone_feedback(Look.BONE)
 	)
 	reset_btn.add_theme_font_size_override("font_size", 12)
 	top.add_child(reset_btn)
@@ -82,7 +82,7 @@ func _build_controls_tab(tabs: TabContainer) -> void:
 			_capturing_action = action_key
 			_refresh_keybind_buttons()
 			_feedback.text = "Press a new key for '%s' (Esc to cancel)..." % caption
-			_feedback.modulate = Look.GOLD
+			_tone_feedback(Look.GOLD)
 		)
 		btn.custom_minimum_size = Vector2(126, 30)
 		btn.add_theme_font_size_override("font_size", 13)
@@ -115,7 +115,7 @@ func _input(event: InputEvent) -> void:
 			_capturing_action = ""
 			_refresh_keybind_buttons()
 			_feedback.text = "Keybind change cancelled."
-			_feedback.modulate = Look.MUTED
+			_tone_feedback(Look.MUTED)
 			return
 		var target_action := _capturing_action
 		_capturing_action = ""
@@ -125,7 +125,7 @@ func _input(event: InputEvent) -> void:
 			_feedback.text = "Bound to %s." % Preferences.keybind_text(target_action)
 		else:
 			_feedback.text = "Bound to %s (swapped with %s)." % [Preferences.keybind_text(target_action), swapped]
-		_feedback.modulate = Look.GOLD
+		_tone_feedback(Look.GOLD)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -141,7 +141,7 @@ func _close() -> void:
 		closed.emit()
 	else:
 		_feedback.text = "Preferences could not be saved."
-		_feedback.modulate = Look.DANGER
+		_tone_feedback(Look.DANGER)
 
 
 func _row(caption: String) -> HBoxContainer:
@@ -203,3 +203,12 @@ func _slider(caption: String, key: String, minimum: float, maximum: float, step:
 		value_label.text = "%d%%" % roundi(value * 100.0)
 		Preferences.set_value(key, value)
 	)
+
+
+## In a campaign the page is a limestone slab, so feedback takes dark ink; the title's Bone Ledger keeps its tint.
+func _tone_feedback(color: Color) -> void:
+	if GameState.game_active:
+		_feedback.modulate = Color.WHITE
+		_feedback.add_theme_color_override("font_color", Look.ink(color))
+	else:
+		_feedback.modulate = color

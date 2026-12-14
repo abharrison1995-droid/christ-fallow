@@ -1,6 +1,7 @@
 extends PanelContainer
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
+const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
@@ -42,7 +43,9 @@ var _armor_sig: Array = []
 
 func _ready() -> void:
 	hide()
-	add_theme_stylebox_override("panel", Look.panel(Color(0.082, 0.067, 0.055, 0.94), Look.GOLD, 14, 5))
+	# A narrow limestone slab with the in-game menu theme (Job 36).
+	theme = Look.create_ochre()
+	add_theme_stylebox_override("panel", BuildSkin.texture_style(BuildSkin.SLAB, BuildSkin.SLAB_MARGINS, [26, 22, 26, 20]))
 	anchor_left = 1.0
 	anchor_right = 1.0
 	offset_left = -356.0
@@ -64,7 +67,8 @@ func _ready() -> void:
 	_insp_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_hdr.add_child(_insp_portrait)
 
-	_insp_title = Look.label("Tribesman", &"SectionTitle", 21)
+	_insp_title = Look.label("Tribesman", &"SectionTitle", 22)
+	_insp_title.add_theme_color_override("font_color", Look.SLAB_INK)
 	_insp_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_insp_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hdr.add_child(_insp_title)
@@ -101,6 +105,12 @@ func _ready() -> void:
 	_insp_hp_bar = ProgressBar.new()
 	_insp_hp_bar.custom_minimum_size = Vector2(0, 16)
 	_insp_hp_bar.show_percentage = false
+	var hp_fill := StyleBoxFlat.new()
+	hp_fill.bg_color = Color("b53926")
+	hp_fill.border_color = Color("3a2a20")
+	hp_fill.set_border_width_all(1)
+	hp_fill.set_corner_radius_all(3)
+	_insp_hp_bar.add_theme_stylebox_override("fill", hp_fill)
 	_body_vb.add_child(_insp_hp_bar)
 
 	_insp_morale_lbl = Label.new()
@@ -357,7 +367,7 @@ func update_live_values() -> void:
 	if not injuries.is_empty():
 		status_txt += " · " + injuries
 	_insp_status.text = "Status: %s" % status_txt
-	_insp_status.add_theme_color_override("font_color", status_col)
+	_insp_status.add_theme_color_override("font_color", Look.ink(status_col))
 	CombatMarks.update_wound_readout(_insp_wound_readout, u)
 
 	var cur_hp: float = float(u.get("hp"))
@@ -369,7 +379,12 @@ func update_live_values() -> void:
 	var mor: float = float(u.get("morale"))
 	_insp_morale_lbl.text = "Morale: %.0f%% (Revolt < 15%%)" % mor
 	_insp_morale_bar.value = mor
-	_insp_morale_bar.modulate = Color(0.95, 0.30, 0.25) if mor < 25.0 else (Color(0.95, 0.80, 0.25) if mor < 50.0 else Color(0.40, 0.90, 0.45))
+	var morale_fill := StyleBoxFlat.new()
+	morale_fill.bg_color = Look.OCHRE_RED if mor < 25.0 else (Color("c8984a") if mor < 50.0 else Color("6f8f4a"))
+	morale_fill.border_color = Color("3a2a20")
+	morale_fill.set_border_width_all(1)
+	morale_fill.set_corner_radius_all(3)
+	_insp_morale_bar.add_theme_stylebox_override("fill", morale_fill)
 
 	var raw_wid: String = str(u.get_equipped_weapon_id()) if u.has_method("get_equipped_weapon_id") else str(u.get("equipped_weapon_id"))
 	var raw_aid: String = str(u.get_equipped_armor_id()) if u.has_method("get_equipped_armor_id") else str(u.get("equipped_armor_id"))

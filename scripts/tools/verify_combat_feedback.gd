@@ -188,7 +188,9 @@ func _run() -> void:
 	inspector.close()
 	hud.toggle_drawer("COLONY")
 	await process_frame
-	_check(not hud._drawer_panel.get_global_rect().intersects(hud._squad_bar.get_global_rect()),
+	# An open drawer hides the combat HUD (owner decision 3) rather than sharing the screen with it.
+	_check(not hud._squad_bar.is_visible_in_tree()
+		or not hud._drawer_panel.get_global_rect().intersects(hud._squad_bar.get_global_rect()),
 		"Colony roster stays clear of the combat HUD")
 	var roster: Node = hud._drawer_views["COLONY"]
 	var wound_icon: TextureRect = roster._roster_rows[companion.unit_id]["wounds"]

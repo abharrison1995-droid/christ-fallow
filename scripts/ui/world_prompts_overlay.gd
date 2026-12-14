@@ -8,6 +8,10 @@ const Farming = preload("res://scripts/core/farming_rules.gd")
 const Gathering = preload("res://scripts/core/gathering_rules.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
+const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
+## Ochre & Bone limestone for nameplates and keycaps, with a soot rim.
+const PLATE_STONE := Color("ece3d0")
+const PLATE_RIM := Color("3a2a20")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const PlayerInteraction = preload("res://scripts/entities/player_interaction.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
@@ -618,6 +622,11 @@ func _try_add_approach_keycap(id: String, world_pos: Vector3, key_text: String, 
 	})
 
 
+## Nameplate rectangles drawn this frame, so approach keycaps can clear them.
+var _plate_rects: Array[Rect2] = []
+var _cap_rects: Array[Rect2] = []
+
+
 func _draw_canvas() -> void:
 	if not _overlay_active or not is_instance_valid(_canvas):
 		return
@@ -625,6 +634,8 @@ func _draw_canvas() -> void:
 	var font_reg: Font = Look.body_font()
 
 	# 1. Draw nameplates
+	_plate_rects.clear()
+	_cap_rects.clear()
 	for np: Dictionary in _drawn_nameplates:
 		_draw_nameplate(np, font_bold, font_reg)
 
@@ -658,28 +669,30 @@ func _draw_nameplate(np: Dictionary, font_bold: Font, font_reg: Font) -> void:
 	var box_h: float = t_dim.y + s_dim.y + gap + pad_y * 2.0
 	var rect := Rect2(Vector2(pos.x - box_w * 0.5, pos.y - box_h), Vector2(box_w, box_h))
 
-	# Crisp obsidian pill backdrop for high contrast over sunlit terrain and dark caves
-	var bg_col := Color(Look.INK.r, Look.INK.g, Look.INK.b, 0.86 * alpha)
-	var border_col := Color(col.r, col.g, col.b, (0.62 if tier in ["leader", "boss"] else 0.42) * alpha)
+	# A limestone plate with a soot rim, as in the Ochre & Bone HUD mockup. The entry's colour stays in its title,
+	# deepened to an ink of the same hue, and in a heavier rim for leaders and bosses.
+	var ink: Color = OchreHud.plate_ink(col)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg_col
-	sb.border_color = border_col
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(4)
+	sb.bg_color = Color(PLATE_STONE.r, PLATE_STONE.g, PLATE_STONE.b, 0.94 * alpha)
+	var rim: Color = ink if tier in ["leader", "boss"] else PLATE_RIM
+	sb.border_color = Color(rim.r, rim.g, rim.b, 0.9 * alpha)
+	sb.set_border_width_all(2 if tier in ["leader", "boss"] else 1)
+	sb.set_corner_radius_all(3)
+	sb.shadow_color = Color(0.06, 0.045, 0.035, 0.28 * alpha)
+	sb.shadow_size = 2
+	sb.shadow_offset = Vector2(0, 1)
 	_canvas.draw_style_box(sb, rect)
+	_plate_rects.append(rect)
 
-	var outline_col := Color(Look.INK.r, Look.INK.g, Look.INK.b, 0.95 * alpha)
-	var text_col := Color(col.r, col.g, col.b, alpha)
+	var text_col := Color(ink.r, ink.g, ink.b, alpha)
 	var title_y: float = rect.position.y + pad_y + font_bold.get_ascent(title_size)
 	var title_x: float = pos.x - t_dim.x * 0.5
-	_canvas.draw_string_outline(font_bold, Vector2(title_x, title_y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, 2, outline_col)
 	_canvas.draw_string(font_bold, Vector2(title_x, title_y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, text_col)
 
 	if not sub.is_empty():
-		var sub_col := Color(Look.BONE.r, Look.BONE.g, Look.BONE.b, 0.88 * alpha)
+		var sub_col := Color(OchreHud.UMBER.r, OchreHud.UMBER.g, OchreHud.UMBER.b, alpha)
 		var sub_y: float = rect.position.y + pad_y + t_dim.y + gap + font_reg.get_ascent(sub_size)
 		var sub_x: float = pos.x - s_dim.x * 0.5
-		_canvas.draw_string_outline(font_reg, Vector2(sub_x, sub_y), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_size, 2, outline_col)
 		_canvas.draw_string(font_reg, Vector2(sub_x, sub_y), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_size, sub_col)
 
 
@@ -692,16 +705,25 @@ func _draw_approach_keycap(kc: Dictionary, font_bold: Font) -> void:
 	var cap_w: float = maxf(24.0, k_dim.x + 12.0)
 	var cap_h: float = 24.0
 	var rect := Rect2(pos - Vector2(cap_w * 0.5, cap_h * 0.5), Vector2(cap_w, cap_h))
+	# A keycap that lands on a nameplate is drawn just above the plate, so it never covers the name or the role.
+	for plate: Rect2 in _plate_rects:
+		if plate.intersects(rect):
+			rect.position.y = plate.position.y - cap_h - 3.0
+	# Two dim keycaps in the same spot read as one: the second is not drawn.
+	for drawn: Rect2 in _cap_rects:
+		if drawn.intersects(rect.grow(2.0)):
+			return
+	_cap_rects.append(rect)
 
 	var bg_alpha: float = 0.62 * alpha
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(Look.INK.r, Look.INK.g, Look.INK.b, bg_alpha)
-	sb.border_color = Color(Look.BONE.r, Look.BONE.g, Look.BONE.b, 0.78 * alpha)
+	sb.bg_color = Color(PLATE_STONE.r, PLATE_STONE.g, PLATE_STONE.b, minf(1.0, bg_alpha + 0.1))
+	sb.border_color = Color(PLATE_RIM.r, PLATE_RIM.g, PLATE_RIM.b, 0.85 * alpha)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(5)
 	_canvas.draw_style_box(sb, rect)
 
-	var text_col := Color(Look.BONE.r, Look.BONE.g, Look.BONE.b, 0.92 * alpha)
+	var text_col := Color(OchreHud.INK.r, OchreHud.INK.g, OchreHud.INK.b, 0.92 * alpha)
 	var tx: float = rect.position.x + (cap_w - k_dim.x) * 0.5
 	var ty: float = rect.position.y + (cap_h - k_dim.y) * 0.5 + font_bold.get_ascent(font_size)
 	_canvas.draw_string(font_bold, Vector2(tx, ty), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_col)
@@ -723,36 +745,40 @@ func _draw_active_keycap(kc: Dictionary, font_bold: Font) -> void:
 	var total_w: float = cap_w + gap + v_dim.x + verb_pad_x * 2.0
 	var start_x: float = pos.x - total_w * 0.5
 	var top_y: float = pos.y - cap_h * 0.5
+	# The lit prompt rises above a nameplate it would cover, so the name stays readable.
+	var prompt_rect := Rect2(Vector2(start_x - 4.0, top_y - 4.0), Vector2(total_w + 8.0, cap_h + 8.0))
+	for plate: Rect2 in _plate_rects:
+		if plate.intersects(prompt_rect):
+			top_y = minf(top_y, plate.position.y - cap_h - 7.0)
 
-	# Soft warm gold outer glow around the whole active prompt
+	# A soft red ochre glow around the whole active prompt
 	var glow_sb := StyleBoxFlat.new()
-	glow_sb.bg_color = Color(Look.GOLD.r, Look.GOLD.g, Look.GOLD.b, 0.24)
+	glow_sb.bg_color = Color(Look.OCHRE_RED.r, Look.OCHRE_RED.g, Look.OCHRE_RED.b, 0.22)
 	glow_sb.set_corner_radius_all(8)
 	_canvas.draw_style_box(glow_sb, Rect2(Vector2(start_x - 4.0, top_y - 4.0), Vector2(total_w + 8.0, cap_h + 8.0)))
 
 	# Verb pill backing behind both cap & verb
 	var pill_sb := StyleBoxFlat.new()
-	pill_sb.bg_color = Color(Look.INK.r, Look.INK.g, Look.INK.b, 0.92)
-	pill_sb.border_color = Look.GOLD
+	pill_sb.bg_color = Color(PLATE_STONE.r, PLATE_STONE.g, PLATE_STONE.b, 0.96)
+	pill_sb.border_color = PLATE_RIM
 	pill_sb.set_border_width_all(1)
 	pill_sb.set_corner_radius_all(6)
 	_canvas.draw_style_box(pill_sb, Rect2(Vector2(start_x, top_y), Vector2(total_w, cap_h)))
 
-	# Warm gold filled keycap
+	# The kit's honed soot keycap with bone lettering
 	var cap_rect := Rect2(Vector2(start_x, top_y), Vector2(cap_w, cap_h))
 	var cap_sb := StyleBoxFlat.new()
-	cap_sb.bg_color = Color(0.95, 0.70, 0.32, 1.0)
-	cap_sb.border_color = Color(1.0, 0.89, 0.62, 1.0)
+	cap_sb.bg_color = Color("2a221c")
+	cap_sb.border_color = PLATE_RIM
 	cap_sb.set_border_width_all(1)
 	cap_sb.set_corner_radius_all(6)
 	_canvas.draw_style_box(cap_sb, cap_rect)
 
 	var kx: float = cap_rect.position.x + (cap_w - k_dim.x) * 0.5
 	var ky: float = cap_rect.position.y + (cap_h - k_dim.y) * 0.5 + font_bold.get_ascent(key_font_size)
-	_canvas.draw_string(font_bold, Vector2(kx, ky), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, key_font_size, Look.INK)
+	_canvas.draw_string(font_bold, Vector2(kx, ky), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, key_font_size, Color("f4ecdd"))
 
-	# Crisp bone verb text
+	# Soot ink verb on the limestone
 	var vx: float = start_x + cap_w + gap + verb_pad_x * 0.5
 	var vy: float = top_y + (cap_h - v_dim.y) * 0.5 + font_bold.get_ascent(verb_font_size)
-	_canvas.draw_string_outline(font_bold, Vector2(vx, vy), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, verb_font_size, 2, Look.INK)
-	_canvas.draw_string(font_bold, Vector2(vx, vy), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, verb_font_size, Color(1.0, 0.97, 0.90, 1.0))
+	_canvas.draw_string(font_bold, Vector2(vx, vy), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, verb_font_size, OchreHud.INK)

@@ -35,6 +35,8 @@ const BONE_INK := Color("faf5eb")
 const UMBER_INK := Color("5b4f43")
 const DISABLED_SLAB := Color("dcd4c6")
 const DISABLED_INK := Color("9a8f82")
+## The in-game Ochre & Bone menus need a darker disabled ink to stay legible on sand (Job 36).
+const OCHRE_DISABLED_INK := Color("6e6253")
 
 const BODY_FONT_PATH := "res://assets/ui/fonts/SourceSans3-Variable.ttf"
 const DISPLAY_FONT_PATH := "res://assets/ui/fonts/Cinzel-Variable.ttf"
@@ -385,3 +387,316 @@ static func _outline(edge: Color) -> StyleBoxFlat:
 	var style := panel(Color.TRANSPARENT, edge, 0, 4)
 	style.set_border_width_all(2)
 	return style
+
+
+## Ochre & Bone in-game menus (Job 36): ink colours for text on the limestone slab. The dark War Drum colours above
+## still name meanings (gold = notable, moss = good, danger = bad); `ink()` gives each its readable deep ink.
+const SLAB_INK := Color("1b1714")
+const HEADING_INK := Color("5a3523")
+const GOLD_INK := Color("8a5a1a")
+const MOSS_INK := Color("3f5a2a")
+const ICE_INK := Color("2f5a60")
+const CARD_SAND := Color("e9dfcc")
+const CARD_RULE := Color("b0a895")
+const DISPLAY_BOLD_PATH := "res://assets/ui/fonts/BarlowSemiCondensed-Bold.ttf"
+const DISPLAY_SEMIBOLD_PATH := "res://assets/ui/fonts/BarlowSemiCondensed-SemiBold.ttf"
+
+
+## The deep ink for a War Drum text colour, so drawers that colour-code text stay readable on limestone.
+static func ink(color: Color) -> Color:
+	if color.is_equal_approx(BONE) or color.is_equal_approx(Color.WHITE):
+		return SLAB_INK
+	if color.is_equal_approx(MUTED):
+		return UMBER_INK
+	if color.is_equal_approx(GOLD):
+		return GOLD_INK
+	if color.is_equal_approx(MOSS):
+		return MOSS_INK
+	if color.is_equal_approx(DANGER):
+		return OCHRE_RED
+	if color.is_equal_approx(ICE):
+		return ICE_INK
+	if color.get_luminance() < 0.45:
+		return color
+	if color.s < 0.22:
+		return Color(SLAB_INK, color.a)
+	return Color.from_hsv(color.h, clampf(color.s, 0.55, 0.85), 0.42, color.a)
+
+
+static func display_bold_font() -> Font:
+	return load(DISPLAY_BOLD_PATH) as Font
+
+
+static func display_semibold_font() -> Font:
+	return load(DISPLAY_SEMIBOLD_PATH) as Font
+
+
+## A sand card on the slab: no box edge; `marked` adds the red ochre mark down its left side.
+static func card_style(marked: bool = false, padding: int = 14) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(CARD_SAND, 0.72)
+	style.border_color = OCHRE_RED if marked else Color(CARD_RULE, 0.55)
+	style.set_border_width_all(0)
+	if marked:
+		style.border_width_left = 4
+	else:
+		style.border_width_bottom = 1
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(padding)
+	if marked:
+		style.content_margin_left = padding + 2
+	return style
+
+
+static func _flat(color: Color, edge: Color, border: int, margin_x: int, margin_y: int = 6, radius: int = 4) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = edge
+	style.set_border_width_all(border)
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = margin_x
+	style.content_margin_right = margin_x
+	style.content_margin_top = margin_y
+	style.content_margin_bottom = margin_y
+	return style
+
+
+static func _pixel_icon(width: int, height: int, painter: Callable) -> ImageTexture:
+	var image := Image.create(width, height, false, Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	for y in height:
+		for x in width:
+			var c: Color = painter.call(x, y)
+			if c.a > 0.0:
+				image.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(image)
+
+
+static func _arrow_icon(color: Color) -> ImageTexture:
+	return _pixel_icon(12, 8, func(x: int, y: int) -> Color:
+		return color if absf(float(x) - 5.5) <= 5.5 - float(y) * 0.8 and y < 7 else Color.TRANSPARENT)
+
+
+static func _box_icon(checked: bool) -> ImageTexture:
+	return _pixel_icon(18, 18, func(x: int, y: int) -> Color:
+		var edge := x == 0 or y == 0 or x == 17 or y == 17
+		if not checked:
+			return UMBER_INK if edge else Color("f4ecdd")
+		if edge:
+			return OCHRE_RUST
+		# A bone tick on red ochre.
+		var on_tick := (x >= 4 and x <= 7 and absi(y - (x + 5)) <= 1) or (x >= 7 and x <= 13 and absi(y - (19 - x)) <= 1)
+		return BONE_INK if on_tick else OCHRE_RED)
+
+
+static func _toggle_icon(on: bool) -> ImageTexture:
+	return _pixel_icon(38, 20, func(x: int, y: int) -> Color:
+		var cx := clampf(float(x), 10.0, 28.0)
+		var inside := Vector2(float(x) - cx, float(y) - 9.5).length() <= 9.5
+		if not inside:
+			return Color.TRANSPARENT
+		var knob_x := 28.0 if on else 10.0
+		if Vector2(float(x) - knob_x, float(y) - 9.5).length() <= 6.5:
+			return Color("f4ecdd")
+		return OCHRE_RED if on else SOOT)
+
+
+## The in-game menus' theme: limestone panels carry soot ink, red ochre for the one primary action, charred soot
+## for secondary actions, an ochre underline for tabs and a sand wash for chosen rows. Set on the drawer frame,
+## the unit inspector and the campaign modals; the HUD strips style themselves.
+static func create_ochre() -> Theme:
+	var result := Theme.new()
+	var body: Font = body_font()
+	var bold: Font = body_bold_font()
+	var disp: Font = display_bold_font()
+	var semi: Font = display_semibold_font()
+	result.default_font = body
+	result.default_font_size = 15
+	result.set_color("font_color", "Label", SLAB_INK)
+	result.set_color("default_color", "RichTextLabel", SLAB_INK)
+	result.set_constant("separation", "VBoxContainer", 10)
+	result.set_constant("separation", "HBoxContainer", 10)
+	result.set_constant("h_separation", "GridContainer", 10)
+	result.set_constant("v_separation", "GridContainer", 10)
+	result.set_stylebox("panel", "PanelContainer", card_style(false, 14))
+	result.set_stylebox("panel", "PopupPanel", _flat(SLAB, SOOT, 1, 10, 10))
+	result.set_stylebox("panel", "PopupMenu", _flat(SLAB, SOOT, 1, 8, 8))
+	result.set_stylebox("hover", "PopupMenu", _flat(SAND_WASH, SAND_WASH, 0, 6, 3))
+	result.set_color("font_color", "PopupMenu", SLAB_INK)
+	result.set_color("font_hover_color", "PopupMenu", SLAB_INK)
+	result.set_color("font_disabled_color", "PopupMenu", OCHRE_DISABLED_INK)
+	result.set_color("font_separator_color", "PopupMenu", UMBER_INK)
+	result.set_font("font", "PopupMenu", body)
+	result.set_stylebox("panel", "TooltipPanel", _flat(SLAB, SOOT, 1, 10, 7))
+	result.set_color("font_color", "TooltipLabel", SLAB_INK)
+	var rule := StyleBoxLine.new()
+	rule.color = Color(CARD_RULE, 0.9)
+	rule.thickness = 1
+	result.set_stylebox("separator", "HSeparator", rule)
+	result.set_constant("separation", "HSeparator", 6)
+	var vrule := StyleBoxLine.new()
+	vrule.color = Color(CARD_RULE, 0.9)
+	vrule.vertical = true
+	result.set_stylebox("separator", "VSeparator", vrule)
+
+	var ring := _outline(OCHRE_RED)
+	ring.expand_margin_left = 2
+	ring.expand_margin_right = 2
+	ring.expand_margin_top = 2
+	ring.expand_margin_bottom = 2
+	# Secondary actions: charred soot with bone text; a red ochre rim on hover, as in the component kit.
+	result.set_font("font", "Button", bold)
+	result.set_font_size("font_size", "Button", 15)
+	result.set_stylebox("normal", "Button", _flat(SOOT, Color("1b1714"), 1, 14))
+	result.set_stylebox("hover", "Button", _flat(Color("40362d"), OCHRE_RED, 2, 14))
+	result.set_stylebox("pressed", "Button", _flat(OCHRE_RUST, Color("1b1714"), 1, 14))
+	result.set_stylebox("hover_pressed", "Button", _flat(OCHRE_RUST, OCHRE_RED, 2, 14))
+	result.set_stylebox("disabled", "Button", _flat(DISABLED_SLAB, Color(DISABLED_INK, 0.5), 1, 14))
+	result.set_stylebox("focus", "Button", ring)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "Button", BONE_INK)
+	result.set_color("font_disabled_color", "Button", OCHRE_DISABLED_INK)
+
+	result.set_type_variation("PrimaryButton", "Button")
+	result.set_font("font", "PrimaryButton", disp)
+	result.set_font_size("font_size", "PrimaryButton", 17)
+	result.set_stylebox("normal", "PrimaryButton", _flat(OCHRE_RED, OCHRE_RUST, 1, 18))
+	result.set_stylebox("hover", "PrimaryButton", _flat(OCHRE_RED_HOVER, OCHRE_RUST, 1, 18))
+	result.set_stylebox("pressed", "PrimaryButton", _flat(OCHRE_RUST, OCHRE_RUST, 1, 18))
+	result.set_stylebox("hover_pressed", "PrimaryButton", _flat(OCHRE_RUST, OCHRE_RUST, 1, 18))
+	result.set_stylebox("disabled", "PrimaryButton", _flat(DISABLED_SLAB, Color(DISABLED_INK, 0.5), 1, 18))
+	result.set_stylebox("focus", "PrimaryButton", _outline(SOOT))
+
+	# Dropdowns: a sand trough with an ink arrow.
+	result.set_font("font", "OptionButton", bold)
+	result.set_stylebox("normal", "OptionButton", _flat(Color("f4ecdd"), Color(UMBER_INK, 0.7), 1, 12))
+	result.set_stylebox("hover", "OptionButton", _flat(SAND_WASH, SOOT, 1, 12))
+	result.set_stylebox("pressed", "OptionButton", _flat(SAND_WASH, OCHRE_RED, 2, 12))
+	result.set_stylebox("hover_pressed", "OptionButton", _flat(SAND_WASH, OCHRE_RED, 2, 12))
+	result.set_stylebox("disabled", "OptionButton", _flat(DISABLED_SLAB, Color(DISABLED_INK, 0.5), 1, 12))
+	result.set_stylebox("focus", "OptionButton", ring)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "OptionButton", SLAB_INK)
+	result.set_color("font_disabled_color", "OptionButton", OCHRE_DISABLED_INK)
+	result.set_icon("arrow", "OptionButton", _arrow_icon(SLAB_INK))
+
+	# Tabs inside a panel (Colony sections, Settings): plain ink, a sand wash on hover, an ochre underline when open.
+	result.set_type_variation("TabLink", "Button")
+	var tab_open := _flat(Color.TRANSPARENT, OCHRE_RED, 0, 10, 5, 1)
+	tab_open.border_width_bottom = 3
+	var tab_plain := _flat(Color.TRANSPARENT, Color.TRANSPARENT, 0, 10, 5, 3)
+	result.set_font("font", "TabLink", semi)
+	result.set_font_size("font_size", "TabLink", 18)
+	result.set_stylebox("normal", "TabLink", tab_plain)
+	result.set_stylebox("hover", "TabLink", _flat(SAND_HOVER, SAND_HOVER, 0, 10, 5, 3))
+	result.set_stylebox("pressed", "TabLink", tab_open)
+	result.set_stylebox("hover_pressed", "TabLink", tab_open)
+	result.set_stylebox("disabled", "TabLink", tab_plain)
+	result.set_stylebox("focus", "TabLink", _outline(Color(OCHRE_RED, 0.6)))
+	result.set_color("font_color", "TabLink", UMBER_INK)
+	result.set_color("font_hover_color", "TabLink", SLAB_INK)
+	result.set_color("font_focus_color", "TabLink", SLAB_INK)
+	result.set_color("font_pressed_color", "TabLink", SLAB_INK)
+	result.set_color("font_hover_pressed_color", "TabLink", SLAB_INK)
+	result.set_color("font_disabled_color", "TabLink", OCHRE_DISABLED_INK)
+
+	# Filter chips (Chronicle, warband classes): sand, ink when chosen.
+	result.set_type_variation("ChipButton", "Button")
+	result.set_font_size("font_size", "ChipButton", 14)
+	result.set_stylebox("normal", "ChipButton", _flat(Color("f4ecdd"), Color(UMBER_INK, 0.55), 1, 10, 3))
+	result.set_stylebox("hover", "ChipButton", _flat(SAND_WASH, SOOT, 1, 10, 3))
+	result.set_stylebox("pressed", "ChipButton", _flat(SAND_WASH, OCHRE_RED, 2, 10, 3))
+	result.set_stylebox("hover_pressed", "ChipButton", _flat(SAND_WASH, OCHRE_RED, 2, 10, 3))
+	result.set_stylebox("disabled", "ChipButton", _flat(DISABLED_SLAB, DISABLED_SLAB, 1, 10, 3))
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "ChipButton", SLAB_INK)
+
+	# Borderless menu rows (Tribal Command links, Pause): the sand wash on hover with an ochre mark.
+	result.set_type_variation("MenuButtonRow", "Button")
+	var row_hover := _flat(SAND_WASH, OCHRE_RED, 0, 18, 6)
+	row_hover.border_width_left = 4
+	result.set_font("font", "MenuButtonRow", disp)
+	result.set_font_size("font_size", "MenuButtonRow", 19)
+	result.set_stylebox("normal", "MenuButtonRow", _flat(Color(CARD_SAND, 0.45), Color.TRANSPARENT, 0, 18, 6))
+	result.set_stylebox("hover", "MenuButtonRow", row_hover)
+	result.set_stylebox("pressed", "MenuButtonRow", row_hover)
+	result.set_stylebox("hover_pressed", "MenuButtonRow", row_hover)
+	result.set_stylebox("disabled", "MenuButtonRow", _flat(Color.TRANSPARENT, Color.TRANSPARENT, 0, 18, 6))
+	result.set_stylebox("focus", "MenuButtonRow", _outline(Color(OCHRE_RED, 0.7)))
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "MenuButtonRow", SLAB_INK)
+	result.set_color("font_disabled_color", "MenuButtonRow", OCHRE_DISABLED_INK)
+
+	# Borderless lists (Diplomacy factions): the sand wash with the ochre mark marks the chosen row.
+	result.set_type_variation("ListRow", "Button")
+	var list_chosen := _flat(SAND_WASH, OCHRE_RED, 0, 16, 7)
+	list_chosen.border_width_left = 4
+	result.set_font_size("font_size", "ListRow", 16)
+	result.set_stylebox("normal", "ListRow", _flat(Color.TRANSPARENT, Color.TRANSPARENT, 0, 16, 7))
+	result.set_stylebox("hover", "ListRow", _flat(SAND_HOVER, SAND_HOVER, 0, 16, 7))
+	result.set_stylebox("pressed", "ListRow", list_chosen)
+	result.set_stylebox("hover_pressed", "ListRow", list_chosen)
+	result.set_stylebox("disabled", "ListRow", _flat(Color.TRANSPARENT, Color.TRANSPARENT, 0, 16, 7))
+	result.set_stylebox("focus", "ListRow", _outline(Color(OCHRE_RED, 0.6)))
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "ListRow", SLAB_INK)
+
+	for kind in ["CheckBox", "CheckButton"]:
+		result.set_font("font", kind, bold)
+		for slot in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			result.set_stylebox(slot, kind, _flat(Color.TRANSPARENT, Color.TRANSPARENT, 0, 4, 4))
+		result.set_stylebox("hover", kind, _flat(SAND_HOVER, SAND_HOVER, 0, 4, 4))
+		result.set_stylebox("focus", kind, _outline(Color(OCHRE_RED, 0.6)))
+		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			result.set_color(state, kind, SLAB_INK)
+		result.set_color("font_disabled_color", kind, OCHRE_DISABLED_INK)
+	result.set_icon("checked", "CheckBox", _box_icon(true))
+	result.set_icon("unchecked", "CheckBox", _box_icon(false))
+	result.set_icon("checked", "CheckButton", _toggle_icon(true))
+	result.set_icon("unchecked", "CheckButton", _toggle_icon(false))
+
+	var trough := _flat(Color("f4ecdd"), Color(UMBER_INK, 0.6), 1, 9, 6, 3)
+	trough.border_width_top = 2
+	result.set_stylebox("normal", "LineEdit", trough)
+	result.set_stylebox("focus", "LineEdit", _outline(OCHRE_RED))
+	result.set_color("font_color", "LineEdit", SLAB_INK)
+	result.set_color("font_placeholder_color", "LineEdit", UMBER_INK)
+	result.set_color("caret_color", "LineEdit", SLAB_INK)
+	result.set_color("selection_color", "LineEdit", Color("c9ad82"))
+	result.set_stylebox("background", "ProgressBar", _flat(Color("e2d2bb"), Color("3a2a20"), 1, 0, 0, 3))
+	result.set_stylebox("fill", "ProgressBar", _flat(Color("c8984a"), Color("3a2a20"), 1, 0, 0, 3))
+	result.set_color("font_color", "ProgressBar", SLAB_INK)
+	result.set_color("font_outline_color", "ProgressBar", Color(1, 1, 1, 0))
+	var track := _flat(Color(CARD_RULE, 0.35), Color.TRANSPARENT, 0, 3, 0, 3)
+	var grab := _flat(Color(HEADING_INK, 0.55), Color.TRANSPARENT, 0, 3, 0, 3)
+	var grab_hot := _flat(OCHRE_RED, Color.TRANSPARENT, 0, 3, 0, 3)
+	for bar in ["VScrollBar", "HScrollBar"]:
+		result.set_stylebox("scroll", bar, track)
+		result.set_stylebox("scroll_focus", bar, track)
+		result.set_stylebox("grabber", bar, grab)
+		result.set_stylebox("grabber_highlight", bar, grab_hot)
+		result.set_stylebox("grabber_pressed", bar, grab_hot)
+	result.set_stylebox("slider", "HSlider", _flat(Color("e2d2bb"), Color(UMBER_INK, 0.6), 1, 0, 3, 3))
+	result.set_stylebox("grabber_area", "HSlider", _flat(OCHRE_RED, OCHRE_RUST, 1, 0, 3, 3))
+	result.set_stylebox("grabber_area_highlight", "HSlider", _flat(OCHRE_RED_HOVER, OCHRE_RUST, 1, 0, 3, 3))
+	result.set_stylebox("panel", "TabContainer", card_style(false, 14))
+	result.set_stylebox("tab_selected", "TabContainer", tab_open)
+	result.set_stylebox("tab_unselected", "TabContainer", tab_plain)
+	result.set_stylebox("tab_hovered", "TabContainer", _flat(SAND_HOVER, SAND_HOVER, 0, 10, 5, 3))
+	result.set_font("font", "TabContainer", semi)
+	result.set_font_size("font_size", "TabContainer", 18)
+	result.set_color("font_selected_color", "TabContainer", SLAB_INK)
+	result.set_color("font_unselected_color", "TabContainer", UMBER_INK)
+	result.set_color("font_hovered_color", "TabContainer", SLAB_INK)
+
+	result.set_type_variation("DisplayTitle", "Label")
+	result.set_font("font", "DisplayTitle", disp)
+	result.set_font_size("font_size", "DisplayTitle", 36)
+	result.set_color("font_color", "DisplayTitle", SLAB_INK)
+	result.set_type_variation("SectionTitle", "Label")
+	result.set_font("font", "SectionTitle", disp)
+	result.set_font_size("font_size", "SectionTitle", 20)
+	result.set_color("font_color", "SectionTitle", HEADING_INK)
+	result.set_type_variation("QuietLabel", "Label")
+	result.set_color("font_color", "QuietLabel", UMBER_INK)
+	return result

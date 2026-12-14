@@ -26,6 +26,7 @@ func refresh() -> void:
 		remove_child(child)
 		child.queue_free()
 	build_content()
+	ink_flat_buttons(self)
 	if scroll_host != null:
 		scroll_host.set_deferred("scroll_vertical", scroll_position)
 	if not restore:
@@ -52,6 +53,16 @@ func tag(button: BaseButton, key: String) -> void:
 func _card(parent: Control, edge: Color = Look.EDGE) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", Look.panel(Look.SURFACE, edge, 15))
+	card.add_theme_stylebox_override("panel", Look.card_style(edge.is_equal_approx(Look.GOLD), 15))
 	parent.add_child(card)
 	return card
+
+
+## Flat buttons draw no face, so on the slab they take ink rather than the soot buttons' bone text.
+static func ink_flat_buttons(root: Node) -> void:
+	for button: Button in root.find_children("*", "Button", true, false):
+		if not button.flat:
+			continue
+		for slot in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			if not button.has_theme_color_override(slot):
+				button.add_theme_color_override(slot, Look.SLAB_INK if slot == "font_color" else Look.OCHRE_RED)

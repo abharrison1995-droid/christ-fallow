@@ -251,7 +251,7 @@ func _show_confirmation(title: String, message: String, caption: String, action:
 	_confirmation.footer.add_child(Look.button(caption, func():
 		_close_confirmation()
 		action.call()
-	))
+	, &"PrimaryButton"))
 	cancel.grab_focus()
 
 
@@ -345,7 +345,7 @@ func _build_recruit_modal() -> void:
 	_recruit_panel.content.add_child(_recruit_subtitle)
 
 	_recruit_count_label = Look.label("Selected: 0 / 3", &"SectionTitle", 15)
-	_recruit_count_label.add_theme_color_override("font_color", Look.GOLD)
+	_recruit_count_label.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 	_recruit_panel.content.add_child(_recruit_count_label)
 
 	_recruit_list = VBoxContainer.new()
@@ -399,7 +399,7 @@ func _open_recruit_modal(target_fid: int, survivors: Array) -> void:
 			continue
 		var uid: int = int(u.get("unit_id"))
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", Look.panel(Look.SURFACE, Look.EDGE, 8, 4))
+		card.add_theme_stylebox_override("panel", Look.card_style(false, 8))
 		_recruit_list.add_child(card)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
@@ -522,17 +522,17 @@ func open_daily_report(report: Dictionary = {}) -> void:
 		_daily_report_auto_cb.set_pressed_no_signal(bool(Preferences.get_value("auto_daily_report")))
 
 	var forecast := Look.label("Dawn of Day %d  ·  %s  ·  Weather: %s" % [GameState.day_count, GameState.get_season_name(), GameState.get_weather_name()], &"SectionTitle", 16)
-	forecast.add_theme_color_override("font_color", Look.GOLD)
+	forecast.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 	_daily_report_box.add_child(forecast)
 
 	if GameState.is_festival_day():
 		var festival_card := PanelContainer.new()
-		festival_card.add_theme_stylebox_override("panel", Look.panel(Look.SURFACE, Look.GOLD, 12))
+		festival_card.add_theme_stylebox_override("panel", Look.card_style(true, 12))
 		_daily_report_box.add_child(festival_card)
 		var festival_text := VBoxContainer.new()
 		festival_card.add_child(festival_text)
 		var festival_title := Look.label(GameState.festival_name(), &"SectionTitle", 18)
-		festival_title.add_theme_color_override("font_color", Look.GOLD)
+		festival_title.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 		festival_text.add_child(festival_title)
 		var announcement := "Your tribe gathers at the hearth for a day of rest and celebration."
 		var host := GameState.festival_host()
@@ -544,7 +544,7 @@ func open_daily_report(report: Dictionary = {}) -> void:
 			announcement += " The tribe will lead the rite. Consecrate an Elder Shaman to unlock its full blessing."
 		var festival_detail := Look.label(announcement, &"QuietLabel", 14)
 		festival_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		festival_detail.add_theme_color_override("font_color", Look.BONE)
+		festival_detail.add_theme_color_override("font_color", Look.ink(Look.BONE))
 		festival_text.add_child(festival_detail)
 
 	if r.is_empty():
@@ -560,7 +560,7 @@ func open_daily_report(report: Dictionary = {}) -> void:
 
 		var eco: Dictionary = r.get("economy", {})
 		var eco_card := PanelContainer.new()
-		eco_card.add_theme_stylebox_override("panel", Look.panel(Look.SURFACE, Look.EDGE, 10, 4))
+		eco_card.add_theme_stylebox_override("panel", Look.card_style(false, 10))
 		_daily_report_box.add_child(eco_card)
 		var evb := VBoxContainer.new()
 		evb.add_theme_constant_override("separation", 4)
@@ -575,9 +575,9 @@ func open_daily_report(report: Dictionary = {}) -> void:
 				continue
 			var line := Look.label("%s:  +%.0f produced  /  -%.0f used  (Net %+.0f)" % [str(rk).capitalize(), prod, cons, net], &"QuietLabel", 13)
 			if net < 0.0:
-				line.add_theme_color_override("font_color", Look.DANGER)
+				line.add_theme_color_override("font_color", Look.ink(Look.DANGER))
 			elif net > 0.0:
-				line.add_theme_color_override("font_color", Color(0.55, 0.86, 0.62))
+				line.add_theme_color_override("font_color", Look.ink(Color(0.55, 0.86, 0.62)))
 			evb.add_child(line)
 
 		var evs: Array = r.get("events", [])
@@ -678,7 +678,7 @@ func _show_results(title: String, reason: String, color: Color) -> void:
 	_conquest_panel.hide()
 	cover_requested.emit()
 	_endgame_panel.title_label.text = title
-	_endgame_panel.title_label.modulate = color
+	_endgame_panel.title_label.add_theme_color_override("font_color", Look.ink(color))
 	_endgame_body.text = reason
 	_endgame_panel.show()
 	_results_action.grab_focus()

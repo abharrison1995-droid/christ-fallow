@@ -47,7 +47,7 @@ func build_content() -> void:
 	top_row.add_child(lvl_lbl)
 
 	var sp_lbl := Look.label("Skill Points: %d" % sp, &"SectionTitle", 20)
-	sp_lbl.add_theme_color_override("font_color", Look.GOLD if sp > 0 else Look.MUTED)
+	sp_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD if sp > 0 else Look.MUTED))
 	top_row.add_child(sp_lbl)
 
 	var bonus_lbl := Look.label(
@@ -82,6 +82,7 @@ func build_content() -> void:
 			refresh()
 		)
 		tab_btn.toggle_mode = true
+		tab_btn.theme_type_variation = &"ChipButton"
 		tab_btn.button_pressed = _branch_filter == bkey
 		tag(tab_btn, "branch:" + bkey)
 		tabs.add_child(tab_btn)
@@ -136,7 +137,7 @@ func _add_perk_card(parent: Control, f0: Dictionary, perk_id: String, def: Dicti
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(name_lbl)
 	var rank_lbl := Look.label("Rank %d/%d" % [cur_rank, max_rank], &"QuietLabel", 14)
-	rank_lbl.add_theme_color_override("font_color", Look.MOSS if cur_rank >= max_rank else (Look.GOLD if cur_rank > 0 else Look.MUTED))
+	rank_lbl.add_theme_color_override("font_color", Look.ink(Look.MOSS if cur_rank >= max_rank else (Look.GOLD if cur_rank > 0 else Look.MUTED)))
 	hdr.add_child(rank_lbl)
 
 	var req_parts := PackedStringArray()

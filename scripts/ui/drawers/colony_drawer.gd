@@ -56,7 +56,7 @@ func has_tutorial_role_highlight() -> bool:
 
 func _get_role_highlight_style() -> StyleBoxFlat:
 	if _role_highlight_style == null:
-		_role_highlight_style = Look.panel(Color("3d3320"), Look.GOLD, 6, 4)
+		_role_highlight_style = Look.panel(Look.OCHRE_RED, Look.SOOT, 6, 4)
 		_role_highlight_style.set_border_width_all(2)
 		_role_highlight_style.content_margin_left = 11
 		_role_highlight_style.content_margin_right = 11
@@ -116,6 +116,7 @@ func build_content() -> void:
 		var select := Button.new()
 		select.text = sec_name
 		select.toggle_mode = true
+		select.theme_type_variation = &"TabLink"
 		select.button_pressed = _section == sec_name
 		select.pressed.connect(func():
 			select.release_focus()
@@ -126,7 +127,7 @@ func build_content() -> void:
 
 	if _tutorial_role_target >= 0 and not is_instance_valid(_weapon_bench):
 		var guide_lbl := Look.label("Guide: Assign a villager to Builder / Crafter (Roster dropdown or Workforce [+]) to construct buildings.", &"QuietLabel", 13)
-		guide_lbl.add_theme_color_override("font_color", Look.GOLD)
+		guide_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 		guide_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		self.add_child(guide_lbl)
 
@@ -274,7 +275,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 
 	if not at_bench and not has_pit:
 		var pit_lbl := Look.label("Use [%s] at a Weapon Bench for starter gear. Build a Crafting Pit to queue gear and advance tiers." % Preferences.keybind_text("interact"), &"QuietLabel", 14)
-		pit_lbl.modulate = Look.GOLD
+		pit_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 		pit_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cvb.add_child(pit_lbl)
 
@@ -328,7 +329,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 			info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			info_lbl.text = "%s (T%d · Stock: %d)\n%s" % [str(rec["name"]), min_tier, stock_cnt, bonus_txt]
 			if cur_tier < min_tier:
-				info_lbl.add_theme_color_override("font_color", Look.MUTED)
+				info_lbl.add_theme_color_override("font_color", Look.ink(Look.MUTED))
 			row_box.add_child(info_lbl)
 
 			var cbtn := Button.new()
@@ -355,7 +356,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	var q_arr: Array = f0.get("craft_queue", [])
 	_queue_label.text = _format_queue_text(q_arr)
 	_queue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_queue_label.add_theme_color_override("font_color", Color(0.75, 0.88, 0.95))
+	_queue_label.add_theme_color_override("font_color", Look.ink(Color(0.75, 0.88, 0.95)))
 	cvb.add_child(_queue_label)
 
 	var cap_count: int = int(f0.get("captured_cavemen", 0))
@@ -451,7 +452,6 @@ func _populate_colony_alloc_card(units: Array) -> void:
 	var alloc_hdr := Label.new()
 	alloc_hdr.text = "Adult workers and warriors"
 	alloc_hdr.theme_type_variation = &"SectionTitle"
-	alloc_hdr.add_theme_color_override("font_color", Color(1.0, 0.86, 0.44))
 	alloc_vb.add_child(alloc_hdr)
 
 	var alloc_grid := GridContainer.new()
@@ -485,7 +485,7 @@ func _populate_colony_alloc_card(units: Array) -> void:
 		var wc_val: int = int(spec["wc"])
 		var is_guided_role: bool = (_tutorial_role_target >= 0 and r_val == _tutorial_role_target and wc_val == -1)
 		if is_guided_role:
-			lbl.add_theme_color_override("font_color", Look.GOLD)
+			lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 		cell.add_child(lbl)
 
 		for step in [[-1, "-"], [1, "+"]]:
@@ -495,8 +495,8 @@ func _populate_colony_alloc_card(units: Array) -> void:
 			b.custom_minimum_size = Vector2(28, 0)
 			if is_guided_role and delta_v == 1:
 				b.add_theme_stylebox_override("normal", _get_role_highlight_style())
-				b.add_theme_color_override("font_color", Look.GOLD)
-				b.add_theme_color_override("font_focus_color", Look.GOLD)
+				b.add_theme_color_override("font_color", Look.BONE_INK)
+				b.add_theme_color_override("font_focus_color", Look.BONE_INK)
 				_highlighted_role_controls += 1
 			b.pressed.connect(func():
 				b.release_focus()
@@ -605,8 +605,8 @@ func _populate_colony_roster(units: Array) -> void:
 			role_opt.selected = role_opt.get_item_index(u.role)
 			if _tutorial_role_target >= 0:
 				role_opt.add_theme_stylebox_override("normal", _get_role_highlight_style())
-				role_opt.add_theme_color_override("font_color", Look.GOLD)
-				role_opt.add_theme_color_override("font_focus_color", Look.GOLD)
+				role_opt.add_theme_color_override("font_color", Look.ink(Look.GOLD))
+				role_opt.add_theme_color_override("font_focus_color", Look.ink(Look.GOLD))
 				role_opt.tooltip_text = "Guide: Select Builder / Crafter"
 				_highlighted_role_controls += 1
 			role_opt.item_selected.connect(func(idx: int):

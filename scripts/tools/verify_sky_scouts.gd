@@ -229,7 +229,7 @@ func _verify_order(field: Vector3) -> void:
 	bird.hp = bird.max_hp * 0.4
 	far.is_wounded = true
 	_click_map(target)
-	_check(_map.visible and _map._controls.modulate == _map.Look.DANGER and "too hurt" in _map._controls.text and _map.waypoint == waypoint,
+	_check(_map.visible and _map._controls.modulate == _map.Look.OCHRE_RED and "too hurt" in _map._controls.text and _map.waypoint == waypoint,
 		"The World Map names the reason and stays open")
 	bird.hp = bird.max_hp
 	far.is_wounded = false

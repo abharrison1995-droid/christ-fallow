@@ -83,6 +83,8 @@ func build_content() -> void:
 		)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.toggle_mode = true
+		button.theme_type_variation = &"ListRow"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.button_pressed = target == _selected_faction
 		tag(button, "faction:%d" % target)
 		list.add_child(button)
@@ -91,8 +93,9 @@ func build_content() -> void:
 		var highlighted := target == _highlighted_faction
 		var card := _card(columns, Look.GOLD if highlighted else col.darkened(0.2))
 		if highlighted:
-			var style := Look.panel(Look.SURFACE, Look.GOLD, 15)
+			var style := Look.card_style(true, 15)
 			style.set_border_width_all(2)
+			style.border_width_left = 4
 			card.add_theme_stylebox_override("panel", style)
 
 		var vb := VBoxContainer.new()
@@ -109,7 +112,7 @@ func build_content() -> void:
 		var title_lbl := Label.new()
 		title_lbl.text = fdata["name"]
 		title_lbl.theme_type_variation = &"SectionTitle"
-		title_lbl.add_theme_color_override("font_color", col.lightened(0.25))
+		title_lbl.add_theme_color_override("font_color", Look.ink(col.lightened(0.25)))
 		vb.add_child(title_lbl)
 		var relation := Look.label("%s   ·   Opinion %+d" % [state_str, opinion])
 		vb.add_child(relation)
@@ -213,7 +216,7 @@ func _add_diplomacy_actions(vb: VBoxContainer, target_id: int, fdata: Dictionary
 		var rate: float = float(vrec.get("tribute_rate", 0.20))
 		var band: String = VassalageRules.loyalty_band(loy)
 		var v_lbl := Look.label("Vassal Loyalty: %.0f%% (%s)   ·   Production Tribute: %d%%" % [loy, band, roundi(rate * 100.0)])
-		v_lbl.add_theme_color_override("font_color", Look.DANGER if loy < 30.0 else (Look.GOLD if loy < 60.0 else Look.MOSS))
+		v_lbl.add_theme_color_override("font_color", Look.ink(Look.DANGER if loy < 30.0 else (Look.GOLD if loy < 60.0 else Look.MOSS)))
 		vb.add_child(v_lbl)
 		var rate_row := HBoxContainer.new()
 		rate_row.add_theme_constant_override("separation", 8)
@@ -236,7 +239,7 @@ func _add_diplomacy_actions(vb: VBoxContainer, target_id: int, fdata: Dictionary
 		rate_row.add_child(inc_b)
 		if bool(vrec.get("ultimatum_pending", false)):
 			var ult_lbl := Look.label("INDEPENDENCE ULTIMATUM PENDING — Choose your response:", &"SectionTitle", 15)
-			ult_lbl.add_theme_color_override("font_color", Look.DANGER)
+			ult_lbl.add_theme_color_override("font_color", Look.ink(Look.DANGER))
 			vb.add_child(ult_lbl)
 			var ult_row := GridContainer.new()
 			ult_row.columns = 2
@@ -302,13 +305,13 @@ func _add_diplomacy_actions(vb: VBoxContainer, target_id: int, fdata: Dictionary
 		var ready_enemy_id: int = _find_war_enemy(target_id)
 		if _raid_feedback_fid == target_id and not _raid_feedback_text.is_empty():
 			raid_feedback_lbl.text = _raid_feedback_text
-			raid_feedback_lbl.modulate = _raid_feedback_color
+			raid_feedback_lbl.add_theme_color_override("font_color", Look.ink(_raid_feedback_color))
 		elif ready_enemy_id > 0:
 			raid_feedback_lbl.text = "War target ready: %s." % str(GameState.factions[ready_enemy_id]["name"])
-			raid_feedback_lbl.modulate = Look.MUTED
+			raid_feedback_lbl.add_theme_color_override("font_color", Look.ink(Look.MUTED))
 		else:
 			raid_feedback_lbl.text = "You are not currently at war with any rival tribe."
-			raid_feedback_lbl.modulate = Look.MUTED
+			raid_feedback_lbl.add_theme_color_override("font_color", Look.ink(Look.MUTED))
 
 		var call_b := Button.new()
 		call_b.text = "Call Ally to Raid War Enemies"
@@ -321,7 +324,7 @@ func _add_diplomacy_actions(vb: VBoxContainer, target_id: int, fdata: Dictionary
 				_raid_feedback_color = Look.MOSS
 				if is_instance_valid(raid_feedback_lbl):
 					raid_feedback_lbl.text = _raid_feedback_text
-					raid_feedback_lbl.modulate = _raid_feedback_color
+					raid_feedback_lbl.add_theme_color_override("font_color", Look.ink(_raid_feedback_color))
 				if GameState.combat_command_system:
 					GameState.combat_command_system.call_ally_to_war(target_id, enemy_id)
 			else:
@@ -330,7 +333,7 @@ func _add_diplomacy_actions(vb: VBoxContainer, target_id: int, fdata: Dictionary
 				_raid_feedback_color = Look.GOLD
 				if is_instance_valid(raid_feedback_lbl):
 					raid_feedback_lbl.text = _raid_feedback_text
-					raid_feedback_lbl.modulate = _raid_feedback_color
+					raid_feedback_lbl.add_theme_color_override("font_color", Look.ink(_raid_feedback_color))
 				GameState.push_log(_raid_feedback_text, "info")
 		)
 		tag(call_b, "call")

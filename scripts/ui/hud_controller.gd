@@ -4,6 +4,7 @@ const Data = preload("res://scripts/core/game_data.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const HUDPanels = preload("res://scripts/ui/hud_panels.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
+const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const CampaignOverlays = preload("res://scripts/ui/campaign_overlays.gd")
 const Inspector = preload("res://scripts/ui/unit_inspector.gd")
@@ -120,9 +121,20 @@ var _javelin_label: Label
 var _mobility_label: Label
 
 var _build_hidden: Array[Control] = []
+## HUD panels a modal (Pause, Settings, dialogue, report, Conquest, results) hid; owner decision 3 (Job 36).
+var _modal_hidden: Array[Control] = []
+var _modal_focus := false
 var _drawer_panel: PanelContainer = null
 var _drawer_title: Label = null
 var _drawer_content: VBoxContainer = null
+## The Build skin's header pieces (build_skin.gd); hidden while any other drawer is open.
+var _drawer_mark: TextureRect = null
+var _drawer_subtitle: Label = null
+var _drawer_rule: TextureRect = null
+var _drawer_separator: HSeparator = null
+var _drawer_panel_style: StyleBox = null
+## Set by the Build layout: the preview stage height that keeps Place in view at the current panel height.
+var _build_stage_height: float = 214.0
 var _active_tab: String = ""
 
 var _ui_refresh_timer: float = 0.0
@@ -206,7 +218,7 @@ func _ready() -> void:
 
 
 func _align_build_alert() -> void:
-	if _active_tab == "BUILD":
+	if not _active_tab.is_empty():
 		_align_upper_hud.call_deferred()
 
 
@@ -487,12 +499,9 @@ func get_waypoint_beacon() -> Node3D:
 
 
 func get_radar_widget() -> Control:
-	if not is_instance_valid(_minimap_panel) or _minimap_panel.get_child_count() == 0:
+	if not is_instance_valid(_minimap_panel):
 		return null
-	var stack: Node = _minimap_panel.get_child(0)
-	if stack.get_child_count() < 2:
-		return null
-	return stack.get_child(1) as Control
+	return _minimap_panel.find_child("RadarWidget", true, false) as Control
 
 
 func sync_auto_travel_state(active: bool) -> void:
@@ -533,11 +542,7 @@ func _on_world_map_diplomacy_requested(faction_id: int) -> void:
 	if _drawer_panel.visible and _active_tab != "DIPLOMACY":
 		close_drawer()
 	if not _drawer_panel.visible:
-		_active_tab = "DIPLOMACY"
-		_align_upper_hud()
-		_drawer_panel.show()
-		for key in _drawer_links:
-			(_drawer_links[key] as Button).set_pressed_no_signal(key == _active_tab)
+		_begin_drawer("DIPLOMACY")
 	var drawer := _get_or_create_drawer("DIPLOMACY")
 	_drawer_title.text = drawer.title
 	drawer.show()
@@ -642,11 +647,7 @@ func _open_colony_section(section_name: String, weapon_bench: Node3D = null) -> 
 	if not _drawer_panel.visible or _active_tab != "COLONY":
 		if _drawer_panel.visible:
 			close_drawer()
-		_active_tab = "COLONY"
-		_align_upper_hud()
-		_drawer_panel.show()
-		for key in _drawer_links:
-			(_drawer_links[key] as Button).set_pressed_no_signal(key == _active_tab)
+		_begin_drawer("COLONY")
 	var drawer := _get_or_create_drawer("COLONY")
 	_drawer_title.text = drawer.title
 	drawer.show()
@@ -660,6 +661,7 @@ func _open_colony_section(section_name: String, weapon_bench: Node3D = null) -> 
 
 
 func _process(delta: float) -> void:
+	_sync_modal_focus()
 	if _raid_banner_timer > 0.0:
 		_raid_banner_timer -= delta
 		if _raid_banner_timer <= 0.0:
@@ -948,11 +950,7 @@ func toggle_drawer(tab_key: String) -> void:
 		return
 	_close_inspector()
 	close_drawer()
-	_active_tab = tab_key
-	if tab_key == "BUILD":
-		_set_build_focus(true)
-	_align_upper_hud()
-	_drawer_panel.show()
+	_begin_drawer(tab_key)
 	_refresh_open_drawer()
 	_drawer_scroll.set_deferred("scroll_vertical", 0)
 	for key in _drawer_links:
@@ -962,7 +960,47 @@ func toggle_drawer(tab_key: String) -> void:
 		_update_tutorial_and_banners()
 
 
-## The top bar, raid strip and boss health stay live while choosing a blueprint.
+## Opens the drawer panel on tab_key after any other drawer has closed. Every opener comes through here.
+func _begin_drawer(tab_key: String) -> void:
+	_active_tab = tab_key
+	# Every drawer is a full panel on the slab: the radar, event log, guide and Chieftain panel step aside.
+	BuildSkin.skin_host(self, true)
+	_drawer_subtitle.text = str(BuildSkin.SUBTITLES.get(tab_key, ""))
+	_set_build_focus(true)
+	_align_upper_hud()
+	_drawer_panel.show()
+	for key in _drawer_links:
+		(_drawer_links[key] as Button).set_pressed_no_signal(key == _active_tab)
+
+
+## True while a drawer or a modal fills the screen, so the radar, log, guide and Chieftain panel stay hidden.
+func full_panel_open() -> bool:
+	return not _active_tab.is_empty() or _modal_focus
+
+
+## A modal over the world hides the rest of the HUD like a drawer does; the top strips and urgent alerts stay.
+func _sync_modal_focus() -> void:
+	var want: bool = is_instance_valid(_overlays) and _overlays.blocks_world_input()
+	if want == _modal_focus:
+		return
+	_modal_focus = want
+	if want:
+		for panel in [_objective_panel, _minimap_panel, _event_panel, _squad_bar, _status_pills_bar, _stockpile_toggle_btn, _tutorial_panel, _build_banner, _waypoint_pill]:
+			if is_instance_valid(panel) and panel.visible:
+				_modal_hidden.append(panel)
+				panel.hide()
+		return
+	for panel in _modal_hidden:
+		if is_instance_valid(panel) and panel != _tutorial_panel and panel != _build_banner and panel != _waypoint_pill:
+			panel.visible = _top_bar.visible
+	_modal_hidden.clear()
+	if GameState.game_active:
+		_update_tutorial_and_banners()
+	HUDPanels.sync_waypoint_hud(self)
+	_align_upper_hud()
+
+
+## The top bar, raid strip and boss health stay live while a drawer is open.
 func _set_build_focus(active: bool) -> void:
 	if active:
 		for panel in [_objective_panel, _minimap_panel, _event_panel, _squad_bar, _status_pills_bar, _stockpile_toggle_btn]:
@@ -995,9 +1033,10 @@ func close_drawer() -> void:
 		view.hide()
 	for button in _drawer_links.values():
 		button.set_pressed_no_signal(false)
-	var was_build := _active_tab == "BUILD"
+	var was_open := not _active_tab.is_empty()
 	_active_tab = ""
-	if was_build:
+	if was_open:
+		BuildSkin.skin_host(self, false)
 		_set_build_focus(false)
 	if GameState.game_active:
 		AwakeningGuide.advance(GameState)
@@ -1147,7 +1186,7 @@ func _on_notification_pushed(message: String, severity: String) -> void:
 	_latest_event.text = message
 	_latest_event.tooltip_text = message
 	_event_fade_timer = 7.0
-	_log_box.push_color(color)
+	_log_box.push_color(HUDPanels.OchreHud.log_ink(color))
 	_log_box.add_text(message)
 	_log_box.pop()
 	_log_box.newline()

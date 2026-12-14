@@ -6,6 +6,8 @@ const Cartography = preload("res://scripts/ui/hide_map_renderer.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 
 const DEFAULT_RANGE_M := 150.0
+## The HUD radar sits inside the bone compass ring, which carries the rim and the cardinal letters.
+var bone_bezel := false
 const CLOSE_RANGE_M := 80.0
 const FACTION_TAGS := {
 	0: "YOU",
@@ -386,6 +388,8 @@ func _draw() -> void:
 			_draw_edge_arrow(font, focus, home_pos, Cartography.CLAY, "H")
 
 	# 11. Circular obsidian corner mask, bronze compass bezel, and cardinal labels.
+	if bone_bezel:
+		return
 	_draw_circle_corner_mask(center, compass_radius)
 	draw_arc(center, compass_radius, 0.0, TAU, 64, Look.EDGE, 2.5, true)
 	draw_arc(center, maxf(2.0, compass_radius - 2.2), 0.0, TAU, 64, Color(0.91, 0.61, 0.31, 0.42), 1.0, true)

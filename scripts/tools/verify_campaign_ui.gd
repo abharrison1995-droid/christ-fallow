@@ -347,8 +347,10 @@ func run() -> void:
 	press(hud._drawer_content, "Arena")
 	await frames()
 	var arena_rect: Rect2 = hud._drawer_panel.get_global_rect()
-	check(button_in(hud._drawer_content, "Start Arena Bout") != null and not arena_rect.intersects(hud._minimap_panel.get_global_rect())
-		and not arena_rect.intersects(hud._squad_bar.get_global_rect()), "Arena drawer and start control fit between Valley Radar and the squad bar")
+	# An open drawer hides the radar and squad bar (owner decision 3), so the drawer must only clear those still shown.
+	check(button_in(hud._drawer_content, "Start Arena Bout") != null
+		and not hud._minimap_panel.is_visible_in_tree() and not hud._squad_bar.is_visible_in_tree()
+		and hud._drawer_panel.get_global_rect().end.y <= hud.get_viewport_rect().size.y, "Arena drawer hides Valley Radar and the squad bar and fits on screen")
 	key(KEY_ESCAPE)
 	await frames()
 	hud.inspect_unit(child)

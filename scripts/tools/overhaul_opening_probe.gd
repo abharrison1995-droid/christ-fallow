@@ -25,7 +25,11 @@ static func place_and_build(state: Node, kind: String, site: Vector3) -> Node:
 	for building in state.get_faction_buildings(0, kind, false):
 		if building in previous:
 			continue
-		_place_leader(state, building.global_position + Vector3.BACK * 1.8)
+		# The Weapon Crafting Station takes [E] first within reach, so stand on a side clear of it.
+		for side: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]:
+			_place_leader(state, building.global_position + side * 1.8)
+			if state.nearby_weapon_bench(state.get_faction_leader(0)) == null:
+				break
 		for _interaction in range(10):
 			if building.is_constructed:
 				return building

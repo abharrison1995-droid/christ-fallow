@@ -56,7 +56,7 @@ static func _populate_arena_card(drawer: VBoxContainer, _f0: Dictionary) -> void
 
 		var status_txt := lock_reason if not lock_reason.is_empty() else "Unlocked — Ready to construct in [B] Build (24 Wood · 20 Stone · 8 Bone)."
 		var status_lbl := Look.label(status_txt, &"QuietLabel", 14)
-		status_lbl.add_theme_color_override("font_color", Look.GOLD if lock_reason.is_empty() else Look.MUTED)
+		status_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD if lock_reason.is_empty() else Look.MUTED))
 		status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(status_lbl)
 
@@ -123,6 +123,7 @@ static func _populate_arena_card(drawer: VBoxContainer, _f0: Dictionary) -> void
 		var m_btn := Button.new()
 		m_btn.text = str(mode_spec[1])
 		m_btn.toggle_mode = true
+		m_btn.theme_type_variation = &"ChipButton"
 		m_btn.button_pressed = (drawer._arena_mode == m_key)
 		m_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		m_btn.pressed.connect(func():
@@ -262,12 +263,12 @@ static func _populate_arena_card(drawer: VBoxContainer, _f0: Dictionary) -> void
 		if is_instance_valid(leader) and leader.get("is_dead") != true:
 			drawer._arena_leader_lbl.text = _format_arena_fighter_line(leader, true)
 			if _is_unit_ooc(leader):
-				drawer._arena_leader_lbl.add_theme_color_override("font_color", Look.DANGER)
+				drawer._arena_leader_lbl.add_theme_color_override("font_color", Look.ink(Look.DANGER))
 			else:
-				drawer._arena_leader_lbl.add_theme_color_override("font_color", Look.GOLD)
+				drawer._arena_leader_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 		else:
 			drawer._arena_leader_lbl.text = "No living Chieftain available."
-			drawer._arena_leader_lbl.add_theme_color_override("font_color", Look.DANGER)
+			drawer._arena_leader_lbl.add_theme_color_override("font_color", Look.ink(Look.DANGER))
 		roster_vb.add_child(drawer._arena_leader_lbl)
 
 	var eligible: Array = _get_eligible_arena_fighters()
@@ -293,6 +294,7 @@ static func _populate_arena_card(drawer: VBoxContainer, _f0: Dictionary) -> void
 			var is_sel: bool = (not is_ooc) and drawer._arena_fighter_ids.has(uid)
 			var f_btn := Button.new()
 			f_btn.toggle_mode = true
+			f_btn.theme_type_variation = &"ChipButton"
 			f_btn.button_pressed = is_sel
 			if is_ooc:
 				f_btn.text = "Out of Commission (%ds)" % maxi(1, int(ceilf(rec_rem))) if rec_rem > 0.0 else "Out of Commission"
@@ -410,16 +412,16 @@ static func _update_arena_live_labels(drawer: VBoxContainer, status: Dictionary,
 	if is_instance_valid(drawer._arena_status_lbl):
 		if is_active:
 			drawer._arena_status_lbl.text = "Bout in progress."
-			drawer._arena_status_lbl.add_theme_color_override("font_color", Look.GOLD)
+			drawer._arena_status_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 		elif cd > 0.0:
 			drawer._arena_status_lbl.text = "Cooldown: %ds" % maxi(1, int(ceilf(cd)))
-			drawer._arena_status_lbl.add_theme_color_override("font_color", Look.DANGER)
+			drawer._arena_status_lbl.add_theme_color_override("font_color", Look.ink(Look.DANGER))
 		elif can_start:
 			drawer._arena_status_lbl.text = "Ready to fight."
-			drawer._arena_status_lbl.add_theme_color_override("font_color", Look.MOSS)
+			drawer._arena_status_lbl.add_theme_color_override("font_color", Look.ink(Look.MOSS))
 		else:
 			drawer._arena_status_lbl.text = reason
-			drawer._arena_status_lbl.add_theme_color_override("font_color", Look.DANGER)
+			drawer._arena_status_lbl.add_theme_color_override("font_color", Look.ink(Look.DANGER))
 	if is_instance_valid(drawer._arena_start_btn):
 		drawer._arena_start_btn.disabled = not can_start
 	if is_instance_valid(drawer._arena_live_lbl):

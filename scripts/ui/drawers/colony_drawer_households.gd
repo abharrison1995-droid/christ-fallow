@@ -59,7 +59,7 @@ static func populate(drawer: Control, units: Array) -> void:
 		var bed_info := " · %d/%d Beds" % [int(g["beds_used"]), int(g["beds_max"])] if is_hut else " · %d Member%s" % [members.size(), "" if members.size() == 1 else "s"]
 
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", Look.panel(Color("1c1814"), Look.EDGE, 10, 4))
+		card.add_theme_stylebox_override("panel", Look.card_style(false, 10))
 		drawer.add_child(card)
 
 		var cvb := VBoxContainer.new()
@@ -92,9 +92,7 @@ static func populate(drawer: Control, units: Array) -> void:
 static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -> PanelContainer:
 	var tile := PanelContainer.new()
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var bg := Color("2e261c") if is_selected else Color("241f1a")
-	var border := Look.GOLD if is_selected else Look.EDGE
-	tile.add_theme_stylebox_override("panel", Look.panel(bg, border, 7, 4))
+	tile.add_theme_stylebox_override("panel", Look.card_style(is_selected, 7))
 
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 8)
@@ -123,9 +121,9 @@ static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -
 	name_btn.flat = true
 	name_btn.add_theme_font_size_override("font_size", 14)
 	var name_color: Color = Look.GOLD if is_selected or unit.get("is_leader") == true else Look.BONE
-	name_btn.add_theme_color_override("font_color", name_color)
-	name_btn.add_theme_color_override("font_hover_color", Look.GOLD)
-	name_btn.add_theme_color_override("font_focus_color", Look.GOLD)
+	name_btn.add_theme_color_override("font_color", Look.ink(name_color))
+	name_btn.add_theme_color_override("font_hover_color", Look.ink(Look.GOLD))
+	name_btn.add_theme_color_override("font_focus_color", Look.ink(Look.GOLD))
 	name_btn.pressed.connect(func():
 		name_btn.release_focus()
 		drawer._selected_profile_unit_id = uid
@@ -145,7 +143,7 @@ static func _build_member_tile(drawer: Control, unit: Node, is_selected: bool) -
 
 static func _build_profile_card(drawer: Control, unit: Node, all_units: Array) -> void:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", Look.panel(Color("262018"), Look.GOLD, 12, 5))
+	card.add_theme_stylebox_override("panel", Look.card_style(true, 12))
 	drawer.add_child(card)
 
 	var vb := VBoxContainer.new()

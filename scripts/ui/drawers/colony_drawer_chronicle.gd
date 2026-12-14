@@ -40,7 +40,7 @@ static func populate(drawer: VBoxContainer) -> void:
 
 	var season_weather := "Day %d  ·  %s  ·  %s" % [GameState.day_count, GameState.get_season_name(), GameState.get_weather_name()]
 	var sw_lbl := Look.label(season_weather, &"QuietLabel", 13)
-	sw_lbl.add_theme_color_override("font_color", Look.GOLD)
+	sw_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 	tvb.add_child(sw_lbl)
 
 	var summary_lbl := Look.label(GameState.daily_report.format_summary(), &"QuietLabel", 13)
@@ -59,6 +59,7 @@ static func populate(drawer: VBoxContainer) -> void:
 			drawer.refresh()
 		)
 		chip.toggle_mode = true
+		chip.theme_type_variation = &"ChipButton"
 		chip.button_pressed = (filter_key == fk)
 		chip.add_theme_font_size_override("font_size", 12)
 		f_row.add_child(chip)
@@ -89,13 +90,13 @@ static func populate(drawer: VBoxContainer) -> void:
 
 		var day_lbl := Look.label("Day %d" % int(e.get("day", 1)), &"QuietLabel", 12)
 		day_lbl.custom_minimum_size.x = 58
-		day_lbl.add_theme_color_override("font_color", Look.GOLD)
+		day_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 		row.add_child(day_lbl)
 
 		var kind_str: String = str(e.get("kind", "event")).to_upper()
 		var kind_lbl := Look.label("[%s]" % kind_str, &"QuietLabel", 12)
 		kind_lbl.custom_minimum_size.x = 104
-		kind_lbl.add_theme_color_override("font_color", _kind_color(str(e.get("kind", ""))))
+		kind_lbl.add_theme_color_override("font_color", Look.ink(_kind_color(str(e.get("kind", "")))))
 		row.add_child(kind_lbl)
 
 		var text_lbl := Look.label(str(e.get("summary", "")), &"QuietLabel", 13)

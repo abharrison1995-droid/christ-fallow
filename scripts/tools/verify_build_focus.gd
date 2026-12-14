@@ -34,8 +34,8 @@ func run() -> void:
 			var shortage: Label = view.find_child("Shortage", true, false)
 			var preview: Node = view.find_child("BuildingPreview", true, false)
 			check(preview.size.y >= 200 and preview._model != null, "Larger 3D model preview")
-			check(place.get_theme_stylebox("normal") is StyleBoxFlat and place.theme_type_variation == &"PrimaryButton",
-				"Place uses the shared primary button")
+			check(place.get_theme_stylebox("normal") is StyleBoxTexture and place.theme_type_variation == &"PrimaryButton",
+				"Place uses the Ochre & Bone red ochre button")
 			var catalogue: ScrollContainer = view.find_children("*", "ScrollContainer", true, false)[0]
 			var last: Control = null
 			for item: Control in catalogue.get_child(0).get_children():
