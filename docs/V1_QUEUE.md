@@ -5,7 +5,8 @@
 > - **Job 30 board and pins** (`9ef8166`): the [refreshed board](design/job30/crown_ridges_job30.html), the four owner-approved route pins and the [A4 handoff](design/job30/A4-handoff.md), plus the [A4 camp 0 review kit](reviews/a4-camp-0/).
 > - **First slices of Jobs 32, 33 and 36,** merged from the Codex branches (`2383572`, `a96e240`). Job 32: EmberChief and one Brine recruit behind `--ember-brine --brine-id=<id>`. Job 33: the A4 hearth billet and forked hide at camp 0, the Chieftain facing camp on emergence, and the exit yew fading when it blocks the chase camera. Job 36: the Build menu (larger preview over the ritual ring, exact shortages beside a disabled Place, HUD focus while it is open).
 > - **Merge evidence (Windows Forward+):** `verify_ember_brine` and `verify_build_focus` pass; opening cavern 293, player gathering 90, solid props 51, cave threshold 194, campaign save 416, campaign UI at both scales, world systems 277, chieftain look 565, tribal uniform 185, skinned lineages, GLB assets 687, Custom Battles 175. `verify_world_prompts` failed 16/63 once in three merged runs as a cascade after the Weapon Bench drawer step; the other two runs, each branch alone and the base all pass 63.
-> - **Next:** the owner reviews the Build menu and the Ember and Brine pilot; the rest of Job 33 (route dressing and Glassfin) and the incoming asset packs 05–08.
+> - **14 Dec:** Jobs 30, 33 (route dressing), 34 and 35 are committed and pushed (`eda32a1`).
+> - **Next:** the owner answers the six [owner decisions](reviews/OWNER_DECISIONS_14_DEC.md): Build menu, EmberChief and Brine, Glassfin, the Wild Banks and Stone Divide colours, pack step 5 and the battle caps.
 >
 > **Status (12 Dec 2026):**
 > - **Committed and pushed:** Job 18 (`88fe41f`), Job 27 K0 (`3edb190`) and Job 28 (`31ed7a3`). K0 is a switchable trial that waits for the owner's verdict in [Session 11](PLAYTESTS.md#11-combat-feel-k0) ([review](reviews/JOB_27_K0_REVIEW.md)).
