@@ -34,6 +34,15 @@ func run() -> void:
 			var shortage: Label = view.find_child("Shortage", true, false)
 			var preview: Node = view.find_child("BuildingPreview", true, false)
 			check(preview.size.y >= 200 and preview._model != null, "Larger 3D model preview")
+			check(place.get_theme_stylebox("normal") is StyleBoxFlat and place.theme_type_variation == &"PrimaryButton",
+				"Place uses the shared primary button")
+			var catalogue: ScrollContainer = view.find_children("*", "ScrollContainer", true, false)[0]
+			var last: Control = null
+			for item: Control in catalogue.get_child(0).get_children():
+				if item.position.y + item.size.y <= catalogue.size.y + 0.5:
+					last = item
+			check(last is Button and absf(last.position.y + last.size.y - catalogue.size.y) <= 0.5,
+				"Building list ends on a whole button (%s)" % (last.text if last is Button else str(last)))
 			check(place.disabled and shortage.text == "Short: 2 Stone (4/6)", "Exact stone shortage beside disabled Place")
 			var hut := _find_tagged_button(view, "SLEEPING_HUT")
 			hut.grab_focus()

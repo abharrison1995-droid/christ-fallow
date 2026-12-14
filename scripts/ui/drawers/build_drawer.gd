@@ -7,11 +7,8 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const Dressing = preload("res://scripts/core/building_dressing.gd")
 
 const RING = preload("res://assets/ui/ochre_build/accent_ritual_ring_dotted.png")
-const PLACE_SKINS := {
-	"normal": preload("res://assets/ui/ochre_build/btn_primary_ochre_default.png"),
-	"hover": preload("res://assets/ui/ochre_build/btn_primary_ochre_hover.png"),
-	"pressed": preload("res://assets/ui/ochre_build/btn_primary_ochre_pressed.png"),
-}
+## Light enough to read on the drawer's dark card at both UI scales.
+const DESCRIPTION_COLOR := Color("e6d8bf")
 
 const BUILD_GROUPS := {
 	"Settlement": ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "ANIMAL_PEN", "SKY_ROOST", "RIVER_FISH_WEIR", "OUTPOST"],
@@ -25,6 +22,7 @@ var _recommended_building := ""
 var _recommended_badge: Label = null
 var _place_button: Button = null
 var _place_highlighted: bool = false
+var _place_highlight_style: StyleBoxFlat = null
 var _refresh_requirements: Callable
 
 
@@ -58,6 +56,7 @@ func build_content() -> void:
 
 	var catalogue := ScrollContainer.new()
 	catalogue.custom_minimum_size = Vector2(282, 270)
+	catalogue.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	catalogue.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	catalogue.follow_focus = true
 	row.add_child(catalogue)
@@ -74,7 +73,10 @@ func build_content() -> void:
 
 	var detail := VBoxContainer.new()
 	detail.add_theme_constant_override("separation", 6)
-	_card(row).add_child(detail)
+	var card := _card(row)
+	card.add_child(detail)
+	# End the scrolling list on a whole row at the card's height, so no heading or button is cut in half.
+	card.resized.connect(_fit_catalogue.bind(catalogue, list, card))
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 10)
 	detail.add_child(title_row)
@@ -110,10 +112,11 @@ func build_content() -> void:
 		preview._viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	)
 
-	var description := Look.label("", &"QuietLabel")
+	var description := Look.label("", &"", 17)
+	description.add_theme_color_override("font_color", DESCRIPTION_COLOR)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(description)
-	var price := Look.label("")
+	var price := Look.label("", &"", 17)
 	price.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(price)
 	var place := Look.button("", func():
@@ -130,19 +133,9 @@ func build_content() -> void:
 	shortage.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shortage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(shortage)
-	for state in PLACE_SKINS:
-		var style := StyleBoxTexture.new()
-		style.texture = PLACE_SKINS[state]
-		style.texture_margin_left = 24
-		style.texture_margin_right = 24
-		style.texture_margin_top = 18
-		style.texture_margin_bottom = 18
-		style.content_margin_top = 10
-		style.content_margin_bottom = 10
-		place.add_theme_stylebox_override(state, style)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		place.add_theme_color_override(state, Color("fff3d4"))
-	place.custom_minimum_size = Vector2(238, 48)
+	# The shared ochre PrimaryButton, like every other primary action in the theme.
+	place.custom_minimum_size = Vector2(238, 44)
+	place.add_theme_font_size_override("font_size", 17)
 	_place_button = place
 	tag(place, "place")
 	actions.add_child(place)
@@ -173,7 +166,7 @@ func build_content() -> void:
 		var hp_mult: float = (1.25 if Data.patron_of(f0) == GameData.PatronGod.KRAG_UL else 1.0) * PerkSystem.get_building_hp_mult(f0)
 		var effective_hp: int = roundi(float(info["max_hp"]) * hp_mult)
 		price.text = "   ·   ".join(materials) + "     /     %d HP" % effective_hp
-		price.modulate = Look.BONE if can_buy else Look.DANGER
+		price.add_theme_color_override("font_color", Look.BONE if can_buy else Look.DANGER)
 		place.disabled = not lock_reason.is_empty() or locked or not can_buy
 		if not lock_reason.is_empty():
 			place.text = lock_reason
@@ -185,7 +178,15 @@ func build_content() -> void:
 			place.text = "Place Blueprint"
 		var should_highlight_place: bool = (not _recommended_building.is_empty() and key == _recommended_building and not place.disabled)
 		_place_highlighted = should_highlight_place
-		place.self_modulate = Look.GOLD if should_highlight_place else Color.WHITE
+		if should_highlight_place:
+			if _place_highlight_style == null:
+				_place_highlight_style = Look.panel(Color("e0994f"), Look.BONE, 6, 4)
+				_place_highlight_style.set_border_width_all(2)
+				_place_highlight_style.content_margin_left = 11
+				_place_highlight_style.content_margin_right = 11
+			place.add_theme_stylebox_override("normal", _place_highlight_style)
+		else:
+			place.remove_theme_stylebox_override("normal")
 
 	var options: Dictionary = {}
 	var select_building := func(key: String, by_user: bool = false):
@@ -254,3 +255,22 @@ func _build_preview_model(key: String) -> Node3D:
 			return model
 		model.free()
 	return MeshFactory.build_building_mesh(key, Look.GOLD, false, 0, lineage, region)
+
+
+func _fit_catalogue(catalogue: ScrollContainer, list: VBoxContainer, card: Control) -> void:
+	var limit := maxf(card.size.y, 160.0)
+	var fit := 0.0
+	var before_heading := 0.0
+	for child in list.get_children():
+		var item := child as Control
+		if item == null or not item.visible:
+			continue
+		var end := item.position.y + item.size.y
+		if end > limit:
+			break
+		# Never end on a group heading with none of its buildings under it.
+		before_heading = fit if item is Label else end
+		fit = end
+	fit = before_heading
+	if fit > 0.0 and not is_equal_approx(catalogue.custom_minimum_size.y, fit):
+		catalogue.custom_minimum_size.y = fit
