@@ -11,6 +11,7 @@ const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
+const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 
 enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH, OUTPOST }
 
@@ -857,6 +858,8 @@ static func find_enemy_near_point(u, point: Vector3, radius: float) -> Node:
 				score -= 4.0
 		elif warrior_class == GameData.WarriorClass.SPEARMAN and o_pos.distance_squared_to(spear_camp) < 256.0:
 			score -= 4.0
+		if warrior_class >= 0 and not arena_active:
+			score += TacticalCombat.target_pressure(u, other, o_pos)
 		if score < best_score:
 			best_score = score
 			best = other

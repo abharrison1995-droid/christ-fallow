@@ -172,6 +172,13 @@ var band_id: String = ""
 var _band_talk_until: int = 0
 var _band_moving_until: int = 0
 var _band_engaged := false
+## Job 35 decision AI: chase-stall tracking, a target given up as unreachable, and the raid rout.
+var _chase_target: Node = null
+var _chase_anchor := Vector3.INF
+var _chase_stall := 0.0
+var _unreachable_target: Node = null
+var _unreachable_left := 0.0
+var _routing := false
 ## True once this hostile band member has warned the current intruder off. Cleared when they leave the warning ring.
 var _band_warned := false
 var _wild_task := ""
@@ -2102,6 +2109,8 @@ func _physics_process(delta: float) -> void:
 		UnitCombatAI.process_shrine_raider(self)
 	elif feral_state == "captive" and faction_id == -3:
 		UnitCombatAI.process_captive_feral(self, sim_dt)
+	elif faction_id == GameData.NOMADIC_FACTION_ID and _routing:
+		UnitCombatAI.TacticalCombat.rout_step(self)
 	elif faction_id == GameData.NOMADIC_FACTION_ID:
 		var target := _find_nearest_enemy_unit(Layout.SCAN_RANGE_COMBAT)
 		if is_instance_valid(target):

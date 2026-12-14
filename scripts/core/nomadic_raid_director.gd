@@ -5,6 +5,11 @@ const Sites = preload("res://scripts/core/raid_sites.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const FIRST_RAID := 395.0
 const BREAK_AFTER := 125.0
+## Job 35: the band breaks and runs once this share of it is down. The raid ends when every runner is at least
+## ROUT_CLEAR from the place it raided and ROUT_RUN further away than where it broke.
+const ROUT_SHARE := 0.5
+const ROUT_CLEAR := 40.0
+const ROUT_RUN := 15.0
 const WEAPONS := ["STONE_SPEAR", "WAR_CLUB", "RAWHIDE_SLING"]
 const CLASSES := [GameData.WarriorClass.SPEARMAN, GameData.WarriorClass.BRUTE, GameData.WarriorClass.SLINGER]
 const REGIONAL_LINEAGES := {
@@ -17,6 +22,7 @@ var sequence := 0
 var elapsed := 0.0
 var members: Array[int] = []
 var pending: Array[int] = []
+var routed := false
 
 
 func reset() -> void:
@@ -25,6 +31,7 @@ func reset() -> void:
 	elapsed = 0.0
 	members.clear()
 	pending.clear()
+	routed = false
 
 
 func tick(state: Node, delta: float) -> void:
@@ -44,8 +51,12 @@ func tick(state: Node, delta: float) -> void:
 	elapsed += delta
 	var survivors := _members_in(state, -3)
 	var fighters := _members_in(state, GameData.NOMADIC_FACTION_ID)
-	if not fighters.is_empty() and elapsed < BREAK_AFTER:
+	if not routed and members.size() >= 2 and not fighters.is_empty() \
+			and float(fighters.size()) <= float(members.size()) * (1.0 - ROUT_SHARE):
+		_rout(state, fighters)
+	if not fighters.is_empty() and elapsed < BREAK_AFTER and not (routed and _runners_clear(fighters)):
 		return
+	routed = false
 	for fighter: Node in fighters:
 		_release(fighter, -1)
 	members.clear()
@@ -99,6 +110,23 @@ func launch(state: Node) -> bool:
 	return true
 
 
+func _rout(state: Node, fighters: Array[Node]) -> void:
+	routed = true
+	for fighter: Node in fighters:
+		fighter.clear_combat_target()
+		fighter._routing = true
+		var broke_at: float = (fighter as Node3D).global_position.distance_to(fighter.raid_target_pos)
+		fighter.set_meta("rout_clear", maxf(ROUT_CLEAR, broke_at + ROUT_RUN))
+	state.push_log("The raiders break and run!", "success")
+
+
+func _runners_clear(fighters: Array[Node]) -> bool:
+	for fighter: Node in fighters:
+		if (fighter as Node3D).global_position.distance_to(fighter.raid_target_pos) < float(fighter.get_meta("rout_clear", ROUT_CLEAR)):
+			return false
+	return true
+
+
 func _members_in(state: Node, faction: int) -> Array[Node]:
 	var result: Array[Node] = []
 	for unit: Node in state.get_faction_units(faction):
@@ -137,6 +165,8 @@ func resolve(state: Node, chosen: Array) -> void:
 
 
 func _release(unit: Node, faction: int) -> void:
+	unit._routing = false
+	unit.remove_meta("rout_clear")
 	unit.convert_to_faction(faction, false)
 	unit.downed_by_faction = -3
 	unit.wounded_timer = 0.0

@@ -42,6 +42,11 @@ var _connected := false
 var _previous := PackedVector3Array()
 
 
+## The share of the swing before the blow lands.
+func strike_phase() -> float:
+	return maxf(0.0, _strike_phase - 0.20)
+
+
 func in_contact_window() -> bool:
 	return not finished and _elapsed >= duration * (_strike_phase - 0.20) and _elapsed <= duration * (_strike_phase + 0.18)
 

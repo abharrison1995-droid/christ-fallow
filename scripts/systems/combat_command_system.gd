@@ -8,6 +8,9 @@ const ScoutAutopilot = preload("res://scripts/entities/scout_autopilot.gd")
 signal selection_changed(selected_class: int, last_order: int, fire_at_will: bool, warhorn: bool)
 
 const RALLY_COLOR := Color("86e2cb")
+const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
+const ORDER_CALL_COLOR := Color(0.95, 0.88, 0.62)
+const ORDER_WAR_CRY_SECONDS := 1.1
 const RALLY_WINDOW := 45.0
 const RALLY_SLOT_SPACING := 1.8
 const RALLY_SLOT_RINGS := 6
@@ -183,6 +186,12 @@ func issue_order(order: int, leader_pos: Vector3) -> void:
 
 	SoundManager.play_order_acknowledgement(squad)
 	var order_name: String = GameData.SQUAD_ORDER_NAMES.get(order, "Order")
+	# Job 35: each warrior calls the order out, so the squad reads at a glance. Charge is a war cry.
+	for u in squad:
+		CombatVFX.spawn_damage_popup(u, order_name + "!", ORDER_CALL_COLOR, 0.85, 1.6)
+		if order == GameData.SquadOrder.CHARGE and not u._mounted and u._npc_melee_swing == null:
+			u.village_emote = "WAR_CRY"
+			u.village_emote_seconds = ORDER_WAR_CRY_SECONDS
 	var message := "%s · %d %s" % [order_name, squad.size(), "warrior" if squad.size() == 1 else "warriors"]
 	if squad.is_empty():
 		message = "%s · No available warriors" % order_name

@@ -426,6 +426,11 @@ static func process_ai_warrior(u: Node, delta: float, enemy: Node) -> void:
 			u._steer_toward(camp, eff_speed * 1.15)
 			return
 
+	# Job 35: a routed raider runs and does not fight back.
+	if u._routing == true:
+		TacticalCombat.rout_step(u)
+		return
+
 	# Rival Leader Patron God Blessings in combat
 	if leader and fid >= 1 and fid <= 4 and enemy != null and float(u._leader_blessing_cd) <= 0.0:
 		if u_pos.distance_to((enemy as Node3D).global_position) <= 10.0:
@@ -546,6 +551,11 @@ static func engage_target(u: Node, target: Node) -> void:
 		if u._mounted:
 			effective_range += MountedSteering.extra_reach(u._bonded_mount)
 	if d > effective_range:
+		# Job 35: a chase that makes no headway gives the target up, and the next scan picks another.
+		if not u.is_arena_combatant and not u.is_arena_opponent \
+				and TacticalCombat.chase_stalled(u_body, target, d, effective_range, u_body.get_physics_process_delta_time()):
+			u.clear_combat_target()
+			return
 		if d <= MeleeApproach.MAX_RANGE and d >= MeleeApproach.MIN_RANGE \
 				and u.role == GameData.Role.WARRIOR and not u.is_ranged_weapon and not u._mounted \
 				and not u.is_arena_combatant and not u.is_arena_opponent \
@@ -622,6 +632,7 @@ static func mobility_active(u: Node) -> bool:
 static func tick_mobility_cooldowns(u: Node, delta: float) -> void:
 	u._npc_roll_cd = maxf(0.0, u._npc_roll_cd - delta)
 	u._npc_jump_cd = maxf(0.0, u._npc_jump_cd - delta)
+	u._unreachable_left = maxf(0.0, u._unreachable_left - delta)
 
 
 static func try_combat_mobility(u: CharacterBody3D, target: Node3D) -> bool:
@@ -858,6 +869,8 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 				swing.duration /= swing_speed
 				anim_dur = swing.duration
 				prepare_melee_defense(target, u3d, swing.defense_window(), heavy)
+				if heavy:
+					TacticalCombat.show_heavy_windup(u3d, target as Node3D, swing.duration * swing.strike_phase())
 		u.play_attack_animation("", anim_dur)
 		if not heavy:
 			_play_sfx_3d("melee_swing", u3d.global_position, 0.08, -2.0)

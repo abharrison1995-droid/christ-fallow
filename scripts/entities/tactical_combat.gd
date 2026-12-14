@@ -6,6 +6,7 @@ const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const InteriorCommon = preload("res://scripts/systems/cave_interior_common.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
+const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 
 const FIDELITY_RADIUS := 25.0
 const FIDELITY_RADIUS_SQ := FIDELITY_RADIUS * FIDELITY_RADIUS
@@ -37,12 +38,107 @@ const STUN_IMMUNITY_SEC := 4.5
 
 # Pillar 4: Ranged skirmish & draw telegraph
 const RANGED_AIM_TELEGRAPH_SEC := 0.28
+
+# Job 35: target choice. Warriors spread across foes and answer whoever is attacking their leader.
+const CROWD_RADIUS := 2.4
+const CROWD_FREE := 2
+const CROWD_COST := 1.6
+const LEADER_THREAT_BONUS := 5.0
+## A foe the unit could not reach is passed over until this many seconds have gone.
+const UNREACHABLE_SECONDS := 6.0
+const UNREACHABLE_COST := 40.0
+## A chasing unit that has moved less than CHASE_PROGRESS metres in CHASE_STALL_SECONDS gives the target up.
+const CHASE_STALL_SECONDS := 2.5
+const CHASE_PROGRESS := 0.8
+const CHASE_SLACK := 1.5
+## A heavy smash at the player's tribe marks the ground it will land on.
+const WINDUP_WARNING := "HeavyWindupWarning"
+const WINDUP_WIDTH := 1.3
+## A routed raider keeps running this far ahead of itself, away from the point it was raiding.
+const ROUT_DISTANCE := 55.0
 const RANGED_LANE_WIDTH := 0.85
 const RANGED_ALLY_COVER_SCAN := 14.0
 
 
 static var _vfx_script: Variant = null
 static var _last_npc_popup_ms: int = 0
+
+
+## Extra score (lower is better) for choosing `other` as the target, on top of distance. Crowded foes cost more,
+## a foe attacking the unit's leader costs less, and one the unit could not reach is passed over for a while.
+static func target_pressure(unit: Node, other: Node, at: Vector3) -> float:
+	var cost := 0.0
+	if unit.get("_unreachable_target") == other and float(unit.get("_unreachable_left")) > 0.0:
+		cost += UNREACHABLE_COST
+	var faction: int = int(unit.faction_id)
+	var crowd := 0
+	for ally in GameState.spatial_index.query_units_in_radius(at, CROWD_RADIUS):
+		if ally != unit and int(ally.faction_id) == faction and ally.get("is_dead") != true \
+				and ally.get("is_wounded") != true and ally.get("role") == GameData.Role.WARRIOR:
+			crowd += 1
+	cost += maxf(0.0, float(crowd - CROWD_FREE)) * CROWD_COST
+	var leader: Node = GameState.get_faction_leader(faction)
+	if is_instance_valid(leader) and leader != unit and threatens(other, leader):
+		cost -= LEADER_THREAT_BONUS
+	return cost
+
+
+## True when `attacker` is fighting `defender`: its target scan or its swing is on them.
+static func threatens(attacker: Node, defender: Node) -> bool:
+	if attacker.get("_scan_enemy") == defender or attacker.get("_self_defense_target") == defender:
+		return true
+	var swing: Variant = attacker.get("_npc_melee_swing")
+	return swing != null and swing.target == defender
+
+
+## Called while a unit chases a target it cannot yet strike. Returns true once it has made no headway for
+## CHASE_STALL_SECONDS: the target is then marked unreachable for UNREACHABLE_SECONDS.
+static func chase_stalled(unit: Node3D, target: Node, distance: float, reach: float, delta: float) -> bool:
+	if distance <= reach + CHASE_SLACK or unit.get("_mounted") == true:
+		unit._chase_stall = 0.0
+		return false
+	if unit._chase_target != target or unit.global_position.distance_squared_to(unit._chase_anchor) > CHASE_PROGRESS * CHASE_PROGRESS:
+		unit._chase_target = target
+		unit._chase_anchor = unit.global_position
+		unit._chase_stall = 0.0
+		return false
+	unit._chase_stall += delta
+	if unit._chase_stall < CHASE_STALL_SECONDS:
+		return false
+	unit._chase_stall = 0.0
+	unit._chase_target = null
+	unit._unreachable_target = target
+	unit._unreachable_left = UNREACHABLE_SECONDS
+	return true
+
+
+## Marks the ground a heavy smash will land on, filling until the blow connects. Only blows at the player's tribe
+## are marked, so a fight between rivals stays unmarked.
+static func show_heavy_windup(attacker: Node3D, target: Node3D, windup: float) -> void:
+	if int(target.get("faction_id")) != 0 or windup <= 0.0 or not in_fidelity_radius(attacker, target):
+		return
+	var from := attacker.global_position
+	var to := target.global_position
+	# The warning is top-level, so it can hang under the attacker and goes with it.
+	var warning: MeshInstance3D = CombatVFX.spawn_boss_warning(attacker, from, to + (to - from).normalized() * 0.6,
+		WINDUP_WIDTH, "line", func(at: Vector3) -> Vector3: return GameState.ground_for_overhaul(at) + Vector3.UP * 0.04)
+	if warning == null:
+		return
+	warning.name = WINDUP_WARNING
+	warning.set_meta("windup_attacker", attacker.get_instance_id())
+	var tween := warning.create_tween()
+	tween.tween_method(func(progress: float) -> void: CombatVFX.update_boss_warning(warning, progress), 0.0, 1.0, windup)
+	tween.tween_callback(warning.queue_free)
+
+
+## One step of a routed raider running away from the place it raided.
+static func rout_step(unit: Node) -> void:
+	var from: Vector3 = unit.raid_target_pos if unit.raid_target_pos != Vector3.ZERO else GameState.valley_layout.camp_position(0)
+	var away: Vector3 = unit.global_position - from
+	away.y = 0.0
+	if away.length() < 0.5:
+		away = Vector3(cos(float(unit.unit_id)), 0.0, sin(float(unit.unit_id)))
+	unit._steer_toward(unit.global_position + away.normalized() * ROUT_DISTANCE, float(unit.move_speed) * float(unit._buff_speed_mult) * 1.1)
 
 
 static func _popup(target: Node3D, text: String, col: Color, scale: float = 1.05) -> void:
