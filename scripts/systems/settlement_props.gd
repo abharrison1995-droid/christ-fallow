@@ -10,15 +10,15 @@ const Outposts = preload("res://scripts/core/outpost_rules.gd")
 ## Horizontal radii include the outermost mesh vertices, even when the prop is rotated.
 const PROPS := {
 	"OUTPOST": [["outpost_gate", 1.8], ["outpost_platform", 1.23], ["outpost_brazier", 0.55]],
-	"SLEEPING_HUT": [["shelter_leanto", 1.35], ["shelter_windbreak", 1.25], ["clothesline", 1.3]],
-	"CROP_FIELD": [["crop_scarecrow", 0.57], ["wattle_hurdle", 1.2]],
+	"SLEEPING_HUT": [["shelter_leanto", 1.35], ["shelter_windbreak", 1.25], ["clothesline", 1.3], ["water_sling", 1.01]],
+	"CROP_FIELD": [["crop_scarecrow", 0.57], ["wattle_hurdle", 1.2], ["seed_hampers", 0.79]],
 	"CAMPFIRE": [["feast_table", 1.05], ["feast_bench", 0.95], ["roast_spit", 0.95]],
-	"STORAGE_PIT": [["stilt_granary", 1.30], ["honey_rack", 0.8], ["grinding_quern", 0.66]],
-	"FORAGER_LODGE": [["beehive_row", 1.4], ["bake_oven", 0.91]],
-	"RIVER_FISH_WEIR": [["fish_drying_rack", 1.1]],
+	"STORAGE_PIT": [["stilt_granary", 1.30], ["honey_rack", 0.8], ["grinding_quern", 0.66], ["coil_bench", 1.8], ["fuel_bay", 1.40]],
+	"FORAGER_LODGE": [["beehive_row", 1.4], ["bake_oven", 0.91], ["pounding_block", 0.75], ["herb_shelves", 1.04]],
+	"RIVER_FISH_WEIR": [["fish_drying_rack", 1.1], ["dugout_cradle", 1.96]],
 	"WEAPON_BENCH": [["bowyer_bench", 0.95], ["bow_rack", 0.70], ["fletcher_bench", 0.95], ["arrow_rack", 0.65]],
 	"WEAPON_RACK": [["knapping_station", 0.69]],
-	"CRAFTING_PIT": [["paint_table", 0.8], ["pattern_board", 0.65], ["tattoo_kit", 0.47], ["hide_tanning_frame", 0.95]],
+	"CRAFTING_PIT": [["paint_table", 0.8], ["pattern_board", 0.65], ["tattoo_kit", 0.47], ["hide_tanning_frame", 0.95], ["rush_loom", 1.8]],
 	"BARRACKS": [["practice_mask", 0.5]],
 	"ANIMAL_PEN": [["pen_feed_trough", 0.95], ["pen_water_bucket", 0.42]],
 	"SKY_ROOST": [["feed_trough", 0.85], ["pen_water_bucket", 0.42]],
@@ -27,6 +27,12 @@ const PLACEMENT_ANGLES := [3.14, 2.0, 4.29, 1.50, 4.78, 2.57, 3.71, 1.05, 5.23]
 ## Outposts also reserve the extraction lane. Try intermediate rear and side slots if the usual ones are occupied.
 const EXTRA_OUTPOST_ANGLES := [PI * 1.25, PI * 0.75, PI * 1.125, PI * 0.875, PI * 1.375, PI * 0.625]
 const FEED_PROPS := ["pen_feed_trough", "feed_trough"]
+## Reedwater Shore props (14 Dec) are authored with their working face on +Z, so each turns it towards its
+## building, where the worker stands. The rush loom and coil bench ask for about 1.2 m clear in front of that
+## face; their radii above carry 0.75 m of padding for it. The fuel bay stays off the Campfire, where it closed
+## three of the hearth's approach lanes and the Sacred Totem's usual spot, and stands with the Storage Mound.
+const FACE_BUILDING := ["rush_loom", "pounding_block", "seed_hampers", "water_sling", "herb_shelves", "fuel_bay",
+	"dugout_cradle", "coil_bench"]
 ## Stopping distances in unit_ai_routines.gd. The hearth's six 3.1 m seats fit inside
 ## the fallback prayer band. Include prayer, dusk at outposts, and returning bonded riders.
 ## The weir worker stops on the bank, offset from the building in world space.
@@ -178,6 +184,7 @@ static func remount(building: StaticBody3D, nav: RefCounted, previous: Node3D) -
 			prop.queue_free()
 			continue
 		prop.position = valid_slot
+		_face_building(prop)
 		occupied.append(valid_slot)
 		sizes.append(half_width)
 		retained[id] = true
@@ -310,6 +317,7 @@ static func _instantiate_prop(root: Node3D, id: String, slot: Vector3, half_widt
 		return null
 	prop.name = id
 	prop.position = slot
+	_face_building(prop)
 	prop.set_meta("dressing_radius", half_width)
 	root.add_child(prop)
 	_apply_prop_materials(prop)
@@ -318,6 +326,12 @@ static func _instantiate_prop(root: Node3D, id: String, slot: Vector3, half_widt
 	elif id == "pen_water_bucket":
 		_add_contents(prop, true)
 	return prop
+
+
+## Turns a FACE_BUILDING prop so its +Z working face points at the building centre (the root's origin).
+static func _face_building(prop: Node3D) -> void:
+	if String(prop.name) in FACE_BUILDING and Vector2(prop.position.x, prop.position.z).length() > 0.01:
+		prop.rotation.y = atan2(-prop.position.x, -prop.position.z)
 
 
 static func _apply_prop_materials(node: Node) -> void:
