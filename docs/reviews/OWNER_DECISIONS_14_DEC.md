@@ -4,6 +4,17 @@ Six decisions block the rest of the solo V1 queue. Each one can be made from thi
 
 All in-game images are Windows Forward+ captures from `overhaul` at `eda32a1`. The scratch capture script is `scratch/owner_review_captures.gd`.
 
+## Owner answers (14 Dec)
+
+1. **B:** fix the Place button style, the Large-scale category cutoff and the description contrast, then go on to Title, Create Your Chieftain and the HUD.
+2. **Look yes, rollout iii:** budget versions at ≤ 2,200 triangles first, with skin matched to the Creator and Fen-Tidal swatches. Keep Job 15b's clips.
+3. **Own species** in Siltfen Marsh. It appears on the route only behind a QA flag, for the frame-time benchmark. Ask for ≤ 3,000 triangles.
+4. **Keep** the Wild Banks and Stone Divide colours.
+5. **Reedwater only.** Fallow Field waits.
+6. **Keep** 600 / 3,000 / 30 until desktop timings exist.
+
+The asset requests are in [Asset briefs, 14 Dec](../design/ASSET_BRIEFS_14_DEC.md).
+
 ## Quick answer sheet
 
 Reply with one line per decision, for example `1 B: fix the Place button` or `3 own species, ask for ≤3,000`.
