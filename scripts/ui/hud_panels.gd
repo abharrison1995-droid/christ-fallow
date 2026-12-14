@@ -796,6 +796,7 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._leader_hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hud._leader_hp_bar.show_percentage = false
 	hud._leader_hp_bar.value = 100.0
+	hud._leader_hp_bar.add_theme_stylebox_override("fill", Look.panel(Color("c8432e"), Color("c8432e"), 0, 2))
 	hp_row.add_child(hud._leader_hp_bar)
 	hud._leader_hp_label = Look.label("100 / 100 HP", &"QuietLabel", 13)
 	hud._leader_hp_label.add_theme_font_override("font", Look.body_bold_font())
@@ -814,7 +815,7 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._leader_stamina_bar.show_percentage = false
 	hud._leader_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._leader_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud._leader_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#7eb5a3"), Color("#7eb5a3"), 0, 2))
+	hud._leader_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("c89b4b"), Color("c89b4b"), 0, 2))
 	stamina_row.add_child(hud._leader_stamina_bar)
 	hud._leader_stamina_label = Look.label("100 Stamina", &"QuietLabel", 13)
 	hud._leader_stamina_label.custom_minimum_size.x = 96
@@ -832,7 +833,8 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._mount_stamina_bar.show_percentage = false
 	hud._mount_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._mount_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud._mount_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#c9a35c"), Color("#c9a35c"), 0, 2))
+	# The Chieftain's stamina took the sand colour, so the mount's keeps a colour of its own.
+	hud._mount_stamina_bar.add_theme_stylebox_override("fill", Look.panel(Color("#7eb5a3"), Color("#7eb5a3"), 0, 2))
 	hud._mount_stamina_row.add_child(hud._mount_stamina_bar)
 	hud._mount_stamina_label = Look.label("100% Gallop", &"QuietLabel", 13)
 	hud._mount_stamina_label.custom_minimum_size.x = 122
@@ -973,10 +975,15 @@ static func build_squad_bar(hud: Control) -> void:
 	}
 	for item in drawer_links():
 		var tab: String = str(item[2])
-		var button: Button = Look.button("%s  %s" % [item[0], item[1]], func(): hud.toggle_drawer(tab))
+		# Build is the one primary action on the rail; the other drawers are borderless links.
+		var button: Button = Look.button("%s  %s" % [item[0], item[1]], func(): hud.toggle_drawer(tab),
+			&"PrimaryButton" if tab == "BUILD" else &"RailLink")
 		button.toggle_mode = true
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 12)
+		if tab == "BUILD":
+			# Dark ink on ochre needs the heavier cut to read at 12 px.
+			button.add_theme_font_override("font", Look.body_bold_font())
 		var d_tex: Texture2D = Look.icon_texture(str(icon_keys.get(tab, "")))
 		if d_tex != null:
 			button.icon = d_tex

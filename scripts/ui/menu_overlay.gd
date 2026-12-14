@@ -13,7 +13,8 @@ func setup(title: String, bounds: Vector2, shade: Color = Color(0.03, 0.025, 0.0
 	if pre_campaign:
 		theme = Look.create_bone_ledger()
 	var scrim := ColorRect.new()
-	scrim.color = Color(0.14, 0.11, 0.075, 0.54) if pre_campaign else shade
+	# Before a campaign the page sits on the warm umber cave wall, as a limestone slab.
+	scrim.color = Color(Look.LEDGER_MAT, 0.94) if pre_campaign else shade
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scrim)
 	var frame := PanelContainer.new()
@@ -22,10 +23,13 @@ func setup(title: String, bounds: Vector2, shade: Color = Color(0.03, 0.025, 0.0
 	frame.offset_right = bounds.x * 0.5
 	frame.offset_top = -bounds.y * 0.5
 	frame.offset_bottom = bounds.y * 0.5
-	var frame_style: StyleBoxFlat = Look.panel(Look.LEDGER_BG, Look.LEDGER_EDGE, 26, 4) if pre_campaign \
+	var frame_style: StyleBoxFlat = Look.panel(Look.SLAB, Look.LEDGER_EDGE, 26, 6) if pre_campaign \
 		else Look.panel(Color(0.082, 0.067, 0.055, 0.95), Look.EDGE, 26, 5)
 	if pre_campaign:
 		frame_style.set_border_width_all(2)
+		frame_style.shadow_color = Color(0.17, 0.13, 0.09, 0.35)
+		frame_style.shadow_size = 14
+		frame_style.shadow_offset = Vector2(0, 6)
 	frame.add_theme_stylebox_override("panel", frame_style)
 	add_child(frame)
 	var stack := VBoxContainer.new()

@@ -20,6 +20,7 @@ const RIG_LIFT := 0.22
 const TALL_RIG_ZOOM := 1.08
 const TALL_RIG_LIFT := 0.12
 const SWATCH_SIZE := 14
+const RING = preload("res://assets/ui/ochre_build/accent_ritual_ring_dotted.png")
 
 var _lineage: int = GameData.Lineage.CRAG_BORN
 var _body: String = ChieftainProfile.DEFAULT_BODY
@@ -98,24 +99,35 @@ func _ready() -> void:
 	for id: String in ChieftainProfile.VOICES:
 		var voice_id := id
 		_voices[voice_id] = _toggle(voices, "Voice " + voice_id, func(): _select_voice(voice_id))
-	var preview_voice := Look.button("Preview Voice", preview_voice_take)
+	var preview_voice := Look.button("Preview Voice", preview_voice_take, &"SootButton")
 	preview_voice.tooltip_text = "Hear one take of the chosen voice at this Chieftain's pitch."
 	looks.add_child(preview_voice)
 
 	var detail := VBoxContainer.new()
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(detail)
-	var showcase := PanelContainer.new()
-	showcase.add_theme_stylebox_override("panel", Look.panel(Color("241d17"), Look.LEDGER_EDGE, 0, 4))
+	var showcase := Control.new()
+	showcase.custom_minimum_size = Vector2(0, 236)
 	detail.add_child(showcase)
+	var ring := TextureRect.new()
+	ring.texture = RING
+	ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ring.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	showcase.add_child(ring)
+	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ring.anchor_top = 0.66
+	ring.anchor_left = 0.2
+	ring.anchor_right = 0.8
 	_preview = MeshPreview.new()
-	_preview.custom_minimum_size = Vector2(0, 236)
 	showcase.add_child(_preview)
+	_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_name_label = Look.label("", &"SectionTitle")
 	detail.add_child(_name_label)
 	_look_label = Look.label("", &"QuietLabel")
+	_look_label.add_theme_color_override("font_color", Look.OCHRE_RUST)
 	detail.add_child(_look_label)
-	_description = Look.label("", &"QuietLabel")
+	_description = Look.label("", &"", 16)
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(_description)
 	_stats = Look.label("")
@@ -142,7 +154,7 @@ func _ready() -> void:
 	map_option.add_child(_fog_toggle)
 
 	footer.add_child(Look.button("Back", func(): closed.emit()))
-	var valley := Look.button("Awaken in the Valley", _start)
+	var valley := Look.button("Awaken in the Valley", _start, &"SootButton")
 	valley.tooltip_text = "Skip the opening cave and begin in the Awakening clearing."
 	footer.add_child(valley)
 	var hollow := Look.button("Awaken at the Waking Hollow", func(): _start(true), &"PrimaryButton")
@@ -178,7 +190,7 @@ func _grid(parent: VBoxContainer, columns: int = 2) -> GridContainer:
 
 
 func _toggle(parent: Container, text: String, action: Callable) -> Button:
-	var choice := Look.button(text, action)
+	var choice := Look.button(text, action, &"ChoiceRow")
 	choice.toggle_mode = true
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(choice)

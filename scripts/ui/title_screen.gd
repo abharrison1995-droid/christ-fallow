@@ -27,6 +27,8 @@ var _session: Node
 var _launching := false
 var _menu_open := false
 var _quitting := false
+## The one ochre chevron beside the focused title row.
+var _chevron: Control
 
 
 class TallyEmblem extends Control:
@@ -42,6 +44,63 @@ class TallyEmblem extends Control:
 		draw_line(Vector2(24.5, 23.0), Vector2(24.0, 5.0), ink, 2.2, true)
 		draw_line(Vector2(2.0, 19.0), Vector2(28.0, 8.0), Color("9e3e26"), 2.4, true)
 		draw_circle(Vector2(32.0, 14.0), 2.5, Color("e89b4f"))
+
+
+## A hand-daubed red ochre underline under the logo.
+class OchreStroke extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+	func _draw() -> void:
+		var w := size.x
+		var y := size.y * 0.5
+		var body := PackedVector2Array([Vector2(0.0, y - 1.0), Vector2(w * 0.18, y - 2.6), Vector2(w * 0.62, y - 2.2),
+			Vector2(w - 6.0, y - 1.4), Vector2(w, y + 0.2), Vector2(w * 0.7, y + 2.0), Vector2(w * 0.25, y + 2.6),
+			Vector2(3.0, y + 1.8)])
+		draw_colored_polygon(body, Look.OCHRE_RED)
+		draw_line(Vector2(w * 0.08, y + 0.4), Vector2(w * 0.55, y - 0.2), Color(Look.OCHRE_RUST, 0.55), 1.0, true)
+
+
+## The ochre chevron that marks the focused title row, sitting in the row's left margin.
+class Chevron extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top_level = false
+		custom_minimum_size = Vector2(16, 22)
+
+	func _process(_delta: float) -> void:
+		var row := get_parent() as Control
+		if row != null and row is Button:
+			position = Vector2(-24.0, (row.size.y - 22.0) * 0.5)
+			size = Vector2(16, 22)
+
+	func _draw() -> void:
+		draw_polyline(PackedVector2Array([Vector2(3, 2), Vector2(13, 11), Vector2(3, 20)]), Look.OCHRE_RED, 4.0, true)
+
+
+## Fresco corners: the art sits loose on the plaster, held by thin soot rules and red ochre corner marks.
+class FrescoFrame extends MarginContainer:
+	func _ready() -> void:
+		for side in ["left", "top", "right", "bottom"]:
+			add_theme_constant_override("margin_" + side, 16)
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(4, 4), size - Vector2(8, 8))
+		var soot := Color(0.17, 0.14, 0.12, 0.8)
+		draw_rect(r, soot, false, 1.5, true)
+		var ochre := Look.OCHRE_RED
+		var arm := minf(r.size.x, r.size.y) * 0.08
+		for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			var sx := 1.0 if corner.x <= r.position.x + 0.5 else -1.0
+			var sy := 1.0 if corner.y <= r.position.y + 0.5 else -1.0
+			var o := corner - Vector2(sx, sy) * 6.0
+			draw_line(o, o + Vector2(sx * arm, 0.0), ochre, 3.0, true)
+			draw_line(o, o + Vector2(0.0, sy * arm), ochre, 3.0, true)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			queue_redraw()
 
 
 func _ready() -> void:
@@ -105,24 +164,6 @@ func _build_title() -> void:
 	embers.modulate = Color(0.75, 0.45, 0.18, 0.35)
 	_fill(embers)
 
-	for inset_spec: Array in [
-		[38.0, 28.0, 2, Color(0.22, 0.165, 0.114, 0.48)],
-		[46.0, 35.0, 1, Color(0.22, 0.165, 0.114, 0.24)],
-	]:
-		var frame := Panel.new()
-		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		frame.offset_left = float(inset_spec[0])
-		frame.offset_top = float(inset_spec[1])
-		frame.offset_right = -float(inset_spec[0])
-		frame.offset_bottom = -float(inset_spec[1])
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fs := StyleBoxFlat.new()
-		fs.bg_color = Color.TRANSPARENT
-		fs.border_color = inset_spec[3] as Color
-		fs.set_border_width_all(int(inset_spec[2]))
-		frame.add_theme_stylebox_override("panel", fs)
-		_title.add_child(frame)
-
 	_body = HBoxContainer.new()
 	_body.anchor_left = 0.06
 	_body.anchor_right = 0.94
@@ -147,7 +188,8 @@ func _build_title() -> void:
 	emblem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(emblem_row)
 	emblem_row.add_child(TallyEmblem.new())
-	var subtitle := Look.label("STONE AGE TRIBAL CHRONICLE", &"QuietLabel", 12)
+	var subtitle := Look.label("STONE AGE TRIBAL CHRONICLE", &"QuietLabel", 14)
+	subtitle.add_theme_color_override("font_color", Look.UMBER_INK)
 	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	emblem_row.add_child(subtitle)
 
@@ -167,9 +209,8 @@ func _build_title() -> void:
 	rule_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(rule_gap)
 
-	var rule := ColorRect.new()
-	rule.color = Look.LEDGER_EDGE
-	rule.custom_minimum_size = Vector2(132, 2)
+	var rule := OchreStroke.new()
+	rule.custom_minimum_size = Vector2(300, 8)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(rule)
@@ -179,6 +220,9 @@ func _build_title() -> void:
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(gap)
 
+	_chevron = Chevron.new()
+	_chevron.hide()
+	_stack.add_child(_chevron)
 	_start = _menu_button("Start", _show_main_menu, _stack, &"PrimaryButton")
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 9)
@@ -196,13 +240,6 @@ func _build_title() -> void:
 	_status = Look.label("", &"", 14)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stack.add_child(_status)
-
-	var vrule := ColorRect.new()
-	vrule.custom_minimum_size.x = 1
-	vrule.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vrule.color = Color(0.22, 0.165, 0.114, 0.28)
-	vrule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_body.add_child(vrule)
 
 	var right_col := Control.new()
 	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -222,15 +259,12 @@ func _build_title() -> void:
 	aspect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right_col.add_child(aspect)
 
-	var mat := PanelContainer.new()
-	var mat_style := Look.panel(Look.LEDGER_MAT, Color("3c2d1f"), 10, 2)
-	mat_style.set_border_width_all(2)
-	mat.add_theme_stylebox_override("panel", mat_style)
+	var mat := FrescoFrame.new()
 	mat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aspect.add_child(mat)
 
 	var well := PanelContainer.new()
-	well.add_theme_stylebox_override("panel", Look.panel(Color("d6c3a0"), Color(0.13, 0.094, 0.07, 0.5), 0, 1))
+	well.add_theme_stylebox_override("panel", Look.panel(Color("d6c3a0"), Color(0.13, 0.094, 0.07, 0.0), 0, 0))
 	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mat.add_child(well)
 
@@ -255,18 +289,22 @@ func _menu_button(caption: String, action: Callable, parent: VBoxContainer, styl
 	result.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if style == &"MenuButtonRow":
 		result.focus_entered.connect(func():
-			var focus_fill := Look.panel(Look.LEDGER_INK, Look.GOLD, 6, 4)
-			focus_fill.set_border_width_all(2)
-			focus_fill.content_margin_left = 18
-			focus_fill.content_margin_right = 18
+			var focus_fill := Look._row_style(Look.OCHRE_RED, Look.OCHRE_RUST, 18, 1)
 			result.add_theme_stylebox_override("normal", focus_fill)
-			result.add_theme_color_override("font_color", Color("f4ead5"))
-			result.add_theme_color_override("font_focus_color", Color("f4ead5"))
+			result.add_theme_stylebox_override("hover", Look._row_style(Look.OCHRE_RED_HOVER, Look.OCHRE_RUST, 18, 1))
+			result.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+			for state in ["font_color", "font_focus_color", "font_hover_color"]:
+				result.add_theme_color_override(state, Look.BONE_INK)
+			_chevron.reparent(result, false)
+			_chevron.show()
 		)
 		result.focus_exited.connect(func():
-			result.remove_theme_stylebox_override("normal")
-			result.remove_theme_color_override("font_color")
-			result.remove_theme_color_override("font_focus_color")
+			for state in ["normal", "hover", "focus"]:
+				result.remove_theme_stylebox_override(state)
+			for state in ["font_color", "font_focus_color", "font_hover_color"]:
+				result.remove_theme_color_override(state)
+			if _chevron.get_parent() == result:
+				_chevron.hide()
 		)
 	parent.add_child(result)
 	return result

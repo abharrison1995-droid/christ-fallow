@@ -22,6 +22,19 @@ const LEDGER_MUTED := Color("4a3928")
 const LEDGER_EDGE := Color("6e5840")
 const LEDGER_DISABLED_BG := Color("eae0ca")
 const LEDGER_DISABLED_INK := Color("82735e")
+## Ochre & Bone (Job 36) accents on the Bone Ledger: red ochre for the one primary action, a sand wash and
+## an ochre mark for the chosen row, soot for secondary actions. Rows carry no box border.
+const OCHRE_RED := Color("b83b28")
+const OCHRE_RED_HOVER := Color("cf4a34")
+const OCHRE_RUST := Color("8e291a")
+const SAND_WASH := Color("e5d7c1")
+const SAND_HOVER := Color("eae0ce")
+const SLAB := Color("efe6d5")
+const SOOT := Color("2b241e")
+const BONE_INK := Color("faf5eb")
+const UMBER_INK := Color("5b4f43")
+const DISABLED_SLAB := Color("dcd4c6")
+const DISABLED_INK := Color("9a8f82")
 
 const BODY_FONT_PATH := "res://assets/ui/fonts/SourceSans3-Variable.ttf"
 const DISPLAY_FONT_PATH := "res://assets/ui/fonts/Cinzel-Variable.ttf"
@@ -38,7 +51,8 @@ static func _make_variable_font(path: String, weight: int, tabular: bool, fallba
 		if base_font != null:
 			var variation := FontVariation.new()
 			variation.base_font = base_font
-			variation.variation_opentype = {"wght": weight}
+			# Godot 4.3 ignores the bare "wght" tag here, which left every face at the file's default (ExtraLight 200).
+			variation.variation_opentype = {"weight": weight}
 			if tabular:
 				variation.opentype_features = {"tnum": 1}
 			return variation
@@ -132,8 +146,27 @@ static func create() -> Theme:
 	result.set_stylebox("normal", "PrimaryButton", _button_style(Color("d48d46"), GOLD, 4))
 	result.set_stylebox("hover", "PrimaryButton", _button_style(Color("e8a660"), BONE, 4))
 	result.set_stylebox("pressed", "PrimaryButton", _button_style(Color("b67434"), GOLD, 4))
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+	result.set_stylebox("hover_pressed", "PrimaryButton", _button_style(Color("c27f3c"), BONE, 4))
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		result.set_color(state, "PrimaryButton", Color("1a130d"))
+
+	# Ochre & Bone rail links (Job 36): borderless, an ochre underline marks the open drawer.
+	result.set_type_variation("RailLink", "Button")
+	var rail_open := _button_style(Color(0.13, 0.105, 0.085, 0.9), GOLD, 4)
+	rail_open.set_border_width_all(0)
+	rail_open.border_width_bottom = 2
+	var rail_plain := _button_style(Color.TRANSPARENT, Color.TRANSPARENT, 4)
+	rail_plain.set_border_width_all(0)
+	var rail_hover := _button_style(SURFACE, SURFACE, 4)
+	rail_hover.set_border_width_all(0)
+	result.set_stylebox("normal", "RailLink", rail_plain)
+	result.set_stylebox("hover", "RailLink", rail_hover)
+	result.set_stylebox("pressed", "RailLink", rail_open)
+	result.set_stylebox("hover_pressed", "RailLink", rail_open)
+	result.set_stylebox("disabled", "RailLink", rail_plain)
+	result.set_color("font_color", "RailLink", Color("e2d5bf"))
+	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "RailLink", BONE)
 
 	result.set_type_variation("MenuButtonRow", "Button")
 	var menu := _button_style(Color(0.095, 0.076, 0.062, 0.92), EDGE, 4)
@@ -225,48 +258,61 @@ static func create_bone_ledger() -> Theme:
 		result.set_color("font_disabled_color", kind, LEDGER_DISABLED_INK)
 
 	result.set_type_variation("PrimaryButton", "Button")
-	var prim := _button_style(LEDGER_INK, GOLD, 4)
-	prim.content_margin_left = 18
-	prim.content_margin_right = 18
-	var prim_hover := _button_style(Color("34261c"), GOLD, 4)
-	prim_hover.content_margin_left = 18
-	prim_hover.content_margin_right = 18
 	result.set_font("font", "PrimaryButton", disp)
 	result.set_font_size("font_size", "PrimaryButton", 18)
-	result.set_stylebox("normal", "PrimaryButton", prim)
-	result.set_stylebox("hover", "PrimaryButton", prim_hover)
-	result.set_stylebox("pressed", "PrimaryButton", prim)
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		result.set_color(state, "PrimaryButton", Color("f4ead5"))
+	result.set_stylebox("normal", "PrimaryButton", _row_style(OCHRE_RED, OCHRE_RUST, 18, 1))
+	result.set_stylebox("hover", "PrimaryButton", _row_style(OCHRE_RED_HOVER, OCHRE_RUST, 18, 1))
+	result.set_stylebox("pressed", "PrimaryButton", _row_style(OCHRE_RUST, OCHRE_RUST, 18, 1))
+	result.set_stylebox("disabled", "PrimaryButton", _row_style(DISABLED_SLAB, DISABLED_SLAB, 18, 1))
+	result.set_stylebox("focus", "PrimaryButton", _outline(SOOT))
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "PrimaryButton", BONE_INK)
+	result.set_color("font_disabled_color", "PrimaryButton", DISABLED_INK)
+
+	result.set_type_variation("SootButton", "Button")
+	result.set_stylebox("normal", "SootButton", _row_style(SOOT, SOOT, 16, 1))
+	result.set_stylebox("hover", "SootButton", _row_style(Color("40362d"), SOOT, 16, 1))
+	result.set_stylebox("pressed", "SootButton", _row_style(Color("1b1714"), SOOT, 16, 1))
+	result.set_stylebox("disabled", "SootButton", _row_style(DISABLED_SLAB, DISABLED_SLAB, 16, 1))
+	result.set_stylebox("focus", "SootButton", _outline(OCHRE_RED))
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "SootButton", BONE_INK)
+	result.set_color("font_disabled_color", "SootButton", DISABLED_INK)
+
+	# Borderless choice rows: the chosen one gets the sand wash and an ochre mark down its left edge.
+	result.set_type_variation("ChoiceRow", "Button")
+	var chosen := _row_style(SAND_WASH, OCHRE_RED, 14, 0)
+	chosen.border_width_left = 4
+	result.set_stylebox("normal", "ChoiceRow", _row_style(Color.TRANSPARENT, Color.TRANSPARENT, 14, 0))
+	result.set_stylebox("hover", "ChoiceRow", _row_style(SAND_HOVER, SAND_HOVER, 14, 0))
+	result.set_stylebox("pressed", "ChoiceRow", chosen)
+	result.set_stylebox("hover_pressed", "ChoiceRow", chosen)
+	result.set_stylebox("disabled", "ChoiceRow", _row_style(Color.TRANSPARENT, Color.TRANSPARENT, 14, 0))
+	result.set_stylebox("focus", "ChoiceRow", _outline(OCHRE_RED))
+	result.set_font("font", "ChoiceRow", bold)
+	result.set_font_size("font_size", "ChoiceRow", 16)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "ChoiceRow", LEDGER_INK)
+	result.set_color("font_disabled_color", "ChoiceRow", DISABLED_INK)
 
 	result.set_type_variation("MenuButtonRow", "Button")
-	var m_norm := _button_style(LEDGER_SURFACE, LEDGER_EDGE, 4)
-	m_norm.content_margin_left = 18
-	m_norm.content_margin_right = 18
-	var m_hover := _button_style(LEDGER_HOVER, LEDGER_INK, 4)
-	m_hover.content_margin_left = 18
-	m_hover.content_margin_right = 18
-	var m_focus := _button_style(LEDGER_INK, GOLD, 4)
-	m_focus.set_border_width_all(2)
-	m_focus.content_margin_left = 18
-	m_focus.content_margin_right = 18
-	var m_disabled := _button_style(LEDGER_DISABLED_BG, Color("b8aa93"), 4)
-	m_disabled.content_margin_left = 18
-	m_disabled.content_margin_right = 18
 	result.set_font("font", "MenuButtonRow", disp)
 	result.set_font_size("font_size", "MenuButtonRow", 18)
-	result.set_stylebox("normal", "MenuButtonRow", m_norm)
-	result.set_stylebox("hover", "MenuButtonRow", m_hover)
-	result.set_stylebox("pressed", "MenuButtonRow", m_focus)
-	result.set_stylebox("disabled", "MenuButtonRow", m_disabled)
-	result.set_stylebox("focus", "MenuButtonRow", focus)
+	result.set_stylebox("normal", "MenuButtonRow", _row_style(Color.TRANSPARENT, Color.TRANSPARENT, 18, 0))
+	result.set_stylebox("hover", "MenuButtonRow", _row_style(SAND_HOVER, SAND_HOVER, 18, 0))
+	result.set_stylebox("pressed", "MenuButtonRow", _row_style(OCHRE_RUST, OCHRE_RUST, 18, 0))
+	result.set_stylebox("disabled", "MenuButtonRow", _row_style(Color.TRANSPARENT, Color.TRANSPARENT, 18, 0))
+	result.set_stylebox("focus", "MenuButtonRow", _outline(OCHRE_RED))
 	result.set_color("font_color", "MenuButtonRow", LEDGER_INK)
 	result.set_color("font_hover_color", "MenuButtonRow", Color("16100b"))
-	result.set_color("font_pressed_color", "MenuButtonRow", Color("f4ead5"))
+	result.set_color("font_pressed_color", "MenuButtonRow", BONE_INK)
+	result.set_color("font_hover_pressed_color", "MenuButtonRow", BONE_INK)
 	result.set_color("font_focus_color", "MenuButtonRow", LEDGER_INK)
-	result.set_color("font_disabled_color", "MenuButtonRow", LEDGER_DISABLED_INK)
+	result.set_color("font_disabled_color", "MenuButtonRow", DISABLED_INK)
 
-	result.set_stylebox("normal", "LineEdit", panel(Color("efe4ce"), LEDGER_EDGE, 9, 4))
+	var trough := panel(Color("e4d8c4"), Color("b9a98f"), 9, 3)
+	trough.border_width_top = 2
+	result.set_stylebox("normal", "LineEdit", trough)
 	result.set_stylebox("focus", "LineEdit", focus)
 	result.set_color("font_color", "LineEdit", LEDGER_INK)
 	result.set_color("font_placeholder_color", "LineEdit", LEDGER_MUTED)
@@ -296,7 +342,7 @@ static func create_bone_ledger() -> Theme:
 	result.set_type_variation("SectionTitle", "Label")
 	result.set_font("font", "SectionTitle", disp)
 	result.set_font_size("font_size", "SectionTitle", 22)
-	result.set_color("font_color", "SectionTitle", Color("7d341c"))
+	result.set_color("font_color", "SectionTitle", OCHRE_RUST)
 	result.set_type_variation("QuietLabel", "Label")
 	result.set_color("font_color", "QuietLabel", LEDGER_MUTED)
 	return result
@@ -324,3 +370,18 @@ static func button(caption: String, action: Callable, variation: StringName = &"
 	result.theme_type_variation = variation
 	result.pressed.connect(action)
 	return result
+
+
+## A flat row or button face: `border` 0 draws no edge at all.
+static func _row_style(color: Color, edge: Color, margin_x: int, border: int) -> StyleBoxFlat:
+	var style := panel(color, edge, 6, 4)
+	style.set_border_width_all(border)
+	style.content_margin_left = margin_x
+	style.content_margin_right = margin_x
+	return style
+
+
+static func _outline(edge: Color) -> StyleBoxFlat:
+	var style := panel(Color.TRANSPARENT, edge, 0, 4)
+	style.set_border_width_all(2)
+	return style
