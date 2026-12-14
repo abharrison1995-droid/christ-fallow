@@ -31,6 +31,10 @@ func bind(visual: Node3D) -> void:
 		marker.hide()
 		if _marker_zone(marker) >= 0:
 			_markers.append(marker)
+			# Imported attachments sit at the origin until the skeleton's first update, which would stack every zone.
+			var attachment := marker.get_parent() as BoneAttachment3D
+			if attachment != null:
+				attachment.on_skeleton_update()
 
 
 ## Forgets the markers and bones of a visual that is about to be freed, so queries fall back to the capsule.

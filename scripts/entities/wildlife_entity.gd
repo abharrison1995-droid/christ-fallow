@@ -89,6 +89,14 @@ var _embedded_projectiles: ProjectileImpact
 var _animal_pivot: Node3D = null
 var _bite_player: AnimationPlayer = null
 var _attack_clip: StringName = &"Bite"
+## Regional rigs pick their first clip outside this list as the attack. Rigs with none keep the data clip.
+const REGIONAL_NON_ATTACK_CLIPS := [
+	"Idle", "Walk", "Run", "Slither", "Swim", "RESET", "Death", "Hit", "Threat", "Graze", "Browse", "Forage", "Display",
+	"Drink", "Sniff", "Bask", "Guard", "Laugh", "Scavenge", "Rear", "Root", "Snort", "Wallow", "Howl", "PackCall",
+	"Trumpet", "Call", "Fan", "Bellow", "Paw", "Brace", "Shovel", "Watch", "Hiss", "Submerge", "Probe", "Wade", "Stalk",
+	"Circle", "Flee", "Glide", "Flap", "Bank", "TakeOff", "Takeoff", "Land", "Dive", "AirHit", "AirDeath", "WingBeat",
+	"Rush", "Soar", "Hover", "Hop", "Sing", "Filter", "Skim",
+]
 var _hp_bg: MeshInstance3D = null
 var _anim_walk: float = 0.0
 var _attack_anim_timer: float = 0.0
@@ -300,8 +308,9 @@ func _mount_visual() -> void:
 					var anim_res: Animation = _bite_player.get_animation(loop_clip)
 					if anim_res != null:
 						anim_res.loop_mode = Animation.LOOP_LINEAR
+			# The list is alphabetical, so skip reactions and gestures: they would otherwise win over the strike.
 			for sig_clip in _bite_player.get_animation_list():
-				if sig_clip not in ["Idle", "Walk", "Run", "Slither", "Swim", "RESET"]:
+				if sig_clip not in REGIONAL_NON_ATTACK_CLIPS:
 					_attack_clip = StringName(sig_clip)
 					break
 
@@ -838,12 +847,13 @@ func _update_wildlife_animation(delta: float) -> void:
 		var move_clip := &"Walk" if _bite_player.has_animation(&"Walk") else (&"Slither" if _bite_player.has_animation(&"Slither") else (&"Swim" if _bite_player.has_animation(&"Swim") else &""))
 		if move_clip != &"" and _bite_player.has_animation(&"Idle"):
 			var clip := &"Idle" if horiz_speed <= 0.3 else move_clip
-			if horiz_speed >= move_speed * 0.72 and _bite_player.has_animation(&"Run"):
+			# Perched flyers have no ground speed: they stay on Idle, and 0/0 never reaches the speed scale.
+			if clip != &"Idle" and horiz_speed >= move_speed * 0.72 and _bite_player.has_animation(&"Run"):
 				clip = &"Run"
 			if _bite_player.current_animation != clip:
 				var blend := 0.09 if _bite_player.is_playing() and delta > 0.0 else 0.0
 				_bite_player.play(clip, blend)
-			_bite_player.speed_scale = 1.0 if clip == &"Idle" else clampf(horiz_speed / (move_speed * 0.75), 0.5, 1.5)
+			_bite_player.speed_scale = 1.0 if clip == &"Idle" or move_speed <= 0.0 else clampf(horiz_speed / (move_speed * 0.75), 0.5, 1.5)
 			_bite_player.advance(delta)
 			if clip == &"Idle" and owner_faction < 0 and _target_unit == null and _flee_timer <= 0.0 and ecology_state in ["GRAZE", "REST", "ALERT"]:
 				WildlifeEcology.apply_ecology_pose(self, _animal_pivot, GameState.wound_visual_time + float(get_instance_id() % 97) * 0.13, delta)

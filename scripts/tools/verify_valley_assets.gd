@@ -155,8 +155,11 @@ func _verify_animal(animal: Node, leader: CharacterBody3D) -> void:
 	var clip := player.get_animation(&"Bite")
 	_check(clip.loop_mode == Animation.LOOP_NONE and clip.get_track_count() > 0,
 		"%s imports a one-shot Bite" % kind)
+	# Pack 06/07 rigs add behaviour clips (Charge, Stalk, Root...) for Job 34; the core set must still be there.
+	for clip_name in ["Bite", "Idle", "Walk", "Run", "Hit", "Death"]:
+		_check(player.has_animation(clip_name), "%s exports the core wildlife animation %s" % [kind, clip_name])
 	for clip_name in player.get_animation_list():
-		_check(clip_name in ["Bite", "Idle", "Walk", "Run", "Hit", "Death", "RESET"], "%s exports valid wildlife animations (%s)" % [kind, clip_name])
+		_check(player.get_animation(clip_name).get_track_count() > 0, "%s exports a keyed %s clip" % [kind, clip_name])
 	_check(player.is_playing() and player.current_animation == &"Bite", "%s plays Bite on attack" % kind)
 	var rig := animal._visual_root.find_child("Skeleton3D", true, false) as Skeleton3D
 	if not _check(rig != null and rig.find_bone("Jaw") >= 0, "%s has an articulated jaw" % kind):

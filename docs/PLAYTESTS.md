@@ -198,3 +198,7 @@ Broken:
 Ugly or unclear:
 Decisions:
 ```
+
+### Owner notes
+
+- **14 Dec 2026, the Azhdarchid (pterosaur) mount:** the rider showed under the animal instead of on its back. The pack 06 flight clips lifted the Body bone about 2 m as a review-stage preview, while `Farming.BLOCKOUT_SEATS` pins the seat at 1.72 m on the pivot. **Fixed with the wildlife swap:** the lift is stripped from TakeOff, Flap, Glide, Bank, Dive, WingBeat, Land, AirHit and AirDeath, so the flight controller owns altitude, and a gliding capture shows the Chieftain on its back. Confirm on a ridden flight.
