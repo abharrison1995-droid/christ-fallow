@@ -101,11 +101,13 @@ static func spawn_wildlife(p) -> void:
 	for territory in layout.wildlife_territories():
 		var center := layout.at(territory[1])
 		var region := layout.source.region_at(territory[1])
-		var herd := Placement.dry_point(GameState.valley_nav, layout, center, 4.0, 35.0, rng, region)
+		# Authored herds (Job 30's meadow) stay within their reach; the rest settle up to 35 m out.
+		var reach: float = float(territory[3]) if territory.size() > 3 else 35.0
+		var herd := Placement.dry_point(GameState.valley_nav, layout, center, minf(4.0, reach * 0.3), reach, rng, region)
 		if herd == Vector3.INF:
 			continue
 		for i in range(territory[2]):
-			var point := Placement.dry_point(GameState.valley_nav, layout, herd, 2.0, 13.0, rng, region)
+			var point := Placement.dry_point(GameState.valley_nav, layout, herd, 2.0, minf(13.0, reach), rng, region)
 			if point != Vector3.INF:
 				var animal := spawn_animal(p, territory[0], point)
 				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, point)))

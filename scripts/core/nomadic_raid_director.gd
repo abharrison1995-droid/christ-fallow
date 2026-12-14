@@ -62,7 +62,9 @@ func launch(state: Node) -> bool:
 		return false
 	var camp: Vector3 = state.factions[0]["camp_position"]
 	var rng := Placement.seeded_rng(int(state.campaign_seed), "nomadic raid %d" % sequence)
-	var points := Sites.approach(state, camp, rng, 65.0, 95.0)
+	# The first raid on a camp at camp 0 comes up Job 30's east lane, in view of the hearth.
+	var bearing: Vector3 = state.valley_layout.route_raid_bearing(camp) if sequence == 0 else Vector3.ZERO
+	var points := Sites.approach(state, camp, rng, 65.0, 95.0, bearing)
 	if points.is_empty():
 		return false
 	var spawn: Vector3 = points[0]

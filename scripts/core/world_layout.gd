@@ -161,10 +161,32 @@ func fish_weir_work_point(point: Vector3) -> Vector3:
 	return at(Vector2(work.x, work.z))
 
 
+## Job 30's first route on Crown Ridges, from the owner-approved pins (docs/design/job30/route-pins.json):
+## the Waking Hollow exit, camp 0, the wildlife stop and the east raider lane, as world X/Z in metres.
+const ROUTE_EXIT := Vector2(101.52, -86.45)
+const ROUTE_CAMP := Vector2(110.0, -90.0)
+const ROUTE_WILDLIFE_VIEW := Vector2(119.0, -68.0)
+const ROUTE_RAIDER_LANE := Vector2(141.0, -84.0)
+## The camp boar herd keeps to the meadow south-east of the wildlife stop, in view from it and from camp.
+const ROUTE_MEADOW := Vector2(126.0, -61.0)
+const ROUTE_MEADOW_REACH := 7.0
+## A camp founded this close to camp 0 counts as on the route, so its first raid uses the east lane.
+const ROUTE_CAMP_RADIUS := 40.0
+
+
+## The direction of the first raid's approach, or zero for a camp founded away from the route.
+func route_raid_bearing(camp: Vector3) -> Vector3:
+	if id != DEFAULT_ID or Vector2(camp.x, camp.z).distance_to(ROUTE_CAMP) > ROUTE_CAMP_RADIUS:
+		return Vector3.ZERO
+	var lane := ROUTE_RAIDER_LANE - ROUTE_CAMP
+	return Vector3(lane.x, 0.0, lane.y).normalized()
+
+
+## Each entry is [species, home, count] with an optional fourth value: the herd's reach from home in metres.
 func wildlife_territories() -> Array:
 	return [
 		["DEER", Vector2(134, -102), 4], ["DEER", Vector2(-1510, -560), 4],
-		["BOAR", Vector2(138, -68), 3], ["BOAR", Vector2(-1684, -520), 2],
+		["BOAR", ROUTE_MEADOW, 3, ROUTE_MEADOW_REACH], ["BOAR", Vector2(-1684, -520), 2],
 		["SLATEBACK_BOAR", Vector2(-1676, -520), 1],
 		["WOLF", Vector2(-1480, -680), 3], ["WOLF", Vector2(282, -184), 2],
 		["REEDJAW", Vector2(1970, 168), 1], ["SABERTOOTH", Vector2(-1810, -1140), 2],
