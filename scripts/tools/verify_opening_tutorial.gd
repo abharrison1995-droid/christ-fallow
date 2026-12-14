@@ -425,6 +425,15 @@ func _run() -> void:
 	check(FeralRecruitment.is_subdued_feral(feral_b) and feral_b.is_wounded and int(feral_b.faction_id) == -3,
 		"Defeating a feral puts them into subdued capture state instead of instant death")
 	# Carry to Healing Shack via [E]
+	# Ferals roam at random, and the Weapon Crafting Station takes [E] first within 4 m (by design). Carry the
+	# subdued feral clear of it so the press can only mean delivery.
+	for live_bench: Node3D in _game.get_faction_buildings(0, "WEAPON_BENCH", true):
+		var away: Vector3 = (feral_b as Node3D).global_position - live_bench.global_position
+		away.y = 0.0
+		if away.length() < 7.0:
+			var clear_dir: Vector3 = away.normalized() if away.length() > 0.1 else Vector3.RIGHT
+			(feral_b as Node3D).global_position = _game.ground_for_overhaul(live_bench.global_position + clear_dir * 8.0)
+			_game.spatial_index.update_unit(feral_b)
 	_move_leader(pc, (feral_b as Node3D).global_position + Vector3(0.0, 0.0, 1.5))
 	await frames(2)
 	key(KEY_E)

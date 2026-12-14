@@ -73,15 +73,21 @@ static func check_first_day(state: Node, opening: String) -> bool:
 static func _gather_wood(state: Node, target: float) -> void:
 	var stock: Dictionary = state.factions[0]["resources"]
 	var player: Node = state.player_controller
+	# Camp pickups are scattered by the campaign seed. Interact at one in reach of the Weapon Crafting Station opens
+	# the station instead (by design), so a pickup that yields nothing is skipped for the next one.
+	var skipped: Array[String] = []
 	for _round in range(24):
 		if float(stock["wood"]) >= target:
 			return
-		var node := _player_wood_node(state)
+		var node := _player_wood_node(state, skipped)
 		if node == null:
 			return
 		_place_leader(state, node.global_position + Vector3.BACK * 1.8)
 		if PlayerGathering.is_hand_node(node):
+			var before := float(stock["wood"])
 			_interact(player)
+			if float(stock["wood"]) <= before:
+				skipped.append(str(node.get_meta("player_node_id")))
 			continue
 		var tool_id := "UNARMED"
 		var combat = player.get("_chieftain_combat")
@@ -94,9 +100,11 @@ static func _gather_wood(state: Node, target: float) -> void:
 			player._credit_solo_harvest()
 
 
-static func _player_wood_node(state: Node) -> Node3D:
+static func _player_wood_node(state: Node, skipped: Array[String] = []) -> Node3D:
 	var best: Node3D = null
 	for node: Node3D in state.world_node.player_nodes():
+		if str(node.get_meta("player_node_id")) in skipped:
+			continue
 		var data := PlayerGathering.class_data(str(node.get_meta("player_node_class", "")))
 		if str(data.get("resource", "")) != "wood" or PlayerGathering.hits_left(state, str(node.get_meta("player_node_id"))) <= 0:
 			continue
