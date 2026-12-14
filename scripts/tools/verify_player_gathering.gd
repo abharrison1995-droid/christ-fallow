@@ -487,8 +487,8 @@ func _check_gates() -> void:
 	_state.is_exhausted = true
 	_log.clear()
 	await _swing_at(tree, 1.0)
-	_check(PlayerGathering.hits_left(_state, "pn:0") == 12 and _log_has("Exhausted"),
-		"An exhausted Chieftain's swing lands but harvests nothing and says why")
+	_check(PlayerGathering.hits_left(_state, "pn:0") < 12 and _log_has("half yield"),
+		"An exhausted Chieftain's swing still harvests, at half yield, and says why")
 	_state.is_exhausted = false
 	_place(_leader, tree.global_position + Vector3(0.0, 0.0, 9.0))
 	var far: Dictionary = _state.harvest_player_node("pn:0", _leader, "STONE_SPEAR")

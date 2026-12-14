@@ -14,6 +14,10 @@ const WAKE_HOUR := 6.0
 const DAYS_PER_SEASON := 4
 const DAYS_PER_YEAR := DAYS_PER_SEASON * 4
 const EXHAUSTION_HOURS_AWAKE := 20.0
+## Job 34: tiredness is a soft cap, never a collapse. Past 20 hours awake every action still works, but the
+## Chieftain's own yields fall to this share, stamina refills at this share and no XP is earned until rest.
+const TIRED_YIELD := 0.5
+const TIRED_STAMINA_RECOVERY := 0.5
 const SLEEP_INTERACT_RADIUS := 4.8
 
 const BAND_NAMES := {
@@ -59,19 +63,26 @@ static func advance_awake_clock(state: Node, hours_delta: float) -> void:
 	state.hours_awake = minf(24.0, float(state.hours_awake) + hours_delta * fatigue)
 	if not bool(state.is_exhausted) and float(state.hours_awake) >= EXHAUSTION_HOURS_AWAKE:
 		state.is_exhausted = true
-		state.push_log("Exhausted (02:00) — rest at your Sleeping Hut or Campfire bedroll ([E]) to begin tomorrow.", "warning")
+		state.push_log("Exhausted (02:00): half yields, slow stamina and no XP until you rest at your Sleeping Hut or Campfire bedroll ([E]).", "warning")
 
 
-## Authoritative progression gate: blocks economic/XP/recruit advancement when the Chieftain is exhausted,
-## while preserving movement, tactical commands, combat defense, and rescuing wounded allies.
-static func can_perform_progression_action(state: Node, faction_id: int = 0) -> bool:
-	if state == null or faction_id != 0:
-		return true
-	return not bool(state.is_exhausted)
+## True while the Chieftain earns XP. Exhaustion stops XP; every other action stays open at a lower yield.
+static func gains_xp(state: Node, faction_id: int = 0) -> bool:
+	return state == null or faction_id != 0 or not bool(state.is_exhausted)
+
+
+## The share of a harvest the Chieftain's own hands bring in.
+static func tired_yield(state: Node) -> float:
+	return TIRED_YIELD if state != null and bool(state.is_exhausted) else 1.0
+
+
+## The share of the usual stamina refill while tired.
+static func stamina_recovery(state: Node) -> float:
+	return TIRED_STAMINA_RECOVERY if state != null and bool(state.is_exhausted) else 1.0
 
 
 static func exhaustion_message(action_label: String = "act") -> String:
-	return "Exhausted — rest at your Sleeping Hut or Campfire bedroll ([E]) before you %s." % action_label
+	return "Exhausted: you %s at half yield. Rest at your Sleeping Hut or Campfire bedroll ([E])." % action_label
 
 
 static func find_sleep_spot(state: Node, from_pos: Vector3) -> Dictionary:

@@ -94,18 +94,29 @@ func _run() -> void:
 	_check(_state.is_exhausted == true, "20+ hours awake triggers is_exhausted")
 	var xp_before: float = float(_state.factions[0]["xp"])
 	_state.award_xp(0, 25.0, "Test")
-	_check(is_equal_approx(float(_state.factions[0]["xp"]), xp_before), "Exhausted player cannot gain XP")
-	_check(not _state.unlock_perk(0, "STONE_CRAFT", true), "Exhausted player cannot unlock perks")
-	_check(_state.hire_nomad_villager(0) == null, "Exhausted player cannot hire nomad villagers")
-	_check(not fc0.queue_craft("SPEAR"), "Exhausted player cannot queue crafting")
-	_check(not fc0.upgrade_stone_age_tier(), "Exhausted player cannot upgrade tech tier")
+	_check(is_equal_approx(float(_state.factions[0]["xp"]), xp_before), "Exhausted player earns no XP")
+	# Job 34: exhaustion is a soft cap. Nothing is refused for tiredness; only the yield, stamina and XP fall.
+	var tired_log: Array[String] = []
+	var note := func(msg: String, _severity: String) -> void: tired_log.append(msg)
+	_state.notification_pushed.connect(note)
+	_state.unlock_perk(0, "STONE_CRAFT", false)
+	_state.hire_nomad_villager(0)
+	fc0.queue_craft("SPEAR")
+	fc0.upgrade_stone_age_tier()
+	_state.notification_pushed.disconnect(note)
+	_check(not tired_log.any(func(msg: String) -> bool: return msg.contains("Exhausted")),
+		"Exhaustion refuses no perk, hire, craft or upgrade (%s)" % " | ".join(tired_log))
+	_check(is_equal_approx(DailyCycle.tired_yield(_state), DailyCycle.TIRED_YIELD)
+		and is_equal_approx(DailyCycle.stamina_recovery(_state), DailyCycle.TIRED_STAMINA_RECOVERY),
+		"Exhaustion halves the Chieftain's yields and stamina refill")
 
-	# Direct [E] harvest blocked while exhausted, then physical [E] sleep at hut succeeds
+	# An exhausted Chieftain still helps build, then physical [E] sleep at hut succeeds
 	var bp: Node3D = fc0.spawn_building("STORAGE_PIT", camp + Vector3(0.0, 0.0, 6.0), 0.0, false) as Node3D
 	var bp_before: float = float(bp.build_progress)
 	_place(leader, bp.global_position + Vector3(0.8, 0.0, 0.0))
+	_state.player_controller._harvest_cd = 0.0
 	_state.player_controller._try_interact_or_harvest()
-	_check(is_equal_approx(float(bp.build_progress), bp_before), "Exhausted Chieftain cannot manually assist blueprints")
+	_check(float(bp.build_progress) > bp_before, "An exhausted Chieftain can still assist blueprints")
 	bp.queue_free()
 	await _frames(1)
 

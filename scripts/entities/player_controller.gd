@@ -24,6 +24,7 @@ const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmo
 const TerrainFootsteps = preload("res://scripts/core/terrain_footsteps.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
+const DailyCycle = preload("res://scripts/core/daily_cycle.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
@@ -830,6 +831,7 @@ func _physics_process(delta: float) -> void:
 			if _auto_travel_active or not _is_world_map_open():
 				_complete_waypoint_arrival()
 	if has_leader:
+		_chieftain_combat.recovery_scale = DailyCycle.stamina_recovery(GameState)
 		var gait := Vector3.ZERO
 		if is_airborne():
 			if sim_running:

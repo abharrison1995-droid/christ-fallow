@@ -1500,8 +1500,6 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 	var power := PlayerGathering.strike_power(node_id, tool_id)
 	if power <= 0:
 		return {"ok": false, "reason": "method"}
-	if not DailyCycle.can_perform_progression_action(self, 0):
-		return {"ok": false, "reason": "exhausted"}
 	refresh_player_nodes()
 	var before := PlayerGathering.hits_left(self, node_id)
 	if before <= 0:
@@ -1515,7 +1513,7 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 		"hits_left": after,
 		"respawn_at_hour": PlayerGathering.absolute_hour(self) + float(data["respawn_hours"]) if after == 0 else 0.0,
 	}
-	var amount := float(data["yield"]) * float(yields)
+	var amount := float(data["yield"]) * float(yields) * DailyCycle.tired_yield(self)
 	if amount > 0.0:
 		add_resource(0, str(data["resource"]), amount)
 	world_node.sync_player_node(node_id, true, node.global_position - harvester.global_position)
@@ -1593,7 +1591,7 @@ func award_milestone_xp(faction_id: int, milestone: String, amount: float, sourc
 func award_xp(faction_id: int, amount: float, source: String = "Other") -> void:
 	if amount <= 0.0 or not is_finite(amount) or faction_id == 5 or not factions.has(faction_id):
 		return
-	if faction_id == 0 and not DailyCycle.can_perform_progression_action(self, 0):
+	if not DailyCycle.gains_xp(self, faction_id):
 		return
 	amount *= DistanceRingRules.xp_multiplier(self, faction_id)
 	if faction_id == 0 and source == "Combat victory":
@@ -1656,10 +1654,6 @@ func _auto_spend_rival_perks(faction_id: int) -> void:
 func unlock_perk(faction_id: int, perk_id: String, silent: bool = false) -> bool:
 	if not factions.has(faction_id):
 		return false
-	if faction_id == 0 and not DailyCycle.can_perform_progression_action(self, 0):
-		if not silent:
-			push_log(DailyCycle.exhaustion_message("unlock perks"), "warning")
-		return false
 	var fdata: Dictionary = factions[faction_id]
 	if not PerkSystem.can_unlock_perk(fdata, perk_id):
 		return false
@@ -1715,9 +1709,6 @@ func get_nomad_hires_remaining(faction_id: int = 0) -> int:
 
 func hire_nomad_villager(faction_id: int = 0) -> Node:
 	if not factions.has(faction_id):
-		return null
-	if faction_id == 0 and not DailyCycle.can_perform_progression_action(self, 0):
-		push_log(DailyCycle.exhaustion_message("hire villagers"), "warning")
 		return null
 	var fdata: Dictionary = factions[faction_id]
 	if PerkSystem.get_level(fdata) < PerkSystem.NOMAD_HIRE_LEVEL:

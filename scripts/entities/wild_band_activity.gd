@@ -32,6 +32,46 @@ static func hostile_target(state: Node, unit: Node, leader: Node3D) -> Node3D:
 	return null
 
 
+## Job 34: an intruder inside this ring around a hostile band's home, but outside DEFENCE_RADIUS, is warned off
+## with a war cry before the band attacks.
+const WARNING_RADIUS := 32.0
+const WARNING_SECONDS := 1.3
+## One log line per band per approach, however many members cry.
+const WARNING_LOG_MS := 20000
+
+static var _band_warning_ms: Dictionary = {}
+
+
+## The intruder a hostile member should warn off, or null. The same gates as hostile_target apply.
+static func warning_target(state: Node, unit: Node, leader: Node3D) -> Node3D:
+	if state.is_world_held() or state.is_raid_grace_active() or not is_instance_valid(leader) \
+			or leader.get("is_dead") == true or leader.get("is_wounded") == true:
+		return null
+	var home: Vector3 = unit.hold_position
+	var camp: Vector3 = state.valley_layout.camp_position(0)
+	if unit.global_position.distance_squared_to(camp) <= WildBands.HOME_AGGRESSION_CLEARANCE ** 2 \
+			or leader.global_position.distance_squared_to(camp) <= WildBands.HOME_AGGRESSION_CLEARANCE ** 2:
+		return null
+	var distance := leader.global_position.distance_to(home)
+	return leader if distance > WildBands.DEFENCE_RADIUS and distance <= WARNING_RADIUS else null
+
+
+## Stops, faces the intruder and gives one war cry per approach. The first member to cry logs the warning.
+static func warn(state: Node, unit: Node, intruder: Node3D) -> void:
+	stop(unit)
+	unit._face_point(intruder.global_position)
+	if unit._band_warned:
+		return
+	unit._band_warned = true
+	unit.village_emote = "WAR_CRY"
+	unit.village_emote_seconds = WARNING_SECONDS
+	var band := str(unit.band_id)
+	var now := Time.get_ticks_msec()
+	if now - int(_band_warning_ms.get(band, -WARNING_LOG_MS)) >= WARNING_LOG_MS:
+		_band_warning_ms[band] = now
+		state.push_log("A hostile band warns you away from their camp. Come closer and they attack.", "warning")
+
+
 static func greet(unit: Node, leader_pos: Vector3, distance: float, delta: float) -> bool:
 	if distance > 14.0:
 		unit._wild_greeted = false

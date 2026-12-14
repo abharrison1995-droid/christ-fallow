@@ -172,6 +172,8 @@ var band_id: String = ""
 var _band_talk_until: int = 0
 var _band_moving_until: int = 0
 var _band_engaged := false
+## True once this hostile band member has warned the current intruder off. Cleared when they leave the warning ring.
+var _band_warned := false
 var _wild_task := ""
 var _wild_goal := Vector3.INF
 var _wild_greeted := false

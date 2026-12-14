@@ -61,6 +61,11 @@ static func process_wild_wanderer(u: Node, delta: float) -> void:
 			engage_target(u, target)
 			return
 		u.clear_combat_target()
+		var intruder := WildActivity.warning_target(GameState, u, leader)
+		if intruder != null:
+			WildActivity.warn(GameState, u, intruder)
+			return
+		u._band_warned = false
 	elif not band_member and u.feral_state == "hostile":
 		var target := u._self_defense_target as Node3D
 		if not is_instance_valid(target) or target.get("is_dead") == true or target.get("is_wounded") == true:

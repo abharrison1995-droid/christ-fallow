@@ -127,10 +127,10 @@ static func strike_player_node(p, node: Node3D, point: Vector3) -> void:
 	p._play_sfx_3d(str(data["cue"]), point, 0.08, -5.0 if fist else -2.0)
 	var result := GameState.harvest_player_node(str(node.get_meta("player_node_id")), leader_unit, tool_id)
 	if result.get("ok") != true:
-		if result.get("reason") == "exhausted" and p._harvest_warn_cd <= 0.0:
-			p._harvest_warn_cd = 3.0
-			GameState.push_log(load("res://scripts/core/daily_cycle.gd").exhaustion_message("harvest"), "warning")
 		return
+	if GameState.is_exhausted and p._harvest_warn_cd <= 0.0:
+		p._harvest_warn_cd = 30.0
+		GameState.push_log(load("res://scripts/core/daily_cycle.gd").exhaustion_message("harvest"), "warning")
 	if result.get("granted") == true:
 		credit_solo_harvest(p)
 		var label := "+%d %s" % [int(result["amount"]), str(data["label"])]

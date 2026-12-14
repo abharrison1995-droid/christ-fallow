@@ -509,9 +509,6 @@ static func try_interact_or_harvest(p) -> void:
 	for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, Layout.SCAN_RANGE_CONSTRUCTION_ASSIST + 0.5):
 		if int(b.get("faction_id")) == 0 and b.get("is_constructed") != true:
 			if leader_unit.global_position.distance_to((b as Node3D).global_position) <= Layout.SCAN_RANGE_CONSTRUCTION_ASSIST:
-				if daily_cycle_script != null and not daily_cycle_script.can_perform_progression_action(GameState, 0):
-					GameState.push_log(daily_cycle_script.exhaustion_message("build"), "warning")
-					return
 				if p._harvest_cd > 0.0:
 					return
 				p._cancel_javelin_throw()
@@ -564,9 +561,6 @@ static func try_interact_or_harvest(p) -> void:
 				best_d = d
 				best_node = n
 		if best_node != null:
-			if daily_cycle_script != null and not daily_cycle_script.can_perform_progression_action(GameState, 0):
-				GameState.push_log(daily_cycle_script.exhaustion_message("harvest"), "warning")
-				return
 			p._cancel_javelin_throw()
 			p._harvest_cd = 0.45
 			var ndir := (best_node as Node3D).global_position - leader_unit.global_position
@@ -595,7 +589,7 @@ static func try_interact_or_harvest(p) -> void:
 						best_node.global_position, 0.08, -2.0)
 			elif HARVEST_YIELD_TABLE.has(nt):
 				var hy: Dictionary = HARVEST_YIELD_TABLE[nt]
-				GameState.add_resource(0, str(hy["res"]), float(hy["amount"]))
+				GameState.add_resource(0, str(hy["res"]), float(hy["amount"]) * daily_cycle_script.tired_yield(GameState))
 				var harvest_cue: String = "stone_mine" if (nt == "STONE" or nt == "FLINT") else "wood_chop"
 				p._play_sfx_3d(harvest_cue, (best_node as Node3D).global_position, 0.08, -2.0)
 				CombatVFX.spawn_damage_popup(leader_unit, str(hy["label"]), hy["col"], 0.95)

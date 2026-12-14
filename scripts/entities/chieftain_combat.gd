@@ -33,6 +33,8 @@ const JAVELIN_CAST_SECONDS := 0.50
 const JAVELIN_RELEASE_PHASE := 0.45
 
 var stamina := MAX_STAMINA
+## Share of REGEN_RATE in use. The controller lowers it while the Chieftain is exhausted (Job 34).
+var recovery_scale := 1.0
 var held: RefCounted
 var windup := false
 var guarding := false
@@ -100,7 +102,7 @@ func spend(amount: float) -> bool:
 func recover(delta: float) -> void:
 	var elapsed_after_delay := maxf(0.0, delta - _regen_remaining)
 	_regen_remaining = maxf(0.0, _regen_remaining - delta)
-	stamina = minf(MAX_STAMINA, stamina + REGEN_RATE * elapsed_after_delay)
+	stamina = minf(MAX_STAMINA, stamina + REGEN_RATE * recovery_scale * elapsed_after_delay)
 
 
 func begin_windup(facing: Basis) -> void:

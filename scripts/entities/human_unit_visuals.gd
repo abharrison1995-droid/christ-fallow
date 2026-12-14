@@ -16,6 +16,7 @@ const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const HumanMeshBuilder = preload("res://scripts/core/human_mesh_builder.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
+const CarryLoad = preload("res://scripts/entities/carry_load.gd")
 
 
 ## The tribal attire a unit wears (C0, Job 10). GameState owns the rule.
@@ -860,6 +861,10 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			var cave_animation: String = expedition.player_animation(unit, horiz_speed)
 			if not cave_animation.is_empty():
 				anim_state = cave_animation
+	# Job 34: cargo shows in the villager's arms until it is set down at the drop-off.
+	CarryLoad.sync(unit, str(unit._carry_type), float(unit._carry_amount),
+		not unit._mounted and not unit.is_dead and not unit.is_wounded and not unit._first_person_hidden and unit.visible,
+		unit.is_child)
 	if unit.is_child and unit._skinned_trial is CragBornTrial:
 		unit._skinned_trial.sync_child_toy(MeshFactory, "CHILD_PLAY" if anim_state.begins_with("CHILD_PLAY_") else "", unit.appearance_seed)
 	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled else -1

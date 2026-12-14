@@ -211,6 +211,14 @@ func _run() -> void:
 		if day in CHECKPOINTS and _state.time_of_day >= 23.85 and not _sampled.has(str(day)):
 			_sampled[str(day)] = true
 			_measure_player("day_%d_end" % day)
+		# Job 34: the guided player sleeps once the day is sampled, as a player would. Exhaustion no longer
+		# refuses actions, so without sleep the run would stall on halved yields and no XP.
+		if float(_state.time_of_day) >= 23.9 and load("res://scripts/core/daily_cycle.gd").can_sleep_now(_state).is_empty():
+			var slept: Dictionary = _state.sleep_until_dawn()
+			print("SLEEP opening=%s clock=%s ok=%s" % [_opening, _clock(), slept.get("ok", false)])
+			_next_action = (float(_state.day_count - 1) * 24.0 + float(_state.time_of_day)) * float(_state.day_length_seconds) / 24.0
+			await process_frame
+			continue
 		var stamp := (float(day - 1) * 24.0 + float(_state.time_of_day)) * float(_state.day_length_seconds) / 24.0
 		if stamp >= _next_action:
 			_next_action = stamp + 4.0
@@ -559,6 +567,16 @@ func _visit_contact() -> void:
 		OpeningProbe._place_leader(_state, _home + Vector3.BACK * 7.0)
 
 
+## Stand beside the target on the side away from any roaming feral. A feral in reach always takes Interact,
+## so a player steps around one to reach a pickup; standing on a fixed side stalled seeds such as 1545921681.
 func _interact_near(target: Node3D) -> void:
-	OpeningProbe._place_leader(_state, target.global_position + Vector3.BACK * 1.8)
+	var side := Vector3.BACK
+	var nearest := 8.0
+	for unit: Node in _state.get_faction_units(-1, true):
+		var gap: Vector3 = target.global_position - (unit as Node3D).global_position
+		gap.y = 0.0
+		if gap.length() < nearest and gap.length() > 0.05:
+			nearest = gap.length()
+			side = gap.normalized()
+	OpeningProbe._place_leader(_state, target.global_position + side * 1.8)
 	_player._try_interact_or_harvest()
