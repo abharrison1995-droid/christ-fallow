@@ -13,6 +13,8 @@ var _issues: Array[String] = []
 var _checks := 0
 var _state: Node
 var _out := ""
+## Loaded once the autoloads exist: settlement_props.gd reads GameState.
+var _route_dressing: Array = []
 
 
 func _initialize() -> void:
@@ -28,6 +30,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_state = root.get_node("GameState")
+	_route_dressing = load("res://scripts/systems/settlement_props.gd").ROUTE_DRESSING
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -55,6 +58,7 @@ func _verify_seed(campaign_seed: int) -> void:
 			"Seed %d: beat %d sees beat %d over the terrain (%.1f m)" % [campaign_seed, i + 1, i + 2, a.distance_to(b)])
 		_check(_state.get_overhaul_navigation().can_traverse(a, b) or not _state.get_overhaul_navigation().find_path(a, b).is_empty(),
 			"Seed %d: beat %d walks to beat %d" % [campaign_seed, i + 1, i + 2])
+	_verify_dressing(campaign_seed, beats)
 	# Beat 3: the camp boar herd grazes in the meadow, in view of the wildlife stop.
 	var meadow: Vector3 = layout.at(Layout.ROUTE_MEADOW)
 	var view: Vector3 = layout.at(Layout.ROUTE_WILDLIFE_VIEW)
@@ -93,6 +97,39 @@ func _verify_seed(campaign_seed: int) -> void:
 	_check(layout.route_raid_bearing(camp + Vector3(80, 0, 0)) == Vector3.ZERO, "Camps founded away from camp 0 keep the seeded approach")
 	raids.reset()
 	await process_frame
+
+
+## Job 33: low cover along the legs, clear of every walking line and sightline, and under knee height.
+func _verify_dressing(campaign_seed: int, beats: Array) -> void:
+	var camp_root: Node3D = _state.world_node.get("_first_camp")
+	var dressing: Array = camp_root.get_children().filter(func(n: Node) -> bool: return n.has_meta("route_dressing")) \
+		if is_instance_valid(camp_root) else []
+	_check(dressing.size() == _route_dressing.size(), "Seed %d: all %d route dressing props mount" % [
+		campaign_seed, _route_dressing.size()])
+	var layout: RefCounted = _state.valley_layout
+	var lines := [[beats[0], beats[1]], [beats[1], beats[2]], [beats[2], beats[3]], [beats[2], Layout.ROUTE_MEADOW],
+		[beats[3], beats[1]], [Vector2(105.83, -79.82), beats[0]]]
+	var shown := 0
+	for prop: Node3D in dressing:
+		var at := Vector2(prop.global_position.x, prop.global_position.z)
+		var radius: float = prop.get_meta("dressing_radius")
+		var gap := INF
+		for line: Array in lines:
+			gap = minf(gap, at.distance_to(Geometry2D.get_closest_point_to_segment(at, line[0], line[1])) - radius)
+		var top := 0.0
+		for mesh: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+			var box: AABB = mesh.global_transform * mesh.get_aabb()
+			top = maxf(top, box.end.y - prop.global_position.y)
+		_check(gap >= 2.4 and top <= 1.0 and at.distance_to(Layout.ROUTE_CAMP) >= 8.0,
+			"Seed %d: %s keeps %.1f m from the route and stands %.2f m" % [campaign_seed, prop.name, gap, top])
+		shown += 1 if prop.visible else 0
+	_check(shown >= dressing.size() - 2, "Seed %d: %d of %d route props show beside the seeded pickups" % [
+		campaign_seed, shown, dressing.size()])
+	var near := 0
+	for prop: Node3D in dressing:
+		var at := Vector2(prop.global_position.x, prop.global_position.z)
+		near += 1 if Geometry2D.get_closest_point_to_segment(at, beats[2], beats[3]).distance_to(at) <= 8.0 else 0
+	_check(near >= 4, "Seed %d: the long third leg has %d props framing it" % [campaign_seed, near])
 
 
 ## Eye-height sight line clear of the heightfield every metre.

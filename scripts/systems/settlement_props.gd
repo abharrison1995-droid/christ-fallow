@@ -56,6 +56,24 @@ static func clears_worker_band(building_type: String, local: Vector3, half_width
 	return band <= 0.0 or Vector2(local.x, local.z).length() - half_width >= band + WORKER_CLEARANCE - 0.01
 
 
+## Job 33's route dressing: low cover framing the three Job 30 legs, all of it under knee height so a boar or a
+## raider still reads above it. Each footprint keeps 2.5 m from the walking lines and the sightlines between beats,
+## and 8 m from the camp 0 hearth point. Model, world X/Z, yaw in degrees, enclosing radius in metres.
+const ROUTE_DRESSING := [
+	["flora_valley_flowering_tussock", 102.4, -93.6, 40.0, 0.75],
+	["flora_valley_meadow_tuft", 98.6, -83.0, 110.0, 0.7],
+	["flora_valley_meadow_tuft", 116.6, -83.4, 205.0, 0.7],
+	["flora_valley_meadow_tuft", 119.9, -76.2, 15.0, 0.7],
+	["flora_valley_flowering_tussock", 110.4, -71.6, 290.0, 0.75],
+	["flora_valley_flowering_tussock", 128.2, -69.6, 145.0, 0.75],
+	["flora_valley_meadow_tuft", 123.2, -76.0, 320.0, 0.7],
+	["flora_highlands_wind_turf", 134.6, -74.4, 60.0, 1.45],
+	["flora_valley_flowering_tussock", 130.2, -80.6, 175.0, 0.75],
+	["flora_valley_meadow_tuft", 140.6, -77.8, 250.0, 0.7],
+]
+const ENVIRONMENT := "res://assets/models/environment/"
+
+
 ## Job 30 pins are walking targets. These A4 offsets belong to the clearing,
 ## independent of where the player eventually builds the hearth.
 static func mount_first_camp(world: Node3D, nav: RefCounted) -> Node3D:
@@ -67,11 +85,20 @@ static func mount_first_camp(world: Node3D, nav: RefCounted) -> Node3D:
 		["hearth_billet", 112.4, -96.5, 18.0, 0.974],
 		["forked_hide", 115.0, -98.0, -65.0, 0.874],
 	]:
-		var point: Vector3 = nav.ground(Vector3(item[1], 0, item[2]))
-		var prop := _instantiate_prop(root, item[0], root.to_local(point), item[4], FIRST_CAMP)
+		_place_camp_item(root, nav, item, FIRST_CAMP)
+	for item: Array in ROUTE_DRESSING:
+		var prop := _place_camp_item(root, nav, item, ENVIRONMENT)
 		if prop != null:
-			prop.rotation_degrees.y = item[3]
+			prop.set_meta("route_dressing", true)
 	return root
+
+
+static func _place_camp_item(root: Node3D, nav: RefCounted, item: Array, directory: String) -> Node3D:
+	var point: Vector3 = nav.ground(Vector3(item[1], 0, item[2]))
+	var prop := _instantiate_prop(root, item[0], root.to_local(point), item[4], directory)
+	if prop != null:
+		prop.rotation_degrees.y = item[3]
+	return prop
 
 
 ## Yield to the actual founding position, orientation and seeded pickups.
