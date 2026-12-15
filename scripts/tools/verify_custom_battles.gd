@@ -86,7 +86,7 @@ func button_in(scope: Node, label: String) -> Button:
 	if scope == null:
 		return null
 	for node in scope.find_children("*", "Button", true, false):
-		if node.text == label and node.is_visible_in_tree() and not node.disabled:
+		if node.text.to_lower() == label.to_lower() and node.is_visible_in_tree() and not node.disabled:
 			return node
 	return null
 
@@ -543,7 +543,7 @@ func _check_session() -> void:
 		if button is Button:
 			names.append((button as Button).text)
 	check(custom != null and custom.is_visible_in_tree() and not custom.disabled
-		and ", ".join(names) == "Continue, New Game, Load Game, Custom Battle, Settings, Quit",
+		and ", ".join(names).to_lower() == "continue, new game, load game, custom battle, settings, quit",
 		"the title menu lists Custom Battle after Load Game (%s)" % ", ".join(names))
 	await screenshot("01-title-custom-battle")
 

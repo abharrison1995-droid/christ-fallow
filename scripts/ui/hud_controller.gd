@@ -43,6 +43,8 @@ var _leader_weapon_label: Label
 var _leader_hp_label: Label
 
 var _top_bar: PanelContainer = null
+## The bone clock left of the resource and status strips; the only place the HUD shows the time of day.
+var _bone_clock: Control = null
 var _boss_bar: PanelContainer = null
 var _clock_label: Label = null
 var _pop_label: Label = null
@@ -95,6 +97,8 @@ var _raid_banner_timer: float = 0.0
 
 var _log_box: RichTextLabel = null
 var _squad_bar: PanelContainer = null
+var _vitals_panel: PanelContainer = null
+var _warband_panel: PanelContainer = null
 var _squad_row: HBoxContainer = null
 var _combat_layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
 var _order_strip_open := false
@@ -106,8 +110,8 @@ var _fire_btn: Button = null
 var _warhorn_btn: Button = null
 var _pov_btn: Button = null
 var _fp_reticle: Control = null
-var _leader_hp_bar: ProgressBar = null
-var _leader_stamina_bar: ProgressBar
+var _leader_hp_bar: Range = null
+var _leader_stamina_bar: Range
 var _leader_stamina_label: Label
 var _mount_stamina_row: HBoxContainer
 var _mount_stamina_bar: ProgressBar

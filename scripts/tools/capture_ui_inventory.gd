@@ -42,11 +42,54 @@ func run() -> void:
 	_game.time_of_day = 13.0
 	await frames(10)
 	await _shot("hud-in-game")
+	check(is_instance_valid(hud._bone_clock) and hud._bone_clock.is_visible_in_tree() and hud._bone_clock.time_text() == "13:00",
+		"The bone clock shows the time of day beside the strips")
+	check(hud._clock_label.text == "Day %d" % _game.day_count, "The resource strip keeps the date without the time")
+	_game.time_of_day = 22.5
+	await frames(6)
+	check(hud._bone_clock.time_text() == "22:30" and "Night" in hud._bone_clock.tooltip_text, "The bone clock follows the hour into the night")
+	await frames(100)
+	await _shot("hud-night-clock")
+	_game.time_of_day = 19.5
+	await frames(100)
+	check(hud._bone_clock.phase == "dusk" and "until Night" in hud._bone_clock.tooltip_text, "The bone clock shows the dusk hearth")
+	await _shot("hud-dusk-clock")
+	_game.time_of_day = 13.0
+	await frames(100)
+	_check_lower_hud(hud)
+
+	# The vitals slab in a fight: a hit leaves the umber ghost trailing, and under a quarter HP the rim pulses.
+	var fighter: Node = _game.get_faction_leader(0)
+	var full_hp: float = fighter.hp
+	_game.player_controller._chieftain_combat.stamina = 42.0
+	fighter.hp = full_hp * 0.55
+	hud._update_squad_bar()
+	await frames(3)
+	check(hud._leader_hp_bar.ghost_value() > hud._leader_hp_bar.value + 1.0 and hud._leader_hp_label.text == "%d / %d" % [ceili(fighter.hp), ceili(fighter.max_hp)],
+		"A hit leaves the ghost bar trailing behind the HP fill")
+	await _shot("hud-vitals-hit")
+	await frames(40)
+	check(is_equal_approx(hud._leader_hp_bar.ghost_value(), hud._leader_hp_bar.value), "The ghost bar settles on the new HP")
+	fighter.hp = full_hp * 0.16
+	_game.player_controller._chieftain_combat.stamina = 12.0
+	hud._update_squad_bar()
+	await frames(20)
+	check(hud._leader_hp_bar.is_critical() and not hud._leader_stamina_bar.is_critical(), "Under a quarter HP the HP bar turns critical")
+	await _shot("hud-vitals-low")
+	fighter.hp = full_hp
+	hud._update_squad_bar()
+	await frames(4)
+	check(not hud._leader_hp_bar.is_critical(), "Healing clears the critical rim")
 
 	hud.toggle_order_strip()
 	await frames(6)
+	check(hud._warband_panel.is_visible_in_tree() and hud._warband_panel.get_global_rect().end.y <= hud._squad_bar.get_global_rect().position.y
+		and not hud._warband_panel.get_global_rect().intersects(hud._vitals_panel.get_global_rect()),
+		"The open Warband sits in its own slab above the command slab, clear of the vitals")
 	await _shot("hud-order-strip")
 	hud.close_order_strip()
+	await frames(3)
+	check(not hud._warband_panel.visible, "Closing the Warband hides its slab")
 	hud.toggle_stockpile_popover()
 	await frames(6)
 	await _shot("hud-stockpile-popover")
@@ -55,6 +98,8 @@ func run() -> void:
 
 	hud.toggle_drawer("COLONY")
 	await frames(6)
+	check(not hud._vitals_panel.visible and not hud._squad_bar.visible and hud._bone_clock.is_visible_in_tree(),
+		"A drawer hides the vitals and command slabs and keeps the clock")
 	var colony: Node = hud._drawer_views["COLONY"]
 	for section in ["Roster", "Households", "Workforce", "Crafting", "Fields & Herds", "Outposts", "Arena", "Chronicle"]:
 		colony.select_section(section)
@@ -92,8 +137,9 @@ func run() -> void:
 	await frames(3)
 	overlays.toggle_pause()
 	await frames(8)
-	check(not hud._minimap_panel.visible and not hud._squad_bar.visible and not hud._event_panel.visible,
-		"Pause hides the radar, Event Log and Chieftain panel")
+	check(not hud._minimap_panel.visible and not hud._squad_bar.visible and not hud._event_panel.visible
+		and not hud._vitals_panel.visible,
+		"Pause hides the radar, Event Log, vitals and Chieftain panel")
 	await _shot("pause")
 	overlays._open_settings()
 	await frames(8)
@@ -107,8 +153,8 @@ func run() -> void:
 	await frames(3)
 	overlays.toggle_pause()
 	await frames(6)
-	check(hud._minimap_panel.visible and hud._squad_bar.visible and hud._event_panel.visible,
-		"Closing Pause restores the radar, Event Log and Chieftain panel")
+	check(hud._minimap_panel.visible and hud._squad_bar.visible and hud._event_panel.visible and hud._vitals_panel.visible,
+		"Closing Pause restores the radar, Event Log, vitals and Chieftain panel")
 	hud.toggle_world_map()
 	await frames(10)
 	await _shot("world-map")
@@ -141,3 +187,22 @@ func _shot(name: String) -> void:
 		_shots += 1
 	else:
 		check(false, "save " + name)
+
+
+## The bottom edge: vitals centred, the command slab right, the radar and Event Log left, none touching or clipped.
+func _check_lower_hud(hud: Node) -> void:
+	var view: Rect2 = hud.get_viewport_rect()
+	var vitals: Rect2 = hud._vitals_panel.get_global_rect()
+	var command: Rect2 = hud._squad_bar.get_global_rect()
+	var radar: Rect2 = hud._minimap_panel.get_global_rect()
+	var events: Rect2 = hud._event_panel.get_global_rect()
+	check(hud._vitals_panel.is_visible_in_tree() and view.encloses(vitals) and view.encloses(command),
+		"The vitals and command slabs fit on screen (%s, %s in %s)" % [vitals, command, view.size])
+	check(absf(vitals.get_center().x - view.size.x * 0.5) < 1.0 and vitals.size.y <= 100.0,
+		"The vitals slab is centred and slim (%.0f px tall)" % vitals.size.y)
+	check(command.position.x - vitals.end.x >= 20.0 and vitals.position.x - radar.end.x >= 20.0 and not vitals.intersects(events),
+		"The vitals slab keeps clear of the command slab (%.0f px), the radar (%.0f px) and the Event Log" % [command.position.x - vitals.end.x, vitals.position.x - radar.end.x])
+	check(hud._bone_clock.get_global_rect().end.x <= hud._top_bar.get_global_rect().end.x
+		and not hud._bone_clock.get_global_rect().intersects(hud._objective_panel.get_global_rect()),
+		"The bone clock sits left of the strips, clear of the objective")
+	print("LOWER HUD view=%s vitals=%s command=%s radar=%s clock=%s" % [view.size, vitals, command, radar, hud._bone_clock.get_global_rect()])

@@ -68,7 +68,7 @@ func _rig_body(rig: Node) -> String:
 
 func button_in(scope: Node, label: String) -> Button:
 	for node in scope.find_children("*", "Button", true, false):
-		if node.text == label and node.is_visible_in_tree() and not node.disabled:
+		if node.text.to_lower() == label.to_lower() and node.is_visible_in_tree() and not node.disabled:
 			return node
 	return null
 

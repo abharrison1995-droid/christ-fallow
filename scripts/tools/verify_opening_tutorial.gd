@@ -86,7 +86,7 @@ func click_at(pos: Vector2, attack_motion: Vector2 = Vector2.ZERO) -> void:
 func button_in(scope: Node, label: String) -> Button:
 	for node in scope.find_children("*", "Button", true, false):
 		var btn := node as Button
-		if btn != null and btn.text == label and btn.is_visible_in_tree() and not btn.disabled:
+		if btn != null and btn.text.to_lower() == label.to_lower() and btn.is_visible_in_tree() and not btn.disabled:
 			return btn
 	return null
 

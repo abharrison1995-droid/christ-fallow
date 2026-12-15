@@ -642,7 +642,7 @@ func _write_fixture(payload: Dictionary) -> bool:
 
 func _find_button(scope: Node, label: String, by_tooltip: bool = false) -> Button:
 	for button in scope.find_children("*", "Button", true, false):
-		if button.is_visible_in_tree() and not button.disabled and (button.tooltip_text if by_tooltip else button.text) == label:
+		if button.is_visible_in_tree() and not button.disabled and (button.tooltip_text if by_tooltip else button.text).to_lower() == label.to_lower():
 			return button as Button
 	return null
 

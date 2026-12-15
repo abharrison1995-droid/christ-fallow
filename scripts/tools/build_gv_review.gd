@@ -503,7 +503,7 @@ func _capture(label: String) -> void:
 func _button(scope: Node, label: String) -> Button:
 	for candidate in scope.find_children("*", "Button", true, false):
 		var button := candidate as Button
-		if button.text == label and button.is_visible_in_tree():
+		if button.text.to_lower() == label.to_lower() and button.is_visible_in_tree():
 			return button
 	return null
 

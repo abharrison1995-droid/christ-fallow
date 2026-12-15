@@ -1874,7 +1874,7 @@ func _button_in(scope: Node, label: String) -> Button:
 	if scope == null:
 		return null
 	for node in scope.find_children("*", "Button", true, false):
-		if (node as Button).text == label and (node as Button).is_visible_in_tree() and not (node as Button).disabled:
+		if (node as Button).text.to_lower() == label.to_lower() and (node as Button).is_visible_in_tree() and not (node as Button).disabled:
 			return node
 	return null
 

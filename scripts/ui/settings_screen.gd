@@ -9,6 +9,7 @@ var _keybind_buttons: Dictionary = {}
 
 
 func _ready() -> void:
+	slab_page = true
 	setup("Settings", Vector2(750, 620))
 	var tabs := TabContainer.new()
 	tabs.custom_minimum_size.y = 420
@@ -205,10 +206,7 @@ func _slider(caption: String, key: String, minimum: float, maximum: float, step:
 	)
 
 
-## In a campaign the page is a limestone slab, so feedback takes dark ink; the title's Bone Ledger keeps its tint.
+## The page is a limestone slab on the title and in a campaign, so feedback takes dark ink.
 func _tone_feedback(color: Color) -> void:
-	if GameState.game_active:
-		_feedback.modulate = Color.WHITE
-		_feedback.add_theme_color_override("font_color", Look.ink(color))
-	else:
-		_feedback.modulate = color
+	_feedback.modulate = Color.WHITE
+	_feedback.add_theme_color_override("font_color", Look.ink(color))

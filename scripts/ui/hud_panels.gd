@@ -10,6 +10,20 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const HUDDrawers = preload("res://scripts/ui/hud_drawers.gd")
 const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
+const BoneClock = preload("res://scripts/ui/bone_clock.gd")
+const VitalsBar = preload("res://scripts/ui/vitals_bar.gd")
+const VITALS_PANEL = preload("res://assets/ui/ochre_hud/vitals_panel_9slice.png")
+const VITALS_HP_FILL = preload("res://assets/ui/ochre_hud/vitals_fill_hp_ochre.png")
+const VITALS_STAMINA_FILL = preload("res://assets/ui/ochre_hud/vitals_fill_stamina_sand.png")
+const VITALS_HP_ICON = preload("res://assets/ui/ochre_hud/icon_vitals_hp_heart.png")
+const VITALS_STAMINA_ICON = preload("res://assets/ui/ochre_hud/icon_vitals_stamina.png")
+## The bottom-centre vitals slab and the bottom-right command slab (Job 36 vitals pack).
+const VITALS_WIDTH := 460.0
+const VITALS_BAR_HEIGHT := 24.0
+const VITALS_OPACITY := 0.82
+const COMMAND_SLAB_WIDTH := 420.0
+const NAME_MAX_WIDTH := 200.0
+const BOTTOM_MARGIN := 20.0
 ## Every drawer but Build (which keeps the mockup's slab size) opens this wide.
 const DRAWER_WIDTH := 1080.0
 const WEATHER_ICONS := [
@@ -263,11 +277,18 @@ static func build_top_bar(hud: Control) -> void:
 	hud._top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(hud._top_bar)
 
-	# Two Ochre & Bone strips, right-aligned: resources above, the world status below.
+	# The bone clock stands left of two Ochre & Bone strips, right-aligned: resources above, the world status below.
+	var clock_row := HBoxContainer.new()
+	clock_row.add_theme_constant_override("separation", 10)
+	clock_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._top_bar.add_child(clock_row)
+	hud._bone_clock = BoneClock.new()
+	hud._bone_clock.name = "BoneClock"
+	clock_row.add_child(hud._bone_clock)
 	var strips := VBoxContainer.new()
 	strips.add_theme_constant_override("separation", 5)
 	strips.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud._top_bar.add_child(strips)
+	clock_row.add_child(strips)
 	var resource_strip := PanelContainer.new()
 	resource_strip.name = "ResourceStrip"
 	resource_strip.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -869,8 +890,14 @@ static func _whisper_text(label: Label, size: int) -> void:
 
 
 static func build_squad_bar(hud: Control) -> void:
+	build_vitals_panel(hud)
+
+	# The Chieftain's command slab, bottom right: name and weapon, the Warband pill with Fire and Warhorn,
+	# then the drawer rail. The vitals moved to their own slab at the bottom centre.
 	hud._squad_bar = PanelContainer.new()
-	hud._squad_bar.add_theme_stylebox_override("panel", OchreHud.card_style([18, 12, 16, 12]))
+	hud._squad_bar.name = "CommandSlab"
+	hud._squad_bar.add_theme_stylebox_override("panel", OchreHud.card_style([16, 10, 16, 11]))
+	hud._squad_bar.custom_minimum_size.x = COMMAND_SLAB_WIDTH
 	hud._squad_bar.anchor_left = 1.0
 	hud._squad_bar.anchor_right = 1.0
 	hud._squad_bar.anchor_top = 1.0
@@ -878,127 +905,30 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._squad_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	hud._squad_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hud._squad_bar.offset_right = -20.0
-	hud._squad_bar.offset_bottom = -18.0
+	hud._squad_bar.offset_bottom = -BOTTOM_MARGIN
 	hud.add_child(hud._squad_bar)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
+	vb.add_theme_constant_override("separation", 5)
 	hud._squad_bar.add_child(vb)
 
-	# Row A: Compact Chieftain Vitals + Wound chip + Quick Controls
+	# Row A: the Chieftain's name, the weapon in hand and the POV toggle.
 	var top_r := HBoxContainer.new()
-	top_r.add_theme_constant_override("separation", 10)
+	top_r.add_theme_constant_override("separation", 6)
 	vb.add_child(top_r)
-
-	var identity := VBoxContainer.new()
-	identity.custom_minimum_size.x = 104
-	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	identity.alignment = BoxContainer.ALIGNMENT_CENTER
-	identity.add_theme_constant_override("separation", 0)
-	top_r.add_child(identity)
 	hud._leader_name_label = Look.label("Leader", &"SectionTitle", 16)
 	hud._leader_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	OchreHud.inkify(hud._leader_name_label, 19, BuildSkin.display_font())
 	hud._leader_name_label.uppercase = true
-	identity.add_child(hud._leader_name_label)
+	# A long name trims at NAME_MAX_WIDTH (see update_squad_bar) so the slab keeps its width.
+	hud._leader_name_label.clip_text = true
+	hud._leader_name_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	top_r.add_child(hud._leader_name_label)
 	hud._leader_weapon_label = Look.label("", &"QuietLabel", 12)
-	hud._leader_weapon_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	OchreHud.inkify(hud._leader_weapon_label, 13, Look.body_font(), OchreHud.UMBER)
-	identity.add_child(hud._leader_weapon_label)
-	hud._leader_wound_readout = CombatMarks.add_wound_readout(top_r)
-
-	var meters := VBoxContainer.new()
-	meters.custom_minimum_size.x = 186
-	meters.alignment = BoxContainer.ALIGNMENT_CENTER
-	meters.add_theme_constant_override("separation", 2)
-	top_r.add_child(meters)
-	var hp_row := HBoxContainer.new()
-	hp_row.add_theme_constant_override("separation", 6)
-	meters.add_child(hp_row)
-	hud._leader_hp_bar = ProgressBar.new()
-	hud._leader_hp_bar.custom_minimum_size = Vector2(78, 7)
-	hud._leader_hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud._leader_hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hud._leader_hp_bar.show_percentage = false
-	hud._leader_hp_bar.value = 100.0
-	OchreHud.style_meter(hud._leader_hp_bar, OchreHud.HEALTH_FILL, 10.0)
-	hp_row.add_child(hud._leader_hp_bar)
-	hud._leader_hp_label = Look.label("100 / 100 HP", &"QuietLabel", 13)
-	OchreHud.inkify(hud._leader_hp_label, 14, OchreHud.tabular_bold())
-	hud._leader_hp_label.custom_minimum_size.x = 96
-	hud._leader_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hp_row.add_child(hud._leader_hp_label)
-
-	var stamina_row := HBoxContainer.new()
-	stamina_row.add_theme_constant_override("separation", 6)
-	meters.add_child(stamina_row)
-	hud._leader_stamina_bar = ProgressBar.new()
-	hud._leader_stamina_bar.max_value = ChieftainCombat.MAX_STAMINA
-	hud._leader_stamina_bar.value = ChieftainCombat.MAX_STAMINA
-	hud._leader_stamina_bar.custom_minimum_size = Vector2(78, 6)
-	hud._leader_stamina_bar.show_percentage = false
-	hud._leader_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud._leader_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	OchreHud.style_meter(hud._leader_stamina_bar, OchreHud.STAMINA_FILL, 9.0)
-	stamina_row.add_child(hud._leader_stamina_bar)
-	hud._leader_stamina_label = Look.label("100 Stamina", &"QuietLabel", 13)
-	OchreHud.inkify(hud._leader_stamina_label, 14, OchreHud.tabular_bold())
-	hud._leader_stamina_label.custom_minimum_size.x = 96
-	hud._leader_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	stamina_row.add_child(hud._leader_stamina_label)
-
-	hud._mount_stamina_row = HBoxContainer.new()
-	hud._mount_stamina_row.add_theme_constant_override("separation", 6)
-	hud._mount_stamina_row.hide()
-	meters.add_child(hud._mount_stamina_row)
-	hud._mount_stamina_bar = ProgressBar.new()
-	hud._mount_stamina_bar.max_value = 1.0
-	hud._mount_stamina_bar.step = 0.0
-	hud._mount_stamina_bar.custom_minimum_size = Vector2(78, 6)
-	hud._mount_stamina_bar.show_percentage = false
-	hud._mount_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud._mount_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# The Chieftain's stamina took the sand colour, so the mount's keeps a colour of its own.
-	OchreHud.style_meter(hud._mount_stamina_bar, Color("#5f9c88"), 9.0)
-	hud._mount_stamina_row.add_child(hud._mount_stamina_bar)
-	hud._mount_stamina_label = Look.label("100% Gallop", &"QuietLabel", 13)
-	OchreHud.inkify(hud._mount_stamina_label, 14, OchreHud.tabular_bold())
-	hud._mount_stamina_label.custom_minimum_size.x = 122
-	hud._mount_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hud._mount_stamina_row.add_child(hud._mount_stamina_label)
-
-	hud._flight_row = HBoxContainer.new()
-	hud._flight_row.add_theme_constant_override("separation", 6)
-	hud._flight_row.hide()
-	meters.add_child(hud._flight_row)
-	hud._flight_bar = ProgressBar.new()
-	hud._flight_bar.max_value = 1.0
-	hud._flight_bar.step = 0.01
-	hud._flight_bar.custom_minimum_size = Vector2(78, 6)
-	hud._flight_bar.show_percentage = false
-	hud._flight_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud._flight_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	OchreHud.style_meter(hud._flight_bar, Color("#6f97bf"), 9.0)
-	hud._flight_row.add_child(hud._flight_bar)
-	hud._flight_label = Look.label("100% Flight", &"QuietLabel", 13)
-	OchreHud.inkify(hud._flight_label, 14, OchreHud.tabular_bold())
-	hud._flight_label.custom_minimum_size.x = 118
-	hud._flight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hud._flight_row.add_child(hud._flight_label)
-
-	var ability_column := VBoxContainer.new()
-	ability_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	ability_column.add_theme_constant_override("separation", 1)
-	top_r.add_child(ability_column)
-	hud._blessing_label = Look.label("[Q] Blessing Ready", &"QuietLabel", 13)
-	OchreHud.inkify(hud._blessing_label, 14, Look.body_bold_font(), BuildSkin.HEADING_INK)
-	ability_column.add_child(hud._blessing_label)
-	hud._javelin_label = Look.label("", &"QuietLabel", 12)
-	OchreHud.inkify(hud._javelin_label, 13)
-	ability_column.add_child(hud._javelin_label)
-	hud._mobility_label = Look.label("", &"QuietLabel", 12)
-	OchreHud.inkify(hud._mobility_label, 13, Look.body_font(), OchreHud.UMBER)
-	ability_column.add_child(hud._mobility_label)
+	hud._leader_weapon_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._leader_weapon_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	OchreHud.inkify(hud._leader_weapon_label, 15, Look.body_font(), OchreHud.UMBER)
+	top_r.add_child(hud._leader_weapon_label)
 
 	hud._pov_btn = Button.new()
 	hud._pov_btn.text = "POV: 3rd  Z"
@@ -1012,10 +942,27 @@ static func build_squad_bar(hud: Control) -> void:
 	)
 	top_r.add_child(hud._pov_btn)
 
-	# Progressive Squad Selector Row (visible when Warband disclosure pill or G is expanded)
+	# The expanded Warband (squads and orders) opens in its own small slab above this one.
+	hud._warband_panel = PanelContainer.new()
+	hud._warband_panel.name = "WarbandSlab"
+	hud._warband_panel.add_theme_stylebox_override("panel", OchreHud.card_style([14, 9, 14, 9]))
+	hud._warband_panel.anchor_left = 1.0
+	hud._warband_panel.anchor_right = 1.0
+	hud._warband_panel.anchor_top = 1.0
+	hud._warband_panel.anchor_bottom = 1.0
+	hud._warband_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hud._warband_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hud._warband_panel.offset_right = -20.0
+	hud._warband_panel.custom_minimum_size.x = COMMAND_SLAB_WIDTH
+	hud._warband_panel.hide()
+	hud.add_child(hud._warband_panel)
+	var warband_vb := VBoxContainer.new()
+	warband_vb.add_theme_constant_override("separation", 5)
+	hud._warband_panel.add_child(warband_vb)
+
 	hud._squad_row = HBoxContainer.new()
-	hud._squad_row.add_theme_constant_override("separation", 5)
-	vb.add_child(hud._squad_row)
+	hud._squad_row.add_theme_constant_override("separation", 4)
+	warband_vb.add_child(hud._squad_row)
 
 	for s in HUDDrawers.SQUAD_CLASS_SPECS:
 		var btn := Button.new()
@@ -1034,25 +981,12 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._squad_status = Look.label("", &"QuietLabel", 12)
 	OchreHud.inkify(hud._squad_status, 13, Look.body_font(), OchreHud.UMBER)
 	hud._squad_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hud._squad_status.custom_minimum_size.x = 120
+	hud._squad_status.custom_minimum_size.x = 96
 	hud._squad_row.add_child(hud._squad_status)
 
-	# Row B: Warband disclosure pill (collapsed) OR Orders 1-5 (expanded) + Fire/Warhorn toggles
-	var ord_r := HBoxContainer.new()
-	ord_r.add_theme_constant_override("separation", 6)
-	vb.add_child(ord_r)
-
-	hud._order_strip_btn = Button.new()
-	hud._order_strip_btn.text = "Warband  [G] ▾"
-	hud._order_strip_btn.tooltip_text = "Expand Squads & Tactical Orders [G]"
-	OchreHud.strip_button(hud._order_strip_btn, 13)
-	hud._order_strip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud._order_strip_btn.pressed.connect(func():
-		hud._order_strip_btn.release_focus()
-		hud.toggle_order_strip()
-	)
-	ord_r.add_child(hud._order_strip_btn)
-
+	var orders_r := HBoxContainer.new()
+	orders_r.add_theme_constant_override("separation", 4)
+	warband_vb.add_child(orders_r)
 	for index in HUDDrawers.TACTICAL_ORDER_SPECS.size():
 		var o: Dictionary = HUDDrawers.TACTICAL_ORDER_SPECS[index]
 		var btn := Button.new()
@@ -1066,8 +1000,26 @@ static func build_squad_bar(hud: Control) -> void:
 			btn.release_focus()
 			hud.submit_warband_order(oid)
 		)
-		ord_r.add_child(btn)
+		orders_r.add_child(btn)
 		hud._order_btns[oid] = btn
+
+	# Row B: the Warband pill, then the Fire and Warhorn toggles.
+	var ord_r := HBoxContainer.new()
+	ord_r.add_theme_constant_override("separation", 6)
+	vb.add_child(ord_r)
+
+	hud._order_strip_btn = Button.new()
+	hud._order_strip_btn.text = "Warband  [G] ▾"
+	hud._order_strip_btn.tooltip_text = "Expand Squads & Tactical Orders [G]"
+	OchreHud.strip_button(hud._order_strip_btn, 13)
+	hud._order_strip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._order_strip_btn.clip_text = true
+	hud._order_strip_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hud._order_strip_btn.pressed.connect(func():
+		hud._order_strip_btn.release_focus()
+		hud.toggle_order_strip()
+	)
+	ord_r.add_child(hud._order_strip_btn)
 
 	hud._fire_btn = Button.new()
 	hud._fire_btn.text = "Fire  F5"
@@ -1091,45 +1043,162 @@ static func build_squad_bar(hud: Control) -> void:
 	)
 	ord_r.add_child(hud._warhorn_btn)
 
-	# Row C: Six Carved Drawer Buttons (Bottom-Right Rail)
+	# Row C: Build as the one primary action, then the other drawers as borderless links.
 	var drawer_rail := HBoxContainer.new()
-	drawer_rail.add_theme_constant_override("separation", 5)
+	drawer_rail.add_theme_constant_override("separation", 2)
 	vb.add_child(drawer_rail)
-	var icon_keys := {
-		"BUILD": "drawer_build",
-		"COLONY": "drawer_colony",
-		"PERKS": "drawer_perks",
-		"RELIGION": "drawer_faith",
-		"DIPLOMACY": "drawer_diplomacy",
-		"MENU": "drawer_command",
-	}
 	for item in drawer_links():
 		var tab: String = str(item[2])
-		# Build is the one primary action on the rail; the other drawers are borderless links.
 		var button: Button = Look.button("%s  %s" % [item[0], item[1]], func(): hud.toggle_drawer(tab),
 			&"PrimaryButton" if tab == "BUILD" else &"RailLink")
 		button.toggle_mode = true
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		# Build is the ochre primary from the Build menu; the other drawers are ink links on the card.
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tab != "BUILD" else Control.SIZE_FILL
 		OchreHud.style_drawer_link(button, tab, false)
-		var d_tex: Texture2D = Look.icon_texture(str(icon_keys.get(tab, "")))
-		if d_tex != null:
-			button.icon = d_tex
-			button.expand_icon = true
-			button.add_theme_constant_override("icon_max_width", 16)
+		if tab == "BUILD":
+			var d_tex: Texture2D = Look.icon_texture("drawer_build")
+			if d_tex != null:
+				button.icon = d_tex
+				button.expand_icon = true
+				button.add_theme_constant_override("icon_max_width", 14)
 		drawer_rail.add_child(button)
 		hud._drawer_links[tab] = button
 
+	hud._squad_bar.visibility_changed.connect(func(): sync_lower_panels(hud))
+	hud._squad_bar.resized.connect(func(): sync_lower_panels(hud))
 	sync_order_strip(hud)
+
+
+## The Chieftain's vitals slab at the bottom centre: the ability hints over HP and stamina, plus the mount's
+## gallop pool or the flight bar while riding. The limestone is a little see-through so the ground reads under it.
+static func build_vitals_panel(hud: Control) -> void:
+	hud._vitals_panel = PanelContainer.new()
+	hud._vitals_panel.name = "VitalsSlab"
+	hud._vitals_panel.add_theme_stylebox_override("panel", BuildSkin.texture_style(VITALS_PANEL, [12, 12, 12, 12], [14, 7, 14, 9]))
+	hud._vitals_panel.self_modulate = Color(1, 1, 1, VITALS_OPACITY)
+	hud._vitals_panel.custom_minimum_size.x = VITALS_WIDTH
+	hud._vitals_panel.anchor_left = 0.5
+	hud._vitals_panel.anchor_right = 0.5
+	hud._vitals_panel.anchor_top = 1.0
+	hud._vitals_panel.anchor_bottom = 1.0
+	hud._vitals_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hud._vitals_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hud._vitals_panel.offset_bottom = -BOTTOM_MARGIN
+	hud._vitals_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hud._vitals_panel)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud._vitals_panel.add_child(vb)
+
+	# The ability hints: Blessing on the left, roll and jump with any wound in the middle, the throw on the right.
+	var hints := HBoxContainer.new()
+	hints.add_theme_constant_override("separation", 10)
+	hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(hints)
+	hud._blessing_label = Look.label("[Q] Blessing Ready", &"QuietLabel", 13)
+	OchreHud.inkify(hud._blessing_label, 14, Look.body_bold_font(), BuildSkin.HEADING_INK)
+	hints.add_child(hud._blessing_label)
+	var middle := HBoxContainer.new()
+	middle.alignment = BoxContainer.ALIGNMENT_CENTER
+	middle.add_theme_constant_override("separation", 6)
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hints.add_child(middle)
+	hud._leader_wound_readout = CombatMarks.add_wound_readout(middle)
+	hud._mobility_label = Look.label("", &"QuietLabel", 12)
+	OchreHud.inkify(hud._mobility_label, 13, Look.body_font(), OchreHud.UMBER)
+	middle.add_child(hud._mobility_label)
+	hud._javelin_label = Look.label("", &"QuietLabel", 12)
+	OchreHud.inkify(hud._javelin_label, 14, Look.body_font(), OchreHud.UMBER)
+	hud._javelin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hints.add_child(hud._javelin_label)
+
+	var hp_bar := VitalsBar.new(VITALS_HP_FILL, VITALS_HP_ICON, "HP", VITALS_BAR_HEIGHT)
+	hp_bar.critical_ratio = 0.25
+	hp_bar.trails = true
+	hp_bar.max_value = 100.0
+	hp_bar.value = 100.0
+	vb.add_child(hp_bar)
+	hud._leader_hp_bar = hp_bar
+	hud._leader_hp_label = hp_bar.value_label
+	hud._leader_hp_label.text = "100 / 100"
+
+	var stamina_bar := VitalsBar.new(VITALS_STAMINA_FILL, VITALS_STAMINA_ICON, "STAMINA", VITALS_BAR_HEIGHT)
+	stamina_bar.max_value = ChieftainCombat.MAX_STAMINA
+	stamina_bar.value = ChieftainCombat.MAX_STAMINA
+	vb.add_child(stamina_bar)
+	hud._leader_stamina_bar = stamina_bar
+	hud._leader_stamina_label = stamina_bar.value_label
+	hud._leader_stamina_label.text = "%d / %d" % [ChieftainCombat.MAX_STAMINA, ChieftainCombat.MAX_STAMINA]
+
+	# Riding adds a slim third bar: the mount's gallop pool, or the flying mount's stamina.
+	hud._mount_stamina_row = HBoxContainer.new()
+	hud._mount_stamina_row.add_theme_constant_override("separation", 8)
+	hud._mount_stamina_row.hide()
+	vb.add_child(hud._mount_stamina_row)
+	hud._mount_stamina_bar = ProgressBar.new()
+	hud._mount_stamina_bar.max_value = 1.0
+	hud._mount_stamina_bar.step = 0.0
+	hud._mount_stamina_bar.custom_minimum_size = Vector2(78, 8)
+	hud._mount_stamina_bar.show_percentage = false
+	hud._mount_stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._mount_stamina_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# The Chieftain's stamina took the sand colour, so the mount's keeps a colour of its own.
+	OchreHud.style_meter(hud._mount_stamina_bar, Color("#5f9c88"), 10.0)
+	hud._mount_stamina_row.add_child(hud._mount_stamina_bar)
+	hud._mount_stamina_label = Look.label("100% Gallop", &"QuietLabel", 13)
+	OchreHud.inkify(hud._mount_stamina_label, 14, OchreHud.tabular_bold())
+	hud._mount_stamina_label.custom_minimum_size.x = 122
+	hud._mount_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud._mount_stamina_row.add_child(hud._mount_stamina_label)
+
+	hud._flight_row = HBoxContainer.new()
+	hud._flight_row.add_theme_constant_override("separation", 8)
+	hud._flight_row.hide()
+	vb.add_child(hud._flight_row)
+	hud._flight_bar = ProgressBar.new()
+	hud._flight_bar.max_value = 1.0
+	hud._flight_bar.step = 0.01
+	hud._flight_bar.custom_minimum_size = Vector2(78, 8)
+	hud._flight_bar.show_percentage = false
+	hud._flight_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud._flight_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	OchreHud.style_meter(hud._flight_bar, Color("#6f97bf"), 10.0)
+	hud._flight_row.add_child(hud._flight_bar)
+	hud._flight_label = Look.label("100% Flight", &"QuietLabel", 13)
+	OchreHud.inkify(hud._flight_label, 14, OchreHud.tabular_bold())
+	hud._flight_label.custom_minimum_size.x = 118
+	hud._flight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud._flight_row.add_child(hud._flight_label)
+
+
+## The vitals slab follows the command slab's visibility (drawers, modals, Build and spectating hide both), and the
+## Warband slab sits just above the command slab while the order strip is open.
+static func sync_lower_panels(hud: Control) -> void:
+	if not is_instance_valid(hud._squad_bar):
+		return
+	var shown: bool = hud._squad_bar.visible
+	if is_instance_valid(hud._vitals_panel) and hud._vitals_panel.visible != shown:
+		hud._vitals_panel.visible = shown
+	if is_instance_valid(hud._warband_panel):
+		var open: bool = shown and (hud._combat_layout_a or hud._order_strip_open)
+		if hud._warband_panel.visible != open:
+			hud._warband_panel.visible = open
+		var bottom: float = -BOTTOM_MARGIN - hud._squad_bar.size.y - 6.0
+		if not is_equal_approx(hud._warband_panel.offset_bottom, bottom):
+			hud._warband_panel.offset_bottom = bottom
+			hud._warband_panel.offset_top = bottom
 
 
 static func sync_order_strip(hud: Control) -> void:
 	var expanded: bool = hud._combat_layout_a or hud._order_strip_open
-	hud._order_strip_btn.visible = not expanded
+	hud._order_strip_btn.visible = true
 	if is_instance_valid(hud._squad_row):
 		hud._squad_row.visible = expanded
 	for button: Button in hud._order_btns.values():
 		button.visible = expanded
+	sync_lower_panels(hud)
 	update_squad_status(hud)
 
 
@@ -1324,6 +1393,8 @@ static func update_clock(hud: Control) -> void:
 		phase = "Night"
 	hud._clock_label.text = "Day %d" % GameState.day_count
 	hud._clock_label.tooltip_text = "%02d:%02d · %s" % [hour, minute, phase]
+	if is_instance_valid(hud._bone_clock):
+		hud._bone_clock.set_time(GameState.time_of_day, phase)
 	if is_instance_valid(hud._status_pills_bar):
 		hud._status_pills_bar.visible = not hud.full_panel_open() and hud._top_bar.visible and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
 	if is_instance_valid(hud._weather_pill_btn):
@@ -1570,13 +1641,18 @@ static func _sync_flight_hint(hud: Control, flight: Dictionary, mount_name: Stri
 static func update_squad_bar(hud: Control) -> void:
 	var leader: Node = GameState.get_faction_leader(0)
 	if leader != null:
-		hud._leader_name_label.text = leader.unit_name
+		if hud._leader_name_label.text != leader.unit_name:
+			hud._leader_name_label.text = leader.unit_name
+			var name_font: Font = hud._leader_name_label.get_theme_font("font")
+			var name_size: int = hud._leader_name_label.get_theme_font_size("font_size")
+			var name_w: float = name_font.get_string_size(leader.unit_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x
+			hud._leader_name_label.custom_minimum_size.x = minf(ceilf(name_w) + 2.0, NAME_MAX_WIDTH)
 		hud._leader_name_label.tooltip_text = leader.unit_name
 		var weapon := GameData.resolve_weapon_def(leader.get_equipped_weapon_id(), leader.role, leader.warrior_class, true, false)
 		hud._leader_weapon_label.text = str(weapon.get("name", "Unarmed"))
 		hud._leader_weapon_label.tooltip_text = ("Hold LMB to draw. Release LMB to shoot. Right-click to cancel."
 			if weapon.get("id") == "HUNTING_BOW" else hud._leader_weapon_label.text)
-		hud._leader_hp_label.text = "%d / %d HP" % [ceili(leader.hp), ceili(leader.max_hp)]
+		hud._leader_hp_label.text = "%d / %d" % [ceili(leader.hp), ceili(leader.max_hp)]
 		hud._leader_hp_bar.max_value = leader.max_hp
 		hud._leader_hp_bar.value = leader.hp
 		CombatMarks.update_wound_readout(hud._leader_wound_readout, leader)
@@ -1584,7 +1660,7 @@ static func update_squad_bar(hud: Control) -> void:
 	if is_instance_valid(controller):
 		var stamina: float = controller.get_stamina()
 		hud._leader_stamina_bar.value = stamina
-		hud._leader_stamina_label.text = "%d Stamina" % ceili(stamina)
+		hud._leader_stamina_label.text = "%d / %d" % [ceili(stamina), ceili(hud._leader_stamina_bar.max_value)]
 		var flight: Dictionary = controller.get_flight_status()
 		hud._flight_row.visible = not flight.is_empty()
 		if not flight.is_empty():
@@ -1645,7 +1721,10 @@ static func update_squad_status(hud: Control) -> void:
 	if is_instance_valid(hud._order_strip_btn):
 		var sel_count: int = int(report.get("selected_count", 0))
 		var caption: String = str(report.get("caption", "Follow"))
-		hud._order_strip_btn.text = "Warband · %s (%d) · %s  [G] ▾" % [selected_short, sel_count, caption]
+		var arrow := "▴" if hud._combat_layout_a or hud._order_strip_open else "▾"
+		# The pill stays short enough for the slim slab; the order caption shows in its tooltip and the open Warband.
+		hud._order_strip_btn.text = "Warband · %s (%d)  [G] %s" % [selected_short, sel_count, arrow]
+		hud._order_strip_btn.tooltip_text = "%s — Squads & Tactical Orders [G]" % caption
 	hud._squad_status.text = report["caption"]
 	var rally_point: Variant = report["rally_point"]
 	hud._squad_status.tooltip_text = "Rally near %.0f E, %.0f S" % [rally_point.x, rally_point.z] if rally_point is Vector3 else ""

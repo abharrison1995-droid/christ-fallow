@@ -1,6 +1,7 @@
 extends Node
 
 const Look = preload("res://scripts/ui/fallow_theme.gd")
+const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const Overlay = preload("res://scripts/ui/menu_overlay.gd")
 const Awakening = preload("res://scripts/ui/awakening_screen.gd")
 const Settings = preload("res://scripts/ui/settings_screen.gd")
@@ -31,21 +32,6 @@ var _quitting := false
 var _chevron: Control
 
 
-class TallyEmblem extends Control:
-	func _ready() -> void:
-		custom_minimum_size = Vector2(36, 28)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var ink := Color("211812")
-		draw_line(Vector2(5.0, 23.0), Vector2(7.0, 5.0), ink, 2.2, true)
-		draw_line(Vector2(11.5, 23.0), Vector2(12.5, 5.0), ink, 2.2, true)
-		draw_line(Vector2(18.0, 23.0), Vector2(18.5, 5.0), ink, 2.2, true)
-		draw_line(Vector2(24.5, 23.0), Vector2(24.0, 5.0), ink, 2.2, true)
-		draw_line(Vector2(2.0, 19.0), Vector2(28.0, 8.0), Color("9e3e26"), 2.4, true)
-		draw_circle(Vector2(32.0, 14.0), 2.5, Color("e89b4f"))
-
-
 ## A hand-daubed red ochre underline under the logo.
 class OchreStroke extends Control:
 	func _ready() -> void:
@@ -72,11 +58,11 @@ class Chevron extends Control:
 	func _process(_delta: float) -> void:
 		var row := get_parent() as Control
 		if row != null and row is Button:
-			position = Vector2(-24.0, (row.size.y - 22.0) * 0.5)
-			size = Vector2(16, 22)
+			position = Vector2(-26.0, (row.size.y - 24.0) * 0.5)
+			size = Vector2(18, 24)
 
 	func _draw() -> void:
-		draw_polyline(PackedVector2Array([Vector2(3, 2), Vector2(13, 11), Vector2(3, 20)]), Look.OCHRE_RED, 4.0, true)
+		draw_texture_rect(BuildSkin.CHEVRON, Rect2(Vector2.ZERO, size), false)
 
 
 ## Fresco corners: the art sits loose on the plaster, held by thin soot rules and red ochre corner marks.
@@ -187,9 +173,15 @@ func _build_title() -> void:
 	emblem_row.add_theme_constant_override("separation", 10)
 	emblem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(emblem_row)
-	emblem_row.add_child(TallyEmblem.new())
-	var subtitle := Look.label("STONE AGE TRIBAL CHRONICLE", &"QuietLabel", 14)
-	subtitle.add_theme_color_override("font_color", Look.UMBER_INK)
+	var emblem := TextureRect.new()
+	emblem.texture = BuildSkin.TALLY
+	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emblem.custom_minimum_size = Vector2(36, 30)
+	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	emblem_row.add_child(emblem)
+	var subtitle := Look.label("STONE AGE TRIBAL CHRONICLE", &"QuietLabel", 15)
+	subtitle.add_theme_color_override("font_color", Look.SLAB_INK)
 	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	emblem_row.add_child(subtitle)
 
@@ -200,8 +192,7 @@ func _build_title() -> void:
 
 	var logo := Look.label("CHRIST\nFALLOW", &"DisplayTitle", 72)
 	logo.add_theme_constant_override("line_spacing", -14)
-	logo.add_theme_color_override("font_shadow_color", Color(1.0, 0.97, 0.90, 0.65))
-	logo.add_theme_constant_override("shadow_offset_y", 1)
+	logo.add_theme_color_override("font_color", Look.SLAB_INK)
 	_stack.add_child(logo)
 
 	var rule_gap := Control.new()
@@ -225,7 +216,7 @@ func _build_title() -> void:
 	_stack.add_child(_chevron)
 	_start = _menu_button("Start", _show_main_menu, _stack, &"PrimaryButton")
 	_buttons = VBoxContainer.new()
-	_buttons.add_theme_constant_override("separation", 9)
+	_buttons.add_theme_constant_override("separation", 8)
 	_stack.add_child(_buttons)
 	_continue = _menu_button("Continue", func(): _begin_campaign(true), _buttons)
 	_new_game = _menu_button("New Game", _show_awakening, _buttons)
@@ -233,9 +224,9 @@ func _build_title() -> void:
 	_custom_battle = _menu_button("Custom Battle", _show_builder, _buttons)
 	_menu_button("Settings", _show_settings, _buttons)
 	_menu_button("Quit", _quit_game, _buttons)
-	_save_hint = Look.label("", &"QuietLabel", 14)
+	_save_hint = Look.label("", &"QuietLabel", 15)
 	_save_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_save_hint.add_theme_color_override("font_color", Color("7d3221"))
+	_save_hint.add_theme_color_override("font_color", Look.UMBER_INK)
 	_buttons.add_child(_save_hint)
 	_status = Look.label("", &"", 14)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -284,25 +275,47 @@ func _fill(control: Control) -> void:
 
 
 func _menu_button(caption: String, action: Callable, parent: VBoxContainer, style: StringName = &"MenuButtonRow") -> Button:
-	var result := Look.button(caption, action, style)
-	result.custom_minimum_size.y = 49
+	# The mockup sets the title rows in capitals; verifiers match captions without regard to case.
+	var result := Look.button(caption.to_upper(), action, style)
+	result.custom_minimum_size = Vector2(480, 54)
+	result.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	result.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	result.add_theme_font_override("font", Look.body_bold_font())
+	result.add_theme_font_size_override("font_size", 22)
+	var plain := StyleBoxEmpty.new()
+	plain.content_margin_left = 22
+	plain.content_margin_right = 22
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Look.SAND_HOVER
+	hover.content_margin_left = 22
+	hover.content_margin_right = 22
+	var brush := BuildSkin.texture_style(BuildSkin.OCHRE_BUTTON, BuildSkin.BUTTON_MARGINS, [22, 6, 22, 6])
+	var brush_hover := BuildSkin.texture_style(BuildSkin.OCHRE_BUTTON_HOVER, BuildSkin.BUTTON_MARGINS, [22, 6, 22, 6])
+	var brush_pressed := BuildSkin.texture_style(BuildSkin.OCHRE_BUTTON_PRESSED, BuildSkin.BUTTON_MARGINS, [22, 6, 22, 6])
+	var rest := {"normal": brush, "hover": brush_hover, "pressed": brush_pressed, "hover_pressed": brush_pressed} if style == &"PrimaryButton" \
+		else {"normal": plain, "hover": hover, "pressed": hover, "hover_pressed": hover}
+	for state in rest:
+		result.add_theme_stylebox_override(state, rest[state])
+	result.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	result.add_theme_stylebox_override("disabled", plain)
+	var ink: Color = Look.BONE_INK if style == &"PrimaryButton" else Look.SLAB_INK
+	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.add_theme_color_override(state, ink)
+	result.add_theme_color_override("font_disabled_color", Color("9a8f82"))
 	if style == &"MenuButtonRow":
 		result.focus_entered.connect(func():
-			var focus_fill := Look._row_style(Look.OCHRE_RED, Look.OCHRE_RUST, 18, 1)
-			result.add_theme_stylebox_override("normal", focus_fill)
-			result.add_theme_stylebox_override("hover", Look._row_style(Look.OCHRE_RED_HOVER, Look.OCHRE_RUST, 18, 1))
-			result.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+			result.add_theme_stylebox_override("normal", brush)
+			result.add_theme_stylebox_override("hover", brush_hover)
 			for state in ["font_color", "font_focus_color", "font_hover_color"]:
 				result.add_theme_color_override(state, Look.BONE_INK)
 			_chevron.reparent(result, false)
 			_chevron.show()
 		)
 		result.focus_exited.connect(func():
-			for state in ["normal", "hover", "focus"]:
-				result.remove_theme_stylebox_override(state)
+			result.add_theme_stylebox_override("normal", plain)
+			result.add_theme_stylebox_override("hover", hover)
 			for state in ["font_color", "font_focus_color", "font_hover_color"]:
-				result.remove_theme_color_override(state)
+				result.add_theme_color_override(state, Look.SLAB_INK)
 			if _chevron.get_parent() == result:
 				_chevron.hide()
 		)
@@ -374,6 +387,7 @@ func _show_settings() -> void:
 
 func _show_load() -> void:
 	var page := Overlay.new()
+	page.slab_page = true
 	_add_page(page)
 	page.setup("Load Game", Vector2(650, 330))
 	var result := GameState.read_campaign_save()

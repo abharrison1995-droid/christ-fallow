@@ -197,7 +197,7 @@ func _capture(label: String, focus: Vector3, offset: Vector3) -> void:
 
 func _press(scope: Node, label: String) -> bool:
 	for button in scope.find_children("*", "Button", true, false):
-		if button.text == label and button.is_visible_in_tree() and not button.disabled:
+		if button.text.to_lower() == label.to_lower() and button.is_visible_in_tree() and not button.disabled:
 			button.pressed.emit()
 			return true
 	return _check(false, "Use the %s button" % label)

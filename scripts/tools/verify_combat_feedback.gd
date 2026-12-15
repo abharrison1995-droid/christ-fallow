@@ -168,7 +168,7 @@ func _run() -> void:
 	leader.unit_name = "Ada of the Ridge and River Ford"
 	hud._update_squad_bar()
 	_check(hud._leader_name_label.tooltip_text == leader.unit_name
-		and hud._leader_hp_label.text == "%d / %d HP" % [ceili(leader.hp), ceili(leader.max_hp)],
+		and hud._leader_hp_label.text == "%d / %d" % [ceili(leader.hp), ceili(leader.max_hp)],
 		"Long chieftain names keep the full HP number readable")
 	leader.unit_name = short_name
 	hud._update_squad_bar()

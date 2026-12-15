@@ -6,11 +6,15 @@ const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 var content: VBoxContainer
 var footer: HBoxContainer
 var title_label: Label
+## Set before setup() to put a title-screen page (Settings, Load) on the campaign's limestone slab too (Job 36).
+var slab_page := false
 
 
 func setup(title: String, bounds: Vector2, shade: Color = Color(0.03, 0.025, 0.02, 0.80)) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pre_campaign := not GameState.game_active and not is_instance_valid(GameState.hud_controller)
+	var on_title := not GameState.game_active and not is_instance_valid(GameState.hud_controller)
+	# The cave-wall backdrop stays on the title; the slab and its header follow the campaign look when asked.
+	var pre_campaign := on_title and not slab_page
 	if pre_campaign:
 		theme = Look.create_bone_ledger()
 	else:
@@ -18,7 +22,7 @@ func setup(title: String, bounds: Vector2, shade: Color = Color(0.03, 0.025, 0.0
 		theme = Look.create_ochre()
 	var scrim := ColorRect.new()
 	# Before a campaign the page sits on the warm umber cave wall, as a limestone slab.
-	scrim.color = Color(Look.LEDGER_MAT, 0.94) if pre_campaign else shade
+	scrim.color = Color(Look.LEDGER_MAT, 0.94) if on_title else shade
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scrim)
 	var frame := PanelContainer.new()
