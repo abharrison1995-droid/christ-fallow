@@ -152,6 +152,9 @@ func _snapshot(winner: int) -> Dictionary:
 
 
 func _show_banner(winner: int) -> void:
+	# Job 36: the results card stands alone; the frozen battle's HUD drops away behind it.
+	if is_instance_valid(GameState.hud_controller):
+		GameState.hud_controller.hide()
 	_banner = CanvasLayer.new()
 	_banner.name = "CustomBattleBanner"
 	_banner.layer = 10

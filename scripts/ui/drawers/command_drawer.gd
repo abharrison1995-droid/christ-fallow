@@ -6,6 +6,8 @@ const Options = preload("res://scripts/ui/hud_drawers.gd")
 var _squad_buttons: Dictionary = {}
 var _order_buttons: Dictionary = {}
 var _orders_status: Label
+var _fire_button: Button
+var _warhorn_button: Button
 
 
 func _init() -> void:
@@ -41,9 +43,7 @@ func _populate_menu_warband_card() -> void:
 	wvb.add_theme_constant_override("separation", 8)
 	war_panel.add_child(wvb)
 
-	var w_hdr := Label.new()
-	w_hdr.text = "Warband Squads & Combat Orders"
-	w_hdr.add_theme_color_override("font_color", Look.GOLD_INK)
+	var w_hdr := Look.label("Warband Squads & Combat Orders", &"SectionTitle")
 	wvb.add_child(w_hdr)
 
 	var ccs: Node = GameState.combat_command_system
@@ -53,8 +53,11 @@ func _populate_menu_warband_card() -> void:
 	sq_row.add_theme_constant_override("separation", 8)
 	wvb.add_child(sq_row)
 	for sq in Options.SQUAD_CLASS_SPECS:
+		# Job 36: squads read as a row of tabs, the chosen one underlined in ochre, not as boxed chips.
 		var btn := Button.new()
-		btn.theme_type_variation = &"ChipButton"
+		btn.theme_type_variation = &"TabLink"
+		btn.toggle_mode = true
+		btn.add_theme_font_size_override("font_size", 15)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var sid: int = int(sq["id"])
 		btn.pressed.connect(func():
@@ -72,7 +75,9 @@ func _populate_menu_warband_card() -> void:
 	ord_row.add_theme_constant_override("separation", 8)
 	wvb.add_child(ord_row)
 	for o in Options.TACTICAL_ORDER_SPECS:
+		# The standing order wears the pressed ochre face, like an On toggle in Settings.
 		var btn := Button.new()
+		btn.toggle_mode = true
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.text = str(o["full"])
 		var oid: int = int(o["id"])
@@ -89,9 +94,11 @@ func _populate_menu_warband_card() -> void:
 	wvb.add_child(st_row)
 
 	var faw_btn := Button.new()
+	faw_btn.toggle_mode = true
 	faw_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	faw_btn.text = "Archers: Fire at Will" if is_faw else "Archers: Hold Fire"
-	faw_btn.add_theme_color_override("font_color", Color(0.75, 0.95, 0.75) if is_faw else Color(0.95, 0.75, 0.55))
+	faw_btn.set_pressed_no_signal(is_faw)
+	_fire_button = faw_btn
 	faw_btn.pressed.connect(func():
 		if GameState.combat_command_system != null:
 			GameState.combat_command_system.toggle_fire_at_will()
@@ -100,9 +107,11 @@ func _populate_menu_warband_card() -> void:
 	st_row.add_child(faw_btn)
 
 	var horn_btn := Button.new()
+	horn_btn.toggle_mode = true
 	horn_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	horn_btn.text = "Tribal Warhorn: ON (Militia Raised)" if GameState.warhorn_active else "Tribal Warhorn: OFF ([H])"
-	horn_btn.add_theme_color_override("font_color", Color(1.0, 0.52, 0.42) if GameState.warhorn_active else Look.BONE_INK)
+	horn_btn.set_pressed_no_signal(GameState.warhorn_active)
+	_warhorn_button = horn_btn
 	horn_btn.pressed.connect(func():
 		if GameState.combat_command_system != null:
 			GameState.combat_command_system.toggle_warhorn()
@@ -121,14 +130,15 @@ func update_live_values() -> void:
 		var id: int = spec["id"]
 		var button: Button = _squad_buttons[id]
 		button.text = "%s (%d)" % [spec["full"], report["counts"].get(id, 0)]
-		var chosen: bool = id == commands.selected_warrior_class
-		button.add_theme_color_override("font_color", Look.OCHRE_RED if chosen else Look.SLAB_INK)
-		# The chosen squad's chip wears the pressed chip face.
-		button.remove_theme_stylebox_override("normal")
-		if chosen:
-			button.add_theme_stylebox_override("normal", button.get_theme_stylebox("pressed"))
+		button.set_pressed_no_signal(id == commands.selected_warrior_class)
 	for id in _order_buttons:
-		(_order_buttons[id] as Button).add_theme_color_override("font_color", Look.MOSS if id == report["order"] else Look.BONE_INK)
+		(_order_buttons[id] as Button).set_pressed_no_signal(id == report["order"])
+	if is_instance_valid(_fire_button):
+		_fire_button.text = "Archers: Fire at Will" if commands.global_fire_at_will else "Archers: Hold Fire"
+		_fire_button.set_pressed_no_signal(commands.global_fire_at_will)
+	if is_instance_valid(_warhorn_button):
+		_warhorn_button.text = "Tribal Warhorn: ON (Militia Raised)" if GameState.warhorn_active else "Tribal Warhorn: OFF ([H])"
+		_warhorn_button.set_pressed_no_signal(GameState.warhorn_active)
 	_orders_status.text = report["caption"]
 	if report["rally_point"] is Vector3:
 		var point: Vector3 = report["rally_point"]

@@ -1143,7 +1143,10 @@ func enter_wounded_state(attacker_faction: int = -3) -> void:
 	_update_hp_bar()
 	CombatVFX.spawn_damage_popup(self, "INCAPACITATED!", Color(1.0, 0.72, 0.22), 1.2)
 	if original_faction_id == 0:
-		GameState.push_log("%s is wounded. Send a Shaman or press [E] to give aid within 60s." % unit_name, "warning")
+		if GameState.is_custom_battle():
+			GameState.push_log("%s is down." % unit_name, "warning")
+		else:
+			GameState.push_log("%s is wounded. Send a Shaman or press [E] to give aid within 60s." % unit_name, "warning")
 
 
 func can_receive_finisher(attacker_faction: int) -> bool:

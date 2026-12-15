@@ -62,6 +62,27 @@ Every case ran through `run-case.ps1` on the worktree, one at a time. Each exite
 
 The baseline at `8f7d0d2` ran the same campaign UI, inventory and Build-menu cases: 13 of 13 pass.
 
+## Follow-up pass (owner answers 1, 2 and 5)
+
+**Status: approved by the owner on 15 Dec, with Cinzel dropped.** Committed on `job36-ochre` on top of `37b6d61` and fast-forwarded into `overhaul`.
+
+- **Barlow everywhere.** `FallowTheme.display_font()` now returns Barlow Semi Condensed Bold. Every title, section heading and primary button switches from Cinzel to Barlow, on the title screen, the creator, Load and Settings, and the festival title too. Nothing read `Cinzel-Variable.ttf` any more, so the owner had it dropped: the font, its import sidecar and `CINZEL-OFL.txt` are deleted.
+- **Create Your Chieftain on the slab.** The creator sets `slab_page`, so it takes the drawers' limestone slab, the tally, the uppercase Barlow title and the hewn rule. The soot button and the borderless choice row now live in both themes (`_add_soot_and_choice`), so the creator's rows, Preview Voice and Awaken in the Valley look the same on the slab.
+- **Objective strip.** The label is no longer cut at a fixed 360 px. It runs to its full length when the corner beside the resource strip has room and wraps to a second line when it does not. The wrapped height counts the theme's line spacing and the label's margins; without them Godot kept one line and trimmed it at UI scale 1.1. The layout runs again whenever the objective changes.
+- **Guide checklist.** The `[ ]` and `[x]` boxes become ○ for a step to do, ✓ for a step done and – for a step passed by. `verify_opening_cavern` reads the new marks.
+- **Tribal Command.** The squads read as a row of tabs, with the chosen one underlined in ochre. The standing order, Archers: Fire at Will and the Warhorn use the pressed ochre face, as an On toggle does in Settings. The green and salmon text is gone. The warband heading is a section title.
+- **Custom Battle HUD.** The bone clock, the resource strip (stores, day and season) and the night "Rest at Hut" pill stay hidden in a battle; only Pause stays up there. The HUD drops away behind the results card. A downed unit's line reads "Abel is down." in a battle, not the campaign's Shaman advice. `verify_custom_battles` checks the hidden strip and the hidden HUD.
+
+Checks, all exit 0 with no `FAIL`, `SCRIPT ERROR` or `Parse Error` lines (run j36c on the worktree, stamp `1215204014`):
+
+- `verify_campaign_ui`, default and `--large-ui`, at 1600×900, 1280×720 and 1920×810: pass.
+- `capture_ui_inventory`, both scales, all three sizes: 29 shots each.
+- `verify_custom_battles`, both scales: 179 checks, up from 175 with the two new HUD checks.
+- `verify_opening_cavern` 293 checks, `verify_boss_mechanics` 63, `verify_world_prompts` 63, build focus and the Build menu capture (15 shots): pass.
+- After the wrap-height fix: `capture_ui_inventory` at 1.1 for 1600×900 and 1280×720, and at 1.0 for 1920×810 (j36d), plus `verify_campaign_ui --large-ui` at 1600×900 and 1280×720 (j36e).
+
+Sheets: `scratch/job36-review/followup-*.png`, approved `37b6d61` on the left and this pass on the right.
+
 ## Owner answers (15 Dec)
 
 1. Create Your Chieftain moves onto the limestone slab.

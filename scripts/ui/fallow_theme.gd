@@ -39,7 +39,6 @@ const DISABLED_INK := Color("9a8f82")
 const OCHRE_DISABLED_INK := Color("6e6253")
 
 const BODY_FONT_PATH := "res://assets/ui/fonts/SourceSans3-Variable.ttf"
-const DISPLAY_FONT_PATH := "res://assets/ui/fonts/Cinzel-Variable.ttf"
 
 static var _body_font: Font
 static var _body_bold_font: Font
@@ -77,9 +76,10 @@ static func body_bold_font() -> Font:
 	return _body_bold_font
 
 
+## Job 36 (owner, 15 Dec): Barlow Semi Condensed Bold is the one display face on every screen; Cinzel is gone.
 static func display_font() -> Font:
 	if _display_font == null:
-		_display_font = _make_variable_font(DISPLAY_FONT_PATH, 650, false, PackedStringArray(["Georgia", "Liberation Serif"]))
+		_display_font = display_bold_font()
 	return _display_font
 
 
@@ -216,6 +216,36 @@ static func create() -> Theme:
 	return result
 
 
+## The soot button and the borderless choice row, shared by the title ledger and the campaign slab so
+## Create Your Chieftain reads the same on either (Job 36).
+static func _add_soot_and_choice(result: Theme, bold: Font) -> void:
+	result.set_type_variation("SootButton", "Button")
+	result.set_stylebox("normal", "SootButton", _row_style(SOOT, SOOT, 16, 1))
+	result.set_stylebox("hover", "SootButton", _row_style(Color("40362d"), SOOT, 16, 1))
+	result.set_stylebox("pressed", "SootButton", _row_style(Color("1b1714"), SOOT, 16, 1))
+	result.set_stylebox("disabled", "SootButton", _row_style(DISABLED_SLAB, DISABLED_SLAB, 16, 1))
+	result.set_stylebox("focus", "SootButton", _outline(OCHRE_RED))
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "SootButton", BONE_INK)
+	result.set_color("font_disabled_color", "SootButton", DISABLED_INK)
+
+	# Borderless choice rows: the chosen one gets the sand wash and an ochre mark down its left edge.
+	result.set_type_variation("ChoiceRow", "Button")
+	var chosen := _row_style(SAND_WASH, OCHRE_RED, 14, 0)
+	chosen.border_width_left = 4
+	result.set_stylebox("normal", "ChoiceRow", _row_style(Color.TRANSPARENT, Color.TRANSPARENT, 14, 0))
+	result.set_stylebox("hover", "ChoiceRow", _row_style(SAND_HOVER, SAND_HOVER, 14, 0))
+	result.set_stylebox("pressed", "ChoiceRow", chosen)
+	result.set_stylebox("hover_pressed", "ChoiceRow", chosen)
+	result.set_stylebox("disabled", "ChoiceRow", _row_style(Color.TRANSPARENT, Color.TRANSPARENT, 14, 0))
+	result.set_stylebox("focus", "ChoiceRow", _outline(OCHRE_RED))
+	result.set_font("font", "ChoiceRow", bold)
+	result.set_font_size("font_size", "ChoiceRow", 16)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		result.set_color(state, "ChoiceRow", LEDGER_INK)
+	result.set_color("font_disabled_color", "ChoiceRow", DISABLED_INK)
+
+
 static func create_bone_ledger() -> Theme:
 	var result := Theme.new()
 	var disp: Font = display_font()
@@ -271,31 +301,7 @@ static func create_bone_ledger() -> Theme:
 		result.set_color(state, "PrimaryButton", BONE_INK)
 	result.set_color("font_disabled_color", "PrimaryButton", DISABLED_INK)
 
-	result.set_type_variation("SootButton", "Button")
-	result.set_stylebox("normal", "SootButton", _row_style(SOOT, SOOT, 16, 1))
-	result.set_stylebox("hover", "SootButton", _row_style(Color("40362d"), SOOT, 16, 1))
-	result.set_stylebox("pressed", "SootButton", _row_style(Color("1b1714"), SOOT, 16, 1))
-	result.set_stylebox("disabled", "SootButton", _row_style(DISABLED_SLAB, DISABLED_SLAB, 16, 1))
-	result.set_stylebox("focus", "SootButton", _outline(OCHRE_RED))
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		result.set_color(state, "SootButton", BONE_INK)
-	result.set_color("font_disabled_color", "SootButton", DISABLED_INK)
-
-	# Borderless choice rows: the chosen one gets the sand wash and an ochre mark down its left edge.
-	result.set_type_variation("ChoiceRow", "Button")
-	var chosen := _row_style(SAND_WASH, OCHRE_RED, 14, 0)
-	chosen.border_width_left = 4
-	result.set_stylebox("normal", "ChoiceRow", _row_style(Color.TRANSPARENT, Color.TRANSPARENT, 14, 0))
-	result.set_stylebox("hover", "ChoiceRow", _row_style(SAND_HOVER, SAND_HOVER, 14, 0))
-	result.set_stylebox("pressed", "ChoiceRow", chosen)
-	result.set_stylebox("hover_pressed", "ChoiceRow", chosen)
-	result.set_stylebox("disabled", "ChoiceRow", _row_style(Color.TRANSPARENT, Color.TRANSPARENT, 14, 0))
-	result.set_stylebox("focus", "ChoiceRow", _outline(OCHRE_RED))
-	result.set_font("font", "ChoiceRow", bold)
-	result.set_font_size("font_size", "ChoiceRow", 16)
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		result.set_color(state, "ChoiceRow", LEDGER_INK)
-	result.set_color("font_disabled_color", "ChoiceRow", DISABLED_INK)
+	_add_soot_and_choice(result, bold)
 
 	result.set_type_variation("MenuButtonRow", "Button")
 	result.set_font("font", "MenuButtonRow", disp)
@@ -566,6 +572,8 @@ static func create_ochre() -> Theme:
 	result.set_stylebox("hover_pressed", "PrimaryButton", _flat(OCHRE_RUST, OCHRE_RUST, 1, 18))
 	result.set_stylebox("disabled", "PrimaryButton", _flat(DISABLED_SLAB, Color(DISABLED_INK, 0.5), 1, 18))
 	result.set_stylebox("focus", "PrimaryButton", _outline(SOOT))
+
+	_add_soot_and_choice(result, bold)
 
 	# Dropdowns: a sand trough with an ink arrow.
 	result.set_font("font", "OptionButton", bold)

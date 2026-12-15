@@ -59,6 +59,11 @@ const RADAR_SIZE := 204.0
 ## The top-left objective strip and guide card share the top-right strips' 18 px side margin.
 const CORNER_MARGIN := 18.0
 const TUTORIAL_WIDTH := 352.0
+const OBJECTIVE_MIN_WIDTH := 360.0
+## Guide checklist marks (Job 36): a tick for done, an open ring for to-do, a dash for a step passed by.
+const CHECK_DONE := "✓"
+const CHECK_OPEN := "○"
+const CHECK_PASSED := "–"
 
 
 static func _make_whisper_style(alpha: float = 0.78) -> StyleBoxFlat:
@@ -88,6 +93,38 @@ static func sync_event_panel_style(hud: Control) -> void:
 		hud._event_panel.add_theme_stylebox_override("panel", quiet)
 
 
+## Job 36: the objective runs to its full length when the corner beside the resource strip has room, and wraps to
+## a second line there when it does not, instead of trailing off at a fixed 360 px. Returns the strip's new size.
+static func fit_objective_label(hud: Control, top_bar_rect: Rect2, vp_size: Vector2) -> Vector2:
+	var panel := hud._objective_panel as Control
+	var label := hud._objective_label as Label
+	if not is_instance_valid(label) or not label.visible or label.text.is_empty():
+		return panel.get_combined_minimum_size()
+	var font: Font = label.get_theme_font("font")
+	var font_size: int = label.get_theme_font_size("font_size")
+	var text_width: float = ceilf(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) + 2.0
+	var chrome: float = panel.get_combined_minimum_size().x - label.get_combined_minimum_size().x
+	var right_edge: float = top_bar_rect.position.x - 16.0 if top_bar_rect.size.x > 0.0 else vp_size.x - CORNER_MARGIN
+	var room: float = maxf(OBJECTIVE_MIN_WIDTH, right_edge - CORNER_MARGIN - chrome)
+	if text_width <= room:
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.custom_minimum_size = Vector2(maxf(OBJECTIVE_MIN_WIDTH, text_width), 0.0)
+	else:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.max_lines_visible = 2
+		# Two full lines with the label's own line spacing, or the label keeps one line and trims it.
+		var lines := 2.0
+		var height: float = lines * font.get_height(font_size) + (lines - 1.0) * label.get_theme_constant("line_spacing")
+		var style: StyleBox = label.get_theme_stylebox("normal")
+		var margins: Vector2 = style.get_minimum_size() if style != null else Vector2.ZERO
+		label.custom_minimum_size = Vector2(room, ceilf(height + margins.y) + 2.0)
+	return panel.get_combined_minimum_size()
+
+
+static func check_mark(done: bool) -> String:
+	return CHECK_DONE if done else CHECK_OPEN
+
+
 static func align_upper_hud(hud: Control) -> void:
 	var vp_size: Vector2 = hud.size if (hud.size.x > 0.0 and hud.size.y > 0.0) else hud.get_viewport_rect().size
 	var top_end_y: float = (hud._top_bar as Control).get_rect().end.y
@@ -115,7 +152,7 @@ static func align_upper_hud(hud: Control) -> void:
 	# 12 px top and 18 px side margins. Only a screen too narrow for both on one row drops it below the strips.
 	var top_bar_rect: Rect2 = (hud._top_bar as Control).get_rect()
 	var corner_top: float = top_bar_rect.position.y if top_bar_rect.size.y > 0.0 else 12.0
-	var objective_min: Vector2 = (hud._objective_panel as Control).get_combined_minimum_size()
+	var objective_min: Vector2 = fit_objective_label(hud, top_bar_rect, vp_size)
 	var fits_beside: bool = top_bar_rect.size.x <= 0.0 or CORNER_MARGIN + objective_min.x + 16.0 <= top_bar_rect.position.x
 	var row2_top: float = corner_top if fits_beside else top_end_y + 8.0
 	hud._objective_panel.offset_left = CORNER_MARGIN
@@ -218,6 +255,11 @@ static func set_hud_visible(hud: Control, vis: bool) -> void:
 		hud._status_pills_bar.visible = vis and (not is_instance_valid(hud._stockpile_popover) or not hud._stockpile_popover.visible)
 	hud._objective_panel.visible = vis and not GameState.is_custom_battle()
 	if GameState.is_custom_battle():
+		# Job 36: a battle has no stores, days or seasons, and its clock stands still, so only Pause stays up there.
+		hud._bone_clock.hide()
+		var resources := hud._top_bar.find_child("ResourceStrip", true, false) as Control
+		if resources != null:
+			resources.hide()
 		for child in hud._pause_btn.get_parent().get_children():
 			child.visible = child == hud._pause_btn
 		for link: Button in hud._drawer_links.values():
@@ -500,7 +542,7 @@ static func build_top_bar(hud: Control) -> void:
 	objectives.add_child(tally)
 	hud._objective_label = OchreHud.ink_label("", 15, Look.body_bold_font())
 	hud._objective_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	hud._objective_label.custom_minimum_size.x = 360.0
+	hud._objective_label.custom_minimum_size.x = OBJECTIVE_MIN_WIDTH
 	hud._objective_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	objectives.add_child(hud._objective_label)
 	hud._grace_label = OchreHud.ink_label("", 14, OchreHud.tabular_bold(), OchreHud.UMBER)
@@ -616,7 +658,7 @@ static func build_tutorial_panel(hud: Control) -> void:
 	vb.add_child(hud._tutorial_body)
 
 	hud._tutorial_progress = Label.new()
-	hud._tutorial_progress.text = "[ ] Recruit tribesfolk (0/3)"
+	hud._tutorial_progress.text = CHECK_OPEN + " Recruit tribesfolk (0/3)"
 	hud._tutorial_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud._tutorial_progress.add_theme_color_override("font_color", OchreHud.UMBER)
 	hud._tutorial_progress.add_theme_font_override("font", Look.body_bold_font())
@@ -1421,7 +1463,10 @@ static func update_clock(hud: Control) -> void:
 			hud._weather_pill_btn.text = "%s · %s" % [GameState.get_season_name(), GameState.get_weather_name()]
 	if is_instance_valid(hud._exhaustion_pill) and is_instance_valid(hud._exhaustion_pill_lbl):
 		var ikey: String = Preferences.keybind_text("interact")
-		if GameState.is_exhausted:
+		if GameState.is_custom_battle():
+			# A battle has no huts and refuses sleep (Job 36).
+			hud._exhaustion_pill.visible = false
+		elif GameState.is_exhausted:
 			hud._exhaustion_pill.visible = true
 			hud._exhaustion_pill_lbl.text = "EXHAUSTED · Sleep at Hut [%s]" % ikey
 			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Look.OCHRE_RED)
@@ -1531,8 +1576,8 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		hud._tutorial_body.text = cavern.current_hint()
 		var lines: PackedStringArray = []
 		for row: Dictionary in cavern.objective_rows():
-			var marker := "-" if row.get("bypassed") == true else ("x" if row["done"] == true else " ")
-			lines.append("[%s] %s" % [marker, str(row["text"])])
+			var marker := CHECK_PASSED if row.get("bypassed") == true else check_mark(row["done"] == true)
+			lines.append("%s %s" % [marker, str(row["text"])])
 		hud._tutorial_progress.text = "\n".join(lines)
 		# The command tutorial's card carries a longer lesson.
 		if not str(cavern.command_hint()).is_empty():
@@ -1559,12 +1604,12 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		var gathered: int = mini(int(GameState.tutorial_harvest_count), AwakeningGuide.HARVEST_GOAL)
 		var interact_key: String = Preferences.keybind_text("interact")
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Pick up loose sticks, stones or berries with [%s], or swing [LMB] at the blazed tree or chalk-marked rock." % interact_key
-		hud._tutorial_progress.text = "[%s] Gather by hand ([%s]) or swing ([LMB]) (%d/%d)" % [
-			"x" if gathered >= AwakeningGuide.HARVEST_GOAL else " ", interact_key, gathered, AwakeningGuide.HARVEST_GOAL]
+		hud._tutorial_progress.text = "%s Gather by hand ([%s]) or swing ([LMB]) (%d/%d)" % [
+			check_mark(gathered >= AwakeningGuide.HARVEST_GOAL), interact_key, gathered, AwakeningGuide.HARVEST_GOAL]
 	elif cur == 2:
 		var founded: bool = GameState.factions[0].get("is_founded") == true
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Open [B] Build, select Tribal Campfire, then [LMB] click clear ground to light it."
-		hud._tutorial_progress.text = "[%s] Open [B] Build & light Tribal Campfire" % ("x" if founded else " ")
+		hud._tutorial_progress.text = "%s Open [B] Build & light Tribal Campfire" % check_mark(founded)
 	elif cur == 3:
 		var hut_name: String = GameData.BUILDINGS["SLEEPING_HUT"]["name"]
 		var has_hut: bool = not GameState.get_faction_buildings(0, "SLEEPING_HUT", true).is_empty()
@@ -1572,10 +1617,10 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		var lvl: int = PerkSystem.get_level(GameState.factions[0])
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Build a %s and Healing Shack ([B]) and reach Tribal Level 2." % hut_name
 		hud._tutorial_progress.text = "%s First weapon  %s %s  %s Healing Shack\n%s Tribal Level %d/2" % [
-			"[x]" if AwakeningGuide.has_opening_weapon(GameState) else "[ ]",
-			"[x]" if has_hut else "[ ]", hut_name,
-			"[x]" if has_shack else "[ ]",
-			"[x]" if lvl >= AwakeningGuide.FERAL_UNLOCK_LEVEL else "[ ]",
+			check_mark(AwakeningGuide.has_opening_weapon(GameState)),
+			check_mark(has_hut), hut_name,
+			check_mark(has_shack),
+			check_mark(lvl >= AwakeningGuide.FERAL_UNLOCK_LEVEL),
 			mini(lvl, 2),
 		]
 	elif cur == 4:
@@ -1583,16 +1628,16 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		var rec: int = mini(AwakeningGuide.recruit_count(GameState), goal)
 		var goal_text: String = AwakeningGuide.follower_goal_text(GameState)
 		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Discover a roaming feral: offer Food ([%s]) or subdue & heal them as a captive." % Preferences.keybind_text("interact")
-		hud._tutorial_progress.text = "[%s] %s (%d/%d)" % ["x" if rec >= goal else " ",
+		hud._tutorial_progress.text = "%s %s (%d/%d)" % [check_mark(rec >= goal),
 			goal_text if not goal_text.is_empty() else "Win over your first feral tribesman", rec, goal]
 	else:
 		hud._tutorial_body.text = live_hint
 		hud._tutorial_progress.text = "%s Role ([C])  %s Melee ([LMB])\n%s Throw (%s)  %s Order (%s)" % [
-			"[x]" if GameState.tutorial_assigned_role else "[ ]",
-			"[x]" if GameState.tutorial_cleaved else "[ ]",
-			"[x]" if GameState.tutorial_thrown else "[ ]",
+			check_mark(GameState.tutorial_assigned_role),
+			check_mark(GameState.tutorial_cleaved),
+			check_mark(GameState.tutorial_thrown),
 			"RMB" if hud._combat_layout_a else Preferences.keybind_text("javelin"),
-			"[x]" if GameState.tutorial_ordered else "[ ]",
+			check_mark(GameState.tutorial_ordered),
 			"[F1]" if hud._combat_layout_a else "[G]",
 		]
 

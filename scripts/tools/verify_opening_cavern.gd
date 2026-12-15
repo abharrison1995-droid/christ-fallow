@@ -97,7 +97,7 @@ func _campaign_full_route() -> void:
 	var forward := -leader.global_transform.basis.z
 	_check(forward.dot(to_mouth.normalized()) > 0.9, "The chieftain and camera face the cave mouth")
 	_check(hud._tutorial_panel.visible and hud._tutorial_title.text == "The Waking Hollow"
-		and hud._tutorial_progress.text.count("[ ]") == 5 and hud._tutorial_progress.text.contains("Defeat Bone-Tooth"),
+		and hud._tutorial_progress.text.count("○") == 5 and hud._tutorial_progress.text.contains("Defeat Bone-Tooth"),
 		"The objective card lists the five opening steps, none done")
 	_check(hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("interact")) and hud._tutorial_body.text.contains("enter"),
 		"The card says to enter the cave with the live Interact key")
@@ -157,7 +157,7 @@ func _campaign_full_route() -> void:
 	_check(cavern.is_active() and _near(leader.global_position - Layout.ORIGIN, Layout.SPAWN, 0.8) and cavern.entered,
 		"Interact at the mouth enters the Waking Hollow")
 	_check(state.world_node._cave_lighting_active and state.active_interior() == cavern, "The cave lighting is on and the cavern is the active interior")
-	_check(hud._tutorial_progress.text.begins_with("[x] Enter the cave"), "The card ticks Enter the cave")
+	_check(hud._tutorial_progress.text.begins_with("✓ Enter the cave"), "The card ticks Enter the cave")
 	if controller.is_first_person:
 		_press(preferences.get_keybind("pov_toggle"))
 		await _steps(2)
@@ -327,7 +327,7 @@ func _campaign_full_route() -> void:
 	_check(cavern.is_active() and cavern.cache_taken and _near(leader.global_position, saved_inside, 1.0) and leader.is_on_floor()
 		and state.world_node._cave_lighting_active and absf(state.time_of_day - 7.5) < 0.01,
 		"Cold Continue inside resumes in the Trial Gallery, lit, with the clock held")
-	_check(hud._tutorial_title.text == "The Waking Hollow" and hud._tutorial_progress.text.begins_with("[x] Enter the cave"),
+	_check(hud._tutorial_title.text == "The Waking Hollow" and hud._tutorial_progress.text.begins_with("✓ Enter the cave"),
 		"Cold Continue restores the objective card")
 	_check(_phase_two_restored(cavern), "Cold Continue keeps the gathers taken, the target struck and every defeated foe gone")
 
@@ -397,7 +397,7 @@ func _campaign_full_route() -> void:
 		and int(follower.get("squad_order")) == GameData.SquadOrder.FOLLOW,
 		"Brok comes out with the chieftain on Follow; no second follower is spawned")
 	_check(leader.global_position.distance_to(cavern.mouth_position) < 12.0, "The Exit Slope comes out beside the original mouth")
-	_check(hud._tutorial_progress.text.contains("[x] Leave the cave") and hud._tutorial_body.text.contains("Campfire anywhere"),
+	_check(hud._tutorial_progress.text.contains("✓ Leave the cave") and hud._tutorial_body.text.contains("Campfire anywhere"),
 		"The card ticks Leave the cave and says to found a home anywhere")
 	target = AwakeningGuide.get_objective_target(state)
 	_check(str(target["highlight_hud"]) == "BUILD" and str(target["highlight_building"]) == "CAMPFIRE", "The guide highlights Build and the Campfire")
@@ -503,7 +503,7 @@ func _campaign_refuse_brok() -> void:
 	_check(cavern.left_cave and cavern.refused and cavern._rubble.visible and not state.is_world_held()
 		and cavern.follower_unit() == null and state.get_faction_units(0).size() == 1 and remembered,
 		"Leaving Brok seals the cave, runs the clock, and records the choice without granting a follower")
-	_check(hud._tutorial_progress.text.contains("[-] Brok stayed behind")
+	_check(hud._tutorial_progress.text.contains("– Brok stayed behind")
 		and hud._objective_label.text.contains("Found your own place")
 		and AwakeningGuide.follower_goal_text(state) == "Win your first follower",
 		"The card closes the captive objective and the guide asks for the first valley recruit")
@@ -1004,7 +1004,7 @@ func _room_five_boss() -> bool:
 	_check(not (cavern._gate as Node3D).visible and (cavern._labels.get("GateMarker") as Label3D).text.contains("open")
 		and _log_contains("The bone gate swings open"), "The bone gate swings open")
 	_check((cavern._loot as Node3D).visible and (cavern._labels.get("LootMarker") as Label3D).text.contains(interact_key)
-		and hud._tutorial_progress.text.contains("[x] Defeat Bone-Tooth"), "His bundle appears by the den fire and the card ticks Defeat Bone-Tooth")
+		and hud._tutorial_progress.text.contains("✓ Defeat Bone-Tooth"), "His bundle appears by the den fire and the card ticks Defeat Bone-Tooth")
 	var crack := Layout.ORIGIN + Layout.DEN_CRACK
 	var start_gap := _flat_points(boss.global_position, crack)
 	var fled := false
@@ -1613,7 +1613,7 @@ func _captive_pen() -> bool:
 		and int(follower.get("squad_order")) == GameData.SquadOrder.HOLD and follower.has_meta("opening_follower")
 		and not is_instance_valid(cavern._captive) and not (cavern._interior.get_node("CaptiveStake") as Node3D).visible,
 		"The bound captive becomes Brok the warrior, standing where he was tied, the stake bare")
-	_check(hud._tutorial_progress.text.contains("[x] Take in a tribesman") and cavern.command_tutorial == cavern.COMMAND_FOLLOW
+	_check(hud._tutorial_progress.text.contains("✓ Take in a tribesman") and cavern.command_tutorial == cavern.COMMAND_FOLLOW
 		and hud._tutorial_body.text.contains("[%s] then [1]" % preferences.keybind_text("orders")),
 		"The card ticks Take in a tribesman and the command tutorial asks for Follow with the live keys")
 	var chronicle_ok := false

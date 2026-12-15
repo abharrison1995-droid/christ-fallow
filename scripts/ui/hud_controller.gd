@@ -1139,7 +1139,11 @@ func _update_clock() -> void:
 
 
 func _update_objective_banner(f0: Dictionary) -> void:
+	var before := _objective_label.text if is_instance_valid(_objective_label) else ""
 	HUDPanels.update_objective_banner(self, f0)
+	# A new objective may need the wider corner or a second line (Job 36).
+	if is_instance_valid(_objective_label) and _objective_label.text != before:
+		_align_upper_hud()
 
 
 func refresh_awakening_guide() -> void:

@@ -47,7 +47,9 @@ var _rig = null
 
 
 func _ready() -> void:
-	setup(TITLE, Vector2(1240, 720))
+	# Job 36 (owner, 15 Dec): the creator sits on the campaign's limestone slab, like the drawers.
+	slab_page = true
+	setup(TITLE, Vector2(1240, 740))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 24)
 	content.add_child(columns)

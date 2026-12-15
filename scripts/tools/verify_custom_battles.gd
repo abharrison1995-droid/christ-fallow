@@ -881,6 +881,9 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 		await frames(3)
 		check(objective_hidden and not hud._objective_panel.visible and hud._top_bar.visible,
 			"the campaign objective bar stays hidden, even after the HUD is toggled back on")
+		var resources := hud._top_bar.find_child("ResourceStrip", true, false) as Control
+		check(not hud._bone_clock.visible and resources != null and not resources.visible and hud._pause_btn.is_visible_in_tree(),
+			"the campaign clock, stores, day and season stay hidden; Pause stays up")
 	check(_game.daily_report.suspended and _game.daily_report._events.is_empty() and _game.daily_report.latest_report.is_empty()
 		and _game.daily_report.history.is_empty() and _game.daily_report.get_daily_production(0).get("food", 0.0) == 0.0,
 		"daily reports stay off: no events, gains or reports are recorded")
@@ -936,6 +939,7 @@ func _finish_fight(spectate: bool) -> void:
 	var card: Control = session._banner.get_child(0).get_child(0)
 	await frames(3)
 	check(root.get_visible_rect().encloses(card.get_global_rect()), "results fit the viewport")
+	check(_game.hud_controller != null and not _game.hud_controller.visible, "the HUD drops away behind the results card")
 	await screenshot("10-end" if spectate else "08-end")
 
 
