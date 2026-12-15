@@ -1,0 +1,171 @@
+# Physical combat (K1)
+
+> **Status: direction set by the owner on 15 Dec 2026** ([answers](#owner-answers-15-dec)). The engine move (Job 37) comes first, then K1a. No K1 code before the engine move is approved.
+> K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
+
+## What the owner asked for
+
+Held melee is how the Chieftain fights. The mouse drives the weapon, which stops on bodies, shields, rock and walls instead of passing through, and hits as hard as it was swung. Every body is fully physical: a hit staggers, twists, knocks back or knocks down at the joint it lands on, and the Chieftain's own body reacts the same way to enemy hits. NPCs, both enemies and the Chieftain's own people, may keep authored attacks with readable windups.
+
+## Owner answers, 15 Dec
+
+1. **Engine:** move to Godot 4.8 as soon as possible, before K1. That move is Job 37.
+2. **Bodies:** fully physical wherever it can be afforded. Animation is fine as what NPCs aim for, but their bodies are physical too.
+3. **The Chieftain's knockdowns:** only from a big hit while he is out of stamina.
+4. **The swing:** held melee only. The player always does their own swing; the old automatic swing goes.
+5. **Get-up clips:** briefed now as side job [A10](ASSET_BRIEFS_15_DEC.md#a10--getting-up-after-a-knockdown).
+6. **The physical-body cap:** 6 fighters plus the Chieftain for now.
+
+## What exists today
+
+- **Contact is analytic, not physical.** The Chieftain's blade is a segment from the chest along the cursor direction (`held_melee.gd`). `player_combat_sweep.gd` tests it against each human's 17 rest-pose zone boxes (`PROJECTILE_ZONE_VOLUMES`, `resolve_body_contact`), against a sphere for creatures, and with rays for rock. Nothing stops the blade at a body, so it passes into it.
+- **Walls.** `strike_obstacle()` casts a ray with `hit_back_faces = false`. The cave shell's trimesh (`cave_shell.gd`) collides on both sides for movement, but its room walls face into the rock, so the blade ray never meets them.
+- **Reactions are animation and a push.** A hit plays `Hit`, `GuardBreak` or `Stunned`, adds a knockback velocity to the `CharacterBody3D` and may stagger (`human_unit.gd` `_apply_hit_push`, `_apply_typed_hit_reaction`). There are no get-up clips.
+- **Physics exists only for death.** `human_ragdoll.gd` builds 12 `PhysicalBone3D` capsules under a `PhysicalBoneSimulator3D` for a violent death within 25 m of the Chieftain or the camera, at most one build per physics frame.
+- **Engine.** Godot 4.3 stable, Godot Physics, 60 ticks a second, no physics add-on.
+- **Cost.** In the [Job 28 cap benchmarks](../reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md#2--cap-benchmarks) the CPU is the bottleneck: the scene physics tick runs at a 3.8–7.4 ms median and 20–31 ms at p95, and 1,500 points (52 fighters) is the worst case at about 17 fps on the laptop.
+
+## Job 37: move to Godot 4.8
+
+Godot 4.8 stable shipped on 10 Dec 2026. Jolt Physics has been built in since 4.4, so K1 needs no add-on. An existing project keeps Godot Physics until its setting changes; K1a picks between the two.
+
+**What the move touches**, from the 4.4–4.8 upgrade guides and a search of the project:
+
+| Change | Version | Exposure here |
+|---|---|---|
+| A `.uid` file beside every script and shader | 4.4 | 314 scripts. Commit the new files with the move |
+| Scene and resource files saved with unique IDs | 4.6 | 5 scenes and 5 resources resave; a one-time diff |
+| Glow defaults and blend mode (much brighter) | 4.6 | Low: the world and cave environments turn glow off (`world_generator.gd`). Only the `asset_showcase.gd` tool turns it on |
+| `MeshInstance3D.skeleton` defaults to empty | 4.6 | The rigs set it explicitly (`crag_born_trial.gd`), and imported scenes store it. The skinned verifiers prove it, and the compatibility setting is the fallback |
+| Volumetric fog brighter | 4.6 | None: fog volumes aren't used |
+| An override with a typed return needs an explicit `return` | 4.7 | Unknown until the project compiles; fix each error |
+| `Resource.duplicate(true)` copies differently | 4.5 | 134 `duplicate(true)` calls, nearly all on dictionaries and arrays, which are unchanged; check the rest |
+| Navigation region updates are asynchronous; Jolt `Area3D` sees static bodies; Jolt `WorldBoundaryShape3D` flips | 4.5–4.7 | None: the game uses its own grid navigation and no `Area3D` or world boundary |
+| `LookAtModifier3D.relative`, blend-space sync, `InputEvent.device` | 4.7 | None found |
+| Alt+Enter toggles fullscreen by default | 4.8 | Check it against the Fullscreen preference |
+| glTF importer naming | 4.5 | New imports only; the 678 `.glb` imports keep their settings |
+
+**The job:**
+1. Install Godot 4.8 beside 4.3, which stays for before-and-after comparisons.
+2. Open the project on a branch, let it reimport, fix compile errors, and update `project.godot`, `run-case.ps1`, `AGENTS.md` and `docs/VERIFICATION.md`.
+3. Run the full gate set from [VERIFICATION.md](../VERIFICATION.md) on 4.8.
+4. Run the Job 28 benchmarks three times on each version. The 4.8 runs become K1's baseline.
+5. Make before-and-after captures on 4.3 and 4.8, with an adult tribesman in view in each:
+   - the title and Create Your Chieftain
+   - camp 0 by day and at night
+   - three Waking Hollow rooms and the Hollow Jaw
+   - a Custom Battle
+   - the Chieftain in first person
+6. **Owner gate:** the captures, the benchmark table and the list of fixes.
+
+The download is `Godot_v4.8-stable_win64.exe.zip` (66.8 MB) from the official `godotengine/godot-builds` releases on GitHub, checked against that release's `SHA512-SUMS.txt`.
+
+## How physical the bodies are
+
+**Every body in a fight is fully physical.** Each of the 12 bones (hips, spine, chest, head, upper and lower arms and legs) is a rigid body with its own mass. Joints have limits. In each joint, a muscle (a strength-limited drive written in script) pulls the bone toward a target pose.
+
+- **Target pose, NPCs:** their authored clips. An NPC's attacks keep their timing and windups, but a blow that meets a shield or a body stops there, and a hit moves the body.
+- **Target pose, the Chieftain:**
+  - The right arm aims at the mouse target.
+  - The legs follow the locomotion clips, with foot placement.
+  - The weapon is a rigid body held in the physical hand, so its weight and momentum are real. A heavy club swings slower and hits harder than a spear.
+- **Standing up:** a balance force lifts the hips and keeps the chest over the feet. The force is strength-limited, so a hard enough shove can beat it. The feet carry the body on real ground contact and friction.
+- **Steering:** walking and the controller decide where the body wants to go. The body gets there by physics, so it can be pushed off course, stumble and catch itself.
+- **A hit:** the muscles around the struck joint go slack for a moment in proportion to the hit, then recover. The impulse turns the body at that joint.
+  - A hit bigger than the balance force knocks the fighter down.
+  - For the Chieftain, that happens only while he is out of stamina.
+- **Knocked down:** all muscles go slack. After 0.8–1.5 s the muscles follow a get-up clip from side job A10.
+- **Dying:** all muscles release and stay released. The body is already physical, so there is no switch to a separate death ragdoll.
+- **Riding, flying, the plunge and the cave interiors' scripted moves:** these keep their current control. The body rides along with its muscles at full strength.
+
+**The risk is walking.** Self-balancing walking is the hardest part to make feel good. K1a prototypes it first. If it feels floaty or clumsy, the fallback carries the hips on the existing movement capsule while walking, with the rest of the body still physical. K1a shows both side by side so the owner can choose.
+
+### Detail tiers
+
+Fully physical bodies cost CPU, and the CPU is already the bottleneck, so the fights the player is in get them first.
+
+| Tier | Who | Body | Reaction to a hit |
+|---|---|---|---|
+| **A, physical** | The Chieftain, and up to **6** fighters picked by distance to the Chieftain or the camera and by whether they are in melee with him | Fully physical, as above | Physical |
+| **B, procedural** | Other humans within 25 m | Clips and the movement capsule, as today | A spring offset on the struck bone and its parents, gone in 0.3–0.6 s |
+| **C, far** | Everyone else | As today | Today's `Hit` clip and push |
+
+- A fighter enters tier A with one body build per physics frame, as the death ragdoll does now, and leaves it when out of the six or out of melee for 2 s.
+- In Custom Battle the cap still holds, so 52 fighters cost no more than 7 physical bodies.
+- Wildlife, mounts and bosses (Bone-Tooth, the Hollow Jaw guardian) keep today's hit zones. Physical animals are a later job.
+- K1a measures what 4.8 can afford. The cap goes up only with the owner's go and desktop timings.
+
+## The weapon is solid
+
+- **The Chieftain's weapon:** a rigid body of one or two capsules (haft and head, or the fist). Its grip, tip and weight come from a per-weapon table. Contact is the physics engine's, with continuous collision on the head so a fast swing can't pass through a thin shield.
+- **What it meets:** the world, cave rock (from either side), tier-A bodies and shields stop it. Tier B and C targets keep the analytic zone test, and the weapon is held at the zone's surface (`resolve_body_contact` already returns the entry point). No weapon sinks into anyone at any tier.
+- **Hit strength:** comes from the head's momentum at contact, so slow, brisk and full sweeps give three clear strengths. Damage, stagger and knockdown follow from the impulse.
+- **Kept from K0:** one credit per stroke (`hit_ids`), hit-stop, line of sight and the harvest rules.
+- **Shields:** a box on the left hand of anyone carrying one.
+- **NPC attacks:** an NPC's weapon ends its sweep at the first body or shield it meets, so a blow no longer passes through one fighter into the one behind. In tier A the attacker's arm recoils on a block.
+- **The controller:** the right stick drives the weapon the way the mouse does.
+
+## Fixes from the K0 review
+
+| K0 finding | Where K1 fixes it |
+|---|---|
+| Room walls in the Waking Hollow stop no strike | K1b: rock stops the weapon body from either side; a verifier swings at the real room walls, not a test box |
+| Early contact in first person on slow pushes | K1b: contact is the visible weapon's own body |
+| Force saturates at 1.40 on any brisk sweep | K1b: strength from the head's momentum, with three clear bands |
+| Third person hides contact behind the Chieftain | K1b: while a weapon is out, the camera sits over the right shoulder so the strike is in view; third-person aim follows the camera heading, not the ground under the crosshair |
+| Weapons sink into bodies | K1b: the weapon stops at the body's surface |
+
+## Stages
+
+Each stage is a separate job. Each one stops for the owner's approval of recorded clips before it is committed, with an adult tribesman at gameplay scale in view and the same scale reference before and after.
+
+1. **Job 37, Godot 4.8.** As above. **Owner gate:** captures, benchmarks and the list of fixes.
+2. **K1a, physics spike on 4.8.** A throwaway trial behind `--k1-trial`, at camp 0 and in a Waking Hollow room. It runs on Godot Physics and on Jolt:
+   - the fully physical Chieftain standing, walking, turning and swinging the Stone Spear and a club
+   - the capsule-carried walking fallback, side by side
+   - 1 and 6 physical fighters taking hits and knockdowns
+
+   **Measure:** the physics tick per body, jitter and joint stretch, and bodies that blow apart. **Owner gate:** the engine and the walking feel.
+3. **K1b, the solid weapon.** It stops on bodies, shields, rock and the real walls, with no sinking. Strength comes from momentum, and the five K0 fixes land. Fists and the Stone Spear first.
+4. **K1c, physical NPCs.** Tier A fighters become fully physical bodies following their clips. Tier B gets procedural reactions, and tier C is unchanged. NPC blades stop on bodies and shields.
+5. **K1d, knockdowns, deaths and getting up.** Needs the A10 clips.
+6. **K1e, the Chieftain's body in the campaign.**
+   - Physical walking, or the chosen fallback.
+   - Rolling, jumping and the plunge.
+   - Caves and mounts.
+   - The out-of-stamina knockdown rule.
+   - The first-person camera on a physical chest.
+7. **K1f, scale-out.**
+   - All melee weapons and the controller stick.
+   - The old automatic swing and its code removed.
+   - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits.
+
+## Checks
+
+- **Existing gates on every stage:** `verify_chieftain_combat`, `verify_held_melee`, `verify_first_person_pov`, the cave suite (`verify_opening_cavern`, the Hollow Jaw), `verify_player_gathering`, `verify_boss_mechanics`, `verify_custom_battles` at both scales and `verify_world_prompts`.
+- **A new `verify_physical_combat`:**
+  - Strikes at the real Waking Hollow room walls.
+  - The weapon's depth inside a struck body stays under 3 cm.
+  - Three sweep speeds give three strength bands.
+  - The tier-A cap is never exceeded in a Custom Battle at 1,500 points.
+  - A knocked-down fighter stands within 3 s.
+  - The Chieftain stays up under big hits while he has stamina, and goes down under one when he has none.
+  - A standing physical body doesn't drift or jitter while idle.
+- **The cost rule:** run the Job 28 benchmarks (`custom-600`, `custom-1500`, `custom-3000`) three times before and after K1c, K1d and K1f, on the same laptop, against Job 37's 4.8 baseline.
+  - The physics tick median may rise by at most 0.5 ms.
+  - The wall median and p95 must stay inside the baseline runs' spread.
+
+## Files and ownership
+
+- **Code to start from:** `held_melee.gd`, `chieftain_combat.gd`, `player_combat_sweep.gd`, `first_person_viewmodel.gd`, `crag_born_trial.gd` (`pose_held_melee`), `skinned_tribesman_trial.gd` (`PROJECTILE_ZONE_VOLUMES`, `resolve_body_contact`), `npc_melee_swing.gd`, `tactical_combat.gd`, `human_unit.gd` (hit reactions), `human_ragdoll.gd`, `player_controller.gd`, `combat_mobility.gd` and `core/boss_mechanics.gd`.
+- **New code:**
+  - `entities/physical_body.gd`: the tier-A body, its muscles and balance, grown out of `human_ragdoll.gd`.
+  - `entities/weapon_geometry.gd`: a per-weapon table of grip, tip, head and haft sizes and weight.
+- **Job 31 (first-person hands, arms and weapons):**
+  - **K1 owns** the contact code in `first_person_viewmodel.gd` (where the weapon is and where it stops) and `weapon_geometry.gd`.
+  - **Job 31 owns** the meshes, the hand and arm visuals and the grip poses. It fills `weapon_geometry.gd` from side job A1's meshes.
+  - K1b lands first; Job 31 rebases on it. The two never run at the same time.
+- **Saves:** nothing new is saved. Physical state is transient; anyone knocked down when the game is saved stands on load. The save stays v5.
+- **Co-op later:** neither engine is deterministic, so in co-op the host simulates and guests receive results. Nothing in K1 blocks that.
+
+Sources: [Using Jolt Physics (Godot 4.8 docs)](https://docs.godotengine.org/en/stable/tutorials/physics/using_jolt_physics.html), [Godot 4.6 release](https://godotengine.org/releases/4.6/), [the 4.8-stable builds](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable), and the [4.4](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.4.html), [4.5](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.5.html), [4.6](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.6.html), [4.7](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html) and [4.8](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html) upgrade guides.
