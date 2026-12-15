@@ -2,7 +2,7 @@
 
 ## Resume development
 
-- **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. [Job 27 K0](reviews/JOB_27_K0_REVIEW.md) is ready for the Session 11 comparison with fists and the Stone Spear. K1 awaits the owner’s verdict.
+- **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. [Job 27 K0](reviews/JOB_27_K0_REVIEW.md) got the owner's go on 15 Dec; K1 is ready to spec (see [Ready to start](#ready-to-start)).
 - **Solo V1 roadmap, 12 Dec.** The owner approved [Jobs 28–36 and side jobs A1–A9](SOLO_V1_ROADMAP.md). They're now in the [V1 queue](V1_QUEUE.md#jobs), with extended playtest Sessions 4 and 10.
   - [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md) (`31ed7a3`) gives Jobs 20, 21, 23 and 24 their Windows evidence and records the laptop cap benchmarks. The army caps still wait on desktop timings in Session 10.
   - [Job 29](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md) defers Faith behind `GameData.FAITH_ENABLED` (off; `--faith-enabled` restores it). Read patrons and tenets through `GameData.patron_of()` and `tenets_of()`.
@@ -11,11 +11,11 @@
   - **15 Dec:** Job 33's Glassfin is in `683f875`: its own `GLASSFIN` species (`scripts/entities/glassfin_strikes.gd` holds the TailSweep and Stomp windows, contact boxes and extra hurt markers), one per campaign in Siltfen Marsh and one beside the route meadow behind `--glassfin-route`. `verify_glassfin --glassfin-route --benchmark` covers it.
   - **15 Dec:** the pilot heads' own ochre mask band (`cb8eb45`) and Job 34's A3r2 living clips for carry, hearth and bed (`b85adbc`). Job 32 is closed with the pilot kept behind `--ember-brine`; the owner wants everyone built the same way, so the [character kit](design/CHARACTER_KIT.md) (C0–C5, proposed) replaces whole bodies with shared parts.
   - **K0 verdict (15 Dec): go**, from the recorded review pack. Held melee is the Chieftain's style; NPCs keep authored attacks; K1 adds active ragdoll and physical bodies and needs its spec.
-  - **Next:** Job 36's Build menu v2; asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, First Light after Session 11).
+  - **Next:** [Job 36 and K1](#ready-to-start), in the order the owner picks; asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, then First Light, which the K0 go unblocks).
   - Asset side jobs run outside the checkout. The job that owns a file integrates the asset, and only after the owner approves its review.
   - Co-op (Jobs 22, 25 and 26) waits until after solo V1.
 
-- **Branch:** local `overhaul`, ahead of `origin/overhaul`. Commits stay local. `git merge-base --is-ancestor overhaul-o0 overhaul` must exit `0`.
+- **Branch:** local `overhaul`. Commits stay local until the owner asks for a push; `git status --short --branch` shows how far it is ahead of `origin/overhaul`. `git merge-base --is-ancestor overhaul-o0 overhaul` must exit `0`. Each job runs in its own worktree off `overhaul` and waits for the owner's approval before it is committed and fast-forwarded.
 - **Last feature commits:** V1 Job 5, gathering completion and first-person fists (the commit after `fbf0a4c`), Job 6, Create Your Chieftain and voices (`333b115`), Job 4, Cavern Phase 3 (Bone-Tooth and his loot, `f562dfa`), Jobs 1–3 (`c126110`, `7f41d45`, `90ac30e`), the large-mount stall fixes (`51af373`, `2fb9179`) and the verifier focus fix (`d9772a2`).
 - **Pre-Job 4 cleanup and refactor (Job 7a, delivered early):** `2c97a60` docs, `9bd0f19` deterministic downed combat and the verifier harness, `45da2be` PlayerController split, `93e0307` world spawners and SolidProps footprints, `d4d0607` shared cave helpers, `c3894e6` docs reconciliation, and `16dc8db` review nits. Behaviour is unchanged; the full gate is in [REFACTOR.md](REFACTOR.md#v1-refactor-before-wild-bands). Job 7a's post-Job 7 re-check remains.
 - **Active work:** the [V1 queue](V1_QUEUE.md). Jobs 1–7, 7a, 7b and 11 are committed; Jobs 8 and 9 (Wild Bands core and life) are committed ([Job 8 review](reviews/JOB_8_WILD_BANDS_CORE_REVIEW.md), [Job 9 review](reviews/JOB_9_WILD_BANDS_LIFE_REVIEW.md)). Job 10 (the uniform spike) is committed with approach B, the skinned tunic overlay, as the provisional pick ([Job 10 review](reviews/JOB_10_UNIFORM_SPIKE_REVIEW.md)). Job 12 (the Peaksmen look, four village clips and band camps) is committed, with a Peaksman Chieftain through the cave suite and the look as a provisional pick for playtest Sessions 1 and 8 ([Job 12 review](reviews/JOB_12_PEAKSMEN_LOOK_REVIEW.md)). Job 13 (skin tone, face paint, starter attire on the creator and the leader's live portrait) is committed with the look as a provisional pick for playtest Session 1 ([Job 13 review](reviews/JOB_13_SKIN_FACE_PORTRAITS_REVIEW.md)). Job 14 (cavern Phase 5: room dressing, 12 new props, lights and daylight shafts in `opening_cavern_dressing.gd`) is committed with the look as a provisional pick for playtest Session 2, with Brok's voice clip delivered in Job 15 ([Job 14 review](reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)). The band crossing's frame miss matches the `d92ac9e` baseline and waits on the owner in playtest Session 8. Job **16** (overworld 6R routes and winter) is next in the queue. Jobs now run one after another without owner gates, each posting its proof in chat.
@@ -30,6 +30,30 @@
 - **Owner actions:** every playtest and approval, the [6R audit matrix](design/6R_AUDIT_MATRIX.md) Owner column included, is in the [end-of-queue playtest series](PLAYTESTS.md), played once the queue is done. Its provisional picks stand until then.
 
 [Agent guide](../AGENTS.md) · [Verification](VERIFICATION.md) · [Refactor patterns](REFACTOR.md) · [Performance](PERFORMANCE.md)
+
+## Ready to start
+
+The owner can't playtest for now, so visual and feel reviews go to them as before and after captures or recorded clips, with an adult tribesman at gameplay scale in view.
+
+### Job 36: review and finish the Ochre & Bone restyle
+
+- **Already done:** the Build fixes (`ab866b2`), Title, Create Your Chieftain and the HUD (`e859453`), and the Build v2 rebuild with the in-game HUD, drawers and modals (`038a19e`). The [queue row](V1_QUEUE.md#jobs) has the detail. Don't rebuild the Build menu again.
+- **First:** capture the current UI for the owner, since nothing from `038a19e` has been reviewed. `capture_ui_inventory.gd` takes `--size` and `--ui-scale` and shoots the modals; cover default and `--large-ui` at 1600×900, 1280×720 and 1920×810. Walk the spec's pilot too: open Build on a fresh valley start by button and by B, pick a short item and an affordable one, close with Esc and check the HUD returns.
+- **Then:** what the owner asks for, side job A7's gaps (POV toggle, Custom Battle entry, roll cooldown, bow draw, boss bar frame, a panel header) and whether the code-built Theme in `fallow_theme.gd` should become the `ochre_and_bone.tres` the [spec](SOLO_V1_ROADMAP.md#job-36-p7-ochre--bone-ui) names.
+- **Checks:** `verify_campaign_ui` at both scales and the extra sizes, `verify_build_focus`, `verify_world_prompts`, `verify_custom_battles` (title path) and `verify_opening_cavern` (creator path). The pack is `Downloads/christ_fallow_ochre_and_bone_ui_pack-v2.zip`.
+
+### K1: physical combat (Job 27's second step)
+
+- **The owner's direction (15 Dec):** held melee is how the Chieftain fights: the mouse drives the weapon, which stops on bodies, shields, rock and walls instead of passing through, and hits as hard as it was swung. NPCs keep authored attacks with readable windups, but every body is physical: hits stagger, twist, knock back or knock down at the joint they land on, and the Chieftain's own body reacts the same way to enemy hits. Active ragdoll and physical bodies are now in K1's scope ([K1 note](design/COOP_AND_COMBAT_FEEL.md)).
+- **First step: write the spec** (`docs/design/PHYSICAL_COMBAT.md`) and get the owner's approval before any code. It must settle:
+  - **Physics engine.** Godot 4.3's built-in physics is weak for ragdolls. Compare staying on it, the Jolt add-on for 4.3, and moving the project to Godot 4.4 or later where Jolt is built in. An engine move touches the whole project and `AGENTS.md`, so it is the owner's call.
+  - **Active ragdoll on the 17-joint rig:** bones follow the animation on springs that loosen on a hit, then recover. `entities/human_ragdoll.gd` already builds a death ragdoll with `PhysicalBoneSimulator3D` within 25 m of the Chieftain or camera, one build per physics frame; start from it.
+  - **Crowd cost.** Full physics only near the Chieftain or in melee; distant fighters keep today's animation. The Job 28 cap benchmarks must not get worse.
+  - **Stages:** solid contact (bodies, shields, rock, the real room walls), hit reactions, knockdowns and deaths with getting up, the Chieftain's own body, then all melee weapons and the boss re-tune. Whether the classic swing stays as a Preferences option is an owner question.
+- **Fix along the way** (the [K0 review](reviews/JOB_27_K0_REVIEW.md#owner-verdict) has the detail): Waking Hollow room walls stop no strike (their collision faces into the rock and the blade test ignores back faces), early first-person contact on slow pushes, force that saturates at 1.40 on any brisk sweep, contact hidden behind the Chieftain in third person, and weapons sinking into bodies.
+- **Code to start from:** `held_melee.gd`, `chieftain_combat.gd`, `player_combat_sweep.gd`, `first_person_viewmodel.gd`, `crag_born_trial.gd` (`pose_held_melee`), `skinned_tribesman_trial.gd` (`PROJECTILE_ZONE_VOLUMES`, `resolve_body_contact`), `npc_melee_swing.gd`, `tactical_combat.gd`, `human_ragdoll.gd` and `core/boss_mechanics.gd`.
+- **Shares files with Job 31** (first-person hands, arms and weapons), which now waits only on side job A1's meshes; settle who owns `first_person_viewmodel.gd` and the grips in the spec. Physics colliders hang on rig bones, so the proposed [character kit](design/CHARACTER_KIT.md) won't disturb them.
+- **Review tooling:** `scripts/tools/capture_k0_clips.gd` records the K0 comparison (`--cave`, `--view=tp|fp`) with run-case's `-GodotExtra @('--write-movie', '<abs path>.avi')`. `scratch/k0-review/tools/` (untracked) holds the Python that turns the AVIs into the labelled clips and page in `scratch/k0-review/index.html`. Reuse it for K1's before and after.
 
 ## Next actions
 

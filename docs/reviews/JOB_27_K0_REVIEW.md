@@ -63,7 +63,7 @@ Review the classic, raised and impact frames in each case's `cap` folder. Filena
 
 ## Owner verdict
 
-**Go (15 Dec).** The owner couldn't playtest, so a review pack was recorded from the game: 18 clips comparing classic and K0 with fists and the Stone Spear, in both views, at camp 0 and in the Waking Hollow, with live readouts of hits, force, tip speed and camera turn. The pack is scratch output (about 216 MB, not in Git): `scratch/k0-review/index.html`, made with `scripts/tools/capture_k0_clips.gd` on a throwaway branch.
+**Go (15 Dec).** The owner couldn't playtest, so a review pack was recorded from the game: 18 clips comparing classic and K0 with fists and the Stone Spear, in both views, at camp 0 and in the Waking Hollow, with live readouts of hits, force, tip speed and camera turn. The pack is scratch output (about 216 MB, not in Git): `scratch/k0-review/index.html`, recorded with `scripts/tools/capture_k0_clips.gd` and the movie maker (`--write-movie`); the conversion scripts are in `scratch/k0-review/tools/`.
 
 Held melee is the Chieftain's way of fighting; NPCs keep authored attacks. The owner wants active ragdoll and physical bodies in K1.
 

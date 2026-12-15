@@ -63,7 +63,8 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `entities/crag_born_trial.gd` · `entities/skinned_tribesman_trial.gd` — The shared skinned rig: lineage, curated and regional bodies, role gear, merged materials and the tribal uniform overlay. `GameState.tribal_attire_for()` decides who wears the uniform; `tools/assets/generate_tribal_uniform.py` builds it.
 - `entities/player_controller.gd` · `entities/combat_mobility.gd` — Chieftain input, movement, cave movement, mounts, flight, throws and the Hunting Bow (`hunting_bow_pose.gd`). The controller owns foot roll and jump input. The shared helper provides timing, ground contact and the plunge arc. `tactical_combat.gd` checks NPC mobility bounds.
 - `entities/player_interaction.gd` · `entities/player_combat_sweep.gd` — Interact routing, prompts and unit inspection; melee and harvest sweep contact, cleave targets and the first-person aim point.
-- `entities/held_melee.gd` · `entities/chieftain_combat.gd` · `entities/first_person_viewmodel.gd` · `entities/crag_born_trial.gd` — K0 trial only. The held stroke drives both the sweep and the right arm. `tools/play_k0.ps1` launches `scripts/tools/verify_held_melee.gd --play` with isolated application data.
+- `entities/held_melee.gd` · `entities/chieftain_combat.gd` · `entities/first_person_viewmodel.gd` · `entities/crag_born_trial.gd` — K0 held melee, behind the trial for now (owner go on 15 Dec; K1 makes it the Chieftain's melee with physical bodies). The held stroke drives both the sweep and the right arm. `tools/play_k0.ps1` launches `scripts/tools/verify_held_melee.gd --play` with isolated application data; `tools/capture_k0_clips.gd` records the review clips.
+- `entities/human_ragdoll.gd` · `entities/npc_melee_swing.gd` — The death ragdoll (`PhysicalBoneSimulator3D`, within 25 m of the Chieftain or camera, one build per physics frame) and NPC weapon sweeps near the player; K1 builds its active ragdoll from them.
 - `entities/player_build_mode.gd` · `entities/player_camera_rig.gd` · `ui/equipment_controls.gd` — Blueprints and footprint refusal; cameras; the six-slot armory.
 - `entities/wildlife_entity.gd` · `wildlife_ecology.gd` · `wildlife_husbandry.gd` · `core/regional_wildlife_catalog.gd` · `entities/building_entity.gd` — Wildlife, taming, the species catalogue, and building stages.
 - `entities/ground_riding.gd` · `mounted_steering.gd` · `mounted_combat.gd` · `flight_controller.gd` · `scout_autopilot.gd` · `core/mounted_records.gd` · `core/air_routes.gd` · `core/rival_mounts.gd` — Saddles, steering, mounted hits, flight, scouting and off-camera mounts.
@@ -72,8 +73,8 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 ### UI (`ui/`)
 
 - `hud_controller.gd` · `hud_panels.gd` · `boss_health_bar.gd` · `ui/world_prompts_overlay.gd` — HUD input, panels, guide, encounter health and phase display, world-input blocking, and crisp 2D projected world nameplates + floating Interact keycap (layer 2, above PSX and below `UILayer` layer 3).
-- `campaign_overlays.gd` · `fallow_theme.gd` · `systems/raid_parley_cutscene.gd` — Pause, conquest, results, theme and raid parley.
-- `ui/drawers/build_drawer.gd` · `ui/drawers/colony_drawer.gd` and its `_herds`, `_arena`, `_households` and `_chronicle` sections · `villager_portraits.gd` · `ui/live_portrait.gd` — Drawers; stock portraits and the Chieftain's cached live render.
+- `campaign_overlays.gd` · `fallow_theme.gd` · `ochre_hud.gd` · `systems/raid_parley_cutscene.gd` — Pause, conquest, results, the Ochre & Bone theme (built in code) and its HUD kit, and raid parley.
+- `ui/drawers/build_drawer.gd` · `ui/drawers/build_skin.gd` · `ui/drawers/colony_drawer.gd` and its `_herds`, `_arena`, `_households` and `_chronicle` sections · `villager_portraits.gd` · `ui/live_portrait.gd` — Drawers; stock portraits and the Chieftain's cached live render.
 - `unit_inspector.gd` · `world_map_overlay.gd` · `minimap_widget.gd` — Unit status, map, fog, Rally and radar.
 
 ### Verification
