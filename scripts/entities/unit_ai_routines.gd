@@ -11,6 +11,7 @@ const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
 const Flight = preload("res://scripts/entities/flight_controller.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
+const CarryLoad = preload("res://scripts/entities/carry_load.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 
 enum WorkActivity { IDLE, GATHER, BUILD, CRAFT, HUNT, RESCUE, PRAY, TRAIN, NO_GATHER_TARGET, NO_BARRACKS, THREAT, FISH, OUTPOST }
@@ -91,6 +92,19 @@ static func run_festival_routine(u, delta: float) -> void:
 
 
 static func run_day_work_routine(u, delta: float) -> void:
+	_run_day_work(u, delta)
+	# Job 34: a load that just reached the arms plays PickUpBundle where it was gathered, and the villager stands
+	# still while cargo is picked up or set down. The routine's own choices (drop-off, next target) go on as usual.
+	var carrying: bool = u._carry_amount > 0.0
+	if carrying and not u._load_in_arms:
+		CarryLoad.begin(u, CarryLoad.PICK_UP, u._carry_type)
+	u._load_in_arms = carrying
+	if not CarryLoad.handling(u).is_empty():
+		u.velocity.x = 0.0
+		u.velocity.z = 0.0
+
+
+static func _run_day_work(u, delta: float) -> void:
 	var camp: Vector3 = u._get_home_camp_pos()
 	if u.hungry_days >= 2:
 		delta *= 0.75
@@ -105,6 +119,8 @@ static func run_day_work_routine(u, delta: float) -> void:
 			u._steer_toward(drop_pos, u.move_speed)
 		else:
 			GameState.add_resource(u.faction_id, u._carry_type, u._carry_amount)
+			CarryLoad.begin(u, CarryLoad.SET_DOWN, u._carry_type)
+			u._load_in_arms = false
 			u._carry_amount = 0.0
 			u._carry_type = ""
 			u._target_node = null
@@ -199,6 +215,8 @@ static func _run_outpost_duty(u, delta: float, is_day: bool, is_dusk: bool) -> b
 			u._steer_toward(outpost_pos, u.move_speed, true)
 		else:
 			OutpostRules.add_to_storage(outpost, u._carry_type, u._carry_amount)
+			CarryLoad.begin(u, CarryLoad.SET_DOWN, u._carry_type)
+			u._load_in_arms = false
 			u._carry_amount = 0.0
 			u._carry_type = ""
 		return true

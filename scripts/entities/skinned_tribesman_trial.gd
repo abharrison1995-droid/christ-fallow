@@ -40,6 +40,11 @@ const VILLAGE_CLIPS := {
 	"DOWNED_CRAWL": &"downed_crawl", "DEATH_FORWARD": &"death_fall_forward", "DEATH_BACK": &"death_fall_back",
 	"RELAX_GESTURE": &"emote_gesticulate", "RELAX_LOUNGE": &"lounge_recline", "WORK_FORAGE_SQUAT": &"forage_squat",
 	"RELAX_SCAN": &"scan_horizon",
+	# Job 34 (A3): cargo in the arms, the hearth ring and the bed.
+	"CARRY_HEAVY": &"carry_bundle", "CARRY_IDLE": &"carry_bundle_idle",
+	"SET_BUNDLE_DOWN": &"set_bundle_down", "PICK_UP_BUNDLE": &"pick_up_bundle",
+	"RELAX_SIT": &"campfire_sit", "RELAX_LISTEN": &"campfire_sit", "RELAX_TALK": &"campfire_sit_talk",
+	"RELAX_SLEEP": &"sleep_lie", "LIE_DOWN": &"lie_down",
 	"ROLL": &"Roll", "JUMP": &"Jump", "DOUBLE_JUMP": &"DoubleJump", "AIR_ATTACK": &"AirAttack",
 }
 static var _village_library: AnimationLibrary
@@ -675,6 +680,8 @@ func _resolve_clip(anim_state: String) -> StringName:
 			return _ga_or(&"ga/Relax_SitFire", _idle_clip)
 		"RELAX_SLEEP":
 			return _ga_or(&"ga/Relax_Sleep", _idle_clip)
+		"CARRIED_SIT":
+			return _ga_or(&"ga/Relax_SitFire", _idle_clip)
 		"RELAX_EAT":
 			return _ga_or(&"ga/Relax_Eat", _idle_clip)
 		"RELAX_TALK", "RELAX_LISTEN", "RELAX_GESTURE":
@@ -738,7 +745,8 @@ func _is_oneshot_clip(clip: StringName) -> bool:
 		or clip == &"ga/Combat_JavelinThrow" or clip == &"ga/Combat_SlingRelease" \
 		or clip in [&"v2/RangedThrow", &"v2/HeavyCleave", &"v2/HeavyCleave1H", &"v2/BlockParry", &"v2/Emote_WarCry"] \
 		or clip in [&"village/emote_cheer", &"village/death_fall_back", &"village/death_fall_forward",
-			&"village/Roll", &"village/Jump", &"village/DoubleJump", &"village/AirAttack"]
+			&"village/Roll", &"village/Jump", &"village/DoubleJump", &"village/AirAttack",
+			&"village/set_bundle_down", &"village/pick_up_bundle", &"village/lie_down"]
 
 
 func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0,
@@ -819,8 +827,8 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 				_animation.advance(dt + _deferred_oneshot_time)
 				_deferred_oneshot_time = 0.0
 	else:
-		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if (target_clip == _walk_clip or target_clip in [&"village/elder_walk", &"village/child_run", &"village/carry_child"] or target_clip == &"ga/Work_Carry" or target_clip == &"ga/Stealth_CrouchWalk") else 1.0
-		var is_loop_deferrable := anim_state in ["IDLE", "WALK", "ELDER_IDLE", "ELDER_WALK", "CHILD_RUN", "KITE", "NPC_GUARD", "WOUNDED", "CARRY_HEAVY", "STUNNED", "STALK_CROUCH", "STALK_CROUCH_WALK"] or anim_state.begins_with("WORK_") or anim_state.begins_with("RELAX_")
+		var pose_speed := clampf(speed / 4.3, 0.45, 1.85) if (target_clip == _walk_clip or target_clip in [&"village/elder_walk", &"village/child_run", &"village/carry_child", &"village/carry_bundle"] or target_clip == &"ga/Work_Carry" or target_clip == &"ga/Stealth_CrouchWalk") else 1.0
+		var is_loop_deferrable := anim_state in ["IDLE", "WALK", "ELDER_IDLE", "ELDER_WALK", "CHILD_RUN", "KITE", "NPC_GUARD", "WOUNDED", "CARRY_HEAVY", "CARRY_IDLE", "STUNNED", "STALK_CROUCH", "STALK_CROUCH_WALK"] or anim_state.begins_with("WORK_") or anim_state.begins_with("RELAX_")
 		if need_start or _animation.current_animation != target_clip:
 			_loop_blend_remaining = LOOP_BLEND_DURATION if _animation.is_playing() else 0.0
 			_animation.play(target_clip, LOOP_BLEND_DURATION)

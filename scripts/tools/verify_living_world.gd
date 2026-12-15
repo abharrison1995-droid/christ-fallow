@@ -1,7 +1,8 @@
 extends SceneTree
 ## Job 34 pilot: one afternoon-to-dusk stretch at the dressed camp. Cargo shows in a villager's arms and goes when
 ## set down, tiredness is a soft cap, a hostile band warns before it attacks, prey flees and comes back, and a
-## dusk save keeps the cargo. Add -- --out-dir=<absolute directory> for the carry and warning captures.
+## dusk save keeps the cargo. The A3 clips play for the pick-up, the walk, the set-down, the hearth and the bed.
+## Add -- --out-dir=<absolute directory> for the carry, warning and bed captures.
 
 const Harness = preload("res://scripts/tools/verify_harness.gd")
 const SEED := 3012
@@ -45,6 +46,7 @@ func _run() -> void:
 		await _check_prey()
 		await _check_band_warning()
 		await _check_dusk_save()
+		await _check_bedtime()
 	if _issues.is_empty():
 		print("LIVING WORLD VERIFICATION PASSED (%d checks)" % _checks)
 	quit(0 if _issues.is_empty() else 1)
@@ -64,9 +66,25 @@ func _check_carry() -> void:
 	var worker := _carrier()
 	if not _check(worker != null, "A villager is at camp for the carry check"):
 		return
+	_check_clip_table(worker)
 	worker._carry_type = "wood"
 	worker._carry_amount = 6.0
+	# A new load starts PickUpBundle: the villager stands still and takes hold at the grip frame.
 	await _steps(6)
+	var rig: Node = worker._skinned_trial
+	var start: Vector3 = worker.global_position
+	_check(CarryLoad.handling(worker) == CarryLoad.PICK_UP and rig._current_clip == &"village/pick_up_bundle"
+		and worker.get_node_or_null(CarryLoad.NODE) == null,
+		"A new load plays PickUpBundle with empty hands before the grip (clip %s)" % rig._current_clip)
+	await _steps(24)
+	var lifted := worker.get_node_or_null(CarryLoad.NODE) as Node3D
+	_check(lifted != null and lifted.position.y < 0.5,
+		"After the grip frame the bundle is in the hands near the ground (%.2f m)" % (lifted.position.y if lifted != null else -1.0))
+	await _steps(24)
+	_check(CarryLoad.handling(worker) == CarryLoad.PICK_UP and _flat(worker.global_position, start) < 0.05,
+		"The villager stands still through the pick-up (%.2f m)" % _flat(worker.global_position, start))
+	await _steps(14)
+	_check(CarryLoad.handling(worker).is_empty(), "PickUpBundle ends after its second")
 	var bundle := worker.get_node_or_null(CarryLoad.NODE) as Node3D
 	_check(bundle != null and bundle.get_meta("carry_kind") == "wood" and bundle.visible,
 		"Carried wood shows as a bundle in %s's arms" % worker.unit_name)
@@ -93,14 +111,23 @@ func _check_carry() -> void:
 	worker._carry_amount = 4.0
 	var wood: float = float(_state.factions[0]["resources"]["wood"])
 	var delivered := false
-	for i in range(900):
+	var walked_clip := false
+	for i in range(1200):
 		await physics_frame
+		if Vector2(worker.velocity.x, worker.velocity.z).length() > 0.25 and rig._current_clip == &"village/carry_bundle":
+			walked_clip = true
 		if float(worker._carry_amount) <= 0.0:
 			delivered = true
 			break
+	_check(walked_clip, "The villager walks the load with CarryBundle")
 	await _steps(3)
+	var held := worker.get_node_or_null(CarryLoad.NODE) as Node3D
+	_check(CarryLoad.handling(worker) == CarryLoad.SET_DOWN and rig._current_clip == &"village/set_bundle_down"
+		and held != null and held.get_meta("carry_kind") == "wood",
+		"At the drop-off SetBundleDown plays with the wood still in the hands (clip %s)" % rig._current_clip)
+	await _steps(75)
 	_check(delivered and float(_state.factions[0]["resources"]["wood"]) >= wood + 3.9
-		and worker.get_node_or_null(CarryLoad.NODE) == null,
+		and worker.get_node_or_null(CarryLoad.NODE) == null and CarryLoad.handling(worker).is_empty(),
 		"A villager walks the load to the drop-off, sets it down and the stock rises (delivered %s)" % delivered)
 
 
@@ -211,6 +238,64 @@ func _check_band_warning() -> void:
 	await _steps(20)
 
 
+## The A3 clips are in the village library with the right loop modes, and each living state plays its clip.
+func _check_clip_table(worker: Node) -> void:
+	var rig: Node = worker._skinned_trial
+	var player: AnimationPlayer = rig._animation
+	var loops := {"carry_bundle": true, "carry_bundle_idle": true, "set_bundle_down": false, "pick_up_bundle": false,
+		"campfire_sit": true, "campfire_sit_talk": true, "sleep_lie": true, "lie_down": false}
+	var wrong: Array[String] = []
+	for id: String in loops:
+		var clip := player.get_animation(StringName("village/" + id)) if player.has_animation(StringName("village/" + id)) else null
+		if clip == null or (clip.loop_mode != Animation.LOOP_NONE) != bool(loops[id]) or clip.get_track_count() != 18:
+			wrong.append(id)
+	_check(wrong.is_empty(), "The eight A3 clips load with 18 tracks and their loop modes (wrong: %s)" % str(wrong))
+	var states := {"CARRY_HEAVY": &"village/carry_bundle", "CARRY_IDLE": &"village/carry_bundle_idle",
+		"RELAX_SIT": &"village/campfire_sit", "RELAX_LISTEN": &"village/campfire_sit",
+		"RELAX_TALK": &"village/campfire_sit_talk", "RELAX_SLEEP": &"village/sleep_lie",
+		"LIE_DOWN": &"village/lie_down", "CARRIED_SIT": &"ga/Relax_SitFire"}
+	var off: Array[String] = []
+	for state: String in states:
+		if rig._resolve_clip(state) != states[state]:
+			off.append("%s=%s" % [state, rig._resolve_clip(state)])
+	_check(off.is_empty(), "Carry, hearth and bed states play the A3 clips; a carried child keeps its seat (%s)" % str(off))
+	# A wild band talking over a takeover stays standing; at the hearth RELAX_TALK sits.
+	worker.relax_activity = "RELAX_TALK"
+	worker._band_talk_until = Time.get_ticks_msec() + 5000
+	worker._update_procedural_animation(0.016)
+	_check(rig._current_clip == &"village/emote_gesticulate", "Takeover talk stays on its feet (clip %s)" % rig._current_clip)
+	worker._band_talk_until = 0
+	worker._update_procedural_animation(0.016)
+	_check(rig._current_clip == &"village/campfire_sit_talk" and rig.last_living_pose == "RELAX_TALK",
+		"Hearth talk sits with CampfireSitTalk (clip %s)" % rig._current_clip)
+	worker.relax_activity = ""
+
+
+## Bedtime: a villager walks to their bed, plays LieDown and settles into SleepLie.
+func _check_bedtime() -> void:
+	var worker := _carrier()
+	if not _check(worker != null, "A villager is at camp for bedtime"):
+		return
+	_state.time_of_day = 22.5
+	var rig: Node = worker._skinned_trial
+	var lay_down := false
+	var slept := false
+	for i in range(2400):
+		await physics_frame
+		if rig._current_clip == &"village/lie_down":
+			lay_down = true
+		if lay_down and rig._current_clip == &"village/sleep_lie":
+			slept = true
+			break
+	_check(lay_down and slept and str(worker.relax_activity) == "RELAX_SLEEP",
+		"At night %s lies down with LieDown and sleeps with SleepLie (lay down %s, slept %s)" % [worker.unit_name, lay_down, slept])
+	await _steps(2)
+	_check(worker.get_node_or_null(CarryLoad.NODE) == null,
+		"A sleeper holds no bundle (cargo %s %.1f waits for the sleep transition)" % [worker._carry_type, worker._carry_amount])
+	if not _out.is_empty() and slept:
+		await _capture(worker, "bed-sleep")
+
+
 func _check_dusk_save() -> void:
 	_state.time_of_day = 18.6
 	var worker := _carrier()
@@ -230,6 +315,11 @@ func _check_dusk_save() -> void:
 			or (bundle != null and bundle.get_meta("carry_kind") == "stone")),
 			"The reload keeps the cargo and its bundle (carry %s %.1f)" % [restored._carry_type, restored._carry_amount])
 	_check(absf(float(_state.time_of_day) - 18.6) < 0.3, "The reload resumes at dusk")
+	if restored != null and not str(restored.relax_activity).is_empty():
+		var resting := restored.get_node_or_null(CarryLoad.NODE) as Node3D
+		_check(resting != null and resting.position.y < 0.2,
+			"Resting at the hearth, the carrier's load sits on the ground beside them (%s)"
+				% (str(resting.position) if resting != null else "none"))
 
 
 func _capture(subject: Node3D, label: String) -> void:

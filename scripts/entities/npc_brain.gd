@@ -224,6 +224,10 @@ static func run_sleep_routine(state: Node, unit: Node, _delta: float) -> void:
 		return
 	unit.velocity.x = 0.0
 	unit.velocity.z = 0.0
+	if str(unit.relax_activity) != "RELAX_SLEEP" and str(unit.village_emote).is_empty():
+		# Job 34: lie down into the bed pose; LieDown's last frame is SleepLie's first.
+		unit.village_emote = "LIE_DOWN"
+		unit.village_emote_seconds = 1.5
 	unit.relax_activity = "RELAX_SLEEP"
 	if unit._night_morale_today != state.day_count:
 		unit._night_morale_today = state.day_count

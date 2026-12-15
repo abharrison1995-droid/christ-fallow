@@ -25,6 +25,8 @@ static func restore_snapshot(unit: CharacterBody3D, snapshot: Dictionary) -> voi
 	unit._carry_amount = maxf(0.0, float(snapshot.get("carry_amount", 0.0)))
 	if unit._carry_type.is_empty():
 		unit._carry_amount = 0.0
+	# A load restored in the arms is already held: no PickUpBundle after a load.
+	unit._load_in_arms = unit._carry_amount > 0.0
 	var field_aid: Variant = snapshot.get("field_aid_applied", false)
 	unit._field_aid_applied = field_aid != null and bool(field_aid)
 	unit.assigned_outpost_id = str(snapshot.get("assigned_outpost_id", ""))

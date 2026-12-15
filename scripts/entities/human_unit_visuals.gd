@@ -849,10 +849,16 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 				anim_state = "ELDER_WALK"
 	elif not str(unit.relax_activity).is_empty() and not unit._mounted:
 		anim_state = str(unit.relax_activity)
-		if anim_state == "CHILD_PLAY":
+		if anim_state == "RELAX_TALK" and Time.get_ticks_msec() < int(unit._band_talk_until):
+			# A wild band talking a takeover over stays on its feet; RELAX_TALK sits only in the hearth ring.
+			anim_state = "RELAX_GESTURE"
+		elif anim_state == "CHILD_PLAY":
 			anim_state = "CHILD_PLAY_BALL" if unit.appearance_seed % 2 == 0 else "CHILD_PLAY_DOLL"
 		elif anim_state == "WORK_PRAY" and unit.is_shaman:
 			anim_state = "RITUAL_CHANT"
+	elif float(unit._carry_amount) > 0.0 and not unit._mounted:
+		# Standing with cargo; at the hearth or in bed the relax pose above wins and the load rests on the ground.
+		anim_state = "CARRY_IDLE"
 	elif unit.life_stage == Generations.LifeStage.ELDER and not unit._mounted:
 		anim_state = "ELDER_IDLE"
 	if unit.is_player_controlled and anim_state in ["IDLE", "WALK", "STALK_CROUCH", "STALK_CROUCH_WALK"] and is_instance_valid(GameState.world_node):
@@ -862,8 +868,10 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			if not cave_animation.is_empty():
 				anim_state = cave_animation
 	# Job 34: cargo shows in the villager's arms until it is set down at the drop-off.
-	CarryLoad.sync(unit, str(unit._carry_type), float(unit._carry_amount),
-		not unit._mounted and not unit.is_dead and not unit.is_wounded and not unit._first_person_hidden and unit.visible,
+	var cargo: Array = CarryLoad.shown_cargo(unit)
+	CarryLoad.sync(unit, str(cargo[0]), float(cargo[1]),
+		not unit._mounted and not unit.is_dead and not unit.is_wounded and not unit._first_person_hidden and unit.visible
+			and str(unit.relax_activity) != "RELAX_SLEEP",
 		unit.is_child)
 	if unit.is_child and unit._skinned_trial is CragBornTrial:
 		unit._skinned_trial.sync_child_toy(MeshFactory, "CHILD_PLAY" if anim_state.begins_with("CHILD_PLAY_") else "", unit.appearance_seed)
@@ -884,11 +892,13 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 				unit._skinned_trial.last_living_pose = "STALK_CROUCH"
 			else:
 				unit._skinned_trial.apply_living_pose("STALK_CROUCH", GameState.wound_visual_time + float(unit.unit_id) * 0.73)
-		elif not String(unit._skinned_trial._current_clip).begins_with("village/") and (anim_state.begins_with("RELAX_") or anim_state.begins_with("WORK_") or anim_state == "CARRY_HEAVY"):
-			if playing_ga:
+		elif anim_state.begins_with("RELAX_") or anim_state.begins_with("WORK_") or anim_state in ["CARRY_HEAVY", "CARRY_IDLE"]:
+			if playing_ga or String(unit._skinned_trial._current_clip).begins_with("village/"):
 				unit._skinned_trial.last_living_pose = anim_state
 			else:
 				unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
+	# Job 34: the bundle rides in the hands while it is set down or picked up.
+	CarryLoad.follow_hands(unit, unit._skinned_trial._skeleton, unit.is_child, not str(unit.relax_activity).is_empty())
 
 	if unit._skinned_trial is CragBornTrial and unit.get_equipped_weapon_id() == "HUNTING_BOW":
 		var safe_pull := -1.0 if unit.airborne or unit.is_staggered() else bow_pull
@@ -931,7 +941,8 @@ static func present_carried_child(child: CharacterBody3D, delta: float) -> void:
 	child.global_position = pose.origin + offset
 	child.rotation.y = adult.rotation.y - 0.6
 	child.velocity = Vector3.ZERO
-	child._skinned_trial.update_action("RELAX_SIT", 0.0, delta, child._is_psx_jitter_enabled())
+	# The hearth's cross-legged sit would sit on the adult's arm; a carried child keeps the old seated clip.
+	child._skinned_trial.update_action("CARRIED_SIT", 0.0, delta, child._is_psx_jitter_enabled())
 	GameState.spatial_index.update_unit(child)
 
 

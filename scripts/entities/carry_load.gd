@@ -7,8 +7,61 @@ const NODE := "CarryLoad"
 ## In the unit's own space: the body faces -Z. Height and reach match the CARRY_HEAVY forearms of an adult.
 const HOLD := Vector3(0.0, 0.98, -0.34)
 const CHILD_SCALE := 0.7
+## The A3 one-shots, played as village emotes while the unit stands still: [emote, seconds, frame the load changes
+## hands]. SetBundleDown lets go at 0.6 s and PickUpBundle takes hold at 0.4 s, both about 0.18 m off the ground.
+const SET_DOWN := "SET_BUNDLE_DOWN"
+const PICK_UP := "PICK_UP_BUNDLE"
+const HANDLING := {SET_DOWN: [1.2, 0.6], PICK_UP: [1.0, 0.4]}
+## From the midpoint of the Hand bones to the bundle's centre; in CarryBundleIdle that midpoint is 5.6 cm behind HOLD.
+const HAND_TO_LOAD := Vector3(0.0, 0.0, -0.056)
+## On the ground at the right knee of a villager sitting at the hearth with cargo still to deliver.
+const REST_SPOT := Vector3(0.48, 0.1, -0.12)
 
 static var _meshes: Dictionary = {}
+
+
+## Starts setting the cargo down or picking it up. The unit's routine holds it still until handling() ends.
+static func begin(unit: Node, emote: String, carry_type: String) -> void:
+	if float(unit.village_emote_seconds) > 0.0 and not HANDLING.has(str(unit.village_emote)):
+		return # a mourn, war cry or child carry keeps its own emote
+	unit.village_emote = emote
+	unit.village_emote_seconds = float(HANDLING[emote][0])
+	unit._handled_load = carry_type
+
+
+## The handling emote in progress, or "".
+static func handling(unit: Node) -> String:
+	var emote := str(unit.village_emote)
+	return emote if HANDLING.has(emote) and float(unit.village_emote_seconds) > 0.0 else ""
+
+
+## [carry type, amount] to show this frame: while handling, the load is in the hands only on its side of the
+## hand-over frame.
+static func shown_cargo(unit: Node) -> Array:
+	var emote := handling(unit)
+	if emote.is_empty():
+		return [str(unit._carry_type), float(unit._carry_amount)]
+	var elapsed := float(HANDLING[emote][0]) - float(unit.village_emote_seconds)
+	var in_hands := elapsed < float(HANDLING[emote][1]) if emote == SET_DOWN else elapsed >= float(HANDLING[emote][1])
+	return [str(unit._handled_load), 1.0 if in_hands else 0.0]
+
+
+## Moves the bundle with the hands during a handling clip, to the ground beside a villager resting at the hearth,
+## or back to HOLD.
+static func follow_hands(unit: Node3D, skeleton: Skeleton3D, is_child: bool, resting: bool = false) -> void:
+	var load_root := unit.get_node_or_null(NODE) as Node3D
+	if load_root == null:
+		return
+	var scale := CHILD_SCALE if is_child else 1.0
+	if handling(unit).is_empty() or skeleton == null:
+		load_root.position = (REST_SPOT if resting else HOLD) * scale
+		return
+	var left := skeleton.find_bone("Hand.L")
+	var right := skeleton.find_bone("Hand.R")
+	if left < 0 or right < 0:
+		return
+	var hands := (skeleton.get_bone_global_pose(left).origin + skeleton.get_bone_global_pose(right).origin) * 0.5
+	load_root.position = unit.to_local(skeleton.global_transform * hands) + HAND_TO_LOAD * scale
 
 
 ## The bundle kind for a resource key, or "" when nothing is carried.

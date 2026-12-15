@@ -435,6 +435,10 @@ var _fishing_weir: Node
 var _fishing_retry_remaining := 0.0
 var _carry_type: String = ""
 var _carry_amount: float = 0.0
+## Job 34: whether the day routine last saw cargo in the arms (a new load plays PickUpBundle), and the cargo being
+## set down or picked up while a CarryLoad handling emote plays.
+var _load_in_arms := false
+var _handled_load: String = ""
 var _dusk_eaten_today: int = -1
 var _night_morale_today: int = -1
 var _warhorn_fatigue_timer: float = 0.0
