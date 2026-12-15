@@ -136,7 +136,9 @@ func _verify_wildlife(point: Vector3) -> void:
 	var boar := _spawn_wildlife("SLATEBACK_BOAR", point)
 	var body: Vector3 = boar.projectile_hit_center()
 	var head: Vector3 = boar.projectile_head_center()
-	var leg: Vector3 = body - Vector3.UP * 0.55
+	# Aim at the posed leg marker: since the bone attachments snap into place on bind, a fixed drop under the
+	# body centre passes between the fore and hind legs.
+	var leg: Vector3 = boar._hit_zones.center(Zones.Zone.LEGS, body - Vector3.UP * 0.55)
 	var baseline: float = boar.hp
 	_shoot(body, Vector3.RIGHT, "ARROW", 30.0)
 	var body_loss: float = baseline - boar.hp

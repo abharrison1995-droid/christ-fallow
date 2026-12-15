@@ -6,6 +6,7 @@ const Data = preload("res://scripts/core/game_data.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
+const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const APPROVED_KNOCKBACK := {
 	"UNARMED": Vector2.ZERO,
 	"WOODEN_CLUB": Vector2(0.08, 4.0),
@@ -1215,6 +1216,13 @@ func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin:
 	_state._knockback_rng.seed = low_roll
 	leader._stun_remaining = 0.0
 	leader._stun_immunity_remaining = 5.0
+	# Job 15b: the roll's opening dodge frames ignore the hit; a hit after them cancels the rest of the roll.
+	var hp_before_roll: float = leader.hp
+	leader.take_damage(4.0, defender, 5, club)
+	check(pc.is_dodge_evading() and leader.hp == hp_before_roll and not leader.is_staggered(),
+		"A hit inside the roll's dodge frames is evaded without a stagger")
+	pc._dash_timer = Mobility.ROLL_DURATION - Mobility.EVADE_SECONDS - 0.02
+	_state._knockback_rng.seed = low_roll
 	leader.take_damage(4.0, defender, 5, club)
 	key_press(KEY_F)
 	key_press(KEY_Q)

@@ -16,6 +16,8 @@
 
 **Batch 6 accepted.** The owner approved the five revised modules and the twelve catalogue names. The Harvest and Winter packs are installed and all four packs meet the module cap, including ambient embers and smoke. The Wild Bands layout remains a W5 preview.
 
+**Audit on 15 December 2026.** The owner allows up to 10% over the cap (1,430). All 62 settlement files pass 1,300. The six bone-shrine and ritual-site props hold 2,298–2,928 triangles per file, but each shows one state at a time and peaks at 1,115–1,253. The Hollow Bark Cave landmark (1,312) is the only natural-world prop within the 10% band. Nothing needs a rebuild.
+
 **Batch 7 complete.** All 69 production GLBs pass the strict budget audit. The highest assembled production building reaches 1,296 triangles. The final sweep also applies the approved Sleeping Hut and Storage Mound names.
 
 ## Budget and starting inventory
