@@ -20,11 +20,13 @@ const SKIN_TONE_DATA := {
 }
 const FACE_PRESETS := ["bare", "ochre_mask", "ash_brow", "charcoal_jaw", "clay_split"]
 ## paint is the sRGB paint colour. bands are [low, high, left, right] in the shared rig's rest metres: the height
-## of a face triangle's centre and its side (x; the rig's own right is negative). hair and skin are [sRGB, weight]
-## tints toward a colour.
+## of a face triangle's centre and its side (x; the rig's own right is negative). pilot_bands replace bands on a
+## Job 32 pilot head (the EmberChief and Brine), whose eyes are their own pigment surfaces where a lineage face has
+## skin. hair and skin are [sRGB, weight] tints toward a colour.
 const FACE_DATA := {
 	"bare": {"name": "Bare"},
 	"ochre_mask": {"name": "Ochre Mask", "paint": Color("#a83c18"), "bands": [[1.685, 1.752, -1.0, 1.0]],
+		"pilot_bands": [[1.655, 1.75, -1.0, 1.0]],
 		"hair": [Color("#6a2a12"), 0.30], "skin": [Color("#b46a44"), 0.10]},
 	"ash_brow": {"name": "Ash Brow", "paint": Color("#e2dccd"), "bands": [[1.742, 1.84, -1.0, 1.0]],
 		"hair": [Color("#bdb7aa"), 0.45], "skin": [Color("#a9a49b"), 0.14]},
@@ -113,6 +115,10 @@ static func palette_for(model: Node, skin_tone: String, face_preset: String) -> 
 					out[source.resource_name] = hair
 	var face: Dictionary = FACE_DATA.get(face_preset, {})
 	if face.has("paint"):
+		var body := model.find_child("TribesmanMesh", true, false)
+		if face.has("pilot_bands") and body != null and not str(body.get_meta("pilot_body", "")).is_empty():
+			face = face.duplicate()
+			face["bands"] = face["pilot_bands"]
 		out[PAINT_KEY] = face
 	return out
 

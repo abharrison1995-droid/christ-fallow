@@ -64,7 +64,9 @@ func _pair(attire: String) -> Array:
 			and body.get_node(body.skeleton) == rig._skeleton, expected + " binding")
 		_check(rig._attire == attire and rig._skeleton.has_node(Trial.UNIFORM_NODE), expected + " uniform")
 		if unit.is_leader:
-			_check(rig.look_key == "dark/ochre_mask" and body.mesh.get_meta("face_paint_triangles", 0) > 0, "Creator look and face paint")
+			# The pilot's own ochre band paints the skin around its pigment eyes; the lineage band found only 4.
+			_check(rig.look_key == "dark/ochre_mask" and body.mesh.get_meta("face_paint_triangles", 0) >= 16,
+				"Creator look and face paint")
 		else:
 			_check(unit.equipped_weapon_id == "HUNTING_BOW", "Recruit gear")
 		var arrays := body.mesh.surface_get_arrays(0)
