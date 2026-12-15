@@ -131,6 +131,8 @@ Run the [K0 comparison](reviews/JOB_27_K0_REVIEW.md) at the starter camp and in 
 
 **Decide:** go, change or drop. K1, the full version, waits on this verdict.
 
+**Verdict (15 Dec): go.** The owner decided from the recorded [K0 review pack](reviews/JOB_27_K0_REVIEW.md#owner-verdict) instead of playing it. Play it once K1 lands to judge the mouse resistance and timing, which recordings can't show.
+
 ### 12. Without Faith (Job 29)
 
 **Covers:** Job 29, the reversible Faith deferral ([review](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md)).
@@ -185,7 +187,7 @@ The queue skips these and carries on:
 - **Job 22, the co-op transport spike:** needs your second internet connection.
 - **Job 25, the co-op slice:** needs Job 22.
 - **Job 26, Steam relay and invites:** needs your co-op playtest and a Steamworks app ID.
-- **Job 27's second step (K1):** needs your verdict on K0 in session 11.
+- **Job 27's second step (K1):** K0 got a go on 15 Dec; K1 waits on its spec with active ragdoll and physical bodies.
 
 ## Feedback
 

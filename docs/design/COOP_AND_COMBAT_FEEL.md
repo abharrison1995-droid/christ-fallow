@@ -50,6 +50,8 @@ Each ticket lists its likely files, save risk and acceptance checks. Acceptance 
 
 **K1 — Scale-out.** All melee weapons and fists, a Preferences toggle between the classic swing and manipulation, controller fallback, and re-tuning of Bone-Tooth and the Hollow Jaw guardian against the new hits. Active ragdoll and full physics bodies stay out of scope unless the owner asks.
 
+**Owner, 15 Dec:** K0 is a go. Held melee is how the Chieftain fights; NPCs keep their authored attacks. The owner asks for active ragdoll and physical bodies, so K1 now includes them: weapons stop on bodies and walls instead of passing through, and struck bodies react physically. Its spec is still to write.
+
 ### Co-op
 
 **N0 — Transport spike.**

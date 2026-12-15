@@ -60,3 +60,17 @@ The comparison uses window key signals for F6, F7 and F8 and viewport mouse even
 The final `held3-camp` run passed 76 checks and `held2-cave` passed 72. Both exited 0 with the pass marker and no `FAIL `, `SCRIPT ERROR` or `Parse Error` lines. The logs include renderer null-material and shutdown resource diagnostics also seen on the unmodified baseline.
 
 Review the classic, raised and impact frames in each case's `cap` folder. Filenames follow `<camp|hollow>-<fp|tp>-<unarmed|stone_spear>-<classic|pose|held>.png`. The additional `camp-fp-torch.png` shows the Hollow Jaw loan. These are scripted comparisons. The live feel still needs the owner's playtest.
+
+## Owner verdict
+
+**Go (15 Dec).** The owner couldn't playtest, so a review pack was recorded from the game: 18 clips comparing classic and K0 with fists and the Stone Spear, in both views, at camp 0 and in the Waking Hollow, with live readouts of hits, force, tip speed and camera turn. The pack is scratch output (about 216 MB, not in Git): `scratch/k0-review/index.html`, made with `scripts/tools/capture_k0_clips.gd` on a throwaway branch.
+
+Held melee is the Chieftain's way of fighting; NPCs keep authored attacks. The owner wants active ragdoll and physical bodies in K1.
+
+What the recordings surfaced, for K1 and Job 31:
+
+- **Room walls.** The Waking Hollow's room walls stop neither mode: their collision faces point into the rock, and the blade test ignores back faces. The verifier's wall check uses a test box, so it never saw this. Free-standing rock does stop both modes.
+- **Early contact in first person.** A slow push registers while the fist or spear is still at the lower right of the screen. Sharp sweeps line up better.
+- **Force saturates.** The arm's follow speed is above the full-force tip speed, so any sweep faster than about 790 px/s with the spear (about 1,150 px/s with fists) hits at 1.40. A classic click hits at 0.78.
+- **Third person hides contact** behind the Chieftain's back, and classic in third person aims at the ground under the crosshair (23–25° off the camera heading in the cave).
+- **Weapons sink into the opponent** instead of stopping on him.

@@ -10,7 +10,8 @@
   - **13 Dec:** Job 30's board and the four approved route pins are in `9ef8166` ([A4 handoff](design/job30/A4-handoff.md)). First slices of Job 32 (Ember and Brine pilot, behind `--ember-brine`), Job 33 (camp 0 dressing and exit framing) and Job 36 (the Build menu) are merged as `2383572` and `a96e240`, with Windows evidence in the [V1 queue](V1_QUEUE.md) status. `verify_world_prompts` can fail 16/63 once as a cascade after the Weapon Bench drawer step; rerun before treating it as a regression.
   - **15 Dec:** Job 33's Glassfin is in `683f875`: its own `GLASSFIN` species (`scripts/entities/glassfin_strikes.gd` holds the TailSweep and Stomp windows, contact boxes and extra hurt markers), one per campaign in Siltfen Marsh and one beside the route meadow behind `--glassfin-route`. `verify_glassfin --glassfin-route --benchmark` covers it.
   - **15 Dec:** the pilot heads' own ochre mask band (`cb8eb45`) and Job 34's A3r2 living clips for carry, hearth and bed (`b85adbc`). Job 32 is closed with the pilot kept behind `--ember-brine`; the owner wants everyone built the same way, so the [character kit](design/CHARACTER_KIT.md) (C0–C5, proposed) replaces whole bodies with shared parts.
-  - **Next:** the K0 review pack for the Session 11 verdict, then Job 36's Build menu v2; asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, First Light after Session 11).
+  - **K0 verdict (15 Dec): go**, from the recorded review pack. Held melee is the Chieftain's style; NPCs keep authored attacks; K1 adds active ragdoll and physical bodies and needs its spec.
+  - **Next:** Job 36's Build menu v2; asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, First Light after Session 11).
   - Asset side jobs run outside the checkout. The job that owns a file integrates the asset, and only after the owner approves its review.
   - Co-op (Jobs 22, 25 and 26) waits until after solo V1.
 
