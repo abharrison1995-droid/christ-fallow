@@ -178,10 +178,12 @@ static func skin_host(hud: Control, on: bool) -> void:
 	panel.add_theme_stylebox_override("panel", slab_style())
 	title.uppercase = true
 	style_text(title, display_font(), 38, INK)
-	close.add_theme_stylebox_override("normal", button_style(SOOT_BUTTON))
-	close.add_theme_stylebox_override("hover", button_style(SOOT_BUTTON_ALT))
-	close.add_theme_stylebox_override("pressed", button_style(SOOT_BUTTON_ALT))
-	close.add_theme_stylebox_override("hover_pressed", button_style(SOOT_BUTTON_ALT))
+	# Job 36 review: the caption ran into the slice's hewn ends, so Close keeps 26 px clear of each end.
+	for slot in ["normal", "hover", "pressed", "hover_pressed"]:
+		var face := button_style(SOOT_BUTTON if slot == "normal" else SOOT_BUTTON_ALT)
+		face.content_margin_left = 26
+		face.content_margin_right = 26
+		close.add_theme_stylebox_override(slot, face)
 	close.add_theme_stylebox_override("focus", underline_focus_style())
-	style_text(close, Look.body_font(), 19, Look.BONE_INK)
-	close.custom_minimum_size = Vector2(110, 40)
+	style_text(close, Look.body_font(), 18, Look.BONE_INK)
+	close.custom_minimum_size = Vector2(128, 40)

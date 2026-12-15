@@ -12,6 +12,8 @@ const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
 const BoneClock = preload("res://scripts/ui/bone_clock.gd")
 const VitalsBar = preload("res://scripts/ui/vitals_bar.gd")
+const AbilityTick = preload("res://scripts/ui/ability_tick.gd")
+const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const VITALS_PANEL = preload("res://assets/ui/ochre_hud/vitals_panel_9slice.png")
 const VITALS_HP_FILL = preload("res://assets/ui/ochre_hud/vitals_fill_hp_ochre.png")
 const VITALS_STAMINA_FILL = preload("res://assets/ui/ochre_hud/vitals_fill_stamina_sand.png")
@@ -247,7 +249,6 @@ static func build_boss_bar(hud: Control) -> void:
 	var bar := BossHealthBar.new()
 	bar.anchor_left = 0.5
 	bar.anchor_right = 0.5
-	bar.add_theme_stylebox_override("panel", make_panel_style(Color("1c1511e8"), Look.EDGE, 10, 6))
 	hud.add_child(bar)
 	bar.add_notch(BossMechanics.HIGH)
 	bar.add_notch(BossMechanics.LOW)
@@ -1068,6 +1069,17 @@ static func build_squad_bar(hud: Control) -> void:
 	sync_order_strip(hud)
 
 
+## An ability hint with its hairline tick under it, stacked tight so the hint row keeps its height.
+static func _ticked(label: Label, tick: Control) -> VBoxContainer:
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 0)
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stack.add_child(label)
+	stack.add_child(tick)
+	return stack
+
+
 ## The Chieftain's vitals slab at the bottom centre: the ability hints over HP and stamina, plus the mount's
 ## gallop pool or the flight bar while riding. The limestone is a little see-through so the ground reads under it.
 static func build_vitals_panel(hud: Control) -> void:
@@ -1108,11 +1120,14 @@ static func build_vitals_panel(hud: Control) -> void:
 	hud._leader_wound_readout = CombatMarks.add_wound_readout(middle)
 	hud._mobility_label = Look.label("", &"QuietLabel", 12)
 	OchreHud.inkify(hud._mobility_label, 13, Look.body_font(), OchreHud.UMBER)
-	middle.add_child(hud._mobility_label)
+	hud._roll_tick = AbilityTick.new()
+	middle.add_child(_ticked(hud._mobility_label, hud._roll_tick))
 	hud._javelin_label = Look.label("", &"QuietLabel", 12)
 	OchreHud.inkify(hud._javelin_label, 14, Look.body_font(), OchreHud.UMBER)
 	hud._javelin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hints.add_child(hud._javelin_label)
+	hud._bow_tick = AbilityTick.new()
+	hud._bow_tick.ready_at_mark = true
+	hints.add_child(_ticked(hud._javelin_label, hud._bow_tick))
 
 	var hp_bar := VitalsBar.new(VITALS_HP_FILL, VITALS_HP_ICON, "HP", VITALS_BAR_HEIGHT)
 	hp_bar.critical_ratio = 0.25
@@ -1601,6 +1616,7 @@ static func sync_leader_action_hint(hud: Control) -> void:
 		var roll_cd: float = pc._dash_cd
 		var roll := "Roll %.1fs" % roll_cd if roll_cd > 0.0 else "Roll"
 		hud._mobility_label.text = "[%s] %s · [%s] Jump" % [Preferences.keybind_text("roll"), roll, Preferences.keybind_text("jump")]
+	sync_ability_ticks(hud)
 	if not mount_name.is_empty():
 		var flight: Dictionary = pc.get_flight_status()
 		if not flight.is_empty():
@@ -1621,6 +1637,27 @@ static func sync_leader_action_hint(hud: Control) -> void:
 		return
 	var cooldown: float = pc._blessing_cd
 	hud._blessing_label.text = "[Q] Blessing Ready" if cooldown <= 0.0 else "[Q] Blessing (%.0fs)" % cooldown
+
+
+## Every frame: the roll tick refills over the cooldown, and while the Hunting Bow is drawn its pull replaces the
+## throw hint, with a mark at the shortest draw that looses an arrow. The text hints above refresh more slowly.
+static func sync_ability_ticks(hud: Control) -> void:
+	var pc: Node = GameState.player_controller
+	if not is_instance_valid(pc) or hud._roll_tick == null:
+		return
+	var leader: Node = pc.leader_unit
+	var on_foot: bool = is_instance_valid(leader) and pc.get_mount_name().is_empty()
+	hud._roll_tick.show_cooldown(float(pc._dash_cd) if on_foot and hud._mobility_label.visible else 0.0)
+	var drawing: bool = on_foot and pc.get("_bow_drawing") == true
+	if not drawing:
+		if hud._bow_tick.share >= 0.0:
+			hud._bow_tick.set_share(-1.0)
+			sync_leader_action_hint(hud)
+		return
+	var pull := clampf(float(leader.get("bow_draw_ratio")), 0.0, 1.0)
+	var loose := pull * BowPose.FULL_DRAW_SECONDS >= BowPose.MINIMUM_DRAW_SECONDS - 0.0001
+	hud._javelin_label.text = "Full draw · release LMB" if pull >= 1.0 else ("Drawing · release LMB" if loose else "Drawing…")
+	hud._bow_tick.set_share(pull, BowPose.MINIMUM_DRAW_SECONDS / BowPose.FULL_DRAW_SECONDS)
 
 
 static func _sync_flight_hint(hud: Control, flight: Dictionary, mount_name: String) -> void:

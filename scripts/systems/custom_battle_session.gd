@@ -12,6 +12,8 @@ const Battlefield := preload("res://scenes/main.tscn")
 const BattlePoints = preload("res://scripts/core/battle_points.gd")
 const BattleFill = preload("res://scripts/core/battle_fill.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
+const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
+const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
 ## Offsets the CPU side's fill seed from the player's so the two armies differ.
 const CPU_SEED_OFFSET := 7919
 
@@ -157,29 +159,69 @@ func _show_banner(winner: int) -> void:
 	var center := CenterContainer.new()
 	_banner.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Job 36 (A7): the results card is a limestone slab with the tally, a Barlow verdict and tabular figures.
 	var card := PanelContainer.new()
 	card.theme = Look.create_bone_ledger()
+	card.add_theme_stylebox_override("panel", BuildSkin.slab_style())
 	center.add_child(card)
 	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 10)
 	card.add_child(stack)
 	var sides := ["First army", "Second army"] if GameState.spectating_battle() else ["Player", "CPU"]
 	var title := "Draw" if winner < 0 else "%s wins" % sides[winner]
-	stack.add_child(Look.label(title, &"SectionTitle", 32))
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	stack.add_child(head)
+	var mark := TextureRect.new()
+	mark.texture = BuildSkin.TALLY
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.custom_minimum_size = Vector2(46, 42)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(mark)
+	var verdict := Look.label(title, &"", 36)
+	verdict.uppercase = true
+	BuildSkin.style_text(verdict, BuildSkin.display_font(), 36, BuildSkin.INK)
+	head.add_child(verdict)
+	var rule := TextureRect.new()
+	rule.texture = BuildSkin.DIVIDER
+	rule.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rule.stretch_mode = TextureRect.STRETCH_SCALE
+	rule.custom_minimum_size.y = 5
+	rule.modulate = Color(1, 1, 1, 0.42)
+	stack.add_child(rule)
 	var table := GridContainer.new()
 	table.columns = 4
-	table.add_theme_constant_override("h_separation", 28)
+	table.add_theme_constant_override("h_separation", 34)
+	table.add_theme_constant_override("v_separation", 6)
 	stack.add_child(table)
 	for header in ["Army", "Casualties", "Survivors", "KOs"]:
-		table.add_child(Look.label(header, &"QuietLabel", 20))
+		var caption := Look.label(header, &"", 17)
+		caption.uppercase = true
+		BuildSkin.style_text(caption, BuildSkin.display_font(false), 17, BuildSkin.HEADING_INK)
+		table.add_child(caption)
 	for fid in [0, 1]:
 		var row: Dictionary = results.armies[fid]
 		for value in [sides[fid], row.casualties, row.survivors, row.kos]:
-			table.add_child(Look.label(str(value), &"SectionTitle", 22))
-	stack.add_child(Look.label("Includes Chieftains. KOs count enemies downed.", &"QuietLabel", 17))
-	var rematch := Look.button("Rematch", _restart.bind(true))
-	stack.add_child(rematch)
-	stack.add_child(Look.button("Back to Builder", _restart.bind(false)))
-	stack.add_child(Look.button("Back to Title", return_to_title))
+			var cell := Look.label(str(value), &"", 22)
+			BuildSkin.style_text(cell, OchreHud.tabular_bold() if value is int else BuildSkin.display_font(), 22, BuildSkin.INK)
+			if value is int:
+				cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			table.add_child(cell)
+	var note := Look.label("Includes Chieftains. KOs count enemies downed.", &"", 16)
+	BuildSkin.style_text(note, Look.body_font(), 16, Look.LEDGER_MUTED)
+	stack.add_child(note)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	stack.add_child(actions)
+	var rematch := Look.button("Rematch", _restart.bind(true), &"PrimaryButton")
+	rematch.add_theme_font_override("font", BuildSkin.display_font())
+	rematch.add_theme_font_size_override("font_size", 20)
+	for button in [rematch, Look.button("Back to Builder", _restart.bind(false), &"SootButton"),
+			Look.button("Back to Title", return_to_title, &"SootButton")]:
+		button.custom_minimum_size = Vector2(150, 42)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		actions.add_child(button)
 	rematch.grab_focus()
 
 

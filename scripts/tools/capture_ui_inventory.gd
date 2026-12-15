@@ -80,6 +80,7 @@ func run() -> void:
 	hud._update_squad_bar()
 	await frames(4)
 	check(not hud._leader_hp_bar.is_critical(), "Healing clears the critical rim")
+	await _capture_a7(hud, fighter)
 
 	hud.toggle_order_strip()
 	await frames(6)
@@ -178,6 +179,53 @@ func run() -> void:
 	if not _failed:
 		print("UI INVENTORY CAPTURE COMPLETE (%d shots)" % _shots)
 	quit(1 if _failed else 0)
+
+
+## Side job A7's slices: the boss bar on its slab, the roll cooldown tick and the Hunting Bow's draw readout. The
+## controller is held still so the cooldown and the pull stay where they were set for the shot.
+func _capture_a7(hud: Node, fighter: Node) -> void:
+	var pc: Node = _game.player_controller
+	pc.set_physics_process(false)
+	var refresh: float = hud._ui_refresh_timer
+	hud._ui_refresh_timer = -1000.0
+	pc._dash_cd = 2.0
+	await frames(2)
+	pc._dash_cd = 0.9
+	pc._bow_drawing = true
+	fighter.bow_draw_ratio = 0.62
+	hud._boss_bar.present("Bone-Tooth", 2, 0.48, "Spear throw")
+	hud._align_upper_hud()
+	await frames(4)
+	check(hud._roll_tick.share > 0.5 and hud._roll_tick.share < 0.6 and hud._roll_tick.modulate.a == 1.0,
+		"The roll tick refills over the cooldown (%.2f)" % hud._roll_tick.share)
+	check(hud._bow_tick.share > 0.6 and hud._bow_tick.mark > 0.4 and hud._javelin_label.text == "Drawing · release LMB",
+		"The bow's pull replaces the throw hint, with the shortest-draw mark (%s)" % hud._javelin_label.text)
+	var bar: Control = hud._boss_bar
+	check(bar.visible and bar._title.uppercase and bar._phase.text == "Phase 2 · Spear throw"
+		and is_equal_approx(bar._meter.value, 0.48) and bar._meter.get_node("Threshold65") != null
+		and bar.get_theme_stylebox("panel") is StyleBoxTexture,
+		"The boss bar sits on the limestone slab with its phase, tell and notches")
+	var view := Rect2(Vector2.ZERO, hud.size)
+	check(view.encloses(bar.get_global_rect()) and not bar.get_global_rect().intersects(hud._top_bar.get_global_rect())
+		and not bar.get_global_rect().intersects(hud._objective_panel.get_global_rect()),
+		"The boss bar fits on screen clear of the strips and the objective (%s)" % bar.get_global_rect())
+	await _shot("a7-boss-roll-bow")
+	fighter.bow_draw_ratio = 1.0
+	pc._dash_cd = 0.0
+	await frames(3)
+	check(hud._javelin_label.text == "Full draw · release LMB" and hud._roll_tick.modulate.a == 0.0,
+		"Full draw reads as ready and a recovered roll hides its tick")
+	await _shot("a7-bow-full-draw")
+	pc._bow_drawing = false
+	fighter.bow_draw_ratio = -1.0
+	bar.hide()
+	await frames(3)
+	check(hud._bow_tick.modulate.a == 0.0 and (hud._javelin_label.text.contains("Throw Rock") or hud._javelin_label.text.contains("Javelin")),
+		"Letting go of the bow gives the throw hint back (%s)" % hud._javelin_label.text)
+	hud._ui_refresh_timer = refresh
+	pc.set_physics_process(true)
+	hud._align_upper_hud()
+	await frames(3)
 
 
 func _shot(name: String) -> void:

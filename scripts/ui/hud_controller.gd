@@ -123,6 +123,9 @@ var _leader_wound_readout: TextureRect
 var _blessing_label: Label = null
 var _javelin_label: Label
 var _mobility_label: Label
+## The hairline ticks under the roll hint (cooldown) and the throw hint (Hunting Bow pull).
+var _roll_tick: Control
+var _bow_tick: Control
 
 var _build_hidden: Array[Control] = []
 ## HUD panels a modal (Pause, Settings, dialogue, report, Conquest, results) hid; owner decision 3 (Job 36).
@@ -691,6 +694,7 @@ func _process(delta: float) -> void:
 	_sync_build_banner()
 	HUDPanels.sync_flight_banner(self)
 	HUDPanels.sync_mount_stamina(self)
+	HUDPanels.sync_ability_ticks(self)
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.35:
 		_ui_refresh_timer = 0.0
