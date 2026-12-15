@@ -173,7 +173,8 @@ func _resource_points() -> Array:
 func _herd_points() -> Array:
 	var points: Array = []
 	for animal in _state.wildlife_container.get_children():
-		if not animal.regional_apex and animal.regional_species.is_empty() \
+		# The Glassfin (Job 33) holds a lone marsh territory, not a herd: verify_glassfin checks its lair.
+		if not animal.regional_apex and animal.regional_species.is_empty() and animal.animal_type != "GLASSFIN" \
 				and not Farming.BLOCKOUT_SEATS.has(animal.animal_type) and not animal.animal_type in Seasonal.WINTER_TYPES:
 			points.append(animal.home_pos)
 	return points

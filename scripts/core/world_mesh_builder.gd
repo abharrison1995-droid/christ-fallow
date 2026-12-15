@@ -19,6 +19,7 @@ const WILDLIFE_MODELS := {
 	"TERATORN": "teratorn",
 	"EMBERCREST_RAPTOR": "velociraptor_embercrest",
 	"SANDJAW_TYRANNOSAURUS": "tyrannosaurus_sandjaw",
+	"GLASSFIN": "glassfin",
 }
 const TRICERATOPS_REGIONAL_MODELS := {
 	"badlands": "triceratops_redshield",

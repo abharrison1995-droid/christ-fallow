@@ -1763,6 +1763,25 @@ const WILDLIFE_DATA := {
 		"is_boss": true,
 		"yield": {},
 	},
+	## Job 33: a territorial Siltfen Marsh creature (A5r). glassfin_strikes.gd maps its TailSweep and Stomp.
+	"GLASSFIN": {
+		"name": "Glassfin",
+		"hp": 480.0,
+		"speed": 4.6,
+		"damage": 30.0,
+		"armor": 9.0,
+		"body_damage_resistance": {DamageType.BLUNT: 0.15, DamageType.SLASH: 0.20, DamageType.STAB: 0.10},
+		"attack_cooldown": 2.6,
+		"attack_reach": 1.6,
+		"territory_radius": 30.0,
+		"projectile_hit_height": 1.6,
+		"projectile_hit_radius": 1.35,
+		"health_bar_height": 4.0,
+		"aggro": true,
+		"flee": false,
+		"is_boss": true,
+		"yield": {"food": 60, "hide": 28, "bone": 34},
+	},
 }
 
 const RIVAL_PRESETS := {

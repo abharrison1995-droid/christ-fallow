@@ -23,6 +23,7 @@ const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const WildlifeEcology = preload("res://scripts/entities/wildlife_ecology.gd")
 const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.gd")
+const Glassfin = preload("res://scripts/entities/glassfin_strikes.gd")
 
 var animal_type: String = "DEER"
 var animal_name: String = "Deer"
@@ -77,7 +78,8 @@ var rider_unit_id := 0
 var mount_profile: Dictionary
 
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
-const ROARING_SPECIES := ["SABERTOOTH", "CAVE_BEAR", "MAMMOTH", "WOLF", "REEDJAW", "EMBERCREST_RAPTOR", "SANDJAW_TYRANNOSAURUS"]
+const ROARING_SPECIES := ["SABERTOOTH", "CAVE_BEAR", "MAMMOTH", "WOLF", "REEDJAW", "EMBERCREST_RAPTOR", "SANDJAW_TYRANNOSAURUS",
+	"GLASSFIN"]
 const REGIONAL_VISUAL_LOAD_DIST_SQ := 210.0 * 210.0
 const REGIONAL_VISUAL_UNLOAD_DIST_SQ := 300.0 * 300.0
 
@@ -117,6 +119,12 @@ var _attack_windup: float = 0.0
 var _attack_facing_dot := -1.0
 var _bite_remaining: float = 0.0
 var _bite_target: Node3D = null
+## Job 33: the Glassfin's live strike, its clock in clip seconds, and the targets it has already struck.
+var glassfin_strike: StringName = &""
+var glassfin_strike_time := 0.0
+var glassfin_struck: Dictionary = {}
+## A territorial animal keeps its targets and roaming within this distance of home. Zero leaves the rule off.
+var _territory_radius := 0.0
 var _projectile_hit_height: float = 0.9
 var _projectile_head_offset := Vector3.ZERO
 var _body_resistance: Dictionary
@@ -213,6 +221,9 @@ func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> v
 	_attack_windup = float(data.get("attack_windup", 0.0))
 	_attack_facing_dot = cos(deg_to_rad(float(data.get("attack_half_angle", 180.0))))
 	_attack_clip = StringName(data.get("attack_clip", "Bite"))
+	_territory_radius = float(data.get("territory_radius", 0.0))
+	if _territory_radius > 0.0:
+		_home_range = minf(_home_range, _territory_radius * 0.5)
 	_projectile_hit_height = float(data.get("projectile_hit_height", 0.9))
 	projectile_hit_radius = float(data.get("projectile_hit_radius", 1.8 if is_boss else 1.05))
 	_projectile_head_offset = data.get("projectile_head_offset", Vector3.ZERO)
@@ -228,7 +239,11 @@ func setup(p_type: String, p_pos: Vector3, p_regional_species: String = "") -> v
 	cap.height = float(data.get("capsule_height", 2.4 if is_boss else 1.4))
 	col.shape = cap
 	col.position = Vector3(0.0, cap.height * 0.5, 0.0)
-	if cave_actor_id == "giant_bat":
+	if animal_type == Glassfin.TYPE:
+		# A 6.5 m animal: the audit's trunk box replaces the upright capsule.
+		col.shape = Glassfin.body_shape()
+		col.position = Glassfin.BODY_CENTRE
+	elif cave_actor_id == "giant_bat":
 		# The ground wolf capsule extends above the bat's body into the cave ceiling.
 		# Authored wing and body hit zones still control projectile contacts.
 		var flight_body := SphereShape3D.new()
@@ -298,6 +313,8 @@ func _mount_visual() -> void:
 	_visual_root = MeshFactory.build_wildlife_mesh(animal_type, _spawn_region_cached, regional_species)
 	add_child(_visual_root)
 	_animal_pivot = _visual_root.get_node_or_null("AnimalPivot")
+	if animal_type == Glassfin.TYPE:
+		Glassfin.add_hurt_markers(_visual_root)
 	_hit_zones.bind(_visual_root)
 	_bite_player = _visual_root.find_child("BiteAnimation", true, false) as AnimationPlayer
 	if _bite_player != null:
@@ -448,6 +465,8 @@ func _sync_home_range() -> void:
 
 
 func _in_home_range(at: Vector3) -> bool:
+	if _territory_radius > 0.0 and not has_meta("shrine_opponent") and not is_arena_opponent:
+		return Vector2(at.x - home_pos.x, at.z - home_pos.z).length_squared() <= _territory_radius ** 2
 	if not regional_apex or has_meta("shrine_opponent") or is_arena_opponent:
 		return true
 	var dxz := Vector2(at.x - home_pos.x, at.z - home_pos.z)
@@ -787,8 +806,10 @@ func _die(killer: Node, killer_faction: int) -> void:
 
 
 func _process_dead_wildlife(delta: float) -> void:
-	var authored_death := not cave_actor_id.is_empty() and _bite_player != null and _bite_player.has_animation(&"Death")
-	if authored_death and _death_timer >= 5.10:
+	var authored_death := (not cave_actor_id.is_empty() or animal_type == Glassfin.TYPE) and _bite_player != null \
+			and _bite_player.has_animation(&"Death")
+	# The cave actors hold their pose after 0.9 s. The Glassfin plays its whole clip from the 6 s timer.
+	if authored_death and _death_timer >= (5.10 if not cave_actor_id.is_empty() else 6.0 - _bite_player.get_animation(&"Death").length):
 		# A finished Death clip stays assigned, so it holds its last pose instead of starting over.
 		if _bite_player.assigned_animation != &"Death":
 			_bite_player.play(&"Death")
@@ -967,6 +988,8 @@ func _physics_process(delta: float) -> void:
 		_hit_flash_timer -= delta
 		if _hit_flash_timer <= 0.0 and _visual_root != null:
 			CombatVFX.apply_overlay_recursive(_visual_root, null)
+	if glassfin_strike != &"":
+		Glassfin.tick(self, delta)
 	if _bite_remaining > 0.0:
 		_bite_remaining = maxf(0.0, _bite_remaining - delta)
 		if _bite_remaining <= 0.0:
@@ -1011,7 +1034,8 @@ func _physics_process(delta: float) -> void:
 			var diff: Vector3 = _target_unit.global_position - global_position
 			diff.y = 0.0
 			var dist := diff.length()
-			if dist > _attack_reach:
+			var reach := Glassfin.reach_for(self, _target_unit) if animal_type == Glassfin.TYPE else _attack_reach
+			if dist > reach:
 				desired_vel = diff.normalized() * move_speed
 			elif _attack_cd <= 0.0:
 				_perform_attack(_target_unit)
@@ -1235,6 +1259,9 @@ func _scan_for_prey(radius: float) -> Node:
 
 func _perform_attack(target: Node) -> void:
 	if not ArenaRules.allows_attack(self, target):
+		return
+	if animal_type == Glassfin.TYPE and not is_raiding:
+		Glassfin.begin(self, target as Node3D)
 		return
 	var has_attack_clip := _bite_player != null and _bite_player.has_animation(_attack_clip)
 	if has_attack_clip or _attack_facing_dot > -1.0:

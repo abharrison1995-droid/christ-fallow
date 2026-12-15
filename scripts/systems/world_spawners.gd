@@ -13,6 +13,9 @@ const RegionalWildlife = preload("res://scripts/core/regional_wildlife_catalog.g
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const Wildlife = preload("res://scripts/entities/wildlife_entity.gd")
 const Walkability = preload("res://scripts/core/overhaul_walkability.gd")
+const Glassfin = preload("res://scripts/entities/glassfin_strikes.gd")
+## The Glassfin's territory stays at least this far from the Bog Snapper's lair.
+const GLASSFIN_SNAPPER_GAP := 120.0
 
 
 static func spawn_winter_encounters(p) -> void:
@@ -114,6 +117,33 @@ static func spawn_wildlife(p) -> void:
 	spawn_regional_apexes(p)
 	spawn_mount_wildlife(p)
 	spawn_regional_fauna(p)
+	spawn_glassfin(p)
+
+
+## Job 33: one Glassfin holds a Siltfen Marsh territory, clear of the Bog Snapper's lair. Its stream is its own,
+## so every earlier placement keeps its draws. The QA route argument adds one beside the Job 30 meadow.
+static func spawn_glassfin(p) -> void:
+	var layout := GameState.valley_layout
+	if layout == null or layout.source == null:
+		return
+	var rng := Placement.seeded_rng(GameState.campaign_seed, "glassfin")
+	var snapper: Vector3 = layout.at(Placement.APEXES[Glassfin.REGION][1])
+	for region_data: Dictionary in layout.source.regions:
+		if str(region_data["id"]) != Glassfin.REGION:
+			continue
+		for attempt in range(16):
+			var lair := Placement.dry_point(GameState.valley_nav, layout, layout.at(region_data["at"]), 40.0, 240.0, rng,
+					Glassfin.REGION)
+			if lair != Vector3.INF and Vector2(lair.x - snapper.x, lair.z - snapper.z).length() >= GLASSFIN_SNAPPER_GAP:
+				var animal := spawn_animal(p, Glassfin.TYPE, lair)
+				animal.apply_ring_scale(DistanceRingRules.wildlife_scale(DistanceRingRules.ring_at_pos(GameState, lair)))
+				break
+	if OS.get_cmdline_user_args().has(Glassfin.ROUTE_ARG) and layout.id == Layout.DEFAULT_ID:
+		var route_rng := Placement.seeded_rng(GameState.campaign_seed, "glassfin route")
+		var meadow := layout.at(Layout.ROUTE_MEADOW)
+		var stand := Placement.dry_point(GameState.valley_nav, layout, meadow, 8.0, 16.0, route_rng, "")
+		if stand != Vector3.INF:
+			spawn_animal(p, Glassfin.TYPE, stand)
 
 
 static func spawn_regional_fauna(p) -> void:
