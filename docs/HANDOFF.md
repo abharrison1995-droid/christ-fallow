@@ -8,7 +8,8 @@
   - [Job 29](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md) defers Faith behind `GameData.FAITH_ENABLED` (off; `--faith-enabled` restores it). Read patrons and tenets through `GameData.patron_of()` and `tenets_of()`.
   - [Job 29](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md) is committed as `02732a9`.
   - **13 Dec:** Job 30's board and the four approved route pins are in `9ef8166` ([A4 handoff](design/job30/A4-handoff.md)). First slices of Job 32 (Ember and Brine pilot, behind `--ember-brine`), Job 33 (camp 0 dressing and exit framing) and Job 36 (the Build menu) are merged as `2383572` and `a96e240`, with Windows evidence in the [V1 queue](V1_QUEUE.md) status. `verify_world_prompts` can fail 16/63 once as a cascade after the Weapon Bench drawer step; rerun before treating it as a regression.
-  - **Next:** owner review of the Build menu and the pilot; the rest of Job 33; asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, First Light after Session 11).
+  - **15 Dec:** Job 33's Glassfin is in `683f875`: its own `GLASSFIN` species (`scripts/entities/glassfin_strikes.gd` holds the TailSweep and Stomp windows, contact boxes and extra hurt markers), one per campaign in Siltfen Marsh and one beside the route meadow behind `--glassfin-route`. `verify_glassfin --glassfin-route --benchmark` covers it.
+  - **Next:** owner review of the Build menu and the pilot; asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, First Light after Session 11).
   - Asset side jobs run outside the checkout. The job that owns a file integrates the asset, and only after the owner approves its review.
   - Co-op (Jobs 22, 25 and 26) waits until after solo V1.
 
