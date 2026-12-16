@@ -2,7 +2,8 @@
 
 > **Status (16 Dec 2026):**
 > - **Job 36 done** (`4c0b8f9`, pushed). **K1 spec** written and answered by the owner ([PHYSICAL_COMBAT.md](design/PHYSICAL_COMBAT.md)): fully physical bodies, held melee only, per-arm mouse controls with grabs, thrusts and kicks.
-> - **Job 37, Godot 4.8,** waits on the owner's approval of its captures and benchmarks ([review](reviews/JOB_37_GODOT_48_REVIEW.md)). Then K1a, the physics spike.
+> - **Job 37, Godot 4.8,** approved and committed (`2dfa30c`, local; [review](reviews/JOB_37_GODOT_48_REVIEW.md)).
+> - **K1a, the physics spike,** is under way in the `christ-fallow-k1a` worktree ([review](reviews/JOB_27_K1A_REVIEW.md)): Jolt chosen, steps 1–3 of 7 done (hit gates, arm motors, arm weight). It's paused because the owner can't yet aim the weapon. Nothing is committed.
 >
 > **Status (13 Dec 2026, evening):**
 > - **Committed:** Job 29, the reversible Faith deferral (`02732a9`, [review](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md)). `GameData.FAITH_ENABLED` is off; `--faith-enabled` turns it back on.

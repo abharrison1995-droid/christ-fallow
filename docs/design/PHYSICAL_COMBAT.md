@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status: direction set by the owner on 15 Dec 2026** ([answers](#owner-answers-15-dec)). The engine move (Job 37) comes first, then K1a. No K1 code before the engine move is approved.
+> **Status (16 Dec 2026):** Job 37 is approved. K1a is under way on **Jolt** and paused on aim control ([K1a review](../reviews/JOB_27_K1A_REVIEW.md)). Direction was set by the owner on 15 Dec ([answers](#owner-answers-15-dec)).
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -25,6 +25,16 @@ After a review of how Half Sword's attack controls work (its mechanics only; not
 3. **Kicks:** add them.
 
 See [Controls](#controls).
+
+## Owner answers, 16 Dec: engine and K1a
+
+- **Jolt** is the physics engine for K1.
+- **Notes on the first clips:**
+  - The walk looks towed: the head and arms flap back.
+  - The arms look loose and weightless and pass through his own body.
+  - The owner wants Half Sword's sense of limb weight.
+- **Knockdowns:** an impact of 19.8 or more knocks a tribesman down whatever his stamina. Later, some weapons may stun more for more stamina. The threshold may become a share of the victim's maximum HP.
+- **After step 3:** the weapon still doesn't go where the player aims. The mouse rules in [Controls](#controls) are under review; the open questions are in the [K1a review](../reviews/JOB_27_K1A_REVIEW.md#open-questions-for-the-owner).
 
 ## What exists today
 
@@ -118,6 +128,8 @@ Fully physical bodies cost CPU, and the CPU is already the bottleneck, so the fi
 ## Controls
 
 The mouse moves the hands, not the weapon directly. Every default below can be rebound in Settings.
+
+> **Under review (16 Dec):** in K1a, moving the hand alone didn't let the owner aim the weapon. See [why](../reviews/JOB_27_K1A_REVIEW.md#owner-verdict-on-step-3-no-control-over-the-aim) before building on this section.
 
 **The arms**
 

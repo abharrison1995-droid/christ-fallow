@@ -2,7 +2,7 @@
 
 ## Resume development
 
-- **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. [Job 27 K0](reviews/JOB_27_K0_REVIEW.md) got the owner's go on 15 Dec. The [K1 spec](design/PHYSICAL_COMBAT.md) has the owner's answers; K1a is next (see [Ready to start](#ready-to-start)).
+- **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. [Job 27 K0](reviews/JOB_27_K0_REVIEW.md) got the owner's go on 15 Dec. The [K1 spec](design/PHYSICAL_COMBAT.md) has the owner's answers. K1a is under way and paused on aim control ([K1a review](reviews/JOB_27_K1A_REVIEW.md)).
 - **Solo V1 roadmap, 12 Dec.** The owner approved [Jobs 28–36 and side jobs A1–A9](SOLO_V1_ROADMAP.md). They're now in the [V1 queue](V1_QUEUE.md#jobs), with extended playtest Sessions 4 and 10.
   - [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md) (`31ed7a3`) gives Jobs 20, 21, 23 and 24 their Windows evidence and records the laptop cap benchmarks. The army caps still wait on desktop timings in Session 10.
   - [Job 29](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md) defers Faith behind `GameData.FAITH_ENABLED` (off; `--faith-enabled` restores it). Read patrons and tenets through `GameData.patron_of()` and `tenets_of()`.
@@ -13,7 +13,8 @@
   - **K0 verdict (15 Dec): go**, from the recorded review pack. Held melee is the Chieftain's style; NPCs keep authored attacks; K1 adds active ragdoll and physical bodies and needs its spec.
   - **15 Dec:** Job 36 (Ochre & Bone) is done (`4c0b8f9`, pushed). The K1 spec is written and the owner answered it: fully physical bodies, held melee only, a knockdown for the Chieftain only from a big hit while out of stamina, 6 physical fighters plus the Chieftain, and the move to Godot 4.8 first.
   - **16 Dec:** [Job 37](reviews/JOB_37_GODOT_48_REVIEW.md) moves the project to **Godot 4.8**. The owner chose the K1 controls after a review of Half Sword's: LMB and RMB each drive one arm, Q and E grab, T thrusts, X kicks, and the hand follows the mouse position with muscle strength ([Controls](design/PHYSICAL_COMBAT.md#controls)).
-  - **Next:** [K1a](#ready-to-start) once the owner approves Job 37; asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, then First Light, which the K0 go unblocks), and side job A10 (get-up clips) for K1d.
+  - **16 Dec:** the owner approved Job 37 (`2dfa30c`, local, unpushed). In [K1a](reviews/JOB_27_K1A_REVIEW.md) they chose **Jolt** and a seven-step plan. Steps 1–3 are done in the `christ-fallow-k1a` worktree (untracked files on `k1a-trial`): hit gates, Jolt arm motors and arm weight. The arm now holds its weapon within 4–6°, but the owner still can't aim it. The mouse moves a hand point in the body's frame, and nothing aims the weapon itself.
+  - **Next:** [K1a aim control](#k1a-physics-spike-on-godot-48); asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, then First Light, which the K0 go unblocks), and side job A10 (get-up clips) for K1d.
   - Asset side jobs run outside the checkout. The job that owns a file integrates the asset, and only after the owner approves its review.
   - Co-op (Jobs 22, 25 and 26) waits until after solo V1.
 
@@ -39,6 +40,7 @@ The owner can't playtest for now, so visual and feel reviews go to them as befor
 
 ### K1a: physics spike on Godot 4.8
 
+- **Status (16 Dec):** engine chosen (Jolt); steps 1–3 done; paused on aim control. Start from the [K1a review](reviews/JOB_27_K1A_REVIEW.md): it holds the code's location, the run tools, the measurements, and the diagnosis of why the aim doesn't follow the mouse. Fix that before step 4. The bullets below are the original brief.
 - **Spec:** [PHYSICAL_COMBAT.md](design/PHYSICAL_COMBAT.md), with the owner's answers of 15 and 16 Dec. Read [Stages](design/PHYSICAL_COMBAT.md#stages), [Controls](design/PHYSICAL_COMBAT.md#controls) and [Detail tiers](design/PHYSICAL_COMBAT.md#detail-tiers) first.
 - **Starts after** the owner approves [Job 37](reviews/JOB_37_GODOT_48_REVIEW.md). Its 4.8 benchmarks are the cost baseline K1 measures against.
 - **Build a throwaway trial behind `--k1-trial`**, at camp 0 and in a Waking Hollow room, on Godot Physics and on Jolt:
