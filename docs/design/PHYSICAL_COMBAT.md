@@ -16,6 +16,16 @@ Held melee is how the Chieftain fights. The mouse drives the weapon, which stops
 5. **Get-up clips:** briefed now as side job [A10](ASSET_BRIEFS_15_DEC.md#a10--getting-up-after-a-knockdown).
 6. **The physical-body cap:** 6 fighters plus the Chieftain for now.
 
+## Owner answers, 16 Dec: controls
+
+After a review of how Half Sword's attack controls work (its mechanics only; nothing of its content), the owner chose:
+
+1. **Arms on the mouse buttons:** LMB drives the left arm and RMB the right arm. Q and E grab with the left and right hand. Thrusts use a held key.
+2. **How the hand moves:** the mouse sets the hand's target position and the arm's muscle strength decides how fast it gets there. The mouse does not push the hand with a force.
+3. **Kicks:** add them.
+
+See [Controls](#controls).
+
 ## What exists today
 
 - **Contact is analytic, not physical.** The Chieftain's blade is a segment from the chest along the cursor direction (`held_melee.gd`). `player_combat_sweep.gd` tests it against each human's 17 rest-pose zone boxes (`PROJECTILE_ZONE_VOLUMES`, `resolve_body_contact`), against a sphere for creatures, and with rays for rock. Nothing stops the blade at a body, so it passes into it.
@@ -66,7 +76,7 @@ The download is `Godot_v4.8-stable_win64.exe.zip` (66.8 MB) from the official `g
 
 - **Target pose, NPCs:** their authored clips. An NPC's attacks keep their timing and windups, but a blow that meets a shield or a body stops there, and a hit moves the body.
 - **Target pose, the Chieftain:**
-  - The right arm aims at the mouse target.
+  - Each arm aims its hand at its own target while its mouse button is held (see [Controls](#controls)). Each arm has its own muscle strength, which drops as stamina runs out, and its own grip.
   - The legs follow the locomotion clips, with foot placement.
   - The weapon is a rigid body held in the physical hand, so its weight and momentum are real. A heavy club swings slower and hits harder than a spear.
 - **Standing up:** a balance force lifts the hips and keeps the chest over the feet. The force is strength-limited, so a hard enough shove can beat it. The feet carry the body on real ground contact and friction.
@@ -103,7 +113,35 @@ Fully physical bodies cost CPU, and the CPU is already the bottleneck, so the fi
 - **Kept from K0:** one credit per stroke (`hit_ids`), hit-stop, line of sight and the harvest rules.
 - **Shields:** a box on the left hand of anyone carrying one.
 - **NPC attacks:** an NPC's weapon ends its sweep at the first body or shield it meets, so a blow no longer passes through one fighter into the one behind. In tier A the attacker's arm recoils on a block.
-- **The controller:** the right stick drives the weapon the way the mouse does.
+- **Two-hand grips:** a weapon held in both hands is joined to both, which closes a loop through the arms and chest. K1a tests this on both physics engines.
+
+## Controls
+
+The mouse moves the hands, not the weapon directly. Every default below can be rebound in Settings.
+
+**The arms**
+
+- **LMB is the left arm and RMB the right arm.** Holding a button raises that arm into guard. Moving the mouse while holding it sets that hand's target, so a pull back and then a sweep across makes a swing.
+- **The hand follows its target position.** The arm's muscle strength limits how fast it gets there, so a heavy weapon lags behind the mouse and a tired arm is slower. Damage comes from the real speed of the fist or weapon head at contact.
+- **Both buttons held** moves both hands together, which a two-handed weapon needs.
+- **No button held:** the arms relax at the sides or in a loose guard, and the mouse turns the view as it does today. While a button is held, the view holds still, so the mouse only moves the hand. Outside a fight (weapon sheathed, Build mode, the map) RMB keeps its camera and click roles.
+
+**Each weapon**
+
+| Weapon | How it is held | Notes |
+|---|---|---|
+| Fists | One fist per button | Q or E grabs an item, a weapon or an enemy's limb; holding the grab keeps hold of it. Both arms gripping an enemy is a clinch. |
+| One-handed (club, axe, short spear) | In the right hand, on RMB | LMB keeps the left hand free to guard or grab. Pressing LMB while RMB is held brings the left hand onto the haft for a two-hand grip. |
+| Two-handed (long spear, maul) | Both hands, both buttons | Both buttons held swings it; holding it still braces it as a block. Letting go of one button drops to a weak one-handed hold. |
+
+- **Thrust:** hold **T** and the mouse steers only the line of the thrust, which is easier to aim than a sweep.
+- **Kick:** **X**, the front leg by default, aimed by the camera heading. Its target is an authored leg pose driven by the leg muscles, and its strength comes from the foot's speed at contact. It costs stamina and briefly weakens balance, so a blocked or missed kick can unbalance the Chieftain. It can push a shield or a fighter back.
+- **Blocking is physical.** There is no block button: you guard by putting a weapon, shield or arm in the way. The current guard key (X) goes with the old automatic swing in K1f, and the kick takes X.
+- **Key moves:**
+  - **Q** (the Faith blessing today, unused while Faith is off for solo V1) becomes left grab. The blessing moves to **N** for when Faith returns.
+  - **E** still interacts whenever a prompt is showing, and otherwise grabs with the right hand.
+- **Controller:** LT and RT are the left and right arm, and the right stick moves the hand targets. LB and RB grab. Clicking the right stick holds a thrust. The kick and the final pad layout are settled in K1f.
+- **Later:** sliding the grip along a long haft (choking up for close range).
 
 ## Fixes from the K0 review
 
@@ -122,11 +160,12 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
 1. **Job 37, Godot 4.8.** As above. **Owner gate:** captures, benchmarks and the list of fixes.
 2. **K1a, physics spike on 4.8.** A throwaway trial behind `--k1-trial`, at camp 0 and in a Waking Hollow room. It runs on Godot Physics and on Jolt:
    - the fully physical Chieftain standing, walking, turning and swinging the Stone Spear and a club
+   - both arms driven on their own (LMB and RMB), a two-hand grip on one weapon, and a kick
    - the capsule-carried walking fallback, side by side
    - 1 and 6 physical fighters taking hits and knockdowns
 
    **Measure:** the physics tick per body, jitter and joint stretch, and bodies that blow apart. **Owner gate:** the engine and the walking feel.
-3. **K1b, the solid weapon.** It stops on bodies, shields, rock and the real walls, with no sinking. Strength comes from momentum, and the five K0 fixes land. Fists and the Stone Spear first.
+3. **K1b, the solid weapon.** It stops on bodies, shields, rock and the real walls, with no sinking. Strength comes from momentum, and the five K0 fixes land. Fists and the Stone Spear first, on the new controls: an arm per mouse button, the two-hand grip and the thrust key.
 4. **K1c, physical NPCs.** Tier A fighters become fully physical bodies following their clips. Tier B gets procedural reactions, and tier C is unchanged. NPC blades stop on bodies and shields.
 5. **K1d, knockdowns, deaths and getting up.** Needs the A10 clips.
 6. **K1e, the Chieftain's body in the campaign.**
@@ -134,9 +173,10 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
    - Rolling, jumping and the plunge.
    - Caves and mounts.
    - The out-of-stamina knockdown rule.
+   - Grabbing with Q and E (items, weapons, an enemy's limb, the clinch) and the kick.
    - The first-person camera on a physical chest.
 7. **K1f, scale-out.**
-   - All melee weapons and the controller stick.
+   - All melee weapons and the controller layout.
    - The old automatic swing and its code removed.
    - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits.
 
@@ -151,6 +191,8 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
   - A knocked-down fighter stands within 3 s.
   - The Chieftain stays up under big hits while he has stamina, and goes down under one when he has none.
   - A standing physical body doesn't drift or jitter while idle.
+  - LMB moves only the left hand and RMB only the right; both together move both. Each is checked through the input path and through the rebound key, as for any action with a button and a hotkey.
+  - A kick, a grab and a thrust each land through their keys.
 - **The cost rule:** run the Job 28 benchmarks (`custom-600`, `custom-1500`, `custom-3000`) three times before and after K1c, K1d and K1f, on the same laptop, against Job 37's 4.8 baseline.
   - The physics tick median may rise by at most 0.5 ms.
   - The wall median and p95 must stay inside the baseline runs' spread.

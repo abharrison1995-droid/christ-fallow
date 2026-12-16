@@ -1544,7 +1544,7 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 
 	# Tribal Succession if Player Leader falls (synchronous so there is no leaderless save window)
 	if faction_id == 0 and is_leader and not GameState.is_custom_battle():
-		GameState.shrines.leader_fell.call_deferred(GameState, self)
+		GameState.shrines.leader_fell.call_deferred(GameState, get_instance_id())
 		is_player_controlled = false
 		var fc = GameState.faction_controllers.get(0)
 		if fc != null and fc.has_method("handle_player_leader_death"):

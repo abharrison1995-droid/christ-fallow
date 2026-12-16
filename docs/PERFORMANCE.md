@@ -2,7 +2,7 @@
 
 ## Reproduce the measurements
 
-Use `%TEMP%\cfo10w30\run-case.ps1` from the active project. It serializes Godot 4.3 Forward+ Vulkan runs with the shared GPU lock and isolates both application data variables. Use unique case IDs so the launcher preserves each run. For matched comparisons, alternate run order and use the same hardware, renderer, seed, terrain, dimensions, settings, warm-up, sample count and instrumentation. Use `-Realtime` for uncapped wall-frame results and `--fixed-step` in the fixed-FPS launch for scene-tick comparisons.
+Use `%TEMP%\cfo10w30\run-case.ps1` from the active project. It serializes Godot 4.8 Forward+ Vulkan runs with the shared GPU lock and isolates both application data variables. Use unique case IDs so the launcher preserves each run. For matched comparisons, alternate run order and use the same hardware, renderer, seed, terrain, dimensions, settings, warm-up, sample count and instrumentation. Use `-Realtime` for uncapped wall-frame results and `--fixed-step` in the fixed-FPS launch for scene-tick comparisons.
 
 ```powershell
 $runner = "$env:TEMP\cfo10w30\run-case.ps1"

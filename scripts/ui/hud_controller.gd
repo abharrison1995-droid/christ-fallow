@@ -143,6 +143,8 @@ var _drawer_panel_style: StyleBox = null
 ## Set by the Build layout: the preview stage height that keeps Place in view at the current panel height.
 var _build_stage_height: float = 214.0
 var _active_tab: String = ""
+## Godot 4.8 emits `resized` while the upper HUD lays itself out, so a nested call would recurse.
+var _aligning_upper_hud := false
 
 var _ui_refresh_timer: float = 0.0
 var _inspector_panel: PanelContainer = null
@@ -230,7 +232,11 @@ func _align_build_alert() -> void:
 
 
 func _align_upper_hud() -> void:
+	if _aligning_upper_hud:
+		return
+	_aligning_upper_hud = true
 	HUDPanels.align_upper_hud(self)
+	_aligning_upper_hud = false
 
 
 func _dismiss_open_popup() -> bool:

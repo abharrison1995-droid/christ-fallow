@@ -165,6 +165,13 @@ func apply_haze(environment: Environment, point: Vector2, delta: float) -> void:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
 		environment.fog_density = 0.80
 		environment.fog_depth_curve = 1.4
+		# Godot 4.8 also fogs the sky's reflected light, so the daytime haze colour lit the ground
+		# at night. The haze is drawn as the background colour instead, as 4.3's fully fogged sky
+		# looked, while ambient light and reflections still come from the unfogged sky.
+		environment.fog_sky_affect = 0.0
+		environment.background_mode = Environment.BG_COLOR
+		environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	if not environment.fog_light_color.is_equal_approx(style[1]):
 		environment.fog_light_color = environment.fog_light_color.lerp(style[1], weight)
 		environment.background_color = environment.fog_light_color

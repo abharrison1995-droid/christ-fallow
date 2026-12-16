@@ -147,7 +147,7 @@ func _verify_gameplay() -> void:
 			unit.velocity = Vector3(4.3, 0, 0)
 			unit._update_procedural_animation(0.10)
 			_check(guard.visible and unit._visual_root == null and guard._animation.current_animation == &"GuardWalk",
-				"The same colonist walks in the guard stance after the role change")
+				"The same colonist walks in the guard stance after the role change (playing %s)" % guard._animation.current_animation)
 
 			var combat_ai: Script = load("res://scripts/entities/unit_combat_ai.gd")
 			var enemy: Node = _state.faction_controllers[1].spawn_colonist(
@@ -194,7 +194,7 @@ func _verify_gameplay() -> void:
 				enemy._update_procedural_animation(1.0 / 60.0)
 			var cleared_flash_v: Variant = enemy_trial._body_materials[0].get_shader_parameter("emission_energy")
 			_check(guard.visible and unit._visual_root == null and guard._animation.current_animation == &"GuardIdle",
-				"Imported guard resumes GuardIdle after thrust")
+				"Imported guard resumes GuardIdle after thrust (playing %s)" % guard._animation.current_animation)
 			_check(enemy_trial != null and enemy_trial.visible and enemy._visual_root == null
 				and is_zero_approx(float(cleared_flash_v)),
 				"Skinned Forager clears shader emission when hit flash and reaction end")

@@ -8,10 +8,10 @@ For the Windows x64 release candidate (`O16-rc1`), extract the archive, keep `Ch
 
 > **Cross-device & CLI setup:** See [Continuing on another device](docs/HANDOFF.md#continuing-on-another-device) for full PowerShell/Bash environment variables, verification commands, and the repository document directory.
 
-1. Install **Godot Engine 4.3** (Standard GDScript console/editor; optionally **Blender 4.5 LTS** if regenerating `.glb` assets).
+1. Install **Godot Engine 4.8** (Standard GDScript console/editor; optionally **Blender 4.5 LTS** if regenerating `.glb` assets).
 2. On a **fresh checkout**, run one headless import pass before launching Forward+ tests or opening the project:
    ```powershell
-   $godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot\Godot_v4.3-stable_win64_console.exe' }
+   $godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:USERPROFILE 'Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe' }
    & $godot --headless --editor --path . --import
    ```
 3. Run directly from `project.godot` (`& $godot --path .` or **Import** `project.godot` in the Godot Project Manager and press **Run Project (`F5`)**).

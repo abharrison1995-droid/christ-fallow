@@ -1,6 +1,6 @@
 # Christ Fallow agent guide
 
-Christ Fallow is a Stone Age 3D civilization game built with Godot 4.3, Forward+ Vulkan and GDScript. The base viewport is 1600×900 with canvas_items stretch and expand aspect. Blender 4.5 LTS generates the imported GLBs.
+Christ Fallow is a Stone Age 3D civilization game built with Godot 4.8, Forward+ Vulkan and GDScript. The base viewport is 1600×900 with canvas_items stretch and expand aspect. Blender 4.5 LTS generates the imported GLBs.
 
 ## Working in this project
 
@@ -81,7 +81,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 Verifiers live in `tools/`; `tools/verify_harness.gd` holds their shared static helpers. `tools/verify_opening_cavern.gd` covers New Game through the Campfire, save and reload, Skip and refusing Brok. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
 
-## Godot 4.3 & repo engineering conventions
+## Godot 4.8 & repo engineering conventions
 
 - Keep the dependency graph acyclic. Use `const Helper = preload("res://...")` with stateless static functions and no `class_name`. An untyped owner argument avoids a cyclic preload. Keep caller signatures, verifier-read properties, signals and lifecycle on the owning script. [Refactor patterns](docs/REFACTOR.md)
 - Use explicit types when reading untyped `Dictionary` or `Array` entries, dynamic owner members, or `node.get("prop")`. Use `== true` or `!= null` for nullable flags. Call `container.remove_child(c)` before `c.queue_free()`.

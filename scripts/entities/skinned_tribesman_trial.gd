@@ -193,10 +193,19 @@ func _pose_mounted_carry() -> void:
 
 
 func _point_carry_bone(bone: int, local_axis: Vector3, target: Vector3) -> void:
-	var pose := _skeleton.get_bone_global_pose(bone)
-	var current := (pose.basis * local_axis).normalized()
-	pose.basis = Basis(Quaternion(current, target.normalized())) * pose.basis
-	_skeleton.set_bone_global_pose(bone, pose)
+	# Turn only the bone's local rotation. Writing the whole global pose back through
+	# set_bone_global_pose let shear from the scaled parents build up frame after frame
+	# until the carry arm collapsed, which Godot 4.8 reports as a zero-vector rotation.
+	var rotation := _skeleton.get_bone_global_pose(bone).basis.get_rotation_quaternion()
+	var from := (rotation * local_axis).normalized()
+	var to := target.normalized()
+	if not from.is_normalized() or not to.is_normalized():
+		return
+	var parent := _skeleton.get_bone_parent(bone)
+	var parent_rotation := Quaternion.IDENTITY
+	if parent >= 0:
+		parent_rotation = _skeleton.get_bone_global_pose(parent).basis.get_rotation_quaternion()
+	_skeleton.set_bone_pose_rotation(bone, (parent_rotation.inverse() * Quaternion(from, to) * rotation).normalized())
 
 
 func _ensure_living_bones() -> void:

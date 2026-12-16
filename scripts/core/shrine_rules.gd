@@ -138,7 +138,7 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 		return false
 	var terms := offer(state, id)
 	var event: String = terms["event"]
-	active = {"id": id, "leader": leader, "terms": terms, "enemies": [], "wave": 0,
+	active = {"id": id, "leader": leader, "leader_id": leader.get_instance_id(), "terms": terms, "enemies": [], "wave": 0,
 		"wave_delay": 0.0, "remaining": 24.0 + float(terms["danger"]) * 6.0}
 	if not _spawn_wave(state):
 		active.clear()
@@ -261,8 +261,9 @@ func _leash_enemy(enemy: Node3D, center: Vector3) -> void:
 	enemy.velocity = Vector3.ZERO
 
 
-func leader_fell(state: Node, leader: Node) -> void:
-	if active.get("leader") == leader:
+## Takes the instance ID: Godot 4.8 refuses a freed leader as a typed argument to the deferred call.
+func leader_fell(state: Node, leader_id: int) -> void:
+	if not active.is_empty() and int(active.get("leader_id", 0)) == leader_id:
 		_finish(state, false)
 
 

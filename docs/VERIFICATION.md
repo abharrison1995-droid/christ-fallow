@@ -4,7 +4,7 @@ How to run the Forward+ verifiers on Windows, what counts as a pass, which suite
 
 ## Rules
 
-- Use the Godot 4.3 console executable from `GODOT_EXE`, or `%LOCALAPPDATA%\Godot\Godot_v4.3-stable_win64_console.exe`.
+- Use the Godot 4.8 console executable from `GODOT_EXE`, or `%USERPROFILE%\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe`. Godot 4.3 stays at `%LOCALAPPDATA%\Godot\Godot_v4.3-stable_win64_console.exe` for before-and-after comparisons ([Job 37](reviews/JOB_37_GODOT_48_REVIEW.md)).
 - In a fresh checkout, or after changing a `.glb` or a Blender generator, import first: `& $godot --headless --editor --path . --import`.
 - Run **one Vulkan Forward+ process at a time**. Give every case fresh `APPDATA` and `CHRIST_FALLOW_QA_APPDATA` folders outside the repo, and keep captures, saves and logs in scratch.
 - Use a 60,000-frame limit so title-entry cases can prepare Crown Ridges.
@@ -35,7 +35,7 @@ The pacing run must reach the requested day boundary with a surviving tribe. Rec
 On another machine, define this launcher in a PowerShell session at the project root. It isolates application data per case but does not take the GPU lock, so run cases one after another.
 
 ```powershell
-$godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:LOCALAPPDATA 'Godot\Godot_v4.3-stable_win64_console.exe' }
+$godot = if ($env:GODOT_EXE) { $env:GODOT_EXE } else { Join-Path $env:USERPROFILE 'Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe' }
 $project = (Get-Location).Path
 
 function Invoke-FallowCheck {
@@ -220,7 +220,7 @@ These failures reproduce on a clean baseline and are not regressions unless thei
   - V2 wildlife bite timing: Boar, Slateback and Sabertooth deal damage on the frame their Bite starts, but their jaws open widest at 0.43 s, 0.43 s and 0.23 s. Reedjaw's 0.16 s `attack_windup` lands before its widest point at 0.23 s.
   - Unarmed Builders, Shamans and Trainees no longer show their mallet, adze, ritual charm or buckler offhands.
   - The Gear Rack (`WEAPON_RACK`) description says warriors visit it to equip crafted gear, but no unit behaviour uses the rack. Gear comes from the armory and `try_equip_from_stockpile`.
-  - `verify_role_kits` logs `shrine_rules.gd::leader_fell: Cannot convert argument 2` (a deferred call) and still passes.
+  - `verify_role_kits` logged `shrine_rules.gd::leader_fell: Cannot convert argument 2` (a deferred call) and still passed. Fixed in Job 37: the deferred call passes the leader's instance ID.
 - **`verify_colony_upkeep`** fails "Housing alone leaves an unarmed Forager at work", "Creating a Spearman consumes one stockpiled spear" and "H mobilises a Shaman with a work kit and no stockpile withdrawal" (26 passed) and stops without its pass marker, on clean `3edb190` and on Job 29 alike (13 Dec). Cause not traced.
 - **`verify_river_fish_weir`** fails its east-bank LMB placement. **`verify_map_fog`** fails its malformed exploration data case.
 - **`verify_arena_trials`** previously timed out after "T and LMB" placement. Job 15a aligns the click with a clear footprint and uses the placed pit for the later checks. The full suite passed 137 checks. [Run record](reviews/JOB_15A_BOSS_MECHANICS_REVIEW.md#verification)
@@ -229,4 +229,9 @@ These failures reproduce on a clean baseline and are not regressions unless thei
   - **`verify_overhaul_progression`** fails "Harvest and build the second hut and Storage Mound". It last passed at `6af7608`.
   - **`verify_world_systems`** sometimes stalls a "Walked <road> POI gap" check at the 61 s cap: forest on 29 Nov, ridge twice on 30 Nov, badlands on 10 Dec, about 1 run in 20. A rerun passes.
 - **`verify_o4b_pacing --opening=guided`** no longer stalls after Day 1 (Job 34, 14 Dec). Exhaustion is a soft cap, and the guided player sleeps at 23:54 once the day is sampled. The stall had a second cause: the harness always stood south of a pickup, and on some seeds (1545921681) a roaming feral stood in reach there. A feral in reach always takes Interact, so the Level 1 food-offer refusal swallowed every press. The harness now stands on the side away from the nearest feral. It still never fights: on 14 Dec a run built a Campfire and two huts, reached 78 XP, then lost its idle Chieftain at 18:17 on Day 2, so its save was refused. Read milestones as unmeasured until the harness defends itself.
+- **Found in Job 37 (16 Dec), the same on Godot 4.3 and 4.8:**
+  - **`verify_crag_born`** fails "The same colonist walks in the guard stance after the role change" and "Imported guard resumes GuardIdle after thrust": the guard is playing `village/set_bundle_down`. Cause not traced.
+  - **`verify_distant_colonies`** fails "Full vs Simplified Faction 2 parity".
+  - Every run logs about 230 `Parameter "material" is null` lines from `warm_regional_bodies` (`crag_born_trial.gd:298`), and resource leak warnings at exit.
+- **`verify_rival_mounts`** stalled its charge on Godot 4.8 in 3 of 6 runs (Job 37): a palisade of the rival camp stood on the straight line to the foe spawned 12 m east, and on 4.3 the rider's arc happened to curve past it. The verifier now picks a clear 18 m lane (3 of 3 on 4.8). The game's own weakness stays open: a mounted charge aims straight at its target and can stall on a palisade.
 - **`benchmark_campaign_frames --scenario=battle-30`** stops before sampling ("no contact attacks").

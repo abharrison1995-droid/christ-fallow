@@ -190,7 +190,7 @@ func _verify_fight() -> void:
 	var rider: CharacterBody3D = _riders()[0]
 	_state.set_diplomatic_state(0, FID, GameData.DiplomaticState.AT_WAR)
 	var enemy: CharacterBody3D = _state.faction_controllers[0].spawn_colonist(
-		rider.global_position + Vector3(12, 0, 0), GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+		rider.global_position + _clear_charge_lane(rider) * 12.0, GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
 	enemy.set_physics_process(false)
 	enemy.hp = 900.0
 	var fastest := 0.0
@@ -725,6 +725,29 @@ func _teleport(unit: Node3D, point: Vector3) -> void:
 	unit.global_position = _state.ground_for_overhaul(point)
 	unit.velocity = Vector3.ZERO
 	_state.spatial_index.update_unit(unit)
+
+
+## The rival camp's palisade can stand between the rider and a foe set 12 m east, and a
+## charge aims straight at its target, so the check uses a lane with no solid body in it.
+func _clear_charge_lane(rider: CharacterBody3D) -> Vector3:
+	var space := rider.get_world_3d().direct_space_state
+	var exclude: Array[RID] = [rider.get_rid()]
+	if is_instance_valid(rider._bonded_mount):
+		exclude.append((rider._bonded_mount as CollisionObject3D).get_rid())
+	for degrees: float in [0.0, 180.0, 90.0, -90.0, 45.0, -45.0, 135.0, -135.0]:
+		var lane := Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(degrees))
+		var side := lane.cross(Vector3.UP)
+		var clear := true
+		for lateral: float in [-1.2, 0.0, 1.2]:
+			for height: float in [0.6, 1.6]:
+				var from: Vector3 = rider.global_position + side * lateral + Vector3.UP * height
+				var query := PhysicsRayQueryParameters3D.create(from, from + lane * 18.0, 1, exclude)
+				if not space.intersect_ray(query).is_empty():
+					clear = false
+		if clear:
+			return lane
+	_check(false, "The rival rider has a clear 18 m charge lane")
+	return Vector3.RIGHT
 
 
 func _flat(offset: Vector3) -> float:
