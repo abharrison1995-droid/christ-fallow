@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status (16 Dec 2026):** Job 37 is approved. K1a is under way on **Jolt** and paused on aim control ([K1a review](../reviews/JOB_27_K1A_REVIEW.md)). Direction was set by the owner on 15 Dec ([answers](#owner-answers-15-dec)).
+> **Status (17 Dec 2026):** Job 37 is approved. **K1a is complete** on **Jolt** — all 7 steps approved and committed on `k1a-trial` through `efcfe7d` (`aim_tip` + `club_fwd` in camera frame, fixed two-hand grip, keep-out & selective self-collision, `body_lead` CoM walking for the Chieftain + `capsule_com` for NPCs, stance push, catch-up steps, physical balance falls, and Waking Hollow cave cost verified; [K1a review](../reviews/JOB_27_K1A_REVIEW.md)). Ready for **K1b** on `overhaul`. Direction was set by the owner on 15–17 Dec ([answers](#owner-answers-15-dec)).
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -28,13 +28,19 @@ See [Controls](#controls).
 
 ## Owner answers, 16 Dec: engine and K1a
 
-- **Jolt** is the physics engine for K1.
+- **Jolt** (`physics/jolt_physics_3d/simulation/velocity_steps=30`, approved 17 Dec for `project.godot` in K1b) is the physics engine for K1.
 - **Notes on the first clips:**
   - The walk looks towed: the head and arms flap back.
   - The arms look loose and weightless and pass through his own body.
   - The owner wants Half Sword's sense of limb weight.
 - **Knockdowns:** an impact of 19.8 or more knocks a tribesman down whatever his stamina. Later, some weapons may stun more for more stamina. The threshold may become a share of the victim's maximum HP.
-- **After step 3:** the weapon still doesn't go where the player aims. The mouse rules in [Controls](#controls) are under review; the open questions are in the [K1a review](../reviews/JOB_27_K1A_REVIEW.md#open-questions-for-the-owner).
+- **Aim control (approved 16–17 Dec):** mouse aims the striking point directly (`aim_tip`) in the third-person camera frame via a whole-arm solver, with the war club resting head-forward (`club_fwd`). The on-screen aim reticle is **off by default** and toggleable on in Settings (`Preferences`).
+- **Walking & balance (approved 16–17 Dec):** body-leading CoM walking (`body_lead`) for the Chieftain on foot (with explicit capsule hand-off for rolls, jumps, plunge, mounts, flight, and cave teleports), capsule-leading CoM (`capsule_com`) for NPCs, plus stance push, capture-point catch-up steps, and physical falls from lost balance (honoring the Chieftain's out-of-stamina knockdown rule).
+- **Swing speed, impact response & Chieftain level scaling (owner note, 17 Dec):**
+  - Raise base swing speed caps slightly (e.g. faster shoulder/elbow caps and snappier turn-in while preserving distinct weapon weight feel) and tune impact transfer so recipients show crisp, satisfying physical knockback, joint stagger, and stance push on hits.
+  - Gradually scale the Chieftain's hit force with Chieftain level (both physical strike impulse / knockback & stagger transfer and a modest, bounded bump to arm strength / swing speed cap per level so leveling feels physically tangible without breaking Jolt joint stability or making heavy weapons feel weightless).
+- **Spear length & stabbing (owner note, 16 Dec):** the current test Stone Spear (`2.03 m`, `1.29 m` past `Hand.R`) feels too long for one-handed use and currently smacks/sweeps more than it stabs. Revisit in K1b / K1f / Job 31 (`weapon_geometry.gd`): consider a shorter one-handed spear (versus a two-handed long spear), a shifted grip along the haft, and easier, more natural thrusting/stabbing controls.
+- **Enemy AI melee attacks & dueling (owner note, 16 Dec):** beyond making existing authored clips physical in K1c, the owner wants enemy tribesmen's melee attacks upgraded for physical combat — multi-angle swings, weapon-appropriate attacks (e.g. spear thrusts vs club overhead/side strikes), active directional blocking/parrying against physical weapons, and reactive spacing/feints (scope into K1c or a dedicated follow-up stage before K1f).
 
 ## What exists today
 
@@ -129,7 +135,7 @@ Fully physical bodies cost CPU, and the CPU is already the bottleneck, so the fi
 
 The mouse moves the hands, not the weapon directly. Every default below can be rebound in Settings.
 
-> **Under review (16 Dec):** in K1a, moving the hand alone didn't let the owner aim the weapon. See [why](../reviews/JOB_27_K1A_REVIEW.md#owner-verdict-on-step-3-no-control-over-the-aim) before building on this section.
+> **Updated (16 Dec):** in K1a, the owner approved camera-frame direct striking-point aim (`aim_tip`, solved over the whole arm) and a forward-resting war club (`club_fwd`). See [K1a review](../reviews/JOB_27_K1A_REVIEW.md#aim-control-prototype-16-dec). Spear length, grip balance and making thrusts/stabs easier than side-smacks are logged for K1b / K1f / Job 31.
 
 **The arms**
 
@@ -177,20 +183,19 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
    - 1 and 6 physical fighters taking hits and knockdowns
 
    **Measure:** the physics tick per body, jitter and joint stretch, and bodies that blow apart. **Owner gate:** the engine and the walking feel.
-3. **K1b, the solid weapon.** It stops on bodies, shields, rock and the real walls, with no sinking. Strength comes from momentum, and the five K0 fixes land. Fists and the Stone Spear first, on the new controls: an arm per mouse button, the two-hand grip and the thrust key.
-4. **K1c, physical NPCs.** Tier A fighters become fully physical bodies following their clips. Tier B gets procedural reactions, and tier C is unchanged. NPC blades stop on bodies and shields.
+3. **K1b, the solid weapon.** It stops on bodies, shields, rock and the real walls, with no sinking. Strength comes from momentum, and the five K0 fixes land. Fists and the Stone Spear first (revisiting 1H/2H spear length, grip and natural thrusting), on the new controls: an arm per mouse button, the two-hand grip and the thrust key. Aim reticle off by default with a Settings toggle. Tune faster, snappier swing speed caps and introduce gradual Chieftain level scaling for hit force and arm strength.
+4. **K1c, physical NPCs.** Tier A fighters become fully physical bodies following their clips, with crisp physical impact response (joint stagger, recoil impulse, stance push and catch-up steps on hits) and upgraded enemy AI melee attacks (multi-angle swings, weapon-appropriate strikes, directional blocking/parrying, reactive spacing). Tier B gets procedural reactions, and tier C is unchanged. NPC blades stop on bodies and shields.
 5. **K1d, knockdowns, deaths and getting up.** Needs the A10 clips.
 6. **K1e, the Chieftain's body in the campaign.**
-   - Physical walking, or the chosen fallback.
-   - Rolling, jumping and the plunge.
-   - Caves and mounts.
-   - The out-of-stamina knockdown rule.
+   - Body-leading CoM walking (`body_lead`) on foot, with explicit capsule hand-off for rolls, jumping, the plunge, mounts, flight and cave teleports.
+   - Stance push, catch-up steps and physical balance falls honoring the out-of-stamina knockdown rule.
+   - Chieftain level progression wired into physical arm strength, swing cap and hit-force transfer.
    - Grabbing with Q and E (items, weapons, an enemy's limb, the clinch) and the kick.
    - The first-person camera on a physical chest.
 7. **K1f, scale-out.**
-   - All melee weapons and the controller layout.
+   - All melee weapons (tuning swing speed, weight, impact response and level-scaled force curves across every weapon) and the controller layout.
    - The old automatic swing and its code removed.
-   - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits.
+   - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits and level-scaled force.
 
 ## Checks
 
