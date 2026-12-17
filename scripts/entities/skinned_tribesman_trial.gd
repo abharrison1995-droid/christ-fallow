@@ -79,6 +79,7 @@ var timed_attack_phase := -1.0
 var _deferred_oneshot_time := 0.0
 var _oneshot_held := false
 var last_update_deferred := false
+var reset_before_advance := false
 var _loop_blend_remaining := 0.0
 var _deferred_pose_time := 0.0
 var _deferred_clip_time := 0.0
@@ -92,6 +93,7 @@ var _melee_hand := -1
 var _melee_shoulder := -1
 var _melee_reference_clip: StringName
 var _melee_reference := Vector3.ZERO
+var _melee_reference_cache: Dictionary = {}
 var _riding_pose_spread := NAN
 var _riding_pose_skel: Skeleton3D = null
 var _riding_pose_bones: PackedInt32Array = PackedInt32Array()
@@ -429,6 +431,7 @@ func measure_melee_weapon() -> bool:
 	_melee_mount = mount
 	_melee_shaft.clear()
 	_melee_reference_clip = &""
+	_melee_reference_cache.clear()
 	if mount == null:
 		return false
 	_melee_hand = _skeleton.find_bone("Hand.R")
@@ -462,21 +465,32 @@ func melee_weapon_is_current() -> bool:
 
 func melee_aim_reference(action: String, strike_phase: float) -> Vector3:
 	var clip := _resolve_clip(action)
-	if clip == _melee_reference_clip:
-		return _melee_reference
-	# Sample the authored strike once per loadout before its windup starts.
+	if _melee_reference_cache.has(clip):
+		return _melee_reference_cache[clip]
+	# Sample each authored strike clip once per loadout before its windup starts (bypass any active pose tap).
+	var tap_node := _skeleton.get_node_or_null("K1CPoseTap")
+	var saved_body: Variant = null
+	if tap_node != null:
+		saved_body = tap_node.get("body")
+		tap_node.set("body", null)
+	if reset_before_advance and _skeleton != null:
+		_skeleton.reset_bone_poses()
 	_animation.stop(true)
 	_animation.play(clip)
 	_animation.seek(_animation.get_animation(clip).length * strike_phase, true)
 	var hand := _skeleton.get_bone_global_pose(_melee_hand)
 	var shoulder := _skeleton.get_bone_global_pose(_melee_shoulder).origin
+	if tap_node != null:
+		tap_node.set("body", saved_body)
 	var a := hand * _melee_shaft[0]
 	var b := hand * _melee_shaft[1]
 	var body_forward := _skeleton.global_basis.inverse() * -global_basis.z
 	var leading := a if a.dot(body_forward) > b.dot(body_forward) else b
-	_melee_reference = (leading - shoulder).normalized()
+	var ref_vec := (leading - shoulder).normalized()
+	_melee_reference = ref_vec
 	_melee_reference_clip = clip
-	return _melee_reference
+	_melee_reference_cache[clip] = ref_vec
+	return ref_vec
 
 
 func aim_melee_weapon(reference: Vector3, world_aim: Vector3, weight: float, max_angle: float) -> void:
@@ -560,6 +574,11 @@ func setup(mesh_factory: Node, faction_color: Color, spear_template: Node3D) -> 
 	var skeleton := skeletons[0] as Skeleton3D
 	_skeleton = skeleton
 	_animation = players[0] as AnimationPlayer
+	for child in skeleton.get_children():
+		if child is MeshInstance3D:
+			var sm := child as MeshInstance3D
+			if sm.skin != null and sm.skeleton.is_empty():
+				sm.skeleton = NodePath("..")
 	var hand_idx := skeleton.find_bone("Hand.R")
 	if hand_idx < 0 or not _animation.has_animation("Idle") or not _animation.has_animation("Walk"):
 		return false
@@ -794,6 +813,8 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 		if is_oneshot:
 			_loop_blend_remaining = 0.0
 			_animation.stop(true)
+			if reset_before_advance and _skeleton != null:
+				_skeleton.reset_bone_poses()
 			_animation.play(target_clip, 0.06)
 			_animation.seek(0.0, true)
 
@@ -817,8 +838,12 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 				_oneshot_held = false
 			if not _oneshot_held:
 				_animation.speed_scale = 0.0
+				if reset_before_advance and _skeleton != null:
+					_skeleton.reset_bone_poses()
 				_animation.seek(hold_pos, true)
 				_oneshot_held = true
+			elif reset_before_advance:
+				last_update_deferred = true
 		else:
 			_oneshot_held = false
 			if not need_start and allow_half_rate and npc_id >= 0 and dt > 0.0 \
@@ -828,6 +853,8 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 				last_update_deferred = true
 				return
 			_animation.speed_scale = 1.0
+			if reset_before_advance and _skeleton != null:
+				_skeleton.reset_bone_poses()
 			if _animation.current_animation != target_clip:
 				_animation.play(target_clip, 0.0)
 				_animation.seek(_oneshot_elapsed, true)
@@ -840,6 +867,8 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 		var is_loop_deferrable := anim_state in ["IDLE", "WALK", "ELDER_IDLE", "ELDER_WALK", "CHILD_RUN", "KITE", "NPC_GUARD", "WOUNDED", "CARRY_HEAVY", "CARRY_IDLE", "STUNNED", "STALK_CROUCH", "STALK_CROUCH_WALK"] or anim_state.begins_with("WORK_") or anim_state.begins_with("RELAX_")
 		if need_start or _animation.current_animation != target_clip:
 			_loop_blend_remaining = LOOP_BLEND_DURATION if _animation.is_playing() else 0.0
+			if reset_before_advance and _skeleton != null:
+				_skeleton.reset_bone_poses()
 			_animation.play(target_clip, LOOP_BLEND_DURATION)
 		elif _loop_blend_remaining <= 0.0 and npc_id >= 0 and is_loop_deferrable and dt > 0.0:
 			var frame := Engine.get_physics_frames()
@@ -887,6 +916,8 @@ func _advance_loop_pose(delta: float, pose_speed: float) -> void:
 	if _loop_blend_remaining > 0.0:
 		_loop_blend_remaining = maxf(0.0, _loop_blend_remaining - delta * pose_speed)
 	_animation.speed_scale = pose_speed
+	if reset_before_advance and _skeleton != null:
+		_skeleton.reset_bone_poses()
 	_animation.advance(delta)
 
 

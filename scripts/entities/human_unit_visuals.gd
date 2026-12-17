@@ -17,6 +17,7 @@ const HumanMeshBuilder = preload("res://scripts/core/human_mesh_builder.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
 const CarryLoad = preload("res://scripts/entities/carry_load.gd")
+const NpcDuelAI = preload("res://scripts/entities/npc_duel_ai.gd")
 
 
 ## The tribal attire a unit wears (C0, Job 10). GameState owns the rule.
@@ -40,6 +41,8 @@ static func _request_adult_rig(unit: CharacterBody3D) -> void:
 
 
 static func _rebuild_visual(unit: CharacterBody3D) -> void:
+	if GameState != null and GameState.physical_tiers != null:
+		GameState.physical_tiers.demote_unit(unit)
 	unit.release_family_carry()
 	_clear_embedded_projectiles(unit)
 	unit._cached_fp_meshes.clear()
@@ -374,7 +377,7 @@ static func play_attack_animation(unit: CharacterBody3D, anim_name: String = "",
 	unit._animator.trigger_attack(eff_anim, duration)
 	if unit._skinned_trial != null:
 		_set_trial_visible(unit, true)
-		if eff_anim in [ChieftainCombat.JAVELIN_CAST, "AIR_ATTACK"]:
+		if eff_anim in [ChieftainCombat.JAVELIN_CAST, "AIR_ATTACK", "HEAVY_CLEAVE_1H", "HEAVY_CLEAVE_2H"]:
 			unit._skinned_trial.restart_clip(unit._skinned_trial._resolve_clip(eff_anim))
 		elif eff_anim == "TOOL_SWING" or eff_anim.begins_with("WORK_"):
 			unit._skinned_trial.restart_clip(&"Work")
@@ -877,10 +880,17 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		unit._skinned_trial.sync_child_toy(MeshFactory, "CHILD_PLAY" if anim_state.begins_with("CHILD_PLAY_") else "", unit.appearance_seed)
 	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled else -1
 	var animation_delta := delta * float(unit._npc_melee_swing.clip_speed) if unit._npc_melee_swing != null else delta
+	var has_tier_a: bool = unit._physical_body != null and is_instance_valid(unit._physical_body) and unit._physical_body.built
 	var allow_half_rate: bool = not unit.is_player_controlled and not unit.is_arena_combatant and not unit.is_arena_opponent \
 		and (unit._npc_melee_swing == null or not bool(unit._npc_melee_swing.in_contact_window()))
 	unit._skinned_trial.update_action(anim_state, horiz_speed, animation_delta, not unit._first_person_hidden and unit._is_psx_jitter_enabled(),
 		unit._hit_flash_ratio(), pose_cadence_id, allow_half_rate)
+	if unit._npc_guard_remaining > 0.0 and not unit._duel_guard_zone.is_empty() and not unit._skinned_trial.last_update_deferred and unit._skinned_trial._skeleton != null:
+		NpcDuelAI.apply_guard_pose(unit._skinned_trial._skeleton, unit._duel_guard_zone, TacticalCombat.has_shield(unit))
+	if has_tier_a and not unit._skinned_trial.last_update_deferred and unit._skinned_trial._skeleton != null and unit._physical_body.wants_capture(Engine.get_physics_frames()):
+		unit._physical_body.capture_targets(unit._skinned_trial._skeleton)
+	if not has_tier_a and unit._procedural_hit != null and unit._procedural_hit.active and unit._skinned_trial._skeleton != null:
+		unit._procedural_hit.apply_to_skeleton(unit._skinned_trial._skeleton, delta, not unit._skinned_trial.last_update_deferred)
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
 		unit._skinned_trial.apply_riding_pose(unit._riding_leg_spread, resting_arms and bow_pull < 0.0)
 	elif not unit._mounted and not unit._skinned_trial.last_update_deferred:

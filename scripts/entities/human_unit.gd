@@ -149,6 +149,7 @@ const NPCBrain = preload("res://scripts/entities/npc_brain.gd")
 const HousingSystem = preload("res://scripts/core/housing_system.gd")
 const GenerationsSystem = preload("res://scripts/core/generations_system.gd")
 const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
+const ProceduralHitReaction = preload("res://scripts/entities/procedural_hit_reaction.gd")
 
 var is_dead: bool = false
 var is_arena_combatant: bool = false
@@ -178,6 +179,17 @@ var _chase_anchor := Vector3.INF
 var _chase_stall := 0.0
 var _unreachable_target: Node = null
 var _unreachable_left := 0.0
+# K1c transient physical NPC & dueling AI state (not saved in v5).
+var _physical_body: Node3D = null
+var _physical_tier := "C"
+var _tier_a_idle_sec := 0.0
+var _procedural_hit: RefCounted = null
+var _duel_last_angle := ""
+var _duel_guard_zone := ""
+var _duel_feint_cd := 0.0
+var _duel_feint_remaining := 0.0
+var _duel_feint_target: Node3D = null
+var _duel_feint_next_angle := ""
 var _routing := false
 ## True once this hostile band member has warned the current intruder off. Cleared when they leave the warning ring.
 var _band_warned := false
@@ -635,6 +647,8 @@ func release_family_carry() -> void:
 
 
 func _exit_tree() -> void:
+	if GameState != null and GameState.physical_tiers != null:
+		GameState.physical_tiers.demote_unit(self, true)
 	release_family_carry()
 	if is_instance_valid(_bonded_mount):
 		GroundRiding.release(self)
@@ -1111,6 +1125,8 @@ func start_revolt() -> void:
 
 
 func enter_wounded_state(attacker_faction: int = -3) -> void:
+	if GameState != null and GameState.physical_tiers != null:
+		GameState.physical_tiers.demote_unit(self)
 	dismount_bonded_mount()
 	if faction_id >= 0:
 		original_faction_id = faction_id
@@ -1327,6 +1343,26 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		if not weapon.is_empty() and not hit.has("shield") and not ArenaRules.is_in_bout(self):
 			var stun_heavy: bool = knocked_back or damage_type == GameData.DamageType.BLUNT or atk_is_boss or atk_is_brute
 			TacticalCombat.try_apply_hit_stun(self, weapon, hit_zone, stun_heavy, false)
+		# K1c Tier A physical hit response / Tier B procedural spring reaction.
+		if not is_player_controlled and not hit.has("shield"):
+			var hit_bone_name := str(hit.get("bone_name", ""))
+			if hit_bone_name.is_empty() and _skinned_trial != null and _skinned_trial._skeleton != null and hit.has("bone"):
+				var b_idx := int(hit["bone"])
+				if b_idx >= 0 and b_idx < _skinned_trial._skeleton.get_bone_count():
+					hit_bone_name = _skinned_trial._skeleton.get_bone_name(b_idx)
+			var phys_mom := float(weapon.get("physical_momentum", 0.0))
+			if phys_mom <= 0.0:
+				phys_mom = clampf(mitigated * 0.62 + (6.0 if knocked_back else 0.0), 4.0, 24.0)
+			var phys_band := int(weapon.get("strength_band", 3 if knocked_back else (2 if mitigated >= max_hp * 0.12 else 1)))
+			var phys_kb := float(weapon.get("physical_knockback_speed", _knockback_vel.length()))
+			if _physical_body != null and is_instance_valid(_physical_body) and _physical_body.built:
+				var h_pt: Vector3 = hit.get("point", global_position + Vector3.UP * 1.1)
+				_physical_body.apply_physical_hit(hit_bone_name, hit_zone, h_pt, direction, phys_mom, phys_kb, phys_band)
+			elif _physical_tier == "B":
+				if _procedural_hit == null:
+					_procedural_hit = ProceduralHitReaction.new()
+				var react_str := clampf(mitigated / maxf(max_hp * 0.24, 1.0) + (0.28 if knocked_back else 0.0), 0.30, 1.0)
+				_procedural_hit.trigger(hit_bone_name, hit_zone, direction, react_str)
 
 	var has_shield := TacticalCombat.has_shield(self)
 	var heavy_pose := damage_type < 0 or damage_type == GameData.DamageType.BLUNT
@@ -1455,6 +1491,13 @@ func _interrupt_attack_for_stagger() -> void:
 	_npc_melee_swing = null
 	_npc_guard_remaining = 0.0
 	_npc_parry_ready = false
+	_duel_guard_zone = ""
+	_duel_feint_remaining = 0.0
+	_duel_feint_target = null
+	_duel_feint_next_angle = ""
+	if _physical_body != null and is_instance_valid(_physical_body):
+		_physical_body.set_guard_bias("")
+		_physical_body.set_swing_bias("", 0.0, 0.0)
 	_npc_roll_remaining = 0.0
 	_npc_air_target = null
 	_npc_air_attack_age = -1.0
@@ -1509,6 +1552,8 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		violent_death: bool = false, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead:
 		return
+	if GameState != null and GameState.physical_tiers != null:
+		GameState.physical_tiers.demote_unit(self)
 	BossMechanics.stop(self)
 	release_family_carry()
 	_npc_melee_swing = null
@@ -1913,6 +1958,26 @@ func _physics_process(delta: float) -> void:
 	_npc_guard_remaining = maxf(0.0, _npc_guard_remaining - sim_dt)
 	if _npc_guard_remaining == 0.0:
 		_npc_parry_ready = false
+		_duel_guard_zone = ""
+	if _physical_body != null and is_instance_valid(_physical_body):
+		_physical_body.set_guard_bias(_duel_guard_zone if _npc_guard_remaining > 0.0 else "")
+	_duel_feint_cd = maxf(0.0, _duel_feint_cd - sim_dt)
+	if _duel_feint_remaining > 0.0:
+		if is_dead or is_wounded or is_staggered() or not is_instance_valid(_duel_feint_target) \
+				or _duel_feint_target.get("is_dead") == true or _duel_feint_target.get("is_wounded") == true:
+			_duel_feint_remaining = 0.0
+			_duel_feint_target = null
+			_duel_feint_next_angle = ""
+		else:
+			_duel_feint_remaining = maxf(0.0, _duel_feint_remaining - sim_dt)
+			_face_point(_duel_feint_target.global_position)
+			if _duel_feint_remaining == 0.0:
+				var f_target := _duel_feint_target
+				var f_angle := _duel_feint_next_angle
+				_duel_feint_target = null
+				_duel_feint_next_angle = ""
+				_attack_cd = 0.0
+				UnitCombatAI.execute_attack_on(self, f_target, f_angle)
 	if _npc_stamina < UnitCombatAI.NPC_STAMINA_MAX and _npc_melee_swing == null and _npc_guard_remaining == 0.0:
 		var recovery := maxf(0.0, sim_dt - _npc_rest_delay)
 		_npc_rest_delay = maxf(0.0, _npc_rest_delay - sim_dt)

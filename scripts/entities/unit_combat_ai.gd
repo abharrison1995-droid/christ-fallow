@@ -9,6 +9,7 @@ const BlessingEffects = preload("res://scripts/systems/blessing_effects.gd")
 const Projectile3D = preload("res://scripts/entities/projectile_3d.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
+const NpcDuelAI = preload("res://scripts/entities/npc_duel_ai.gd")
 const MeleeApproach = preload("res://scripts/entities/melee_approach.gd")
 const MountedSteering = preload("res://scripts/entities/mounted_steering.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
@@ -813,7 +814,7 @@ static func engage_building(u: Node, b: Node) -> void:
 				GameState.notify_combat_audio(14.0)
 
 
-static func execute_attack_on(u: Node, target: Node) -> void:
+static func execute_attack_on(u: Node, target: Node, forced_angle: String = "") -> void:
 	if (not is_instance_valid(u) or not is_instance_valid(target) or u.is_out_of_commission()
 			or u.is_staggered() or u._npc_melee_swing != null or not ArenaRules.allows_attack(u, target)):
 		return
@@ -853,16 +854,29 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 	else:
 		var heavy := w_anim == "HEAVY_SMASH"
 		var action := _melee_action(u, wdef)
+		var duel_profile := {}
+		var use_contact := NpcMeleeSwing.uses_contact(u3d, target)
+		if use_contact and target.has_method("get_equipped_weapon_id"):
+			if forced_angle.is_empty():
+				var feint := NpcDuelAI.try_start_feint(u3d, target as Node3D, wdef)
+				if not feint.is_empty():
+					u._face_point(t_pos)
+					u._attack_cd = float(feint["duration"]) + 0.06
+					u.play_attack_animation(action, float(feint["duration"]) * 1.4)
+					return
+			duel_profile = NpcDuelAI.pick_attack_profile(u3d, target as Node3D, wdef, forced_angle)
+			action = str(duel_profile.get("action", action))
+			heavy = bool(duel_profile.get("heavy", heavy))
 		var effort := _npc_exertion(u, 17.0 if heavy else 13.0)
 		var swing_speed := lerpf(0.65, 1.0, effort)
 		dmg *= lerpf(0.50, 1.0, effort)
 		u._attack_cd = float(u._attack_cd) / swing_speed
 		anim_dur /= swing_speed
 		var swing: RefCounted
-		if NpcMeleeSwing.uses_contact(u3d, target):
+		if use_contact:
 			u._face_point(t_pos)
 			var prepared := NpcMeleeSwing.new()
-			if prepared.prepare(u3d, target, action, wdef, dmg, heavy):
+			if prepared.prepare(u3d, target, action, wdef, dmg, heavy, duel_profile):
 				swing = prepared
 				u._npc_melee_swing = swing
 				swing.clip_speed = swing_speed
@@ -871,7 +885,7 @@ static func execute_attack_on(u: Node, target: Node) -> void:
 				prepare_melee_defense(target, u3d, swing.defense_window(), heavy)
 				if heavy:
 					TacticalCombat.show_heavy_windup(u3d, target as Node3D, swing.duration * swing.strike_phase())
-		u.play_attack_animation("", anim_dur)
+		u.play_attack_animation(action if not duel_profile.is_empty() else "", anim_dur)
 		if not heavy:
 			_play_sfx_3d("melee_swing", u3d.global_position, 0.08, -2.0)
 			CombatVFX.spawn_slash_arc(
@@ -893,13 +907,37 @@ static func advance_melee(u: Node3D, delta: float) -> void:
 	if swing.finished:
 		u._npc_melee_swing = null
 	if not contact.is_empty():
+		if contact.get("blocked") == true:
+			var bkind := str(contact.get("kind", "SHIELD"))
+			if bkind == "SHIELD":
+				var btarget: Variant = contact.get("target")
+				if btarget != null and is_instance_valid(btarget) and btarget is Node3D and btarget.get("_npc_parry_ready") == true:
+					TacticalCombat.resolve_guard_hit(btarget as Node3D, u, swing.damage, swing.weapon, swing.heavy)
+				else:
+					_play_sfx_3d("shield_block", contact.get("point", u.global_position), 0.08, -1.2)
+			elif bkind == "PARRY":
+				_play_sfx_3d("guard_block", contact.get("point", u.global_position), 0.08, -1.2)
+			elif bkind == "WALL":
+				_play_sfx_3d("guard_block", contact.get("point", u.global_position), 0.12, -3.0)
+			return
 		var player: Node = GameState.player_controller
 		if is_instance_valid(player) and swing.target == player.leader_unit and player.try_deflect_melee(u, swing.contact_blade()):
+			var apb: Variant = u.get("_physical_body")
+			if apb != null and is_instance_valid(apb):
+				apb.apply_arm_recoil(-u.global_basis.z, 1.15)
 			return
 		var struck: Node3D = contact.get("target", swing.target)
 		var damage := resolve_melee_defense(struck, u, swing.damage, swing.weapon, swing.heavy)
-		if damage > 0.0:
-			apply_melee_damage(u, struck, damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
+		if damage <= 0.0:
+			var rpb: Variant = u.get("_physical_body")
+			if rpb != null and is_instance_valid(rpb):
+				rpb.apply_arm_recoil(-u.global_basis.z, 1.2)
+			return
+		if damage < swing.damage * 0.99:
+			var gpb: Variant = u.get("_physical_body")
+			if gpb != null and is_instance_valid(gpb):
+				gpb.apply_arm_recoil(-u.global_basis.z, 0.85)
+		apply_melee_damage(u, struck, damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
 
 
 static func _faces_attacker(defender: Node3D, attacker: Node3D) -> bool:
@@ -935,6 +973,7 @@ static func prepare_melee_defense(defender: Node3D, attacker: Node3D, duration: 
 	_npc_exertion(defender, cost)
 	defender._npc_guard_remaining = duration
 	defender._npc_parry_ready = stance == NpcMeleeSwing.Defense.PARRY
+	defender._duel_guard_zone = NpcDuelAI.compute_directional_guard(defender, attacker)
 	defender._attack_cd = maxf(defender._attack_cd, duration)
 
 

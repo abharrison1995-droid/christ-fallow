@@ -44,6 +44,7 @@ const MapAlerts = preload("res://scripts/core/map_alerts.gd")
 const TravellingGroups = preload("res://scripts/core/travelling_groups.gd")
 const AnimalRaids = preload("res://scripts/core/animal_raid_director.gd")
 const NomadicRaids = preload("res://scripts/core/nomadic_raid_director.gd")
+const PhysicalTierManager = preload("res://scripts/entities/physical_tier_manager.gd")
 const WildBands = preload("res://scripts/core/wild_bands.gd")
 const WildBandLife = preload("res://scripts/core/wild_band_life.gd")
 const WorldPlacement = preload("res://scripts/core/world_placement.gd")
@@ -153,6 +154,7 @@ var map_alerts := MapAlerts.new()
 var travelling_groups := TravellingGroups.new()
 var animal_raids := AnimalRaids.new()
 var nomadic_raids := NomadicRaids.new()
+var physical_tiers := PhysicalTierManager.new()
 var colony_simulation := ColonySimulation.new()
 var _terrain_cache := TerrainCache.new()
 var _campaign_nav: OverhaulNavigation
@@ -258,6 +260,12 @@ func _start_pipeline_warmup() -> void:
 ## True while the pipeline warm-up copies are still drawn. The title keeps its loading screen up until then.
 func is_pipeline_warmup_pending() -> bool:
 	return is_instance_valid(_pipeline_warmup) and _pipeline_warmup.is_pending()
+
+
+func _physics_process(delta: float) -> void:
+	if not game_active or is_paused or campaign_finished:
+		return
+	physical_tiers.step(self, delta)
 
 
 func _process(delta: float) -> void:
@@ -2040,6 +2048,7 @@ func rebuild_spatial_systems() -> void:
 
 
 func clear_spatial_systems() -> void:
+	physical_tiers.clear()
 	spatial_index.clear()
 	if valley_nav == _campaign_nav and _campaign_nav != null:
 		_campaign_nav.clear_campaign_obstacles()

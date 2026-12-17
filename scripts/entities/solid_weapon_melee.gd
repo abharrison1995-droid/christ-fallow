@@ -6,6 +6,7 @@ extends RefCounted
 ## surface zones with zero pass-through (< 3 cm depth). Hit strength comes from real head momentum.
 
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
+const NpcDuelAI = preload("res://scripts/entities/npc_duel_ai.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
@@ -121,6 +122,18 @@ func reset_metrics() -> void:
 	hit_count = 0
 	wall_stop_count = 0
 	shield_stop_count = 0
+
+
+func reset_aim() -> void:
+	aim_yaw = [-0.26, 0.26]
+	aim_pitch = [0.04, 0.04]
+	thrust_depth = [0.0, 0.0]
+	cur_yaw = [-0.26, 0.26]
+	cur_pitch = [0.04, 0.04]
+	cur_depth = [0.0, 0.0]
+	vel_yaw = [0.0, 0.0]
+	vel_pitch = [0.0, 0.0]
+	vel_depth = [0.0, 0.0]
 
 
 func any_active() -> bool:
@@ -846,6 +859,14 @@ func _find_nearest_solid_contact(p, _side: int, origin: Vector3, prev_grip: Vect
 func _human_body_contact(target: Node3D, prev_grip: Vector3, prev_tip: Vector3,
 		mid_grip: Vector3, mid_tip: Vector3, next_grip: Vector3, next_tip: Vector3, head_radius: float) -> Dictionary:
 	var pad := maxf(0.025, head_radius * 0.65)
+	var pb: Variant = target.get("_physical_body")
+	if pb != null and is_instance_valid(pb) and pb.built:
+		var phit: Dictionary = pb.resolve_physical_contact(prev_tip, next_tip, pad)
+		if not phit.is_empty():
+			return phit
+		phit = pb.resolve_physical_contact(next_grip, next_tip, pad)
+		if not phit.is_empty():
+			return phit
 	if target._skinned_trial != null:
 		# Test the weapon's motion path first so we always catch the outer entry face cleanly.
 		var hit: Dictionary = target._skinned_trial.resolve_body_contact(prev_tip, next_tip, pad)
@@ -992,6 +1013,12 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 		stroke_clear[side] = false
 		stroke_recoil[side] = 1.0
 		shield_stop_count += 1
+		var sh_pb: Variant = target.get("_physical_body")
+		if sh_pb != null and is_instance_valid(sh_pb):
+			var sh_dir := (next_tip - prev_tip).normalized()
+			if not sh_dir.is_normalized():
+				sh_dir = (target.global_position - leader_u.global_position).normalized()
+			sh_pb.apply_shield_block_impulse(sh_dir, float(impact["momentum"]))
 		c.register_impact("GUARDED", clampf(float(impact["force"]), 0.4, 1.4))
 		p._play_sfx_3d("shield_block", contact["entry"], 0.08, -1.0)
 		GameState.notify_combat_audio(14.0)
@@ -1044,6 +1071,42 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 	base_def["physical_momentum"] = float(impact["momentum"])
 	base_def["physical_knockback_speed"] = kb_speed
 	base_def["physical_stagger"] = stagger_sec
+
+	# K1c directional guard check: an alert NPC guarding the struck quadrant blocks/parries;
+	# striking around their guard quadrant lands cleanly with full physical impact.
+	if kind == "BODY" and target.has_method("get_equipped_weapon_id") and float(target.get("_npc_guard_remaining")) > 0.0 \
+			and not target.is_wounded and not target.is_staggered():
+		var to_chief := (leader_u.global_position - target.global_position) * Vector3(1.0, 0.0, 1.0)
+		var facing_chief := to_chief.length_squared() > 0.001 and (-target.global_basis.z).dot(to_chief.normalized()) >= 0.45
+		var g_zone: String = str(target.get("_duel_guard_zone"))
+		var inc_zone := NpcDuelAI.incoming_zone_from_point(target, contact["entry"], thrust_held)
+		if facing_chief and NpcDuelAI.guard_covers_zone(g_zone, inc_zone):
+			var g_res: Dictionary = TacticalCombat.resolve_guard_hit(target, leader_u, p._melee_base_damage() * force, base_def, band >= WeaponGeometry.StrengthBand.HEAVY)
+			var g_outcome := str(g_res.get("outcome", "guard"))
+			if g_outcome == "parry" or g_outcome == "guard":
+				stroke_hit_ids[side][tid] = true
+				stroke_last_contact[side] = tip_local[side]
+				stroke_clear[side] = false
+				stroke_recoil[side] = 1.0
+				shield_stop_count += 1
+				last_stop_kind = "PARRY" if g_outcome == "parry" else "GUARD"
+				var g_pb: Variant = target.get("_physical_body")
+				if g_pb != null and is_instance_valid(g_pb):
+					var g_dir := (next_tip - prev_tip).normalized()
+					if not g_dir.is_normalized():
+						g_dir = (target.global_position - leader_u.global_position).normalized()
+					g_pb.apply_shield_block_impulse(g_dir, float(impact["momentum"]))
+				c.register_impact("GUARDED", clampf(force, 0.4, 1.4))
+				if float(g_res.get("damage", 0.0)) <= 0.01:
+					return
+				c.damage = float(g_res["damage"])
+				c.weapon = base_def
+				c.force = force
+				var chip_hit := contact.duplicate()
+				chip_hit["direction"] = (next_tip - prev_tip).normalized() if next_tip.distance_squared_to(prev_tip) > 0.0001 else -leader_u.global_basis.z
+				chip_hit["shield"] = true
+				target.take_damage(c.damage, leader_u, 0, base_def, chip_hit["direction"], int(contact.get("zone", GameData.HitZone.TORSO)), chip_hit)
+				return
 
 	c.weapon = base_def
 	c.force = force

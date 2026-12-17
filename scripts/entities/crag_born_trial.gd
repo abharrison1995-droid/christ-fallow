@@ -534,6 +534,11 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	_animation = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if skeleton == null:
 		return false
+	for child in skeleton.get_children():
+		if child is MeshInstance3D:
+			var sm := child as MeshInstance3D
+			if sm.skin != null and sm.skeleton.is_empty():
+				sm.skeleton = NodePath("..")
 	if using_regional and _animation == null:
 		_animation = AnimationPlayer.new()
 		_animation.name = "AnimationPlayer"

@@ -6,6 +6,7 @@ const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const InteriorCommon = preload("res://scripts/systems/cave_interior_common.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
+const NpcDuelAI = preload("res://scripts/entities/npc_duel_ai.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 
 const FIDELITY_RADIUS := 25.0
@@ -266,6 +267,7 @@ static func maybe_raise_active_guard(unit: Node, target: Node3D, roll: float = -
 	var skill: float = NpcMeleeSwing.rank_skill(int(unit.melee_rank))
 	unit._npc_guard_remaining = lerpf(ACTIVE_GUARD_MIN_DUR, ACTIVE_GUARD_MAX_DUR, skill)
 	unit._npc_parry_ready = unit.get_equipped_weapon_id() != "UNARMED" and r < chance * (0.26 + float(shield_def(unit).get("parry_chance", 0.0)))
+	unit._duel_guard_zone = NpcDuelAI.compute_directional_guard(unit as Node3D, target)
 	unit._face_point(target.global_position)
 	return true
 
@@ -448,12 +450,18 @@ static func melee_footwork_velocity(unit: CharacterBody3D, target: Node3D, effec
 		strafe_sign = 1.0
 
 	var move := side * (strafe_sign * 0.48)
-	var preferred_min: float = maxf(0.95, effective_range * 0.68)
+	var wid: String = unit.get_equipped_weapon_id()
+	var band := NpcDuelAI.weapon_spacing_band(unit, wid)
+	# Bias circling toward an opponent's unshielded right flank when facing a shield bearer.
+	if has_shield(target):
+		move = side * (-0.52)
+	var preferred_min: float = maxf(0.92, effective_range * band.x)
+	var preferred_max: float = maxf(preferred_min + 0.15, effective_range * band.y)
 	if dist < preferred_min or float(unit._npc_stamina) < 28.0:
 		# Step back to weapon reach or recover posture while circling.
-		move -= fwd * 0.42
-	elif dist > effective_range * 0.96:
-		move += fwd * 0.25
+		move -= fwd * 0.46
+	elif dist > preferred_max:
+		move += fwd * 0.28
 
 	if move.length_squared() < 0.01:
 		return Vector3.ZERO

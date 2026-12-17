@@ -10,6 +10,7 @@ const Hollow = preload("res://scripts/systems/opening_cavern_layout.gd")
 const Harness = preload("res://scripts/tools/verify_harness.gd")
 const Gathering = preload("res://scripts/core/player_gathering.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
+const NpcDuelAI = preload("res://scripts/entities/npc_duel_ai.gd")
 
 var state: Node
 var pc: Node
@@ -23,10 +24,14 @@ var checks := 0
 var failures := 0
 var playing := "--play" in OS.get_cmdline_user_args()
 var movie_mode := "--movie" in OS.get_cmdline_user_args()
+var movie_k1c_mode := "--movie-k1c" in OS.get_cmdline_user_args()
+var k1c_only := "--k1c-only" in OS.get_cmdline_user_args()
 var clip_only := ""
 var legend := Label.new()
 var clip_frame := 0
 var clip_marks: Array[Dictionary] = []
+var _unit_combat_ai: GDScript
+var _npc_melee_swing_cls: GDScript
 
 
 func _initialize() -> void:
@@ -64,6 +69,8 @@ func _run() -> void:
 	seed(48119)
 	state = root.get_node("GameState")
 	prefs = root.get_node("Preferences")
+	_unit_combat_ai = load("res://scripts/entities/unit_combat_ai.gd")
+	_npc_melee_swing_cls = load("res://scripts/entities/npc_melee_swing.gd")
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -114,25 +121,40 @@ func _run() -> void:
 		legend.text = "K1b Solid Weapon · LMB Left · RMB Right · Both 2H · T Thrust · Z POV · J Look"
 		return
 
-	if movie_mode:
+	if movie_k1c_mode:
+		await _record_k1c_clips(scene)
+		if failures == 0:
+			print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
+		else:
+			push_error("PHYSICAL COMBAT VERIFICATION FAILED (%d/%d)" % [failures, checks])
+		quit(0 if failures == 0 else 1)
+		return
+	elif movie_mode:
 		await _record_review_clips()
 	else:
-		await _verify_jolt_engine()
-		await _verify_settings_and_reticle()
-		await _verify_third_person_camera_and_aim()
-		await _verify_arm_isolation_and_two_hand()
-		await _verify_thrust_and_rebind()
-		await _verify_three_strength_bands()
-		await _verify_level_scaling()
-		await _verify_fp_no_early_contact()
-		await _verify_shield_stop()
-		await _verify_harvest_and_single_credit()
-		await _verify_waking_hollow_real_walls()
+		if not k1c_only:
+			await _verify_jolt_engine()
+			await _verify_settings_and_reticle()
+			await _verify_third_person_camera_and_aim()
+			await _verify_arm_isolation_and_two_hand()
+			await _verify_thrust_and_rebind()
+			await _verify_three_strength_bands()
+			await _verify_level_scaling()
+			await _verify_fp_no_early_contact()
+			await _verify_shield_stop()
+			await _verify_harvest_and_single_credit()
+			await _verify_waking_hollow_real_walls()
+		await _verify_k1c_tier_a_stability_and_impact()
+		await _verify_k1c_tier_b_and_tier_c()
+		await _verify_k1c_npc_solid_blade_stops_and_recoil()
+		await _verify_k1c_enemy_duel_ai()
 
 	state.end_campaign()
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
+	if not movie_mode and not movie_k1c_mode:
+		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
 	else:
@@ -204,6 +226,7 @@ func _reset_lane(weapon_id: String, first_person: bool, target_dist: float,
 	pc._refresh_look_hud()
 	if combat.solid != null:
 		combat.solid.reset_metrics()
+		combat.solid.reset_aim()
 
 
 func _release_inputs() -> void:
@@ -938,3 +961,797 @@ func _record_review_clips() -> void:
 		await _steps(32)
 		_release_inputs()
 		await _clip_end("k1b-cave-wall")
+
+
+# ---------------------------------------------------------------------------
+# K1c Physical NPCs, Detail Tiers, Solid NPC Blades & Upgraded Melee AI Checks
+# ---------------------------------------------------------------------------
+
+func _spawn_k1c_warrior(offset: Vector3, faction_id: int, weapon_id: String, offhand_id: String = "NONE",
+		rank: int = 2, active_ai: bool = false) -> CharacterBody3D:
+	var pos: Vector3 = state.ground_for_overhaul(site + offset)
+	var u: CharacterBody3D = state.faction_controllers[faction_id].spawn_colonist(pos, Data.Lineage.CRAG_BORN, Data.Gender.MALE, Data.Role.WARRIOR)
+	u.equip_loadout(weapon_id, "NONE", {"equipped_offhand_id": offhand_id})
+	u.melee_rank = rank
+	u.max_hp = 240.0
+	u.hp = 240.0
+	u.set_physics_process(active_ai)
+	u.global_position = pos
+	state.spatial_index.update_unit(u)
+	return u
+
+
+func _free_k1c_units(units: Array[CharacterBody3D]) -> void:
+	for u in units:
+		if is_instance_valid(u):
+			state.physical_tiers.demote_unit(u)
+			state.spatial_index.unregister_unit(u)
+			var p := u.get_parent()
+			if p != null:
+				p.remove_child(u)
+			u.queue_free()
+
+
+func _verify_k1c_tier_a_stability_and_impact() -> void:
+	# Ensure we are back on camp 0 ground (after Waking Hollow check).
+	if state.opening_cavern().is_active():
+		state.opening_cavern()._exit_to_camp(leader, pc)
+		await _steps(8)
+	state.physical_tiers.clear()
+	state.physical_tiers.reset_telemetry()
+	# Park K1b dummy away AFTER _reset_lane so our live K1c warrior owns the lane.
+	_reset_lane("STONE_SPEAR", false, 1.46, "NONE", 3, 0.0)
+	Harness.place_unit(state, target, site + Vector3(24.0, 0.0, 24.0))
+	var npc := _spawn_k1c_warrior(Vector3(0.0, 0.0, -1.46), 1, "STONE_SPEAR", "NONE", 2, true)
+	var saved_spd: float = npc.move_speed
+	npc.move_speed = 0.0
+	npc.rotation.y = PI
+	# Keep NPC standing on the spot during promotion and the idle-stability window.
+	npc._attack_cd = 6.0
+	npc._scan_enemy = leader
+	await _steps(18)
+
+	var is_tier_a: bool = state.physical_tiers.tier_of(npc) == "A" and is_instance_valid(npc._physical_body)
+	_check(is_tier_a, "K1c hostile melee NPC within 25 m promotes automatically to Tier A (tier=%s)" % state.physical_tiers.tier_of(npc))
+	if not is_tier_a:
+		_free_k1c_units([npc])
+		return
+
+	var pb: Node3D = npc._physical_body
+	npc.velocity = Vector3.ZERO
+	npc._tactical_move_vel = Vector3.ZERO
+	await _steps(24)
+	pb.reset_idle_anchor()
+	pb.max_stretch = 0.0
+	pb.blowups = 0
+	var max_idle_chest_tilt := 0.0
+	var max_idle_trunk_tilt := 0.0
+	for _idle_f in 45:
+		await _steps(1)
+		if is_instance_valid(pb) and pb.ready_targets:
+			var chest_part: Node3D = pb.parts[pb._i_chest] as Node3D
+			var hips_part: Node3D = pb.parts[pb._i_hips] as Node3D
+			var chest_up_y: float = clampf(chest_part.global_basis.y.y, -1.0, 1.0)
+			var c_tilt := rad_to_deg(acos(chest_up_y))
+			var tr_vec: Vector3 = (chest_part.global_position - hips_part.global_position).normalized()
+			var t_tilt := rad_to_deg(acos(clampf(tr_vec.y, -1.0, 1.0)))
+			max_idle_chest_tilt = maxf(max_idle_chest_tilt, c_tilt)
+			max_idle_trunk_tilt = maxf(max_idle_trunk_tilt, t_tilt)
+	var drift: float = pb.idle_drift_m()
+	var targ_err: float = Vector2(pb.parts[0].global_position.x - pb.targets[0].origin.x, pb.parts[0].global_position.z - pb.targets[0].origin.z).length()
+	_check(drift < 0.06 and targ_err < 0.05 and pb.blowups == 0 and pb.max_stretch < 0.08,
+		"K1c standing Tier A physical body does not drift or jitter while idle (drift=%.3f m, err=%.3f m, stretch=%.3f m, blowups=%d)" % [drift, targ_err, pb.max_stretch, pb.blowups])
+	_check(max_idle_chest_tilt < 22.0 and max_idle_trunk_tilt < 18.0,
+		"K1c standing Tier A physical NPC stays upright without forward hunching (chest_tilt=%.1f deg, trunk_tilt=%.1f deg)" % [max_idle_chest_tilt, max_idle_trunk_tilt])
+
+	# Also verify guarding Tier A NPC with Wood Shield keeps trunk upright while raising shield cleanly.
+	var guard_npc := _spawn_k1c_warrior(Vector3(1.6, 0.0, -1.8), 1, "STONE_SPEAR", "WOOD_SHIELD", 3, true)
+	guard_npc.move_speed = 0.0
+	guard_npc.rotation.y = PI
+	guard_npc._attack_cd = 6.0
+	guard_npc._tactical_think_cd = 6.0
+	guard_npc._npc_guard_remaining = 4.0
+	guard_npc._duel_guard_zone = "LEFT"
+	state.physical_tiers.promote_now(state, guard_npc)
+	await _steps(12)
+	var pb_guard: Node3D = guard_npc._physical_body
+	var max_guard_chest_tilt := 0.0
+	var max_guard_trunk_tilt := 0.0
+	var max_shield_y_rel := -1.0
+	for gf in 48:
+		guard_npc.rotation.y = PI
+		guard_npc.velocity = Vector3.ZERO
+		guard_npc._npc_guard_remaining = 4.0
+		guard_npc._duel_guard_zone = "LEFT" if gf < 16 else ("CENTER" if gf < 32 else "HIGH")
+		await _steps(1)
+		if is_instance_valid(pb_guard) and pb_guard.ready_targets:
+			var g_chest: Node3D = pb_guard.parts[pb_guard._i_chest] as Node3D
+			var g_hips: Node3D = pb_guard.parts[pb_guard._i_hips] as Node3D
+			var g_chest_tilt := rad_to_deg(acos(clampf(g_chest.global_basis.y.y, -1.0, 1.0)))
+			var g_tr: Vector3 = (g_chest.global_position - g_hips.global_position).normalized()
+			var g_trunk_tilt := rad_to_deg(acos(clampf(g_tr.y, -1.0, 1.0)))
+			max_guard_chest_tilt = maxf(max_guard_chest_tilt, g_chest_tilt)
+			max_guard_trunk_tilt = maxf(max_guard_trunk_tilt, g_trunk_tilt)
+			var hl_xf: Transform3D = pb_guard.hand_l_world_transform()
+			max_shield_y_rel = maxf(max_shield_y_rel, hl_xf.origin.y - guard_npc.global_position.y)
+	_check(is_instance_valid(pb_guard) and max_guard_chest_tilt < 22.0 and max_guard_trunk_tilt < 18.0 and max_shield_y_rel > 0.95,
+		"K1c guarding Tier A NPC raises shield cleanly without chest hunching (chest_tilt=%.1f deg, trunk_tilt=%.1f deg, shield_y=%.2f m)" % [max_guard_chest_tilt, max_guard_trunk_tilt, max_shield_y_rel])
+	_free_k1c_units([guard_npc])
+	await _steps(4)
+
+	# Strike the live Tier A physical warrior with a heavy 2H Stone Spear sweep!
+	# Wind up to the right from clear range, step into strike distance, then drive a full 2H Band 3 sweep across the chest.
+	Harness.place_unit(state, npc, site + Vector3(0.0, 0.0, -1.95))
+	npc.rotation.y = PI
+	npc.velocity = Vector3.ZERO
+	npc._tactical_move_vel = Vector3.ZERO
+	npc._knockback_vel = Vector3.ZERO
+	npc._stagger_remaining = 0.0
+	npc._attack_cd = 6.0
+	npc._tactical_think_cd = 6.0
+	npc._npc_guard_remaining = 0.0
+	npc._tier_a_idle_sec = 0.0
+	if is_instance_valid(pb):
+		pb.reset_to_targets()
+	await _steps(6)
+	var hp_before: float = npc.hp
+	var steps_before: int = pb.catchup_steps
+	var hits_before: int = pb.hits_received
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	await _steps(2)
+	for i in 12:
+		_mouse_move(14.0, 0.0)
+		await _steps(1)
+	Harness.place_unit(state, npc, site + Vector3(0.0, 0.0, -1.48))
+	npc.rotation.y = PI
+	npc.velocity = Vector3.ZERO
+	npc._tactical_move_vel = Vector3.ZERO
+	if is_instance_valid(pb):
+		pb.reset_to_targets()
+	if combat.solid != null:
+		combat.solid.reset_metrics()
+	await _steps(6)
+	var sweep_hit_i := -1
+	for i in 24:
+		_mouse_move(-46.0, 0.0)
+		await _steps(1)
+		if pb.hits_received > hits_before:
+			sweep_hit_i = i
+			break
+	await _steps(52)
+	_release_inputs()
+	npc.move_speed = saved_spd
+
+	print("K1C_TIER_A_IMPACT hit_i=%d hits=%d bone=%s spd=%.2f band=%d imp=%.2f peak_v=%.2f steps=%d depth=%.3f hp=%.1f->%.1f blowups=%d" % [
+		sweep_hit_i, pb.hits_received, pb.last_hit_bone, combat.solid.last_head_speed, combat.solid.last_band,
+		pb.last_hit_impulse, pb.peak_hit_vel, pb.catchup_steps - steps_before, combat.solid.max_penetration_m, hp_before, npc.hp, pb.blowups])
+	_check(pb.hits_received > hits_before and pb.last_hit_impulse > 10.0 and npc.hp < hp_before,
+		"K1c solid weapon hit drives Tier A physical impulse & joint slack (bone=%s, imp=%.2f, peak_v=%.2f)" % [pb.last_hit_bone, pb.last_hit_impulse, pb.peak_hit_vel])
+	_check(combat.solid.max_penetration_m < 0.03,
+		"K1c weapon penetration on live Tier A body stays under 3 cm (max=%.3f m)" % combat.solid.max_penetration_m)
+	_check(pb.catchup_steps > steps_before and pb.peak_hit_vel > 1.8,
+		"K1c heavy hit triggers physical stance push / catch-up step recovery (steps=%d, peak_v=%.2f)" % [pb.catchup_steps - steps_before, pb.peak_hit_vel])
+	_check(pb.blowups == 0, "K1c Tier A physical body stays intact under heavy strike (blowups=%d)" % pb.blowups)
+
+	_free_k1c_units([npc])
+	await _steps(4)
+
+
+func _verify_k1c_tier_b_and_tier_c() -> void:
+	state.physical_tiers.clear()
+	# Spawn 1 peaceful villager at 8 m (Tier B, within 25 m, not in melee) and 1 far villager at 34 m (Tier C).
+	var tier_b := _spawn_k1c_warrior(Vector3(4.0, 0.0, -6.0), 1, "WOODEN_CLUB", "NONE", 1, false)
+	var tier_c := _spawn_k1c_warrior(Vector3(0.0, 0.0, -34.0), 1, "WOODEN_CLUB", "NONE", 1, false)
+	await _steps(14)
+
+	_check(state.physical_tiers.tier_of(tier_b) == "B" and tier_b._physical_body == null,
+		"K1c non-Tier-A human within 25 m is classified Tier B (tier=%s)" % state.physical_tiers.tier_of(tier_b))
+	_check(state.physical_tiers.tier_of(tier_c) == "C" and tier_c._physical_body == null,
+		"K1c human beyond 25 m stays Tier C (tier=%s)" % state.physical_tiers.tier_of(tier_c))
+
+	# Trigger a melee hit on Tier B and verify procedural bone spring activates and settles in 0.3-0.6 s.
+	var wdef: Dictionary = Data.WEAPON_DEFS["STONE_SPEAR"].duplicate()
+	wdef["strength_band"] = 2
+	wdef["physical_momentum"] = 14.0
+	wdef["physical_knockback_speed"] = 3.5
+	tier_b.take_damage(18.0, leader, 0, wdef, Vector3.FORWARD, Data.HitZone.TORSO, {"bone_name": "Chest", "point": tier_b.global_position + Vector3.UP * 1.2})
+	var started: bool = tier_b._procedural_hit != null and tier_b._procedural_hit.active
+	var peak_ang := 0.0
+	var settle_frames := 0
+	for f in 45:
+		if tier_b._skinned_trial != null and tier_b._skinned_trial._skeleton != null:
+			tier_b._skinned_trial.update_action("IDLE", 0.0, 1.0 / 60.0, false)
+			if tier_b._procedural_hit != null and tier_b._procedural_hit.active:
+				tier_b._procedural_hit.apply_to_skeleton(tier_b._skinned_trial._skeleton, 1.0 / 60.0)
+				peak_ang = maxf(peak_ang, tier_b._procedural_hit.peak_angle)
+				settle_frames = f + 1
+		await _steps(1)
+	var settled: bool = tier_b._procedural_hit != null and not tier_b._procedural_hit.active
+	var settle_sec := float(settle_frames) / 60.0
+	_check(started and peak_ang >= 0.08 and settled and settle_sec >= 0.25 and settle_sec <= 0.62,
+		"K1c Tier B procedural bone spring deflects and settles cleanly in 0.3-0.6 s (peak=%.3f rad, settle=%.2f s)" % [peak_ang, settle_sec])
+	_check(tier_c._procedural_hit == null,
+		"K1c Tier C far unit allocates zero procedural hit reaction state")
+
+	_free_k1c_units([tier_b, tier_c])
+	await _steps(4)
+
+
+func _verify_k1c_npc_solid_blade_stops_and_recoil() -> void:
+	state.physical_tiers.clear()
+	_reset_lane("STONE_SPEAR", false, 6.0, "NONE", 1, 0.0)
+
+	# 1. Intervening body stop: Attacker swings at FarEnemy directly behind Blocker -> blade MUST stop on Blocker!
+	var attacker := _spawn_k1c_warrior(Vector3(0.0, 0.0, -3.0), 1, "STONE_SPEAR", "NONE", 3, true)
+	var blocker := _spawn_k1c_warrior(Vector3(0.0, 0.0, -4.05), 1, "WOODEN_CLUB", "NONE", 1, false)
+	var behind := _spawn_k1c_warrior(Vector3(0.0, 0.0, -4.95), 0, "STONE_SPEAR", "NONE", 1, false)
+	attacker.rotation.y = 0.0
+	blocker.rotation.y = PI
+	behind.rotation.y = PI
+	attacker._attack_cd = 6.0
+	state.physical_tiers.promote_now(state, attacker)
+	await _steps(8)
+	# Keep controlled lane geometry exact so attacker swings directly through blocker toward behind.
+	attacker.set_physics_process(false)
+	Harness.place_unit(state, attacker, site + Vector3(0.0, 0.0, -3.0))
+	attacker.rotation.y = 0.0
+	await _steps(2)
+
+	var behind_hp0: float = behind.hp
+	var blocker_hp0: float = blocker.hp
+	var swing_stop: RefCounted = _npc_melee_swing_cls.new()
+	var w_spear: Dictionary = Data.WEAPON_DEFS["STONE_SPEAR"]
+	var prof_thrust := NpcDuelAI.pick_attack_profile(attacker, behind, w_spear, "THRUST")
+	var ok_prep: bool = swing_stop.prepare(attacker, behind, "SPEAR_THRUST", w_spear, 22.0, false, prof_thrust)
+	attacker._npc_melee_swing = swing_stop
+	attacker.play_attack_animation("SPEAR_THRUST", swing_stop.duration)
+	for i in 48:
+		if attacker._npc_melee_swing == null:
+			break
+		var dt := 1.0 / 60.0
+		if attacker._skinned_trial != null:
+			attacker._skinned_trial.update_action("SPEAR_THRUST", 0.0, dt, false)
+		_unit_combat_ai.advance_melee(attacker, dt)
+		await _steps(1)
+	_check(ok_prep and behind.hp == behind_hp0 and blocker.hp == blocker_hp0 and swing_stop.stopped_unit == blocker,
+		"K1c NPC blade stops on intervening fighter without piercing through to target behind (stopped_kind=%s, behind_hp=%.1f/%.1f)" % [
+			swing_stop.stopped_kind, behind.hp, behind_hp0])
+	_free_k1c_units([attacker, blocker, behind])
+	await _steps(4)
+
+	# 2. Shield stop + Tier A physical arm recoil (keep both units physics-processing so Tier A stays live!).
+	var club_atk := _spawn_k1c_warrior(Vector3(0.0, 0.0, -3.0), 1, "WAR_CLUB", "NONE", 3, true)
+	var sh_def := _spawn_k1c_warrior(Vector3(0.0, 0.0, -4.35), 0, "STONE_SPEAR", "WOOD_SHIELD", 3, true)
+	club_atk.move_speed = 0.0
+	sh_def.move_speed = 0.0
+	club_atk.rotation.y = 0.0
+	sh_def.rotation.y = PI
+	club_atk._attack_cd = 6.0
+	club_atk._tactical_think_cd = 4.0
+	sh_def._attack_cd = 6.0
+	sh_def._tactical_think_cd = 4.0
+	sh_def._npc_guard_remaining = 4.0
+	sh_def._duel_guard_zone = "LEFT"
+	state.physical_tiers.promote_now(state, club_atk)
+	state.physical_tiers.promote_now(state, sh_def)
+	for i in 10:
+		club_atk.rotation.y = 0.0
+		sh_def.rotation.y = PI
+		sh_def._npc_guard_remaining = 4.0
+		sh_def._duel_guard_zone = "LEFT"
+		await _steps(1)
+	Harness.place_unit(state, club_atk, site + Vector3(0.0, 0.0, -3.0))
+	Harness.place_unit(state, sh_def, site + Vector3(0.0, 0.0, -4.35))
+	club_atk.rotation.y = 0.0
+	sh_def.rotation.y = PI
+	club_atk.velocity = Vector3.ZERO
+	sh_def.velocity = Vector3.ZERO
+	club_atk._tactical_move_vel = Vector3.ZERO
+	sh_def._tactical_move_vel = Vector3.ZERO
+	sh_def._npc_guard_remaining = 4.0
+	sh_def._duel_guard_zone = "LEFT"
+	if is_instance_valid(sh_def._physical_body):
+		sh_def._physical_body.body_yaw = PI
+	await _steps(4)
+	var pb_atk: Node3D = club_atk._physical_body
+	var pb_def: Node3D = sh_def._physical_body
+	var sh_hp0: float = sh_def.hp
+	var recoil0: int = pb_atk.arm_recoil_count if is_instance_valid(pb_atk) else 0
+	var sh_blk0: int = pb_def.shield_blocks if is_instance_valid(pb_def) else 0
+	var sw_sh: RefCounted = _npc_melee_swing_cls.new()
+	var w_club: Dictionary = Data.WEAPON_DEFS["WAR_CLUB"]
+	var prof_side := NpcDuelAI.pick_attack_profile(club_atk, sh_def, w_club, "SIDE_R")
+	sw_sh.prepare(club_atk, sh_def, str(prof_side["action"]), w_club, 24.0, false, prof_side)
+	club_atk._npc_melee_swing = sw_sh
+	club_atk.play_attack_animation(str(prof_side["action"]), sw_sh.duration)
+	for i in 52:
+		if club_atk._npc_melee_swing == null:
+			break
+		club_atk.velocity = Vector3.ZERO
+		sh_def.velocity = Vector3.ZERO
+		club_atk.rotation.y = 0.0
+		sh_def.rotation.y = PI
+		await _steps(1)
+	var got_recoil: bool = is_instance_valid(pb_atk) and pb_atk.arm_recoil_count > recoil0
+	var got_shield_stop: bool = sw_sh.stopped_kind == "SHIELD" or (is_instance_valid(pb_def) and pb_def.shield_blocks > sh_blk0)
+	_check(got_shield_stop and got_recoil and sh_def.hp >= sh_hp0 - 0.01,
+		"K1c NPC club stops on raised Wood Shield and recoils Tier A attacker arm (kind=%s, recoils=%d, def_hp=%.1f/%.1f)" % [
+			sw_sh.stopped_kind, pb_atk.arm_recoil_count if is_instance_valid(pb_atk) else 0, sh_def.hp, sh_hp0])
+	_free_k1c_units([club_atk, sh_def])
+	await _steps(4)
+
+	# 3. Chieftain physical solid spear clash/parry stops incoming NPC blade with arm recoil.
+	_reset_lane("STONE_SPEAR", false, 1.38, "NONE", 1, 0.0)
+	Harness.place_unit(state, target, site + Vector3(24.0, 0.0, 24.0))
+	var duelist := _spawn_k1c_warrior(Vector3(0.0, 0.0, -1.42), 1, "STONE_SPEAR", "NONE", 3, true)
+	duelist.move_speed = 0.0
+	duelist.rotation.y = PI
+	duelist._attack_cd = 6.0
+	state.physical_tiers.promote_now(state, duelist)
+	await _steps(8)
+	Harness.place_unit(state, duelist, site + Vector3(0.0, 0.0, -1.42))
+	duelist.rotation.y = PI
+	# Raise Chieftain's solid Stone Spear diagonally across the incoming thrust line to physically parry.
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	for i in 8:
+		_mouse_move(-14.0, -2.0)
+		await _steps(1)
+	await _steps(4)
+	var chief_hp0: float = leader.hp
+	var pb_d: Node3D = duelist._physical_body
+	var d_rec0: int = pb_d.arm_recoil_count if is_instance_valid(pb_d) else 0
+	var sw_p: RefCounted = _npc_melee_swing_cls.new()
+	var prof_p := NpcDuelAI.pick_attack_profile(duelist, leader, w_spear, "THRUST")
+	sw_p.prepare(duelist, leader, "SPEAR_THRUST", w_spear, 18.0, false, prof_p)
+	duelist._npc_melee_swing = sw_p
+	duelist.play_attack_animation("SPEAR_THRUST", sw_p.duration)
+	for i in 52:
+		if duelist._npc_melee_swing == null:
+			break
+		await _steps(1)
+	_release_inputs()
+	_check(sw_p.stopped_kind == "PARRY" and leader.hp == chief_hp0 and is_instance_valid(pb_d) and pb_d.arm_recoil_count > d_rec0,
+		"K1c Chieftain solid weapon physically parries incoming NPC spear with attacker arm recoil (kind=%s, chief_hp=%.1f/%.1f, recoils=%d)" % [
+			sw_p.stopped_kind, leader.hp, chief_hp0, pb_d.arm_recoil_count if is_instance_valid(pb_d) else 0])
+	_free_k1c_units([duelist])
+	await _steps(4)
+
+
+func _verify_k1c_enemy_duel_ai() -> void:
+	state.physical_tiers.clear()
+	_reset_lane("STONE_SPEAR", false, 1.48, "NONE", 1, 0.0)
+	Harness.place_unit(state, target, site + Vector3(24.0, 0.0, 24.0))
+	var spearman := _spawn_k1c_warrior(Vector3(0.0, 0.0, -1.48), 1, "STONE_SPEAR", "WOOD_SHIELD", 4, false)
+	var clubman := _spawn_k1c_warrior(Vector3(2.2, 0.0, -1.48), 1, "WAR_CLUB", "NONE", 4, false)
+	var knifer := _spawn_k1c_warrior(Vector3(-2.2, 0.0, -1.48), 1, "FLINT_DIRK", "NONE", 3, false)
+	spearman.rotation.y = PI
+	clubman.rotation.y = PI
+	await _steps(4)
+
+	# 1. Weapon-appropriate multi-angle variety.
+	var spear_angles := {}
+	var spear_thrusts := 0
+	var club_angles := {}
+	var knife_angles := {}
+	for i in 24:
+		var ps := NpcDuelAI.pick_attack_profile(spearman, leader, Data.WEAPON_DEFS["STONE_SPEAR"])
+		var sa := str(ps["angle"])
+		spear_angles[sa] = int(spear_angles.get(sa, 0)) + 1
+		if sa == "THRUST" or sa == "LOW_THRUST":
+			spear_thrusts += 1
+		var pc_p := NpcDuelAI.pick_attack_profile(clubman, leader, Data.WEAPON_DEFS["WAR_CLUB"])
+		var ca := str(pc_p["angle"])
+		club_angles[ca] = int(club_angles.get(ca, 0)) + 1
+		var pk := NpcDuelAI.pick_attack_profile(knifer, leader, Data.WEAPON_DEFS["FLINT_DIRK"])
+		knife_angles[str(pk["angle"])] = int(knife_angles.get(str(pk["angle"]), 0)) + 1
+
+	_check(spear_thrusts >= 14 and not spear_angles.has("OVERHEAD") and spear_angles.size() >= 2,
+		"K1c Spearman favors weapon-appropriate thrusts & low thrusts over club smashes (%s)" % [spear_angles])
+	_check(club_angles.has("OVERHEAD") and (club_angles.has("SIDE_R") or club_angles.has("SIDE_L")) and club_angles.size() >= 2,
+		"K1c Club Brute mixes overhead smashes and multi-angle side strikes (%s)" % [club_angles])
+	_check(knife_angles.size() >= 2,
+		"K1c Knife Raider mixes multi-angle diagonal and low cuts (%s)" % [knife_angles])
+
+	# 2. Active directional guard tracks the Chieftain's held physical weapon angle (at dueling guard spacing).
+	Harness.place_unit(state, spearman, site + Vector3(0.0, 0.0, -2.35))
+	spearman.rotation.y = PI
+	await _steps(2)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	for i in 14:
+		_mouse_move(16.0, 0.0)
+		await _steps(1)
+	var g_left := NpcDuelAI.compute_directional_guard(spearman, leader)
+	for i in 28:
+		_mouse_move(-16.0, 0.0)
+		await _steps(1)
+	var g_right := NpcDuelAI.compute_directional_guard(spearman, leader)
+	_key(KEY_T, true)
+	await _steps(4)
+	var g_center := NpcDuelAI.compute_directional_guard(spearman, leader)
+	_release_inputs()
+	_check(g_left != g_right and g_center == "CENTER",
+		"K1c NPC directional guard tracks Chieftain physical weapon side & thrust (sides=%s/%s, thrust=%s)" % [g_left, g_right, g_center])
+
+	# 3. Directional guard blocks matched-side strikes and yields when flanked around to the open side.
+	_check(NpcDuelAI.guard_covers_zone("LEFT", "LEFT") and not NpcDuelAI.guard_covers_zone("LEFT", "RIGHT")
+			and not NpcDuelAI.guard_covers_zone("HIGH", "LOW"),
+		"K1c directional guard blocks matched quadrant while leaving opposite/low angles open to flank")
+
+	# 4. Feint trigger on rank 3+ warrior facing a guarding/aiming opponent.
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	await _steps(4)
+	clubman._duel_feint_cd = 0.0
+	clubman._npc_stamina = 80.0
+	var feint := NpcDuelAI.try_start_feint(clubman, leader, Data.WEAPON_DEFS["WAR_CLUB"], 0.05)
+	_release_inputs()
+	_check(not feint.is_empty() and str(feint.get("bait_angle")) != str(feint.get("follow_angle")),
+		"K1c rank 3+ warrior triggers readable feint into opposite follow-up angle (%s -> %s)" % [feint.get("bait_angle", ""), feint.get("follow_angle", "")])
+
+	_free_k1c_units([spearman, clubman, knifer])
+	await _steps(4)
+
+
+func _verify_k1c_custom_battle_cap() -> void:
+	var session: Node = load("res://scripts/systems/custom_battle_session.gd").new()
+	root.add_child(session)
+	await process_frame
+	state.physical_tiers.reset_telemetry()
+	var launched: bool = await session.launch({"cap": 1500, "seed": 17394, "spectate": true})
+	_check(launched, "K1c 1,500-point Custom Battle launches cleanly")
+	if not launched:
+		root.remove_child(session)
+		session.queue_free()
+		return
+	var fighter_count: int = state.get_faction_units(0).size() + state.get_faction_units(1).size()
+	var max_seen := 0
+	var total_blowups := 0
+	for i in 120:
+		await _steps(1)
+		var cur_a: int = state.physical_tiers.active_tier_a_count()
+		max_seen = maxi(max_seen, cur_a)
+		for u in state.physical_tiers.active_units:
+			if is_instance_valid(u) and is_instance_valid(u._physical_body):
+				total_blowups += int(u._physical_body.blowups)
+	var peak: int = maxi(max_seen, state.physical_tiers.peak_tier_a_count)
+	var builds: int = state.physical_tiers.total_builds
+	print("K1C_CUSTOM_1500 fighters=%d peak_tier_a=%d builds=%d blowups=%d" % [fighter_count, peak, builds, total_blowups])
+	_check(fighter_count >= 40 and peak <= 6 and builds >= 1,
+		"K1c Tier A cap strictly <= 6 in 1,500-point Custom Battle (fighters=%d, peak=%d/6, builds=%d)" % [fighter_count, peak, builds])
+	_check(total_blowups == 0,
+		"K1c zero physical body blowups during 1,500-point Custom Battle clash (blowups=%d)" % total_blowups)
+
+	session.return_to_title()
+	await _steps(4)
+	_check(state.physical_tiers.active_tier_a_count() == 0,
+		"K1c Custom Battle teardown cleanly frees all Tier A physical bodies")
+	root.remove_child(session)
+	session.queue_free()
+	await process_frame
+
+
+# ---------------------------------------------------------------------------
+# K1c Owner Review Clips (--movie-k1c)
+# ---------------------------------------------------------------------------
+
+func _record_k1c_clips(scene: Node) -> void:
+	prefs.set_value("combat_aim_reticle", false)
+	Harness.place_unit(state, target, site + Vector3(28.0, 0.0, 28.0))
+
+	# Clip 1: Tier A Physical Impact Response (localized joint stagger, stance push & catch-up step).
+	if clip_only.is_empty() or clip_only == "k1c-tier-a-impact":
+		state.physical_tiers.clear()
+		_reset_lane("STONE_SPEAR", false, 1.48, "NONE", 4, 0.0)
+		Harness.place_unit(state, target, site + Vector3(28.0, 0.0, 28.0))
+		pc.cam_distance = 3.8
+		pc.target_cam_distance = 3.8
+		pc.cam_pitch = 16.0
+		var foe := _spawn_k1c_warrior(Vector3(0.0, 0.0, -1.48), 1, "STONE_SPEAR", "NONE", 2, true)
+		foe.move_speed = 0.0
+		foe.rotation.y = PI
+		foe._attack_cd = 12.0
+		foe._tactical_think_cd = 12.0
+		foe._scan_enemy = leader
+		state.physical_tiers.promote_now(state, foe)
+		await _steps(16)
+		Harness.place_unit(state, foe, site + Vector3(0.0, 0.0, -1.48))
+		foe.rotation.y = PI
+		foe.velocity = Vector3.ZERO
+		await _clip_begin("k1c-tier-a-impact")
+		legend.text = "K1c · Tier A Physical NPC · Brisk 1H & Heavy 2H Impact + Catch-Up Step"
+		await _steps(14)
+		# Beat 1: brisk 1H sweep -> crisp localized stagger & stance shift.
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		for i in 12:
+			_mouse_move(16.0, 0.0)
+			await _steps(1)
+		await _steps(4)
+		for i in 18:
+			_mouse_move(-30.0, 0.0)
+			await _steps(1)
+			if foe._physical_body != null and foe._physical_body.hits_received >= 1:
+				break
+		await _steps(4)
+		_release_inputs()
+		await _steps(34)
+		var clip1_b1_hits: int = foe._physical_body.hits_received if is_instance_valid(foe._physical_body) else 0
+		var clip1_b1_steps: int = foe._physical_body.catchup_steps if is_instance_valid(foe._physical_body) else 0
+		# Beat 2: full 2H heavy sweep -> strong trunk shove + catch-up foot recovery!
+		if combat.solid != null:
+			combat.solid.reset_aim()
+			combat.solid.reset_metrics()
+		Harness.place_unit(state, foe, site + Vector3(0.0, 0.0, -1.50))
+		foe.rotation.y = PI
+		foe.velocity = Vector3.ZERO
+		foe._tactical_move_vel = Vector3.ZERO
+		foe._knockback_vel = Vector3.ZERO
+		foe._stagger_remaining = 0.0
+		foe._pinned_remaining = 0.0
+		foe._attack_cd = 12.0
+		foe._tactical_think_cd = 12.0
+		if is_instance_valid(foe._physical_body):
+			foe._physical_body.reset_to_targets()
+		await _steps(12)
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		for i in 12:
+			_mouse_move(14.0, 0.0)
+			await _steps(1)
+		await _steps(4)
+		for i in 24:
+			_mouse_move(-46.0, 0.0)
+			await _steps(1)
+			if foe._physical_body != null and foe._physical_body.hits_received >= clip1_b1_hits + 1:
+				break
+		await _steps(54)
+		_release_inputs()
+		var clip1_hits: int = foe._physical_body.hits_received if is_instance_valid(foe._physical_body) else 0
+		var clip1_steps: int = foe._physical_body.catchup_steps if is_instance_valid(foe._physical_body) else 0
+		print("K1C_CLIP1_IMPACT b1_hits=%d b1_steps=%d hits=%d steps=%d aim=%.2f cur=%.2f dist=%.2f" % [
+			clip1_b1_hits, clip1_b1_steps, clip1_hits, clip1_steps,
+			combat.solid.aim_yaw[1], combat.solid.cur_yaw[1], leader.global_position.distance_to(foe.global_position)])
+		_check(clip1_hits >= 2 and clip1_steps >= 1,
+			"K1c Clip 1 heavy 2H strike lands with physical catch-up step (hits=%d, steps=%d)" % [clip1_hits, clip1_steps])
+		await _clip_end("k1c-tier-a-impact")
+		_free_k1c_units([foe])
+		await _steps(6)
+
+	# Clip 2: Upgraded Enemy Melee AI (Spear thrusts vs Club overhead/side + directional shield guard).
+	if clip_only.is_empty() or clip_only == "k1c-duel-ai-guard":
+		state.physical_tiers.clear()
+		_reset_lane("STONE_SPEAR", false, 1.50, "NONE", 2, 0.0)
+		Harness.place_unit(state, target, site + Vector3(28.0, 0.0, 28.0))
+		pc.cam_distance = 4.0
+		pc.target_cam_distance = 4.0
+		pc.cam_pitch = 16.0
+		var brute := _spawn_k1c_warrior(Vector3(0.18, 0.0, -1.56), 1, "WAR_CLUB", "NONE", 4, true)
+		var spear_f := _spawn_k1c_warrior(Vector3(1.32, 0.0, -1.92), 1, "STONE_SPEAR", "WOOD_SHIELD", 4, true)
+		brute.move_speed = 0.0
+		spear_f.move_speed = 0.0
+		brute.rotation.y = PI
+		spear_f.rotation.y = PI
+		brute._attack_cd = 12.0
+		brute._tactical_think_cd = 12.0
+		spear_f._attack_cd = 12.0
+		spear_f._tactical_think_cd = 12.0
+		state.physical_tiers.promote_now(state, brute)
+		state.physical_tiers.promote_now(state, spear_f)
+		await _steps(14)
+		Harness.place_unit(state, brute, site + Vector3(0.18, 0.0, -1.56))
+		Harness.place_unit(state, spear_f, site + Vector3(1.32, 0.0, -1.92))
+		brute.rotation.y = PI
+		spear_f.rotation.y = PI
+		await _clip_begin("k1c-duel-ai-guard")
+		legend.text = "K1c · Upgraded Melee AI · Club Overhead Smash & Side Cleave"
+		await _steps(12)
+		# Brute overhead smash followed by side cleave (ticked naturally at 1x speed).
+		var w_club: Dictionary = Data.WEAPON_DEFS["WAR_CLUB"]
+		for ang in ["OVERHEAD", "SIDE_L"]:
+			var pr := NpcDuelAI.pick_attack_profile(brute, leader, w_club, ang)
+			var sw: RefCounted = _npc_melee_swing_cls.new()
+			sw.prepare(brute, leader, str(pr["action"]), w_club, 12.0, bool(pr["heavy"]), pr)
+			brute._npc_melee_swing = sw
+			brute.play_attack_animation(str(pr["action"]), sw.duration)
+			for i in 54:
+				if brute._npc_melee_swing == null:
+					break
+				brute.rotation.y = PI
+				brute.velocity = Vector3.ZERO
+				await _steps(1)
+			await _steps(10)
+		# Spearman directional shield guard shifts to meet Chieftain's aim, stops strike, then gets flanked!
+		Harness.place_unit(state, brute, site + Vector3(-1.55, 0.0, -2.55))
+		Harness.place_unit(state, spear_f, site + Vector3(0.0, 0.0, -1.44))
+		spear_f.rotation.y = PI
+		spear_f.velocity = Vector3.ZERO
+		spear_f._npc_guard_remaining = 6.0
+		spear_f._duel_guard_zone = "LEFT"
+		if combat.solid != null:
+			combat.solid.reset_metrics()
+		legend.text = "K1c · Directional Shield Guard Tracks Spear · Flank Open Side"
+		await _steps(10)
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		for i in 12:
+			_mouse_move(16.0, 0.0)
+			spear_f._duel_guard_zone = NpcDuelAI.compute_directional_guard(spear_f, leader)
+			spear_f.rotation.y = PI
+			await _steps(1)
+		await _steps(8)
+		for i in 22:
+			_mouse_move(-24.0, 0.0)
+			spear_f.rotation.y = PI
+			await _steps(1)
+			if combat.solid != null and combat.solid.shield_stop_count > 0:
+				break
+		await _steps(24)
+		_release_inputs()
+		await _steps(6)
+		# Now shift around his left shield guard and thrust cleanly into the open flank!
+		spear_f._npc_guard_remaining = 0.0
+		spear_f._duel_guard_zone = "LEFT"
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		_key(KEY_T, true)
+		for i in 6:
+			_mouse_move(4.0, 12.0)
+			spear_f.rotation.y = PI
+			await _steps(1)
+		for i in 16:
+			_mouse_move(0.0, -34.0)
+			spear_f.rotation.y = PI
+			await _steps(1)
+			if combat.solid != null and combat.solid.hit_count > 0:
+				break
+		await _steps(32)
+		_release_inputs()
+		print("K1C_CLIP2_DUEL shield_stops=%d hits=%d" % [
+			combat.solid.shield_stop_count if combat.solid != null else 0,
+			combat.solid.hit_count if combat.solid != null else 0])
+		await _clip_end("k1c-duel-ai-guard")
+		_free_k1c_units([brute, spear_f])
+		await _steps(6)
+
+	# Clip 3: Solid NPC Blade Stops + Tier A Arm Recoil (Chieftain Solid Parry + Raised Wood Shield Stop).
+	if clip_only.is_empty() or clip_only == "k1c-blade-stop-recoil":
+		state.physical_tiers.clear()
+		_reset_lane("STONE_SPEAR", false, 1.42, "NONE", 2, 0.0)
+		Harness.place_unit(state, target, site + Vector3(28.0, 0.0, 28.0))
+		pc.cam_distance = 3.9
+		pc.target_cam_distance = 3.9
+		pc.cam_pitch = 16.0
+		var atk := _spawn_k1c_warrior(Vector3(0.0, 0.0, -1.42), 1, "STONE_SPEAR", "NONE", 3, true)
+		atk.move_speed = 0.0
+		atk.rotation.y = PI
+		atk._attack_cd = 12.0
+		atk._tactical_think_cd = 12.0
+		state.physical_tiers.promote_now(state, atk)
+		await _steps(14)
+		Harness.place_unit(state, atk, site + Vector3(0.0, 0.0, -1.42))
+		atk.rotation.y = PI
+		atk.velocity = Vector3.ZERO
+		await _clip_begin("k1c-blade-stop-recoil")
+		legend.text = "K1c · Solid NPC Blade Stop · Chieftain Weapon Parry + Tier A Arm Recoil"
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		for i in 8:
+			_mouse_move(-20.0, 5.0)
+			await _steps(1)
+		await _steps(4)
+		var w_sp: Dictionary = Data.WEAPON_DEFS["STONE_SPEAR"]
+		var pr_t := NpcDuelAI.pick_attack_profile(atk, leader, w_sp, "THRUST")
+		var sw_t: RefCounted = _npc_melee_swing_cls.new()
+		sw_t.prepare(atk, leader, "SPEAR_THRUST", w_sp, 18.0, false, pr_t)
+		atk._npc_melee_swing = sw_t
+		atk.play_attack_animation("SPEAR_THRUST", sw_t.duration)
+		for i in 52:
+			if atk._npc_melee_swing == null:
+				break
+			atk.rotation.y = PI
+			atk.velocity = Vector3.ZERO
+			await _steps(1)
+			if sw_t._connected:
+				break
+		var parry_recoils: int = atk._physical_body.arm_recoil_count if is_instance_valid(atk._physical_body) else 0
+		var parry_clash: Dictionary = _npc_melee_swing_cls._closest_segments(
+			sw_t._previous[0] if sw_t._previous.size() == 2 else Vector3.ZERO,
+			sw_t._previous[1] if sw_t._previous.size() == 2 else Vector3.ZERO,
+			combat.solid.world_grip[1], combat.solid.world_tip[1])
+		print("K1C_CLIP3_PARRY kind=%s recoils=%d aim=(%.2f,%.2f) grip=%s tip=%s prev=%s d=%.3f" % [
+			sw_t.stopped_kind, parry_recoils, combat.solid.aim_yaw[1], combat.solid.aim_pitch[1],
+			str(combat.solid.world_grip[1]), str(combat.solid.world_tip[1]), str(sw_t._previous), float(parry_clash.get("dist", -1.0))])
+		_check(sw_t.stopped_kind == "PARRY" and parry_recoils >= 1,
+			"K1c Clip 3 Beat 1 Chieftain spear parries NPC thrust with Tier A arm recoil (kind=%s, recoils=%d)" % [sw_t.stopped_kind, parry_recoils])
+		await _steps(32)
+		_release_inputs()
+		# Beat 2: Side-by-side profile — Ally raised Wood Shield stops enemy War Club with Tier A attacker recoil!
+		Harness.place_unit(state, atk, site + Vector3(16.0, 0.0, -16.0))
+		var ally_sh := _spawn_k1c_warrior(Vector3(0.15, 0.0, -2.15), 0, "STONE_SPEAR", "WOOD_SHIELD", 3, true)
+		var enemy_cl := _spawn_k1c_warrior(Vector3(1.50, 0.0, -2.15), 1, "WAR_CLUB", "NONE", 3, true)
+		ally_sh.move_speed = 0.0
+		enemy_cl.move_speed = 0.0
+		ally_sh.rotation.y = -PI * 0.5
+		enemy_cl.rotation.y = PI * 0.5
+		ally_sh._scan_enemy = enemy_cl
+		enemy_cl._scan_enemy = ally_sh
+		ally_sh._attack_cd = 12.0
+		ally_sh._tactical_think_cd = 12.0
+		enemy_cl._attack_cd = 12.0
+		enemy_cl._tactical_think_cd = 12.0
+		ally_sh._npc_guard_remaining = 6.0
+		ally_sh._duel_guard_zone = "LEFT"
+		state.physical_tiers.promote_now(state, ally_sh)
+		state.physical_tiers.promote_now(state, enemy_cl)
+		pc.cam_yaw = 0.0
+		pc.cam_pitch = 16.0
+		pc.cam_distance = 4.6
+		pc.target_cam_distance = 4.6
+		pc._update_camera(0.0)
+		legend.text = "K1c · Raised Wood Shield Stops War Club + Tier A Attacker Arm Recoil"
+		for i in 12:
+			ally_sh.rotation.y = -PI * 0.5
+			enemy_cl.rotation.y = PI * 0.5
+			ally_sh._npc_guard_remaining = 6.0
+			ally_sh._duel_guard_zone = "LEFT"
+			await _steps(1)
+		Harness.place_unit(state, ally_sh, site + Vector3(0.15, 0.0, -2.15))
+		Harness.place_unit(state, enemy_cl, site + Vector3(1.50, 0.0, -2.15))
+		if is_instance_valid(ally_sh._physical_body):
+			ally_sh._physical_body.body_yaw = -PI * 0.5
+		if is_instance_valid(enemy_cl._physical_body):
+			enemy_cl._physical_body.body_yaw = PI * 0.5
+		var pr_c := NpcDuelAI.pick_attack_profile(enemy_cl, ally_sh, Data.WEAPON_DEFS["WAR_CLUB"], "SIDE_R")
+		var sw_c: RefCounted = _npc_melee_swing_cls.new()
+		sw_c.prepare(enemy_cl, ally_sh, str(pr_c["action"]), Data.WEAPON_DEFS["WAR_CLUB"], 24.0, false, pr_c)
+		enemy_cl._npc_melee_swing = sw_c
+		enemy_cl.play_attack_animation(str(pr_c["action"]), sw_c.duration)
+		for i in 54:
+			if enemy_cl._npc_melee_swing == null:
+				break
+			ally_sh.rotation.y = -PI * 0.5
+			enemy_cl.rotation.y = PI * 0.5
+			ally_sh.velocity = Vector3.ZERO
+			enemy_cl.velocity = Vector3.ZERO
+			await _steps(1)
+		print("K1C_CLIP3_SHIELD kind=%s recoils=%d" % [
+			sw_c.stopped_kind, enemy_cl._physical_body.arm_recoil_count if is_instance_valid(enemy_cl._physical_body) else 0])
+		await _steps(34)
+		await _clip_end("k1c-blade-stop-recoil")
+		_free_k1c_units([atk, ally_sh, enemy_cl])
+		await _steps(4)
+
+	# Tear down camp scene before Clip 4 (1,500-point Custom Battle live Tier A cap showcase!).
+	state.end_campaign()
+	root.remove_child(scene)
+	scene.queue_free()
+	await process_frame
+
+	if clip_only.is_empty() or clip_only == "k1c-custom-battle-tiers":
+		var session: Node = load("res://scripts/systems/custom_battle_session.gd").new()
+		root.add_child(session)
+		await process_frame
+		state.physical_tiers.reset_telemetry()
+		if await session.launch({"cap": 1500, "seed": 17394, "spectate": true}):
+			var hud_layer := CanvasLayer.new()
+			hud_layer.layer = 5
+			session.add_child(hud_layer)
+			var cb_label := Label.new()
+			cb_label.add_theme_font_size_override("font_size", 18)
+			cb_label.add_theme_constant_override("outline_size", 6)
+			cb_label.add_theme_color_override("font_outline_color", Color("1d140c"))
+			cb_label.position = Vector2(22, 54)
+			hud_layer.add_child(cb_label)
+			await _steps(90)
+			await _clip_begin("k1c-custom-battle-tiers")
+			for i in 180:
+				var cur_a: int = state.physical_tiers.active_tier_a_count()
+				var peak_a: int = state.physical_tiers.peak_tier_a_count
+				var total_u: int = state.get_faction_units(0).size() + state.get_faction_units(1).size()
+				cb_label.text = "K1c · 1,500-pt Custom Battle (%d Fighters) · Tier A Physical: %d / 6 (Peak %d / 6)" % [total_u, cur_a, peak_a]
+				await _steps(1)
+			await _clip_end("k1c-custom-battle-tiers")
+			session.return_to_title()
+			await _steps(4)
+		root.remove_child(session)
+		session.queue_free()
+		await process_frame
