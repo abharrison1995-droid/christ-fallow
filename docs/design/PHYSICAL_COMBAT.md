@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status (17 Dec 2026):** Job 37 is approved. **K1a is complete** on **Jolt** — all 7 steps approved and committed on `k1a-trial` through `efcfe7d` (`aim_tip` + `club_fwd` in camera frame, fixed two-hand grip, keep-out & selective self-collision, `body_lead` CoM walking for the Chieftain + `capsule_com` for NPCs, stance push, catch-up steps, physical balance falls, and Waking Hollow cave cost verified; [K1a review](../reviews/JOB_27_K1A_REVIEW.md)). Ready for **K1b** on `overhaul`. Direction was set by the owner on 15–17 Dec ([answers](#owner-answers-15-dec)).
+> **Status (17 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). Next is K1d. K1g–K1i (armour, weapon making, ranged) are drafts that wait on the owner's [answers](#draft-stages-after-k1f-17-dec).
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -196,6 +196,134 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
    - All melee weapons (tuning swing speed, weight, impact response and level-scaled force curves across every weapon) and the controller layout.
    - The old automatic swing and its code removed.
    - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits and level-scaled force.
+8. **K1g, armour on the physical body.** *Draft, 17 Dec; waits on the owner's answers below.* See [K1g](#k1g-armour-on-the-physical-body).
+9. **K1h, weapon making and attack styles.** *Draft, 17 Dec.* See [K1h](#k1h-weapon-making-and-attack-styles).
+10. **K1i, ranged weapons in physical combat.** *Draft, 17 Dec.* See [K1i](#k1i-ranged-weapons-in-physical-combat).
+
+## Draft stages after K1f (17 Dec)
+
+The owner asked whether the combat-feel phases cover weapon building and its attack styles, armour, and ranged weapons. All three exist in the game today, but K1a–K1f leave them almost untouched. These drafts extend K1 rather than replace anything. Each is its own job with the usual owner clip gate, and each runs after K1f and before Job 38 (audio).
+
+### Owner answers, 17 Dec
+
+- **Q1, armour weight:** it costs a little stamina and nothing more; armour doesn't slow the arms. Armour should be plainly useful, and its price is what it costs to make.
+- **Q4, weapon making: the middle option.** The bench crafts fixed weapons from the ladder below, as option A. Internally, each weapon is defined as parts (head material and mass, haft length, binding) in `weapon_geometry.gd`, and its physical feel is read from those parts. No save field, no bench part-picker and no per-part meshes yet, so parts crafting (option B) can be added later without rework.
+- **Q5, the V1 weapon ladder, in this order:**
+  1. **Spears:** crude wooden spear, flint-tipped wooden spear, crafted flint-tipped wooden spear, animal-tooth spear, dino-tooth spear.
+  2. **Clubs:** crude wooden club, wooden club, stone club, bone club, barbed bone club.
+  3. **Slings:** leaf sling, hide sling, reinforced hide sling.
+  4. **Throwing javelins**, on the same tier ladder as the spears.
+
+  Spears and clubs belong to K1h; slings and javelins belong to K1i. The axe, maul and knife families aren't in this first set. The K1h brief settles how today's named weapons map onto the ladder (Stone Spear, Great Spear, War Club, Gloom Club, Flint Dirk, Deep Shiv, Obsidian Cleaver, Barbed Javelin, Rawhide Sling), and which of them are retired.
+- **Q7, the javelin:** build and test both. The owner wants the held physical arm throw (pull back, sweep forward, release) and keeps the F quick throw for comparison.
+- **Q8, the bow:** keep today's draw and release. K1i still adds physical hits, shield stops and the A8 draw art.
+- **Still open:** Q2 (whether obsidian can deflect heavy blows), Q3 (armour wear), Q6 (an edge landing flat) and Q9 (knocking arrows out of the air).
+
+### What exists today
+
+- **Armour:**
+  - Four slots (body, head, legs, feet) in hide, bone and obsidian tiers (`GameData.ARMOR_DEFS`).
+  - Each piece lists hit-zone `coverage`, per-damage-type `resistance` (blunt, slash, stab), `armor_bonus`, `hp_bonus` and `move_mult`.
+  - Physical hits still reach HP through the old roll (`UnitCombatAI.resolve_melee_defense`).
+  - NPC attackers aim at a bone the target's armour leaves open (`npc_melee_swing.gd` `aimed_bone`).
+  - Nothing in the physics changes with armour: no deflection, no extra mass, and no change to stagger or knockdown.
+- **Weapon making:**
+  - The Weapon Bench makes named weapons and gear from fixed recipes (`GameData.CRAFT_RECIPES`, wood, hide, bone and obsidian, gated by tier).
+  - Each weapon is one entry in `GameData.WEAPON_DEFS`, plus a row in `weapon_geometry.gd` for grip, tip, head, haft and weight.
+  - Melee weapons: Wooden Club, War Club, Gloom Club, Stone Spear, Great Spear, Flint Dirk, Deep Shiv and Obsidian Cleaver.
+  - Damage type is fixed per weapon, whatever part of it lands.
+- **Ranged:**
+  - The Hunting Bow, the Barbed Javelin (thrown on F) and the Rawhide Sling, plus Archer, Javelineer and Slinger enemies.
+  - Projectiles already find the struck hit zone and surface (`HumanUnit.projectile_hit_zone`, `projectile_surface`), stop on a carried shield (`_projectile_shield`) and embed where they land (`embed_projectile`).
+  - The bow keeps its own draw and release (`hunting_bow_pose.gd`).
+  - Job 31 leaves bow, javelin and mounted weapons out. Side job A8 (the bow draw: an arrow pulled through the bow, a nock and a string) waits "until a bow job exists". K1i is that job.
+
+### K1g: armour on the physical body
+
+**Goal:** armour you can see working in a fight. A blow glances off a bone helm, a heavy plate soaks up stagger, and the wearer pays for it in weight.
+
+- **Armour belongs to the body's parts.** Map each piece's `coverage` zones onto the 12 physical parts. For example, the head piece covers Head, and the tunic covers Chest, Spine and the upper arms. A contact on a covered part reads that piece.
+- **Glancing blows on hard armour.** Bone and obsidian pieces deflect a contact when it is both shallow and not heavy:
+  - shallow means the angle between the weapon's velocity and the surface normal is past a tuned limit;
+  - not heavy means below the top strength band.
+  - The weapon slides off along the surface, loses a share of its speed and deals reduced or no damage, with a distinct cue.
+  - Hide never deflects.
+  - Blunt weapons glance less than edges and points.
+- **Damage keeps today's numbers.** Resistance by damage type stays the HP rule, so balance and saves don't move. K1h decides the damage type from how the weapon lands.
+- **Impact transfer.** Covered parts pass less of a hit's impulse into stagger and knockdown, by tier, so armour also means you get knocked down less often.
+- **Weight (owner, 17 Dec):** armour costs a little stamina while swinging and nothing more. It doesn't slow the arms or balance, and the physical part masses don't change. `move_mult` keeps its role for walking speed. Hide costs nothing. Armour's price is what it costs to make.
+- **NPCs.** Tier A NPCs get the same rules. Tier B and Tier C keep the HP rule alone. The duel AI's open-bone aiming stays and is extended: rank 3+ fighters avoid hard-armoured parts, and thrust at gaps.
+- **Owner questions:**
+  1. Should armour weight slow the arms, or only cost stamina?
+  2. Can obsidian deflect even heavy blows, or must the top strength band always get through?
+  3. Should armour be able to break or wear, given that saves don't track that today?
+
+### K1h: weapon making and attack styles
+
+**Goal:** each weapon family fights differently because of its shape, and crafting decides that shape.
+
+- **Attack style from the weapon's shape (physics, no new controls):**
+  - **Edge alignment.** An axe, cleaver or knife slashes only when its edge leads the contact. Landing flat turns the hit into a weaker blunt one. The edge direction goes into `weapon_geometry.gd`.
+  - **Points.** Spears and dirks stab only when the tip leads along the shaft. A sideways contact is a blunt haft blow. This settles the 16 Dec note that the spear "smacks more than it stabs".
+  - **Head weight.** A heavy head (club, maul) is slow to start and stop, but carries momentum and knockback. A light weapon recovers fast.
+  - **Reach and grip.** A long haft gives reach but is clumsy up close. The deferred grip slide (choking up on a long haft) lands here.
+- **Weapon families.** Fill in the families the queue only names:
+  - one-handed short spear and two-handed long spear (the open 16 Dec question);
+  - hand axe and two-handed maul;
+  - knives.
+  - Each family gets authored NPC attack sets in `npc_duel_ai.gd`, as K1c did for spear, club and knife.
+- **Weapon making (owner, 17 Dec: the middle option; see the answers above):**
+  - **A. Presets (smaller):** keep today's fixed recipes, and add the new families and a few variants per family. Bench work, Save v5 and the economy don't change.
+  - **B. Parts (larger):** the bench builds a weapon from a head (stone, flint, bone or obsidian), a haft (short or long) and a binding (rawhide or sinew).
+    - The parts set the weapon's geometry, mass and damage type through `weapon_geometry.gd`, and today's named weapons become presets of parts.
+    - Parts need a new optional save field, validated and defaulting to the preset, plus bench UI and new recipes.
+    - It also needs meshes for each head and haft, at the 1,300-triangle cap.
+- **Owner questions:**
+  4. Weapon making: A (presets and variants) or B (parts)?
+  5. Which families are in V1: short spear, long spear, axe, maul, knife?
+  6. Should an edge landing flat do reduced blunt damage, or bounce off with none?
+
+### K1i: ranged weapons in physical combat
+
+**Goal:** arrows, javelins and sling stones hit physical bodies like real objects, and the Chieftain aims and releases them with his physical arms.
+
+- **Projectiles hit physical bodies.**
+  - A projectile that strikes a Tier A body pushes the struck part with an impulse of mass × speed. It can stagger, and with K1d's thresholds a heavy javelin or a close sling stone can knock a fighter down.
+  - It embeds on that physical part, so it moves with the body.
+  - K1g's armour applies: an arrow can glance off a bone helm.
+- **Shields and weapons stop projectiles physically.** A raised shield's solid body stops arrows and javelins, which stick in it. A held weapon in the path can deflect them. Arrows pass Tier B and Tier C through today's zone test.
+- **The Chieftain's ranged controls (owner choice):**
+  - **Bow (owner, 17 Dec):** keep today's draw and release (`hunting_bow_pose.gd`). The A8 asset gives the arrow, nock and string.
+  - **Javelin (owner, 17 Dec):** build both and test them side by side. The held physical throw is the one wanted: pull back with the mouse, sweep forward and release, so throw speed comes from the arm's real speed, like a melee strike. F keeps the quick throw for comparison. Javelins follow the spear tier ladder.
+  - **Sling:** whirl by circling the mouse, and release at the right moment of the circle. The tiers are leaf sling, hide sling and reinforced hide sling.
+- **NPC ranged fighters.** Tier A archers and throwers play their draw and throw clips as muscle targets, and they react physically while aiming, so a hit spoils the shot. Their aim error and timing stay as tuned today.
+- **Out of scope:** mounted ranged weapons, physical wildlife, and arrows as Jolt rigid bodies. Projectiles stay ray-stepped for cost and only apply impulses on contact.
+- **Owner questions:**
+  7. The javelin: keep the F quick throw, change to the held physical throw, or keep both?
+  8. The bow: draw on the mouse buttons as above, or keep today's draw and release?
+  9. Should a held weapon be able to knock an arrow out of the air?
+
+### Checks for K1g–K1i
+
+- **K1g:**
+  - A shallow strike on a bone helm deflects, and the same strike on a hide hood lands.
+  - A heavy strike still gets through.
+  - Armoured parts stagger less than bare parts under the same impulse.
+  - Armour adds its small stamina cost to swings, and arm speed doesn't change.
+  - HP results match the old resistance table.
+- **K1h:**
+  - The same swing deals slash damage when the edge leads, and blunt damage when it lands flat.
+  - A thrust stabs, and a side contact with the haft doesn't.
+  - Head mass and haft length measurably change swing speed and reach.
+  - Every family's NPC attack set rolls only its own attacks.
+  - If option B is chosen: a made weapon survives save and load, and a save without the field loads the preset.
+- **K1i:**
+  - An arrow on a Tier A body moves the struck part and embeds on it.
+  - A javelin can knock a fighter down past K1d's threshold.
+  - A raised shield stops an arrow with no HP loss.
+  - The bow, javelin and sling each land through their buttons and hotkeys.
+  - NPC archers still hit at their tuned rates.
+- **Every stage:** the existing gates, `verify_physical_combat` and the cost rule.
 
 ## Checks
 
@@ -210,7 +338,7 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
   - A standing physical body doesn't drift or jitter while idle.
   - LMB moves only the left hand and RMB only the right; both together move both. Each is checked through the input path and through the rebound key, as for any action with a button and a hotkey.
   - A kick, a grab and a thrust each land through their keys.
-- **The cost rule:** run the Job 28 benchmarks (`custom-600`, `custom-1500`, `custom-3000`) three times before and after K1c, K1d and K1f, on the same laptop, against Job 37's 4.8 baseline.
+- **The cost rule:** run the Job 28 benchmarks (`custom-600`, `custom-1500`, `custom-3000`) three times before and after K1c, K1d, K1f, K1g, K1h and K1i, on the same laptop, against Job 37's 4.8 baseline.
   - The physics tick median may rise by at most 0.5 ms.
   - The wall median and p95 must stay inside the baseline runs' spread.
 
