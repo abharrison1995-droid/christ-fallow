@@ -1389,6 +1389,80 @@ static func build_fp_reticle(hud: Control) -> void:
 	hud._fp_reticle = reticle
 
 
+static func build_melee_aim_reticle(hud: Control) -> void:
+	var marker := Control.new()
+	marker.name = "MeleeAimReticle"
+	marker.custom_minimum_size = Vector2(22, 22)
+	marker.size = Vector2(22, 22)
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.visible = false
+	hud.add_child(marker)
+
+	# Outer gold brackets with dark backing + center dot (off by default; toggled via Preferences "combat_aim_reticle").
+	for seg: Array in [
+		[Vector2(8, 0), Vector2(6, 4)],
+		[Vector2(8, 18), Vector2(6, 4)],
+		[Vector2(0, 8), Vector2(4, 6)],
+		[Vector2(18, 8), Vector2(4, 6)],
+	]:
+		var bg := ColorRect.new()
+		bg.position = seg[0]
+		bg.size = seg[1]
+		bg.color = Color(0.10, 0.07, 0.04, 0.78)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marker.add_child(bg)
+		var bar := ColorRect.new()
+		bar.position = (seg[0] as Vector2) + Vector2(1, 1)
+		bar.size = (seg[1] as Vector2) - Vector2(2, 2)
+		bar.color = Color(0.98, 0.84, 0.36, 0.96)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marker.add_child(bar)
+
+	var dot_bg := ColorRect.new()
+	dot_bg.position = Vector2(8, 8)
+	dot_bg.size = Vector2(6, 6)
+	dot_bg.color = Color(0.10, 0.07, 0.04, 0.82)
+	dot_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.add_child(dot_bg)
+	var dot := ColorRect.new()
+	dot.name = "Dot"
+	dot.position = Vector2(9, 9)
+	dot.size = Vector2(4, 4)
+	dot.color = Look.GOLD
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.add_child(dot)
+
+	hud._melee_aim_reticle = marker
+
+
+static func sync_melee_aim_reticle(hud: Control) -> void:
+	if hud._melee_aim_reticle == null:
+		return
+	if Preferences.get_value("combat_aim_reticle") != true or hud.blocks_world_input():
+		hud._melee_aim_reticle.visible = false
+		return
+	var pc: Node = GameState.player_controller
+	if not is_instance_valid(pc) or not is_instance_valid(pc.camera) or pc.is_airborne():
+		hud._melee_aim_reticle.visible = false
+		return
+	var combat: RefCounted = pc._chieftain_combat
+	if combat == null or combat.solid == null or not combat.solid.any_active():
+		hud._melee_aim_reticle.visible = false
+		return
+	var aim_world: Vector3 = combat.solid.aim_world_point()
+	if pc.camera.is_position_behind(aim_world):
+		hud._melee_aim_reticle.visible = false
+		return
+	var screen_pt: Vector2 = pc.camera.unproject_position(aim_world)
+	var rect := hud.get_viewport_rect()
+	hud._melee_aim_reticle.position = Vector2(
+		clampf(screen_pt.x - 11.0, 4.0, rect.size.x - 26.0),
+		clampf(screen_pt.y - 11.0, 4.0, rect.size.y - 26.0)
+	)
+	hud._melee_aim_reticle.modulate = Color(1.0, 0.95, 0.72, 1.0) if combat.solid.thrust_held else Color.WHITE
+	hud._melee_aim_reticle.visible = true
+
+
 static func sync_pov_state(hud: Control, can_toggle: bool) -> void:
 	var pc: Node = GameState.player_controller
 	var fp: bool = is_instance_valid(pc) and pc.is_first_person

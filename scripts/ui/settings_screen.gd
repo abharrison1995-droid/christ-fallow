@@ -21,6 +21,7 @@ func _ready() -> void:
 	_toggle("PSX world filter", "psx")
 	_toggle("Reduce interface motion", "reduced_motion")
 	_toggle("Show Morning Tribal Report", "auto_daily_report")
+	_toggle("Show melee aim reticle", "combat_aim_reticle")
 	_gore_option()
 	if GameState.game_active:
 		_toggle_row("World Map Fog of War", GameState.map_exploration.enabled, GameState.set_map_fog_enabled)
@@ -101,7 +102,7 @@ func _refresh_keybind_buttons() -> void:
 func _tab(tabs: TabContainer, caption: String) -> VBoxContainer:
 	var rows := VBoxContainer.new()
 	rows.name = caption
-	rows.add_theme_constant_override("separation", 12)
+	rows.add_theme_constant_override("separation", 9)
 	tabs.add_child(rows)
 	return rows
 

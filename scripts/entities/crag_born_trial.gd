@@ -2,6 +2,7 @@ extends "res://scripts/entities/skinned_tribesman_trial.gd"
 
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Data = preload("res://scripts/core/game_data.gd")
+const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const PILOT_FLAG := "--crag-born-trial"
 const BODIES := "res://assets/models/characters/lineages"
 const REGIONAL_BODIES := "res://assets/models/characters/regional"
@@ -956,6 +957,65 @@ func pose_held_melee(combat: RefCounted) -> void:
 	_pose_arm("R", origin + axis * length * extension, local * Vector3(0.7, -1.0, 0.0))
 	if combat.weapon.id == "STONE_SPEAR" and measure_melee_weapon():
 		_point_carry_bone(wrist, _melee_shaft[1] - _melee_shaft[0], axis)
+
+
+## K1b solid melee rig pose: drives ONLY the active arm(s) to the clamped physical grip & tip,
+## applies the compact Stone Spear 1H/2H visual scale, and places Hand.L onto the forward haft in 2H.
+func pose_solid_melee(combat: RefCounted) -> void:
+	if _skeleton == null or combat == null or combat.solid == null:
+		return
+	var solid: RefCounted = combat.solid
+	if not solid.any_active():
+		return
+	sync_solid_weapon_scale(true)
+	var sk_inv := _skeleton.global_transform.affine_inverse()
+	var local_basis: Basis = _skeleton.global_basis.inverse() * combat.swing_basis
+	# Spearman two-hand torso twist: bring the left shoulder forward toward the forward haft and
+	# pull the right hip slightly back so the 0.62 m spear butt stays clear of the ribs.
+	if solid.two_handed:
+		var lead_rad := clampf(-float(solid.aim_yaw[1]) * 0.35 + 0.26, -0.22, 0.48)
+		var spine := _skeleton.find_bone("Spine")
+		var chest := _skeleton.find_bone("Chest")
+		if spine >= 0:
+			var spine_up := (_skeleton.get_bone_global_rest(spine).basis.inverse() * Vector3.UP).normalized()
+			_skeleton.set_bone_pose_rotation(spine, _skeleton.get_bone_pose_rotation(spine) * Quaternion(spine_up, lead_rad * 0.45))
+		if chest >= 0:
+			var chest_up := (_skeleton.get_bone_global_rest(chest).basis.inverse() * Vector3.UP).normalized()
+			_skeleton.set_bone_pose_rotation(chest, _skeleton.get_bone_pose_rotation(chest) * Quaternion(chest_up, lead_rad * 0.55))
+		_skeleton.force_update_all_bone_transforms()
+
+	if (solid.is_arm_active(1) or solid.two_handed) and solid.world_ready[1]:
+		var grip_r_local := sk_inv * (solid.world_grip[1] as Vector3)
+		var wrist_r := _pose_arm("R", grip_r_local, local_basis * Vector3(0.75, -1.0, 0.12))
+		if solid.weapon_id == "STONE_SPEAR" and measure_melee_weapon():
+			var tip_r_local := sk_inv * (solid.world_tip[1] as Vector3)
+			var shaft_dir := (tip_r_local - grip_r_local).normalized()
+			if shaft_dir.is_normalized():
+				_point_carry_bone(wrist_r, _melee_shaft[1] - _melee_shaft[0], shaft_dir)
+		_skeleton.force_update_all_bone_transforms()
+
+	if solid.is_arm_active(0) and (solid.two_handed or solid.world_ready[0]):
+		var grip_l_local := sk_inv * (solid.world_grip[0] as Vector3)
+		_pose_arm("L", grip_l_local, local_basis * Vector3(-0.75, -1.0, 0.12))
+		_skeleton.force_update_all_bone_transforms()
+
+
+func sync_solid_weapon_scale(enabled: bool) -> void:
+	if _skeleton == null:
+		return
+	var mount := _skeleton.get_node_or_null("Weapon") as Node3D
+	if mount == null or mount.get_child_count() == 0:
+		return
+	var child := mount.get_child(0) as Node3D
+	if child == null:
+		return
+	var want := 1.0
+	if enabled and _equipped_weapon_id == "STONE_SPEAR":
+		want = float(WeaponGeometry.spec_for("STONE_SPEAR")["visual_scale"])
+	var target_scale := Vector3.ONE * want
+	if not child.scale.is_equal_approx(target_scale):
+		child.scale = target_scale
+		_melee_mount = null
 
 
 func _pose_arm(side: String, target: Vector3, pole: Vector3) -> int:

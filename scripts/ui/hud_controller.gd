@@ -110,6 +110,7 @@ var _fire_btn: Button = null
 var _warhorn_btn: Button = null
 var _pov_btn: Button = null
 var _fp_reticle: Control = null
+var _melee_aim_reticle: Control = null
 var _leader_hp_bar: Range = null
 var _leader_stamina_bar: Range
 var _leader_stamina_label: Label
@@ -171,6 +172,7 @@ func _ready() -> void:
 	_build_drawer_panel()
 	_build_raid_panel()
 	HUDPanels.build_fp_reticle(self)
+	HUDPanels.build_melee_aim_reticle(self)
 	_inspector_panel = Inspector.new()
 	add_child(_inspector_panel)
 	_world_map = WorldMap.new()
@@ -701,6 +703,7 @@ func _process(delta: float) -> void:
 	HUDPanels.sync_flight_banner(self)
 	HUDPanels.sync_mount_stamina(self)
 	HUDPanels.sync_ability_ticks(self)
+	HUDPanels.sync_melee_aim_reticle(self)
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.35:
 		_ui_refresh_timer = 0.0

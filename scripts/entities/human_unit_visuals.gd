@@ -904,6 +904,14 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		var safe_pull := -1.0 if unit.airborne or unit.is_staggered() else bow_pull
 		var recoil_ratio: float = unit.bow_recoil_time / CragBornTrial.BowPose.RECOIL_SECONDS
 		unit._skinned_trial.pose_hunting_bow(bow_aim, safe_pull, recoil_ratio, unit._mounted)
+	if unit.is_player_controlled and unit._skinned_trial is CragBornTrial and is_instance_valid(GameState.player_controller):
+		var pc_node: Node = GameState.player_controller
+		if not pc_node.is_first_person:
+			var c_combat: RefCounted = pc_node._chieftain_combat
+			if c_combat != null and c_combat.solid != null and c_combat.solid.any_active():
+				unit._skinned_trial.pose_solid_melee(c_combat)
+			elif c_combat != null and c_combat.held != null:
+				unit._skinned_trial.pose_held_melee(c_combat)
 
 
 static func _sync_profession_gear(unit: CharacterBody3D, rig: CragBornTrial, kit_weapon: String) -> void:

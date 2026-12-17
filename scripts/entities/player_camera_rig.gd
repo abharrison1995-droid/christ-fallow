@@ -180,7 +180,8 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		sin(pitch_r) * controller.cam_distance,
 		cos(yaw_r) * cos(pitch_r) * controller.cam_distance
 	)
-	var combat_look: bool = controller.third_person_combat_look and not controller.is_spectating_arena and not controller.is_build_mode
+	var weapon_shoulder: bool = controller.physical_melee_enabled and controller.has_solid_melee_weapon_out()
+	var combat_look: bool = (controller.third_person_combat_look or weapon_shoulder) and not controller.is_spectating_arena and not controller.is_build_mode and not controller.is_mounted()
 	var shoulder := Vector3(cos(yaw_r), 0.0, -sin(yaw_r))
 	var offset := orbit_offset + (shoulder * COMBAT_SHOULDER_M if combat_look else Vector3.ZERO)
 	camera.position = offset

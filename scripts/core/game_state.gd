@@ -489,6 +489,10 @@ func actor_attack(controller: Node, intent: String, aim: Vector2 = Vector2.INF) 
 		"release": controller._release_directional_attack()
 		"throw": controller._try_throw_javelin()
 		"strike": controller._try_melee_cleave()
+		"solid_left_press": controller._solid_arm_input(0, true)
+		"solid_left_release": controller._solid_arm_input(0, false)
+		"solid_right_press": controller._solid_arm_input(1, true)
+		"solid_right_release": controller._solid_arm_input(1, false)
 
 
 ## True while the opening cavern holds the valley clock and simulation.

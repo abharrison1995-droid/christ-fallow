@@ -92,8 +92,13 @@ var _mount_idle_timer := 0.0
 var _mount_audio_rng := RandomNumberGenerator.new()
 const MOUNT_IDLE_SPEED := 0.35
 const HeldMelee = preload("res://scripts/entities/held_melee.gd")
+const SolidWeaponMelee = preload("res://scripts/entities/solid_weapon_melee.gd")
+const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 ## Temporary K0 comparison. The isolated trial enables it only on the local controller.
 var k0_enabled := false
+## K1b solid physical weapon control for fists and Stone Spear (LMB=left, RMB=right, both=2H, T=thrust).
+var physical_melee_enabled: bool = "--k1-combat" in OS.get_cmdline_user_args()
+var _thrust_key_held := false
 var _chieftain_combat := ChieftainCombat.new()
 var _layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
 
@@ -302,6 +307,9 @@ func _notify_tutorial_progress() -> void:
 
 
 func _exit_tree() -> void:
+	if _chieftain_combat != null and _chieftain_combat.solid != null:
+		_chieftain_combat.solid.teardown()
+		_chieftain_combat.solid = null
 	if _mouse_look_active:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_auto_travel_active = false
@@ -403,7 +411,13 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _mouse_look_active and _window_focused and not _camera_pointer_overlay_open():
 		var motion := event as InputEventMouseMotion
 		var relative := motion.screen_relative if not motion.screen_relative.is_zero_approx() else motion.relative
-		if _chieftain_combat.held != null:
+		if _chieftain_combat.solid != null and _chieftain_combat.solid.any_active():
+			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+				sync_mouse_capture()
+				return
+			# Hold the view still while an arm button is held so mouse movement drives only the weapon.
+			_chieftain_combat.solid.drag(relative)
+		elif _chieftain_combat.held != null:
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				sync_mouse_capture()
 				return
@@ -421,6 +435,24 @@ func _input(event: InputEvent) -> void:
 				leader_unit.global_basis = _chieftain_combat.guard_basis
 		get_viewport().set_input_as_handled()
 		return
+	if physical_melee_enabled and not is_build_mode and event is InputEventKey and not event.echo \
+			and (event as InputEventKey).keycode == Preferences.get_keybind("thrust"):
+		_thrust_key_held = (event as InputEventKey).pressed
+		if _chieftain_combat.solid != null:
+			_chieftain_combat.solid.set_thrust(_thrust_key_held)
+		if _solid_melee_ready() or (_chieftain_combat.solid != null and _chieftain_combat.solid.any_active()):
+			get_viewport().set_input_as_handled()
+			return
+	if _chieftain_combat.solid != null and _chieftain_combat.solid.any_active() and event is InputEventMouseButton and not event.pressed:
+		var mb_rel := event as InputEventMouseButton
+		if mb_rel.button_index == MOUSE_BUTTON_LEFT:
+			GameState.actor_attack(self, "solid_left_release")
+			get_viewport().set_input_as_handled()
+			return
+		elif mb_rel.button_index == MOUSE_BUTTON_RIGHT:
+			GameState.actor_attack(self, "solid_right_release")
+			get_viewport().set_input_as_handled()
+			return
 	if _chieftain_combat.held != null and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_chieftain_combat.cancel()
 		get_viewport().set_input_as_handled()
@@ -471,6 +503,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if mb.pressed:
 				if _is_pointer_over_ui():
 					return
+				if _solid_melee_ready():
+					GameState.actor_attack(self, "solid_right_press")
+					get_viewport().set_input_as_handled()
+					return
 				_rmb_dragging = true
 				_rmb_drag_dist = 0.0
 			else:
@@ -486,6 +522,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			if is_build_mode:
 				_try_place_blueprint(mb.position)
+			elif _solid_melee_ready():
+				GameState.actor_attack(self, "solid_left_press")
+				get_viewport().set_input_as_handled()
+				return
 			elif not _layout_a or is_first_person or not _try_inspect_clicked_unit(mb.position):
 				GameState.actor_attack(self, "press", mb.position)
 
@@ -1312,9 +1352,48 @@ func _fighter_weapon() -> Dictionary:
 func _combat_facing(screen_pos: Vector2 = Vector2.INF) -> Basis:
 	if is_first_person:
 		return camera.global_basis.orthonormalized()
+	if physical_melee_enabled or third_person_combat_look:
+		return Basis(Vector3.UP, deg_to_rad(cam_yaw))
 	var direction := _get_ground_mouse_pos(screen_pos) - leader_unit.global_position
 	direction.y = 0.0
 	return Basis.looking_at(direction.normalized()) if direction.length_squared() >= 0.04 else leader_unit.global_basis.orthonormalized()
+
+
+func has_solid_melee_weapon_out() -> bool:
+	if not _has_live_leader() or is_mounted() or is_foot_airborne() or is_build_mode or is_spectating_arena:
+		return false
+	var wid: String = leader_unit.get_equipped_weapon_id()
+	if wid.is_empty():
+		wid = "UNARMED"
+	return WeaponGeometry.is_k1b_weapon(wid)
+
+
+func _solid_melee_ready() -> bool:
+	return (physical_melee_enabled and _can_use_melee() and _mouse_look_active
+		and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and has_solid_melee_weapon_out()
+		and _dash_timer <= 0.0 and _javelin_time <= 0.0 and not _bow_drawing)
+
+
+func _solid_arm_input(side: int, pressed: bool) -> void:
+	if not pressed:
+		if _chieftain_combat.solid != null:
+			_chieftain_combat.solid.set_arm(side, false)
+		return
+	if not _solid_melee_ready():
+		return
+	cancel_camera_drag()
+	_chieftain_combat.end_guard()
+	_chieftain_combat.windup = false
+	_chieftain_combat.held = null
+	if _chieftain_combat.solid == null:
+		_chieftain_combat.solid = SolidWeaponMelee.new()
+	var wid: String = leader_unit.get_equipped_weapon_id()
+	if wid.is_empty():
+		wid = "UNARMED"
+	_chieftain_combat.weapon = _fighter_weapon().duplicate()
+	_chieftain_combat.swing_basis = _combat_facing()
+	_chieftain_combat.solid.set_arm(side, true, wid)
+	_chieftain_combat.solid.set_thrust(_thrust_key_held)
 
 
 func _begin_directional_attack(screen_pos: Vector2) -> void:
@@ -1480,6 +1559,19 @@ func _update_chieftain_combat(delta: float) -> void:
 			rig.pose_chieftain_weapon(guard_axis + Vector3.UP * 0.35, 0.70)
 	else:
 		combat.recover(delta)
+	if combat.solid != null:
+		if not physical_melee_enabled or is_mounted() or is_foot_airborne() or not has_solid_melee_weapon_out():
+			combat.solid.release_all()
+			if rig != null and rig.has_method("sync_solid_weapon_scale"):
+				rig.sync_solid_weapon_scale(false)
+		else:
+			combat.solid.advance(self, combat, delta)
+			if combat.solid.any_active():
+				if not is_first_person and rig != null and rig.has_method("pose_solid_melee"):
+					rig.pose_solid_melee(combat)
+				return
+	if rig != null and rig.has_method("sync_solid_weapon_scale"):
+		rig.sync_solid_weapon_scale(physical_melee_enabled and has_solid_melee_weapon_out())
 	if combat.held != null:
 		if is_mounted() or is_foot_airborne() or not k0_enabled or leader_unit.get_equipped_weapon_id() != combat.weapon.id:
 			combat.cancel()

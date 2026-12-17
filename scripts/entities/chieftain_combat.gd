@@ -36,6 +36,7 @@ var stamina := MAX_STAMINA
 ## Share of REGEN_RATE in use. The controller lowers it while the Chieftain is exhausted (Job 34).
 var recovery_scale := 1.0
 var held: RefCounted
+var solid: RefCounted
 var windup := false
 var guarding := false
 var guard_age := 0.0
@@ -75,6 +76,9 @@ var _sample_delta := 1.0 / 60.0
 
 func reset() -> void:
 	cancel()
+	if solid != null:
+		solid.teardown()
+		solid = null
 	stamina = MAX_STAMINA
 	_regen_remaining = 0.0
 	impact_kind = ""
@@ -175,11 +179,13 @@ func release(definition: Dictionary, base_damage: float) -> void:
 
 
 func active() -> bool:
-	return held != null or duration > 0.0
+	return held != null or (solid != null and solid.any_active()) or duration > 0.0
 
 
 func finish_swing() -> void:
 	held = null
+	if solid != null:
+		solid.release_all()
 	duration = 0.0
 	aerial = false
 	blade.clear()

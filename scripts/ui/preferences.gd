@@ -12,6 +12,7 @@ const DEFAULTS := {
 	"ui_scale": 1.0, "reduced_motion": false, "master": 0.85, "ambience": 0.65,
 	"music": 0.70, "sfx": 0.80, "new_campaign_map_fog": true, "gore": Gore.REDUCED,
 	"map_legend_collapsed": false, "radar_range_m": 150.0, "auto_daily_report": true,
+	"combat_aim_reticle": false,
 }
 
 const DEFAULT_KEYBINDS := {
@@ -26,6 +27,7 @@ const DEFAULT_KEYBINDS := {
 	"javelin": KEY_F,
 	"blessing": KEY_Q,
 	"guard": KEY_X,
+	"thrust": KEY_T,
 	"inspect": KEY_I,
 	"warhorn": KEY_H,
 	"orders": KEY_G,
@@ -66,6 +68,7 @@ const KEYBIND_ORDER := [
 	["javelin", "Throw Rock / Javelin"],
 	["blessing", "Cast Patron Blessing"],
 	["guard", "Aim Guard (Hold)"],
+	["thrust", "Melee Thrust Line (Hold)"],
 	["inspect", "Inspect Unit"],
 	["orders", "Toggle Warband Orders Strip"],
 	["warhorn", "Sound Tribal Warhorn"],
@@ -108,6 +111,7 @@ func _ready() -> void:
 	_resolve_binding("torch", [KEY_L, KEY_J, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("roll", [KEY_SPACE, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("jump", [KEY_ALT, KEY_O, KEY_U, KEY_Y])
+	_resolve_binding("thrust", [KEY_T, KEY_O, KEY_U, KEY_Y])
 	_apply.call_deferred()
 
 

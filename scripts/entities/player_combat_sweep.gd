@@ -36,7 +36,7 @@ static func check_blade_glance(p, before: PackedVector3Array, blade: PackedVecto
 static func strike_obstacle(p, from: Vector3, to: Vector3) -> Dictionary:
 	var leader_unit: CharacterBody3D = p.leader_unit if is_instance_valid(p.leader_unit) else null
 	var query := PhysicsRayQueryParameters3D.create(from, to, STRIKE_OBSTACLE_MASK, [leader_unit.get_rid()])
-	query.hit_back_faces = false
+	query.hit_back_faces = true
 	var hit := leader_unit.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return {}
@@ -191,6 +191,8 @@ static func try_swing_contact(p, target: Node3D, origin: Vector3, previous: Pack
 	if (combat.aerial or combat.held != null) and is_instance_valid(cave) and cave.is_cave_position(origin):
 		obstacle_mask |= 2
 	var query := PhysicsRayQueryParameters3D.create(origin, contact["point"], obstacle_mask, [leader_unit.get_rid()])
+	if (obstacle_mask & 2) != 0:
+		query.hit_back_faces = true
 	var obstacle := leader_unit.get_world_3d().direct_space_state.intersect_ray(query)
 	if not obstacle.is_empty() and obstacle.get("collider") != target and (rider == null or obstacle.get("collider") != rider):
 		return

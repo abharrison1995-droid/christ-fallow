@@ -1479,6 +1479,18 @@ func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: i
 		_knockback_vel = direction * HIT_PUSH * (1.0 - resist * 0.7) * force_multiplier
 		return false
 
+	var physical_band := int(weapon.get("strength_band", 0))
+	if physical_band > 0:
+		var phys_kb := float(weapon.get("physical_knockback_speed", HIT_PUSH * 0.5))
+		var phys_stagger := float(weapon.get("physical_stagger", 0.0))
+		var heavy_push := physical_band >= 3
+		if phys_stagger > 0.0:
+			_stagger_remaining = maxf(_stagger_remaining, phys_stagger)
+			if heavy_push:
+				_interrupt_attack_for_stagger()
+		_knockback_vel = direction * phys_kb * (1.0 - resist) * force_multiplier
+		return heavy_push
+
 	var faction: Dictionary = GameState.factions.get(attacker_faction, {})
 	var valk_spear: bool = weapon.get("id", "") in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN"] \
 		and Data.patron_of(faction) == GameData.PatronGod.VALK_TOR

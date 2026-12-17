@@ -466,6 +466,23 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 				# The crossed shaft takes the blow. The torch lifts out to the side, keeping the flame off the face.
 				l_pos_add = Vector3(-0.05, 0.11, -0.03)
 				l_rot_add = Vector3(16.0, 12.0, 16.0)
+		elif melee.solid != null and melee.solid.any_active():
+			var solid: RefCounted = melee.solid
+			if solid.is_arm_active(1) or solid.two_handed:
+				var axis_r: Vector3 = (solid.fp_tip_local[1] - solid.fp_grip_local[1]).normalized()
+				if not axis_r.is_normalized():
+					axis_r = Vector3.FORWARD
+				r_pos_add = (solid.fp_grip_local[1] as Vector3) - base_r_pos
+				r_rot_add = Vector3(axis_r.y * 34.0, -axis_r.x * 38.0, axis_r.x * 12.0) - base_r_rot
+			if solid.is_arm_active(0):
+				var axis_l: Vector3 = (solid.fp_tip_local[0] - solid.fp_grip_local[0]).normalized()
+				if not axis_l.is_normalized():
+					axis_l = Vector3.FORWARD
+				l_pos_add = (solid.fp_grip_local[0] as Vector3) - base_l_pos
+				if solid.two_handed:
+					l_rot_add = Vector3(14.0 + axis_l.y * 28.0, -24.0 - axis_l.x * 32.0, 26.0) - base_l_rot
+				else:
+					l_rot_add = Vector3(axis_l.y * 34.0, -axis_l.x * 38.0, axis_l.x * 12.0) - base_l_rot
 		elif melee.held != null:
 			var axis: Vector3 = melee.held.direction(melee.held.aim)
 			var hand := Vector3(0.105, -0.17, -0.30) + axis * (0.42 if unarmed else 0.32)
@@ -515,8 +532,13 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 				l_pos_add = Vector3(0.03, 0.0, -0.05) * drive
 		if strike_recoil > 0.0:
 			var shake := sin(melee.impact_age * 95.0) * (0.012 if melee.impact_kind == "ROCK" else (0.007 if melee.impact_kind == "WOOD" else 0.0))
-			r_pos_add += Vector3(shake, 0.015, 0.075) * strike_recoil
-			r_rot_add += Vector3(-9.0, shake * 300.0, 0.0) * strike_recoil
+			var left_only: bool = melee.solid != null and melee.solid.is_arm_active(0) and not melee.solid.is_arm_active(1)
+			if left_only:
+				l_pos_add += Vector3(shake, 0.015, 0.075) * strike_recoil
+				l_rot_add += Vector3(-9.0, shake * 300.0, 0.0) * strike_recoil
+			else:
+				r_pos_add += Vector3(shake, 0.015, 0.075) * strike_recoil
+				r_rot_add += Vector3(-9.0, shake * 300.0, 0.0) * strike_recoil
 		if block_recoil > 0.0:
 			l_pos_add += Vector3(-0.01, -0.035, 0.10) * block_recoil
 			l_rot_add += Vector3(-12.0, 0.0, 0.0) * block_recoil
@@ -525,7 +547,13 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	_right_pivot.position = base_r_pos + r_pos_add
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
 	if _built_weapon_id == "STONE_SPEAR":
-		if melee != null and melee.held != null:
+		if melee != null and melee.solid != null and (melee.solid.is_arm_active(1) or melee.solid.two_handed):
+			var s_axis: Vector3 = (melee.solid.fp_tip_local[1] - melee.solid.fp_grip_local[1]).normalized()
+			if not s_axis.is_normalized():
+				s_axis = Vector3.FORWARD
+			_spear_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, s_axis)) * 0.74
+			_spear_mount.position = _HAND_GRIP - _spear_mount.basis * Vector3.UP * 0.08
+		elif melee != null and melee.held != null:
 			var axis: Vector3 = melee.held.direction(melee.held.aim)
 			_spear_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, axis)) * 0.54
 			_spear_mount.position = _HAND_GRIP - _spear_mount.basis * Vector3.UP * 0.08
