@@ -24,6 +24,7 @@ var checks := 0
 var failures := 0
 var playing := "--play" in OS.get_cmdline_user_args()
 var movie_mode := "--movie" in OS.get_cmdline_user_args()
+var movie_k1d := "--movie-k1d" in OS.get_cmdline_user_args()
 var movie_k1c_mode := "--movie-k1c" in OS.get_cmdline_user_args()
 var k1c_only := "--k1c-only" in OS.get_cmdline_user_args()
 var clip_only := ""
@@ -129,6 +130,8 @@ func _run() -> void:
 			push_error("PHYSICAL COMBAT VERIFICATION FAILED (%d/%d)" % [failures, checks])
 		quit(0 if failures == 0 else 1)
 		return
+	elif movie_k1d:
+		await _verify_k1d(scene)
 	elif movie_mode:
 		await _record_review_clips()
 	else:
@@ -148,6 +151,8 @@ func _run() -> void:
 		await _verify_k1c_tier_b_and_tier_c()
 		await _verify_k1c_npc_solid_blade_stops_and_recoil()
 		await _verify_k1c_enemy_duel_ai()
+		if not k1c_only:
+			await _verify_k1d(scene)
 
 	state.end_campaign()
 	root.remove_child(scene)
@@ -1130,8 +1135,8 @@ func _verify_k1c_tier_a_stability_and_impact() -> void:
 		"K1c solid weapon hit drives Tier A physical impulse & joint slack (bone=%s, imp=%.2f, peak_v=%.2f)" % [pb.last_hit_bone, pb.last_hit_impulse, pb.peak_hit_vel])
 	_check(combat.solid.max_penetration_m < 0.03,
 		"K1c weapon penetration on live Tier A body stays under 3 cm (max=%.3f m)" % combat.solid.max_penetration_m)
-	_check(pb.catchup_steps > steps_before and pb.peak_hit_vel > 1.8,
-		"K1c heavy hit triggers physical stance push / catch-up step recovery (steps=%d, peak_v=%.2f)" % [pb.catchup_steps - steps_before, pb.peak_hit_vel])
+	_check((npc.knocked_down or pb.catchup_steps > steps_before) and pb.peak_hit_vel > 1.8,
+		"K1c heavy hit triggers knockdown or catch-up step (steps=%d, peak_v=%.2f)" % [pb.catchup_steps - steps_before, pb.peak_hit_vel])
 	_check(pb.blowups == 0, "K1c Tier A physical body stays intact under heavy strike (blowups=%d)" % pb.blowups)
 
 	_free_k1c_units([npc])
@@ -1393,6 +1398,112 @@ func _verify_k1c_enemy_duel_ai() -> void:
 	await _steps(4)
 
 
+func _k1d_hit(unit: CharacterBody3D, direction: Vector3, fatal := false) -> void:
+	var chest: RigidBody3D = unit._physical_body.parts[2]
+	unit.take_damage(1200.0 if fatal else 8.0, leader, 0,
+		{"physical_momentum": 24.0, "strength_band": 3, "physical_knockback_speed": 3.0},
+		direction, Data.HitZone.TORSO, {"point": chest.global_position, "bone_name": "Chest"})
+
+
+func _verify_k1d(scene: Node) -> void:
+	state.physical_tiers.clear()
+	_reset_lane("STONE_SPEAR", false, 1.48)
+	Harness.place_unit(state, target, site + Vector3(28, 0, 28))
+	if movie_k1d:
+		var camera := Camera3D.new()
+		scene.add_child(camera)
+		camera.global_position = site + Vector3(4.4, 1.7, -0.6)
+		camera.look_at(site + Vector3(0, 0.85, -1.95))
+		camera.fov = 40.0
+		camera.current = true
+	for label in ["face-up", "face-down", "second-hit", "death", "save"]:
+		if label == "save" and movie_k1d:
+			break
+		var npc := _spawn_k1c_warrior(Vector3(0, 0, -2.0), 1, "WAR_CLUB", "NONE", 2, true)
+		npc.move_speed = 0.0
+		npc.rotation.y = PI
+		npc._attack_cd = 10.0
+		npc._tactical_think_cd = 10.0
+		npc._scan_enemy = leader
+		if not state.physical_tiers.promote_now(state, npc):
+			_check(false, "K1d promote " + label)
+			return
+		await _steps(30)
+		var body: Node = npc._physical_body
+		var id: int = npc.unit_id
+		var clip := "k1d-" + str(label)
+		if movie_k1d:
+			legend.text = "K1d   /   " + str(label).capitalize() + ("   /   Provisional rise" if label != "death" else "")
+			await _clip_begin(clip)
+			await _steps(18)
+		if label == "face-up":
+			_check(not body.should_fall(19.7, 3, "Chest", 1.0, 100.0, false)
+				and body.should_fall(19.8, 1, "UpperArm.L", 1.0, 100.0, false)
+				and body.should_fall(14.0, 3, "Head", 0.5, 0.0, true)
+				and not body.should_fall(14.0, 2, "Head", 0.5, 0.0, true), "K1d threshold respects reserve, band and 19.8 ceiling")
+		var start: Transform3D = body.parts[2].transform
+		_k1d_hit(npc, Vector3.BACK if label == "face-down" else Vector3.FORWARD, label == "death")
+		if label == "death":
+			_check(npc.is_dead and npc._physical_body == body and body.parts[2].transform == start and not npc._ragdoll_requested, "K1d lethal impact retains live pose")
+			await _steps(100)
+			_check(body.parts[2].position.y < site.y + 0.45 and body.blowups == 0 and npc._ragdoll == null, "K1d corpse settles on original joints")
+			await _steps(42)
+			_check(not is_instance_valid(body) and npc._physical_body == null, "K1d settled corpse releases slot and body")
+		elif label == "save":
+			await _steps(38)
+			var path := "user://k1d-test.json"
+			var loaded: bool = npc.knocked_down and state.save_game(path) and state.load_game(path)
+			var standing := false
+			for restored in state.get_faction_units(1):
+				if restored.unit_id == id:
+					standing = not restored.knocked_down and not restored.is_dead and not restored.is_wounded
+			_check(loaded and standing, "K1d warm save/load restores same fighter standing")
+			return
+		else:
+			npc._attack_cd = 0.0
+			_unit_combat_ai.execute_attack_on(npc, leader)
+			await _steps(50)
+			_check(npc.knocked_down and body.parts[2].position.y < site.y + 0.5 and npc._npc_melee_swing == null and npc._npc_guard_remaining <= 0.0, "K1d grounded and unable to attack or guard " + label)
+			if label == "face-up" and not movie_k1d:
+				var enemy := _spawn_k1c_warrior(Vector3(1, 0, -2), 0, "WAR_CLUB")
+				_unit_combat_ai.execute_attack_on(enemy, npc)
+				_check(enemy._npc_melee_swing == null, "K1d enemy holds its attack on a fallen target")
+				_free_k1c_units([enemy])
+			var frames := 50
+			if label == "second-hit":
+				await _steps(60)
+				var rising: bool = body.muscle > 0.9 and npc.knocked_down
+				_k1d_hit(npc, Vector3.FORWARD)
+				await _steps(48)
+				_check(rising and body.knockdowns == 2 and body.parts[2].position.y < site.y + 0.5, "K1d hit mid-rise returns to ground")
+				frames = 48
+			while npc.knocked_down and frames < 180:
+				await _steps(1)
+				frames += 1
+			var expected := "GetUpFaceDown" if label == "face-down" else "GetUpFaceUp"
+			_check((label == "second-hit" or body.last_get_up == expected) and not npc.knocked_down and body.parts[3].position.y > site.y + 1.35,
+				"K1d %s stands in %d frames via %s" % [label, frames, body.last_get_up])
+			_check(body.blowups == 0 and body.max_stretch < 0.05, "K1d %s intact max gap %.4f m" % [label, body.max_stretch])
+			if label == "face-down" and not movie_k1d:
+				var before: int = body.catchup_steps
+				npc._attack_cd = 3.0
+				await _steps(20)
+				npc.take_damage(8.0, leader, 0,
+					{"physical_momentum": 17.0, "strength_band": 3, "physical_knockback_speed": 5.6, "physical_stagger": 0.35},
+					Vector3.FORWARD, Data.HitZone.TORSO, {"point": body.parts[2].position, "bone_name": "Chest"})
+				await _steps(50)
+				_check(not npc.knocked_down and body.catchup_steps > before, "K1d subthreshold strike preserves K1c catch-up step (steps=%d, falls=%d)" % [body.catchup_steps - before, body.knockdowns])
+			if label == "face-up" and not movie_k1d:
+				npc._attack_cd = 0.0
+				_unit_combat_ai.execute_attack_on(npc, leader)
+				_check(npc._npc_melee_swing != null, "K1d recovered fighter can commit a new swing")
+			await _steps(15)
+		if movie_k1d:
+			await _clip_end(clip)
+		_free_k1c_units([npc])
+		await _steps(3)
+
+
 func _verify_k1c_custom_battle_cap() -> void:
 	var session: Node = load("res://scripts/systems/custom_battle_session.gd").new()
 	root.add_child(session)
@@ -1407,13 +1518,41 @@ func _verify_k1c_custom_battle_cap() -> void:
 	var fighter_count: int = state.get_faction_units(0).size() + state.get_faction_units(1).size()
 	var max_seen := 0
 	var total_blowups := 0
-	for i in 120:
+	var seen_blowups := {}
+	var falls := 0
+	if movie_k1d:
+		await _steps(80)
+		var camera := Camera3D.new()
+		session.add_child(camera)
+		var focus := Vector3.ZERO
+		for fighter in state.physical_tiers.active_units:
+			focus += fighter.global_position
+		focus /= maxf(1, state.physical_tiers.active_units.size())
+		camera.global_position = focus + Vector3(7, 6, 3)
+		camera.look_at(focus + Vector3.UP * 0.7)
+		camera.current = true
+		await _clip_begin("k1d-custom")
+	for i in 240:
 		await _steps(1)
 		var cur_a: int = state.physical_tiers.active_tier_a_count()
 		max_seen = maxi(max_seen, cur_a)
 		for u in state.physical_tiers.active_units:
 			if is_instance_valid(u) and is_instance_valid(u._physical_body):
-				total_blowups += int(u._physical_body.blowups)
+				var body: Node = u._physical_body
+				if body.blowups > 0:
+					var previous: int = seen_blowups.get(body.get_instance_id(), 0)
+					if body.blowups > previous:
+						print("K1D_INSTABILITY frame=%d id=%d knocked=%s dead=%s gap=%.4f" % [i, u.unit_id, u.knocked_down, u.is_dead, body.max_stretch])
+						total_blowups += body.blowups - previous
+						seen_blowups[body.get_instance_id()] = body.blowups
+				if not k1c_only and i == 40 and not u.is_dead:
+					body.apply_physical_hit("Chest", Data.HitZone.TORSO, body.parts[2].position, u.global_basis.z, 24.0, 3.0, 3)
+					if u.knocked_down:
+						falls += 1
+	if movie_k1d:
+		await _clip_end("k1d-custom")
+	if not k1c_only:
+		_check(falls > 0, "K1d 1500-point battle knockdowns=%d" % falls)
 	var peak: int = maxi(max_seen, state.physical_tiers.peak_tier_a_count)
 	var builds: int = state.physical_tiers.total_builds
 	print("K1C_CUSTOM_1500 fighters=%d peak_tier_a=%d builds=%d blowups=%d" % [fighter_count, peak, builds, total_blowups])
@@ -1459,7 +1598,7 @@ func _record_k1c_clips(scene: Node) -> void:
 		foe.rotation.y = PI
 		foe.velocity = Vector3.ZERO
 		await _clip_begin("k1c-tier-a-impact")
-		legend.text = "K1c · Tier A Physical NPC · Brisk 1H & Heavy 2H Impact + Catch-Up Step"
+		legend.text = "K1c · Tier A Physical NPC · Brisk 1H and Heavy 2H Impact"
 		await _steps(14)
 		# Beat 1: brisk 1H sweep -> crisp localized stagger & stance shift.
 		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
@@ -1475,9 +1614,14 @@ func _record_k1c_clips(scene: Node) -> void:
 		await _steps(4)
 		_release_inputs()
 		await _steps(34)
+		# K1d: even the first beat can floor a fighter. Wait for the live rise before aiming high.
+		for frame in 180:
+			if not foe.knocked_down:
+				break
+			await _steps(1)
 		var clip1_b1_hits: int = foe._physical_body.hits_received if is_instance_valid(foe._physical_body) else 0
 		var clip1_b1_steps: int = foe._physical_body.catchup_steps if is_instance_valid(foe._physical_body) else 0
-		# Beat 2: full 2H heavy sweep -> strong trunk shove + catch-up foot recovery!
+		# Beat 2: full 2H heavy sweep against the standing fighter.
 		if combat.solid != null:
 			combat.solid.reset_aim()
 			combat.solid.reset_metrics()
@@ -1511,8 +1655,8 @@ func _record_k1c_clips(scene: Node) -> void:
 		print("K1C_CLIP1_IMPACT b1_hits=%d b1_steps=%d hits=%d steps=%d aim=%.2f cur=%.2f dist=%.2f" % [
 			clip1_b1_hits, clip1_b1_steps, clip1_hits, clip1_steps,
 			combat.solid.aim_yaw[1], combat.solid.cur_yaw[1], leader.global_position.distance_to(foe.global_position)])
-		_check(clip1_hits >= 2 and clip1_steps >= 1,
-			"K1c Clip 1 heavy 2H strike lands with physical catch-up step (hits=%d, steps=%d)" % [clip1_hits, clip1_steps])
+		_check(clip1_hits >= 2 and (clip1_steps >= 1 or foe.knocked_down),
+			"K1c Clip 1 heavy 2H strike lands with catch-up step or knockdown (hits=%d, steps=%d)" % [clip1_hits, clip1_steps])
 		await _clip_end("k1c-tier-a-impact")
 		_free_k1c_units([foe])
 		await _steps(6)

@@ -725,7 +725,7 @@ static func start_death_visuals(unit: CharacterBody3D, hit_dir_body: Vector3, hi
 		unit._death_anim_state = "DEATH_BACK"
 	if unit._skinned_trial != null:
 		_set_trial_visible(unit, true)
-		if not unit._ragdoll_requested:
+		if not unit.physical_corpse and not unit._ragdoll_requested:
 			_start_death_clip(unit)
 	CombatVFX.spawn_damage_popup(unit, "SLAIN!", Color(1.0, 0.20, 0.16), 1.35)
 	CombatVFX.spawn_blood_pool(unit, 0.72)
@@ -977,6 +977,8 @@ static func play_festival_pose(unit: CharacterBody3D, pose: String, elapsed: flo
 
 static func animate_dead_corpse(unit: CharacterBody3D, delta: float) -> void:
 	_update_hit_flash(unit, delta)
+	if unit.physical_corpse:
+		return
 	if unit._ragdoll_requested and HumanRagdoll.request_build_slot():
 		unit._ragdoll_requested = false
 		unit._ragdoll = HumanRagdoll.start(unit._skinned_trial._skeleton, unit._ragdoll_direction, unit._ragdoll_bone)

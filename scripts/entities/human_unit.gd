@@ -180,6 +180,8 @@ var _chase_stall := 0.0
 var _unreachable_target: Node = null
 var _unreachable_left := 0.0
 # K1c transient physical NPC & dueling AI state (not saved in v5).
+var knocked_down := false
+var physical_corpse := false
 var _physical_body: Node3D = null
 var _physical_tier := "C"
 var _tier_a_idle_sec := 0.0
@@ -1480,7 +1482,7 @@ func _record_combat_wound(damage_type: int, zone: GameData.HitZone, damage: floa
 
 
 func is_staggered() -> bool:
-	return _stagger_remaining > 0.0 or _stun_remaining > 0.0 or (combat_wounds.has("daze_seconds") and not ArenaRules.is_in_bout(self))
+	return knocked_down or _stagger_remaining > 0.0 or _stun_remaining > 0.0 or (combat_wounds.has("daze_seconds") and not ArenaRules.is_in_bout(self))
 
 
 func is_stunned() -> bool:
@@ -1552,12 +1554,16 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 		violent_death: bool = false, hit_zone: GameData.HitZone = GameData.HitZone.TORSO) -> void:
 	if is_dead:
 		return
-	if GameState != null and GameState.physical_tiers != null:
-		GameState.physical_tiers.demote_unit(self)
+	physical_corpse = is_instance_valid(_physical_body) and _physical_body.built
+	if physical_corpse:
+		_physical_body.go_limp(true)
+		if violent_death:
+			var chest: RigidBody3D = _physical_body.parts[_physical_body._i_chest]
+			chest.apply_central_impulse(global_basis * hit_dir_body * 35.0)
 	BossMechanics.stop(self)
 	release_family_carry()
 	_npc_melee_swing = null
-	_ragdoll_requested = violent_death and _skinned_trial != null \
+	_ragdoll_requested = not physical_corpse and violent_death and _skinned_trial != null \
 		and HumanRagdoll.is_near_detail_source(self, GameState.nearest_player(global_position))
 	if airborne:
 		Flight.drop_body(self)
@@ -1869,6 +1875,14 @@ func _physics_process(delta: float) -> void:
 		if _rigid_wound_visuals != null and _rigid_wound_visuals.count > 0:
 			_rigid_wound_visuals.expire(GameState.wound_visual_time)
 		_process_dead_corpse(delta)
+		return
+	if knocked_down:
+		_update_hit_flash(delta)
+		_stagger_remaining = maxf(0.0, _stagger_remaining - delta)
+		_stun_remaining = maxf(0.0, _stun_remaining - delta)
+		_attack_cd = maxf(0.0, _attack_cd - delta)
+		velocity = Vector3.ZERO
+		_knockback_vel = Vector3.ZERO
 		return
 	if not cave_kin_id.is_empty() and is_instance_valid(GameState.world_node):
 		var cave: Variant = GameState.world_node.get("cave_expedition")

@@ -75,8 +75,6 @@ class Part extends RigidBody3D:
 	var index := -1
 
 
-static var _shared_shape: SphereShape3D = null
-
 var unit: Node3D
 var rig: Node3D
 var skeleton: Skeleton3D
@@ -193,6 +191,9 @@ var _i_foot_r := 11
 
 var total_mass := 0.0
 var body_yaw := NAN
+var recovery: RefCounted
+var knockdowns := 0
+var last_get_up := ""
 var muscle := 1.0
 var balance := 1.0
 var support := 1.0
@@ -329,12 +330,7 @@ func build(owner_unit: Node3D, exceptions: Array) -> bool:
 		part.angular_damp = 0.85
 
 		var radius := float(spec[3]) * scale_factor
-		if _shared_shape == null:
-			_shared_shape = SphereShape3D.new()
-			_shared_shape.radius = 0.05
-		var shape := CollisionShape3D.new()
-		shape.shape = _shared_shape
-		part.add_child(shape)
+		_add_capsule(part, a, b, radius)
 		var mass := float(spec[4])
 		var com := (a + b) * 0.5
 
@@ -573,8 +569,13 @@ func wants_capture(frame: int) -> bool:
 	return not ready_targets or (frame - _last_capture_frame) >= 2
 
 
-func add_exception(_other: Node) -> void:
-	pass
+func add_exception(other: Node) -> void:
+	var id := other.get_instance_id()
+	if _excepted_ids.has(id):
+		return
+	_excepted_ids[id] = true
+	for part in parts:
+		part.add_collision_exception_with(other)
 
 
 func part_rids() -> Array[RID]:
@@ -894,6 +895,31 @@ func apply_physical_hit(hit_bone: String, hit_zone: int, hit_point: Vector3, wor
 	last_hit_bone = names[idx]
 	last_hit_impulse = imp_mag
 	peak_hit_vel = maxf(peak_hit_vel, struck.linear_velocity.length() + shove_vel)
+	var footing := balance * (0.7 if recovery != null else 1.0)
+	if should_fall(momentum, strength_band, names[idx], footing, unit._npc_stamina, _step_side >= 0):
+		go_limp(false)
+		var tip := horiz_dir * 24.0
+		parts[_i_chest].apply_central_impulse(tip)
+		parts[_i_ll_l].apply_central_impulse(-tip * 0.5)
+		parts[_i_ll_r].apply_central_impulse(-tip * 0.5)
+
+
+static func should_fall(momentum: float, band: int, part: String, stability: float, stamina: float, stepping: bool) -> bool:
+	# 19.8 always floors an unarmoured fighter. Committed hits exploit poor footing.
+	var reserve := clampf(stamina / 100.0, 0.0, 1.0)
+	var footing := clampf(stability - (0.25 if stepping else 0.0), 0.0, 1.0)
+	var leverage := 1.0 if part == "Head" or part.contains("Leg") else 0.8
+	var discount := (1.0 - reserve * footing) * leverage * (6.0 if band >= 3 else 3.0)
+	return momentum >= 19.8 - (discount if band >= 2 else 0.0)
+
+
+func go_limp(dead: bool) -> void:
+	if not dead:
+		knockdowns += 1
+	unit.knocked_down = not dead
+	unit._interrupt_attack_for_stagger()
+	recovery = preload("res://scripts/entities/physical_recovery.gd").new()
+	recovery.begin(self, dead)
 
 
 func apply_arm_recoil(stop_normal: Vector3, strength_val: float = 1.0) -> void:
@@ -1022,7 +1048,7 @@ func _physics_process(delta: float) -> void:
 	_last_step_frame = pframe
 	steps += 1
 	var count := parts.size()
-	var check_stretch := (steps & 3) == 0
+	var check_stretch := recovery != null or (steps & 3) == 0
 	var worst_stretch := 0.0
 	var blown := false
 	for i in count:
@@ -1074,6 +1100,9 @@ func _physics_process(delta: float) -> void:
 		reset_to_targets()
 		return
 
+	if recovery != null:
+		recovery.advance(self, dt)
+		return
 	_update_state(dt, com_pos, com_vel)
 	var unit_yaw := unit.global_rotation.y
 	body_yaw = unit_yaw if is_nan(body_yaw) else rotate_toward(body_yaw, unit_yaw, TURN_RATE * dt)

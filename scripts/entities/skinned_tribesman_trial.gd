@@ -33,6 +33,7 @@ const PROJECTILE_ZONE_VOLUMES := {
 }
 
 const VILLAGE_CLIPS := {
+	"GET_UP_FACE_UP": &"GetUpFaceUp", "GET_UP_FACE_DOWN": &"GetUpFaceDown",
 	"ELDER_IDLE": &"elder_idle", "ELDER_WALK": &"elder_walk", "CHILD_RUN": &"child_run",
 	"CHILD_PLAY_BALL": &"child_play_mini_max", "CHILD_PLAY_DOLL": &"child_play_muse_spark",
 	"CARRY_CHILD": &"carry_child", "RELAX_CHEER": &"emote_cheer", "MOURN": &"emote_mourn",
@@ -56,6 +57,8 @@ func _attach_village_library() -> void:
 		for id: StringName in VILLAGE_CLIPS.values():
 			var extension := "tres" if id in [&"Roll", &"Jump", &"DoubleJump", &"AirAttack"] else "res"
 			var path := "res://assets/models/characters/moves/village/%s.%s" % [id, extension]
+			if id in [&"GetUpFaceUp", &"GetUpFaceDown"] and not ResourceLoader.exists(path):
+				continue  # A10 pending approval
 			var clip := load(path) as Animation
 			if clip != null:
 				_village_library.add_animation(id, clip)

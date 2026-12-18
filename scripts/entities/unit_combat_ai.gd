@@ -505,6 +505,9 @@ static func can_shoot_or_reach(u: Node, enemy: Node) -> bool:
 
 
 static func engage_target(u: Node, target: Node) -> void:
+	if is_instance_valid(target) and target.get("knocked_down") == true:
+		u.velocity = Vector3.ZERO
+		return
 	if not is_instance_valid(u) or not is_instance_valid(target):
 		return
 	if GameState.is_arena_bout_active() and not ArenaRules.allows_attack(u, target):
@@ -816,7 +819,7 @@ static func engage_building(u: Node, b: Node) -> void:
 
 static func execute_attack_on(u: Node, target: Node, forced_angle: String = "") -> void:
 	if (not is_instance_valid(u) or not is_instance_valid(target) or u.is_out_of_commission()
-			or u.is_staggered() or u._npc_melee_swing != null or not ArenaRules.allows_attack(u, target)):
+			or target.get("knocked_down") == true or u.is_staggered() or u._npc_melee_swing != null or not ArenaRules.allows_attack(u, target)):
 		return
 	u._attack_cd = float(u.attack_cooldown_max)
 	var eff_class: int = int(u._get_effective_warrior_class())
@@ -903,6 +906,9 @@ static func execute_attack_on(u: Node, target: Node, forced_angle: String = "") 
 
 static func advance_melee(u: Node3D, delta: float) -> void:
 	var swing: RefCounted = u._npc_melee_swing
+	if is_instance_valid(swing.target) and swing.target.get("knocked_down") == true:
+		u._interrupt_attack_for_stagger()
+		return
 	var contact: Dictionary = swing.advance(u, delta)
 	if swing.finished:
 		u._npc_melee_swing = null

@@ -4,6 +4,10 @@ extends SceneTree
 ## godot --headless --path . --script res://scripts/tools/extract_village_clips.gd -- --source=<village_clips.glb>
 ## godot --headless --path . --script res://scripts/tools/extract_village_clips.gd -- --set=living --source=<living_clips.glb>
 
+## --set=getup --source=<approved getup_clips.glb>
+const GET_UP_CLIPS := {
+	"GetUpFaceUp": ["GetUpFaceUp", false], "GetUpFaceDown": ["GetUpFaceDown", false],
+}
 const CLIPS := ["emote_gesticulate", "lounge_recline", "forage_squat", "scan_horizon"]
 ## Container clip name -> [saved clip id, loops]. The one-shots stay non-looping and hold their last frame.
 const LIVING_CLIPS := {
@@ -17,17 +21,19 @@ const OUTPUT_DIR := "res://assets/models/characters/moves/village"
 
 func _initialize() -> void:
 	var source_path := ""
-	var living := false
+	var definitions := {}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--source="):
 			source_path = arg.trim_prefix("--source=")
 		elif arg == "--set=living":
-			living = true
+			definitions = LIVING_CLIPS
+		elif arg == "--set=getup":
+			definitions = GET_UP_CLIPS
 	if source_path.is_empty():
 		push_error("Pass the clip container with --source=<path-to-village_clips.glb>")
 		quit(2)
 		return
-	quit(0 if _extract(source_path, living) == OK else 1)
+	quit(0 if _extract(source_path, definitions) == OK else 1)
 
 
 ## A container clip's name without the glTF "-loop" suffix or an importer library prefix.
@@ -39,7 +45,7 @@ static func _base_name(imported: String) -> String:
 	return name
 
 
-func _extract(source_path: String, living: bool) -> int:
+func _extract(source_path: String, definitions: Dictionary) -> int:
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
 	if document.append_from_file(source_path.replace("\\", "/"), state) != OK:
@@ -53,7 +59,7 @@ func _extract(source_path: String, living: bool) -> int:
 			scene.free()
 		return ERR_FILE_CORRUPT
 	var failure := OK
-	var wanted: Array = LIVING_CLIPS.keys() if living else CLIPS
+	var wanted: Array = CLIPS if definitions.is_empty() else definitions.keys()
 	for clip_name: String in wanted:
 		var source: Animation = null
 		for imported: StringName in player.get_animation_list():
@@ -70,8 +76,8 @@ func _extract(source_path: String, living: bool) -> int:
 				animation.remove_track(track)
 		var saved_id := clip_name
 		animation.loop_mode = Animation.LOOP_LINEAR
-		if living:
-			var entry: Array = LIVING_CLIPS[clip_name]
+		if not definitions.is_empty():
+			var entry: Array = definitions[clip_name]
 			saved_id = str(entry[0])
 			animation.loop_mode = Animation.LOOP_LINEAR if bool(entry[1]) else Animation.LOOP_NONE
 		animation.resource_name = saved_id

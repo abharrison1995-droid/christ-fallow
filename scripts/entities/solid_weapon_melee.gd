@@ -884,7 +884,7 @@ func _human_body_contact(target: Node3D, prev_grip: Vector3, prev_tip: Vector3,
 
 ## Solid oriented-box contact test against the visible offhand shield mounted on Hand.L.
 func _shield_contact(target: Node3D, prev_tip: Vector3, next_tip: Vector3, next_grip: Vector3, head_radius: float) -> Dictionary:
-	if not TacticalCombat.has_shield(target):
+	if target.get("knocked_down") == true or not TacticalCombat.has_shield(target):
 		return {}
 	var offhand_id: String = target.get_equipped_offhand_id() if target.has_method("get_equipped_offhand_id") else ""
 	var sspec := WeaponGeometry.shield_spec(offhand_id)

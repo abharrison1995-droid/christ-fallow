@@ -1,5 +1,5 @@
 extends RefCounted
-## K1c Detail Tier Manager: promotes up to 6 active melee NPCs within 25 m to Tier A (full 16-body
+## K1c Detail Tier Manager: promotes up to 6 active melee NPCs within 25 m to Tier A (full 12-body
 ## Jolt PhysicalBody), marks other humans within 25 m as Tier B (procedural hit springs), and leaves
 ## everyone beyond 25 m in Tier C. Builds at most one body per physics frame and enforces the 6-body
 ## cap across campaigns and 1,500-point Custom Battles.
@@ -82,6 +82,7 @@ func demote_unit(unit: Node3D, deferred_remove: bool = false) -> void:
 func _demote_unit(unit: Node3D, count_stat: bool, deferred_remove: bool = false) -> void:
 	var pb: Variant = unit.get("_physical_body")
 	unit.set("_physical_body", null)
+	unit.knocked_down = false
 	unit.set("_tier_a_idle_sec", 0.0)
 	var rig: Variant = unit.get("_skinned_trial")
 	if rig != null and is_instance_valid(rig):
@@ -116,6 +117,9 @@ func step(state: Node, delta: float) -> void:
 			_audit_dt = 0.0
 			for i in range(active_units.size() - 1, -1, -1):
 				var u := active_units[i]
+				# Keep falling bodies inside the cap through recovery or corpse bake.
+				if is_instance_valid(u) and (u.knocked_down or u.physical_corpse) and is_instance_valid(u._physical_body):
+					continue
 				if not is_instance_valid(u) or not _is_eligible_body(u):
 					if is_instance_valid(u):
 						_demote_unit(u, true)
@@ -230,7 +234,7 @@ func _try_promote_one(state: Node, leader: Node3D, frame: int) -> void:
 				if not is_instance_valid(cur):
 					evict_idx = i
 					break
-				if not _desired_ids.has(cur.get_instance_id()):
+				if not cur.knocked_down and not cur.physical_corpse and not _desired_ids.has(cur.get_instance_id()):
 					var idle_v := float(cur.get("_tier_a_idle_sec"))
 					var cur_chief: bool = is_instance_valid(leader) and (cur.get("_scan_enemy") == leader or cur.get("_self_defense_target") == leader)
 					if idle_v > worst_idle or (cand_chief and not cur_chief and idle_v >= 0.4):
@@ -254,7 +258,12 @@ func promote_now(state: Node, unit: Node3D) -> bool:
 	if is_instance_valid(unit.get("_physical_body")):
 		return true
 	if active_units.size() >= MAX_TIER_A_NPCS:
-		var evicted: Node3D = active_units.pop_back() as Node3D
+		var slot := active_units.size() - 1
+		while slot >= 0 and is_instance_valid(active_units[slot]) and (active_units[slot].knocked_down or active_units[slot].physical_corpse):
+			slot -= 1
+		if slot < 0:
+			return false
+		var evicted: Node3D = active_units.pop_at(slot) as Node3D
 		if is_instance_valid(evicted):
 			_demote_unit(evicted, true)
 	var leader: Node3D = state.get_faction_leader(0) as Node3D
