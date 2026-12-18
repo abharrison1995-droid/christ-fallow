@@ -118,7 +118,7 @@ const WEAPONS := {
 		"id": "WAR_CLUB",
 		"is_fist": false,
 		"supports_two_hand": true,
-		"requires_two_hand": false,
+		"requires_two_hand": true,
 		"mass_kg": 2.60,
 		"effective_mass": 2.75,
 		"two_hand_mass_mult": 1.22,
@@ -278,7 +278,7 @@ const WEAPONS := {
 		"id": "OBSIDIAN_CLEAVER",
 		"is_fist": false,
 		"supports_two_hand": true,
-		"requires_two_hand": false,
+		"requires_two_hand": true,
 		"mass_kg": 2.35,
 		"effective_mass": 2.55,
 		"two_hand_mass_mult": 1.20,
@@ -354,8 +354,12 @@ static func spec_for(weapon_id: String) -> Dictionary:
 	return WEAPONS["UNARMED"]
 
 
-static func is_k1b_weapon(weapon_id: String) -> bool:
-	return weapon_id == "UNARMED" or weapon_id == "STONE_SPEAR"
+static func is_melee(weapon_id: String) -> bool:
+	return WEAPONS.has(weapon_id)
+
+
+static func heavy_haft(weapon_id: String) -> bool:
+	return bool(spec_for(weapon_id)["requires_two_hand"])
 
 
 static func shield_spec(offhand_id: String) -> Dictionary:
@@ -398,7 +402,12 @@ static func evaluate_impact(weapon_id: String, head_speed: float, two_handed: bo
 			"level_mult": level_force_mult(level),
 		}
 	var eff_mass := float(spec["effective_mass"]) * (float(spec["two_hand_mass_mult"]) if two_handed else 1.0)
-	var thrust_bonus := 1.15 if (thrusting and not bool(spec["is_fist"])) else 1.0
+	# A heavy haft needs both arms for leverage. A blunt head rewards a sweep.
+	if heavy_haft(weapon_id) and not two_handed:
+		eff_mass *= 0.56
+	var thrust_bonus := 1.0
+	if thrusting and not bool(spec["is_fist"]):
+		thrust_bonus = 0.78 if weapon_id in ["GLOOM_CLUB", "WAR_CLUB", "WOODEN_CLUB", "OBSIDIAN_CLEAVER"] else 1.15
 	var lvl_mult := level_force_mult(level)
 	var stamina_factor := lerpf(0.55, 1.0, clampf(stamina_supply, 0.0, 1.0))
 	var momentum := head_speed * eff_mass * thrust_bonus * lvl_mult * stamina_factor

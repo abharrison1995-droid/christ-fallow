@@ -33,6 +33,7 @@ var _right_pivot: Node3D = null
 var _left_pivot: Node3D = null
 var _right_upper: MeshInstance3D = null
 var _left_upper: MeshInstance3D = null
+var _weapon_rest := Transform3D.IDENTITY
 var _spear_mount: Node3D = null
 var _tool_mount: Node3D = null
 var _javelin_mount: Node3D = null
@@ -183,6 +184,7 @@ func setup_for_leader(leader: Node) -> void:
 			_spear_mount.rotation_degrees = Vector3(-58.0, 6.0, 4.0)
 			_spear_mount.scale = Vector3.ONE * 0.54
 	_right_pivot.add_child(_spear_mount)
+	_weapon_rest = _spear_mount.transform
 
 	_tool_mount = _load_gear_or_fallback(
 		"res://assets/models/gear/builder_crafter/mallet.glb",
@@ -311,7 +313,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	var has_active_action := _action_timer > 0.0
 	var strike_recoil: float = melee.impact_recoil() if melee != null else 0.0
 	var block_recoil: float = melee.guard_recoil() if melee != null else 0.0
-	var melee_pose: bool = melee != null and (melee.windup or melee.guarding or melee.active() or strike_recoil > 0.0 or block_recoil > 0.0)
+	var melee_pose: bool = melee != null and (melee.windup or melee.active() or strike_recoil > 0.0 or block_recoil > 0.0)
 	var sway_active := _look_sway_pos.length_squared() > 0.000004 or _look_sway_rot.length_squared() > 0.01
 	var pose_state_changed := mounted != _last_pose_mounted or javelin_held != _last_pose_jav_held or airborne != _last_pose_airborne
 
@@ -452,21 +454,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 
 	var torch_hand := _built_offhand_id == "TORCH"
 	if melee_pose:
-		if melee.guarding:
-			var aim: Vector2 = melee.guard_aim
-			r_pos_add = Vector3(-0.18 + aim.x * 0.18, 0.18 - aim.y * 0.18, -0.11)
-			r_rot_add = Vector3(22.0 - aim.y * 26.0, -aim.x * 32.0, -48.0)
-			l_pos_add = Vector3(0.16, 0.08, -0.11)
-			if unarmed:
-				r_pos_add.y += 0.07
-				l_pos_add += Vector3(0.03 + aim.x * 0.12, 0.17 - aim.y * 0.12, 0.0)
-				r_rot_add.x += 50.0
-				l_rot_add = Vector3(72.0, -aim.x * 24.0, 28.0)
-			elif torch_hand:
-				# The crossed shaft takes the blow. The torch lifts out to the side, keeping the flame off the face.
-				l_pos_add = Vector3(-0.05, 0.11, -0.03)
-				l_rot_add = Vector3(16.0, 12.0, 16.0)
-		elif melee.solid != null and melee.solid.any_active():
+		if melee.solid != null and melee.solid.any_active():
 			var solid: RefCounted = melee.solid
 			if solid.is_arm_active(1) or solid.two_handed:
 				var axis_r: Vector3 = (solid.fp_tip_local[1] - solid.fp_grip_local[1]).normalized()
@@ -546,22 +534,27 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 
 	_right_pivot.position = base_r_pos + r_pos_add
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
-	if _built_weapon_id == "STONE_SPEAR":
-		if melee != null and melee.solid != null and (melee.solid.is_arm_active(1) or melee.solid.two_handed):
-			var s_axis: Vector3 = (melee.solid.fp_tip_local[1] - melee.solid.fp_grip_local[1]).normalized()
+	_left_pivot.position = base_l_pos + l_pos_add
+	_left_pivot.rotation_degrees = base_l_rot + l_rot_add
+	if _built_weapon_id not in ["UNARMED", "HUNTING_BOW", "RAWHIDE_SLING"]:
+		var solid: RefCounted = melee.solid if melee != null else null
+		var side: int = solid.primary_side() if solid != null else 1
+		var left_haft: bool = side == 0 and solid.active_weapon_for_side(side) != "UNARMED"
+		var pivot := _left_pivot if left_haft else _right_pivot
+		if _spear_mount.get_parent() != pivot:
+			_spear_mount.reparent(pivot, false)
+		if solid != null and (solid.is_arm_active(1) or left_haft):
+			var s_axis: Vector3 = (solid.fp_tip_local[side] - solid.fp_grip_local[side]).normalized()
 			if not s_axis.is_normalized():
 				s_axis = Vector3.FORWARD
-			_spear_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, s_axis)) * 0.74
+			_spear_mount.basis = pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, s_axis)) * (0.74 if _built_weapon_id == "STONE_SPEAR" else 0.78)
 			_spear_mount.position = _HAND_GRIP - _spear_mount.basis * Vector3.UP * 0.08
 		elif melee != null and melee.held != null:
 			var axis: Vector3 = melee.held.direction(melee.held.aim)
 			_spear_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, axis)) * 0.54
 			_spear_mount.position = _HAND_GRIP - _spear_mount.basis * Vector3.UP * 0.08
 		else:
-			_spear_mount.position = Vector3(-0.02, 0.03, -0.18)
-			_spear_mount.rotation_degrees = Vector3(-58.0, 6.0, 4.0)
-	_left_pivot.position = base_l_pos + l_pos_add
-	_left_pivot.rotation_degrees = base_l_rot + l_rot_add
+			_spear_mount.transform = _weapon_rest
 
 	if airborne:
 		_spear_mount.visible = false

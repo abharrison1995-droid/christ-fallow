@@ -496,7 +496,6 @@ func actor_attack(controller: Node, intent: String, aim: Vector2 = Vector2.INF) 
 		"press": controller._begin_directional_attack(aim)
 		"release": controller._release_directional_attack()
 		"throw": controller._try_throw_javelin()
-		"strike": controller._try_melee_cleave()
 		"solid_left_press": controller._solid_arm_input(0, true)
 		"solid_left_release": controller._solid_arm_input(0, false)
 		"solid_right_press": controller._solid_arm_input(1, true)
@@ -710,7 +709,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	if opening_cavern() == null or not opening_cavern().is_pending():
 		var prefs: Node = get_node_or_null("/root/Preferences")
 		var interact_key: String = prefs.keybind_text("interact") if prefs != null else "E"
-		push_log("Pick up loose sticks, stones, flint and berries with [%s]. Swing [LMB] at the blazed tree or chalk-marked rock to fell it: fists work, a club or spear works faster." % interact_key, "info")
+		push_log("Pick up loose sticks, stones, flint and berries with [%s]. Swing [RMB] at the blazed tree or chalk-marked rock to fell it: fists work, a club or spear works faster." % interact_key, "info")
 	return true
 
 

@@ -35,7 +35,7 @@ const CAVE_ACTOR_CATALOG := {
 	"cave_hyena_den": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb", "type": "WOLF", "name": "Den Hyena", "at": Vector3(0.0, 0.08, 12.0), "health": 220.0, "aggro": true,
 		"reach": 1.85, "speed": 3.8, "damage": 12.0},
 	"cave_bear_alpha": {"path": "res://assets/models/cave/wildlife/hollow_jaw_brown_bear.glb", "type": "CAVE_BEAR", "name": "Cave Bear Alpha",
-		"at": Vector3(36.0, 0.038, -53.0), "health": 410.0, "aggro": true},
+		"at": Vector3(36.0, 0.038, -53.0), "health": 480.0, "aggro": true},
 	"entrance_hyena": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb", "type": "WOLF", "name": "Passage Hyena", "at": Vector3(2.0, 0.53, 33.0), "health": 65.0, "aggro": true,
 		"reach": 1.65, "speed": 3.3, "damage": 7.0},
 	"hall_hyena": {"path": "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb", "type": "WOLF", "name": "Bone Hall Hyena", "at": Vector3(-7.8, 0.08, 11.5), "health": 72.0, "aggro": true,
@@ -278,6 +278,9 @@ func get_active_interact_target(leader: Node3D, _controller: Node) -> Dictionary
 	var lore := _nearest_lore(leader.global_position)
 	if not lore.is_empty():
 		return {"id": "hj:lore", "target": null, "position": leader.global_position + Vector3.UP * 2.0, "verb": "Inspect", "label": "Cave Painting", "kind": "hollow_jaw_lore"}
+	var adult := _nearby_dweller(leader)
+	if adult != null:
+		return {"id": "hj:" + str(adult.cave_kin_id), "target": adult, "position": adult.global_position + Vector3.UP * 2.0, "verb": "Offer food", "label": adult.unit_name, "kind": "hollow_jaw_kin"}
 	return {}
 
 
@@ -1482,11 +1485,11 @@ func _spawn_cave_kin(kin_id: String, stable_name: String, kit: String, gender: i
 	return unit
 
 
-func _interact_deep_dweller(leader: Node3D) -> bool:
+func _nearby_dweller(leader: Node3D) -> Node3D:
 	var nearest: Node3D = null
 	var best := 3.7 * 3.7
 	if GameState.units_container == null:
-		return false
+		return null
 	for unit: Node in GameState.units_container.get_children():
 		if str(unit.get("cave_kin_id")) not in ["deeproot_listener", "gloomcap_tender"] or unit.get("is_child") == true \
 				or unit.get("is_dead") == true or int(unit.get("faction_id")) != -1:
@@ -1495,6 +1498,11 @@ func _interact_deep_dweller(leader: Node3D) -> bool:
 		if d2 <= best:
 			best = d2
 			nearest = unit as Node3D
+	return nearest
+
+
+func _interact_deep_dweller(leader: Node3D) -> bool:
+	var nearest := _nearby_dweller(leader)
 	if nearest == null:
 		return false
 	FeralRecruitment.offer_food(GameState, nearest)

@@ -210,7 +210,7 @@ func grab(p, side: int) -> void:
 	if not _ready_on_foot(p) or holding(side):
 		return
 	var u: CharacterBody3D = p.leader_unit
-	if u.get_equipped_weapon_id() != "UNARMED" or (side == 0 and u.get_equipped_offhand_id() != "NONE"):
+	if (side == 1 and u.get_equipped_weapon_id() != "UNARMED") or (side == 0 and u.get_equipped_offhand_id() != "NONE"):
 		return
 	var solid: RefCounted = p._chieftain_combat.solid
 	if solid != null and solid.is_arm_active(side):
@@ -264,7 +264,7 @@ func _clear(p, point: Vector3) -> bool:
 
 func _pull(b, side: int, dt: float) -> void:
 	var g := grips[side]
-	if (not is_instance_valid(g.target) or b.unit.get_equipped_weapon_id() != "UNARMED"
+	if (not is_instance_valid(g.target) or (side == 1 and b.unit.get_equipped_weapon_id() != "UNARMED")
 			or (side == 0 and b.unit.get_equipped_offhand_id() != "NONE")):
 		release(side)
 		return

@@ -277,13 +277,12 @@ func _run() -> void:
 
 	pc._try_dash()
 	var dash_cd_after: float = float(pc._dash_cd)
-	pc._try_melee_cleave()
-	var atk_cd_after: float = float(pc._attack_cd)
+	var atk_cd_after: float = 0.48 * load("res://scripts/core/perk_system.gd").get_leader_attack_cd_mult(_state.factions[0])
 	pc._try_god_blessing()
 	var bless_cd_after: float = float(pc._blessing_cd)
 	_check(dash_cd_after < 1.5 and atk_cd_after < 0.43
 		and is_equal_approx(bless_cd_after, 16.0 * GameData.DAILY_INTERVAL_MULT * 0.65),
-		"Might perks reduce Leader Dash, Cleave, and Blessing cooldowns")
+		"Might perks reduce Leader Dash, attack, and Blessing cooldowns")
 
 	# 6. Kinship, warrior rank gates, and training from both Barracks and combat.
 	_state.factions[0]["skill_points"] = int(_state.factions[0]["skill_points"]) + 6

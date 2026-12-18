@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Stroke = preload("res://scripts/tools/verify_harness.gd")
 ## P11 campaign-clock playtest. Chieftain positions and cursor locations are staged.
 ## The player uses production interaction, construction, role, equipment and combat paths.
 
@@ -222,7 +224,7 @@ func _run() -> void:
 		var stamp := (float(day - 1) * 24.0 + float(_state.time_of_day)) * float(_state.day_length_seconds) / 24.0
 		if stamp >= _next_action:
 			_next_action = stamp + 4.0
-			_play_day(day)
+			await _play_day(day)
 			_measure_player("")
 		await process_frame
 	_measure_player("last_measured")
@@ -276,7 +278,7 @@ func _play_day(day: int) -> void:
 	if _opening == "combat" and not _combat_attempted and not _state.has_building(0, "CAMPFIRE"):
 		var hunting_xp: Dictionary = _state.factions[0]["xp_by_source"]
 		if float(hunting_xp.get("Hunted wildlife", 0.0)) <= 0.0 and _state.time_of_day < 9.5:
-			_hunt()
+			await _hunt()
 			return
 		_combat_attempted = true
 		print("OPENING_HUNT clock=%s earned_hunting_xp=%.1f" % [_clock(), float(hunting_xp.get("Hunted wildlife", 0.0))])
@@ -295,10 +297,10 @@ func _play_day(day: int) -> void:
 			huts += 1
 			minimum = huts
 		if _state.get_faction_buildings(0, kind, true).size() < minimum:
-			_build_or_supply(kind)
+			await _build_or_supply(kind)
 			return
 	if _opening == "guided" and not _state.has_building(0, "SHAMAN_SHACK", true):
-		_build_or_supply("SHAMAN_SHACK")
+		await _build_or_supply("SHAMAN_SHACK")
 		return
 	if not wanderers.is_empty() and bool(_state.factions[0].get("is_founded", false)) and PerkSystem.get_level(_state.factions[0]) >= 2:
 		var ready_feral: Node = null
@@ -313,7 +315,9 @@ func _play_day(day: int) -> void:
 	_grow_workforce(work, day)
 	if _opening == "guided" and not _state.tutorial_completed:
 		if not _state.tutorial_cleaved:
-			_player._try_melee_cleave()
+			_player.set_first_person(true)
+			await Stroke.thrust(self)
+			_player.set_first_person(false)
 		if not _state.tutorial_thrown:
 			_player._try_throw_javelin()
 		if not _state.tutorial_ordered:
@@ -329,7 +333,7 @@ func _play_day(day: int) -> void:
 		_visit_contact()
 		return
 	if day >= 2 and _state.time_of_day >= 7.0 and _state.time_of_day < 18.0:
-		_develop(work, members.size(), day)
+		await _develop(work, members.size(), day)
 
 
 func _grow_workforce(work: Array, day: int) -> void:
@@ -367,14 +371,14 @@ func _develop(work: Array, population: int, day: int) -> void:
 		_state.unlock_perk(0, "CALL_OF_THE_HEARTH")
 	var capacity: int = _state.get_housing_capacity(0)
 	if (population >= capacity - 2 or day >= 4 and capacity < 18) and capacity < _state.get_max_population_cap(0):
-		_build_or_supply("SLEEPING_HUT")
+		await _build_or_supply("SLEEPING_HUT")
 		return
 	if level >= PerkSystem.NOMAD_HIRE_LEVEL and _state.get_nomad_hires_remaining() > 0 \
 			and population < mini(capacity, _state.get_max_population_cap(0)) and float(res["food"]) > 100.0:
 		_state.hire_nomad_villager()
 	for kind: String in DEVELOPMENT_BUILDINGS:
 		if _state.is_building_unlocked(0, kind) and not _state.has_building(0, kind):
-			if _build_or_supply(kind):
+			if await _build_or_supply(kind):
 				return
 	if _state.has_building(0, "CRAFTING_PIT"):
 		var fc: Node = _state.faction_controllers[0]
@@ -390,7 +394,7 @@ func _develop(work: Array, population: int, day: int) -> void:
 	if float(res["food"]) < maxf(50.0, _state.get_daily_food_cost(0) * 2.0):
 		_harvest("food")
 	elif day <= 10 or int(_state.time_of_day * 12.0) % 6 == 0:
-		_hunt()
+		await _hunt()
 
 
 func _build_or_supply(kind: String) -> bool:
@@ -400,7 +404,7 @@ func _build_or_supply(kind: String) -> bool:
 		for key: String in costs:
 			if float(res.get(key, 0.0)) < float(costs[key]):
 				if key == "hide" or key == "bone":
-					return _hunt()
+					return await _hunt()
 				if key in ["wood", "stone", "flint", "food"]:
 					return _harvest(key)
 				return _sample(key)
@@ -503,7 +507,13 @@ func _hunt() -> bool:
 	var leader: Node3D = _state.get_faction_leader(0)
 	leader.look_at(Vector3(prey.global_position.x, leader.global_position.y, prey.global_position.z), Vector3.UP)
 	_player._update_camera(1.0 / 14.0)
-	_player._try_melee_cleave(false, _player.camera.unproject_position(prey.global_position))
+	_player.set_first_person(true)
+	var line: Vector3 = prey.projectile_hit_center() - _player.camera.global_position
+	_player.cam_yaw = rad_to_deg(atan2(-line.x, -line.z))
+	_player.fp_pitch = rad_to_deg(atan2(line.y, Vector2(line.x, line.z).length()))
+	_player._update_camera(0.0)
+	await Stroke.thrust(self)
+	_player.set_first_person(false)
 	return true
 
 

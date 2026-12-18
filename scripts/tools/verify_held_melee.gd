@@ -97,7 +97,7 @@ func _run() -> void:
 	if playing:
 		return
 	_key(KEY_F6)
-	_check(not pc.k0_enabled, "F6 selects classic")
+	_check(not pc.k0_enabled, "F6 selects physical melee")
 	_key(KEY_F7)
 	_check(leader.get_equipped_weapon_id() == "UNARMED", "F7 swaps to fists")
 	_key(KEY_F6)
@@ -178,7 +178,7 @@ func _reset() -> void:
 	pc._update_camera(0.0)
 	pc._refresh_look_hud()
 	legend.text = "%s    %s    F6 mode    F7 gear    F8 reset    Z view    J mouse" % [
-		"K0 · Hold + sweep left" if pc.k0_enabled else "Classic · Click", Data.WEAPON_DEFS[weapon].name]
+		"K0 · Hold + sweep left" if pc.k0_enabled else "Physical · Hold + steer", Data.WEAPON_DEFS[weapon].name]
 
 
 func _key(code: Key) -> void:
@@ -217,14 +217,13 @@ func _compare() -> void:
 	pc.k0_enabled = false
 	_reset()
 	await _steps(8)
-	_button(true)
-	_check(combat.windup and combat.held == null, label + " classic windup")
-	_button(false)
 	var start: float = target.hp
+	_button(true)
+	await _steps(8)
+	_check(combat.guarding and combat.held == null and not combat.windup, label + " physical arm")
+	_button(false)
 	await _steps(10)
-	await _capture(label + "-classic")
-	await _steps(28)
-	_check(target.hp < start, label + " classic release hit")
+	_check(target.hp == start and not combat.active(), label + " release without movement never hits")
 	pc.k0_enabled = true
 	_reset()
 	await _steps(6)

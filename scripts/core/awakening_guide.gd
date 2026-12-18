@@ -195,10 +195,10 @@ static func get_objective_target(state) -> Dictionary:
 				result["has_position"] = true
 			var interact_key: String = preferences.keybind_text("interact")
 			if result["gather_mode"] == "swing":
-				result["hint"] = "Swing [LMB] at the blazed tree or chalk-marked rock (%d/%d). Fists work; a club or spear is faster." % [
+				result["hint"] = "Swing [RMB] at the blazed tree or chalk-marked rock (%d/%d). Fists work; a club or spear is faster." % [
 					gathered, HARVEST_GOAL]
 			else:
-				result["hint"] = "Pick up loose sticks, stones or berries with [%s] (%d/%d), or swing [LMB] at the blazed tree." % [
+				result["hint"] = "Pick up loose sticks, stones or berries with [%s] (%d/%d), or swing [RMB] at the blazed tree." % [
 					interact_key, gathered, HARVEST_GOAL]
 		2:
 			result["position"] = _find_clear_build_spot(state, camp_pos, "CAMPFIRE")
@@ -310,7 +310,7 @@ static func get_objective_target(state) -> Dictionary:
 				else:
 					result["hint"] = "Open [C] Colony and assign your follower a role"
 			elif not bool(state.tutorial_cleaved):
-				result["hint"] = "Hold [LMB], flick the mouse, then release to punch or swing."
+				result["hint"] = "In mouse look, hold [RMB] and sweep to strike. Hold [LMB] to move the left arm."
 			elif not bool(state.tutorial_thrown):
 				var projectile := "a javelin" if is_instance_valid(pc) and pc.can_throw_javelin() else "a rock"
 				var throw_key: String = preferences.keybind_text("javelin")

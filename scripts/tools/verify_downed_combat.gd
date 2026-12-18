@@ -181,9 +181,14 @@ func _verify_finishers(leader: Node, enemy: Node, ally: Node) -> void:
 	player._update_camera(0.0)
 	_check(player._get_cleave_targets().has(enemy), "First-person cleave can target a prone hostile")
 	player._attack_cd = 0.0
-	player._try_melee_cleave()
+	var chest: Vector3 = enemy._skinned_trial.melee_zone_aim("Chest")
+	var line: Vector3 = chest - player.camera.global_position
+	player.cam_yaw = rad_to_deg(atan2(-line.x, -line.z))
+	player.fp_pitch = rad_to_deg(atan2(line.y, Vector2(line.x, line.z).length()))
+	player._update_camera(0.0)
+	await Harness.thrust(self)
 	_check(enemy.is_dead and not ally.is_dead and is_equal_approx(_combat_xp() - previous, 18.0),
-		"The normal cleave finishes the enemy and awards death XP once")
+		"The aimed thrust finishes the enemy and awards death XP once")
 	_hit(enemy, leader, "STONE_SPEAR", 30.0)
 	_check(is_equal_approx(_combat_xp() - previous, 18.0), "A corpse cannot award a duplicate kill")
 

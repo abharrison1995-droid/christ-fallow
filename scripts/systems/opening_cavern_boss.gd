@@ -24,7 +24,7 @@ const NODE_NAME := "BoneTooth"
 const DISPLAY_NAME := "Bone-Tooth"
 const DEN_SECTORS := ["Bone-Tooth's Den"]
 
-const MAX_HP := 160.0
+const MAX_HP := 180.0
 const MELEE_RANK := 3
 const NOTICE_RANGE := 12.0
 const WALK_SPEED := 2.6
@@ -485,7 +485,7 @@ static func _land_bash(cavern, unit: Node, data: Dictionary, leader: CharacterBo
 	var contact := {"point": leader.global_position + Vector3.UP * 1.1, "direction": direction}
 	if combat != null and combat.guarding:
 		data["last_bash"] = "GUARD_BREAK"
-		combat.end_guard()
+		combat.solid.release_all()
 		combat.spend(minf(float(combat.stamina), GUARD_BREAK_STAMINA))
 		combat.guard_impact_kind = "BREAK"
 		combat.guard_impact_age = 0.0

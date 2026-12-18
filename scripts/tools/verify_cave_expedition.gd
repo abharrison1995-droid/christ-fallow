@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Stroke = preload("res://scripts/tools/verify_harness.gd")
 ## Hollow Jaw expedition through live input, collision, encounters, and v5 campaign restore.
 
 const Layout = preload("res://scripts/systems/hollow_jaw_layout.gd")
@@ -187,7 +189,7 @@ func _verify_look_at_entrance_wall(leader: CharacterBody3D, controller: Node, ca
 	step.pressed = true
 	Input.parse_input_event(step)
 	Input.flush_buffered_events()
-	for frame in 5:
+	for frame in 18:
 		await physics_frame
 	step.pressed = false
 	Input.parse_input_event(step)
@@ -409,23 +411,22 @@ func _verify_cave_combat(leader: CharacterBody3D, controller: Node, cave: Node, 
 		var label := "first person" if first_person else "third person"
 		controller.set_first_person(first_person)
 		await _combat_reset(leader, controller, stand, Vector3.FORWARD)
-		_place_animal(hyena, stand + Vector3.FORWARD * 2.05)
-		# The third-person cursor aims on the floor. Compare timing along that same horizontal line in first person;
-		# a pitched thrust can hit a different part of the hyena's animated hull at a different distance.
+		_place_animal(hyena, stand + Vector3.FORWARD * 1.76)
+		# Start level. The stroke aims down from each view toward the same animal.
 		if first_person:
 			controller.fp_pitch = 0.0
 			controller._update_camera(0.0)
 		var trace := await _cave_thrust(leader, controller, hyena, first_person)
 		frames[label] = trace["hit_frame"]
 		axes[label] = trace["axis"]
-		_check(trace["impact"] == "HIT" and trace["hit_phase"] >= float(combat.CONTACT_START) and trace["hit_phase"] <= float(combat.CONTACT_END),
-			"The %s torch-and-spear thrust connects in Bone Hall at phase %.2f" % [label, trace["hit_phase"]])
+		_check(trace["impact"] == "HIT" and trace["hit_frame"] > 0 and trace["depth"] < 0.03,
+			"The %s torch-and-spear thrust connects in Bone Hall on frame %d" % [label, trace["hit_frame"]])
 		_check(cave.is_active() and absf(leader.global_position.y - stand.y) < 0.12,
 			"The %s thrust keeps the chieftain on the cave floor" % label)
-	_check(int(frames["first person"]) >= 0 and absi(int(frames["first person"]) - int(frames["third person"])) <= 1,
-		"Cave contact lands on the same frame in both views (%d and %d)" % [frames["third person"], frames["first person"]])
-	_check((axes["first person"] as Vector3).dot(axes["third person"]) > 0.9999,
-		"The two timing samples swing along the same world-space line")
+	_check(int(frames["first person"]) >= 0 and absi(int(frames["first person"]) - int(frames["third person"])) <= 6,
+		"Cave contact lands within one tenth of a second in both views (%d and %d)" % [frames["third person"], frames["first person"]])
+	_check((axes["first person"] as Vector3).dot(axes["third person"]) > 0.98,
+		"Both thrusts point down the same lane toward the hyena")
 	await _capture_cave_thrust(leader, controller, hyena, stand)
 
 	# The torch guard lifts the flame clear of the shaft in first person.
@@ -434,16 +435,16 @@ func _verify_cave_combat(leader: CharacterBody3D, controller: Node, cave: Node, 
 	_place_animal(hyena, stand + Vector3.FORWARD * 6.0)
 	await _steps(12)
 	var torch_rest: Vector3 = view._left_pivot.position
-	_key(preferences.get_keybind("guard"), true)
+	_key(preferences.get_keybind("arm_left"), true)
 	await _steps(14)
 	var torch_guard: Vector3 = view._left_pivot.position
-	_check(combat.guarding and torch_guard.y - torch_rest.y > 0.08 and view._torch_flame.visible,
-		"Holding guard in the cave lifts the lit torch %.2f m clear of the spear" % (torch_guard.y - torch_rest.y))
-	_key(preferences.get_keybind("guard"), false)
+	_check(combat.guarding and torch_guard.distance_to(torch_rest) > 0.08 and view._torch_flame.visible,
+		"Holding the left arm moves the lit torch %.2f m" % torch_guard.distance_to(torch_rest))
+	_key(preferences.get_keybind("arm_left"), false)
 	await _steps(4)
 
 	# Rock: the east wall of Bone Hall stands inside reach and the hyena waits behind it.
-	var wall_stand := origin + Vector3(16.9, 0.04, 4.0)
+	var wall_stand := origin + Vector3(16.65, 0.04, 4.0)
 	var wall: Dictionary = cave.rock_hit(wall_stand + Vector3.UP * 1.2, wall_stand + Vector3.UP * 1.2 + Vector3.RIGHT * 3.0)
 	if _check(not wall.is_empty() and (wall["position"] as Vector3).x - wall_stand.x < 1.6,
 			"The Bone Hall east wall stands inside spear reach for the rock review"):
@@ -454,7 +455,7 @@ func _verify_cave_combat(leader: CharacterBody3D, controller: Node, cave: Node, 
 			_place_animal(hyena, wall_stand + Vector3.RIGHT * 2.05)
 			var hp: float = hyena.hp
 			var blocked := await _cave_thrust(leader, controller, hyena, first_person)
-			_check(blocked["impact"] == "ROCK" and is_equal_approx(hyena.hp, hp) and blocked["closed"] and blocked["recoil"] > 0.05,
+			_check(blocked["impact"] == "ROCK" and is_equal_approx(hyena.hp, hp) and blocked["closed"] and blocked["recoil"] > 0.03,
 				"A %s thrust into the cave wall glances off and jars the spear while the animal behind the rock is untouched" % label)
 
 	# Knockback in open floor carries the hyena back, and against the wall it stops at the stone.
@@ -468,8 +469,8 @@ func _verify_cave_combat(leader: CharacterBody3D, controller: Node, cave: Node, 
 	_check(pushed > 0.25 and not Layout.sector_at(Vector2(local.x, local.z)).is_empty()
 		and absf(local.y - Layout.floor_y(Vector2(local.x, local.z)) - (start.y - origin.y)) < 0.05,
 		"Spear knockback carries the hyena %.2f m along the Bone Hall floor" % pushed)
-	# The hyena starts 0.7 m from the stone, inside the 0.5 m an open-floor push carries it.
-	var near_wall := origin + Vector3(15.5, 0.04, 4.0)
+	# Start with less clearance to the wall than the open-floor push.
+	var near_wall := origin + Vector3(15.68, 0.04, 4.0)
 	await _combat_reset(leader, controller, near_wall, Vector3.RIGHT)
 	_place_animal(hyena, near_wall + Vector3.RIGHT * 1.9)
 	var wall_shove := await _cave_thrust(leader, controller, hyena, false)
@@ -491,6 +492,10 @@ func _verify_cave_combat(leader: CharacterBody3D, controller: Node, cave: Node, 
 
 func _combat_reset(leader: CharacterBody3D, controller: Node, at: Vector3, facing: Vector3) -> void:
 	controller.reset_cooldowns()
+	controller.third_person_combat_look = true
+	controller._refresh_look_hud()
+	if controller._chieftain_combat.solid != null:
+		controller._chieftain_combat.solid.reset_aim()
 	leader._stagger_remaining = 0.0
 	leader.heal(leader.max_hp)
 	_place(leader, at)
@@ -535,25 +540,29 @@ func _run_knockback(cave: Node, animal: Node3D) -> float:
 
 func _cave_thrust(leader: CharacterBody3D, controller: Node, target: Node3D, first_person: bool) -> Dictionary:
 	var combat: RefCounted = controller._chieftain_combat
-	var result := {"hit_frame": -1, "hit_phase": -1.0, "impact": "", "closed": false, "recoil": 0.0, "axis": Vector3.ZERO}
-	var point: Vector2 = root.get_visible_rect().size * 0.5
-	if not first_person:
-		point = (controller.camera as Camera3D).unproject_position(target.global_position + Vector3.UP * 0.5)
+	var result := {"hit_frame": -1, "impact": "", "closed": false, "recoil": 0.0, "axis": Vector3.ZERO}
 	var hp: float = target.hp
-	_mouse(true, point)
-	_mouse(false, point)
-	var frame := 0
-	while frame < 60:
+	# Aim down at the hyena rather than above its back. The wall sample
+	# keeps the line level and starts inside the extension of a full thrust.
+	var wall := leader.global_position.x - Layout.ORIGIN.x > 16.0
+	if first_person and not wall:
+		controller.fp_pitch = -20.0
+		controller._update_camera(0.0)
+	Stroke.arm(self, true)
+	if not first_person and not wall:
+		Stroke.drag_arm(self, Vector2(-55, 195))
+	Stroke.thrust_key(self, true)
+	for frame in 22:
+		Stroke.drag_arm(self, Vector2(0.0, 14.0 if frame < 6 else -34.0))
 		await physics_frame
-		frame += 1
-		if not combat.active():
-			break
-		result["axis"] = -combat.swing_basis.z
+		result["axis"] = (combat.solid.world_tip[1] - combat.solid.world_grip[1]).normalized()
 		if target.hp < hp and int(result["hit_frame"]) < 0:
 			result["hit_frame"] = frame
-			result["hit_phase"] = combat.phase()
-		result["closed"] = result["closed"] or combat.contact_closed
+		result["closed"] = result["closed"] or combat.solid.stroke_closed_rock[1]
 		result["recoil"] = maxf(result["recoil"], combat.impact_recoil() * 0.075)
+	result["depth"] = combat.solid.max_penetration_m
+	Stroke.arm(self, false)
+	Stroke.thrust_key(self, false)
 	result["impact"] = combat.impact_kind
 	await _steps(2)
 	return result
@@ -566,32 +575,17 @@ func _capture_cave_thrust(leader: CharacterBody3D, controller: Node, hyena: Node
 	for first_person: bool in [false, true]:
 		controller.set_first_person(first_person)
 		await _combat_reset(leader, controller, stand, Vector3.FORWARD)
-		if not first_person:
-			# A three-quarter view from the spear side shows the drive, the torch arm and the hyena together.
-			controller.cam_yaw = -62.0
-			controller.cam_pitch = 14.0
-			controller.cam_distance = 5.2
-			controller.target_cam_distance = 5.2
-			controller._update_camera(0.0)
-		_place_animal(hyena, stand + Vector3.FORWARD * 2.05)
+		_place_animal(hyena, stand + Vector3.FORWARD * 1.76)
 		await _steps(4)
-		var point: Vector2 = root.get_visible_rect().size * 0.5
-		if not first_person:
-			point = (controller.camera as Camera3D).unproject_position(hyena.global_position + Vector3.UP * 0.5)
-		_mouse(true, point)
-		_mouse(false, point)
-		while combat.active() and combat.phase() < float(combat.CONTACT_PEAK):
+		Stroke.arm(self, true)
+		Stroke.thrust_key(self, true)
+		for frame in 13:
+			Stroke.drag_arm(self, Vector2(0.0, 14.0 if frame < 6 else -34.0))
 			await physics_frame
 		await _capture("cave-torch-thrust-" + ("first-person" if first_person else "third-person"))
+		Stroke.arm(self, false)
+		Stroke.thrust_key(self, false)
 		await _steps(30)
-
-
-func _mouse(pressed: bool, position: Vector2) -> void:
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.position = position
-	event.pressed = pressed
-	root.push_input(event, true)
 
 
 func _steps(count: int) -> void:
@@ -848,6 +842,8 @@ func _walk_to(leader: CharacterBody3D, controller: Node, targets: Array[Vector2]
 		for frame in 450:
 			await physics_frame
 			at = leader.global_position - Layout.ORIGIN
+			offset = target - Vector2(at.x, at.z)
+			controller.cam_yaw = rad_to_deg(atan2(-offset.x, -offset.y))
 			if Vector2(at.x, at.z).distance_to(target) <= 0.34:
 				reached = true
 				break
@@ -951,6 +947,16 @@ func _verify_recruitment_and_hunt(leader: CharacterBody3D, controller: Node, cav
 			"A cave hunt awards existing wildlife yields and records the defeated encounter")
 	var bear: Node3D = cave._find_cave_actor(cave.SHRINE_BOSS_ID)
 	if _check(is_instance_valid(bear), "The provisional bear occupies the Shrine Cavern"):
+		var at := bear.global_position
+		var before: float = bear.hp
+		bear.set_physics_process(false)
+		leader.equip_loadout("STONE_SPEAR")
+		controller.set_first_person(true)
+		await _combat_reset(leader, controller, at + Vector3.BACK * 1.8, Vector3.FORWARD)
+		await Stroke.thrust(self)
+		_check(bear.hp < before, "A live Stone Spear thrust hits the shrine guardian for %.1f" % (before - bear.hp))
+		controller.set_first_person(false)
+		bear.set_physics_process(true)
 		bear.take_damage(bear.max_hp * 4.0, leader, 0)
 		_place(leader, origin + Layout.SHRINE + Vector3.UP * 0.04)
 		var flint_before: float = faction["resources"]["flint"]

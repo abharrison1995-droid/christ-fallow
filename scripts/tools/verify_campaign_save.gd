@@ -1051,9 +1051,11 @@ func _check_leader_damage() -> void:
 	_state.factions[0]["patron_god"] = GameData.PatronGod.SOL_KAR
 	_state.time_of_day = 12.0
 	player._attack_cd = 0.0
-	player._try_melee_cleave()
+	var damage: float = player._melee_base_damage()
+	_check(is_equal_approx(damage, 30.0), "Daylight boosts the base damage before physical force")
+	load("res://scripts/entities/unit_combat_ai.gd").apply_melee_damage(leader, target, damage, 0, player._fighter_weapon(), false, 0.0)
 	_check(is_equal_approx(float(target.hp), 74.5) and not target.is_dead,
-		"Daylight cleave applies 30 raw and 25.5 after armor and leaves a living target")
+		"Daylight melee at unit force applies 30 raw and 25.5 after armor and leaves a living target")
 
 	_state.factions[0]["patron_god"] = GameData.PatronGod.VALK_TOR
 	player._javelin_cd = 0.0

@@ -678,6 +678,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		kb.y = 0.0
 		if kb.length_squared() > 0.001:
 			var kb_str := 2.4 if is_boss else 5.5
+			if weapon.has("physical_knockback_speed"):
+				kb_str = minf(float(weapon.physical_knockback_speed), 3.5 if is_boss else 8.0)
 			if GameState.factions.has(attacker_faction) and Data.patron_of(GameState.factions[attacker_faction]) == GameData.PatronGod.VALK_TOR:
 				var atk_is_spear := false
 				if attacker.get("is_leader") == true:

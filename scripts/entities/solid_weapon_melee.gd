@@ -1,10 +1,11 @@
 extends RefCounted
-## K1b solid physical weapon controller for the Chieftain's fists and Stone Spear.
+## Held physical weapons and fists for the local Chieftain.
 ## LMB drives the left arm, RMB drives the right arm, both together take a two-hand grip on the
 ## Stone Spear, and holding the Thrust binding (default T) locks onto a straight thrust line.
 ## Contact runs against Jolt world/cave rock (from either side), offhand shield boxes, and body
 ## surface zones with zero pass-through (< 3 cm depth). Hit strength comes from real head momentum.
 
+const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const NpcDuelAI = preload("res://scripts/entities/npc_duel_ai.gd")
 const MountedCombat = preload("res://scripts/entities/mounted_combat.gd")
@@ -36,6 +37,7 @@ const WALL_NORMAL_Y := 0.65
 var arm_active: Array[bool] = [false, false]
 var thrust_held := false
 var two_handed := false
+var offhand_free := true
 var weapon_id := "UNARMED"
 
 ## Persistent aim angles in the camera frame (never reset on release).
@@ -161,9 +163,13 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 		set_weapon(current_weapon_id)
 	if arm_active[side] == pressed:
 		return
+	var was_joined := two_handed
 	arm_active[side] = pressed
 	var spec := WeaponGeometry.spec_for(weapon_id)
-	two_handed = arm_active[0] and arm_active[1] and bool(spec["supports_two_hand"])
+	two_handed = arm_active[0] and arm_active[1] and offhand_free and bool(spec["supports_two_hand"])
+	if was_joined and not two_handed:
+		# A hand changing grip is a placement, never an impact.
+		world_ready[1 - side] = false
 	if pressed:
 		_reset_stroke(side)
 		world_ready[side] = false
@@ -282,7 +288,7 @@ func primary_side() -> int:
 
 
 func active_weapon_for_side(side: int) -> String:
-	if two_handed:
+	if two_handed or (offhand_free and WeaponGeometry.heavy_haft(weapon_id)):
 		return weapon_id
 	if side == 1:
 		return weapon_id
@@ -347,14 +353,15 @@ func _ensure_jolt_body(p, active_id: String) -> void:
 
 func advance(p, c, delta: float) -> void:
 	c.blade.clear()
-	if not is_instance_valid(p.leader_unit) or not is_instance_valid(p.camera):
+	if not is_instance_valid(p.leader_unit) or (p.is_first_person and not is_instance_valid(p.camera)):
 		return
 	var current_id: String = p.leader_unit.get_equipped_weapon_id()
 	if current_id.is_empty():
 		current_id = "UNARMED"
 	set_weapon(current_id)
 	var active_spec := WeaponGeometry.spec_for(weapon_id)
-	two_handed = arm_active[0] and arm_active[1] and bool(active_spec["supports_two_hand"])
+	offhand_free = p.leader_unit.get_equipped_offhand_id() == "NONE"
+	two_handed = arm_active[0] and arm_active[1] and offhand_free and bool(active_spec["supports_two_hand"])
 
 	# Keep combat facing aligned with the camera heading in BOTH 1st and 3rd person (K0 fix #4).
 	if p.is_first_person:
@@ -533,8 +540,11 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 
 	var prev_grip := world_grip[side]
 	var prev_tip := world_tip[side]
-	var prev_tip_loc := tip_local[side]
-	var prev_hand_loc := hand_local[side]
+	# Contact may translate the whole shaft back to a surface. Its correction
+	# must never become attack velocity on the following frame.
+	var previous_pose := _pose_at_angles(side, spec, is_fp, cur_yaw[side], cur_pitch[side], cur_depth[side])
+	var prev_tip_loc: Vector3 = previous_pose["tip"]
+	var prev_hand_loc: Vector3 = previous_pose["hand"]
 	prev_world_grip[side] = prev_grip
 	prev_world_tip[side] = prev_tip
 
@@ -542,12 +552,14 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	# tired arms slow down, level scaling adds bounded strength, and swings follow a true full-reach arc.
 	var stamina_ratio := clampf(c.stamina / 100.0, 0.25, 1.0)
 	var grip_speed_mult := float(spec["two_hand_speed_mult"]) if two_handed else 1.0
+	if WeaponGeometry.heavy_haft(eff_id) and not two_handed:
+		grip_speed_mult *= 0.68
 	var thrust_mult := float(spec["thrust_speed_mult"]) if thrust_held else 1.0
 	var rate_scale := speed_level_mult * grip_speed_mult * thrust_mult * lerpf(0.66, 1.0, stamina_ratio)
 	var ang_cap := float(spec["arm_speed_cap"]) * rate_scale
 	var ang_accel := (float(spec["accel_rate"]) / maxf(tip_len, 0.42)) * rate_scale
 	var depth_cap := float(spec["hand_speed_cap"]) * 0.72 * rate_scale
-	var depth_accel := float(spec["accel_rate"]) * rate_scale
+	var depth_accel := float(spec["accel_rate"]) * rate_scale * (2.4 if thrust_held else 1.0)
 
 	var dyaw := aim_yaw[side] - cur_yaw[side]
 	var dpitch := aim_pitch[side] - cur_pitch[side]
@@ -579,7 +591,13 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	var next_grip := origin + basis * proposed_hand_local
 	var next_tip := origin + basis * proposed_tip_local
 	var head_speed := tip_vel_local[side].length()
+	# A withdrawal chambers the weapon. Only an advancing thrust can hit.
+	if thrust_held:
+		head_speed = maxf(0.0, tip_vel_local[side].dot(next_pose["dir"]))
 	stroke_speed[side] = head_speed
+	if not GameState.tutorial_cleaved and head_speed >= float(spec["min_speed"]):
+		GameState.tutorial_cleaved = true
+		p._notify_tutorial_progress()
 	last_aim_world = origin + basis * tip_goal
 
 	# If a wall/rock previously closed this stroke, require pulling clear before striking again.
@@ -662,9 +680,13 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 		if stopped_body_dir.is_normalized():
 			cur_yaw[side] = clampf(atan2(stopped_body_dir.x, -stopped_body_dir.z), -YAW_LIMIT, YAW_LIMIT)
 			cur_pitch[side] = clampf(asin(clampf(stopped_body_dir.y, -0.95, 0.95)), PITCH_MIN, PITCH_MAX)
-		vel_yaw[side] *= -0.15
-		vel_pitch[side] *= -0.15
-		vel_depth[side] = minf(0.0, vel_depth[side])
+		# Resolve the hand at the surface while the motor continues along its
+		# requested arc. This lets a resting blade slide free without a snap.
+		cur_depth[side] = next_depth
+		if head_speed >= float(spec["min_speed"]):
+			vel_yaw[side] *= -0.15
+			vel_pitch[side] *= -0.15
+			vel_depth[side] = minf(0.0, vel_depth[side])
 		world_grip[side] = clamped_grip
 		world_tip[side] = clamped_tip
 		world_butt[side] = clamped_grip - seg_dir * butt_len
@@ -1061,6 +1083,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 			return
 
 	var base_def: Dictionary = GameData.WEAPON_DEFS.get(eff_id, GameData.WEAPON_DEFS["UNARMED"]).duplicate()
+	BossMechanics.receive_melee(target, impact)
 	var force: float = float(impact["force"])
 	var kb_speed: float = float(impact["knockback"])
 	var stagger_sec: float = float(impact["stagger"])

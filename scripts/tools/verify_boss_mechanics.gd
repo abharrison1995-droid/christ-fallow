@@ -161,11 +161,11 @@ func _valley() -> void:
 	game.player_controller.cam_yaw = 0.0
 	await _frames(3)
 	if _check(Boss.begin(leviathan, leader, "rock"), "The ranged test can repeat from the shield position"):
-		var guard: Key = prefs.get_keybind("guard")
+		var guard: Key = prefs.get_keybind("arm_left")
 		_key(guard, true)
 		await _step_move(leviathan, leader, 94)
 		var combat: RefCounted = game.player_controller._chieftain_combat
-		_check(combat.guard_impact_kind in ["GUARD", "PARRY"], "Holding the live guard key blocks the incoming projectile")
+		_check(combat.guard_impact_kind in ["GUARD", "PARRY"], "Holding the shield arm blocks the incoming projectile")
 		_key(guard, false)
 	_press(prefs.get_keybind("pov_toggle"))
 	Boss.stop(leviathan)

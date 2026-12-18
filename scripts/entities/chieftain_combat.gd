@@ -1,5 +1,5 @@
 extends RefCounted
-## Chieftain input, exertion and the swept melee weapon trajectory.
+## Chieftain exertion, feedback and interception. The timed attack clock is for saddles and plunges.
 
 enum Strike { THRUST, SIDE, OVERHEAD, RISING }
 
@@ -9,15 +9,12 @@ const MAX_STAMINA := 100.0
 const DASH_COST := 26.0
 const SPRINT_DRAIN := 18.0
 const SPRINT_MIN := 6.0
-const GUARD_DRAIN := 10.0
 const GUARD_COST := 8.0
 const PARRY_COST := 12.0
 const PARRY_TIME := 0.16
 const REGEN_RATE := 24.0
 const REGEN_DELAY := 0.70
 const FLICK_PIXELS := 18.0
-const FLICK_IDLE := 0.066
-const WINDUP_LIMIT := 0.80
 ## One swing timeline shared by hit detection, the first-person arms and the world rig, in fractions of the swing.
 ## Commit draws the weapon back and drives it out, contact peaks at full extension, and recovery returns to guard.
 const CONTACT_START := 0.20
@@ -38,10 +35,10 @@ var recovery_scale := 1.0
 var held: RefCounted
 var solid: RefCounted
 var windup := false
-var guarding := false
+var guarding: bool:
+	get:
+		return solid != null and solid.any_active()
 var guard_age := 0.0
-var guard_aim := Vector2.ZERO
-var guard_basis := Basis.IDENTITY
 var strike := Strike.THRUST
 var side := 1.0
 var force := 0.0
@@ -67,7 +64,6 @@ var hitstop_remaining := 0.0
 
 var _regen_remaining := 0.0
 var _windup_age := 0.0
-var _motion_idle := 0.0
 var _drag := Vector2.ZERO
 var _sample_motion := Vector2.ZERO
 var _peak_speed := 0.0
@@ -91,7 +87,6 @@ func reset() -> void:
 
 func cancel() -> void:
 	windup = false
-	end_guard()
 	finish_swing()
 
 
@@ -115,7 +110,6 @@ func begin_windup(facing: Basis) -> void:
 	_windup_age = 0.0
 	_drag = Vector2.ZERO
 	_sample_motion = Vector2.ZERO
-	_motion_idle = 0.0
 	_peak_speed = 0.0
 
 
@@ -123,25 +117,19 @@ func move_mouse(relative: Vector2) -> void:
 	if windup:
 		_drag = (_drag + relative).limit_length(100.0)
 		_sample_motion += relative
-	elif guarding:
-		guard_aim = (guard_aim + relative / 56.0).limit_length()
 
 
 func windup_gesture() -> Vector2:
 	return _drag / 100.0
 
 
-func advance_windup(delta: float) -> bool:
+func advance_windup(delta: float) -> void:
 	_windup_age += delta
 	_sample_delta = maxf(delta, 0.008)
 	var motion := _sample_motion.length()
 	if motion >= 0.5:
 		_peak_speed = maxf(_peak_speed, motion / _sample_delta)
-		_motion_idle = 0.0
-	else:
-		_motion_idle += delta
 	_sample_motion = Vector2.ZERO
-	return _windup_age >= WINDUP_LIMIT or (_drag.length() >= FLICK_PIXELS and _motion_idle >= FLICK_IDLE)
 
 
 func release(definition: Dictionary, base_damage: float) -> void:
@@ -307,44 +295,39 @@ func sample_blade(origin: Vector3, t: float) -> PackedVector3Array:
 	return PackedVector3Array([origin + direction * 0.26, origin + direction * extension])
 
 
-func begin_guard(facing: Basis) -> bool:
-	if stamina < GUARD_COST:
-		return false
-	guarding = true
-	guard_age = 0.0
-	guard_aim = Vector2.ZERO
-	guard_basis = facing
-	return true
+## Incoming bites and authored boss attacks have a contact point but no tracked blade.
+## Test the incoming segment against the live hands and weapon in world space.
+func intercept(from: Vector3, point: Vector3, shield: Dictionary) -> String:
+	if not guarding:
+		return ""
+	for side in [1, 0]:
+		if not solid.is_arm_active(side) or not solid.world_ready[side]:
+			continue
+		var armed: bool = solid.active_weapon_for_side(side) != "UNARMED"
+		var blocking: bool = side == 0 and shield.get("kind") == "SHIELD"
+		var radius := 0.39 if blocking else (0.16 if armed else 0.22)
+		var grip: Vector3 = solid.world_grip[side]
+		var shoulder := point + Vector3.UP * 0.14
+		var start: Vector3 = solid.world_butt[side] if armed else grip.lerp(shoulder, 0.48)
+		var end: Vector3 = solid.world_tip[side]
+		var pair := Geometry3D.get_closest_points_between_segments(start, end, from, point)
+		if pair[0].distance_squared_to(pair[1]) <= radius * radius:
+			return "SHIELD" if blocking else ("WEAPON" if armed else "ARM")
+	return ""
 
 
-func end_guard() -> void:
-	guarding = false
-	guard_aim = Vector2.ZERO
-
-
-func advance_guard(delta: float) -> void:
-	guard_age += delta
-	if not spend(GUARD_DRAIN * delta):
-		end_guard()
-
-
-func guard_direction() -> Vector3:
-	var offset := deg_to_rad(guard_aim.x * -56.0)
-	var lift := deg_to_rad(guard_aim.y * -42.0)
-	return guard_basis * Vector3.FORWARD.rotated(Vector3.RIGHT, lift).rotated(Vector3.UP, offset)
-
-
-func defend(direction: Vector3, unarmed: bool = false, shield: Dictionary = {}) -> float:
-	if not guarding or direction.normalized().dot(guard_direction()) < 0.67:
+func defend(surface: String, shield: Dictionary) -> float:
+	if surface.is_empty():
 		return 1.0
-	if not unarmed and guard_age <= PARRY_TIME + float(shield.get("parry_chance", 0.0)) and spend(PARRY_COST):
-		end_guard()
+	if surface != "SHIELD":
+		shield = {}
+	if surface != "ARM" and guard_age <= PARRY_TIME + float(shield.get("parry_chance", 0.0)) and spend(PARRY_COST):
 		guard_impact_kind = "PARRY"
 		guard_impact_age = 0.0
 		return 0.0
 	if spend(GUARD_COST * float(shield.get("block_cost_mult", 1.0))):
 		guard_impact_kind = "GUARD"
 		guard_impact_age = 0.0
-		return 0.68 if unarmed else 0.35
-	end_guard()
+		return 0.68 if surface == "ARM" else 0.35
+	solid.release_all()
 	return 1.0

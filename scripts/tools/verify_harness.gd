@@ -59,3 +59,36 @@ static func steady_reaction_target(unit: Node, base_hp: float = 100.0, base_mele
 	unit._stagger_remaining = 0.0
 	unit._pinned_remaining = 0.0
 	unit._stun_immunity_remaining = 1000.0
+
+## Real held input, including chambering before the drive. Callers own placement and aim.
+static func arm(tree: SceneTree, pressed: bool, side := MOUSE_BUTTON_RIGHT) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = side
+	event.pressed = pressed
+	event.position = tree.root.get_visible_rect().get_center()
+	tree.root.push_input(event, true)
+
+
+static func drag_arm(tree: SceneTree, delta: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.relative = delta
+	event.screen_relative = delta
+	event.position = tree.root.get_visible_rect().get_center()
+	tree.root.push_input(event, true)
+
+
+static func thrust_key(tree: SceneTree, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = tree.root.get_node("Preferences").get_keybind("thrust")
+	event.pressed = pressed
+	tree.root.push_input(event, true)
+
+
+static func thrust(tree: SceneTree) -> void:
+	arm(tree, true)
+	thrust_key(tree, true)
+	for frame in 20:
+		drag_arm(tree, Vector2(0.0, 14.0 if frame < 6 else -34.0))
+		await tree.physics_frame
+	arm(tree, false)
+	thrust_key(tree, false)

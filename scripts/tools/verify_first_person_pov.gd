@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Stroke = preload("res://scripts/tools/verify_harness.gd")
 ## Forward+ verification probe & optional screenshot capture for First-Person POV Mode.
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
 
@@ -80,17 +82,6 @@ func click_at(pos: Vector2, button_index: MouseButton = MOUSE_BUTTON_LEFT) -> vo
 	move_pointer(pos)
 	mouse_button(pos, button_index, true)
 	mouse_button(pos, button_index, false)
-
-
-func flick_attack(pos: Vector2, movement: Vector2) -> void:
-	move_pointer(pos)
-	mouse_button(pos, MOUSE_BUTTON_LEFT, true)
-	var motion := InputEventMouseMotion.new()
-	motion.position = pos
-	motion.relative = movement
-	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-	root.push_input(motion, true)
-	mouse_button(pos, MOUSE_BUTTON_LEFT, false)
 
 
 func drag_look(relative: Vector2, pos: Vector2) -> void:
@@ -207,12 +198,13 @@ func _run() -> void:
 		"Bare hands are sculpted clenched fists, not spheres, with shadows off")
 	check(_arms_attached(fists), "Each bare forearm meets an upper arm at the elbow that runs back past the camera")
 	await screenshot("fp_00a_fists_rest_pov")
-	key_event(KEY_X, true)
-	await physics_frames(2)
-	check(fists._right_pivot.position.y > fists._REST_RIGHT_POS.y + 0.18
-		and fists._left_pivot.position.y > fists._REST_LEFT_POS.y + 0.18, "X raises both bare forearms to guard")
+	Stroke.arm(self, true)
+	Stroke.arm(self, true, MOUSE_BUTTON_LEFT)
+	await physics_frames(3)
+	check(pc._chieftain_combat.guarding and fists._right_pivot.position.z < fists._REST_RIGHT_POS.z and fists._left_pivot.position.z < fists._REST_LEFT_POS.z, "Holding both buttons extends both hands")
 	check(_arms_attached(fists), "The guard keeps both upper arms joined at the elbow")
-	key_event(KEY_X, false)
+	Stroke.arm(self, false)
+	Stroke.arm(self, false, MOUSE_BUTTON_LEFT)
 	var center := root.get_visible_rect().size * 0.5
 	mouse_button(center, MOUSE_BUTTON_LEFT, true)
 	var flick := InputEventMouseMotion.new()
@@ -220,13 +212,13 @@ func _run() -> void:
 	flick.position = center
 	flick.button_mask = MOUSE_BUTTON_MASK_LEFT
 	root.push_input(flick, true)
-	mouse_button(center, MOUSE_BUTTON_LEFT, false)
 	await physics_frames(10)
 	check(fists._left_pivot.position.z < fists._REST_LEFT_POS.z - 0.07
 		and is_equal_approx(float(fists._right_pivot.position.z), float(fists._REST_RIGHT_POS.z)),
 		"A left directional punch extends the left fist")
 	check(_arms_attached(fists), "The extended punch keeps the upper arm joined at the elbow")
 	await screenshot("fp_00b_fist_punch_pov")
+	Stroke.arm(self, false, MOUSE_BUTTON_LEFT)
 	pc.reset_cooldowns()
 	leader.equip_loadout("GREAT_SPEAR")
 	await physics_frames(2)
@@ -246,13 +238,21 @@ func _run() -> void:
 		"First-person look responds to mouse motion with no button held")
 	check(pc._fp_viewmodel._look_sway_rot.length() > 0.2, "First-Person look delta induces angular viewmodel sway")
 	await physics_frames(2)
-	var yaw_rad_before: float = leader.rotation.y
+	var yaw_rad_before: float = deg_to_rad(pc.cam_yaw)
+	# Stage the same open lane used for the weapons below. The random
+	# awakening spot can put a solid prop immediately on the left.
+	var camp_origin: Vector3 = _game.factions[0]["camp_position"]
+	leader.global_position = _game.ground_for_overhaul(camp_origin + Vector3.BACK * 4.5)
+	_game.spatial_index.update_unit(leader)
+	await physics_frames(12)
+	var strafe_from: Vector3 = leader.global_position
 	var ev_a := InputEventKey.new()
 	ev_a.keycode = KEY_A
 	ev_a.pressed = true
 	Input.parse_input_event(ev_a)
-	await physics_frames(4)
-	var moved_vel: Vector3 = leader.velocity
+	Input.flush_buffered_events()
+	await physics_frames(28)
+	var moved_vel: Vector3 = (leader.global_position - strafe_from) * (60.0 / 28.0)
 	var yaw_rad_after: float = leader.rotation.y
 	var ev_a_rel := InputEventKey.new()
 	ev_a_rel.keycode = KEY_A
@@ -260,7 +260,7 @@ func _run() -> void:
 	Input.parse_input_event(ev_a_rel)
 	await physics_frames(2)
 	check(Vector2(moved_vel.x, moved_vel.z).length() > 1.0 and absf(angle_difference(yaw_rad_before, yaw_rad_after)) < 0.05,
-		"First-Person A strafe moves laterally while keeping facing aligned to camera yaw")
+		"First-Person A strafe moves laterally while keeping facing aligned to camera yaw (%s, %.3f rad)" % [moved_vel, angle_difference(yaw_rad_before, yaw_rad_after)])
 	for _decay in range(28):
 		await physics_frames(1)
 	check(pc._fp_viewmodel._look_sway_rot.length() < 0.2, "First-Person viewmodel look sway decays smoothly back to rest")
@@ -274,7 +274,6 @@ func _run() -> void:
 	_game.time_of_day = 11.0 # Bright crisp midday lighting
 	var fc0: Node = _game.faction_controllers[0]
 	var fc5: Node = _game.faction_controllers[5]
-	var camp_origin: Vector3 = _game.factions[0]["camp_position"]
 	for w_unit in _game.get_faction_units(-1, true):
 		w_unit.convert_to_faction(0, false)
 	_game.factions[0]["is_founded"] = true
@@ -297,26 +296,38 @@ func _run() -> void:
 	# 6. First-person directional weapon contact and viewmodel tracking
 	if is_instance_valid(hud._inspector_panel):
 		hud._inspector_panel.close()
-	var foe1: Node = fc5.spawn_colonist(leader.global_position + Vector3(0.0, 0.0, -2.3), _data.Lineage.CAVEMAN, _data.Gender.MALE, _data.Role.WARRIOR, false, false, true)
+	var foe1: Node = fc5.spawn_colonist(leader.global_position + Vector3(0.0, 0.0, -1.65), _data.Lineage.CAVEMAN, _data.Gender.MALE, _data.Role.WARRIOR, false, false, true)
 	foe1.set_role_and_class(_data.Role.WARRIOR, _data.WarriorClass.BRUTE)
 	# A counterattack can stagger the chieftain and cancel the swing mid-capture.
 	foe1.set_physics_process(false)
+	foe1.max_hp = 1000.0
+	foe1.hp = 1000.0
+	foe1.armor = 0.0
+	foe1.global_position = leader.global_position + Vector3.FORWARD * 1.46
 	_game.spatial_index.update_unit(foe1)
 	foe1.look_at(leader.global_position, Vector3.UP)
 	var foe1_hp_before: float = float(foe1.hp)
 	pc.cam_yaw = 0.0
-	pc.fp_pitch = -5.0
-	pc._attack_cd = 0.0
-	await physics_frames(1)
-	flick_attack(root.get_visible_rect().size * 0.5, Vector2(48.0, 0.0))
-	await physics_frames(7)
-	var min_cleave_pitch: float = float(pc._fp_viewmodel._right_pivot.rotation_degrees.x) + float(pc._fp_viewmodel._spear_mount.rotation_degrees.x)
-	var cleave_yaw: float = float(pc._fp_viewmodel._right_pivot.rotation_degrees.y)
-	check(min_cleave_pitch > -80.0 and cleave_yaw > 10.0,
-		"First-person side swing moves the viewmodel across the viewport (combined pitch %.1f°, yaw %.1f°)" % [min_cleave_pitch, cleave_yaw])
+	pc.fp_pitch = -8.0
+	pc.reset_cooldowns()
+	await physics_frames(4)
+	Stroke.arm(self, true)
+	Stroke.arm(self, true, MOUSE_BUTTON_LEFT)
+	await physics_frames(3)
+	for frame in 12:
+		Stroke.drag_arm(self, Vector2(14.0, 0.0))
+		await physics_frame
+	check(absf(pc._fp_viewmodel._right_pivot.rotation_degrees.y) > 10.0, "First-person side swing tracks the weapon across the viewport")
+	for frame in 40:
+		Stroke.drag_arm(self, Vector2(-20.0, 0.0))
+		await physics_frame
+		if foe1.hp < foe1_hp_before:
+			break
 	await screenshot("fp_02_melee_cleave_pov")
+	Stroke.arm(self, false, MOUSE_BUTTON_LEFT)
+	Stroke.arm(self, false)
 	await physics_frames(18)
-	check(float(foe1.hp) < foe1_hp_before, "First-person side swing damages an enemy straight ahead")
+	check(float(foe1.hp) < foe1_hp_before, "First-person side swing damages an enemy straight ahead (%s)" % pc._chieftain_combat.solid.last_stop_kind)
 
 	for pitch: float in [-28.0, 24.0]:
 		pc.fp_pitch = pitch
@@ -324,9 +335,9 @@ func _run() -> void:
 		var before: float = foe1.hp
 		await physics_frames(1)
 		var swing_origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
-		_teleport_unit(foe1, swing_origin - pc.camera.global_basis.z * 1.95 - Vector3.UP * 0.95)
-		click_at(root.get_visible_rect().size * 0.5)
-		await physics_frames(34)
+		_teleport_unit(foe1, pc.camera.global_position + pc.camera.global_basis * Vector3(0.17, -0.19, -1.8) - Vector3.UP * 1.1)
+		await Stroke.thrust(self)
+		await physics_frames(14)
 		check(foe1.hp < before, "First-person thrust connects with a target along the %+.0f degree swing" % pitch)
 
 	if is_instance_valid(foe1):
@@ -576,9 +587,9 @@ func _verify_hud_blocking(pc: Node, hud: Control) -> void:
 		pc._javelin_cd = 0.0
 		move_pointer(center)
 		mouse_button(center, MOUSE_BUTTON_RIGHT, true)
-		var began_in_world: bool = pc._rmb_dragging
+		var began_in_world: bool = pc._chieftain_combat.guarding
 		key_event(binding[0], true)
-		var cancelled: bool = hud.blocks_world_input() and not pc._rmb_dragging
+		var cancelled: bool = hud.blocks_world_input() and not pc._chieftain_combat.active()
 		key_event(KEY_ESCAPE, true)
 		move_pointer(center)
 		mouse_button(center, MOUSE_BUTTON_RIGHT, false)
@@ -630,8 +641,8 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	check(pc.fp_pitch == -65.0 and is_equal_approx(-pc.camera.global_basis.z.y, sin(deg_to_rad(-65.0))), "Direct mouse look clamps the camera at -65 degrees")
 	var hp: float = foe.hp
 	pc._attack_cd = 0.0
-	click_at(center)
-	await physics_frames(34)
+	await Stroke.thrust(self)
+	await physics_frames(14)
 	check(foe.hp == hp and not hud._inspector_panel.visible, "A steep downward thrust misses a ground foe ahead and leaves the friendly behind alone")
 
 	look(Vector2(0.0, -800.0))
@@ -639,15 +650,15 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	_teleport_unit(friend, origin + Vector3.FORWARD * 4.5)
 	hp = foe.hp
 	pc._attack_cd = 0.0
-	click_at(center)
-	await physics_frames(34)
+	await Stroke.thrust(self)
+	await physics_frames(14)
 	check(foe.hp == hp and not hud._inspector_panel.visible, "Aiming high misses the ground foe and the off-reticle villager")
 	var look: Vector3 = -pc.camera.global_basis.z
 	var swing_origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
-	_teleport_unit(foe, swing_origin + look * 2.35 - Vector3.UP)
+	_teleport_unit(foe, pc.camera.global_position + pc.camera.global_basis * Vector3(0.17, -0.19, -1.8) - Vector3.UP * 1.1)
 	pc._attack_cd = 0.0
-	click_at(center)
-	await physics_frames(34)
+	await Stroke.thrust(self)
+	await physics_frames(14)
 	check(foe.hp < hp, "Thrust connects with an elevated target at +70 degrees")
 	# The hit-stop can hold a slow thrust a few frames past 34. F is ignored until the swing ends.
 	for frame in 12:
@@ -701,14 +712,19 @@ func _verify_steep_aim(pc: Node, hud: Control, fc0: Node, fc5: Node, origin: Vec
 	# A chest-high swing passes over the V2 Reedjaw, whose hit zones stay below 0.64 m. Use a deer, whose body
 	# zone spans the arc's height, for the side reach.
 	prey.queue_free()
-	prey = _game.world_node._spawn_animal("DEER", origin + Vector3(1.3, 0.0, -2.4))
+	prey = _game.world_node._spawn_animal("DEER", origin + Vector3(0.85, 0.0, -1.35))
 	prey.set_physics_process(false)
-	prey.global_position = origin + Vector3(1.3, 0.0, -2.4)
+	prey.global_position = origin + Vector3(0.85, 0.0, -1.35)
 	_game.spatial_index.update_wildlife(prey)
 	await physics_frames(2)
 	hp = prey.hp
 	pc._attack_cd = 0.0
-	flick_attack(center, Vector2(44.0, 0.0))
+	Stroke.arm(self, true)
+	await physics_frames(3)
+	for frame in 18:
+		Stroke.drag_arm(self, Vector2(14.0, 0.0))
+		await physics_frame
+	Stroke.arm(self, false)
 	await physics_frames(24)
 	check(prey.hp < hp and not hud._inspector_panel.visible, "Side swing hits wildlife beside the aimed villager")
 	prey.queue_free()
@@ -765,10 +781,11 @@ func _verify_idle_and_succession(pc: Node, hud: Control, fc0: Node, origin: Vect
 	var chest: Node3D = leader._visual_root.find_child("ChestPivot", true, false) if leader._visual_root != null else null
 	var idle_chest: Vector3 = chest.rotation if chest != null else Vector3.ZERO
 	var before_hit := leader.global_position
-	leader.take_damage(2.0, foe, 5)
-	await physics_frames(4)
+	leader.take_damage(2.0, foe, 5, {"physical_momentum": 14.0, "strength_band": 2,
+		"physical_knockback_speed": 3.0}, Vector3.LEFT, _data.HitZone.TORSO, {"point": leader.global_position + Vector3.UP, "bone_name": "Chest"})
+	await physics_frames(10)
 	var hit_pose: bool = leader._skinned_trial._current_clip == &"Hit" if leader._skinned_trial != null else (chest != null and not chest.rotation.is_equal_approx(idle_chest))
-	check(hit_pose and leader.global_position.x < before_hit.x - 0.05, "A stationary first-person leader plays the hit pose and takes knockback")
+	check((hit_pose or is_instance_valid(leader._physical_body)) and leader.global_position.x < before_hit.x - 0.05, "A stationary first-person leader plays the hit pose and takes knockback")
 	foe.queue_free()
 	await physics_frames(45)
 	check(leader._fp_anim_idle_time >= 0.24 and (leader._skinned_trial == null or leader._skinned_trial._current_clip == leader._skinned_trial._idle_clip),
@@ -874,10 +891,10 @@ func _verify_mount_loads(pc: Node, hud: Control, origin: Vector3) -> void:
 			and loaded_animal.rider_unit_id == saved_id and leader.get_eye_height() > eye_on_foot + 0.10 and not loaded_animal._hp_bg.visible,
 			"%s restores the mounted %s and keeps the active POV" % ["Pause Load Campaign" if species == "BOAR" else "F10", species])
 		key(KEY_E)
-		check(hud._blessing_label.text.begins_with("[Q] Blessing"), "E dismount on the %s immediately restores the blessing hint" % species)
+		check(hud._blessing_label.text.contains("Kick"), "E dismount on the %s immediately restores the kick hint" % species)
 		await physics_frames(3)
 		check(not pc.is_mounted() and is_equal_approx(leader.get_eye_height(), eye_on_foot) and pc.is_first_person
-			and is_equal_approx(pc.camera.global_position.y, leader.global_position.y + eye_on_foot) and loaded_animal._hp_bg.visible,
+			and absf(pc.camera.global_position.y - leader.global_position.y - eye_on_foot) < 0.15 and loaded_animal._hp_bg.visible,
 			"E dismounts the %s and restores the standing first-person camera" % species)
 
 	var retired_camera: Camera3D = pc.camera

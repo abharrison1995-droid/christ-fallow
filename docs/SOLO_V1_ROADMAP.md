@@ -83,11 +83,13 @@ New IDs start at **28**, so nothing collides with Jobs 1–27, 7a, 7b, 15a or 15
 ### Job 31 (P2): first-person hands, arms and weapons
 - **Goal:** fists, Stone Spear and shield read correctly in first person: matched grips, contact that lines up with the visible hit, no clipping into cave walls, and matching third-person poses.
 - **Now (parallel, standalone):** the art agent prototypes hand, forearm, spear and shield meshes and grip sockets in a preview project **[P]**. No repo edits.
-- **After the K0 verdict:** integrate into `first_person_viewmodel.gd` and the third-person rig poses, and finalise the melee clips to whichever model you pick (classic swing, K0 manipulation, or both).
+- **K1f review follow-up (18 Dec).** Integrate the new arms and grips with held physical melee in `first_person_viewmodel.gd` and the third-person rig.
+  - On release, ease each arm and its weapon from the last visible pose back to rest. End hit detection immediately. Keep the other hand under live control and allow a new input to interrupt recovery. Check single and two-handed swings, thrusts and wall stops at normal speed and in slow motion.
+  - Give the arms a slightly fuller silhouette with a natural taper from elbow to wrist and a continuous hand grip. Match the individual Chieftain's body proportions, skin tone and visible attire from Create Your Chieftain. Compare contrasting creator builds in first and third person, including after reload.
 - **Pilot:** a wall-facing strike in the Waking Hollow and an open-field spar, in both views.
 - **Checks:** `verify_first_person_pov`, `verify_chieftain_combat`, `verify_combat_mobility`, the cave set, `verify_glb_assets --require-gameplay-rig`, and grip captures in both views beside an adult tribesman.
 - **Out of scope:** bow, javelin, torch (beyond keeping the Hand.L loan), and mounted weapons.
-- **Waits on:** K0 committed (shared files) and your K0 verdict (the clip work).
+- K0 was approved on 15 Dec. Coordinate integration with K1 changes to the shared viewmodel.
 
 ### Job 32 (P3): Chieftain and tribespeople pilot
 - **Goal:** EmberChief and one Brine recruit on the shared 17-joint rig. Skin, face and hair survive tribal outfit swaps, and creator choices, gear and saves are preserved.

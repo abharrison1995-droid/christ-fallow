@@ -279,24 +279,24 @@ func _room_hint(interact: String) -> String:
 	if not is_instance_valid(leader):
 		return ""
 	var room := Layout.room_index_at(leader.global_position - INTERIOR_ORIGIN)
-	var guard := Preferences.keybind_text("guard")
+	var guard := Preferences.keybind_text("arm_left")
 	var throw := Preferences.keybind_text("javelin")
 	if room <= 0 and gathered_count() < GATHER_ORDER.size():
 		return "Gather the cave forage, flint nodule and deadwood by the embers: press [%s] beside each, or the button below (%d/%d)." % [
 			interact, gathered_count(), GATHER_ORDER.size()]
 	if room == 1 and not defeated.has(Foes.WHELP[0]):
-		return "A hyena whelp prowls the nook past the low lip ([%s] crouch). Strike with your fists (left click), hold [%s] to guard, or throw a pebble with [%s]." % [
+		return "A hyena whelp prowls the nook past the low lip ([%s] crouch). Use mouse look. Hold a mouse button and sweep low to punch. Cover the bite with LMB or [%s], or throw a pebble with [%s]." % [
 			Preferences.keybind_text("crouch"), guard, throw]
 	if room == 2 and not cache_taken:
 		return "The Fallen Hunter's remains lie by the far wall. Press [%s] beside them, or the button below, to take his Stone Spear and Wood Shield." % interact
 	if room == 2 and not target_struck:
-		return "Spear in hand: attack with left click and hold [%s] to block. Throw the spear at the hide target with [%s]." % [guard, throw]
+		return "Spear in hand: sweep with RMB and move your shield into the blow with LMB or [%s]. Throw the spear at the hide target with [%s]." % [guard, throw]
 	if room == 3 and not gallery_cleared():
-		return "Two hyenas at once! Keep both in front of you, hold [%s] to guard their snaps and strike as they recover. The captive waits beyond the chasm." % guard
+		return "Two hyenas at once! Keep both in front of you, steer your shield with LMB or [%s] to block their snaps and strike as they recover. The captive waits beyond the chasm." % guard
 	if room == BOSS_ROOM and not boss_defeated:
 		if not boss_engaged():
 			return "Bone-Tooth guards his den. Step in to face him, or press [%s] at the threshold. Pillars break his charge and his line of sight." % interact
-		return "Bone-Tooth! Hold [%s] to guard his spear thrust, or raise it just as he strikes to parry. Step aside or roll ([%s]) from his shield bash. Strike while he recovers." % [guard, Preferences.keybind_text("roll")]
+		return "Bone-Tooth! Move your shield across his thrust with LMB or [%s], or raise it just as he strikes to parry. Step aside or roll ([%s]) from his shield bash. Strike while he recovers." % [guard, Preferences.keybind_text("roll")]
 	return ""
 
 
@@ -992,8 +992,8 @@ func _take_hunter_gear(leader: Node3D) -> bool:
 	if is_instance_valid(_hunter_gear):
 		_hunter_gear.hide()
 	_play_sfx("ui_click", leader.global_position, 0.05, -4.0)
-	GameState.push_log("You take the Fallen Hunter's Stone Spear and Wood Shield and ready them. Attack with left click, hold [%s] to block, and throw the spear at the hide target with [%s]." % [
-		Preferences.keybind_text("guard"), Preferences.keybind_text("javelin")], "success")
+	GameState.push_log("You take the Fallen Hunter's Stone Spear and Wood Shield and ready them. Sweep with RMB, block with LMB or [%s], and throw the spear at the hide target with [%s]." % [
+		Preferences.keybind_text("arm_left"), Preferences.keybind_text("javelin")], "success")
 	_refresh_hud()
 	return true
 

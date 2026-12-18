@@ -29,6 +29,8 @@ const DEFAULT_KEYBINDS := {
 	"physical_blessing": KEY_N,
 	"guard": KEY_X,
 	"thrust": KEY_T,
+	"arm_left": KEY_U,
+	"arm_right": KEY_O,
 	"inspect": KEY_I,
 	"warhorn": KEY_H,
 	"orders": KEY_G,
@@ -54,27 +56,10 @@ const DEFAULT_KEYBINDS := {
 
 ## The rebindable actions Settings lists. The Faith drawer drops out while Faith is deferred (Job 29).
 static func keybind_order() -> Array:
-	var physical := "--k1-combat" in OS.get_cmdline_user_args()
 	var rows := []
 	for item: Array in KEYBIND_ORDER:
-		match item[0]:
-			"faith_drawer":
-				if not Data.FAITH_ENABLED:
-					continue
-			"blessing":
-				if physical:
-					rows.append(["blessing", "Grab Left (Hold)"])
-					if Data.FAITH_ENABLED:
-						rows.append(["physical_blessing", "Cast Patron Blessing"])
-					continue
-			"guard":
-				if physical:
-					rows.append(["guard", "Kick"])
-					continue
-			"interact":
-				if physical:
-					rows.append(["interact", "Interact / Grab Right (Hold)"])
-					continue
+		if item[0] in ["faith_drawer", "physical_blessing"] and not Data.FAITH_ENABLED:
+			continue
 		rows.append(item)
 	return rows
 
@@ -83,14 +68,17 @@ const KEYBIND_ORDER := [
 	["sprint_gallop", "Sprint / Gallop (Hold)"],
 	["roll", "Dodge Roll"],
 	["jump", "Jump / Double Jump"],
-	["interact", "Interact / Harvest / Sleep / Recruit"],
+	["interact", "Interact / Grab Right (Hold)"],
 	["torch", "Toggle Cave Torch"],
 	["crouch", "Stealth Crouch Toggle"],
 	["pov_toggle", "First-Person POV Toggle"],
 	["combat_look", "Mouse Look / Cursor Toggle"],
 	["javelin", "Throw Rock / Javelin"],
-	["blessing", "Cast Patron Blessing"],
-	["guard", "Aim Guard (Hold)"],
+	["blessing", "Grab Left (Hold)"],
+	["physical_blessing", "Cast Patron Blessing"],
+	["arm_left", "Left Arm (LMB / Hold)"],
+	["arm_right", "Right Arm (RMB / Hold)"],
+	["guard", "Kick"],
 	["thrust", "Melee Thrust Line (Hold)"],
 	["inspect", "Inspect Unit"],
 	["orders", "Toggle Warband Orders Strip"],
@@ -130,6 +118,9 @@ func _ready() -> void:
 			var kc: Variant = config.get_value("keybinds", action, DEFAULT_KEYBINDS[action])
 			if typeof(kc) == TYPE_INT and int(kc) > 0:
 				_keybinds[action] = int(kc)
+	# Existing remaps take priority over the new arm shortcuts.
+	_resolve_binding("arm_left", [KEY_U, KEY_BRACKETLEFT, KEY_COMMA, KEY_F6])
+	_resolve_binding("arm_right", [KEY_O, KEY_BRACKETRIGHT, KEY_PERIOD, KEY_F7])
 	_resolve_binding("combat_look", [KEY_J, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("torch", [KEY_L, KEY_J, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("roll", [KEY_SPACE, KEY_O, KEY_U, KEY_Y])

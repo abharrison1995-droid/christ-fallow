@@ -886,7 +886,7 @@ func _verify_saddle_combat(field: Vector3) -> void:
 				break
 			await physics_frame
 		_check(_state.projectiles_container.get_child_count() == shots + 1 and player._javelin_cd > 0.0, "The chieftain throws from the %s" % species)
-		_check(player._chieftain_combat.begin_guard(player._combat_facing()) and player._can_use_melee(), "The chieftain guards on the %s" % species)
+		_check(not player.has_solid_melee_weapon_out() and player._can_use_melee(), "Saddle combat owns the weapon on the %s" % species)
 		player._chieftain_combat.cancel()
 		target.queue_free()
 		var start: float = animal.mount_stamina

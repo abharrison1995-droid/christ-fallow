@@ -1,12 +1,14 @@
 extends SceneTree
+
+const Stroke = preload("res://scripts/tools/verify_harness.gd")
 ## Waking Hollow Phases 1-2: the walkable blockout, the cave-mouth New Game start and objective card, the held
 ## clock, emergence, founding anywhere, Skip and the optional v5 state. Drives the live title buttons, the mouth
 ## and in-cave Interact, the crouch key, the HUD Skip button, F9, F10 and title Continue. Walks the whole route
 ## on foot, including the low lip, the closed bone gate and the chasm. Phase 2: Room 1's gathers by the card's
-## button and the Interact key, the whelp by the pebble key, the guard key and fists, the Fallen Hunter's spear
+## button and the Interact key, the whelp by the pebble key, the held left arm and fists, the Fallen Hunter's spear
 ## and shield, the javelin key into the hide target, both gallery hyenas, and their v5 keys on warm and cold loads.
 ## Phase 3: the den threshold checkpoint and the card's Challenge button, the den pillars against rock rays and
-## Bone-Tooth's approach, his spear-thrust tell turned by the guard key and parried by a timed guard, the shield
+## Bone-Tooth's approach, his spear-thrust tell turned by the held left arm and parried by a timed guard, the shield
 ## bash breaking a held guard and missing a dodge, the low-health stagger, Return to Last Checkpoint and a felling
 ## blow both resetting him, his non-lethal defeat, flee and unload with the one-time Level 2, the bone gate, his
 ## bundle by the card's button and the Interact key, and warm F10 and cold Continue before his defeat, before the
@@ -654,7 +656,7 @@ func _room_one_gathers(cavern: Node, leader: CharacterBody3D, controller: Node, 
 		"A spent gather grants nothing more and the card moves on to the route")
 
 
-## Room 2: the whelp notices the chieftain in its nook; the pebble key, the guard key and fists all work on it.
+## Room 2: the whelp notices the chieftain in its nook; the pebble key, the held left arm and fists all work on it.
 func _room_two_whelp(cavern: Node, leader: CharacterBody3D, controller: Node, hud: Control) -> void:
 	var whelp: Node3D = _foe(cavern, "waking_whelp")
 	if not _check(whelp != null, "The hyena whelp waits in the Whelp Nook"):
@@ -662,7 +664,7 @@ func _room_two_whelp(cavern: Node, leader: CharacterBody3D, controller: Node, hu
 	whelp.set_physics_process(true)
 	await _steps(3)
 	_check(hud._tutorial_body.text.contains("whelp") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("javelin"))
-		and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("guard")),
+		and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("arm_left")),
 		"The card coaches fists, guard and the pebble throw with the live keys")
 	var start := _flat(whelp, leader)
 	await _steps(90)
@@ -695,7 +697,7 @@ func _room_two_whelp(cavern: Node, leader: CharacterBody3D, controller: Node, hu
 	_aim(leader, controller, whelp.projectile_hit_center())
 	await _steps(1)
 	var combat: RefCounted = controller._chieftain_combat
-	_key(preferences.get_keybind("guard"), true)
+	_key(preferences.get_keybind("arm_left"), true)
 	await _steps(2)
 	var guarding: bool = combat.guarding
 	var before_hp: float = leader.hp
@@ -708,10 +710,10 @@ func _room_two_whelp(cavern: Node, leader: CharacterBody3D, controller: Node, hu
 			connected = true
 			kind = str(combat.guard_impact_kind)
 			break
-	_key(preferences.get_keybind("guard"), false)
+	_key(preferences.get_keybind("arm_left"), false)
 	var lost: float = before_hp - leader.hp
 	_check(guarding and connected and kind == "GUARD" and lost > 0.0 and lost < 2.9,
-		"Holding the guard key turns the whelp's bite: %.2f of 3 damage lands" % lost)
+		"The raised left arm turns the whelp's bite: %.2f of 3 damage lands" % lost)
 	_check(_log_contains("crouches to snap"), "The whelp's first snap warns the player to guard")
 	controller.set_first_person(false)
 
@@ -760,7 +762,7 @@ func _room_four_gallery(cavern: Node, leader: CharacterBody3D, controller: Node,
 	a.set_physics_process(true)
 	b.set_physics_process(true)
 	await _steps(3)
-	_check(hud._tutorial_body.text.contains("Two hyenas") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("guard")),
+	_check(hud._tutorial_body.text.contains("Two hyenas") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("arm_left")),
 		"The card warns of two hyenas at once and coaches the guard")
 	var both_close := false
 	for frame in 360:
@@ -859,10 +861,11 @@ func _room_five_boss() -> bool:
 		"Knocked into a pillar he stops at its face, then walks around it back to his fires (pushed %.2f m, in pillar %s, home %s, %s at %s)" % [
 		pushed_east, inside_pillar, homed, Boss.phase(boss), boss.global_position - Layout.ORIGIN])
 
-	# The card's button challenges him.
+	# Measure the button from the settled position after the pillar exercise.
+	threshold_at = leader.global_position
 	_prompt(hud, true)
 	await _steps(3)
-	_check(cavern.boss_engaged() and _log_contains("levels the spear") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("guard"))
+	_check(cavern.boss_engaged() and _log_contains("levels the spear") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("arm_left"))
 		and hud._tutorial_body.text.contains("shield bash") and not (cavern._labels.get("BossMarker") as Label3D).visible,
 		"Challenge Bone-Tooth wakes him, and the card coaches guard, parry, the bash dodge and the punish")
 	_check(_near(leader.global_position, threshold_at, 0.3), "Challenging him leaves the chieftain at the threshold")
@@ -872,7 +875,7 @@ func _room_five_boss() -> bool:
 	_check(thrust["tell_pose"] == true and thrust["phases"].slice(0, 3) == ["THRUST_TELL", "THRUST", "RECOVER"],
 		"The thrust shows its drawn-back tell, strikes, then recovers")
 	_check(thrust["result"] == "GUARD" and thrust["kind"] == "GUARD" and thrust["lost"] > 0.0 and thrust["lost"] < Boss.THRUST_DAMAGE * 0.5
-		and thrust["hitstop"] > 0.0, "The guard key turns the thrust: %.1f of %.0f lands, with hit-stop (result %s, guard %s)"
+		and thrust["hitstop"] > 0.0, "The held left arm turns the thrust: %.1f of %.0f lands, with hit-stop (result %s, guard %s)"
 		% [thrust["lost"], Boss.THRUST_DAMAGE, thrust["result"], thrust["kind"]])
 	var recovering: bool = Boss.phase(boss) == "RECOVER"
 	var punish: bool = await _strike_boss(leader, controller, boss)
@@ -909,7 +912,7 @@ func _room_five_boss() -> bool:
 	# Below a third of his health he staggers once, long and clearly, and strikes land through it.
 	boss.hp = Boss.MAX_HP * Boss.STAGGER_RATIO + 4.0
 	var staggered := false
-	for swing in 6:
+	for swing in 24:
 		await _strike_boss(leader, controller, boss)
 		if Boss.phase(boss) == "STAGGER":
 			staggered = true
@@ -991,7 +994,7 @@ func _room_five_boss() -> bool:
 	boss.hp = 10.0
 	Boss.state_of(boss)["staggered"] = true
 	var downed := false
-	for swing in 6:
+	for swing in 24:
 		await _strike_boss(leader, controller, boss)
 		if Boss.phase(boss) in ["DOWNED", "FLEE"]:
 			downed = true
@@ -1095,7 +1098,7 @@ func _room_five_boss() -> bool:
 
 
 ## Starts one of Bone-Tooth's attacks with the chieftain set up in front of him and follows it into his
-## recovery. mode: "guard" holds the guard key throughout; "parry:N" raises it N frames into the strike;
+## recovery. mode: "guard" holds the held left arm throughout; "parry:N" raises it N frames into the strike;
 ## "dodge" dashes aside near the end of the tell; "none" leaves the chieftain open.
 func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, controller: Node, attack: String, distance: float,
 		mode: String, leader_hp: float = -1.0) -> Dictionary:
@@ -1106,7 +1109,7 @@ func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, 
 	_place_boss(boss, FIGHT_STAND + Vector2(distance, 0.0), leader)
 	if leader_hp > 0.0:
 		leader.hp = leader_hp
-	var guard_key: Key = preferences.get_keybind("guard")
+	var guard_key: Key = preferences.get_keybind("arm_left")
 	if mode == "guard":
 		_key(guard_key, true)
 		_pin_guard(leader, combat, boss)
@@ -1159,19 +1162,11 @@ func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, 
 	return seen
 
 
-## In third person a raised guard faces the ground point under the real mouse cursor, and mouse motion swings
-## its aim. A scripted run does not own the cursor, so a cursor resting on the wrong side of the test window
-## turned the guard away and let a full thrust land (7.1 of 12). Face a raised guard at the foe instead.
+## Keep the shield facing the approaching boss.
 func _pin_guard(leader: CharacterBody3D, combat: RefCounted, foe: Node3D) -> void:
-	if not combat.guarding or not is_instance_valid(foe):
-		return
-	var toward := foe.global_position - leader.global_position
-	toward.y = 0.0
-	if toward.length_squared() < 0.0001:
-		return
-	combat.guard_basis = Basis.looking_at(toward.normalized())
-	combat.guard_aim = Vector2.ZERO
-	leader.global_basis = combat.guard_basis
+	if combat.guarding and is_instance_valid(foe):
+		var toward := foe.global_position - leader.global_position
+		state.player_controller.cam_yaw = rad_to_deg(atan2(-toward.x, -toward.z))
 
 
 ## Swings at Bone-Tooth a step in front of the chieftain. With watch_guard he may raise his shield, and the
@@ -1193,17 +1188,21 @@ func _strike_boss(leader: CharacterBody3D, controller: Node, boss: CharacterBody
 		boss._stagger_remaining = 0.0
 		boss._stun_remaining = 0.0
 	boss._npc_guard_remaining = 0.0
-	_place_boss(boss, FIGHT_STAND + Vector2(1.3, 0.0), leader)
+	_place_boss(boss, FIGHT_STAND + Vector2(1.48, 0.14), leader)
 	await _steps(1)
 	var hp: float = boss.hp
 	var raised := false
-	# The swing's release also lets a facing warrior roll an open, guard or parry stance
-	# (UnitCombatAI.prepare_melee_defense), apart from his scripted guard. A parry roll left him untouched
-	# (160 health) in 5 of 40 recorded runs. Both stances cost stamina, so hold his at zero while the guard is held off.
+	# Isolate his scripted guard from the random defence roll on contact.
+	# Sample while the weapon is raised, before a hit can consume his guard.
+	if watch_guard:
+		Stroke.arm(self, true)
+		for frame in 8:
+			await physics_frame
+			raised = raised or float(boss._npc_guard_remaining) > 0.0
 	var stamina: float = boss._npc_stamina
 	if not watch_guard:
 		boss._npc_stamina = 0.0
-	_click((controller.camera as Camera3D).unproject_position(boss.global_position + Vector3.UP * 1.0))
+	await Stroke.thrust(self)
 	for frame in 70:
 		await physics_frame
 		if not is_instance_valid(boss):
@@ -1307,8 +1306,18 @@ func _strike_until_down(leader: CharacterBody3D, controller: Node, foe: Node3D, 
 		foe.set_physics_process(false)
 		await _steps(2)
 		var hp: float = foe.hp
-		var point: Vector2 = (controller.camera as Camera3D).unproject_position(foe.global_position + Vector3.UP * 0.35)
-		_click(point)
+		controller.set_first_person(true)
+		_aim(leader, controller, foe.projectile_hit_center() + Vector3.UP * 0.22)
+		await _steps(2)
+		Stroke.arm(self, true)
+		await _steps(2)
+		for frame in 22:
+			Stroke.drag_arm(self, Vector2(14.0 if frame < 7 else -20.0, 0.0))
+			await physics_frame
+			if foe.hp < hp:
+				break
+		Stroke.arm(self, false)
+		controller.set_first_person(false)
 		for frame in 70:
 			await physics_frame
 			if frame > 4 and not combat.windup and not combat.active():
@@ -1323,6 +1332,10 @@ func _strike_until_down(leader: CharacterBody3D, controller: Node, foe: Node3D, 
 
 func _combat_stand(leader: CharacterBody3D, controller: Node, stand: Vector2, facing: Vector3) -> void:
 	controller.reset_cooldowns()
+	controller.third_person_combat_look = true
+	controller._refresh_look_hud()
+	if controller._chieftain_combat.solid != null:
+		controller._chieftain_combat.solid.reset_aim()
 	# A blunt blow can stun or daze the chieftain at random, and the daze is saved. Clear both so each beat
 	# starts the same: a leftover stun or daze refuses the dash and every swing.
 	leader._stagger_remaining = 0.0

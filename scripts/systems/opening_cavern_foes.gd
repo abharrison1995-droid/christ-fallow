@@ -111,8 +111,8 @@ static func tick(cavern, actor: CharacterBody3D, leader: Node3D, delta: float) -
 		cavern._play_sfx("cave_distant_growl_a", actor.global_position, 0.12, -11.0)
 		if actor.get_meta("warned", false) != true:
 			actor.set_meta("warned", true)
-			GameState.push_log("The %s crouches to snap. Hold [%s] to guard or step clear." % [
-				str(entry["name"]).to_lower(), Preferences.keybind_text("guard")], "warning")
+			GameState.push_log("The %s crouches to snap. Block with LMB or [%s] or step clear." % [
+				str(entry["name"]).to_lower(), Preferences.keybind_text("arm_left")], "warning")
 		return
 	var goal: Vector3 = actor.get("home_pos")
 	var speed := 1.2

@@ -24,6 +24,8 @@ var checks := 0
 var failures := 0
 var playing := "--play" in OS.get_cmdline_user_args()
 var movie_mode := "--movie" in OS.get_cmdline_user_args()
+var movie_bosses := "--movie-k1f-bosses" in OS.get_cmdline_user_args()
+var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
 var only_k1e := "--k1e-only" in OS.get_cmdline_user_args()
 var movie_k1d := "--movie-k1d" in OS.get_cmdline_user_args()
@@ -90,7 +92,6 @@ func _run() -> void:
 	combat = pc._chieftain_combat
 	leader = state.get_faction_leader(0)
 	pc.follow_window_focus = playing
-	pc.physical_melee_enabled = true
 	pc.k0_enabled = false
 
 	site = state.ground_for_overhaul(state.valley_layout.camp_position(0) + Vector3(4.5, 0.0, 5.0))
@@ -124,7 +125,11 @@ func _run() -> void:
 		legend.text = "K1e · LMB Left · RMB Right · T Thrust · Q/E Grab · X Kick · Z POV · J Look"
 		return
 
-	if movie_k1e or only_k1e:
+	if movie_bosses:
+		await _k1f_bosses()
+	elif movie_k1f or "--k1f-only" in OS.get_cmdline_user_args():
+		await _verify_k1f()
+	elif movie_k1e or only_k1e:
 		await _verify_k1e(scene)
 	elif movie_k1c_mode:
 		await _record_k1c_clips(scene)
@@ -163,7 +168,7 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -196,7 +201,6 @@ func _reset_lane(weapon_id: String, first_person: bool, target_dist: float,
 		base_pos: Vector3 = Vector3.INF) -> void:
 	_release_inputs()
 	pc.reset_cooldowns()
-	pc.physical_melee_enabled = true
 	pc.k0_enabled = false
 	pc.set_first_person(first_person)
 	pc._fp_viewmodel.reset_pose()
@@ -2171,3 +2175,246 @@ func _verify_k1e(scene: Node) -> void:
 	camera.queue_free()
 	legend.text = ""
 	_reset_lane("STONE_SPEAR", false, 1.48)
+
+func _axis(axis: JoyAxis, value: float) -> void:
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = axis
+	motion.axis_value = value
+	root.push_input(motion, true)
+
+
+func _pad_button(button: JoyButton, down: bool) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = down
+	root.push_input(event, true)
+
+
+func _review_camera(observer: Camera3D, anchor: Vector3, gap: float) -> void:
+	observer.current = true
+	observer.global_position = anchor + Vector3(2.9, 1.52, 0.72 - gap * 0.5)
+	observer.look_at(anchor + Vector3(0.0, 1.00, -gap * 0.5))
+
+
+func _verify_k1f() -> void:
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	_check(pc.physical_melee_enabled, "Physical Chieftain is enabled on a normal launch")
+	_reset_lane("GREAT_SPEAR", false, 2.5)
+	await _steps(8)
+	for side in 2:
+		var action := "arm_left" if side == 0 else "arm_right"
+		var prior: int = prefs.get_keybind(action)
+		prefs.set_keybind(action, KEY_F4)
+		_key(KEY_F4, true)
+		await _steps(3)
+		_check(combat.guarding and combat.solid.is_arm_active(side) and not combat.solid.is_arm_active(1-side), action + " rebound alone")
+		_key(KEY_F4, false)
+		prefs.set_keybind(action, prior)
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.9)
+	await _steps(3)
+	_check(combat.guarding and combat.solid.is_arm_active(1) and not combat.solid.is_arm_active(0), "RT selects the weapon arm")
+	_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	_pad_button(JOY_BUTTON_RIGHT_STICK, true)
+	await _steps(3)
+	_check(combat.solid.two_handed and combat.solid.thrust_held, "LT joins RT and R3 selects thrust")
+	_axis(JOY_AXIS_RIGHT_Y, -1.0)
+	await _steps(10)
+	_check(combat.solid.thrust_depth[1] > 0.1, "Stick extends thrust")
+	_axis(JOY_AXIS_RIGHT_Y, 0.0)
+	_pad_button(JOY_BUTTON_RIGHT_STICK, false)
+	_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	_check(not combat.solid.two_handed and combat.solid.is_arm_active(1), "Letting go of LT leaves the weak grip")
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	_check(not combat.active(), "Releasing both triggers clears both arms")
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	await _steps(3)
+	_check(not combat.solid.two_handed and combat.solid.active_weapon_for_side(0) == "GREAT_SPEAR", "LT alone retains the heavy haft")
+	_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	_reset_lane("UNARMED", false, 5.0)
+	var foe := _spawn_k1c_warrior(Vector3.FORWARD * 0.87, 1, "WAR_CLUB", "NONE", 2, true)
+	foe.move_speed = 0.0
+	foe.rotation.y = PI
+	foe._attack_cd = 20.0
+	foe._tactical_think_cd = 20.0
+	foe._scan_enemy = leader
+	state.physical_tiers.promote_now(state, foe)
+	await _steps(36)
+	legend.text = "Gamepad  /  LB + RB clinch  /  Release"
+	if movie_k1f:
+		_review_camera(observer, site, 0.87)
+		await _clip_begin("k1f-pad")
+	_pad_button(JOY_BUTTON_LEFT_SHOULDER, true)
+	await _steps(16)
+	_pad_button(JOY_BUTTON_RIGHT_SHOULDER, true)
+	await _steps(18)
+	_check(pc._physical_chief.clinching(), "LB and RB clinch")
+	_pad_button(JOY_BUTTON_LEFT_SHOULDER, false)
+	_pad_button(JOY_BUTTON_RIGHT_SHOULDER, false)
+	await _steps(10)
+	_check(not pc._physical_chief.holding(0) and not pc._physical_chief.holding(1), "Bumpers release both grips")
+	_pad_button(JOY_BUTTON_Y, true)
+	_pad_button(JOY_BUTTON_Y, false)
+	_check(pc._physical_chief.kicking(), "Y starts a kick")
+	await _steps(46)
+	if movie_k1f:
+		await _clip_end("k1f-pad")
+	_free_k1c_units([foe])
+	for id: String in WeaponGeometry.WEAPONS:
+		var spec := WeaponGeometry.spec_for(id)
+		var heavy := WeaponGeometry.heavy_haft(id)
+		var distance := float(spec.tip_ahead_m) + (0.43 if heavy else 0.50)
+		if id == "UNARMED":
+			distance = 0.70
+		if id in ["DEEP_SHIV", "GLOOM_CLUB"]:
+			distance += 0.12
+		var pad := id == "GREAT_SPEAR"
+		var fp := id in ["DEEP_SHIV", "BARBED_JAVELIN", "GLOOM_CLUB"]
+		_reset_lane(id, fp, distance)
+		await _steps(12)
+		legend.text = "%s  /  %s  /  %s" % [Data.WEAPON_DEFS[id].name, "Two hands" if heavy else "Right hand", "RT + LT + right stick" if pad else "Mouse"]
+		if movie_k1f:
+			if fp:
+				pc.camera.current = true
+			else:
+				_review_camera(observer, site, distance)
+			await _clip_begin("k1f-" + id.to_lower())
+			await _steps(16)
+		var hp: float = target.hp
+		if pad:
+			_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+			_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+		else:
+			_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+			if heavy:
+				_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		await _steps(4)
+		_check(combat.guarding and combat.solid.weapon_id == id and target.hp == hp, id + " equips without free damage")
+		if pad:
+			_axis(JOY_AXIS_RIGHT_X, 1.0)
+		for i in 15:
+			if not pad:
+				_mouse_move(14.0)
+			await _steps(1)
+		if pad:
+			_axis(JOY_AXIS_RIGHT_X, 0.0)
+		await _steps(10)
+		if pad:
+			_axis(JOY_AXIS_RIGHT_X, -1.0)
+		for i in 34:
+			if not pad:
+				_mouse_move(-18.0)
+			await _steps(1)
+			if target.hp < hp:
+				break
+		var blade: RefCounted = combat.solid
+		_check(target.hp < hp and blade.max_penetration_m < 0.03, "%s hit %.2f damage, %.2f m/s, %.2f N s, %.3f m depth" % [id, hp-target.hp, blade.last_head_speed, blade.last_momentum, blade.max_penetration_m])
+		var low := WeaponGeometry.evaluate_impact(id, 5.0, heavy, false, 1.0, 1)
+		var high := WeaponGeometry.evaluate_impact(id, 5.0, heavy, false, 1.0, 11)
+		_check(high.force > low.force and high.knockback > low.knockback, id + " gains force and push with level")
+		if heavy:
+			var weak := WeaponGeometry.evaluate_impact(id, 5.0, false, false, 1.0, 1)
+			_check(weak.force < low.force, id + " needs both hands for full force")
+		if pad:
+			_axis(JOY_AXIS_RIGHT_X, 0.0)
+			_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+			_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+		await _steps(12)
+		_release_inputs()
+		if movie_k1f:
+			await _steps(30)
+			await _clip_end("k1f-" + id.to_lower())
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()
+
+## Isolate the recovery opening so the same hand motion can be compared at two levels.
+func _k1f_bosses() -> void:
+	var jaw := load("res://scripts/systems/hollow_jaw_layout.gd")
+	var boss_script := load("res://scripts/systems/opening_cavern_boss.gd")
+	var cave: Node = state.world_node.cave_expedition
+	leader.equip_loadout("STONE_SPEAR", "NONE")
+	cave._enter(leader, pc, cave._pilot_cave())
+	await _steps(8)
+	var bear: CharacterBody3D = cave._find_cave_actor(cave.SHRINE_BOSS_ID)
+	bear.set_physics_process(false)
+	var den: Vector3 = jaw.ORIGIN + Vector3(41.0, jaw.floor_y(Vector2(41, -59)) + 0.05, -59.0)
+	var stand: Vector3 = jaw.ORIGIN + Vector3(41.0, jaw.floor_y(Vector2(41, -57.15)) + 0.05, -57.15)
+	cave._teleport(leader, stand, pc)
+	for level in [1, 11]:
+		bear.global_position = den
+		bear.rotation.y = PI
+		bear.velocity = Vector3.ZERO
+		bear._knockback_vel = Vector3.ZERO
+		bear.set_meta("cave_attack_cd", 20.0)
+		state.spatial_index.update_wildlife(bear)
+		await _boss_stroke("guardian", bear, stand, level)
+	cave.exit(leader, pc)
+	await _steps(8)
+	var cavern: Node = state.opening_cavern()
+	cavern._enter(leader, pc)
+	await _steps(8)
+	var bone: CharacterBody3D = cavern._boss
+	bone.set_physics_process(false)
+	leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "WOOD_SHIELD"})
+	stand = Hollow.ORIGIN + Vector3(52.0, Hollow.floor_y(Vector2(52, -31)) + 0.04, -31.0)
+	cavern._teleport(leader, stand, pc)
+	boss_script.engage(cavern, bone)
+	for level in [1, 11]:
+		bone.global_position = stand + Vector3.FORWARD * 1.48 + Vector3.RIGHT * 0.14
+		bone.rotation.y = PI
+		bone.velocity = Vector3.ZERO
+		bone._knockback_vel = Vector3.ZERO
+		bone._npc_guard_remaining = 0.0
+		bone._npc_stamina = 0.0
+		state.spatial_index.update_unit(bone)
+		boss_script._recover(boss_script.state_of(bone), 5.0)
+		await _boss_stroke("bone-tooth", bone, stand, level)
+
+
+func _boss_stroke(label: String, opponent: CharacterBody3D, stand: Vector3, level: int) -> void:
+	pc.reset_cooldowns()
+	leader.unit_level = level
+	state.factions[0]["level"] = level
+	leader.recalculate_stats(true)
+	leader.global_position = stand
+	leader.rotation.y = 0.0
+	leader.velocity = Vector3.ZERO
+	state.spatial_index.update_unit(leader)
+	pc.set_first_person(false)
+	pc.third_person_combat_look = true
+	pc.cam_yaw = 0.0
+	pc.cam_pitch = 12.0
+	pc.cam_distance = 4.2
+	pc.target_cam_distance = 4.2
+	pc.camera_pivot.global_position = stand + Vector3.UP * 1.4
+	pc._update_camera(0.0)
+	pc._refresh_look_hud()
+	await _steps(22)
+	var clip := "k1f-%s-%d" % [label, level]
+	var hp: float = opponent.hp
+	legend.text = "%s   /   Level %d   /   Stone Spear thrust" % [label.capitalize(), level]
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	_review_camera(observer, stand, stand.distance_to(opponent.global_position))
+	await _clip_begin(clip)
+	await _steps(16)
+	await Harness.thrust(self)
+	await _steps(6)
+	var loss: float = hp - opponent.hp
+	print("BOSS CONTACT ", clip, " ", combat.solid.last_stop_kind, " tip ", combat.solid.world_tip[1] - opponent.global_position, " actor ", leader.global_position - opponent.global_position)
+	_check(loss > 0.0, "%s damage %.2f of %.0f HP, %.2f m/s, force %.3f, push %.2f" % [clip, loss, opponent.max_hp, combat.solid.last_head_speed, combat.solid.last_force, combat.solid.last_knockback])
+	legend.text += "   /   %.1f damage" % loss
+	# Frozen AI also suspends flash decay. Clear the hit colour before the next comparison.
+	if opponent.has_method("_update_hit_flash"):
+		opponent._update_hit_flash(0.3)
+	else:
+		opponent._hit_flash_timer = 0.0
+		load("res://scripts/core/combat_vfx.gd").apply_overlay_recursive(opponent._visual_root, null)
+	await _steps(45)
+	await _clip_end(clip)
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()

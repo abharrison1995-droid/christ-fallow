@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md). A10 remains outstanding. K1g–K1i (armour, weapon making, ranged) are drafts that wait on the owner's [answers](#draft-stages-after-k1f-17-dec).
+> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md) at `132bcf9`. [K1f](../reviews/JOB_27_K1F_REVIEW.md) is awaiting owner approval. A10 remains outstanding. K1g–K1i (armour, weapon making, ranged) are drafts that wait on the owner's [answers](#draft-stages-after-k1f-17-dec).
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -154,11 +154,11 @@ The mouse moves the hands, not the weapon directly. Every default below can be r
 
 - **Thrust:** hold **T** and the mouse steers only the line of the thrust, which is easier to aim than a sweep.
 - **Kick:** **X**, the front leg by default, aimed by the camera heading. Its target is an authored leg pose driven by the leg muscles, and its strength comes from the foot's speed at contact. It costs stamina and briefly weakens balance, so a blocked or missed kick can unbalance the Chieftain. It can push a shield or a fighter back.
-- **Blocking is physical.** There is no block button: you guard by putting a weapon, shield or arm in the way. The current guard key (X) goes with the old automatic swing in K1f, and the kick takes X.
+- **Blocking is physical.** There is no block button: you guard by putting a weapon, shield or arm in the way. K1f assigns X to kick. The arm shortcuts default to U and O and can be rebound in Settings.
 - **Key moves:**
   - **Q** (the Faith blessing today, unused while Faith is off for solo V1) becomes left grab. The blessing moves to **N** for when Faith returns.
   - **E** still interacts whenever a prompt is showing, and otherwise grabs with the right hand.
-- **Controller:** LT and RT are the left and right arm, and the right stick moves the hand targets. LB and RB grab. Clicking the right stick holds a thrust. The kick and the final pad layout are settled in K1f.
+- **Controller:** LT and RT are the left and right arm, and the right stick moves the hand targets. LB and RB grab. Clicking the right stick holds a thrust. K1f maps Y to kick, A to jump, B to roll and X to interact. The left stick moves, the right stick looks when both arms are released, and D-pad up throws while down switches view.
 - **Later:** sliding the grip along a long haft (choking up for close range).
 
 ## Fixes from the K0 review

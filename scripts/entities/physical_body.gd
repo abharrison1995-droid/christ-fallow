@@ -31,7 +31,12 @@ const STEP_MAX_REACH := 0.46
 # arms 90-170 deg off the animation while walking and swinging; the solver enforces a motor every step.
 const MOTOR_SIGN := -1.0  # Godot 4.8's Jolt joint turns the child opposite to the target velocity's sign.
 const MOTOR_GAIN := {"UpperArm": 9.0, "LowerArm": 10.0, "Head": 8.0, "Spine": 8.0, "Chest": 8.0}  # 1/s: joint speed asked per radian of error.
-const ARM_SPEED := {"STONE_SPEAR": 18.0, "WAR_CLUB": 16.0, "UNARMED": 20.0}  # rad/s cap, shoulder and elbow.
+# Shoulder and elbow motor limits in rad/s. Keep head-heavy weapons slower.
+const ARM_SPEED := {
+	"UNARMED": 20.0, "FLINT_DIRK": 20.0, "DEEP_SHIV": 20.0,
+	"BARBED_JAVELIN": 18.5, "STONE_SPEAR": 18.0, "GREAT_SPEAR": 16.5,
+	"WOODEN_CLUB": 17.5, "GLOOM_CLUB": 17.0, "WAR_CLUB": 16.0, "OBSIDIAN_CLEAVER": 16.0,
+}
 const ARM_SPEED_DEFAULT := 17.0
 const HEAD_SPEED := 10.0
 const TRUNK_SPEED := 7.0

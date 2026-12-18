@@ -22,6 +22,7 @@ func bind_guest() -> bool:
 
 
 func _exit_tree() -> void:
+	super._exit_tree()
 	if is_instance_valid(leader_unit):
 		if GameState.game_active and is_instance_valid(GameState.world_node) and GameState.commander(2) == leader_unit:
 			var cave := GameState.interior_at(leader_unit.global_position)
@@ -60,6 +61,16 @@ func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_harvest_cd = maxf(0.0, _harvest_cd - delta)
 	_move_leader(delta)
+	_update_chieftain_combat(delta)
+
+
+# The host has no local pointer or camera for slot 2.
+func _can_use_melee() -> bool:
+	return GameState.action_allowed(leader_unit) and not leader_unit.is_out_of_commission() and not leader_unit.is_staggered() and not is_airborne()
+
+
+func _solid_melee_ready() -> bool:
+	return _can_use_melee() and has_solid_melee_weapon_out() and _dash_timer <= 0.0 and _javelin_time <= 0.0
 
 
 func submit(action: String, value: Variant = null) -> bool:
@@ -94,9 +105,21 @@ func submit(action: String, value: Variant = null) -> bool:
 		"attack":
 			if not value is Vector3 or not value.is_finite() or _attack_cd > 0.0:
 				return false
+			if not _solid_melee_ready() or _chieftain_combat.active():
+				return false
+			var direction: Vector3 = value - leader_unit.global_position
+			if direction.length_squared() < 0.0001:
+				return false
 			_aim = value
-			GameState.actor_attack(self, "strike")
-			return _attack_cd > 0.0
+			cam_yaw = rad_to_deg(atan2(-direction.x, -direction.z))
+			GameState.actor_attack(self, "solid_right_press")
+			return _chieftain_combat.guarding
+		"drag":
+			if not value is Vector2 or not value.is_finite() or not _chieftain_combat.guarding:
+				return false
+			_chieftain_combat.solid.drag(value.limit_length(240.0))
+		"release":
+			GameState.actor_attack(self, "solid_right_release")
 		"place":
 			if not value is Dictionary or not value.get("point") is Vector3 or not value.get("type") is String:
 				return false

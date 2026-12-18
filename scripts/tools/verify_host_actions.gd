@@ -71,7 +71,12 @@ func _run() -> void:
 	var bands = load("res://scripts/core/wild_bands.gd")
 	check(bands._distance_sq(state, guest.global_position, camp, camp) < 0.01, "guest keeps distant band loaded")
 	check(not remote.submit("place", {"type": "CAMPFIRE", "point": Vector3.INF}), "refuse invalid placement")
-	check(remote.submit("attack", guest.global_position + Vector3.RIGHT) and not remote.submit("attack", camp), "attack and cooldown on host")
+	check(remote.submit("attack", guest.global_position + Vector3.RIGHT) and not remote.submit("attack", camp), "host refuses a second press while holding the arm")
+	check(remote.submit("drag", Vector2(-68, 0)), "host accepts a held stroke")
+	await physics_frame
+	await physics_frame
+	check(remote._chieftain_combat.solid.world_ready[1], "guest weapon advances without a local camera")
+	check(remote.submit("release") and not remote.submit("drag", Vector2.LEFT), "release ends the guest stroke")
 	var pile: Node3D = state.world_node.player_node("pn:4")
 	var original := leader.global_position
 	guest.global_position = pile.global_position + Vector3.RIGHT

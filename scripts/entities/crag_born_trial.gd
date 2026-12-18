@@ -972,7 +972,8 @@ func pose_solid_melee(combat: RefCounted) -> void:
 	var solid: RefCounted = combat.solid
 	if not solid.any_active():
 		return
-	sync_solid_weapon_scale(true)
+	var left_haft: bool = solid.is_arm_active(0) and not solid.is_arm_active(1) and solid.active_weapon_for_side(0) != "UNARMED"
+	sync_solid_weapon_scale(true, left_haft)
 	var sk_inv := _skeleton.global_transform.affine_inverse()
 	var local_basis: Basis = _skeleton.global_basis.inverse() * combat.swing_basis
 	# Spearman two-hand torso twist: bring the left shoulder forward toward the forward haft and
@@ -992,7 +993,7 @@ func pose_solid_melee(combat: RefCounted) -> void:
 	if (solid.is_arm_active(1) or solid.two_handed) and solid.world_ready[1]:
 		var grip_r_local := sk_inv * (solid.world_grip[1] as Vector3)
 		var wrist_r := _pose_arm("R", grip_r_local, local_basis * Vector3(0.75, -1.0, 0.12))
-		if solid.weapon_id == "STONE_SPEAR" and measure_melee_weapon():
+		if solid.weapon_id != "UNARMED" and measure_melee_weapon():
 			var tip_r_local := sk_inv * (solid.world_tip[1] as Vector3)
 			var shaft_dir := (tip_r_local - grip_r_local).normalized()
 			if shaft_dir.is_normalized():
@@ -1001,11 +1002,15 @@ func pose_solid_melee(combat: RefCounted) -> void:
 
 	if solid.is_arm_active(0) and (solid.two_handed or solid.world_ready[0]):
 		var grip_l_local := sk_inv * (solid.world_grip[0] as Vector3)
-		_pose_arm("L", grip_l_local, local_basis * Vector3(-0.75, -1.0, 0.12))
+		var wrist_l := _pose_arm("L", grip_l_local, local_basis * Vector3(-0.75, -1.0, 0.12))
+		if left_haft and measure_melee_weapon():
+			var shaft := (sk_inv * (solid.world_tip[0] as Vector3) - grip_l_local).normalized()
+			if shaft.is_normalized():
+				_point_carry_bone(wrist_l, _melee_shaft[1] - _melee_shaft[0], shaft)
 		_skeleton.force_update_all_bone_transforms()
 
 
-func sync_solid_weapon_scale(enabled: bool) -> void:
+func sync_solid_weapon_scale(enabled: bool, left_haft := false) -> void:
 	if _skeleton == null:
 		return
 	var mount := _skeleton.get_node_or_null("Weapon") as Node3D
@@ -1014,6 +1019,10 @@ func sync_solid_weapon_scale(enabled: bool) -> void:
 	var child := mount.get_child(0) as Node3D
 	if child == null:
 		return
+	if mount is BoneAttachment3D and WeaponGeometry.heavy_haft(_equipped_weapon_id):
+		var hand := "Hand.L" if left_haft else "Hand.R"
+		if mount.bone_name != hand:
+			mount.bone_name = hand
 	var want := 1.0
 	if enabled and _equipped_weapon_id == "STONE_SPEAR":
 		want = float(WeaponGeometry.spec_for("STONE_SPEAR")["visual_scale"])

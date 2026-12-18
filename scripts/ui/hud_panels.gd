@@ -1677,8 +1677,8 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 	if cur == 1:
 		var gathered: int = mini(int(GameState.tutorial_harvest_count), AwakeningGuide.HARVEST_GOAL)
 		var interact_key: String = Preferences.keybind_text("interact")
-		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Pick up loose sticks, stones or berries with [%s], or swing [LMB] at the blazed tree or chalk-marked rock." % interact_key
-		hud._tutorial_progress.text = "%s Gather by hand ([%s]) or swing ([LMB]) (%d/%d)" % [
+		hud._tutorial_body.text = live_hint if not live_hint.is_empty() else "Pick up loose sticks, stones or berries with [%s], or swing [RMB] at the blazed tree or chalk-marked rock." % interact_key
+		hud._tutorial_progress.text = "%s Gather by hand ([%s]) or swing ([RMB]) (%d/%d)" % [
 			check_mark(gathered >= AwakeningGuide.HARVEST_GOAL), interact_key, gathered, AwakeningGuide.HARVEST_GOAL]
 	elif cur == 2:
 		var founded: bool = GameState.factions[0].get("is_founded") == true
@@ -1706,7 +1706,7 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 			goal_text if not goal_text.is_empty() else "Win over your first feral tribesman", rec, goal]
 	else:
 		hud._tutorial_body.text = live_hint
-		hud._tutorial_progress.text = "%s Role ([C])  %s Melee ([LMB])\n%s Throw (%s)  %s Order (%s)" % [
+		hud._tutorial_progress.text = "%s Role ([C])  %s Melee ([RMB])\n%s Throw (%s)  %s Order (%s)" % [
 			check_mark(GameState.tutorial_assigned_role),
 			check_mark(GameState.tutorial_cleaved),
 			check_mark(GameState.tutorial_thrown),
@@ -1721,7 +1721,7 @@ static func sync_leader_action_hint(hud: Control) -> void:
 	if not is_instance_valid(pc):
 		return
 	var throw_key := Preferences.keybind_text("javelin")
-	if hud._combat_layout_a:
+	if hud._combat_layout_a and not pc._solid_melee_ready():
 		throw_key += " / RMB"
 	var throw_cd: float = pc._javelin_cd
 	var javelin: bool = pc.can_throw_javelin()
@@ -1764,6 +1764,8 @@ static func sync_leader_action_hint(hud: Control) -> void:
 			hint = "Clinch  ·  " + hint
 		elif drive.holding(0) or drive.holding(1):
 			hint = "Holding  ·  " + hint
+		elif pc.has_solid_melee_weapon_out() and not pc.is_mouse_look_active():
+			hint = "[%s] Mouse look  ·  " % Preferences.keybind_text("combat_look") + hint
 		elif pc.leader_unit.get_equipped_weapon_id() == "UNARMED":
 			hint = "[%s/%s] Grab  ·  " % [Preferences.keybind_text("blessing"), Preferences.keybind_text("interact")] + hint
 		if Data.FAITH_ENABLED:

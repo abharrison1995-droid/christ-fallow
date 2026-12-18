@@ -32,6 +32,18 @@ const CHAMPION := [["charge"], ["slam", "charge"], ["spear", "slam", "leap"]]
 const BONE_TOOTH := [[], ["spear"], ["spear", "leap"]]
 
 
+## Keep cave bosses inside their arenas at high levels. Normal hits retain
+## their damage. Beyond a full heavy blow, only part of the excess transfers.
+static func receive_melee(actor: Node, impact: Dictionary) -> void:
+	var bear: bool = actor.get("cave_actor_id") == SHRINE_BEAR
+	if not bear and not actor.has_meta("opening_boss"):
+		return
+	var excess := maxf(0.0, float(impact.force) - 1.56)
+	impact.force -= excess * (0.50 if bear else 0.25)
+	impact.knockback *= 0.42 if bear else 0.70
+	impact.stagger *= 0.55 if bear else 0.80
+
+
 static func profile(actor: Node) -> Array:
 	if actor.has_meta("opening_boss"):
 		return BONE_TOOTH

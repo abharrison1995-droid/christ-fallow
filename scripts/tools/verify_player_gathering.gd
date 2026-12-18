@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Stroke = preload("res://scripts/tools/verify_harness.gd")
 ## Physical gathering, Jobs 1 and 5 (G0–G4): the player node layer, the harvest authority, swing contact, the Interact
 ## split, loose starter pickups, felling and respawn presentation, and the saves.
 ## Drives real left-click swings with fists and a spear at the camp 0 tree and rock, and real Interact presses at the
@@ -366,13 +368,13 @@ func _check_miss_and_obstruction() -> void:
 	_scene.add_child(face)
 	face.global_position = tree.global_position + Vector3(0.0, 1.2, 1.0)
 	await _steps(2)
-	await _swing_at(tree, 2.0)
+	await _swing_at(tree, 1.62)
 	_check(PlayerGathering.hits_left(_state, "pn:0") == 12 and _stock("wood") == wood,
 		"A spear swing with a rock face between the Chieftain and the tree credits nothing")
 	_scene.remove_child(face)
 	face.queue_free()
 	await _steps(2)
-	await _swing_at(tree, 2.0)
+	await _swing_at(tree, 1.62)
 	_check(PlayerGathering.hits_left(_state, "pn:0") == 9, "With the rock face gone the same swing lands")
 	_reset_nodes()
 
@@ -464,7 +466,7 @@ func _check_spear_rock() -> void:
 	var staged := true
 	var last_scale := 1.0
 	for swing in 4:
-		await _swing_at(rock, 2.0)
+		await _swing_at(rock, 1.45)
 		var scale := float(rock.get_meta("wear_scale", 1.0))
 		shrank = shrank and scale < last_scale
 		staged = staged and _visible_chips(rock) == swing + 1
@@ -472,7 +474,7 @@ func _check_spear_rock() -> void:
 	_check(PlayerGathering.hits_left(_state, "pn:1") == 3 and is_equal_approx(_stock("stone") - stone, 20.0) and shrank,
 		"Four spear swings each pay five stone and visibly wear the rock down")
 	_check(staged, "Each yield drops one more stone chip at the rock's foot")
-	await _swing_at(rock, 2.0)
+	await _swing_at(rock, 1.45)
 	_check(PlayerGathering.is_felled(_state, "pn:1") and is_equal_approx(_stock("stone") - stone, 25.0)
 		and (rock.get_node("Remains") as Node3D).visible and not (rock.get_node("Pivot") as Node3D).visible
 		and _visible_chips(rock) == 0 and not PlayerGathering.blocks_movement(rock)
@@ -720,8 +722,7 @@ func _start(cave: bool) -> bool:
 		"The %s start builds the player nodes (%d)" % ["Waking Hollow" if cave else "valley", _player_nodes().size()])
 
 
-## A real left-click swing at `node` from `distance` metres, facing it (or turned by `yaw`). With `resweep`, the sweep
-## runs three more times on the stopped blade during hit-stop, as extra contact frames would.
+## Drive the held weapon through the resource and keep pushing during hit-stop.
 ## yaw is the camera yaw in degrees, as PlayerController.cam_yaw keeps it; 0 faces the node from its +Z side.
 func _swing_at(node: Node3D, distance: float, yaw: float = 0.0, resweep: bool = false) -> Dictionary:
 	_pc.reset_cooldowns()
@@ -734,24 +735,29 @@ func _swing_at(node: Node3D, distance: float, yaw: float = 0.0, resweep: bool = 
 	var id := str(node.get_meta("player_node_id", ""))
 	var start_hits := PlayerGathering.hits_left(_state, id)
 	var report := {"resweeps": 0, "contact_valid": false, "hitstop": false}
-	_mouse(MOUSE_BUTTON_LEFT, true)
-	_mouse(MOUSE_BUTTON_LEFT, false)
 	var combat: RefCounted = _pc._chieftain_combat
-	for frame in 50:
+	if combat.solid != null:
+		combat.solid.reset_aim()
+	_pc.fp_pitch = -25.0 if id == "pn:1" else -8.0
+	_pc._update_camera(0.0)
+	Stroke.arm(self, true)
+	Stroke.thrust_key(self, true)
+	for frame in 26:
+		Stroke.drag_arm(self, Vector2(0.0, 14.0 if frame < 6 else -34.0))
 		await physics_frame
-		if resweep and report["resweeps"] == 0 and PlayerGathering.hits_left(_state, id) != start_hits and combat.active():
+		if PlayerGathering.hits_left(_state, id) == start_hits:
+			continue
+		if resweep:
 			var blade: PackedVector3Array = combat.blade
 			report["hitstop"] = float(combat.hitstop_remaining) > 0.0
 			report["contact_valid"] = blade.size() == 2 and PlayerGathering.strike_contact(node, blade[0], blade[1]) != Vector3.INF
-			var closed: bool = combat.contact_closed
-			combat.contact_closed = false
-			var origin: Vector3 = load("res://scripts/entities/mounted_combat.gd").chest_point(_leader)
 			for i in 3:
-				_pc._sweep_chieftain_weapon(origin, blade, blade)
-				report["resweeps"] = int(report["resweeps"]) + 1
-			combat.contact_closed = closed
-		if not combat.active() and not combat.windup:
-			break
+				Stroke.drag_arm(self, Vector2(0.0, -10.0))
+				await physics_frame
+				report["resweeps"] += 1
+		break
+	Stroke.arm(self, false)
+	Stroke.thrust_key(self, false)
 	await _steps(4)
 	return report
 
