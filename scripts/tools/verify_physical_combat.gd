@@ -24,6 +24,8 @@ var checks := 0
 var failures := 0
 var playing := "--play" in OS.get_cmdline_user_args()
 var movie_mode := "--movie" in OS.get_cmdline_user_args()
+var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
+var only_k1e := "--k1e-only" in OS.get_cmdline_user_args()
 var movie_k1d := "--movie-k1d" in OS.get_cmdline_user_args()
 var movie_k1c_mode := "--movie-k1c" in OS.get_cmdline_user_args()
 var k1c_only := "--k1c-only" in OS.get_cmdline_user_args()
@@ -119,10 +121,12 @@ func _run() -> void:
 	await _steps(12)
 
 	if playing:
-		legend.text = "K1b Solid Weapon · LMB Left · RMB Right · Both 2H · T Thrust · Z POV · J Look"
+		legend.text = "K1e · LMB Left · RMB Right · T Thrust · Q/E Grab · X Kick · Z POV · J Look"
 		return
 
-	if movie_k1c_mode:
+	if movie_k1e or only_k1e:
+		await _verify_k1e(scene)
+	elif movie_k1c_mode:
 		await _record_k1c_clips(scene)
 		if failures == 0:
 			print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -152,13 +156,14 @@ func _run() -> void:
 		await _verify_k1c_npc_solid_blade_stops_and_recoil()
 		await _verify_k1c_enemy_duel_ai()
 		if not k1c_only:
+			await _verify_k1e(scene)
 			await _verify_k1d(scene)
 
 	state.end_campaign()
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not movie_mode and not movie_k1c_mode:
+	if not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -678,8 +683,10 @@ func _verify_harvest_and_single_credit() -> void:
 func _verify_waking_hollow_real_walls() -> void:
 	# Enter the REAL Waking Hollow opening cavern and swing at the REAL Splitstone room walls (no test box!).
 	var cavern: Node = state.opening_cavern()
+	var outside: Node = leader._physical_body
 	cavern._enter(leader, pc)
 	await _steps(8)
+	_check(not is_instance_valid(outside) and is_instance_valid(leader._physical_body) and leader._physical_body.parts[0].global_position.distance_to(leader.global_position) < 1.6, "K1e cave teleport replaces exterior body")
 	# Stand near the Mouth Tunnel west wall (local x = -2.5, z = 58.0 -> stand at x = -1.65 facing west, yaw = +90 deg).
 	var wall_stand := Hollow.ORIGIN + Vector3(-1.60, Hollow.floor_y(Vector2(-1.60, 58.0)), 58.0)
 	_reset_lane("STONE_SPEAR", false, 4.0, "NONE", 1, 90.0, wall_stand)
@@ -721,6 +728,13 @@ func _verify_waking_hollow_real_walls() -> void:
 		"Real Waking Hollow east room wall stops solid spear in First Person (stops=%d, tip_x=%.2f vs wall=+2.50)" % [combat.solid.wall_stop_count, east_tip_x])
 	_release_inputs()
 	await _steps(3)
+	_walk_key(true)
+	await _steps(55)
+	_walk_key(false)
+	var hips: Vector3 = leader._physical_body.parts[0].global_position
+	_check(hips.x - Hollow.ORIGIN.x < 2.50 and absf(hips.x - leader.global_position.x) < 0.24,
+		"K1e capsule clips body-led walking at east wall (hip x %.2f, capsule %.2f)" % [hips.x - Hollow.ORIGIN.x, leader.global_position.x - Hollow.ORIGIN.x])
+	await _steps(20)
 
 
 func _clip_begin(clip_name: String) -> void:
@@ -1293,15 +1307,17 @@ func _verify_k1c_npc_solid_blade_stops_and_recoil() -> void:
 	duelist.move_speed = 0.0
 	duelist.rotation.y = PI
 	duelist._attack_cd = 6.0
+	duelist._tactical_think_cd = 6.0
 	state.physical_tiers.promote_now(state, duelist)
-	await _steps(8)
+	await _steps(14)
 	Harness.place_unit(state, duelist, site + Vector3(0.0, 0.0, -1.42))
 	duelist.rotation.y = PI
+	duelist.velocity = Vector3.ZERO
 	# Raise Chieftain's solid Stone Spear diagonally across the incoming thrust line to physically parry.
 	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
 	_mouse_btn(MOUSE_BUTTON_LEFT, true)
 	for i in 8:
-		_mouse_move(-14.0, -2.0)
+		_mouse_move(-20.0, 5.0)
 		await _steps(1)
 	await _steps(4)
 	var chief_hp0: float = leader.hp
@@ -1315,6 +1331,8 @@ func _verify_k1c_npc_solid_blade_stops_and_recoil() -> void:
 	for i in 52:
 		if duelist._npc_melee_swing == null:
 			break
+		duelist.rotation.y = PI
+		duelist.velocity = Vector3.ZERO
 		await _steps(1)
 	_release_inputs()
 	_check(sw_p.stopped_kind == "PARRY" and leader.hp == chief_hp0 and is_instance_valid(pb_d) and pb_d.arm_recoil_count > d_rec0,
@@ -1487,7 +1505,8 @@ func _verify_k1d(scene: Node) -> void:
 			if label == "face-down" and not movie_k1d:
 				var before: int = body.catchup_steps
 				npc._attack_cd = 3.0
-				await _steps(20)
+				# Allow the rise to settle before testing a fresh standing shove.
+				await _steps(45)
 				npc.take_damage(8.0, leader, 0,
 					{"physical_momentum": 17.0, "strength_band": 3, "physical_knockback_speed": 5.6, "physical_stagger": 0.35},
 					Vector3.FORWARD, Data.HitZone.TORSO, {"point": body.parts[2].position, "bone_name": "Chest"})
@@ -1899,3 +1918,256 @@ func _record_k1c_clips(scene: Node) -> void:
 		root.remove_child(session)
 		session.queue_free()
 		await process_frame
+
+
+func _walk_key(pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_W
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _chief_hit(momentum: float) -> void:
+	leader.take_damage(5.0, target, 1, {"physical_momentum": momentum, "strength_band": 3,
+		"physical_knockback_speed": 3.0}, Vector3.BACK, Data.HitZone.TORSO,
+		{"point": leader._physical_body.parts[2].global_position, "bone_name": "Chest"})
+
+
+func _verify_k1e(scene: Node) -> void:
+	_reset_lane("UNARMED", false, 5.5)
+	await _steps(45)
+	var d: RefCounted = pc._physical_chief
+	var b: Node = leader._physical_body
+	_check(is_instance_valid(b) and b.parts.size() == 12 and b.ready_targets and not state.physical_tiers.active_units.has(leader), "K1e reserved 12-part body")
+	if not is_instance_valid(b):
+		return
+	var camera := Camera3D.new()
+	scene.add_child(camera)
+	camera.global_position = site + Vector3(5.3, 1.65, -1.75)
+	camera.look_at(site + Vector3(0, 1.26, -1.75))
+	camera.fov = 43.0
+	if movie_k1e:
+		camera.current = true
+	var base_strength: float = d.arm_strength
+	var base_speed: float = d.arm_speed
+	leader.unit_level = 6
+	await _steps(3)
+	_check(d.arm_strength > base_strength and d.arm_speed > base_speed, "K1e level boosts motor torque and speed")
+	leader.unit_level = 1
+	b.reset_idle_anchor()
+	var drift := 0.0
+	for i in 60:
+		await _steps(1)
+		drift = maxf(drift, b.idle_drift_m())
+	_check(drift < 0.04, "K1e idle hip drift %.4f m" % drift)
+	legend.text = "K1e   /   W   Walk   /   Alt   Jump"
+	await _clip_begin("k1e-walk")
+	var start := leader.global_position
+	_walk_key(true)
+	await _steps(36)
+	_walk_key(false)
+	await _steps(25)
+	var distance := start.distance_to(leader.global_position)
+	_check(distance > 0.6 and not d.carried, "K1e W body lead %.2f m" % distance)
+	_key(KEY_ALT, true)
+	_key(KEY_ALT, false)
+	await _steps(8)
+	_check(d.carried, "K1e jump hands off to capsule")
+	if not movie_k1e:
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		await _steps(4)
+		_mouse_btn(MOUSE_BUTTON_LEFT, false)
+		_check(combat.aerial and d.carried, "K1e airborne attack retains plunge control")
+	await _steps(85)
+	_check(not d.carried and leader._physical_body == b, "K1e grounded drive resumes")
+	await _clip_end("k1e-walk")
+	_reset_lane("UNARMED", false, 0.98)
+	target.equip_loadout("UNARMED", "NONE")
+	await _steps(36)
+	camera.global_position = site + Vector3(3.5, 1.35, 0.35)
+	camera.look_at(site + Vector3(0, 0.93, -0.55))
+	legend.text = "K1e   /   X   Front kick"
+	await _clip_begin("k1e-kick")
+	await _steps(18)
+	var hp: float = target.hp
+	_key(KEY_X, true)
+	_key(KEY_X, false)
+	await _steps(32)
+	_check(target.hp < hp and d.kick_speed > 0.0 and pc.get_stamina() < 100.0, "K1e X kick %.2f m/s, HP loss %.2f" % [d.kick_speed, hp - target.hp])
+	await _steps(40)
+	await _clip_end("k1e-kick")
+	_reset_lane("UNARMED", false, 5.0)
+	var foe := _spawn_k1c_warrior(Vector3.FORWARD * 0.87, 1, "WAR_CLUB", "NONE", 2, true)
+	foe.move_speed = 0.0
+	foe.rotation.y = PI
+	foe._attack_cd = 20.0
+	foe._tactical_think_cd = 20.0
+	foe._scan_enemy = leader
+	state.physical_tiers.promote_now(state, foe)
+	await _steps(36)
+	camera.global_position = site + Vector3(-2.95, 1.90, 0.15)
+	camera.look_at(site + Vector3(0, 0.99, -0.45))
+	legend.text = "K1e   /   Q   Left grip   /   E   Clinch   /   Release"
+	await _clip_begin("k1e-clinch")
+	await _steps(12)
+	_key(KEY_Q, true)
+	await _steps(28)
+	_check(d.holding(0) and not d.holding(1), "K1e Q left grip " + str(d.grips[0].get("kind", "none")))
+	_key(KEY_E, true)
+	await _steps(38)
+	hud._sync_leader_action_hint()
+	_check("Clinch" in hud._blessing_label.text, "K1e HUD shows clinch")
+	_check(d.clinching() and d.grips[0].kind != d.grips[1].kind, "K1e E right grip and clinch " + str(d.grips[1].get("kind", "none")))
+	_key(KEY_Q, false)
+	_key(KEY_E, false)
+	await _steps(30)
+	_check(not d.holding(0) and not d.holding(1), "K1e release both grips")
+	await _clip_end("k1e-clinch")
+	if not movie_k1e:
+		prefs.set_keybind("blessing", KEY_U)
+		prefs.set_keybind("interact", KEY_O)
+		_key(KEY_U, true)
+		_key(KEY_O, true)
+		await _steps(8)
+		_check(d.clinching(), "K1e both rebound grab keys clinch")
+		_key(KEY_U, false)
+		_key(KEY_O, false)
+		prefs.reset_keybinds()
+	_free_k1c_units([foe])
+	for item in state.world_node.player_nodes():
+		if item.get_meta("player_node_id") != "pn:2":
+			continue
+		var home: Transform3D = item.global_transform
+		_reset_lane("UNARMED", false, 5.0, "NONE", 1, 0.0, state.ground_for_overhaul(home.origin + Vector3(0.23, 0, 0.62)))
+		await _steps(30)
+		legend.text = "K1e   /   Q   Hold loose pickup   /   Release"
+		if movie_k1e:
+			camera.current = true
+			camera.global_position = home.origin + Vector3(2.6, 1.55, -1.2)
+			camera.look_at(home.origin + Vector3(0, 0.9, 0.35))
+		await _clip_begin("k1e-item")
+		await _steps(14)
+		_key(KEY_Q, true)
+		await _steps(40)
+		var visual := item.get_node("Pivot/Visual") as Node3D
+		_check(d.holding(0) and visual.global_position.y > home.origin.y + 0.35 and item.global_transform.is_equal_approx(home), "K1e Q holds real hand pickup")
+		if not movie_k1e:
+			pc.set_first_person(true)
+			await _steps(4)
+			_key(KEY_Q, true)
+			await _steps(8)
+			var wrist: Vector3 = leader._physical_body.hand_l_world_transform().origin
+			_check(d.holding(0) and pc._fp_viewmodel._left_pivot.global_position.distance_to(wrist) < 0.08, "K1e first-person held hand follows wrist")
+		_key(KEY_Q, false)
+		await _steps(20)
+		_check(visual.position.is_zero_approx() and item.global_transform.is_equal_approx(home), "K1e release restores unclaimed item")
+		await _clip_end("k1e-item")
+		if not movie_k1e:
+			_key(KEY_E, true)
+			_key(KEY_E, false)
+			await _steps(4)
+			_check(not d.holding(1) and Gathering.is_felled(state, "pn:2"), "K1e E gathers prompted item before grabbing")
+		break
+	_reset_lane("UNARMED", true, 1.42)
+	pc.camera.current = true
+	await _steps(30)
+	legend.text = "K1e   /   First person   /   Hit with stamina"
+	await _clip_begin("k1e-chest")
+	await _steps(18)
+	var steps: int = b.catchup_steps
+	_chief_hit(24.0)
+	var offset := 0.0
+	for i in 85:
+		await _steps(1)
+		offset = maxf(offset, d._eye_offset.length())
+	_check(not leader.knocked_down and b.catchup_steps > steps and offset > 0.01, "K1e stamina saves fall, catch steps %d, eye motion %.3f" % [b.catchup_steps - steps, offset])
+	await _clip_end("k1e-chest")
+	_reset_lane("UNARMED", false, 1.6)
+	target.equip_loadout("UNARMED", "NONE")
+	await _steps(32)
+	if movie_k1e:
+		camera.current = true
+		camera.global_position = site + Vector3(4.3, 1.5, 0.45)
+		camera.look_at(site + Vector3(0, 0.85, 0.35))
+	legend.text = "K1e   /   Exhausted   /   Big hit   /   Provisional rise"
+	await _clip_begin("k1e-fall")
+	await _steps(18)
+	combat.spend(combat.stamina)
+	if not movie_k1e:
+		_chief_hit(6.0)
+		_check(not leader.knocked_down, "K1e light hit at zero reserve stays upright")
+	_chief_hit(24.0)
+	_check(leader.knocked_down, "K1e heavy hit at zero reserve falls")
+	await _steps(179)
+	_check(not leader.knocked_down and b.recovery == null and b.blowups == 0, "K1e stands under 3s, blowups %d, max gap %.3f" % [b.blowups, b.max_stretch])
+	await _clip_end("k1e-fall")
+	if movie_k1e:
+		_reset_lane("STONE_SPEAR", false, 1.48, "NONE", 6)
+		camera.current = true
+		camera.global_position = site + Vector3(3.5, 1.95, 1.1)
+		camera.look_at(site + Vector3(0, 1.0, -0.88))
+		legend.text = "K1e   /   Level 6   /   Two-hand spear"
+		await _steps(36)
+		await _clip_begin("k1e-spear")
+		await _steps(16)
+		var strike := await _run_spear_sweep(-46.0, true, 6)
+		_check(strike.hit and strike.band == 3 and strike.depth < 0.03, "K1e filmed level 6 spear lands")
+		await _steps(44)
+		await _clip_end("k1e-spear")
+	else:
+		# Stand far enough back to meet the shield face at extension. At the
+		# shorter body-kick distance a rising toe can pass under its bottom edge.
+		_reset_lane("UNARMED", false, 1.13, "WOOD_SHIELD")
+		target.global_position.x -= 0.30
+		state.spatial_index.update_unit(target)
+		await _steps(38)
+		var settings: Control = load("res://scripts/ui/settings_screen.gd").new()
+		root.add_child(settings)
+		await process_frame
+		var control: Button = settings._keybind_buttons["guard"]
+		control.pressed.emit()
+		_key(KEY_U, true)
+		_key(KEY_U, false)
+		await process_frame
+		hud._sync_leader_action_hint()
+		_check(control.text == "U" and "[U] Kick" in hud._blessing_label.text, "K1e Settings button updates kick binding and HUD")
+		root.remove_child(settings)
+		settings.queue_free()
+		await process_frame
+		var shield_pos := target.global_position
+		var shield_hp: float = target.hp
+		_key(KEY_U, true)
+		_key(KEY_U, false)
+		_check(d.kicking(), "K1e rebound key starts kick")
+		await _steps(33)
+		_check(d.kick_speed > 0.0 and target.hp == shield_hp and target.global_position.distance_to(shield_pos) > 0.01,
+			"K1e rebound kick pushes shield (speed %.2f, push %.3f, HP loss %.1f)" % [d.kick_speed, target.global_position.distance_to(shield_pos), shield_hp - target.hp])
+		prefs.reset_keybinds()
+		await _steps(18)
+		_key(KEY_SPACE, true)
+		_key(KEY_SPACE, false)
+		await _steps(6)
+		_check(d.carried, "K1e roll yields to capsule")
+		await _steps(46)
+		_check(not d.carried, "K1e roll returns to body drive")
+		_reset_lane("UNARMED", false, 5.0)
+		await _steps(20)
+		var bird: CharacterBody3D = state.world_node._spawn_animal("AZHDARCHID", leader.global_position)
+		bird.domesticate(0, leader.global_position)
+		bird.training_feeds = preload("res://scripts/core/farming_rules.gd").MOUNT_TRAINING
+		pc._mount_livestock(bird, true)
+		await _steps(8)
+		_check(pc.is_mounted() and d.carried, "K1e grounded rider hands off")
+		bird.flight.take_off(bird, leader)
+		await _steps(35)
+		_check(pc.is_airborne() and d.carried and leader._physical_body.parts[0].global_position.distance_to(leader._physical_body.targets[0].origin) < 0.25, "K1e flight follows saddle pose")
+		pc.dismount_from(bird)
+		bird.queue_free()
+		_reset_lane("UNARMED", false, 5.0)
+		await _steps(8)
+		_check(not d.carried and is_instance_valid(leader._physical_body), "K1e dismount restores drive")
+	pc.camera.current = true
+	scene.remove_child(camera)
+	camera.queue_free()
+	legend.text = ""
+	_reset_lane("STONE_SPEAR", false, 1.48)

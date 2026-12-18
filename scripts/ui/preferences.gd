@@ -26,6 +26,7 @@ const DEFAULT_KEYBINDS := {
 	"combat_look": KEY_J,
 	"javelin": KEY_F,
 	"blessing": KEY_Q,
+	"physical_blessing": KEY_N,
 	"guard": KEY_X,
 	"thrust": KEY_T,
 	"inspect": KEY_I,
@@ -53,7 +54,29 @@ const DEFAULT_KEYBINDS := {
 
 ## The rebindable actions Settings lists. The Faith drawer drops out while Faith is deferred (Job 29).
 static func keybind_order() -> Array:
-	return KEYBIND_ORDER.filter(func(item: Array) -> bool: return Data.FAITH_ENABLED or str(item[0]) != "faith_drawer")
+	var physical := "--k1-combat" in OS.get_cmdline_user_args()
+	var rows := []
+	for item: Array in KEYBIND_ORDER:
+		match item[0]:
+			"faith_drawer":
+				if not Data.FAITH_ENABLED:
+					continue
+			"blessing":
+				if physical:
+					rows.append(["blessing", "Grab Left (Hold)"])
+					if Data.FAITH_ENABLED:
+						rows.append(["physical_blessing", "Cast Patron Blessing"])
+					continue
+			"guard":
+				if physical:
+					rows.append(["guard", "Kick"])
+					continue
+			"interact":
+				if physical:
+					rows.append(["interact", "Interact / Grab Right (Hold)"])
+					continue
+		rows.append(item)
+	return rows
 
 
 const KEYBIND_ORDER := [
@@ -111,6 +134,7 @@ func _ready() -> void:
 	_resolve_binding("torch", [KEY_L, KEY_J, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("roll", [KEY_SPACE, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("jump", [KEY_ALT, KEY_O, KEY_U, KEY_Y])
+	_resolve_binding("physical_blessing", [KEY_N, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("thrust", [KEY_T, KEY_O, KEY_U, KEY_Y])
 	_apply.call_deferred()
 

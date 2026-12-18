@@ -125,6 +125,8 @@ static func _update_camera(controller: Node, delta: float) -> void:
 			eye_h += eye.y
 			fwd_offset -= eye.z
 		var eye_pos: Vector3 = leader_unit.global_position + Vector3(0.0, eye_h + bob_y, 0.0) + horiz_fwd * fwd_offset
+		if is_instance_valid(leader_unit._physical_body) and controller.physical_melee_enabled:
+			eye_pos = controller._physical_chief.eye(leader_unit._physical_body, eye_pos - Vector3.UP * bob_y, delta, reduced_motion)
 		if nav != null and not in_cave:
 			eye_pos.y = maxf(eye_pos.y, nav.ground(eye_pos).y + 0.20)
 		camera_pivot.global_position = eye_pos
@@ -140,9 +142,14 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		if fp_viewmodel.has_stale_gear(leader_unit):
 			fp_viewmodel.setup_for_leader(leader_unit)
 			fp_viewmodel.set_torch_lit(in_cave and cave.torch_lit == true)
+		if leader_unit.knocked_down:
+			fp_viewmodel.hide()
+			return
 		fp_viewmodel.show()
 		fp_viewmodel.update_viewmodel(delta, 0.0 if airborne else speed_ratio, mounted, controller.is_javelin_held(), reduced_motion,
 			controller._chieftain_combat, airborne, roll)
+		if controller.physical_melee_enabled and is_instance_valid(leader_unit._physical_body):
+			fp_viewmodel.pose_grabs(leader_unit._physical_body, controller._physical_chief)
 		fp_viewmodel.pose_hunting_bow(-1.0 if airborne else leader_unit.bow_draw_ratio,
 			leader_unit.bow_recoil_time / FirstPersonViewmodel.BowPose.RECOIL_SECONDS)
 		return

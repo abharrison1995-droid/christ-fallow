@@ -23,6 +23,8 @@ static func teleport(leader: Node3D, at: Vector3, controller: Node, face_yaw: fl
 		controller.interrupt_leader_attack()
 		controller.clear_foot_mobility()
 	leader.velocity = Vector3.ZERO
+	if is_instance_valid(leader.get("_physical_body")) and leader.is_player_controlled:
+		GameState.physical_tiers.demote_unit(leader)
 	leader.global_position = at
 	if is_finite(face_yaw):
 		leader.rotation.y = face_yaw

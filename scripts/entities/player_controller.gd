@@ -98,6 +98,7 @@ const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 var k0_enabled := false
 ## K1b solid physical weapon control for fists and Stone Spear (LMB=left, RMB=right, both=2H, T=thrust).
 var physical_melee_enabled: bool = "--k1-combat" in OS.get_cmdline_user_args()
+var _physical_chief := preload("res://scripts/entities/physical_chieftain.gd").new()
 var _thrust_key_held := false
 var _chieftain_combat := ChieftainCombat.new()
 var _layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
@@ -214,6 +215,9 @@ func attach_leader(p_leader: CharacterBody3D) -> void:
 	if is_instance_valid(_mounted_animal):
 		dismount_from(_mounted_animal)
 	if is_instance_valid(leader_unit) and leader_unit != p_leader:
+		_physical_chief.cancel()
+		if is_instance_valid(leader_unit._physical_body) and not leader_unit.physical_corpse:
+			GameState.physical_tiers.demote_unit(leader_unit)
 		leader_unit.is_player_controlled = false
 		leader_unit.set_first_person_view(false)
 	reset_cooldowns()
@@ -307,6 +311,7 @@ func _notify_tutorial_progress() -> void:
 
 
 func _exit_tree() -> void:
+	_physical_chief.cancel()
 	if _chieftain_combat != null and _chieftain_combat.solid != null:
 		_chieftain_combat.solid.teardown()
 		_chieftain_combat.solid = null
@@ -335,6 +340,7 @@ func _play_ui_sfx(cue: String, pitch_jitter: float = 0.05) -> void:
 
 
 func reset_cooldowns() -> void:
+	_physical_chief.cancel()
 	_cancel_hunting_bow()
 	_cancel_javelin_throw()
 	_chieftain_combat.reset()
@@ -351,6 +357,7 @@ func reset_cooldowns() -> void:
 
 
 func interrupt_leader_attack() -> void:
+	_physical_chief.cancel()
 	_cancel_hunting_bow()
 	_cancel_javelin_throw()
 	_chieftain_combat.cancel()
@@ -435,6 +442,11 @@ func _input(event: InputEvent) -> void:
 				leader_unit.global_basis = _chieftain_combat.guard_basis
 		get_viewport().set_input_as_handled()
 		return
+	if physical_melee_enabled and event is InputEventKey and not event.pressed:
+		if event.keycode == Preferences.get_keybind("blessing"):
+			_physical_chief.release(0)
+		elif event.keycode == Preferences.get_keybind("interact"):
+			_physical_chief.release(1)
 	if physical_melee_enabled and not is_build_mode and event is InputEventKey and not event.echo \
 			and (event as InputEventKey).keycode == Preferences.get_keybind("thrust"):
 		_thrust_key_held = (event as InputEventKey).pressed
@@ -490,7 +502,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _window_focused or not GameState.game_active or GameState.campaign_finished or GameState.is_paused or _world_input_blocked():
 		cancel_camera_drag()
 		return
-	if not _has_live_leader():
+	if not _has_live_leader() or leader_unit.knocked_down:
 		return
 
 	if event is InputEventMouseButton:
@@ -554,13 +566,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			_try_dash()
 		elif kc == Preferences.get_keybind("jump"):
 			_try_jump()
+		elif physical_melee_enabled and not is_build_mode and kc == Preferences.get_keybind("guard"):
+			_physical_chief.kick(self)
+		elif physical_melee_enabled and kc == Preferences.get_keybind("blessing"):
+			_physical_chief.grab(self, 0)
 		elif kc == Preferences.get_keybind("interact") and not GameState.is_paused:
-			_try_interact_or_harvest()
+			if physical_melee_enabled and not is_mounted() and not is_build_mode and PlayerInteraction.get_active_interact_target(self).is_empty():
+				_physical_chief.grab(self, 1)
+			else:
+				_try_interact_or_harvest()
 		elif kc == Preferences.get_keybind("torch") and not GameState.is_paused:
 			var cave := _cave_expedition()
 			if cave != null:
 				cave.toggle_torch(leader_unit)
-		elif kc == Preferences.get_keybind("blessing") and not GameState.is_paused:
+		elif kc == Preferences.get_keybind("physical_blessing" if physical_melee_enabled else "blessing") and not GameState.is_paused:
 			_try_god_blessing()
 		elif kc == Preferences.get_keybind("javelin") and not GameState.is_paused:
 			GameState.actor_attack(self, "throw")
@@ -859,7 +878,13 @@ func _physics_process(delta: float) -> void:
 	var has_world_input := sim_running and _window_focused and not _world_input_blocked() and not pointer_modal
 	var can_auto_travel := sim_running and not _non_map_ui_blocked()
 	var has_leader := _has_live_leader()
+	if has_leader and physical_melee_enabled and sim_running:
+		_physical_chief.advance(self, delta, has_world_input)
+		if leader_unit.knocked_down:
+			has_world_input = false
+			can_auto_travel = false
 	if not has_world_input or not has_leader:
+		_physical_chief.cancel()
 		_cancel_hunting_bow()
 		_cancel_javelin_throw()
 		_chieftain_combat.cancel()
@@ -1149,6 +1174,8 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 	if leader_unit.is_on_floor() and _foot_jumps == 0 and _dash_timer <= 0.0 and Vector2(leader_unit.velocity.x, leader_unit.velocity.z).length_squared() < 0.0004:
 		leader_unit.velocity = Vector3.ZERO
 
+	if physical_melee_enabled and is_instance_valid(leader_unit._physical_body):
+		_physical_chief.follow_body(leader_unit, delta, move_dir)
 	var before := leader_unit.global_position
 	if in_cave:
 		leader_unit.move_and_slide()
@@ -1379,7 +1406,7 @@ func _solid_arm_input(side: int, pressed: bool) -> void:
 		if _chieftain_combat.solid != null:
 			_chieftain_combat.solid.set_arm(side, false)
 		return
-	if not _solid_melee_ready():
+	if not _solid_melee_ready() or _physical_chief.holding(side):
 		return
 	cancel_camera_drag()
 	_chieftain_combat.end_guard()

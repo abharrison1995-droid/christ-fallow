@@ -195,6 +195,7 @@ var recovery: RefCounted
 var knockdowns := 0
 var last_get_up := ""
 var muscle := 1.0
+var chief: RefCounted
 var balance := 1.0
 var support := 1.0
 
@@ -698,11 +699,16 @@ func _arm_speed() -> float:
 func _drive_motor(i: int, rel_q: Quaternion, delta: float) -> void:
 	var p := parent_of[i]
 	var scale_now := muscle * (1.0 - slack[i])
+	var arm := i == _i_ua_l or i == _i_la_l or i == _i_ua_r or i == _i_la_r
+	if chief != null and arm:
+		scale_now *= chief.arm_strength
 	var limit := strength[i] * maxf(scale_now, 0.06)
 	_set_motor_limit(i, limit)
 	var cap := HEAD_SPEED if i == _i_head else (TRUNK_SPEED if (names[i] == "Spine" or i == _i_chest) else _arm_speed())
 	if names[i].ends_with(".L") and offhand_id != "NONE" and WeaponGeometry.SHIELDS.has(offhand_id):
 		cap = SHIELD_ARM_SPEED
+	if chief != null and arm:
+		cap *= chief.arm_speed
 	var kind := names[i].get_slice(".", 0)
 	var qp := _rq[p]
 	var i_sub := _pd_kp[i] / maxf(omega[i] * omega[i], 0.01)
@@ -838,7 +844,7 @@ func set_swing_bias(angle_kind: String, tilt_rad: float, weight: float) -> void:
 
 func apply_physical_hit(hit_bone: String, hit_zone: int, hit_point: Vector3, world_dir: Vector3,
 		momentum: float, knockback_speed: float, strength_band: int = 2) -> void:
-	if not built or parts.is_empty():
+	if not built or parts.is_empty() or (chief != null and chief.carried):
 		return
 	var mapped := hit_bone
 	if mapped == "Hand.L":
@@ -895,8 +901,14 @@ func apply_physical_hit(hit_bone: String, hit_zone: int, hit_point: Vector3, wor
 	last_hit_bone = names[idx]
 	last_hit_impulse = imp_mag
 	peak_hit_vel = maxf(peak_hit_vel, struck.linear_velocity.length() + shove_vel)
+	if chief != null:
+		chief.brace(strength_band >= 3 and momentum >= 12.0)
 	var footing := balance * (0.7 if recovery != null else 1.0)
-	if should_fall(momentum, strength_band, names[idx], footing, unit._npc_stamina, _step_side >= 0):
+	var stamina: float = GameState.player_controller.get_stamina() if chief != null else unit._npc_stamina
+	if (chief == null or stamina <= 0.0) and should_fall(momentum, strength_band, names[idx], footing, stamina, _step_side >= 0):
+		if chief != null:
+			chief.cancel()
+			GameState.player_controller.interrupt_leader_attack()
 		go_limp(false)
 		var tip := horiz_dir * 24.0
 		parts[_i_chest].apply_central_impulse(tip)
@@ -1038,6 +1050,9 @@ func _physics_process(delta: float) -> void:
 		_paused_frozen = false
 		for p in parts:
 			p.freeze = false
+	if chief != null and chief.carried and recovery == null:
+		reset_to_targets()
+		return
 	# Staggered 30 Hz muscle update synchronized with SkinnedTribesmanTrial's half-rate cadence:
 	# 3 Tier A bodies solve muscles on even ticks and 3 on odd ticks, while Jolt integrates all 6
 	# bodies, ConeTwist joints, and instant hit/recoil impulses at full 60 Hz using constant_force/torque.
@@ -1103,11 +1118,19 @@ func _physics_process(delta: float) -> void:
 	if recovery != null:
 		recovery.advance(self, dt)
 		return
+	if chief != null:
+		_com_target_vel = chief.steer(dt, target_com - com_pos)
 	_update_state(dt, com_pos, com_vel)
+	if chief != null:
+		chief.balance_step(self, dt, com_pos, com_vel)
+		if recovery != null:
+			return
 	var unit_yaw := unit.global_rotation.y
 	body_yaw = unit_yaw if is_nan(body_yaw) else rotate_toward(body_yaw, unit_yaw, TURN_RATE * dt)
 	var facing := Basis(Vector3.UP, body_yaw)
 	_compute_goals(dt, u_shift, facing)
+	if chief != null:
+		chief.pose(self, facing)
 	_apply_root_com(dt, com_pos, com_vel, target_com, u_shift, facing)
 	_apply_muscles(dt)
 	_apply_foot_drives(dt, u_shift)
@@ -1141,7 +1164,7 @@ func _update_state(delta: float, com_pos: Vector3, com_vel: Vector3) -> void:
 			_step_fade_side = -1
 			_step_fade_time = 0.0
 	muscle = 1.0
-	balance = 1.0
+	balance = 0.72 if chief != null and chief.kicking() else 1.0
 	support = 1.0
 	_update_balance_and_step(delta, com_pos, com_vel)
 
@@ -1149,7 +1172,7 @@ func _update_state(delta: float, com_pos: Vector3, com_vel: Vector3) -> void:
 func _compute_goals(delta: float, u_shift: Vector3, facing: Basis) -> void:
 	_dirty_mask = 0
 	var has_lean := absf(_walk_lean_pitch) > 0.002 or absf(_walk_lean_bank) > 0.002 or _com_accel_smooth.length_squared() > 0.04 or _last_com_vel.length_squared() > 0.25
-	var need_bias := has_lean or not _guard_zone.is_empty() or (_swing_weight > 0.01 and not _swing_angle.is_empty()) or _recoil_timer > 0.0 or _step_side >= 0 or _step_fade_side >= 0
+	var need_bias := chief != null or has_lean or not _guard_zone.is_empty() or (_swing_weight > 0.01 and not _swing_angle.is_empty()) or _recoil_timer > 0.0 or _step_side >= 0 or _step_fade_side >= 0
 	goals[_i_hips] = _target_q[_i_hips]
 	goals[_i_chest] = _target_q[_i_chest]
 	if need_bias:
@@ -1446,7 +1469,9 @@ func _apply_root_com(delta: float, com_pos: Vector3, com_vel: Vector3, target_co
 	else:
 		_unit_prev_pos = u_pos
 
-	if _com_target_prev == Vector3.INF or target_com.distance_squared_to(_com_target_prev) > 1.0:
+	if chief != null:
+		_com_target_prev = target_com
+	elif _com_target_prev == Vector3.INF or target_com.distance_squared_to(_com_target_prev) > 1.0:
 		_com_target_prev = target_com
 		_com_target_vel = Vector3.ZERO
 	else:
@@ -1463,6 +1488,8 @@ func _apply_root_com(delta: float, com_pos: Vector3, com_vel: Vector3, target_co
 	var kdh := 2.0 * total_mass * wh
 	var horiz := (kph * e_h + kdh * dv_h) / (1.0 + (kdh * delta + kph * delta * delta) / total_mass)
 
+	if chief != null and com_t_spd > 0.0:
+		horiz = (dv_h * 12.0 + e_h * 36.0) * total_mass / (1.0 + 12.0 * delta)
 	if _stance_pushed:
 		var com_xz_c := Vector3(com_pos.x, 0.0, com_pos.z)
 		var com_vh_c := Vector3(com_vel.x, 0.0, com_vel.z)
@@ -1485,6 +1512,8 @@ func _apply_root_com(delta: float, com_pos: Vector3, com_vel: Vector3, target_co
 	var loco_blend := 1.0 if (_stance_pushed or _step_side >= 0) else clampf((move_spd - 0.30) / 0.90, 0.0, 1.0)
 	if loco_blend <= 0.01:
 		var e_stand := Vector3(hip_tgt.x - hips_pos.x, 0.0, hip_tgt.z - hips_pos.z)
+		if chief != null:
+			e_stand *= 1.4
 		var h_st := (_st_kp * e_stand + _st_kd * Vector3(hip_target_vel.x - hips_lv.x, 0.0, hip_target_vel.z - hips_lv.z)) * _st_inv
 		if h_st.length_squared() > _st_lim_sq:
 			h_st = h_st.normalized() * (total_mass * HIP_ACCEL)
@@ -1523,7 +1552,7 @@ func _apply_root_com(delta: float, com_pos: Vector3, com_vel: Vector3, target_co
 
 	var kb_v: Variant = unit.get("_knockback_vel")
 	var kb_sq := (kb_v as Vector3).length_squared() if kb_v is Vector3 else 0.0
-	if _stance_pushed and com_t_spd < 0.25 and kb_sq <= 0.04 and _teleport_grace == 0 and unit is CharacterBody3D:
+	if chief == null and _stance_pushed and com_t_spd < 0.25 and kb_sq <= 0.04 and _teleport_grace == 0 and unit is CharacterBody3D:
 		var cb := unit as CharacterBody3D
 		var step_nx := com_pos.x - cb.global_position.x
 		var step_nz := com_pos.z - cb.global_position.z
@@ -1601,6 +1630,9 @@ func _apply_foot_drives(delta: float, u_shift: Vector3) -> void:
 		var foot_loc := _foot_l_local if side == 0 else _foot_r_local
 		var is_step_foot := (_step_side == side)
 		var target_pos: Vector3 = _step_pos if is_step_foot else ((targets[li] * foot_loc) + u_shift)
+		if chief != null and chief.kicking() and side == chief.front:
+			is_step_foot = true
+			target_pos = chief.foot_goal
 		var prev := _foot_prev[side]
 		if _feet_fresh:
 			_foot_vel[side] = Vector3.ZERO
@@ -1641,6 +1673,10 @@ func reset_to_targets() -> void:
 		parts[i].angular_velocity = Vector3.ZERO
 		parts[i].constant_force = Vector3.ZERO
 		parts[i].constant_torque = Vector3.ZERO
+	if chief != null:
+		hip_target_prev = targets[0].origin
+		hip_target_vel = Vector3.ZERO
+		_last_com_vel = Vector3.ZERO
 	_feet_fresh = true
 	_goal_rel_fresh = true
 	_com_target_prev = Vector3.INF

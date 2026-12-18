@@ -1755,7 +1755,23 @@ static func sync_leader_action_hint(hud: Control) -> void:
 		hud._blessing_label.text = "[%s] Begin Ceremony" % OS.get_keycode_string(Preferences.get_keybind("interact"))
 		return
 	var cooldown: float = pc._blessing_cd
-	hud._blessing_label.text = "[Q] Blessing Ready" if cooldown <= 0.0 else "[Q] Blessing (%.0fs)" % cooldown
+	if pc.physical_melee_enabled and is_instance_valid(pc.leader_unit):
+		var drive: RefCounted = pc._physical_chief
+		var hint := "[%s] Kick" % Preferences.keybind_text("guard")
+		if pc.leader_unit.knocked_down:
+			hint = "Getting up"
+		elif drive.clinching():
+			hint = "Clinch  ·  " + hint
+		elif drive.holding(0) or drive.holding(1):
+			hint = "Holding  ·  " + hint
+		elif pc.leader_unit.get_equipped_weapon_id() == "UNARMED":
+			hint = "[%s/%s] Grab  ·  " % [Preferences.keybind_text("blessing"), Preferences.keybind_text("interact")] + hint
+		if Data.FAITH_ENABLED:
+			hint += "  ·  [%s] Blessing" % Preferences.keybind_text("physical_blessing")
+		hud._blessing_label.text = hint
+		return
+	var key := Preferences.keybind_text("blessing")
+	hud._blessing_label.text = "[%s] Blessing Ready" % key if cooldown <= 0.0 else "[%s] Blessing (%.0fs)" % [key, cooldown]
 
 
 ## Every frame: the roll tick refills over the cooldown, and while the Hunting Bow is drawn its pull replaces the

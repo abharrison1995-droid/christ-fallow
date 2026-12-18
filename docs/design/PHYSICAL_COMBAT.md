@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. A10 remains outstanding. K1g–K1i (armour, weapon making, ranged) are drafts that wait on the owner's [answers](#draft-stages-after-k1f-17-dec).
+> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md). A10 remains outstanding. K1g–K1i (armour, weapon making, ranged) are drafts that wait on the owner's [answers](#draft-stages-after-k1f-17-dec).
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -186,7 +186,7 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
 3. **K1b, the solid weapon.** It stops on bodies, shields, rock and the real walls, with no sinking. Strength comes from momentum, and the five K0 fixes land. Fists and the Stone Spear first (revisiting 1H/2H spear length, grip and natural thrusting), on the new controls: an arm per mouse button, the two-hand grip and the thrust key. Aim reticle off by default with a Settings toggle. Tune faster, snappier swing speed caps and introduce gradual Chieftain level scaling for hit force and arm strength.
 4. **K1c, physical NPCs.** Tier A fighters become fully physical bodies following their clips, with crisp physical impact response (joint stagger, recoil impulse, stance push and catch-up steps on hits) and upgraded enemy AI melee attacks (multi-angle swings, weapon-appropriate strikes, directional blocking/parrying, reactive spacing). Tier B gets procedural reactions, and tier C is unchanged. NPC blades stop on bodies and shields.
 5. **K1d, knockdowns, deaths and getting up.** Approved with provisional get-ups pending A10.
-6. **K1e, the Chieftain's body in the campaign.**
+6. **K1e, the Chieftain's body in the campaign.** [Approved by the owner](../reviews/JOB_27_K1E_REVIEW.md). A10 remains outstanding.
    - Body-leading CoM walking (`body_lead`) on foot, with explicit capsule hand-off for rolls, jumping, the plunge, mounts, flight and cave teleports.
    - Stance push, catch-up steps and physical balance falls honoring the out-of-stamina knockdown rule.
    - Chieftain level progression wired into physical arm strength, swing cap and hit-force transfer.
@@ -347,6 +347,7 @@ The owner asked whether the combat-feel phases cover weapon building and its att
 - **Code to start from:** `held_melee.gd`, `chieftain_combat.gd`, `player_combat_sweep.gd`, `first_person_viewmodel.gd`, `crag_born_trial.gd` (`pose_held_melee`), `skinned_tribesman_trial.gd` (`PROJECTILE_ZONE_VOLUMES`, `resolve_body_contact`), `npc_melee_swing.gd`, `tactical_combat.gd`, `human_unit.gd` (hit reactions), `human_ragdoll.gd`, `player_controller.gd`, `combat_mobility.gd` and `core/boss_mechanics.gd`.
 - **New code:**
   - `entities/physical_body.gd`: the tier-A body, its muscles and balance, grown out of `human_ragdoll.gd`.
+  - `entities/physical_chieftain.gd` owns the local player's on-foot drive, capsule handoffs, stamina and level modifiers for the arm motors, grips, kick and chest camera offset. `physical_tier_manager.gd` reserves this body separately from the NPC slots.
   - `entities/physical_recovery.gd` handles Tier A ground contact, the 0.25 s blend, get-up targets and settled corpse pose. `PhysicalBody.should_fall()` owns the threshold. The provisional targets reverse existing falls until approved A10 resources replace them.
   - `entities/weapon_geometry.gd`: a per-weapon table of grip, tip, head and haft sizes and weight.
 - **Job 31 (first-person hands, arms and weapons):**

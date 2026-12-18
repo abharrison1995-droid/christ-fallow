@@ -1346,7 +1346,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 			var stun_heavy: bool = knocked_back or damage_type == GameData.DamageType.BLUNT or atk_is_boss or atk_is_brute
 			TacticalCombat.try_apply_hit_stun(self, weapon, hit_zone, stun_heavy, false)
 		# K1c Tier A physical hit response / Tier B procedural spring reaction.
-		if not is_player_controlled and not hit.has("shield"):
+		if (not is_player_controlled or is_instance_valid(_physical_body)) and not hit.has("shield"):
 			var hit_bone_name := str(hit.get("bone_name", ""))
 			if hit_bone_name.is_empty() and _skinned_trial != null and _skinned_trial._skeleton != null and hit.has("bone"):
 				var b_idx := int(hit["bone"])
@@ -1359,6 +1359,9 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 			var phys_kb := float(weapon.get("physical_knockback_speed", _knockback_vel.length()))
 			if _physical_body != null and is_instance_valid(_physical_body) and _physical_body.built:
 				var h_pt: Vector3 = hit.get("point", global_position + Vector3.UP * 1.1)
+				if is_player_controlled:
+					# One shove, applied at the joint. The capsule follows the resulting motion.
+					_knockback_vel = Vector3.ZERO
 				_physical_body.apply_physical_hit(hit_bone_name, hit_zone, h_pt, direction, phys_mom, phys_kb, phys_band)
 			elif _physical_tier == "B":
 				if _procedural_hit == null:

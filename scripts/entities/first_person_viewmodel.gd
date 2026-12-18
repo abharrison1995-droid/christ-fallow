@@ -577,6 +577,19 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	_idle_settled = reduced_motion and not melee_pose and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active
 
 
+# Grip targets are in world space, shared with the physical third-person arms.
+func pose_grabs(body, drive) -> void:
+	if not drive.holding(0) and not drive.holding(1):
+		return
+	_idle_settled = false
+	for side in 2:
+		if drive.holding(side):
+			var pivot := _left_pivot if side == 0 else _right_pivot
+			var hand: Transform3D = body.hand_l_world_transform() if side == 0 else body.hand_r_world_transform()
+			pivot.position = to_local(hand.origin) - pivot.basis * _HAND_GRIP
+	_sync_upper_arms()
+
+
 func pose_hunting_bow(pull: float, recoil: float) -> void:
 	if _bow_arrow == null:
 		return

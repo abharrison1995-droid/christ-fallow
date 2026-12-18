@@ -270,6 +270,17 @@ func promote_now(state: Node, unit: Node3D) -> bool:
 	return _build_for_unit(state, unit, leader, Engine.get_physics_frames())
 
 
+# The local player has a reserved body independent of the six rotating NPC slots.
+func ensure_chieftain(state: Node, unit: Node3D, drive: RefCounted) -> void:
+	var current: Node = unit._physical_body
+	if is_instance_valid(current) and current.recovery == null and (current.chief != drive
+			or current.weapon_id != unit.get_equipped_weapon_id() or current.offhand_id != unit.get_equipped_offhand_id()):
+		demote_unit(unit)
+	if not is_instance_valid(unit._physical_body) and is_instance_valid(unit._skinned_trial):
+		if _build_for_unit(state, unit, unit, Engine.get_physics_frames()):
+			unit._physical_body.chief = drive
+
+
 func _build_for_unit(state: Node, cand: Node3D, _leader: Node3D, frame: int) -> bool:
 	var body := PhysicalBody.new()
 	body.name = "PhysicalBody_%d" % int(cand.get("unit_id"))
@@ -277,14 +288,16 @@ func _build_for_unit(state: Node, cand: Node3D, _leader: Node3D, frame: int) -> 
 	if not body.build(cand, [cand]):
 		body.teardown()
 		return false
-	body._tick_phase = _next_phase & 1
-	_next_phase += 1
 	cand.set("_physical_body", body)
 	cand.set("_physical_tier", "A")
 	cand.set("_tier_a_idle_sec", 0.0)
 	var rig: Variant = cand.get("_skinned_trial")
 	if rig != null and is_instance_valid(rig):
 		rig.set("reset_before_advance", true)
+	if cand.is_player_controlled:
+		return true
+	body._tick_phase = _next_phase & 1
+	_next_phase += 1
 	active_units.append(cand)
 	_last_build_frame = frame
 	total_builds += 1

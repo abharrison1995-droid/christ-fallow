@@ -101,6 +101,8 @@ func advance(body, dt: float) -> void:
 			part.linear_damp = 0.08
 			part.collision_mask = 0
 			part.constant_force = Vector3.ZERO
+		if body.chief != null:
+			body.chief.floor_contact(body, true)
 		body.rig._current_clip = body.rig._idle_clip
 		body._feet_fresh = true
 		body._com_target_prev = Vector3.INF
