@@ -37,7 +37,8 @@ From **Start → Custom Battle**, set a shared budget (600 by default, up to 3,0
 | Camera Orbit / Zoom | Right-drag with the settlement cursor, or scroll to zoom in either view. |
 | First-Person POV Toggle | `Z` or the HUD POV button. Scroll up at close zoom to enter and scroll down to exit. |
 | Physical melee | In mouse look, hold left mouse or `U` for the left arm and right mouse or `O` for the weapon arm. Move to swing. Hold `T`, pull back and push forward to thrust. Release to stop. |
-| Grip and block | Move an arm, shield or weapon into the blow. Hold both buttons with a free offhand for full force with the Great Spear, War Club or Obsidian Cleaver. |
+| Grip and block | Move an arm, shield or weapon into the blow. Hold both buttons with a free offhand for a heavy haft. On a long spear, pull all the way back while holding thrust to shorten your grip. Release thrust to regain reach. |
+| Weapon Bench | Craft spears, clubs, paired knives or cleavers. Hover over Craft for length, mass and grip. Equip from the Armory. Each mouse button controls one knife. Drive a point forward to stab or sweep edge-first to slash. A flat blade or a sideways spear deals reduced blunt damage. |
 | Grab / Kick / Inspect | Hold `Q` to grab with the left hand. Hold `E` to grab with the right when no interaction is offered. `X` kicks. `I` inspects. |
 | Gamepad on foot | Left stick moves. Right stick looks or steers held arms. LT and RT hold arms, LB and RB grab, and holding the right stick button selects thrust. A jumps, B rolls, X interacts and Y kicks. D-pad up throws and down switches view. |
 | Ranged | Hold left mouse to draw a bow, release to shoot, or right-click to cancel. `F` throws a javelin or pebble. |

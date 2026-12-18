@@ -1327,6 +1327,8 @@ func _strike_until_down(leader: CharacterBody3D, controller: Node, foe: Node3D, 
 			result["first_hit"] = true
 		await _steps(4)
 	result["down"] = foe.get("is_dead") == true
+	if not result.down and combat.solid != null:
+		print("Cavern strikes ", foe.name, " hp ", foe.hp, " after ", swings, " attempts, last landing ", combat.solid.last_landing, " force ", combat.solid.last_force)
 	return result
 
 

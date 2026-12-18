@@ -42,6 +42,12 @@ const STOCKPILE_FIELDS := {
 	"javelins": TYPE_INT, "armor": TYPE_INT,
 }
 const OPTIONAL_STOCKPILE_FIELDS := {
+	"crude_knives": TYPE_INT, "crafted_flint_knives": TYPE_INT,
+	"bone_knives": TYPE_INT, "obsidian_knives": TYPE_INT,
+	"crude_cleavers": TYPE_INT, "flint_cleavers": TYPE_INT,
+	"crafted_flint_cleavers": TYPE_INT, "bone_cleavers": TYPE_INT,
+	"crude_spears": TYPE_INT, "animal_tooth_spears": TYPE_INT, "dino_tooth_spears": TYPE_INT,
+	"crude_clubs": TYPE_INT, "stone_clubs": TYPE_INT, "barbed_bone_clubs": TYPE_INT,
 	"slings": TYPE_INT, "wooden_clubs": TYPE_INT, "great_spears": TYPE_INT, "obsidian_cleavers": TYPE_INT, "hide_tunic": TYPE_INT,
 	"pelt_mantle": TYPE_INT, "obsidian_plate": TYPE_INT,
 	"wood_shields": TYPE_INT, "hide_bucklers": TYPE_INT, "bone_shields": TYPE_INT,

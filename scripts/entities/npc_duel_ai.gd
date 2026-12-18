@@ -3,6 +3,7 @@ extends RefCounted
 ## and parrying against physical weapons, reactive weapon-reach spacing, and readable feints.
 ## Stateless helper loaded via preload() with no class_name so dependencies remain acyclic.
 
+const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Armour = preload("res://scripts/entities/physical_armour.gd")
 const FEINT_WINDUP_SEC := 0.18
 const FEINT_COOLDOWN_SEC := 4.8
@@ -21,11 +22,13 @@ static func _next_randf() -> float:
 
 ## Classifies a weapon id into its melee fighting family.
 static func weapon_family(weapon_id: String, weapon_def: Dictionary = {}) -> String:
-	match weapon_id:
+	match WeaponGeometry.spec_for(weapon_id).get("frame", weapon_id):
 		"STONE_SPEAR", "GREAT_SPEAR", "BARBED_JAVELIN":
 			return "SPEAR"
-		"WAR_CLUB", "WOODEN_CLUB", "GLOOM_CLUB", "OBSIDIAN_CLEAVER":
+		"WAR_CLUB", "WOODEN_CLUB", "GLOOM_CLUB":
 			return "CLUB"
+		"OBSIDIAN_CLEAVER":
+			return "CLEAVER"
 		"FLINT_DIRK", "DEEP_SHIV":
 			return "KNIFE"
 		"UNARMED", "":
@@ -71,10 +74,17 @@ static func pick_attack_profile(attacker: Node3D, target: Node3D, weapon_def: Di
 					["SIDE_R", 0.34 + (0.22 if target_guard == "LEFT" else 0.0)],
 					["SIDE_L", 0.28 + (0.22 if target_guard == "RIGHT" else 0.0)],
 				]
+			"CLEAVER":
+				candidates = [
+					["OVERHEAD", 0.50 + (0.18 if target_guard == "LOW" else 0.0)],
+					["SIDE_R", 0.30 + (0.18 if target_guard == "LEFT" else 0.0)],
+					["LOW_CUT", 0.20 + (0.24 if target_guard == "HIGH" else 0.0)],
+				]
 			"KNIFE":
 				candidates = [
-					["SIDE_L", 0.36 + (0.20 if target_guard == "RIGHT" else 0.0)],
-					["SIDE_R", 0.36 + (0.20 if target_guard == "LEFT" else 0.0)],
+					["THRUST", 0.22],
+					["SIDE_L", 0.25 + (0.20 if target_guard == "RIGHT" else 0.0)],
+					["SIDE_R", 0.25 + (0.20 if target_guard == "LEFT" else 0.0)],
 					["LOW_CUT", 0.28 + (0.24 if target_guard == "HIGH" else 0.0)],
 				]
 			_:
@@ -180,6 +190,17 @@ static func _build_profile(family: String, wid: String, weapon_def: Dictionary, 
 			heavy = false
 			windup_mult = 0.96
 			incoming_zone = "LEFT"
+
+	# Short wrist-led knife cuts versus a committed diagonal or overhead chop.
+	if family == "KNIFE":
+		windup_mult = 0.82 if angle == "THRUST" else 0.88
+		swing_tilt *= 1.35
+	elif family == "CLEAVER":
+		heavy = angle != "LOW_CUT"
+		windup_mult = 1.14 if heavy else 1.0
+		if angle == "SIDE_R":
+			swing_tilt = -0.70
+			aim_local.y = 0.10
 
 	return {
 		"angle": angle,
@@ -295,7 +316,11 @@ static func try_start_feint(attacker: Node3D, target: Node3D, weapon_def: Dictio
 		return {}
 	var family := weapon_family(wid, weapon_def)
 	var bait_angle := "SIDE_R" if family != "SPEAR" else "THRUST"
+	if family == "KNIFE":
+		bait_angle = "SIDE_L"
 	var follow_angle := "SIDE_L" if family == "CLUB" else ("LOW_THRUST" if family == "SPEAR" else "LOW_CUT")
+	if family == "CLEAVER":
+		follow_angle = "OVERHEAD"
 	attacker.set("_duel_feint_cd", FEINT_COOLDOWN_SEC)
 	attacker.set("_duel_feint_remaining", FEINT_WINDUP_SEC)
 	attacker.set("_duel_feint_target", target)
@@ -311,6 +336,8 @@ static func weapon_spacing_band(unit: Node, weapon_id: String) -> Vector2:
 			return Vector2(0.66, 0.96)
 		"KNIFE":
 			return Vector2(0.48, 0.78)
+		"CLEAVER":
+			return Vector2(0.56, 0.85)
 		"UNARMED":
 			return Vector2(0.50, 0.80)
 		_:

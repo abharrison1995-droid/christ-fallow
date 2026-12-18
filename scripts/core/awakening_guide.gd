@@ -63,7 +63,11 @@ static func has_opening_weapon(state) -> bool:
 	if is_instance_valid(leader) and leader.get_equipped_weapon_id() not in ["", "UNARMED"]:
 		return true
 	var stock: Dictionary = state.factions[0]["stockpile"]
-	return int(stock.get("wooden_clubs", 0)) > 0 or int(stock.get("spears", 0)) > 0
+	for key: String in stock:
+		var recipe: Dictionary = Data.CRAFT_RECIPES.get(key, {})
+		if int(stock[key]) > 0 and recipe.get("weapon_bench") == true and recipe.has("weapon_id"):
+			return true
+	return false
 
 
 ## True when the campaign began at the Waking Hollow (pending, completed or skipped).
@@ -230,7 +234,7 @@ static func get_objective_target(state) -> Dictionary:
 				if not benches.is_empty():
 					var bench: Node3D = benches[0]
 					result["position"] = bench.global_position
-					result["hint"] = "Use [%s] at the Weapon Bench. Craft a Wooden Club or Stone Spear, then equip it in the Armory." % interact
+					result["hint"] = "Use [%s] at the Weapon Bench. Craft a weapon, then equip it in the Armory." % interact
 				elif pending_bench != null:
 					result["position"] = pending_bench.global_position
 					result["hint"] = "Approach the Weapon Bench blueprint and press [%s] to Help Build." % interact

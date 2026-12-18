@@ -874,6 +874,9 @@ static func execute_attack_on(u: Node, target: Node, forced_angle: String = "") 
 		var effort := _npc_exertion(u, 17.0 if heavy else 13.0)
 		u._npc_stamina = maxf(0.0, u._npc_stamina - Armour.swing_cost(u))
 		var swing_speed := lerpf(0.65, 1.0, effort)
+		if duel_profile.get("family", "") in ["KNIFE", "CLEAVER"]:
+			# Scale the animation, contact window and defence cue together.
+			swing_speed /= float(duel_profile.windup_mult)
 		dmg *= lerpf(0.50, 1.0, effort)
 		u._attack_cd = float(u._attack_cd) / swing_speed
 		anim_dur /= swing_speed

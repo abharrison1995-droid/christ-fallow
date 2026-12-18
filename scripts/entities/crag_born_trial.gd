@@ -782,14 +782,15 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 				materials_dirty = true
 		if not unequip and weapon_id != _equipped_weapon_id and GameData.WEAPON_DEFS.has(weapon_id):
 			var wdef: Dictionary = GameData.WEAPON_DEFS[weapon_id]
-			var tf: Dictionary = WEAPON_MOUNT_TRANSFORMS.get(weapon_id, {"offset": GRIP_R, "rot": Vector3(-0.37, 0.0, 0.23)})
+			var model_id: String = wdef.get("model_id", weapon_id)
+			var tf: Dictionary = WEAPON_MOUNT_TRANSFORMS.get(model_id, {"offset": GRIP_R, "rot": Vector3(-0.37, 0.0, 0.23)})
 			var w_basis := Basis.from_euler(tf["rot"])
 			var w_path: String = str(wdef.get("glb_path", ""))
 			if weapon_id == "RAWHIDE_SLING" and SLINGER_TIER_GLBS.has(clampi(weapon_tier, 1, 3)):
 				var tier_path: String = str(SLINGER_TIER_GLBS[clampi(weapon_tier, 1, 3)])
 				if ResourceLoader.exists(tier_path, "PackedScene"):
 					w_path = tier_path
-			if weapon_id == "WOODEN_CLUB" and not ResourceLoader.exists(w_path, "PackedScene"):
+			if model_id == "WOODEN_CLUB" and not ResourceLoader.exists(w_path, "PackedScene"):
 				var club := Node3D.new()
 				mesh_factory.build_wooden_club(club)
 				if not _mount_item(_skeleton, "Hand.R", "Weapon", club, GRIP_R, w_basis):
@@ -798,7 +799,12 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 				var w_slot := _skeleton.get_node_or_null("Weapon")
 				if w_slot != null:
 					merge_and_apply_materials(mesh_factory, w_slot, _faction_color, true, false)
-			_update_clips_for_weapon(weapon_id)
+			_update_clips_for_weapon(model_id)
+			var slot := _skeleton.get_node_or_null("Weapon")
+			if slot != null and slot.get_child_count() > 0:
+				var item := slot.get_child(0) as Node3D
+				item.set_meta("rest_position", item.position)
+				item.scale = Vector3.ONE * float(WeaponGeometry.spec_for(weapon_id).get("model_scale", 1.0))
 			_equipped_weapon_id = weapon_id
 			materials_dirty = true
 		elif unequip and (weapon_id != _equipped_weapon_id or materials_dirty):
@@ -810,9 +816,9 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		var offhand_id: String = extra.get("equipped_offhand_id", Data.resolve_offhand_id(_equipped_weapon_id, ""))
 		var offhand: Dictionary = GameData.OFFHAND_DEFS.get(offhand_id, {})
 		if wdef.get("uses_both_hands") == true:
-			var mount: Dictionary = WEAPON_MOUNT_TRANSFORMS[_equipped_weapon_id]
+			var mount: Dictionary = WEAPON_MOUNT_TRANSFORMS[wdef.get("model_id", _equipped_weapon_id)]
 			var paired_path: String = wdef["offhand_glb"]
-			var paired_basis := Basis.from_euler(mount["offhand_rot"])
+			var paired_basis := Basis.from_euler(mount["offhand_rot"]) * float(WeaponGeometry.spec_for(_equipped_weapon_id).get("model_scale", 1.0))
 			materials_dirty = _sync_gear_piece(mesh_factory, "Offhand", "Hand.L", _equipped_weapon_id,
 				paired_path, GRIP_L, paired_basis, Color.WHITE, true) or materials_dirty
 		else:
@@ -973,7 +979,7 @@ func pose_solid_melee(combat: RefCounted) -> void:
 	if not solid.any_active():
 		return
 	var left_haft: bool = solid.is_arm_active(0) and not solid.is_arm_active(1) and solid.active_weapon_for_side(0) != "UNARMED"
-	sync_solid_weapon_scale(true, left_haft)
+	sync_solid_weapon_scale(true, left_haft, solid.grip_slide)
 	var sk_inv := _skeleton.global_transform.affine_inverse()
 	var local_basis: Basis = _skeleton.global_basis.inverse() * combat.swing_basis
 	# Spearman two-hand torso twist: bring the left shoulder forward toward the forward haft and
@@ -1003,14 +1009,18 @@ func pose_solid_melee(combat: RefCounted) -> void:
 	if solid.is_arm_active(0) and (solid.two_handed or solid.world_ready[0]):
 		var grip_l_local := sk_inv * (solid.world_grip[0] as Vector3)
 		var wrist_l := _pose_arm("L", grip_l_local, local_basis * Vector3(-0.75, -1.0, 0.12))
-		if left_haft and measure_melee_weapon():
+		if WeaponGeometry.spec_for(_equipped_weapon_id).get("frame") == "FLINT_DIRK":
+			var knife_dir := (sk_inv * (solid.world_tip[0] as Vector3) - grip_l_local).normalized()
+			if knife_dir.is_normalized():
+				_point_carry_bone(wrist_l, Basis.from_euler(WEAPON_MOUNT_TRANSFORMS.FLINT_DIRK.offhand_rot).y, knife_dir)
+		elif left_haft and measure_melee_weapon():
 			var shaft := (sk_inv * (solid.world_tip[0] as Vector3) - grip_l_local).normalized()
 			if shaft.is_normalized():
 				_point_carry_bone(wrist_l, _melee_shaft[1] - _melee_shaft[0], shaft)
 		_skeleton.force_update_all_bone_transforms()
 
 
-func sync_solid_weapon_scale(enabled: bool, left_haft := false) -> void:
+func sync_solid_weapon_scale(enabled: bool, left_haft := false, slide := 0.0) -> void:
 	if _skeleton == null:
 		return
 	var mount := _skeleton.get_node_or_null("Weapon") as Node3D
@@ -1023,9 +1033,12 @@ func sync_solid_weapon_scale(enabled: bool, left_haft := false) -> void:
 		var hand := "Hand.L" if left_haft else "Hand.R"
 		if mount.bone_name != hand:
 			mount.bone_name = hand
-	var want := 1.0
-	if enabled and _equipped_weapon_id == "STONE_SPEAR":
-		want = float(WeaponGeometry.spec_for("STONE_SPEAR")["visual_scale"])
+	var spec := WeaponGeometry.spec_for(_equipped_weapon_id)
+	var want := float(spec.get("model_scale", 1.0))
+	if enabled and spec.get("frame") == "STONE_SPEAR":
+		want *= float(spec.visual_scale)
+	if spec.get("frame") == "GREAT_SPEAR" and child.has_meta("rest_position"):
+		child.position = child.get_meta("rest_position") - child.basis.y.normalized() * slide
 	var target_scale := Vector3.ONE * want
 	if not child.scale.is_equal_approx(target_scale):
 		child.scale = target_scale

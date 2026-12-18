@@ -111,11 +111,14 @@ var _weapon_body_id := ""
 var _shape_query_sphere := SphereShape3D.new()
 
 
+var grip_slide := 0.0
+var last_landing := ""
 var glance_count := 0
 var last_part := ""
 
 
 func reset_metrics() -> void:
+	last_landing = ""
 	glance_count = 0
 	last_part = ""
 	last_head_speed = 0.0
@@ -158,6 +161,7 @@ func set_weapon(id: String) -> void:
 	if id == weapon_id:
 		return
 	weapon_id = id
+	grip_slide = 0.0
 	two_handed = false
 	for s in 2:
 		world_ready[s] = false
@@ -211,6 +215,7 @@ func set_thrust(pressed: bool) -> void:
 
 
 func release_all() -> void:
+	grip_slide = 0.0
 	arm_active[0] = false
 	arm_active[1] = false
 	two_handed = false
@@ -298,7 +303,7 @@ func primary_side() -> int:
 func active_weapon_for_side(side: int) -> String:
 	if two_handed or (offhand_free and WeaponGeometry.heavy_haft(weapon_id)):
 		return weapon_id
-	if side == 1:
+	if side == 1 or WeaponGeometry.spec_for(weapon_id).get("frame") == "FLINT_DIRK":
 		return weapon_id
 	# Left arm alone uses bare fist (or shield guard) even when the right hand carries the Stone Spear.
 	return "UNARMED"
@@ -389,6 +394,7 @@ func advance(p, c, delta: float) -> void:
 		stroke_speed[s] = 0.0
 
 	if not any_active():
+		grip_slide = 0.0
 		return
 
 	var level := WeaponGeometry.chieftain_level(p.leader_unit, GameState)
@@ -396,6 +402,13 @@ func advance(p, c, delta: float) -> void:
 	last_level_mult = WeaponGeometry.level_force_mult(level)
 	var speed_level_mult := WeaponGeometry.level_speed_mult(level)
 
+	# Pulling a long thrust fully back slides the grip toward the point.
+	# Hold that purchase through the drive. Releasing thrust restores reach.
+	if active_spec.get("frame") == "GREAT_SPEAR":
+		var close := thrust_held and two_handed and (grip_slide > 0.0 or thrust_depth[1] <= -0.20)
+		grip_slide = move_toward(grip_slide, 0.29 if close else 0.0, delta * 1.9)
+	else:
+		grip_slide = 0.0
 	var sides_to_step: Array[int] = []
 	if two_handed:
 		sides_to_step.append(1)
@@ -450,6 +463,9 @@ func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch
 	var is_fist := bool(spec["is_fist"])
 	var tip_ahead := float(spec["tip_ahead_m"])
 	var butt_behind := float(spec["butt_behind_m"])
+	if spec.get("frame") == "GREAT_SPEAR":
+		tip_ahead -= grip_slide
+		butt_behind += grip_slide
 	var sign_x := 1.0 if side == 1 else -1.0
 	if is_fp:
 		var base_hand: Vector3 = spec["fp_hand_base"] if side == 1 else spec["fp_left_base"]
@@ -703,7 +719,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 			fp_tip_local[side] = tip_local[side]
 		c.blade = PackedVector3Array([clamped_grip, stop_pt])
 
-		_apply_solid_contact(p, c, side, eff_id, spec, level, head_speed, contact, prev_tip, next_tip)
+		_apply_solid_contact(p, c, side, eff_id, spec, level, head_speed, contact, prev_tip, next_tip, next_grip)
 		return
 
 	# Unobstructed advance along the full-reach spherical arc.
@@ -1011,7 +1027,7 @@ func _measure_body_depth(target: Node3D, clamped_tip: Vector3, entry_pt: Vector3
 
 
 func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, level: int,
-		head_speed: float, contact: Dictionary, prev_tip: Vector3, next_tip: Vector3) -> void:
+		head_speed: float, contact: Dictionary, prev_tip: Vector3, next_tip: Vector3, next_grip: Vector3) -> void:
 	var kind: String = str(contact["kind"])
 	var target: Node3D = contact.get("target")
 	if not is_instance_valid(target):
@@ -1092,7 +1108,10 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 
 	var base_def: Dictionary = GameData.WEAPON_DEFS.get(eff_id, GameData.WEAPON_DEFS["UNARMED"]).duplicate()
 	BossMechanics.receive_melee(target, impact)
-	var force: float = float(impact["force"])
+	var motion: Vector3 = c.swing_basis * tip_vel_local[side]
+	var scale := WeaponGeometry.resolve_landing(base_def, next_grip, next_tip, contact.entry, motion, c.swing_basis)
+	last_landing = base_def.landing
+	var force: float = float(impact["force"]) * scale
 	var kb_speed: float = float(impact["knockback"])
 	var stagger_sec: float = float(impact["stagger"])
 	base_def["knockback_force"] = kb_speed
@@ -1206,4 +1225,4 @@ func _sync_jolt_body(side: int) -> void:
 	if not axis.is_normalized():
 		axis = Vector3.UP
 	var b := Basis(Quaternion(Vector3.UP, axis)).orthonormalized()
-	_weapon_body.global_transform = Transform3D(b, grip)
+	_weapon_body.global_transform = Transform3D(b, grip - axis * grip_slide)

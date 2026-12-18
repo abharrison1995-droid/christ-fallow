@@ -156,7 +156,17 @@ func run() -> void:
 
 const GEAR_EXPECTED := {
 	"equipped_weapon_id": {"WOODEN_CLUB": 5, "STONE_SPEAR": 10, "FLINT_DIRK": 5, "HUNTING_BOW": 10, "WAR_CLUB": 10,
-		"BARBED_JAVELIN": 10, "RAWHIDE_SLING": 5, "GREAT_SPEAR": 15, "OBSIDIAN_CLEAVER": 25},
+		"BARBED_JAVELIN": 10, "RAWHIDE_SLING": 5, "GREAT_SPEAR": 15, "OBSIDIAN_CLEAVER": 25,
+		"CRUDE_SPEAR": 5, "ANIMAL_TOOTH_SPEAR": 15, "DINO_TOOTH_SPEAR": 30,
+		"CRUDE_CLUB": 5, "STONE_CLUB": 10, "BARBED_BONE_CLUB": 30,
+		"CRUDE_KNIFE": 5,
+		"CRAFTED_FLINT_KNIFE": 15,
+		"BONE_KNIFE": 15,
+		"OBSIDIAN_KNIFE": 20,
+		"CRUDE_CLEAVER": 5,
+		"FLINT_CLEAVER": 10,
+		"CRAFTED_FLINT_CLEAVER": 15,
+		"BONE_CLEAVER": 15},
 	"equipped_offhand_id": {"NONE": 0, "WOOD_SHIELD": 5, "HIDE_BUCKLER": 10, "BONE_SHIELD": 20},
 	"equipped_head_id": {"NONE": 0, "HIDE_HOOD": 5, "BONE_HELM": 10, "OBSIDIAN_HELM": 25},
 	"equipped_armor_id": {"NONE": 0, "HIDE_TUNIC": 5, "BONE_GUARD": 10, "PELT_MANTLE": 15, "OBSIDIAN_PLATE": 30},
@@ -219,8 +229,8 @@ func _check_points() -> void:
 	var archer := ",".join(PackedStringArray(_BP.legal_items("equipped_weapon_id", _data.WarriorClass.ARCHER)))
 	var brute := ",".join(PackedStringArray(_BP.legal_items("equipped_weapon_id", _data.WarriorClass.BRUTE)))
 	var spearman := ",".join(PackedStringArray(_BP.legal_items("equipped_weapon_id", _data.WarriorClass.SPEARMAN)))
-	check(archer == "WOODEN_CLUB,HUNTING_BOW" and brute == "WOODEN_CLUB,WAR_CLUB,OBSIDIAN_CLEAVER"
-		and spearman == "WOODEN_CLUB,GREAT_SPEAR,STONE_SPEAR",
+	check(archer == "WOODEN_CLUB,HUNTING_BOW" and brute == "WOODEN_CLUB,WAR_CLUB,OBSIDIAN_CLEAVER,CRUDE_CLUB,STONE_CLUB,BARBED_BONE_CLUB,CRUDE_CLEAVER,FLINT_CLEAVER,CRAFTED_FLINT_CLEAVER,BONE_CLEAVER"
+		and spearman == "WOODEN_CLUB,GREAT_SPEAR,STONE_SPEAR,CRUDE_SPEAR,ANIMAL_TOOTH_SPEAR,DINO_TOOTH_SPEAR",
 		"B1 a warrior's weapon must be his class's or the classless Wooden Club (%s | %s | %s)" % [archer, brute, spearman])
 	check(_BP.level_factor_pct(1, 0) == 100 and _BP.level_factor_pct(2, 1) == 120 and _BP.level_factor_pct(4, 2) == 150
 		and _BP.level_factor_pct(7, 4) == 200 and _BP.level_factor_pct(99, 99) == 240 and _BP.level_factor_pct(-3, -1) == 100,
@@ -848,6 +858,20 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 	check(_game.combat_command_system.get_rally_position() != null, "map click issues Rally")
 	if map.visible:
 		key(KEY_ESCAPE)
+	# Check the live HUD before Charge. Either chief can fall during the
+	# clock test, at which point the results card hides the entire HUD.
+	var hud := _hud()
+	if hud != null:
+		var objective_hidden: bool = not hud._objective_panel.visible
+		hud._set_hud_visible(false)
+		await frames(2)
+		hud._set_hud_visible(true)
+		await frames(3)
+		check(objective_hidden and not hud._objective_panel.visible and hud._top_bar.visible,
+			"the campaign objective bar stays hidden, even after the HUD is toggled back on")
+		var resources := hud._top_bar.find_child("ResourceStrip", true, false) as Control
+		check(not hud._bone_clock.visible and resources != null and not resources.visible and hud._pause_btn.is_visible_in_tree(),
+			"the campaign clock, stores, day and season stay hidden; Pause stays up")
 	key(_prefs.get_keybind("orders"))
 	key(KEY_3)
 	check(_game.combat_command_system.last_issued_order == _data.SquadOrder.CHARGE, "orders strip issues Charge")
@@ -862,7 +886,6 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 	key(KEY_Z)
 	for tick in range(900):
 		await physics_frame
-	var hud := _hud()
 	check(is_equal_approx(_game.time_of_day, 23.95) and _game.day_count == 1 and _game.last_settled_day == 0,
 		"the clock stays still through 15 s of physics frames, even a minute before midnight")
 	_game.time_of_day = _game.CUSTOM_BATTLE_HOUR
@@ -873,17 +896,6 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 	check(_game.colony_simulation.colonies.is_empty(), "colony simulation stays off")
 	check(_game.tutorial_skipped and _game.tutorial_step == step_before and hud != null and not hud._tutorial_panel.visible,
 		"the guide stays off and hidden")
-	if hud != null:
-		var objective_hidden: bool = not hud._objective_panel.visible
-		hud._set_hud_visible(false)
-		await frames(2)
-		hud._set_hud_visible(true)
-		await frames(3)
-		check(objective_hidden and not hud._objective_panel.visible and hud._top_bar.visible,
-			"the campaign objective bar stays hidden, even after the HUD is toggled back on")
-		var resources := hud._top_bar.find_child("ResourceStrip", true, false) as Control
-		check(not hud._bone_clock.visible and resources != null and not resources.visible and hud._pause_btn.is_visible_in_tree(),
-			"the campaign clock, stores, day and season stay hidden; Pause stays up")
 	check(_game.daily_report.suspended and _game.daily_report._events.is_empty() and _game.daily_report.latest_report.is_empty()
 		and _game.daily_report.history.is_empty() and _game.daily_report.get_daily_production(0).get("food", 0.0) == 0.0,
 		"daily reports stay off: no events, gains or reports are recorded")

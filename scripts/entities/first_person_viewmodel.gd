@@ -1,6 +1,7 @@
 extends Node3D
 ## First-person weapon, javelin, tool, and forearm viewmodel attached to Camera3D.
 
+const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Combat = preload("res://scripts/entities/chieftain_combat.gd")
 
 const _REST_RIGHT_POS := Vector3(0.42, -0.36, -0.46)
@@ -33,6 +34,7 @@ var _right_pivot: Node3D = null
 var _left_pivot: Node3D = null
 var _right_upper: MeshInstance3D = null
 var _left_upper: MeshInstance3D = null
+var _knife_rest := Transform3D.IDENTITY
 var _weapon_rest := Transform3D.IDENTITY
 var _spear_mount: Node3D = null
 var _tool_mount: Node3D = null
@@ -158,15 +160,16 @@ func setup_for_leader(leader: Node) -> void:
 	if eff_w_id == "HUNTING_BOW":
 		w_glb = str(wdef.get("offhand_glb", "res://assets/models/gear/archer/bow.glb"))
 	var w_tier: int = maxi(tier, 3) if eff_w_id == "OBSIDIAN_CLEAVER" else tier
-	var is_spear_like: bool = eff_w_id in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN", ""]
-	if eff_w_id == "UNARMED" or (eff_w_id == "WOODEN_CLUB" and not ResourceLoader.exists(w_glb, "PackedScene")):
+	var model_id: String = wdef.get("model_id", eff_w_id)
+	var is_spear_like: bool = model_id in ["GREAT_SPEAR", "STONE_SPEAR", "BARBED_JAVELIN", ""]
+	if eff_w_id == "UNARMED" or (model_id == "WOODEN_CLUB" and not ResourceLoader.exists(w_glb, "PackedScene")):
 		_spear_mount = Node3D.new()
-		if eff_w_id == "WOODEN_CLUB":
+		if model_id == "WOODEN_CLUB":
 			MeshFactory.build_wooden_club(_spear_mount).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	else:
 		_spear_mount = _load_gear_or_fallback(w_glb, trim_col, w_tier, is_spear_like)
 	_spear_mount.visible = not unarmed
-	match eff_w_id:
+	match model_id:
 		"HUNTING_BOW":
 			_spear_mount.position = Vector3(-0.04, 0.04, -0.14)
 			_spear_mount.rotation_degrees = Vector3(-12.0, 14.0, -10.0)
@@ -183,6 +186,7 @@ func setup_for_leader(leader: Node) -> void:
 			_spear_mount.position = Vector3(-0.02, 0.03, -0.18)
 			_spear_mount.rotation_degrees = Vector3(-58.0, 6.0, 4.0)
 			_spear_mount.scale = Vector3.ONE * 0.54
+	_spear_mount.scale *= float(WeaponGeometry.spec_for(w_id).get("model_scale", 1.0))
 	_right_pivot.add_child(_spear_mount)
 	_weapon_rest = _spear_mount.transform
 
@@ -218,14 +222,15 @@ func setup_for_leader(leader: Node) -> void:
 		_right_pivot.add_child(_bow_arrow)
 		_bow_arrow.hide()
 	var offhand: Dictionary = GameData.OFFHAND_DEFS.get(_built_offhand_id, {})
-	var offhand_path: String = wdef["offhand_glb"] if w_id == "FLINT_DIRK" else str(offhand.get("glb_path", ""))
+	var offhand_path: String = wdef["offhand_glb"] if model_id == "FLINT_DIRK" else str(offhand.get("glb_path", ""))
 	if not offhand_path.is_empty():
 		_offhand_mount = _load_gear_or_fallback(offhand_path, trim_col, tier, false)
 		_offhand_mount.name = "LeftHandGear"
 		_offhand_mount.position = offhand.get("fp_offset", Vector3(0.01, 0.035, -0.12))
-		_offhand_mount.rotation_degrees = Vector3(-36.0, -10.0, -4.0) if w_id == "FLINT_DIRK" else offhand.get("fp_rot_deg", Vector3(-27.0, -20.0, 12.0))
-		_offhand_mount.scale = Vector3.ONE * (0.78 if w_id == "FLINT_DIRK" else float(offhand.get("fp_scale", 0.60)))
+		_offhand_mount.rotation_degrees = Vector3(-36.0, -10.0, -4.0) if model_id == "FLINT_DIRK" else offhand.get("fp_rot_deg", Vector3(-27.0, -20.0, 12.0))
+		_offhand_mount.scale = Vector3.ONE * (0.78 * float(WeaponGeometry.spec_for(w_id).model_scale) if model_id == "FLINT_DIRK" else float(offhand.get("fp_scale", 0.60)))
 		_left_pivot.add_child(_offhand_mount)
+		_knife_rest = _offhand_mount.transform
 		if _built_offhand_id == "TORCH":
 			var grip := _offhand_mount.find_child("Grip", true, false) as Marker3D
 			if grip != null:
@@ -539,7 +544,14 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	if _built_weapon_id not in ["UNARMED", "HUNTING_BOW", "RAWHIDE_SLING"]:
 		var solid: RefCounted = melee.solid if melee != null else null
 		var side: int = solid.primary_side() if solid != null else 1
-		var left_haft: bool = side == 0 and solid.active_weapon_for_side(side) != "UNARMED"
+		var left_haft: bool = side == 0 and WeaponGeometry.heavy_haft(_built_weapon_id)
+		if WeaponGeometry.spec_for(_built_weapon_id).get("frame") == "FLINT_DIRK" and is_instance_valid(_offhand_mount):
+			_offhand_mount.transform = _knife_rest
+			if solid != null and solid.is_arm_active(0):
+				var axis: Vector3 = (solid.fp_tip_local[0] - solid.fp_grip_local[0]).normalized()
+				if axis.is_normalized():
+					_offhand_mount.basis = _left_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, axis)) * _knife_rest.basis.y.length()
+					_offhand_mount.position = _HAND_GRIP - _offhand_mount.basis.y * 0.08
 		var pivot := _left_pivot if left_haft else _right_pivot
 		if _spear_mount.get_parent() != pivot:
 			_spear_mount.reparent(pivot, false)
@@ -547,8 +559,11 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 			var s_axis: Vector3 = (solid.fp_tip_local[side] - solid.fp_grip_local[side]).normalized()
 			if not s_axis.is_normalized():
 				s_axis = Vector3.FORWARD
-			_spear_mount.basis = pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, s_axis)) * (0.74 if _built_weapon_id == "STONE_SPEAR" else 0.78)
+			var spec := WeaponGeometry.spec_for(_built_weapon_id)
+			var size := float(spec.get("model_scale", 1.0)) * (0.74 if spec.get("frame") == "STONE_SPEAR" else 0.78)
+			_spear_mount.basis = pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, s_axis)) * size
 			_spear_mount.position = _HAND_GRIP - _spear_mount.basis * Vector3.UP * 0.08
+			_spear_mount.position -= _spear_mount.basis.y.normalized() * float(solid.grip_slide) * 0.78
 		elif melee != null and melee.held != null:
 			var axis: Vector3 = melee.held.direction(melee.held.aim)
 			_spear_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, axis)) * 0.54

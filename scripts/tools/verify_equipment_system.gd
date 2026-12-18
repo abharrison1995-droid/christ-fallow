@@ -3,11 +3,26 @@ extends SceneTree
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
 
 const Data = preload("res://scripts/core/game_data.gd")
+const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const APPROVED_KNOCKBACK := {
+	"CRUDE_KNIFE": Vector2(0.0, 0.0),
+	"CRAFTED_FLINT_KNIFE": Vector2(0.0, 0.0),
+	"BONE_KNIFE": Vector2(0.0, 0.0),
+	"OBSIDIAN_KNIFE": Vector2(0.0, 0.0),
+	"CRUDE_CLEAVER": Vector2(0.12, 5.5),
+	"FLINT_CLEAVER": Vector2(0.14, 6.0),
+	"CRAFTED_FLINT_CLEAVER": Vector2(0.16, 6.5),
+	"BONE_CLEAVER": Vector2(0.18, 7.0),
+	"CRUDE_SPEAR": Vector2(0.06, 4.5),
+	"ANIMAL_TOOTH_SPEAR": Vector2(0.12, 6.8),
+	"DINO_TOOTH_SPEAR": Vector2(0.18, 7.6),
+	"CRUDE_CLUB": Vector2(0.05, 3.6),
+	"STONE_CLUB": Vector2(0.21, 7.0),
+	"BARBED_BONE_CLUB": Vector2(0.34, 9.2),
 	"UNARMED": Vector2.ZERO,
 	"WOODEN_CLUB": Vector2(0.08, 4.0),
 	"WAR_CLUB": Vector2(0.30, 8.5),
@@ -366,8 +381,8 @@ func _run() -> void:
 	check(fc.queue_craft("spears", bench) and basic_stock["spears"] == 1 and f0["craft_queue"].is_empty()
 		and materials["wood"] == old_wood - 5.0 and materials["stone"] == old_stone - 3.0 and materials["flint"] == old_flint - 2.0,
 		"The solo Chieftain handcrafts a Stone Spear at the bench for 5 wood, 3 stone and 2 flint")
-	check(not fc.queue_craft("knives", bench) and not fc.queue_craft("armor", bench),
-		"The Weapon Crafting Station cannot craft advanced weapons or armor")
+	check(not fc.queue_craft("bows", bench) and not fc.queue_craft("armor", bench),
+		"The Weapon Crafting Station cannot craft bows or pit armour")
 	check(fc.queue_craft("wood_shields", bench) and fc.queue_craft("hide_wraps", bench),
 		"Weapon Crafting Station handcrafts a Wood Shield and Hide Wraps")
 	var bench_pos := bench.global_position
@@ -734,9 +749,24 @@ func _run() -> void:
 	_state.equip_unit_armor(warrior, "PELT_MANTLE")
 	var saved_leader_id: int = int(leader.unit_id)
 	var saved_warrior_id: int = int(warrior.unit_id)
+	var new_stock: Array[String] = []
+	for item: Dictionary in GameData.WEAPON_DEFS.values():
+		if item.has("model_id"):
+			new_stock.append(item.stock_key)
+			f0.stockpile[item.stock_key] = new_stock.size()
 	var saved_stock: Dictionary = f0["stockpile"].duplicate(true)
 	var save_path := "user://equip_verify_%d.json" % Time.get_ticks_usec()
 	check(_state.save_game(save_path), "Saved campaign with custom equipment")
+
+	# Exercise the v5 reader on copies only. The disk snapshot stays intact.
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	for faction: Dictionary in legacy.factions.values():
+		for key in new_stock:
+			faction.stockpile.erase(key)
+	var malformed := legacy.duplicate(true)
+	malformed.factions["0"].stockpile["bone_knives"] = 0.5
+	check(CampaignSave.unpack(malformed).is_empty(), "Reject fractional blade stock")
+	check(not CampaignSave.unpack(legacy).is_empty(), "Accept v5 without the new recipe counts")
 
 	# In-session reload preserves the chosen gear and stockpile.
 	check(_state.load_game(save_path), "In-session load succeeded")
@@ -747,6 +777,8 @@ func _run() -> void:
 			r_warrior = u
 			break
 	check(r_leader != null and int(r_leader.unit_id) == saved_leader_id, "In-session reload restores Leader")
+	for key in new_stock:
+		check(_state.factions[0].stockpile.get(key) == saved_stock[key], "Warm load restores " + key)
 	check(not r_leader.is_staggered(), "Campaign reload clears the live knockback stagger")
 	check(r_leader.get_equipped_weapon_id() == "OBSIDIAN_CLEAVER" and r_leader.get_equipped_armor_id() == "OBSIDIAN_PLATE",
 		"In-session reload preserves Leader OBSIDIAN_CLEAVER + OBSIDIAN_PLATE")
@@ -772,7 +804,7 @@ func _run() -> void:
 	check(c_warrior != null and c_warrior.get_equipped_weapon_id() == "HUNTING_BOW" and c_warrior.get_equipped_armor_id() == "PELT_MANTLE",
 		"Cold reload preserves Warrior HUNTING_BOW + PELT_MANTLE")
 	var c_stock: Dictionary = _state.factions[0]["stockpile"]
-	for opt_k in ["great_spears", "obsidian_cleavers", "hide_tunic", "pelt_mantle", "obsidian_plate"]:
+	for opt_k in new_stock + ["great_spears", "obsidian_cleavers", "hide_tunic", "pelt_mantle", "obsidian_plate"]:
 		check(int(c_stock.get(opt_k, -1)) == int(saved_stock.get(opt_k, -2)),
 			"Cold reload preserves stockpile key %s (%d)" % [opt_k, int(c_stock.get(opt_k, -1))])
 

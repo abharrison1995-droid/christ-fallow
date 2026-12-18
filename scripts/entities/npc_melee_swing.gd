@@ -212,10 +212,16 @@ func advance(attacker: Node3D, delta: float) -> Dictionary:
 		if not hit.is_empty():
 			var dir_vec := ((segment[0] + segment[1]) - (_previous[0] + _previous[1])) if _previous.size() == 2 else (segment[1] - segment[0])
 			hit["direction"] = dir_vec
-			if hit.has("part_index") and _previous.size() == 2:
+			if stopped_kind == "BODY" and _previous.size() == 2:
 				var along := segment[1] - segment[0]
 				var fraction := clampf((hit.point - segment[0]).dot(along) / maxf(along.length_squared(), 0.0001), 0.0, 1.0)
 				hit["velocity"] = (segment[0].lerp(segment[1], fraction) - _previous[0].lerp(_previous[1], fraction)) / maxf(delta, 0.001)
+			if stopped_kind == "BODY" and WeaponGeometry.is_melee(weapon.get("id", "")):
+				weapon = weapon.duplicate()
+				var face := attacker.global_basis.rotated(-attacker.global_basis.z, swing_tilt)
+				if attack_angle == "OVERHEAD":
+					face = face.rotated(-attacker.global_basis.z, PI * 0.5)
+				damage *= WeaponGeometry.resolve_landing(weapon, segment[0], segment[1], hit.point, hit.get("velocity", dir_vec), face)
 			_connected = true
 			if pb != null and is_instance_valid(pb):
 				pb.set_swing_bias("", 0.0, 0.0)

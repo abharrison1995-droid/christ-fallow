@@ -288,7 +288,7 @@ func _room_hint(interact: String) -> String:
 		return "A hyena whelp prowls the nook past the low lip ([%s] crouch). Use mouse look. Hold a mouse button and sweep low to punch. Cover the bite with LMB or [%s], or throw a pebble with [%s]." % [
 			Preferences.keybind_text("crouch"), guard, throw]
 	if room == 2 and not cache_taken:
-		return "The Fallen Hunter's remains lie by the far wall. Press [%s] beside them, or the button below, to take his Stone Spear and Wood Shield." % interact
+		return "The Fallen Hunter's remains lie by the far wall. Press [%s] beside them, or the button below, to take his Flint-Tipped Wooden Spear and Wood Shield." % interact
 	if room == 2 and not target_struck:
 		return "Spear in hand: sweep with RMB and move your shield into the blow with LMB or [%s]. Throw the spear at the hide target with [%s]." % [guard, throw]
 	if room == 3 and not gallery_cleared():
@@ -992,7 +992,7 @@ func _take_hunter_gear(leader: Node3D) -> bool:
 	if is_instance_valid(_hunter_gear):
 		_hunter_gear.hide()
 	_play_sfx("ui_click", leader.global_position, 0.05, -4.0)
-	GameState.push_log("You take the Fallen Hunter's Stone Spear and Wood Shield and ready them. Sweep with RMB, block with LMB or [%s], and throw the spear at the hide target with [%s]." % [
+	GameState.push_log("You take the Fallen Hunter's Flint-Tipped Wooden Spear and Wood Shield and ready them. Sweep with RMB, block with LMB or [%s], and throw the spear at the hide target with [%s]." % [
 		Preferences.keybind_text("arm_left"), Preferences.keybind_text("javelin")], "success")
 	_refresh_hud()
 	return true

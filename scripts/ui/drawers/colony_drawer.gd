@@ -5,6 +5,7 @@ const Arena = preload("res://scripts/ui/drawers/colony_drawer_arena.gd")
 const Herds = preload("res://scripts/ui/drawers/colony_drawer_herds.gd")
 const Households = preload("res://scripts/ui/drawers/colony_drawer_households.gd")
 const Chronicle = preload("res://scripts/ui/drawers/colony_drawer_chronicle.gd")
+const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Options = preload("res://scripts/ui/hud_drawers.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
@@ -337,6 +338,11 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 			cbtn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			cbtn.disabled = cur_tier < min_tier or (not at_bench and not has_pit)
 			cbtn.tooltip_text = ", ".join(recipe_cost)
+			var wid: String = rec.get("weapon_id", "")
+			if WeaponGeometry.PARTS.has(wid):
+				var spec := WeaponGeometry.spec_for(wid)
+				cbtn.tooltip_text += "\n%s\n%.2f m · %.2f kg · %s" % [GameData.WEAPON_DEFS[wid].desc,
+					spec.length_m, spec.mass_kg, "Two-hand grip" if spec.requires_two_hand else "One-hand grip"]
 			if cur_tier < min_tier:
 				cbtn.tooltip_text += "\nRequires Stone Age Gear Tier %d" % min_tier
 			cbtn.pressed.connect(func():

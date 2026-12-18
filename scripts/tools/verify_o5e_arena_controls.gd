@@ -309,7 +309,7 @@ func _verify_field_controls(site: Vector3) -> void:
 		_key(KEY_F)
 	_check(shots.get_child_count() == before + 1, "Javelin throws through the selected layout after switching gear")
 	_hud._update_squad_bar()
-	_check(_hud._javelin_label.text.ends_with("2s") and _hud._leader_weapon_label.text == "Stone Spear",
+	_check(_hud._javelin_label.text.ends_with("2s") and _hud._leader_weapon_label.text == "Flint-Tipped Wooden Spear",
 		"The shared HUD identifies the equipped spear and javelin cooldown")
 	if "--capture" in OS.get_cmdline_user_args():
 		if not _layout_a:

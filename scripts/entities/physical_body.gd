@@ -695,7 +695,7 @@ func _set_motor_limit(i: int, limit: float) -> void:
 
 
 func _arm_speed() -> float:
-	return float(ARM_SPEED.get(weapon_id, ARM_SPEED_DEFAULT))
+	return float(ARM_SPEED.get(WeaponGeometry.spec_for(weapon_id).get("frame", weapon_id), ARM_SPEED_DEFAULT))
 
 
 ## Arm joint i by its motor: a joint speed toward the goal (proportional to the error, capped by the weapon,
@@ -1274,10 +1274,10 @@ func _apply_swing_goal_bias(facing: Basis) -> void:
 			q_arm = Quaternion(facing.x, 0.24 * w) * Quaternion(facing.z, _swing_tilt * 0.35 * w)
 			q_chest = Quaternion(facing.x, -0.08 * w)
 		"SIDE_R":
-			q_arm = Quaternion(Vector3.UP, -0.28 * w) * Quaternion(facing.z, -0.22 * w)
+			q_arm = Quaternion(Vector3.UP, -0.28 * w) * Quaternion(facing.z, _swing_tilt * 0.63 * w)
 			q_chest = Quaternion(Vector3.UP, -0.14 * w)
 		"SIDE_L":
-			q_arm = Quaternion(Vector3.UP, 0.32 * w) * Quaternion(facing.z, 0.26 * w)
+			q_arm = Quaternion(Vector3.UP, 0.32 * w) * Quaternion(facing.z, _swing_tilt * 0.68 * w)
 			q_chest = Quaternion(Vector3.UP, 0.16 * w)
 		"LOW_CUT", "LOW_THRUST":
 			q_arm = Quaternion(facing.x, -0.26 * w)

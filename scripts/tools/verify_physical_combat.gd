@@ -26,6 +26,8 @@ var failures := 0
 var playing := "--play" in OS.get_cmdline_user_args()
 var movie_mode := "--movie" in OS.get_cmdline_user_args()
 var movie_bosses := "--movie-k1f-bosses" in OS.get_cmdline_user_args()
+var movie_k1h := "--movie-k1h" in OS.get_cmdline_user_args()
+var only_k1h := "--k1h-only" in OS.get_cmdline_user_args()
 var movie_k1g := "--movie-k1g" in OS.get_cmdline_user_args()
 var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
@@ -129,6 +131,8 @@ func _run() -> void:
 
 	if movie_bosses:
 		await _k1f_bosses()
+	elif movie_k1h or only_k1h:
+		await _verify_k1h()
 	elif movie_k1g:
 		await _verify_k1g()
 	elif movie_k1f or "--k1f-only" in OS.get_cmdline_user_args():
@@ -172,7 +176,7 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -2284,7 +2288,7 @@ func _verify_k1f() -> void:
 	if movie_k1f:
 		await _clip_end("k1f-pad")
 	_free_k1c_units([foe])
-	for id: String in WeaponGeometry.WEAPONS:
+	for id: String in WeaponGeometry.FRAMES:
 		var spec := WeaponGeometry.spec_for(id)
 		var heavy := WeaponGeometry.heavy_haft(id)
 		var distance := float(spec.tip_ahead_m) + (0.43 if heavy else 0.50)
@@ -2566,3 +2570,208 @@ func _armour_rules() -> void:
 	var plate := await _run_spear_sweep(-16.0, false, 1, false, "OBSIDIAN_PLATE")
 	_check(is_equal_approx(base.speed, plate.speed) and absf(bare - combat.stamina - 1.0) < 0.01,
 		"K1g bare and plate speed %.3f / %.3f m/s, stamina %.2f / %.2f" % [base.speed, plate.speed, bare, combat.stamina])
+
+func _verify_k1h() -> void:
+	var sets := {
+		"SPEAR": ["THRUST", "LOW_THRUST", "SIDE_R"],
+		"CLUB": ["OVERHEAD", "SIDE_R", "SIDE_L"],
+		"KNIFE": ["THRUST", "SIDE_R", "SIDE_L", "LOW_CUT"],
+		"CLEAVER": ["OVERHEAD", "SIDE_R", "LOW_CUT"],
+	}
+	var counts := {}
+	for key: String in Data.CRAFT_RECIPES:
+		var recipe: Dictionary = Data.CRAFT_RECIPES[key]
+		if recipe.get("weapon_bench") != true or not recipe.has("weapon_id"):
+			continue
+		var id: String = recipe.weapon_id
+		var weapon: Dictionary = Data.WEAPON_DEFS[id]
+		var family := NpcDuelAI.weapon_family(id)
+		counts[family] = counts.get(family, 0) + 1
+		var valid: bool = weapon.stock_key == key and weapon.min_tier == recipe.min_tier
+		var seen := {}
+		for i in 96:
+			var profile := NpcDuelAI.pick_attack_profile(target, leader, weapon)
+			valid = valid and profile.angle in sets[family]
+			seen[profile.angle] = true
+		_check(valid and seen.size() == sets[family].size(), "%s %s NPC attacks %s" % [id, family, seen.keys()])
+		var heavy := WeaponGeometry.heavy_haft(id)
+		var low := WeaponGeometry.evaluate_impact(id, 5.0, heavy, false, 1.0, 1)
+		var high := WeaponGeometry.evaluate_impact(id, 5.0, heavy, false, 1.0, 11)
+		_check(high.force > low.force and high.knockback > low.knockback, id + " scales with level")
+		if family in ["CLEAVER", "KNIFE"]:
+			var strike := weapon.duplicate()
+			var edge := WeaponGeometry.resolve_landing(strike, Vector3.ZERO, Vector3.FORWARD, Vector3.FORWARD, Vector3.RIGHT, Basis.IDENTITY)
+			var slash: bool = strike.damage_type == Data.DamageType.SLASH
+			var flat := WeaponGeometry.resolve_landing(strike, Vector3.ZERO, Vector3.FORWARD, Vector3.FORWARD, Vector3.RIGHT, Basis(Vector3.FORWARD, PI * 0.5))
+			_check(slash and strike.damage_type == Data.DamageType.BLUNT and flat > 0 and flat < edge, id + " identical motion, rotated blade gives weaker blunt hit")
+	for family: String in sets:
+		_check(counts.get(family) == 5, family + " five grades")
+	var a := WeaponGeometry.assemble("a", "WAR_CLUB", "bone", 0.75, 1.04, "rawhide", 1.08)
+	var b := WeaponGeometry.spec_for("WAR_CLUB")
+	var c := WeaponGeometry.assemble("c", "WAR_CLUB", "bone", 1.46, 1.24, "rawhide", 1.08)
+	_check(a.accel_rate > b.accel_rate and a.arm_speed_cap > b.arm_speed_cap and a.knockback_base < b.knockback_base and c.tip_ahead_m > b.tip_ahead_m and c.accel_rate < b.accel_rate,
+		"Head alone changes speed cap %.2f to %.2f, shaft alone changes reach %.2f to %.2f" % [a.arm_speed_cap, b.arm_speed_cap, b.tip_ahead_m, c.tip_ahead_m])
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	observer.fov = 50.0
+	legend.add_theme_font_size_override("font_size", 26)
+	legend.position = Vector2(28, 85)
+	for row in [["STONE_SPEAR", "STAB"], ["STONE_SPEAR", "HAFT"], ["CRUDE_CLUB", "BLUNT"], ["BARBED_BONE_CLUB", "BLUNT"],
+			["BONE_KNIFE", "SLASH"], ["OBSIDIAN_KNIFE", "STAB"], ["CRAFTED_FLINT_CLEAVER", "SLASH"], ["CRAFTED_FLINT_CLEAVER", "FLAT"]]:
+		await _k1h_strike(observer, row[0], row[1])
+	_reset_lane("DINO_TOOTH_SPEAR", false, 2.6)
+	target.equip_loadout("UNARMED", "NONE")
+	_review_camera(observer, site, 2.2)
+	legend.text = "Dino-Tooth Spear   /   Hold both arms and thrust, pull back to shorten reach"
+	await _steps(12)
+	await _clip_begin("k1h-grip")
+	for pad in [false, true]:
+		if pad:
+			_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+			_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+			_pad_button(JOY_BUTTON_RIGHT_STICK, true)
+			_axis(JOY_AXIS_RIGHT_Y, 1.0)
+		else:
+			_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+			_mouse_btn(MOUSE_BUTTON_LEFT, true)
+			_key(KEY_T, true)
+		for i in 25:
+			if not pad:
+				_mouse_move(0, 16)
+			await _steps(1)
+		_check(combat.solid.grip_slide > 0.28, "Full draw shortens reach with " + ("R3" if pad else "T"))
+		if pad:
+			_axis(JOY_AXIS_RIGHT_Y, -1.0)
+		for i in 15:
+			if not pad:
+				_mouse_move(0, -24)
+			await _steps(1)
+		_check(combat.solid.grip_slide > 0.28, "Short grip held through drive")
+		if pad:
+			_axis(JOY_AXIS_RIGHT_Y, 0.0)
+			_pad_button(JOY_BUTTON_RIGHT_STICK, false)
+		else:
+			_key(KEY_T, false)
+		await _steps(20)
+		_check(combat.solid.grip_slide == 0, "Full reach restored on thrust release")
+		_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+		_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+		_release_inputs()
+		await _steps(9)
+	await _clip_end("k1h-grip")
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()
+	await _k1h_bench()
+
+
+func _k1h_strike(observer: Camera3D, id: String, expected: String) -> void:
+	var spec := WeaponGeometry.spec_for(id)
+	var heavy := WeaponGeometry.heavy_haft(id)
+	var distance := float(spec.tip_ahead_m) + (0.43 if heavy else 0.50)
+	var stab := expected == "STAB"
+	var flat := expected == "FLAT"
+	var left := id == "BONE_KNIFE"
+	if stab:
+		distance = float(spec.tip_ahead_m) + 0.49
+	_reset_lane(id, false, distance)
+	target.equip_loadout("UNARMED", "NONE")
+	_review_camera(observer, site, distance)
+	var focus := site + Vector3(0, 1.15, -distance * 0.5)
+	if spec.frame == "FLINT_DIRK":
+		observer.global_position = focus + Vector3(-2.05 if left else 2.05, 0.52, 0.34)
+	observer.look_at(focus)
+	var title: String = Data.WEAPON_DEFS[id].name
+	legend.text = title + ("   /   Left hand" if left else "")
+	var clip := "k1h-" + id.to_lower() + "-" + expected.to_lower()
+	await _steps(12)
+	await _clip_begin(clip)
+	await _steps(14)
+	var hp: float = target.hp
+	_mouse_btn(MOUSE_BUTTON_LEFT if left else MOUSE_BUTTON_RIGHT, true)
+	if heavy or (stab and spec.frame == "STONE_SPEAR"):
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	if stab:
+		_key(KEY_T, true)
+	await _steps(4)
+	var sign_x := -1.0 if left else 1.0
+	for i in (4 if stab else 15):
+		if stab:
+			_mouse_move(0, 14)
+		elif flat:
+			_mouse_move(-4, -14)
+		else:
+			_mouse_move(sign_x * 14)
+		await _steps(1)
+	await _steps(10)
+	_check(target.hp == hp, title + " no placement or windup hit")
+	for i in 34:
+		if stab or flat:
+			_mouse_move(0, -34 if stab else 18)
+		else:
+			_mouse_move(-sign_x * 18)
+		await _steps(1)
+		if target.hp < hp:
+			break
+	var blade: RefCounted = combat.solid
+	legend.text = "%s   /   %s   /   %.1f HP lost" % [title, blade.last_landing, hp - target.hp]
+	_check(target.hp < hp and blade.last_landing == expected and blade.max_penetration_m < 0.03,
+		"%s expected %s, %.2f m/s, %.2f N s, %.3f m depth" % [legend.text, expected, blade.last_head_speed, blade.last_momentum, blade.max_penetration_m])
+	await _steps(27)
+	_release_inputs()
+	await _steps(12)
+	await _clip_end(clip)
+
+
+func _bench_control(key: String) -> BaseButton:
+	for btn in hud._drawer_views["COLONY"].find_children("*", "BaseButton", true, false):
+		if btn.is_visible_in_tree() and btn.get_meta("drawer_focus", "") == key:
+			return btn
+	return null
+
+
+func _k1h_bench() -> void:
+	_reset_lane("UNARMED", false, 4.5)
+	legend.text = ""
+	var fc: Node = state.faction_controllers[0]
+	var bench: Node3D = fc.spawn_building("WEAPON_BENCH", site + Vector3(-2, 0, 0), 0.0, true)
+	var f: Dictionary = state.factions[0]
+	for k in ["wood", "stone", "hide", "flint", "bone", "obsidian"]:
+		f.resources[k] = 500.0
+	f.tech_tier = 1
+	_check(not fc.queue_craft("bone_knives", bench) and not fc.queue_craft("obsidian_cleavers", bench), "Bench enforces gear tier")
+	f.tech_tier = 3
+	hud.open_weapon_bench_drawer(bench)
+	await process_frame
+	await process_frame
+	await _clip_begin("k1h-bench")
+	await _steps(24)
+	for key: String in Data.CRAFT_RECIPES:
+		var rec: Dictionary = Data.CRAFT_RECIPES[key]
+		if rec.get("weapon_bench") != true or not rec.has("weapon_id"):
+			continue
+		var btn := _bench_control("craft:" + key)
+		if movie_k1h and btn != null and key in ["stone_clubs", "knives", "crude_cleavers", "bone_cleavers"]:
+			hud._drawer_scroll.ensure_control_visible(btn)
+			await _steps(25)
+		var before := int(f.stockpile.get(key, 0))
+		var wood := float(f.resources.wood)
+		if btn != null and not btn.disabled:
+			btn.pressed.emit()
+		await process_frame
+		_check(int(f.stockpile.get(key, 0)) == before + 1 and wood - f.resources.wood == rec.costs.get("wood", 0), key + " bench button spends materials and adds stock")
+		var opt := _bench_control("leader-weapon") as OptionButton
+		if opt != null:
+			for i in opt.item_count:
+				if opt.get_item_metadata(i) == rec.weapon_id:
+					opt.select(i)
+					opt.item_selected.emit(i)
+					break
+		await process_frame
+		_check(leader.get_equipped_weapon_id() == rec.weapon_id and int(f.stockpile.get(key, 0)) == before, key + " equipped from drawer")
+	var equipped := _bench_control("leader-weapon")
+	if equipped != null:
+		hud._drawer_scroll.ensure_control_visible(equipped)
+	await _steps(44)
+	await _clip_end("k1h-bench")
+	hud.close_drawer()

@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md) at `132bcf9`. [K1f](../reviews/JOB_27_K1F_REVIEW.md) was partially approved at `db6465c`. The first-person arm work is in Job 31. [K1g](../reviews/JOB_27_K1G_REVIEW.md) was approved with the measured performance overrun. The helmet art rework is outstanding. A10 remains outstanding. K1h and K1i remain drafts.
+> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md) at `132bcf9`. [K1f](../reviews/JOB_27_K1F_REVIEW.md) was partially approved at `db6465c`. The first-person arm work is in Job 31. [K1g](../reviews/JOB_27_K1G_REVIEW.md) was approved with the measured performance overrun. The helmet art rework is outstanding. A10 remains outstanding. [K1h](../reviews/JOB_27_K1H_REVIEW.md) was approved with the performance overrun accepted for now. The [K1h follow-ups](#k1h-follow-ups) remain open. K1i remains a draft.
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -197,7 +197,7 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
    - The old automatic swing and its code removed.
    - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits and level-scaled force.
 8. **K1g, armour on the physical body.** *Approved. Helmet art follow-up open.* See [K1g](#k1g-armour-on-the-physical-body).
-9. **K1h, weapon making and attack styles.** *Draft, 17 Dec.* See [K1h](#k1h-weapon-making-and-attack-styles).
+9. **K1h, weapon making and attack styles.** *Approved with follow-ups.* See [K1h](#k1h-weapon-making-and-attack-styles).
 10. **K1i, ranged weapons in physical combat.** *Draft, 17 Dec.* See [K1i](#k1i-ranged-weapons-in-physical-combat).
 
 ## Draft stages after K1f (17 Dec)
@@ -214,11 +214,11 @@ The owner asked whether the combat-feel phases cover weapon building and its att
   3. **Slings:** leaf sling, hide sling, reinforced hide sling.
   4. **Throwing javelins**, on the same tier ladder as the spears.
 
-  Spears and clubs belong to K1h; slings and javelins belong to K1i. The axe, maul and knife families aren't in this first set. The K1h brief settles how today's named weapons map onto the ladder (Stone Spear, Great Spear, War Club, Gloom Club, Flint Dirk, Deep Shiv, Obsidian Cleaver, Barbed Javelin, Rawhide Sling), and which of them are retired.
+  **18 Dec update.** K1h adds paired knives and cleavers, each in crude stone, flint, crafted flint, bone and obsidian. Slings and javelins remain in K1i. Separate hand axes and mauls are outside this ladder.
 - **Q7, the javelin:** build and test both. The owner wants the held physical arm throw (pull back, sweep forward, release) and keeps the F quick throw for comparison.
 - **Q8, the bow:** keep today's draw and release. K1i still adds physical hits, shield stops and the A8 draw art.
 - **Q2 and Q3 (owner, 18 Dec).** Obsidian can deflect shallow heavy blows. Armour is permanent. Saves stay unchanged.
-- **Still open:** Q6 (an edge landing flat) and Q9 (knocking arrows out of the air).
+- **Q6 (owner, 18 Dec).** A flat blade deals reduced blunt damage. Q9 (knocking arrows out of the air) remains open.
 
 ### What exists today
 
@@ -268,21 +268,18 @@ The owner requested a visual rework of the helmets after approving K1g. Rework t
   - **Points.** Spears and dirks stab only when the tip leads along the shaft. A sideways contact is a blunt haft blow. This settles the 16 Dec note that the spear "smacks more than it stabs".
   - **Head weight.** A heavy head (club, maul) is slow to start and stop, but carries momentum and knockback. A light weapon recovers fast.
   - **Reach and grip.** A long haft gives reach but is clumsy up close. The deferred grip slide (choking up on a long haft) lands here.
-- **Weapon families.** Fill in the families the queue only names:
-  - one-handed short spear and two-handed long spear (the open 16 Dec question);
-  - hand axe and two-handed maul;
-  - knives.
-  - Each family gets authored NPC attack sets in `npc_duel_ai.gd`, as K1c did for spear, club and knife.
-- **Weapon making (owner, 17 Dec: the middle option; see the answers above):**
-  - **A. Presets (smaller):** keep today's fixed recipes, and add the new families and a few variants per family. Bench work, Save v5 and the economy don't change.
-  - **B. Parts (larger):** the bench builds a weapon from a head (stone, flint, bone or obsidian), a haft (short or long) and a binding (rawhide or sinew).
-    - The parts set the weapon's geometry, mass and damage type through `weapon_geometry.gd`, and today's named weapons become presets of parts.
-    - Parts need a new optional save field, validated and defaulting to the preset, plus bench UI and new recipes.
-    - It also needs meshes for each head and haft, at the 1,300-triangle cap.
-- **Owner questions:**
-  4. Weapon making: A (presets and variants) or B (parts)?
-  5. Which families are in V1: short spear, long spear, axe, maul, knife?
-  6. Should an edge landing flat do reduced blunt damage, or bounce off with none?
+- **Recipe and ID mapping.** The bench and Crafting Pit use fixed recipes. Stone Spear becomes the flint-tipped wooden spear, Great Spear the crafted flint-tipped wooden spear and War Club the Bone Club. The Flint Dirk Pair and Obsidian Cleaver keep their IDs and places on the new ladders. Gloom Club and Deep Shiv remain cave weapons. The barbed javelin and rawhide sling keep their existing recipes.
+- **Physical parts.** Each preset selects a grip and animation frame, head material, head mass, length, binding and shaft mass. The result sets reach, inertia, speed limits and push. Existing models scale to the presets. There is no part picker or per-item save record. New stock counts are optional in v5.
+- **Attack sets.** Spear thrusts and sweeps, club smashes and sideswings, fast paired knife cuts and jabs, and committed cleaver chops. Both knives can strike independently. A blade landing flat deals 48% blunt damage. A sideways haft hit applies blunt resistance at full base damage. These are tuning values for review.
+- **Grip.** Fully draw back a long two-handed spear while holding thrust to shorten the forward reach by 29 cm. Release thrust to return to the full grip.
+
+#### K1h follow-ups
+
+The owner approved the combat changes and accepted the measured cost for now. Three items remain open.
+
+- **Weapon models.** Replace the shared placeholder models so players can distinguish families and grades at gameplay distance. Give cleavers a readable cutting edge. Check the visible tip, edge and grip against physical contact in both views.
+- **Left knife cut.** The owner saw the knife tip enter the wielder during the left cut. Rework the grip and wrist path through windup, contact and recovery. Compare both hands from the front, side and first person, including the longest knife. Check that the tip clears the body and the visible blade still lands where damage registers.
+- **Weapon Bench.** Show a preview of each weapon and put a resource icon beside each required amount. Improve recipe grouping, readability, affordability and tier feedback, and the path from crafting to equipping. Review both UI scales with all twenty recipes unlocked and check how shortages and locked recipes appear.
 
 ### K1i: ranged weapons in physical combat
 
