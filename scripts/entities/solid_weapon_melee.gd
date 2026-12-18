@@ -5,6 +5,8 @@ extends RefCounted
 ## Contact runs against Jolt world/cave rock (from either side), offhand shield boxes, and body
 ## surface zones with zero pass-through (< 3 cm depth). Hit strength comes from real head momentum.
 
+const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
+const Armour = preload("res://scripts/entities/physical_armour.gd")
 const BossMechanics = preload("res://scripts/core/boss_mechanics.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const NpcDuelAI = preload("res://scripts/entities/npc_duel_ai.gd")
@@ -109,7 +111,13 @@ var _weapon_body_id := ""
 var _shape_query_sphere := SphereShape3D.new()
 
 
+var glance_count := 0
+var last_part := ""
+
+
 func reset_metrics() -> void:
+	glance_count = 0
+	last_part = ""
 	last_head_speed = 0.0
 	last_momentum = 0.0
 	last_band = WeaponGeometry.StrengthBand.NONE
@@ -659,7 +667,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 		var stop_pt: Vector3 = contact["entry"]
 		var hit_target: Node3D = contact.get("target")
 		var stop_kind: String = str(contact["kind"])
-		var surface_n := _estimate_surface_normal(prev_tip, next_tip, stop_pt, hit_target)
+		var surface_n: Vector3 = contact.normal if contact.has("part_index") else _estimate_surface_normal(prev_tip, next_tip, stop_pt, hit_target)
 		# Clamp the weapon strictly at the struck surface (< 3 cm penetration guarantee!).
 		var clamped_tip := stop_pt + surface_n * SURFACE_CLEARANCE
 		var seg_dir := (next_tip - next_grip).normalized()
@@ -891,13 +899,13 @@ func _human_body_contact(target: Node3D, prev_grip: Vector3, prev_tip: Vector3,
 			return phit
 	if target._skinned_trial != null:
 		# Test the weapon's motion path first so we always catch the outer entry face cleanly.
-		var hit: Dictionary = target._skinned_trial.resolve_body_contact(prev_tip, next_tip, pad)
+		var hit: Dictionary = target._skinned_trial.resolve_body_contact(prev_tip, next_tip, pad, pb)
 		if not hit.is_empty():
 			return hit
-		hit = target._skinned_trial.resolve_body_contact(next_grip, next_tip, pad)
+		hit = target._skinned_trial.resolve_body_contact(next_grip, next_tip, pad, pb)
 		if not hit.is_empty():
 			return hit
-		return target._skinned_trial.resolve_body_contact(mid_grip, mid_tip, pad)
+		return target._skinned_trial.resolve_body_contact(mid_grip, mid_tip, pad, pb)
 	var point: Variant = ProjectileImpact.sphere_contact(prev_tip, next_tip, target.projectile_aim_point(), 0.42 + pad)
 	if not (point is Vector3):
 		point = ProjectileImpact.sphere_contact(next_grip, next_tip, target.projectile_aim_point(), 0.42 + pad)
@@ -1075,7 +1083,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 		var effort := clampf(float(impact["force"]) / 1.50, 0.0, 1.0)
 		var cost := lerpf(10.0, 24.0, effort) * (0.88 if two_handed else 1.0)
 		stroke_supply[side] = minf(c.stamina, cost) / maxf(cost, 1.0)
-		c.spend(cost * stroke_supply[side])
+		c.spend(minf(c.stamina, cost * stroke_supply[side] + Armour.swing_cost(leader_u)))
 		# Re-evaluate with exact stamina supply for this committed strike.
 		impact = WeaponGeometry.evaluate_impact(eff_id, head_speed, two_handed, thrust_held, stroke_supply[side], level)
 		band = int(impact["band"])
@@ -1154,6 +1162,27 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 	last_band_name = str(impact["band_name"])
 	last_force = force
 	last_knockback = kb_speed
+	last_part = contact.get("bone_name", "")
+	var tangent := Armour.glance(target, contact, base_def, band >= WeaponGeometry.StrengthBand.HEAVY, c.swing_basis * tip_vel_local[side])
+	if tangent != Vector3.ZERO:
+		# Preserve tangential motion in the motor. Next frame still sweeps the full shaft.
+		var local: Vector3 = c.swing_basis.inverse() * tangent
+		var radius := maxf(0.25, tip_local[side].length())
+		var right := Vector3.RIGHT.rotated(Vector3.UP, -cur_yaw[side])
+		var axis := (tip_local[side] - hand_local[side]).normalized()
+		tip_vel_local[side] = local
+		vel_yaw[side] = local.dot(right) / radius
+		vel_pitch[side] = local.dot(right.cross(axis)) / radius
+		vel_depth[side] = local.dot(axis)
+		stroke_recoil[side] = 0.18
+		CombatVFX.spawn_damage_popup(target, "Glance", Color("9beafa"))
+		glance_count += 1
+		last_stop_kind = "GLANCE"
+		c.damage = 0.0
+		c.register_impact("GLANCE", 0.45)
+		p._play_sfx_3d("guard_block", contact.point, 0.06, -2.0)
+		GameState.notify_combat_audio(14.0)
+		return
 	hit_count += 1
 
 	var hit_info := contact.duplicate()

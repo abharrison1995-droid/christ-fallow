@@ -3,6 +3,7 @@ extends RefCounted
 ## and parrying against physical weapons, reactive weapon-reach spacing, and readable feints.
 ## Stateless helper loaded via preload() with no class_name so dependencies remain acyclic.
 
+const Armour = preload("res://scripts/entities/physical_armour.gd")
 const FEINT_WINDUP_SEC := 0.18
 const FEINT_COOLDOWN_SEC := 4.8
 const FEINT_MIN_STAMINA := 34.0
@@ -49,7 +50,12 @@ static func pick_attack_profile(attacker: Node3D, target: Node3D, weapon_def: Di
 	var last_angle: String = str(attacker.get("_duel_last_angle"))
 	var target_guard: String = _read_target_guard_zone(target)
 
+	var gap := ""
+	if rank >= 3 and is_instance_valid(target) and target.has_method("get_equipped_armor_id") and Armour.active(target):
+		gap = Armour.gap(target)
 	var angle := forced_angle
+	if angle.is_empty() and family == "SPEAR" and not gap.is_empty():
+		angle = "LOW_THRUST" if gap == "UpperLeg.L" else "THRUST"
 	if angle.is_empty():
 		var candidates: Array[Array] = []
 		match family:
@@ -92,7 +98,11 @@ static func pick_attack_profile(attacker: Node3D, target: Node3D, weapon_def: Di
 				break
 
 	attacker.set("_duel_last_angle", angle)
-	return _build_profile(family, wid, weapon_def, angle)
+	var profile := _build_profile(family, wid, weapon_def, angle)
+	if not gap.is_empty():
+		profile["gap"] = gap
+		profile["aim_local"] = Vector3.ZERO
+	return profile
 
 
 static func _build_profile(family: String, wid: String, weapon_def: Dictionary, angle: String) -> Dictionary:

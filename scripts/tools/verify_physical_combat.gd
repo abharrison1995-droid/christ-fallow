@@ -4,6 +4,7 @@ extends SceneTree
 ## Settings aim-reticle toggle (off by default), over-shoulder 3rd-person camera, level-scaled force,
 ## and harvest parity. Supports --play for live control and --movie for recording review clips.
 
+const Armour = preload("res://scripts/entities/physical_armour.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const World = preload("res://scripts/core/world_layout.gd")
 const Hollow = preload("res://scripts/systems/opening_cavern_layout.gd")
@@ -25,6 +26,7 @@ var failures := 0
 var playing := "--play" in OS.get_cmdline_user_args()
 var movie_mode := "--movie" in OS.get_cmdline_user_args()
 var movie_bosses := "--movie-k1f-bosses" in OS.get_cmdline_user_args()
+var movie_k1g := "--movie-k1g" in OS.get_cmdline_user_args()
 var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
 var only_k1e := "--k1e-only" in OS.get_cmdline_user_args()
@@ -127,6 +129,8 @@ func _run() -> void:
 
 	if movie_bosses:
 		await _k1f_bosses()
+	elif movie_k1g:
+		await _verify_k1g()
 	elif movie_k1f or "--k1f-only" in OS.get_cmdline_user_args():
 		await _verify_k1f()
 	elif movie_k1e or only_k1e:
@@ -168,7 +172,7 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -182,6 +186,8 @@ func _tick_target() -> void:
 		return
 	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	target._update_hit_flash(dt)
+	if movie_k1g and is_instance_valid(target._physical_body):
+		target.Visuals.update_procedural_animation(target, dt)
 	# Apply knockback velocity visibly on the standing sparring partner so impact response is measurable & visible.
 	if target._knockback_vel.length_squared() > 0.001:
 		var prev_pos := target.global_position
@@ -487,8 +493,10 @@ func _verify_thrust_and_rebind() -> void:
 	await _steps(4)
 
 
-func _run_spear_sweep(dx_per_tick: float, two_hand: bool, chieftain_lv: int = 1, first_person: bool = false) -> Dictionary:
+func _run_spear_sweep(dx_per_tick: float, two_hand: bool, chieftain_lv: int = 1, first_person: bool = false, armour: String = "NONE") -> Dictionary:
 	_reset_lane("STONE_SPEAR", first_person, 1.38 if first_person else 1.48, "NONE", chieftain_lv)
+	if armour != "NONE":
+		leader.equip_loadout("STONE_SPEAR", armour)
 	await _steps(6)
 	var hp0: float = target.hp
 	var tpos0: Vector3 = target.global_position
@@ -1312,16 +1320,21 @@ func _verify_k1c_npc_solid_blade_stops_and_recoil() -> void:
 	duelist.rotation.y = PI
 	duelist._attack_cd = 6.0
 	duelist._tactical_think_cd = 6.0
+	# The fixture needs a committed thrust, with no evasive roll or random
+	# stun while the Chieftain brings the shaft across the lane.
+	duelist._npc_roll_cd = 6.0
+	duelist._npc_jump_cd = 6.0
+	duelist._stun_immunity_remaining = 6.0
 	state.physical_tiers.promote_now(state, duelist)
 	await _steps(14)
 	Harness.place_unit(state, duelist, site + Vector3(0.0, 0.0, -1.42))
 	duelist.rotation.y = PI
 	duelist.velocity = Vector3.ZERO
-	# Raise Chieftain's solid Stone Spear diagonally across the incoming thrust line to physically parry.
+	# Angle the shaft down across the incoming chest thrust.
 	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
 	_mouse_btn(MOUSE_BUTTON_LEFT, true)
 	for i in 8:
-		_mouse_move(-20.0, 5.0)
+		_mouse_move(-20.0, 14.0)
 		await _steps(1)
 	await _steps(4)
 	var chief_hp0: float = leader.hp
@@ -1329,6 +1342,8 @@ func _verify_k1c_npc_solid_blade_stops_and_recoil() -> void:
 	var d_rec0: int = pb_d.arm_recoil_count if is_instance_valid(pb_d) else 0
 	var sw_p: RefCounted = _npc_melee_swing_cls.new()
 	var prof_p := NpcDuelAI.pick_attack_profile(duelist, leader, w_spear, "THRUST")
+	# Aim at the lane guarded by the diagonal shaft instead of rolling for a head strike.
+	prof_p["gap"] = "Chest"
 	sw_p.prepare(duelist, leader, "SPEAR_THRUST", w_spear, 18.0, false, prof_p)
 	duelist._npc_melee_swing = sw_p
 	duelist.play_attack_animation("SPEAR_THRUST", sw_p.duration)
@@ -1338,6 +1353,13 @@ func _verify_k1c_npc_solid_blade_stops_and_recoil() -> void:
 		duelist.rotation.y = PI
 		duelist.velocity = Vector3.ZERO
 		await _steps(1)
+		if sw_p._previous.size() == 2 and combat.solid != null:
+			var crossed: Dictionary = _npc_melee_swing_cls._closest_segments(sw_p._previous[0], sw_p._previous[1],
+				combat.solid.world_grip[1], combat.solid.world_tip[1])
+			print("PARRY distance=", crossed.dist, " incoming=", sw_p._previous[0]-site, " to ", sw_p._previous[1]-site,
+				" guard=", combat.solid.world_grip[1]-site, " to ", combat.solid.world_tip[1]-site)
+			if sw_p._connected:
+				break
 	_release_inputs()
 	_check(sw_p.stopped_kind == "PARRY" and leader.hp == chief_hp0 and is_instance_valid(pb_d) and pb_d.arm_recoil_count > d_rec0,
 		"K1c Chieftain solid weapon physically parries incoming NPC spear with attacker arm recoil (kind=%s, chief_hp=%.1f/%.1f, recoils=%d)" % [
@@ -2418,3 +2440,129 @@ func _boss_stroke(label: String, opponent: CharacterBody3D, stand: Vector3, leve
 	pc.camera.current = true
 	root.remove_child(observer)
 	observer.queue_free()
+
+
+func _verify_k1g() -> void:
+	await _armour_rules()
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	for row in [
+		["hide", "HIDE_HOOD", 1.750, false, false],
+		["bone", "BONE_HELM", 1.750, false, true],
+		["obsidian", "OBSIDIAN_HELM", 1.755, true, true],
+		["heavy", "BONE_HELM", 1.755, true, false],
+		["direct", "OBSIDIAN_HELM", 1.56, true, false],
+	]:
+		await _helm_sweep(observer, row[0], row[1], row[2], row[3], row[4])
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()
+
+
+func _helm_sweep(observer: Camera3D, label: String, helm: String, distance: float, heavy: bool, glance: bool) -> void:
+	_reset_lane("STONE_SPEAR", false, distance, "NONE", 1)
+	target.equip_loadout("STONE_SPEAR", "NONE", {"equipped_head_id": helm})
+	target.set_physics_process(true)
+	_check(state.physical_tiers.promote_now(state, target), "K1g sparring partner promoted")
+	# Keep the same adult at the mark. Suspend AI and the tier audit only.
+	state.physical_tiers.enabled = false
+	target.set_physics_process(false)
+	_review_camera(observer, site, 1.65)
+	observer.fov = 55.0
+	observer.look_at(site + Vector3(0.0, 1.26, -0.825))
+	await _steps(48)
+	var title := "%s   /   %s spear sweep" % [Data.HEAD_DEFS[helm].name, "Heavy" if heavy else "Light"]
+	legend.text = title
+	await _clip_begin("k1g-" + label)
+	await _steps(15)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	for i in 14:
+		_mouse_move(13.0, -4.0)
+		await _steps(1)
+	await _steps(10)
+	var blade: RefCounted = combat.solid
+	var hp: float = target.hp
+	for i in 48:
+		_mouse_move(-38.0 if heavy else -9.0)
+		await _steps(1)
+		if blade.hit_count + blade.glance_count > 0:
+			break
+	var loss := hp - float(target.hp)
+	legend.text = title + ("   /   Glance, no HP lost" if blade.glance_count > 0 else "   /   %.1f HP lost" % loss)
+	print("HELM ", label, " ", blade.last_stop_normal, " ", blade.last_part, " ", blade.last_band_name, " ", blade.glance_count, " ", loss)
+	_check(blade.last_part == "Head" and (blade.last_band == 3) == heavy, "K1g %s %s head contact at %.2f m/s" % [label, blade.last_band_name, blade.last_head_speed])
+	_check((blade.glance_count == 1 and loss == 0.0) if glance else (blade.glance_count == 0 and loss > 0.0), "K1g " + legend.text)
+	await _steps(40)
+	_check(is_equal_approx(hp - target.hp, loss), "K1g no second contact while held")
+	_release_inputs()
+	await _steps(18)
+	await _clip_end("k1g-" + label)
+	state.physical_tiers.enabled = true
+	state.physical_tiers.demote_unit(target)
+	await _steps(4)
+
+
+func _armour_rules() -> void:
+	var velocity := Vector3(5, -1.5, 0)
+	var slide := Armour.slide(2, false, false, velocity, Vector3.UP)
+	_check(slide.is_equal_approx(Vector3(2.75, 0, 0)), "K1g tangential speed retained at 55 percent")
+	_check(Armour.slide(2, false, true, velocity, Vector3.UP) == Vector3.ZERO, "K1g blunt contact needs a shallower angle")
+	_check(Armour.slide(3, true, false, Vector3.DOWN, Vector3.UP) == Vector3.ZERO, "K1g direct heavy penetrates obsidian")
+	_check(Armour.slide(2, true, false, Vector3.RIGHT, Vector3.UP) == Vector3.ZERO, "K1g heavy penetrates bone")
+	_check(Armour.slide(3, true, false, Vector3.RIGHT, Vector3.UP) != Vector3.ZERO, "K1g shallow heavy glances on obsidian")
+	_check(Armour.swing_cost(target) == 0.0 and Armour.glance(target, {}, {}, false, velocity) == Vector3.ZERO, "K1g ordinary rig keeps HP only")
+	_reset_lane("STONE_SPEAR", false, 4.0)
+	await _steps(8)
+	var foe := _spawn_k1c_warrior(Vector3.FORWARD * 1.6, 1, "STONE_SPEAR", "NONE", 3, true)
+	foe._stun_immunity_remaining = 30.0 # Isolate the deterministic impulse from a separate random stun.
+	foe.rotation.y = PI
+	foe._attack_cd = 30.0
+	foe._tactical_think_cd = 30.0
+	foe.move_speed = 0.0
+	state.physical_tiers.promote_now(state, foe)
+	await _steps(10)
+	var body: Node = foe._physical_body
+	_check(Armour.active(foe) and Armour.active(leader), "K1g live Tier A and Chieftain")
+	var spear: Dictionary = Data.WEAPON_DEFS["STONE_SPEAR"]
+	var stages := [
+		["BONE_GUARD", "NONE", "NONE", "Head", "THRUST"],
+		["BONE_GUARD", "BONE_HELM", "NONE", "UpperLeg.L", "LOW_THRUST"],
+		["OBSIDIAN_PLATE", "BONE_HELM", "BONE_GREAVES", "LowerArm.R", "THRUST"],
+	]
+	for stage in stages:
+		leader.equip_loadout("STONE_SPEAR", stage[0], {"equipped_head_id": stage[1], "equipped_legs_id": stage[2]})
+		var profile := NpcDuelAI.pick_attack_profile(foe, leader, spear)
+		_check(profile.get("gap") == stage[3] and profile.angle == stage[4], "K1g rank 3 spear aims for " + stage[3])
+	var covered := 0
+	for bone: String in body.names:
+		if Armour.piece(leader, bone) != "NONE":
+			covered += 1
+	_check(covered == 10 and Armour.piece(leader, "LowerArm.L") == "NONE", "K1g both forearms stay open")
+	var source: Dictionary = spear.duplicate()
+	source.merge({"physical_stagger": 0.4, "physical_knockback_speed": 3.0, "strength_band": 2, "physical_momentum": 12.0}, true)
+	var index: int = body._name_to_idx["Chest"]
+	var hit := {"bone_name": "Chest", "part_index": index, "point": body.parts[index].global_position}
+	var previous := INF
+	for id: String in ["NONE", "HIDE_TUNIC", "BONE_GUARD", "OBSIDIAN_PLATE"]:
+		foe.equip_loadout("STONE_SPEAR", id)
+		foe.hp = foe.max_hp
+		foe._stagger_remaining = 0.0
+		var entry: Dictionary = foe.zone_armor.get(Data.HitZone.TORSO, {})
+		var rating := maxf(0.0, foe.armor + foe._buff_armor_bonus - foe._armor_item_bonus) + float(entry.get("armor", 0.0))
+		var resistance: float = Data.ARMOR_DEFS[id].resistance[Data.DamageType.STAB]
+		var expected := maxf(2.0, 24.0 * (1.0 - resistance) - rating * 0.45)
+		var hp: float = foe.hp
+		foe.take_damage(24.0, leader, 0, source, Vector3.FORWARD, Data.HitZone.TORSO, hit)
+		_check(absf(hp - foe.hp - expected) < 0.001, "K1g %s HP %.2f expected %.2f" % [id, hp - foe.hp, expected])
+		_check(foe._stagger_remaining < previous and is_equal_approx(foe._stagger_remaining, 0.4 * Armour.TRANSFER[Armour.tier(id)]),
+			"K1g %s stagger %.3f s, impulse %.2f" % [id, foe._stagger_remaining, body.last_hit_impulse])
+		previous = foe._stagger_remaining
+	_check(body.should_fall(20.0, 3, "Chest", 1.0, 100.0, false) and not body.should_fall(20.0 * Armour.TRANSFER[3], 3, "Chest", 1.0, 100.0, false), "K1g plate saves a 20 N s fall")
+	_free_k1c_units([foe])
+	leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_head_id": "NONE", "equipped_legs_id": "NONE"})
+	await _steps(6)
+	var base := await _run_spear_sweep(-16.0, false)
+	var bare: float = combat.stamina
+	var plate := await _run_spear_sweep(-16.0, false, 1, false, "OBSIDIAN_PLATE")
+	_check(is_equal_approx(base.speed, plate.speed) and absf(bare - combat.stamina - 1.0) < 0.01,
+		"K1g bare and plate speed %.3f / %.3f m/s, stamina %.2f / %.2f" % [base.speed, plate.speed, bare, combat.stamina])

@@ -141,7 +141,7 @@ func prepare(attacker: Node3D, enemy: Node3D, action: String, definition: Dictio
 		var bone: String = str(profile.get("bone", ""))
 		if bone.is_empty() or (bone == "Chest" and aim_pick == "Head"):
 			bone = aim_pick
-		_aim = enemy._skinned_trial.melee_zone_aim(bone)
+		_aim = enemy._skinned_trial.melee_zone_aim(profile.get("gap", bone))
 		var aim_local: Variant = profile.get("aim_local")
 		if aim_local is Vector3 and (aim_local as Vector3) != Vector3.ZERO:
 			_aim += enemy.global_basis * (aim_local as Vector3)
@@ -212,6 +212,10 @@ func advance(attacker: Node3D, delta: float) -> Dictionary:
 		if not hit.is_empty():
 			var dir_vec := ((segment[0] + segment[1]) - (_previous[0] + _previous[1])) if _previous.size() == 2 else (segment[1] - segment[0])
 			hit["direction"] = dir_vec
+			if hit.has("part_index") and _previous.size() == 2:
+				var along := segment[1] - segment[0]
+				var fraction := clampf((hit.point - segment[0]).dot(along) / maxf(along.length_squared(), 0.0001), 0.0, 1.0)
+				hit["velocity"] = (segment[0].lerp(segment[1], fraction) - _previous[0].lerp(_previous[1], fraction)) / maxf(delta, 0.001)
 			_connected = true
 			if pb != null and is_instance_valid(pb):
 				pb.set_swing_bias("", 0.0, 0.0)
@@ -627,5 +631,5 @@ func _contact(cand: Node3D, rig: Node3D, from: Vector3, to: Vector3, padding: fl
 		if not phit.is_empty():
 			return phit
 	if rig != null:
-		return rig.resolve_body_contact(from, to, padding)
+		return rig.resolve_body_contact(from, to, padding, pb)
 	return cand.projectile_contact(from, to)

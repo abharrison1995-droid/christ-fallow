@@ -1,6 +1,7 @@
 extends RefCounted
 ## Combat and AI decision routines for tribesfolk, raiders, cavemen, rebels, and wanderers.
 
+const Armour = preload("res://scripts/entities/physical_armour.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const UnitAIRoutines = preload("res://scripts/entities/unit_ai_routines.gd")
@@ -871,6 +872,7 @@ static func execute_attack_on(u: Node, target: Node, forced_angle: String = "") 
 			action = str(duel_profile.get("action", action))
 			heavy = bool(duel_profile.get("heavy", heavy))
 		var effort := _npc_exertion(u, 17.0 if heavy else 13.0)
+		u._npc_stamina = maxf(0.0, u._npc_stamina - Armour.swing_cost(u))
 		var swing_speed := lerpf(0.65, 1.0, effort)
 		dmg *= lerpf(0.50, 1.0, effort)
 		u._attack_cd = float(u._attack_cd) / swing_speed
@@ -943,6 +945,13 @@ static func advance_melee(u: Node3D, delta: float) -> void:
 			var gpb: Variant = u.get("_physical_body")
 			if gpb != null and is_instance_valid(gpb):
 				gpb.apply_arm_recoil(-u.global_basis.z, 0.85)
+		var tangent := Armour.glance(struck, contact, swing.weapon, swing.heavy, contact.get("velocity", Vector3.ZERO))
+		if tangent != Vector3.ZERO:
+			CombatVFX.spawn_damage_popup(struck, "Glance", Color("9beafa"))
+			swing.stopped_kind = "GLANCE"
+			swing._trigger_attacker_recoil(u, tangent.normalized(), clampf(tangent.length() * 0.22, 0.2, 1.2))
+			_play_sfx_3d("guard_block", contact.point, 0.06, -2.0)
+			return
 		apply_melee_damage(u, struck, damage, swing.faction, swing.weapon, swing.heavy, -2.0, contact)
 
 

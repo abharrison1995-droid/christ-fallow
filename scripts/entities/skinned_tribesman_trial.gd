@@ -377,7 +377,7 @@ func _flush_deferred_pose() -> void:
 		_deferred_oneshot_time = 0.0
 
 
-func resolve_body_contact(world_from: Vector3, world_to: Vector3, padding: float = 0.0) -> Dictionary:
+func resolve_body_contact(world_from: Vector3, world_to: Vector3, padding: float = 0.0, physical_body = null) -> Dictionary:
 	if _skeleton == null:
 		return {}
 	_flush_deferred_pose()
@@ -413,13 +413,29 @@ func resolve_body_contact(world_from: Vector3, world_to: Vector3, padding: float
 		var from := (to_bone * start - centre) / radii
 		var to := (to_bone * end - centre) / radii
 		if from.length_squared() <= 1.0:
-			return {"zone": volume[0], "bone": bone, "point": world_from}
+			hit = {"zone": volume[0], "bone": bone, "point": world_from}
+			break
 		var contacts := Geometry3D.segment_intersects_sphere(from, to, Vector3.ZERO, 1.0)
 		if not contacts.is_empty():
 			var fraction := from.distance_to(contacts[0]) / from.distance_to(to)
 			if fraction < first_fraction:
 				first_fraction = fraction
 				hit = {"zone": volume[0], "bone": bone, "point": world_from.lerp(world_to, fraction)}
+	# A posed ellipsoid can extend outside its Jolt capsule. Use the gradient
+	# at the actual skin contact, transformed by the inverse transpose.
+	if not hit.is_empty() and is_instance_valid(physical_body) and physical_body.built:
+		var name_key := String(_skeleton.get_bone_name(hit.bone))
+		if name_key == "Neck":
+			name_key = "Head"
+		var index: int = physical_body._name_to_idx.get(name_key, -1)
+		if index >= 0:
+			var volume: Array = _projectile_zone_bones[hit.bone]
+			var radii: Vector3 = volume[2] + Vector3.ONE * padding
+			var pose := _skeleton.global_transform * _skeleton.get_bone_global_pose(hit.bone)
+			var offset: Vector3 = pose.affine_inverse() * hit.point - Vector3.UP * float(volume[1])
+			hit["normal"] = (pose.basis.inverse().transposed() * (offset / (radii * radii))).normalized()
+			hit["bone_name"] = name_key
+			hit["part_index"] = index
 	return hit
 
 

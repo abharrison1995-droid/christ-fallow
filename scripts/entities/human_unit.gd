@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 signal battle_casualty(attacker_faction: int)
 
+const Armour = preload("res://scripts/entities/physical_armour.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const Serialization = preload("res://scripts/entities/human_unit_serialization.gd")
 const GroundRiding = preload("res://scripts/entities/ground_riding.gd")
@@ -1337,11 +1338,14 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 	var direction := _world_hit_direction(attacker, impact_direction, not weapon.is_empty())
 	var hit_dir_body := (global_basis.inverse() * direction).normalized() if direction != Vector3.ZERO else Vector3.BACK
 	var knocked_back := false
+	var transfer := 1.0
+	if hit.has("part_index") and not hit.has("shield") and Armour.active(self):
+		transfer = Armour.TRANSFER[Armour.tier(Armour.piece(self, hit.bone_name))]
 	if hp > 0.0:
 		if direction != Vector3.ZERO:
 			var force_multiplier := 1.45 if atk_is_boss or atk_is_brute else 1.0
-			knocked_back = _apply_hit_push(direction, weapon, attacker_faction, force_multiplier, from_creature)
-		_apply_typed_hit_reaction(damage_type, mitigated / maxf(max_hp, 1.0), knocked_back)
+			knocked_back = _apply_hit_push(direction, weapon, attacker_faction, force_multiplier, from_creature, transfer)
+		_apply_typed_hit_reaction(damage_type, transfer * mitigated / maxf(max_hp, 1.0), knocked_back)
 		if not weapon.is_empty() and not hit.has("shield") and not ArenaRules.is_in_bout(self):
 			var stun_heavy: bool = knocked_back or damage_type == GameData.DamageType.BLUNT or atk_is_boss or atk_is_brute
 			TacticalCombat.try_apply_hit_stun(self, weapon, hit_zone, stun_heavy, false)
@@ -1362,7 +1366,8 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 				if is_player_controlled:
 					# One shove, applied at the joint. The capsule follows the resulting motion.
 					_knockback_vel = Vector3.ZERO
-				_physical_body.apply_physical_hit(hit_bone_name, hit_zone, h_pt, direction, phys_mom, phys_kb, phys_band)
+				_physical_body.apply_physical_hit(hit_bone_name, hit_zone, h_pt, direction, phys_mom * transfer,
+					phys_kb * transfer if weapon.has("physical_knockback_speed") else phys_kb, phys_band)
 			elif _physical_tier == "B":
 				if _procedural_hit == null:
 					_procedural_hit = ProceduralHitReaction.new()
@@ -1519,9 +1524,10 @@ func _knockback_resistance() -> float:
 	return GameData.LINEAGE_DATA[effective_lineage]["knockback_resist"]
 
 
-func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: int, force_multiplier: float, from_creature: bool) -> bool:
+func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: int, force_multiplier: float, from_creature: bool, transfer: float = 1.0) -> bool:
 	if airborne:
 		return false
+	force_multiplier *= transfer
 	var resist := _knockback_resistance()
 	if from_creature:
 		_knockback_vel = direction * HIT_PUSH * (1.0 - resist * 0.7) * force_multiplier
@@ -1533,7 +1539,7 @@ func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: i
 		var phys_stagger := float(weapon.get("physical_stagger", 0.0))
 		var heavy_push := physical_band >= 3
 		if phys_stagger > 0.0:
-			_stagger_remaining = maxf(_stagger_remaining, phys_stagger)
+			_stagger_remaining = maxf(_stagger_remaining, phys_stagger * transfer)
 			if heavy_push:
 				_interrupt_attack_for_stagger()
 		_knockback_vel = direction * phys_kb * (1.0 - resist) * force_multiplier
@@ -1547,7 +1553,7 @@ func _apply_hit_push(direction: Vector3, weapon: Dictionary, attacker_faction: i
 	var force := HIT_PUSH * 0.25 * float(weapon.get("push_scale", 1.0))
 	if knocked_back:
 		force = float(weapon["knockback_force"]) * (1.25 if valk_spear else 1.0)
-		_stagger_remaining = KNOCKBACK_STAGGER_SECONDS
+		_stagger_remaining = KNOCKBACK_STAGGER_SECONDS * transfer
 		_interrupt_attack_for_stagger()
 	_knockback_vel = direction * force * (1.0 - resist) * force_multiplier
 	return knocked_back

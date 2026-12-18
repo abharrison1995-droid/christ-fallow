@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md) at `132bcf9`. [K1f](../reviews/JOB_27_K1F_REVIEW.md) is awaiting owner approval. A10 remains outstanding. K1g–K1i (armour, weapon making, ranged) are drafts that wait on the owner's [answers](#draft-stages-after-k1f-17-dec).
+> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md) at `132bcf9`. [K1f](../reviews/JOB_27_K1F_REVIEW.md) was partially approved at `db6465c`. The first-person arm work is in Job 31. [K1g](../reviews/JOB_27_K1G_REVIEW.md) was approved with the measured performance overrun. The helmet art rework is outstanding. A10 remains outstanding. K1h and K1i remain drafts.
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -196,7 +196,7 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
    - All melee weapons (tuning swing speed, weight, impact response and level-scaled force curves across every weapon) and the controller layout.
    - The old automatic swing and its code removed.
    - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits and level-scaled force.
-8. **K1g, armour on the physical body.** *Draft, 17 Dec; waits on the owner's answers below.* See [K1g](#k1g-armour-on-the-physical-body).
+8. **K1g, armour on the physical body.** *Approved. Helmet art follow-up open.* See [K1g](#k1g-armour-on-the-physical-body).
 9. **K1h, weapon making and attack styles.** *Draft, 17 Dec.* See [K1h](#k1h-weapon-making-and-attack-styles).
 10. **K1i, ranged weapons in physical combat.** *Draft, 17 Dec.* See [K1i](#k1i-ranged-weapons-in-physical-combat).
 
@@ -217,7 +217,8 @@ The owner asked whether the combat-feel phases cover weapon building and its att
   Spears and clubs belong to K1h; slings and javelins belong to K1i. The axe, maul and knife families aren't in this first set. The K1h brief settles how today's named weapons map onto the ladder (Stone Spear, Great Spear, War Club, Gloom Club, Flint Dirk, Deep Shiv, Obsidian Cleaver, Barbed Javelin, Rawhide Sling), and which of them are retired.
 - **Q7, the javelin:** build and test both. The owner wants the held physical arm throw (pull back, sweep forward, release) and keeps the F quick throw for comparison.
 - **Q8, the bow:** keep today's draw and release. K1i still adds physical hits, shield stops and the A8 draw art.
-- **Still open:** Q2 (whether obsidian can deflect heavy blows), Q3 (armour wear), Q6 (an edge landing flat) and Q9 (knocking arrows out of the air).
+- **Q2 and Q3 (owner, 18 Dec).** Obsidian can deflect shallow heavy blows. Armour is permanent. Saves stay unchanged.
+- **Still open:** Q6 (an edge landing flat) and Q9 (knocking arrows out of the air).
 
 ### What exists today
 
@@ -243,9 +244,9 @@ The owner asked whether the combat-feel phases cover weapon building and its att
 **Goal:** armour you can see working in a fight. A blow glances off a bone helm, a heavy plate soaks up stagger, and the wearer pays for it in weight.
 
 - **Armour belongs to the body's parts.** Map each piece's `coverage` zones onto the 12 physical parts. For example, the head piece covers Head, and the tunic covers Chest, Spine and the upper arms. A contact on a covered part reads that piece.
-- **Glancing blows on hard armour.** Bone and obsidian pieces deflect a contact when it is both shallow and not heavy:
+- **Glancing blows on hard armour.** Bone and obsidian pieces deflect a contact at shallow incidence. Obsidian can also deflect a shallow top-band hit.
   - shallow means the angle between the weapon's velocity and the surface normal is past a tuned limit;
-  - not heavy means below the top strength band.
+  - Bone lets every top-band hit through. Obsidian needs a shallower angle for that band.
   - The weapon slides off along the surface, loses a share of its speed and deals reduced or no damage, with a distinct cue.
   - Hide never deflects.
   - Blunt weapons glance less than edges and points.
@@ -253,10 +254,10 @@ The owner asked whether the combat-feel phases cover weapon building and its att
 - **Impact transfer.** Covered parts pass less of a hit's impulse into stagger and knockdown, by tier, so armour also means you get knocked down less often.
 - **Weight (owner, 17 Dec):** armour costs a little stamina while swinging and nothing more. It doesn't slow the arms or balance, and the physical part masses don't change. `move_mult` keeps its role for walking speed. Hide costs nothing. Armour's price is what it costs to make.
 - **NPCs.** Tier A NPCs get the same rules. Tier B and Tier C keep the HP rule alone. The duel AI's open-bone aiming stays and is extended: rank 3+ fighters avoid hard-armoured parts, and thrust at gaps.
-- **Owner questions:**
-  1. Should armour weight slow the arms, or only cost stamina?
-  2. Can obsidian deflect even heavy blows, or must the top strength band always get through?
-  3. Should armour be able to break or wear, given that saves don't track that today?
+
+#### Helmet art follow-up
+
+The owner requested a visual rework of the helmets after approving K1g. Rework the Bone Helm and Obsidian Helm so each is recognisable by silhouette at gameplay distance. Use the Hide Hood as the tier-one reference. Compare front, profile and rear views on the same adult wearer before and after, then check the fit across head and hair variants during movement and combat. Keep equipment IDs, physical coverage, resistance and save data unchanged. Art direction is still open.
 
 ### K1h: weapon making and attack styles
 
@@ -307,7 +308,7 @@ The owner asked whether the combat-feel phases cover weapon building and its att
 
 - **K1g:**
   - A shallow strike on a bone helm deflects, and the same strike on a hide hood lands.
-  - A heavy strike still gets through.
+  - Heavy strikes penetrate bone. A shallow heavy strike glances off obsidian and a direct one lands.
   - Armoured parts stagger less than bare parts under the same impulse.
   - Armour adds its small stamina cost to swings, and arm speed doesn't change.
   - HP results match the old resistance table.

@@ -1021,6 +1021,23 @@ static func _segment_capsule_entry(p0: Vector3, p1: Vector3, c0: Vector3, c1: Ve
 			best_t = t
 	if min_d2 > radius * radius:
 		return {}
+	# The nearest sample can be inside the capsule, giving a false grazing
+	# normal even on a direct hit. Refine the first crossing within the interval.
+	if best_t > 0.0:
+		var lo := 0.0
+		var hi := best_t
+		for k in 8:
+			var mid := (lo + hi) * 0.5
+			var p := p0 + d_seg * mid
+			var u := 0.0 if c_len_sq < 1e-6 else clampf((p - c0).dot(c_dir) / c_len_sq, 0.0, 1.0)
+			var q := c0 + c_dir * u
+			if p.distance_squared_to(q) <= radius * radius:
+				hi = mid
+				best_pt = p
+				best_c = q
+			else:
+				lo = mid
+		best_t = hi
 	var out := best_pt - best_c
 	var n := out.normalized() if out.length_squared() > 1e-6 else (-d_seg.normalized() if seg_len_sq > 1e-6 else Vector3.UP)
 	return {"point": best_c + n * radius, "normal": n, "t": best_t}
