@@ -64,10 +64,10 @@ const RETURN_SECONDS := 0.28
 var _return_age: Array[float] = [RETURN_SECONDS, RETURN_SECONDS]
 var _release_hand: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
 var _release_gear: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
-var _return_goal := Transform3D.IDENTITY
 var _left_haft := false
 var _paired_spear := false
 var _weapon_pose: RefCounted
+var _fitted_pose := false
 var _girth := 1.0
 var _built_look: String = "-"
 
@@ -623,8 +623,8 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
 	_left_pivot.position = base_l_pos + l_pos_add
 	_left_pivot.rotation_degrees = base_l_rot + l_rot_add
-	var fitted: bool = _weapon_pose != null and not (mounted or airborne or roll > 0.0 or javelin_held or has_active_action) and melee != null and melee.held == null
-	if fitted:
+	_fitted_pose = _weapon_pose != null and not (mounted or airborne or roll > 0.0 or javelin_held or has_active_action) and melee != null and melee.held == null
+	if _fitted_pose:
 		_weapon_pose.update(self, melee.solid, delta, base_r_pos - _REST_RIGHT_POS, base_l_pos - _REST_LEFT_POS)
 	elif _built_weapon_id not in ["UNARMED", "HUNTING_BOW", "RAWHIDE_SLING"]:
 		var solid: RefCounted = melee.solid if melee != null else null
@@ -675,7 +675,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	var replaces_grip := has_active_action and _action_name != "BLESSING"
 	if mounted or airborne or roll > 0.0 or javelin_held or replaces_grip or melee == null or melee.held != null:
 		_clear_return()
-	elif not fitted:
+	elif not _fitted_pose:
 		var spec := WeaponGeometry.spec_for(_built_weapon_id)
 		var active: bool = solid_pose != null and solid_pose.any_active()
 		var long_spear: bool = spec.get("frame") == "GREAT_SPEAR" and _built_offhand_id == "NONE"
@@ -771,8 +771,6 @@ func _recover_hands(solid: RefCounted, delta: float) -> void:
 			continue
 		_return_age[side] = minf(RETURN_SECONDS, _return_age[side] + delta)
 		var weight := smoothstep(0.0, RETURN_SECONDS, _return_age[side])
-		if side == 1:
-			_return_goal = hand.transform
 		hand.transform = _release_hand[side].interpolate_with(hand.transform, weight)
 		if side == 0 and _left_haft:
 			# A lone left heavy grip hands the haft back to the right.
@@ -785,40 +783,28 @@ func _recover_hands(solid: RefCounted, delta: float) -> void:
 			gear.transform = _release_gear[side].interpolate_with(gear.transform, weight)
 
 
-## Ease the point as well as the hand. A rotation between two clear poses
-## can swing through rock in between. Let the haft slide through the grip
-## instead of moving the wrist abruptly when the point reaches the wall.
-func clear_cave_wall(cave: Node, solid) -> void:
-	if not _spear_mount.visible or WeaponGeometry.spec_for(_built_weapon_id).get("frame") != "STONE_SPEAR":
+## Use the exported point on the rendered mesh, including grip slide.
+## The paired dirks can meet different faces of the rock.
+func clear_cave_wall(cave: Node, _solid) -> void:
+	if _weapon_pose == null or not _spear_mount.visible:
 		return
 	_idle_settled = false
-	var active: bool = solid != null and solid.is_arm_active(1)
-	var tip := _spear_mount.to_global(STONE_POINT)
-	var goal := tip
-	if _weapon_pose == null and not active and not _paired_spear and _return_age[1] < RETURN_SECONDS:
-		var start := _release_hand[1] * _release_gear[1] * STONE_POINT
-		var finish := _return_goal * _weapon_rest * STONE_POINT
-		goal = to_global(start.lerp(finish, smoothstep(0.0, RETURN_SECONDS, _return_age[1])))
-	var ray := (goal - global_position).normalized()
-	var hit: Dictionary = cave.rock_hit(global_position, goal + ray * 0.018)
-	if not hit.is_empty():
-		goal = hit.position - ray * 0.025
-	if goal.distance_squared_to(tip) < 0.000001:
-		return
-	if _weapon_pose != null and _weapon_pose.spear and _action_timer <= 0.0:
-		_weapon_pose.stop_at(self, to_local(goal))
+	for side in range(0 if _weapon_pose.pair else 1, 2):
+		var gear := _spear_mount if side == 1 else _offhand_mount
+		if gear == null or not gear.visible:
+			continue
+		var tip := gear.to_global(_weapon_pose.model_point)
+		var ray := global_position.direction_to(tip)
+		var hit: Dictionary = cave.rock_hit(global_position, tip + ray * 0.012)
+		if hit.is_empty():
+			continue
+		var goal: Vector3 = hit.position - ray * 0.016
+		if _fitted_pose:
+			_weapon_pose.shift_grip(self, side, to_local(goal) - to_local(tip))
+		else:
+			gear.global_position += goal - tip
+			_fit_weapon_grips(WeaponGeometry.spec_for(_built_weapon_id))
 		_sync_upper_arms()
-		return
-	var grip := _spear_mount.global_position
-	var direction := goal - grip
-	if direction.length_squared() > 0.001:
-		var turn := Quaternion((tip - grip).normalized(), direction.normalized())
-		_spear_mount.global_basis = Basis(turn) * _spear_mount.global_basis
-	_spear_mount.global_position += goal - _spear_mount.to_global(STONE_POINT)
-	_fit_weapon_grips(WeaponGeometry.spec_for(_built_weapon_id))
-	_sync_upper_arms()
-	if active:
-		_release_gear[1] = _spear_mount.transform
 
 
 # Grip targets are in world space, shared with the physical third-person arms.

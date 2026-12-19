@@ -1313,7 +1313,12 @@ func _strike_until_down(leader: CharacterBody3D, controller: Node, foe: Node3D, 
 		await _steps(2)
 		var hp: float = foe.hp
 		controller.set_first_person(true)
-		_aim(leader, controller, foe.projectile_hit_center() + Vector3.UP * 0.22)
+		# The 31A hook starts in guard. The gallery spear's high aim
+		# passes over the whelp once it recoils from the first punch.
+		var aim: Vector3 = foe.projectile_hit_center() + Vector3.UP * 0.22
+		if leader.get_equipped_weapon_id() in ["", "UNARMED"]:
+			aim = foe.projectile_head_center()
+		_aim(leader, controller, aim)
 		await _steps(2)
 		Stroke.arm(self, true)
 		await _steps(2)

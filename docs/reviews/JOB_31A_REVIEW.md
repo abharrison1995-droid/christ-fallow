@@ -2,6 +2,25 @@
 
 **Approved, 19 Dec 2026.** Local `overhaul`, checkpoint `1e1a4fa`. A10 remains outstanding.
 
+## Phase 1 follow-up · 19 Dec 2026 · awaiting approval
+
+[Long spear](../../scratch/p1arms/wall-dino_tooth_spear.mp4) · [Wooden Club](../../scratch/p1arms/wall-wooden_club.mp4) · [Adult Chieftain for scale](../../scratch/p1arms/wall-side.mp4). Quarter speed. I checked the [spear](../../scratch/p1arms/wall4-dino_tooth_spear.jpg), [club](../../scratch/p1arms/wall4-wooden_club.jpg) and [side](../../scratch/p1arms/wall4-side.jpg) contact sheets. The first-person shots face Splitstone at close range, so the scale view is separate.
+
+Use the runner below with IDs prefixed `p1arms-` and `verify_physical_combat.gd --movie-31a`. Broad profile, 60 fps. Only `wall4` used movie output.
+
+- `wall4 --only=walls` passed 76 checks. Hold RMB, add LMB for a shared grip, use T and push into the wall, then release. All eight frames use their own mesh point, including both dirks. The largest measured tip error at release rounded to 4 mm. The shaft now slides through both palms when rock leaves too little room. Peak Stone Spear wrist travel fell from 6.08 to 2.48 cm in the matched sequence (`main3`, 68 checks). The standalone wall sequence measured 3.70 cm for Stone Spear and peaked at 4.94 cm for War Club.
+- `inputs1 --only=interrupts --faith-enabled` used the default profile and passed 11 checks. Three ticks after release, Q and E each cleared the gripping arm’s return and the HUD showed Holding. X drives the legs. N started the blessing cooldown and only lifts the first-person arms. A new RMB tree swing replaced the return and harvested once.
+- `trace5` through `trace24` ran `--only=spears --trace-spears` without movie output in the original Great → Dino Tooth → Crude → Stone → Animal-Tooth order. All 20 passed 72 checks each. The 1,040-line [frame logs](../../scratch/p1arms/trace5.log) were identical. Filter `SPEAR` lines by take and nonzero `loss=` for arm, camera, aim, world readiness, stroke, slide, rock memory, tip, HP, bone and landing. Each take starts without a solid arm and creates one on press. One hit per take, none before tick 38 or after release. Animal-Tooth struck Head with the haft at tick 49 and UpperArm.R with the point at tick 42. The original early hits remain unexplained.
+
+**Phase 1 gates.** Use the shared runner below with `verify_<suite>.gd`. All passes had exit 0, the pass marker and no failure, script error or parse error in either log. The [case list](../../scratch/p1arms/gates.ps1) records the arguments.
+
+- Passed `first_person_pov --skinned-tribesman-trial` (179), `physical_combat` (117 and 72 with `--movie-31a --only=spears`), `chieftain_combat` (48), `held_melee` (72 camp, 68 with `--cave`), `opening_cavern` (293), `cave_expedition` (162), `player_gathering` (90), `boss_mechanics` (63), `custom_battles` (179 each default and `--large-ui`) and `world_prompts` (63).
+- POV missed the shadow settling after knockback once and passed unchanged on `pov2`. Chieftain missed the diagonal parry on three runs and the live blade and third-person thrust on another. Both `chiefBroad` and default `chief5` passed unchanged. These intermittent results remain unresolved.
+- Opening Cavern missed the whelp finish and five dependent save checks three times. Adding forward input also missed. A probe showed subsequent hooks passing high. The verifier now aims the original hook at the posed head, keeping the same distance, attempts and assertions. `wake5` passed through F9/F10, Continue, Brok, founding, Skip and the valley start.
+- The only remaining failures matched the saved `1e1a4fa` messages exactly. `cave_threshold` failed 20/194, `shrine_encounter` 4/45 and `downed_combat` 1/30.
+
+**North star.** The visible grip now follows the physical stop and gives way to grabs. Mouse drive, momentum, damage and whole-body motion are unchanged.
+
 ## Spear sweeps and thrusts
 
 [Review ten spear clips](../../scratch/31a-spear-motion/review.html). The club, cleaver and knife swings and the [palms-down spear grips](../../scratch/31a-spear/review.html) have owner approval. The owner approved the spear sweeps and thrusts with the rest of Job 31A.

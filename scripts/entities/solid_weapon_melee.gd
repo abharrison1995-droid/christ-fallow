@@ -1208,6 +1208,8 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 	last_force = force
 	last_knockback = kb_speed
 	last_part = contact.get("bone_name", "")
+	if last_part.is_empty() and contact.has("bone") and kind == "BODY":
+		last_part = target._skinned_trial._skeleton.get_bone_name(contact.bone)
 	var tangent := Armour.glance(target, contact, base_def, band >= WeaponGeometry.StrengthBand.HEAVY, c.swing_basis * tip_vel_local[side])
 	if tangent != Vector3.ZERO:
 		# Preserve tangential motion in the motor. Next frame still sweeps the full shaft.

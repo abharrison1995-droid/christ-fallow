@@ -3045,8 +3045,23 @@ func _ranged_controls() -> void:
 func _review_arms() -> void:
 	legend.position = Vector2(22, 88)
 	legend.add_theme_font_size_override("font_size", 24)
+	if clip_only == "interrupts":
+		await _recovery_inputs()
+		return
+	if clip_only == "walls":
+		state.opening_cavern()._enter(leader, pc)
+		await _steps(8)
+		for id in ["STONE_SPEAR", "DINO_TOOTH_SPEAR", "WOODEN_CLUB", "GREAT_SPEAR", "WAR_CLUB", "OBSIDIAN_CLEAVER", "GLOOM_CLUB", "FLINT_DIRK", "DEEP_SHIV"]:
+			await _arms_take(null, "wall-" + id.to_lower(), id)
+		var side_view := Camera3D.new()
+		root.add_child(side_view)
+		await _arms_take(side_view, "wall-side")
+		pc.camera.current = true
+		root.remove_child(side_view)
+		side_view.queue_free()
+		return
 	if clip_only in ["spears", "spear-pilot"]:
-		for id in ["ANIMAL_TOOTH_SPEAR", "GREAT_SPEAR", "DINO_TOOTH_SPEAR", "CRUDE_SPEAR", "STONE_SPEAR"]:
+		for id in ["GREAT_SPEAR", "DINO_TOOTH_SPEAR", "CRUDE_SPEAR", "STONE_SPEAR", "ANIMAL_TOOTH_SPEAR"]:
 			if clip_only == "spear-pilot" and id not in ["GREAT_SPEAR", "STONE_SPEAR"]:
 				continue
 			await _spear_take(id, false)
@@ -3108,6 +3123,8 @@ func _spear_take(id: String, thrust: bool) -> void:
 	var visible := true
 	var last := {}
 	var depth := 0.0
+	var trace := "--trace-spears" in OS.get_cmdline_user_args()
+	var last_hp := hp
 	await _clip_begin("j31a-" + action)
 	for tick in 104:
 		if tick == 12:
@@ -3128,6 +3145,19 @@ func _spear_take(id: String, thrust: bool) -> void:
 			end_hp = target.hp
 			_release_inputs()
 		await _steps(1)
+		if trace and combat.solid == null:
+			print("SPEAR ", action, " ", tick, " uninitialized hp=", target.hp, " camera=", Vector2(pc.cam_yaw, pc.fp_pitch), " wall=", vm._weapon_pose.wall_stop)
+		elif trace:
+			var arm = combat.solid
+			print("SPEAR ", action, " ", tick, " held=", [arm.is_arm_active(0), arm.is_arm_active(1)],
+				" paired=", arm.two_handed, " thrust=", arm.thrust_held, " ready=", arm.world_ready,
+				" stroke=", arm.stroke_committed, " clear=", arm.stroke_clear, " hits=", arm.stroke_hit_ids,
+				" speed=", arm.stroke_speed, " slide=", arm.grip_slide, " rock=", arm.stroke_closed_rock,
+				" wall=", vm._weapon_pose.wall_stop, " tip=", arm.world_tip, " hp=", target.hp,
+				" loss=", last_hp - target.hp, " part=", arm.last_part, " landing=", arm.last_landing,
+				" target=", target.global_position, " attacker=", leader.global_position,
+				" camera=", Vector2(pc.cam_yaw, pc.fp_pitch), " aim=", arm.aim_yaw, arm.aim_pitch, arm.thrust_depth)
+			last_hp = target.hp
 		if not hit and target.hp < hp:
 			hit = true
 			release = maxi(tick + 5, 44)
@@ -3308,19 +3338,90 @@ func _grip_take(id: String) -> void:
 	await _clip_end("j31a-" + action)
 
 
-func _arms_take(observer: Camera3D, action: String) -> void:
+func _recovery_inputs() -> void:
+	var rig = leader._skinned_trial
+	var drive = pc._physical_chief
+	for key in [KEY_Q, KEY_E, KEY_X, KEY_N]:
+		_reset_lane("UNARMED", false, 5.0)
+		var foe: CharacterBody3D
+		if key in [KEY_Q, KEY_E]:
+			foe = _spawn_k1c_warrior(Vector3.FORWARD * 0.87, 1, "WAR_CLUB", "NONE", 2, true)
+			foe.move_speed = 0.0
+			foe.rotation.y = PI
+			foe._attack_cd = 20.0
+			foe._tactical_think_cd = 20.0
+			foe._scan_enemy = leader
+			state.physical_tiers.promote_now(state, foe)
+		await _steps(36)
+		var side := int(key != KEY_Q)
+		var button := MOUSE_BUTTON_LEFT if side == 0 else MOUSE_BUTTON_RIGHT
+		_mouse_btn(button, true)
+		await _steps(6)
+		_mouse_btn(button, false)
+		await _steps(3)
+		var label := OS.get_keycode_string(key)
+		_check(not rig._release_rotations[side].is_empty() and rig._return_age[side] < 0.28, label + " inside arm return")
+		_key(key, true)
+		await _steps(3)
+		hud._sync_leader_action_hint()
+		print(label, " HUD ", hud._blessing_label.text)
+		if key in [KEY_Q, KEY_E]:
+			_check(drive.holding(side) and rig._release_rotations[side].is_empty(), label + " grab owns arm")
+		else:
+			var started: bool = drive.kicking() if key == KEY_X else pc._blessing_cd > 0.0 and Data.FAITH_ENABLED
+			_check(started and not rig._release_rotations[side].is_empty(), label + " leaves third-person arm return intact")
+		_key(key, false)
+		await _steps(40)
+		if foe != null:
+			_free_k1c_units([foe])
+	for node in state.world_node.player_nodes():
+		if node.get_meta("player_node_id") != "pn:0":
+			continue
+		_reset_lane("STONE_SPEAR", false, 8.0, "NONE", 1, 0.0, node.global_position + Vector3.BACK * 1.18)
+		await _steps(8)
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		await _steps(3)
+		_release_inputs()
+		await _steps(3)
+		_check(not rig._release_rotations[1].is_empty(), "Tree swing inside arm return")
+		var hits := Gathering.hits_left(state, "pn:0")
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		for i in 36:
+			_mouse_move(14.0 if i < 12 else -28.0)
+			await _steps(1)
+			if i == 1:
+				_check(combat.solid.is_arm_active(1) and rig._return_age[1] == 0.0, "Gathering swing takes over")
+			if Gathering.hits_left(state, "pn:0") < hits:
+				break
+		_check(Gathering.hits_left(state, "pn:0") == hits - 3, "Gathering re-grip harvests once")
+		_release_inputs()
+		break
+
+
+func _wall_clipped(vm) -> bool:
+	var cave: Node = state.opening_cavern()
+	for mount: Node3D in [vm._spear_mount, vm._offhand_mount] if vm._weapon_pose.pair else [vm._spear_mount]:
+		var tip := mount.to_global(vm._weapon_pose.model_point)
+		if not cave.rock_hit(pc.camera.global_position, tip).is_empty():
+			return true
+	return false
+
+
+func _arms_take(observer: Camera3D, action: String, weapon := "STONE_SPEAR") -> void:
 	var wall := action.begins_with("wall")
 	var fp := action not in ["spar", "wall-side"]
 	var fists := action == "fists"
 	var shield := action == "shield"
 	var thrust := wall or action == "thrust"
-	var paired := action in ["thrust", "spar"]
+	var paired := action in ["thrust", "spar"] or weapon in ["GREAT_SPEAR", "DINO_TOOTH_SPEAR", "WAR_CLUB", "OBSIDIAN_CLEAVER"]
 	var clip := "j31a-" + action
 	pc.camera.current = true
 	if wall:
 		var x := 1.60 if fp else -1.60
+		if weapon == "DINO_TOOTH_SPEAR":
+			x = 1.20
 		var anchor := Hollow.ORIGIN + Vector3(x, Hollow.floor_y(Vector2(x, 58.0)), 58.0)
-		_reset_lane("STONE_SPEAR", fp, 4.0, "NONE", 1, -90.0 if fp else 90.0, anchor)
+		_reset_lane(weapon, fp, 4.0, "NONE", 1, -90.0 if fp else 90.0, anchor)
 		target.global_position = anchor + Vector3.LEFT * (3.0 if fp else -3.0)
 		state.spatial_index.update_unit(target)
 		if not fp:
@@ -3337,6 +3438,9 @@ func _arms_take(observer: Camera3D, action: String) -> void:
 	legend.text = "%s   /   %s" % [leader.body_variant.capitalize(), action.capitalize()]
 	await _clip_begin(clip)
 	await _steps(16)
+	var vm: Node = pc._fp_viewmodel
+	var check_wall := wall and fp and not before_arms
+	var clipped := check_wall and _wall_clipped(vm)
 	var hp: float = target.hp
 	var gap := 0.0
 	if paired or shield:
@@ -3357,17 +3461,20 @@ func _arms_take(observer: Camera3D, action: String) -> void:
 		await _steps(1)
 		if action == "thrust" and not before_arms:
 			gap = maxf(gap, _shaft_gap())
+		clipped = clipped or (check_wall and _wall_clipped(vm))
 		if target.hp < hp or combat.solid.wall_stop_count > 0:
 			break
-	await _steps(4)
+	# The heavy heads can hit rock during take-up. Sample tracking once
+	# both hands have reached the stopped handle.
+	for i in (14 if wall and weapon in ["WAR_CLUB", "OBSIDIAN_CLEAVER"] else 4):
+		await _steps(1)
+		clipped = clipped or (check_wall and _wall_clipped(vm))
 	var last := _hand_pos(1)
 	var at_release: float = target.hp
-	var vm: Node = pc._fp_viewmodel
 	var previous_tip := Vector3.ZERO
 	var tip_step := 0.0
-	var clipped := false
 	if fp and not fists and not before_arms:
-		previous_tip = vm._spear_mount.to_global(vm.STONE_POINT)
+		previous_tip = vm._spear_mount.to_global(vm._weapon_pose.model_point)
 		var error := previous_tip.distance_to(combat.solid.world_tip[1])
 		if wall:
 			print("SPLITSTONE world ", combat.solid.world_tip[1] - Hollow.ORIGIN, " visible ", previous_tip - Hollow.ORIGIN,
@@ -3391,11 +3498,10 @@ func _arms_take(observer: Camera3D, action: String) -> void:
 		jump = maxf(jump, last.distance_to(now))
 		last = now
 		if fp and not fists and not before_arms:
-			var tip: Vector3 = vm._spear_mount.to_global(vm.STONE_POINT)
+			var tip: Vector3 = vm._spear_mount.to_global(vm._weapon_pose.model_point)
 			tip_step = maxf(tip_step, tip.distance_to(previous_tip))
 			previous_tip = tip
-			if wall and not state.opening_cavern().rock_hit(pc.camera.global_position, tip).is_empty():
-				clipped = true
+			clipped = clipped or (check_wall and _wall_clipped(vm))
 		if not before_arms and fp and i == 4:
 			_check(vm._returning(), action + " visible recovery continues after contact ends")
 		if i == 14 and shield:

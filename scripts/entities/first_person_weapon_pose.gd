@@ -5,6 +5,7 @@ const Arms = preload("res://scripts/entities/first_person_arms.gd")
 const Frames := ["STONE_SPEAR", "GREAT_SPEAR", "WOODEN_CLUB", "GLOOM_CLUB", "WAR_CLUB", "OBSIDIAN_CLEAVER", "FLINT_DIRK", "DEEP_SHIV"]
 const TAKE_UP := 0.15
 const RETURN := 0.28
+const WALL_RETURN_RATE := 0.52
 
 var spear := false
 var long_spear := false
@@ -19,6 +20,7 @@ var knife := false
 var size := 1.0
 var offset := 0.0
 var spacing := 0.0
+var model_point := Vector3.ZERO
 var point := Vector3.ZERO
 var ready: Array[Transform3D] = []
 var palm: Array[Basis] = []
@@ -46,27 +48,27 @@ func _init(vm, spec: Dictionary) -> void:
 		spacing = 0.29 if long_spear else 0.176
 		size *= 0.81 if long_spear else 0.73
 		offset = -0.08 if long_spear else 0.074
-		point = vm.GREAT_POINT if long_spear else vm.STONE_POINT
+		model_point = vm.GREAT_POINT if long_spear else vm.STONE_POINT
 	elif heavy:
 		right = Vector3(0.114, -0.113, -0.56)
 		axis = Vector3(0.31, 0.79, -0.53).normalized() if cleaver else Vector3(0.30, 0.72, -0.62).normalized()
 		size *= 0.74
 		spacing = -minf(0.19, size * 0.27)
 		offset = 0.076 - spacing - size * 0.32
-		point = Vector3(-0.04, 0.96, 0.0)
+		model_point = Vector3(-0.04, 0.96, 0.0)
 	elif knife:
 		right += Vector3(0.0, -0.028, -0.035)
 		axis = Vector3(-0.055, 0.91, -0.41).normalized()
 		size *= 0.75 if pair else 0.90
 		offset = -0.035 if pair else -0.009
-		point = Vector3(0.056, 0.59, 0) if pair else Vector3(0, 0.358, 0)
+		model_point = Vector3(0.056, 0.59, 0) if pair else Vector3(0, 0.358, 0)
 	else:
 		size *= 0.86
 		offset = -0.018
-		point = Vector3(0.019, 0.61, 0) if frame == "WOODEN_CLUB" else Vector3(0, 0.639, 0)
+		model_point = Vector3(0.019, 0.61, 0) if frame == "WOODEN_CLUB" else Vector3(0, 0.639, 0)
 	# The GLB grip is not always at the origin. The heavy rear palm sits
 	# 76 mm from the butt, including on the shortest tier.
-	point = point * size - Vector3.UP * offset
+	point = model_point * size - Vector3.UP * offset
 	for side in 2:
 		var sign_x := 1.0 if side == 1 else -1.0
 		var mirror := Vector3(sign_x if pair else 1.0, 1.0, 1.0)
@@ -157,8 +159,13 @@ func update(vm, solid, delta: float, right_idle: Vector3, left_idle: Vector3) ->
 			start[side] = current[side]
 			elapsed[side] = 0.0
 			active[side] = held
+			if heavy:
+				return_rate = WALL_RETURN_RATE if wall_stop and not held else 1.0
+				wall_stop = false
+		if heavy and held and solid.stroke_closed_rock[driver]:
+			wall_stop = true
 		var duration := TAKE_UP if held else RETURN
-		elapsed[side] = minf(duration, elapsed[side] + delta)
+		elapsed[side] = minf(duration, elapsed[side] + delta * return_rate)
 		if held and solid.world_ready[driver]:
 			var tip: Vector3 = solid.fp_tip_local[driver]
 			var shaft: Vector3 = tip - solid.fp_grip_local[driver]
@@ -235,7 +242,7 @@ func _update_spear(vm, solid, delta: float, idle: Vector3, left_idle: Vector3) -
 		start_slide = slide
 		# Returning around a rock face can require a much wider arc than
 		# a free recovery. Keep the slower pace until the hands settle.
-		return_rate = 0.52 if wall_stop and not held else 1.0
+		return_rate = WALL_RETURN_RATE if wall_stop and not held else 1.0
 		elapsed[1] = 0.0
 		wall_stop = false
 	# The tip may bounce clear before button-up. Remember the physical
@@ -256,9 +263,16 @@ func _update_spear(vm, solid, delta: float, idle: Vector3, left_idle: Vector3) -
 		var stance := ready[1].basis
 		var roll := Basis(Quaternion(stance.y, direction)) * stance
 		var reach := point.y - float(solid.grip_slide) * 0.78
+		# A stopped point can be closer than the visible length of shaft.
+		# Move the grip forward on the wood to keep the wrist in view.
+		if wall_stop and direction.z < -0.001:
+			reach = clampf((tip.z + 0.40) / direction.z, spacing + 0.28, reach)
 		var target := Transform3D(roll, tip - direction * reach)
 		current[1] = start[1].interpolate_with(target, weight)
 		slide = lerpf(start_slide, point.y - reach, weight)
+		if wall_stop and weight < 1.0:
+			# The palms are still taking up the shaft when the point stops.
+			_align_spear(tip - current[1].origin)
 	else:
 		var rest := ready[1]
 		rest.origin += idle
@@ -274,10 +288,35 @@ func _update_spear(vm, solid, delta: float, idle: Vector3, left_idle: Vector3) -
 		vm._left_pivot.rotation_degrees = Vector3(24, -16, 12)
 
 
-func stop_at(vm, tip: Vector3) -> void:
-	wall_stop = true
-	current[1].origin = tip - current[1].basis.y * (point.y - slide)
-	_place_spear(vm)
+## Remember the corrected grip so a change of driver or release starts
+## from the visible pose. Both hands on a shared handle move together.
+func shift_grip(vm, side: int, correction: Vector3) -> void:
+	if spear:
+		_align_spear(current[1].basis.y * (point.y - slide) + correction)
+		wall_stop = true
+		_place_spear(vm)
+		return
+	if heavy:
+		wall_stop = true
+	current[side].origin += correction
+	var pivot: Node3D = vm._right_pivot if side == 1 else vm._left_pivot
+	pivot.transform = current[side]
+	_seat(pivot, side, vm._girth)
+	if heavy and vm._built_offhand_id == "NONE":
+		vm._left_pivot.transform = current[side].translated_local(Vector3.UP * spacing)
+		_seat(vm._left_pivot, 0, vm._girth)
+
+
+## Slide the shaft through the palms instead of pushing the rear wrist
+## behind the camera. Keep space for the head beyond the front palm.
+func _align_spear(span: Vector3) -> void:
+	var length := span.length()
+	var axis := current[1].basis.y
+	var direction := span / length if length > 0.001 else axis
+	current[1].basis = Basis(Quaternion(axis, direction)) * current[1].basis
+	var reach := clampf(length, spacing + 0.28, point.y)
+	slide = point.y - reach
+	current[1].origin += span - direction * reach
 
 
 func _place_spear(vm) -> void:

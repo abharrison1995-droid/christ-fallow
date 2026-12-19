@@ -1053,10 +1053,10 @@ func pose_solid_melee(combat: RefCounted) -> void:
 
 ## Ease the three local joint targets per released arm before the body motor
 ## captures them. Animation keeps running underneath, including while walking.
-func recover_melee_arms(solid, delta: float, cancel: bool) -> void:
+func recover_melee_arms(solid, delta: float, cancel: bool, drive = null) -> void:
 	for side in 2:
 		var rotations: Dictionary = _release_rotations[side]
-		if cancel or _skeleton == null or solid == null:
+		if cancel or _skeleton == null or solid == null or (drive != null and drive.holding(side)):
 			rotations.clear()
 		elif solid.is_arm_active(side):
 			_return_age[side] = 0.0
