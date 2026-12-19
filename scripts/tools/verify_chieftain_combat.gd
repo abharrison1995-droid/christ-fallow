@@ -78,7 +78,7 @@ func _run() -> void:
 	_leader.equip_loadout("GREAT_SPEAR")
 	await _steps(2)
 	_state.hud_controller._sync_leader_action_hint()
-	_check(_state.hud_controller._javelin_label.text == "[F] Javelin Ready", "Equipping a spear switches the HUD to a ready javelin")
+	_check(_state.hud_controller._javelin_label.text == "[F] Quick  [MMB/Y] Throw", "Equipping a spear switches the HUD to a ready javelin")
 	await _verify_swing_input()
 	await _verify_command_swing()
 	await _verify_javelin_reach()

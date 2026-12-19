@@ -354,6 +354,10 @@ const SHIELDS := {
 # Columns: frame, head material, head kg, length m, binding, shaft kg.
 const BINDING_KG := {"none": 0.0, "rawhide": 0.06, "sinew": 0.03}
 const PARTS := {
+	"CRUDE_JAVELIN": ["BARBED_JAVELIN", "wood", 0.14, 1.40, "none", 0.48],
+	"FLINT_JAVELIN": ["BARBED_JAVELIN", "flint", 0.18, 1.52, "rawhide", 0.58],
+	"ANIMAL_TOOTH_JAVELIN": ["BARBED_JAVELIN", "animal tooth", 0.28, 1.68, "sinew", 0.82],
+	"DINO_TOOTH_JAVELIN": ["BARBED_JAVELIN", "dino tooth", 0.34, 1.76, "sinew", 0.85],
 	"CRUDE_KNIFE": ["FLINT_DIRK", "stone", 0.29, 0.38, "none", 0.24],
 	"CRAFTED_FLINT_KNIFE": ["FLINT_DIRK", "flint", 0.23, 0.46, "rawhide", 0.24],
 	"BONE_KNIFE": ["FLINT_DIRK", "bone", 0.24, 0.5, "sinew", 0.24],

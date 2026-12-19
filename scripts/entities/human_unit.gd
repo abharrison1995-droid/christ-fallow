@@ -1234,7 +1234,7 @@ func projectile_surface(from: Vector3, broad_contact: Vector3, to: Vector3) -> D
 	if shield != null:
 		var best_distance := from.distance_squared_to(hit["point"]) if hit.has("bone") else INF
 		for mesh in shield.find_children("*", "MeshInstance3D", true, false):
-			if not mesh.is_visible_in_tree():
+			if not mesh.is_visible_in_tree() or ProjectileImpact.is_embedded(mesh, shield):
 				continue
 			var contact: Variant = ProjectileImpact.mesh_contact(mesh, from, to)
 			if contact is Vector3:
@@ -1362,12 +1362,16 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 			var phys_band := int(weapon.get("strength_band", 3 if knocked_back else (2 if mitigated >= max_hp * 0.12 else 1)))
 			var phys_kb := float(weapon.get("physical_knockback_speed", _knockback_vel.length()))
 			if _physical_body != null and is_instance_valid(_physical_body) and _physical_body.built:
+				if _ranged_aim_remaining > 0.0:
+					_ranged_aim_remaining = 0.0
+					_ranged_aim_target = null
+					_attack_cd = maxf(_attack_cd, TacticalCombat.RANGED_AIM_TELEGRAPH_SEC)
 				var h_pt: Vector3 = hit.get("point", global_position + Vector3.UP * 1.1)
 				if is_player_controlled:
 					# One shove, applied at the joint. The capsule follows the resulting motion.
 					_knockback_vel = Vector3.ZERO
 				_physical_body.apply_physical_hit(hit_bone_name, hit_zone, h_pt, direction, phys_mom * transfer,
-					phys_kb * transfer if weapon.has("physical_knockback_speed") else phys_kb, phys_band)
+					phys_kb * transfer if weapon.has("physical_knockback_speed") else phys_kb, phys_band, weapon.get("projectile_impulse") == true)
 			elif _physical_tier == "B":
 				if _procedural_hit == null:
 					_procedural_hit = ProceduralHitReaction.new()

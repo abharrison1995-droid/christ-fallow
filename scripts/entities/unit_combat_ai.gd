@@ -602,6 +602,13 @@ static func engage_target(u: Node, target: Node) -> void:
 				u_body.velocity.x = u._tactical_move_vel.x
 				u_body.velocity.z = u._tactical_move_vel.z
 				return
+		# Reuse the final part of the existing reload for the Tier A sling
+		# windup. Its first shot and the regular cadence keep their clocks.
+		if proj_type == "SLING_STONE" and d > 2.8 and is_instance_valid(u._physical_body) and not u._mounted \
+				and float(u._attack_cd) > 0.0 and float(u._attack_cd) <= TacticalCombat.RANGED_AIM_TELEGRAPH_SEC:
+			u._ranged_aim_target = target
+			u._ranged_aim_remaining = u._attack_cd
+			return
 		if float(u._attack_cd) <= 0.0 and (not u._mounted or u._mount_steering.faces(u, t_pos)):
 			u_body.velocity.x = 0.0
 			u_body.velocity.z = 0.0

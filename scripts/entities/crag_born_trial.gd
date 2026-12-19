@@ -20,11 +20,6 @@ const KIT_TO_REGION_SLUG := {
 	"ash_dust": "embercrest_badlands", "obsidian_cord": "embercrest_badlands", "red_hide": "embercrest_badlands", "tusk_toggle": "embercrest_badlands",
 	"bog_hide": "siltfen_marsh", "reed_cloak": "siltfen_marsh", "shell_scale": "siltfen_marsh", "silt_paint": "siltfen_marsh",
 }
-const SLINGER_TIER_GLBS := {
-	1: "res://assets/models/gear/slinger/sling_fiber.glb",
-	2: "res://assets/models/gear/slinger/sling_rawhide.glb",
-	3: "res://assets/models/gear/slinger/sling_bone.glb",
-}
 const LINEAGE_KEYS := {
 	GameData.Lineage.CRAG_BORN: "crag_born",
 	GameData.Lineage.GOLIATH: "goliath",
@@ -754,12 +749,15 @@ func pose_player_javelin(mesh_factory: Node, active: bool, held: bool) -> bool:
 			var rest_inverse := _skeleton.get_bone_global_rest(slot.bone_idx).basis.inverse()
 			var aim := Basis(Vector3.RIGHT, -PI * 0.5)
 			javelin.transform = Transform3D(rest_inverse * aim, rest_inverse * (GRIP_R - aim * Vector3(0.0, 0.08, 0.0)))
+			javelin.set_meta("quick_throw_pose", javelin.transform)
 			merge_and_apply_materials(mesh_factory, javelin, _faction_color, true, false)
 			for mesh in javelin.find_children("*", "MeshInstance3D", true, false):
 				(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			added = true
 	if javelin != null:
 		javelin.visible = held
+		if held:
+			javelin.transform = javelin.get_meta("quick_throw_pose", javelin.transform)
 	weapon.visible = not active or (held and javelin == null)
 	return added
 
@@ -786,10 +784,6 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			var tf: Dictionary = WEAPON_MOUNT_TRANSFORMS.get(model_id, {"offset": GRIP_R, "rot": Vector3(-0.37, 0.0, 0.23)})
 			var w_basis := Basis.from_euler(tf["rot"])
 			var w_path: String = str(wdef.get("glb_path", ""))
-			if weapon_id == "RAWHIDE_SLING" and SLINGER_TIER_GLBS.has(clampi(weapon_tier, 1, 3)):
-				var tier_path: String = str(SLINGER_TIER_GLBS[clampi(weapon_tier, 1, 3)])
-				if ResourceLoader.exists(tier_path, "PackedScene"):
-					w_path = tier_path
 			if model_id == "WOODEN_CLUB" and not ResourceLoader.exists(w_path, "PackedScene"):
 				var club := Node3D.new()
 				mesh_factory.build_wooden_club(club)
@@ -898,6 +892,25 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		for smat in _body_materials:
 			smat.set_shader_parameter("enable_jitter", _jitter_enabled)
 	sync_equipment(weapon_tier, eff_armor_id != "NONE")
+
+
+func pose_held_shot(shot: RefCounted, first_person: bool) -> void:
+	var inv := _skeleton.global_transform.affine_inverse()
+	var facing := inv.basis * get_parent_node_3d().global_basis
+	var shoulder := _skeleton.get_bone_global_pose(_skeleton.find_bone("UpperArm.R")).origin
+	var wrist := _pose_arm("R", shoulder + facing * shot.hand, facing * Vector3(1.0, -0.4, 0.2))
+	_skeleton.force_update_all_bone_transforms()
+	var grip := _skeleton.get_bone_global_pose(wrist)
+	if shot.sling:
+		if not first_person:
+			shot.pose_prop(_skeleton.to_global(grip.origin), get_parent_node_3d().global_basis * shot.radial(), 1.0)
+		return
+	var javelin := _skeleton.get_node_or_null("Weapon/ThrowJavelin") as Node3D
+	if javelin != null:
+		var axis: Vector3 = (inv.basis * (shot.aim - _skeleton.to_global(grip.origin))).normalized()
+		if axis.is_normalized():
+			var rot := Basis(Quaternion(Vector3.UP, axis))
+			javelin.transform = grip.affine_inverse() * Transform3D(rot, grip.origin - axis * 0.08)
 
 
 func pose_hunting_bow(world_aim: Vector3, pull: float, recoil: float, mounted: bool) -> Vector3:

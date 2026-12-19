@@ -25,6 +25,7 @@ const DEFAULT_KEYBINDS := {
 	"pov_toggle": KEY_Z,
 	"combat_look": KEY_J,
 	"javelin": KEY_F,
+	"held_shot": KEY_Y,
 	"blessing": KEY_Q,
 	"physical_blessing": KEY_N,
 	"guard": KEY_X,
@@ -74,6 +75,7 @@ const KEYBIND_ORDER := [
 	["pov_toggle", "First-Person POV Toggle"],
 	["combat_look", "Mouse Look / Cursor Toggle"],
 	["javelin", "Throw Rock / Javelin"],
+	["held_shot", "Draw / Wind / Throw (MMB)"],
 	["blessing", "Grab Left (Hold)"],
 	["physical_blessing", "Cast Patron Blessing"],
 	["arm_left", "Left Arm (LMB / Hold)"],
@@ -119,6 +121,7 @@ func _ready() -> void:
 			if typeof(kc) == TYPE_INT and int(kc) > 0:
 				_keybinds[action] = int(kc)
 	# Existing remaps take priority over the new arm shortcuts.
+	_resolve_binding("held_shot", [KEY_Y, KEY_BRACKETRIGHT, KEY_PERIOD, KEY_F7])
 	_resolve_binding("arm_left", [KEY_U, KEY_BRACKETLEFT, KEY_COMMA, KEY_F6])
 	_resolve_binding("arm_right", [KEY_O, KEY_BRACKETRIGHT, KEY_PERIOD, KEY_F7])
 	_resolve_binding("combat_look", [KEY_J, KEY_O, KEY_U, KEY_Y])

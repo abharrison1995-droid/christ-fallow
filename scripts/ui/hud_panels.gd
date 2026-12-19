@@ -1727,9 +1727,18 @@ static func sync_leader_action_hint(hud: Control) -> void:
 	var javelin: bool = pc.can_throw_javelin()
 	var action := "Javelin Ready" if javelin else "Throw Rock"
 	if throw_cd > 0.0:
-		action = "%s %.0fs" % ["Javelin" if javelin else "Rock", ceilf(throw_cd)]
+		var using_sling: bool = is_instance_valid(pc.leader_unit) and pc.leader_unit.projectile_type == "SLING_STONE" and not pc.is_mounted()
+		action = "%s %.0fs" % ["Javelin" if javelin else ("Sling" if using_sling else "Rock"), ceilf(throw_cd)]
 	hud._javelin_label.text = "[%s] %s" % [throw_key, action]
 	var mount_name: String = pc.get_mount_name()
+	if mount_name.is_empty() and is_instance_valid(pc.leader_unit) and throw_cd <= 0.0:
+		var held := Preferences.keybind_text("held_shot")
+		if javelin:
+			hud._javelin_label.text = "[%s] Quick  [MMB/%s] Throw" % [throw_key, held]
+		elif pc.leader_unit.projectile_type == "SLING_STONE":
+			hud._javelin_label.text = "[LMB/%s] Circle & release" % held
+		elif pc.leader_unit.get_equipped_weapon_id() == "HUNTING_BOW":
+			hud._javelin_label.text = "[LMB/%s] Draw bow" % held
 	hud._mobility_label.visible = mount_name.is_empty() and is_instance_valid(pc.leader_unit) and not pc.leader_unit.is_out_of_commission()
 	if hud._mobility_label.visible:
 		var roll_cd: float = pc._dash_cd
@@ -1785,6 +1794,11 @@ static func sync_ability_ticks(hud: Control) -> void:
 	var leader: Node = pc.leader_unit
 	var on_foot: bool = is_instance_valid(leader) and pc.get_mount_name().is_empty()
 	hud._roll_tick.show_cooldown(float(pc._dash_cd) if on_foot and hud._mobility_label.visible else 0.0)
+	if on_foot and pc.held_shot.active():
+		var shot: RefCounted = pc.held_shot
+		hud._javelin_label.text = ("Release now" if shot.ready() else ("Circle to wind" if shot.sling else "Pull back, drive forward"))
+		hud._bow_tick.set_share(shot.charge, 0.2)
+		return
 	var drawing: bool = on_foot and pc.get("_bow_drawing") == true
 	if not drawing:
 		if hud._bow_tick.share >= 0.0:
@@ -1793,7 +1807,7 @@ static func sync_ability_ticks(hud: Control) -> void:
 		return
 	var pull := clampf(float(leader.get("bow_draw_ratio")), 0.0, 1.0)
 	var loose := pull * BowPose.FULL_DRAW_SECONDS >= BowPose.MINIMUM_DRAW_SECONDS - 0.0001
-	hud._javelin_label.text = "Full draw · release LMB" if pull >= 1.0 else ("Drawing · release LMB" if loose else "Drawing…")
+	hud._javelin_label.text = ("Full draw · release " if pull >= 1.0 else "Drawing · release ") + pc._bow_release_label if loose else "Drawing…"
 	hud._bow_tick.set_share(pull, BowPose.MINIMUM_DRAW_SECONDS / BowPose.FULL_DRAW_SECONDS)
 
 

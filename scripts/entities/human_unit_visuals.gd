@@ -542,6 +542,8 @@ static func _projectile_shield(unit: CharacterBody3D) -> Node3D:
 
 static func embed_projectile(unit: CharacterBody3D, hit: Dictionary, kind: String, tier: int, basis: Basis) -> void:
 	var attachment: Node3D = hit.get("shield")
+	if hit.has("part_index") and is_instance_valid(unit._physical_body) and unit._physical_body.built:
+		attachment = unit._physical_body.parts[hit.part_index]
 	if attachment == null and hit.has("bone"):
 		attachment = ProjectileImpact.bone_anchor(unit._skinned_trial._skeleton, int(hit["bone"]))
 	var point: Vector3 = hit["point"]
@@ -887,8 +889,6 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		unit._hit_flash_ratio(), pose_cadence_id, allow_half_rate)
 	if unit._npc_guard_remaining > 0.0 and not unit._duel_guard_zone.is_empty() and not unit._skinned_trial.last_update_deferred and unit._skinned_trial._skeleton != null:
 		NpcDuelAI.apply_guard_pose(unit._skinned_trial._skeleton, unit._duel_guard_zone, TacticalCombat.has_shield(unit))
-	if has_tier_a and not unit.is_player_controlled and not unit._skinned_trial.last_update_deferred and unit._skinned_trial._skeleton != null and unit._physical_body.wants_capture(Engine.get_physics_frames()):
-		unit._physical_body.capture_targets(unit._skinned_trial._skeleton)
 	if not has_tier_a and unit._procedural_hit != null and unit._procedural_hit.active and unit._skinned_trial._skeleton != null:
 		unit._procedural_hit.apply_to_skeleton(unit._skinned_trial._skeleton, delta, not unit._skinned_trial.last_update_deferred)
 	if unit._mounted and (not unit._skinned_trial.last_update_deferred or unit._skinned_trial._riding_pose_spread != unit._riding_leg_spread):
@@ -914,11 +914,15 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 		var safe_pull := -1.0 if unit.airborne or unit.is_staggered() else bow_pull
 		var recoil_ratio: float = unit.bow_recoil_time / CragBornTrial.BowPose.RECOIL_SECONDS
 		unit._skinned_trial.pose_hunting_bow(bow_aim, safe_pull, recoil_ratio, unit._mounted)
+	if has_tier_a and not unit.is_player_controlled and not unit._skinned_trial.last_update_deferred and unit._skinned_trial._skeleton != null and unit._physical_body.wants_capture(Engine.get_physics_frames()):
+		unit._physical_body.capture_targets(unit._skinned_trial._skeleton)
 	if unit.is_player_controlled and unit._skinned_trial is CragBornTrial and is_instance_valid(GameState.player_controller):
 		var pc_node: Node = GameState.player_controller
 		if not pc_node.is_first_person or has_tier_a:
 			var c_combat: RefCounted = pc_node._chieftain_combat
-			if c_combat != null and c_combat.solid != null and c_combat.solid.any_active():
+			if pc_node.held_shot.active():
+				unit._skinned_trial.pose_held_shot(pc_node.held_shot, pc_node.is_first_person)
+			elif c_combat != null and c_combat.solid != null and c_combat.solid.any_active():
 				unit._skinned_trial.pose_solid_melee(c_combat)
 			elif c_combat != null and c_combat.held != null:
 				unit._skinned_trial.pose_held_melee(c_combat)

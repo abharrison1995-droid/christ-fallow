@@ -1,5 +1,5 @@
 extends RefCounted
-## K1c Detail Tier Manager: promotes up to 6 active melee NPCs within 25 m to Tier A (full 12-body
+## K1c Detail Tier Manager: promotes up to 6 active combat NPCs within 25 m to Tier A (full 12-body
 ## Jolt PhysicalBody), marks other humans within 25 m as Tier B (procedural hit springs), and leaves
 ## everyone beyond 25 m in Tier C. Builds at most one body per physics frame and enforces the 6-body
 ## cap across campaigns and 1,500-point Custom Battles.
@@ -135,9 +135,9 @@ func step(state: Node, delta: float) -> void:
 					_demote_unit(u, true)
 					active_units.remove_at(i)
 					continue
-				# Hysteresis: leave Tier A after 2.0 s out of desired top 6 or out of melee.
+				# Hysteresis: leave Tier A after 2.0 s out of desired top 6 or out of combat.
 				var uid := u.get_instance_id()
-				if _desired_ids.has(uid) and _is_in_melee(u, leader, state):
+				if _desired_ids.has(uid) and _is_in_combat(u, leader, state):
 					u.set("_tier_a_idle_sec", 0.0)
 				else:
 					var idle_sec: float = float(u.get("_tier_a_idle_sec")) + adt
@@ -146,7 +146,7 @@ func step(state: Node, delta: float) -> void:
 						_demote_unit(u, true)
 						active_units.remove_at(i)
 
-		# 2. Periodic 2.5 Hz scan: classify Tier B/C within 25 m and rank top 6 Tier A melee candidates.
+		# 2. Periodic 2.5 Hz scan: classify Tier B/C within 25 m and rank top 6 Tier A combat candidates.
 		if need_refresh:
 			_last_refresh_frame = frame
 			_refresh_tiers(state, leader, cam)
@@ -318,7 +318,9 @@ func _is_eligible_body(u: Node3D) -> bool:
 	return is_instance_valid(rig) and rig.is_inside_tree() and rig._skeleton != null and is_instance_valid(rig._skeleton) and rig._skeleton.is_inside_tree()
 
 
-func _is_in_melee(u: Node3D, leader: Node3D, state: Node) -> bool:
+func _is_in_combat(u: Node3D, leader: Node3D, state: Node) -> bool:
+	if u._ranged_aim_remaining > 0.0 or (u.is_ranged_weapon and is_instance_valid(u._scan_enemy)):
+		return true
 	if u._npc_melee_swing != null or u._npc_guard_remaining > 0.0:
 		return true
 	if u._stagger_remaining > 0.0 or u._stun_remaining > 0.0:
@@ -342,10 +344,11 @@ func _is_in_melee(u: Node3D, leader: Node3D, state: Node) -> bool:
 
 
 func _candidate_priority(u: Node3D, leader: Node3D, d2: float, state: Node) -> float:
-	if not _is_in_melee(u, leader, state):
+	if not _is_in_combat(u, leader, state):
 		return -1000.0
-	if u.get("is_ranged_weapon") == true and u.get("_npc_melee_swing") == null:
-		return -1000.0
+	if u.is_ranged_weapon and u._npc_melee_swing == null:
+		# Let nearby archers use spare slots without displacing engaged melee.
+		return 190.0 - sqrt(d2) + (30.0 if is_instance_valid(u._physical_body) else 0.0)
 	var dist := sqrt(maxf(d2, 0.0))
 	var score := 300.0 - dist
 	# Fighters actively fighting the Chieftain always take first priority for Tier A.

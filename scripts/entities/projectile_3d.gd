@@ -5,6 +5,7 @@ const DOWNED_HIT_RADIUS := 0.65
 const RIDER_CHEST_RADIUS := 0.4
 const RIDER_HEAD_RADIUS := 0.22
 const PROJECTILE_WEAPONS := {"ARROW": "HUNTING_BOW", "JAVELIN": "BARBED_JAVELIN", "SLING_STONE": "RAWHIDE_SLING"}
+const Armour = preload("res://scripts/entities/physical_armour.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
@@ -22,6 +23,8 @@ var tier: int = 1
 var is_crit: bool = false
 var is_arena_shot: bool = false
 var _weapon: Dictionary = {}
+var mass_kg := 0.085
+var _bounced := false
 
 
 static func spawn(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: Vector3, p_damage: float, p_speed: float = 28.0, p_type: String = "ARROW", p_tier: int = 1, p_crit: bool = false) -> Node3D:
@@ -43,6 +46,17 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 	damage = p_damage
 	proj_type = p_type
 	_weapon = GameData.WEAPON_DEFS.get(PROJECTILE_WEAPONS.get(proj_type, ""), {})
+	if proj_type in ["JAVELIN", "SLING_STONE"]:
+		if is_instance_valid(shooter) and shooter.has_method("get_equipped_weapon_id"):
+			var id: String = shooter.get_equipped_weapon_id()
+			if proj_type == "JAVELIN":
+				id = {"CRUDE_SPEAR": "CRUDE_JAVELIN", "STONE_SPEAR": "FLINT_JAVELIN",
+					"GREAT_SPEAR": "BARBED_JAVELIN", "ANIMAL_TOOTH_SPEAR": "ANIMAL_TOOTH_JAVELIN",
+					"DINO_TOOTH_SPEAR": "DINO_TOOTH_JAVELIN"}.get(id, id)
+			var equipped: Dictionary = GameData.WEAPON_DEFS.get(id, {})
+			if equipped.get("projectile_type") == proj_type:
+				_weapon = equipped
+		mass_kg = float(_weapon.get("shot_kg", 0.72 if proj_type == "JAVELIN" else 0.48))
 	if proj_type == "PEBBLE":
 		_weapon = GameData.PEBBLE_WEAPON
 		lifetime = GameData.PEBBLE_RANGE / maxf(p_speed, 5.0)
@@ -133,6 +147,11 @@ func _physics_process(delta: float) -> void:
 	global_position = next_pos
 	_orient_along_velocity()
 
+	if _bounced:
+		if hit_ground:
+			queue_free()
+		return
+
 	# Candidates come from the spatial index around the swept segment (container scan while the index is empty).
 	var indexed: bool = GameState.spatial_index.is_populated()
 	var seg_mid: Vector3 = (prev_pos + next_pos) * 0.5
@@ -156,6 +175,8 @@ func _physics_process(delta: float) -> void:
 	var unit_hit: Node3D
 	var impact := Vector3.ZERO
 	var contact_distance := INF
+	var first_surface := {}
+	var physical := not boss_shot and proj_type in ["ARROW", "JAVELIN", "SLING_STONE"]
 	for unit in unit_candidates:
 		if not is_instance_valid(unit) or unit.is_dead or unit.is_dodge_evading() or not ArenaRules.allows_attack(attacker, unit):
 			continue
@@ -167,11 +188,31 @@ func _physics_process(delta: float) -> void:
 		if not hostile:
 			continue
 		var radius := DOWNED_HIT_RADIUS if unit.is_wounded else UNIT_HIT_RADIUS
-		var contact: Variant = ProjectileImpact.sphere_contact(prev_pos, next_pos, unit.projectile_aim_point(), radius)
+		var exact := {}
+		var contact: Variant
+		if physical and not unit.is_wounded and not unit._mounted:
+			var body: Node3D = unit._physical_body
+			var live: bool = is_instance_valid(body) and body.built == true
+			if live:
+				exact = ProjectileImpact.physical_contact(unit, prev_pos, next_pos, proj_type)
+			var guard := ProjectileImpact.shield_contact(unit, GameState.player_controller, prev_pos, next_pos)
+			if not guard.is_empty() and (exact.is_empty() or prev_pos.distance_squared_to(guard.point) <= prev_pos.distance_squared_to(exact.point)):
+				exact = guard
+			if proj_type != "SLING_STONE":
+				var parry := ProjectileImpact.interception(unit, GameState.player_controller, prev_pos, next_pos)
+				if not parry.is_empty() and (exact.is_empty() or prev_pos.distance_squared_to(parry.point) < prev_pos.distance_squared_to(exact.point)):
+					exact = parry
+			if not exact.is_empty():
+				contact = exact.point
+			elif live:
+				continue
+		if contact == null:
+			contact = ProjectileImpact.sphere_contact(prev_pos, next_pos, unit.projectile_aim_point(), radius)
 		if contact != null:
 			var distance := prev_pos.distance_squared_to(contact)
 			if distance < contact_distance:
 				unit_hit = unit
+				first_surface = exact
 				impact = contact
 				contact_distance = distance
 	if unit_hit != null:
@@ -184,7 +225,24 @@ func _physics_process(delta: float) -> void:
 		# Probe through the body from the surface where the sweep registered the hit.
 		var direction := (next_pos - prev_pos).normalized()
 		var probe_end := impact + direction * (2.0 * UNIT_HIT_RADIUS)
-		var surface: Dictionary = unit_hit.projectile_surface(prev_pos, impact, probe_end)
+		var surface: Dictionary = first_surface if not first_surface.is_empty() else unit_hit.projectile_surface(prev_pos, impact, probe_end)
+		if surface.has("parry_normal"):
+			_deflect(unit_hit, surface.point, velocity.bounce(surface.parry_normal) * 0.45)
+			return
+		if surface.get("stopped") == true or (physical and surface.has("shield") and unit_hit._npc_guard_remaining > 0.0 and not unit_hit._mounted):
+			if proj_type != "SLING_STONE":
+				unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
+			if is_instance_valid(unit_hit._physical_body):
+				unit_hit._physical_body.apply_shield_block_impulse(direction, mass_kg * velocity.length())
+			_play_impact_sfx()
+			queue_free()
+			return
+		if surface.has("part_index"):
+			_weapon = ProjectileImpact.momentum_weapon(_weapon, mass_kg, velocity.length())
+			var tangent := Armour.glance(unit_hit, surface, _weapon, _weapon.strength_band == 3, velocity)
+			if tangent != Vector3.ZERO:
+				_deflect(unit_hit, surface.point, tangent)
+				return
 		var mount_contact := _mount_contact(unit_hit, surface, prev_pos, probe_end)
 		if not mount_contact.is_empty():
 			_strike_animal(MountedCombat.mount_of(unit_hit), mount_contact, attacker)
@@ -248,6 +306,17 @@ func _physics_process(delta: float) -> void:
 			cave.on_projectile_rock(rock_contact, proj_type, shooter)
 		queue_free()
 		return
+
+
+func _deflect(unit: Node3D, point: Vector3, outgoing: Vector3) -> void:
+	# A spent deflection remains visible without awarding damage or a second hit.
+	_bounced = true
+	global_position = point
+	velocity = outgoing
+	lifetime = minf(lifetime, 0.42)
+	_orient_along_velocity()
+	CombatVFX.spawn_damage_popup(unit, "Glance", Color("9beafa"))
+	_play_impact_sfx()
 
 
 ## The mount's surface wins when the shot reaches it before the rider's body or shield.

@@ -39,6 +39,7 @@ var _weapon_rest := Transform3D.IDENTITY
 var _spear_mount: Node3D = null
 var _tool_mount: Node3D = null
 var _javelin_mount: Node3D = null
+var _quick_throw_pose := Transform3D.IDENTITY
 var _offhand_mount: Node3D = null
 var _torch_light: OmniLight3D
 var _torch_flame: MeshInstance3D
@@ -249,6 +250,7 @@ func setup_for_leader(leader: Node) -> void:
 		_javelin_mount.position = _HAND_GRIP - _javelin_mount.basis * Vector3(0.0, 0.08, 0.0)
 	else:
 		_javelin_mount = Node3D.new()
+	_quick_throw_pose = _javelin_mount.transform
 	_javelin_mount.hide()
 	_right_pivot.add_child(_javelin_mount)
 
@@ -378,6 +380,8 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 		_offhand_mount.visible = not airborne and not working
 	if _javelin_mount != null:
 		_javelin_mount.visible = javelin_held and not airborne
+		if javelin_held:
+			_javelin_mount.transform = _quick_throw_pose
 
 	if _action_timer > 0.0:
 		var t: float = clampf(1.0 - _action_timer / _action_duration, 0.0, 1.0)
@@ -595,6 +599,21 @@ func pose_grabs(body, drive) -> void:
 			var pivot := _left_pivot if side == 0 else _right_pivot
 			var hand: Transform3D = body.hand_l_world_transform() if side == 0 else body.hand_r_world_transform()
 			pivot.position = to_local(hand.origin) - pivot.basis * _HAND_GRIP
+	_sync_upper_arms()
+
+
+func pose_held_shot(shot: RefCounted) -> void:
+	_idle_settled = false
+	_spear_mount.visible = false
+	_javelin_mount.visible = not shot.sling
+	_right_pivot.position = Vector3(0.13, -0.17, -0.43) + shot.hand * 0.55
+	_right_pivot.rotation_degrees = Vector3(26.0, 6.0, 8.0)
+	if shot.sling:
+		shot.pose_prop(_right_pivot.to_global(_HAND_GRIP), global_basis * shot.radial(), 0.45)
+	else:
+		var forward := Vector3(0, 0.10, -1).normalized()
+		_javelin_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, forward)) * 0.52
+		_javelin_mount.position = _HAND_GRIP - _javelin_mount.basis.y * 0.08
 	_sync_upper_arms()
 
 

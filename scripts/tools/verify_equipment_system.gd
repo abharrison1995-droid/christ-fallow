@@ -9,6 +9,12 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const APPROVED_KNOCKBACK := {
+	"CRUDE_JAVELIN": Vector2(0.06, 4.0),
+	"FLINT_JAVELIN": Vector2(0.08, 5.0),
+	"ANIMAL_TOOTH_JAVELIN": Vector2(0.13, 6.8),
+	"DINO_TOOTH_JAVELIN": Vector2(0.16, 7.5),
+	"LEAF_SLING": Vector2(0.08, 3.7),
+	"REINFORCED_SLING": Vector2(0.18, 5.8),
 	"CRUDE_KNIFE": Vector2(0.0, 0.0),
 	"CRAFTED_FLINT_KNIFE": Vector2(0.0, 0.0),
 	"BONE_KNIFE": Vector2(0.0, 0.0),

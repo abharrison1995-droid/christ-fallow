@@ -42,6 +42,9 @@ const STOCKPILE_FIELDS := {
 	"javelins": TYPE_INT, "armor": TYPE_INT,
 }
 const OPTIONAL_STOCKPILE_FIELDS := {
+	"crude_javelins": TYPE_INT, "flint_javelins": TYPE_INT,
+	"animal_tooth_javelins": TYPE_INT, "dino_tooth_javelins": TYPE_INT,
+	"leaf_slings": TYPE_INT, "reinforced_slings": TYPE_INT,
 	"crude_knives": TYPE_INT, "crafted_flint_knives": TYPE_INT,
 	"bone_knives": TYPE_INT, "obsidian_knives": TYPE_INT,
 	"crude_cleavers": TYPE_INT, "flint_cleavers": TYPE_INT,

@@ -1,4 +1,7 @@
 extends RefCounted
+
+const GameData = preload("res://scripts/core/game_data.gd")
+const Geometry = preload("res://scripts/entities/weapon_geometry.gd")
 ## Swept contact helpers and the small set of embedded visuals carried by a target.
 
 const LIMIT_PER_TARGET := 8
@@ -87,3 +90,90 @@ static func _build_visual(mesh_factory: Node, kind: String, tier: int) -> Node3D
 	visual.scale.z = 0.38 if kind == "JAVELIN" else 0.34
 	visual.position.z = 0.29 if kind == "JAVELIN" else 0.13
 	return visual
+
+## Match the rendered shield, even when it projects beyond the old broad sphere.
+## Only the raised face stops the entire shot. An idle offhand keeps its old rules.
+static func shield_contact(unit, pc, start: Vector3, finish: Vector3) -> Dictionary:
+	var raised: bool = unit._npc_guard_remaining > 0.0
+	if unit.is_player_controlled and is_instance_valid(pc) and pc.leader_unit == unit:
+		var solid: RefCounted = pc._chieftain_combat.solid
+		raised = solid != null and solid.is_arm_active(0) and not solid.two_handed
+	if not raised or not Geometry.SHIELDS.has(unit.get_equipped_offhand_id()):
+		return {}
+	var shield: Node3D = unit._projectile_shield()
+	if not is_instance_valid(shield):
+		return {}
+	var nearest := INF
+	var hit := {}
+	for mesh: MeshInstance3D in shield.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.is_visible_in_tree() or is_embedded(mesh, shield):
+			continue
+		var point: Variant = mesh_contact(mesh, start, finish)
+		if point is Vector3 and start.distance_squared_to(point) < nearest:
+			nearest = start.distance_squared_to(point)
+			hit = {"point": point, "shield": shield, "stopped": true, "zone": GameData.HitZone.ARMS}
+	return hit
+
+
+static func is_embedded(mesh: Node, shield: Node) -> bool:
+	var parent := mesh.get_parent()
+	while parent != null and parent != shield:
+		if parent.is_in_group("stuck_projectile"):
+			return true
+		parent = parent.get_parent()
+	return false
+
+
+static func physical_contact(unit, start: Vector3, finish: Vector3, kind: String) -> Dictionary:
+	var body: Node3D = unit._physical_body
+	if not is_instance_valid(body) or not body.built:
+		return {}
+	var radius := 0.012 if kind == "ARROW" else (0.024 if kind == "JAVELIN" else 0.046)
+	return body.resolve_physical_contact(start, finish, radius, true)
+
+
+static func momentum_weapon(source: Dictionary, kg: float, speed: float) -> Dictionary:
+	var result := source.duplicate()
+	var impulse := kg * speed
+	result.physical_momentum = impulse
+	result.strength_band = 3 if impulse >= 16.0 else (2 if impulse >= 7.0 else 1)
+	result.physical_knockback_speed = minf(5.0, impulse * 0.15)
+	result.physical_stagger = clampf((impulse - 4.0) * 0.018, 0.0, 0.46)
+	result.projectile_impulse = true
+	return result
+
+## Deflect only on a swept intersection with a live shaft, never an aim cone.
+static func interception(unit, pc, start: Vector3, finish: Vector3) -> Dictionary:
+	var nearest := {}
+	if unit.is_player_controlled and is_instance_valid(pc) and pc.leader_unit == unit:
+		var solid: RefCounted = pc._chieftain_combat.solid
+		if solid == null:
+			return {}
+		for side in 2:
+			if not solid.is_arm_active(side) or not solid.world_ready[side] or (side == 0 and solid.two_handed):
+				continue
+			var id: String = solid.active_weapon_for_side(side)
+			if id != "UNARMED" and not Geometry.SHIELDS.has(id):
+				var hit := _shaft(start, finish, solid.world_butt[side], solid.world_tip[side], id)
+				if not hit.is_empty() and (nearest.is_empty() or start.distance_squared_to(hit.point) < start.distance_squared_to(nearest.point)):
+					nearest = hit
+	elif unit._npc_melee_swing != null or unit._npc_guard_remaining > 0.0:
+		var id: String = unit.get_equipped_weapon_id()
+		if id != "UNARMED" and Geometry.is_melee(id) and is_instance_valid(unit._skinned_trial) and unit._skinned_trial.measure_melee_weapon():
+			var segment: PackedVector3Array = unit._skinned_trial.weapon_segment()
+			nearest = _shaft(start, finish, segment[0], segment[1], id)
+	return nearest
+
+
+static func _shaft(start: Vector3, finish: Vector3, butt: Vector3, tip: Vector3, id: String) -> Dictionary:
+	var points := Geometry3D.get_closest_points_between_segments(start, finish, butt, tip)
+	var spec := Geometry.spec_for(id)
+	var radius := float(spec.head_radius if points[1].distance_to(tip) < 0.12 else spec.haft_radius) + 0.012
+	if points[0].distance_squared_to(points[1]) > radius * radius:
+		return {}
+	var normal := (points[0] - points[1]).normalized()
+	if not normal.is_normalized():
+		normal = (tip - butt).cross(finish - start).normalized()
+	if not normal.is_normalized():
+		normal = (start - finish).normalized()
+	return {"point": points[0], "parry_normal": normal}

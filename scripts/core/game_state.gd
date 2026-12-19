@@ -496,6 +496,8 @@ func actor_attack(controller: Node, intent: String, aim: Vector2 = Vector2.INF) 
 		"press": controller._begin_directional_attack(aim)
 		"release": controller._release_directional_attack()
 		"throw": controller._try_throw_javelin()
+		"held_shot_press": controller._begin_held_shot(aim)
+		"held_shot_release": controller._release_held_shot()
 		"solid_left_press": controller._solid_arm_input(0, true)
 		"solid_left_release": controller._solid_arm_input(0, false)
 		"solid_right_press": controller._solid_arm_input(1, true)
@@ -823,6 +825,9 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 			"armor": 0,
 			"wooden_clubs": 0,
 			"slings": 0,
+			"crude_javelins": 0, "flint_javelins": 0,
+			"animal_tooth_javelins": 0, "dino_tooth_javelins": 0,
+			"leaf_slings": 0, "reinforced_slings": 0,
 			"crude_knives": 0, "crafted_flint_knives": 0,
 			"bone_knives": 0, "obsidian_knives": 0,
 			"crude_cleavers": 0, "flint_cleavers": 0,
@@ -880,6 +885,9 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 				"clubs": 3,
 				"javelins": 3,
 				"armor": 3,
+				"crude_javelins": 0, "flint_javelins": 0,
+				"animal_tooth_javelins": 0, "dino_tooth_javelins": 0,
+				"leaf_slings": 0, "reinforced_slings": 0,
 				"crude_knives": 0, "crafted_flint_knives": 0,
 				"bone_knives": 0, "obsidian_knives": 0,
 				"crude_cleavers": 0, "flint_cleavers": 0,

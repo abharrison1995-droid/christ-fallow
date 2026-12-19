@@ -26,6 +26,9 @@ var failures := 0
 var playing := "--play" in OS.get_cmdline_user_args()
 var movie_mode := "--movie" in OS.get_cmdline_user_args()
 var movie_bosses := "--movie-k1f-bosses" in OS.get_cmdline_user_args()
+var movie_k1i := "--movie-k1i" in OS.get_cmdline_user_args()
+var only_k1i := "--k1i-only" in OS.get_cmdline_user_args()
+var _shot_scene: GDScript
 var movie_k1h := "--movie-k1h" in OS.get_cmdline_user_args()
 var only_k1h := "--k1h-only" in OS.get_cmdline_user_args()
 var movie_k1g := "--movie-k1g" in OS.get_cmdline_user_args()
@@ -131,6 +134,9 @@ func _run() -> void:
 
 	if movie_bosses:
 		await _k1f_bosses()
+	elif movie_k1i or only_k1i:
+		_shot_scene = load("res://scripts/entities/projectile_3d.gd")
+		await _verify_k1i()
 	elif movie_k1h or only_k1h:
 		await _verify_k1h()
 	elif movie_k1g:
@@ -176,7 +182,7 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -190,7 +196,7 @@ func _tick_target() -> void:
 		return
 	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	target._update_hit_flash(dt)
-	if movie_k1g and is_instance_valid(target._physical_body):
+	if (movie_k1g or movie_k1i or only_k1i) and is_instance_valid(target._physical_body):
 		target.Visuals.update_procedural_animation(target, dt)
 	# Apply knockback velocity visibly on the standing sparring partner so impact response is measurable & visible.
 	if target._knockback_vel.length_squared() > 0.001:
@@ -2585,6 +2591,8 @@ func _verify_k1h() -> void:
 			continue
 		var id: String = recipe.weapon_id
 		var weapon: Dictionary = Data.WEAPON_DEFS[id]
+		if weapon.get("is_ranged") == true:
+			continue
 		var family := NpcDuelAI.weapon_family(id)
 		counts[family] = counts.get(family, 0) + 1
 		var valid: bool = weapon.stock_key == key and weapon.min_tier == recipe.min_tier
@@ -2775,3 +2783,256 @@ func _k1h_bench() -> void:
 	await _steps(44)
 	await _clip_end("k1h-bench")
 	hud.close_drawer()
+
+func _ranged_lane(id: String, offhand := "NONE", fp := true, distance := 5.0, helm := "NONE", on_crosshair := false) -> void:
+	state.physical_tiers.enabled = true
+	if is_instance_valid(target._physical_body):
+		_free_k1c_units([target])
+		target = _spawn_k1c_warrior(Vector3.FORWARD * distance, 1, "UNARMED")
+	_reset_lane(id, fp, distance)
+	if on_crosshair:
+		# The shoulder camera's centre ray is offset from the player's feet.
+		target.global_position = pc._get_ground_mouse_pos(root.get_visible_rect().get_center())
+		state.spatial_index.update_unit(target)
+	target.equip_loadout("UNARMED", "NONE", {"equipped_offhand_id": offhand, "equipped_head_id": helm})
+	target.set_physics_process(true)
+	_check(state.physical_tiers.promote_now(state, target), "Tier A receiver for " + id)
+	state.physical_tiers.enabled = false
+	target.set_physics_process(false)
+	pc.fp_pitch = -6.0
+	pc.camera.current = true
+	pc._update_camera(0.0)
+	await _steps(32)
+
+
+func _verify_k1i() -> void:
+	legend.add_theme_font_size_override("font_size", 24)
+	legend.position = Vector2(22, 88)
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	for row in [
+		["bow", "HUNTING_BOW", "LMB"], ["bow-key", "HUNTING_BOW", "Key"],
+		["quick", "DINO_TOOTH_JAVELIN", "F"], ["held", "DINO_TOOTH_JAVELIN", "MMB"],
+		["slow", "DINO_TOOTH_JAVELIN", "MMB"], ["held-key", "FLINT_JAVELIN", "Key"], ["sling", "REINFORCED_SLING", "LMB"],
+		["sling-key", "RAWHIDE_SLING", "Key"]]:
+		await _ranged_player(observer, row[0], row[1], row[2])
+	await _ranged_guard(observer)
+	await _ranged_deflect(observer)
+	await _ranged_npc(observer)
+	await _ranged_glance(observer)
+	await _ranged_controls()
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()
+	state.physical_tiers.enabled = true
+
+
+func _shot_button(button: String, down: bool) -> void:
+	match button:
+		"F": _key(prefs.get_keybind("javelin"), down)
+		"Key": _key(prefs.get_keybind("held_shot"), down)
+		"MMB": _mouse_btn(MOUSE_BUTTON_MIDDLE, down)
+		_: _mouse_btn(MOUSE_BUTTON_LEFT, down)
+
+
+func _ranged_player(observer: Camera3D, label: String, id: String, button: String) -> void:
+	var clip := "k1i-" + label
+	var bow := id == "HUNTING_BOW"
+	var sling: bool = Data.WEAPON_DEFS[id].projectile_type == "SLING_STONE"
+	var third := button == "Key"
+	await _ranged_lane(id, "NONE", not third, 5.0, "NONE", third)
+	if third:
+		observer.current = true
+		observer.fov = 52.0
+		observer.global_position = site + Vector3(2.50, 1.83, 0.85)
+		observer.look_at(site + Vector3(0, 1.21, -0.25))
+	var body: Node3D = target._physical_body
+	var hp: float = target.hp
+	legend.text = "%s   /   %s" % [Data.WEAPON_DEFS[id].name, prefs.keybind_text("held_shot") if button == "Key" else button]
+	await _clip_begin(clip)
+	await _steps(12)
+	_shot_button(button, true)
+	await _steps(3)
+	if bow:
+		await _steps(30)
+		_check(pc._bow_drawing and leader.bow_draw_ratio > 0.99 and hud._bow_tick.share >= 0.99 and hud._javelin_label.text.ends_with(prefs.keybind_text("held_shot") if third else "LMB"), label + " draw reaches HUD")
+	elif button != "F":
+		_check(pc.held_shot.active(), label + " begins")
+		if sling:
+			for i in 90:
+				var v := Vector2.RIGHT.rotated(i * TAU / (19.0 if id == "REINFORCED_SLING" else 25.0)) * 16.0
+				_mouse_move(v.x, v.y)
+				await _steps(1)
+				if i >= 30 and pc.held_shot.ready():
+					break
+		else:
+			for i in 10:
+				_mouse_move(0, 14)
+				await _steps(1)
+			await _steps(10)
+			for i in (10 if label == "slow" else 5):
+				_mouse_move(0, -12 if label == "slow" else -36)
+				await _steps(1)
+		_check(pc.held_shot.ready() and hud._bow_tick.share > 0.2, "%s release cue speed %.2f angle %.2f" % [label, pc.held_shot.speed, pc.held_shot.release_angle()])
+	_check(target.hp == hp, label + " no premature impact")
+	_shot_button(button, false)
+	var launch := 0.0
+	var origin := Vector3.ZERO
+	var vector := Vector3.ZERO
+	for i in 50:
+		await _steps(1)
+		if launch == 0.0 and state.projectiles_container.get_child_count() > 0:
+			var shot: Node3D = state.projectiles_container.get_child(0)
+			launch = shot.velocity.length()
+			origin = shot.global_position - site
+			vector = shot.velocity
+		if target.hp < hp:
+			break
+	print("RANGE ", label, " origin ", origin, " v ", vector, " receiver ", target.global_position-site)
+	_check(target.hp < hp and body.hits_received == 1 and launch > 0.0, "%s %.1f m/s %s %.2f N s %.1f HP" % [label, launch, body.last_hit_bone, body.last_hit_impulse, hp - target.hp])
+	if bow and target.hp < hp:
+		var stuck: Node3D = target._embedded_projectiles._visuals.back()
+		var local := stuck.transform
+		var start := stuck.global_position
+		await _steps(9)
+		_check(stuck.get_parent() == body.parts[body._name_to_idx[body.last_hit_bone]] and stuck.transform.is_equal_approx(local) and start.distance_to(stuck.global_position) > 0.0001, label + " arrow follows the struck part")
+	if label == "held":
+		_check(launch > 30.0, "Brisk sweep launches above 30 m/s")
+	if label == "slow":
+		_check(launch > 8.0 and launch < 18.0, "A slower forward sweep launches a slower javelin")
+	elif id in ["DINO_TOOTH_JAVELIN", "REINFORCED_SLING"]:
+		_check(target.knocked_down, label + " crosses fall threshold")
+	legend.text += "   /   %.1f m/s   /   %.1f HP lost" % [launch, hp - target.hp]
+	await _steps(36)
+	await _clip_end(clip)
+
+
+func _ranged_guard(observer: Camera3D) -> void:
+	await _ranged_lane("HUNTING_BOW", "WOOD_SHIELD", false)
+	target._npc_guard_remaining = 3.0
+	target._duel_guard_zone = "CENTER"
+	observer.current = true
+	observer.fov = 42.0
+	observer.global_position = target.global_position + Vector3(1.9, 1.55, 1.65)
+	observer.look_at(target.global_position + Vector3(0, 1.13, 0.26))
+	await _steps(30)
+	legend.text = "Raised wood shield   /   Arrow and javelin"
+	await _clip_begin("k1i-shield")
+	var hp: float = target.hp
+	var shield: Node3D = target._projectile_shield()
+	for kind in ["ARROW", "JAVELIN"]:
+		var mesh := shield.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var center := mesh.to_global(mesh.get_aabb().get_center())
+		_shot_scene.spawn(leader, 0, center + Vector3.BACK * 2, center, 12.0, 30.0, kind)
+		await _steps(18)
+		var stuck: Variant = target._embedded_projectiles
+		_check(target.hp == hp and stuck != null and not stuck._visuals.is_empty() and stuck._visuals.back().get_parent() == shield, kind + " sticks to raised shield for zero damage")
+	_check(target._physical_body.shield_blocks == 2, "Two physical shield impulses")
+	await _steps(24)
+	await _clip_end("k1i-shield")
+
+
+func _ranged_deflect(observer: Camera3D) -> void:
+	await _ranged_lane("GREAT_SPEAR", "NONE", false)
+	_review_camera(observer, site, 1.8)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	await _steps(16)
+	var hp: float = leader.hp
+	legend.text = "Held spear   /   Arrow interception"
+	await _clip_begin("k1i-parry")
+	var blade: RefCounted = combat.solid
+	var center: Vector3 = blade.world_grip[1].lerp(blade.world_tip[1], 0.62)
+	await _steps(16)
+	var arrow: Node3D = _shot_scene.spawn(target, 1, center + Vector3.RIGHT * 2, center, 12.0, 30.0, "ARROW")
+	await _steps(6)
+	_check(is_instance_valid(arrow) and arrow._bounced and leader.hp == hp, "Arrow crosses a live held shaft and deflects")
+	await _steps(28)
+	var miss: Node3D = _shot_scene.spawn(target, 1, center + Vector3.RIGHT * 2 + Vector3.UP, center + Vector3.UP, 12.0, 30.0, "ARROW")
+	await _steps(6)
+	_check(is_instance_valid(miss) and not miss._bounced, "Arrow one metre above the held shaft passes")
+	_release_inputs()
+	await _clip_end("k1i-parry")
+
+
+func _ranged_npc(observer: Camera3D) -> void:
+	await _ranged_lane("UNARMED", "NONE", false)
+	target.equip_loadout("HUNTING_BOW", "NONE")
+	_review_camera(observer, target.global_position + Vector3.BACK * 1.1, 1.2)
+	var body: Node3D = target._physical_body
+	var hp: float = target.hp
+	legend.text = "Archer   /   Hit interrupts the draw"
+	await _clip_begin("k1i-interrupt")
+	target._ranged_aim_target = leader
+	for i in 22:
+		target._ranged_aim_remaining = 0.28 - i * 0.011
+		await _steps(1)
+	var chest: Vector3 = body.parts[body._i_chest].global_position
+	_shot_scene.spawn(leader, 0, chest + Vector3.BACK * 2, chest, 8.0, 30.0, "ARROW")
+	await _steps(22)
+	_check(target.hp < hp and target._ranged_aim_remaining <= 0.0 and target._ranged_aim_target == null, "Tier A hit spoils NPC aim")
+	await _clip_end("k1i-interrupt")
+
+	# Hold aim error at zero to isolate ray travel and physical receiver coverage.
+	for distance in [4.0, 7.0, 10.0, 12.0]:
+		await _ranged_lane("UNARMED", "NONE", false, distance)
+		target.equip_loadout("HUNTING_BOW", "NONE")
+		var before: float = leader.hp
+		target.attack_damage = 3.0
+		_unit_combat_ai.execute_attack_on(target, leader)
+		await _steps(36)
+		_check(leader.hp < before, "Stationary archer shot lands at %.0f m" % distance)
+
+
+func _ranged_glance(observer: Camera3D) -> void:
+	await _ranged_lane("HUNTING_BOW", "NONE", false, 5.0, "BONE_HELM")
+	observer.current = true
+	observer.fov = 36.0
+	observer.global_position = target.global_position + Vector3(1.60, 1.85, 1.30)
+	observer.look_at(target.global_position + Vector3(0, 1.52, 0))
+	legend.text = "Bone helm   /   Glancing arrow"
+	await _clip_begin("k1i-helm")
+	await _steps(18)
+	var b: Node3D = target._physical_body
+	var i: int = b._i_head
+	var middle: Vector3 = b.parts[i].transform * b.anchor_child[i].lerp(b.tail_local[i], 0.5)
+	var graze := middle + Vector3.RIGHT * (float(b.part_radius[i]) + 0.012) * 0.96
+	var hp: float = target.hp
+	var arrow: Node3D = _shot_scene.spawn(leader, 0, graze + Vector3.BACK * 0.32, graze, 12.0, 26.0, "ARROW")
+	arrow.velocity = Vector3.FORWARD * 26.0 + Vector3.UP * arrow.gravity / 60.0
+	arrow._physics_process(1.0 / 60.0)
+	_check(arrow._bounced and target.hp == hp and b.hits_received == 0, "A shallow arrow glances off bone")
+	await _steps(30)
+	await _clip_end("k1i-helm")
+
+
+func _ranged_controls() -> void:
+	await _ranged_lane("BARBED_JAVELIN")
+	var original: int = prefs.get_keybind("held_shot")
+	prefs.set_keybind("held_shot", KEY_F4)
+	_key(KEY_F4, true)
+	await _steps(4)
+	_check(pc.held_shot.active(), "Rebound held-shot key starts a draw")
+	_key(KEY_F4, false)
+	await _steps(3)
+	_check(not pc.held_shot.active() and pc._javelin_cd == 0.0, "Empty release costs no throw")
+	prefs.set_keybind("held_shot", original)
+	_mouse_btn(MOUSE_BUTTON_MIDDLE, true)
+	_mouse_move(0.0, 60.0)
+	await _steps(6)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, false)
+	_mouse_btn(MOUSE_BUTTON_MIDDLE, false)
+	await _steps(3)
+	_check(not pc.held_shot.active() and state.projectiles_container.get_child_count() == 0, "Cancel does not fire")
+	await _ranged_lane("LEAF_SLING")
+	var hp: float = target.hp
+	_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	for i in 15:
+		var v := Vector2.RIGHT.rotated(i * TAU / 25.0) * 16.0
+		_mouse_move(v.x, v.y)
+		await _steps(1)
+	_mouse_btn(MOUSE_BUTTON_LEFT, false)
+	await _steps(2)
+	var shot := state.projectiles_container.get_child(0) as Node3D if state.projectiles_container.get_child_count() else null
+	_check(is_instance_valid(shot) and shot.velocity.normalized().dot(Vector3.FORWARD) < 0.6 and target.hp == hp, "Early sling release leaves the aiming line")

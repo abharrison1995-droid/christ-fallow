@@ -220,7 +220,7 @@ func _capture_a7(hud: Node, fighter: Node) -> void:
 	fighter.bow_draw_ratio = -1.0
 	bar.hide()
 	await frames(3)
-	check(hud._bow_tick.modulate.a == 0.0 and (hud._javelin_label.text.contains("Throw Rock") or hud._javelin_label.text.contains("Javelin")),
+	check(hud._bow_tick.modulate.a == 0.0 and (hud._javelin_label.text.contains("Throw Rock") or hud._javelin_label.text.contains("Javelin") or hud._javelin_label.text.contains("Draw bow")),
 		"Letting go of the bow gives the throw hint back (%s)" % hud._javelin_label.text)
 	hud._ui_refresh_timer = refresh
 	pc.set_physics_process(true)

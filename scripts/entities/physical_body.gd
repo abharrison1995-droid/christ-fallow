@@ -801,6 +801,10 @@ func capture_targets(sk: Skeleton3D) -> void:
 
 
 func write_pose(sk: Skeleton3D) -> void:
+	# The string and both wrists form a single constrained pose. Keep the
+	# solved draw on screen while Jolt tracks it, until hit or release.
+	if built and recovery == null and (unit.bow_draw_ratio >= 0.0 or (unit._ranged_aim_remaining > 0.0 and unit.projectile_type == "ARROW")) and not unit.is_staggered():
+		return
 	if not built:
 		return
 	var m_inv := sk.global_transform.affine_inverse()
@@ -848,7 +852,7 @@ func set_swing_bias(angle_kind: String, tilt_rad: float, weight: float) -> void:
 
 
 func apply_physical_hit(hit_bone: String, hit_zone: int, hit_point: Vector3, world_dir: Vector3,
-		momentum: float, knockback_speed: float, strength_band: int = 2) -> void:
+		momentum: float, knockback_speed: float, strength_band: int = 2, projectile := false) -> void:
 	if not built or parts.is_empty() or (chief != null and chief.carried):
 		return
 	var mapped := hit_bone
@@ -876,12 +880,12 @@ func apply_physical_hit(hit_bone: String, hit_zone: int, hit_point: Vector3, wor
 	horiz_dir = horiz_dir.normalized() if horiz_dir.length_squared() > 0.0001 else dir
 
 	var band_scale := 0.72 if strength_band <= 1 else (1.08 if strength_band == 2 else 1.52)
-	var imp_mag := clampf(momentum * 1.12 * band_scale, 4.5, 42.0)
+	var imp_mag := momentum if projectile else clampf(momentum * 1.12 * band_scale, 4.5, 42.0)
 	var struck := parts[idx]
 	var local_at := (hit_point - struck.global_position) if hit_point.is_finite() else Vector3.ZERO
 	if local_at.length() > 0.35:
 		local_at = local_at.normalized() * 0.35
-	struck.apply_impulse(dir * (imp_mag * 0.62), local_at)
+	struck.apply_impulse(dir * (imp_mag if projectile else imp_mag * 0.62), local_at)
 
 	var sl := clampf(imp_mag / 24.0, 0.26, 0.85)
 	slack[idx] = maxf(slack[idx], sl)
@@ -894,10 +898,13 @@ func apply_physical_hit(hit_bone: String, hit_zone: int, hit_point: Vector3, wor
 		slack[_i_spine] = maxf(slack[_i_spine], clampf(sl * 0.48, 0.22, 0.58))
 
 	var shove_vel := clampf(knockback_speed * 0.74 + imp_mag * 0.11, 1.1, 5.8)
-	var trunk_imp := horiz_dir * (shove_vel * (masses[_i_hips] + masses[_i_spine] + masses[_i_chest]) * 0.46)
-	parts[_i_chest].apply_central_impulse(trunk_imp * 0.46)
-	parts[_i_spine].apply_central_impulse(trunk_imp * 0.30)
-	parts[_i_hips].apply_central_impulse(trunk_imp * 0.24)
+	# Melee adds a whole-body push. A projectile has already spent its
+	# entire momentum at the impact point and the joints distribute it.
+	if not projectile:
+		var trunk_imp := horiz_dir * (shove_vel * (masses[_i_hips] + masses[_i_spine] + masses[_i_chest]) * 0.46)
+		parts[_i_chest].apply_central_impulse(trunk_imp * 0.46)
+		parts[_i_spine].apply_central_impulse(trunk_imp * 0.30)
+		parts[_i_hips].apply_central_impulse(trunk_imp * 0.24)
 	if shove_vel >= 1.35 or strength_band >= 2:
 		_stance_pushed = true
 		_stance_quiet_time = 0.0
@@ -972,7 +979,7 @@ func apply_shield_block_impulse(world_dir: Vector3, momentum: float) -> void:
 	shield_blocks += 1
 
 
-func resolve_physical_contact(from: Vector3, to: Vector3, pad: float = 0.03) -> Dictionary:
+func resolve_physical_contact(from: Vector3, to: Vector3, pad: float = 0.03, projectile := false) -> Dictionary:
 	if not built or parts.is_empty():
 		return {}
 	var best_t := INF
@@ -984,7 +991,7 @@ func resolve_physical_contact(from: Vector3, to: Vector3, pad: float = 0.03) -> 
 		var a := xf * anchor_child[i]
 		var b := xf * tail_local[i]
 		var r := part_radius[i] + pad
-		var hit := _segment_capsule_entry(from, to, a, b, r, seg_len_sq)
+		var hit := _segment_capsule_entry(from, to, a, b, r, seg_len_sq, projectile)
 		if not hit.is_empty():
 			var t_val: float = hit["t"]
 			if t_val < best_t:
@@ -1000,7 +1007,7 @@ func resolve_physical_contact(from: Vector3, to: Vector3, pad: float = 0.03) -> 
 	return best
 
 
-static func _segment_capsule_entry(p0: Vector3, p1: Vector3, c0: Vector3, c1: Vector3, radius: float, seg_len_sq: float) -> Dictionary:
+static func _segment_capsule_entry(p0: Vector3, p1: Vector3, c0: Vector3, c1: Vector3, radius: float, seg_len_sq: float, projectile := false) -> Dictionary:
 	var best_pt := Vector3.ZERO
 	var best_c := Vector3.ZERO
 	var best_t := 0.0
@@ -1008,17 +1015,25 @@ static func _segment_capsule_entry(p0: Vector3, p1: Vector3, c0: Vector3, c1: Ve
 	var d_seg := p1 - p0
 	var c_dir := c1 - c0
 	var c_len_sq := c_dir.length_squared()
-	for k in 5:
-		var t := float(k) * 0.25
-		var p := p0 + d_seg * t
-		var u := 0.0 if c_len_sq < 1e-6 else clampf((p - c0).dot(c_dir) / c_len_sq, 0.0, 1.0)
-		var q := c0 + c_dir * u
-		var d2 := p.distance_squared_to(q)
-		if d2 < min_d2:
-			min_d2 = d2
-			best_pt = p
-			best_c = q
-			best_t = t
+	# A fast arrow can cross a narrow limb between the melee samples.
+	if projectile and seg_len_sq > 1e-8:
+		var closest := Geometry3D.get_closest_points_between_segments(p0, p1, c0, c1)
+		best_pt = closest[0]
+		best_c = closest[1]
+		best_t = clampf((best_pt - p0).dot(d_seg) / seg_len_sq, 0.0, 1.0)
+		min_d2 = best_pt.distance_squared_to(best_c)
+	else:
+		for k in 5:
+			var t := float(k) * 0.25
+			var p := p0 + d_seg * t
+			var u := 0.0 if c_len_sq < 1e-6 else clampf((p - c0).dot(c_dir) / c_len_sq, 0.0, 1.0)
+			var q := c0 + c_dir * u
+			var d2 := p.distance_squared_to(q)
+			if d2 < min_d2:
+				min_d2 = d2
+				best_pt = p
+				best_c = q
+				best_t = t
 	if min_d2 > radius * radius:
 		return {}
 	# The nearest sample can be inside the capsule, giving a false grazing

@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md) at `132bcf9`. [K1f](../reviews/JOB_27_K1F_REVIEW.md) was partially approved at `db6465c`. The first-person arm work is in Job 31. [K1g](../reviews/JOB_27_K1G_REVIEW.md) was approved with the measured performance overrun. The helmet art rework is outstanding. A10 remains outstanding. [K1h](../reviews/JOB_27_K1H_REVIEW.md) was approved with the performance overrun accepted for now. The [K1h follow-ups](#k1h-follow-ups) remain open. K1i remains a draft.
+> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md) at `132bcf9`. [K1f](../reviews/JOB_27_K1F_REVIEW.md) was partially approved at `db6465c`. The first-person arm work is in Job 31. [K1g](../reviews/JOB_27_K1G_REVIEW.md) was approved with the measured performance overrun. The helmet art rework is outstanding. A10 remains outstanding. [K1h](../reviews/JOB_27_K1H_REVIEW.md) was approved with the performance overrun accepted for now. The [K1h follow-ups](#k1h-follow-ups) remain open. [K1i](../reviews/JOB_27_K1I_REVIEW.md) was approved with the performance overrun accepted for now.
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -198,7 +198,7 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
    - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits and level-scaled force.
 8. **K1g, armour on the physical body.** *Approved. Helmet art follow-up open.* See [K1g](#k1g-armour-on-the-physical-body).
 9. **K1h, weapon making and attack styles.** *Approved with follow-ups.* See [K1h](#k1h-weapon-making-and-attack-styles).
-10. **K1i, ranged weapons in physical combat.** *Draft, 17 Dec.* See [K1i](#k1i-ranged-weapons-in-physical-combat).
+10. **K1i, ranged weapons in physical combat.** *Approved.* See [K1i](#k1i-ranged-weapons-in-physical-combat).
 
 ## Draft stages after K1f (17 Dec)
 
@@ -218,7 +218,7 @@ The owner asked whether the combat-feel phases cover weapon building and its att
 - **Q7, the javelin:** build and test both. The owner wants the held physical arm throw (pull back, sweep forward, release) and keeps the F quick throw for comparison.
 - **Q8, the bow:** keep today's draw and release. K1i still adds physical hits, shield stops and the A8 draw art.
 - **Q2 and Q3 (owner, 18 Dec).** Obsidian can deflect shallow heavy blows. Armour is permanent. Saves stay unchanged.
-- **Q6 (owner, 18 Dec).** A flat blade deals reduced blunt damage. Q9 (knocking arrows out of the air) remains open.
+- **Q6 (owner, 18 Dec).** A flat blade deals reduced blunt damage. Q9 (owner, 18 Dec) allows a held weapon to deflect an arrow only on actual contact.
 
 ### What exists today
 
@@ -283,6 +283,8 @@ The owner approved the combat changes and accepted the measured cost for now. Th
 
 ### K1i: ranged weapons in physical combat
 
+**Approved 18 Dec.** The owner accepted the performance overrun for now. [Clips, verification and costs](../reviews/JOB_27_K1I_REVIEW.md). The held shot uses middle mouse or rebindable Y. Left mouse also draws a bow or winds a sling. Right mouse cancels. Aim before winding up. The javelin uses forward speed from the simulated shoulder drive. F remains for comparison. The sling follows the tangent at release. A10 is still outstanding.
+
 **Goal:** arrows, javelins and sling stones hit physical bodies like real objects, and the Chieftain aims and releases them with his physical arms.
 
 - **Projectiles hit physical bodies.**
@@ -296,10 +298,7 @@ The owner approved the combat changes and accepted the measured cost for now. Th
   - **Sling:** whirl by circling the mouse, and release at the right moment of the circle. The tiers are leaf sling, hide sling and reinforced hide sling.
 - **NPC ranged fighters.** Tier A archers and throwers play their draw and throw clips as muscle targets, and they react physically while aiming, so a hit spoils the shot. Their aim error and timing stay as tuned today.
 - **Out of scope:** mounted ranged weapons, physical wildlife, and arrows as Jolt rigid bodies. Projectiles stay ray-stepped for cost and only apply impulses on contact.
-- **Owner questions:**
-  7. The javelin: keep the F quick throw, change to the held physical throw, or keep both?
-  8. The bow: draw on the mouse buttons as above, or keep today's draw and release?
-  9. Should a held weapon be able to knock an arrow out of the air?
+- **Owner decisions 7–9.** Compare F with the held throw, retain bow draw and release, and allow an arrow to be knocked away only when it intersects the held weapon.
 
 ### Checks for K1g–K1i
 

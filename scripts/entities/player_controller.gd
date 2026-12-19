@@ -22,6 +22,9 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const TerrainFootsteps = preload("res://scripts/core/terrain_footsteps.gd")
+# The previous 0.8 m broad-zone target falls between the moving thighs.
+const FOOT_SHOT_HEIGHT := 1.10
+const PhysicalThrow = preload("res://scripts/entities/physical_throw.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const DailyCycle = preload("res://scripts/core/daily_cycle.gd")
@@ -77,6 +80,8 @@ var _dash_cd: float = 0.0
 var _dash_dir: Vector3 = Vector3.ZERO
 var _foot_jumps := 0
 var _attack_cd: float = 0.0
+var held_shot := PhysicalThrow.new()
+var _bow_release_label := "LMB"
 var _bow_drawing := false
 var _bow_release_queued := false
 var _bow_draw_elapsed := 0.0
@@ -447,7 +452,9 @@ func _pad_input(event: InputEvent) -> void:
 				_pad_triggers[side] = down
 				if down and not _mouse_look_active:
 					_toggle_mouse_look()
-				if side == 1 and (is_mounted() or is_foot_airborne() or leader_unit.get_equipped_weapon_id() == "HUNTING_BOW" or _bow_drawing or _chieftain_combat.windup):
+				if side == 1 and not is_mounted() and leader_unit.projectile_type == "SLING_STONE":
+					GameState.actor_attack(self, "held_shot_press" if down else "held_shot_release", get_viewport().get_visible_rect().get_center())
+				elif side == 1 and (is_mounted() or is_foot_airborne() or leader_unit.get_equipped_weapon_id() == "HUNTING_BOW" or _bow_drawing or _chieftain_combat.windup):
 					if _bow_drawing and not down:
 						_bow_release_queued = true
 					else:
@@ -491,6 +498,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventJoypadMotion or event is InputEventJoypadButton:
 		_pad_input(event)
+		return
+	if _held_input(event):
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and not event.echo and event.keycode in [Preferences.get_keybind("arm_left"), Preferences.get_keybind("arm_right")]:
 		if _solid_melee_ready() and not _world_input_blocked() and _window_focused:
@@ -955,7 +965,9 @@ func _physics_process(delta: float) -> void:
 			can_auto_travel = false
 	if has_world_input and has_leader and not is_build_mode and _pad_look.length() > 0.18:
 		var offset := _pad_look.limit_length() * (900.0 * delta)
-		if _chieftain_combat.guarding:
+		if held_shot.active():
+			held_shot.drag(offset)
+		elif _chieftain_combat.guarding:
 			_chieftain_combat.solid.drag(offset)
 		else:
 			CameraRig.look(self, offset)
@@ -1007,6 +1019,8 @@ func _physics_process(delta: float) -> void:
 		_sync_flight_change()
 		var release_javelin := _advance_javelin_throw(delta)
 		_update_camera(delta if sim_running else 0.0)
+		if sim_running and delta > 0.0:
+			held_shot.advance(self, delta)
 		if release_javelin:
 			_release_throw(true)
 		_update_hunting_bow(delta)
@@ -1476,7 +1490,7 @@ func has_solid_melee_weapon_out() -> bool:
 
 
 func _solid_melee_ready() -> bool:
-	return (physical_melee_enabled and _can_use_melee() and _mouse_look_active
+	return (not held_shot.active() and physical_melee_enabled and _can_use_melee() and _mouse_look_active
 		and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and has_solid_melee_weapon_out()
 		and _dash_timer <= 0.0 and _javelin_time <= 0.0 and not _bow_drawing)
 
@@ -1548,6 +1562,7 @@ func _begin_hunting_bow(inspect_if_clear: bool, screen_pos: Vector2) -> bool:
 	if inspect_if_clear and _get_first_person_aim_point(true) == Vector3.INF and _try_inspect_aimed_unit():
 		return false
 	cancel_camera_drag()
+	_bow_release_label = "LMB"
 	_bow_drawing = true
 	_bow_release_queued = false
 	_bow_draw_elapsed = 0.0
@@ -1578,7 +1593,7 @@ func _update_hunting_bow(delta: float) -> void:
 	if is_first_person:
 		aim = _get_first_person_aim_point()
 	else:
-		aim = _get_ground_mouse_pos(_bow_screen) + Vector3.UP * 0.8
+		aim = _get_ground_mouse_pos(_bow_screen) + Vector3.UP * (0.8 if is_mounted() else FOOT_SHOT_HEIGHT)
 		if not is_mounted():
 			leader_unit._face_point(aim)
 	var pull := _bow_draw_elapsed / BowPose.FULL_DRAW_SECONDS
@@ -1814,12 +1829,87 @@ func _get_first_person_aim_point(require_hostile: bool = false, aim_range: float
 	return PlayerCombatSweep.get_first_person_aim_point(self, require_hostile, aim_range)
 
 
+func _held_input(event: InputEvent) -> bool:
+	if not is_instance_valid(leader_unit) or is_mounted() or is_build_mode:
+		return false
+	var key: bool = event is InputEventKey and not event.echo and event.keycode == Preferences.get_keybind("held_shot")
+	var button: bool = event is InputEventMouseButton and (event.button_index == MOUSE_BUTTON_MIDDLE or (
+		event.button_index == MOUSE_BUTTON_LEFT and leader_unit.projectile_type == "SLING_STONE"))
+	if held_shot.active():
+		if event is InputEventMouseMotion:
+			held_shot.drag(event.screen_relative if not event.screen_relative.is_zero_approx() else event.relative)
+			return true
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			held_shot.cancel(self)
+			return true
+		if event is InputEventMouseButton and not button:
+			return true
+	if not key and not button:
+		return false
+	if not can_throw_javelin() and leader_unit.projectile_type not in ["SLING_STONE", "ARROW"]:
+		return false
+	if not _can_use_melee() or (event.pressed and _is_pointer_over_ui()):
+		return false
+	var at: Vector2 = event.position if button else get_viewport().get_visible_rect().get_center()
+	var starting_bow: bool = event.pressed and not _bow_drawing
+	GameState.actor_attack(self, "held_shot_press" if event.pressed else "held_shot_release", at)
+	if starting_bow and _bow_drawing:
+		_bow_release_label = Preferences.keybind_text("held_shot") if key else "MMB"
+	return true
+
+
+func _begin_held_shot(at: Vector2) -> void:
+	if not _can_use_melee() or is_foot_airborne() or is_mounted() or _dash_timer > 0.0 or _attack_cd > 0.0 or _bow_drawing or held_shot.active() or _chieftain_combat.guarding or _chieftain_combat.active():
+		return
+	if leader_unit.get_equipped_weapon_id() == "HUNTING_BOW":
+		_begin_hunting_bow(false, at)
+		return
+	if _javelin_cd > 0.0 or _javelin_time > 0.0 or _physical_chief.holding(1) or (not can_throw_javelin() and leader_unit.projectile_type != "SLING_STONE"):
+		return
+	var target := _get_first_person_aim_point() if is_first_person else _get_ground_mouse_pos(at) + Vector3.UP * FOOT_SHOT_HEIGHT
+	leader_unit._face_point(target)
+	held_shot.begin(self, target)
+
+
+func _release_held_shot() -> void:
+	if _bow_drawing:
+		_bow_release_queued = true
+	elif held_shot.active():
+		held_shot.release_requested = true
+
+
+func _javelin_damage() -> float:
+	var jav_dmg: float = float(leader_unit.ranged_attack_damage) * 1.25
+	var patron: int = Data.patron_of(GameState.factions[0])
+	if patron == GameData.PatronGod.VALK_TOR:
+		jav_dmg *= 1.25
+	elif patron == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
+		jav_dmg *= 1.20
+	if not is_mounted() and leader_unit.projectile_type == "JAVELIN":
+		jav_dmg *= float(_fighter_weapon().get("dmg_mult", 1.0))
+	return jav_dmg
+
+
+func _loose_physical_throw(origin: Vector3, target: Vector3, speed: float, sling: bool) -> void:
+	var kind := "SLING_STONE" if sling else "JAVELIN"
+	var power := clampf(speed / (32.0 if sling else 29.0), 0.35, 1.35)
+	var damage: float = (leader_unit.attack_damage * 1.25 if sling else _javelin_damage()) * power
+	var tier := int(GameState.factions[0].get("tech_tier", 1))
+	if Projectile3D.spawn(leader_unit, 0, origin, target, damage, speed, kind, tier, false) == null:
+		return
+	_javelin_cd = (0.82 if sling else 1.15) * PerkSystem.get_leader_attack_cd_mult(GameState.factions[0]) * leader_unit.wound_attack_cooldown_multiplier()
+	GameState.tutorial_thrown = true
+	_notify_tutorial_progress()
+	leader_unit.play_attack_animation("SLING_THROW" if sling else "JAVELIN_THROW", 0.28)
+	_play_sfx_3d("sling_whiz" if sling else "javelin_throw", origin, 0.08, 0.0)
+
+
 func can_throw_javelin() -> bool:
 	return _has_live_leader() and leader_unit.get_equipped_weapon_id() in GameData.JAVELIN_THROW_WEAPONS
 
 
 func _try_throw_javelin() -> void:
-	if _javelin_cd > 0.0 or _javelin_time > 0.0 or not _can_use_melee() or GameState.projectiles_container == null:
+	if held_shot.active() or _javelin_cd > 0.0 or _javelin_time > 0.0 or not _can_use_melee() or GameState.projectiles_container == null:
 		return
 	if _dash_timer > 0.0 or _chieftain_combat.guarding or _chieftain_combat.windup or _chieftain_combat.active():
 		return
@@ -1868,6 +1958,7 @@ func _advance_javelin_throw(delta: float) -> bool:
 
 
 func _cancel_javelin_throw() -> void:
+	held_shot.cancel(self)
 	if _javelin_time <= 0.0:
 		return
 	if is_javelin_held():
@@ -1899,7 +1990,7 @@ func _release_throw(javelin: bool) -> void:
 		dir.y = 0.0
 		if dir.length() > 0.2 and not is_mounted():
 			leader_unit.look_at(leader_unit.global_position + dir.normalized(), Vector3.UP)
-		target_pos = aim + Vector3(0.0, 0.8, 0.0)
+		target_pos = aim + Vector3.UP * (FOOT_SHOT_HEIGHT if javelin and not is_mounted() else 0.8)
 
 	if not javelin:
 		target_pos = origin + (target_pos - origin).limit_length(GameData.PEBBLE_RANGE)
@@ -1908,12 +1999,7 @@ func _release_throw(javelin: bool) -> void:
 		return
 
 	var tier := int(GameState.factions[0].get("tech_tier", 1))
-	var jav_dmg: float = float(leader_unit.ranged_attack_damage) * 1.25
-	var patron: int = Data.patron_of(GameState.factions[0])
-	if patron == GameData.PatronGod.VALK_TOR:
-		jav_dmg *= 1.25
-	elif patron == GameData.PatronGod.SOL_KAR and GameState.is_daytime():
-		jav_dmg *= 1.20
+	var jav_dmg := _javelin_damage()
 	Projectile3D.spawn(leader_unit, 0, origin, target_pos, jav_dmg, 32.0, "JAVELIN", tier, false)
 	_play_sfx_3d("javelin_throw", leader_unit.global_position, 0.08, 0.0)
 
