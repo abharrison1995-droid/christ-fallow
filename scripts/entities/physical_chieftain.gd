@@ -42,7 +42,13 @@ func advance(p, delta: float, input: bool) -> void:
 	var handoff: bool = p.is_mounted() or p._dash_timer > 0.0 or p.is_foot_airborne() or p._chieftain_combat.aerial
 	# Detect even short scripted placements between controller ticks. A small
 	# displacement after recovery otherwise looks like a fresh stance push.
-	var moved: bool = _previous_root.is_finite() and _previous_root.distance_to(u.global_position) > 0.30
+	var moved := false
+	if _previous_root.is_finite():
+		var displacement := _previous_root.distance_to(u.global_position)
+		# A short placement can interrupt a walk. Leave stance and arm
+		# recovery alone for small floor corrections while standing.
+		var walk_stopped := not _command.is_zero_approx() and u.velocity.is_zero_approx()
+		moved = displacement > 0.30 or (walk_stopped and displacement > 0.01)
 	_previous_root = u.global_position
 	if b.steps == 0 or handoff != carried or moved or b._unit_prev_pos.distance_to(u.global_position) > 0.75:
 		_eye_offset = Vector3.ZERO
@@ -114,6 +120,32 @@ func follow_body(u: CharacterBody3D, dt: float, direction: Vector3) -> void:
 	u.velocity.z = travel.z
 
 
+func after_move(u: CharacterBody3D) -> void:
+	# Compare the next tick with where the capsule actually finished.
+	_previous_root = u.global_position
+	var b: Node = u._physical_body
+	if carried or u.knocked_down or not is_instance_valid(b) or not u.is_on_wall():
+		return
+	# Only the capsule collides with the wall. Transfer its normal
+	# reaction to the core, preserving lateral travel and joint motion.
+	var normal := u.get_wall_normal().slide(Vector3.UP).normalized()
+	var momentum := Vector3.ZERO
+	for i in b._core_idx:
+		var part: RigidBody3D = b.parts[i]
+		momentum += part.linear_velocity * b.masses[i]
+	var inward: float = momentum.dot(normal) * b._core_mass_inv
+	if inward < 0.0:
+		for i in b._core_idx:
+			b.parts[i].apply_central_impulse(-normal * inward * b.masses[i])
+	desired -= normal * minf(0.0, desired.dot(normal))
+	_command -= normal * minf(0.0, _command.dot(normal))
+	# Don't carry an uphill tangent into the air after a blocked step.
+	if u.velocity.y > 0.0:
+		u.velocity.y = 0.0
+		u.apply_floor_snap()
+		_previous_root = u.global_position
+
+
 func steer(dt: float, error: Vector3) -> Vector3:
 	# Reduce drive into a wall when the grounded capsule cannot follow the core.
 	var lag := error.slide(Vector3.UP)
@@ -121,6 +153,10 @@ func steer(dt: float, error: Vector3) -> Vector3:
 		var normal := lag.normalized()
 		desired -= normal * minf(0.0, normal.dot(desired))
 		_command -= normal * minf(0.0, normal.dot(_command))
+	# On a reversal the core still has to turn under its own ground force.
+	# Ramping the target through zero as well drives it the wrong way.
+	if desired.dot(_command) < 0.0:
+		_command = desired
 	var braking := (_command - desired).dot(_command) > 0.0
 	_command = _command.move_toward(desired, dt * (34.0 if braking else 20.0))
 	return _command
@@ -137,7 +173,11 @@ func balance_step(b, dt: float, pos: Vector3, velocity: Vector3) -> void:
 	_shove_window = maxf(_shove_window - dt, 0.0)
 	if _grace > 0.0 or b._teleport_grace > 0:
 		return
-	var excess := (velocity - _command).slide(Vector3.UP)
+	# During a voluntary turn the requested velocity can be opposite
+	# to actual travel. Measure slip against the moving capsule until
+	# a shove calls for balance relative to the intended gait.
+	var reference: Vector3 = _command if _shove_window > 0.0 else b.unit.velocity
+	var excess := (velocity - reference).slide(Vector3.UP)
 	var hip: Vector3 = b._xf[0].origin
 	var trunk: Vector3 = b._xf[b._i_chest].origin - hip
 	var tilt := rad_to_deg(trunk.angle_to(Vector3.UP))

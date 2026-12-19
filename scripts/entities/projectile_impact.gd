@@ -66,13 +66,14 @@ func stick(attachment: Node3D, kind: String, tier: int, pose: Transform3D) -> vo
 
 func clear() -> void:
 	for visual in _visuals:
-		_remove(visual)
+		# The old rig may already have freed its attachments. A freed
+		# reference cannot cross the typed Node3D call boundary.
+		if is_instance_valid(visual):
+			_remove(visual)
 	_visuals.clear()
 
 
 static func _remove(visual: Node3D) -> void:
-	if not is_instance_valid(visual):
-		return
 	var parent := visual.get_parent()
 	if parent != null:
 		parent.remove_child(visual)

@@ -180,6 +180,15 @@ func _verify_finishers(leader: Node, enemy: Node, ally: Node) -> void:
 	player.fp_pitch = 0.0
 	player._update_camera(0.0)
 	_check(player._get_cleave_targets().has(enemy), "First-person cleave can target a prone hostile")
+	# The old cleave query reaches beyond the physical Stone Spear.
+	# Step in with W, then aim from the moving first-person camera.
+	var held := {}
+	Harness.hold_key(held, KEY_W, true)
+	for frame in 12:
+		await physics_frame
+	Harness.hold_key(held, KEY_W, false)
+	for frame in 18:
+		await physics_frame
 	player._attack_cd = 0.0
 	var chest: Vector3 = enemy._skinned_trial.melee_zone_aim("Chest")
 	var line: Vector3 = chest - player.camera.global_position

@@ -5,6 +5,7 @@ extends SceneTree
 ## the brown bear through live keys: idle, grounded walk, windup, swipe contact, recovery, circling, dodging,
 ## guarding, a javelin flinch, the death pose, the offering and the lit return passage.
 
+const Harness = preload("res://scripts/tools/verify_harness.gd")
 const Layout = preload("res://scripts/systems/hollow_jaw_layout.gd")
 const Bear = preload("res://scripts/systems/hollow_jaw_bear.gd")
 const SAVE_PATH := "user://christ_fallow_save.json"
@@ -422,12 +423,22 @@ func _fight() -> void:
 	_check(unguarded["hits"] == 1 and unguarded["time"] >= Bear.CONTACT_BEGIN - 0.02 and unguarded["time"] <= Bear.CONTACT_END + 0.06
 		and unguarded["hitstop"], "A swipe that connects damages once at %.2f s inside the contact window and holds a hit-stop" % unguarded["time"])
 
-	# Guarding: a held shield takes the paw for less.
+	# The torch occupies the shield hand. Bring the held spear across
+	# the incoming paw in combat look. X now kicks.
 	_reset_fight(Vector3(0.0, 0.0, -1.95))
-	_key(KEY_X, true)
+	var toggle_look: bool = not pc.is_mouse_look_active()
+	if toggle_look:
+		_press(preferences.get_keybind("combat_look"))
+	_key(preferences.get_keybind("arm_right"), true)
+	for frame in 8:
+		Harness.drag_arm(self, Vector2(-13, 8))
+		await physics_frame
 	var guarded := await _take_swipe()
-	_key(KEY_X, false)
-	_check(guarded["hits"] <= 1 and guarded["damage"] < unguarded["damage"] * 0.8,
+	_key(preferences.get_keybind("arm_right"), false)
+	if toggle_look:
+		_press(preferences.get_keybind("combat_look"))
+	_check(guarded["hits"] == 1 and pc._chieftain_combat.guard_impact_kind == "GUARD"
+		and guarded["damage"] < unguarded["damage"] * 0.8,
 		"A held guard takes the swipe for %.1f of %.1f damage" % [guarded["damage"], unguarded["damage"]])
 
 	# Circling: the bear tracks through the windup, then the commit locks its line and the paw misses.

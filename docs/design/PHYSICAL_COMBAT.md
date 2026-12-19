@@ -361,7 +361,7 @@ The owner approved the combat changes and accepted the measured cost for now. Th
 
 ## Checks
 
-- **Existing gates on every stage:** `verify_chieftain_combat`, `verify_held_melee`, `verify_first_person_pov`, the cave suite (`verify_opening_cavern`, the Hollow Jaw), `verify_player_gathering`, `verify_boss_mechanics`, `verify_custom_battles` at both scales and `verify_world_prompts`.
+- **Existing gates on every stage:** `verify_chieftain_combat`, `verify_held_melee`, `verify_first_person_pov`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_mobility`, the cave suite (`verify_opening_cavern`, `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`), `verify_player_gathering`, `verify_boss_mechanics`, `verify_custom_battles` at both scales and `verify_world_prompts`.
 - **A new `verify_physical_combat`:**
   - Strikes at the real Waking Hollow room walls.
   - The weapon's depth inside a struck body stays under 3 cm.

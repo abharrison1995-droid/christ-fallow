@@ -1315,14 +1315,16 @@ func _strike_until_down(leader: CharacterBody3D, controller: Node, foe: Node3D, 
 		controller.set_first_person(true)
 		# The 31A hook starts in guard. The gallery spear's high aim
 		# passes over the whelp once it recoils from the first punch.
-		var aim: Vector3 = foe.projectile_hit_center() + Vector3.UP * 0.22
-		if leader.get_equipped_weapon_id() in ["", "UNARMED"]:
-			aim = foe.projectile_head_center()
+		var unarmed: bool = leader.get_equipped_weapon_id() in ["", "UNARMED"]
+		var aim: Vector3 = foe.projectile_head_center() if unarmed else foe.projectile_hit_center() + Vector3.UP * 0.22
 		_aim(leader, controller, aim)
 		await _steps(2)
 		Stroke.arm(self, true)
 		await _steps(2)
-		for frame in 22:
+		# Release ends physical contact. At frame 22 the spear tip is
+		# still about 33 cm right of the foe. Hold through the centre.
+		var drag_frames := 22 if unarmed else 25
+		for frame in drag_frames:
 			Stroke.drag_arm(self, Vector2(14.0 if frame < 7 else -20.0, 0.0))
 			await physics_frame
 			if foe.hp < hp:

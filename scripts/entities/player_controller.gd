@@ -1284,6 +1284,8 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 		leader_unit.global_position.x = clampf(leader_unit.global_position.x, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 		leader_unit.global_position.z = clampf(leader_unit.global_position.z, -GameState.valley_layout.unit_half_extent, GameState.valley_layout.unit_half_extent)
 
+	if physical_melee_enabled and _foot_jumps == 0:
+		_physical_chief.after_move(leader_unit)
 	if leader_unit.is_on_floor():
 		_foot_jumps = 0
 	var gait := (leader_unit.global_position - before) / delta if delta > 0.0 else Vector3.ZERO
