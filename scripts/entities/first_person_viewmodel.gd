@@ -1,13 +1,21 @@
 extends Node3D
 ## First-person weapon, javelin, tool, and forearm viewmodel attached to Camera3D.
 
+const WeaponPose = preload("res://scripts/entities/first_person_weapon_pose.gd")
+const Arms = preload("res://scripts/entities/first_person_arms.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Combat = preload("res://scripts/entities/chieftain_combat.gd")
 
-const _REST_RIGHT_POS := Vector3(0.42, -0.36, -0.46)
-const _REST_LEFT_POS := Vector3(-0.40, -0.38, -0.44)
+const _REST_RIGHT_POS := Vector3(0.315, -0.248, -0.46)
+const _REST_LEFT_POS := Vector3(-0.306, -0.255, -0.44)
+const SPEAR_READY := Vector3(0.162, -0.153, -0.403)
 const _REST_RIGHT_ROT := Vector3(-10.0, 8.0, -4.0)
 const _REST_LEFT_ROT := Vector3(-12.0, -10.0, 8.0)
+const STONE_POINT := Vector3(0.0, 1.249, 0.0)
+const GREAT_POINT := Vector3(0.0, 1.32, 0.0)
+## Maximum wrapped radii measured on the source GLBs, before view scaling.
+const HANDLE_RADIUS := {"GREAT_SPEAR": 0.052, "STONE_SPEAR": 0.042, "WAR_CLUB": 0.066,
+	"OBSIDIAN_CLEAVER": 0.066, "WOODEN_CLUB": 0.046, "FLINT_DIRK": 0.044}
 const _HAND_GRIP := Vector3(0.0, 0.008, -0.02)
 const _TORCH_ARM_OFFSET := Vector3(0.025, 0.075, -0.11)
 ## Both hands on the saddle strap.
@@ -16,15 +24,15 @@ const _STRAP_ROT := Vector3(-18.0, 26.0, -6.0)
 ## The forearm runs back from the hand to the elbow. The upper arm joins the elbow to a shoulder behind the camera
 ## (camera space; the 0.08 m near plane and 72 degree view keep both shoulders well out of frame).
 const FOREARM_LENGTH := 0.25
-const ELBOW_RADIUS := 0.044
+const ELBOW_RADIUS := 0.052
 const _SHOULDER_RIGHT := Vector3(0.24, -0.34, 0.12)
 const _SHOULDER_LEFT := Vector3(-0.24, -0.34, 0.12)
-## The clenched fist sits just ahead of the wrist, tilted like the old ball fist so weapon mounts keep their grip.
+## Palm centre relative to the forearm pivot.
 const _FIST_POS := Vector3(0.0, 0.010, -0.030)
 const _FIST_ROT := Vector3(-12.0, 0.0, 0.0)
 
 static var _scene_cache: Dictionary = {}
-static var _fist_meshes: Dictionary = {} # side (1 or -1) -> ArrayMesh
+static var _fist_meshes: Dictionary = {} # signed by side, 1 for a fist and 2 for a grip
 
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const UnitLook = preload("res://scripts/entities/unit_look.gd")
@@ -51,6 +59,16 @@ var _built_weapon_id: String = ""
 var _built_armor_id: String = ""
 var _built_offhand_id: String = ""
 ## The skin tone and face preset the forearms were built in (C2, Job 13).
+# Last drawn poses live here only. SolidWeaponMelee relinquishes contact on button-up.
+const RETURN_SECONDS := 0.28
+var _return_age: Array[float] = [RETURN_SECONDS, RETURN_SECONDS]
+var _release_hand: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
+var _release_gear: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
+var _return_goal := Transform3D.IDENTITY
+var _left_haft := false
+var _paired_spear := false
+var _weapon_pose: RefCounted
+var _girth := 1.0
 var _built_look: String = "-"
 
 var _bob_time: float = 0.0
@@ -95,7 +113,10 @@ func has_stale_gear(leader: Node) -> bool:
 
 ## The leader's skin tone and face preset, which tint the bare forearms like the body.
 static func _look_of(leader: Node) -> String:
-	return "%s/%s" % [str(leader.get("skin_tone")), str(leader.get("face_preset"))] if leader != null else "/"
+	if leader == null:
+		return ""
+	return "%s/%s/%s/%s/%s" % [leader.skin_tone, leader.face_preset, leader.body_variant,
+		leader.gender, GameState.tribal_attire_for(leader)]
 
 
 func setup_for_leader(leader: Node) -> void:
@@ -129,8 +150,14 @@ func setup_for_leader(leader: Node) -> void:
 	var skin_col: Color = ldata.get("skin_color", Color(0.68, 0.50, 0.36))
 	if leader != null:
 		skin_col = UnitLook.skin_color(skin_col, str(leader.get("skin_tone")), str(leader.get("face_preset")))
+		var rig: Node = leader._skinned_trial
+		if is_instance_valid(rig) and rig.get("arm_skin") is Color and rig.arm_skin.a > 0.0:
+			skin_col = rig.arm_skin
+	# Identical to the two adult limb sizes used by the creator's body generator.
+	_girth = 0.92 if leader != null and leader.gender == GameData.Gender.FEMALE else 1.0
+	var attire: Dictionary = GameData.TRIBAL_ATTIRES.get(GameState.tribal_attire_for(leader), {})
 	var trim_col: Color = GameData.FACTION_COLORS.get(fid, Color(0.82, 0.64, 0.25))
-	var cuff_col: Color = trim_col
+	var cuff_col: Color = attire.get("tunic", trim_col)
 	var armored := (a_id != "" and a_id != "NONE")
 	if armored:
 		match a_id:
@@ -143,8 +170,10 @@ func setup_for_leader(leader: Node) -> void:
 			"OBSIDIAN_PLATE":
 				cuff_col = Color(0.22, 0.16, 0.30)
 	var skin_mat: StandardMaterial3D = MeshFactory.make_mat(skin_col, 0.88, Color.BLACK, 0.0, 1.0, "skin")
+	# Filter the skin grain at camera distance without changing the world material.
+	skin_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	var cuff_mat: StandardMaterial3D = MeshFactory.make_mat(cuff_col, 0.85 if armored else 0.90, cuff_col * 0.15 if a_id == "OBSIDIAN_PLATE" else Color.BLACK, 0.3 if a_id == "OBSIDIAN_PLATE" else 0.0, 1.0, "bone" if a_id in ["BONE_GUARD", "OBSIDIAN_PLATE"] else "hide")
-	var strap_mat: StandardMaterial3D = MeshFactory.make_mat(Color(0.36, 0.23, 0.14), 0.94, Color.BLACK, 0.0, 1.0, "hide")
+	var strap_mat: StandardMaterial3D = MeshFactory.make_mat(attire.get("leather", Color(0.36, 0.23, 0.14)), 0.94, Color.BLACK, 0.0, 1.0, "hide")
 
 	# Right arm + Equipped Weapon / Build Mallet
 	_right_pivot = Node3D.new()
@@ -154,6 +183,7 @@ func setup_for_leader(leader: Node) -> void:
 	add_child(_right_pivot)
 	var unarmed := w_id == "UNARMED"
 	_build_forearm(_right_pivot, skin_mat, cuff_mat, strap_mat, 1.0, armored, unarmed)
+	Arms.remember(_right_pivot)
 
 	var wdef: Dictionary = GameData.resolve_weapon_def(w_id, role_val, wclass_val, true, false)
 	var eff_w_id: String = str(wdef.get("id", "GREAT_SPEAR"))
@@ -189,6 +219,11 @@ func setup_for_leader(leader: Node) -> void:
 			_spear_mount.scale = Vector3.ONE * 0.54
 	_spear_mount.scale *= float(WeaponGeometry.spec_for(w_id).get("model_scale", 1.0))
 	_right_pivot.add_child(_spear_mount)
+	if WeaponGeometry.is_melee(w_id) and not unarmed:
+		# The local origin is inside the model's wrapped handle.
+		_spear_mount.position = Vector3.ZERO
+	if model_id == "GREAT_SPEAR":
+		_spear_mount.scale = Vector3.ONE * (float(WeaponGeometry.spec_for(w_id).tip_ahead_m) * 0.78 / GREAT_POINT.y)
 	_weapon_rest = _spear_mount.transform
 
 	_tool_mount = _load_gear_or_fallback(
@@ -208,6 +243,7 @@ func setup_for_leader(leader: Node) -> void:
 	_left_pivot.rotation_degrees = _REST_LEFT_ROT
 	add_child(_left_pivot)
 	_build_forearm(_left_pivot, skin_mat, cuff_mat, strap_mat, -1.0, armored, unarmed)
+	Arms.remember(_left_pivot)
 	# Bare upper arms, or a sleeve of the worn armour's material.
 	var upper_mat: StandardMaterial3D = cuff_mat if armored else skin_mat
 	_right_upper = _build_upper_arm(upper_mat, "RightUpperArm")
@@ -231,6 +267,8 @@ func setup_for_leader(leader: Node) -> void:
 		_offhand_mount.rotation_degrees = Vector3(-36.0, -10.0, -4.0) if model_id == "FLINT_DIRK" else offhand.get("fp_rot_deg", Vector3(-27.0, -20.0, 12.0))
 		_offhand_mount.scale = Vector3.ONE * (0.78 * float(WeaponGeometry.spec_for(w_id).model_scale) if model_id == "FLINT_DIRK" else float(offhand.get("fp_scale", 0.60)))
 		_left_pivot.add_child(_offhand_mount)
+		if model_id == "FLINT_DIRK":
+			_offhand_mount.position = Vector3.ZERO
 		_knife_rest = _offhand_mount.transform
 		if _built_offhand_id == "TORCH":
 			var grip := _offhand_mount.find_child("Grip", true, false) as Marker3D
@@ -253,6 +291,9 @@ func setup_for_leader(leader: Node) -> void:
 	_quick_throw_pose = _javelin_mount.transform
 	_javelin_mount.hide()
 	_right_pivot.add_child(_javelin_mount)
+	var spec := WeaponGeometry.spec_for(w_id)
+	if spec.get("frame") in WeaponPose.Frames:
+		_weapon_pose = WeaponPose.new(self, spec)
 
 
 func notify_look_delta(yaw_delta_deg: float, pitch_delta_deg: float, reduced_motion: bool = false) -> void:
@@ -266,7 +307,23 @@ func notify_look_delta(yaw_delta_deg: float, pitch_delta_deg: float, reduced_mot
 	_idle_settled = false
 
 
+func _clear_return() -> void:
+	if _weapon_pose != null:
+		_weapon_pose.reset()
+	_return_age.fill(RETURN_SECONDS)
+	_release_spear()
+	_left_haft = false
+
+
+func _release_spear() -> void:
+	_paired_spear = false
+	if _right_pivot != null:
+		Arms.restore(_right_pivot)
+		Arms.restore(_left_pivot)
+
+
 func reset_pose() -> void:
+	_clear_return()
 	_action_name = ""
 	_action_timer = 0.0
 	_look_sway_pos = Vector3.ZERO
@@ -324,7 +381,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	var sway_active := _look_sway_pos.length_squared() > 0.000004 or _look_sway_rot.length_squared() > 0.01
 	var pose_state_changed := mounted != _last_pose_mounted or javelin_held != _last_pose_jav_held or airborne != _last_pose_airborne
 
-	if reduced_motion and not melee_pose and not has_active_action and roll <= 0.0 and speed_ratio <= 0.02 and not sway_active and not pose_state_changed and _idle_settled:
+	if reduced_motion and not _returning() and not melee_pose and not has_active_action and roll <= 0.0 and speed_ratio <= 0.02 and not sway_active and not pose_state_changed and _idle_settled:
 		return
 
 	if delta > 0.0:
@@ -370,6 +427,11 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	var l_rot_add := Vector3.ZERO
 
 	var unarmed := _built_weapon_id == "UNARMED"
+	if unarmed and not mounted and not has_active_action and not javelin_held:
+		base_r_pos += Vector3(-0.063, 0.085, 0.0)
+		base_l_pos += Vector3(0.063, 0.085, 0.0)
+		base_r_rot += Vector3(43, 11, -4)
+		base_l_rot += Vector3(45, -9, 0)
 	var working := (_action_name == "WORK" and _action_timer > 0.0)
 	if _spear_mount != null:
 		_spear_mount.visible = not unarmed and not working and not javelin_held and _action_name not in ["PEBBLE", Combat.JAVELIN_CAST]
@@ -541,11 +603,30 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 			l_rot_add += Vector3(-12.0, 0.0, 0.0) * block_recoil
 			r_pos_add += Vector3(0.0, -0.02, 0.05) * block_recoil
 
+	if unarmed and melee_pose and melee.solid != null and not melee.solid.thrust_held:
+		# Keep the elbow down in guard, then turn the knuckles over as the
+		# physical hand extends. A hook brings the elbow out on the same side.
+		for side in 2:
+			if not melee.solid.is_arm_active(side):
+				continue
+			var drive := smoothstep(0.0, 0.22, melee.solid.cur_depth[side])
+			var sign_x := 1.0 if side == 1 else -1.0
+			var yaw: float = melee.solid.cur_yaw[side]
+			var pitch: float = melee.solid.cur_pitch[side]
+			var rotation := Vector3(lerpf(42.0, 4.0, drive) + pitch * 26.0,
+				sign_x * 12.0 - yaw * 42.0, sign_x * lerpf(-5.0, -19.0, drive))
+			if side == 1:
+				r_rot_add = rotation - base_r_rot
+			else:
+				l_rot_add = rotation - base_l_rot
 	_right_pivot.position = base_r_pos + r_pos_add
 	_right_pivot.rotation_degrees = base_r_rot + r_rot_add
 	_left_pivot.position = base_l_pos + l_pos_add
 	_left_pivot.rotation_degrees = base_l_rot + l_rot_add
-	if _built_weapon_id not in ["UNARMED", "HUNTING_BOW", "RAWHIDE_SLING"]:
+	var fitted: bool = _weapon_pose != null and not (mounted or airborne or roll > 0.0 or javelin_held or has_active_action) and melee != null and melee.held == null
+	if fitted:
+		_weapon_pose.update(self, melee.solid, delta, base_r_pos - _REST_RIGHT_POS, base_l_pos - _REST_LEFT_POS)
+	elif _built_weapon_id not in ["UNARMED", "HUNTING_BOW", "RAWHIDE_SLING"]:
 		var solid: RefCounted = melee.solid if melee != null else null
 		var side: int = solid.primary_side() if solid != null else 1
 		var left_haft: bool = side == 0 and WeaponGeometry.heavy_haft(_built_weapon_id)
@@ -555,7 +636,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 				var axis: Vector3 = (solid.fp_tip_local[0] - solid.fp_grip_local[0]).normalized()
 				if axis.is_normalized():
 					_offhand_mount.basis = _left_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, axis)) * _knife_rest.basis.y.length()
-					_offhand_mount.position = _HAND_GRIP - _offhand_mount.basis.y * 0.08
+					_offhand_mount.position = Vector3.ZERO
 		var pivot := _left_pivot if left_haft else _right_pivot
 		if _spear_mount.get_parent() != pivot:
 			_spear_mount.reparent(pivot, false)
@@ -566,8 +647,15 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 			var spec := WeaponGeometry.spec_for(_built_weapon_id)
 			var size := float(spec.get("model_scale", 1.0)) * (0.74 if spec.get("frame") == "STONE_SPEAR" else 0.78)
 			_spear_mount.basis = pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, s_axis)) * size
-			_spear_mount.position = _HAND_GRIP - _spear_mount.basis * Vector3.UP * 0.08
-			_spear_mount.position -= _spear_mount.basis.y.normalized() * float(solid.grip_slide) * 0.78
+			_spear_mount.position = Vector3.ZERO
+			if spec.get("frame") in ["STONE_SPEAR", "GREAT_SPEAR"]:
+				# Match each exported point while the grip slides over the wood.
+				var span: Vector3 = solid.fp_tip_local[side] - pivot.position
+				var slide := float(solid.grip_slide) * 0.78
+				var length := GREAT_POINT.y if spec.frame == "GREAT_SPEAR" else STONE_POINT.y
+				if span.length() > 0.1:
+					_spear_mount.basis = pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, span.normalized())) * ((span.length() + slide) / length)
+					_spear_mount.position = -_spear_mount.basis.y.normalized() * slide
 		elif melee != null and melee.held != null:
 			var axis: Vector3 = melee.held.direction(melee.held.aim)
 			_spear_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, axis)) * 0.54
@@ -582,6 +670,32 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 		_right_pivot.rotation_degrees = _STRAP_ROT + sway_rot
 		_left_pivot.position = _STRAP_POS * Vector3(-1.0, 1.0, 1.0) + sway_off
 		_left_pivot.rotation_degrees = _STRAP_ROT * Vector3(1.0, -1.0, -1.0) + sway_rot
+	var solid_pose: RefCounted = melee.solid if melee != null else null
+	# The blessing lifts the equipped weapon from its actual ready pose.
+	var replaces_grip := has_active_action and _action_name != "BLESSING"
+	if mounted or airborne or roll > 0.0 or javelin_held or replaces_grip or melee == null or melee.held != null:
+		_clear_return()
+	elif not fitted:
+		var spec := WeaponGeometry.spec_for(_built_weapon_id)
+		var active: bool = solid_pose != null and solid_pose.any_active()
+		var long_spear: bool = spec.get("frame") == "GREAT_SPEAR" and _built_offhand_id == "NONE"
+		if active and solid_pose.two_handed:
+			_paired_spear = spec.get("frame") == "STONE_SPEAR" or long_spear
+		elif active and not solid_pose.separating_grip:
+			_paired_spear = long_spear and solid_pose.thrust_held
+		elif not active and long_spear:
+			_paired_spear = true
+		var heavy_head: bool = _built_offhand_id == "NONE" and spec.get("frame") in ["WAR_CLUB", "OBSIDIAN_CLEAVER"]
+		if (_paired_spear or heavy_head) and not active:
+			_right_pivot.position += Vector3(-0.25, 0.13, -0.14) if heavy_head else SPEAR_READY - _REST_RIGHT_POS
+			_right_pivot.rotation_degrees = Vector3(14.0, 22.0, -8.0) + sway_rot
+			var axis := Vector3(-0.51, 0.52, -0.69).normalized() if heavy_head else Vector3(-0.60, 0.16, -0.79).normalized()
+			_spear_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, axis)) * _weapon_rest.basis.y.length()
+			_spear_mount.position = Vector3.ZERO
+		if solid_pose != null:
+			_recover_hands(solid_pose, delta)
+		if _spear_mount.visible and WeaponGeometry.is_melee(_built_weapon_id):
+			_fit_weapon_grips(spec)
 	_sync_upper_arms()
 	_last_pose_airborne = airborne
 	_last_pose_mounted = mounted
@@ -589,13 +703,133 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	_idle_settled = reduced_motion and not melee_pose and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active
 
 
+## Preserve longitudinal scale and the physical point. Apply transverse
+## scale to the visual child only so the grip channel fits the wrapped haft.
+func _fit_width(gear: Node3D, frame: String) -> void:
+	if not HANDLE_RADIUS.has(frame) or gear.get_child_count() == 0:
+		return
+	var model := gear.get_child(0) as Node3D
+	var width := minf(1.0, 0.024 * _girth / (float(HANDLE_RADIUS[frame]) * gear.basis.y.length()))
+	model.scale = Vector3(width, 1.0, width)
+
+
+## Fit the skin to the final rendered handles after contact and recovery.
+## A left-only weak hold can temporarily make the left arm the weapon owner.
+func _fit_weapon_grips(spec: Dictionary) -> void:
+	var frame: String = spec.get("frame", "")
+	_fit_width(_spear_mount, frame)
+	var owner_arm := _spear_mount.get_parent() as Node3D
+	var shaft := owner_arm.transform * _spear_mount.transform
+	var axis := shaft.basis.y.normalized()
+	var left := owner_arm == _left_pivot
+	var paired: bool = _paired_spear or (_built_offhand_id == "NONE" and spec.get("frame") in ["WAR_CLUB", "OBSIDIAN_CLEAVER"])
+	var spacing := float(spec.second_grip_offset) * 0.80 if paired else 0.0
+	var reach := axis.dot(owner_arm.position - shaft.origin)
+	if spec.get("frame") in ["STONE_SPEAR", "GREAT_SPEAR"]:
+		reach = minf(reach, shaft.basis.y.length() * 0.84 - spacing)
+	var rear := shaft.origin + axis * (reach - (spacing if left else 0.0))
+	if not left or paired:
+		Arms.grip(_right_pivot, rear, axis, 1.0, _girth)
+	else:
+		Arms.restore(_right_pivot)
+	if paired or left:
+		var front := rear + axis * spacing
+		if not left:
+			_left_pivot.position = front
+		Arms.grip(_left_pivot, front, axis, -1.0, _girth)
+	elif spec.get("frame") == "FLINT_DIRK" and _offhand_mount != null:
+		_fit_width(_offhand_mount, frame)
+		var knife := _left_pivot.transform * _offhand_mount.transform
+		Arms.grip(_left_pivot, knife.origin, knife.basis.y.normalized(), -1.0, _girth)
+	else:
+		Arms.restore(_left_pivot)
+
+
+func _returning() -> bool:
+	return _return_age[0] < RETURN_SECONDS or _return_age[1] < RETURN_SECONDS or (_weapon_pose != null and _weapon_pose.returning())
+
+
+func _recover_hands(solid: RefCounted, delta: float) -> void:
+	if not solid.any_active() and not _returning():
+		return
+	var left_haft := _spear_mount.get_parent() == _left_pivot and WeaponGeometry.heavy_haft(_built_weapon_id)
+	for side in 2:
+		var hand := _left_pivot if side == 0 else _right_pivot
+		var gear := _offhand_mount if side == 0 else _spear_mount
+		if solid.is_arm_active(side):
+			_return_age[side] = 0.0
+			_release_hand[side] = hand.transform
+			if gear != null:
+				_release_gear[side] = gear.transform
+			if left_haft:
+				_release_gear[0] = _spear_mount.transform
+				_left_haft = true
+			elif side == 1:
+				_left_haft = false
+			continue
+		if _return_age[side] >= RETURN_SECONDS:
+			continue
+		_return_age[side] = minf(RETURN_SECONDS, _return_age[side] + delta)
+		var weight := smoothstep(0.0, RETURN_SECONDS, _return_age[side])
+		if side == 1:
+			_return_goal = hand.transform
+		hand.transform = _release_hand[side].interpolate_with(hand.transform, weight)
+		if side == 0 and _left_haft:
+			# A lone left heavy grip hands the haft back to the right.
+			if not solid.is_arm_active(1):
+				var start := _release_hand[0] * _release_gear[0]
+				var finish := _right_pivot.transform * (_spear_mount.transform if _paired_spear else _weapon_rest)
+				_spear_mount.transform = _right_pivot.transform.affine_inverse() * start.interpolate_with(finish, weight)
+			_left_haft = not solid.is_arm_active(1) and weight < 1.0
+		elif gear != null and gear.get_parent() == hand:
+			gear.transform = _release_gear[side].interpolate_with(gear.transform, weight)
+
+
+## Ease the point as well as the hand. A rotation between two clear poses
+## can swing through rock in between. Let the haft slide through the grip
+## instead of moving the wrist abruptly when the point reaches the wall.
+func clear_cave_wall(cave: Node, solid) -> void:
+	if not _spear_mount.visible or WeaponGeometry.spec_for(_built_weapon_id).get("frame") != "STONE_SPEAR":
+		return
+	_idle_settled = false
+	var active: bool = solid != null and solid.is_arm_active(1)
+	var tip := _spear_mount.to_global(STONE_POINT)
+	var goal := tip
+	if _weapon_pose == null and not active and not _paired_spear and _return_age[1] < RETURN_SECONDS:
+		var start := _release_hand[1] * _release_gear[1] * STONE_POINT
+		var finish := _return_goal * _weapon_rest * STONE_POINT
+		goal = to_global(start.lerp(finish, smoothstep(0.0, RETURN_SECONDS, _return_age[1])))
+	var ray := (goal - global_position).normalized()
+	var hit: Dictionary = cave.rock_hit(global_position, goal + ray * 0.018)
+	if not hit.is_empty():
+		goal = hit.position - ray * 0.025
+	if goal.distance_squared_to(tip) < 0.000001:
+		return
+	if _weapon_pose != null and _weapon_pose.spear and _action_timer <= 0.0:
+		_weapon_pose.stop_at(self, to_local(goal))
+		_sync_upper_arms()
+		return
+	var grip := _spear_mount.global_position
+	var direction := goal - grip
+	if direction.length_squared() > 0.001:
+		var turn := Quaternion((tip - grip).normalized(), direction.normalized())
+		_spear_mount.global_basis = Basis(turn) * _spear_mount.global_basis
+	_spear_mount.global_position += goal - _spear_mount.to_global(STONE_POINT)
+	_fit_weapon_grips(WeaponGeometry.spec_for(_built_weapon_id))
+	_sync_upper_arms()
+	if active:
+		_release_gear[1] = _spear_mount.transform
+
+
 # Grip targets are in world space, shared with the physical third-person arms.
 func pose_grabs(body, drive) -> void:
 	if not drive.holding(0) and not drive.holding(1):
 		return
+	_release_spear()
 	_idle_settled = false
 	for side in 2:
 		if drive.holding(side):
+			_return_age[side] = RETURN_SECONDS
 			var pivot := _left_pivot if side == 0 else _right_pivot
 			var hand: Transform3D = body.hand_l_world_transform() if side == 0 else body.hand_r_world_transform()
 			pivot.position = to_local(hand.origin) - pivot.basis * _HAND_GRIP
@@ -603,6 +837,7 @@ func pose_grabs(body, drive) -> void:
 
 
 func pose_held_shot(shot: RefCounted) -> void:
+	_release_spear()
 	_idle_settled = false
 	_spear_mount.visible = false
 	_javelin_mount.visible = not shot.sling
@@ -654,18 +889,18 @@ static func _ease_in_out(t: float) -> float:
 
 
 func _build_forearm(arm_root: Node3D, skin_mat: Material, cuff_mat: Material, strap_mat: Material, side_sign: float, armored: bool, bare: bool) -> void:
-	var forearm := CylinderMesh.new()
-	forearm.top_radius = 0.032
-	forearm.bottom_radius = 0.042
-	forearm.height = FOREARM_LENGTH
-	var arm_mesh := MeshFactory.add_mesh(arm_root, forearm, Vector3(0.015 * side_sign, -0.03, 0.13), skin_mat, Vector3(-76.0, 10.0 * side_sign, 0.0), "Forearm")
+	var stalker := _built_lineage == GameData.Lineage.STALKER
+	var forearm := Arms.limb(false, stalker)
+	var rotation_deg := Vector3(-76.0, 10.0 * side_sign, 0.0)
+	var arm_mesh := MeshFactory.add_mesh(arm_root, forearm, Vector3(0.021 * side_sign, -0.026, 0.130),
+		skin_mat, rotation_deg, "Forearm", Vector3(_girth, 1.0, _girth))
 	arm_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The elbow is the forearm's back end. The upper arm runs from it to a shoulder behind the camera, so the arm stays
 	# joined however far a punch or swing carries the hand.
 	arm_root.set_meta("elbow_local", arm_mesh.transform * Vector3(0.0, -FOREARM_LENGTH * 0.5, 0.0))
 	var elbow := SphereMesh.new()
-	elbow.radius = ELBOW_RADIUS
-	elbow.height = ELBOW_RADIUS * 2.0
+	elbow.radius = ELBOW_RADIUS * _girth * (0.90 if stalker else 1.0)
+	elbow.height = elbow.radius * 2.0
 	var elbow_mesh := MeshFactory.add_mesh(arm_root, elbow, arm_root.get_meta("elbow_local"), skin_mat, Vector3.ZERO, "Elbow")
 	elbow_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -674,71 +909,42 @@ func _build_forearm(arm_root: Node3D, skin_mat: Material, cuff_mat: Material, st
 		if not armored:
 			return
 
-	var cuff := CylinderMesh.new()
-	cuff.top_radius = 0.042 if armored else 0.038
-	cuff.bottom_radius = 0.048 if armored else 0.044
-	cuff.height = 0.095 if armored else 0.075
-	var cuff_mesh := MeshFactory.add_mesh(arm_root, cuff, Vector3(0.01 * side_sign, -0.015, 0.04), cuff_mat, Vector3(-76.0, 10.0 * side_sign, 0.0), "WristCuff")
-	cuff_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Bindings share the forearm axis and follow the taper through the wrist.
+	var width := 0.086 if armored else 0.058
+	for i in 3:
+		var band := CylinderMesh.new()
+		var offset := (0.0 if i == 0 else (0.46 if i == 1 else -0.46)) * width
+		var radius := (0.048 if armored else 0.046) - offset * 0.16
+		band.height = width if i == 0 else 0.009
+		band.top_radius = (radius - band.height * 0.08 + (0.0 if i == 0 else 0.002)) * _girth
+		band.bottom_radius = band.top_radius + band.height * 0.16 * _girth
+		var node := MeshFactory.add_mesh(arm_root, band, arm_mesh.transform * Vector3(0, 0.075 + offset, 0),
+			cuff_mat if i == 0 else strap_mat, rotation_deg, "WristCuff" if i == 0 else "Binding%d" % i)
+		# Match the forearm sections so the six-sided prop default cannot
+		# cut through skin halfway around the wrist.
+		band.radial_segments = Arms.SIDES
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	if bare:
 		return
-	# The gripping hand is the same clenched fist, closed around the shaft at the grip point.
 	_build_fist(arm_root, skin_mat, side_sign, "HandGrip")
 
 
-## A clenched low-poly fist: palm block, four curled fingers with a knuckle ridge, the thumb folded across the front
-## and a tapered wrist. One merged mesh per side, built once and shared, in the Chieftain's skin material.
-func _build_fist(arm_root: Node3D, skin_mat: Material, side_sign: float, node_name: String) -> MeshInstance3D:
-	var fist := MeshFactory.add_mesh(arm_root, fist_mesh(side_sign), _FIST_POS, skin_mat, _FIST_ROT, node_name)
+func _build_fist(arm_root: Node3D, skin_mat: Material, side_sign: float, node_name: String) -> void:
+	var gripping := node_name == "HandGrip"
+	var key := int(side_sign) * (2 if gripping else 1)
+	if not _fist_meshes.has(key):
+		_fist_meshes[key] = Arms.hand(side_sign, gripping)
+	var rot := _FIST_ROT if gripping else Vector3(10, 0, 21 * side_sign)
+	var fist := MeshFactory.add_mesh(arm_root, _fist_meshes[key], _FIST_POS, skin_mat, rot, node_name, Vector3.ONE * (1.15 * _girth))
 	fist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return fist
-
-
-static func fist_mesh(side_sign: float) -> ArrayMesh:
-	var key := 1 if side_sign >= 0.0 else -1
-	if _fist_meshes.has(key):
-		return _fist_meshes[key] as ArrayMesh
-	var s := float(key)
-	var tool := SurfaceTool.new()
-	var box := func(size: Vector3, at: Vector3, rot_deg: Vector3 = Vector3.ZERO) -> void:
-		var part := BoxMesh.new()
-		part.size = size
-		tool.append_from(part, 0, Transform3D(Basis.from_euler(rot_deg * (PI / 180.0)), at))
-	# Back of the hand and palm.
-	box.call(Vector3(0.070, 0.046, 0.060), Vector3(0.0, 0.0, 0.006))
-	# Four fingers curled under, index nearest the thumb; the pinky sits shorter and lower.
-	var finger_x: Array[float] = [-0.0265, -0.0088, 0.0088, 0.0265]
-	var finger_reach: Array[float] = [0.004, 0.006, 0.004, 0.0]
-	for i in 4:
-		var small := 0.86 if i == 3 else 1.0
-		var drop := 1.0 if i == 3 else 0.0
-		box.call(Vector3(0.0165, 0.040 * small, 0.026), Vector3(finger_x[i] * s, -0.006 - 0.003 * drop, -0.034 - finger_reach[i]), Vector3(8.0, 0.0, 0.0))
-		# The knuckle ridge: a diamond-set block along the top front edge of each finger.
-		box.call(Vector3(0.0155, 0.015, 0.015) * small, Vector3(finger_x[i] * s, 0.019 - 0.002 * drop, -0.027 - finger_reach[i] * 0.5), Vector3(45.0, 0.0, 0.0))
-	# The thumb: a pad at the palm's inner side and a folded tip lying across the front of the first two fingers.
-	box.call(Vector3(0.022, 0.030, 0.034), Vector3(-0.036 * s, -0.006, 0.002), Vector3(0.0, 0.0, 14.0 * s))
-	box.call(Vector3(0.040, 0.017, 0.019), Vector3(-0.013 * s, -0.024, -0.043), Vector3(0.0, 14.0 * s, 0.0))
-	# A tapered wrist, narrow at the hand, meeting the forearm.
-	var wrist := CylinderMesh.new()
-	wrist.top_radius = 0.028
-	wrist.bottom_radius = 0.033
-	wrist.height = 0.05
-	wrist.radial_segments = 6
-	wrist.rings = 1
-	tool.append_from(wrist, 0, Transform3D(Basis.from_euler(Vector3(-PI * 0.5, 0.0, 0.0)), Vector3(0.0, -0.004, 0.052)))
-	var mesh := tool.commit()
-	_fist_meshes[key] = mesh
-	return mesh
+	arm_root.set_meta("hand", fist)
 
 
 ## Upper arms hang from shoulders behind the camera and end at each forearm's elbow, so a punch, chop or wide swing
 ## always shows an arm running back out of view, never a forearm floating on its own.
 func _build_upper_arm(mat: Material, node_name: String) -> MeshInstance3D:
-	var upper := CylinderMesh.new()
-	upper.top_radius = 0.041
-	upper.bottom_radius = 0.056
-	upper.height = 1.0
+	var upper := Arms.limb(true, _built_lineage == GameData.Lineage.STALKER)
 	var arm := MeshFactory.add_mesh(self, upper, Vector3.ZERO, mat, Vector3.ZERO, node_name)
 	arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return arm
@@ -763,7 +969,7 @@ func _fit_upper_arm(arm: MeshInstance3D, pivot: Node3D, shoulder: Vector3) -> vo
 	if side.length_squared() < 0.0001:
 		side = up.cross(Vector3.RIGHT)
 	side = side.normalized()
-	arm.transform = Transform3D(Basis(side, up * length, side.cross(up)), (elbow + shoulder) * 0.5)
+	arm.transform = Transform3D(Basis(side * _girth, up * length, side.cross(up) * _girth), (elbow + shoulder) * 0.5)
 
 
 ## The elbow in viewmodel space, for checks and captures.
@@ -847,6 +1053,8 @@ static func _resolve_tex_kind(lower: String) -> String:
 
 
 func _clear_children() -> void:
+	_clear_return()
+	_weapon_pose = null
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()

@@ -150,6 +150,8 @@ static func _update_camera(controller: Node, delta: float) -> void:
 			controller._chieftain_combat, airborne, roll)
 		if controller.physical_melee_enabled and is_instance_valid(leader_unit._physical_body):
 			fp_viewmodel.pose_grabs(leader_unit._physical_body, controller._physical_chief)
+		if in_cave and not mounted and not controller.held_shot.active():
+			fp_viewmodel.clear_cave_wall(cave, controller._chieftain_combat.solid)
 		if controller.held_shot.active():
 			fp_viewmodel.pose_held_shot(controller.held_shot)
 		fp_viewmodel.pose_hunting_bow(-1.0 if airborne else leader_unit.bow_draw_ratio,

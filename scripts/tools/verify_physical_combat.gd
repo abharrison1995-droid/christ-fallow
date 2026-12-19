@@ -32,6 +32,8 @@ var _shot_scene: GDScript
 var movie_k1h := "--movie-k1h" in OS.get_cmdline_user_args()
 var only_k1h := "--k1h-only" in OS.get_cmdline_user_args()
 var movie_k1g := "--movie-k1g" in OS.get_cmdline_user_args()
+var before_arms := "--before-31a" in OS.get_cmdline_user_args()
+var movie_arms := "--movie-31a" in OS.get_cmdline_user_args()
 var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
 var only_k1e := "--k1e-only" in OS.get_cmdline_user_args()
@@ -132,7 +134,9 @@ func _run() -> void:
 		legend.text = "K1e · LMB Left · RMB Right · T Thrust · Q/E Grab · X Kick · Z POV · J Look"
 		return
 
-	if movie_bosses:
+	if movie_arms:
+		await _review_arms()
+	elif movie_bosses:
 		await _k1f_bosses()
 	elif movie_k1i or only_k1i:
 		_shot_scene = load("res://scripts/entities/projectile_3d.gd")
@@ -182,7 +186,7 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -3036,3 +3040,524 @@ func _ranged_controls() -> void:
 	await _steps(2)
 	var shot := state.projectiles_container.get_child(0) as Node3D if state.projectiles_container.get_child_count() else null
 	_check(is_instance_valid(shot) and shot.velocity.normalized().dot(Vector3.FORWARD) < 0.6 and target.hp == hp, "Early sling release leaves the aiming line")
+
+
+func _review_arms() -> void:
+	legend.position = Vector2(22, 88)
+	legend.add_theme_font_size_override("font_size", 24)
+	if clip_only in ["spears", "spear-pilot"]:
+		for id in ["ANIMAL_TOOTH_SPEAR", "GREAT_SPEAR", "DINO_TOOTH_SPEAR", "CRUDE_SPEAR", "STONE_SPEAR"]:
+			if clip_only == "spear-pilot" and id not in ["GREAT_SPEAR", "STONE_SPEAR"]:
+				continue
+			await _spear_take(id, false)
+			await _spear_take(id, true)
+		return
+	if clip_only in ["swings", "swing-pilot", "swing-close"]:
+		for id: String in WeaponGeometry.PARTS:
+			if WeaponGeometry.spec_for(id).frame not in ["WAR_CLUB","WOODEN_CLUB","OBSIDIAN_CLEAVER","FLINT_DIRK","GLOOM_CLUB","DEEP_SHIV"]:
+				continue
+			if clip_only != "swings" and id not in ["WOODEN_CLUB", "WAR_CLUB", "FLINT_DIRK", "OBSIDIAN_CLEAVER"]:
+				continue
+			await _swing_take(id)
+			if id == "FLINT_DIRK":
+				await _swing_take(id, true)
+		return
+	if clip_only == "grips":
+		for id in ["GREAT_SPEAR", "DINO_TOOTH_SPEAR", "STONE_SPEAR", "WOODEN_CLUB", "FLINT_DIRK", "OBSIDIAN_CLEAVER"]:
+			await _grip_take(id)
+		return
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	var alternate: bool = leader.body_variant == "braided"
+	print("PROFILE ", leader.body_variant, " ", leader.skin_tone, " ", state.tribal_attire_for(leader))
+	for action in (["fists", "shield", "spar"] if alternate else ["fists", "shield", "sweep", "thrust", "spar"]):
+		await _arms_take(observer, action)
+	await _mouse_boxing()
+	if not before_arms:
+		await _arms_interrupt()
+	if not alternate:
+		state.opening_cavern()._enter(leader, pc)
+		await _steps(8)
+		await _arms_take(observer, "wall")
+		await _arms_take(observer, "wall-side")
+	_release_inputs()
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()
+
+
+func _spear_take(id: String, thrust: bool) -> void:
+	var spec := WeaponGeometry.spec_for(id)
+	var paired: bool = spec.frame == "GREAT_SPEAR"
+	var action := id.to_lower() + ("-thrust" if thrust else "-swing")
+	var distance := float(spec.tip_ahead_m) * 0.78 + (0.90 if thrust else 0.82)
+	_reset_lane(id, true, distance)
+	target.equip_loadout("UNARMED", "NONE")
+	await _steps(10)
+	legend.text = Data.WEAPON_DEFS[id].name + ("   /   Thrust" if thrust else "   /   Sweep")
+	var vm: Node3D = pc._fp_viewmodel
+	var hp: float = target.hp
+	var end_hp := hp
+	var hit := false
+	var release := 66
+	var gap := 0.0
+	var jump := 0.0
+	var near := INF
+	var error := 0.0
+	var down := 1.0
+	var visible := true
+	var last := {}
+	var depth := 0.0
+	await _clip_begin("j31a-" + action)
+	for tick in 104:
+		if tick == 12:
+			_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+			if paired:
+				_mouse_btn(MOUSE_BUTTON_LEFT, true)
+			if thrust:
+				_key(KEY_T, true)
+		if tick >= 22 and tick < 34:
+			_mouse_move(0 if thrust else 6, 10 if thrust else -2)
+		if tick == 38:
+			_check(combat.solid.two_handed == paired and combat.solid.thrust_held == thrust, action + " correct inputs")
+			_check(target.hp == hp, action + " no damage on draw")
+		if tick >= 38 and tick < 62 and not hit:
+			_mouse_move(0 if thrust else -20, -32 if thrust else 1)
+		if tick == release:
+			print("RELEASE ", action, " ", Engine.get_frames_drawn())
+			end_hp = target.hp
+			_release_inputs()
+		await _steps(1)
+		if not hit and target.hp < hp:
+			hit = true
+			release = maxi(tick + 5, 44)
+			print("CONTACT ", action, " ", Engine.get_frames_drawn(), " ", combat.solid.last_landing)
+		var gear: Node3D = vm._spear_mount
+		var axis := gear.global_basis.y.normalized()
+		var rear: Node3D = vm._right_pivot.get_node("HandGrip")
+		for side in (2 if paired else 1):
+			var hand: Node3D = rear if side == 0 else vm._left_pivot.get_node("HandGrip")
+			var pos := vm.to_local(hand.global_position)
+			gap = maxf(gap, (hand.global_position - gear.global_position).slide(axis).length())
+			gap = maxf(gap, hand.global_position.distance_to(rear.global_position + axis * (0.29 * side)))
+			down = minf(down, hand.global_basis.y.normalized().dot(vm.global_basis.y))
+			visible = visible and root.get_visible_rect().has_point(pc.camera.unproject_position(hand.global_position))
+			near = minf(near, -pos.z)
+			jump = maxf(jump, pos.distance_to(last.get(side, pos)))
+			last[side] = pos
+		if tick >= 22 and tick < release:
+			var tip := gear.to_global(vm.GREAT_POINT if paired else vm.STONE_POINT)
+			error = maxf(error, tip.distance_to(combat.solid.world_tip[1]))
+			depth = maxf(depth, combat.solid.grip_slide)
+	print("RETURN ", action, " peak ", jump, " gap ", gap, " near ", near, " down ", down, " tip ", error, " slide ", depth)
+	_check(hit, action + " lands")
+	_check(gap < 0.001 and down > 0.45, action + " palms down on shaft throughout")
+	_check(visible and near > 0.12 and jump < 0.14, action + " wrists visible, clear and continuous")
+	_check(error < 0.03, action + " physical tip alignment")
+	if paired and thrust:
+		_check(depth > 0.28, action + " full draw changes grip")
+	_check(not combat.solid.any_active() and not vm._returning() and target.hp == end_hp, action + " settled and disarmed")
+	await _clip_end("j31a-" + action)
+
+
+func _swing_take(id: String, left := false) -> void:
+	var spec := WeaponGeometry.spec_for(id)
+	var heavy := WeaponGeometry.heavy_haft(id)
+	var knife: bool = spec.frame in ["FLINT_DIRK", "DEEP_SHIV"]
+	var cleaver: bool = spec.frame == "OBSIDIAN_CLEAVER"
+	var action := id.to_lower() + ("-left" if left else "")
+	var close := clip_only == "swing-close"
+	var distance := (0.55 if close else 0.82) + float(spec.tip_ahead_m) * 0.78
+	_reset_lane(id, true, distance)
+	target.equip_loadout("UNARMED", "NONE")
+	await _steps(10)
+	legend.text = Data.WEAPON_DEFS[id].name + ("   /   Left" if left else "")
+	var vm: Node = pc._fp_viewmodel
+	var pose: RefCounted = vm._weapon_pose
+	if pose == null:
+		_check(false, id + " has no grip")
+		return
+	var hands: Array = [1, 0] if heavy or pose.pair else [1]
+	var sockets := {}
+	var last := {}
+	var wrist_peak := 0.0
+	var slip := 0.0
+	var twist := 0.0
+	var near := INF
+	var hp: float = target.hp
+	var end_hp := hp
+	var hit := false
+	var tip_err := 0.0
+	var sign_x := -1.0 if left else 1.0
+	var button := MOUSE_BUTTON_LEFT if left else MOUSE_BUTTON_RIGHT
+	var release := 61
+	await _clip_begin("j31a-" + action)
+	for tick in 96:
+		if tick == 12:
+			_mouse_btn(button, true)
+			if heavy:
+				_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		if tick >= 21 and tick < 33 and not hit:
+			_mouse_move(sign_x * (5.0 if heavy else 6.0), -5.0 if cleaver else -2.0)
+		if tick == 37 and not close:
+			_check(target.hp == hp, action + " no damage while raising and drawing")
+		if tick >= 37 and tick < 57 and not hit:
+			_mouse_move(-sign_x * (23.0 if knife else 20.0), 5.0 if cleaver else 1.0)
+		if tick == release:
+			print("RELEASE ", action, " ", Engine.get_frames_drawn())
+			end_hp = target.hp
+			_release_inputs()
+		await _steps(1)
+		if not hit and target.hp < hp:
+			hit = true
+			release = maxi(tick + 5, 42)
+			print("CONTACT ", action, " ", Engine.get_frames_drawn(), " ", combat.solid.last_landing)
+		for side: int in hands:
+			var pivot: Node3D = vm._right_pivot if side == 1 else vm._left_pivot
+			var hand: Node3D = pivot.get_node("HandGrip")
+			var mount: Node3D = vm._offhand_mount if side == 0 and pose.pair else vm._spear_mount
+			var socket := mount.global_transform.affine_inverse() * hand.global_transform
+			var centre: Vector3 = vm.to_local(hand.global_position)
+			near = minf(near, -centre.z)
+			if tick == 0:
+				sockets[side] = socket
+				last[side] = centre
+				var thumb := -hand.global_basis.x.normalized() if side == 1 else hand.global_basis.x.normalized()
+				_check(thumb.dot(mount.global_basis.y.normalized()) > 0.999, "%s thumb toward head %d" % [action, side])
+			var rest: Transform3D = sockets[side]
+			slip = maxf(slip, socket.origin.distance_to(rest.origin))
+			twist = maxf(twist, socket.basis.orthonormalized().get_rotation_quaternion().angle_to(rest.basis.orthonormalized().get_rotation_quaternion()))
+			wrist_peak = maxf(wrist_peak, centre.distance_to(last[side]))
+			last[side] = centre
+			if tick >= 34 and tick < release and side == (0 if left else 1):
+				var point: Vector3 = pivot.to_global(pose.point)
+				if close and point.distance_to(combat.solid.world_tip[side]) > 0.025:
+					print("LAG ", action, " ", tick, " ", vm.to_local(point), " physical ", vm.to_local(combat.solid.world_tip[side]))
+				tip_err = maxf(tip_err, point.distance_to(combat.solid.world_tip[side]))
+	print("RETURN ", action, " peak ", wrist_peak, " slip ", slip, " radians ", twist, " near ", near, " tip ", tip_err)
+	_check(hit, action + " swing lands")
+	_check(slip < 0.001 and twist < 0.003, action + " both position and rotation stay seated")
+	_check(near > 0.12 and wrist_peak < 0.14, action + " hand stays clear and continuous")
+	_check(tip_err < 0.03, action + " head follows physical contact")
+	_check(not combat.solid.any_active() and not vm._returning() and target.hp == end_hp, action + " release disarms contact and settles")
+	await _clip_end("j31a-" + action)
+
+
+func _grip_take(id: String) -> void:
+	var spec := WeaponGeometry.spec_for(id)
+	var long_spear: bool = spec.frame == "GREAT_SPEAR"
+	var paired := long_spear or id == "OBSIDIAN_CLEAVER" or id == "FLINT_DIRK"
+	var action := id.to_lower()
+	_reset_lane(id, true, 2.6)
+	if id == "STONE_SPEAR":
+		leader.equip_loadout(id, "NONE", {"equipped_offhand_id": "WOOD_SHIELD"})
+	await _steps(12)
+	legend.text = Data.WEAPON_DEFS[id].name
+	var vm: Node = pc._fp_viewmodel
+	_check(vm._built_weapon_id == id, "Equipped " + id)
+	await _clip_begin("j31a-" + action)
+	var gap := 0.0
+	var clearance := INF
+	var tip_error := 0.0
+	var last := _hand_pos(1)
+	var jump := 0.0
+	for tick in 104:
+		if tick == 20:
+			if paired:
+				_mouse_btn(MOUSE_BUTTON_LEFT, true)
+			_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+			if long_spear:
+				_key(KEY_T, true)
+		if tick >= 24 and tick < 36:
+			_mouse_move(0 if long_spear else 7, 16 if long_spear else 0)
+		if tick >= 40 and tick < 54:
+			_mouse_move(0 if long_spear else -16, -24 if long_spear else 0)
+		if tick == 60:
+			print("RELEASE ", action, " ", Engine.get_frames_drawn())
+			_release_inputs()
+		await _steps(1)
+		var now := _hand_pos(1)
+		if tick >= 60:
+			jump = maxf(jump, last.distance_to(now))
+		last = now
+		if not before_arms:
+			for side in (2 if paired else 1):
+				var pivot: Node3D = vm._right_pivot if side == 0 else vm._left_pivot
+				var gear: Node3D = vm._offhand_mount if side == 1 and id == "FLINT_DIRK" else vm._spear_mount
+				var axis := gear.global_basis.y.normalized()
+				var palm: Node3D = pivot.get_node("HandGrip")
+				gap = maxf(gap, (palm.global_position - gear.global_position).slide(axis).length())
+				var arm: Node3D = pivot.get_node("Forearm")
+				for y in [0.125, 0.075, 0.0, -0.125]:
+					var radial := (arm.to_global(Vector3(0, y, 0)) - gear.global_position).slide(axis).length()
+					clearance = minf(clearance, radial - (0.035 if y > 0.10 else 0.06) - 0.025)
+			if long_spear:
+				if tick >= 20 + ceili(vm._weapon_pose.TAKE_UP * 60.0) and tick < 60:
+					var point: Vector3 = vm._spear_mount.to_global(vm.GREAT_POINT)
+					tip_error = maxf(tip_error, point.distance_to(combat.solid.world_tip[1]))
+				var rear: Node3D = vm._right_pivot.get_node("HandGrip")
+				var front: Node3D = vm._left_pivot.get_node("HandGrip")
+				gap = maxf(gap, absf(rear.global_position.distance_to(front.global_position) - 0.29))
+	print("RETURN ", action, " peak ", jump)
+	if not before_arms:
+		if long_spear:
+			_check(tip_error < 0.03, "%s thrust tip tracks contact (%.4f m)" % [id, tip_error])
+		_check(gap < 0.002, "%s centred grip throughout (%.4f m)" % [id, gap])
+		_check(clearance > 0.0, "%s forearm clearance (%.4f m)" % [id, clearance])
+		_check(not combat.solid.any_active(), id + " grip at rest has no contact")
+	await _clip_end("j31a-" + action)
+
+
+func _arms_take(observer: Camera3D, action: String) -> void:
+	var wall := action.begins_with("wall")
+	var fp := action not in ["spar", "wall-side"]
+	var fists := action == "fists"
+	var shield := action == "shield"
+	var thrust := wall or action == "thrust"
+	var paired := action in ["thrust", "spar"]
+	var clip := "j31a-" + action
+	pc.camera.current = true
+	if wall:
+		var x := 1.60 if fp else -1.60
+		var anchor := Hollow.ORIGIN + Vector3(x, Hollow.floor_y(Vector2(x, 58.0)), 58.0)
+		_reset_lane("STONE_SPEAR", fp, 4.0, "NONE", 1, -90.0 if fp else 90.0, anchor)
+		target.global_position = anchor + Vector3.LEFT * (3.0 if fp else -3.0)
+		state.spatial_index.update_unit(target)
+		if not fp:
+			observer.current = true
+			observer.global_position = anchor + Vector3(0.4, 1.6, 2.6)
+			observer.look_at(anchor + Vector3(-0.25, 1.1, 0))
+	else:
+		_reset_lane("UNARMED" if fists else "STONE_SPEAR", fp, 1.0 if fists else (1.38 if fp else 1.48))
+		if shield:
+			leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "WOOD_SHIELD"})
+		if not fp:
+			_review_camera(observer, site, 1.48)
+	await _steps(18)
+	legend.text = "%s   /   %s" % [leader.body_variant.capitalize(), action.capitalize()]
+	await _clip_begin(clip)
+	await _steps(16)
+	var hp: float = target.hp
+	var gap := 0.0
+	if paired or shield:
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	await _steps(2 if wall else 6)
+	if thrust:
+		_key(KEY_T, true)
+	for i in (0 if wall else 12):
+		_mouse_move(0 if thrust else 14, 12 if thrust else 0)
+		await _steps(1)
+		if action == "thrust" and not before_arms:
+			gap = maxf(gap, _shaft_gap())
+	if not wall:
+		await _steps(5)
+	for i in 26:
+		_mouse_move(0 if thrust else -24, -34 if thrust else 0)
+		await _steps(1)
+		if action == "thrust" and not before_arms:
+			gap = maxf(gap, _shaft_gap())
+		if target.hp < hp or combat.solid.wall_stop_count > 0:
+			break
+	await _steps(4)
+	var last := _hand_pos(1)
+	var at_release: float = target.hp
+	var vm: Node = pc._fp_viewmodel
+	var previous_tip := Vector3.ZERO
+	var tip_step := 0.0
+	var clipped := false
+	if fp and not fists and not before_arms:
+		previous_tip = vm._spear_mount.to_global(vm.STONE_POINT)
+		var error := previous_tip.distance_to(combat.solid.world_tip[1])
+		if wall:
+			print("SPLITSTONE world ", combat.solid.world_tip[1] - Hollow.ORIGIN, " visible ", previous_tip - Hollow.ORIGIN,
+				" camera ", pc.camera.global_position - Hollow.ORIGIN, " stop ", combat.solid.last_stop_point - Hollow.ORIGIN)
+		_check(error < 0.03, "%s tip tracks physical stop within 3 cm (%.3f m)" % [action, error])
+	if not wall:
+		_check(at_release < hp, action + " sparring strike lands")
+	print("RELEASE ", action, " ", Engine.get_frames_drawn(), " dmg ", hp - at_release, " stops ", combat.solid.wall_stop_count)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, false)
+	if not shield:
+		_release_inputs()
+	_check(not combat.solid.is_arm_active(1), action + " right contact ends on release")
+	var jump := 0.0
+	for i in 36:
+		await _steps(1)
+		var now := _hand_pos(1)
+		if action == "thrust" and not before_arms:
+			gap = maxf(gap, _shaft_gap())
+		if last.distance_to(now) > 0.075 and fp:
+			print("RETURN STEP ", action, " tick ", i, " from ", last, " to ", now)
+		jump = maxf(jump, last.distance_to(now))
+		last = now
+		if fp and not fists and not before_arms:
+			var tip: Vector3 = vm._spear_mount.to_global(vm.STONE_POINT)
+			tip_step = maxf(tip_step, tip.distance_to(previous_tip))
+			previous_tip = tip
+			if wall and not state.opening_cavern().rock_hit(pc.camera.global_position, tip).is_empty():
+				clipped = true
+		if not before_arms and fp and i == 4:
+			_check(vm._returning(), action + " visible recovery continues after contact ends")
+		if i == 14 and shield:
+			_check(combat.solid.is_arm_active(0), "Shield remains live during recovery")
+			_release_inputs()
+	print("RETURN ", action, " peak ", jump, " tip step ", tip_step)
+	if not before_arms:
+		_check(jump < (0.075 if fp else 0.16), action + " smooth release")
+		if fp:
+			_check(not vm._returning(), action + " returns fully to rest")
+			_check(not clipped and tip_step < 0.18, action + " no tip snap or cave penetration")
+	if action == "thrust" and not before_arms:
+		_check(gap < 0.002 and _shaft_gap() < 0.002, "Both palms remain on the shaft through thrust, return and rest (peak %.4f m)" % gap)
+	_check(target.hp == at_release, action + " recovery deals no damage")
+	if wall:
+		_check(combat.solid.wall_stop_count > 0, action + " stopped on Splitstone")
+	await _steps(15)
+	await _clip_end(clip)
+
+
+func _shaft_gap(spacing := 0.176) -> float:
+	var vm: Node = pc._fp_viewmodel
+	var shaft: Node3D = vm._spear_mount
+	var axis := shaft.global_basis.y.normalized()
+	var rear: Node3D = vm._right_pivot.get_node("HandGrip")
+	var front: Node3D = vm._left_pivot.get_node("HandGrip")
+	var gap := (rear.global_position - shaft.global_position).slide(axis).length()
+	return maxf(gap, front.global_position.distance_to(rear.global_position + axis * spacing))
+
+
+func _mouse_boxing() -> void:
+	pc.camera.current = true
+	_reset_lane("UNARMED", true, 2.4)
+	await _steps(18)
+	var yaw: float = pc.cam_yaw
+	var pitch: float = pc.fp_pitch
+	legend.text = "RMB   /   Guard"
+	await _clip_begin("j31a-boxing")
+	await _steps(16)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	await _steps(20)
+	var guard := _hand_pos(1)
+	if not before_arms:
+		_check(combat.solid.stroke_speed[1] < 0.01 and not combat.solid.stroke_committed[1], "Holding a fist still does not punch")
+	legend.text = "RMB   /   Push"
+	for i in 12:
+		_mouse_move(-3, -14)
+		await _steps(1)
+	await _steps(10)
+	var jab := _hand_pos(1)
+	legend.text = "RMB   /   Pull back"
+	for i in 12:
+		_mouse_move(3, 14)
+		await _steps(1)
+	await _steps(10)
+	var back := _hand_pos(1)
+	if not before_arms:
+		_check(guard.z - jab.z > 0.20 and back.distance_to(guard) < 0.045, "Mouse drives and retracts the right jab %.3f m" % (guard.z - jab.z))
+	_mouse_btn(MOUSE_BUTTON_RIGHT, false)
+	legend.text = "LMB   /   Draw left"
+	_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	await _steps(10)
+	for i in 8:
+		_mouse_move(-14, 0)
+		await _steps(1)
+	await _steps(8)
+	var wind := _hand_pos(0)
+	legend.text = "LMB   /   Hook across"
+	for i in 15:
+		_mouse_move(20, -2)
+		await _steps(1)
+	await _steps(5)
+	var last := _hand_pos(0)
+	if not before_arms:
+		_check(last.x - wind.x > 0.32 and last.z < wind.z - 0.1, "Left hook reaches across from chamber")
+		_check(is_equal_approx(pc.cam_yaw, yaw) and is_equal_approx(pc.fp_pitch, pitch), "Punch drag holds both camera axes")
+	print("RELEASE boxing ", Engine.get_frames_drawn())
+	_release_inputs()
+	legend.text = "Release"
+	var peak := 0.0
+	for i in 52:
+		await _steps(1)
+		var now := _hand_pos(0)
+		peak = maxf(peak, now.distance_to(last))
+		last = now
+	print("RETURN boxing peak ", peak)
+	_check(combat.solid != null and not combat.solid.any_active(), "Both fists released")
+	await _clip_end("j31a-boxing")
+
+
+func _arms_interrupt() -> void:
+	_reset_lane("UNARMED", true, 2.6)
+	var vm: Node = pc._fp_viewmodel
+	await _steps(10)
+	var skin: Color = vm._right_pivot.get_node("Forearm").material_override.albedo_color
+	_check(leader._skinned_trial.arm_skin.is_equal_approx(skin), "Visible skin matches the world rig")
+	_check(is_equal_approx(vm._girth, 0.92 if leader.body_variant == "braided" else 1.0), "Creator body sets arm girth")
+	var saved: int = prefs.get_keybind("arm_right")
+	prefs.set_keybind("arm_right", KEY_F4)
+	_key(KEY_F4, true)
+	await _steps(4)
+	_key(KEY_F4, false)
+	await _steps(5)
+	_check(vm._returning() and not combat.solid.is_arm_active(1), "Rebound arm release ends contact while hand returns")
+	_key(KEY_F4, true)
+	await _steps(2)
+	_check(combat.solid.is_arm_active(1) and vm._return_age[1] == 0.0, "Fresh input takes control before recovery ends")
+	_key(KEY_F4, false)
+	prefs.set_keybind("arm_right", saved)
+	_reset_lane("UNARMED", true, 1.0)
+	await _steps(12)
+	var hp: float = target.hp
+	_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	await _steps(12)
+	_check(target.hp == hp, "Guard alone does no damage within jab range")
+	for i in 10:
+		_mouse_move(0, -18)
+		await _steps(1)
+	await _steps(5)
+	_check(target.hp < hp, "Straight LMB mouse push lands a jab without T")
+	_release_inputs()
+	_reset_lane("STONE_SPEAR", true, 2.6, "NONE")
+	await _steps(5)
+	var trim: Color = vm._right_pivot.get_node("WristCuff").material_override.albedo_color
+	_check(trim.is_equal_approx(Data.TRIBAL_ATTIRES[state.tribal_attire_for(leader)].tunic), "Binding uses creator attire")
+	# Human releases rarely arrive on the same tick. Check both orders.
+	for first in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		_key(KEY_T, true)
+		await _steps(6)
+		_mouse_btn(first, false)
+		await _steps(3)
+		var gap := _shaft_gap()
+		_release_inputs()
+		await _steps(20)
+		_check(gap < 0.002 and _shaft_gap() < 0.002 and not combat.solid.any_active(), "Spear stays seated on staggered release, first button %s" % first)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	_mouse_move(15, 0)
+	await _steps(3)
+	_check(not vm._paired_spear and not combat.solid.is_arm_active(0), "New solo drag frees the offhand")
+	_release_inputs()
+	for id in ["GREAT_SPEAR", "DINO_TOOTH_SPEAR"]:
+		_reset_lane(id, true, 3.0)
+		await _steps(10)
+		for first in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			var peak := 0.0
+			var gap := 0.0
+			var last := _hand_pos(1)
+			_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+			_mouse_btn(MOUSE_BUTTON_LEFT, true)
+			_key(KEY_T, true)
+			for tick in 50:
+				if tick < 14:
+					_mouse_move(0, 10)
+				if tick == 20:
+					_mouse_btn(first, false)
+				if tick == 26:
+					_release_inputs()
+				await _steps(1)
+				var now := _hand_pos(1)
+				peak = maxf(peak, now.distance_to(last))
+				gap = maxf(gap, _shaft_gap(0.29))
+				last = now
+			_check(peak < 0.14 and gap < 0.001 and not vm._returning(), "%s staggered release %d seated throughout, peak %.4f" % [id, first, peak])

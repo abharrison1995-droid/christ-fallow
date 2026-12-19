@@ -480,7 +480,20 @@ func _verify_layout() -> void:
 	_refresh()
 
 
+func _arm_appearance() -> Array:
+	var actor: Node = _state.get_faction_leader(0)
+	_pc.set_first_person(true)
+	_pc._update_camera(0.0)
+	var vm: Node = _pc._fp_viewmodel
+	var arm: MeshInstance3D = vm._right_pivot.get_node("Forearm")
+	var skin: Color = arm.material_override.albedo_color
+	var rig: Node = actor._skinned_trial
+	_check(rig.arm_skin.a > 0.0 and skin.is_equal_approx(rig.arm_skin), "Viewmodel uses the creator rig skin")
+	return [actor.body_variant, actor.skin_tone, actor.face_preset, _state.tribal_attire_for(actor), vm._girth, skin]
+
+
 func _verify_reload() -> void:
+	var look := _arm_appearance()
 	_pc._chieftain_combat.stamina = 32.5
 	_mouse(MOUSE_BUTTON_LEFT, true)
 	_check(_state.save_game(SLOT), "Save a v5 snapshot with partial stamina and an held arm")
@@ -493,10 +506,52 @@ func _verify_reload() -> void:
 	_check(not Save.unpack(old).is_empty(), "Older v5 snapshots may omit stamina")
 	_check(_state.load_game(SLOT) and is_equal_approx(_pc.get_stamina(), 32.5) and not _pc._chieftain_combat.active(),
 		"Warm v5 load restores stamina and releases the arm")
+	_check(_arm_appearance() == look, "Warm load restores creator arm proportions, skin and attire")
 	_unmount()
 	await process_frame
 	_mount()
 	await process_frame
 	_check(_state.load_game(SLOT) and is_equal_approx(_pc.get_stamina(), 32.5) and not _pc._chieftain_combat.active(),
 		"Cold v5 load restores the same stamina from disk")
+	_check(_arm_appearance() == look, "Cold load restores creator arm proportions, skin and attire")
 	DirAccess.remove_absolute(SLOT)
+	if "--capture-31a" in OS.get_cmdline_user_args():
+		await _capture_restored_grips()
+
+
+func _capture_restored_grips() -> void:
+	var out := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out-dir="):
+			out = arg.trim_prefix("--out-dir=")
+	if out.is_empty():
+		_check(false, "Provide --out-dir for restored grip views")
+		return
+	_leader = _state.get_faction_leader(0)
+	_refresh()
+	_leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "WOOD_SHIELD"})
+	_spawn(0, _site + Vector3(-0.3, 0.0, -1.95))
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	for fp in [true, false]:
+		_pc.set_first_person(fp)
+		_pc.third_person_combat_look = not fp
+		_pc._update_camera(0.0)
+		if not fp:
+			observer.current = true
+			observer.global_position = _site + Vector3(2.45, 1.40, -1.65)
+			observer.look_at(_site + Vector3(0, 1.23, -0.60))
+		await _steps(12)
+		_mouse(MOUSE_BUTTON_RIGHT, true)
+		_mouse(MOUSE_BUTTON_LEFT, true)
+		await _steps(10)
+		await RenderingServer.frame_post_draw
+		var name := "grip-fp.png" if fp else "grip-side.png"
+		var saved := root.get_texture().get_image().save_png(out.path_join(name))
+		_check(saved == OK and _pc._chieftain_combat.solid.any_active(), "Cold load grip capture " + name)
+		_mouse(MOUSE_BUTTON_LEFT, false)
+		_mouse(MOUSE_BUTTON_RIGHT, false)
+		await _steps(20)
+	_pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()

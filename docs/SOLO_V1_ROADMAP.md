@@ -81,6 +81,9 @@ New IDs start at **28**, so nothing collides with Jobs 1–27, 7a, 7b, 15a or 15
 - **Files it owns:** `world_sites.gd`, `world_generator.gd`, `world_spawners.gd` (the raider placement), `valley_layout`.
 
 ### Job 31 (P2): first-person hands, arms and weapons
+
+**31A · 19 Dec 2026 · [First-person arms and recovery](reviews/JOB_31A_REVIEW.md) is approved.** This includes the hand and fist shapes, club, cleaver and knife swings, and palms-down spear sweeps and thrusts. The on-foot pilot uses procedural arm geometry and the creator rig's skin and clothing palette. Weapon model replacement, the Weapon Bench and helmet art remain separate. A10 is still outstanding.
+
 - **Goal:** fists, Stone Spear and shield read correctly in first person: matched grips, contact that lines up with the visible hit, no clipping into cave walls, and matching third-person poses.
 - **Now (parallel, standalone):** the art agent prototypes hand, forearm, spear and shield meshes and grip sockets in a preview project **[P]**. No repo edits.
 - **K1f review follow-up (18 Dec).** Integrate the new arms and grips with held physical melee in `first_person_viewmodel.gd` and the third-person rig.

@@ -926,6 +926,10 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 				unit._skinned_trial.pose_solid_melee(c_combat)
 			elif c_combat != null and c_combat.held != null:
 				unit._skinned_trial.pose_held_melee(c_combat)
+			if c_combat != null:
+				unit._skinned_trial.recover_melee_arms(c_combat.solid, delta,
+					unit._mounted or unit.airborne or unit.knocked_down or unit.is_staggered()
+					or pc_node.held_shot.active() or pc_node._javelin_time > 0.0 or pc_node._dash_timer > 0.0)
 	if has_tier_a and unit.is_player_controlled and not unit.knocked_down:
 		unit._physical_body.capture_targets(unit._skinned_trial._skeleton)
 

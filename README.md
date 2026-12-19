@@ -37,6 +37,7 @@ From **Start → Custom Battle**, set a shared budget (600 by default, up to 3,0
 | Camera Orbit / Zoom | Right-drag with the settlement cursor, or scroll to zoom in either view. |
 | First-Person POV Toggle | `Z` or the HUD POV button. Scroll up at close zoom to enter and scroll down to exit. |
 | Physical melee | In mouse look, hold left mouse or `U` for the left arm and right mouse or `O` for the weapon arm. Move to swing. Hold `T`, pull back and push forward to thrust. Release to stop. |
+| Bare fists | Hold left or right mouse to raise that fist. Push the mouse forward to jab, pull back to retract, or draw outward and sweep across to hook. Release to lower the hand. |
 | Grip and block | Move an arm, shield or weapon into the blow. Hold both buttons with a free offhand for a heavy haft. On a long spear, pull all the way back while holding thrust to shorten your grip. Release thrust to regain reach. |
 | Weapon Bench | Craft spears, clubs, paired knives or cleavers. Hover over Craft for length, mass and grip. Equip from the Armory. Each mouse button controls one knife. Drive a point forward to stab or sweep edge-first to slash. A flat blade or a sideways spear deals reduced blunt damage. |
 | Grab / Kick / Inspect | Hold `Q` to grab with the left hand. Hold `E` to grab with the right when no interaction is offered. `X` kicks. `I` inspects. |

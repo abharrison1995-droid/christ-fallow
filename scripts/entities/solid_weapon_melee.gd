@@ -39,6 +39,9 @@ const WALL_NORMAL_Y := 0.65
 var arm_active: Array[bool] = [false, false]
 var thrust_held := false
 var two_handed := false
+## A two-button release can span physics ticks. The remaining hand keeps
+## its independent contact state, but has not yet requested a solo motion.
+var separating_grip := false
 var offhand_free := true
 var weapon_id := "UNARMED"
 
@@ -179,12 +182,18 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 	arm_active[side] = pressed
 	var spec := WeaponGeometry.spec_for(weapon_id)
 	two_handed = arm_active[0] and arm_active[1] and offhand_free and bool(spec["supports_two_hand"])
-	if was_joined and not two_handed:
+	separating_grip = was_joined and not two_handed
+	if separating_grip:
 		# A hand changing grip is a placement, never an impact.
 		world_ready[1 - side] = false
 	if pressed:
 		_reset_stroke(side)
 		world_ready[side] = false
+		if weapon_id == "UNARMED" and not thrust_held:
+			# A fresh hold raises this hand even after a fully extended punch.
+			aim_yaw[side] = 0.10 if side == 1 else -0.10
+			aim_pitch[side] = 0.04
+			thrust_depth[side] = 0.0
 		if two_handed:
 			# Align left hand with right arm's aim when taking the two-hand haft grip.
 			aim_yaw[0] = aim_yaw[1]
@@ -215,6 +224,7 @@ func set_thrust(pressed: bool) -> void:
 
 
 func release_all() -> void:
+	separating_grip = false
 	grip_slide = 0.0
 	arm_active[0] = false
 	arm_active[1] = false
@@ -257,8 +267,9 @@ func _reset_stroke(side: int) -> void:
 
 ## Camera-frame mouse input: +X moves striking point right on screen, -Y moves it up (or forward during thrust).
 func drag(relative: Vector2) -> void:
-	if not any_active():
+	if not any_active() or relative.is_zero_approx():
 		return
+	separating_grip = false
 	var spec := WeaponGeometry.spec_for(weapon_id)
 	var depth_max := float(spec["thrust_depth_m"])
 	var sides: Array[int] = []
@@ -273,6 +284,14 @@ func drag(relative: Vector2) -> void:
 			aim_yaw[s] = clampf(aim_yaw[s] + relative.x * THRUST_YAW_SENS, -THRUST_YAW_LIMIT, THRUST_YAW_LIMIT)
 			# Pushing mouse forward (relative.y < 0) thrusts the spear forward along the shaft line.
 			thrust_depth[s] = clampf(thrust_depth[s] - relative.y * THRUST_DEPTH_SENS, -0.24, depth_max)
+		elif weapon_id == "UNARMED":
+			# Push to jab, pull to retract. A cross-body drag reaches through
+			# the hook. These are motor targets, never direct hit velocity.
+			var inward := -relative.x if s == 1 else relative.x
+			var travel := -relative.y * 0.0016 + inward * 0.00096
+			thrust_depth[s] = clampf(thrust_depth[s] + travel, -0.065, depth_max)
+			aim_yaw[s] = clampf(aim_yaw[s] + relative.x * 0.0038, -1.12, 1.12)
+			aim_pitch[s] = clampf(aim_pitch[s] - relative.y * 0.0010, -0.62, 0.72)
 		else:
 			aim_yaw[s] = clampf(aim_yaw[s] + relative.x * MOUSE_YAW_SENS, -YAW_LIMIT, YAW_LIMIT)
 			aim_pitch[s] = clampf(aim_pitch[s] - relative.y * MOUSE_PITCH_SENS, PITCH_MIN, PITCH_MAX)
@@ -474,7 +493,10 @@ func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch
 		if thrust_held:
 			hand_goal = base_hand + Vector3(yaw * 0.24, pitch * 0.20, -0.06) + dir * (0.12 + depth)
 		elif is_fist:
-			hand_goal = base_hand + dir * (reach_fp + depth * 0.65)
+			var drive := clampf(depth / float(spec["thrust_depth_m"]), 0.0, 1.0)
+			var reach := lerpf(0.265, reach_fp, drive) + minf(depth, 0.0) * 0.50
+			hand_goal = base_hand + dir * reach
+			hand_goal += Vector3(-sign_x * drive * 0.055, (1.0 - drive) * 0.060, 0)
 		else:
 			var lateral := sin(yaw) * 0.26
 			var vertical := sin(pitch) * 0.22
@@ -499,7 +521,9 @@ func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch
 		hand_goal_tp = center_shift + dir * ext
 		tip_goal_tp = hand_goal_tp + dir * tip_ahead
 	elif is_fist:
-		hand_goal_tp = dir * clampf(arm_reach * 0.92 + depth * 0.45, 0.20, arm_reach)
+		var drive := clampf(depth / float(spec["thrust_depth_m"]), 0.0, 1.0)
+		hand_goal_tp = dir * (lerpf(0.24, arm_reach, drive) + minf(depth, 0.0))
+		hand_goal_tp.y += (1.0 - drive) * 0.06
 		tip_goal_tp = hand_goal_tp + dir * tip_ahead
 	else:
 		# Two-hand grip brings the rear right hand close to the chest/hip so Hand.L reaches the forward
@@ -630,7 +654,9 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	if not wall_hit.is_empty():
 		var stop_pt: Vector3 = wall_hit["position"]
 		var stop_n: Vector3 = wall_hit["normal"]
-		if stop_n.dot(prev_tip - stop_pt) < 0.0:
+		# A newly raised weapon may start beyond the rock. The wielder's
+		# anchor is on the playable side even when the previous tip isn't.
+		if stop_n.dot(origin - stop_pt) < 0.0:
 			stop_n = -stop_n
 		var clamped_tip := stop_pt + stop_n * (head_radius * 0.55 + SURFACE_CLEARANCE)
 		var clamped_dir := (clamped_tip - next_grip).normalized()

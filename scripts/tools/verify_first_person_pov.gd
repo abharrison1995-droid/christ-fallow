@@ -214,8 +214,12 @@ func _run() -> void:
 	root.push_input(flick, true)
 	await physics_frames(10)
 	check(fists._left_pivot.position.z < fists._REST_LEFT_POS.z - 0.07
+		and not pc._chieftain_combat.solid.is_arm_active(1) and fists._returning(),
+		"A left directional punch stays live as the released right fist recovers")
+	await physics_frames(9)
+	check(fists._left_pivot.position.z < fists._REST_LEFT_POS.z - 0.07
 		and is_equal_approx(float(fists._right_pivot.position.z), float(fists._REST_RIGHT_POS.z)),
-		"A left directional punch extends the left fist")
+		"The right fist returns to rest independently of the left punch")
 	check(_arms_attached(fists), "The extended punch keeps the upper arm joined at the elbow")
 	await screenshot("fp_00b_fist_punch_pov")
 	Stroke.arm(self, false, MOUSE_BUTTON_LEFT)
@@ -752,7 +756,9 @@ func _verify_idle_and_succession(pc: Node, hud: Control, fc0: Node, origin: Vect
 	await physics_frames(10)
 	prefs.set_value("reduced_motion", true)
 	await physics_frames(2)
-	check(vm._right_pivot.position.is_equal_approx(vm._REST_RIGHT_POS), "Re-enabling Reduced Motion clears the previous idle sway")
+	check(vm._paired_spear and vm._right_pivot.position.is_equal_approx(vm.SPEAR_READY)
+		and vm._look_sway_pos.is_zero_approx() and vm._look_sway_rot.is_zero_approx(),
+		"Re-enabling Reduced Motion restores the two-handed spear pose and clears the previous idle sway")
 	prefs.set_value("reduced_motion", false)
 
 	var slope := StaticBody3D.new()

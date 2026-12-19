@@ -170,6 +170,10 @@ var _extra_gear: Dictionary = {}
 var _force_obsidian_weapon: bool = false
 ## The tribal attire this rig wears, or "" when it wears its own clothes.
 var _attire: String = ""
+# Preserve the leader's unmerged material colour for the camera-space arms.
+var arm_skin := Color.TRANSPARENT
+var _release_rotations := [{}, {}]
+var _return_age := [0.0, 0.0]
 ## The unit's own skin tone and face preset (C2, Job 13) as UnitLook.key() names them, or "" for the lineage look.
 var look_key: String = ""
 
@@ -567,6 +571,18 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	if class_key != GameData.FLINTMASK_SCOUT:
 		look_key = UnitLook.key(skin_tone, face_preset)
 		palette.merge(UnitLook.palette_for(model, skin_tone, face_preset), true)
+	if class_key == "LEADER":
+		arm_skin = Color.TRANSPARENT
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			if part.mesh == null:
+				continue
+			for i in part.mesh.get_surface_count():
+				var source := part.mesh.surface_get_material(i) as StandardMaterial3D
+				if source != null and UnitLook.is_skin_material(source.resource_name) and not source.resource_name.ends_with("Shade"):
+					arm_skin = palette.get(source.resource_name, source.albedo_color)
+					break
+			if arm_skin.a > 0.0:
+				break
 	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true,
 		palette, "%s:%s:%s" % [uniform_approach, attire, look_key])
 
@@ -768,6 +784,8 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 	var materials_dirty := false
 
 	if weapon_id != "__KEEP__":
+		for rotations: Dictionary in _release_rotations:
+			rotations.clear()
 		_force_obsidian_weapon = (weapon_id == "OBSIDIAN_CLEAVER")
 		var unequip := weapon_id.is_empty() or weapon_id == "UNARMED"
 		if weapon_id != _equipped_weapon_id:
@@ -1031,6 +1049,29 @@ func pose_solid_melee(combat: RefCounted) -> void:
 			if shaft.is_normalized():
 				_point_carry_bone(wrist_l, _melee_shaft[1] - _melee_shaft[0], shaft)
 		_skeleton.force_update_all_bone_transforms()
+
+
+## Ease the three local joint targets per released arm before the body motor
+## captures them. Animation keeps running underneath, including while walking.
+func recover_melee_arms(solid, delta: float, cancel: bool) -> void:
+	for side in 2:
+		var rotations: Dictionary = _release_rotations[side]
+		if cancel or _skeleton == null or solid == null:
+			rotations.clear()
+		elif solid.is_arm_active(side):
+			_return_age[side] = 0.0
+			var suffix := ".L" if side == 0 else ".R"
+			for joint in ["UpperArm", "LowerArm", "Hand"]:
+				var bone := _skeleton.find_bone(joint + suffix)
+				rotations[bone] = _skeleton.get_bone_pose_rotation(bone)
+		elif not rotations.is_empty():
+			_return_age[side] += delta
+			var t := smoothstep(0.0, 0.28, _return_age[side])
+			for bone: int in rotations:
+				var start: Quaternion = rotations[bone]
+				_skeleton.set_bone_pose_rotation(bone, start.slerp(_skeleton.get_bone_pose_rotation(bone), t))
+			if t >= 1.0:
+				rotations.clear()
 
 
 func sync_solid_weapon_scale(enabled: bool, left_haft := false, slide := 0.0) -> void:

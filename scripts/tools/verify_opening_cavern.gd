@@ -505,6 +505,12 @@ func _campaign_refuse_brok() -> void:
 	_check(cavern.left_cave and cavern.refused and cavern._rubble.visible and not state.is_world_held()
 		and cavern.follower_unit() == null and state.get_faction_units(0).size() == 1 and remembered,
 		"Leaving Brok seals the cave, runs the clock, and records the choice without granting a follower")
+	# Emergence refreshes the card immediately. The objective banner belongs
+	# to the top bar, whose 0.35 s refresh may land after the first six ticks.
+	for tick in range(ceili(Engine.physics_ticks_per_second * 0.35) + 1):
+		if hud._objective_label.text.contains("Found your own place"):
+			break
+		await physics_frame
 	_check(hud._tutorial_progress.text.contains("– Brok stayed behind")
 		and hud._objective_label.text.contains("Found your own place")
 		and AwakeningGuide.follower_goal_text(state) == "Win your first follower",
