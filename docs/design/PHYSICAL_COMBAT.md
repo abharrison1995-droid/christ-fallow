@@ -7,6 +7,43 @@
 
 Held melee is how the Chieftain fights. The mouse drives the weapon, which stops on bodies, shields, rock and walls instead of passing through, and hits as hard as it was swung. Every body is fully physical: a hit staggers, twists, knocks back or knocks down at the joint it lands on, and the Chieftain's own body reacts the same way to enemy hits. NPCs, both enemies and the Chieftain's own people, may keep authored attacks with readable windups.
 
+## Combat north star: Half Sword-style physical attacks (owner, 19 Dec)
+
+**Read this before any combat change.** The owner said on 19 Dec that recent combat stages lost this thread. Fists and weapons still don't feel like Half Sword.
+
+The owner wants the mechanics of Half Sword's physical melee. This is about how the controls and physics behave, never its content, look or name.
+- Hold a mouse button and fling the mouse forward, back or across, and the physics throws the punch or swing.
+- The fist or weapon follows the path the mouse draws, builds real speed, and carries on by its own momentum after the mouse stops. Only the arm's reach, a body, a guard or the world stops it.
+- The whole body goes into the blow: the chest twists, the body leans, and a step forward adds to it.
+- A slow move is a placement or a guard. A fast fling is a hard hit, and the force comes from the speed the hand really reached.
+- Heavy weapons lag behind the hand and follow through. Light ones snap.
+
+**Why K1b–K1i and 31A don't feel like that yet** (code review, 19 Dec):
+1. `solid_weapon_melee.gd` places the hand by script. It moves an aim point around a fixed sphere and steps the hand toward it under per-weapon speed and acceleration caps (`arm_speed_cap`, `hand_speed_cap`, `accel_rate`). Hit force is computed from that scripted speed. The physical body follows the hand, but it doesn't create the motion.
+2. The hand brakes before it arrives: its speed is set to distance × 18, so it always slows near the mouse target and never follows through.
+3. Fists have no room to speed up. A jab travels 22 cm (`thrust_depth_m`) and needs about 140 px of mouse, and at 46 m/s² the fist peaks near 3 m/s. A real punch, and Half Sword's, is 7–10 m/s.
+4. The body takes no part: the shoulder frame is fixed, and the chest, hips and legs don't twist, lean or shift weight into the blow.
+
+**Rules for every combat agent from now on:**
+- Judge each change against this section, not only against its own stage's checks. Say in the review how it moves combat toward the north star, or why it can't.
+- Don't add more scripted speed caps, braking or authored arcs to the player's strike. Any motion limits come from muscle strength, mass and joints.
+- Keep the owner's 16 Dec rule: the mouse sets the hand's target and muscle strength decides how fast it gets there. The mouse doesn't push the hand with a force. Fast mouse motion moves the target fast, and the hand chases it with strength-limited force and no braking.
+- Keep held melee only: the camera stays still while an arm is held, LMB is the left arm and RMB the right, Q and E grab, and the thrust key stays.
+
+**The planned stage: K1j, physical arm drive.** Fists first, then weapons, behind a switch (like K0) with matched old-and-new clips and a launcher so the owner can try it. [COMBAT_K1_31A_PLAN.md](../reviews/COMBAT_K1_31A_PLAN.md) puts it after the broken suites are fixed.
+- The mouse moves a hand target through a large reach space around the shoulder; mouse speed becomes target speed.
+- The hand (and later the held weapon) is a physics body chasing that target. It's driven by Jolt motors under a force limit set by strength, stamina and level, with no braking, so it overshoots by its own momentum. Raising script gains made light limbs blow apart in K1c; use the motors.
+- The chest motor twists and leans toward the hand, and walking forward adds speed.
+- Damage, stagger and knockdown use the hand's or weapon's real speed at contact.
+- Weapon mass and length set lag and follow-through, which replaces most of the per-weapon speed table.
+- **Acceptance, measured in a verifier:**
+  - a fast fling reaches at least 7 m/s fist speed;
+  - the fist doesn't slow before contact;
+  - after the mouse stops, the hand keeps travelling until reach, a body or a guard stops it;
+  - chest twist adds measurable speed;
+  - a slow drag stays below the damaging strength band;
+  - no blow-ups or joint stretch.
+
 ## Owner answers, 15 Dec
 
 1. **Engine:** move to Godot 4.8 as soon as possible, before K1. That move is Job 37.
