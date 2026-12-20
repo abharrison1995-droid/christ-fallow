@@ -1,6 +1,49 @@
-# Job 27 K1j · Physical fists, spears and clubs
+# Job 27 K1j · Physical hand and weapon drive
 
-## Spear and club playtest
+## Knives, cleavers and thrust · owner playtest
+
+The opt-in `--k1j` path now covers all 22 melee assemblies. Try one session at a time. Add `-Legacy` to repeat a lane on the default drive.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play_k1j.ps1 -Weapon FLINT_DIRK
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play_k1j.ps1 -Weapon OBSIDIAN_CLEAVER
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play_k1j.ps1 -Weapon DEEP_SHIV -ThrustLane
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play_k1j.ps1 -Weapon GREAT_SPEAR -ThrustLane
+```
+
+Use LMB and RMB independently on paired knives. Hold both for the two-hand cleaver or Great Spear. Hold T or R3 and push forward to thrust. Pull back fully on a two-hand long spear for the shorter grip. Release T or R3 and keep swinging. Z changes view. `-ThrustLane` changes partner spacing only.
+
+**Combat north star.** A fling moves the hand target and the chest turns and leans with the reach. The same Jolt bodies carry the swing into the thrust. T changes the target and the direction of mouse travel that controls extension. A full long-spear draw changes the grip joint’s purchase along the moving rod. Each blade uses its physical orientation and velocity at the struck point to distinguish a cut, flat hit and stab. Short blades use a shorter wrist lever. No scripted strike speed cap, arrival braking or attack arc was added.
+
+### Matched captures
+
+I reviewed the sheets in `scratch/k1jb/`. `K1j-blades.mp4` shows 31A on the left and K1j on the right at real time and quarter speed. `blades.jpg` pairs the two K1j views with an adult tribesman. Each pair uses the same spacing and input. Swings use a 55 px wind-up and two drags of (−103, 12) px. Thrusts hold T and use two forward drags of 78 px.
+
+| Recorded move | Third-person contact (m/s) | First-person contact (m/s) | K1j landing |
+|---|---:|---:|---|
+| Flint Dirk | 4.39 | 6.07 | Slash |
+| Obsidian Cleaver | 4.85 | 8.44 | Slash |
+| Deep Shiv | 4.74 | 4.83 | Stab |
+| Stone Spear | 2.36 | 3.13 | Stab |
+| Great Spear | 2.95 | 2.73 | Stab |
+
+All ten K1j takes registered one hit after the drag. In both views the original drive registered the dirk and cleaver during the wind-up. The Stone Spear landed light stabs in both views. The Great Spear landed brisk stabs. The rear hand on the long spear can move below the camera while chambering. The owner deferred the spear grip appearance and Dino Tooth head silhouette. No weapon meshes changed.
+
+### Blade and thrust verification
+
+Run `verify_physical_combat.gd` using the runner command under the spear and club recordings below. Substitute `--k1j-blades-only` for the checks and `--movie-k1j-blades` for the movie with a new AVI under `scratch/k1jb/`.
+
+- `k1jb-p5` passed 114 checks. All 11 knife and cleaver swings carried past the mouse target. All 22 assemblies thrust with the same body. The rendered first-person point and grip errors rounded to 0.0000 m in the free trials. Deep Shiv, Obsidian Cleaver and Stone Spear stopped on real Waking Hollow rock with zero measured penetration on the camera rays.
+- The paired-knife check followed LMB, RMB, staggered release and the hotkey swap. Rebinding thrust to U puts the left arm on T. Pressing U preserved the weapon velocity and changed the optional reticle to the thrust colour. Releasing U restored white. The Great Spear kept its short grip through the push with T and R3 and returned to full reach on release. Forward travel measured 0.500 m in both trials.
+- `k1jb-film1` passed 20 checks. The footage uses the same gameplay code as the focused run. Subsequent verifier edits added wall coverage and the launcher spacing option.
+
+### Regression results for blades and thrust
+
+The 19 default cases in the regression table below all passed with prefix `k1jb-`. The earlier K1j fist and spear/club checks passed too (`fists` 26, `haft` 87). First-person POV covered the HUD button and Z. The three phase 2 suites passed 194, 45 and 30 checks. I checked exit 0, the suite pass line and zero `FAIL `, `SCRIPT ERROR` or `Parse Error` lines across console and stderr for each accepted run. Existing material warmup and shutdown messages remain.
+
+The initial `k1jb-pov` run failed the combined default fist assertion for a still-extended left punch and a recovered right hand at tick 19. It passed unchanged on both `k1jb-pov2` and `k1jb-pov3`. The first failure did not identify which hand missed the expected position. Its cause remains unresolved.
+
+## Approved spear and club playtest
 
 Run one session at a time from the project root. Try the same input with and without `-Legacy`.
 
@@ -11,7 +54,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play_k1j.ps1 -Weapon
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play_k1j.ps1 -Weapon WAR_CLUB -Legacy
 ```
 
-Hold RMB, draw to the right slowly, then fling across the partner and keep holding. Try both buttons on the long spear or heavy club, then release one at a time. Z changes the view. The launcher names the drive and weapon in the sparring HUD. All five spears and six clubs use this path with `--k1j`. The default game, knives, cleavers and T thrust retain their existing drives.
+Hold RMB, draw to the right slowly, then fling across the partner and keep holding. Try both buttons on the long spear or heavy club, then release one at a time. Z changes the view. The launcher names the drive and weapon in the sparring HUD. All five spears and six clubs use this path with `--k1j`. At this checkpoint the default game, knives, cleavers and T thrust retained their existing drives.
 
 **Combat north star.** The mouse moves a goal relative to the live shoulder and turns the chest. The fist motor pulls a hand mass and an angular motor turns the pinned weapon. Both draw on the Chieftain’s strength, including stamina and level. The two-hand target accounts for the support arm’s reach. Jolt uses the assembled head and shaft masses and length to calculate the swing response. Passive damping stays constant throughout the swing. There is no arrival-speed rule or authored swing path.
 

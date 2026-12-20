@@ -36,8 +36,10 @@ var before_arms := "--before-31a" in OS.get_cmdline_user_args()
 var movie_arms := "--movie-31a" in OS.get_cmdline_user_args()
 var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
-var play_fists := playing and ("--k1j" in OS.get_cmdline_user_args() or "--legacy-fists" in OS.get_cmdline_user_args())
+var play_k1j := playing and ("--k1j" in OS.get_cmdline_user_args() or "--legacy-fists" in OS.get_cmdline_user_args())
 var movie_k1j := "--movie-k1j" in OS.get_cmdline_user_args()
+var blade_tests := "--k1j-blades-only" in OS.get_cmdline_user_args()
+var blade_movie := "--movie-k1j-blades" in OS.get_cmdline_user_args()
 var haft_tests := "--k1j-weapons-only" in OS.get_cmdline_user_args()
 var haft_movie := "--movie-k1j-weapons" in OS.get_cmdline_user_args()
 var only_k1j := "--k1j-only" in OS.get_cmdline_user_args()
@@ -114,7 +116,7 @@ func _run() -> void:
 	target = state.faction_controllers[1].spawn_colonist(site + Vector3.FORWARD * 1.45, Data.Lineage.CRAG_BORN, Data.Gender.MALE, Data.Role.WARRIOR)
 	target.set_physics_process(false)
 	physics_frame.connect(_tick_target)
-	target.equip_loadout("UNARMED" if play_fists or movie_k1j or haft_movie or haft_tests else "STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
+	target.equip_loadout("UNARMED" if play_k1j or movie_k1j or haft_movie or haft_tests or blade_tests or blade_movie else "STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
 
 	for other in state.spatial_index.query_units_in_radius(site, 50.0):
 		if other != leader and other != target:
@@ -134,19 +136,25 @@ func _run() -> void:
 	legend.add_theme_color_override("font_outline_color", Color("1d140c"))
 	legend.position = Vector2(22, 54)
 
-	_reset_lane("UNARMED" if play_fists or movie_k1j or haft_movie or haft_tests else "STONE_SPEAR", false, 1.48)
+	_reset_lane("UNARMED" if play_k1j or movie_k1j or haft_movie or haft_tests or blade_tests or blade_movie else "STONE_SPEAR", false, 1.48)
 	await _steps(12)
 
-	if play_fists:
+	if play_k1j:
 		var loadout := "UNARMED"
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--k1j-weapon="):
 				loadout = arg.get_slice("=", 1)
 		var gap := 0.69 if loadout == "UNARMED" else _haft_gap(loadout)
+		if loadout != "UNARMED" and "--thrust-lane" in OS.get_cmdline_user_args():
+			gap = _thrust_gap(WeaponGeometry.spec_for(loadout))
 		_reset_lane(loadout, false, gap)
 		var mode := "K1j" if "--k1j" in OS.get_cmdline_user_args() else "31A"
 		if loadout != "UNARMED":
-			legend.text = mode + "   ·   " + loadout + "   ·   Hold RMB and fling   ·   Both for two hands   ·   T thrust   ·   Z view   ·   J look"
+			var spec := WeaponGeometry.spec_for(loadout)
+			var controls := "LMB / RMB separate knives" if spec.frame == "FLINT_DIRK" else "Hold RMB and fling"
+			if spec.supports_two_hand:
+				controls += "   ·   Both for two hands"
+			legend.text = mode + "   ·   " + loadout + "   ·   " + controls + "   ·   Hold T and push to thrust   ·   Z view   ·   J look"
 			return
 		legend.text = mode + "   ·   LMB / RMB hold   ·   Push to punch, pull back to chamber   ·   Z view   ·   J look"
 		return
@@ -154,7 +162,9 @@ func _run() -> void:
 		legend.text = "K1e · LMB Left · RMB Right · T Thrust · Q/E Grab · X Kick · Z POV · J Look"
 		return
 
-	if haft_tests or haft_movie:
+	if blade_tests or blade_movie:
+		await _verify_blades()
+	elif haft_tests or haft_movie:
 		await _verify_hafts()
 	elif only_k1j or movie_k1j:
 		await _verify_k1j()
@@ -210,13 +220,236 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not haft_tests and not haft_movie and not only_k1j and not movie_k1j and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not blade_tests and not blade_movie and not haft_tests and not haft_movie and not only_k1j and not movie_k1j and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
 	else:
 		push_error("PHYSICAL COMBAT VERIFICATION FAILED (%d/%d)" % [failures, checks])
 	quit(0 if failures == 0 else 1)
+
+
+func _verify_blades() -> void:
+	if blade_tests:
+		pc.k1j_enabled = true
+		await _blade_controls()
+		await _blade_free_swings()
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	if blade_movie:
+		hud.hide()
+		legend.hide()
+	for move in ["FLINT_DIRK", "OBSIDIAN_CLEAVER", "DEEP_SHIV", "STONE_SPEAR", "GREAT_SPEAR"]:
+		var thrust: bool = move in ["DEEP_SHIV", "STONE_SPEAR", "GREAT_SPEAR"]
+		for fp in [false, true]:
+			if blade_movie:
+				await _blade_take(move, thrust, fp, false, observer)
+			await _blade_take(move, thrust, fp, true, observer)
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()
+	if blade_tests:
+		await _weapon_walls(true)
+
+
+func _blade_controls() -> void:
+	# Two independent wrists. Grab the other knife during the cut, then
+	# let the right go. Neither button may respawn the opposite mass.
+	_reset_lane("FLINT_DIRK", true, 4.0)
+	await _steps(20)
+	prefs.set_value("combat_aim_reticle", true)
+	_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	await _steps(10)
+	var solid: RefCounted = combat.solid
+	var left: RefCounted = solid.left_knife
+	_check(left != null and solid.main_haft == null, "LMB raises only the left knife")
+	_mouse_move(80, 0)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	await _steps(4)
+	var right: RefCounted = solid.main_haft
+	_check(solid.left_knife == left and right.weapon != left.weapon and not solid.two_handed, "Pair has two independent weapons")
+	_mouse_move(-85, 5)
+	await _steps(7)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, false)
+	await _steps(3)
+	_check(solid.haft == left and solid.main_haft == null and solid.world_ready[0], "Right release leaves the left knife in motion")
+	_mouse_btn(MOUSE_BUTTON_LEFT, false)
+	# U is normally the left arm. Binding thrust to U swaps T onto that arm.
+	var swapped: String = prefs.set_keybind("thrust", KEY_U)
+	_key(KEY_T, true)
+	await _steps(4)
+	left = solid.left_knife
+	_check(swapped == "arm_left" and left != null and not solid.thrust_held, "T raises left knife after binding swap")
+	var velocity: Vector3 = left.weapon.linear_velocity
+	_key(KEY_U, true)
+	_check(solid.left_knife == left and left.thrust and left.weapon.linear_velocity == velocity, "U changes target without resetting momentum")
+	await _steps(5)
+	await process_frame
+	_check(hud._melee_aim_reticle.visible and hud._melee_aim_reticle.modulate.b < 0.9, "HUD shows the physical thrust target")
+	_key(KEY_U, false)
+	await _steps(4)
+	await process_frame
+	_check(not left.thrust and hud._melee_aim_reticle.modulate == Color.WHITE, "Release U returns to swing and white aim")
+	_key(KEY_T, false)
+	_check(solid.haft == null, "Swapped arm hotkey releases the knife")
+	_release_inputs()
+	prefs.set_keybind("thrust", KEY_T)
+	prefs.set_value("combat_aim_reticle", false)
+	for pad in [false, true]:
+		_reset_lane("GREAT_SPEAR", true, 4.0)
+		await _steps(16)
+		if pad:
+			_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+			_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+			_pad_button(JOY_BUTTON_RIGHT_STICK, true)
+			_axis(JOY_AXIS_RIGHT_Y, 1.0)
+		else:
+			_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+			_mouse_btn(MOUSE_BUTTON_LEFT, true)
+			_key(KEY_T, true)
+		solid = combat.solid
+		for i in 26:
+			if not pad:
+				_mouse_move(0, 16)
+			await physics_frame
+		var held: RefCounted = solid.haft
+		var label := "R3" if pad else "T"
+		_check(held != null and held.thrust and held.slide > 0.28 and solid.two_handed, label + " full draw shortens the grip")
+		if pad:
+			_axis(JOY_AXIS_RIGHT_Y, -1.0)
+		var before: Vector3 = solid.world_tip[1]
+		var error := 0.0
+		var travel := 0.0
+		for i in 18:
+			if not pad:
+				_mouse_move(0, -24)
+			await physics_frame
+			error = maxf(error, _blade_error(solid, 1))
+			travel = maxf(travel, before.z - solid.world_tip[1].z)
+		print("PURCHASE ", label, " travel ", travel, " render ", error)
+		_check(held.slide > 0.28 and travel > 0.12 and error < 0.01, label + " stab retains purchase and reaches forward")
+		if pad:
+			_axis(JOY_AXIS_RIGHT_Y, 0.0)
+			_pad_button(JOY_BUTTON_RIGHT_STICK, false)
+		else:
+			_key(KEY_T, false)
+		await _steps(14)
+		_check(solid.haft == held and held.slide == 0 and not held.thrust, label + " release keeps the same physical spear")
+		if pad:
+			_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+			_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+		_release_inputs()
+
+
+func _blade_error(solid, side: int) -> float:
+	var vm: Node3D = pc._fp_viewmodel
+	var gear: Node3D = vm._spear_mount if side == 1 else vm._offhand_mount
+	var pivot: Node3D = vm._right_pivot if side == 1 else vm._left_pivot
+	var error := pivot.global_position.distance_to(solid.world_grip[side])
+	error = maxf(error, gear.to_global(vm._weapon_pose.model_point).distance_to(solid.world_tip[side]))
+	if solid.two_handed:
+		error = maxf(error, vm._left_pivot.global_position.distance_to(solid.world_grip[0]))
+	return error
+
+
+func _blade_free_swings() -> void:
+	for id in WeaponGeometry.PARTS:
+		var spec := WeaponGeometry.spec_for(id)
+		if spec.frame == "BARBED_JAVELIN":
+			continue
+		_reset_lane(id, true, 4.0)
+		await _steps(14)
+		var pair: bool = spec.frame == "FLINT_DIRK"
+		var blade: bool = spec.edge != Vector3.ZERO
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		if pair or spec.requires_two_hand:
+			_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		var solid: RefCounted = combat.solid
+		await _steps(12)
+		var drive: RefCounted = solid.main_haft
+		var error := 0.0
+		var pin := 0.0
+		var peak := 0.0
+		var carry := 0.0
+		if blade:
+			_mouse_move(-145, 18)
+			for i in 32:
+				await physics_frame
+				peak = maxf(peak, solid.stroke_speed[1])
+				carry = maxf(carry, drive.yaw - solid.cur_yaw[1])
+				error = maxf(error, _blade_error(solid, 1))
+				pin = maxf(pin, drive.grip().distance_to(drive.hand.body.global_position))
+				if pair:
+					error = maxf(error, _blade_error(solid, 0))
+			_check(carry > 0.01 and peak > 2.0, id + " swing carries past the mouse target")
+		_key(KEY_T, true)
+		await _steps(45)
+		var start: Vector3 = solid.world_tip[1]
+		var travel := 0.0
+		var thrust_speed := 0.0
+		_mouse_move(0, -150)
+		for i in 22:
+			await physics_frame
+			travel = maxf(travel, start.z - solid.world_tip[1].z)
+			thrust_speed = maxf(thrust_speed, -solid.tip_vel_local[1].z)
+			pin = maxf(pin, drive.grip().distance_to(drive.hand.body.global_position))
+			error = maxf(error, _blade_error(solid, 1))
+			if pair:
+				error = maxf(error, _blade_error(solid, 0))
+		print("FREE ", id, " peak %.2f carry %.2f stab %.2f travel %.2f pin %.4f render %.4f" % [peak, carry, thrust_speed, travel, pin, error])
+		_check(solid.main_haft == drive and drive.thrust and travel > 0.12 and thrust_speed > 1.2, id + " thrust from the same live grip")
+		_check(error < 0.01 and pin < 0.03 and solid.hit_count == 0, id + " point and palm match the sweep with stable pin")
+		_release_inputs()
+		_check(solid.haft == null and drive.hand.body == null, id + " release drops both motors")
+
+
+func _thrust_gap(spec: Dictionary) -> float:
+	return float(spec.tip_ahead_m) + 0.54 - maxf(0.0, spec.second_grip_offset if spec.requires_two_hand else 0.0)
+
+
+func _blade_take(id: String, thrust: bool, fp: bool, modern: bool, observer: Camera3D) -> void:
+	var spec := WeaponGeometry.spec_for(id)
+	var name := "k1jb-%s%s-%s" % [id.to_lower(), "-fp" if fp else "", "new" if modern else "old"]
+	var gap := _thrust_gap(spec) if thrust else _haft_gap(id)
+	pc.k1j_enabled = modern
+	_reset_lane(id, fp, gap)
+	if fp:
+		pc.camera.current = true
+	else:
+		observer.current = true
+		observer.fov = 48.0
+		var centre := site + Vector3(0, 1.0, -gap * 0.5)
+		observer.global_position = centre + Vector3(3.05, 0.50, -0.59)
+		observer.look_at(centre)
+	await _steps(20)
+	if thrust:
+		_key(KEY_T, true)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	if spec.requires_two_hand:
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	var solid: RefCounted = combat.solid
+	await _steps(6)
+	await _clip_begin(name)
+	if not thrust:
+		_mouse_move(55, 0)
+	await _steps(30)
+	var early: int = solid.hit_count
+	var peak := 0.0
+	var travel := 0.0
+	var first: Vector3 = solid.world_tip[1]
+	for i in 36:
+		if i < 2:
+			_mouse_move(0 if thrust else -103, -78 if thrust else 12)
+		await physics_frame
+		peak = maxf(peak, solid.stroke_speed[1])
+		travel = maxf(travel, first.z - solid.world_tip[1].z)
+	print("BLADE ", name, " early %d hits %d peak %.2f contact %.2f %s %s travel %.2f" % [early, solid.hit_count, peak, solid.last_head_speed, solid.last_band_name, solid.last_landing, travel])
+	if modern:
+		_check(early == 0 and solid.hit_count == 1, name + " single hit after drag")
+		_check(solid.last_landing == ("STAB" if thrust else "SLASH") and solid.last_head_speed > 0 and solid.last_head_speed <= peak + 0.001, name + " point or edge at measured speed")
+	_release_inputs()
+	await _steps(25)
+	await _clip_end(name)
 
 
 func _verify_hafts() -> void:
@@ -317,23 +550,35 @@ func _haft_stops() -> void:
 	_check(combat.solid.stroke_speed[1] < 1.0, "Slow guard placement")
 	_key(KEY_T, true)
 	await _steps(2)
-	_check(combat.solid.haft == null and combat.solid.thrust_held, "T hands off to thrust")
+	_check(combat.solid.haft != null and combat.solid.haft.thrust and combat.solid.thrust_held, "T keeps the physical weapon")
 	_key(KEY_T, false)
 	await _steps(3)
 	_check(combat.solid.haft != null and combat.solid.hit_count == 0, "T release restores swing")
 	_release_inputs()
+	await _weapon_walls(false)
+
+
+func _weapon_walls(thrust: bool) -> void:
 	state.opening_cavern()._enter(leader, pc)
 	await _steps(8)
-	for id in ["GREAT_SPEAR", "WAR_CLUB"]:
-		var stand := Hollow.ORIGIN + Vector3(-1.60, Hollow.floor_y(Vector2(-1.60, 58.0)), 58.0)
+	var starts := {"DEEP_SHIV": -2.02, "OBSIDIAN_CLEAVER": -1.52, "STONE_SPEAR": -1.15} if thrust else {"GREAT_SPEAR": -1.6, "WAR_CLUB": -1.6}
+	for id in starts:
+		var x: float = starts[id]
+		var stand := Hollow.ORIGIN + Vector3(x, Hollow.floor_y(Vector2(x, 58.0)), 58.0)
 		_reset_lane(id, true, 4.0, "NONE", 1, 90.0, stand)
 		target.global_position = Hollow.ORIGIN + Vector3(1.5, Hollow.floor_y(Vector2(1.5, 58.0)), 58.0)
 		state.spatial_index.update_unit(target)
 		await _steps(12)
+		if thrust:
+			_key(KEY_T, true)
 		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
-		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		if WeaponGeometry.heavy_haft(id):
+			_mouse_btn(MOUSE_BUTTON_LEFT, true)
 		await _steps(10)
-		_mouse_move(-125, 20)
+		if thrust:
+			_mouse_move(0, -150)
+		else:
+			_mouse_move(-125, 20)
 		var depth := 0.0
 		var reach := 0.0
 		var cave: Node = state.opening_cavern()
@@ -558,7 +803,7 @@ func _tick_target() -> void:
 	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	# The paused warrior can receive fresh role gear from the settlement.
 	# Keep both comparison lanes bare-handed, including the visual mount.
-	if movie_k1j or play_fists or haft_movie or (haft_tests and target.get_equipped_offhand_id() == "NONE"):
+	if movie_k1j or play_k1j or haft_movie or blade_tests or blade_movie or (haft_tests and target.get_equipped_offhand_id() == "NONE"):
 		if target.get_equipped_weapon_id() != "UNARMED":
 			target.equip_loadout("UNARMED", "NONE", {"equipped_offhand_id": "NONE"})
 		target.Visuals._set_hand_mounts_visible(target, false)
@@ -608,7 +853,7 @@ func _reset_lane(weapon_id: String, first_person: bool, target_dist: float,
 	state.spatial_index.update_unit(leader)
 	Harness.steady_reaction_target(target, 3000.0)
 	target.armor = 0.0
-	target.equip_loadout("UNARMED" if play_fists or movie_k1j or haft_movie or haft_tests else "STONE_SPEAR", "NONE", {"equipped_offhand_id": target_offhand})
+	target.equip_loadout("UNARMED" if play_k1j or movie_k1j or haft_movie or haft_tests or blade_tests or blade_movie else "STONE_SPEAR", "NONE", {"equipped_offhand_id": target_offhand})
 	target._knockback_vel = Vector3.ZERO
 	target._stagger_remaining = 0.0
 	var fwd := Vector3(-sin(deg_to_rad(yaw_deg)), 0.0, -cos(deg_to_rad(yaw_deg)))

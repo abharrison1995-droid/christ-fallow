@@ -29,9 +29,9 @@ var start: Array[Transform3D] = []
 var active := [false, false]
 var elapsed := [RETURN, RETURN]
 var free_fist: ArrayMesh
-var live_mount := Transform3D.IDENTITY
+var live_mounts: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
 var live_spacing := 0.0
-var live_weight := 0.0
+var weights: Array[float] = [0.0, 0.0]
 
 
 func _init(vm, spec: Dictionary) -> void:
@@ -130,7 +130,7 @@ static func _fit_handle(gear: Node3D, frame: String, width: float) -> void:
 
 
 func reset() -> void:
-	live_weight = 0.0
+	weights.fill(0.0)
 	wall_stop = false
 	return_rate = 1.0
 	slide = 0.0
@@ -146,17 +146,20 @@ func returning() -> bool:
 
 func update(vm, solid, delta: float, right_idle: Vector3, left_idle: Vector3) -> void:
 	var is_live: bool = solid != null and solid.any_active()
-	if is_live and solid.haft != null and is_instance_valid(solid.haft.weapon) and solid.world_ready[solid.primary_side()]:
-		_live_haft(vm, solid)
+	if not pair and is_live and solid.haft != null and is_instance_valid(solid.haft.weapon) and solid.world_ready[solid.primary_side()]:
+		_live_haft(vm, solid, solid.primary_side())
 		return
-	if live_weight > 0.0:
-		live_weight = maxf(0.0, live_weight - delta / RETURN)
+	for side in 2:
+		weights[side] = maxf(0.0, weights[side] - delta / RETURN)
 	if spear:
 		_update_spear(vm, solid, delta, right_idle, left_idle)
 		return
 	var support: bool = heavy and vm._built_offhand_id == "NONE"
 	for side in 2:
 		if side == 0 and not pair:
+			continue
+		if pair and is_live and solid.is_arm_active(side) and solid.world_ready[side] and solid.drive_for(side) != null:
+			_live_haft(vm, solid, side)
 			continue
 		var driver := side
 		if support and is_live:
@@ -218,10 +221,10 @@ func update(vm, solid, delta: float, right_idle: Vector3, left_idle: Vector3) ->
 		if gear.get_parent() != pivot:
 			gear.reparent(pivot, false)
 		pivot.transform = current[side]
-		gear.transform = _mount(offset)
+		gear.transform = _mount(offset, side)
 		_seat(pivot, side, vm._girth)
 	if support:
-		vm._left_pivot.transform = current[1].translated_local(Vector3.UP * lerpf(spacing, live_spacing, live_weight))
+		vm._left_pivot.transform = current[1].translated_local(Vector3.UP * lerpf(spacing, live_spacing, weights[1]))
 		_seat(vm._left_pivot, 0, vm._girth)
 	elif free_fist != null:
 		var fist: MeshInstance3D = vm._left_pivot.get_meta("hand")
@@ -232,29 +235,40 @@ func update(vm, solid, delta: float, right_idle: Vector3, left_idle: Vector3) ->
 			vm._left_pivot.rotation_degrees = Vector3(24, -16, 12)
 
 
-func _mount(depth: float) -> Transform3D:
+func _mount(depth: float, side := 1) -> Transform3D:
 	var rest := Transform3D(Basis.IDENTITY * size, Vector3.DOWN * depth)
-	return rest.interpolate_with(live_mount, live_weight) if live_weight > 0.0 else rest
+	return rest.interpolate_with(live_mounts[side], weights[side]) if weights[side] > 0.0 else rest
 
 
 # Use the final camera transform, including head movement since the physics
 # tick. Keep the wrap width while fitting the model point to the swept tip.
-func _live_haft(vm, solid) -> void:
-	var side: int = solid.primary_side()
+func _live_haft(vm, solid, side: int) -> void:
+	var drive: RefCounted = solid.drive_for(side)
+	var palm_side := side if pair else 1
 	var grip: Vector3 = vm.to_local(solid.world_grip[side])
 	var span: Vector3 = vm.to_local(solid.world_tip[side]) - grip
-	var stance := ready[1].basis
-	current[1] = Transform3D(Basis(Quaternion(stance.y, span.normalized())) * stance, grip)
-	live_spacing = solid.haft.spacing
-	live_weight = 1.0
+	var stance := ready[palm_side].basis
+	var rotation := Basis(Quaternion(stance.y, span.normalized())) * stance
+	if drive.blade:
+		rotation = vm.global_basis.inverse() * drive.edge_basis
+	current[palm_side] = Transform3D(rotation, grip)
+	live_spacing = drive.spacing
+	weights[palm_side] = 1.0
 	# Some club heads sit off the handle axis. Turn about the palm so
 	# aligning the head never translates the handle out of the fingers.
 	var lateral := model_point.slide(Vector3.UP) * size
-	var along := sqrt(maxf(0.0, span.length_squared() - lateral.length_squared()))
+	var along := sqrt(maxf(0.0, span.length_squared() - lateral.length_squared())) + float(drive.slide)
 	var model := Basis.from_scale(Vector3(size, (along + offset) / model_point.y, size))
 	var turn := Basis(Quaternion((lateral + Vector3.UP * along).normalized(), Vector3.UP))
-	live_mount = Transform3D(turn * model, turn * Vector3.DOWN * offset)
-	active[1] = true
+	live_mounts[palm_side] = Transform3D(turn * model, turn * Vector3.DOWN * (offset + float(drive.slide)))
+	active[palm_side] = true
+	if pair:
+		var pivot: Node3D = vm._right_pivot if side == 1 else vm._left_pivot
+		var gear: Node3D = vm._spear_mount if side == 1 else vm._offhand_mount
+		pivot.transform = current[side]
+		gear.transform = live_mounts[side]
+		_seat(pivot, side, vm._girth)
+		return
 	spear_driver = side
 	slide = 0.0
 	wall_stop = wall_stop or solid.stroke_closed_rock[side]
@@ -377,11 +391,12 @@ func _place_spear(vm) -> void:
 	if vm._paired_spear:
 		var hand: MeshInstance3D = vm._left_pivot.get_meta("hand")
 		hand.mesh = vm._fist_meshes[-2]
-		vm._left_pivot.transform = current[1].translated_local(Vector3.UP * lerpf(spacing, live_spacing, live_weight))
+		vm._left_pivot.transform = current[1].translated_local(Vector3.UP * lerpf(spacing, live_spacing, weights[1]))
 		_seat(vm._left_pivot, 0, vm._girth)
 
 
 func _seat(pivot: Node3D, side: int, girth: float) -> void:
+	var live_weight := weights[side if pair else 1]
 	var rotation := pivot.basis * palm[side]
 	var target := Vector3(0.31 if side == 1 else -0.31, -0.37, -0.20)
 	if live_weight > 0.0:

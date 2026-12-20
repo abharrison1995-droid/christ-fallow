@@ -20,7 +20,11 @@ const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 
 const PhysicalFist = preload("res://scripts/entities/physical_fist.gd")
 const PhysicalHaft = preload("res://scripts/entities/physical_haft.gd")
-var haft: PhysicalHaft
+var main_haft: PhysicalHaft
+var left_knife: PhysicalHaft
+var haft: PhysicalHaft:
+	get:
+		return main_haft if main_haft != null else left_knife
 var k1j := false
 var twist_enabled := true
 var fists: Array[RefCounted] = [null, null]
@@ -205,6 +209,8 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 	if pressed:
 		_reset_stroke(side)
 		world_ready[side] = false
+		if haft != null and drive_for(side) != null:
+			thrust_depth[side] = drive_for(side).depth
 		if weapon_id == "UNARMED" and not thrust_held:
 			# A fresh hold raises this hand even after a fully extended punch.
 			aim_yaw[side] = 0.10 if side == 1 else -0.10
@@ -221,7 +227,7 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 		vel_depth[side] = 0.0
 		hand_vel_local[side] = Vector3.ZERO
 		tip_vel_local[side] = Vector3.ZERO
-		if haft != null and haft.driver == side:
+		if main_haft != null and main_haft.driver == side:
 			# Releasing the primary grip must not clear the shared stroke.
 			return
 		stroke_closed_rock[side] = false
@@ -234,6 +240,11 @@ func set_thrust(pressed: bool) -> void:
 		return
 	thrust_held = pressed
 	_update_haft(WeaponGeometry.spec_for(weapon_id))
+	if haft != null:
+		for s in 2:
+			if arm_active[s] and drive_for(s) != null:
+				thrust_depth[s] = drive_for(s).depth
+		return
 	if pressed:
 		# Snap onto a clean forward center thrust line and slightly chamber so pushing forward stabs cleanly.
 		for s in 2:
@@ -249,20 +260,48 @@ func _release_fist(side: int) -> void:
 		fists[side] = null
 
 
+func drive_for(side: int) -> PhysicalHaft:
+	return left_knife if side == 0 and left_knife != null else main_haft
+
+
 func _drop_haft() -> void:
-	if haft != null:
-		haft.release()
-		haft = null
+	if main_haft != null:
+		main_haft.release()
+		main_haft = null
 		world_ready.fill(false)
+	if left_knife != null:
+		left_knife.release()
+		left_knife = null
+		world_ready[0] = false
 
 
 func _update_haft(spec: Dictionary) -> void:
-	if not k1j or thrust_held or not any_active() or not PhysicalHaft.accepts(spec) or active_weapon_for_side(primary_side()) != weapon_id:
+	if not k1j or not any_active() or not PhysicalHaft.accepts(spec) or active_weapon_for_side(primary_side()) != weapon_id:
 		_drop_haft()
-	elif haft == null:
-		_clear_proxy()
-		haft = PhysicalHaft.new()
-		world_ready.fill(false)
+		return
+	var pair: bool = spec.frame == "FLINT_DIRK"
+	if pair and arm_active[0]:
+		if left_knife == null:
+			_clear_proxy()
+			left_knife = PhysicalHaft.new(0)
+			world_ready[0] = false
+		left_knife.set_thrust(thrust_held)
+	elif left_knife != null:
+		left_knife.release()
+		left_knife = null
+		world_ready[0] = false
+	if not pair or arm_active[1]:
+		if main_haft == null:
+			_clear_proxy()
+			main_haft = PhysicalHaft.new()
+			world_ready[1] = false
+			if not pair:
+				world_ready[0] = false
+		main_haft.set_thrust(thrust_held)
+	elif main_haft != null:
+		main_haft.release()
+		main_haft = null
+		world_ready[1] = false
 
 
 func release_all() -> void:
@@ -330,9 +369,11 @@ func drag(relative: Vector2) -> void:
 				sides.append(s)
 	for s in sides:
 		if haft != null and active_weapon_for_side(s) == weapon_id:
-			haft.drag(relative)
-			aim_yaw[s] = haft.yaw
-			aim_pitch[s] = haft.pitch
+			var drive := drive_for(s)
+			drive.drag(relative)
+			aim_yaw[s] = drive.yaw
+			aim_pitch[s] = drive.pitch
+			thrust_depth[s] = drive.depth
 			continue
 		if fists[s] != null:
 			fists[s].drag(relative, thrust_held)
@@ -516,7 +557,7 @@ func advance(p, c, delta: float) -> void:
 	else:
 		for s in sides_to_step:
 			if active_weapon_for_side(s) == weapon_id:
-				_step_haft(p, c, s, delta, level, active_spec)
+				_step_haft(p, c, s, delta, level, active_spec, drive_for(s))
 			else:
 				_step_arm(p, c, s, delta, level, speed_level_mult)
 
@@ -927,23 +968,23 @@ func shared_haft() -> bool:
 	return haft != null and offhand_free and (two_handed or WeaponGeometry.heavy_haft(weapon_id))
 
 
-func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary) -> void:
+func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary, drive: PhysicalHaft) -> void:
 	var basis: Basis = c.swing_basis
-	haft.sample(p.leader_unit._physical_body, basis, spec, shared_haft(), side)
-	var origin := haft.hand.shoulder
-	var grip := haft.weapon.global_position
-	var axis := haft.weapon.global_basis.y
-	var tip := grip + axis * float(spec.tip_ahead_m)
-	if haft.driver != side:
-		if haft.driver >= 0:
-			var old := haft.driver
+	drive.sample(p.leader_unit._physical_body, basis, spec, shared_haft(), side, grip_slide)
+	var origin := drive.hand.shoulder
+	var grip := drive.grip()
+	var axis := drive.weapon.global_basis.y
+	var tip := grip + axis * (float(spec.tip_ahead_m) - grip_slide)
+	if drive.driver != side:
+		if drive.driver >= 0:
+			var old := drive.driver
 			stroke_hit_ids[side] = stroke_hit_ids[old].duplicate()
 			stroke_committed[side] = stroke_committed[old]
 			stroke_supply[side] = stroke_supply[old]
 			stroke_closed_rock[side] = stroke_closed_rock[old]
 			stroke_clear[side] = stroke_clear[old]
 			stroke_last_contact[side] = stroke_last_contact[old]
-		haft.driver = side
+		drive.driver = side
 		world_ready[side] = false
 	if not world_ready[side]:
 		world_tip[side] = tip
@@ -955,13 +996,13 @@ func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 	var old_grip := world_grip[side]
 	prev_world_tip[side] = previous
 	prev_world_grip[side] = old_grip
-	last_aim_world = haft.hand.goal + haft.aim * float(spec.tip_ahead_m)
+	last_aim_world = drive.hand.goal + drive.aim * (float(spec.tip_ahead_m) - grip_slide)
 	var wall := _sweep_wall(p, origin, old_grip, previous, grip, tip, spec.head_radius)
 	var hit := _find_nearest_solid_contact(p, side, origin, old_grip, previous, grip, tip, spec.head_radius)
 	var proposed := tip
 	var proposed_grip := grip
-	var velocity := haft.velocity_at(tip)
-	hand_vel_local[side] = basis.inverse() * haft.velocity_at(grip)
+	var velocity := drive.velocity_at(tip)
+	hand_vel_local[side] = basis.inverse() * drive.velocity_at(grip)
 	if not wall.is_empty() and (hit.is_empty() or previous.distance_to(wall.position) <= previous.distance_to(hit.entry)):
 		hit.clear()
 		var n: Vector3 = wall.normal
@@ -970,7 +1011,7 @@ func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 		last_stop_kind = "ROCK"
 		last_stop_point = wall.position
 		last_stop_normal = n
-		haft.stop(tip, n, maxf(0.0, float(spec.head_radius) + SURFACE_CLEARANCE - n.dot(tip - last_stop_point)))
+		drive.stop(tip, n, maxf(0.0, float(spec.head_radius) + SURFACE_CLEARANCE - n.dot(tip - last_stop_point)))
 		if not stroke_closed_rock[side] and velocity.length() >= float(spec.min_speed):
 			stroke_closed_rock[side] = true
 			wall_stop_count += 1
@@ -981,9 +1022,9 @@ func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 		last_stop_kind = hit.kind
 		last_stop_point = hit.entry
 		last_stop_normal = hit.normal if hit.has("normal") else _estimate_surface_normal(previous, tip, hit.entry, hit.target)
-		velocity = haft.velocity_at(last_stop_point)
-		var contact := grip + axis * clampf(axis.dot(last_stop_point - grip), 0.0, spec.tip_ahead_m)
-		haft.stop(contact, last_stop_normal, maxf(0.0, SURFACE_CLEARANCE - last_stop_normal.dot(contact - last_stop_point)))
+		velocity = drive.velocity_at(last_stop_point)
+		var contact := grip + axis * clampf(axis.dot(last_stop_point - grip), 0.0, spec.tip_ahead_m - grip_slide)
+		drive.stop(contact, last_stop_normal, maxf(0.0, SURFACE_CLEARANCE - last_stop_normal.dot(contact - last_stop_point)))
 	elif stroke_closed_rock[side] and tip.distance_to(last_stop_point) > 0.18:
 		stroke_closed_rock[side] = false
 	stroke_speed[side] = velocity.length()
@@ -991,11 +1032,11 @@ func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 	if not GameState.tutorial_cleaved and stroke_speed[side] >= float(spec.min_speed):
 		GameState.tutorial_cleaved = true
 		p._notify_tutorial_progress()
-	grip = haft.weapon.global_position
-	tip = grip + axis * float(spec.tip_ahead_m)
+	grip = drive.grip()
+	tip = grip + axis * (float(spec.tip_ahead_m) - grip_slide)
 	world_tip[side] = tip
 	world_grip[side] = grip
-	world_butt[side] = grip - axis * float(spec.butt_behind_m)
+	world_butt[side] = grip - axis * (float(spec.butt_behind_m) + grip_slide)
 	hand_local[side] = basis.inverse() * (grip - origin)
 	tip_local[side] = basis.inverse() * (tip - origin)
 	var direction := basis.inverse() * axis
@@ -1011,7 +1052,7 @@ func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 		else:
 			_rearm(p, side)
 	var strength: float = p._physical_chief.arm_strength * (1.35 if two_handed else 1.0)
-	haft.drive(strength if c.hitstop_remaining <= 0.0 else 0.0, dt)
+	drive.drive(strength if c.hitstop_remaining <= 0.0 else 0.0, dt)
 
 
 func _rearm(p, side: int) -> void:
@@ -1385,7 +1426,11 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 	var base_def: Dictionary = GameData.WEAPON_DEFS.get(eff_id, GameData.WEAPON_DEFS["UNARMED"]).duplicate()
 	BossMechanics.receive_melee(target, impact)
 	var motion: Vector3 = c.swing_basis * tip_vel_local[side]
-	var scale := WeaponGeometry.resolve_landing(base_def, next_grip, next_tip, contact.entry, motion, c.swing_basis)
+	var orientation: Basis = c.swing_basis
+	var drive := drive_for(side)
+	if drive != null and drive.blade and eff_id == weapon_id:
+		orientation = drive.edge_basis
+	var scale := WeaponGeometry.resolve_landing(base_def, next_grip, next_tip, contact.entry, motion, orientation)
 	last_landing = base_def.landing
 	var force: float = float(impact["force"]) * scale
 	var kb_speed: float = float(impact["knockback"])

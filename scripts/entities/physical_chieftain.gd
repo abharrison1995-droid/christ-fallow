@@ -371,8 +371,12 @@ func pose(b, facing: Basis) -> void:
 		var turn := 0.0
 		var lean := 0.0
 		if solid.haft != null:
-			turn = (solid.haft.REST_YAW - solid.haft.yaw) * 0.48
+			turn = (solid.haft.REST_YAW * solid.haft.hand.sign_x - solid.haft.yaw) * 0.48
+			if solid.haft.thrust:
+				turn = (solid.haft.depth + 0.14) * solid.haft.hand.sign_x * 0.78
 			lean = maxf(0.0, -solid.haft.hand.offset.z - 0.36) * 0.54
+			if solid.haft.thrust:
+				lean = maxf(0.0, solid.haft.depth + 0.14) * 0.38
 		for hand in solid.fists:
 			if hand == null:
 				continue
