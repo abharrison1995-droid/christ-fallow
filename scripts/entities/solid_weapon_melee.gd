@@ -472,9 +472,9 @@ func _ensure_jolt_body(p, active_id: String) -> void:
 		var head_shape := CollisionShape3D.new()
 		var head_cap := CapsuleShape3D.new()
 		head_cap.radius = float(spec["head_radius"])
-		head_cap.height = maxf(0.20, head_cap.radius * 2.0 + 0.02)
+		head_cap.height = maxf(float(spec.head_length_m), head_cap.radius * 2.0)
 		head_shape.shape = head_cap
-		head_shape.position = Vector3(0.0, tip_ahead - 0.08, 0.0)
+		head_shape.position = Vector3(0.0, tip_ahead - head_cap.height * 0.5, 0.0)
 		body.add_child(head_shape)
 	host.add_child(body)
 	_weapon_body = body

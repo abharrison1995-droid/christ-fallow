@@ -17,8 +17,6 @@ var return_rate := 1.0
 var heavy := false
 var pair := false
 var knife := false
-var size := 1.0
-var offset := 0.0
 var spacing := 0.0
 var model_point := Vector3.ZERO
 var point := Vector3.ZERO
@@ -42,36 +40,21 @@ func _init(vm, spec: Dictionary) -> void:
 	knife = pair or frame == "DEEP_SHIV"
 	var right := Vector3(0.224, -0.157, -0.50)
 	var axis := Vector3(0.015, 0.96, -0.26).normalized()
-	size = spec.model_scale
 	long_spear = frame == "GREAT_SPEAR"
 	spear = long_spear or frame == "STONE_SPEAR"
 	if spear:
 		right = vm.SPEAR_READY if long_spear else Vector3(0.236, -0.164, -0.478)
 		axis = Vector3(-0.55, 0.20, -0.81).normalized() if long_spear else Vector3(-0.46, 0.41, -0.82).normalized()
-		spacing = 0.29 if long_spear else 0.176
-		size *= 0.81 if long_spear else 0.73
-		offset = -0.08 if long_spear else 0.074
-		model_point = vm.GREAT_POINT if long_spear else vm.STONE_POINT
+		spacing = float(spec.second_grip_offset)
 	elif heavy:
 		right = Vector3(0.114, -0.113, -0.56)
 		axis = Vector3(0.31, 0.79, -0.53).normalized() if cleaver else Vector3(0.30, 0.72, -0.62).normalized()
-		size *= 0.74
-		spacing = -minf(0.19, size * 0.27)
-		offset = 0.076 - spacing - size * 0.32
-		model_point = Vector3(-0.04, 0.96, 0.0)
+		spacing = float(spec.second_grip_offset)
 	elif knife:
 		right += Vector3(0.0, -0.028, -0.035)
-		axis = Vector3(-0.055, 0.91, -0.41).normalized()
-		size *= 0.75 if pair else 0.90
-		offset = -0.035 if pair else -0.009
-		model_point = Vector3(0.056, 0.59, 0) if pair else Vector3(0, 0.358, 0)
-	else:
-		size *= 0.86
-		offset = -0.018
-		model_point = Vector3(0.019, 0.61, 0) if frame == "WOODEN_CLUB" else Vector3(0, 0.639, 0)
-	# The GLB grip is not always at the origin. The heavy rear palm sits
-	# 76 mm from the butt, including on the shortest tier.
-	point = model_point * size - Vector3.UP * offset
+		axis = Vector3(0.12, 0.86, -0.50).normalized()
+	model_point = spec.model_point
+	point = model_point
 	for side in 2:
 		var sign_x := 1.0 if side == 1 else -1.0
 		var mirror := Vector3(sign_x if pair else 1.0, 1.0, 1.0)
@@ -91,42 +74,10 @@ func _init(vm, spec: Dictionary) -> void:
 		# The thumb sits at -X in the right hand, +X in the left.
 		var across := (y if spear else -y) * sign_x
 		palm.append(rest.inverse() * Basis(across, heel.cross(across), heel))
-		if side == 1 or pair:
-			var gear: Node3D = vm._spear_mount if side == 1 else vm._offhand_mount
-			var radius := float(vm.HANDLE_RADIUS.get(frame, 0.022))
-			_fit_handle(gear, frame, minf(1.0, 0.0215 * vm._girth / (size * radius)))
 	if not pair and not heavy and not long_spear and vm._built_offhand_id == "NONE":
 		free_fist = Arms.hand(-1, false)
 	current = ready.duplicate()
 	start = ready.duplicate()
-
-
-## Narrow only the wrapped handle on this local instance. Keep blade and
-## head widths, surface order, materials and the shared imported mesh intact.
-static func _fit_handle(gear: Node3D, frame: String, width: float) -> void:
-	if width >= 1.0:
-		return
-	for child in gear.find_children("*", "MeshInstance3D", true, false):
-		var mi := child as MeshInstance3D
-		if not mi.mesh is ArrayMesh:
-			continue
-		var mesh := ArrayMesh.new()
-		var changed := false
-		for i in mi.mesh.get_surface_count():
-			var arrays := mi.mesh.surface_get_arrays(i)
-			var mat := mi.mesh.surface_get_material(i)
-			var label := mat.resource_name.to_lower() if mat else ""
-			if "wood" in label or "leather" in label or "straw" in label or (frame == "WOODEN_CLUB" and mi.name != "CarvedHead"):
-				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-				for k in vertices.size():
-					vertices[k].x *= width
-					vertices[k].z *= width
-				arrays[Mesh.ARRAY_VERTEX] = vertices
-				changed = true
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			mesh.surface_set_material(i, mat)
-		if changed:
-			mi.mesh = mesh
 
 
 func reset() -> void:
@@ -221,7 +172,7 @@ func update(vm, solid, delta: float, right_idle: Vector3, left_idle: Vector3) ->
 		if gear.get_parent() != pivot:
 			gear.reparent(pivot, false)
 		pivot.transform = current[side]
-		gear.transform = _mount(offset, side)
+		gear.transform = _mount(0.0, side)
 		_seat(pivot, side, vm._girth)
 	if support:
 		vm._left_pivot.transform = current[1].translated_local(Vector3.UP * lerpf(spacing, live_spacing, weights[1]))
@@ -236,7 +187,7 @@ func update(vm, solid, delta: float, right_idle: Vector3, left_idle: Vector3) ->
 
 
 func _mount(depth: float, side := 1) -> Transform3D:
-	var rest := Transform3D(Basis.IDENTITY * size, Vector3.DOWN * depth)
+	var rest := Transform3D(Basis.IDENTITY, Vector3.DOWN * depth)
 	return rest.interpolate_with(live_mounts[side], weights[side]) if weights[side] > 0.0 else rest
 
 
@@ -254,13 +205,9 @@ func _live_haft(vm, solid, side: int) -> void:
 	current[palm_side] = Transform3D(rotation, grip)
 	live_spacing = drive.spacing
 	weights[palm_side] = 1.0
-	# Some club heads sit off the handle axis. Turn about the palm so
-	# aligning the head never translates the handle out of the fingers.
-	var lateral := model_point.slide(Vector3.UP) * size
-	var along := sqrt(maxf(0.0, span.length_squared() - lateral.length_squared())) + float(drive.slide)
-	var model := Basis.from_scale(Vector3(size, (along + offset) / model_point.y, size))
-	var turn := Basis(Quaternion((lateral + Vector3.UP * along).normalized(), Vector3.UP))
-	live_mounts[palm_side] = Transform3D(turn * model, turn * Vector3.DOWN * (offset + float(drive.slide)))
+	# All assets are authored about the grip. A sliding purchase moves
+	# the whole weapon through the palms without resizing its head.
+	live_mounts[palm_side] = Transform3D(Basis.IDENTITY, Vector3.DOWN * float(drive.slide))
 	active[palm_side] = true
 	if pair:
 		var pivot: Node3D = vm._right_pivot if side == 1 else vm._left_pivot
@@ -386,7 +333,7 @@ func _place_spear(vm) -> void:
 	if gear.get_parent() != vm._right_pivot:
 		gear.reparent(vm._right_pivot, false)
 	vm._right_pivot.transform = current[1]
-	gear.transform = _mount(offset + slide)
+	gear.transform = _mount(slide)
 	_seat(vm._right_pivot, 1, vm._girth)
 	if vm._paired_spear:
 		var hand: MeshInstance3D = vm._left_pivot.get_meta("hand")
@@ -399,6 +346,10 @@ func _seat(pivot: Node3D, side: int, girth: float) -> void:
 	var live_weight := weights[side if pair else 1]
 	var rotation := pivot.basis * palm[side]
 	var target := Vector3(0.31 if side == 1 else -0.31, -0.37, -0.20)
+	if spear:
+		# Opposed palms. The support wrist exits under the shaft and the
+		# rear wrist turns toward its own elbow even when the hands cross.
+		target = Vector3(0.38 if side == 1 else -0.36, -0.34 if side == 1 else -0.43, -0.13)
 	if live_weight > 0.0:
 		# A level club can sweep through the full field of view. Let
 		# the wrist roll about the handle so the elbow stays below it.

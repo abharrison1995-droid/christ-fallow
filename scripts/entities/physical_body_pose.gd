@@ -16,8 +16,12 @@ func _process_modification_with_delta(_delta: float) -> void:
 	# The animation targets were captured before this modifier. Seat the
 	# rendered wrists on the live fists or haft after applying the simulated chest.
 	if body.chief != null and body.recovery == null:
+		var rig: Node = body.unit._skinned_trial
 		var solid: RefCounted = body.chief.held_drive()
-		if solid != null and solid.haft != null:
+		if is_instance_valid(rig) and rig.has_method("has_knife") and rig.has_knife() and is_instance_valid(GameState.player_controller):
+			rig.finish_knife_return()
+			rig.pose_solid_melee(GameState.player_controller._chieftain_combat)
+		elif solid != null and solid.haft != null:
 			body.unit._skinned_trial.pose_solid_melee(GameState.player_controller._chieftain_combat)
 		elif solid != null:
 			var inv := skeleton.global_transform.affine_inverse()

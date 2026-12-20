@@ -38,7 +38,8 @@ var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
 var play_k1j := playing and ("--k1j" in OS.get_cmdline_user_args() or "--legacy-fists" in OS.get_cmdline_user_args())
 var movie_k1j := "--movie-k1j" in OS.get_cmdline_user_args()
-var blade_tests := "--k1j-blades-only" in OS.get_cmdline_user_args()
+var review_weapons := "--phase4" in OS.get_cmdline_user_args()
+var blade_tests := review_weapons or "--k1j-blades-only" in OS.get_cmdline_user_args()
 var blade_movie := "--movie-k1j-blades" in OS.get_cmdline_user_args()
 var haft_tests := "--k1j-weapons-only" in OS.get_cmdline_user_args()
 var haft_movie := "--movie-k1j-weapons" in OS.get_cmdline_user_args()
@@ -230,6 +231,9 @@ func _run() -> void:
 
 
 func _verify_blades() -> void:
+	if review_weapons:
+		await preload("res://scripts/tools/combat_weapon_review.gd").new().run(self)
+		return
 	if blade_tests:
 		pc.k1j_enabled = true
 		await _blade_controls()
@@ -3794,7 +3798,7 @@ func _spear_take(id: String, thrust: bool) -> void:
 			jump = maxf(jump, pos.distance_to(last.get(side, pos)))
 			last[side] = pos
 		if tick >= 22 and tick < release:
-			var tip := gear.to_global(vm.GREAT_POINT if paired else vm.STONE_POINT)
+			var tip := gear.to_global(vm._weapon_pose.model_point)
 			error = maxf(error, tip.distance_to(combat.solid.world_tip[1]))
 			depth = maxf(depth, combat.solid.grip_slide)
 	print("RETURN ", action, " peak ", jump, " gap ", gap, " near ", near, " down ", down, " tip ", error, " slide ", depth)
@@ -3941,7 +3945,7 @@ func _grip_take(id: String) -> void:
 					clearance = minf(clearance, radial - (0.035 if y > 0.10 else 0.06) - 0.025)
 			if long_spear:
 				if tick >= 20 + ceili(vm._weapon_pose.TAKE_UP * 60.0) and tick < 60:
-					var point: Vector3 = vm._spear_mount.to_global(vm.GREAT_POINT)
+					var point: Vector3 = vm._spear_mount.to_global(vm._weapon_pose.model_point)
 					tip_error = maxf(tip_error, point.distance_to(combat.solid.world_tip[1]))
 				var rear: Node3D = vm._right_pivot.get_node("HandGrip")
 				var front: Node3D = vm._left_pivot.get_node("HandGrip")

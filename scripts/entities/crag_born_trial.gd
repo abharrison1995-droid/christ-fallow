@@ -173,6 +173,7 @@ var _attire: String = ""
 # Preserve the leader's unmerged material colour for the camera-space arms.
 var arm_skin := Color.TRANSPARENT
 var _release_rotations := [{}, {}]
+var _knife_wrist := [null, null]
 var _return_age := [0.0, 0.0]
 ## The unit's own skin tone and face preset (C2, Job 13) as UnitLook.key() names them, or "" for the lineage look.
 var look_key: String = ""
@@ -758,13 +759,13 @@ func pose_player_javelin(mesh_factory: Node, active: bool, held: bool) -> bool:
 	var javelin := slot.get_node_or_null("ThrowJavelin") as Node3D
 	var added := false
 	if held and javelin == null:
-		javelin = _instantiate_model("%s/javelineer/barbed_javelin.glb" % GEAR)
+		javelin = _instantiate_model(Data.javelin_model(_equipped_weapon_id))
 		if javelin != null:
 			javelin.name = "ThrowJavelin"
 			slot.add_child(javelin)
 			var rest_inverse := _skeleton.get_bone_global_rest(slot.bone_idx).basis.inverse()
 			var aim := Basis(Vector3.RIGHT, -PI * 0.5)
-			javelin.transform = Transform3D(rest_inverse * aim, rest_inverse * (GRIP_R - aim * Vector3(0.0, 0.08, 0.0)))
+			javelin.transform = Transform3D(rest_inverse * aim, rest_inverse * GRIP_R)
 			javelin.set_meta("quick_throw_pose", javelin.transform)
 			merge_and_apply_materials(mesh_factory, javelin, _faction_color, true, false)
 			for mesh in javelin.find_children("*", "MeshInstance3D", true, false):
@@ -784,6 +785,7 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 	var materials_dirty := false
 
 	if weapon_id != "__KEEP__":
+		_knife_wrist.fill(null)
 		for rotations: Dictionary in _release_rotations:
 			rotations.clear()
 		_force_obsidian_weapon = (weapon_id == "OBSIDIAN_CLEAVER")
@@ -816,7 +818,6 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			if slot != null and slot.get_child_count() > 0:
 				var item := slot.get_child(0) as Node3D
 				item.set_meta("rest_position", item.position)
-				item.scale = Vector3.ONE * float(WeaponGeometry.spec_for(weapon_id).get("model_scale", 1.0))
 			_equipped_weapon_id = weapon_id
 			materials_dirty = true
 		elif unequip and (weapon_id != _equipped_weapon_id or materials_dirty):
@@ -830,7 +831,7 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		if wdef.get("uses_both_hands") == true:
 			var mount: Dictionary = WEAPON_MOUNT_TRANSFORMS[wdef.get("model_id", _equipped_weapon_id)]
 			var paired_path: String = wdef["offhand_glb"]
-			var paired_basis := Basis.from_euler(mount["offhand_rot"]) * float(WeaponGeometry.spec_for(_equipped_weapon_id).get("model_scale", 1.0))
+			var paired_basis := Basis.from_euler(mount["offhand_rot"])
 			materials_dirty = _sync_gear_piece(mesh_factory, "Offhand", "Hand.L", _equipped_weapon_id,
 				paired_path, GRIP_L, paired_basis, Color.WHITE, true) or materials_dirty
 		else:
@@ -928,7 +929,7 @@ func pose_held_shot(shot: RefCounted, first_person: bool) -> void:
 		var axis: Vector3 = (inv.basis * (shot.aim - _skeleton.to_global(grip.origin))).normalized()
 		if axis.is_normalized():
 			var rot := Basis(Quaternion(Vector3.UP, axis))
-			javelin.transform = grip.affine_inverse() * Transform3D(rot, grip.origin - axis * 0.08)
+			javelin.transform = grip.affine_inverse() * Transform3D(rot, grip.origin + grip.basis * (_skeleton.get_bone_global_rest(wrist).basis.inverse() * GRIP_R))
 
 
 func pose_hunting_bow(world_aim: Vector3, pull: float, recoil: float, mounted: bool) -> Vector3:
@@ -1002,7 +1003,7 @@ func pose_held_melee(combat: RefCounted) -> void:
 
 
 ## K1b solid melee rig pose: drives ONLY the active arm(s) to the clamped physical grip & tip,
-## applies the compact Stone Spear 1H/2H visual scale, and places Hand.L onto the forward haft in 2H.
+## and places Hand.L onto the forward haft in 2H.
 func pose_solid_melee(combat: RefCounted) -> void:
 	if _skeleton == null or combat == null or combat.solid == null:
 		return
@@ -1015,6 +1016,9 @@ func pose_solid_melee(combat: RefCounted) -> void:
 	sync_solid_weapon_scale(true, left_haft, solid.grip_slide)
 	var sk_inv := _skeleton.global_transform.affine_inverse()
 	var local_basis: Basis = _skeleton.global_basis.inverse() * combat.swing_basis
+	if solid.haft != null or has_knife():
+		_pose_driven_weapon(solid, sk_inv, local_basis)
+		return
 	# Spearman two-hand torso twist: bring the left shoulder forward toward the forward haft and
 	# pull the right hip slightly back so the 0.62 m spear butt stays clear of the ribs.
 	if solid.two_handed and solid.haft == null:
@@ -1047,15 +1051,83 @@ func pose_solid_melee(combat: RefCounted) -> void:
 	elif solid.is_arm_active(0) and (solid.two_handed or solid.world_ready[0]):
 		var grip_l_local := sk_inv * (solid.world_grip[0] as Vector3)
 		var wrist_l := _pose_arm("L", grip_l_local, local_basis * Vector3(-0.75, -1.0, 0.12))
-		if WeaponGeometry.spec_for(_equipped_weapon_id).get("frame") == "FLINT_DIRK":
-			var knife_dir := (sk_inv * (solid.world_tip[0] as Vector3) - grip_l_local).normalized()
-			if knife_dir.is_normalized():
-				_point_carry_bone(wrist_l, Basis.from_euler(WEAPON_MOUNT_TRANSFORMS.FLINT_DIRK.offhand_rot).y, knife_dir)
-		elif left_haft and measure_melee_weapon():
+		if left_haft and measure_melee_weapon():
 			var shaft := (sk_inv * (solid.world_tip[0] as Vector3) - grip_l_local).normalized()
 			if shaft.is_normalized():
 				_point_carry_bone(wrist_l, _melee_shaft[1] - _melee_shaft[0], shaft)
 		_skeleton.force_update_all_bone_transforms()
+
+
+## The drive tracks the purchase inside the palm, not the wrist joint.
+## Solve the wrist from the actual attachment, including the left knife's
+## mirrored rest frame. Neither the bones nor the mesh steer the weapon.
+func _pose_driven_weapon(solid, inv: Transform3D, facing: Basis) -> void:
+	var shared: bool = solid.shared_haft()
+	var primary: int = solid.primary_side()
+	for side in 2:
+		var driver: int = primary if shared else side
+		if not solid.is_arm_active(driver) or not solid.world_ready[driver]:
+			continue
+		var drive: RefCounted = solid.drive_for(driver)
+		if solid.active_weapon_for_side(driver) == "UNARMED" or (drive != null and not is_instance_valid(drive.weapon)):
+			continue
+		var right := side == 1
+		var suffix := "R" if right else "L"
+		var index := _skeleton.find_bone("Hand." + suffix)
+		var pose := _skeleton.get_bone_global_pose(index)
+		var pole := facing * Vector3(0.75 if right else -0.75, -1.0, 0.12)
+		var axis: Vector3 = (inv.basis * (solid.world_tip[driver] - solid.world_grip[driver])).normalized()
+		var centre: Vector3 = inv * solid.world_grip[driver]
+		var wrist: Transform3D
+		if shared and not right:
+			centre += inv.basis * (drive.weapon.global_basis.y * drive.spacing)
+			var rest := _skeleton.get_bone_global_rest(index).basis.inverse()
+			var channel := rest * Vector3.FORWARD
+			wrist.basis = Basis(Quaternion((pose.basis * channel).normalized(), axis)) * pose.basis
+			wrist.origin = centre - wrist.basis * (rest * GRIP_L)
+		else:
+			var slot := _skeleton.get_node_or_null("Weapon" if right else "Offhand")
+			if slot == null or slot.get_child_count() == 0:
+				continue
+			var item := slot.get_child(0) as Node3D
+			var mount := item.transform
+			if drive == null or drive.blade:
+				# A mirrored skeleton reverses handedness. Rebuild the third
+				# axis locally so a wrist never blends through zero scale.
+				var edge := (facing.x * (-1.0 if right else 1.0)).slide(axis).normalized()
+				if drive != null:
+					edge = (inv.basis * drive.edge_basis.x).slide(axis).normalized()
+				var blade := Basis(edge, axis, edge.cross(axis))
+				wrist.basis = (blade * mount.basis.inverse()).orthonormalized()
+			else:
+				var channel := (pose.basis * mount.basis.y).normalized()
+				wrist.basis = Basis(Quaternion(channel, axis)) * pose.basis
+			wrist.origin = centre - wrist.basis * (mount.origin + mount.basis.y * solid.grip_slide)
+		_pose_arm(suffix, wrist.origin, pole)
+		_skeleton.set_bone_global_pose(index, wrist)
+		if drive == null or drive.blade:
+			_knife_wrist[side] = wrist
+	_skeleton.force_update_all_bone_transforms()
+
+
+func has_knife() -> bool:
+	return WeaponGeometry.spec_for(_equipped_weapon_id).get("frame") in ["FLINT_DIRK", "DEEP_SHIV"]
+
+
+## The lower arm comes from Jolt after the local return has been sampled.
+## Blend from the last actual wrist in skeleton space so the blade cannot
+## snap back through the face when the pin is released.
+func finish_knife_return() -> void:
+	for side in 2:
+		if _knife_wrist[side] == null or _release_rotations[side].is_empty() or _return_age[side] <= 0.0:
+			continue
+		var suffix := "R" if side else "L"
+		var index := _skeleton.find_bone("Hand." + suffix)
+		var t := smoothstep(0.0, 0.28, _return_age[side])
+		var start: Transform3D = _knife_wrist[side]
+		var wrist := start.interpolate_with(_skeleton.get_bone_global_pose(index), t)
+		_pose_arm(suffix, wrist.origin, Vector3(0.75 if side else -0.75, -1.0, 0.12))
+		_skeleton.set_bone_global_pose(index, wrist)
 
 
 ## Ease the three local joint targets per released arm before the body motor
@@ -1065,6 +1137,7 @@ func recover_melee_arms(solid, delta: float, cancel: bool, drive = null) -> void
 		var rotations: Dictionary = _release_rotations[side]
 		if cancel or _skeleton == null or solid == null or (drive != null and drive.holding(side)):
 			rotations.clear()
+			_knife_wrist[side] = null
 		elif solid.is_arm_active(side) or solid.shared_haft():
 			_return_age[side] = 0.0
 			var suffix := ".L" if side == 0 else ".R"
@@ -1095,15 +1168,8 @@ func sync_solid_weapon_scale(enabled: bool, left_haft := false, slide := 0.0) ->
 		if mount.bone_name != hand:
 			mount.bone_name = hand
 	var spec := WeaponGeometry.spec_for(_equipped_weapon_id)
-	var want := float(spec.get("model_scale", 1.0))
-	if enabled and spec.get("frame") == "STONE_SPEAR":
-		want *= float(spec.visual_scale)
 	if spec.get("frame") == "GREAT_SPEAR" and child.has_meta("rest_position"):
-		child.position = child.get_meta("rest_position") - child.basis.y.normalized() * slide
-	var target_scale := Vector3.ONE * want
-	if not child.scale.is_equal_approx(target_scale):
-		child.scale = target_scale
-		_melee_mount = null
+		child.position = child.get_meta("rest_position") - child.basis.y.normalized() * (slide if enabled else 0.0)
 
 
 func _pose_arm(side: String, target: Vector3, pole: Vector3) -> int:

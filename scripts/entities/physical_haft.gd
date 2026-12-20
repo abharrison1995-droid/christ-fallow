@@ -151,6 +151,18 @@ func sample(b, basis: Basis, spec: Dictionary, paired: bool, side: int, purchase
 		joint.global_position = grip()
 		motor_frame = weapon.global_basis.inverse()
 		joint.node_b = joint.get_path_to(weapon)
+	if spec.frame in ["FLINT_DIRK", "DEEP_SHIV"]:
+		# The held rod has no collision mask. Resolve contact with the
+		# wielder before publishing the same pose to the sweep and wrists.
+		var point := weapon.to_global(spec.model_point)
+		for i in b.parts.size():
+			var xf: Transform3D = b.parts[i].global_transform
+			var near := Geometry3D.get_closest_point_to_segment(point, xf * b.anchor_child[i], xf * b.tail_local[i])
+			var overlap: float = b.part_radius[i] + 0.012 - point.distance_to(near)
+			if overlap > 0.0:
+				var normal := near.direction_to(point)
+				stop(point, normal, overlap)
+				point += normal * overlap
 	edge_basis = weapon.global_basis
 	aim = basis * Vector3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 	# Preserve the pin when the arm reaches full extension.
@@ -214,6 +226,13 @@ func stop(point: Vector3, normal: Vector3, clearance: float) -> void:
 	weapon.linear_velocity += normal * impulse / weapon.mass
 	weapon.angular_velocity += spin * impulse
 	weapon.global_position += normal * clearance
+	# A deep stop can push the whole pin past shoulder reach. Keep the
+	# contact plane fixed and solve the remaining reach along its tangent.
+	var offset := grip() - hand.shoulder
+	if offset.length_squared() > hand.reach * hand.reach:
+		var separation := clampf(offset.dot(normal), -hand.reach, hand.reach)
+		var radius := sqrt(maxf(0.0, hand.reach * hand.reach - separation * separation))
+		weapon.global_position += normal * separation + offset.slide(normal).limit_length(radius) - offset
 	hand.stop(grip(), normal)
 
 

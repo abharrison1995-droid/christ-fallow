@@ -11,11 +11,6 @@ const _REST_LEFT_POS := Vector3(-0.306, -0.255, -0.44)
 const SPEAR_READY := Vector3(0.162, -0.153, -0.403)
 const _REST_RIGHT_ROT := Vector3(-10.0, 8.0, -4.0)
 const _REST_LEFT_ROT := Vector3(-12.0, -10.0, 8.0)
-const STONE_POINT := Vector3(0.0, 1.249, 0.0)
-const GREAT_POINT := Vector3(0.0, 1.32, 0.0)
-## Maximum wrapped radii measured on the source GLBs, before view scaling.
-const HANDLE_RADIUS := {"GREAT_SPEAR": 0.052, "STONE_SPEAR": 0.042, "WAR_CLUB": 0.066,
-	"OBSIDIAN_CLEAVER": 0.066, "WOODEN_CLUB": 0.046, "FLINT_DIRK": 0.044}
 const _HAND_GRIP := Vector3(0.0, 0.008, -0.02)
 const _TORCH_ARM_OFFSET := Vector3(0.025, 0.075, -0.11)
 ## Both hands on the saddle strap.
@@ -217,13 +212,12 @@ func setup_for_leader(leader: Node) -> void:
 			_spear_mount.position = Vector3(-0.02, 0.03, -0.18)
 			_spear_mount.rotation_degrees = Vector3(-58.0, 6.0, 4.0)
 			_spear_mount.scale = Vector3.ONE * 0.54
-	_spear_mount.scale *= float(WeaponGeometry.spec_for(w_id).get("model_scale", 1.0))
 	_right_pivot.add_child(_spear_mount)
 	if WeaponGeometry.is_melee(w_id) and not unarmed:
 		# The local origin is inside the model's wrapped handle.
 		_spear_mount.position = Vector3.ZERO
 	if model_id == "GREAT_SPEAR":
-		_spear_mount.scale = Vector3.ONE * (float(WeaponGeometry.spec_for(w_id).tip_ahead_m) * 0.78 / GREAT_POINT.y)
+		_spear_mount.scale = Vector3.ONE * 0.78
 	_weapon_rest = _spear_mount.transform
 
 	_tool_mount = _load_gear_or_fallback(
@@ -265,7 +259,7 @@ func setup_for_leader(leader: Node) -> void:
 		_offhand_mount.name = "LeftHandGear"
 		_offhand_mount.position = offhand.get("fp_offset", Vector3(0.01, 0.035, -0.12))
 		_offhand_mount.rotation_degrees = Vector3(-36.0, -10.0, -4.0) if model_id == "FLINT_DIRK" else offhand.get("fp_rot_deg", Vector3(-27.0, -20.0, 12.0))
-		_offhand_mount.scale = Vector3.ONE * (0.78 * float(WeaponGeometry.spec_for(w_id).model_scale) if model_id == "FLINT_DIRK" else float(offhand.get("fp_scale", 0.60)))
+		_offhand_mount.scale = Vector3.ONE * (0.78 if model_id == "FLINT_DIRK" else float(offhand.get("fp_scale", 0.60)))
 		_left_pivot.add_child(_offhand_mount)
 		if model_id == "FLINT_DIRK":
 			_offhand_mount.position = Vector3.ZERO
@@ -279,13 +273,12 @@ func setup_for_leader(leader: Node) -> void:
 
 	if w_id in GameData.JAVELIN_THROW_WEAPONS:
 		_javelin_mount = _load_gear_or_fallback(
-			"res://assets/models/gear/javelineer/barbed_javelin.glb",
+			GameData.javelin_model(w_id),
 			trim_col, tier, true
 		)
 		_javelin_mount.name = "ThrowJavelin"
 		_javelin_mount.rotation_degrees = Vector3(-78.0, 3.0, 4.0)
-		_javelin_mount.scale = Vector3.ONE * 0.52
-		_javelin_mount.position = _HAND_GRIP - _javelin_mount.basis * Vector3(0.0, 0.08, 0.0)
+		_javelin_mount.position = _HAND_GRIP
 	else:
 		_javelin_mount = Node3D.new()
 	_quick_throw_pose = _javelin_mount.transform
@@ -645,14 +638,14 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 			if not s_axis.is_normalized():
 				s_axis = Vector3.FORWARD
 			var spec := WeaponGeometry.spec_for(_built_weapon_id)
-			var size := float(spec.get("model_scale", 1.0)) * (0.74 if spec.get("frame") == "STONE_SPEAR" else 0.78)
+			var size := 0.74 if spec.get("frame") == "STONE_SPEAR" else 0.78
 			_spear_mount.basis = pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, s_axis)) * size
 			_spear_mount.position = Vector3.ZERO
 			if spec.get("frame") in ["STONE_SPEAR", "GREAT_SPEAR"]:
 				# Match each exported point while the grip slides over the wood.
 				var span: Vector3 = solid.fp_tip_local[side] - pivot.position
 				var slide := float(solid.grip_slide) * 0.78
-				var length := GREAT_POINT.y if spec.frame == "GREAT_SPEAR" else STONE_POINT.y
+				var length: float = spec.tip_ahead_m
 				if span.length() > 0.1:
 					_spear_mount.basis = pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, span.normalized())) * ((span.length() + slide) / length)
 					_spear_mount.position = -_spear_mount.basis.y.normalized() * slide
@@ -703,21 +696,9 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	_idle_settled = reduced_motion and not melee_pose and _action_timer <= 0.0 and speed_ratio <= 0.02 and not sway_active
 
 
-## Preserve longitudinal scale and the physical point. Apply transverse
-## scale to the visual child only so the grip channel fits the wrapped haft.
-func _fit_width(gear: Node3D, frame: String) -> void:
-	if not HANDLE_RADIUS.has(frame) or gear.get_child_count() == 0:
-		return
-	var model := gear.get_child(0) as Node3D
-	var width := minf(1.0, 0.024 * _girth / (float(HANDLE_RADIUS[frame]) * gear.basis.y.length()))
-	model.scale = Vector3(width, 1.0, width)
-
-
 ## Fit the skin to the final rendered handles after contact and recovery.
 ## A left-only weak hold can temporarily make the left arm the weapon owner.
 func _fit_weapon_grips(spec: Dictionary) -> void:
-	var frame: String = spec.get("frame", "")
-	_fit_width(_spear_mount, frame)
 	var owner_arm := _spear_mount.get_parent() as Node3D
 	var shaft := owner_arm.transform * _spear_mount.transform
 	var axis := shaft.basis.y.normalized()
@@ -738,7 +719,6 @@ func _fit_weapon_grips(spec: Dictionary) -> void:
 			_left_pivot.position = front
 		Arms.grip(_left_pivot, front, axis, -1.0, _girth)
 	elif spec.get("frame") == "FLINT_DIRK" and _offhand_mount != null:
-		_fit_width(_offhand_mount, frame)
 		var knife := _left_pivot.transform * _offhand_mount.transform
 		Arms.grip(_left_pivot, knife.origin, knife.basis.y.normalized(), -1.0, _girth)
 	else:
@@ -833,8 +813,8 @@ func pose_held_shot(shot: RefCounted) -> void:
 		shot.pose_prop(_right_pivot.to_global(_HAND_GRIP), global_basis * shot.radial(), 0.45)
 	else:
 		var forward := Vector3(0, 0.10, -1).normalized()
-		_javelin_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, forward)) * 0.52
-		_javelin_mount.position = _HAND_GRIP - _javelin_mount.basis.y * 0.08
+		_javelin_mount.basis = _right_pivot.basis.inverse() * Basis(Quaternion(Vector3.UP, forward))
+		_javelin_mount.position = _HAND_GRIP
 	_sync_upper_arms()
 
 
@@ -1015,7 +995,7 @@ func _apply_psx_viewmodel_materials(model: Node, trim_col: Color, tier: int) -> 
 			var lower := mat_name.to_lower()
 			var tex_kind := _resolve_tex_kind(lower)
 			var col: Color = trim_col if (mat_name == "FactionTrim" or mat_name == "Mat_Trim" or "trim" in lower) else src.albedo_color
-			if tex_kind == "stone":
+			if tex_kind == "stone" and not model.scene_file_path.contains("/gear/combat/"):
 				col = _tier_stone_color(col, tier)
 			mi.set_surface_override_material(surface, MeshFactory.make_mat(col, src.roughness, Color.BLACK, 0.0, 1.0, tex_kind))
 

@@ -15,7 +15,8 @@ const SPEED_BONUS_PER_LEVEL := 0.025
 const MAX_SPEED_LEVEL_BONUS := 0.25
 
 ## Per-weapon physical specs in metres, kilograms and radians/sec.
-## Job 31 populates mesh-derived grip poses and dimensions for remaining weapons on top of this table.
+## generate_combat_weapons.py exports each assembly in metres around its grip.
+## The butt and head lie along local Y. The sharpened bevel faces local +X.
 const FRAMES := {
 	"UNARMED": {
 		"id": "UNARMED",
@@ -62,10 +63,10 @@ const FRAMES := {
 		"length_m": 1.74,
 		"tip_ahead_m": 1.16,
 		"butt_behind_m": 0.58,
-		"visual_scale": 0.86,
+		"visual_scale": 1.0,
 		"haft_radius": 0.024,
 		"head_radius": 0.044,
-		"grip_offset_1h": Vector3(0.0, 0.06, 0.0),
+		"grip_offset_1h": Vector3.ZERO,
 		"second_grip_offset": 0.22,
 		"arm_reach_m": 0.50,
 		"arm_speed_cap": 11.2,
@@ -397,10 +398,32 @@ static func assemble(id: String, frame_id: String, material: String, head_kg: fl
 	var inertia := (head_kg + (mass - head_kg) / 3.0) * scale * scale
 	var baseline := float(reference[2]) + (float(frame.mass_kg) - float(reference[2])) / 3.0
 	var agility := sqrt(baseline / inertia)
+	var tip := float(frame.tip_ahead_m) * scale
+	# Match the wrapped handle, striking head and bevel from generate_combat_weapons.py.
+	var dart := frame_id == "BARBED_JAVELIN"
+	var head_length := 0.225 if id == "CRUDE_CLUB" else 0.285
+	var radius := float(frame.head_radius)
+	if dart or frame_id in ["STONE_SPEAR", "GREAT_SPEAR"]:
+		var crafted := id in ["GREAT_SPEAR", "BARBED_JAVELIN"]
+		head_length = (0.32 if material == "dino tooth" else 0.245 if crafted else 0.195) * (0.8 if dart else 1.0)
+		if material == "wood":
+			radius = 0.023
+		elif material == "flint" and not crafted:
+			radius *= 0.78
+	elif frame_id == "OBSIDIAN_CLEAVER":
+		head_length = minf(0.32, tip * (0.43 if id == "CRAFTED_FLINT_CLEAVER" else 0.39))
+	elif frame_id in ["FLINT_DIRK", "DEEP_SHIV"]:
+		head_length = tip - 0.068
+		if frame_id == "DEEP_SHIV":
+			radius *= 0.72
+	elif id == "CRUDE_CLUB":
+		radius = 0.048
 	spec.merge({"id": id, "frame": frame_id, "head_material": material, "head_kg": head_kg,
-		"binding": binding, "length_m": length_m, "mass_kg": mass, "model_scale": scale,
+		"binding": binding, "length_m": length_m, "mass_kg": mass,
+		"model_point": Vector3.UP * tip, "head_length_m": head_length,
+		"head_radius": radius, "haft_radius": 0.0165 if dart else 0.021,
 		"effective_mass": float(frame.effective_mass) + mass - float(frame.mass_kg),
-		"tip_ahead_m": float(frame.tip_ahead_m) * scale, "butt_behind_m": float(frame.butt_behind_m) * scale,
+		"tip_ahead_m": tip, "butt_behind_m": float(frame.butt_behind_m) * scale,
 		"accel_rate": float(frame.accel_rate) * agility, "arm_speed_cap": float(frame.arm_speed_cap) * sqrt(agility),
 		"knockback_base": float(frame.knockback_base) * sqrt(mass / float(frame.mass_kg)),
 		"point": frame_id in ["STONE_SPEAR", "GREAT_SPEAR", "BARBED_JAVELIN", "FLINT_DIRK", "DEEP_SHIV"],
@@ -436,7 +459,7 @@ static func resolve_landing(weapon: Dictionary, grip: Vector3, tip: Vector3, poi
 	if spec.get("point") == true and back <= minf(0.20, tip.distance_to(grip) * 0.42) and direction.dot(axis) >= 0.68:
 		style = "STAB"
 		damage_type = Data.DamageType.STAB
-	elif edge != Vector3.ZERO and back <= (0.32 if spec.frame == "OBSIDIAN_CLEAVER" else 0.25):
+	elif edge != Vector3.ZERO and back <= float(spec.head_length_m):
 		var leading := (orientation * edge).slide(axis).normalized()
 		if absf(leading.dot(direction)) >= 0.60:
 			style = "SLASH"

@@ -5,6 +5,7 @@ const DOWNED_HIT_RADIUS := 0.65
 const RIDER_CHEST_RADIUS := 0.4
 const RIDER_HEAD_RADIUS := 0.22
 const PROJECTILE_WEAPONS := {"ARROW": "HUNTING_BOW", "JAVELIN": "BARBED_JAVELIN", "SLING_STONE": "RAWHIDE_SLING"}
+const Geometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Armour = preload("res://scripts/entities/physical_armour.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
@@ -50,9 +51,7 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 		if is_instance_valid(shooter) and shooter.has_method("get_equipped_weapon_id"):
 			var id: String = shooter.get_equipped_weapon_id()
 			if proj_type == "JAVELIN":
-				id = {"CRUDE_SPEAR": "CRUDE_JAVELIN", "STONE_SPEAR": "FLINT_JAVELIN",
-					"GREAT_SPEAR": "BARBED_JAVELIN", "ANIMAL_TOOTH_SPEAR": "ANIMAL_TOOTH_JAVELIN",
-					"DINO_TOOTH_SPEAR": "DINO_TOOTH_JAVELIN"}.get(id, id)
+				id = GameData.SPEAR_DART.get(id, id)
 			var equipped: Dictionary = GameData.WEAPON_DEFS.get(id, {})
 			if equipped.get("projectile_type") == proj_type:
 				_weapon = equipped
@@ -64,7 +63,15 @@ func setup(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: 
 	is_crit = p_crit
 	global_position = p_origin
 
-	var visual := MeshFactory.build_projectile_mesh(proj_type, tier)
+	var visual: Node3D
+	if proj_type == "JAVELIN" and _weapon.get("id", "") in GameData.SPEAR_DART.values():
+		var scene := load(GameData.javelin_model(_weapon.id)) as PackedScene
+		visual = scene.instantiate() as Node3D
+		visual.rotation.x = -PI * 0.5
+		# The swept ray follows the leading tip, not the balance point.
+		visual.position.z = Geometry.spec_for(_weapon.id).tip_ahead_m
+	else:
+		visual = MeshFactory.build_projectile_mesh(proj_type, tier)
 	add_child(visual)
 
 	var diff := p_target_pos - p_origin

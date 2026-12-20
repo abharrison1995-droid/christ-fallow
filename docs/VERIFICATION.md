@@ -132,6 +132,7 @@ Run the set for every area a change touches. Each name is `scripts/tools/<name>.
 | `verify_campaign_ui` | `--large-ui` (110% scale); repeat at 1280×720 and 1920×810 for layout work |
 | `verify_farming_taming` | `--crop-jobs`, `--large-ui`, `--skinned-tribesman-trial`, `--procedural-roster` |
 | `verify_first_person_pov` | `--skinned-tribesman-trial` |
+| `verify_physical_combat` | `--phase4` checks all 27 imports and captures physical grips, paired knife cuts and the normal K1h left cut. The runner supplies `--out-dir` for JPEGs. Use `--k1j-blades-only`, `--k1j-weapons-only`, `--k1h-only` and `--k1i-only` separately for motion, crafting and throws. |
 | `verify_crag_born` | `--check-default-roster`, `--procedural-roster` |
 | `verify_skinned_lineages` | `--procedural-roster` |
 | `verify_map_fog` | `--large-ui` |
