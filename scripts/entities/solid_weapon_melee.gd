@@ -18,6 +18,11 @@ const PlayerCombatSweep = preload("res://scripts/entities/player_combat_sweep.gd
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 
+const PhysicalFist = preload("res://scripts/entities/physical_fist.gd")
+var k1j := false
+var twist_enabled := true
+var fists: Array[RefCounted] = [null, null]
+
 const MOUSE_YAW_SENS := 0.0046
 const MOUSE_PITCH_SENS := 0.0042
 const THRUST_YAW_SENS := 0.0018
@@ -163,6 +168,8 @@ func is_arm_active(side: int) -> bool:
 func set_weapon(id: String) -> void:
 	if id == weapon_id:
 		return
+	for s in 2:
+		_release_fist(s)
 	weapon_id = id
 	grip_slide = 0.0
 	two_handed = false
@@ -180,6 +187,11 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 		return
 	var was_joined := two_handed
 	arm_active[side] = pressed
+	if not pressed:
+		_release_fist(side)
+	elif k1j and weapon_id == "UNARMED":
+		fists[side] = PhysicalFist.new()
+		fists[side].raise(side)
 	var spec := WeaponGeometry.spec_for(weapon_id)
 	two_handed = arm_active[0] and arm_active[1] and offhand_free and bool(spec["supports_two_hand"])
 	separating_grip = was_joined and not two_handed
@@ -223,7 +235,15 @@ func set_thrust(pressed: bool) -> void:
 				thrust_depth[s] = minf(thrust_depth[s], -0.14)
 
 
+func _release_fist(side: int) -> void:
+	if fists[side] != null:
+		fists[side].release()
+		fists[side] = null
+
+
 func release_all() -> void:
+	for side in 2:
+		_release_fist(side)
 	separating_grip = false
 	grip_slide = 0.0
 	arm_active[0] = false
@@ -280,6 +300,9 @@ func drag(relative: Vector2) -> void:
 			if arm_active[s]:
 				sides.append(s)
 	for s in sides:
+		if fists[s] != null:
+			fists[s].drag(relative, thrust_held)
+			continue
 		if thrust_held:
 			aim_yaw[s] = clampf(aim_yaw[s] + relative.x * THRUST_YAW_SENS, -THRUST_YAW_LIMIT, THRUST_YAW_LIMIT)
 			# Pushing mouse forward (relative.y < 0) thrusts the spear forward along the shaft line.
@@ -405,6 +428,9 @@ func advance(p, c, delta: float) -> void:
 
 	if c.hitstop_remaining > 0.0:
 		c.hitstop_remaining = maxf(0.0, c.hitstop_remaining - delta)
+		for fist in fists:
+			if fist != null and is_instance_valid(fist.body):
+				fist.drive(0.0, delta)
 		_sync_jolt_body(primary_side())
 		return
 
@@ -435,6 +461,14 @@ func advance(p, c, delta: float) -> void:
 		for s in 2:
 			if arm_active[s]:
 				sides_to_step.append(s)
+
+	if k1j and weapon_id == "UNARMED" and is_instance_valid(p.leader_unit._physical_body):
+		for side in sides_to_step:
+			if fists[side] == null:
+				fists[side] = PhysicalFist.new()
+				fists[side].raise(side)
+			_step_fist(p, c, side, delta, level, active_spec)
+		return
 
 	_ensure_jolt_body(p, active_weapon_for_side(primary_side()))
 
@@ -765,6 +799,86 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 		fp_tip_local[side] = tip_local[side]
 	c.blade = PackedVector3Array([next_grip, next_tip])
 
+	_rearm(p, side)
+
+
+func _step_fist(p, c, side: int, dt: float, level: int, spec: Dictionary) -> void:
+	var fist: RefCounted = fists[side]
+	var basis: Basis = c.swing_basis
+	var b: Node = p.leader_unit._physical_body
+	fist.sample(b, side, basis, spec)
+	var origin: Vector3 = fist.shoulder
+	var tip: Vector3 = fist.body.global_position
+	var velocity: Vector3 = fist.incident
+	var axis := (tip - origin).normalized()
+	var grip := tip - axis * float(spec.tip_ahead_m)
+	if not world_ready[side]:
+		world_tip[side] = tip
+		world_grip[side] = grip
+		stroke_origin[side] = basis.inverse() * (tip - origin)
+		stroke_furthest[side] = stroke_origin[side]
+		world_ready[side] = true
+	var previous := world_tip[side]
+	var old_grip := world_grip[side]
+	prev_world_tip[side] = previous
+	prev_world_grip[side] = old_grip
+	stroke_speed[side] = velocity.length()
+	tip_vel_local[side] = basis.inverse() * velocity
+	hand_vel_local[side] = tip_vel_local[side]
+	last_aim_world = fist.goal
+	if not GameState.tutorial_cleaved and stroke_speed[side] >= float(spec.min_speed):
+		GameState.tutorial_cleaved = true
+		p._notify_tutorial_progress()
+	var wall := _sweep_wall(p, origin, old_grip, previous, grip, tip, spec.head_radius)
+	var hit := _find_nearest_solid_contact(p, side, origin, old_grip, previous, grip, tip, spec.head_radius)
+	var proposed := tip
+	if not wall.is_empty() and (hit.is_empty() or previous.distance_to(wall.position) <= previous.distance_to(hit.entry)):
+		hit.clear()
+		var n: Vector3 = wall.normal
+		if n.dot(origin - wall.position) < 0.0:
+			n = -n
+		tip = wall.position + n * (float(spec.head_radius) + SURFACE_CLEARANCE)
+		fist.stop(tip, n)
+		last_stop_kind = "ROCK"
+		last_stop_point = wall.position
+		last_stop_normal = n
+		if not stroke_closed_rock[side] and stroke_speed[side] >= float(spec.min_speed):
+			stroke_closed_rock[side] = true
+			wall_stop_count += 1
+			c.register_impact("ROCK", clampf(stroke_speed[side] / 8.0, 0.45, 1.3))
+			p._play_sfx_3d("stone_mine", wall.position, 0.12, -4.0)
+			GameState.notify_combat_audio(10.0)
+	elif not hit.is_empty():
+		last_stop_kind = hit.kind
+		last_stop_point = hit.entry
+		last_stop_normal = hit.normal if hit.has("normal") else _estimate_surface_normal(previous, tip, hit.entry, hit.target)
+		tip = last_stop_point + last_stop_normal * SURFACE_CLEARANCE
+		fist.stop(tip, last_stop_normal)
+	elif stroke_closed_rock[side] and tip.distance_to(last_stop_point) > 0.18:
+		stroke_closed_rock[side] = false
+	grip = tip - (tip - origin).normalized() * float(spec.tip_ahead_m)
+	world_tip[side] = tip
+	world_grip[side] = grip
+	world_butt[side] = grip
+	hand_local[side] = basis.inverse() * (grip - origin)
+	tip_local[side] = basis.inverse() * (tip - origin)
+	var direction := tip_local[side].normalized()
+	cur_yaw[side] = atan2(direction.x, -direction.z)
+	cur_pitch[side] = asin(clampf(direction.y, -1.0, 1.0))
+	cur_depth[side] = 0.22 * inverse_lerp(fist.GUARD, fist.reach, tip_local[side].length())
+	if p.is_first_person:
+		fp_grip_local[side] = basis.inverse() * (grip - p.camera.global_position)
+		fp_tip_local[side] = basis.inverse() * (tip - p.camera.global_position)
+	c.blade = PackedVector3Array([grip, tip])
+	if not hit.is_empty():
+		_apply_solid_contact(p, c, side, "UNARMED", spec, level, velocity.length(), hit, previous, proposed, grip)
+	else:
+		_rearm(p, side)
+	# During impact pause no new motor impulse should slip past the stop.
+	fist.drive(p._physical_chief.arm_strength if c.hitstop_remaining <= 0.0 else 0.0, dt)
+
+
+func _rearm(p, side: int) -> void:
 	# Track stroke reversal / clear-of-targets so a deliberate follow-up swing rearms cleanly.
 	if tip_local[side].distance_to(stroke_origin[side]) > stroke_furthest[side].distance_to(stroke_origin[side]):
 		stroke_furthest[side] = tip_local[side]

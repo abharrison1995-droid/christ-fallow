@@ -13,3 +13,13 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if skeleton == null:
 		return
 	body.write_pose(skeleton)
+	# The animation targets were captured before this modifier. Seat the
+	# rendered wrists on the live fists after applying the simulated chest.
+	if body.chief != null and body.recovery == null:
+		var solid: RefCounted = body.chief.held_fists()
+		if solid != null:
+			var inv := skeleton.global_transform.affine_inverse()
+			for side in 2:
+				if solid.fists[side] != null and solid.world_ready[side]:
+					var pole: Vector3 = inv.basis * body.unit.global_basis * Vector3(0.75 if side else -0.75, -1, 0.12)
+					body.unit._skinned_trial._pose_arm("R" if side else "L", inv * solid.world_grip[side], pole)

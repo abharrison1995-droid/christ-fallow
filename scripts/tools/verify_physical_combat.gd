@@ -36,6 +36,9 @@ var before_arms := "--before-31a" in OS.get_cmdline_user_args()
 var movie_arms := "--movie-31a" in OS.get_cmdline_user_args()
 var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
+var play_fists := playing and ("--k1j" in OS.get_cmdline_user_args() or "--legacy-fists" in OS.get_cmdline_user_args())
+var movie_k1j := "--movie-k1j" in OS.get_cmdline_user_args()
+var only_k1j := "--k1j-only" in OS.get_cmdline_user_args()
 var only_k1e := "--k1e-only" in OS.get_cmdline_user_args()
 var movie_k1d := "--movie-k1d" in OS.get_cmdline_user_args()
 var movie_k1c_mode := "--movie-k1c" in OS.get_cmdline_user_args()
@@ -102,12 +105,14 @@ func _run() -> void:
 	leader = state.get_faction_leader(0)
 	pc.follow_window_focus = playing
 	pc.k0_enabled = false
+	if only_k1j or movie_k1j:
+		pc.k1j_enabled = true
 
 	site = state.ground_for_overhaul(state.valley_layout.camp_position(0) + Vector3(4.5, 0.0, 5.0))
 	target = state.faction_controllers[1].spawn_colonist(site + Vector3.FORWARD * 1.45, Data.Lineage.CRAG_BORN, Data.Gender.MALE, Data.Role.WARRIOR)
 	target.set_physics_process(false)
 	physics_frame.connect(_tick_target)
-	target.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
+	target.equip_loadout("UNARMED" if play_fists or movie_k1j else "STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
 
 	for other in state.spatial_index.query_units_in_radius(site, 50.0):
 		if other != leader and other != target:
@@ -127,14 +132,21 @@ func _run() -> void:
 	legend.add_theme_color_override("font_outline_color", Color("1d140c"))
 	legend.position = Vector2(22, 54)
 
-	_reset_lane("STONE_SPEAR", false, 1.48)
+	_reset_lane("UNARMED" if play_fists or movie_k1j else "STONE_SPEAR", false, 1.48)
 	await _steps(12)
 
+	if play_fists:
+		_reset_lane("UNARMED", false, 0.69)
+		var mode := "K1j" if "--k1j" in OS.get_cmdline_user_args() else "31A"
+		legend.text = mode + "   ·   LMB / RMB hold   ·   Push to punch, pull back to chamber   ·   Z view   ·   J look"
+		return
 	if playing:
 		legend.text = "K1e · LMB Left · RMB Right · T Thrust · Q/E Grab · X Kick · Z POV · J Look"
 		return
 
-	if movie_arms:
+	if only_k1j or movie_k1j:
+		await _verify_k1j()
+	elif movie_arms:
 		await _review_arms()
 	elif movie_bosses:
 		await _k1f_bosses()
@@ -186,7 +198,7 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not only_k1j and not movie_k1j and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -195,10 +207,169 @@ func _run() -> void:
 	quit(0 if failures == 0 else 1)
 
 
+func _verify_k1j() -> void:
+	await _verify_jolt_engine()
+	if movie_k1j:
+		await _fist_clips()
+		return
+	var fixed := await _fist_trial("fixed")
+	var jab := await _fist_trial("jab")
+	var cross := await _fist_trial("cross")
+	var step := await _fist_trial("step")
+	var hit := await _fist_trial("hit")
+	var slow := await _fist_trial("slow")
+	var left := await _fist_trial("left")
+	var fp := await _fist_trial("fp")
+	_check(cross.peak >= 7.0 and jab.peak >= 7.0 and left.peak >= 7.0,
+		"K1j LMB jab %.2f, RMB jab %.2f, cross %.2f m/s" % [left.peak, jab.peak, cross.peak])
+	_check(hit.damage > 0 and hit.count == 1 and hit.contact >= 7.0 and hit.band == WeaponGeometry.StrengthBand.HEAVY
+		and is_equal_approx(hit.contact, hit.incident), "K1j one heavy contact at measured %.2f m/s, %.2f HP" % [hit.contact, hit.damage])
+	_check(hit.rising and hit.samples >= 3, "K1j accelerates through contact %s" % str(hit.speeds))
+	_check(jab.reached and jab.travel > 0.15 and jab.forward, "K1j keeps moving %.3f m after last mouse event until reach" % jab.travel)
+	_check(jab.peak > fixed.peak + 0.05 and jab.turn > 0.03,
+		"K1j chest twist %.1f degrees, same jab without/with twist %.2f / %.2f m/s" % [rad_to_deg(jab.turn), fixed.peak, jab.peak])
+	_check(step.walk > 0.25 and step.peak > jab.peak, "K1j W step %.2f m adds speed to %.2f m/s" % [step.walk, step.peak])
+	_check(slow.peak < float(WeaponGeometry.spec_for("UNARMED").min_speed) and slow.damage == 0.0 and slow.travelled > 0.05,
+		"K1j slow placement %.3f m at %.2f m/s stays below damage" % [slow.travelled, slow.peak])
+	_check(fp.error < 0.015 and fp.peak >= 7.0, "K1j first-person wrist error %.4f m, speed %.2f m/s" % [fp.error, fp.peak])
+	var b: Node = leader._physical_body
+	_check(b.blowups == 0 and b.max_stretch < 0.05, "K1j no blowups, max joint gap %.4f m" % b.max_stretch)
+
+
+func _fist_trial(trial: String) -> Dictionary:
+	var keys := {}
+	var side := 0 if trial == "left" else 1
+	var button := MOUSE_BUTTON_RIGHT if side == 1 else MOUSE_BUTTON_LEFT
+	_reset_lane("UNARMED", trial == "fp", 0.74 if trial == "hit" else 4.0)
+	await _steps(26)
+	_mouse_btn(button, true)
+	var solid: RefCounted = combat.solid
+	solid.twist_enabled = trial != "fixed"
+	await _steps(26)
+	if trial == "step":
+		Harness.hold_key(keys, KEY_W, true)
+		await _steps(23)
+	var fist: RefCounted = solid.fists[side]
+	var b: Node = leader._physical_body
+	var chest: RigidBody3D = b.parts[b._i_chest]
+	var start := chest.global_basis
+	var hp: float = target.hp
+	var initial: Vector3 = solid.world_tip[side]
+	var previous := initial
+	var yaw: float = pc.cam_yaw
+	var speeds: Array[float] = []
+	var peak := 0.0
+	var error := 0.0
+	var travel := 0.0
+	var forward := true
+	var reached := false
+	var rising := true
+	var turn := 0.0
+	var excess := 0.0
+	var incident := 0.0
+	for i in (60 if trial == "slow" else 24):
+		if trial == "slow":
+			_mouse_move(-0.25, -0.5)
+		elif i < 2:
+			_mouse_move(-48 if trial == "cross" else (12 if side == 0 else -12), -60)
+		await physics_frame
+		var speed: float = solid.stroke_speed[side]
+		var tip: Vector3 = solid.world_tip[side]
+		turn = maxf(turn, absf((chest.global_basis * start.inverse()).get_euler().y))
+		excess = maxf(excess, tip.distance_to(fist.shoulder) - fist.reach)
+		if pc.is_first_person:
+			error = maxf(error, _hand_pos(side).distance_to(solid.fp_grip_local[side]))
+		if not reached and incident == 0.0:
+			peak = maxf(peak, speed)
+			if not speeds.is_empty() and speed < speeds.back() - 0.01:
+				rising = false
+			speeds.append(speed)
+			if i >= 2:
+				travel += previous.distance_to(tip)
+				forward = forward and tip.z < previous.z
+			if solid.hit_count > 0:
+				incident = fist.incident.length()
+			reached = fist.at_limit
+		previous = tip
+	var result := {"peak": peak, "travel": travel, "forward": forward, "reached": reached,
+		"damage": hp - target.hp, "contact": solid.last_head_speed, "incident": incident, "band": solid.last_band,
+		"count": solid.hit_count, "travelled": initial.distance_to(previous), "turn": turn, "walk": site.z - leader.global_position.z,
+		"rising": rising, "samples": speeds.size(), "speeds": speeds, "error": error}
+	_check(excess < 0.001 and is_equal_approx(pc.cam_yaw, yaw) and not solid.arm_active[1-side]
+		and fist.motor is Generic6DOFJoint3D and not fist.body.freeze,
+		"K1j %s independent Jolt fist, camera locked, reach excess %.4f m" % [trial, excess])
+	Harness.hold_key(keys, KEY_W, false)
+	_release_inputs()
+	await _steps(12)
+	_check(fist.body == null and fist.motor == null and not solid.any_active(), "K1j %s releases hand and motor" % trial)
+	return result
+
+
+func _fist_clips() -> void:
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	hud.hide()
+	legend.hide()
+	for move in ["jab", "hook", "cross", "guard", "step", "fp"]:
+		if not clip_only.is_empty() and clip_only != move:
+			continue
+		for modern in [false, true]:
+			var name := "k1j-%s-%s" % [move, "new" if modern else "old"]
+			var gap := 1.88 if move == "step" else (1.08 if move == "guard" else 0.69)
+			pc.k1j_enabled = modern
+			_reset_lane("UNARMED", move == "fp", gap)
+			if move == "fp":
+				pc.camera.current = true
+			else:
+				observer.current = true
+				observer.fov = 49.0 if move != "step" else 57.0
+				var centre := site + Vector3(0, 0.98, -gap * 0.5)
+				observer.global_position = centre + Vector3(-2.55 if move == "jab" else 2.55, 0.37, -0.49)
+				observer.look_at(centre)
+			await _steps(26)
+			var keys := {}
+			var button := MOUSE_BUTTON_LEFT if move == "jab" else MOUSE_BUTTON_RIGHT
+			_mouse_btn(button, true)
+			var solid: RefCounted = combat.solid
+			await _steps(6)
+			await _clip_begin(name)
+			if move == "step":
+				Harness.hold_key(keys, KEY_W, true)
+			await _steps(23)
+			var peak := 0.0
+			for i in (60 if move == "guard" else 24):
+				if move == "guard":
+					_mouse_move(-0.25, -0.5)
+				elif i < 2:
+					match move:
+						"hook": _mouse_move(-78, -14)
+						"cross": _mouse_move(-48, -60)
+						"jab": _mouse_move(12, -60)
+						_: _mouse_move(-12, -60)
+				await physics_frame
+				if i == 4:
+					Harness.hold_key(keys, KEY_W, false)
+				peak = maxf(peak, solid.stroke_speed[solid.primary_side()])
+			print("K1J %s peak %.2f contact %.2f band %s" % [name, peak, solid.last_head_speed, solid.last_band_name])
+			_release_inputs()
+			await _steps(25)
+			await _clip_end(name)
+			_check(not solid.any_active(), "K1j release " + name)
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()
+
+
 func _tick_target() -> void:
 	if not is_instance_valid(target) or state.is_paused:
 		return
 	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	# The paused warrior can receive fresh role gear from the settlement.
+	# Keep both comparison lanes bare-handed, including the visual mount.
+	if movie_k1j or play_fists:
+		if target.get_equipped_weapon_id() != "UNARMED":
+			target.equip_loadout("UNARMED", "NONE", {"equipped_offhand_id": "NONE"})
+		target.Visuals._set_hand_mounts_visible(target, false)
 	target._update_hit_flash(dt)
 	if (movie_k1g or movie_k1i or only_k1i) and is_instance_valid(target._physical_body):
 		target.Visuals.update_procedural_animation(target, dt)
@@ -245,7 +416,7 @@ func _reset_lane(weapon_id: String, first_person: bool, target_dist: float,
 	state.spatial_index.update_unit(leader)
 	Harness.steady_reaction_target(target, 3000.0)
 	target.armor = 0.0
-	target.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": target_offhand})
+	target.equip_loadout("UNARMED" if play_fists or movie_k1j else "STONE_SPEAR", "NONE", {"equipped_offhand_id": target_offhand})
 	target._knockback_vel = Vector3.ZERO
 	target._stagger_remaining = 0.0
 	var fwd := Vector3(-sin(deg_to_rad(yaw_deg)), 0.0, -cos(deg_to_rad(yaw_deg)))

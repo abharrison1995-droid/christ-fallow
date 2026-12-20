@@ -120,6 +120,10 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		var roll: float = sin(PI * clampf(controller._dash_timer / Mobility.ROLL_DURATION, 0.0, 1.0))
 		var eye_h: float = leader_unit.get_eye_height() - roll * (0.16 if reduced_motion else 0.55)
 		var fwd_offset := -0.24 if mounted else 0.14
+		# The K1j guard sits close to the face. Keep the eye over the
+		# shoulders throughout unarmed play, including button transitions.
+		if controller.k1j_enabled and not mounted and leader_unit.get_equipped_weapon_id() == "UNARMED":
+			fwd_offset = -0.04
 		if mounted:
 			var eye: Vector3 = controller._mounted_animal.mount_profile.get("fp_eye", Vector3.ZERO)
 			eye_h += eye.y

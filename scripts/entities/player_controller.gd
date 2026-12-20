@@ -103,6 +103,7 @@ const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 var k0_enabled := false
 ## K1b solid physical weapon control for fists and Stone Spear (LMB=left, RMB=right, both=2H, T=thrust).
 var physical_melee_enabled := true
+var k1j_enabled := "--k1j" in OS.get_cmdline_user_args()
 var _pad_move := Vector2.ZERO
 var _pad_look := Vector2.ZERO
 var _pad_triggers := [false, false]
@@ -1509,6 +1510,7 @@ func _solid_arm_input(side: int, pressed: bool) -> void:
 	_chieftain_combat.held = null
 	if _chieftain_combat.solid == null:
 		_chieftain_combat.solid = SolidWeaponMelee.new()
+		_chieftain_combat.solid.k1j = k1j_enabled
 	var wid: String = leader_unit.get_equipped_weapon_id()
 	if wid.is_empty():
 		wid = "UNARMED"

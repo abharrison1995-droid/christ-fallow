@@ -356,7 +356,30 @@ func kick(p) -> void:
 	_landed = false
 
 
+func held_fists() -> RefCounted:
+	if not is_instance_valid(GameState.player_controller):
+		return null
+	var solid: RefCounted = GameState.player_controller._chieftain_combat.solid
+	if solid == null or not solid.k1j or solid.weapon_id != "UNARMED" or not solid.any_active():
+		return null
+	return solid
+
+
 func pose(b, facing: Basis) -> void:
+	var solid := held_fists()
+	if solid != null:
+		var turn := 0.0
+		var lean := 0.0
+		for hand in solid.fists:
+			if hand == null:
+				continue
+			var extension := maxf(0.0, -hand.offset.z - hand.GUARD)
+			turn += extension * hand.sign_x - hand.offset.x * 0.55
+			lean = maxf(lean, extension * 0.42)
+		var twist := Quaternion(Vector3.UP, clampf(turn, -0.58, 0.58)) if solid.twist_enabled else Quaternion.IDENTITY
+		var bend := Quaternion(facing.x.normalized(), -lean)
+		b.goals[b._i_chest] = twist * bend * b.goals[b._i_chest]
+		b._dirty_mask |= 1 << b._i_chest
 	for side in 2:
 		if not holding(side):
 			continue
