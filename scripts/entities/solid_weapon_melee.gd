@@ -19,6 +19,8 @@ const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 
 const PhysicalFist = preload("res://scripts/entities/physical_fist.gd")
+const PhysicalHaft = preload("res://scripts/entities/physical_haft.gd")
+var haft: PhysicalHaft
 var k1j := false
 var twist_enabled := true
 var fists: Array[RefCounted] = [null, null]
@@ -170,6 +172,7 @@ func set_weapon(id: String) -> void:
 		return
 	for s in 2:
 		_release_fist(s)
+	_drop_haft()
 	weapon_id = id
 	grip_slide = 0.0
 	two_handed = false
@@ -194,6 +197,7 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 		fists[side].raise(side)
 	var spec := WeaponGeometry.spec_for(weapon_id)
 	two_handed = arm_active[0] and arm_active[1] and offhand_free and bool(spec["supports_two_hand"])
+	_update_haft(spec)
 	separating_grip = was_joined and not two_handed
 	if separating_grip:
 		# A hand changing grip is a placement, never an impact.
@@ -217,6 +221,9 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 		vel_depth[side] = 0.0
 		hand_vel_local[side] = Vector3.ZERO
 		tip_vel_local[side] = Vector3.ZERO
+		if haft != null and haft.driver == side:
+			# Releasing the primary grip must not clear the shared stroke.
+			return
 		stroke_closed_rock[side] = false
 		stroke_committed[side] = false
 		stroke_hit_ids[side].clear()
@@ -226,6 +233,7 @@ func set_thrust(pressed: bool) -> void:
 	if thrust_held == pressed:
 		return
 	thrust_held = pressed
+	_update_haft(WeaponGeometry.spec_for(weapon_id))
 	if pressed:
 		# Snap onto a clean forward center thrust line and slightly chamber so pushing forward stabs cleanly.
 		for s in 2:
@@ -241,7 +249,24 @@ func _release_fist(side: int) -> void:
 		fists[side] = null
 
 
+func _drop_haft() -> void:
+	if haft != null:
+		haft.release()
+		haft = null
+		world_ready.fill(false)
+
+
+func _update_haft(spec: Dictionary) -> void:
+	if not k1j or thrust_held or not any_active() or not PhysicalHaft.accepts(spec) or active_weapon_for_side(primary_side()) != weapon_id:
+		_drop_haft()
+	elif haft == null:
+		_clear_proxy()
+		haft = PhysicalHaft.new()
+		world_ready.fill(false)
+
+
 func release_all() -> void:
+	_drop_haft()
 	for side in 2:
 		_release_fist(side)
 	separating_grip = false
@@ -264,6 +289,10 @@ func release_all() -> void:
 
 func teardown() -> void:
 	release_all()
+	_clear_proxy()
+
+
+func _clear_proxy() -> void:
 	if is_instance_valid(_weapon_body):
 		var parent := _weapon_body.get_parent()
 		if parent != null:
@@ -300,6 +329,11 @@ func drag(relative: Vector2) -> void:
 			if arm_active[s]:
 				sides.append(s)
 	for s in sides:
+		if haft != null and active_weapon_for_side(s) == weapon_id:
+			haft.drag(relative)
+			aim_yaw[s] = haft.yaw
+			aim_pitch[s] = haft.pitch
+			continue
 		if fists[s] != null:
 			fists[s].drag(relative, thrust_held)
 			continue
@@ -431,8 +465,11 @@ func advance(p, c, delta: float) -> void:
 		for fist in fists:
 			if fist != null and is_instance_valid(fist.body):
 				fist.drive(0.0, delta)
-		_sync_jolt_body(primary_side())
-		return
+		if haft == null:
+			_sync_jolt_body(primary_side())
+			return
+		# The dynamic weapon coasts through hitstop. Keep sweeping it
+		# against surfaces, with no motor effort or new damage.
 
 	for s in 2:
 		stroke_recoil[s] = maxf(0.0, stroke_recoil[s] - delta * 4.5)
@@ -470,10 +507,18 @@ func advance(p, c, delta: float) -> void:
 			_step_fist(p, c, side, delta, level, active_spec)
 		return
 
-	_ensure_jolt_body(p, active_weapon_for_side(primary_side()))
-
-	for s in sides_to_step:
-		_step_arm(p, c, s, delta, level, speed_level_mult)
+	if k1j:
+		_update_haft(active_spec)
+	if haft == null or not is_instance_valid(p.leader_unit._physical_body):
+		_ensure_jolt_body(p, active_weapon_for_side(primary_side()))
+		for s in sides_to_step:
+			_step_arm(p, c, s, delta, level, speed_level_mult)
+	else:
+		for s in sides_to_step:
+			if active_weapon_for_side(s) == weapon_id:
+				_step_haft(p, c, s, delta, level, active_spec)
+			else:
+				_step_arm(p, c, s, delta, level, speed_level_mult)
 
 	if two_handed:
 		# Mirror left hand onto the forward haft grip point.
@@ -487,7 +532,7 @@ func advance(p, c, delta: float) -> void:
 		var fp_shaft := (fp_tip_local[1] - fp_grip_local[1]).normalized()
 		if not fp_shaft.is_normalized():
 			fp_shaft = Vector3.FORWARD
-		fp_grip_local[0] = fp_grip_local[1] + fp_shaft * (second_off * 0.80)
+		fp_grip_local[0] = fp_grip_local[1] + fp_shaft * (second_off if haft != null else second_off * 0.80)
 		fp_tip_local[0] = fp_tip_local[1]
 
 	_sync_jolt_body(primary_side())
@@ -876,6 +921,97 @@ func _step_fist(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 		_rearm(p, side)
 	# During impact pause no new motor impulse should slip past the stop.
 	fist.drive(p._physical_chief.arm_strength if c.hitstop_remaining <= 0.0 else 0.0, dt)
+
+
+func shared_haft() -> bool:
+	return haft != null and offhand_free and (two_handed or WeaponGeometry.heavy_haft(weapon_id))
+
+
+func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary) -> void:
+	var basis: Basis = c.swing_basis
+	haft.sample(p.leader_unit._physical_body, basis, spec, shared_haft(), side)
+	var origin := haft.hand.shoulder
+	var grip := haft.weapon.global_position
+	var axis := haft.weapon.global_basis.y
+	var tip := grip + axis * float(spec.tip_ahead_m)
+	if haft.driver != side:
+		if haft.driver >= 0:
+			var old := haft.driver
+			stroke_hit_ids[side] = stroke_hit_ids[old].duplicate()
+			stroke_committed[side] = stroke_committed[old]
+			stroke_supply[side] = stroke_supply[old]
+			stroke_closed_rock[side] = stroke_closed_rock[old]
+			stroke_clear[side] = stroke_clear[old]
+			stroke_last_contact[side] = stroke_last_contact[old]
+		haft.driver = side
+		world_ready[side] = false
+	if not world_ready[side]:
+		world_tip[side] = tip
+		world_grip[side] = grip
+		stroke_origin[side] = basis.inverse() * (tip - origin)
+		stroke_furthest[side] = stroke_origin[side]
+		world_ready[side] = true
+	var previous := world_tip[side]
+	var old_grip := world_grip[side]
+	prev_world_tip[side] = previous
+	prev_world_grip[side] = old_grip
+	last_aim_world = haft.hand.goal + haft.aim * float(spec.tip_ahead_m)
+	var wall := _sweep_wall(p, origin, old_grip, previous, grip, tip, spec.head_radius)
+	var hit := _find_nearest_solid_contact(p, side, origin, old_grip, previous, grip, tip, spec.head_radius)
+	var proposed := tip
+	var proposed_grip := grip
+	var velocity := haft.velocity_at(tip)
+	hand_vel_local[side] = basis.inverse() * haft.velocity_at(grip)
+	if not wall.is_empty() and (hit.is_empty() or previous.distance_to(wall.position) <= previous.distance_to(hit.entry)):
+		hit.clear()
+		var n: Vector3 = wall.normal
+		if n.dot(origin - wall.position) < 0.0:
+			n = -n
+		last_stop_kind = "ROCK"
+		last_stop_point = wall.position
+		last_stop_normal = n
+		haft.stop(tip, n, maxf(0.0, float(spec.head_radius) + SURFACE_CLEARANCE - n.dot(tip - last_stop_point)))
+		if not stroke_closed_rock[side] and velocity.length() >= float(spec.min_speed):
+			stroke_closed_rock[side] = true
+			wall_stop_count += 1
+			c.register_impact("ROCK", clampf(velocity.length() / 8.0, 0.45, 1.3))
+			p._play_sfx_3d("stone_mine", wall.position, 0.12, -4.0)
+			GameState.notify_combat_audio(10.0)
+	elif not hit.is_empty():
+		last_stop_kind = hit.kind
+		last_stop_point = hit.entry
+		last_stop_normal = hit.normal if hit.has("normal") else _estimate_surface_normal(previous, tip, hit.entry, hit.target)
+		velocity = haft.velocity_at(last_stop_point)
+		var contact := grip + axis * clampf(axis.dot(last_stop_point - grip), 0.0, spec.tip_ahead_m)
+		haft.stop(contact, last_stop_normal, maxf(0.0, SURFACE_CLEARANCE - last_stop_normal.dot(contact - last_stop_point)))
+	elif stroke_closed_rock[side] and tip.distance_to(last_stop_point) > 0.18:
+		stroke_closed_rock[side] = false
+	stroke_speed[side] = velocity.length()
+	tip_vel_local[side] = basis.inverse() * velocity
+	if not GameState.tutorial_cleaved and stroke_speed[side] >= float(spec.min_speed):
+		GameState.tutorial_cleaved = true
+		p._notify_tutorial_progress()
+	grip = haft.weapon.global_position
+	tip = grip + axis * float(spec.tip_ahead_m)
+	world_tip[side] = tip
+	world_grip[side] = grip
+	world_butt[side] = grip - axis * float(spec.butt_behind_m)
+	hand_local[side] = basis.inverse() * (grip - origin)
+	tip_local[side] = basis.inverse() * (tip - origin)
+	var direction := basis.inverse() * axis
+	cur_yaw[side] = atan2(direction.x, -direction.z)
+	cur_pitch[side] = asin(clampf(direction.y, -1.0, 1.0))
+	if p.is_first_person:
+		fp_grip_local[side] = basis.inverse() * (grip - p.camera.global_position)
+		fp_tip_local[side] = basis.inverse() * (tip - p.camera.global_position)
+	c.blade = PackedVector3Array([grip, tip])
+	if c.hitstop_remaining <= 0.0:
+		if not hit.is_empty():
+			_apply_solid_contact(p, c, side, weapon_id, spec, level, velocity.length(), hit, previous, proposed, proposed_grip)
+		else:
+			_rearm(p, side)
+	var strength: float = p._physical_chief.arm_strength * (1.35 if two_handed else 1.0)
+	haft.drive(strength if c.hitstop_remaining <= 0.0 else 0.0, dt)
 
 
 func _rearm(p, side: int) -> void:

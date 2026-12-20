@@ -14,10 +14,12 @@ func _process_modification_with_delta(_delta: float) -> void:
 		return
 	body.write_pose(skeleton)
 	# The animation targets were captured before this modifier. Seat the
-	# rendered wrists on the live fists after applying the simulated chest.
+	# rendered wrists on the live fists or haft after applying the simulated chest.
 	if body.chief != null and body.recovery == null:
-		var solid: RefCounted = body.chief.held_fists()
-		if solid != null:
+		var solid: RefCounted = body.chief.held_drive()
+		if solid != null and solid.haft != null:
+			body.unit._skinned_trial.pose_solid_melee(GameState.player_controller._chieftain_combat)
+		elif solid != null:
 			var inv := skeleton.global_transform.affine_inverse()
 			for side in 2:
 				if solid.fists[side] != null and solid.world_ready[side]:

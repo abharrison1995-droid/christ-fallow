@@ -356,20 +356,23 @@ func kick(p) -> void:
 	_landed = false
 
 
-func held_fists() -> RefCounted:
+func held_drive() -> RefCounted:
 	if not is_instance_valid(GameState.player_controller):
 		return null
 	var solid: RefCounted = GameState.player_controller._chieftain_combat.solid
-	if solid == null or not solid.k1j or solid.weapon_id != "UNARMED" or not solid.any_active():
+	if solid == null or not solid.k1j or (solid.weapon_id != "UNARMED" and solid.haft == null) or not solid.any_active():
 		return null
 	return solid
 
 
 func pose(b, facing: Basis) -> void:
-	var solid := held_fists()
+	var solid := held_drive()
 	if solid != null:
 		var turn := 0.0
 		var lean := 0.0
+		if solid.haft != null:
+			turn = (solid.haft.REST_YAW - solid.haft.yaw) * 0.48
+			lean = maxf(0.0, -solid.haft.hand.offset.z - 0.36) * 0.54
 		for hand in solid.fists:
 			if hand == null:
 				continue

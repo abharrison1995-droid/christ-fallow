@@ -69,15 +69,15 @@ func release() -> void:
 	body = null
 
 
-func sample(b, side: int, basis: Basis, spec: Dictionary) -> void:
+func sample(b, side: int, basis: Basis, spec: Dictionary, rest := Vector3(0, 0.035, -GUARD), knuckles := true) -> void:
 	var upper: int = b._i_ua_r if side == 1 else b._i_ua_l
 	var chest: RigidBody3D = b.parts[b._i_chest]
 	shoulder = chest.global_transform * b.anchor_parent[upper]
 	if not is_instance_valid(body):
-		_build(b, shoulder + basis * Vector3(0, 0.035, -GUARD), chest.linear_velocity, spec)
+		_build(b, shoulder + basis * rest, chest.linear_velocity, spec)
 	var lower: int = b._i_la_r if side == 1 else b._i_la_l
 	var wrist: Vector3 = b._hand_r_local if side == 1 else b._hand_l_local
-	reach = b.anchor_parent[lower].length() + wrist.length() + float(spec.tip_ahead_m) - 0.002
+	reach = b.anchor_parent[lower].length() + wrist.length() + (float(spec.tip_ahead_m) if knuckles else 0.0) - 0.002
 	goal = shoulder + basis * offset.limit_length(TARGET_DEPTH)
 	incident = body.linear_velocity
 	var arm := body.global_position - shoulder

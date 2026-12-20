@@ -1009,13 +1009,15 @@ func pose_solid_melee(combat: RefCounted) -> void:
 	var solid: RefCounted = combat.solid
 	if not solid.any_active():
 		return
-	var left_haft: bool = solid.is_arm_active(0) and not solid.is_arm_active(1) and solid.active_weapon_for_side(0) != "UNARMED"
+	var shared: bool = solid.shared_haft()
+	var primary: int = solid.primary_side() if shared else 1
+	var left_haft: bool = not shared and solid.is_arm_active(0) and not solid.is_arm_active(1) and solid.active_weapon_for_side(0) != "UNARMED"
 	sync_solid_weapon_scale(true, left_haft, solid.grip_slide)
 	var sk_inv := _skeleton.global_transform.affine_inverse()
 	var local_basis: Basis = _skeleton.global_basis.inverse() * combat.swing_basis
 	# Spearman two-hand torso twist: bring the left shoulder forward toward the forward haft and
 	# pull the right hip slightly back so the 0.62 m spear butt stays clear of the ribs.
-	if solid.two_handed:
+	if solid.two_handed and solid.haft == null:
 		var lead_rad := clampf(-float(solid.aim_yaw[1]) * 0.35 + 0.26, -0.22, 0.48)
 		var spine := _skeleton.find_bone("Spine")
 		var chest := _skeleton.find_bone("Chest")
@@ -1027,17 +1029,22 @@ func pose_solid_melee(combat: RefCounted) -> void:
 			_skeleton.set_bone_pose_rotation(chest, _skeleton.get_bone_pose_rotation(chest) * Quaternion(chest_up, lead_rad * 0.55))
 		_skeleton.force_update_all_bone_transforms()
 
-	if (solid.is_arm_active(1) or solid.two_handed) and solid.world_ready[1]:
-		var grip_r_local := sk_inv * (solid.world_grip[1] as Vector3)
+	if (solid.is_arm_active(1) or solid.two_handed or shared) and solid.world_ready[primary]:
+		var grip_r_local := sk_inv * (solid.world_grip[primary] as Vector3)
 		var wrist_r := _pose_arm("R", grip_r_local, local_basis * Vector3(0.75, -1.0, 0.12))
 		if solid.weapon_id != "UNARMED" and measure_melee_weapon():
-			var tip_r_local := sk_inv * (solid.world_tip[1] as Vector3)
+			var tip_r_local := sk_inv * (solid.world_tip[primary] as Vector3)
 			var shaft_dir := (tip_r_local - grip_r_local).normalized()
 			if shaft_dir.is_normalized():
 				_point_carry_bone(wrist_r, _melee_shaft[1] - _melee_shaft[0], shaft_dir)
 		_skeleton.force_update_all_bone_transforms()
 
-	if solid.is_arm_active(0) and (solid.two_handed or solid.world_ready[0]):
+	if shared and solid.world_ready[primary]:
+		var axis: Vector3 = solid.world_grip[primary].direction_to(solid.world_tip[primary])
+		var support: Vector3 = solid.world_grip[primary] + axis * solid.haft.spacing
+		_pose_arm("L", sk_inv * support, local_basis * Vector3(-0.75, -1.0, 0.12))
+		_skeleton.force_update_all_bone_transforms()
+	elif solid.is_arm_active(0) and (solid.two_handed or solid.world_ready[0]):
 		var grip_l_local := sk_inv * (solid.world_grip[0] as Vector3)
 		var wrist_l := _pose_arm("L", grip_l_local, local_basis * Vector3(-0.75, -1.0, 0.12))
 		if WeaponGeometry.spec_for(_equipped_weapon_id).get("frame") == "FLINT_DIRK":
@@ -1058,7 +1065,7 @@ func recover_melee_arms(solid, delta: float, cancel: bool, drive = null) -> void
 		var rotations: Dictionary = _release_rotations[side]
 		if cancel or _skeleton == null or solid == null or (drive != null and drive.holding(side)):
 			rotations.clear()
-		elif solid.is_arm_active(side):
+		elif solid.is_arm_active(side) or solid.shared_haft():
 			_return_age[side] = 0.0
 			var suffix := ".L" if side == 0 else ".R"
 			for joint in ["UpperArm", "LowerArm", "Hand"]:

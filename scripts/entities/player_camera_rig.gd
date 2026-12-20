@@ -4,6 +4,8 @@ extends RefCounted
 const FirstPersonViewmodel = preload("res://scripts/entities/first_person_viewmodel.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
+const PhysicalHaft = preload("res://scripts/entities/physical_haft.gd")
+const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const COMBAT_SHOULDER_M := 0.85
 
 
@@ -121,9 +123,11 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		var eye_h: float = leader_unit.get_eye_height() - roll * (0.16 if reduced_motion else 0.55)
 		var fwd_offset := -0.24 if mounted else 0.14
 		# The K1j guard sits close to the face. Keep the eye over the
-		# shoulders throughout unarmed play, including button transitions.
-		if controller.k1j_enabled and not mounted and leader_unit.get_equipped_weapon_id() == "UNARMED":
-			fwd_offset = -0.04
+		# shoulders throughout play, including button transitions.
+		if controller.k1j_enabled and not mounted:
+			var id: String = leader_unit.get_equipped_weapon_id()
+			if id == "UNARMED" or PhysicalHaft.accepts(WeaponGeometry.spec_for(id)):
+				fwd_offset = -0.04
 		if mounted:
 			var eye: Vector3 = controller._mounted_animal.mount_profile.get("fp_eye", Vector3.ZERO)
 			eye_h += eye.y

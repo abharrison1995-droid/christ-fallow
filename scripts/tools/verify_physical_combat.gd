@@ -38,6 +38,8 @@ var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
 var play_fists := playing and ("--k1j" in OS.get_cmdline_user_args() or "--legacy-fists" in OS.get_cmdline_user_args())
 var movie_k1j := "--movie-k1j" in OS.get_cmdline_user_args()
+var haft_tests := "--k1j-weapons-only" in OS.get_cmdline_user_args()
+var haft_movie := "--movie-k1j-weapons" in OS.get_cmdline_user_args()
 var only_k1j := "--k1j-only" in OS.get_cmdline_user_args()
 var only_k1e := "--k1e-only" in OS.get_cmdline_user_args()
 var movie_k1d := "--movie-k1d" in OS.get_cmdline_user_args()
@@ -112,7 +114,7 @@ func _run() -> void:
 	target = state.faction_controllers[1].spawn_colonist(site + Vector3.FORWARD * 1.45, Data.Lineage.CRAG_BORN, Data.Gender.MALE, Data.Role.WARRIOR)
 	target.set_physics_process(false)
 	physics_frame.connect(_tick_target)
-	target.equip_loadout("UNARMED" if play_fists or movie_k1j else "STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
+	target.equip_loadout("UNARMED" if play_fists or movie_k1j or haft_movie or haft_tests else "STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
 
 	for other in state.spatial_index.query_units_in_radius(site, 50.0):
 		if other != leader and other != target:
@@ -132,19 +134,29 @@ func _run() -> void:
 	legend.add_theme_color_override("font_outline_color", Color("1d140c"))
 	legend.position = Vector2(22, 54)
 
-	_reset_lane("UNARMED" if play_fists or movie_k1j else "STONE_SPEAR", false, 1.48)
+	_reset_lane("UNARMED" if play_fists or movie_k1j or haft_movie or haft_tests else "STONE_SPEAR", false, 1.48)
 	await _steps(12)
 
 	if play_fists:
-		_reset_lane("UNARMED", false, 0.69)
+		var loadout := "UNARMED"
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--k1j-weapon="):
+				loadout = arg.get_slice("=", 1)
+		var gap := 0.69 if loadout == "UNARMED" else _haft_gap(loadout)
+		_reset_lane(loadout, false, gap)
 		var mode := "K1j" if "--k1j" in OS.get_cmdline_user_args() else "31A"
+		if loadout != "UNARMED":
+			legend.text = mode + "   ·   " + loadout + "   ·   Hold RMB and fling   ·   Both for two hands   ·   T thrust   ·   Z view   ·   J look"
+			return
 		legend.text = mode + "   ·   LMB / RMB hold   ·   Push to punch, pull back to chamber   ·   Z view   ·   J look"
 		return
 	if playing:
 		legend.text = "K1e · LMB Left · RMB Right · T Thrust · Q/E Grab · X Kick · Z POV · J Look"
 		return
 
-	if only_k1j or movie_k1j:
+	if haft_tests or haft_movie:
+		await _verify_hafts()
+	elif only_k1j or movie_k1j:
 		await _verify_k1j()
 	elif movie_arms:
 		await _review_arms()
@@ -198,13 +210,193 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not only_k1j and not movie_k1j and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not haft_tests and not haft_movie and not only_k1j and not movie_k1j and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
 	else:
 		push_error("PHYSICAL COMBAT VERIFICATION FAILED (%d/%d)" % [failures, checks])
 	quit(0 if failures == 0 else 1)
+
+
+func _verify_hafts() -> void:
+	if haft_movie:
+		var observer := Camera3D.new()
+		root.add_child(observer)
+		hud.hide()
+		legend.hide()
+		for id in ["STONE_SPEAR", "DINO_TOOTH_SPEAR", "WOODEN_CLUB", "WAR_CLUB"]:
+			for fp in [false, true]:
+				for modern in [false, true]:
+					await _haft_take(id, fp, modern, observer)
+		pc.camera.current = true
+		root.remove_child(observer)
+		observer.queue_free()
+		return
+	pc.k1j_enabled = true
+	var lag_by_id := {}
+	for id in WeaponGeometry.PARTS:
+		var spec := WeaponGeometry.spec_for(id)
+		if spec.frame not in ["STONE_SPEAR", "GREAT_SPEAR", "WOODEN_CLUB", "WAR_CLUB", "GLOOM_CLUB"]:
+			continue
+		var paired := bool(spec.requires_two_hand)
+		_reset_lane(id, true, 4.0)
+		await _steps(20)
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		if paired:
+			_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		var solid: RefCounted = combat.solid
+		await _steps(18)
+		_check(solid.haft != null and is_instance_valid(solid.haft.weapon), "Jolt " + id)
+		if solid.haft == null:
+			continue
+		var h: RefCounted = solid.haft
+		_check(not h.weapon.freeze and is_equal_approx(h.weapon.mass, spec.mass_kg) and h.joint.node_b == h.joint.get_path_to(h.weapon), id + " assembled mass pinned to the driven hand")
+		var vm: Node3D = pc._fp_viewmodel
+		var peak := 0.0
+		var lag := 0.0
+		var follow := 0.0
+		var error := 0.0
+		var pin := 0.0
+		var yaw: float = pc.cam_yaw
+		_mouse_move(-160, 25)
+		for i in 48:
+			await physics_frame
+			peak = maxf(peak, solid.stroke_speed[1])
+			pin = maxf(pin, h.weapon.global_position.distance_to(h.hand.body.global_position))
+			if i == 6:
+				lag = h.weapon.global_basis.y.angle_to(h.aim)
+			follow = maxf(follow, -solid.cur_yaw[1] + h.yaw)
+			error = maxf(error, vm._spear_mount.to_global(vm._weapon_pose.model_point).distance_to(solid.world_tip[1]))
+			error = maxf(error, vm._right_pivot.global_position.distance_to(solid.world_grip[1]))
+			if paired:
+				error = maxf(error, vm._left_pivot.global_position.distance_to(solid.world_grip[0]))
+		print("HAFT ", id, " peak %.2f lag %.3f follow %.3f pin %.4f render %.4f" % [peak, lag, follow, pin, error])
+		lag_by_id[id] = lag
+		_check(absf(pc.cam_yaw - yaw) < 0.001 and follow > 0.02 and peak > 2.0, id + " free swing follows through with fixed camera")
+		_check(error < 0.01 and pin < 0.03, id + " visible point, palms and Jolt grip")
+		if paired:
+			_mouse_btn(MOUSE_BUTTON_RIGHT, false)
+			await _steps(2)
+			_check(solid.haft == h and solid.world_ready[0], id + " staggered release keeps one weapon")
+			_mouse_move(70, -25)
+			await _steps(8)
+			# At physics_frame the body has already integrated again. Use
+			# both endpoints from the sweep that supplied this rendered frame.
+			var grip: Vector3 = solid.world_grip[0]
+			var axis: Vector3 = grip.direction_to(solid.world_tip[0])
+			var support: Vector3 = grip + axis * float(spec.second_grip_offset)
+			var gap := support.distance_to(vm._left_pivot.global_position)
+			print("SUPPORT ", id, " gap ", gap, " next tick delta ", support.distance_to(grip + h.weapon.global_basis.y * h.spacing))
+			_check(gap < 0.01, id + " left purchase remains seated")
+		_release_inputs()
+		_check(solid.haft == null and not h.weapon.is_inside_tree() and h.hand.body == null, id + " release")
+	_check(lag_by_id.DINO_TOOTH_SPEAR > lag_by_id.CRUDE_SPEAR and lag_by_id.WAR_CLUB > lag_by_id.CRUDE_CLUB, "Longer heavier assemblies lag more")
+	for id in ["STONE_SPEAR", "GREAT_SPEAR", "DINO_TOOTH_SPEAR", "WOODEN_CLUB", "WAR_CLUB"]:
+		await _haft_take(id, false, true, null)
+	await _haft_stops()
+
+
+func _haft_stops() -> void:
+	_reset_lane("STONE_SPEAR", false, 1.44, "WOOD_SHIELD")
+	await _steps(20)
+	var hp: float = target.hp
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	await _steps(18)
+	_mouse_move(-160, 28)
+	await _steps(28)
+	_check(combat.solid.shield_stop_count > 0 and target.hp == hp, "Physical swing stops on shield")
+	_release_inputs()
+	_reset_lane("STONE_SPEAR", true, 4.0)
+	await _steps(20)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	await _steps(8)
+	for i in 60:
+		_mouse_move(-0.2, 0.0)
+		await physics_frame
+	_check(combat.solid.stroke_speed[1] < 1.0, "Slow guard placement")
+	_key(KEY_T, true)
+	await _steps(2)
+	_check(combat.solid.haft == null and combat.solid.thrust_held, "T hands off to thrust")
+	_key(KEY_T, false)
+	await _steps(3)
+	_check(combat.solid.haft != null and combat.solid.hit_count == 0, "T release restores swing")
+	_release_inputs()
+	state.opening_cavern()._enter(leader, pc)
+	await _steps(8)
+	for id in ["GREAT_SPEAR", "WAR_CLUB"]:
+		var stand := Hollow.ORIGIN + Vector3(-1.60, Hollow.floor_y(Vector2(-1.60, 58.0)), 58.0)
+		_reset_lane(id, true, 4.0, "NONE", 1, 90.0, stand)
+		target.global_position = Hollow.ORIGIN + Vector3(1.5, Hollow.floor_y(Vector2(1.5, 58.0)), 58.0)
+		state.spatial_index.update_unit(target)
+		await _steps(12)
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		await _steps(10)
+		_mouse_move(-125, 20)
+		var depth := 0.0
+		var reach := 0.0
+		var cave: Node = state.opening_cavern()
+		for i in 36:
+			await physics_frame
+			var solid: RefCounted = combat.solid
+			# Splitstone is uneven. Measure penetration against the actual
+			# rock face at this height, including the visible point.
+			var vm: Node3D = pc._fp_viewmodel
+			for tip: Vector3 in [solid.world_tip[1], vm._spear_mount.to_global(vm._weapon_pose.model_point)]:
+				var rock: Dictionary = cave.rock_hit(pc.camera.global_position, tip)
+				if not rock.is_empty():
+					depth = maxf(depth, tip.distance_to(rock.position))
+			reach = maxf(reach, solid.world_grip[1].distance_to(solid.haft.hand.shoulder))
+		print("HAFT wall ", id, " depth ", depth, " reach ", reach, " stop ", combat.solid.last_stop_kind)
+		_check(combat.solid.last_stop_kind == "ROCK" and depth < 0.03 and reach < 0.56, id + " stops at Waking Hollow")
+		_release_inputs()
+
+
+func _haft_gap(id: String) -> float:
+	var spec := WeaponGeometry.spec_for(id)
+	# The front palm takes up part of the long spear's reach.
+	return float(spec.tip_ahead_m) + (0.25 if spec.frame != "GREAT_SPEAR" else -0.12)
+
+
+func _haft_take(id: String, fp: bool, modern: bool, observer) -> void:
+	pc.k1j_enabled = modern
+	var gap := _haft_gap(id)
+	_reset_lane(id, fp, gap)
+	var name := "k1jw-%s%s-%s" % [id.to_lower(), "-fp" if fp else "", "new" if modern else "old"]
+	if fp:
+		pc.camera.current = true
+	elif observer != null:
+		observer.current = true
+		observer.fov = 49.0
+		var centre := site + Vector3(0, 1.0, -gap * 0.5)
+		observer.global_position = centre + Vector3(3.05, 0.50, -0.59)
+		observer.look_at(centre)
+	await _steps(26)
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	if WeaponGeometry.heavy_haft(id):
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+	var solid: RefCounted = combat.solid
+	await _steps(6)
+	await _clip_begin(name)
+	_check(solid.hit_count == 0, name + " stationary guard")
+	_mouse_move(55, 0)
+	await _steps(32)
+	print("HAFT wind-up ", name, " hits ", solid.hit_count)
+	if modern:
+		_check(solid.hit_count == 0, name + " wind-up clear")
+	var peak := 0.0
+	for i in 36:
+		if i < 2:
+			_mouse_move(-103, 12)
+		await physics_frame
+		peak = maxf(peak, solid.stroke_speed[1])
+	print("HAFT ", name, " peak %.2f contact %.2f band %s hits %d" % [peak, solid.last_head_speed, solid.last_band_name, solid.hit_count])
+	if modern:
+		_check(solid.hit_count == 1 and solid.last_head_speed > 0.0 and solid.last_head_speed <= peak + 0.001, name + " single contact at swept speed")
+	_release_inputs()
+	await _steps(25)
+	await _clip_end(name)
 
 
 func _verify_k1j() -> void:
@@ -366,7 +558,7 @@ func _tick_target() -> void:
 	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	# The paused warrior can receive fresh role gear from the settlement.
 	# Keep both comparison lanes bare-handed, including the visual mount.
-	if movie_k1j or play_fists:
+	if movie_k1j or play_fists or haft_movie or (haft_tests and target.get_equipped_offhand_id() == "NONE"):
 		if target.get_equipped_weapon_id() != "UNARMED":
 			target.equip_loadout("UNARMED", "NONE", {"equipped_offhand_id": "NONE"})
 		target.Visuals._set_hand_mounts_visible(target, false)
@@ -416,7 +608,7 @@ func _reset_lane(weapon_id: String, first_person: bool, target_dist: float,
 	state.spatial_index.update_unit(leader)
 	Harness.steady_reaction_target(target, 3000.0)
 	target.armor = 0.0
-	target.equip_loadout("UNARMED" if play_fists or movie_k1j else "STONE_SPEAR", "NONE", {"equipped_offhand_id": target_offhand})
+	target.equip_loadout("UNARMED" if play_fists or movie_k1j or haft_movie or haft_tests else "STONE_SPEAR", "NONE", {"equipped_offhand_id": target_offhand})
 	target._knockback_vel = Vector3.ZERO
 	target._stagger_remaining = 0.0
 	var fwd := Vector3(-sin(deg_to_rad(yaw_deg)), 0.0, -cos(deg_to_rad(yaw_deg)))
