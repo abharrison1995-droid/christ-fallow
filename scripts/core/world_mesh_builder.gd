@@ -48,6 +48,7 @@ static var _building_paths: Dictionary = {} # building type -> resolved GLB path
 ## Each spawn instantiates the packed template, which shares its meshes and tinted materials.
 static var _building_templates: Dictionary = {} # key -> PackedScene
 const BUILDING_TEMPLATE_LIMIT := 192
+static var _sling_stone: PackedScene
 static var _triceratops_mesh: ArrayMesh = null
 
 
@@ -418,6 +419,9 @@ static func _strip_non_visual_nodes(node: Node, strip_lights: bool = false) -> v
 static func _surface_has_color(mesh: Mesh, slot: int) -> bool:
 	if mesh == null or slot < 0 or slot >= mesh.get_surface_count():
 		return false
+	# Imported GLBs expose their vertex layout without reading buffers back from the GPU.
+	if mesh is ArrayMesh:
+		return (mesh.surface_get_format(slot) & Mesh.ARRAY_FORMAT_COLOR) != 0
 	var arrays := mesh.surface_get_arrays(slot)
 	if arrays.size() <= Mesh.ARRAY_COLOR or arrays[Mesh.ARRAY_COLOR] == null:
 		return false
@@ -1878,8 +1882,12 @@ static func build_projectile_mesh(mf: Node, proj_type: String, tier: int) -> Nod
 	if proj_type in ["SLING_STONE", "PEBBLE"]:
 		if proj_type == "PEBBLE":
 			root.scale = Vector3.ONE * 0.65
-		var glb_stone := _instantiate_model("res://assets/models/gear/slinger/sling_stone.glb")
-		if glb_stone != null:
+		# Keep the imported scene alive between volleys. Each projectile owns its nodes.
+		const STONE := "res://assets/models/gear/slinger/sling_stone.glb"
+		if _sling_stone == null and ResourceLoader.exists(STONE, "PackedScene"):
+			_sling_stone = load(STONE) as PackedScene
+		if _sling_stone != null:
+			var glb_stone := _sling_stone.instantiate() as Node3D
 			_apply_psx_glb_materials(glb_stone, true)
 			root.add_child(glb_stone)
 		else:

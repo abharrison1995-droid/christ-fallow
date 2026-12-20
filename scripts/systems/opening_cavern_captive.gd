@@ -104,7 +104,7 @@ static func tick_bound(unit: Node, leader: Node3D, delta: float) -> void:
 static func tick_follower(cavern, unit: Node, leader: Node3D, delta: float) -> void:
 	if unit.get("is_dead") == true or not is_instance_valid(leader):
 		return
-	UnitCombatAI.tick_mobility_cooldowns(unit, delta)
+	unit.tick_mobility_cooldowns(delta)
 	if UnitCombatAI.advance_mobility(unit, delta):
 		return
 	unit.velocity = Vector3.ZERO

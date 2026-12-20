@@ -685,6 +685,8 @@ func has_ga_clip(clip_name: StringName) -> bool:
 
 
 func _resolve_clip(anim_state: String) -> StringName:
+	if anim_state == "IDLE":
+		return _idle_clip
 	if anim_state.begins_with("cave/"):
 		var cave_clip := StringName(anim_state)
 		if not _animation.has_animation(cave_clip):

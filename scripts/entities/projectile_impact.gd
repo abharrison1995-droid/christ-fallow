@@ -10,6 +10,8 @@ const MODELS := {
 	"JAVELIN": "res://assets/models/gear/projectiles/stuck_javelin_snapped.glb",
 }
 
+static var _stuck_models: Dictionary[String, PackedScene] = {}
+
 var _visuals: Array[Node3D] = []
 
 
@@ -82,10 +84,13 @@ static func _remove(visual: Node3D) -> void:
 
 static func _build_visual(mesh_factory: Node, kind: String, tier: int) -> Node3D:
 	var path: String = MODELS.get(kind, "")
-	if not path.is_empty() and ResourceLoader.exists(path, "PackedScene"):
-		var scene := load(path) as PackedScene
+	var scene: PackedScene = _stuck_models.get(kind)
+	if scene == null and not path.is_empty() and ResourceLoader.exists(path, "PackedScene"):
+		scene = load(path) as PackedScene
 		if scene != null:
-			return scene.instantiate() as Node3D
+			_stuck_models[kind] = scene
+	if scene != null:
+		return scene.instantiate() as Node3D
 	var visual: Node3D = mesh_factory.build_projectile_mesh(kind, tier)
 	# The flight model points along -Z. Shorten its shaft and leave its tip behind the entry.
 	visual.scale.z = 0.38 if kind == "JAVELIN" else 0.34

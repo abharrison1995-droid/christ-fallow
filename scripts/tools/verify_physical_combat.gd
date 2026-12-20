@@ -3071,8 +3071,12 @@ func _verify_k1g() -> void:
 	for row in [
 		["hide", "HIDE_HOOD", 1.750, false, false],
 		["bone", "BONE_HELM", 1.750, false, true],
-		["obsidian", "OBSIDIAN_HELM", 1.755, true, true],
-		["heavy", "BONE_HELM", 1.755, true, false],
+		# K1h classifies a crosswise spear as blunt haft contact. Keep the
+		# original 1.755 m pair and add a shallower pair for the 13% limit.
+		["obsidian", "OBSIDIAN_HELM", 1.757, true, true],
+		["heavy", "BONE_HELM", 1.757, true, false],
+		["haft", "OBSIDIAN_HELM", 1.755, true, false],
+		["bone-haft", "BONE_HELM", 1.755, true, false],
 		["direct", "OBSIDIAN_HELM", 1.56, true, false],
 	]:
 		await _helm_sweep(observer, row[0], row[1], row[2], row[3], row[4])
@@ -3111,8 +3115,10 @@ func _helm_sweep(observer: Camera3D, label: String, helm: String, distance: floa
 			break
 	var loss := hp - float(target.hp)
 	legend.text = title + ("   /   Glance, no HP lost" if blade.glance_count > 0 else "   /   %.1f HP lost" % loss)
-	print("HELM ", label, " ", blade.last_stop_normal, " ", blade.last_part, " ", blade.last_band_name, " ", blade.glance_count, " ", loss)
+	print("HELM ", label, " ", blade.last_landing, " ", blade.last_stop_normal, " ", blade.last_part, " ", blade.last_band_name, " ", blade.glance_count, " ", loss)
 	_check(blade.last_part == "Head" and (blade.last_band == 3) == heavy, "K1g %s %s head contact at %.2f m/s" % [label, blade.last_band_name, blade.last_head_speed])
+	if heavy:
+		_check(blade.last_landing == "HAFT", "K1g heavy sweep uses the blunt haft angle")
 	_check((blade.glance_count == 1 and loss == 0.0) if glance else (blade.glance_count == 0 and loss > 0.0), "K1g " + legend.text)
 	await _steps(40)
 	_check(is_equal_approx(hp - target.hp, loss), "K1g no second contact while held")
@@ -3129,6 +3135,10 @@ func _armour_rules() -> void:
 	var slide := Armour.slide(2, false, false, velocity, Vector3.UP)
 	_check(slide.is_equal_approx(Vector3(2.75, 0, 0)), "K1g tangential speed retained at 55 percent")
 	_check(Armour.slide(2, false, true, velocity, Vector3.UP) == Vector3.ZERO, "K1g blunt contact needs a shallower angle")
+	var shallow_haft := Vector3(1.0, -0.12, 0.0)
+	_check(Armour.slide(2, true, true, shallow_haft, Vector3.UP) == Vector3.ZERO, "K1g heavy haft penetrates bone")
+	_check(Armour.slide(3, true, true, shallow_haft, Vector3.UP) != Vector3.ZERO, "K1g shallow heavy haft glances on obsidian")
+	_check(Armour.slide(3, true, true, Vector3(1.0, -0.14, 0.0), Vector3.UP) == Vector3.ZERO, "K1g steeper heavy haft penetrates obsidian")
 	_check(Armour.slide(3, true, false, Vector3.DOWN, Vector3.UP) == Vector3.ZERO, "K1g direct heavy penetrates obsidian")
 	_check(Armour.slide(2, true, false, Vector3.RIGHT, Vector3.UP) == Vector3.ZERO, "K1g heavy penetrates bone")
 	_check(Armour.slide(3, true, false, Vector3.RIGHT, Vector3.UP) != Vector3.ZERO, "K1g shallow heavy glances on obsidian")

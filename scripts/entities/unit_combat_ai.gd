@@ -637,16 +637,6 @@ static func engage_target(u: Node, target: Node) -> void:
 			u_body.velocity.z = 0.0
 
 
-static func mobility_active(u: Node) -> bool:
-	return u._npc_roll_remaining > 0.0 or u._npc_jumps > 0 or u._npc_air_attack_age >= 0.0
-
-
-static func tick_mobility_cooldowns(u: Node, delta: float) -> void:
-	u._npc_roll_cd = maxf(0.0, u._npc_roll_cd - delta)
-	u._npc_jump_cd = maxf(0.0, u._npc_jump_cd - delta)
-	u._unreachable_left = maxf(0.0, u._unreachable_left - delta)
-
-
 static func try_combat_mobility(u: CharacterBody3D, target: Node3D) -> bool:
 	if not is_instance_valid(target) or target.get("is_dead") == true or not ArenaRules.allows_attack(u, target):
 		return false
@@ -695,7 +685,7 @@ static func try_dodge_roll(u: CharacterBody3D, threat: Node3D, escape: Vector3 =
 
 
 static func advance_mobility(u: CharacterBody3D, delta: float) -> bool:
-	if not mobility_active(u):
+	if not u.npc_mobility_active():
 		return false
 	var target: Node3D = u._npc_air_target if is_instance_valid(u._npc_air_target) else null
 	var horizontal := Vector3.ZERO

@@ -877,7 +877,10 @@ static func find_enemy_near_point(u, point: Vector3, radius: float) -> Node:
 		elif warrior_class == GameData.WarriorClass.SPEARMAN and o_pos.distance_squared_to(spear_camp) < 256.0:
 			score -= 4.0
 		if warrior_class >= 0 and not arena_active:
-			score += TacticalCombat.target_pressure(u, other, o_pos)
+			# Only a threat to the leader can improve this score. Ties keep the first target.
+			if score - TacticalCombat.LEADER_THREAT_BONUS >= best_score:
+				continue
+			score += TacticalCombat.target_pressure(u, other, o_pos, score >= best_score)
 		if score < best_score:
 			best_score = score
 			best = other

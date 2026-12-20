@@ -107,6 +107,9 @@ var com_local: PackedVector3Array = []
 var own_inertia: PackedFloat32Array = []
 var masses: PackedFloat32Array = []
 var sub_mass: PackedFloat32Array = []
+var _motor_speed := PackedFloat64Array()
+var _motor_gain := PackedFloat64Array()
+var _motor_inertia := PackedFloat64Array()
 var _pd_kp: PackedFloat32Array = []
 var _pd_kd: PackedFloat32Array = []
 var _pd_inv_denom: PackedFloat32Array = []
@@ -434,6 +437,9 @@ func build(owner_unit: Node3D, exceptions: Array) -> bool:
 		sub_mass[parent_of[i]] += sub_mass[i]
 
 	# Precompute rest-pose implicit PD muscle gains for our staggered 30 Hz update cadence (dt0 = 2/60 s).
+	_motor_speed.resize(count)
+	_motor_gain.resize(count)
+	_motor_inertia.resize(count)
 	_pd_kp.resize(count)
 	_pd_kd.resize(count)
 	_pd_inv_denom.resize(count)
@@ -464,6 +470,12 @@ func build(owner_unit: Node3D, exceptions: Array) -> bool:
 		var kp := i_sub * w * w
 		var kd := 2.0 * i_sub * w
 		_pd_kp[i] = kp
+		# Equipment and joint definitions are fixed for the lifetime of this body.
+		_motor_speed[i] = HEAD_SPEED if i == _i_head else (TRUNK_SPEED if (names[i] == "Spine" or i == _i_chest) else _arm_speed())
+		if names[i].ends_with(".L") and offhand_id != "NONE" and WeaponGeometry.SHIELDS.has(offhand_id):
+			_motor_speed[i] = SHIELD_ARM_SPEED
+		_motor_gain[i] = MOTOR_GAIN.get(names[i].get_slice(".", 0), 9.0)
+		_motor_inertia[i] = _pd_kp[i] / maxf(w * w, 0.01)
 		_pd_kd[i] = kd
 		_pd_inv_denom[i] = 1.0 / (1.0 + (kd * dt0 + kp * dt0 * dt0) / maxf(i_eff, 0.0001))
 
@@ -709,20 +721,17 @@ func _drive_motor(i: int, rel_q: Quaternion, delta: float) -> void:
 		scale_now *= chief.arm_strength
 	var limit := strength[i] * maxf(scale_now, 0.06)
 	_set_motor_limit(i, limit)
-	var cap := HEAD_SPEED if i == _i_head else (TRUNK_SPEED if (names[i] == "Spine" or i == _i_chest) else _arm_speed())
-	if names[i].ends_with(".L") and offhand_id != "NONE" and WeaponGeometry.SHIELDS.has(offhand_id):
-		cap = SHIELD_ARM_SPEED
+	var cap := _motor_speed[i]
 	if chief != null and arm:
 		cap *= chief.arm_speed
-	var kind := names[i].get_slice(".", 0)
 	var qp := _rq[p]
-	var i_sub := _pd_kp[i] / maxf(omega[i] * omega[i], 0.01)
+	var i_sub := _motor_inertia[i]
 	var rel_goal := _clamp_to_joint(i, rel_q)
 	var e := _axis_angle((qp * rel_goal) * _rq[i].inverse())
 	var angle := e.length()
 	var want := Vector3.ZERO
 	if angle > 1e-4:
-		var speed := minf(float(MOTOR_GAIN.get(kind, 9.0)) * angle, cap)
+		var speed := minf(_motor_gain[i] * angle, cap)
 		speed = minf(speed, 0.7 * sqrt(2.0 * limit / maxf(i_sub, 0.01) * angle))
 		want = e / angle * speed
 	if not _goal_rel_fresh:

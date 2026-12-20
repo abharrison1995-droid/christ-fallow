@@ -67,19 +67,22 @@ static var _last_npc_popup_ms: int = 0
 
 ## Extra score (lower is better) for choosing `other` as the target, on top of distance. Crowded foes cost more,
 ## a foe attacking the unit's leader costs less, and one the unit could not reach is passed over for a while.
-static func target_pressure(unit: Node, other: Node, at: Vector3) -> float:
+static func target_pressure(unit: Node, other: Node, at: Vector3, needs_bonus := false) -> float:
 	var cost := 0.0
 	if unit.get("_unreachable_target") == other and float(unit.get("_unreachable_left")) > 0.0:
 		cost += UNREACHABLE_COST
 	var faction: int = int(unit.faction_id)
+	var leader: Node = GameState.get_faction_leader(faction)
+	var threat := is_instance_valid(leader) and leader != unit and threatens(other, leader)
+	if needs_bonus and not threat:
+		return INF
 	var crowd := 0
 	for ally in GameState.spatial_index.query_units_in_radius(at, CROWD_RADIUS):
 		if ally != unit and int(ally.faction_id) == faction and ally.get("is_dead") != true \
 				and ally.get("is_wounded") != true and ally.get("role") == GameData.Role.WARRIOR:
 			crowd += 1
 	cost += maxf(0.0, float(crowd - CROWD_FREE)) * CROWD_COST
-	var leader: Node = GameState.get_faction_leader(faction)
-	if is_instance_valid(leader) and leader != unit and threatens(other, leader):
+	if threat:
 		cost -= LEADER_THREAT_BONUS
 	return cost
 

@@ -1881,6 +1881,16 @@ func try_equip_from_stockpile(outfit_new_warrior: bool = false) -> void:
 			GameState.resources_changed.emit(0)
 
 
+func npc_mobility_active() -> bool:
+	return _npc_roll_remaining > 0.0 or _npc_jumps > 0 or _npc_air_attack_age >= 0.0
+
+
+func tick_mobility_cooldowns(delta: float) -> void:
+	_npc_roll_cd = maxf(0.0, _npc_roll_cd - delta)
+	_npc_jump_cd = maxf(0.0, _npc_jump_cd - delta)
+	_unreachable_left = maxf(0.0, _unreachable_left - delta)
+
+
 func _physics_process(delta: float) -> void:
 	if not GameState.game_active or GameState.is_paused or GameState.campaign_finished:
 		return
@@ -1937,7 +1947,7 @@ func _physics_process(delta: float) -> void:
 	var move_dt := delta
 	var nav_fast := GameState.get_overhaul_navigation()
 	if not is_player_controlled and not is_arena_combatant and not is_arena_opponent \
-			and not UnitCombatAI.mobility_active(self) and not airborne and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
+			and not npc_mobility_active() and not airborne and _knockback_vel == Vector3.ZERO and not is_out_of_commission() \
 			and not _force_full_tick and delta <= 0.025 and is_physics_processing():
 		var cmds_check: Node = squad_commands()
 		if not (is_instance_valid(cmds_check) and bool(cmds_check.is_reforming(self))):
@@ -1981,7 +1991,7 @@ func _physics_process(delta: float) -> void:
 	_scan_wild_cd -= sim_dt
 	_scan_bld_cd -= sim_dt
 	_attack_cd = maxf(0.0, _attack_cd - sim_dt)
-	UnitCombatAI.tick_mobility_cooldowns(self, sim_dt)
+	tick_mobility_cooldowns(sim_dt)
 	_npc_guard_remaining = maxf(0.0, _npc_guard_remaining - sim_dt)
 	if _npc_guard_remaining == 0.0:
 		_npc_parry_ready = false

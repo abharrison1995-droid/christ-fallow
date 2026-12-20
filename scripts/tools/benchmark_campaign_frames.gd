@@ -647,6 +647,64 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 	return true
 
 
+# The cap battles spectate. This separate lane keeps the live player,
+# first-person hands and collision sweeps active at the same time.
+var _opponent: CharacterBody3D
+var _lane: Vector3
+var _swing_tick := 0
+
+
+func _start_melee() -> void:
+	var player: Node = _state.player_controller
+	var leader: CharacterBody3D = player.leader_unit
+	_state.colony_simulation.auto_hysteresis = false
+	_state.set_diplomatic_state(0, 1, GameData.DiplomaticState.AT_WAR)
+	_lane = _state.ground_for_overhaul(_state.valley_layout.camp_position(0) + Vector3(4.5, 0, 5))
+	Harness.place_unit(_state, leader, _lane)
+	leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
+	leader.rotation.y = 0.0
+	player.cam_yaw = 0.0
+	player.fp_pitch = 0.0
+	player.set_first_person(true)
+	player._update_camera(0.0)
+	_opponent = _state.faction_controllers[1].spawn_colonist(_lane + Vector3.FORWARD * 1.41, GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+	for other in _state.spatial_index.query_units_in_radius(_lane, 50.0):
+		if other != leader:
+			other.set_physics_process(false)
+			if other != _opponent and other.global_position.distance_to(_lane) < 12.0:
+				Harness.place_unit(_state, other, _lane + Vector3(16, 0, 0))
+	_opponent.equip_loadout("UNARMED", "NONE", {"equipped_offhand_id": "NONE"})
+	_opponent.rotation.y = PI
+	Harness.steady_reaction_target(_opponent, 3000.0)
+	physics_frame.connect(_melee_tick)
+
+
+func _hold_spear(down: bool) -> void:
+	var button := InputEventMouseButton.new()
+	button.button_index = MOUSE_BUTTON_RIGHT
+	button.position = root.get_visible_rect().get_center()
+	button.pressed = down
+	root.push_input(button, true)
+
+
+func _melee_tick() -> void:
+	if not is_instance_valid(_opponent):
+		return
+	var phase := _swing_tick % 58
+	_swing_tick += 1
+	if phase == 0:
+		Harness.place_unit(_state, _opponent, _lane + Vector3.FORWARD * 1.41)
+		_hold_spear(true)
+	elif phase in [6, 24, 25]:
+		var motion := InputEventMouseMotion.new()
+		motion.relative = Vector2(55, 0) if phase == 6 else Vector2(-103, 12)
+		motion.position = root.get_visible_rect().get_center()
+		motion.button_mask = MOUSE_BUTTON_MASK_RIGHT
+		root.push_input(motion, true)
+	elif phase == 46:
+		_hold_spear(false)
+
+
 func _run() -> void:
 	var selection := _option("--scenario", "opening")
 	var frames := int(_option("--samples", "180"))
@@ -673,7 +731,7 @@ func _run() -> void:
 		push_error("Use --travel-mode=foot, gallop or flight and --travel-pov=third or first.")
 		quit(1)
 		return
-	if (selection not in ["all", "battle", "battle-30", "travel", "wild-bands"] and selection not in SCENARIOS
+	if (selection not in ["all", "battle", "battle-30", "travel", "wild-bands", "chieftain-melee"] and selection not in SCENARIOS
 			and selection != "custom-caps" and selection not in CUSTOM_CAPS) or frames < 1 or warmup < 1 or (not fixed and DisplayServer.get_name() == "headless"):
 		push_error("Use a valid scenario and sample counts. Wall-frame mode requires a display.")
 		quit(1)
@@ -740,7 +798,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 			if army.cap != cap or army.units + 1 != _state.get_faction_units(fid).size():
 				push_error("Custom army does not match benchmark setup.")
 				return false
-	elif not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, SEED if scenario == "wild-bands" else 0):
+	elif not _state.start_new_campaign("Bench Leader", "Bench Tribe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, SEED if scenario in ["wild-bands", "chieftain-melee"] else 0):
 		return false
 	_state._knockback_rng.seed = SEED
 	var voice_probe := not _voice_mode.is_empty() and scenario.begins_with("battle")
@@ -748,7 +806,10 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	if voice_probe:
 		sound.reset_telemetry()
 	var camp: Vector3 = _state.factions[0]["camp_position"]
-	if scenario == "wild-bands":
+	if scenario == "chieftain-melee":
+		_state.skip_awakening_guide()
+		_start_melee()
+	elif scenario == "wild-bands":
 		if not await _prepare_band_crossing():
 			return false
 	elif scenario == "settlement":
@@ -786,7 +847,7 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 	elif diagnostic == "no-hud":
 		main.get_node("UILayer").visible = false
 		print("DIAGNOSTIC hidden HUD layer")
-	if session == null and scenario not in ["opening", "travel", "wild-bands"]:
+	if session == null and scenario not in ["opening", "travel", "wild-bands", "chieftain-melee"]:
 		var view_center: Vector3 = _state.ground_for_overhaul(camp + Vector3(130, 0, 55)) if scenario == "battle-off" else camp
 		var camera: Camera3D
 		if voice_probe:
@@ -832,8 +893,29 @@ func _run_scenario(scenario: String, frames: int, warmup: int, fixed: bool, diag
 			push_error("Band crossing did not start with only the departing band's members materialised.")
 			return false
 	var warmup_grunts: int = sound.get_cue_play_count("voice_hit") if voice_probe else 0
+	var hp_before := 0.0
+	var hits_before := 0
+	if scenario == "chieftain-melee":
+		if not is_instance_valid(_opponent) or _state.player_controller._chieftain_combat.solid == null:
+			push_error("Melee benchmark lost its target or weapon during warmup.")
+			return false
+		hp_before = _opponent.hp
+		hits_before = _state.player_controller._chieftain_combat.solid.hit_count
 	if not await _measure(scenario, frames, fixed, sampler):
 		return false
+	if scenario == "chieftain-melee":
+		physics_frame.disconnect(_melee_tick)
+		_hold_spear(false)
+		var pc: Node = _state.player_controller
+		if not is_instance_valid(_opponent) or pc._chieftain_combat.solid == null:
+			push_error("Melee benchmark lost its target or weapon.")
+			return false
+		var hits: int = pc._chieftain_combat.solid.hit_count - hits_before
+		print("MELEE first-person=", pc.is_first_person, " k1j=", pc.k1j_enabled, " hits=", hits, " damage=", hp_before - _opponent.hp)
+		if not pc.is_first_person or pc.is_mounted() or not is_instance_valid(pc.leader_unit._physical_body) \
+				or hits <= 0 or _opponent.hp >= hp_before or ("--k1j" in OS.get_cmdline_user_args() and not pc.k1j_enabled):
+			push_error("No first-person on-foot combat during measurement.")
+			return false
 	if scenario == "wild-bands":
 		var departing := _live_band_members(_band_crossing["first"])
 		var arriving := _live_band_members(_band_crossing["second"])

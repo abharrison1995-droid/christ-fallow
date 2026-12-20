@@ -873,11 +873,13 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			if not cave_animation.is_empty():
 				anim_state = cave_animation
 	# Job 34: cargo shows in the villager's arms until it is set down at the drop-off.
-	var cargo: Array = CarryLoad.shown_cargo(unit)
-	CarryLoad.sync(unit, str(cargo[0]), float(cargo[1]),
-		not unit._mounted and not unit.is_dead and not unit.is_wounded and not unit._first_person_hidden and unit.visible
-			and str(unit.relax_activity) != "RELAX_SLEEP",
-		unit.is_child)
+	var check_cargo: bool = unit._carry_amount > 0.0 or unit.village_emote_seconds > 0.0 or unit.has_node(CarryLoad.NODE)
+	if check_cargo:
+		var cargo: Array = CarryLoad.shown_cargo(unit)
+		CarryLoad.sync(unit, str(cargo[0]), float(cargo[1]),
+			not unit._mounted and not unit.is_dead and not unit.is_wounded and not unit._first_person_hidden and unit.visible
+				and str(unit.relax_activity) != "RELAX_SLEEP",
+			unit.is_child)
 	if unit.is_child and unit._skinned_trial is CragBornTrial:
 		unit._skinned_trial.sync_child_toy(MeshFactory, "CHILD_PLAY" if anim_state.begins_with("CHILD_PLAY_") else "", unit.appearance_seed)
 	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled else -1
@@ -908,7 +910,8 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 			else:
 				unit._skinned_trial.apply_living_pose(anim_state, GameState.wound_visual_time + float(unit.unit_id) * 0.73)
 	# Job 34: the bundle rides in the hands while it is set down or picked up.
-	CarryLoad.follow_hands(unit, unit._skinned_trial._skeleton, unit.is_child, not str(unit.relax_activity).is_empty())
+	if check_cargo:
+		CarryLoad.follow_hands(unit, unit._skinned_trial._skeleton, unit.is_child, not str(unit.relax_activity).is_empty())
 
 	if unit._skinned_trial is CragBornTrial and unit.get_equipped_weapon_id() == "HUNTING_BOW":
 		var safe_pull := -1.0 if unit.airborne or unit.is_staggered() else bow_pull

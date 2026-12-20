@@ -4,6 +4,8 @@ const Stroke = preload("res://scripts/tools/verify_harness.gd")
 ## Swept chieftain combat, layout B, and v5 persistence on Crown Ridges.
 
 const Data = preload("res://scripts/core/game_data.gd")
+const Layout = preload("res://scripts/core/world_layout.gd")
+const COMBAT_SEED := 91723
 const Save = preload("res://scripts/core/campaign_save.gd")
 const SLOT := "user://verify_chieftain_combat.json"
 
@@ -54,17 +56,20 @@ func _run() -> void:
 		push_error("Set APPDATA and CHRIST_FALLOW_QA_APPDATA to isolated campaign data.")
 		quit(1)
 		return
-	seed(91723)
+	seed(COMBAT_SEED)
 	_state = root.get_node("GameState")
 	_combat = load("res://scripts/entities/chieftain_combat.gd")
 	_melee = load("res://scripts/entities/unit_combat_ai.gd")
 	_mount()
 	await process_frame
-	if not _state.start_new_campaign("Ada", "Combat control QA", Data.Lineage.CRAG_BORN):
+	# The narrow parry depends on the test ground and knockback. Neither
+	# placement nor the knockback RNG is controlled by the global seed.
+	if not _state.start_new_campaign("Ada", "Combat control QA", Data.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, COMBAT_SEED):
 		push_error("Unable to start Crown Ridges")
 		quit(1)
 		return
 	_leader = _state.get_faction_leader(0)
+	_state._knockback_rng.seed = COMBAT_SEED
 	_state.colony_simulation.auto_hysteresis = false
 	_state.set_diplomatic_state(0, 1, Data.DiplomaticState.AT_WAR)
 	_site = _state.ground_for_overhaul(_leader.global_position + Vector3(46.0, 0.0, 31.0))
@@ -141,7 +146,12 @@ func _refresh() -> void:
 	_pc.reset_cooldowns()
 	if _pc._chieftain_combat.solid != null:
 		_pc._chieftain_combat.solid.reset_aim()
+	# Separate cases must not inherit stun or motion from a previous live hit.
 	_leader._stagger_remaining = 0.0
+	_leader._stun_remaining = 0.0
+	_leader._pinned_remaining = 0.0
+	_leader._knockback_vel = Vector3.ZERO
+	_leader.velocity = Vector3.ZERO
 	_leader.combat_wounds.clear()
 	_leader.heal(_leader.max_hp)
 	_place(_leader, _site)
@@ -306,6 +316,8 @@ func _verify_guard() -> void:
 
 func _verify_live_parry() -> void:
 	_pc.set_first_person(false)
+	await _steps(30)
+	_refresh()
 	_leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
 	_pc.third_person_combat_look = true
 	_pc._refresh_look_hud()
@@ -331,6 +343,9 @@ func _verify_live_parry() -> void:
 	var swing: RefCounted = load("res://scripts/entities/npc_melee_swing.gd").new()
 	var weapon: Dictionary = Data.WEAPON_DEFS["STONE_SPEAR"]
 	var profile: Dictionary = load("res://scripts/entities/npc_duel_ai.gd").pick_attack_profile(foe, _leader, weapon, "THRUST")
+	# The held diagonal guards a chest thrust. Use the explicit aim override
+	# so the rank-3 random head pick cannot move the test strike above it.
+	profile["gap"] = "Chest"
 	swing.prepare(foe, _leader, "SPEAR_THRUST", weapon, 18.0, false, profile)
 	foe._npc_melee_swing = swing
 	foe.play_attack_animation("SPEAR_THRUST", swing.duration)
