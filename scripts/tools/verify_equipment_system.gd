@@ -7,6 +7,7 @@ const CampaignSave = preload("res://scripts/core/campaign_save.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const CragBornTrial = preload("res://scripts/entities/crag_born_trial.gd")
+const Geometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const APPROVED_KNOCKBACK := {
 	"CRUDE_JAVELIN": Vector2(0.06, 4.0),
@@ -1217,11 +1218,14 @@ func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin:
 	_check_push(defender, 6.0, true, "F with a spear throws a Barbed Javelin even through a weapon swap during flight")
 	await process_frame
 
-	_place_combat_unit(defender, origin + Vector3.RIGHT * 2.0)
+	_place_combat_unit(defender, origin + Vector3.RIGHT * 1.48)
 	leader.equip_loadout("WAR_CLUB")
 	_reset_hit(defender, low_roll)
 	pc.reset_cooldowns()
-	var strike_origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
+	# Offset the aim for the right-hand purchase at 1.48 m.
+	pc.cam_yaw = -81.0
+	pc._update_camera(0.0)
+	var strike_origin: Vector3 = pc.camera.global_position - Vector3.UP * 0.19
 	var target_point: Vector3 = defender._skinned_trial.melee_zone_aim("Chest") if defender._skinned_trial != null else defender.projectile_aim_point()
 	var line := target_point - strike_origin
 	pc.fp_pitch = rad_to_deg(atan2(line.y, Vector2(line.x, line.z).length()))
@@ -1233,18 +1237,48 @@ func _verify_chieftain_knockback(leader: Node, pc: Node, defender: Node, origin:
 	click.pressed = true
 	var release := click.duplicate() as InputEventMouseButton
 	release.pressed = false
-	pc._begin_directional_attack(click.position)
-	if pc._chieftain_combat.windup:
-		pc._release_directional_attack()
-	var committed: bool = pc._chieftain_combat.active()
-	for tick in 38:
+	# K1f retired the automatic on-foot tap. Chamber the equipped club,
+	# then verify the impulse transferred from a real two-handed thrust.
+	await frames(3)
+	var thrust := InputEventKey.new()
+	thrust.keycode = KEY_T
+	thrust.pressed = true
+	root.push_input(click, true)
+	var right := click.duplicate() as InputEventMouseButton
+	right.button_index = MOUSE_BUTTON_RIGHT
+	root.push_input(right, true)
+	root.push_input(thrust, true)
+	for tick in 5:
+		await physics_frame
+	var solid: RefCounted = pc._chieftain_combat.solid
+	check(solid != null and solid.two_handed and solid.thrust_held and defender.hp == defender.max_hp,
+		"Holding the War Club in both hands with T chambers without a hit")
+	for tick in 26:
+		var motion := InputEventMouseMotion.new()
+		motion.relative = Vector2(0, 14 if tick < 4 else -34)
+		motion.screen_relative = motion.relative
+		root.push_input(motion, true)
+		await physics_frame
 		if defender.hp < defender.max_hp:
 			break
-		await physics_frame
-	if defender.hp == defender.max_hp:
-		print("Chieftain impulse fixture committed ", committed, ", leader ", leader.global_position,
-			", target ", defender.global_position, ", aim ", -pc.camera.global_basis.z)
-	_check_push(defender, 8.5 * 0.78, true, "Chieftain War Club thrust scales its approved push by tap force")
+	var landed: bool = solid != null and solid.hit_count == 1 and defender.hp < defender.max_hp
+	check(landed, "Held War Club thrust lands once")
+	if landed:
+		var impact := Geometry.evaluate_impact("WAR_CLUB", solid.last_head_speed, true, true, solid.stroke_supply[1], solid.last_level)
+		var push: Vector3 = defender._knockback_vel
+		# The shove follows the incoming sweep, including camera motion.
+		var motion: Vector3 = pc._chieftain_combat.swing_basis * solid.tip_vel_local[1]
+		var alignment := push.normalized().dot(motion.slide(Vector3.UP).normalized())
+		print("Club thrust speed ", solid.last_head_speed, " push ", push.length(), " alignment ", alignment, " stagger ", defender._stagger_remaining)
+		check(impact.knockback > 0.0 and is_equal_approx(push.length(), impact.knockback)
+			and alignment > 0.999 and push.x > 0.0
+			and is_equal_approx(defender._stagger_remaining, impact.stagger),
+			"Chieftain club thrust transfers the measured physical push and stagger")
+	root.push_input(release, true)
+	right.pressed = false
+	root.push_input(right, true)
+	thrust.pressed = false
+	root.push_input(thrust, true)
 
 	pc._dash_cd = 0.0
 	pc._try_dash()

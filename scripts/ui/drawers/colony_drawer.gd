@@ -1,5 +1,6 @@
 extends "res://scripts/ui/drawers/feature_drawer.gd"
 
+const Bench = preload("res://scripts/ui/drawers/weapon_bench.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const Arena = preload("res://scripts/ui/drawers/colony_drawer_arena.gd")
 const Herds = preload("res://scripts/ui/drawers/colony_drawer_herds.gd")
@@ -23,6 +24,7 @@ const GATHER_ACTIVITIES = Herds.GATHER_ACTIVITIES
 
 var _section := "Roster"
 var _weapon_bench: Node3D
+var _bench_recipe := "crude_spears"
 var _selected_profile_unit_id: int = -1
 var _queue_label: Label
 var _farm_label: Label
@@ -71,6 +73,7 @@ func _init() -> void:
 func reset_campaign_state() -> void:
 	_section = "Roster"
 	_weapon_bench = null
+	_bench_recipe = "crude_spears"
 	_selected_profile_unit_id = -1
 	_arena_mode = ArenaRules.MODE_CHIEFTAIN
 	_arena_tier = 1
@@ -175,7 +178,10 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	var stock: Dictionary = f0.get("stockpile", {})
 	var cur_tier: int = int(f0.get("tech_tier", 1))
 
-	# 1. Chieftain Armory card at top of Crafting tab
+	if is_instance_valid(_weapon_bench):
+		Bench.populate(self, f0)
+
+	# Chieftain Armory remains available below the bench.
 	var armory_panel: PanelContainer = _card(self, Look.GOLD)
 	var avb := VBoxContainer.new()
 	avb.add_theme_constant_override("separation", 8)
@@ -213,21 +219,18 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		var no_ldr := Look.label("No active Tribal Leader.", &"QuietLabel", 14)
 		avb.add_child(no_ldr)
 
-	# 2. Gear Quality, Recipes (Weapons & Armor), Crafting Queue & Enlighten Captive
+	if is_instance_valid(_weapon_bench):
+		return
+
+	# Crafting Pit
 	var craft_panel: PanelContainer = _card(self)
-	var at_bench := is_instance_valid(_weapon_bench)
 	var has_pit := GameState.has_building(0, "CRAFTING_PIT", true)
-	if at_bench:
-		move_child(craft_panel, armory_panel.get_index())
 	var cvb := VBoxContainer.new()
 	cvb.add_theme_constant_override("separation", 8)
 	craft_panel.add_child(cvb)
 
-	if at_bench:
-		cvb.add_child(Look.label("Weapon Bench", &"SectionTitle", 19))
 
 	var tier_row := HBoxContainer.new()
-	tier_row.visible = not at_bench
 	tier_row.add_theme_constant_override("separation", 12)
 	cvb.add_child(tier_row)
 
@@ -236,7 +239,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	tier_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tier_row.add_child(tier_lbl)
 
-	if cur_tier < 3 and not at_bench:
+	if cur_tier < 3:
 		var next_t := cur_tier + 1
 		var upg_costs: Dictionary = GameData.TIER_UPGRADE_COSTS[next_t]
 		var cp := []
@@ -269,12 +272,12 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 		var amount := int(resources.get(key, 0.0))
 		if amount > 0:
 			regional_stocks.append("%d %s" % [amount, GameData.resource_label(key)])
-	if not at_bench and not regional_stocks.is_empty():
+	if not regional_stocks.is_empty():
 		var regional_label := Look.label("Regional stock  ·  " + "  ·  ".join(regional_stocks), &"QuietLabel", 14)
 		regional_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cvb.add_child(regional_label)
 
-	if not at_bench and not has_pit:
+	if not has_pit:
 		var pit_lbl := Look.label("Use [%s] at a Weapon Bench for starter gear. Build a Crafting Pit to queue gear and advance tiers." % Preferences.keybind_text("interact"), &"QuietLabel", 14)
 		pit_lbl.add_theme_color_override("font_color", Look.ink(Look.GOLD))
 		pit_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -285,8 +288,6 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 	for item_k in GameData.CRAFT_RECIPES.keys():
 		var ik_str: String = str(item_k)
 		var rec: Dictionary = GameData.CRAFT_RECIPES[ik_str]
-		if at_bench and rec.get("weapon_bench") != true:
-			continue
 		if rec.has("weapon_id"):
 			weapon_keys.append(ik_str)
 		else:
@@ -336,7 +337,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 			var cbtn := Button.new()
 			cbtn.text = "Craft · %s" % " ".join(r_parts)
 			cbtn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			cbtn.disabled = cur_tier < min_tier or (not at_bench and not has_pit)
+			cbtn.disabled = cur_tier < min_tier or not has_pit
 			cbtn.tooltip_text = ", ".join(recipe_cost)
 			var wid: String = rec.get("weapon_id", "")
 			if WeaponGeometry.PARTS.has(wid):
@@ -349,15 +350,12 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 				cbtn.release_focus()
 				var fc = GameState.faction_controllers.get(0)
 				if fc != null:
-					if not at_bench or is_instance_valid(_weapon_bench):
-						fc.queue_craft(item_key, _weapon_bench)
+					fc.queue_craft(item_key)
 					refresh()
 			)
 			tag(cbtn, "craft:" + item_key)
 			row_box.add_child(cbtn)
 
-	if at_bench:
-		return
 	_queue_label = Label.new()
 	var q_arr: Array = f0.get("craft_queue", [])
 	_queue_label.text = _format_queue_text(q_arr)
@@ -852,6 +850,17 @@ func _craft_signature() -> Array:
 		ldr_a,
 		leader.extra_equipment() if is_instance_valid(leader) else {},
 	]
+	if is_instance_valid(_weapon_bench):
+		sig.append(GameState.nearby_weapon_bench(leader) == _weapon_bench)
+		# Only rebuild the preview when a visible price or shortage changes.
+		var group := Bench.family(_bench_recipe)
+		for key: String in GameData.CRAFT_RECIPES:
+			var recipe: Dictionary = GameData.CRAFT_RECIPES[key]
+			if recipe.get("weapon_bench") == true and Bench.family(key) == group:
+				sig.append(GameState.can_afford(0, recipe.costs))
+		var costs: Dictionary = GameData.CRAFT_RECIPES[_bench_recipe].costs
+		for material: String in costs:
+			sig.append(mini(int(costs[material]), int(f0.resources.get(material, 0))))
 	for item_k in GameData.CRAFT_RECIPES.keys():
 		sig.append(int(stock.get(str(item_k), 0)))
 	for key in GameData.SIGNATURE_RESOURCES:

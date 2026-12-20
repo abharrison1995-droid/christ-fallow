@@ -30,7 +30,8 @@ var movie_k1i := "--movie-k1i" in OS.get_cmdline_user_args()
 var only_k1i := "--k1i-only" in OS.get_cmdline_user_args()
 var _shot_scene: GDScript
 var movie_k1h := "--movie-k1h" in OS.get_cmdline_user_args()
-var only_k1h := "--k1h-only" in OS.get_cmdline_user_args()
+var bench_review := "--phase5" in OS.get_cmdline_user_args()
+var only_k1h := bench_review or "--k1h-only" in OS.get_cmdline_user_args()
 var movie_k1g := "--movie-k1g" in OS.get_cmdline_user_args()
 var before_arms := "--before-31a" in OS.get_cmdline_user_args()
 var movie_arms := "--movie-31a" in OS.get_cmdline_user_args()
@@ -91,6 +92,8 @@ func _run() -> void:
 	seed(48119)
 	state = root.get_node("GameState")
 	prefs = root.get_node("Preferences")
+	if bench_review:
+		prefs.set_value("ui_scale", 1.1 if "--large-ui" in OS.get_cmdline_user_args() else 0.9)
 	_unit_combat_ai = load("res://scripts/entities/unit_combat_ai.gd")
 	_npc_melee_swing_cls = load("res://scripts/entities/npc_melee_swing.gd")
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
@@ -3204,6 +3207,9 @@ func _armour_rules() -> void:
 		"K1g bare and plate speed %.3f / %.3f m/s, stamina %.2f / %.2f" % [base.speed, plate.speed, bare, combat.stamina])
 
 func _verify_k1h() -> void:
+	if bench_review:
+		await _k1h_bench()
+		return
 	var sets := {
 		"SPEAR": ["THRUST", "LOW_THRUST", "SIDE_R"],
 		"CLUB": ["OVERHEAD", "SIDE_R", "SIDE_L"],
@@ -3358,10 +3364,56 @@ func _k1h_strike(observer: Camera3D, id: String, expected: String) -> void:
 
 
 func _bench_control(key: String) -> BaseButton:
+	if not hud._drawer_views.has("COLONY"):
+		return null
 	for btn in hud._drawer_views["COLONY"].find_children("*", "BaseButton", true, false):
 		if btn.is_visible_in_tree() and btn.get_meta("drawer_focus", "") == key:
 			return btn
 	return null
+
+
+func _bench_click(button: BaseButton) -> void:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var pos := button.get_global_transform_with_canvas() * (button.size * 0.5)
+	var motion := InputEventMouseMotion.new()
+	motion.position = pos
+	root.push_input(motion, true)
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = pos
+		event.pressed = pressed
+		root.push_input(event, true)
+
+
+func _choose_recipe(key: String) -> void:
+	var group: String = load("res://scripts/ui/drawers/weapon_bench.gd").family(key)
+	var tab := _bench_control("family:" + group)
+	if tab != null and not tab.button_pressed:
+		if bench_review:
+			await _bench_click(tab)
+		else:
+			tab.pressed.emit()
+	var row := _bench_control("recipe:" + key)
+	_check(row != null, "Bench lists " + key)
+	if row != null:
+		if bench_review:
+			await _bench_click(row)
+		else:
+			row.pressed.emit()
+	await process_frame
+
+
+func _bench_photo(label: String) -> void:
+	if not bench_review:
+		return
+	await _steps(5)
+	await RenderingServer.frame_post_draw
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out-dir="):
+			var path := arg.trim_prefix("--out-dir=").path_join(label + ".png")
+			_check(root.get_texture().get_image().save_png(path) == OK, "Capture " + label)
 
 
 func _k1h_bench() -> void:
@@ -3374,6 +3426,27 @@ func _k1h_bench() -> void:
 		f.resources[k] = 500.0
 	f.tech_tier = 1
 	_check(not fc.queue_craft("bone_knives", bench) and not fc.queue_craft("obsidian_cleavers", bench), "Bench enforces gear tier")
+	if bench_review:
+		_key(prefs.get_keybind("interact"), true)
+		_key(prefs.get_keybind("interact"), false)
+		await _steps(4)
+		_check(_bench_control("family:Spears") != null, "Interact key opens nearby bench")
+		if _bench_control("family:Spears") == null:
+			hud.open_weapon_bench_drawer(bench)
+		await _choose_recipe("dino_tooth_spears")
+		var locked := _bench_control("craft:dino_tooth_spears")
+		_check(locked != null and locked.disabled, "Tier lock disables craft")
+		await _bench_photo("locked")
+		f.tech_tier = 3
+		f.resources.wood = 1
+		f.resources.bone = 0
+		await _steps(45)
+		var short := _bench_control("craft:dino_tooth_spears")
+		_check(short != null and short.disabled, "Shortage disables craft")
+		await _bench_photo("short")
+		f.resources.wood = 500
+		f.resources.bone = 500
+		hud.close_drawer()
 	f.tech_tier = 3
 	hud.open_weapon_bench_drawer(bench)
 	await process_frame
@@ -3384,16 +3457,36 @@ func _k1h_bench() -> void:
 		var rec: Dictionary = Data.CRAFT_RECIPES[key]
 		if rec.get("weapon_bench") != true or not rec.has("weapon_id"):
 			continue
+		await _choose_recipe(key)
+		if key in ["dino_tooth_spears", "barbed_bone_clubs", "obsidian_knives", "obsidian_cleavers", "javelins", "slings"]:
+			await _bench_photo(key)
 		var btn := _bench_control("craft:" + key)
 		if movie_k1h and btn != null and key in ["stone_clubs", "knives", "crude_cleavers", "bone_cleavers"]:
 			hud._drawer_scroll.ensure_control_visible(btn)
 			await _steps(25)
 		var before := int(f.stockpile.get(key, 0))
-		var wood := float(f.resources.wood)
+		var materials: Dictionary = f.resources.duplicate()
 		if btn != null and not btn.disabled:
-			btn.pressed.emit()
+			if bench_review:
+				await _bench_click(btn)
+			else:
+				btn.pressed.emit()
 		await process_frame
-		_check(int(f.stockpile.get(key, 0)) == before + 1 and wood - f.resources.wood == rec.costs.get("wood", 0), key + " bench button spends materials and adds stock")
+		var spent := true
+		for resource: String in rec.costs:
+			spent = spent and materials[resource] - f.resources[resource] == rec.costs[resource]
+		_check(int(f.stockpile.get(key, 0)) == before + 1 and spent, key + " bench button spends materials and adds stock")
+		if bench_review:
+			var equip := _bench_control("equip:" + key)
+			if key == "dino_tooth_spears":
+				await _bench_photo("crafted")
+			if equip != null and not equip.disabled:
+				await _bench_click(equip)
+			await process_frame
+			_check(leader.get_equipped_weapon_id() == rec.weapon_id and int(f.stockpile.get(key, 0)) == before, key + " directly equipped")
+			if key == "dino_tooth_spears":
+				await _bench_photo("equipped")
+			continue
 		var opt := _bench_control("leader-weapon") as OptionButton
 		if opt != null:
 			for i in opt.item_count:
@@ -3403,6 +3496,18 @@ func _k1h_bench() -> void:
 					break
 		await process_frame
 		_check(leader.get_equipped_weapon_id() == rec.weapon_id and int(f.stockpile.get(key, 0)) == before, key + " equipped from drawer")
+	if bench_review:
+		for key in ["wood_shields", "hide_wraps"]:
+			await _choose_recipe(key)
+			var craft := _bench_control("craft:" + key)
+			if craft != null:
+				await _bench_click(craft)
+			await _bench_photo(key)
+			var equip := _bench_control("equip:" + key)
+			if equip != null and not equip.disabled:
+				await _bench_click(equip)
+			var recipe: Dictionary = Data.CRAFT_RECIPES[key]
+			_check(leader.get_equipment_id(recipe.gear_field) == recipe.gear_id, "Direct equip " + key)
 	var equipped := _bench_control("leader-weapon")
 	if equipped != null:
 		hud._drawer_scroll.ensure_control_visible(equipped)
