@@ -11,6 +11,12 @@ if ($Faith) { $flags += '--faith-enabled' }
 $oldData = $env:APPDATA
 $oldQA = $env:CHRIST_FALLOW_QA_APPDATA
 try {
+    # Install the runner on a fresh workstation without replacing a local setup.
+    $runner = Join-Path $qa 'run-case.ps1'
+    if (!(Test-Path -LiteralPath $runner)) {
+        New-Item -ItemType Directory -Path $qa -Force | Out-Null
+        [IO.File]::Copy((Join-Path $PSScriptRoot 'run-case.ps1'), $runner, $false)
+    }
     Write-Host "Starting Christ Fallow combat tour. Allow a minute to load." -ForegroundColor Yellow
     Write-Host 'Home opens notes and trials. PgUp / PgDn change trial. End resets.'
     Write-Host "Your notes: $project\scratch\combat-playtest\Combat-notes.txt"

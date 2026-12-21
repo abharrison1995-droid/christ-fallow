@@ -2,6 +2,10 @@
 
 ## Resume development
 
+- **Desktop handoff.** Work on `overhaul`. Set `GODOT_EXE` to the Godot 4.8 console executable if needed. Open the project once in the editor for import, then close it before starting `tools/Play Combat.cmd`. See [Windows verification](VERIFICATION.md) and the [combat tour](PLAYTESTS.md). Session notes, scratch files and local worldbuilding drafts stay on the original machine.
+- **UI direction.** The [Iron & Oxblood source archive](design/ui/christ_fallow_iron_and_oxblood_complete_pack.zip) is part of the planned overhaul. Unpack outside the checkout for review. The current game still uses Ochre & Bone. Treat the brief as reference material. Title artwork and implementation choices remain open. Audio is coming separately. Existing names are placeholders pending the owner's human-written lore. Preserve internal IDs and saves when updating display names.
+
+
 - **Combat · 21 Dec 2026.** [31A](reviews/JOB_31A_REVIEW.md) and cave regressions are addressed. [K1j](reviews/JOB_27_K1J_REVIEW.md) adds physical punches, sweeps and thrusts. Launch `tools/play_k1j.ps1` for the opt-in Jolt drive. Add `-Legacy` for comparison. Keep [mouse momentum and whole-body follow-through](design/PHYSICAL_COMBAT.md#combat-north-star-half-sword-style-physical-attacks-owner-19-dec) central. Phases 3–6 cover the frame budget, weapon models, bench and helmets. [Phase 7](reviews/COMBAT_PHASE_7_REVIEW.md) installs both approved A10 targets. The owner approved phase 7 at `fa54fd1`. Use the [combat tour](PLAYTESTS.md#combat-tour--21-dec-2026) for live feedback. Check the backward landing, spear grip and first-person frame time. Job 38 audio stays last.
 
 

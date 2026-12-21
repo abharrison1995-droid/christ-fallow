@@ -13,7 +13,9 @@ How to run the Forward+ verifiers on Windows, what counts as a pass, which suite
 
 ## Runner on the development PC
 
-`%TEMP%\cfo10w30\run-case.ps1` is a local runner outside the repo. It waits on the shared `%TEMP%\cf-vulkan-gpu.lock`, isolates both application data variables, runs at 1600×900 with a fixed 60 fps step, and writes `command.txt`, `console.log`, `stderr.log`, `godot.log` and `exit.txt` to `%TEMP%\cfo10w30\<id>\`. Case IDs must be unique.
+The combat launcher installs [the Windows runner](../tools/run-case.ps1) at `%TEMP%\cfo10w30\run-case.ps1` if absent. It leaves an existing runner alone. For a first run without opening the interactive tour, use `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play_combat.ps1 -Check`. Without local `cf-o4b-tiles`, the campaign bakes terrain in the isolated case folder. Always pass `-Project` explicitly.
+
+The local runner operates outside the repo. It waits on the shared `%TEMP%\cf-vulkan-gpu.lock`, isolates both application data variables, runs at 1600×900 with a fixed 60 fps step, and writes `command.txt`, `console.log`, `stderr.log`, `godot.log` and `exit.txt` to `%TEMP%\cfo10w30\<id>\`. Case IDs must be unique.
 
 ```powershell
 & "$env:TEMP\cfo10w30\run-case.ps1" -Id <unique-id> `
