@@ -3076,14 +3076,15 @@ func _verify_k1g() -> void:
 	var observer := Camera3D.new()
 	root.add_child(observer)
 	for row in [
-		["hide", "HIDE_HOOD", 1.750, false, false],
-		["bone", "BONE_HELM", 1.750, false, true],
-		# K1h classifies a crosswise spear as blunt haft contact. Keep the
-		# original 1.755 m pair and add a shallower pair for the 13% limit.
-		["obsidian", "OBSIDIAN_HELM", 1.757, true, true],
-		["heavy", "BONE_HELM", 1.757, true, false],
-		["haft", "OBSIDIAN_HELM", 1.755, true, false],
-		["bone-haft", "BONE_HELM", 1.755, true, false],
+		# Phase 4 reduced the Stone Spear contact padding from 28.6 to
+		# 25 mm. Use the same marks for both helmets in each comparison.
+		["hide", "HIDE_HOOD", 1.746, false, false],
+		["bone", "BONE_HELM", 1.746, false, true],
+		["obsidian", "OBSIDIAN_HELM", 1.753, true, true],
+		["heavy", "BONE_HELM", 1.753, true, false],
+		# A steeper blunt haft strike exceeds the 13% glance threshold.
+		["haft", "OBSIDIAN_HELM", 1.744, true, false],
+		["bone-haft", "BONE_HELM", 1.744, true, false],
 		["direct", "OBSIDIAN_HELM", 1.56, true, false],
 	]:
 		await _helm_sweep(observer, row[0], row[1], row[2], row[3], row[4])
