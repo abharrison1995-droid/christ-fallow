@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Combat status · 21 Dec 2026.** K1a through K1i are built. [Job 31A](../reviews/JOB_31A_REVIEW.md) and the cave and combat fixes are in. [K1j](../reviews/JOB_27_K1J_REVIEW.md) is approved as an opt-in physical drive. [Frame budget](../reviews/COMBAT_PHASE_3_REVIEW.md), [weapon models and grip](../reviews/COMBAT_PHASE_4_REVIEW.md), [Weapon Bench](../reviews/COMBAT_PHASE_5_REVIEW.md) and [helmet art](../reviews/COMBAT_PHASE_6_REVIEW.md) are approved. [Phase 7](../reviews/COMBAT_PHASE_7_REVIEW.md) installs the approved A10 assets for integration review. Hands-on feel and first-person performance still need owner playtesting.
+> **Combat status · 21 Dec 2026.** K1a through K1i are built. [Job 31A](../reviews/JOB_31A_REVIEW.md) and the cave and combat fixes are in. [K1j](../reviews/JOB_27_K1J_REVIEW.md) is approved as an opt-in physical drive. [Frame budget](../reviews/COMBAT_PHASE_3_REVIEW.md), [weapon models and grip](../reviews/COMBAT_PHASE_4_REVIEW.md), [Weapon Bench](../reviews/COMBAT_PHASE_5_REVIEW.md) and [helmet art](../reviews/COMBAT_PHASE_6_REVIEW.md) are approved. [Phase 7](../reviews/COMBAT_PHASE_7_REVIEW.md) integrated the approved A10 assets in `fa54fd1`. Hands-on feel and first-person performance still need owner playtesting.
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for

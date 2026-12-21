@@ -2,6 +2,28 @@
 
 > **Owner decision (10 Dec 2026):** every owner playtest and approval in the [V1 queue](V1_QUEUE.md) moves here. The agent finishes the jobs one after another without waiting for owner gates, and posts each job's proof in chat. Once the queue is done, the owner plays these sessions in order and gives all the feedback at once. That feedback becomes one fix plan.
 
+## Combat tour · 21 Dec 2026
+
+Double-click [Play Combat.cmd](<../tools/Play Combat.cmd>) on Windows. It runs the local build with isolated campaign data and K1j on. Allow time for the first campaign load. The session ends at 60,000 frames or one hour, whichever comes first. Relaunch and choose a trial with Home. Saved notes survive relaunches.
+
+**Start with feel.** Hold RMB, place the fist slowly, pull back and fling. Keep holding as the mouse stops. Does the hand carry through, and do the shoulder and chest follow? Step into the same motion and check whether it lands harder. Use **Air only** to see follow-through without contact. Press **F7** to switch between K1j and the original drive at the same spacing and view. You can also choose the drive in the Home panel.
+
+| Trials | What to try |
+|---|---|
+| 01–09 | Fists, spears, light and heavy clubs, left knife cut, short thrust and cleaver. Choose any of the 22 melee weapons in the picker. LMB and RMB hold each arm, both buttons give a two-hand grip where supported. Hold T and push to thrust. |
+| 10–13 | Repeat in first person, push into Waking Hollow rock, grab with Q or E, kick with X and face a live shield fighter. Check input delay and the visible grip on release. |
+| 14–16 | Wind up the javelin, sling and bow. Compare slow and fast releases. |
+| 17 | Craft and equip. F8 cycles tier 1, empty supplies and full tier 3 supplies. |
+| 18–20 | Compare a shallow head strike with direct contact on Hide, Bone and Obsidian. |
+| 21–22 | Use F8 for a controlled chest hit. Check the landing, heel lift and hand support. Repeat the hit during the rise. |
+| 23–25 | Down a low-HP enemy, enter Hollow Jaw with E, then try the shrine guardian. Leave the live boss until last. |
+
+**Home** pauses the trial. Pick a verdict, type a note and optionally attach the frame from opening the panel. Save with **Ctrl+Enter** or **Save**. Resuming or starting another trial also saves a pending entry. Save before closing the game. The log in `scratch/combat-playtest/Combat-notes.txt` records the trial, weapon, drive, view, FPS sample and melee contact counters. Screenshots sit next to it. FPS is a spot reading. Contact speed is the last melee measurement.
+
+**PgUp / PgDn** cycle trials, **End** resets the position and loadout, **Z** changes view and **J** toggles combat look. The practice partner stays still and heals. The duel, wounded enemy and boss are live. End resets the test setup within the running world. Relaunch for a fresh campaign after defeat or to restore a defeated guardian. For the optional blessing recovery check run `tools/play_combat.ps1 -Faith` and press N after releasing a swing.
+
+**Verification.** Run `tools/Play Combat.cmd -Check`. Case `combat-tour-bc78779cb79e47f09930f8239f84c54a` passed 71 checks on the Windows runner, exit 0 with no failure markers in either log. The tour exercised mouse hold, fling, chest contact and release, HUD loadouts in 25 trials, the Home panel, Save button with screenshot, Ctrl+Enter, pending text on resume, F7 comparison in first person, End reset, bench stock modes, both F8 recoveries, cave entrance range and shrine setup. Check notes stay under `scratch/combat-playtest/checks/`. The test measures setup and input routing. Judge the weight, momentum and whole-body response by hand.
+
 ## How it works
 
 - **During the queue.** Each job ends with its verifiers green, its review in [docs/reviews](reviews/), and proof in chat: the suite pass lines and check counts, plus captures for anything visual. Where a job would wait on an owner choice, the agent takes the provisional pick listed [below](#provisional-picks-to-confirm) and keeps going.

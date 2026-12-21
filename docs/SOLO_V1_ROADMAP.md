@@ -15,7 +15,7 @@
 | 20, 21 | Built and kept. **Windows sign-off still open** | Built and verified **[L]**. Job 18's closeout ran `verify_custom_battles` at both scales on Windows, 175 checks each **[W]**, at `e222d80`. The cap benchmark was run headless on the cloud only **[L]**. No rendered timings at 600/1,500/3,000 and no battle captures on the target GPU **[—]** |
 | 23, 24 | Built and kept (co-op groundwork) | **[L]** only. Windows: host actions 24 passes **[W]** at `e222d80`. The player-slots run on Windows (35 passes) came from a dirty checkout, so it doesn't count |
 | 22, 25, 26 | **Deferred** until after solo V1 and asset polish | Localhost prototype only |
-| 27 | K0 approved, K1a–K1i built, [K1j](reviews/JOB_27_K1J_REVIEW.md) approved as an option | Mouse-driven fists, weapons and thrusts use Jolt with `--k1j`. The approved [A10 targets](reviews/COMBAT_PHASE_7_REVIEW.md) are installed for review. |
+| 27 | K0 approved, K1a–K1i built, [K1j](reviews/JOB_27_K1J_REVIEW.md) approved as an option | Mouse-driven fists, weapons and thrusts use Jolt with `--k1j`. The approved [A10 targets](reviews/COMBAT_PHASE_7_REVIEW.md) were integrated in `fa54fd1`. |
 | 31 | [31A and follow-up approved](reviews/JOB_31A_REVIEW.md) | Arms, grips, cave clearance and recovery are in. Revisit first-person performance during owner testing. |
 | Phase 7 cave redo | Not reopened | — |
 | Rival human-led tribes | After co-op | — |
@@ -247,7 +247,7 @@ These run **outside the checkout** while the main jobs proceed. Each one ends in
 | **A7** Ochre & Bone gaps | The slices the mockups leave out: **POV toggle**, Custom Battle entry, roll cooldown, bow draw, the boss bar frame, a Colony/Perks/Diplomacy panel header. Also downsized textures | Job 36 | Now | The pack PNGs are large (the limestone 9-slice is 980 KB, the compass 637 KB); downsize to the 1080p size used. Fonts must be OFL and bundled; a font download needs your OK. **Faith icons: none.** Job 36 alone owns the theme and scenes |
 | **A8** Hunting Bow draw | Arrow pulled through the bow, a matching nock and string | [Job 27 K1i](reviews/JOB_27_K1I_REVIEW.md) | Approved with K1i | The existing shaft, nock and string follow the constrained draw pose on the physical rig. |
 | **A9** Cave mouths that meet the floor (Round 2 rejects) | Mouths that touch the terrain | — | **Hold** | Clashes with "don't reopen the Phase 7 cave redo". Only if Job 30's route shows the Waking Hollow exit mouth reads badly; then limit it to that one mouth, keeping its occluder hull |
-| **A10** Getting up after a knockdown | [Two 17-joint recovery targets](design/ASSET_BRIEFS_15_DEC.md#a10--getting-up-after-a-knockdown) | K1d | GLB approved, [integration under review](reviews/COMBAT_PHASE_7_REVIEW.md) | A resting body selects the face-up or face-down rise and can be knocked down again. |
+| **A10** Getting up after a knockdown | [Two 17-joint recovery targets](design/ASSET_BRIEFS_15_DEC.md#a10--getting-up-after-a-knockdown) | K1d | [GLB and integration approved](reviews/COMBAT_PHASE_7_REVIEW.md) | A resting body selects the face-up or face-down rise and can be knocked down again. |
 
 **Conflicts across the side jobs:**
 - **A1, A2 and A3 all touch the same 17-joint rig and the hand bones.** Agree one bone, socket and clip-name sheet up front, and deliver them as one combined clip table for Job 32 to merge, not three.
