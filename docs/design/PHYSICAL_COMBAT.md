@@ -1,6 +1,6 @@
 # Physical combat (K1)
 
-> **Status (18 Dec 2026):** K1a–K1c are done: K1b at `847e305`, and K1c at `f5637a2` (approved; [K1c review](../reviews/JOB_27_K1C_REVIEW.md)). The owner [approved K1d](../reviews/JOB_27_K1D_REVIEW.md) and accepted the cost overrun for now. The owner [approved K1e](../reviews/JOB_27_K1E_REVIEW.md) at `132bcf9`. [K1f](../reviews/JOB_27_K1F_REVIEW.md) was partially approved at `db6465c`. The first-person arm work is in Job 31. [K1g](../reviews/JOB_27_K1G_REVIEW.md) was approved with the measured performance overrun. The helmet art rework is outstanding. A10 remains outstanding. [K1h](../reviews/JOB_27_K1H_REVIEW.md) was approved with the performance overrun accepted for now. The [K1h follow-ups](#k1h-follow-ups) remain open. [K1i](../reviews/JOB_27_K1I_REVIEW.md) was approved with the performance overrun accepted for now.
+> **Combat status · 21 Dec 2026.** K1a through K1i are built. [Job 31A](../reviews/JOB_31A_REVIEW.md) and the cave and combat fixes are in. [K1j](../reviews/JOB_27_K1J_REVIEW.md) is approved as an opt-in physical drive. [Frame budget](../reviews/COMBAT_PHASE_3_REVIEW.md), [weapon models and grip](../reviews/COMBAT_PHASE_4_REVIEW.md), [Weapon Bench](../reviews/COMBAT_PHASE_5_REVIEW.md) and [helmet art](../reviews/COMBAT_PHASE_6_REVIEW.md) are approved. [Phase 7](../reviews/COMBAT_PHASE_7_REVIEW.md) installs the approved A10 assets for integration review. Hands-on feel and first-person performance still need owner playtesting.
 > K1 is Job 27's second step. It follows the [K0 go](../reviews/JOB_27_K0_REVIEW.md#owner-verdict) and the [K1 note](COOP_AND_COMBAT_FEEL.md#combat-feel-owner-note-6-dec).
 
 ## What the owner asked for
@@ -30,7 +30,7 @@ The owner wants the mechanics of Half Sword's physical melee. This is about how 
 - Keep the owner's 16 Dec rule: the mouse sets the hand's target and muscle strength decides how fast it gets there. The mouse doesn't push the hand with a force. Fast mouse motion moves the target fast, and the hand chases it with strength-limited force and no braking.
 - Keep held melee only: the camera stays still while an arm is held, LMB is the left arm and RMB the right, Q and E grab, and the thrust key stays.
 
-**The planned stage: K1j, physical arm drive.** Fists first, then weapons, behind a switch (like K0) with matched old-and-new clips and a launcher so the owner can try it. [COMBAT_K1_31A_PLAN.md](../reviews/COMBAT_K1_31A_PLAN.md) puts it after the broken suites are fixed.
+**K1j physical arm drive.** Use `--k1j` for fists, spears, clubs, knives, cleavers and thrusts. The comparison drive remains the default. See [the matched trials and launcher](../reviews/JOB_27_K1J_REVIEW.md).
 - The mouse moves a hand target through a large reach space around the shoulder; mouse speed becomes target speed.
 - The hand (and later the held weapon) is a physics body chasing that target. It's driven by Jolt motors under a force limit set by strength, stamina and level, with no braking, so it overshoots by its own momentum. Raising script gains made light limbs blow apart in K1c; use the motors.
 - The chest motor twists and leans toward the hand, and walking forward adds speed.
@@ -50,7 +50,7 @@ The owner wants the mechanics of Half Sword's physical melee. This is about how 
 2. **Bodies:** fully physical wherever it can be afforded. Animation is fine as what NPCs aim for, but their bodies are physical too.
 3. **The Chieftain's knockdowns:** only from a big hit while he is out of stamina.
 4. **The swing:** held melee only. The player always does their own swing; the old automatic swing goes.
-5. **Get-up clips:** briefed now as side job [A10](ASSET_BRIEFS_15_DEC.md#a10--getting-up-after-a-knockdown).
+5. **Get-up clips** use the approved assets from [A10](ASSET_BRIEFS_15_DEC.md#a10--getting-up-after-a-knockdown).
 6. **The physical-body cap:** 6 fighters plus the Chieftain for now.
 
 ## Owner answers, 16 Dec: controls
@@ -222,8 +222,8 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
    **Measure:** the physics tick per body, jitter and joint stretch, and bodies that blow apart. **Owner gate:** the engine and the walking feel.
 3. **K1b, the solid weapon.** It stops on bodies, shields, rock and the real walls, with no sinking. Strength comes from momentum, and the five K0 fixes land. Fists and the Stone Spear first (revisiting 1H/2H spear length, grip and natural thrusting), on the new controls: an arm per mouse button, the two-hand grip and the thrust key. Aim reticle off by default with a Settings toggle. Tune faster, snappier swing speed caps and introduce gradual Chieftain level scaling for hit force and arm strength.
 4. **K1c, physical NPCs.** Tier A fighters become fully physical bodies following their clips, with crisp physical impact response (joint stagger, recoil impulse, stance push and catch-up steps on hits) and upgraded enemy AI melee attacks (multi-angle swings, weapon-appropriate strikes, directional blocking/parrying, reactive spacing). Tier B gets procedural reactions, and tier C is unchanged. NPC blades stop on bodies and shields.
-5. **K1d, knockdowns, deaths and getting up.** Approved with provisional get-ups pending A10.
-6. **K1e, the Chieftain's body in the campaign.** [Approved by the owner](../reviews/JOB_27_K1E_REVIEW.md). A10 remains outstanding.
+5. **K1d, knockdowns, deaths and getting up.** Approved. [A10](../reviews/COMBAT_PHASE_7_REVIEW.md) supplies both chest-selected rises.
+6. **K1e, the Chieftain's body in the campaign.** [Approved by the owner](../reviews/JOB_27_K1E_REVIEW.md).
    - Body-leading CoM walking (`body_lead`) on foot, with explicit capsule hand-off for rolls, jumping, the plunge, mounts, flight and cave teleports.
    - Stance push, catch-up steps and physical balance falls honoring the out-of-stamina knockdown rule.
    - Chieftain level progression wired into physical arm strength, swing cap and hit-force transfer.
@@ -233,8 +233,8 @@ Each stage is a separate job. Each one stops for the owner's approval of recorde
    - All melee weapons (tuning swing speed, weight, impact response and level-scaled force curves across every weapon) and the controller layout.
    - The old automatic swing and its code removed.
    - Bone-Tooth and the Hollow Jaw guardian re-tuned against the new hits and level-scaled force.
-8. **K1g, armour on the physical body.** *Approved. Helmet art follow-up open.* See [K1g](#k1g-armour-on-the-physical-body).
-9. **K1h, weapon making and attack styles.** *Approved with follow-ups.* See [K1h](#k1h-weapon-making-and-attack-styles).
+8. **K1g, armour on the physical body.** *Approved, including the phase 6 helmets.* See [K1g](#k1g-armour-on-the-physical-body).
+9. **K1h, weapon making and attack styles.** *Approved, including phases 4 and 5.* See [K1h](#k1h-weapon-making-and-attack-styles).
 10. **K1i, ranged weapons in physical combat.** *Approved.* See [K1i](#k1i-ranged-weapons-in-physical-combat).
 
 ## Draft stages after K1f (17 Dec)
@@ -294,7 +294,7 @@ The owner asked whether the combat-feel phases cover weapon building and its att
 
 #### Helmet art follow-up
 
-The owner requested a visual rework of the helmets after approving K1g. Rework the Bone Helm and Obsidian Helm so each is recognisable by silhouette at gameplay distance. Use the Hide Hood as the tier-one reference. Compare front, profile and rear views on the same adult wearer before and after, then check the fit across head and hair variants during movement and combat. Keep equipment IDs, physical coverage, resistance and save data unchanged. Art direction is still open.
+The owner approved the [phase 6 helmet rework](../reviews/COMBAT_PHASE_6_REVIEW.md). Original brief follows. Rework the Bone Helm and Obsidian Helm so each is recognisable by silhouette at gameplay distance. Use the Hide Hood as the tier-one reference. Compare front, profile and rear views on the same adult wearer before and after, then check the fit across head and hair variants during movement and combat. Keep equipment IDs, physical coverage, resistance and save data unchanged. Art direction is still open.
 
 ### K1h: weapon making and attack styles
 
@@ -312,7 +312,7 @@ The owner requested a visual rework of the helmets after approving K1g. Rework t
 
 #### K1h follow-ups
 
-The owner approved the combat changes and accepted the measured cost for now. Three items remain open.
+The owner approved the models and left cut in phase 4 and the bench in phase 5. The original requirements follow.
 
 - **Weapon models.** Replace the shared placeholder models so players can distinguish families and grades at gameplay distance. Give cleavers a readable cutting edge. Check the visible tip, edge and grip against physical contact in both views.
 - **Left knife cut.** The owner saw the knife tip enter the wielder during the left cut. Rework the grip and wrist path through windup, contact and recovery. Compare both hands from the front, side and first person, including the longest knife. Check that the tip clears the body and the visible blade still lands where damage registers.
@@ -320,7 +320,7 @@ The owner approved the combat changes and accepted the measured cost for now. Th
 
 ### K1i: ranged weapons in physical combat
 
-**Approved 18 Dec.** The owner accepted the performance overrun for now. [Clips, verification and costs](../reviews/JOB_27_K1I_REVIEW.md). The held shot uses middle mouse or rebindable Y. Left mouse also draws a bow or winds a sling. Right mouse cancels. Aim before winding up. The javelin uses forward speed from the simulated shoulder drive. F remains for comparison. The sling follows the tangent at release. A10 is still outstanding.
+**Approved 18 Dec.** The owner accepted the performance overrun for now. [Clips, verification and costs](../reviews/JOB_27_K1I_REVIEW.md). The held shot uses middle mouse or rebindable Y. Left mouse also draws a bow or winds a sling. Right mouse cancels. Aim before winding up. The javelin uses forward speed from the simulated shoulder drive. F remains for comparison. The sling follows the tangent at release.
 
 **Goal:** arrows, javelins and sling stones hit physical bodies like real objects, and the Chieftain aims and releases them with his physical arms.
 
@@ -382,7 +382,7 @@ The owner approved the combat changes and accepted the measured cost for now. Th
 - **New code:**
   - `entities/physical_body.gd`: the tier-A body, its muscles and balance, grown out of `human_ragdoll.gd`.
   - `entities/physical_chieftain.gd` owns the local player's on-foot drive, capsule handoffs, stamina and level modifiers for the arm motors, grips, kick and chest camera offset. `physical_tier_manager.gd` reserves this body separately from the NPC slots.
-  - `entities/physical_recovery.gd` handles Tier A ground contact, the 0.25 s blend, get-up targets and settled corpse pose. `PhysicalBody.should_fall()` owns the threshold. The provisional targets reverse existing falls until approved A10 resources replace them.
+  - `entities/physical_recovery.gd` handles Tier A ground contact, the 0.25 s blend, get-up targets and settled corpse pose. `PhysicalBody.should_fall()` owns the threshold. The resting chest selects `GetUpFaceUp` or `GetUpFaceDown`. Both drive the joints for 1.6 seconds and finish at Idle.
   - `entities/weapon_geometry.gd`: a per-weapon table of grip, tip, head and haft sizes and weight.
 - **Job 31 (first-person hands, arms and weapons):**
   - **K1 owns** the contact code in `first_person_viewmodel.gd` (where the weapon is and where it stops) and `weapon_geometry.gd`.

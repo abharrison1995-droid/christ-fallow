@@ -2,6 +2,9 @@
 
 ## Resume development
 
+- **Combat · 21 Dec 2026.** [31A](reviews/JOB_31A_REVIEW.md) and cave regressions are addressed. [K1j](reviews/JOB_27_K1J_REVIEW.md) adds physical punches, sweeps and thrusts. Launch `tools/play_k1j.ps1` for the opt-in Jolt drive. Add `-Legacy` for comparison. Keep [mouse momentum and whole-body follow-through](design/PHYSICAL_COMBAT.md#combat-north-star-half-sword-style-physical-attacks-owner-19-dec) central. Phases 3–6 cover the frame budget, weapon models, bench and helmets. [Phase 7](reviews/COMBAT_PHASE_7_REVIEW.md) installs both approved A10 targets. Integration approval and the owner combat playtest are next. Check the backward landing, spear grip and first-person frame time. Job 38 audio stays last.
+
+
 - **Solo V1 closeout, 12 Dec.** [Job 18 Windows evidence](reviews/JOB_18_6R_GATHERING_REVIEW.md) covers the transferred saddle and camp refits and the roadside gathering rollout. Owner review is in Sessions 5, 8 and 9. [Job 27 K0](reviews/JOB_27_K0_REVIEW.md) got the owner's go on 15 Dec. The [K1 spec](design/PHYSICAL_COMBAT.md) has the owner's answers. K1a is under way and paused on aim control ([K1a review](reviews/JOB_27_K1A_REVIEW.md)).
 - **Solo V1 roadmap, 12 Dec.** The owner approved [Jobs 28–36 and side jobs A1–A9](SOLO_V1_ROADMAP.md). They're now in the [V1 queue](V1_QUEUE.md#jobs), with extended playtest Sessions 4 and 10.
   - [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md) (`31ed7a3`) gives Jobs 20, 21, 23 and 24 their Windows evidence and records the laptop cap benchmarks. The army caps still wait on desktop timings in Session 10.
@@ -14,7 +17,7 @@
   - **15 Dec:** Job 36 (Ochre & Bone) is done (`4c0b8f9`, pushed). The K1 spec is written and the owner answered it: fully physical bodies, held melee only, a knockdown for the Chieftain only from a big hit while out of stamina, 6 physical fighters plus the Chieftain, and the move to Godot 4.8 first.
   - **16 Dec:** [Job 37](reviews/JOB_37_GODOT_48_REVIEW.md) moves the project to **Godot 4.8**. The owner chose the K1 controls after a review of Half Sword's: LMB and RMB each drive one arm, Q and E grab, T thrusts, X kicks, and the hand follows the mouse position with muscle strength ([Controls](design/PHYSICAL_COMBAT.md#controls)).
   - **16 Dec:** the owner approved Job 37 (`2dfa30c`, local, unpushed). In [K1a](reviews/JOB_27_K1A_REVIEW.md) they chose **Jolt** and a seven-step plan. Steps 1–3 are done in the `christ-fallow-k1a` worktree (untracked files on `k1a-trial`): hit gates, Jolt arm motors and arm weight. The arm now holds its weapon within 4–6°, but the owner still can't aim it. The mouse moves a hand point in the body's frame, and nothing aims the weapon itself.
-  - **Next:** [K1a aim control](#k1a-physics-spike-on-godot-48); asset packs 05–08 (Wild Banks and Stone Divide drop-ins first, then wildlife, then First Light, which the K0 go unblocks), and side job A10 (get-up clips) for K1d.
+  - **Asset packs 05–08** still have their own sequence. Wild Banks and Stone Divide drop-ins first, then wildlife, then First Light.
   - Asset side jobs run outside the checkout. The job that owns a file integrates the asset, and only after the owner approves its review.
   - Co-op (Jobs 22, 25 and 26) waits until after solo V1.
 

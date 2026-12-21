@@ -1,6 +1,6 @@
 # Job 27 K1d · Knockdowns, deaths and getting up
 
-**18 December 2026 · Approved by the owner** on Godot 4.8 Forward+ Vulkan, Jolt Physics, 30 velocity steps. Based on K1c at `f5637a2`, with the later design drafts at `7bfd3a5`. No art installed. **A10 is still owed.** The get-ups shown here are provisional.
+**18 December 2026 · Approved by the owner** on Godot 4.8 Forward+ Vulkan, Jolt Physics, 30 velocity steps. Based on K1c at `f5637a2`, with the later design drafts at `7bfd3a5`. [Phase 7](COMBAT_PHASE_7_REVIEW.md) installs both approved A10 clips.
 
 ## What changed
 
@@ -12,7 +12,7 @@
 
 ## A10 handoff
 
-Neither the container nor the two resources were present. Once the owner approves A10, `scripts/tools/extract_village_clips.gd --set=getup --source=<approved GLB>` maps both names to non-looping `.res` files in `moves/village/`. The rig table and recovery automatically use `GetUpFaceUp` and `GetUpFaceDown` when available. Extraction and final animation quality still need verification with the delivered pack.
+The original K1d recordings predate the asset delivery. [Phase 7](COMBAT_PHASE_7_REVIEW.md) records the extraction, actual clip selections and live backward blend with the approved GLB.
 
 ## Measurements
 

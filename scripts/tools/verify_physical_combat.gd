@@ -2078,6 +2078,20 @@ func _k1d_hit(unit: CharacterBody3D, direction: Vector3, fatal := false) -> void
 		direction, Data.HitZone.TORSO, {"point": chest.global_position, "bone_name": "Chest"})
 
 
+# Sample after the physical skeleton modifier. A physics-frame read sees the
+# animation target instead of the simulated pose displayed during the blend.
+func _trace_k1d_blend(sk: Skeleton3D, start: int, previous: Dictionary) -> void:
+	var frame := Engine.get_frames_drawn() - start
+	if frame < 48 or frame > 82 or previous.get("frame", -1) == frame:
+		return
+	previous["frame"] = frame
+	for bone in ["Hips", "Chest", "Head", "Foot.L", "Foot.R"]:
+		var point: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(bone)).origin
+		var step := point.distance_to(previous.get(bone, point))
+		print("K1D_BLEND ", frame, " ", bone, " ", step, " ", point - site)
+		previous[bone] = point
+
+
 func _verify_k1d(scene: Node) -> void:
 	state.physical_tiers.clear()
 	_reset_lane("STONE_SPEAR", false, 1.48)
@@ -2106,7 +2120,7 @@ func _verify_k1d(scene: Node) -> void:
 		var id: int = npc.unit_id
 		var clip := "k1d-" + str(label)
 		if movie_k1d:
-			legend.text = "K1d   /   " + str(label).capitalize() + ("   /   Provisional rise" if label != "death" else "")
+			legend.text = "K1d   /   " + str(label).capitalize() + ("   /   A10" if label != "death" else "")
 			await _clip_begin(clip)
 			await _steps(18)
 		if label == "face-up":
@@ -2115,6 +2129,10 @@ func _verify_k1d(scene: Node) -> void:
 				and body.should_fall(14.0, 3, "Head", 0.5, 0.0, true)
 				and not body.should_fall(14.0, 2, "Head", 0.5, 0.0, true), "K1d threshold respects reserve, band and 19.8 ceiling")
 		var start: Transform3D = body.parts[2].transform
+		var trace := Callable()
+		if movie_k1d and label == "face-up":
+			trace = _trace_k1d_blend.bind(body.skeleton, Engine.get_frames_drawn(), {})
+			body.skeleton.skeleton_updated.connect(trace)
 		_k1d_hit(npc, Vector3.BACK if label == "face-down" else Vector3.FORWARD, label == "death")
 		if label == "death":
 			_check(npc.is_dead and npc._physical_body == body and body.parts[2].transform == start and not npc._ragdoll_requested, "K1d lethal impact retains live pose")
@@ -2143,6 +2161,15 @@ func _verify_k1d(scene: Node) -> void:
 				_check(enemy._npc_melee_swing == null, "K1d enemy holds its attack on a fallen target")
 				_free_k1c_units([enemy])
 			var frames := 50
+			if label in ["face-up", "face-down"]:
+				# last_get_up also names the requested clip when the fallback is used.
+				# Check the actual target during the quarter-second blend.
+				var requested := "GetUpFaceUp" if label == "face-up" else "GetUpFaceDown"
+				await _steps(10)
+				frames += 10
+				var rise: RefCounted = body.recovery
+				_check(rise != null and not rise.provisional and rise.clip == "village/" + requested,
+					"K1d drives the authored " + requested)
 			if label == "second-hit":
 				await _steps(60)
 				var rising: bool = body.muscle > 0.9 and npc.knocked_down
@@ -2153,6 +2180,8 @@ func _verify_k1d(scene: Node) -> void:
 			while npc.knocked_down and frames < 180:
 				await _steps(1)
 				frames += 1
+			if trace.is_valid():
+				body.skeleton.skeleton_updated.disconnect(trace)
 			var expected := "GetUpFaceDown" if label == "face-down" else "GetUpFaceUp"
 			_check((label == "second-hit" or body.last_get_up == expected) and not npc.knocked_down and body.parts[3].position.y > site.y + 1.35,
 				"K1d %s stands in %d frames via %s" % [label, frames, body.last_get_up])

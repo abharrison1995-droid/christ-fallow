@@ -1,6 +1,6 @@
 # Job 27 · K1h weapon making and attack styles
 
-**Owner approved K1h on local `overhaul` and accepted the performance overrun for now.** Checkpoint `097f0ce`. A10 is outstanding. Get-ups use provisional reversed falls. The helmet art rework and Job 31 first-person arm work remain open.
+**Owner approved K1h on local `overhaul` and accepted the performance overrun for now.** Checkpoint `097f0ce`. [Phase 6](COMBAT_PHASE_6_REVIEW.md) covers helmet art. [Phase 4](COMBAT_PHASE_4_REVIEW.md) and [phase 5](COMBAT_PHASE_5_REVIEW.md) cover weapon models, the left cut and the bench. [Phase 7](COMBAT_PHASE_7_REVIEW.md) installs both approved A10 clips.
 
 [Open the local clip gallery](../../scratch/k1h-review/review.html) · [Physical combat plan](../design/PHYSICAL_COMBAT.md#k1h-weapon-making-and-attack-styles)
 

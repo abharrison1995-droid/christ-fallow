@@ -1,6 +1,6 @@
 # Job 27 K1f | Physical melee scale-out
 
-**Partially approved on 18 Dec 2026 for local commit on overhaul.** The owner accepted the wall-time overrun for now. First-person arm recovery and appearance remain open under [Job 31](../SOLO_V1_ROADMAP.md#job-31-p2-first-person-hands-arms-and-weapons). Starting revision `132bcf9`. **A10 remains outstanding** for both get-up orientations. The provisional reversed falls remain in use. No new animation assets or save fields.
+**Partially approved on 18 Dec 2026 for local commit on overhaul.** The owner accepted the wall-time overrun for now. Starting revision `132bcf9`. [Job 31A](JOB_31A_REVIEW.md) covers first-person arms. [Phase 7](COMBAT_PHASE_7_REVIEW.md) installs both approved A10 clips.
 
 ## Owner review
 

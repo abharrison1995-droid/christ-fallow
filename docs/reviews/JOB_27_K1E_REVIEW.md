@@ -1,6 +1,6 @@
 # Job 27 K1e | Physical Chieftain
 
-**Approved by the owner on 18 Dec 2026 for local commit on overhaul.** The checkpoint is `da4a867`. A10 remains outstanding. Both orientations still use K1d's provisional reversed falls. No get-up assets or save fields changed.
+**Approved by the owner on 18 Dec 2026 for local commit on overhaul.** The checkpoint is `da4a867`. [Phase 7](COMBAT_PHASE_7_REVIEW.md) installs both approved A10 clips.
 
 ## Play and controls
 

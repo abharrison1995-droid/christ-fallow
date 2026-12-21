@@ -15,8 +15,8 @@
 | 20, 21 | Built and kept. **Windows sign-off still open** | Built and verified **[L]**. Job 18's closeout ran `verify_custom_battles` at both scales on Windows, 175 checks each **[W]**, at `e222d80`. The cap benchmark was run headless on the cloud only **[L]**. No rendered timings at 600/1,500/3,000 and no battle captures on the target GPU **[—]** |
 | 23, 24 | Built and kept (co-op groundwork) | **[L]** only. Windows: host actions 24 passes **[W]** at `e222d80`. The player-slots run on Windows (35 passes) came from a dirty checkout, so it doesn't count |
 | 22, 25, 26 | **Deferred** until after solo V1 and asset polish | Localhost prototype only |
-| 27 K0 | **Partly built, uncommitted, paused** (that agent resumes at 19:50) | Held melee for fists and Stone Spear is in place: drag aim, effort-scaled damage and stamina, rock glance, a two-bone third-person arm and a first-person spear grip. It's gated behind `PlayerController.k0_enabled`. **Nothing sets that flag yet**: there is no trial scene or option, no verifier changes, no captures and no review **[—]** |
-| K1, wider weapons, boss retune | Waits on your K0 verdict | — |
+| 27 | K0 approved, K1a–K1i built, [K1j](reviews/JOB_27_K1J_REVIEW.md) approved as an option | Mouse-driven fists, weapons and thrusts use Jolt with `--k1j`. The approved [A10 targets](reviews/COMBAT_PHASE_7_REVIEW.md) are installed for review. |
+| 31 | [31A and follow-up approved](reviews/JOB_31A_REVIEW.md) | Arms, grips, cave clearance and recovery are in. Revisit first-person performance during owner testing. |
 | Phase 7 cave redo | Not reopened | — |
 | Rival human-led tribes | After co-op | — |
 
@@ -29,10 +29,9 @@
 
 New IDs start at **28**, so nothing collides with Jobs 1–27, 7a, 7b, 15a or 15b. The P labels are given for reference.
 
-### Job 27 K0: finish the trial (in flight, other agent)
-- **Goal:** a playable K0 trial for fists and Stone Spear, ready for Session 11.
-- **Remaining:** a way to switch it on, either a `--k0` QA argument or an isolated trial scene with one sparring tribesman. Then both views, cave wall glance, the `verify_chieftain_combat`/`verify_first_person_pov`/cave/`verify_player_gathering` gates with the flag off (behaviour unchanged) and on, captures in both views, a review, and a local commit.
-- **Out of scope:** K1, other weapons, mounted, NPC, boss retune.
+### Job 27 · Combat feel
+
+The owner approved [K0](reviews/JOB_27_K0_REVIEW.md) and the later [K1j physical drive](reviews/JOB_27_K1J_REVIEW.md). Use `tools/play_k1j.ps1` to compare a mouse fling against a slow placement and repeat with a step into the blow. Fists, hafts, blades and thrusts share the same whole-body goal. The [A10 integration](reviews/COMBAT_PHASE_7_REVIEW.md) adds interruptible get-up targets to K1d.
 
 ### Job 28: Windows closeout for battles and co-op seams (no new features)
 - **Goal:** turn Jobs 20, 21, 23 and 24 from Linux evidence into Windows evidence, and record the owed playtests.
@@ -82,7 +81,7 @@ New IDs start at **28**, so nothing collides with Jobs 1–27, 7a, 7b, 15a or 15
 
 ### Job 31 (P2): first-person hands, arms and weapons
 
-**31A · 19 Dec 2026 · [First-person arms and recovery](reviews/JOB_31A_REVIEW.md) is approved.** This includes the hand and fist shapes, club, cleaver and knife swings, and palms-down spear sweeps and thrusts. The on-foot pilot uses procedural arm geometry and the creator rig's skin and clothing palette. Weapon model replacement, the Weapon Bench and helmet art remain separate. A10 is still outstanding.
+**[31A and its follow-up](reviews/JOB_31A_REVIEW.md) are approved.** The procedural arms use the creator skin and clothing palette. Punches, weapon grips, sweeps and thrusts share the cave clearance and recovery work. Weapon model, bench and helmet reviews are complete. [K1j](reviews/JOB_27_K1J_REVIEW.md) remains opt-in.
 
 - **Goal:** fists, Stone Spear and shield read correctly in first person: matched grips, contact that lines up with the visible hit, no clipping into cave walls, and matching third-person poses.
 - **Now (parallel, standalone):** the art agent prototypes hand, forearm, spear and shield meshes and grip sockets in a preview project **[P]**. No repo edits.
@@ -188,7 +187,7 @@ The **one agent at a time** memory note still applies to the usage budget: the l
 
 ## 4. What to start now, and what waits for your playtest
 
-- **Running now:** 27 K0, until the trial is switchable and committed.
+- **Combat update, 21 Dec.** The K0 trial and K1j drive are available for comparison. Use the [K1j launcher](reviews/JOB_27_K1J_REVIEW.md) for hands-on review.
 - **Can start now without clashing with K0:**
   - **29** Faith deferral.
   - **30** map board and route.
@@ -248,7 +247,7 @@ These run **outside the checkout** while the main jobs proceed. Each one ends in
 | **A7** Ochre & Bone gaps | The slices the mockups leave out: **POV toggle**, Custom Battle entry, roll cooldown, bow draw, the boss bar frame, a Colony/Perks/Diplomacy panel header. Also downsized textures | Job 36 | Now | The pack PNGs are large (the limestone 9-slice is 980 KB, the compass 637 KB); downsize to the 1080p size used. Fonts must be OFL and bundled; a font download needs your OK. **Faith icons: none.** Job 36 alone owns the theme and scenes |
 | **A8** Hunting Bow draw | Arrow pulled through the bow, a matching nock and string | [Job 27 K1i](reviews/JOB_27_K1I_REVIEW.md) | Approved with K1i | The existing shaft, nock and string follow the constrained draw pose on the physical rig. |
 | **A9** Cave mouths that meet the floor (Round 2 rejects) | Mouths that touch the terrain | — | **Hold** | Clashes with "don't reopen the Phase 7 cave redo". Only if Job 30's route shows the Waking Hollow exit mouth reads badly; then limit it to that one mouth, keeping its occluder hull |
-| **A10** Getting up after a knockdown | Get-up clips from the back and from the front on the 17-joint rig, which physical bodies follow as muscle targets ([brief](design/ASSET_BRIEFS_15_DEC.md#a10--getting-up-after-a-knockdown)) | K1d | Now | The bodies are physical in K1, so the clips are muscle targets, not playback: a resting ragdoll blends into their plain lying first frames, and a hand or knee must carry the body until the hips are up |
+| **A10** Getting up after a knockdown | [Two 17-joint recovery targets](design/ASSET_BRIEFS_15_DEC.md#a10--getting-up-after-a-knockdown) | K1d | GLB approved, [integration under review](reviews/COMBAT_PHASE_7_REVIEW.md) | A resting body selects the face-up or face-down rise and can be knocked down again. |
 
 **Conflicts across the side jobs:**
 - **A1, A2 and A3 all touch the same 17-joint rig and the hand bones.** Agree one bone, socket and clip-name sheet up front, and deliver them as one combined clip table for Job 32 to merge, not three.

@@ -1,6 +1,6 @@
 # Job 27 · K1g armour on the physical body
 
-**Owner approved K1g on local `overhaul`, including the measured overrun.** The [helmet art rework](../design/PHYSICAL_COMBAT.md#helmet-art-follow-up) remains open. Starting checkpoint `db6465c` (K1f, partially approved). A10 remains outstanding. The get-ups still use provisional reversed falls. Job 31 retains the first-person arm shape and release transition work.
+**Owner approved K1g on local `overhaul`, including the measured overrun.** [Phase 6](COMBAT_PHASE_6_REVIEW.md) covers helmet art. [Phase 7](COMBAT_PHASE_7_REVIEW.md) installs both approved A10 clips.
 
 [Review the five helmet sweeps](../../scratch/k1g-review/review.html) on this machine. The page and WebPs stay in scratch. Playback is at two-thirds speed. The same adult sparring partner, camera and spear are used throughout. AI and the tier audit are suspended during each take so the partner stays on the mark. Both the Chieftain and partner have physical bodies. The verifier sends right mouse down, drags up and right, sweeps left and releases. It checks the struck part, strength band, HP and repeat contact while held. No new controls or HUD actions were added.
 

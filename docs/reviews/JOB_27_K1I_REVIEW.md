@@ -1,6 +1,6 @@
 # Job 27 · K1i ranged weapons in physical combat
 
-**Owner approved K1i on local `overhaul`** · 18 Dec 2026 · based on `05a18f5`. The owner accepted the performance overrun for now. A10 remains outstanding. Provisional get-ups are unchanged.
+**Owner approved K1i on local `overhaul`** · 18 Dec 2026 · based on `05a18f5`. The owner accepted the performance overrun for now. [Phase 7](COMBAT_PHASE_7_REVIEW.md) installs both approved A10 clips.
 
 [Open the twelve local clips](../../scratch/k1i-review/review.html). The viewer plays the footage at two-thirds speed. Use the arrow keys to compare the first three throws. Review files stay in scratch.
 
