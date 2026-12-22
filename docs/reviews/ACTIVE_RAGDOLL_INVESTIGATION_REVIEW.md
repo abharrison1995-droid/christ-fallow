@@ -1,6 +1,6 @@
 # Active Ragdoll Investigation & Native Prototype Review
 
-**22 December 2026 · Linux Forward+ Vulkan (`af99094` + `job/active-ragdoll` uncommitted prototype)** · Godot 4.8 (`4.8.stable.official.6b1d9928d`), Jolt Physics (`velocity_steps=30`), Ryzen 5 5600 + RTX 3060 Ti.
+**22 December 2026 · Linux Forward+ Vulkan (merged onto `overhaul` at `fddf480`)** · Godot 4.8 (`4.8.stable.official.6b1d9928d`), Jolt Physics (`velocity_steps=30`), Ryzen 5 5600 + RTX 3060 Ti.
 
 ---
 
@@ -144,9 +144,9 @@ All before/after screenshots with adult tribesmen at gameplay scale live under `
 
 ---
 
-## 8. Modified Files & Worktree Status
+## 8. Modified Files & Integration Status
 
-All changes live **uncommitted** on branch `job/active-ragdoll` in `/home/alex/Desktop/christ-fallow-wt/active-ragdoll` (branched from local `overhaul` at `af99094`):
+All changes were merged onto `overhaul` at **`fddf480`** (together with the Option B rig/fist shaping pass across `physical_fist.gd`, `physical_haft.gd`, `solid_weapon_melee.gd`, `weapon_geometry.gd`, `human_unit.gd`, the 4 Blender rig generators, and 182 rebuilt character GLBs, verified with `1,179` combined checks on `fddf480`):
 - `scripts/entities/physical_body.gd` — 60 Hz step, `process_physics_priority = 10`, `dt0 = 1/60` PD gains, and Jolt `Spine` motor for the single Chieftain (6 NPCs remain staggered 30 Hz); `lat_right` target-derived lateral axis, lateral-safe catch-up stepping, velocity-scaled lateral reach cap, faster quiet-time recovery; `apply_arm_ik()` matched to `_pose_arm` with active K1j motor tracking boost.
 - `scripts/entities/physical_chieftain.gd` — Spine + Chest K1j co-rotation, live K1j physical arm tracking with exact solved wrist targets and contact-gated 1-step velocity feedforward, and faster `_unstable` decay after counter-impulse arrest.
 - `scripts/entities/physical_recovery.gd` — Alive directional fall bracing (`_apply_alive_brace`), progressive leg-first fatal collapse (`_apply_death_slump`, including `Spine` motor release/fade), resting-heading yaw alignment on get-up, and `_goal_rel_fresh` reset at blend entry.

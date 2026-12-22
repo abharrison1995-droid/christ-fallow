@@ -93,7 +93,7 @@ In the valley, walk past the settlement, a gather site, a mount and a rival lead
 
 **Covers:** Job 15a (bosses beyond the cave), Job 15b (dodge roll, double jump, air attacks, NPC parity).
 
-1. Roll with **Space**. Press **Alt** to jump and **Alt** again in the air. Release a melee swing in the air. Try both views and check the roll cooldown in the HUD.
+1. Roll with **C**. Press **Space** to jump and **Space** again in the air. Hold **Shift** to sprint and press **Ctrl** to toggle stealth crouch. Release a melee swing in the air. Try both views and check the roll cooldown in the HUD.
 2. Fight a Regional Apex, a Winter Rare Alpha, the Hollow Jaw Shrine Guardian and an Arena champion. Watch for AoE slams, leap slams, ranged throws and charges, each with its ground warning.
 3. Start a fight between your warriors and hostile tribesmen and watch them roll, jump and strike from the air.
 
@@ -145,25 +145,21 @@ Set up a player-versus-CPU battle and a CPU-versus-CPU battle from the builder. 
 
 **Decide:** the default and maximum army caps, and whether to lower the 30-warrior limit (Job 28 suggests trying about 20 a side). See the provisional picks below.
 
-### 11. Combat feel (K0)
+### 11. Combat feel (K1j + Active Ragdoll + Option B fists)
 
-**Covers:** Job 27's first step, the Half Sword-style hold-to-manipulate melee spike.
+**Covers:** Job 27 physical melee (`--k1j`), native Active Ragdoll upgrades (60 Hz Chieftain, Spine+Chest co-rotation, directional fall bracing, progressive fatal collapse, lateral-safe catch-up stepping), and Option B rig/fist shaping (`fddf480`).
 
-Run the [K0 comparison](reviews/JOB_27_K0_REVIEW.md) at the starter camp and in the Waking Hollow. Start with a leftward sweep. Compare F6 classic and held attacks against the same stationary tribesman, then switch gear with F7 and camera with Z. Try a gentle push, a committed sweep and a return stroke. Judge the grip, reach and camera damping separately for each view.
+Launch the [Combat tour](#combat-tour--21-dec-2026) (`tools/Play Combat.cmd` on Windows, or `tools/play_k1j.ps1` / live campaign). Test fists (straight jabs, hooks, slow placement vs fast flings, reach and body width), hafts, blades, and thrusts in both first and third person. Watch enemy shoves, directional fall bracing, and get-up recovery.
 
-**Decide:** go, change or drop. K1, the full version, waits on this verdict.
+**Verdict:** K0 got a go on 15 Dec; K1a–K1j, Active Ragdoll, and Option B fists are merged on `overhaul` (`fddf480`). Playtest live to judge feel, weapon balance, and any remaining tuning before Job 38 audio.
 
-**Verdict (15 Dec): go.** The owner decided from the recorded [K0 review pack](reviews/JOB_27_K0_REVIEW.md#owner-verdict) instead of playing it. Play it once K1 lands to judge the mouse resistance and timing, which recordings can't show.
+### 12. Iron & Oxblood UI, New Controls & Without Faith
 
-### 12. Without Faith (Job 29)
+**Covers:** Job 29 Faith deferral (`GameData.FAITH_ENABLED := false`), Controls overhaul & unified Tribe Hub (`28749c9`), and Iron & Oxblood UI (`189c0df`) ([review](reviews/IRON_OXBLOOD_UI_AND_CONTROLS_REVIEW.md)).
 
-**Covers:** Job 29, the reversible Faith deferral ([review](reviews/JOB_29_FAITH_DEFERRAL_REVIEW.md)).
+Start a valley campaign and play to the first festival. Test the consolidated HUD rail (**B** Build, **Tab** unified Tribe Hub switching across Colony, Perks, Diplomacy, and Warband — and pressing **Tab** again to close), verify **C** rolls and **R** opens no Faith drawer, check **Settings → Controls** keycaps and rebinding, and verify opening/closing any menu mid-swing never leaves melee, movement, or mouse capture stuck. Load a save from before Job 29 if you have one.
 
-Start a valley campaign and play to the first festival. Open every drawer (Tab, B, C, K, V), press R, and check Settings → Controls. Load a save from before Job 29 if you have one.
-
-**Look for:** no Faith counter, drawer, hotkey or Faith wording anywhere; the Sacred Totem objective, "Cast Patron Blessing" and the "Patron Blessing" perk still reading sensibly now that Q acts as Leader's Rally.
-
-**Decide:** keep Faith deferred for solo V1, and whether those labels should change.
+**Look for:** crisp Iron & Oxblood legibility across HUD, Build, Weapon Bench, Tribe Hub, World Map, Inspector, Dialogue, Morning Report, and Pause; zero Faith counter, drawer, hotkey or Faith wording anywhere; zero stuck combat or cursor states on menu open/close.
 
 ### Later, on two connections: co-op
 
@@ -194,7 +190,7 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Job 15: the Waking Hollow integration | Keep the short chase boom and opened-up nook ceiling, faceted den pillars, stronger room tints and the cave-rumble to valley-music hand-off. After a refusal, show the route out and allow a return to Brok before the seal. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
 | Job 15 §5: the captive's voice clip | Use the provisional offline OGG reading for Brok. Judge the delivery against the Chieftain takes during playtest C. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
 | Job 15a: boss phases and attacks | Use 65% and 30% HP transitions, the species-specific move sets, and the existing close-range thrust and bash lesson for Bone-Tooth. Judge the visibility of the rings and lanes, phase cadence and recovery windows. [Review](reviews/JOB_15A_BOSS_MECHANICS_REVIEW.md) | 3, 7 |
-| Job 15b: roll, jump and NPC mobility | Use Space to roll and Alt to jump, with both keys rebindable. Keep the 2 s base cooldown, 26 stamina cost, 0.24 s evasion, reduced-motion eye dip and one additional jump. Try the archer counter, boss recovery and plunge timing in the cave and valley. [Review](reviews/JOB_15B_COMBAT_MOBILITY_REVIEW.md) | 3, 7 |
+| Job 15b: roll, jump and NPC mobility | **Settled (22 Dec, `28749c9`):** `Space` jumps/double-jumps, `C` rolls, `Shift` sprints/gallops, and `Ctrl` toggles stealth crouch (all rebindable). Keep the 2 s base roll cooldown, 26 stamina cost, 0.24 s evasion, reduced-motion eye dip and one additional jump. [Review](reviews/IRON_OXBLOOD_UI_AND_CONTROLS_REVIEW.md) | 3, 7 |
 | Job 8: the band-crossing frame target | Accept the miss as a baseline exception: `d92ac9e` and Job 8 both exceed 16.7 ms on 38 of 180 frames | 8 |
 | Job 9: band-life rates | As built: a refill every 2 to 3 days, a band level every 6 days, a 3% nightly rival takeover within 450 m, a 2.5% nightly neighbour takeover within 400 m, and re-forming after 7 days | 8 |
 | Job 12: the Peaksmen look | **As built**: tall and upright (height 1.06, no hunch), slate hair with frost streaks, white fur headbands and ruffs, frost-marked cheeks and a cold grey-brown skin, against the Cave-Kin's stooped, dark-maned look. Six bodies, five portraits and a Peaksman Chieftain in the creator. [Review](reviews/JOB_12_PEAKSMEN_LOOK_REVIEW.md) | 1 |
@@ -202,14 +198,11 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Job 14: the Waking Hollow's art and dressing | **As built**: a distinct palette per room (daylit mouth, warm camp, damp green crawl and nook, pale hunter's chamber, cold grey gallery, iron-red sooty den, ochre pen, bleached exit), 12 new props of 64 to 880 triangles, 19 shadowless lights with flickering fires and torches, and four daylight shafts. [Review](reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md) | 2 |
 | Job 12: band camps and clips | **As built**: each band home gets a fire with a 7 m light, a hide lean-to and the existing hide tanning frame as the drying rack, with no colliders or nav obstacles. Idle members gesticulate, recline, squat to forage and scan the horizon. [Review](reviews/JOB_12_PEAKSMEN_LOOK_REVIEW.md) | 8 |
 
-## Hard stops
+## Deferred post-Solo-V1 hard stops
 
-The queue skips these and carries on:
-
-- **Job 22, the co-op transport spike:** needs your second internet connection.
+- **Job 22, the co-op transport spike:** needs your second internet connection (frozen until post-Solo-V1).
 - **Job 25, the co-op slice:** needs Job 22.
 - **Job 26, Steam relay and invites:** needs your co-op playtest and a Steamworks app ID.
-- **Job 27's second step (K1):** K0 got a go on 15 Dec; K1 waits on its spec with active ragdoll and physical bodies.
 
 ## Feedback
 
