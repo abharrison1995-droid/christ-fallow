@@ -788,7 +788,7 @@ func _check_battle(route: String, save_path: String, save_before: PackedByteArra
 	check(_game.get_faction_leader(1) != null and _game.is_hostile(0, 1) and pc.leader_unit == leader, "opposing Chieftains at war and player attached")
 	check(_game.get_faction_units(0).size() == player_army.units + 1 and _game.get_faction_units(1).size() == cpu_army.units + 1
 		and _game.wildlife_container.get_child_count() == 0 and _game.buildings_container.get_child_count() == 0, "only the two armies populate the clearing")
-	for action in ["build_drawer", "colony_drawer", "perks_drawer", "faith_drawer", "diplomacy_drawer", "command_drawer"]:
+	for action in ["build_drawer", "command_drawer"]:
 		key(_prefs.get_keybind(action))
 		check(not view._drawer_panel.visible, action + " blocked")
 	view.inspect_unit(leader)

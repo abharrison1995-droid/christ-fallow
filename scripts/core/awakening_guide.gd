@@ -13,7 +13,7 @@ const STEP_LOGS := {
 	1: "Guide 1/5 complete! Press [B] Build to light your Tribal Campfire.",
 	2: "Guide 2/5 complete! Build a Weapon Bench to craft your first weapon, then set up camp.",
 	3: "Guide 3/5 complete! Camp established & Level 2 reached — discover a roaming feral nearby!",
-	4: "Guide 4/5 complete! Assign your new follower's role ([C]) and practice combat & warband orders.",
+	4: "Guide 4/5 complete! Assign your new follower's role ([Tab] Tribe) and practice combat & warband orders.",
 }
 ## The Waking Hollow route (docs/design/OPENING_CAVERN_DESIGN.md §7): the cave already taught gathering, armed
 ## the chieftain, reached Level 2 and gave the first follower, so steps 1-3 point onward instead of at the clearing.
@@ -312,7 +312,7 @@ static func get_objective_target(state) -> Dictionary:
 				if active_tab == "COLONY":
 					result["hint"] = "Assign your new follower a role (Builder / Crafter recommended)"
 				else:
-					result["hint"] = "Open [C] Colony and assign your follower a role"
+					result["hint"] = "Open [%s] Tribe → Colony and assign your follower a role" % preferences.keybind_text("command_drawer")
 			elif not bool(state.tutorial_cleaved):
 				result["hint"] = "In mouse look, hold [RMB] and sweep to strike. Hold [LMB] to move the left arm."
 			elif not bool(state.tutorial_thrown):

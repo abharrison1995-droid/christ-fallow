@@ -11,30 +11,48 @@ var _warhorn_button: Button
 
 
 func _init() -> void:
-	title = "Tribal Command"
+	title = "Warband"
 
 
 func build_content() -> void:
-	var sections := GridContainer.new()
-	sections.columns = 2
-	self.add_child(sections)
-	for entry in [
-		["Build   B", "Found your settlement and place structures.", "BUILD"],
-		["Colony   C", "Manage your roster, workforce, and crafting queue.", "COLONY"],
-		["Perks   K", "Spend skill points on Masonry, Might, and Kinship perks.", "PERKS"],
-	] + ([["Faith   R", "Choose a patron and sacred tenets.", "RELIGION"]] if Data.FAITH_ENABLED else []) + [
-		["Diplomacy   V", "Read relations and send envoys to rival tribes.", "DIPLOMACY"],
-	]:
-		var tab: String = entry[2]
-		var button := Look.button(entry[0], func(): navigate_requested.emit(tab), &"MenuButtonRow")
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.tooltip_text = entry[1]
-		button.custom_minimum_size.y = 52
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tag(button, tab)
-		sections.add_child(button)
 	_populate_menu_warband_card()
-	self.add_child(Look.button("Campaign Pause Menu   P", func(): pause_requested.emit()))
+	_populate_hotkey_reference_card()
+	self.add_child(Look.button("Campaign Pause Menu   [%s]" % Preferences.keybind_text("pause"), func(): pause_requested.emit()))
+
+
+func _populate_hotkey_reference_card() -> void:
+	var ref_panel: PanelContainer = _card(self)
+	var rvb := VBoxContainer.new()
+	rvb.add_theme_constant_override("separation", 8)
+	ref_panel.add_child(rvb)
+	rvb.add_child(Look.label("Field & Menu Controls", &"SectionTitle"))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 6)
+	rvb.add_child(grid)
+	var entries := [
+		["Build Structures", Preferences.keybind_text("build_drawer")],
+		["Tribe Menu", Preferences.keybind_text("command_drawer")],
+		["World Map", Preferences.keybind_text("world_map")],
+		["Field Order Strip", Preferences.keybind_text("orders")],
+		["Jump / Double Jump", Preferences.keybind_text("jump")],
+		["Sprint / Gallop", Preferences.keybind_text("sprint_gallop")],
+		["Stealth Crouch", Preferences.keybind_text("crouch")],
+		["Dodge Roll", Preferences.keybind_text("roll")],
+		["Quick Save", Preferences.keybind_text("quicksave")],
+		["First-Person POV", Preferences.keybind_text("pov_toggle")],
+	]
+	for entry in entries:
+		var row := HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 8)
+		var lbl := Look.label(str(entry[0]), &"QuietLabel", 14)
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var key_lbl := Look.label("[%s]" % str(entry[1]), &"SectionTitle", 14)
+		row.add_child(lbl)
+		row.add_child(key_lbl)
+		grid.add_child(row)
 
 
 func _populate_menu_warband_card() -> void:

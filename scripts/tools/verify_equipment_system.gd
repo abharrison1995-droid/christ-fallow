@@ -666,7 +666,7 @@ func _run() -> void:
 	stock["clubs"] = maxi(1, int(stock.get("clubs", 0)))
 	stock["obsidian_plate"] = maxi(1, int(stock.get("obsidian_plate", 0)))
 
-	key_press(KEY_C)
+	key_press(KEY_TAB)
 	await frames(4)
 	var colony_drawer: Control = hud._drawer_views["COLONY"]
 	var craft_tab_btn := _find_tagged_button(colony_drawer, "section:Crafting")

@@ -2,6 +2,7 @@ extends Control
 
 signal cover_requested
 signal uncover_requested
+signal modal_state_changed
 
 const Data = preload("res://scripts/core/game_data.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
@@ -96,6 +97,7 @@ func open_dialogue(spec: Dictionary) -> Control:
 	add_child(_dialogue)
 	_dialogue.open(spec)
 	_dialogue.closed.connect(close_dialogue)
+	modal_state_changed.emit()
 	return _dialogue
 
 
@@ -107,6 +109,7 @@ func close_dialogue() -> void:
 	_dialogue = null
 	remove_child(box)
 	box.queue_free()
+	modal_state_changed.emit()
 
 
 ## Number keys and Esc for an open dialogue box.

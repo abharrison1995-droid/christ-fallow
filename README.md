@@ -30,9 +30,10 @@ From **Start → Custom Battle**, set a shared budget (600 by default, up to 3,0
 | Action | Key / Input |
 | :--- | :--- |
 | Move Leader | `W` `A` `S` `D` / Arrow Keys |
-| Sprint / Dodge Roll | `Shift` (Hold) / `Space` (hold a movement key to choose the roll direction) |
-| Jump / Double Jump / Plunge | `Alt` / `Alt` again in the air / release `LMB` in the air with an equipped melee weapon or fists |
-| Stealth Crouch (Ambush Stalk) | `Ctrl` (Hold or Toggle) — lowers wildlife detection radius and grants a `1.45×` ambush first-strike bonus |
+| Sprint / Gallop | `Shift` (Hold) |
+| Jump / Double Jump / Plunge | `Space` / `Space` again in the air / release `LMB` in the air with an equipped melee weapon or fists |
+| Dodge Roll | `C` (hold a movement key to choose the roll direction) |
+| Stealth Crouch (Ambush Stalk) | `Ctrl` (Toggle) — lowers wildlife detection radius and grants a `1.45×` ambush first-strike bonus |
 | Mouse Look / Settlement Cursor | Move the mouse in first person. Press `J` in third person for combat look. Press `J` again for the cursor. |
 | Camera Orbit / Zoom | Right-drag with the settlement cursor, or scroll to zoom in either view. |
 | First-Person POV Toggle | `Z` or the HUD POV button. Scroll up at close zoom to enter and scroll down to exit. |
@@ -50,15 +51,12 @@ From **Start → Custom Battle**, set a shared budget (600 by default, up to 3,0
 | Chop and Mine | Hold right mouse and swing at the Chieftain's own tree or rock beside camp, marked by a pale blaze or chalk scar. A club or spear pays every swing. Fists work at a third of the rate, so every third punch pays. The tree falls to a stump and the rock breaks into rubble. Both grow back after 36 in-game hours. The tribe's seeded nodes, staked with an ochre-banded post, stay with the workers. Trees, boulders and logs are solid, so walk around them; low plants and berry bushes are not. |
 | Begin or skip a festival ceremony | Press `E` at the home Campfire or Sacred Totem, or choose **Begin Ceremony** on the HUD. Press `Esc` or `Space` to skip and claim the blessing. |
 | Base Building Menu (3D Blueprints) | `B` (`T` to rotate, Left-Click to place, `Shift` + Left-Click to keep placing, `Esc`/RMB cancel) |
-| Colony Roster, Roles, Crafting & Arena | `C` |
-| Tribal Perks & Skills | `K` |
-| Tribal Religion (Patron God & Tenets) | `R` (outside build mode) |
-| Diplomacy & Rival Leaders | `V` |
+| Unified Tribe Menu (Colony, Armory & Crafting, Perks, Diplomacy, Warband) | `Tab` (`Tab` or `Esc` to close) |
 | Select Warband Squad | With Orders closed, `1` All, `2` Spearmen, `3` Knife-Raiders, `4` Archers, `5` Club Brutes, `6` Javelineers, `7` Riders, `8` Slingers (all customizable in **Settings → Controls**) |
 | Tactical Orders | Press `G`, then `1` Follow, `2` Hold, `3` Charge, `4` Retreat, or `5` Guard Base. `Esc` dismisses the strip. |
 | Fire at Will | `F5` |
 | Emergency Civilian Warhorn | `H` |
-| Tribal Command / Pause / Quick Save / Quick Load | `Tab` / `P` or `Esc` / `F9` / `F10` |
+| Pause / Quick Save / Quick Load | `P` or `Esc` / `F9` / `F10` |
 | World Map | `M` or click Valley Radar. Right-drag to pan, scroll to zoom, and left-click to set a waypoint. |
 | Rally a warband squad | Select with `1`–`8`, open the World Map, choose **Rally Squad**, and click walkable ground. |
 | Custom Keybindings & Audio Sliders | Title or Pause → **Settings** → **Controls** (interactive key rebinding + Reset Defaults) & **Audio** |

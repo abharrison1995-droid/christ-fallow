@@ -15,10 +15,13 @@ const DEFAULTS := {
 	"combat_aim_reticle": false,
 }
 
+const KEYBINDS_SCHEMA_VERSION := 2
+const RETIRED_KEYBINDS := ["colony_drawer", "perks_drawer", "faith_drawer", "diplomacy_drawer"]
+
 const DEFAULT_KEYBINDS := {
 	"sprint_gallop": KEY_SHIFT,
-	"roll": KEY_SPACE,
-	"jump": KEY_ALT,
+	"jump": KEY_SPACE,
+	"roll": KEY_C,
 	"interact": KEY_E,
 	"torch": KEY_L,
 	"crouch": KEY_CTRL,
@@ -36,10 +39,6 @@ const DEFAULT_KEYBINDS := {
 	"warhorn": KEY_H,
 	"orders": KEY_G,
 	"build_drawer": KEY_B,
-	"colony_drawer": KEY_C,
-	"perks_drawer": KEY_K,
-	"faith_drawer": KEY_R,
-	"diplomacy_drawer": KEY_V,
 	"command_drawer": KEY_TAB,
 	"world_map": KEY_M,
 	"pause": KEY_P,
@@ -55,11 +54,11 @@ const DEFAULT_KEYBINDS := {
 	"squad_slinger": KEY_8,
 }
 
-## The rebindable actions Settings lists. The Faith drawer drops out while Faith is deferred (Job 29).
+## The rebindable actions Settings lists. Faith actions drop out while Faith is deferred (Job 29).
 static func keybind_order() -> Array:
 	var rows := []
 	for item: Array in KEYBIND_ORDER:
-		if item[0] in ["faith_drawer", "physical_blessing"] and not Data.FAITH_ENABLED:
+		if item[0] == "physical_blessing" and not Data.FAITH_ENABLED:
 			continue
 		rows.append(item)
 	return rows
@@ -67,11 +66,11 @@ static func keybind_order() -> Array:
 
 const KEYBIND_ORDER := [
 	["sprint_gallop", "Sprint / Gallop (Hold)"],
-	["roll", "Dodge Roll"],
 	["jump", "Jump / Double Jump"],
+	["roll", "Dodge Roll"],
+	["crouch", "Stealth Crouch Toggle"],
 	["interact", "Interact / Grab Right (Hold)"],
 	["torch", "Toggle Cave Torch"],
-	["crouch", "Stealth Crouch Toggle"],
 	["pov_toggle", "First-Person POV Toggle"],
 	["combat_look", "Mouse Look / Cursor Toggle"],
 	["javelin", "Throw Rock / Javelin"],
@@ -85,12 +84,8 @@ const KEYBIND_ORDER := [
 	["inspect", "Inspect Unit"],
 	["orders", "Toggle Warband Orders Strip"],
 	["warhorn", "Sound Tribal Warhorn"],
-	["build_drawer", "Build Drawer"],
-	["colony_drawer", "Colony & Households Drawer"],
-	["perks_drawer", "Perks & Progression Drawer"],
-	["faith_drawer", "Faith & Religion Drawer"],
-	["diplomacy_drawer", "Valley Diplomacy Drawer"],
-	["command_drawer", "Tribal Command Drawer"],
+	["build_drawer", "Build Menu"],
+	["command_drawer", "Tribe Menu"],
 	["world_map", "World Map Overlay"],
 	["pause", "Pause Campaign"],
 	["quicksave", "Quick Save"],
@@ -116,18 +111,25 @@ func _ready() -> void:
 			var value: Variant = config.get_value("interface", key, DEFAULTS[key])
 			if typeof(value) == typeof(DEFAULTS[key]):
 				_values[key] = _normalize(key, value)
+		var schema: int = int(config.get_value("keybinds", "_schema", 1))
 		for action in DEFAULT_KEYBINDS:
 			var kc: Variant = config.get_value("keybinds", action, DEFAULT_KEYBINDS[action])
 			if typeof(kc) == TYPE_INT and int(kc) > 0:
 				_keybinds[action] = int(kc)
-	# Existing remaps take priority over the new arm shortcuts.
+		if schema < KEYBINDS_SCHEMA_VERSION:
+			# Migrate v1 defaults (Space=Roll, Alt=Jump, C=Colony) to v2 (Space=Jump, C=Roll, Tab=Tribe).
+			if int(_keybinds.get("jump", 0)) == KEY_ALT:
+				_keybinds["jump"] = KEY_SPACE
+			if int(_keybinds.get("roll", 0)) == KEY_SPACE:
+				_keybinds["roll"] = KEY_C
+	# Existing remaps take priority over fallback resolution.
 	_resolve_binding("held_shot", [KEY_Y, KEY_BRACKETRIGHT, KEY_PERIOD, KEY_F7])
 	_resolve_binding("arm_left", [KEY_U, KEY_BRACKETLEFT, KEY_COMMA, KEY_F6])
 	_resolve_binding("arm_right", [KEY_O, KEY_BRACKETRIGHT, KEY_PERIOD, KEY_F7])
 	_resolve_binding("combat_look", [KEY_J, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("torch", [KEY_L, KEY_J, KEY_O, KEY_U, KEY_Y])
-	_resolve_binding("roll", [KEY_SPACE, KEY_O, KEY_U, KEY_Y])
-	_resolve_binding("jump", [KEY_ALT, KEY_O, KEY_U, KEY_Y])
+	_resolve_binding("jump", [KEY_SPACE, KEY_ALT, KEY_O, KEY_U, KEY_Y])
+	_resolve_binding("roll", [KEY_C, KEY_ALT, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("physical_blessing", [KEY_N, KEY_O, KEY_U, KEY_Y])
 	_resolve_binding("thrust", [KEY_T, KEY_O, KEY_U, KEY_Y])
 	_apply.call_deferred()
@@ -209,6 +211,7 @@ func save() -> bool:
 	var config := ConfigFile.new()
 	for key in _values:
 		config.set_value("interface", key, _values[key])
+	config.set_value("keybinds", "_schema", KEYBINDS_SCHEMA_VERSION)
 	for action in _keybinds:
 		config.set_value("keybinds", action, int(_keybinds[action]))
 	return config.save(PATH) == OK

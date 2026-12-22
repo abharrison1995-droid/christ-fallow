@@ -334,10 +334,10 @@ func _run() -> void:
 		"The first crafted weapon advances the objective and stays in stock until equipped")
 	key(KEY_ESCAPE)
 	await frames(2)
-	key(KEY_C)
+	key(KEY_TAB)
 	await frames(2)
 	check(crafting._section == "Crafting" and crafting._weapon_bench == null,
-		"Opening Colony normally clears the closed station's crafting focus")
+		"Opening Tribe Hub normally clears the closed station's crafting focus")
 	key(KEY_ESCAPE)
 	await frames(2)
 	var next_target: Dictionary = AwakeningGuide.get_objective_target(_game)
@@ -442,7 +442,7 @@ func _run() -> void:
 		"Pressing [E] near subdued feral delivers them to Healing Shack as a Captive (100% resistance)")
 	check(not _game.get_faction_units(0, true).has(feral_b), "Captive is excluded from player roster & Warhorn until recruited")
 	# Verify ColonyDrawer & UnitInspector show Captive
-	key(KEY_C)
+	hud.toggle_drawer("COLONY")
 	await frames(2)
 	check(_has_label_containing(hud._drawer_views["COLONY"], "Healing Shack Captives"), "ColonyDrawer lists Healing Shack Captives")
 	key(KEY_ESCAPE)
@@ -508,8 +508,8 @@ func _run() -> void:
 
 	# --- STEP 5: Assign Follower Role, Combat Readiness & Handover ---
 	await frames(2)
-	check(hud.get_highlighted_hud_tab() == "COLONY", "Step 5 highlights Colony to assign follower role first")
-	key(KEY_C)
+	check(hud.get_highlighted_hud_tab() == "COLONY", "Step 5 highlights Tribe/Colony to assign follower role first")
+	key(KEY_TAB)
 	await frames(2)
 	var colony_drawer: Control = hud._drawer_views["COLONY"]
 	var role_opt: OptionButton = _find_role_option(colony_drawer)

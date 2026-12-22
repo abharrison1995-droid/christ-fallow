@@ -362,10 +362,10 @@ func _run() -> void:
 	if is_instance_valid(hud._inspector_panel):
 		hud._inspector_panel.close()
 	pc.recover_festival_stamina(26.0)
-	key(KEY_SPACE)
+	key(root.get_node("Preferences").get_keybind("roll"))
 	await physics_frames(10)
 	check(pc.is_dodge_evading() and pc._fp_viewmodel._right_pivot.position.y < rest_r.y - 0.05
-		and pc._fp_viewmodel._left_pivot.position.y < rest_l.y - 0.04 and absf(pc.camera.global_rotation.z) > 0.04, "Space tucks the first-person arms and dips the camera during a dodge roll")
+		and pc._fp_viewmodel._left_pivot.position.y < rest_l.y - 0.04 and absf(pc.camera.global_rotation.z) > 0.04, "C tucks the first-person arms and dips the camera during a dodge roll")
 	await physics_frames(17)
 	_teleport_unit(leader, roll_origin)
 	leader.velocity = Vector3.ZERO
@@ -573,10 +573,7 @@ func _verify_mouse_capture(pc: Node, hud: Control) -> void:
 
 
 func _verify_hud_blocking(pc: Node, hud: Control) -> void:
-	# Job 29: R opens Faith only while the Faith switch is on.
-	var faith_binding: Array = [[KEY_R, "Faith"]] if root.get_node("GameData").FAITH_ENABLED else []
-	for binding: Array in [[KEY_B, "Build"], [KEY_C, "Colony"], [KEY_K, "Perks"]] + faith_binding + [
-			[KEY_V, "Diplomacy"], [KEY_TAB, "Tribal Command"], [KEY_M, "World Map"], [KEY_P, "Pause"]]:
+	for binding: Array in [[KEY_B, "Build"], [KEY_TAB, "Tribe"], [KEY_M, "World Map"], [KEY_P, "Pause"]]:
 		key(binding[0])
 		_check_blocked_actions(pc, hud, binding[1])
 		if binding[0] == KEY_M:

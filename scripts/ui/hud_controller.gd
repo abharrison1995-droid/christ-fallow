@@ -21,6 +21,7 @@ const DRAWERS := {
 }
 
 const DRAWER_LINKS := HUDPanels.DRAWER_LINKS
+const TRIBE_TABS := ["COLONY", "PERKS", "DIPLOMACY", "MENU", "RELIGION"]
 
 var _overlays: Control
 var _world_map: WorldMap
@@ -135,6 +136,11 @@ var _modal_focus := false
 var _drawer_panel: PanelContainer = null
 var _drawer_title: Label = null
 var _drawer_content: VBoxContainer = null
+## Top-level navigation bar shown inside the unified Tribe Hub (Colony, Perks, Diplomacy, Warband).
+var _tribe_nav_bar: HBoxContainer = null
+var _tribe_nav_links: Dictionary = {}
+var _last_tribe_tab: String = "COLONY"
+var _was_world_input_blocked := false
 ## The Build skin's header pieces (build_skin.gd); hidden while any other drawer is open.
 var _drawer_mark: TextureRect = null
 var _drawer_subtitle: Label = null
@@ -192,6 +198,7 @@ func _ready() -> void:
 		_set_hud_visible(false)
 	)
 	_overlays.uncover_requested.connect(activate_campaign)
+	_overlays.modal_state_changed.connect(sync_pov_state)
 	add_child(_overlays)
 	_world_map.visibility_changed.connect(sync_pov_state)
 	_drawer_panel.visibility_changed.connect(sync_pov_state)
@@ -307,12 +314,7 @@ func _input(event: InputEvent) -> void:
 				return
 			if key == Preferences.get_keybind("command_drawer") and not key_event.shift_pressed:
 				_world_map.close()
-				toggle_drawer("MENU")
-				get_viewport().set_input_as_handled()
-				return
-			if key == Preferences.get_keybind("perks_drawer"):
-				_world_map.close()
-				toggle_drawer("PERKS")
+				toggle_tribe_menu()
 				get_viewport().set_input_as_handled()
 				return
 		if _world_map.has_method("handle_shortcut") and _world_map.handle_shortcut(key_event):
@@ -352,19 +354,9 @@ func _input(event: InputEvent) -> void:
 	elif key == Preferences.get_keybind("world_map"):
 		toggle_world_map()
 	elif key == Preferences.get_keybind("command_drawer") and not event.shift_pressed:
-		toggle_drawer("MENU")
+		toggle_tribe_menu()
 	elif key == Preferences.get_keybind("build_drawer"):
 		toggle_drawer("BUILD")
-	elif key == Preferences.get_keybind("colony_drawer"):
-		toggle_drawer("COLONY")
-	elif key == Preferences.get_keybind("perks_drawer"):
-		toggle_drawer("PERKS")
-	elif key == Preferences.get_keybind("faith_drawer") and Data.FAITH_ENABLED:
-		if is_instance_valid(GameState.player_controller) and GameState.player_controller.is_build_mode:
-			return
-		toggle_drawer("RELIGION")
-	elif key == Preferences.get_keybind("diplomacy_drawer"):
-		toggle_drawer("DIPLOMACY")
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -792,6 +784,7 @@ func _on_radar_range_pressed() -> void:
 func _on_preferences_changed() -> void:
 	sync_pov_state()
 	_sync_leader_action_hint()
+	HUDPanels.sync_drawer_links(self)
 	HUDPanels.sync_radar_range_button(self)
 	_sync_waypoint_beacon(0.0)
 	var radar := get_radar_widget()
@@ -879,15 +872,19 @@ func inspect_unit(unit: Node) -> void:
 
 
 func sync_pov_state() -> void:
-	if blocks_world_input() or _inspector_panel.visible:
+	var blocked := blocks_world_input()
+	if blocked or _inspector_panel.visible:
 		close_order_strip()
 	var pc := GameState.player_controller
 	var can_toggle := false
 	if is_instance_valid(pc):
+		if blocked and not _was_world_input_blocked and pc.has_method("on_ui_input_blocked"):
+			pc.on_ui_input_blocked()
 		can_toggle = pc.can_toggle_first_person()
 		pc.sync_mouse_capture()
 		if not can_toggle:
 			pc.cancel_camera_drag()
+	_was_world_input_blocked = blocked
 	HUDPanels.sync_pov_state(self, can_toggle)
 
 
@@ -914,6 +911,7 @@ func _exit_tree() -> void:
 
 func clear_campaign() -> void:
 	close_order_strip()
+	_last_tribe_tab = "COLONY"
 	_free_waypoint_beacon()
 	_world_map.clear_campaign()
 	HUDPanels.sync_waypoint_hud(self)
@@ -930,6 +928,7 @@ func _reset_drawer_views() -> void:
 func _on_campaign_loaded() -> void:
 	close_order_strip()
 	close_stockpile_popover()
+	_last_tribe_tab = "COLONY"
 	_free_waypoint_beacon()
 	_overlays.reset()
 	_world_map.clear_campaign()
@@ -950,8 +949,39 @@ func _on_campaign_loaded() -> void:
 	activate_campaign()
 
 
+func is_tribe_tab(tab_key: String) -> bool:
+	return tab_key in TRIBE_TABS
+
+
+## Unified Tribe Hub toggle (Tab): opens last-used Tribe tab (Colony by default), or closes immediately if already open.
+func toggle_tribe_menu(tab_key: String = "") -> void:
+	if GameState.is_custom_battle():
+		return
+	if _drawer_panel.visible and is_tribe_tab(_active_tab) and tab_key.is_empty():
+		_play_ui_sfx()
+		close_drawer()
+		return
+	var target_tab: String = tab_key if not tab_key.is_empty() else _last_tribe_tab
+	if target_tab == "RELIGION" and not Data.FAITH_ENABLED:
+		target_tab = "COLONY"
+	toggle_drawer(target_tab)
+
+
+func open_tribe_tab(tab_key: String) -> void:
+	if GameState.is_custom_battle():
+		return
+	if tab_key == "RELIGION" and not Data.FAITH_ENABLED:
+		return
+	if _drawer_panel.visible and _active_tab == tab_key:
+		return
+	toggle_drawer(tab_key)
+
+
 func toggle_drawer(tab_key: String) -> void:
 	if GameState.is_custom_battle():
+		return
+	if tab_key == "TRIBE":
+		toggle_tribe_menu()
 		return
 	if tab_key == "RELIGION" and not Data.FAITH_ENABLED:
 		return
@@ -970,24 +1000,33 @@ func toggle_drawer(tab_key: String) -> void:
 	_begin_drawer(tab_key)
 	_refresh_open_drawer()
 	_drawer_scroll.set_deferred("scroll_vertical", 0)
-	for key in _drawer_links:
-		(_drawer_links[key] as Button).set_pressed_no_signal(key == _active_tab)
+	_sync_drawer_rail_pressed()
 	_drawer_close.grab_focus()
+	sync_pov_state()
 	if GameState.game_active:
 		_update_tutorial_and_banners()
+
+
+func _sync_drawer_rail_pressed() -> void:
+	for key in _drawer_links:
+		var active: bool = (_active_tab == key) or (key == "TRIBE" and is_tribe_tab(_active_tab))
+		(_drawer_links[key] as Button).set_pressed_no_signal(active)
+	HUDPanels.sync_tribe_nav(self)
 
 
 ## Opens the drawer panel on tab_key after any other drawer has closed. Every opener comes through here.
 func _begin_drawer(tab_key: String) -> void:
 	_active_tab = tab_key
+	if is_tribe_tab(tab_key):
+		_last_tribe_tab = tab_key
 	# Every drawer is a full panel on the slab: the radar, event log, guide and Chieftain panel step aside.
 	BuildSkin.skin_host(self, true)
 	_drawer_subtitle.text = str(BuildSkin.SUBTITLES.get(tab_key, ""))
 	_set_build_focus(true)
 	_align_upper_hud()
 	_drawer_panel.show()
-	for key in _drawer_links:
-		(_drawer_links[key] as Button).set_pressed_no_signal(key == _active_tab)
+	_sync_drawer_rail_pressed()
+	sync_pov_state()
 
 
 ## True while a drawer or a modal fills the screen, so the radar, log, guide and Chieftain panel stay hidden.
@@ -1006,6 +1045,7 @@ func _sync_modal_focus() -> void:
 			if is_instance_valid(panel) and panel.visible:
 				_modal_hidden.append(panel)
 				panel.hide()
+		sync_pov_state()
 		return
 	for panel in _modal_hidden:
 		if is_instance_valid(panel) and panel != _tutorial_panel and panel != _build_banner and panel != _waypoint_pill:
@@ -1015,6 +1055,7 @@ func _sync_modal_focus() -> void:
 		_update_tutorial_and_banners()
 	HUDPanels.sync_waypoint_hud(self)
 	_align_upper_hud()
+	sync_pov_state()
 
 
 ## The top bar, raid strip and boss health stay live while a drawer is open.
@@ -1055,6 +1096,8 @@ func close_drawer() -> void:
 	if was_open:
 		BuildSkin.skin_host(self, false)
 		_set_build_focus(false)
+		HUDPanels.sync_tribe_nav(self)
+		sync_pov_state()
 	if GameState.game_active:
 		AwakeningGuide.advance(GameState)
 		_update_tutorial_and_banners()

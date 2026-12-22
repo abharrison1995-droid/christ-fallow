@@ -38,7 +38,6 @@ const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const PlayerInteraction = preload("res://scripts/entities/player_interaction.gd")
 const PlayerCombatSweep = preload("res://scripts/entities/player_combat_sweep.gd")
 const FIRST_PERSON_JAVELIN_RELEASE := PlayerCombatSweep.FIRST_PERSON_JAVELIN_RELEASE
-const GUARD_KEY := KEY_X
 const WAYPOINT_ARRIVAL_RADIUS := 6.0
 const FLIGHT_ARRIVAL_RADIUS := 20.0
 const AUTO_TRAVEL_HOSTILE_RADIUS := 35.0
@@ -381,6 +380,10 @@ func reset_cooldowns() -> void:
 
 
 func interrupt_leader_attack() -> void:
+	_pad_triggers = [false, false]
+	_thrust_key_held = false
+	if _chieftain_combat.solid != null:
+		_chieftain_combat.solid.set_thrust(false)
 	_physical_chief.cancel()
 	_cancel_hunting_bow()
 	_cancel_javelin_throw()
@@ -388,6 +391,15 @@ func interrupt_leader_attack() -> void:
 	_dash_timer = 0.0
 	if is_first_person and _fp_viewmodel != null:
 		_fp_viewmodel.reset_pose()
+
+
+## Called whenever a menu, drawer, map, or modal blocks world input so held combat/movement cannot stick.
+func on_ui_input_blocked() -> void:
+	cancel_camera_drag()
+	interrupt_leader_attack()
+	if _has_live_leader() and not is_airborne():
+		leader_unit.velocity.x = 0.0
+		leader_unit.velocity.z = 0.0
 
 
 func cancel_camera_drag() -> void:
@@ -549,7 +561,10 @@ func _input(event: InputEvent) -> void:
 			_physical_chief.release(1)
 	if physical_melee_enabled and not is_build_mode and event is InputEventKey and not event.echo \
 			and (event as InputEventKey).keycode == Preferences.get_keybind("thrust"):
-		_thrust_key_held = (event as InputEventKey).pressed
+		var thrust_pressed := (event as InputEventKey).pressed
+		if thrust_pressed and (_world_input_blocked() or GameState.is_paused or not _window_focused):
+			return
+		_thrust_key_held = thrust_pressed
 		if _chieftain_combat.solid != null:
 			_chieftain_combat.solid.set_thrust(_thrust_key_held)
 		if _solid_melee_ready() or (_chieftain_combat.solid != null and _chieftain_combat.solid.any_active()):

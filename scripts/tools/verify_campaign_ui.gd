@@ -289,9 +289,9 @@ func run() -> void:
 	var colony: Node = _game.faction_controllers[0]
 	var child: Node = colony.spawn_colonist(pc.leader_unit.global_position + Vector3(0, 0, 20),
 		_data.Lineage.CRAG_BORN, _data.Gender.MALE, _data.Role.FORAGER, false, true)
-	key(KEY_C)
+	key(KEY_TAB)
 	await frames()
-	check(hud._active_tab == "COLONY" and button_in(hud._drawer_content, "Inspect") != null, "C opens live colony roster")
+	check(hud._active_tab == "COLONY" and button_in(hud._drawer_content, "Inspect") != null, "Tab opens unified Tribe Hub on live colony roster")
 	var roster: Control = hud._drawer_views["COLONY"]
 	var role_key := "unit-role:%d" % child.unit_id
 	check(not _has_role_control(roster, role_key), "A child has no role selector")
@@ -317,7 +317,7 @@ func run() -> void:
 		hud.toggle_drawer("BUILD")
 		await frames()
 		check(not child_role_opt.get_popup().visible and hud._drawer_panel.visible and hud._active_tab == "BUILD", "toggle_drawer(\"BUILD\") dismisses open Colony OptionButton popup")
-		key(KEY_C)
+		key(KEY_TAB)
 		await frames()
 		var child_role_opt_again: OptionButton = _find_role_control(roster, role_key)
 		check(child_role_opt_again != null, "matured unit role selector remains accessible after returning to Colony")
@@ -331,7 +331,7 @@ func run() -> void:
 			check(not child_role_opt_again.get_popup().visible and _game.is_paused and hud._overlays._pause_screen.visible, "Pause action dismisses open Colony OptionButton popup when pausing")
 			key(KEY_P)
 			await frames()
-			key(KEY_C)
+			key(KEY_TAB)
 			await frames()
 	press(hud._drawer_content, "Crafting")
 	await frames()
@@ -391,7 +391,9 @@ func run() -> void:
 	key(KEY_R)
 	await frames()
 	if _data.FAITH_ENABLED:
-		check(hud._active_tab == "RELIGION", "R opens Faith")
+		hud.toggle_drawer("RELIGION")
+		await frames()
+		check(hud._active_tab == "RELIGION", "Faith tab opens when Faith is enabled")
 		press(hud._drawer_content, "Worship")
 		check(_game.factions[0]["patron_god"] != _data.PatronGod.NONE, "Worship changes patron")
 		press(hud._drawer_content, "Adopt")
@@ -402,23 +404,26 @@ func run() -> void:
 		check(_game.factions[0]["tenets"].is_empty(), "The focused tenet can be removed")
 		await screenshot("08-faith")
 	else:
-		# Job 29: Faith is deferred, so R, the rail, the resource bar and the Command drawer carry no Faith.
+		# Job 29: Faith is deferred, so R, the rail, the resource bar and the Tribe Hub carry no Faith.
 		check(not hud._drawer_panel.visible and hud._active_tab != "RELIGION", "R opens no Faith drawer while Faith is deferred")
 		hud.toggle_drawer("RELIGION")
 		await frames()
 		check(not hud._drawer_panel.visible, "The Faith drawer refuses to open while Faith is deferred")
-		check(not hud._drawer_links.has("RELIGION") and not hud._resource_values.has("faith")
-			and not hud._popover_resource_values.has("faith"), "The HUD rail and stockpile show no Faith")
+		check(not hud._drawer_links.has("RELIGION") and not hud._tribe_nav_links.has("RELIGION") and not hud._resource_values.has("faith")
+			and not hud._popover_resource_values.has("faith"), "The HUD rail, Tribe Hub and stockpile show no Faith")
 		key(KEY_TAB)
 		await frames()
-		check(hud._active_tab == "MENU" and button_in(hud._drawer_content, "Faith   R") == null
-			and button_in(hud._drawer_content, "Diplomacy   V") != null, "The Command drawer lists no Faith entry")
+		check(hud.is_tribe_tab(hud._active_tab) and not hud._tribe_nav_links.has("RELIGION")
+			and hud._tribe_nav_links.has("DIPLOMACY") and hud._tribe_nav_links.has("MENU"), "The Tribe Hub lists Diplomacy and Warband with no Faith tab")
 		await screenshot("08-no-faith")
-		key(KEY_ESCAPE)
+		key(KEY_TAB)
 		await frames()
-	key(KEY_V)
+		check(not hud._drawer_panel.visible, "Pressing Tab while Tribe Hub is open closes it immediately")
+	key(KEY_TAB)
 	await frames()
-	check(hud._active_tab == "DIPLOMACY", "V opens Diplomacy")
+	hud._tribe_nav_links["DIPLOMACY"].pressed.emit()
+	await frames()
+	check(hud._active_tab == "DIPLOMACY", "Tribe Hub Diplomacy tab opens Diplomacy")
 	await screenshot("09-diplomacy")
 	var dip: Control = hud._drawer_views["DIPLOMACY"]
 	var earth_root_btn: Button = _find_tagged_button(dip, "faction:4")
@@ -460,8 +465,10 @@ func run() -> void:
 	check(hud._world_map.visible, "Clicking Valley Radar opens World Map")
 	key(KEY_TAB)
 	await frames()
-	check(not hud._world_map.visible and hud._active_tab == "MENU", "Tab opens Tribal Command")
-	key(KEY_ESCAPE)
+	check(not hud._world_map.visible and hud.is_tribe_tab(hud._active_tab), "Tab from World Map opens unified Tribe Hub")
+	key(KEY_TAB)
+	await frames()
+	check(not hud._drawer_panel.visible, "Second Tab closes unified Tribe Hub")
 	var player: Node = _game.get_faction_leader(0)
 	var guard: Node = _game.faction_controllers[0].spawn_colonist(
 		player.global_position + Vector3(5.0, 0.0, 0.0), player.lineage, 0, _data.Role.WARRIOR

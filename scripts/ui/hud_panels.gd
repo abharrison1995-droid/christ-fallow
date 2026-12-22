@@ -40,14 +40,45 @@ const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 
 const DRAWER_LINKS := [
-	["Build", "B", "BUILD"], ["Colony", "C", "COLONY"], ["Perks", "K", "PERKS"],
-	["Faith", "R", "RELIGION"], ["Diplomacy", "V", "DIPLOMACY"], ["Command", "Tab", "MENU"],
+	["Build", "build_drawer", "BUILD"],
+	["Tribe", "command_drawer", "TRIBE"],
+]
+
+const TRIBE_NAV_TABS := [
+	["Colony", "COLONY"],
+	["Perks", "PERKS"],
+	["Diplomacy", "DIPLOMACY"],
+	["Warband", "MENU"],
+	["Faith", "RELIGION"],
 ]
 
 
-## The drawer links on the HUD rail. Faith drops out while it is deferred (Job 29).
+## The consolidated drawer rail on the HUD: Build [B] and the unified Tribe Hub [Tab].
 static func drawer_links() -> Array:
-	return DRAWER_LINKS.filter(func(item: Array) -> bool: return Data.FAITH_ENABLED or str(item[2]) != "RELIGION")
+	return DRAWER_LINKS
+
+
+static func tribe_nav_tabs() -> Array:
+	return TRIBE_NAV_TABS.filter(func(item: Array) -> bool: return Data.FAITH_ENABLED or str(item[1]) != "RELIGION")
+
+
+static func sync_drawer_links(hud: Control) -> void:
+	for item in drawer_links():
+		var tab: String = str(item[2])
+		var btn: Button = hud._drawer_links.get(tab) as Button
+		if is_instance_valid(btn):
+			btn.text = "%s  %s" % [item[0], Preferences.keybind_text(str(item[1]))]
+
+
+static func sync_tribe_nav(hud: Control) -> void:
+	if not is_instance_valid(hud._tribe_nav_bar):
+		return
+	var in_tribe: bool = hud.is_tribe_tab(hud._active_tab)
+	hud._tribe_nav_bar.visible = in_tribe
+	for key in hud._tribe_nav_links:
+		var btn: Button = hud._tribe_nav_links[key] as Button
+		if is_instance_valid(btn):
+			btn.set_pressed_no_signal(in_tribe and str(key) == hud._active_tab)
 
 
 static func make_panel_style(bg: Color = Color(0.082, 0.067, 0.055, 0.88), border: Color = Look.EDGE, pad: int = 10, radius: int = 5) -> StyleBoxFlat:
@@ -1086,16 +1117,17 @@ static func build_squad_bar(hud: Control) -> void:
 	)
 	ord_r.add_child(hud._warhorn_btn)
 
-	# Row C: Build as the one primary action, then the other drawers as borderless links.
+	# Row C: Consolidated HUD rail — Build [B] and the unified Tribe Hub [Tab].
 	var drawer_rail := HBoxContainer.new()
-	drawer_rail.add_theme_constant_override("separation", 2)
+	drawer_rail.add_theme_constant_override("separation", 8)
 	vb.add_child(drawer_rail)
 	for item in drawer_links():
 		var tab: String = str(item[2])
-		var button: Button = Look.button("%s  %s" % [item[0], item[1]], func(): hud.toggle_drawer(tab),
+		var key_text: String = Preferences.keybind_text(str(item[1]))
+		var button: Button = Look.button("%s  %s" % [item[0], key_text], func(): hud.toggle_drawer(tab),
 			&"PrimaryButton" if tab == "BUILD" else &"RailLink")
 		button.toggle_mode = true
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tab != "BUILD" else Control.SIZE_FILL
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		OchreHud.style_drawer_link(button, tab, false)
 		if tab == "BUILD":
 			var d_tex: Texture2D = Look.icon_texture("drawer_build")
@@ -1315,6 +1347,27 @@ static func build_drawer_panel(hud: Control) -> void:
 	hud._drawer_rule.modulate = Color(1, 1, 1, 0.42)
 	hud._drawer_rule.hide()
 	stack.add_child(hud._drawer_rule)
+	# Unified Tribe Hub top-level navigation bar (Colony, Perks, Diplomacy, Warband; Faith only when enabled).
+	hud._tribe_nav_bar = HBoxContainer.new()
+	hud._tribe_nav_bar.name = "TribeNavBar"
+	hud._tribe_nav_bar.add_theme_constant_override("separation", 6)
+	hud._tribe_nav_bar.hide()
+	stack.add_child(hud._tribe_nav_bar)
+	hud._tribe_nav_links.clear()
+	for entry in tribe_nav_tabs():
+		var nav_label: String = str(entry[0])
+		var nav_tab: String = str(entry[1])
+		var nav_btn := Button.new()
+		nav_btn.text = nav_label
+		nav_btn.toggle_mode = true
+		nav_btn.theme_type_variation = &"TabLink"
+		nav_btn.set_meta("qa_tag", "tribe-nav:" + nav_tab)
+		nav_btn.pressed.connect(func():
+			nav_btn.release_focus()
+			hud.open_tribe_tab(nav_tab)
+		)
+		hud._tribe_nav_bar.add_child(nav_btn)
+		hud._tribe_nav_links[nav_tab] = nav_btn
 	hud._drawer_scroll = ScrollContainer.new()
 	hud._drawer_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	hud._drawer_scroll.follow_focus = true
@@ -1500,8 +1553,8 @@ static func update_top_bar(hud: Control) -> void:
 	hud._pop_label.tooltip_text = full_summary
 	if is_instance_valid(hud._popover_summary_label):
 		hud._popover_summary_label.text = full_summary
-	if hud._drawer_links.has("PERKS"):
-		(hud._drawer_links["PERKS"] as Button).text = ("Perks (+%d)  K" % sp) if sp > 0 else "Perks  K"
+	if hud._tribe_nav_links.has("PERKS"):
+		(hud._tribe_nav_links["PERKS"] as Button).text = ("Perks (+%d)" % sp) if sp > 0 else "Perks"
 	for key in hud._resource_values:
 		var val_text := str(int(res[key]))
 		(hud._resource_values[key] as Label).text = val_text
@@ -1590,23 +1643,25 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 				break
 		hud._objective_label.text = "Objective: %s." % next_step if not next_step.is_empty() else "Objective: The Waking Hollow."
 		return
+	var build_key: String = Preferences.keybind_text("build_drawer")
+	var tribe_key: String = Preferences.keybind_text("command_drawer")
 	var wild_left: int = GameState.get_faction_units(-1, true).size()
 	if f0.get("is_founded") != true:
 		if wild_left > 0:
-			hud._objective_label.text = "Objective: Recruit wanderers (%d left, [%s]) & press [B] Build to light Campfire." % [wild_left, Preferences.keybind_text("interact")]
+			hud._objective_label.text = "Objective: Recruit wanderers (%d left, [%s]) & press [%s] Build to light Campfire." % [wild_left, Preferences.keybind_text("interact"), build_key]
 		else:
-			hud._objective_label.text = "Objective: Press [B] Build to place your Tribal Campfire."
+			hud._objective_label.text = "Objective: Press [%s] Build to place your Tribal Campfire." % build_key
 	elif not GameState.has_building(0, "SACRED_TOTEM", true) or not GameState.has_building(0, "CRAFTING_PIT", true):
-		hud._objective_label.text = "Objective: Press [B] Build for Sacred Totem & Crafting Pit, and assign workers in [C] Colony."
+		hud._objective_label.text = "Objective: Press [%s] Build for Sacred Totem & Crafting Pit, and assign workers in [%s] Tribe." % [build_key, tribe_key]
 	elif Data.FAITH_ENABLED and int(f0.get("patron_god", GameData.PatronGod.NONE)) == GameData.PatronGod.NONE:
-		hud._objective_label.text = "Objective: Press [R] Faith & Religion to choose your Patron God & Tenets."
+		hud._objective_label.text = "Objective: Open [%s] Tribe → Faith to choose your Patron God & Tenets." % tribe_key
 	else:
 		var united := 0
 		for fid in range(1, 5):
 			if GameState.factions.has(fid):
 				if GameState.factions[fid].get("is_defeated") == true or GameState.is_treaty_ally(0, fid):
 					united += 1
-		hud._objective_label.text = "Objective: Unite the Valley (%d/4 Rival Tribes Allied or Conquered) — [V] Diplomacy." % united
+		hud._objective_label.text = "Objective: Unite the Valley (%d/4 Rival Tribes Allied or Conquered) — [%s] Tribe → Diplomacy." % [united, tribe_key]
 
 
 static func clear_hud_highlight(hud: Control) -> void:
@@ -1630,7 +1685,9 @@ static func sync_tutorial_highlights(hud: Control) -> void:
 		var button: Button = hud._drawer_links[key] as Button
 		if button == null:
 			continue
-		OchreHud.style_drawer_link(button, str(key), str(key) == hud._highlighted_hud_tab)
+		var link_key := str(key)
+		var lit: bool = link_key == hud._highlighted_hud_tab or (link_key == "TRIBE" and hud.is_tribe_tab(hud._highlighted_hud_tab))
+		OchreHud.style_drawer_link(button, link_key, lit)
 
 
 static func update_tutorial_and_banners(hud: Control) -> void:
@@ -1706,8 +1763,9 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 			goal_text if not goal_text.is_empty() else "Win over your first feral tribesman", rec, goal]
 	else:
 		hud._tutorial_body.text = live_hint
-		hud._tutorial_progress.text = "%s Role ([C])  %s Melee ([RMB])\n%s Throw (%s)  %s Order (%s)" % [
+		hud._tutorial_progress.text = "%s Role ([%s])  %s Melee ([RMB])\n%s Throw (%s)  %s Order (%s)" % [
 			check_mark(GameState.tutorial_assigned_role),
+			Preferences.keybind_text("command_drawer"),
 			check_mark(GameState.tutorial_cleaved),
 			check_mark(GameState.tutorial_thrown),
 			"RMB" if hud._combat_layout_a else Preferences.keybind_text("javelin"),

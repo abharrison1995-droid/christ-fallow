@@ -1205,9 +1205,9 @@ func note_order(order: int) -> void:
 	elif command_tutorial == COMMAND_HOLD and order == Data.SquadOrder.HOLD:
 		command_tutorial = COMMAND_DONE
 		GameState.tutorial_ordered = true
-		GameState.push_log("%s holds his ground. Charge (%s) sends him at foes, Retreat (%s) pulls him back to camp and Guard Base (%s) keeps him there. Once you found a camp, [%s] Colony gives him a job." % [
+		GameState.push_log("%s holds his ground. Charge (%s) sends him at foes, Retreat (%s) pulls him back to camp and Guard Base (%s) keeps him there. Once you found a camp, [%s] Tribe gives him a job." % [
 			Captive.DISPLAY_NAME, order_keys(Data.SquadOrder.CHARGE), order_keys(Data.SquadOrder.RETREAT),
-			order_keys(Data.SquadOrder.GUARD_BASE), Preferences.keybind_text("colony_drawer")], "success")
+			order_keys(Data.SquadOrder.GUARD_BASE), Preferences.keybind_text("command_drawer")], "success")
 		GameState.push_log(DESPERATE_NOTE, "info")
 		_refresh_hud()
 

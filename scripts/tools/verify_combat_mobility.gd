@@ -102,10 +102,11 @@ func _player(site: Vector3, first_person: bool, location: String) -> void:
 
 	var foe := _spawn(1, site + Vector3(2.8, 0.0, -5.0), "HUNTING_BOW", false)
 	var hp: float = leader.hp
+	var roll_key: Key = root.get_node("Preferences").get_keybind("roll")
 	var origin := leader.global_position
-	_press(KEY_SPACE)
+	_press(roll_key)
 	_check(pc.is_dodge_evading() and is_equal_approx(pc._dash_cd, 2.0) and pc.get_stamina() <= 74.0,
-		label + " Space starts the dodge and charges stamina and cooldown")
+		label + " C starts the dodge and charges stamina and cooldown")
 	leader.take_damage(7.0, foe, 1)
 	_check(leader.hp == hp, label + " the evasion window avoids damage")
 	var aim: Vector3 = leader.projectile_aim_point()
@@ -127,7 +128,7 @@ func _player(site: Vector3, first_person: bool, location: String) -> void:
 		_check(absf(pc.camera.global_rotation.z) < 0.02, label + " Reduced Motion keeps the horizon level")
 		prefs.set_value("reduced_motion", false)
 	var stamina: float = pc.get_stamina()
-	_press(KEY_SPACE)
+	_press(roll_key)
 	_check(is_equal_approx(stamina, pc.get_stamina()), label + " cooldown blocks roll spam")
 	await _frames(14)
 	game.hud_controller._sync_leader_action_hint()
@@ -139,7 +140,7 @@ func _player(site: Vector3, first_person: bool, location: String) -> void:
 	leader._stagger_remaining = 0.0
 	leader._stun_remaining = 0.0
 	await _frames(102)
-	_press(KEY_SPACE)
+	_press(roll_key)
 	_check(pc.is_dodge_evading(), label + " can roll again after cooldown")
 	await _frames(12)
 	if not first_person:
@@ -186,17 +187,17 @@ func _check_rebind(site: Vector3) -> void:
 	var prefs: Node = root.get_node("Preferences")
 	_place(leader, site)
 	pc.reset_cooldowns()
-	prefs.set_keybind("jump", KEY_SPACE)
+	prefs.set_keybind("jump", KEY_C)
 	await _frames(3)
 	game.hud_controller._sync_leader_action_hint()
-	_check("[Alt] Roll" in game.hud_controller._mobility_label.text and "[Space] Jump" in game.hud_controller._mobility_label.text,
+	_check("[Space] Roll" in game.hud_controller._mobility_label.text and "[C] Jump" in game.hud_controller._mobility_label.text,
 		"The HUD shows the swapped on-foot bindings")
-	_press(KEY_SPACE)
-	_check(pc._foot_jumps == 1 and pc._dash_timer == 0.0, "Space jumps on foot after swapping the keys")
+	_press(KEY_C)
+	_check(pc._foot_jumps == 1 and pc._dash_timer == 0.0, "C jumps on foot after swapping the keys")
 	await _frames(40)
-	_press(KEY_ALT)
-	_check(pc.is_dodge_evading(), "Alt starts the roll after swapping the keys")
-	prefs.set_keybind("jump", KEY_ALT)
+	_press(KEY_SPACE)
+	_check(pc.is_dodge_evading(), "Space starts the roll after swapping the keys")
+	prefs.set_keybind("jump", KEY_SPACE)
 	await _frames(28)
 
 
