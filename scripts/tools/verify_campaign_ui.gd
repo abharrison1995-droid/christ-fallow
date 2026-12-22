@@ -1,6 +1,7 @@
 extends SceneTree
 ## Forward+ regression check for the player-facing campaign flow. Use isolated APPDATA.
 
+const Harness = preload("res://scripts/tools/verify_harness.gd")
 var _game: Node
 var _data: Node
 var _shell: Node
@@ -189,9 +190,10 @@ func run() -> void:
 	await screenshot("04-awakening")
 	creator._tribe.text = "QA Fallow"
 	press(creator, "Awaken in the Valley")
-	var deadline := Time.get_ticks_msec() + 120000
-	while _shell._launching and Time.get_ticks_msec() < deadline:
-		await process_frame
+	if not await Harness.wait_for_launch(self, _shell):
+		push_error("FAIL Campaign launch exceeded 120 seconds")
+		quit(1)
+		return
 	await frames(12)
 	check(_game.game_active and _game.get_faction_leader(0) != null, "Awakening creates a live campaign")
 	if not _game.game_active or _game.hud_controller == null:

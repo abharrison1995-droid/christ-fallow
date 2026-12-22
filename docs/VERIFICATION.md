@@ -190,6 +190,8 @@ Every script in [scripts/tools](../scripts/tools/), by how it is used. Names dro
 
 ## Known baseline exceptions
 
+The [22 Dec Linux review](reviews/LINUX_BASELINE_2026_12_22.md) records current coverage for the historical audio, title and asset issues below. On fixed-step runs, use `Harness.wait_for_launch` for the asynchronous title transition. It yields wall time to terrain preparation and fails explicitly after 120 seconds. Keep the frame cap and require the pass marker.
+
 These failures reproduce on a clean baseline and are not regressions unless their behaviour changes.
 
 - **Shader-cache save line.** Godot 4.3 sometimes logs `ERROR: Condition "f.is_null()" is true.` at `shader_rd.cpp:474 _save_to_cache` when it fails to write a shader to the run's fresh cache folder. The count varies from run to run (0 to 11 in Job 12), a default-leader `verify_cave_threshold` logs it too, and the ENV_V2 reviews record it. It is engine noise, not a game failure. Rerun a case if you want a clean log.

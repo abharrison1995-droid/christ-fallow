@@ -295,8 +295,10 @@ static func warm_regional_bodies(mesh_factory: Node, paths: Dictionary, trim_col
 		var model := _instantiate_model(path)
 		if model == null:
 			continue
-		merge_and_apply_materials(mesh_factory, model, trim_color, false, true)
+		# Keep the overrides alive while the renderer releases the temporary mesh instances.
+		var materials := merge_and_apply_materials(mesh_factory, model, trim_color, false, true)
 		model.free()
+		materials.clear()
 		_warmed_regional_bodies[path] = true
 
 

@@ -1,5 +1,7 @@
 # Christ Fallow V1 queue
 
+> **22 Dec 2026 · Baseline stabilisation.** See the [Linux verification results](reviews/LINUX_BASELINE_2026_12_22.md) before the next combat pass. Gameplay tuning and plugin adoption remain separate decisions.
+
 > **Status (16 Dec 2026):**
 > - **Job 36 done** (`4c0b8f9`, pushed). **K1 spec** written and answered by the owner ([PHYSICAL_COMBAT.md](design/PHYSICAL_COMBAT.md)): fully physical bodies, held melee only, per-arm mouse controls with grabs, thrusts and kicks.
 > - **Job 37, Godot 4.8,** approved and committed (`2dfa30c`, local; [review](reviews/JOB_37_GODOT_48_REVIEW.md)).

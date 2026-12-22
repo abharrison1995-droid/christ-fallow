@@ -2,6 +2,8 @@ extends SceneTree
 ## Forward+ verification suite for Phase 8 (SFX & Dynamic Music Audio System).
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
 
+const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
+const Harness = preload("res://scripts/tools/verify_harness.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const VoiceTestTones = preload("res://scripts/tools/voice_test_tones.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
@@ -277,9 +279,10 @@ func _run() -> void:
 	await frames(3)
 	_shell._page._tribe.text = "Audio QA Tribe"
 	press(_shell._page, "Awaken in the Valley")
-	var deadline := Time.get_ticks_msec() + 120000
-	while _shell._launching and Time.get_ticks_msec() < deadline:
-		await process_frame
+	if not await Harness.wait_for_launch(self, _shell):
+		push_error("FAIL Campaign launch exceeded 120 seconds")
+		quit(1)
+		return
 	await frames(12)
 	check(_state.game_active and _state.get_faction_leader(0) != null, "Campaign launches from TitleScreen")
 	check(_sound.get_last_music_state() == "PEACE_DAY", "Daytime campaign start selects PEACE_DAY music (got %s)" % _sound.get_last_music_state())
@@ -303,24 +306,19 @@ func _run() -> void:
 	var hud: Control = _state.hud_controller
 	var fc0: Node = _state.faction_controllers[0]
 
-	# LMB melee cleave (click clear center-right screen point in third-person)
+	# A click fires the hunting bow. Physical melee needs a held stroke.
 	pc._attack_cd = 0.0
-	var motion := InputEventMouseMotion.new()
-	motion.position = Vector2(960.0, 420.0)
-	motion.global_position = Vector2(960.0, 420.0)
-	root.push_input(motion, true)
-	await frames(1)
+	_state.get_faction_leader(0).equip_loadout("HUNTING_BOW")
 	click_at(Vector2(960.0, 420.0))
-	await frames(2)
-	var cleave_played: bool = (int(_sound.get_cue_play_count("melee_swing")) + int(_sound.get_cue_play_count("club_smash")) + int(_sound.get_cue_play_count("bow_release"))) >= 1
-	check(cleave_played, "LMB cleave triggers weapon swing/release SFX")
+	await frames(18)
+	check(_sound.get_cue_play_count("bow_release") == 1, "LMB releases the equipped bow with sound")
 
 	# F javelin throw
 	OS.delay_msec(80)
 	pc._javelin_cd = 0.0
 	_state.get_faction_leader(0).equip_loadout("BARBED_JAVELIN")
 	key_press(KEY_F)
-	await frames(2)
+	await _wait_for_throw(pc)
 	check(_sound.get_cue_play_count("javelin_throw") >= 1, "KEY_F triggers javelin_throw SFX")
 
 	# H Warhorn toggle
@@ -378,7 +376,10 @@ func _run() -> void:
 		OS.delay_msec(100)
 		_sound.reset_telemetry()
 		pc.restore_mount_from_save()
-		await frames(2)
+		for i in 12:
+			await physics_frame
+			if pc._mount_idle_timer > 0.0:
+				break
 		check(pc.is_mounted(), "restore_mount_from_save mounted boar")
 		check(_sound.get_cue_play_count("animal_roar") == 0 and _sound.get_cue_play_count("blessing_cast") == 0,
 			"restore_mount_from_save does not emit mount roar or blessing_cast")
@@ -1069,6 +1070,8 @@ func _verify_combat_cues() -> void:
 	var javelineer := _combat_warrior(2, center + Vector3(-1.0, 0.0, 2.6), GameData.WarriorClass.JAVELINEER)
 	var defender := _combat_warrior(3, center + Vector3(3.6, 0.0, 0.88), GameData.WarriorClass.SPEARMAN)
 	var ranged_target := _combat_warrior(3, center + Vector3(-3.9, 0.0, -4.8), GameData.WarriorClass.SPEARMAN)
+	brute.equip_loadout("WAR_CLUB", "NONE")
+	Harness.steady_reaction_target(defender, 3000.0)
 	var target_hp: float = defender.max_hp
 	var camera := Camera3D.new()
 	main.add_child(camera)
@@ -1086,9 +1089,10 @@ func _verify_combat_cues() -> void:
 		archer._face_point(ranged_target.global_position)
 		javelineer._face_point(ranged_target.global_position)
 		brute._face_point(defender.global_position)
+		await _wait_for_melee_cue(brute, defender)
+		# Release together at contact so neither short-lived cue expires during windup.
 		archer._execute_attack_on(ranged_target)
 		javelineer._execute_attack_on(ranged_target)
-		await _wait_for_melee_cue(brute, defender)
 		pool = _state.world_node.get_node_or_null("CombatCues") as MultiMeshInstance3D
 		check(_cue_count(pool, _combat_vfx.Cue.BOW) == 1 and _cue_count(pool, _combat_vfx.Cue.JAVELIN) == 1,
 			"Bow and javelin each produce their own visible release at %s zoom" % view)
@@ -1134,9 +1138,18 @@ func _verify_combat_cues() -> void:
 	await frames(3)
 
 
+func _wait_for_throw(player: Node) -> void:
+	for i in 60:
+		await physics_frame
+		if not player.is_javelin_held():
+			break
+
+
 func _wait_for_melee_cue(attacker: Node, defender: Node) -> void:
 	attacker.clear_combat_target()
-	attacker._execute_attack_on(defender)
+	defender.knocked_down = false
+	var combat_ai := load("res://scripts/entities/unit_combat_ai.gd") as GDScript
+	combat_ai.execute_attack_on(attacker, defender, "OVERHEAD")
 	var swing: RefCounted = attacker._npc_melee_swing
 	if swing == null:
 		return
@@ -1166,10 +1179,17 @@ func _verify_player_combat_cues(pool: MultiMeshInstance3D, center: Vector3, defe
 	check(_cue_count(pool, _combat_vfx.Cue.BOW) == 1 and _sound.get_cue_play_count("bow_release") == 1,
 		"Leader LMB fires an equipped bow with its release cue")
 	leader.equip_loadout("BARBED_JAVELIN")
+	player.set_physics_process(true)
 	key_press(KEY_F)
+	await _wait_for_throw(player)
 	check(_cue_count(pool, _combat_vfx.Cue.JAVELIN) == 1 and _sound.get_cue_play_count("javelin_throw") == 1,
 		"Leader F throws with its own release cue")
+	for i in 60:
+		if player._javelin_time <= 0.0:
+			break
+		await physics_frame
 	player._javelin_cd = 0.0
+	_combat_vfx.clear_combat_cues(_state.world_node)
 	_sound.reset_telemetry()
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
@@ -1178,8 +1198,9 @@ func _verify_player_combat_cues(pool: MultiMeshInstance3D, center: Vector3, defe
 		event.global_position = aim
 		event.pressed = pressed
 		root.push_input(event, true)
+	await _wait_for_throw(player)
 	var legacy_javelin: int = int(player._layout_a)
-	check(_cue_count(pool, _combat_vfx.Cue.JAVELIN) == 1 + legacy_javelin and _sound.get_cue_play_count("javelin_throw") == legacy_javelin,
+	check(_cue_count(pool, _combat_vfx.Cue.JAVELIN) == legacy_javelin and _sound.get_cue_play_count("javelin_throw") == legacy_javelin,
 		"Right-click throws only with the layout A comparison binding")
 	for projectile in _state.projectiles_container.get_children():
 		projectile.queue_free()
@@ -1190,33 +1211,45 @@ func _verify_player_combat_cues(pool: MultiMeshInstance3D, center: Vector3, defe
 	leader._stagger_remaining = 0.0
 	leader.combat_wounds.clear()
 	player.reset_cooldowns()
-	leader.equip_loadout("OBSIDIAN_CLEAVER")
+	leader.equip_loadout("OBSIDIAN_CLEAVER", "NONE")
+	# The heavy cue depends on impact momentum. Use a trained two-handed fighter.
+	leader.unit_level = 10
+	player.k1j_enabled = true
+	defender.equip_loadout("UNARMED", "NONE")
 	# Stage the standalone hit away from the NPC fighters used for the previous cues.
 	_place_voice_unit(leader, _home(Vector3(46.0, 0.0, 31.0)))
-	_place_voice_unit(defender, leader.global_position + Vector3.FORWARD * 1.25)
+	Harness.steady_reaction_target(defender, 3000.0)
+	var gap := float(WeaponGeometry.spec_for("OBSIDIAN_CLEAVER").tip_ahead_m) + 0.25
+	_place_voice_unit(defender, leader.global_position + Vector3.FORWARD * gap)
 	player.set_first_person(true)
 	player.cam_yaw = 0.0
-	var origin: Vector3 = leader.global_position + Vector3.UP * leader.get_eye_height() * 0.76
-	var line: Vector3 = defender.projectile_aim_point() - origin
-	player.fp_pitch = rad_to_deg(atan2(line.y, Vector2(line.x, line.z).length()))
+	player.fp_pitch = 0.0
+	player.camera_pivot.global_position = leader.global_position + Vector3.UP * 1.4
 	player._update_camera(0.0)
+	await frames(20)
 	var previous_hp: float = defender.hp
-	player._begin_directional_attack(root.get_visible_rect().size * 0.5)
-	if player._chieftain_combat.windup:
-		player._release_directional_attack()
-	var committed: bool = player._chieftain_combat.active()
-	player.set_physics_process(true)
+	Harness.arm(self, true)
+	Harness.arm(self, true, MOUSE_BUTTON_LEFT)
+	await frames(6)
+	Harness.drag_arm(self, Vector2(55, 0))
+	await frames(30)
 	for i in 36:
+		if i < 2:
+			Harness.drag_arm(self, Vector2(-103, 12))
+		await physics_frame
 		if defender.hp < previous_hp:
 			break
-		await physics_frame
+	Harness.arm(self, false, MOUSE_BUTTON_LEFT)
+	Harness.arm(self, false)
 	player.set_physics_process(false)
 	var impacts := _cue_count(pool, _combat_vfx.Cue.HEAVY_IMPACT)
 	if not (defender.hp < previous_hp and impacts == 1):
-		print("Leader strike committed %s, hp %s -> %s, cues %d, cooldown %s, lead %s, target %s, ground %s" % [
-			committed, previous_hp, defender.hp, impacts, player._attack_cd, leader.global_position,
+		print("Cleaver band ", player._chieftain_combat.solid.last_band_name)
+		print("Leader strike hp %s -> %s, cues %d, cooldown %s, lead %s, target %s, ground %s" % [
+			previous_hp, defender.hp, impacts, player._attack_cd, leader.global_position,
 			defender.global_position, player._get_ground_mouse_pos()])
-	check(defender.hp < previous_hp and impacts == 1,
+	check(player._chieftain_combat.solid.last_band == WeaponGeometry.StrengthBand.HEAVY
+		and defender.hp < previous_hp and impacts == 1,
 		"An equipped Obsidian Cleaver produces the heavy cue on contact")
 	var path := "user://combat-cues-%s.json" % Time.get_ticks_usec()
 	var reloaded: bool = _state.save_game(path) and _state.load_game(path)

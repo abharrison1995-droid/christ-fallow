@@ -41,9 +41,11 @@ func _run() -> void:
 		return
 	_state = root.get_node("GameState")
 	_factory = root.get_node("MeshFactory")
-	await _verify_campaign()
+	# Finish both standalone captures before mounting the live campaign.
 	await _render_review(out_dir.path_join("valley-assets.png"))
 	await _render_building_review(out_dir.path_join("valley-buildings.png"))
+	await process_frame
+	await _verify_campaign()
 	if _fails == 0:
 		print("VALLEY ASSETS PASSED (%d checks)" % _checks)
 	quit(0 if _fails == 0 else 1)
@@ -100,7 +102,9 @@ func _verify_campaign() -> void:
 			_verify_animal(examples[kind], leader)
 	for i in range(BUILDINGS.size()):
 		await _verify_building(BUILDINGS[i], _home(Vector3(50, 0, 48 + i * 12)), leader)
-	main.free()
+	_state.end_campaign()
+	root.remove_child(main)
+	main.queue_free()
 	await process_frame
 	print("Awakening, resource harvest, wildlife combat, and building stages checked.")
 
@@ -335,7 +339,7 @@ func _render_review(path: String) -> void:
 	_box(canvas, Vector2.ZERO, Vector2(FRAME.size), Color("#161e1c"))
 	_label(canvas, "CHRIST FALLOW  /  ASSET OVERHAUL", Vector2(38, 22), 16, ACCENT)
 	_label(canvas, "Valley scenery & wildlife", Vector2(35, 48), 41, INK)
-	_label(canvas, "Godot 4.3 Forward+   ·   PSX filter on", Vector2(40, 109), 17, MUTED)
+	_label(canvas, "Godot %s Forward+   ·   PSX filter on" % Engine.get_version_info().string, Vector2(40, 109), 17, MUTED)
 	_label(canvas, "SCENERY", Vector2(40, 155), 20, ACCENT)
 	_label(canvas, "BITE POSES", Vector2(40, 508), 20, ACCENT)
 	for i in range(8):

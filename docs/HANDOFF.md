@@ -2,6 +2,8 @@
 
 ## Resume development
 
+- **Linux baseline, 22 Dec 2026.** The [stabilisation review](reviews/LINUX_BASELINE_2026_12_22.md) records title entry, combat cues, campaign teardown and local frame times. Keep these measurements separate from Windows and laptop budgets.
+
 - **Desktop handoff.** Work on `overhaul`. Set `GODOT_EXE` to the Godot 4.8 console executable if needed. Open the project once in the editor for import, then close it before starting `tools/Play Combat.cmd`. See [Windows verification](VERIFICATION.md) and the [combat tour](PLAYTESTS.md). Session notes, scratch files and local worldbuilding drafts stay on the original machine.
 - **UI direction.** The [Iron & Oxblood source archive](design/ui/christ_fallow_iron_and_oxblood_complete_pack.zip) is part of the planned overhaul. Unpack outside the checkout for review. The current game still uses Ochre & Bone. Treat the brief as reference material. Title artwork and implementation choices remain open. Audio is coming separately. Existing names are placeholders pending the owner's human-written lore. Preserve internal IDs and saves when updating display names.
 

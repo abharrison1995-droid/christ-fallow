@@ -9,6 +9,18 @@ static func isolated_user_data() -> bool:
 	return not scratch.is_empty() and OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/")
 
 
+## Fixed FPS advances simulation time without pacing the render loop. A static
+## title can spend all 60,000 frames before the terrain thread finishes.
+static func wait_for_launch(tree: SceneTree, title: Node) -> bool:
+	var deadline := Time.get_ticks_msec() + 120000
+	while title._launching:
+		if Time.get_ticks_msec() >= deadline:
+			return false
+		OS.delay_msec(4)
+		await tree.process_frame
+	return true
+
+
 ## Presses or releases a key through the input pipeline and records it in `held` while pressed.
 static func hold_key(held: Dictionary, code: Key, pressed: bool) -> void:
 	if pressed:

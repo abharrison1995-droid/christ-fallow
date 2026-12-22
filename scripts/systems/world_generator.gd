@@ -84,6 +84,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	# Both template sets live outside the tree and own independent node hierarchies.
+	for model: Node3D in _seeded_models.values():
+		model.free()
+	_seeded_models.clear()
 	for model: Node3D in _resource_models.values():
 		model.free()
 	_resource_models.clear()

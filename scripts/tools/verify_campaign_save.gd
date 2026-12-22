@@ -1315,7 +1315,9 @@ func _check_slice_0a() -> void:
 
 
 func _check_slice_0b() -> void:
-	_state.start_new_campaign("Enoch", "Slice0B Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID)
+	# Keep the timed guard lane reproducible across generated resource layouts and AI rolls.
+	seed(48119)
+	_state.start_new_campaign("Enoch", "Slice0B Probe", GameData.Lineage.CRAG_BORN, Layout.DEFAULT_ID, true, 48119)
 	var colony: Node = _state.faction_controllers[0]
 	var leader: Node = _state.get_faction_leader(0)
 	var base := _home(Vector3(20, 0, 2))
@@ -1338,6 +1340,10 @@ func _check_slice_0b() -> void:
 		if wolf.hp < wolf_hp_before:
 			break
 		await physics_frame
+	if wolf.hp >= wolf_hp_before:
+		print("Guard probe seed %d, guard %s, wolf %s, weapon %s, target is wolf %s" % [
+			_state.campaign_seed, guard.global_position, wolf.global_position,
+			guard.get_equipped_weapon_id(), guard._scan_wild == wolf])
 	_check(float(wolf.hp) < wolf_hp_before, "Guard warrior closes on a hostile Wolf and lands a timed strike")
 
 	var tower: Node = colony.spawn_building("WATCHTOWER", base + Vector3(0.0, 0.0, 8.0), 0.0, true)
