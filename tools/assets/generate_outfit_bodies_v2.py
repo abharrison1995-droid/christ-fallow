@@ -111,9 +111,9 @@ def mantle(mesh, variant, surfaces):
     """A shoulder cowl around the neck, weighted to the chest."""
     s = 0.92 if variant == "child" else (1.08 if variant == "broad" else 1.0)
     mesh.loft([
-        ((0, 0.000, 1.538), 0.128 * s, 0.112, {"Chest": 0.55, "Neck": 0.45}),
-        ((0, -0.006, 1.478), 0.240 * s, 0.172, "Chest"),
-        ((0, -0.008, 1.402), 0.272 * s, 0.184, "Chest"),
+        ((0, 0.000, 1.538), 0.120 * s, 0.110, {"Chest": 0.55, "Neck": 0.45}),
+        ((0, -0.006, 1.478), 0.214 * s, 0.168, "Chest"),
+        ((0, -0.008, 1.402), 0.242 * s, 0.180, "Chest"),
     ], surfaces, sides=8)
 
 
@@ -121,8 +121,8 @@ def ochre_arm_bands(mesh, variant):
     girth = 1.0 if variant == "broad" else (0.78 if variant == "child" else 0.92)
     for side, label in ((1, "L"), (-1, "R")):
         mesh.loft([
-            (joint(side, 0.326, 0.000, 1.300), 0.090 * girth, 0.090 * girth, f"UpperArm.{label}"),
-            (joint(side, 0.341, 0.000, 1.270), 0.087 * girth, 0.087 * girth, f"UpperArm.{label}"),
+            (joint(side, 0.300, 0.000, 1.272), 0.084 * girth, 0.084 * girth, f"UpperArm.{label}"),
+            (joint(side, 0.322, 0.000, 1.240), 0.081 * girth, 0.081 * girth, f"UpperArm.{label}"),
         ], ["paint"], sides=5)
 
 
@@ -1219,11 +1219,11 @@ def parka_limbs(mesh, variant, lineage):
 # The base arm below the biceps: z, x, y, width, depth and the upper-arm share of the weights,
 # as limbs() lofts it (widths before girth).
 ARM_ROWS = (
-    (1.242, 0.352, 0.000, 0.080, 0.080, 0.85),
-    (1.198, 0.372, 0.002, 0.077, 0.077, 0.50),
-    (1.148, 0.394, 0.008, 0.094, 0.089, 0.15),
-    (1.030, 0.422, 0.015, 0.080, 0.074, 0.0),
-    (0.972, 0.438, 0.019, 0.062, 0.056, 0.0),
+    (1.211, 0.341, 0.000, 0.075, 0.075, 0.85),
+    (1.166, 0.372, 0.002, 0.072, 0.072, 0.50),
+    (1.112, 0.388, 0.006, 0.086, 0.082, 0.15),
+    (0.994, 0.422, 0.014, 0.073, 0.068, 0.0),
+    (0.911, 0.446, 0.021, 0.058, 0.053, 0.0),
 )
 
 
@@ -1235,7 +1235,7 @@ def _arm_at(z):
     raise ValueError(z)
 
 
-def sleeve_stripes(mesh, variant, surface, zs=(1.215, 1.080), grow=0.007, half=0.011):
+def sleeve_stripes(mesh, variant, surface, zs=(1.185, 1.035), grow=0.007, half=0.011):
     """Lining stripes round both sleeves at the given heights."""
     girth = 1.0 if variant == "broad" else (0.78 if variant == "child" else 0.92)
     for side, label in ((1, "L"), (-1, "R")):
@@ -1816,21 +1816,21 @@ def quiet_tabard(mesh):
 # further out, while the knuckles, knees, feet and spine stay put. Each profile gives, in
 # unsquashed metres, the shoulder x, elbow x, wrist (x, y) and hip x of the left side.
 EMBER_RIGS = {
-    "ash": (0.23628, 0.39738, (0.45422, 0.02136), 0.13371),
-    "broad": (0.2508, 0.4218, (0.46244, 0.02168), 0.13614),
-    "child": (0.23716, 0.39886, (0.45472, 0.02138), 0.13386),
+    "ash": (0.20621, 0.39953, (0.46748, 0.02441), 0.13371),
+    "broad": (0.21888, 0.42408, (0.47595, 0.02477), 0.13614),
+    "child": (0.20698, 0.40102, (0.46800, 0.02443), 0.13386),
 }
-STANDARD_ARM = {"shoulder": (0.22, 0.0, 1.42), "elbow": (0.37, 0.0, 1.20),
-                "wrist": (0.445, 0.021, 0.94), "knuckles": (0.47, 0.030, 0.83),
+STANDARD_ARM = {"shoulder": (0.192, 0.0, 1.430), "elbow": (0.372, 0.0, 1.166),
+                "wrist": (0.458, 0.024, 0.869), "knuckles": (0.483, 0.033, 0.759),
                 "hip": (0.131, 0.0, 0.94), "knee": (0.144, 0.016, 0.52)}
 
 
 def _rig_points(profile):
     shoulder_x, elbow_x, (wrist_x, wrist_y), hip_x = EMBER_RIGS[profile]
     pts = dict(STANDARD_ARM)
-    pts["shoulder"] = (shoulder_x, 0.0, 1.42)
-    pts["elbow"] = (elbow_x, 0.0, 1.20)
-    pts["wrist"] = (wrist_x, wrist_y, 0.94)
+    pts["shoulder"] = (shoulder_x, 0.0, 1.430)
+    pts["elbow"] = (elbow_x, 0.0, 1.166)
+    pts["wrist"] = (wrist_x, wrist_y, 0.869)
     pts["hip"] = (hip_x, 0.0, 0.94)
     return pts
 

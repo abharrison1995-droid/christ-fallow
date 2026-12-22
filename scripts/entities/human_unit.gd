@@ -268,7 +268,7 @@ func _can_expand_crouch_capsule() -> bool:
 	if _mounted or get_world_3d() == null:
 		return false
 	var standing := CapsuleShape3D.new()
-	standing.radius = 0.36
+	standing.radius = 0.27
 	standing.height = 1.65
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = standing
@@ -599,7 +599,7 @@ func setup(p_params: Dictionary) -> void:
 	_ai_think_cd = randf_range(0.0, 0.4)
 
 	_foot_shape = CapsuleShape3D.new()
-	_foot_shape.radius = 0.36
+	_foot_shape.radius = 0.27
 	_foot_shape.height = 1.65
 	_collider = CollisionShape3D.new()
 	_collider.shape = _foot_shape

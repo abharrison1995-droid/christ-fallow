@@ -968,7 +968,38 @@ func _step_fist(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 		fp_tip_local[side] = basis.inverse() * (tip - p.camera.global_position)
 	c.blade = PackedVector3Array([grip, tip])
 	if not hit.is_empty():
-		_apply_solid_contact(p, c, side, "UNARMED", spec, level, velocity.length(), hit, previous, proposed, grip)
+		var impact_speed := velocity.length()
+		if hit.kind in ["BODY", "SHIELD"]:
+			var target_vel := Vector3.ZERO
+			var t_node: Node3D = hit.get("target")
+			if is_instance_valid(t_node):
+				var t_pb: Variant = t_node.get("_physical_body")
+				if t_pb != null and is_instance_valid(t_pb) and t_pb.built and hit.has("part_idx"):
+					var pidx: int = int(hit["part_idx"])
+					if pidx >= 0 and pidx < t_pb.parts.size():
+						target_vel = (t_pb.parts[pidx] as RigidBody3D).linear_velocity
+				elif t_node is CharacterBody3D:
+					target_vel = (t_node as CharacterBody3D).velocity
+			var rel_vel := velocity - target_vel
+			var rel_speed := rel_vel.length()
+			# Blunt knuckles must close into the struck surface; tangential brushing or waving
+			# along a torso at full extension transfers negligible normal impulse.
+			var closing := maxf(0.0, -rel_vel.dot(last_stop_normal)) / maxf(rel_speed, 0.001)
+			if closing < 0.32:
+				impact_speed = 0.0
+			elif closing < 0.72:
+				impact_speed *= smoothstep(0.32, 0.72, closing)
+			# A locked-out straight arm waving sideways at its reach limit lacks elbow/shoulder
+			# leverage unless driven by radial extension or forward body/shoulder lunge.
+			var arm_vec := tip - origin
+			var arm_ratio := arm_vec.length() / maxf(fist.reach, 0.1)
+			if arm_ratio > 0.86 and impact_speed > 0.0:
+				var arm_dir := arm_vec.normalized()
+				var drive_speed := maxf(0.0, (velocity - fist.shoulder_vel).dot(arm_dir)) + maxf(0.0, -fist.shoulder_vel.dot(last_stop_normal))
+				var straight_lock := smoothstep(0.86, 0.96, arm_ratio)
+				var drive_trust := smoothstep(0.5, 2.4, drive_speed)
+				impact_speed *= lerpf(1.0, lerpf(0.20, 1.0, drive_trust), straight_lock)
+		_apply_solid_contact(p, c, side, "UNARMED", spec, level, impact_speed, hit, previous, proposed, grip)
 	else:
 		_rearm(p, side)
 	# During impact pause no new motor impulse should slip past the stop.

@@ -34,10 +34,10 @@ def make_armature():
     bone("Neck", (0, 0, 1.45), (0, 0.02, 1.57), "Chest")
     bone("Head", (0, 0.02, 1.57), (0, 0.02, 1.86), "Neck")
     for side, label in [(1, "L"), (-1, "R")]:
-        shoulder = joint(side, 0.22, 0.0, 1.42)
-        elbow = joint(side, 0.37, 0.0, 1.20)
-        wrist = joint(side, 0.445, 0.021, 0.94)
-        knuckles = joint(side, 0.47, 0.030, 0.83)
+        shoulder = joint(side, 0.192, 0.0, 1.430)
+        elbow = joint(side, 0.372, 0.0, 1.166)
+        wrist = joint(side, 0.458, 0.024, 0.869)
+        knuckles = joint(side, 0.483, 0.033, 0.759)
         bone(f"UpperArm.{label}", shoulder, elbow, "Chest")
         bone(f"LowerArm.{label}", elbow, wrist, f"UpperArm.{label}")
         bone(f"Hand.{label}", wrist, knuckles, f"LowerArm.{label}")
@@ -311,15 +311,15 @@ class SkinnedMesh:
 
 def build_body(mesh):
     mesh.loft([
-        ((0, 0.015, 0.66), 0.282, 0.195, "Hips", _torso_shape(belly=0.04)),
-        ((0, 0.016, 0.79), 0.264, 0.184, "Hips", _torso_shape(belly=0.05)),
-        ((0, 0.009, 0.94), 0.246, 0.162, "Hips", _torso_shape(spine_groove=0.08)),
-        ((0, 0.002, 1.03), 0.194, 0.132, {"Hips": 0.62, "Spine": 0.38}, _torso_shape(spine_groove=0.08)),
-        ((0, 0.002, 1.11), 0.198, 0.138, {"Hips": 0.22, "Spine": 0.78}, _torso_shape(spine_groove=0.09)),
-        ((0, 0.006, 1.25), 0.236, 0.152, {"Spine": 0.36, "Chest": 0.64}, _torso_shape(chest_shelf=0.14, spine_groove=0.10)),
-        ((0, 0.002, 1.42), 0.262, 0.144, "Chest", _torso_shape(chest_shelf=0.13, spine_groove=0.10)),
-        ((0, 0.007, 1.50), 0.120, 0.096, {"Chest": 0.74, "Neck": 0.26}),
-        ((0, 0.016, 1.59), 0.079, 0.077, {"Neck": 0.66, "Head": 0.34}),
+        ((0, 0.015, 0.66), 0.244, 0.188, "Hips", _torso_shape(belly=0.04)),
+        ((0, 0.016, 0.79), 0.228, 0.178, "Hips", _torso_shape(belly=0.05)),
+        ((0, 0.009, 0.94), 0.214, 0.156, "Hips", _torso_shape(spine_groove=0.08)),
+        ((0, 0.002, 1.03), 0.168, 0.128, {"Hips": 0.62, "Spine": 0.38}, _torso_shape(spine_groove=0.08)),
+        ((0, 0.002, 1.11), 0.172, 0.134, {"Hips": 0.22, "Spine": 0.78}, _torso_shape(spine_groove=0.09)),
+        ((0, 0.006, 1.25), 0.204, 0.148, {"Spine": 0.36, "Chest": 0.64}, _torso_shape(chest_shelf=0.14, spine_groove=0.10)),
+        ((0, 0.002, 1.42), 0.226, 0.140, "Chest", _torso_shape(chest_shelf=0.13, spine_groove=0.10)),
+        ((0, 0.007, 1.50), 0.110, 0.094, {"Chest": 0.74, "Neck": 0.26}),
+        ((0, 0.016, 1.59), 0.077, 0.075, {"Neck": 0.66, "Head": 0.34}),
     ], ["hide", "fur_dark", "hide", "trim", "hide", "hide", "skin", "skin"], sides=10)
 
     # Notched FactionTrim front tabard and bone clasp.
@@ -373,20 +373,20 @@ def build_limbs(mesh):
     for side, label in [(1, "L"), (-1, "R")]:
         arm, forearm, hand = (f"{part}.{label}" for part in ("UpperArm", "LowerArm", "Hand"))
         mesh.loft([
-            (joint(side, 0.182, 0.0, 1.462), 0.096, 0.098, {"Chest": 0.78, arm: 0.22}),
-            (joint(side, 0.246, 0.0, 1.410), 0.106, 0.106, {"Chest": 0.30, arm: 0.70}),
-            (joint(side, 0.304, 0.0, 1.324), 0.084, 0.084, arm, _limb_shape(front_bulge=0.10, back_bulge=0.06)),
-            (joint(side, 0.351, 0.0, 1.242), 0.068, 0.066, {arm: 0.85, forearm: 0.15}),
-            (joint(side, 0.372, 0.002, 1.198), 0.066, 0.064, {arm: 0.50, forearm: 0.50}),
-            (joint(side, 0.392, 0.006, 1.150), 0.078, 0.074, {arm: 0.15, forearm: 0.85}),
-            (joint(side, 0.415, 0.010, 1.070), 0.072, 0.068, forearm),
-            (joint(side, 0.434, 0.015, 0.990), 0.056, 0.054, {forearm: 0.85, hand: 0.15}),
-            (joint(side, 0.445, 0.021, 0.940), 0.048, 0.046, {forearm: 0.44, hand: 0.56}),
+            (joint(side, 0.162, 0.0, 1.472), 0.088, 0.092, {"Chest": 0.78, arm: 0.22}),
+            (joint(side, 0.224, 0.0, 1.382), 0.096, 0.096, {"Chest": 0.30, arm: 0.70}),
+            (joint(side, 0.282, 0.0, 1.298), 0.078, 0.078, arm, _limb_shape(front_bulge=0.10, back_bulge=0.06)),
+            (joint(side, 0.341, 0.0, 1.211), 0.064, 0.062, {arm: 0.85, forearm: 0.15}),
+            (joint(side, 0.372, 0.002, 1.166), 0.062, 0.060, {arm: 0.50, forearm: 0.50}),
+            (joint(side, 0.388, 0.006, 1.112), 0.072, 0.068, {arm: 0.15, forearm: 0.85}),
+            (joint(side, 0.422, 0.014, 0.994), 0.066, 0.062, forearm),
+            (joint(side, 0.446, 0.021, 0.911), 0.052, 0.050, {forearm: 0.85, hand: 0.15}),
+            (joint(side, 0.458, 0.024, 0.869), 0.046, 0.044, {forearm: 0.44, hand: 0.56}),
         ], ["fur", "skin", "skin", "skin", "skin", "hide", "hide", "trim"], sides=7)
 
-        mesh.box_prism(joint(side, 0.456, 0.026, 0.878), (0.044, 0.050, 0.054), "skin", hand,
+        mesh.box_prism(joint(side, 0.469, 0.029, 0.807), (0.044, 0.050, 0.054), "skin", hand,
                        rot_euler=(0.05, 0.0, 0.0), taper_top=(0.82, 0.84))
-        mesh.box_prism(joint(side, 0.422, 0.068, 0.892), (0.018, 0.022, 0.032), "skin_shade", hand,
+        mesh.box_prism(joint(side, 0.435, 0.071, 0.821), (0.018, 0.022, 0.032), "skin_shade", hand,
                        rot_euler=(-0.55, side * 0.35, 0.0), taper_top=(0.75, 0.75))
 
         thigh, calf, foot = (f"{part}.{label}" for part in ("UpperLeg", "LowerLeg", "Foot"))

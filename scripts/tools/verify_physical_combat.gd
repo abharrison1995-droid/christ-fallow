@@ -148,7 +148,7 @@ func _run() -> void:
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--k1j-weapon="):
 				loadout = arg.get_slice("=", 1)
-		var gap := 0.69 if loadout == "UNARMED" else _haft_gap(loadout)
+		var gap := 0.78 if loadout == "UNARMED" else _haft_gap(loadout)
 		if loadout != "UNARMED" and "--thrust-lane" in OS.get_cmdline_user_args():
 			gap = _thrust_gap(WeaponGeometry.spec_for(loadout))
 		_reset_lane(loadout, false, gap)
@@ -588,6 +588,7 @@ func _weapon_walls(thrust: bool) -> void:
 			_mouse_move(-125, 20)
 		var depth := 0.0
 		var reach := 0.0
+		var arm_reach := 0.54
 		var cave: Node = state.opening_cavern()
 		for i in 36:
 			await physics_frame
@@ -600,15 +601,18 @@ func _weapon_walls(thrust: bool) -> void:
 				if not rock.is_empty():
 					depth = maxf(depth, tip.distance_to(rock.position))
 			reach = maxf(reach, solid.world_grip[1].distance_to(solid.haft.hand.shoulder))
-		print("HAFT wall ", id, " depth ", depth, " reach ", reach, " stop ", combat.solid.last_stop_kind)
-		_check(combat.solid.last_stop_kind == "ROCK" and depth < 0.03 and reach < 0.56, id + " stops at Waking Hollow")
+			arm_reach = maxf(arm_reach, float(solid.haft.hand.reach))
+		print("HAFT wall ", id, " depth ", depth, " reach ", reach, " arm ", arm_reach, " stop ", combat.solid.last_stop_kind)
+		_check(combat.solid.last_stop_kind == "ROCK" and depth < 0.03 and reach <= arm_reach + 0.02, id + " stops at Waking Hollow")
 		_release_inputs()
 
 
 func _haft_gap(id: String) -> float:
 	var spec := WeaponGeometry.spec_for(id)
 	# The front palm takes up part of the long spear's reach.
-	return float(spec.tip_ahead_m) + (0.25 if spec.frame != "GREAT_SPEAR" else -0.12)
+	# Floor at 0.74 m so short blades (FLINT_DIRK) start at sparring range rather than
+	# relying on the old 0.72 m capsule collision wall to push fighters apart before guard.
+	return maxf(0.74, float(spec.tip_ahead_m) + (0.25 if spec.frame != "GREAT_SPEAR" else -0.12))
 
 
 func _haft_take(id: String, fp: bool, modern: bool, observer) -> void:

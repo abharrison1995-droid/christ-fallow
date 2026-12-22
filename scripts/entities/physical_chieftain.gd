@@ -191,7 +191,8 @@ func balance_step(b, dt: float, pos: Vector3, velocity: Vector3) -> void:
 		strain = maxf(strain, inverse_lerp(0.52, 0.92, miss))
 	b.balance *= lerpf(1.0, 0.62 if _braced else 0.40, clampf(strain, 0.0, 1.0))
 	var critical := tilt > 38.0 or drop > 0.26 or (miss > 0.80 and excess.length() > 1.8)
-	_unstable = _unstable + dt if critical else maxf(0.0, _unstable - dt * 2.5)
+	var decay := 6.0 if (not critical and excess.length() < 0.55 and tilt < 20.0) else 2.5
+	_unstable = _unstable + dt if critical else maxf(0.0, _unstable - dt * decay)
 	# Bracing is decided at impact. An exhausted walk, missed kick or landing
 	# alone must never floor the player.
 	if _unstable >= 0.14 and _shove_window > 0.0 and not _braced and GameState.player_controller.get_stamina() <= 0.0:
@@ -381,12 +382,57 @@ func pose(b, facing: Basis) -> void:
 			if hand == null:
 				continue
 			var extension := maxf(0.0, -hand.offset.z - hand.GUARD)
-			turn += extension * hand.sign_x - hand.offset.x * 0.55
-			lean = maxf(lean, extension * 0.42)
-		var twist := Quaternion(Vector3.UP, clampf(turn, -0.58, 0.58)) if solid.twist_enabled else Quaternion.IDENTITY
-		var bend := Quaternion(facing.x.normalized(), -lean)
-		b.goals[b._i_chest] = twist * bend * b.goals[b._i_chest]
-		b._dirty_mask |= 1 << b._i_chest
+			# Straight punches drive shoulder protraction + forward boxing lean;
+			# wide hooks wind the torso back then snap it across the centerline.
+			turn += extension * hand.sign_x * 1.18 - hand.offset.x * 0.78
+			lean = maxf(lean, extension * 0.58 + maxf(0.0, -hand.offset.y - 0.06) * 0.45)
+		var twist_ang := clampf(turn, -0.64, 0.64) if solid.twist_enabled else 0.0
+		var bend_ang := clampf(lean, 0.0, 0.44)
+		var right_axis := facing.x.normalized()
+		# Split torso twist and forward lean across Spine and Chest so the Spine PD co-rotates
+		# into the blow instead of counter-twisting under Chest motor reaction torque.
+		var spine_twist := Quaternion(Vector3.UP, twist_ang * 0.36)
+		var spine_bend := Quaternion(right_axis, -bend_ang * 0.36)
+		b.goals[b._i_spine] = spine_twist * spine_bend * b.goals[b._i_spine]
+		var chest_twist := Quaternion(Vector3.UP, twist_ang)
+		var chest_bend := Quaternion(right_axis, -bend_ang)
+		b.goals[b._i_chest] = chest_twist * chest_bend * b.goals[b._i_chest]
+		b._dirty_mask |= (1 << b._i_spine) | (1 << b._i_chest)
+		# Track the live K1j hand grip(s) with matched elbow pole, same-tick priority and 1-step
+		# velocity feedforward at 60 Hz so physical arm capsules stay locked to fast swings.
+		var combat: RefCounted = GameState.player_controller._chieftain_combat if is_instance_valid(GameState.player_controller) else null
+		var swing_b: Basis = combat.swing_basis if combat != null else facing
+		var shared: bool = solid.shared_haft()
+		var primary: int = solid.primary_side()
+		var now_tick := Engine.get_physics_frames()
+		var stopped_now: bool = (combat != null and float(combat.hitstop_remaining) > 0.0) or (int(solid.last_contact_tick) >= now_tick - 1)
+		const LEAD_DT := (1.0 / 60.0) * 0.90
+		for side in 2:
+			var driver: int = primary if shared else side
+			if not solid.arm_active[driver] or not solid.world_ready[driver]:
+				continue
+			if not shared and side != driver:
+				continue
+			var hand_target: Vector3 = solid.world_grip[driver]
+			var hand_vel: Vector3 = swing_b * (solid.hand_vel_local[driver] as Vector3)
+			var pole_b: Basis = b.unit.global_basis
+			if solid.haft != null or (solid.active_weapon_for_side(driver) != "UNARMED"):
+				pole_b = swing_b
+				if shared and side == 0 and solid.haft != null:
+					var shaft: Vector3 = solid.world_tip[driver] - solid.world_grip[driver]
+					var shaft_dir := shaft.normalized() if shaft.length_squared() > 1e-6 else -swing_b.z
+					hand_target = solid.world_grip[driver] + shaft_dir * float(solid.haft.spacing)
+					if is_instance_valid(solid.haft.weapon):
+						hand_vel = solid.haft.velocity_at(hand_target)
+				if is_instance_valid(b.rig) and b.rig.get("last_solid_wrist_tick") != null:
+					var wtick: int = int(b.rig.last_solid_wrist_tick[side])
+					if wtick >= 0 and (now_tick - wtick) <= 2:
+						var wpos: Vector3 = b.rig.last_solid_wrist_world[side]
+						if wpos.is_finite() and wpos.distance_to(hand_target) < 0.22:
+							hand_target = wpos
+			if not stopped_now:
+				hand_target += hand_vel.limit_length(12.0) * LEAD_DT
+			b.apply_arm_ik(side, hand_target, pole_b, 1.0, true, true)
 	for side in 2:
 		if not holding(side):
 			continue

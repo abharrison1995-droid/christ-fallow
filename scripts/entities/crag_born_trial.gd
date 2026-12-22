@@ -175,6 +175,8 @@ var arm_skin := Color.TRANSPARENT
 var _release_rotations := [{}, {}]
 var _knife_wrist := [null, null]
 var _return_age := [0.0, 0.0]
+var last_solid_wrist_world: Array[Vector3] = [Vector3.INF, Vector3.INF]
+var last_solid_wrist_tick := PackedInt64Array([-1, -1])
 ## The unit's own skin tone and face preset (C2, Job 13) as UnitLook.key() names them, or "" for the lineage look.
 var look_key: String = ""
 
@@ -1107,6 +1109,8 @@ func _pose_driven_weapon(solid, inv: Transform3D, facing: Basis) -> void:
 			wrist.origin = centre - wrist.basis * (mount.origin + mount.basis.y * solid.grip_slide)
 		_pose_arm(suffix, wrist.origin, pole)
 		_skeleton.set_bone_global_pose(index, wrist)
+		last_solid_wrist_world[side] = _skeleton.global_transform * wrist.origin
+		last_solid_wrist_tick[side] = Engine.get_physics_frames()
 		if drive == null or drive.blade:
 			_knife_wrist[side] = wrist
 	_skeleton.force_update_all_bone_transforms()

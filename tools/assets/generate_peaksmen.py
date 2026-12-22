@@ -218,8 +218,8 @@ def fur_wraps(mesh, variant):
             (joint(side, 0.147, 0.002, 0.360), 0.080 * girth, 0.078 * girth, f"LowerLeg.{label}"),
         ], ["fur", "fur_dark"], sides=7)
         mesh.loft([
-            (joint(side, 0.418, 0.014, 1.040), 0.088 * girth, 0.082 * girth, f"LowerArm.{label}"),
-            (joint(side, 0.410, 0.012, 1.080), 0.092 * girth, 0.086 * girth, f"LowerArm.{label}"),
+            (joint(side, 0.424, 0.015, 0.988), 0.080 * girth, 0.075 * girth, f"LowerArm.{label}"),
+            (joint(side, 0.411, 0.011, 1.032), 0.084 * girth, 0.079 * girth, f"LowerArm.{label}"),
         ], ["fur"], sides=7)
 
 

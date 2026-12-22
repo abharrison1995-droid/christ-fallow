@@ -421,11 +421,9 @@ func _physics_process(_delta: float) -> void:
 	var pb: Node = leader.get("_physical_body")
 	var pb_valid: bool = is_instance_valid(pb) and pb.built == true
 	var max_joint_gap := 0.0
-	var max_skel_offset := 0.0
+	var max_skel_offset := float(_snap.get("body_align_mm", 0.0)) * 0.001
 	if pb_valid:
-		var metrics := _measure_body(pb)
-		max_joint_gap = float(metrics["max_gap"])
-		max_skel_offset = float(metrics["max_align"])
+		max_joint_gap = _measure_body_gap(pb)
 
 	var wall_blocked := leader.is_on_wall()
 	var wall_normal := leader.get_wall_normal() if wall_blocked else Vector3.ZERO
@@ -520,6 +518,13 @@ func _process(_delta: float) -> void:
 		return
 	if not overlay_visible:
 		return
+	var leader: CharacterBody3D = _controller.leader_unit
+	if is_instance_valid(leader):
+		var pb: Node = leader.get("_physical_body")
+		if is_instance_valid(pb) and pb.built == true:
+			var metrics := _measure_body(pb)
+			_snap["body_gap_mm"] = float(metrics["max_gap"]) * 1000.0
+			_snap["body_align_mm"] = float(metrics["max_align"]) * 1000.0
 	_update_side_view_camera()
 	if _adapter.available():
 		_draw_all_layers()
@@ -856,6 +861,18 @@ func _draw_shield_box(unit: Node3D, no_depth: bool) -> void:
 		var xf := mi.global_transform * Transform3D(Basis.from_scale(sz), center_local)
 		_adapter.draw_box_xf(xf, COL_BLOCK, true, 0.008, no_depth)
 		break
+
+
+func _measure_body_gap(pb: Node) -> float:
+	var max_gap := 0.0
+	for i in range(1, pb.parts.size()):
+		var part: RigidBody3D = pb.parts[i]
+		var par: int = pb.parent_of[i]
+		if par >= 0 and is_instance_valid(part) and is_instance_valid(pb.parts[par]):
+			var p_anchor: Vector3 = pb.parts[par].global_transform * (pb.anchor_parent[i] as Vector3)
+			var c_anchor: Vector3 = part.global_transform * (pb.anchor_child[i] as Vector3)
+			max_gap = maxf(max_gap, p_anchor.distance_to(c_anchor))
+	return max_gap
 
 
 func _measure_body(pb: Node) -> Dictionary:

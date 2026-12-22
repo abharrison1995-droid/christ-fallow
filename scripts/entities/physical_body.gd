@@ -247,6 +247,7 @@ var _swing_angle := ""
 var _swing_tilt := 0.0
 var _swing_weight := 0.0
 var _recoil_timer := 0.0
+var _k1j_arm_mask := 0
 var _gs_node: Node = null
 var motor_of: Array = []  # Part index -> Generic6DOFJoint3D on its parent joint, or null.
 var motor_frame: Array[Basis] = []  # The motor joint's frame in the child body's frame.
@@ -294,6 +295,10 @@ func build(owner_unit: Node3D, exceptions: Array) -> bool:
 	offhand_id = str(unit.get_equipped_offhand_id()) if unit.has_method("get_equipped_offhand_id") else "NONE"
 	var wspec := WeaponGeometry.spec_for(weapon_id)
 	var m := skeleton.global_transform
+	var is_chief_body: bool = unit.get("is_player_controlled") == true
+	if is_chief_body:
+		# Step after PlayerController (priority 0) so K1j world_grip and hand velocity are same-tick fresh.
+		process_physics_priority = 10
 	mirrored = m.basis.determinant() < 0.0
 	var scale_factor := pow(absf(m.basis.determinant()), 1.0 / 3.0)
 	var bone_cnt := skeleton.get_bone_count()
@@ -404,7 +409,7 @@ func build(owner_unit: Node3D, exceptions: Array) -> bool:
 		_goal_rel_prev.append(Quaternion.IDENTITY)
 		if parent_index >= 0:
 			_add_joint(parts[parent_index], part, anchor_w, (tail_w - anchor_w).normalized(), float(spec[7]), float(spec[8]))
-			if bone_name.contains("Arm") or bone_name == "Head" or bone_name == "Chest":
+			if bone_name.contains("Arm") or bone_name == "Head" or bone_name == "Chest" or (is_chief_body and bone_name == "Spine"):
 				_add_motor(parts[parent_index], part, anchor_w)
 
 	var count := parts.size()
@@ -436,14 +441,14 @@ func build(owner_unit: Node3D, exceptions: Array) -> bool:
 	for i in range(count - 1, 0, -1):
 		sub_mass[parent_of[i]] += sub_mass[i]
 
-	# Precompute rest-pose implicit PD muscle gains for our staggered 30 Hz update cadence (dt0 = 2/60 s).
+	# Precompute rest-pose implicit PD muscle gains (60 Hz for the single Chieftain, staggered 30 Hz for NPCs).
 	_motor_speed.resize(count)
 	_motor_gain.resize(count)
 	_motor_inertia.resize(count)
 	_pd_kp.resize(count)
 	_pd_kd.resize(count)
 	_pd_inv_denom.resize(count)
-	var dt0 := 2.0 / 60.0
+	var dt0 := (1.0 / 60.0) if is_chief_body else (2.0 / 60.0)
 	var rest_com := PackedVector3Array()
 	var rest_i := PackedFloat32Array()
 	rest_com.resize(count)
@@ -584,7 +589,7 @@ func build(owner_unit: Node3D, exceptions: Array) -> bool:
 
 
 func wants_capture(frame: int) -> bool:
-	return not ready_targets or (frame - _last_capture_frame) >= 2
+	return not ready_targets or (frame - _last_capture_frame) >= (1 if chief != null else 2)
 
 
 func add_exception(other: Node) -> void:
@@ -717,13 +722,18 @@ func _drive_motor(i: int, rel_q: Quaternion, delta: float) -> void:
 	var p := parent_of[i]
 	var scale_now := muscle * (1.0 - slack[i])
 	var arm := i == _i_ua_l or i == _i_la_l or i == _i_ua_r or i == _i_la_r
+	var k1j_arm := chief != null and arm and (_k1j_arm_mask & (1 << i)) != 0
 	if chief != null and arm:
-		scale_now *= chief.arm_strength
+		scale_now *= chief.arm_strength * (0.58 if k1j_arm else 1.0)
 	var limit := strength[i] * maxf(scale_now, 0.06)
 	_set_motor_limit(i, limit)
 	var cap := _motor_speed[i]
+	var gain := _motor_gain[i]
 	if chief != null and arm:
 		cap *= chief.arm_speed
+		if k1j_arm:
+			cap = maxf(cap, 32.0 * chief.arm_speed)
+			gain = 22.0
 	var qp := _rq[p]
 	var i_sub := _motor_inertia[i]
 	var rel_goal := _clamp_to_joint(i, rel_q)
@@ -731,8 +741,9 @@ func _drive_motor(i: int, rel_q: Quaternion, delta: float) -> void:
 	var angle := e.length()
 	var want := Vector3.ZERO
 	if angle > 1e-4:
-		var speed := minf(_motor_gain[i] * angle, cap)
-		speed = minf(speed, 0.7 * sqrt(2.0 * limit / maxf(i_sub, 0.01) * angle))
+		var speed := minf(gain * angle, cap)
+		var brake_k := 1.0 if k1j_arm else 0.7
+		speed = minf(speed, brake_k * sqrt(2.0 * limit / maxf(i_sub, 0.01) * angle))
 		want = e / angle * speed
 	if not _goal_rel_fresh:
 		var turn := _axis_angle(rel_goal * _goal_rel_prev[i].inverse()) / delta
@@ -1099,13 +1110,13 @@ func _physics_process(delta: float) -> void:
 	if chief != null and chief.carried and recovery == null:
 		reset_to_targets()
 		return
-	# Staggered 30 Hz muscle update synchronized with SkinnedTribesmanTrial's half-rate cadence:
-	# 3 Tier A bodies solve muscles on even ticks and 3 on odd ticks, while Jolt integrates all 6
-	# bodies, ConeTwist joints, and instant hit/recoil impulses at full 60 Hz using constant_force/torque.
+	# Step the single reserved Chieftain body at full 60 Hz for crisp K1j arm/torso tracking;
+	# stagger the up-to-6 Tier A NPC bodies 3+3 at 30 Hz while Jolt integrates all bodies at 60 Hz.
 	var pframe := Engine.get_physics_frames()
-	if steps > 0 and ((pframe + _tick_phase) & 1) != 0:
+	var full_rate := chief != null
+	if not full_rate and steps > 0 and ((pframe + _tick_phase) & 1) != 0:
 		return
-	var dt := delta * 2.0 if steps > 0 else delta
+	var dt := delta if (full_rate or steps == 0) else delta * 2.0
 	_last_step_frame = pframe
 	steps += 1
 	var count := parts.size()
@@ -1217,6 +1228,7 @@ func _update_state(delta: float, com_pos: Vector3, com_vel: Vector3) -> void:
 
 func _compute_goals(delta: float, u_shift: Vector3, facing: Basis) -> void:
 	_dirty_mask = 0
+	_k1j_arm_mask = 0
 	var has_lean := absf(_walk_lean_pitch) > 0.002 or absf(_walk_lean_bank) > 0.002 or _com_accel_smooth.length_squared() > 0.04 or _last_com_vel.length_squared() > 0.25
 	var need_bias := chief != null or has_lean or not _guard_zone.is_empty() or (_swing_weight > 0.01 and not _swing_angle.is_empty()) or _recoil_timer > 0.0 or _step_side >= 0 or _step_fade_side >= 0
 	goals[_i_hips] = _target_q[_i_hips]
@@ -1366,13 +1378,16 @@ func _update_balance_and_step(delta: float, com_pos: Vector3, com_vel: Vector3) 
 		return
 
 	var facing := Basis(Vector3.UP, body_yaw if not is_nan(body_yaw) else unit.global_rotation.y)
+	var t_fl := targets[_i_ll_l] * _foot_l_local
+	var t_fr := targets[_i_ll_r] * _foot_r_local
+	var lat_right := facing.x if (t_fr - t_fl).dot(facing.x) >= 0.0 else -facing.x
 	var hip_xz := Vector3(_xf[_i_hips].origin.x, 0.0, _xf[_i_hips].origin.z)
 	if _step_side >= 0:
 		_step_time += delta
 		var u := clampf(_step_time / maxf(_step_dur, 0.05), 0.0, 1.0)
 		if not _step_is_gather and u < 0.55 and cp_dist > STEP_TRIGGER_DIST:
 			var p_dir := cp_err / maxf(cp_dist, 0.001)
-			var raw_u := cp_xz + p_dir * 0.12 + facing.x * (-0.14 if _step_side == 0 else 0.14)
+			var raw_u := cp_xz + p_dir * 0.12 + lat_right * (-0.14 if _step_side == 0 else 0.14)
 			var off_u := raw_u - hip_xz
 			if off_u.length() > STEP_MAX_REACH:
 				raw_u = hip_xz + off_u.normalized() * STEP_MAX_REACH
@@ -1399,13 +1414,16 @@ func _update_balance_and_step(delta: float, com_pos: Vector3, com_vel: Vector3) 
 			_stance_pushed = true
 			_stance_quiet_time = 0.0
 			var push_dir := cp_err / maxf(cp_dist, 0.001)
+			var lateral_push := absf(push_dir.dot(lat_right)) > 0.65
 			var chosen := 0 if (fl_xz - com_xz).dot(push_dir) > (fr_xz - com_xz).dot(push_dir) else 1
-			if _last_step_side >= 0 and (steps - _last_step_end_tick) < 28:
+			var alt_ticks := 56 if chief != null else 28
+			if not lateral_push and _last_step_side >= 0 and (steps - _last_step_end_tick) < alt_ticks:
 				chosen = 1 - _last_step_side
-			var raw_to := cp_xz + push_dir * 0.12 + facing.x * (-0.14 if chosen == 0 else 0.14)
+			var raw_to := cp_xz + push_dir * 0.12 + lat_right * (-0.14 if chosen == 0 else 0.14)
+			var max_reach := minf(0.44, 0.22 + excess_spd * 0.12) if lateral_push else STEP_MAX_REACH
 			var off_h := raw_to - hip_xz
-			if off_h.length() > STEP_MAX_REACH:
-				raw_to = hip_xz + off_h.normalized() * STEP_MAX_REACH
+			if off_h.length() > max_reach:
+				raw_to = hip_xz + off_h.normalized() * max_reach
 			_step_to = Vector3(raw_to.x, ground_y, raw_to.z)
 			_step_from = fl if chosen == 0 else fr
 			_step_from.y = ground_y
@@ -1419,7 +1437,7 @@ func _update_balance_and_step(delta: float, com_pos: Vector3, com_vel: Vector3) 
 		elif _stance_pushed and _step_gather_needed and excess_spd < 1.1:
 			var trail := (1 - _last_step_side) if _last_step_side >= 0 else 0
 			var trail_xz := fl_xz if trail == 0 else fr_xz
-			var ideal_g := com_xz + facing.x * (-0.14 if trail == 0 else 0.14)
+			var ideal_g := com_xz + lat_right * (-0.14 if trail == 0 else 0.14)
 			if fl_xz.distance_to(fr_xz) > 0.42 or trail_xz.distance_to(ideal_g) > 0.24:
 				var off_g := ideal_g - hip_xz
 				if off_g.length() > STEP_MAX_REACH:
@@ -1437,12 +1455,54 @@ func _update_balance_and_step(delta: float, com_pos: Vector3, com_vel: Vector3) 
 				_step_gather_needed = false
 
 	if _stance_pushed and _step_side < 0 and not _step_gather_needed:
-		if excess_spd < 0.30 and cp_dist < 0.15:
-			_stance_quiet_time += delta
-			if _stance_quiet_time > 0.22:
+		if excess_spd < 0.35 and cp_dist < 0.16:
+			_stance_quiet_time += delta * (3.0 if excess_spd < 0.22 else 1.4)
+			if _stance_quiet_time > 0.14:
 				_stance_pushed = false
 		else:
 			_stance_quiet_time = 0.0
+
+
+func apply_arm_ik(side: int, target_pos: Vector3, pole_basis: Basis, weight: float, exact_reach := false, k1j_active := false) -> void:
+	if weight <= 0.01:
+		return
+	var ui := _i_ua_l if side == 0 else _i_ua_r
+	var li := _i_la_l if side == 0 else _i_la_r
+	var hand_loc := _hand_l_local if side == 0 else _hand_r_local
+	var shoulder_p := _xf[_i_chest] * anchor_parent[ui]
+	var len1 := anchor_parent[li].length()
+	var len2 := hand_loc.length()
+	var to_h := target_pos - shoulder_p
+	var dist := to_h.length()
+	if dist < 0.04 or len1 < 0.05 or len2 < 0.05:
+		return
+	var max_d := (len1 + len2 - 0.002) if exact_reach else ((len1 + len2) * 0.96)
+	var d := clampf(dist, 0.06 if exact_reach else 0.14, max_d)
+	var dir := to_h / dist
+	var pole := pole_basis * Vector3(0.75 if side == 1 else -0.75, -1.0, 0.12)
+	var bend := pole - dir * pole.dot(dir)
+	if bend.length_squared() < 1e-4:
+		bend = Vector3.DOWN - dir * Vector3.DOWN.dot(dir)
+	if bend.length_squared() < 1e-4:
+		return
+	bend = bend.normalized()
+	var cos_a := clampf((len1 * len1 + d * d - len2 * len2) / maxf(2.0 * len1 * d, 0.001), -1.0, 1.0)
+	var sin_a := sqrt(maxf(0.0, 1.0 - cos_a * cos_a))
+	var elbow_p := shoulder_p + dir * (len1 * cos_a) + bend * (len1 * sin_a)
+	var want_upper := (elbow_p - shoulder_p).normalized()
+	var want_lower := (target_pos - elbow_p).normalized()
+	var cur_upper := (goals[ui] * anchor_parent[li]).normalized()
+	var new_upper := (Quaternion(cur_upper, want_upper) * goals[ui]).normalized()
+	new_upper = (goals[_i_chest] * _clamp_to_joint(ui, goals[_i_chest].inverse() * new_upper)).normalized()
+	var pred_lower := (new_upper * (goals[ui].inverse() * goals[li])).normalized()
+	var cur_lower := (pred_lower * hand_loc).normalized()
+	var new_lower := (Quaternion(cur_lower, want_lower) * pred_lower).normalized()
+	new_lower = (new_upper * _clamp_to_joint(li, new_upper.inverse() * new_lower)).normalized()
+	goals[ui] = new_upper if weight >= 0.99 else goals[ui].slerp(new_upper, weight)
+	goals[li] = new_lower if weight >= 0.99 else goals[li].slerp(new_lower, weight)
+	_dirty_mask |= (1 << ui) | (1 << li)
+	if k1j_active:
+		_k1j_arm_mask |= (1 << ui) | (1 << li)
 
 
 func _apply_step_leg_ik(side: int, target_pos: Vector3, facing: Basis, weight: float) -> void:

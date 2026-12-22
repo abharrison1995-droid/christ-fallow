@@ -41,7 +41,7 @@ const FRAMES := {
 		"two_hand_speed_mult": 1.0,
 		"thrust_speed_mult": 1.12,
 		"thrust_depth_m": 0.22,
-		"min_speed": 1.2,
+		"min_speed": 2.2,
 		"brisk_momentum": 3.4,
 		"heavy_momentum": 6.4,
 		"full_momentum": 9.6,

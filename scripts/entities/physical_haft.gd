@@ -168,7 +168,7 @@ func sample(b, basis: Basis, spec: Dictionary, paired: bool, side: int, purchase
 	# Preserve the pin when the arm reaches full extension.
 	if hand.at_limit:
 		weapon.global_position += hand.body.global_position - grip()
-		weapon.linear_velocity += hand.body.linear_velocity - hand.incident
+		weapon.linear_velocity += hand.body.linear_velocity - hand.raw_incident
 	if paired:
 		var chest: RigidBody3D = b.parts[b._i_chest]
 		var shoulder: Vector3 = chest.global_transform * b.anchor_parent[b._i_ua_l]

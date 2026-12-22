@@ -316,7 +316,7 @@ func _verify_wall_passage() -> void:
 	await physics_frame
 	await physics_frame
 	var character := CapsuleShape3D.new()
-	character.radius = 0.36
+	character.radius = 0.27
 	character.height = 1.65
 	var beside := PhysicsShapeQueryParameters3D.new()
 	beside.shape = character
