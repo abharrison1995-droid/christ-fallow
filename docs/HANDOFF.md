@@ -42,12 +42,17 @@ Christ Fallow runs on **Godot 4.8 (`4.8.stable.official.6b1d9928d`)**, Forward+ 
 
 See [V1_QUEUE.md](V1_QUEUE.md) for the live prioritized list and release checklist. In brief:
 
-1. **Physical combat feel & playtest follow-ups:** Owner playtest of the unified `fddf480` build (Option B fists/rig + Active Ragdoll + Iron & Oxblood UI + Controls), weapon feel tuning as needed, and remaining Active Ragdoll polish (sideways folded-leg blend softening, optional asymmetric knee/elbow fall limits).
-2. **Desktop single-frame spike investigation:** Occasional `58–105 ms` max frame spikes in Linux desktop benchmarks remain open.
-3. **Art & lore tracks (as prioritized by owner):** Modular [Character Kit](design/CHARACTER_KIT.md) (C0–C5 proposed), remaining >1,300-triangle legacy buildings ([SETTLEMENT_ASSET_OVERHAUL.md](design/SETTLEMENT_ASSET_OVERHAUL.md)), held creature packs (Cinderjaw), and human-written lore/display names.
-4. **End-of-queue owner playtests & provisional picks:** Confirm or adjust provisional picks in [PLAYTESTS.md](PLAYTESTS.md).
-5. **Job 38 — Music & sound overhaul (last before Solo V1):** [AUDIO_PIPELINE.md](design/AUDIO_PIPELINE.md).
-6. **Windows Forward+ parity & Solo V1 release packaging:** Windows execution pass on the Linux-verified changes + packaged smoke tests.
+1. **Solo V1 feature tracks Q1–Q4 (owner approved, 22 Dec 2026):**
+   - **Q1 — Battle Readability & Enemy Scaling:** Distinct tribe colors/nameplate styles + overhead battle pips; unified enemy `Lv. X` levels and scaling difficulty.
+   - **Q2 — Ranged Debris/Animations & Smarter Combat AI:** Pooled ground projectile debris + smoother slinger/ranged animations; melee dodge-rolls, jump-strikes, and anti-clump flank spacing.
+   - **Q3 — Grand Settlement Arena & Combat Test Sandbox:** Large modular arena (`≤ 1,300` tris main structure) with solid walls/locked gate, Arena Master NPC (`DialogueBox`), non-lethal settlement bouts (tribesmen/mounts/Chieftain; Participate or Spectate), and Combat Test Sandbox accessible from both the Arena Master NPC and the Title / Custom Battle menu.
+   - **Q4 — Pre-Fight Arena Cinematic:** Team lineup pan across both sides with Iron & Oxblood announcements and Chieftain/lead `v2/Emote_WarCry` (reusing `festival_cutscene.gd` patterns).
+2. **Physical combat feel & playtest follow-ups:** Owner playtest of the unified `fddf480` build (Option B fists/rig + Active Ragdoll + Iron & Oxblood UI + Controls), weapon feel tuning as needed, and remaining Active Ragdoll polish (sideways folded-leg blend softening, optional asymmetric knee/elbow fall limits).
+3. **Desktop single-frame spike investigation:** Occasional `58–105 ms` max frame spikes in Linux desktop benchmarks remain open.
+4. **Art & lore tracks (as prioritized by owner):** Modular [Character Kit](design/CHARACTER_KIT.md) (C0–C5 proposed), remaining >1,300-triangle legacy buildings ([SETTLEMENT_ASSET_OVERHAUL.md](design/SETTLEMENT_ASSET_OVERHAUL.md)), held creature packs (Cinderjaw), and human-written lore/display names.
+5. **End-of-queue owner playtests & provisional picks:** Confirm or adjust provisional picks in [PLAYTESTS.md](PLAYTESTS.md).
+6. **Job 38 — Music & sound overhaul (last before Solo V1):** [AUDIO_PIPELINE.md](design/AUDIO_PIPELINE.md).
+7. **Windows Forward+ parity & Solo V1 release packaging:** Windows execution pass on the Linux-verified changes + packaged smoke tests.
 
 ---
 
