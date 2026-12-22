@@ -85,8 +85,9 @@ func _build_controls_tab(tabs: TabContainer) -> void:
 			_refresh_keybind_buttons()
 			_feedback.text = "Press a new key for '%s' (Esc to cancel)..." % caption
 			_tone_feedback(Look.GOLD)
-		)
-		btn.custom_minimum_size = Vector2(126, 30)
+		, &"KeycapBadge")
+		btn.toggle_mode = true
+		btn.custom_minimum_size = Vector2(126, 32)
 		btn.add_theme_font_size_override("font_size", 13)
 		row.add_child(btn)
 		_keybind_buttons[action_key] = btn
@@ -96,7 +97,9 @@ func _refresh_keybind_buttons() -> void:
 	for action_key in _keybind_buttons:
 		var btn: Button = _keybind_buttons[action_key] as Button
 		if is_instance_valid(btn):
-			btn.text = "Press key..." if action_key == _capturing_action else Preferences.keybind_text(str(action_key))
+			var capturing: bool = action_key == _capturing_action
+			btn.set_pressed_no_signal(capturing)
+			btn.text = "Press key..." if capturing else Preferences.keybind_text(str(action_key))
 
 
 func _tab(tabs: TabContainer, caption: String) -> VBoxContainer:

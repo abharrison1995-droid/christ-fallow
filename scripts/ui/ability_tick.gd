@@ -3,10 +3,10 @@ extends Control
 ## or the Hunting Bow's pull with a bone mark at the shortest draw that looses an arrow. It takes no input and
 ## hides itself while it has nothing to show.
 
-const TROUGH := Color(0.106, 0.09, 0.078, 0.28)
-const FILL := Color("b83b28")
-const READY := Color("c89b4b")
-const MARK := Color("1b1714")
+const TROUGH := Color(0.34, 0.286, 0.196, 0.45)
+const FILL := Color("#8C231E")
+const READY := Color("#A88948")
+const MARK := Color("#EFE9DC")
 const HEIGHT := 3.0
 
 ## 0..1 fill share; below zero hides the tick.

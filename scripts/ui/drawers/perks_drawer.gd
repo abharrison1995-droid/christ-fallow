@@ -2,6 +2,7 @@ extends "res://scripts/ui/drawers/feature_drawer.gd"
 
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const FarmingRules = preload("res://scripts/core/farming_rules.gd")
+const LOCK_ICON = preload("res://assets/ui/iron_oxblood/icons_and_motifs/motif_lock_ash.png")
 
 var _branch_filter := "ALL"
 var _prog_sig: Array = []
@@ -132,7 +133,16 @@ func _add_perk_card(parent: Control, f0: Dictionary, perk_id: String, def: Dicti
 	card.add_child(vb)
 
 	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 6)
 	vb.add_child(hdr)
+	if cur_rank < max_rank and not lock_reason.is_empty():
+		var lock_ico := TextureRect.new()
+		lock_ico.texture = LOCK_ICON
+		lock_ico.custom_minimum_size = Vector2(15, 15)
+		lock_ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		lock_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		lock_ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		hdr.add_child(lock_ico)
 	var name_lbl := Look.label(str(def["name"]), &"SectionTitle", 18)
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(name_lbl)

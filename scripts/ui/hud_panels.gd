@@ -14,15 +14,15 @@ const BoneClock = preload("res://scripts/ui/bone_clock.gd")
 const VitalsBar = preload("res://scripts/ui/vitals_bar.gd")
 const AbilityTick = preload("res://scripts/ui/ability_tick.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
-const VITALS_PANEL = preload("res://assets/ui/ochre_hud/vitals_panel_9slice.png")
-const VITALS_HP_FILL = preload("res://assets/ui/ochre_hud/vitals_fill_hp_ochre.png")
-const VITALS_STAMINA_FILL = preload("res://assets/ui/ochre_hud/vitals_fill_stamina_sand.png")
-const VITALS_HP_ICON = preload("res://assets/ui/ochre_hud/icon_vitals_hp_heart.png")
-const VITALS_STAMINA_ICON = preload("res://assets/ui/ochre_hud/icon_vitals_stamina.png")
-## The bottom-centre vitals slab and the bottom-right command slab (Job 36 vitals pack).
+const VITALS_PANEL = preload("res://assets/ui/iron_oxblood/panels_and_frames/panel_subcard_9slice.png")
+const VITALS_HP_FILL = preload("res://assets/ui/iron_oxblood/hud_strips_and_vitals/vitals_fill_hp_oxblood.png")
+const VITALS_STAMINA_FILL = preload("res://assets/ui/iron_oxblood/hud_strips_and_vitals/vitals_fill_stamina_gold.png")
+const VITALS_HP_ICON = preload("res://assets/ui/iron_oxblood/hud_strips_and_vitals/icon_vitals_hp_heart.png")
+const VITALS_STAMINA_ICON = preload("res://assets/ui/iron_oxblood/hud_strips_and_vitals/icon_vitals_stamina_bolt.png")
+## The bottom-centre vitals slab and the bottom-right command slab (Iron & Oxblood tokens).
 const VITALS_WIDTH := 460.0
-const VITALS_BAR_HEIGHT := 24.0
-const VITALS_OPACITY := 0.82
+const VITALS_BAR_HEIGHT := 26.0
+const VITALS_OPACITY := 0.92
 const COMMAND_SLAB_WIDTH := 420.0
 const NAME_MAX_WIDTH := 200.0
 const BOTTOM_MARGIN := 20.0
@@ -73,7 +73,11 @@ static func sync_drawer_links(hud: Control) -> void:
 static func sync_tribe_nav(hud: Control) -> void:
 	if not is_instance_valid(hud._tribe_nav_bar):
 		return
-	var in_tribe: bool = hud.is_tribe_tab(hud._active_tab)
+	var in_bench := false
+	if hud._active_tab == "COLONY":
+		var col_view: Variant = hud._drawer_views.get("COLONY")
+		in_bench = is_instance_valid(col_view) and is_instance_valid(col_view.get("_weapon_bench"))
+	var in_tribe: bool = hud.is_tribe_tab(hud._active_tab) and not in_bench
 	hud._tribe_nav_bar.visible = in_tribe
 	for key in hud._tribe_nav_links:
 		var btn: Button = hud._tribe_nav_links[key] as Button
@@ -271,6 +275,13 @@ static func align_upper_hud(hud: Control) -> void:
 		var stage: Control = hud._drawer_content.find_child("PreviewStage", true, false) as Control if is_instance_valid(hud._drawer_content) else null
 		if stage != null:
 			stage.custom_minimum_size.y = hud._build_stage_height
+	if hud._drawer_panel.get_meta("iron_oxblood_active", false) == true and hud._active_tab == "COLONY":
+		var col_view: Variant = hud._drawer_views.get("COLONY")
+		if is_instance_valid(col_view) and is_instance_valid(col_view.get("_weapon_bench")):
+			preload("res://scripts/ui/iron_oxblood_theme.gd")._fit_iron_slab(hud)
+			if is_instance_valid(hud._inspector_panel) and hud._inspector_panel.visible and hud._inspector_panel.has_method("_fit_panel_bounds"):
+				hud._inspector_panel._fit_panel_bounds()
+			return
 	hud._drawer_panel.offset_left = drawer_left
 	hud._drawer_panel.offset_right = drawer_left + drawer_w
 	hud._drawer_panel.offset_top = drawer_top
@@ -536,7 +547,7 @@ static func build_top_bar(hud: Control) -> void:
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override("separation", 6)
 		pop_grid.add_child(item)
-		var p_tex: Texture2D = Look.icon_texture("res_%s" % key)
+		var p_tex: Texture2D = OchreHud.resource_icon(str(key))
 		if p_tex != null:
 			var p_ico := TextureRect.new()
 			p_ico.texture = p_tex
@@ -1403,7 +1414,7 @@ static func build_raid_panel(hud: Control) -> void:
 	flame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	flame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	alert.add_child(flame)
-	var title: Label = OchreHud.ink_label("RAID INCOMING:", 19, BuildSkin.display_font(true), Look.OCHRE_RED)
+	var title: Label = OchreHud.ink_label("RAID INCOMING:", 19, BuildSkin.display_font(true), Color("#E05347"))
 	alert.add_child(title)
 	hud._raid_banner = OchreHud.ink_label("", 18, Look.body_font())
 	hud._raid_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1596,7 +1607,7 @@ static func update_clock(hud: Control) -> void:
 		elif GameState.is_exhausted:
 			hud._exhaustion_pill.visible = true
 			hud._exhaustion_pill_lbl.text = "EXHAUSTED · Sleep at Hut [%s]" % ikey
-			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Look.OCHRE_RED)
+			hud._exhaustion_pill_lbl.add_theme_color_override("font_color", Look.DANGER)
 		elif GameState.time_of_day >= 20.0 or GameState.time_of_day < 5.0:
 			hud._exhaustion_pill.visible = true
 			hud._exhaustion_pill_lbl.text = "Night · Rest at Hut [%s]" % ikey
@@ -1626,10 +1637,10 @@ static func update_objective_banner(hud: Control, f0: Dictionary) -> void:
 			var mins: int = rem / 60
 			var secs: int = rem % 60
 			hud._grace_label.text = ("Peace Buffer: %d:%02d · waiting" if GameState.is_world_held() else "Peace Buffer: %d:%02d") % [mins, secs]
-			hud._grace_label.add_theme_color_override("font_color", OchreHud.UMBER if rem > 30 else Look.OCHRE_RED)
+			hud._grace_label.add_theme_color_override("font_color", OchreHud.UMBER if rem > 30 else Look.DANGER)
 		else:
 			hud._grace_label.text = "Raiders Active"
-			hud._grace_label.add_theme_color_override("font_color", Look.OCHRE_RED)
+			hud._grace_label.add_theme_color_override("font_color", Look.DANGER)
 
 	if hud._objective_label == null:
 		return

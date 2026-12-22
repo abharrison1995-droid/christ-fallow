@@ -8,27 +8,27 @@ extends Control
 const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
 
 const SKIES := {
-	"day": preload("res://assets/ui/ochre_hud/bone_clock_v4_sky_day.png"),
-	"dusk": preload("res://assets/ui/ochre_hud/bone_clock_v4_sky_dusk.png"),
-	"night": preload("res://assets/ui/ochre_hud/bone_clock_v4_sky_night.png"),
+	"day": preload("res://assets/ui/iron_oxblood/bone_clock_v4/bone_clock_v4_sky_day.png"),
+	"dusk": preload("res://assets/ui/iron_oxblood/bone_clock_v4/bone_clock_v4_sky_dusk.png"),
+	"night": preload("res://assets/ui/iron_oxblood/bone_clock_v4/bone_clock_v4_sky_night.png"),
 }
 const ORBS := {
-	"day": preload("res://assets/ui/ochre_hud/bone_clock_v4_celestial_sun.png"),
-	"dusk": preload("res://assets/ui/ochre_hud/bone_clock_v4_celestial_dusk.png"),
-	"night": preload("res://assets/ui/ochre_hud/bone_clock_v4_celestial_moon.png"),
+	"day": preload("res://assets/ui/iron_oxblood/bone_clock_v4/bone_clock_v4_celestial_sun.png"),
+	"dusk": preload("res://assets/ui/iron_oxblood/bone_clock_v4/bone_clock_v4_celestial_dusk.png"),
+	"night": preload("res://assets/ui/iron_oxblood/bone_clock_v4/bone_clock_v4_celestial_moon.png"),
 }
-const FRAME = preload("res://assets/ui/ochre_hud/bone_clock_v4_frame.png")
+const FRAME = preload("res://assets/ui/iron_oxblood/bone_clock_v4/bone_clock_v4_frame.png")
 
 const SIZE := Vector2(128, 66)
 const ORBIT_CENTER := Vector2(64, 48)
 const ORBIT_RADIUS := 27.0
 const ORB_SIZE := 22.0
-## The middle of the soot sill (rows 96–123 of the 2x frame).
+## The middle of the obsidian sill (rows 96–123 of the 2x frame).
 const SILL_Y := 55.0
 const FADE_SECONDS := 1.5
 const PHASE_NAMES := {"day": "Working Day", "dusk": "Dusk Hearth", "night": "Night"}
-const DIGITS := {"day": Color("faf5eb"), "dusk": Color("faf5eb"), "night": Color("efe6d5")}
-const DOTS := {"day": Color("c89b4b"), "dusk": Color("b83b28"), "night": Color("faf5eb")}
+const DIGITS := {"day": Color("#EFE9DC"), "dusk": Color("#EFE9DC"), "night": Color("#EFE9DC")}
+const DOTS := {"day": Color("#A88948"), "dusk": Color("#B53E36"), "night": Color("#EFE9DC")}
 
 var hour := 7.5
 var phase := "day"

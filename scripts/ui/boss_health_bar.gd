@@ -8,14 +8,14 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
 const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 const VitalsBar = preload("res://scripts/ui/vitals_bar.gd")
-const SLAB = preload("res://assets/ui/ochre_hud/vitals_panel_9slice.png")
-const FILL = preload("res://assets/ui/ochre_hud/vitals_fill_hp_ochre.png")
+const SLAB = preload("res://assets/ui/iron_oxblood/panels_and_frames/panel_subcard_9slice.png")
+const FILL = preload("res://assets/ui/iron_oxblood/hud_strips_and_vitals/vitals_fill_hp_oxblood.png")
 
-const SLAB_OPACITY := 0.9
+const SLAB_OPACITY := 0.94
 const METER_HEIGHT := 16.0
-const NOTCH := Color("faf5eb")
-const NOTCH_SHADOW := Color(0.106, 0.09, 0.078, 0.55)
-const TELL_INK := Color("b83b28")
+const NOTCH := Color("#A88948")
+const NOTCH_SHADOW := Color(0.05, 0.045, 0.04, 0.80)
+const TELL_INK := Color("#B53E36")
 
 var _title: Label
 var _phase: Label

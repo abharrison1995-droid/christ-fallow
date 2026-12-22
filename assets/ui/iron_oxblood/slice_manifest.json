@@ -1,0 +1,660 @@
+{
+  "theme": "Iron & Oxblood (Blend A)",
+  "game": "Christ Fallow",
+  "engine": "Godot 4.8",
+  "source_scale": "2x logical (unless noted)",
+  "assets": {
+    "panel_obsidian_double_brass_9slice": {
+      "file": "sliced_assets/panels_and_frames/panel_obsidian_double_brass_9slice.png",
+      "width": 512,
+      "height": 512,
+      "9slice_margins_px": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "usage": "Main modal & HUD container StyleBoxTexture (pair with finial_top_diamond.png centred on top edge)"
+    },
+    "finial_top_diamond": {
+      "file": "sliced_assets/panels_and_frames/finial_top_diamond.png",
+      "width": 64,
+      "height": 48,
+      "anchor": "center (32,24) placed at top-center of modal panel",
+      "usage": "Subtle sovereign diamond finial on top border"
+    },
+    "panel_subcard_9slice": {
+      "file": "sliced_assets/panels_and_frames/panel_subcard_9slice.png",
+      "width": 256,
+      "height": 256,
+      "9slice_margins_px": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "usage": "Restrained flat tile for Perks, Save slots, and Conquest decision columns"
+    },
+    "frame_portrait_brass_9slice": {
+      "file": "sliced_assets/panels_and_frames/frame_portrait_brass_9slice.png",
+      "width": 256,
+      "height": 256,
+      "9slice_margins_px": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "usage": "Hollow tarnished-brass notched frame for Unit Inspector & Dialogue portraits"
+    },
+    "frame_fresco_title_notched": {
+      "file": "sliced_assets/panels_and_frames/frame_fresco_title_notched.png",
+      "width": 544,
+      "height": 544,
+      "9slice_margins_px": [
+        48,
+        52,
+        48,
+        48
+      ],
+      "usage": "Hollow square frame for Title Screen Option A demonic fresco (place fresco at inset 32px)"
+    },
+    "tooltip_obsidian_9slice": {
+      "file": "sliced_assets/panels_and_frames/tooltip_obsidian_9slice.png",
+      "width": 256,
+      "height": 160,
+      "9slice_margins_px": [
+        14,
+        14,
+        14,
+        14
+      ],
+      "usage": "Floating tooltip & Stockpile popover container"
+    },
+    "btn_primary_oxblood_default": {
+      "file": "sliced_assets/buttons_and_controls/btn_primary_oxblood_default.png",
+      "width": 320,
+      "height": 88,
+      "9slice_margins_px": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "usage": "Blend A primary button (default) \u2014 crisp at 40-47px logical height"
+    },
+    "btn_primary_oxblood_hover": {
+      "file": "sliced_assets/buttons_and_controls/btn_primary_oxblood_hover.png",
+      "width": 320,
+      "height": 88,
+      "9slice_margins_px": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "usage": "Blend A primary button (hover) \u2014 crisp at 40-47px logical height"
+    },
+    "btn_primary_oxblood_pressed": {
+      "file": "sliced_assets/buttons_and_controls/btn_primary_oxblood_pressed.png",
+      "width": 320,
+      "height": 88,
+      "9slice_margins_px": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "usage": "Blend A primary button (pressed) \u2014 crisp at 40-47px logical height"
+    },
+    "btn_primary_oxblood_disabled": {
+      "file": "sliced_assets/buttons_and_controls/btn_primary_oxblood_disabled.png",
+      "width": 320,
+      "height": 88,
+      "9slice_margins_px": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "usage": "Blend A primary button (disabled) \u2014 crisp at 40-47px logical height"
+    },
+    "btn_secondary_iron_default": {
+      "file": "sliced_assets/buttons_and_controls/btn_secondary_iron_default.png",
+      "width": 260,
+      "height": 88,
+      "9slice_margins_px": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "usage": "Secondary dark-iron button (default): Close [Esc], Propose Truce, Assign Role"
+    },
+    "btn_secondary_iron_hover": {
+      "file": "sliced_assets/buttons_and_controls/btn_secondary_iron_hover.png",
+      "width": 260,
+      "height": 88,
+      "9slice_margins_px": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "usage": "Secondary dark-iron button (hover): Close [Esc], Propose Truce, Assign Role"
+    },
+    "btn_secondary_iron_pressed": {
+      "file": "sliced_assets/buttons_and_controls/btn_secondary_iron_pressed.png",
+      "width": 260,
+      "height": 88,
+      "9slice_margins_px": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "usage": "Secondary dark-iron button (pressed): Close [Esc], Propose Truce, Assign Role"
+    },
+    "btn_secondary_iron_disabled": {
+      "file": "sliced_assets/buttons_and_controls/btn_secondary_iron_disabled.png",
+      "width": 260,
+      "height": 88,
+      "9slice_margins_px": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "usage": "Secondary dark-iron button (disabled): Close [Esc], Propose Truce, Assign Role"
+    },
+    "focus_brackets_brass_9slice": {
+      "file": "sliced_assets/buttons_and_controls/focus_brackets_brass_9slice.png",
+      "width": 340,
+      "height": 108,
+      "9slice_margins_px": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "godot_expand_margin_px": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "usage": "Keyboard/gamepad focus StyleBoxTexture overlay"
+    },
+    "dropdown_closed_9slice": {
+      "file": "sliced_assets/buttons_and_controls/dropdown_closed_9slice.png",
+      "width": 360,
+      "height": 80,
+      "9slice_margins_px": [
+        14,
+        10,
+        44,
+        10
+      ],
+      "usage": "OptionButton closed state (right margin protects caret)"
+    },
+    "dropdown_popup_9slice": {
+      "file": "sliced_assets/buttons_and_controls/dropdown_popup_9slice.png",
+      "width": 360,
+      "height": 220,
+      "9slice_margins_px": [
+        14,
+        14,
+        14,
+        14
+      ],
+      "usage": "OptionButton dropdown popup menu panel"
+    },
+    "input_recessed_9slice": {
+      "file": "sliced_assets/buttons_and_controls/input_recessed_9slice.png",
+      "width": 360,
+      "height": 80,
+      "9slice_margins_px": [
+        14,
+        12,
+        14,
+        12
+      ],
+      "usage": "LineEdit text field (Chieftain Name, Tribe Name)"
+    },
+    "stepper_minus": {
+      "file": "sliced_assets/buttons_and_controls/stepper_minus.png",
+      "width": 76,
+      "height": 76,
+      "usage": "Workforce stepper decrement button"
+    },
+    "stepper_plus": {
+      "file": "sliced_assets/buttons_and_controls/stepper_plus.png",
+      "width": 76,
+      "height": 76,
+      "usage": "Workforce stepper increment button"
+    },
+    "stepper_counter_9slice": {
+      "file": "sliced_assets/buttons_and_controls/stepper_counter_9slice.png",
+      "width": 104,
+      "height": 76,
+      "9slice_margins_px": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "usage": "Workforce stepper numeric readout box"
+    },
+    "toggle_on_oxblood": {
+      "file": "sliced_assets/buttons_and_controls/toggle_on_oxblood.png",
+      "width": 124,
+      "height": 60,
+      "usage": "CheckButton toggle (On)"
+    },
+    "toggle_off_iron": {
+      "file": "sliced_assets/buttons_and_controls/toggle_off_iron.png",
+      "width": 124,
+      "height": 60,
+      "usage": "CheckButton toggle (Off)"
+    },
+    "slider_track_9slice": {
+      "file": "sliced_assets/buttons_and_controls/slider_track_9slice.png",
+      "width": 320,
+      "height": 24,
+      "9slice_margins_px": [
+        8,
+        6,
+        8,
+        6
+      ],
+      "usage": "HSlider recessed track"
+    },
+    "slider_fill_gold_9slice": {
+      "file": "sliced_assets/buttons_and_controls/slider_fill_gold_9slice.png",
+      "width": 160,
+      "height": 16,
+      "9slice_margins_px": [
+        6,
+        4,
+        6,
+        4
+      ],
+      "usage": "HSlider active antique-gold fill"
+    },
+    "slider_thumb_brass_disc": {
+      "file": "sliced_assets/buttons_and_controls/slider_thumb_brass_disc.png",
+      "width": 44,
+      "height": 44,
+      "usage": "HSlider honed circular brass disc thumb"
+    },
+    "chip_filter_default_9slice": {
+      "file": "sliced_assets/buttons_and_controls/chip_filter_default_9slice.png",
+      "width": 160,
+      "height": 64,
+      "9slice_margins_px": [
+        12,
+        10,
+        12,
+        10
+      ],
+      "usage": "Filter chip (Default)"
+    },
+    "chip_filter_active_9slice": {
+      "file": "sliced_assets/buttons_and_controls/chip_filter_active_9slice.png",
+      "width": 160,
+      "height": 64,
+      "9slice_margins_px": [
+        12,
+        10,
+        12,
+        10
+      ],
+      "usage": "Filter chip (Selected / Active)"
+    },
+    "tab_active_underline_gold": {
+      "file": "sliced_assets/buttons_and_controls/tab_active_underline_gold.png",
+      "width": 200,
+      "height": 10,
+      "9slice_margins_px": [
+        8,
+        2,
+        8,
+        2
+      ],
+      "usage": "Borderless tab bar active indicator (Colony / Perks / Settings)"
+    },
+    "keycap_iron_9slice": {
+      "file": "sliced_assets/buttons_and_controls/keycap_iron_9slice.png",
+      "width": 64,
+      "height": 64,
+      "9slice_margins_px": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "usage": "Dark iron hotkey cap ([F1]-[F5], [B], [C], [E])"
+    },
+    "keycap_brass_active_9slice": {
+      "file": "sliced_assets/buttons_and_controls/keycap_brass_active_9slice.png",
+      "width": 64,
+      "height": 64,
+      "9slice_margins_px": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "usage": "Active/highlighted hotkey cap"
+    },
+    "scrollbar_track_v_9slice": {
+      "file": "sliced_assets/buttons_and_controls/scrollbar_track_v_9slice.png",
+      "width": 24,
+      "height": 240,
+      "9slice_margins_px": [
+        6,
+        12,
+        6,
+        12
+      ],
+      "usage": "VScrollBar recessed dark-iron track"
+    },
+    "scrollbar_thumb_brass_9slice": {
+      "file": "sliced_assets/buttons_and_controls/scrollbar_thumb_brass_9slice.png",
+      "width": 18,
+      "height": 120,
+      "9slice_margins_px": [
+        4,
+        10,
+        4,
+        10
+      ],
+      "usage": "VScrollBar tarnished-brass thumb (Default)"
+    },
+    "scrollbar_thumb_gold_hover_9slice": {
+      "file": "sliced_assets/buttons_and_controls/scrollbar_thumb_gold_hover_9slice.png",
+      "width": 18,
+      "height": 120,
+      "9slice_margins_px": [
+        4,
+        10,
+        4,
+        10
+      ],
+      "usage": "VScrollBar antique-gold thumb (Hover/Grabbed)"
+    },
+    "strip_urgent_raid_9slice": {
+      "file": "sliced_assets/hud_strips_and_vitals/strip_urgent_raid_9slice.png",
+      "width": 640,
+      "height": 76,
+      "9slice_margins_px": [
+        24,
+        12,
+        16,
+        12
+      ],
+      "usage": "Top-centre URGENT / RAID INCOMING strip"
+    },
+    "strip_calm_objective_9slice": {
+      "file": "sliced_assets/hud_strips_and_vitals/strip_calm_objective_9slice.png",
+      "width": 640,
+      "height": 76,
+      "9slice_margins_px": [
+        24,
+        12,
+        16,
+        12
+      ],
+      "usage": "Top-centre calm OBJECTIVE strip"
+    },
+    "strip_resource_bar_v3_9slice": {
+      "file": "sliced_assets/hud_strips_and_vitals/strip_resource_bar_v3_9slice.png",
+      "width": 720,
+      "height": 76,
+      "9slice_margins_px": [
+        16,
+        12,
+        16,
+        12
+      ],
+      "usage": "Top-right resource bar (icons + counts + Date/Weather, NO clock time, NO Faith)"
+    },
+    "strip_world_status_v3_9slice": {
+      "file": "sliced_assets/hud_strips_and_vitals/strip_world_status_v3_9slice.png",
+      "width": 520,
+      "height": 72,
+      "9slice_margins_px": [
+        16,
+        12,
+        16,
+        12
+      ],
+      "usage": "Top-right second strip (Pop, Lv, Armory, Pause [P])"
+    },
+    "vitals_bar_trough_9slice": {
+      "file": "sliced_assets/hud_strips_and_vitals/vitals_bar_trough_9slice.png",
+      "width": 512,
+      "height": 64,
+      "9slice_margins_px": [
+        12,
+        10,
+        12,
+        10
+      ],
+      "usage": "Centre-bottom prominent HP / Stamina bar trough"
+    },
+    "vitals_fill_hp_oxblood": {
+      "file": "sliced_assets/hud_strips_and_vitals/vitals_fill_hp_oxblood.png",
+      "width": 500,
+      "height": 52,
+      "9slice_margins_px": [
+        8,
+        6,
+        8,
+        6
+      ],
+      "usage": "HP progress fill (#8C231E)"
+    },
+    "vitals_fill_hp_low": {
+      "file": "sliced_assets/hud_strips_and_vitals/vitals_fill_hp_low.png",
+      "width": 500,
+      "height": 52,
+      "9slice_margins_px": [
+        8,
+        6,
+        8,
+        6
+      ],
+      "usage": "Critical HP (<25%) fill"
+    },
+    "vitals_fill_stamina_gold": {
+      "file": "sliced_assets/hud_strips_and_vitals/vitals_fill_stamina_gold.png",
+      "width": 500,
+      "height": 52,
+      "9slice_margins_px": [
+        8,
+        6,
+        8,
+        6
+      ],
+      "usage": "Stamina & XP progress fill (#A88948)"
+    },
+    "vitals_fill_ghost_ash": {
+      "file": "sliced_assets/hud_strips_and_vitals/vitals_fill_ghost_ash.png",
+      "width": 500,
+      "height": 52,
+      "9slice_margins_px": [
+        8,
+        6,
+        8,
+        6
+      ],
+      "usage": "Trailing damage ghost fill (0.35s tween)"
+    },
+    "icon_vitals_hp_heart": {
+      "file": "sliced_assets/hud_strips_and_vitals/icon_vitals_hp_heart.png",
+      "width": 64,
+      "height": 64,
+      "usage": "HP glyph inside centre-bottom bar"
+    },
+    "icon_vitals_stamina_bolt": {
+      "file": "sliced_assets/hud_strips_and_vitals/icon_vitals_stamina_bolt.png",
+      "width": 64,
+      "height": 64,
+      "usage": "Stamina glyph inside centre-bottom bar"
+    },
+    "compass_bezel_iron_brass": {
+      "file": "sliced_assets/hud_strips_and_vitals/compass_bezel_iron_brass.png",
+      "width": 384,
+      "height": 384,
+      "usage": "Hollow circular ironstone & tarnished-brass radar compass bezel (transparent centre)"
+    },
+    "bone_clock_v4_sky_day": {
+      "file": "sliced_assets/bone_clock_v4/bone_clock_v4_sky_day.png",
+      "width": 256,
+      "height": 132,
+      "layer": 0,
+      "visible": "working_day (06:00-18:00)"
+    },
+    "bone_clock_v4_sky_dusk": {
+      "file": "sliced_assets/bone_clock_v4/bone_clock_v4_sky_dusk.png",
+      "width": 256,
+      "height": 132,
+      "layer": 0,
+      "visible": "dusk_hearth (18:00-21:00)"
+    },
+    "bone_clock_v4_sky_night": {
+      "file": "sliced_assets/bone_clock_v4/bone_clock_v4_sky_night.png",
+      "width": 256,
+      "height": 132,
+      "layer": 0,
+      "visible": "night (21:00-06:00)"
+    },
+    "bone_clock_v4_celestial_sun": {
+      "file": "sliced_assets/bone_clock_v4/bone_clock_v4_celestial_sun.png",
+      "width": 44,
+      "height": 44,
+      "anchor": "center (22,22)",
+      "layer": 1,
+      "visible": "working_day"
+    },
+    "bone_clock_v4_celestial_dusk": {
+      "file": "sliced_assets/bone_clock_v4/bone_clock_v4_celestial_dusk.png",
+      "width": 44,
+      "height": 44,
+      "anchor": "center (22,22)",
+      "layer": 1,
+      "visible": "dusk_hearth"
+    },
+    "bone_clock_v4_celestial_moon": {
+      "file": "sliced_assets/bone_clock_v4/bone_clock_v4_celestial_moon.png",
+      "width": 44,
+      "height": 44,
+      "anchor": "center (22,22)",
+      "layer": 1,
+      "visible": "night"
+    },
+    "bone_clock_v4_frame": {
+      "file": "sliced_assets/bone_clock_v4/bone_clock_v4_frame.png",
+      "width": 256,
+      "height": 132,
+      "layer": 2,
+      "orbit_center_2x_px": [
+        128,
+        96
+      ],
+      "orbit_radius_2x_px": 54,
+      "usage": "Foreground obsidian arch + tarnished-brass hairline + sill"
+    },
+    "icon_res_wood": {
+      "file": "sliced_assets/icons_and_motifs/icon_res_wood.png",
+      "width": 288,
+      "height": 278,
+      "usage": "Top-right resource bar icon: Wood"
+    },
+    "icon_res_stone": {
+      "file": "sliced_assets/icons_and_motifs/icon_res_stone.png",
+      "width": 259,
+      "height": 267,
+      "usage": "Top-right resource bar icon: Stone"
+    },
+    "icon_res_flint": {
+      "file": "sliced_assets/icons_and_motifs/icon_res_flint.png",
+      "width": 189,
+      "height": 298,
+      "usage": "Top-right resource bar icon: Flint"
+    },
+    "icon_res_bone": {
+      "file": "sliced_assets/icons_and_motifs/icon_res_bone.png",
+      "width": 286,
+      "height": 283,
+      "usage": "Top-right resource bar icon: Bone"
+    },
+    "icon_res_meat": {
+      "file": "sliced_assets/icons_and_motifs/icon_res_meat.png",
+      "width": 287,
+      "height": 266,
+      "usage": "Top-right resource bar icon: Meat"
+    },
+    "icon_res_hide": {
+      "file": "sliced_assets/icons_and_motifs/icon_res_hide.png",
+      "width": 266,
+      "height": 300,
+      "usage": "Top-right resource bar icon: Hide"
+    },
+    "icon_res_berries": {
+      "file": "sliced_assets/icons_and_motifs/icon_res_berries.png",
+      "width": 269,
+      "height": 272,
+      "usage": "Top-right resource bar icon: Berries"
+    },
+    "motif_tally_five_bone": {
+      "file": "sliced_assets/icons_and_motifs/motif_tally_five_bone.png",
+      "width": 298,
+      "height": 226,
+      "usage": "Five-stroke brand tally mark (bone)"
+    },
+    "motif_tally_five_brass": {
+      "file": "sliced_assets/icons_and_motifs/motif_tally_five_brass.png",
+      "width": 298,
+      "height": 226,
+      "usage": "Five-stroke brand tally mark (brass)"
+    },
+    "motif_diamond_brass": {
+      "file": "sliced_assets/icons_and_motifs/motif_diamond_brass.png",
+      "width": 32,
+      "height": 32,
+      "usage": "Active list / shortage / header diamond pip (brass)"
+    },
+    "motif_diamond_oxblood": {
+      "file": "sliced_assets/icons_and_motifs/motif_diamond_oxblood.png",
+      "width": 32,
+      "height": 32,
+      "usage": "Active list / shortage / header diamond pip (oxblood)"
+    },
+    "motif_urgent_flame_oxblood": {
+      "file": "sliced_assets/icons_and_motifs/motif_urgent_flame_oxblood.png",
+      "width": 249,
+      "height": 318,
+      "usage": "Urgent RAID strip flame motif"
+    },
+    "motif_lock_ash": {
+      "file": "sliced_assets/icons_and_motifs/motif_lock_ash.png",
+      "width": 64,
+      "height": 64,
+      "usage": "Locked perk tile glyph"
+    },
+    "accent_divider_brass_diamond": {
+      "file": "sliced_assets/icons_and_motifs/accent_divider_brass_diamond.png",
+      "width": 640,
+      "height": 24,
+      "usage": "Modal & Title header hairline brass rule with centred diamond pip"
+    },
+    "accent_preview_ring_brass": {
+      "file": "sliced_assets/icons_and_motifs/accent_preview_ring_brass.png",
+      "width": 480,
+      "height": 160,
+      "usage": "Subtle elliptical floor ring beneath unboxed 3D building & character previews"
+    }
+  }
+}

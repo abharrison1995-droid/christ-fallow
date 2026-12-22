@@ -20,7 +20,7 @@ const RIG_LIFT := 0.22
 const TALL_RIG_ZOOM := 1.08
 const TALL_RIG_LIFT := 0.12
 const SWATCH_SIZE := 14
-const RING = preload("res://assets/ui/ochre_build/accent_ritual_ring_dotted.png")
+const RING = preload("res://assets/ui/iron_oxblood/icons_and_motifs/accent_preview_ring_brass.png")
 
 var _lineage: int = GameData.Lineage.CRAG_BORN
 var _body: String = ChieftainProfile.DEFAULT_BODY
@@ -124,10 +124,10 @@ func _ready() -> void:
 	_preview = MeshPreview.new()
 	showcase.add_child(_preview)
 	_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_name_label = Look.label("", &"SectionTitle")
+	_name_label = Look.label("", &"ItemHeading")
 	detail.add_child(_name_label)
 	_look_label = Look.label("", &"QuietLabel")
-	_look_label.add_theme_color_override("font_color", Look.OCHRE_RUST)
+	_look_label.add_theme_color_override("font_color", Look.GOLD_INK)
 	detail.add_child(_look_label)
 	_description = Look.label("", &"", 16)
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

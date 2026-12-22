@@ -6,12 +6,12 @@ extends Range
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
 
-const TROUGH = preload("res://assets/ui/ochre_hud/vitals_bar_trough_9slice.png")
-const GHOST = preload("res://assets/ui/ochre_hud/vitals_fill_ghost_umber.png")
-const LOW_FILL = preload("res://assets/ui/ochre_hud/vitals_fill_hp_low.png")
-const CRITICAL := Color("cf4a34")
-const TEXT := Color("faf5eb")
-const OUTLINE := Color(0.106, 0.09, 0.078, 0.62)
+const TROUGH = preload("res://assets/ui/iron_oxblood/hud_strips_and_vitals/vitals_bar_trough_9slice.png")
+const GHOST = preload("res://assets/ui/iron_oxblood/hud_strips_and_vitals/vitals_fill_ghost_ash.png")
+const LOW_FILL = preload("res://assets/ui/iron_oxblood/hud_strips_and_vitals/vitals_fill_hp_low.png")
+const CRITICAL := Color("#B53E36")
+const TEXT := Color("#EFE9DC")
+const OUTLINE := Color(0.05, 0.045, 0.04, 0.85)
 const GHOST_DELAY := 0.15
 const GHOST_SECONDS := 0.35
 const PULSE_HZ := 1.6

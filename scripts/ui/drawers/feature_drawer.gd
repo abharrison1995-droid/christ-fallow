@@ -26,7 +26,8 @@ func refresh() -> void:
 		remove_child(child)
 		child.queue_free()
 	build_content()
-	ink_flat_buttons(self)
+	if get_meta("iron_oxblood", false) != true:
+		ink_flat_buttons(self)
 	if scroll_host != null:
 		scroll_host.set_deferred("scroll_vertical", scroll_position)
 	if not restore:
@@ -58,11 +59,11 @@ func _card(parent: Control, edge: Color = Look.EDGE) -> PanelContainer:
 	return card
 
 
-## Flat buttons draw no face, so on the slab they take ink rather than the soot buttons' bone text.
+## Flat buttons draw no face, so on the obsidian slab they take bone text and antique-gold hover.
 static func ink_flat_buttons(root: Node) -> void:
 	for button: Button in root.find_children("*", "Button", true, false):
 		if not button.flat:
 			continue
 		for slot in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 			if not button.has_theme_color_override(slot):
-				button.add_theme_color_override(slot, Look.SLAB_INK if slot == "font_color" else Look.OCHRE_RED)
+				button.add_theme_color_override(slot, Look.BONE if slot == "font_color" else Look.GOLD_INK)

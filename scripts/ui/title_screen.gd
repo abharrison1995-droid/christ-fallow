@@ -9,7 +9,9 @@ const Embers = preload("res://scripts/ui/title_embers.gd")
 const CampaignSession = preload("res://scripts/systems/campaign_session.gd")
 const Builder = preload("res://scripts/ui/battle_builder.gd")
 const CustomBattleSession = preload("res://scripts/systems/custom_battle_session.gd")
-const ART := "res://assets/ui/title_mammoth.png"
+const IronTheme = preload("res://scripts/ui/iron_oxblood_theme.gd")
+const ART := "res://assets/ui/iron_oxblood/title_art/title_fresco_option_a_1024.jpg"
+const FRESCO_FRAME = preload("res://assets/ui/iron_oxblood/panels_and_frames/frame_fresco_title_notched.png")
 
 var _title: Control
 var _body: HBoxContainer
@@ -128,13 +130,13 @@ func _build_title() -> void:
 	add_child(_title)
 
 	var backdrop := ColorRect.new()
-	backdrop.color = Look.LEDGER_BG
+	backdrop.color = Color("#121110")
 	_fill(backdrop)
 
 	var vignette := TextureRect.new()
 	var grad := Gradient.new()
 	grad.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
-	grad.colors = PackedColorArray([Color(0.96, 0.92, 0.84, 0.45), Color(0.89, 0.835, 0.73, 0.0), Color(0.45, 0.35, 0.24, 0.22)])
+	grad.colors = PackedColorArray([Color(0.16, 0.13, 0.10, 0.30), Color(0.08, 0.075, 0.07, 0.0), Color(0.02, 0.018, 0.016, 0.65)])
 	var vignette_tex := GradientTexture2D.new()
 	vignette_tex.gradient = grad
 	vignette_tex.fill = GradientTexture2D.FILL_RADIAL
@@ -146,8 +148,23 @@ func _build_title() -> void:
 	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_fill(vignette)
 
+	# Full-screen tarnished brass double-hairline perimeter matching 01_title_screen_fresco_option_a.jpg.
+	var perimeter := PanelContainer.new()
+	perimeter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	perimeter.offset_left = 18.0
+	perimeter.offset_top = 18.0
+	perimeter.offset_right = -18.0
+	perimeter.offset_bottom = -18.0
+	perimeter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var perim_sb := StyleBoxFlat.new()
+	perim_sb.draw_center = false
+	perim_sb.border_color = Color(IronTheme.BRASS, 0.48)
+	perim_sb.set_border_width_all(1)
+	perimeter.add_theme_stylebox_override("panel", perim_sb)
+	_title.add_child(perimeter)
+
 	var embers := Embers.new()
-	embers.modulate = Color(0.75, 0.45, 0.18, 0.35)
+	embers.modulate = Color(0.82, 0.42, 0.16, 0.42)
 	_fill(embers)
 
 	_body = HBoxContainer.new()
@@ -180,8 +197,8 @@ func _build_title() -> void:
 	emblem.custom_minimum_size = Vector2(36, 30)
 	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	emblem_row.add_child(emblem)
-	var subtitle := Look.label("STONE AGE TRIBAL CHRONICLE", &"QuietLabel", 15)
-	subtitle.add_theme_color_override("font_color", Look.SLAB_INK)
+	var subtitle := Look.label("STONE AGE TRIBAL CHRONICLE", &"QuietLabel", 14)
+	subtitle.add_theme_color_override("font_color", IronTheme.ASH)
 	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	emblem_row.add_child(subtitle)
 
@@ -191,8 +208,8 @@ func _build_title() -> void:
 	_stack.add_child(crest_gap)
 
 	var logo := Look.label("CHRIST\nFALLOW", &"DisplayTitle", 72)
-	logo.add_theme_constant_override("line_spacing", -14)
-	logo.add_theme_color_override("font_color", Look.SLAB_INK)
+	logo.add_theme_constant_override("line_spacing", -12)
+	logo.add_theme_color_override("font_color", IronTheme.BONE)
 	_stack.add_child(logo)
 
 	var rule_gap := Control.new()
@@ -200,8 +217,11 @@ func _build_title() -> void:
 	rule_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(rule_gap)
 
-	var rule := OchreStroke.new()
-	rule.custom_minimum_size = Vector2(300, 8)
+	var rule := TextureRect.new()
+	rule.texture = IronTheme.texture("accent_divider_brass_diamond")
+	rule.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rule.stretch_mode = TextureRect.STRETCH_SCALE
+	rule.custom_minimum_size = Vector2(360, 14)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stack.add_child(rule)
@@ -240,32 +260,44 @@ func _build_title() -> void:
 	_body.add_child(right_col)
 
 	var aspect := AspectRatioContainer.new()
-	aspect.ratio = 7.0 / 6.0
+	aspect.ratio = 1.0
 	aspect.stretch_mode = AspectRatioContainer.STRETCH_FIT
 	aspect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	aspect.offset_left = 10.0
-	aspect.offset_top = 18.0
+	aspect.offset_top = 14.0
 	aspect.offset_right = -10.0
-	aspect.offset_bottom = -18.0
+	aspect.offset_bottom = -14.0
 	aspect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right_col.add_child(aspect)
 
-	var mat := FrescoFrame.new()
-	mat.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aspect.add_child(mat)
+	var fresco_box := Control.new()
+	fresco_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aspect.add_child(fresco_box)
 
-	var well := PanelContainer.new()
-	well.add_theme_stylebox_override("panel", Look.panel(Color("d6c3a0"), Color(0.13, 0.094, 0.07, 0.0), 0, 0))
-	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mat.add_child(well)
+	var art_margin := MarginContainer.new()
+	art_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "top", "right", "bottom"]:
+		art_margin.add_theme_constant_override("margin_" + side, 22)
+	art_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fresco_box.add_child(art_margin)
 
 	var art := TextureRect.new()
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if ResourceLoader.exists(ART):
 		art.texture = load(ART)
-	well.add_child(art)
+	art_margin.add_child(art)
+
+	var notched := NinePatchRect.new()
+	notched.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	notched.texture = FRESCO_FRAME
+	notched.patch_margin_left = 48
+	notched.patch_margin_top = 52
+	notched.patch_margin_right = 48
+	notched.patch_margin_bottom = 48
+	notched.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fresco_box.add_child(notched)
 
 
 func _fill(control: Control) -> void:
@@ -280,28 +312,30 @@ func _menu_button(caption: String, action: Callable, parent: VBoxContainer, styl
 	result.custom_minimum_size = Vector2(480, 54)
 	result.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	result.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	result.add_theme_font_override("font", Look.body_bold_font())
-	result.add_theme_font_size_override("font_size", 22)
+	result.add_theme_font_override("font", IronTheme.display_font(true))
+	result.add_theme_font_size_override("font_size", 20)
 	var plain := StyleBoxEmpty.new()
 	plain.content_margin_left = 22
 	plain.content_margin_right = 22
 	var hover := StyleBoxFlat.new()
-	hover.bg_color = Look.SAND_HOVER
-	hover.content_margin_left = 22
+	hover.bg_color = IronTheme.ROW_LIFT
+	hover.border_color = IronTheme.GOLD
+	hover.border_width_left = 2
+	hover.content_margin_left = 20
 	hover.content_margin_right = 22
-	var brush := BuildSkin.texture_style(BuildSkin.OCHRE_BUTTON, BuildSkin.BUTTON_MARGINS, [22, 6, 22, 6])
-	var brush_hover := BuildSkin.texture_style(BuildSkin.OCHRE_BUTTON_HOVER, BuildSkin.BUTTON_MARGINS, [22, 6, 22, 6])
-	var brush_pressed := BuildSkin.texture_style(BuildSkin.OCHRE_BUTTON_PRESSED, BuildSkin.BUTTON_MARGINS, [22, 6, 22, 6])
+	var brush := IronTheme.slice_style("btn_primary_oxblood_default", [22, 6, 22, 6], 0.5)
+	var brush_hover := IronTheme.slice_style("btn_primary_oxblood_hover", [22, 6, 22, 6], 0.5)
+	var brush_pressed := IronTheme.slice_style("btn_primary_oxblood_pressed", [22, 6, 22, 6], 0.5)
 	var rest := {"normal": brush, "hover": brush_hover, "pressed": brush_pressed, "hover_pressed": brush_pressed} if style == &"PrimaryButton" \
 		else {"normal": plain, "hover": hover, "pressed": hover, "hover_pressed": hover}
 	for state in rest:
 		result.add_theme_stylebox_override(state, rest[state])
 	result.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	result.add_theme_stylebox_override("disabled", plain)
-	var ink: Color = Look.BONE_INK if style == &"PrimaryButton" else Look.SLAB_INK
+	var ink: Color = IronTheme.BONE
 	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		result.add_theme_color_override(state, ink)
-	result.add_theme_color_override("font_disabled_color", Color("9a8f82"))
+		result.add_theme_color_override(state, ink if state == "font_color" else Color.WHITE)
+	result.add_theme_color_override("font_disabled_color", IronTheme.DISABLED_ASH)
 	if style == &"MenuButtonRow":
 		result.focus_entered.connect(func():
 			result.add_theme_stylebox_override("normal", brush)

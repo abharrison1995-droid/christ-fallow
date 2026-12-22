@@ -158,11 +158,11 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
-	# The chrome is Ochre & Bone limestone; the cartography inside the frame keeps its dark field (Job 36).
+	# Iron & Oxblood dark obsidian frame around the cartography viewport.
 	theme = Look.create_ochre()
 
 	var backdrop := ColorRect.new()
-	backdrop.color = Color("e9dfcc")
+	backdrop.color = Color("#141312")
 	backdrop.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -231,7 +231,7 @@ func _ready() -> void:
 	toolbar.add_child(_close_button)
 
 	var map_frame := PanelContainer.new()
-	var frame_style := Look.panel(Color("19241e"), Look.SLAB_INK, 2, 0)
+	var frame_style := Look.panel(Color("#0E0D0C"), Look.EDGE, 2, 0)
 	frame_style.set_border_width_all(2)
 	map_frame.add_theme_stylebox_override("panel", frame_style)
 	map_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL

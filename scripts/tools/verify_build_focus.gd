@@ -1,6 +1,5 @@
 extends "res://scripts/tools/verify_campaign_ui.gd"
 ## Check actual Normal and Large preferences. The campaign UI verifier also covers placement.
-const Harness = preload("res://scripts/tools/verify_harness.gd")
 
 
 func run() -> void:

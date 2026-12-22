@@ -9,9 +9,9 @@ const Gathering = preload("res://scripts/core/gathering_rules.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
-## Ochre & Bone limestone for nameplates and keycaps, with a soot rim.
-const PLATE_STONE := Color("ece3d0")
-const PLATE_RIM := Color("3a2a20")
+## Iron & Oxblood obsidian plates and keycaps with tarnished brass rim.
+const PLATE_STONE := Color("#151413")
+const PLATE_RIM := Color("#8A7248")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const PlayerInteraction = preload("res://scripts/entities/player_interaction.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")

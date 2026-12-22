@@ -137,10 +137,6 @@ func _make_side(parent: HBoxContainer, side: String) -> void:
 	tier.item_selected.connect(_tier_changed.bind(side))
 	tier.size_flags_horizontal = SIZE_EXPAND_FILL
 	tier.custom_minimum_size.y = 38
-	for slot in ["normal", "hover", "pressed", "hover_pressed"]:
-		tier.add_theme_stylebox_override(slot, _trough(slot != "normal"))
-	tier.add_theme_color_override("font_pressed_color", Look.LEDGER_INK)
-	tier.add_theme_color_override("font_hover_pressed_color", Look.LEDGER_INK)
 	actions.add_child(tier)
 	for spec in [["Random Fill", _fill.bind(side, false)], ["Reroll", _fill.bind(side, true)], ["Clear", _clear.bind(side)]]:
 		var button := Look.button(spec[0], spec[1], &"SootButton")
@@ -205,24 +201,14 @@ func _refresh(side: String) -> void:
 		row.band.add_theme_stylebox_override("panel", _band(n > 0))
 
 
-## A picked unit's row takes the sand wash and the red ochre mark down its left edge; the rest stay bare on the slab.
 static func _band(picked: bool) -> StyleBoxFlat:
 	var style := BuildSkin.row_style(Look.SAND_WASH if picked else Color.TRANSPARENT)
 	style.content_margin_left = 14
 	style.content_margin_top = 1
 	style.content_margin_bottom = 1
 	if picked:
-		style.border_color = Look.OCHRE_RED
-		style.border_width_left = 4
-	return style
-
-
-## The recessed field the pack gives inputs: a deeper sand with a darker top lip.
-static func _trough(lit: bool) -> StyleBoxFlat:
-	var style := Look.panel(Look.SAND_HOVER if lit else Color("e4d8c4"), Color("b9a98f"), 9, 3)
-	style.set_border_width_all(1)
-	style.border_width_top = 2
-	style.content_margin_left = 12
+		style.border_color = Look.GOLD
+		style.border_width_left = 3
 	return style
 
 
@@ -239,8 +225,8 @@ static func _rule() -> TextureRect:
 	rule.texture = BuildSkin.DIVIDER
 	rule.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rule.stretch_mode = TextureRect.STRETCH_SCALE
-	rule.custom_minimum_size.y = 5
-	rule.modulate = Color(1, 1, 1, 0.42)
+	rule.custom_minimum_size.y = 14
+	rule.modulate = Color(1, 1, 1, 0.9)
 	rule.mouse_filter = MOUSE_FILTER_IGNORE
 	return rule
 

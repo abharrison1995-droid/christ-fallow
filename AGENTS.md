@@ -87,8 +87,8 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 ### UI (`ui/`)
 
-- `hud_controller.gd` · `hud_panels.gd` · `boss_health_bar.gd` · `ui/world_prompts_overlay.gd` — HUD input, panels, guide, encounter health and phase display, world-input blocking, and crisp 2D projected world nameplates + floating Interact keycap (layer 2, above PSX and below `UILayer` layer 3).
-- `campaign_overlays.gd` · `fallow_theme.gd` · `ochre_hud.gd` · `systems/raid_parley_cutscene.gd` — Pause, conquest, results, the Ochre & Bone theme (built in code) and its HUD kit, and raid parley.
+- `hud_controller.gd` · `hud_panels.gd` · `boss_health_bar.gd` · `ui/world_prompts_overlay.gd` — HUD input, consolidated `[Build B]` + `[Tribe Tab]` rail and unified Tribe Hub, guide, encounter health and phase display, world-input blocking, and crisp 2D projected world nameplates + floating Interact keycap (layer 2, above PSX and below `UILayer` layer 3).
+- `campaign_overlays.gd` · `iron_oxblood_theme.gd` · `fallow_theme.gd` · `ochre_hud.gd` · `systems/raid_parley_cutscene.gd` — Pause, conquest, results, the Iron & Oxblood Godot Theme (68 2× slices + Cinzel/Source Sans 3) and its HUD kit, and raid parley.
 - `ui/drawers/build_drawer.gd` · `ui/drawers/build_skin.gd` · `ui/drawers/colony_drawer.gd` and its `_herds`, `_arena`, `_households` and `_chronicle` sections · `villager_portraits.gd` · `ui/live_portrait.gd` — Drawers; stock portraits and the Chieftain's cached live render.
 - `unit_inspector.gd` · `world_map_overlay.gd` · `minimap_widget.gd` — Unit status, map, fog, Rally and radar.
 
@@ -96,7 +96,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 `scripts/tools/benchmark_campaign_frames.gd --scenario=chieftain-melee --k1j` measures the on-foot physical drive in first person. Use `custom-caps` for the spectator budget.
 
-Verifiers live in `tools/`; `tools/verify_harness.gd` holds their shared static helpers. `tools/verify_opening_cavern.gd` covers New Game through the Campfire, save and reload, Skip and refusing Brok. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
+Verifiers live in `tools/`; `tools/verify_harness.gd` holds their shared static helpers. `tools/verify_controls_and_menu_safety.gd` covers the controls bindings, Preferences v1→v2 migration, unified Tribe Hub navigation, and universal menu stuck-state prevention. `tools/verify_opening_cavern.gd` covers New Game through the Campfire, save and reload, Skip and refusing Brok. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
 
 ## Godot 4.8 & repo engineering conventions
 

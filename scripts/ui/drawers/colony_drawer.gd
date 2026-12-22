@@ -113,21 +113,25 @@ func build_content() -> void:
 	_hire_state = _hire_signature()
 	_arena_state = _arena_signature()
 	_outpost_state = _outpost_signature()
-	var tabs := HBoxContainer.new()
-	self.add_child(tabs)
-	for caption in ["Roster", "Households", "Workforce", "Crafting", "Fields & Herds", "Outposts", "Arena", "Chronicle"]:
-		var sec_name: String = str(caption)
-		var select := Button.new()
-		select.text = sec_name
-		select.toggle_mode = true
-		select.theme_type_variation = &"TabLink"
-		select.button_pressed = _section == sec_name
-		select.pressed.connect(func():
-			select.release_focus()
-			select_section(sec_name)
-		)
-		tag(select, "section:" + sec_name)
-		tabs.add_child(select)
+	var bench_mode: bool = _section == "Crafting" and is_instance_valid(_weapon_bench)
+	set_meta("iron_oxblood", bench_mode)
+	if not bench_mode:
+		preload("res://scripts/ui/iron_oxblood_theme.gd").skin_drawer_host(GameState.hud_controller, false)
+		var tabs := HBoxContainer.new()
+		self.add_child(tabs)
+		for caption in ["Roster", "Households", "Workforce", "Crafting", "Fields & Herds", "Outposts", "Arena", "Chronicle"]:
+			var sec_name: String = str(caption)
+			var select := Button.new()
+			select.text = sec_name
+			select.toggle_mode = true
+			select.theme_type_variation = &"TabLink"
+			select.button_pressed = _section == sec_name
+			select.pressed.connect(func():
+				select.release_focus()
+				select_section(sec_name)
+			)
+			tag(select, "section:" + sec_name)
+			tabs.add_child(select)
 
 	if _tutorial_role_target >= 0 and not is_instance_valid(_weapon_bench):
 		var guide_lbl := Look.label("Guide: Assign a villager to Builder / Crafter (Roster dropdown or Workforce [+]) to construct buildings.", &"QuietLabel", 13)
@@ -180,6 +184,7 @@ func _populate_colony_craft_card(f0: Dictionary) -> void:
 
 	if is_instance_valid(_weapon_bench):
 		Bench.populate(self, f0)
+		return
 
 	# Chieftain Armory remains available below the bench.
 	var armory_panel: PanelContainer = _card(self, Look.GOLD)

@@ -23,15 +23,20 @@ func open(spec: Dictionary) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	content.add_child(row)
+	var pframe := PanelContainer.new()
+	pframe.theme_type_variation = &"PortraitFrame"
+	pframe.custom_minimum_size = Vector2(142, 142)
+	pframe.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(pframe)
 	var portrait := TextureRect.new()
 	portrait.name = "Portrait"
-	portrait.custom_minimum_size = Vector2(128, 128)
+	portrait.custom_minimum_size = Vector2(124, 124)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var speaker: Variant = spec.get("speaker")
 	if speaker is Node and is_instance_valid(speaker):
 		Portraits.set_portrait(portrait, speaker)
-	row.add_child(portrait)
+	pframe.add_child(portrait)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_theme_constant_override("separation", 8)
@@ -53,7 +58,7 @@ func open(spec: Dictionary) -> void:
 		button.disabled = not reason.is_empty()
 		content.add_child(button)
 		if not reason.is_empty():
-			var why := Look.label(reason, &"QuietLabel", 14)
+			var why := Look.label(reason, &"ShortageLabel", 14)
 			why.name = "Reason%d" % (i + 1)
 			why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			content.add_child(why)

@@ -61,11 +61,17 @@ func _ready() -> void:
 	_hdr.add_theme_constant_override("separation", 8)
 	vb.add_child(_hdr)
 
+	var portrait_frame := PanelContainer.new()
+	portrait_frame.theme_type_variation = &"PortraitFrame"
+	portrait_frame.custom_minimum_size = Vector2(56, 56)
+	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_hdr.add_child(portrait_frame)
+
 	_insp_portrait = TextureRect.new()
 	_insp_portrait.custom_minimum_size = Vector2(44, 44)
 	_insp_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_insp_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_hdr.add_child(_insp_portrait)
+	portrait_frame.add_child(_insp_portrait)
 
 	_insp_title = Look.label("Tribesman", &"SectionTitle", 22)
 	_insp_title.add_theme_color_override("font_color", Look.SLAB_INK)
@@ -106,10 +112,10 @@ func _ready() -> void:
 	_insp_hp_bar.custom_minimum_size = Vector2(0, 16)
 	_insp_hp_bar.show_percentage = false
 	var hp_fill := StyleBoxFlat.new()
-	hp_fill.bg_color = Color("b53926")
-	hp_fill.border_color = Color("3a2a20")
+	hp_fill.bg_color = Color("#8C231E")
+	hp_fill.border_color = Color("#574932")
 	hp_fill.set_border_width_all(1)
-	hp_fill.set_corner_radius_all(3)
+	hp_fill.set_corner_radius_all(2)
 	_insp_hp_bar.add_theme_stylebox_override("fill", hp_fill)
 	_body_vb.add_child(_insp_hp_bar)
 
@@ -381,7 +387,7 @@ func update_live_values() -> void:
 	_insp_morale_bar.value = mor
 	var morale_fill := StyleBoxFlat.new()
 	morale_fill.bg_color = Look.OCHRE_RED if mor < 25.0 else (Color("c8984a") if mor < 50.0 else Color("6f8f4a"))
-	morale_fill.border_color = Color("3a2a20")
+	morale_fill.border_color = Color("#574932")
 	morale_fill.set_border_width_all(1)
 	morale_fill.set_corner_radius_all(3)
 	_insp_morale_bar.add_theme_stylebox_override("fill", morale_fill)
@@ -657,7 +663,7 @@ func _fit_panel_bounds() -> void:
 			top_y = maxf(top_y, top_bar.get_rect().end.y + 10.0)
 		var squad_bar: Control = hud.get("_squad_bar") as Control
 		if is_instance_valid(squad_bar) and squad_bar.size.y > 0.0:
-			max_bottom = squad_bar.position.y - 10.0
+			max_bottom = squad_bar.position.y - 18.0
 	max_bottom = maxf(top_y + 140.0, max_bottom)
 	var desired_h: float = _hdr.get_combined_minimum_size().y + _body_vb.get_combined_minimum_size().y + 36.0
 	var next_bottom: float = minf(top_y + desired_h, max_bottom)

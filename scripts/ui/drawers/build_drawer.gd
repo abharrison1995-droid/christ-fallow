@@ -7,7 +7,7 @@ const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const Dressing = preload("res://scripts/core/building_dressing.gd")
 const BuildSkin = preload("res://scripts/ui/drawers/build_skin.gd")
 
-const RING = preload("res://assets/ui/ochre_build/accent_ritual_ring_dotted.png")
+const RING = preload("res://assets/ui/iron_oxblood/icons_and_motifs/accent_preview_ring_brass.png")
 
 const BUILD_GROUPS := {
 	"Settlement": ["CAMPFIRE", "SLEEPING_HUT", "FORAGER_LODGE", "STORAGE_PIT", "CROP_FIELD", "ANIMAL_PEN", "SKY_ROOST", "RIVER_FISH_WEIR", "OUTPOST"],
@@ -96,7 +96,7 @@ func build_content() -> void:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(name_label)
 	_recommended_badge = Look.label("RECOMMENDED", &"QuietLabel", 15)
-	BuildSkin.style_text(_recommended_badge, BuildSkin.display_font(false), 15, Look.OCHRE_RED)
+	BuildSkin.style_text(_recommended_badge, BuildSkin.display_font(false), 15, Look.GOLD_INK)
 	_recommended_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(_recommended_badge)
 
