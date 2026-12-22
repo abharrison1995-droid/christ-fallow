@@ -1,0 +1,13 @@
+[configuration]
+
+entry_symbol = "debug_draw_3d_library_init"
+compatibility_minimum = "4.4.1"
+reloadable = false
+
+[libraries]
+
+; Telemetry-free official 1.7.3 runtime-enabled builds.
+; Kept behind addons/debug_draw_3d/.gdignore and excluded from export_presets.cfg;
+; loaded on demand by scripts/debug/debug_draw_adapter.gd only when --combat-debug is passed.
+linux.x86_64 = "libs/libdd3d.linux.template_release.x86_64.enabled.so"
+windows.x86_64 = "libs/libdd3d.windows.template_release.x86_64.enabled.dll"

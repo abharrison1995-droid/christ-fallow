@@ -1,5 +1,5 @@
 # Interactive tour with isolated application data. Run -Check for an unattended pass.
-param([switch]$Check, [switch]$Faith)
+param([switch]$Check, [switch]$Faith, [switch]$CombatDebug)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 $qa = Join-Path $env:TEMP 'cfo10w30'
@@ -8,6 +8,7 @@ $folder = Join-Path $qa $run
 $flags = @('--play','--k1j')
 if ($Check) { $flags += '--tour-check' }
 if ($Faith) { $flags += '--faith-enabled' }
+if ($CombatDebug) { $flags += '--combat-debug' }
 $oldData = $env:APPDATA
 $oldQA = $env:CHRIST_FALLOW_QA_APPDATA
 try {

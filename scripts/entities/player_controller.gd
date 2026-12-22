@@ -131,6 +131,7 @@ var _auto_travel_idx: int = 0
 var _auto_travel_replan_cd: float = 0.0
 var _auto_travel_nav_rev: int = -1
 var _auto_travel_route_follower: OverhaulRoute = OverhaulRoute.new()
+var _combat_diagnostics: Node = null
 
 
 func _ready() -> void:
@@ -138,6 +139,11 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_pad_connection)
 	get_window().focus_exited.connect(_on_window_focus_exited)
 	get_window().focus_entered.connect(_on_window_focus_entered)
+	if "--combat-debug" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://scripts/debug/combat_diagnostics.gd"):
+		var diag_script: Script = load("res://scripts/debug/combat_diagnostics.gd")
+		if diag_script != null and diag_script.can_instantiate():
+			_combat_diagnostics = diag_script.new()
+			add_child(_combat_diagnostics)
 
 
 func _on_window_focus_exited() -> void:
@@ -336,6 +342,11 @@ func _exit_tree() -> void:
 			_tutorial_beacon.get_parent().remove_child(_tutorial_beacon)
 		_tutorial_beacon.queue_free()
 	_tutorial_beacon = null
+	if is_instance_valid(_combat_diagnostics):
+		if _combat_diagnostics.get_parent() != null:
+			_combat_diagnostics.get_parent().remove_child(_combat_diagnostics)
+		_combat_diagnostics.queue_free()
+	_combat_diagnostics = null
 
 
 func _play_sfx_3d(cue: String, pos: Vector3, pitch_jitter: float = 0.08, volume_db: float = 0.0) -> void:

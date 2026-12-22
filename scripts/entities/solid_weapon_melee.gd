@@ -129,12 +129,18 @@ var grip_slide := 0.0
 var last_landing := ""
 var glance_count := 0
 var last_part := ""
+var last_damage := 0.0
+var last_contact_tick := -1
+var last_drag_tick := -1
 
 
 func reset_metrics() -> void:
 	last_landing = ""
 	glance_count = 0
 	last_part = ""
+	last_damage = 0.0
+	last_contact_tick = -1
+	last_drag_tick = -1
 	last_head_speed = 0.0
 	last_momentum = 0.0
 	last_band = WeaponGeometry.StrengthBand.NONE
@@ -357,6 +363,7 @@ func _reset_stroke(side: int) -> void:
 func drag(relative: Vector2) -> void:
 	if not any_active() or relative.is_zero_approx():
 		return
+	last_drag_tick = Engine.get_physics_frames()
 	separating_grip = false
 	var spec := WeaponGeometry.spec_for(weapon_id)
 	var depth_max := float(spec["thrust_depth_m"])
@@ -813,6 +820,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 			last_stop_point = stop_pt
 			last_stop_normal = stop_n
 			last_penetration_m = 0.0
+			last_contact_tick = Engine.get_physics_frames()
 			c.register_impact("ROCK", clampf(head_speed / 8.0, 0.45, 1.3))
 			c.blade = PackedVector3Array([clamped_grip, stop_pt])
 			p._play_sfx_3d("stone_mine", stop_pt, 0.12, -4.0)
@@ -842,6 +850,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 		last_stop_kind = stop_kind
 		last_stop_point = stop_pt
 		last_stop_normal = surface_n
+		last_contact_tick = Engine.get_physics_frames()
 
 		hand_local[side] = basis.inverse() * (clamped_grip - origin)
 		tip_local[side] = basis.inverse() * (clamped_tip - origin)
@@ -928,6 +937,7 @@ func _step_fist(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 		last_stop_kind = "ROCK"
 		last_stop_point = wall.position
 		last_stop_normal = n
+		last_contact_tick = Engine.get_physics_frames()
 		if not stroke_closed_rock[side] and stroke_speed[side] >= float(spec.min_speed):
 			stroke_closed_rock[side] = true
 			wall_stop_count += 1
@@ -938,6 +948,7 @@ func _step_fist(p, c, side: int, dt: float, level: int, spec: Dictionary) -> voi
 		last_stop_kind = hit.kind
 		last_stop_point = hit.entry
 		last_stop_normal = hit.normal if hit.has("normal") else _estimate_surface_normal(previous, tip, hit.entry, hit.target)
+		last_contact_tick = Engine.get_physics_frames()
 		tip = last_stop_point + last_stop_normal * SURFACE_CLEARANCE
 		fist.stop(tip, last_stop_normal)
 	elif stroke_closed_rock[side] and tip.distance_to(last_stop_point) > 0.18:
@@ -1011,6 +1022,7 @@ func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary, drive:
 		last_stop_kind = "ROCK"
 		last_stop_point = wall.position
 		last_stop_normal = n
+		last_contact_tick = Engine.get_physics_frames()
 		drive.stop(tip, n, maxf(0.0, float(spec.head_radius) + SURFACE_CLEARANCE - n.dot(tip - last_stop_point)))
 		if not stroke_closed_rock[side] and velocity.length() >= float(spec.min_speed):
 			stroke_closed_rock[side] = true
@@ -1022,6 +1034,7 @@ func _step_haft(p, c, side: int, dt: float, level: int, spec: Dictionary, drive:
 		last_stop_kind = hit.kind
 		last_stop_point = hit.entry
 		last_stop_normal = hit.normal if hit.has("normal") else _estimate_surface_normal(previous, tip, hit.entry, hit.target)
+		last_contact_tick = Engine.get_physics_frames()
 		velocity = drive.velocity_at(last_stop_point)
 		var contact := grip + axis * clampf(axis.dot(last_stop_point - grip), 0.0, spec.tip_ahead_m - grip_slide)
 		drive.stop(contact, last_stop_normal, maxf(0.0, SURFACE_CLEARANCE - last_stop_normal.dot(contact - last_stop_point)))
@@ -1476,7 +1489,10 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 				var chip_hit := contact.duplicate()
 				chip_hit["direction"] = (next_tip - prev_tip).normalized() if next_tip.distance_squared_to(prev_tip) > 0.0001 else -leader_u.global_basis.z
 				chip_hit["shield"] = true
+				var chip_hp_before: float = float(target.get("hp")) if "hp" in target else 0.0
 				target.take_damage(c.damage, leader_u, 0, base_def, chip_hit["direction"], int(contact.get("zone", GameData.HitZone.TORSO)), chip_hit)
+				if "hp" in target:
+					last_damage = maxf(0.0, chip_hp_before - float(target.get("hp")))
 				return
 
 	c.weapon = base_def
@@ -1520,6 +1536,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 		CombatVFX.spawn_damage_popup(target, "Glance", Color("9beafa"))
 		glance_count += 1
 		last_stop_kind = "GLANCE"
+		last_damage = 0.0
 		c.damage = 0.0
 		c.register_impact("GLANCE", 0.45)
 		p._play_sfx_3d("guard_block", contact.point, 0.06, -2.0)
@@ -1534,8 +1551,10 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 	var damage := UnitCombatAI.resolve_melee_defense(target, p.leader_unit, c.damage, base_def, heavy)
 	var hit_strength_visual := clampf(0.45 + float(band) * 0.30, 0.45, 1.35)
 	c.register_impact("GUARDED" if damage < c.damage * 0.99 else "HIT", hit_strength_visual)
+	var hp_before: float = float(target.get("hp")) if "hp" in target else 0.0
 	if damage > 0.0:
 		UnitCombatAI.apply_melee_damage(p.leader_unit, target, damage, 0, base_def, heavy, 0.0, hit_info)
+	last_damage = maxf(0.0, hp_before - float(target.get("hp"))) if "hp" in target else damage
 	GameState.notify_combat_audio(14.0)
 
 
