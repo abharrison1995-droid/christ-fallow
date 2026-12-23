@@ -177,10 +177,10 @@ func setup(p_type: String, p_faction_id: int, p_pos: Vector3, p_rot_y: float = 0
 		cyl.height = 2.5
 		col_shape.shape = cyl
 		col_shape.position.y = cyl.height * 0.5
-	col_shape.disabled = _is_walkable_interior()
+	col_shape.disabled = _is_walkable_interior() or building_type == "GRAND_ARENA"
 	add_child(col_shape)
 	_col_shape = col_shape
-	if _is_walkable_interior():
+	if _is_walkable_interior() or building_type == "GRAND_ARENA":
 		physics_reach = -1.0
 	elif building_type == Gate.TYPE:
 		physics_reach = Gate.PIER_OFFSET + Vector2(Gate.PIER_SIZE.x, Gate.PIER_SIZE.z).length() * 0.5
@@ -249,6 +249,23 @@ func _exit_tree() -> void:
 		GameState.spatial_index.unregister_building(self)
 
 
+const GrandArena = preload("res://scripts/systems/grand_arena.gd")
+var ring: RefCounted
+var gates_locked := false
+var arena_master: Node3D
+var ring_body: StaticBody3D
+
+
+func lock_ring(locked: bool) -> void:
+	if ring == null:
+		return
+	gates_locked = locked
+	for side in ["North", "South"]:
+		ring.set_open(side, not locked)
+	if _obstacle_registered:
+		GameState.valley_nav.register_building_obstacle(self, building_type, _nav_footprint_radius())
+
+
 func _rebuild_visual() -> void:
 	if _visual_root != null:
 		remove_child(_visual_root)
@@ -260,6 +277,17 @@ func _rebuild_visual() -> void:
 	var region := Dressing.region_at(layout, global_position)
 	_visual_root = MeshFactory.build_building_stages(building_type, col, not is_constructed, lineage, region)
 	add_child(_visual_root)
+	if building_type == "GRAND_ARENA":
+		_visual_root.position.y = 0.32
+		if is_constructed:
+			ring = GrandArena.new()
+			ring_body = ring.mount(_visual_root.get_node("Stage_Intact"))
+			arena_master = MeshFactory.build_human_mesh(lineage, Data.Gender.MALE, col, false, false, Data.Role.SHAMAN)
+			arena_master.name = "ArenaMaster"
+			_visual_root.get_node("Stage_Intact").add_child(arena_master)
+			arena_master.global_position = GameState.ground_for_overhaul(to_global(Vector3(3,0,21.5)))
+			arena_master.rotation.y = PI
+			lock_ring(false)
 	# Block the footprint first. A prop placed in its own building's footprint would be
 	# dropped and rebuilt by the neighbour refresh in the frame it was made.
 	_sync_nav_registration()
@@ -398,6 +426,9 @@ func _apply_damage_stage() -> void:
 	if s_rubble != null:
 		s_rubble.visible = (damage_stage == 3)
 
+	if is_instance_valid(ring_body):
+		ring_body.collision_layer = 1 if damage_stage == 0 else 0
+		ring_body.collision_mask = ring_body.collision_layer
 	_sync_stage_lights()
 	_sync_crop_visual()
 	_sync_outpost_stock_visual()

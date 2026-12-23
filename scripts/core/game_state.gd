@@ -183,6 +183,7 @@ var psx_jitter_enabled: bool = true
 var _knockback_rng := RandomNumberGenerator.new()
 var _placement_seed_rng := RandomNumberGenerator.new()
 var arena_bout: Dictionary = {}
+var gauntlet_stage := 1
 var arena_cooldown: float = 0.0
 
 
@@ -735,6 +736,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	warhorn_active = false
 	_combat_music_timer = 0.0
 	arena_bout = {}
+	gauntlet_stage = 1
 	arena_cooldown = 0.0
 	_paused_before_conquest = false
 	_guide_refresh_remaining = 0.0
@@ -2178,6 +2180,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		for u in units_container.get_children():
 			if is_instance_valid(u) and not u.is_queued_for_deletion() and not u.get("is_dead") and not ArenaRules.is_opponent(u) and not ShrineRules.is_opponent(u):
 				var u_data: Dictionary = u.serialize()
+				if arena_bout.get("return_points", {}).has(u.unit_id):
+					u_data["pos"] = CampaignSave.pack_position(arena_bout.return_points[u.unit_id])
 				u_data["is_arena_combatant"] = false
 				units_data.append(u_data)
 				if u.faction_id == 0 and u.is_leader:
@@ -2215,6 +2219,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		"version": CampaignSave.VERSION,
 		"valley_layout_id": valley_layout.id,
 		"campaign_seed": campaign_seed,
+		"gauntlet_stage": gauntlet_stage,
 		"day_length_seconds": GameData.DAY_LENGTH_SECONDS,
 		"time_of_day": time_of_day,
 		"day_count": day_count,
@@ -2371,6 +2376,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	_knockback_rng.randomize()
 	campaign_seed = int(parsed.get("campaign_seed", WorldPlacement.LEGACY_SEED))
+	gauntlet_stage = int(parsed.get("gauntlet_stage", 1))
 	shrines.restore(self, parsed.get("shrines"))
 	map_exploration.reset(valley_layout.ground_size, parsed.get("map_exploration", {"enabled": true}))
 	map_alerts.clear()
@@ -2521,6 +2527,7 @@ func end_campaign() -> void:
 	warhorn_active = false
 	_combat_music_timer = 0.0
 	arena_bout = {}
+	gauntlet_stage = 1
 	arena_cooldown = 0.0
 	var sm: Node = _get_sound_manager()
 	if sm != null:

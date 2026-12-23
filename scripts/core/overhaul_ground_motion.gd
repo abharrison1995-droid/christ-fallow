@@ -478,7 +478,7 @@ static func camera_rock_clamp(space: PhysicsDirectSpaceState3D, pivot: Vector3, 
 	return pivot + dir * maxf(CAMERA_MIN_BOOM_M, at.distance_to(pivot) - CAMERA_ROCK_PADDING_M)
 
 
-static func placement_message(nav: Navigation, origin: Vector3, radius: float, yaw: float) -> String:
+static func placement_message(nav: Navigation, origin: Vector3, radius: float, yaw: float, grand_arena := false) -> String:
 	var center := nav.ground(origin)
 	var rings := maxi(1, ceili(radius / 2.0))
 	var slope := tan(deg_to_rad(BUILD_SLOPE_DEGREES))
@@ -486,6 +486,11 @@ static func placement_message(nav: Navigation, origin: Vector3, radius: float, y
 	for z in range(-rings, rings + 1):
 		for x in range(-rings, rings + 1):
 			var sample := center + rotation * Vector3(x * radius / rings, 0.0, z * radius / rings)
+			if grand_arena:
+				if sample.distance_squared_to(center) > radius * radius:
+					continue
+				if absf(nav.ground(sample).y - center.y) > 0.30:
+					return "The Grand Arena needs level ground across the whole ring."
 			var flags := nav.contact_flags(sample)
 			if (flags & (TERRAIN_HAZARDS | Terrain.SHALLOWS)) != 0:
 				return "Choose dry, open ground for this building."

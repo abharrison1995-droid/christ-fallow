@@ -2095,6 +2095,15 @@ const BUILDINGS := {
 		"housing": 0,
 		"radius": 2.2,
 	},
+	"GRAND_ARENA": {
+		"name": "Grand Arena",
+		"desc": "Meet the Arena Master at the south gate for the Gauntlet or a friendly exhibition. Needs 43 m of level, clear ground.",
+		"costs": {"wood": 48, "stone": 60, "bone": 16, "heartwood": 4},
+		"build_time": 20.0,
+		"max_hp": 1040.0,
+		"housing": 0,
+		"radius": 21.5,
+	},
 	"ARENA_PIT": {
 		"name": "Trial Arena",
 		"desc": "Sunken fighting pit where your Chieftain or chosen tribesfolk battle beasts and champions for XP, resources, and masterwork gear. Defeated tribesfolk are knocked out and must recover.",

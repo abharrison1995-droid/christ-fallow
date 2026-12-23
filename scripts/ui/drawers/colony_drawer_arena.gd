@@ -87,6 +87,30 @@ static func _populate_arena_card(drawer: VBoxContainer, _f0: Dictionary) -> void
 		btn_row.add_child(build_btn)
 		return
 
+	var host := ArenaRules.get_arena_building(GameState)
+	if host != null and host.building_type == "GRAND_ARENA":
+		drawer._arena_state = _arena_signature()
+		var panel: PanelContainer = drawer._card(drawer, Look.GOLD)
+		var box := VBoxContainer.new()
+		panel.add_child(box)
+		var active := GameState.is_arena_bout_active()
+		var title: String = GameState.arena_bout.card.name if active else ArenaRules.Grand.gauntlet(GameState.gauntlet_stage).name
+		box.add_child(Look.label("Grand Arena · " + title, &"SectionTitle", 19))
+		var action := Button.new()
+		box.add_child(action)
+		if active:
+			action.text = "Forfeit bout"
+			action.pressed.connect(GameState.forfeit_arena_bout)
+		else:
+			action.text = "Talk to the Arena Master"
+			action.disabled = not ArenaRules.Grand.at_master(host, GameState.get_faction_leader(0))
+			if action.disabled:
+				box.add_child(Look.label("Meet the Arena Master at the tusked red gate.", &"QuietLabel", 14))
+			action.pressed.connect(func():
+				GameState.hud_controller.close_drawer()
+				preload("res://scripts/ui/arena_master.gd").open(host)
+			)
+		return
 	if drawer._arena_mode != ArenaRules.MODE_CHIEFTAIN and drawer._arena_mode != ArenaRules.MODE_EXHIBITION:
 		drawer._arena_mode = ArenaRules.MODE_CHIEFTAIN
 	if not ArenaRules.BOUT_TIERS.has(drawer._arena_tier):
@@ -461,6 +485,8 @@ static func _arena_signature() -> Array:
 	var ldr_ooc: bool = is_instance_valid(leader) and _is_unit_ooc(leader)
 	var sig: Array = [
 		has_arena,
+		GameState.gauntlet_stage,
+		ArenaRules.Grand.at_master(ArenaRules.get_arena_building(GameState), GameState.get_faction_leader(0)),
 		GameState.get_building_lock_reason(0, "ARENA_PIT") if not has_arena else "",
 		status.get("active", false) == true,
 		float(status.get("cooldown", 0.0)) > 0.0,

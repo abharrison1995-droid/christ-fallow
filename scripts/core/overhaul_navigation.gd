@@ -58,6 +58,7 @@ var finish_routes_in_poll := false
 
 ## Large-mount layer, built off the scene thread when it is first requested and then kept.
 var _large: RefCounted
+var _rings := {}
 var _footprints: Dictionary = {} # instance ID -> [building type, radius]
 # Set only on the large layer. It shares the foot layer's live obstacles.
 var _is_large := false
@@ -88,6 +89,7 @@ func clear() -> void:
 	if _large != null:
 		_large.clear()
 	_large = null
+	_rings.clear()
 	_footprints.clear()
 	_foot_terrain = null
 	super.clear()
@@ -127,6 +129,8 @@ func register_building_obstacle(building: Node3D, building_type: String, footpri
 	super(building, building_type, footprint_radius)
 	if not is_ready() or not is_instance_valid(building) or building_type in GameData.WALKABLE_BUILDINGS:
 		return
+	if building_type == "GRAND_ARENA":
+		_rings[building.get_instance_id()] = building
 	_footprints[building.get_instance_id()] = [building_type, footprint_radius]
 	if _large != null:
 		_large.register_building_obstacle(building, building_type, footprint_radius)
@@ -134,6 +138,7 @@ func register_building_obstacle(building: Node3D, building_type: String, footpri
 
 func _release_id(id: int) -> void:
 	super(id)
+	_rings.erase(id)
 	_footprints.erase(id)
 	if _large != null:
 		_large._release_id(id)
@@ -141,6 +146,7 @@ func _release_id(id: int) -> void:
 
 func _clear_buildings() -> void:
 	super()
+	_rings.clear()
 	_footprints.clear()
 	if _large != null:
 		_large._clear_buildings()
@@ -182,7 +188,23 @@ func metrics() -> Dictionary:
 
 
 func ground(point: Vector3) -> Vector3:
-	return _terrain.heightfield.ground(point) if is_ready() else point
+	var result: Vector3 = _terrain.heightfield.ground(point) if is_ready() else point
+	if not _rings.is_empty():
+		for id in _rings:
+			var ring: Node3D = _rings[id]
+			if not is_instance_valid(ring):
+				continue
+			var offset := point - ring.global_position
+			if absf(offset.x) > 22 or absf(offset.z) > 22:
+				continue
+			var local := ring.to_local(point)
+			if Vector2(local.x, local.z).length_squared() <= 16.25 * 16.25:
+				result.y = ring.global_position.y + 0.32
+				break
+			if absf(local.x) < 2.0 and absf(local.z) < 21.5:
+				result.y = lerpf(ring.global_position.y + 0.32, result.y, clampf((absf(local.z)-16.25)/5.25, 0, 1))
+				break
+	return result
 
 
 func ground_ray(origin: Vector3, direction: Vector3, distance: float) -> Variant:

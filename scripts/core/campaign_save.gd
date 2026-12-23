@@ -135,7 +135,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 		"tutorial_ordered": TYPE_BOOL,
 		"builder_tip_shown": TYPE_BOOL, "wildlife": TYPE_ARRAY, "combat_commands": TYPE_DICTIONARY,
 		"seasonal_deposits_collected": TYPE_DICTIONARY, "winter_encounter_year": TYPE_INT,
-		"signature_samples": TYPE_DICTIONARY, "campaign_seed": TYPE_INT, "shrines": TYPE_DICTIONARY,
+		"signature_samples": TYPE_DICTIONARY, "campaign_seed": TYPE_INT, "gauntlet_stage": TYPE_INT, "shrines": TYPE_DICTIONARY,
 		"pending_conquests": TYPE_ARRAY, "player_leader_id": TYPE_INT, "player_controller": TYPE_DICTIONARY,
 		"is_exhausted": TYPE_BOOL, "hours_awake": TYPE_FLOAT, "last_settled_day": TYPE_INT,
 		"daily_report": TYPE_DICTIONARY, "social_relationships": TYPE_DICTIONARY,
@@ -164,6 +164,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if not is_loadable_version(saved_version(save)) or not Layout.has_layout(str(save.get("valley_layout_id", ""))):
 		return {}
 	if save.has("tutorial_harvest_count") and int(save["tutorial_harvest_count"]) < 0:
+		return {}
+	if save.has("gauntlet_stage") and (save.gauntlet_stage < 1 or save.gauntlet_stage > 10):
 		return {}
 	if save.has("campaign_seed") and (int(save["campaign_seed"]) < 0 or int(save["campaign_seed"]) > WorldPlacement.MAX_SEED):
 		return {}

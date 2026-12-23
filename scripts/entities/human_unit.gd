@@ -1423,6 +1423,10 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		FeralRecruitment.provoke_feral(GameState, self, attacker)
 
 	if hp <= 0.0:
+		if is_arena_opponent and has_meta("sparring_double"):
+			# Bout resolution removes the double on the next tick without a corpse.
+			hp = 0.0
+			return
 		# Bone-Tooth is downed (O17 subdue) and flees; he never dies or leaves a corpse, loot or XP.
 		if has_meta("opening_boss"):
 			hp = 1.0

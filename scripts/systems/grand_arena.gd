@@ -1,5 +1,5 @@
 extends RefCounted
-## Intact Q3 shell, mounted explicitly by the fitting scene until placement is approved.
+## Intact Grand Arena collision shell shared by settlement buildings and the fitting scene.
 ## Local +Z is the south gate. The north gate opens onto -Z.
 const SECTORS := 24
 const STEP := TAU / SECTORS

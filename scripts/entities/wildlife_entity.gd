@@ -722,6 +722,9 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 			and attacker is CharacterBody3D and attacker.get("unit_id") != null:
 		_set_aggro_target(attacker)
 
+	if hp <= 0.0 and is_arena_opponent and has_meta("sparring_double"):
+		hp = 0.0
+		return
 	if hp <= 0.0 and Flight.is_airborne(self):
 		hp = 1.0
 		refresh_health_bar()

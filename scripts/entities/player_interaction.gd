@@ -3,6 +3,7 @@ extends RefCounted
 ## captives, feral offers, livestock, the cave prompts and the weapon bench prompt. Stateless; every function takes the
 ## controller as `p`, and the controller keeps the state and the methods verifiers call.
 
+const Master = preload("res://scripts/ui/arena_master.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const ChieftainProfile = preload("res://scripts/core/chieftain_profile.gd")
 const CombatVFX = preload("res://scripts/core/combat_vfx.gd")
@@ -164,7 +165,12 @@ static func get_active_interact_target(p) -> Dictionary:
 			}
 
 	var arena := ArenaRules.get_arena_building(GameState)
-	if is_instance_valid(arena) and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
+	if is_instance_valid(arena) and arena.building_type == "GRAND_ARENA":
+		if not is_build_mode and not GameState.is_arena_bout_active() and ArenaRules.Grand.at_master(arena, leader_unit):
+			return {"id": "master:%d" % arena.get_instance_id(), "target": arena.arena_master,
+				"position": arena.arena_master.global_position + Vector3.UP * 2.2, "verb": "Talk",
+				"label": "Arena Master", "kind": "arena"}
+	elif is_instance_valid(arena) and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
 		return {
 			"id": "arena:%d" % arena.get_instance_id(),
 			"target": arena,
@@ -424,7 +430,11 @@ static func try_interact_or_harvest(p) -> void:
 			update_weapon_bench_prompt(p, null)
 			return
 	var arena := ArenaRules.get_arena_building(GameState)
-	if is_instance_valid(arena) and local and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
+	if is_instance_valid(arena) and arena.building_type == "GRAND_ARENA":
+		if local and not is_build_mode and not GameState.is_arena_bout_active() and ArenaRules.Grand.at_master(arena, leader_unit):
+			Master.open(arena)
+			return
+	elif is_instance_valid(arena) and local and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
 		GameState.hud_controller.open_arena_drawer()
 		return
 	if local and is_instance_valid(GameState.hud_controller):

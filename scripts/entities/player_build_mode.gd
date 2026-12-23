@@ -6,7 +6,7 @@ const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
 ## Share of two footprint radii that must separate buildings; edges may brush without overlapping.
 const FOOTPRINT_SHARE := 0.85
-const MAX_BUILDING_RADIUS := 6.0
+const MAX_BUILDING_RADIUS := 21.5
 ## Walls and gates chain along a line, so they keep the old close spacing between each other.
 const LINE_DEFENCES := ["PALISADE_WALL", "STANDING_STONE_GATE"]
 
@@ -155,7 +155,7 @@ static func blueprint_placement_message(controller: Node) -> String:
 		return "Leave the Obsidian Cache accessible."
 	var nav := GameState.get_overhaul_navigation()
 	if nav != null and not is_weir and controller.blueprint_type != "OUTPOST":
-		var terrain_message := OverhaulMotion.placement_message(nav, point, radius, controller.blueprint_rot_y)
+		var terrain_message := OverhaulMotion.placement_message(nav, point, radius, controller.blueprint_rot_y, controller.blueprint_type == "GRAND_ARENA")
 		if not terrain_message.is_empty():
 			return terrain_message
 	# Footprints may brush at their edges but never stand inside another building of any tribe.
@@ -166,13 +166,13 @@ static func blueprint_placement_message(controller: Node) -> String:
 		var separation := maxf(2.6, (radius + other) * FOOTPRINT_SHARE)
 		if controller.blueprint_type in LINE_DEFENCES and building.building_type in LINE_DEFENCES:
 			separation = 2.6
-		if is_weir or building.building_type == "RIVER_FISH_WEIR":
+		if is_weir or building.building_type == "RIVER_FISH_WEIR" or "GRAND_ARENA" in [controller.blueprint_type, building.building_type]:
 			separation = radius + other
 		var flat := Vector2(point.x - building.global_position.x, point.z - building.global_position.z)
 		if flat.length_squared() < separation * separation:
 			return "Too close to an existing building. Move to open ground."
 	if controller.blueprint_type != "OUTPOST" and GameState.world_node != null:
-		var obstruction: String = GameState.world_node.footprint_obstruction(point, radius * FOOTPRINT_SHARE)
+		var obstruction: String = GameState.world_node.footprint_obstruction(point, radius if controller.blueprint_type == "GRAND_ARENA" else radius * FOOTPRINT_SHARE)
 		if not obstruction.is_empty():
 			return obstruction
 	return ""

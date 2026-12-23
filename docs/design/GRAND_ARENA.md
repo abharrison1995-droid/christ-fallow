@@ -1,5 +1,7 @@
 # Grand Arena · Solo V1
 
+The owner approved the Q3A model. [Q3B gameplay review](../reviews/Q3B_GRAND_ARENA.md) covers promotion and current gameplay. The fitting procedure below remains available for future art revisions.
+
 ## Decisions and review boundaries
 
 The owner approved a fighting floor larger than the previous 24–30 m proposal. The Q3A fitting model uses **32 m of clear diameter** inside a 24-sided ring. The largest outer radius is 21.5 m at the entrance ramps. The two terraces, open sky, opposed tusk portals and covered Arena Master’s gallery keep the centre clear. The first review compares this scale against the Trial Arena with the same adult Crag-Born and camera.

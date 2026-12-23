@@ -95,6 +95,12 @@ func register_building_obstacle(building: Node3D, building_type: String, footpri
 		for z in range(lo.y, hi.y + 1):
 			var c := Vector2i(x, z)
 			var cp: Vector3 = cell_to_world(c)
+			if building_type == "GRAND_ARENA":
+				var local := building.to_local(cp)
+				var distance := Vector2(local.x, local.z).length()
+				if distance >= 15.7 and distance <= r and (_blocks_gates() or absf(local.x) > 1.65 or building.gates_locked):
+					cells.append(c)
+				continue
 			# include cell if its centre is inside the footprint square (always include the centre cell)
 			if (absf(cp.x - p.x) <= r and absf(cp.z - p.z) <= r) or c == center_cell:
 				cells.append(c)

@@ -18,7 +18,7 @@ var _done := false
 ## spec: {"title", "speaker" (a unit for the portrait), "name", "line",
 ##        "replies": [{"text", "action": Callable, "disabled_reason": String}]}
 func open(spec: Dictionary) -> void:
-	setup(str(spec.get("title", "")), Vector2(660, 420))
+	setup(str(spec.get("title", "")), spec.get("bounds", Vector2(660, 420)))
 	name = "DialogueBox"
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
@@ -36,6 +36,8 @@ func open(spec: Dictionary) -> void:
 	var speaker: Variant = spec.get("speaker")
 	if speaker is Node and is_instance_valid(speaker):
 		Portraits.set_portrait(portrait, speaker)
+	elif spec.get("portrait") is Texture2D:
+		portrait.texture = spec.portrait
 	pframe.add_child(portrait)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
