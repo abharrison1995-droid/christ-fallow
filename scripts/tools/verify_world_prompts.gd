@@ -183,6 +183,19 @@ func _verify_camera_behind_and_tiered_visibility() -> void:
 	if animal != null:
 		_check(not _find_nameplate(overlay, animal_id).is_empty(), "Wild animal nameplate appears within close proximity (5 m)")
 
+	if high_tier != null and high_tier_id.begins_with("leader:"):
+		var original := int(high_tier.unit_level)
+		high_tier.unit_level = 9
+		overlay.refresh_now()
+		var plate := _find_nameplate(overlay, high_tier_id)
+		_check(str(plate.get("title", "")).contains("Lv. 9") and plate.get("threat") == true,
+			"Overlevelled rival has a threat-tinted level")
+		state.hud_controller.inspect_unit(high_tier)
+		var inspector: Control = state.hud_controller._inspector_panel
+		_check(inspector.visible and inspector._insp_title.text.contains("Lv. 9"), "Inspector shows the same level")
+		inspector.close()
+		high_tier.unit_level = original
+
 	# Migrated Label3D nodes stay off the 3D render pass (layers == 0)
 	_check(leader._leader_nameplate != null and leader._leader_nameplate.layers == 0,
 		"Leader Label3D backing has layers=0 (not rendered through 3D/PSX pass)")

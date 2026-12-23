@@ -178,7 +178,7 @@ func _draw() -> void:
 				has_arena = true
 			if not _is_on_radar(mp, 12.0):
 				continue
-			var col: Color = GameData.FACTION_COLORS.get(fid, Color.WHITE)
+			var col: Color = GameState.faction_color(fid)
 			match bt:
 				"CAMPFIRE":
 					home_campfire_drawn = true
@@ -232,7 +232,7 @@ func _draw() -> void:
 		var mp: Vector2 = _to_map(camp_pos)
 		if not _is_on_radar(mp, 0.0):
 			continue
-		var col: Color = GameData.FACTION_COLORS.get(fid, Color.WHITE)
+		var col: Color = GameState.faction_color(fid)
 		Cartography.draw_pictogram(self, "rival_camp", mp, 16.0, col)
 		_draw_map_tag(font, mp + Vector2(-12.0, -9.0), str(FACTION_TAGS[fid]), 10, Cartography.INK)
 
@@ -319,7 +319,7 @@ func _draw() -> void:
 						_flush_dots()
 						_draw_threat_ring(mp, pulse, reduced_motion, font)
 			else:
-				var col: Color = GameData.FACTION_COLORS.get(fid, Color.RED)
+				var col: Color = GameState.faction_color(fid)
 				_queue_dot(mp, 3.2 if u.get("is_leader") == true else 2.6, Cartography.INK)
 				_queue_dot(mp, 2.3 if u.get("is_leader") == true else 1.8, col)
 				if u.get("is_raiding") == true and GameState.is_hostile(0, fid):

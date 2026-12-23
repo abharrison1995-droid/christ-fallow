@@ -65,8 +65,8 @@ static func _rebuild_visual(unit: CharacterBody3D) -> void:
 		col = Color(0.95, 0.25, 0.14)
 	elif unit.is_wounded or unit.faction_id == -3:
 		col = Color(0.65, 0.45, 0.28)
-	elif GameData.FACTION_COLORS.has(unit.faction_id):
-		col = GameData.FACTION_COLORS[unit.faction_id]
+	else:
+		col = GameState.faction_color(unit.faction_id)
 
 	# The authored rigs put Hand.R on -X while the chieftain faces -Z.
 	# Reflect the visual and its poses together, leaving movement and collision in world axes.
@@ -287,7 +287,7 @@ static func _sync_leader_nameplate(unit: CharacterBody3D) -> void:
 	unit._leader_nameplate.fixed_size = unit.faction_id == 0
 	unit._leader_nameplate.pixel_size = 0.0016 if unit.faction_id == 0 else 0.014
 	unit._leader_nameplate.position.y = 2.35 * height + (0.45 if unit.faction_id == 0 else 0.6) + unit._rider_lift
-	var tint: Color = GameData.FACTION_COLORS.get(unit.faction_id, Look.GOLD)
+	var tint: Color = GameState.faction_color(unit.faction_id)
 	unit._leader_nameplate.modulate = tint.lightened(0.5)
 	unit._leader_nameplate.text = "%s %s\n%s" % [identity[0], unit.unit_name, identity[1]]
 	unit._leader_nameplate.show()
@@ -386,7 +386,7 @@ static func play_attack_animation(unit: CharacterBody3D, anim_name: String = "",
 
 
 static func _ensure_selection_ring(unit: CharacterBody3D) -> void:
-	var fc: Color = GameData.FACTION_COLORS.get(unit.faction_id, Color.GOLD)
+	var fc: Color = GameState.faction_color(unit.faction_id)
 	if unit._selection_ring == null or not is_instance_valid(unit._selection_ring):
 		var ring := MeshInstance3D.new()
 		var rm := TorusMesh.new()

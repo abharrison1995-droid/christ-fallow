@@ -321,8 +321,18 @@ func update_live_values() -> void:
 		Portraits.set_portrait(_insp_portrait, u)
 	_insp_title.text = "%s (%s %s · %s)" % [str(u.get("unit_name")), g_str, l_str, c_str]
 
+	var chief := GameState.get_faction_leader(0)
+	var enemy := int(u.get("faction_id")) != 0 and int(u.get("faction_id")) != -3
+	if enemy:
+		_insp_title.text = "Lv. %d  ·  %s" % [int(u.unit_level), str(u.unit_name)]
+	var threat := enemy and is_instance_valid(chief) and int(u.unit_level) > int(chief.unit_level)
+	_insp_title.add_theme_color_override("font_color", Color("#f6ad83") if threat else Look.SLAB_INK)
+
 	var status_txt := "Loyal (%s)" % GameData.ROLE_NAMES.get(int(u.get("role")), "Worker")
 	var status_col := Color(0.70, 0.92, 0.70)
+	if enemy:
+		status_txt = "%s · %s %s" % [c_str, g_str, l_str]
+		status_col = GameState.faction_color(int(u.faction_id)).lightened(0.4)
 	var rec_v: Variant = u.get("arena_recovery_remaining")
 	var rec_rem: float = maxf(0.0, float(rec_v)) if rec_v != null else 0.0
 	var is_ooc: bool = (u.has_method("is_out_of_commission") and bool(u.is_out_of_commission())) or rec_rem > 0.0
@@ -433,7 +443,11 @@ func update_live_values() -> void:
 	if _insp_consecrate_btn.visible:
 		_insp_consecrate_btn.tooltip_text = GameState.consecration_reason(u)
 		_insp_consecrate_btn.disabled = not _insp_consecrate_btn.tooltip_text.is_empty()
-	living_extra += "\nProfile: Age %d (%s)%s · Level %d (XP %.0f/%.0f)" % [age_yrs, stg_name, elder_tag, u_lv, u_xp, xp_need]
+	living_extra += "\nProfile: Age %d (%s)%s" % [age_yrs, stg_name, elder_tag]
+	if enemy:
+		living_extra += " · %s %s · %s" % [g_str, l_str, c_str]
+	else:
+		living_extra += " · Level %d (XP %.0f/%.0f)" % [u_lv, u_xp, xp_need]
 	var fam: Dictionary = Generations.family_summary(GameState, u)
 	var fam_parts: PackedStringArray = PackedStringArray()
 	var partner_u: Node = fam.get("partner", null)

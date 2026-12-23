@@ -137,9 +137,19 @@ func _check_streaming() -> void:
 	var home: Vector3 = band["home"]
 	await _visit(home)
 	var id := int(band["members"][0]["unit_id"])
+	# Fixed-step frames can outpace the first threaded rig load after a teleport.
+	# Only allow extra time for a requested rig. Never spawn the actor from the test.
+	if not state.wild_band_units.has(id) and state.wild_band_rig_requests.has(id):
+		for frame in 120:
+			if state.wild_band_units.has(id):
+				break
+			await process_frame
+		print("Peaksmen rig ready after asynchronous wait: ", state.wild_band_units.has(id))
 	var member: Node = state.wild_band_units.get(id)
 	if not _check(is_instance_valid(member), "A nearby Peaksmen band materialises"):
 		return
+	var expected := Rings.shrine_tier(Rings.ring_at_pos(state, home))
+	_check(int(member.unit_level) == expected and int(band.level) == expected, "Peaksmen start at their ring level")
 	_check(int(member.lineage) == GameData.Lineage.PEAKSMEN and not member.is_caveman and member._skinned_trial != null
 		and Portraits.get_portrait(member) != null, "A Peaksman uses an adult rig, portrait and wanderer AI")
 	_check(member in state.spatial_index.query_units_in_radius(member.global_position, 3.0),

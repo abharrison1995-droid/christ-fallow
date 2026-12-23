@@ -253,7 +253,7 @@ func _rebuild_visual() -> void:
 	if _visual_root != null:
 		remove_child(_visual_root)
 		_visual_root.queue_free()
-	var col: Color = GameData.FACTION_COLORS.get(faction_id, Color.WHITE)
+	var col: Color = GameState.faction_color(faction_id)
 	var faction: Dictionary = GameState.factions.get(faction_id, {})
 	var lineage: int = faction.get("primary_lineage", GameData.Lineage.CRAG_BORN)
 	var layout := GameState.valley_layout

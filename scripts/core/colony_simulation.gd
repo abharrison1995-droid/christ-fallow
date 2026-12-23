@@ -2,6 +2,7 @@ extends RefCounted
 ## Distant rival colony abstraction (> 460m exit / <= 400m enter hysteresis, O4b Step 5).
 ## Player faction (0) and ALL player outposts/buildings are never simplified.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const AbstractCombat = preload("res://scripts/core/colony_abstract_combat.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const CampaignSave = preload("res://scripts/core/campaign_save.gd")
@@ -454,7 +455,7 @@ func _prepare_building_templates(state: Node) -> void:
 func _template_looks(state: Node, fid: int, c: Dictionary) -> Array:
 	var looks: Array = []
 	var seen := {}
-	var color: Color = Data.FACTION_COLORS.get(fid, Color.WHITE)
+	var color: Color = state.faction_color(fid)
 	var faction: Dictionary = state.factions.get(fid, {})
 	var lineage: int = faction.get("primary_lineage", Data.Lineage.CRAG_BORN)
 	for rec in c["buildings"]:
@@ -1080,10 +1081,13 @@ func _run_ai(state: Node, c: Dictionary) -> void:
 			break
 		warriors.append(rec)
 
+	var goal := Scaling.at(state, camp)
 	for w in warriors:
+		Scaling.advance_rival(state, w, goal)
 		w.try_equip_from_stockpile(state)
 	for m in c["members"]:
 		if bool(m.is_leader):
+			Scaling.advance_rival(state, m, goal)
 			m.try_equip_from_stockpile(state)
 
 	var has_bp := false

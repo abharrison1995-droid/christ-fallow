@@ -163,14 +163,19 @@ const NOMADIC_FACTION_ID := -5
 
 const NEUTRAL_UNIT_COLOR := Color(0.75, 0.72, 0.65)
 const FACTION_COLORS := {
-	NOMADIC_FACTION_ID: Color("#b8875e"),
+	-6: Color("#f08d54"), # Wild beast marker
+	NOMADIC_FACTION_ID: Color("#e79a70"),
+	-4: Color("#93a4ed"), # Shrine defenders
+	-3: Color("#bad077"),
+	-2: Color("#ff739e"),
+	-1: Color("#ddbb92"),
 	0: Color(0.95, 0.72, 0.20), # Player: Sun Gold
-	1: Color(0.80, 0.24, 0.22), # Crag-Goliaths: Crimson
+	1: Color("#f35048"), # Crag-Goliaths: Crimson
 	2: Color(0.92, 0.48, 0.14), # Sun-Stalkers: Ember Orange
 	3: Color(0.58, 0.28, 0.78), # Swift-Fang Clan: Dusk Violet
 	4: Color(0.24, 0.68, 0.36), # Earth-Root Tribe: Moss Green
-	5: Color(0.45, 0.36, 0.30), # Nomadic Cavemen: Feral Brown
-	6: Color(0.92, 0.18, 0.36), # The Outcast Rebels: Rebel Crimson
+	5: Color("#51bfce"), # Nomadic Cavemen: Turquoise
+	6: Color("#d863bd"), # The Outcast Rebels: Mulberry
 }
 
 ## Tribal base attire (C0, Job 10). Faction 0 keeps its choice in the optional `tribal_attire` key, and

@@ -168,6 +168,7 @@ func serialize_save_record(camp: Vector3) -> Dictionary:
 func recalculate_stats(state: Node, reset_hp: bool = false) -> void:
 	var faction: Dictionary = state.factions.get(faction_id, {}) if state != null else {}
 	var stats := UnitStats.derive({
+		"unit_level": int(snapshot.get("unit_level", 1)), "campaign_enemy": faction_id > 0,
 		"lineage": lineage, "archetype": archetype, "is_caveman": is_caveman, "role": role,
 		"warrior_class": warrior_class, "is_leader": is_leader, "is_child": is_child,
 		"base_hp_stat": base_hp_stat, "base_melee_stat": base_melee_stat, "base_ranged_stat": base_ranged_stat,

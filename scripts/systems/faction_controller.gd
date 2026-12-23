@@ -1,5 +1,6 @@
 extends Node
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const OverhaulMotion = preload("res://scripts/core/overhaul_ground_motion.gd")
 const OutpostRules = preload("res://scripts/core/outpost_rules.gd")
@@ -87,6 +88,11 @@ func spawn_colonist(pos: Vector3, lineage: int, gender: int, role: int, is_leade
 		params["equipped_weapon_id"] = "UNARMED"
 		params["equipped_armor_id"] = "NONE"
 	params.merge(overrides, true)
+	var side := int(params["faction_id"])
+	if not GameState.is_custom_battle() and not is_child and (role == GameData.Role.WARRIOR or is_leader):
+		if side == GameData.NOMADIC_FACTION_ID or side > 0:
+			var level_value := int(params["unit_level"]) if params.has("unit_level") else Scaling.at(GameState, pos)
+			Scaling.outfit(params, level_value)
 	unit.setup(params)
 	return unit
 
@@ -362,10 +368,13 @@ func _run_rival_leader_ai() -> void:
 		warriors.append(recruit)
 
 	# Re-equip all AI warriors and rival leader from stockpile when new weapons/armor are forged
+	var goal := Scaling.at(GameState, camp)
 	for w in warriors:
+		Scaling.advance_rival(GameState, w, goal)
 		w.try_equip_from_stockpile()
 	var rival_leader := GameState.get_faction_leader(faction_id)
 	if rival_leader != null and rival_leader.has_method("try_equip_from_stockpile"):
+		Scaling.advance_rival(GameState, rival_leader, goal)
 		rival_leader.try_equip_from_stockpile()
 
 	# Allocate civilians dynamically based on colony needs

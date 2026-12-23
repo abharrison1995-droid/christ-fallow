@@ -86,6 +86,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 	move_speed *= PerkSystem.get_move_speed_mult(faction)
 	move_speed *= gear_move_mult
 
+	var progress := 1.0 + 0.015 * (unit_lv - 1) if input.get("campaign_enemy") == true else 1.0
 	var tier_bonus := 1.0 + float(weapon_tier - 1) * 0.28
 	var role_dmg_mult := 1.0
 	if is_leader:
@@ -93,7 +94,7 @@ static func derive(input: Dictionary, patron: int, faction: Dictionary = {}) -> 
 	elif role == Data.Role.WARRIOR or is_caveman:
 		role_dmg_mult = 1.25 if effective_has_weapon else 1.0
 
-	var perk_dmg_mult: float = PerkSystem.get_unit_damage_mult(faction, is_leader, role == Data.Role.WARRIOR)
+	var perk_dmg_mult: float = progress * PerkSystem.get_unit_damage_mult(faction, is_leader, role == Data.Role.WARRIOR)
 	var close_quarters_damage := base_melee_stat * role_dmg_mult * tier_bonus * float(l_data["melee_mult"]) * (1.0 + float(melee_rank) * 0.10) * perk_dmg_mult
 	var ranged_attack_damage := base_ranged_stat * role_dmg_mult * tier_bonus * float(l_data["ranged_mult"]) * (1.0 + float(ranged_rank) * 0.10) * perk_dmg_mult
 	var unarmed_attack_damage := clampf(base_melee_stat * 0.36 * float(l_data["melee_mult"]), 3.0, 7.5)

@@ -346,6 +346,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 	for animal in save["wildlife"]:
 		if not _matches(animal, {"animal_type": TYPE_STRING, "hp": TYPE_FLOAT, "rot_y": TYPE_FLOAT}):
 			return {}
+		if not _matches(animal, {"unit_level": TYPE_INT}, false) or int(animal.get("unit_level", 1)) not in range(1, 11):
+			return {}
 		animal["pos"] = _position(animal.get("pos"))
 		animal["home_pos"] = _position(animal.get("home_pos"))
 		if animal["pos"] == null or animal["home_pos"] == null or not GameData.WILDLIFE_DATA.has(animal["animal_type"]) \

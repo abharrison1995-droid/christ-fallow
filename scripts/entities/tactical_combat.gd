@@ -1,6 +1,7 @@
 extends RefCounted
 ## O18 Tactical Combat rules: active blocking, guard break, engagement slots, footwork, stun, and ranged tactics.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const HumanRagdoll = preload("res://scripts/entities/human_ragdoll.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
@@ -119,7 +120,7 @@ static func chase_stalled(unit: Node3D, target: Node, distance: float, reach: fl
 ## Marks the ground a heavy smash will land on, filling until the blow connects. Only blows at the player's tribe
 ## are marked, so a fight between rivals stays unmarked.
 static func show_heavy_windup(attacker: Node3D, target: Node3D, windup: float) -> void:
-	if int(target.get("faction_id")) != 0 or windup <= 0.0 or not in_fidelity_radius(attacker, target):
+	if target.get("faction_id") != 0 or windup <= 0.0 or not in_fidelity_radius(attacker, target):
 		return
 	var from := attacker.global_position
 	var to := target.global_position
@@ -249,7 +250,7 @@ static func active_guard_chance(unit: Node) -> float:
 		return 0.0
 	var skill: float = NpcMeleeSwing.rank_skill(int(unit.get("melee_rank")))
 	var courage := GameState.festival_buff("bones", 0.05, 0.09) if unit.get("faction_id") == 0 else 0.0
-	return clampf(lerpf(0.24, 0.56, skill) + guard_chance_modifier(unit) + courage, 0.08, 0.78)
+	return clampf(lerpf(0.24, 0.56, skill) + guard_chance_modifier(unit) + courage + 0.09 * Scaling.skill(unit), 0.08, 0.78)
 
 
 static func maybe_raise_active_guard(unit: Node, target: Node3D, roll: float = -1.0) -> bool:

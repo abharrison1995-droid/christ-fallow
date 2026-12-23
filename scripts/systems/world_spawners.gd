@@ -3,6 +3,7 @@ extends RefCounted
 ## apexes, winter encounters and the daily wanderers. Stateless; every function takes the world node as `p`, and the
 ## world keeps `_spawn_animal()`, `spawn_daily_wanderers()` and the other methods callers and verifiers use.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const Calendar = preload("res://scripts/core/daily_cycle.gd")
 const CaveExpedition = preload("res://scripts/systems/cave_expedition.gd")
 const DistanceRingRules = preload("res://scripts/core/distance_ring_rules.gd")
@@ -203,6 +204,8 @@ static func spawn_animal(_p, animal_type: String, pos: Vector3, regional_species
 		animal.cave_visual_path = CaveExpedition.visual_path_for_actor(cave_actor_id)
 	GameState.wildlife_container.add_child(animal)
 	animal.setup(animal_type, pos, regional_species)
+	if cave_actor_id.is_empty() and (animal.is_aggro or animal.is_boss):
+		animal.apply_enemy_level(Scaling.at(GameState, pos))
 	return animal
 
 

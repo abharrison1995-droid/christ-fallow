@@ -858,7 +858,7 @@ func _refresh_camp_card(fid: int) -> void:
 	if _camp_card == null or not GameState.factions.has(fid):
 		return
 	var fdata: Dictionary = GameState.factions[fid]
-	var col: Color = GameData.FACTION_COLORS.get(fid, Look.BONE)
+	var col: Color = GameState.faction_color(fid)
 	_camp_title_label.text = str(fdata.get("name", "Rival Tribe"))
 	_camp_title_label.add_theme_color_override("font_color", Look.ink(col))
 
@@ -1153,7 +1153,7 @@ func _draw_buildings_and_footprints(exploration: RefCounted, band: String, ppm: 
 		var fdata: Dictionary = GameState.factions[fid]
 		if not bool(fdata.get("is_founded", false)) or bool(fdata.get("is_defeated", false)):
 			continue
-		var col: Color = GameData.FACTION_COLORS.get(fid, Look.BONE)
+		var col: Color = GameState.faction_color(fid)
 		if fid == 0:
 			for b in GameState.get_faction_buildings(0):
 				if not is_instance_valid(b) or b.get("is_destroyed") == true:
@@ -1240,7 +1240,7 @@ func _draw_settlements(exploration: RefCounted, _band: String, ui_scale: float) 
 		var screen := world_to_map(display_pos)
 		if not _inside_map(screen, 12.0):
 			continue
-		var color: Color = GameData.FACTION_COLORS.get(id, Look.BONE)
+		var color: Color = GameState.faction_color(id)
 		var live: bool = is_home or not exploration.enabled or exploration.is_visible(camp_pos)
 		var glyph := "home_camp" if is_home else "rival_camp"
 		var tint := color if live else color.darkened(0.28)
@@ -1365,7 +1365,7 @@ func _draw_squads_and_hostiles(exploration: RefCounted, band: String, ui_scale: 
 				continue
 			var target_pos: Vector3 = g.get("origin_pos", g_pos) if str(g.get("leg", "out")) == "back" else g.get("target_pos", g_pos)
 			var heading := Vector2(target_pos.x - g_pos.x, target_pos.z - g_pos.z)
-			var col: Color = GameData.FACTION_COLORS.get(home_fid, Look.DANGER)
+			var col: Color = GameState.faction_color(home_fid)
 			_draw_hostile_group_token(screen, heading, col, int(g.get("members", []).size()) + int(g.get("live_ids", []).size()), ui_scale)
 
 	# Live hostile units: cluster into group tokens in District+, draw individuals in Close
@@ -1373,7 +1373,7 @@ func _draw_squads_and_hostiles(exploration: RefCounted, band: String, ui_scale: 
 	for fid: int in GameState.factions:
 		if fid == 0 or not GameState.is_hostile(0, fid):
 			continue
-		var col: Color = GameData.FACTION_COLORS.get(fid, Look.DANGER)
+		var col: Color = GameState.faction_color(fid)
 		for u in GameState.get_faction_units(fid, true):
 			if not is_instance_valid(u) or bool(u.is_arena_combatant):
 				continue

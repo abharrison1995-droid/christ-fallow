@@ -1,6 +1,7 @@
 extends RefCounted
 ## Campaign-owned records and the short-lived exterior units that represent them.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const Sites = preload("res://scripts/core/wild_band_placement.gd")
 const Generations = preload("res://scripts/core/generations_system.gd")
@@ -52,10 +53,11 @@ static func seed_bands(state: Node) -> void:
 				temperament = "friendly"
 			var id := "%s:%d" % [region, i + 1]
 			var size := rng.randi_range(2, 3 if region == "home" else 5)
+			var initial := Scaling.at(state, homes[i])
 			var band := {"id": id, "region": region, "home": homes[i], "disposition": temperament,
-				"provoked": false, "level": 1, "target_size": size, "members": [], "reform_day": 0}
+				"provoked": false, "level": initial, "target_size": size, "members": [], "reform_day": 0}
 			for j in size:
-				band["members"].append(new_member(state, region, home_lineage, 1, rng))
+				band["members"].append(new_member(state, region, home_lineage, initial, rng))
 			state.wild_bands[id] = band
 
 
@@ -259,6 +261,7 @@ static func _materialise(state: Node, band: Dictionary, member: Dictionary) -> v
 	var unit := CharacterBody3D.new()
 	unit.set_script(load("res://scripts/entities/human_unit.gd"))
 	state.units_container.add_child(unit)
+	Scaling.outfit(params, int(member["unit_level"]))
 	unit.setup(params)
 	if float(member["hp"]) > 0.0:
 		unit.hp = minf(unit.max_hp, float(member["hp"]))

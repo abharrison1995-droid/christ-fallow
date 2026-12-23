@@ -3,6 +3,7 @@ extends CanvasLayer
 ## floating Interact keycap. Mounted above the 3D viewport and PSX post-process pass
 ## (layer 2) and below the HUD/modals layer (layer 3).
 
+const Iron = preload("res://scripts/ui/iron_oxblood_theme.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const Farming = preload("res://scripts/core/farming_rules.gd")
 const Gathering = preload("res://scripts/core/gathering_rules.gd")
@@ -10,8 +11,8 @@ const Layout = preload("res://scripts/core/world_layout.gd")
 const Look = preload("res://scripts/ui/fallow_theme.gd")
 const OchreHud = preload("res://scripts/ui/ochre_hud.gd")
 ## Iron & Oxblood obsidian plates and keycaps with tarnished brass rim.
-const PLATE_STONE := Color("#151413")
-const PLATE_RIM := Color("#8A7248")
+const PLATE_STONE := Iron.SLAB
+const PLATE_RIM := Iron.BRASS
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const PlayerInteraction = preload("res://scripts/entities/player_interaction.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
@@ -38,6 +39,9 @@ var _canvas: Control = null
 var _custom_anchors: Dictionary = {}
 
 ## Computed each frame for drawing and verifier inspection.
+var _battle_pips: Array[Dictionary] = []
+var _focus: Dictionary = {}
+var _chief_level := 1
 var _drawn_nameplates: Array[Dictionary] = []
 var _drawn_keycaps: Array[Dictionary] = []
 var _active_keycap: Dictionary = {}
@@ -119,6 +123,8 @@ func _should_display() -> bool:
 
 
 func _rebuild_entries() -> void:
+	_battle_pips.clear()
+	_focus = {}
 	_drawn_nameplates.clear()
 	_drawn_keycaps.clear()
 	_active_keycap = {}
@@ -143,6 +149,7 @@ func _rebuild_entries() -> void:
 	var vp_size: Vector2 = viewport.get_visible_rect().size
 	var pc: Node = GameState.player_controller if is_instance_valid(GameState.player_controller) else null
 	var leader: Node3D = pc.leader_unit as Node3D if pc != null and is_instance_valid(pc.leader_unit) else (GameState.get_faction_leader(0) as Node3D)
+	_chief_level = int(leader.get("unit_level")) if is_instance_valid(leader) else 1
 	var leader_pos: Vector3 = leader.global_position if is_instance_valid(leader) else camera.global_position
 	var cam_pos: Vector3 = camera.global_position
 	var interact_key: String = Preferences.keybind_text("interact") if Preferences != null else "E"
@@ -159,6 +166,11 @@ func _rebuild_entries() -> void:
 		_collect_interior_entries(active_interior, camera, vp_size, cam_pos, leader_pos, active_id, interact_key)
 	else:
 		_collect_overworld_entries(camera, vp_size, cam_pos, leader, leader_pos, pc, active_id, interact_key)
+
+	if not _focus.is_empty():
+		var actor: Node3D = _focus.actor
+		_try_add_nameplate("focus:%d" % actor.get_instance_id(), "regular", _focus.anchor,
+			_focus.title, "", Iron.BONE, RANGE_LEADER, FADE_LEADER, camera, vp_size, cam_pos, actor)
 
 	# 3. Collect custom registered anchors
 	for anchor_id: String in _custom_anchors:
@@ -201,6 +213,8 @@ func _rebuild_entries() -> void:
 
 func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vector3,
 		leader: Node3D, leader_pos: Vector3, pc: Node, active_id: String, interact_key: String) -> void:
+	var now := Time.get_ticks_msec()
+	var custom := GameState.is_custom_battle()
 	# Units: leaders (far), status/feral units (medium), regular villagers (close)
 	if GameState.units_container != null:
 		for u_node: Node in GameState.units_container.get_children():
@@ -223,6 +237,15 @@ func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vec
 				var eff_lin: int = GameData.resolve_effective_lineage(int(lin_v), u.get("is_caveman") == true)
 				height_scale = float(GameData.LINEAGE_DATA[eff_lin]["height_scale"])
 
+			var fighting: bool = custom or u.get("is_arena_combatant") == true \
+				or u.get("is_arena_opponent") == true or u.get("_band_engaged") == true \
+				or int(u.get("battle_marker_until")) > now \
+				or is_instance_valid(u.get("_self_defense_target")) or u.get("_npc_melee_swing") != null
+			if fighting and u.get("is_wounded") != true:
+				var point := u_pos + Vector3.UP * (2.28 * height_scale + rider_lift)
+				_add_pip(u, fid, point, str(u.get("unit_name")), camera, vp_size)
+				continue
+
 			if is_leader:
 				if dist_cam > RANGE_LEADER or u.get("is_wounded") == true:
 					continue
@@ -233,11 +256,11 @@ func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vec
 				if identity.is_empty():
 					continue
 				var anchor: Vector3 = u_pos + Vector3.UP * (2.35 * height_scale + (0.45 if fid == 0 else 0.6) + rider_lift)
-				var tint: Color = (GameData.FACTION_COLORS.get(fid, Look.GOLD) as Color).lightened(0.45)
+				var tint: Color = GameState.faction_color(fid).lightened(0.45)
 				var title: String = "%s %s" % [str(identity[0]), str(u.get("unit_name"))]
 				var sub: String = str(identity[1])
 				_try_add_nameplate("leader:%d" % int(u.get("unit_id")), "leader", anchor, title, sub,
-					tint, RANGE_LEADER, FADE_LEADER, camera, vp_size, cam_pos)
+					tint, RANGE_LEADER, FADE_LEADER, camera, vp_size, cam_pos, u)
 				if fid > 0:
 					var nid := "rival:%d" % int(u.get("unit_id"))
 					if nid != active_id and dist_leader <= Layout.SCAN_RANGE_NEGOTIATE + APPROACH_PAD:
@@ -267,7 +290,7 @@ func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vec
 						wl_text = "Wounded · %ds" % ceili(maxf(float(u.get("wounded_timer")), 0.0))
 					var w_anchor: Vector3 = u_pos + Vector3.UP * 1.45
 					_try_add_nameplate("unit:%d" % uid, "regular", w_anchor, uname, wl_text,
-						wl_col, RANGE_STATUS_UNIT, FADE_STATUS_UNIT, camera, vp_size, cam_pos)
+						wl_col, RANGE_STATUS_UNIT, FADE_STATUS_UNIT, camera, vp_size, cam_pos, u)
 					if u.get("is_healing_in_shack") != true and int(u.get("original_faction_id")) == 0:
 						var aid_id := "wounded:%d" % uid
 						if aid_id != active_id and dist_leader <= Layout.SCAN_RANGE_FIELD_AID + APPROACH_PAD:
@@ -281,7 +304,7 @@ func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vec
 					var sub_f := "Captive" if fstate == "captive" else ("Subdued" if fstate == "subdued" else "Wanderer")
 					var f_anchor: Vector3 = u_pos + Vector3.UP * (2.35 * height_scale)
 					_try_add_nameplate("unit:%d" % uid, "regular", f_anchor, uname if not uname.is_empty() else "Wanderer",
-						sub_f if not uname.is_empty() else "", Look.GOLD, max_r + 14.0, fade_r + 12.0, camera, vp_size, cam_pos)
+						sub_f if not uname.is_empty() else "", Look.GOLD, max_r + 14.0, fade_r + 12.0, camera, vp_size, cam_pos, u)
 				var f_reach: float = Layout.SCAN_RANGE_FIELD_AID if fstate in ["subdued", "captive"] else 4.2
 				var f_key_id: String = ("captive:%d" if fstate == "captive" else ("subdued:%d" if fstate == "subdued" else "feral:%d")) % uid
 				if f_key_id != active_id and dist_leader <= f_reach + APPROACH_PAD:
@@ -292,12 +315,12 @@ func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vec
 					var st_text := "Revolting" if is_revolting else ("Recovering (%ds)" % ceili(arena_rec))
 					var st_col := Look.DANGER if is_revolting else Color(0.95, 0.72, 0.28)
 					_try_add_nameplate("unit:%d" % uid, "regular", u_pos + Vector3.UP * (2.55 * height_scale + rider_lift),
-						uname, st_text, st_col, RANGE_STATUS_UNIT, FADE_STATUS_UNIT, camera, vp_size, cam_pos)
+						uname, st_text, st_col, RANGE_STATUS_UNIT, FADE_STATUS_UNIT, camera, vp_size, cam_pos, u)
 			elif dist_leader <= RANGE_REGULAR_UNIT:
 				var r_anchor: Vector3 = u_pos + Vector3.UP * (2.30 * height_scale + rider_lift)
-				var r_col: Color = Look.BONE if fid == 0 else (GameData.FACTION_COLORS.get(fid, Look.MUTED) as Color).lightened(0.4)
+				var r_col: Color = Look.BONE if fid == 0 else GameState.faction_color(fid).lightened(0.4)
 				_try_add_nameplate("unit:%d" % uid, "regular", r_anchor, uname, "",
-					r_col, RANGE_REGULAR_UNIT + 14.0, FADE_REGULAR_UNIT + 12.0, camera, vp_size, cam_pos)
+					r_col, RANGE_REGULAR_UNIT + 14.0, FADE_REGULAR_UNIT + 12.0, camera, vp_size, cam_pos, u)
 
 	# Wildlife: bosses (far), regular animals & mounts (close)
 	if GameState.wildlife_container != null:
@@ -315,15 +338,19 @@ func _collect_overworld_entries(camera: Camera3D, vp_size: Vector2, cam_pos: Vec
 			var w_anchor: Vector3 = w_pos + Vector3.UP * (3.1 if is_boss else 1.85)
 			var wid: int = w.get_instance_id()
 
+			if w.get("is_arena_opponent") == true or is_instance_valid(w.get("_target_unit")) or w.get("is_raiding") == true:
+				_add_pip(w, 5 if w.get("is_arena_opponent") == true else -6, w_anchor, w_name, camera, vp_size)
+				if not is_boss:
+					continue
 			if is_boss:
 				if dist_cam <= RANGE_BOSS:
 					_try_add_nameplate("boss:%d" % wid, "boss", w_anchor, w_name, "Apex",
-						Look.DANGER.lightened(0.2), RANGE_BOSS, FADE_BOSS, camera, vp_size, cam_pos)
+						Look.DANGER.lightened(0.2), RANGE_BOSS, FADE_BOSS, camera, vp_size, cam_pos, w)
 			elif dist_leader <= RANGE_WILDLIFE:
 				var status: String = _wildlife_status(w)
 				var w_col: Color = Look.MOSS if int(w.get("owner_faction")) == 0 else Look.BONE
 				_try_add_nameplate("wildlife:%d" % wid, "regular", w_anchor, w_name, status,
-					w_col, RANGE_WILDLIFE + 14.0, FADE_WILDLIFE + 12.0, camera, vp_size, cam_pos)
+					w_col, RANGE_WILDLIFE + 14.0, FADE_WILDLIFE + 12.0, camera, vp_size, cam_pos, w)
 
 			if w.has_method("can_interact") and w.can_interact(0):
 				var w_key_id := "wildlife:%d" % wid
@@ -542,6 +569,8 @@ func _wildlife_status(animal: Node3D) -> String:
 	var owner_fid: int = int(animal.get("owner_faction"))
 	var atype: String = str(animal.get("animal_type"))
 	if owner_fid < 0:
+		if animal.get("is_rare_alpha") == true:
+			return "Rare Alpha"
 		if GameState.has_building(0, Farming.home_building(atype), true):
 			return "Wild"
 		var b_def: Dictionary = GameData.BUILDINGS.get(Farming.home_building(atype), {})
@@ -577,7 +606,7 @@ func _project_point(camera: Camera3D, vp_size: Vector2, world_pos: Vector3, marg
 
 
 func _try_add_nameplate(id: String, tier: String, world_pos: Vector3, title: String, subtitle: String,
-		color: Color, max_dist: float, fade_dist: float, camera: Camera3D, vp_size: Vector2, cam_pos: Vector3) -> void:
+		color: Color, max_dist: float, fade_dist: float, camera: Camera3D, vp_size: Vector2, cam_pos: Vector3, actor: Node = null) -> void:
 	if title.is_empty():
 		return
 	var dist: float = cam_pos.distance_to(world_pos)
@@ -591,7 +620,24 @@ func _try_add_nameplate(id: String, tier: String, world_pos: Vector3, title: Str
 		alpha = clampf(1.0 - (dist - fade_dist) / (max_dist - fade_dist), 0.0, 1.0)
 	if alpha <= 0.03:
 		return
+	var side := 0
+	var threat := false
+	if actor != null:
+		side = int(actor.get("faction_id")) if actor.get("faction_id") != null else int(actor.get("owner_faction"))
+		if actor.get("is_arena_opponent") == true:
+			side = 5
+		elif side == -3:
+			side = int(actor.get("original_faction_id"))
+		elif actor.get("owner_faction") == -1:
+			side = -6
+		if side != 0:
+			var level_value := int(actor.get("unit_level"))
+			title += "  ·  Lv. %d" % level_value
+			threat = level_value > _chief_level
 	_drawn_nameplates.append({
+		"banner": GameState.faction_color(side) if actor != null else Color.TRANSPARENT,
+		"mark": side,
+		"threat": threat,
 		"id": id,
 		"tier": tier,
 		"title": title,
@@ -627,6 +673,54 @@ var _plate_rects: Array[Rect2] = []
 var _cap_rects: Array[Rect2] = []
 
 
+func get_battle_pips() -> Array[Dictionary]:
+	return _battle_pips
+
+
+func _add_pip(actor: Node3D, side: int, anchor: Vector3, title: String, camera: Camera3D, size: Vector2) -> void:
+	var dist := camera.global_position.distance_to(anchor)
+	if dist > RANGE_LEADER or camera.is_position_behind(anchor):
+		return
+	# Clear the actor's health bar in screen space at any camera distance.
+	var pos := camera.unproject_position(anchor).round() - Vector2(0, 10)
+	if not Rect2(Vector2.ZERO, size).grow(-7).has_point(pos):
+		return
+	var alpha := 1.0 - smoothstep(FADE_LEADER, RANGE_LEADER, dist)
+	var banner := GameState.faction_color(side)
+	_battle_pips.append({"pos": pos, "side": side, "accent": Color(banner, alpha)})
+	if side == 0 or GameState.spectating_battle() or actor.get("is_boss") == true:
+		return
+	var aim := camera.unproject_position(actor.global_position + Vector3.UP)
+	var score := aim.distance_to(size * 0.5)
+	if score < float(_focus.get("score", 90.0)):
+		_focus = {"actor": actor, "title": title, "anchor": anchor + Vector3.UP * 0.35, "score": score}
+
+
+# The first two silhouettes read as a diamond and a downward pennant even without colour.
+const MARKS := [
+	[Vector2(0,-6), Vector2(5,0), Vector2(0,6), Vector2(-5,0)],
+	[Vector2(-6,-4), Vector2(6,-4), Vector2(0,6)],
+	[Vector2(-6,4), Vector2(0,-6), Vector2(6,4)],
+	[Vector2(-5,-5), Vector2(5,-5), Vector2(5,2), Vector2(0,6), Vector2(-5,2)],
+	[Vector2(-5,-4), Vector2(0,-1), Vector2(5,-4), Vector2(5,1), Vector2(0,6), Vector2(-5,1)],
+	[Vector2(-5,-5), Vector2(5,-5), Vector2(5,5), Vector2(-5,5)],
+	[Vector2(-6,0), Vector2(-3,-5), Vector2(3,-5), Vector2(6,0), Vector2(3,5), Vector2(-3,5)],
+]
+
+
+func _draw_mark(pos: Vector2, side: int, accent: Color) -> void:
+	var shape: Array = MARKS[posmod(side, MARKS.size())]
+	var outline := PackedVector2Array()
+	var fill := PackedVector2Array()
+	for point: Vector2 in shape:
+		outline.append(pos + point * 1.4)
+		fill.append(pos + point)
+	_canvas.draw_colored_polygon(outline, Color(PLATE_STONE, accent.a))
+	_canvas.draw_colored_polygon(fill, accent)
+	if side < 0 or side >= 7:
+		_canvas.draw_rect(Rect2(pos - Vector2(2,1), Vector2(4,2)), Color(PLATE_STONE, accent.a))
+
+
 func _draw_canvas() -> void:
 	if not _overlay_active or not is_instance_valid(_canvas):
 		return
@@ -636,6 +730,8 @@ func _draw_canvas() -> void:
 	# 1. Draw nameplates
 	_plate_rects.clear()
 	_cap_rects.clear()
+	for pip in _battle_pips:
+		_draw_mark(pip.pos, pip.side, pip.accent)
 	for np: Dictionary in _drawn_nameplates:
 		_draw_nameplate(np, font_bold, font_reg)
 
@@ -662,19 +758,23 @@ func _draw_nameplate(np: Dictionary, font_bold: Font, font_reg: Font) -> void:
 	var t_dim: Vector2 = font_bold.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, title_size)
 	var s_dim: Vector2 = font_reg.get_string_size(sub, HORIZONTAL_ALIGNMENT_CENTER, -1, sub_size) if not sub.is_empty() else Vector2.ZERO
 
+	var banner: Color = np.banner
+	var inset := 19.0 if banner.a > 0 else 0.0
 	var pad_x: float = 9.0
 	var pad_y: float = 4.0
 	var gap: float = 2.0 if not sub.is_empty() else 0.0
-	var box_w: float = maxf(t_dim.x, s_dim.x) + pad_x * 2.0
+	var box_w: float = maxf(t_dim.x, s_dim.x) + pad_x * 2.0 + inset
 	var box_h: float = t_dim.y + s_dim.y + gap + pad_y * 2.0
+	var bounds := _canvas.get_viewport_rect().size
+	pos.x = clampf(pos.x, box_w * 0.5 + 3.0, bounds.x - box_w * 0.5 - 3.0)
+	pos.y = maxf(box_h + 3.0, pos.y)
 	var rect := Rect2(Vector2(pos.x - box_w * 0.5, pos.y - box_h), Vector2(box_w, box_h))
 
-	# A limestone plate with a soot rim, as in the Ochre & Bone HUD mockup. The entry's colour stays in its title,
-	# deepened to an ink of the same hue, and in a heavier rim for leaders and bosses.
+	# Keep the banner separate from threat and status text.
 	var ink: Color = OchreHud.plate_ink(col)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(PLATE_STONE.r, PLATE_STONE.g, PLATE_STONE.b, 0.94 * alpha)
-	var rim: Color = ink if tier in ["leader", "boss"] else PLATE_RIM
+	var rim: Color = banner if inset > 0 else PLATE_RIM
 	sb.border_color = Color(rim.r, rim.g, rim.b, 0.9 * alpha)
 	sb.set_border_width_all(2 if tier in ["leader", "boss"] else 1)
 	sb.set_corner_radius_all(3)
@@ -684,13 +784,19 @@ func _draw_nameplate(np: Dictionary, font_bold: Font, font_reg: Font) -> void:
 	_canvas.draw_style_box(sb, rect)
 	_plate_rects.append(rect)
 
+	if inset > 0:
+		var accent := Color(banner, alpha)
+		_canvas.draw_rect(Rect2(rect.position.round(), Vector2(3, box_h)), accent)
+		_draw_mark(Vector2(rect.position.x + 14, rect.get_center().y).round(), np.mark, accent)
+		pos.x += inset * 0.5
+		ink = Color("#f6ad83") if np.threat else Iron.BONE
 	var text_col := Color(ink.r, ink.g, ink.b, alpha)
 	var title_y: float = rect.position.y + pad_y + font_bold.get_ascent(title_size)
 	var title_x: float = pos.x - t_dim.x * 0.5
 	_canvas.draw_string(font_bold, Vector2(title_x, title_y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, text_col)
 
 	if not sub.is_empty():
-		var sub_col := Color(OchreHud.UMBER.r, OchreHud.UMBER.g, OchreHud.UMBER.b, alpha)
+		var sub_col := Color(Iron.ASH, alpha)
 		var sub_y: float = rect.position.y + pad_y + t_dim.y + gap + font_reg.get_ascent(sub_size)
 		var sub_x: float = pos.x - s_dim.x * 0.5
 		_canvas.draw_string(font_reg, Vector2(sub_x, sub_y), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_size, sub_col)

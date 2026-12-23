@@ -55,6 +55,27 @@ func key_press(code: Key) -> void:
 	root.push_input(ev, true)
 
 
+# Exercise the current two-handed cleaver path. A click with no drag
+# only places the arm and cannot test physical contact.
+func _cleaver_swing() -> void:
+	var center := root.get_visible_rect().get_center()
+	for tick in 49:
+		if tick == 0 or tick == 48:
+			for hand in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]:
+				var button := InputEventMouseButton.new()
+				button.position = center
+				button.button_index = hand
+				button.pressed = tick == 0
+				root.push_input(button, true)
+		if tick in range(9, 21) or tick in range(25, 45):
+			var drag := InputEventMouseMotion.new()
+			drag.position = center
+			drag.relative = Vector2(6, -5) if tick < 21 else Vector2(-20, 5)
+			drag.screen_relative = drag.relative
+			root.push_input(drag, true)
+		await physics_frame
+
+
 func click_at(pos: Vector2, button_index: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = pos
@@ -205,7 +226,7 @@ func _run() -> void:
 	await frames(2)
 
 	# Check Colony -> Arena tab before building Arena Pit
-	key_press(KEY_C)
+	key_press(KEY_TAB)
 	await frames(2)
 	var colony_drawer: Control = hud._drawer_views["COLONY"]
 	var arena_tab_btn: BaseButton = _find_tagged_button(colony_drawer, "section:Arena")
@@ -374,7 +395,7 @@ func _run() -> void:
 			"Mid-bout save excludes temporary Arena beast opponents")
 	DirAccess.remove_absolute(mid_save_path)
 
-	# Fight Tier I opponents in First-Person POV using the player thrust
+	# Fight Tier I opponents in First-Person POV using a held cleaver swing
 	var opp_list: Array = _state.arena_bout.get("opponent_nodes", []).duplicate()
 	if not check(opp_list.size() == 3, "Tier I spawned 3 beasts (%d)" % opp_list.size()):
 		_unmount()
@@ -426,14 +447,10 @@ func _run() -> void:
 			await frames(1)
 			var hp_pre: float = float(opp.get("hp"))
 			pc._attack_cd = 0.0
-			click_at(Vector2(800.0, 450.0))
-			for tick in 50:
-				if not pc._chieftain_combat.active() or not _state.is_arena_bout_active():
-					break
-				await physics_frame
+			await _cleaver_swing()
 			if not first_cleave_verified and is_instance_valid(opp):
 				first_cleave_verified = float(opp.get("hp")) < hp_pre or bool(opp.get("is_dead"))
-	check(first_cleave_verified, "First-person LMB thrust damages an Arena opponent after contact")
+	check(first_cleave_verified, "First-person two-handed cleaver swing damages an Arena opponent after contact")
 
 	await frames(4)
 	check(not _state.is_arena_bout_active(), "Chieftain's Trial Tier I ends cleanly on victory")
@@ -621,6 +638,14 @@ func _run() -> void:
 			check(pc.is_spectating_arena, "Spectate Ring toggle re-enables spectate")
 	key_press(KEY_ESCAPE)
 	await frames(2)
+	var overlay: CanvasLayer = _state.hud_controller.get_world_prompts_overlay()
+	overlay.refresh_now()
+	var sides := {}
+	for pip: Dictionary in overlay.get_battle_pips():
+		sides[pip.side] = true
+	check(sides.has(0) and sides.has(5), "Ring camera marks the exhibition warriors and opposing beasts")
+	for opponent: Node in _state.arena_bout["opponent_nodes"]:
+		check(opponent.unit_level >= 5, "Tier III beast has its minimum level")
 	key_press(KEY_ESCAPE)
 	check(not pc.is_spectating_arena and not _state.is_paused, "Escape from ring view restores the leader camera without pausing")
 
@@ -788,6 +813,8 @@ func _verify_spectating_quickload(fighter_id: int, recovering_id: int) -> void:
 	check(_state.start_arena_bout(ArenaRules.MODE_EXHIBITION, 4, [fighter_id]), "Started Tier IV with human opponents for quicksave")
 	check(pc.is_spectating_arena and ArenaRules.get_arena_building(_state) == second_pit, "Exhibition spectates the pit closest to the leader")
 	var old_opponents: Array = _state.arena_bout.get("opponent_nodes", []).duplicate()
+	for opponent: Node in old_opponents:
+		check(opponent.unit_level >= 7 and opponent.weapon_tier >= 3, "Tier IV challenger level and gear")
 	var unit_count: int = _state.units_container.get_child_count() - old_opponents.size()
 	var recovery: float = _find_unit_by_id(recovering_id).arena_recovery_remaining
 	key_press(KEY_F9)

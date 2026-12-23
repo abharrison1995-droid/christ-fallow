@@ -1,6 +1,7 @@
 extends RefCounted
 ## Combat and AI decision routines for tribesfolk, raiders, cavemen, rebels, and wanderers.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const Armour = preload("res://scripts/entities/physical_armour.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const Layout = preload("res://scripts/core/world_layout.gd")
@@ -513,6 +514,11 @@ static func engage_target(u: Node, target: Node) -> void:
 		return
 	if GameState.is_arena_bout_active() and not ArenaRules.allows_attack(u, target):
 		return
+	# Bridge the time between AI decisions, including the target's recovery.
+	if not GameState.is_custom_battle():
+		u.battle_marker_until = Time.get_ticks_msec() + 1400
+		if target.get("battle_marker_until") != null:
+			target.battle_marker_until = u.battle_marker_until
 	var u_body := u as CharacterBody3D
 	if try_combat_mobility(u_body, target as Node3D):
 		return
@@ -661,7 +667,7 @@ static func try_combat_mobility(u: CharacterBody3D, target: Node3D) -> bool:
 	u._npc_mobility_dir = direction
 	u._npc_jumps = 1
 	u._npc_air_time = 0.0
-	u._npc_jump_cd = Mobility.NPC_JUMP_COOLDOWN
+	u._npc_jump_cd = Mobility.NPC_JUMP_COOLDOWN * (1.0 - 0.15 * Scaling.skill(u))
 	u.is_crouching = false
 	u.velocity.y = Mobility.JUMP_SPEED
 	u._face_point(target.global_position)
@@ -676,7 +682,7 @@ static func try_dodge_roll(u: CharacterBody3D, threat: Node3D, escape: Vector3 =
 	if direction.is_zero_approx():
 		return false
 	_npc_exertion(u, ChieftainCombat.DASH_COST)
-	u._npc_roll_cd = Mobility.ROLL_COOLDOWN
+	u._npc_roll_cd = Mobility.ROLL_COOLDOWN * (1.0 - 0.15 * Scaling.skill(u))
 	u._npc_roll_remaining = Mobility.ROLL_DURATION
 	u._npc_mobility_dir = direction
 	u.is_crouching = false

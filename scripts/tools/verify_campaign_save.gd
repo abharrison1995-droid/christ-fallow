@@ -187,6 +187,10 @@ func _run() -> void:
 		var malformed: Dictionary = current.duplicate(true)
 		malformed["units"][0][invalid[0]] = invalid[1]
 		_check(CampaignSave.unpack(malformed).is_empty(), "Save v5 rejects invalid %s %s" % invalid)
+	for invalid_level in [0, 11, 2.5, "3", null, true]:
+		var bad_animal: Dictionary = current.duplicate(true)
+		bad_animal["wildlife"][0]["unit_level"] = invalid_level
+		_check(CampaignSave.unpack(bad_animal).is_empty(), "Reject invalid wildlife level " + str(invalid_level))
 	var leader_entry := -1
 	for i in current["units"].size():
 		if int(current["units"][i]["unit_id"]) == leader_id:
@@ -302,7 +306,7 @@ func _run() -> void:
 	open_campaign["wildlife"] = old_wildlife.filter(func(animal: Dictionary) -> bool:
 		return animal["animal_type"] not in ["TRICERATOPS", "AZHDARCHID", "TERATORN", "WINTER_MAMMOTH_ALPHA", "WOOLLY_RHINOCEROS"])
 	for animal: Dictionary in open_campaign["wildlife"]:
-		for field in ["livestock_id", "bonded_rider_id", "missed_rations", "mount_stamina"]:
+		for field in ["unit_level", "livestock_id", "bonded_rider_id", "missed_rations", "mount_stamina"]:
 			animal.erase(field)
 	open_campaign["bandit_grace_remaining"] = 105.0
 	open_campaign["player_controller"]["blessing_cooldown"] = 8.0

@@ -2,6 +2,7 @@ extends RefCounted
 ## W3 band life, run at midnight: refill, relevel, rival and band takeovers, and re-forming.
 ## Band records stay the truth. Live members follow a takeover in sight; distant ones change on the record.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const WildBands = preload("res://scripts/core/wild_bands.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const Sites = preload("res://scripts/core/wild_band_placement.gd")
@@ -11,7 +12,6 @@ const Generations = preload("res://scripts/core/generations_system.gd")
 
 const MAX_TARGET_SIZE := 5
 const LEVEL_CAPS := {"home": 3, "middle": 6, "outer": Generations.MAX_UNIT_LEVEL}
-const DAYS_PER_BAND_LEVEL := 6
 const MEMBER_CATCH_UP_DAYS := 3
 const REFILL_MIN_DAYS := 2
 const REFILL_MAX_DAYS := 3
@@ -57,7 +57,7 @@ static func level_cap(state: Node, band: Dictionary) -> int:
 
 
 static func relevel(state: Node, band: Dictionary, day: int) -> void:
-	var goal := clampi(1 + (day - 1) / DAYS_PER_BAND_LEVEL, 1, level_cap(state, band))
+	var goal := mini(Scaling.at(state, band["home"], 1, day), level_cap(state, band))
 	while int(band["level"]) < goal:
 		band["level"] = int(band["level"]) + 1
 		band["target_size"] = mini(MAX_TARGET_SIZE, int(band["target_size"]) + 1)
@@ -69,6 +69,12 @@ static func relevel(state: Node, band: Dictionary, day: int) -> void:
 		var unit: Node = state.wild_band_units.get(uid)
 		if is_instance_valid(unit):
 			unit.unit_level = int(member["unit_level"])
+			var kit := {}
+			Scaling.outfit(kit, unit.unit_level)
+			unit.weapon_tier = kit["weapon_tier"]
+			if kit.has("equipped_armor_id"):
+				unit.equipped_armor_id = kit["equipped_armor_id"]
+				unit.has_armor = true
 			unit.recalculate_stats(false, true)
 
 

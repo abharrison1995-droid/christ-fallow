@@ -1,6 +1,7 @@
 extends RefCounted
 ## Trial Arena rules, bout tiers, eligibility checks, spawning, leashing, and rewards.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const MODE_CHIEFTAIN := "CHIEFTAIN"
 const MODE_EXHIBITION := "EXHIBITION"
 
@@ -382,7 +383,7 @@ static func start_bout(game_state, mode: String, tier_id: int, fighter_ids: Arra
 		var spec: Dictionary = opponent_specs[idx]
 		var z_off := _spread_offset(idx, o_count, 1.35)
 		var spawn_pos := arena_pos + Vector3(float(spec.get("spawn_distance", 2.6)), 0.0, z_off)
-		var opp: Node3D = _spawn_opponent(game_state, spec, spawn_pos, arena_pos)
+		var opp: Node3D = _spawn_opponent(game_state, spec, spawn_pos, arena_pos, tier_id)
 		if opp != null:
 			opp.look_at(arena_pos + Vector3(-2.6, 0.0, z_off), Vector3.UP)
 			opponent_nodes.append(opp)
@@ -429,7 +430,8 @@ static func _expand_opponents(raw_specs: Array) -> Array:
 	return out
 
 
-static func _spawn_opponent(game_state, spec: Dictionary, pos: Vector3, arena_pos: Vector3) -> Node3D:
+static func _spawn_opponent(game_state, spec: Dictionary, pos: Vector3, arena_pos: Vector3, tier_id: int = 1) -> Node3D:
+	var level_value := Scaling.at(game_state, arena_pos, 2 * tier_id - 1)
 	var kind: String = str(spec.get("kind", "wildlife"))
 	if kind == "wildlife":
 		if game_state.wildlife_container == null:
@@ -439,6 +441,7 @@ static func _spawn_opponent(game_state, spec: Dictionary, pos: Vector3, arena_po
 		animal.set_script(w_script)
 		game_state.wildlife_container.add_child(animal)
 		animal.setup(str(spec.get("animal_type", "BOAR")), pos)
+		animal.apply_enemy_level(level_value)
 		animal.is_aggro = true
 		animal.flees_when_hit = false
 		animal.home_pos = arena_pos
@@ -454,7 +457,7 @@ static func _spawn_opponent(game_state, spec: Dictionary, pos: Vector3, arena_po
 	game_state.units_container.add_child(unit)
 	var armor_id: String = str(spec.get("armor_id", ""))
 	var is_champ: bool = bool(spec.get("is_arena_champion", false))
-	unit.setup({
+	var params := {
 		"faction_id": 5,
 		"original_faction_id": 5,
 		"pos": pos,
@@ -475,7 +478,9 @@ static func _spawn_opponent(game_state, spec: Dictionary, pos: Vector3, arena_po
 		"ranged_rank": int(spec.get("ranged_rank", 0)),
 		"is_arena_champion": is_champ,
 		"unit_name": str(spec.get("unit_name", "")),
-	})
+	}
+	Scaling.outfit(params, level_value)
+	unit.setup(params)
 	unit.set("is_arena_champion", is_champ)
 	unit.set("is_arena_opponent", true)
 	if unit.has_method("recalculate_stats"):

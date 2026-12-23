@@ -1144,7 +1144,13 @@ func is_settled_rival(faction_id: int) -> bool:
 	return DiplomacyConquestRules.is_settled_rival(self, faction_id)
 
 
+func faction_color(fid: int) -> Color:
+	return FactionRegistry.faction_color(self, fid)
+
+
 func nearby_rival_leader(origin: Vector3) -> Node:
+	if is_custom_battle():
+		return null
 	return DiplomacyConquestRules.nearby_rival_leader(self, origin)
 
 

@@ -18,8 +18,8 @@ const EMERGENT_LEADERS := [
 	"Kaelen", "Tora", "Merek", "Sora", "Bram", "Nessa", "Orin", "Vela", "Durn", "Hala",
 ]
 const EMERGENT_COLORS := [
-	Color(0.28, 0.72, 0.68), Color(0.84, 0.56, 0.24), Color(0.68, 0.42, 0.78),
-	Color(0.45, 0.76, 0.36), Color(0.82, 0.38, 0.48), Color(0.42, 0.62, 0.86),
+	Color("#37c9a2"), Color("#7eb2fa"), Color("#c39af5"),
+	Color("#a5cf48"), Color("#f191ab"), Color("#ecdfbf"),
 ]
 
 var next_faction_id: int = FIRST_DYNAMIC_ID
@@ -145,7 +145,15 @@ func create_emergent_faction(state: Node, camp_pos: Vector3, lineage: int = -1, 
 		GameData.PatronGod.VALK_TOR,
 	]
 	var god: int = int(gods[rng.randi_range(0, gods.size() - 1)])
-	var bcol: Color = EMERGENT_COLORS[(fid - FIRST_DYNAMIC_ID) % EMERGENT_COLORS.size()]
+	# IDs never recycle, but a retired banner can be used again.
+	var used: Array[Color] = []
+	for other in get_settled_faction_ids(state, false, true):
+		used.append(faction_color(state, other))
+	var bcol: Color = EMERGENT_COLORS[0]
+	for candidate: Color in EMERGENT_COLORS:
+		if candidate not in used:
+			bcol = candidate
+			break
 
 	state.factions[fid] = {
 		"id": fid,

@@ -3,6 +3,7 @@ extends RefCounted
 ## and parrying against physical weapons, reactive weapon-reach spacing, and readable feints.
 ## Stateless helper loaded via preload() with no class_name so dependencies remain acyclic.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Armour = preload("res://scripts/entities/physical_armour.gd")
 const FEINT_WINDUP_SEC := 0.18
@@ -293,7 +294,8 @@ static func try_start_feint(attacker: Node3D, target: Node3D, weapon_def: Dictio
 		return {}
 	if attacker.get("is_player_controlled") == true or attacker.get("_mounted") == true or attacker.get("is_ranged_weapon") == true:
 		return {}
-	if int(attacker.get("melee_rank")) < FEINT_MIN_RANK:
+	var skill := Scaling.skill(attacker)
+	if int(attacker.get("melee_rank")) < FEINT_MIN_RANK and skill < 0.66:
 		return {}
 	if float(attacker.get("_duel_feint_cd")) > 0.0 or float(attacker.get("_npc_stamina")) < FEINT_MIN_STAMINA:
 		return {}
@@ -310,7 +312,7 @@ static func try_start_feint(attacker: Node3D, target: Node3D, weapon_def: Dictio
 				target_guarding = true
 	if not target_guarding:
 		return {}
-	var chance := lerpf(0.18, 0.34, clampf(float(int(attacker.get("melee_rank")) - 2) / 3.0, 0.0, 1.0))
+	var chance := 0.06 * skill + lerpf(0.18, 0.34, clampf(float(int(attacker.get("melee_rank")) - 2) / 3.0, 0.0, 1.0))
 	var r := _next_randf() if roll < 0.0 else roll
 	if r >= chance:
 		return {}

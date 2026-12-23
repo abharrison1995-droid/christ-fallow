@@ -1,6 +1,7 @@
 extends RefCounted
 ## Temporary warbands with a reserved hostility identity outside the settled-faction registry.
 
+const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const Sites = preload("res://scripts/core/raid_sites.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const FIRST_RAID := 395.0
@@ -83,6 +84,7 @@ func launch(state: Node) -> bool:
 	var nav: RefCounted = state.get_overhaul_navigation()
 	var controller: Node = state.faction_controllers[0]
 	var count := clampi(3 + floori(float(state.factions[0]["level"]) / 5.0), 3, 5)
+	var raid_level := Scaling.at(state, spawn)
 	var across := (points[1] - spawn).cross(Vector3.UP).normalized()
 	for i in range(count):
 		var point: Vector3 = nav.ground(spawn + across * (i - (count - 1) * 0.5) * 1.7)
@@ -96,7 +98,7 @@ func launch(state: Node) -> bool:
 		var gear := rng.randi_range(0, WEAPONS.size() - 1)
 		var unit: Node = controller.spawn_colonist(point, lineage, gender, GameData.Role.WARRIOR, false, false, false,
 			given, "", {
-				"faction_id": GameData.NOMADIC_FACTION_ID, "warrior_class": CLASSES[gear], "equipped_weapon_id": WEAPONS[gear],
+				"unit_level": raid_level, "faction_id": GameData.NOMADIC_FACTION_ID, "warrior_class": CLASSES[gear], "equipped_weapon_id": WEAPONS[gear],
 				"base_hp_stat": rng.randf_range(88.0, 114.0) * 0.75, "base_melee_stat": 9.5, "base_ranged_stat": 9.5,
 				"appearance_seed": rng.randi_range(1, 9973), "age_years": rng.randi_range(18, 38),
 				"original_faction_id": GameData.NOMADIC_FACTION_ID, "is_raiding": true, "raid_target_pos": points[1],

@@ -31,6 +31,10 @@ var regional_species: String = ""
 var cave_actor_id := ""
 var cave_visual_path := ""
 var cave_skeleton: Skeleton3D
+var _base_level := 1
+var unit_level: int:
+	get:
+		return mini(10, _base_level + (2 if is_rare_alpha else 0))
 var hp: float = 55.0
 var max_hp: float = 55.0
 var move_speed: float = 7.0
@@ -396,13 +400,21 @@ func refresh_health_bar() -> void:
 	_hp_fill.visible = show
 
 
+func apply_enemy_level(value: int) -> void:
+	_base_level = clampi(value, 1, 10)
+	apply_ring_scale(ring_scale)
+
+
 func apply_ring_scale(p_scale: float) -> void:
 	if is_arena_opponent:
 		return
 	var data: Dictionary = GameData.WILDLIFE_DATA.get(animal_type, GameData.WILDLIFE_DATA["DEER"])
 	ring_scale = clampf(p_scale, 0.5, 3.0)
-	max_hp = float(data["hp"]) * ring_scale
-	damage = float(data["damage"]) * ring_scale
+	# The authored ring already pays for the first one or two level steps.
+	var included := 2 if ring_scale >= 1.35 else (1 if ring_scale >= 1.15 else 0)
+	var factor := ring_scale * (1.0 + 0.025 * maxi(0, _base_level - 1 - included))
+	max_hp = float(data["hp"]) * factor
+	damage = float(data["damage"]) * factor
 	hp = max_hp
 
 
@@ -415,6 +427,7 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 		if is_instance_valid(_visual_root):
 			_unmount_visual()
 			_mount_visual()
+	_base_level = int(snapshot.get("unit_level", 1))
 	apply_ring_scale(float(snapshot.get("ring_scale", 1.0)))
 	if not cave_actor_id.is_empty() and is_instance_valid(cave):
 		var profile: Dictionary = cave.actor_profile_for_id(cave_actor_id)
@@ -475,6 +488,7 @@ func _in_home_range(at: Vector3) -> bool:
 
 func serialize() -> Dictionary:
 	var snapshot := {
+		"unit_level": _base_level,
 		"animal_type": animal_type,
 		"hp": hp,
 		"pos": CampaignSave.pack_position(global_position),

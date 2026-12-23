@@ -11,6 +11,8 @@ extends SceneTree
 ##
 ## Scripts that reference autoloads are loaded at run time so the autoloads exist first.
 
+const Harness = preload("res://scripts/tools/verify_harness.gd")
+
 var _game: Node
 var _data: Node
 var _prefs: Node
@@ -100,9 +102,7 @@ func press(scope: Node, label: String) -> void:
 
 
 func wait_launch() -> void:
-	var deadline := Time.get_ticks_msec() + 180000
-	while _shell._launching and Time.get_ticks_msec() < deadline:
-		await process_frame
+	check(await Harness.wait_for_launch(self, _shell), "Title transition completes within the launch deadline")
 	await frames(12)
 
 

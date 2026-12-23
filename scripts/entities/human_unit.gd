@@ -337,6 +337,7 @@ static var _hp_bg_mat: StandardMaterial3D = null
 var _selection_ring: MeshInstance3D = null
 var _state_label: Label3D = null
 
+var battle_marker_until := 0
 var _attack_cd: float = 0.0
 var _ai_think_cd: float = 0.0
 var _index_registered: bool = false
@@ -958,6 +959,7 @@ func recalculate_stats(reset_hp: bool = false, preserve_hp: bool = false) -> voi
 		"is_leader": is_leader,
 		"is_child": is_child,
 		"is_militia": _is_warhorn_militia(),
+		"campaign_enemy": faction_id != 0 and not GameState.is_custom_battle() and not is_player_controlled,
 		"base_hp_stat": base_hp_stat,
 		"base_melee_stat": base_melee_stat,
 		"base_ranged_stat": base_ranged_stat,
@@ -2833,6 +2835,7 @@ static func _cache_alive(n: Node) -> bool:
 
 
 func clear_combat_target() -> void:
+	battle_marker_until = 0
 	_melee_approach = null
 	_npc_melee_swing = null
 	_npc_guard_remaining = 0.0
