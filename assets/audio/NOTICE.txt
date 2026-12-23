@@ -1,0 +1,7 @@
+Christ Fallow: third-party notices for audio
+
+Region ambience, seasonal and weather sounds and sound effects were generated with Stable Audio 3.
+This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved.
+Powered by Stability AI.
+
+Music was generated with ACE-Step 1.5 (MIT licence).

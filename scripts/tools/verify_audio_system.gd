@@ -176,18 +176,21 @@ func _run() -> void:
 		check(exists and stream != null and stream.get_length() > 0.0, "SFX resource exists & loads: " + cue)
 
 	var expected_music := {
-		"PEACE_DAY": "res://assets/audio/music/valley_day_peace.wav",
-		"NIGHT": "res://assets/audio/music/valley_night_hearth.wav",
-		"COMBAT": "res://assets/audio/music/tribal_combat_drums.wav",
-		"ARENA": "res://assets/audio/music/arena_chant_drums.wav",
+		"TITLE": "res://assets/audio/music/title/title_02.ogg",
+		"PEACE_DAY": "res://assets/audio/music/peace_day/peace_day_03.ogg",
+		"NIGHT": "res://assets/audio/music/night/night_02.ogg",
+		"COMBAT": "res://assets/audio/music/combat/combat_01.ogg",
+		"BOSS": "res://assets/audio/music/boss/boss_06.ogg",
+		"ARENA": "res://assets/audio/music/arena/arena_02.ogg",
 	}
-	check(_sound.MUSIC_TRACKS.size() == 5, "SoundManager defines all 5 music states (TITLE + 4 loops)")
+	check(_sound.MUSIC_TRACKS.size() == 6, "SoundManager defines all 6 Minimal Wave 1 music states")
 	for state_key in expected_music:
 		var mpath: String = str(_sound.MUSIC_TRACKS.get(state_key, ""))
 		var mexists: bool = mpath == str(expected_music[state_key]) and ResourceLoader.exists(mpath)
-		var mstream := load(mpath) as AudioStreamWAV if mexists else null
-		check(mexists and mstream != null and mstream.get_length() > 0.0, "Music resource exists & loads: " + state_key)
-	check(ResourceLoader.exists(_sound.MUSIC_TRACKS["TITLE"]) and load(_sound.MUSIC_TRACKS["TITLE"]) is AudioStreamWAV, "TITLE ambience resource loads")
+		var mstream := load(mpath) as AudioStreamOggVorbis if mexists else null
+		check(mexists and mstream != null and mstream.get_length() > 0.0, "Music OGG resource exists & loads: " + state_key)
+	check(AudioServer.get_bus_index(&"Ambience") >= 0 and AudioServer.get_bus_index(&"Weather") >= 0,
+		"SoundManager creates Ambience and Weather audio buses")
 
 	# ── (d) play_ui_sfx, play_sfx_3d, telemetry, cooldown throttling, and pool reuse ──
 	var initial_children: int = _sound.get_child_count()
@@ -226,10 +229,18 @@ func _run() -> void:
 	await frames(3)
 	check(not _state.game_active, "Title starts without active campaign")
 	var title_track: AudioStreamPlayer = _sound._music_b if _sound._music_a.stream == null else _sound._music_a
-	check(_sound.get_active_music_state() == "TITLE" and title_track.playing, "The pooled TITLE track plays at startup")
-	_prefs.set_value("ambience", 0.30)
-	check(is_equal_approx(title_track.volume_db, linear_to_db(0.30)), "Title ambience slider changes the TITLE track gain")
-	_prefs.set_value("ambience", 0.65)
+	check(_sound.get_active_music_state() == "TITLE" and title_track.playing and title_track.bus == &"Music",
+		"The pooled TITLE track plays at startup on the Music bus")
+	_prefs.set_value("music", 0.30)
+	check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.30)),
+		"Music slider changes the Music bus volume")
+	_prefs.set_value("music_on", false)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Music")), "Music toggle mutes the Music bus")
+	_prefs.set_value("music_on", true)
+	_prefs.set_value("music", 0.70)
+	_prefs.set_value("weather_on", false)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Weather")), "Weather toggle mutes the Weather bus")
+	_prefs.set_value("weather_on", true)
 
 	# Verify SettingsScreen Audio tab & bounds at 1280x720 with large UI scale (1.1)
 	_prefs.set_value("reduced_motion", true)
@@ -251,7 +262,7 @@ func _run() -> void:
 				tc.current_tab = audio_tab.get_index()
 				await frames(2)
 				var sliders := audio_tab.find_children("*", "HSlider", true, false)
-				check(sliders.size() == 4, "Audio tab exposes 4 sliders (Master, Music, SFX, Title ambience)")
+				check(sliders.size() == 5, "Audio tab exposes 5 sliders (Master, Music, SFX, Ambience, Weather)")
 			var controls := tc.get_node_or_null("Controls")
 			var pace: Button = settings_page._keybind_buttons.get("sprint_gallop")
 			check(controls != null and pace != null and pace.text == "Shift",
@@ -358,7 +369,8 @@ func _run() -> void:
 	_state.notify_combat_audio(0.25)
 	await frames(2)
 	check(_sound.get_last_music_state() == "COMBAT", "notify_combat_audio switches music to COMBAT")
-	for _i in range(30):
+	var wait_deadline_ms := Time.get_ticks_msec() + 2000
+	while Time.get_ticks_msec() < wait_deadline_ms:
 		await frames(1)
 		if _state._combat_music_timer <= 0.0 and _sound.get_last_music_state() == "PEACE_DAY":
 			break
@@ -669,10 +681,10 @@ func _verify_seasonal_audio() -> void:
 	check(blizzard.playing and blizzard.stream.loop, "Winter Storm starts the separate blizzard bed")
 	mixer.update_season(0, true, 0, 2.0)
 	check(not blizzard.playing, "Non-winter storms fade out the blizzard bed")
-	_prefs.set_value("ambience", 0.0)
-	mixer.update_season(3, true, 0, 2.0)
-	check(not blizzard.playing and not mixer.seasonal_players[mixer.SEASONAL[3][0]].playing,
-		"Zero Ambience silences both seasonal and blizzard beds")
+	_prefs.set_value("weather", 0.0)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Weather")),
+		"Zero Weather volume mutes the Weather bus (seasonal and blizzard beds)")
+	_prefs.set_value("weather", 0.65)
 	_prefs.set_value("ambience", 0.65)
 
 
@@ -692,14 +704,26 @@ func _verify_regions() -> void:
 				if layout.source.region_at(mid) == region["id"]:
 					break
 		points[region["id"]] = Vector3(mid.x, 0.0, mid.y)
+	var old_time: float = _state.time_of_day
+	_state.time_of_day = 10.0
 	for region: String in mixer.APPROVED:
 		var player: AudioStreamPlayer = mixer.players[region]
+		var night_player: AudioStreamPlayer = mixer.night_players.get(region)
 		var ogg := player.stream as AudioStreamOggVorbis
-		var original := load("res://assets/audio/ambience/%s.ogg" % mixer.APPROVED[region]) as AudioStreamOggVorbis
+		var night_ogg := night_player.stream as AudioStreamOggVorbis if night_player != null else null
+		var original := load("res://assets/audio/ambience/regions/%s_day_01.ogg" % mixer.APPROVED[region]) as AudioStreamOggVorbis
+		var night_original := load("res://assets/audio/ambience/regions/%s_night_01.ogg" % mixer.APPROVED[region]) as AudioStreamOggVorbis
 		check(mixer.sources[region] == "approved" and ogg != null and original != null and ogg.loop
-			and ogg.packet_sequence == original.packet_sequence and ogg.get_length() > 0.0, "%s resolves to its approved looping OGG" % region)
+			and player.bus == &"Ambience" and ogg.packet_sequence == original.packet_sequence and ogg.get_length() > 0.0
+			and night_ogg != null and night_original != null and night_ogg.loop and night_player.bus == &"Ambience",
+			"%s resolves to approved looping day+night OGGs on the Ambience bus" % region)
 		mixer.update(layout, points[region], 2.0)
-		check(mixer.current_region == region and player.playing, "Authored %s region starts its source" % region)
+		check(mixer.current_region == region and player.playing, "Authored %s region starts its day bed" % region)
+	_state.time_of_day = 23.0
+	mixer.update(layout, points["home"], 3.0)
+	check(mixer.night_players["home"].playing and not mixer.players["home"].playing,
+		"Nighttime crossfades home region bed from day to night")
+	_state.time_of_day = 10.0
 	_prefs.set_value("ambience", 1.0)
 	mixer.update(layout, points["home"], 3.0)
 	# Locate an actual shared home border along a line toward the forest.
@@ -720,12 +744,13 @@ func _verify_regions() -> void:
 	if neighbor != "" and neighbor != "home":
 		_prefs.set_value("ambience", 0.3)
 		mixer.update(layout, after, 3.0)
-		check(is_equal_approx(mixer.gain(neighbor), mixer.LEVEL * 0.3) and not mixer.players["home"].playing,
-			"Ambience slider reduces the active world loop and the outgoing player stops")
+		check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Ambience")), linear_to_db(0.3))
+			and not mixer.players["home"].playing,
+			"Ambience slider reduces the Ambience bus volume and the outgoing player stops")
 		_prefs.set_value("ambience", 0.0)
-		mixer.update(layout, after, 3.0)
-		check(not mixer.players[neighbor].playing, "Zero Ambience stops the active world loop")
+		check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Ambience")), "Zero Ambience mutes the Ambience bus")
 	_prefs.set_value("ambience", 0.65)
+	_state.time_of_day = old_time
 
 
 func _verify_squad_acknowledgement() -> void:

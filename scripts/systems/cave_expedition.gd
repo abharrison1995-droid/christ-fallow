@@ -1686,6 +1686,7 @@ func _build_ambient_players() -> void:
 			(stream as AudioStreamOggVorbis).loop = true
 		var player := AudioStreamPlayer.new()
 		player.name = "CaveAmbience_" + key
+		player.bus = SoundManager.BUS_AMBIENCE
 		player.stream = stream
 		player.volume_db = -80.0
 		add_child(player)
@@ -1694,10 +1695,9 @@ func _build_ambient_players() -> void:
 
 
 func _update_ambient(delta: float) -> void:
-	var preference := float(Preferences.get_value("ambience"))
 	for key: String in _ambient_players:
 		var player := _ambient_players[key] as AudioStreamPlayer
-		var target := float(AMBIENCE[key][1]) * preference if active else 0.0
+		var target := float(AMBIENCE[key][1]) if active else 0.0
 		var gain := move_toward(float(_ambient_gain.get(key, 0.0)), target, delta * AMBIENCE_FADE_RATE)
 		_ambient_gain[key] = gain
 		player.volume_db = linear_to_db(maxf(gain, 0.0001))

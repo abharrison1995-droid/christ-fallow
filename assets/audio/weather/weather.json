@@ -1,0 +1,17 @@
+{
+  "rain": [
+    "res://assets/audio/weather/rain_01.ogg"
+  ],
+  "rain_heavy": [
+    "res://assets/audio/weather/rain_heavy_01.ogg"
+  ],
+  "snow": [
+    "res://assets/audio/weather/snow_01.ogg"
+  ],
+  "wind": [
+    "res://assets/audio/weather/wind_01.ogg"
+  ],
+  "thunder": [
+    "res://assets/audio/weather/thunder_01.ogg"
+  ]
+}

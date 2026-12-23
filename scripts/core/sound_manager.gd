@@ -4,6 +4,8 @@ extends Node
 const BUS_MASTER := &"Master"
 const BUS_MUSIC := &"Music"
 const BUS_SFX := &"SFX"
+const BUS_AMBIENCE := &"Ambience"
+const BUS_WEATHER := &"Weather"
 
 const UI_POOL_SIZE := 6
 const SFX_3D_POOL_SIZE := 16
@@ -114,13 +116,18 @@ const CUE_COOLDOWNS_MS := {
 	"cave_torch_ignite_a": 140,
 }
 
+const MUSIC_MANIFEST := "res://assets/audio/music/music_tracks.json"
+const WEATHER_MANIFEST := "res://assets/audio/weather/weather.json"
 const MUSIC_TRACKS := {
-	"TITLE": "res://assets/ui/title_ambience.wav",
-	"PEACE_DAY": "res://assets/audio/music/valley_day_peace.wav",
-	"NIGHT": "res://assets/audio/music/valley_night_hearth.wav",
-	"COMBAT": "res://assets/audio/music/tribal_combat_drums.wav",
-	"ARENA": "res://assets/audio/music/arena_chant_drums.wav",
+	"TITLE": "res://assets/audio/music/title/title_02.ogg",
+	"PEACE_DAY": "res://assets/audio/music/peace_day/peace_day_03.ogg",
+	"NIGHT": "res://assets/audio/music/night/night_02.ogg",
+	"COMBAT": "res://assets/audio/music/combat/combat_01.ogg",
+	"BOSS": "res://assets/audio/music/boss/boss_06.ogg",
+	"ARENA": "res://assets/audio/music/arena/arena_02.ogg",
 }
+const THUNDER_MIN_DELAY := 8.0
+const THUNDER_MAX_DELAY := 22.0
 
 var _ui_pool: Array[AudioStreamPlayer] = []
 var _sfx_3d_pool: Array[AudioStreamPlayer3D] = []
@@ -134,12 +141,22 @@ var _music_b: AudioStreamPlayer
 var _flight_wind_player: AudioStreamPlayer
 var _flight_wind_gain := 0.0
 var _rain_player: AudioStreamPlayer
+var _storm_player: AudioStreamPlayer
+var _weather_wind_player: AudioStreamPlayer
+var _weather_snow_player: AudioStreamPlayer
+var _thunder_player: AudioStreamPlayer
+var _thunder_streams: Array[AudioStream] = []
+var _thunder_timer := 0.0
 var _rain_intensity: float = 0.0
+var _storm_gain: float = 0.0
+var _wind_gain: float = 0.0
+var _snow_gain: float = 0.0
 var _active_music_track: int = 0  # 0 -> _music_a, 1 -> _music_b
 var _music_tween: Tween = null
 var _last_music_state: String = ""
 var _active_music_state: String = ""
-var _title_volume_db: float = 0.0
+var _music_pools: Dictionary = {}
+var _music_last_path: Dictionary = {}
 
 var _sfx_streams: Dictionary = {}
 var _sfx_gains: Dictionary = {}
@@ -159,8 +176,6 @@ func _ready() -> void:
 	GameState.game_started.connect(stop_voices)
 	GameState.campaign_loaded.connect(stop_voices)
 	if has_node("/root/Preferences"):
-		Preferences.changed.connect(_apply_ambience_volume)
-		_apply_ambience_volume()
 		Preferences.call_deferred("_apply")
 
 
@@ -169,16 +184,12 @@ func _exit_tree() -> void:
 
 
 func ensure_audio_buses() -> void:
-	if AudioServer.get_bus_index(BUS_MUSIC) == -1:
-		var music_idx := AudioServer.bus_count
-		AudioServer.add_bus(music_idx)
-		AudioServer.set_bus_name(music_idx, BUS_MUSIC)
-		AudioServer.set_bus_send(music_idx, BUS_MASTER)
-	if AudioServer.get_bus_index(BUS_SFX) == -1:
-		var sfx_idx := AudioServer.bus_count
-		AudioServer.add_bus(sfx_idx)
-		AudioServer.set_bus_name(sfx_idx, BUS_SFX)
-		AudioServer.set_bus_send(sfx_idx, BUS_MASTER)
+	for bus_name: StringName in [BUS_MUSIC, BUS_SFX, BUS_AMBIENCE, BUS_WEATHER]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			var idx := AudioServer.bus_count
+			AudioServer.add_bus(idx)
+			AudioServer.set_bus_name(idx, bus_name)
+			AudioServer.set_bus_send(idx, BUS_MASTER)
 
 
 func _build_pools() -> void:
@@ -219,10 +230,34 @@ func _build_pools() -> void:
 
 	_rain_player = AudioStreamPlayer.new()
 	_rain_player.name = "RainAmbience"
-	_rain_player.bus = BUS_SFX
+	_rain_player.bus = BUS_WEATHER
 	_rain_player.volume_db = -60.0
 	add_child(_rain_player)
-	_init_rain_stream()
+
+	_storm_player = AudioStreamPlayer.new()
+	_storm_player.name = "StormAmbience"
+	_storm_player.bus = BUS_WEATHER
+	_storm_player.volume_db = -60.0
+	add_child(_storm_player)
+
+	_weather_wind_player = AudioStreamPlayer.new()
+	_weather_wind_player.name = "WeatherWind"
+	_weather_wind_player.bus = BUS_WEATHER
+	_weather_wind_player.volume_db = -60.0
+	add_child(_weather_wind_player)
+
+	_weather_snow_player = AudioStreamPlayer.new()
+	_weather_snow_player.name = "WeatherSnow"
+	_weather_snow_player.bus = BUS_WEATHER
+	_weather_snow_player.volume_db = -60.0
+	add_child(_weather_snow_player)
+
+	_thunder_player = AudioStreamPlayer.new()
+	_thunder_player.name = "WeatherThunder"
+	_thunder_player.bus = BUS_WEATHER
+	_thunder_player.volume_db = -3.0
+	add_child(_thunder_player)
+	_init_weather_streams()
 
 	_flight_wind_player = AudioStreamPlayer.new()
 	_flight_wind_player.name = "FlightWind"
@@ -286,18 +321,53 @@ func _update_flight_wind(strength: float, delta: float) -> void:
 		_flight_wind_player.play()
 
 
-func _init_rain_stream() -> void:
-	const RAIN_OGG := "res://assets/audio/rain_ambience.ogg"
-	if ResourceLoader.exists(RAIN_OGG):
-		var loaded := load(RAIN_OGG) as AudioStream
-		if loaded != null:
-			if loaded is AudioStreamOggVorbis:
-				var ogg := (loaded as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
-				ogg.loop = true
-				_rain_player.stream = ogg
-			else:
-				_rain_player.stream = loaded
-			return
+func _load_looping_ogg(path: String) -> AudioStreamOggVorbis:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var loaded := load(path) as AudioStreamOggVorbis
+	if loaded == null:
+		return null
+	var ogg := loaded.duplicate() as AudioStreamOggVorbis
+	ogg.loop = true
+	return ogg
+
+
+func _load_json_dict(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parser := JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(path)) != OK or not parser.data is Dictionary:
+		return {}
+	return parser.data as Dictionary
+
+
+func _init_weather_streams() -> void:
+	var manifest := _load_json_dict(WEATHER_MANIFEST)
+	var rain_list: Array = manifest.get("rain", [])
+	var storm_list: Array = manifest.get("rain_heavy", [])
+	var wind_list: Array = manifest.get("wind", [])
+	var snow_list: Array = manifest.get("snow", [])
+	var thunder_list: Array = manifest.get("thunder", [])
+	if not rain_list.is_empty():
+		_rain_player.stream = _load_looping_ogg(str(rain_list[0]))
+	if not storm_list.is_empty():
+		_storm_player.stream = _load_looping_ogg(str(storm_list[0]))
+	if not wind_list.is_empty():
+		_weather_wind_player.stream = _load_looping_ogg(str(wind_list[0]))
+	if not snow_list.is_empty():
+		_weather_snow_player.stream = _load_looping_ogg(str(snow_list[0]))
+	_thunder_streams.clear()
+	for tpath: Variant in thunder_list:
+		if tpath is String and ResourceLoader.exists(tpath):
+			var s := load(tpath) as AudioStream
+			if s != null:
+				_thunder_streams.append(s)
+	if _rain_player.stream == null:
+		_init_rain_fallback()
+	_thunder_timer = _rng.randf_range(THUNDER_MIN_DELAY, THUNDER_MAX_DELAY)
+
+
+func _init_rain_fallback() -> void:
 	# Lightweight synthesized soft rain loop fallback (2.0s 11025 Hz mono 8-bit)
 	var rate := 11025
 	var samples := rate * 2
@@ -327,13 +397,64 @@ func set_rain_intensity(intensity: float) -> void:
 		return
 	var clamped := clampf(intensity, 0.0, 1.0)
 	_rain_intensity = clamped
-	if clamped <= 0.02 or _is_sfx_muted() or _is_headless_audio():
+	if clamped <= 0.02 or _is_headless_audio():
 		if _rain_player.playing:
 			_rain_player.stop()
+		if is_instance_valid(_storm_player) and _storm_player.playing:
+			_storm_player.stop()
+		_storm_gain = 0.0
 		return
-	_rain_player.volume_db = lerpf(-26.0, -9.0, clamped)
+	var storm_blend := clampf((clamped - 0.8) / 0.15, 0.0, 1.0)
+	_storm_gain = storm_blend
+	var rain_scale := lerpf(1.0, 0.5, storm_blend)
+	_rain_player.volume_db = lerpf(-26.0, -9.0, clamped) + linear_to_db(maxf(rain_scale, 0.05))
 	if not _rain_player.playing:
 		_rain_player.play()
+	if is_instance_valid(_storm_player) and _storm_player.stream != null:
+		if storm_blend > 0.02:
+			_storm_player.volume_db = lerpf(-28.0, -8.0, storm_blend)
+			if not _storm_player.playing:
+				_storm_player.play()
+		elif _storm_player.playing:
+			_storm_player.stop()
+
+
+func update_weather_ambience(season_idx: int, weather_type: int, day_count: int, region_id: String, cave_active: bool, paused: bool, delta: float) -> void:
+	if _shutting_down:
+		return
+	var active_outdoor := not cave_active and not paused
+	var is_storm := weather_type == 3
+	var is_clear_or_overcast := weather_type <= 1
+	var windy_day := region_id in ["peaks", "ridge"] or posmod(day_count, 4) == 0
+	var target_wind := 0.35 if (active_outdoor and is_clear_or_overcast and windy_day) else 0.0
+	var target_snow := 0.35 if (active_outdoor and season_idx == 3 and not is_storm) else 0.0
+	_wind_gain = move_toward(_wind_gain, target_wind, delta * 0.18)
+	_snow_gain = move_toward(_snow_gain, target_snow, delta * 0.18)
+	_sync_weather_loop(_weather_wind_player, _wind_gain)
+	_sync_weather_loop(_weather_snow_player, _snow_gain)
+	if active_outdoor and _storm_gain > 0.15 and not _thunder_streams.is_empty() and not _is_headless_audio():
+		_thunder_timer -= delta
+		if _thunder_timer <= 0.0:
+			_thunder_timer = _rng.randf_range(THUNDER_MIN_DELAY, THUNDER_MAX_DELAY)
+			if not _is_weather_muted():
+				_thunder_player.stream = _thunder_streams[_rng.randi_range(0, _thunder_streams.size() - 1)]
+				_thunder_player.volume_db = _rng.randf_range(-6.0, 0.0)
+				_thunder_player.pitch_scale = _rng.randf_range(0.90, 1.05)
+				_thunder_player.play()
+	else:
+		_thunder_timer = minf(_thunder_timer, THUNDER_MIN_DELAY)
+
+
+func _sync_weather_loop(player: AudioStreamPlayer, gain: float) -> void:
+	if not is_instance_valid(player) or player.stream == null:
+		return
+	if gain <= 0.001 or _is_headless_audio():
+		if player.playing:
+			player.stop()
+		return
+	player.volume_db = linear_to_db(gain)
+	if not player.playing:
+		player.play()
 
 
 func _preload_audio() -> void:
@@ -341,18 +462,36 @@ func _preload_audio() -> void:
 	for cue in SFX_CUES.keys() + VOICE_CUES:
 		_get_sfx_stream(cue)
 
+	var manifest := _load_json_dict(MUSIC_MANIFEST)
 	for state in MUSIC_TRACKS:
-		var path: String = MUSIC_TRACKS[state]
-		if ResourceLoader.exists(path):
-			var raw := load(path)
-			if raw is AudioStreamWAV:
-				var wav := raw.duplicate() as AudioStreamWAV
-				wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-				wav.loop_begin = 0
-				wav.loop_end = int(wav.get_length() * wav.mix_rate)
-				_music_streams[state] = wav
-			elif raw is AudioStream:
-				_music_streams[state] = raw
+		var paths: Array = manifest.get(state, [MUSIC_TRACKS[state]])
+		var streams: Array[AudioStream] = []
+		for raw_path: Variant in paths:
+			if not raw_path is String:
+				continue
+			var s := _load_music_resource(raw_path)
+			if s != null:
+				streams.append(s)
+		if not streams.is_empty():
+			_music_pools[state] = streams
+			_music_streams[state] = streams[0]
+
+
+func _load_music_resource(path: String) -> AudioStream:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var raw := load(path)
+	if raw is AudioStreamOggVorbis:
+		var ogg := (raw as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+		ogg.loop = true
+		return ogg
+	if raw is AudioStreamWAV:
+		var wav := raw.duplicate() as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = int(wav.get_length() * wav.mix_rate)
+		return wav
+	return raw as AudioStream
 
 
 func _load_sfx_variants(path: String) -> void:
@@ -383,20 +522,8 @@ func _load_sfx_variants(path: String) -> void:
 		_sfx_gains[cue] = clampf(float(gain), -12.0, 6.0) if gain is float or gain is int else 0.0
 
 
-func _music_volume_offset(track: AudioStreamPlayer) -> float:
-	return _title_volume_db if track.stream != null and track.stream == _music_streams.get("TITLE") else 0.0
-
-
-func _apply_ambience_volume() -> void:
-	var next_db := linear_to_db(maxf(0.00001, float(Preferences.get_value("ambience"))))
-	for track in [_music_a, _music_b]:
-		if track.stream != null and track.stream == _music_streams.get("TITLE"):
-			track.volume_db += next_db - _title_volume_db
-	_title_volume_db = next_db
-
-
 func _set_track_fade(db: float, track: AudioStreamPlayer) -> void:
-	track.volume_db = db + _music_volume_offset(track)
+	track.volume_db = db
 
 
 func play_ui_sfx(cue: String, pitch_jitter: float = 0.05) -> bool:
@@ -583,7 +710,7 @@ func set_music_state(state: String, fade_seconds: float = DEFAULT_FADE_SECONDS) 
 	_music_tween = create_tween()
 	_music_tween.set_parallel(true)
 	_music_tween.tween_method(_set_track_fade.bind(incoming), SILENT_DB, 0.0, fade_seconds)
-	_music_tween.tween_method(_set_track_fade.bind(outgoing), outgoing.volume_db - _music_volume_offset(outgoing), SILENT_DB, fade_seconds)
+	_music_tween.tween_method(_set_track_fade.bind(outgoing), outgoing.volume_db, SILENT_DB, fade_seconds)
 	_music_tween.chain().tween_callback(func() -> void:
 		if is_instance_valid(outgoing):
 			outgoing.stop()
@@ -609,7 +736,7 @@ func stop_music(fade_seconds: float = 0.4) -> void:
 	for track in [_music_a, _music_b]:
 		if is_instance_valid(track) and track.playing:
 			any_playing = true
-			_music_tween.tween_method(_set_track_fade.bind(track), track.volume_db - _music_volume_offset(track), SILENT_DB, fade_seconds)
+			_music_tween.tween_method(_set_track_fade.bind(track), track.volume_db, SILENT_DB, fade_seconds)
 	if not any_playing:
 		_music_tween.kill()
 		_music_tween = null
@@ -624,10 +751,14 @@ func stop_music(fade_seconds: float = 0.4) -> void:
 
 func shutdown() -> void:
 	_shutting_down = true
-	for ambience: AudioStreamPlayer in [_rain_player, _flight_wind_player]:
+	for ambience: AudioStreamPlayer in [_rain_player, _storm_player, _weather_wind_player, _weather_snow_player, _thunder_player, _flight_wind_player]:
 		if is_instance_valid(ambience):
 			ambience.stop()
 			ambience.stream = null
+	_thunder_streams.clear()
+	_storm_gain = 0.0
+	_wind_gain = 0.0
+	_snow_gain = 0.0
 	stop_voices()
 	if _music_tween != null and is_instance_valid(_music_tween):
 		_music_tween.kill()
@@ -681,22 +812,23 @@ func _get_sfx_stream(cue: String) -> AudioStream:
 
 
 func _get_music_stream(state: String) -> AudioStream:
+	if _music_pools.has(state):
+		var pool: Array = _music_pools[state]
+		if not pool.is_empty():
+			var idx := _rng.randi_range(0, pool.size() - 1)
+			if pool.size() > 1 and str(pool[idx].resource_path) == str(_music_last_path.get(state, "")):
+				idx = (idx + 1) % pool.size()
+			var picked: AudioStream = pool[idx]
+			_music_last_path[state] = picked.resource_path
+			return picked
 	if _music_streams.has(state):
 		return _music_streams[state] as AudioStream
 	var path: String = MUSIC_TRACKS.get(state, "")
-	if path.is_empty() or not ResourceLoader.exists(path):
-		return null
-	var raw := load(path)
-	if raw is AudioStreamWAV:
-		var wav := raw.duplicate() as AudioStreamWAV
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_begin = 0
-		wav.loop_end = int(wav.get_length() * wav.mix_rate)
-		_music_streams[state] = wav
-		return wav
-	if raw is AudioStream:
-		_music_streams[state] = raw
-		return raw
+	var loaded := _load_music_resource(path)
+	if loaded != null:
+		_music_streams[state] = loaded
+		_music_pools[state] = [loaded]
+		return loaded
 	return null
 
 
@@ -718,6 +850,13 @@ func _is_sfx_muted() -> bool:
 	if sfx_idx >= 0 and AudioServer.is_bus_mute(sfx_idx):
 		return true
 	return false
+
+
+func _is_weather_muted() -> bool:
+	if AudioServer.is_bus_mute(0):
+		return true
+	var idx := AudioServer.get_bus_index(BUS_WEATHER)
+	return idx >= 0 and AudioServer.is_bus_mute(idx)
 
 
 func _is_headless_audio() -> bool:

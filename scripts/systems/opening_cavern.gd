@@ -141,7 +141,7 @@ var _step_index := 0
 func _ready() -> void:
 	_ambience = AudioStreamPlayer.new()
 	_ambience.name = "WakingHollowAmbience"
-	_ambience.bus = SoundManager.BUS_SFX
+	_ambience.bus = SoundManager.BUS_AMBIENCE
 	var bed := AMBIENCE.duplicate() as AudioStreamOggVorbis
 	bed.loop = true
 	_ambience.stream = bed
@@ -940,7 +940,7 @@ func _set_cave_mode(value: bool) -> void:
 
 
 func _update_ambience(delta: float) -> void:
-	var target := AMBIENCE_GAIN * float(Preferences.get_value("ambience")) if active else 0.0
+	var target := AMBIENCE_GAIN if active else 0.0
 	_ambience_gain = move_toward(_ambience_gain, target, delta * AMBIENCE_GAIN)
 	if _ambience_gain <= 0.001:
 		if _ambience.playing:

@@ -1,0 +1,20 @@
+{
+  "TITLE": [
+    "res://assets/audio/music/title/title_02.ogg"
+  ],
+  "PEACE_DAY": [
+    "res://assets/audio/music/peace_day/peace_day_03.ogg"
+  ],
+  "NIGHT": [
+    "res://assets/audio/music/night/night_02.ogg"
+  ],
+  "COMBAT": [
+    "res://assets/audio/music/combat/combat_01.ogg"
+  ],
+  "BOSS": [
+    "res://assets/audio/music/boss/boss_06.ogg"
+  ],
+  "ARENA": [
+    "res://assets/audio/music/arena/arena_02.ogg"
+  ]
+}

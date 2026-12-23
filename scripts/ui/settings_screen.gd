@@ -29,9 +29,12 @@ func _ready() -> void:
 		_toggle("Fog of War for new campaigns", "new_campaign_map_fog")
 	_rows = _tab(tabs, "Audio")
 	_slider("Master volume", "master", 0.0, 1.0, 0.05)
+	_toggle("Music", "music_on")
 	_slider("Music volume", "music", 0.0, 1.0, 0.05)
 	_slider("SFX volume", "sfx", 0.0, 1.0, 0.05)
-	_slider("Title ambience", "ambience", 0.0, 1.0, 0.05)
+	_slider("Ambience volume", "ambience", 0.0, 1.0, 0.05)
+	_toggle("Weather sounds", "weather_on")
+	_slider("Weather volume", "weather", 0.0, 1.0, 0.05)
 	_build_controls_tab(tabs)
 	_feedback = Look.label("", &"QuietLabel")
 	_feedback.size_flags_horizontal = Control.SIZE_EXPAND_FILL

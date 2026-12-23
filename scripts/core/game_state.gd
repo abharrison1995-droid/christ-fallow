@@ -215,11 +215,30 @@ func _desired_campaign_music_state() -> String:
 	if is_arena_bout_active():
 		return "ARENA"
 	var opening := opening_cavern()
-	if _combat_music_timer > 0.0 or (opening != null and opening.is_active() and opening.boss_engaged()):
+	if opening != null and opening.is_active() and opening.boss_engaged():
+		return "BOSS"
+	if _is_boss_music_active():
+		return "BOSS"
+	if _combat_music_timer > 0.0:
 		return "COMBAT"
 	if opening != null and opening.is_active():
 		return ""
 	return "PEACE_DAY" if is_daytime() else "NIGHT"
+
+
+func _is_boss_music_active() -> bool:
+	var leader := get_faction_leader(0)
+	if leader == null:
+		return false
+	for animal: Node in get_tree().get_nodes_in_group("wildlife"):
+		if not is_instance_valid(animal):
+			continue
+		if animal.get("is_boss") != true and animal.get("regional_apex") != true:
+			continue
+		if animal.get("is_dead") == true or animal.get("_aggro_target") != leader:
+			continue
+		return true
+	return false
 
 
 func _sync_campaign_music(fade_seconds: float = 1.2) -> void:

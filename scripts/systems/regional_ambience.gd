@@ -10,15 +10,16 @@ const LOOP_SECONDS := 8.0
 const LEVEL := 0.36
 const FADE_PER_SECOND := 0.21
 const APPROVED := {
-	"home": "ambience_awakening_valley",
-	"forest": "ambience_sunbough_forest",
-	"shore": "ambience_reedwater_shore",
-	"ridge": "ambience_earthroot_highlands",
-	"badlands": "ambience_embercrest_badlands",
-	"canyon": "ambience_splitstone_canyon",
-	"peaks": "ambience_crown_peaks",
-	"marsh": "ambience_siltfen_marsh",
+	"home": "awakening_valley",
+	"forest": "sunbough_forest",
+	"shore": "reedwater_shore",
+	"ridge": "earthroot_highlands",
+	"badlands": "embercrest_badlands",
+	"canyon": "splitstone_canyon",
+	"peaks": "crown_peaks",
+	"marsh": "siltfen_marsh",
 }
+const REGION_BEDS_MANIFEST := "res://assets/audio/ambience/regions/region_beds.json"
 
 const SEASONAL := [
 	["r1_opencode_spring_birds_ambience", "r1_muse_spark_ambience_spring_birds"],
@@ -36,13 +37,16 @@ const BLIZZARD_GAIN := 0.10
 var seasonal_players: Dictionary = {}
 
 
-## region -> AudioStreamPlayer
+## region -> day AudioStreamPlayer (kept under `players` for callers)
 var players: Dictionary = {}
+## region -> night AudioStreamPlayer
+var night_players: Dictionary = {}
 ## region -> "approved" or "procedural"
 var sources: Dictionary = {}
 var current_region := ""
 var cave_active := false
 var _gain: Dictionary = {}
+var _trim_linear: Dictionary = {}
 var _last_probe := Vector2.INF
 
 
@@ -51,13 +55,27 @@ func setup(_layout: RefCounted) -> void:
 		for key: String in variants:
 			_mount_seasonal(key)
 	_mount_seasonal(BLIZZARD)
+	var manifest := {}
+	if FileAccess.file_exists(REGION_BEDS_MANIFEST):
+		var parsed := JSON.new()
+		if parsed.parse(FileAccess.get_file_as_string(REGION_BEDS_MANIFEST)) == OK and parsed.data is Dictionary:
+			manifest = parsed.data as Dictionary
 	var missing: Array[String] = []
 	for region_id: String in APPROVED:
-		var path := "res://assets/audio/ambience/%s.ogg" % APPROVED[region_id]
-		if ResourceLoader.exists(path, "AudioStream"):
-			var loop := (load(path) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
-			loop.loop = true
-			_mount(region_id, loop, "approved")
+		var entry: Dictionary = manifest.get(region_id, {}) as Dictionary
+		var day_list: Array = entry.get("day", [])
+		var night_list: Array = entry.get("night", [])
+		var gain_map: Dictionary = entry.get("gain_db", {}) as Dictionary
+		var day_path := str(day_list[0]) if not day_list.is_empty() else "res://assets/audio/ambience/regions/%s_day_01.ogg" % APPROVED[region_id]
+		var night_path := str(night_list[0]) if not night_list.is_empty() else "res://assets/audio/ambience/regions/%s_night_01.ogg" % APPROVED[region_id]
+		if ResourceLoader.exists(day_path, "AudioStream"):
+			var day_loop := (load(day_path) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+			day_loop.loop = true
+			_mount(region_id, day_loop, "approved", "day", db_to_linear(float(gain_map.get(day_path, 0.0))))
+			if ResourceLoader.exists(night_path, "AudioStream"):
+				var night_loop := (load(night_path) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+				night_loop.loop = true
+				_mount(region_id, night_loop, "approved", "night", db_to_linear(float(gain_map.get(night_path, 0.0))))
 		else:
 			missing.append(region_id)
 	if missing.is_empty():
@@ -77,18 +95,24 @@ func setup(_layout: RefCounted) -> void:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		stream.loop_begin = 0
 		stream.loop_end = int(SAMPLE_RATE * LOOP_SECONDS)
-		_mount(missing[i], stream, "procedural")
+		_mount(missing[i], stream, "procedural", "day", 1.0)
 
 
-func _mount(region_id: String, stream: AudioStream, source: String) -> void:
+func _mount(region_id: String, stream: AudioStream, source: String, period: String = "day", trim: float = 1.0) -> void:
 	var player := AudioStreamPlayer.new()
-	player.name = "Ambience_" + region_id
+	player.name = "Ambience_%s_%s" % [region_id, period]
+	player.bus = SoundManager.BUS_AMBIENCE
 	player.stream = stream
 	player.volume_db = -80.0
 	add_child(player)
-	players[region_id] = player
-	sources[region_id] = source
-	_gain[region_id] = 0.0
+	var key := region_id if period == "day" else region_id + ":night"
+	if period == "day":
+		players[region_id] = player
+		sources[region_id] = source
+	else:
+		night_players[region_id] = player
+	_gain[key] = 0.0
+	_trim_linear[key] = trim
 
 
 func update(layout: RefCounted, focus: Vector3, delta: float) -> void:
@@ -96,17 +120,26 @@ func update(layout: RefCounted, focus: Vector3, delta: float) -> void:
 	if point.distance_squared_to(_last_probe) >= 4.0:
 		_last_probe = point
 		current_region = layout.source.region_at(point)
-	var volume := float(Preferences.get_value("ambience")) * LEVEL
+	var daytime := GameState.is_daytime()
 	for region_id: String in players:
-		var player: AudioStreamPlayer = players[region_id]
-		var target := volume if region_id == current_region and not cave_active else 0.0
-		var gain := move_toward(float(_gain[region_id]), target, delta * FADE_PER_SECOND)
-		_gain[region_id] = gain
-		player.volume_db = linear_to_db(maxf(gain, 0.0001))
-		if gain > 0.0 and not player.playing:
-			player.play()
-		elif gain <= 0.0 and player.playing:
-			player.stop()
+		var has_night := night_players.has(region_id)
+		var is_current := region_id == current_region and not cave_active
+		var day_target := LEVEL if (is_current and (daytime or not has_night)) else 0.0
+		_step_region_player(players[region_id], region_id, day_target, delta)
+		if has_night:
+			var night_target := LEVEL if (is_current and not daytime) else 0.0
+			_step_region_player(night_players[region_id], region_id + ":night", night_target, delta)
+
+
+func _step_region_player(player: AudioStreamPlayer, key: String, target: float, delta: float) -> void:
+	var gain := move_toward(float(_gain[key]), target, delta * FADE_PER_SECOND)
+	_gain[key] = gain
+	var scaled := gain * float(_trim_linear.get(key, 1.0))
+	player.volume_db = linear_to_db(maxf(scaled, 0.0001))
+	if gain > 0.0 and not player.playing:
+		player.play()
+	elif gain <= 0.0 and player.playing:
+		player.stop()
 
 
 func _mount_seasonal(key: String) -> void:
@@ -117,6 +150,7 @@ func _mount_seasonal(key: String) -> void:
 	stream.loop = true
 	var player := AudioStreamPlayer.new()
 	player.name = key
+	player.bus = SoundManager.BUS_WEATHER
 	player.stream = stream
 	player.volume_db = -80.0
 	add_child(player)
@@ -127,13 +161,12 @@ func _mount_seasonal(key: String) -> void:
 func update_season(season: int, winter_storm: bool, year: int, delta: float) -> void:
 	var variants: Array = SEASONAL[season]
 	var current: String = variants[posmod(year, variants.size())]
-	var volume := float(Preferences.get_value("ambience"))
 	for key: String in seasonal_players:
 		var target := 0.0
 		if key == current and not cave_active and (season == 3 or not current_region in WINTER_ONLY_REGIONS):
-			target = SEASON_GAIN * volume * (0.4 if winter_storm else 1.0)
+			target = SEASON_GAIN * (0.4 if winter_storm else 1.0)
 		elif key == BLIZZARD and winter_storm and season == 3 and not cave_active:
-			target = BLIZZARD_GAIN * volume
+			target = BLIZZARD_GAIN
 		var player: AudioStreamPlayer = seasonal_players[key]
 		var active_gain := move_toward(float(_gain[key]), target, delta * 0.12)
 		_gain[key] = active_gain

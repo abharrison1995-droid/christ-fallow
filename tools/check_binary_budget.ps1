@@ -41,12 +41,7 @@ $TileLimit = [int](1.5 * $MB)
 # Temporary 300 MB overhaul cap; intended to trim assets/ back down to <= 200 MB before the first functional V1 release.
 $AssetsLimit = 300 * $MB
 $HistoryLimit = 500 * $MB
-$LegacyMusicWav = @(
-	"assets/audio/music/arena_chant_drums.wav",
-	"assets/audio/music/tribal_combat_drums.wav",
-	"assets/audio/music/valley_day_peace.wav",
-	"assets/audio/music/valley_night_hearth.wav"
-)
+$LegacyMusicWav = @()
 
 $failures = New-Object System.Collections.Generic.List[string]
 $notes = New-Object System.Collections.Generic.List[string]

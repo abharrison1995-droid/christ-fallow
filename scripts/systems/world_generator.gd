@@ -348,6 +348,10 @@ func _process(delta: float) -> void:
 			_regional_dressing.ambience.update_season(season,
 				GameState.weather_system.weather_type == Weather.WeatherType.STORM,
 				floori(float(GameState.day_count - 1) / Calendar.DAYS_PER_YEAR), delta)
+			if SoundManager != null and SoundManager.has_method("update_weather_ambience"):
+				SoundManager.update_weather_ambience(season, int(GameState.weather_system.weather_type),
+					GameState.day_count, str(_regional_dressing.ambience.current_region),
+					_cave_lighting_active, GameState.is_paused, delta)
 	if freeze_daylight or _sun_light == null or _sky_mat == null:
 		return
 	var t := GameState.time_of_day
