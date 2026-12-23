@@ -93,7 +93,7 @@ func dialogue() -> Control:
 ## Opens a dialogue box (DialogueBox spec). Any earlier box is closed first.
 func open_dialogue(spec: Dictionary) -> Control:
 	close_dialogue()
-	_dialogue = DialogueBox.new()
+	_dialogue = preload("res://scripts/ui/sandbox_builder.gd").new() if spec.get("sandbox") == true else DialogueBox.new()
 	add_child(_dialogue)
 	_dialogue.open(spec)
 	_dialogue.closed.connect(close_dialogue)

@@ -298,6 +298,9 @@ func _check_bedtime() -> void:
 
 func _check_dusk_save() -> void:
 	_state.time_of_day = 18.6
+	# Let the clock leave day work before assigning cargo beside the drop-off.
+	await _steps(3)
+	_check(_state.current_phase == GameData.SchedulePhase.DUSK_HEARTH, "The carrier has entered the dusk schedule")
 	var worker := _carrier()
 	if not _check(worker != null, "A villager carries at dusk"):
 		return
@@ -305,6 +308,7 @@ func _check_dusk_save() -> void:
 	worker._carry_amount = 3.0
 	var id: int = worker.unit_id
 	await _steps(2)
+	_check(worker._carry_type == "stone" and is_equal_approx(worker._carry_amount, 3.0), "Three stone are present at save time")
 	_check(_state.save_game(), "Dusk save succeeds")
 	_check(_state.load_game(), "Dusk save reloads")
 	await _steps(20)

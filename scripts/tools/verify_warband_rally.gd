@@ -257,8 +257,8 @@ func _verify_arena_map_and_rally() -> void:
 			break
 	var camp: Vector3 = _state.factions[0]["camp_position"]
 	_state.factions[0]["level"] = maxi(8, int(_state.factions[0].get("level", 1)))
-	var arena: Node3D = _state.faction_controllers[0].spawn_building("ARENA_PIT", camp + Vector3(14, 0, -10), 0.0, true)
-	_check(arena != null and arena.is_constructed, "Constructed Arena Pit for M26 map and rally rules")
+	var arena: Node3D = _state.faction_controllers[0].spawn_building("GRAND_ARENA", camp + Vector3(44, 0, -10), 0.0, true)
+	_check(arena != null and arena.is_constructed, "Constructed Grand Arena for M26 map and rally rules")
 	var leader := _state.get_faction_leader(0) as Node3D
 	leader.global_position = arena.global_position + Vector3(0, 0, 6)
 	_state.spatial_index.update_unit(leader)

@@ -30,7 +30,7 @@ const UNKNOWN_LINE_COLOR := Color("7d3a24")
 const MAP_CONTROLS := "Drag RMB to pan  ·  Scroll/+/-/Q/E to zoom  ·  Click to set waypoint  ·  R: rally  ·  F: scout  ·  1-7: squad  ·  Space: recentre"
 
 const BUILDING_PICTOGRAMS := {
-	"ARENA_PIT": "arena",
+	"GRAND_ARENA": "arena",
 	"WATCHTOWER": "watchtower",
 	"SHAMAN_SHACK": "shaman_shack",
 	"RIVER_FISH_WEIR": "fish_weir",

@@ -341,7 +341,7 @@ func _get_bar_height() -> float:
 			return 7.0
 		"SACRED_TOTEM":
 			return 4.4
-		"ARENA_PIT":
+		"GRAND_ARENA":
 			return 3.6
 		"OUTPOST":
 			return 3.6
@@ -848,26 +848,6 @@ func _physics_process(delta: float) -> void:
 					if not u.is_arena_combatant and u.global_position.distance_to(global_position) <= 10.0 and float(u.get("_campfire_heal_cd")) <= 0.0:
 						u._campfire_heal_cd = 1.95 * GameData.DAILY_INTERVAL_MULT
 						u.heal(heal_amt)
-
-	# Arena Pit corner brazier flicker & bright bout pulse
-	if building_type == "ARENA_PIT" and _visual_root != null and damage_stage < 3:
-		var bout_active: bool = GameState.arena_bout.get("arena") == self
-		var t_sec := float(Time.get_ticks_msec()) * 0.001
-		var stage_node := _get_active_stage_node()
-		if stage_node != null:
-			for b_idx in range(4):
-				var b_flicker := 1.0 + sin(t_sec * (14.0 if bout_active else 8.0) + float(b_idx) * 1.7) * (0.20 if bout_active else 0.09)
-				var bf := stage_node.get_node_or_null("ArenaBrazierFlame%d" % b_idx) as MeshInstance3D
-				if bf != null:
-					var base_s := 1.25 if bout_active else (0.95 if damage_stage == 0 else (0.85 if damage_stage == 1 else 0.70))
-					bf.scale = Vector3(base_s, base_s * (1.28 if bout_active else 1.0) * b_flicker, base_s)
-					var bmat := bf.material_override as StandardMaterial3D
-					if bmat != null:
-						bmat.emission_energy_multiplier = (4.2 if bout_active else (2.4 if damage_stage == 0 else (1.7 if damage_stage == 1 else 0.7))) * b_flicker
-				var bl := stage_node.get_node_or_null("ArenaBrazierLight%d" % b_idx) as OmniLight3D
-				if bl != null:
-					var base_e := 3.2 if bout_active else (1.4 if damage_stage == 0 else 0.9)
-					bl.light_energy = base_e * b_flicker
 
 	# Sleeping Hut natural reproduction at night
 	if building_type == "SLEEPING_HUT" and damage_stage < 3 and GameState.current_phase == GameData.SchedulePhase.NIGHT_SLEEP:

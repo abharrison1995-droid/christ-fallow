@@ -8,7 +8,7 @@ The owner approved a fighting floor larger than the previous 24–30 m proposal.
 
 - **Q3A** stages the architecture, intact collision shell, independently closing gates, damage states and rendered fitting views for approval. The generator and the preview are reproducible. The GLB stays in the external review folder until promotion.
 - **Q3B** integrates placement, the Arena Master and non-lethal bouts. The Gauntlet is the Chieftain’s single-player challenge. Exhibitions remain a separate mode for tribesfolk, the Chieftain and tamed mounts. Players can take part or spectate.
-- **Q3C** adds a separate Combat Test Sandbox at the Arena Master and on the title screen. People can select opponents, mounts and equipment without modifying campaign saves.
+- **[Q3C](../reviews/Q3C_COMBAT_SANDBOX.md)** adds a separate Combat Test Sandbox through Arena Master reply 4 and Start → Custom Battle. People can select opponents, mounts and equipment without modifying campaign saves.
 - **Q4** presents the squad lineups and boss entrances. The Q3A frames are composition studies with stationary actors. They do not implement the cutscenes.
 
 ## Chieftain’s Gauntlet
@@ -36,7 +36,7 @@ Use the local gate axis (south +Z, north −Z). Position the two leads 6 m from 
 
 ## Promotion and safety checks
 
-The existing Trial Arena has a 5.8 m placement radius and 5 m bout leash. Keep legacy structures and saved positions intact. Introduce an explicit large footprint for new builds and preserve the old model where no large footprint was reserved. Validate any optional v5 fields before restore. The preview deliberately leaves building definitions, campaign placement, navigation and the old leash untouched.
+Q3C retires the small arena. All play and active test scenes use the Grand Arena with a 21.5 m placement radius and 15 m combat limit. Save v5 validates old plots and returns their construction materials instead of expanding them into neighbouring buildings. Historical fitting comparisons below describe the earlier model.
 
 The intact shell has a walkable floor, 22 wall sectors, two ramped passages and independent barriers. Doors have a nominal 4 m clear width and 3.78 m height. The covered platform sits on the +X side. Before promotion, test actual swept movement and AI routing at both portals, including larger creatures, a rotated build, damage and teardown. Size ground mounts against their physical envelopes. Keep oversized creatures out of a passage that cannot clear them. Verify terrain support, vegetation clearance, an unblocked route to the Arena Master, spectator access, and demolition with actors inside. Update the command camera and containment together with the new footprint. Verify non-lethal resolution and both the Build button and B shortcut through placement, rotation, construction, inspection and reload.
 

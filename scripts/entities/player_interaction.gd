@@ -170,15 +170,7 @@ static func get_active_interact_target(p) -> Dictionary:
 			return {"id": "master:%d" % arena.get_instance_id(), "target": arena.arena_master,
 				"position": arena.arena_master.global_position + Vector3.UP * 2.2, "verb": "Talk",
 				"label": "Arena Master", "kind": "arena"}
-	elif is_instance_valid(arena) and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
-		return {
-			"id": "arena:%d" % arena.get_instance_id(),
-			"target": arena,
-			"position": arena.global_position + Vector3.UP * 2.4,
-			"verb": "Arena",
-			"label": "Tribal Arena",
-			"kind": "arena",
-		}
+
 
 	if is_instance_valid(GameState.hud_controller):
 		for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, 6.5):
@@ -434,9 +426,6 @@ static func try_interact_or_harvest(p) -> void:
 		if local and not is_build_mode and not GameState.is_arena_bout_active() and ArenaRules.Grand.at_master(arena, leader_unit):
 			Master.open(arena)
 			return
-	elif is_instance_valid(arena) and local and is_instance_valid(GameState.hud_controller) and leader_unit.global_position.distance_to(arena.global_position) <= 7.2:
-		GameState.hud_controller.open_arena_drawer()
-		return
 	if local and is_instance_valid(GameState.hud_controller):
 		for b in GameState.spatial_index.query_buildings_in_radius(leader_unit.global_position, 6.5):
 			if int(b.get("faction_id")) == 0 and b.get("building_type") == "OUTPOST" and b.get("is_constructed") == true and b.get("is_destroyed") != true:

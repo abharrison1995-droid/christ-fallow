@@ -1,13 +1,14 @@
 extends RefCounted
-## Trial Arena rules, bout tiers, eligibility checks, spawning, leashing, and rewards.
+## Grand Arena rules, bout tiers, eligibility checks, spawning, leashing, and rewards.
 
 const TRANSIT_PATH := "res://scripts/systems/cave_interior_common.gd"
+const SANDBOX_PATH := "res://scripts/core/combat_sandbox.gd"
 const Grand = preload("res://scripts/core/grand_bouts.gd")
 const Scaling = preload("res://scripts/core/enemy_scaling.gd")
 const MODE_CHIEFTAIN := "CHIEFTAIN"
 const MODE_EXHIBITION := "EXHIBITION"
 
-const PIT_LEASH_RADIUS := 5.0
+const RING_LEASH_RADIUS := 15.0
 const BOUT_COOLDOWN := 12.0
 const RECOVERY_DURATION := 25.0
 
@@ -185,12 +186,12 @@ static func get_arena_building(game_state) -> Node3D:
 	var leader: Node3D = game_state.get_faction_leader(0)
 	var closest: Node3D = null
 	var best_dist := INF
-	for arena in game_state.get_faction_buildings(0, "ARENA_PIT", true) + game_state.get_faction_buildings(0, "GRAND_ARENA", true):
+	for arena in game_state.get_faction_buildings(0, "GRAND_ARENA", true):
 		if not _is_available_arena(arena):
 			continue
 		if leader == null:
 			return arena
-		var target: Vector3 = arena.arena_master.global_position if arena.building_type == "GRAND_ARENA" else arena.global_position
+		var target: Vector3 = arena.arena_master.global_position
 		var dist: float = leader.global_position.distance_squared_to(target)
 		if dist < best_dist:
 			closest = arena
@@ -199,7 +200,7 @@ static func get_arena_building(game_state) -> Node3D:
 
 
 static func _is_available_arena(arena: Variant) -> bool:
-	return is_instance_valid(arena) and arena.is_inside_tree() and not arena.is_queued_for_deletion() and not arena.is_destroyed and arena.faction_id == 0 and (arena.building_type != "GRAND_ARENA" or arena.damage_stage == 0)
+	return is_instance_valid(arena) and arena.is_inside_tree() and not arena.is_queued_for_deletion() and not arena.is_destroyed and arena.faction_id == 0 and arena.building_type == "GRAND_ARENA" and arena.damage_stage == 0 and is_instance_valid(arena.arena_master)
 
 
 static func is_combatant(entity: Node) -> bool:
@@ -242,7 +243,7 @@ static func _check_fighter_eligibility(unit: Node, friendly := false) -> Diction
 	if unit.get("is_wounded") == true:
 		return {"ok": false, "reason": "%s is wounded." % uname}
 	if unit.get("is_child") == true:
-		return {"ok": false, "reason": "%s is too young for the Trial Arena." % uname}
+		return {"ok": false, "reason": "%s is too young for the Grand Arena." % uname}
 	if unit.get("is_revolting") == true:
 		return {"ok": false, "reason": "%s is revolting." % uname}
 	if unit.get("airborne") == true:
@@ -266,11 +267,9 @@ static func _resolve_fighters(game_state, mode: String, tier_id: int, fighter_id
 	if not game_state.shrines.active.is_empty():
 		return {"ok": false, "reason": "Finish the shrine encounter first.", "fighters": []}
 	if float(game_state.arena_cooldown) > 0.0:
-		return {"ok": false, "reason": "Trial Arena is cooling down (%.0fs)." % ceilf(float(game_state.arena_cooldown)), "fighters": []}
+		return {"ok": false, "reason": "Grand Arena is cooling down (%.0fs)." % ceilf(float(game_state.arena_cooldown)), "fighters": []}
 	if get_arena_building(game_state) == null:
-		return {"ok": false, "reason": "Build a Trial Arena first.", "fighters": []}
-	if (get_arena_building(game_state).building_type == "GRAND_ARENA") != grand:
-		return {"ok": false, "reason": "Speak to the Arena Master at the south gate.", "fighters": []}
+		return {"ok": false, "reason": "Build a Grand Arena first.", "fighters": []}
 	if not BOUT_TIERS.has(tier_id):
 		return {"ok": false, "reason": "Unknown arena bout tier.", "fighters": []}
 	if mode != MODE_CHIEFTAIN and mode != MODE_EXHIBITION:
@@ -384,16 +383,37 @@ static func start_grand(game_state, arena, fighter: Node, rival: Node = null) ->
 	return _launch(game_state, mode, 1, res.fighters, card)
 
 
+static func start_sandbox(state, arena, config: Dictionary) -> bool:
+	var trial: Script = load(SANDBOX_PATH)
+	var leader: Node = state.get_faction_leader(0)
+	if not trial.valid(config) or not is_instance_valid(leader) or state.is_arena_bout_active():
+		return false
+	if not state.is_custom_battle():
+		if not Grand.at_master(arena, leader) or arena != get_arena_building(state):
+			return false
+		var eligibility := _resolve_fighters(state, MODE_CHIEFTAIN, 1, [], true)
+		if not eligibility.ok or state.player_controller.is_mounted():
+			state.push_log(eligibility.reason if not eligibility.ok else "Dismount before testing.", "warning")
+			return false
+	elif not state.custom_battle.has("sandbox") or not is_instance_valid(get_arena_building(state)):
+		return false
+	var card: Dictionary = trial.card(config)
+	card.loan = trial.borrow(state, leader, config)
+	if not _launch(state, MODE_CHIEFTAIN, 1, [leader], card):
+		trial.restore(state, card.loan)
+		return false
+	trial.mount(state, leader, config.mount, card.loan)
+	return true
+
+
 static func _launch(game_state, mode: String, tier_id: int, fighters: Array, card: Dictionary) -> bool:
-	var grand := not card.is_empty()
+	var exhibition := not card.is_empty() and not card.has("stage")
 	var arena: Node3D = get_arena_building(game_state)
 	var arena_pos: Vector3 = arena.global_position
-	var axis := Vector3.RIGHT
+	var axis := -arena.global_basis.z
 	var return_points := {}
-	if grand:
-		arena_pos.y += 0.32
-		axis = -arena.global_basis.z
-		arena.lock_ring(true)
+	arena_pos.y += 0.32
+	arena.lock_ring(true)
 
 	var pc: Variant = game_state.player_controller
 	if is_instance_valid(pc) and mode == MODE_CHIEFTAIN and pc.is_mounted():
@@ -404,14 +424,12 @@ static func _launch(game_state, mode: String, tier_id: int, fighters: Array, car
 	for idx in range(f_count):
 		var fighter: Node = fighters[idx]
 		var z_off := _spread_offset(idx, f_count, 1.35)
-		var spawn_pos := arena_pos + Vector3(-2.6, 0.0, z_off)
-		if grand:
-			return_points[fighter.unit_id] = fighter.global_position
-			spawn_pos = arena_pos - axis * 6.0
+		return_points[fighter.unit_id] = fighter.global_position
+		var spawn_pos := arena_pos - axis * 6.0 + arena.global_basis.x * z_off
 
 		var fighter_3d := fighter as Node3D
 		fighter.dismount_bonded_mount()
-		if grand and fighter.is_player_controlled:
+		if fighter.is_player_controlled:
 			load(TRANSIT_PATH).teleport(fighter_3d, spawn_pos, pc, atan2(-axis.x, -axis.z))
 		else:
 			fighter_3d.global_position = spawn_pos
@@ -421,7 +439,7 @@ static func _launch(game_state, mode: String, tier_id: int, fighters: Array, car
 		fighter.set("_knockback_vel", Vector3.ZERO)
 		fighter.clear_combat_target()
 		fighter.set("is_arena_combatant", true)
-		fighter_3d.look_at(arena_pos if grand else arena_pos + Vector3(2.6, 0.0, z_off), Vector3.UP)
+		fighter_3d.look_at(arena_pos, Vector3.UP)
 		game_state.spatial_index.update_unit(fighter_3d)
 		combatant_ids.append(int(fighter.get("unit_id")))
 
@@ -431,20 +449,18 @@ static func _launch(game_state, mode: String, tier_id: int, fighters: Array, car
 	for idx in range(o_count):
 		var spec: Dictionary = opponent_specs[idx]
 		var z_off := _spread_offset(idx, o_count, 1.35)
-		var spawn_pos := arena_pos + Vector3(float(spec.get("spawn_distance", 2.6)), 0.0, z_off)
-		if grand:
-			spawn_pos = arena_pos + axis * 6.0 + arena.global_basis.x * z_off * 1.6
+		var spawn_pos := arena_pos + axis * 6.0 + arena.global_basis.x * z_off * (3.4 if card.has("sandbox") else 1.6)
 		var opp: Node3D = _spawn_opponent(game_state, spec, spawn_pos, arena_pos, card.get("difficulty", tier_id))
 		if opp != null:
-			opp.look_at(arena_pos if grand else arena_pos + Vector3(-2.6, 0.0, z_off), Vector3.UP)
-			if grand and not card.has("stage"):
+			opp.look_at(arena_pos, Vector3.UP)
+			if exhibition:
 				opp.set_meta("sparring_double", true)
 			opponent_nodes.append(opp)
 
 	game_state.arena_bout = {
 		"active": true,
 		"arena": arena,
-		"card": card, "return_points": return_points, "radius": 15.0 if grand else PIT_LEASH_RADIUS,
+		"card": card, "return_points": return_points, "radius": RING_LEASH_RADIUS,
 		"mode": mode,
 		"tier_id": tier_id,
 		"arena_pos": arena_pos,
@@ -533,7 +549,13 @@ static func _spawn_opponent(game_state, spec: Dictionary, pos: Vector3, arena_po
 		"is_arena_champion": is_champ,
 		"unit_name": str(spec.get("unit_name", "")),
 	}
-	Scaling.outfit(params, level_value)
+	if spec.has("kit"):
+		params.merge(spec.kit, true)
+		params.unit_level = level_value
+		params.has_armor = params.equipped_armor_id != "NONE"
+		params.has_equipped_weapon = params.equipped_weapon_id != "UNARMED"
+	else:
+		Scaling.outfit(params, level_value)
 	unit.setup(params)
 	unit.set("is_arena_champion", is_champ)
 	unit.set("is_arena_opponent", true)
@@ -564,7 +586,7 @@ static func _is_combatant_ko(fighter: Node) -> bool:
 	return false
 
 
-static func _leash_to_pit(node: Node3D, arena_pos: Vector3, max_radius: float = PIT_LEASH_RADIUS) -> void:
+static func _leash_to_pit(node: Node3D, arena_pos: Vector3, max_radius: float = RING_LEASH_RADIUS) -> void:
 	if node == null or not is_instance_valid(node):
 		return
 	var offset := node.global_position - arena_pos
@@ -612,11 +634,22 @@ static func tick_bout(game_state, delta: float) -> void:
 	for opp in opp_nodes:
 		if is_instance_valid(opp) and not opp.is_queued_for_deletion() and opp.get("is_dead") != true and float(opp.get("hp")) > 0.0:
 			living_opponents += 1
-			_leash_to_pit(opp as Node3D, arena_pos, bout.get("radius", PIT_LEASH_RADIUS))
+			_leash_to_pit(opp as Node3D, arena_pos, bout.get("radius", RING_LEASH_RADIUS))
 			if opp.get("animal_type") != null:
 				game_state.spatial_index.update_wildlife(opp as Node3D)
 			else:
 				game_state.spatial_index.update_unit(opp as Node3D)
+
+	# A sparring double yields without dying. Remove it before it can attack again
+	# while its surviving partners finish the round.
+	if living_opponents > 0 and bout.get("card", {}).has("sandbox"):
+		for index in range(opp_nodes.size() - 1, -1, -1):
+			var retired: Variant = opp_nodes[index]
+			if not is_instance_valid(retired) or retired.hp > 0.0:
+				continue
+			opp_nodes.remove_at(index)
+			_clear_references_to_opponents(game_state, [retired])
+			_remove_opponent(retired)
 
 	var active_combatants := 0
 	var c_ids: Array = bout.get("combatant_ids", [])
@@ -630,7 +663,7 @@ static func tick_bout(game_state, delta: float) -> void:
 				fighter.clear_combat_target()
 			continue
 		active_combatants += 1
-		_leash_to_pit(fighter as Node3D, arena_pos, bout.get("radius", PIT_LEASH_RADIUS))
+		_leash_to_pit(fighter as Node3D, arena_pos, bout.get("radius", RING_LEASH_RADIUS))
 		game_state.spatial_index.update_unit(fighter as Node3D)
 
 	if living_opponents <= 0:
@@ -657,6 +690,15 @@ static func forfeit_bout(game_state) -> void:
 	resolve_bout(game_state, false, true)
 
 
+static func _remove_opponent(opp: Node3D) -> void:
+	if opp.has_method("_unregister_from_index"):
+		opp._unregister_from_index()
+	opp.hide()
+	if opp.get_parent() != null:
+		opp.get_parent().remove_child(opp)
+	opp.queue_free()
+
+
 static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) -> void:
 	if game_state == null or not game_state.is_arena_bout_active():
 		return
@@ -678,22 +720,20 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 		if not is_instance_valid(opp) or opp.is_queued_for_deletion():
 			continue
 		if opp.get("is_dead") != true:
-			if opp.has_method("_unregister_from_index"):
-				opp._unregister_from_index()
-			if opp is Node3D:
-				(opp as Node3D).hide()
-			if opp.get_parent() != null:
-				opp.get_parent().remove_child(opp)
-			opp.queue_free()
+			_remove_opponent(opp)
 
 	var tier_id: int = int(bout.get("tier_id", 1))
 	var card: Dictionary = bout.get("card", {})
+	var sandbox := card.has("sandbox")
+	if sandbox:
+		load(SANDBOX_PATH).restore(game_state, card.loan)
+		if game_state.is_custom_battle():
+			game_state.custom_battle["sandbox_result"] = 0 if player_won else 1
 	var tier_data: Dictionary = BOUT_TIERS.get(tier_id, {}) if card.is_empty() else card
-	if not card.is_empty():
-		if is_instance_valid(bout.arena) and bout.arena.is_inside_tree():
-			bout.arena.lock_ring(false)
-		if player_won and card.has("stage"):
-			game_state.gauntlet_stage = 1 if card.stage == 10 else card.stage + 1
+	if is_instance_valid(bout.arena) and bout.arena.is_inside_tree():
+		bout.arena.lock_ring(false)
+	if player_won and card.has("stage"):
+		game_state.gauntlet_stage = 1 if card.stage == 10 else card.stage + 1
 	var rewards: Dictionary = tier_data.get("rewards", {})
 	var train_xp: float = float(rewards.get("train_xp", 0.0))
 	var grants_champion: bool = bool(rewards.get("champion", false))
@@ -704,14 +744,14 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 			continue
 		fighter.set("is_arena_combatant", false)
 		fighter.clear_combat_target()
-		if not card.is_empty() and bout.return_points.has(int(raw_id)):
+		if bout.return_points.has(int(raw_id)):
 			if fighter.is_player_controlled:
 				load(TRANSIT_PATH).teleport(fighter, bout.return_points[int(raw_id)], game_state.player_controller)
 			else:
 				fighter.global_position = bout.return_points[int(raw_id)]
 			fighter.velocity = Vector3.ZERO
 			game_state.spatial_index.update_unit(fighter)
-		if not forfeited and not card.is_empty() and not card.has("stage"):
+		if not sandbox and not forfeited and not card.is_empty() and not card.has("stage"):
 			fighter.modify_morale(2.0)
 		if player_won and fighter.get("is_dead") != true:
 			if train_xp > 0.0:
@@ -727,7 +767,9 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 	if is_instance_valid(pc):
 		pc.set_arena_spectate(false)
 
-	if player_won:
+	if sandbox:
+		game_state.push_log("Practice ended. Equipment restored." if forfeited else ("Practice won." if player_won else "Practice knockout."), "info")
+	elif player_won:
 		var res_rewards: Dictionary = rewards.get("resources", {})
 		for res_key in res_rewards.keys():
 			game_state.add_resource(0, str(res_key), float(res_rewards[res_key]))
@@ -752,7 +794,7 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 		else:
 			game_state.push_log("Your fighters were knocked out in the arena!", "warning")
 
-	game_state.arena_cooldown = BOUT_COOLDOWN
+	game_state.arena_cooldown = card.loan.cooldown if sandbox else BOUT_COOLDOWN
 	game_state._combat_music_timer = 0.0
 	game_state._sync_campaign_music(0.8)
 

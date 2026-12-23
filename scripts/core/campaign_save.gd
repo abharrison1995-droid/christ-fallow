@@ -309,7 +309,7 @@ static func unpack(parsed: Variant) -> Dictionary:
 	var valid_sites := _valid_outpost_site_ids()
 	var claimed_sites := {}
 	for building in save["buildings"]:
-		if not _matches(building, BUILDING_FIELDS) or not GameData.BUILDINGS.has(building["building_type"]):
+		if not _matches(building, BUILDING_FIELDS) or (building.building_type != "ARENA_PIT" and not GameData.BUILDINGS.has(building.building_type)):
 			return {}
 		if not _matches(building, {"is_persistent_ruin": TYPE_BOOL, "settlement_id": TYPE_STRING}, false):
 			return {}
@@ -438,7 +438,27 @@ static func unpack(parsed: Variant) -> Dictionary:
 			next_id += 1
 		animal["livestock_id"] = next_id
 		next_id += 1
+	_retire_pits(save.buildings, factions)
+	for colony in save.get("colony_simulation", {}).values():
+		_retire_pits(colony.buildings, factions)
 	return save
+
+
+# A 43 m ring cannot safely replace an 11.6 m plot. Refund paid builds and
+# blueprints after validation. Removing the record keeps the next save idempotent.
+static func _retire_pits(buildings: Array, factions: Dictionary) -> void:
+	const COST := {"wood": 24, "stone": 20, "bone": 8, "heartwood": 2}
+	for i in range(buildings.size() - 1, -1, -1):
+		var b: Dictionary = buildings[i]
+		if b.building_type != "ARENA_PIT":
+			continue
+		buildings.remove_at(i)
+		var owner := int(b.faction_id)
+		if not factions.has(owner) or b.get("is_persistent_ruin") == true or (b.is_constructed and float(b.hp) <= 0.0):
+			continue
+		var resources: Dictionary = factions[owner].resources
+		for key in COST:
+			resources[key] = float(resources.get(key, 0.0)) + COST[key]
 
 
 static func _unpack_cave_expedition(raw: Variant) -> Dictionary:
@@ -1345,7 +1365,7 @@ static func _unpack_colony_simulation(save: Dictionary, seen_unit_ids: Dictionar
 				return false
 			seen_unit_ids[uid] = true
 		for b in cd["buildings"]:
-			if not _matches(b, BUILDING_FIELDS) or not GameData.BUILDINGS.has(b["building_type"]):
+			if not _matches(b, BUILDING_FIELDS) or (b.building_type != "ARENA_PIT" and not GameData.BUILDINGS.has(b.building_type)):
 				return false
 			b["pos"] = _position(b.get("pos"))
 			if b["pos"] == null or int(b["faction_id"]) != fid:

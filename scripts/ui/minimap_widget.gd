@@ -173,7 +173,7 @@ func _draw() -> void:
 			var point: Vector3 = (b as Node3D).global_position
 			var mp: Vector2 = _to_map(point)
 			var bt: String = str(b.get("building_type"))
-			if bt == "ARENA_PIT":
+			if bt == "GRAND_ARENA":
 				arena_pos = point
 				has_arena = true
 			if not _is_on_radar(mp, 12.0):
@@ -183,8 +183,8 @@ func _draw() -> void:
 				"CAMPFIRE":
 					home_campfire_drawn = true
 					Cartography.draw_pictogram(self, "home_camp", mp, 17.0, Cartography.CLAY)
-				"ARENA_PIT":
-					var arena_r: float = maxf(8.0, 5.5 * _scale_px_per_m)
+				"GRAND_ARENA":
+					var arena_r: float = maxf(8.0, 16.0 * _scale_px_per_m)
 					var ring_col: Color = Look.GOLD if GameState.is_arena_bout_active() else Cartography.INK
 					draw_arc(mp, arena_r, 0.0, TAU, 24, Cartography.PAPER_LIGHT, 3.0, true)
 					draw_arc(mp, arena_r, 0.0, TAU, 24, ring_col, 1.6, true)

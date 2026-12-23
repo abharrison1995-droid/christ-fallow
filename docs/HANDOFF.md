@@ -1,6 +1,6 @@
 # Christ Fallow engineering handoff
 
-**Last updated:** 23 December 2026 · **`overhaul` @ `f56495c`**. [Q3B](reviews/Q3B_GRAND_ARENA.md) is in a dedicated review worktree.
+**Last updated:** 23 December 2026 · **`overhaul` @ `e54343c`**. [Q3C](reviews/Q3C_COMBAT_SANDBOX.md) is in a dedicated review worktree.
 
 [Agent guide](../AGENTS.md) · [Active V1 queue](V1_QUEUE.md) · [Playtests](PLAYTESTS.md) · [Verification](VERIFICATION.md) · [Refactor patterns](REFACTOR.md) · [Performance](PERFORMANCE.md)
 

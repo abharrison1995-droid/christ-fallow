@@ -7,6 +7,15 @@ const FILES := 10
 
 static func populate(center: Vector3) -> Node3D:
 	GameState.factions[0]["is_founded"] = true
+	if GameState.custom_battle.has("sandbox"):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = GameState.custom_battle.seed
+		GameState.faction_controllers[0].spawn_building("GRAND_ARENA", center, 0.0, true)
+		_spawn(0, center + Vector3.BACK * 6, Points.chieftain_preset(0), 0, rng)
+		GameState.rebuild_spatial_systems()
+		var chief: Node3D = GameState.get_faction_leader(0)
+		GameState.player_controller.setup(chief)
+		return chief
 	GameState.set_diplomatic_state(0, 1, GameData.DiplomaticState.AT_WAR)
 	var roster := Points.roster()
 	for fid in [0, 1]:

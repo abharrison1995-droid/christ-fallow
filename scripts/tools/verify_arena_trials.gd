@@ -1,11 +1,11 @@
 extends SceneTree
-## Forward+ verification suite for Phase 9 (Blood-Pit Trial Arena).
+## Forward+ verification suite for the Grand Arena.
 ## Run with isolated APPDATA and CHRIST_FALLOW_QA_APPDATA.
 
 const Layout = preload("res://scripts/core/world_layout.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
-const ARENA_MODEL := "res://assets/models/buildings/building_arena_pit_o9_stages.glb"
+const ARENA_MODEL := "res://assets/models/buildings/grand_arena_stages.glb"
 
 var _state: Node
 var _main: Node
@@ -204,7 +204,7 @@ func _run() -> void:
 	for rk in ["food", "wood", "stone", "flint", "hide", "bone", "faith"]:
 		res0[rk] = 600.0
 	res0["obsidian"] = 1.0
-	res0["heartwood"] = 2.0
+	res0["heartwood"] = 20.0
 	check(camp != null, "Founded camp for Arena Trials")
 	await frames(2)
 
@@ -215,17 +215,17 @@ func _run() -> void:
 	await frames(3)
 	check(hud._active_tab == "BUILD", "B opens BuildDrawer")
 	var build_drawer: Control = hud._drawer_views["BUILD"]
-	var arena_build_btn: BaseButton = _find_tagged_button(build_drawer, "ARENA_PIT")
+	var arena_build_btn: BaseButton = _find_tagged_button(build_drawer, "GRAND_ARENA")
 	var place_btn: BaseButton = _find_tagged_button(build_drawer, "place")
-	if check(arena_build_btn != null, "BuildDrawer lists ARENA_PIT in Defences"):
+	if check(arena_build_btn != null, "BuildDrawer lists GRAND_ARENA in Defences"):
 		arena_build_btn.pressed.emit()
 		await frames(1)
 		check(place_btn != null and place_btn.disabled and place_btn.text == "Requires Tribal Level 8",
-			"ARENA_PIT is locked at Lv.1 in BuildDrawer (%s)" % (place_btn.text if place_btn != null else "null"))
+			"GRAND_ARENA is locked at Lv.1 in BuildDrawer (%s)" % (place_btn.text if place_btn != null else "null"))
 	key_press(KEY_ESCAPE)
 	await frames(2)
 
-	# Check Colony -> Arena tab before building Arena Pit
+	# Check Colony -> Arena tab before building Grand Arena
 	key_press(KEY_TAB)
 	await frames(2)
 	var colony_drawer: Control = hud._drawer_views["COLONY"]
@@ -234,81 +234,69 @@ func _run() -> void:
 		arena_tab_btn.pressed.emit()
 		await frames(2)
 		check(_find_tagged_button(colony_drawer, "arena-open-perks") != null and _find_tagged_button(colony_drawer, "arena-open-build") != null,
-			"Arena tab guides player to Perks/Build before ARENA_PIT exists")
-		check(_find_tagged_button(colony_drawer, "arena-start") == null, "Start button hidden before ARENA_PIT is built")
+			"Arena tab guides player to Perks/Build before GRAND_ARENA exists")
+		check(_find_tagged_button(colony_drawer, "arena-start") == null, "Start button hidden before GRAND_ARENA is built")
 	key_press(KEY_ESCAPE)
 	await frames(2)
 
+	check(not GameData.BUILDINGS.has("ARENA_PIT") and _find_tagged_button(build_drawer, "ARENA_PIT") == null, "Only the Grand Arena is buildable")
 	var arena_unlock_xp := 0.0
 	for level in range(1, 8):
 		arena_unlock_xp += PerkSystem.xp_for_next_level(level)
 	_state.award_xp(0, arena_unlock_xp, "Arena Tier Unlock")
 	check(PerkSystem.get_level(f0) == 8 and f0["perks"].is_empty(), "The tribe reaches Level 8 with all points unspent")
-
-	var arena_pos: Vector3 = _state.ground_for_overhaul(camp_pos + Vector3(14, 0, 0))
-	leader.global_position = arena_pos
-	_state.spatial_index.update_unit(leader)
-	pc.cam_yaw = 0.0
-	pc.cam_pitch = 60.0
-	pc.target_cam_distance = 26.0
-	await physics_frames(18)
 	key_press(KEY_B)
+	await frames(3)
+	arena_build_btn = _find_tagged_button(build_drawer, "GRAND_ARENA")
+	arena_build_btn.pressed.emit()
 	await frames(2)
-	arena_build_btn = _find_tagged_button(build_drawer, "ARENA_PIT")
 	place_btn = _find_tagged_button(build_drawer, "place")
-	if check(arena_build_btn != null, "BuildDrawer still lists ARENA_PIT after unlock"):
-		arena_build_btn.pressed.emit()
-		await frames(1)
-		check(place_btn != null and not place_btn.disabled, "ARENA_PIT unlocks in BuildDrawer at Level 8")
-		if place_btn != null:
-			place_btn.pressed.emit()
-			await frames(2)
-			check(pc.is_build_mode and pc.blueprint_type == "ARENA_PIT", "Clicking Place enters ARENA_PIT build mode")
-			var ghost: Node3D = pc._blueprint_ghost
-			if check(is_instance_valid(ghost) and ghost.get_node_or_null("Stage_Intact/ArenaBrazierMount0_0") != null
-					and ghost.find_children("*", "Light3D", true, false).is_empty(), "Arena placement ghost uses unlit imported geometry"):
-				key_press(KEY_T)
-				ghost.rotation.y = pc.blueprint_rot_y
-				var cursor := _arena_build_cursor(pc, ghost, arena_pos)
-				if check(cursor.is_finite(), "The camera can aim the rotated Arena at a flat, clear footprint"):
-					click_at(cursor)
-					await frames(1)
-
-	# Place & complete ARENA_PIT and inspect 4 stages + walkable interior
-	var placed := _state.get_faction_buildings(0, "ARENA_PIT") as Array
-	if not check(placed.size() == 1 and not placed[0].is_constructed and is_equal_approx(placed[0].rotation.y, PI * 0.25),
-			"T and LMB place the rotated ARENA_PIT blueprint"):
-		_unmount()
+	check(not place_btn.disabled, "Grand Arena unlocks at Level 8")
+	place_btn.pressed.emit()
+	await frames(2)
+	if not check(pc.is_build_mode and pc.blueprint_type == "GRAND_ARENA", "Place selects Grand Arena"):
 		quit(1)
 		return
-	var arena_bld: Node = placed[0]
-	# The click resolves its own ground point. Use the built pit for subsequent interactions.
-	arena_pos = arena_bld.global_position
-	check(not bool(_state.get_arena_status().get("has_arena", false)), "Blueprint ARENA_PIT does not activate Arena bouts yet")
-	if arena_bld != null:
-		var vr: Node = arena_bld.get("_visual_root")
-		check(vr.scene_file_path == _arena_model_path() and vr.get_node("Stage_Intact").visible
-			and vr.find_children("ArenaBrazierFlame*", "MeshInstance3D", true, false).is_empty(),
-			"ARENA_PIT blueprint shows the imported intact stage without flames")
-		arena_bld.advance_construction(9999.0)
-		await frames(2)
-		check(arena_bld.is_constructed, "ARENA_PIT construction completes")
-		var vr_built: Node = arena_bld.get("_visual_root")
-		var intact_stage: Node = vr_built.get_node_or_null("Stage_Intact") if vr_built != null else null
-		check(vr_built.scene_file_path == _arena_model_path() and intact_stage != null
-			and intact_stage.find_children("ArenaBrazierFlame*", "MeshInstance3D", false, false).size() == 4
-			and intact_stage.find_children("ArenaBrazierLight*", "OmniLight3D", false, false).size() == 4,
-			"The imported Arena mounts four live braziers and lights")
-		var col_shape: CollisionShape3D = arena_bld.get("_col_shape")
-		check(arena_bld._is_walkable_interior() and (col_shape == null or col_shape.disabled),
-			"ARENA_PIT keeps fighting interior walkable with non-blocking collider")
-		check(not bool(arena_bld.get("_obstacle_registered")), "ARENA_PIT does not register solid nav obstacle over pit floor")
-		await physics_frame
-		var entry: Vector3 = arena_bld.global_basis.z * 6.2
-		var walk_start := Transform3D(Basis.IDENTITY, arena_pos + entry + Vector3.UP * 0.10)
-		check(not leader.test_move(walk_start, -entry * 2.0, null, 0.001),
-			"A leader capsule can cross the rotated ring between both entrances")
-	check(bool(_state.get_arena_status().get("has_arena", false)), "Constructed ARENA_PIT enables Arena status")
+	key_press(KEY_T)
+	var ghost: Node3D = pc._blueprint_ghost
+	var site := Vector3.INF
+	var reasons := {}
+	for radius in [45, 65, 85, 110, 140, 170, 200]:
+		for i in 64:
+			var sample: Vector3 = _state.ground_for_overhaul(camp_pos + Vector3.RIGHT.rotated(Vector3.UP, TAU*i/64) * radius)
+			ghost.global_position = sample
+			var err: String = pc.blueprint_placement_message()
+			if err.is_empty():
+				site = sample
+				break
+			reasons[err] = reasons.get(err, 0) + 1
+		if site.is_finite():
+			break
+	if not check(site.is_finite(), "Find usable site %s %s" % [site, reasons]):
+		quit(1)
+		return
+	leader.global_position = site
+	_state.spatial_index.update_unit(leader)
+	pc.cam_pitch = 60.0
+	pc.target_cam_distance = 40.0
+	await physics_frames(32)
+	var cursor := _arena_build_cursor(pc, ghost, site)
+	if not check(cursor.is_finite(), "Aim rotated blueprint"):
+		quit(1)
+		return
+	click_at(cursor)
+	await frames(2)
+	var placed: Array = _state.get_faction_buildings(0, "GRAND_ARENA")
+	if not check(placed.size() == 1, "LMB places rotated blueprint"):
+		quit(1)
+		return
+	var arena_bld: Node3D = placed[0]
+	var arena_pos: Vector3 = arena_bld.global_position
+	check(not _state.get_arena_status().has_arena, "Blueprint cannot host bouts")
+	arena_bld.advance_construction(9999.0)
+	await physics_frames(4)
+	check(arena_bld._visual_root.scene_file_path == ARENA_MODEL and is_instance_valid(arena_bld.ring_body), "Imported Grand Arena with collision shell")
+	check(_state.get_arena_status().has_arena, "Intact Grand Arena hosts bouts")
 	if "--build-only" in OS.get_cmdline_user_args():
 		_unmount()
 		await process_frame
@@ -317,29 +305,21 @@ func _run() -> void:
 		quit(1 if _failed else 0)
 		return
 
-	# ------------------------------------------------------------------
-	# (b) Approaching ARENA_PIT with [E] opens Arena tab
-	# ------------------------------------------------------------------
-	leader.global_position = _state.ground_for_overhaul(arena_pos + Vector3(0.0, 0.0, 6.2))
+	var entrance: Vector3 = arena_bld.arena_master.global_position + arena_bld.global_basis.z * 2
+	leader.global_position = entrance
 	_state.spatial_index.update_unit(leader)
 	await physics_frames(3)
 	key_press(KEY_E)
 	await frames(3)
-	check(hud._drawer_panel.visible and hud._active_tab == "COLONY" and colony_drawer._section == "Arena",
-		"[E] near constructed ARENA_PIT opens ColonyDrawer -> Arena tab")
-	check(_find_tagged_button(colony_drawer, "arena-start") != null \
-		and _find_tagged_button(colony_drawer, "arena-mode:CHIEFTAIN") != null \
-		and _find_tagged_button(colony_drawer, "arena-mode:EXHIBITION") != null \
-		and _find_tagged_button(colony_drawer, "arena-tier") != null,
-		"Arena tab shows mode, tier, and Start Arena Bout controls")
+	check(hud.dialogue() != null and hud.dialogue().visible, "E at south gate opens Arena Master")
 	key_press(KEY_ESCAPE)
 	await frames(2)
 
 	# ------------------------------------------------------------------
 	# (c) Chieftain's Trial (Tier I) in First-Person POV (Z) + Watchtower isolation + music
 	# ------------------------------------------------------------------
-	var tower: Node = fc0.spawn_building("WATCHTOWER", arena_pos + Vector3(-11.0, 0.0, 0.0), 0.0, true)
-	check(tower != null and tower.is_constructed, "Spawned external Watchtower within 20m of Arena Pit")
+	var tower: Node = fc0.spawn_building("WATCHTOWER", arena_pos - arena_bld.global_basis.z * 23.0, 0.0, true)
+	check(tower != null and tower.is_constructed, "Spawned external Watchtower outside Grand Arena")
 
 	# Upgrade Stone Age tier -> Tier 3 (requires CRAFTING_PIT) and equip leader weapon for deterministic cleave
 	var craft_pit: Node = fc0.spawn_building("CRAFTING_PIT", camp_pos + Vector3(-5.0, 0.0, 4.0), 0.0, true)
@@ -360,13 +340,9 @@ func _run() -> void:
 	var bone_before: float = float(res0.get("bone", 0.0))
 	var xp_before: float = _total_tribal_xp(f0)
 
-	# Start Tier 1 Chieftain's Trial through the Arena UI
-	hud.open_arena_drawer()
-	await frames(2)
-	var start_btn: BaseButton = _find_tagged_button(colony_drawer, "arena-start")
-	if check(start_btn != null and not start_btn.disabled, "Start Arena Bout enabled for Chieftain's Trial Tier I"):
-		start_btn.pressed.emit()
-		await frames(3)
+	# Exercise the scripted tier fixtures in the same ring as the Gauntlet.
+	check(_state.start_arena_bout(ArenaRules.MODE_CHIEFTAIN, 1, []), "Launch Tier I fixture")
+	await frames(3)
 
 	check(_state.is_arena_bout_active(), "Chieftain's Trial Tier I bout started")
 	check(leader.is_arena_combatant and pc.is_first_person and not pc.is_spectating_arena,
@@ -378,11 +354,7 @@ func _run() -> void:
 
 	# Verify Watchtower isolation & mid-bout save isolation
 	await frames(10)
-	var flame := arena_bld._get_active_stage_node().get_node_or_null("ArenaBrazierFlame0") as MeshInstance3D
-	var brazier := arena_bld._get_active_stage_node().get_node_or_null("ArenaBrazierLight0") as OmniLight3D
-	check(flame != null and flame.scale.y > 1.2 and flame.material_override.emission_energy_multiplier > 3.2
-		and brazier != null and brazier.light_energy > 2.5,
-		"Starting a bout brightens the mounted Arena flames and lights")
+	check(arena_bld.gates_locked, "Both Grand Arena gates lock during a bout")
 	check(tower._find_nearest_hostile(20.0) == null, "External Watchtower ignores arena beasts and combatants")
 	var mid_save_path := "user://arena_mid_%d.json" % Time.get_ticks_usec()
 	check(_state.save_game(mid_save_path), "Mid-bout save_game() succeeds")
@@ -490,7 +462,7 @@ func _run() -> void:
 	check(_state.get_faction_leader(0) == leader, "Non-lethal Arena KO skips leader succession")
 	check(not leader.is_arena_combatant and leader.arena_recovery_remaining > 20.0 and leader.is_out_of_commission(),
 		"Knocked-out Leader enters Out of Commission convalescence (%.1fs)" % leader.arena_recovery_remaining)
-	check(leader.global_position.distance_to(arena_pos + Vector3(0.0, 0.0, 6.2)) <= 0.6,
+	check(leader.global_position.distance_to(entrance) <= 0.6,
 		"Knocked-out Leader is moved outside the Arena gate")
 	check(not _state.is_arena_bout_active(), "Bout ends when all combatants are knocked out")
 	pc._javelin_cd = 0.0
@@ -528,14 +500,8 @@ func _run() -> void:
 	check(w1.squad_order == recovery_order and not _state.assign_player_role(w1, GameData.Role.FORAGER),
 		"Squad orders and workforce assignment skip a recovering warrior")
 
-	# UI check: [Out of Commission] disabled fighter button
-	hud.open_arena_drawer()
-	await frames(2)
-	var w1_btn: BaseButton = _find_tagged_button(colony_drawer, "arena-fighter:%d" % w1_id)
-	check(w1_btn != null and w1_btn.disabled and w1_btn.text.contains("Out of Commission"),
-		"Arena UI disables knocked-out Warrior button as Out of Commission (%s)" % (w1_btn.text if w1_btn != null else "null"))
-	key_press(KEY_ESCAPE)
-	await frames(2)
+	check(colony_drawer._unit_arena_badges(w1).contains("Out of Commission") and not ArenaRules.can_start_bout(_state, ArenaRules.MODE_EXHIBITION, 1, [w1_id]).ok,
+		"Roster marks recovering warrior and prevents re-entry")
 
 	# Combat exclusion + SHAMAN_SHACK steering + 1.75x recovery rate
 	var u_script: Script = load("res://scripts/entities/human_unit.gd")
@@ -599,45 +565,17 @@ func _run() -> void:
 
 	key_press(KEY_Z)
 	check(pc.is_first_person, "Opened Exhibition setup from first person")
-	hud.open_arena_drawer()
-	await frames(2)
-	var exh_btn: BaseButton = _find_tagged_button(colony_drawer, "arena-mode:EXHIBITION")
-	if check(exh_btn != null, "Arena tab exposes Exhibition mode button"):
-		exh_btn.pressed.emit()
-		await frames(2)
-	var tier_opt: OptionButton = _find_tagged_button(colony_drawer, "arena-tier") as OptionButton
-	if check(tier_opt != null, "Arena tab exposes Tier OptionButton"):
-		check(_select_option_by_id(tier_opt, 3), "Selected Tier III (Apex Megafauna)")
-		await frames(2)
-	for wid in [int(w1.unit_id), int(w2.unit_id), int(w3.unit_id)]:
-		var fbtn: BaseButton = _find_tagged_button(colony_drawer, "arena-fighter:%d" % wid)
-		if check(fbtn != null and not fbtn.disabled, "Fighter %d selectable for Exhibition Tier III" % wid):
-			fbtn.pressed.emit()
-			await frames(1)
-
-	var exh_start: BaseButton = _find_tagged_button(colony_drawer, "arena-start")
-	if check(exh_start != null and not exh_start.disabled, "Start Arena Bout enabled for Warband Exhibition Tier III"):
-		exh_start.pressed.emit()
-		await frames(3)
-
+	check(_state.start_arena_bout(ArenaRules.MODE_EXHIBITION, 3, [w1.unit_id, w2.unit_id, w3.unit_id]), "Start three-fighter exhibition")
+	await frames(3)
 	check(_state.is_arena_bout_active() and str(_state.arena_bout.get("mode", "")) == ArenaRules.MODE_EXHIBITION,
 		"Warband Exhibition Tier III started")
 	check(pc.is_spectating_arena and not pc.is_first_person and not leader.is_first_person_hidden() and not pc._fp_viewmodel.visible,
-		"Exhibition started through the blocking drawer switches from first person to the ring camera")
+		"Exhibition started switches from first person to the ring camera")
 
-	# Toggle Spectate Ring button off and back on
-	var spec_btn: BaseButton = _find_tagged_button(colony_drawer, "arena-spectate")
-	if check(spec_btn != null, "Live Exhibition bout shows Spectate Ring toggle"):
-		spec_btn.pressed.emit()
-		await frames(2)
-		check(not pc.is_spectating_arena, "Spectate Ring toggle disables spectate")
-		spec_btn = _find_tagged_button(colony_drawer, "arena-spectate")
-		if spec_btn != null:
-			spec_btn.pressed.emit()
-			await frames(2)
-			check(pc.is_spectating_arena, "Spectate Ring toggle re-enables spectate")
-	key_press(KEY_ESCAPE)
-	await frames(2)
+	pc.set_arena_spectate(false, arena_pos)
+	check(not pc.is_spectating_arena, "Return to player camera")
+	pc.set_arena_spectate(true, arena_pos)
+	await frames(3)
 	var overlay: CanvasLayer = _state.hud_controller.get_world_prompts_overlay()
 	overlay.refresh_now()
 	var sides := {}
@@ -654,12 +592,17 @@ func _run() -> void:
 	var t3_hp_before: Array[float] = []
 	for opp in t3_opps:
 		t3_hp_before.append(float(opp.get("hp")) if is_instance_valid(opp) else 0.0)
-	await physics_frames(45)
+	# The lines now start 12 m apart. Allow the approach plus the first swing.
 	var damaged_by_warriors := false
-	for i in range(t3_opps.size()):
-		var opp: Node = t3_opps[i]
-		if not is_instance_valid(opp) or opp.get("is_dead") == true or float(opp.get("hp")) < t3_hp_before[i]:
-			damaged_by_warriors = true
+	for tick in 240:
+		await physics_frame
+		for i in range(t3_opps.size()):
+			var opp: Variant = t3_opps[i]
+			if not is_instance_valid(opp) or opp.is_dead or float(opp.hp) < t3_hp_before[i]:
+				damaged_by_warriors = true
+				break
+		if damaged_by_warriors:
+			print("Exhibition first damage at physics tick ", tick + 1)
 			break
 	check(damaged_by_warriors, "Exhibition warriors engage and damage Arena beast opponents")
 	for opp in t3_opps:
@@ -700,21 +643,9 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	_state.arena_cooldown = 0.0
 	var w2_id: int = int(w2.unit_id)
+	check(_state.start_arena_bout(ArenaRules.MODE_EXHIBITION, 2, [w2_id]), "Start Tier II exhibition")
 	hud.open_arena_drawer()
-	await frames(2)
-	tier_opt = _find_tagged_button(colony_drawer, "arena-tier") as OptionButton
-	if tier_opt != null:
-		_select_option_by_id(tier_opt, 2) # Bone-Cave Raiders (human opponents)
-		await frames(2)
-	for prev_sel in [int(w1.unit_id), int(w3.unit_id)]:
-		var pbtn: BaseButton = _find_tagged_button(colony_drawer, "arena-fighter:%d" % prev_sel)
-		if pbtn != null and pbtn.button_pressed:
-			pbtn.pressed.emit()
-			await frames(1)
-	var f_start: BaseButton = _find_tagged_button(colony_drawer, "arena-start")
-	if f_start != null and not f_start.disabled:
-		f_start.pressed.emit()
-		await frames(3)
+	await frames(3)
 	check(_state.is_arena_bout_active(), "Started Tier II Bone-Cave Raiders bout for forfeit test")
 
 	await physics_frames(15)
@@ -772,8 +703,9 @@ func _run() -> void:
 		"Cold reload preserves is_arena_champion and +15 Max HP")
 	check(c_w2 != null and float(c_w2.get("arena_recovery_remaining")) > 30.0 and c_w2.is_out_of_commission(),
 		"Cold reload preserves arena_recovery_remaining")
-	check(not _state.is_arena_bout_active() and bool(_state.get_arena_status().get("has_arena", false)),
-		"Cold reload preserves constructed Arena Pit without stale active bout")
+	check(not _state.is_arena_bout_active() and not _state.get_arena_status().has_arena, "Damaged ring cannot host a bout")
+	var restored: Node = _state.get_faction_buildings(0, "GRAND_ARENA")[0]
+	restored.repair(restored.max_hp)
 	await _verify_spectating_quickload(w1_id, w2_id)
 	await _verify_sandjaw_trial()
 
@@ -792,7 +724,7 @@ func _run() -> void:
 
 
 func _verify_reloaded_ring(label: String, expected_position: Vector3) -> void:
-	var arena: Node3D = ArenaRules.get_arena_building(_state)
+	var arena: Node3D = _state.get_faction_buildings(0, "GRAND_ARENA")[0]
 	if check(is_instance_valid(arena) and arena.global_position.is_equal_approx(expected_position), "%s restores the placed Arena" % label):
 		var visual: Node3D = arena._visual_root
 		check(arena.damage_stage == 1 and is_equal_approx(arena.rotation.y, PI * 0.25)
@@ -806,7 +738,7 @@ func _verify_spectating_quickload(fighter_id: int, recovering_id: int) -> void:
 	var pc: Node = _state.player_controller
 	var fc: Node = _state.faction_controllers[0]
 	var leader: Node3D = _state.get_faction_leader(0)
-	var second_pit: Node3D = fc.spawn_building("ARENA_PIT", leader.global_position + Vector3(18.0, 0.0, 0.0), 0.0, true)
+	var second_pit: Node3D = fc.spawn_building("GRAND_ARENA", leader.global_position + Vector3(60.0, 0.0, 0.0), 0.0, true)
 	leader.global_position = second_pit.global_position
 	_state.spatial_index.update_unit(leader)
 	_state.time_of_day = 23.0
@@ -855,23 +787,8 @@ func _verify_sandjaw_trial() -> void:
 	leader.global_position = pit.global_position
 	_state.spatial_index.update_unit(leader)
 	_state.arena_cooldown = 0.0
-	var hud: Node = _state.hud_controller
-	hud.open_arena_drawer()
-	await frames(2)
-	var drawer: Control = hud._drawer_views["COLONY"]
-	var solo := _find_tagged_button(drawer, "arena-mode:CHIEFTAIN")
-	if not check(solo != null, "Arena drawer offers Chieftain's Trial for Tier V"):
+	if not check(_state.start_arena_bout(ArenaRules.MODE_CHIEFTAIN, 5, []), "Start Sandjaw in the Grand Arena"):
 		return
-	solo.pressed.emit()
-	await frames(2)
-	var tier := _find_tagged_button(drawer, "arena-tier") as OptionButton
-	if not check(tier != null and _select_option_by_id(tier, 5), "Arena drawer selects Titan of the Valley"):
-		return
-	await frames(2)
-	var start := _find_tagged_button(drawer, "arena-start")
-	if not check(start != null and not start.disabled, "Tier V can start from the Arena drawer"):
-		return
-	start.pressed.emit()
 	var opponents: Array = _state.arena_bout.get("opponent_nodes", [])
 	if not check(opponents.size() == 1 and opponents[0].animal_type == "SANDJAW_TYRANNOSAURUS", "Tier V spawns one Sandjaw Tyrannosaurus"):
 		return
@@ -879,7 +796,7 @@ func _verify_sandjaw_trial() -> void:
 	check(sandjaw.is_arena_opponent and sandjaw._bite_player != null and sandjaw._bite_player.has_animation(&"Bite"),
 		"Sandjaw is an isolated Arena opponent with an imported bite clip")
 	var spawn_offset := sandjaw.global_position - pit.global_position
-	check(is_equal_approx(Vector2(spawn_offset.x, spawn_offset.z).length(), 1.55), "Sandjaw spawns toward the centre to leave room for its tail")
+	check(is_equal_approx(Vector2(spawn_offset.x, spawn_offset.z).length(), 6.0), "Sandjaw spawns toward the centre to leave room for its tail")
 
 	# Send transverse shots that cross the jaw, clear of the torso hit sphere.
 	sandjaw.set_physics_process(false)

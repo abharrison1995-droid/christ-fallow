@@ -284,6 +284,8 @@ func _process(delta: float) -> void:
 	_combat_music_timer = maxf(0.0, _combat_music_timer - delta)
 	_revolt_stagger_cd = maxf(0.0, _revolt_stagger_cd - delta)
 	if is_custom_battle():
+		if custom_battle.has("sandbox"):
+			ArenaRules.tick_bout(self, delta)
 		_tick_custom_battle()
 		return
 	if is_world_held():
@@ -1091,6 +1093,8 @@ func is_raining() -> bool:
 
 
 func sleep_until_dawn(autosave_path: String = "") -> Dictionary:
+	if is_testing_combat():
+		return {"ok": false, "reason": "Finish practice first."}
 	if is_custom_battle():
 		push_log(CUSTOM_BATTLE_REFUSAL, "warning")
 		return {"ok": false, "reason": CUSTOM_BATTLE_REFUSAL}
@@ -1269,6 +1273,10 @@ func set_manual_pause(paused: bool) -> bool:
 		return false
 	is_paused = paused
 	return true
+
+
+func is_testing_combat() -> bool:
+	return arena_bout.get("card", {}).has("sandbox")
 
 
 func is_arena_bout_active() -> bool:
@@ -1917,6 +1925,8 @@ func upgrade_all_eligible_tribesmen() -> int:
 
 
 func _can_equip_player_unit(unit: Node) -> bool:
+	if is_testing_combat() and unit == get_faction_leader(0):
+		return false
 	return _is_player_gear_candidate(unit) and (unit.is_leader or unit.gear_upgrade_tier == 0)
 
 
@@ -2156,6 +2166,9 @@ func push_log(msg: String, severity: String = "info") -> void:
 
 
 func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
+	if is_testing_combat():
+		push_log("Finish practice before saving.", "warning")
+		return false
 	var guest := commander(2)
 	if guest != null and interior_at(guest.global_position) != null:
 		push_log("Wait for the second player to return outside before saving.", "warning")
@@ -2321,6 +2334,9 @@ func read_campaign_save(path: String = CAMPAIGN_SAVE_PATH) -> Dictionary:
 
 
 func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
+	if is_testing_combat():
+		push_log("Finish practice before loading.", "warning")
+		return false
 	if is_custom_battle():
 		push_log(CUSTOM_BATTLE_REFUSAL, "warning")
 		return false

@@ -61,7 +61,7 @@ func key(code: Key) -> void:
 	root.push_input(event, true)
 
 
-func click_at(pos: Vector2, attack_motion: Vector2 = Vector2.ZERO) -> void:
+func click_at(pos: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = pos
 	motion.global_position = pos
@@ -72,14 +72,34 @@ func click_at(pos: Vector2, attack_motion: Vector2 = Vector2.ZERO) -> void:
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
 	root.push_input(event, true)
-	if attack_motion != Vector2.ZERO:
-		motion.relative = attack_motion
-		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-		root.push_input(motion, true)
 	event = InputEventMouseButton.new()
 	event.position = pos
 	event.global_position = pos
 	event.button_index = MOUSE_BUTTON_LEFT
+	root.push_input(event, true)
+
+
+func practice_punch(pos: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = pos
+	event.global_position = pos
+	event.button_index = MOUSE_BUTTON_RIGHT
+	event.pressed = true
+	root.push_input(event, true)
+	await frames(6)
+	# The physical fist needs movement over physics ticks while the grip is held.
+	for i in 4:
+		var motion := InputEventMouseMotion.new()
+		motion.position = pos
+		motion.global_position = pos
+		motion.relative = Vector2(-48, -60)
+		motion.screen_relative = motion.relative
+		motion.button_mask = MOUSE_BUTTON_MASK_RIGHT
+		root.push_input(motion, true)
+		await physics_frame
+	await frames(10)
+	event = event.duplicate()
+	event.pressed = false
 	root.push_input(event, true)
 
 
@@ -326,7 +346,19 @@ func _run() -> void:
 	var stock: Dictionary = _game.factions[0]["stockpile"]
 	var resources: Dictionary = _game.factions[0]["resources"]
 	var wood_before: float = resources["wood"]
-	press(crafting, "Craft · 4W")
+	# The weapon bench now opens on Spears and separates recipe selection from Craft.
+	for tag in ["family:Clubs", "recipe:wooden_clubs", "craft:wooden_clubs"]:
+		var selected: Button
+		for widget in crafting.find_children("*", "Button", true, false):
+			if widget.get_meta("drawer_focus", "") == tag and widget.is_visible_in_tree():
+				selected = widget
+				break
+		check(selected != null and not selected.disabled, "Weapon Bench " + tag)
+		if selected == null or selected.disabled:
+			break
+		selected.grab_focus()
+		key(KEY_ENTER)
+		await frames(2)
 	await frames(2)
 	check(int(stock["wooden_clubs"]) == 1 and is_equal_approx(float(resources["wood"]), wood_before - 4.0)
 		and _game.factions[0]["craft_queue"].is_empty(), "Recipe button instantly handcrafts a Wooden Club using four wood")
@@ -524,9 +556,12 @@ func _run() -> void:
 	check(_game.tutorial_assigned_role, "Assigning follower role marks Step 5 role task complete")
 
 	var res_before: Dictionary = _game.factions[0]["resources"].duplicate()
-	click_at(vp_size * Vector2(0.75, 0.40), Vector2(36.0, 0.0))
+	key(KEY_Z)
+	await frames(5)
+	check(pc.is_first_person and pc._solid_melee_ready(), "Z captures the mouse for physical melee practice")
+	await practice_punch(root.get_visible_rect().get_center())
 	await frames(3)
-	check(_game.tutorial_cleaved, "LMB release practices the directional melee attack")
+	check(_game.tutorial_cleaved, "RMB drag practices the physical punch")
 	# F is refused while the swing is still in its windup or contact window; let it finish first.
 	for _wait in range(90):
 		if not pc._chieftain_combat.active() and not pc._chieftain_combat.windup:

@@ -173,7 +173,7 @@ static func _update_camera(controller: Node, delta: float) -> void:
 		distance = minf(distance, cave_limit)
 		low_boom = cave_limit < 5.5
 	if controller.is_spectating_arena:
-		distance = maxf(distance, 32.0 if GameState.arena_bout.get("radius", 0.0) > 5.0 else 13.5)
+		distance = maxf(distance, 32.0)
 	elif controller.is_mounted():
 		var seat: Vector3 = controller._mounted_animal.mount_profile["seat"]
 		# Keep the taller mount and its rider in frame at close zoom.

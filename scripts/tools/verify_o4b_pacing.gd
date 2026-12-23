@@ -12,7 +12,7 @@ const TimeHarness = preload("res://scripts/tools/time_harness.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PlayerGathering = preload("res://scripts/core/player_gathering.gd")
 const STARTING_BUILDINGS := ["CAMPFIRE", "SLEEPING_HUT", "SLEEPING_HUT", "STORAGE_PIT"]
-const DEVELOPMENT_BUILDINGS := ["FORAGER_LODGE", "CRAFTING_PIT", "CROP_FIELD", "SACRED_TOTEM", "WEAPON_RACK", "BARRACKS", "ANIMAL_PEN", "ARENA_PIT"]
+const DEVELOPMENT_BUILDINGS := ["FORAGER_LODGE", "CRAFTING_PIT", "CROP_FIELD", "SACRED_TOTEM", "WEAPON_RACK", "BARRACKS", "ANIMAL_PEN", "GRAND_ARENA"]
 const CHECKPOINTS := [1, 3, 4, 8, 10, 20, 25, 40, 46, 53]
 const MILESTONE_DAYS := {"level_2": 1, "armed_6": 4, "level_5": 8,
 	"first_ride": 10, "level_8": 20, "army_30": 25, "level_12": 40, "level_13": 46, "level_14": 53}

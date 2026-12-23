@@ -1321,8 +1321,9 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 		if sm_ko != null:
 			sm_ko.play_ui_sfx("ui_click", 0.05)
 		CombatVFX.spawn_damage_popup(self, "Knocked Out!", Color(1.0, 0.72, 0.22), 1.15)
-		if GameState.arena_bout.has("arena_pos"):
-			global_position = (GameState.arena_bout["arena_pos"] as Vector3) + Vector3(0.0, 0.0, 6.2)
+		var exits: Dictionary = GameState.arena_bout.get("return_points", {})
+		if exits.has(unit_id):
+			global_position = exits[unit_id]
 		GameState.spatial_index.update_unit(self)
 		_update_hp_bar()
 		GameState.arena_state_changed.emit()

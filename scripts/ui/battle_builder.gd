@@ -3,6 +3,7 @@ extends PanelContainer
 ## Job 36 (side job A7): the builder wears the Ochre & Bone limestone slab like the Build drawer, with the tally and
 ## Barlow title, borderless unit rows that take the sand wash once picked, soot secondary buttons and a red ochre Start.
 
+signal sandbox_requested
 signal closed
 signal started(setup: Dictionary)
 
@@ -55,6 +56,7 @@ func _ready() -> void:
 	var back := Look.button("Back to Title", closed.emit, &"SootButton")
 	back.custom_minimum_size = Vector2(170, 42)
 	foot.add_child(back)
+	foot.add_child(Look.button("Combat Test Sandbox", sandbox_requested.emit, &"SootButton"))
 	var help := Look.label("First Chieftain to fall loses.   ·   Lowering the cap clears armies over budget.", &"", 16)
 	BuildSkin.style_text(help, Look.body_font(), 16, Look.LEDGER_MUTED)
 	help.size_flags_horizontal = SIZE_EXPAND_FILL

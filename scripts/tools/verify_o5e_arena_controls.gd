@@ -61,7 +61,7 @@ func _run() -> void:
 	_player = _state.player_controller
 	_hud = _state.hud_controller
 	var site: Vector3 = _state.ground_for_overhaul(_leader.global_position + Vector3(46, 0, 31))
-	_state.faction_controllers[0].spawn_building("ARENA_PIT", site, 0.0, true)
+	_state.faction_controllers[0].spawn_building("GRAND_ARENA", site, 0.0, true)
 	_state.set_diplomatic_state(0, 5, Data.DiplomaticState.AT_WAR)
 
 	if "--controls-only" in OS.get_cmdline_user_args():

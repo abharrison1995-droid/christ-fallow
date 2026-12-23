@@ -1147,7 +1147,7 @@ func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, 
 			dashed = true
 			leader.rotation.y = 0.0
 			controller.cam_yaw = 0.0
-			_press(KEY_SPACE)
+			_press(preferences.get_keybind("roll"))
 		_pin_guard(leader, combat, boss)
 		if not str(seen["result"]).is_empty() and current == "RECOVER":
 			seen["recover"] = float(data["timer"])

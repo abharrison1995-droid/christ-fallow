@@ -212,7 +212,7 @@ static func roll_direction(unit: CharacterBody3D, threat: Node3D, travel: float,
 static func mobility_destination_is_clear(unit: CharacterBody3D, destination: Vector3) -> bool:
 	if ArenaRules.is_in_bout(unit):
 		var center: Vector3 = GameState.arena_bout.get("arena_pos", Vector3.INF)
-		if Vector2(destination.x - center.x, destination.z - center.z).length() > ArenaRules.PIT_LEASH_RADIUS:
+		if Vector2(destination.x - center.x, destination.z - center.z).length() > ArenaRules.RING_LEASH_RADIUS:
 			return false
 	var from := unit.global_position
 	var cave: Node = GameState.interior_at(from)
@@ -421,7 +421,7 @@ static func engagement_slot_goal(unit: CharacterBody3D, target: Node3D, effectiv
 		var arena_center: Vector3 = GameState.arena_bout.get("arena_pos", t_pos)
 		var from_c := goal - arena_center
 		from_c.y = 0.0
-		var limit: float = ArenaRules.PIT_LEASH_RADIUS - 0.8
+		var limit: float = ArenaRules.RING_LEASH_RADIUS - 0.8
 		if from_c.length() > limit:
 			goal = arena_center + from_c.normalized() * limit
 	var nav: Variant = GameState.get_overhaul_navigation()
@@ -489,7 +489,7 @@ static func melee_footwork_velocity(unit: CharacterBody3D, target: Node3D, effec
 			return Vector3.ZERO
 	if unit.is_arena_combatant or unit.is_arena_opponent:
 		var arena_center: Vector3 = GameState.arena_bout.get("arena_pos", t_pos)
-		if Vector2(step_pos.x - arena_center.x, step_pos.z - arena_center.z).length() > ArenaRules.PIT_LEASH_RADIUS - 0.8:
+		if Vector2(step_pos.x - arena_center.x, step_pos.z - arena_center.z).length() > ArenaRules.RING_LEASH_RADIUS - 0.8:
 			return Vector3.ZERO
 	var nav: Variant = GameState.get_overhaul_navigation()
 	if nav != null and nav.is_ready() and nav.has_method("is_walkable_world") and not nav.is_walkable_world(step_pos):

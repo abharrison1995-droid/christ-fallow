@@ -247,7 +247,7 @@ func _verify_order(field: Vector3) -> void:
 	_check(_commands.issue_scout(lake).is_empty(), "Scouts ignore ground walkability")
 	# The Trial.
 	_state.factions[0]["level"] = 13
-	var arena: Node3D = _colony.spawn_building("ARENA_PIT", _state.ground_for_overhaul(field + Vector3(0, 0, -40)), 0.0, true)
+	var arena: Node3D = _colony.spawn_building("GRAND_ARENA", _state.ground_for_overhaul(field + Vector3(0, 0, -40)), 0.0, true)
 	_teleport(_leader(), arena.global_position + Vector3(0, 0, 6))
 	if _check(_state.start_arena_bout("CHIEFTAIN", 1, []), "Start a Chieftain's Trial"):
 		_check(_commands.issue_scout(target).contains("Trial"), "A Trial refuses a Scout order")

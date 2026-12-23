@@ -1934,7 +1934,7 @@ const CRAFT_RECIPES := {
 	},
 }
 
-const WALKABLE_BUILDINGS := ["ARENA_PIT", "CROP_FIELD", "ANIMAL_PEN"]
+const WALKABLE_BUILDINGS := ["CROP_FIELD", "ANIMAL_PEN"]
 
 const BUILDINGS := {
 	"CAMPFIRE": {
@@ -2103,15 +2103,6 @@ const BUILDINGS := {
 		"max_hp": 1040.0,
 		"housing": 0,
 		"radius": 21.5,
-	},
-	"ARENA_PIT": {
-		"name": "Trial Arena",
-		"desc": "Sunken fighting pit where your Chieftain or chosen tribesfolk battle beasts and champions for XP, resources, and masterwork gear. Defeated tribesfolk are knocked out and must recover.",
-		"costs": {"wood": 24, "stone": 20, "bone": 8, "heartwood": 2},
-		"build_time": 10.0,
-		"max_hp": 520.0,
-		"housing": 0,
-		"radius": 5.8,
 	},
 	"OUTPOST": {
 		"name": "Outpost",

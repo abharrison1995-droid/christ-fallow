@@ -105,9 +105,9 @@ func _valley() -> void:
 		pc.cam_yaw = 180.0
 		pc._dash_cd = 0.0
 		leader.rotation.y = PI
-		_press(KEY_SPACE)
+		_press(prefs.get_keybind("roll"))
 		await _step_move(stag, leader, 65)
-		_check(leader.hp == hp and leader.global_position.distance_to(center) > 3.2, "Space dashes the player outside the committed ring")
+		_check(leader.hp == hp and leader.global_position.distance_to(center) > 3.2, "The configured roll takes the player outside the committed ring")
 	Boss.stop(stag)
 	_place(leader, _ground(center + Vector3(0.0, 0.0, 4.3)))
 	stag.hp = stag.max_hp * Boss.LOW
@@ -133,9 +133,9 @@ func _valley() -> void:
 		pc.cam_yaw = 90.0
 		pc._dash_cd = 0.0
 		leader.rotation.y = PI / 2.0
-		_press(KEY_SPACE)
+		_press(prefs.get_keybind("roll"))
 		await _step_move(stag, leader, 103)
-		_check(leader.hp == hp and Boss.state(stag)["last_hits"] == 0, "A sideways dash clears the leap landing ring")
+		_check(leader.hp == hp and Boss.state(stag)["last_hits"] == 0, "A sideways roll clears the leap landing ring")
 	Boss.stop(stag)
 	_place_wild(stag, stag.home_pos + Vector3(25, 0, 0))
 	leviathan.set_physics_process(false)
@@ -248,7 +248,7 @@ func _arena() -> void:
 	if not center.is_finite():
 		_check(false, "Arena trial ground is available")
 		return
-	game.faction_controllers[0].spawn_building("ARENA_PIT", center, 0.0, true)
+	game.faction_controllers[0].spawn_building("GRAND_ARENA", center, 0.0, true)
 	if not _check(game.start_arena_bout(Arena.MODE_CHIEFTAIN, 4, []), "The actual Tier IV arena action starts a champion bout"):
 		return
 	var champion: CharacterBody3D
@@ -273,7 +273,7 @@ func _arena() -> void:
 	if _check(Boss.begin(champion, leader, "charge"), "The champion starts a charge toward the edge of the pit"):
 		await _step_move(champion, leader, 91)
 		var offset := champion.global_position - center
-		_check(Vector2(offset.x, offset.z).length() <= Arena.PIT_LEASH_RADIUS, "The special never carries the champion out of the pit")
+		_check(Vector2(offset.x, offset.z).length() <= Arena.RING_LEASH_RADIUS, "The special never carries the champion out of the pit")
 	game.forfeit_arena_bout()
 
 

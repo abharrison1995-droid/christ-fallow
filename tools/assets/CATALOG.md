@@ -34,7 +34,7 @@ Store shared weapon, offhand, head, back, and armor assets under `assets/models/
 
 [River Fish Weir](../../assets/models/buildings/building_river_fish_weir_o9_stages.glb) uses four imported stages and a rotated box footprint. Builders and Foragers work from the dry bank. [Weir export and review](README.md#river-fish-weir)
 
-[Trial Arena](../../assets/models/buildings/building_arena_pit_o9_stages.glb) has two open entrances, faction-painted bindings, and four brazier mounts in each standing stage. [Arena export and review](README.md#trial-arena)
+[Grand Arena](../../assets/models/buildings/grand_arena_stages.glb) uses two lockable gates and a 32 m fighting floor. [Arena export and review](README.md#grand-arena)
 
 [Sky Roost](../../assets/models/buildings/building_sky_roost_o9_stages.glb) is the eighteenth O9 building family, with four damage stages, six full-height lineage dressing kits, `Perch_0..3` markers, `FX_Smoke_1`/`FX_Ember_1`, and `Collider-convcolonly`. [O11 generator](overhaul/gen_o11_mounts_and_roost.py). The [Roost feed trough](../../assets/models/environment/settlement/feed_trough.glb) uses 132 triangles when filled. The [shared water bucket](../../assets/models/environment/settlement/pen_water_bucket.glb) uses 340 when filled.
 

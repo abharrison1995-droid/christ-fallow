@@ -140,7 +140,7 @@ func _run() -> void:
 			and PerkSystem.get_skill_points(fdata) == 0 and fdata["perks"].is_empty(),
 			"Faction %d starts at Lv.1 with 0 XP, 0 Skill Points, and empty perks" % fid)
 	var expected_levels := {"CROP_FIELD": 2, "RIVER_FISH_WEIR": 2, "SACRED_TOTEM": 3,
-		"WEAPON_RACK": 4, "BARRACKS": 5, "ANIMAL_PEN": 5, "OUTPOST": 5, "WATCHTOWER": 6, "STANDING_STONE_GATE": 7, "ARENA_PIT": 8, "SKY_ROOST": 13}
+		"WEAPON_RACK": 4, "BARRACKS": 5, "ANIMAL_PEN": 5, "OUTPOST": 5, "WATCHTOWER": 6, "STANDING_STONE_GATE": 7, "GRAND_ARENA": 8, "SKY_ROOST": 13}
 	for kind in expected_levels:
 		var required: int = expected_levels[kind]
 		_check(not PerkSystem.is_building_unlocked({"level": required - 1}, kind)

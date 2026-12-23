@@ -437,7 +437,7 @@ static func _within(actor: Node3D, at: Vector3) -> bool:
 		return HollowJaw.sector_at(Vector2(local.x, local.z)) == "Shrine Cavern"
 	if Arena.is_opponent(actor):
 		var center: Vector3 = GameState.arena_bout.get("arena_pos", Vector3.INF)
-		return Vector2(at.x - center.x, at.z - center.z).length() <= Arena.PIT_LEASH_RADIUS
+		return Vector2(at.x - center.x, at.z - center.z).length() <= Arena.RING_LEASH_RADIUS
 	return not actor.has_method("_in_home_range") or actor._in_home_range(at)
 
 

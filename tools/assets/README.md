@@ -522,15 +522,6 @@ Invoke-FallowCheck verify_valley_assets.gd -Source $staged -Resolution 1280x720 
 
 The command exports `buildings/river_fish_weir_stages.glb` under the supplied model directory. Two Blender 4.5.16 exports matched byte for byte. The weir verifier saves `weir-blueprint.png` and `weir-fishing.png`. The valley asset verifier shows all four silhouettes in the last row of `valley-buildings.png`. [Verification commands](../../docs/archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell)
 
-## Trial Arena
+## Grand Arena
 
-The Arena uses a 10.5 m rammed-sand floor with entrances on local `+Z` and `−Z`, faction-colored hide bindings, and four corner braziers. Damage lowers posts and removes rails. The critical stage keeps smouldering embers. Rubble shows fallen wood and cold stone. [Production model](../../assets/models/buildings/building_arena_pit_o9_stages.glb) · [Fallback model](../../assets/models/buildings/arena_pit_stages.glb) · [10C-3 result](../../docs/archive/pre-v1/ROADMAP.md#10c-3-blood-pit-arena)
-
-```powershell
-.\tools\assets\run_blender.ps1 -ScriptPath .\tools\assets\generate_arena_pit.py -ScriptArgs @('--out-dir', (Join-Path $staged 'assets/models'))
-& $godot --headless --editor --path $staged --import
-Invoke-FallowCheck verify_glb_assets.gd -Source $staged -Resolution 1600x900 -QuitAfter 950 -Capture -GameArgs @('--require-gameplay-rig')
-Invoke-FallowCheck verify_arena_trials.gd -Source $staged -Resolution 1280x720 -QuitAfter 1800
-```
-
-The commands above reproduce the original export and review. The approved Prehistoric V2 revision peaks at 1,260 triangles with all four flames. The Batch 5 fixture checks Build placement, both Arena entrances, bout start and end, brazier pulses and warm reload. [Batch 5 review](../../docs/design/SETTLEMENT_ASSET_OVERHAUL.md#batch-5-ritual-arena-and-flight-review) · [Original generator](generate_arena_pit.py) · [Arena verifier](../../scripts/tools/verify_arena_trials.gd)
+[Production model](../../assets/models/buildings/grand_arena_stages.glb) · [Generator](generate_grand_arena.py) · [Fitting, export and navigation checks](../../docs/design/GRAND_ARENA.md). Run `verify_settlement_triangles.py --building assets/models/buildings/grand_arena_stages.glb` and the Grand Arena suites in [Verification](../../docs/VERIFICATION.md).

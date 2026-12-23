@@ -19,7 +19,12 @@ static func open(arena) -> void:
 			{"text": card.name, "action": Rules.start_grand.bind(GameState, arena, leader), "disabled_reason": reason},
 			{"text": "Exhibition · Participate", "action": _pick.bind(arena, leader, 0), "disabled_reason": reason},
 			{"text": "Exhibition · Spectate", "action": _pick.bind(arena, null, 0), "disabled_reason": reason},
+			{"text": "Combat Test Sandbox", "action": _sandbox.bind(arena), "disabled_reason": reason},
 			{"text": "Leave"}]})
+
+
+static func _sandbox(arena) -> void:
+	GameState.hud_controller.open_dialogue({"sandbox": true, "host": arena})
 
 
 static func _pick(arena, fighter, page: int) -> void:

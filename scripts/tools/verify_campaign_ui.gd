@@ -345,12 +345,15 @@ func run() -> void:
 	_game.factions[0]["captured_cavemen"] = 0
 	await frames(26)
 	check(button_in(hud._drawer_content, "Enlighten Captive") == null, "Crafting tab updates when captives return to zero")
-	_game.faction_controllers[0].spawn_building("ARENA_PIT", Vector3(-18.0, 0.0, 52.0), 0.0, true)
+	_game.faction_controllers[0].spawn_building("GRAND_ARENA", Vector3(-18.0, 0.0, 52.0), 0.0, true)
 	press(hud._drawer_content, "Arena")
 	await frames()
-	var arena_rect: Rect2 = hud._drawer_panel.get_global_rect()
+	var master_action := _find_tagged_button(hud._drawer_content, "arena-master")
+	check(master_action != null and master_action.disabled and _has_label_containing(hud._drawer_content, "tusked red gate"),
+		"Remote Arena tab directs the Chieftain to the Master and prevents remote entry")
+	await screenshot("07c-grand-arena")
 	# An open drawer hides the radar and squad bar (owner decision 3), so the drawer must only clear those still shown.
-	check(button_in(hud._drawer_content, "Start Arena Bout") != null
+	check(master_action != null and master_action.text == "Talk to the Arena Master"
 		and not hud._minimap_panel.is_visible_in_tree() and not hud._squad_bar.is_visible_in_tree()
 		and hud._drawer_panel.get_global_rect().end.y <= hud.get_viewport_rect().size.y, "Arena drawer hides Valley Radar and the squad bar and fits on screen")
 	key(KEY_ESCAPE)

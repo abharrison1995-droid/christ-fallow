@@ -1,11 +1,11 @@
 extends "res://scripts/ui/menu_overlay.gd"
 ## A small reusable dialogue box (docs/design/OPENING_CAVERN_DESIGN.md §5 and §9): the speaker's portrait and
-## name, one spoken line shown as text, and up to four replies. Replies work by click and by number keys 1-4;
+## name, one spoken line shown as text, and up to five replies. Replies work by click and by number keys 1-5;
 ## Esc picks the last reply, which is always the way out. A reply can be disabled with its reason shown under it.
 ## CampaignOverlays hosts it, so it blocks world input like every other modal.
 
 const Portraits = preload("res://scripts/ui/villager_portraits.gd")
-const MAX_REPLIES := 4
+const MAX_REPLIES := 5
 
 signal closed
 

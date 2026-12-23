@@ -7,6 +7,7 @@ const Awakening = preload("res://scripts/ui/awakening_screen.gd")
 const Settings = preload("res://scripts/ui/settings_screen.gd")
 const Embers = preload("res://scripts/ui/title_embers.gd")
 const CampaignSession = preload("res://scripts/systems/campaign_session.gd")
+const SandboxBuilder = preload("res://scripts/ui/sandbox_builder.gd")
 const Builder = preload("res://scripts/ui/battle_builder.gd")
 const CustomBattleSession = preload("res://scripts/systems/custom_battle_session.gd")
 const IronTheme = preload("res://scripts/ui/iron_oxblood_theme.gd")
@@ -474,11 +475,23 @@ func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", 
 func _show_builder(setup: Dictionary = {}) -> void:
 	_title.show()
 	_show_main_menu()
+	if setup.has("sandbox"):
+		_show_sandbox({}, setup.sandbox)
+		return
 	var builder := Builder.new()
 	builder.setup = CustomBattleSession.default_setup(setup)
 	builder.closed.connect(_close_page)
+	builder.sandbox_requested.connect(_show_sandbox.bind(builder.setup))
 	builder.started.connect(_begin_custom_battle)
 	_add_page(builder)
+
+
+func _show_sandbox(previous: Dictionary, config: Dictionary = {}) -> void:
+	var page := SandboxBuilder.new()
+	page.closed.connect(_show_builder.bind(previous))
+	page.started.connect(func(settings): _begin_custom_battle({"sandbox": settings}))
+	_add_page(page)
+	page.open({} if config.is_empty() else {"config": config})
 
 
 ## The battle session never reads or writes the campaign save.
@@ -517,7 +530,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if is_instance_valid(_page):
 		# Settings owns Escape because it needs to persist its changes first.
-		if _page.get_script() in [Overlay, Builder]:
+		if _page is SandboxBuilder:
+			_page.closed.emit()
+		elif _page.get_script() in [Overlay, Builder]:
 			_close_page()
 	elif _menu_open:
 		_show_start()

@@ -94,11 +94,6 @@ func _run() -> void:
 	cam = Camera3D.new()
 	root.add_child(cam)
 	cam.make_current()
-	var old: Node3D = root.get_node("MeshFactory").build_building_mesh("ARENA_PIT", Color("ad632b"), false)
-	root.add_child(old)
-	var floor_center := center
-	center = nav.ground(center)
-	old.global_position = center
 	for actor in actors + guests:
 		actor.hide()
 	mount.hide()
@@ -107,11 +102,6 @@ func _run() -> void:
 	adult.global_position = center + Vector3(0,0,4.3)
 	adult.rotation.y = PI
 	check(not adult.is_child, "Adult scale reference")
-	await shot("01-before", Vector3(28,26,36), Vector3.UP, 52)
-	await shot("02-old-gate", Vector3(7,5,12), Vector3.UP, 53)
-	old.hide()
-	center = floor_center
-	adult.global_position = center + Vector3(0,0,4.3)
 	root.add_child(model)
 	model.global_position = center
 	var intact := model.get_node("Stage_Intact") as Node3D
@@ -166,7 +156,7 @@ func _run() -> void:
 			part.visible = part.name == "Stage_" + stage
 		await shot(stage, Vector3(-30,29,30), Vector3.UP, 52)
 	paused = false
-	for child in [cam, model, old]:
+	for child in [cam, model]:
 		root.remove_child(child)
 		child.queue_free()
 	state.end_campaign()

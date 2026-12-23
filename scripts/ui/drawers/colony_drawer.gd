@@ -10,7 +10,6 @@ const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Options = preload("res://scripts/ui/hud_drawers.gd")
 const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const PerkSystem = preload("res://scripts/core/perk_system.gd")
-const ArenaRules = preload("res://scripts/core/arena_rules.gd")
 const CombatMarks = preload("res://scripts/ui/combat_marks.gd")
 const GearControls = preload("res://scripts/ui/equipment_controls.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
@@ -41,16 +40,6 @@ var _roster_rows: Dictionary = {}
 var _tutorial_role_target: int = -1
 var _highlighted_role_controls: int = 0
 var _role_highlight_style: StyleBoxFlat = null
-var _arena_mode: String = ArenaRules.MODE_CHIEFTAIN
-var _arena_tier: int = 1
-var _arena_fighter_ids: Array[int] = []
-var _arena_status_lbl: Label = null
-var _arena_live_lbl: Label = null
-var _arena_start_btn: Button = null
-var _arena_spectate_btn: Button = null
-var _arena_forfeit_btn: Button = null
-var _arena_leader_lbl: Label = null
-var _arena_fighter_rows: Dictionary = {}
 
 
 func has_tutorial_role_highlight() -> bool:
@@ -75,9 +64,6 @@ func reset_campaign_state() -> void:
 	_weapon_bench = null
 	_bench_recipe = "crude_spears"
 	_selected_profile_unit_id = -1
-	_arena_mode = ArenaRules.MODE_CHIEFTAIN
-	_arena_tier = 1
-	_arena_fighter_ids.clear()
 
 
 func select_section(sec: String, weapon_bench: Node3D = null) -> void:
@@ -92,18 +78,11 @@ func clear_weapon_bench_focus() -> void:
 
 func build_content() -> void:
 	_roster_rows.clear()
-	_arena_fighter_rows.clear()
 	_queue_label = null
 	_farm_label = null
 	_mount_rows = null
 	_mount_signature.clear()
 	_workforce_jobs_label = null
-	_arena_status_lbl = null
-	_arena_live_lbl = null
-	_arena_start_btn = null
-	_arena_spectate_btn = null
-	_arena_forfeit_btn = null
-	_arena_leader_lbl = null
 	_highlighted_role_controls = 0
 	var guide_target: Dictionary = AwakeningGuide.get_objective_target(GameState)
 	_tutorial_role_target = int(guide_target.get("highlight_colony_role", -1)) if bool(guide_target.get("active", false)) else -1
@@ -696,26 +675,6 @@ func _populate_arena_card(f0: Dictionary) -> void:
 	Arena._populate_arena_card(self, f0)
 
 
-func _get_eligible_arena_fighters() -> Array:
-	return Arena._get_eligible_arena_fighters()
-
-
-func _prune_arena_fighters() -> void:
-	Arena._prune_arena_fighters(self)
-
-
-func _format_arena_fighter_line(u: Node, is_chieftain: bool) -> String:
-	return Arena._format_arena_fighter_line(u, is_chieftain)
-
-
-func _format_arena_tier_preview(tier_data: Dictionary, mode: String) -> String:
-	return Arena._format_arena_tier_preview(tier_data, mode)
-
-
-func _update_arena_live_labels(status: Dictionary, check: Dictionary) -> void:
-	Arena._update_arena_live_labels(self, status, check)
-
-
 func format_colonist_line(u: Node) -> String:
 	var g_str := "M" if int(u.get("gender")) == GameData.Gender.MALE else "F"
 	var l_str: String = GameData.LINEAGE_DATA[int(u.get("lineage"))]["short_name"]
@@ -800,10 +759,6 @@ func update_live_values() -> void:
 			CombatMarks.update_wound_readout(entry["wounds"], u)
 			if is_instance_valid(entry["upgrade"]):
 				GearControls.sync_upgrade(entry["upgrade"], u)
-	if _section == "Arena" and bool(GameState.get_arena_status().get("has_arena", false)):
-		var status: Dictionary = GameState.get_arena_status()
-		var check: Dictionary = ArenaRules.can_start_bout(GameState, _arena_mode, _arena_tier, _arena_fighter_ids)
-		_update_arena_live_labels(status, check)
 
 
 func _roster_signature(units: Array) -> Array[Array]:

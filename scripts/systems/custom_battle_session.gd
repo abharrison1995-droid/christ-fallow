@@ -7,6 +7,8 @@ signal builder_requested(setup: Dictionary)
 signal rematch_requested(setup: Dictionary)
 signal title_restored
 
+const Arena = preload("res://scripts/core/arena_rules.gd")
+const Sandbox = preload("res://scripts/core/combat_sandbox.gd")
 const Field = preload("res://scripts/systems/battle_field.gd")
 const Battlefield := preload("res://scenes/main.tscn")
 const BattlePoints = preload("res://scripts/core/battle_points.gd")
@@ -44,6 +46,11 @@ static func default_setup(setup: Dictionary = {}) -> Dictionary:
 		seed_value = randi_range(1, 999999)
 	result["cap"] = cap
 	result["seed"] = seed_value
+	if result.has("sandbox"):
+		result.player = {"chieftain_tier": 0, "counts": {}, "units": 0}
+		result.cpu = result.player.duplicate(true)
+		result.spectate = false
+		return result
 	if not result.has("player"):
 		result["player"] = BattleFill.random_fill(cap, seed_value)
 	if not result.has("cpu"):
@@ -53,6 +60,8 @@ static func default_setup(setup: Dictionary = {}) -> Dictionary:
 
 func launch(setup: Dictionary = {}) -> bool:
 	if is_instance_valid(_battle) or _returning or GameState.game_active:
+		return false
+	if setup.has("sandbox") and not Sandbox.valid(setup.sandbox):
 		return false
 	var battle_setup := default_setup(setup)
 	for side in ["player", "cpu"]:
@@ -65,6 +74,9 @@ func launch(setup: Dictionary = {}) -> bool:
 	_battle = Battlefield.instantiate()
 	add_child(_battle)
 	if not GameState.start_custom_battle(battle_setup):
+		_dispose()
+		return false
+	if battle_setup.has("sandbox") and not Arena.start_sandbox(GameState, null, battle_setup.sandbox):
 		_dispose()
 		return false
 	_setup = battle_setup.duplicate(true)
@@ -109,6 +121,17 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not is_mounted() or _returning or _banner != null or not GameState.is_custom_battle():
+		return
+	if _setup.has("sandbox"):
+		if not GameState.custom_battle.has("sandbox_result"):
+			return
+		var outcome_id: int = GameState.custom_battle.sandbox_result
+		results = {"winner": outcome_id}
+		GameState.custom_battle.winner = outcome_id
+		GameState.set_manual_pause(true)
+		_battle.process_mode = Node.PROCESS_MODE_DISABLED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_show_banner(outcome_id)
 		return
 	var left := GameState.get_faction_leader(0)
 	var right := GameState.get_faction_leader(1)
@@ -172,6 +195,8 @@ func _show_banner(winner: int) -> void:
 	card.add_child(stack)
 	var sides := ["First army", "Second army"] if GameState.spectating_battle() else ["Player", "CPU"]
 	var title := "Draw" if winner < 0 else "%s wins" % sides[winner]
+	if _setup.has("sandbox"):
+		title = "Practice won" if winner == 0 else "Practice knockout"
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	stack.add_child(head)
@@ -203,7 +228,8 @@ func _show_banner(winner: int) -> void:
 		caption.uppercase = true
 		BuildSkin.style_text(caption, BuildSkin.display_font(false), 17, BuildSkin.HEADING_INK)
 		table.add_child(caption)
-	for fid in [0, 1]:
+	table.visible = not _setup.has("sandbox")
+	for fid in ([] if _setup.has("sandbox") else [0, 1]):
 		var row: Dictionary = results.armies[fid]
 		for value in [sides[fid], row.casualties, row.survivors, row.kos]:
 			var cell := Look.label(str(value), &"", 22)
@@ -212,6 +238,8 @@ func _show_banner(winner: int) -> void:
 				cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			table.add_child(cell)
 	var note := Look.label("Includes Chieftains. KOs count enemies downed.", &"", 16)
+	if _setup.has("sandbox"):
+		note.text = "Combat Test Sandbox · No campaign rewards or losses"
 	BuildSkin.style_text(note, Look.body_font(), 16, Look.LEDGER_MUTED)
 	stack.add_child(note)
 	var actions := HBoxContainer.new()

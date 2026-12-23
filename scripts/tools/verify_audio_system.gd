@@ -990,7 +990,7 @@ func _verify_knockout_voice(origin: Vector3, grunt: AudioStream) -> void:
 	_sound.stop_voices()
 	var leader: Node = _state.get_faction_leader(0)
 	var pc: Node = _state.player_controller
-	_state.faction_controllers[0].spawn_building("ARENA_PIT", origin)
+	_state.faction_controllers[0].spawn_building("GRAND_ARENA", origin)
 	check(_state.start_arena_bout(ArenaRules.MODE_CHIEFTAIN, 1, []), "Start an Arena Trial for the voice check")
 	if not _state.is_arena_bout_active():
 		return
