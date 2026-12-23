@@ -1,5 +1,6 @@
 extends RefCounted
 
+const HarvestPieces = preload("res://scripts/core/harvest_pieces.gd")
 const Calendar = preload("res://scripts/core/daily_cycle.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
 const WorldPlacement = preload("res://scripts/core/world_placement.gd")
@@ -190,6 +191,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		save["map_exploration"] = exploration
 	if save.has("obsidian_cache_claimed") and typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL:
+		return {}
+	if save.has("harvest_pieces") and not HarvestPieces.valid(save.harvest_pieces):
 		return {}
 	if save.has("player_resource_nodes"):
 		var player_nodes: Variant = PlayerGathering.unpack_save(save["player_resource_nodes"])
@@ -881,6 +884,11 @@ static func _normalize_faction(faction: Dictionary, id: int) -> bool:
 	faction["nomad_hires_today"] = hires
 	if not _matches(faction["resources"], RESOURCE_FIELDS) or not _matches(faction["stockpile"], STOCKPILE_FIELDS):
 		return false
+	for key in ["fiber", "obsidian"]:
+		if not faction.resources.has(key):
+			faction.resources[key] = 0.0
+	if not _matches(faction.resources, {"fiber": TYPE_FLOAT}) or faction.resources.fiber < 0:
+		return false
 	for key in GameData.SIGNATURE_RESOURCES:
 		if not _matches(faction["resources"], {key: TYPE_FLOAT}, false) or float(faction["resources"].get(key, 0.0)) < 0.0:
 			return false
@@ -1390,7 +1398,7 @@ static func _is_valid_cargo_dict(cargo: Variant) -> bool:
 	if typeof(cargo) != TYPE_DICTIONARY:
 		return false
 	for k in (cargo as Dictionary):
-		if typeof(k) != TYPE_STRING or (not RESOURCE_FIELDS.has(k) and not GameData.SIGNATURE_RESOURCES.has(k)):
+		if typeof(k) != TYPE_STRING or (k != "fiber" and not RESOURCE_FIELDS.has(k) and not GameData.SIGNATURE_RESOURCES.has(k)):
 			return false
 		var v: Variant = (cargo as Dictionary)[k]
 		if (typeof(v) != TYPE_INT and typeof(v) != TYPE_FLOAT) or not is_finite(float(v)) or float(v) < 0.0:

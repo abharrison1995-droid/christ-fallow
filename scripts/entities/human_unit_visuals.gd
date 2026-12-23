@@ -377,7 +377,7 @@ static func play_attack_animation(unit: CharacterBody3D, anim_name: String = "",
 	unit._animator.trigger_attack(eff_anim, duration)
 	if unit._skinned_trial != null:
 		_set_trial_visible(unit, true)
-		if eff_anim in [ChieftainCombat.JAVELIN_CAST, "AIR_ATTACK", "HEAVY_CLEAVE_1H", "HEAVY_CLEAVE_2H"]:
+		if eff_anim in ["WORK_CHOP", "WORK_MINE", "WORK_FORAGE", "PICK_UP_BUNDLE", ChieftainCombat.JAVELIN_CAST, "AIR_ATTACK", "HEAVY_CLEAVE_1H", "HEAVY_CLEAVE_2H"]:
 			unit._skinned_trial.restart_clip(unit._skinned_trial._resolve_clip(eff_anim))
 		elif eff_anim == "TOOL_SWING" or eff_anim.begins_with("WORK_"):
 			unit._skinned_trial.restart_clip(&"Work")

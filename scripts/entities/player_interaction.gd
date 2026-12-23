@@ -346,6 +346,14 @@ static func get_active_interact_target(p) -> Dictionary:
 			"kind": "feral",
 		}
 
+	var piece := GameState.harvest_pieces.nearest(leader_unit)
+	if not piece.is_empty():
+		return {
+			"id": "piece:%d" % piece.node.get_instance_id(), "target": piece.node,
+			"position": piece.point + Vector3.UP * 0.48, "kind": "gather",
+			"verb": "Pick up %s · Hold for all" % str(piece.resource).capitalize(), "label": str(piece.resource),
+		}
+
 	# 2. Hand-collect the nearest berry bush, loose pickup or deposit
 	if GameState.resources_container != null:
 		var best_node: Node3D = null
@@ -365,7 +373,7 @@ static func get_active_interact_target(p) -> Dictionary:
 				"id": "gather:%d" % best_node.get_instance_id(),
 				"target": best_node,
 				"position": best_node.global_position + Vector3.UP * 1.25,
-				"verb": "Gather",
+				"verb": "Gather Fiber" if best_node.get_meta("node_type", "") == "FIBER" else "Gather",
 				"label": str(best_node.get_meta("node_type", "Resource")),
 				"kind": "gather",
 			}
@@ -544,6 +552,11 @@ static func try_interact_or_harvest(p) -> void:
 				p._notify_tutorial_progress()
 		return
 
+	if collect_pieces(p, false):
+		if local:
+			p._piece_hold = 0.0
+		return
+
 	# 2. Hand-collect the nearest berry bush, loose pickup or deposit. Trees and rocks are felled by swinging.
 	if p._harvest_cd > 0.0:
 		return
@@ -566,10 +579,11 @@ static func try_interact_or_harvest(p) -> void:
 			ndir.y = 0.0
 			if ndir.length() > 0.1:
 				leader_unit.look_at(leader_unit.global_position + ndir.normalized(), Vector3.UP)
-			leader_unit.play_attack_animation("TOOL_SWING", 0.30)
-			if is_first_person and fp_viewmodel != null:
-				fp_viewmodel.trigger_action("WORK", 0.30)
 			var nt: String = best_node.get_meta("node_type", "BERRY_BUSH")
+			var action := "WORK_FORAGE" if nt in ["FIBER", "BERRY_BUSH"] else "PICK_UP_BUNDLE"
+			leader_unit.play_attack_animation(action, 0.65)
+			if is_first_person and fp_viewmodel != null:
+				fp_viewmodel.trigger_action(action, 0.65)
 			if PlayerGathering.is_hand_node(best_node):
 				# Loose pickups go through the same authority as swings, so two claims on one pile pay once.
 				collect_loose_pickup(p, best_node as Node3D)
@@ -611,6 +625,27 @@ static func try_interact_or_harvest(p) -> void:
 
 ## Picks up a loose stick, stone or flint pile through GameState.harvest_player_node(). Only a granted yield counts
 ## toward the guide and the early solo-gathering XP.
+static func collect_pieces(p, sweep: bool) -> bool:
+	var taken := GameState.harvest_pieces.take(GameState, p.leader_unit, sweep)
+	if taken.is_empty():
+		return false
+	var totals := {}
+	for item in taken:
+		totals[item.resource] = totals.get(item.resource, 0.0) + item.amount
+		p._credit_solo_harvest()
+	var labels := PackedStringArray()
+	for key: String in totals:
+		labels.append("+%s %s" % [String.num(totals[key], 1).trim_suffix(".0"), key.capitalize()])
+	var label := " · ".join(labels)
+	p.leader_unit.play_attack_animation("PICK_UP_BUNDLE", 0.58)
+	if p.is_first_person and is_instance_valid(p._fp_viewmodel):
+		p._fp_viewmodel.trigger_action("PICK_UP_BUNDLE", 0.58)
+	CombatVFX.spawn_damage_popup(p.leader_unit, label, Color("f3d294"), 0.95)
+	GameState.push_log("Collected %s." % label, "info")
+	p._notify_tutorial_progress()
+	return true
+
+
 static func collect_loose_pickup(p, node: Node3D) -> bool:
 	var leader_unit: CharacterBody3D = p.leader_unit if is_instance_valid(p.leader_unit) else null
 	if leader_unit == null or not is_instance_valid(node):

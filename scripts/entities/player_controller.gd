@@ -114,6 +114,7 @@ var _layout_a := "--combat-layout-a" in OS.get_cmdline_user_args()
 
 var _interaction_prompts_available := false
 var _weapon_bench_prompt: Label3D
+var _piece_hold := -1.0
 var _harvest_cd: float = 0.0
 ## Seconds until a tired swing at a player node may warn about exhaustion again.
 var _harvest_warn_cd: float = 0.0
@@ -395,6 +396,7 @@ func interrupt_leader_attack() -> void:
 
 ## Called whenever a menu, drawer, map, or modal blocks world input so held combat/movement cannot stick.
 func on_ui_input_blocked() -> void:
+	_piece_hold = -1.0
 	cancel_camera_drag()
 	interrupt_leader_attack()
 	if _has_live_leader() and not is_airborne():
@@ -518,6 +520,9 @@ func _arm_event(side: int, pressed: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _piece_hold >= 0.0 and ((event is InputEventKey and event.keycode == Preferences.get_keybind("interact") and not event.pressed)
+			or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_X and not event.pressed)):
+		_piece_hold = -1.0
 	if GameState.spectating_battle():
 		return
 	if event is InputEventJoypadMotion or event is InputEventJoypadButton:
@@ -1059,6 +1064,14 @@ func _physics_process(delta: float) -> void:
 	var can_interact := has_leader and has_world_input and not is_build_mode and not is_mounted() and not is_spectating_arena
 	if GameState.valley_layout.obsidian_cache_position != null and not GameState.obsidian_cache_claimed:
 		GameState.world_node.set_obsidian_cache_prompt(can_interact and GameState.can_claim_obsidian_cache(leader_unit))
+	if _piece_hold >= 0.0:
+		if not can_interact or not sim_running or not _window_focused:
+			_piece_hold = -1.0
+		else:
+			_piece_hold += delta
+			if _piece_hold >= 0.32:
+				_piece_hold = -1.0
+				PlayerInteraction.collect_pieces(self, true)
 	if can_interact != _interaction_prompts_available or Engine.get_physics_frames() % 6 == 0:
 		_interaction_prompts_available = can_interact
 		var prompt_leader: Node3D = leader_unit if can_interact else null

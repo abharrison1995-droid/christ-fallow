@@ -116,7 +116,20 @@ static func texture(key: String) -> Texture2D:
 	return tex
 
 
+const MATERIAL_ICONS := {
+	"fiber": '<svg width="64" height="64" xmlns="http://www.w3.org/2000/svg"><path fill="#89954b" stroke="#f1d189" stroke-width="3" d="M21 58L26 39 7 11 25 21 30 3 40 22 55 10 39 39 44 58Z"/><path fill="none" stroke="#e2bd6d" stroke-width="4" d="M19 17L31 38 32 13M46 21L34 40 33 57"/><path fill="#8d3422" stroke="#ffc976" stroke-width="3" d="M20 35L44 32 44 43 21 46Z"/></svg>',
+	"obsidian": '<svg width="64" height="64" xmlns="http://www.w3.org/2000/svg"><path fill="#242036" stroke="#dfb77a" stroke-width="3" d="M6 42L19 17 44 4 57 33 48 54 25 60Z"/><path fill="#77659a" d="M10 41L21 19 42 7 28 38 24 55Z"/><path fill="#bcb4da" d="M43 9L51 24 33 36Z"/><path fill="#574b79" d="M31 40L54 31 46 52 27 57Z"/><path fill="#fff2d4" d="M10 42L21 19 39 10 24 23Z"/></svg>',
+}
+
+
 static func resource_icon(resource_key: String) -> Texture2D:
+	if MATERIAL_ICONS.has(resource_key):
+		if not _tex_cache.has(resource_key):
+			var icon := Image.new()
+			icon.load_svg_from_string(MATERIAL_ICONS[resource_key])
+			icon.generate_mipmaps()
+			_tex_cache[resource_key] = ImageTexture.create_from_image(icon)
+		return _tex_cache[resource_key]
 	match resource_key:
 		"wood": return texture("icon_res_wood")
 		"stone": return texture("icon_res_stone")

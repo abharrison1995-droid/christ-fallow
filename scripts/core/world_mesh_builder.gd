@@ -1680,12 +1680,7 @@ static func build_resource_node_mesh(mf: Node, node_type: String) -> Node3D:
 			mf.add_mesh(root, rock2, Vector3(0.7, 0.48, 0.4), stone_mat, Vector3(10.0, 28.0, -8.0))
 
 		"FLINT":
-			var flint_mat: StandardMaterial3D = mf.make_mat(Color(0.18, 0.20, 0.26), 0.35)
-			for i in range(4):
-				var shard := PrismMesh.new()
-				shard.size = Vector3(0.85, 1.45, 0.65)
-				var ang := float(i) * 1.4
-				mf.add_mesh(root, shard, Vector3(cos(ang) * 0.45, 0.62, sin(ang) * 0.45), flint_mat, Vector3(12.0, float(i) * 45.0, 8.0))
+			root.add_child(preload("res://scripts/core/flint_outcrop.gd").model())
 
 		"BERRY_BUSH":
 			var bush_mat: StandardMaterial3D = mf.make_mat(Color(0.22, 0.50, 0.20), 0.88)

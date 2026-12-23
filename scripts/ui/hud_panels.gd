@@ -381,7 +381,7 @@ static func build_top_bar(hud: Control) -> void:
 	resource_strip.mouse_filter = Control.MOUSE_FILTER_STOP
 	strips.add_child(resource_strip)
 	var resource_row := HBoxContainer.new()
-	resource_row.add_theme_constant_override("separation", 16)
+	resource_row.add_theme_constant_override("separation", 9)
 	resource_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resource_strip.add_child(resource_row)
 	var status_strip := PanelContainer.new()
@@ -1567,7 +1567,7 @@ static func update_top_bar(hud: Control) -> void:
 	if hud._tribe_nav_links.has("PERKS"):
 		(hud._tribe_nav_links["PERKS"] as Button).text = ("Perks (+%d)" % sp) if sp > 0 else "Perks"
 	for key in hud._resource_values:
-		var val_text := str(int(res[key]))
+		var val_text := str(int(res.get(key, 0.0)))
 		(hud._resource_values[key] as Label).text = val_text
 		if hud._popover_resource_values.has(key):
 			(hud._popover_resource_values[key] as Label).text = val_text

@@ -27,6 +27,16 @@ const CLASSES := {
 		"respawn_hours": 36.0, "label": "Stone", "verb": "Mined", "color": Color(0.78, 0.78, 0.82),
 		"impact": "ROCK", "cue": "stone_mine", "hand": false,
 	},
+	"FLINT": {
+		"node_type": "PLAYER_FLINT", "model": "FLINT", "strength": 9, "resource": "flint", "yield": 3.0,
+		"respawn_hours": 72.0, "label": "Flint", "verb": "Chipped", "color": Color(0.65, 0.85, 1.0),
+		"impact": "ROCK", "cue": "stone_mine", "hand": false,
+	},
+	"FIBER": {
+		"node_type": "FIBER", "strength": 1, "resource": "fiber", "yield": 4.0, "respawn_hours": 24.0,
+		"label": "Fiber", "verb": "Gathered", "color": Color(0.85, 0.89, 0.51), "cue": "wood_chop", "hand": true,
+		"name": "wild flax", "place_min": 6.0, "place_max": 18.0, "spacing": 2.5,
+	},
 	# Loose starter materials: walkable, picked up whole by hand, and back after their respawn hours.
 	"LOOSE_STICKS": {
 		"node_type": "LOOSE_STICKS", "strength": 1, "resource": "wood", "yield": 4.0, "respawn_hours": 36.0,
@@ -70,6 +80,13 @@ const NODES := [
 	{"id": "pn:20", "class": "FLINT_NODULE", "site": "home_ridge_main_04"},
 	{"id": "pn:21", "class": "TREE", "site": "home_badlands_main_04"},
 	{"id": "pn:22", "class": "FLINT_NODULE", "site": "home_badlands_main_04"},
+	{"id": "pn:23", "class": "FLINT"},
+	{"id": "pn:24", "class": "FIBER"},
+	{"id": "pn:25", "class": "FIBER"},
+	{"id": "pn:26", "class": "FIBER"},
+	{"id": "pn:27", "class": "FLINT", "site": "home_ridge_main_04"},
+	{"id": "pn:28", "class": "FIBER", "site": "home_forest_main_04"},
+	{"id": "pn:29", "class": "FIBER", "site": "home_shore_main_01"},
 ]
 const PLACE_MIN := 12.0
 const PLACE_MAX := 20.0
@@ -293,7 +310,7 @@ static func strike_contact(node: Node3D, from: Vector3, to: Vector3) -> Vector3:
 				base + Vector3.UP * TRUNK_BOTTOM, base + Vector3.UP * TRUNK_TOP)
 			if nearest[0].distance_to(nearest[1]) <= TRUNK_RADIUS + BLADE_PAD:
 				return nearest[0]
-		"STONE":
+		"STONE", "FLINT":
 			var center := base + Vector3.UP * ROCK_CENTER_Y
 			var point := Geometry3D.get_closest_point_to_segment(center, from, to)
 			if point.distance_to(center) <= ROCK_RADIUS + BLADE_PAD:
@@ -306,7 +323,7 @@ static func aim_point(node: Node3D) -> Vector3:
 	match str(node.get_meta("player_node_class", "")):
 		"TREE":
 			return node.global_position + Vector3.UP * 1.2
-		"STONE":
+		"STONE", "FLINT":
 			return node.global_position + Vector3.UP * ROCK_CENTER_Y
 	return node.global_position + Vector3.UP * 0.15
 
@@ -338,7 +355,8 @@ static func build_node(id: String, model: Node3D, at: Vector3, yaw: float) -> No
 	if is_hand_class(cls):
 		remains = Node3D.new()
 	else:
-		_add_worked_mark(model, cls)
+		if cls != "FLINT":
+			_add_worked_mark(model, cls)
 		_add_wear_marks(holder, model, cls, yaw)
 		# A standing node blocks the Chieftain like the seeded nodes do. A felled one is walkable.
 		var body := SolidProps.node_body(str(data["model"]))
@@ -473,6 +491,34 @@ static func _build_pickup(cls: String, pick: int) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = pick
 	match cls:
+		"FIBER":
+			var leaf := StandardMaterial3D.new()
+			leaf.albedo_color = Color("849c42")
+			var bloom := StandardMaterial3D.new()
+			bloom.albedo_color = Color("a8bcff")
+			var flower := SphereMesh.new()
+			flower.radius = 0.075
+			flower.height = 0.065
+			flower.radial_segments = 6
+			flower.rings = 3
+			flower.material = bloom
+			for i in 11:
+				var stalk := MeshInstance3D.new()
+				var blade := CylinderMesh.new()
+				blade.radial_segments = 5
+				blade.top_radius = 0.008
+				blade.bottom_radius = 0.045
+				blade.height = rng.randf_range(0.55, 0.94)
+				blade.material = leaf
+				stalk.mesh = blade
+				stalk.rotation = Vector3(0.12 + i * 0.065, i * 2.4, 0)
+				stalk.position = stalk.basis.y * blade.height * 0.5
+				root.add_child(stalk)
+				if i < 6:
+					var bud := MeshInstance3D.new()
+					bud.mesh = flower
+					bud.position.y = blade.height * 0.5
+					stalk.add_child(bud)
 		"LOOSE_STICKS":
 			var bark := StandardMaterial3D.new()
 			bark.albedo_color = Color(0.42, 0.29, 0.17)
@@ -585,10 +631,10 @@ static func sync_visual(node: Node3D, state, animate: bool = false, away: Vector
 		if regrow and not felled and live:
 			_grow_in(node, pivot)
 		return
-	var rock_scale := lerpf(ROCK_MIN_SCALE, 1.0, float(left) / float(maxi(1, full))) if cls == "STONE" else 1.0
+	var rock_scale := lerpf(ROCK_MIN_SCALE, 1.0, float(left) / float(maxi(1, full))) if cls in ["STONE", "FLINT"] else 1.0
 	node.set_meta("wear_scale", rock_scale)
 	SolidProps.set_body_standing(SolidProps.body_of(node), not felled)
-	if visual != null and cls == "STONE":
+	if visual != null and cls in ["STONE", "FLINT"]:
 		visual.scale = Vector3.ONE * rock_scale
 	_sync_wear_marks(node, visual, cls, full, left)
 	if not felled:

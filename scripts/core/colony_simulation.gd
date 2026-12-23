@@ -856,6 +856,7 @@ func _work_gatherer(state: Node, c: Dictionary, m: RefCounted, dt: float, lin: D
 		elif ntype == "STONE":
 			res_out = "stone"
 		if res_out == "food":
+			state.add_resource(fid, "fiber", 1.0)
 			if has_building(fid, "FORAGER_LODGE", true):
 				amt *= 1.25 * PerkSystem.get_lodge_crop_yield_mult(fdata)
 			if Data.patron_of(fdata) == Data.PatronGod.GAIA_MAR:

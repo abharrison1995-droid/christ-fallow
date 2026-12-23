@@ -564,6 +564,8 @@ static func _run_gatherer_work(u, camp: Vector3, delta: float) -> void:
 			res_out = "stone"
 		var base_yield := 5.0
 		if res_out == "food":
+			# Wild gathering also supplies cordage. Crops and fishing use separate work paths.
+			GameState.add_resource(u.faction_id, "fiber", 1.0)
 			base_yield = _food_gather_yield(u.faction_id, faction_dict, base_yield)
 		if (res_out == "stone" or res_out == "flint") and Data.patron_of(GameState.factions[u.faction_id]) == GameData.PatronGod.KRAG_UL:
 			base_yield *= 1.20

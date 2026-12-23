@@ -427,7 +427,7 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 		base_l_rot += Vector3(45, -9, 0)
 	var working := (_action_name == "WORK" and _action_timer > 0.0)
 	if _spear_mount != null:
-		_spear_mount.visible = not unarmed and not working and not javelin_held and _action_name not in ["PEBBLE", Combat.JAVELIN_CAST]
+		_spear_mount.visible = not unarmed and not working and not javelin_held and _action_name not in ["PEBBLE", "WORK_FORAGE", "PICK_UP_BUNDLE", Combat.JAVELIN_CAST]
 	if _tool_mount != null:
 		_tool_mount.visible = working and not javelin_held
 
@@ -441,6 +441,18 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 	if _action_timer > 0.0:
 		var t: float = clampf(1.0 - _action_timer / _action_duration, 0.0, 1.0)
 		match _action_name:
+			"WORK_CHOP", "WORK_MINE":
+				# Follow through after contact. The physical weapon owns the strike.
+				var arc := sin(t * PI)
+				var chop := _action_name == "WORK_CHOP"
+				r_pos_add = (Vector3(-0.16, 0.025, -0.10) if chop else Vector3(-0.04, -0.08, -0.16)) * arc
+				r_rot_add = (Vector3(6, 34, 19) if chop else Vector3(-30, 4, 6)) * arc
+			"WORK_FORAGE", "PICK_UP_BUNDLE":
+				var reach := sin(t * PI)
+				var pluck := _action_name == "WORK_FORAGE"
+				r_pos_add = Vector3(-0.12, -0.045 if pluck else -0.11, -0.21) * reach
+				r_rot_add = Vector3(-18, 12, 32 if pluck else -24) * reach
+				l_pos_add = Vector3(0.08, 0.03, -0.14) * reach if pluck else Vector3.ZERO
 			"HEAVY_SMASH":
 				if t < 0.22:
 					var k := _ease_out(t / 0.22)

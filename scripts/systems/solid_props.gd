@@ -33,7 +33,7 @@ const NODE_BODIES := {
 }
 ## Ground radius a building footprint must keep from each kind of resource node.
 const NODE_PLACEMENT_RADIUS := {
-	"TREE": 0.7, "STONE": 1.4, "FLINT": 0.9, "BERRY_BUSH": 1.0, "PLAYER_TREE": 0.7, "PLAYER_STONE": 1.4,
+	"TREE": 0.7, "STONE": 1.4, "FLINT": 0.9, "BERRY_BUSH": 1.0, "PLAYER_TREE": 0.7, "PLAYER_STONE": 1.4, "PLAYER_FLINT": 0.9,
 	"SIGNATURE_DEPOSIT": 1.6, "SEASONAL_DEPOSIT": 1.6,
 }
 

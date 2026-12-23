@@ -204,8 +204,13 @@ func _check_player_node_walls() -> void:
 func _check_walkers() -> void:
 	var props: SolidProps = _state.world_node.solid_props()
 	var seeded := SolidProps._node_flat.size() / SolidProps.RECORD_STRIDE
-	_check(not SolidProps._dressing_cells.is_empty() and seeded > 100 and SolidProps._live_nodes.size() == 10,
-		"The walker grid holds the dressing, %d seeded nodes and all ten player trees and rocks" % seeded)
+	var solid_count := 0
+	for spec: Dictionary in PlayerGathering.NODES:
+		if not PlayerGathering.is_hand_id(spec.id):
+			solid_count += 1
+	_check(not SolidProps._dressing_cells.is_empty() and seeded > 100 and SolidProps._live_nodes.size() == solid_count
+		and PlayerGathering.blocks_movement(_state.world_node.player_node("pn:23")),
+		"The walker grid holds the dressing, %d seeded nodes and all %d player trees, boulders and flint veins" % [seeded, solid_count])
 	var trunk := _find_open_record(props, SolidProps.CYLINDER, true)
 	if _check(not trunk.is_empty(), "Found a dressing tree with open ground on both sides"):
 		var at: Vector3 = trunk["at"]
@@ -585,7 +590,7 @@ func _resource_near(point: Vector3, reach: float, ignore: Array = []) -> bool:
 	for child: Node in _state.resources_container.get_children():
 		if child in ignore or not child is Node3D:
 			continue
-		if str(child.get_meta("node_type", "")) in ["TREE", "STONE", "FLINT", "BERRY_BUSH", "PLAYER_TREE", "PLAYER_STONE"] \
+		if str(child.get_meta("node_type", "")) in ["TREE", "STONE", "FLINT", "BERRY_BUSH", "PLAYER_TREE", "PLAYER_STONE", "PLAYER_FLINT"] \
 				and Vector2((child as Node3D).global_position.x - point.x, (child as Node3D).global_position.z - point.z).length() < reach:
 			return true
 	return false

@@ -1,7 +1,7 @@
 extends RefCounted
 ## O14A Daily Tribal Report & source-tagged resource provenance ledger (also feeds O15B % tribute).
 
-const TRACKED_RESOURCES := ["food", "wood", "stone", "flint", "hide", "bone", "faith"]
+const TRACKED_RESOURCES = preload("res://scripts/core/game_data.gd").ALL_RESOURCE_KEYS
 const PROVENANCE_PRODUCTION := "PRODUCTION"
 const PROVENANCE_CONSUMPTION := "CONSUMPTION"
 const PROVENANCE_TRIBUTE := "TRIBUTE"

@@ -25,6 +25,12 @@ func _check(ok: bool, title: String) -> bool:
 
 
 func _run() -> void:
+	var roster := Data.active_resource_keys()
+	roster.erase("faith")
+	_check(roster == ["food", "wood", "stone", "flint", "hide", "bone", "fiber", "obsidian"], "Eight core materials in HUD order")
+	_check(Data.CRAFT_RECIPES.hide_tunic.costs.fiber > 0 and Data.CRAFT_RECIPES.bows.costs.fiber > 0
+		and Data.BUILDINGS.SLEEPING_HUT.costs.fiber > 0 and Data.CRAFT_RECIPES.obsidian_knives.costs.obsidian > 0,
+		"Cloth, bowstrings and roofing consume Fiber and late blades require Obsidian")
 	var scratch := OS.get_environment("CHRIST_FALLOW_QA_APPDATA").replace("\\", "/").rstrip("/")
 	if not _check(not scratch.is_empty() and OS.get_user_data_dir().replace("\\", "/").begins_with(scratch + "/"),
 			"Use isolated campaign data"):
@@ -100,7 +106,7 @@ func _verify_samples() -> void:
 	_state.player_controller._harvest_cd = 0.0
 	_tap(KEY_E)
 	_check(stock["heartwood"] == 2.0, "The regional sample pays once")
-	_tap(KEY_C)
+	_tap(KEY_TAB)
 	var colony: Control = _state.hud_controller._drawer_views["COLONY"]
 	colony.select_section("Crafting")
 	var shows_stock := colony.find_children("*", "Label", true, false).any(func(label: Label):
@@ -119,6 +125,15 @@ func _verify_samples() -> void:
 	invalid = raw.duplicate(true)
 	invalid["factions"]["0"]["resources"]["heartwood"] = -2.0
 	_check(CampaignSave.unpack(invalid).is_empty(), "Negative regional stock is rejected")
+	for material in ["fiber", "obsidian"]:
+		for value in [-1, "2", null]:
+			invalid = raw.duplicate(true)
+			invalid["factions"]["0"]["resources"][material] = value
+			_check(CampaignSave.unpack(invalid).is_empty(), "Reject invalid " + material)
+		raw["factions"]["0"]["resources"].erase(material)
+	var legacy: Dictionary = CampaignSave.unpack(raw.duplicate(true))
+	_check(not legacy.is_empty() and legacy.factions[0].resources.fiber == 0 and legacy.factions[0].resources.obsidian == 0,
+		"Absent Fiber and Obsidian default to zero")
 	raw.erase("signature_samples")
 	raw["factions"]["0"]["resources"].erase("heartwood")
 	_check(not CampaignSave.unpack(raw).is_empty(), "Earlier Crown Ridges v5 saves read without regional fields")

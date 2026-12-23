@@ -131,15 +131,12 @@ static func strike_player_node(p, node: Node3D, point: Vector3) -> void:
 	if GameState.is_exhausted and p._harvest_warn_cd <= 0.0:
 		p._harvest_warn_cd = 30.0
 		GameState.push_log(load("res://scripts/core/daily_cycle.gd").exhaustion_message("harvest"), "warning")
-	if result.get("granted") == true:
-		credit_solo_harvest(p)
-		var label := "+%d %s" % [int(result["amount"]), str(data["label"])]
-		CombatVFX.spawn_damage_popup(leader_unit, label, data["color"], 0.95)
-		GameState.push_log("%s %s." % [str(data["verb"]), label], "info")
+	var action := "WORK_CHOP" if result.node_class == "TREE" else "WORK_MINE"
+	leader_unit.play_attack_animation(action, 0.42)
+	if p.is_first_person and is_instance_valid(p._fp_viewmodel):
+		p._fp_viewmodel.trigger_action(action, 0.42)
 	if result.get("felled") == true:
 		GameState.push_log("The tree comes down." if result.get("node_class") == "TREE" else "The rock breaks apart.", "success")
-	if result.get("granted") == true:
-		p._notify_tutorial_progress()
 
 
 ## A granted yield counts toward the first guide step and the early solo-gathering XP, by swing or by hand.

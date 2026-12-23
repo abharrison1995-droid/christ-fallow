@@ -60,6 +60,7 @@ func _run() -> void:
 	await _check_fist_tree()
 	await _check_season_persistence()
 	await _check_spear_rock()
+	await _check_flax_and_flint()
 	await _check_gates()
 	await _check_respawn()
 	await _check_npc_claims()
@@ -139,11 +140,11 @@ func _check_layer() -> void:
 		if node != null and _flat(node.global_position, _state.valley_layout.at(site["at"])) <= 20.1 \
 				and _flat(node.global_position, camp) > 200.0 and _state.world_node.roadside_gathering_clear(node.global_position, 2.5):
 			route_nodes += 1
-	_check(route_nodes == 16, "Sixteen player nodes stand at eight resource sites along the four roads from camp")
-	_check(ids.size() == 23 and _node("pn:0").get_meta("node_type") == "PLAYER_TREE"
+	_check(route_nodes == 19, "Nineteen player nodes stand at eight resource sites along the four roads from camp")
+	_check(ids.size() == 30 and _node("pn:0").get_meta("node_type") == "PLAYER_TREE"
 		and _node("pn:1").get_meta("node_type") == "PLAYER_STONE" and _node("pn:2").get_meta("node_type") == "LOOSE_STICKS"
 		and _node("pn:4").get_meta("node_type") == "LOOSE_STONES" and _node("pn:6").get_meta("node_type") == "FLINT_NODULE",
-		"Camp 0 has one player tree, one player rock and five loose pickups")
+		"Original camp ids retained alongside the new flax and flint")
 	var near := true
 	for id in ["pn:0", "pn:1"]:
 		var flat := _flat(_node(id).global_position, camp)
@@ -403,12 +404,16 @@ func _check_fist_tree() -> void:
 		var before := PlayerGathering.hits_left(_state, "pn:0")
 		await _swing_at(tree, 1.0)
 		shaved = shaved and PlayerGathering.hits_left(_state, "pn:0") == before - 1
+	_check(_state.harvest_pieces.pieces.size() == 3 and _stock("wood") == wood
+		and _state.tutorial_harvest_count == count, "Loose logs do not pay stock or milestones")
+	await _hold_interact()
 	_check(shaved, "Each real punch at the tree removes exactly one strike, one credit per stroke")
 	_check(PlayerGathering.hits_left(_state, "pn:0") == 1 and is_equal_approx(_stock("wood") - wood, 15.0)
 		and _state.tutorial_harvest_count == count + 3, "Eleven punches pay three yields of wood and three tutorial credits")
 	_check((tree.get_node("Pivot/Visual/ChopNotch") as Node3D).visible, "The chop notch shows in the worked trunk")
 	var hour := PlayerGathering.absolute_hour(_state)
 	await _swing_at(tree, 1.0)
+	_key(KEY_E)
 	var entry: Dictionary = _state.player_resource_nodes.get("pn:0", {})
 	_check(entry.get("hits_left", -1) == 0 and is_equal_approx(_stock("wood") - wood, 20.0)
 		and absf(float(entry.get("respawn_at_hour", 0.0)) - (hour + 36.0)) < 0.1 and _log_has("The tree comes down."),
@@ -471,14 +476,54 @@ func _check_spear_rock() -> void:
 		shrank = shrank and scale < last_scale
 		staged = staged and _visible_chips(rock) == swing + 1
 		last_scale = scale
+	_shoo_ferals(_leader.global_position)
+	var target: Dictionary = _pc.PlayerInteraction.get_active_interact_target(_pc)
+	_check(str(target.get("id", "")).begins_with("piece:"), "The nearest stone owns Interact: " + str(target.get("verb")))
+	await _hold_interact()
+	if _stock("stone") != stone + 20:
+		print("Stone delta=", _stock("stone") - stone, " unclaimed=", _state.harvest_pieces.snapshot(), " leader=", _leader.global_position)
 	_check(PlayerGathering.hits_left(_state, "pn:1") == 3 and is_equal_approx(_stock("stone") - stone, 20.0) and shrank,
 		"Four spear swings each pay five stone and visibly wear the rock down")
 	_check(staged, "Each yield drops one more stone chip at the rock's foot")
 	await _swing_at(rock, 1.45)
+	_key(KEY_E)
 	_check(PlayerGathering.is_felled(_state, "pn:1") and is_equal_approx(_stock("stone") - stone, 25.0)
 		and (rock.get_node("Remains") as Node3D).visible and not (rock.get_node("Pivot") as Node3D).visible
 		and _visible_chips(rock) == 0 and not PlayerGathering.blocks_movement(rock)
 		and _log_has("The rock breaks apart."), "The fifth swing breaks the rock into walkable rubble for 25 stone in all")
+
+
+func _check_flax_and_flint() -> void:
+	_reset_nodes()
+	var plant := _node("pn:24")
+	_place(_leader, plant.global_position)
+	var fiber := _stock("fiber")
+	_pc._harvest_cd = 0.0
+	_key(KEY_E)
+	_check(_stock("fiber") == fiber + 4 and PlayerGathering.is_felled(_state, "pn:24"), "Interact harvests flax once")
+	var vein := _node("pn:23")
+	var flint := _stock("flint")
+	for i in 3:
+		await _swing_at(vein, 1.45)
+	_check(_state.harvest_pieces.pieces.size() == 3 and _stock("flint") == flint
+		and PlayerGathering.is_felled(_state, "pn:23"), "Three physical strokes release three flint pieces without credit")
+	_key(KEY_E)
+	await _steps(23)
+	_check(_stock("flint") == flint + 3 and _state.harvest_pieces.pieces.size() == 2, "Tap takes one and release cancels sweep")
+	await _hold_interact()
+	_check(_stock("flint") == flint + 9 and _state.harvest_pieces.pieces.is_empty(), "Hold sweeps remaining nearby flint")
+	_reset_nodes()
+
+
+func _hold_interact() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_E
+	event.physical_keycode = KEY_E
+	event.pressed = true
+	root.push_input(event, true)
+	await _steps(23)
+	event.pressed = false
+	root.push_input(event, true)
 
 
 func _check_gates() -> void:
@@ -503,7 +548,7 @@ func _check_gates() -> void:
 	var first: Dictionary = _state.harvest_player_node("pn:0", _leader, "UNARMED")
 	var second: Dictionary = _state.harvest_player_node("pn:0", helper, "STONE_SPEAR")
 	_check(first.get("ok") == true and first.get("felled") == true and first.get("granted") == true
-		and second.get("ok") == false and second.get("reason") == "felled" and is_equal_approx(_stock("wood") - wood, 5.0),
+		and second.get("ok") == false and second.get("reason") == "felled" and _stock("wood") == wood and _state.harvest_pieces.pieces.size() == 1,
 		"Two harvesters claiming the last yield in one frame: exactly one is paid")
 	_despawn(helper)
 	_check(_state.harvest_player_node("pn:999", _leader, "UNARMED").get("ok") == false
@@ -608,11 +653,13 @@ func _check_saves() -> void:
 		"Interact collects roadside flint and starts its 72-hour respawn")
 	var tree_at: Vector3 = _node("pn:0").global_position
 	var saved: Dictionary = _state.player_resource_nodes.duplicate(true)
+	_state.harvest_pieces.drop(_state, "wood", 2.5, flint_at, _leader.global_position)
 	_check(_state.save_game(SLOT), "Save a v5 snapshot with a worked tree, a broken rock and a picked-up pile")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SLOT))
 	_check(raw.has("player_resource_nodes") and not Save.unpack(raw.duplicate(true)).is_empty(), "The save carries player_resource_nodes and validates")
 	var legacy := raw.duplicate(true)
 	legacy.erase("player_resource_nodes")
+	legacy.erase("harvest_pieces")
 	_check(not Save.unpack(legacy.duplicate(true)).is_empty(), "A v5 file without the key still loads")
 	for broken: Variant in [{"pn:5": {"hits_left": 2, "respawn_at_hour": 0.0}}, {"pn:0": {"hits_left": -3, "respawn_at_hour": 0.0}}, [],
 			{"pn:999": {"hits_left": 0, "respawn_at_hour": 0.0}}]:
@@ -621,6 +668,8 @@ func _check_saves() -> void:
 		_check(Save.unpack(bad).is_empty(), "A malformed player_resource_nodes block refuses the file: %s" % JSON.stringify(broken))
 	_state.player_resource_nodes.clear()
 	var warm: bool = _state.load_game(SLOT)
+	_check(warm and _state.harvest_pieces.pieces.size() == 1 and _state.harvest_pieces.pieces[0].amount == 2.5,
+		"Warm reload replaces loose stock without duplication")
 	_check(warm and _same_nodes(saved) and _near(_node("pn:0").global_position, tree_at, 0.01) and _shows_saved_state(),
 		"Warm load restores the worked tree, the broken rock, the picked pile and their places")
 	if not warm or not _same_nodes(saved):
@@ -738,7 +787,7 @@ func _swing_at(node: Node3D, distance: float, yaw: float = 0.0, resweep: bool = 
 	var combat: RefCounted = _pc._chieftain_combat
 	if combat.solid != null:
 		combat.solid.reset_aim()
-	_pc.fp_pitch = -25.0 if id == "pn:1" else -8.0
+	_pc.fp_pitch = -25.0 if id in ["pn:1", "pn:23"] else -8.0
 	_pc._update_camera(0.0)
 	Stroke.arm(self, true)
 	Stroke.thrust_key(self, true)
@@ -788,6 +837,7 @@ func _shows_saved_state() -> bool:
 
 
 func _reset_nodes() -> void:
+	_state.harvest_pieces.clear()
 	_state.player_resource_nodes.clear()
 	for spec: Dictionary in PlayerGathering.NODES:
 		_state.world_node.sync_player_node(str(spec["id"]))

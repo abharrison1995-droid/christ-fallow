@@ -33,6 +33,8 @@ const RESOURCE_WEIGHTS := {
 	"flint": 1.5,
 	"bone": 2.0,
 	"obsidian": 8.0,
+	# Campaign cordage adds no combat power. Preserve the existing kit and random-fill budgets.
+	"fiber": 0.0,
 }
 
 ## Class base cost at level 1, rank 0, before gear (GameData.WarriorClass keys).

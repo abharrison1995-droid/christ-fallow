@@ -16,6 +16,11 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out-dir="):
 			out_dir = arg.trim_prefix("--out-dir=")
+	if _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK, "Set the gate review output"):
+		await _capture_gate(out_dir)
+		root.remove_child(_stage)
+		_stage.queue_free()
+		await process_frame
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -37,10 +42,12 @@ func _run() -> void:
 		await _check_rotations(gate)
 		await _walk_unit_through_gate(gate)
 		await _check_damage_and_restore(gate)
-	main.free()
+	while _state.is_pipeline_warmup_pending():
+		await process_frame
+	_state.end_campaign()
+	root.remove_child(main)
+	main.queue_free()
 	await process_frame
-	if _check(out_dir.is_absolute_path() and DirAccess.make_dir_recursive_absolute(out_dir) == OK, "Set the gate review output"):
-		await _capture_gate(out_dir)
 	if _issues.is_empty():
 		print("STANDING STONE GATE VERIFICATION PASSED")
 	quit(0 if _issues.is_empty() else 1)

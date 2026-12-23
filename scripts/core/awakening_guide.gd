@@ -199,10 +199,10 @@ static func get_objective_target(state) -> Dictionary:
 				result["has_position"] = true
 			var interact_key: String = preferences.keybind_text("interact")
 			if result["gather_mode"] == "swing":
-				result["hint"] = "Swing [RMB] at the blazed tree or chalk-marked rock (%d/%d). Fists work; a club or spear is faster." % [
-					gathered, HARVEST_GOAL]
+				result["hint"] = "Swing [RMB] at marked trees or rocks. Tap [%s] for one piece or hold for all (%d/%d)." % [
+					interact_key, gathered, HARVEST_GOAL]
 			else:
-				result["hint"] = "Pick up loose sticks, stones or berries with [%s] (%d/%d), or swing [RMB] at the blazed tree." % [
+				result["hint"] = "Gather sticks, stones, flax or berries with [%s] (%d/%d). Hold to collect broken pieces." % [
 					interact_key, gathered, HARVEST_GOAL]
 		2:
 			result["position"] = _find_clear_build_spot(state, camp_pos, "CAMPFIRE")

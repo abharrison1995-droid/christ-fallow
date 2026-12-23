@@ -174,7 +174,7 @@ Every script in [scripts/tools](../scripts/tools/), by how it is used. Names dro
 
 | Area | Scripts |
 |---|---|
-| Gathering and scenery | `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate`, `verify_world_economy` |
+| Gathering and scenery | `verify_q5a` (campaign captures, six HUD sizes, cap and gamepad X), `verify_player_gathering`, `verify_solid_props`, `verify_standing_gate`, `verify_world_economy` |
 | Chieftain and combat | `verify_combat_mobility`, `verify_boss_mechanics`, `verify_chieftain_combat`, `verify_downed_combat`, `verify_tactical_combat`, `verify_combat_feedback`, `verify_combat_wounds`, `verify_npc_melee`, `verify_projectile_impacts`, `verify_first_person_pov`, `verify_equipment_system`, `verify_arena_trials` |
 | Caves | `verify_opening_cavern`, `verify_cave_expedition`, `verify_cave_threshold`, `verify_shrine_encounter`, `verify_cave_persistence` |
 | Campaign, saves and UI | `verify_campaign_save`, `verify_campaign_ui`, `verify_custom_battles`, `verify_opening_tutorial` (valley start), `verify_perks_leveling`, `verify_overhaul_progression`, `verify_colony_upkeep`, `verify_diplomacy_leaders`, `verify_audio_system`, `verify_map_fog`, `verify_warband_rally` |

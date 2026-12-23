@@ -34,7 +34,7 @@ const LEADER_SPRINT_MULT := 1.38
 ## restores everything. QA runs can turn it on with the `--faith-enabled` user argument.
 static var FAITH_ENABLED := false
 ## Every stockpile resource, Faith included, in display order.
-const ALL_RESOURCE_KEYS := ["food", "wood", "stone", "flint", "hide", "bone", "faith"]
+const ALL_RESOURCE_KEYS := ["food", "wood", "stone", "flint", "hide", "bone", "fiber", "obsidian", "faith"]
 
 
 func _init() -> void:
@@ -1834,19 +1834,19 @@ const CRAFT_RECIPES := {
 		"weapon_bench": true, "craft_time": 6.5, "weapon_id": "DINO_TOOTH_JAVELIN", "min_tier": 3,
 	},
 	"leaf_slings": {
-		"name": "Leaf Sling", "costs": {"wood": 1, "stone": 2},
+		"name": "Leaf Sling", "costs": {"fiber": 1, "wood": 1, "stone": 2},
 		"weapon_bench": true, "craft_time": 3.5, "weapon_id": "LEAF_SLING", "min_tier": 1,
 	},
 	"slings": {
 		"name": "Hide Sling",
-		"costs": {"hide": 2, "stone": 3, "wood": 1},
+		"costs": {"fiber": 1, "hide": 2, "stone": 3, "wood": 1},
 		"weapon_bench": true,
 		"craft_time": 2.8,
 		"weapon_id": "RAWHIDE_SLING",
 		"min_tier": 1,
 	},
 	"reinforced_slings": {
-		"name": "Reinforced Hide Sling", "costs": {"hide": 4, "stone": 3, "bone": 3, "wood": 1},
+		"name": "Reinforced Hide Sling", "costs": {"fiber": 2, "hide": 4, "stone": 3, "bone": 3, "wood": 1},
 		"weapon_bench": true, "craft_time": 6.5, "weapon_id": "REINFORCED_SLING", "min_tier": 3,
 	},
 	"wood_shields": {
@@ -1899,7 +1899,7 @@ const CRAFT_RECIPES := {
 	},
 	"bows": {
 		"name": "Hunting Bow",
-		"costs": {"wood": 5, "hide": 2, "flint": 1},
+		"costs": {"fiber": 2, "wood": 5, "hide": 2, "flint": 1},
 		"craft_time": 4.5,
 		"weapon_id": "HUNTING_BOW",
 		"min_tier": 1,
@@ -1913,7 +1913,7 @@ const CRAFT_RECIPES := {
 	},
 	"hide_tunic": {
 		"name": "Cured Hide Tunic",
-		"costs": {"hide": 3, "wood": 1},
+		"costs": {"fiber": 2, "hide": 3, "wood": 1},
 		"craft_time": 3.5,
 		"armor_id": "HIDE_TUNIC",
 		"min_tier": 1,
@@ -1949,7 +1949,7 @@ const BUILDINGS := {
 	"SLEEPING_HUT": {
 		"name": "Sleeping Hut",
 		"desc": "Houses 4 colonists. Paired men and women reproduce here at night when food is plentiful.",
-		"costs": {"wood": 14, "hide": 4},
+		"costs": {"fiber": 3, "wood": 14, "hide": 4},
 		"build_time": 7.0,
 		"max_hp": 240.0,
 		"housing": 4,
@@ -1958,7 +1958,7 @@ const BUILDINGS := {
 	"FORAGER_LODGE": {
 		"name": "Forager & Hunter Lodge",
 		"desc": "Increases local Food, Hide, and Bone gathering yields by +25%.",
-		"costs": {"wood": 16, "stone": 6},
+		"costs": {"fiber": 2, "wood": 16, "stone": 6},
 		"build_time": 8.0,
 		"max_hp": 260.0,
 		"housing": 0,

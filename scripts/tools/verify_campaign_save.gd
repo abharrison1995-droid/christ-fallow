@@ -137,6 +137,9 @@ func _run() -> void:
 		"pn:6": {"hits_left": 0, "respawn_at_hour": hour_now + 60.0},
 	}
 	_state.player_resource_nodes = worn_nodes.duplicate(true)
+	var landing: Vector3 = _state.get_faction_leader(0).global_position
+	_state.harvest_pieces.drop(_state, "flint", 1.5, landing, landing)
+	_state.factions[0].resources.fiber = 7.0
 	if not _state.save_game(path):
 		push_error("Could not write the v5 fixture.")
 		quit(1)
@@ -158,6 +161,8 @@ func _run() -> void:
 	_state.conquest_triggered.connect(func(_faction: int): events.append("conquest"), CONNECT_ONE_SHOT)
 	_check(_state.load_game(path), "Cold load v5")
 	await process_frame
+	_check(_state.harvest_pieces.pieces.size() == 1 and _state.harvest_pieces.pieces[0].amount == 1.5
+		and _state.factions[0].resources.fiber == 7.0, "Cold load restores fractional loose flint and Fiber")
 	_check(_same_player_nodes(worn_nodes), "Cold load keeps the worn player tree and the picked-up pn:5 and pn:6 pickups")
 	_verify_phase_six_restore(winter_homes, "Cold")
 	var loaded_player: Node = _state.get_faction_leader(0)
@@ -942,6 +947,13 @@ func _check_version_gate(current: Dictionary) -> void:
 		_check(_state.save_game(gate) and FileAccess.get_file_as_string(old_copy) == old_text,
 			"Explicit save keeps a named copy of the retired layout")
 		DirAccess.remove_absolute(old_copy)
+	for invalid in [null, {}, [42], [{"resource": "faith", "amount": 1, "pos": [0, 1, 2]}],
+			[{"resource": "wood", "amount": -1, "pos": [0, 0, 0]}],
+			[{"resource": "stone", "amount": 2, "pos": [0, "bad", 0]}]]:
+		var broken := current.duplicate(true)
+		broken["harvest_pieces"] = invalid
+		_write(gate, JSON.stringify(broken))
+		_check(not _state.load_game(gate), "Reject malformed loose material before changing live state")
 	for bad: Dictionary in [{"pn:999": {"hits_left": 0, "respawn_at_hour": 0.0}}, {"pn:5": {"hits_left": 2, "respawn_at_hour": 0.0}}]:
 		var broken := current.duplicate(true)
 		broken["player_resource_nodes"] = bad

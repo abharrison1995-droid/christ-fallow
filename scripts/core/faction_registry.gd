@@ -187,6 +187,7 @@ func create_emergent_faction(state: Node, camp_pos: Vector3, lineage: int = -1, 
 			"flint": 18.0,
 			"hide": 14.0,
 			"bone": 8.0,
+			"fiber": 6.0, "obsidian": 0.0,
 			"faith": 10.0,
 		},
 		"stockpile": {
