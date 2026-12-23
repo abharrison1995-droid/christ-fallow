@@ -1,0 +1,8096 @@
+{
+  "authored": {
+    "barriers": [
+      {
+        "half_width_m": 28,
+        "id": "fallow_river",
+        "kind": "river",
+        "line": [
+          [
+            -920,
+            -3000
+          ],
+          [
+            -770,
+            -2100
+          ],
+          [
+            -660,
+            -1380
+          ],
+          [
+            -410,
+            -750
+          ],
+          [
+            -210,
+            -200
+          ],
+          [
+            -315,
+            580
+          ],
+          [
+            -570,
+            1550
+          ],
+          [
+            -1000,
+            3000
+          ]
+        ],
+        "name": "Fallow River",
+        "shallows_m": 19,
+        "surface_y_m": 45
+      },
+      {
+        "half_width_m": 82,
+        "id": "crown_wall",
+        "kind": "ridge",
+        "line": [
+          [
+            -1150,
+            -1500
+          ],
+          [
+            -560,
+            -1260
+          ],
+          [
+            50,
+            -1390
+          ],
+          [
+            830,
+            -1690
+          ],
+          [
+            1380,
+            -1560
+          ],
+          [
+            1700,
+            -1700
+          ]
+        ],
+        "name": "Crown Escarpment"
+      },
+      {
+        "half_width_m": 73,
+        "id": "splitstone_wall",
+        "kind": "canyon",
+        "line": [
+          [
+            1100,
+            730
+          ],
+          [
+            1270,
+            1060
+          ],
+          [
+            1390,
+            1580
+          ],
+          [
+            1640,
+            1760
+          ]
+        ],
+        "name": "Splitstone Gorge"
+      },
+      {
+        "id": "lake",
+        "kind": "lake",
+        "landmark_anchor": [
+          1980,
+          80
+        ],
+        "name": "Lake Reedwater",
+        "outline": [
+          [
+            2914.60009765625,
+            80
+          ],
+          [
+            2929.85009765625,
+            214.380004882813
+          ],
+          [
+            2915,
+            348.222991943359
+          ],
+          [
+            2872.69995117188,
+            464.101013183594
+          ],
+          [
+            2814.71997070313,
+            555.815002441406
+          ],
+          [
+            2752.15991210938,
+            629.484985351563
+          ],
+          [
+            2688.82006835938,
+            692.752990722656
+          ],
+          [
+            2622.669921875,
+            744.068969726563
+          ],
+          [
+            2552.169921875,
+            773.392028808594
+          ],
+          [
+            2480,
+            773.369995117188
+          ],
+          [
+            2410.3798828125,
+            748.856018066406
+          ],
+          [
+            2343.80004882813,
+            713.971008300781
+          ],
+          [
+            2275.97998046875,
+            678.669006347656
+          ],
+          [
+            2203.6201171875,
+            638.005981445313
+          ],
+          [
+            2131.4599609375,
+            575.460021972656
+          ],
+          [
+            2072.89990234375,
+            478.183990478516
+          ],
+          [
+            2041.86999511719,
+            350.154998779297
+          ],
+          [
+            2042.30004882813,
+            210.748992919922
+          ],
+          [
+            2064.60009765625,
+            79.9999008178711
+          ],
+          [
+            2092.77001953125,
+            -35.6738014221191
+          ],
+          [
+            2116.26000976563,
+            -144.285995483398
+          ],
+          [
+            2136.580078125,
+            -255.899002075195
+          ],
+          [
+            2163.580078125,
+            -369.799011230469
+          ],
+          [
+            2205.7900390625,
+            -473.618988037109
+          ],
+          [
+            2263.82006835938,
+            -554.323974609375
+          ],
+          [
+            2331.94995117188,
+            -609.088989257813
+          ],
+          [
+            2404.57006835938,
+            -644.731994628906
+          ],
+          [
+            2480,
+            -666.630004882813
+          ],
+          [
+            2557.98999023438,
+            -669.267028808594
+          ],
+          [
+            2634.51000976563,
+            -639.185974121094
+          ],
+          [
+            2700.97998046875,
+            -568.406982421875
+          ],
+          [
+            2749.98999023438,
+            -465.097991943359
+          ],
+          [
+            2782.60009765625,
+            -350.153991699219
+          ],
+          [
+            2809.02001953125,
+            -241.815994262695
+          ],
+          [
+            2840.61010742188,
+            -142.35400390625
+          ],
+          [
+            2879.38989257813,
+            -39.3037986755371
+          ]
+        ],
+        "shore": [
+          [
+            2981.07006835938,
+            80
+          ],
+          [
+            2998.64990234375,
+            226.511001586914
+          ],
+          [
+            2981.53002929688,
+            372.43798828125
+          ],
+          [
+            2932.76000976563,
+            498.777008056641
+          ],
+          [
+            2865.90991210938,
+            598.77099609375
+          ],
+          [
+            2793.7900390625,
+            679.091979980469
+          ],
+          [
+            2720.76000976563,
+            748.070007324219
+          ],
+          [
+            2644.48999023438,
+            804.018981933594
+          ],
+          [
+            2563.2099609375,
+            835.989990234375
+          ],
+          [
+            2480,
+            835.966003417969
+          ],
+          [
+            2399.73999023438,
+            809.239013671875
+          ],
+          [
+            2322.9599609375,
+            771.203979492188
+          ],
+          [
+            2244.77001953125,
+            732.716003417969
+          ],
+          [
+            2161.35009765625,
+            688.382019042969
+          ],
+          [
+            2078.14990234375,
+            620.189025878906
+          ],
+          [
+            2010.64001464844,
+            514.130981445313
+          ],
+          [
+            1974.85998535156,
+            374.544006347656
+          ],
+          [
+            1975.35998535156,
+            222.552993774414
+          ],
+          [
+            2001.06994628906,
+            79.9999008178711
+          ],
+          [
+            2033.5400390625,
+            -46.1165008544922
+          ],
+          [
+            2060.6298828125,
+            -164.533996582031
+          ],
+          [
+            2084.06005859375,
+            -286.222991943359
+          ],
+          [
+            2115.18994140625,
+            -410.406005859375
+          ],
+          [
+            2163.85009765625,
+            -523.598022460938
+          ],
+          [
+            2230.76000976563,
+            -611.588989257813
+          ],
+          [
+            2309.31005859375,
+            -671.297973632813
+          ],
+          [
+            2393.03002929688,
+            -710.158996582031
+          ],
+          [
+            2480,
+            -734.033996582031
+          ],
+          [
+            2569.90991210938,
+            -736.909973144531
+          ],
+          [
+            2658.13989257813,
+            -704.112976074219
+          ],
+          [
+            2734.77001953125,
+            -626.943969726563
+          ],
+          [
+            2791.28002929688,
+            -514.307983398438
+          ],
+          [
+            2828.8798828125,
+            -388.988006591797
+          ],
+          [
+            2859.34008789063,
+            -270.868988037109
+          ],
+          [
+            2895.76000976563,
+            -162.427993774414
+          ],
+          [
+            2940.46997070313,
+            -50.0742988586426
+          ]
+        ],
+        "surface_y_m": 45
+      },
+      {
+        "id": "lava_pool",
+        "kind": "lava",
+        "landmark_anchor": [
+          -485,
+          2850
+        ],
+        "name": "Ashmouth Lava Pool",
+        "outline": [
+          [
+            -346.950988769531,
+            2850
+          ],
+          [
+            -342.105010986328,
+            2866.80004882813
+          ],
+          [
+            -346.824005126953,
+            2883.53002929688
+          ],
+          [
+            -360.260009765625,
+            2898.01000976563
+          ],
+          [
+            -378.677001953125,
+            2909.47998046875
+          ],
+          [
+            -398.549011230469,
+            2918.68994140625
+          ],
+          [
+            -418.667999267578,
+            2926.59008789063
+          ],
+          [
+            -439.680999755859,
+            2933.01000976563
+          ],
+          [
+            -462.075988769531,
+            2936.669921875
+          ],
+          [
+            -485,
+            2936.669921875
+          ],
+          [
+            -507.113006591797,
+            2933.61010742188
+          ],
+          [
+            -528.265014648438,
+            2929.25
+          ],
+          [
+            -549.807983398438,
+            2924.830078125
+          ],
+          [
+            -572.7919921875,
+            2919.75
+          ],
+          [
+            -595.711975097656,
+            2911.92993164063
+          ],
+          [
+            -614.314025878906,
+            2899.77001953125
+          ],
+          [
+            -624.171020507813,
+            2883.77001953125
+          ],
+          [
+            -624.033996582031,
+            2866.34008789063
+          ],
+          [
+            -616.950988769531,
+            2850
+          ],
+          [
+            -608.002990722656,
+            2835.5400390625
+          ],
+          [
+            -600.541015625,
+            2821.9599609375
+          ],
+          [
+            -594.085998535156,
+            2808.01000976563
+          ],
+          [
+            -585.508972167969,
+            2793.78002929688
+          ],
+          [
+            -572.101989746094,
+            2780.80004882813
+          ],
+          [
+            -553.668029785156,
+            2770.7099609375
+          ],
+          [
+            -532.026000976563,
+            2763.86010742188
+          ],
+          [
+            -508.960998535156,
+            2759.40991210938
+          ],
+          [
+            -485,
+            2756.669921875
+          ],
+          [
+            -460.227996826172,
+            2756.34008789063
+          ],
+          [
+            -435.920013427734,
+            2760.10009765625
+          ],
+          [
+            -414.808013916016,
+            2768.94995117188
+          ],
+          [
+            -399.239013671875,
+            2781.86010742188
+          ],
+          [
+            -388.880004882813,
+            2796.22998046875
+          ],
+          [
+            -380.486999511719,
+            2809.77001953125
+          ],
+          [
+            -370.454010009766,
+            2822.2099609375
+          ],
+          [
+            -358.135986328125,
+            2835.09008789063
+          ]
+        ]
+      },
+      {
+        "half_width_m": 24,
+        "id": "lava_run",
+        "kind": "lava",
+        "line": [
+          [
+            -485,
+            2850
+          ],
+          [
+            -400,
+            2960
+          ],
+          [
+            -345,
+            3025
+          ]
+        ],
+        "name": "Ashmouth Lava Run"
+      }
+    ],
+    "colonies": [
+      {
+        "at": [
+          110,
+          -90
+        ],
+        "faction": 0,
+        "id": "home",
+        "name": "Awakening Camp",
+        "region": "home",
+        "ring": "home"
+      },
+      {
+        "at": [
+          -1610,
+          -590
+        ],
+        "faction": 2,
+        "id": "forest",
+        "name": "Sun-Stalkers",
+        "region": "forest",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          1840,
+          280
+        ],
+        "faction": 3,
+        "id": "shore",
+        "name": "Swift-Fang Clan",
+        "region": "shore",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          320,
+          -2730
+        ],
+        "faction": 4,
+        "id": "ridge",
+        "name": "Earth-Root Tribe",
+        "region": "ridge",
+        "ring": "outer"
+      },
+      {
+        "at": [
+          -610,
+          2510
+        ],
+        "faction": 1,
+        "id": "badlands",
+        "name": "Crag-Goliaths",
+        "region": "badlands",
+        "ring": "outer"
+      }
+    ],
+    "crossings": [
+      {
+        "at": [
+          -232.016006469727,
+          -36.4524002075195
+        ],
+        "barrier": "fallow_river",
+        "beacon": true,
+        "id": "ford_01",
+        "kind": "ford",
+        "name": "Antler Ford 1",
+        "radius_m": 50.4074
+      },
+      {
+        "at": [
+          -382.243011474609,
+          -673.669006347656
+        ],
+        "barrier": "fallow_river",
+        "beacon": true,
+        "id": "ford_02",
+        "kind": "ford",
+        "name": "Antler Ford 2",
+        "radius_m": 63.0702
+      },
+      {
+        "at": [
+          -263.920013427734,
+          200.546997070313
+        ],
+        "barrier": "fallow_river",
+        "beacon": true,
+        "id": "ford_03",
+        "kind": "ford",
+        "name": "Antler Ford 3",
+        "radius_m": 63.9042
+      },
+      {
+        "at": [
+          -712.7490234375,
+          2031.35998535156
+        ],
+        "barrier": "fallow_river",
+        "beacon": true,
+        "id": "ford_04",
+        "kind": "ford",
+        "name": "Antler Ford 4",
+        "radius_m": 81.2052
+      },
+      {
+        "at": [
+          -792.911987304688,
+          2301.67993164063
+        ],
+        "barrier": "fallow_river",
+        "beacon": true,
+        "id": "ford_05",
+        "kind": "ford",
+        "name": "Antler Ford 5",
+        "radius_m": 55.391
+      },
+      {
+        "at": [
+          -764.596984863281,
+          -2064.63989257813
+        ],
+        "barrier": "fallow_river",
+        "beacon": true,
+        "id": "ford_06",
+        "kind": "ford",
+        "name": "Antler Ford 6",
+        "radius_m": 53.3044
+      },
+      {
+        "at": [
+          -305.722991943359,
+          511.084991455078
+        ],
+        "barrier": "fallow_river",
+        "beacon": true,
+        "id": "ford_07",
+        "kind": "ford",
+        "name": "Antler Ford 7",
+        "radius_m": 51.9654
+      },
+      {
+        "at": [
+          -166.22200012207,
+          -1343.92004394531
+        ],
+        "barrier": "crown_wall",
+        "beacon": false,
+        "id": "pass_01",
+        "kind": "pass",
+        "name": "Crown Pass 1",
+        "radius_m": 110.686
+      },
+      {
+        "at": [
+          772.35498046875,
+          -1667.82995605469
+        ],
+        "barrier": "crown_wall",
+        "beacon": false,
+        "id": "pass_02",
+        "kind": "pass",
+        "name": "Crown Pass 2",
+        "radius_m": 104.235
+      },
+      {
+        "at": [
+          1336.92004394531,
+          -1570.18005371094
+        ],
+        "barrier": "crown_wall",
+        "beacon": false,
+        "id": "pass_03",
+        "kind": "pass",
+        "name": "Crown Pass 3",
+        "radius_m": 128.542
+      },
+      {
+        "at": [
+          1300.84997558594,
+          1193.67004394531
+        ],
+        "barrier": "splitstone_wall",
+        "beacon": false,
+        "id": "canyon_mouth_01",
+        "kind": "canyon_mouth",
+        "name": "Splitstone Mouth 1",
+        "radius_m": 113.233
+      }
+    ],
+    "landmarks": [
+      {
+        "at": [
+          514,
+          -91
+        ],
+        "effect": "",
+        "id": "first_hearth_stones",
+        "kind": "stones",
+        "name": "First Hearth Stones",
+        "region": "home",
+        "signature": true
+      },
+      {
+        "at": [
+          436,
+          -222
+        ],
+        "effect": "",
+        "id": "valley_crown_vista",
+        "kind": "vista",
+        "name": "Valley Crown Vista",
+        "region": "home",
+        "signature": false
+      },
+      {
+        "at": [
+          814,
+          -309
+        ],
+        "effect": "",
+        "id": "twin_alder_stand",
+        "kind": "tree",
+        "name": "Twin Alder Stand",
+        "region": "home",
+        "signature": false
+      },
+      {
+        "at": [
+          -743,
+          178
+        ],
+        "effect": "",
+        "id": "ochre_wall",
+        "kind": "cliff",
+        "name": "Ochre Wall",
+        "region": "home",
+        "signature": false
+      },
+      {
+        "at": [
+          -533,
+          576
+        ],
+        "effect": "",
+        "id": "hearthspring",
+        "kind": "spring",
+        "name": "Hearthspring",
+        "region": "home",
+        "signature": false
+      },
+      {
+        "at": [
+          -34,
+          -265
+        ],
+        "effect": "",
+        "id": "fallow_rib_cage",
+        "kind": "bones",
+        "name": "Fallow Rib Cage",
+        "region": "home",
+        "signature": false
+      },
+      {
+        "at": [
+          -1520,
+          -351
+        ],
+        "effect": "",
+        "id": "dawnroot",
+        "kind": "tree",
+        "name": "Dawnroot",
+        "region": "forest",
+        "signature": true
+      },
+      {
+        "at": [
+          -1029,
+          84
+        ],
+        "effect": "",
+        "id": "sunfall_clearing",
+        "kind": "vista",
+        "name": "Sunfall Clearing",
+        "region": "forest",
+        "signature": false
+      },
+      {
+        "at": [
+          -880,
+          -425
+        ],
+        "effect": "",
+        "id": "the_split_trunk",
+        "kind": "tree",
+        "name": "The Split Trunk",
+        "region": "forest",
+        "signature": false
+      },
+      {
+        "at": [
+          -1473,
+          -859
+        ],
+        "effect": "",
+        "id": "amber_steps",
+        "kind": "stones",
+        "name": "Amber Steps",
+        "region": "forest",
+        "signature": false
+      },
+      {
+        "at": [
+          -1518,
+          673
+        ],
+        "effect": "",
+        "id": "hollow_bark_cave",
+        "kind": "cave",
+        "name": "Hollow Bark Cave",
+        "region": "forest",
+        "signature": false
+      },
+      {
+        "at": [
+          -1621,
+          -159
+        ],
+        "effect": "",
+        "id": "deercall_falls",
+        "kind": "falls",
+        "name": "Deercall Falls",
+        "region": "forest",
+        "signature": false
+      },
+      {
+        "at": [
+          1921,
+          102
+        ],
+        "effect": "",
+        "id": "reed_mirror",
+        "kind": "lake",
+        "name": "Reed Mirror",
+        "region": "shore",
+        "signature": true
+      },
+      {
+        "at": [
+          1420,
+          279
+        ],
+        "effect": "",
+        "id": "whitehook_bluff",
+        "kind": "cliff",
+        "name": "Whitehook Bluff",
+        "region": "shore",
+        "signature": false
+      },
+      {
+        "at": [
+          1726,
+          -399
+        ],
+        "effect": "",
+        "id": "netters_stones",
+        "kind": "stones",
+        "name": "Netter's Stones",
+        "region": "shore",
+        "signature": false
+      },
+      {
+        "at": [
+          1606,
+          587
+        ],
+        "effect": "",
+        "id": "heron_lookout",
+        "kind": "vista",
+        "name": "Heron Lookout",
+        "region": "shore",
+        "signature": false
+      },
+      {
+        "at": [
+          1562,
+          -885
+        ],
+        "effect": "",
+        "id": "driftbone_bank",
+        "kind": "bones",
+        "name": "Driftbone Bank",
+        "region": "shore",
+        "signature": false
+      },
+      {
+        "at": [
+          1694,
+          -229
+        ],
+        "effect": "",
+        "id": "ripple_spring",
+        "kind": "spring",
+        "name": "Ripple Spring",
+        "region": "shore",
+        "signature": false
+      },
+      {
+        "at": [
+          867,
+          -2382
+        ],
+        "effect": "",
+        "id": "grand_flint_crown",
+        "kind": "stones",
+        "name": "Grand Flint Crown",
+        "region": "ridge",
+        "signature": true
+      },
+      {
+        "at": [
+          785,
+          -2238
+        ],
+        "effect": "",
+        "id": "wind-torn_ledge",
+        "kind": "vista",
+        "name": "Wind-Torn Ledge",
+        "region": "ridge",
+        "signature": false
+      },
+      {
+        "at": [
+          1332,
+          -1504
+        ],
+        "effect": "",
+        "id": "split_cairn",
+        "kind": "stones",
+        "name": "Split Cairn",
+        "region": "ridge",
+        "signature": false
+      },
+      {
+        "at": [
+          -328,
+          -2247
+        ],
+        "effect": "",
+        "id": "clouddrip_falls",
+        "kind": "falls",
+        "name": "Clouddrip Falls",
+        "region": "ridge",
+        "signature": false
+      },
+      {
+        "at": [
+          -113,
+          -2681
+        ],
+        "effect": "",
+        "id": "stonehand_cave",
+        "kind": "cave",
+        "name": "Stonehand Cave",
+        "region": "ridge",
+        "signature": false
+      },
+      {
+        "at": [
+          112,
+          -2258
+        ],
+        "effect": "",
+        "id": "goatback_lookout",
+        "kind": "vista",
+        "name": "Goatback Lookout",
+        "region": "ridge",
+        "signature": false
+      },
+      {
+        "at": [
+          -506,
+          2645
+        ],
+        "effect": "",
+        "id": "ashmouth_volcano",
+        "kind": "volcano",
+        "name": "Ashmouth Volcano",
+        "region": "badlands",
+        "signature": true
+      },
+      {
+        "at": [
+          -806,
+          2020
+        ],
+        "effect": "",
+        "id": "obsidian_cache",
+        "kind": "cache",
+        "name": "Obsidian Cache",
+        "region": "badlands",
+        "signature": false
+      },
+      {
+        "at": [
+          -333,
+          2813
+        ],
+        "effect": "",
+        "id": "embercrests_lair",
+        "kind": "apex",
+        "name": "Embercrest's Lair",
+        "region": "badlands",
+        "signature": false
+      },
+      {
+        "at": [
+          -145,
+          1891
+        ],
+        "effect": "",
+        "id": "red_glass_knoll",
+        "kind": "cliff",
+        "name": "Red Glass Knoll",
+        "region": "badlands",
+        "signature": false
+      },
+      {
+        "at": [
+          -1276,
+          1756
+        ],
+        "effect": "",
+        "id": "sulphur_wells",
+        "kind": "spring",
+        "name": "Sulphur Wells",
+        "region": "badlands",
+        "signature": false
+      },
+      {
+        "at": [
+          -381,
+          2219
+        ],
+        "effect": "",
+        "id": "scorched_rib_field",
+        "kind": "bones",
+        "name": "Scorched Rib Field",
+        "region": "badlands",
+        "signature": false
+      },
+      {
+        "at": [
+          1116,
+          1281
+        ],
+        "effect": "",
+        "id": "the_splitstone_arch",
+        "kind": "stones",
+        "name": "The Splitstone Arch",
+        "region": "canyon",
+        "signature": true
+      },
+      {
+        "at": [
+          604,
+          1972
+        ],
+        "effect": "",
+        "id": "hollow_jaw_bone_cave",
+        "kind": "cave",
+        "name": "Hollow Jaw Bone Cave",
+        "region": "canyon",
+        "signature": false
+      },
+      {
+        "at": [
+          577,
+          1691
+        ],
+        "effect": "",
+        "id": "painted_wall",
+        "kind": "cliff",
+        "name": "Painted Wall",
+        "region": "canyon",
+        "signature": false
+      },
+      {
+        "at": [
+          820,
+          793
+        ],
+        "effect": "",
+        "id": "whisper_bend",
+        "kind": "vista",
+        "name": "Whisper Bend",
+        "region": "canyon",
+        "signature": false
+      },
+      {
+        "at": [
+          190,
+          984
+        ],
+        "effect": "",
+        "id": "dryfall_basin",
+        "kind": "falls",
+        "name": "Dryfall Basin",
+        "region": "canyon",
+        "signature": false
+      },
+      {
+        "at": [
+          226,
+          1184
+        ],
+        "effect": "",
+        "id": "vultures_perch",
+        "kind": "vista",
+        "name": "Vulture's Perch",
+        "region": "canyon",
+        "signature": false
+      },
+      {
+        "at": [
+          -1015,
+          -2078
+        ],
+        "effect": "",
+        "id": "the_crown_teeth",
+        "kind": "mountain",
+        "name": "The Crown Teeth",
+        "region": "peaks",
+        "signature": true
+      },
+      {
+        "at": [
+          -109,
+          -1709
+        ],
+        "effect": "",
+        "id": "the_watchers_cairn",
+        "kind": "stones",
+        "name": "The Watcher's Cairn",
+        "region": "peaks",
+        "signature": false
+      },
+      {
+        "at": [
+          -980,
+          -1812
+        ],
+        "effect": "",
+        "id": "high_throat_bone_cave",
+        "kind": "cave",
+        "name": "High Throat Bone Cave",
+        "region": "peaks",
+        "signature": false
+      },
+      {
+        "at": [
+          -883,
+          -2118
+        ],
+        "effect": "",
+        "id": "sky_ladder",
+        "kind": "cliff",
+        "name": "Sky Ladder",
+        "region": "peaks",
+        "signature": false
+      },
+      {
+        "at": [
+          -649,
+          -2244
+        ],
+        "effect": "",
+        "id": "rime_spring",
+        "kind": "spring",
+        "name": "Rime Spring",
+        "region": "peaks",
+        "signature": false
+      },
+      {
+        "at": [
+          -133,
+          -1446
+        ],
+        "effect": "",
+        "id": "eagles_saddle_vista",
+        "kind": "vista",
+        "name": "Eagle's Saddle Vista",
+        "region": "peaks",
+        "signature": false
+      },
+      {
+        "at": [
+          1511,
+          990
+        ],
+        "effect": "",
+        "id": "black_reed_isle",
+        "kind": "tree",
+        "name": "Black Reed Isle",
+        "region": "marsh",
+        "signature": true
+      },
+      {
+        "at": [
+          1299,
+          942
+        ],
+        "effect": "tar",
+        "id": "tusk_sink",
+        "kind": "bones",
+        "name": "Tusk Sink",
+        "region": "marsh",
+        "signature": false
+      },
+      {
+        "at": [
+          1568,
+          713
+        ],
+        "effect": "",
+        "id": "the_low_mist",
+        "kind": "vista",
+        "name": "The Low Mist",
+        "region": "marsh",
+        "signature": false
+      },
+      {
+        "at": [
+          1467,
+          855
+        ],
+        "effect": "",
+        "id": "peat_window",
+        "kind": "cliff",
+        "name": "Peat Window",
+        "region": "marsh",
+        "signature": false
+      },
+      {
+        "at": [
+          1335,
+          1148
+        ],
+        "effect": "",
+        "id": "warm_mud_spring",
+        "kind": "spring",
+        "name": "Warm Mud Spring",
+        "region": "marsh",
+        "signature": false
+      },
+      {
+        "at": [
+          1610,
+          871
+        ],
+        "effect": "",
+        "id": "siltfen_standing_stone",
+        "kind": "stones",
+        "name": "Siltfen Standing Stone",
+        "region": "marsh",
+        "signature": false
+      }
+    ],
+    "outposts": [
+      {
+        "at": [
+          -1470,
+          -52
+        ],
+        "id": "forest_outpost",
+        "name": "heartwood outpost site",
+        "region": "forest",
+        "resource": "heartwood"
+      },
+      {
+        "at": [
+          1450,
+          -1035
+        ],
+        "id": "shore_outpost",
+        "name": "fish and reeds outpost site",
+        "region": "shore",
+        "resource": "fish and reeds"
+      },
+      {
+        "at": [
+          1066,
+          -1795
+        ],
+        "id": "ridge_outpost",
+        "name": "flint and stone outpost site",
+        "region": "ridge",
+        "resource": "flint and stone"
+      },
+      {
+        "at": [
+          -1114,
+          2095
+        ],
+        "id": "badlands_outpost",
+        "name": "obsidian outpost site",
+        "region": "badlands",
+        "resource": "obsidian"
+      },
+      {
+        "at": [
+          774,
+          1750
+        ],
+        "id": "canyon_outpost",
+        "name": "red ochre outpost site",
+        "region": "canyon",
+        "resource": "red ochre"
+      },
+      {
+        "at": [
+          -675,
+          -2006
+        ],
+        "id": "peaks_outpost",
+        "name": "chert outpost site",
+        "region": "peaks",
+        "resource": "chert"
+      },
+      {
+        "at": [
+          1759,
+          779
+        ],
+        "id": "marsh_outpost",
+        "name": "bog iron outpost site",
+        "region": "marsh",
+        "resource": "bog iron"
+      }
+    ],
+    "points_of_interest": [
+      {
+        "at": [
+          -194.535003662109,
+          -39.5289993286133
+        ],
+        "id": "home_forest_main_01",
+        "kind": "resource",
+        "meters": 308.854,
+        "region": "home",
+        "route": "home_forest_main"
+      },
+      {
+        "at": [
+          -501.759002685547,
+          -53.6363983154297
+        ],
+        "id": "home_forest_main_02",
+        "kind": "stones",
+        "meters": 617.708,
+        "region": "home",
+        "route": "home_forest_main"
+      },
+      {
+        "at": [
+          -789.809997558594,
+          -161.988006591797
+        ],
+        "id": "home_forest_main_03",
+        "kind": "vista",
+        "meters": 926.562,
+        "region": "home",
+        "route": "home_forest_main"
+      },
+      {
+        "at": [
+          -1056.35998535156,
+          -317.89599609375
+        ],
+        "id": "home_forest_main_04",
+        "kind": "resource",
+        "meters": 1235.42,
+        "region": "forest",
+        "route": "home_forest_main"
+      },
+      {
+        "at": [
+          -1326.93005371094,
+          -466.597991943359
+        ],
+        "id": "home_forest_main_05",
+        "kind": "stones",
+        "meters": 1544.27,
+        "region": "forest",
+        "route": "home_forest_main"
+      },
+      {
+        "at": [
+          406.539001464844,
+          -158.589004516602
+        ],
+        "id": "home_shore_main_01",
+        "kind": "resource",
+        "meters": 304.533,
+        "region": "home",
+        "route": "home_shore_main"
+      },
+      {
+        "at": [
+          709.752990722656,
+          -163.509994506836
+        ],
+        "id": "home_shore_main_02",
+        "kind": "stones",
+        "meters": 609.065,
+        "region": "home",
+        "route": "home_shore_main"
+      },
+      {
+        "at": [
+          1000.21997070313,
+          -75.5042037963867
+        ],
+        "id": "home_shore_main_03",
+        "kind": "vista",
+        "meters": 913.598,
+        "region": "home",
+        "route": "home_shore_main"
+      },
+      {
+        "at": [
+          1273.57995605469,
+          58.6109008789063
+        ],
+        "id": "home_shore_main_04",
+        "kind": "resource",
+        "meters": 1218.13,
+        "region": "shore",
+        "route": "home_shore_main"
+      },
+      {
+        "at": [
+          1551.35998535156,
+          183.113998413086
+        ],
+        "id": "home_shore_main_05",
+        "kind": "stones",
+        "meters": 1522.66,
+        "region": "shore",
+        "route": "home_shore_main"
+      },
+      {
+        "at": [
+          -18.346700668335,
+          -370.917999267578
+        ],
+        "id": "home_ridge_main_01",
+        "kind": "resource",
+        "meters": 308.869,
+        "region": "home",
+        "route": "home_ridge_main"
+      },
+      {
+        "at": [
+          -123.90299987793,
+          -660.953002929688
+        ],
+        "id": "home_ridge_main_02",
+        "kind": "stones",
+        "meters": 617.738,
+        "region": "home",
+        "route": "home_ridge_main"
+      },
+      {
+        "at": [
+          -182.690002441406,
+          -963.546020507813
+        ],
+        "id": "home_ridge_main_03",
+        "kind": "vista",
+        "meters": 926.607,
+        "region": "home",
+        "route": "home_ridge_main"
+      },
+      {
+        "at": [
+          -177.417007446289,
+          -1271.65002441406
+        ],
+        "id": "home_ridge_main_04",
+        "kind": "resource",
+        "meters": 1235.48,
+        "region": "peaks",
+        "route": "home_ridge_main"
+      },
+      {
+        "at": [
+          -113.806999206543,
+          -1573.53002929688
+        ],
+        "id": "home_ridge_main_05",
+        "kind": "stones",
+        "meters": 1544.34,
+        "region": "peaks",
+        "route": "home_ridge_main"
+      },
+      {
+        "at": [
+          -15.0543003082275,
+          -1866.09997558594
+        ],
+        "id": "home_ridge_main_06",
+        "kind": "vista",
+        "meters": 1853.21,
+        "region": "ridge",
+        "route": "home_ridge_main"
+      },
+      {
+        "at": [
+          97.0378036499023,
+          -2153.90991210938
+        ],
+        "id": "home_ridge_main_07",
+        "kind": "resource",
+        "meters": 2162.08,
+        "region": "ridge",
+        "route": "home_ridge_main"
+      },
+      {
+        "at": [
+          209.860992431641,
+          -2441.43994140625
+        ],
+        "id": "home_ridge_main_08",
+        "kind": "stones",
+        "meters": 2470.95,
+        "region": "ridge",
+        "route": "home_ridge_main"
+      },
+      {
+        "at": [
+          168.565994262695,
+          215.619995117188
+        ],
+        "id": "home_badlands_main_01",
+        "kind": "resource",
+        "meters": 311.2,
+        "region": "home",
+        "route": "home_badlands_main"
+      },
+      {
+        "at": [
+          202.858001708984,
+          524.721008300781
+        ],
+        "id": "home_badlands_main_02",
+        "kind": "stones",
+        "meters": 622.4,
+        "region": "home",
+        "route": "home_badlands_main"
+      },
+      {
+        "at": [
+          190.268005371094,
+          835.14501953125
+        ],
+        "id": "home_badlands_main_03",
+        "kind": "vista",
+        "meters": 933.601,
+        "region": "home",
+        "route": "home_badlands_main"
+      },
+      {
+        "at": [
+          118.839996337891,
+          1137.46997070313
+        ],
+        "id": "home_badlands_main_04",
+        "kind": "resource",
+        "meters": 1244.8,
+        "region": "canyon",
+        "route": "home_badlands_main"
+      },
+      {
+        "at": [
+          -1.83899998664856,
+          1424.0400390625
+        ],
+        "id": "home_badlands_main_05",
+        "kind": "stones",
+        "meters": 1556,
+        "region": "canyon",
+        "route": "home_badlands_main"
+      },
+      {
+        "at": [
+          -149.813003540039,
+          1697.75
+        ],
+        "id": "home_badlands_main_06",
+        "kind": "vista",
+        "meters": 1867.2,
+        "region": "badlands",
+        "route": "home_badlands_main"
+      },
+      {
+        "at": [
+          -306.101013183594,
+          1966.85998535156
+        ],
+        "id": "home_badlands_main_07",
+        "kind": "resource",
+        "meters": 2178.4,
+        "region": "badlands",
+        "route": "home_badlands_main"
+      },
+      {
+        "at": [
+          -460.134002685547,
+          2237.26000976563
+        ],
+        "id": "home_badlands_main_08",
+        "kind": "stones",
+        "meters": 2489.6,
+        "region": "badlands",
+        "route": "home_badlands_main"
+      },
+      {
+        "at": [
+          564.914978027344,
+          -2529.85009765625
+        ],
+        "id": "ridge_shore_rim_01",
+        "kind": "resource",
+        "meters": 316.31,
+        "region": "ridge",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          800.653015136719,
+          -2319.09008789063
+        ],
+        "id": "ridge_shore_rim_02",
+        "kind": "stones",
+        "meters": 632.62,
+        "region": "ridge",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1015.08001708984,
+          -2086.830078125
+        ],
+        "id": "ridge_shore_rim_03",
+        "kind": "vista",
+        "meters": 948.931,
+        "region": "ridge",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1198.21997070313,
+          -1829.44995117188
+        ],
+        "id": "ridge_shore_rim_04",
+        "kind": "resource",
+        "meters": 1265.24,
+        "region": "ridge",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1345.58996582031,
+          -1549.93005371094
+        ],
+        "id": "ridge_shore_rim_05",
+        "kind": "stones",
+        "meters": 1581.55,
+        "region": "ridge",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1457.27001953125,
+          -1254.13000488281
+        ],
+        "id": "ridge_shore_rim_06",
+        "kind": "vista",
+        "meters": 1897.86,
+        "region": "shore",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1545.43994140625,
+          -950.445007324219
+        ],
+        "id": "ridge_shore_rim_07",
+        "kind": "resource",
+        "meters": 2214.17,
+        "region": "shore",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1621.27001953125,
+          -643.370971679688
+        ],
+        "id": "ridge_shore_rim_08",
+        "kind": "stones",
+        "meters": 2530.48,
+        "region": "shore",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1692.94995117188,
+          -335.290008544922
+        ],
+        "id": "ridge_shore_rim_09",
+        "kind": "vista",
+        "meters": 2846.79,
+        "region": "shore",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1765.65002441406,
+          -27.4479999542236
+        ],
+        "id": "ridge_shore_rim_10",
+        "kind": "resource",
+        "meters": 3163.1,
+        "region": "shore",
+        "route": "ridge_shore_rim"
+      },
+      {
+        "at": [
+          1705.38000488281,
+          557.755981445313
+        ],
+        "id": "shore_badlands_rim_01",
+        "kind": "resource",
+        "meters": 308.672,
+        "region": "shore",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          1558.58996582031,
+          829.181030273438
+        ],
+        "id": "shore_badlands_rim_02",
+        "kind": "stones",
+        "meters": 617.344,
+        "region": "marsh",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          1387.42004394531,
+          1085.82995605469
+        ],
+        "id": "shore_badlands_rim_03",
+        "kind": "vista",
+        "meters": 926.016,
+        "region": "marsh",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          1186.47998046875,
+          1319.67004394531
+        ],
+        "id": "shore_badlands_rim_04",
+        "kind": "resource",
+        "meters": 1234.69,
+        "region": "canyon",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          958.487976074219,
+          1527.36999511719
+        ],
+        "id": "shore_badlands_rim_05",
+        "kind": "stones",
+        "meters": 1543.36,
+        "region": "canyon",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          709.031005859375,
+          1708.98999023438
+        ],
+        "id": "shore_badlands_rim_06",
+        "kind": "vista",
+        "meters": 1852.03,
+        "region": "canyon",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          448.234008789063,
+          1874.02001953125
+        ],
+        "id": "shore_badlands_rim_07",
+        "kind": "resource",
+        "meters": 2160.7,
+        "region": "canyon",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          182.735992431641,
+          2031.44995117188
+        ],
+        "id": "shore_badlands_rim_08",
+        "kind": "stones",
+        "meters": 2469.38,
+        "region": "badlands",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          -83.1651000976563,
+          2188.21997070313
+        ],
+        "id": "shore_badlands_rim_09",
+        "kind": "vista",
+        "meters": 2778.05,
+        "region": "badlands",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          -347.358001708984,
+          2347.84008789063
+        ],
+        "id": "shore_badlands_rim_10",
+        "kind": "resource",
+        "meters": 3086.72,
+        "region": "badlands",
+        "route": "shore_badlands_rim"
+      },
+      {
+        "at": [
+          -810.810974121094,
+          2280.69995117188
+        ],
+        "id": "badlands_forest_rim_01",
+        "kind": "resource",
+        "meters": 304.815,
+        "region": "badlands",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1001.07000732422,
+          2042.67004394531
+        ],
+        "id": "badlands_forest_rim_02",
+        "kind": "stones",
+        "meters": 609.63,
+        "region": "badlands",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1167.57995605469,
+          1787.58996582031
+        ],
+        "id": "badlands_forest_rim_03",
+        "kind": "vista",
+        "meters": 914.445,
+        "region": "badlands",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1300.41003417969,
+          1513.68005371094
+        ],
+        "id": "badlands_forest_rim_04",
+        "kind": "resource",
+        "meters": 1219.26,
+        "region": "badlands",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1396.47998046875,
+          1224.7099609375
+        ],
+        "id": "badlands_forest_rim_05",
+        "kind": "stones",
+        "meters": 1524.07,
+        "region": "badlands",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1457.44995117188,
+          926.176025390625
+        ],
+        "id": "badlands_forest_rim_06",
+        "kind": "vista",
+        "meters": 1828.89,
+        "region": "forest",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1496.5,
+          623.93701171875
+        ],
+        "id": "badlands_forest_rim_07",
+        "kind": "resource",
+        "meters": 2133.7,
+        "region": "forest",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1524.92004394531,
+          320.457000732422
+        ],
+        "id": "badlands_forest_rim_08",
+        "kind": "stones",
+        "meters": 2438.52,
+        "region": "forest",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1550.96997070313,
+          16.7581996917725
+        ],
+        "id": "badlands_forest_rim_09",
+        "kind": "vista",
+        "meters": 2743.33,
+        "region": "forest",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1579.30004882813,
+          -286.735992431641
+        ],
+        "id": "badlands_forest_rim_10",
+        "kind": "resource",
+        "meters": 3048.15,
+        "region": "forest",
+        "route": "badlands_forest_rim"
+      },
+      {
+        "at": [
+          -1540.91003417969,
+          -884.448974609375
+        ],
+        "id": "forest_ridge_rim_01",
+        "kind": "resource",
+        "meters": 302.463,
+        "region": "forest",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          -1453.93005371094,
+          -1173.93994140625
+        ],
+        "id": "forest_ridge_rim_02",
+        "kind": "stones",
+        "meters": 604.927,
+        "region": "peaks",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          -1332.75,
+          -1450.60998535156
+        ],
+        "id": "forest_ridge_rim_03",
+        "kind": "vista",
+        "meters": 907.39,
+        "region": "peaks",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          -1165.26000976563,
+          -1701.9599609375
+        ],
+        "id": "forest_ridge_rim_04",
+        "kind": "resource",
+        "meters": 1209.85,
+        "region": "peaks",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          -953.385009765625,
+          -1917.39001464844
+        ],
+        "id": "forest_ridge_rim_05",
+        "kind": "stones",
+        "meters": 1512.32,
+        "region": "peaks",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          -713.221984863281,
+          -2100.93994140625
+        ],
+        "id": "forest_ridge_rim_06",
+        "kind": "vista",
+        "meters": 1814.78,
+        "region": "peaks",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          -459.057006835938,
+          -2264.80004882813
+        ],
+        "id": "forest_ridge_rim_07",
+        "kind": "resource",
+        "meters": 2117.24,
+        "region": "ridge",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          -199.67399597168,
+          -2420.36010742188
+        ],
+        "id": "forest_ridge_rim_08",
+        "kind": "stones",
+        "meters": 2419.71,
+        "region": "ridge",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          60.4756011962891,
+          -2574.65991210938
+        ],
+        "id": "forest_ridge_rim_09",
+        "kind": "vista",
+        "meters": 2722.17,
+        "region": "ridge",
+        "route": "forest_ridge_rim"
+      },
+      {
+        "at": [
+          -1395.71997070313,
+          -373.283996582031
+        ],
+        "id": "forest_shore_bypass_01",
+        "kind": "resource",
+        "meters": 304.767,
+        "region": "forest",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          -1178.4599609375,
+          -159.565002441406
+        ],
+        "id": "forest_shore_bypass_02",
+        "kind": "stones",
+        "meters": 609.534,
+        "region": "forest",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          -955.375,
+          48.0479011535645
+        ],
+        "id": "forest_shore_bypass_03",
+        "kind": "vista",
+        "meters": 914.302,
+        "region": "forest",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          -720.453979492188,
+          242.070999145508
+        ],
+        "id": "forest_shore_bypass_04",
+        "kind": "resource",
+        "meters": 1219.07,
+        "region": "home",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          -471.454010009766,
+          417.502014160156
+        ],
+        "id": "forest_shore_bypass_05",
+        "kind": "stones",
+        "meters": 1523.84,
+        "region": "home",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          -202.32600402832,
+          559.518005371094
+        ],
+        "id": "forest_shore_bypass_06",
+        "kind": "vista",
+        "meters": 1828.6,
+        "region": "home",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          85.8830032348633,
+          656.919982910156
+        ],
+        "id": "forest_shore_bypass_07",
+        "kind": "resource",
+        "meters": 2133.37,
+        "region": "home",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          387.596984863281,
+          693.7080078125
+        ],
+        "id": "forest_shore_bypass_08",
+        "kind": "stones",
+        "meters": 2438.14,
+        "region": "home",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          691.322998046875,
+          676.140014648438
+        ],
+        "id": "forest_shore_bypass_09",
+        "kind": "vista",
+        "meters": 2742.9,
+        "region": "canyon",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          988.731018066406,
+          611.179992675781
+        ],
+        "id": "forest_shore_bypass_10",
+        "kind": "resource",
+        "meters": 3047.67,
+        "region": "canyon",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          1277.91003417969,
+          515.411010742188
+        ],
+        "id": "forest_shore_bypass_11",
+        "kind": "stones",
+        "meters": 3352.44,
+        "region": "shore",
+        "route": "forest_shore_bypass"
+      },
+      {
+        "at": [
+          1560.77001953125,
+          402.093994140625
+        ],
+        "id": "forest_shore_bypass_12",
+        "kind": "vista",
+        "meters": 3657.21,
+        "region": "shore",
+        "route": "forest_shore_bypass"
+      }
+    ],
+    "regions": [
+      {
+        "at": [
+          110,
+          -90
+        ],
+        "biome": "valley",
+        "id": "home",
+        "name": "Awakening Valley",
+        "outline": [
+          [
+            1278.78002929688,
+            -1325.38000488281
+          ],
+          [
+            887.594970703125,
+            503.674987792969
+          ],
+          [
+            -370.295989990234,
+            1176.68994140625
+          ],
+          [
+            -1129.76000976563,
+            966.3740234375
+          ],
+          [
+            -651.632019042969,
+            -678.385009765625
+          ],
+          [
+            218.699005126953,
+            -1409.7099609375
+          ]
+        ],
+        "resource": "river clay"
+      },
+      {
+        "at": [
+          -1610,
+          -590
+        ],
+        "biome": "forest",
+        "id": "forest",
+        "name": "Sunbough Forest",
+        "outline": [
+          [
+            -651.632019042969,
+            -678.385009765625
+          ],
+          [
+            -1129.76000976563,
+            966.3740234375
+          ],
+          [
+            -3000,
+            1569.68005371094
+          ],
+          [
+            -3000,
+            -1952.5
+          ]
+        ],
+        "resource": "heartwood"
+      },
+      {
+        "at": [
+          1840,
+          280
+        ],
+        "biome": "shore",
+        "id": "shore",
+        "name": "Reedwater Shore",
+        "outline": [
+          [
+            3000,
+            -2194.57006835938
+          ],
+          [
+            3000,
+            820.963989257813
+          ],
+          [
+            1116.81005859375,
+            673.674987792969
+          ],
+          [
+            887.596008300781,
+            503.674987792969
+          ],
+          [
+            1278.78002929688,
+            -1325.38000488281
+          ]
+        ],
+        "resource": "fish and reeds"
+      },
+      {
+        "at": [
+          320,
+          -2730
+        ],
+        "biome": "highlands",
+        "id": "ridge",
+        "name": "Earthroot Highlands",
+        "outline": [
+          [
+            -1125.2099609375,
+            -3000
+          ],
+          [
+            3000,
+            -3000
+          ],
+          [
+            3000,
+            -2194.57006835938
+          ],
+          [
+            1278.78002929688,
+            -1325.38000488281
+          ],
+          [
+            218.699005126953,
+            -1409.7099609375
+          ]
+        ],
+        "resource": "flint and stone"
+      },
+      {
+        "at": [
+          -610,
+          2510
+        ],
+        "biome": "volcanic",
+        "id": "badlands",
+        "name": "Embercrest Badlands",
+        "outline": [
+          [
+            833.557983398438,
+            3000
+          ],
+          [
+            -3000,
+            3000
+          ],
+          [
+            -3000,
+            1569.68005371094
+          ],
+          [
+            -1129.76000976563,
+            966.3740234375
+          ],
+          [
+            -370.295989990234,
+            1176.68994140625
+          ]
+        ],
+        "resource": "obsidian"
+      },
+      {
+        "at": [
+          950,
+          1480
+        ],
+        "biome": "canyon",
+        "id": "canyon",
+        "name": "Splitstone Canyon",
+        "outline": [
+          [
+            1982.08996582031,
+            3000
+          ],
+          [
+            833.557983398438,
+            3000
+          ],
+          [
+            -370.295989990234,
+            1176.68994140625
+          ],
+          [
+            887.596008300781,
+            503.674987792969
+          ],
+          [
+            1116.81005859375,
+            673.674987792969
+          ]
+        ],
+        "resource": "red ochre"
+      },
+      {
+        "at": [
+          -1100,
+          -1530
+        ],
+        "biome": "mountain",
+        "id": "peaks",
+        "name": "Crown Peaks",
+        "outline": [
+          [
+            -3000,
+            -3000
+          ],
+          [
+            -1125.2099609375,
+            -3000
+          ],
+          [
+            218.699005126953,
+            -1409.7099609375
+          ],
+          [
+            -651.632019042969,
+            -678.385009765625
+          ],
+          [
+            -3000,
+            -1952.5
+          ]
+        ],
+        "resource": "chert"
+      },
+      {
+        "at": [
+          1770,
+          1175
+        ],
+        "biome": "marsh",
+        "id": "marsh",
+        "name": "Siltfen Marsh",
+        "outline": [
+          [
+            3000,
+            820.963989257813
+          ],
+          [
+            3000,
+            3000
+          ],
+          [
+            1982.08996582031,
+            3000
+          ],
+          [
+            1116.81005859375,
+            673.674987792969
+          ]
+        ],
+        "resource": "bog iron"
+      }
+    ],
+    "routes": [
+      {
+        "from": "home",
+        "id": "home_forest_main",
+        "kind": "main",
+        "line": [
+          [
+            110,
+            -90
+          ],
+          [
+            -0.00895882025361,
+            -68.0580978393555
+          ],
+          [
+            -109.061996459961,
+            -49.404899597168
+          ],
+          [
+            -216.294006347656,
+            -37.0148010253906
+          ],
+          [
+            -321.014007568359,
+            -33.268798828125
+          ],
+          [
+            -422.761993408203,
+            -39.7422981262207
+          ],
+          [
+            -521.351989746094,
+            -57.0825004577637
+          ],
+          [
+            -616.869995117188,
+            -84.9890975952148
+          ],
+          [
+            -709.655029296875,
+            -122.297996520996
+          ],
+          [
+            -800.245971679688,
+            -167.154998779297
+          ],
+          [
+            -889.309997558594,
+            -217.264007568359
+          ],
+          [
+            -977.560974121094,
+            -270.169006347656
+          ],
+          [
+            -1065.68005371094,
+            -323.540985107422
+          ],
+          [
+            -1154.21997070313,
+            -375.444000244141
+          ],
+          [
+            -1243.57995605469,
+            -424.526000976563
+          ],
+          [
+            -1333.94995117188,
+            -470.140014648438
+          ],
+          [
+            -1425.31005859375,
+            -512.361999511719
+          ],
+          [
+            -1517.43994140625,
+            -551.913024902344
+          ],
+          [
+            -1610,
+            -590
+          ]
+        ],
+        "to": "forest"
+      },
+      {
+        "from": "home",
+        "id": "home_forest_alternate",
+        "kind": "alternate",
+        "line": [
+          [
+            110,
+            -90
+          ],
+          [
+            40.2962989807129,
+            -206.707992553711
+          ],
+          [
+            -30.6667995452881,
+            -319.084014892578
+          ],
+          [
+            -104.053001403809,
+            -423.123992919922
+          ],
+          [
+            -180.845001220703,
+            -515.447998046875
+          ],
+          [
+            -261.778015136719,
+            -593.528015136719
+          ],
+          [
+            -347.295989990234,
+            -655.835021972656
+          ],
+          [
+            -437.539001464844,
+            -701.887023925781
+          ],
+          [
+            -532.359985351563,
+            -732.192016601563
+          ],
+          [
+            -631.364990234375,
+            -748.106018066406
+          ],
+          [
+            -733.973022460938,
+            -751.619995117188
+          ],
+          [
+            -839.4990234375,
+            -745.101989746094
+          ],
+          [
+            -947.221008300781,
+            -731.026000976563
+          ],
+          [
+            -1056.4599609375,
+            -711.726989746094
+          ],
+          [
+            -1166.64001464844,
+            -689.203002929688
+          ],
+          [
+            -1277.31005859375,
+            -664.981994628906
+          ],
+          [
+            -1388.18005371094,
+            -640.077026367188
+          ],
+          [
+            -1499.08996582031,
+            -615.026000976563
+          ],
+          [
+            -1610,
+            -590
+          ]
+        ],
+        "to": "forest"
+      },
+      {
+        "from": "home",
+        "id": "home_shore_main",
+        "kind": "main",
+        "line": [
+          [
+            110,
+            -90
+          ],
+          [
+            216.576995849609,
+            -118.378997802734
+          ],
+          [
+            322.449005126953,
+            -143.460998535156
+          ],
+          [
+            426.977996826172,
+            -162.266006469727
+          ],
+          [
+            529.656005859375,
+            -172.417007446289
+          ],
+          [
+            630.150024414063,
+            -172.352005004883
+          ],
+          [
+            728.325012207031,
+            -161.447998046875
+          ],
+          [
+            824.254028320313,
+            -140.039993286133
+          ],
+          [
+            918.195007324219,
+            -109.337997436523
+          ],
+          [
+            1010.54998779297,
+            -71.2405014038086
+          ],
+          [
+            1101.82995605469,
+            -28.0918998718262
+          ],
+          [
+            1192.56994628906,
+            17.6105003356934
+          ],
+          [
+            1283.26000976563,
+            63.5106010437012
+          ],
+          [
+            1374.31994628906,
+            107.65599822998
+          ],
+          [
+            1466.05004882813,
+            148.701995849609
+          ],
+          [
+            1558.57995605469,
+            186.024993896484
+          ],
+          [
+            1651.86999511719,
+            219.746002197266
+          ],
+          [
+            1745.77001953125,
+            250.643997192383
+          ],
+          [
+            1840,
+            280
+          ]
+        ],
+        "to": "shore"
+      },
+      {
+        "from": "home",
+        "id": "home_shore_alternate",
+        "kind": "alternate",
+        "line": [
+          [
+            110,
+            -90
+          ],
+          [
+            187.104995727539,
+            19.4209995269775
+          ],
+          [
+            265.143005371094,
+            124.482002258301
+          ],
+          [
+            344.973999023438,
+            221.156005859375
+          ],
+          [
+            427.325988769531,
+            306.045989990234
+          ],
+          [
+            512.739013671875,
+            376.622009277344
+          ],
+          [
+            601.539001464844,
+            431.364013671875
+          ],
+          [
+            693.823974609375,
+            469.808990478516
+          ],
+          [
+            789.47900390625,
+            492.496002197266
+          ],
+          [
+            888.205993652344,
+            500.821990966797
+          ],
+          [
+            989.570007324219,
+            496.816986083984
+          ],
+          [
+            1093.06005859375,
+            482.888000488281
+          ],
+          [
+            1198.13000488281,
+            461.540985107422
+          ],
+          [
+            1304.28002929688,
+            435.134002685547
+          ],
+          [
+            1411.08996582031,
+            405.669006347656
+          ],
+          [
+            1518.22998046875,
+            374.665985107422
+          ],
+          [
+            1625.48999023438,
+            343.117004394531
+          ],
+          [
+            1732.75,
+            311.519989013672
+          ],
+          [
+            1840,
+            280
+          ]
+        ],
+        "to": "shore"
+      },
+      {
+        "from": "home",
+        "id": "home_ridge_main",
+        "kind": "main",
+        "line": [
+          [
+            110,
+            -90
+          ],
+          [
+            38.0280990600586,
+            -243.320007324219
+          ],
+          [
+            -29.5566997528076,
+            -396.290008544922
+          ],
+          [
+            -88.7232971191406,
+            -548.591979980469
+          ],
+          [
+            -136.113998413086,
+            -699.955993652344
+          ],
+          [
+            -169.294998168945,
+            -850.190002441406
+          ],
+          [
+            -186.901992797852,
+            -999.184997558594
+          ],
+          [
+            -188.686996459961,
+            -1146.92004394531
+          ],
+          [
+            -175.445999145508,
+            -1293.4599609375
+          ],
+          [
+            -148.850997924805,
+            -1438.93994140625
+          ],
+          [
+            -111.199996948242,
+            -1583.5400390625
+          ],
+          [
+            -65.1287002563477,
+            -1727.46997070313
+          ],
+          [
+            -13.3059997558594,
+            -1870.93994140625
+          ],
+          [
+            41.8432998657227,
+            -2014.15002441406
+          ],
+          [
+            98.3570022583008,
+            -2157.25
+          ],
+          [
+            154.873001098633,
+            -2300.35009765625
+          ],
+          [
+            210.667999267578,
+            -2443.51000976563
+          ],
+          [
+            265.608001708984,
+            -2586.72998046875
+          ],
+          [
+            320,
+            -2730
+          ]
+        ],
+        "to": "ridge"
+      },
+      {
+        "from": "home",
+        "id": "home_ridge_alternate",
+        "kind": "alternate",
+        "line": [
+          [
+            110,
+            -90
+          ],
+          [
+            246.009994506836,
+            -226.776000976563
+          ],
+          [
+            376.550994873047,
+            -363.986999511719
+          ],
+          [
+            496.52099609375,
+            -502.037994384766
+          ],
+          [
+            601.526000976563,
+            -641.280029296875
+          ],
+          [
+            688.143005371094,
+            -781.984985351563
+          ],
+          [
+            754.093994140625,
+            -924.3330078125
+          ],
+          [
+            798.315979003906,
+            -1068.41003417969
+          ],
+          [
+            820.926025390625,
+            -1214.2099609375
+          ],
+          [
+            823.078979492188,
+            -1361.63000488281
+          ],
+          [
+            806.755981445313,
+            -1510.52001953125
+          ],
+          [
+            774.4990234375,
+            -1660.68005371094
+          ],
+          [
+            729.130981445313,
+            -1811.89001464844
+          ],
+          [
+            673.489013671875,
+            -1963.91003417969
+          ],
+          [
+            610.205017089844,
+            -2116.5400390625
+          ],
+          [
+            541.557983398438,
+            -2269.59008789063
+          ],
+          [
+            469.399993896484,
+            -2422.92993164063
+          ],
+          [
+            395.173004150391,
+            -2576.42993164063
+          ],
+          [
+            320,
+            -2730
+          ]
+        ],
+        "to": "ridge"
+      },
+      {
+        "from": "home",
+        "id": "home_badlands_main",
+        "kind": "main",
+        "line": [
+          [
+            110,
+            -90
+          ],
+          [
+            143.328994750977,
+            74.7509002685547
+          ],
+          [
+            172.645004272461,
+            238.391006469727
+          ],
+          [
+            194.274002075195,
+            399.901000976563
+          ],
+          [
+            205.177001953125,
+            558.442016601563
+          ],
+          [
+            203.188995361328,
+            713.413024902344
+          ],
+          [
+            187.154006958008,
+            864.494018554688
+          ],
+          [
+            156.964004516602,
+            1011.65002441406
+          ],
+          [
+            113.485000610352,
+            1155.14001464844
+          ],
+          [
+            58.3936004638672,
+            1295.40002441406
+          ],
+          [
+            -6.06851005554199,
+            1433.06994628906
+          ],
+          [
+            -77.3731994628906,
+            1568.84997558594
+          ],
+          [
+            -153,
+            1703.43005371094
+          ],
+          [
+            -230.701995849609,
+            1837.43005371094
+          ],
+          [
+            -308.713989257813,
+            1971.34997558594
+          ],
+          [
+            -385.880004882813,
+            2105.5
+          ],
+          [
+            -461.691986083984,
+            2240.03002929688
+          ],
+          [
+            -536.224975585938,
+            2374.90991210938
+          ],
+          [
+            -610,
+            2510
+          ]
+        ],
+        "to": "badlands"
+      },
+      {
+        "from": "home",
+        "id": "home_badlands_alternate",
+        "kind": "alternate",
+        "line": [
+          [
+            110,
+            -90
+          ],
+          [
+            -42.6814994812012,
+            23.2402992248535
+          ],
+          [
+            -190.304000854492,
+            137.88200378418
+          ],
+          [
+            -328.157989501953,
+            255.227996826172
+          ],
+          [
+            -452.203002929688,
+            376.398986816406
+          ],
+          [
+            -559.317016601563,
+            502.257995605469
+          ],
+          [
+            -647.460998535156,
+            633.369995117188
+          ],
+          [
+            -715.741027832031,
+            769.982971191406
+          ],
+          [
+            -764.364013671875,
+            912.039001464844
+          ],
+          [
+            -794.507019042969,
+            1059.2099609375
+          ],
+          [
+            -808.106018066406,
+            1210.96997070313
+          ],
+          [
+            -807.598999023438,
+            1366.63000488281
+          ],
+          [
+            -795.653015136719,
+            1525.4599609375
+          ],
+          [
+            -774.9169921875,
+            1686.71997070313
+          ],
+          [
+            -747.802978515625,
+            1849.75
+          ],
+          [
+            -716.349975585938,
+            2013.97998046875
+          ],
+          [
+            -682.161010742188,
+            2178.96997070313
+          ],
+          [
+            -646.424011230469,
+            2344.38989257813
+          ],
+          [
+            -610,
+            2510
+          ]
+        ],
+        "to": "badlands"
+      },
+      {
+        "from": "ridge",
+        "id": "ridge_shore_rim",
+        "kind": "rim",
+        "line": [
+          [
+            320,
+            -2730
+          ],
+          [
+            480.114990234375,
+            -2600.98999023438
+          ],
+          [
+            636.276977539063,
+            -2469.97998046875
+          ],
+          [
+            784.85498046875,
+            -2335.14990234375
+          ],
+          [
+            922.820983886719,
+            -2194.94995117188
+          ],
+          [
+            1047.96997070313,
+            -2048.2900390625
+          ],
+          [
+            1159.07995605469,
+            -1894.53002929688
+          ],
+          [
+            1255.90002441406,
+            -1733.56005859375
+          ],
+          [
+            1339.13000488281,
+            -1565.71997070313
+          ],
+          [
+            1410.28002929688,
+            -1391.78002929688
+          ],
+          [
+            1471.39001464844,
+            -1212.78002929688
+          ],
+          [
+            1524.81994628906,
+            -1029.90002441406
+          ],
+          [
+            1572.97998046875,
+            -844.349975585938
+          ],
+          [
+            1618.0400390625,
+            -657.239990234375
+          ],
+          [
+            1661.78002929688,
+            -469.460998535156
+          ],
+          [
+            1705.42004394531,
+            -281.635986328125
+          ],
+          [
+            1749.65002441406,
+            -94.1031036376953
+          ],
+          [
+            1794.58996582031,
+            93.0661010742188
+          ],
+          [
+            1840,
+            280
+          ]
+        ],
+        "to": "shore"
+      },
+      {
+        "from": "shore",
+        "id": "shore_badlands_rim",
+        "kind": "rim",
+        "line": [
+          [
+            1840,
+            280
+          ],
+          [
+            1754.52001953125,
+            459.516998291016
+          ],
+          [
+            1666.26000976563,
+            635.973999023438
+          ],
+          [
+            1572.66003417969,
+            806.570007324219
+          ],
+          [
+            1471.61999511719,
+            968.992004394531
+          ],
+          [
+            1361.65002441406,
+            1121.58996582031
+          ],
+          [
+            1241.93994140625,
+            1263.5
+          ],
+          [
+            1112.43005371094,
+            1394.65002441406
+          ],
+          [
+            973.736999511719,
+            1515.69995117188
+          ],
+          [
+            827.033996582031,
+            1627.94995117188
+          ],
+          [
+            673.888000488281,
+            1733.13000488281
+          ],
+          [
+            516.064025878906,
+            1833.16003417969
+          ],
+          [
+            355.316986083984,
+            1929.97998046875
+          ],
+          [
+            193.208999633789,
+            2025.31005859375
+          ],
+          [
+            30.963399887085,
+            2120.48999023438
+          ],
+          [
+            -130.626007080078,
+            2216.3798828125
+          ],
+          [
+            -291.218994140625,
+            2313.3701171875
+          ],
+          [
+            -450.882995605469,
+            2411.38989257813
+          ],
+          [
+            -610,
+            2510
+          ]
+        ],
+        "to": "badlands"
+      },
+      {
+        "from": "badlands",
+        "id": "badlands_forest_rim",
+        "kind": "rim",
+        "line": [
+          [
+            -610,
+            2510
+          ],
+          [
+            -741.275024414063,
+            2362.19995117188
+          ],
+          [
+            -868.486999511719,
+            2213.10009765625
+          ],
+          [
+            -987.908996582031,
+            2061.47998046875
+          ],
+          [
+            -1096.44995117188,
+            1906.34997558594
+          ],
+          [
+            -1191.89001464844,
+            1746.98999023438
+          ],
+          [
+            -1273.01000976563,
+            1583.02001953125
+          ],
+          [
+            -1339.66003417969,
+            1414.36999511719
+          ],
+          [
+            -1392.64001464844,
+            1241.31994628906
+          ],
+          [
+            -1433.57995605469,
+            1064.38000488281
+          ],
+          [
+            -1464.68994140625,
+            884.273010253906
+          ],
+          [
+            -1488.46997070313,
+            701.801025390625
+          ],
+          [
+            -1507.43994140625,
+            517.776977539063
+          ],
+          [
+            -1523.85998535156,
+            332.930999755859
+          ],
+          [
+            -1539.5400390625,
+            147.843002319336
+          ],
+          [
+            -1555.67004394531,
+            -37.095100402832
+          ],
+          [
+            -1572.85998535156,
+            -221.695999145508
+          ],
+          [
+            -1591.09997558594,
+            -405.951995849609
+          ],
+          [
+            -1610,
+            -590
+          ]
+        ],
+        "to": "forest"
+      },
+      {
+        "from": "forest",
+        "id": "forest_ridge_rim",
+        "kind": "rim",
+        "line": [
+          [
+            -1610,
+            -590
+          ],
+          [
+            -1569.59997558594,
+            -769.151977539063
+          ],
+          [
+            -1525.7900390625,
+            -945.231994628906
+          ],
+          [
+            -1475.43994140625,
+            -1115.41003417969
+          ],
+          [
+            -1415.92004394531,
+            -1277.32995605469
+          ],
+          [
+            -1345.31994628906,
+            -1429.23999023438
+          ],
+          [
+            -1262.5,
+            -1570.14001464844
+          ],
+          [
+            -1167.2099609375,
+            -1699.7900390625
+          ],
+          [
+            -1059.98999023438,
+            -1818.68005371094
+          ],
+          [
+            -942.041015625,
+            -1927.89001464844
+          ],
+          [
+            -815.067016601563,
+            -2028.96997070313
+          ],
+          [
+            -681.043029785156,
+            -2123.67993164063
+          ],
+          [
+            -541.992004394531,
+            -2213.8701171875
+          ],
+          [
+            -399.778991699219,
+            -2301.19995117188
+          ],
+          [
+            -255.944000244141,
+            -2387.07006835938
+          ],
+          [
+            -111.600997924805,
+            -2472.47998046875
+          ],
+          [
+            32.6016006469727,
+            -2558.02001953125
+          ],
+          [
+            176.436004638672,
+            -2643.88989257813
+          ],
+          [
+            320,
+            -2730
+          ]
+        ],
+        "to": "ridge"
+      },
+      {
+        "from": "forest",
+        "id": "forest_shore_bypass",
+        "kind": "bypass",
+        "line": [
+          [
+            -1610,
+            -590
+          ],
+          [
+            -1447.69995117188,
+            -425.230987548828
+          ],
+          [
+            -1284.88000488281,
+            -262.502990722656
+          ],
+          [
+            -1121,
+            -103.976997375488
+          ],
+          [
+            -955.460021972656,
+            47.9752998352051
+          ],
+          [
+            -787.60302734375,
+            190.725997924805
+          ],
+          [
+            -616.702026367188,
+            321.404998779297
+          ],
+          [
+            -441.994995117188,
+            436.992004394531
+          ],
+          [
+            -262.720001220703,
+            534.466003417969
+          ],
+          [
+            -78.1699981689453,
+            611.018981933594
+          ],
+          [
+            112.25,
+            664.296997070313
+          ],
+          [
+            308.954010009766,
+            692.653015136719
+          ],
+          [
+            512.122009277344,
+            695.379028320313
+          ],
+          [
+            721.648986816406,
+            672.883972167969
+          ],
+          [
+            937.1259765625,
+            626.799987792969
+          ],
+          [
+            1157.82995605469,
+            559.995971679688
+          ],
+          [
+            1382.73999023438,
+            476.490997314453
+          ],
+          [
+            1610.60998535156,
+            381.265991210938
+          ],
+          [
+            1840,
+            280
+          ]
+        ],
+        "to": "shore"
+      }
+    ],
+    "shrine_candidates": [
+      {
+        "at": [
+          284,
+          646
+        ],
+        "id": "home_shrine_01",
+        "kind": "bone_shrine",
+        "region": "home",
+        "ring": "home"
+      },
+      {
+        "at": [
+          933,
+          -43
+        ],
+        "id": "home_shrine_02",
+        "kind": "ritual_site",
+        "region": "home",
+        "ring": "home"
+      },
+      {
+        "at": [
+          -1191,
+          -439
+        ],
+        "id": "forest_shrine_01",
+        "kind": "bone_shrine",
+        "region": "forest",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -1683,
+          34
+        ],
+        "id": "forest_shrine_02",
+        "kind": "ritual_site",
+        "region": "forest",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -1177,
+          -73
+        ],
+        "id": "forest_shrine_03",
+        "kind": "bone_shrine",
+        "region": "forest",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          1811,
+          -75
+        ],
+        "id": "shore_shrine_01",
+        "kind": "bone_shrine",
+        "region": "shore",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          1863,
+          649
+        ],
+        "id": "shore_shrine_02",
+        "kind": "ritual_site",
+        "region": "shore",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          1235,
+          -80
+        ],
+        "id": "shore_shrine_03",
+        "kind": "bone_shrine",
+        "region": "shore",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          1098,
+          -2073
+        ],
+        "id": "ridge_shrine_01",
+        "kind": "bone_shrine",
+        "region": "ridge",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          1232,
+          -1708
+        ],
+        "id": "ridge_shrine_02",
+        "kind": "ritual_site",
+        "region": "ridge",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          270,
+          -2065
+        ],
+        "id": "ridge_shrine_03",
+        "kind": "bone_shrine",
+        "region": "ridge",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -915,
+          2271
+        ],
+        "id": "badlands_shrine_01",
+        "kind": "bone_shrine",
+        "region": "badlands",
+        "ring": "outer"
+      },
+      {
+        "at": [
+          -31,
+          2205
+        ],
+        "id": "badlands_shrine_02",
+        "kind": "ritual_site",
+        "region": "badlands",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -199,
+          1685
+        ],
+        "id": "badlands_shrine_03",
+        "kind": "bone_shrine",
+        "region": "badlands",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -15,
+          1222
+        ],
+        "id": "canyon_shrine_01",
+        "kind": "bone_shrine",
+        "region": "canyon",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          1042,
+          1469
+        ],
+        "id": "canyon_shrine_02",
+        "kind": "ritual_site",
+        "region": "canyon",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -143,
+          1452
+        ],
+        "id": "canyon_shrine_03",
+        "kind": "bone_shrine",
+        "region": "canyon",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          397,
+          1824
+        ],
+        "id": "canyon_shrine_04",
+        "kind": "ritual_site",
+        "region": "canyon",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          743,
+          1531
+        ],
+        "id": "canyon_shrine_05",
+        "kind": "bone_shrine",
+        "region": "canyon",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          125,
+          1363
+        ],
+        "id": "canyon_shrine_06",
+        "kind": "ritual_site",
+        "region": "canyon",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -1259,
+          -1467
+        ],
+        "id": "peaks_shrine_01",
+        "kind": "bone_shrine",
+        "region": "peaks",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -277,
+          -1233
+        ],
+        "id": "peaks_shrine_02",
+        "kind": "ritual_site",
+        "region": "peaks",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -1480,
+          -1425
+        ],
+        "id": "peaks_shrine_03",
+        "kind": "bone_shrine",
+        "region": "peaks",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -1209,
+          -1283
+        ],
+        "id": "peaks_shrine_04",
+        "kind": "ritual_site",
+        "region": "peaks",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -1497,
+          -1195
+        ],
+        "id": "peaks_shrine_05",
+        "kind": "bone_shrine",
+        "region": "peaks",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          -1070,
+          -1678
+        ],
+        "id": "peaks_shrine_06",
+        "kind": "ritual_site",
+        "region": "peaks",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          1568,
+          1172
+        ],
+        "id": "marsh_shrine_01",
+        "kind": "bone_shrine",
+        "region": "marsh",
+        "ring": "middle"
+      },
+      {
+        "at": [
+          2704,
+          867
+        ],
+        "id": "marsh_shrine_02",
+        "kind": "ritual_site",
+        "region": "marsh",
+        "ring": "outer"
+      },
+      {
+        "at": [
+          2136,
+          1693
+        ],
+        "id": "marsh_shrine_03",
+        "kind": "bone_shrine",
+        "region": "marsh",
+        "ring": "outer"
+      },
+      {
+        "at": [
+          1781,
+          2144
+        ],
+        "id": "marsh_shrine_04",
+        "kind": "ritual_site",
+        "region": "marsh",
+        "ring": "outer"
+      },
+      {
+        "at": [
+          2429,
+          1777
+        ],
+        "id": "marsh_shrine_05",
+        "kind": "bone_shrine",
+        "region": "marsh",
+        "ring": "outer"
+      },
+      {
+        "at": [
+          2222,
+          1173
+        ],
+        "id": "marsh_shrine_06",
+        "kind": "ritual_site",
+        "region": "marsh",
+        "ring": "outer"
+      }
+    ]
+  },
+  "meta": {
+    "awakening_center": [
+      110,
+      -90
+    ],
+    "awakening_rect": [
+      -190,
+      -390,
+      600,
+      600
+    ],
+    "layout_id": "crown_ridges",
+    "rings_m": [
+      1000,
+      2300,
+      4500
+    ],
+    "seed": 3012,
+    "summary": "The western river and the highland ridge place fords and passes on different approaches. A marsh opens a third wild region in the southeast.",
+    "title": "Crown Ridges",
+    "world_size_m": 6000
+  },
+  "runtime": {
+    "active_shrines": [
+      {
+        "at": [
+          -31,
+          2205
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "hold_the_ritual",
+        "id": "badlands_shrine_02",
+        "kind": "ritual_site",
+        "region": "badlands",
+        "reward_label": "×7 Obsidian",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Hold the Ritual"
+      },
+      {
+        "at": [
+          -15,
+          1222
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "beast_onslaught",
+        "id": "canyon_shrine_01",
+        "kind": "bone_shrine",
+        "region": "canyon",
+        "reward_label": "×14 Hide",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Beast Onslaught"
+      },
+      {
+        "at": [
+          1042,
+          1469
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "hold_the_ritual",
+        "id": "canyon_shrine_02",
+        "kind": "ritual_site",
+        "region": "canyon",
+        "reward_label": "×7 Red Ochre",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Hold the Ritual"
+      },
+      {
+        "at": [
+          -143,
+          1452
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "beast_onslaught",
+        "id": "canyon_shrine_03",
+        "kind": "bone_shrine",
+        "region": "canyon",
+        "reward_label": "×14 Hide",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Beast Onslaught"
+      },
+      {
+        "at": [
+          397,
+          1824
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "hold_the_ritual",
+        "id": "canyon_shrine_04",
+        "kind": "ritual_site",
+        "region": "canyon",
+        "reward_label": "×7 Red Ochre",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Hold the Ritual"
+      },
+      {
+        "at": [
+          125,
+          1363
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "hold_the_ritual",
+        "id": "canyon_shrine_06",
+        "kind": "ritual_site",
+        "region": "canyon",
+        "reward_label": "×7 Red Ochre",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Hold the Ritual"
+      },
+      {
+        "at": [
+          -1177,
+          -73
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "beast_onslaught",
+        "id": "forest_shrine_03",
+        "kind": "bone_shrine",
+        "region": "forest",
+        "reward_label": "×14 Hide",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Beast Onslaught"
+      },
+      {
+        "at": [
+          933,
+          -43
+        ],
+        "clears": 0,
+        "danger": 1,
+        "event": "raid_waves",
+        "id": "home_shrine_02",
+        "kind": "ritual_site",
+        "region": "home",
+        "reward_label": "×12 Flint",
+        "ring": "home",
+        "status": "armed",
+        "title": "Raid Waves"
+      },
+      {
+        "at": [
+          1568,
+          1172
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "beast_onslaught",
+        "id": "marsh_shrine_01",
+        "kind": "bone_shrine",
+        "region": "marsh",
+        "reward_label": "×14 Hide",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Beast Onslaught"
+      },
+      {
+        "at": [
+          2704,
+          867
+        ],
+        "clears": 0,
+        "danger": 3,
+        "event": "raid_waves",
+        "id": "marsh_shrine_02",
+        "kind": "ritual_site",
+        "region": "marsh",
+        "reward_label": "×22 Flint",
+        "ring": "outer",
+        "status": "armed",
+        "title": "Raid Waves"
+      },
+      {
+        "at": [
+          2136,
+          1693
+        ],
+        "clears": 0,
+        "danger": 3,
+        "event": "apex_hunt",
+        "id": "marsh_shrine_03",
+        "kind": "bone_shrine",
+        "region": "marsh",
+        "reward_label": "Pelt Mantle",
+        "ring": "outer",
+        "status": "armed",
+        "title": "Apex Hunt"
+      },
+      {
+        "at": [
+          -1259,
+          -1467
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "apex_hunt",
+        "id": "peaks_shrine_01",
+        "kind": "bone_shrine",
+        "region": "peaks",
+        "reward_label": "Armor",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Apex Hunt"
+      },
+      {
+        "at": [
+          -1497,
+          -1195
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "apex_hunt",
+        "id": "peaks_shrine_05",
+        "kind": "bone_shrine",
+        "region": "peaks",
+        "reward_label": "Armor",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Apex Hunt"
+      },
+      {
+        "at": [
+          -1070,
+          -1678
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "raid_waves",
+        "id": "peaks_shrine_06",
+        "kind": "ritual_site",
+        "region": "peaks",
+        "reward_label": "×17 Flint",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Raid Waves"
+      },
+      {
+        "at": [
+          1232,
+          -1708
+        ],
+        "clears": 0,
+        "danger": 2,
+        "event": "raid_waves",
+        "id": "ridge_shrine_02",
+        "kind": "ritual_site",
+        "region": "ridge",
+        "reward_label": "×17 Flint",
+        "ring": "middle",
+        "status": "armed",
+        "title": "Raid Waves"
+      }
+    ],
+    "bands": [
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -981.857604980469,
+          1244.90246582031
+        ],
+        "id": "badlands:1",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "badlands",
+        "target_size": 4,
+        "y": 48.0203666687012
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          -645.934814453125,
+          1465.30126953125
+        ],
+        "id": "badlands:2",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "badlands",
+        "target_size": 4,
+        "y": 43.5492095947266
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          145.416748046875,
+          2895.01879882813
+        ],
+        "id": "badlands:3",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "badlands",
+        "target_size": 5,
+        "y": 107.519500732422
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -1561.35131835938,
+          2683.34545898438
+        ],
+        "id": "badlands:4",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "badlands",
+        "target_size": 5,
+        "y": 79.1627349853516
+      },
+      {
+        "base_disposition": "hostile",
+        "disposition": "hostile",
+        "home": [
+          -2107.677734375,
+          2276.1279296875
+        ],
+        "id": "badlands:5",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "badlands",
+        "target_size": 3,
+        "y": 55.4251365661621
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          -2132.537109375,
+          1857.43249511719
+        ],
+        "id": "badlands:6",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "badlands",
+        "target_size": 4,
+        "y": 59.1871528625488
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          886.226440429688,
+          1184.14208984375
+        ],
+        "id": "canyon:1",
+        "level": 1,
+        "lineage": "Ash-Born (Ember-Kin)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "canyon",
+        "target_size": 3,
+        "y": 238.821334838867
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          1195.15063476563,
+          1544.3828125
+        ],
+        "id": "canyon:2",
+        "level": 1,
+        "lineage": "Ash-Born (Ember-Kin)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "canyon",
+        "target_size": 3,
+        "y": 276.074645996094
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          1016.17150878906,
+          1933.3173828125
+        ],
+        "id": "canyon:3",
+        "level": 1,
+        "lineage": "Ash-Born (Ember-Kin)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "canyon",
+        "target_size": 5,
+        "y": 208.83381652832
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          954.722106933594,
+          2199.595703125
+        ],
+        "id": "canyon:4",
+        "level": 1,
+        "lineage": "Ash-Born (Ember-Kin)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "canyon",
+        "target_size": 5,
+        "y": 118.063301086426
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          363.246826171875,
+          2185.74951171875
+        ],
+        "id": "canyon:5",
+        "level": 1,
+        "lineage": "Ash-Born (Ember-Kin)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "canyon",
+        "target_size": 5,
+        "y": 78.4665222167969
+      },
+      {
+        "base_disposition": "hostile",
+        "disposition": "hostile",
+        "home": [
+          632.460510253906,
+          1476.37023925781
+        ],
+        "id": "canyon:6",
+        "level": 1,
+        "lineage": "Ash-Born (Ember-Kin)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "canyon",
+        "target_size": 5,
+        "y": 237.479370117188
+      },
+      {
+        "base_disposition": "hostile",
+        "disposition": "hostile",
+        "home": [
+          -2392.42407226563,
+          -569.011901855469
+        ],
+        "id": "forest:1",
+        "level": 1,
+        "lineage": "Lean Folk (Stalker)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "forest",
+        "target_size": 3,
+        "y": 97.4686660766602
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -2439.88891601563,
+          -1331.92114257813
+        ],
+        "id": "forest:2",
+        "level": 1,
+        "lineage": "Lean Folk (Stalker)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "forest",
+        "target_size": 2,
+        "y": 42.7643966674805
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -1372.45129394531,
+          -1067.75732421875
+        ],
+        "id": "forest:3",
+        "level": 1,
+        "lineage": "Lean Folk (Stalker)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "forest",
+        "target_size": 3,
+        "y": 400.367126464844
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -1182.8251953125,
+          218.945098876953
+        ],
+        "id": "forest:4",
+        "level": 1,
+        "lineage": "Lean Folk (Stalker)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "forest",
+        "target_size": 4,
+        "y": 48.707103729248
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          -2528.37353515625,
+          1372.62463378906
+        ],
+        "id": "forest:5",
+        "level": 1,
+        "lineage": "Lean Folk (Stalker)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "forest",
+        "target_size": 2,
+        "y": 45.1926383972168
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          -2709.11010742188,
+          743.72119140625
+        ],
+        "id": "forest:6",
+        "level": 1,
+        "lineage": "Lean Folk (Stalker)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "forest",
+        "target_size": 3,
+        "y": 49.9020881652832
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -641.910766601563,
+          -458.841552734375
+        ],
+        "id": "home:1",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "home",
+        "target_size": 3,
+        "y": 80.9186706542969
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          445.370086669922,
+          -1145.42602539063
+        ],
+        "id": "home:2",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "home",
+        "target_size": 2,
+        "y": 42.7448081970215
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          602.400390625,
+          -306.660339355469
+        ],
+        "id": "home:3",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "home",
+        "target_size": 2,
+        "y": 94.6337051391602
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          836.937255859375,
+          118.046798706055
+        ],
+        "id": "home:4",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "home",
+        "target_size": 2,
+        "y": 70.469612121582
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          -24.5536880493164,
+          279.403900146484
+        ],
+        "id": "home:5",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "home",
+        "target_size": 2,
+        "y": 115.535659790039
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -979.52197265625,
+          935.326416015625
+        ],
+        "id": "home:6",
+        "level": 1,
+        "lineage": "Tall Folk (Goliath)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "home",
+        "target_size": 2,
+        "y": 53.7495727539063
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          2826.19555664063,
+          1321.71484375
+        ],
+        "id": "marsh:1",
+        "level": 1,
+        "lineage": "Fen-Tidal (Mire-Folk)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "marsh",
+        "target_size": 4,
+        "y": 46.0706825256348
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          2725.96240234375,
+          2681.01806640625
+        ],
+        "id": "marsh:2",
+        "level": 1,
+        "lineage": "Fen-Tidal (Mire-Folk)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "marsh",
+        "target_size": 2,
+        "y": 44.2571220397949
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          2297.01586914063,
+          2174.50048828125
+        ],
+        "id": "marsh:3",
+        "level": 1,
+        "lineage": "Fen-Tidal (Mire-Folk)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "marsh",
+        "target_size": 4,
+        "y": 48.8010177612305
+      },
+      {
+        "base_disposition": "hostile",
+        "disposition": "hostile",
+        "home": [
+          1761.20483398438,
+          1684.21337890625
+        ],
+        "id": "marsh:4",
+        "level": 1,
+        "lineage": "Fen-Tidal (Mire-Folk)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "marsh",
+        "target_size": 5,
+        "y": 116.795372009277
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          1929.26672363281,
+          1328.79125976563
+        ],
+        "id": "marsh:5",
+        "level": 1,
+        "lineage": "Fen-Tidal (Mire-Folk)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "marsh",
+        "target_size": 5,
+        "y": 91.0084838867188
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          2249.60571289063,
+          1420.01733398438
+        ],
+        "id": "marsh:6",
+        "level": 1,
+        "lineage": "Fen-Tidal (Mire-Folk)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "marsh",
+        "target_size": 2,
+        "y": 53.7747116088867
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          -457.559326171875,
+          -2095.23852539063
+        ],
+        "id": "peaks:1",
+        "level": 1,
+        "lineage": "Peaksmen",
+        "member_count": 3,
+        "provoked": false,
+        "region": "peaks",
+        "target_size": 3,
+        "y": 129.801727294922
+      },
+      {
+        "base_disposition": "hostile",
+        "disposition": "hostile",
+        "home": [
+          -972.831420898438,
+          -1737.45629882813
+        ],
+        "id": "peaks:2",
+        "level": 1,
+        "lineage": "Peaksmen",
+        "member_count": 5,
+        "provoked": false,
+        "region": "peaks",
+        "target_size": 5,
+        "y": 488.3525390625
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -1549.48059082031,
+          -1647.14794921875
+        ],
+        "id": "peaks:3",
+        "level": 1,
+        "lineage": "Peaksmen",
+        "member_count": 4,
+        "provoked": false,
+        "region": "peaks",
+        "target_size": 4,
+        "y": 409.938323974609
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -2606.49291992188,
+          -2250.3505859375
+        ],
+        "id": "peaks:4",
+        "level": 1,
+        "lineage": "Peaksmen",
+        "member_count": 5,
+        "provoked": false,
+        "region": "peaks",
+        "target_size": 5,
+        "y": 48.6823272705078
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          -2209.33569335938,
+          -2377.0947265625
+        ],
+        "id": "peaks:5",
+        "level": 1,
+        "lineage": "Peaksmen",
+        "member_count": 3,
+        "provoked": false,
+        "region": "peaks",
+        "target_size": 3,
+        "y": 57.2314910888672
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -1492.19348144531,
+          -2817.07836914063
+        ],
+        "id": "peaks:6",
+        "level": 1,
+        "lineage": "Peaksmen",
+        "member_count": 2,
+        "provoked": false,
+        "region": "peaks",
+        "target_size": 2,
+        "y": 49.3472518920898
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          1069.5068359375,
+          -1387.90185546875
+        ],
+        "id": "ridge:1",
+        "level": 1,
+        "lineage": "Hardy Folk (Crag-Born)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "ridge",
+        "target_size": 4,
+        "y": 58.3878860473633
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -164.068969726563,
+          -2166.51977539063
+        ],
+        "id": "ridge:2",
+        "level": 1,
+        "lineage": "Hardy Folk (Crag-Born)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "ridge",
+        "target_size": 5,
+        "y": 129.112091064453
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          -147.839965820313,
+          -2766.34643554688
+        ],
+        "id": "ridge:3",
+        "level": 1,
+        "lineage": "Hardy Folk (Crag-Born)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "ridge",
+        "target_size": 2,
+        "y": 285.802093505859
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          2125.44580078125,
+          -2849.73974609375
+        ],
+        "id": "ridge:4",
+        "level": 1,
+        "lineage": "Hardy Folk (Crag-Born)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "ridge",
+        "target_size": 5,
+        "y": 43.2676162719727
+      },
+      {
+        "base_disposition": "hostile",
+        "disposition": "hostile",
+        "home": [
+          1762.76318359375,
+          -2472.306640625
+        ],
+        "id": "ridge:5",
+        "level": 1,
+        "lineage": "Hardy Folk (Crag-Born)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "ridge",
+        "target_size": 2,
+        "y": 45.6643714904785
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          2386.93994140625,
+          -2044.22607421875
+        ],
+        "id": "ridge:6",
+        "level": 1,
+        "lineage": "Hardy Folk (Crag-Born)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "ridge",
+        "target_size": 3,
+        "y": 39.3529624938965
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          2896.95922851563,
+          627.044921875
+        ],
+        "id": "shore:1",
+        "level": 1,
+        "lineage": "Small Folk (Swift-Kin)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "shore",
+        "target_size": 4,
+        "y": 45.2521781921387
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          1543.54565429688,
+          116.958923339844
+        ],
+        "id": "shore:2",
+        "level": 1,
+        "lineage": "Small Folk (Swift-Kin)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "shore",
+        "target_size": 2,
+        "y": 79.585823059082
+      },
+      {
+        "base_disposition": "hostile",
+        "disposition": "hostile",
+        "home": [
+          1532.40832519531,
+          -557.557250976563
+        ],
+        "id": "shore:3",
+        "level": 1,
+        "lineage": "Small Folk (Swift-Kin)",
+        "member_count": 3,
+        "provoked": false,
+        "region": "shore",
+        "target_size": 3,
+        "y": 45.8039245605469
+      },
+      {
+        "base_disposition": "friendly",
+        "disposition": "friendly",
+        "home": [
+          1989.19030761719,
+          -955.689208984375
+        ],
+        "id": "shore:4",
+        "level": 1,
+        "lineage": "Small Folk (Swift-Kin)",
+        "member_count": 2,
+        "provoked": false,
+        "region": "shore",
+        "target_size": 2,
+        "y": 48.6579971313477
+      },
+      {
+        "base_disposition": "wary",
+        "disposition": "wary",
+        "home": [
+          2858.72314453125,
+          -1783.73913574219
+        ],
+        "id": "shore:5",
+        "level": 1,
+        "lineage": "Small Folk (Swift-Kin)",
+        "member_count": 5,
+        "provoked": false,
+        "region": "shore",
+        "target_size": 5,
+        "y": 39.8988037109375
+      },
+      {
+        "base_disposition": "hostile",
+        "disposition": "hostile",
+        "home": [
+          2749.24047851563,
+          -926.416076660156
+        ],
+        "id": "shore:6",
+        "level": 1,
+        "lineage": "Small Folk (Swift-Kin)",
+        "member_count": 4,
+        "provoked": false,
+        "region": "shore",
+        "target_size": 4,
+        "y": 46.3108558654785
+      }
+    ],
+    "camps": [
+      {
+        "at": [
+          110,
+          -90
+        ],
+        "faction": 0,
+        "name": "Map Survey",
+        "region": "home"
+      },
+      {
+        "at": [
+          -610,
+          2510
+        ],
+        "faction": 1,
+        "name": "Crag-Goliaths",
+        "region": "badlands"
+      },
+      {
+        "at": [
+          -1610,
+          -590
+        ],
+        "faction": 2,
+        "name": "Sun-Stalkers",
+        "region": "forest"
+      },
+      {
+        "at": [
+          1840,
+          280
+        ],
+        "faction": 3,
+        "name": "Swift-Fang Clan",
+        "region": "shore"
+      },
+      {
+        "at": [
+          320,
+          -2730
+        ],
+        "faction": 4,
+        "name": "Earth-Root Tribe",
+        "region": "ridge"
+      },
+      {
+        "at": [
+          -1537.80786132813,
+          626.119873046875
+        ],
+        "faction": 5,
+        "name": "Nomadic Cavemen",
+        "region": "forest"
+      },
+      {
+        "at": [
+          -30,
+          10
+        ],
+        "faction": 6,
+        "name": "The Outcast Rebels",
+        "region": "home"
+      }
+    ],
+    "caves": [
+      {
+        "at": [
+          -1518,
+          673
+        ],
+        "id": "hollow_bark_cave",
+        "kind": "caveman_cave",
+        "name": "Hollow Bark Cave",
+        "region": "forest"
+      },
+      {
+        "at": [
+          -113,
+          -2681
+        ],
+        "id": "stonehand_cave",
+        "kind": "caveman_cave",
+        "name": "Stonehand Cave",
+        "region": "ridge"
+      },
+      {
+        "at": [
+          604,
+          1972
+        ],
+        "id": "hollow_jaw_bone_cave",
+        "kind": "caveman_cave",
+        "name": "Hollow Jaw Bone Cave",
+        "region": "canyon"
+      },
+      {
+        "at": [
+          -980,
+          -1812
+        ],
+        "id": "high_throat_bone_cave",
+        "kind": "caveman_cave",
+        "name": "High Throat Bone Cave",
+        "region": "peaks"
+      },
+      {
+        "at": [
+          105.829925537109,
+          -79.8210754394531
+        ],
+        "id": "waking_hollow_mouth",
+        "kind": "opening_cavern",
+        "name": "Waking Hollow (seed 3012)",
+        "region": "home"
+      }
+    ],
+    "emergence": [
+      101.521049499512,
+      -86.4493179321289
+    ],
+    "mouth": [
+      105.829925537109,
+      -79.8210754394531
+    ],
+    "mouth_yaw": 2.7527715981588,
+    "nomad_camp": [
+      -1537.80786132813,
+      626.119873046875
+    ],
+    "player_nodes": [
+      {
+        "at": [
+          118.029479980469,
+          -105.060890197754
+        ],
+        "hand": false,
+        "id": "pn:0",
+        "label": "Wood",
+        "node_class": "TREE",
+        "region": "home",
+        "resource": "wood",
+        "site": "camp_0",
+        "y": 140.602737426758,
+        "yield": 5
+      },
+      {
+        "at": [
+          97.2989807128906,
+          -98.6678466796875
+        ],
+        "hand": false,
+        "id": "pn:1",
+        "label": "Stone",
+        "node_class": "STONE",
+        "region": "home",
+        "resource": "stone",
+        "site": "camp_0",
+        "y": 140.602737426758,
+        "yield": 5
+      },
+      {
+        "at": [
+          126.344413757324,
+          -86.7156524658203
+        ],
+        "hand": true,
+        "id": "pn:2",
+        "label": "Wood",
+        "node_class": "LOOSE_STICKS",
+        "region": "home",
+        "resource": "wood",
+        "site": "camp_0",
+        "y": 140.602737426758,
+        "yield": 4
+      },
+      {
+        "at": [
+          122.117263793945,
+          -85.1723785400391
+        ],
+        "hand": true,
+        "id": "pn:3",
+        "label": "Wood",
+        "node_class": "LOOSE_STICKS",
+        "region": "home",
+        "resource": "wood",
+        "site": "camp_0",
+        "y": 140.602737426758,
+        "yield": 4
+      },
+      {
+        "at": [
+          124.382255554199,
+          -89.889404296875
+        ],
+        "hand": true,
+        "id": "pn:4",
+        "label": "Stone",
+        "node_class": "LOOSE_STONES",
+        "region": "home",
+        "resource": "stone",
+        "site": "camp_0",
+        "y": 140.602737426758,
+        "yield": 4
+      },
+      {
+        "at": [
+          119.618118286133,
+          -100.605056762695
+        ],
+        "hand": true,
+        "id": "pn:5",
+        "label": "Stone",
+        "node_class": "LOOSE_STONES",
+        "region": "home",
+        "resource": "stone",
+        "site": "camp_0",
+        "y": 140.602737426758,
+        "yield": 4
+      },
+      {
+        "at": [
+          100.383491516113,
+          -99.7665939331055
+        ],
+        "hand": true,
+        "id": "pn:6",
+        "label": "Flint",
+        "node_class": "FLINT_NODULE",
+        "region": "home",
+        "resource": "flint",
+        "site": "camp_0",
+        "y": 140.602737426758,
+        "yield": 3
+      },
+      {
+        "at": [
+          -196.3046875,
+          -55.1621589660645
+        ],
+        "hand": false,
+        "id": "pn:7",
+        "label": "Wood",
+        "node_class": "TREE",
+        "region": "home",
+        "resource": "wood",
+        "site": "home_forest_main_01",
+        "y": 45.1343879699707,
+        "yield": 5
+      },
+      {
+        "at": [
+          -188.790374755859,
+          -25.2365913391113
+        ],
+        "hand": true,
+        "id": "pn:8",
+        "label": "Wood",
+        "node_class": "LOOSE_STICKS",
+        "region": "home",
+        "resource": "wood",
+        "site": "home_forest_main_01",
+        "y": 46.4345207214355,
+        "yield": 4
+      },
+      {
+        "at": [
+          416.995147705078,
+          -168.617568969727
+        ],
+        "hand": false,
+        "id": "pn:9",
+        "label": "Stone",
+        "node_class": "STONE",
+        "region": "home",
+        "resource": "stone",
+        "site": "home_shore_main_01",
+        "y": 119.081939697266,
+        "yield": 5
+      },
+      {
+        "at": [
+          411.718719482422,
+          -142.371139526367
+        ],
+        "hand": true,
+        "id": "pn:10",
+        "label": "Stone",
+        "node_class": "LOOSE_STONES",
+        "region": "home",
+        "resource": "stone",
+        "site": "home_shore_main_01",
+        "y": 119.495262145996,
+        "yield": 4
+      },
+      {
+        "at": [
+          -1.39516448974609,
+          -379.908020019531
+        ],
+        "hand": false,
+        "id": "pn:11",
+        "label": "Stone",
+        "node_class": "STONE",
+        "region": "home",
+        "resource": "stone",
+        "site": "home_ridge_main_01",
+        "y": 124.436012268066,
+        "yield": 5
+      },
+      {
+        "at": [
+          -2.39251327514648,
+          -368.451385498047
+        ],
+        "hand": true,
+        "id": "pn:12",
+        "label": "Flint",
+        "node_class": "FLINT_NODULE",
+        "region": "home",
+        "resource": "flint",
+        "site": "home_ridge_main_01",
+        "y": 125.636505126953,
+        "yield": 3
+      },
+      {
+        "at": [
+          184.962020874023,
+          211.736831665039
+        ],
+        "hand": false,
+        "id": "pn:13",
+        "label": "Wood",
+        "node_class": "TREE",
+        "region": "home",
+        "resource": "wood",
+        "site": "home_badlands_main_01",
+        "y": 117.340530395508,
+        "yield": 5
+      },
+      {
+        "at": [
+          153.915649414063,
+          217.027236938477
+        ],
+        "hand": true,
+        "id": "pn:14",
+        "label": "Wood",
+        "node_class": "LOOSE_STICKS",
+        "region": "home",
+        "resource": "wood",
+        "site": "home_badlands_main_01",
+        "y": 118.288543701172,
+        "yield": 4
+      },
+      {
+        "at": [
+          -1058.5859375,
+          -331.923583984375
+        ],
+        "hand": false,
+        "id": "pn:15",
+        "label": "Wood",
+        "node_class": "TREE",
+        "region": "forest",
+        "resource": "wood",
+        "site": "home_forest_main_04",
+        "y": 125.336860656738,
+        "yield": 5
+      },
+      {
+        "at": [
+          -1042.85974121094,
+          -326.292419433594
+        ],
+        "hand": true,
+        "id": "pn:16",
+        "label": "Wood",
+        "node_class": "LOOSE_STICKS",
+        "region": "forest",
+        "resource": "wood",
+        "site": "home_forest_main_04",
+        "y": 121.993209838867,
+        "yield": 4
+      },
+      {
+        "at": [
+          1264.11499023438,
+          41.5463256835938
+        ],
+        "hand": false,
+        "id": "pn:17",
+        "label": "Stone",
+        "node_class": "STONE",
+        "region": "shore",
+        "resource": "stone",
+        "site": "home_shore_main_04",
+        "y": 66.4091873168945,
+        "yield": 5
+      },
+      {
+        "at": [
+          1261.92749023438,
+          63.8837699890137
+        ],
+        "hand": true,
+        "id": "pn:18",
+        "label": "Stone",
+        "node_class": "LOOSE_STONES",
+        "region": "shore",
+        "resource": "stone",
+        "site": "home_shore_main_04",
+        "y": 67.0593795776367,
+        "yield": 4
+      },
+      {
+        "at": [
+          -188.579116821289,
+          -1283.02758789063
+        ],
+        "hand": false,
+        "id": "pn:19",
+        "label": "Stone",
+        "node_class": "STONE",
+        "region": "peaks",
+        "resource": "stone",
+        "site": "home_ridge_main_04",
+        "y": 106.31950378418,
+        "yield": 5
+      },
+      {
+        "at": [
+          -166.423797607422,
+          -1259.37805175781
+        ],
+        "hand": true,
+        "id": "pn:20",
+        "label": "Flint",
+        "node_class": "FLINT_NODULE",
+        "region": "peaks",
+        "resource": "flint",
+        "site": "home_ridge_main_04",
+        "y": 92.9316864013672,
+        "yield": 3
+      },
+      {
+        "at": [
+          106.219009399414,
+          1145.81750488281
+        ],
+        "hand": false,
+        "id": "pn:21",
+        "label": "Wood",
+        "node_class": "TREE",
+        "region": "canyon",
+        "resource": "wood",
+        "site": "home_badlands_main_04",
+        "y": 83.7234115600586,
+        "yield": 5
+      },
+      {
+        "at": [
+          134.251098632813,
+          1130.19165039063
+        ],
+        "hand": true,
+        "id": "pn:22",
+        "label": "Flint",
+        "node_class": "FLINT_NODULE",
+        "region": "canyon",
+        "resource": "flint",
+        "site": "home_badlands_main_04",
+        "y": 88.4118347167969,
+        "yield": 3
+      }
+    ],
+    "reserves": [
+      {
+        "at": [
+          -1059.55078125,
+          2057.24365234375
+        ],
+        "id": "badlands:reserve:1",
+        "region": "badlands",
+        "y": 164.480331420898
+      },
+      {
+        "at": [
+          -2217.86694335938,
+          2460.375
+        ],
+        "id": "badlands:reserve:2",
+        "region": "badlands",
+        "y": 51.0130996704102
+      },
+      {
+        "at": [
+          -1836.87646484375,
+          2869.509765625
+        ],
+        "id": "badlands:reserve:3",
+        "region": "badlands",
+        "y": 46.9978103637695
+      },
+      {
+        "at": [
+          -2882.72216796875,
+          1919.34936523438
+        ],
+        "id": "badlands:reserve:4",
+        "region": "badlands",
+        "y": 34.9854469299316
+      },
+      {
+        "at": [
+          1555.28247070313,
+          2434.39233398438
+        ],
+        "id": "canyon:reserve:1",
+        "region": "canyon",
+        "y": 52.2019195556641
+      },
+      {
+        "at": [
+          1150.47778320313,
+          2344.8662109375
+        ],
+        "id": "canyon:reserve:2",
+        "region": "canyon",
+        "y": 66.9114685058594
+      },
+      {
+        "at": [
+          866.597778320313,
+          2375.5458984375
+        ],
+        "id": "canyon:reserve:3",
+        "region": "canyon",
+        "y": 66.8638229370117
+      },
+      {
+        "at": [
+          1425.89538574219,
+          1837.93627929688
+        ],
+        "id": "canyon:reserve:4",
+        "region": "canyon",
+        "y": 179.928115844727
+      },
+      {
+        "at": [
+          -2029.50329589844,
+          -997.977416992188
+        ],
+        "id": "forest:reserve:1",
+        "region": "forest",
+        "y": 136.601318359375
+      },
+      {
+        "at": [
+          -2337.87133789063,
+          -973.059265136719
+        ],
+        "id": "forest:reserve:2",
+        "region": "forest",
+        "y": 86.0698852539063
+      },
+      {
+        "at": [
+          -1101.35961914063,
+          797.880004882813
+        ],
+        "id": "forest:reserve:3",
+        "region": "forest",
+        "y": 51.6248168945313
+      },
+      {
+        "at": [
+          -2118.25219726563,
+          49.7195129394531
+        ],
+        "id": "forest:reserve:4",
+        "region": "forest",
+        "y": 66.7571411132813
+      },
+      {
+        "at": [
+          15.1817512512207,
+          -751.923706054688
+        ],
+        "id": "home:reserve:1",
+        "region": "home",
+        "y": 73.026496887207
+      },
+      {
+        "at": [
+          -242.699798583984,
+          -817.380126953125
+        ],
+        "id": "home:reserve:2",
+        "region": "home",
+        "y": 56.8526954650879
+      },
+      {
+        "at": [
+          347.150726318359,
+          -483.369812011719
+        ],
+        "id": "home:reserve:3",
+        "region": "home",
+        "y": 109.745063781738
+      },
+      {
+        "at": [
+          693.284301757813,
+          -990.730407714844
+        ],
+        "id": "home:reserve:4",
+        "region": "home",
+        "y": 52.7009468078613
+      },
+      {
+        "at": [
+          1615.88842773438,
+          1150.6982421875
+        ],
+        "id": "marsh:reserve:1",
+        "region": "marsh",
+        "y": 159.419403076172
+      },
+      {
+        "at": [
+          2760.1396484375,
+          2417.865234375
+        ],
+        "id": "marsh:reserve:2",
+        "region": "marsh",
+        "y": 36.4979667663574
+      },
+      {
+        "at": [
+          2115.79296875,
+          1651.78479003906
+        ],
+        "id": "marsh:reserve:3",
+        "region": "marsh",
+        "y": 53.4644012451172
+      },
+      {
+        "at": [
+          1740.61596679688,
+          728.939453125
+        ],
+        "id": "marsh:reserve:4",
+        "region": "marsh",
+        "y": 91.4249725341797
+      },
+      {
+        "at": [
+          -1523.00280761719,
+          -1240.77978515625
+        ],
+        "id": "peaks:reserve:1",
+        "region": "peaks",
+        "y": 415.252899169922
+      },
+      {
+        "at": [
+          -1225.9306640625,
+          -2525.21020507813
+        ],
+        "id": "peaks:reserve:2",
+        "region": "peaks",
+        "y": 47.199779510498
+      },
+      {
+        "at": [
+          -2370.58740234375,
+          -1989.77600097656
+        ],
+        "id": "peaks:reserve:3",
+        "region": "peaks",
+        "y": 53.207160949707
+      },
+      {
+        "at": [
+          -1688.93579101563,
+          -2962.2392578125
+        ],
+        "id": "peaks:reserve:4",
+        "region": "peaks",
+        "y": 50.6986885070801
+      },
+      {
+        "at": [
+          1876.40307617188,
+          -1827.78491210938
+        ],
+        "id": "ridge:reserve:1",
+        "region": "ridge",
+        "y": 55.576732635498
+      },
+      {
+        "at": [
+          -5.18011474609375,
+          -1750.55480957031
+        ],
+        "id": "ridge:reserve:2",
+        "region": "ridge",
+        "y": 48.8907203674316
+      },
+      {
+        "at": [
+          1524.19738769531,
+          -2407.37475585938
+        ],
+        "id": "ridge:reserve:3",
+        "region": "ridge",
+        "y": 47.023609161377
+      },
+      {
+        "at": [
+          1882.96801757813,
+          -2164.07275390625
+        ],
+        "id": "ridge:reserve:4",
+        "region": "ridge",
+        "y": 54.9673233032227
+      },
+      {
+        "at": [
+          1672.26489257813,
+          -78.3975830078125
+        ],
+        "id": "shore:reserve:1",
+        "region": "shore",
+        "y": 78.581169128418
+      },
+      {
+        "at": [
+          2283.6083984375,
+          -867.16357421875
+        ],
+        "id": "shore:reserve:2",
+        "region": "shore",
+        "y": 54.0308151245117
+      },
+      {
+        "at": [
+          1377.35791015625,
+          -220.434173583984
+        ],
+        "id": "shore:reserve:3",
+        "region": "shore",
+        "y": 59.4418487548828
+      },
+      {
+        "at": [
+          2688.18676757813,
+          -1258.6875
+        ],
+        "id": "shore:reserve:4",
+        "region": "shore",
+        "y": 48.5671844482422
+      }
+    ],
+    "route_constants": {
+      "ROUTE_CAMP": [
+        110,
+        -90
+      ],
+      "ROUTE_CAMP_RADIUS": 40,
+      "ROUTE_EXIT": [
+        101.519996643066,
+        -86.4499969482422
+      ],
+      "ROUTE_MEADOW": [
+        126,
+        -61
+      ],
+      "ROUTE_MEADOW_REACH": 7,
+      "ROUTE_RAIDER_LANE": [
+        141,
+        -84
+      ],
+      "ROUTE_WILDLIFE_VIEW": [
+        119,
+        -68
+      ]
+    }
+  },
+  "wildlife": {
+    "apexes_authored": [
+      {
+        "at": [
+          740,
+          355
+        ],
+        "id": "apex:crowned_stag",
+        "name": "Crowned Stag",
+        "radius_m": 65,
+        "region": "home",
+        "species": "CROWNED_STAG"
+      },
+      {
+        "at": [
+          -1830,
+          -1070
+        ],
+        "id": "apex:shadow_stalker",
+        "name": "Shadow Stalker",
+        "radius_m": 72,
+        "region": "forest",
+        "species": "SHADOW_STALKER"
+      },
+      {
+        "at": [
+          1700,
+          -570
+        ],
+        "id": "apex:mire_leviathan",
+        "name": "Mire Leviathan",
+        "radius_m": 56,
+        "region": "shore",
+        "species": "MIRE_LEVIATHAN"
+      },
+      {
+        "at": [
+          530,
+          -2330
+        ],
+        "id": "apex:iron_aurochs",
+        "name": "Iron Aurochs",
+        "radius_m": 68,
+        "region": "ridge",
+        "species": "IRON_AUROCHS"
+      },
+      {
+        "at": [
+          -333,
+          2813
+        ],
+        "id": "apex:embercrest_raptor",
+        "name": "Embercrest Velociraptor",
+        "radius_m": 63,
+        "region": "badlands",
+        "species": "EMBERCREST_RAPTOR"
+      },
+      {
+        "at": [
+          615,
+          1810
+        ],
+        "id": "apex:ochre_terrorbird",
+        "name": "Ochre Terrorbird",
+        "radius_m": 78,
+        "region": "canyon",
+        "species": "OCHRE_TERRORBIRD"
+      },
+      {
+        "at": [
+          -1350,
+          -1510
+        ],
+        "id": "apex:frost_megacerops",
+        "name": "Frost Megacerops",
+        "radius_m": 62,
+        "region": "peaks",
+        "species": "FROST_MEGACEROPS"
+      },
+      {
+        "at": [
+          1488,
+          1060
+        ],
+        "id": "apex:bog_snapper",
+        "name": "Bog Snapper",
+        "radius_m": 47,
+        "region": "marsh",
+        "species": "BOG_SNAPPER"
+      }
+    ],
+    "flyer_nests": [
+      {
+        "approach": [
+          -1043.36059570313,
+          -1829.79138183594
+        ],
+        "id": "flyer_nest:1:azhdarchid",
+        "name": "Azhdarchid Pterosaur",
+        "position": [
+          -1040.8662109375,
+          -1831.45812988281
+        ],
+        "region": "peaks",
+        "road": [
+          -1059.98999023438,
+          -1818.68005371094
+        ],
+        "species": "AZHDARCHID"
+      },
+      {
+        "approach": [
+          -798.430603027344,
+          -2040.08129882813
+        ],
+        "id": "flyer_nest:2:azhdarchid",
+        "name": "Azhdarchid Pterosaur",
+        "position": [
+          -795.936218261719,
+          -2041.748046875
+        ],
+        "region": "peaks",
+        "road": [
+          -815.059997558594,
+          -2028.96997070313
+        ],
+        "species": "AZHDARCHID"
+      },
+      {
+        "approach": [
+          693.505676269531,
+          1737.03173828125
+        ],
+        "id": "flyer_nest:3:teratorn",
+        "name": "Teratorn",
+        "position": [
+          696.448059082031,
+          1737.61706542969
+        ],
+        "region": "canyon",
+        "road": [
+          673.890014648438,
+          1733.13000488281
+        ],
+        "species": "TERATORN"
+      },
+      {
+        "approach": [
+          1241.93994140625,
+          1283.5
+        ],
+        "id": "flyer_nest:4:teratorn",
+        "name": "Teratorn",
+        "position": [
+          1241.93994140625,
+          1286.5
+        ],
+        "region": "canyon",
+        "road": [
+          1241.93994140625,
+          1263.5
+        ],
+        "species": "TERATORN"
+      }
+    ],
+    "live": [
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          133.987365722656,
+          -143.164825439453
+        ],
+        "home_range_m": 14,
+        "id": "wl:1:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          133.987365722656,
+          -143.164825439453
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          137.464141845703,
+          -139.238815307617
+        ],
+        "home_range_m": 14,
+        "id": "wl:2:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          137.464141845703,
+          -139.238815307617
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          152.747634887695,
+          -136.533920288086
+        ],
+        "home_range_m": 14,
+        "id": "wl:3:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          152.747634887695,
+          -136.533920288086
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          149.0693359375,
+          -142.998199462891
+        ],
+        "home_range_m": 14,
+        "id": "wl:4:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          149.0693359375,
+          -142.998199462891
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1490.10754394531,
+          -559.665466308594
+        ],
+        "home_range_m": 14,
+        "id": "wl:5:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1490.10754394531,
+          -559.665466308594
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1486.99621582031,
+          -557.459228515625
+        ],
+        "home_range_m": 14,
+        "id": "wl:6:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1486.99621582031,
+          -557.459228515625
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1482.4091796875,
+          -544.732421875
+        ],
+        "home_range_m": 14,
+        "id": "wl:7:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1482.4091796875,
+          -544.732421875
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1487.63989257813,
+          -547.310119628906
+        ],
+        "home_range_m": 14,
+        "id": "wl:8:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1487.63989257813,
+          -547.310119628906
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          128.881652832031,
+          -52.1782302856445
+        ],
+        "home_range_m": 14,
+        "id": "wl:9:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          128.881652832031,
+          -52.1782302856445
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          119.141639709473,
+          -60.0060844421387
+        ],
+        "home_range_m": 14,
+        "id": "wl:10:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          119.141639709473,
+          -60.0060844421387
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          129.571640014648,
+          -60.2468109130859
+        ],
+        "home_range_m": 14,
+        "id": "wl:11:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          129.571640014648,
+          -60.2468109130859
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1674.85119628906,
+          -540.918579101563
+        ],
+        "home_range_m": 14,
+        "id": "wl:12:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1674.85119628906,
+          -540.918579101563
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1671.48718261719,
+          -542.403625488281
+        ],
+        "home_range_m": 14,
+        "id": "wl:13:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1671.48718261719,
+          -542.403625488281
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Slateback Boar",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1656.9111328125,
+          -515.126342773438
+        ],
+        "home_range_m": 14,
+        "id": "wl:14:slateback_boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1656.9111328125,
+          -515.126342773438
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Dire Wolf",
+        "animal_type": "WOLF",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1452.19287109375,
+          -690.465270996094
+        ],
+        "home_range_m": 14,
+        "id": "wl:15:wolf",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          -1452.19287109375,
+          -690.465270996094
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Dire Wolf",
+        "animal_type": "WOLF",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1440.99072265625,
+          -678.134094238281
+        ],
+        "home_range_m": 14,
+        "id": "wl:16:wolf",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          -1440.99072265625,
+          -678.134094238281
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Dire Wolf",
+        "animal_type": "WOLF",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1443.29724121094,
+          -685.107971191406
+        ],
+        "home_range_m": 14,
+        "id": "wl:17:wolf",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          -1443.29724121094,
+          -685.107971191406
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Dire Wolf",
+        "animal_type": "WOLF",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          247.145660400391,
+          -177.601303100586
+        ],
+        "home_range_m": 14,
+        "id": "wl:18:wolf",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          247.145660400391,
+          -177.601303100586
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Dire Wolf",
+        "animal_type": "WOLF",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          248.996368408203,
+          -186.626663208008
+        ],
+        "home_range_m": 14,
+        "id": "wl:19:wolf",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          248.996368408203,
+          -186.626663208008
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Reedjaw",
+        "animal_type": "REEDJAW",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1970.43493652344,
+          194.031723022461
+        ],
+        "home_range_m": 14,
+        "id": "wl:20:reedjaw",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          1970.43493652344,
+          194.031723022461
+        ],
+        "region": "shore",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Sabertooth Tiger",
+        "animal_type": "SABERTOOTH",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1822.76098632813,
+          -1139.86706542969
+        ],
+        "home_range_m": 14,
+        "id": "wl:21:sabertooth",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          -1822.76098632813,
+          -1139.86706542969
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Sabertooth Tiger",
+        "animal_type": "SABERTOOTH",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1828.83154296875,
+          -1138.82556152344
+        ],
+        "home_range_m": 14,
+        "id": "wl:22:sabertooth",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          -1828.83154296875,
+          -1138.82556152344
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Woolly Mammoth",
+        "animal_type": "MAMMOTH",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          131.098663330078,
+          -208.060272216797
+        ],
+        "home_range_m": 14,
+        "id": "wl:23:mammoth",
+        "is_aggro": false,
+        "is_boss": true,
+        "pos": [
+          131.098663330078,
+          -208.060272216797
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Woolly Mammoth",
+        "animal_type": "MAMMOTH",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1728.94763183594,
+          -443.888000488281
+        ],
+        "home_range_m": 14,
+        "id": "wl:24:mammoth",
+        "is_aggro": false,
+        "is_boss": true,
+        "pos": [
+          -1728.94763183594,
+          -443.888000488281
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Giant Cave Bear",
+        "animal_type": "CAVE_BEAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          304.076538085938,
+          -2636.6748046875
+        ],
+        "home_range_m": 14,
+        "id": "wl:25:cave_bear",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          304.076538085938,
+          -2636.6748046875
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1018.44732666016,
+          2336.82470703125
+        ],
+        "home_range_m": 14,
+        "id": "wl:26:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1018.44732666016,
+          2336.82470703125
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1013.55615234375,
+          2346.33935546875
+        ],
+        "home_range_m": 14,
+        "id": "wl:27:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1013.55615234375,
+          2346.33935546875
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1010.10327148438,
+          2332.9560546875
+        ],
+        "home_range_m": 14,
+        "id": "wl:28:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1010.10327148438,
+          2332.9560546875
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Slateback Boar",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -362.783660888672,
+          1811.77111816406
+        ],
+        "home_range_m": 14,
+        "id": "wl:29:slateback_boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -362.783660888672,
+          1811.77111816406
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Slateback Boar",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -369.717346191406,
+          1805.30615234375
+        ],
+        "home_range_m": 14,
+        "id": "wl:30:slateback_boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -369.717346191406,
+          1805.30615234375
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Dire Wolf",
+        "animal_type": "WOLF",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          526.582702636719,
+          1473.5302734375
+        ],
+        "home_range_m": 14,
+        "id": "wl:31:wolf",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          526.582702636719,
+          1473.5302734375
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Dire Wolf",
+        "animal_type": "WOLF",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          533.796508789063,
+          1474.28259277344
+        ],
+        "home_range_m": 14,
+        "id": "wl:32:wolf",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          533.796508789063,
+          1474.28259277344
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Dire Wolf",
+        "animal_type": "WOLF",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          519.569580078125,
+          1473.52819824219
+        ],
+        "home_range_m": 14,
+        "id": "wl:33:wolf",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          519.569580078125,
+          1473.52819824219
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Sabertooth Tiger",
+        "animal_type": "SABERTOOTH",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          866.277404785156,
+          1766.03454589844
+        ],
+        "home_range_m": 14,
+        "id": "wl:34:sabertooth",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          866.277404785156,
+          1766.03454589844
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Sabertooth Tiger",
+        "animal_type": "SABERTOOTH",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          848.631652832031,
+          1762.56115722656
+        ],
+        "home_range_m": 14,
+        "id": "wl:35:sabertooth",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          848.631652832031,
+          1762.56115722656
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Slateback Boar",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1258.84130859375,
+          -1703.36120605469
+        ],
+        "home_range_m": 14,
+        "id": "wl:36:slateback_boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1258.84130859375,
+          -1703.36120605469
+        ],
+        "region": "peaks",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Slateback Boar",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1256.28674316406,
+          -1716.2373046875
+        ],
+        "home_range_m": 14,
+        "id": "wl:37:slateback_boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1256.28674316406,
+          -1716.2373046875
+        ],
+        "region": "peaks",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Slateback Boar",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          -1250.59265136719,
+          -1703.78002929688
+        ],
+        "home_range_m": 14,
+        "id": "wl:38:slateback_boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1250.59265136719,
+          -1703.78002929688
+        ],
+        "region": "peaks",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1335.82043457031,
+          945.678344726563
+        ],
+        "home_range_m": 14,
+        "id": "wl:39:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1335.82043457031,
+          945.678344726563
+        ],
+        "region": "marsh",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1319.7470703125,
+          939.532409667969
+        ],
+        "home_range_m": 14,
+        "id": "wl:40:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1319.7470703125,
+          939.532409667969
+        ],
+        "region": "marsh",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1334.65441894531,
+          949.292602539063
+        ],
+        "home_range_m": 14,
+        "id": "wl:41:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1334.65441894531,
+          949.292602539063
+        ],
+        "region": "marsh",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Reedjaw",
+        "animal_type": "REEDJAW",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1483.07092285156,
+          1089.94750976563
+        ],
+        "home_range_m": 14,
+        "id": "wl:42:reedjaw",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          1483.07092285156,
+          1089.94750976563
+        ],
+        "region": "marsh",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Reedjaw",
+        "animal_type": "REEDJAW",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1487.60119628906,
+          1106.39245605469
+        ],
+        "home_range_m": 14,
+        "id": "wl:43:reedjaw",
+        "is_aggro": true,
+        "is_boss": false,
+        "pos": [
+          1487.60119628906,
+          1106.39245605469
+        ],
+        "region": "marsh",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1606.20581054688,
+          -310.449493408203
+        ],
+        "home_range_m": 14,
+        "id": "wl:44:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1606.20581054688,
+          -310.449493408203
+        ],
+        "region": "shore",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1590.45727539063,
+          -314.614807128906
+        ],
+        "home_range_m": 14,
+        "id": "wl:45:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1590.45727539063,
+          -314.614807128906
+        ],
+        "region": "shore",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Stag / Deer",
+        "animal_type": "DEER",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1585.86254882813,
+          -310.020080566406
+        ],
+        "home_range_m": 14,
+        "id": "wl:46:deer",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1585.86254882813,
+          -310.020080566406
+        ],
+        "region": "shore",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1138.76391601563,
+          -2135.19946289063
+        ],
+        "home_range_m": 14,
+        "id": "wl:47:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1138.76391601563,
+          -2135.19946289063
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1150.09069824219,
+          -2132.4794921875
+        ],
+        "home_range_m": 14,
+        "id": "wl:48:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1150.09069824219,
+          -2132.4794921875
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Tusked Boar",
+        "animal_type": "BOAR",
+        "category": "herd",
+        "ecology_tier": "",
+        "home_pos": [
+          1136.9638671875,
+          -2134.43603515625
+        ],
+        "home_range_m": 14,
+        "id": "wl:49:boar",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1136.9638671875,
+          -2134.43603515625
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Crowned Stag",
+        "animal_type": "CROWNED_STAG",
+        "category": "apex",
+        "ecology_tier": "",
+        "home_pos": [
+          740,
+          355
+        ],
+        "home_range_m": 65,
+        "id": "wl:50:crowned_stag",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          740,
+          355
+        ],
+        "region": "home",
+        "regional_apex": true,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Shadow Stalker",
+        "animal_type": "SHADOW_STALKER",
+        "category": "apex",
+        "ecology_tier": "",
+        "home_pos": [
+          -1830,
+          -1070
+        ],
+        "home_range_m": 72,
+        "id": "wl:51:shadow_stalker",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          -1830,
+          -1070
+        ],
+        "region": "forest",
+        "regional_apex": true,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Mire Leviathan",
+        "animal_type": "MIRE_LEVIATHAN",
+        "category": "apex",
+        "ecology_tier": "",
+        "home_pos": [
+          1700,
+          -570
+        ],
+        "home_range_m": 56,
+        "id": "wl:52:mire_leviathan",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          1700,
+          -570
+        ],
+        "region": "shore",
+        "regional_apex": true,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Iron Aurochs",
+        "animal_type": "IRON_AUROCHS",
+        "category": "apex",
+        "ecology_tier": "",
+        "home_pos": [
+          530,
+          -2330
+        ],
+        "home_range_m": 68,
+        "id": "wl:53:iron_aurochs",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          530,
+          -2330
+        ],
+        "region": "ridge",
+        "regional_apex": true,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Embercrest Velociraptor",
+        "animal_type": "EMBERCREST_RAPTOR",
+        "category": "apex",
+        "ecology_tier": "",
+        "home_pos": [
+          -333,
+          2813
+        ],
+        "home_range_m": 63,
+        "id": "wl:54:embercrest_raptor",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          -333,
+          2813
+        ],
+        "region": "badlands",
+        "regional_apex": true,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Ochre Terrorbird",
+        "animal_type": "OCHRE_TERRORBIRD",
+        "category": "apex",
+        "ecology_tier": "",
+        "home_pos": [
+          615,
+          1810
+        ],
+        "home_range_m": 78,
+        "id": "wl:55:ochre_terrorbird",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          615,
+          1810
+        ],
+        "region": "canyon",
+        "regional_apex": true,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Frost Megacerops",
+        "animal_type": "FROST_MEGACEROPS",
+        "category": "apex",
+        "ecology_tier": "",
+        "home_pos": [
+          -1350,
+          -1510
+        ],
+        "home_range_m": 62,
+        "id": "wl:56:frost_megacerops",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          -1350,
+          -1510
+        ],
+        "region": "peaks",
+        "regional_apex": true,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Bog Snapper",
+        "animal_type": "BOG_SNAPPER",
+        "category": "apex",
+        "ecology_tier": "",
+        "home_pos": [
+          1488,
+          1060
+        ],
+        "home_range_m": 47,
+        "id": "wl:57:bog_snapper",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          1488,
+          1060
+        ],
+        "region": "marsh",
+        "regional_apex": true,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Triceratops",
+        "animal_type": "TRICERATOPS",
+        "category": "triceratops",
+        "ecology_tier": "",
+        "home_pos": [
+          -373.508270263672,
+          2107.59985351563
+        ],
+        "home_range_m": 14,
+        "id": "wl:58:triceratops",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -373.508270263672,
+          2107.59985351563
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Triceratops",
+        "animal_type": "TRICERATOPS",
+        "category": "triceratops",
+        "ecology_tier": "",
+        "home_pos": [
+          -392.499328613281,
+          2103.3359375
+        ],
+        "home_range_m": 14,
+        "id": "wl:59:triceratops",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -392.499328613281,
+          2103.3359375
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Triceratops",
+        "animal_type": "TRICERATOPS",
+        "category": "triceratops",
+        "ecology_tier": "",
+        "home_pos": [
+          -394.035614013672,
+          2110.33837890625
+        ],
+        "home_range_m": 14,
+        "id": "wl:60:triceratops",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -394.035614013672,
+          2110.33837890625
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Triceratops",
+        "animal_type": "TRICERATOPS",
+        "category": "triceratops",
+        "ecology_tier": "",
+        "home_pos": [
+          664.576843261719,
+          -2404.09204101563
+        ],
+        "home_range_m": 14,
+        "id": "wl:61:triceratops",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          664.576843261719,
+          -2404.09204101563
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Triceratops",
+        "animal_type": "TRICERATOPS",
+        "category": "triceratops",
+        "ecology_tier": "",
+        "home_pos": [
+          684.361389160156,
+          -2418.2001953125
+        ],
+        "home_range_m": 14,
+        "id": "wl:62:triceratops",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          684.361389160156,
+          -2418.2001953125
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Triceratops",
+        "animal_type": "TRICERATOPS",
+        "category": "triceratops",
+        "ecology_tier": "",
+        "home_pos": [
+          664.318969726563,
+          -2419.87377929688
+        ],
+        "home_range_m": 14,
+        "id": "wl:63:triceratops",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          664.318969726563,
+          -2419.87377929688
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Azhdarchid Pterosaur",
+        "animal_type": "AZHDARCHID",
+        "category": "flyer_nest",
+        "ecology_tier": "",
+        "home_pos": [
+          -1040.8662109375,
+          -1831.45812988281
+        ],
+        "home_range_m": 14,
+        "id": "wl:64:azhdarchid",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1040.8662109375,
+          -1831.45812988281
+        ],
+        "region": "peaks",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Azhdarchid Pterosaur",
+        "animal_type": "AZHDARCHID",
+        "category": "flyer_nest",
+        "ecology_tier": "",
+        "home_pos": [
+          -795.936218261719,
+          -2041.748046875
+        ],
+        "home_range_m": 14,
+        "id": "wl:65:azhdarchid",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -795.936218261719,
+          -2041.748046875
+        ],
+        "region": "peaks",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Teratorn",
+        "animal_type": "TERATORN",
+        "category": "flyer_nest",
+        "ecology_tier": "",
+        "home_pos": [
+          696.448059082031,
+          1737.61706542969
+        ],
+        "home_range_m": 14,
+        "id": "wl:66:teratorn",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          696.448059082031,
+          1737.61706542969
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Teratorn",
+        "animal_type": "TERATORN",
+        "category": "flyer_nest",
+        "ecology_tier": "",
+        "home_pos": [
+          1241.93994140625,
+          1286.5
+        ],
+        "home_range_m": 14,
+        "id": "wl:67:teratorn",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1241.93994140625,
+          1286.5
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Struthiomimus",
+        "animal_type": "DEER",
+        "category": "regional_fauna",
+        "ecology_tier": "SKITTISH_PREY",
+        "home_pos": [
+          197.663726806641,
+          20.7815780639648
+        ],
+        "home_range_m": 14,
+        "id": "wl:68:awakening_valley/struthiomimus",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          197.663726806641,
+          20.7815780639648
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "awakening_valley/struthiomimus",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Psittacosaurus",
+        "animal_type": "BOAR",
+        "category": "regional_fauna",
+        "ecology_tier": "PASSIVE_GRAZER",
+        "home_pos": [
+          217.802154541016,
+          -32.8390121459961
+        ],
+        "home_range_m": 14,
+        "id": "wl:69:awakening_valley/psittacosaurus",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          217.802154541016,
+          -32.8390121459961
+        ],
+        "region": "home",
+        "regional_apex": false,
+        "regional_species": "awakening_valley/psittacosaurus",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Heterodontosaurus",
+        "animal_type": "DEER",
+        "category": "regional_fauna",
+        "ecology_tier": "SKITTISH_PREY",
+        "home_pos": [
+          -1690.84252929688,
+          -706.616760253906
+        ],
+        "home_range_m": 14,
+        "id": "wl:70:sunbough_forest/heterodontosaurus",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1690.84252929688,
+          -706.616760253906
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "sunbough_forest/heterodontosaurus",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Mossplate Stegosaurus",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "regional_fauna",
+        "ecology_tier": "PASSIVE_GRAZER",
+        "home_pos": [
+          -1485.80993652344,
+          -719.75244140625
+        ],
+        "home_range_m": 14,
+        "id": "wl:71:sunbough_forest/stegosaurus_mossplate",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1485.80993652344,
+          -719.75244140625
+        ],
+        "region": "forest",
+        "regional_apex": false,
+        "regional_species": "sunbough_forest/stegosaurus_mossplate",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Oryctodromeus",
+        "animal_type": "DEER",
+        "category": "regional_fauna",
+        "ecology_tier": "SKITTISH_PREY",
+        "home_pos": [
+          1885.55920410156,
+          207.962188720703
+        ],
+        "home_range_m": 14,
+        "id": "wl:72:reedwater_shore/oryctodromeus",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1885.55920410156,
+          207.962188720703
+        ],
+        "region": "shore",
+        "regional_apex": false,
+        "regional_species": "reedwater_shore/oryctodromeus",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Giant Beaver",
+        "animal_type": "BOAR",
+        "category": "regional_fauna",
+        "ecology_tier": "PASSIVE_GRAZER",
+        "home_pos": [
+          1716.47497558594,
+          161.656219482422
+        ],
+        "home_range_m": 14,
+        "id": "wl:73:reedwater_shore/giant_beaver",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1716.47497558594,
+          161.656219482422
+        ],
+        "region": "shore",
+        "regional_apex": false,
+        "regional_species": "reedwater_shore/giant_beaver",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Highland Zebra",
+        "animal_type": "DEER",
+        "category": "regional_fauna",
+        "ecology_tier": "SKITTISH_PREY",
+        "home_pos": [
+          212.36328125,
+          -2877.05981445313
+        ],
+        "home_range_m": 14,
+        "id": "wl:74:earthroot_highlands/plains_zebra",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          212.36328125,
+          -2877.05981445313
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "earthroot_highlands/plains_zebra",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Steppe Bison",
+        "animal_type": "BOAR",
+        "category": "regional_fauna",
+        "ecology_tier": "PASSIVE_GRAZER",
+        "home_pos": [
+          296.511108398438,
+          -2783.4912109375
+        ],
+        "home_range_m": 14,
+        "id": "wl:75:earthroot_highlands/steppe_bison",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          296.511108398438,
+          -2783.4912109375
+        ],
+        "region": "ridge",
+        "regional_apex": false,
+        "regional_species": "earthroot_highlands/steppe_bison",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Oviraptor",
+        "animal_type": "DEER",
+        "category": "regional_fauna",
+        "ecology_tier": "SKITTISH_PREY",
+        "home_pos": [
+          -733.417358398438,
+          2361.74438476563
+        ],
+        "home_range_m": 14,
+        "id": "wl:76:embercrest_badlands/oviraptor",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -733.417358398438,
+          2361.74438476563
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "embercrest_badlands/oviraptor",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Uintatherium",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "regional_fauna",
+        "ecology_tier": "PASSIVE_GRAZER",
+        "home_pos": [
+          -783.127685546875,
+          2438.89184570313
+        ],
+        "home_range_m": 14,
+        "id": "wl:77:embercrest_badlands/uintatherium",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -783.127685546875,
+          2438.89184570313
+        ],
+        "region": "badlands",
+        "regional_apex": false,
+        "regional_species": "embercrest_badlands/uintatherium",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Coelophysis",
+        "animal_type": "DEER",
+        "category": "regional_fauna",
+        "ecology_tier": "SKITTISH_PREY",
+        "home_pos": [
+          838.559753417969,
+          1671.87573242188
+        ],
+        "home_range_m": 14,
+        "id": "wl:78:splitstone_canyon/coelophysis",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          838.559753417969,
+          1671.87573242188
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "splitstone_canyon/coelophysis",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Kentrosaurus",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "regional_fauna",
+        "ecology_tier": "PASSIVE_GRAZER",
+        "home_pos": [
+          820.492065429688,
+          1503.07385253906
+        ],
+        "home_range_m": 14,
+        "id": "wl:79:splitstone_canyon/kentrosaurus",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          820.492065429688,
+          1503.07385253906
+        ],
+        "region": "canyon",
+        "regional_apex": false,
+        "regional_species": "splitstone_canyon/kentrosaurus",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Leaellynasaura",
+        "animal_type": "DEER",
+        "category": "regional_fauna",
+        "ecology_tier": "SKITTISH_PREY",
+        "home_pos": [
+          -1119.05200195313,
+          -1365.13317871094
+        ],
+        "home_range_m": 14,
+        "id": "wl:80:crown_peaks/leaellynasaura",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1119.05200195313,
+          -1365.13317871094
+        ],
+        "region": "peaks",
+        "regional_apex": false,
+        "regional_species": "crown_peaks/leaellynasaura",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Pachyrhinosaurus",
+        "animal_type": "SLATEBACK_BOAR",
+        "category": "regional_fauna",
+        "ecology_tier": "PASSIVE_GRAZER",
+        "home_pos": [
+          -1174.02746582031,
+          -1397.4814453125
+        ],
+        "home_range_m": 14,
+        "id": "wl:81:crown_peaks/pachyrhinosaurus",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          -1174.02746582031,
+          -1397.4814453125
+        ],
+        "region": "peaks",
+        "regional_apex": false,
+        "regional_species": "crown_peaks/pachyrhinosaurus",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Marsh Capybara",
+        "animal_type": "DEER",
+        "category": "regional_fauna",
+        "ecology_tier": "SKITTISH_PREY",
+        "home_pos": [
+          1750.29797363281,
+          1365.05712890625
+        ],
+        "home_range_m": 14,
+        "id": "wl:82:siltfen_marsh/capybara",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1750.29797363281,
+          1365.05712890625
+        ],
+        "region": "marsh",
+        "regional_apex": false,
+        "regional_species": "siltfen_marsh/capybara",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Ouranosaurus",
+        "animal_type": "BOAR",
+        "category": "regional_fauna",
+        "ecology_tier": "PASSIVE_GRAZER",
+        "home_pos": [
+          1571.9775390625,
+          1256.95861816406
+        ],
+        "home_range_m": 14,
+        "id": "wl:83:siltfen_marsh/ouranosaurus",
+        "is_aggro": false,
+        "is_boss": false,
+        "pos": [
+          1571.9775390625,
+          1256.95861816406
+        ],
+        "region": "marsh",
+        "regional_apex": false,
+        "regional_species": "siltfen_marsh/ouranosaurus",
+        "territory_radius_m": 0
+      },
+      {
+        "animal_name": "Glassfin",
+        "animal_type": "GLASSFIN",
+        "category": "glassfin",
+        "ecology_tier": "",
+        "home_pos": [
+          1699.43395996094,
+          1048.63049316406
+        ],
+        "home_range_m": 14,
+        "id": "wl:84:glassfin",
+        "is_aggro": true,
+        "is_boss": true,
+        "pos": [
+          1699.43395996094,
+          1048.63049316406
+        ],
+        "region": "marsh",
+        "regional_apex": false,
+        "regional_species": "",
+        "territory_radius_m": 30
+      }
+    ],
+    "territories": [
+      {
+        "at": [
+          134,
+          -102
+        ],
+        "count": 4,
+        "id": "herd:1:deer",
+        "index": 1,
+        "name": "Stag / Deer",
+        "reach_m": 35,
+        "region": "home",
+        "species": "DEER"
+      },
+      {
+        "at": [
+          -1510,
+          -560
+        ],
+        "count": 4,
+        "id": "herd:2:deer",
+        "index": 2,
+        "name": "Stag / Deer",
+        "reach_m": 35,
+        "region": "forest",
+        "species": "DEER"
+      },
+      {
+        "at": [
+          126,
+          -61
+        ],
+        "count": 3,
+        "id": "herd:3:boar",
+        "index": 3,
+        "name": "Tusked Boar",
+        "reach_m": 7,
+        "region": "home",
+        "species": "BOAR"
+      },
+      {
+        "at": [
+          -1684,
+          -520
+        ],
+        "count": 2,
+        "id": "herd:4:boar",
+        "index": 4,
+        "name": "Tusked Boar",
+        "reach_m": 35,
+        "region": "forest",
+        "species": "BOAR"
+      },
+      {
+        "at": [
+          -1676,
+          -520
+        ],
+        "count": 1,
+        "id": "herd:5:slateback_boar",
+        "index": 5,
+        "name": "Slateback Boar",
+        "reach_m": 35,
+        "region": "forest",
+        "species": "SLATEBACK_BOAR"
+      },
+      {
+        "at": [
+          -1480,
+          -680
+        ],
+        "count": 3,
+        "id": "herd:6:wolf",
+        "index": 6,
+        "name": "Dire Wolf",
+        "reach_m": 35,
+        "region": "forest",
+        "species": "WOLF"
+      },
+      {
+        "at": [
+          282,
+          -184
+        ],
+        "count": 2,
+        "id": "herd:7:wolf",
+        "index": 7,
+        "name": "Dire Wolf",
+        "reach_m": 35,
+        "region": "home",
+        "species": "WOLF"
+      },
+      {
+        "at": [
+          1970,
+          168
+        ],
+        "count": 1,
+        "id": "herd:8:reedjaw",
+        "index": 8,
+        "name": "Reedjaw",
+        "reach_m": 35,
+        "region": "shore",
+        "species": "REEDJAW"
+      },
+      {
+        "at": [
+          -1810,
+          -1140
+        ],
+        "count": 2,
+        "id": "herd:9:sabertooth",
+        "index": 9,
+        "name": "Sabertooth Tiger",
+        "reach_m": 35,
+        "region": "forest",
+        "species": "SABERTOOTH"
+      },
+      {
+        "at": [
+          170,
+          -212
+        ],
+        "count": 1,
+        "id": "herd:10:mammoth",
+        "index": 10,
+        "name": "Woolly Mammoth",
+        "reach_m": 35,
+        "region": "home",
+        "species": "MAMMOTH"
+      },
+      {
+        "at": [
+          -1740,
+          -438
+        ],
+        "count": 1,
+        "id": "herd:11:mammoth",
+        "index": 11,
+        "name": "Woolly Mammoth",
+        "reach_m": 35,
+        "region": "forest",
+        "species": "MAMMOTH"
+      },
+      {
+        "at": [
+          282,
+          -2630
+        ],
+        "count": 1,
+        "id": "herd:12:cave_bear",
+        "index": 12,
+        "name": "Giant Cave Bear",
+        "reach_m": 35,
+        "region": "ridge",
+        "species": "CAVE_BEAR"
+      },
+      {
+        "at": [
+          -988,
+          2310
+        ],
+        "count": 3,
+        "id": "herd:13:boar",
+        "index": 13,
+        "name": "Tusked Boar",
+        "reach_m": 35,
+        "region": "badlands",
+        "species": "BOAR"
+      },
+      {
+        "at": [
+          -344,
+          1820
+        ],
+        "count": 2,
+        "id": "herd:14:slateback_boar",
+        "index": 14,
+        "name": "Slateback Boar",
+        "reach_m": 35,
+        "region": "badlands",
+        "species": "SLATEBACK_BOAR"
+      },
+      {
+        "at": [
+          510,
+          1480
+        ],
+        "count": 3,
+        "id": "herd:15:wolf",
+        "index": 15,
+        "name": "Dire Wolf",
+        "reach_m": 35,
+        "region": "canyon",
+        "species": "WOLF"
+      },
+      {
+        "at": [
+          826,
+          1758
+        ],
+        "count": 2,
+        "id": "herd:16:sabertooth",
+        "index": 16,
+        "name": "Sabertooth Tiger",
+        "reach_m": 35,
+        "region": "canyon",
+        "species": "SABERTOOTH"
+      },
+      {
+        "at": [
+          -1270,
+          -1692
+        ],
+        "count": 3,
+        "id": "herd:17:slateback_boar",
+        "index": 17,
+        "name": "Slateback Boar",
+        "reach_m": 35,
+        "region": "peaks",
+        "species": "SLATEBACK_BOAR"
+      },
+      {
+        "at": [
+          -842,
+          -1770
+        ],
+        "count": 2,
+        "id": "herd:18:wolf",
+        "index": 18,
+        "name": "Dire Wolf",
+        "reach_m": 35,
+        "region": "peaks",
+        "species": "WOLF"
+      },
+      {
+        "at": [
+          1320,
+          963
+        ],
+        "count": 3,
+        "id": "herd:19:boar",
+        "index": 19,
+        "name": "Tusked Boar",
+        "reach_m": 35,
+        "region": "marsh",
+        "species": "BOAR"
+      },
+      {
+        "at": [
+          1507,
+          1118
+        ],
+        "count": 2,
+        "id": "herd:20:reedjaw",
+        "index": 20,
+        "name": "Reedjaw",
+        "reach_m": 35,
+        "region": "marsh",
+        "species": "REEDJAW"
+      },
+      {
+        "at": [
+          1587,
+          -334
+        ],
+        "count": 3,
+        "id": "herd:21:deer",
+        "index": 21,
+        "name": "Stag / Deer",
+        "reach_m": 35,
+        "region": "shore",
+        "species": "DEER"
+      },
+      {
+        "at": [
+          1110,
+          -2130
+        ],
+        "count": 3,
+        "id": "herd:22:boar",
+        "index": 22,
+        "name": "Tusked Boar",
+        "reach_m": 35,
+        "region": "ridge",
+        "species": "BOAR"
+      }
+    ],
+    "triceratops_herds_authored": [
+      {
+        "at": [
+          -385.880004882813,
+          2105.5
+        ],
+        "count": 3,
+        "id": "triceratops:badlands",
+        "name": "Triceratops Herd",
+        "region": "badlands",
+        "species": "TRICERATOPS"
+      },
+      {
+        "at": [
+          672,
+          -2410
+        ],
+        "count": 3,
+        "id": "triceratops:ridge",
+        "name": "Triceratops Herd",
+        "region": "ridge",
+        "species": "TRICERATOPS"
+      }
+    ]
+  }
+}
