@@ -27,6 +27,70 @@ const WORK_ROLES := [
 	GameData.Role.TRAINEE,
 ]
 
+## Optional per-frame boundaries. Performance.TIME_PHYSICS_PROCESS is a rolling
+## monitor, so it can report physics time on a frame with zero physics ticks.
+class HitchTrace extends RefCounted:
+	var added := PackedStringArray()
+	var process_us := 0
+	var draw_us := 0
+	var pipelines := {}
+	var previous := {}
+	var lines: Array[String] = []
+
+	func start(tree: SceneTree) -> void:
+		tree.node_added.connect(note)
+		tree.process_frame.connect(_process_start)
+		RenderingServer.frame_pre_draw.connect(_draw_start)
+		for key in ClassDB.class_get_integer_constant_list("RenderingServer"):
+			if "PIPELINE_COMPILATIONS" in key:
+				pipelines[key.trim_prefix("RENDERING_INFO_PIPELINE_COMPILATIONS_")] = ClassDB.class_get_integer_constant("RenderingServer", key)
+		_snapshot()
+
+	func note(node: Node) -> void:
+		if node is MeshInstance3D and node.mesh != null:
+			var kind: String = node.mesh.get_class()
+			if node.name == "Base_Structure" and node.get_parent().name == "Stage_Intact":
+				kind = node.get_parent().get_parent().scene_file_path.get_file()
+			elif kind == "ArrayMesh" and node.name != "BloodSpurt":
+				return
+			added.append("%s/%s" % [node.name, kind])
+		elif node is Sprite3D or node is Label3D:
+			added.append(node.name)
+
+	func _process_start() -> void:
+		process_us = Time.get_ticks_usec()
+
+	func _draw_start() -> void:
+		draw_us = Time.get_ticks_usec()
+
+	func _snapshot() -> String:
+		var changes := PackedStringArray()
+		for key in pipelines:
+			var count := int(RenderingServer.get_rendering_info(pipelines[key]))
+			if count != previous.get(key, count):
+				changes.append("%s=%d" % [key, count - previous[key]])
+			previous[key] = count
+		return ",".join(changes)
+
+	func sample(index: int, last: int, now: int, ticks: int, swing: int, hits: int) -> void:
+		var changes := _snapshot()
+		if now - last < 16667 and changes.is_empty() and not added.has("BloodPool/CylinderMesh") and not added.has("WoundIndicator"):
+			added.clear()
+			return
+		lines.append("HITCH frame=%d wall=%.2f pre_process=%.2f process=%.2f draw=%.2f ticks=%d swing=%d hits=%d pipelines=%s added=%s" % [
+			index, (now - last) / 1000.0, (process_us - last) / 1000.0, (draw_us - process_us) / 1000.0,
+			(now - draw_us) / 1000.0, ticks, swing, hits, changes, ",".join(added)])
+		added.clear()
+
+	func finish(tree: SceneTree) -> void:
+		tree.node_added.disconnect(note)
+		tree.process_frame.disconnect(_process_start)
+		RenderingServer.frame_pre_draw.disconnect(_draw_start)
+		print("HITCH MONITORS ", pipelines.keys())
+		for line in lines:
+			print(line)
+
+
 class TickSampler extends Node:
 	var began: int
 	var samples: Array[float] = []
@@ -467,6 +531,10 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 	if "--engine-breakdown" in OS.get_cmdline_user_args():
 		breakdown = EngineBreakdown.new()
 		breakdown.start(sampler, not fixed)
+	var trace: HitchTrace
+	if not fixed and "--trace-hitches" in OS.get_cmdline_user_args() and (scenario in CUSTOM_CAPS or scenario == "chieftain-melee"):
+		trace = HitchTrace.new()
+		trace.start(self)
 	var last_tick := Engine.get_physics_frames()
 	var last_time := Time.get_ticks_usec()
 	var first_tick := last_tick
@@ -498,6 +566,8 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 		if not _state.game_active or _state.is_paused or _state.campaign_finished:
 			if breakdown != null:
 				breakdown.stop()
+			if trace != null:
+				trace.finish(self)
 			push_error("Campaign paused or ended while sampling %s." % scenario)
 			return false
 		var now := Time.get_ticks_usec()
@@ -573,6 +643,10 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 			var start: Vector3 = _band_crossing["start"]
 			var end: Vector3 = _band_crossing["end"]
 			_place_band_crossing_point(start.lerp(end, minf(float(sample_index + 1) / maxf(1.0, frames - 12.0), 1.0)))
+		if trace != null:
+			var solid: Variant = _state.player_controller._chieftain_combat.solid if scenario == "chieftain-melee" else null
+			var hits: int = solid.hit_count if solid != null else 0
+			trace.sample(sample_index + 1, last_time, now, tick - last_tick, _swing_tick, hits)
 		elapsed.append((now - last_time) / 1000.0)
 		if _travel.get("done") == true:
 			frames = sample_index + 1
@@ -591,6 +665,8 @@ func _measure(scenario: String, frames: int, fixed: bool, sampler: TickSampler) 
 			shadow_primitives.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
 		if sample_index + 1 == frames:
 			break
+	if trace != null:
+		trace.finish(self)
 	print("SCENARIO %s seed=%d layout=%s fixed=%s frames=%d window=%s viewport=%s counts(units/buildings/wildlife/resources)=%s -> %s" % [
 		scenario, SEED, _state.valley_layout.id, fixed, frames, root.size, root.get_visible_rect().size, start_counts, _counts(),
 	])

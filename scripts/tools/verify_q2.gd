@@ -85,9 +85,43 @@ func _run() -> void:
 	root.remove_child(camera)
 	camera.queue_free()
 	await process_frame
+	check_warmup()
 	if not failures:
 		print("Q2 PASSED")
 	quit(int(failures > 0))
+
+
+# Sample the real resources without attaching warm-up visuals to the battle.
+func check_warmup() -> void:
+	var effects: Script = load("res://scripts/core/combat_vfx.gd")
+	const Harness = preload("res://scripts/tools/verify_harness.gd")
+	if not Harness.isolated_user_data():
+		check(false, "Use isolated app data before changing gore preferences")
+		return
+	var prefs := root.get_node("Preferences")
+	var previous: int = prefs.get_value("gore")
+	var material: Material
+	for mode in [prefs.Gore.OFF, prefs.Gore.REDUCED, prefs.Gore.FULL]:
+		prefs.set_value("gore", mode)
+		var samples := Node3D.new()
+		effects.warm_melee_effects(samples)
+		var pool := samples.get_node_or_null("BloodPool") as MeshInstance3D
+		check((pool != null) == (mode != prefs.Gore.OFF), "Pool warm-up respects gore %d" % mode)
+		check(samples.get_child_count() == (1 if mode == prefs.Gore.OFF else 3), "Only expected effects sampled")
+		if pool != null:
+			check(not pool.is_in_group("combat_blood"), "Sample stays outside gameplay groups")
+			if material != null:
+				check(material == pool.material_override, "Pool material survives sample teardown")
+			material = pool.material_override
+		samples.free()
+	prefs.set_value("gore", previous)
+	var a: MeshInstance3D = effects._slash_arc(Color.RED)
+	var b: MeshInstance3D = effects._slash_arc(Color.BLUE)
+	check(a.mesh == b.mesh and a.material_override != b.material_override, "Slash geometry shared and fades independent")
+	check(a.material_override.albedo_color == Color.RED and b.material_override.albedo_color == Color.BLUE,
+		"Overlapping arcs preserve separate colours")
+	a.free()
+	b.free()
 
 
 func capture(out: String, label: String) -> void:

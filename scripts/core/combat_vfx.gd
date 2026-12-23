@@ -282,20 +282,7 @@ static func spawn_blood_pool(parent: Node3D, radius: float = 0.70) -> void:
 		return
 	if gore == Preferences.Gore.REDUCED:
 		radius *= 0.62
-	var pool := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = radius
-	cm.bottom_radius = radius * 1.08
-	cm.height = 0.03
-	cm.radial_segments = 10
-	pool.mesh = cm
-	var pmat := StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.32, 0.03, 0.03, 0.88)
-	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pmat.roughness = 0.35
-	pool.material_override = pmat
-	pool.position = Vector3(0.0, 0.03, 0.0)
-	pool.name = "BloodPool"
+	var pool := _blood_pool_mesh(radius)
 	parent.add_child(pool)
 	pool.add_to_group("combat_blood")
 	if not bool(Preferences.get_value("reduced_motion")):
@@ -304,9 +291,30 @@ static func spawn_blood_pool(parent: Node3D, radius: float = 0.70) -> void:
 		tw.tween_property(pool, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
+static func _blood_pool_mesh(radius: float) -> MeshInstance3D:
+	var pool := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius
+	cm.bottom_radius = radius * 1.08
+	cm.height = 0.03
+	cm.radial_segments = 10
+	pool.mesh = cm
+	if _pool_material == null:
+		_pool_material = StandardMaterial3D.new()
+		_pool_material.albedo_color = Color(0.32, 0.03, 0.03, 0.88)
+		_pool_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_pool_material.roughness = 0.35
+	pool.material_override = _pool_material
+	pool.position = Vector3(0.0, 0.03, 0.0)
+	pool.name = "BloodPool"
+	return pool
+
+
+static var _pool_material: StandardMaterial3D
 static var _spurt_mesh: ArrayMesh
 static var _spurt_material: StandardMaterial3D
 static var _slash_mesh: TorusMesh
+static var _slash_template: StandardMaterial3D
 
 
 static func spawn_blood_spurt(anchor: Node3D, point: Vector3, direction: Vector3) -> void:
@@ -382,14 +390,27 @@ static func spawn_slash_arc(host: Node, origin: Vector3, forward_dir: Vector3, c
 	tw.chain().tween_callback(arc.queue_free)
 
 
+## Keep the material alive after the temporary samples leave the tree.
+static func warm_melee_effects(parent: Node3D) -> void:
+	parent.add_child(_slash_arc(Color.WHITE))
+	if Preferences.get_value("gore") != Preferences.Gore.OFF:
+		parent.add_child(_blood_mesh())
+		parent.add_child(_blood_pool_mesh(0.70))
+
+
 ## The normal world scan misses effects that only exist after the first hit.
 ## Use the same render resources without playing sounds, consuming RNG or starting tweens.
 static func warm_battle_effects(parent: Node3D) -> void:
 	const Marks = preload("res://scripts/ui/combat_marks.gd")
-	parent.add_child(_slash_arc(Color.WHITE))
+	warm_melee_effects(parent)
+	# Wound indicators use depth testing, unlike the floating damage icons.
+	var wound := Sprite3D.new()
+	wound.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	wound.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	wound.texture = Marks.wounds(1)
+	wound.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(wound)
 	parent.add_child(_damage_label("-10", Color.WHITE, 1.0, Marks.hit(0, 0)))
-	if Preferences.get_value("gore") != Preferences.Gore.OFF:
-		parent.add_child(_blood_mesh())
 	var warning := spawn_boss_warning(parent, Vector3.ZERO, Vector3.FORWARD, 0.5, "lane", func(p: Vector3) -> Vector3: return p)
 	warning.top_level = false
 	warning.transform = Transform3D.IDENTITY
@@ -413,15 +434,17 @@ static func _slash_arc(col: Color) -> MeshInstance3D:
 		tm.rings = 10
 		tm.ring_segments = 6
 		_slash_mesh = tm
+		_slash_template = StandardMaterial3D.new()
+		_slash_template.emission_enabled = true
+		_slash_template.emission_energy_multiplier = 2.0
+		_slash_template.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_slash_template.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var arc := MeshInstance3D.new()
 	arc.mesh = _slash_mesh
-	var smat := StandardMaterial3D.new()
+	# Hold the shader variant between swings. Each arc still fades independently.
+	var smat := _slash_template.duplicate() as StandardMaterial3D
 	smat.albedo_color = col
-	smat.emission_enabled = true
 	smat.emission = Color(col.r, col.g, col.b, 1.0)
-	smat.emission_energy_multiplier = 2.0
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	arc.material_override = smat
 	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return arc

@@ -48,9 +48,14 @@ func _collect(world: Node) -> void:
 		if is_ancestor_of(node):
 			continue
 		_add_mesh(node as MeshInstance3D)
+	const Effects = preload("res://scripts/core/combat_vfx.gd")
 	if GameState.is_custom_battle():
-		const Effects = preload("res://scripts/core/combat_vfx.gd")
 		Effects.warm_battle_effects(self)
+	else:
+		Effects.warm_melee_effects(self)
+		# The first rival construction may be outside the camera. Its translucent
+		# material is absent from the finished buildings in the initial scan.
+		add_child(MeshFactory.build_building_mesh("FORAGER_LODGE", Color.WHITE, true))
 	_seen.clear()
 	_material_keys.clear()
 	_frames = WARM_FRAMES if _items > 0 else 0

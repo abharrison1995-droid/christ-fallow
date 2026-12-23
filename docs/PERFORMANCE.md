@@ -1,5 +1,11 @@
 # Campaign performance review
 
+## Diagnosing combat spikes
+
+Use `-Realtime` and add `--trace-hitches` to a Custom Battle cap or the first-person melee benchmark. For example, pass `-CaseArgs @('--scenario=chieftain-melee','--k1j','--samples=1500','--trace-hitches')`. Keep the default 45-frame warm-up. Repeat the 180-frame benchmark without tracing to check overhead. A 180-frame run may end before the first casualty.
+
+The optional trace buffers lines until sampling ends. Each line covers a wall interval over 16.67 ms, a compilation counter change or the appearance of a blood pool or wound indicator. Times are measured from the previous post-draw signal to process start (including physics and scheduling), then to pre-draw, then to post-draw. The draw interval is CPU wall time and can include driver waits. Compilation deltas and selected scene additions indicate correlation. Compare against a fresh run with the relevant warm-up changed before attributing a stall. The rolling physics monitor can report nonzero time on a frame with zero ticks. See the [Linux comparison](reviews/PERFORMANCE_SPIKES.md).
+
 ## Reproduce the measurements
 
 Use `%TEMP%\cfo10w30\run-case.ps1` from the active project. It serializes Godot 4.8 Forward+ Vulkan runs with the shared GPU lock and isolates both application data variables. Use unique case IDs so the launcher preserves each run. For matched comparisons, alternate run order and use the same hardware, renderer, seed, terrain, dimensions, settings, warm-up, sample count and instrumentation. Use `-Realtime` for uncapped wall-frame results and `--fixed-step` in the fixed-FPS launch for scene-tick comparisons.
