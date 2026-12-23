@@ -2,6 +2,10 @@
 
 How to run the Forward+ verifiers on Windows, what counts as a pass, which suites gate which work, and the known baseline exceptions. The historical phase-by-phase command tables are in the [archived roadmap](archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell).
 
+## Sideways get-up
+
+Run `verify_physical_combat.gd --side-recovery` with the runner’s capture directory. Two opposing chest hits exercise live Tier A falls, a folded-leg blend and recovery within three seconds. Check the two `SIDE` lines for maximum hip or knee anchor separation in millimetres. Compare the captures at frames 54, 58, 66 and 90. Require `PHYSICAL COMBAT VERIFICATION PASSED` and run the full physical suite for face-up, face-down, second-hit, lethal and save cases.
+
 ## Chieftain’s Pack
 
 Run `verify_q5b.gd` in isolated campaign data. It exercises Tab → Pack, K, E and Esc, stack actions, reward routing, equipment, full capacity, bundle recovery, transfers and optional v5 data. It captures the drawer at 720p, 900p and 1080p at both UI scales. Require `Q5B PACK VERIFICATION PASSED`. Pair with `verify_controls_and_menu_safety.gd`, `verify_campaign_ui.gd` at both scales, `verify_campaign_save.gd`, `verify_player_gathering.gd`, `verify_world_economy.gd` and `verify_cave_expedition.gd`.

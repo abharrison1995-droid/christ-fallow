@@ -941,7 +941,7 @@ func apply_physical_hit(hit_bone: String, hit_zone: int, hit_point: Vector3, wor
 		if chief != null:
 			chief.cancel()
 			GameState.player_controller.interrupt_leader_attack()
-		go_limp(false)
+		go_limp(false, horiz_dir)
 		var tip := horiz_dir * 24.0
 		parts[_i_chest].apply_central_impulse(tip)
 		parts[_i_ll_l].apply_central_impulse(-tip * 0.5)
@@ -957,13 +957,13 @@ static func should_fall(momentum: float, band: int, part: String, stability: flo
 	return momentum >= 19.8 - (discount if band >= 2 else 0.0)
 
 
-func go_limp(dead: bool) -> void:
+func go_limp(dead: bool, impact := Vector3.ZERO) -> void:
 	if not dead:
 		knockdowns += 1
 	unit.knocked_down = not dead
 	unit._interrupt_attack_for_stagger()
 	recovery = preload("res://scripts/entities/physical_recovery.gd").new()
-	recovery.begin(self, dead)
+	recovery.begin(self, dead, impact)
 
 
 func apply_arm_recoil(stop_normal: Vector3, strength_val: float = 1.0) -> void:

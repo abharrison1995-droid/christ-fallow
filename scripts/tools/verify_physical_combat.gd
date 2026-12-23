@@ -46,6 +46,7 @@ var haft_tests := "--k1j-weapons-only" in OS.get_cmdline_user_args()
 var haft_movie := "--movie-k1j-weapons" in OS.get_cmdline_user_args()
 var only_k1j := "--k1j-only" in OS.get_cmdline_user_args()
 var only_k1e := "--k1e-only" in OS.get_cmdline_user_args()
+var side_recovery := "--side-recovery" in OS.get_cmdline_user_args()
 var movie_k1d := "--movie-k1d" in OS.get_cmdline_user_args()
 var movie_k1c_mode := "--movie-k1c" in OS.get_cmdline_user_args()
 var k1c_only := "--k1c-only" in OS.get_cmdline_user_args()
@@ -195,6 +196,8 @@ func _run() -> void:
 			push_error("PHYSICAL COMBAT VERIFICATION FAILED (%d/%d)" % [failures, checks])
 		quit(0 if failures == 0 else 1)
 		return
+	elif side_recovery:
+		await _verify_side_recovery(scene)
 	elif movie_k1d:
 		await _verify_k1d(scene)
 	elif movie_mode:
@@ -224,7 +227,7 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not blade_tests and not blade_movie and not haft_tests and not haft_movie and not only_k1j and not movie_k1j and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not side_recovery and not blade_tests and not blade_movie and not haft_tests and not haft_movie and not only_k1j and not movie_k1j and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -1307,6 +1310,7 @@ func _verify_harvest_and_single_credit() -> void:
 		await _steps(6)
 		var hits_before := Gathering.hits_left(state, "pn:0")
 		var credits_before: int = state.tutorial_harvest_count
+		var pieces_before: int = state.harvest_pieces.pieces.size()
 		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
 		for i in 12:
 			_mouse_move(14.0, 0.0)
@@ -1317,10 +1321,17 @@ func _verify_harvest_and_single_credit() -> void:
 			await _steps(1)
 			if Gathering.hits_left(state, "pn:0") < hits_before:
 				break
-		_check(Gathering.hits_left(state, "pn:0") == hits_before - 3 and state.tutorial_harvest_count == credits_before + 1,
+		_check(Gathering.hits_left(state, "pn:0") == hits_before - 3 and state.tutorial_harvest_count == credits_before
+			and state.harvest_pieces.pieces.size() == pieces_before + 1,
 			"Solid spear harvests camp tree pn:0 through GameState authority (hits %d -> %d)" % [hits_before, Gathering.hits_left(state, "pn:0")])
 		_release_inputs()
 		await _steps(3)
+		# Loose timber earns credit only when collected with Interact.
+		_key(KEY_E, true)
+		_key(KEY_E, false)
+		await _steps(3)
+		_check(state.harvest_pieces.pieces.size() == pieces_before and state.tutorial_harvest_count == credits_before + 1,
+			"E collects the spear-cut timber and credits the harvest once")
 		return
 	_check(false, "Missing camp tree pn:0")
 
@@ -2096,6 +2107,73 @@ func _trace_k1d_blend(sk: Skeleton3D, start: int, previous: Dictionary) -> void:
 		previous[bone] = point
 
 
+# Fixed steps allow direct comparison of the same contact and recovery frames.
+func _verify_side_recovery(scene: Node) -> void:
+	state.physical_tiers.clear()
+	_reset_lane("STONE_SPEAR", false, 1.48)
+	Harness.place_unit(state, target, site + Vector3(28, 0, 28))
+	var camera := Camera3D.new()
+	scene.add_child(camera)
+	camera.current = true
+	camera.fov = 38
+	for side in [-1, 1]:
+		var npc := _spawn_k1c_warrior(Vector3(0, 0, -2), 1, "WAR_CLUB", "NONE", 2, true)
+		npc.move_speed = 0.0
+		npc.rotation.y = PI
+		npc._attack_cd = 10.0
+		npc._tactical_think_cd = 10.0
+		npc._scan_enemy = leader
+		if not state.physical_tiers.promote_now(state, npc):
+			_check(false, "Promote sideways target")
+			return
+		await _steps(30)
+		var body: Node = npc._physical_body
+		_k1d_hit(npc, Vector3.RIGHT * side)
+		var peak := 0.0
+		var peak_frame := 0
+		var peak_angle := 0.0
+		var cushioned := false
+		var released := false
+		var frames := 0
+		while npc.knocked_down and frames < 180:
+			await _steps(1)
+			frames += 1
+			if frames == 50:
+				camera.global_position = body.parts[0].global_position + Vector3(0.6, 2.15, -3.1)
+				camera.look_at(body.parts[0].global_position + Vector3.UP * 0.25)
+			if frames in [54, 58, 66, 90]:
+				await RenderingServer.frame_post_draw
+				for arg in OS.get_cmdline_user_args():
+					if arg.begins_with("--out-dir="):
+						var file := "side%d-%03d.png" % [side, frames]
+						var path := arg.trim_prefix("--out-dir=").path_join(file)
+						_check(root.get_texture().get_image().save_png(path) == OK, "Capture " + file)
+			if body.recovery == null or body.recovery.resting.is_empty() or frames > 74:
+				continue
+			if frames == 58:
+				cushioned = body.parts[body._i_ul_l].linear_damp > 1.4 and body.parts[body._i_ul_r].linear_damp > 1.4
+			if frames == 74:
+				released = is_equal_approx(body.parts[body._i_ll_l].linear_damp, 1.4) and is_equal_approx(body.parts[body._i_ll_r].linear_damp, 1.4)
+			for i in [body._i_ul_l, body._i_ul_r, body._i_ll_l, body._i_ll_r]:
+				var rest: Transform3D = body.recovery.resting[i]
+				var goal: Transform3D = body.targets[i]
+				var angle := rest.basis.get_rotation_quaternion().angle_to(goal.basis.get_rotation_quaternion())
+				peak_angle = maxf(peak_angle, rad_to_deg(angle))
+				var parent: int = body.parent_of[i]
+				var a: Vector3 = body._xf[parent] * body.anchor_parent[i]
+				var gap := a.distance_to(body._xf[i] * body.anchor_child[i])
+				if gap > peak:
+					peak = gap
+					peak_frame = frames
+		print("SIDE side=%d gap_mm=%.3f frame=%d angle=%.2f total=%d clip=%s" %
+			[side, peak * 1000, peak_frame, peak_angle, frames, body.last_get_up])
+		_check(peak_angle > 60 and cushioned and released, "Folded leg damping limited to blend on side %d" % side)
+		_check(frames > 74 and not npc.knocked_down and body.parts[3].position.y > site.y + 1.35, "Recovered from side %d" % side)
+		_check(body.blowups == 0 and peak > 0 and peak < 0.05, "Side %d leg gap below 5 cm" % side)
+		_free_k1c_units([npc])
+		await _steps(3)
+
+
 func _verify_k1d(scene: Node) -> void:
 	state.physical_tiers.clear()
 	_reset_lane("STONE_SPEAR", false, 1.48)
@@ -2684,8 +2762,11 @@ func _verify_k1e(scene: Node) -> void:
 	_check(target.hp < hp and d.kick_speed > 0.0 and pc.get_stamina() < 100.0, "K1e X kick %.2f m/s, HP loss %.2f" % [d.kick_speed, hp - target.hp])
 	await _steps(40)
 	await _clip_end("k1e-kick")
-	_reset_lane("UNARMED", false, 5.0)
-	var foe := _spawn_k1c_warrior(Vector3.FORWARD * 0.87, 1, "WAR_CLUB", "NONE", 2, true)
+	# Keep the clinch outside the camp flax prompt. E belongs to Interact when a prompt is present.
+	var clinch_offset := Vector3.FORWARD * 3.5
+	var lane: Vector3 = state.ground_for_overhaul(site + clinch_offset)
+	_reset_lane("UNARMED", false, 5.0, "NONE", 1, 0.0, lane)
+	var foe := _spawn_k1c_warrior(clinch_offset + Vector3.FORWARD * 0.87, 1, "WAR_CLUB", "NONE", 2, true)
 	foe.move_speed = 0.0
 	foe.rotation.y = PI
 	foe._attack_cd = 20.0
@@ -2693,8 +2774,8 @@ func _verify_k1e(scene: Node) -> void:
 	foe._scan_enemy = leader
 	state.physical_tiers.promote_now(state, foe)
 	await _steps(36)
-	camera.global_position = site + Vector3(-2.95, 1.90, 0.15)
-	camera.look_at(site + Vector3(0, 0.99, -0.45))
+	camera.global_position = lane + Vector3(-2.95, 1.90, 0.15)
+	camera.look_at(lane + Vector3(0, 0.99, -0.45))
 	legend.text = "K1e   /   Q   Left grip   /   E   Clinch   /   Release"
 	await _clip_begin("k1e-clinch")
 	await _steps(12)

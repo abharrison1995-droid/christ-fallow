@@ -3,6 +3,9 @@ extends RefCounted
 
 const REST := 0.9
 const BLEND := 0.25
+const REST_DAMP := 1.4
+const FOLDED_DAMP := 20.0
+const FOLD_ANGLE := PI / 3.0
 const BRACE_MAX_TIME := 0.42
 const COLLAPSE_ARMS_TIME := 0.44
 const COLLAPSE_TRUNK_TIME := 0.30
@@ -12,13 +15,15 @@ var resting: Array[Transform3D] = []
 var clip := ""
 var provisional := false
 var duration := 1.4
+var _side_hit := false
+var _folded := false
 var _ground_y := 0.0
 var _fall_dir := Vector3.BACK
 var _brace := 0.0
 var _impact_rel: Array[Quaternion] = []
 
 
-func begin(body, fatal: bool) -> void:
+func begin(body, fatal: bool, impact := Vector3.ZERO) -> void:
 	dead = fatal
 	body.ready_targets = true
 	body.muscle = 0.0
@@ -32,6 +37,7 @@ func begin(body, fatal: bool) -> void:
 		var back: Vector3 = body.unit.global_basis.z
 		back.y = 0.0
 		_fall_dir = back.normalized() if back.length_squared() > 0.01 else Vector3.BACK
+	_side_hit = absf(impact.dot(body.unit.global_basis.x)) > absf(impact.dot(body.unit.global_basis.z))
 	var standing_fall: bool = body.parts[body._i_chest].global_position.y > _ground_y + 1.02
 	_brace = 1.0 if (not fatal and standing_fall) else 0.0
 	_impact_rel.clear()
@@ -60,8 +66,9 @@ func begin(body, fatal: bool) -> void:
 		part.constant_torque = Vector3.ZERO
 		if body.motor_of[i] != null:
 			body._set_motor_limit(i, 0.0)
-		part.angular_damp = 5.0
-		part.linear_damp = 1.4
+		# Resist end-over-end rotation on live forward and backward falls. Keep the sideways brace and death slump.
+		part.angular_damp = 10.0 if not fatal and not _side_hit else 5.0
+		part.linear_damp = REST_DAMP
 		part.collision_mask = 1
 	for actor in nearby:
 		if is_instance_valid(actor):
@@ -198,7 +205,8 @@ func advance(body, dt: float) -> void:
 		_apply_alive_brace(body, dt)
 		return
 	var player: AnimationPlayer = body.rig._animation
-	if resting.is_empty():
+	var start_blend := resting.is_empty()
+	if start_blend:
 		_brace = 0.0
 		_release_all_motors(body)
 		body._goal_rel_fresh = true
@@ -239,6 +247,20 @@ func advance(body, dt: float) -> void:
 			player.play(clip, 0.0)
 		player.seek(sample, true)
 	body.capture_targets(body.skeleton)
+	# A leg far from its first get-up pose can yank the opposite hip across the floor.
+	# Dampen translation on both legs together until the normal drive takes over.
+	if start_blend and _side_hit:
+		for i in [body._i_ul_l, body._i_ll_l, body._i_ul_r, body._i_ll_r]:
+			var target: Transform3D = body.targets[i]
+			if resting[i].basis.get_rotation_quaternion().angle_to(target.basis.get_rotation_quaternion()) > FOLD_ANGLE:
+				_folded = true
+				break
+	if _folded:
+		var damping := lerpf(FOLDED_DAMP, REST_DAMP, weight)
+		for i in [body._i_ul_l, body._i_ll_l, body._i_ul_r, body._i_ll_r]:
+			body.parts[i].linear_damp = damping
+		if time >= 0.0:
+			_folded = false
 	body.muscle = weight
 	body._dirty_mask = 0xfff
 	for i in body.parts.size():
