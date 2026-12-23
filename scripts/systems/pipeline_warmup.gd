@@ -2,9 +2,8 @@ extends Node3D
 ## Draws one small copy of each distinct mesh format and material variant in the live world a few centimetres
 ## in front of the camera for a few frames after a campaign starts or loads. Vulkan then builds those pipelines
 ## behind the loading screen, not the first time a building stage, unit kit or region comes into view.
-## Only MeshInstance3D copies are drawn. They share the source mesh and materials, so the warm-up creates no new
-## GPU buffers: a reload already runs close to the driver's allocation limit on the AMD host. MultiMesh batches
-## are left out for the same reason, and regional dressing warms its own props.
+## The world scan only copies MeshInstance3D references to avoid new GPU buffers during campaign reload.
+## Regional dressing warms its own props. Custom battles also stage a small set of transient combat effects.
 ## Loaded with preload, no class_name.
 
 const WARM_FRAMES := 4
@@ -49,6 +48,9 @@ func _collect(world: Node) -> void:
 		if is_ancestor_of(node):
 			continue
 		_add_mesh(node as MeshInstance3D)
+	if GameState.is_custom_battle():
+		const Effects = preload("res://scripts/core/combat_vfx.gd")
+		Effects.warm_battle_effects(self)
 	_seen.clear()
 	_material_keys.clear()
 	_frames = WARM_FRAMES if _items > 0 else 0

@@ -62,6 +62,10 @@ func strike_phase() -> float:
 	return maxf(0.0, _strike_phase - 0.20)
 
 
+func winding_up() -> bool:
+	return not finished and _elapsed < duration * strike_phase()
+
+
 func in_contact_window() -> bool:
 	return not finished and _elapsed >= duration * (_strike_phase - 0.20) and _elapsed <= duration * (_strike_phase + 0.18)
 

@@ -2686,14 +2686,14 @@ func ground_refusal() -> String:
 	return _overhaul_motion.refusal() if _mounted and _overhaul_motion != null else ""
 
 
-func _nav_waypoint(target_pos: Vector3) -> Vector3:
+func _nav_waypoint(target_pos: Vector3, rally: bool = false) -> Vector3:
 	var overhaul := agent_navigation()
 	if overhaul != null:
 		if _overhaul_route == null:
 			_overhaul_route = OverhaulRoute.new()
 			if _mounted:
 				_overhaul_route.reach = MountedSteering.WAYPOINT_REACH
-		return _overhaul_route.waypoint(overhaul, global_position, target_pos)
+		return _overhaul_route.waypoint(overhaul, global_position, target_pos, rally)
 	var nav = GameState.valley_nav
 	if not nav.is_ready():
 		return target_pos
@@ -2736,7 +2736,7 @@ func _squeeze_past_bystanders() -> void:
 		_mount_steering.pass_one(self, other)
 
 
-func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) -> void:
+func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false, rally: bool = false) -> void:
 	spd *= hit_movement_multiplier()
 	if _mounted and is_instance_valid(_bonded_mount):
 		if _mount_steering.galloping:
@@ -2755,7 +2755,7 @@ func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false) 
 	raw.y = 0.0
 	var gate_clear: bool = true if using_overhaul else GameState.valley_nav.has_gate_clearance(global_position, target_pos)
 	if using_overhaul or follow_route or raw.length_squared() > NAV_DIRECT_RANGE * NAV_DIRECT_RANGE or not gate_clear:
-		goal = _nav_waypoint(target_pos)
+		goal = _nav_waypoint(target_pos, rally)
 	var diff := goal - global_position
 	diff.y = 0.0
 	var stop_distance := 0.08 if using_overhaul else (0.2 if gate_clear else 0.09)

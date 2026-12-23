@@ -833,11 +833,15 @@ func update_action(anim_state: String, speed: float, delta: float, jitter_enable
 		_oneshot_held = false
 		if is_oneshot:
 			_loop_blend_remaining = 0.0
-			_animation.stop(true)
+			# Keep the outgoing draw or spin alive through the release blend.
+			var blend_shot := anim_state in ["BOW_DRAW", "BOW_SHOT", "SLING_THROW", "JAVELIN_AIM", "JAVELIN_THROW"] and _animation.is_playing() and _animation.current_animation != target_clip
+			if not blend_shot:
+				_animation.stop(true)
 			if reset_before_advance and _skeleton != null:
 				_skeleton.reset_bone_poses()
-			_animation.play(target_clip, 0.06)
-			_animation.seek(0.0, true)
+			_animation.play(target_clip, 0.10 if blend_shot else 0.06)
+			if not blend_shot:
+				_animation.seek(0.0, true)
 
 	var dt := maxf(0.0, delta)
 	if is_oneshot:

@@ -284,7 +284,7 @@ static func process_player_warrior(u: Node, delta: float, enemy: Node) -> void:
 						hold_pos = GameState.ground_for_overhaul(u_pos)
 						u.hold_position = hold_pos
 					else:
-						u._steer_toward(hold_pos, eff_speed, true)
+						u._steer_toward(hold_pos, eff_speed, true, true)
 						return
 				commands.finish_reform(u)
 			if enemy != null and can_shoot_or_reach(u, enemy):
@@ -520,7 +520,8 @@ static func engage_target(u: Node, target: Node) -> void:
 		if target.get("battle_marker_until") != null:
 			target.battle_marker_until = u.battle_marker_until
 	var u_body := u as CharacterBody3D
-	if try_combat_mobility(u_body, target as Node3D):
+	var nearby := TacticalCombat.in_fidelity_radius(u_body)
+	if nearby and try_combat_mobility(u_body, target as Node3D):
 		return
 	if u._npc_melee_swing != null or u._ranged_aim_remaining > 0.0:
 		u_body.velocity.x = 0.0
@@ -533,7 +534,7 @@ static func engage_target(u: Node, target: Node) -> void:
 	var eff_class: int = int(u._get_effective_warrior_class())
 	var proj_type: String = u.projectile_type
 	var eff_speed: float = float(u.move_speed) * float(u._buff_speed_mult)
-	var in_fidelity: bool = TacticalCombat.in_fidelity_radius(u_body, target as Node3D)
+	var in_fidelity: bool = nearby or TacticalCombat.in_fidelity_radius(null, target as Node3D)
 	var is_ranged_kiter: bool = u.is_ranged_weapon and ((proj_type == "ARROW" and d < 6.5) or (proj_type == "JAVELIN" and d < 4.4))
 	if is_ranged_kiter and float(u._attack_cd) > 0.15:
 		# O18 Pillar 4: Tactical diagonal/lateral skirmish disengagement toward friendly melee cover
@@ -577,8 +578,8 @@ static func engage_target(u: Node, target: Node) -> void:
 			if u._melee_approach.steer(u_body, target, eff_speed):
 				return
 		# O18 Pillar 2: Radial engagement slots when clear of blocking allies inside 25 m fidelity radius
-		if in_fidelity and target_is_human and d <= 4.5 and not u.is_ranged_weapon and not u._mounted:
-			if float(u._tactical_think_cd) <= 0.0 or u._tactical_slot_goal == Vector3.INF:
+		if nearby and target_is_human and d <= 4.5 and not u.is_ranged_weapon and not u._mounted:
+			if float(u._tactical_think_cd) <= 0.0:
 				u._tactical_think_cd = 0.22 + float(int(u.unit_id) % 4) * 0.03
 				u._tactical_slot_goal = TacticalCombat.engagement_slot_goal(u_body, target as Node3D, effective_range)
 			if u._tactical_slot_goal != Vector3.INF and u_pos.distance_squared_to(u._tactical_slot_goal) > 0.25:
@@ -608,9 +609,9 @@ static func engage_target(u: Node, target: Node) -> void:
 				u_body.velocity.x = u._tactical_move_vel.x
 				u_body.velocity.z = u._tactical_move_vel.z
 				return
-		# Reuse the final part of the existing reload for the Tier A sling
+		# Reuse the final part of the existing reload for the nearby sling
 		# windup. Its first shot and the regular cadence keep their clocks.
-		if proj_type == "SLING_STONE" and d > 2.8 and is_instance_valid(u._physical_body) and not u._mounted \
+		if proj_type == "SLING_STONE" and d > 2.8 and nearby and not u._mounted \
 				and float(u._attack_cd) > 0.0 and float(u._attack_cd) <= TacticalCombat.RANGED_AIM_TELEGRAPH_SEC:
 			u._ranged_aim_target = target
 			u._ranged_aim_remaining = u._attack_cd
@@ -625,7 +626,7 @@ static func engage_target(u: Node, target: Node) -> void:
 				u._ranged_aim_target = target
 			else:
 				execute_attack_on(u, target)
-		elif in_fidelity and not u.is_ranged_weapon and not u._mounted and float(u._attack_cd) > 0.25:
+		elif nearby and not u.is_ranged_weapon and not u._mounted and float(u._attack_cd) > 0.25:
 			# O18 Pillar 1 & 2: Staggered 5 Hz active guard between beats OR tactical circling & reach spacing
 			if float(u._tactical_think_cd) <= 0.0:
 				u._tactical_think_cd = 0.22 + float(int(u.unit_id) % 4) * 0.03
@@ -643,6 +644,12 @@ static func engage_target(u: Node, target: Node) -> void:
 			u_body.velocity.z = 0.0
 
 
+# A committed tell can be read once per staggered beat. Preserve guaranteed
+# boss escapes, heavy counters and anti-archer jumps on their existing clocks.
+static func mobility_chance(rank: int, jump: bool) -> float:
+	return NpcMeleeSwing.rank_skill(rank) * (0.22 if jump else 0.34)
+
+
 static func try_combat_mobility(u: CharacterBody3D, target: Node3D) -> bool:
 	if not is_instance_valid(target) or target.get("is_dead") == true or not ArenaRules.allows_attack(u, target):
 		return false
@@ -653,9 +660,20 @@ static func try_combat_mobility(u: CharacterBody3D, target: Node3D) -> bool:
 	var offset := target.global_position - u.global_position
 	var gap := Vector2(offset.x, offset.z).length()
 	var reach := minf(float(u.attack_range), 3.2)
+	var punish := false
+	if (not u.is_ranged_weapon and not u._mounted and u.melee_rank > 1 and gap <= reach + 2.1
+			and (Engine.get_physics_frames() + int(u.unit_id)) % 11 == 0
+			and u.squad_order != GameData.SquadOrder.HOLD and target.has_method("get_equipped_weapon_id")
+			and target.get("is_ranged_weapon") != true and _faces_attacker(u, target)):
+		var swing: RefCounted = target.get("_npc_melee_swing")
+		if swing != null and swing.target == u and not swing.heavy and swing.winding_up() and u._npc_roll_cd <= 0.0:
+			if randf() < mobility_chance(u.melee_rank, false) and try_dodge_roll(u, target):
+				return true
+		elif swing == null and gap > reach + 0.30 and u._npc_jump_cd <= 0.0 and u._attack_cd <= 0.0:
+			punish = float(target._attack_cd) > 0.38 and randf() < mobility_chance(u.melee_rank, true)
 	if (u._npc_jump_cd > 0.0 or u._attack_cd > 0.0 or u.is_ranged_weapon or u._npc_stamina < 18.0
 			or gap <= reach + 0.30 or gap > reach + 2.1 or absf(offset.y) > 0.6
-			or not (target.get("is_ranged_weapon") == true or Boss.is_recovering(target))
+			or not (punish or target.get("is_ranged_weapon") == true or Boss.is_recovering(target))
 			or not TacticalCombat.can_start_mobility(u)):
 		return false
 	var direction := Vector3(offset.x, 0.0, offset.z).normalized()

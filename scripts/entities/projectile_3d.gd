@@ -5,6 +5,7 @@ const DOWNED_HIT_RADIUS := 0.65
 const RIDER_CHEST_RADIUS := 0.4
 const RIDER_HEAD_RADIUS := 0.22
 const PROJECTILE_WEAPONS := {"ARROW": "HUNTING_BOW", "JAVELIN": "BARBED_JAVELIN", "SLING_STONE": "RAWHIDE_SLING"}
+const GroundImpacts = preload("res://scripts/entities/ground_impacts.gd")
 const Geometry = preload("res://scripts/entities/weapon_geometry.gd")
 const Armour = preload("res://scripts/entities/physical_armour.gd")
 const ArenaRules = preload("res://scripts/core/arena_rules.gd")
@@ -311,6 +312,12 @@ func _physics_process(delta: float) -> void:
 		# An interior can react to the stone or prop that stopped the shot, such as a practice target.
 		if not rock_contact.is_empty() and cave.has_method("on_projectile_rock"):
 			cave.on_projectile_rock(rock_contact, proj_type, shooter)
+		elif cave == null and proj_type in PROJECTILE_WEAPONS:
+			var model := get_child(0) as Node3D
+			var tip := 0.43 if proj_type == "ARROW" else 0.0
+			if proj_type == "JAVELIN":
+				tip = model.position.z - 0.12 if model.position.z > 0.0 else 0.74
+			GroundImpacts.land(self, model, tip)
 		queue_free()
 		return
 

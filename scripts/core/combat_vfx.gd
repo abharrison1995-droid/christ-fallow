@@ -102,6 +102,10 @@ static func _add_cue(kind: int, pose: Transform3D) -> void:
 
 
 static func clear_combat_cues(world: Node) -> void:
+	var impacts := world.get_node_or_null("GroundImpacts")
+	if impacts != null:
+		world.remove_child(impacts)
+		impacts.queue_free()
 	if is_instance_valid(_cue_pool) and _cue_pool.get_parent() == world:
 		_cue_pool.clear()
 
@@ -232,6 +236,22 @@ static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, siz
 		host = anchor.get_parent()
 	if host == null:
 		return
+	var lbl := _damage_label(text_str, col, size_mult, marks)
+	host.add_child(lbl)
+	lbl.add_to_group("combat_popups")
+	lbl.global_position = anchor.global_position + Vector3(randf_range(-0.25, 0.25), height_offset, randf_range(-0.25, 0.25))
+	var tw := lbl.create_tween()
+	tw.set_parallel(true)
+	if marks != null:
+		tw.tween_property(lbl.get_node("HitMarks"), "modulate:a", 0.0, 0.85).set_delay(0.12)
+	if not bool(Preferences.get_value("reduced_motion")):
+		tw.tween_property(lbl, "position:y", lbl.position.y + 1.15, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.85).set_delay(0.12)
+	tw.tween_property(lbl, "outline_modulate:a", 0.0, 0.85).set_delay(0.12)
+	tw.chain().tween_callback(lbl.queue_free)
+
+
+static func _damage_label(text_str: String, col: Color, size_mult: float, marks: Texture2D) -> Label3D:
 	var lbl := Label3D.new()
 	lbl.text = text_str
 	lbl.font = Look.body_font()
@@ -243,11 +263,6 @@ static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, siz
 	lbl.outline_modulate = Look.INK
 	lbl.outline_size = 5
 	lbl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	host.add_child(lbl)
-	lbl.add_to_group("combat_popups")
-	lbl.global_position = anchor.global_position + Vector3(randf_range(-0.25, 0.25), height_offset, randf_range(-0.25, 0.25))
-	var tw := lbl.create_tween()
-	tw.set_parallel(true)
 	if marks != null:
 		var icon := Sprite3D.new()
 		icon.name = "HitMarks"
@@ -258,12 +273,7 @@ static func spawn_damage_popup(anchor: Node3D, text_str: String, col: Color, siz
 		icon.pixel_size = 0.019 * size_mult
 		icon.offset.y = -24.0
 		lbl.add_child(icon)
-		tw.tween_property(icon, "modulate:a", 0.0, 0.85).set_delay(0.12)
-	if not bool(Preferences.get_value("reduced_motion")):
-		tw.tween_property(lbl, "position:y", lbl.position.y + 1.15, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(lbl, "modulate:a", 0.0, 0.85).set_delay(0.12)
-	tw.tween_property(lbl, "outline_modulate:a", 0.0, 0.85).set_delay(0.12)
-	tw.chain().tween_callback(lbl.queue_free)
+	return lbl
 
 
 static func spawn_blood_pool(parent: Node3D, radius: float = 0.70) -> void:
@@ -307,6 +317,22 @@ static func spawn_blood_spurt(anchor: Node3D, point: Vector3, direction: Vector3
 	var camera := anchor.get_viewport().get_camera_3d()
 	if camera == null or camera.global_position.distance_squared_to(point) > 25.0 * 25.0 or not camera.is_position_in_frustum(point):
 		return
+	var spurt := _blood_mesh()
+	host.add_child(spurt)
+	spurt.add_to_group("combat_blood")
+	spurt.add_to_group("combat_spurts")
+	spurt.global_position = point
+	var extent := 0.62 if gore == Preferences.Gore.REDUCED else 1.0
+	spurt.scale = Vector3.ONE * extent
+	var tw := spurt.create_tween().set_parallel(true)
+	if not bool(Preferences.get_value("reduced_motion")):
+		var drift := (direction.normalized() * 0.23 + Vector3.UP * 0.15) * extent
+		tw.tween_property(spurt, "global_position", point + drift, 0.25).set_ease(Tween.EASE_OUT)
+	tw.tween_property(spurt, "transparency", 1.0, 0.28)
+	tw.chain().tween_callback(spurt.queue_free)
+
+
+static func _blood_mesh() -> MeshInstance3D:
 	if _spurt_mesh == null:
 		var mesh := SurfaceTool.new()
 		mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -330,23 +356,56 @@ static func spawn_blood_spurt(anchor: Node3D, point: Vector3, direction: Vector3
 	spurt.mesh = _spurt_mesh
 	spurt.material_override = _spurt_material
 	spurt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	host.add_child(spurt)
-	spurt.add_to_group("combat_blood")
-	spurt.add_to_group("combat_spurts")
-	spurt.global_position = point
-	var extent := 0.62 if gore == Preferences.Gore.REDUCED else 1.0
-	spurt.scale = Vector3.ONE * extent
-	var tw := spurt.create_tween().set_parallel(true)
-	if not bool(Preferences.get_value("reduced_motion")):
-		var drift := (direction.normalized() * 0.23 + Vector3.UP * 0.15) * extent
-		tw.tween_property(spurt, "global_position", point + drift, 0.25).set_ease(Tween.EASE_OUT)
-	tw.tween_property(spurt, "transparency", 1.0, 0.28)
-	tw.chain().tween_callback(spurt.queue_free)
+	return spurt
 
 
 static func spawn_slash_arc(host: Node, origin: Vector3, forward_dir: Vector3, col: Color = Color(1.0, 0.90, 0.55, 0.85), arc_scale: float = 1.0) -> void:
 	if host == null or (host.get_tree() != null and host.get_tree().get_node_count_in_group("combat_slash_arcs") >= 10):
 		return
+	var arc := _slash_arc(col)
+	var smat := arc.material_override as StandardMaterial3D
+	var dir := Vector3(forward_dir.x, 0.0, forward_dir.z).normalized()
+	if dir.length_squared() < 0.01:
+		dir = Vector3.FORWARD
+	arc.position = origin + Vector3(0.0, 1.05, 0.0) + dir * (0.9 * arc_scale)
+	arc.rotation.y = atan2(-dir.x, -dir.z) - 0.65
+	arc.rotation.z = deg_to_rad(-16.0)
+	arc.scale = Vector3(0.55 * arc_scale, 0.18, 0.55 * arc_scale)
+	host.add_child(arc)
+	arc.add_to_group("combat_slash_arcs")
+	var tw := arc.create_tween()
+	tw.set_parallel(true)
+	if not bool(Preferences.get_value("reduced_motion")):
+		tw.tween_property(arc, "rotation:y", arc.rotation.y + 1.35, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(arc, "scale", Vector3(1.15 * arc_scale, 0.18, 1.15 * arc_scale), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(smat, "albedo_color:a", 0.0, 0.22)
+	tw.chain().tween_callback(arc.queue_free)
+
+
+## The normal world scan misses effects that only exist after the first hit.
+## Use the same render resources without playing sounds, consuming RNG or starting tweens.
+static func warm_battle_effects(parent: Node3D) -> void:
+	const Marks = preload("res://scripts/ui/combat_marks.gd")
+	parent.add_child(_slash_arc(Color.WHITE))
+	parent.add_child(_damage_label("-10", Color.WHITE, 1.0, Marks.hit(0, 0)))
+	if Preferences.get_value("gore") != Preferences.Gore.OFF:
+		parent.add_child(_blood_mesh())
+	var warning := spawn_boss_warning(parent, Vector3.ZERO, Vector3.FORWARD, 0.5, "lane", func(p: Vector3) -> Vector3: return p)
+	warning.top_level = false
+	warning.transform = Transform3D.IDENTITY
+	for kind in ["ARROW", "SLING_STONE"]:
+		parent.add_child(MeshFactory.build_projectile_mesh(kind, 1))
+	# The batched release shader uses a different vertex layout from a single plane.
+	var cues := CuePool.new()
+	parent.add_child(cues)
+	cues.top_level = false
+	cues.transform = Transform3D.IDENTITY
+	cues.multimesh.set_instance_transform(0, Transform3D.IDENTITY)
+	cues.multimesh.set_instance_custom_data(0, Color(0, 0, 0, 0))
+	cues.show()
+
+
+static func _slash_arc(col: Color) -> MeshInstance3D:
 	if _slash_mesh == null:
 		var tm := TorusMesh.new()
 		tm.inner_radius = 1.15
@@ -365,22 +424,7 @@ static func spawn_slash_arc(host: Node, origin: Vector3, forward_dir: Vector3, c
 	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	arc.material_override = smat
 	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var dir := Vector3(forward_dir.x, 0.0, forward_dir.z).normalized()
-	if dir.length_squared() < 0.01:
-		dir = Vector3.FORWARD
-	arc.position = origin + Vector3(0.0, 1.05, 0.0) + dir * (0.9 * arc_scale)
-	arc.rotation.y = atan2(-dir.x, -dir.z) - 0.65
-	arc.rotation.z = deg_to_rad(-16.0)
-	arc.scale = Vector3(0.55 * arc_scale, 0.18, 0.55 * arc_scale)
-	host.add_child(arc)
-	arc.add_to_group("combat_slash_arcs")
-	var tw := arc.create_tween()
-	tw.set_parallel(true)
-	if not bool(Preferences.get_value("reduced_motion")):
-		tw.tween_property(arc, "rotation:y", arc.rotation.y + 1.35, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(arc, "scale", Vector3(1.15 * arc_scale, 0.18, 1.15 * arc_scale), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(smat, "albedo_color:a", 0.0, 0.22)
-	tw.chain().tween_callback(arc.queue_free)
+	return arc
 
 
 static func spawn_first_person_slash_arc(host: Node, cam: Camera3D, col: Color = Color(1.0, 0.90, 0.55, 0.85)) -> void:

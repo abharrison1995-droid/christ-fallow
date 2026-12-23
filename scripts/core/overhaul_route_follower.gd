@@ -3,6 +3,9 @@ extends RefCounted
 
 const Navigation = preload("res://scripts/core/overhaul_navigation.gd")
 const LOCAL_DIRECT_M := 64.0
+# A rally across an open ford can exceed the usual local range. Bound the
+# synchronous line test and still send obstructed or distant legs to the worker.
+const RALLY_DIRECT_M := 128.0
 const REPATH_SECONDS := 0.55
 const REACH_M := 0.18
 
@@ -33,7 +36,7 @@ func cancel() -> void:
 	_nav = null
 
 
-func waypoint(nav: Navigation, from: Vector3, to: Vector3) -> Vector3:
+func waypoint(nav: Navigation, from: Vector3, to: Vector3, rally: bool = false) -> Vector3:
 	if nav != _nav:
 		cancel()
 	if not nav.is_ready():
@@ -50,7 +53,8 @@ func waypoint(nav: Navigation, from: Vector3, to: Vector3) -> Vector3:
 		_revision = nav.revision
 		_progress = flat_from
 		_retry_remaining = REPATH_SECONDS
-		if flat_from.distance_squared_to(flat_goal) <= LOCAL_DIRECT_M * LOCAL_DIRECT_M:
+		var direct_limit := RALLY_DIRECT_M if rally else LOCAL_DIRECT_M
+		if flat_from.distance_squared_to(flat_goal) <= direct_limit * direct_limit:
 			_path = nav.find_path(from, to)
 		if _path.is_empty():
 			_request = nav.request_path(from, to)

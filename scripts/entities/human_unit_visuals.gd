@@ -787,7 +787,7 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	var bow_pull: float = unit.bow_draw_ratio
 	var bow_aim: Vector3 = unit.bow_aim_point
 	if unit._ranged_aim_remaining > 0.0 and unit.projectile_type == "ARROW" and is_instance_valid(unit._ranged_aim_target):
-		bow_pull = 1.0 - unit._ranged_aim_remaining / TacticalCombat.RANGED_AIM_TELEGRAPH_SEC
+		bow_pull = smoothstep(0.0, TacticalCombat.RANGED_AIM_TELEGRAPH_SEC, TacticalCombat.RANGED_AIM_TELEGRAPH_SEC - unit._ranged_aim_remaining)
 		bow_aim = unit._ranged_aim_target.projectile_aim_point() if unit._ranged_aim_target.has_method("projectile_aim_point") else unit._ranged_aim_target.global_position + Vector3.UP
 	var anim_state := "IDLE"
 	if unit._stun_remaining > 0.0:
@@ -885,7 +885,8 @@ static func update_procedural_animation(unit: CharacterBody3D, delta: float) -> 
 	var pose_cadence_id: int = unit.unit_id if not unit.is_player_controlled else -1
 	var animation_delta := delta * float(unit._npc_melee_swing.clip_speed) if unit._npc_melee_swing != null else delta
 	var has_tier_a: bool = unit._physical_body != null and is_instance_valid(unit._physical_body) and unit._physical_body.built
-	var allow_half_rate: bool = not unit.is_player_controlled and not unit.is_arena_combatant and not unit.is_arena_opponent \
+	var ranged_action := anim_state in ["BOW_DRAW", "BOW_SHOT", "SLING_SPIN", "SLING_THROW", "JAVELIN_AIM", "JAVELIN_THROW"]
+	var allow_half_rate: bool = not (ranged_action and TacticalCombat.in_fidelity_radius(unit)) and not unit.is_player_controlled and not unit.is_arena_combatant and not unit.is_arena_opponent \
 		and (unit._npc_melee_swing == null or not bool(unit._npc_melee_swing.in_contact_window()))
 	unit._skinned_trial.update_action(anim_state, horiz_speed, animation_delta, not unit._first_person_hidden and unit._is_psx_jitter_enabled(),
 		unit._hit_flash_ratio(), pose_cadence_id, allow_half_rate)

@@ -406,11 +406,14 @@ static func engagement_slot_goal(unit: CharacterBody3D, target: Node3D, effectiv
 	fwd.y = 0.0
 	fwd = fwd.normalized() if fwd.length_squared() > 0.01 else Vector3.FORWARD
 	var base_angle: float = atan2(fwd.x, fwd.z)
-	const SLOT_ANGLES := [0.0, 1.13, -1.13, 2.27, -2.27, PI]
-	var ring_radius: float = clampf(effective_range * 0.90, 1.25, 2.35)
-	if slot_idx >= MAX_ENGAGEMENT_SLOTS:
-		ring_radius += 1.25
-	var angle: float = base_angle + SLOT_ANGLES[slot_idx % SLOT_ANGLES.size()]
+	# Fill both flanks before the rear. Offset successive ranks by half a slot.
+	var ring := floori(float(slot_idx) / MAX_ENGAGEMENT_SLOTS)
+	# For two or three attackers, aim for the sides before attempting a rear slot.
+	var width := clampi(ally_count, 4, MAX_ENGAGEMENT_SLOTS)
+	var lane := slot_idx % MAX_ENGAGEMENT_SLOTS
+	var spoke := ceili(lane * 0.5) * (1 if lane % 2 else -1)
+	var ring_radius := clampf(effective_range * 0.90, 1.25, 2.35) + ring * 1.05
+	var angle := base_angle + (spoke + 0.5 * (ring % 2)) * TAU / width
 	if ally_count == 1 and float(target.get("_npc_guard_remaining")) > 0.0:
 		angle = base_angle + (0.95 if my_id % 2 == 0 else -0.95)
 	var goal: Vector3 = t_pos + Vector3(sin(angle) * ring_radius, 0.0, cos(angle) * ring_radius)
@@ -459,6 +462,14 @@ static func melee_footwork_velocity(unit: CharacterBody3D, target: Node3D, effec
 	# Bias circling toward an opponent's unshielded right flank when facing a shield bearer.
 	if has_shield(target):
 		move = side * (-0.52)
+	# Orbit toward the assigned flank between attacks, never cut through the target.
+	var slot := engagement_slot_goal(unit, target, effective_range)
+	if slot.is_finite():
+		var tangent := (slot - u_pos).dot(side)
+		if absf(tangent) > 0.18:
+			move = side * (signf(tangent) * 0.62)
+		else:
+			move *= 0.25
 	var preferred_min: float = maxf(0.92, effective_range * band.x)
 	var preferred_max: float = maxf(preferred_min + 0.15, effective_range * band.y)
 	if dist < preferred_min or float(unit._npc_stamina) < 28.0:
