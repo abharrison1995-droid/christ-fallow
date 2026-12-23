@@ -46,6 +46,7 @@ const DRAWER_LINKS := [
 
 const TRIBE_NAV_TABS := [
 	["Colony", "COLONY"],
+	["Pack", "PACK"],
 	["Perks", "PERKS"],
 	["Diplomacy", "DIPLOMACY"],
 	["Warband", "MENU"],

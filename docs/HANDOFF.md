@@ -1,6 +1,6 @@
 # Christ Fallow engineering handoff
 
-**Last updated 23 December 2026** · `overhaul` @ `0c5bcd3`. [Q4](reviews/Q4_ARENA_INTRO.md) merged. [Q5A](reviews/Q5A_GATHERING.md) is in a dedicated review worktree. Audio changes remain separate.
+**Last updated 23 December 2026** · `overhaul` @ `39107f6`. [Q5A](reviews/Q5A_GATHERING.md) merged with the revised flint outcrops. [Q5B](reviews/Q5B_PACK.md) is in a dedicated review worktree. Audio changes remain separate.
 
 [Agent guide](../AGENTS.md) · [Active V1 queue](V1_QUEUE.md) · [Playtests](PLAYTESTS.md) · [Verification](VERIFICATION.md) · [Refactor patterns](REFACTOR.md) · [Performance](PERFORMANCE.md)
 

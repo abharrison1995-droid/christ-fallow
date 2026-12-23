@@ -788,7 +788,10 @@ func _die(killer: Node, killer_faction: int) -> void:
 			mult *= 1.35
 		for res_k: String in yields:
 			var amount := float(yields[res_k]) * mult
-			GameState.add_resource(killer_faction, res_k, amount)
+			if killer_faction == 0:
+				GameState.chieftain_inventory.receive(GameState, killer, res_k, amount)
+			else:
+				GameState.add_resource(killer_faction, res_k, amount)
 			if killer_faction == 0 and is_raiding:
 				raid_gains[res_k] = amount
 

@@ -13,6 +13,7 @@ const WorldPromptsOverlay = preload("res://scripts/ui/world_prompts_overlay.gd")
 const WaypointBeacon = preload("res://scripts/core/waypoint_beacon.gd")
 const DRAWERS := {
 	"BUILD": preload("res://scripts/ui/drawers/build_drawer.gd"),
+	"PACK": preload("res://scripts/ui/drawers/pack_drawer.gd"),
 	"COLONY": preload("res://scripts/ui/drawers/colony_drawer.gd"),
 	"PERKS": preload("res://scripts/ui/drawers/perks_drawer.gd"),
 	"RELIGION": preload("res://scripts/ui/drawers/faith_drawer.gd"),
@@ -21,7 +22,7 @@ const DRAWERS := {
 }
 
 const DRAWER_LINKS := HUDPanels.DRAWER_LINKS
-const TRIBE_TABS := ["COLONY", "PERKS", "DIPLOMACY", "MENU", "RELIGION"]
+const TRIBE_TABS := ["COLONY", "PACK", "PERKS", "DIPLOMACY", "MENU", "RELIGION"]
 
 var _overlays: Control
 var _world_map: WorldMap
@@ -353,6 +354,8 @@ func _input(event: InputEvent) -> void:
 		return
 	elif key == Preferences.get_keybind("world_map"):
 		toggle_world_map()
+	elif key == Preferences.get_keybind("pack") and not GameState.is_custom_battle():
+		toggle_drawer("PACK")
 	elif key == Preferences.get_keybind("command_drawer") and not event.shift_pressed:
 		toggle_tribe_menu()
 	elif key == Preferences.get_keybind("build_drawer"):

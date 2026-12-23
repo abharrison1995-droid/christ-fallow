@@ -353,14 +353,14 @@ func interact(leader: Node3D, controller: Node) -> bool:
 		GameState.push_log("The shrine guardian holds the return passage closed.", "info")
 		return true
 	if local.distance_to(Layout.SHRINE) <= INTERACT_REACH:
-		return _claim_shrine()
+		return _claim_shrine(leader)
 	if local.distance_to(Layout.FLOOD_TABLE) <= INTERACT_REACH:
 		_advance_room_state(true)
 		return true
 	if local.distance_to(Layout.EMBERS) <= INTERACT_REACH:
 		return _use_rest_light(leader)
 	if local.distance_to(Layout.FLINT) <= INTERACT_REACH:
-		return _collect_flint()
+		return _collect_flint(leader)
 	var near_squeeze := local.distance_to(Layout.SQUEEZE_NEAR) <= 1.25
 	var far_squeeze := local.distance_to(Layout.SQUEEZE_FAR) <= 1.25
 	if near_squeeze or far_squeeze:
@@ -685,12 +685,12 @@ func _use_rest_light(leader: Node3D) -> bool:
 	return true
 
 
-func _collect_flint() -> bool:
+func _collect_flint(leader: Node3D = null) -> bool:
 	if flint_claimed:
 		GameState.push_log("The flint seam has already been worked clean.", "info")
 		return true
 	flint_claimed = true
-	GameState.add_resource(0, "flint", 8.0)
+	GameState.chieftain_inventory.receive(GameState, leader, "flint", 8.0)
 	GameState.push_log("Knapped +8 Flint from the cave seam.", "success")
 	_play_sfx("stone_mine", _local(Layout.FLINT))
 	return true
@@ -707,12 +707,12 @@ func _discover_lore(lore: Dictionary) -> bool:
 	return true
 
 
-func _claim_shrine() -> bool:
+func _claim_shrine(leader: Node3D = null) -> bool:
 	if not defeated_encounters.has(SHRINE_BOSS_ID):
 		GameState.push_log("Defeat the shrine guardian to approach the offering.", "info")
 	elif not shrine_claimed:
 		shrine_claimed = true
-		GameState.add_resource(0, "flint", SHRINE_FLINT_REWARD)
+		GameState.chieftain_inventory.receive(GameState, leader, "flint", SHRINE_FLINT_REWARD)
 		var entry := "At the painted shrine, the chieftain defeated Hollow Jaw's guardian and found a hidden way home."
 		GameState.world_history.record(GameState.day_count, "cave_shrine", entry)
 		GameState.push_log("Shrine offering · +%d Flint · Chronicle added" % SHRINE_FLINT_REWARD, "success")

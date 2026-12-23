@@ -1,6 +1,6 @@
 extends SceneTree
 ## Verifies the new movement controls (Space=Jump, C=Roll, Shift=Sprint, Ctrl=Crouch),
-## unified Tribe Hub (Tab opens/closes, B=Build, zero retired C/K/V/R drawer shortcuts),
+## unified Tribe Hub (Tab opens/closes, B=Build, K=Pack, zero retired C/V/R drawer shortcuts),
 ## v1->v2 Preferences migration, and menu open/close stuck-state prevention in 1P & 3P.
 
 const Data = preload("res://scripts/core/game_data.gd")
@@ -119,11 +119,11 @@ func _run() -> void:
 	_check("[C] Roll" in hud._mobility_label.text and "[Space] Jump" in hud._mobility_label.text,
 		"Vitals mobility hint shows [C] Roll and [Space] Jump")
 
-	# Verify Shift+Tab does not open Tribe Hub, Tab opens & closes it, and K/V/R open nothing.
+	# Verify Shift+Tab does not open Tribe Hub, Tab opens & closes it, and V/R open nothing and K opens the pack.
 	_tap(KEY_TAB, true)
 	await _frames(2)
 	_check(not hud._drawer_panel.visible, "Shift+Tab does not toggle Tribe Hub")
-	for retired_key: Key in [KEY_K, KEY_V, KEY_R]:
+	for retired_key: Key in [KEY_V, KEY_R]:
 		_tap(retired_key)
 		await _frames(2)
 		_check(not hud._drawer_panel.visible, "Retired key %s does not open any drawer" % OS.get_keycode_string(retired_key))
@@ -133,7 +133,7 @@ func _run() -> void:
 	_check(hud._drawer_panel.visible and hud._active_tab == "COLONY" and hud._tribe_nav_bar.visible,
 		"Tab opens unified Tribe Hub on Colony with top-level Tribe nav bar")
 	_check(not hud._tribe_nav_links.has("RELIGION"), "Tribe Hub shows zero Faith tab while FAITH_ENABLED is false")
-	for nav_tab in ["PERKS", "DIPLOMACY", "MENU", "COLONY"]:
+	for nav_tab in ["PACK", "PERKS", "DIPLOMACY", "MENU", "COLONY"]:
 		(hud._tribe_nav_links[nav_tab] as Button).pressed.emit()
 		await _frames(2)
 		_check(hud._active_tab == nav_tab and hud._drawer_panel.visible, "Tribe Hub switches to " + nav_tab)
@@ -141,6 +141,12 @@ func _run() -> void:
 	await _frames(2)
 	_check(not hud._drawer_panel.visible and hud._active_tab == "", "Pressing Tab while Tribe Hub is open closes it immediately")
 
+	_tap(KEY_K)
+	await _frames(2)
+	_check(hud._active_tab == "PACK" and hud.blocks_world_input(), "K opens the pack and blocks world input")
+	_tap(KEY_K)
+	await _frames(2)
+	_check(not hud._drawer_panel.visible and not hud.blocks_world_input(), "K closes the pack and releases world input")
 	# 4. On-foot movement controls: Space=Jump, C=Roll, Ctrl=Crouch, Q=Grab Left without jumping.
 	var site: Vector3 = state.ground_for_overhaul(leader.global_position + Vector3(0.0, 0.0, 6.0))
 	leader.global_position = site

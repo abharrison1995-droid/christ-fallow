@@ -346,6 +346,12 @@ static func get_active_interact_target(p) -> Dictionary:
 			"kind": "feral",
 		}
 
+	if p == GameState.player_controller:
+		var bundle := GameState.chieftain_inventory.nearest(leader_unit)
+		if not bundle.is_empty():
+			return {"id": "pack:%d" % bundle.node.get_instance_id(), "target": bundle.node, "kind": "gather",
+				"position": bundle.node.global_position + Vector3.UP * 0.8,
+				"verb": "Recover " + GameState.Pack.label(bundle.key), "label": str(bundle.amount)}
 	var piece := GameState.harvest_pieces.nearest(leader_unit)
 	if not piece.is_empty():
 		return {
@@ -552,6 +558,8 @@ static func try_interact_or_harvest(p) -> void:
 				p._notify_tutorial_progress()
 		return
 
+	if local and GameState.chieftain_inventory.recover(GameState, leader_unit):
+		return
 	if collect_pieces(p, false):
 		if local:
 			p._piece_hold = 0.0
@@ -602,7 +610,7 @@ static func try_interact_or_harvest(p) -> void:
 						best_node.global_position, 0.08, -2.0)
 			elif HARVEST_YIELD_TABLE.has(nt):
 				var hy: Dictionary = HARVEST_YIELD_TABLE[nt]
-				GameState.add_resource(0, str(hy["res"]), float(hy["amount"]) * daily_cycle_script.tired_yield(GameState))
+				GameState.chieftain_inventory.receive(GameState, leader_unit, str(hy["res"]), float(hy["amount"]) * daily_cycle_script.tired_yield(GameState))
 				var harvest_cue: String = "stone_mine" if (nt == "STONE" or nt == "FLINT") else "wood_chop"
 				p._play_sfx_3d(harvest_cue, (best_node as Node3D).global_position, 0.08, -2.0)
 				CombatVFX.spawn_damage_popup(leader_unit, str(hy["label"]), hy["col"], 0.95)

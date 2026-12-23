@@ -140,7 +140,7 @@ func take(state, actor: Node3D, sweep: bool) -> Array:
 			break
 		pieces.erase(item)
 		_remove(item.node)
-		state.add_resource(0, item.resource, item.amount)
+		state.chieftain_inventory.receive(state, actor, item.resource, item.amount)
 		taken.append(item)
 		if not sweep:
 			break

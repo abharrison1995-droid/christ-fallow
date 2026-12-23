@@ -65,7 +65,9 @@ The title route offers **Rematch** and **Back to Builder**. In a campaign, use *
 | Chop, mine and gather | Swing with the right mouse button at a blazed tree, chalk-marked boulder or flint outcrop. Each tool strike or third punch releases a piece. Tap `E` or gamepad X for one piece, or hold for nearby pieces within 3 m. Trees and boulders return after 36 game hours and flint after 72. Gather blue-flowered flax by hand for Fiber every 24 game hours. Ochre-staked resources belong to workers. |
 | Begin or skip a festival ceremony | Press `E` at the home Campfire or Sacred Totem, or choose **Begin Ceremony** on the HUD. Press `Esc` or `Space` to skip and claim the blessing. |
 | Base Building Menu (3D Blueprints) | `B` (`T` to rotate, Left-Click to place, `Shift` + Left-Click to keep placing, `Esc`/RMB cancel) |
-| Unified Tribe Menu (Colony, Armory & Crafting, Perks, Diplomacy, Warband) | `Tab` (`Tab` or `Esc` to close) |
+| Chieftain’s Pack | `K` or `Tab` → Pack. Toggle **Keep finds** to carry personal harvests and loot. By default they go to the tribe. |
+| Pack actions | Take up to five resources or one piece of gear from stores. Select a stack to split, eat Food (+8 HP), equip, deposit or drop outdoors. Recover a bundle with `E` within 3 m. **Deposit all** sends everything to tribal stores, including at a Storage Mound. |
+| Unified Tribe Menu (Colony, Pack, Armory & Crafting, Perks, Diplomacy, Warband) | `Tab` (`Tab` or `Esc` to close) |
 | Select Warband Squad | With Orders closed, `1` All, `2` Spearmen, `3` Knife-Raiders, `4` Archers, `5` Club Brutes, `6` Javelineers, `7` Riders, `8` Slingers (all customizable in **Settings → Controls**) |
 | Tactical Orders | Press `G`, then `1` Follow, `2` Hold, `3` Charge, `4` Retreat, or `5` Guard Base. `Esc` dismisses the strip. |
 | Fire at Will | `F5` |

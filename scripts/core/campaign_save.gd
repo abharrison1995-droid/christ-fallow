@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Pack = preload("res://scripts/core/chieftain_inventory.gd")
 const HarvestPieces = preload("res://scripts/core/harvest_pieces.gd")
 const Calendar = preload("res://scripts/core/daily_cycle.gd")
 const Seasonal = preload("res://scripts/systems/seasonal_surface.gd")
@@ -191,6 +192,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		save["map_exploration"] = exploration
 	if save.has("obsidian_cache_claimed") and typeof(save["obsidian_cache_claimed"]) != TYPE_BOOL:
+		return {}
+	if save.has("chieftain_inventory") and not Pack.valid(save.chieftain_inventory):
 		return {}
 	if save.has("harvest_pieces") and not HarvestPieces.valid(save.harvest_pieces):
 		return {}

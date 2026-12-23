@@ -962,7 +962,7 @@ func _gather(gather_id: String, leader: Node3D, controller: Node) -> bool:
 	var entry: Dictionary = GATHERABLES[gather_id]
 	gathered[gather_id] = true
 	var amount: float = entry["amount"]
-	GameState.add_resource(0, str(entry["resource"]), amount, "GATHERING")
+	GameState.chieftain_inventory.receive(GameState, leader, str(entry["resource"]), amount, "GATHERING")
 	var prop: Node3D = _gather_props.get(gather_id)
 	if is_instance_valid(prop):
 		prop.hide()
@@ -1105,7 +1105,7 @@ func _take_loot(leader: Node3D) -> bool:
 		return false
 	loot_taken = true
 	for resource: String in LOOT:
-		GameState.add_resource(0, resource, float(LOOT[resource]), "LOOT")
+		GameState.chieftain_inventory.receive(GameState, leader, resource, float(LOOT[resource]), "LOOT")
 	if is_instance_valid(_loot):
 		_loot.hide()
 	CombatVFX.spawn_damage_popup(leader, "+%d Food  +%d Hide" % [roundi(float(LOOT["food"])), roundi(float(LOOT["hide"]))], Color(0.62, 0.86, 0.48), 1.0)

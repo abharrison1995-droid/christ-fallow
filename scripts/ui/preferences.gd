@@ -40,6 +40,7 @@ const DEFAULT_KEYBINDS := {
 	"orders": KEY_G,
 	"build_drawer": KEY_B,
 	"command_drawer": KEY_TAB,
+	"pack": KEY_K,
 	"world_map": KEY_M,
 	"pause": KEY_P,
 	"quicksave": KEY_F9,
@@ -86,6 +87,7 @@ const KEYBIND_ORDER := [
 	["warhorn", "Sound Tribal Warhorn"],
 	["build_drawer", "Build Menu"],
 	["command_drawer", "Tribe Menu"],
+	["pack", "Chieftain Pack"],
 	["world_map", "World Map Overlay"],
 	["pause", "Pause Campaign"],
 	["quicksave", "Quick Save"],
@@ -123,6 +125,7 @@ func _ready() -> void:
 			if int(_keybinds.get("roll", 0)) == KEY_SPACE:
 				_keybinds["roll"] = KEY_C
 	# Existing remaps take priority over fallback resolution.
+	_resolve_binding("pack", [KEY_K, KEY_SEMICOLON, KEY_F6])
 	_resolve_binding("held_shot", [KEY_Y, KEY_BRACKETRIGHT, KEY_PERIOD, KEY_F7])
 	_resolve_binding("arm_left", [KEY_U, KEY_BRACKETLEFT, KEY_COMMA, KEY_F6])
 	_resolve_binding("arm_right", [KEY_O, KEY_BRACKETRIGHT, KEY_PERIOD, KEY_F7])

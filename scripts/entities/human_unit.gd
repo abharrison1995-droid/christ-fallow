@@ -1621,9 +1621,9 @@ func _die(killer: Node, killer_faction: int, hit_dir_body: Vector3 = Vector3.BAC
 	# Capturing defeated Nomadic Cavemen for Enlightenment
 	if is_caveman and gives_loot and killer_faction == 0 and GameState.factions.has(0):
 		GameState.factions[0]["captured_cavemen"] += 1
-		GameState.add_resource(0, "food", 5.0)
-		GameState.add_resource(0, "bone", 2.0)
-		GameState.push_log("Captured Nomadic Caveman %s! Enlighten them in [C] Colony." % unit_name, "success")
+		GameState.chieftain_inventory.receive(GameState, killer, "food", 5.0)
+		GameState.chieftain_inventory.receive(GameState, killer, "bone", 2.0)
+		GameState.push_log("Captured Nomadic Caveman %s! Enlighten them in Tribe Menu → Colony." % unit_name, "success")
 
 	# Tribal Succession if Player Leader falls (synchronous so there is no leaderless save window)
 	if faction_id == 0 and is_leader and not GameState.is_custom_battle():

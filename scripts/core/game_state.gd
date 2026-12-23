@@ -135,6 +135,8 @@ var winter_encounter_year := -1
 var signature_samples: Dictionary = {}
 ## Swing-harvested player node progress, {"pn:<n>": {hits_left, respawn_at_hour}}. A missing id is a full node.
 const HarvestPieces = preload("res://scripts/core/harvest_pieces.gd")
+const Pack = preload("res://scripts/core/chieftain_inventory.gd")
+var chieftain_inventory := Pack.new()
 var harvest_pieces := HarvestPieces.new()
 var player_resource_nodes: Dictionary = {}
 
@@ -781,6 +783,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	obsidian_cache_claimed = false
 	signature_samples.clear()
 	seasonal_deposits_collected.clear()
+	chieftain_inventory.clear()
 	harvest_pieces.clear()
 	player_resource_nodes.clear()
 	winter_encounter_year = -1
@@ -1500,8 +1503,8 @@ func claim_obsidian_cache(leader: Node3D) -> bool:
 		return false
 	obsidian_cache_claimed = true
 	world_node.sync_obsidian_cache()
-	add_resource(0, "flint", GameData.OBSIDIAN_CACHE_FLINT)
-	add_resource(0, "obsidian", GameData.OBSIDIAN_CACHE_STONE)
+	chieftain_inventory.receive(self, leader, "flint", GameData.OBSIDIAN_CACHE_FLINT)
+	chieftain_inventory.receive(self, leader, "obsidian", GameData.OBSIDIAN_CACHE_STONE)
 	var layout = valley_layout.source
 	ProgressionRules.discover_landmark(self, layout.item_by_id(layout.landmarks, "obsidian_cache"))
 	push_log("Opened the Obsidian Cache and recovered %d Flint and %d Obsidian." % [
@@ -1520,7 +1523,7 @@ func collect_seasonal_deposit(leader: Node3D, deposit: Node3D) -> bool:
 		return false
 	var data: Array = Seasonal.DEPOSITS[id]
 	seasonal_deposits_collected[id] = true
-	add_resource(0, data[1], 5.0)
+	chieftain_inventory.receive(self, leader, data[1], 5.0)
 	push_log("Gathered %s." % data[0], "success")
 	return true
 
@@ -1574,7 +1577,7 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 	var amount := float(data["yield"]) * float(yields) * DailyCycle.tired_yield(self)
 	if amount > 0.0:
 		if data.hand:
-			add_resource(0, str(data["resource"]), amount)
+			chieftain_inventory.receive(self, harvester, str(data["resource"]), amount)
 		else:
 			harvest_pieces.drop(self, data.resource, amount, node.global_position, harvester.global_position)
 	world_node.sync_player_node(node_id, true, node.global_position - harvester.global_position)
@@ -1594,7 +1597,7 @@ func collect_signature_sample(leader: Node3D, deposit: Node3D) -> bool:
 	if not GameData.SIGNATURE_RESOURCES.has(resource) or signature_samples.has(resource):
 		return false
 	signature_samples[resource] = true
-	add_resource(0, resource, GameData.SIGNATURE_SAMPLE_AMOUNT)
+	chieftain_inventory.receive(self, leader, resource, GameData.SIGNATURE_SAMPLE_AMOUNT)
 	push_log("Collected %d %s." % [int(GameData.SIGNATURE_SAMPLE_AMOUNT), GameData.resource_label(resource)], "success")
 	return true
 
@@ -1684,7 +1687,7 @@ func award_xp(faction_id: int, amount: float, source: String = "Other") -> void:
 			if faction_id == 0 and leader is Node3D:
 				CombatVFX.spawn_damage_popup(leader as Node3D, "LEVEL UP! Lv.%d" % lvl, Color(1.0, 0.90, 0.32), 1.35, 2.6)
 		if faction_id == 0:
-			push_log("LEVEL UP! Your tribe reached Level %d (+1 Skill Point — open [K] Perks)!" % lvl, "success")
+			push_log("LEVEL UP! Your tribe reached Level %d (+1 Skill Point — open Tribe Menu → Perks)!" % lvl, "success")
 	if lvl >= PerkSystem.MAX_LEVEL:
 		xp = 0.0
 	fdata["level"] = lvl
@@ -2296,6 +2299,7 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["obsidian_cache_claimed"] = true
 	if not seasonal_deposits_collected.is_empty():
 		save_payload["seasonal_deposits_collected"] = seasonal_deposits_collected
+	save_payload["chieftain_inventory"] = chieftain_inventory.snapshot()
 	if not harvest_pieces.pieces.is_empty():
 		save_payload["harvest_pieces"] = harvest_pieces.snapshot()
 	if not player_resource_nodes.is_empty():
@@ -2379,6 +2383,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 
 	world_node.restore_from_save(parsed, starting_campaign)
 	harvest_pieces.restore(self, parsed.get("harvest_pieces", []))
+	chieftain_inventory.restore(self, parsed.get("chieftain_inventory", {}))
 	if not parsed.has("wild_bands"):
 		WildBands.seed_bands(self)
 	WildBands.warm_models(self)
@@ -2538,6 +2543,7 @@ func end_campaign() -> void:
 	obsidian_cache_claimed = false
 	signature_samples.clear()
 	seasonal_deposits_collected.clear()
+	chieftain_inventory.clear()
 	harvest_pieces.clear()
 	player_resource_nodes.clear()
 	winter_encounter_year = -1

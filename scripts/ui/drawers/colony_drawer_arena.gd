@@ -65,7 +65,7 @@ static func _populate_arena_card(drawer: VBoxContainer, _f0: Dictionary) -> void
 		vb.add_child(btn_row)
 
 		var perks_btn := Button.new()
-		perks_btn.text = "Open Perks [K]"
+		perks_btn.text = "Open Perks"
 		if not lock_reason.is_empty():
 			perks_btn.theme_type_variation = &"PrimaryButton"
 		perks_btn.pressed.connect(func():

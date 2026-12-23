@@ -25,6 +25,7 @@ const SLAB_MARGINS := [16, 16, 16, 16]
 
 const SUBTITLE := "Construct tribal structures"
 const SUBTITLES := {
+	"PACK": "Personal belongings and tribal stores",
 	"BUILD": SUBTITLE,
 	"COLONY": "Your people, their work, crafting and homes",
 	"PERKS": "Spend skill points on tribal mastery",
