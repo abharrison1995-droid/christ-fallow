@@ -98,6 +98,7 @@ var festival_state: Dictionary = Festivals.empty_state()
 var festival_center := Vector3.ZERO
 var festival_threat: Node3D
 var festival_dressing: Node3D
+var arena_intro: Node
 var festival_cutscene: Node
 var raid_parley_cutscene: Node
 var _festival_scan_remaining := 0.0
@@ -724,6 +725,8 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	wild_band_units.clear()
 	wild_band_rig_requests.clear()
 	wild_band_ledger.clear()
+	if is_instance_valid(arena_intro):
+		arena_intro.finish()
 	_reset_festival()
 	_knockback_rng.randomize()
 	campaign_seed = WorldPlacement.LEGACY_SEED
@@ -2179,6 +2182,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	if is_instance_valid(raid_parley_cutscene):
 		push_log("Finish the raid parley before saving.", "warning")
 		return false
+	if is_instance_valid(arena_intro):
+		return false
 	if is_instance_valid(festival_cutscene):
 		push_log("Finish the festival ceremony before saving.", "warning")
 		return false
@@ -2354,6 +2359,8 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		return false
 
 	var starting_campaign := not game_active or campaign_finished
+	if is_instance_valid(arena_intro):
+		arena_intro.finish()
 	_reset_festival()
 	_apply_campaign_snapshot(parsed)
 
@@ -2505,6 +2512,8 @@ func is_chieftain_trial_active() -> bool:
 func end_campaign() -> void:
 	if is_instance_valid(raid_parley_cutscene):
 		raid_parley_cutscene.finish()
+	if is_instance_valid(arena_intro):
+		arena_intro.finish()
 	_reset_festival()
 	clear_spatial_systems()
 	if valley_nav is OverhaulNavigation:

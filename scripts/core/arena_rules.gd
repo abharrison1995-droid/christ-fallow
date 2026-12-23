@@ -383,6 +383,28 @@ static func start_grand(game_state, arena, fighter: Node, rival: Node = null) ->
 	return _launch(game_state, mode, 1, res.fighters, card)
 
 
+static func start_squads(state, arena, roster: Array) -> bool:
+	if not Grand.at_master(arena, state.get_faction_leader(0)) or arena != get_arena_building(state):
+		return false
+	if roster.size() not in [4, 6]:
+		return false
+	var ids := []
+	var opponents := []
+	for i in roster.size():
+		var unit: Variant = roster[i]
+		if not is_instance_valid(unit) or unit.is_leader or not _check_fighter_eligibility(unit, true).ok or roster.find(unit) != i:
+			return false
+		if i % 2 == 0:
+			ids.append(unit.unit_id)
+		else:
+			opponents.append(Grand.double_for(unit))
+	var res := _resolve_fighters(state, MODE_EXHIBITION, 1, ids, true)
+	if not res.ok:
+		return false
+	return _launch(state, MODE_EXHIBITION, 1, res.fighters, {"name": "Squad exhibition",
+		"opponents": opponents, "rewards": {"train_xp": 8}})
+
+
 static func start_sandbox(state, arena, config: Dictionary) -> bool:
 	var trial: Script = load(SANDBOX_PATH)
 	var leader: Node = state.get_faction_leader(0)
@@ -406,6 +428,12 @@ static func start_sandbox(state, arena, config: Dictionary) -> bool:
 	return true
 
 
+# The last wide shot and live combat share the same formation.
+static func _lineup(arena: Node3D, side: float, index: int) -> Vector3:
+	var lane := 0.0 if index == 0 else (-1.9 if index == 1 else 1.9)
+	return arena.to_global(Vector3(lane, 0.32, side * (6.0 if index == 0 else 9.0)))
+
+
 static func _launch(game_state, mode: String, tier_id: int, fighters: Array, card: Dictionary) -> bool:
 	var exhibition := not card.is_empty() and not card.has("stage")
 	var arena: Node3D = get_arena_building(game_state)
@@ -426,6 +454,8 @@ static func _launch(game_state, mode: String, tier_id: int, fighters: Array, car
 		var z_off := _spread_offset(idx, f_count, 1.35)
 		return_points[fighter.unit_id] = fighter.global_position
 		var spawn_pos := arena_pos - axis * 6.0 + arena.global_basis.x * z_off
+		if not card.is_empty() and not card.has("sandbox"):
+			spawn_pos = _lineup(arena, 1, idx)
 
 		var fighter_3d := fighter as Node3D
 		fighter.dismount_bonded_mount()
@@ -450,6 +480,8 @@ static func _launch(game_state, mode: String, tier_id: int, fighters: Array, car
 		var spec: Dictionary = opponent_specs[idx]
 		var z_off := _spread_offset(idx, o_count, 1.35)
 		var spawn_pos := arena_pos + axis * 6.0 + arena.global_basis.x * z_off * (3.4 if card.has("sandbox") else 1.6)
+		if not card.is_empty() and not card.has("sandbox"):
+			spawn_pos = _lineup(arena, -1, idx)
 		var opp: Node3D = _spawn_opponent(game_state, spec, spawn_pos, arena_pos, card.get("difficulty", tier_id))
 		if opp != null:
 			opp.look_at(arena_pos, Vector3.UP)
@@ -642,10 +674,10 @@ static func tick_bout(game_state, delta: float) -> void:
 
 	# A sparring double yields without dying. Remove it before it can attack again
 	# while its surviving partners finish the round.
-	if living_opponents > 0 and bout.get("card", {}).has("sandbox"):
+	if living_opponents > 0 and not bout.get("card", {}).is_empty():
 		for index in range(opp_nodes.size() - 1, -1, -1):
 			var retired: Variant = opp_nodes[index]
-			if not is_instance_valid(retired) or retired.hp > 0.0:
+			if not is_instance_valid(retired) or not retired.has_meta("sparring_double") or retired.hp > 0.0:
 				continue
 			opp_nodes.remove_at(index)
 			_clear_references_to_opponents(game_state, [retired])
@@ -703,6 +735,8 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 	if game_state == null or not game_state.is_arena_bout_active():
 		return
 
+	if is_instance_valid(game_state.arena_intro):
+		game_state.arena_intro.finish()
 	var bout: Dictionary = game_state.arena_bout
 	game_state.arena_bout = {}
 

@@ -9,7 +9,7 @@ The owner approved a fighting floor larger than the previous 24–30 m proposal.
 - **Q3A** stages the architecture, intact collision shell, independently closing gates, damage states and rendered fitting views for approval. The generator and the preview are reproducible. The GLB stays in the external review folder until promotion.
 - **Q3B** integrates placement, the Arena Master and non-lethal bouts. The Gauntlet is the Chieftain’s single-player challenge. Exhibitions remain a separate mode for tribesfolk, the Chieftain and tamed mounts. Players can take part or spectate.
 - **[Q3C](../reviews/Q3C_COMBAT_SANDBOX.md)** adds a separate Combat Test Sandbox through Arena Master reply 4 and Start → Custom Battle. People can select opponents, mounts and equipment without modifying campaign saves.
-- **Q4** presents the squad lineups and boss entrances. The Q3A frames are composition studies with stationary actors. They do not implement the cutscenes.
+- **[Q4](../reviews/Q4_ARENA_INTRO.md)** presents the squad lineups and boss entrances. Spectate offers a squad match when at least four eligible adults are available. The roster alternates between the two sides. The two leads start 6 m from centre, with up to two supporters each at 9 m.
 
 ## Chieftain’s Gauntlet
 

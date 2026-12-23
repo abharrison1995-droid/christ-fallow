@@ -132,6 +132,7 @@ func _exercise() -> void:
 	tribe.stockpile["obsidian_cleavers"] = 2
 	_state.equip_unit_weapon(leader, "OBSIDIAN_CLEAVER")
 	key_press(KEY_1)
+	key_press(KEY_SPACE)
 	await physics_frames(5)
 	if not check(_state.is_arena_bout_active() and host.gates_locked, "First reply starts solo Gauntlet and locks gates"):
 		return
@@ -198,6 +199,7 @@ func _exercise() -> void:
 	hud.dialogue().reply_buttons[1].pressed.emit()
 	await frames(3)
 	key_press(KEY_1)
+	key_press(KEY_SPACE)
 	await physics_frames(4)
 	if not check(_state.is_arena_bout_active() and leader.is_arena_combatant, "Participate button and opponent hotkey"):
 		return

@@ -283,7 +283,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var key_event := event as InputEventKey
 	var key: int = key_event.keycode
-	if is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene):
+	if is_instance_valid(GameState.arena_intro) or is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene):
 		return
 	if _overlays.captures_gameplay_shortcuts():
 		if _overlays.handle_dialogue_key(key_event):
@@ -439,7 +439,7 @@ func try_shrine_interaction(leader: Node3D) -> bool:
 
 
 func blocks_world_input() -> bool:
-	return is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene) or _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
+	return is_instance_valid(GameState.arena_intro) or is_instance_valid(GameState.festival_cutscene) or is_instance_valid(GameState.raid_parley_cutscene) or _world_map.visible or _drawer_panel.visible or _overlays.blocks_world_input()
 
 
 ## A DialogueBox over the HUD (the Waking Hollow's captive). Returns the box, or null without overlays.
@@ -1259,7 +1259,7 @@ func _on_notification_pushed(message: String, severity: String) -> void:
 
 
 func open_raid_parley(group: Dictionary) -> void:
-	if is_instance_valid(GameState.raid_parley_cutscene) or is_instance_valid(GameState.festival_cutscene):
+	if is_instance_valid(GameState.raid_parley_cutscene) or is_instance_valid(GameState.arena_intro) or is_instance_valid(GameState.festival_cutscene):
 		return
 	var scene: Node = preload("res://scripts/systems/raid_parley_cutscene.gd").new()
 	GameState.world_node.add_child(scene)

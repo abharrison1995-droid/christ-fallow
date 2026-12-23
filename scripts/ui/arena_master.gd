@@ -16,7 +16,7 @@ static func open(arena) -> void:
 		line = reason
 	GameState.hud_controller.open_dialogue({"bounds": Vector2(720, 590), "portrait": HEADSHOT, "title": "Grand Arena", "name": "Arena Master", "line": line,
 		"replies": [
-			{"text": card.name, "action": Rules.start_grand.bind(GameState, arena, leader), "disabled_reason": reason},
+			{"text": card.name, "action": _enter.bind(arena, leader), "disabled_reason": reason},
 			{"text": "Exhibition · Participate", "action": _pick.bind(arena, leader, 0), "disabled_reason": reason},
 			{"text": "Exhibition · Spectate", "action": _pick.bind(arena, null, 0), "disabled_reason": reason},
 			{"text": "Combat Test Sandbox", "action": _sandbox.bind(arena), "disabled_reason": reason},
@@ -42,8 +42,12 @@ static func _pick(arena, fighter, page: int) -> void:
 	for i in range(page * 2, mini(page * 2 + 2, candidates.size())):
 		var actor: Node = candidates[i]
 		var label := str(actor.animal_type).capitalize() if actor.get("animal_type") != null else str(actor.unit_name)
-		var action := _pick.bind(arena, actor, 0) if fighter == null else Rules.start_grand.bind(GameState, arena, fighter, actor)
+		var action := _pick.bind(arena, actor, 0) if fighter == null else _enter.bind(arena, fighter, actor)
 		replies.append({"text": label, "action": action})
+	if fighter == null and candidates.size() >= 4:
+		var size := 3 if candidates.size() >= 6 else 2
+		replies.append({"text": "Squad exhibition · %dv%d" % [size, size],
+			"action": _squads.bind(arena, candidates.slice(0, size * 2))})
 	if candidates.size() > 2:
 		replies.append({"text": "More fighters", "action": _pick.bind(arena, fighter, page + 1)})
 	replies.append({"text": "Back", "action": open.bind(arena)})
@@ -51,3 +55,19 @@ static func _pick(arena, fighter, page: int) -> void:
 	if candidates.is_empty():
 		line = "No eligible fighters are available."
 	GameState.hud_controller.open_dialogue({"bounds": Vector2(720, 590), "portrait": HEADSHOT, "title": "Friendly exhibition", "name": "Arena Master", "line": line, "replies": replies})
+
+
+static func _enter(arena, fighter, rival = null) -> void:
+	if Rules.start_grand(GameState, arena, fighter, rival):
+		_present()
+
+
+static func _squads(arena, roster: Array) -> void:
+	if Rules.start_squads(GameState, arena, roster):
+		_present()
+
+
+static func _present() -> void:
+	var intro: Node = load("res://scripts/systems/arena_intro.gd").new()
+	GameState.world_node.add_child(intro)
+	intro.start()

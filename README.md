@@ -26,6 +26,12 @@ From **Start → Custom Battle**, set a shared budget (600 by default, up to 3,0
 - Select the mode button to switch to **CPU vs CPU** and watch both armies from above.
 - The first Chieftain to fall loses. If both fall together, the battle ends in a draw. Results include both Chieftains and count enemy fighters downed as KOs. Press **Enter** on **Rematch** to fight again with the same armies, seed and mode. The fight can play out differently. Go back to the builder with both armies intact or return to the title. **Esc** pauses a live battle. Building and campaign drawers are unavailable. Battles never replace your campaign save.
 
+### Grand Arena introductions
+
+At the red gate, press **E** to speak to the Arena Master. Choose the Gauntlet to fight alone or Exhibition to participate or spectate. With at least four eligible tribespeople, **Exhibition → Spectate → Squad exhibition** fields two teams. Six available fighters give you 3v3, otherwise it’s 2v2. Both leads step forward for the introductions.
+
+**Esc** or **Space** skips straight to the fight. Reduced Motion shows the two names from a fixed camera. Combat Test Sandbox always starts immediately.
+
 ### Combat Test Sandbox
 
 Open **Start → Custom Battle → Combat Test Sandbox** for a standalone session, or speak to the **Arena Master** at the Grand Arena’s red gate and choose reply **4**. Arrive on foot. Practice uses the same physical combat controls as a regular bout.
