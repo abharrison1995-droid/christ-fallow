@@ -1,5 +1,9 @@
 # Audio pipeline: music, ambience and effects (Job 38)
 
+## Immediate movement mix review · 24 December
+
+Address [walking and foliage repetition](DEMONIC_INFESTATION.md#before-owner-playtesting-resumes) before continuing the owner sessions. Compare the existing clips, cadence and overlap before commissioning replacements. Keep this correction separate from final Job 38 production.
+
 ## Wave 1 delivered · 23 December 2026
 
 Minimal Wave 1 is on `overhaul` at `36f5fc8`. The [music manifest](../../assets/audio/music/music_tracks.json) selects OGG tracks for title, peaceful day, night, combat, boss and arena. [SoundManager](../../scripts/core/sound_manager.gd) owns Master, Music, SFX, Ambience and Weather buses. [Regional ambience](../../scripts/systems/regional_ambience.gd) and the [weather manifest](../../assets/audio/weather/weather.json) support the environmental mix. The [Linux audio run](../reviews/PERFORMANCE_SPIKES.md) passed 305 checks.

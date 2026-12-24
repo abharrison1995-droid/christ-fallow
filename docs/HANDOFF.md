@@ -1,6 +1,6 @@
 # Christ Fallow engineering handoff
 
-**23 December 2026 · Owner playtests next.** Use [the queue](V1_QUEUE.md) for scope and [the delivery record](archive/v1-completed/SOLO_TRACKS.md) for Q1–Q5B, Combat Polish, Wave 1 audio and Performance Spikes. The gameplay baseline is local `overhaul` at `487d5f5`. Check Git for subsequent merges and remote status.
+**24 December 2026 · Owner playtests paused at `0a50da3`.** Use [the queue](V1_QUEUE.md) for scope and [the delivery record](archive/v1-completed/SOLO_TRACKS.md) for Q1–Q5B, Combat Polish, Wave 1 audio and Performance Spikes. The gameplay baseline is local `overhaul` at `487d5f5`. Check Git for subsequent merges and remote status.
 
 [Agent guide](../AGENTS.md) · [Active V1 queue](V1_QUEUE.md) · [Playtests](PLAYTESTS.md) · [Verification](VERIFICATION.md) · [Refactor patterns](REFACTOR.md) · [Performance](PERFORMANCE.md)
 
@@ -33,14 +33,14 @@ Christ Fallow runs on **Godot 4.8 (`4.8.stable.official.6b1d9928d`)**, Forward+ 
    - **ThemeGen, Spatial Audio Player 3D, LimboAI, ProtonScatter** — left outside production.
    - **GodotSteam & Co-op (Jobs 22, 25, 26)** — frozen until after Solo V1 is complete.
 2. **Faith deferral (Job 29):** `GameData.FAITH_ENABLED` stays `false` for Solo V1 (`--faith-enabled` restores it for QA). Always read patrons and tenets through `GameData.patron_of()` and `GameData.tenets_of()`.
-3. **Lore & names:** Existing character/faction/place names remain placeholders pending the owner's human-written lore. Preserve internal IDs and Save v5 compatibility when updating display names.
+3. **Lore & names:** The first companion is **Barrius of Ugh**. Other unconfirmed names remain placeholders pending the owner's human-written lore. Preserve internal IDs and Save v5 compatibility when updating display names.
 4. **Audio (Job 38):** Wave 1 is integrated at `36f5fc8`. The [remaining audio work](design/AUDIO_PIPELINE.md) is the final content pass.
 
 ---
 
 ## Active open work
 
-Start with [the owner sessions](PLAYTESTS.md#sessions). Keep hands-on decisions open until the owner records feedback. The [live queue and release checklist](V1_QUEUE.md) cover the fix pass, optional art and lore, remaining audio, Windows verification and packaging.
+Start with the [demonic infestation plan](design/DEMONIC_INFESTATION.md) and [first feedback](reviews/OWNER_PLAYTEST_01.md). Address walking audio, combat, the opening and the shrine campaign before resuming owner sessions. Keep hands-on decisions open until the owner records feedback. The [live queue and release checklist](V1_QUEUE.md) cover the fix pass, optional art and lore, remaining audio, Windows verification and packaging.
 
 - The Grand Arena replaced the small arena. Exercise both practice routes, Gauntlet bosses and squad introductions on the current venue.
 - Watch for pauses during the first strike, wound, blood pool or rival construction. Use [hitch tracing](PERFORMANCE.md#diagnosing-combat-spikes) to reproduce reports. The Linux measurements provide a baseline. Later frames may exceed those peaks.

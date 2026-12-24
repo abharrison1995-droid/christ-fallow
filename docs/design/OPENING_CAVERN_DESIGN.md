@@ -1,5 +1,7 @@
 # Opening tutorial cavern — design
 
+> **24 December revision.** [Demonic infestation](DEMONIC_INFESTATION.md) and [the new opening sequence](../reviews/OWNER_PLAYTEST_01.md) supersede the boss and companion direction below. Keep this design as the delivered baseline for migration and regression checks.
+
 > **Status: Design approved by the owner (6 Dec 2026), with changes. Phases 1–6 are built.** Phase 1 passed Owner playtest A. Owner playtest C is in the [end-of-queue series](../PLAYTESTS.md#4-new-game-to-the-campfire-owner-playtest-c). This covers [roadmap §8.4](../archive/pre-v1/POST_TRACK_D_PLAN.md#84-opening-tutorial-cavern-follow-up). The owner's decisions are recorded in [§8](#8-owner-decisions).
 
 ## 1. Brief

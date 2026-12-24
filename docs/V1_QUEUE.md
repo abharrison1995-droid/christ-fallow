@@ -1,15 +1,29 @@
 # Christ Fallow · Solo V1 queue
 
-23 December 2026 · Gameplay baseline `487d5f5` on local `overhaul`
+24 December 2026 · Playtest baseline `0a50da3` on local `overhaul`
 
-**Next up is owner playtest sign-off.** The [numbered job ledger](archive/v1-completed/V1_QUEUE_JOBS_1_37.md) and [Solo track record](archive/v1-completed/SOLO_TRACKS.md) hold the completed work and its verification evidence. Co-op and Faith remain deferred.
+**Owner playtests are paused.** Address the [demonic infestation plan](design/DEMONIC_INFESTATION.md) and [first owner feedback](reviews/OWNER_PLAYTEST_01.md) before continuing. The [numbered job ledger](archive/v1-completed/V1_QUEUE_JOBS_1_37.md) and [Solo track record](archive/v1-completed/SOLO_TRACKS.md) hold the completed work and its verification evidence. Co-op and Faith remain deferred.
+
+## Approved order before playtests resume
+
+| Track | Scope |
+| --- | --- |
+| P1 | Quieter footsteps, foliage and movement audio |
+| P2 | Higher guard, distinct jabs and hooks, spear aiming and shield grip |
+| P3 | Enemy aggression, group engagement and follower movement |
+| P4 | Limited ammunition, recoverable spears and equipped-weapon HUD |
+| P5 | Waking Hollow redesign and tutorial |
+| P6 | Two-stage Ash Horn encounter and Barrius of Ugh |
+| P7 | Demonic infestation, shrine conquest and settlement resistance |
+| P8 | Integrated verification and resumed owner playtesting |
 
 ## 1. Active Solo V1 open work
 
-1. **Playtest and fix pass.** Run [sessions 1–16](PLAYTESTS.md#sessions) on the current build. Record owner decisions on Uniform B, the [6R matrix](design/6R_AUDIT_MATRIX.md), band rates, army caps and Brok’s voice. Include the new Arena and Pack flows. Group findings into one owner-reviewed fix plan, retest affected sessions and record the verdicts.
-2. **Art and lore as selected by the owner.** Keep the current side markers until replacement art reads clearly at 720p in a 30v30 battle. Explore a bone, dinosaur head, arrowhead, thunderbolt and Christian cross in place of the orange gem and red triangle. Other options include the [character kit](design/CHARACTER_KIT.md), [legacy building budgets](design/SETTLEMENT_ASSET_OVERHAUL.md), Cinderjaw and [Crown Ridges lore](design/worldbuilding/WORLDBUILDING_PLAN.md). Preserve stable IDs and Save v5 when changing display names.
-3. **Job 38, final content pass.** Wave 1 is integrated. Complete the [audio review](design/AUDIO_PIPELINE.md), listening page, remaining physical cues, names and provenance. Verify OGG music and ambience, in-game transitions, audio tests and size budget.
-4. **Windows and release.** Run the [Forward+ gates](VERIFICATION.md) against the release candidate including all changes since the last Windows evidence. Package Windows x64, run all three smoke tests and record the hash before RC tagging.
+1. **Current priority.** Quieter footsteps and foliage, combat and follower fixes, the Ash Horn opening, Barrius of Ugh and a first example of tribe-led resistance to demon worship and possession at cave and surface shrines.
+2. **After review.** Resume [sessions 1–16](PLAYTESTS.md#sessions) on the current build. Record owner decisions on Uniform B, the [6R matrix](design/6R_AUDIT_MATRIX.md), band rates, army caps and the companion voice for Barrius of Ugh. Include the new Arena and Pack flows. Group findings into one owner-reviewed fix plan, retest affected sessions and record the verdicts.
+3. **Art and lore as selected by the owner.** Keep the current side markers until replacement art reads clearly at 720p in a 30v30 battle. Explore a bone, dinosaur head, arrowhead, thunderbolt and Christian cross in place of the orange gem and red triangle. Other options include the [character kit](design/CHARACTER_KIT.md), [legacy building budgets](design/SETTLEMENT_ASSET_OVERHAUL.md), Cinderjaw and [Crown Ridges lore](design/worldbuilding/WORLDBUILDING_PLAN.md). Preserve stable IDs and Save v5 when changing display names.
+4. **Job 38, final content pass.** Wave 1 is integrated. Complete the [audio review](design/AUDIO_PIPELINE.md), listening page, remaining physical cues, names and provenance. Verify OGG music and ambience, in-game transitions, audio tests and size budget.
+5. **Windows and release.** Run the [Forward+ gates](VERIFICATION.md) against the release candidate including all changes since the last Windows evidence. Package Windows x64, run all three smoke tests and record the hash before RC tagging.
 
 ---
 
@@ -53,6 +67,7 @@ Living technical and design specs under `docs/design/`:
 - [x] Faith cleanly deferred (`GameData.FAITH_ENABLED := false`), legacy saves loading, and Faith restorable via `--faith-enabled`.
 - [x] `assets/` under 200 MB release target (146.02 MB at `487d5f5`) and `check_binary_budget.ps1` clean.
 - [x] **Q1–Q5 Solo V1 feature tracks** completed and verified (Battle Readability & Enemy Scaling, Ranged Debris/Animations & Smarter Combat AI, Grand Settlement Arena & Combat Test Sandbox, Pre-Fight Arena Cinematic, Resource/Fiber Overhaul & Physical Gathering, Chieftain Personal Inventory).
+- [ ] Address the 24 December feedback and review the infestation campaign example before resuming owner sessions.
 - [ ] Owner combat & campaign playtests complete ([PLAYTESTS.md](PLAYTESTS.md)), provisional picks confirmed, and fix pass landed.
 - [x] [Combat Polish](reviews/COMBAT_POLISH.md) and [Performance Spikes](reviews/PERFORMANCE_SPIKES.md) merged. Monitor first-use stalls during playtests.
 - [x] Minimal Wave 1 audio integrated separately at `36f5fc8`.

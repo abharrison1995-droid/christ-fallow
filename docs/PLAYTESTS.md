@@ -1,8 +1,12 @@
 # End-of-queue playtest series
 
-**Owner sign-off · 23 December 2026** — Use the current local `overhaul` build with [these features](archive/v1-completed/SOLO_TRACKS.md). Sessions 1–12 cover the original campaign and combat tour. Sessions 13–16 cover the newer systems. Keep existing approvals, record any regressions and collect the remaining decisions in [Feedback](#feedback). Automated passes alone leave the hands-on verdict open.
+**Paused · 24 December 2026.** Address [the current plan](design/DEMONIC_INFESTATION.md) before continuing. The delivered build still uses Bone-Tooth and Brok. Sessions 2–4 below describe that baseline. The replacement is Ash Horn in two forms followed by Barrius of Ugh.
 
-For a short first sitting, start with **10 and 11** for battle feel, then the title route in **14** for a controlled rematch. Save a separate campaign with a completed Grand Arena for **13** and the other half of **14**. Keep a backup before testing save recovery.
+**Owner sign-off** — Use the current local `overhaul` build with [these features](archive/v1-completed/SOLO_TRACKS.md). Sessions 1–12 cover the original campaign and combat tour. Sessions 13–16 cover the newer systems. Keep existing approvals, record any regressions and collect the remaining decisions in [Feedback](#feedback). Automated passes alone leave the hands-on verdict open.
+
+[First sitting · Linux verification and open decisions](reviews/PLAYTEST_SIGN_OFF.md) · [First owner notes](reviews/OWNER_PLAYTEST_01.md) received. Sign-off remains open.
+
+The first sitting guide pairs **10 and 11** for battle feel with the title route in **14** for a controlled rematch. Save a separate campaign with a completed Grand Arena for **13** and the other half of **14**. Keep a backup before testing save recovery.
 
 ## Combat tour · 21 Dec 2026
 
@@ -194,7 +198,7 @@ Repeat on foot through **Arena Master → reply 4**. Record gear, mount, XP and 
 
 Compare **Lv.** on an enemy nameplate and in the Inspector. Check threat emphasis against a stronger opponent. Sample a wild band, raid, rival tribe, alpha and Arena challenger as the campaign progresses. Note if stronger equipment or tactics feel abrupt.
 
-Listen from title into day, night, combat, a boss and the Arena. Try weather during rain or a storm, then move indoors. Change Music, Weather and Ambience independently and check settings after restart. Note missing cues, harsh loops or sound masking an incoming attack for [Job 38](design/AUDIO_PIPELINE.md).
+After the audio fix, compare a sustained walk through grass, foliage and dirt with the old mix. Listen from title into day, night, combat, a boss and the Arena. Try weather during rain or a storm, then move indoors. Change Music, Weather and Ambience independently and check settings after restart. Note missing cues, harsh loops or sound masking an incoming attack for [Job 38](design/AUDIO_PIPELINE.md).
 
 ### Later, on two connections: co-op
 
@@ -223,7 +227,7 @@ The agent uses these so the queue never stops. Confirm or change each one during
 | Job 19: unit costs and presets (B1) | **As built**: class base cost (Spearman, Knife-Raider and Javelineer 30, Archer and Brute 35, Slinger 25) × (100% + 10% a level above 1 + 10% a rank), plus each gear slot's crafting cost (obsidian 8, bone 2, hide and flint 1.5, other materials 1, rounded to 5, at least 5). Presets T0–T3 are level 1/2/4/7 and rank 0/1/2/4, with T1–T3 the tribesman upgrade kits: warriors cost 30–50 at T0 and 150–190 at T3. The basic Chieftain is free; Chieftain upgrades cost 20/55/155. [Review](reviews/JOB_19_BATTLES_CORE_REVIEW.md#cost-table) | 10 |
 | Job 19: battle caps until Job 21 (B2) | Default cap **600** points a side, maximum **3,000**, at most **30** warriors a side plus the Chieftain. Job 21's benchmark replaces the cap picks. [Review](reviews/JOB_19_BATTLES_CORE_REVIEW.md) | 10 |
 | Job 15: the Waking Hollow integration | Keep the short chase boom and opened-up nook ceiling, faceted den pillars, stronger room tints and the cave-rumble to valley-music hand-off. After a refusal, show the route out and allow a return to Brok before the seal. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
-| Job 15 §5: the captive's voice clip | Use the provisional offline OGG reading for Brok. Judge the delivery against the Chieftain takes during playtest C. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
+| Job 15 §5: the captive's voice clip | Check the old take against the approved Barrius of Ugh dialogue. Reassess delivery after integration. [Review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md) | 4 |
 | Job 15a: boss phases and attacks | Use 65% and 30% HP transitions, the species-specific move sets, and the existing close-range thrust and bash lesson for Bone-Tooth. Judge the visibility of the rings and lanes, phase cadence and recovery windows. [Review](reviews/JOB_15A_BOSS_MECHANICS_REVIEW.md) | 3, 7 |
 | Job 15b: roll, jump and NPC mobility | **Settled (22 Dec, `28749c9`):** `Space` jumps/double-jumps, `C` rolls, `Shift` sprints/gallops, and `Ctrl` toggles stealth crouch (all rebindable). Keep the 2 s base roll cooldown, 26 stamina cost, 0.24 s evasion, reduced-motion eye dip and one additional jump. [Review](reviews/IRON_OXBLOOD_UI_AND_CONTROLS_REVIEW.md) | 3, 7 |
 | Job 8: the band-crossing frame target | Accept the miss as a baseline exception: `d92ac9e` and Job 8 both exceed 16.7 ms on 38 of 180 frames | 8 |
