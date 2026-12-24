@@ -1,12 +1,12 @@
 # Christ Fallow engineering handoff
 
-**Last updated 23 December 2026** · Local `overhaul` includes [Combat Polish](reviews/COMBAT_POLISH.md) at `d772605` and Wave 1 audio at `36f5fc8`. [Performance spikes](reviews/PERFORMANCE_SPIKES.md) is merged locally. Playtest Sign-Off is next.
+**23 December 2026 · Owner playtests next.** Use [the queue](V1_QUEUE.md) for scope and [the delivery record](archive/v1-completed/SOLO_TRACKS.md) for Q1–Q5B, Combat Polish, Wave 1 audio and Performance Spikes. The gameplay baseline is local `overhaul` at `487d5f5`. Check Git for subsequent merges and remote status.
 
 [Agent guide](../AGENTS.md) · [Active V1 queue](V1_QUEUE.md) · [Playtests](PLAYTESTS.md) · [Verification](VERIFICATION.md) · [Refactor patterns](REFACTOR.md) · [Performance](PERFORMANCE.md)
 
 ---
 
-## Current state of `overhaul`
+## Engine and 22 December milestones
 
 Christ Fallow runs on **Godot 4.8 (`4.8.stable.official.6b1d9928d`)**, Forward+ Vulkan, Jolt Physics (`velocity_steps=30`), and GDScript (`1600×900` base viewport). All 37 numbered V1 queue jobs (Jobs 1–37, plus A1–A10) and the 22 Dec 2026 stabilisation, diagnostics, controls, UI, and active-ragdoll milestones are **merged on `overhaul`**:
 
@@ -18,8 +18,8 @@ Christ Fallow runs on **Godot 4.8 (`4.8.stable.official.6b1d9928d`)**, Forward+ 
 | `189c0df` | Iron & Oxblood Complete UI Pack rollout: native Godot Theme (`iron_oxblood_theme.gd`), 68 2× PNG slices, Option A title fresco, OFL Cinzel + Source Sans 3 typography, and all 22 screens adapted across `1280×720`, `1600×900`, and `1920×1080` (`100%`/`110%`) | [IRON_OXBLOOD_UI_AND_CONTROLS_REVIEW.md](reviews/IRON_OXBLOOD_UI_AND_CONTROLS_REVIEW.md) |
 | `fddf480` | Native Active Ragdoll upgrades (60 Hz Chieftain + Spine motor, directional alive fall bracing, progressive fatal collapse, resting-heading get-up alignment, lateral-safe catch-up stepping), peak K1j elbow-lag fix, and Option B rig/fist shaping (182 rebuilt character GLBs) | [ACTIVE_RAGDOLL_INVESTIGATION_REVIEW.md](reviews/ACTIVE_RAGDOLL_INVESTIGATION_REVIEW.md) |
 
-- **Binary budget:** `assets/` is **130.34 MB** (already below both the 300 MB overhaul cap and the 200 MB Solo V1 trim target; packed Git history is 125.63 MB of the 500 MB LFS trigger).
-- **Controls (current defaults):** `WASD`/Arrows move, `Space` jump/double jump, `Shift` sprint/gallop (hold), `Ctrl` stealth crouch toggle, `C` dodge roll, `E` interact / grab right, `Q` grab left, `T` thrust, `X` kick, `F` quick throw, `Z` 1P/3P POV toggle, `J` mouse look / cursor toggle, `B` Build, `Tab` unified Tribe Hub (`Colony`, `Perks`, `Diplomacy`, `Warband`), `M` World Map, `P` Pause. See [README.md](../README.md).
+- The binary check measured 146.02 MB of tracked assets at `487d5f5`, under the 200 MB release target. Recheck the candidate with `tools/check_binary_budget.ps1 -Ref HEAD`.
+- **Controls (current defaults):** `WASD`/Arrows move, `Space` jump/double jump, `Shift` sprint/gallop (hold), `Ctrl` stealth crouch toggle, `C` dodge roll, `E` interact / grab right, `Q` grab left, `T` thrust, `X` kick, `F` quick throw, `Z` 1P/3P POV toggle, `J` mouse look / cursor toggle, `B` Build, `Tab` unified Tribe Hub (including Pack and Armory & Crafting), `K` Pack, `M` World Map, `P` Pause. See [README.md](../README.md).
 - **Combat direction:** Half Sword-style mouse-driven physical attacks (`--k1j` drive, momentum, follow-through, whole-body Spine+Chest co-rotation). Read the [Combat north star](design/PHYSICAL_COMBAT.md#combat-north-star-half-sword-style-physical-attacks-owner-19-dec) before any combat change.
 
 ---
@@ -34,32 +34,23 @@ Christ Fallow runs on **Godot 4.8 (`4.8.stable.official.6b1d9928d`)**, Forward+ 
    - **GodotSteam & Co-op (Jobs 22, 25, 26)** — frozen until after Solo V1 is complete.
 2. **Faith deferral (Job 29):** `GameData.FAITH_ENABLED` stays `false` for Solo V1 (`--faith-enabled` restores it for QA). Always read patrons and tenets through `GameData.patron_of()` and `GameData.tenets_of()`.
 3. **Lore & names:** Existing character/faction/place names remain placeholders pending the owner's human-written lore. Preserve internal IDs and Save v5 compatibility when updating display names.
-4. **Audio (Job 38):** Music and sound overhaul stays **last** before Solo V1 release so cues are scored once against final combat, world, and UI.
+4. **Audio (Job 38):** Wave 1 is integrated at `36f5fc8`. The [remaining audio work](design/AUDIO_PIPELINE.md) is the final content pass.
 
 ---
 
 ## Active open work
 
-See [V1_QUEUE.md](V1_QUEUE.md) for the live prioritized list and release checklist. In brief:
+Start with [the owner sessions](PLAYTESTS.md#sessions). Keep hands-on decisions open until the owner records feedback. The [live queue and release checklist](V1_QUEUE.md) cover the fix pass, optional art and lore, remaining audio, Windows verification and packaging.
 
-1. **Solo V1 feature tracks Q1–Q5 (owner approved, 22–23 Dec 2026):**
-   - **Q1 — Battle Readability & Enemy Scaling:** Distinct tribe colors/nameplate styles + overhead battle pips; unified enemy `Lv. X` levels and scaling difficulty.
-   - **Q2 — Ranged Debris/Animations & Smarter Combat AI:** Pooled ground projectile debris + smoother slinger/ranged animations; melee dodge-rolls, jump-strikes, and anti-clump flank spacing.
-   - **Q3 — Grand Settlement Arena & Combat Test Sandbox:** [Q3A architecture](design/GRAND_ARENA.md) approved. [Q3B](reviews/Q3B_GRAND_ARENA.md) integrates the 32 m fighting floor, ten-stage Gauntlet and separate exhibitions. Modular arena (`≤ 1,300` tris main structure) with solid walls/locked gate, Arena Master NPC (`DialogueBox`), non-lethal settlement bouts (tribesmen/mounts/Chieftain; Participate or Spectate), and Combat Test Sandbox accessible from both the Arena Master NPC and the Title / Custom Battle menu.
-   - **Q4 — Pre-Fight Arena Cinematic:** Team lineup pan across both sides with Iron & Oxblood announcements and Chieftain/lead `v2/Emote_WarCry` (reusing `festival_cutscene.gd` patterns).
-   - **Q5A & Q5B — Resource Overhaul, Physical Gathering & Personal Inventory:** Finalised resource roster (`Food`, `Wood`, `Stone`, `Flint`, `Hide`, `Bone`, **`Fiber`** for clothing/roofs, **`Obsidian`**) and unified crafting quantities; physical break-down of trees/stone/flint into ground pieces with **tap `[E]` / hold `[E]` sweep pickup** and dedicated gathering animations; plus a **Chieftain Personal Inventory** (Iron & Oxblood UI) for stacked resources, weapons, armour, consumables, and loot with camp/Storage Mound deposit.
-2. **Physical combat feel & playtest follow-ups:** Owner playtest of the unified `fddf480` build (Option B fists/rig + Active Ragdoll + Iron & Oxblood UI + Controls), weapon feel tuning as needed, and remaining Active Ragdoll polish (sideways folded-leg blend softening, optional asymmetric knee/elbow fall limits).
-3. **Desktop single-frame spike investigation:** Occasional `58–105 ms` max frame spikes in Linux desktop benchmarks remain open.
-4. **Art & lore tracks (as prioritized by owner):** Modular [Character Kit](design/CHARACTER_KIT.md) (C0–C5 proposed), remaining >1,300-triangle legacy buildings ([SETTLEMENT_ASSET_OVERHAUL.md](design/SETTLEMENT_ASSET_OVERHAUL.md)), held creature packs (Cinderjaw), and human-written lore/display names.
-5. **End-of-queue owner playtests & provisional picks:** Confirm or adjust provisional picks in [PLAYTESTS.md](PLAYTESTS.md).
-6. **Job 38 — Music & sound overhaul (last before Solo V1):** [AUDIO_PIPELINE.md](design/AUDIO_PIPELINE.md).
-7. **Windows Forward+ parity & Solo V1 release packaging:** Windows execution pass on the Linux-verified changes + packaged smoke tests.
+- The Grand Arena replaced the small arena. Exercise both practice routes, Gauntlet bosses and squad introductions on the current venue.
+- Watch for pauses during the first strike, wound, blood pool or rival construction. Use [hitch tracing](PERFORMANCE.md#diagnosing-combat-spikes) to reproduce reports. The Linux measurements provide a baseline. Later frames may exceed those peaks.
+- Keep the [Crown Ridges atlas](design/worldbuilding/WORLDBUILDING_PLAN.md) separate from implemented map mechanics.
 
 ---
 
 ## Workflow & verification rules
 
-1. Work on local `overhaul` (or a dedicated worktree branched off `overhaul`). Verify `git status --short --branch` and require `git merge-base --is-ancestor overhaul-o0 overhaul` to exit `0`. Keep commits local unless the owner explicitly asks to push.
+1. Start a dedicated job branch and worktree from local `overhaul`. Verify `git status --short --branch` and require `git merge-base --is-ancestor overhaul-o0 overhaul` to exit `0`. Commit, merge or push only as authorised by the owner.
 2. Preserve each file's LF or CRLF line endings (`.gitattributes`). Before committing, run:
    ```shell
    git diff --check

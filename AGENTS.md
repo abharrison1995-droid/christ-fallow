@@ -4,7 +4,7 @@ Christ Fallow is a Stone Age 3D civilization game built with Godot 4.8, Forward+
 
 ## Working in this project
 
-- Work on the local `overhaul` branch. Check `git status --short --branch` and require `git merge-base --is-ancestor overhaul-o0 overhaul` to exit `0`. Keep commits local.
+- Use local `overhaul` as the base for a dedicated job branch and worktree. Check `git status --short --branch` and require `git merge-base --is-ancestor overhaul-o0 overhaul` to exit `0`. Keep the main checkout untouched during development. Commit, merge or push only as authorised by the owner.
 - Preserve each file's CRLF or LF ([.gitattributes](.gitattributes) records them). Checkpoint before multi-file refactors.
 - Before committing, run `git diff --check` and `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\check_binary_budget.ps1 -Staged`.
 - Binaries stay in plain Git: at most 25 MB a file, music and ambience as OGG, heightmap tiles at most 1.5 MB, and `assets/` at most 300 MB (temporary overhaul cap; trim back to 200 MB before the first functional V1 release). Install the budget hook in a fresh clone with `.\tools\install_git_hooks.ps1`. Commit `.import` sidecars with their assets. Keep test saves, probes, logs and captures in scratch.
@@ -14,6 +14,8 @@ Christ Fallow is a Stone Age 3D civilization game built with Godot 4.8, Forward+
 - Follow an affected action from player input through state and HUD updates, and check both the button and the hotkey where both exist. Record the command, the exercised flow and the outcome. Update this router when an entry point or responsibility moves.
 
 ## Planning files
+
+Start with the [handoff](docs/HANDOFF.md) and [queue](docs/V1_QUEUE.md). The [delivery record](docs/archive/v1-completed/SOLO_TRACKS.md) links Q1–Q5B, Combat Polish, Minimal Wave 1 and Performance Spikes to the reviews. Record hands-on feedback in [Playtests](docs/PLAYTESTS.md#feedback). Keep owner decisions separate from automated results. Update the handoff and queue together when a track lands.
 
 - [Handoff](docs/HANDOFF.md) · [V1 queue](docs/V1_QUEUE.md) · [Playtests](docs/PLAYTESTS.md) · [Verification](docs/VERIFICATION.md) · [Refactor patterns](docs/REFACTOR.md) · [Performance](docs/PERFORMANCE.md)
 - Track specs are under [docs/design](docs/design/); the queue's track table says which spec each job uses.
@@ -50,7 +52,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `diplomacy_conquest_rules.gd` · `vassalage_rules.gd` · `faction_registry.gd` · `settlement_registry.gd` · `systems/migration_system.gd` · `world_history.gd` — Relations, conquest, dynamic factions, tribute, ruins and the chronicle.
 - `daily_cycle.gd` · `daily_report.gd` · `activity_registry.gd` · `housing_system.gd` · `social_system.gd` · `generations_system.gd` · `weather_system.gd` — Schedule, sleep, ledger, beds, bonds, aging and weather.
 - `animal_raid_director.gd` · `nomadic_raid_director.gd` · `raid_parley_rules.gd` · `festival_system.gd` · `arena_rules.gd` · `shrine_rules.gd` — Raids, parley tribute, festivals, bouts and rituals.
-- `sound_manager.gd` · `systems/regional_ambience.gd` · `ui/preferences.gd` · `terrain_footsteps.gd` · `overhaul_terrain_appearance.gd` — Cues, ambience beds (Crown Peaks keeps only the winter seasonal bed), settings and keybinds, footfalls, the snow mask with its per-region snowline drop, and the seasonal ground tint.
+- `sound_manager.gd` · `systems/regional_ambience.gd` · `ui/preferences.gd` · `terrain_footsteps.gd` · `overhaul_terrain_appearance.gd` — Wave 1 music, SFX, ambience and weather buses, `assets/audio/music/music_tracks.json`, `assets/audio/weather/weather.json` (repository root), ambience beds (Crown Peaks keeps only the winter seasonal bed), settings and keybinds, footfalls, the snow mask with its per-region snowline drop, and the seasonal ground tint.
 - `gathering_rules.gd` · `player_gathering.gd` · `harvest_pieces.gd` — Stable player nodes, flax and swingable flint. `GameState.harvest_player_node()` handles wear, hand gathering and drops. `PlayerInteraction.collect_pieces()` credits collected pieces via the campaign pool. `PlayerController` times Interact and gamepad X. Run `verify_player_gathering` and `verify_q5a`.
 - `wild_bands.gd` · `wild_band_placement.gd` · `wild_band_life.gd` · `entities/wild_band_activity.gd` — Campaign band records, seeded homes and reserves, distance streaming (members and the `WildBandCamps` camp dressing), disposition, the midnight band life (refill, relevel, takeovers, re-forming) and the exterior feral schedule. `world_generator.gd` restores linked actors and places the NPC-only forage patches.
 - `systems/solid_props.gd` — The Chieftain-only solid layer (16), streamed dressing bodies, the walker grid (`steer`, `clearance`), node body registration and standing state, and Build footprint checks (`footprint_obstruction`).
@@ -100,6 +102,10 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `unit_inspector.gd` · `world_map_overlay.gd` · `minimap_widget.gd` — Unit status, map, fog, Rally and radar.
 
 ### Verification
+
+On Linux use the [isolated runner](docs/VERIFICATION.md#linux-forward-runner) with one Forward+ process at a time. Check both logs and the case exit file. Preserve review evidence outside the worktree. Linux results do not establish Windows parity.
+
+`systems/pipeline_warmup.gd` stages the first rival blueprint and combat visuals. `core/combat_vfx.gd` owns the shared resources. Check `tools/verify_q2.gd` and the [realtime trace procedure](docs/PERFORMANCE.md#diagnosing-combat-spikes) for first-use regressions. For audio changes run `tools/verify_audio_system.gd` and review [the audio plan](docs/design/AUDIO_PIPELINE.md).
 
 `scripts/tools/benchmark_campaign_frames.gd --scenario=chieftain-melee --k1j` measures the on-foot physical drive in first person. Use `custom-caps` for the spectator budget.
 

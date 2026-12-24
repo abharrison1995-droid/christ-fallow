@@ -1,6 +1,39 @@
 # Verification
 
-How to run the Forward+ verifiers on Windows, what counts as a pass, which suites gate which work, and the known baseline exceptions. The historical phase-by-phase command tables are in the [archived roadmap](archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell).
+How to run the Forward+ verifiers on Linux and Windows, what counts as a pass, which suites gate which work, and the known baseline exceptions. The historical phase-by-phase command tables are in the [archived roadmap](archive/pre-v1/ROADMAP.md#verification-gate-commands-windows-powershell).
+
+## Linux Forward+ runner
+
+On the Linux Mint QA desktop, run from the root of the intended worktree after importing assets. The environment script selects the Godot 4.8 wrapper. The shared runner serialises GPU access and gives each case its own application data. This Bash example checks both streams even if the verifier prints a pass marker.
+
+```bash
+(
+  set -e
+  source ~/Godot/4.8-stable/cf-qa-env.sh
+  export CF_CASE_ID="q2-$(date +%s%N)"
+  export CF_PROJECT="$(git rev-parse --show-toplevel)"
+  pwsh -NoProfile -NonInteractive -Command '
+    & /tmp/cfo10w30/run-case.ps1 -QaRoot /tmp/cfo10w30 -Id $env:CF_CASE_ID -Project $env:CF_PROJECT -QuitFrames 60000 -Script res://scripts/tools/verify_q2.gd
+  '
+  run="/tmp/cfo10w30/$CF_CASE_ID"
+  echo "$run"
+  test "$(cat "$run/exit.txt")" = 0
+  grep -F 'Q2 PASSED' "$run/console.log"
+  if grep -nE 'FAIL |SCRIPT ERROR|Parse Error' "$run/console.log" "$run/stderr.log"; then
+    exit 1
+  else
+    test "$?" = 1
+  fi
+)
+```
+
+Change the case prefix, script and required marker together. Supply `-CaseArgs @("--large-ui")` inside the PowerShell command for the second campaign UI pass. Use a new ID for every attempt. Preserve the command, both logs, exit file and captures outside the repo. Investigate other diagnostics before accepting the run.
+
+### Performance and audio follow-up
+
+- Run `verify_q2.gd` for the seeded 30v30, projectile captures, gore settings, pool material reuse and independent slash colours. Compare against [the Linux review](reviews/PERFORMANCE_SPIKES.md).
+- Use `benchmark_campaign_frames.gd` with `-Realtime`, 45 warm-up frames and 180 samples for `custom-600`, `custom-1500`, `custom-3000` and `chieftain-melee` with `--k1j`. Require contact or actual hits and damage plus `CAMPAIGN FRAME BENCHMARK COMPLETE`. Repeat affected scenarios with [hitch tracing](PERFORMANCE.md#diagnosing-combat-spikes) for 1,500 frames and extend through the event under investigation. Record whether the effect actually appeared, the peak, p95, frames over 16.7 ms and simulation speed.
+- For Wave 1 run `verify_audio_system.gd` and require `AUDIO SYSTEM VERIFICATION PASSED`. Check music transitions and weather controls in [session 16](PLAYTESTS.md#16-enemy-levels-and-wave-1-audio). The automated run cannot judge the mix.
 
 ## Sideways get-up
 
@@ -19,7 +52,7 @@ Run `verify_q5b.gd` in isolated campaign data. It exercises Tab → Pack, K, E a
 - **Pass:** exit `0`, the suite's explicit pass marker (`... VERIFICATION PASSED`, `BENCHMARK COMPLETE`), and zero `FAIL `, `SCRIPT ERROR` or `Parse Error` lines. Failure lines go to `stderr.log`, so read it as well as `console.log`.
 - Record the command, case ID and result with the change. Log renderer or driver diagnostics separately from gameplay failures.
 
-## Runner on the development PC
+## Windows runner
 
 The combat launcher installs [the Windows runner](../tools/run-case.ps1) at `%TEMP%\cfo10w30\run-case.ps1` if absent. It leaves an existing runner alone. For a first run without opening the interactive tour, use `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\play_combat.ps1 -Check`. Without local `cf-o4b-tiles`, the campaign bakes terrain in the isolated case folder. Always pass `-Project` explicitly.
 

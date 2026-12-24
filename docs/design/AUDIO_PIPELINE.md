@@ -1,16 +1,20 @@
 # Audio pipeline: music, ambience and effects (Job 38)
 
-> **Status (16 Dec 2026):** planned. The owner asked for a proper workflow for high-quality music, background ambience, and animal and tribal effects. Production waits for [Job 38](../V1_QUEUE.md), the queue's last job. This spec is the plan; nothing in it is installed or generated yet.
+## Wave 1 delivered · 23 December 2026
+
+Minimal Wave 1 is on `overhaul` at `36f5fc8`. The [music manifest](../../assets/audio/music/music_tracks.json) selects OGG tracks for title, peaceful day, night, combat, boss and arena. [SoundManager](../../scripts/core/sound_manager.gd) owns Master, Music, SFX, Ambience and Weather buses. [Regional ambience](../../scripts/systems/regional_ambience.gd) and the [weather manifest](../../assets/audio/weather/weather.json) support the environmental mix. The [Linux audio run](../reviews/PERFORMANCE_SPIKES.md) passed 305 checks.
+
+**Remaining Job 38 work.** Start with the shipped cue inventory and [owner listening notes](../PLAYTESTS.md#feedback). Check existing material before generating replacements. Review the listening page, physical impacts, shields, rock and wall strikes, grabs, kicks and falls. Resolve outstanding names and source records, check loops and transitions in game, then run audio and budget checks. Keep audio changes separately reviewable.
 
 ## Owner answers, 16 Dec
 
 1. **Sources:** local tools that an agent can download and run on command. They must be free to use; the only cost is agent time.
-2. **Timing:** plan now, make last. All production is in Job 38.
+2. **Timing:** plan now, make last. Wave 1 subsequently landed early. The remaining production pass stays last.
 3. **Music style:** a blend that changes with region and activity: primal and percussive, cinematic tribal, or ambient and sparse. The mapping is [below](#music-direction).
 
-## What the game has today
+## Historical inventory before Wave 1 · 16 December
 
-| Area | Today | Weakness |
+| Area | Before Wave 1 | Weakness at the time |
 |---|---|---|
 | Music | 5 states in `SoundManager.MUSIC_TRACKS`: TITLE, PEACE_DAY, NIGHT, COMBAT, ARENA. 4 tracks in `assets/audio/music/` and the title track in `assets/ui/` | WAV (about 7 MB), against the OGG rule. One day track for all 8 regions. No boss, raid, festival or cave music |
 | Region ambience | One bed per region in `RegionalAmbience.APPROVED`. Seasonal layers and a winter blizzard on top. Cave beds in `assets/audio/cave/` | The region beds are 8-second loops at 16 kHz, so they repeat audibly and sound dull. No day and night versions. No one-shot spot sounds such as a distant bird or a far-off howl |
@@ -33,8 +37,8 @@ These tools are free and run locally. All licence notes come from the projects' 
 **Hardware (owner, 16 Dec): the owner's desktop.** Generation runs on the desktop: an RTX 3060 Ti Founders Edition with 8 GB, on Linux Mint.
 
 - CUDA on Linux is these tools' best-supported setup. ACE-Step 1.5 reports needing under 4 GB of VRAM.
-- The tool spike confirms that each Stable Audio 3 model fits in 8 GB. If Medium doesn't fit, use Small and Small SFX.
-- The laptop (Ryzen 7 5700U, integrated Radeon, no NVIDIA card) stays the place for the game: integration, the Windows gates and in-game clips. It generates nothing.
+- Measure peak VRAM during the tool spike before selecting a model. If Medium doesn't fit, use Small and Small SFX.
+- Use the Linux desktop for integration and rendered Linux QA. Keep Windows checks and comparison clips separate.
 
 **Desktop setup.**
 
@@ -44,7 +48,7 @@ These tools are free and run locally. All licence notes come from the projects' 
   - the raw takes.
 - The desktop needs an NVIDIA driver with CUDA. The install steps go in that folder's README, so they can be repeated.
 - Model weights download from Hugging Face. The owner approves each download, with its size, first.
-- Only finished files move to the laptop, never raw takes: the reviewed OGGs, `cues.csv`, the prompt packs and the manifest entries. They move by a shared folder, USB or `scp`, and land in the laptop checkout's `scratch/audio/incoming/` before integration.
+- Keep raw takes outside the repo. Transfer reviewed OGGs, cue sheets, prompt packs and manifest entries for Windows checks.
 - The listening pages are plain HTML files, so the owner can play them on either machine.
 
 ## Workflow, per cue
@@ -90,7 +94,7 @@ The owner wants the style to follow region and activity. This is a proposed mapp
 | The settlement by day, the hearth at night, festivals, the arena | Primal and percussive: hand drums, bone flute, throat singing, chant | Settlement day, hearth night, festival, arena |
 | Combat, raids, bosses (Bone-Tooth, the Hollow Jaw guardian), the title and conquest | Cinematic tribal: primal instruments under a fuller score | Combat, raid warning, boss, title, victory |
 
-Today's 5 states would grow to about 12. `SoundManager` already crossfades between states, so new states mostly need tracks and triggers.
+The proposed expansion would take Wave 1’s six states to about twelve. `SoundManager` already crossfades between states, so new states mostly need tracks and triggers.
 
 ## Ambience direction
 
@@ -104,7 +108,7 @@ Today's 5 states would grow to about 12. `SoundManager` already crossfades betwe
 - **Tribal voices.** Grunts, war cries, chants and the creator's voices A to C. AI voice output can sound wrong, so the owner may record some of these instead; the workflow takes recordings the same way.
 - **K1 combat.** Weapon on body, shield, rock and wall at each strength band, plus grabs, kicks and falls.
 
-## Job 38 order
+## Proposed workflow for remaining Job 38 cues
 
 1. **Tool spike, on the desktop.** Install the NVIDIA driver and CUDA if needed, then ACE-Step 1.5 and Stable Audio 3 (directly or through Audio Studio MCP). Time one music track, one ambience bed and three effects, and record the VRAM each one uses. The owner approves each download first.
 2. **Style test.** Make two short samples of each music style for two regions, plus one ambience bed and one animal set. The owner picks the direction.
@@ -114,7 +118,7 @@ Today's 5 states would grow to about 12. `SoundManager` already crossfades betwe
 
 ## Budget
 
-- Audio is about 17 MB today.
+- At `487d5f5`, tracked `assets/audio/` occupies 32.16 MB including sidecars. The full asset tree is 146.02 MB. The following estimates are planning figures.
 - About 12 music tracks of 2 to 3 minutes each, as OGG, come to roughly 30 to 40 MB.
 - 16 region beds at 90 seconds come to about 15 MB.
 - Effects stay small.

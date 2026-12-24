@@ -1,6 +1,8 @@
 # End-of-queue playtest series
 
-> **Owner decision (10 Dec 2026):** every owner playtest and approval in the [V1 queue](V1_QUEUE.md) moves here. The agent finishes the jobs one after another without waiting for owner gates, and posts each job's proof in chat. Once the queue is done, the owner plays these sessions in order and gives all the feedback at once. That feedback becomes one fix plan.
+**Owner sign-off · 23 December 2026** — Use the current local `overhaul` build with [these features](archive/v1-completed/SOLO_TRACKS.md). Sessions 1–12 cover the original campaign and combat tour. Sessions 13–16 cover the newer systems. Keep existing approvals, record any regressions and collect the remaining decisions in [Feedback](#feedback). Automated passes alone leave the hands-on verdict open.
+
+For a short first sitting, start with **10 and 11** for battle feel, then the title route in **14** for a controlled rematch. Save a separate campaign with a completed Grand Arena for **13** and the other half of **14**. Keep a backup before testing save recovery.
 
 ## Combat tour · 21 Dec 2026
 
@@ -27,7 +29,7 @@ Double-click [Play Combat.cmd](<../tools/Play Combat.cmd>) on Windows. It runs t
 ## How it works
 
 - **During the queue.** Each job ends with its verifiers green, its review in [docs/reviews](reviews/), and proof in chat: the suite pass lines and check counts, plus captures for anything visual. Where a job would wait on an owner choice, the agent takes the provisional pick listed [below](#provisional-picks-to-confirm) and keeps going.
-- **At the end.** Play the sessions in order. Each takes 15–40 minutes. Note anything wrong, ugly or unclear in the feedback block at the end of the session. A short note is enough: what you did, what happened, what you expected.
+- **At the end.** Work through the sessions in manageable sittings. Split the ten-stage ladder across sittings if needed. Note anything wrong, ugly or unclear in the feedback block at the end of the session. A short note is enough: what you did, what happened, what you expected.
 - **After.** The agent turns all the notes into one fix plan, grouped by track, for you to approve.
 
 Start every session from the title screen. [Controls](../README.md#controls)
@@ -125,7 +127,7 @@ In the valley, walk past the settlement, a gather site, a mount and a rival lead
 
 ### 10. Custom Battles
 
-**Covers:** Jobs 19–21. Jobs 19 and 20 provide the builder, both modes and the end banner. Rematch and detailed results follow in Job 21.
+**Covers:** Jobs 19–21. Test the builder, both modes, results, rematch, side markers, projectile impacts and Rally.
 
 Set up a player-versus-CPU battle and a CPU-versus-CPU battle from the builder. Spend points, use random fill, play to the results screen, then rematch. Try the largest army cap.
 
@@ -143,6 +145,9 @@ Set up a player-versus-CPU battle and a CPU-versus-CPU battle from the builder. 
 
   The cost follows the number of fighters in melee, not the points.
 
+- In a 30v30 spectator fight, identify each side from the marks at 720p and 110% UI scale. Check whether full labels obscure the action. Watch arrows, javelins and sling stones land, then check the ground stays readable.
+- In player mode, issue Rally from the map and watch the fighters move. Note any freeze at first contact, first wound or first death. Include the point cap, fighter count and camera view. Compare the [desktop results](reviews/PERFORMANCE_SPIKES.md) separately from the laptop timings.
+
 **Decide:** the default and maximum army caps, and whether to lower the 30-warrior limit (Job 28 suggests trying about 20 a side). See the provisional picks below.
 
 ### 11. Combat feel (K1j + Active Ragdoll + Option B fists)
@@ -151,19 +156,49 @@ Set up a player-versus-CPU battle and a CPU-versus-CPU battle from the builder. 
 
 Launch the [Combat tour](#combat-tour--21-dec-2026) (`tools/Play Combat.cmd` on Windows, or `tools/play_k1j.ps1` / live campaign). Test fists (straight jabs, hooks, slow placement vs fast flings, reach and body width), hafts, blades, and thrusts in both first and third person. Watch enemy shoves, directional fall bracing, and get-up recovery.
 
+Take a hit from each side and watch the knees, feet and time to regain control. Repeat while rising. Record whether [sideways recovery](reviews/COMBAT_POLISH.md) feels stable and whether the next mouse-driven swing carries the expected momentum.
+
 **Verdict:** K0 got a go on 15 Dec; K1a–K1j, Active Ragdoll, and Option B fists are merged on `overhaul` (`fddf480`). Playtest live to judge feel, weapon balance, and any remaining tuning before Job 38 audio.
 
 ### 12. Iron & Oxblood UI, New Controls & Without Faith
 
 **Covers:** Job 29 Faith deferral (`GameData.FAITH_ENABLED := false`), Controls overhaul & unified Tribe Hub (`28749c9`), and Iron & Oxblood UI (`189c0df`) ([review](reviews/IRON_OXBLOOD_UI_AND_CONTROLS_REVIEW.md)).
 
-Start a valley campaign and play to the first festival. Test the consolidated HUD rail (**B** Build, **Tab** unified Tribe Hub switching across Colony, Perks, Diplomacy, and Warband — and pressing **Tab** again to close), verify **C** rolls and **R** opens no Faith drawer, check **Settings → Controls** keycaps and rebinding, and verify opening/closing any menu mid-swing never leaves melee, movement, or mouse capture stuck. Load a save from before Job 29 if you have one.
+Start a valley campaign and play to the first festival. Test the consolidated HUD rail (**B** Build, **Tab** unified Tribe Hub switching across Colony, Pack, Armory & Crafting, Perks, Diplomacy and Warband — and pressing **Tab** again to close), verify **C** rolls and **R** opens no Faith drawer, check **Settings → Controls** keycaps and rebinding, and verify opening/closing any menu mid-swing never leaves melee, movement, or mouse capture stuck. Load a save from before Job 29 if you have one.
 
 **Look for:** crisp Iron & Oxblood legibility across HUD, Build, Weapon Bench, Tribe Hub, World Map, Inspector, Dialogue, Morning Report, and Pause; zero Faith counter, drawer, hotkey or Faith wording anywhere; zero stuck combat or cursor states on menu open/close.
 
+### 13. Grand Arena and introductions
+
+At Tribal Level 8 use **B → Defences → Grand Arena** on a level 43 m site. Approach the red gate on foot, speak to the Arena Master with **E** and check the nearby Tribe → Arena route. Use the [Grand Arena](design/GRAND_ARENA.md) for every bout.
+
+- Start the solo Gauntlet. Track difficulty from 1v1 through 1v3 and check progress after saving and reloading between stages. At 3, 6, 9 and 10 look for the gate salute, boar dismount, Teratorn landing and Azhdarchid approach respectively. Can you read the names before combat begins?
+- Try Exhibition → Participate against a tribesperson or tamed mount. Check the gates lock during the bout and reopen afterwards. Confirm the loser survives.
+- With at least four eligible adults, choose Exhibition → Spectate → Squad exhibition. Check both leads stand ahead of their squads. Watch one full pan, skip others with **Esc** and **Space**, then repeat with Reduced Motion. Check the camera, HUD and controls return.
+
+**Decide** whether the floor feels large enough, the boss pacing works and each side is identifiable before the first hit.
+
+### 14. Combat Test Sandbox
+
+Open **Start → Custom Battle → Combat Test Sandbox**. Add opponents, vary level, choose a mount and try a two-handed loadout. Check the off-hand slot, immediate start, Rematch and Back to Builder. Confirm the campaign slot stays intact.
+
+Repeat on foot through **Arena Master → reply 4**. Record gear, mount, XP and ladder progress before starting. Check save, load and sleep are unavailable during practice. Forfeit via Tribe → Arena, then finish a second bout normally. Verify borrowed equipment and temporary fighters leave and practice awards no XP.
+
+### 15. Gathering, Pack and save recovery
+
+- Compare a tool strike and three punches on a marked tree, rock or flint outcrop. Pick up a single piece with **E**, hold for nearby pieces and gather blue-flowered flax by hand. Check flint is recognisable beside ordinary stone.
+- Compare default tribal storage with **Keep finds** enabled. Open **Tab → Pack** and **K**. Check the destination of harvests and loot. Split a stack, eat while hurt, equip gear, deposit and try a pickup at capacity.
+- Drop a bundle outside, leave a loose piece nearby and save. Restart, load and recover the bundle with **E**. Check stack totals, remaining loose pieces and equipment for losses or duplication. Close the drawer and confirm movement resumes.
+
+### 16. Enemy levels and Wave 1 audio
+
+Compare **Lv.** on an enemy nameplate and in the Inspector. Check threat emphasis against a stronger opponent. Sample a wild band, raid, rival tribe, alpha and Arena challenger as the campaign progresses. Note if stronger equipment or tactics feel abrupt.
+
+Listen from title into day, night, combat, a boss and the Arena. Try weather during rain or a storm, then move indoors. Change Music, Weather and Ambience independently and check settings after restart. Note missing cues, harsh loops or sound masking an incoming attack for [Job 38](design/AUDIO_PIPELINE.md).
+
 ### Later, on two connections: co-op
 
-Jobs 22, 25 and 26 need a real two-connection test and a Steamworks app ID, so they wait until you can play with a second person. Jobs 23 and 24, the slots and the host-authority seams, run in the queue and are checked by the solo suites.
+Jobs 22, 25 and 26 need a real two-connection test and a Steamworks app ID, so they wait until you can play with a second person. Jobs 23 and 24, the slots and the host-authority seams, are checked by the solo suites.
 
 In the eventual two-player test, separate the characters across a band camp and the valley, then have the guest borrow and return the Hollow Jaw torch. Check camera isolation, the clock and collision around each player. Use Transfer in both the Inspector and Roster. Check that each squad follows its own commander, two simultaneous Rally markers persist independently, and the host alone calls militia.
 
@@ -210,6 +245,9 @@ Copy this block once per session:
 
 ```text
 Session N — <name>
+Revision / platform / resolution / UI scale / input device
+Verdict — keep, change or retest
+Reproduction steps and capture path
 Worked:
 Broken:
 Ugly or unclear:
