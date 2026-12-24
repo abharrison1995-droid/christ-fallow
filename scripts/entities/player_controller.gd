@@ -1333,22 +1333,34 @@ func _move_leader(delta: float, allow_player_input: bool = true) -> Vector3:
 		var moving := Vector2(gait.x, gait.z).length() >= MOUNT_IDLE_SPEED
 		MountedCombat.advance_gallop(leader_unit, _mounted_animal, wants_gallop and moving, delta)
 
-	_update_footsteps(gait, sprinting, delta)
+	# The physical body can settle or slide after input stops. Only count deliberate strides.
+	var striding := move_dir.length() > 0.05 or _dash_timer > 0.0
+	_update_footsteps(gait if striding else Vector3.ZERO, sprinting, delta)
 	return gait
 
 
 func _update_footsteps(gait: Vector3, sprinting: bool, delta: float) -> void:
 	var moving := Vector2(gait.x, gait.z).length_squared() > 0.8 * 0.8
-	if not moving or is_mounted() or is_airborne() or not leader_unit.is_on_floor():
+	if not moving or is_mounted() or is_airborne():
 		_footstep_sfx_timer = 0.0
 		return
-	_footstep_sfx_timer -= delta
-	if _footstep_sfx_timer > 0.0:
+	# A lost floor contact over uneven ground must not restart the step on landing.
+	_footstep_sfx_timer = maxf(0.0, _footstep_sfx_timer - delta)
+	# Walkable slopes can follow the sampled terrain without a slide collision.
+	# Use the same ground test as jumping, including its active jump exclusion.
+	if _footstep_sfx_timer > 0.0 or is_foot_airborne():
 		return
-	_footstep_sfx_timer = 0.16 if _dash_timer > 0.0 else (0.26 if sprinting else 0.38)
+	# Only the sound follows this cadence. Actual movement and stealth use the existing gait.
+	var crouched: bool = leader_unit.is_crouching
+	if _dash_timer > 0.0:
+		_footstep_sfx_timer = 0.18
+	elif sprinting:
+		_footstep_sfx_timer = 0.28
+	else:
+		_footstep_sfx_timer = 0.55 if crouched else 0.42
 	var cave := _cave_expedition()
 	if cave != null and cave.is_active():
-		cave.play_footstep(leader_unit.global_position)
+		cave.play_footstep(leader_unit.global_position, crouched)
 		return
 	var cue := TerrainFootsteps.cue_at(GameState, leader_unit)
 	if not _play_footstep(cue):
@@ -1358,7 +1370,8 @@ func _update_footsteps(gait: Vector3, sprinting: bool, delta: float) -> void:
 func _play_footstep(cue: String) -> bool:
 	if SoundManager._get_sfx_stream(cue) == null:
 		return false
-	_play_sfx_3d(cue, leader_unit.global_position, 0.10, -10.0)
+	# Per-surface trims live in variant_groups.json.
+	_play_sfx_3d(cue, leader_unit.global_position, 0.06, -15.0 if leader_unit.is_crouching else -10.0)
 	return true
 
 

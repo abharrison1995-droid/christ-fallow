@@ -8,7 +8,7 @@
 
 | Track | Scope |
 | --- | --- |
-| P1 | Quieter footsteps, foliage and movement audio |
+| P1 | [Movement audio in review](reviews/P1_MOVEMENT_AUDIO.md) · Quieter footsteps across terrain and caves. Listen to grass, stopping, and the far camera crouch before accepting the mix. |
 | P2 | Higher guard, distinct jabs and hooks, spear aiming and shield grip |
 | P3 | Enemy aggression, group engagement and follower movement |
 | P4 | Limited ammunition, recoverable spears and equipped-weapon HUD |

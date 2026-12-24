@@ -506,7 +506,10 @@ func _load_sfx_variants(path: String) -> void:
 		if not entry is Dictionary or not entry.get("variants") is Array:
 			continue
 		var variants := AudioStreamRandomizer.new()
-		variants.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM
+		if String(cue).begins_with("footstep_"):
+			variants.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+		else:
+			variants.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM
 		variants.random_pitch = 1.0
 		for filename in entry["variants"]:
 			if not filename is String or filename.is_absolute_path():

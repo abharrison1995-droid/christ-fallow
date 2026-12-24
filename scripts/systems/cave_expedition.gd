@@ -387,10 +387,10 @@ func toggle_torch(leader: Node3D) -> bool:
 	return true
 
 
-func play_footstep(at: Vector3) -> void:
+func play_footstep(at: Vector3, crouched: bool = false) -> void:
 	var cue := "cave_footstep_stone_echo_b" if (_step_index & 1) == 0 else "cave_footstep_stone_echo_c"
 	_step_index += 1
-	_play_sfx(cue, at, 0.08, -12.0)
+	_play_sfx(cue, at, 0.06, -24.0 if crouched else -19.0)
 
 
 func rock_hit(from: Vector3, to: Vector3) -> Dictionary:

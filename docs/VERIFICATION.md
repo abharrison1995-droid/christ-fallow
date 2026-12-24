@@ -33,6 +33,7 @@ Change the case prefix, script and required marker together. Supply `-CaseArgs @
 
 - Run `verify_q2.gd` for the seeded 30v30, projectile captures, gore settings, pool material reuse and independent slash colours. Compare against [the Linux review](reviews/PERFORMANCE_SPIKES.md).
 - Use `benchmark_campaign_frames.gd` with `-Realtime`, 45 warm-up frames and 180 samples for `custom-600`, `custom-1500`, `custom-3000` and `chieftain-melee` with `--k1j`. Require contact or actual hits and damage plus `CAMPAIGN FRAME BENCHMARK COMPLETE`. Repeat affected scenarios with [hitch tracing](PERFORMANCE.md#diagnosing-combat-spikes) for 1,500 frames and extend through the event under investigation. Record whether the effect actually appeared, the peak, p95, frames over 16.7 ms and simulation speed.
+- For [movement audio](reviews/P1_MOVEMENT_AUDIO.md), run `verify_audio_system.gd` for surface selection, repeat prevention and interrupted ground contact. Pair it with `--combat-cues`, `verify_opening_cavern.gd` and `verify_cave_expedition.gd`. Check sustained movement and stops in both views. Compare the same route with and without a follower at the same bus levels.
 - For Wave 1 run `verify_audio_system.gd` and require `AUDIO SYSTEM VERIFICATION PASSED`. Check music transitions and weather controls in [session 16](PLAYTESTS.md#16-enemy-levels-and-wave-1-audio). The automated run cannot judge the mix.
 
 ## Sideways get-up

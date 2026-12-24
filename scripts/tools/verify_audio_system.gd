@@ -18,6 +18,10 @@ const APPROVED_VOICE_TAKES := {
 	"voice_hit": ["voice_grunt_a.wav", "voice_grunt_b.wav", "voice_grunt_c.wav", "voice_grunt_d.wav", "voice_grunt_e.wav"],
 }
 
+class StepProbeBody extends CharacterBody3D:
+	var is_crouching := false
+
+
 var _state: Node
 var _data: Node
 var _prefs: Node
@@ -487,6 +491,10 @@ func _verify_promoted_action_audio() -> void:
 		if cue.begins_with("voice_interact_"):
 			continue
 		var stream := _sound._get_sfx_stream(cue) as AudioStreamRandomizer
+		if stream != null and cue.begins_with("footstep_"):
+			check(stream.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+				and stream.streams_count >= 2 and _sound._sfx_gains[cue] < 0.0,
+				"%s has quieter, non-repeating variants" % cue)
 		var files: Array = manifest[cue]["variants"]
 		check(stream != null and stream.streams_count == files.size(), "%s loads every manifest entry" % cue)
 		if stream == null:
@@ -656,6 +664,31 @@ func _verify_seasonal_audio() -> void:
 	player._update_footsteps(Vector3.RIGHT * 2.0, false, 0.02)
 	check(_sound.get_cue_play_count("footstep_wood") == old_cues + 1,
 		"Walking on the deck routes through the live positional footstep pool")
+	# A moving body can lose floor contact for a tick on uneven terrain.
+	# Simulate the gap without moving the actual leader or the spatial index.
+	var probe: Node = player.get_script().new()
+	var walker := StepProbeBody.new()
+	_state.world_node.add_child(walker)
+	walker.global_position = nav.ground(old_position) + Vector3.UP
+	probe.leader_unit = walker
+	probe._footstep_sfx_timer = 0.20
+	probe._update_footsteps(Vector3.RIGHT * 2.0, false, 0.02)
+	check(is_equal_approx(probe._footstep_sfx_timer, 0.18), "Airborne tick preserves step cooldown")
+	walker.global_position = nav.ground(old_position)
+	probe._update_footsteps(Vector3.RIGHT * 2.0, false, 0.02)
+	check(is_equal_approx(probe._footstep_sfx_timer, 0.16), "Ground contact does not restart a step")
+	probe._footstep_sfx_timer = 0.0
+	probe._foot_jumps = 1
+	probe._update_footsteps(Vector3.RIGHT * 2.0, false, 0.02)
+	check(probe._footstep_sfx_timer == 0.0, "An active jump cannot sound a step near terrain")
+	probe._foot_jumps = 0
+	walker.is_crouching = true
+	probe._update_footsteps(Vector3.RIGHT * 2.0, false, 0.02)
+	check(not walker.is_on_floor() and probe._footstep_sfx_timer > 0.5,
+		"Sampled ground accepts a crouched stride without a floor collision")
+	probe.free()
+	_state.world_node.remove_child(walker)
+	walker.queue_free()
 	_state.world_node.remove_child(deck)
 	deck.queue_free()
 	leader.global_position = old_position

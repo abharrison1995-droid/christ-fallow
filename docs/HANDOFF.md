@@ -40,7 +40,7 @@ Christ Fallow runs on **Godot 4.8 (`4.8.stable.official.6b1d9928d`)**, Forward+ 
 
 ## Active open work
 
-Start with the [demonic infestation plan](design/DEMONIC_INFESTATION.md) and [first feedback](reviews/OWNER_PLAYTEST_01.md). Address walking audio, combat, the opening and the shrine campaign before resuming owner sessions. Keep hands-on decisions open until the owner records feedback. The [live queue and release checklist](V1_QUEUE.md) cover the fix pass, optional art and lore, remaining audio, Windows verification and packaging.
+The [P1 movement mix](reviews/P1_MOVEMENT_AUDIO.md) is ready for listening review. The remaining owner sessions stay paused. Start with the [demonic infestation plan](design/DEMONIC_INFESTATION.md) and [first feedback](reviews/OWNER_PLAYTEST_01.md). Address walking audio, combat, the opening and the shrine campaign before resuming owner sessions. Keep hands-on decisions open until the owner records feedback. The [live queue and release checklist](V1_QUEUE.md) cover the fix pass, optional art and lore, remaining audio, Windows verification and packaging.
 
 - The Grand Arena replaced the small arena. Exercise both practice routes, Gauntlet bosses and squad introductions on the current venue.
 - Watch for pauses during the first strike, wound, blood pool or rival construction. Use [hitch tracing](PERFORMANCE.md#diagnosing-combat-spikes) to reproduce reports. The Linux measurements provide a baseline. Later frames may exceed those peaks.

@@ -2,7 +2,7 @@
 
 ## Immediate movement mix review · 24 December
 
-Address [walking and foliage repetition](DEMONIC_INFESTATION.md#before-owner-playtesting-resumes) before continuing the owner sessions. Compare the existing clips, cadence and overlap before commissioning replacements. Keep this correction separate from final Job 38 production.
+Address [walking and foliage repetition](DEMONIC_INFESTATION.md#before-owner-playtesting-resumes) before continuing the owner sessions. The [P1 comparison](../reviews/P1_MOVEMENT_AUDIO.md) covers the existing clips, foot contact, cadence, surface levels and cave echoes. Confirm first-person movement is unobtrusive and the far camera still conveys enough surface detail. Keep this correction separate from final Job 38 production.
 
 ## Wave 1 delivered · 23 December 2026
 
