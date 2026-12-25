@@ -562,11 +562,30 @@ static func engage_target(u: Node, target: Node) -> void:
 		effective_range += MountedCombat.target_reach(target)
 		if u._mounted:
 			effective_range += MountedSteering.extra_reach(u._bonded_mount)
+	var player_melee: bool = target_is_human and target.get("is_player_controlled") == true \
+			and not u.is_arena_opponent and not u.is_arena_combatant and not u.is_ranged_weapon and not u._mounted
 	if d > effective_range:
 		# Job 35: a chase that makes no headway gives the target up, and the next scan picks another.
 		if not u.is_arena_combatant and not u.is_arena_opponent \
 				and TacticalCombat.chase_stalled(u_body, target, d, effective_range, u_body.get_physics_process_delta_time()):
 			u.clear_combat_target()
+			return
+		if player_melee and d <= 4.5:
+			# Share the existing staggered slot scan. Once near the player
+			# give the front rank priority over short-range ally detours.
+			if float(u._tactical_think_cd) <= 0.0:
+				u._tactical_think_cd = 0.22 + float(int(u.unit_id) % 4) * 0.03
+				u._tactical_slot_goal = TacticalCombat.engagement_slot_goal(u_body, target as Node3D, effective_range)
+			var goal: Vector3 = u._tactical_slot_goal
+			if goal.is_finite() and goal.distance_squared_to(t_pos) > 1.0:
+				if u_pos.distance_squared_to(goal) > 0.25:
+					u._steer_toward(goal, eff_speed)
+				else:
+					u_body.velocity.x = 0.0
+					u_body.velocity.z = 0.0
+					u._face_point(t_pos)
+			else:
+				u._steer_toward(t_pos, eff_speed)
 			return
 		if d <= MeleeApproach.MAX_RANGE and d >= MeleeApproach.MIN_RANGE \
 				and u.role == GameData.Role.WARRIOR and not u.is_ranged_weapon and not u._mounted \
@@ -620,6 +639,10 @@ static func engage_target(u: Node, target: Node) -> void:
 			u_body.velocity.x = 0.0
 			u_body.velocity.z = 0.0
 			u._tactical_move_vel = Vector3.ZERO
+			if player_melee and TacticalCombat.player_attack_busy(target):
+				# Recheck shortly. Do not spend stamina or start a fake swing.
+				u._attack_cd = 0.08 + float(int(u.unit_id) % 4) * 0.02
+				return
 			if u.is_ranged_weapon and in_fidelity and (proj_type == "ARROW" or (proj_type == "JAVELIN" and d > 3.2)) and not u.is_arena_combatant and not u.is_arena_opponent:
 				# O18 Pillar 4: Legible draw/aim telegraph before volley release
 				u._ranged_aim_remaining = TacticalCombat.RANGED_AIM_TELEGRAPH_SEC

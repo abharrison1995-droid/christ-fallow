@@ -77,7 +77,12 @@ func waypoint(nav: Navigation, from: Vector3, to: Vector3, rally: bool = false) 
 	while _index < _path.size() - 1 and _near(from, _path[_index]) and nav.can_traverse(from, _path[_index + 1]):
 		_index += 1
 	if _index == _path.size() - 1 and _near(from, _path[_index]) and nav.can_traverse(from, to):
-		return nav.ground(to)
+		# The destination can move within the four-metre reuse threshold.
+		# Once the last leg is clear, retire its old endpoint. Otherwise one
+		# step towards the live goal can take us outside the arrival radius
+		# and send us straight back to the old point on the next tick.
+		_path[_index] = nav.ground(to)
+		return _path[_index]
 	return _path[_index]
 
 

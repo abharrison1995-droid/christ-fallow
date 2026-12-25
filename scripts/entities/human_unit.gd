@@ -459,6 +459,7 @@ var _dusk_eaten_today: int = -1
 var _night_morale_today: int = -1
 var _warhorn_fatigue_timer: float = 0.0
 var _patrol_angle: float = 0.0
+var _following_on_foot := false
 var _leader_blessing_cd: float = 0.0
 var _retreating_to_heal: bool = false
 var _kiting_this_frame: bool = false
@@ -2067,6 +2068,7 @@ func _physics_process(delta: float) -> void:
 		_unarmed_punch_vis_timer = maxf(0.0, _unarmed_punch_vis_timer - sim_dt)
 		if _unarmed_punch_vis_timer <= 0.0:
 			_set_hand_mounts_visible(true)
+	_following_on_foot = false
 	var prev_kiting := _kiting_this_frame
 	_kiting_this_frame = false
 	_is_working_this_frame = false
@@ -2336,7 +2338,10 @@ func _physics_process(delta: float) -> void:
 	if not _kiting_this_frame and (velocity.x * velocity.x + velocity.z * velocity.z) > 0.0625:
 		var desired_yaw := atan2(-velocity.x, -velocity.z)
 		if absf(angle_difference(rotation.y, desired_yaw)) > 0.02:
-			rotation.y = desired_yaw
+			if _following_on_foot:
+				turn_while_following(desired_yaw, sim_dt)
+			else:
+				rotation.y = desired_yaw
 	if _is_working_this_frame:
 		play_work_sound()
 	# A rider without a swing animates on alternate ticks, as foot fighters do.
@@ -2780,7 +2785,14 @@ func _steer_toward(target_pos: Vector3, spd: float, follow_route: bool = false, 
 		velocity.z = 0.0
 
 
+func turn_while_following(yaw: float, delta: float) -> void:
+	# Shortest arc, including across the +/-PI seam. Staggered NPC ticks
+	# pass their accumulated time so a turn takes the same time at half rate.
+	rotation.y = rotate_toward(rotation.y, yaw, 7.0 * delta)
+
+
 func _follow_point(center: Vector3, spacing: float) -> void:
+	_following_on_foot = not _mounted
 	var offset := Vector3(cos(_patrol_angle), 0.0, sin(_patrol_angle)) * spacing
 	var goal := center + offset
 	if global_position.distance_to(goal) > 1.8:

@@ -24,6 +24,8 @@ const ACTIVE_GUARD_MAX_DUR := 0.72
 
 # Pillar 2: Engagement slots & footwork
 const MAX_ENGAGEMENT_SLOTS := 6
+const MAX_PLAYER_SWINGS := 3
+const SWING_GAP := 0.12
 const SLOT_SCAN_RADIUS := 4.8
 const HOLD_FOOTWORK_MAX_DRIFT := 1.0
 
@@ -373,6 +375,20 @@ static func apply_stun(target: Node, duration: float, bypass_immunity: bool = fa
 	return true
 
 
+## Use live swings instead of a persistent queue. An interruption, death
+## or target change frees a place immediately. Check only on attack beats.
+static func player_attack_busy(target: Node3D) -> bool:
+	var active := 0
+	for other in GameState.spatial_index.query_units_in_radius(target.global_position, SLOT_SCAN_RADIUS):
+		var swing: RefCounted = other._npc_melee_swing
+		if swing == null or swing.target != target or swing.finished or other.is_dead or other.is_wounded:
+			continue
+		active += 1
+		if active >= MAX_PLAYER_SWINGS or swing._elapsed < SWING_GAP:
+			return true
+	return false
+
+
 ## Pillar 2: Compute radial engagement slot around target so attackers fan out and flank instead of stacking.
 static func engagement_slot_goal(unit: CharacterBody3D, target: Node3D, effective_range: float) -> Vector3:
 	if not is_instance_valid(unit) or not is_instance_valid(target):
@@ -387,14 +403,38 @@ static func engagement_slot_goal(unit: CharacterBody3D, target: Node3D, effectiv
 	var my_id: int = int(unit.unit_id)
 	var ally_count := 1
 	var slot_idx := 0
+	var pressure: bool = target.get("is_player_controlled") == true and not unit.is_arena_opponent
+	var nearer := 0
+	var my_distance := u_pos.distance_squared_to(t_pos)
 	for other in GameState.spatial_index.query_units_in_radius(t_pos, SLOT_SCAN_RADIUS):
 		if other == unit or not is_instance_valid(other) or other.is_dead or other.is_wounded:
 			continue
 		if int(other.faction_id) != fid or other.is_ranged_weapon or other._mounted:
 			continue
+		if pressure:
+			if not threatens(other, target) or other.is_staggered() or other._routing:
+				continue
+			var distance: float = other.global_position.distance_squared_to(t_pos)
+			if distance < my_distance or (distance == my_distance and int(other.unit_id) < my_id):
+				nearer += 1
 		ally_count += 1
 		if int(other.unit_id) < my_id:
 			slot_idx += 1
+	if pressure and ally_count > 1:
+		# A low unit ID behind the crowd must never reserve the way in.
+		# Close to actual weapon reach, even for short knives. The next
+		# ranks spread sideways without crossing through the Chieftain.
+		if nearer < MAX_PLAYER_SWINGS:
+			return t_pos
+		var radial := u_pos - t_pos
+		radial.y = 0.0
+		var radius := maxf(1.7, effective_range + 0.45) + 0.65 * mini(3, nearer / MAX_ENGAGEMENT_SLOTS)
+		var flank := radial.normalized().rotated(Vector3.UP, 0.48 if my_id % 2 else -0.48)
+		var support := t_pos + flank * radius
+		var navigation := GameState.get_overhaul_navigation()
+		if navigation == null or navigation.can_traverse(u_pos, support):
+			return support
+		return Vector3.INF
 	if ally_count <= 1 and float(target.get("_npc_guard_remaining")) <= 0.0:
 		return Vector3.INF
 	# Anchor slot 0 along target's facing; additional attackers fan out to flanks/rear.

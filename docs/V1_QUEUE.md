@@ -8,9 +8,9 @@
 
 | Track | Scope |
 | --- | --- |
-| P1 | [Movement audio in review](reviews/P1_MOVEMENT_AUDIO.md) · Quieter footsteps across terrain and caves. Listen to grass, stopping, and the far camera crouch before accepting the mix. |
-| P2 | Higher guard, distinct jabs and hooks, spear aiming and shield grip |
-| P3 | Enemy aggression, group engagement and follower movement |
+| P1 | [Movement audio](reviews/P1_MOVEMENT_AUDIO.md) approved and merged in `0893809`. |
+| P2 | Higher guard, distinct jabs and hooks, spear aiming and shield grip · separate P2 worktree, owner playtest at P8 |
+| P3 | [Group engagement and follower movement](reviews/P3_ENGAGEMENT.md) · owner playtest at P8 |
 | P4 | Limited ammunition, recoverable spears and equipped-weapon HUD |
 | P5 | Waking Hollow redesign and tutorial |
 | P6 | Two-stage Ash Horn encounter and Barrius of Ugh |
@@ -19,7 +19,7 @@
 
 ## 1. Active Solo V1 open work
 
-1. **Current priority.** Quieter footsteps and foliage, combat and follower fixes, the Ash Horn opening, Barrius of Ugh and a first example of tribe-led resistance to demon worship and possession at cave and surface shrines.
+1. **Current priority.** Combat and follower fixes, the Ash Horn opening, Barrius of Ugh and a first example of tribe-led resistance to demon worship and possession at cave and surface shrines.
 2. **After review.** Resume [sessions 1–16](PLAYTESTS.md#sessions) on the current build. Record owner decisions on Uniform B, the [6R matrix](design/6R_AUDIT_MATRIX.md), band rates, army caps and the companion voice for Barrius of Ugh. Include the new Arena and Pack flows. Group findings into one owner-reviewed fix plan, retest affected sessions and record the verdicts.
 3. **Art and lore as selected by the owner.** Keep the current side markers until replacement art reads clearly at 720p in a 30v30 battle. Explore a bone, dinosaur head, arrowhead, thunderbolt and Christian cross in place of the orange gem and red triangle. Other options include the [character kit](design/CHARACTER_KIT.md), [legacy building budgets](design/SETTLEMENT_ASSET_OVERHAUL.md), Cinderjaw and [Crown Ridges lore](design/worldbuilding/WORLDBUILDING_PLAN.md). Preserve stable IDs and Save v5 when changing display names.
 4. **Job 38, final content pass.** Wave 1 is integrated. Complete the [audio review](design/AUDIO_PIPELINE.md), listening page, remaining physical cues, names and provenance. Verify OGG music and ambience, in-game transitions, audio tests and size budget.

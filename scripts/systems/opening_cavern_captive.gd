@@ -145,7 +145,9 @@ static func tick_follower(cavern, unit: Node, leader: Node3D, delta: float) -> v
 				trail.clear()
 				unit.set_meta("opening_stalled", 0.0)
 		else:
-			_face(unit, leader.global_position)
+			var toward: Vector3 = leader.global_position - unit.global_position
+			if Vector2(toward.x, toward.z).length_squared() > 0.01:
+				unit.turn_while_following(atan2(-toward.x, -toward.z), delta)
 	unit._update_procedural_animation(delta)
 	if GameState.spatial_index != null:
 		GameState.spatial_index.update_unit(unit)
@@ -228,7 +230,7 @@ static func _step(unit: Node, goal: Vector3, speed: float, delta: float) -> floa
 	moved.y = 0.0
 	unit.velocity = moved / delta
 	if moved.length_squared() > 0.00001:
-		_face(unit, unit.global_position + moved)
+		unit.turn_while_following(atan2(-moved.x, -moved.z), delta)
 	return moved.length()
 
 
