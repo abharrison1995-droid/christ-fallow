@@ -125,6 +125,12 @@ static func can_harvest_node(_p, node: Node3D) -> bool:
 
 ## Single target authority for the floating Interact keycap: returns the exact target, anchor position,
 ## and 1-2 word verb that try_interact_or_harvest(p) will execute right now, or {} if nothing is in reach.
+static func _fallen_spear(p) -> Node3D:
+	if p != GameState.player_controller or p.is_build_mode or p.is_spectating_arena:
+		return null
+	return GameState.ammo.nearest(GameState, p.leader_unit)
+
+
 static func get_active_interact_target(p) -> Dictionary:
 	if p == null or not p._has_live_leader():
 		return {}
@@ -135,6 +141,11 @@ static func get_active_interact_target(p) -> Dictionary:
 	var leader_unit: CharacterBody3D = p.leader_unit if is_instance_valid(p.leader_unit) else null
 	if leader_unit == null:
 		return {}
+	var spear := _fallen_spear(p)
+	if spear != null:
+		return {"id": "spear:%d" % spear.get_instance_id(), "target": spear,
+			"position": spear.global_position + Vector3.UP * 1.2,
+			"verb": "Recover spear", "label": "Spear", "kind": "spear"}
 
 	var cave: Node = p._cave_expedition()
 	if cave != null:
@@ -418,6 +429,10 @@ static func try_interact_or_harvest(p) -> void:
 		return
 	if p.is_mounted():
 		p._try_dismount()
+		return
+	var spear := _fallen_spear(p)
+	if spear != null:
+		GameState.ammo.recover(leader_unit, spear)
 		return
 	var cave: Node = p._cave_expedition()
 	if cave != null:

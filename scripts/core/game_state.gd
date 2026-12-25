@@ -137,6 +137,9 @@ var signature_samples: Dictionary = {}
 const HarvestPieces = preload("res://scripts/core/harvest_pieces.gd")
 const Pack = preload("res://scripts/core/chieftain_inventory.gd")
 var chieftain_inventory := Pack.new()
+const Ammo = preload("res://scripts/core/chieftain_ammo.gd")
+var ammo := Ammo.new()
+
 var harvest_pieces := HarvestPieces.new()
 var player_resource_nodes: Dictionary = {}
 
@@ -190,6 +193,13 @@ var _placement_seed_rng := RandomNumberGenerator.new()
 var arena_bout: Dictionary = {}
 var gauntlet_stage := 1
 var arena_cooldown: float = 0.0
+
+
+func reset_ammo() -> void:
+	ammo.clear()
+	if arena_bout.has("campaign_ammo"):
+		arena_bout.campaign_ammo.clear()
+	ammo = Ammo.new()
 
 
 func _ready() -> void:
@@ -505,6 +515,11 @@ func actor_interact(controller: Node) -> void:
 	if not action_allowed(controller.leader_unit):
 		return
 	if is_custom_battle():
+		if controller == player_controller and not controller.is_mounted() and not controller.is_build_mode and not spectating_battle():
+			var spear := ammo.nearest(self, controller.leader_unit)
+			if spear != null:
+				ammo.recover(controller.leader_unit, spear)
+				return
 		push_log(CUSTOM_BATTLE_REFUSAL, "warning")
 		return
 	controller.resolve_interaction()
@@ -803,6 +818,7 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	signature_samples.clear()
 	seasonal_deposits_collected.clear()
 	chieftain_inventory.clear()
+	reset_ammo()
 	harvest_pieces.clear()
 	player_resource_nodes.clear()
 	winter_encounter_year = -1
@@ -1597,6 +1613,8 @@ func harvest_player_node(node_id: String, harvester: Node3D, tool_id: String) ->
 	if amount > 0.0:
 		if data.hand:
 			chieftain_inventory.receive(self, harvester, str(data["resource"]), amount)
+			if harvester == get_faction_leader(0):
+				ammo.gather(harvester, node_class)
 		else:
 			harvest_pieces.drop(self, data.resource, amount, node.global_position, harvester.global_position)
 	world_node.sync_player_node(node_id, true, node.global_position - harvester.global_position)
@@ -1837,7 +1855,7 @@ func hire_nomad_villager(faction_id: int = 0) -> Node:
 func equip_unit_weapon(unit: Node, weapon_id: String) -> bool:
 	if not _can_equip_player_unit(unit) or not GameData.WEAPON_DEFS.has(weapon_id):
 		return false
-	if weapon_id == unit.get_equipped_weapon_id():
+	if weapon_id == unit.selected_weapon_id():
 		return true
 	var wdef: Dictionary = GameData.WEAPON_DEFS[weapon_id]
 	var cave: Variant = world_node.get("cave_expedition") if is_instance_valid(world_node) else null
@@ -1894,7 +1912,7 @@ func equip_unit_item(unit: Node, field: String, item_id: String) -> bool:
 	if field == "equipped_offhand_id" and is_instance_valid(cave) and cave.is_hand_l_loaned(unit) and item_id != "TORCH":
 		push_log("Hand.L is loaned to the cave torch until you leave the chamber.", "warning")
 		return false
-	var weapon: Dictionary = GameData.WEAPON_DEFS.get(unit.get_equipped_weapon_id(), {})
+	var weapon: Dictionary = GameData.WEAPON_DEFS.get(unit.selected_weapon_id(), {})
 	if field == "equipped_offhand_id" and item_id != "NONE" and weapon.get("uses_both_hands") == true:
 		return false
 	var previous_id: String = unit.get(field)
@@ -2318,6 +2336,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		save_payload["obsidian_cache_claimed"] = true
 	if not seasonal_deposits_collected.is_empty():
 		save_payload["seasonal_deposits_collected"] = seasonal_deposits_collected
+	var campaign_ammo: RefCounted = arena_bout.get("campaign_ammo", ammo)
+	save_payload["ammunition"] = campaign_ammo.snapshot(projectiles_container)
 	save_payload["chieftain_inventory"] = chieftain_inventory.snapshot()
 	if not harvest_pieces.pieces.is_empty():
 		save_payload["harvest_pieces"] = harvest_pieces.snapshot()
@@ -2398,11 +2418,15 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	if is_instance_valid(arena_intro):
 		arena_intro.finish()
 	_reset_festival()
+	reset_ammo()
 	_apply_campaign_snapshot(parsed)
 
 	world_node.restore_from_save(parsed, starting_campaign)
 	harvest_pieces.restore(self, parsed.get("harvest_pieces", []))
 	chieftain_inventory.restore(self, parsed.get("chieftain_inventory", {}))
+	ammo.restore(self, parsed.get("ammunition", {}))
+	if ammo.spears == 0 and is_instance_valid(get_faction_leader(0)):
+		get_faction_leader(0).recalculate_stats(false, true)
 	if not parsed.has("wild_bands"):
 		WildBands.seed_bands(self)
 	WildBands.warm_models(self)
@@ -2563,6 +2587,7 @@ func end_campaign() -> void:
 	signature_samples.clear()
 	seasonal_deposits_collected.clear()
 	chieftain_inventory.clear()
+	reset_ammo()
 	harvest_pieces.clear()
 	player_resource_nodes.clear()
 	winter_encounter_year = -1

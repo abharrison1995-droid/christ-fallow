@@ -998,7 +998,7 @@ static func build_squad_bar(hud: Control) -> void:
 	vb.add_theme_constant_override("separation", 5)
 	hud._squad_bar.add_child(vb)
 
-	# Row A: the Chieftain's name, the weapon in hand and the POV toggle.
+	# Row A: the Chieftain's name, the POV toggle and a separate weapon card.
 	var top_r := HBoxContainer.new()
 	top_r.add_theme_constant_override("separation", 6)
 	vb.add_child(top_r)
@@ -1010,11 +1010,35 @@ static func build_squad_bar(hud: Control) -> void:
 	hud._leader_name_label.clip_text = true
 	hud._leader_name_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	top_r.add_child(hud._leader_name_label)
-	hud._leader_weapon_label = Look.label("", &"QuietLabel", 12)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_r.add_child(spacer)
+	hud._weapon_card = PanelContainer.new()
+	var card: PanelContainer = hud._weapon_card
+	card.name = "EquippedWeapon"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_stylebox_override("panel", OchreHud.card_style([15, 7, 15, 7]))
+	card.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	card.offset_right = -20.0
+	card.offset_left = -20.0
+	hud.add_child(card)
+	var gear := HBoxContainer.new()
+	gear.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gear.add_theme_constant_override("separation", 12)
+	card.add_child(gear)
+	hud._leader_weapon_label = Look.label("", &"QuietLabel", 18)
 	hud._leader_weapon_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud._leader_weapon_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	OchreHud.inkify(hud._leader_weapon_label, 15, Look.body_font(), OchreHud.UMBER)
-	top_r.add_child(hud._leader_weapon_label)
+	OchreHud.inkify(hud._leader_weapon_label, 18, Look.body_font(), OchreHud.INK)
+	gear.add_child(hud._leader_weapon_label)
+	hud._ammo_label = Look.label("", &"QuietLabel", 19)
+	hud._ammo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	OchreHud.inkify(hud._ammo_label, 19, Look.body_font(), OchreHud.NIGHT_INK)
+	gear.add_child(hud._ammo_label)
+	card.resized.connect(func(): sync_lower_panels(hud))
 
 	hud._pov_btn = Button.new()
 	hud._pov_btn.text = "POV: 3rd  Z"
@@ -1286,7 +1310,12 @@ static func sync_lower_panels(hud: Control) -> void:
 		var open: bool = shown and (hud._combat_layout_a or hud._order_strip_open)
 		if hud._warband_panel.visible != open:
 			hud._warband_panel.visible = open
-		var bottom: float = -BOTTOM_MARGIN - hud._squad_bar.size.y - 6.0
+		hud._weapon_card.visible = shown
+		var edge: float = -BOTTOM_MARGIN - hud._squad_bar.size.y - 6.0
+		if not is_equal_approx(hud._weapon_card.offset_bottom, edge):
+			hud._weapon_card.offset_bottom = edge
+			hud._weapon_card.offset_top = edge
+		var bottom: float = edge - hud._weapon_card.size.y - 6.0
 		if not is_equal_approx(hud._warband_panel.offset_bottom, bottom):
 			hud._warband_panel.offset_bottom = bottom
 			hud._warband_panel.offset_top = bottom
@@ -1809,6 +1838,10 @@ static func sync_leader_action_hint(hud: Control) -> void:
 			hud._javelin_label.text = "[LMB/%s] Circle & release" % held
 		elif pc.leader_unit.get_equipped_weapon_id() == "HUNTING_BOW":
 			hud._javelin_label.text = "[LMB/%s] Draw bow" % held
+	if is_instance_valid(pc.leader_unit) and pc.leader_unit.empty_bundle():
+		hud._javelin_label.text = "Recover a spear"
+	elif GameState.ammo.stones == 0 and not javelin and is_instance_valid(pc.leader_unit) and pc.leader_unit.projectile_type != "ARROW":
+		hud._javelin_label.text = "Gather loose stones"
 	hud._mobility_label.visible = mount_name.is_empty() and is_instance_valid(pc.leader_unit) and not pc.leader_unit.is_out_of_commission()
 	if hud._mobility_label.visible:
 		var roll_cd: float = pc._dash_cd
@@ -1896,6 +1929,27 @@ static func _sync_flight_hint(hud: Control, flight: Dictionary, mount_name: Stri
 		hud._javelin_label.text = refusal if not refusal.is_empty() else "[%s] Land" % Preferences.keybind_text("interact")
 
 
+static func sync_weapon_card(hud: Control, leader: Node) -> void:
+	var selected: String = leader.selected_weapon_id()
+	var weapon: Dictionary = GameData.WEAPON_DEFS.get(selected, {})
+	var count := -1
+	if selected in GameData.JAVELIN_THROW_WEAPONS:
+		count = GameState.ammo.spears
+	elif weapon.get("projectile_type") == "SLING_STONE":
+		count = GameState.ammo.stones
+	if hud._card_weapon == selected and hud._card_count == count:
+		return
+	hud._card_weapon = selected
+	hud._card_count = count
+	hud._leader_weapon_label.text = str(weapon.get("name", "Unarmed"))
+	hud._leader_weapon_label.tooltip_text = ("Hold LMB to draw. Release LMB to shoot. Right-click to cancel."
+		if selected == "HUNTING_BOW" else hud._leader_weapon_label.text)
+	hud._ammo_label.text = "×%d" % count if count >= 0 else ""
+	hud._ammo_label.visible = count >= 0
+	hud._ammo_label.add_theme_color_override("font_color", Color("#ff967a") if count == 0 else OchreHud.NIGHT_INK)
+	hud._weapon_card.reset_size()
+
+
 static func update_squad_bar(hud: Control) -> void:
 	var leader: Node = GameState.get_faction_leader(0)
 	if leader != null:
@@ -1906,10 +1960,7 @@ static func update_squad_bar(hud: Control) -> void:
 			var name_w: float = name_font.get_string_size(leader.unit_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x
 			hud._leader_name_label.custom_minimum_size.x = minf(ceilf(name_w) + 2.0, NAME_MAX_WIDTH)
 		hud._leader_name_label.tooltip_text = leader.unit_name
-		var weapon := GameData.resolve_weapon_def(leader.get_equipped_weapon_id(), leader.role, leader.warrior_class, true, false)
-		hud._leader_weapon_label.text = str(weapon.get("name", "Unarmed"))
-		hud._leader_weapon_label.tooltip_text = ("Hold LMB to draw. Release LMB to shoot. Right-click to cancel."
-			if weapon.get("id") == "HUNTING_BOW" else hud._leader_weapon_label.text)
+		sync_weapon_card(hud, leader)
 		hud._leader_hp_label.text = "%d / %d" % [ceili(leader.hp), ceili(leader.max_hp)]
 		hud._leader_hp_bar.max_value = leader.max_hp
 		hud._leader_hp_bar.value = leader.hp

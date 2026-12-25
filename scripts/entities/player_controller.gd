@@ -972,6 +972,8 @@ func _physics_process(delta: float) -> void:
 		_sync_tutorial_beacon(delta * 6.0 if delta > 0.0 else 0.0)
 	elif is_instance_valid(_tutorial_beacon) and _tutorial_beacon.visible and (GameState.tutorial_completed or GameState.tutorial_skipped):
 		_sync_tutorial_beacon(0.0)
+	if self == GameState.player_controller and _has_live_leader():
+		GameState.ammo.sync_rack(leader_unit, is_first_person)
 	var sim_running := not GameState.is_paused and not GameState.campaign_finished
 	if not sim_running or is_airborne() or is_mounted():
 		_footstep_sfx_timer = 0.0
@@ -1920,6 +1922,8 @@ func _begin_held_shot(at: Vector2) -> void:
 	if leader_unit.get_equipped_weapon_id() == "HUNTING_BOW":
 		_begin_hunting_bow(false, at)
 		return
+	if not _has_ammo(can_throw_javelin()):
+		return
 	if _javelin_cd > 0.0 or _javelin_time > 0.0 or _physical_chief.holding(1) or (not can_throw_javelin() and leader_unit.projectile_type != "SLING_STONE"):
 		return
 	var target := _get_first_person_aim_point() if is_first_person else _get_ground_mouse_pos(at) + Vector3.UP * FOOT_SHOT_HEIGHT
@@ -1946,16 +1950,36 @@ func _javelin_damage() -> float:
 	return jav_dmg
 
 
+func _has_ammo(spear: bool) -> bool:
+	if self != GameState.player_controller:
+		return true
+	if leader_unit.empty_bundle():
+		return false
+	return GameState.ammo.spears > 0 if spear else GameState.ammo.stones > 0
+
+
+func _spawn_throw(origin: Vector3, target: Vector3, damage: float, speed: float, kind: String, tier := 1) -> bool:
+	var spear := kind == "JAVELIN"
+	if not _has_ammo(spear):
+		return false
+	var shot := Projectile3D.spawn(leader_unit, 0, origin, target, damage, speed, kind, tier, false)
+	if shot == null:
+		return false
+	if self == GameState.player_controller:
+		GameState.ammo.spend(leader_unit, shot, spear)
+	GameState.tutorial_thrown = true
+	_notify_tutorial_progress()
+	return true
+
+
 func _loose_physical_throw(origin: Vector3, target: Vector3, speed: float, sling: bool) -> void:
 	var kind := "SLING_STONE" if sling else "JAVELIN"
 	var power := clampf(speed / (32.0 if sling else 29.0), 0.35, 1.35)
 	var damage: float = (leader_unit.attack_damage * 1.25 if sling else _javelin_damage()) * power
 	var tier := int(GameState.factions[0].get("tech_tier", 1))
-	if Projectile3D.spawn(leader_unit, 0, origin, target, damage, speed, kind, tier, false) == null:
+	if not _spawn_throw(origin, target, damage, speed, kind, tier):
 		return
 	_javelin_cd = (0.82 if sling else 1.15) * PerkSystem.get_leader_attack_cd_mult(GameState.factions[0]) * leader_unit.wound_attack_cooldown_multiplier()
-	GameState.tutorial_thrown = true
-	_notify_tutorial_progress()
 	leader_unit.play_attack_animation("SLING_THROW" if sling else "JAVELIN_THROW", 0.28)
 	_play_sfx_3d("sling_whiz" if sling else "javelin_throw", origin, 0.08, 0.0)
 
@@ -1971,6 +1995,8 @@ func _try_throw_javelin() -> void:
 		return
 	_cancel_hunting_bow()
 	var javelin := can_throw_javelin()
+	if not _has_ammo(javelin):
+		return
 	_javelin_cd = (1.15 if javelin else 0.68) * PerkSystem.get_leader_attack_cd_mult(GameState.factions.get(0, {})) * leader_unit.wound_attack_cooldown_multiplier()
 	if javelin:
 		_javelin_weapon = leader_unit.get_equipped_weapon_id()
@@ -2032,9 +2058,6 @@ func _cancel_javelin_throw() -> void:
 
 
 func _release_throw(javelin: bool) -> void:
-	GameState.tutorial_thrown = true
-	_notify_tutorial_progress()
-
 	var origin := leader_unit.global_position + Vector3(0.0, 1.5 + leader_unit._rider_lift, 0.0)
 	var target_pos: Vector3
 	if is_first_person and camera != null:
@@ -2050,13 +2073,15 @@ func _release_throw(javelin: bool) -> void:
 
 	if not javelin:
 		target_pos = origin + (target_pos - origin).limit_length(GameData.PEBBLE_RANGE)
-		Projectile3D.spawn(leader_unit, 0, origin, target_pos, GameData.PEBBLE_DAMAGE, 20.0, "PEBBLE")
+		if not _spawn_throw(origin, target_pos, GameData.PEBBLE_DAMAGE, 20.0, "PEBBLE"):
+			return
 		_play_sfx_3d("sling_whiz", leader_unit.global_position, 0.08, -5.0)
 		return
 
 	var tier := int(GameState.factions[0].get("tech_tier", 1))
 	var jav_dmg := _javelin_damage()
-	Projectile3D.spawn(leader_unit, 0, origin, target_pos, jav_dmg, 32.0, "JAVELIN", tier, false)
+	if not _spawn_throw(origin, target_pos, jav_dmg, 32.0, "JAVELIN", tier):
+		return
 	_play_sfx_3d("javelin_throw", leader_unit.global_position, 0.08, 0.0)
 
 

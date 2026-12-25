@@ -489,7 +489,9 @@ static func _launch(game_state, mode: String, tier_id: int, fighters: Array, car
 				opp.set_meta("sparring_double", true)
 			opponent_nodes.append(opp)
 
+	game_state.ammo.suspend(true)
 	game_state.arena_bout = {
+		"campaign_ammo": game_state.ammo,
 		"active": true,
 		"arena": arena,
 		"card": card, "return_points": return_points, "radius": RING_LEASH_RADIUS,
@@ -502,6 +504,9 @@ static func _launch(game_state, mode: String, tier_id: int, fighters: Array, car
 	}
 	if is_instance_valid(pc):
 		pc.set_arena_spectate(mode == MODE_EXHIBITION, arena_pos)
+	game_state.ammo = game_state.Ammo.new()
+	if game_state.arena_bout.campaign_ammo.spears == 0:
+		game_state.get_faction_leader(0).recalculate_stats(false, true)
 
 	var sm: Node = game_state.get_node_or_null("/root/SoundManager")
 	if sm != null:
@@ -739,6 +744,13 @@ static func resolve_bout(game_state, player_won: bool, forfeited: bool = false) 
 		game_state.arena_intro.finish()
 	var bout: Dictionary = game_state.arena_bout
 	game_state.arena_bout = {}
+	if bout.has("campaign_ammo"):
+		game_state.ammo.clear()
+		game_state.ammo = bout.campaign_ammo
+		game_state.ammo.suspend(false)
+		var chief = game_state.get_faction_leader(0)
+		if is_instance_valid(chief):
+			chief.recalculate_stats(false, true)
 
 	var opp_nodes: Array = bout.get("opponent_nodes", [])
 	var c_ids: Array = bout.get("combatant_ids", [])

@@ -58,6 +58,8 @@ The title route offers **Rematch** and **Back to Builder**. In a campaign, use *
 | Grab / Kick / Inspect | Hold `Q` to grab with the left hand. Hold `E` to grab with the right when no interaction is offered. `X` kicks. `I` inspects. |
 | Gamepad on foot | Left stick moves. Right stick looks or steers held arms. LT and RT hold arms, LB and RB grab, and holding the right stick button selects thrust. A jumps, B rolls, X interacts and Y kicks. D-pad up throws and down switches view. |
 | Bow | Hold left mouse to draw and release to shoot. On foot, middle mouse or the rebindable `Y` also draws. Right-click cancels. |
+| Ammunition | Carry four spears or javelins in total, including the one in hand. The number above the Chieftain strip includes your spares. Move close to a gold-bound fallen spear and press `E` on foot to recover one. At zero you fight with your fists until you recover a shaft, gather loose sticks or switch weapons. |
+| Stones | The sling and quick pebble throws share twelve stones. Gather loose stones for four more. Changing gear keeps your supplies. Arena bouts and practice provide a fresh loan and return your campaign supplies afterwards. |
 | Javelin | Equip a spear or javelin. On foot, hold middle mouse or `Y`, pull the mouse back, drive it forward and release during the sweep. Right-click cancels. `F` still quick-throws a javelin or a pebble depending on equipment. |
 | Sling | On foot, hold left mouse, middle mouse or `Y` and circle the mouse. Release at **Release now**. Speed builds power and early or late releases veer off aim. Right-click cancels. |
 | Divine Blessing | `N` when Faith is enabled |

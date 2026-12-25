@@ -10,8 +10,8 @@
 | --- | --- |
 | P1 | [Movement audio](reviews/P1_MOVEMENT_AUDIO.md) approved and merged in `0893809`. |
 | P2 | Higher guard, distinct jabs and hooks, spear aiming and shield grip · separate P2 worktree, owner playtest at P8 |
-| P3 | [Group engagement and follower movement](reviews/P3_ENGAGEMENT.md) · owner playtest at P8 |
-| P4 | Limited ammunition, recoverable spears and equipped-weapon HUD |
+| P3 | [Group engagement and follower movement](reviews/P3_ENGAGEMENT.md) · local `c197ac3`, owner playtest at P8 |
+| P4 | [Limited ammunition, recoverable spears and equipped-weapon HUD](reviews/P4_AMMUNITION.md) · review on `job/p4-ammo` |
 | P5 | Waking Hollow redesign and tutorial |
 | P6 | Two-stage Ash Horn encounter and Barrius of Ugh |
 | P7 | Demonic infestation, shrine conquest and settlement resistance |

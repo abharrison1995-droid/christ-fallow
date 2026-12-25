@@ -27,6 +27,15 @@ var is_arena_shot: bool = false
 var _weapon: Dictionary = {}
 var mass_kg := 0.085
 var _bounced := false
+var recovery: RefCounted
+var launch_site: Vector3
+
+
+func _finish() -> void:
+	if recovery != null:
+		recovery.land(GameState, global_position, velocity)
+		recovery = null
+	queue_free()
 
 
 static func spawn(p_shooter: Node, p_faction_id: int, p_origin: Vector3, p_target_pos: Vector3, p_damage: float, p_speed: float = 28.0, p_type: String = "ARROW", p_tier: int = 1, p_crit: bool = false) -> Node3D:
@@ -120,7 +129,7 @@ func _physics_process(delta: float) -> void:
 		return
 	lifetime -= delta
 	if lifetime <= 0.0:
-		queue_free()
+		_finish()
 		return
 
 	var prev_pos := global_position
@@ -157,7 +166,7 @@ func _physics_process(delta: float) -> void:
 
 	if _bounced:
 		if hit_ground:
-			queue_free()
+			_finish()
 		return
 
 	# Candidates come from the spatial index around the swept segment (container scan while the index is empty).
@@ -238,12 +247,12 @@ func _physics_process(delta: float) -> void:
 			_deflect(unit_hit, surface.point, velocity.bounce(surface.parry_normal) * 0.45)
 			return
 		if surface.get("stopped") == true or (physical and surface.has("shield") and unit_hit._npc_guard_remaining > 0.0 and not unit_hit._mounted):
-			if proj_type != "SLING_STONE":
+			if proj_type != "SLING_STONE" and recovery == null:
 				unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
 			if is_instance_valid(unit_hit._physical_body):
 				unit_hit._physical_body.apply_shield_block_impulse(direction, mass_kg * velocity.length())
 			_play_impact_sfx()
-			queue_free()
+			_finish()
 			return
 		if surface.has("part_index"):
 			_weapon = ProjectileImpact.momentum_weapon(_weapon, mass_kg, velocity.length())
@@ -260,19 +269,20 @@ func _physics_process(delta: float) -> void:
 			_play_impact_sfx()
 		unit_hit.take_damage(damage, attacker, faction_id, _weapon, velocity, zone, surface)
 		if proj_type != "PEBBLE" and unit_hit.hp < previous_hp and not unit_hit.is_dead and not unit_hit.is_wounded and not unit_hit.is_out_of_commission():
-			unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
+			if recovery == null:
+				unit_hit.embed_projectile(surface, proj_type, tier, global_basis)
 			if not surface.has("shield") and not ArenaRules.is_in_bout(unit_hit):
 				var tactical: Variant = load("res://scripts/entities/tactical_combat.gd")
 				if tactical != null:
 					tactical.try_apply_hit_stun(unit_hit, _weapon, zone, proj_type == "JAVELIN", true)
 		_award_training(attacker, unit_hit, previous_hp, not was_downed and unit_hit.is_wounded)
-		queue_free()
+		_finish()
 		return
 
 	if boss_shot:
 		if hit_ground:
 			_play_impact_sfx()
-			queue_free()
+			_finish()
 		return
 
 	var wild_hit: Node3D
@@ -305,20 +315,20 @@ func _physics_process(delta: float) -> void:
 				var previous_hp: float = b.hp
 				b.take_damage(damage, faction_id)
 				_award_training(attacker, b, previous_hp)
-				queue_free()
+				_finish()
 				return
 
 	if hit_ground:
 		# An interior can react to the stone or prop that stopped the shot, such as a practice target.
 		if not rock_contact.is_empty() and cave.has_method("on_projectile_rock"):
 			cave.on_projectile_rock(rock_contact, proj_type, shooter)
-		elif cave == null and proj_type in PROJECTILE_WEAPONS:
+		elif recovery == null and cave == null and proj_type in PROJECTILE_WEAPONS:
 			var model := get_child(0) as Node3D
 			var tip := 0.43 if proj_type == "ARROW" else 0.0
 			if proj_type == "JAVELIN":
 				tip = model.position.z - 0.12 if model.position.z > 0.0 else 0.74
 			GroundImpacts.land(self, model, tip)
-		queue_free()
+		_finish()
 		return
 
 
@@ -358,10 +368,10 @@ func _strike_animal(animal: Node3D, contact: Dictionary, attacker: Node) -> void
 	_play_impact_sfx()
 	var previous_hp: float = animal.hp
 	animal.take_damage(damage, attacker, faction_id, _weapon, contact["zone"], contact)
-	if proj_type != "PEBBLE" and animal.hp < previous_hp and not animal.is_dead:
+	if recovery == null and proj_type != "PEBBLE" and animal.hp < previous_hp and not animal.is_dead:
 		animal.embed_projectile(contact, proj_type, tier, global_basis)
 	_award_training(attacker, animal, previous_hp)
-	queue_free()
+	_finish()
 
 
 func _award_training(attacker: Node, target: Node3D, previous_hp: float, downed: bool = false) -> void:

@@ -41,6 +41,10 @@ var _drawer_close: Button
 var _drawer_views: Dictionary = {}
 var _raid_panel: PanelContainer
 var _leader_name_label: Label
+var _card_count := -2
+var _card_weapon := ""
+var _weapon_card: PanelContainer
+var _ammo_label: Label
 var _leader_weapon_label: Label
 var _leader_hp_label: Label
 
@@ -698,6 +702,8 @@ func _process(delta: float) -> void:
 	HUDPanels.sync_flight_banner(self)
 	HUDPanels.sync_mount_stamina(self)
 	HUDPanels.sync_ability_ticks(self)
+	if _weapon_card.visible and is_instance_valid(GameState.player_controller) and is_instance_valid(GameState.player_controller.leader_unit):
+		HUDPanels.sync_weapon_card(self, GameState.player_controller.leader_unit)
 	HUDPanels.sync_melee_aim_reticle(self)
 	_ui_refresh_timer += delta
 	if _ui_refresh_timer >= 0.35:

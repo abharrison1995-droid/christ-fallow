@@ -31,6 +31,7 @@ Change the case prefix, script and required marker together. Supply `-CaseArgs @
 
 ### Performance and audio follow-up
 
+- Run [P4](reviews/P4_AMMUNITION.md) with `verify_p4.gd` for supply, recovery, six HUD sizes, campaign save and Arena loans. Require `P4 AMMUNITION VERIFICATION PASSED`. Compare `verify_p3.gd --mass` with `--mass --three`, and use `verify_physical_combat.gd --k1i-only` for actual release, rebound controls, cancellation and impacts.
 - Run [P3](reviews/P3_ENGAGEMENT.md) with `verify_p3.gd` for Follow stops, a cached pursuit and last-survivor pressure. Repeat with `--short` for knives and `--mass` for a seeded 30v30 casualty transition. Require `P3 ENGAGEMENT VERIFICATION PASSED`. Pair with tactical combat, warband rally, navigation and opening cavern checks.
 - Run `verify_q2.gd` for the seeded 30v30, projectile captures, gore settings, pool material reuse and independent slash colours. Compare against [the Linux review](reviews/PERFORMANCE_SPIKES.md).
 - Use `benchmark_campaign_frames.gd` with `-Realtime`, 45 warm-up frames and 180 samples for `custom-600`, `custom-1500`, `custom-3000` and `chieftain-melee` with `--k1j`. Require contact or actual hits and damage plus `CAMPAIGN FRAME BENCHMARK COMPLETE`. Repeat affected scenarios with [hitch tracing](PERFORMANCE.md#diagnosing-combat-spikes) for 1,500 frames and extend through the event under investigation. Record whether the effect actually appeared, the peak, p95, frames over 16.7 ms and simulation speed.

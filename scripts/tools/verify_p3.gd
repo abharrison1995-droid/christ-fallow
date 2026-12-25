@@ -80,8 +80,24 @@ func _run() -> void:
 	else:
 		await _staged_approach()
 	check(state.get_faction_units(0).size() == 1 and army.size() == 31, "Last survivor against thirty warriors and a chief")
+	if "--three" in OS.get_cmdline_user_args():
+		state.ammo.spears = 3
+	var initial: int = state.ammo.spears
 	for phase in ["stand", "retreat", "throw"]:
 		await _pressure(phase)
+	if mass:
+		check(state.ammo.spears == 0 and chief.empty_bundle(), "Exhaust %d shafts during live pressure" % initial)
+		check(state.ammo.drops.size() == initial, "Recoverable player shots only")
+		if not state.ammo.drops.is_empty():
+			var drop: Node3D = state.ammo.drops[0]
+			Harness.place_unit(state, chief, drop.global_position)
+			var event := InputEventKey.new()
+			event.keycode = KEY_E
+			event.pressed = true
+			root.push_input(event, true)
+			event.pressed = false
+			root.push_input(event, true)
+			check(state.ammo.spears == 1 and state.ammo.drops.size() == initial - 1, "Custom E retrieves one spear")
 	session.return_to_title()
 	await process_frame
 	await process_frame

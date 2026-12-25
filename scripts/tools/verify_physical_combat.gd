@@ -3662,6 +3662,9 @@ func _verify_k1i() -> void:
 		["slow", "DINO_TOOTH_JAVELIN", "MMB"], ["held-key", "FLINT_JAVELIN", "Key"], ["sling", "REINFORCED_SLING", "LMB"],
 		["sling-key", "RAWHIDE_SLING", "Key"]]:
 		await _ranged_player(observer, row[0], row[1], row[2])
+	_check(state.ammo.spears == 0, "Four live throws exhaust the bundle")
+	# Independent guard and deflection fixtures require an actual shaft in hand.
+	state.reset_ammo()
 	await _ranged_guard(observer)
 	await _ranged_deflect(observer)
 	await _ranged_npc(observer)
@@ -3682,6 +3685,7 @@ func _shot_button(button: String, down: bool) -> void:
 
 
 func _ranged_player(observer: Camera3D, label: String, id: String, button: String) -> void:
+	var before: int = state.ammo.stones if id.contains("SLING") else state.ammo.spears
 	var clip := "k1i-" + label
 	var bow := id == "HUNTING_BOW"
 	var sling: bool = Data.WEAPON_DEFS[id].projectile_type == "SLING_STONE"
@@ -3734,6 +3738,8 @@ func _ranged_player(observer: Camera3D, label: String, id: String, button: Strin
 			vector = shot.velocity
 		if target.hp < hp:
 			break
+	var remaining: int = state.ammo.stones if sling else state.ammo.spears
+	_check(remaining == before - (0 if bow else 1), label + " ammunition charged once")
 	print("RANGE ", label, " origin ", origin, " v ", vector, " receiver ", target.global_position-site)
 	_check(target.hp < hp and body.hits_received == 1 and launch > 0.0, "%s %.1f m/s %s %.2f N s %.1f HP" % [label, launch, body.last_hit_bone, body.last_hit_impulse, hp - target.hp])
 	if bow and target.hp < hp:
@@ -3870,7 +3876,7 @@ func _ranged_controls() -> void:
 	_mouse_btn(MOUSE_BUTTON_RIGHT, false)
 	_mouse_btn(MOUSE_BUTTON_MIDDLE, false)
 	await _steps(3)
-	_check(not pc.held_shot.active() and state.projectiles_container.get_child_count() == 0, "Cancel does not fire")
+	_check(not pc.held_shot.active() and state.projectiles_container.get_child_count() == 0 and state.ammo.spears == 4, "Cancel does not fire or charge")
 	await _ranged_lane("LEAF_SLING")
 	var hp: float = target.hp
 	_mouse_btn(MOUSE_BUTTON_LEFT, true)

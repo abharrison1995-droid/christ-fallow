@@ -861,6 +861,17 @@ func _set_trial_visible(use_trial: bool) -> void:
 
 
 func get_equipped_weapon_id() -> String:
+	if empty_bundle():
+		return "UNARMED"
+	return selected_weapon_id()
+
+
+func empty_bundle() -> bool:
+	return is_player_controlled and GameState.ammo.spears == 0 and is_instance_valid(GameState.player_controller) \
+			and GameState.player_controller.leader_unit == self and selected_weapon_id() in GameData.JAVELIN_THROW_WEAPONS
+
+
+func selected_weapon_id() -> String:
 	if equipped_weapon_id != "" and GameData.WEAPON_DEFS.has(equipped_weapon_id):
 		return equipped_weapon_id
 	if has_equipped_weapon or is_leader or is_caveman:
@@ -875,13 +886,13 @@ func get_equipped_armor_id() -> String:
 
 
 func get_equipped_offhand_id() -> String:
-	return GameData.resolve_offhand_id(get_equipped_weapon_id(), equipped_offhand_id)
+	return GameData.resolve_offhand_id(selected_weapon_id(), equipped_offhand_id)
 
 
 func get_equipment_id(field: String) -> String:
 	match field:
 		"equipped_weapon_id":
-			return get_equipped_weapon_id()
+			return selected_weapon_id()
 		"equipped_offhand_id":
 			return get_equipped_offhand_id()
 		"equipped_armor_id":
@@ -969,7 +980,7 @@ func recalculate_stats(reset_hp: bool = false, preserve_hp: bool = false) -> voi
 		"weapon_tier": weapon_tier,
 		"has_equipped_weapon": has_equipped_weapon,
 		"has_armor": has_armor,
-		"equipped_weapon_id": equipped_weapon_id,
+		"equipped_weapon_id": "UNARMED" if empty_bundle() else equipped_weapon_id,
 		"equipped_armor_id": equipped_armor_id,
 		"extra_equipment": extra_equipment(),
 		"is_arena_champion": is_arena_champion,
