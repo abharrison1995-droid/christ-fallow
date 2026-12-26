@@ -93,7 +93,10 @@ func dialogue() -> Control:
 ## Opens a dialogue box (DialogueBox spec). Any earlier box is closed first.
 func open_dialogue(spec: Dictionary) -> Control:
 	close_dialogue()
-	_dialogue = preload("res://scripts/ui/sandbox_builder.gd").new() if spec.get("sandbox") == true else DialogueBox.new()
+	if spec.has("lesson"):
+		_dialogue = preload("res://scripts/ui/hollow_lesson.gd").new()
+	else:
+		_dialogue = preload("res://scripts/ui/sandbox_builder.gd").new() if spec.get("sandbox") == true else DialogueBox.new()
 	add_child(_dialogue)
 	_dialogue.open(spec)
 	_dialogue.closed.connect(close_dialogue)

@@ -57,7 +57,7 @@ Start every session from the title screen. [Controls](../README.md#controls)
 
 **Covers:** Job 3 (cavern Phase 2), Job 7b prompts in the cave, Job 14 cavern art.
 
-Choose **Awaken at the Waking Hollow**. Follow the [Job 3 review](reviews/JOB_3_WAKING_HOLLOW_REVIEW.md).
+Choose **Awaken at the Waking Hollow**. For [P5](reviews/P5_WAKING_HOLLOW.md), try the controls after the pause. Collect one item, save, reload and take the other. Check whether you can read the lion’s pounce and counter. With audio muted, find the shrine and walk past it before activating it. Check the second lesson after leaving. The [Job 3 review](reviews/JOB_3_WAKING_HOLLOW_REVIEW.md) describes the earlier route.
 
 **Look for:** the gathering, combat and weapon lessons landing in order; the floating Interact keycap and nameplates readable in the dark; the cave dressing in both views, each room telling itself apart from the last ([Job 14 review](reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)), through the den and pen too.
 

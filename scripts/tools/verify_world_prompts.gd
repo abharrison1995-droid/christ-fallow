@@ -409,6 +409,8 @@ func _verify_waking_hollow_prompts() -> void:
 	await _steps(10)
 	_check(cavern.is_active(), "Pressing Interact on 'Enter' enters the Waking Hollow")
 
+	_press(KEY_ENTER)
+	await _steps(3)
 	# Defeat Bone-Tooth -> Loot bundle parity
 	cavern.boss_defeated = true
 	cavern.loot_taken = false

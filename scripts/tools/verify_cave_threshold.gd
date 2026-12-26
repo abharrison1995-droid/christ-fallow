@@ -495,9 +495,12 @@ func _walk(leader: CharacterBody3D, controller: Node, mouth: Node3D, target: Vec
 	var stalled := false
 	for frame in 300:
 		await physics_frame
-		controller.cam_yaw = yaw
 		at = leader.global_position - origin
 		var xz := Vector2(at.x, at.z)
+		# Correct lateral drift on cross-slopes while still walking the
+		# entire lane with the held key and the original arrival tolerance.
+		offset = target - xz
+		controller.cam_yaw = rad_to_deg(atan2(-offset.x, -offset.y)) + (180.0 if backpedal else 0.0)
 		history.append(xz)
 		var ground_y: float = nav.ground(leader.global_position).y
 		if frame >= 3:

@@ -202,7 +202,7 @@ func _verify_campaign() -> void:
 	await _verify_portrait(heir, "the successor")
 	_state.player_controller.set_first_person(true)
 	await _frames(4)
-	_check(_viewmodel_skin(Look.skin_color(_data.LINEAGE_DATA[_data.Lineage.PEAKSMEN]["skin_color"], "light", "ash_brow")),
+	_check(_viewmodel_skin(heir._skinned_trial.arm_skin),
 		"The successor's first-person forearms take their own skin")
 	_state.player_controller.set_first_person(false)
 	await _portrait_sheet(faction, heir)
@@ -212,7 +212,8 @@ func _verify_first_person(leader: Node) -> void:
 	var pc: Node = _state.player_controller
 	pc.set_first_person(true)
 	await _frames(4)
-	var expected := Look.skin_color(_data.LINEAGE_DATA[_data.Lineage.GOLIATH]["skin_color"], "dark", "ochre_mask")
+	# The live merged body uses the imported palette, including per-body skin variation.
+	var expected: Color = leader._skinned_trial.arm_skin
 	_check(pc.is_first_person and _viewmodel_skin(expected), "The first-person forearms take the Chieftain's skin tone")
 	leader.skin_tone = "pale"
 	_check(pc._fp_viewmodel.has_stale_gear(leader), "A changed look rebuilds the first-person forearms")
@@ -222,14 +223,15 @@ func _verify_first_person(leader: Node) -> void:
 
 
 func _viewmodel_skin(expected: Color) -> bool:
-	for node in (_state.player_controller._fp_viewmodel as Node).find_children("*", "MeshInstance3D", true, false):
+	var matching := 0
+	for node in (_state.player_controller._fp_viewmodel as Node).find_children("Forearm", "MeshInstance3D", true, false):
 		var mesh_node := node as MeshInstance3D
 		var material := mesh_node.material_override as StandardMaterial3D
 		if material == null and mesh_node.mesh != null and mesh_node.mesh.get_surface_count() > 0:
 			material = mesh_node.get_active_material(0) as StandardMaterial3D
 		if material != null and material.albedo_color.is_equal_approx(expected):
-			return true
-	return false
+			matching += 1
+	return matching == 2 and expected.a > 0.0
 
 
 func _verify_portrait(unit: Node, who: String) -> void:

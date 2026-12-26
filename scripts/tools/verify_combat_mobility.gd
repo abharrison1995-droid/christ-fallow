@@ -73,6 +73,8 @@ func _mount(cave: bool) -> bool:
 		await _frames(2)
 		_press(root.get_node("Preferences").get_keybind("interact"))
 		await _frames(4)
+		_press(KEY_ENTER)
+		await _frames(2)
 	return _check(is_instance_valid(leader) and (game.opening_cavern().is_active() == cave),
 		"The Chieftain is ready in the requested environment")
 

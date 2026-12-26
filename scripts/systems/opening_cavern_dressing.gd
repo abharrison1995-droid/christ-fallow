@@ -48,7 +48,7 @@ const PROPS := [
 	# 2 Crawl Run: damp, lit only by fungus.
 	["CrawlFungusA", FUNGUS, Vector2(9.7, 35.2), 1.0, 0.2, 0.0],
 	["CrawlFungusB", FUNGUS, Vector2(10.8, 33.6), 0.9, 1.7, 0.0],
-	# Whelp Nook: the whelp's gnawed bones.
+	# Whelp Nook: the lion's gnawed bones.
 	["NookBones", BONES, Vector2(21.8, 20.6), 0.8, 0.9, 0.0],
 	["NookBracket", LORE + "shroom_ochre_bracket.glb", Vector2(20.6, 27.3), 1.2, 2.6, 0.0],
 	["NookFungus", FUNGUS, Vector2(14.0, 22.5), 1.2, 0.0, 0.0],
@@ -118,10 +118,10 @@ const CEILING_WORMS := [
 const LIGHTS := [
 	["MouthDaylight", Vector3(0.0, 3.0, 61.5), "dfe8f2", 1.8, 12.0, false],
 	["HollowEmbers", Vector3(-3.0, 0.8, 46.0), "ff9a4f", 2.6, 13.0, true],
-	["HollowFill", Vector3(4.0, 5.0, 41.0), "d9a476", 0.8, 14.0, false],
+	["HollowFill", Vector3(3.3, 2.8, 38.5), "ffbd70", 1.65, 12.0, false],
 	["CrawlGlow", Vector3(8.0, 1.0, 33.5), "a9d6a2", 1.3, 8.0, false],
 	["LipGlow", Vector3(12.5, 0.6, 30.5), "c8d6b0", 0.9, 5.5, false],
-	["NookGlow", Vector3(18.5, 2.0, 23.0), "b2d8a8", 1.4, 11.0, false],
+	["NookGlow", Vector3(18.5, 2.9, 23.0), "ffdaaa", 1.85, 11.0, false],
 	["HunterCrack", Vector3(20.0, 5.5, 2.0), "dbe7f2", 2.1, 15.0, false],
 	["ApproachGlow", Vector3(23.0, 2.0, -9.0), "c2d4b4", 1.0, 9.0, false],
 	["GalleryFill", Vector3(27.0, 7.0, -21.0), "b9b8b2", 1.6, 21.0, false],

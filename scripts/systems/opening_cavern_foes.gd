@@ -1,7 +1,6 @@
 extends RefCounted
-## The Waking Hollow's light foes (docs/design/OPENING_CAVERN_DESIGN.md, Rooms 2 and 4). They are leashed
-## cave hyenas built from Hollow Jaw's hyena rig at smaller scales, sharing its Snap timing, strike probe,
-## guardable contact and hit-stop. Each stays inside its own room and lives under the cavern interior,
+## The cave lion and gallery hyenas use Hollow Jaw’s Pounce and Snap profiles, animated strike
+## probes, guardable contact and hit-stop. Each stays inside its room under the cavern interior,
 ## so it is never saved as wildlife. The cavern records each defeat in its optional v5 block instead.
 
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
@@ -9,6 +8,7 @@ const Fauna = preload("res://scripts/systems/hollow_jaw_fauna.gd")
 const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const WildlifeEntity = preload("res://scripts/entities/wildlife_entity.gd")
 
+const LION := "res://assets/models/cave/wildlife/hollow_jaw_cave_lion.glb"
 const VISUAL := "res://assets/models/cave/wildlife/hollow_jaw_cave_hyena.glb"
 ## Planted ground travel of the hyena's Blender gaits at full scale, in metres per second of clip.
 const RUN_GAIT := 2.21
@@ -16,8 +16,8 @@ const WALK_GAIT := 0.83
 ## Half-width of the chieftain's body column that a bite has to reach.
 const BODY_RADIUS := 0.24
 const ROSTER := {
-	"waking_whelp": {"name": "Hyena Whelp", "at": Vector3(20.5, 0.0, 24.5), "scale": 0.62, "health": 30.0,
-		"reach": 1.2, "speed": 2.5, "damage": 3.0, "notice": 9.0, "cooldown": 2.6, "side": 1.0,
+	"waking_whelp": {"name": "Cave Lion", "at": Vector3(20.8, 0.0, 21.4), "scale": 0.92, "health": 98.0,
+		"reach": 1.94, "speed": 3.45, "damage": 12.0, "notice": 10.0, "cooldown": 3.1, "side": 1.0,
 		"sectors": ["Whelp Nook"]},
 	"waking_gallery_a": {"name": "Gallery Hyena", "at": Vector3(23.0, 0.0, -24.0), "scale": 0.8, "health": 44.0,
 		"reach": 1.45, "speed": 2.9, "damage": 4.0, "notice": 13.0, "cooldown": 2.8, "side": 1.0,
@@ -38,12 +38,13 @@ static func spawn(host: Node3D, foe_id: String, index: int) -> CharacterBody3D:
 	var entry: Dictionary = ROSTER[foe_id]
 	var actor := WildlifeEntity.new()
 	actor.cave_actor_id = foe_id
-	actor.cave_visual_path = VISUAL
+	var lion := foe_id in WHELP
+	actor.cave_visual_path = LION if lion else VISUAL
 	actor.name = "WakingFoe_" + foe_id
 	host.add_child(actor)
 	var local: Vector3 = entry["at"]
 	var at := Layout.ORIGIN + Vector3(local.x, Layout.floor_y(Vector2(local.x, local.z)) + 0.06, local.z)
-	actor.setup("WOLF", at)
+	actor.setup("SABERTOOTH" if lion else "WOLF", at)
 	actor.global_position = at
 	actor.home_pos = at
 	actor.animal_name = str(entry["name"])
@@ -88,7 +89,8 @@ static func tick(cavern, actor: CharacterBody3D, leader: Node3D, delta: float) -
 	var cooldown := maxf(0.0, float(actor.get_meta("cave_attack_cd", 1.5)) - delta)
 	actor.set_meta("cave_attack_cd", cooldown)
 	var size: float = entry["scale"]
-	var attack: Dictionary = Fauna.HYENA.duplicate()
+	var lion: bool = actor.cave_actor_id in WHELP
+	var attack: Dictionary = (Fauna.LION if lion else Fauna.HYENA).duplicate()
 	attack["radius"] = float(attack["radius"]) * size
 	var target := leader.global_position
 	var distance := _flat_distance(actor.global_position, target)
@@ -111,6 +113,9 @@ static func tick(cavern, actor: CharacterBody3D, leader: Node3D, delta: float) -
 		cavern._play_sfx("cave_distant_growl_a", actor.global_position, 0.12, -11.0)
 		if actor.get_meta("warned", false) != true:
 			actor.set_meta("warned", true)
+			if lion:
+				GameState.push_log("The lion coils to pounce. Raise your shield, then strike as it lands.", "warning")
+				return
 			GameState.push_log("The %s crouches to snap. Block with LMB or [%s] or step clear." % [
 				str(entry["name"]).to_lower(), Preferences.keybind_text("arm_left")], "warning")
 		return
@@ -137,15 +142,15 @@ static func tick(cavern, actor: CharacterBody3D, leader: Node3D, delta: float) -
 	if sees and moved <= 0.0002:
 		Fauna._turn_towards(actor, target, delta * 5.0)
 	if moved > 0.0002:
-		Fauna._play(player, &"GroundedRun" if running else &"GroundedWalk", moved / ((RUN_GAIT if running else WALK_GAIT) * size))
+		var gait := (2.90 if running else 1.14) if lion else (RUN_GAIT if running else WALK_GAIT)
+		Fauna._play(player, &"GroundedRun" if running else &"GroundedWalk", moved / (gait * size))
 	else:
 		Fauna._play(player, &"Idle", delta)
 	if GameState.spatial_index != null:
 		GameState.spatial_index.update_wildlife(actor)
 
 
-## Hollow Jaw's Snap stages and hit-stop, but the bite is tested against the chieftain's whole body
-## column rather than the chest, because a whelp's jaws close well below a grown hyena's.
+## Test the full body column so both a low snap and a higher pounce can connect.
 static func _advance_attack(cavern, actor: CharacterBody3D, leader: Node3D, player: AnimationPlayer,
 		attack: Dictionary, delta: float, can_strike: bool, damage: float) -> void:
 	var before_time := player.current_animation_position
@@ -153,7 +158,11 @@ static func _advance_attack(cavern, actor: CharacterBody3D, leader: Node3D, play
 	var last_contact := Fauna.clip_time(attack["end"])
 	if before_time < commit and can_strike:
 		Fauna._turn_towards(actor, leader.global_position, delta * float(attack["turn_rate"]))
+	# Give a beginner time to read the coil and counter the landing. The
+	# contact interval runs at full speed with the original animated strike probe.
 	var step := delta
+	if attack.clip == &"Pounce" and (before_time < commit or before_time > last_contact):
+		step *= 0.72
 	var hitstop := float(actor.get_meta("cave_attack_hitstop", 0.0))
 	if hitstop > 0.0:
 		step = delta * ChieftainCombat.HITSTOP_RATE

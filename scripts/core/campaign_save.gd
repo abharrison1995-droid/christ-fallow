@@ -152,6 +152,10 @@ static func unpack(parsed: Variant) -> Dictionary:
 	if save.has("cave_expedition"):
 		save["cave_expedition"] = _unpack_cave_expedition(save["cave_expedition"])
 	if save.has("opening_cavern"):
+		if save.opening_cavern is Dictionary:
+			for key in ["spears_taken", "shield_taken", "shrine_awake"]:
+				if save.opening_cavern.has(key) and not save.opening_cavern[key] is bool:
+					return {}
 		save["opening_cavern"] = _unpack_opening_cavern(save["opening_cavern"])
 	if save.has("hours_awake") and (float(save["hours_awake"]) < 0.0 or float(save["hours_awake"]) > 24.0):
 		return {}
@@ -546,6 +550,9 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"active": cavern.get("active") == true and not left,
 		"entered": cavern.get("entered") == true or left,
 		"cache_taken": cavern.get("cache_taken") == true,
+		"spears_taken": cavern.get("spears_taken") == true,
+		"shield_taken": cavern.get("shield_taken") == true,
+		"shrine_awake": cavern.get("shrine_awake", _opening_int(cavern.get("checkpoint"), 0, 6) >= 4) == true,
 		"boss_defeated": cavern.get("boss_defeated") == true,
 		"tribesman_taken": cavern.get("tribesman_taken") == true,
 		"left_cave": left,

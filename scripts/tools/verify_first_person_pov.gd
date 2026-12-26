@@ -465,6 +465,9 @@ func _run() -> void:
 	check(first_pivot == pc._fp_viewmodel._right_pivot, "POV toggles reuse the viewmodel for the same leader gear")
 
 	var test_origin: Vector3 = _game.ground_for_overhaul(camp_origin + Vector3(45.0, 0.0, 25.0))
+	# Isolate the three steep throws from the earlier shot. Keep a shaft in
+	# reserve so cooldown can actually return to a two-handed spear.
+	_game.ammo.gather(leader, "LOOSE_STICKS")
 	await _verify_steep_aim(pc, hud, fc0, fc5, test_origin)
 	await _verify_idle_and_succession(pc, hud, fc0, test_origin)
 	await _verify_mount_loads(pc, hud, test_origin)
@@ -836,6 +839,11 @@ func _verify_idle_and_succession(pc: Node, hud: Control, fc0: Node, origin: Vect
 func _verify_mount_loads(pc: Node, hud: Control, origin: Vector3) -> void:
 	_game.factions[0]["level"] = 11
 	var leader: CharacterBody3D = pc.leader_unit
+	# Leave no spent spear at the saddle interaction point. Each mount
+	# needs one melee weapon and one live throw from the new leader.
+	_game.ammo.clear()
+	_game.ammo.restore(_game, {})
+	leader.equip_loadout("GREAT_SPEAR")
 	var eye_on_foot: float = leader.get_eye_height()
 	var species_list := ["DEER", "BOAR", "MAMMOTH"]
 	for i in range(species_list.size()):

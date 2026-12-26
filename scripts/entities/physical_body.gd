@@ -618,6 +618,13 @@ func hand_r_world_transform() -> Transform3D:
 	return parts[_i_la_r].transform * _hand_r_in_la_r
 
 
+# A campaign or fixture can detach the actor while its exit notification
+# is running. Only the current parent may remove a child on the next frame.
+static func _detach_if_owned(parent, child) -> void:
+	if is_instance_valid(parent) and is_instance_valid(child) and child.get_parent() == parent:
+		parent.remove_child(child)
+
+
 func teardown(deferred_parent_remove: bool = false) -> void:
 	built = false
 	ready_targets = false
@@ -630,7 +637,7 @@ func teardown(deferred_parent_remove: bool = false) -> void:
 		var tp := tap.get_parent()
 		if tp != null:
 			if deferred_parent_remove:
-				tp.remove_child.call_deferred(tap)
+				_detach_if_owned.call_deferred(tp, tap)
 			else:
 				tp.remove_child(tap)
 		tap.queue_free()
@@ -644,7 +651,7 @@ func teardown(deferred_parent_remove: bool = false) -> void:
 	var par := get_parent()
 	if par != null:
 		if deferred_parent_remove:
-			par.remove_child.call_deferred(self)
+			_detach_if_owned.call_deferred(par, self)
 		else:
 			par.remove_child(self)
 	queue_free()

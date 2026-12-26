@@ -73,7 +73,9 @@ func _tour() -> void:
 	_press(preferences.get_keybind("interact"))
 	for frame in 6:
 		await physics_frame
-	if not _check(cavern.active, "Interact at the mouth enters the Waking Hollow"):
+	_press(KEY_ENTER)
+	await physics_frame
+	if not _check(cavern.active and not state.is_paused, "Interact at the mouth enters the Waking Hollow"):
 		return
 	var interior: Node3D = cavern._interior
 	for row: Array in STATIONS:
@@ -87,7 +89,8 @@ func _tour() -> void:
 			await physics_frame
 		var reach: float = row[3] if row.size() > 3 else 5.5
 		await _measure(row[0], leader, controller, Layout.ORIGIN + look, direction, interior, reach)
-	_check(is_instance_valid(cavern._boss) and not cavern.boss_engaged(), "Bone-Tooth waits by his fires through the tour")
+	_check(is_instance_valid(cavern._seal_paint) and cavern._seal_paint.material_override != null, "The dormant altar lights its paintings")
+	_check(not is_instance_valid(cavern._boss) and not cavern.shrine_awake, "Walking the den leaves the shrine dormant")
 
 
 func _measure(label: String, leader: CharacterBody3D, controller: Node, look_at: Vector3, direction: Vector3, interior: Node3D,

@@ -282,24 +282,40 @@ func _bone_tooth() -> void:
 	var cavern: Node = game.opening_cavern()
 	_press(prefs.get_keybind("interact"))
 	await _frames(4)
-	var bone: CharacterBody3D = cavern._boss
-	if not _check(cavern.is_active() and is_instance_valid(bone), "Interact enters the Waking Hollow and loads Bone-Tooth"):
-		return
+	_press(KEY_ENTER)
+	await _frames(2)
 	var controller: Node = game.player_controller
-	bone.set_physics_process(false)
+	cavern._teleport(leader, Waking.ORIGIN + cavern.CACHE_POINT, controller)
+	for item in 2:
+		_press(prefs.get_keybind("interact"))
+		await _frames(3)
 	cavern._teleport(leader, Waking.ORIGIN + Waking.DEN_THRESHOLD, controller)
 	await _frames(4)
+	_check(cavern.is_active() and cavern.cache_taken and not is_instance_valid(cavern._boss), "Guardian waits for shrine activation")
 	_press(prefs.get_keybind("interact"))
 	await _frames(3)
-	_check(cavern.boss_engaged(), "The live Challenge prompt engages Bone-Tooth")
-	_place(bone, _cave_point(Waking.ORIGIN, Vector2(56.0, -30.0)))
+	var bone: CharacterBody3D = cavern._boss
+	if not _check(cavern.boss_engaged(), "The live shrine prompt engages Bone-Tooth"):
+		return
+	# The shrine is on the safe side of the den boundary. Let the guardian
+	# see the player cross it before freezing the AI to stage each move.
 	cavern._teleport(leader, _cave_point(Waking.ORIGIN, Vector2(56.0, -24.4)), controller)
+	await _frames(4)
+	_check(Boss.engaged(bone), "Crossing into the den engages the awakened guardian")
+	bone.set_physics_process(false)
+	_place(bone, _cave_point(Waking.ORIGIN, Vector2(56.0, -30.0)))
 	_check(not Boss.begin(bone, leader, "spear"), "Bone-Tooth keeps the opening spear throw locked in phase one")
 	bone.hp = 91.0
 	Boss.restore_phase(bone)
 	if _check(Boss.begin(bone, leader, "spear") and _has_warning(bone, "lane"), "Bone-Tooth gains a phase-two spear warning"):
-		await _capture("07-waking-hollow-spear")
+		# The new guardian can spawn just after the HUD's 350 ms refresh.
+		# Give the frozen tell one refresh even on runs without captures.
 		var bar: Control = game.hud_controller._boss_bar
+		for frame in 24:
+			if bar.visible and bar._phase.text.contains("Spear throw"):
+				break
+			await physics_frame
+		await _capture("07-waking-hollow-spear")
 		_check(bar.visible and bar._title.text == "Bone-Tooth" and bar._phase.text.contains("Spear throw"),
 			"Bone-Tooth's encounter shows his phase and active tell on the boss HUD")
 		var hp: float = leader.hp

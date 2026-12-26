@@ -3121,6 +3121,11 @@ func _k1f_bosses() -> void:
 	var cavern: Node = state.opening_cavern()
 	cavern._enter(leader, pc)
 	await _steps(8)
+	cavern._teleport(leader, Hollow.ORIGIN + cavern.CACHE_POINT, pc)
+	cavern.interact(leader, pc)
+	cavern.interact(leader, pc)
+	cavern._teleport(leader, Hollow.ORIGIN + Hollow.DEN_THRESHOLD, pc)
+	cavern.interact(leader, pc)
 	var bone: CharacterBody3D = cavern._boss
 	bone.set_physics_process(false)
 	leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "WOOD_SHIELD"})

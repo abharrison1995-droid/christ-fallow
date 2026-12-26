@@ -1,6 +1,6 @@
 # Christ Fallow · Solo V1 queue
 
-24 December 2026 · Playtest baseline `0a50da3` on local `overhaul`
+25 December 2026 · Playtest baseline `0a50da3` on local `overhaul`
 
 **Owner playtests are paused.** Address the [demonic infestation plan](design/DEMONIC_INFESTATION.md) and [first owner feedback](reviews/OWNER_PLAYTEST_01.md) before continuing. The [numbered job ledger](archive/v1-completed/V1_QUEUE_JOBS_1_37.md) and [Solo track record](archive/v1-completed/SOLO_TRACKS.md) hold the completed work and its verification evidence. Co-op and Faith remain deferred.
 
@@ -11,8 +11,8 @@
 | P1 | [Movement audio](reviews/P1_MOVEMENT_AUDIO.md) approved and merged in `0893809`. |
 | P2 | Higher guard, distinct jabs and hooks, spear aiming and shield grip · separate P2 worktree, owner playtest at P8 |
 | P3 | [Group engagement and follower movement](reviews/P3_ENGAGEMENT.md) · local `c197ac3`, owner playtest at P8 |
-| P4 | [Limited ammunition, recoverable spears and equipped-weapon HUD](reviews/P4_AMMUNITION.md) · review on `job/p4-ammo` |
-| P5 | Waking Hollow redesign and tutorial |
+| P4 | [Limited ammunition, recoverable spears and equipped-weapon HUD](reviews/P4_AMMUNITION.md) · local `8f233bb`, owner playtest at P8 |
+| P5 | [Waking Hollow redesign and tutorial](reviews/P5_WAKING_HOLLOW.md) · review on `job/p5-waking-hollow` |
 | P6 | Two-stage Ash Horn encounter and Barrius of Ugh |
 | P7 | Demonic infestation, shrine conquest and settlement resistance |
 | P8 | Integrated verification and resumed owner playtesting |

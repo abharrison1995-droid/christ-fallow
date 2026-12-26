@@ -2,6 +2,12 @@
 
 Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline, gather wandering men and women, light your first Campfire, construct a living village, craft Stone Age weaponry, worship a Patron Deity, negotiate or war with rival AI tribes, capture and enlighten feral Nomadic Cavemen, and hunt prehistoric megafauna to unite the valley.
 
+## The Waking Hollow in the development build
+
+Choose **Awaken at the Waking Hollow**. Press **E** at the mouth and read the controls. Near the low passage, take the spears and shield separately with **E** or the guide button. The four spears include the one in hand. Crouch beneath the lip, raise the shield as the lion coils and counter after the pounce. Follow the red coals to the painted shrine. Approach and interact when ready to fight.
+
+After leaving, the menu guide pauses play. Use **B** to build your first Campfire wherever you choose. The lessons show your current shortcuts. **Enter**, **Escape** or **Continue** resumes play.
+
 ## How to Open & Play
 
 For the Windows x64 release candidate (`O16-rc1`), extract the archive, keep `ChristFallow.exe` and `ChristFallow.pck` together, and run `ChristFallow.exe`. Choose **Start → New Game**, press `F9` to save, and choose **Continue** to return to the campaign. [Release status and handoff](docs/HANDOFF.md#resume-development)

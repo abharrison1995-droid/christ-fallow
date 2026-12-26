@@ -130,6 +130,7 @@ func _mouse(which: MouseButton, pressed: bool, position: Vector2 = Vector2.INF) 
 func _motion(amount: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
 	event.relative = amount
+	event.screen_relative = amount
 	event.position = root.get_visible_rect().size * 0.5
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
 	root.push_input(event, true)
@@ -179,9 +180,11 @@ func _verify_unarmed_start() -> void:
 	_mouse(MOUSE_BUTTON_RIGHT, true)
 	await _steps(4)
 	_check(foe.hp == hp and not guard.windup, "Holding still does no damage")
-	for i in 22:
-		_motion(Vector2(-12.0, 0.0))
+	# Use a quick hook. A slow drag can place the hand without impact.
+	for i in 12:
+		_motion(Vector2(-24.0, 0.0))
 		await physics_frame
+	await _steps(10)
 	_mouse(MOUSE_BUTTON_RIGHT, false)
 	_check(foe.hp < hp and hp - foe.hp < 18.0, "The fist sweep finds a close target and deals light damage")
 	_refresh()
@@ -320,6 +323,10 @@ func _verify_live_parry() -> void:
 	_refresh()
 	_leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "NONE"})
 	_pc.third_person_combat_look = true
+	_leader.rotation.y = 0.0
+	_pc.cam_pitch = 16.0
+	_pc.cam_distance = 3.9
+	_pc.target_cam_distance = 3.9
 	_pc._refresh_look_hud()
 	await _steps(6)
 	var foe := _spawn(1, _site + Vector3.FORWARD * 1.42)
@@ -333,12 +340,14 @@ func _verify_live_parry() -> void:
 	await _steps(14)
 	_place(foe, _site + Vector3.FORWARD * 1.42)
 	foe.rotation.y = PI
+	foe.velocity = Vector3.ZERO
 	_mouse(MOUSE_BUTTON_RIGHT, true)
 	_mouse(MOUSE_BUTTON_LEFT, true)
 	for i in 8:
-		_motion(Vector2(-20, 5))
+		_motion(Vector2(8, -6))
 		await physics_frame
-	await _steps(4)
+	# Let the held shaft settle across the incoming chest line.
+	await _steps(18)
 	var hp: float = _leader.hp
 	var swing: RefCounted = load("res://scripts/entities/npc_melee_swing.gd").new()
 	var weapon: Dictionary = Data.WEAPON_DEFS["STONE_SPEAR"]
@@ -445,9 +454,9 @@ func _verify_stamina() -> void:
 	_check(_leader.global_position.distance_to(start) > 0.5 and _pc.get_stamina() < 97.0,
 		"Moving with Shift spends stamina through the normal sprint path")
 	_refresh()
-	_key(KEY_SPACE)
+	_key(root.get_node("Preferences").get_keybind("roll"))
 	_check(is_equal_approx(_pc.get_stamina(), 74.0) and _pc._dash_timer > 0.0,
-		"Space dash debits 26 from the shared stamina pool")
+		"Bound roll debits 26 from the shared stamina pool")
 	_refresh()
 	var geometry := load("res://scripts/entities/weapon_geometry.gd")
 	var rested: Dictionary = geometry.evaluate_impact("STONE_SPEAR", 8.0, false, true, 1.0, 1)
@@ -455,7 +464,7 @@ func _verify_stamina() -> void:
 	var partial: Dictionary = geometry.evaluate_impact("STONE_SPEAR", 8.0, false, true, 0.4, 1)
 	_check(tired.force < partial.force and partial.force < rested.force, "Partial stamina pays for partial impact force")
 	_pc._chieftain_combat.spend(100.0)
-	_key(KEY_SPACE)
+	_key(root.get_node("Preferences").get_keybind("roll"))
 	_check(_pc._dash_timer == 0.0, "Exhaustion prevents another dash")
 	await _steps(12)
 	_check(_pc.get_stamina() == 0.0, "Stamina stays empty through its recovery delay")
