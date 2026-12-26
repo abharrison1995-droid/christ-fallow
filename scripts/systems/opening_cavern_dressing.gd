@@ -70,7 +70,7 @@ const PROPS := [
 	# Den Approach: skull totems warn off visitors.
 	["ApproachTotemN", TOTEM, Vector2(46.0, -23.0), 1.0, -PI / 2.0, 0.22],
 	["ApproachTotemS", TOTEM, Vector2(39.7, -27.0), 0.95, -PI / 2.0, 0.22],
-	# 5 Bone-Tooth's Den: his fires, bed, tanning frame and kills.
+	# 5 Ash Horn's Den: his fires, bed, tanning frame and kills.
 	["DenHearth", CAMP + "band_hearth.glb", Vector2(50.9, -22.4), 0.85, -0.405, 0.0],
 	["DenSpit", CAMP + "roast_spit.glb", Vector2(61.3, -35.2), 1.0, 2.52, 0.0],
 	["DenBed", HOLLOW + "hollow_sleeping_pelt.glb", Vector2(62.0, -24.3), 1.1, -0.6, 0.0],
@@ -98,7 +98,7 @@ const WALL_PIECES := [
 	["GalleryOchreVein", LORE + "cave_ochre_vein.glb", Vector2(34, -14), Vector2(40, -20), 0.5, 1.1, 1.3],
 ]
 
-## Bone-Tooth's torches: [label, wall start, wall end, fraction along, height above floor]
+## Ash Horn's torches: [label, wall start, wall end, fraction along, height above floor]
 const SCONCES := [
 	["ApproachSconce", Vector2(40, -20), Vector2(47, -22), 0.55, 1.9],
 	["DenSconceE", Vector2(62, -21), Vector2(66, -28), 0.6, 2.0],

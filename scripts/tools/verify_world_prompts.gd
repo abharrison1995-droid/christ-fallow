@@ -1,7 +1,7 @@
 extends SceneTree
 ## Job 7b verifier (U2): verifies crisp 2D WorldPromptsOverlay layering above PSX and below modals,
 ## camera behind/modal hiding, tiered visibility ranges, single lit keycap among overlapping
-## interactables, verb-to-action parity across overworld & caves (including Brok), live keybind
+## interactables, verb-to-action parity across overworld & caves (including Barrius of Ugh), live keybind
 ## rebinding, and TP/FP views at 90%/110% UI scale across 1280x720 and 1600x900.
 
 const HollowJawLayout = preload("res://scripts/systems/hollow_jaw_layout.gd")
@@ -46,7 +46,7 @@ func _run() -> void:
 	await _verify_overworld_interact_verbs_and_actions()
 	await _verify_hollow_jaw_prompts()
 
-	# --- Campaign 2: Waking Hollow (Cavern entry, Loot, Brok talk via hotkey & button) ---
+	# --- Campaign 2: Waking Hollow (Cavern entry, Loot, Barrius of Ugh talk via hotkey & button) ---
 	state.title_requested.emit()
 	for _i in range(240):
 		await process_frame
@@ -411,7 +411,7 @@ func _verify_waking_hollow_prompts() -> void:
 
 	_press(KEY_ENTER)
 	await _steps(3)
-	# Defeat Bone-Tooth -> Loot bundle parity
+	# Defeat Ash Horn -> Loot bundle parity
 	cavern.boss_defeated = true
 	cavern.loot_taken = false
 	cavern.call("_update_interior_labels")
@@ -420,30 +420,30 @@ func _verify_waking_hollow_prompts() -> void:
 	_aim(leader, controller, loot_pos + Vector3.UP * 0.8, false)
 	await _steps(4)
 	overlay.refresh_now()
-	_check(str(overlay.get_active_keycap().get("verb")) == "Loot", "Bone-Tooth's bundle lights up with 'Loot'")
+	_check(str(overlay.get_active_keycap().get("verb")) == "Loot", "Ash Horn's bundle lights up with 'Loot'")
 	_press(preferences.get_keybind("interact"))
 	await _steps(4)
-	_check(cavern.loot_taken == true, "Pressing Interact on 'Loot' collects Bone-Tooth's bundle")
+	_check(cavern.loot_taken == true, "Pressing Interact on 'Loot' collects Ash Horn's bundle")
 
-	# Captive Pen: Brok -> Talk parity in TP/FP at 90%/110% and 1280x720 / 1600x900
+	# Captive Pen: Barrius of Ugh -> Talk parity in TP/FP at 90%/110% and 1280x720 / 1600x900
 	var captive_pos: Vector3 = cavern.INTERIOR_ORIGIN + cavern.CAPTIVE_POINT
 	_place_unit(leader, captive_pos + Vector3(1.5, 0.05, 1.2))
-	await _verify_views_scales_and_resolutions("Waking Hollow (Brok)", leader, controller, overlay, captive_pos + Vector3.UP * 1.4, "Talk")
+	await _verify_views_scales_and_resolutions("Waking Hollow (Barrius of Ugh)", leader, controller, overlay, captive_pos + Vector3.UP * 1.4, "Talk")
 
-	# Follow Brok Talk by hotkey -> opens DialogueBox -> hides overlay -> Esc closes
+	# Follow Barrius of Ugh Talk by hotkey -> opens DialogueBox -> hides overlay -> Esc closes
 	_press(preferences.get_keybind("interact"))
 	await _steps(4)
-	_check(hud.dialogue() != null and hud.dialogue().visible, "Pressing Interact beside Brok opens DialogueBox")
-	_check(not overlay.is_overlay_active() and not overlay.visible, "WorldPromptsOverlay hides behind Brok's DialogueBox")
+	_check(hud.dialogue() != null and hud.dialogue().visible, "Pressing Interact beside Barrius of Ugh opens DialogueBox")
+	_check(not overlay.is_overlay_active() and not overlay.visible, "WorldPromptsOverlay hides behind Barrius of Ugh's DialogueBox")
 	_press(KEY_ESCAPE)
 	await _steps(4)
-	_check(hud.dialogue() == null or not hud.dialogue().visible, "Esc closes Brok's DialogueBox")
+	_check(hud.dialogue() == null or not hud.dialogue().visible, "Esc closes Barrius of Ugh's DialogueBox")
 
-	# Follow Brok Talk by HUD card button -> also opens DialogueBox
+	# Follow Barrius of Ugh Talk by HUD card button -> also opens DialogueBox
 	if _check(hud._tutorial_action.visible, "Objective card offers Talk to the captive button"):
 		hud._tutorial_action.pressed.emit()
 		await _steps(4)
-		_check(hud.dialogue() != null and hud.dialogue().visible, "Objective card button also opens Brok's DialogueBox")
+		_check(hud.dialogue() != null and hud.dialogue().visible, "Objective card button also opens Barrius of Ugh's DialogueBox")
 		_press(KEY_ESCAPE)
 		await _steps(4)
 

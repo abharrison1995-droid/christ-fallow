@@ -160,7 +160,7 @@ func _ready() -> void:
 	valley.tooltip_text = "Skip the opening cave and begin in the Awakening clearing."
 	footer.add_child(valley)
 	var hollow := Look.button("Awaken at the Waking Hollow", func(): _start(true), &"PrimaryButton")
-	hollow.tooltip_text = "Begin outside the Waking Hollow: enter the cave, defeat Bone-Tooth and take in your first tribesman."
+	hollow.tooltip_text = "Begin outside the Waking Hollow: enter the cave, defeat Ash Horn and take in your first tribesman."
 	footer.add_child(hollow)
 	_select_voice(_voice)
 	_press_only(_bodies, _body)

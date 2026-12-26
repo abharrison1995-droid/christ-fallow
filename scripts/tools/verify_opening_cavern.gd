@@ -8,9 +8,9 @@ const Stroke = preload("res://scripts/tools/verify_harness.gd")
 ## button and the Interact key, the cave lion by a thrown spear, shield and physical strikes, the Fallen Hunter's spear
 ## and shield, the javelin key into the hide target, both gallery hyenas, and their v5 keys on warm and cold loads.
 ## Phase 3: the den threshold checkpoint and the card's Challenge button, the den pillars against rock rays and
-## Bone-Tooth's approach, his spear-thrust tell turned by the held left arm and parried by a timed guard, the shield
+## Ash Horn's approach, his spear-thrust tell turned by the held left arm and parried by a timed guard, the shield
 ## bash breaking a held guard and missing a dodge, the low-health stagger, Return to Last Checkpoint and a felling
-## blow both resetting him, his non-lethal defeat, flee and unload with the one-time Level 2, the bone gate, his
+## blow both resetting him, his transformation and final collapse with the one-time Level 2, the bone gate, his
 ## bundle by the card's button and the Interact key, and warm F10 and cold Continue before his defeat, before the
 ## loot and after it, plus an older v5 block without loot_taken. Phase 4: F9, warm F10 and cold Continue in
 ## every room; the bound captive; the dialogue opened by the card's button and the Interact key, with the
@@ -19,7 +19,7 @@ const Stroke = preload("res://scripts/tools/verify_harness.gd")
 ## at heel and holding; the follower leaving with the chieftain; and the Phase 4 save keys. With --capture-review
 ## it also writes matched first- and third-person captures of each room for the owner playtests.
 ## Phase 6: runs the creator-to-Campfire flow across both views, alternates prompt routes in the capture run,
-## and forks a real pen save to check the refused-Brok route through founding.
+## and forks a real pen save to check the refused-Barrius of Ugh route through founding.
 
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
 const Dressing = preload("res://scripts/systems/opening_cavern_dressing.gd")
@@ -29,7 +29,7 @@ const AwakeningGuide = preload("res://scripts/core/awakening_guide.gd")
 const FeralRecruitment = preload("res://scripts/core/feral_recruitment.gd")
 const SAVE_PATH := "user://christ_fallow_save.json"
 
-## Bone-Tooth's helper reads GameState, so it loads once the autoloads exist.
+## Ash Horn's helper reads GameState, so it loads once the autoloads exist.
 var Boss
 var state: Node
 var preferences: Node
@@ -257,7 +257,12 @@ func _campaign_full_route() -> void:
 	_press(KEY_F9)
 	await _steps(3)
 	var partial := _saved_raw()
-	for field in ["spears_taken", "shield_taken", "shrine_awake"]:
+	var prior := partial.duplicate(true)
+	prior.opening_cavern.erase("ascended")
+	prior.opening_cavern.erase("rise_remaining")
+	var migrated := CampaignSave.unpack(prior)
+	_check(not migrated.is_empty() and not migrated.opening_cavern.ascended and migrated.opening_cavern.rise_remaining == 0.0, "Legacy v5 begins in the first form")
+	for field in ["spears_taken", "shield_taken", "shrine_awake", "ascended", "rise_remaining"]:
 		var broken := partial.duplicate(true)
 		broken.opening_cavern[field] = "invalid"
 		_check(CampaignSave.unpack(broken).is_empty(), "Reject malformed opening field " + field)
@@ -394,7 +399,7 @@ func _campaign_full_route() -> void:
 		"Cold Continue restores the objective card")
 	_check(_phase_two_restored(cavern), "Cold Continue keeps the gathers taken, the target struck and every defeated foe gone")
 
-	# Room 5: Bone-Tooth's den, his tells and phases, the retry checkpoint, his defeat, his bundle and the saves.
+	# Room 5: Ash Horn's den, his tells and phases, the retry checkpoint, his defeat, his bundle and the saves.
 	if not await _room_five_boss():
 		return
 	cavern = state.opening_cavern()
@@ -402,7 +407,7 @@ func _campaign_full_route() -> void:
 	controller = state.player_controller
 	hud = state.hud_controller
 	_check(await _walk_to(leader, controller, [Vector2(55, -33.5)]), "Walks back across the den")
-	await _check_route_pointer(cavern, leader, controller, Layout.ROUTE_DEN + 1, "After Bone-Tooth the ground arrow points to the bone gate and the Captive Pen")
+	await _check_route_pointer(cavern, leader, controller, Layout.ROUTE_DEN + 1, "After Ash Horn the ground arrow points to the bone gate and the Captive Pen")
 	_check(await _walk_to(leader, controller, [Vector2(53, -37.6)]), "Walks to the open bone gate")
 	await _steps(3)
 	_check(hud._tutorial_action.visible and hud._tutorial_action.text.begins_with("Go through the bone gate")
@@ -430,17 +435,17 @@ func _campaign_full_route() -> void:
 		"Climbs the Exit Slope")
 	await _capture_pair("08-exit-slope", leader, controller, Layout.ORIGIN + Layout.EXIT + Vector3(0, 1.4, -1.5))
 	var follower: Node3D = cavern.follower_unit()
-	# Brok starts from his restored Hold post. Give him time to round the corner on foot.
+	# Barrius of Ugh starts from his restored Hold post. Give him time to round the corner on foot.
 	for frame in 120:
 		if follower != null and follower.global_position.distance_to(leader.global_position) < 5.0:
 			break
 		await physics_frame
 	_check(follower != null and follower.global_position.distance_to(leader.global_position) < 5.0,
-		"On Follow, Brok climbs the Exit Slope at the chieftain's heel (gap %.2f m)" % _flat(follower, leader) if follower != null else "Brok climbs the Exit Slope")
+		"On Follow, Barrius of Ugh climbs the Exit Slope at the chieftain's heel (gap %.2f m)" % _flat(follower, leader) if follower != null else "Barrius of Ugh climbs the Exit Slope")
 	var with_follower := func() -> bool:
 		var hollow: Node = state.opening_cavern()
 		var kin: Node3D = hollow.follower_unit()
-		return hollow.tribesman_taken and hollow.command_tutorial == hollow.COMMAND_DONE and kin != null 			and hollow.is_cave_position(kin.global_position) and kin.global_position.distance_to(state.get_faction_leader(0).global_position) < 4.0
+		return hollow.tribesman_taken and hollow.command_tutorial == hollow.COMMAND_DONE and kin != null and kin.unit_name == "Barrius of Ugh" 			and hollow.is_cave_position(kin.global_position) and kin.global_position.distance_to(state.get_faction_leader(0).global_position) < 4.0
 	if not await _room_loads("the Exit Slope", with_follower):
 		return
 	cavern = state.opening_cavern()
@@ -459,7 +464,7 @@ func _campaign_full_route() -> void:
 	_check(state.get_faction_units(0).size() == units_before and follower != null and not cavern.is_cave_position(follower.global_position)
 		and follower.global_position.distance_to(leader.global_position) < 6.0 and not follower.has_meta("opening_follower")
 		and int(follower.get("squad_order")) == GameData.SquadOrder.FOLLOW,
-		"Brok comes out with the chieftain on Follow; no second follower is spawned")
+		"Barrius of Ugh comes out with the chieftain on Follow; no second follower is spawned")
 	_check(leader.global_position.distance_to(cavern.mouth_position) < 12.0, "The Exit Slope comes out beside the original mouth")
 	_check(hud._tutorial_progress.text.contains("✓ Leave the cave") and hud._tutorial_body.text.contains("Campfire anywhere"),
 		"The card ticks Leave the cave and says to found a home anywhere")
@@ -491,7 +496,7 @@ func _campaign_full_route() -> void:
 		and state.get_faction_units(0).size() == units_before and cavern.follower_unit() != null and not state.is_world_held(),
 		"Cold Continue after emergence keeps the seal, the follower and a running clock")
 	_check(AwakeningGuide.recruit_goal(state) == 2 and AwakeningGuide.follower_goal_text(state) == "Win a second follower",
-		"With Brok hired, the guide's follower step asks for a second follower")
+		"With Barrius of Ugh hired, the guide's follower step asks for a second follower")
 	await _found_campfire(true)
 
 
@@ -555,9 +560,9 @@ func _campaign_refuse_brok() -> void:
 	_press(KEY_2)
 	await _steps(3)
 	_check(cavern.refused and hud.dialogue() == null and cavern.follower_unit() == null,
-		"2 refuses the hire and leaves Brok bound")
-	_check(await _walk_to(leader, controller, [Vector2(24, -50)]), "Walks away from Brok towards the Exit Slope")
-	await _check_route_pointer(cavern, leader, controller, Layout.ROUTE_EXIT - 1, "The beacon points out after refusing Brok")
+		"2 refuses the hire and leaves Barrius of Ugh bound")
+	_check(await _walk_to(leader, controller, [Vector2(24, -50)]), "Walks away from Barrius of Ugh towards the Exit Slope")
+	await _check_route_pointer(cavern, leader, controller, Layout.ROUTE_EXIT - 1, "The beacon points out after refusing Barrius of Ugh")
 	_check(await _walk_to(leader, controller, [Vector2(23, -57), Vector2(23, -60.6)]), "Climbs the Exit Slope after the refusal")
 	_prompt(hud, false)
 	await _steps(6)
@@ -565,17 +570,17 @@ func _campaign_refuse_brok() -> void:
 	await _steps(2)
 	var remembered := false
 	for entry: Dictionary in state.world_history.entries:
-		remembered = remembered or str(entry.get("summary", "")).contains("left Brok bound")
+		remembered = remembered or str(entry.get("summary", "")).contains("left Barrius of Ugh bound")
 	_check(cavern.left_cave and cavern.refused and cavern._rubble.visible and not state.is_world_held()
 		and cavern.follower_unit() == null and state.get_faction_units(0).size() == 1 and remembered,
-		"Leaving Brok seals the cave, runs the clock, and records the choice without granting a follower")
+		"Leaving Barrius of Ugh seals the cave, runs the clock, and records the choice without granting a follower")
 	# Emergence refreshes the card immediately. The objective banner belongs
 	# to the top bar, whose 0.35 s refresh may land after the first six ticks.
 	for tick in range(ceili(Engine.physics_ticks_per_second * 0.35) + 1):
 		if hud._objective_label.text.contains("Found your own place"):
 			break
 		await physics_frame
-	_check(hud._tutorial_progress.text.contains("– Brok stayed behind")
+	_check(hud._tutorial_progress.text.contains("– Barrius of Ugh stayed behind")
 		and hud._objective_label.text.contains("Found your own place")
 		and AwakeningGuide.follower_goal_text(state) == "Win your first follower",
 		"The card closes the captive objective and the guide asks for the first valley recruit")
@@ -603,7 +608,7 @@ func _check_dressing(cavern: Node) -> void:
 	var gameplay_art := true
 	var missing_art := ""
 	for path: String in ["FallenHunter/Remains", "HunterGear/Spear", "HunterGear/Shield", "HideTarget/Frame",
-			"CaptivePost", "CaptiveStake", "Dressing/GateTusks", "BoneToothBundle/Bundle"]:
+			"CaptivePost", "CaptiveStake", "Dressing/GateTusks", "AshHornBundle/Bundle"]:
 		var node := interior.get_node_or_null(path)
 		if node == null or (not node is MeshInstance3D and node.find_children("*", "MeshInstance3D", true, false).is_empty()):
 			gameplay_art = false
@@ -866,13 +871,13 @@ func _room_four_gallery(cavern: Node, leader: CharacterBody3D, controller: Node,
 		"The spear downs both gallery hyenas; the cavern records them and they leave no harvest")
 
 
-# ---- Phase 3: Bone-Tooth ----------------------------------------------------------------------
+# ---- Phase 3: Ash Horn ----------------------------------------------------------------------
 
 ## Where the fight beats stand the chieftain: open den floor, clear of all three pillars.
 const FIGHT_STAND := Vector2(52.0, -31.0)
 
 
-## Room 5 from the den threshold through Bone-Tooth's defeat and his bundle, with the three save states.
+## Room 5 from the den threshold through Ash Horn's defeat and his bundle, with the three save states.
 ## Returns false when a cold Continue fails.
 func _room_five_boss() -> bool:
 	var cavern: Node = state.opening_cavern()
@@ -894,8 +899,8 @@ func _room_five_boss() -> bool:
 	var boss: CharacterBody3D = cavern._boss
 	_check(is_instance_valid(boss) and boss.get_parent() == cavern._interior and not state.units_container.is_ancestor_of(boss)
 		and boss.get_equipped_weapon_id() == "STONE_SPEAR" and boss.get_equipped_offhand_id() == "WOOD_SHIELD"
-		and str(boss.get("unit_name")) == "Bone-Tooth" and boss.get("_skinned_trial") != null,
-		"Bone-Tooth stands in his den on the human rig with a Stone Spear and Wood Shield, under the cavern and not the valley units")
+		and str(boss.get("unit_name")) == "Ash Horn" and boss.get("_skinned_trial") != null,
+		"Ash Horn stands in his den on the human rig with a Stone Spear and Wood Shield, under the cavern and not the valley units")
 	if not is_instance_valid(boss):
 		return true
 	_check(Boss.phase(boss) == "IDLE" and is_equal_approx(boss.hp, Boss.MAX_HP) and _boss_indexed(boss) and _boss_nodes() == 1,
@@ -903,13 +908,13 @@ func _room_five_boss() -> bool:
 	_check(await _walk_to(leader, controller, [Vector2(36, -24), Vector2(42, -25), Vector2(43.5, -25)]),
 		"Walks the Den Approach to the den threshold")
 	await _steps(4)
-	_check(cavern.checkpoint == cavern.BOSS_ROOM and _log_contains("Checkpoint: the threshold of Bone-Tooth's den")
+	_check(cavern.checkpoint == cavern.BOSS_ROOM and _log_contains("Checkpoint: the threshold of Ash Horn's den")
 		and _near(cavern._checkpoint_position() - Layout.ORIGIN, Layout.DEN_THRESHOLD, 0.2), "The den threshold sets the pre-boss checkpoint")
-	_check(Boss.phase(boss) == "IDLE" and not cavern.boss_engaged() and hud._tutorial_body.text.contains("Bone-Tooth waits")
-		and hud._tutorial_action.visible and hud._tutorial_action.text == "Challenge Bone-Tooth  %s" % interact_key
-		and (cavern._labels.get("BossMarker") as Label3D).text.contains("Bone-Tooth"),
-		"At the threshold he waits, and the card coaches the den and offers Challenge Bone-Tooth")
-	await _capture_pair("06-bone-tooth-den", leader, controller, boss.global_position + Vector3.UP * 1.2)
+	_check(Boss.phase(boss) == "IDLE" and not cavern.boss_engaged() and hud._tutorial_body.text.contains("Ash Horn waits")
+		and hud._tutorial_action.visible and hud._tutorial_action.text == "Challenge Ash Horn  %s" % interact_key
+		and (cavern._labels.get("BossMarker") as Label3D).text.contains("Ash Horn"),
+		"At the threshold he waits, and the card coaches the den and offers Challenge Ash Horn")
+	await _capture_pair("06-ash-horn-den", leader, controller, boss.global_position + Vector3.UP * 1.2)
 
 	# The den pillars block rock rays and his sight, and neither knockback nor his walk sticks on one.
 	var space: PhysicsDirectSpaceState3D = (cavern as Node3D).get_world_3d().direct_space_state
@@ -922,7 +927,7 @@ func _room_five_boss() -> bool:
 	var open_sight: bool = cavern.has_line_of_sight(boss, leader)
 	leader.global_position = threshold_at
 	state.spatial_index.update_unit(leader)
-	_check(not space.intersect_ray(ray).is_empty() and hidden and open_sight, "A den pillar blocks rock rays and Bone-Tooth's line of sight; open floor does not")
+	_check(not space.intersect_ray(ray).is_empty() and hidden and open_sight, "A den pillar blocks rock rays and Ash Horn's line of sight; open floor does not")
 	boss.global_position = Layout.ORIGIN + Vector3(49.8, 0.04, -26.0)
 	boss.set("_knockback_vel", Vector3(12.0, 0.0, 0.0))
 	var pillar: Vector2 = Layout.DEN_PILLARS[0]
@@ -949,7 +954,7 @@ func _room_five_boss() -> bool:
 	await _steps(3)
 	_check(cavern.boss_engaged() and _log_contains("levels the spear") and hud._tutorial_body.text.contains("[%s]" % preferences.keybind_text("arm_left"))
 		and hud._tutorial_body.text.contains("shield bash") and not (cavern._labels.get("BossMarker") as Label3D).visible,
-		"Challenge Bone-Tooth wakes him, and the card coaches guard, parry, the bash dodge and the punish")
+		"Challenge Ash Horn wakes him, and the card coaches guard, parry, the bash dodge and the punish")
 	_check(_near(leader.global_position, threshold_at, 0.3), "Challenging him leaves the chieftain at the threshold")
 
 	# The spear thrust: a drawn-back tell, then a guarded hit and a punishable recovery.
@@ -975,7 +980,7 @@ func _room_five_boss() -> bool:
 			break
 	_check(parried["result"] in ["PARRY", "DEFLECT"] and parried["lost"] <= 0.0 and parried["recover"] > Boss.THRUST_RECOVER,
 		"In first person a guard raised as the spear strikes parries it (%s), costing nothing and opening a %.2fs recovery" % [parried["result"], parried["recover"]])
-	_check(_log_contains("Parried! Bone-Tooth reels"), "The first parry tells the player to strike")
+	_check(_log_contains("Parried! Ash Horn reels"), "The first parry tells the player to strike")
 	controller.set_first_person(false)
 
 	# The shield bash: a crouched coil, then a lunge behind the shield that breaks a held guard.
@@ -989,7 +994,7 @@ func _room_five_boss() -> bool:
 	_check(dodged["result"] == "WHIFF" and dodged["lost"] <= 0.0 and dodged["recover"] > Boss.BASH_RECOVER and _log_contains("meets only air"),
 		"In first person a dash aside on the tell makes the bash whiff into a long recovery")
 	controller.set_first_person(false)
-	_check(_boss_nodes() == 1 and Boss.in_den(boss.global_position), "Every beat keeps one Bone-Tooth inside his den")
+	_check(_boss_nodes() == 1 and Boss.in_den(boss.global_position), "Every beat keeps one Ash Horn inside his den")
 
 	# Below a third of his health he staggers once, long and clearly, and strikes land through it.
 	boss.hp = Boss.MAX_HP * Boss.STAGGER_RATIO + 4.0
@@ -1000,14 +1005,19 @@ func _room_five_boss() -> bool:
 			staggered = true
 			break
 	var data: Dictionary = Boss.state_of(boss)
-	_check(staggered and data["enraged"] == true and float(boss._stun_remaining) > 1.0 and _log_contains("Bone-Tooth staggers, gasping"),
+	_check(staggered and data["enraged"] == true and float(boss._stun_remaining) > 1.0 and _log_contains("Ash Horn staggers, gasping"),
 		"Below a third of his health he staggers, stunned, and the log says to press the attack")
-	await _capture_pair("06b-bone-tooth-staggered", leader, controller, boss.global_position + Vector3.UP * 1.1)
+	await _capture_pair("06b-ash-horn-staggered", leader, controller, boss.global_position + Vector3.UP * 1.1)
+	var masked := boss.get_node("AshHornBody")
+	for side in [".L", ".R"]:
+		var wrist: Vector3 = masked._joint(masked.rig, masked.rig.find_bone("Hand" + side))
+		var grip: Vector3 = masked._joint(masked.source, masked.source.find_bone("Hand" + side))
+		_check(wrist.distance_to(grip) < 0.03, "Masked wrist follows the combat grip " + side)
 	var reeling_hp: float = boss.hp
 	await _strike_boss(leader, controller, boss)
 	_check(boss.hp < reeling_hp and Boss.next_attack(data) in Boss.ENRAGED_PATTERN, "A strike lands while he reels, and he comes out of it with the quicker pattern")
 
-	# Return to Last Checkpoint puts the chieftain at the threshold and Bone-Tooth back at full health, waiting.
+	# Return to Last Checkpoint puts the chieftain at the threshold and Ash Horn back at full health, waiting.
 	hud._overlays.toggle_pause()
 	await _steps(2)
 	var back_button: Button = hud._overlays._pause_checkpoint
@@ -1017,32 +1027,32 @@ func _room_five_boss() -> bool:
 	var retried: CharacterBody3D = cavern._boss
 	_check(not is_instance_valid(boss) and is_instance_valid(retried) and is_equal_approx(retried.hp, Boss.MAX_HP) and Boss.phase(retried) == "IDLE"
 		and not cavern.boss_engaged() and _boss_indexed(retried) and _boss_nodes() == 1,
-		"Return to Last Checkpoint resets Bone-Tooth to full health and waiting, with no duplicate")
+		"Return to Last Checkpoint resets Ash Horn to full health and waiting, with no duplicate")
 	_check(_near(leader.global_position - Layout.ORIGIN, Layout.DEN_THRESHOLD, 0.8) and leader.is_on_floor() and not state.is_paused,
 		"...and resumes the chieftain at the den threshold")
 	boss = retried
-	_check(hud._tutorial_action.text.begins_with("Challenge Bone-Tooth"), "The threshold offers the challenge again")
+	_check(hud._tutorial_action.text.begins_with("Challenge Ash Horn"), "The threshold offers the challenge again")
 	_press(preferences.get_keybind("interact"))
 	await _steps(3)
 	_check(cavern.boss_engaged(), "The Interact key challenges him from the threshold")
 
-	# A thrust that would fell the chieftain wakes him at the threshold instead, with Bone-Tooth reset.
+	# A thrust that would fell the chieftain wakes him at the threshold instead, with Ash Horn reset.
 	boss.hp = 70.0
 	var felled: Dictionary = await _boss_attack(cavern, boss, leader, controller, "THRUST", 1.7, "none", 6.0)
 	retried = cavern._boss
 	_check(felled["reset"] == true and is_instance_valid(retried) and retried != boss and is_equal_approx(retried.hp, Boss.MAX_HP)
-		and Boss.phase(retried) == "IDLE" and _boss_nodes() == 1, "A felling blow resets Bone-Tooth to full health and waiting")
+		and Boss.phase(retried) == "IDLE" and _boss_nodes() == 1, "A felling blow resets Ash Horn to full health and waiting")
 	_check(leader.get("is_dead") != true and is_equal_approx(leader.hp, leader.max_hp) and _near(leader.global_position - Layout.ORIGIN, Layout.DEN_THRESHOLD, 0.8)
 		and _log_contains("knocks you senseless") and leader.is_on_floor(), "...and the chieftain comes to at the den threshold, healed")
 	boss = retried
 
-	# State a: before his defeat. Warm F10 and cold Continue bring back one fresh, waiting Bone-Tooth.
+	# State a: before his defeat. Warm F10 and cold Continue bring back one fresh, waiting Ash Horn.
 	_press(KEY_F9)
 	await _steps(2)
-	_export_kit_save("03-bone-tooth-den")
+	_export_kit_save("03-ash-horn-den")
 	var block: Dictionary = _saved_block()
 	_check(block.get("boss_defeated") == false and block.get("loot_taken") == false and int(block.get("checkpoint", 0)) == cavern.BOSS_ROOM
-		and not _saved_units_hold_boss(), "F9 before his defeat writes him undefeated, the bundle untaken and the den checkpoint, and no Bone-Tooth unit")
+		and not _saved_units_hold_boss(), "F9 before his defeat writes him undefeated, the bundle untaken and the den checkpoint, and no Ash Horn unit")
 	Boss.engage(cavern, boss)
 	boss.hp = 90.0
 	_press(KEY_F10)
@@ -1052,8 +1062,8 @@ func _room_five_boss() -> bool:
 	boss = cavern._boss
 	_check(is_instance_valid(boss) and Boss.phase(boss) == "IDLE" and is_equal_approx(boss.hp, Boss.MAX_HP) and not cavern.boss_engaged()
 		and _boss_nodes() == 1 and _boss_indexed(boss) and _near(leader.global_position - Layout.ORIGIN, Layout.DEN_THRESHOLD, 1.0),
-		"Warm F10 before his defeat brings back one fresh, waiting Bone-Tooth and the chieftain at the threshold")
-	if not await _cold_continue("before Bone-Tooth's defeat"):
+		"Warm F10 before his defeat brings back one fresh, waiting Ash Horn and the chieftain at the threshold")
+	if not await _cold_continue("before Ash Horn's defeat"):
 		return false
 	cavern = state.opening_cavern()
 	leader = state.get_faction_leader(0)
@@ -1063,11 +1073,11 @@ func _room_five_boss() -> bool:
 	_check(is_instance_valid(boss) and Boss.phase(boss) == "IDLE" and is_equal_approx(boss.hp, Boss.MAX_HP) and _boss_nodes() == 1
 		and _boss_indexed(boss) and not cavern.boss_defeated and cavern.checkpoint == cavern.BOSS_ROOM
 		and _near(leader.global_position - Layout.ORIGIN, Layout.DEN_THRESHOLD, 1.0),
-		"Cold Continue before his defeat brings back one waiting Bone-Tooth and the den checkpoint")
+		"Cold Continue before his defeat brings back one waiting Ash Horn and the den checkpoint")
 	if not is_instance_valid(boss):
 		return true
 
-	# His defeat: downed, never killed; the one-time Level 2, the bone gate and his bundle; then he flees.
+	# Only the second defeat grants Level 2, the gate and the bundle.
 	Boss.engage(cavern, boss)
 	var resources: Dictionary = state.factions[0]["resources"]
 	var food := float(resources.get("food", 0.0))
@@ -1075,55 +1085,124 @@ func _room_five_boss() -> bool:
 	var level_ups := _log_count("LEVEL UP!")
 	boss.hp = 10.0
 	Boss.state_of(boss)["staggered"] = true
+	if not out_dir.is_empty():
+		await _combat_stand(leader, controller, FIGHT_STAND, Vector3.RIGHT)
+		_place_boss(boss, FIGHT_STAND + Vector2(4.7, 0.0), leader)
+		await _capture_pair("06a-mask", leader, controller, boss.global_position + Vector3.UP * 1.35)
+	var body := boss.get_node("AshHornBody")
+	_check(body.rig.get_bone_count() == 17 and body.limbs.size() == 8, "Ash Horn drives both arms and legs on the supplied rig")
+	for strike in 24:
+		await _strike_boss(leader, controller, boss)
+		if Boss.phase(boss) == "RISING":
+			break
+	_check(Boss.phase(boss) == "RISING" and not cavern.boss_defeated and not _boss_indexed(boss)
+		and cavern._gate.visible and not cavern._loot.visible and PerkSystem.get_level(state.factions[0]) == 1,
+		"First defeat keeps the gate, level and bundle locked")
+	boss.take_damage(500.0, leader, 0)
+	_check(not cavern.boss_defeated and Boss.phase(boss) == "RISING", "Follow-through cannot skip the transformation")
+	var fell_at: Vector3 = boss.global_position
+	if not out_dir.is_empty():
+		await _combat_stand(leader, controller, FIGHT_STAND - Vector2(4.2, 0), Vector3.RIGHT)
+	var rising := func() -> bool:
+		var room: Node = state.opening_cavern()
+		return Boss.phase(room._boss) == "RISING" and room._boss.global_position.distance_to(fell_at) < 0.05 and not room.boss_defeated and room._gate.visible and _boss_nodes() == 1
+	if not await _room_loads("the transformation", rising):
+		return false
+	cavern = state.opening_cavern()
+	leader = state.get_faction_leader(0)
+	controller = state.player_controller
+	hud = state.hud_controller
+	boss = cavern._boss
+	_check(is_instance_valid(boss), "The same encounter survives Continue")
+	if not is_instance_valid(boss):
+		return false
+	var pending := _saved_raw()
+	for value in [-0.1, 2.5, INF]:
+		var invalid := pending.duplicate(true)
+		invalid.opening_cavern.rise_remaining = value
+		_check(CampaignSave.unpack(invalid).is_empty(), "Reject invalid transformation duration " + str(value))
+	for point in [[0, 0, 0], [1, 2], ["x", 2, 3]]:
+		var invalid := pending.duplicate(true)
+		invalid.opening_cavern.rise_at = point
+		_check(CampaignSave.unpack(invalid).is_empty(), "Reject invalid transformation location " + str(point))
+	await _steps(56)
+	await _capture_pair("06d-rising", leader, controller, boss.global_position + Vector3.UP * 1.2)
+	await _steps(100)
+	body = boss.get_node("AshHornBody")
+	_check(cavern.ascended and body.beast and body.rig.get_bone_count() == 34 and _boss_indexed(boss)
+		and boss.unit_name == "Ash Horn Ascendant" and boss.hp == Boss.BEAST_HP and not cavern.boss_defeated,
+		"The winged Ascendant rises with a fresh health pool and one spatial registration")
+	if not cavern.ascended:
+		return false
+	await _capture_pair("06e-ascendant", leader, controller, boss.global_position + Vector3.UP * 1.3)
+	boss.hp = 112.0
+	var winged := func() -> bool:
+		var room: Node = state.opening_cavern()
+		return room.ascended and _boss_nodes() == 1 and is_instance_valid(room._boss) and room._boss.hp == 112.0 and room._gate.visible
+	if not await _room_loads("the Ascendant fight", winged):
+		return false
+	cavern = state.opening_cavern()
+	leader = state.get_faction_leader(0)
+	controller = state.player_controller
+	hud = state.hud_controller
+	boss = cavern._boss
+	resources = state.factions[0].resources
+	_check(cavern.return_to_checkpoint() and cavern.ascended and cavern._boss.hp == Boss.BEAST_HP,
+		"Retry keeps the second form without granting victory")
+	boss = cavern._boss
+	await _combat_stand(leader, controller, FIGHT_STAND, Vector3.RIGHT)
+	_place_boss(boss, FIGHT_STAND + Vector2(2.7, 0.0), leader)
+	var moves := load("res://scripts/core/boss_mechanics.gd")
+	var warning := false
+	var recovery := false
+	for frame in 380:
+		await physics_frame
+		var attack: Dictionary = moves.state(boss)
+		warning = warning or (attack.mode == "windup" and moves.active_tell(boss) != "")
+		if attack.mode == "recover":
+			recovery = true
+			break
+	_check(warning and recovery, "The beast telegraphs and recovers from a committed attack")
+	boss.hp = 10.0
 	var downed := false
 	for swing in 24:
 		await _strike_boss(leader, controller, boss)
-		if Boss.phase(boss) in ["DOWNED", "FLEE"]:
+		if Boss.phase(boss) == "DOWNED":
 			downed = true
 			break
 	_check(downed and boss.get("is_dead") != true and is_equal_approx(boss.hp, 1.0) and not _boss_indexed(boss) and boss.collision_layer == 0,
-		"Struck down, Bone-Tooth is subdued, not killed, and leaves the spatial index")
+		"The Ascendant leaves the spatial index on the killing blow")
 	var xp_after_down: float = PerkSystem.get_xp(state.factions[0])
 	_check(cavern.boss_defeated and level_before == 1 and PerkSystem.get_level(state.factions[0]) == 2 and _log_count("LEVEL UP!") == level_ups + 1
 		and _log_contains("reached Level 2"), "His defeat reaches Tribal Level 2 once, with the level-up toast")
 	_check(not (cavern._gate as Node3D).visible and (cavern._labels.get("GateMarker") as Label3D).text.contains("open")
 		and _log_contains("The bone gate swings open"), "The bone gate swings open")
 	_check((cavern._loot as Node3D).visible and (cavern._labels.get("LootMarker") as Label3D).text.contains(interact_key)
-		and hud._tutorial_progress.text.contains("✓ Defeat Bone-Tooth"), "His bundle appears by the den fire and the card ticks Defeat Bone-Tooth")
-	var crack := Layout.ORIGIN + Layout.DEN_CRACK
-	var start_gap := _flat_points(boss.global_position, crack)
-	var fled := false
-	var closest := start_gap
-	for frame in 900:
-		await physics_frame
-		if not is_instance_valid(boss) or not boss.is_inside_tree():
-			break
-		fled = fled or Boss.phase(boss) == "FLEE"
-		closest = minf(closest, _flat_points(boss.global_position, crack))
-	await _steps(2)
-	_check(fled and closest < start_gap and cavern._boss == null and _boss_nodes() == 0 and _log_contains("squeezes through a crack"),
-		"He flees to the crack in the den wall and unloads")
+		and hud._tutorial_progress.text.contains("✓ Defeat Ash Horn"), "His bundle appears by the den fire and the card ticks Defeat Ash Horn")
+	await _steps(110)
+	_check(cavern._boss == null and _boss_nodes() == 0 and _log_contains("shrine’s hold breaks"),
+		"The Ascendant collapses and leaves one clear passage")
 	_check(is_equal_approx(float(state.factions[0]["resources"].get("food", 0.0)), food) and is_equal_approx(PerkSystem.get_xp(state.factions[0]), xp_after_down)
-		and _log_count("LEVEL UP!") == level_ups + 1 and not _log_contains("Slain Bone-Tooth"), "He leaves no corpse, food or hunt XP")
+		and _log_count("LEVEL UP!") == level_ups + 1 and not _log_contains("Slain Ash Horn"), "He leaves no corpse, food or hunt XP")
 	_check(hud._tutorial_body.text.contains("bundle"), "The card points to his bundle")
 
 	# State b: defeated, bundle waiting.
-	_check(await _walk_to(leader, controller, [Vector2(57.0, -31.8)]), "Walks to Bone-Tooth's bundle")
+	_check(await _walk_to(leader, controller, [Vector2(57.0, -31.8)]), "Walks to Ash Horn's bundle")
 	await _steps(3)
-	_check(hud._tutorial_action.visible and hud._tutorial_action.text == "Take Bone-Tooth's bundle  %s" % interact_key,
-		"Beside the bundle the card offers Take Bone-Tooth's bundle")
-	await _capture_pair("06c-bone-tooth-bundle", leader, controller, Layout.ORIGIN + Layout.LOOT_POINT + Vector3.UP * 0.3)
+	_check(hud._tutorial_action.visible and hud._tutorial_action.text == "Take Ash Horn's bundle  %s" % interact_key,
+		"Beside the bundle the card offers Take Ash Horn's bundle")
+	await _capture_pair("06c-ash-horn-bundle", leader, controller, Layout.ORIGIN + Layout.LOOT_POINT + Vector3.UP * 0.3)
 	_press(KEY_F9)
 	await _steps(2)
-	_export_kit_save("04-bone-tooth-defeated")
+	_export_kit_save("04-ash-horn-defeated")
 	block = _saved_block()
 	_check(block.get("boss_defeated") == true and block.get("loot_taken") == false and not _saved_units_hold_boss(),
-		"F9 after his defeat writes him defeated and the bundle untaken, and no Bone-Tooth unit")
+		"F9 after his defeat writes him defeated and the bundle untaken, and no Ash Horn unit")
 	_press(KEY_F10)
 	await _steps(8)
 	cavern = state.opening_cavern()
 	_check(_defeated_restored(cavern, false) and _log_count("LEVEL UP!") == level_ups + 1, "Warm F10 after his defeat keeps him gone, the gate open, Level 2 once and the bundle waiting")
-	if not await _cold_continue("after Bone-Tooth's defeat"):
+	if not await _cold_continue("after Ash Horn's defeat"):
 		return false
 	cavern = state.opening_cavern()
 	leader = state.get_faction_leader(0)
@@ -1139,7 +1218,7 @@ func _room_five_boss() -> bool:
 	_prompt(hud, true)
 	await _steps(3)
 	_check(cavern.loot_taken and is_equal_approx(float(resources["food"]), food + 5.0) and is_equal_approx(float(resources.get("hide", 0.0)), hides + 1.0)
-		and not (cavern._loot as Node3D).visible and _log_contains("You take Bone-Tooth's bundle"), "The card's button takes his bundle: +5 Food and a hide")
+		and not (cavern._loot as Node3D).visible and _log_contains("You take Ash Horn's bundle"), "The card's button takes his bundle: +5 Food and a hide")
 	_press(preferences.get_keybind("interact"))
 	await _steps(3)
 	_check(is_equal_approx(float(resources["food"]), food + 5.0) and is_equal_approx(float(resources.get("hide", 0.0)), hides + 1.0),
@@ -1163,14 +1242,14 @@ func _room_five_boss() -> bool:
 	# State c: after the loot.
 	_press(KEY_F9)
 	await _steps(2)
-	_export_kit_save("05-bone-tooth-looted")
+	_export_kit_save("05-ash-horn-looted")
 	_check(_saved_block().get("loot_taken") == true and not _saved_units_hold_boss(), "F9 after the loot writes the bundle taken")
 	_press(KEY_F10)
 	await _steps(8)
 	cavern = state.opening_cavern()
 	_check(_defeated_restored(cavern, true) and is_equal_approx(float(state.factions[0]["resources"]["food"]), food + 5.0),
 		"Warm F10 after the loot keeps the bundle taken with no second helping")
-	if not await _cold_continue("after Bone-Tooth's bundle"):
+	if not await _cold_continue("after Ash Horn's bundle"):
 		return false
 	cavern = state.opening_cavern()
 	_check(_defeated_restored(cavern, true) and is_equal_approx(float(state.factions[0]["resources"]["food"]), food + 5.0)
@@ -1179,7 +1258,7 @@ func _room_five_boss() -> bool:
 	return true
 
 
-## Starts one of Bone-Tooth's attacks with the chieftain set up in front of him and follows it into his
+## Starts one of Ash Horn's attacks with the chieftain set up in front of him and follows it into his
 ## recovery. mode: "guard" holds the held left arm throughout; "parry:N" raises it N frames into the strike;
 ## "dodge" dashes aside near the end of the tell; "none" leaves the chieftain open.
 func _boss_attack(cavern: Node, boss: CharacterBody3D, leader: CharacterBody3D, controller: Node, attack: String, distance: float,
@@ -1251,7 +1330,7 @@ func _pin_guard(leader: CharacterBody3D, combat: RefCounted, foe: Node3D) -> voi
 		state.player_controller.cam_yaw = rad_to_deg(atan2(-toward.x, -toward.z))
 
 
-## Swings at Bone-Tooth a step in front of the chieftain. With watch_guard he may raise his shield, and the
+## Swings at Ash Horn a step in front of the chieftain. With watch_guard he may raise his shield, and the
 ## result is whether he did; otherwise his guard is held off and the result is whether the strike landed.
 func _strike_boss(leader: CharacterBody3D, controller: Node, boss: CharacterBody3D, watch_guard: bool = false) -> bool:
 	var combat: RefCounted = controller._chieftain_combat
@@ -1332,7 +1411,7 @@ func _boss_indexed(boss: Node) -> bool:
 		and state.spatial_index.query_units_in_radius(boss.global_position, 1.0).has(boss)
 
 
-## Live Bone-Tooth nodes anywhere in the tree.
+## Live Ash Horn nodes anywhere in the tree.
 func _boss_nodes() -> int:
 	var count := 0
 	for node: Node in root.find_children("*", "CharacterBody3D", true, false):
@@ -1342,10 +1421,10 @@ func _boss_nodes() -> int:
 
 
 func _saved_units_hold_boss() -> bool:
-	return JSON.stringify(_saved_raw().get("units", [])).contains("Bone-Tooth")
+	return JSON.stringify(_saved_raw().get("units", [])).contains("Ash Horn")
 
 
-## After his defeat: no Bone-Tooth, the gate open, Level 2 and his bundle waiting or taken.
+## After his defeat: no Ash Horn, the gate open, Level 2 and his bundle waiting or taken.
 func _defeated_restored(cavern: Node, taken: bool) -> bool:
 	return (cavern.is_active() and cavern.boss_defeated and cavern.loot_taken == taken and cavern._boss == null and _boss_nodes() == 0
 		and not (cavern._gate as Node3D).visible and (cavern._loot as Node3D).visible != taken
@@ -1550,10 +1629,10 @@ func _campaign_skip_inside() -> void:
 		"Skip grants the spear, shield, Tribal Level 2 and the first follower")
 	_check(state.ammo.spears == 4, "Skip after taking only the shield supplies one bundle")
 	var granted: Node3D = cavern.follower_unit()
-	_check(granted != null and str(granted.get("unit_name")) == "Brok" and int(granted.get("role")) == GameData.Role.WARRIOR
+	_check(granted != null and str(granted.get("unit_name")) == "Barrius of Ugh" and int(granted.get("role")) == GameData.Role.WARRIOR
 		and cavern.tribesman_taken and cavern.command_tutorial == cavern.COMMAND_DONE and state.tutorial_ordered
 		and not cavern.is_cave_position(granted.global_position),
-		"Skip's follower is Brok, a warrior outside, with the command tutorial's flag set")
+		"Skip's follower is Barrius of Ugh, a warrior outside, with the command tutorial's flag set")
 	_check(state.tutorial_skipped and not hud._tutorial_panel.visible and not state.is_world_held(), "Skip hides the guide and releases the clock")
 	var clock: float = state.time_of_day
 	await _steps(90)
@@ -1606,7 +1685,7 @@ func _check_save_rules() -> void:
 	var phase_two: Dictionary = CampaignSave._unpack_opening_cavern({"state": "pending", "mouth_position": [1, 2, 3], "boss_defeated": true,
 		"gathered": ["deadwood"], "target_struck": true})
 	_check(legacy["loot_taken"] == false and phase_two["loot_taken"] == false and phase_two["boss_defeated"] == true and phase_two["target_struck"] == true,
-		"An older v5 block without loot_taken loads unchanged, leaving a defeated Bone-Tooth's bundle waiting")
+		"An older v5 block without loot_taken loads unchanged, leaving a defeated Ash Horn's bundle waiting")
 	var looted: Dictionary = CampaignSave._unpack_opening_cavern({"state": "pending", "boss_defeated": true, "loot_taken": true})
 	var odd: Dictionary = CampaignSave._unpack_opening_cavern({"state": "pending", "boss_defeated": true, "loot_taken": "yes"})
 	_check(looted["loot_taken"] == true and odd["loot_taken"] == false, "loot_taken reads true only as a true bool")
@@ -1635,15 +1714,15 @@ func _captive_pen() -> bool:
 	var interact: String = preferences.keybind_text("interact")
 	await _steps(3)
 	var captive: Node3D = cavern._captive
-	_check(is_instance_valid(captive) and captive.has_meta("opening_captive") and str(captive.get("unit_name")) == "Brok"
+	_check(is_instance_valid(captive) and captive.has_meta("opening_captive") and str(captive.get("unit_name")) == "Barrius of Ugh"
 		and int(captive.get("faction_id")) == -1 and int(captive.get("lineage")) == GameData.Lineage.CRAG_BORN
 		and captive.get_parent() == cavern._interior and not state.get_faction_units(-1, false).has(captive)
 		and (cavern._interior.get_node("CaptiveStake") as Node3D).visible,
-		"Brok, Bone-Tooth's captive, is tied to a stake in the pen on the shared rig, out of every valley unit query")
+		"Barrius of Ugh, Ash Horn's captive, is tied to a stake in the pen on the shared rig, out of every valley unit query")
 	_check(hud._tutorial_action.visible and hud._tutorial_action.text.begins_with("Talk to the captive")
 		and hud._tutorial_body.text.contains("[%s] to talk" % interact)
 		and (cavern._labels.get("CaptiveMarker") as Label3D).text.contains("[%s] talk" % interact),
-		"Beside Brok the card and his label offer Talk to the captive with the live Interact key")
+		"Beside Barrius of Ugh the card and his label offer Talk to the captive with the live Interact key")
 	var bound := func() -> bool:
 		var hollow: Node = state.opening_cavern()
 		return not hollow.tribesman_taken and not hollow.refused and is_instance_valid(hollow._captive) and hollow.follower_unit() == null
@@ -1663,31 +1742,32 @@ func _captive_pen() -> bool:
 	_prompt(hud, true)
 	await _steps(3)
 	var box: Control = hud.dialogue()
-	_check(box != null and box.title_label.text == "The Captive Pen" and box.line_label.text.contains("predicament")
+	_check(box != null and box.title_label.text == "The Captive Pen" and box.line_label.text.contains("deep forces") and box.line_label.text.contains("haven’t eaten")
 		and (box.find_child("Portrait", true, false) as TextureRect).texture != null and hud.blocks_world_input(),
-		"The card's button opens the dialogue: Brok's portrait, name and voiced line, with world input blocked")
-	_check(cavern.voice_log == ["chieftain:B", "captive:0.50"],
-		"The Chieftain's chosen voice speaks first and Brok answers after the 0.5 s beat")
+		"The card's button opens the dialogue: Barrius of Ugh's portrait, name and plea, with world input blocked")
+	await _dialogue_shot("07a-barrius")
+	_check(cavern.voice_log == ["chieftain:B", "captive:text"],
+		"The Chieftain's chosen voice speaks first and Barrius of Ugh answers in text")
 	await _steps(34)
-	_check(sound.get_cue_play_count("waking_hollow_brok_plea") == plea_before + 1,
-		"Brok's voiced plea plays through the unit voice pool")
+	_check(sound.get_cue_play_count("waking_hollow_brok_plea") == plea_before,
+		"The previous captive recording stays silent")
 	var join: Button = box.reply_buttons[0] if box != null else null
 	var reason: Label = box.find_child("Reason1", true, false) if box != null else null
-	_check(join != null and join.disabled and join.text.contains("Join me (3 Food)") and reason != null and reason.text.contains("bundle")
-		and box.reply_buttons[1].text.contains("Leave them for the velociraptors"),
-		"Join me shows its 3 Food cost and is disabled until Bone-Tooth's bundle is taken, saying why")
+	_check(join != null and join.disabled and join.text.contains("Free him and share food (3 Food)") and reason != null and reason.text.contains("bundle")
+		and box.reply_buttons[1].text.contains("Leave him for now"),
+		"Join me shows its 3 Food cost and is disabled until Ash Horn's bundle is taken, saying why")
 	_press(KEY_1)
 	await _steps(2)
 	_check(hud.dialogue() == box and not cavern.tribesman_taken, "The 1 key does nothing on a disabled Join me")
 	_press(KEY_ESCAPE)
 	await _steps(3)
 	_check(hud.dialogue() == null and cavern.refused and not cavern.tribesman_taken and is_instance_valid(cavern._captive)
-		and not state.is_paused and not hud._overlays.is_pause_visible() and _log_contains("You leave Brok bound"),
-		"Esc picks Leave them for the velociraptors: Brok stays bound and the pause menu stays shut")
+		and not state.is_paused and not hud._overlays.is_pause_visible() and _log_contains("You leave Barrius of Ugh bound"),
+		"Esc picks Leave him for now: Barrius of Ugh stays bound and the pause menu stays shut")
 	cavern.loot_taken = true
 	leader.voice_id = ""
 	await _steps(3)
-	_check(hud._tutorial_body.text.contains("You left Brok bound") and hud._tutorial_action.text.begins_with("Talk to the captive"),
+	_check(hud._tutorial_body.text.contains("You left Barrius of Ugh bound") and hud._tutorial_action.text.begins_with("Talk to the captive"),
 		"After a refusal the card says he can be asked again")
 	var left_bound := func() -> bool:
 		var hollow: Node = state.opening_cavern()
@@ -1708,12 +1788,12 @@ func _captive_pen() -> bool:
 	reason = box.find_child("Reason1", true, false) if box != null else null
 	_check(box != null and box.reply_buttons[0].disabled and reason != null and reason.text.contains("You hold 1"),
 		"The Interact key opens the dialogue; with 1 Food Join me is disabled and says so")
-	_check(cavern.voice_log.slice(-2) == ["chieftain:silent", "captive:0.00"],
-		"A Chieftain without a chosen voice stays quiet and Brok answers at once")
+	_check(cavern.voice_log.slice(-2) == ["chieftain:silent", "captive:text"],
+		"A Chieftain without a chosen voice stays quiet and Barrius of Ugh answers at once")
 	if box != null:
 		_click_button(box.reply_buttons[1])
 	await _steps(3)
-	_check(hud.dialogue() == null and cavern.refused and not cavern.tribesman_taken, "Clicking Leave them for the velociraptors closes the dialogue")
+	_check(hud.dialogue() == null and cavern.refused and not cavern.tribesman_taken, "Clicking Leave him for now closes the dialogue")
 
 	# With the Food the 1 key hires him.
 	resources[food_key] = food
@@ -1729,25 +1809,34 @@ func _captive_pen() -> bool:
 		_press(KEY_1)
 	await _steps(4)
 	var follower: Node3D = cavern.follower_unit()
+	box = hud.dialogue()
+	_check(is_instance_valid(box) and box.line_label.text.contains("Find a place you trust"), "After eating, Barrius proposes a settlement")
+	await _dialogue_shot("07b-promise")
+	_press(KEY_1)
+	await _steps(3)
 	_check(hud.dialogue() == null and cavern.tribesman_taken and not cavern.refused and follower != null
 		and is_equal_approx(float(resources[food_key]), food - 3.0) and state.get_faction_units(0).size() == units_before + 1,
-		"Join me spends 3 Food and recruits Brok via %s" % _input_route(use_buttons))
-	_check(follower != null and str(follower.get("unit_name")) == "Brok" and int(follower.get("role")) == GameData.Role.WARRIOR
+		"Join me spends 3 Food and recruits Barrius of Ugh via %s" % _input_route(use_buttons))
+	_check(follower != null and str(follower.get("unit_name")) == "Barrius of Ugh" and int(follower.get("role")) == GameData.Role.WARRIOR
 		and cavern.captive_unit_id == int(follower.get("unit_id"))
 		and int(follower.get("squad_order")) == GameData.SquadOrder.HOLD and follower.has_meta("opening_follower")
 		and not is_instance_valid(cavern._captive) and not (cavern._interior.get_node("CaptiveStake") as Node3D).visible,
-		"The bound captive becomes Brok the warrior, standing where he was tied, the stake bare")
-	_check(hud._tutorial_progress.text.contains("✓ Take in a tribesman") and cavern.command_tutorial == cavern.COMMAND_FOLLOW
+		"The bound captive becomes Barrius of Ugh the warrior, standing where he was tied, the stake bare")
+	_check(hud._tutorial_progress.text.contains("✓ Free Barrius of Ugh") and cavern.command_tutorial == cavern.COMMAND_FOLLOW
 		and hud._tutorial_body.text.contains("[%s] then [1]" % preferences.keybind_text("orders")),
-		"The card ticks Take in a tribesman and the command tutorial asks for Follow with the live keys")
+		"The card ticks Free Barrius of Ugh and the command tutorial asks for Follow with the live keys")
 	var chronicle_ok := false
 	for entry: Dictionary in state.world_history.entries:
-		chronicle_ok = chronicle_ok or str(entry.get("summary", "")).contains("Brok, Bone-Tooth's captive, joined")
+		chronicle_ok = chronicle_ok or str(entry.get("summary", "")).contains("Barrius of Ugh, Ash Horn's captive, joined")
 	_check(chronicle_ok and AwakeningGuide.recruit_count(state) == 1, "The Chronicle records the hire and the tribe counts one follower")
+	follower.unit_name = "Renamed"
+	cavern._restore_follower(leader)
+	_check(follower.unit_name == "Renamed", "Keep a player-assigned companion name")
+	follower.unit_name = "Brok"
 	var mid_lesson := func() -> bool:
 		var hollow: Node = state.opening_cavern()
 		var kin: Node3D = hollow.follower_unit()
-		return hollow.tribesman_taken and hollow.command_tutorial == hollow.COMMAND_FOLLOW and kin != null 			and kin.has_meta("opening_follower") and kin.global_position.distance_to(state.get_faction_leader(0).global_position) < 4.0 			and is_equal_approx(float(state.factions[0]["resources"]["food"]), food - 3.0)
+		return hollow.tribesman_taken and hollow.command_tutorial == hollow.COMMAND_FOLLOW and kin != null and kin.unit_name == "Barrius of Ugh" 			and kin.has_meta("opening_follower") and kin.global_position.distance_to(state.get_faction_leader(0).global_position) < 4.0 			and is_equal_approx(float(state.factions[0]["resources"]["food"]), food - 3.0)
 	if not await _room_loads("the Captive Pen mid-lesson", mid_lesson):
 		return false
 	cavern = state.opening_cavern()
@@ -1771,7 +1860,7 @@ func _captive_pen() -> bool:
 		"Follow moves the card on to Hold via %s" % _input_route(not use_buttons))
 	_check(await _walk_to(leader, controller, [Vector2(31, -45.5), Vector2(35, -45.5)]), "Walks across the Captive Pen")
 	await _steps(90)
-	_check(follower.global_position.distance_to(leader.global_position) < 3.6 and leader.is_on_floor(), "On Follow, Brok walks at the chieftain's heel")
+	_check(follower.global_position.distance_to(leader.global_position) < 3.6 and leader.is_on_floor(), "On Follow, Barrius of Ugh walks at the chieftain's heel")
 
 	# Hold by [G] then [2]: he stays put while the chieftain walks away.
 	_press(preferences.get_keybind("orders"))
@@ -1786,16 +1875,16 @@ func _captive_pen() -> bool:
 	_check(cavern.command_tutorial == cavern.COMMAND_DONE and int(follower.get("squad_order")) == GameData.SquadOrder.HOLD
 		and state.tutorial_ordered and _log_contains("holds his ground") and _log_contains("Not every tribesman is this desperate"),
 		"Hold finishes the lesson with the order flag and the note on wary ferals via %s" % _input_route(use_buttons))
-	_check(await _walk_to(leader, controller, [Vector2(30, -50)]), "Walks away from Brok")
+	_check(await _walk_to(leader, controller, [Vector2(30, -50)]), "Walks away from Barrius of Ugh")
 	await _steps(60)
 	_check(follower.global_position.distance_to(held_at) < 0.3 and follower.global_position.distance_to(leader.global_position) > 4.5,
-		"On Hold, Brok stays put as the chieftain walks away")
+		"On Hold, Barrius of Ugh stays put as the chieftain walks away")
 	var lesson_done := func() -> bool:
 		var hollow: Node = state.opening_cavern()
 		var kin: Node3D = hollow.follower_unit()
-		return hollow.command_tutorial == hollow.COMMAND_DONE and state.tutorial_ordered and kin != null \
+		return hollow.command_tutorial == hollow.COMMAND_DONE and state.tutorial_ordered and kin != null and kin.unit_name == "Barrius of Ugh" \
 			and int(kin.get("squad_order")) == GameData.SquadOrder.HOLD and kin.global_position.distance_to(held_at) < 0.3
-	if not await _room_loads("the Captive Pen with Brok holding at his post", lesson_done):
+	if not await _room_loads("the Captive Pen with Barrius of Ugh holding at his post", lesson_done):
 		return false
 	cavern = state.opening_cavern()
 	controller = state.player_controller
@@ -1806,7 +1895,7 @@ func _captive_pen() -> bool:
 	_press(KEY_1)
 	await _steps(3)
 	_check(int(cavern.follower_unit().get("squad_order")) == GameData.SquadOrder.FOLLOW
-		and hud._tutorial_body.text.contains("Exit Slope"), "[G] then [1] calls Brok to heel, and the card points to the Exit Slope")
+		and hud._tutorial_body.text.contains("Exit Slope"), "[G] then [1] calls Barrius of Ugh to heel, and the card points to the Exit Slope")
 	return true
 
 
@@ -1926,6 +2015,12 @@ func _side_of_gate(local: Vector3) -> float:
 	var p := Vector2(local.x, local.z)
 	var side := (b - a).cross(p - a)
 	return side * signf((b - a).cross(den - a)) * -1.0
+
+
+func _dialogue_shot(label: String) -> void:
+	if not out_dir.is_empty():
+		await RenderingServer.frame_post_draw
+		_check(root.get_texture().get_image().save_png(out_dir.path_join(label + ".png")) == OK, "Capture " + label)
 
 
 func _capture_pair(label: String, leader: CharacterBody3D, controller: Node, look_at: Vector3) -> void:

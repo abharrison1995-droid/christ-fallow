@@ -66,7 +66,7 @@ static func spawn(host: Node3D, foe_id: String, index: int) -> CharacterBody3D:
 	actor.set("_projectile_hit_height", float(actor.get("_projectile_hit_height")) * size)
 	actor.rotation.y = PI
 	actor.set_meta("cave_actor_id", foe_id)
-	# Tutorial foes leave no Food, hide or hunt XP: Bone-Tooth's loot pays for the captive in Phase 4.
+	# Tutorial foes leave no Food, hide or hunt XP: Ash Horn's loot pays for the captive in Phase 4.
 	actor.set_meta("opening_foe", true)
 	# The two gallery hyenas open a beat apart, so the first lesson in guarding two foes is readable.
 	actor.set_meta("cave_attack_cd", 1.2 + 0.9 * float(index))

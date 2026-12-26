@@ -61,23 +61,15 @@ Choose **Awaken at the Waking Hollow**. For [P5](reviews/P5_WAKING_HOLLOW.md), t
 
 **Look for:** the gathering, combat and weapon lessons landing in order; the floating Interact keycap and nameplates readable in the dark; the cave dressing in both views, each room telling itself apart from the last ([Job 14 review](reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)), through the den and pen too.
 
-### 3. Bone-Tooth
+### 3. Ash Horn and the Ascendant
 
-**Covers:** Job 4 (Owner playtest B), Job 15a boss bar and phases on Bone-Tooth, Job 15b roll and jumps in a boss fight.
-
-Fight him at least three times: once guarding and parrying, once rolling, once with jump and air attacks. Follow the [Job 4 review](reviews/JOB_4_BONE_TOOTH_REVIEW.md).
-
-**Look for:** readable windups, fair damage, the top-of-screen boss bar and its phase notches, his phase changes, the defeat, gate and loot flow.
+Activate the painted shrine. Try parrying the spear, dodging the bash and using the pillars for space. Can you see the mask fall and the wings open in both views? Save during the change and Continue. Check that the gate stays shut until the second defeat. Can you read the leap, charge and ground warnings and tell when to counter? Check camera clearance, wing clipping, damage, and the single Level 2 reward. [P6 review](reviews/P6_ASH_HORN.md)
 
 ### 4. New Game to the Campfire (Owner playtest C)
 
-**Covers:** Job 7 (cavern Phase 4), Job 15 (cavern Phase 6 sign-off), the §5 captive voice clip.
+Follow the cave lessons and defeat both forms. Collect the bundle, refuse Barrius of Ugh, return and share three Food. Read his account and his suggestion after eating. Check the portrait, nameplate, roster, Inspector, Follow and Hold. Try both cameras with **Z**. Save in the pen and make sure he follows you outside. Use **B** and choose your own Campfire site. Reload and leave without him to check the alternate guidance.
 
-Start at **New Game → Create Your Chieftain → Awaken at the Waking Hollow**. Go through the room lessons and defeat Bone-Tooth. Talk to Brok, refuse him, come back, hire him, try **Follow** and **Hold**, climb out with him, and light a Campfire in the valley. Try both views with **Z**, and save and load in two rooms on the way. From a pen save, also climb out without Brok and check the Campfire and first-recruit guidance. [Job 15 review](reviews/JOB_15_CAVERN_PHASE_6_REVIEW.md)
-
-**Look for:** the Chieftain's chosen voice with Brok's spoken reply a beat later, the command tutorial, Level 2, Brok beside you at emergence, and the valley music and Campfire prompt. Confirm whether the provisional Brok take suits the character or needs a new performance.
-
-**Extended (solo V1 roadmap, 12 Dec):** after the Campfire, recruit your **first valley follower**. Then save with **F9**, quit to the title, choose **Continue**, and load once more with **F10**. Check that Brok, the new recruit, the Campfire and the guide step all come back as you left them. [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md#4--opening-cavern-campaign-ui-and-saves) automated this route on Windows (293 opening cavern checks, 410 save checks). This session judges how it feels.
+**Extended (solo V1 roadmap, 12 Dec):** after the Campfire, recruit your **first valley follower**. Then save with **F9**, quit to the title, choose **Continue**, and load once more with **F10**. Check that Barrius, the new recruit, the Campfire and the guide step all come back as you left them. [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md#4--opening-cavern-campaign-ui-and-saves) automated this route on Windows (293 opening cavern checks, 410 save checks). This session judges how it feels.
 
 ### 5. Gathering in the valley
 

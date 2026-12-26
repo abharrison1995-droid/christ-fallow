@@ -6,6 +6,8 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 
 Choose **Awaken at the Waking Hollow**. Press **E** at the mouth and read the controls. Near the low passage, take the spears and shield separately with **E** or the guide button. The four spears include the one in hand. Crouch beneath the lip, raise the shield as the lion coils and counter after the pounce. Follow the red coals to the painted shrine. Approach and interact when ready to fight.
 
+Defeat the masked Ash Horn and keep your distance while he transforms. Dodge the marked ground and counter as the Ascendant recovers. Take the bundle and offer **3 Food** to Barrius of Ugh beyond the gate. You can return to him until you leave.
+
 After leaving, the menu guide pauses play. Use **B** to build your first Campfire wherever you choose. The lessons show your current shortcuts. **Enter**, **Escape** or **Continue** resumes play.
 
 ## How to Open & Play

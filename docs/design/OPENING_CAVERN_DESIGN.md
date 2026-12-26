@@ -1,5 +1,7 @@
 # Opening tutorial cavern — design
 
+> **26 December implementation.** [P6](../reviews/P6_ASH_HORN.md) replaces the guardian with Ash Horn and his winged Ascendant form. Only the second defeat opens the pen. Barrius of Ugh accepts three Food and proposes finding a home.
+
 > **25 December implementation.** [P5](../reviews/P5_WAKING_HOLLOW.md) moves the cache before the crawl, replaces the whelp with a cave lion and requires deliberate shrine activation. The two paused lessons frame the route. The old room order below remains a reference for legacy saves.
 
 > **24 December revision.** [Demonic infestation](DEMONIC_INFESTATION.md) and [the new opening sequence](../reviews/OWNER_PLAYTEST_01.md) supersede the boss and companion direction below. Keep this design as the delivered baseline for migration and regression checks.

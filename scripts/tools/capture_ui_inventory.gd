@@ -193,7 +193,7 @@ func _capture_a7(hud: Node, fighter: Node) -> void:
 	pc._dash_cd = 0.9
 	pc._bow_drawing = true
 	fighter.bow_draw_ratio = 0.62
-	hud._boss_bar.present("Bone-Tooth", 2, 0.48, "Spear throw")
+	hud._boss_bar.present("Ash Horn", 2, 0.48, "Spear throw")
 	hud._align_upper_hud()
 	await frames(4)
 	check(hud._roll_tick.share > 0.5 and hud._roll_tick.share < 0.6 and hud._roll_tick.modulate.a == 1.0,

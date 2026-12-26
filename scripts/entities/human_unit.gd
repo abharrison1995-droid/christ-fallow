@@ -1298,6 +1298,8 @@ func is_dodge_evading() -> bool:
 func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: Dictionary = {},
 		impact_direction: Vector3 = Vector3.ZERO, hit_zone: GameData.HitZone = GameData.HitZone.TORSO,
 		hit: Dictionary = {}) -> void:
+	if has_meta("opening_boss") and get_meta("opening_boss").phase in ["RISING", "DOWNED"]:
+		return
 	if is_dead or not ArenaRules.allows_attack(attacker, self) or (is_child and not cave_kin_id.is_empty()):
 		return
 	if is_wounded:
@@ -1440,7 +1442,7 @@ func take_damage(amount: float, attacker: Node, attacker_faction: int, weapon: D
 			# Bout resolution removes the double on the next tick without a corpse.
 			hp = 0.0
 			return
-		# Bone-Tooth is downed (O17 subdue) and flees; he never dies or leaves a corpse, loot or XP.
+		# The cavern owns both stages and the single victory.
 		if has_meta("opening_boss"):
 			hp = 1.0
 			var cavern: Node = GameState.opening_cavern()
@@ -1932,7 +1934,7 @@ func _physics_process(delta: float) -> void:
 			if cave.is_active():
 				cave.process_cave_kin(self, delta)
 			return
-	# Bone-Tooth lives under the Waking Hollow's interior, which runs his frames (OpeningCavernBoss).
+	# Ash Horn lives under the Waking Hollow's interior, which runs his frames (OpeningCavernBoss).
 	if has_meta("opening_boss"):
 		var cavern: Node = GameState.opening_cavern()
 		if cavern != null and cavern.is_active():

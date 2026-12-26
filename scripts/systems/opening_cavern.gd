@@ -4,8 +4,8 @@ extends Node3D
 ## until the chieftain leaves through the Exit Slope; a rockfall then seals the cavern.
 ## The ember camp teaches gathering and shield use before a cave lion. The old waking_whelp ID
 ## stays in saves. A sound and a trail of coals lead to the shrine that releases the den guardian.
-## Phase 3 puts Bone-Tooth in Room 5 (OpeningCavernBoss) with a pre-boss checkpoint at the den threshold,
-## his flee beat, the bone gate and his loot bundle. Phase 4 binds his captive in the Captive Pen
+## Phase 3 puts Ash Horn in Room 5 (OpeningCavernBoss) with a pre-boss checkpoint at the den threshold,
+## his transformation, the bone gate and his loot bundle. Phase 4 binds his captive in the Captive Pen
 ## (OpeningCavernCaptive): a voiced dialogue hires him for 3 Food once the bundle is taken, and the command
 ## tutorial teaches Follow and Hold before the Exit Slope. The follower crosses every transition with the chieftain.
 
@@ -63,14 +63,14 @@ const GATHER_ORDER := ["cave_forage", "flint_nodule", "deadwood"]
 ## The hide target in the Fallen Hunter's chamber, faced toward his remains, for the javelin lesson.
 const TARGET_POINT := Vector3(13.0, 0.0, 1.5)
 const TARGET_META := "waking_hide_target"
-## Bone-Tooth's loot bundle (Room 5): the Food that pays for the captive in Phase 4, and a hide.
+## Ash Horn's loot bundle (Room 5): the Food that pays for the captive in Phase 4, and a hide.
 const LOOT := {"food": 5.0, "hide": 1.0}
 const LOOT_REACH := 2.6
 const GATE_REACH := 2.8
 const BOSS_CHALLENGE_REACH := 3.5
-## Layout.ROOMS index of Bone-Tooth's Den, whose checkpoint is the den threshold.
+## Layout.ROOMS index of Ash Horn's Den, whose checkpoint is the den threshold.
 const BOSS_ROOM := 4
-## "Join me" costs the existing food offering, paid once Bone-Tooth's bundle is in hand (§5).
+## "Join me" costs the existing food offering, paid once Ash Horn's bundle is in hand (§5).
 const JOIN_COST := 3.0
 ## The command tutorial (§6): nothing before the hire, then Follow, then Hold, then done.
 const COMMAND_NONE := 0
@@ -80,8 +80,8 @@ const COMMAND_DONE := 3
 const DESPERATE_NOTE := "Not every tribesman is this desperate. Roaming ferals in the valley are wary. Most take several Food offerings before they trust you, or you can subdue them and win them over at a Shaman Shack."
 const OBJECTIVE_TEXT := [
 	"Enter the cave",
-	"Defeat Bone-Tooth, the Alpha of the Hollow",
-	"Take in a tribesman",
+	"Defeat Ash Horn Ascendant",
+	"Free Barrius of Ugh",
 	"Leave the cave",
 	"Found your own place, wherever you wish",
 ]
@@ -97,6 +97,7 @@ var shield_taken := false
 var shrine_awake := false
 var _coal_trail: Node3D
 var _seal_paint: MeshInstance3D
+var ascended := false
 var boss_defeated := false
 var tribesman_taken := false
 var left_cave := false
@@ -105,7 +106,7 @@ var checkpoint := 0
 var gathered: Dictionary = {}
 var defeated: Dictionary = {}
 var target_struck := false
-## Phase 3: Bone-Tooth's bundle, taken once; optional in the v5 block.
+## Phase 3: Ash Horn's bundle, taken once; optional in the v5 block.
 var loot_taken := false
 ## Phase 4, optional in the v5 block: the hired follower's unit id (0 before the hire), a refused dialogue
 ## (the captive can still be asked again before the exit) and the command tutorial's progress.
@@ -123,7 +124,7 @@ var _rubble: Node3D
 var _prompt: Label3D
 var _gate: Node3D
 var _cache_standin: Node3D
-## Bone-Tooth while he lives in the den; null once he has fled or the interior is retired.
+## Ash Horn while he lives in the den; null after the final collapse or the interior is retired.
 var _boss: CharacterBody3D
 var _loot: Node3D
 ## The bound captive while he waits in the pen; null once hired or with the interior retired.
@@ -182,7 +183,7 @@ func _process(delta: float) -> void:
 				if passed_lion and not shrine_awake:
 					_signal_shrine(leader.global_position)
 				if room == BOSS_ROOM and not boss_defeated:
-					GameState.push_log("Checkpoint: the threshold of Bone-Tooth's den. If he bests you, you will come to here.", "info")
+					GameState.push_log("Checkpoint: the threshold of Ash Horn's den. If he bests you, you will come to here.", "info")
 			var from_entry := Vector2(local.x - Layout.ENTRY.x, local.z - Layout.ENTRY.z).length()
 			if from_entry > ENTRY_PROMPT_ARM:
 				_entry_prompt_armed = true
@@ -233,14 +234,14 @@ func objective_rows() -> Array[Dictionary]:
 			steps.append({"text": "Investigate the sound", "done": checkpoint >= BOSS_ROOM or shrine_awake})
 			steps.append({"text": "Activate the shrine", "done": shrine_awake})
 			if shrine_awake:
-				steps.append({"text": "Defeat Bone-Tooth", "done": false})
+				steps.append({"text": "Defeat " + (Boss.ASCENDANT if ascended else Boss.DISPLAY_NAME), "done": false})
 		return steps
 	var done := [entered, boss_defeated, tribesman_taken, left_cave, founded]
 	var rows: Array[Dictionary] = []
 	for i in OBJECTIVE_TEXT.size():
 		rows.append({"text": OBJECTIVE_TEXT[i], "done": bool(done[i])})
 	if (refused or left_cave) and not tribesman_taken:
-		rows[2] = {"text": "Brok stayed behind" if left_cave else "Brok remains bound", "done": false, "bypassed": true}
+		rows[2] = {"text": "Barrius of Ugh stayed behind" if left_cave else "Barrius of Ugh remains bound", "done": false, "bypassed": true}
 	return rows
 
 
@@ -259,12 +260,12 @@ func current_hint() -> String:
 		var room_hint := _room_hint(interact)
 		if not room_hint.is_empty():
 			return room_hint
-		return "Follow the glow through the Hollow to Bone-Tooth's den, past the low lip ([%s] crouch)." % Preferences.keybind_text("crouch")
+		return "Follow the glow through the Hollow to Ash Horn's den, past the low lip ([%s] crouch)." % Preferences.keybind_text("crouch")
 	if refused:
 		return "You left %s bound. Press [%s] beside him to talk again, or climb the Exit Slope and press [%s] to leave without him." % [
 			Captive.DISPLAY_NAME, interact, interact]
 	if not loot_taken:
-		return "Bone-Tooth's bundle lies by the den fire: press [%s] beside it, or the button below. The bone gate stands open beyond." % interact
+		return "Ash Horn's bundle lies by the den fire: press [%s] beside it, or the button below. The bone gate stands open beyond." % interact
 	if not tribesman_taken:
 		return "The bone gate is open. Go through to the Captive Pen, find the captive and press [%s] to talk." % interact
 	if not lesson.is_empty():
@@ -317,15 +318,19 @@ func _room_hint(interact: String) -> String:
 	if room == 3 and not gallery_cleared():
 		return "Two hyenas at once! Keep both in front of you, steer your shield with LMB or [%s] to block their snaps and strike as they recover. The captive waits beyond the chasm." % guard
 	if room == BOSS_ROOM and not boss_defeated:
+		if Boss.phase(_boss) == "RISING":
+			return "The mask is splitting. Back away and watch the wings."
+		if ascended:
+			return "Ash Horn Ascendant! Get clear of the marked ground. Roll [%s] past the charge and strike as he recovers." % Preferences.keybind_text("roll")
 		if not boss_engaged():
-			return "The sound comes from the shrine at the threshold. Press [%s] to awaken it." % interact if not shrine_awake else "Bone-Tooth waits beyond the shrine. Press [%s] to challenge him again." % interact
-		return "Bone-Tooth! Move your shield across his thrust with LMB or [%s], or raise it just as he strikes to parry. Step aside or roll ([%s]) from his shield bash. Strike while he recovers." % [guard, Preferences.keybind_text("roll")]
+			return "The sound comes from the shrine at the threshold. Press [%s] to awaken it." % interact if not shrine_awake else "Ash Horn waits beyond the shrine. Press [%s] to challenge him again." % interact
+		return "Ash Horn! Move your shield across his thrust with LMB or [%s], or raise it just as he strikes to parry. Step aside or roll ([%s]) from his shield bash. Strike while he recovers." % [guard, Preferences.keybind_text("roll")]
 	if _trail_lit():
 		return "A deep rumble shakes the stone. Follow the red coals past the hide target to the shrine."
 	return ""
 
 
-## True once Bone-Tooth has noticed the chieftain or been challenged, until he is reset.
+## True once Ash Horn has noticed the chieftain or been challenged, until he is reset.
 func boss_engaged() -> bool:
 	return is_instance_valid(_boss) and Boss.state_of(_boss).get("engaged") == true
 
@@ -366,9 +371,9 @@ func context_action() -> String:
 		"shield":
 			return "Take the wood shield"
 		"boss":
-			return "Challenge Bone-Tooth" if shrine_awake else "Activate the shrine"
+			return "Challenge " + (Boss.ASCENDANT if ascended else Boss.DISPLAY_NAME) if shrine_awake else "Activate the shrine"
 		"loot":
-			return "Take Bone-Tooth's bundle"
+			return "Take Ash Horn's bundle"
 		"gate":
 			return "Go through the bone gate"
 		"captive":
@@ -459,7 +464,7 @@ func return_to_checkpoint() -> bool:
 	if not active or not is_instance_valid(leader):
 		return false
 	_teleport(leader, _checkpoint_position(), GameState.player_controller, _checkpoint_yaw())
-	# An undefeated Bone-Tooth is back at full health by his fires, waiting, for a clean retry.
+	# An undefeated Ash Horn is back at full health by his fires, waiting, for a clean retry.
 	if not boss_defeated:
 		_reset_boss()
 	GameState.push_log("Back at the last checkpoint: %s." % str(Layout.ROOMS[clampi(checkpoint, 0, Layout.ROOMS.size() - 1)][0]), "info")
@@ -467,7 +472,7 @@ func return_to_checkpoint() -> bool:
 	return true
 
 
-## Bone-Tooth's blow would have felled the chieftain: come to at the den threshold, healed, and face him anew.
+## Ash Horn's blow would have felled the chieftain: come to at the den threshold, healed, and face him anew.
 func on_chieftain_bested() -> void:
 	var leader: CharacterBody3D = GameState.get_faction_leader(0) as CharacterBody3D
 	if not active or not is_instance_valid(leader):
@@ -484,7 +489,7 @@ func on_chieftain_bested() -> void:
 	_teleport(leader, _checkpoint_position(), controller, _checkpoint_yaw())
 	_reset_boss()
 	_play_sfx("cave_rockfall_c", leader.global_position, 0.0, -10.0)
-	GameState.push_log("Bone-Tooth's blow knocks you senseless. You come to at the den threshold, and he waits by his fires again.", "warning")
+	GameState.push_log("Ash Horn's blow knocks you senseless. You come to at the den threshold, and he waits by his fires again.", "warning")
 	_refresh_hud()
 
 
@@ -567,7 +572,7 @@ func get_active_interact_target(leader: Node3D, _controller: Node) -> Dictionary
 			return {"id": "cavern:boss", "position": _local(SHRINE + Vector3.UP * 1.85),
 				"verb": "Challenge" if shrine_awake else "Activate shrine", "kind": "cavern_boss"}
 		"loot":
-			return {"id": "cavern:loot", "target": null, "position": _local(Layout.LOOT_POINT + Vector3.UP * 1.45), "verb": "Loot", "label": "Bone-Tooth's Bundle", "kind": "cavern_loot"}
+			return {"id": "cavern:loot", "target": null, "position": _local(Layout.LOOT_POINT + Vector3.UP * 1.45), "verb": "Loot", "label": "Ash Horn's Bundle", "kind": "cavern_loot"}
 		"gate":
 			return {"id": "cavern:gate", "target": null, "position": _local(Vector3(53.0, 2.5, -40.0)), "verb": "Pass", "label": "Bone Gate", "kind": "cavern_gate"}
 		"captive":
@@ -611,14 +616,14 @@ func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
 			"title": "Ash shrine", "subtitle": "Dormant" if cache_taken else "Find the hunter’s gear first",
 			"tier": "landmark", "color": Color("ffac76"), "max_dist": 14.0, "interactable": cache_taken, "approach_dist": 6.0})
 	if not boss_defeated and is_instance_valid(_boss):
-		var b_pos: Vector3 = (_boss as Node3D).global_position + Vector3.UP * 2.85
-		out.append({"id": "cavern:boss_lbl", "interact_id": "cavern:boss", "position": b_pos, "title": "Bone-Tooth", "subtitle": "Alpha of the Hollow", "tier": "boss", "color": Color(0.96, 0.56, 0.42), "max_dist": 26.0, "interactable": not boss_engaged(), "approach_dist": BOSS_CHALLENGE_REACH + 4.5})
+		var b_pos: Vector3 = (_boss as Node3D).global_position + Vector3.UP * (3.55 if ascended else 2.85)
+		out.append({"id": "cavern:boss_lbl", "interact_id": "cavern:boss", "position": b_pos, "title": _boss.unit_name, "subtitle": "The mask breaks" if Boss.phase(_boss) == "RISING" else ("Winged demon" if ascended else "Keeper of the shrine"), "tier": "boss", "color": Color(0.96, 0.56, 0.42), "max_dist": 26.0, "interactable": not boss_engaged(), "approach_dist": BOSS_CHALLENGE_REACH + 4.5})
 	if boss_defeated and not loot_taken:
-		out.append({"id": "cavern:loot_lbl", "interact_id": "cavern:loot", "position": _local(Layout.LOOT_POINT + Vector3.UP * 1.25), "title": "Bone-Tooth's Bundle", "subtitle": "5 Food · Hide", "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 12.0, "interactable": true, "approach_dist": 7.5})
+		out.append({"id": "cavern:loot_lbl", "interact_id": "cavern:loot", "position": _local(Layout.LOOT_POINT + Vector3.UP * 1.25), "title": "Ash Horn's Bundle", "subtitle": "5 Food · Hide", "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 12.0, "interactable": true, "approach_dist": 7.5})
 	if not tribesman_taken:
 		var c_title := "%s, a captive" % Captive.DISPLAY_NAME if boss_defeated else "A captive behind the bone fence"
 		out.append({"id": "cavern:captive_lbl", "interact_id": "cavern:captive", "position": _local(CAPTIVE_POINT + Vector3.UP * 2.25), "title": c_title, "subtitle": "", "tier": "leader", "color": Color(1.0, 0.93, 0.48), "max_dist": 20.0, "interactable": boss_defeated, "approach_dist": INTERACT_REACH + 4.5})
-	out.append({"id": "cavern:gate_lbl", "interact_id": "cavern:gate", "position": _local(Vector3(53.0, 2.8, -40.0)), "title": "Bone Gate", "subtitle": "Open" if boss_defeated else "Opens when Bone-Tooth falls", "tier": "landmark", "color": Color("b6dbbf") if boss_defeated else Color("e1b598"), "max_dist": 14.0, "interactable": boss_defeated, "approach_dist": GATE_REACH + 4.0})
+	out.append({"id": "cavern:gate_lbl", "interact_id": "cavern:gate", "position": _local(Vector3(53.0, 2.8, -40.0)), "title": "Bone Gate", "subtitle": "Open" if boss_defeated else "Opens when Ash Horn falls", "tier": "landmark", "color": Color("b6dbbf") if boss_defeated else Color("e1b598"), "max_dist": 14.0, "interactable": boss_defeated, "approach_dist": GATE_REACH + 4.0})
 	return out
 
 
@@ -814,9 +819,11 @@ func ground_aim_point(origin: Vector3, direction: Vector3) -> Vector3:
 func serialize() -> Dictionary:
 	if state.is_empty():
 		return {}
-	return {
+	var block := {
 		"state": state,
 		"active": active,
+		"ascended": ascended,
+		"rise_remaining": float(Boss.state_of(_boss).timer) if Boss.phase(_boss) == "RISING" else 0.0,
 		"boss_hp": float(_boss.hp) if is_instance_valid(_boss) and not boss_defeated else Boss.MAX_HP,
 		"entered": entered,
 		"cache_taken": cache_taken,
@@ -837,6 +844,9 @@ func serialize() -> Dictionary:
 		"mouth_position": CampaignSave.pack_position(mouth_position),
 		"mouth_yaw": snappedf(mouth_yaw, 0.0001),
 	}
+	if block.rise_remaining > 0.0:
+		block["rise_at"] = CampaignSave.pack_position(_boss.global_position)
+	return block
 
 
 ## CampaignSave has already validated the block. A missing block leaves the opening off; a pending
@@ -860,6 +870,7 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 	cache_taken = spears_taken and shield_taken
 	shrine_awake = saved.get("shrine_awake") == true or saved.get("boss_defeated") == true
 	boss_defeated = saved.get("boss_defeated") == true
+	ascended = saved.get("ascended") == true
 	tribesman_taken = saved.get("tribesman_taken") == true
 	left_cave = saved.get("left_cave") == true
 	checkpoint = clampi(int(saved.get("checkpoint", 0)), 0, Layout.ROOMS.size() - 1)
@@ -871,7 +882,7 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		if Foes.is_foe(str(foe_id)):
 			defeated[str(foe_id)] = true
 	target_struck = saved.get("target_struck") == true
-	# Phase 3's key is optional too: an older v5 block leaves a defeated Bone-Tooth's bundle waiting.
+	# Phase 3's key is optional too: an older v5 block leaves a defeated Ash Horn's bundle waiting.
 	loot_taken = saved.get("loot_taken") == true
 	# Phase 4's keys are optional: an older block has no follower id, no refusal and no tutorial to run.
 	captive_unit_id = maxi(0, int(saved.get("captive_unit_id", 0))) if tribesman_taken else 0
@@ -895,7 +906,13 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		if is_instance_valid(_boss):
 			_boss.hp = minf(float(saved.get("boss_hp", Boss.MAX_HP)), _boss.max_hp)
 			_boss._update_hp_bar()
-			Boss.restore_hp_phase(_boss)
+			var remaining := float(saved.get("rise_remaining", 0.0))
+			if remaining > 0.0:
+				_boss.global_position = saved.get("rise_at", Boss.home())
+				Boss._face(_boss, leader.global_position)
+				Boss.start_rise(self, _boss, Boss.RISE_SECONDS - remaining)
+			else:
+				Boss.restore_hp_phase(_boss)
 		active = true
 		entered = true
 		_set_cave_mode(true)
@@ -917,6 +934,7 @@ func reset() -> void:
 	spears_taken = false
 	shield_taken = false
 	shrine_awake = false
+	ascended = false
 	boss_defeated = false
 	tribesman_taken = false
 	left_cave = false
@@ -1099,7 +1117,7 @@ func on_wildlife_defeated(actor_id: String) -> void:
 		if checkpoint < 2 and not shrine_awake:
 			_signal_shrine(_local(Layout.NOOK))
 	elif gallery_cleared():
-		GameState.push_log("The Trial Gallery falls quiet. Bone-Tooth's den lies east.", "success")
+		GameState.push_log("The Trial Gallery falls quiet. Ash Horn's den lies east.", "success")
 	else:
 		GameState.push_log("One hyena down. Keep your guard toward the other.", "info")
 	_refresh_hud()
@@ -1141,30 +1159,31 @@ func on_projectile_rock(rock: Dictionary, proj_type: String, shooter: Node) -> v
 		GameState.push_log("The pebble thuds off the hide. Find the spears beside the low passage and try again.", "info")
 
 
-## Called by HumanUnit for Bone-Tooth while the interior is active.
+## Called by HumanUnit for Ash Horn while the interior is active.
 func process_cave_boss(unit: Node, delta: float) -> void:
 	Boss.tick(self, unit, delta)
 
 
-## HumanUnit's lethal blow on Bone-Tooth lands here instead: he is downed (O17 subdue), never killed.
+## HumanUnit's lethal blow on Ash Horn lands here instead: he is downed (O17 subdue), never killed.
 ## The one-time milestone reaches Tribal Level 2, the bone gate opens and his bundle waits in the den.
 func on_boss_downed(unit: Node) -> void:
-	if not Boss.is_boss(unit) or Boss.phase(unit) in ["DOWNED", "FLEE"]:
+	if unit != _boss or boss_defeated or not Boss.is_boss(unit) or Boss.phase(unit) in ["DOWNED", "RISING"]:
+		return
+	if not ascended:
+		Boss.start_rise(self, unit)
 		return
 	Boss.down(self, unit)
-	if boss_defeated:
-		return
 	boss_defeated = true
 	_grant_level_two()
 	_open_gate()
 	if is_instance_valid(_loot):
 		_loot.visible = not loot_taken
 	_play_sfx("cave_rockfall_c", _local(_gate_center() + Vector3.UP), 0.0, -6.0)
-	GameState.push_log("Bone-Tooth drops to one knee, beaten. The bone gate swings open.", "success")
+	GameState.push_log("Ash Horn Ascendant falls. The shrine’s hold breaks. The bone gate swings open.", "success")
 	_refresh_hud()
 
 
-## Bone-Tooth has fled through the den crack and unloaded.
+## The Ascendant has collapsed and unloaded.
 func _boss_gone() -> void:
 	_boss = null
 	_refresh_hud()
@@ -1173,10 +1192,10 @@ func _boss_gone() -> void:
 func _spawn_boss() -> void:
 	if not shrine_awake or boss_defeated or not is_instance_valid(_interior) or is_instance_valid(_boss):
 		return
-	_boss = Boss.spawn(_interior)
+	_boss = Boss.spawn(_interior, ascended)
 
 
-## Unloads Bone-Tooth and, while he is undefeated, puts him back at home at full health, not engaged.
+## Unloads Ash Horn and, while he is undefeated, puts him back at home at full health, not engaged.
 func _reset_boss() -> void:
 	if is_instance_valid(_boss):
 		Boss.unload(_boss)
@@ -1189,12 +1208,16 @@ func _take_loot(leader: Node3D) -> bool:
 		return false
 	loot_taken = true
 	for resource: String in LOOT:
-		GameState.chieftain_inventory.receive(GameState, leader, resource, float(LOOT[resource]), "LOOT")
+		# Barrius eats from the same tribal food pool the offer debits.
+		if resource == "food":
+			GameState.add_resource(0, resource, float(LOOT[resource]), "LOOT")
+		else:
+			GameState.chieftain_inventory.receive(GameState, leader, resource, float(LOOT[resource]), "LOOT")
 	if is_instance_valid(_loot):
 		_loot.hide()
 	CombatVFX.spawn_damage_popup(leader, "+%d Food  +%d Hide" % [roundi(float(LOOT["food"])), roundi(float(LOOT["hide"]))], Color(0.62, 0.86, 0.48), 1.0)
 	_play_sfx("ui_click", leader.global_position, 0.05, -4.0)
-	GameState.push_log("You take Bone-Tooth's bundle: %d Food and a hide. The bone gate stands open; the captive waits beyond." % roundi(float(LOOT["food"])), "success")
+	GameState.push_log("You take Ash Horn's bundle: %d Food and a hide. The bone gate stands open; the captive waits beyond." % roundi(float(LOOT["food"])), "success")
 	_refresh_hud()
 	return true
 
@@ -1207,8 +1230,8 @@ func open_captive_dialogue(leader: Node3D) -> bool:
 		return false
 	var delay := ChieftainProfile.chieftain_speaks(leader)
 	voice_log.append("chieftain:%s" % str(leader.get("voice_id")) if delay > 0.0 else "chieftain:silent")
-	ChieftainProfile.reply(_captive, delay, "waking_hollow_brok_plea")
-	voice_log.append("captive:%.2f" % delay)
+	# The former recording has different dialogue. Keep the new lines in text.
+	voice_log.append("captive:text")
 	Captive._face(_captive, leader.global_position)
 	var hud: Node = GameState.hud_controller
 	if not is_instance_valid(hud) or not hud.has_method("open_dialogue"):
@@ -1216,12 +1239,13 @@ func open_captive_dialogue(leader: Node3D) -> bool:
 		return true
 	hud.open_dialogue({
 		"title": "The Captive Pen",
+		"bounds": Vector2(810, 510),
 		"speaker": _captive,
-		"name": "%s · Bone-Tooth's captive" % Captive.DISPLAY_NAME,
+		"name": "%s · Ash Horn's captive" % Captive.DISPLAY_NAME,
 		"line": Captive.PLEA,
 		"replies": [
-			{"text": "Join me (%d Food)" % roundi(JOIN_COST), "action": hire_captive, "disabled_reason": join_refusal()},
-			{"text": "Leave them for the velociraptors", "action": refuse_captive},
+			{"text": "Free him and share food (%d Food)" % roundi(JOIN_COST), "action": hire_captive, "disabled_reason": join_refusal()},
+			{"text": "Leave him for now", "action": refuse_captive},
 		],
 	})
 	return true
@@ -1232,7 +1256,7 @@ func join_refusal() -> String:
 	if tribesman_taken:
 		return "He is already yours."
 	if not loot_taken:
-		return "Needs %d Food. Bone-Tooth's bundle by the den fire holds some." % roundi(JOIN_COST)
+		return "Needs %d Food. Ash Horn's bundle by the den fire holds some." % roundi(JOIN_COST)
 	if not GameState.can_afford(0, {"food": JOIN_COST}):
 		return "Needs %d Food. You hold %d." % [roundi(JOIN_COST), floori(_food_held())]
 	return ""
@@ -1264,13 +1288,18 @@ func hire_captive() -> bool:
 	_play_sfx("ui_click", at, 0.05, -4.0)
 	CombatVFX.spawn_damage_popup(follower, "-%d Food" % roundi(JOIN_COST), Color(0.62, 0.86, 0.48), 0.95)
 	GameState.world_history.record(int(GameState.day_count), "recruit",
-		"%s, Bone-Tooth's captive, joined the tribe in the Waking Hollow." % Captive.DISPLAY_NAME)
+		"%s, Ash Horn's captive, joined the tribe in the Waking Hollow." % Captive.DISPLAY_NAME)
 	GameState.push_log("You cut %s free. He joins your tribe for %d Food and waits for your orders." % [Captive.DISPLAY_NAME, roundi(JOIN_COST)], "success")
 	_refresh_hud()
+	if is_instance_valid(GameState.hud_controller):
+		GameState.hud_controller.open_dialogue({
+			"title": "A place to call home", "speaker": follower, "name": Captive.DISPLAY_NAME,
+			"line": Captive.PROMISE, "replies": [{"text": "Come with me."}],
+		})
 	return true
 
 
-## "Leave them for the velociraptors": the captive stays bound and can be asked again before the exit.
+## "Leave him for now": the captive stays bound and can be asked again before the exit.
 func refuse_captive() -> void:
 	if tribesman_taken:
 		return
@@ -1379,6 +1408,9 @@ func _restore_follower(leader: Node3D) -> void:
 	var follower := follower_unit()
 	if follower == null:
 		return
+	# Only the saved captive ID with the original default is eligible.
+	if follower.unit_name == "Brok":
+		follower.unit_name = Captive.DISPLAY_NAME
 	if active and is_instance_valid(leader) and is_cave_position(leader.global_position):
 		var order: int = follower.get("squad_order")
 		if order == Data.SquadOrder.FOLLOW or order == Data.SquadOrder.CHARGE or not is_valid_saved_actor_position(follower.global_position):
@@ -1677,7 +1709,7 @@ func _retire_interior() -> void:
 	_hunter_gear = null
 	_target = null
 	_gather_props.clear()
-	# Bone-Tooth is a child of the interior: freeing it unloads him and his exit leaves the spatial index.
+	# Ash Horn is a child of the interior: freeing it unloads him and his exit leaves the spatial index.
 	_boss = null
 	_loot = null
 	# The bound captive is a child of the interior too; a hired follower lives in the units container.
@@ -1693,7 +1725,7 @@ func _add_lights() -> void:
 
 func _add_room_labels() -> void:
 	var numbered := ["1 · Waking Hollow", "2 · Crawl Run", "3 · Fallen Hunter", "4 · Trial Gallery",
-		"5 · Bone-Tooth's Den", "6 · Captive Pen", "7 · Exit Slope"]
+		"5 · Ash Horn's Den", "6 · Captive Pen", "7 · Exit Slope"]
 	for i in Layout.ROOMS.size():
 		# Room names read from across a room and fade once the leader is inside it, so they never
 		# stack on top of the action prompts.
@@ -1725,11 +1757,11 @@ func _update_interior_labels() -> void:
 	_set_label("TargetMarker", "" if target_struck else ("Hide target · [%s] throw the spear" % Preferences.keybind_text("javelin") if cache_taken else "Hide target"))
 	for gather_id: String in GATHER_ORDER:
 		_set_label("Gather_" + gather_id, "" if gathered.has(gather_id) else "%s · [%s] gather" % [str(GATHERABLES[gather_id]["label"]), interact])
-	# The den's name plate shows only while Bone-Tooth waits by his fires.
-	_set_label("BossMarker", "Bone-Tooth, Alpha of the Hollow" if not boss_defeated and is_instance_valid(_boss) and not boss_engaged() else "")
-	_set_label("LootMarker", "Bone-Tooth's bundle · [%s] take" % interact if boss_defeated and not loot_taken else "")
+	# The den's name plate shows only while Ash Horn waits by his fires.
+	_set_label("BossMarker", (Boss.ASCENDANT if ascended else "Ash Horn, Keeper of the shrine") if not boss_defeated and is_instance_valid(_boss) and not boss_engaged() else "")
+	_set_label("LootMarker", "Ash Horn's bundle · [%s] take" % interact if boss_defeated and not loot_taken else "")
 	_set_label("CaptiveMarker", "" if tribesman_taken else ("%s, a captive · [%s] talk" % [Captive.DISPLAY_NAME, interact] if boss_defeated else "A captive behind the bone fence"))
-	_set_label("GateMarker", "Bone gate · open" if boss_defeated else "Bone gate · opens when Bone-Tooth falls")
+	_set_label("GateMarker", "Bone gate · open" if boss_defeated else "Bone gate · opens when Ash Horn falls")
 
 
 func _add_props() -> void:
@@ -1878,7 +1910,7 @@ func _add_hide_target() -> void:
 	hide.add_child(body)
 
 
-## Room 5: the dark crack in the east den wall that Bone-Tooth flees through once downed.
+## Room 5: the dark crack in the east den wall.
 func _add_den_crack() -> void:
 	var along := Vector2(64.0 - 66.0, -36.0 + 28.0)
 	var crack := _box(_interior, "DenCrack", Vector3(Layout.DEN_CRACK.x + 1.15, 1.5, Layout.DEN_CRACK.z - 0.2),
@@ -1888,10 +1920,10 @@ func _add_den_crack() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
 
-## Room 5: Bone-Tooth's bundle by the south den fire, a rolled hide tied over a pile of dried meat.
+## Room 5: Ash Horn's bundle by the south den fire, a rolled hide tied over a pile of dried meat.
 func _add_loot_bundle() -> void:
 	_loot = Node3D.new()
-	_loot.name = "BoneToothBundle"
+	_loot.name = "AshHornBundle"
 	_loot.position = Vector3(Layout.LOOT_POINT.x, Layout.floor_y(Vector2(Layout.LOOT_POINT.x, Layout.LOOT_POINT.z)), Layout.LOOT_POINT.z)
 	_loot.rotation.y = 0.5
 	_interior.add_child(_loot)
@@ -2038,7 +2070,7 @@ func _safe_interior_position(point: Vector3) -> Vector3:
 func _checkpoint_position() -> Vector3:
 	if checkpoint <= 0:
 		return _local(Layout.SPAWN)
-	# The den's checkpoint is its threshold, never Bone-Tooth's own spot by the fires.
+	# The den's checkpoint is its threshold, never Ash Horn's own spot by the fires.
 	var anchor: Vector3 = Layout.DEN_THRESHOLD if checkpoint == BOSS_ROOM else Layout.ROOMS[clampi(checkpoint, 0, Layout.ROOMS.size() - 1)][1]
 	return _local(Vector3(anchor.x, Layout.floor_y(Vector2(anchor.x, anchor.z)) + 0.04, anchor.z))
 

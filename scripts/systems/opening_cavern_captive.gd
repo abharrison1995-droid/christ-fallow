@@ -1,5 +1,5 @@
 extends RefCounted
-## Waking Hollow Phase 4: Bone-Tooth's captive and the follower they become (docs/design/OPENING_CAVERN_DESIGN.md §5–§6).
+## Waking Hollow Phase 4: Ash Horn's captive and the follower they become (docs/design/OPENING_CAVERN_DESIGN.md §5–§6).
 ## Stateless. Before the hire the captive is a bound HumanUnit under the cavern interior, never a valley unit and
 ## never in the spatial index, so nothing can strike or recruit them. The hire spawns a Faction 0 warrior in the
 ## units container with the same name, lineage, body and look; inside the cave OpeningCavern drives that follower's
@@ -12,11 +12,12 @@ const HumanUnitScript = preload("res://scripts/entities/human_unit.gd")
 const CAPTIVE_META := "opening_captive"
 const FOLLOWER_META := "opening_follower"
 const NODE_NAME := "BoundCaptive"
-const DISPLAY_NAME := "Brok"
+const DISPLAY_NAME := "Barrius of Ugh"
 const APPEARANCE_SEED := 4421
 const AGE_YEARS := 27
 ## The line the captive speaks, shown as text for players with audio off.
-const PLEA := "Christ chap, you've caught me in a bit of a predicament."
+const PLEA := "I saw what came out of that shrine. Some of our people have turned to the deep forces. They’re trying to command things no one should control. I don’t know how they do it.\n\nI want to help you. But I haven’t eaten in days. Have you anything to spare?"
+const PROMISE := "There’ll be others who want no part of this. Find a place you trust and light a fire. We can build there. I’ll come with you."
 ## The captive faces the gate he expects his rescuer through.
 const FACE_POINT := Vector3(40.0, 0.0, -45.0)
 
@@ -42,7 +43,7 @@ static func lineage() -> int:
 	return GameData.Lineage.CRAG_BORN
 
 
-## The bound captive in the Captive Pen, a child of the interior like Bone-Tooth.
+## The bound captive in the Captive Pen, a child of the interior like Ash Horn.
 static func spawn_bound(host: Node3D, local: Vector3) -> CharacterBody3D:
 	var unit := CharacterBody3D.new()
 	unit.set_script(HumanUnitScript)
@@ -127,7 +128,7 @@ static func tick_follower(cavern, unit: Node, leader: Node3D, delta: float) -> v
 		elif distance > HEEL_DISTANCE:
 			var goal := leader.global_position
 			if not cavern.has_line_of_sight(unit, leader):
-				# Take the furthest visible step along the trail. Old steps can be behind Brok,
+				# Take the furthest visible step along the trail. Old steps can be behind Barrius of Ugh,
 				# especially when Hold was lifted after the chieftain doubled back.
 				var eye: Vector3 = unit.global_position + Vector3.UP * 0.9
 				for i in range(trail.size() - 1, -1, -1):

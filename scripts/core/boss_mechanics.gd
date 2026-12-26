@@ -29,7 +29,7 @@ const HURLER := [["charge"], ["rock", "charge"], ["rock", "slam", "charge"]]
 const SPITTER := [["charge"], ["spine", "charge"], ["spine", "slam", "charge"]]
 const BEAR := [["slam"], ["leap", "slam"], ["leap", "charge", "slam"]]
 const CHAMPION := [["charge"], ["slam", "charge"], ["spear", "slam", "leap"]]
-const BONE_TOOTH := [[], ["spear"], ["spear", "leap"]]
+const ASH_HORN := [[], ["spear"], ["spear", "leap"]]
 
 
 ## Keep cave bosses inside their arenas at high levels. Normal hits retain
@@ -46,7 +46,9 @@ static func receive_melee(actor: Node, impact: Dictionary) -> void:
 
 static func profile(actor: Node) -> Array:
 	if actor.has_meta("opening_boss"):
-		return BONE_TOOTH
+		if actor.has_meta("ascendant"):
+			return [["slam", "leap"], ["shockwave", "charge", "leap"], ["charge", "slam", "leap", "shockwave"]]
+		return ASH_HORN
 	if actor.get("is_arena_champion") == true and actor.get("is_arena_opponent") == true:
 		return CHAMPION
 	if actor.get("owner_faction") != null and int(actor.get("owner_faction")) >= 0:
@@ -94,7 +96,7 @@ static func engaged(actor: Node) -> bool:
 		return false
 	if actor.has_meta("opening_boss"):
 		var opening: Dictionary = actor.get_meta("opening_boss")
-		return opening.get("engaged") == true and opening.get("phase") not in ["IDLE", "RETURN", "DOWNED", "FLEE"]
+		return opening.get("engaged") == true and opening.get("phase") not in ["IDLE", "RETURN", "DOWNED", "RISING"]
 	var data: Dictionary = actor.get_meta(META, {})
 	return data.get("engaged") == true
 
@@ -193,7 +195,7 @@ static func tick(actor: CharacterBody3D, target: Node3D, delta: float, can_start
 			GameState.push_log("%s enters Phase %d." % [display_name(actor), entered], "warning")
 		_cue(actor, "animal_roar")
 		VFX.spawn_damage_popup(actor, "PHASE %d" % new_phase, WINDUP_COLOR, 1.2, 2.9)
-		# Bone-Tooth keeps his dedicated third-phase stagger and its recovery.
+		# Ash Horn keeps his dedicated third-phase stagger and its recovery.
 		if not actor.has_meta("opening_boss"):
 			if data["mode"] == "travel":
 				_settle(actor)
@@ -431,7 +433,7 @@ static func _clear_warning(data: Dictionary) -> void:
 static func _within(actor: Node3D, at: Vector3) -> bool:
 	if actor.has_meta("opening_boss"):
 		var local := at - WakingHollow.ORIGIN
-		return WakingHollow.walkable_sector_at(Vector2(local.x, local.z)) == "Bone-Tooth's Den"
+		return WakingHollow.walkable_sector_at(Vector2(local.x, local.z)) == "Ash Horn's Den"
 	if actor.get("cave_actor_id") == SHRINE_BEAR:
 		var local := at - HollowJaw.ORIGIN
 		return HollowJaw.sector_at(Vector2(local.x, local.z)) == "Shrine Cavern"

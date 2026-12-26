@@ -61,7 +61,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 
 - `systems/world_generator.gd` · `systems/world_spawners.gd` · `core/world_placement.gd` · `systems/world_sites.gd` — Population, teardown, terrain, seeded sites and cave mouths; wildlife, apex, winter and daily-wanderer spawns.
 - `systems/cave_expedition.gd` and `systems/hollow_jaw_{layout,bear,dressing,fauna}.gd` — Hollow Jaw: isolated interior, Hand.L torch loan, guardian, dressing, wildlife and v5 restore.
-- `systems/opening_cavern.gd`, `systems/opening_cavern_{layout,foes,boss,dressing}.gd` · `systems/cave_shell.gd` — The Waking Hollow, two-part cache, cave lion, ember trail, shrine activation, Bone-Tooth (frames handed over by `HumanUnit`), its room dressing, lights and daylight shafts (`tools/capture_waking_hollow_rooms.gd` tours the rooms for captures and frame times) and the shared Splitstone shell. `GameState.active_interior()` routes queries to the live interior.
+- `systems/opening_cavern.gd`, `systems/opening_cavern_{layout,foes,boss,captive,dressing}.gd` · `systems/cave_shell.gd` — The Waking Hollow, two-part cache, cave lion, ember trail, shrine activation, Ash Horn and Barrius of Ugh (`HumanUnit` advances the encounter and `systems/ash_horn_body.gd` drives the two skins and Ascendant contact), its room dressing, lights and daylight shafts (`tools/capture_waking_hollow_rooms.gd` tours the rooms for captures and frame times) and the shared Splitstone shell. `GameState.active_interior()` routes queries to the live interior.
 - `core/overhaul_route_follower.gd` refreshes clear final legs for moving destinations. `entities/human_unit.gd` and `systems/opening_cavern_captive.gd` share on-foot follow turns. `entities/unit_combat_ai.gd` and `entities/tactical_combat.gd` coordinate melee approaches and attack starts around the player. See `tools/verify_p3.gd` with default, `--short` and `--mass` cases.
 - `systems/cave_interior_common.gd` — Both interiors' teleport and spatial sync, safe exterior search, rock rays and ground aim.
 - `systems/grand_arena.gd` · `tools/verify_q3a.gd` · repository `tools/assets/generate_grand_arena.py` — [Grand Arena fitting](docs/design/GRAND_ARENA.md), approved GLB and collision shell. `entities/building_entity.gd` mounts the shell and the Arena Master. `core/valley_navigation.gd` registers the ring and gates. `core/overhaul_navigation.gd` supplies floor height.
@@ -94,7 +94,7 @@ Paths are under `scripts/` unless shown. Verifier-facing methods stay on the own
 - `entities/player_build_mode.gd` · `entities/player_camera_rig.gd` · `ui/equipment_controls.gd` — Blueprints and footprint refusal; cameras; the six-slot armory.
 - `entities/wildlife_entity.gd` · `wildlife_ecology.gd` · `wildlife_husbandry.gd` · `core/regional_wildlife_catalog.gd` · `entities/building_entity.gd` — Wildlife, taming, the species catalogue, and building stages.
 - `entities/ground_riding.gd` · `mounted_steering.gd` · `mounted_combat.gd` · `flight_controller.gd` · `scout_autopilot.gd` · `core/mounted_records.gd` · `core/air_routes.gd` · `core/rival_mounts.gd` — Saddles, steering, mounted hits, flight, scouting and off-camera mounts.
-- `core/boss_mechanics.gd` · `core/combat_vfx.gd` · `core/mesh_factory.gd` — Boss HP phases, committed attacks, terrain-shaped warnings, projectile cover, hit feedback and meshes. Wildlife, the shrine bear, Bone-Tooth and Arena champions keep their encounter rules and tick the shared attacks.
+- `core/boss_mechanics.gd` · `core/combat_vfx.gd` · `core/mesh_factory.gd` — Boss HP phases, committed attacks, terrain-shaped warnings, projectile cover, hit feedback and meshes. Wildlife, the shrine bear, Ash Horn and Arena champions keep their encounter rules and tick the shared attacks.
 
 ### UI (`ui/`)
 
@@ -112,7 +112,7 @@ On Linux use the [isolated runner](docs/VERIFICATION.md#linux-forward-runner) wi
 
 `scripts/tools/benchmark_campaign_frames.gd --scenario=chieftain-melee --k1j` measures the on-foot physical drive in first person. Use `custom-caps` for the spectator budget.
 
-Verifiers live in `tools/`; `tools/verify_harness.gd` holds their shared static helpers. `tools/verify_controls_and_menu_safety.gd` covers the controls bindings, Preferences v1→v2 migration, unified Tribe Hub navigation, and universal menu stuck-state prevention. `tools/verify_opening_cavern.gd` covers New Game through the Campfire, save and reload, Skip and refusing Brok. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
+Verifiers live in `tools/`; `tools/verify_harness.gd` holds their shared static helpers. `tools/verify_controls_and_menu_safety.gd` covers the controls bindings, Preferences v1→v2 migration, unified Tribe Hub navigation, and universal menu stuck-state prevention. `tools/verify_opening_cavern.gd` covers New Game through the Campfire, save and reload, Skip and refusing Barrius of Ugh. [VERIFICATION.md](docs/VERIFICATION.md) lists the gate set for each area, suite options and known baseline exceptions.
 
 ## Godot 4.8 & repo engineering conventions
 

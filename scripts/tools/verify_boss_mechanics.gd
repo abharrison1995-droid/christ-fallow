@@ -295,7 +295,7 @@ func _bone_tooth() -> void:
 	_press(prefs.get_keybind("interact"))
 	await _frames(3)
 	var bone: CharacterBody3D = cavern._boss
-	if not _check(cavern.boss_engaged(), "The live shrine prompt engages Bone-Tooth"):
+	if not _check(cavern.boss_engaged(), "The live shrine prompt engages Ash Horn"):
 		return
 	# The shrine is on the safe side of the den boundary. Let the guardian
 	# see the player cross it before freezing the AI to stage each move.
@@ -304,10 +304,10 @@ func _bone_tooth() -> void:
 	_check(Boss.engaged(bone), "Crossing into the den engages the awakened guardian")
 	bone.set_physics_process(false)
 	_place(bone, _cave_point(Waking.ORIGIN, Vector2(56.0, -30.0)))
-	_check(not Boss.begin(bone, leader, "spear"), "Bone-Tooth keeps the opening spear throw locked in phase one")
+	_check(not Boss.begin(bone, leader, "spear"), "Ash Horn keeps the opening spear throw locked in phase one")
 	bone.hp = 91.0
 	Boss.restore_phase(bone)
-	if _check(Boss.begin(bone, leader, "spear") and _has_warning(bone, "lane"), "Bone-Tooth gains a phase-two spear warning"):
+	if _check(Boss.begin(bone, leader, "spear") and _has_warning(bone, "lane"), "Ash Horn gains a phase-two spear warning"):
 		# The new guardian can spawn just after the HUD's 350 ms refresh.
 		# Give the frozen tell one refresh even on runs without captures.
 		var bar: Control = game.hud_controller._boss_bar
@@ -316,24 +316,24 @@ func _bone_tooth() -> void:
 				break
 			await physics_frame
 		await _capture("07-waking-hollow-spear")
-		_check(bar.visible and bar._title.text == "Bone-Tooth" and bar._phase.text.contains("Spear throw"),
-			"Bone-Tooth's encounter shows his phase and active tell on the boss HUD")
+		_check(bar.visible and bar._title.text == "Ash Horn" and bar._phase.text.contains("Spear throw"),
+			"Ash Horn's encounter shows his phase and active tell on the boss HUD")
 		var hp: float = leader.hp
 		await _step_move(bone, leader, 92)
-		_check(leader.hp < hp, "Bone-Tooth launches a real spear that reaches an exposed Chieftain")
+		_check(leader.hp < hp, "Ash Horn launches a real spear that reaches an exposed Chieftain")
 	Boss.stop(bone)
 	bone.hp = 43.0
 	Boss.restore_phase(bone)
 	_place(bone, _cave_point(Waking.ORIGIN, Vector2(56.0, -30.0)))
 	cavern._teleport(leader, _cave_point(Waking.ORIGIN, Vector2(56.0, -24.4)), controller)
-	if _check(Boss.begin(bone, leader, "leap") and _has_warning(bone, "ring"), "Bone-Tooth unlocks a phase-three leap"):
+	if _check(Boss.begin(bone, leader, "leap") and _has_warning(bone, "ring"), "Ash Horn unlocks a phase-three leap"):
 		var in_den := true
 		for frame in 101:
 			await physics_frame
 			Boss.tick(bone, leader, 1.0 / 60.0, false)
 			var local := bone.global_position - Waking.ORIGIN
-			in_den = in_den and Waking.walkable_sector_at(Vector2(local.x, local.z)) == "Bone-Tooth's Den"
-		_check(in_den and Boss.state(bone)["last_move"] == "leap", "Bone-Tooth finishes the leap inside his den")
+			in_den = in_den and Waking.walkable_sector_at(Vector2(local.x, local.z)) == "Ash Horn's Den"
+		_check(in_den and Boss.state(bone)["last_move"] == "leap", "Ash Horn finishes the leap inside his den")
 	Boss.stop(bone)
 	cavern._teleport(leader, Waking.ORIGIN + Waking.DEN_THRESHOLD, controller)
 	await _frames(5)
@@ -342,7 +342,7 @@ func _bone_tooth() -> void:
 	bone.hp = bone.max_hp
 	_press(KEY_F10)
 	await _frames(12)
-	_check(_saved_bone_phase(), "Warm F10 restores Bone-Tooth at 43 HP in phase three")
+	_check(_saved_bone_phase(), "Warm F10 restores Ash Horn at 43 HP in phase three")
 	await _return_to_title()
 	if not _check(_click(title, "Continue"), "The title exposes Continue for the boss snapshot"):
 		return

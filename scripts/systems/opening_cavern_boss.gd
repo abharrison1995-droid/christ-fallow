@@ -1,15 +1,10 @@
 extends RefCounted
-## Bone-Tooth, Alpha of the Hollow: Room 5's boss (docs/design/OPENING_CAVERN_DESIGN.md §4). A feral exile
-## champion on the shared human rig with the Fallen Hunter's own Stone Spear and Wood Shield: no new model.
-## He lives under the cavern interior like the Phase 2 foes, so he is never saved as a valley unit; the
-## cavern's optional v5 block records his defeat instead. HumanUnit hands his frames to the cavern, which
-## runs them here: O18 guard, parry, guard break and stun on his side, and scripted, readable attacks on his.
-##
-## Pattern: two telegraphed spear thrusts, then a telegraphed shield bash that breaks a held guard. Every
-## attack ends in a recovery window, longer after a parry or a dodged bash. Once, below a third of his
-## health, he staggers for a long, clearly cued window. Downed (O17 subdue, never a killing blow), he kneels,
-## then flees through a crack in the den wall and unloads. Stateless; his state is a Dictionary meta.
-
+## Ash Horn uses the human combat rig for his armed form and shared terrain
+## warnings for the Ascendant. The cavern owns stage, victory and rewards.
+const Body = preload("res://scripts/systems/ash_horn_body.gd")
+const ASCENDANT := "Ash Horn Ascendant"
+const RISE_SECONDS := 2.4
+const BEAST_HP := 210.0
 const Layout = preload("res://scripts/systems/opening_cavern_layout.gd")
 const HumanUnitScript = preload("res://scripts/entities/human_unit.gd")
 const NpcMeleeSwing = preload("res://scripts/entities/npc_melee_swing.gd")
@@ -20,17 +15,15 @@ const Placement = preload("res://scripts/core/world_placement.gd")
 
 ## The meta HumanUnit routes on, and the key of his state Dictionary.
 const META := "opening_boss"
-const NODE_NAME := "BoneTooth"
-const DISPLAY_NAME := "Bone-Tooth"
-const DEN_SECTORS := ["Bone-Tooth's Den"]
+const NODE_NAME := "AshHorn"
+const DISPLAY_NAME := "Ash Horn"
+const DEN_SECTORS := ["Ash Horn's Den"]
 
 const MAX_HP := 180.0
 const MELEE_RANK := 3
 const NOTICE_RANGE := 12.0
 const WALK_SPEED := 2.6
 const CIRCLE_SPEED := 1.1
-const FLEE_SPEED := 4.6
-const FLEE_TIMEOUT := 6.0
 
 const PATTERN := ["THRUST", "THRUST", "BASH"]
 const ENRAGED_PATTERN := ["THRUST", "BASH"]
@@ -93,8 +86,8 @@ static func state_of(unit: Node) -> Dictionary:
 	return data if data is Dictionary else {}
 
 
-## Spawns Bone-Tooth at home under the cavern interior, fresh and not yet engaged.
-static func spawn(host: Node3D) -> CharacterBody3D:
+## Spawns Ash Horn at home under the cavern interior, fresh and not yet engaged.
+static func spawn(host: Node3D, ascended: bool = false) -> CharacterBody3D:
 	var unit := CharacterBody3D.new()
 	unit.set_script(HumanUnitScript)
 	unit.name = NODE_NAME
@@ -112,10 +105,15 @@ static func spawn(host: Node3D) -> CharacterBody3D:
 		"morale": 90.0, "base_hp_stat": MAX_HP,
 	})
 	unit.global_position = at
+	unit.set_meta("armed_layer", unit.collision_layer)
 	_face(unit, entry_point())
 	unit.max_hp = MAX_HP
 	unit.hp = MAX_HP
 	unit._npc_stamina = 100.0
+	var body := Body.new()
+	body.mount(unit, ascended)
+	if ascended:
+		_arm_beast(unit)
 	unit._update_hp_bar()
 	if GameState.spatial_index != null:
 		GameState.spatial_index.update_unit(unit)
@@ -125,7 +123,7 @@ static func spawn(host: Node3D) -> CharacterBody3D:
 static func _fresh_state() -> Dictionary:
 	return {"phase": "IDLE", "timer": 0.0, "cd": 0.0, "guard_cd": 0.0, "step": 0, "engaged": false,
 		"enraged": false, "staggered": false, "hitstop": 0.0, "dir": Vector3.ZERO, "lunged": 0.0,
-		"outcome": "", "last_thrust": "", "last_bash": "", "flee_time": 0.0, "side": 1.0,
+		"outcome": "", "last_thrust": "", "last_bash": "", "side": 1.0,
 		"told_bash": false, "told_whiff": false, "told_break": false, "told_parry": false}
 
 
@@ -144,7 +142,7 @@ static func restore_hp_phase(unit: Node) -> void:
 ## Wakes him for the fight: from the den's notice range, a hit, or the card's Challenge button.
 static func engage(cavern, unit: Node) -> void:
 	var data := state_of(unit)
-	if data.is_empty() or data["phase"] in ["DOWNED", "FLEE"]:
+	if data.is_empty() or data["phase"] in ["DOWNED", "RISING"]:
 		return
 	var first: bool = data["engaged"] != true
 	data["engaged"] = true
@@ -153,26 +151,42 @@ static func engage(cavern, unit: Node) -> void:
 		data["cd"] = 0.8
 	if first:
 		cavern._play_sfx("animal_roar", (unit as Node3D).global_position, 0.05, -6.0)
-		GameState.push_log("Bone-Tooth, Alpha of the Hollow, levels the spear. Watch his stance: guard or parry the thrust, step aside from the shield bash, and strike while he recovers.", "warning")
+		if unit.has_meta("ascendant"):
+			GameState.push_log("Ash Horn Ascendant spreads his wings. Dodge the marked ground and strike as he lands.", "warning")
+			return
+		GameState.push_log("Ash Horn, Keeper of the shrine, levels the spear. Watch his stance: guard or parry the thrust, step aside from the shield bash, and strike while he recovers.", "warning")
 		cavern._refresh_hud()
 
 
-## One frame of Bone-Tooth while the cavern interior is active.
+## One frame of Ash Horn while the cavern interior is active.
 static func tick(cavern, unit: Node, delta: float) -> void:
 	var data := state_of(unit)
 	if data.is_empty() or unit.get("is_dead") == true:
 		return
 	var leader: CharacterBody3D = GameState.get_faction_leader(0) as CharacterBody3D
+	if data.phase == "RISING":
+		_rise(cavern, unit, data, delta)
+		return
+	if data.phase == "DOWNED":
+		data.timer = maxf(0.0, data.timer - delta)
+		unit.get_node("AshHornBody").collapse(1.0 - data.timer / DOWN_SECONDS)
+		if data.timer <= 0.0:
+			unload(unit)
+			cavern._boss_gone()
+		return
 	_tick_timers(unit, data, delta)
 	apply_knockback(unit, delta)
 	if not is_instance_valid(leader):
 		_animate(unit, delta)
 		return
+	if unit.has_meta("ascendant"):
+		_beast(cavern, unit, data, leader, delta)
+		return
 	var current: String = data["phase"]
-	if current not in ["DOWNED", "FLEE"] and data["staggered"] != true and float(unit.hp) <= MAX_HP * STAGGER_RATIO:
+	if current not in ["DOWNED", "RISING"] and data["staggered"] != true and float(unit.hp) <= MAX_HP * STAGGER_RATIO:
 		_begin_stagger(cavern, unit, data)
 		current = data["phase"]
-	if data["engaged"] == true and current not in ["DOWNED", "FLEE"]:
+	if data["engaged"] == true and current not in ["DOWNED", "RISING"]:
 		var can_start: bool = current == "STALK" and _flat(unit.global_position, leader.global_position) >= 3.0 \
 			and not unit.is_staggered() and float(unit._npc_guard_remaining) <= 0.0
 		if BossMechanics.tick(unit, leader, delta, can_start):
@@ -197,16 +211,7 @@ static func tick(cavern, unit: Node, delta: float) -> void:
 			data["timer"] = float(data["timer"]) - delta
 			if float(data["timer"]) <= 0.0:
 				data["phase"] = "STALK"
-		"DOWNED":
-			unit.velocity = Vector3.ZERO
-			data["timer"] = float(data["timer"]) - delta
-			if float(data["timer"]) <= 0.0:
-				data["phase"] = "FLEE"
-				unit._stun_remaining = 0.0
-				unit._stagger_remaining = 0.0
-		"FLEE":
-			_tick_flee(cavern, unit, data, delta)
-	# A retry or the flee may have unloaded him this frame.
+	# A retry may have unloaded him this frame.
 	if not is_instance_valid(unit) or unit.is_queued_for_deletion() or not unit.is_inside_tree():
 		return
 	_animate(unit, delta)
@@ -221,6 +226,7 @@ static func _animate(unit: Node, delta: float) -> void:
 	unit.set("_knockback_vel", Vector3.ZERO)
 	unit._update_procedural_animation(delta)
 	unit.set("_knockback_vel", push)
+	unit.get_node("AshHornBody").advance(unit, delta, phase(unit), {})
 
 
 ## The timers HumanUnit would run in its own frame: guard, posture, stun and the hit flash.
@@ -332,7 +338,7 @@ static func start_attack(cavern, unit: Node, attack: String) -> void:
 		cavern._play_sfx("guard_block", unit.global_position, 0.04, -3.0)
 		if data["told_bash"] != true:
 			data["told_bash"] = true
-			GameState.push_log("Bone-Tooth crouches behind his shield to charge. A held guard will not stop a bash: step aside or roll with [%s]." % Preferences.keybind_text("roll"), "warning")
+			GameState.push_log("Ash Horn crouches behind his shield to charge. A held guard will not stop a bash: step aside or roll with [%s]." % Preferences.keybind_text("roll"), "warning")
 	else:
 		data["phase"] = "THRUST_TELL"
 		data["timer"] = THRUST_TELL
@@ -446,7 +452,7 @@ static func _land_thrust(cavern, unit: Node, data: Dictionary, leader: Character
 static func _tell_parry(data: Dictionary) -> void:
 	if data["told_parry"] != true:
 		data["told_parry"] = true
-		GameState.push_log("Parried! Bone-Tooth reels from his own thrust. Strike now.", "success")
+		GameState.push_log("Parried! Ash Horn reels from his own thrust. Strike now.", "success")
 
 
 static func _tick_lunge(cavern, unit: Node, data: Dictionary, leader: CharacterBody3D, delta: float) -> void:
@@ -472,7 +478,7 @@ static func _tick_lunge(cavern, unit: Node, data: Dictionary, leader: CharacterB
 		CombatVFX.spawn_damage_popup(unit, "Off balance!", TELL_COLOR, 1.05, 1.4)
 		if data["told_whiff"] != true:
 			data["told_whiff"] = true
-			GameState.push_log("Bone-Tooth's bash meets only air and he stumbles. Strike while he recovers!", "success")
+			GameState.push_log("Ash Horn's bash meets only air and he stumbles. Strike while he recovers!", "success")
 		_recover(data, BASH_WHIFF_RECOVER)
 	else:
 		_recover(data, BASH_RECOVER)
@@ -505,7 +511,7 @@ static func _land_bash(cavern, unit: Node, data: Dictionary, leader: CharacterBo
 		_hurt_leader(cavern, unit, leader, BASH_DAMAGE, BASH_WEAPON, contact)
 
 
-## Bone-Tooth never kills the Chieftain: a blow that would wakes them at the den threshold for a clean retry.
+## Ash Horn never kills the Chieftain: a blow that would wakes them at the den threshold for a clean retry.
 static func _hurt_leader(cavern, unit: Node, leader: CharacterBody3D, damage: float, weapon: Dictionary, contact: Dictionary) -> void:
 	GameState.notify_combat_audio(14.0)
 	if damage <= 0.0 or leader.is_dodge_evading():
@@ -531,14 +537,91 @@ static func _begin_stagger(cavern, unit: Node, data: Dictionary) -> void:
 	unit.velocity = Vector3.ZERO
 	cavern._play_sfx("stun_daze", unit.global_position, 0.04, 0.0)
 	CombatVFX.spawn_damage_popup(unit, "STAGGERED!", BASH_COLOR, 1.3, 2.4)
-	GameState.push_log("Bone-Tooth staggers, gasping! Press the attack while he reels.", "success")
+	GameState.push_log("Ash Horn staggers, gasping! Press the attack while he reels.", "success")
 	cavern._refresh_hud()
 
 
-## HumanUnit calls the cavern here instead of dying: he is downed (O17 subdue), never killed.
+static func start_rise(cavern, unit, elapsed: float = 0.0) -> void:
+	_cancel_attack(unit)
+	# A hit may land during a leap. Resume and transform on the floor.
+	unit.global_position.y = _floor(unit.global_position) + 0.04
+	var data := state_of(unit)
+	data.phase = "RISING"
+	data.engaged = true
+	data.timer = RISE_SECONDS - elapsed
+	unit._unregister_from_index()
+	unit.collision_layer = 0
+	unit.velocity = Vector3.ZERO
+	unit._knockback_vel = Vector3.ZERO
+	unit.hp = 1.0
+	unit._hp_bg.hide()
+	unit._hp_fill.hide()
+	unit.get_node("AshHornBody").rise(elapsed / RISE_SECONDS, 0.0)
+	if elapsed == 0.0:
+		cavern._play_sfx("cave_rockfall_c", unit.global_position, 0.0, -4.0)
+		GameState.push_log("The mask cracks. Something beneath it is still alive.", "warning")
+	cavern._refresh_hud()
+
+
+static func _rise(cavern, unit, data: Dictionary, delta: float) -> void:
+	data.timer = maxf(0.0, data.timer - delta)
+	unit.get_node("AshHornBody").rise(1.0 - data.timer / RISE_SECONDS, delta)
+	if data.timer > 0.0:
+		return
+	cavern.ascended = true
+	_arm_beast(unit)
+	unit._register_in_index()
+	unit._update_hp_bar()
+	engage(cavern, unit)
+	cavern._refresh_hud()
+
+
+static func _arm_beast(unit) -> void:
+	unit.set_meta("ascendant", true)
+	unit.set_meta(META, _fresh_state())
+	if unit.has_meta(BossMechanics.META):
+		unit.remove_meta(BossMechanics.META)
+	unit.unit_name = ASCENDANT
+	unit.collision_layer = unit.get_meta("armed_layer", 1)
+	unit._foot_shape.radius = 0.68
+	unit._foot_shape.height = 2.1
+	unit._collider.position.y = 1.05
+	unit._stagger_remaining = 0.0
+	unit._stun_remaining = 0.0
+	unit.combat_wounds.clear()
+	unit.equipped_offhand_id = "NONE"
+	unit.equipped_weapon_id = "UNARMED"
+	unit.hp = BEAST_HP
+	unit.max_hp = BEAST_HP
+
+
+static func _beast(cavern, unit, data: Dictionary, leader, delta: float) -> void:
+	if not in_den(leader.global_position) or _leader_down(leader):
+		BossMechanics.stop(unit)
+		data.phase = "IDLE"
+		data.engaged = false
+		_step(unit, home(), WALK_SPEED, delta)
+	else:
+		if not data.engaged:
+			engage(cavern, unit)
+		if not BossMechanics.tick(unit, leader, delta, not unit.is_staggered()):
+			if not is_instance_valid(unit) or unit.is_queued_for_deletion():
+				return
+			_face(unit, leader.global_position)
+			if _flat(unit.global_position, leader.global_position) > 2.25:
+				_step(unit, leader.global_position, 3.6, delta)
+			else:
+				unit.velocity = Vector3.ZERO
+	if not is_instance_valid(unit) or unit.is_queued_for_deletion():
+		return
+	var move := BossMechanics.state(unit)
+	unit.get_node("AshHornBody").advance(unit, delta, "RECOVER" if move.mode == "recover" else data.phase, move)
+	GameState.spatial_index.update_unit(unit)
+
+
 static func down(cavern, unit: Node) -> void:
 	var data := state_of(unit)
-	if data.is_empty() or data["phase"] in ["DOWNED", "FLEE"]:
+	if data.is_empty() or data["phase"] in ["DOWNED", "RISING"]:
 		return
 	_cancel_attack(unit)
 	data["phase"] = "DOWNED"
@@ -554,20 +637,8 @@ static func down(cavern, unit: Node) -> void:
 	for bar: Variant in [unit._hp_bg, unit._hp_fill, unit._selection_ring]:
 		if bar is Node3D and is_instance_valid(bar):
 			(bar as Node3D).visible = false
-	CombatVFX.spawn_damage_popup(unit, "SUBDUED!", Color(1.0, 0.72, 0.22), 1.3, 2.2)
+	CombatVFX.spawn_damage_popup(unit, "SHRINE BROKEN", Color(1.0, 0.72, 0.22), 1.3, 2.2)
 	cavern._play_sfx("stun_daze", unit.global_position, 0.04, -2.0)
-
-
-static func _tick_flee(cavern, unit: Node, data: Dictionary, delta: float) -> void:
-	data["flee_time"] = float(data["flee_time"]) + delta
-	var crack: Vector3 = Layout.ORIGIN + Vector3(Layout.DEN_CRACK.x, 0.0, Layout.DEN_CRACK.z)
-	_step(unit, crack, FLEE_SPEED, delta)
-	if _flat(unit.global_position, crack) > 0.6 and float(data["flee_time"]) < FLEE_TIMEOUT:
-		return
-	cavern._play_sfx("stone_mine", crack + Vector3.UP, 0.1, -6.0)
-	GameState.push_log("Bone-Tooth squeezes through a crack in the den wall and is gone. His bundle lies by the den fire.", "info")
-	unload(unit)
-	cavern._boss_gone()
 
 
 ## Removes him with no corpse, loot or XP; HumanUnit's exit unregisters him from the spatial index.

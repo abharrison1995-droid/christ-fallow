@@ -26,7 +26,7 @@ const GATE_B := Vector2(57.0, -41.0)
 const CHASM_NEAR := [Vector2(20.0, -31.0), Vector2(30.0, -32.0)]
 const CHASM_FAR := [Vector2(20.0, -39.0), Vector2(30.0, -40.0)]
 const DEN_PILLARS := [Vector2(51.5, -26.0), Vector2(60.5, -26.5), Vector2(56.5, -35.5)]
-## Phase 3: the pre-boss checkpoint in the Den Approach, the wall crack Bone-Tooth flees through, his loot
+## Phase 3: the pre-boss checkpoint in the Den Approach, the east wall crack, his loot
 ## bundle by the south den fire, and the far side of the bone gate.
 const DEN_THRESHOLD := Vector3(43.5, 0.0, -25.0)
 const DEN_CRACK := Vector3(64.6, 0.0, -28.3)
@@ -39,7 +39,7 @@ const ROOMS := [
 	["Crawl Run", Vector3(9.0, 0.0, 33.0)],
 	["Fallen Hunter", HUNTER],
 	["Trial Gallery", GALLERY],
-	["Bone-Tooth's Den", DEN],
+	["Ash Horn's Den", DEN],
 	["Captive Pen", PEN],
 	["Exit Slope", Vector3(23.0, 1.0, -57.0)],
 ]
@@ -72,7 +72,7 @@ const SECTORS := [
 	["Chasm South", "4f4943", 11.5, [Vector2(20, -31), Vector2(30, -32), Vector2(30, -36), Vector2(20, -35.5)]],
 	["Chasm North", "4f4943", 11.5, [Vector2(20, -35.5), Vector2(30, -36), Vector2(30, -40), Vector2(20, -39)]],
 	["Den Approach", "675448", 4.5, [Vector2(40, -20), Vector2(38, -28), Vector2(45, -30), Vector2(47, -22)]],
-	["Bone-Tooth's Den", "6a5344", 11.0, [Vector2(45, -30), Vector2(47, -22), Vector2(54, -19), Vector2(62, -21), Vector2(66, -28), Vector2(64, -36), Vector2(57, -41), Vector2(49, -39)]],
+	["Ash Horn's Den", "6a5344", 11.0, [Vector2(45, -30), Vector2(47, -22), Vector2(54, -19), Vector2(62, -21), Vector2(66, -28), Vector2(64, -36), Vector2(57, -41), Vector2(49, -39)]],
 	["Gate Passage", "625249", 4.2, [Vector2(40, -41), Vector2(49, -39), Vector2(57, -41), Vector2(44, -46)]],
 	["Captive Pen", "6b574a", 6.5, [Vector2(20, -39), Vector2(30, -40), Vector2(40, -41), Vector2(44, -46), Vector2(40, -51), Vector2(28, -52), Vector2(19, -48)]],
 	["Exit Slope", "77634f", 4.5, [Vector2(19, -48), Vector2(28, -52), Vector2(27, -63), Vector2(19, -62)]],

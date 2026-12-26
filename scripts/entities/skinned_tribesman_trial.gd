@@ -88,6 +88,7 @@ var _deferred_pose_time := 0.0
 var _deferred_clip_time := 0.0
 var _last_hit_flash := -1.0
 var _base_scale := Vector3.ONE
+var ash_horn_body: Node3D
 var _projectile_zone_bones: Dictionary = {}
 var wound_visuals: WoundVisuals
 var _melee_mount: Node3D
@@ -380,6 +381,8 @@ func _flush_deferred_pose() -> void:
 func resolve_body_contact(world_from: Vector3, world_to: Vector3, padding: float = 0.0, physical_body = null) -> Dictionary:
 	if _skeleton == null:
 		return {}
+	if is_instance_valid(ash_horn_body):
+		return ash_horn_body.contact(world_from, world_to, padding)
 	_flush_deferred_pose()
 	# Cache the rest volumes only when a broad-phase projectile hit needs them.
 	if _projectile_zone_bones.is_empty():

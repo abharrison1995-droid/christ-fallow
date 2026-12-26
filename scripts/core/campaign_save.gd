@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Hollow = preload("res://scripts/systems/opening_cavern_layout.gd")
 const Ammo = preload("res://scripts/core/chieftain_ammo.gd")
 const Pack = preload("res://scripts/core/chieftain_inventory.gd")
 const HarvestPieces = preload("res://scripts/core/harvest_pieces.gd")
@@ -153,9 +154,24 @@ static func unpack(parsed: Variant) -> Dictionary:
 		save["cave_expedition"] = _unpack_cave_expedition(save["cave_expedition"])
 	if save.has("opening_cavern"):
 		if save.opening_cavern is Dictionary:
-			for key in ["spears_taken", "shield_taken", "shrine_awake"]:
+			for key in ["spears_taken", "shield_taken", "shrine_awake", "ascended"]:
 				if save.opening_cavern.has(key) and not save.opening_cavern[key] is bool:
 					return {}
+			var opening: Dictionary = save.opening_cavern
+			var rise: Variant = opening.get("rise_remaining", 0.0)
+			if typeof(rise) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(rise) or rise < 0.0 or rise > 2.4:
+				return {}
+			if opening.has("rise_at"):
+				var at: Variant = _position(opening.rise_at)
+				if rise <= 0.0 or not opening.rise_at is Array or not at is Vector3 or not at.is_finite():
+					return {}
+				var spot := Vector2(at.x - Hollow.ORIGIN.x, at.z - Hollow.ORIGIN.z)
+				if Hollow.walkable_sector_at(spot) != Hollow.ROOMS[4][0] or absf(at.y - Hollow.floor_y(spot)) > 1.0:
+					return {}
+			if rise > 0.0 and (opening.get("ascended") == true or opening.get("boss_defeated") == true or opening.get("active") != true):
+				return {}
+			if (rise > 0.0 or opening.get("ascended") == true) and opening.get("shrine_awake") != true:
+				return {}
 		save["opening_cavern"] = _unpack_opening_cavern(save["opening_cavern"])
 	if save.has("hours_awake") and (float(save["hours_awake"]) < 0.0 or float(save["hours_awake"]) > 24.0):
 		return {}
@@ -550,6 +566,8 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"active": cavern.get("active") == true and not left,
 		"entered": cavern.get("entered") == true or left,
 		"cache_taken": cavern.get("cache_taken") == true,
+		"ascended": cavern.get("ascended") == true,
+		"rise_remaining": cavern.get("rise_remaining", 0.0),
 		"spears_taken": cavern.get("spears_taken") == true,
 		"shield_taken": cavern.get("shield_taken") == true,
 		"shrine_awake": cavern.get("shrine_awake", _opening_int(cavern.get("checkpoint"), 0, 6) >= 4) == true,
@@ -560,7 +578,7 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"gathered": _opening_ids(cavern.get("gathered", [])),
 		"defeated": _opening_ids(cavern.get("defeated", [])),
 		"target_struck": cavern.get("target_struck") is bool and cavern.get("target_struck") == true,
-		# Phase 3: optional, so an older v5 block leaves a defeated Bone-Tooth's bundle waiting.
+		# Phase 3: optional, so an older v5 block leaves a defeated Ash Horn's bundle waiting.
 		"loot_taken": cavern.get("loot_taken") is bool and cavern.get("loot_taken") == true,
 		# Phase 4: optional. A malformed value falls back to its default rather than dropping the block.
 		"captive_unit_id": _opening_int(cavern.get("captive_unit_id", 0), 0, 0x7fffffff),
@@ -569,6 +587,8 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 		"mouth_position": mouth if mouth is Vector3 else Vector3.INF,
 		"mouth_yaw": yaw if is_finite(yaw) else 0.0,
 	}
+	if cavern.has("rise_at"):
+		result["rise_at"] = _position(cavern.rise_at)
 	if (raw_hp is float or raw_hp is int) and is_finite(float(raw_hp)) and float(raw_hp) > 0.0:
 		result["boss_hp"] = float(raw_hp)
 	return result
