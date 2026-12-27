@@ -4,11 +4,17 @@ Awaken enlightened in a primeval Stone Age valley. Choose your tribal bloodline,
 
 ## The Waking Hollow in the development build
 
-Choose **Awaken at the Waking Hollow**. Press **E** at the mouth and read the controls. Near the low passage, take the spears and shield separately with **E** or the guide button. The four spears include the one in hand. Crouch beneath the lip, raise the shield as the lion coils and counter after the pounce. Follow the red coals to the painted shrine. Approach and interact when ready to fight.
+Choose **Awaken at the Waking Hollow**. Press **E** at the mouth and read the controls. Near the low passage, take the spears and shield separately with **E** or the guide button. The four spears include the one in hand. Recover gold-bound spears with **E**. The hide target is optional. Crouch beneath the lip, raise the shield as the lion coils and counter after the pounce. Follow the red coals to the painted shrine. Approach and interact when ready to fight.
 
-Defeat the masked Ash Horn and keep your distance while he transforms. Dodge the marked ground and counter as the Ascendant recovers. Take the bundle and offer **3 Food** to Barrius of Ugh beyond the gate. You can return to him until you leave.
+Defeat the masked Ash Horn and keep your distance while he transforms. Dodge the marked ground and counter as the Ascendant recovers. Take the bundle and offer **3 Food** to Barrius of Ugh beyond the gate. You can return to him until you leave. Once outside, **Hide** closes the guide without changing your decision or the extra night earned by defeating Ash Horn.
 
 After leaving, the menu guide pauses play. Use **B** to build your first Campfire wherever you choose. The lessons show your current shortcuts. **Enter**, **Escape** or **Continue** resumes play.
+
+## Protect the settlement
+
+After your first Campfire, open the map with **M**. **Track shrine** (**T**) sets a waypoint. **Patrol** (**H** on the map) spends four Food if six will remain. Leave a fit adult other than the Chieftain within 75 metres of a completed Campfire to cover three nights. Away from the map, **H** still sounds the Warhorn.
+
+A staffed watch lowers pressure. At full pressure each unprotected shrine can cost two surplus Food a night. Approach the shrine and press **E** to challenge the masked demon. Its worshipper throws javelins. Defeating the demon frees the villager and stops that shrine’s raids permanently. The original shrine trial remains available.
 
 ## How to Open & Play
 
@@ -59,7 +65,7 @@ The title route offers **Rematch** and **Back to Builder**. In a campaign, use *
 | Mouse Look / Settlement Cursor | Move the mouse in first person. Press `J` in third person for combat look. Press `J` again for the cursor. |
 | Camera Orbit / Zoom | Right-drag with the settlement cursor, or scroll to zoom in either view. |
 | First-Person POV Toggle | `Z` or the HUD POV button. Scroll up at close zoom to enter and scroll down to exit. |
-| Physical melee | In mouse look, hold left mouse or `U` for the left arm and right mouse or `O` for the weapon arm. Move to swing. Hold `T`, pull back and push forward to thrust. Release to stop. |
+| Physical melee | In mouse look, hold left mouse or `U` for the left arm and right mouse or `O` for the weapon arm. Move to swing. With a spear, draw straight back and push forward to thrust. Pull diagonally to lower your aim. Hold `T` for a dedicated thrust line. Release to stop. |
 | Bare fists | Hold left or right mouse to raise that fist. Push the mouse forward to jab, pull back to retract, or draw outward and sweep across to hook. Release to lower the hand. |
 | Grip and block | Move an arm, shield or weapon into the blow. Hold both buttons with a free offhand for a heavy haft. On a long spear, pull all the way back while holding thrust to shorten your grip. Release thrust to regain reach. |
 | Weapon Bench | Craft spears, clubs, paired knives or cleavers. Hover over Craft for length, mass and grip. Equip from the Armory. Each mouse button controls one knife. Drive a point forward to stab or sweep edge-first to slash. A flat blade or a sideways spear deals reduced blunt damage. |

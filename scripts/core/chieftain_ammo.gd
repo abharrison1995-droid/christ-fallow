@@ -36,16 +36,19 @@ static func valid(raw: Variant) -> bool:
 
 func snapshot(projectiles: Node = null) -> Dictionary:
 	var points := []
+	for drop in drops:
+		if is_instance_valid(drop):
+			var p := drop.global_position
+			points.append([p.x, p.y, p.z])
 	# Flights do not resume after loading. A paid shaft remains at its launch site.
 	if is_instance_valid(projectiles):
 		for shot in projectiles.get_children():
 			if shot.get("recovery") == self:
 				var start: Vector3 = shot.launch_site
 				points.append([start.x, start.y, start.z])
-	for drop in drops:
-		if is_instance_valid(drop) and points.size() < MAX_DROPS:
-			var p := drop.global_position
-			points.append([p.x, p.y, p.z])
+	# Restore in landing order so the next landing still evicts the oldest.
+	if points.size() > MAX_DROPS:
+		points = points.slice(-MAX_DROPS)
 	return {"spears": spears, "stones": stones, "fallen": points}
 
 
@@ -192,11 +195,11 @@ func _place(state, pos: Vector3) -> void:
 	drops.append(drop)
 
 
-func nearest(state, leader) -> Node3D:
+func nearest(state, leader, reach: float = REACH) -> Node3D:
 	if spears >= CAPACITY or state.is_paused or state.campaign_finished or leader.is_out_of_commission():
 		return null
 	var best: Node3D
-	var limit := REACH * REACH
+	var limit := reach * reach
 	var here: Vector3 = leader.global_position
 	for drop in drops:
 		if not is_instance_valid(drop):

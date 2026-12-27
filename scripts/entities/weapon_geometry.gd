@@ -572,3 +572,17 @@ static func evaluate_impact(weapon_id: String, head_speed: float, two_handed: bo
 		"stagger": stagger,
 		"level_mult": lvl_mult,
 	}
+
+
+## The buckler has a baked horizontal bar. The board models export a
+## separate Grip too close to the board for closed fingers to fit behind.
+static func fit_shield_handle(item: Node3D, mesh_factory) -> Vector3:
+	var bar := item.find_child("Grip", true, false) as MeshInstance3D
+	if bar == null:
+		return Vector3(0, 0, -0.025)
+	bar.position = Vector3(0, 0, -0.115)
+	var post := BoxMesh.new()
+	post.size = Vector3(0.032, 0.042, 0.08)
+	for x in [-0.10, 0.10]:
+		mesh_factory.add_mesh(item, post, Vector3(x, 0, -0.078), bar.get_active_material(0), Vector3.ZERO, "GripPost")
+	return bar.position

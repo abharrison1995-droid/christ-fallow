@@ -314,6 +314,7 @@ func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
 				continue
 			var is_boss: bool = w.get("is_boss") == true
 			out.append({
+				"boss_actor": w if is_boss else null,
 				"id": "hj:fauna:%d" % w.get_instance_id(),
 				"position": w.global_position + Vector3.UP * (2.9 if is_boss else 1.7),
 				"title": str(w.get("animal_name")),

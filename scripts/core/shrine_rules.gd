@@ -1,6 +1,8 @@
 extends RefCounted
 ## Campaign shrine selection and lifecycle. Encounter actors and progress are transient.
 
+const Infestation = preload("res://scripts/core/infestation.gd")
+const Mask = preload("res://scripts/systems/ash_horn_body.gd")
 const Placement = preload("res://scripts/core/world_placement.gd")
 const DistanceRings = preload("res://scripts/core/distance_ring_rules.gd")
 const Arena = preload("res://scripts/core/arena_rules.gd")
@@ -21,6 +23,7 @@ const OBJECTIVES := {
 	"hold_the_ritual": "Defend the site until the ritual ends.",
 }
 
+var infestation := Infestation.new()
 var sites: Dictionary = {}
 var active: Dictionary = {}
 
@@ -34,6 +37,7 @@ static func day_clock(state: Node) -> float:
 
 
 func reset() -> void:
+	infestation = Infestation.new()
 	sites.clear()
 	active.clear()
 
@@ -106,6 +110,11 @@ func offer(state: Node, id: String) -> Dictionary:
 	var ring: String = layout.source.ring_at(site["at"])
 	var level := int(state.factions[0].get("level", 1))
 	var danger := DistanceRings.shrine_tier(ring) + rank - 1 + (1 if level >= 7 else 0)
+	if infestation.threatened(id):
+		danger += int(infestation.fronts[id])
+		return {"title": "The Horned One", "event": Infestation.EVENT, "site_rank": rank, "danger": danger,
+			"region": site.region, "objective": "Kill the masked demon to free the possessed villager. Watch for the worshipper’s javelins.",
+			"xp": 0, "reward_label": "End local pressure", "pos": layout.at(site.at)}
 	var arena_tier := mini(danger, 5)
 	var arena_reward: Dictionary = Arena.BOUT_TIERS[arena_tier]["rewards"]
 	var stock: Array = arena_reward["gear"]
@@ -140,12 +149,59 @@ func start(state: Node, id: String, leader: Node3D) -> bool:
 	var event: String = terms["event"]
 	active = {"id": id, "leader": leader, "leader_id": leader.get_instance_id(), "terms": terms, "enemies": [], "wave": 0,
 		"wave_delay": 0.0, "remaining": 24.0 + float(terms["danger"]) * 6.0}
-	if not _spawn_wave(state):
+	if event == Infestation.EVENT:
+		if not _summon(state):
+			_finish(state, false)
+			state.push_log("The shrine needs clear ground. Try another side.", "warning")
+			return false
+	elif not _spawn_wave(state):
 		active.clear()
 		return false
 	state.world_node.flash_shrine(id)
 	state.world_node.shrine_fanfare(id, "activate", terms["region"])
 	state.notify_combat_audio(18.0)
+	return true
+
+
+func _summon(state) -> bool:
+	var center: Vector3 = active.terms.pos
+	var rng := Placement.seeded_rng(state.campaign_seed, "possession:" + active.id)
+	var spots: Array[Vector3] = []
+	for attempt in 60:
+		var point := Placement.dry_point(state.valley_nav, state.valley_layout, center, 5.0, 12.0, rng)
+		if point == Vector3.INF or not state.valley_nav.can_traverse(point, active.leader.global_position):
+			continue
+		if spots.all(func(other): return point.distance_squared_to(other) > 9.0):
+			spots.append(point)
+		if spots.size() == 3:
+			break
+	if spots.size() < 3:
+		return false
+	var danger: int = active.terms.danger
+	var demon := _make_raider(state, spots[0], false, 0, danger, 1.35 + danger * 0.12)
+	var guard := _make_raider(state, spots[1], false, 2, danger, 0.75)
+	demon.unit_name = "Horned Demon"
+	guard.unit_name = "Shrine Worshipper"
+	active.enemies = [demon, guard]
+	for unit in active.enemies:
+		unit.set_meta("shrine_opponent", true)
+		unit.set_meta("shrine_spawn", unit.global_position)
+	var mask := Mask.new()
+	mask.mount(demon, false)
+	active.mask = mask
+	# A victim is scenery for this encounter, never a recruit or combat target.
+	var victim := CharacterBody3D.new()
+	victim.set_script(load("res://scripts/entities/human_unit.gd"))
+	# The shrine root is rebuilt on every load, including a warm F10.
+	state.world_node._world_sites.shrine_models[active.id].add_child(victim)
+	victim.setup({"pos": spots[2], "faction_id": -1, "original_faction_id": -1, "unit_name": "Possessed villager",
+		"lineage": Data.Lineage.CRAG_BORN, "gender": Data.Gender.FEMALE, "role": Data.Role.FORAGER})
+	victim.global_position = spots[2]
+	victim._unregister_from_index()
+	victim.collision_layer = 0
+	victim.set_physics_process(false)
+	victim._skinned_trial.update_action("WOUNDED", 0.3, 0.0, false, 0.0)
+	active.victim = victim
 	return true
 
 
@@ -226,6 +282,16 @@ func tick(state: Node, delta: float) -> void:
 			or leader.hp <= 0.0 or Vector2(leader.global_position.x - center.x, leader.global_position.z - center.z).length() > EVENT_RADIUS:
 		_finish(state, false)
 		return
+	if terms.event == Infestation.EVENT:
+		var demon = active.enemies[0]
+		if not is_instance_valid(demon) or demon.is_dead or demon.is_wounded:
+			_finish(state, is_instance_valid(demon))
+			return
+		active.mask.advance(demon, delta, "", {})
+		for unit in active.enemies:
+			if is_instance_valid(unit) and not unit.is_dead:
+				_leash_enemy(unit, center)
+		return
 	var living := 0
 	for enemy in active["enemies"]:
 		if is_instance_valid(enemy) and not enemy.is_dead and enemy.get("is_wounded") != true:
@@ -271,6 +337,10 @@ func _finish(state: Node, won: bool) -> void:
 	var id: String = active["id"]
 	var terms: Dictionary = active["terms"]
 	var enemies: Array = active["enemies"]
+	var victim = active.get("victim")
+	if is_instance_valid(victim):
+		victim.get_parent().remove_child(victim)
+		victim.queue_free()
 	active.clear()
 	for projectile in state.projectiles_container.get_children():
 		if projectile.get_meta("shrine_shot", false) == true:
@@ -282,6 +352,12 @@ func _finish(state: Node, won: bool) -> void:
 			enemy.get_parent().remove_child(enemy)
 			enemy.queue_free()
 	if not won:
+		return
+	if terms.event == Infestation.EVENT:
+		infestation.conquer(state, id)
+		state.world_node.shrine_fanfare(id, "victory", terms.region)
+		if is_instance_valid(state.hud_controller):
+			state.hud_controller.show_shrine_victory("Shrine liberated", "Villager freed · Local pressure ended")
 		return
 	var record: Dictionary = sites[id]
 	record["clears"] = int(record["clears"]) + 1

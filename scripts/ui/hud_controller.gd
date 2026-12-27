@@ -52,6 +52,7 @@ var _top_bar: PanelContainer = null
 ## The bone clock left of the resource and status strips; the only place the HUD shows the time of day.
 var _bone_clock: Control = null
 var _boss_bar: PanelContainer = null
+var boss_bar_actor: Node3D
 var _clock_label: Label = null
 var _pop_label: Label = null
 var _status_pills_bar: HBoxContainer = null
@@ -160,6 +161,10 @@ var _aligning_upper_hud := false
 
 var _ui_refresh_timer: float = 0.0
 var _inspector_panel: PanelContainer = null
+
+
+func shows_boss_bar_for(actor: Node) -> bool:
+	return actor == boss_bar_actor and is_instance_valid(_boss_bar) and _boss_bar.is_visible_in_tree()
 
 
 func _ready() -> void:
@@ -739,7 +744,7 @@ func _build_tutorial_panel() -> void:
 
 func _on_skip_tutorial_pressed() -> void:
 	var cavern: Node = GameState.opening_cavern()
-	if cavern != null and cavern.is_pending() and not GameState.tutorial_skipped:
+	if cavern != null and cavern.holds_world() and not GameState.tutorial_skipped:
 		_overlays.confirm_opening_skip(_apply_skip_tutorial)
 		return
 	_apply_skip_tutorial()

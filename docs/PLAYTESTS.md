@@ -61,13 +61,17 @@ Choose **Awaken at the Waking Hollow**. For [P5](reviews/P5_WAKING_HOLLOW.md), t
 
 **Look for:** the gathering, combat and weapon lessons landing in order; the floating Interact keycap and nameplates readable in the dark; the cave dressing in both views, each room telling itself apart from the last ([Job 14 review](reviews/JOB_14_CAVERN_PHASE_5_REVIEW.md)), through the den and pen too.
 
+**P7A** · Throw the last spear near the hide target. Look for the nearest visible shaft and recover it with Interact. Switch cameras with the POV button and Z. Are the reserves consistent with the number in hand and on the card?
+
 ### 3. Ash Horn and the Ascendant
 
-Activate the painted shrine. Try parrying the spear, dodging the bash and using the pillars for space. Can you see the mask fall and the wings open in both views? Save during the change and Continue. Check that the gate stays shut until the second defeat. Can you read the leap, charge and ground warnings and tell when to counter? Check camera clearance, wing clipping, damage, and the single Level 2 reward. [P6 review](reviews/P6_ASH_HORN.md)
+Activate the painted shrine. Try parrying the spear, dodging the bash and using the pillars for space. Can you see the mask fall and the wings open in both views? Save during the change and Continue. Try Return to Last Checkpoint during the mask break. Only the Ascendant should return. Look for one phase indicator and a clear view of the floor. Check that the gate stays shut until the second defeat. Can you read the leap, charge and ground warnings and tell when to counter? Check camera clearance, wing clipping, damage, and the single Level 2 reward. [P6 review](reviews/P6_ASH_HORN.md)
 
 ### 4. New Game to the Campfire (Owner playtest C)
 
-Follow the cave lessons and defeat both forms. Collect the bundle, refuse Barrius of Ugh, return and share three Food. Read his account and his suggestion after eating. Check the portrait, nameplate, roster, Inspector, Follow and Hold. Try both cameras with **Z**. Save in the pen and make sure he follows you outside. Use **B** and choose your own Campfire site. Reload and leave without him to check the alternate guidance.
+Follow the cave lessons and defeat both forms. Collect the bundle, refuse Barrius of Ugh, return and share three Food. Read his account and his suggestion after eating. Check the portrait, nameplate, roster, Inspector, Follow and Hold. Try both cameras with **Z**. Save in the pen and make sure he follows you outside. Use **B** and choose your own Campfire site. Reload and leave without him to check the alternate guidance. Outside, choose Hide before founding. Check that the recruitment decision survives a reload and that both regions start at zero pressure.
+
+**P7 surface shrines.** After founding, read the scout report. Open the map, track the shrine and provision a patrol. Try leaving an adult on Hold near the fire and then taking everyone away. Does the report explain the difference? Fight the masked demon, leave one shrine uncontrolled, reload and revisit. Check the ring, the original trial and the pressure at the other site. Try the valley start as well.
 
 **Extended (solo V1 roadmap, 12 Dec):** after the Campfire, recruit your **first valley follower**. Then save with **F9**, quit to the title, choose **Continue**, and load once more with **F10**. Check that Barrius, the new recruit, the Campfire and the guide step all come back as you left them. [Job 28](reviews/JOB_28_WINDOWS_CLOSEOUT_REVIEW.md#4--opening-cavern-campaign-ui-and-saves) automated this route on Windows (293 opening cavern checks, 410 save checks). This session judges how it feels.
 

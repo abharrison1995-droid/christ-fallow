@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Infestation = preload("res://scripts/core/infestation.gd")
 const Hollow = preload("res://scripts/systems/opening_cavern_layout.gd")
 const Ammo = preload("res://scripts/core/chieftain_ammo.gd")
 const Pack = preload("res://scripts/core/chieftain_inventory.gd")
@@ -194,6 +195,8 @@ static func unpack(parsed: Variant) -> Dictionary:
 		return {}
 	if save.has("shrines") and not _validate_shrines(save["shrines"]):
 		return {}
+	if save.has("infestation") and not Infestation.valid(save.infestation, save.get("shrines", {})):
+		return {}
 	if not save.has_all(["wildlife", "combat_commands"]):
 		return {}
 	if float(save.get("militia_food", 0.0)) < 0.0:
@@ -270,6 +273,12 @@ static func unpack(parsed: Variant) -> Dictionary:
 			return {}
 		factions[dyn_id] = dyn_faction
 	save["factions"] = factions
+	# A remembered camp may belong to a defeated or dynamic tribe, but
+	# never to a faction that does not exist in this campaign.
+	if save.has("map_exploration"):
+		for fid in save.map_exploration.last_known_camps:
+			if not factions.has(fid):
+				return {}
 	for target_id in save.get("pending_conquests", []):
 		if typeof(target_id) != TYPE_FLOAT and typeof(target_id) != TYPE_INT:
 			return {}

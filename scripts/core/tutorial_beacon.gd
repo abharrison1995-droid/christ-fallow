@@ -6,6 +6,7 @@ const Look = preload("res://scripts/ui/fallow_theme.gd")
 var _ring: MeshInstance3D = null
 var _marker_pivot: Node3D = null
 var _leader_pointer: Node3D = null
+var _pointer_material := StandardMaterial3D.new()
 var _prompt_label: Label3D = null
 var _anim_time: float = 0.0
 var _prompt_text: String = ""
@@ -105,7 +106,7 @@ func _build_visuals() -> void:
 	_leader_pointer.visible = false
 	add_child(_leader_pointer)
 
-	var ptr_mat := StandardMaterial3D.new()
+	var ptr_mat := _pointer_material
 	ptr_mat.albedo_color = Color(1.0, 0.88, 0.34, 0.90)
 	ptr_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ptr_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -153,6 +154,15 @@ func sync_with_state(leader: Node, delta: float = 0.0) -> void:
 	var target: Dictionary = _target
 	var route_point: Variant = target.get("pointer_position", Vector3.INF)
 	if target.get("opening") == true and route_point is Vector3 and (route_point as Vector3).is_finite() and is_instance_valid(leader):
+		var cave := GameState.opening_cavern()
+		if is_instance_valid(cave) and not cave.boss_defeated and cave.boss_engaged():
+			# Both arrow meshes share this material. Never show a new pointer mid-fight.
+			if _leader_pointer.visible and not Preferences.get_value("reduced_motion"):
+				_pointer_material.albedo_color.a = move_toward(_pointer_material.albedo_color.a, 0.0, delta * 6.0)
+				if _pointer_material.albedo_color.a > 0.0 and delta > 0.0:
+					return
+			_hide_beacon()
+			return
 		_show_route_pointer(leader, route_point as Vector3, delta)
 		return
 	if not bool(target.get("active", false)) or not bool(target.get("has_position", false)):
@@ -253,6 +263,8 @@ func _show_route_pointer(leader: Node, waypoint: Vector3, delta: float) -> void:
 func _set_cave_pointer(in_cave: bool) -> void:
 	if _leader_pointer == null:
 		return
+	if _pointer_material.albedo_color.a < 0.899:
+		_pointer_material.albedo_color.a = 0.9
 	_leader_pointer.scale = Vector3.ONE * (1.6 if in_cave else 1.0)
 	for part: Node in _leader_pointer.get_children():
 		var mat: StandardMaterial3D = (part as MeshInstance3D).material_override as StandardMaterial3D if part is MeshInstance3D else null

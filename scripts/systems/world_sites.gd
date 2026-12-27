@@ -359,9 +359,14 @@ func update_shrines(state: Node, leader: Node3D) -> void:
 		var root: Node3D = shrine_models[id]
 		var tag: String = state.shrines.status(id, state)
 		var rank := mini(3, int(state.shrines.sites[id]["clears"]) + 1)
-		var appearance := [tag, rank]
+		var threat = state.shrines.infestation
+		var sign := 0
+		if threat.fronts.has(id):
+			sign = 1 if threat.threatened(id) else -1
+		var appearance := [tag, rank, sign]
 		if root.get_meta("appearance", []) != appearance:
 			root.set_meta("appearance", appearance)
+			_shrine_sign(root, sign)
 			for key in SHRINE_STATES:
 				root.get_node("State_" + key).visible = key.to_lower() == tag
 			for i in range(1, 4):
@@ -381,6 +386,56 @@ func update_shrines(state: Node, leader: Node3D) -> void:
 			prompt.show()
 		else:
 			prompt.hide()
+
+
+## A broken red crown above a demon shrine gives way to a complete ring
+## after liberation. Ordinary tier marks and their cooldowns stay independent.
+func _shrine_sign(site: Node3D, sign_code: int) -> void:
+	var previous := site.get_node_or_null("ShrineSign")
+	if previous != null:
+		site.remove_child(previous)
+		previous.queue_free()
+	if sign_code == 0:
+		return
+	# The embedded glTF light is photometric. Its raw energy clips the
+	# altar and anyone standing near it in the campaign environment.
+	for light: OmniLight3D in site.find_children("*", "OmniLight3D", true, false):
+		if light.name == "ShrineLight" or light.light_energy > 100.0:
+			light.light_energy = 1.4
+			light.light_color = Color("ff623d") if sign_code > 0 else Color("8cdac1")
+	var crown := Node3D.new()
+	crown.name = "ShrineSign"
+	crown.position.y = 3.6
+	site.add_child(crown)
+	var colour := Color("ed502d") if sign_code > 0 else Color("7bd8ae")
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	material.emission_enabled = true
+	material.emission = colour
+	material.emission_energy_multiplier = 1.6
+	for i in 8:
+		var piece := MeshInstance3D.new()
+		var angle := TAU * i / 8.0
+		var outward := Vector3(cos(angle), 0, sin(angle))
+		if sign_code > 0:
+			var horn := CylinderMesh.new()
+			horn.radial_segments = 5
+			horn.rings = 0
+			horn.top_radius = 0.0
+			horn.bottom_radius = 0.11
+			horn.height = 0.9 if i % 2 == 0 else 0.53
+			piece.mesh = horn
+			piece.basis = Basis(Vector3.UP.cross(outward), 0.48)
+		else:
+			var bone := BoxMesh.new()
+			bone.size = Vector3(0.12, 0.1, 0.49)
+			piece.mesh = bone
+			piece.rotation.y = -angle
+		piece.position = outward * 0.56
+		piece.material_override = material
+		piece.visibility_range_end = 130.0
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		crown.add_child(piece)
 
 
 func interact_position(id: String) -> Vector3:

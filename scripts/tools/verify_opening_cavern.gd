@@ -497,6 +497,14 @@ func _campaign_full_route() -> void:
 		"Cold Continue after emergence keeps the seal, the follower and a running clock")
 	_check(AwakeningGuide.recruit_goal(state) == 2 and AwakeningGuide.follower_goal_text(state) == "Win a second follower",
 		"With Barrius of Ugh hired, the guide's follower step asks for a second follower")
+	# Preserve the playthrough with the guide active for the original founding test.
+	_click_button(state.hud_controller._tutorial_skip)
+	await _steps(4)
+	_check(state.tutorial_skipped and cavern.is_pending() and cavern.ascended and cavern.tribesman_taken
+		and state.get_faction_units(0).size() == units_before and cavern.follower_unit() != null,
+		"Hiding after rescue keeps one companion and the shrine victory")
+	_press(KEY_F10)
+	await _steps(8)
 	await _found_campfire(true)
 
 
@@ -505,8 +513,9 @@ func _found_campfire(use_build_button: bool) -> void:
 	var leader: CharacterBody3D = state.get_faction_leader(0)
 	var controller: Node = state.player_controller
 	var hud: Control = state.hud_controller
-	_check(state.tutorial_step == 2 and hud._tutorial_body.text.contains("Campfire anywhere")
-		and hud._objective_label.text.contains("Found your own place"), "The guide, card and banner agree on the Campfire step")
+	if not state.tutorial_skipped:
+		_check(state.tutorial_step == 2 and hud._tutorial_body.text.contains("Campfire anywhere")
+			and hud._objective_label.text.contains("Found your own place"), "The guide, card and banner agree on the Campfire step")
 	var camp: Vector3 = state.valley_layout.camp_position(0)
 	var away := (leader.global_position - camp) * Vector3(1, 0, 1)
 	var far_spot: Vector3 = cavern._find_safe_world_position(camp + (away.normalized() if away.length() > 1.0 else Vector3.RIGHT) * 40.0)
@@ -537,9 +546,16 @@ func _found_campfire(use_build_button: bool) -> void:
 	_check(state.factions[0]["is_founded"] == true and founded_at.distance_to(camp) > 25.0,
 		"A Campfire founds the tribe well away from the Awakening clearing")
 	await _steps(25)
-	_check(cavern.state == "completed" and state.tutorial_step == 3 and hud._tutorial_title.text.begins_with("Awakening Guide")
-		and hud._tutorial_progress.text.contains("Healing Shack") and PerkSystem.get_level(state.factions[0]) == 2,
+	var guide_ok: bool = not hud._tutorial_panel.visible if state.tutorial_skipped else (state.tutorial_step == 3
+		and hud._tutorial_title.text.begins_with("Awakening Guide") and hud._tutorial_progress.text.contains("Healing Shack"))
+	_check(cavern.state == "completed" and guide_ok and PerkSystem.get_level(state.factions[0]) == 2,
 		"Founding completes the opening and hands over to the camp-building step at Level 2")
+	await _steps(125)
+	var fronts: Dictionary = state.shrines.infestation.fronts
+	_check(fronts.size() == 2 and fronts.values().all(func(value): return value == 0),
+		"Ash Horn's defeat buys one night at the two surface shrines")
+	_check(state.world_history.entries.any(func(row): return str(row.get("summary", "")).contains("Waking Hollow shrine was liberated")),
+		"The Chronicle keeps the cave liberation")
 
 
 func _campaign_refuse_brok() -> void:
@@ -586,6 +602,18 @@ func _campaign_refuse_brok() -> void:
 		"The card closes the captive objective and the guide asks for the first valley recruit")
 	_press(preferences.get_keybind("pov_toggle"))
 	await _steps(2)
+	_check(hud._tutorial_skip.text == "Hide", "After emergence only guide dismissal is offered")
+	_click_button(hud._tutorial_skip)
+	await _steps(4)
+	_check(state.tutorial_skipped and not hud._tutorial_panel.visible and hud._overlays._confirmation == null
+		and cavern.refused and cavern.follower_unit() == null and cavern.is_pending(), "Hide preserves the refusal and the victory")
+	_press(KEY_F9)
+	await _steps(3)
+	_press(KEY_F10)
+	await _steps(8)
+	cavern = state.opening_cavern()
+	_check(state.tutorial_skipped and cavern.left_cave and cavern.ascended and cavern.refused
+		and cavern.follower_unit() == null and state.get_faction_units(0).size() == 1, "Reload keeps the guide hidden and Barrius behind")
 	await _found_campfire(false)
 
 
@@ -806,6 +834,21 @@ func _room_three_target(cavern: Node, leader: CharacterBody3D, controller: Node,
 	var marker: Label3D = cavern._labels.get("TargetMarker")
 	_check(not cavern.target_struck and marker.visible and marker.text.contains("[%s]" % preferences.keybind_text("javelin"))
 		and hud._tutorial_body.text.contains("hide target"), "With the spear in hand the hide target and the card ask for a javelin throw")
+	var remaining: int = state.ammo.spears
+	state.ammo.spears = 0
+	await _steps(4)
+	_check(marker.text.contains("Optional") and not marker.text.contains("Throw")
+		and hud._tutorial_body.text.contains("skip the target"), "An empty rack offers recovery or bypass")
+	var sample_at := leader.global_position + Vector3.RIGHT * 3.0
+	state.ammo._place(state, sample_at)
+	var sample: Node3D = state.ammo.drops.back()
+	var entries: Array = cavern.get_overlay_prompts(leader.global_position)
+	_check(entries.any(func(row): return row.id == "cavern:recovery")
+		and state.ammo.nearest(state, leader) == null, "The recovery marker does not extend pickup range")
+	state.ammo.drops.erase(sample)
+	state.ammo._remove(sample)
+	state.ammo.spears = remaining
+	await _steps(4)
 	var hide_center: Vector3 = Layout.ORIGIN + (cavern.TARGET_POINT as Vector3) + Vector3.UP * 1.3
 	var stand := Vector2(19.0, 3.0)
 	var toward := (hide_center - (Layout.ORIGIN + Vector3(stand.x, 0.0, stand.y))) * Vector3(1, 0, 1)
@@ -1116,6 +1159,20 @@ func _room_five_boss() -> bool:
 	_check(is_instance_valid(boss), "The same encounter survives Continue")
 	if not is_instance_valid(boss):
 		return false
+	_check(not controller.get_tutorial_beacon().is_pointer_visible(), "No route arrow during transformation")
+	hud._overlays.toggle_pause()
+	await _steps(2)
+	_click_button(hud._overlays._pause_checkpoint)
+	await _steps(4)
+	_check(not state.is_paused and cavern.ascended and cavern._boss.hp == Boss.BEAST_HP
+		and not cavern.boss_defeated and _boss_nodes() == 1 and cavern._gate.visible, "Retry during the mask break keeps only the Ascendant")
+	_press(KEY_F10)
+	await _steps(8)
+	cavern = state.opening_cavern()
+	leader = state.get_faction_leader(0)
+	controller = state.player_controller
+	boss = cavern._boss
+	_check(rising.call(), "Reload still resumes the uninterrupted rise")
 	var pending := _saved_raw()
 	for value in [-0.1, 2.5, INF]:
 		var invalid := pending.duplicate(true)
@@ -1134,6 +1191,9 @@ func _room_five_boss() -> bool:
 		"The winged Ascendant rises with a fresh health pool and one spatial registration")
 	if not cavern.ascended:
 		return false
+	var labels: Array = cavern.get_overlay_prompts(leader.global_position)
+	_check(not labels.any(func(row): return row.id in ["cavern:boss_lbl", "cavern:room_%d" % (cavern.BOSS_ROOM + 1)])
+		and not controller.get_tutorial_beacon().is_pointer_visible(), "Active Ascendant uses one bar and no route arrow")
 	await _capture_pair("06e-ascendant", leader, controller, boss.global_position + Vector3.UP * 1.3)
 	boss.hp = 112.0
 	var winged := func() -> bool:

@@ -328,6 +328,7 @@ func _process(delta: float) -> void:
 	WildBands.tick(self)
 	activity_registry.tick(delta)
 	ArenaRules.tick_bout(self, delta)
+	shrines.infestation.scan(self, delta)
 	shrines.tick(self, delta)
 	travelling_groups.tick(self, delta)
 	if is_paused:
@@ -980,6 +981,7 @@ func _on_new_day() -> void:
 	DiplomacyConquestRules.on_new_day(self)
 	ColonyUpkeep.charge_day(self, _militia_food)
 	_militia_food = 0.0
+	shrines.infestation.midnight(self)
 	daily_report.finalize_day(self, settled_day)
 	GenerationsSystem.on_new_day(self)
 	weather_system.roll_for_day(campaign_seed, day_count, get_season_index())
@@ -1305,7 +1307,7 @@ func skip_awakening_guide() -> void:
 	if not game_active or tutorial_skipped or tutorial_completed:
 		return
 	var cavern := opening_cavern()
-	if cavern != null and cavern.is_pending():
+	if cavern != null and cavern.holds_world():
 		cavern.skip_opening()
 		tutorial_skipped = true
 		push_log("Tutorial skipped. The Waking Hollow's spear, shield, Level 2 and first follower are yours; the Peace Buffer starts now.", "info")
@@ -1463,7 +1465,7 @@ func assign_colony_role(unit: Node, role: int, warrior_class: int = -1) -> bool:
 			if faction_id == 0:
 				push_log("Provide a bed for every tribesperson before recruiting another warrior.", "warning")
 			return false
-		if str(unit.equipped_weapon_id).is_empty():
+		if str(unit.equipped_weapon_id) in ["", "UNARMED"]:
 			var target_class: int = warrior_class if warrior_class >= 0 else unit.warrior_class
 			var weapon_id := GameData.resolve_default_weapon_id(role, target_class, false, false)
 			if not _exchange_gear(faction_id, GameData.WEAPON_DEFS[weapon_id], {}):
@@ -2319,6 +2321,8 @@ func save_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 	}
 	if not shrines.sites.is_empty():
 		save_payload["shrines"] = shrines.serialize()
+		if not shrines.infestation.fronts.is_empty():
+			save_payload["infestation"] = shrines.infestation.serialize()
 	if is_instance_valid(world_node):
 		var cave: Variant = world_node.get("cave_expedition")
 		if is_instance_valid(cave):
@@ -2463,6 +2467,7 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	campaign_seed = int(parsed.get("campaign_seed", WorldPlacement.LEGACY_SEED))
 	gauntlet_stage = int(parsed.get("gauntlet_stage", 1))
 	shrines.restore(self, parsed.get("shrines"))
+	shrines.infestation.restore(parsed.get("infestation", {}))
 	map_exploration.reset(valley_layout.ground_size, parsed.get("map_exploration", {"enabled": true}))
 	map_alerts.clear()
 	_map_sight_remaining = 0.0

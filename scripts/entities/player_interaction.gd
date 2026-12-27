@@ -235,7 +235,7 @@ static func get_active_interact_target(p) -> Dictionary:
 				"target": null,
 				"position": s_pos,
 				"verb": "Approach",
-				"label": "Shrine",
+				"label": "Demon shrine" if GameState.shrines.infestation.threatened(armed_shrine) else "Shrine",
 				"kind": "shrine",
 			}
 

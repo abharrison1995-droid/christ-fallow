@@ -234,6 +234,8 @@ func confirm_shrine(id: String, leader: Node3D) -> void:
 	var offer: Dictionary = GameState.shrines.offer(GameState, id)
 	var message := "Danger tier %d  ·  Shrine tier %d\nReward   %d Tribal XP + %s\n\n%s Stay within 60 m." % [
 		offer["danger"], offer["site_rank"], offer["xp"], offer["reward_label"], offer["objective"]]
+	if offer.event == "possession":
+		message = "Danger tier %d  ·  End local pressure\n\n%s Stay within 60 m." % [offer.danger, offer.objective]
 	_show_confirmation(offer["title"], message, "Activate Shrine", func(): GameState.shrines.start(GameState, id, leader), 330.0)
 
 

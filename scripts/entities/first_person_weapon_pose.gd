@@ -45,7 +45,7 @@ func _init(vm, spec: Dictionary) -> void:
 	if spear:
 		right = vm.SPEAR_READY if long_spear else Vector3(0.236, -0.164, -0.478)
 		axis = Vector3(-0.55, 0.20, -0.81).normalized() if long_spear else Vector3(-0.46, 0.41, -0.82).normalized()
-		spacing = float(spec.second_grip_offset)
+		spacing = 0.29 if long_spear else 0.176
 	elif heavy:
 		right = Vector3(0.114, -0.113, -0.56)
 		axis = Vector3(0.31, 0.79, -0.53).normalized() if cleaver else Vector3(0.30, 0.72, -0.62).normalized()
@@ -276,9 +276,20 @@ func _update_spear(vm, solid, delta: float, idle: Vector3, left_idle: Vector3) -
 		# Move the grip forward on the wood to keep the wrist in view.
 		if wall_stop and direction.z < -0.001:
 			reach = clampf((tip.z + 0.40) / direction.z, spacing + 0.28, reach)
-		var target := Transform3D(roll, tip - direction * reach)
+		# The full-size model extends farther behind the swept point than
+		# the camera-space motor. Slide and pivot about the actual tip to
+		# keep the wrist clear of the near plane, including on withdrawal.
+		var rear := tip - direction * reach
+		rear.z = minf(rear.z, -0.42)
+		rear.x = clampf(rear.x, -0.39, 0.39)
+		rear.y = clampf(rear.y, -0.245, 0.245)
+		var previous := current[1].origin
+		var target := Transform3D(roll, rear)
 		current[1] = start[1].interpolate_with(target, weight)
+		current[1].origin = previous.move_toward(current[1].origin, 0.11)
 		slide = lerpf(start_slide, point.y - reach, weight)
+		if weight >= 1.0:
+			_align_spear(tip - current[1].origin)
 		if wall_stop and weight < 1.0:
 			# The palms are still taking up the shaft when the point stops.
 			_align_spear(tip - current[1].origin)

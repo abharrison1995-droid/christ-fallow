@@ -54,6 +54,8 @@ static func _apply_first_person(controller: Node, enabled: bool, from_scroll: bo
 	cancel_camera_drag(controller)
 	controller._fp_viewmodel.reset_pose()
 	controller.leader_unit.set_first_person_view(enabled)
+	if controller == GameState.player_controller:
+		GameState.ammo.sync_rack(controller.leader_unit, enabled)
 	if controller.is_mounted():
 		controller._mounted_animal.refresh_health_bar()
 	if controller.is_first_person:

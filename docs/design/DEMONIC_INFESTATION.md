@@ -37,6 +37,12 @@ The campaign purpose above is settled. The following is a proposed first playabl
 
 **Decisions still open.** Can a conquered shrine return? How does danger travel between regions? Can every victim be saved? What constitutes victory across the realm? The opening transformation does not require every demon to have two forms.
 
+## P7 review build · 26 December
+
+[The first playable example](../reviews/P7_INFESTATION.md) selects an untouched shrine in each of the two nearest eligible regions. The first Campfire starts the reports. Defeating Ash Horn and leaving normally buys one night. A patrol is a settlement duty checked at midnight. A fit adult within 75 m of a Campfire covers the watch while the Chieftain is away. The possessed villager is a protected encounter character who returns home when freed. Existing colonists keep their identities. The second site remains dangerous until liberated independently.
+
+For this example, conquest lasts for the campaign. Local pressure grows independently. Realm-wide transmission, recurrence, permanent casualties and the victory condition remain open.
+
 ## Before owner playtesting resumes
 
 1. **Movement audio.** Isolate the irritating sound on a repeated walk through grass, dense foliage and bare dirt. Compare walking, crouching, sprinting, stopping and changing terrain. Listen with and without a nearby follower. Identify whether the repeated sound comes from ground contact, foliage, ambience or overlapping playback.

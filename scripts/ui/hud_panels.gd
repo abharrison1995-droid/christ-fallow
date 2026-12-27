@@ -343,6 +343,7 @@ static func build_boss_bar(hud: Control) -> void:
 static func sync_boss_bar(hud: Control) -> void:
 	var leader: Node3D = GameState.get_faction_leader(0)
 	var actor := BossMechanics.active_boss(leader) if is_instance_valid(leader) else null
+	hud.boss_bar_actor = actor
 	if actor == null:
 		hud._boss_bar.hide()
 		return
@@ -1744,7 +1745,8 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		hud._tutorial_panel.visible = true
 		hud._tutorial_panel.offset_bottom = hud._tutorial_panel.offset_top + 200.0
 		hud._tutorial_title.text = "The Waking Hollow"
-		hud._tutorial_skip.tooltip_text = "Skip the Waking Hollow: move outside with its rewards (asks first)"
+		hud._tutorial_skip.text = "Hide" if cavern.left_cave else "Skip"
+		hud._tutorial_skip.tooltip_text = "Hide the guide and keep your choices" if cavern.left_cave else "Skip the Waking Hollow: move outside with its rewards (asks first)"
 		hud._tutorial_body.text = cavern.current_hint()
 		var lines: PackedStringArray = []
 		for row: Dictionary in cavern.objective_rows():
@@ -1762,6 +1764,7 @@ static func update_tutorial_and_banners(hud: Control) -> void:
 		return
 	hud._tutorial_action.visible = false
 	hud._tutorial_panel.offset_bottom = hud._tutorial_panel.offset_top + 130.0
+	hud._tutorial_skip.text = "Skip"
 	hud._tutorial_skip.tooltip_text = "Hide guide (your early Peace Buffer before bandit attacks remains active)"
 	if GameState.tutorial_completed or GameState.tutorial_skipped:
 		hud._tutorial_panel.visible = false

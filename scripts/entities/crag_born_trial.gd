@@ -841,6 +841,8 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		else:
 			var offhand_offset: Vector3 = offhand.get("mount_offset", GRIP_L)
 			var offhand_basis := Basis.from_euler(offhand.get("mount_rot", Vector3(-0.70, 0.0, 0.0)))
+			if offhand_id in ["WOOD_SHIELD", "BONE_SHIELD"]:
+				offhand_basis = offhand_basis * Basis(Vector3.UP, PI)
 			materials_dirty = _sync_gear_piece(mesh_factory, "Offhand", "Hand.L", offhand_id,
 				offhand.get("glb_path", ""), offhand_offset, offhand_basis, Color.WHITE, true) or materials_dirty
 		if _equipped_weapon_id == "HUNTING_BOW" and materials_dirty:
@@ -1055,11 +1057,21 @@ func pose_solid_melee(combat: RefCounted) -> void:
 	elif solid.is_arm_active(0) and (solid.two_handed or solid.world_ready[0]):
 		var grip_l_local := sk_inv * (solid.world_grip[0] as Vector3)
 		var wrist_l := _pose_arm("L", grip_l_local, local_basis * Vector3(-0.75, -1.0, 0.12))
+		if not solid.offhand_free:
+			_face_shield(wrist_l, sk_inv.basis * (solid.world_tip[0] - solid.world_grip[0]))
 		if left_haft and measure_melee_weapon():
 			var shaft := (sk_inv * (solid.world_tip[0] as Vector3) - grip_l_local).normalized()
 			if shaft.is_normalized():
 				_point_carry_bone(wrist_l, _melee_shaft[1] - _melee_shaft[0], shaft)
 		_skeleton.force_update_all_bone_transforms()
+
+
+func _face_shield(wrist: int, direction: Vector3) -> void:
+	var slot := _skeleton.get_node_or_null("Offhand")
+	if slot != null and slot.get_child_count() > 0:
+		var item := slot.get_child(0)
+		if item.has_meta("shield_face"):
+			_point_carry_bone(wrist, item.get_meta("shield_face"), direction)
 
 
 ## The drive tracks the purchase inside the palm, not the wrist joint.
@@ -1215,6 +1227,11 @@ func _sync_gear_piece(mesh_factory: Node, slot: String, bone: String, item_id: S
 		_skeleton.remove_child(old)
 		old.queue_free()
 	if not path.is_empty() and _mount_glb(_skeleton, bone, slot, path, offset, basis):
+		if slot == "Offhand" and GameData.OFFHAND_DEFS.get(item_id, {}).get("kind") == "SHIELD":
+			var shield := _skeleton.get_node(slot).get_child(0) as Node3D
+			var handle := WeaponGeometry.fit_shield_handle(shield, mesh_factory)
+			shield.position -= shield.basis * handle
+			shield.set_meta("shield_face", shield.basis.z * (-1.0 if item_id == "HIDE_BUCKLER" else 1.0))
 		var materials := merge_and_apply_materials(mesh_factory, _skeleton.get_node(slot), _faction_color, held, false)
 		if tint != Color.WHITE:
 			for material in materials:

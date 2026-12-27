@@ -49,6 +49,9 @@ const WALL_NORMAL_Y := 0.65
 ## Per-arm state: index 0 = left arm (LMB), index 1 = right arm (RMB).
 var arm_active: Array[bool] = [false, false]
 var thrust_held := false
+# Independent from the rebindable thrust lock. Only a spear-bearing arm
+# may convert a lengthwise mouse gesture to travel along the point.
+var point_drive := false
 var two_handed := false
 ## A two-button release can span physics ticks. The remaining hand keeps
 ## its independent contact state, but has not yet requested a solo motion.
@@ -158,6 +161,7 @@ func reset_metrics() -> void:
 
 
 func reset_aim() -> void:
+	point_drive = false
 	aim_yaw = [-0.26, 0.26]
 	aim_pitch = [0.04, 0.04]
 	thrust_depth = [0.0, 0.0]
@@ -185,6 +189,7 @@ func set_weapon(id: String) -> void:
 	_drop_haft()
 	weapon_id = id
 	grip_slide = 0.0
+	point_drive = false
 	two_handed = false
 	for s in 2:
 		world_ready[s] = false
@@ -200,6 +205,8 @@ func set_arm(side: int, pressed: bool, current_weapon_id: String = "") -> void:
 		return
 	var was_joined := two_handed
 	arm_active[side] = pressed
+	if point_drive and (not any_active() or (not pressed and side == 1 and not was_joined)):
+		_reset_point()
 	if not pressed:
 		_release_fist(side)
 	elif k1j and weapon_id == "UNARMED":
@@ -245,6 +252,7 @@ func set_thrust(pressed: bool) -> void:
 	if thrust_held == pressed:
 		return
 	thrust_held = pressed
+	point_drive = false
 	_update_haft(WeaponGeometry.spec_for(weapon_id))
 	if haft != null:
 		for s in 2:
@@ -320,6 +328,7 @@ func release_all() -> void:
 	arm_active[1] = false
 	two_handed = false
 	thrust_held = false
+	point_drive = false
 	for s in 2:
 		vel_yaw[s] = 0.0
 		vel_pitch[s] = 0.0
@@ -359,6 +368,46 @@ func _reset_stroke(side: int) -> void:
 	stroke_speed[side] = 0.0
 
 
+func _reset_point() -> void:
+	point_drive = false
+	for side in 2:
+		if active_weapon_for_side(side) == weapon_id:
+			aim_yaw[side] = 0.26 if side == 1 else -0.26
+			aim_pitch[side] = 0.04
+			thrust_depth[side] = 0.0
+
+
+func _guide_point(side: int, motion: Vector2, limit: float) -> bool:
+	# Angle the point first, then slide along that axis. The motor
+	# integrates both targets. No target query or direct hit velocity.
+	var axial := absf(motion.y) > absf(motion.x) * 1.5
+	if not point_drive:
+		# A diagonal pull can lower the tip toward a short opponent before
+		# engaging the thrust lock. Only a near-straight pull starts a draw.
+		# Keep the wider tolerance for forward strokes and ongoing guidance.
+		var aiming_down := motion.y > 0.0 and motion.y <= absf(motion.x) * 4.0
+		if aiming_down or not axial or absf(aim_yaw[side]) > 0.65:
+			return false
+		point_drive = true
+		var sign_x := 1.0 if side == 1 else -1.0
+		aim_yaw[side] = (aim_yaw[side] - sign_x * 0.26) * 0.55 - sign_x * 0.135
+		aim_pitch[side] = clampf(aim_pitch[side] + 0.055, -0.35, 0.35)
+	elif absf(motion.x) > absf(motion.y) * 2.0 and absf(aim_yaw[side] + motion.x * THRUST_YAW_SENS) > THRUST_YAW_LIMIT:
+		# A wide lateral cut leaves the rail and resumes the normal arc.
+		point_drive = false
+		return false
+	aim_yaw[side] = clampf(aim_yaw[side] + motion.x * THRUST_YAW_SENS, -THRUST_YAW_LIMIT, THRUST_YAW_LIMIT)
+	if axial:
+		thrust_depth[side] = clampf(thrust_depth[side] - motion.y * 0.0038, -0.22, limit)
+	else:
+		aim_pitch[side] = clampf(aim_pitch[side] - motion.y * 0.002, -0.35, 0.35)
+	return true
+
+
+func _thrusting(side: int) -> bool:
+	return thrust_held or (point_drive and active_weapon_for_side(side) == weapon_id)
+
+
 ## Camera-frame mouse input: +X moves striking point right on screen, -Y moves it up (or forward during thrust).
 func drag(relative: Vector2) -> void:
 	if not any_active() or relative.is_zero_approx():
@@ -385,18 +434,32 @@ func drag(relative: Vector2) -> void:
 		if fists[s] != null:
 			fists[s].drag(relative, thrust_held)
 			continue
+		if not thrust_held and spec.get("frame") in ["STONE_SPEAR", "GREAT_SPEAR"]:
+			# Keep a raised offhand guard steady while the spear advances.
+			if s == 0 and arm_active[1] and not offhand_free and absf(relative.y) > absf(relative.x) * 1.5:
+				continue
+			if active_weapon_for_side(s) == weapon_id and _guide_point(s, relative, depth_max):
+				continue
 		if thrust_held:
 			aim_yaw[s] = clampf(aim_yaw[s] + relative.x * THRUST_YAW_SENS, -THRUST_YAW_LIMIT, THRUST_YAW_LIMIT)
 			# Pushing mouse forward (relative.y < 0) thrusts the spear forward along the shaft line.
 			thrust_depth[s] = clampf(thrust_depth[s] - relative.y * THRUST_DEPTH_SENS, -0.24, depth_max)
 		elif weapon_id == "UNARMED":
-			# Push to jab, pull to retract. A cross-body drag reaches through
-			# the hook. These are motor targets, never direct hit velocity.
-			var inward := -relative.x if s == 1 else relative.x
-			var travel := -relative.y * 0.0016 + inward * 0.00096
-			thrust_depth[s] = clampf(thrust_depth[s] + travel, -0.065, depth_max)
-			aim_yaw[s] = clampf(aim_yaw[s] + relative.x * 0.0038, -1.12, 1.12)
-			aim_pitch[s] = clampf(aim_pitch[s] - relative.y * 0.0010, -0.62, 0.72)
+			# Straight pushes extend along the centre line. A sideways
+			# wind-up instead chambers a short arc around the shoulder.
+			var sign_x := 1.0 if s == 1 else -1.0
+			var inward := -relative.x * sign_x
+			if absf(relative.y) >= absf(relative.x):
+				thrust_depth[s] = clampf(thrust_depth[s] - relative.y * 0.0025, -0.04, depth_max)
+				var extension := maxf(thrust_depth[s], 0.0) / depth_max
+				var line := sign_x * lerpf(0.10, -0.15, extension)
+				aim_yaw[s] = move_toward(aim_yaw[s], line, absf(relative.y) * 0.006) + relative.x * 0.002
+				aim_pitch[s] = 0.04 + extension * 0.09
+			else:
+				thrust_depth[s] = clampf(thrust_depth[s] + inward * 0.00145, -0.065, depth_max)
+				var angle := aim_yaw[s] * sign_x - inward * 0.0054
+				aim_yaw[s] = sign_x * clampf(angle, -0.50, 1.12)
+				aim_pitch[s] = clampf(aim_pitch[s] - relative.y * 0.001, -0.5, 0.62)
 		else:
 			aim_yaw[s] = clampf(aim_yaw[s] + relative.x * MOUSE_YAW_SENS, -YAW_LIMIT, YAW_LIMIT)
 			aim_pitch[s] = clampf(aim_pitch[s] - relative.y * MOUSE_PITCH_SENS, PITCH_MIN, PITCH_MAX)
@@ -535,7 +598,7 @@ func advance(p, c, delta: float) -> void:
 	# Pulling a long thrust fully back slides the grip toward the point.
 	# Hold that purchase through the drive. Releasing thrust restores reach.
 	if active_spec.get("frame") == "GREAT_SPEAR":
-		var close := thrust_held and two_handed and (grip_slide > 0.0 or thrust_depth[1] <= -0.20)
+		var close := _thrusting(1) and two_handed and (grip_slide > 0.0 or thrust_depth[1] <= -0.20)
 		grip_slide = move_toward(grip_slide, 0.29 if close else 0.0, delta * 1.9)
 	else:
 		grip_slide = 0.0
@@ -623,11 +686,15 @@ func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch
 			var drive := clampf(depth / float(spec["thrust_depth_m"]), 0.0, 1.0)
 			var reach := lerpf(0.265, reach_fp, drive) + minf(depth, 0.0) * 0.50
 			hand_goal = base_hand + dir * reach
-			hand_goal += Vector3(-sign_x * drive * 0.055, (1.0 - drive) * 0.060, 0)
+			hand_goal += Vector3(-sign_x * drive * 0.055, lerpf(0.115, 0.060, drive), 0)
 		else:
 			var lateral := sin(yaw) * 0.26
 			var vertical := sin(pitch) * 0.22
-			hand_goal = base_hand + Vector3(lateral, vertical, -0.08 - maxf(0.0, depth)) + dir * 0.14
+			hand_goal = base_hand + Vector3(lateral, vertical, -0.08) + dir * 0.14
+			if spec.get("frame") in ["STONE_SPEAR", "GREAT_SPEAR"]:
+				hand_goal += dir * depth
+			else:
+				hand_goal.z -= maxf(0.0, depth)
 		var fp_tip_len := tip_ahead * (1.0 if is_fist else 0.78)
 		var fp_butt_len := butt_behind * (1.0 if is_fist else 0.78)
 		var tip_goal := hand_goal + dir * fp_tip_len
@@ -650,14 +717,16 @@ func _pose_at_angles(side: int, spec: Dictionary, is_fp: bool, yaw: float, pitch
 	elif is_fist:
 		var drive := clampf(depth / float(spec["thrust_depth_m"]), 0.0, 1.0)
 		hand_goal_tp = dir * (lerpf(0.24, arm_reach, drive) + minf(depth, 0.0))
-		hand_goal_tp.y += (1.0 - drive) * 0.06
+		hand_goal_tp.y += lerpf(0.135, 0.075, drive)
+		hand_goal_tp.x -= sign_x * drive * 0.06
 		tip_goal_tp = hand_goal_tp + dir * tip_ahead
 	else:
 		# Two-hand grip brings the rear right hand close to the chest/hip so Hand.L reaches the forward
 		# haft comfortably within the 0.515 m Crag-Born arm length, while maintaining full 1.40+ m reach.
 		var keep_out := Vector3(-0.12 if two_handed else 0.02, -0.06 if two_handed else -0.04, 0.0)
 		var base_ext := 0.24 if two_handed else 0.38
-		var ext := clampf(base_ext + depth * 0.62, 0.10, arm_reach * 0.96)
+		var travel := depth if spec.get("frame") in ["STONE_SPEAR", "GREAT_SPEAR"] else depth * 0.62
+		var ext := clampf(base_ext + travel, 0.10, arm_reach * 0.96)
 		hand_goal_tp = keep_out + dir * ext
 		tip_goal_tp = hand_goal_tp + dir * tip_ahead
 	return {
@@ -729,12 +798,12 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	var grip_speed_mult := float(spec["two_hand_speed_mult"]) if two_handed else 1.0
 	if WeaponGeometry.heavy_haft(eff_id) and not two_handed:
 		grip_speed_mult *= 0.68
-	var thrust_mult := float(spec["thrust_speed_mult"]) if thrust_held else 1.0
+	var thrust_mult := float(spec["thrust_speed_mult"]) if _thrusting(side) else 1.0
 	var rate_scale := speed_level_mult * grip_speed_mult * thrust_mult * lerpf(0.66, 1.0, stamina_ratio)
 	var ang_cap := float(spec["arm_speed_cap"]) * rate_scale
 	var ang_accel := (float(spec["accel_rate"]) / maxf(tip_len, 0.42)) * rate_scale
 	var depth_cap := float(spec["hand_speed_cap"]) * 0.72 * rate_scale
-	var depth_accel := float(spec["accel_rate"]) * rate_scale * (2.4 if thrust_held else 1.0)
+	var depth_accel := float(spec["accel_rate"]) * rate_scale * (2.4 if _thrusting(side) else 1.0)
 
 	var dyaw := aim_yaw[side] - cur_yaw[side]
 	var dpitch := aim_pitch[side] - cur_pitch[side]
@@ -753,7 +822,9 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	var next_pitch := clampf(cur_pitch[side] + vel_pitch[side] * delta, PITCH_MIN, PITCH_MAX)
 
 	var ddepth := thrust_depth[side] - cur_depth[side]
-	var desired_depth_vel := clampf(ddepth * 20.0, -depth_cap, depth_cap) if absf(ddepth) > 0.0004 else 0.0
+	# Give a short jab room to accelerate before braking at extension.
+	var response := 32.0 if eff_id == "UNARMED" and ddepth > 0.0 else 20.0
+	var desired_depth_vel := clampf(ddepth * response, -depth_cap, depth_cap) if absf(ddepth) > 0.0004 else 0.0
 	vel_depth[side] = move_toward(vel_depth[side], desired_depth_vel, depth_accel * delta)
 	var next_depth := clampf(cur_depth[side] + vel_depth[side] * delta, -0.24, float(spec["thrust_depth_m"]))
 
@@ -767,7 +838,7 @@ func _step_arm(p, c, side: int, delta: float, level: int, speed_level_mult: floa
 	var next_tip := origin + basis * proposed_tip_local
 	var head_speed := tip_vel_local[side].length()
 	# A withdrawal chambers the weapon. Only an advancing thrust can hit.
-	if thrust_held:
+	if _thrusting(side):
 		head_speed = maxf(0.0, tip_vel_local[side].dot(next_pose["dir"]))
 	stroke_speed[side] = head_speed
 	if not GameState.tutorial_cleaved and head_speed >= float(spec["min_speed"]):
@@ -1412,7 +1483,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 	if kind == "SHIELD":
 		if stroke_hit_ids[side].has(tid):
 			return
-		var impact := WeaponGeometry.evaluate_impact(eff_id, head_speed, two_handed, thrust_held, stroke_supply[side], level)
+		var impact := WeaponGeometry.evaluate_impact(eff_id, head_speed, two_handed, _thrusting(side), stroke_supply[side], level)
 		if int(impact["band"]) == WeaponGeometry.StrengthBand.NONE:
 			return
 		stroke_hit_ids[side][tid] = true
@@ -1450,7 +1521,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 	# Body / wildlife / building strike.
 	if stroke_hit_ids[side].has(tid):
 		return
-	var impact := WeaponGeometry.evaluate_impact(eff_id, head_speed, two_handed, thrust_held, stroke_supply[side], level)
+	var impact := WeaponGeometry.evaluate_impact(eff_id, head_speed, two_handed, _thrusting(side), stroke_supply[side], level)
 	var band: int = int(impact["band"])
 	if band == WeaponGeometry.StrengthBand.NONE:
 		return
@@ -1462,7 +1533,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 		stroke_supply[side] = minf(c.stamina, cost) / maxf(cost, 1.0)
 		c.spend(minf(c.stamina, cost * stroke_supply[side] + Armour.swing_cost(leader_u)))
 		# Re-evaluate with exact stamina supply for this committed strike.
-		impact = WeaponGeometry.evaluate_impact(eff_id, head_speed, two_handed, thrust_held, stroke_supply[side], level)
+		impact = WeaponGeometry.evaluate_impact(eff_id, head_speed, two_handed, _thrusting(side), stroke_supply[side], level)
 		band = int(impact["band"])
 		if band == WeaponGeometry.StrengthBand.NONE:
 			return
@@ -1494,7 +1565,7 @@ func _apply_solid_contact(p, c, side: int, eff_id: String, spec: Dictionary, lev
 		var to_chief := (leader_u.global_position - target.global_position) * Vector3(1.0, 0.0, 1.0)
 		var facing_chief := to_chief.length_squared() > 0.001 and (-target.global_basis.z).dot(to_chief.normalized()) >= 0.45
 		var g_zone: String = str(target.get("_duel_guard_zone"))
-		var inc_zone := NpcDuelAI.incoming_zone_from_point(target, contact["entry"], thrust_held)
+		var inc_zone := NpcDuelAI.incoming_zone_from_point(target, contact["entry"], _thrusting(side))
 		if facing_chief and NpcDuelAI.guard_covers_zone(g_zone, inc_zone):
 			var g_res: Dictionary = TacticalCombat.resolve_guard_hit(target, leader_u, p._melee_base_damage() * force, base_def, band >= WeaponGeometry.StrengthBand.HEAVY)
 			var g_outcome := str(g_res.get("outcome", "guard"))

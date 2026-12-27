@@ -447,7 +447,13 @@ func _collect_overworld_sites(camera: Camera3D, vp_size: Vector2, cam_pos: Vecto
 			if active_shrine.get("id") == sid:
 				var terms: Dictionary = active_shrine["terms"]
 				var sub := ""
-				if str(terms.get("event", "")) == "hold_the_ritual":
+				if terms.event == "possession":
+					sub = "Slay the masked demon"
+					var victim: Node3D = active_shrine.get("victim")
+					if is_instance_valid(victim):
+						_try_add_nameplate("possessed:" + sid, "landmark", victim.global_position + Vector3.UP * 1.8,
+							"Possessed villager", "Break the demon’s hold", Look.BONE, RANGE_LANDMARK, FADE_LANDMARK, camera, vp_size, cam_pos)
+				elif str(terms.get("event", "")) == "hold_the_ritual":
 					sub = "%ds remaining" % ceili(float(active_shrine["remaining"]))
 				elif str(terms.get("event", "")) == "raid_waves":
 					sub = "Wave %d" % int(active_shrine["wave"])
@@ -455,7 +461,11 @@ func _collect_overworld_sites(camera: Camera3D, vp_size: Vector2, cam_pos: Vecto
 					Look.GOLD, RANGE_LANDMARK, FADE_LANDMARK, camera, vp_size, cam_pos)
 			elif GameState.shrines.status(sid, GameState) == "armed" and d_s <= RANGE_LANDMARK:
 				var s_title := "Bone Shrine" if sid.contains("bone") else "Ritual Site"
-				_try_add_nameplate("shrine:" + sid, "landmark", anchor, s_title, "Armed",
+				var threat = GameState.shrines.infestation
+				var status := "Armed"
+				if threat.fronts.has(sid):
+					status = "Demon pressure %d/3" % threat.fronts[sid] if threat.threatened(sid) else "Liberated · Trial ready"
+				_try_add_nameplate("shrine:" + sid, "landmark", anchor, s_title, status,
 					Look.GOLD, RANGE_LANDMARK, FADE_LANDMARK, camera, vp_size, cam_pos)
 				if "shrine:" + sid != active_id and d_s <= 6.0 + APPROACH_PAD:
 					_try_add_approach_keycap("shrine:" + sid, anchor + Vector3.UP * 0.45, interact_key,
@@ -545,6 +555,8 @@ func _collect_interior_entries(interior: Node, camera: Camera3D, vp_size: Vector
 			continue
 		var entry: Dictionary = entry_v as Dictionary
 		var eid: String = str(entry.get("id", ""))
+		if entry.get("boss_actor") != null and is_instance_valid(_hud) and _hud.shows_boss_bar_for(entry.boss_actor):
+			continue
 		var wp: Vector3 = entry.get("position", Vector3.INF) as Vector3
 		if not wp.is_finite():
 			continue
@@ -607,7 +619,7 @@ func _project_point(camera: Camera3D, vp_size: Vector2, world_pos: Vector3, marg
 
 func _try_add_nameplate(id: String, tier: String, world_pos: Vector3, title: String, subtitle: String,
 		color: Color, max_dist: float, fade_dist: float, camera: Camera3D, vp_size: Vector2, cam_pos: Vector3, actor: Node = null) -> void:
-	if title.is_empty():
+	if title.is_empty() or (actor != null and is_instance_valid(_hud) and _hud.shows_boss_bar_for(actor)):
 		return
 	var dist: float = cam_pos.distance_to(world_pos)
 	if dist > max_dist:

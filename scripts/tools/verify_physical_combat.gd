@@ -34,6 +34,7 @@ var bench_review := "--phase5" in OS.get_cmdline_user_args()
 var only_k1h := bench_review or "--k1h-only" in OS.get_cmdline_user_args()
 var movie_k1g := "--movie-k1g" in OS.get_cmdline_user_args()
 var before_arms := "--before-31a" in OS.get_cmdline_user_args()
+var p2_checks := "--p2-only" in OS.get_cmdline_user_args()
 var movie_arms := "--movie-31a" in OS.get_cmdline_user_args()
 var movie_k1f := "--movie-k1f" in OS.get_cmdline_user_args()
 var movie_k1e := "--movie-k1e" in OS.get_cmdline_user_args()
@@ -173,6 +174,8 @@ func _run() -> void:
 		await _verify_hafts()
 	elif only_k1j or movie_k1j:
 		await _verify_k1j()
+	elif p2_checks:
+		await _verify_p2()
 	elif movie_arms:
 		await _review_arms()
 	elif movie_bosses:
@@ -227,7 +230,7 @@ func _run() -> void:
 	root.remove_child(scene)
 	scene.queue_free()
 	await process_frame
-	if not side_recovery and not blade_tests and not blade_movie and not haft_tests and not haft_movie and not only_k1j and not movie_k1j and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
+	if not side_recovery and not blade_tests and not blade_movie and not haft_tests and not haft_movie and not only_k1j and not movie_k1j and not p2_checks and not movie_arms and not movie_k1i and not only_k1i and not movie_k1h and not only_k1h and not movie_k1g and not movie_bosses and not movie_k1f and "--k1f-only" not in OS.get_cmdline_user_args() and not movie_mode and not movie_k1c_mode and not movie_k1e and not only_k1e:
 		await _verify_k1c_custom_battle_cap()
 	if failures == 0:
 		print("PHYSICAL COMBAT VERIFICATION PASSED (%d checks)" % checks)
@@ -3893,6 +3896,178 @@ func _ranged_controls() -> void:
 	await _steps(2)
 	var shot := state.projectiles_container.get_child(0) as Node3D if state.projectiles_container.get_child_count() else null
 	_check(is_instance_valid(shot) and shot.velocity.normalized().dot(Vector3.FORWARD) < 0.6 and target.hp == hp, "Early sling release leaves the aiming line")
+
+
+func _p2_photo(label: String) -> void:
+	legend.text = label
+	await RenderingServer.frame_post_draw
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out-dir="):
+			var path := arg.trim_prefix("--out-dir=").path_join(label + ".jpg")
+			_check(root.get_texture().get_image().save_jpg(path, 0.94) == OK, "Capture " + label)
+
+
+func _p2_angles(label: String) -> void:
+	var observer := Camera3D.new()
+	root.add_child(observer)
+	observer.current = true
+	observer.fov = 54
+	var hand: Node3D = leader._skinned_trial._skeleton.get_node("Offhand")
+	for angle in ["front", "side"]:
+		var offset := Vector3(-0.24, 0.10, -1.15) if angle == "front" else Vector3(-1.05, 0.10, 0.38)
+		observer.global_position = hand.global_position + offset
+		observer.look_at(hand.global_position)
+		await _steps(2)
+		await _p2_photo(label + "-" + angle)
+	pc.camera.current = true
+	root.remove_child(observer)
+	observer.queue_free()
+
+
+func _verify_p2() -> void:
+	for fp in [true, false]:
+		var view := "fp" if fp else "tp"
+		for side in 2:
+			var label := view + ("-right" if side else "-left")
+			var button := MOUSE_BUTTON_RIGHT if side else MOUSE_BUTTON_LEFT
+			var sign_x := 1 if side else -1
+			_reset_lane("UNARMED", fp, 2.6)
+			await _steps(16)
+			_mouse_btn(button, true)
+			await _steps(18)
+			var s: RefCounted = combat.solid
+			var guard: Vector3 = s.tip_local[side]
+			_check(guard.y > (-0.06 if fp else 0.12) and s.stroke_speed[side] < 0.01, label + " high, stationary guard")
+			await _p2_photo(label + "-guard")
+			for i in 5:
+				_mouse_move(0, -18)
+				await _steps(1)
+			await _steps(12)
+			var jab: Vector3 = s.tip_local[side]
+			_check(guard.z - jab.z > 0.22 and absf(jab.y - guard.y) < 0.04, label + " direct 90 px jab")
+			await _p2_photo(label + "-jab")
+			for i in 5:
+				_mouse_move(sign_x * 22, 18)
+				await _steps(1)
+			await _steps(12)
+			var wind: Vector3 = s.tip_local[side]
+			for i in 9:
+				_mouse_move(-sign_x * 26, 0)
+				await _steps(1)
+			await _steps(12)
+			var hook: Vector3 = s.tip_local[side]
+			_check((wind.x - hook.x) * sign_x > 0.36 and wind.z - hook.z > 0.10, label + " hook arcs across and forward")
+			await _p2_photo(label + "-hook")
+			print("BOX ", label, " ", guard, " ", jab, " ", wind, " ", hook)
+			_release_inputs()
+		_reset_lane("STONE_SPEAR", fp, 3.2)
+		leader.equip_loadout("STONE_SPEAR", "NONE", {"equipped_offhand_id": "WOOD_SHIELD"})
+		await _steps(18)
+		await _p2_photo(view + "-rest")
+		if not fp:
+			await _p2_angles("rest")
+		_mouse_btn(MOUSE_BUTTON_LEFT, true)
+		_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+		await _steps(18)
+		await _p2_photo(view + "-shield")
+		if not fp:
+			await _p2_angles("shield")
+		var guard_tip: Vector3 = combat.solid.tip_local[0]
+		for i in 5:
+			_mouse_move(0, 13)
+			await _steps(1)
+		await _steps(14)
+		var start: Vector3 = combat.solid.tip_local[1]
+		await _p2_photo(view + "-draw")
+		for i in 7:
+			_mouse_move(0, -21)
+			await _steps(1)
+		await _steps(14)
+		var end: Vector3 = combat.solid.tip_local[1]
+		print("POINT ", view, " ", start, " ", end)
+		var travel := start - end
+		_check(combat.solid.point_drive and not combat.solid.thrust_held and travel.z > 0.29
+			and Vector2(travel.x, travel.y).length() < 0.11, view + " no-key thrust follows the shaft")
+		_check(guard_tip.distance_to(combat.solid.tip_local[0]) < 0.01, view + " steady shield during thrust")
+		if fp:
+			_p2_grip(view)
+		await _p2_photo(view + "-stab")
+		if not fp:
+			await _p2_angles("stab")
+		_release_inputs()
+
+		await _steps(3)
+		_check(not combat.solid.point_drive, view + " release clears point guidance")
+		await _p2_strike(fp, "STONE_SPEAR", 1.78, false)
+		await _p2_strike(fp, "STONE_SPEAR", 2.65, false)
+		await _p2_correction(fp, false)
+		await _p2_correction(fp, true)
+		await _p2_strike(fp, "UNARMED", 1.03 if fp else 0.71, false)
+		await _p2_strike(fp, "UNARMED", 1.03 if fp else 0.71, true)
+
+
+# Repeat the same off-axis approach using both arm bindings. The first
+# drive must miss a reachable target. Only steering back should land it.
+func _p2_correction(fp: bool, correct: bool) -> void:
+	_reset_lane("STONE_SPEAR", fp, 1.78)
+	await _steps(15)
+	var hp: float = target.hp
+	_key(KEY_O, true)
+	_key(KEY_U, true)
+	await _steps(12)
+	for i in 6:
+		_mouse_move(0, 12)
+		await _steps(1)
+	for i in 6:
+		_mouse_move(36, 0)
+		await _steps(1)
+	await _steps(10)
+	var label := "Steer %s correct=%s" % ["FP" if fp else "TP", correct]
+	_check(combat.solid.two_handed and combat.solid.point_drive and target.hp == hp, label + " U/O draw clear")
+	if correct:
+		for i in 4:
+			_mouse_move(-54, 0)
+			await _steps(1)
+	for i in 8:
+		_mouse_move(0, -24)
+		await _steps(1)
+	await _steps(10)
+	_check((target.hp < hp) == correct and combat.solid.point_drive, label + " free aim decides contact")
+	_key(KEY_U, false)
+	_key(KEY_O, false)
+	await _steps(4)
+	_check(not combat.solid.any_active() and not combat.solid.point_drive, label + " drop both grips")
+
+
+func _p2_grip(label: String) -> void:
+	var vm: Node = pc._fp_viewmodel
+	var hand: Node3D = vm._left_pivot.get_meta("hand")
+	var bar: Node3D = vm._offhand_mount.find_child("Grip", true, false)
+	_check(hand.global_position.distance_to(bar.global_position) < 0.002
+		and absf(hand.global_basis.x.normalized().dot(bar.global_basis.y.normalized())) > 0.99,
+		label + " curled fingers align with wood shield handle")
+
+
+func _p2_strike(fp: bool, id: String, distance: float, hook: bool) -> void:
+	_reset_lane(id, fp, distance)
+	await _steps(15)
+	var hp: float = target.hp
+	_mouse_btn(MOUSE_BUTTON_RIGHT, true)
+	await _steps(12)
+	if id == "STONE_SPEAR" or hook:
+		for i in 6:
+			_mouse_move(18 if hook else 0, 0 if hook else 12)
+			await _steps(1)
+		await _steps(12)
+	var label := "%s %s hook=%s at %.2f" % ["fp" if fp else "tp", id, hook, distance]
+	_check(target.hp == hp, label + " no damage on draw")
+	for i in 8:
+		_mouse_move(-30 if hook else 0, 0 if hook else -24)
+		await _steps(1)
+	await _steps(10)
+	_check((target.hp < hp) == (distance < 2.0) and combat.solid.max_penetration_m < 0.03,
+		label + " physical reach and surface stop, damage %.2f" % (hp - target.hp))
+	_release_inputs()
 
 
 func _review_arms() -> void:

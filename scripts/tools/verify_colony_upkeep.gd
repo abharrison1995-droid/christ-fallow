@@ -71,6 +71,7 @@ func _verify_upkeep() -> void:
 	player["perks"]["CALL_OF_THE_HEARTH"] = 1
 	_check(is_equal_approx(float(_state.get_daily_food_cost(0)), 3.8), "Kinship lowers the warrior ration by 10%")
 
+	var before_horn := int(stockpile["spears"])
 	var hotkey := InputEventKey.new()
 	hotkey.keycode = KEY_H
 	hotkey.pressed = true
@@ -78,7 +79,7 @@ func _verify_upkeep() -> void:
 	hotkey.pressed = false
 	root.push_input(hotkey, true)
 	_check(_state.warhorn_active and shaman._is_warhorn_militia() and shaman._get_class_key() == "SHAMAN"
-		and stockpile["spears"] == 0, "H mobilises a Shaman with a work kit and no stockpile withdrawal")
+		and stockpile["spears"] == before_horn, "H mobilises a Shaman with a work kit and no stockpile withdrawal")
 	var enemy: Node = _state.faction_controllers[5].spawn_colonist(shaman.global_position + Vector3.RIGHT,
 		GameData.Lineage.CAVEMAN, GameData.Gender.MALE, GameData.Role.WARRIOR)
 	var previous_hp: float = enemy.hp

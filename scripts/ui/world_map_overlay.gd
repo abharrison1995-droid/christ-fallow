@@ -103,6 +103,10 @@ var _last_legend_band := ""
 
 var _map_area: Control
 var _surface: Control
+var _watch: HBoxContainer
+var _watch_label: Label
+var _patrol: Button
+var _track: Button
 var _clear_button: Button
 var _auto_travel_button: Button
 var _rally_button: Button
@@ -277,6 +281,17 @@ func _ready() -> void:
 	var footer := VBoxContainer.new()
 	footer.add_theme_constant_override("separation", 6)
 	layout.add_child(footer)
+	_watch = HBoxContainer.new()
+	_watch.hide()
+	footer.add_child(_watch)
+	_watch_label = Look.label("", &"", 16)
+	_watch_label.size_flags_horizontal = SIZE_EXPAND_FILL
+	_watch_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_watch.add_child(_watch_label)
+	_track = Look.button("Track shrine [T]", _track_shrine)
+	_watch.add_child(_track)
+	_patrol = Look.button("Patrol [H] · 4 Food", _send_patrol)
+	_watch.add_child(_patrol)
 	var footer_top := HBoxContainer.new()
 	footer.add_child(footer_top)
 	_controls = Look.label(MAP_CONTROLS, &"", 14)
@@ -393,7 +408,45 @@ func get_zoom_band() -> String:
 	return "CLOSE"
 
 
+func _refresh_watch() -> void:
+	var threat = GameState.shrines.infestation
+	_watch.visible = not threat.fronts.is_empty() and not GameState.is_custom_battle()
+	if not _watch.visible:
+		return
+	var next: String = threat.target()
+	_track.visible = not next.is_empty()
+	_patrol.visible = not next.is_empty()
+	if next.is_empty():
+		_watch_label.text = "All reported shrines liberated. The families are safe."
+		return
+	var reason: String = threat.refusal(GameState)
+	_patrol.disabled = not reason.is_empty()
+	_patrol.text = "Watch · %d nights" % threat.patrol if threat.patrol else "Patrol [H] · 4 Food"
+	_patrol.tooltip_text = reason if _patrol.disabled else "Protect both regions for three staffed nights. Keep six Food in reserve."
+	var detail := "At full pressure, raiders take 2 surplus Food per shrine each night."
+	if threat.patrol:
+		detail = "The patrol protects both regions." if threat.staffed(GameState) else "Watch unstaffed. Leave a fit adult within 75 m of a Campfire."
+	elif not reason.is_empty():
+		detail = reason
+	_watch_label.text = "Demon shrine · %s · Pressure %d/3   %s" % [threat.region(GameState, next), threat.fronts[next], detail]
+
+
+func _track_shrine() -> void:
+	var id: String = GameState.shrines.infestation.target()
+	if not id.is_empty():
+		var pos: Vector3 = GameState.world_node.shrine_interact_position(id)
+		set_waypoint(pos)
+		_zoom_at(_map_area.size * 0.5, maxf(1.0, 5.0 / _zoom))
+		center_on_world(pos)
+
+
+func _send_patrol() -> void:
+	GameState.shrines.infestation.provision(GameState)
+	_refresh_watch()
+
+
 func open() -> void:
+	_refresh_watch()
 	_dragging = false
 	_fog_key.visible = GameState.map_exploration.enabled
 	_sync_legend_from_prefs()
@@ -524,6 +577,14 @@ func handle_shortcut(event: InputEventKey) -> bool:
 	if event.echo:
 		return false
 	match key:
+		KEY_T, KEY_H:
+			if not _watch.visible:
+				return false
+			if key == KEY_T:
+				_track_shrine()
+			elif not _patrol.disabled:
+				_send_patrol()
+			return true
 		KEY_SPACE:
 			_recentre_on_chieftain()
 			return true
@@ -563,6 +624,7 @@ func _process(delta: float) -> void:
 		_sync_arena_rally_state()
 		_refresh_route()
 		_refresh_alert_banners()
+		_refresh_watch()
 		if _camp_card.visible:
 			var active_fid := _pinned_camp_fid if _pinned_camp_fid >= 0 else _hovered_camp_fid
 			if active_fid >= 0:
@@ -1046,6 +1108,21 @@ func _draw_map() -> void:
 	_draw_rally(ui_scale)
 	_draw_alerts(ui_scale)
 	_draw_compass_and_scale(ui_scale)
+	var threat = GameState.shrines.infestation
+	for id in threat.fronts:
+		var at := world_to_map(GameState.world_node.shrine_interact_position(id))
+		if not _inside_map(at, 16.0):
+			continue
+		var hostile: bool = threat.threatened(id)
+		var colour := Color("ff996d") if hostile else Color("92d6b0")
+		var radius := 9.0 if _zoom < 2.0 else 13.0
+		_surface.draw_circle(at, radius, Color("241918"))
+		_surface.draw_arc(at, radius, 0, TAU, 28, colour, 2.0, true)
+		Cartography.draw_pictogram(_surface, "shrine_armed", at, radius * 1.3, colour)
+		var caption := "Pressure %d/3" % threat.fronts[id] if hostile else "Liberated"
+		if _zoom < 2.0:
+			continue
+		_draw_map_label(at, caption, roundi(15 * ui_scale), colour, Vector2(0, -26), true)
 
 
 func _draw_region_names(layout_src: Resource, exploration: RefCounted, ui_scale: float) -> void:

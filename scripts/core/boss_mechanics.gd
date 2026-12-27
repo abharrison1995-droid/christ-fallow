@@ -194,7 +194,9 @@ static func tick(actor: CharacterBody3D, target: Node3D, delta: float, can_start
 			data["transitions"] = int(data["transitions"]) + 1
 			GameState.push_log("%s enters Phase %d." % [display_name(actor), entered], "warning")
 		_cue(actor, "animal_roar")
-		VFX.spawn_damage_popup(actor, "PHASE %d" % new_phase, WINDUP_COLOR, 1.2, 2.9)
+		var leader := GameState.get_faction_leader(0) as Node3D
+		if not is_instance_valid(leader) or active_boss(leader) != actor:
+			VFX.spawn_damage_popup(actor, "PHASE %d" % new_phase, WINDUP_COLOR, 1.2, 2.9)
 		# Ash Horn keeps his dedicated third-phase stagger and its recovery.
 		if not actor.has_meta("opening_boss"):
 			if data["mode"] == "travel":

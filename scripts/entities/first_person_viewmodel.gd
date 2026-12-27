@@ -44,6 +44,7 @@ var _tool_mount: Node3D = null
 var _javelin_mount: Node3D = null
 var _quick_throw_pose := Transform3D.IDENTITY
 var _offhand_mount: Node3D = null
+var _shield_handle := Vector3.ZERO
 var _torch_light: OmniLight3D
 var _torch_flame: MeshInstance3D
 
@@ -252,6 +253,7 @@ func setup_for_leader(leader: Node) -> void:
 		_bow_arrow.name = "HeldArrow"
 		_right_pivot.add_child(_bow_arrow)
 		_bow_arrow.hide()
+	_shield_handle = Vector3.ZERO
 	var offhand: Dictionary = GameData.OFFHAND_DEFS.get(_built_offhand_id, {})
 	var offhand_path: String = wdef["offhand_glb"] if model_id == "FLINT_DIRK" else str(offhand.get("glb_path", ""))
 	if not offhand_path.is_empty():
@@ -263,6 +265,11 @@ func setup_for_leader(leader: Node) -> void:
 		_left_pivot.add_child(_offhand_mount)
 		if model_id == "FLINT_DIRK":
 			_offhand_mount.position = Vector3.ZERO
+		elif offhand.get("kind") == "SHIELD":
+			_shield_handle = WeaponGeometry.fit_shield_handle(_offhand_mount, MeshFactory)
+			# The board exports face +Z, the buckler faces -Z.
+			if _built_offhand_id != "HIDE_BUCKLER":
+				_offhand_mount.rotate_object_local(Vector3.UP, PI)
 		_knife_rest = _offhand_mount.transform
 		if _built_offhand_id == "TORCH":
 			var grip := _offhand_mount.find_child("Grip", true, false) as Marker3D
@@ -421,8 +428,8 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 
 	var unarmed := _built_weapon_id == "UNARMED"
 	if unarmed and not mounted and not has_active_action and not javelin_held:
-		base_r_pos += Vector3(-0.063, 0.085, 0.0)
-		base_l_pos += Vector3(0.063, 0.085, 0.0)
+		base_r_pos += Vector3(-0.063, 0.155, 0.0)
+		base_l_pos += Vector3(0.063, 0.155, 0.0)
 		base_r_rot += Vector3(43, 11, -4)
 		base_l_rot += Vector3(45, -9, 0)
 	var working := (_action_name == "WORK" and _action_timer > 0.0)
@@ -701,6 +708,13 @@ func update_viewmodel(delta: float, speed_ratio: float, mounted: bool, javelin_h
 			_recover_hands(solid_pose, delta)
 		if _spear_mount.visible and WeaponGeometry.is_melee(_built_weapon_id):
 			_fit_weapon_grips(spec)
+	if _shield_handle != Vector3.ZERO and _offhand_mount != null and _offhand_mount.visible and not replaces_grip and not javelin_held:
+		var shield := _left_pivot.transform * _offhand_mount.transform
+		var back := 1.0 if _built_offhand_id == "HIDE_BUCKLER" else -1.0
+		var across := -shield.basis.x.normalized() * back
+		var heel := shield.basis.z.normalized() * back
+		Arms.fit(_left_pivot, shield * _shield_handle, Basis(across, heel.cross(across), heel),
+			Vector3(-0.24, -0.52, 0.82).normalized(), _girth, true)
 	_sync_upper_arms()
 	_last_pose_airborne = airborne
 	_last_pose_mounted = mounted

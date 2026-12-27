@@ -47,11 +47,24 @@ func _exercise() -> void:
 	check(supply.spears == 4 and supply.stones == 12, "Starting bundle")
 	await _matrix()
 	await _closeup(leader, "four-close")
-	key(KEY_Z)
+	# The close-up completes on frame_post_draw. Restore the gameplay camera
+	# and return to normal input processing before dispatching a real key.
+	await frames(2)
+	key(_prefs.get_keybind("pov_toggle"))
+	check(pc.is_first_person and not supply.rack.visible, "First person hides reserves on the same input")
 	await frames(4)
-	check(pc.is_first_person and not supply.rack.visible, "First person hides reserves")
-	key(KEY_Z)
+	key(_prefs.get_keybind("pov_toggle"))
+	check(not pc.is_first_person and supply.rack.visible, "Third person restores the rack immediately")
 	await frames(5)
+	_check_reserve(3)
+	var button: Button = _hud()._pov_btn
+	click_at(button.get_global_rect().get_center())
+	await frames(3)
+	check(pc.is_first_person and not supply.rack.visible, "POV button hides the same rack")
+	key(_prefs.get_keybind("pov_toggle"))
+	await frames(3)
+	check(not pc.is_first_person, "POV key returns to third person")
+	_check_reserve(3)
 	key(KEY_F)
 	check(pc.is_javelin_held() and supply.spears == 4, "Quick windup is free")
 	leader.equip_loadout("WAR_CLUB")
@@ -119,6 +132,7 @@ func _exercise() -> void:
 	key(KEY_E)
 	check(supply.spears == 1 and supply.drops.size() == 3 and not spear.is_inside_tree(), "Interact recovers exactly one")
 	check(leader.get_equipped_weapon_id() == "FLINT_JAVELIN", "Auto-ready selected javelin")
+	await _card("recovered", "×1")
 	leader.equip_loadout("RAWHIDE_SLING")
 	for i in 12:
 		pc._javelin_cd = 0.0
@@ -137,6 +151,33 @@ func _exercise() -> void:
 	await _card("refill", "×4")
 	leader.equip_loadout("STONE_SPEAR")
 	await _bouts(leader)
+	_check_drop_order(leader.global_position)
+
+
+func _check_drop_order(origin: Vector3) -> void:
+	var bundle = _game.Ammo.new()
+	for i in bundle.MAX_DROPS:
+		bundle._place(_game, origin + Vector3.RIGHT * i)
+	var shot := Node3D.new()
+	shot.set_script(load("res://scripts/entities/projectile_3d.gd"))
+	_game.projectiles_container.add_child(shot)
+	shot.set("recovery", bundle)
+	shot.set("launch_site", origin + Vector3.RIGHT * 20)
+	var saved: Dictionary = bundle.snapshot(_game.projectiles_container)
+	_game.projectiles_container.remove_child(shot)
+	shot.free()
+	bundle.clear()
+	var restored = _game.Ammo.new()
+	restored.restore(_game, JSON.parse_string(JSON.stringify(saved)))
+	check(restored.drops.size() == 16 and restored.drops.front().global_position.distance_to(origin + Vector3.RIGHT) < 0.01
+		and restored.drops[14].global_position.distance_to(origin + Vector3.RIGHT * 15) < 0.01
+		and restored.drops.back().global_position.distance_to(origin + Vector3.RIGHT * 20) < 0.01,
+		"At capacity a saved flight replaces the oldest landing and restores last")
+	restored._place(_game, origin + Vector3.RIGHT * 21)
+	check(restored.drops.front().global_position.distance_to(origin + Vector3.RIGHT * 2) < 0.01
+		and restored.drops[14].global_position.distance_to(origin + Vector3.RIGHT * 20) < 0.01,
+		"The next landing preserves the paid flight")
+	restored.clear()
 
 
 func _check_reserve(expected: int) -> void:

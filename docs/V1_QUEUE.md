@@ -13,8 +13,9 @@
 | P3 | [Group engagement and follower movement](reviews/P3_ENGAGEMENT.md) · local `c197ac3`, owner playtest at P8 |
 | P4 | [Limited ammunition, recoverable spears and equipped-weapon HUD](reviews/P4_AMMUNITION.md) · local `8f233bb`, owner playtest at P8 |
 | P5 | [Waking Hollow redesign and tutorial](reviews/P5_WAKING_HOLLOW.md) · local `81a76ef`, refine after owner playtesting |
-| P6 | [Two-stage Ash Horn encounter and Barrius of Ugh](reviews/P6_ASH_HORN.md) · review on `job/p6-ash-horn` |
-| P7 | Demonic infestation, shrine conquest and settlement resistance |
+| P6 | [Two-stage Ash Horn encounter and Barrius of Ugh](reviews/P6_ASH_HORN.md) · local `d1b7457` |
+| P7 | [Demonic infestation, shrine conquest and settlement resistance](reviews/P7_INFESTATION.md) · review on `job/p7-infestation` |
+| P7A | [Pre-playtest fixes](reviews/P7A_PREPLAY.md) · combined local review on `job/p7a-preplay` |
 | P8 | Integrated verification and resumed owner playtesting |
 
 ## 1. Active Solo V1 open work

@@ -202,7 +202,8 @@ func _process(delta: float) -> void:
 		_update_exit_sightline(leader)
 	if state == "pending" and left_cave and GameState.factions.has(0) and GameState.factions[0].get("is_founded") == true:
 		state = "completed"
-		GameState.push_log("Your tribe has a home of its own. The Awakening Guide continues.", "success")
+		if not GameState.tutorial_skipped:
+			GameState.push_log("Your tribe has a home of its own. The Awakening Guide continues.", "success")
 		_refresh_hud()
 
 
@@ -312,8 +313,12 @@ func _room_hint(interact: String) -> String:
 			return "Press [%s] beside forage, flint or deadwood (%d/3). Follow the glow to the spears and shield by the low passage." % [interact, gathered_count()]
 		return "Follow the glow to the hunter’s gear by the low passage. Press [%s] to take each item." % interact
 	if room <= 1 and checkpoint < 2 and not defeated.has(Foes.WHELP[0]):
+		if GameState.ammo.spears == 0:
+			return "Crouch [%s]. Raise your shield with LMB or [%s] when the lion coils. Recover a gold-bound spear with [%s]." % [Preferences.keybind_text("crouch"), guard, interact]
 		return "Crouch [%s] under the low stone. When the cave lion coils, raise your shield with LMB or [%s]. Aim your spear as it lands. [%s] throws." % [Preferences.keybind_text("crouch"), guard, throw]
 	if room == 2 and not target_struck:
+		if GameState.ammo.spears == 0:
+			return "Recover a gold-bound spear with [%s], or skip the target and follow the red coals." % interact
 		return "Follow the red coals. Practise on the hide target with [%s] if you wish. Recover your spear with [%s]." % [throw, interact]
 	if room == 3 and not gallery_cleared():
 		return "Two hyenas at once! Keep both in front of you, steer your shield with LMB or [%s] to block their snaps and strike as they recover. The captive waits beyond the chasm." % guard
@@ -580,12 +585,30 @@ func get_active_interact_target(leader: Node3D, _controller: Node) -> Dictionary
 	return {}
 
 
+func _target_hint() -> String:
+	if not cache_taken:
+		return ""
+	if GameState.ammo.spears == 0:
+		return "Optional · [%s] recover a spear" % Preferences.keybind_text("interact")
+	return "[%s] Throw Spear" % Preferences.keybind_text("javelin")
+
+
 func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not active or not is_instance_valid(_interior):
 		return out
-	# Room headers
+	if spears_taken and GameState.ammo.spears == 0:
+		var leader := GameState.get_faction_leader(0) as Node3D
+		if is_instance_valid(leader):
+			var drop := GameState.ammo.nearest(GameState, leader, 14.0)
+			if drop != null and drop.global_position.distance_to(leader.global_position) > GameState.Ammo.REACH:
+				out.append({"id": "cavern:recovery", "interact_id": "spear:%d" % drop.get_instance_id(),
+					"position": drop.global_position + Vector3.UP * 1.2, "title": "Fallen spear",
+					"tier": "regular", "color": Color("f6be54"), "max_dist": 18.0, "interactable": false})
+	# The den header projects into the encounter bar at close range.
 	for i in Layout.ROOMS.size():
+		if i == BOSS_ROOM and not boss_defeated and boss_engaged():
+			continue
 		var room_marker: Label3D = _labels.get("Room%d" % (i + 1)) as Label3D
 		if is_instance_valid(room_marker) and room_marker.visible and not room_marker.text.is_empty():
 			out.append({
@@ -606,7 +629,7 @@ func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
 	if not cache_taken:
 		out.append({"id": "cavern:cache_lbl", "interact_id": "cavern:cache", "position": _local(CACHE_POINT + Vector3.UP * 1.35), "title": "Hunter’s cache", "subtitle": "Shield" if spears_taken else ("Spears" if shield_taken else "Spears & shield"), "tier": "landmark", "color": Color(1.0, 0.93, 0.48), "max_dist": 10.0, "interactable": true, "approach_dist": 7.0})
 	if not target_struck:
-		var t_sub := "[%s] Throw Spear" % Preferences.keybind_text("javelin") if cache_taken else ""
+		var t_sub := _target_hint()
 		out.append({"id": "cavern:target", "position": _local(TARGET_POINT + Vector3.UP * 2.5), "title": "Hide Target", "subtitle": t_sub, "tier": "landmark", "color": Color("f1ddbf"), "max_dist": 14.0, "interactable": false})
 	for gather_id: String in GATHER_ORDER:
 		if not gathered.has(gather_id):
@@ -615,7 +638,7 @@ func get_overlay_prompts(_leader_pos: Vector3) -> Array[Dictionary]:
 		out.append({"id": "cavern:altar", "interact_id": "cavern:boss", "position": _local(SHRINE + Vector3.UP * 1.9),
 			"title": "Ash shrine", "subtitle": "Dormant" if cache_taken else "Find the hunter’s gear first",
 			"tier": "landmark", "color": Color("ffac76"), "max_dist": 14.0, "interactable": cache_taken, "approach_dist": 6.0})
-	if not boss_defeated and is_instance_valid(_boss):
+	if not boss_defeated and is_instance_valid(_boss) and not Boss.BossMechanics.engaged(_boss):
 		var b_pos: Vector3 = (_boss as Node3D).global_position + Vector3.UP * (3.55 if ascended else 2.85)
 		out.append({"id": "cavern:boss_lbl", "interact_id": "cavern:boss", "position": b_pos, "title": _boss.unit_name, "subtitle": "The mask breaks" if Boss.phase(_boss) == "RISING" else ("Winged demon" if ascended else "Keeper of the shrine"), "tier": "boss", "color": Color(0.96, 0.56, 0.42), "max_dist": 26.0, "interactable": not boss_engaged(), "approach_dist": BOSS_CHALLENGE_REACH + 4.5})
 	if boss_defeated and not loot_taken:
@@ -713,7 +736,7 @@ func emerge(leader: Node3D, controller: Node) -> bool:
 
 ## Skip from the Awakening Guide: leave the cave and receive everything it would have given.
 func skip_opening() -> void:
-	if state != "pending":
+	if not holds_world():
 		return
 	var leader: Node3D = GameState.get_faction_leader(0) as Node3D
 	var controller: Node = GameState.player_controller
@@ -723,7 +746,7 @@ func skip_opening() -> void:
 		if is_instance_valid(leader):
 			_exit_to_camp(leader, controller)
 		_retire_interior()
-	var needs_follower := not tribesman_taken or (not left_cave and follower_unit() == null)
+	var needs_follower := not tribesman_taken or follower_unit() == null
 	entered = true
 	left_cave = true
 	if not cache_taken and is_instance_valid(leader):
@@ -1179,6 +1202,7 @@ func on_boss_downed(unit: Node) -> void:
 	if is_instance_valid(_loot):
 		_loot.visible = not loot_taken
 	_play_sfx("cave_rockfall_c", _local(_gate_center() + Vector3.UP), 0.0, -6.0)
+	GameState.world_history.record(int(GameState.day_count), "shrine", "Ash Horn fell. The Waking Hollow shrine was liberated.")
 	GameState.push_log("Ash Horn Ascendant falls. The shrine’s hold breaks. The bone gate swings open.", "success")
 	_refresh_hud()
 
@@ -1198,6 +1222,9 @@ func _spawn_boss() -> void:
 ## Unloads Ash Horn and, while he is undefeated, puts him back at home at full health, not engaged.
 func _reset_boss() -> void:
 	if is_instance_valid(_boss):
+		# A retry during the transformation must honour the completed first fight.
+		if Boss.phase(_boss) == "RISING":
+			ascended = true
 		Boss.unload(_boss)
 	_boss = null
 	_spawn_boss()
@@ -1754,7 +1781,7 @@ func _update_interior_labels() -> void:
 	_set_label("ExitPrompt", "[%s] Climb out into daylight" % interact)
 	_set_label("LipMarker", "Low lip · [%s] crouch" % Preferences.keybind_text("crouch"))
 	_set_label("CacheMarker", "" if cache_taken else "Hunter’s cache · [%s] collect gear" % interact)
-	_set_label("TargetMarker", "" if target_struck else ("Hide target · [%s] throw the spear" % Preferences.keybind_text("javelin") if cache_taken else "Hide target"))
+	_set_label("TargetMarker", "" if target_struck else ("Hide target · " + _target_hint() if cache_taken else "Hide target"))
 	for gather_id: String in GATHER_ORDER:
 		_set_label("Gather_" + gather_id, "" if gathered.has(gather_id) else "%s · [%s] gather" % [str(GATHERABLES[gather_id]["label"]), interact])
 	# The den's name plate shows only while Ash Horn waits by his fires.
