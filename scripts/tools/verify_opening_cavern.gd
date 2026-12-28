@@ -2006,7 +2006,15 @@ func _new_game(label: String) -> bool:
 	_check(hollow != null and hollow.theme_type_variation == &"PrimaryButton", "The Waking Hollow start is the primary choice")
 	if not _press_button(page, label):
 		return false
-	return _check(await _wait_for_campaign(), "%s starts the campaign" % label)
+	var launched := await _wait_for_campaign()
+	# Exercise the legacy exterior entry route. verify_opening_story covers the new default.
+	if launched and label == "Awaken at the Waking Hollow" and _legacy_entry():
+		state.opening_cavern().clear_story()
+	return _check(launched, "%s starts the campaign" % label)
+
+
+func _legacy_entry() -> bool:
+	return true
 
 
 func _return_and_new_game(label: String) -> bool:

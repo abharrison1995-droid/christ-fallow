@@ -65,6 +65,8 @@ func _tour() -> void:
 	var controller: Node = state.player_controller
 	if not _check(cavern != null and cavern.is_pending(), "The Waking Hollow start is pending"):
 		return
+	# The room tour starts outside before the new story enters the cave.
+	cavern.clear_story()
 	# Calm rooms: the tutorial foes are recorded as defeated before the interior is built, so none spawn.
 	for foe_id: String in ["waking_whelp", "waking_gallery_a", "waking_gallery_b"]:
 		cavern.defeated[foe_id] = true

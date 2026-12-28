@@ -470,6 +470,8 @@ func _begin_campaign(load_saved: bool, leader: String = "", tribe: String = "", 
 		await get_tree().process_frame
 	_title.hide()
 	_launching = false
+	if opening_cavern and not load_saved and is_instance_valid(GameState.opening_cavern()):
+		GameState.opening_cavern().start_story()
 
 
 func _show_builder(setup: Dictionary = {}) -> void:

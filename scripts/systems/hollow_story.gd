@@ -1,0 +1,341 @@
+extends Node3D
+## Only the film runs through pause. The personal follower is outside workforce and squad registries.
+const Rig = preload("res://scripts/entities/crag_born_trial.gd")
+const COMPANION_ID := "kou_ugh"
+const PROLOGUE_END := 5.4
+const WAKE_END := 13.4
+
+var cavern: Node
+var chief: Node3D
+var beat := ""
+var elapsed := 0.0
+var companion: Node3D
+var trail: Array[Vector3] = []
+var recovery := 0.0
+var filming := false
+var original: Camera3D
+var camera: Camera3D
+var original_pose: Transform3D
+var first_person := false
+var hidden: Array[Node] = []
+var old_mouse: Input.MouseMode
+var old_pause := false
+var old_tree_pause := false
+var layer: CanvasLayer
+var caption: Label
+var fade: ColorRect
+var stage: Node3D
+var tainted: Node3D
+var demon: Node3D
+var glow: OmniLight3D
+var magma: MeshInstance3D
+var calm := false
+
+
+func begin(host: Node, actor: Node3D, start: String) -> void:
+	cavern = host
+	chief = actor
+	beat = start
+	if cavern.active:
+		cavern.seal_story_entry()
+	if beat == "joined":
+		_spawn_guide()
+		return
+	original = get_viewport().get_camera_3d()
+	old_pause = GameState.is_paused
+	if original == null or not GameState.set_manual_pause(true):
+		_join()
+		return
+	filming = true
+	process_mode = PROCESS_MODE_ALWAYS
+	old_tree_pause = get_tree().paused
+	get_tree().paused = true
+	old_mouse = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	calm = Preferences.get_value("reduced_motion") == true
+	original_pose = chief._skinned_trial.transform
+	first_person = chief.is_first_person_hidden()
+	if first_person:
+		chief.set_first_person_view(false)
+	var hud: Control = GameState.hud_controller
+	for item in [hud, hud.get_world_prompts_overlay(), GameState.player_controller._fp_viewmodel,
+			chief._hp_bg, chief._hp_fill, chief._selection_ring, chief._leader_nameplate]:
+		if is_instance_valid(item) and item.visible:
+			hidden.append(item)
+			item.hide()
+	camera = Camera3D.new()
+	camera.fov = 48
+	add_child(camera)
+	camera.make_current()
+	_overlay()
+	if beat == "prologue":
+		_exterior()
+		_run_in(0.0)
+	else:
+		_spawn_guide()
+		_wake(0.0)
+
+
+func _overlay() -> void:
+	layer = CanvasLayer.new()
+	layer.layer = 24
+	add_child(layer)
+	fade = ColorRect.new()
+	layer.add_child(fade)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption = Label.new()
+	layer.add_child(caption)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	caption.offset_top = -180
+	caption.offset_bottom = -32
+	caption.offset_left = 80
+	caption.offset_right = -80
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.add_theme_font_size_override("font_size", 34)
+	caption.add_theme_constant_override("outline_size", 10)
+	caption.add_theme_color_override("font_outline_color", Color.BLACK)
+	var skip := Button.new()
+	skip.text = "Skip scene"
+	layer.add_child(skip)
+	skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	skip.position += Vector2(-32, 24)
+	skip.pressed.connect(_advance)
+
+
+func _input(event: InputEvent) -> void:
+	if not filming:
+		return
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == Preferences.get_keybind("pause")):
+		get_viewport().set_input_as_handled()
+		_advance()
+
+
+func _actor(tint: Color, face: String) -> Node3D:
+	var body := Rig.new()
+	add_child(body)
+	body.setup_kit(MeshFactory, tint, "broad", "FORAGER", GameData.Lineage.CRAG_BORN, "", false, "", "", face)
+	for slot in ["Weapon", "Back"]:
+		var prop := body._skeleton.get_node_or_null(slot) as Node3D
+		if prop != null:
+			prop.hide()
+	return body
+
+
+func _exterior() -> void:
+	stage = Node3D.new()
+	add_child(stage)
+	stage.global_transform = chief.global_transform.translated_local(Vector3(0, 0, -2.2))
+	tainted = _actor(Color("73241d"), "ochre_mask")
+	tainted.global_transform = stage.global_transform.rotated_local(Vector3.UP, PI)
+	# Temporary anonymous stand-in. No boss instance, encounter state, music or rewards.
+	demon = load("res://assets/models/cave/ash_horn/AshHorn_Ascendant.glb").instantiate()
+	stage.add_child(demon)
+	glow = OmniLight3D.new()
+	glow.light_color = Color(1, 0.19, 0.035)
+	glow.omni_range = 4.0
+	glow.position.y = 1.1
+	stage.add_child(glow)
+	magma = MeshInstance3D.new()
+	magma.position.y = 0.09
+	var pool := CylinderMesh.new()
+	pool.height = 0.06
+	pool.top_radius = 1.15
+	pool.bottom_radius = 1.2
+	magma.mesh = pool
+	var mat := ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = """
+shader_type spatial;
+render_mode unshaded;
+varying vec2 plane;
+void vertex() { plane = VERTEX.xz; }
+void fragment() {
+	vec2 p = plane * 8.0;
+	float vein = sin(p.x + cos(p.y)) + cos(p.y + sin(p.x * 1.3));
+	float heat = 1.0 - smoothstep(0.05, 0.6, abs(vein));
+	float edge = length(plane) + 0.12 * vein;
+	if (edge > 1.0) { discard; }
+	ALBEDO = mix(vec3(0.42, 0.012, 0.0), vec3(3.5, 0.65, 0.025), heat);
+}"""
+	magma.material_override = mat
+	stage.add_child(magma)
+
+
+func _spawn_guide() -> void:
+	companion = _actor(Color("66784a"), "ash_brow")
+	companion.name = "Kou-ugh"
+	companion.set_meta("party_id", COMPANION_ID)
+	# Temporary elder kit until the bespoke Druid head, beard and fabrics arrive.
+	companion.sync_village_adornments(MeshFactory, "", true, false, true)
+	companion.global_position = chief.global_position + Vector3(0.75, 0, -1.35)
+	companion.look_at(chief.global_position)
+	companion.update_action("ELDER_IDLE", 0.0, 0.05, false)
+	if filming:
+		var fill := OmniLight3D.new()
+		fill.light_color = Color(1.0, 0.82, 0.63)
+		fill.light_energy = 1.3
+		fill.omni_range = 4.0
+		camera.add_child(fill)
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(chief):
+		restore()
+		return
+	if not filming:
+		if beat == "joined" and not GameState.is_paused:
+			_follow(delta)
+		return
+	# A cold Continue mounts an empty terrain renderer. Keep its bounded stream ticking
+	# behind the loading screen without advancing the world or its actors.
+	if beat == "prologue" and is_instance_valid(GameState.world_node._terrain):
+		GameState.world_node._terrain.stream(chief.global_position, chief.global_position)
+	if GameState.is_pipeline_warmup_pending():
+		return
+	elapsed += delta
+	if elapsed >= (PROLOGUE_END if beat == "prologue" else WAKE_END):
+		_advance()
+	elif beat == "prologue":
+		_run_in(delta)
+	else:
+		_wake(delta)
+
+
+func _run_in(delta: float) -> void:
+	var rig: Node3D = chief._skinned_trial
+	var run := clampf(1.0 - elapsed / 1.55, 0, 1)
+	var fall := smoothstep(3.85, 4.65, elapsed)
+	rig.transform = original_pose.translated(Vector3(0, 0.32 * fall, 4.8 * run)).rotated_local(Vector3.RIGHT, fall * 1.43)
+	rig.update_action("RUN" if run > 0 else "IDLE", 5.0 if run > 0 else 0.0, delta, false)
+	tainted.update_action("WOUNDED", 0.0, delta, false)
+	tainted.visible = elapsed < 2.85
+	demon.visible = not tainted.visible
+	magma.scale = Vector3.ONE * maxf(0.001, smoothstep(2.25, 3.25, elapsed))
+	glow.light_energy = 3.0 + magma.scale.x * 8.0
+	var flash := maxf(0, 1.0 - absf(elapsed - 2.85) * 3.0)
+	fade.color = Color(1, 0.77, 0.42, flash * (0.18 if calm else 1.0)) if elapsed < 3.3 else Color(0, 0, 0, smoothstep(4.3, 5.0, elapsed))
+	if elapsed < 0.5:
+		fade.color = Color(0, 0, 0, 1.0 - smoothstep(0.1, 0.5, elapsed))
+	var z := run * 4.8 + fall * 0.85 if not calm else 1.5
+	camera.global_position = chief.global_transform * Vector3(-4.25 if calm else -4.1, 1.48, z + 0.65)
+	camera.look_at(chief.global_transform * Vector3(0, 1.13, z - 0.95))
+
+
+func _wake(delta: float) -> void:
+	var t := elapsed
+	var toward := smoothstep(4.0, 4.62, t) - smoothstep(6.25, 6.8, t) + smoothstep(7.7, 8.28, t) - smoothstep(9.1, 9.7, t)
+	if calm:
+		toward = roundf(toward)
+	var focus := companion.global_position.lerp(chief.global_position, toward)
+	camera.global_position = chief.global_position + Vector3(-1.85, 1.57, lerpf(0.12, -1.65, toward))
+	camera.look_at(focus + Vector3.UP * 1.32)
+	companion.update_action("ELDER_IDLE", 0.0, delta, false)
+	chief._skinned_trial.update_action("IDLE", 0.0, delta, false)
+	fade.color = Color(0, 0, 0, 1.0 - smoothstep(0, 0.65, t))
+	var player := str(chief.unit_name) + "\n"
+	if t < 4.25:
+		caption.text = "He tells us he followed a weird groan into here in the hopes of finding an injured buck."
+	elif t < 6.5:
+		caption.text = player + "well that’s just my buck."
+	elif t < 8.0:
+		caption.text = "Kou-ugh\n…"
+	elif t < 9.45:
+		caption.text = player + "…"
+	else:
+		caption.text = "Kou-ugh\nanywho… the entrance caved in behind me so we better get a wriggle on."
+
+
+func _advance() -> void:
+	if not filming:
+		return
+	if beat == "prologue":
+		chief._skinned_trial.transform = original_pose
+		for item in [stage, tainted]:
+			remove_child(item)
+			item.queue_free()
+		cavern._enter(chief, GameState.player_controller)
+		cavern.seal_story_entry()
+		chief.set_first_person_view(false)
+		camera.make_current()
+		beat = "wake"
+		elapsed = 0
+		_spawn_guide()
+		_wake(0)
+	else:
+		_join()
+
+
+func _join() -> void:
+	if not cavern.active:
+		cavern._enter(chief, GameState.player_controller)
+	if not is_instance_valid(companion):
+		_spawn_guide()
+	beat = "joined"
+	restore()
+	cavern._show_lesson("movement")
+
+
+func restore() -> void:
+	if not filming:
+		return
+	filming = false
+	if is_instance_valid(chief) and is_instance_valid(chief._skinned_trial):
+		chief._skinned_trial.transform = original_pose
+		if first_person:
+			chief.set_first_person_view(true)
+	for item in hidden:
+		if is_instance_valid(item):
+			item.show()
+	if is_instance_valid(original) and original.is_inside_tree():
+		original.make_current()
+	for item in [camera, layer]:
+		if item.is_inside_tree():
+			remove_child(item)
+			item.queue_free()
+	get_tree().paused = old_tree_pause
+	GameState.set_manual_pause(old_pause)
+	Input.mouse_mode = old_mouse
+	process_mode = PROCESS_MODE_INHERIT
+
+
+func _exit_tree() -> void:
+	restore()
+
+
+# Follow actual traversed points. A downed guide or a disconnected route rejoins at safe leader feet.
+func down_guide() -> void:
+	if beat == "joined":
+		recovery = 3.0
+		trail.clear()
+
+
+func _follow(delta: float) -> void:
+	if not is_instance_valid(companion):
+		_spawn_guide()
+	var at := chief.global_position
+	if recovery > 0:
+		recovery = maxf(0, recovery - delta)
+		companion.update_action("WOUNDED", 0.0, delta, false)
+		if recovery > 0:
+			return
+		companion.global_position = at
+	var distance := companion.global_position.distance_to(at)
+	if distance > 9.0 or trail.size() > 48:
+		trail.clear()
+		companion.global_position = at
+	if trail.is_empty() or trail.back().distance_to(at) >= 0.28:
+		trail.append(at)
+	var speed := 0.0
+	if trail.size() > 5:
+		var point: Vector3 = trail.front()
+		var flat := Vector3(point.x, companion.global_position.y, point.z)
+		if flat.distance_to(companion.global_position) > 0.01:
+			companion.look_at(flat)
+		speed = clampf(distance * 1.9, 2.1, 7.0)
+		companion.global_position = companion.global_position.move_toward(point, speed * delta)
+		if companion.global_position.is_equal_approx(point):
+			trail.pop_front()
+	companion.update_action("ELDER_WALK" if speed > 0 else "ELDER_IDLE", speed, delta, false)

@@ -43,6 +43,8 @@ func _run() -> void:
 		await _arena()
 		await _return_to_title()
 	if await _new_game("Awaken at the Waking Hollow"):
+		# Exercise the original exterior Interact route before the boss checks.
+		game.opening_cavern().clear_story()
 		await _bone_tooth()
 	if failures == 0:
 		print("BOSS MECHANICS VERIFICATION PASSED (%d checks)" % checks)

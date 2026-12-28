@@ -570,7 +570,9 @@ static func _unpack_opening_cavern(raw: Variant) -> Dictionary:
 	var yaw := float(cavern.get("mouth_yaw", 0.0))
 	var left: bool = cavern.get("left_cave") == true or state != "pending"
 	var raw_hp: Variant = cavern.get("boss_hp")
+	var beat: Variant = cavern.get("story_beat")
 	var result := {
+		"story_beat": beat if beat is String and beat in ["prologue", "wake", "joined"] else "",
 		"state": state,
 		"active": cavern.get("active") == true and not left,
 		"entered": cavern.get("entered") == true or left,

@@ -86,6 +86,27 @@ const OBJECTIVE_TEXT := [
 	"Found your own place, wherever you wish",
 ]
 
+const Story = preload("res://scripts/systems/hollow_story.gd")
+var story: Node3D
+
+
+func start_story(beat := "prologue") -> void:
+	if is_instance_valid(story) or not is_instance_valid(GameState.get_faction_leader(0)):
+		return
+	if beat == "joined" or (holds_world() and active == (beat == "wake")):
+		story = Story.new()
+		add_child(story)
+		story.begin(self, GameState.get_faction_leader(0), beat)
+
+
+func clear_story() -> void:
+	if is_instance_valid(story):
+		story.restore()
+		remove_child(story)
+		story.queue_free()
+		story = null
+
+
 var state := ""
 var active := false
 ## Contract with PlayerController and the camera rig: embers, fungus and daylight light this cave.
@@ -185,7 +206,7 @@ func _process(delta: float) -> void:
 				if room == BOSS_ROOM and not boss_defeated:
 					GameState.push_log("Checkpoint: the threshold of Ash Horn's den. If he bests you, you will come to here.", "info")
 			var from_entry := Vector2(local.x - Layout.ENTRY.x, local.z - Layout.ENTRY.z).length()
-			if from_entry > ENTRY_PROMPT_ARM:
+			if story == null and from_entry > ENTRY_PROMPT_ARM:
 				_entry_prompt_armed = true
 			var entry_label: Label3D = _labels.get("EntryPrompt")
 			if is_instance_valid(entry_label):
@@ -394,7 +415,7 @@ func use_context_action() -> bool:
 
 
 func _interact_target(local: Vector3) -> String:
-	if _near(local, Layout.ENTRY, 3.0):
+	if story == null and _near(local, Layout.ENTRY, 3.0):
 		return "entry"
 	if _near(local, Layout.EXIT, 3.2):
 		return "exit"
@@ -493,6 +514,8 @@ func on_chieftain_bested() -> void:
 	checkpoint = maxi(checkpoint, BOSS_ROOM)
 	_teleport(leader, _checkpoint_position(), controller, _checkpoint_yaw())
 	_reset_boss()
+	if is_instance_valid(story):
+		story.down_guide()
 	_play_sfx("cave_rockfall_c", leader.global_position, 0.0, -10.0)
 	GameState.push_log("Ash Horn's blow knocks you senseless. You come to at the den threshold, and he waits by his fires again.", "warning")
 	_refresh_hud()
@@ -700,8 +723,23 @@ func interact(leader: Node3D, controller: Node) -> bool:
 	return true
 
 
+func seal_story_entry() -> void:
+	# Keep the original mouth and daylight for legacy saves.
+	if not active or _interior.has_node("StoryRockfall"):
+		return
+	_interior.get_node("Daylight").hide()
+	var rocks := Node3D.new()
+	rocks.name = "StoryRockfall"
+	_interior.add_child(rocks)
+	rocks.position = Layout.ENTRY + Vector3.BACK * 1.1
+	for i in 5:
+		var offset := Vector3((i - 2) * 1.1, 1.2, 0.2 * cos(i * 2.0))
+		var slab := _box(rocks, "Stone", offset, Vector3(1.8, 4.6, 1.1), Color("605348").darkened(i * 0.06), 0.0)
+		slab.rotation.z = 0.22 * sin(i * 2.5)
+
+
 func step_outside(leader: Node3D, controller: Node) -> bool:
-	if not active:
+	if not active or story != null:
 		return false
 	active = false
 	_set_cave_mode(false)
@@ -843,6 +881,7 @@ func serialize() -> Dictionary:
 	if state.is_empty():
 		return {}
 	var block := {
+		"story_beat": story.beat if is_instance_valid(story) else "",
 		"state": state,
 		"active": active,
 		"ascended": ascended,
@@ -945,9 +984,13 @@ func restore_from_save(saved: Dictionary, leader: Node3D, controller: Node) -> v
 		_rescue_leader(leader, controller)
 	_restore_follower(leader)
 	_refresh_hud()
+	var beat := str(saved.get("story_beat", ""))
+	if beat in ["prologue", "wake", "joined"]:
+		start_story(beat)
 
 
 func reset() -> void:
+	clear_story()
 	if active:
 		_set_cave_mode(false)
 	active = false
