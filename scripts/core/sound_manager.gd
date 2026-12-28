@@ -737,6 +737,7 @@ func set_music_state(state: String, fade_seconds: float = DEFAULT_FADE_SECONDS) 
 		return false
 	_last_music_state = key
 
+	var prev_state := _active_music_state
 	var incoming := _music_b if _active_music_track == 0 else _music_a
 	var outgoing := _music_a if _active_music_track == 0 else _music_b
 	_active_music_track = 1 if _active_music_track == 0 else 0
@@ -758,19 +759,30 @@ func set_music_state(state: String, fade_seconds: float = DEFAULT_FADE_SECONDS) 
 			incoming.play()
 		return true
 
-	var out_start_gain := clampf(db_to_linear(outgoing.volume_db), 0.0, 1.0)
 	_set_track_fade(SILENT_DB, incoming)
 	incoming.play()
 	_music_tween = create_tween()
-	_music_tween.tween_method(
-		func(t: float) -> void: _apply_equal_power_crossfade(t, incoming, outgoing, out_start_gain),
-		0.0, 1.0, fade_seconds
-	)
-	_music_tween.tween_callback(func() -> void:
-		if is_instance_valid(outgoing):
-			outgoing.stop()
-			outgoing.stream = null
-	)
+	if key == "TITLE" or prev_state == "TITLE":
+		# Preserve exact pre-existing Title enter/leave fade behavior.
+		_music_tween.set_parallel(true)
+		_music_tween.tween_method(_set_track_fade.bind(incoming), SILENT_DB, 0.0, fade_seconds)
+		_music_tween.tween_method(_set_track_fade.bind(outgoing), outgoing.volume_db, SILENT_DB, fade_seconds)
+		_music_tween.chain().tween_callback(func() -> void:
+			if is_instance_valid(outgoing):
+				outgoing.stop()
+				outgoing.stream = null
+		)
+	else:
+		var out_start_gain := clampf(db_to_linear(outgoing.volume_db), 0.0, 1.0)
+		_music_tween.tween_method(
+			func(t: float) -> void: _apply_equal_power_crossfade(t, incoming, outgoing, out_start_gain),
+			0.0, 1.0, fade_seconds
+		)
+		_music_tween.tween_callback(func() -> void:
+			if is_instance_valid(outgoing):
+				outgoing.stop()
+				outgoing.stream = null
+		)
 	return true
 
 

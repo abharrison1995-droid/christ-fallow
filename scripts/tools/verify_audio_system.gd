@@ -204,6 +204,14 @@ func _run() -> void:
 		var manifest_paths: Array = music_manifest.get(req_state, [])
 		check(not pool.is_empty() and pool.size() == manifest_paths.size(),
 			"Music manifest state preloaded (%d tracks): %s" % [pool.size(), req_state])
+	var title_paths: Array = music_manifest.get("TITLE", [])
+	var title_pool: Array = _sound._music_pools.get("TITLE", [])
+	var title_ref := load("res://assets/audio/music/title/title_02.ogg") as AudioStreamOggVorbis
+	check(title_paths == ["res://assets/audio/music/title/title_02.ogg"] and title_pool.size() == 1
+		and title_ref != null and (title_pool[0] as AudioStreamOggVorbis).packet_sequence == title_ref.packet_sequence
+		and not ResourceLoader.exists("res://assets/audio/music/title/title_01.ogg")
+		and not FileAccess.file_exists("res://assets/audio/music/title/title_01.ogg"),
+		"TITLE remains singleton title_02.ogg with title_01.ogg excluded from repo and rotation")
 	check(AudioServer.get_bus_index(&"Ambience") >= 0 and AudioServer.get_bus_index(&"Weather") >= 0,
 		"SoundManager creates Ambience and Weather audio buses")
 
@@ -244,8 +252,12 @@ func _run() -> void:
 	await frames(3)
 	check(not _state.game_active, "Title starts without active campaign")
 	var title_track: AudioStreamPlayer = _sound._music_b if _sound._music_a.stream == null else _sound._music_a
-	check(_sound.get_active_music_state() == "TITLE" and title_track.playing and title_track.bus == &"Music",
-		"The pooled TITLE track plays at startup on the Music bus")
+	var title_ogg := title_track.stream as AudioStreamOggVorbis
+	var title_expected := load("res://assets/audio/music/title/title_02.ogg") as AudioStreamOggVorbis
+	check(_sound.get_active_music_state() == "TITLE" and title_track.playing and title_track.bus == &"Music"
+		and is_equal_approx(title_track.volume_db, 0.0) and title_ogg != null and title_expected != null
+		and title_ogg.packet_sequence == title_expected.packet_sequence,
+		"The singleton title_02.ogg TITLE track plays at startup on the Music bus at 0 dB")
 	_prefs.set_value("music", 0.30)
 	check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.30)),
 		"Music slider changes the Music bus volume")
@@ -435,12 +447,19 @@ func _run() -> void:
 	check(not is_instance_valid(seasonal_mixer) and not is_instance_valid(seasonal_player),
 		"Return to Title frees the mixer and its seasonal players")
 	check(_sound.get_active_music_state() == "TITLE", "Return to Title restores active TITLE music")
-	await frames(24)
+	await frames(30)
 	var cleared_tracks := 0
+	var active_title_track: AudioStreamPlayer = null
 	for track in [_sound._music_a, _sound._music_b]:
 		if not track.playing and track.stream == null:
 			cleared_tracks += 1
-	check(cleared_tracks == 1, "Return to Title fade releases the outgoing campaign stream")
+		elif track.playing:
+			active_title_track = track
+	var restored_ogg := active_title_track.stream as AudioStreamOggVorbis if active_title_track != null else null
+	check(cleared_tracks == 1 and restored_ogg != null and title_expected != null
+		and restored_ogg.packet_sequence == title_expected.packet_sequence
+		and is_equal_approx(active_title_track.volume_db, 0.0),
+		"Return to Title fade releases the outgoing campaign stream and restores singleton title_02.ogg at 0 dB")
 
 	_sound._update_flight_wind(1.0, 1.0)
 	_sound.shutdown()

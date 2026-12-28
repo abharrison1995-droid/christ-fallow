@@ -540,7 +540,7 @@ func start_custom_battle(setup: Dictionary) -> bool:
 	if is_instance_valid(hud_controller):
 		hud_controller.activate_campaign()
 	time_changed.emit(time_of_day, day_count, current_phase)
-	_sync_campaign_music(REGION_MUSIC_FADE_SEC)
+	_sync_campaign_music(0.8)
 	return true
 
 
@@ -841,7 +841,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	AwakeningGuide.advance(self)
 	if is_instance_valid(hud_controller):
 		hud_controller.activate_campaign()
-	_sync_campaign_music(REGION_MUSIC_FADE_SEC)
+	_sync_campaign_music(0.8)
 	if opening_cavern() == null or not opening_cavern().is_pending():
 		var prefs: Node = get_node_or_null("/root/Preferences")
 		var interact_key: String = prefs.keybind_text("interact") if prefs != null else "E"
@@ -2539,7 +2539,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		game_started.emit()
 	campaign_loaded.emit()
 	festival_changed.emit()
-	_sync_campaign_music(REGION_MUSIC_FADE_SEC)
+	_sync_campaign_music(0.8)
 	if not _conquest_pending_factions.is_empty():
 		is_paused = true
 		conquest_triggered.emit(_conquest_pending_factions.keys()[0])
