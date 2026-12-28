@@ -1,7 +1,12 @@
 {
-  "status": "reviewed standalone art; not integrated; Godot import deliberately disabled",
-  "count": 24,
+  "status": "All 42 reviewed normal adult runtime GLBs; inactive transfer only; NOT integrated; Godot import disabled by .gdignore. Original 24 editable sources retained. Full 42-source archive delivered separately.",
+  "count": 42,
   "target_count": 42,
+  "editable_sources_archive": {
+    "filename": "normal-sources-v1-20261228.zip",
+    "sha256": "695d43fd8402b9a5b26d6d66bf156d4b68ad013eac9624aa5c104fba7df2e32c",
+    "bytes": 28087129
+  },
   "models": [
     {
       "lineage": "crag_born",
@@ -37,6 +42,11 @@
           "sha256": "14aff4b6dded6170db9061000f7312ee9fd70cf1cf78aec434e52b68e87ef3e5",
           "bytes": 3480735
         }
+      },
+      "editable_source_archive": {
+        "path": "tribesman-8500-redo/out/chieftain_8500.blend",
+        "sha256": "14aff4b6dded6170db9061000f7312ee9fd70cf1cf78aec434e52b68e87ef3e5",
+        "bytes": 3480735
       }
     },
     {
@@ -73,6 +83,11 @@
           "sha256": "bd603f999f91fd7e8a3a6c2ba3b793b25a6e15437e60b1c6763c10bd3a9bdd57",
           "bytes": 3482281
         }
+      },
+      "editable_source_archive": {
+        "path": "tribesman-8500-redo/out/chieftain_female_8500.blend",
+        "sha256": "bd603f999f91fd7e8a3a6c2ba3b793b25a6e15437e60b1c6763c10bd3a9bdd57",
+        "bytes": 3482281
       }
     },
     {
@@ -109,6 +124,11 @@
           "sha256": "7e037173774f6ca471ea54f47e1a2e89b2d22f95916e9199c5e7d40fb0a2e506",
           "bytes": 3470375
         }
+      },
+      "editable_source_archive": {
+        "path": "tribesman-8500-redo/out/tribesman_broad_8500.blend",
+        "sha256": "7e037173774f6ca471ea54f47e1a2e89b2d22f95916e9199c5e7d40fb0a2e506",
+        "bytes": 3470375
       }
     },
     {
@@ -145,6 +165,11 @@
           "sha256": "83036d39b16b637389422ee9cb1fab7f78791255faed26a52499959bd676dd30",
           "bytes": 3461765
         }
+      },
+      "editable_source_archive": {
+        "path": "tribesman-8500-redo/out/tribeswoman_braided_8500.blend",
+        "sha256": "83036d39b16b637389422ee9cb1fab7f78791255faed26a52499959bd676dd30",
+        "bytes": 3461765
       }
     },
     {
@@ -181,6 +206,11 @@
           "sha256": "b88d61c443a8688328a66a8bbe9997bf58e84a000fe9757cf5b0f3ab1ad36bef",
           "bytes": 3267749
         }
+      },
+      "editable_source_archive": {
+        "path": "cragborn-variants-8500/out/crag_born_cropped_8500.blend",
+        "sha256": "b88d61c443a8688328a66a8bbe9997bf58e84a000fe9757cf5b0f3ab1ad36bef",
+        "bytes": 3267749
       }
     },
     {
@@ -217,6 +247,11 @@
           "sha256": "8b08f733646251e68a1bd1effb4034b1cf7f820c908450d0c719a0dfef6d0565",
           "bytes": 3352935
         }
+      },
+      "editable_source_archive": {
+        "path": "cragborn-variants-8500/out/crag_born_twin_knots_8500.blend",
+        "sha256": "8b08f733646251e68a1bd1effb4034b1cf7f820c908450d0c719a0dfef6d0565",
+        "bytes": 3352935
       }
     },
     {
@@ -253,6 +288,11 @@
           "sha256": "25346fb14a778f292e9ddb8a7cbf771f5aeab7a80336a07dbf701dce331ec723",
           "bytes": 3460903
         }
+      },
+      "editable_source_archive": {
+        "path": "goliath-8500-redo/out/goliath_chieftain_male_8500.blend",
+        "sha256": "25346fb14a778f292e9ddb8a7cbf771f5aeab7a80336a07dbf701dce331ec723",
+        "bytes": 3460903
       }
     },
     {
@@ -289,6 +329,11 @@
           "sha256": "70be44bf5641deab199b7f4a3b2fb07eee09ceaa6c8385746d9d8867731bb4fc",
           "bytes": 3463889
         }
+      },
+      "editable_source_archive": {
+        "path": "goliath-8500-redo/out/goliath_chieftain_female_8500.blend",
+        "sha256": "70be44bf5641deab199b7f4a3b2fb07eee09ceaa6c8385746d9d8867731bb4fc",
+        "bytes": 3463889
       }
     },
     {
@@ -325,6 +370,11 @@
           "sha256": "66da00e2b6ee30cd65149f59abe91f1522644e99f56e8841bb4736a79a80b303",
           "bytes": 3358739
         }
+      },
+      "editable_source_archive": {
+        "path": "goliath-8500-redo/out/goliath_tribesman_8500.blend",
+        "sha256": "66da00e2b6ee30cd65149f59abe91f1522644e99f56e8841bb4736a79a80b303",
+        "bytes": 3358739
       }
     },
     {
@@ -361,6 +411,11 @@
           "sha256": "d217d73a8fc07f3e8efcd35000de1010e6ef84d6220f31355a20eb2d6765519d",
           "bytes": 3394313
         }
+      },
+      "editable_source_archive": {
+        "path": "goliath-8500-redo/out/goliath_tribeswoman_8500.blend",
+        "sha256": "d217d73a8fc07f3e8efcd35000de1010e6ef84d6220f31355a20eb2d6765519d",
+        "bytes": 3394313
       }
     },
     {
@@ -397,6 +452,11 @@
           "sha256": "b2e8193cf84512f67572ee8b1503118ba7f3679a20814ee8e90ea398531f93a0",
           "bytes": 3334923
         }
+      },
+      "editable_source_archive": {
+        "path": "goliath-variants-8500/out/goliath_tribesman_cropped_8500.blend",
+        "sha256": "b2e8193cf84512f67572ee8b1503118ba7f3679a20814ee8e90ea398531f93a0",
+        "bytes": 3334923
       }
     },
     {
@@ -433,6 +493,11 @@
           "sha256": "c6d4411080a03da8b897e9f8df7d5127a47b0749486b0ca631888956bbccf168",
           "bytes": 3398449
         }
+      },
+      "editable_source_archive": {
+        "path": "goliath-variants-8500/out/goliath_tribeswoman_twin_knots_8500.blend",
+        "sha256": "c6d4411080a03da8b897e9f8df7d5127a47b0749486b0ca631888956bbccf168",
+        "bytes": 3398449
       }
     },
     {
@@ -469,6 +534,11 @@
           "sha256": "a2675dd46aed88a64680f5e8973645da9fd57893a947e9cdaa6169562fbecf63",
           "bytes": 3445365
         }
+      },
+      "editable_source_archive": {
+        "path": "swiftkin-chieftains-8500/out/swift_kin_chieftain_male_8500.blend",
+        "sha256": "a2675dd46aed88a64680f5e8973645da9fd57893a947e9cdaa6169562fbecf63",
+        "bytes": 3445365
       }
     },
     {
@@ -505,6 +575,11 @@
           "sha256": "0cadd9e61cccc6f74bdd3ccefd64ea416f53e82f900e1c1496b865155f69c887",
           "bytes": 3459673
         }
+      },
+      "editable_source_archive": {
+        "path": "swiftkin-chieftains-8500/out/swift_kin_chieftain_female_8500.blend",
+        "sha256": "0cadd9e61cccc6f74bdd3ccefd64ea416f53e82f900e1c1496b865155f69c887",
+        "bytes": 3459673
       }
     },
     {
@@ -541,6 +616,11 @@
           "sha256": "0f8bd4dcd9f003a5e2e530f1493410795d90b27d40bfdbcd1c3e58d3db41d8f4",
           "bytes": 3300325
         }
+      },
+      "editable_source_archive": {
+        "path": "swiftkin-tribespeople-8500/out/swift_kin_broad_8500.blend",
+        "sha256": "0f8bd4dcd9f003a5e2e530f1493410795d90b27d40bfdbcd1c3e58d3db41d8f4",
+        "bytes": 3300325
       }
     },
     {
@@ -577,6 +657,11 @@
           "sha256": "c33dca1e65c163ce72a038ad36d3acadcee0cc1953724622faeecd6c13ae85be",
           "bytes": 3327773
         }
+      },
+      "editable_source_archive": {
+        "path": "swiftkin-tribespeople-8500/out/swift_kin_braided_8500.blend",
+        "sha256": "c33dca1e65c163ce72a038ad36d3acadcee0cc1953724622faeecd6c13ae85be",
+        "bytes": 3327773
       }
     },
     {
@@ -613,6 +698,11 @@
           "sha256": "dd1cd98668a66fca4ed1530c1e3bfa868933be2fe2a1e489634fd08b4d6d0a95",
           "bytes": 3325130
         }
+      },
+      "editable_source_archive": {
+        "path": "swiftkin-variants-8500/out/swift_kin_cropped_8500.blend",
+        "sha256": "dd1cd98668a66fca4ed1530c1e3bfa868933be2fe2a1e489634fd08b4d6d0a95",
+        "bytes": 3325130
       }
     },
     {
@@ -649,6 +739,11 @@
           "sha256": "72c95dfe79d729fd806a311d6d254370231234b9a2025384a14c72cdde19e9d6",
           "bytes": 3339654
         }
+      },
+      "editable_source_archive": {
+        "path": "swiftkin-variants-8500/out/swift_kin_twin_knots_8500.blend",
+        "sha256": "72c95dfe79d729fd806a311d6d254370231234b9a2025384a14c72cdde19e9d6",
+        "bytes": 3339654
       }
     },
     {
@@ -685,6 +780,11 @@
           "sha256": "268dff9e509e0fba58e8fe5ba08ec80d7eb6ba0b59e6d8483f4cd3d0f90123ab",
           "bytes": 3402710
         }
+      },
+      "editable_source_archive": {
+        "path": "stalker-chieftains-8500/out/stalker_chieftain_male_8500.blend",
+        "sha256": "268dff9e509e0fba58e8fe5ba08ec80d7eb6ba0b59e6d8483f4cd3d0f90123ab",
+        "bytes": 3402710
       }
     },
     {
@@ -721,6 +821,659 @@
           "sha256": "5024a46f7ffe813f56909701dd7d751352f37e881a38b17e620fc9dd0fa582e5",
           "bytes": 3435318
         }
+      },
+      "editable_source_archive": {
+        "path": "stalker-chieftains-8500/out/stalker_chieftain_female_8500.blend",
+        "sha256": "5024a46f7ffe813f56909701dd7d751352f37e881a38b17e620fc9dd0fa582e5",
+        "bytes": 3435318
+      }
+    },
+    {
+      "lineage": "stalker",
+      "role": "broad_male",
+      "source_batch": "stalker-tribespeople-8500",
+      "triangles": 6348,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "stalker/broad_male/stalker_broad_8500.glb",
+          "sha256": "6d4c56a44fabb127263f996160a4885999183e143ce4c10d5cf3493ed270194c",
+          "bytes": 702820
+        }
+      },
+      "editable_source_archive": {
+        "path": "stalker-tribespeople-8500/out/stalker_broad_8500.blend",
+        "sha256": "092dcfe0d28435ded21dbe0f6f8028fcd21017df648f5979b9c62f99e5be9c3a",
+        "bytes": 636146
+      }
+    },
+    {
+      "lineage": "stalker",
+      "role": "braided_female",
+      "source_batch": "stalker-tribespeople-8500",
+      "triangles": 6288,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "stalker/braided_female/stalker_braided_8500.glb",
+          "sha256": "aaf9aa69194dda84d05b7374d1a1d3ebac4e89c39a3446ac386e557c5b8ad403",
+          "bytes": 698876
+        }
+      },
+      "editable_source_archive": {
+        "path": "stalker-tribespeople-8500/out/stalker_braided_8500.blend",
+        "sha256": "86c1f0de0905bb933631833e56bc431490e2d70c425b6bcb0052c756a804a045",
+        "bytes": 635622
+      }
+    },
+    {
+      "lineage": "stalker",
+      "role": "cropped_male",
+      "source_batch": "stalker-variants-8500",
+      "triangles": 6106,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "stalker/cropped_male/stalker_cropped_8500.glb",
+          "sha256": "4b198f245c29bc11fc6423fd09010138667c1de08647b8d0066dceb8685d126a",
+          "bytes": 689504
+        }
+      },
+      "editable_source_archive": {
+        "path": "stalker-variants-8500/out/stalker_cropped_8500.blend",
+        "sha256": "6295d76ef0e10ed9363788c7711ed95c0460169fe9bec160e9c498c53f52ceba",
+        "bytes": 632549
+      }
+    },
+    {
+      "lineage": "stalker",
+      "role": "twin_knots_female",
+      "source_batch": "stalker-variants-8500",
+      "triangles": 6588,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "stalker/twin_knots_female/stalker_twin_knots_8500.glb",
+          "sha256": "28a482a52d519dee16ccd79c87632e774a7b6d201aa734552ad023d971a3a5e0",
+          "bytes": 725700
+        }
+      },
+      "editable_source_archive": {
+        "path": "stalker-variants-8500/out/stalker_twin_knots_8500.blend",
+        "sha256": "c5284a6d7e613d18b3700835eb4d79ee6e6bc7de1681561d2913c49f4e31ea34",
+        "bytes": 642939
+      }
+    },
+    {
+      "lineage": "ash_walker",
+      "role": "chieftain_male",
+      "source_batch": "ashwalker-chieftains-8500",
+      "triangles": 6884,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "ash_walker/chieftain_male/ash_walker_chieftain_male_8500.glb",
+          "sha256": "ade7d2d908b7bafe37a63e2eea9ec3ec36a4b2561e25b27ad2f8e1fc66e1da3f",
+          "bytes": 768904
+        }
+      },
+      "editable_source_archive": {
+        "path": "ashwalker-chieftains-8500/out/ash_walker_chieftain_male_8500.blend",
+        "sha256": "bb27af56e69ad16a88de3f202e8bc6b34e96044fba9edb478357fdaede4c56fb",
+        "bytes": 662510
+      }
+    },
+    {
+      "lineage": "ash_walker",
+      "role": "chieftain_female",
+      "source_batch": "ashwalker-chieftains-8500",
+      "triangles": 7236,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "ash_walker/chieftain_female/ash_walker_chieftain_female_8500.glb",
+          "sha256": "92ad4f1aee9a00d56e5906dcec34ae6527a11be7c59a354749a216528470c034",
+          "bytes": 793160
+        }
+      },
+      "editable_source_archive": {
+        "path": "ashwalker-chieftains-8500/out/ash_walker_chieftain_female_8500.blend",
+        "sha256": "15460285f681e2f8229694cdb0fbaec12284ac0f08f46e8a6f02e8f8ccb61e42",
+        "bytes": 671145
+      }
+    },
+    {
+      "lineage": "ash_walker",
+      "role": "broad_male",
+      "source_batch": "ashwalker-tribespeople-8500",
+      "triangles": 6130,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "ash_walker/broad_male/ash_walker_broad_8500.glb",
+          "sha256": "288be1624c51aa2a47a4d70b9223a12bb6afd258eabfdd481b24fb9d9b10b66e",
+          "bytes": 695152
+        }
+      },
+      "editable_source_archive": {
+        "path": "ashwalker-tribespeople-8500/out/ash_walker_broad_8500.blend",
+        "sha256": "8404cfa498407cfc68966c3f1029f783dc16e64dc6210a1bf78afe3511871030",
+        "bytes": 633028
+      }
+    },
+    {
+      "lineage": "ash_walker",
+      "role": "braided_female",
+      "source_batch": "ashwalker-tribespeople-8500",
+      "triangles": 6664,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "ash_walker/braided_female/ash_walker_braided_8500.glb",
+          "sha256": "56bc055bfed809ae178d597d1f83b2d7933d7cd6f7da33261e854adc92f353b0",
+          "bytes": 734544
+        }
+      },
+      "editable_source_archive": {
+        "path": "ashwalker-tribespeople-8500/out/ash_walker_braided_8500.blend",
+        "sha256": "4c414321299de1d5e6585350f487670a4e03df7840f61fa9a8e8f93e686c94f9",
+        "bytes": 646424
+      }
+    },
+    {
+      "lineage": "ash_walker",
+      "role": "cropped_male",
+      "source_batch": "ashwalker-variants-8500",
+      "triangles": 6430,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "ash_walker/cropped_male/ash_walker_cropped_8500.glb",
+          "sha256": "6c03f98ae9258e29bd50238a3fa7141f30ae5bea5d819d2b5f267c12c56e3067",
+          "bytes": 714080
+        }
+      },
+      "editable_source_archive": {
+        "path": "ashwalker-variants-8500/out/ash_walker_cropped_8500.blend",
+        "sha256": "1e844aaf67cd1c0b1f19f213e2c8a317d8c1f283183fbaffe93a2f28a84c19d5",
+        "bytes": 639927
+      }
+    },
+    {
+      "lineage": "ash_walker",
+      "role": "twin_knots_female",
+      "source_batch": "ashwalker-variants-8500",
+      "triangles": 6822,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "ash_walker/twin_knots_female/ash_walker_twin_knots_8500.glb",
+          "sha256": "4419cb9eb477ec8525030bec5046075b031a99a0ac436ed83e361d45f179ff06",
+          "bytes": 746976
+        }
+      },
+      "editable_source_archive": {
+        "path": "ashwalker-variants-8500/out/ash_walker_twin_knots_8500.blend",
+        "sha256": "aa5f3afefa7829b9ec123d0142eb735cca27b0d59954e0f930a8df078f9c6cab",
+        "bytes": 648557
+      }
+    },
+    {
+      "lineage": "fen_tidal",
+      "role": "chieftain_male",
+      "source_batch": "fentidal-chieftains-8500",
+      "triangles": 7168,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "fen_tidal/chieftain_male/fen_tidal_chieftain_male_8500.glb",
+          "sha256": "ac3c3c41be1cf48113016d93c9c092fd4edc9e6593451023129fe28def10925b",
+          "bytes": 787008
+        }
+      },
+      "editable_source_archive": {
+        "path": "fentidal-chieftains-8500/out/fen_tidal_chieftain_male_8500.blend",
+        "sha256": "f04426c041fa0856a3bdfc8aab646b6a7c407119008e00b1fc11ab6b21ee38a0",
+        "bytes": 659734
+      }
+    },
+    {
+      "lineage": "fen_tidal",
+      "role": "chieftain_female",
+      "source_batch": "fentidal-chieftains-8500",
+      "triangles": 7342,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "fen_tidal/chieftain_female/fen_tidal_chieftain_female_8500.glb",
+          "sha256": "dc7595fa0dc63b38c27e2f6e625aac677e7043867120ba5b5d88f3bdc30b65ae",
+          "bytes": 797356
+        }
+      },
+      "editable_source_archive": {
+        "path": "fentidal-chieftains-8500/out/fen_tidal_chieftain_female_8500.blend",
+        "sha256": "969774454289a219f3debc7702345f0ee4767b43cc7ea9d72249685fd9e4113a",
+        "bytes": 666610
+      }
+    },
+    {
+      "lineage": "fen_tidal",
+      "role": "broad_male",
+      "source_batch": "fentidal-tribespeople-8500",
+      "triangles": 6002,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "fen_tidal/broad_male/fen_tidal_broad_8500.glb",
+          "sha256": "520be3893c1f6412535e76863934d15f36e3bfcd2fd9330f2cdf3cd4ba432cf5",
+          "bytes": 692004
+        }
+      },
+      "editable_source_archive": {
+        "path": "fentidal-tribespeople-8500/out/fen_tidal_broad_8500.blend",
+        "sha256": "32abe4d16903f65f1b4f9b4e6f9578d19392b155922a7927e3a06d94ec5b59e7",
+        "bytes": 629705
+      }
+    },
+    {
+      "lineage": "fen_tidal",
+      "role": "braided_female",
+      "source_batch": "fentidal-tribespeople-8500",
+      "triangles": 6426,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "fen_tidal/braided_female/fen_tidal_braided_8500.glb",
+          "sha256": "7c988c65a8315a7ded031bfff49d755f5cad3ba82ac939095b327a33c33f04a3",
+          "bytes": 717812
+        }
+      },
+      "editable_source_archive": {
+        "path": "fentidal-tribespeople-8500/out/fen_tidal_braided_8500.blend",
+        "sha256": "53065bb53c07551a4b74978ee725dc79f784ea367316b2f4aecb4c621ba7cda2",
+        "bytes": 639651
+      }
+    },
+    {
+      "lineage": "fen_tidal",
+      "role": "cropped_male",
+      "source_batch": "fentidal-variants-8500",
+      "triangles": 6366,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "fen_tidal/cropped_male/fen_tidal_cropped_8500.glb",
+          "sha256": "e84cd7ab8b635a1b0aa1ede979b4d993ec9d48eb132462de3db7d24ae23c81e0",
+          "bytes": 714684
+        }
+      },
+      "editable_source_archive": {
+        "path": "fentidal-variants-8500/out/fen_tidal_cropped_8500.blend",
+        "sha256": "a32fc6e8e398b532324a1a20163267ff7154fb84cda3d4f4e9cb4876ee4ad0c4",
+        "bytes": 638517
+      }
+    },
+    {
+      "lineage": "fen_tidal",
+      "role": "twin_knots_female",
+      "source_batch": "fentidal-variants-8500",
+      "triangles": 6642,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "fen_tidal/twin_knots_female/fen_tidal_twin_knots_8500.glb",
+          "sha256": "1aba4e67cbf23d0b91fa416095493652a3a9d7e4f0039295c21e58ace383ade0",
+          "bytes": 742032
+        }
+      },
+      "editable_source_archive": {
+        "path": "fentidal-variants-8500/out/fen_tidal_twin_knots_8500.blend",
+        "sha256": "9e72067e3393e927006de3d1a84532ee635c24ed6de42237a667835f6541f5a0",
+        "bytes": 645541
+      }
+    },
+    {
+      "lineage": "peaksmen",
+      "role": "chieftain_male",
+      "source_batch": "fellmen-chieftains-8500",
+      "triangles": 7400,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "peaksmen/chieftain_male/peaksmen_chieftain_male_8500.glb",
+          "sha256": "5c09b190331de58dbb6a5caf51f8bd3ac4646bf920a91c12207d63fcaeb64a9b",
+          "bytes": 860596
+        }
+      },
+      "editable_source_archive": {
+        "path": "fellmen-chieftains-8500/out/peaksmen_chieftain_male_8500.blend",
+        "sha256": "17e7f6167fdaf2804c56e16bdc7c9e7b18d85c8ef31c0fd4d1f9e27625ff2a97",
+        "bytes": 682350
+      }
+    },
+    {
+      "lineage": "peaksmen",
+      "role": "chieftain_female",
+      "source_batch": "fellmen-chieftains-8500",
+      "triangles": 7424,
+      "joints": 17,
+      "clips": 14,
+      "animation_names": [
+        "Idle-loop",
+        "Walk-loop",
+        "Guard-loop",
+        "Attack",
+        "Work-loop",
+        "Hit",
+        "Death",
+        "Wounded-loop",
+        "Run-loop",
+        "HeavyCleave",
+        "HeavyCleave1H",
+        "RangedThrow",
+        "BlockParry",
+        "Emote_WarCry"
+      ],
+      "files": {
+        "glb": {
+          "path": "peaksmen/chieftain_female/peaksmen_chieftain_female_8500.glb",
+          "sha256": "3b18b64f493a668d0d8b7c5dd986b51853998ee53d2c5c189b2dd43058535382",
+          "bytes": 858628
+        }
+      },
+      "editable_source_archive": {
+        "path": "fellmen-chieftains-8500/out/peaksmen_chieftain_female_8500.blend",
+        "sha256": "3d198a46fa94daa963f759a93a3089b57b991fbc09f0d8dc495153a65a4d7e17",
+        "bytes": 683165
       }
     },
     {
@@ -757,6 +1510,11 @@
           "sha256": "0ce36bd791f61309d989c098ce8b43825487eadc9c91beb9e03e86accc8471ca",
           "bytes": 3337215
         }
+      },
+      "editable_source_archive": {
+        "path": "codex-fellmen-8500/out/peaksmen_broad_8500.blend",
+        "sha256": "0ce36bd791f61309d989c098ce8b43825487eadc9c91beb9e03e86accc8471ca",
+        "bytes": 3337215
       }
     },
     {
@@ -793,6 +1551,11 @@
           "sha256": "892b6a7db7f25653c9fa249a9fe78e8e4903c31b48aa9230868c60a67083701a",
           "bytes": 3335460
         }
+      },
+      "editable_source_archive": {
+        "path": "codex-fellmen-8500/out/peaksmen_braided_8500.blend",
+        "sha256": "892b6a7db7f25653c9fa249a9fe78e8e4903c31b48aa9230868c60a67083701a",
+        "bytes": 3335460
       }
     },
     {
@@ -829,6 +1592,11 @@
           "sha256": "e13028b0de03579dad3561ffbf4b088d19d365c17529c27dbc97d74c4e4d5140",
           "bytes": 3331848
         }
+      },
+      "editable_source_archive": {
+        "path": "codex-fellmen-variants-8500/out/peaksmen_cropped_8500.blend",
+        "sha256": "e13028b0de03579dad3561ffbf4b088d19d365c17529c27dbc97d74c4e4d5140",
+        "bytes": 3331848
       }
     },
     {
@@ -865,6 +1633,11 @@
           "sha256": "5471a60671d480f0b7e43050ac4138464394c498d7373f05e37b3f8d501044c4",
           "bytes": 3327776
         }
+      },
+      "editable_source_archive": {
+        "path": "codex-fellmen-variants-8500/out/peaksmen_twin_knots_8500.blend",
+        "sha256": "5471a60671d480f0b7e43050ac4138464394c498d7373f05e37b3f8d501044c4",
+        "bytes": 3327776
       }
     }
   ]
