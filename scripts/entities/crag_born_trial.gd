@@ -1,5 +1,6 @@
 extends "res://scripts/entities/skinned_tribesman_trial.gd"
 
+const ChiefFit = preload("res://scripts/entities/normal_chief_fit.gd")
 const BowPose = preload("res://scripts/entities/hunting_bow_pose.gd")
 const Data = preload("res://scripts/core/game_data.gd")
 const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
@@ -170,6 +171,18 @@ var _extra_gear: Dictionary = {}
 var _force_obsidian_weapon: bool = false
 ## The tribal attire this rig wears, or "" when it wears its own clothes.
 var _attire: String = ""
+var normal_pilot := false
+var _normal_key := ""
+var _normal_source: Mesh
+var _normal_layers: PackedByteArray
+var _normal_body: MeshInstance3D
+var _normal_near: Mesh
+var _normal_far: Mesh
+var _normal_is_far := false
+static var _lod_frame := -1
+static var _lod_cam: Camera3D = null
+static var _lod_ortho := false
+static var _lod_cam_pos := Vector3.ZERO
 # Preserve the leader's unmerged material colour for the camera-space arms.
 var arm_skin := Color.TRANSPARENT
 var _release_rotations := [{}, {}]
@@ -465,6 +478,9 @@ func _mount_uniform(skeleton: Skeleton3D, path: String) -> bool:
 	if mesh == null or mesh.skin == null:
 		garment.free()
 		return false
+	if normal_pilot:
+		mesh.mesh = ChiefFit.tunic(_normal_body.mesh, mesh.mesh, _normal_layers)
+		mesh.skin = _normal_body.skin
 	mesh.get_parent().remove_child(mesh)
 	garment.free()
 	mesh.owner = null
@@ -529,6 +545,20 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	elif not regional_body_override.is_empty() and ResourceLoader.exists(regional_body_override, "PackedScene"):
 		body_path = regional_body_override
 		using_regional = true
+	normal_pilot = false
+	if pilot.is_empty() and body_path == fallback_body_path and variant in ["broad", "cropped", "braided", "twin_knots"] and key != "caveman":
+		var uargs := OS.get_cmdline_user_args()
+		var use_normal := "--normal-roster" in uargs or ("--normal-lineage=" + key) in uargs \
+			or ("--normal-chief" in uargs and class_key == "LEADER" and key == "crag_born" and variant == "broad")
+		if use_normal:
+			var slot := variant
+			if class_key == "LEADER":
+				slot = "chief_female" if variant in ["braided", "twin_knots"] else "chief_male"
+			var normal_path := "res://assets/models/characters/normal/%s_%s.glb" % [key, slot]
+			if ResourceLoader.exists(normal_path, "PackedScene"):
+				body_path = normal_path
+				normal_pilot = true
+				_normal_key = key
 	var model := _instantiate_model(body_path)
 	if model == null:
 		return false
@@ -549,7 +579,7 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 		model.add_child(_animation)
 	if _animation == null:
 		return false
-	if using_regional:
+	if using_regional or normal_pilot:
 		if skeleton.get_parent() != null:
 			skeleton.get_parent().name = "TribesmanArmature"
 		_ensure_base_clips_from_fallback(fallback_body_path)
@@ -562,11 +592,20 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 	if not pilot.is_empty() and body_path == fallback_body_path:
 		_apply_pilot_mesh(model, pilot)
 
+	if normal_pilot:
+		_normal_body = model.find_child("TribesmanMesh", true, false) as MeshInstance3D
+		_normal_layers = ChiefFit.classify(_normal_body.mesh)
+
 	# The tribal uniform dresses only the lineage body: regional, curated and scout bodies keep their own clothes.
 	var palette := {}
 	_attire = ""
 	if not attire.is_empty() and not using_regional and class_key != GameData.FLINTMASK_SCOUT:
 		palette = uniform_palette(attire, variant)
+		if normal_pilot and palette.has("Mat_UniformTunic"):
+			for kilt_mat in ["Mat_Hide", "Mat_BarkCloth", "Mat_ForestHide", "Mat_CanyonDarkHide", "Mat_CanyonHide", "Mat_BogHide", "Mat_ReedDark", "Mat_DarkPeat"]:
+				palette[kilt_mat] = palette["Mat_UniformKilt"]
+			for belt_mat in ["Mat_Leather", "Mat_DeepBark", "Mat_CanyonCharcoal", "Mat_DriftLeather"]:
+				palette[belt_mat] = palette["Mat_UniformBelt"]
 		if not palette.is_empty():
 			_attire = attire
 			if palette.has("Mat_UniformTunic") and not _mount_uniform(skeleton, uniform_garment_path(variant)):
@@ -590,6 +629,10 @@ func setup_kit(mesh_factory: Node, faction_color: Color, variant: String, class_
 				break
 	_body_materials = merge_and_apply_materials(mesh_factory, model, faction_color, false, true,
 		palette, "%s:%s:%s" % [uniform_approach, attire, look_key])
+
+	if normal_pilot:
+		_prepare_normal_lod(fallback_body_path, mesh_factory, palette)
+		_fit_normal_gear(false, false)
 
 	if KIT_ITEMS.has(class_key):
 		for item in KIT_ITEMS[class_key]:
@@ -697,6 +740,61 @@ func _attach_v2_library() -> void:
 	var v2_moves := _get_moves(&"v2")
 	if v2_moves != null:
 		_animation.add_animation_library(&"v2", v2_moves)
+
+
+# Keep skinning, attachments and the live wound shader on the same instance.
+func _prepare_normal_lod(path: String, factory: Node, palette: Dictionary) -> void:
+	_normal_source = _normal_body.mesh
+	_normal_near = _normal_source
+	if not _normal_near.has_meta("normal_far"):
+		var original := _instantiate_model(path)
+		merge_and_apply_materials(factory, original, _faction_color, false, true, palette,
+			"normal_far:%s:%s" % [_attire, look_key])
+		var body := original.find_child("TribesmanMesh", true, false) as MeshInstance3D
+		if body != null and body.mesh != null and body.mesh.get_surface_count() >= 1:
+			_normal_near.set_meta("normal_far", body.mesh)
+		clear_surface_overrides(original)
+		original.free()
+	_normal_far = _normal_near.get_meta("normal_far", null) if _normal_near.has_meta("normal_far") else null
+
+
+func _fit_normal_gear(helmet: bool, plate: bool) -> void:
+	var mask := ChiefFit.COVER_HEAD if helmet else 0
+	if plate or _skeleton.has_node(UNIFORM_NODE):
+		mask |= ChiefFit.COVER_CHEST
+	_normal_near = ChiefFit.covered(_normal_source, _normal_layers, mask)
+	if not _normal_is_far:
+		_normal_body.mesh = _normal_near
+
+
+func update_action(anim_state: String, speed: float, delta: float, jitter_enabled: bool, hit_flash: float = 0.0,
+		npc_id: int = -1, allow_half_rate: bool = false) -> void:
+	if _normal_far != null:
+		var frame := Engine.get_process_frames()
+		if frame != _lod_frame or not is_instance_valid(_lod_cam):
+			_lod_frame = frame
+			_lod_cam = get_viewport().get_camera_3d() if is_inside_tree() else null
+			if _lod_cam != null:
+				_lod_ortho = _lod_cam.projection == Camera3D.PROJECTION_ORTHOGONAL
+				_lod_cam_pos = _lod_cam.global_position
+		if _lod_cam != null:
+			if _lod_ortho:
+				var span := _lod_cam.size
+				if not _normal_is_far and span > 32.0:
+					_normal_is_far = true
+					_normal_body.mesh = _normal_far
+				elif _normal_is_far and span < 27.0:
+					_normal_is_far = false
+					_normal_body.mesh = _normal_near
+			else:
+				var dist_sq := global_position.distance_squared_to(_lod_cam_pos)
+				if not _normal_is_far and dist_sq > 484.0:
+					_normal_is_far = true
+					_normal_body.mesh = _normal_far
+				elif _normal_is_far and dist_sq < 324.0:
+					_normal_is_far = false
+					_normal_body.mesh = _normal_near
+	super.update_action(anim_state, speed, delta, jitter_enabled, hit_flash, npc_id, allow_half_rate)
 
 
 func _ensure_base_clips_from_fallback(fallback_path: String) -> void:
@@ -868,6 +966,10 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		materials_dirty = _sync_gear_piece(mesh_factory, mount[1], mount[2], item_id,
 			def.get("glb_path", ""), Vector3.ZERO, Basis.IDENTITY, def.get("tint", Color.WHITE), false) or materials_dirty
 
+	if normal_pilot:
+		var crown := _skeleton.get_node_or_null("Crown") as Node3D
+		if crown != null:
+			crown.visible = not _skeleton.has_node("Headgear")
 	var eff_armor_id: String = armor_id if (armor_id != "" and GameData.ARMOR_DEFS.has(armor_id)) else "NONE"
 	if eff_armor_id == "NONE":
 		if _armor != null and is_instance_valid(_armor):
@@ -896,7 +998,11 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 			var adef: Dictionary = GameData.ARMOR_DEFS[eff_armor_id]
 			var a_path: String = str(adef.get("glb_path", ""))
 			var a_off := Vector3(0.0, 0.0, -0.038) if "workwear.glb" in a_path else Vector3.ZERO
-			if a_path != "" and _mount_glb(_skeleton, "Chest", "Armor", a_path, a_off):
+			var fit := Basis.IDENTITY
+			if normal_pilot and a_path.ends_with("bone_guard.glb"):
+				fit = Basis.from_scale(Vector3(0.96, 0.92, 0.88 if _normal_key == "goliath" else 0.86))
+				a_off = Vector3(0.0, 0.015, -0.044 if _normal_key == "goliath" else -0.036)
+			if a_path != "" and _mount_glb(_skeleton, "Chest", "Armor", a_path, a_off, fit):
 				_armor = _skeleton.get_node_or_null("Armor") as Node3D
 				if _armor != null:
 					var armor_mats := merge_and_apply_materials(mesh_factory, _armor, _faction_color, false, false)
@@ -911,6 +1017,8 @@ func equip_gear(mesh_factory: Node, weapon_id: String, armor_id: String, weapon_
 		if _armor != null and is_instance_valid(_armor):
 			_armor.visible = true
 
+	if normal_pilot:
+		_fit_normal_gear(_skeleton.has_node("Headgear"), eff_armor_id != "NONE")
 	if materials_dirty:
 		_collect_tier_surfaces(_skeleton)
 		_rebuild_body_material_list()
@@ -1226,6 +1334,9 @@ func _sync_gear_piece(mesh_factory: Node, slot: String, bone: String, item_id: S
 		clear_surface_overrides(old)
 		_skeleton.remove_child(old)
 		old.queue_free()
+	if normal_pilot and item_id == "HIDE_HOOD":
+		offset = Vector3(0, 0.058, 0.016)
+		basis = Basis.from_scale(Vector3(1.06, 1.08, 1.12))
 	if not path.is_empty() and _mount_glb(_skeleton, bone, slot, path, offset, basis):
 		if slot == "Offhand" and GameData.OFFHAND_DEFS.get(item_id, {}).get("kind") == "SHIELD":
 			var shield := _skeleton.get_node(slot).get_child(0) as Node3D
