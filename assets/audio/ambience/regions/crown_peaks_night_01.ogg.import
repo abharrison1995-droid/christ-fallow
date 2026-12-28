@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/crown_peaks_night_01.ogg-732f1c40822750d277c5
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

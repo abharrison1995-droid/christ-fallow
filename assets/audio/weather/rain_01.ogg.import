@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/rain_01.ogg-9a32b9ac4256316ce1c8cc8057364aa2.
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

@@ -79,6 +79,9 @@ const SFX_CUES := {
 const CUE_COOLDOWNS_MS := {
 	"melee_swing": 55,
 	"melee_hit": 50,
+	"fist_impact_light": 50,
+	"fist_impact_medium": 50,
+	"fist_impact_heavy": 50,
 	"club_smash": 65,
 	"bow_release": 60,
 	"javelin_throw": 60,
@@ -145,6 +148,8 @@ var _storm_player: AudioStreamPlayer
 var _weather_wind_player: AudioStreamPlayer
 var _weather_snow_player: AudioStreamPlayer
 var _thunder_player: AudioStreamPlayer
+var _rain_streams: Array[AudioStream] = []
+var _storm_streams: Array[AudioStream] = []
 var _thunder_streams: Array[AudioStream] = []
 var _thunder_timer := 0.0
 var _rain_intensity: float = 0.0
@@ -348,10 +353,22 @@ func _init_weather_streams() -> void:
 	var wind_list: Array = manifest.get("wind", [])
 	var snow_list: Array = manifest.get("snow", [])
 	var thunder_list: Array = manifest.get("thunder", [])
-	if not rain_list.is_empty():
-		_rain_player.stream = _load_looping_ogg(str(rain_list[0]))
-	if not storm_list.is_empty():
-		_storm_player.stream = _load_looping_ogg(str(storm_list[0]))
+	_rain_streams.clear()
+	for rpath: Variant in rain_list:
+		if rpath is String:
+			var rs := _load_looping_ogg(rpath)
+			if rs != null:
+				_rain_streams.append(rs)
+	_storm_streams.clear()
+	for spath: Variant in storm_list:
+		if spath is String:
+			var ss := _load_looping_ogg(spath)
+			if ss != null:
+				_storm_streams.append(ss)
+	if not _rain_streams.is_empty():
+		_rain_player.stream = _rain_streams[0]
+	if not _storm_streams.is_empty():
+		_storm_player.stream = _storm_streams[0]
 	if not wind_list.is_empty():
 		_weather_wind_player.stream = _load_looping_ogg(str(wind_list[0]))
 	if not snow_list.is_empty():
@@ -409,11 +426,15 @@ func set_rain_intensity(intensity: float) -> void:
 	var rain_scale := lerpf(1.0, 0.5, storm_blend)
 	_rain_player.volume_db = lerpf(-26.0, -9.0, clamped) + linear_to_db(maxf(rain_scale, 0.05))
 	if not _rain_player.playing:
+		if _rain_streams.size() > 1:
+			_rain_player.stream = _rain_streams[_rng.randi_range(0, _rain_streams.size() - 1)]
 		_rain_player.play()
 	if is_instance_valid(_storm_player) and _storm_player.stream != null:
 		if storm_blend > 0.02:
 			_storm_player.volume_db = lerpf(-28.0, -8.0, storm_blend)
 			if not _storm_player.playing:
+				if _storm_streams.size() > 1:
+					_storm_player.stream = _storm_streams[_rng.randi_range(0, _storm_streams.size() - 1)]
 				_storm_player.play()
 		elif _storm_player.playing:
 			_storm_player.stop()
@@ -463,13 +484,26 @@ func _preload_audio() -> void:
 		_get_sfx_stream(cue)
 
 	var manifest := _load_json_dict(MUSIC_MANIFEST)
-	for state in MUSIC_TRACKS:
-		var paths: Array = manifest.get(state, [MUSIC_TRACKS[state]])
+	var state_keys: Array[String] = []
+	for state: Variant in manifest.keys():
+		var k := str(state).strip_edges().to_upper()
+		if not k.is_empty() and not state_keys.has(k):
+			state_keys.append(k)
+	for state: String in MUSIC_TRACKS:
+		if not state_keys.has(state):
+			state_keys.append(state)
+	var loaded_by_path: Dictionary = {}
+	for state: String in state_keys:
+		var paths: Array = manifest.get(state, [MUSIC_TRACKS[state]] if MUSIC_TRACKS.has(state) else [])
 		var streams: Array[AudioStream] = []
 		for raw_path: Variant in paths:
 			if not raw_path is String:
 				continue
-			var s := _load_music_resource(raw_path)
+			var s: AudioStream = loaded_by_path.get(raw_path)
+			if s == null:
+				s = _load_music_resource(raw_path)
+				if s != null:
+					loaded_by_path[raw_path] = s
 			if s != null:
 				streams.append(s)
 		if not streams.is_empty():
@@ -506,7 +540,7 @@ func _load_sfx_variants(path: String) -> void:
 		if not entry is Dictionary or not entry.get("variants") is Array:
 			continue
 		var variants := AudioStreamRandomizer.new()
-		if String(cue).begins_with("footstep_"):
+		if String(cue).begins_with("footstep_") or String(cue).begins_with("fist_impact_"):
 			variants.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
 		else:
 			variants.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM
@@ -527,6 +561,17 @@ func _load_sfx_variants(path: String) -> void:
 
 func _set_track_fade(db: float, track: AudioStreamPlayer) -> void:
 	track.volume_db = db
+
+
+func _apply_equal_power_crossfade(t: float, incoming: AudioStreamPlayer, outgoing: AudioStreamPlayer, out_start_gain: float) -> void:
+	var u := clampf(t, 0.0, 1.0)
+	var angle := u * PI * 0.5
+	if is_instance_valid(incoming):
+		var in_gain := sin(angle)
+		incoming.volume_db = SILENT_DB if in_gain <= 0.01 else maxf(SILENT_DB, linear_to_db(in_gain))
+	if is_instance_valid(outgoing):
+		var out_gain := out_start_gain * cos(angle)
+		outgoing.volume_db = SILENT_DB if out_gain <= 0.01 else maxf(SILENT_DB, linear_to_db(out_gain))
 
 
 func play_ui_sfx(cue: String, pitch_jitter: float = 0.05) -> bool:
@@ -672,11 +717,16 @@ func stop_voices() -> void:
 		voice.stream = null
 
 
+func has_music_state(state: String) -> bool:
+	var key := state.strip_edges().to_upper()
+	return _music_pools.has(key) or MUSIC_TRACKS.has(key)
+
+
 func set_music_state(state: String, fade_seconds: float = DEFAULT_FADE_SECONDS) -> bool:
 	if _shutting_down:
 		return false
 	var key := state.strip_edges().to_upper()
-	if not MUSIC_TRACKS.has(key):
+	if not has_music_state(key):
 		return false
 	if _active_music_state == key:
 		_last_music_state = key
@@ -708,13 +758,15 @@ func set_music_state(state: String, fade_seconds: float = DEFAULT_FADE_SECONDS) 
 			incoming.play()
 		return true
 
+	var out_start_gain := clampf(db_to_linear(outgoing.volume_db), 0.0, 1.0)
 	_set_track_fade(SILENT_DB, incoming)
 	incoming.play()
 	_music_tween = create_tween()
-	_music_tween.set_parallel(true)
-	_music_tween.tween_method(_set_track_fade.bind(incoming), SILENT_DB, 0.0, fade_seconds)
-	_music_tween.tween_method(_set_track_fade.bind(outgoing), outgoing.volume_db, SILENT_DB, fade_seconds)
-	_music_tween.chain().tween_callback(func() -> void:
+	_music_tween.tween_method(
+		func(t: float) -> void: _apply_equal_power_crossfade(t, incoming, outgoing, out_start_gain),
+		0.0, 1.0, fade_seconds
+	)
+	_music_tween.tween_callback(func() -> void:
 		if is_instance_valid(outgoing):
 			outgoing.stop()
 			outgoing.stream = null
@@ -758,6 +810,8 @@ func shutdown() -> void:
 		if is_instance_valid(ambience):
 			ambience.stop()
 			ambience.stream = null
+	_rain_streams.clear()
+	_storm_streams.clear()
 	_thunder_streams.clear()
 	_storm_gain = 0.0
 	_wind_gain = 0.0

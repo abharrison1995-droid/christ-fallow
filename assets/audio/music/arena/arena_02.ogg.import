@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/arena_02.ogg-520591089114bfdf14d2f3b1cf0bf1f7
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

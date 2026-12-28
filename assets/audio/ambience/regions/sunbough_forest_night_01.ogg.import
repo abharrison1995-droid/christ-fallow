@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/sunbough_forest_night_01.ogg-cab11a85996fea3b
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

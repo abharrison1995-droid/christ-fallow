@@ -25,6 +25,7 @@ const ChieftainCombat = preload("res://scripts/entities/chieftain_combat.gd")
 const Mobility = preload("res://scripts/entities/combat_mobility.gd")
 const ProjectileImpact = preload("res://scripts/entities/projectile_impact.gd")
 const TacticalCombat = preload("res://scripts/entities/tactical_combat.gd")
+const WeaponGeometry = preload("res://scripts/entities/weapon_geometry.gd")
 
 const RALLY_ARRIVAL_RADIUS := 1.0
 const RALLY_BLOCKED_SLOT_RANGE := 5.0
@@ -1047,6 +1048,32 @@ static func resolve_melee_defense(defender: Node3D, attacker: Node3D, damage: fl
 	return float(res.get("damage", damage))
 
 
+static func is_unarmed_weapon(weapon: Dictionary, attacker: Node) -> bool:
+	var wid := str(weapon.get("id", ""))
+	if wid == "UNARMED":
+		return true
+	if not wid.is_empty():
+		return false
+	if is_instance_valid(attacker) and attacker.has_method("get_equipped_weapon_id") and attacker.get("is_caveman") != true:
+		return str(attacker.get_equipped_weapon_id()) == "UNARMED"
+	return false
+
+
+static func fist_impact_cue(weapon: Dictionary, heavy: bool, mitigated: float, max_hp: float) -> String:
+	if weapon.has("strength_band"):
+		var band := int(weapon["strength_band"])
+		if band >= WeaponGeometry.StrengthBand.HEAVY:
+			return "fist_impact_heavy"
+		if band == WeaponGeometry.StrengthBand.BRISK:
+			return "fist_impact_medium"
+		return "fist_impact_light"
+	if heavy or mitigated >= maxf(max_hp * 0.16, 1.0):
+		return "fist_impact_heavy"
+	if mitigated >= maxf(max_hp * 0.08, 1.0):
+		return "fist_impact_medium"
+	return "fist_impact_light"
+
+
 static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, faction_id: int, weapon: Dictionary, heavy: bool, volume_db: float, contact: Dictionary = {}) -> void:
 	if target.has_method("is_dodge_evading") and target.is_dodge_evading():
 		return
@@ -1081,8 +1108,13 @@ static func apply_melee_damage(attacker: Node, target: Node3D, damage: float, fa
 			or (was_arena_combatant and target.get("is_arena_combatant") != true)):
 		if not target.has_meta("shrine_opponent") and is_instance_valid(attacker) and attacker.has_method("award_combat_training"):
 			attacker.award_combat_training()
+		var unarmed_hit := is_unarmed_weapon(weapon, attacker)
+		if unarmed_hit and not target.has_method("get_equipped_weapon_id"):
+			var dealt := maxf(previous_hp - float(target.hp), damage)
+			var target_max := float(target.get("max_hp")) if "max_hp" in target else previous_hp
+			_play_sfx_3d(fist_impact_cue(weapon, heavy, dealt, maxf(target_max, 1.0)), hit_point, 0.05, volume_db)
 		if heavy:
-			CombatVFX.spawn_heavy_impact(hit_point, volume_db)
+			CombatVFX.spawn_heavy_impact(hit_point, volume_db, not unarmed_hit)
 
 
 ## A saddle strike gains the mount's speed along the swing, or towards the target when it has no swept facing.

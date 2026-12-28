@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/boss_06.ogg-9a37ab29e7604805a2eb6ea0d0f0e97f.
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

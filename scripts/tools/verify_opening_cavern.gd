@@ -213,8 +213,8 @@ func _campaign_full_route() -> void:
 		_check(not controller.is_first_person, "Z returns to the chase view inside the Hollow")
 	await _steps(65)
 	var ambience: Node = state.world_node.find_child("RegionalAmbience", true, false)
-	_check(ambience.cave_active and cavern._ambience.playing and sound.get_active_music_state().is_empty(),
-		"The cave bed replaces surface ambience and the peace score during the quiet opening")
+	_check(ambience.cave_active and cavern._ambience.playing and sound.get_active_music_state() == "CAVE",
+		"The cave bed and cave score replace surface ambience and peace score inside the Waking Hollow")
 	_check(_near(state.get_faction_world_anchor(0), cavern.mouth_target(), 0.1), "The map anchor stays at the cave mouth while inside")
 	controller.enter_build_mode("CAMPFIRE")
 	_check(not controller.is_build_mode, "Build mode is refused inside the cave")

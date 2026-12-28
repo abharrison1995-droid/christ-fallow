@@ -1,0 +1,22 @@
+{
+  "spring": [
+    "res://assets/audio/ambience/seasonal/spring_01.ogg",
+    "res://assets/audio/ambience/seasonal/spring_02.ogg",
+    "res://assets/audio/ambience/seasonal/spring_03.ogg"
+  ],
+  "summer": [
+    "res://assets/audio/ambience/seasonal/summer_01.ogg",
+    "res://assets/audio/ambience/seasonal/summer_02.ogg"
+  ],
+  "autumn": [
+    "res://assets/audio/ambience/seasonal/autumn_01.ogg"
+  ],
+  "winter": [
+    "res://assets/audio/ambience/seasonal/winter_01.ogg",
+    "res://assets/audio/ambience/seasonal/winter_02.ogg",
+    "res://assets/audio/ambience/seasonal/winter_03.ogg"
+  ],
+  "blizzard": [
+    "res://assets/audio/ambience/seasonal/blizzard_01.ogg"
+  ]
+}

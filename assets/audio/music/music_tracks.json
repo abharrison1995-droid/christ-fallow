@@ -1,20 +1,95 @@
 {
   "TITLE": [
-    "res://assets/audio/music/title/title_02.ogg"
+    "res://assets/audio/music/title/title_02.ogg",
+    "res://assets/audio/music/title/title_01.ogg"
   ],
   "PEACE_DAY": [
-    "res://assets/audio/music/peace_day/peace_day_03.ogg"
+    "res://assets/audio/music/peace_day/peace_day_03.ogg",
+    "res://assets/audio/music/peace_day/peace_day_01.ogg",
+    "res://assets/audio/music/peace_day/peace_day_02.ogg"
   ],
   "NIGHT": [
-    "res://assets/audio/music/night/night_02.ogg"
+    "res://assets/audio/music/night/night_02.ogg",
+    "res://assets/audio/music/night/night_01.ogg"
   ],
   "COMBAT": [
-    "res://assets/audio/music/combat/combat_01.ogg"
+    "res://assets/audio/music/combat/combat_tribal_lofi_v3.ogg",
+    "res://assets/audio/music/combat/combat_01.ogg",
+    "res://assets/audio/music/combat/combat_02.ogg"
   ],
   "BOSS": [
-    "res://assets/audio/music/boss/boss_06.ogg"
+    "res://assets/audio/music/boss/boss_06.ogg",
+    "res://assets/audio/music/boss/boss_01.ogg",
+    "res://assets/audio/music/boss/boss_02.ogg",
+    "res://assets/audio/music/boss/boss_03.ogg",
+    "res://assets/audio/music/boss/boss_04.ogg",
+    "res://assets/audio/music/boss/boss_05.ogg",
+    "res://assets/audio/music/boss/boss_07.ogg"
   ],
   "ARENA": [
-    "res://assets/audio/music/arena/arena_02.ogg"
+    "res://assets/audio/music/arena/arena_02.ogg",
+    "res://assets/audio/music/arena/arena_01.ogg"
+  ],
+  "CAVE": [
+    "res://assets/audio/music/cave/cave_ambient_v1.ogg"
+  ],
+  "FESTIVAL": [
+    "res://assets/audio/music/festival/festival_01.ogg"
+  ],
+  "MOUNT": [
+    "res://assets/audio/music/mount/mount_01.ogg"
+  ],
+  "EXPLORE_FOREST": [
+    "res://assets/audio/music/regions/forest_kiriath_kearim_ambient_v1.ogg"
+  ],
+  "EXPLORE_RIDGE": [
+    "res://assets/audio/music/regions/ridge_zinai_music_stem_v2.ogg"
+  ],
+  "EXPLORE_MARSH": [
+    "res://assets/audio/music/regions/marsh_bissahlund_music_stem_v2.ogg"
+  ],
+  "EXPLORE_PEAKS": [
+    "res://assets/audio/music/regions/peaks_zephaniah_music_stem_v1.ogg"
+  ],
+  "EXPLORE_BADLANDS": [
+    "res://assets/audio/music/regions/badlands_noland_music_stem_v2.ogg"
+  ],
+  "EXPLORE_HOME": [
+    "res://assets/audio/music/explore_lowland/explore_lowland_01.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_02.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_03.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_04.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_05.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_06.ogg"
+  ],
+  "EXPLORE_SHORE": [
+    "res://assets/audio/music/explore_lowland/explore_lowland_01.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_02.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_03.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_04.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_05.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_06.ogg"
+  ],
+  "EXPLORE_CANYON": [
+    "res://assets/audio/music/explore_upland/explore_upland_01.ogg",
+    "res://assets/audio/music/explore_upland/explore_upland_02.ogg",
+    "res://assets/audio/music/explore_upland/explore_upland_03.ogg",
+    "res://assets/audio/music/explore_upland/explore_upland_04.ogg",
+    "res://assets/audio/music/explore_upland/explore_upland_05.ogg"
+  ],
+  "EXPLORE_LOWLAND": [
+    "res://assets/audio/music/explore_lowland/explore_lowland_01.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_02.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_03.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_04.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_05.ogg",
+    "res://assets/audio/music/explore_lowland/explore_lowland_06.ogg"
+  ],
+  "EXPLORE_UPLAND": [
+    "res://assets/audio/music/explore_upland/explore_upland_01.ogg",
+    "res://assets/audio/music/explore_upland/explore_upland_02.ogg",
+    "res://assets/audio/music/explore_upland/explore_upland_03.ogg",
+    "res://assets/audio/music/explore_upland/explore_upland_04.ogg",
+    "res://assets/audio/music/explore_upland/explore_upland_05.ogg"
   ]
 }

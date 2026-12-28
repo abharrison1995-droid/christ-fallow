@@ -1,9 +1,11 @@
 {
   "rain": [
-    "res://assets/audio/weather/rain_01.ogg"
+    "res://assets/audio/weather/rain_01.ogg",
+    "res://assets/audio/weather/rain_02.ogg"
   ],
   "rain_heavy": [
-    "res://assets/audio/weather/rain_heavy_01.ogg"
+    "res://assets/audio/weather/rain_heavy_01.ogg",
+    "res://assets/audio/weather/rain_heavy_02.ogg"
   ],
   "snow": [
     "res://assets/audio/weather/snow_01.ogg"

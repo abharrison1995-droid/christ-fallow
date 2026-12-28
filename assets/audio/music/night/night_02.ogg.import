@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/night_02.ogg-d981582f510a41221ecdb6c9162a6744
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

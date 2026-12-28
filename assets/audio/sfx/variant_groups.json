@@ -278,5 +278,32 @@
       "r1_opencode_footstep_stone_v3.ogg"
     ],
     "gain_db": -3.0
+  },
+  "fist_impact_light": {
+    "variants": [
+      "fist_impact_light_01.ogg",
+      "fist_impact_light_02.ogg",
+      "fist_impact_light_03.ogg",
+      "fist_impact_light_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "fist_impact_medium": {
+    "variants": [
+      "fist_impact_medium_01.ogg",
+      "fist_impact_medium_02.ogg",
+      "fist_impact_medium_03.ogg",
+      "fist_impact_medium_04.ogg"
+    ],
+    "gain_db": 0.0
+  },
+  "fist_impact_heavy": {
+    "variants": [
+      "fist_impact_heavy_01.ogg",
+      "fist_impact_heavy_02.ogg",
+      "fist_impact_heavy_03.ogg",
+      "fist_impact_heavy_04.ogg"
+    ],
+    "gain_db": 0.0
   }
 }

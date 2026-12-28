@@ -193,10 +193,11 @@ static func update_boss_warning(warning: Variant, progress: float) -> void:
 		warning.material_override.set_shader_parameter("progress", clampf(progress, 0.0, 1.0))
 
 
-static func spawn_heavy_impact(point: Vector3, volume_db: float) -> void:
-	var sound := GameState.get_node_or_null("/root/SoundManager")
-	if sound != null:
-		sound.play_sfx_3d("club_smash", point, 0.08, volume_db)
+static func spawn_heavy_impact(point: Vector3, volume_db: float, play_sfx: bool = true) -> void:
+	if play_sfx:
+		var sound := GameState.get_node_or_null("/root/SoundManager")
+		if sound != null:
+			sound.play_sfx_3d("club_smash", point, 0.08, volume_db)
 	var ground := point + Vector3.UP * 0.16
 	var camera := _cue_camera(ground)
 	if camera == null:

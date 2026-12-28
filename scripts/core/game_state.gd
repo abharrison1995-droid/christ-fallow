@@ -187,6 +187,15 @@ var _guide_refresh_remaining := 0.0
 var _map_sight_remaining := 0.0
 var _paused_before_conquest := false
 var _combat_music_timer: float = 0.0
+var _pending_explore_music_state: String = ""
+var _pending_explore_music_timer: float = 0.0
+const HOME_MUSIC_RADIUS := 90.0
+const REGION_MUSIC_HYSTERESIS_SEC := 3.0
+const REGION_MUSIC_FADE_SEC := 3.0
+const COMBAT_ENTER_FADE_SEC := 1.5
+const COMBAT_EXIT_FADE_SEC := 3.0
+const PRIORITY_MUSIC_FADE_SEC := 1.0
+const IMMEDIATE_MUSIC_STATES := ["ARENA", "BOSS", "COMBAT", "CAVE", "FESTIVAL", "MOUNT"]
 var psx_jitter_enabled: bool = true
 var _knockback_rng := RandomNumberGenerator.new()
 var _placement_seed_rng := RandomNumberGenerator.new()
@@ -221,6 +230,41 @@ func _get_sound_manager() -> Node:
 	return get_node_or_null("/root/SoundManager")
 
 
+func is_combat_music_active() -> bool:
+	return _combat_music_timer > 0.0
+
+
+static func music_state_for_region(region_id: String) -> String:
+	match region_id:
+		"forest":
+			return "EXPLORE_FOREST"
+		"ridge":
+			return "EXPLORE_RIDGE"
+		"marsh":
+			return "EXPLORE_MARSH"
+		"peaks":
+			return "EXPLORE_PEAKS"
+		"badlands":
+			return "EXPLORE_BADLANDS"
+		"home":
+			return "EXPLORE_HOME"
+		"shore":
+			return "EXPLORE_SHORE"
+		"canyon":
+			return "EXPLORE_CANYON"
+		_:
+			return "EXPLORE_LOWLAND"
+
+
+func _music_focus_position() -> Vector3:
+	var leader := get_faction_leader(0)
+	if is_instance_valid(leader):
+		return leader.global_position
+	if valley_layout != null:
+		return valley_layout.camp_position(0)
+	return Vector3.ZERO
+
+
 func _desired_campaign_music_state() -> String:
 	if is_arena_bout_active():
 		return "ARENA"
@@ -231,9 +275,23 @@ func _desired_campaign_music_state() -> String:
 		return "BOSS"
 	if _combat_music_timer > 0.0:
 		return "COMBAT"
-	if opening != null and opening.is_active():
-		return ""
-	return "PEACE_DAY" if is_daytime() else "NIGHT"
+	var interior := active_interior()
+	if interior != null and interior.is_active():
+		return "CAVE"
+	if is_festival_day():
+		return "FESTIVAL"
+	if is_instance_valid(player_controller) and player_controller.is_mounted():
+		return "MOUNT"
+	if valley_layout == null or is_custom_battle():
+		return "PEACE_DAY" if is_daytime() else "NIGHT"
+	var focus := _music_focus_position()
+	var camp := valley_layout.camp_position(0)
+	var dx := focus.x - camp.x
+	var dz := focus.z - camp.z
+	if dx * dx + dz * dz <= HOME_MUSIC_RADIUS * HOME_MUSIC_RADIUS:
+		return "PEACE_DAY" if is_daytime() else "NIGHT"
+	var region_id: String = valley_layout.source.region_at(Vector2(focus.x, focus.z))
+	return music_state_for_region(region_id)
 
 
 func _is_boss_music_active() -> bool:
@@ -251,29 +309,61 @@ func _is_boss_music_active() -> bool:
 	return false
 
 
-func _sync_campaign_music(fade_seconds: float = 1.2) -> void:
+func _music_fade_for_transition(from_state: String, to_state: String, override_seconds: float) -> float:
+	if override_seconds >= 0.0:
+		return override_seconds
+	if to_state == "ARENA" or to_state == "BOSS":
+		return PRIORITY_MUSIC_FADE_SEC
+	if to_state == "COMBAT":
+		return COMBAT_ENTER_FADE_SEC
+	if from_state == "COMBAT":
+		return COMBAT_EXIT_FADE_SEC
+	return REGION_MUSIC_FADE_SEC
+
+
+func _sync_campaign_music(fade_seconds: float = -1.0, delta: float = 0.0) -> void:
 	if not game_active or campaign_finished:
 		return
 	var sm: Node = _get_sound_manager()
 	if sm == null:
 		return
 	var desired := _desired_campaign_music_state()
-	if sm.get_active_music_state() != desired:
-		if desired.is_empty():
-			sm.stop_music(fade_seconds)
-		else:
-			sm.set_music_state(desired, fade_seconds)
+	var active: String = sm.get_active_music_state()
+	if active == desired:
+		_pending_explore_music_state = ""
+		_pending_explore_music_timer = 0.0
+		return
+	var is_day_night_flip := (active == "PEACE_DAY" and desired == "NIGHT") or (active == "NIGHT" and desired == "PEACE_DAY")
+	var immediate := active.is_empty() or active == "TITLE" or active in IMMEDIATE_MUSIC_STATES \
+		or desired in IMMEDIATE_MUSIC_STATES or is_day_night_flip or desired.is_empty()
+	if not immediate and delta > 0.0:
+		if _pending_explore_music_state != desired:
+			_pending_explore_music_state = desired
+			_pending_explore_music_timer = 0.0
+			return
+		_pending_explore_music_timer += delta
+		if _pending_explore_music_timer < REGION_MUSIC_HYSTERESIS_SEC:
+			return
+	_pending_explore_music_state = ""
+	_pending_explore_music_timer = 0.0
+	var chosen_fade := _music_fade_for_transition(active, desired, fade_seconds)
+	if desired.is_empty():
+		sm.stop_music(chosen_fade)
+	else:
+		sm.set_music_state(desired, chosen_fade)
 
 
 func clear_opening_combat_music() -> void:
 	_combat_music_timer = 0.0
+	_pending_explore_music_state = ""
+	_pending_explore_music_timer = 0.0
 
 
 func notify_combat_audio(duration: float = 14.0) -> void:
 	if not game_active or campaign_finished or is_arena_bout_active():
 		return
 	_combat_music_timer = maxf(_combat_music_timer, duration)
-	_sync_campaign_music(0.8)
+	_sync_campaign_music(COMBAT_ENTER_FADE_SEC)
 
 
 func _on_raid_alert_audio(_attacker_fid: int, target_fid: int, _msg: String) -> void:
@@ -381,7 +471,7 @@ func _process(delta: float) -> void:
 				push_log("Dawn breaks on Day %d. Workers return to their duties." % day_count, "info")
 
 	time_changed.emit(time_of_day, day_count, current_phase)
-	_sync_campaign_music()
+	_sync_campaign_music(-1.0, delta)
 
 
 ## The Waking Hollow holds the clock at 07:30 on Day 1: no time, Peace Buffer, raids, rival
@@ -396,17 +486,18 @@ func _tick_held_opening(delta: float) -> void:
 		if _map_sight_remaining <= 0.0:
 			_refresh_map_sight()
 	time_changed.emit(time_of_day, day_count, current_phase)
-	_sync_campaign_music()
+	_sync_campaign_music(-1.0, delta)
 
 
 ## Custom battles run no clock, Peace Buffer, raids, rival or band timers, colony simulation, guide,
 ## landmarks, festivals or daily accounting. Only the battle's own combat runs.
 func _tick_custom_battle() -> void:
+	var dt := get_process_delta_time()
 	if map_exploration.enabled:
-		_map_sight_remaining -= get_process_delta_time()
+		_map_sight_remaining -= dt
 		if _map_sight_remaining <= 0.0:
 			_refresh_map_sight()
-	_sync_campaign_music()
+	_sync_campaign_music(-1.0, dt)
 
 
 func spectating_battle() -> bool:
@@ -449,7 +540,7 @@ func start_custom_battle(setup: Dictionary) -> bool:
 	if is_instance_valid(hud_controller):
 		hud_controller.activate_campaign()
 	time_changed.emit(time_of_day, day_count, current_phase)
-	_sync_campaign_music(0.8)
+	_sync_campaign_music(REGION_MUSIC_FADE_SEC)
 	return true
 
 
@@ -750,7 +841,7 @@ func start_new_campaign(leader_name: String, tribe_name: String, lineage: int, l
 	AwakeningGuide.advance(self)
 	if is_instance_valid(hud_controller):
 		hud_controller.activate_campaign()
-	_sync_campaign_music(0.8)
+	_sync_campaign_music(REGION_MUSIC_FADE_SEC)
 	if opening_cavern() == null or not opening_cavern().is_pending():
 		var prefs: Node = get_node_or_null("/root/Preferences")
 		var interact_key: String = prefs.keybind_text("interact") if prefs != null else "E"
@@ -779,6 +870,8 @@ func initialize_new_campaign(leader_name: String, tribe_name: String, lineage: i
 	victory_achieved_once = false
 	warhorn_active = false
 	_combat_music_timer = 0.0
+	_pending_explore_music_state = ""
+	_pending_explore_music_timer = 0.0
 	arena_bout = {}
 	gauntlet_stage = 1
 	arena_cooldown = 0.0
@@ -2446,7 +2539,7 @@ func load_game(path: String = CAMPAIGN_SAVE_PATH) -> bool:
 		game_started.emit()
 	campaign_loaded.emit()
 	festival_changed.emit()
-	_sync_campaign_music(0.8)
+	_sync_campaign_music(REGION_MUSIC_FADE_SEC)
 	if not _conquest_pending_factions.is_empty():
 		is_paused = true
 		conquest_triggered.emit(_conquest_pending_factions.keys()[0])
@@ -2474,6 +2567,8 @@ func _apply_campaign_snapshot(parsed: Dictionary) -> void:
 	game_active = true
 	is_paused = false
 	_combat_music_timer = 0.0
+	_pending_explore_music_state = ""
+	_pending_explore_music_timer = 0.0
 	arena_bout = {}
 	arena_cooldown = 0.0
 	if is_instance_valid(player_controller):
@@ -2621,6 +2716,8 @@ func end_campaign() -> void:
 	campaign_finished = false
 	warhorn_active = false
 	_combat_music_timer = 0.0
+	_pending_explore_music_state = ""
+	_pending_explore_music_timer = 0.0
 	arena_bout = {}
 	gauntlet_stage = 1
 	arena_cooldown = 0.0

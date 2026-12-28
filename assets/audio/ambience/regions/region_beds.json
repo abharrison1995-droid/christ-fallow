@@ -1,7 +1,8 @@
 {
   "home": {
     "day": [
-      "res://assets/audio/ambience/regions/awakening_valley_day_01.ogg"
+      "res://assets/audio/ambience/regions/awakening_valley_day_01.ogg",
+      "res://assets/audio/ambience/regions/awakening_valley_day_02.ogg"
     ],
     "night": [
       "res://assets/audio/ambience/regions/awakening_valley_night_01.ogg"
@@ -9,10 +10,12 @@
   },
   "forest": {
     "day": [
-      "res://assets/audio/ambience/regions/sunbough_forest_day_01.ogg"
+      "res://assets/audio/ambience/regions/sunbough_forest_day_01.ogg",
+      "res://assets/audio/ambience/regions/sunbough_forest_day_02.ogg"
     ],
     "night": [
-      "res://assets/audio/ambience/regions/sunbough_forest_night_01.ogg"
+      "res://assets/audio/ambience/regions/sunbough_forest_night_01.ogg",
+      "res://assets/audio/ambience/regions/sunbough_forest_night_02.ogg"
     ]
   },
   "shore": {
@@ -20,28 +23,35 @@
       "res://assets/audio/ambience/regions/reedwater_shore_day_01.ogg"
     ],
     "night": [
-      "res://assets/audio/ambience/regions/reedwater_shore_night_01.ogg"
+      "res://assets/audio/ambience/regions/reedwater_shore_night_01.ogg",
+      "res://assets/audio/ambience/regions/reedwater_shore_night_02.ogg"
     ]
   },
   "ridge": {
     "day": [
-      "res://assets/audio/ambience/regions/earthroot_highlands_day_01.ogg"
+      "res://assets/audio/ambience/regions/earthroot_highlands_day_01.ogg",
+      "res://assets/audio/ambience/regions/earthroot_highlands_day_02.ogg"
     ],
     "night": [
-      "res://assets/audio/ambience/regions/earthroot_highlands_night_01.ogg"
+      "res://assets/audio/ambience/regions/earthroot_highlands_night_01.ogg",
+      "res://assets/audio/ambience/regions/earthroot_highlands_night_02.ogg",
+      "res://assets/audio/ambience/regions/earthroot_highlands_night_03.ogg"
     ]
   },
   "badlands": {
     "day": [
-      "res://assets/audio/ambience/regions/embercrest_badlands_day_01.ogg"
+      "res://assets/audio/ambience/regions/embercrest_badlands_day_01.ogg",
+      "res://assets/audio/ambience/regions/embercrest_badlands_day_02.ogg"
     ],
     "night": [
-      "res://assets/audio/ambience/regions/embercrest_badlands_night_01.ogg"
+      "res://assets/audio/ambience/regions/embercrest_badlands_night_01.ogg",
+      "res://assets/audio/ambience/regions/embercrest_badlands_night_02.ogg"
     ]
   },
   "canyon": {
     "day": [
-      "res://assets/audio/ambience/regions/splitstone_canyon_day_01.ogg"
+      "res://assets/audio/ambience/regions/splitstone_canyon_day_01.ogg",
+      "res://assets/audio/ambience/regions/splitstone_canyon_day_02.ogg"
     ],
     "night": [
       "res://assets/audio/ambience/regions/splitstone_canyon_night_01.ogg"
@@ -52,10 +62,12 @@
   },
   "peaks": {
     "day": [
-      "res://assets/audio/ambience/regions/crown_peaks_day_01.ogg"
+      "res://assets/audio/ambience/regions/crown_peaks_day_01.ogg",
+      "res://assets/audio/ambience/regions/crown_peaks_day_02.ogg"
     ],
     "night": [
-      "res://assets/audio/ambience/regions/crown_peaks_night_01.ogg"
+      "res://assets/audio/ambience/regions/crown_peaks_night_01.ogg",
+      "res://assets/audio/ambience/regions/crown_peaks_night_02.ogg"
     ]
   },
   "marsh": {

@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/wind_01.ogg-11d4b9a54c23ca183d444cd7a9633dd1.
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

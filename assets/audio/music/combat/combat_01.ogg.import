@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/combat_01.ogg-b326d543d2f63189942518ab6f6c70a
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

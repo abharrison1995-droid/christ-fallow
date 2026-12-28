@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/splitstone_canyon_night_01.ogg-4dd3216c92e51a
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

@@ -20,19 +20,22 @@ const APPROVED := {
 	"marsh": "siltfen_marsh",
 }
 const REGION_BEDS_MANIFEST := "res://assets/audio/ambience/regions/region_beds.json"
+const SEASONAL_BEDS_MANIFEST := "res://assets/audio/ambience/seasonal/seasonal_beds.json"
 
 const SEASONAL := [
-	["r1_opencode_spring_birds_ambience", "r1_muse_spark_ambience_spring_birds"],
-	["r1_muse_spark_ambience_summer_insects"],
-	["r1_minimax_amb_autumn_wind_leaves", "r1_muse_spark_ambience_autumn_leaves"],
-	["r1_minimax_amb_winter_wind", "r1_opencode_winter_wind_ambience"],
+	["spring_01", "spring_02", "spring_03"],
+	["summer_01", "summer_02"],
+	["autumn_01"],
+	["winter_01", "winter_02", "winter_03"],
 ]
-const BLIZZARD := "r2_minimax_winter_blizzard_loop"
+const BLIZZARD := "blizzard_01"
 const SEASON_GAIN := 0.085
 ## 6R R1: regions where only the winter bed belongs. Spring birds, summer insects and autumn leaves fade out on the
 ## bare Crown Peaks, where the region's own wind bed carries the ambience.
 const WINTER_ONLY_REGIONS := ["peaks"]
 const BLIZZARD_GAIN := 0.10
+## Smooth combat ducking (-2.5 dB) applied per player so the Ambience bus volume still tracks Preferences.
+const COMBAT_DUCK_LINEAR := 0.7499
 
 var seasonal_players: Dictionary = {}
 
@@ -47,6 +50,9 @@ var current_region := ""
 var cave_active := false
 var _gain: Dictionary = {}
 var _trim_linear: Dictionary = {}
+var _bed_pools: Dictionary = {}
+var _bed_cursor: Dictionary = {}
+var _combat_duck := 1.0
 var _last_probe := Vector2.INF
 
 
@@ -66,16 +72,20 @@ func setup(_layout: RefCounted) -> void:
 		var day_list: Array = entry.get("day", [])
 		var night_list: Array = entry.get("night", [])
 		var gain_map: Dictionary = entry.get("gain_db", {}) as Dictionary
-		var day_path := str(day_list[0]) if not day_list.is_empty() else "res://assets/audio/ambience/regions/%s_day_01.ogg" % APPROVED[region_id]
-		var night_path := str(night_list[0]) if not night_list.is_empty() else "res://assets/audio/ambience/regions/%s_night_01.ogg" % APPROVED[region_id]
-		if ResourceLoader.exists(day_path, "AudioStream"):
-			var day_loop := (load(day_path) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
-			day_loop.loop = true
-			_mount(region_id, day_loop, "approved", "day", db_to_linear(float(gain_map.get(day_path, 0.0))))
-			if ResourceLoader.exists(night_path, "AudioStream"):
-				var night_loop := (load(night_path) as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
-				night_loop.loop = true
-				_mount(region_id, night_loop, "approved", "night", db_to_linear(float(gain_map.get(night_path, 0.0))))
+		if day_list.is_empty():
+			day_list = ["res://assets/audio/ambience/regions/%s_day_01.ogg" % APPROVED[region_id]]
+		if night_list.is_empty():
+			night_list = ["res://assets/audio/ambience/regions/%s_night_01.ogg" % APPROVED[region_id]]
+		var day_pool := _load_bed_pool(day_list, gain_map)
+		if not day_pool.is_empty():
+			_bed_pools[region_id] = day_pool
+			_bed_cursor[region_id] = 0
+			_mount(region_id, day_pool[0]["stream"], "approved", "day", float(day_pool[0]["trim"]))
+			var night_pool := _load_bed_pool(night_list, gain_map)
+			if not night_pool.is_empty():
+				_bed_pools[region_id + ":night"] = night_pool
+				_bed_cursor[region_id + ":night"] = 0
+				_mount(region_id, night_pool[0]["stream"], "approved", "night", float(night_pool[0]["trim"]))
 		else:
 			missing.append(region_id)
 	if missing.is_empty():
@@ -96,6 +106,24 @@ func setup(_layout: RefCounted) -> void:
 		stream.loop_begin = 0
 		stream.loop_end = int(SAMPLE_RATE * LOOP_SECONDS)
 		_mount(missing[i], stream, "procedural", "day", 1.0)
+
+
+func _load_bed_pool(paths: Array, gain_map: Dictionary) -> Array:
+	var pool: Array = []
+	for raw_path: Variant in paths:
+		if not raw_path is String or not ResourceLoader.exists(raw_path, "AudioStream"):
+			continue
+		var loaded := load(raw_path) as AudioStreamOggVorbis
+		if loaded == null:
+			continue
+		var loop := loaded.duplicate() as AudioStreamOggVorbis
+		loop.loop = true
+		pool.append({
+			"path": raw_path,
+			"stream": loop,
+			"trim": db_to_linear(float(gain_map.get(raw_path, 0.0))),
+		})
+	return pool
 
 
 func _mount(region_id: String, stream: AudioStream, source: String, period: String = "day", trim: float = 1.0) -> void:
@@ -120,6 +148,8 @@ func update(layout: RefCounted, focus: Vector3, delta: float) -> void:
 	if point.distance_squared_to(_last_probe) >= 4.0:
 		_last_probe = point
 		current_region = layout.source.region_at(point)
+	var duck_target := COMBAT_DUCK_LINEAR if GameState.is_combat_music_active() else 1.0
+	_combat_duck = move_toward(_combat_duck, duck_target, delta * 0.6)
 	var daytime := GameState.is_daytime()
 	for region_id: String in players:
 		var has_night := night_players.has(region_id)
@@ -132,9 +162,18 @@ func update(layout: RefCounted, focus: Vector3, delta: float) -> void:
 
 
 func _step_region_player(player: AudioStreamPlayer, key: String, target: float, delta: float) -> void:
-	var gain := move_toward(float(_gain[key]), target, delta * FADE_PER_SECOND)
+	var prev_gain := float(_gain[key])
+	var gain := move_toward(prev_gain, target, delta * FADE_PER_SECOND)
 	_gain[key] = gain
-	var scaled := gain * float(_trim_linear.get(key, 1.0))
+	if prev_gain <= 0.0 and gain > 0.0 and _bed_pools.has(key):
+		var pool: Array = _bed_pools[key]
+		if pool.size() > 1:
+			var idx: int = int(_bed_cursor.get(key, 0)) % pool.size()
+			var picked: Dictionary = pool[idx]
+			player.stream = picked["stream"]
+			_trim_linear[key] = float(picked["trim"])
+			_bed_cursor[key] = (idx + 1) % pool.size()
+	var scaled := gain * float(_trim_linear.get(key, 1.0)) * _combat_duck
 	player.volume_db = linear_to_db(maxf(scaled, 0.0001))
 	if gain > 0.0 and not player.playing:
 		player.play()

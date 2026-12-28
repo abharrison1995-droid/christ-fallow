@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/embercrest_badlands_night_01.ogg-f63050c3a5f8
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

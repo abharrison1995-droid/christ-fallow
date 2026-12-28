@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/reedwater_shore_night_01.ogg-35fd0f359bc6f685
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

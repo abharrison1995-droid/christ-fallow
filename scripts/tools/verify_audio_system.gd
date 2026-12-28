@@ -187,12 +187,23 @@ func _run() -> void:
 		"BOSS": "res://assets/audio/music/boss/boss_06.ogg",
 		"ARENA": "res://assets/audio/music/arena/arena_02.ogg",
 	}
-	check(_sound.MUSIC_TRACKS.size() == 6, "SoundManager defines all 6 Minimal Wave 1 music states")
+	check(_sound.MUSIC_TRACKS.size() == 6, "SoundManager defines all 6 core fallback music states")
 	for state_key in expected_music:
 		var mpath: String = str(_sound.MUSIC_TRACKS.get(state_key, ""))
 		var mexists: bool = mpath == str(expected_music[state_key]) and ResourceLoader.exists(mpath)
 		var mstream := load(mpath) as AudioStreamOggVorbis if mexists else null
 		check(mexists and mstream != null and mstream.get_length() > 0.0, "Music OGG resource exists & loads: " + state_key)
+	var music_manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_sound.MUSIC_MANIFEST))
+	var required_music_states := [
+		"TITLE", "PEACE_DAY", "NIGHT", "COMBAT", "BOSS", "ARENA", "CAVE", "FESTIVAL", "MOUNT",
+		"EXPLORE_FOREST", "EXPLORE_RIDGE", "EXPLORE_MARSH", "EXPLORE_PEAKS", "EXPLORE_BADLANDS",
+		"EXPLORE_HOME", "EXPLORE_SHORE", "EXPLORE_CANYON", "EXPLORE_LOWLAND", "EXPLORE_UPLAND",
+	]
+	for req_state: String in required_music_states:
+		var pool: Array = _sound._music_pools.get(req_state, [])
+		var manifest_paths: Array = music_manifest.get(req_state, [])
+		check(not pool.is_empty() and pool.size() == manifest_paths.size(),
+			"Music manifest state preloaded (%d tracks): %s" % [pool.size(), req_state])
 	check(AudioServer.get_bus_index(&"Ambience") >= 0 and AudioServer.get_bus_index(&"Weather") >= 0,
 		"SoundManager creates Ambience and Weather audio buses")
 
@@ -304,6 +315,7 @@ func _run() -> void:
 	check(_sound._music_a.playing and _sound._music_b.playing, "Campaign launch crossfades from title ambience")
 	_verify_regions()
 	await _verify_seasonal_audio()
+	_verify_soundtrack_routing_and_fists()
 	_verify_squad_acknowledgement()
 
 	# Night music transition
@@ -510,6 +522,18 @@ func _verify_promoted_action_audio() -> void:
 			elif filename.ends_with(".wav"):
 				check(take is AudioStreamWAV and files.has(filename), "Shipped cue remains: " + filename)
 	check(found.size() == 72, "All 72 approved action takes load")
+	var fist_takes := {}
+	for fcue: String in ["fist_impact_light", "fist_impact_medium", "fist_impact_heavy"]:
+		var fstream := _sound._get_sfx_stream(fcue) as AudioStreamRandomizer
+		check(fstream != null and fstream.streams_count == 4
+			and fstream.playback_mode == AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS,
+			"%s loads 4 non-repeating OGG fist impact takes" % fcue)
+		if fstream != null:
+			for i in fstream.streams_count:
+				var ftake := fstream.get_stream(i) as AudioStreamOggVorbis
+				if ftake != null and not ftake.loop and ftake.get_length() > 0.0:
+					fist_takes[ftake.resource_path] = true
+	check(fist_takes.size() == 12, "All 12 approved unarmed fist impact OGGs load uniquely")
 	for collision: String in ["voice_booga_d_v3", "voice_uga_b_v2", "voice_uga_d_v2"]:
 		check(found.has("r1_minimax_" + collision + ".ogg") and found.has("r1_opencode_" + collision + ".ogg"),
 			"Both agent takes survive the duplicate source name " + collision)
@@ -739,19 +763,39 @@ func _verify_regions() -> void:
 		points[region["id"]] = Vector3(mid.x, 0.0, mid.y)
 	var old_time: float = _state.time_of_day
 	_state.time_of_day = 10.0
+	var bed_manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(mixer.REGION_BEDS_MANIFEST))
+	var total_region_beds := 0
 	for region: String in mixer.APPROVED:
 		var player: AudioStreamPlayer = mixer.players[region]
 		var night_player: AudioStreamPlayer = mixer.night_players.get(region)
 		var ogg := player.stream as AudioStreamOggVorbis
 		var night_ogg := night_player.stream as AudioStreamOggVorbis if night_player != null else null
-		var original := load("res://assets/audio/ambience/regions/%s_day_01.ogg" % mixer.APPROVED[region]) as AudioStreamOggVorbis
-		var night_original := load("res://assets/audio/ambience/regions/%s_night_01.ogg" % mixer.APPROVED[region]) as AudioStreamOggVorbis
-		check(mixer.sources[region] == "approved" and ogg != null and original != null and ogg.loop
-			and player.bus == &"Ambience" and ogg.packet_sequence == original.packet_sequence and ogg.get_length() > 0.0
-			and night_ogg != null and night_original != null and night_ogg.loop and night_player.bus == &"Ambience",
-			"%s resolves to approved looping day+night OGGs on the Ambience bus" % region)
+		var rentry: Dictionary = bed_manifest.get(region, {}) as Dictionary
+		var day_paths: Array = rentry.get("day", [])
+		var night_paths: Array = rentry.get("night", [])
+		total_region_beds += day_paths.size() + night_paths.size()
+		var day_pool: Array = mixer._bed_pools.get(region, [])
+		var night_pool: Array = mixer._bed_pools.get(region + ":night", [])
+		var day_match := false
+		for p: String in day_paths:
+			var orig := load(p) as AudioStreamOggVorbis
+			if orig != null and ogg != null and ogg.packet_sequence == orig.packet_sequence:
+				day_match = true
+				break
+		var night_match := false
+		for p: String in night_paths:
+			var norig := load(p) as AudioStreamOggVorbis
+			if norig != null and night_ogg != null and night_ogg.packet_sequence == norig.packet_sequence:
+				night_match = true
+				break
+		check(mixer.sources[region] == "approved" and day_match and night_match and ogg.loop
+			and player.bus == &"Ambience" and ogg.get_length() > 0.0
+			and night_ogg.loop and night_player.bus == &"Ambience"
+			and day_pool.size() == day_paths.size() and night_pool.size() == night_paths.size(),
+			"%s resolves to %d/%d approved looping day/night OGGs on the Ambience bus" % [region, day_pool.size(), night_pool.size()])
 		mixer.update(layout, points[region], 2.0)
 		check(mixer.current_region == region and player.playing, "Authored %s region starts its day bed" % region)
+	check(total_region_beds == 28, "All 28 approved day+night regional ambience beds are wired in region_beds.json")
 	_state.time_of_day = 23.0
 	mixer.update(layout, points["home"], 3.0)
 	check(mixer.night_players["home"].playing and not mixer.players["home"].playing,
@@ -784,6 +828,140 @@ func _verify_regions() -> void:
 		check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Ambience")), "Zero Ambience mutes the Ambience bus")
 	_prefs.set_value("ambience", 0.65)
 	_state.time_of_day = old_time
+
+
+func _verify_soundtrack_routing_and_fists() -> void:
+	var layout: RefCounted = _state.valley_layout
+	var leader: CharacterBody3D = _state.get_faction_leader(0)
+	var mixer: Node = _state.world_node._regional_dressing.ambience
+	var old_pos := leader.global_position
+	var old_time: float = _state.time_of_day
+	_state.time_of_day = 10.0
+
+	# Verify stable regional IDs and region border hysteresis (no flicker < 3.0s; clean switch >= 3.0s).
+	var region_points := {}
+	for region: Dictionary in layout.source.regions:
+		var outline: PackedVector2Array = region["outline"]
+		var mid := Vector2.ZERO
+		for pt: Vector2 in outline:
+			mid += pt
+		mid /= float(outline.size())
+		if layout.source.region_at(mid) != region["id"]:
+			for i in range(1, outline.size() - 1):
+				mid = (outline[0] + outline[i] + outline[i + 1]) / 3.0
+				if layout.source.region_at(mid) == region["id"]:
+					break
+		region_points[region["id"]] = Vector3(mid.x, 0.0, mid.y)
+
+	_state._sync_campaign_music(0.0, 0.0)
+	check(_sound.get_active_music_state() == "PEACE_DAY", "At camp during day stays on PEACE_DAY before leaving radius")
+
+	# Step into forest outside 90m camp radius: brief dip (<3s) must NOT switch; sustained (>=3s) switches to EXPLORE_FOREST.
+	leader.global_position = region_points["forest"]
+	_state._sync_campaign_music(-1.0, 1.0)
+	_state._sync_campaign_music(-1.0, 1.5)
+	check(_sound.get_active_music_state() == "PEACE_DAY", "Brief crossing into forest (<3s) holds PEACE_DAY without flicker")
+	var t0 := Time.get_ticks_usec()
+	_state._sync_campaign_music(-1.0, 1.6)
+	var switch_ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	check(_sound.get_active_music_state() == "EXPLORE_FOREST" and switch_ms < 15.0,
+		"Sustained crossing switches to EXPLORE_FOREST with no first-use hitch (%.2f ms)" % switch_ms)
+
+	# Verify all 8 stable regional music IDs resolve to preloaded states (no pending Eden/Galeolee/Wadis files wired).
+	for rid: String in ["forest", "ridge", "marsh", "peaks", "badlands", "home", "shore", "canyon"]:
+		var expected_state: String = _state.music_state_for_region(rid)
+		check(_sound.has_music_state(expected_state), "Stable regional music state registered: %s -> %s" % [rid, expected_state])
+		var pool: Array = _sound._music_pools.get(expected_state, [])
+		for s: AudioStream in pool:
+			var spath := str(s.resource_path)
+			check("opening_region" not in spath and "galeolee" not in spath and "wadis" not in spath,
+				"Pending soundtrack track is NOT wired in %s (%s)" % [expected_state, spath.get_file()])
+
+	# Verify Cave priority and zero double-ambience during cave state.
+	var t_cave := Time.get_ticks_usec()
+	var cave_ok: bool = _sound.set_music_state("CAVE", 0.2)
+	var cave_ms := float(Time.get_ticks_usec() - t_cave) / 1000.0
+	check(cave_ok and _sound.get_active_music_state() == "CAVE" and cave_ms < 15.0,
+		"CAVE state switches cleanly without first-use hitch (%.2f ms)" % cave_ms)
+	mixer.set_cave_active(true)
+	mixer.update(layout, region_points["forest"], 3.0)
+	check(mixer.gain("forest") <= 0.001 and not mixer.players["forest"].playing,
+		"Entering cave silences exterior region ambience (no double ambience)")
+	mixer.set_cave_active(false)
+
+	# Verify Combat priority + ambience ducking without mutating Ambience bus slider.
+	var amb_idx := AudioServer.get_bus_index(&"Ambience")
+	var bus_db_before := AudioServer.get_bus_volume_db(amb_idx)
+	_state.notify_combat_audio(6.0)
+	check(_sound.get_active_music_state() == "COMBAT", "Combat overrides exterior/cave state immediately")
+	mixer.update(layout, region_points["forest"], 2.0)
+	check(mixer._combat_duck < 0.85 and is_equal_approx(AudioServer.get_bus_volume_db(amb_idx), bus_db_before),
+		"Combat ducks outdoor ambience smoothly without mutating Ambience bus slider")
+	_state._combat_music_timer = 0.0
+	mixer.update(layout, region_points["forest"], 2.0)
+	check(is_equal_approx(mixer._combat_duck, 1.0), "Exiting combat restores full ambience gain")
+
+	# Verify Festival & Mount states exist and load.
+	var old_fest: String = str(_state.festival_state.get("active_festival_id", ""))
+	_state.festival_state["active_festival_id"] = "SPRING_PLANTING"
+	check(_state._desired_campaign_music_state() == "FESTIVAL", "Active festival prioritizes FESTIVAL music state")
+	_state.festival_state["active_festival_id"] = old_fest
+
+	# Verify weather pool alternates loaded.
+	check(_sound._rain_streams.size() == 2 and _sound._storm_streams.size() == 2,
+		"Weather pools load both approved rain and heavy rain takes")
+
+	# Restore leader at home camp and settle back to PEACE_DAY.
+	leader.global_position = old_pos
+	_state.time_of_day = old_time
+	_state._sync_campaign_music(0.0, 0.0)
+	check(_sound.get_active_music_state() == "PEACE_DAY", "Returning to camp restores PEACE_DAY")
+
+	# Verify weighted unarmed fist impacts (light/medium/heavy) fire ONLY on actual contact, never duplicated with club_smash/melee_hit.
+	var dummy: Node = _state.faction_controllers[1].spawn_colonist(_home(Vector3(14, 0, 12)),
+		GameData.Lineage.CRAG_BORN, GameData.Gender.MALE, GameData.Role.WARRIOR)
+	dummy.set_physics_process(false)
+	dummy.equip_loadout("UNARMED", "NONE")
+	dummy.max_hp = 500.0
+	dummy.hp = 500.0
+	var UnitCombatAI: Script = load("res://scripts/entities/unit_combat_ai.gd")
+	var base_unarmed: Dictionary = GameData.WEAPON_DEFS["UNARMED"]
+	var bands := [
+		[WeaponGeometry.StrengthBand.LIGHT, "fist_impact_light", false, 8.0],
+		[WeaponGeometry.StrengthBand.BRISK, "fist_impact_medium", false, 16.0],
+		[WeaponGeometry.StrengthBand.HEAVY, "fist_impact_heavy", true, 30.0],
+	]
+	for row: Array in bands:
+		OS.delay_msec(80)
+		_sound.reset_telemetry()
+		var w := base_unarmed.duplicate()
+		w["strength_band"] = int(row[0])
+		var expected_cue := str(row[1])
+		var t_hit := Time.get_ticks_usec()
+		UnitCombatAI.apply_melee_damage(leader, dummy, float(row[3]), 0, w, bool(row[2]), 0.0, {"point": dummy.global_position + Vector3.UP})
+		var hit_ms := float(Time.get_ticks_usec() - t_hit) / 1000.0
+		check(_sound.get_cue_play_count(expected_cue) == 1
+			and _sound.get_cue_play_count("melee_hit") == 0
+			and _sound.get_cue_play_count("club_smash") == 0
+			and hit_ms < 15.0,
+			"Unarmed %s contact plays %s once without melee_hit/club_smash duplicate (%.2f ms)" % [expected_cue, expected_cue, hit_ms])
+	# Verify no fist impact plays on a dodged/missed strike.
+	OS.delay_msec(80)
+	_sound.reset_telemetry()
+	dummy._npc_roll_remaining = UnitCombatAI.Mobility.ROLL_DURATION
+	var w_miss := base_unarmed.duplicate()
+	w_miss["strength_band"] = WeaponGeometry.StrengthBand.HEAVY
+	UnitCombatAI.apply_melee_damage(leader, dummy, 30.0, 0, w_miss, true, 0.0, {"point": dummy.global_position + Vector3.UP})
+	dummy._npc_roll_remaining = 0.0
+	check(_sound.get_cue_play_count("fist_impact_light") == 0
+		and _sound.get_cue_play_count("fist_impact_medium") == 0
+		and _sound.get_cue_play_count("fist_impact_heavy") == 0
+		and _sound.get_cue_play_count("club_smash") == 0,
+		"Dodged/missed unarmed strike plays zero impact SFX")
+	dummy.get_parent().remove_child(dummy)
+	dummy.queue_free()
+	_state._combat_music_timer = 0.0
+	_state._sync_campaign_music(0.0, 0.0)
 
 
 func _verify_squad_acknowledgement() -> void:
